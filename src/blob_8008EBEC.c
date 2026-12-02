@@ -1165,7 +1165,23 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80097D28);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80097F80);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800980AC);
+s32 ApplyMatrixLV_b0(s32 *, u8 *, s32 *) asm("ApplyMatrixLV");
+s32 RotMatrix_b0(u8 *, s32 *) asm("RotMatrix");
+s16 func_80027684_b0(s32, s32) asm("func_80027684");
+
+void func_800980AC(u8 *arg0, u8 *arg1)
+{
+    s32 m[8];
+    s32 v[4];
+
+    *(s16 *)arg1 = -func_80027684_b0(*(s32 *)(arg0 + 8), *(s32 *)(arg0 + 4));
+    *(s16 *)(arg1 + 2) = 0;
+    *(s16 *)(arg1 + 4) = 0;
+    RotMatrix_b0(arg1, m);
+    ApplyMatrixLV_b0(m, arg0, v);
+    *(s16 *)arg1 = -*(s16 *)arg1;
+    *(s16 *)(arg1 + 4) = -func_80027684_b0(v[0], v[1]);
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009813C);
 
@@ -1260,7 +1276,27 @@ void func_800994B4(u8 *arg0)
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009950C);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099880);
+s32 ApplyMatrixSV_b1(s32 *, u8 *, s16 *) asm("ApplyMatrixSV");
+s32 RotMatrixZYX_gte_b1(u8 *, s32 *) asm("RotMatrixZYX_gte");
+extern s16 D_800A11C0_b1[] asm("D_800A11C0");
+
+void func_80099880(u8 *arg0)
+{
+    s32 m[8];
+    u16 x;
+    u16 z;
+
+    x = *(u16 *)(arg0 + 0x10) + 0x20;
+    z = *(u16 *)(arg0 + 0x14) + 0x40;
+    *(u16 *)(arg0 + 0x10) = x;
+    *(u16 *)(arg0 + 0x14) = z;
+    *(u16 *)(arg0 + 0x10) = x & 0xFFF;
+    *(u16 *)(arg0 + 0x14) = z & 0xFFF;
+    RotMatrixZYX_gte_b1(arg0 + 0x10, m);
+    ApplyMatrixSV_b1(m, arg0 + 0x18, D_800A11C0_b1);
+    ApplyMatrixSV_b1(m, arg0 + 0x20, D_800A11C0_b1 + 3);
+    ApplyMatrixSV_b1(m, arg0 + 0x28, D_800A11C0_b1 + 6);
+}
 
 void func_80099914(void) {
 }
