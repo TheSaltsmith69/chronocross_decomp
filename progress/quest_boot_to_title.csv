@@ -29,7 +29,7 @@ order,seconds,addr,name,category,file,bytes,matched
 28,7.88,80027D60,func_80027D60,lib,lib/libetc/intr,464,0
 29,7.89,8002825C,func_8002825C,lib,lib/libetc/intr_vb,108,1
 30,7.90,800281D4,ReturnFromException,lib,lib/libapi/a23,16,0
-31,7.91,8001465C,func_8001465C,lib,lib/libgpu/sys,396,1
+31,7.91,8001465C,func_8001465C,lib,lib/libgpu/sys,160,1
 32,7.93,800278E4,VSync,lib,lib/libetc/vsync,376,0
 33,7.94,80027A5C,func_80027A5C,lib,lib/libetc/vsync,152,1
 34,8.04,80012134,ClearImage,lib,lib/libgpu/sys,144,1
