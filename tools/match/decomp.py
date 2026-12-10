@@ -100,6 +100,10 @@ def house_style(code):
         else:
             base = f"(u8 *)({expr})"
         acc = f"*({tptr})({base} + {off})" if off not in ("0", "0x0") else f"*({tptr}){base}"
+        # a postfix operator after the field (a call through a function-pointer field, an
+        # index, ++/--) binds tighter than the unary *, so the access needs its own parens
+        if re.match(r"\s*(\(|\[|\.|->|\+\+|--)", code[j:]):
+            acc = f"({acc})"
         code = code[:i] + acc + code[j:]
     while True:
         i = code.find("M2C_BITWISE(")
@@ -348,6 +352,13 @@ def repair(func, block, passes=8):
                             new = new[:i] + "((s32 (*)())*(s32 *)" + new[i + 1: j] + ")" + new[j:]
                             break
                     i = new.find("*(", i + 1)
+            elif "invalid operands to binary -" in msg:
+                # pointer/integer mixes m2c guessed wrong, typically relocation code that turns
+                # pointers into offsets (p - base): subtract as integers. The right operand
+                # first; a line that still fails gets its left operand cast on the next pass.
+                new = re.sub(r" - (?!\(s32\))([A-Za-z_]\w*)\b(?!\s*[\[(])", r" - (s32)\1", l)
+                if new == l:
+                    new = re.sub(r"(?<![\w)\]])(?<!\(s32\))\b([A-Za-z_]\w*) - ", r"(s32)\1 - ", l)
             elif "M2C_UNALIGNED32" in l:
                 new = l.replace("M2C_UNALIGNED32(", "(")
             elif "incompatible types in assignment" in msg:

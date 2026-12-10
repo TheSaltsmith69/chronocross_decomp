@@ -513,7 +513,10 @@ void func_80090D64(u8 *arg0, s32 arg1)
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090DC4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090E44);
+/* Calls the handler stored at obj+0x58. */
+void func_80090E44(u8 *obj) {
+    (*(void (**)(void))(obj + 0x58))();
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090E6C);
 
@@ -551,7 +554,10 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093A24);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093DA0);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80094118);
+/* Calls the handler stored at obj+0x1F8. */
+void func_80094118(u8 *obj) {
+    (*(void (**)(void))(obj + 0x1F8))();
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80094140);
 
