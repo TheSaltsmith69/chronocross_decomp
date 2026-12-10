@@ -36,7 +36,9 @@ A MATCH there is a trycc match (relocations masked), so it still needs locking w
 full build in this checkout.
 
 The model is reached through an OpenAI-compatible chat API:
-    LLM_BASE_URL  default http://127.0.0.1:47831/v1 (Strata)
+    LLM_BASE_URL  default http://127.0.0.1:47831/v1 (Strata); Basalt is http://127.0.0.1:8090/v1
+    LLM_EXTRA_BODY  JSON object merged into every chat request, e.g.
+                  {"experimental_speed_projection": false} for Basalt
     LLM_API_KEY   or STRATA_API_KEY
     LLM_MODEL     default: the first model the server lists
 From WSL, requests go through Windows' curl.exe, since a server listening on
@@ -130,10 +132,14 @@ def http(method, path, body=None, timeout=1800):
 def pick_model():
     if os.environ.get("LLM_MODEL"):
         return os.environ["LLM_MODEL"]
-    models = [m.get("id") for m in http("GET", "/models").get("data", [])]
-    if not models:
+    listed = http("GET", "/models").get("data", [])
+    if not listed:
         sys.exit("the server lists no models; set LLM_MODEL")
-    return models[0]
+    # prefer the model the server already has in memory (Basalt marks it), so nothing reloads
+    for m in listed:
+        if isinstance(m.get("status"), dict) and m["status"].get("value") == "loaded":
+            return m.get("id")
+    return listed[0].get("id")
 
 
 GREY, RESET = "\033[90m", "\033[0m"
@@ -188,12 +194,18 @@ ENGINE_DOWN = re.compile(r"engine stopped|exit code|restarts it|server_error|loa
                          r"curl\.exe failed \((7|52|56)\)", re.I)
 
 
+try:
+    EXTRA_BODY = json.loads(os.environ.get("LLM_EXTRA_BODY") or "{}")
+except ValueError:
+    sys.exit("LLM_EXTRA_BODY is not valid JSON")
+
+
 def ask_messages(model, messages, temperature, think_budget=0, extra=None):
     """Returns (answer, thinking). With STREAM, both are printed as they arrive:
     thinking in grey, the answer in the normal colour. With THINK_BUDGET (characters), the
     request is hung up once the thinking passes it, before any answer has started; the
     answer is then "" and the caller decides what to do."""
-    body = {"model": model, "temperature": temperature, "messages": messages, **(extra or {})}
+    body = {"model": model, "temperature": temperature, "messages": messages, **EXTRA_BODY, **(extra or {})}
     if not STREAM:
         data = http("POST", "/chat/completions", body)
         msg = data["choices"][0]["message"]

@@ -54,7 +54,7 @@ DEFAULTS = {
              "auto_draft": True, "from_draft": False, "keep_prob": 0.6, "speed": 100, "stack_diffs": False, "profile": "balanced"},
     "llm": {"compiles": 40, "minutes": 30, "think": 8000, "think_mode": "budget", "variants": 3,
             "temperature": 0.6, "ctx": 131072, "examples": 2, "skip_done": True, "quiet": False,
-            "rounds": 0, "model": "", "base_url": ""},
+            "rounds": 0, "model": "", "base_url": "", "server": "strata", "projection": False},
     "m2c": {"min_ratio": 0.3, "limit": 0, "nice": 10, "dry_run": False},
     # CPU guard: pause the chosen engines while OTHER programs (Windows load minus WSL's own) use
     # at least `threshold` % for `trigger_secs`; resume once below `resume_below` % for `resume_secs`
@@ -344,7 +344,9 @@ class PermJob(Job):
 
 
 class LlmJob(Job):
-    TURN = re.compile(r"^\d\d:\d\d:\d\d (func_\w+)(?::| turn| round)")
+    # any function name (named lib functions like strlen too); a word that is not a known
+    # function (an "error:" line, say) is ignored in parse()
+    TURN = re.compile(r"^\d\d:\d\d:\d\d ([A-Za-z_]\w*(?:@\w+)?)(?::| turn| round)")
     RATIO = re.compile(r"\b([01]\.\d{3,})\b")
 
     def parse(self, line):
@@ -352,6 +354,8 @@ class LlmJob(Job):
         if not m:
             return
         f = m.group(1)
+        if not f.startswith("func_") and f not in {r["n"] for r in functions()}:
+            return
         if self.current and self.current != f:
             self.done.add(self.current)
         self.current = f
@@ -442,13 +446,16 @@ def perm_info():
 def llm_info():
     info = {}
     for l in read(os.path.join(ROOT, "permuter", "llm", "summary.txt")).splitlines():
-        m = re.search(r"(func_\w+(?:@\w+)?): (MATCH|best ([0-9.]+))", l)
+        # "DATE TIME NAME: MATCH ..." / "... NAME: best 0.1234 ..." (any name, not only func_*)
+        m = re.match(r"\S+ \S+ ([A-Za-z_]\w*(?:@\w+)?): (MATCH|best ([0-9.]+))", l)
         if m:
             r = 1.0 if m.group(2) == "MATCH" else float(m.group(3))
             prev = info.get(m.group(1))
             if not prev or r >= prev["ratio"]:
                 info[m.group(1)] = {"ratio": r, "match": m.group(2) == "MATCH", "line": l.strip()}
-    for d in glob.glob(os.path.join(ROOT, "permuter", "llm", "func_*")):
+    for d in glob.glob(os.path.join(ROOT, "permuter", "llm", "*")):
+        if not os.path.isdir(d):
+            continue
         f = os.path.basename(d)
         info.setdefault(f, {"ratio": None, "match": False, "line": "started"})
     return info
@@ -713,8 +720,24 @@ def perm_flags(p):
     return out
 
 
+# model servers the GUI knows by name; "custom" uses the Server URL field
+SERVERS = {"strata": ("Strata", "http://127.0.0.1:47831/v1"),
+           "basalt": ("Basalt", "http://127.0.0.1:8090/v1")}
+
+
+def llm_server(s):
+    """-> (id, display name) of the chosen model server"""
+    sid = s["llm"].get("server") or "strata"
+    if sid in SERVERS:
+        return sid, SERVERS[sid][0]
+    return "custom", "Model server"
+
+
 def llm_base(s):
-    return (s["llm"].get("base_url") or os.environ.get("LLM_BASE_URL") or "http://127.0.0.1:47831/v1").rstrip("/")
+    sid = llm_server(s)[0]
+    if sid in SERVERS:
+        return SERVERS[sid][1]
+    return (s["llm"].get("base_url") or os.environ.get("LLM_BASE_URL") or SERVERS["strata"][1]).rstrip("/")
 
 
 def llm_key():
@@ -722,16 +745,23 @@ def llm_key():
 
 
 def list_models():
-    base = llm_base(load_settings())
+    s = load_settings()
+    base = llm_base(s)
+    sid, sname = llm_server(s)
     args = [CURL_EXE if os.path.exists(CURL_EXE) else "curl", "-s", "--max-time", "4"]
     if llm_key():
         args += ["-H", f"Authorization: Bearer {llm_key()}"]
     try:
         r = subprocess.run(args + [base + "/models"], capture_output=True, text=True, timeout=8)
         data = json.loads(r.stdout or "{}")
-        return {"ok": True, "base": base, "models": [m.get("id") for m in data.get("data", [])]}
+        listed = data.get("data", [])
+        # Basalt (and llama-swap style servers) mark the model that is in memory
+        loaded = next((m.get("id") for m in listed
+                       if isinstance(m.get("status"), dict) and m["status"].get("value") == "loaded"), "")
+        return {"ok": True, "base": base, "server": sid, "server_name": sname,
+                "models": [m.get("id") for m in listed], "loaded": loaded}
     except Exception as e:
-        return {"ok": False, "base": base, "models": [], "error": str(e)}
+        return {"ok": False, "base": base, "server": sid, "server_name": sname, "models": [], "error": str(e)}
 
 
 # ---------------------------------------------------------------- starting jobs
@@ -863,8 +893,11 @@ def start_llm(src, s):
     env = {}
     if p.get("model"):
         env["LLM_MODEL"] = p["model"]
-    if p.get("base_url"):
-        env["LLM_BASE_URL"] = p["base_url"]
+    env["LLM_BASE_URL"] = llm_base(s)
+    if llm_server(s)[0] == "basalt":
+        # Basalt steers every request with its refusal-projection vector unless told not to;
+        # for matching code it is off unless the GUI toggle turns it on
+        env["LLM_EXTRA_BODY"] = json.dumps({"experimental_speed_projection": bool(p.get("projection"))})
     name = lst["name"] if lst else f"{len(funcs)} picked"
     JOBS["llm"].start(argv, env, name, list(dict.fromkeys(funcs)))
     return {"skipped": [], "count": len(funcs)}

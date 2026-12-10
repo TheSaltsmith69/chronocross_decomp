@@ -343,7 +343,9 @@ class InsnCounts:
     def run(self, every=60):
         while True:
             changed = False
-            for d in sorted(glob.glob(os.path.join(NONM, "func_*"))):
+            for d in sorted(glob.glob(os.path.join(NONM, "*"))):
+                if not os.path.isdir(d):
+                    continue
                 func = os.path.basename(d).replace(".matched", "")
                 try:
                     changed |= self.refresh_one(func)

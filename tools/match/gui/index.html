@@ -455,7 +455,7 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
     <span class="pill" id="pillNight" style="display:none" title="Night shift"><span class="d"></span><span id="pillNightTxt">Night shift</span></span>
     <span class="pill" id="pillGuard" title="CPU guard (Hardware tab)"><span class="d"></span><span id="pillGuardTxt">Guard off</span></span>
     <span class="pill" id="pillPower" title="CPU + GPU power right now (Hardware tab)"><span class="d" style="background:var(--m2c)"></span><span id="pillPowerTxt">– W</span></span>
-    <span class="pill" id="pillStrata" title="Strata model server"><span class="d"></span><span>Strata</span></span>
+    <span class="pill" id="pillStrata" title="Model server"><span class="d"></span><span id="pillSrvName">Strata</span></span>
     <span class="pill" id="pillKey" title="STRATA_API_KEY passed to WSL"><span class="d"></span><span>API key</span></span>
   </div>
 </header>
@@ -620,7 +620,9 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
           <div class="fld"><label>Context (tokens)</label><input type="number" min="8192" step="1024" data-k="llm.ctx"></div>
           <div class="fld"><label>Rounds mode <em data-v="llm.rounds"></em></label><input type="range" min="0" max="20" step="1" data-k="llm.rounds" title="0 = normal session mode"></div>
           <div class="fld"><label>Model</label><select data-k="llm.model" id="modelSel"><option value="">(server default)</option></select></div>
-          <div class="fld full"><label>Server URL</label><input type="text" data-k="llm.base_url" placeholder="http://127.0.0.1:47831/v1"></div>
+          <div class="fld"><label>Server</label><select data-k="llm.server"><option value="strata">Strata (:47831)</option><option value="basalt">Basalt (:8090)</option><option value="custom">Custom URL</option></select></div>
+          <label class="tog v" id="projTog" title="Basalt only. On: Basalt's refusal-projection vector steers the replies. Off (default): plain Qwen4, best for matching code."><input type="checkbox" data-k="llm.projection"><i></i>Refusal projection (Basalt)</label>
+          <div class="fld full" id="urlFld"><label>Server URL (Custom)</label><input type="text" data-k="llm.base_url" placeholder="http://127.0.0.1:47831/v1"></div>
           <label class="tog v"><input type="checkbox" data-k="llm.skip_done"><i></i>Skip already tried</label>
           <label class="tog v"><input type="checkbox" data-k="llm.quiet"><i></i>Hide streamed thinking</label>
           <div class="full row" style="margin-top:2px">
@@ -700,7 +702,7 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
         <div class="fld"><label>…for (seconds) <em data-v="guard.resume_secs"></em></label><input type="range" min="5" max="300" step="5" data-k="guard.resume_secs"></div>
         <label class="tog"><input type="checkbox" data-k="guard.perm"><i></i>Permuter</label>
         <label class="tog"><input type="checkbox" data-k="guard.m2c"><i></i>m2c</label>
-        <label class="tog v full" title="Strata's own load counts as 'other' load, so guarding the LLM pauses it while it generates. Usually leave this off."><input type="checkbox" data-k="guard.llm"><i></i>LLM (usually off: Strata's own load would trip it)</label>
+        <label class="tog v full" title="The model server's own load (Strata or Basalt) counts as 'other' load, so guarding the LLM pauses it while it generates. Usually leave this off."><input type="checkbox" data-k="guard.llm"><i></i>LLM (usually off: the model server's own load would trip it)</label>
       </div>
     </div>
   </div>
@@ -1022,7 +1024,7 @@ async function goStop(eng) {
   const source = S.src[eng] === "selection" ? { type: "selection", funcs: S.sel } : { type: "list", list: S.listChoice[eng] };
   if (source.type === "selection" && !S.sel.length) return toast("Nothing picked. Click squares on the map or switch to a list.", "warn");
   if (other && S.job[other] && S.job[other].running &&
-      !await ask("Both at once?", `The ${other === "llm" ? "LLM (Strata)" : "permuter"} is running. Running both makes them fight over the CPU: each gets much slower.`, "Start anyway")) return;
+      !await ask("Both at once?", `The ${other === "llm" ? "LLM" : "permuter"} is running. Running both makes them fight over the CPU: each gets much slower.`, "Start anyway")) return;
   try {
     const r = await api(`/api/${eng}/start`, { source, settings: S.settings[eng] });
     let msg = `${NAME[eng]} started on ${r.count} function${r.count === 1 ? "" : "s"}`;
@@ -1129,13 +1131,23 @@ function bindSettings() {
       let val = el.type === "checkbox" ? el.checked : el.type === "range" || el.type === "number" ? +el.value : el.value;
       S.settings[eng][k] = val; show(); saveSettingsSoon();
       if (el.dataset.k === "llm.think_mode") thinkVis();
+      if (el.dataset.k === "llm.server" || el.dataset.k === "llm.base_url") {
+        // model names differ per server: fall back to the server's default and re-list
+        if (el.dataset.k === "llm.server") S.settings.llm.model = "";
+        S.reloadModels = true; serverVis();
+      }
     };
   }
-  thinkVis();
+  thinkVis(); serverVis();
+}
+function serverVis() {
+  const sv = S.settings.llm.server || "strata";
+  $("#projTog").style.opacity = sv === "basalt" ? 1 : .35;
+  $("#urlFld").style.opacity = sv === "custom" ? 1 : .35;
 }
 function thinkVis() { const r = $('[data-k="llm.think"]').closest(".fld"); r.style.opacity = S.settings.llm.think_mode === "budget" ? 1 : .35; }
 let saveT;
-function saveSettingsSoon() { clearTimeout(saveT); saveT = setTimeout(() => api("/api/settings", S.settings).then(loadProfiles).catch(e => toast(esc(e.message), "err")), 400); }
+function saveSettingsSoon() { clearTimeout(saveT); saveT = setTimeout(() => api("/api/settings", S.settings).then(() => { loadProfiles(); if (S.reloadModels) { S.reloadModels = false; loadModels(); } }).catch(e => toast(esc(e.message), "err")), 400); }
 
 /* ---------------------------------------------------------------- permuter tuning profiles */
 let PROF = null;
@@ -1195,9 +1207,11 @@ async function loadModels() {
   try {
     const r = await api("/api/models");
     pill.classList.toggle("ok", r.ok && r.models.length > 0); pill.classList.toggle("bad", !(r.ok && r.models.length));
-    pill.title = r.ok && r.models.length ? `Strata at ${r.base}: ${r.models.length} model(s)` : `No answer from ${r.base} (is Strata running?)`;
-    const sel = $("#modelSel"), cur = S.settings.llm.model;
-    sel.innerHTML = `<option value="">(server default${r.models[0] ? ": " + esc(r.models[0]) : ""})</option>` +
+    const nm = r.server_name || "Strata";
+    $("#pillSrvName").textContent = nm;
+    pill.title = r.ok && r.models.length ? `${nm} at ${r.base}: ${r.models.length} model(s)${r.loaded ? ", " + r.loaded + " loaded" : ""}` : `No answer from ${r.base} (is ${nm} running?)`;
+    const sel = $("#modelSel"), cur = S.settings.llm.model, def = r.loaded || r.models[0];
+    sel.innerHTML = `<option value="">(server default${def ? ": " + esc(def) : ""})</option>` +
       [...new Set([...r.models, ...(cur ? [cur] : [])])].map(m => `<option ${m === cur ? "selected" : ""}>${esc(m)}</option>`).join("");
   } catch (e) { pill.classList.add("bad"); }
 }
