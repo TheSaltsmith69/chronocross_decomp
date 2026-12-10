@@ -27,7 +27,7 @@ strcat,80010834,lib/libc2/strcat,lib,176,1
 func_800108E4,800108E4,lib/libc2/strchr,lib,64,1
 strcmp,80010924,lib/libc2/strcmp,lib,112,1
 strcpy,80010994,lib/libc2/strcpy,lib,80,1
-strlen,800109E4,lib/libc2/strlen,lib,64,0
+strlen,800109E4,lib/libc2/strlen,lib,64,1
 strstr,80010A24,lib/libc2/strstr,lib,112,0
 strtok,80010A94,lib/libc2/strtok,lib,288,0
 strtoul,80010BB4,lib/libc2/strtoul,lib,336,0
@@ -1313,9 +1313,9 @@ func_80090440,80090440,blob_8008EBEC,game,456,0
 func_80090608,80090608,blob_8008EBEC,game,96,1
 func_80090668,80090668,blob_8008EBEC,game,128,1
 func_800906E8,800906E8,blob_8008EBEC,game,348,0
-func_80090844,80090844,blob_8008EBEC,game,164,0
-func_800908E8,800908E8,blob_8008EBEC,game,164,0
-func_8009098C,8009098C,blob_8008EBEC,game,164,0
+func_80090844,80090844,blob_8008EBEC,game,164,1
+func_800908E8,800908E8,blob_8008EBEC,game,164,1
+func_8009098C,8009098C,blob_8008EBEC,game,164,1
 func_80090A30,80090A30,blob_8008EBEC,game,164,0
 func_80090AD4,80090AD4,blob_8008EBEC,game,164,0
 func_80090B78,80090B78,blob_8008EBEC,game,164,0
