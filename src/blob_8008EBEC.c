@@ -2,7 +2,40 @@
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008EBEC);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008EC94);
+void func_8008EC94(s32 *hdr) {
+    s32 n, cnt, lim, lim2;
+    s32 *p, *q;
+    s32 *base;
+    n = hdr[0];
+    base = hdr;
+    if (n < 0) return;
+    p = hdr + 4;
+    cnt = n; cnt--;
+    hdr[2] -= (s32)hdr;
+    hdr[3] -= (s32)hdr;
+    if (n != 0) {
+        lim = -1;
+        do {
+            q = (s32 *)*p;
+            *p = (s32)q - (s32)base;
+            p++;
+            n = *q;
+            n--;
+            q++;
+            if (n != lim) {
+                lim2 = -1;
+                do {
+                    q++;
+                    *q -= (s32)base;
+                    n--;
+                    q++;
+                } while (n != lim2);
+            }
+            cnt--;
+        } while (cnt != lim);
+    }
+    hdr[0] |= 0x80000000;
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008ED38);
 
