@@ -391,11 +391,93 @@ s32 func_80090668(u8 *arg0, s8 *arg1, u32 arg2)
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800906E8);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090844);
+s32 func_8008EFC4(s32, s32, s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800908E8);
+/* Emits one primitive per triangle of a 12-byte index record (+4: vertex a in the high half and
+ * b in the low half, +8: u16 vertex c); vertices are 8 bytes each from obj+4. Returns the next
+ * output slot. */
+s32 func_80090844(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p;
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009098C);
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 8;
+        do {
+            ab = *(s32 *)(p - 4);
+            c = *(u16 *)p;
+            p += 12;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
+
+s32 func_8008EFC4(s32, s32, s32, s32);
+
+/* As func_80090844 with 20-byte records: +0xE s16 vertex c, +0x10 vertex a/b. */
+s32 func_800908E8(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
+
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 12;
+        q = p;
+        do {
+            ab = *(s32 *)(p + 4);
+            c = *(s16 *)(q + 2);
+            p += 20;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
+
+s32 func_8008EFC4(s32, s32, s32, s32);
+
+/* As func_80090844 with 20-byte records: +0xC vertex a/b, +0x10 u16 vertex c. */
+s32 func_8009098C(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p;
+
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 16;
+        do {
+            ab = *(s32 *)(p - 4);
+            c = *(u16 *)p;
+            p += 20;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090A30);
 
