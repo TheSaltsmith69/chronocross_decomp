@@ -209,6 +209,12 @@ def run_one(d, a):
             if outs and os.path.exists(os.path.join(d, outs[0][1], "source.c")):
                 start_p = os.path.join(d, outs[0][1], "source.c")
     base_raw = read(start_p)
+    # an un-minimized base.c (import.py's parser failed; see permute.py) still holds every
+    # function of its source file, and its scores mean nothing: never "repair" those
+    bodies = len(re.findall(r'^[A-Za-z_][^;{}()]*\b\w+\s*\([^;{}]*\)\s*\{', base_raw, re.M))
+    if bodies > 1:
+        log(f"{tag}: repair: base.c was not minimized ({bodies} function bodies), skipped; re-import the job")
+        return
     stamp = hashlib.sha1(base_raw.encode()).hexdigest()
     mark = os.path.join(d, "repair.from")
     if not a.force and read(mark).strip() == stamp:

@@ -35,8 +35,14 @@ orig = open(src).read()
 m = re.compile(r'^INCLUDE_ASM\("([^"]+)", ' + re.escape(func) + r'\);$', re.M).search(orig)
 asm = os.path.join(ROOT, m.group(1), func + ".s")
 os.makedirs(f"{ROOT}/permuter", exist_ok=True)
+# Top-level __asm__("...") statements (e.g. the ".section .rodata / .align 3" jump-table
+# alignment lines in the field overlay) are not C the permuter's parser can read. Left in, they
+# make import.py's pycparser pass fail, and it then skips minimization: base.c keeps every
+# function of the file, and every score (permuter and repair pass) is meaningless. They only
+# move other functions' rodata, which the permuter never compares, so drop them before importing.
+TOP_ASM = re.compile(r'^[ \t]*(?:_permuter_ignore_line[ \t]+)?(?:__asm__|asm)[ \t]*\((?:[^;"]|"(?:\\.|[^"\\])*")*\)[ \t]*;[ \t]*$', re.M)
 try:
-    open(src, "w").write(orig[: m.start()] + block + orig[m.end() :])
+    open(src, "w").write(TOP_ASM.sub("", orig[: m.start()]) + block + TOP_ASM.sub("", orig[m.end() :]))
     r = subprocess.run([sys.executable, f"{ROOT}/tools/decomp-permuter/import.py", src, asm],
                        cwd=f"{ROOT}/permuter")
 finally:
@@ -63,16 +69,21 @@ if key != func and os.path.basename(job) != key:
     os.rename(job, dest)
     job = dest
 
-# Top-level __asm__("...") statements (e.g. the ".section .rodata / .align 3" jump-table
-# alignment lines in the field overlay) are not C the permuter's parser can read; they only
-# move other functions' rodata, which the permuter never compares, so drop them from base.c.
+# (the candidate block's own top-level asm, if any, may still be in base.c)
 base = f"{job}/base.c"
 text = open(base).read()
-fixed, n = re.subn(r'^[ \t]*(?:_permuter_ignore_line[ \t]+)?(?:__asm__|asm)[ \t]*\((?:[^;"]|"(?:\\.|[^"\\])*")*\)[ \t]*;[ \t]*$',
-                   "", text, flags=re.M)
+fixed, n = TOP_ASM.subn("", text)
 if n:
     open(base, "w").write(fixed)
     print(f"base.c: dropped {n} top-level asm statement(s)")
+
+# A base.c that still holds other function bodies was not minimized (import.py's parser failed
+# on something): its scores would be garbage, so refuse the job instead of queueing it.
+bodies = len(re.findall(r'^[A-Za-z_][^;{}()]*\b\w+\s*\([^;{}]*\)\s*\{', fixed, re.M))
+if bodies > 1:
+    shutil.rmtree(job)
+    sys.exit(f"{key}: import.py did not minimize base.c ({bodies} function bodies left; see the "
+             f"parser error above), job removed")
 with open(f"{job}/compile.sh", "w") as f:
     f.write("#!/usr/bin/env bash\nset -euo pipefail\n")
     f.write('INPUT="$(realpath "$1")"\nOUTPUT="$(realpath "$3")"\n')
