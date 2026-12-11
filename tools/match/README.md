@@ -159,6 +159,21 @@ function's budget; `norepair` turns it off). A match there skips the permuter.
 
 decomp-repair is AGPL-3.0: it is installed as a tool, not copied into this repo.
 
+`repair.py` also takes several functions (`repair.py FUNC FUNC@MODULE ...`) or `--all` (every job not
+marked `.matched`). `repair_stats.py` tallies which rewrite families improved or matched functions
+(from `permuter/repair.log`).
+
+### Twins and uninitialized reads
+
+| Tool | What it does |
+|---|---|
+| `twins.py [--list] [--lock] [FUNC...]` | Finds functions whose assembly is the same as an already matched one once addresses are masked (%hi/%lo, jal targets, label offsets), copies that C with the names its relocations refer to swapped in, and checks it with `trycc.py`. Matches go to `permuter/twins/matched.c`; `--lock` also runs `fullbuild.sh` on them (all at once, then one at a time if that fails). Log: `permuter/twins/log.txt`. The idea is decompdecomp's. |
+| `initcheck.py [FUNC...]` | Lists permuter best outputs and LLM `best.c` files that read a local before setting it (decomp-repair's initialization check). Such C can score well by luck but is wrong code. |
+
+The control panel has a **Repair & twins** card for both (Selection, List or All; "Families…" shows
+`repair_stats.py`), a "Repair pass first" slider in the permuter's Tune, and a red warning in a
+function's code view when that C reads a local before setting it.
+
 `refill_queue.py [--ov ov_battle] [--limit N] [--min-ratio 0.3] [--dry-run]` keeps the queue fed:
 it drafts the parked functions that have no saved C yet with `decomp.py`, scores them in its own
 copy of the repo (`~/chronocross-refill`) and appends the ones that compile to

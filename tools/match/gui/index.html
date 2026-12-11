@@ -24,6 +24,8 @@
   --bad: #ff4d7d;
   --m2c: #ffa23d;
   --m2c-2: #ff6b3d;
+  --rep: #3dffb0;
+  --rep-2: #10b981;
   --sq: 15px;
   --gap: 3px;
   --mono: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, monospace;
@@ -160,9 +162,12 @@ select option { background: #11131a; }
 .sq.inrun-perm { outline: 1px dashed rgba(46,230,255,0.75); outline-offset: 1px; }
 .sq.inrun-llm { outline: 1px dashed rgba(199,125,255,0.8); outline-offset: 1px; }
 .sq.inrun-m2c { outline: 1px dashed rgba(255,162,61,0.8); outline-offset: 1px; }
+.sq.inrun-repair { outline: 1px dashed rgba(61,255,176,0.8); outline-offset: 1px; }
 .sq.run-perm { animation: pulseP 1.2s ease-in-out infinite; z-index: 4; }
 .sq.run-llm { animation: pulseL 1.2s ease-in-out infinite; z-index: 4; }
 .sq.run-m2c { animation: pulseM 1.2s ease-in-out infinite; z-index: 4; }
+.sq.run-repair { animation: pulseR 1.2s ease-in-out infinite; z-index: 4; }
+@keyframes pulseR { 0%,100% { box-shadow: 0 0 0 2px var(--rep), 0 0 6px var(--rep); } 50% { box-shadow: 0 0 0 3px var(--rep), 0 0 22px 4px var(--rep); } }
 @keyframes pulseM { 0%,100% { box-shadow: 0 0 0 2px var(--m2c), 0 0 6px var(--m2c); } 50% { box-shadow: 0 0 0 3px var(--m2c), 0 0 22px 4px var(--m2c); } }
 @keyframes pulseP { 0%,100% { box-shadow: 0 0 0 2px var(--perm), 0 0 6px var(--perm); } 50% { box-shadow: 0 0 0 3px var(--perm), 0 0 22px 4px var(--perm); } }
 @keyframes pulseL { 0%,100% { box-shadow: 0 0 0 2px var(--llm), 0 0 6px var(--llm); } 50% { box-shadow: 0 0 0 3px var(--llm), 0 0 22px 4px var(--llm); } }
@@ -196,6 +201,14 @@ aside { overflow-y: auto; padding: 14px 14px 20px; display: flex; flex-direction
 .engine.llm { --acc: var(--llm); --acc2: var(--llm-2); }
 .engine.m2c { --acc: var(--m2c); --acc2: var(--m2c-2); }
 .engine.m2c .go { color: #1f0c00; }
+.engine.repair { --acc: var(--rep); --acc2: var(--rep-2); }
+.engine.repair .go { color: #00210f; }
+.warnbar { margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; font: 11.5px var(--mono); border: 1px solid rgba(255,77,125,.45); background: rgba(255,77,125,.10); color: #ffb3c6; }
+.infobar { margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; font: 11.5px var(--mono); border: 1px solid rgba(61,255,176,.35); background: rgba(61,255,176,.07); color: #b9ffe3; }
+table.fam { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+table.fam th, table.fam td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+table.fam th:first-child, table.fam td:first-child { text-align: left; }
+table.fam th { color: var(--muted); font-weight: 500; }
 .engine::before {
   content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
   background: linear-gradient(90deg, transparent, var(--acc), transparent); opacity: .7;
@@ -255,12 +268,12 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px;
 .note { color: var(--faint); font-size: 11px; margin-top: 8px; }
 
 /* ---------------- consoles */
-.consoles { position: relative; z-index: 1; display: grid; grid-template-columns: 0.75fr 1fr 1fr;border-top: 1px solid var(--line); height: var(--ch, 250px); background: rgba(0,0,0,0.35); }
+.consoles { position: relative; z-index: 1; display: grid; grid-template-columns: 0.75fr 1fr 1fr 0.75fr;border-top: 1px solid var(--line); height: var(--ch, 250px); background: rgba(0,0,0,0.35); }
 .consoles.min { height: 36px; }
 .grip { position: absolute; top: -4px; left: 0; right: 0; height: 8px; cursor: ns-resize; z-index: 5; }
 .con { display: flex; flex-direction: column; min-width: 0; min-height: 0; --acc: var(--perm); }
 .con + .con { border-left: 1px solid var(--line); }
-#conLlm { --acc: var(--llm); } #conM2c { --acc: var(--m2c); }
+#conLlm { --acc: var(--llm); } #conM2c { --acc: var(--m2c); } #conRepair { --acc: var(--rep); }
 .con header { all: unset; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--acc); font-weight: 700; }
 .con header .st { flex: 1; min-width: 0; font: 11px var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
 .con header button { all: unset; cursor: pointer; color: var(--faint); font: 10.5px var(--mono); letter-spacing: .05em; text-transform: none; }
@@ -551,6 +564,41 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
       </details>
     </div>
 
+    <div class="card engine repair" id="engRepair">
+      <h3><span class="dot"></span>Repair &amp; twins <small id="repairSub">idle</small><span class="spacer"></span>
+        <button class="btn sm" id="repairStats" title="Which decomp-repair rewrite families have improved or matched functions here (permuter/repair.log)">Families…</button></h3>
+      <div class="note" style="margin-top:6px" id="repairNote"></div>
+      <div class="row">
+        <select data-k="repair.mode" id="repairMode" title="What to run">
+          <option value="repair">decomp-repair on permuter jobs</option>
+          <option value="twins">Twins: copy C from matched look-alikes</option>
+        </select>
+      </div>
+      <div class="row">
+        <div class="seg" data-eng="repair"><button data-src="selection" class="on">Selection</button><button data-src="list">List</button><button data-src="all">All</button></div>
+        <select id="repairList" style="display:none"></select>
+      </div>
+      <div class="gorow"><button class="go" id="repairGo">START</button><button class="pz" id="repairPz" data-pz="repair"></button></div>
+      <div class="live-box" id="repairLive">
+        <div class="cur"><span>now <b id="repairCur">—</b></span><span id="repairTime">0:00</span></div>
+        <div class="status" id="repairStatus"></div>
+        <div class="prog"><i id="repairProg" style="width:0"></i></div>
+      </div>
+      <details class="tune" id="repairTune">
+        <summary>Tune</summary>
+        <div class="form">
+          <div class="fld"><label>Minutes / function <em data-v="repair.minutes"></em></label><input type="range" min="0.5" max="15" step="0.5" data-k="repair.minutes"></div>
+          <div class="fld"><label title="Rounds of proposing from the best results so far">Rounds <em data-v="repair.rounds"></em></label><input type="range" min="1" max="8" step="1" data-k="repair.rounds"></div>
+          <div class="fld"><label title="How many of a round's best results the next round proposes from">Beam <em data-v="repair.beam"></em></label><input type="range" min="1" max="8" step="1" data-k="repair.beam"></div>
+          <div class="fld"><label>Parallel compiles <em data-v="repair.jobs"></em></label><input type="range" min="1" max="20" step="1" data-k="repair.jobs"></div>
+          <div class="fld"><label>Priority (nice) <em data-v="repair.nice"></em></label><input type="range" min="0" max="19" step="1" data-k="repair.nice"></div>
+          <label class="tog" title="Normally a function is repaired once per starting C"><input type="checkbox" data-k="repair.force"><i></i>Rerun done ones</label>
+          <label class="tog full" title="Twins only: lock the matches with a full build (reverted if the build doesn't match); you still commit them"><input type="checkbox" data-k="repair.lock"><i></i>Twins: lock matches (full build)</label>
+          <div class="full note" style="margin:0">Repair: needs a permuter job (permuter/nonmatchings/FUNC); results land as permuter outputs, so the permuter and the LLM carry on from them. Twins: matches go to permuter/twins/matched.c. Logs: permuter/repair.log, permuter/twins/log.txt.</div>
+        </div>
+      </details>
+    </div>
+
     <div class="card engine perm" id="engPerm">
       <h3><span class="dot"></span>Permuter <small id="permSub">idle</small></h3>
       <div class="row">
@@ -578,6 +626,7 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
           <div class="fld"><label>Minutes / function <em data-v="perm.minutes"></em></label><input type="range" min="1" max="120" step="1" data-k="perm.minutes"></div>
           <div class="fld"><label>Threads <em data-v="perm.threads"></em></label><input type="range" min="1" max="20" step="1" data-k="perm.threads"></div>
           <div class="fld"><label>Stall timer (min) <em data-v="perm.stall"></em></label><input type="range" min="0" max="30" step="1" data-k="perm.stall"></div>
+          <div class="fld" title="decomp-repair's targeted rewrites (tools/match/repair.py) before each visit, once per starting C; minutes come out of the function's budget. 0 = off"><label>Repair pass first (min) <em data-v="perm.repair_min"></em></label><input type="range" min="0" max="10" step="0.5" data-k="perm.repair_min"></div>
           <div class="fld"><label>Priority (nice) <em data-v="perm.nice"></em></label><input type="range" min="0" max="19" step="1" data-k="perm.nice"></div>
           <div class="fld"><label title="How often the permuter keeps randomizing its previous output instead of starting over from the base (permuter default 0.6). Higher = stacks more changes.">Keep probability <em data-v="perm.keep_prob"></em></label><input type="range" min="0" max="1" step="0.05" data-k="perm.keep_prob"></div>
           <div class="fld"><label title="Below 100 the permuter sleeps between compiles to use less CPU">Speed % <em data-v="perm.speed"></em></label><input type="range" min="10" max="100" step="5" data-k="perm.speed"></div>
@@ -640,6 +689,7 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
   <div class="con" id="conM2c"><header>m2c<span class="st" id="m2cSt"></span><button data-auto="m2c" class="on">autoscroll</button><button data-clear="m2c">clear</button><button data-min>▾</button></header><div class="log" id="logM2c"></div></div>
   <div class="con" id="conPerm"><header>Permuter<span class="st" id="permSt"></span><button data-auto="perm" class="on">autoscroll</button><button data-clear="perm">clear</button><button data-min>▾</button></header><div class="log" id="logPerm"></div></div>
   <div class="con" id="conLlm"><header>LLM<span class="st" id="llmSt"></span><button data-auto="llm" class="on">autoscroll</button><button data-clear="llm">clear</button><button data-min>▾</button></header><div class="log" id="logLlm"></div></div>
+  <div class="con" id="conRepair"><header>Repair<span class="st" id="repairSt"></span><button data-auto="repair" class="on">autoscroll</button><button data-clear="repair">clear</button><button data-min>▾</button></header><div class="log" id="logRepair"></div></div>
 </section>
 
 <section class="view" id="viewActivity">
@@ -702,6 +752,7 @@ table.sbs tr.ins td.r { background: rgba(125,255,158,0.10); color: #b8ffca; }
         <div class="fld"><label>…for (seconds) <em data-v="guard.resume_secs"></em></label><input type="range" min="5" max="300" step="5" data-k="guard.resume_secs"></div>
         <label class="tog"><input type="checkbox" data-k="guard.perm"><i></i>Permuter</label>
         <label class="tog"><input type="checkbox" data-k="guard.m2c"><i></i>m2c</label>
+        <label class="tog"><input type="checkbox" data-k="guard.repair"><i></i>Repair</label>
         <label class="tog v full" title="The model server's own load (Strata or Basalt) counts as 'other' load, so guarding the LLM pauses it while it generates. Usually leave this off."><input type="checkbox" data-k="guard.llm"><i></i>LLM (usually off: the model server's own load would trip it)</label>
       </div>
     </div>
@@ -733,14 +784,14 @@ function toast(msg, kind = "", ms = 5000) {
 const S = {
   funcs: [], byName: new Map(), lists: [], settings: null,
   tab: localStorage.tab || "ov_battle", sel: JSON.parse(localStorage.sel || "[]"),
-  src: { perm: localStorage.srcPerm || "selection", llm: localStorage.srcLlm || "selection", m2c: localStorage.srcM2c || "selection" },
-  listChoice: { perm: localStorage.listPerm || "queue", llm: localStorage.listLlm || "parked:ov_battle", m2c: localStorage.listM2c || "parked:ov_battle" },
-  seq: { perm: 0, llm: 0, m2c: 0 }, job: { perm: null, llm: null, m2c: null }, auto: { perm: true, llm: true, m2c: true },
+  src: { perm: localStorage.srcPerm || "selection", llm: localStorage.srcLlm || "selection", m2c: localStorage.srcM2c || "selection", repair: localStorage.srcRepair || "selection" },
+  listChoice: { perm: localStorage.listPerm || "queue", llm: localStorage.listLlm || "parked:ov_battle", m2c: localStorage.listM2c || "parked:ov_battle", repair: localStorage.listRepair || "permuted" },
+  seq: { perm: 0, llm: 0, m2c: 0, repair: 0 }, job: { perm: null, llm: null, m2c: null, repair: null }, auto: { perm: true, llm: true, m2c: true, repair: true },
   visible: [], lastClick: null,
 };
-const ENGINES = ["m2c", "perm", "llm"];
-const NAME = { m2c: "m2c", perm: "Permuter", llm: "LLM" };
-const CAP = { m2c: "M2c", perm: "Perm", llm: "Llm" };
+const ENGINES = ["m2c", "perm", "llm", "repair"];
+const NAME = { m2c: "m2c", perm: "Permuter", llm: "LLM", repair: "Repair & twins" };
+const CAP = { m2c: "M2c", perm: "Perm", llm: "Llm", repair: "Repair" };
 const MODS = [["all", "All"], ["ov_battle", "Battle"], ["ov_field", "Field"], ["ov_menu", "Menu"], ["ov_enct", "Enct"], ["ov_result", "Result"], ["ov_name", "Name"], ["ov_shop", "Shop"], ["ov_party", "Party"], ["ov_party2", "Party2"], ["ov_monmenu", "MonMenu"], ["ov_playinit", "PlayInit"], ["ov_miyatest", "MiyaTest"], ["effects", "Effects"], ["game", "Game"], ["lib", "Lib"]];
 const saveSel = () => localStorage.sel = JSON.stringify(S.sel);
 
@@ -1021,13 +1072,13 @@ async function goStop(eng) {
     toast(`${NAME[eng]}: stopping (Ctrl+C, then harder if it hangs)…`, "warn");
     return;
   }
-  const source = S.src[eng] === "selection" ? { type: "selection", funcs: S.sel } : { type: "list", list: S.listChoice[eng] };
+  const source = S.src[eng] === "selection" ? { type: "selection", funcs: S.sel } : S.src[eng] === "all" ? { type: "all" } : { type: "list", list: S.listChoice[eng] };
   if (source.type === "selection" && !S.sel.length) return toast("Nothing picked. Click squares on the map or switch to a list.", "warn");
   if (other && S.job[other] && S.job[other].running &&
       !await ask("Both at once?", `The ${other === "llm" ? "LLM" : "permuter"} is running. Running both makes them fight over the CPU: each gets much slower.`, "Start anyway")) return;
   try {
     const r = await api(`/api/${eng}/start`, { source, settings: S.settings[eng] });
-    let msg = `${NAME[eng]} started on ${r.count} function${r.count === 1 ? "" : "s"}`;
+    let msg = r.count === "all" ? `${NAME[eng]} started on everything` : `${NAME[eng]} started on ${r.count} function${r.count === 1 ? "" : "s"}`;
     toast(msg, "good");
     if (r.drafting && r.drafting.length) toast(`Drafting ${r.drafting.length} with <b style="color:var(--m2c)">m2c</b> first (no candidate yet): <span style="font-family:var(--mono)">${r.drafting.slice(0, 8).join(", ")}${r.drafting.length > 8 ? "…" : ""}</span>`, "", 8000);
     if (r.skipped && r.skipped.length) toast(`Skipped ${r.skipped.length} with no permuter candidate: <span style="font-family:var(--mono)">${r.skipped.slice(0, 8).join(", ")}${r.skipped.length > 8 ? "…" : ""}</span><br>Draft them with <b style="color:var(--m2c)">m2c</b> first (they stay picked), or turn on "Draft missing with m2c first" under the permuter's Tune.`, "warn", 9000);
@@ -1059,6 +1110,7 @@ function renderEngine(eng, j, now) {
     const st = ANSI_STRIP(j.partial || "").trim();
     $(`#${eng}Status`).textContent = eng === "perm" ? (st || (best ? best : "")) :
       eng === "m2c" ? (best ? best : st || "preparing the workspace…") + (j.total ? ` · ${j.done.length}/${j.total}` : "") :
+      eng === "repair" ? (best ? best : st || "working…") + (j.total ? ` · ${j.done.length}/${j.total}` : "") :
       (best ? `best ${best}` : "") + (j.done.length ? ` · ${j.done.length} finished` : "");
     const n = j.total || j.order.length || 1, d = j.done.length;
     $(`#${eng}Prog`).style.width = (100 * Math.min(1, d / n)).toFixed(1) + "%";
@@ -1076,6 +1128,26 @@ $$("[data-pz]").forEach(b => b.onclick = async () => {
     poll();
   } catch (e) { toast(esc(e.message), "err"); }
 });
+
+/* ---------------------------------------------------------------- repair & twins */
+function repairNote() {
+  const tw = S.settings && S.settings.repair && S.settings.repair.mode === "twins";
+  $("#repairNote").textContent = tw
+    ? "Finds functions whose code matches an already-matched function once addresses are masked, copies that C with the names swapped, and checks it with trycc. All = the whole project."
+    : "Runs decomp-repair's targeted rewrites on permuter jobs, scored like the permuter; improvements become permuter outputs. All = every permuter job.";
+  $("#repairGo").title = tw ? "Find and try twins" : "Run the repair pass";
+}
+$("#repairMode").addEventListener("change", () => setTimeout(repairNote));
+$("#repairStats").onclick = async () => {
+  let st;
+  try { st = await api("/api/repairstats"); } catch (e) { return toast(esc(e.message), "err"); }
+  const rows = st.families.map(f => `<tr><td>${esc(f.family)}</td><td>${f.improved}</td><td>${f.points}</td><td>${f.matches}</td><td style="text-align:left;color:var(--muted)">${esc([...new Set(f.funcs)].slice(0, 4).join(", "))}${new Set(f.funcs).size > 4 ? "…" : ""}</td></tr>`).join("");
+  modal(`<header><h2>decomp-repair families</h2></header><div class="body">
+    <div class="note" style="margin:0 0 10px">${st.passes} passes · ${st.improved} improved · ${st.matches} reached 0 · ${st.compiles.toLocaleString()} compiles. A pass's gain is credited to every family in its chain. Reaching 0 is a permuter-score match (relocations masked): lock it with a full build. From permuter/repair.log.</div>
+    ${rows ? `<div style="max-height:56vh;overflow:auto"><table class="fam"><tr><th>Family</th><th>Improved</th><th>Points</th><th>Matches</th><th style="text-align:left">Functions</th></tr>${rows}</table></div>` : `<div class="empty2">No repair passes have improved anything yet.</div>`}
+  </div><footer><button class="btn" data-x>Close</button></footer>`, "wide");
+  $$("[data-x]", $("#modal")).forEach(b => b.onclick = closeModal);
+};
 
 /* ---------------------------------------------------------------- consoles */
 const ANSI_STRIP = s => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
@@ -1361,7 +1433,12 @@ async function inspect(n) {
   const showCode = async kind => {
     mark(kind);
     $("#codebox").innerHTML = `<div class="p">loading…</div>`;
-    try { const r = await api(`/api/code?func=${n}&kind=${kind}`); $("#codebox").innerHTML = `<div class="p">${esc(r.path)}</div><pre class="code">${esc(r.text)}</pre>`; }
+    try {
+      const r = await api(`/api/code?func=${n}&kind=${kind}`);
+      const warn = r.unset && r.unset.length ? `<div class="warnbar" title="decomp-repair's initialization check: this C can score well by luck, but it is wrong code">Reads ${r.unset.map(esc).join(", ")} before setting ${r.unset.length === 1 ? "it" : "them"}: don't lock this as it is.</div>` : "";
+      const rep = r.repair ? `<div class="infobar">${esc(r.repair)}</div>` : "";
+      $("#codebox").innerHTML = `<div class="p">${esc(r.path)}</div>${warn}${rep}<pre class="code">${esc(r.text)}</pre>`;
+    }
     catch (e) { $("#codebox").innerHTML = `<div class="p">${esc(e.message)}</div>`; }
   };
   const showDiff = async kind => {
@@ -1617,7 +1694,7 @@ function renderHeaderHw(n, guard) {
 $("#pillPower").onclick = () => setView("hw"); $("#pillGuard").onclick = () => setView("hw"); $("#pillPower").style.cursor = $("#pillGuard").style.cursor = "pointer";
 
 /* ---------------------------------------------------------------- night shift */
-const ENGC = { m2c: "var(--m2c)", perm: "var(--perm)", llm: "var(--llm)" };
+const ENGC = { m2c: "var(--m2c)", perm: "var(--perm)", llm: "var(--llm)", repair: "var(--rep)" };
 function listName(src) {
   if (!src) return "?";
   if (src.type === "selection") return `${(src.funcs || []).length} picked`;
@@ -1696,7 +1773,7 @@ $("#nightCfg").onclick = () => {
 };
 
 /* ---------------------------------------------------------------- polling */
-let fnT = 0, wasRunning = { perm: false, llm: false, m2c: false };
+let fnT = 0, wasRunning = { perm: false, llm: false, m2c: false, repair: false };
 async function loadFunctions() {
   S.funcs = await api("/api/functions");
   S.byName = new Map(S.funcs.map(f => [f.n, f]));
@@ -1720,6 +1797,7 @@ async function poll() {
       if (wasRunning[eng] && !j.running) {
         finished = true; toast(`${NAME[eng]} finished (exit ${j.exit})`, j.exit ? "warn" : "good");
         if (eng === "m2c") loadLists();      // drafts landed in the permuter queue
+        if (eng === "repair") repairNote();
       }
       wasRunning[eng] = j.running;
     }
@@ -1754,7 +1832,8 @@ let qT; $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(renderMap, 1
 (async () => {
   legend(); renderSel();
   S.settings = await api("/api/settings");
-  const DEF = { m2c: { min_ratio: 0.3, limit: 0, nice: 10, dry_run: false } };
+  const DEF = { m2c: { min_ratio: 0.3, limit: 0, nice: 10, dry_run: false },
+                repair: { mode: "repair", minutes: 3, rounds: 4, beam: 3, jobs: 8, nice: 19, force: false, lock: false } };
   const missing = ENGINES.filter(e => !S.settings[e]);
   for (const e of missing) S.settings[e] = { ...(DEF[e] || {}) };
   if (missing.length) {
@@ -1762,6 +1841,7 @@ let qT; $("#q").oninput = () => { clearTimeout(qT); qT = setTimeout(renderMap, 1
     for (const e of missing) { const g = $(`#${e}Go`); g.disabled = true; g.title = "restart run_gui.bat"; }
   }
   bindSettings();
+  repairNote();
   loadProfiles();
   setView(S.view);
   await Promise.all([loadFunctions(), loadLists()]);

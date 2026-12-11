@@ -14,3 +14,15 @@
 - A 2-arm clamp where both arms store to the same place may come from `if (v < -A) v = -A; else if (v > A) v = A;` on an s32 local, then a separate use.
 - Struct copies (`*(T *)(p + 0x94) = v;`) of 16-byte vectors give the lw/lw/lw/lw then sw x4 pattern; an 8-byte copy of a struct of s16s gives lwl/lwr pairs.
 - Reassign a variable instead of nesting the expression when the original keeps an intermediate in the same register (`z = 0x1FFF - z; y = (z * 96 >> 13) + 0x20;`).
+# From decompdecomp's matching log (KMC gcc 2.7.2 on N64, a close relative of our gcc 2.8.1; worth trying, not proven here):
+- A call to a function whose target leaves the caller's a0/a1 untouched before the jal often passes the caller's own arguments on: f(arg0, arg1, x) instead of f(x). Fix the callee's prototype with an asm alias (the blob handlers func_8009B228, func_8009B768 and others matched this way).
+- The opposite: a draft passing a leftover a0/a1 that the target never sets for the call (only stored or compared earlier) is a call with fewer arguments; drop it from the call and the prototype.
+- A pointer that steps through s32 or struct elements should step by elements (p += 1, p += 3), not bytes; m2c's byte steps with casts change register choice and scheduling.
+- Operand order of + and & survives to the addu/and: base[i] gives (i*size)+base, base + i*size gives the reverse. An addu with the index register first means a subscript.
+- A result reuses the register of an operand that dies there; if the target uses another register, that operand was still live in the original (read it again later).
+- A constant added to a global then masked, (a + G + K) & 0xFFFF, gets reassociated onto a; put the constant sum in its own statement: t = G + K; return (a + t) & 0xFFFF;
+- Two return 1; paths that each load 1 where the target jumps to one shared return: write a single return path (goto or a flag).
+- m2c's for(;;) pointer walks with goto exits often match as indexed loops: for (i = 0; i < N; i++) if (T[i] == x) return i;
+- Min/max computed into fresh locals takes fresh registers; subtracting into the existing variables (x0 -= n0; if (x1 < x0) D = x0; else D = x1;) reuses theirs.
+- A stack frame slot off by a few bytes: reorder or resize the local arrays (pad[2] before ang[3] instead of pad[3] before ang[2]) so the slack lands where the target's is.
+- A constant that the target loads late inside a guarded block can come from a local declared in that block (s32 one = 1;) rather than the literal.

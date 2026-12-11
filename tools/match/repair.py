@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""repair.py permuter/nonmatchings/FUNC [options] -- targeted rewrites for a near miss.
+"""repair.py FUNC_OR_DIR... | --all [options] -- targeted rewrites for near misses.
+
+Each target is a permuter job: FUNC (or FUNC@MODULE) for permuter/nonmatchings/FUNC, or the folder
+itself. --all takes every job not marked .matched. They run one after another.
 
 Runs decomp-repair (tools/setup_tools.sh installs it; github.com/RetroReversing/decomp-repair)
 over a permuter job's C. Where the permuter makes thousands of random changes, decomp-repair
@@ -179,18 +182,7 @@ def proposals(source, func, asm, flags):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser(usage=__doc__.split("\n")[0])
-    ap.add_argument("dir")
-    ap.add_argument("--minutes", type=float, default=5)
-    ap.add_argument("--rounds", type=int, default=4)
-    ap.add_argument("--beam", type=int, default=3)
-    ap.add_argument("-j", type=int, default=8)
-    ap.add_argument("--force", action="store_true")
-    ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
-
-    d = os.path.abspath(a.dir)
+def run_one(d, a):
     func = read(os.path.join(d, "settings.toml"))
     m = re.search(r'func_name\s*=\s*"([^"]+)"', func)
     func = m.group(1) if m else os.path.basename(d).split("@")[0]
@@ -306,6 +298,43 @@ def main():
     improved = found is not None and found[0] < base_score
     log(f"{tag}: repair pass done: base {base_score}, {res}, {'improved' if improved else 'no improvement'}"
         f" ({judge.compiles} compiles, {rounds} rounds, {mins:.1f}m)")
+
+
+def targets(names, everything):
+    """Permuter job folders for NAMES (a folder path, FUNC or FUNC@MODULE) or, with EVERYTHING,
+    every job not marked .matched. Names with no job folder are reported and left out."""
+    nonm = os.path.join(ROOT, "permuter", "nonmatchings")
+    if everything:
+        return sorted(os.path.join(nonm, n) for n in os.listdir(nonm)
+                      if not n.endswith(".matched") and os.path.isdir(os.path.join(nonm, n)))
+    out = []
+    for n in names:
+        d = n if os.path.isdir(n) else os.path.join(nonm, n)
+        if os.path.isdir(d):
+            out.append(os.path.abspath(d))
+        elif os.path.isdir(d + ".matched"):
+            print(f"{n}: already matched, skipped")
+        else:
+            print(f"{n}: no permuter job yet (draft it with m2c or run the permuter first), skipped")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(usage=__doc__.split("\n")[0])
+    ap.add_argument("dirs", nargs="*", metavar="FUNC_OR_DIR")
+    ap.add_argument("--all", action="store_true", help="every permuter job not marked .matched")
+    ap.add_argument("--minutes", type=float, default=5)
+    ap.add_argument("--rounds", type=int, default=4)
+    ap.add_argument("--beam", type=int, default=3)
+    ap.add_argument("-j", type=int, default=8)
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    ds = targets(a.dirs, a.all)
+    for i, d in enumerate(ds, 1):
+        if len(ds) > 1:
+            print(f"[{i}/{len(ds)}] {os.path.basename(d)}", flush=True)
+        run_one(d, a)
 
 
 if __name__ == "__main__":

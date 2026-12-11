@@ -5,6 +5,9 @@ Serves tools/match/gui/index.html at http://localhost:PORT/ and runs, one each a
   * the permuter      tools/match/permute_all.sh QUEUE MIN JOBS [fresh] [stall=M]
   * the LLM loop      tools/match/llm_iterate.py ...
   * m2c drafting      tools/match/refill_queue.py [FUNC...] (drafts go to permuter/cands + queue.txt)
+  * repair & twins    tools/match/repair.py FUNC... | --all (decomp-repair's targeted rewrites on
+                      permuter jobs) or tools/match/twins.py [--lock] [FUNC...] (C copied from a
+                      matched function with the same code)
 Each job gets its own pseudo-terminal, so permwatch.py and the LLM's streamed thinking behave
 exactly as in a console window; the output is kept in memory for the page and appended to
 permuter/gui/<job>.log.
@@ -31,7 +34,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import fnotes, funcref, gui_diff, gui_hw, pauseclock
+import fnotes, funcref, gui_diff, gui_hw, initcheck, pauseclock, repair_stats
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,15 +54,18 @@ FUNC_RE = re.compile(r"\b(func_[0-9A-Fa-f]{8}|[A-Za-z_]\w*)(@\w+)?\b")
 
 DEFAULTS = {
     "perm": {"minutes": 20, "threads": 8, "stall": 5, "nice": 19, "fresh": False, "every": False,
-             "auto_draft": True, "from_draft": False, "keep_prob": 0.6, "speed": 100, "stack_diffs": False, "profile": "balanced"},
+             "auto_draft": True, "from_draft": False, "repair_min": 3, "keep_prob": 0.6, "speed": 100, "stack_diffs": False, "profile": "balanced"},
     "llm": {"compiles": 40, "minutes": 30, "think": 8000, "think_mode": "budget", "variants": 3,
             "temperature": 0.6, "ctx": 131072, "examples": 2, "skip_done": True, "quiet": False,
             "rounds": 0, "model": "", "base_url": "", "server": "strata", "projection": False},
     "m2c": {"min_ratio": 0.3, "limit": 0, "nice": 10, "dry_run": False},
+    # mode "repair": repair.py on permuter jobs; mode "twins": twins.py (lock = full build + keep)
+    "repair": {"mode": "repair", "minutes": 3, "rounds": 4, "beam": 3, "jobs": 8, "nice": 19,
+               "force": False, "lock": False},
     # CPU guard: pause the chosen engines while OTHER programs (Windows load minus WSL's own) use
     # at least `threshold` % for `trigger_secs`; resume once below `resume_below` % for `resume_secs`
     "guard": {"enabled": False, "threshold": 40, "trigger_secs": 10, "resume_below": 25, "resume_secs": 30,
-              "perm": True, "m2c": True, "llm": False},
+              "perm": True, "m2c": True, "llm": False, "repair": True},
     "hw": {"cpu_idle_w": 15, "cpu_max_w": 250, "price": 0.15, "currency": "$"},
     # night shift: stages run one after another, each for up to `hours` (paused time not counted)
     "night": {"start_at": "", "stages": [
@@ -383,8 +389,46 @@ class DraftJob(Job):
                             re.sub(r" \(\d+s\)$", "", what))
 
 
-JOBS = {"perm": PermJob("perm"), "llm": LlmJob("llm"), "m2c": DraftJob("m2c")}
-NAMES = {"perm": "Permuter", "llm": "LLM", "m2c": "m2c"}
+class RepairJob(Job):
+    """repair.py ([i/n] FUNC, then "FUNC: repair pass done: base X, best Y ...") or twins.py
+    ("twins: N unmatched ...", then "FUNC: MATCH (from ...)" / "FUNC: no match ...")."""
+    STEP = re.compile(r"^\[(\d+)/(\d+)\] (\S+)")
+    DONE = re.compile(r"^(\S+): repair pass done: base (\d+), (?:best (\d+)|nothing compiled)")
+    SKIP = re.compile(r"^(\S+): .*skipped")
+    TWIN_N = re.compile(r"^\S+ twins: (\d+) unmatched")
+    TWIN = re.compile(r"^(?:\S+ )?(\S+): (MATCH|no match) \(from")
+    LOCK = re.compile(r"^(?:\S+ )?(\S+): (locked|full build failed)")
+
+    def parse(self, line):
+        line = re.sub(r"^\d\d:\d\d:\d\d ", "", line)
+        m = self.STEP.search(line)
+        if m:
+            self.total, self.current = int(m.group(2)), m.group(3)
+            return
+        m = self.DONE.search(line)
+        if m:
+            f, base, best = m.group(1), m.group(2), m.group(3)
+            self.best[f] = f"best {best} (base {base})" if best else "nothing compiled"
+            self.done.add(f)
+            return
+        m = self.TWIN_N.search("x " + line)
+        if m:
+            self.total = int(m.group(1))
+            return
+        m = self.TWIN.search(line) or self.LOCK.search(line)
+        if m:
+            self.best[m.group(1)] = "MATCH" if m.group(2) == "MATCH" else m.group(2)
+            self.done.add(m.group(1))
+            self.current = m.group(1)
+            return
+        m = self.SKIP.search(line)
+        if m and FUNC_RE.fullmatch(m.group(1)):
+            self.best.setdefault(m.group(1), "skipped")
+            self.done.add(m.group(1))
+
+
+JOBS = {"perm": PermJob("perm"), "llm": LlmJob("llm"), "m2c": DraftJob("m2c"), "repair": RepairJob("repair")}
+NAMES = {"perm": "Permuter", "llm": "LLM", "m2c": "m2c", "repair": "Repair & twins"}
 
 
 # ---------------------------------------------------------------- project data
@@ -766,8 +810,13 @@ def list_models():
 
 # ---------------------------------------------------------------- starting jobs
 
-def resolve_source(src):
-    """-> (kind, funcs, list) where kind is 'selection' or the list id."""
+def resolve_source(src, allow_all=False):
+    """-> (kind, funcs, list) where kind is 'selection', 'all' (only where allow_all: the
+    engine decides what everything means) or the list id."""
+    if src.get("type") == "all":
+        if not allow_all:
+            raise ValueError("this engine can't run on everything: pick functions or a list")
+        return "all", [], None
     if src.get("type") == "selection":
         funcs = [f for f in src.get("funcs", []) if FUNC_RE.fullmatch(f)]
         if not funcs:
@@ -843,6 +892,8 @@ def start_perm(src, s):
         opts.append("all")
     if p.get("from_draft"):
         opts.append("draft")
+    rm = float(p.get("repair_min") or 0)
+    opts.append(f"repair={rm:g}" if rm > 0 else "norepair")    # decomp-repair pass before each visit
     if any(x["id"] == p.get("profile") and x.get("auto") for x in all_profiles()):
         opts.append("auto")             # weights picked per function (perm_profiles.py --auto)
     env["PERM_EXTRA"] = " ".join(perm_flags(p))
@@ -921,7 +972,25 @@ def start_m2c(src, s):
     return {"skipped": [], "count": len(set(funcs))}
 
 
-STARTERS = {"perm": start_perm, "llm": start_llm, "m2c": start_m2c}
+def start_repair(src, s):
+    """decomp-repair over permuter jobs (mode repair), or the twin search (mode twins)."""
+    kind, funcs, lst = resolve_source(src, allow_all=True)
+    p = s["repair"]
+    nice = ["nice", "-n", str(int(p["nice"]))]
+    funcs = list(dict.fromkeys(funcs))
+    if p["mode"] == "twins":
+        argv = nice + [PY, "tools/match/twins.py"] + (["--lock"] if p["lock"] else []) + funcs
+        name = "twins: " + ("whole project" if kind == "all" else lst["name"] if lst else f"{len(funcs)} picked")
+    else:
+        argv = nice + [PY, "tools/match/repair.py", "--minutes", str(p["minutes"]), "--rounds", str(int(p["rounds"])),
+                       "--beam", str(int(p["beam"])), "-j", str(int(p["jobs"]))]
+        argv += (["--force"] if p["force"] else []) + (["--all"] if kind == "all" else funcs)
+        name = "repair: " + ("all permuter jobs" if kind == "all" else lst["name"] if lst else f"{len(funcs)} picked")
+    JOBS["repair"].start(argv, {}, name, funcs)
+    return {"skipped": [], "count": len(funcs) or "all"}
+
+
+STARTERS = {"perm": start_perm, "llm": start_llm, "m2c": start_m2c, "repair": start_repair}
 
 
 # ---------------------------------------------------------------- events, alerts, score history
@@ -1174,13 +1243,16 @@ def code_for(func, kind):
         raise ValueError("bad name")
     if kind == "llm":
         p = os.path.join(ROOT, "permuter", "llm", func, "best.c")
-        return {"path": os.path.relpath(p, ROOT), "text": read(p, "(no LLM best.c yet)")}
+        return {"path": os.path.relpath(p, ROOT), "text": read(p, "(no LLM best.c yet)"),
+                "unset": initcheck.check(func, p)}
     if kind == "perm":
         for d in (os.path.join(NONM, func), os.path.join(NONM, func + ".matched")):
             outs = sorted(glob.glob(os.path.join(d, "output-*", "source.c")),
                           key=lambda o: (int(re.search(r"output-(\d+)-", o).group(1)), o))
             if outs:
-                return {"path": os.path.relpath(outs[0], ROOT), "text": read(outs[0])}
+                return {"path": os.path.relpath(outs[0], ROOT), "text": read(outs[0]),
+                        "unset": initcheck.check(func, outs[0]),
+                        "repair": read(os.path.join(os.path.dirname(outs[0]), "repair.txt")).strip()}
             if os.path.exists(os.path.join(d, "base.c")):
                 return {"path": os.path.relpath(os.path.join(d, "base.c"), ROOT),
                         "text": read(os.path.join(d, "base.c"))}
@@ -1250,6 +1322,8 @@ class H(BaseHTTPRequestHandler):
                                   "path": os.path.relpath(fnotes.path(f), ROOT)})
             if u.path == "/api/tips":
                 return self.send({"text": read(TIPS)})
+            if u.path == "/api/repairstats":
+                return self.send(repair_stats.stats())
             if u.path == "/api/models":
                 return self.send(list_models())
             if u.path == "/api/code":
