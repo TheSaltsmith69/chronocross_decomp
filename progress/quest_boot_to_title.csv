@@ -484,7 +484,7 @@ order,seconds,addr,name,category,file,bytes,matched
 483,94.62,800148D4,MoveImage2,lib,lib/libgpu/sys,324,0
 484,94.63,80014B14,_GPU_ResetCallback,lib,lib/libgpu/sys,40,1
 485,94.71,80012548,DrawPrim,lib,lib/libgpu/sys,92,1
-486,94.72,80013C6C,func_80013C6C,lib,lib/libgpu/sys,64,0
+486,94.72,80013C6C,func_80013C6C,lib,lib/libgpu/sys,64,1
 487,96.25,8004B16C,func_8004B16C,game,game/unk_80049F90,52,1
 488,96.27,800511D0,func_800511D0,game,game/unk_8004DE10,292,1
 489,96.28,80026C94,RotTransPers4,lib,lib/libgte/cmb_00,128,0

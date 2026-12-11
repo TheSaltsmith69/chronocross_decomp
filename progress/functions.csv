@@ -126,7 +126,7 @@ func_80013778,80013778,lib/libgpu/sys,lib,572,0
 func_800139B4,800139B4,lib/libgpu/sys,lib,640,0
 func_80013C34,80013C34,lib/libgpu/sys,lib,36,1
 func_80013C58,80013C58,lib/libgpu/sys,lib,20,1
-func_80013C6C,80013C6C,lib/libgpu/sys,lib,64,0
+func_80013C6C,80013C6C,lib/libgpu/sys,lib,64,1
 func_80013CAC,80013CAC,lib/libgpu/sys,lib,72,1
 func_80013CF4,80013CF4,lib/libgpu/sys,lib,48,1
 func_80013D24,80013D24,lib/libgpu/sys,lib,36,1
