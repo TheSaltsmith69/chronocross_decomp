@@ -632,7 +632,23 @@ void func_80094B90_q_b16(s32 *arg0)
     } while (n != -1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80094BE4);
+void func_80094BE4(s32 *arg0)
+{
+  s32 base = (s32)arg0;
+  s32 n = arg0[0];
+  s32 v;
+
+  arg0 = arg0 + 1;
+  if (*arg0 >= 0)
+    return;
+  while (--n != -1) {
+    v = *arg0;
+    if (v) {
+      *arg0 = v - base;
+      arg0++;
+    }
+  }
+}
 
 s32 func_80094B90_b17(s32) asm("func_80094B90");
 
@@ -730,7 +746,35 @@ void f_94F34h_b19(u8 *arg0, s32 arg1)
     } while (count != 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80094FAC);
+void func_80094FAC(s32 *a0, s32 a1)
+{
+  s32 base;
+  s32 n;
+  s32 m;
+  s32 i;
+  s32 *e;
+  s32 *q;
+
+  base = (s32)a0;
+  n = *a0;
+  a0 += 1;
+  i = ((a1 * 2 + 0x1F) >> 5) * 4;
+  do {
+    e = (s32 *)*a0;
+    *a0 = (s32)e - base;
+    q = e;
+    m = *q;
+    q += 1;
+    q = (s32 *)((s32)q + i);
+    do {
+      m -= 1;
+      *q -= (s32)e;
+      q += 1;
+    } while (m);
+    a0 += 1;
+    n -= 1;
+  } while (n);
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095014);
 
