@@ -113,7 +113,7 @@ order,seconds,addr,name,category,file,bytes,matched
 112,10.51,80015BD0,PadSetAct,lib,lib/libpad/padentry,84,0
 113,10.52,80017660,func_80017660,lib,lib/libpad/padportd,36,1
 114,10.53,80014B64,_padSetAct,lib,lib/libpad/padcmd,12,1
-115,10.54,80015784,PadStartCom,lib,lib/libpad/padentry,32,0
+115,10.54,80015784,PadStartCom,lib,lib/libpad/padentry,32,1
 116,10.55,800165A4,func_800165A4,lib,lib/libpad/padmain,204,0
 117,10.56,80022A14,SysDeqIntRP,lib,lib/libapi/l03,16,0
 118,10.57,80022A04,SysEnqIntRP,lib,lib/libapi/l02,16,0
