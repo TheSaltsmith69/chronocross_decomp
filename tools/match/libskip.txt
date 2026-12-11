@@ -29,7 +29,6 @@ func_8004DDE0
 func_8004B2B8
 setjmp
 _copy_memcard_patch
-func_80013C6C
 func_800107F0
 func_80018E34
 func_80018EA4

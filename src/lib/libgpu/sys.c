@@ -296,7 +296,25 @@ u8 func_80013C58(s32 arg0) {
     return D_8006CEB8[arg0];
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", func_80013C6C);
+extern s32 *D_80063EE4_w asm("D_80063EE4");
+s32 func_80013C6C(s32 *src, s32 n) {
+    s32 v;
+    s32 i;
+    s32 *p;
+
+    p = src;
+    i = n - 1;
+    *D_80063EE8 = 0x04000000;
+    if (n != 0) {
+        do {
+            v = *p;
+            p += 1;
+            i -= 1;
+            *D_80063EE4_w = v;
+        } while (i != -1);
+    }
+    return 0;
+}
 
 extern volatile u32 *D_80063EE8_r asm("D_80063EE8");
 extern volatile u32 *D_80063EEC_r asm("D_80063EEC");
