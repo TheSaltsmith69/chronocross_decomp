@@ -177,6 +177,11 @@ while [ ${#LINE[@]} -gt 0 ]; do
   first=; [ "$FIRST_PASS" -gt 0 ] && { first=1; FIRST_PASS=$((FIRST_PASS - 1)); }
   [ -n "$first" ] && echo "running $func" > "$STATE"
   dir=permuter/nonmatchings/$func
+  if [ -d "$dir.matched" ]; then      # matched since it was queued
+    echo "$func: already matched ($dir.matched), skipped"
+    [ -n "$first" ] && echo "done $func" > "$STATE"
+    continue
+  fi
   if [ ! -d "$dir" ]; then
     "$PY" tools/match/permute.py "$cands" "$func" "$idx" > "permuter/$func.import.log" 2>&1 \
       || { echo "$func: import failed (permuter/$func.import.log)" | tee -a permuter/summary.txt
