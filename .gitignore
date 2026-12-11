@@ -19,6 +19,7 @@ tools/maspsx/
 # decomp-permuter work dirs (tools/match/permute.py)
 permuter/
 tools/decomp-permuter/
+tools/decomp-repair/
 tools/m2c/
 
 # per-function notes (tools/match/fnotes.py): local only

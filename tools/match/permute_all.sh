@@ -1,5 +1,5 @@
 #!/bin/bash
-# permute_all.sh QUEUE [MINUTES] [JOBS] [all] [fresh] [draft] [stall=M] -- run decomp-permuter on each
+# permute_all.sh QUEUE [MINUTES] [JOBS] [all] [fresh] [draft] [stall=M] [repair=M|norepair] -- run decomp-permuter on each
 # queued function in turn, unattended. QUEUE has one job per line: "CANDS.c FUNC [IDX]" (a
 # candidate file and the variant to start from; # starts a comment). Each function gets MINUTES
 # (default 30) on JOBS threads (default 16). An existing permuter/nonmatchings/FUNC is reused, so
@@ -25,6 +25,11 @@
 # settings.toml before every visit (it turns off the changes that make wrong C).
 # "auto" replaces those weights per function, before each visit, with the ones that fit what
 # still differs (tools/match/perm_profiles.py --auto).
+# Repair pass: before each visit, tools/match/repair.py runs decomp-repair's targeted rewrites on
+# the C the visit starts from (up to M minutes, default 3, taken from the function's MINUTES;
+# repair=M to change, norepair to turn it off). An improvement is written as an output-SCORE-N
+# like the permuter's own, so the visit starts from it; a match skips the permuter. It runs once
+# per base.c, so a function that comes round again without progress doesn't repeat it.
 # PERM_EXTRA (env): more decomp-permuter options, e.g. "--keep-prob=0.8 --speed=50 --stack-diffs"
 # (the control panel sets it from the chosen tuning profile).
 #
@@ -35,7 +40,7 @@
 # has been through once, the next run starts from the top. "fresh" ignores resume.txt.
 . "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"
 Q=$(abspath "$1"); MIN=${2:-30}; J=${3:-16}
-EVERY=; FRESH=; FROM_DRAFT=; AUTO=; STALL_MIN=5
+EVERY=; FRESH=; FROM_DRAFT=; AUTO=; STALL_MIN=5; REPAIR_MIN=3
 for a in "${@:4}"; do
   case "$a" in
     all) EVERY=--every-compile ;;
@@ -43,8 +48,10 @@ for a in "${@:4}"; do
     stall=*) STALL_MIN=${a#stall=} ;;
     draft) FROM_DRAFT=1 ;;
     auto) AUTO=1 ;;
+    repair=*) REPAIR_MIN=${a#repair=} ;;
+    norepair) REPAIR_MIN=0 ;;
     '') ;;
-    *) echo "permute_all.sh: unknown option '$a' (expected all, fresh, draft, auto or stall=MINUTES)" >&2; exit 2 ;;
+    *) echo "permute_all.sh: unknown option '$a' (expected all, fresh, draft, auto, stall=MINUTES, repair=MINUTES or norepair)" >&2; exit 2 ;;
   esac
 done
 cd "$ROOT"
@@ -196,6 +203,20 @@ while [ ${#LINE[@]} -gt 0 ]; do
   if grep -q 'M2C_ERROR' "$dir/base.c" && ! grep -q '^int M2C_ERROR();' "$dir/base.c"; then
     sed -i '1i int M2C_ERROR();' "$dir/base.c"
     echo "$func: its C has M2C_ERROR() (code m2c couldn't decompile): declared it so the permuter can run"
+  fi
+  # repair pass: decomp-repair's targeted rewrites first (once per base.c); a better result
+  # becomes an output-SCORE-N, so base.c moves on to it before the permuter starts
+  if [ "$REPAIR_MIN" != 0 ] && "$PY" -c 'import decomprepair' 2> /dev/null; then
+    rstart=$(active_now)
+    nice -n 19 "$PY" tools/match/repair.py "$dir" --minutes "$REPAIR_MIN" -j "$J" \
+      || echo "$func: repair pass failed (permuter/repair.log), continuing with the permuter"
+    LEFT[$func]=$(( LEFT[$func] - ($(active_now) - rstart) ))
+    [ -z "$FROM_DRAFT" ] && start_from_best "$dir" "$func"
+    if [ "$(best_score "$dir")" = 0 ]; then
+      echo "$func: base $(cat "$dir/base.score" 2> /dev/null || echo ?) best 0 (repair pass)" | tee -a permuter/summary.txt
+      [ -n "$first" ] && echo "done $func" > "$STATE"
+      continue
+    fi
   fi
   # auto: weights chosen from what still differs in the C this visit starts from
   [ -n "$AUTO" ] && nice -n 10 "$PY" tools/match/perm_profiles.py --auto "$dir"

@@ -130,7 +130,7 @@ fetches it; `.venv/bin/pip install toml Levenshtein`).
 |---|---|
 | `permute.py CANDS.c FUNC [IDX]` | Imports one candidate variant into `permuter/nonmatchings/FUNC/` (gitignored). `compile.sh` is the object's real Makefile recipe, so per-object flags such as `--expand-div` apply |
 | `permuter.py permuter/nonmatchings/FUNC -j16` | Runs it interactively (from `tools/decomp-permuter/`) |
-| `permute_all.sh QUEUE [MINUTES] [JOBS] [all] [fresh] [draft] [stall=M]` | Runs a queue of `CANDS.c FUNC [IDX]` lines unattended, MINUTES each; best scores go to `permuter/summary.txt`. Each visit starts from the function's best output so far: it is copied over `base.c`, with the original draft kept in `base.orig.c` and its score in `base.score` (`draft` starts from the original again). If the LLM loop's `best.c` scores better the permuter's way, the visit starts from that instead (`perm_llm_start.py`, checked once per `best.c`) A function that goes M minutes (default 5) without beating its best is stopped and moved to the back of the line with the rest of its time. `permuter/resume.txt` lets a stopped run restart on the function it was on (`fresh` ignores it). The console shows each function's base score, every improvement (with the compile that found it) and a status line updated on every compile (count, rate, latest and best score, errors, time left), plus a permanent line each minute; `all` prints one line per compile instead (`permwatch.py`) |
+| `permute_all.sh QUEUE [MINUTES] [JOBS] [all] [fresh] [draft] [stall=M] [repair=M\|norepair]` | Runs a queue of `CANDS.c FUNC [IDX]` lines unattended, MINUTES each; best scores go to `permuter/summary.txt`. Each visit starts from the function's best output so far: it is copied over `base.c`, with the original draft kept in `base.orig.c` and its score in `base.score` (`draft` starts from the original again). If the LLM loop's `best.c` scores better the permuter's way, the visit starts from that instead (`perm_llm_start.py`, checked once per `best.c`) A function that goes M minutes (default 5) without beating its best is stopped and moved to the back of the line with the rest of its time. `permuter/resume.txt` lets a stopped run restart on the function it was on (`fresh` ignores it). The console shows each function's base score, every improvement (with the compile that found it) and a status line updated on every compile (count, rate, latest and best score, errors, time left), plus a permanent line each minute; `all` prints one line per compile instead (`permwatch.py`) |
 
 Results are in `output-SCORE-N/source.c` (score 0 = full match). The randomizer often finds
 odd-looking code that only fixes registers by accident; turn it into something sensible, then
@@ -138,6 +138,26 @@ check it with `try.sh` and lock it as usual. Settings are in `tools/permuter_set
 `tools/match/permuter_weights.toml` sets the randomization weights (copied into each job's
 `settings.toml` before every run) and switches off the changes that produce wrong C (function and
 global types, float literals, deleted statements).
+
+### Repair pass (decomp-repair)
+
+`repair.py permuter/nonmatchings/FUNC [--minutes 5] [--rounds 4] [--beam 3] [-j 8] [--force] [--dry-run]`
+runs [decomp-repair](https://github.com/RetroReversing/decomp-repair) (the near-miss engine from
+decompdecomp; `bash tools/setup_tools.sh` installs the pinned version into `.venv`) over a permuter
+job. Where the permuter tries thousands of random changes, it proposes a few hundred deliberate
+ones tied to known compiler habits (declaration order, hoisted temporaries, argument carriers,
+operand order, dummy wide locals that break allocation ties, ...). Each proposal is compiled with
+the job's `compile.sh` and scored with the permuter's own scorer, so scores are comparable. It is
+a small beam search: the best few results of each round are proposed from again, equal-score
+siblings included so it can cross a plateau. Proposals that read a local before it is set are
+dropped. Improvements are written as `output-SCORE-N/` like the permuter's own, with
+`repair.txt` naming the chain of rewrite families; `permuter/repair.log` has one line per pass.
+It runs once per starting C (`repair.from`); `--force` repeats it.
+
+`permute_all.sh` runs it before every visit (`repair=M` minutes, default 3, taken from the
+function's budget; `norepair` turns it off). A match there skips the permuter.
+
+decomp-repair is AGPL-3.0: it is installed as a tool, not copied into this repo.
 
 `refill_queue.py [--ov ov_battle] [--limit N] [--min-ratio 0.3] [--dry-run]` keeps the queue fed:
 it drafts the parked functions that have no saved C yet with `decomp.py`, scores them in its own

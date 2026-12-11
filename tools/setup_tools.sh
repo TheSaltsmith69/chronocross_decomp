@@ -7,6 +7,7 @@ OLD_GCC_TAG=0.17
 MASPSX_COMMIT=4ffa8b5106f9780d5d4aa7609f184949433ddbbc
 M2C_COMMIT=c632946b8cfbe8fce442b522dba92dfa72f1f317
 PERMUTER_COMMIT=860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
+REPAIR_COMMIT=70aabbd9813198047d6516ed993d71d28e69afcc   # decomp-repair v0.5.1061
 VERSIONS="2.7.2-psx 2.8.0-psx 2.8.1-psx 2.7.2-cdk"
 
 cd "$(dirname "$0")"
@@ -42,3 +43,13 @@ fi
 git -C m2c fetch -q origin "$M2C_COMMIT" 2>/dev/null || true
 git -C m2c checkout -q "$M2C_COMMIT"
 echo "m2c at $(git -C m2c rev-parse --short HEAD)"
+
+# decomp-repair (tools/match/repair.py): targeted C rewrites for near misses, installed into .venv
+# (pulls in capstone + rabbitizer). Pinned like the others; AGPL-3.0, used as a tool, not vendored.
+if [ ! -d decomp-repair/.git ]; then
+  git clone -q https://github.com/RetroReversing/decomp-repair.git decomp-repair
+fi
+git -C decomp-repair fetch -q origin "$REPAIR_COMMIT" 2>/dev/null || true
+git -C decomp-repair checkout -q "$REPAIR_COMMIT"
+"$(cd .. && pwd)/.venv/bin/pip" install -q ./decomp-repair
+echo "decomp-repair at $(git -C decomp-repair rev-parse --short HEAD)"
