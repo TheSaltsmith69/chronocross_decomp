@@ -1293,7 +1293,14 @@ void func_800AB4E8(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800AB584);
+extern u8 *D_800E3A4C_b asm("D_800E3A4C");
+s32 func_800AB584(s32 arg0) {
+    s32 i = arg0 * 4;
+    u8 *p = D_800E3A4C_b;
+    s32 four = 4;
+    p = (p + four) + i;
+    return (s32)D_800E3A4C_b + *(s32 *)p;
+}
 
 extern u8 D_800E2280;
 extern u8 D_8006417C;
@@ -7479,7 +7486,16 @@ void func_800CCEEC(void) {
     *(s32 *)(D_1F800004 + 0x228) += 2;
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800CCF40);
+extern u8 D_8006B43D;
+extern u8 *D_1F800004_q40 asm("D_1F800004");
+
+void func_800CCF40(void) {
+    u8 *a0 = D_1F800004_q40;
+    s32 idx = *(volatile s32 *)(a0 + 0x228);
+    u8 val = D_800E14B8[idx + 1];
+    *(volatile s32 *)(a0 + 0x228) += 2;
+    D_8006B43D = val;
+}
 
 void func_800CCF78(s32 arg0, s32 arg1, s32 arg2) {
     if (!(arg0 & 1)) {
