@@ -5,7 +5,11 @@ void func_800A330C(void) {
 
 INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3314);
 
-INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3534);
+/* twin of func_8003DD14 */
+void f_3D504_t_0A3314(void) asm("func_800A3314");
+void func_800A3534(void) {
+    f_3D504_t_0A3314();
+}
 
 void func_800A3554(void) {
 }
@@ -20,4 +24,8 @@ INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3A48);
 
 INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3AA8);
 
-INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3B08);
+/* twin of func_8003DD14 */
+void f_3D504_t_0A3554(void) asm("func_800A3554");
+void func_800A3B08(void) {
+    f_3D504_t_0A3554();
+}

@@ -6,7 +6,11 @@ INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F10)
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F34);
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F44);
+/* twin of func_800DC308 */
+extern s32 D_801C888C;
+void func_801C5F44(void) {
+    D_801C888C = 1;
+}
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F54);
 

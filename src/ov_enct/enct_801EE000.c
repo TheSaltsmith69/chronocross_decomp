@@ -21,7 +21,11 @@ INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE0A0);
 
 INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE0E4);
 
-INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE120);
+/* twin of func_8003DD14 */
+void f_3D504_t_0C3E60(void) asm("func_800C3E60");
+void func_801EE120(void) {
+    f_3D504_t_0C3E60();
+}
 
 INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE140);
 

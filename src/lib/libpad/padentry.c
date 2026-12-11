@@ -1,10 +1,22 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadChkVsync);
+/* twin of CdFlush */
+void _padChkVsync(void);
+void PadChkVsync(void) {
+    _padChkVsync();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadStartCom);
+/* twin of CdFlush */
+void func_800165A4(void);
+void PadStartCom(void) {
+    func_800165A4();
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadStopCom);
+/* twin of CdFlush */
+void func_80016670(void);
+void PadStopCom(void) {
+    func_80016670();
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadChkMtap);
 

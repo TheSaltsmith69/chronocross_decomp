@@ -42,9 +42,17 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CA96C);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAD30);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAE9C);
+/* twin of func_8003DD14 */
+void f_3D504_t_0BA100(void) asm("func_800BA100");
+void func_801CAE9C(void) {
+    f_3D504_t_0BA100();
+}
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAEBC);
+/* twin of func_8003DD14 */
+void f_3D504_t_0BA14C(void) asm("func_800BA14C");
+void func_801CAEBC(void) {
+    f_3D504_t_0BA14C();
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAEDC);
 

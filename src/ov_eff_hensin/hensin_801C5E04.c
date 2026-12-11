@@ -50,7 +50,11 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB178);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB19C);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB1C0);
+/* twin of func_8003DD14 */
+void f_3D504_t_0BA100(void) asm("func_800BA100");
+void func_801CB1C0(void) {
+    f_3D504_t_0BA100();
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB1E0);
 

@@ -78,7 +78,19 @@ s32 func_801EF31C(s32 arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/ov_party2/nonmatchings/party2_801EE000", func_801EF358);
+/* twin of func_801EF354 */
+extern u8 D_801F4F58;
+extern s32 D_801F4F84;
+s32 func_801EF358(s32 arg0) {
+    s32 i;
+
+    for (i = 0; i < D_801F4F84; i++) {
+        if ((&D_801F4F58)[i] == arg0) {
+            return i;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/ov_party2/nonmatchings/party2_801EE000", func_801EF3A8);
 

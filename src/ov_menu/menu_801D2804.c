@@ -419,13 +419,29 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EE950);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EE9EC);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEA68);
+/* twin of func_800DC308 */
+extern s32 D_801F44D0;
+void func_801EEA68(void) {
+    D_801F44D0 = 1;
+}
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEA78);
+/* twin of func_800DC308 */
+extern s32 D_801F44D4;
+void func_801EEA78(void) {
+    D_801F44D4 = 1;
+}
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEA88);
+/* twin of func_800DC308 */
+extern s32 D_801F44DC;
+void func_801EEA88(void) {
+    D_801F44DC = 1;
+}
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEA98);
+/* twin of func_800DC308 */
+extern s32 D_801F44D8;
+void func_801EEA98(void) {
+    D_801F44D8 = 1;
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEAA8);
 
@@ -483,4 +499,12 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801F10D4);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801F1188);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801F1B44);
+/* twin of func_800AA1CC */
+extern s32 D_801F3CD0;
+void func_8003D504(s32);
+void func_801F1B44(void) {
+    if (D_801F3CD0) {
+        func_8003D504(D_801F3CD0);
+        D_801F3CD0 = 0;
+    }
+}
