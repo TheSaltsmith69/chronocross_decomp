@@ -58,7 +58,49 @@ INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B3F0);
 
 INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B4B4);
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B750);
+s32 EnableEvent_b12(s32) asm("EnableEvent");
+s32 OpenEvent_b12(s32, s32, s32, s32 *) asm("OpenEvent");
+s32 SetRCnt_b12(s32, s32, s32) asm("SetRCnt");
+s32 SpuInitMalloc_b12(s32, s32 *) asm("SpuInitMalloc");
+s32 SpuSetIRQ_b12(s32) asm("SpuSetIRQ");
+s32 SpuSetIRQCallback_b12(s32) asm("SpuSetIRQCallback");
+s32 SpuSetTransferMode_b12(s32) asm("SpuSetTransferMode");
+s32 SpuSetTransferStartAddr_b12(s32) asm("SpuSetTransferStartAddr");
+s32 SpuStart_b12() asm("SpuStart");
+void func_8004B374_b12(void) asm("func_8004B374");
+s32 func_8004B4B4_b12() asm("func_8004B4B4");
+s32 func_8004B9B8_b12(s32) asm("func_8004B9B8");
+extern s32 D_8006B4E0_m2c_b12 asm("D_8006B4E0");
+extern s32 D_8006B4FC_m2c_b12 asm("D_8006B4FC");
+extern s32 D_8008BDF0_b12 asm("D_8008BDF0");
+void func_80052850_b12() asm("func_80052850");
+
+void func_8004B750(void) {
+    s32 temp_v0;
+
+    SpuStart_b12();
+    SpuInitMalloc_b12(4, &D_8008BDF0_b12);
+    SpuSetTransferMode_b12(0);
+    SpuSetTransferStartAddr_b12(0x1010);
+    func_8004B2E8(&D_8006B4FC_m2c_b12, 0x40);
+    func_8004B374_b12();
+    func_8004B4B4_b12();
+    SpuSetIRQ_b12(0);
+    SpuSetIRQCallback_b12(0);
+    do {
+
+    } while (SetRCnt_b12(0xF2000002, 0x44E8, 0x1000) == 0);
+    do {
+
+    } while (func_8004B9B8_b12(0xF2000002) == 0);
+    do {
+        temp_v0 = OpenEvent_b12(0xF2000002, 2, 0x1000, func_80052850_b12);
+        D_8006B4E0_m2c_b12 = temp_v0;
+    } while (temp_v0 == -1);
+    do {
+
+    } while (EnableEvent_b12(D_8006B4E0_m2c_b12) == 0);
+}
 
 extern s32 D_8008BE20;
 extern u8 D_8006B4FC[];

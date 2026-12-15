@@ -6,7 +6,11 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F10);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F64);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F7C);
+extern s32 D_801CB970_b135 asm("D_801CB970");
+
+void func_801C5F7C(s32 arg0) {
+    D_801CB970_b135 = arg0;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F88);
 
@@ -44,7 +48,19 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CAD74);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CAEE0);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB128);
+s32 func_8003D504_b136(s32) asm("func_8003D504");
+s32 func_80095578_b136(s32) asm("func_80095578");
+extern s32 D_801CBA24_b136 asm("D_801CBA24");
+extern s32 D_801CBB98_b136 asm("D_801CBB98");
+extern s32 D_801CBB9C_b136 asm("D_801CBB9C");
+
+void func_801CB128(void) {
+    if (D_801CBA24_b136 != 0) {
+        func_80095578_b136(D_801CBB98_b136);
+        func_8003D504_b136(D_801CBB9C_b136);
+    }
+    D_801CBA24_b136 = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB178);
 
@@ -56,7 +72,18 @@ void func_801CB1C0(void) {
     f_3D504_t_0BA100();
 }
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB1E0);
+s32 func_800961A4_b137(s32, s32) asm("func_800961A4");
+s32 func_800BA14C_b137() asm("func_800BA14C");
+s32 func_801CB128_b137() asm("func_801CB128");
+extern s32 D_801CBA14_b137 asm("D_801CBA14");
+extern s32 D_801CBB5C_b137 asm("D_801CBB5C");
+
+void func_801CB1E0(void) {
+    func_801CB128_b137();
+    func_800961A4_b137(D_801CBB5C_b137, 1);
+    func_800BA14C_b137();
+    D_801CBA14_b137 = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB21C);
 
@@ -64,4 +91,12 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB49C);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB624);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB8A0);
+s32 func_80029C94_b138(s32 *) asm("func_80029C94");
+extern s32 D_800A125C_b138 asm("D_800A125C");
+extern s32 D_800D9B1C_b138 asm("D_800D9B1C");
+extern s32 D_801CB988_b138 asm("D_801CB988");
+
+void func_801CB8A0(void) {
+    D_800D9B1C_b138 = D_800A125C_b138;
+    func_80029C94_b138(&D_801CB988_b138);
+}

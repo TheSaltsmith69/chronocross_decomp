@@ -42,4 +42,9 @@ INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C77CC);
 
 INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C7A54);
 
-INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C7CF8);
+s32 func_80029C94_b188(s32 *) asm("func_80029C94");
+extern s32 D_801C7DA4_b188 asm("D_801C7DA4");
+
+void func_801C7CF8(void) {
+    func_80029C94_b188(&D_801C7DA4_b188);
+}

@@ -15,7 +15,12 @@ void func_801C64D0(void) {
 
 INCLUDE_ASM("asm/ov_eff_lasdes3/nonmatchings/lasdes3_801C5E04", func_801C64D8);
 
-INCLUDE_ASM("asm/ov_eff_lasdes3/nonmatchings/lasdes3_801C5E04", func_801C662C);
+s32 func_80029C94_b166(s32 *) asm("func_80029C94");
+extern s32 D_801C8DFC_b166 asm("D_801C8DFC");
+
+void func_801C662C(void) {
+    func_80029C94_b166(&D_801C8DFC_b166);
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes3/nonmatchings/lasdes3_801C5E04", func_801C6650);
 

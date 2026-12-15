@@ -22,7 +22,11 @@ INCLUDE_ASM("asm/ov_eff_2boll/nonmatchings/2boll_801C5E04", func_801C7160);
 
 INCLUDE_ASM("asm/ov_eff_2boll/nonmatchings/2boll_801C5E04", func_801C7210);
 
-INCLUDE_ASM("asm/ov_eff_2boll/nonmatchings/2boll_801C5E04", func_801C74A4);
+extern u8 *D_801C85A0_b84 asm("D_801C85A0");
+
+void func_801C74A4(void) {
+    *(s16 *)(D_801C85A0_b84 + 0x12) = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_2boll/nonmatchings/2boll_801C5E04", func_801C74B4);
 

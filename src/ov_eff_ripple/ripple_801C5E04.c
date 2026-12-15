@@ -112,7 +112,11 @@ INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C791C);
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7984);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C82DC);
+extern u8 *D_801C8A34_b191 asm("D_801C8A34");
+
+void func_801C82DC(void) {
+    *(s16 *)(D_801C8A34_b191 + 0x12) = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C82EC);
 

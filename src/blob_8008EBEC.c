@@ -1496,7 +1496,20 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099FCC);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009A63C);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009A8BC);
+void func_8009A8BC(s32 arg0, u8 *arg1, u8 *arg2) {
+    s32 temp_a0;
+    s32 temp_a3;
+    s32 temp_v0;
+    s32 temp_v1;
+
+    temp_v0 = 0x1000 - arg0;
+    temp_a3 = (s32) (temp_v0 * temp_v0 * 8) >> 0xC;
+    temp_a0 = ((s32) (temp_v0 * arg0) >> 8) + 0x8000;
+    temp_v1 = (s32) (arg0 * arg0 * 8) >> 0xC;
+    *(s16 *)arg2 = (s16) ((s32) ((*(s16 *)arg1 * temp_a3) + (*(s16 *)(arg1 + 8) * temp_a0) + (*(s16 *)(arg1 + 0x10) * temp_v1)) >> 0x10);
+    *(s16 *)(arg2 + 2) = (s16) ((s32) ((*(s16 *)(arg1 + 2) * temp_a3) + (*(s16 *)(arg1 + 0xA) * temp_a0) + (*(s16 *)(arg1 + 0x12) * temp_v1)) >> 0x10);
+    *(s16 *)(arg2 + 4) = (s16) ((s32) ((*(s16 *)(arg1 + 4) * temp_a3) + (*(s16 *)(arg1 + 0xC) * temp_a0) + (*(s16 *)(arg1 + 0x14) * temp_v1)) >> 0x10);
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009A9C0);
 

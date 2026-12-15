@@ -8,7 +8,13 @@ INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2900);
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2C74);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2D68);
+s32 VSync_b57(s32) asm("VSync");
+extern s32 D_801D6210_b57 asm("D_801D6210");
+extern s32 D_801D6214_b57 asm("D_801D6214");
+
+void func_801D2D68(void) {
+    D_801D6210_b57 = VSync_b57(1) - D_801D6214_b57;
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2D98);
 

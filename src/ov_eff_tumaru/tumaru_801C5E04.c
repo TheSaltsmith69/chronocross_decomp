@@ -6,7 +6,11 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5ECC);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5F20);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5F38);
+extern s32 D_801CB094_b222 asm("D_801CB094");
+
+void func_801C5F38(s32 arg0) {
+    D_801CB094_b222 = arg0;
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5F44);
 
@@ -59,4 +63,9 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAEDC);
 void func_801CB014(void) {
 }
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CB01C);
+s32 func_80029C94_b223(s32 *) asm("func_80029C94");
+extern s32 D_801CB0AC_b223 asm("D_801CB0AC");
+
+void func_801CB01C(void) {
+    func_80029C94_b223(&D_801CB0AC_b223);
+}

@@ -40,4 +40,9 @@ INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C73F8);
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C7680);
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C78A8);
+s32 func_80029C94_b176(s32 *) asm("func_80029C94");
+extern s32 D_801C793C_b176 asm("D_801C793C");
+
+void func_801C78A8(void) {
+    func_80029C94_b176(&D_801C793C_b176);
+}

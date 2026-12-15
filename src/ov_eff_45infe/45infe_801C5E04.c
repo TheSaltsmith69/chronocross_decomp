@@ -12,7 +12,12 @@ INCLUDE_ASM("asm/ov_eff_45infe/nonmatchings/45infe_801C5E04", func_801C60F4);
 
 INCLUDE_ASM("asm/ov_eff_45infe/nonmatchings/45infe_801C5E04", func_801C6190);
 
-INCLUDE_ASM("asm/ov_eff_45infe/nonmatchings/45infe_801C5E04", func_801C626C);
+s32 func_80029C94_b99(s32 *) asm("func_80029C94");
+extern s32 D_801C69B4_b99 asm("D_801C69B4");
+
+void func_801C626C(void) {
+    func_80029C94_b99(&D_801C69B4_b99);
+}
 
 INCLUDE_ASM("asm/ov_eff_45infe/nonmatchings/45infe_801C5E04", func_801C6290);
 

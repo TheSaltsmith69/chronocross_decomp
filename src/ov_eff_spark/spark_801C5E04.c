@@ -46,4 +46,9 @@ INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C7314);
 
 INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C7608);
 
-INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C7828);
+s32 func_80029C94_b203(s32 *) asm("func_80029C94");
+extern s32 D_801C78CC_b203 asm("D_801C78CC");
+
+void func_801C7828(void) {
+    func_80029C94_b203(&D_801C78CC_b203);
+}

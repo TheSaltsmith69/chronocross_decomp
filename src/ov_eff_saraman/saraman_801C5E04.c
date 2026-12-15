@@ -24,9 +24,20 @@ INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C7538);
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C7764);
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C77B4);
+extern s32 D_801C8B84_b192 asm("D_801C8B84");
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C77C0);
+void func_801C77B4(void) {
+    D_801C8B84_b192 = 0;
+}
+
+s32 func_80096190_b193(s32, s32) asm("func_80096190");
+extern s32 D_801C8B80_b193 asm("D_801C8B80");
+extern s32 D_801C8BE8_b193 asm("D_801C8BE8");
+
+void func_801C77C0(void) {
+    func_80096190_b193(D_801C8BE8_b193, 1);
+    D_801C8B80_b193 = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C77EC);
 

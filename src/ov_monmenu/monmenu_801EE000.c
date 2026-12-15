@@ -50,7 +50,20 @@ INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE0C0);
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE168);
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE1C8);
+extern s32 D_801F17FC_b70 asm("D_801F17FC");
+
+s32 func_801EE1C8(s32 arg0) {
+    s32 temp_v1;
+    s32 var_a0;
+
+    var_a0 = arg0;
+    temp_v1 = D_801F17FC_b70;
+    if (var_a0 < 0) {
+        var_a0 += 3;
+    }
+    D_801F17FC_b70 = temp_v1 + ((var_a0 >> 2) * 4);
+    return temp_v1;
+}
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE1F4);
 
@@ -60,7 +73,31 @@ INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EEAAC);
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EED80);
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EEEEC);
+extern s32 D_8006B3E4_b71 asm("D_8006B3E4");
+extern s32 D_8006B3E8_b71 asm("D_8006B3E8");
+extern s32 D_800E64EC_b71 asm("D_800E64EC");
+extern s32 D_801F1B3C_b71 asm("D_801F1B3C");
+extern s32 D_801F1B40_b71 asm("D_801F1B40");
+extern s32 D_801F1B44_b71 asm("D_801F1B44");
+extern s32 D_801F1B48_b71 asm("D_801F1B48");
+extern s32 D_801F1B4C_b71 asm("D_801F1B4C");
+extern s32 D_801F1B50_b71 asm("D_801F1B50");
+extern s32 D_801F1B54_b71 asm("D_801F1B54");
+extern s32 D_801F1B58_b71 asm("D_801F1B58");
+
+void func_801EEEEC(void) {
+    D_801F1B58_b71 = 0;
+    D_801F1B40_b71 = 0;
+    D_801F1B3C_b71 = 0;
+    D_801F1B44_b71 = 0;
+    D_801F1B48_b71 = 0;
+    D_801F1B4C_b71 = 0;
+    D_801F1B54_b71 = 0;
+    D_801F1B50_b71 = 0;
+    D_8006B3E4_b71 = 0x14;
+    D_8006B3E8_b71 = 3;
+    D_800E64EC_b71 = 0;
+}
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EEF50);
 
@@ -68,7 +105,13 @@ INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EF514);
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801F002C);
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801F0258);
+s32 func_80044924_b72(s32) asm("func_80044924");
+s32 func_8004582C_b72(s32) asm("func_8004582C");
+
+s32 func_801F0258(s32 arg0) {
+    func_8004582C_b72(0xE);
+    return func_80044924_b72((arg0 * 3) + 0xC3) <= 0xFFFF;
+}
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801F029C);
 
