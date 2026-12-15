@@ -885,7 +885,11 @@ function renderStats() {
   const sum = small.reduce((a, [k]) => ({ n: a.n + by[k].n, m: a.m + by[k].m, b: a.b + by[k].b, mb: a.mb + by[k].mb }), { n: 0, m: 0, b: 0, mb: 0 });
   const smallCell = small.length ? cell("Overlays", sum, "", small.map(([k, n]) => `${n}: ${by[k].m}/${by[k].n} funcs (${pct(by[k])}%)`).join("\n")) : "";
   const big = k => by[k] ? cell(MODS.find(m => m[0] === k)[1], by[k]) : "";
-  $("#stats").innerHTML = cell(`Total ${pct(tot)}%`, tot, "total") +
+  // matched bytes out of total bytes, all modules (per-module bytes on hover)
+  const nb = x => x.toLocaleString("en-US");
+  const bytesTitle = MODS.slice(1).filter(([k]) => by[k]).map(([k, n]) => `${n}: ${nb(by[k].mb)} / ${nb(by[k].b)} bytes (${pct(by[k])}%)`).join("\n");
+  const bytesCell = `<div class="stat total" title="${esc(bytesTitle)}"><div class="k">Bytes<em>${nb(tot.mb)} / ${nb(tot.b)}</em></div><div class="bar"><i style="width:${pct(tot)}%"></i></div></div>`;
+  $("#stats").innerHTML = cell(`Total ${pct(tot)}%`, tot, "total") + bytesCell +
     big("ov_battle") + big("ov_field") + smallCell + big("game") + big("lib") +
     (readyN ? `<div class="stat"><div class="k" style="color:var(--lock)">Ready<em style="color:var(--lock)">${readyN}</em></div><div class="bar"><i style="width:100%;background:var(--lock);box-shadow:0 0 10px var(--lock)"></i></div></div>` : "");
   $("#tabs").innerHTML = MODS.map(([k, n]) => {
