@@ -211,7 +211,15 @@ def fix_compile(code, func, ctx):
     used = sorted(set(re.findall(r"\b((?:unk)?sp[0-9A-F]+)\b", body)))
     missing = [v for v in used if not re.search(r"^\s+[\w \*]+\b" + v + r"(\[|;)", body, re.M)]
     if missing:
-        decl = "".join(f"    s32 {v}; /* m2c: undeclared stack slot */\n" for v in missing)
+        def slot_decl(v):
+            if not re.search(r"\b" + v + r"\s*\[", body):
+                return f"    s32 {v}; /* m2c: undeclared stack slot */\n"
+            off = int(re.search(r"sp([0-9A-F]+)$", v).group(1), 16)
+            nxt = [int(re.search(r"sp([0-9A-F]+)$", u).group(1), 16) for u in used]
+            nxt = [o for o in nxt if o > off]
+            n = max(1, (min(nxt) - off) // 4) if nxt else 4
+            return f"    s32 {v}[{n}]; /* m2c: undeclared stack slot */\n"
+        decl = "".join(slot_decl(v) for v in missing)
         code = code[: m.end()] + decl + body
     return code
 
@@ -318,6 +326,55 @@ def repair(func, block, passes=8):
             if changed:
                 body = "\n".join(L)
                 continue                          # line numbers moved: recompile first
+        # a declaration in the draft that clashes with one the file already has (SDK names like
+        # DMACallback, a D_ global typed differently, or the function's own prototype further
+        # up): give the draft its own C name for it, linked to the same symbol by an asm alias
+        clash = []
+        for _, msg in errs:
+            mm = re.search(r"conflicting types for `(\w+)'", msg)
+            if mm and mm.group(1) not in clash:
+                clash.append(mm.group(1))
+        for name in clash:
+            text = "\n".join(L)
+            if name in (func, func + "_m"):
+                if func + "_m(" in text:
+                    continue
+                mm = re.search(r"^(.*\b)" + func + r"(\(.*\)) \{$", text, re.M)
+                if not mm:
+                    continue
+                head2 = f"{mm.group(1)}{func}_m{mm.group(2)}"
+                text = text.replace(mm.group(0), f'{head2} asm("{func}");\n{head2} {{', 1)
+                L = text.split("\n")
+                changed = True
+                continue
+            k = next((k for k, l in enumerate(L)
+                      if re.match(r"^(?![ \t])(?!typedef)[^;{}]*\b" + name + r"\b[^;{}]*;", l) and "asm(" not in l), None)
+            if k is None:
+                continue
+            new = name + "_m2c"
+            while re.search(r"\b" + new + r"\b", text):
+                new += "_"
+            decl, _, note = L[k].partition("/*")
+            decl = re.sub(r"\b" + name + r"\b", new, decl, count=1).rstrip()
+            L[k] = decl[:-1].rstrip() + f' asm("{name}");' + (" /*" + note if note else "")
+            for j, l in enumerate(L):
+                if j != k:
+                    L[j] = re.sub(r"\b" + name + r"\b", new, l)
+            changed = True
+        if changed:
+            body = "\n".join(L)
+            continue                              # line numbers moved: recompile first
+        # a name m2c uses but never declares, as a value (a callback, a table entry): declare it
+        undf = sorted({m.group(1) for _, msg in errs for m in [re.search(r"`(\w+)' undeclared", msg)]
+                       if m and not re.match(r"(sp|saved_reg_)", m.group(1))})
+        for name in undf:
+            if any(re.match(r"^\S.*\b" + name + r"\b.*; /\* m2c-fix \*/$", l) for l in L):
+                continue
+            L.insert(0, (f"extern s32 {name};" if name.startswith("D_") else f"s32 {name}();") + " /* m2c-fix */")
+            changed = True
+        if changed:
+            body = "\n".join(L)
+            continue
         for n, msg in errs:
             fn = re.search(r"arguments to function `(\w+)'", msg)
             if fn and n is None:
