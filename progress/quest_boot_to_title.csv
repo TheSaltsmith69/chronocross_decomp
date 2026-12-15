@@ -44,7 +44,7 @@ order,seconds,addr,name,category,file,bytes,matched
 43,8.14,80014518,func_80014518,lib,lib/libgpu/sys,324,0
 44,8.26,80011F18,SetDispMask,lib,lib/libgpu/sys,152,1
 45,8.28,80013C34,func_80013C34,lib,lib/libgpu/sys,36,1
-46,8.39,800287B4,SsUtReverbOff,lib,lib/libsnd/ut_roff,32,0
+46,8.39,800287B4,SsUtReverbOff,lib,lib/libsnd/ut_roff,32,1
 47,8.40,800287D4,_SpuInit,lib,lib/libspu/s_ini,232,0
 48,8.42,80028934,_spu_init,lib,lib/libspu/spu,640,0
 49,8.43,8002940C,_spu_Fw1ts,lib,lib/libspu/spu,104,0
@@ -58,7 +58,7 @@ order,seconds,addr,name,category,file,bytes,matched
 57,8.52,80022944,EnableEvent,lib,lib/libapi/a12,16,0
 58,8.53,80029240,_spu_FsetRXX,lib,lib/libspu/spu,68,1
 59,8.54,80049F90,func_80049F90,game,game/unk_80049F90,32,1
-60,8.55,8004B750,func_8004B750,lib,lib/unk_8004B230,240,0
+60,8.55,8004B750,func_8004B750,lib,lib/unk_8004B230,240,1
 61,8.56,8004BA54,SpuInitMalloc,lib,lib/libspu/s_m_init,96,1
 62,8.58,8004B200,SpuSetTransferMode,lib,lib/libspu/s_stm,48,1
 63,8.59,8004B1A0,SpuSetTransferStartAddr,lib,lib/libspu/s_stsa,96,1
@@ -79,7 +79,7 @@ order,seconds,addr,name,category,file,bytes,matched
 78,8.76,800294A4,SpuSetReverb,lib,lib/libspu/s_sr,208,1
 79,8.77,800516C4,SpuSetReverbModeType,lib,lib/libspu/s_srmt,464,0
 80,8.78,800295F4,_SpuIsInAllocateArea_,lib,lib/libspu/s_m_util,144,0
-81,8.79,80051894,_spu_setReverbAttr,lib,lib/libspu/s_sra,1232,0
+81,8.79,80051894,_spu_setReverbAttr,lib,lib/libspu/s_sra,1232,1
 82,8.80,80051D64,SpuClearReverbWorkArea,lib,lib/libspu/s_crwa,416,0
 83,8.81,80051F04,WaitEvent,lib,lib/libapi/a10,16,0
 84,8.83,80022904,DeliverEvent,lib,lib/libapi/a07,16,0
@@ -97,7 +97,7 @@ order,seconds,addr,name,category,file,bytes,matched
 96,9.04,8004D494,func_8004D494,game,game/unk_8004BD54,1348,0
 97,9.05,8004DDE0,func_8004DDE0,lib,lib/libspu/s_srmd,48,0
 98,9.06,8005203C,func_8005203C,game,game/unk_80051F24,1244,1
-99,9.09,80022CF0,ReadInitPadFlag,lib,lib/libapi/pad,16,0
+99,9.09,80022CF0,ReadInitPadFlag,lib,lib/libapi/pad,16,1
 100,9.10,80018D74,InitCARD2,lib,lib/libcard/a74,16,0
 101,9.11,80019014,_copy_memcard_patch,lib,lib/libcard/patch,64,0
 102,9.12,80018FA4,func_80018FA4,lib,lib/libcard/patch,112,0
@@ -294,7 +294,7 @@ order,seconds,addr,name,category,file,bytes,matched
 293,37.53,80013FF8,func_80013FF8,lib,lib/libgpu/sys,608,0
 294,37.54,800127E0,PutDispEnv,lib,lib/libgpu/sys,1272,0
 295,37.55,80026764,SetFarColor,lib,lib/libgte/reg11,32,0
-296,37.56,80025514,SetFogNear,lib,lib/libgte/fog_01,112,0
+296,37.56,80025514,SetFogNear,lib,lib/libgte/fog_01,112,1
 297,37.57,8002671C,SetDQA,lib,lib/libgte/reg03,12,0
 298,37.59,80026728,SetDQB,lib,lib/libgte/reg03,12,0
 299,37.60,80026744,SetBackColor,lib,lib/libgte/reg10,32,0
