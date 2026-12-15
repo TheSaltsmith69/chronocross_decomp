@@ -150,3 +150,65 @@ func_80042AE0  # LLM 'match' is pure inline asm + fake static data, not real C (
 func_80042AE8  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
 func_800DC5B0  # false score from broken refill job (base.c held whole field file); fails trycc alone
 func_801C64AC  # C matches alone, but its switch emits its own jtbl; jtbl_801C68E4 is INCLUDE_RODATA and moving the following D_ rodata includes still mismatched (byte 0x8C)
+PadInfoAct  # needs hand work; m2c draft does not compile: default label not within a switch statement
+func_80015EB4  # needs hand work; m2c draft does not compile: too few arguments to function
+_padInitSioMode  # needs hand work; m2c draft does not compile: too few arguments to function
+func_800177C8  # needs hand work; m2c draft does not compile: too few arguments to function
+func_80017DE8  # needs hand work; m2c draft does not compile: too few arguments to function
+func_800181D0  # needs hand work; m2c draft does not compile: too many arguments to function `func_800181D0'
+func_80018E34  # needs hand work; m2c draft does not compile: parse error before `)'
+func_80018FA4  # needs hand work; m2c draft does not compile: parse error before `)'
+func_80019154  # needs hand work; m2c draft does not compile: parse error before `)'
+func_8001A14C  # needs hand work; m2c draft does not compile: aggregate value used where an integer was expected
+func_8001B8B0  # needs hand work; m2c draft does not compile: duplicate case value
+func_800225A4  # needs hand work; m2c could not draft it
+func_8002304C  # needs hand work; m2c draft does not compile: parse error before `)'
+_remove_ChgclrPAD  # needs hand work; m2c draft does not compile: parse error before `)'
+_patch_gte  # needs hand work; m2c draft does not compile: parse error before `)'
+func_80029B50  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_80029D9C  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_80029DD8  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_8002BFC4  # needs hand work; m2c draft does not compile: called object is not a function
+func_8002CEB4  # needs hand work; m2c draft does not compile: too few arguments to function `func_8003C630'
+func_8002E238  # needs hand work; m2c draft does not compile: called object is not a function
+func_8002FE30  # needs hand work; m2c draft does not compile: case label not within a switch statement
+func_800301CC  # needs hand work; m2c draft does not compile: too few arguments to function `strlen'
+func_80033D80  # needs hand work; m2c draft does not compile: invalid operands to binary -
+func_8003B7BC  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_8003CD38  # needs hand work; m2c draft does not compile: invalid operands to binary -
+func_8003E444  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_8003FD00  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+func_80040928  # needs hand work; m2c draft does not compile: duplicate case value
+func_8004D494  # needs hand work; m2c draft does not compile: wrong type argument to bit-complement
+func_8004F148  # needs hand work; m2c draft does not compile: wrong type argument to bit-complement
+func_800A77C4  # needs hand work; m2c draft does not compile: incompatible types in assignment
+func_800ADE24  # needs hand work; m2c draft does not compile: invalid operands to binary &
+func_800C882C  # needs hand work; m2c draft does not compile: incompatible types in assignment
+func_800D1208  # needs hand work; m2c draft does not compile: invalid type argument of `unary *'
+func_800D5DA8  # needs hand work; m2c draft does not compile: case label not within a switch statement
+func_800D6194  # needs hand work; m2c draft does not compile: case label not within a switch statement
+func_800D90A8  # needs hand work; m2c draft does not compile: incompatible types in assignment
+func_800DBF90  # needs hand work; m2c draft does not compile: invalid operands to binary &
+func_800DDF50  # needs hand work; m2c draft does not compile: invalid operands to binary &
+func_800A9838  # needs hand work; m2c draft does not compile: too few arguments to function `func_8003B134_m2c'
+func_800AE7B0  # needs hand work; m2c draft does not compile: aggregate value used where an integer was expected
+func_800B5C9C  # needs hand work; m2c draft does not compile: case label not within a switch statement
+func_800B7898  # needs hand work; m2c draft does not compile: default label not within a switch statement
+func_800BA89C@ov_battle  # needs hand work; m2c draft does not compile: aggregate value used where an integer was expected
+func_800BDACC  # needs hand work; m2c could not draft it
+func_800C1058  # needs hand work; m2c draft does not compile: default label not within a switch statement
+func_800C4DE8  # needs hand work; m2c draft does not compile: conflicting types for `S800DDC28'
+func_800C50AC  # needs hand work; m2c draft does not compile: conflicting types for `S800DDC28'
+func_800C5ACC  # needs hand work; m2c draft does not compile: conflicting types for `S800DDC28'
+func_800C692C  # needs hand work; m2c draft does not compile: too few arguments to function `func_800C692C'
+func_800C92F0  # needs hand work; m2c draft does not compile: incompatible types in assignment
+func_800CA270  # needs hand work; m2c draft does not compile: default label not within a switch statement
+func_800CB780  # needs hand work; m2c draft does not compile: invalid operands to binary *
+func_800CFA98  # needs hand work; m2c draft does not compile: conflicting types for `S800DDC28'
+func_800D1728  # needs hand work; m2c draft does not compile: invalid operands to binary ==
+func_801D28B0  # needs hand work; m2c draft does not compile: too few arguments to function `bzero'
+func_801EEC58  # needs hand work; m2c draft does not compile: duplicate case value
+func_801EAFD0  # needs hand work; m2c draft does not compile: invalid operands to binary +
+func_801EB414  # needs hand work; m2c draft does not compile: switch quantity not an integer
+func_801EC0C4  # needs hand work; m2c draft does not compile: switch quantity not an integer
+func_801C5E04@ov_eff_lasdes2  # needs hand work; m2c draft does not compile: too few arguments to function `func_800309D0'
