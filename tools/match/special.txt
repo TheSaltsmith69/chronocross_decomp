@@ -146,3 +146,7 @@ setjmp  # PsyQ hand-written asm: saves $ra/$sp/$fp/$gp/$s0-$s7 into the jmp_buf,
 func_800107F0  # longjmp, PsyQ hand-written asm: restores $ra/$sp/$fp/$gp/$s0-$s7 from the jmp_buf
 func_80099004  # blob_8008EBEC: GTE (cop2) mvmva loop, needs inline asm / GTE macros
 func_80099060  # blob_8008EBEC: GTE (cop2) gpf/gpl loop, needs inline asm / GTE macros
+func_80042AE0  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
+func_80042AE8  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
+func_800DC5B0  # false score from broken refill job (base.c held whole field file); fails trycc alone
+func_801C64AC  # C matches alone, but its switch emits its own jtbl; jtbl_801C68E4 is INCLUDE_RODATA and moving the following D_ rodata includes still mismatched (byte 0x8C)
