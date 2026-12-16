@@ -1,6 +1,45 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+s32 func_8002CEB4_ripple_b701(s32, s32) asm("func_8002CEB4");
+void func_801C7580_ripple_1C7910_b701(void) asm("func_801C7910");
+void func_801C7268_ripple_1C780C_b701(s32) asm("func_801C780C");
+void func_801C7818_ripple_1C7680_b701(s32) asm("func_801C7680");
+void func_801C791C_ripple_1C76A4_b701(s32) asm("func_801C76A4");
+void func_801C7984_ripple_1C7ADC_b701(void) asm("func_801C7ADC");
+void func_801C82DC_ripple_1C7D64_b701(void) asm("func_801C7D64");
+/* Effect entry: modes 0/1 and 0x180-0x182 run hooks, 2 runs a hook then the default handler,
+ * anything else goes to the default handler. The hook modes return `ret` unset (the original
+ * returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0:
+        func_801C7580_ripple_1C7910_b701();
+        break;
+    case 0x182:
+        func_801C7268_ripple_1C780C_b701(arg1);
+        break;
+    case 0x180:
+        func_801C7818_ripple_1C7680_b701(arg1);
+        break;
+    case 0x181:
+        func_801C791C_ripple_1C76A4_b701(arg1);
+        break;
+    case 1:
+        func_801C7984_ripple_1C7ADC_b701();
+        break;
+    case 2:
+        func_801C82DC_ripple_1C7D64_b701();
+        ret = func_8002CEB4_ripple_b701(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_ripple_b701(mode, arg1);
+        break;
+    }
+    return ret;
+}
 
 s32 func_8003D504_b219(u8 *) asm("func_8003D504");
 
@@ -9,7 +48,38 @@ void func_801C5EF8(u8 *arg0) {
     func_8003D504_b219(arg0);
 }
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C5F2C);
+/* near-twin of func_801C7458 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz; } SVec3_d6;
+s32 rcos_d6_b701(s32) asm("func_80025114");
+s32 rsin_d6_b701(s32) asm("func_80025044");
+/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void func_801C5F2C(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
+    SVec3_d6 d;
+
+    d.vx = p->vx - c->vx;
+    d.vy = p->vy - c->vy;
+    d.vz = p->vz - c->vz;
+    switch (axis) {
+    case 0:
+        p->vy = (d.vy * rcos_d6_b701(angle) - d.vz * rsin_d6_b701(angle)) >> 12;
+        p->vz = (d.vy * rsin_d6_b701(angle) + d.vz * rcos_d6_b701(angle)) >> 12;
+        p->vx = d.vx;
+        break;
+    case 1:
+        p->vx = (d.vz * rsin_d6_b701(angle) + d.vx * rcos_d6_b701(angle)) >> 12;
+        p->vz = (d.vz * rcos_d6_b701(angle) - d.vx * rsin_d6_b701(angle)) >> 12;
+        p->vy = d.vy;
+        break;
+    case 2:
+        p->vx = (d.vx * rcos_d6_b701(angle) - d.vy * rsin_d6_b701(angle)) >> 12;
+        p->vy = (d.vx * rsin_d6_b701(angle) + d.vy * rcos_d6_b701(angle)) >> 12;
+        p->vz = d.vz;
+        break;
+    }
+    p->vx += c->vx;
+    p->vy += c->vy;
+    p->vz += c->vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C61C8);
 

@@ -50,7 +50,21 @@ void func_801EE140(u8 *arg0) {
 
 INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE178);
 
-INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE2F4);
+s32 func_80041F0C_n6(s32, s32) asm("func_80041F0C");
+void func_80041F6C_n6(s32) asm("func_80041F6C");
+extern s32 D_800DA620;
+extern u8 D_801F4D9C_n6[] asm("D_801F4D9C");
+
+/* Read a little-endian word from the table at byte offset `ofs`, open it with mode 3,
+ * remember the handle and start it. */
+void func_801EE2F4(u8 ofs) {
+    s32 h;
+
+    h = func_80041F0C_n6(3, D_801F4D9C_n6[ofs] + (D_801F4D9C_n6[ofs + 1] << 8)
+                                + (D_801F4D9C_n6[ofs + 2] << 16) + (D_801F4D9C_n6[ofs + 3] << 24));
+    D_800DA620 = h;
+    func_80041F6C_n6(h);
+}
 
 INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE364);
 

@@ -72,7 +72,19 @@ INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5FC0)
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6120);
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6148);
+extern u8 D_801C80BC[];
+
+/* Clear the 2000-byte work buffer, walking it from the end. */
+void func_801C6148(void) {
+    s32 i = 1999;
+    u8 *p = D_801C80BC + i;
+
+    do {
+        *p = 0;
+        i--;
+        p--;
+    } while (i >= 0);
+}
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6170);
 
@@ -133,7 +145,38 @@ INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6CF8)
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C7198);
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C7458);
+typedef struct { s16 vx, vy, vz; } SVec3_d6;
+s32 rcos_d6(s32) asm("func_80025114");
+s32 rsin_d6(s32) asm("func_80025044");
+
+/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void func_801C7458(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
+    SVec3_d6 d;
+
+    d.vx = p->vx - c->vx;
+    d.vy = p->vy - c->vy;
+    d.vz = p->vz - c->vz;
+    switch (axis) {
+    case 0:
+        p->vy = (d.vy * rcos_d6(angle) - d.vz * rsin_d6(angle)) >> 12;
+        p->vz = (d.vy * rsin_d6(angle) + d.vz * rcos_d6(angle)) >> 12;
+        p->vx = d.vx;
+        break;
+    case 1:
+        p->vx = (d.vz * rsin_d6(angle) + d.vx * rcos_d6(angle)) >> 12;
+        p->vz = (d.vz * rcos_d6(angle) - d.vx * rsin_d6(angle)) >> 12;
+        p->vy = d.vy;
+        break;
+    case 2:
+        p->vx = (d.vx * rcos_d6(angle) - d.vy * rsin_d6(angle)) >> 12;
+        p->vy = (d.vx * rsin_d6(angle) + d.vy * rcos_d6(angle)) >> 12;
+        p->vz = d.vz;
+        break;
+    }
+    p->vx += c->vx;
+    p->vy += c->vy;
+    p->vz += c->vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C76F4);
 

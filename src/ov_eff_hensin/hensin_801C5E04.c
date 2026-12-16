@@ -66,7 +66,48 @@ void func_801C5F7C(s32 arg0) {
     D_801CB970_b135 = arg0;
 }
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F88);
+typedef struct { s16 vx, vy, vz, pad; } SVec_f;
+typedef struct { s32 vx, vy, vz, pad; } Vec_f;
+extern SVec_f D_801CB8D4_f asm("D_801CB8D4");
+extern Vec_f D_801CB8DC_f asm("D_801CB8DC");
+extern SVec_f D_801CBA94_f asm("D_801CBA94");
+extern s32 D_800A123C_f asm("D_800A123C");
+extern s32 D_800A1240_f asm("D_800A1240");
+extern void *D_800A1274_f asm("D_800A1274");
+void *memset_f(void *, s32, s32) asm("memset");
+void func_80094140_f(u8 *) asm("func_80094140");
+void func_80094318_f(u8 *) asm("func_80094318");
+void func_80097918_f(u8 *, u8 *, u8 *) asm("func_80097918");
+void func_800AB82C_f(u8 *, s32) asm("func_800AB82C");
+void func_80020E94_f(u8 *, s32, s32) asm("func_80020E94");
+void SetRotMatrix_f(void *) asm("SetRotMatrix");
+void SetTransMatrix_f(void *) asm("SetTransMatrix");
+void func_801C60CC_f(u8 *, s32) asm("func_801C60CC");
+
+/* Per-frame update of the effect object: refresh its model and matrices, load the camera
+ * matrix into the GTE, draw, and publish the object's position (in whole units). */
+void func_801C5F88(u8 *obj, s32 arg1) {
+    SVec_f a;
+    SVec_f b;
+    Vec_f c;
+    Vec_f d;
+
+    a = D_801CB8D4_f;
+    memset_f(&b, 0, sizeof(b));
+    c = D_801CB8DC_f;
+    memset_f(&d, 0, sizeof(d));
+    func_80094140_f(obj);
+    func_80094318_f(obj);
+    func_80097918_f(obj, obj + 0x1E4, obj + 0x1EC);
+    func_800AB82C_f(obj, arg1);
+    func_80020E94_f(obj, D_800A123C_f, D_800A1240_f);
+    SetRotMatrix_f(D_800A1274_f);
+    SetTransMatrix_f(D_800A1274_f);
+    func_801C60CC_f(obj, arg1);
+    D_801CBA94_f.vx = *(s32 *)(obj + 0x84) >> 12;
+    D_801CBA94_f.vy = *(s32 *)(obj + 0x88) >> 12;
+    D_801CBA94_f.vz = *(s32 *)(obj + 0x8C) >> 12;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C60CC);
 
@@ -78,7 +119,49 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C6B78);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C6F70);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C7508);
+/* near-twin of func_801C74C4 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_r4;
+void LoadAverageShort12_r4_b725(SVec_r4 *, SVec_r4 *, s32, s32, SVec_r4 *) asm("LoadAverageShort12");
+/* Clips edge p0-p1 at height y: if the edge crosses y, interpolates the point, its colour and its
+   texture coordinates there and returns 1; otherwise returns 0. The d != 0 test is redundant
+   (equal heights already returned), as in the original. */
+s32 func_801C7508(SVec_r4 *p0, SVec_r4 *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
+                  SVec_r4 *outp, s8 *outc, u16 *outuv) {
+    s32 d;
+    s16 dy;
+    s32 t0, t1;
+    u8 u0, u1, v0, v1;
+    u8 u, v;
+
+    if (p0->vy < y && p1->vy < y) {
+        return 0;
+    }
+    if (p0->vy > y && p1->vy > y) {
+        return 0;
+    }
+    if (p0->vy == p1->vy) {
+        return 0;
+    }
+    d = p1->vy - p0->vy;
+    dy = y - p0->vy;
+    if (d != 0) {
+        t0 = (dy << 12) / d;
+        u0 = uv0 >> 8;
+        u1 = uv1 >> 8;
+        v0 = uv0;
+        v1 = uv1;
+        t0 = 0x1000 - t0;
+        t1 = 0x1000 - t0;
+        LoadAverageShort12_r4_b725(p0, p1, t0, t1, outp);
+        u = ((u32)u0 * t0 + (u32)u1 * t1) >> 12;
+        outc[0] = (c0[0] * t0 + c1[0] * t1) >> 12;
+        v = ((u32)v0 * t0 + (u32)v1 * t1) >> 12;
+        outc[1] = (c0[1] * t0 + c1[1] * t1) >> 12;
+        outc[2] = (c0[2] * t0 + c1[2] * t1) >> 12;
+    }
+    *outuv = (u << 8) | v;
+    return 1;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C7710);
 
@@ -94,7 +177,38 @@ INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C974C);
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C9E2C);
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CA714);
+/* near-twin of func_801C7458 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz; } SVec3_d6;
+s32 rcos_d6_b707(s32) asm("func_80025114");
+s32 rsin_d6_b707(s32) asm("func_80025044");
+/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void func_801CA714(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
+    SVec3_d6 d;
+
+    d.vx = p->vx - c->vx;
+    d.vy = p->vy - c->vy;
+    d.vz = p->vz - c->vz;
+    switch (axis) {
+    case 0:
+        p->vy = (d.vy * rcos_d6_b707(angle) - d.vz * rsin_d6_b707(angle)) >> 12;
+        p->vz = (d.vy * rsin_d6_b707(angle) + d.vz * rcos_d6_b707(angle)) >> 12;
+        p->vx = d.vx;
+        break;
+    case 1:
+        p->vx = (d.vz * rsin_d6_b707(angle) + d.vx * rcos_d6_b707(angle)) >> 12;
+        p->vz = (d.vz * rcos_d6_b707(angle) - d.vx * rsin_d6_b707(angle)) >> 12;
+        p->vy = d.vy;
+        break;
+    case 2:
+        p->vx = (d.vx * rcos_d6_b707(angle) - d.vy * rsin_d6_b707(angle)) >> 12;
+        p->vy = (d.vx * rsin_d6_b707(angle) + d.vy * rcos_d6_b707(angle)) >> 12;
+        p->vz = d.vz;
+        break;
+    }
+    p->vx += c->vx;
+    p->vy += c->vy;
+    p->vz += c->vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CA9B0);
 

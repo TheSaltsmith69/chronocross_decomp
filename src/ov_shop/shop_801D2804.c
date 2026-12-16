@@ -6,7 +6,47 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D2C1C);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3034);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D344C);
+/* near-twin of func_801D2C74 (0 immediates changed) */
+s32 DrawOTag_801D2C74_b728(u8 *) asm("DrawOTag");
+s32 DrawSync_801D2C74_b728(s32) asm("DrawSync");
+s32 GetODE_801D2C74_b728(void) asm("GetODE");
+s32 PutDispEnv_801D2C74_b728(u8 *) asm("PutDispEnv");
+s32 PutDrawEnv_801D2C74_b728(u8 *) asm("PutDrawEnv");
+s32 VSync_801D2C74_b728(s32) asm("VSync");
+extern u8 D_8007EE88_801D2C74_b728[] asm("D_8007EE88");
+extern s32 D_801D61B0_801D2C74_1DFD04_b728 asm("D_801DFD04");
+extern volatile s32 D_801D6208_801D2C74_1DFD0C_b728 asm("D_801DFD0C");
+extern s32 D_801D620C_801D2C74_1DFD10_b728 asm("D_801DFD10");
+extern s32 D_801D6214_801D2C74_1DFD18_b728 asm("D_801DFD18");
+extern u8 *D_801D63D4_801D2C74_1DFE98_b728 asm("D_801DFE98");
+/* Frame flip: unless blocked or the GPU is busy, waits for the field to change, puts the current
+ * buffer's display/draw environments and draws an ordering table, then records the VSync count. */
+void func_801D344C(void) {
+    s32 field;
+
+    if (D_801D61B0_801D2C74_1DFD04_b728 != 0 || DrawSync_801D2C74_b728(1) != 0) {
+        D_801D6208_801D2C74_1DFD0C_b728 = 0;
+        return;
+    }
+    do {
+        field = GetODE_801D2C74_b728();
+    } while (D_801D620C_801D2C74_1DFD10_b728 == field);
+    D_801D620C_801D2C74_1DFD10_b728 = field;
+    PutDispEnv_801D2C74_b728(D_801D63D4_801D2C74_1DFE98_b728 + 0x5C);
+    PutDrawEnv_801D2C74_b728(D_801D63D4_801D2C74_1DFE98_b728);
+    if (D_801D6208_801D2C74_1DFD0C_b728 != 0) {
+        DrawOTag_801D2C74_b728(D_801D63D4_801D2C74_1DFE98_b728 + 0x46C);
+        D_801D6214_801D2C74_1DFD18_b728 = VSync_801D2C74_b728(1);
+        D_801D6208_801D2C74_1DFD0C_b728 = 0;
+        return;
+    }
+    if (D_801D63D4_801D2C74_1DFE98_b728 == D_8007EE88_801D2C74_b728) {
+        DrawOTag_801D2C74_b728(D_8007EE88_801D2C74_b728 + 0x44FC);
+    } else {
+        DrawOTag_801D2C74_b728(D_8007EE88_801D2C74_b728 + 0x46C);
+    }
+    D_801D6214_801D2C74_1DFD18_b728 = VSync_801D2C74_b728(1);
+}
 
 s32 VSync_b58(s32) asm("VSync");
 extern s32 D_801DFD14_b58 asm("D_801DFD14");
@@ -89,9 +129,45 @@ s32 func_801D3B9C(s32 arg0) {
     return *(s16 *)((u8 *)(((func_801D3B2C_b60() * 0x10) + D_801DFFC0_b60)) + 8) * arg0;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3BE0);
+/* near-twin of func_801D6E18 (0 immediates changed) */
+extern s32 D_801E01E8_801D6E18_1DFFD8_b729[] asm("D_801DFFD8");
+s32 func_801D6AE0_801D6E18_1D391C_b729(s32, s32, s32) asm("func_801D391C");
+/* Fills the 44-entry table at D_801DFFD8 with func_801D391C(i, a, b). */
+void func_801D3BE0(s32 a, s32 b) {
+    s32 i;
+    s32 *p;
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3C4C);
+    i = 0;
+    p = D_801E01E8_801D6E18_1DFFD8_b729;
+    do {
+        *p++ = func_801D6AE0_801D6E18_1D391C_b729(i, a, b);
+        i++;
+    } while (i < 0x2C);
+}
+
+/* near-twin of func_801D6EBC (0 immediates changed) */
+extern s32 D_801E01E8_801D6EBC_1DFFD8_b730[] asm("D_801DFFD8");
+extern s32 D_801E01D8_801D6EBC_1DFFCC_b730 asm("D_801DFFCC");
+s32 func_800DCA30_801D6EBC_b730(s32) asm("func_800DCA30");
+/* Sums the D_801DFFD8 entries whose func_800DCA30 check passes; stores and returns the total. */
+s32 func_801D3C4C(void) {
+    s32 i;
+    s32 sum;
+    s32 *p;
+
+    sum = 0;
+    i = 0;
+    p = D_801E01E8_801D6EBC_1DFFD8_b730;
+    do {
+        if (func_800DCA30_801D6EBC_b730(i) != 0) {
+            sum += *p;
+        }
+        i++;
+        p++;
+    } while (i < 0x2C);
+    D_801E01D8_801D6EBC_1DFFCC_b730 = sum;
+    return sum;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3CC0);
 
@@ -109,7 +185,24 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D4408);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D4884);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D4BEC);
+/* near-twin of func_801D9884 (0 immediates changed) */
+s32 func_801DDEA4_801D9884_b733(s32, s32, s32, s32, s32, s32, s32) asm("func_801DDEA4");
+extern s32 D_8007EE0C_801D9884_b733 asm("D_8007EE0C");
+extern s32 D_801DFE90_801D9884_b733 asm("D_801DFE90");
+/* Draws glyph 10 at (x, y), then a two-digit number n: the tens digit (when non-zero) at x + 8 and
+ * the units digit at x + 16 (digit glyphs start at 11). */
+void func_801D4BEC(s32 x, s32 y, s32 n, s32 arg3) {
+    s32 tens;
+    s32 ones;
+
+    tens = n / 10;
+    ones = n - tens * 10;
+    func_801DDEA4_801D9884_b733(x, y, D_801DFE90_801D9884_b733, 10, D_8007EE0C_801D9884_b733 + 0x14, 0, arg3);
+    if (tens != 0) {
+        func_801DDEA4_801D9884_b733(x + 8, y, D_801DFE90_801D9884_b733, tens + 11, D_8007EE0C_801D9884_b733 + 0x14, 0, arg3);
+    }
+    func_801DDEA4_801D9884_b733(x + 0x10, y, D_801DFE90_801D9884_b733, ones + 11, D_8007EE0C_801D9884_b733 + 0x14, 0, arg3);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D4CF0);
 
@@ -119,7 +212,47 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D53DC);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6230);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D65C4);
+/* near-twin of func_801D2C74 (0 immediates changed) */
+s32 DrawOTag_801D2C74_b737(u8 *) asm("DrawOTag");
+s32 DrawSync_801D2C74_b737(s32) asm("DrawSync");
+s32 GetODE_801D2C74_b737(void) asm("GetODE");
+s32 PutDispEnv_801D2C74_b737(u8 *) asm("PutDispEnv");
+s32 PutDrawEnv_801D2C74_b737(u8 *) asm("PutDrawEnv");
+s32 VSync_801D2C74_b737(s32) asm("VSync");
+extern u8 D_8007EE88_801D2C74_b737[] asm("D_8007EE88");
+extern s32 D_801D61B0_801D2C74_1DFD04_b737 asm("D_801DFD04");
+extern volatile s32 D_801D6208_801D2C74_1DFD48_b737 asm("D_801DFD48");
+extern s32 D_801D620C_801D2C74_1DFD4C_b737 asm("D_801DFD4C");
+extern s32 D_801D6214_801D2C74_1DFD54_b737 asm("D_801DFD54");
+extern u8 *D_801D63D4_801D2C74_1E0098_b737 asm("D_801E0098");
+/* Frame flip: unless blocked or the GPU is busy, waits for the field to change, puts the current
+ * buffer's display/draw environments and draws an ordering table, then records the VSync count. */
+void func_801D65C4(void) {
+    s32 field;
+
+    if (D_801D61B0_801D2C74_1DFD04_b737 != 0 || DrawSync_801D2C74_b737(1) != 0) {
+        D_801D6208_801D2C74_1DFD48_b737 = 0;
+        return;
+    }
+    do {
+        field = GetODE_801D2C74_b737();
+    } while (D_801D620C_801D2C74_1DFD4C_b737 == field);
+    D_801D620C_801D2C74_1DFD4C_b737 = field;
+    PutDispEnv_801D2C74_b737(D_801D63D4_801D2C74_1E0098_b737 + 0x5C);
+    PutDrawEnv_801D2C74_b737(D_801D63D4_801D2C74_1E0098_b737);
+    if (D_801D6208_801D2C74_1DFD48_b737 != 0) {
+        DrawOTag_801D2C74_b737(D_801D63D4_801D2C74_1E0098_b737 + 0x46C);
+        D_801D6214_801D2C74_1DFD54_b737 = VSync_801D2C74_b737(1);
+        D_801D6208_801D2C74_1DFD48_b737 = 0;
+        return;
+    }
+    if (D_801D63D4_801D2C74_1E0098_b737 == D_8007EE88_801D2C74_b737) {
+        DrawOTag_801D2C74_b737(D_8007EE88_801D2C74_b737 + 0x44FC);
+    } else {
+        DrawOTag_801D2C74_b737(D_8007EE88_801D2C74_b737 + 0x46C);
+    }
+    D_801D6214_801D2C74_1DFD54_b737 = VSync_801D2C74_b737(1);
+}
 
 s32 VSync_b61(s32) asm("VSync");
 extern s32 D_801DFD50_b61 asm("D_801DFD50");
@@ -260,11 +393,47 @@ s32 func_801D6DD4(s32 arg0) {
     return *(s16 *)((u8 *)(((func_801D6D30_b64() * 0x10) + D_801E01CC_b64)) + 8) * arg0;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6E18);
+extern s32 D_801E01E8_801D6E18[] asm("D_801E01E8");
+s32 func_801D6AE0_801D6E18(s32, s32, s32) asm("func_801D6AE0");
+
+/* Fills the 44-entry table at D_801E01E8 with func_801D6AE0(i, a, b). */
+void func_801D6E18(s32 a, s32 b) {
+    s32 i;
+    s32 *p;
+
+    i = 0;
+    p = D_801E01E8_801D6E18;
+    do {
+        *p++ = func_801D6AE0_801D6E18(i, a, b);
+        i++;
+    } while (i < 0x2C);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6E84);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6EBC);
+extern s32 D_801E01E8_801D6EBC[] asm("D_801E01E8");
+extern s32 D_801E01D8_801D6EBC asm("D_801E01D8");
+s32 func_800DCA30_801D6EBC(s32) asm("func_800DCA30");
+
+/* Sums the D_801E01E8 entries whose func_800DCA30 check passes; stores and returns the total. */
+s32 func_801D6EBC(void) {
+    s32 i;
+    s32 sum;
+    s32 *p;
+
+    sum = 0;
+    i = 0;
+    p = D_801E01E8_801D6EBC;
+    do {
+        if (func_800DCA30_801D6EBC(i) != 0) {
+            sum += *p;
+        }
+        i++;
+        p++;
+    } while (i < 0x2C);
+    D_801E01D8_801D6EBC = sum;
+    return sum;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6F30);
 
@@ -307,9 +476,43 @@ s32 func_801D711C(s32 arg0) {
     return var_s1;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D71C4);
+/* near-twin of func_801D9884 (0 immediates changed) */
+s32 func_801DDEA4_801D9884_b738(s32, s32, s32, s32, s32, s32, s32) asm("func_801DDEA4");
+extern s32 D_8007EE0C_801D9884_b738 asm("D_8007EE0C");
+extern s32 D_801DFE90_801D9884_b738 asm("D_801DFE90");
+/* Draws glyph 10 at (x, y), then a two-digit number n: the tens digit (when non-zero) at x + 8 and
+ * the units digit at x + 16 (digit glyphs start at 11). */
+void func_801D71C4(s32 x, s32 y, s32 n, s32 arg3) {
+    s32 tens;
+    s32 ones;
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D72C8);
+    tens = n / 10;
+    ones = n - tens * 10;
+    func_801DDEA4_801D9884_b738(x, y, D_801DFE90_801D9884_b738, 10, D_8007EE0C_801D9884_b738 + 0x14, 0, arg3);
+    if (tens != 0) {
+        func_801DDEA4_801D9884_b738(x + 8, y, D_801DFE90_801D9884_b738, tens + 11, D_8007EE0C_801D9884_b738 + 0x14, 0, arg3);
+    }
+    func_801DDEA4_801D9884_b738(x + 0x10, y, D_801DFE90_801D9884_b738, ones + 11, D_8007EE0C_801D9884_b738 + 0x14, 0, arg3);
+}
+
+/* near-twin of func_801D9988 (0 immediates changed) */
+s32 func_801DDEA4_801D9988_b739(s32, s32, s32, s32, s32, s32, s32) asm("func_801DDEA4");
+extern s32 D_8007EE0C_801D9988_b739 asm("D_8007EE0C");
+extern s32 D_801DFE90_801D9988_b739 asm("D_801DFE90");
+/* Draws glyph 2 at (x, y), then a two-digit number n: the tens digit (when non-zero) at x + 8 and
+ * the units digit at x + 16 (digit glyphs start at 11). */
+void func_801D72C8(s32 x, s32 y, s32 n, s32 arg3) {
+    s32 tens;
+    s32 ones;
+
+    tens = n / 10;
+    ones = n - tens * 10;
+    func_801DDEA4_801D9988_b739(x, y, D_801DFE90_801D9988_b739, 2, D_8007EE0C_801D9988_b739 + 0x14, 0, arg3);
+    if (tens != 0) {
+        func_801DDEA4_801D9988_b739(x + 8, y, D_801DFE90_801D9988_b739, tens + 11, D_8007EE0C_801D9988_b739 + 0x14, 0, arg3);
+    }
+    func_801DDEA4_801D9988_b739(x + 0x10, y, D_801DFE90_801D9988_b739, ones + 11, D_8007EE0C_801D9988_b739 + 0x14, 0, arg3);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D73CC);
 
@@ -327,7 +530,47 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D82D8);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D84CC);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D8720);
+/* near-twin of func_801D2C74 (0 immediates changed) */
+s32 DrawOTag_801D2C74_b740(u8 *) asm("DrawOTag");
+s32 DrawSync_801D2C74_b740(s32) asm("DrawSync");
+s32 GetODE_801D2C74_b740(void) asm("GetODE");
+s32 PutDispEnv_801D2C74_b740(u8 *) asm("PutDispEnv");
+s32 PutDrawEnv_801D2C74_b740(u8 *) asm("PutDrawEnv");
+s32 VSync_801D2C74_b740(s32) asm("VSync");
+extern u8 D_8007EE88_801D2C74_b740[] asm("D_8007EE88");
+extern s32 D_801D61B0_801D2C74_1DFD04_b740 asm("D_801DFD04");
+extern volatile s32 D_801D6208_801D2C74_1DFDA0_b740 asm("D_801DFDA0");
+extern s32 D_801D620C_801D2C74_1DFDA4_b740 asm("D_801DFDA4");
+extern s32 D_801D6214_801D2C74_1DFDAC_b740 asm("D_801DFDAC");
+extern u8 *D_801D63D4_801D2C74_1E0298_b740 asm("D_801E0298");
+/* Frame flip: unless blocked or the GPU is busy, waits for the field to change, puts the current
+ * buffer's display/draw environments and draws an ordering table, then records the VSync count. */
+void func_801D8720(void) {
+    s32 field;
+
+    if (D_801D61B0_801D2C74_1DFD04_b740 != 0 || DrawSync_801D2C74_b740(1) != 0) {
+        D_801D6208_801D2C74_1DFDA0_b740 = 0;
+        return;
+    }
+    do {
+        field = GetODE_801D2C74_b740();
+    } while (D_801D620C_801D2C74_1DFDA4_b740 == field);
+    D_801D620C_801D2C74_1DFDA4_b740 = field;
+    PutDispEnv_801D2C74_b740(D_801D63D4_801D2C74_1E0298_b740 + 0x5C);
+    PutDrawEnv_801D2C74_b740(D_801D63D4_801D2C74_1E0298_b740);
+    if (D_801D6208_801D2C74_1DFDA0_b740 != 0) {
+        DrawOTag_801D2C74_b740(D_801D63D4_801D2C74_1E0298_b740 + 0x46C);
+        D_801D6214_801D2C74_1DFDAC_b740 = VSync_801D2C74_b740(1);
+        D_801D6208_801D2C74_1DFDA0_b740 = 0;
+        return;
+    }
+    if (D_801D63D4_801D2C74_1E0298_b740 == D_8007EE88_801D2C74_b740) {
+        DrawOTag_801D2C74_b740(D_8007EE88_801D2C74_b740 + 0x44FC);
+    } else {
+        DrawOTag_801D2C74_b740(D_8007EE88_801D2C74_b740 + 0x46C);
+    }
+    D_801D6214_801D2C74_1DFDAC_b740 = VSync_801D2C74_b740(1);
+}
 
 s32 VSync_b67(s32) asm("VSync");
 extern s32 D_801DFDA8_b67 asm("D_801DFDA8");
@@ -399,9 +642,43 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9520);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D95D4);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9884);
+s32 func_801DDEA4_801D9884(s32, s32, s32, s32, s32, s32, s32) asm("func_801DDEA4");
+extern s32 D_8007EE0C_801D9884 asm("D_8007EE0C");
+extern s32 D_801DFE90_801D9884 asm("D_801DFE90");
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9988);
+/* Draws glyph 10 at (x, y), then a two-digit number n: the tens digit (when non-zero) at x + 8 and
+ * the units digit at x + 16 (digit glyphs start at 11). */
+void func_801D9884(s32 x, s32 y, s32 n, s32 arg3) {
+    s32 tens;
+    s32 ones;
+
+    tens = n / 10;
+    ones = n - tens * 10;
+    func_801DDEA4_801D9884(x, y, D_801DFE90_801D9884, 10, D_8007EE0C_801D9884 + 0x14, 0, arg3);
+    if (tens != 0) {
+        func_801DDEA4_801D9884(x + 8, y, D_801DFE90_801D9884, tens + 11, D_8007EE0C_801D9884 + 0x14, 0, arg3);
+    }
+    func_801DDEA4_801D9884(x + 0x10, y, D_801DFE90_801D9884, ones + 11, D_8007EE0C_801D9884 + 0x14, 0, arg3);
+}
+
+s32 func_801DDEA4_801D9988(s32, s32, s32, s32, s32, s32, s32) asm("func_801DDEA4");
+extern s32 D_8007EE0C_801D9988 asm("D_8007EE0C");
+extern s32 D_801DFE90_801D9988 asm("D_801DFE90");
+
+/* Draws glyph 2 at (x, y), then a two-digit number n: the tens digit (when non-zero) at x + 8 and
+ * the units digit at x + 16 (digit glyphs start at 11). */
+void func_801D9988(s32 x, s32 y, s32 n, s32 arg3) {
+    s32 tens;
+    s32 ones;
+
+    tens = n / 10;
+    ones = n - tens * 10;
+    func_801DDEA4_801D9988(x, y, D_801DFE90_801D9988, 2, D_8007EE0C_801D9988 + 0x14, 0, arg3);
+    if (tens != 0) {
+        func_801DDEA4_801D9988(x + 8, y, D_801DFE90_801D9988, tens + 11, D_8007EE0C_801D9988 + 0x14, 0, arg3);
+    }
+    func_801DDEA4_801D9988(x + 0x10, y, D_801DFE90_801D9988, ones + 11, D_8007EE0C_801D9988 + 0x14, 0, arg3);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9A8C);
 
@@ -411,7 +688,13 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9E18);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA074);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA0A0);
+typedef struct { u8 pad0[0x22]; u16 val22; u8 pad24[0xCC - 0x24]; } Ent_801DA0A0;
+extern Ent_801DA0A0 D_8006EBC8_801DA0A0[] asm("D_8006EBC8");
+
+/* Field 0x22 of entry `i` of the 0xCC-byte table at D_8006EBC8. */
+u16 func_801DA0A0(s32 i) {
+    return D_8006EBC8_801DA0A0[i].val22;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA0CC);
 
@@ -448,9 +731,97 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DB768);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DBDE4);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC3CC);
+extern s32 *D_801DFE80_801DC3CC asm("D_801DFE80");
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC420);
+/* Copies 15 rows of 8 bytes from block `blk` of the buffer at D_801DFE80 (+0x40) into a 64-byte
+ * stride destination, starting at column `col`. */
+void func_801DC3CC(s32 col, u8 *dst, s32 blk) {
+    s32 i;
+    s32 *d;
+    s32 *s;
+
+    s = D_801DFE80_801DC3CC;
+    d = (s32 *)(dst + col * 8);
+    i = 0;
+    s += 0x10;
+    s = (s32 *)((u8 *)s + (blk << 7));
+    do {
+        *d++ = *s++;
+        i++;
+        *d = *s++;
+        d += 15;
+    } while (i < 15);
+}
+
+/* near-twin of func_801D4F1C (0 immediates changed) */
+/* Expand a 16 x 15 1-bit glyph (big-endian rows in `src`) into a 4-bit texture with 64-byte
+ * rows at column `col`: first a colour-2 shadow one pixel right and one row down, then the glyph
+ * itself in colour 1. */
+void func_801DC420(s32 col, u16 *buf, u16 *src) {
+    u16 *d;
+    u16 *s;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    s = src;
+    d = buf + col * 4;
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 4; j++) {
+            *d++ = 0;
+        }
+        d += 28;
+    }
+    d = buf + col * 4;
+    d += 32;
+    for (i = 0; i < 15; i++) {
+        for (j = 7; j >= 4; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 3; j >= 0; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 15; j >= 12; j--) {
+            k = j + 1;
+            if (j == 15) {
+                k = 0;
+            }
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 11; j >= 8; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d += 29;
+        src++;
+    }
+    src = s;
+    d = buf + col * 4;
+    for (i = 0; i < 15; i++) {
+        for (j = 7; j >= 4; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 3; j >= 0; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 15; j >= 12; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 11; j >= 8; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d += 29;
+        src++;
+    }
+}
 
 /* near-twin of func_801D451C (0 immediates changed) */
 typedef struct { s16 x, y, w, h; } Rect_c;
@@ -475,9 +846,95 @@ void func_801DC6A8(void) {
     func_801D3C94_c_b0_1DC7CC_b704();
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC714);
+typedef struct { u16 ofs; u8 pad2[2]; s16 w; u8 pad6[6]; u8 adv; } Glyph_801DC714;
+typedef struct { u8 pad0[0xC]; u16 tbl[1]; } Font_801DC714;
+extern Font_801DC714 *D_800E6908_801DC714 asm("D_800E6908");
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC7CC);
+/* Pixel width of a text string: printable characters (0x21..0xBD) and 0xDB use their glyph's
+ * widths plus one; anything else (or a glyph with no data) counts 4. */
+s32 func_801DC714(u8 *s) {
+    s32 w;
+    u8 c;
+    Glyph_801DC714 *g;
+
+    w = 0;
+    c = *s;
+    if (c != 0) {
+        do {
+            if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
+                if (c == 0xDB) {
+                    g = (Glyph_801DC714 *)(D_800E6908_801DC714->tbl[3] + (s32)D_800E6908_801DC714);
+                } else {
+                    g = (Glyph_801DC714 *)(D_800E6908_801DC714->tbl[*s - 0x21] + (s32)D_800E6908_801DC714);
+                }
+                if (g->ofs != 0) {
+                    w += g->w + g->adv + 1;
+                } else {
+                    w += 4;
+                }
+            } else {
+                w += 4;
+            }
+            s++;
+            c = *s;
+        } while (c != 0);
+    }
+    return w;
+}
+
+/* near-twin of func_801D54F8 (0 immediates changed) */
+typedef struct { s16 x, y, w, h; } Rect_i;
+extern s32 D_800E6908_i_b742 asm("D_800E6908");
+u16 *func_8003D8F4_i_b742(s32, s32, s32) asm("func_8003D8F4");
+void func_8003D504_i_b742(void *) asm("func_8003D504");
+s32 StoreImage_i_b742(Rect_i *, u16 *) asm("StoreImage");
+s32 LoadImage_i_b742(Rect_i *, u16 *) asm("LoadImage");
+s32 DrawSync_i_b742(s32) asm("DrawSync");
+/* Read the current model's 16-entry CLUT back from VRAM and write a copy one line below it in
+ * which every entry past the first two is flattened to grey (10, 10, 10). */
+void func_801DC7CC(void) {
+    Rect_i rect;
+    u16 clut;
+    u16 *src;
+    u16 *dst;
+    u16 *s;
+    u16 *d;
+    s32 i;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    clut = *(u16 *)(*(u16 *)(D_800E6908_i_b742 + 0xC) + D_800E6908_i_b742 + 0xA);
+    rect.x = (clut & 0x3F) * 16;
+    rect.y = clut >> 6;
+    src = func_8003D8F4_i_b742(0x20, 1, 6);
+    dst = func_8003D8F4_i_b742(0x20, 1, 6);
+    rect.w = 16;
+    rect.h = 1;
+    StoreImage_i_b742(&rect, src);
+    DrawSync_i_b742(0);
+    i = 0;
+    d = dst;
+    s = src;
+    for (; i < 16; i++) {
+        b = (*s >> 10) & 0x1F;
+        g = (*s >> 5) & 0x1F;
+        r = *s & 0x1F;
+        if (i >= 2) {
+            b = 10;
+            g = 10;
+            r = 10;
+        }
+        *d = (b << 10) | (g << 5) | r;
+        d++;
+        s++;
+    }
+    rect.y++;
+    LoadImage_i_b742(&rect, dst);
+    DrawSync_i_b742(0);
+    func_8003D504_i_b742(src);
+    func_8003D504_i_b742(dst);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC900);
 
@@ -495,9 +952,55 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DD628);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DD7FC);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DD968);
+/* near-twin of func_801D6130 (0 immediates changed) */
+extern u8 D_801F3D34_k_1DFE24_b743[] asm("D_801DFE24");
+/* Convert a game-encoded string to Shift-JIS: control bytes become a full-width space, bytes
+ * from 0xF8 start a two-byte code, and every code is looked up in the 2-byte glyph table. */
+void func_801DD968(u8 *dst, u8 *src) {
+    s32 c;
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDA04);
+    while (*src != 0) {
+        c = *src++;
+        if (c >= 0x20) {
+            if (c >= 0xF8) {
+                c = *src++ + ((c - 0xF7) << 8);
+            }
+            c -= 0x20;
+            *dst++ = D_801F3D34_k_1DFE24_b743[c * 2];
+            *dst = D_801F3D34_k_1DFE24_b743[c * 2 + 1];
+        } else {
+            *dst++ = 0x81;
+            *dst = 0x40;
+        }
+        dst++;
+    }
+    *dst = 0;
+}
+
+/* near-twin of func_801D61CC (0 immediates changed) */
+extern s32 D_801F40D4_o3_1DFDFC_b744 asm("D_801DFDFC");
+extern s32 D_801F4000_o3_1DFE30_b744 asm("D_801DFE30");
+void func_8004257C_o3_b744(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");
+/* Draw the digits of `str` 12 pixels apart (other characters leave a gap), in `col` dimmed by
+ * the menu fade level. */
+void func_801DDA04(s32 x, s32 y, u8 *str, s32 a3, s32 col) {
+    u8 *c;
+    s32 d;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_o3_1DFDFC_b744 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_o3_1DFDFC_b744 / 128;
+    c[2] = c[2] * D_801F40D4_o3_1DFDFC_b744 / 128;
+    for (; *str != 0; str++, x += 12) {
+        if (*str >= '0' && *str <= '9') {
+            d = 0;
+            if (*str != '0') {
+                d = *str - '0';
+            }
+            func_8004257C_o3_b744(x, y, D_801F4000_o3_1DFE30_b744, d + 9, a3, 0, col);
+        }
+    }
+}
 
 s32 func_801DDA04_b12(s32, s32, s32, s32, s32) asm("func_801DDA04");
 void func_801DDB38(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -532,7 +1035,19 @@ u8 *func_801DDE48(s32 a, s32 b) {
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDE90);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDEA4);
+/* near-twin of func_801D68BC (0 immediates changed) */
+extern s32 D_801F40D4_h_1DFDFC_b745 asm("D_801DFDFC");
+void func_8004257C_h_b745(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");
+/* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (D_801DFDFC / 128). */
+void func_801DDEA4(s16 x, s16 y, s32 a2, s32 a3, s32 a4, s32 a5, s32 col) {
+    u8 *c;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_h_1DFDFC_b745 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_h_1DFDFC_b745 / 128;
+    c[2] = c[2] * D_801F40D4_h_1DFDFC_b745 / 128;
+    func_8004257C_h_b745(x, y, a2, a3, a4, a5, col);
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDF5C);
 
@@ -569,7 +1084,30 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DEF10);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DF0F8);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DF32C);
+/* near-twin of func_801D5D98 (0 immediates changed) */
+extern volatile s32 D_801D61B0_801D5D98_1DFD04_b746 asm("D_801DFD04");
+s32 DrawSync_801D5D98_b746(s32) asm("DrawSync");
+void func_8003D504_801D5D98_b746(s32) asm("func_8003D504");
+s32 func_8003D8F4_801D5D98_b746(s32, s32, s32) asm("func_8003D8F4");
+void func_80044EE0_801D5D98_b746(s32) asm("func_80044EE0");
+void func_8004582C_801D5D98_b746(s32) asm("func_8004582C");
+void func_80045F14_801D5D98_b746(s32, s32, s32) asm("func_80045F14");
+void func_800DC7EC_801D5D98_b746(s32, s32, s32, s32, s32) asm("func_800DC7EC");
+/* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with D_801DFD04 set
+ * while the transfer runs), then frees it. */
+void func_801DF32C(s32 arg0) {
+    s32 buf;
+
+    func_8004582C_801D5D98_b746(9);
+    buf = func_8003D8F4_801D5D98_b746(0x7220, 0, 6);
+    func_80045F14_801D5D98_b746(arg0 + 0xD, buf, 0);
+    func_80044EE0_801D5D98_b746(0);
+    D_801D61B0_801D5D98_1DFD04_b746 = 1;
+    func_800DC7EC_801D5D98_b746(buf, 0, 0x1C2, 0x2C0, 0);
+    DrawSync_801D5D98_b746(0);
+    D_801D61B0_801D5D98_1DFD04_b746 = 0;
+    func_8003D504_801D5D98_b746(buf);
+}
 
 s32 func_8004A18C_b13(s32, s32, s32, s32) asm("func_8004A18C");
 void func_801DF3C4(s32 arg0) {

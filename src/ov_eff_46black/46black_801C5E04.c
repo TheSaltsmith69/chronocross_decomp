@@ -46,7 +46,35 @@ INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C5F98);
 
 INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C5FD4);
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C6100);
+/* near-twin of func_801C6004 (0 immediates changed) */
+extern s32 D_8007EE0C_l_b706 asm("D_8007EE0C");
+s32 func_80037E68_l_b706(void) asm("func_80037E68");
+u8 *func_80041F6C_l_b706(s32) asm("func_80041F6C");
+void func_801C5ECC_l_1C7024_b706(u8 *, s32) asm("func_801C7024");
+/* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
+ * +0x88, 0 = opaque) and position, then submit it. Skipped while func_80037E68 is busy. */
+void func_801C6100(u8 *arg0) {
+    u8 *obj;
+    u8 busy;
+    u8 *spr;
+
+    busy = func_80037E68_l_b706();
+    obj = arg0;
+    spr = func_80041F6C_l_b706(*(s32 *)(obj + 0x1C));
+    if (busy == 0) {
+        *(u16 *)(spr + 0x26) = *(u16 *)(obj + 0x7E);
+        if (*(s32 *)(obj + 0x88) & 7) {
+            *(u16 *)(spr + 0x1A) |= 2;
+            *(u16 *)(spr + 0x20) |= 0x62;
+            *(u16 *)(spr + 0x20) |= ((*(u8 *)(obj + 0x88) & 7) - 1) << 5;
+        } else {
+            *(u16 *)(spr + 0x1A) &= ~2;
+            *(u16 *)(spr + 0x20) &= ~2;
+        }
+        *(s32 *)(spr + 0x1C) = *(s32 *)(obj + 0x74);
+        func_801C5ECC_l_1C7024_b706(spr, D_8007EE0C_l_b706);
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C61D0);
 

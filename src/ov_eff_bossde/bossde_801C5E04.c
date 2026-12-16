@@ -12,7 +12,31 @@ void func_801C5F04(s32 arg0, u8 *arg1)
 
 INCLUDE_ASM("asm/ov_eff_bossde/nonmatchings/bossde_801C5E04", func_801C5F40);
 
-INCLUDE_ASM("asm/ov_eff_bossde/nonmatchings/bossde_801C5E04", func_801C61AC);
+typedef struct { s16 t, end, scale, base; void **model; } Fade_b7;
+extern s16 D_1F800010_b7 asm("D_1F800010");
+void func_80033F20_b7(Fade_b7 *) asm("func_80033F20");
+void func_80096888_b7(void *) asm("func_80096888");
+void func_80094140_b7(void *) asm("func_80094140");
+void func_80094318_b7(void *) asm("func_80094318");
+void func_801C62FC_b7(void *, s32, s32) asm("func_801C62FC");
+
+/* Advances the timer; until it runs out, redraws the model with a value interpolated from base. */
+void func_801C61AC(Fade_b7 *arg0) {
+    void *model;
+    s32 v;
+
+    model = *arg0->model;
+    arg0->t += D_1F800010_b7;
+    if (arg0->end < arg0->t) {
+        func_80033F20_b7(arg0);
+        return;
+    }
+    v = arg0->scale * arg0->t / arg0->end;
+    func_80096888_b7(model);
+    func_80094140_b7(model);
+    func_80094318_b7(model);
+    func_801C62FC_b7(model, v + arg0->base, arg0->base);
+}
 
 s32 func_80029C68_b103(s32 *) asm("func_80029C68");
 s32 func_8002E5B8_b103() asm("func_8002E5B8");

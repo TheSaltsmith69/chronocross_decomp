@@ -96,13 +96,87 @@ s32 func_801C64F0(s32 arg0, s32 arg1, s32 arg2) {
     return func_801C63C8_b32(arg0, arg2) >= arg1;
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6530);
+typedef struct { s16 vx, vy, vz, pad; } SVec_n4;
+typedef struct { SVec_n4 p; u8 pad[8]; } Node_n4;
+s32 func_801C63C8_n4(Node_n4 *, s32) asm("func_801C63C8");
+s32 SquareRoot0_n4(s32) asm("SquareRoot0");
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6678);
+/* Pulls node i to exactly `len` away from node i - 1, along the line between them; -1 for the
+   first node (otherwise no return value, as in the original). */
+s32 func_801C6530(Node_n4 *nodes, s32 len, s32 i) {
+    SVec_n4 b;
+    SVec_n4 a;
+    SVec_n4 d;
+    s32 scale;
+
+    if (i == 0) {
+        return -1;
+    }
+    a = nodes[i].p;
+    b = nodes[i - 1].p;
+    d.vx = a.vx - b.vx;
+    d.vy = a.vy - b.vy;
+    d.vz = a.vz - b.vz;
+    scale = (len << 12) / SquareRoot0_n4(func_801C63C8_n4(nodes, i));
+    d.vx = (d.vx * scale) >> 12;
+    d.vy = (d.vy * scale) >> 12;
+    d.vz = (d.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + d.vx;
+    nodes[i].p.vy = b.vy + d.vy;
+    nodes[i].p.vz = b.vz + d.vz;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_m4;
+typedef struct { SVec_m4 p; u8 pad[8]; } Node_m4;
+s32 func_801C6464_m4(Node_m4 *, s32) asm("func_801C6464");
+s32 SquareRoot0_m4(s32) asm("SquareRoot0");
+
+/* Pulls node i to exactly `len` away from node i + 1, along the line between them. */
+void func_801C6678(Node_m4 *nodes, s32 len, s32 i) {
+    SVec_m4 b;
+    SVec_m4 a;
+    SVec_m4 d;
+    s32 scale;
+
+    a = nodes[i].p;
+    b = nodes[i + 1].p;
+    d.vx = a.vx - b.vx;
+    d.vy = a.vy - b.vy;
+    d.vz = a.vz - b.vz;
+    scale = (len << 12) / SquareRoot0_m4(func_801C6464_m4(nodes, i));
+    d.vx = (d.vx * scale) >> 12;
+    d.vy = (d.vy * scale) >> 12;
+    d.vz = (d.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + d.vx;
+    nodes[i].p.vy = b.vy + d.vy;
+    nodes[i].p.vz = b.vz + d.vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C67B0);
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C68D0);
+/* near-twin of func_801C6744 (0 immediates changed) */
+typedef struct { s16 x, y, z, pad; } Vec_m3;
+typedef struct { Vec_m3 p; Vec_m3 v; } Part_m3;
+extern s16 D_1F800010_m3_b716 asm("D_1F800010");
+extern Vec_m3 D_801CCB3C_m3_1CC9CC_b716 asm("D_801CC9CC");
+void func_801C63A4_m3_1C6530_b716(Part_m3 *, s32, s32) asm("func_801C6530");
+/* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
+void func_801C68D0(Part_m3 *parts, s32 arg1, s32 grav, Vec_m3 *origin) {
+    Vec_m3 d;
+    s32 i;
+
+    d.x = D_801CCB3C_m3_1CC9CC_b716.x - origin->x;
+    d.y = D_801CCB3C_m3_1CC9CC_b716.y - origin->y;
+    d.z = D_801CCB3C_m3_1CC9CC_b716.z - origin->z;
+    parts->p = *origin;
+    for (i = 1; i < 0x3B; i++) {
+        parts[i].p.y += grav * D_1F800010_m3_b716;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C63A4_m3_1C6530_b716(parts, arg1, i);
+    }
+}
 
 /* near-twin of func_801C6864 (0 immediates changed) */
 typedef struct { s16 x, y, z, pad; } Vec_t;
@@ -122,7 +196,49 @@ void func_801C69F0(Vec_t *parts, s32 arg1, s32 arg2, Vec_t *origin) {
     *parts = *origin;
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6AA8);
+/* near-twin of func_801C6D88 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_r6;
+typedef struct { u16 vx, vy, vz, pad; } UVec_r6;
+typedef struct { SVec_r6 pos; UVec_r6 vel; } RopePt_r6;
+void func_801C6958_r6_1C6678_b702(RopePt_r6 *, s32, s32) asm("func_801C6678");
+extern SVec_r6 D_801CCE34_r6_1CC9CC_b702 asm("D_801CC9CC");
+extern s16 D_1F800010_r6_b702 asm("D_1F800010");
+/* Step the rope: integrate each point (gravity on Y), let func_801C6678 apply the
+ * link constraints, recompute velocities from the move, then pin the end point. */
+void func_801C6AA8(RopePt_r6 *pts, s32 arg1, s32 gravity, SVec_r6 *anchor) {
+    SVec_r6 d;
+    SVec_r6 old;
+    RopePt_r6 *p;
+    s32 i;
+    s16 dt;
+    s32 dx, dy, vy, dz;
+    u16 g;
+
+    d.vx = D_801CCE34_r6_1CC9CC_b702.vx - anchor->vx;
+    d.vy = D_801CCE34_r6_1CC9CC_b702.vy - anchor->vy;
+    d.vz = D_801CCE34_r6_1CC9CC_b702.vz - anchor->vz;
+    for (i = 58; i >= 0; i--) {
+        p = &pts[i];
+        old = p->pos;
+        dy = gravity * D_1F800010_r6_b702;
+        g = D_1F800010_r6_b702;
+        dx = p->vel.vx * g;
+        dz = p->vel.vz * g;
+        vy = p->vel.vy * g;
+        p->pos.vy += dy;
+        p->pos.vx += dx;
+        p->pos.vz += dz;
+        p->pos.vy += vy;
+        func_801C6958_r6_1C6678_b702(pts, arg1, i);
+        dt = D_1F800010_r6_b702;
+        if (dt != 0) {
+            p->vel.vx = (p->pos.vx - old.vx) / dt >> 1;
+            p->vel.vy = (p->pos.vy - old.vy) / dt >> 1;
+            p->vel.vz = (p->pos.vz - old.vz) / dt >> 1;
+        }
+    }
+    pts[59].pos = *anchor;
+}
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6C94);
 

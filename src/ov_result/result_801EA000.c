@@ -28,7 +28,21 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAD30);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EADA0);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EADE0);
+/* near-twin of func_801EE2F4 (0 immediates changed) */
+s32 func_80041F0C_n6_b708(s32, s32) asm("func_80041F0C");
+void func_80041F6C_n6_b708(s32) asm("func_80041F6C");
+extern s32 D_8006EB1C_b708 asm("D_8006EB1C");
+extern u8 D_801F4D9C_n6_1F279C_b708[] asm("D_801F279C");
+/* Read a little-endian word from the table at byte offset `ofs`, open it with mode 3,
+ * remember the handle and start it. */
+void func_801EADE0(u8 ofs) {
+    s32 h;
+
+    h = func_80041F0C_n6_b708(3, D_801F4D9C_n6_1F279C_b708[ofs] + (D_801F4D9C_n6_1F279C_b708[ofs + 1] << 8)
+                                + (D_801F4D9C_n6_1F279C_b708[ofs + 2] << 16) + (D_801F4D9C_n6_1F279C_b708[ofs + 3] << 24));
+    D_8006EB1C_b708 = h;
+    func_80041F6C_n6_b708(h);
+}
 
 s32 func_80042928_b49(s16, s16, s32, s32, s32, s32, s32) asm("func_80042928");
 extern s32 D_8006EB1C_b49 asm("D_8006EB1C");

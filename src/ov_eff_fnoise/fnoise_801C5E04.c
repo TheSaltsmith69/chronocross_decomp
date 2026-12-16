@@ -43,7 +43,38 @@ void func_801C5ECC(u8 *arg0) {
     func_8003D504_b117(arg0);
 }
 
-INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C5F00);
+/* near-twin of func_801C7458 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz; } SVec3_d6;
+s32 rcos_d6_b700(s32) asm("func_80025114");
+s32 rsin_d6_b700(s32) asm("func_80025044");
+/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void func_801C5F00(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
+    SVec3_d6 d;
+
+    d.vx = p->vx - c->vx;
+    d.vy = p->vy - c->vy;
+    d.vz = p->vz - c->vz;
+    switch (axis) {
+    case 0:
+        p->vy = (d.vy * rcos_d6_b700(angle) - d.vz * rsin_d6_b700(angle)) >> 12;
+        p->vz = (d.vy * rsin_d6_b700(angle) + d.vz * rcos_d6_b700(angle)) >> 12;
+        p->vx = d.vx;
+        break;
+    case 1:
+        p->vx = (d.vz * rsin_d6_b700(angle) + d.vx * rcos_d6_b700(angle)) >> 12;
+        p->vz = (d.vz * rcos_d6_b700(angle) - d.vx * rsin_d6_b700(angle)) >> 12;
+        p->vy = d.vy;
+        break;
+    case 2:
+        p->vx = (d.vx * rcos_d6_b700(angle) - d.vy * rsin_d6_b700(angle)) >> 12;
+        p->vy = (d.vx * rsin_d6_b700(angle) + d.vy * rcos_d6_b700(angle)) >> 12;
+        p->vz = d.vz;
+        break;
+    }
+    p->vx += c->vx;
+    p->vy += c->vy;
+    p->vz += c->vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C619C);
 

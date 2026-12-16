@@ -59,9 +59,96 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4460);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4BE4);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4EC8);
+/* near-twin of func_801DC3CC (0 immediates changed) */
+extern s32 *D_801DFE80_801DC3CC_1F4060_b734 asm("D_801F4060");
+/* Copies 15 rows of 8 bytes from block `blk` of the buffer at D_801F4060 (+0x40) into a 64-byte
+ * stride destination, starting at column `col`. */
+void func_801D4EC8(s32 col, u8 *dst, s32 blk) {
+    s32 i;
+    s32 *d;
+    s32 *s;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4F1C);
+    s = D_801DFE80_801DC3CC_1F4060_b734;
+    d = (s32 *)(dst + col * 8);
+    i = 0;
+    s += 0x10;
+    s = (s32 *)((u8 *)s + (blk << 7));
+    do {
+        *d++ = *s++;
+        i++;
+        *d = *s++;
+        d += 15;
+    } while (i < 15);
+}
+
+/* Expand a 16 x 15 1-bit glyph (big-endian rows in `src`) into a 4-bit texture with 64-byte
+ * rows at column `col`: first a colour-2 shadow one pixel right and one row down, then the glyph
+ * itself in colour 1. */
+void func_801D4F1C(s32 col, u16 *buf, u16 *src) {
+    u16 *d;
+    u16 *s;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    s = src;
+    d = buf + col * 4;
+    for (i = 0; i < 16; i++) {
+        for (j = 0; j < 4; j++) {
+            *d++ = 0;
+        }
+        d += 28;
+    }
+    d = buf + col * 4;
+    d += 32;
+    for (i = 0; i < 15; i++) {
+        for (j = 7; j >= 4; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 3; j >= 0; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 15; j >= 12; j--) {
+            k = j + 1;
+            if (j == 15) {
+                k = 0;
+            }
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 11; j >= 8; j--) {
+            k = j + 1;
+            *d |= ((*src >> k) & 1) * 2 << ((3 - (j & 3)) * 4);
+        }
+        d += 29;
+        src++;
+    }
+    src = s;
+    d = buf + col * 4;
+    for (i = 0; i < 15; i++) {
+        for (j = 7; j >= 4; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 3; j >= 0; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 15; j >= 12; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d++;
+        for (j = 11; j >= 8; j--) {
+            *d |= ((*src >> j) & 1) << ((3 - (j & 3)) * 4);
+        }
+        d += 29;
+        src++;
+    }
+}
 
 /* near-twin of func_801D451C (0 immediates changed) */
 typedef struct { s16 x, y, w, h; } Rect_c;
@@ -88,9 +175,95 @@ void func_801D51A4(void) {
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5210);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5440);
+/* near-twin of func_801DC714 (0 immediates changed) */
+typedef struct { u16 ofs; u8 pad2[2]; s16 w; u8 pad6[6]; u8 adv; } Glyph_801DC714;
+typedef struct { u8 pad0[0xC]; u16 tbl[1]; } Font_801DC714;
+extern Font_801DC714 *D_800E6908_801DC714_b736 asm("D_800E6908");
+/* Pixel width of a text string: printable characters (0x21..0xBD) and 0xDB use their glyph's
+ * widths plus one; anything else (or a glyph with no data) counts 4. */
+s32 func_801D5440(u8 *s) {
+    s32 w;
+    u8 c;
+    Glyph_801DC714 *g;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D54F8);
+    w = 0;
+    c = *s;
+    if (c != 0) {
+        do {
+            if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
+                if (c == 0xDB) {
+                    g = (Glyph_801DC714 *)(D_800E6908_801DC714_b736->tbl[3] + (s32)D_800E6908_801DC714_b736);
+                } else {
+                    g = (Glyph_801DC714 *)(D_800E6908_801DC714_b736->tbl[*s - 0x21] + (s32)D_800E6908_801DC714_b736);
+                }
+                if (g->ofs != 0) {
+                    w += g->w + g->adv + 1;
+                } else {
+                    w += 4;
+                }
+            } else {
+                w += 4;
+            }
+            s++;
+            c = *s;
+        } while (c != 0);
+    }
+    return w;
+}
+
+typedef struct { s16 x, y, w, h; } Rect_i;
+extern s32 D_800E6908_i asm("D_800E6908");
+u16 *func_8003D8F4_i(s32, s32, s32) asm("func_8003D8F4");
+void func_8003D504_i(void *) asm("func_8003D504");
+s32 StoreImage_i(Rect_i *, u16 *) asm("StoreImage");
+s32 LoadImage_i(Rect_i *, u16 *) asm("LoadImage");
+s32 DrawSync_i(s32) asm("DrawSync");
+
+/* Read the current model's 16-entry CLUT back from VRAM and write a copy one line below it in
+ * which every entry past the first two is flattened to grey (10, 10, 10). */
+void func_801D54F8(void) {
+    Rect_i rect;
+    u16 clut;
+    u16 *src;
+    u16 *dst;
+    u16 *s;
+    u16 *d;
+    s32 i;
+    s32 r;
+    s32 g;
+    s32 b;
+
+    clut = *(u16 *)(*(u16 *)(D_800E6908_i + 0xC) + D_800E6908_i + 0xA);
+    rect.x = (clut & 0x3F) * 16;
+    rect.y = clut >> 6;
+    src = func_8003D8F4_i(0x20, 1, 6);
+    dst = func_8003D8F4_i(0x20, 1, 6);
+    rect.w = 16;
+    rect.h = 1;
+    StoreImage_i(&rect, src);
+    DrawSync_i(0);
+    i = 0;
+    d = dst;
+    s = src;
+    for (; i < 16; i++) {
+        b = (*s >> 10) & 0x1F;
+        g = (*s >> 5) & 0x1F;
+        r = *s & 0x1F;
+        if (i >= 2) {
+            b = 10;
+            g = 10;
+            r = 10;
+        }
+        *d = (b << 10) | (g << 5) | r;
+        d++;
+        s++;
+    }
+    rect.y++;
+    LoadImage_i(&rect, dst);
+    DrawSync_i(0);
+    func_8003D504_i(src);
+    func_8003D504_i(dst);
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D562C);
 
@@ -104,9 +277,55 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5C04);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5F58);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6130);
+extern u8 D_801F3D34_k[] asm("D_801F3D34");
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D61CC);
+/* Convert a game-encoded string to Shift-JIS: control bytes become a full-width space, bytes
+ * from 0xF8 start a two-byte code, and every code is looked up in the 2-byte glyph table. */
+void func_801D6130(u8 *dst, u8 *src) {
+    s32 c;
+
+    while (*src != 0) {
+        c = *src++;
+        if (c >= 0x20) {
+            if (c >= 0xF8) {
+                c = *src++ + ((c - 0xF7) << 8);
+            }
+            c -= 0x20;
+            *dst++ = D_801F3D34_k[c * 2];
+            *dst = D_801F3D34_k[c * 2 + 1];
+        } else {
+            *dst++ = 0x81;
+            *dst = 0x40;
+        }
+        dst++;
+    }
+    *dst = 0;
+}
+
+extern s32 D_801F40D4_o3 asm("D_801F40D4");
+extern s32 D_801F4000_o3 asm("D_801F4000");
+void func_8004257C_o3(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");
+
+/* Draw the digits of `str` 12 pixels apart (other characters leave a gap), in `col` dimmed by
+ * the menu fade level. */
+void func_801D61CC(s32 x, s32 y, u8 *str, s32 a3, s32 col) {
+    u8 *c;
+    s32 d;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_o3 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_o3 / 128;
+    c[2] = c[2] * D_801F40D4_o3 / 128;
+    for (; *str != 0; str++, x += 12) {
+        if (*str >= '0' && *str <= '9') {
+            d = 0;
+            if (*str != '0') {
+                d = *str - '0';
+            }
+            func_8004257C_o3(x, y, D_801F4000_o3, d + 9, a3, 0, col);
+        }
+    }
+}
 
 s32 func_801D61CC_b9(s32, s32, s32, s32, s32) asm("func_801D61CC");
 void func_801D6300(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -145,11 +364,66 @@ u8 *func_801D6860(s32 a, s32 b) {
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D68A8);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D68BC);
+extern s32 D_801F40D4_h asm("D_801F40D4");
+void func_8004257C_h(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");
+
+/* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (D_801F40D4 / 128). */
+void func_801D68BC(s16 x, s16 y, s32 a2, s32 a3, s32 a4, s32 a5, s32 col) {
+    u8 *c;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_h / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_h / 128;
+    c[2] = c[2] * D_801F40D4_h / 128;
+    func_8004257C_h(x, y, a2, a3, a4, a5, col);
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6974);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6A70);
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+} PolyF3_e;
+extern s16 D_801F31D0_e asm("D_801F31D0");
+extern s16 D_801F31D2_e asm("D_801F31D2");
+extern PolyF3_e *D_1F800014_e asm("D_1F800014");
+void AddPrim_e(s32, void *) asm("AddPrim");
+
+/* Queue a small flat triangle (a cursor arrow) at (x, y); when lit, its colour pulses between
+ * 0x90 and 0xF0, bouncing the shared pulse value each frame. */
+void func_801D6A70(s32 x, s32 y, s32 lit, s32 ot) {
+    PolyF3_e *p;
+
+    p = D_1F800014_e;
+    D_1F800014_e = p + 1;
+    ((u8 *)p)[3] = 4;
+    p->code = 0x20;
+    p->x0 = x + 0x17;
+    p->x1 = x + 0x17;
+    p->y0 = y;
+    p->y1 = y + 0xC;
+    p->x2 = x;
+    p->y2 = y + 6;
+    if (lit) {
+        p->r0 = D_801F31D0_e;
+        p->g0 = D_801F31D0_e - 0x80;
+        p->b0 = D_801F31D0_e - 0x80;
+        if (D_801F31D0_e > 0xF0) {
+            D_801F31D2_e = -1;
+        } else if (D_801F31D0_e < 0x90) {
+            D_801F31D2_e = 1;
+        }
+        D_801F31D0_e += D_801F31D2_e * 2;
+    } else {
+        p->r0 = 0x80;
+        p->g0 = 0;
+        p->b0 = 0;
+    }
+    AddPrim_e(ot, p);
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6B6C);
 
@@ -188,7 +462,58 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D836C);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D85A8);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8600);
+typedef struct {
+    u32 tag;
+    s32 rgbc;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 w, h;
+} Sprt_j;
+typedef struct { u32 tag; u32 code; } Mode_j;
+extern s32 D_801F40D4_j asm("D_801F40D4");
+extern void *D_1F800014_j asm("D_1F800014");
+s32 GetClut_j(s32, s32) asm("GetClut");
+void AddPrim_j(s32, void *) asm("AddPrim");
+
+/* Tile the screen with an 8 x 7 grid of 64 x 64 sprites (the menu backdrop), tinted grey by the
+ * menu fade level, then queue the texture-page setting they use. */
+void func_801D8600(s32 ot) {
+    s32 col;
+    u8 *c;
+    s32 x;
+    s32 y;
+    Sprt_j *p;
+    Mode_j *m;
+
+    col = 0x808080;
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_j / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_j / 128;
+    c[2] = c[2] * D_801F40D4_j / 128;
+    for (y = 0; y < 7; y++) {
+        for (x = 0; x < 8; x++) {
+            p = D_1F800014_j;
+            D_1F800014_j = p + 1;
+            p->y0 = y << 6;
+            p->x0 = x << 6;
+            p->u0 = 0;
+            p->v0 = 0x80;
+            p->w = 0x40;
+            p->h = 0x40;
+            p->clut = GetClut_j(0x380, 0xC0);
+            p->rgbc = col;
+            ((u8 *)p)[3] = 4;
+            ((u8 *)p)[7] = 0x64;
+            AddPrim_j(ot, p);
+        }
+    }
+    m = D_1F800014_j;
+    D_1F800014_j = m + 1;
+    ((u8 *)m)[3] = 1;
+    m->code = 0xE100020E;
+    AddPrim_j(ot, m);
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8784);
 
@@ -198,7 +523,20 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8B14);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8D48);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8E10);
+typedef struct { u8 pad[0x2D]; u8 link; u8 pad2[0x9E]; } Char_h;
+extern Char_h D_8006EBC8_h[] asm("D_8006EBC8");
+
+/* The character slot `i` stands for: its link field when that names a real slot (< 50),
+ * otherwise `i` itself. */
+s32 func_801D8E10(s32 i) {
+    s32 link;
+
+    link = D_8006EBC8_h[i].link;
+    if (link >= 0x32) {
+        link = i;
+    }
+    return link;
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8E54);
 
@@ -723,9 +1061,83 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEE98);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEEF8);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEFD4);
+extern s32 D_801F3CA8_o asm("D_801F3CA8");
+extern s32 D_801F4668_o asm("D_801F4668");
+extern char D_801F3114_o[] asm("D_801F3114");
+s32 sprintf_o(char *, char *, ...) asm("func_80029684");
+s32 open_o(char *, s32) asm("open");
+s32 lseek_o(s32, s32, s32) asm("lseek");
+s32 write_o(s32, void *, s32) asm("write");
+void func_801EEAE8_o(void) asm("func_801EEAE8");
+void func_801EEC00_o(void) asm("func_801EEC00");
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EF0CC);
+/* Start an asynchronous memory-card write of `size` bytes at `offset` in file `name` on card
+ * `port` (high nibble = port, low = slot). Returns 0 once queued, -1 if busy or on error. */
+s32 func_801EEFD4(s32 port, char *name, void *buf, s32 offset, s32 size) {
+    char path[32];
+    s32 fd;
+    s32 ret;
+
+    if (D_801F3CA8_o != 0) {
+        return -1;
+    }
+    sprintf_o(path, D_801F3114_o, (port >> 4) & 0xF, port & 0xF, name);
+    D_801F4668_o = 0;
+    fd = open_o(path, 0x8002);
+    if (fd != -1) {
+        lseek_o(fd, offset, 0);
+        D_801F4668_o = fd;
+        func_801EEAE8_o();
+        func_801EEC00_o();
+        ret = write_o(fd, buf, size);
+        if (ret != -1) {
+            ret = 0;
+            D_801F3CA8_o = 4;
+        }
+    } else {
+        ret = -1;
+    }
+    return ret;
+}
+
+/* near-twin of func_801EEFD4 (2 immediates changed) */
+extern s32 D_801F3CA8_o_b747 asm("D_801F3CA8");
+extern s32 D_801F4668_o_b747 asm("D_801F4668");
+extern char D_801F3114_o_b747[] asm("D_801F3114");
+s32 sprintf_o_b747(char *, char *, ...) asm("func_80029684");
+s32 open_o_b747(char *, s32) asm("open");
+s32 lseek_o_b747(s32, s32, s32) asm("lseek");
+s32 write_o_read_b747(s32, void *, s32) asm("read");
+void func_801EEAE8_o_b747(void) asm("func_801EEAE8");
+void func_801EEC00_o_b747(void) asm("func_801EEC00");
+/* Start an asynchronous memory-card read of `size` bytes at `offset` in file `name` on card
+ * `port` (high nibble = port, low = slot). Returns 0 once queued, -1 if busy or on error. */
+s32 func_801EF0CC(s32 port, char *name, void *buf, s32 offset, s32 size) {
+    char path[32];
+    s32 fd;
+    s32 ret;
+
+    if (D_801F3CA8_o_b747 != 0) {
+        return -1;
+    }
+    sprintf_o_b747(path, D_801F3114_o_b747, (port >> 4) & 0xF, port & 0xF, name);
+    D_801F4668_o_b747 = 0;
+    fd = open_o_b747(path, 0x8001);
+    if (fd != -1) {
+        lseek_o_b747(fd, offset, 0);
+        D_801F4668_o_b747 = fd;
+        func_801EEAE8_o_b747();
+        func_801EEC00_o_b747();
+        ret = write_o_read_b747(fd, buf, size);
+        if (ret != -1) {
+            ret = 0;
+            D_801F3CA8_o_b747 = 3;
+        }
+    } else {
+        ret = -1;
+    }
+    return ret;
+}
 
 s32 close_b40(s32) asm("close");
 extern s32 D_801F4668_b40 asm("D_801F4668");

@@ -32,9 +32,105 @@ INCLUDE_ASM("asm/ov_eff_miki/nonmatchings/miki_801C5E04", func_801C6294);
 
 INCLUDE_ASM("asm/ov_eff_miki/nonmatchings/miki_801C5E04", func_801C6548);
 
-INCLUDE_ASM("asm/ov_eff_miki/nonmatchings/miki_801C5E04", func_801C6884);
+/* near-twin of func_801C6884 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_b6;
+extern s32 D_801C6F7C_b710 asm("D_801C6F7C");
+extern s32 D_801C6F80_b710 asm("D_801C6F80");
+void func_801C5FDC_b6_b710(s32, s32, SVec_b6 *, u8 *, s32 *, s32 *) asm("func_801C5FDC");
+/* For each triangle, fetch its three vertices, offset them into grid space, find the grid
+ * cell of the centroid and let func_801C5FDC fit each vertex to that cell. */
+void func_801C6884(SVec_b6 *verts, s32 count, u8 *tri, u8 *grid) {
+    s32 ox = D_801C6F7C_b710;
+    s32 oz = D_801C6F80_b710;
+    SVec_b6 v[3];
+    u8 unused[48];
+    s32 cx, cz;
+    u8 *cell;
 
-INCLUDE_ASM("asm/ov_eff_miki/nonmatchings/miki_801C5E04", func_801C6B40);
+    count &= 0xFFFF;
+    if (count != 0) {
+        do {
+            v[0] = verts[*(u16 *)(tri + 0x18)];
+            v[1] = verts[*(u16 *)(tri + 0x1A)];
+            v[2] = verts[*(u16 *)(tri + 0x16)];
+            v[0].vx += 0x1400;
+            v[0].vz -= 0x1400;
+            v[1].vx += 0x1400;
+            v[1].vz -= 0x1400;
+            v[2].vx += 0x1400;
+            v[2].vz -= 0x1400;
+            v[0].vx += ox;
+            v[0].vz += oz;
+            v[1].vx += ox;
+            v[1].vz += oz;
+            v[2].vx += ox;
+            v[2].vz += oz;
+            cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+            cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+            cell = grid + (cx + -cz * 10) * 0x1C;
+            func_801C5FDC_b6_b710(cx, cz, &v[0], cell, (s32 *)(tri + 0xC), (s32 *)tri);
+            func_801C5FDC_b6_b710(cx, cz, &v[1], cell, (s32 *)(tri + 0x10), (s32 *)(tri + 4));
+            func_801C5FDC_b6_b710(cx, cz, &v[2], cell, (s32 *)(tri + 0x14), (s32 *)(tri + 8));
+            count--;
+            *(u16 *)(tri + 0xE) = *(u16 *)(cell + 2);
+            *(u16 *)(tri + 0x12) = *(u16 *)(cell + 6);
+            tri += 0x1C;
+        } while (count != 0);
+    }
+}
+
+/* near-twin of func_801C6DB0 (0 immediates changed) */
+typedef struct { s16 x, y, z, pad; } Vec_h3;
+extern s32 D_801C7DF0_h3_1C6F7C_b713 asm("D_801C6F7C");
+extern s32 D_801C7DF4_h3_1C6F80_b713 asm("D_801C6F80");
+void func_801C624C_h3_1C5FDC_b713(s32, s32, Vec_h3 *, u8 *, u8 *, u8 *) asm("func_801C5FDC");
+/* For each quad: fetch its 4 corners, shift into grid space, find the grid cell of the centre
+   and project each corner through that cell; cache two of the cell's values in the quad. */
+void func_801C6B40(Vec_h3 *verts, u16 count, u8 *quad, u8 *grid) {
+    Vec_h3 v0, v1, v2, v3;
+    u8 unused[48];
+    s32 ox, oz;
+    s32 n;
+    s32 cx, cz;
+    u8 *cell;
+
+    ox = D_801C7DF0_h3_1C6F7C_b713;
+    oz = D_801C7DF4_h3_1C6F80_b713;
+    n = count;
+    while (n != 0) {
+        v0 = verts[*(u16 *)(quad + 0x1C)];
+        v1 = verts[*(u16 *)(quad + 0x1E)];
+        v2 = verts[*(u16 *)(quad + 0x20)];
+        v3 = verts[*(u16 *)(quad + 0x22)];
+        v0.x += 0x1400;
+        v0.z -= 0x1400;
+        v1.x += 0x1400;
+        v1.z -= 0x1400;
+        v2.x += 0x1400;
+        v2.z -= 0x1400;
+        v3.x += 0x1400;
+        v3.z -= 0x1400;
+        v0.x += ox;
+        v0.z += oz;
+        v1.x += ox;
+        v1.z += oz;
+        v2.x += ox;
+        v2.z += oz;
+        v3.x += ox;
+        v3.z += oz;
+        cx = (v0.x + v1.x + v2.x + v3.x) / 4096;
+        cz = (v0.z + v1.z + v2.z + v3.z) / 4096;
+        cell = grid + (cx + -cz * 10) * 0x1C;
+        func_801C624C_h3_1C5FDC_b713(cx, cz, &v0, cell, quad + 0x10, quad);
+        func_801C624C_h3_1C5FDC_b713(cx, cz, &v1, cell, quad + 0x14, quad + 4);
+        func_801C624C_h3_1C5FDC_b713(cx, cz, &v2, cell, quad + 0x18, quad + 8);
+        func_801C624C_h3_1C5FDC_b713(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
+        n--;
+        *(u16 *)(quad + 0x12) = *(u16 *)(cell + 2);
+        *(u16 *)(quad + 0x16) = *(u16 *)(cell + 6);
+        quad += 0x24;
+    }
+}
 
 s32 func_8002E5B8_b172() asm("func_8002E5B8");
 u8 *func_8003099C_b172(s32) asm("func_8003099C");

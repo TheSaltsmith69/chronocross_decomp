@@ -55,7 +55,48 @@ void func_801C5F38(s32 arg0) {
     D_801CB094_b222 = arg0;
 }
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5F44);
+/* near-twin of func_801C5F88 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_f;
+typedef struct { s32 vx, vy, vz, pad; } Vec_f;
+extern SVec_f D_801CB8D4_f_1CB040_b703 asm("D_801CB040");
+extern Vec_f D_801CB8DC_f_1CB048_b703 asm("D_801CB048");
+extern SVec_f D_801CBA94_f_1CB168_b703 asm("D_801CB168");
+extern s32 D_800A123C_f_b703 asm("D_800A123C");
+extern s32 D_800A1240_f_b703 asm("D_800A1240");
+extern void *D_800A1274_f_b703 asm("D_800A1274");
+void *memset_f_b703(void *, s32, s32) asm("memset");
+void func_80094140_f_b703(u8 *) asm("func_80094140");
+void func_80094318_f_b703(u8 *) asm("func_80094318");
+void func_80097918_f_b703(u8 *, u8 *, u8 *) asm("func_80097918");
+void func_800AB82C_f_b703(u8 *, s32) asm("func_800AB82C");
+void func_80020E94_f_b703(u8 *, s32, s32) asm("func_80020E94");
+void SetRotMatrix_f_b703(void *) asm("SetRotMatrix");
+void SetTransMatrix_f_b703(void *) asm("SetTransMatrix");
+void func_801C60CC_f_1C6088_b703(u8 *, s32) asm("func_801C6088");
+/* Per-frame update of the effect object: refresh its model and matrices, load the camera
+ * matrix into the GTE, draw, and publish the object's position (in whole units). */
+void func_801C5F44(u8 *obj, s32 arg1) {
+    SVec_f a;
+    SVec_f b;
+    Vec_f c;
+    Vec_f d;
+
+    a = D_801CB8D4_f_1CB040_b703;
+    memset_f_b703(&b, 0, sizeof(b));
+    c = D_801CB8DC_f_1CB048_b703;
+    memset_f_b703(&d, 0, sizeof(d));
+    func_80094140_f_b703(obj);
+    func_80094318_f_b703(obj);
+    func_80097918_f_b703(obj, obj + 0x1E4, obj + 0x1EC);
+    func_800AB82C_f_b703(obj, arg1);
+    func_80020E94_f_b703(obj, D_800A123C_f_b703, D_800A1240_f_b703);
+    SetRotMatrix_f_b703(D_800A1274_f_b703);
+    SetTransMatrix_f_b703(D_800A1274_f_b703);
+    func_801C60CC_f_1C6088_b703(obj, arg1);
+    D_801CBA94_f_1CB168_b703.vx = *(s32 *)(obj + 0x84) >> 12;
+    D_801CBA94_f_1CB168_b703.vy = *(s32 *)(obj + 0x88) >> 12;
+    D_801CBA94_f_1CB168_b703.vz = *(s32 *)(obj + 0x8C) >> 12;
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C6088);
 
@@ -65,15 +106,295 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C6690);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C6B34);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C6F2C);
+typedef struct { s16 vx, vy, vz, pad; } SVec_x4;
+typedef struct { u8 r, g, b, cd; } Col_x4;
+typedef struct {
+    u8 addr[3];
+    u8 len;
+    Col_x4 c0;
+    s32 xy0;
+    u32 uvclut;
+    Col_x4 c1;
+    s32 xy1;
+    u32 uvtpage;
+    Col_x4 c2;
+    s32 xy2;
+    u16 uv2;
+    u16 pad26;
+    Col_x4 c3;
+    s32 xy3;
+    u16 uv3;
+    u16 pad32;
+} PolyGT4_x4;
+extern PolyGT4_x4 *D_1F800014_x4 asm("D_1F800014");
+extern u8 *D_1F80000C_x4 asm("D_1F80000C");
+extern s32 D_800A1204_x4 asm("D_800A1204");
+extern u16 D_801CB100_x4 asm("D_801CB100");
+extern u16 D_801CB102_x4 asm("D_801CB102");
+extern Col_x4 D_801CB104_x4 asm("D_801CB104");
+extern s16 D_801CB108_x4 asm("D_801CB108");
+extern s16 D_801CB10A_x4 asm("D_801CB10A");
+extern u32 *D_801CB10C_x4 asm("D_801CB10C");
+void func_80011474_x4(PolyGT4_x4 *, s32) asm("func_80011474");
+void AddPrim_x4(void *, void *) asm("AddPrim");
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C74C4);
+#define gte_ldv0_x4(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_ldv3_x4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtps_x4() __asm__ volatile ("nop; nop; rtps")
+#define gte_rtpt_x4() __asm__ volatile ("nop; nop; rtpt")
+#define gte_nclip_x4() __asm__ volatile ("nop; nop; nclip")
+#define gte_avsz3_x4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stflg_x4(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stopz_x4(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stotz_x4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy_x4(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3c_x4(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c_x4(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+
+/* Draws a textured, gouraud-shaded quad (two GT4 prims when the draw flags ask for an extra
+   environment-mapped pass, with UVs taken from the vertex normals). */
+void func_801C6F2C(SVec_x4 *v0, SVec_x4 *v1, SVec_x4 *v2, SVec_x4 *v3, s8 *n0, s8 *n1, s8 *n2,
+                   s8 *n3, u32 uv01, u32 uv23) {
+    s32 sxy[3];
+    s32 sz[3];
+    s32 flg;
+    s32 otz;
+    PolyGT4_x4 *prim;
+    u32 tp;
+
+    gte_ldv3_x4(v0, v1, v2);
+    gte_rtpt_x4();
+    gte_stflg_x4(&flg);
+    gte_nclip_x4();
+    gte_stopz_x4(&otz);
+    gte_stsxy3c_x4(sxy);
+    gte_ldv0_x4(v3);
+    gte_rtps_x4();
+    if (otz <= 0) {
+        gte_nclip_x4();
+        gte_stopz_x4(&otz);
+        if (otz >= 0) {
+            return;
+        }
+    }
+    gte_stflg_x4(&flg);
+    if (flg < 0) {
+        return;
+    }
+    if ((u8 *)(D_1F800014_x4 + 2) > D_1F80000C_x4) {
+        return;
+    }
+    prim = D_1F800014_x4;
+    D_1F800014_x4 = prim + 1;
+    *(s32 *)((u8 *)prim + 0x8) = sxy[0];
+    *(s32 *)((u8 *)prim + 0x14) = sxy[1];
+    *(s32 *)((u8 *)prim + 0x20) = sxy[2];
+    gte_stsxy_x4(&prim->xy3);
+    if (D_801CB104_x4.cd & 0x10) {
+        gte_stsz3c_x4(sz);
+        otz = sz[0];
+        if (sz[1] < otz) {
+            otz = sz[1];
+        }
+        if (otz > sz[2]) {
+            otz = sz[2];
+        }
+        otz >>= 2;
+    } else {
+        gte_avsz3_x4();
+        gte_stotz_x4(&otz);
+    }
+    otz >>= D_800A1204_x4;
+    if (otz >> (14 - D_800A1204_x4)) {
+        return;
+    }
+    prim->c0 = D_801CB104_x4;
+    prim->c1 = D_801CB104_x4;
+    prim->c2 = D_801CB104_x4;
+    prim->c3 = D_801CB104_x4;
+    prim->len = 0xC;
+    prim->c0.cd = 0x3C;
+    if (D_801CB104_x4.cd & 2) {
+            func_80011474_x4(prim, 1);
+        } else {
+            func_80011474_x4(prim, 0);
+        }
+    *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB102_x4 + (D_801CB10A_x4 << 6)) << 16);
+    tp = (uv01 >> 16) | ((D_801CB100_x4 + D_801CB108_x4) << 16);
+    *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
+    *(u16 *)((u8 *)prim + 0x24) = uv23;
+    *(u32 *)((u8 *)prim + 0x18) = tp;
+    if (D_801CB104_x4.cd & 0x60) {
+        ((u8 *)&prim->uvclut)[0] = (n0[0] >> 1) + 0x40;
+        ((u8 *)&prim->uvclut)[1] = (n0[1] >> 1) - 0x40;
+        ((u8 *)&prim->uvtpage)[0] = (n1[0] >> 1) + 0x40;
+        ((u8 *)&prim->uvtpage)[1] = (n1[1] >> 1) - 0x40;
+        ((u8 *)&prim->uv2)[0] = (n2[0] >> 1) + 0x40;
+        ((u8 *)&prim->uv2)[1] = (n2[1] >> 1) - 0x40;
+        ((u8 *)&prim->uv3)[0] = (n3[0] >> 1) + 0x40;
+        ((u8 *)&prim->uv3)[1] = (n3[1] >> 1) - 0x40;
+        if (!(D_801CB104_x4.cd & 0x80)) {
+            ((u16 *)&prim->uvtpage)[1] = ((D_801CB104_x4.cd & 0xC) << 3) | 0x95;
+            ((u16 *)&prim->uvclut)[1] = 0x3BC0;
+        }
+        if (D_801CB104_x4.cd & 0x40) {
+            func_80011474_x4(prim, 1);
+            AddPrim_x4(D_801CB10C_x4 + otz, prim);
+            prim = D_1F800014_x4;
+            D_1F800014_x4 = prim + 1;
+            *(s32 *)((u8 *)prim + 0x8) = sxy[0];
+            *(s32 *)((u8 *)prim + 0x14) = sxy[1];
+            *(s32 *)((u8 *)prim + 0x20) = sxy[2];
+            gte_stsxy_x4(&prim->xy3);
+            prim->c0 = D_801CB104_x4;
+            prim->c1 = D_801CB104_x4;
+            prim->c2 = D_801CB104_x4;
+            prim->c3 = D_801CB104_x4;
+            prim->len = 0xC;
+            prim->c0.cd = 0x3C;
+            if (D_801CB104_x4.cd & 2) {
+            func_80011474_x4(prim, 1);
+        } else {
+            func_80011474_x4(prim, 0);
+        }
+            *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB102_x4 + (D_801CB10A_x4 << 6)) << 16);
+            tp = (uv01 >> 16) | ((D_801CB100_x4 + D_801CB108_x4) << 16);
+            *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
+            *(u16 *)((u8 *)prim + 0x24) = uv23;
+            *(u32 *)((u8 *)prim + 0x18) = tp;
+        }
+    }
+    AddPrim_x4(D_801CB10C_x4 + otz, prim);
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_r4;
+void LoadAverageShort12_r4(SVec_r4 *, SVec_r4 *, s32, s32, SVec_r4 *) asm("LoadAverageShort12");
+
+/* Clips edge p0-p1 at height y: if the edge crosses y, interpolates the point, its colour and its
+   texture coordinates there and returns 1; otherwise returns 0. The d != 0 test is redundant
+   (equal heights already returned), as in the original. */
+s32 func_801C74C4(SVec_r4 *p0, SVec_r4 *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
+                  SVec_r4 *outp, s8 *outc, u16 *outuv) {
+    s32 d;
+    s16 dy;
+    s32 t0, t1;
+    u8 u0, u1, v0, v1;
+    u8 u, v;
+
+    if (p0->vy < y && p1->vy < y) {
+        return 0;
+    }
+    if (p0->vy > y && p1->vy > y) {
+        return 0;
+    }
+    if (p0->vy == p1->vy) {
+        return 0;
+    }
+    d = p1->vy - p0->vy;
+    dy = y - p0->vy;
+    if (d != 0) {
+        t0 = (dy << 12) / d;
+        u0 = uv0 >> 8;
+        u1 = uv1 >> 8;
+        v0 = uv0;
+        v1 = uv1;
+        t0 = 0x1000 - t0;
+        t1 = 0x1000 - t0;
+        LoadAverageShort12_r4(p0, p1, t0, t1, outp);
+        u = ((u32)u0 * t0 + (u32)u1 * t1) >> 12;
+        outc[0] = (c0[0] * t0 + c1[0] * t1) >> 12;
+        v = ((u32)v0 * t0 + (u32)v1 * t1) >> 12;
+        outc[1] = (c0[1] * t0 + c1[1] * t1) >> 12;
+        outc[2] = (c0[2] * t0 + c1[2] * t1) >> 12;
+    }
+    *outuv = (u << 8) | v;
+    return 1;
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C76CC);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C8058);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C8D00);
+typedef struct { u8 r, g, b, cd; } Col_q4;
+typedef struct {
+    s32 **model;
+    u8 pad4[0x28];
+    u8 r, g, b, pad2f;
+    u8 pad30[4];
+    Col_q4 cols[16];
+    u16 tpage;
+    u16 clut;
+    u8 pad78[6];
+    u16 flags;
+} Obj_q4;
+extern s32 D_800A123C_q4 asm("D_800A123C");
+extern s32 D_800A1240_q4 asm("D_800A1240");
+extern s32 D_801CB08C_q4 asm("D_801CB08C");
+extern s32 D_801CB0A8_q4 asm("D_801CB0A8");
+extern u16 D_801CB100_q4 asm("D_801CB100");
+extern u16 D_801CB102_q4 asm("D_801CB102");
+extern Col_q4 D_801CB104_q4 asm("D_801CB104");
+void func_8009583C_q4(Obj_q4 *, s32, void *) asm("func_8009583C");
+void func_801C8FC8_q4(s32, s32, s32, s32) asm("func_801C8FC8");
+void func_801C9310_q4(s32, s32, s32, s32) asm("func_801C9310");
+
+/* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
+   then runs its primitive list (0x24 and 0x2C primitives). */
+void func_801C8D00(Obj_q4 *obj, s32 arg1) {
+    struct { s16 type; s16 a; s32 b; } *p;
+    s32 m0, m1;
+    s32 nparts;
+    s32 i, j, n;
+    u8 cd;
+
+    D_801CB0A8_q4 = arg1;
+    D_801CB08C_q4 = 0;
+    m0 = D_800A123C_q4;
+    nparts = *obj->model[1];
+    m1 = D_800A1240_q4;
+    for (i = 0; i < nparts; i++) {
+        D_801CB104_q4 = obj->cols[i];
+        D_801CB104_q4.r = D_801CB104_q4.r * obj->r / 128;
+        D_801CB104_q4.g = D_801CB104_q4.g * obj->g / 128;
+        D_801CB104_q4.b = D_801CB104_q4.b * obj->b / 128;
+        D_801CB102_q4 = obj->clut;
+        D_801CB100_q4 = obj->tpage & 0xFF9F;
+        cd = D_801CB104_q4.cd;
+        D_801CB104_q4.cd = cd & 0xF2;
+        D_801CB100_q4 |= (cd & 0xC) << 3;
+        if (obj->flags & 2) {
+            D_801CB104_q4.cd |= 2;
+        }
+        if (obj->flags & 0x100) {
+            D_801CB104_q4.cd |= 1;
+        }
+        if (obj->flags & 0x20) {
+            D_801CB104_q4.cd |= 0x20;
+        }
+        if (obj->flags & 0x40) {
+            D_801CB104_q4.cd |= 0x40;
+        }
+        if (obj->flags & 0x80) {
+            D_801CB104_q4.cd |= 0x80;
+        }
+        func_8009583C_q4(obj, i, &p);
+        n = *(s32 *)p;
+        p = (void *)((s32 *)p + 1);
+        for (j = 0; j < n; j++) {
+            if (!(D_801CB104_q4.cd & 1)) {
+                switch (p->type) {
+                case 0x24:
+                    func_801C8FC8_q4(m0, m1, p->a, p->b);
+                    break;
+                case 0x2C:
+                    func_801C9310_q4(m0, m1, p->a, p->b);
+                    break;
+                }
+            }
+            p++;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C8FC8);
 
@@ -81,11 +402,216 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C9310);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C9708);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C9DE8);
+typedef struct { s16 vx, vy, vz, pad; } SVec_y4;
+typedef struct { u8 r, g, b, cd; } Col_y4;
+extern s32 D_801CB094_y4 asm("D_801CB094");
+extern s32 D_801CB098_y4[2] asm("D_801CB098");
+extern s32 D_801CB0A0_y4 asm("D_801CB0A0");
+extern s32 D_801CB0A4_y4 asm("D_801CB0A4");
+extern SVec_y4 D_801CB170_y4[4] asm("D_801CB170");
+extern Col_y4 D_801CB190_y4[4] asm("D_801CB190");
+extern u16 D_801CB1A0_y4[8] asm("D_801CB1A0");
+extern SVec_y4 *D_801CB1B0_y4[2][5] asm("D_801CB1B0");
+extern Col_y4 *D_801CB1E0_y4[2][5] asm("D_801CB1E0");
+extern u16 D_801CB210_y4[2][5] asm("D_801CB210");
+typedef struct { u16 a, b; } UVp_y4;
+extern u16 D_801CB224_y4 asm("D_801CB224");
+extern u16 D_801CB226_y4 asm("D_801CB224+2");
+s32 func_801C74C4_y4(SVec_y4 *, SVec_y4 *, Col_y4 *, Col_y4 *, u16, u16, s32, SVec_y4 *, Col_y4 *,
+                     u16 *) asm("func_801C74C4");
+s32 func_801CAD30_y4(void) asm("func_801CAD30");
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CA6D0);
+#define CNT_y4 D_801CB098_y4[D_801CB0A0_y4]
+#define EDGE_y4(pa, pb, ca, cb, uva, uvb)                                                        \
+    D_801CB224_y4 = uva;                                                                    \
+    D_801CB1B0_y4[D_801CB0A0_y4][CNT_y4] = pa;                                                 \
+    D_801CB226_y4 = uvb;                                                                    \
+    D_801CB210_y4[D_801CB0A0_y4][CNT_y4] = uva;                                                \
+    CNT_y4++;                                                                                  \
+    if (func_801C74C4_y4(pa, pb, ca, cb, D_801CB224_y4, D_801CB226_y4, y,                 \
+                         &D_801CB170_y4[D_801CB0A4_y4], &D_801CB190_y4[D_801CB0A4_y4],         \
+                         &D_801CB1A0_y4[D_801CB0A4_y4])) {                                     \
+        D_801CB1B0_y4[D_801CB0A0_y4][CNT_y4] = &D_801CB170_y4[D_801CB0A4_y4];                  \
+        D_801CB1E0_y4[D_801CB0A0_y4][CNT_y4] = &D_801CB190_y4[D_801CB0A4_y4];                  \
+        D_801CB210_y4[D_801CB0A0_y4][CNT_y4] = D_801CB1A0_y4[D_801CB0A4_y4];                   \
+        CNT_y4++;                                                                              \
+        D_801CB0A0_y4 = (D_801CB0A0_y4 + 1) & 1;                                               \
+        D_801CB1B0_y4[D_801CB0A0_y4][CNT_y4] = &D_801CB170_y4[D_801CB0A4_y4];                  \
+        D_801CB1E0_y4[D_801CB0A0_y4][CNT_y4] = &D_801CB190_y4[D_801CB0A4_y4];                  \
+        D_801CB210_y4[D_801CB0A0_y4][CNT_y4] = D_801CB1A0_y4[D_801CB0A4_y4];                   \
+        D_801CB0A4_y4++;                                                                       \
+        CNT_y4++;                                                                              \
+    }
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CA96C);
+/* Splits quad v0 v1 v3 v2 at height D_801CB094 into the polygons above and below it (two vertex
+   lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line,
+   2 if wholly below. */
+s32 func_801C9DE8(SVec_y4 *v0, SVec_y4 *v1, SVec_y4 *v2, SVec_y4 *v3, Col_y4 *c0, Col_y4 *c1,
+                  Col_y4 *c2, Col_y4 *c3, u32 uv01, u32 uv23) {
+    s32 y;
+
+    D_801CB0A0_y4 = 0;
+    D_801CB098_y4[1] = 0;
+    y = D_801CB094_y4;
+    D_801CB098_y4[0] = 0;
+    D_801CB0A4_y4 = 0;
+    if (y >= v0->vy && y >= v1->vy && y >= v2->vy && y >= v3->vy) {
+        return 1;
+    }
+    if (y < v0->vy && y < v1->vy && y < v2->vy && y < v3->vy) {
+        return 2;
+    }
+    EDGE_y4(v0, v1, c0, c1, uv01, uv01 >> 16);
+    EDGE_y4(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
+    EDGE_y4(v3, v2, c3, c2, uv23 >> 16, uv23);
+    EDGE_y4(v2, v0, c2, c0, uv23, uv01);
+    return func_801CAD30_y4();
+}
+
+/* near-twin of func_801C7458 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz; } SVec3_d6;
+s32 rcos_d6_b705(s32) asm("func_80025114");
+s32 rsin_d6_b705(s32) asm("func_80025044");
+/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void func_801CA6D0(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
+    SVec3_d6 d;
+
+    d.vx = p->vx - c->vx;
+    d.vy = p->vy - c->vy;
+    d.vz = p->vz - c->vz;
+    switch (axis) {
+    case 0:
+        p->vy = (d.vy * rcos_d6_b705(angle) - d.vz * rsin_d6_b705(angle)) >> 12;
+        p->vz = (d.vy * rsin_d6_b705(angle) + d.vz * rcos_d6_b705(angle)) >> 12;
+        p->vx = d.vx;
+        break;
+    case 1:
+        p->vx = (d.vz * rsin_d6_b705(angle) + d.vx * rcos_d6_b705(angle)) >> 12;
+        p->vz = (d.vz * rcos_d6_b705(angle) - d.vx * rsin_d6_b705(angle)) >> 12;
+        p->vy = d.vy;
+        break;
+    case 2:
+        p->vx = (d.vx * rcos_d6_b705(angle) - d.vy * rsin_d6_b705(angle)) >> 12;
+        p->vy = (d.vx * rsin_d6_b705(angle) + d.vy * rcos_d6_b705(angle)) >> 12;
+        p->vz = d.vz;
+        break;
+    }
+    p->vx += c->vx;
+    p->vy += c->vy;
+    p->vz += c->vz;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_s4;
+typedef struct {
+    SVec_s4 p0;
+    SVec_s4 p1;
+    s32 vel[3];
+    u8 pad1c[4];
+    u16 uv0;
+    u16 uv1;
+    u16 tpage;
+    u16 clut;
+    s32 t;
+    s32 tmax;
+} Spark_s4;
+typedef struct {
+    u8 addr[3];
+    u8 len;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u16 uv0;
+    u16 clut;
+    s16 x1, y1;
+    u16 uv1;
+    u16 tpage;
+    s16 x2, y2;
+    u16 uv2;
+    u16 pad;
+} PolyFT3_s4;
+extern s32 D_801CB0A8_s4 asm("D_801CB0A8");
+extern void *D_8007ED6C_s4 asm("D_8007ED6C");
+extern u32 *D_8007EE0C_s4 asm("D_8007EE0C");
+extern PolyFT3_s4 *D_1F800014_s4 asm("D_1F800014");
+extern s32 D_800A1204_s4 asm("D_800A1204");
+void func_80033F20_s4(Spark_s4 *) asm("func_80033F20");
+void func_801CA6D0_s4(SVec_s4 *, SVec_s4 *, s32, s32) asm("func_801CA6D0");
+void SetRotMatrix_s4(void *) asm("SetRotMatrix");
+void SetTransMatrix_s4(void *) asm("SetTransMatrix");
+void func_80011474_s4(PolyFT3_s4 *, s32) asm("func_80011474");
+void AddPrim_s4(void *, void *) asm("AddPrim");
+
+#define gte_ldv3_s4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_s4() __asm__ volatile ("nop; nop; rtpt")
+#define gte_avsz3_s4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_s4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_ft3_s4(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+
+/* Spark update and draw: steps the timer (forwards or backwards; the spark ends at either end),
+   bends a small triangle around the segment midpoint, moves it along its velocity and draws it
+   as a textured triangle that darkens with time. */
+void func_801CA96C(Spark_s4 *sp) {
+    SVec_s4 v0;
+    SVec_s4 v1;
+    SVec_s4 v2;
+    SVec_s4 mid;
+    u8 unused[0x10];
+    s32 otz;
+    s32 ang;
+    s32 col;
+    PolyFT3_s4 *prim;
+
+    if (D_801CB0A8_s4 != 0) {
+        if (--sp->t < 0) {
+            func_80033F20_s4(sp);
+        }
+    } else if (++sp->t >= sp->tmax) {
+        func_80033F20_s4(sp);
+    }
+    ang = (sp->t << 24) >> 16;
+    mid.vx = (sp->p0.vx + sp->p1.vx) >> 1;
+    mid.vy = (sp->p0.vy + sp->p1.vy) >> 1;
+    mid.vz = (sp->p0.vz + sp->p1.vz) >> 1;
+    v0 = sp->p0;
+    v1 = sp->p1;
+    v2.vx = v0.vx + 5;
+    v2.vy = v0.vy + 5;
+    v2.vz = v0.vz + 5;
+    func_801CA6D0_s4(&v0, &mid, ang, 2);
+    func_801CA6D0_s4(&v1, &mid, ang, 2);
+    func_801CA6D0_s4(&v2, &mid, ang, 2);
+    v0.vx += sp->vel[0] * sp->t;
+    v0.vy += sp->vel[1] * sp->t;
+    v0.vz += sp->vel[2] * sp->t;
+    v1.vx += sp->vel[0] * sp->t;
+    v1.vy += sp->vel[1] * sp->t;
+    v1.vz += sp->vel[2] * sp->t;
+    v2.vx += sp->vel[0] * sp->t;
+    v2.vy += sp->vel[1] * sp->t;
+    v2.vz += sp->vel[2] * sp->t;
+    col = -0x70 - sp->t * 14;
+    SetRotMatrix_s4(D_8007ED6C_s4);
+    SetTransMatrix_s4(D_8007ED6C_s4);
+    prim = D_1F800014_s4;
+    D_1F800014_s4 = prim + 1;
+    gte_ldv3_s4(&v0, &v1, &v2);
+    gte_rtpt_s4();
+    gte_stsxy3_ft3_s4(prim);
+    gte_avsz3_s4();
+    gte_stotz_s4(&otz);
+    *(u16 *)((u8 *)prim + 0x16) = sp->tpage;
+    *(u16 *)((u8 *)prim + 0xE) = sp->clut;
+    *(u16 *)((u8 *)prim + 0xC) = sp->uv0;
+    *(u16 *)((u8 *)prim + 0x14) = sp->uv1;
+    *(u16 *)((u8 *)prim + 0x1C) = sp->uv1;
+    otz >>= D_800A1204_s4;
+    *(u8 *)((u8 *)prim + 0x3) = 7;
+    *(u8 *)((u8 *)prim + 0x4) = col;
+    *(u8 *)((u8 *)prim + 0x5) = col;
+    *(u8 *)((u8 *)prim + 0x6) = col;
+    *(u8 *)((u8 *)prim + 0x7) = 0x24;
+    func_80011474_s4(prim, 1);
+    AddPrim_s4(D_8007EE0C_s4 + otz, prim);
+}
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAD30);
 

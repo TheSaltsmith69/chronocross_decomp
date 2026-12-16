@@ -97,13 +97,87 @@ s32 func_801C6364(s32 arg0, s32 arg1, s32 arg2) {
     return func_801C623C_b30(arg0, arg2) >= arg1;
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C63A4);
+/* near-twin of func_801C6530 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_n4;
+typedef struct { SVec_n4 p; u8 pad[8]; } Node_n4;
+s32 func_801C63C8_n4_1C623C_b701(Node_n4 *, s32) asm("func_801C623C");
+s32 SquareRoot0_n4_b701(s32) asm("SquareRoot0");
+/* Pulls node i to exactly `len` away from node i - 1, along the line between them; -1 for the
+   first node (otherwise no return value, as in the original). */
+s32 func_801C63A4(Node_n4 *nodes, s32 len, s32 i) {
+    SVec_n4 b;
+    SVec_n4 a;
+    SVec_n4 d;
+    s32 scale;
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C64EC);
+    if (i == 0) {
+        return -1;
+    }
+    a = nodes[i].p;
+    b = nodes[i - 1].p;
+    d.vx = a.vx - b.vx;
+    d.vy = a.vy - b.vy;
+    d.vz = a.vz - b.vz;
+    scale = (len << 12) / SquareRoot0_n4_b701(func_801C63C8_n4_1C623C_b701(nodes, i));
+    d.vx = (d.vx * scale) >> 12;
+    d.vy = (d.vy * scale) >> 12;
+    d.vz = (d.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + d.vx;
+    nodes[i].p.vy = b.vy + d.vy;
+    nodes[i].p.vz = b.vz + d.vz;
+}
+
+/* near-twin of func_801C6678 (0 immediates changed) */
+typedef struct { s16 vx, vy, vz, pad; } SVec_m4;
+typedef struct { SVec_m4 p; u8 pad[8]; } Node_m4;
+s32 func_801C6464_m4_1C62D8_b703(Node_m4 *, s32) asm("func_801C62D8");
+s32 SquareRoot0_m4_b703(s32) asm("SquareRoot0");
+/* Pulls node i to exactly `len` away from node i + 1, along the line between them. */
+void func_801C64EC(Node_m4 *nodes, s32 len, s32 i) {
+    SVec_m4 b;
+    SVec_m4 a;
+    SVec_m4 d;
+    s32 scale;
+
+    a = nodes[i].p;
+    b = nodes[i + 1].p;
+    d.vx = a.vx - b.vx;
+    d.vy = a.vy - b.vy;
+    d.vz = a.vz - b.vz;
+    scale = (len << 12) / SquareRoot0_m4_b703(func_801C6464_m4_1C62D8_b703(nodes, i));
+    d.vx = (d.vx * scale) >> 12;
+    d.vy = (d.vy * scale) >> 12;
+    d.vz = (d.vz * scale) >> 12;
+    nodes[i].p.vx = b.vx + d.vx;
+    nodes[i].p.vy = b.vy + d.vy;
+    nodes[i].p.vz = b.vz + d.vz;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6624);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6744);
+typedef struct { s16 x, y, z, pad; } Vec_m3;
+typedef struct { Vec_m3 p; Vec_m3 v; } Part_m3;
+extern s16 D_1F800010_m3 asm("D_1F800010");
+extern Vec_m3 D_801CCB3C_m3 asm("D_801CCB3C");
+void func_801C63A4_m3(Part_m3 *, s32, s32) asm("func_801C63A4");
+
+/* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
+void func_801C6744(Part_m3 *parts, s32 arg1, s32 grav, Vec_m3 *origin) {
+    Vec_m3 d;
+    s32 i;
+
+    d.x = D_801CCB3C_m3.x - origin->x;
+    d.y = D_801CCB3C_m3.y - origin->y;
+    d.z = D_801CCB3C_m3.z - origin->z;
+    parts->p = *origin;
+    for (i = 1; i < 0x3B; i++) {
+        parts[i].p.y += grav * D_1F800010_m3;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C63A4_m3(parts, arg1, i);
+    }
+}
 
 typedef struct { s16 x, y, z, pad; } Vec_t;
 extern Vec_t D_801CCB3C_b1 asm("D_801CCB3C");
@@ -123,7 +197,30 @@ void func_801C6864(Vec_t *parts, s32 arg1, s32 arg2, Vec_t *origin) {
     *parts = *origin;
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C691C);
+typedef struct { s16 x, y, z, pad; } Vec_n3;
+typedef struct { Vec_n3 p; Vec_n3 v; } Part_n3;
+extern s16 D_1F800010_n3 asm("D_1F800010");
+extern Vec_n3 D_801CCB3C_n3 asm("D_801CCB3C");
+void func_801C64EC_n3(Part_n3 *, s32, s32) asm("func_801C64EC");
+
+/* Particle step, tail first: each particle moves by its velocity plus gravity, then the head
+   snaps to ORIGIN. */
+void func_801C691C(Part_n3 *parts, s32 arg1, s32 grav, Vec_n3 *origin) {
+    Vec_n3 d;
+    s32 i;
+
+    d.x = D_801CCB3C_n3.x - origin->x;
+    d.y = D_801CCB3C_n3.y - origin->y;
+    d.z = D_801CCB3C_n3.z - origin->z;
+    for (i = 0x3A; i >= 0; i--) {
+        parts[i].p.y += grav * D_1F800010_n3;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C64EC_n3(parts, arg1, i);
+    }
+    parts[0x3B].p = *origin;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6A44);
 
