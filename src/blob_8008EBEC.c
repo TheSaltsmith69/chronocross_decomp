@@ -512,15 +512,145 @@ s32 func_8009098C(u8 *obj, u8 *list, s32 out) {
     return out;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090A30);
+/* near-twin of func_800908E8 (2 immediates changed) */
+s32 func_80090A30(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090AD4);
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 20;
+        q = p;
+        do {
+            ab = *(s32 *)(p + 4);
+            c = *(s16 *)(q + 2);
+            p += 28;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090B78);
+/* near-twin of func_800908E8 (3 immediates changed) */
+s32 func_80090AD4(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090C1C);
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 8;
+        q = p;
+        do {
+            ab = *(s32 *)(p + -4);
+            c = *(s16 *)(q + 2);
+            p += 12;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090CC0);
+/* near-twin of func_800908E8 (3 immediates changed) */
+s32 func_80090B78(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
+
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 20;
+        q = p;
+        do {
+            ab = *(s32 *)(p + -4);
+            c = *(s16 *)(q + 2);
+            p += 24;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
+
+/* near-twin of func_800908E8 (3 immediates changed) */
+s32 func_80090C1C(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
+
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 20;
+        q = p;
+        do {
+            ab = *(s32 *)(p + -4);
+            c = *(s16 *)(q + 2);
+            p += 24;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
+
+/* near-twin of func_800908E8 (3 immediates changed) */
+s32 func_80090CC0(u8 *obj, u8 *list, s32 out) {
+    s32 n, verts, lim, tmp, ab, c;
+    u8 *p, *q;
+
+    n = *(u16 *)(list + 2);
+    tmp = *(s32 *)(list + 4);
+    verts = *(s32 *)(obj + 4);
+    n--;
+    if (n != -1) {
+        lim = -1;
+        p = (u8 *)tmp + 32;
+        q = p;
+        do {
+            ab = *(s32 *)(p + -4);
+            c = *(s16 *)(q + 2);
+            p += 36;
+            q = p;
+            n--;
+            tmp = ab & 0xFFFF;
+            tmp *= 8;
+            func_8008EFC4((ab >> 16) * 8 + verts, tmp + verts, c * 8 + verts, out);
+            out += 8;
+        } while (n != lim);
+    }
+    return out;
+}
 
 s32 func_8003D8F4_b15(s32, s32, s32) asm("func_8003D8F4");
 

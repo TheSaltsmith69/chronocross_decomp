@@ -13,7 +13,17 @@ void func_801C63B0(s32 arg0) {
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C63E4);
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6518);
+/* near-twin of func_8002E284 (0 immediates changed) */
+u8 *f_3C630_a_b5(s32, void *) asm("func_8003C630");
+void func_801C63E4_b5(void) asm("func_801C63E4");
+void func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *p = f_3C630_a_b5(0x10, func_801C63E4_b5);
+    *(u16 *)(p + 4) = 0;
+    p[0xC] = arg0;
+    p[0xD] = arg1;
+    p[0xE] = arg2;
+    *(u16 *)(p + 6) = arg4;
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6580);
 

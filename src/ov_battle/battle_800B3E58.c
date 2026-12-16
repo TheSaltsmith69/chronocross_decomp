@@ -4855,7 +4855,60 @@ INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800D7B58);
 void func_800D7C38(void) {
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800D7C40);
+extern u8 *D_800DDB30_b0 asm("D_800DDB30");
+typedef struct 
+{
+  s16 h0;
+  s16 h2;
+  u8 pad1[0x20];
+  u8 *p24;
+  u8 pad1b[0x7];
+  u8 b2F;
+  u8 pad1c[0x2];
+  s16 h32;
+  u8 pad2[0x1F];
+  u8 b53;
+  u8 pad2b[0x3E4];
+} S800DB1E4_l;
+extern S800DB1E4_l D_800DB1E4_b0[] asm("D_800DB1E4");
+typedef struct 
+{
+  u8 pad[4];
+  s16 h4;
+  s16 h6;
+  s16 h8;
+  u8 pad2[0x26];
+} SD7C40;
+extern SD7C40 D_800DDD38_h_b0[] asm("D_800DDD38");
+void func_800D7C40(s32 a0)
+{
+  u8 **pp = (u8 **) (D_800DDB30_b0 + ((a0 & 0xFF) * 4));
+  u8 *e = *pp;
+  u8 *base;
+  S800DB1E4_l *s = &D_800DB1E4_b0[e[0x83]];
+  s32 d = (0xB - e[0x1A5]) * (*((s32 *) (e + 0x1A8)));
+  s32 o;
+  if (e[0x1A6])
+  {
+    *((s32 *) (s->p24 + 0x88)) += d;
+  }
+  else
+  {
+    *((s32 *) (s->p24 + 0x88)) -= d;
+  }
+  D_800DDD38_h_b0[(*pp)[0x83]].h6 = (*((s32 *) (s->p24 + 0x88))) >> 12;
+  do  /* the do-while(0) block is needed: without it gcc schedules the global load late */
+  {
+    base = D_800DDB30_b0;
+    o = (a0 & 0xFF) * 4;
+    if ((--(*((u8 **) (base + o)))[0x1A5]) == 0)
+    {
+      (*((u8 **) (D_800DDB30_b0 + o)))[0x18B] = 2;
+      (*((u8 **) (D_800DDB30_b0 + o)))[0x1A2] = 1;
+    }
+  }
+  while (0);
+}
 
 extern u8 *D_800DDB5C;
 void func_800D7C38_l(u8) asm("func_800D7C38");
