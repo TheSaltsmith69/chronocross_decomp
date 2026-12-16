@@ -38,4 +38,19 @@ void func_801C67A4(s32 arg0, u8 *arg1, u8 *arg2) {
     arg1[2] = arg2[2];
 }
 
-INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C67D0);
+s32 func_80097918_b2(s32, s32, s32) asm("func_80097918");
+s32 SetRotMatrix_b2(s32) asm("SetRotMatrix");
+s32 SetTransMatrix_b2(s32) asm("SetTransMatrix");
+s32 func_8009CDDC_b2(s32, s32) asm("func_8009CDDC");
+s32 func_801C6288_b2(s32, s32, s32) asm("func_801C6288");
+extern s32 D_800A123C_b2 asm("D_800A123C");
+extern s32 D_800A1240_b2 asm("D_800A1240");
+extern s32 D_800A1274_b2 asm("D_800A1274");
+
+void func_801C67D0(s32 arg0, s32 arg1) {
+    func_80097918_b2(arg0, arg0 + 0x1E4, arg0 + 0x1EC);
+    func_801C6288_b2(arg0, D_800A123C_b2, D_800A1240_b2);
+    SetRotMatrix_b2(D_800A1274_b2);
+    SetTransMatrix_b2(D_800A1274_b2);
+    func_8009CDDC_b2(arg0, arg1);
+}

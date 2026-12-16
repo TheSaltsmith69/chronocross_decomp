@@ -49,7 +49,39 @@ INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C646C)
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C64F8);
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6774);
+s32 func_80094140_b1(s32) asm("func_80094140");
+s32 func_80094318_b1(s32) asm("func_80094318");
+s32 func_80097918_b1(s32, s32, s32) asm("func_80097918");
+s32 func_801C64F8_b1(s32, s32, s32, s32) asm("func_801C64F8");
+s32 SetRotMatrix_b1(s32) asm("SetRotMatrix");
+s32 SetTransMatrix_b1(s32) asm("SetTransMatrix");
+s32 func_801C688C_b1(s32, s32) asm("func_801C688C");
+s32 func_80020E94_b1(s32, s32, s32) asm("func_80020E94");
+s32 func_800AB82C_b1(s32, s32) asm("func_800AB82C");
+extern s32 D_800A123C_b1 asm("D_800A123C");
+extern s32 D_800A1240_b1 asm("D_800A1240");
+extern s32 D_800A1274_b1 asm("D_800A1274");
+extern s32 D_801C7C18_b1 asm("D_801C7C18");
+extern s32 D_801C7C20_b1 asm("D_801C7C20");
+extern s32 D_801C7C28_b1 asm("D_801C7C28");
+
+void func_801C6774(s32 arg0, s32 arg1) {
+    s32 temp_s1;
+
+    func_80094140_b1(arg0);
+    func_80094318_b1(arg0);
+    func_80097918_b1(arg0, arg0 + 0x1E4, arg0 + 0x1EC);
+    func_800AB82C_b1(arg0, arg1);
+    temp_s1 = D_800A123C_b1;
+    func_80020E94_b1(arg0, temp_s1, D_800A1240_b1);
+    func_801C64F8_b1(arg0, temp_s1, (s32) &D_801C7C18_b1, (s32) &D_801C7C20_b1);
+    *(s16 *)(u8 *)(&D_801C7C28_b1) = (s16) (*(u16 *)(u8 *)(&D_801C7C20_b1) - *(u16 *)(u8 *)(&D_801C7C18_b1));
+    *(s16 *)((u8 *)(&D_801C7C28_b1) + 2) = (s16) (*(u16 *)((u8 *)(&D_801C7C20_b1) + 2) - *(u16 *)((u8 *)(&D_801C7C18_b1) + 2));
+    *(s16 *)((u8 *)(&D_801C7C28_b1) + 4) = (s16) (*(u16 *)((u8 *)(&D_801C7C20_b1) + 4) - *(u16 *)((u8 *)(&D_801C7C18_b1) + 4));
+    SetRotMatrix_b1(D_800A1274_b1);
+    SetTransMatrix_b1(D_800A1274_b1);
+    func_801C688C_b1(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C688C);
 

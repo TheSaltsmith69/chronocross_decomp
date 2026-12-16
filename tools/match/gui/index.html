@@ -876,20 +876,24 @@ function renderStats() {
   for (const f of S.funcs) { const b = by[f.c] ??= { n: 0, m: 0, b: 0, mb: 0 }; b.n++; b.b += f.b; if (f.m) { b.m++; b.mb += f.b; } }
   const tot = Object.values(by).reduce((a, b) => ({ n: a.n + b.n, m: a.m + b.m, b: a.b + b.b, mb: a.mb + b.mb }), { n: 0, m: 0, b: 0, mb: 0 });
   const readyN = S.funcs.filter(ready).length;
-  const pct = b => (100 * b.mb / Math.max(1, b.b)).toFixed(2);
-  const cell = (name, b, cls = "", title = "") => `<div class="stat ${cls}"${title ? ` title="${esc(title)}"` : ""}><div class="k">${name}<em>${b.m}/${b.n}</em></div><div class="bar"><i style="width:${pct(b)}%"></i></div></div>`;
+  // each cell's number is functions matched / functions, so its bar is that share too; the Bytes
+  // cell (and every tooltip) gives the share of bytes, which lags while the big functions are left
+  const pct = b => (100 * b.mb / Math.max(1, b.b)).toFixed(2);           // bytes
+  const fpct = b => (100 * b.m / Math.max(1, b.n)).toFixed(2);           // functions
+  const both = (n, b) => `${n}: ${b.m}/${b.n} funcs (${fpct(b)}%), ${pct(b)}% of bytes`;
+  const cell = (name, b, cls = "", title = "") => `<div class="stat ${cls}" title="${esc(title || both(name.replace(/ [\d.]+%$/, ""), b))}"><div class="k">${name}<em>${b.m}/${b.n}</em></div><div class="bar"><i style="width:${fpct(b)}%"></i></div></div>`;
   // the big modules get a cell each; the small overlays share one (breakdown on hover) so the
   // header fits however many overlays get added
   const BIG = new Set(["ov_battle", "ov_field", "game", "lib"]);
   const small = MODS.slice(1).filter(([k]) => by[k] && !BIG.has(k));
   const sum = small.reduce((a, [k]) => ({ n: a.n + by[k].n, m: a.m + by[k].m, b: a.b + by[k].b, mb: a.mb + by[k].mb }), { n: 0, m: 0, b: 0, mb: 0 });
-  const smallCell = small.length ? cell("Overlays", sum, "", small.map(([k, n]) => `${n}: ${by[k].m}/${by[k].n} funcs (${pct(by[k])}%)`).join("\n")) : "";
+  const smallCell = small.length ? cell("Overlays", sum, "", [both("Overlays", sum), ...small.map(([k, n]) => both(n, by[k]))].join("\n")) : "";
   const big = k => by[k] ? cell(MODS.find(m => m[0] === k)[1], by[k]) : "";
   // matched bytes out of total bytes, all modules (per-module bytes on hover)
   const nb = x => x.toLocaleString("en-US");
   const bytesTitle = MODS.slice(1).filter(([k]) => by[k]).map(([k, n]) => `${n}: ${nb(by[k].mb)} / ${nb(by[k].b)} bytes (${pct(by[k])}%)`).join("\n");
   const bytesCell = `<div class="stat total" title="${esc(bytesTitle)}"><div class="k">Bytes<em>${nb(tot.mb)} / ${nb(tot.b)}</em></div><div class="bar"><i style="width:${pct(tot)}%"></i></div></div>`;
-  $("#stats").innerHTML = cell(`Total ${pct(tot)}%`, tot, "total") + bytesCell +
+  $("#stats").innerHTML = cell(`Total ${fpct(tot)}%`, tot, "total") + bytesCell +
     big("ov_battle") + big("ov_field") + smallCell + big("game") + big("lib") +
     (readyN ? `<div class="stat"><div class="k" style="color:var(--lock)">Ready<em style="color:var(--lock)">${readyN}</em></div><div class="bar"><i style="width:100%;background:var(--lock);box-shadow:0 0 10px var(--lock)"></i></div></div>` : "");
   $("#tabs").innerHTML = MODS.map(([k, n]) => {

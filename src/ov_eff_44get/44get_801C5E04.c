@@ -57,4 +57,26 @@ INCLUDE_ASM("asm/ov_eff_44get/nonmatchings/44get_801C5E04", func_801C6380);
 
 INCLUDE_ASM("asm/ov_eff_44get/nonmatchings/44get_801C5E04", func_801C6410);
 
-INCLUDE_ASM("asm/ov_eff_44get/nonmatchings/44get_801C5E04", func_801C6924);
+s32 func_80094140_b4(s32) asm("func_80094140");
+s32 SetRotMatrix_b4(s32) asm("SetRotMatrix");
+s32 SetTransMatrix_b4(s32) asm("SetTransMatrix");
+s32 func_80094318_b4(s32) asm("func_80094318");
+s32 func_8009CDDC_b4(s32, s32) asm("func_8009CDDC");
+s32 func_801C6410_b4(s32, s32, s32) asm("func_801C6410");
+extern s32 D_800A123C_b4 asm("D_800A123C");
+extern s32 D_800A1240_b4 asm("D_800A1240");
+extern s32 D_800A1274_b4 asm("D_800A1274");
+
+void func_801C6924(s32 arg0, s32 arg1) {
+    s32 temp_s0;
+    s32 temp_s2;
+
+    temp_s0 = D_800A123C_b4;
+    temp_s2 = D_800A1240_b4;
+    func_80094140_b4(arg0);
+    func_80094318_b4(arg0);
+    func_801C6410_b4(arg0, temp_s0, temp_s2);
+    SetRotMatrix_b4(D_800A1274_b4);
+    SetTransMatrix_b4(D_800A1274_b4);
+    func_8009CDDC_b4(arg0, arg1);
+}

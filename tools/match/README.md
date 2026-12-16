@@ -73,6 +73,13 @@ with `fullbuild.sh`, which compares the real bytes.
   the draft fills each gap with `s32 argN` (`fill_arg_gaps`); without that every argument
   lands one register too low.
 
+- Callees that are still asm and not declared where the function sits get a prototype with the
+  argument count read from their own `.s` (`arity.py`: `$aN` read before written, stack
+  arguments above the frame, registers handed on to a further call). Without one m2c guesses a
+  call's arguments from the registers the caller sets and drops any it passes straight through,
+  so `f(arg0, arg1, arg2, 0x808080, arg3)` came out as `f(0x808080, arg3)`.
+  `arity.py NAME...` prints the counts.
+
 Expect a draft to compile and get the logic right, then need the usual pass for
 types, temporaries and loop shape (a raw draft typically diffs at 0.3-0.8 ratio).
 

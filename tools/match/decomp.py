@@ -13,7 +13,7 @@ compiles; the draft still needs a human pass (types, struct fields, loops).
 import argparse, glob, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import m2ctx
+import arity, m2ctx
 
 ROOT = m2ctx.ROOT
 EXTRA = os.path.join(ROOT, "tools", "match", "m2c_extra.h")
@@ -460,6 +460,23 @@ def fill_arg_gaps(code, func):
     return code[:m.start(2)] + new + code[m.end(2):]
 
 
+def callee_protos(func, ctx):
+    """Prototypes for the asm callees the context doesn't declare, with the argument count read
+    from their own .s (arity.py). Without one m2c guesses a call's arguments from the registers
+    the caller sets, and drops the ones passed straight through: f(arg0, arg1, arg2, 0x808080,
+    arg3) came out as f(0x808080, arg3)."""
+    out = []
+    path = asm_path(func)
+    for name in arity.callees(path):
+        if name == func or re.search(r"\b" + re.escape(name) + r"\s*\(", ctx):
+            continue
+        n = arity.arity(name, near=path)
+        if n is None:
+            continue
+        out.append(f"s32 {name}({', '.join(['s32'] * n) or 'void'});")
+    return out
+
+
 def draft(func, raw=False):
     ctx = m2ctx.context(func)
     plain = dict(m2ctx.ALIASED)      # globals the file only declares under asm aliases
@@ -473,13 +490,32 @@ def draft(func, raw=False):
             alias = True                  # its types aren't defined yet at this point
     os.makedirs(f"{ROOT}/build/m2c", exist_ok=True)
     cf = f"{ROOT}/build/m2c/{func}.ctx.c"
-    open(cf, "w").write(ctx)
     tables = table_files(asm_path(func))
-    r = subprocess.run([sys.executable, f"{ROOT}/tools/m2c/m2c.py", "-t", "mipsel-gcc-c",
-                        "-P", "4", "--pointer-style", "left", "--context", cf]
-                       + ([] if raw else ["--valid-syntax"])
-                       + (["-f", func] if tables else []) + [asm_path(func)] + tables,
-                       capture_output=True, text=True)
+
+    def run_m2c(context):
+        open(cf, "w").write(context)
+        return subprocess.run([sys.executable, f"{ROOT}/tools/m2c/m2c.py", "-t", "mipsel-gcc-c",
+                               "-P", "4", "--pointer-style", "left", "--context", cf]
+                              + ([] if raw else ["--valid-syntax"])
+                              + (["-f", func] if tables else []) + [asm_path(func)] + tables,
+                              capture_output=True, text=True)
+
+    r = run_m2c(ctx)
+    cprotos = []
+    if not raw and not r.returncode:
+        # only where m2c's guess has the wrong number of arguments (fewer: registers passed
+        # straight through; more: garbage registers): a prototype costs the pointer types m2c
+        # infers for the call, so calls it already counted right keep its own guess
+        for proto in callee_protos(func, ctx):
+            name = re.match(r"s32 (\w+)\(", proto).group(1)
+            m = re.search(r"^[^\n;]*\b" + re.escape(name) + r"\(([^()\n]*)\);", r.stdout, re.M)
+            if not m:
+                continue
+            guessed = len([a for a in m.group(1).split(",") if a.strip() and a.strip() != "void"])
+            if proto.count("s32") - 1 != guessed:
+                cprotos.append(proto)
+        if cprotos:
+            r = run_m2c(ctx + "".join(p + "\n" for p in cprotos))
     out = r.stdout
     if r.returncode or not out.strip():
         return None, (r.stderr or out).strip()
@@ -494,6 +530,10 @@ def draft(func, raw=False):
             lines.append(l)
         out = house_style("\n".join(lines)).strip() + "\n"
         out = fill_arg_gaps(out, func)
+        # m2c doesn't declare what the context already declares: the inferred callee prototypes
+        used = [p for p in cprotos if re.search(r"\b" + re.search(r"(\w+)\(", p).group(1) + r"\s*\(", out)]
+        if used:
+            out = "\n".join(used) + "\n" + out
         if "M2C_ERROR(" in out and not re.search(r"\bM2C_ERROR\s*\(\s*\)\s*;", out):
             # code m2c couldn't decompile: declare it, so gcc and the permuter's type checker
             # (which crashes on an undeclared function) both accept the draft
