@@ -2,7 +2,12 @@
 
 INCLUDE_ASM("asm/ov_eff_sfin/nonmatchings/sfin_801C5E04", func_801C5E04);
 
-INCLUDE_ASM("asm/ov_eff_sfin/nonmatchings/sfin_801C5E04", func_801C5F04);
+u16 *func_8003C630_b5(s32, s32 *) asm("func_8003C630");
+void func_801C5F40_b5() asm("func_801C5F40");
+void func_801C5F04(s32 arg0, u8 *arg1)
+{
+  *func_8003C630_b5(4, func_801C5F40_b5) = *((u16 *) (arg1 + 4));
+}
 
 INCLUDE_ASM("asm/ov_eff_sfin/nonmatchings/sfin_801C5E04", func_801C5F40);
 

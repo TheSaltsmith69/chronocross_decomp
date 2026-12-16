@@ -4,7 +4,10 @@ INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5E04);
 
 INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5ECC);
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5F20);
+extern s32 D_801CB160_b34[] asm("D_801CB160");
+void func_801C5F20(s32 arg0, s32 arg1) {
+    D_801CB160_b34[arg0] = arg1;
+}
 
 extern s32 D_801CB094_b222 asm("D_801CB094");
 

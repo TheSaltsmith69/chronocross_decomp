@@ -8,7 +8,12 @@ INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6088);
 
 INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6208);
 
-INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6214);
+u16 *func_8003C630_b11(s32, s32 *) asm("func_8003C630");
+void func_801C6250_b11() asm("func_801C6250");
+void func_801C6214(s32 arg0, u8 *arg1)
+{
+  *func_8003C630_b11(4, func_801C6250_b11) = *((u16 *) (arg1 + 4));
+}
 
 INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6250);
 

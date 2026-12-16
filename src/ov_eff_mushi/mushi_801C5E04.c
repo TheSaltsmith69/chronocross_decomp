@@ -48,7 +48,24 @@ void func_801C6244(void) {
 
 INCLUDE_ASM("asm/ov_eff_mushi/nonmatchings/mushi_801C5E04", func_801C6298);
 
-INCLUDE_ASM("asm/ov_eff_mushi/nonmatchings/mushi_801C5E04", func_801C6370);
+s32 SetRotMatrix_b16(s32) asm("SetRotMatrix");
+s32 SetTransMatrix_b16(s32) asm("SetTransMatrix");
+s32 func_80020E94_b16(s32, s32, s32) asm("func_80020E94");
+s32 func_80097918_b16(s32, s32, s32) asm("func_80097918");
+s32 func_800AB82C_b16(s32, s32) asm("func_800AB82C");
+s32 func_801C63FC_b16(s32, s32) asm("func_801C63FC");
+extern s32 D_800A123C_b16 asm("D_800A123C");
+extern s32 D_800A1240_b16 asm("D_800A1240");
+extern s32 D_800A1274_b16 asm("D_800A1274");
+void func_801C6370(s32 arg0, s32 arg1)
+{
+  func_80097918_b16(arg0, arg0 + 0x1E4, arg0 + 0x1EC);
+  func_800AB82C_b16(arg0, arg1);
+  func_80020E94_b16(arg0, D_800A123C_b16, D_800A1240_b16);
+  SetRotMatrix_b16(D_800A1274_b16);
+  SetTransMatrix_b16(D_800A1274_b16);
+  func_801C63FC_b16(arg0, arg1);
+}
 
 INCLUDE_ASM("asm/ov_eff_mushi/nonmatchings/mushi_801C5E04", func_801C63FC);
 

@@ -22,7 +22,28 @@ void func_801C63E4(void) {
     func_80029C94_b190(&D_801C7B8C_b190);
 }
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6418);
+extern s32 D_801C7BE4_b29 asm("D_801C7BE4");
+extern s32 D_801C7C0C_b29 asm("D_801C7C0C");
+void func_801C6418(u8 *arg0, u8 *arg1)
+{
+    u8 __repair_frame[8];
+  u8 var_a2;
+  var_a2 = 0;
+  if (D_801C7BE4_b29 == 0x181)
+  {
+    if ((*((s16 *) (arg0 + 2))) < D_801C7C0C_b29)
+    {
+      var_a2 = 0xFF;
+    }
+  }
+  else
+  {
+    var_a2 = 0x80;
+  }
+  *((s8 *) arg1) = var_a2;
+  *((s8 *) (arg1 + 1)) = var_a2;
+  *((s8 *) (arg1 + 2)) = var_a2;
+}
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C646C);
 

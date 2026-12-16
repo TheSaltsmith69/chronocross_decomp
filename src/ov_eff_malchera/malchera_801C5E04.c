@@ -8,13 +8,35 @@ INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6000)
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6118);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6208);
+void func_801C6208(u8 *arg0)
+{
+  s32 var_v1;
+  u8 *var_a0;
+  var_v1 = 0;
+  do
+  {
+    *((s16 *) ((char *) (arg0) + var_v1 * 0x10)) = 0;
+    *((s16 *) (((char *) (arg0) + var_v1 * 0x10) + 2)) = 0;
+    *((s16 *) (((char *) (arg0) + var_v1 * 0x10) + 4)) = 0;
+    *((s16 *) (((char *) (arg0) + var_v1 * 0x10) + 8)) = 0;
+    *((s16 *) (((char *) (arg0) + var_v1 * 0x10) + 0xA)) = 0;
+    *((s16 *) (((char *) (arg0) + var_v1 * 0x10) + 0xC)) = 0;
+    var_v1 += 1;
+  }
+  while (var_v1 < 0x3C);
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C623C);
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C62D8);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6364);
+s32 func_801C623C_b30(s32, s32) asm("func_801C623C");
+s32 func_801C6364(s32 arg0, s32 arg1, s32 arg2) {
+    if (arg2 == 0) {
+        return -1;
+    }
+    return func_801C623C_b30(arg0, arg2) >= arg1;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C63A4);
 
@@ -32,7 +54,25 @@ INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6A44)
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6B58);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6D54);
+extern u8 D_801C7B8C_b19[] asm("D_801C7B8C");
+void func_801C6D54(s32 arg0, u8 *arg1) {
+    s32 i;
+    u8 *base;
+    s32 o;
+    u8 *e;
+
+    i = 0;
+    base = D_801C7B8C_b19;
+    o = arg0 * 0x3F8;
+    do {
+        e = (u8 *)o + (s32)base;
+        *(u16 *)(e + 0x38) = *(u16 *)arg1;
+        *(u16 *)(e + 0x3A) = *(u16 *)(arg1 + 4);
+        *(u16 *)(e + 0x3C) = *(u16 *)(arg1 + 8);
+        o += 0x10;
+        i++;
+    } while (i < 0x3C);
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6DA4);
 

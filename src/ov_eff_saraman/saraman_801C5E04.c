@@ -22,7 +22,22 @@ INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C7204);
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C7538);
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C7764);
+extern s32 D_801C8B80_b24 asm("D_801C8B80");
+extern s32 D_801C8B84_b24 asm("D_801C8B84");
+extern s32 D_801C8BD0_b24 asm("D_801C8BD0");
+extern s32 D_801C8BD4_b24 asm("D_801C8BD4");
+extern s32 D_801C8BD8_b24 asm("D_801C8BD8");
+extern s32 D_801C8BDC_b24 asm("D_801C8BDC");
+void func_801C7764(u8 *arg0) {
+    u8 unused[16];
+
+    D_801C8B80_b24 = 1;
+    D_801C8B84_b24 = 1;
+    D_801C8BD0_b24 = *(s16 *)(arg0 + 8);
+    D_801C8BD4_b24 = *(s16 *)(arg0 + 0xA);
+    D_801C8BD8_b24 = *(s16 *)(arg0 + 0xC);
+    D_801C8BDC_b24 = *(s16 *)(arg0 + 0xE);
+}
 
 extern s32 D_801C8B84_b192 asm("D_801C8B84");
 
@@ -39,13 +54,51 @@ void func_801C77C0(void) {
     D_801C8B80_b193 = 0;
 }
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C77EC);
+s32 func_8003D8F4_b2(s32, s32, s32) asm("func_8003D8F4");
+s32 func_80044924_b2(s32) asm("func_80044924");
+s32 func_80045F14_b2(s32, s32, s32) asm("func_80045F14");
+extern s32 D_801C8B88_b2 asm("D_801C8B88");
+extern s32 D_801C8B90_b2 asm("D_801C8B90");
+extern s32 D_801C8FD8_b2[] asm("D_801C8FD8");
+void func_801C77EC(void)
+{
+  s32 temp_v0;
+  temp_v0 = func_8003D8F4_b2(func_80044924_b2(D_801C8B90_b2 + 0x2D), 0, 6);
+  D_801C8FD8_b2[D_801C8B90_b2] = temp_v0;
+  func_80045F14_b2(D_801C8B90_b2 + 0x2D, temp_v0, 0);
+  D_801C8B88_b2 = 1;
+}
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C785C);
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C798C);
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C8048);
+s32 func_80029C94_b27(s32 *) asm("func_80029C94");
+s32 func_8003D504_b27(s32) asm("func_8003D504");
+extern s32 D_801C8ADC_b27 asm("D_801C8ADC");
+extern u8 *D_801C8BF4_b27 asm("D_801C8BF4");
+extern s32 D_801C8FD8_b27 asm("D_801C8FD8");
+void func_801C8048(void)
+{
+  s32 temp_a0;
+  s32 var_s1;
+  s32 *var_s0;
+  var_s1 = 0;
+  *((s16 *) (D_801C8BF4_b27 + 0x12)) = 0;
+  var_s0 = &D_801C8FD8_b27;
+  do
+  {
+    temp_a0 = *var_s0;
+    if (temp_a0 != 0)
+    {
+      func_8003D504_b27(temp_a0);
+    }
+    var_s1 += 1;
+    var_s0 += 1;
+  }
+  while (var_s1 < 3);
+  func_80029C94_b27(&D_801C8ADC_b27);
+}
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C80B8);
 

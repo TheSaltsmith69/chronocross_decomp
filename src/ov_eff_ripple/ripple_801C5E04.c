@@ -108,7 +108,45 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8BB8);
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7818);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C791C);
+extern s32 D_801C8A14_b26 asm("D_801C8A14");
+extern s32 D_801C8BB8_b26 asm("D_801C8BB8");
+void func_801C791C(void)
+{
+  s32 var_a0;
+  s32 var_a1;
+  s32 var_a2;
+  s32 var_a3;
+  s32 var_t0;
+  s32 var_v1;
+  s32 *temp;
+  var_t0 = 0;
+  do
+  {
+    var_a2 = 0;
+    var_a1 = 0;
+    loop_2:
+    var_a0 = 0;
+    var_v1 = var_a1;
+    loop_3:
+    temp = (void *)((var_v1 + (var_t0 * 0x1104))); temp = (void *)((char *)temp + (s32)((&D_801C8BB8_b26)));
+    *temp = 0;
+    var_a0 += 1;
+    var_v1 += 4;
+    if (var_a0 < 0x21)
+    {
+      goto loop_3;
+    }
+    var_a2 += 1;
+    var_a1 += 0x84;
+    if (var_a2 < 0x21)
+    {
+      goto loop_2;
+    }
+    var_t0 += 1;
+  }
+  while (var_t0 < 2);
+  D_801C8A14_b26 = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7984);
 
