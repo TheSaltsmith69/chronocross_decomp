@@ -1,8 +1,48 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5E04);
+s32 func_8002CEB4_b0_b2(s32, s32) asm("func_8002CEB4");
+void func_801CAEDC_b0_b2(void) asm("func_801CAEDC");
+void func_801CAE9C_b0_b2(s32) asm("func_801CAE9C");
+void func_801CAEBC_b0_b2(s32) asm("func_801CAEBC");
+void func_801CB014_b0_b2(void) asm("func_801CB014");
+void func_801CB01C_b0_b2(void) asm("func_801CB01C");
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801C5ECC);
+/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181 run the effects, anything else goes to the
+ * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0:
+        func_801CAEDC_b0_b2();
+        break;
+    case 0x180:
+        func_801CAE9C_b0_b2(arg1);
+        break;
+    case 0x181:
+        func_801CAEBC_b0_b2(arg1);
+        break;
+    case 1:
+        func_801CB014_b0_b2();
+        break;
+    case 2:
+        func_801CB01C_b0_b2();
+        ret = func_8002CEB4_b0_b2(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b0_b2(mode, arg1);
+        break;
+    }
+    return ret;
+}
+
+/* near-twin of func_801C5EB4 (0 immediates changed) */
+typedef struct { s32 w[8]; } Slot_g;
+extern Slot_g D_801CB260_b1_1CB120_b700[] asm("D_801CB120");
+/* Store a 32-byte record in slot N. */
+void func_801C5ECC(s32 n, Slot_g *src) {
+    D_801CB260_b1_1CB120_b700[n] = *src;
+}
 
 extern s32 D_801CB160_b34[] asm("D_801CB160");
 void func_801C5F20(s32 arg0, s32 arg1) {

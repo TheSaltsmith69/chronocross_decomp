@@ -1,8 +1,56 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5E04);
+s32 func_8002CEB4_b0_b1(s32, s32) asm("func_8002CEB4");
+void func_801CB49C_b0_b1(void) asm("func_801CB49C");
+void func_801CB178_b0_b1(s32) asm("func_801CB178");
+void func_801CB19C_b0_b1(s32) asm("func_801CB19C");
+void func_801CB1C0_b0_b1(s32) asm("func_801CB1C0");
+void func_801CB1E0_b0_b1(s32) asm("func_801CB1E0");
+void func_801CB624_b0_b1(void) asm("func_801CB624");
+void func_801CB8A0_b0_b1(void) asm("func_801CB8A0");
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801C5F10);
+/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182/0x183 run the effects, anything else goes to the
+ * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0:
+        func_801CB49C_b0_b1();
+        break;
+    case 0x180:
+        func_801CB178_b0_b1(arg1);
+        break;
+    case 0x181:
+        func_801CB19C_b0_b1(arg1);
+        break;
+    case 0x182:
+        func_801CB1C0_b0_b1(arg1);
+        break;
+    case 0x183:
+        func_801CB1E0_b0_b1(arg1);
+        break;
+    case 1:
+        func_801CB624_b0_b1();
+        break;
+    case 2:
+        func_801CB8A0_b0_b1();
+        ret = func_8002CEB4_b0_b1(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b0_b1(mode, arg1);
+        break;
+    }
+    return ret;
+}
+
+/* near-twin of func_801C5EB4 (0 immediates changed) */
+typedef struct { s32 w[8]; } Slot_g;
+extern Slot_g D_801CB260_b1_1CBA4C_b703[] asm("D_801CBA4C");
+/* Store a 32-byte record in slot N. */
+void func_801C5F10(s32 n, Slot_g *src) {
+    D_801CB260_b1_1CBA4C_b703[n] = *src;
+}
 
 /* twin of func_801C5F4C */
 extern s32 D_801CB66C_b7_1CBA8C_b9 asm("D_801CBA8C");
@@ -68,9 +116,33 @@ void func_801CB128(void) {
     D_801CBA24_b136 = 0;
 }
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB178);
+/* near-twin of func_801CAE84 (0 immediates changed) */
+extern s32 D_801CB22C_b0_1CBA14_b704 asm("D_801CBA14");
+extern s32 D_801CB230_b0_1CBA18_b704 asm("D_801CBA18");
+extern s32 D_801CB234_b0_1CBA1C_b704 asm("D_801CBA1C");
+/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void func_801CB178(u8 *arg) {
+    s32 v;
 
-INCLUDE_ASM("asm/ov_eff_hensin/nonmatchings/hensin_801C5E04", func_801CB19C);
+    D_801CB22C_b0_1CBA14_b704 = 0x180;
+    v = *(s16 *)(arg + 4);
+    D_801CB230_b0_1CBA18_b704 = 0;
+    D_801CB234_b0_1CBA1C_b704 = v;
+}
+
+/* near-twin of func_801CAE84 (1 immediates changed) */
+extern s32 D_801CB22C_b0_1CBA14_b705 asm("D_801CBA14");
+extern s32 D_801CB230_b0_1CBA18_b705 asm("D_801CBA18");
+extern s32 D_801CB234_b0_1CBA1C_b705 asm("D_801CBA1C");
+/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void func_801CB19C(u8 *arg) {
+    s32 v;
+
+    D_801CB22C_b0_1CBA14_b705 = 0x181;
+    v = *(s16 *)(arg + 4);
+    D_801CB230_b0_1CBA18_b705 = 0;
+    D_801CB234_b0_1CBA1C_b705 = v;
+}
 
 /* twin of func_8003DD14 */
 void f_3D504_t_0BA100(void) asm("func_800BA100");

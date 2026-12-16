@@ -1,6 +1,36 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_jigoku/nonmatchings/jigoku_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+s32 func_8002CEB4_b0_b705(s32, u8 *) asm("func_8002CEB4");
+void func_801C5EB0_b0_b705(void) asm("func_801C5EB0");
+void func_801C5F98_b0_1C5FC8_b705(void) asm("func_801C5FC8");
+void func_801C6248_b0_1C62B0_b705(void) asm("func_801C62B0");
+void func_801C5FA0_b0_1C6008_b705(s32, u8 *) asm("func_801C6008");
+/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+ * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, u8 *arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0x100:
+        func_801C5FA0_b0_1C6008_b705(mode, arg1);
+        break;
+    case 0:
+        func_801C5EB0_b0_b705();
+        break;
+    case 1:
+        func_801C5F98_b0_1C5FC8_b705();
+        break;
+    case 2:
+        func_801C6248_b0_1C62B0_b705();
+        ret = func_8002CEB4_b0_b705(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b0_b705(mode, arg1);
+        break;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/ov_eff_jigoku/nonmatchings/jigoku_801C5E04", func_801C5EB0);
 

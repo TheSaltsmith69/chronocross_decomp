@@ -54,7 +54,30 @@ INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C68E0);
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C6B9C);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C6EE4);
+/* near-twin of func_801C6E98 (0 immediates changed) */
+typedef struct { s16 x, y, z, pad; } Vert_cent;
+typedef struct { u8 pad0[4]; Vert_cent *verts; u8 pad8[0xC]; u16 count; } Mesh_cent;
+void *memset_c_b0_b705(void *, s32, s32) asm("memset");
+/* Centre of a mesh's vertices: the average of their x, y and z. */
+void func_801C6EE4(Mesh_cent *mesh, s32 *out) {
+    s32 sum[4];
+    Vert_cent *v;
+    s32 i;
+
+    memset_c_b0_b705(sum, 0, sizeof(sum));
+    v = mesh->verts;
+    for (i = 0; i < mesh->count; i++, v++) {
+        sum[0] += v->x;
+        sum[1] += v->y;
+        sum[2] += v->z;
+    }
+    sum[0] /= mesh->count;
+    sum[1] /= mesh->count;
+    sum[2] /= mesh->count;
+    out[0] = sum[0];
+    out[1] = sum[1];
+    out[2] = sum[2];
+}
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C6FF0);
 

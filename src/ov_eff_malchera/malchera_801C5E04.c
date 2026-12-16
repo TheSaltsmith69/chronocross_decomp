@@ -1,6 +1,40 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+s32 func_8002CEB4_b3_b707(s32, s32) asm("func_8002CEB4");
+void func_801C6534_b3_1C6118_b707(void) asm("func_801C6118");
+void func_801C7A54_b3_1C7280_b707(void) asm("func_801C7280");
+void func_801C7CF8_b3_1C74E8_b707(void) asm("func_801C74E8");
+void func_801C5ECC_b3_b707(s32) asm("func_801C5ECC");
+void func_801C6000_b3_b707(s32) asm("func_801C6000");
+/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181 run the effects, anything else goes to the
+ * default handler. Modes 0, 1, 0x180 and 0x181 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0x180:
+        func_801C5ECC_b3_b707(arg1);
+        break;
+    case 0x181:
+        func_801C6000_b3_b707(arg1);
+        break;
+    case 0:
+        func_801C6534_b3_1C6118_b707();
+        break;
+    case 1:
+        func_801C7A54_b3_1C7280_b707();
+        break;
+    case 2:
+        func_801C7CF8_b3_1C74E8_b707();
+        ret = func_8002CEB4_b3_b707(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b3_b707(mode, arg1);
+        break;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C5ECC);
 
@@ -26,7 +60,21 @@ void func_801C6208(u8 *arg0)
   while (var_v1 < 0x3C);
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C623C);
+/* near-twin of func_801C66A8 (0 immediates changed) */
+typedef struct { s16 x, y, z, pad; } Vec_d;
+typedef struct { Vec_d p; u8 pad8[8]; } Node_d;
+/* Squared length of the segment from node N-1 to node N; -1 for the first node. */
+s32 func_801C623C(Node_d *nodes, s32 n) {
+    Vec_d d;
+
+    if (n == 0) {
+        return -1;
+    }
+    d.x = nodes[n - 1].p.x - nodes[n].p.x;
+    d.y = nodes[n - 1].p.y - nodes[n].p.y;
+    d.z = nodes[n - 1].p.z - nodes[n].p.z;
+    return d.x * d.x + d.y * d.y + d.z * d.z;
+}
 
 /* twin of func_801C6744 */
 s32 func_801C62D8(u8 *arg0, s32 arg1) {
@@ -57,7 +105,23 @@ INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6624)
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6744);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6864);
+typedef struct { s16 x, y, z, pad; } Vec_t;
+extern Vec_t D_801CCB3C_b1 asm("D_801CCB3C");
+void func_801C64EC_t_b1(Vec_t *, s32, s32) asm("func_801C64EC");
+
+/* Particle trail: particles 58..1 follow the one before them, then the head moves to ORIGIN. */
+void func_801C6864(Vec_t *parts, s32 arg1, s32 arg2, Vec_t *origin) {
+    Vec_t d;
+    s32 i;
+
+    d.x = D_801CCB3C_b1.x - origin->x;
+    d.y = D_801CCB3C_b1.y - origin->y;
+    d.z = D_801CCB3C_b1.z - origin->z;
+    for (i = 0x3A; i > 0; i--) {
+        func_801C64EC_t_b1(parts, arg1, i);
+    }
+    *parts = *origin;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C691C);
 

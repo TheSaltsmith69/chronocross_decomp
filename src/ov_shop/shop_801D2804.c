@@ -40,11 +40,47 @@ s32 func_801D3A78(s32 arg0, s32 arg1) {
     return var_s1;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3AEC);
+typedef struct { u8 pad[0x2B98]; u16 ids[0xC0]; u8 vals[0xC0]; } Tbl_f;
+extern Tbl_f D_8006EBC8_b3 asm("D_8006EBC8");
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3B2C);
+/* The value of the last of the 192 ids equal to ID; 0 if none. */
+s32 func_801D3AEC(s32 id) {
+    s32 r = 0;
+    s32 i;
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3B70);
+    for (i = 0; i < 0xC0; i++) {
+        if (D_8006EBC8_b3.ids[i] == id) {
+            r = D_8006EBC8_b3.vals[i];
+        }
+    }
+    return r;
+}
+
+extern s32 D_801DFEAC_b2 asm("D_801DFEAC");
+extern s32 D_801DFD28_b2 asm("D_801DFD28");
+extern s16 *D_801DFFB8_b2 asm("D_801DFFB8");
+
+/* Entry base+offset of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D3B2C(void) {
+    s32 v = D_801DFFB8_b2[D_801DFEAC_b2 + D_801DFD28_b2];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
+
+/* near-twin of func_801D6DA8 (0 immediates changed) */
+extern s16 *D_801E01C0_b1_1DFFB8_b703 asm("D_801DFFB8");
+/* Entry I of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D3B70(s32 i) {
+    s32 v = D_801E01C0_b1_1DFFB8_b703[i];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
 
 s32 func_801D3B2C_b60() asm("func_801D3B2C");
 extern s32 D_801DFFC0_b60 asm("D_801DFFC0");
@@ -157,15 +193,65 @@ s32 func_801D6C3C(s32 arg0, s32 arg1) {
     return var_s1;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6CB0);
+typedef struct { u8 pad[0x2B98]; u16 ids[0xC0]; u8 vals[0xC0]; } Tbl_801D6CB0;
+extern Tbl_801D6CB0 D_8006EBC8_801D6CB0_b0 asm("D_8006EBC8");
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6CF0);
+/* The value of the last of the 192 ids equal to ID; 0 if none. */
+s32 func_801D6CB0(s32 id) {
+    s32 r = 0;
+    s32 i;
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6D30);
+    for (i = 0; i < 0xC0; i++) {
+        if (D_8006EBC8_801D6CB0_b0.ids[i] == id) {
+            r = D_8006EBC8_801D6CB0_b0.vals[i];
+        }
+    }
+    return r;
+}
+
+typedef struct { u8 pad[0x2718]; u16 ids[0x180]; u8 vals[0x180]; } Tbl_801D6CF0;
+extern Tbl_801D6CF0 D_8006EBC8_801D6CF0_b1 asm("D_8006EBC8");
+
+/* The value of the last of the 384 ids equal to ID; 0 if none. */
+s32 func_801D6CF0(s32 id) {
+    s32 r = 0;
+    s32 i;
+
+    for (i = 0; i < 0x180; i++) {
+        if (D_8006EBC8_801D6CF0_b1.ids[i] == id) {
+            r = D_8006EBC8_801D6CF0_b1.vals[i];
+        }
+    }
+    return r;
+}
+
+/* near-twin of func_801D3B2C (0 immediates changed) */
+extern s32 D_801DFEAC_b2_1E00B0_b705 asm("D_801E00B0");
+extern s32 D_801DFD28_b2_1DFD80_b705 asm("D_801DFD80");
+extern s16 *D_801DFFB8_b2_1E01C0_b705 asm("D_801E01C0");
+/* Entry base+offset of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D6D30(void) {
+    s32 v = D_801DFFB8_b2_1E01C0_b705[D_801DFEAC_b2_1E00B0_b705 + D_801DFD28_b2_1DFD80_b705];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6D74);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6DA8);
+extern s16 *D_801E01C0_b1 asm("D_801E01C0");
+
+/* Entry I of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D6DA8(s32 i) {
+    s32 v = D_801E01C0_b1[i];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
 
 s32 func_801D6D30_b64() asm("func_801D6D30");
 extern s32 D_801E01CC_b64 asm("D_801E01CC");
@@ -281,11 +367,33 @@ s32 func_801D9310(s32 arg0) {
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9374);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D93C0);
+/* near-twin of func_801D3B2C (0 immediates changed) */
+extern s32 D_801DFEAC_b2_1E0350_b706 asm("D_801E0350");
+extern s32 D_801DFD28_b2_1DFDD8_b706 asm("D_801DFDD8");
+extern s16 *D_801DFFB8_b2_1E045C_b706 asm("D_801E045C");
+/* Entry base+offset of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D93C0(void) {
+    s32 v = D_801DFFB8_b2_1E045C_b706[D_801DFEAC_b2_1E0350_b706 + D_801DFD28_b2_1DFDD8_b706];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9404);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D94F4);
+/* near-twin of func_801D6DA8 (0 immediates changed) */
+extern s16 *D_801E01C0_b1_1E045C_b707 asm("D_801E045C");
+/* Entry I of the s16 table, with -1 (unused) read as 0. */
+s32 func_801D94F4(s32 i) {
+    s32 v = D_801E01C0_b1_1E045C_b707[i];
+
+    if (v == -1) {
+        v = 0;
+    }
+    return v;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9520);
 
@@ -344,7 +452,28 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC3CC);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC420);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC6A8);
+/* near-twin of func_801D451C (0 immediates changed) */
+typedef struct { s16 x, y, w, h; } Rect_c;
+void LoadImage_c_b0_b704(Rect_c *, u16 *) asm("LoadImage");
+s32 DrawSync_c_b0_b704(s32) asm("DrawSync");
+void func_801D3C94_c_b0_1DC7CC_b704(void) asm("func_801DC7CC");
+/* Upload a 4-colour CLUT to (0x310, 0xC8) and redraw. */
+void func_801DC6A8(void) {
+    u16 clut[64];
+    Rect_c r;
+
+    r.x = 0x310;
+    r.y = 0xC8;
+    r.w = 4;
+    r.h = 1;
+    clut[0] = 0;
+    clut[1] = 0x5694;
+    clut[2] = 0x2529;
+    clut[3] = 0x5694;
+    LoadImage_c_b0_b704(&r, clut);
+    DrawSync_c_b0_b704(0);
+    func_801D3C94_c_b0_1DC7CC_b704();
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC714);
 
@@ -385,7 +514,21 @@ void func_801DDCC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDCF0);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDE48);
+/* near-twin of func_801D5208 (0 immediates changed) */
+extern u8 D_8005783C_b4_b708[] asm("D_8005783C");
+extern u8 D_800719B0_b4_b708[] asm("D_800719B0");
+/* Record B of table A: table 1 is 16-byte records at D_800719B0; the others are offset tables in
+ * the D_8005783C archive (offset of table A at +4 + A*4, then u16 offsets of its records). */
+u8 *func_801DDE48(s32 a, s32 b) {
+    u8 *base = D_8005783C_b4_b708;
+    u8 *t;
+
+    if (a == 1) {
+        return D_800719B0_b4_b708 + b * 16;
+    }
+    t = base + ((s32 *)base)[a + 1];
+    return t + ((u16 *)t)[b];
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDE90);
 

@@ -1,8 +1,62 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+s32 func_8002CEB4_b0_b1_b706(s32, s32) asm("func_8002CEB4");
+void func_801CB49C_b0_b1_1C6170_b706(void) asm("func_801C6170");
+void func_801CB178_b0_b1_1C5F10_b706(s32) asm("func_801C5F10");
+void func_801CB19C_b0_b1_1C5F34_b706(s32) asm("func_801C5F34");
+void func_801CB1C0_b0_b1_1C5F44_b706(s32) asm("func_801C5F44");
+void func_801CB1E0_b0_b1_1C5F54_b706(s32) asm("func_801C5F54");
+void func_801CB624_b0_b1_1C61D0_b706(void) asm("func_801C61D0");
+void func_801CB8A0_b0_b1_1C6288_b706(void) asm("func_801C6288");
+/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182/0x183 run the effects, anything else goes to the
+ * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F10);
+    switch (mode) {
+    case 0:
+        func_801CB49C_b0_b1_1C6170_b706();
+        break;
+    case 0x180:
+        func_801CB178_b0_b1_1C5F10_b706(arg1);
+        break;
+    case 0x181:
+        func_801CB19C_b0_b1_1C5F34_b706(arg1);
+        break;
+    case 0x182:
+        func_801CB1C0_b0_b1_1C5F44_b706(arg1);
+        break;
+    case 0x183:
+        func_801CB1E0_b0_b1_1C5F54_b706(arg1);
+        break;
+    case 1:
+        func_801CB624_b0_b1_1C61D0_b706();
+        break;
+    case 2:
+        func_801CB8A0_b0_b1_1C6288_b706();
+        ret = func_8002CEB4_b0_b1_b706(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b0_b1_b706(mode, arg1);
+        break;
+    }
+    return ret;
+}
+
+/* near-twin of func_801CAE84 (0 immediates changed) */
+extern s32 D_801CB22C_b0_1C7FF4_b702 asm("D_801C7FF4");
+extern s32 D_801CB230_b0_1C7FF8_b702 asm("D_801C7FF8");
+extern s32 D_801CB234_b0_1C7FFC_b702 asm("D_801C7FFC");
+/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void func_801C5F10(u8 *arg) {
+    s32 v;
+
+    D_801CB22C_b0_1C7FF4_b702 = 0x180;
+    v = *(s16 *)(arg + 4);
+    D_801CB230_b0_1C7FF8_b702 = 0;
+    D_801CB234_b0_1C7FFC_b702 = v;
+}
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F34);
 

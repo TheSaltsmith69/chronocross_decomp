@@ -75,6 +75,14 @@ def load_src():
         for d, n in INC.findall(t):
             pending.add((d, n))
             dir_src.setdefault(d, p)
+    # a file with no INCLUDE_ASM left still owns its asm folder (a fully matched overlay is a donor):
+    # src/ov_X/f.c <-> asm/ov_X/nonmatchings/f, src/<rest>.c <-> asm/nonmatchings/<rest>
+    for p in texts:
+        rel = os.path.relpath(p, os.path.join(ROOT, "src"))[:-2]
+        top, _, rest = rel.partition(os.sep)
+        d = f"asm/{top}/nonmatchings/{rest}" if top.startswith("ov_") and rest else f"asm/nonmatchings/{rel}"
+        if os.path.isdir(os.path.join(ROOT, d)):
+            dir_src.setdefault(d, p)
     return texts, pending, dir_src
 
 
@@ -113,6 +121,15 @@ def donor_c(text, name):
     k = len(lines)
     while k > 0 and lines[k - 1].strip() and not lines[k - 1].startswith(("INCLUDE_ASM", "INCLUDE_RODATA", "}")):
         k -= 1
+    # a comment above the function hides the declarations from it (blank line between):
+    # take the declaration block above too, back to the previous function/INCLUDE_ASM/#include
+    if k < len(lines) and lines[k].lstrip().startswith("/*"):
+        j = k
+        while j > 0 and not lines[j - 1].startswith(("INCLUDE_ASM", "INCLUDE_RODATA", "}", "#")):
+            j -= 1
+        decl = [l for l in lines[j:k] if l.strip() and "=" not in l and l.rstrip().endswith(";")]
+        lines = lines[:j] + decl + lines[k:]
+        k = j
     head = "\n".join(lines[k:])
     return (head + "\n" if head else "") + text[start:i + 1]
 

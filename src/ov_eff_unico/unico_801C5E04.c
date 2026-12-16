@@ -1,6 +1,31 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_unico/nonmatchings/unico_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+/* Effect entry: mode 0/1/2 run hooks, 0x100/0x101 do nothing, anything else goes to the default
+ * handler. Modes 0, 1, 0x100 and 0x101 return `ret` unset (the original returns $s0). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0:
+        func_801C5F84();
+        break;
+    case 1:
+        func_801C6198();
+        break;
+    case 2:
+        func_801C61A0();
+        ret = func_8002CEB4(2, arg1);
+        break;
+    case 0x100:
+    case 0x101:
+        break;
+    default:
+        ret = func_8002CEB4(mode, arg1);
+        break;
+    }
+    return ret;
+}
 
 u8 *func_800A9E48_b1() asm("func_800A9E48");
 extern s8 D_8006B479_b1 asm("D_8006B479");

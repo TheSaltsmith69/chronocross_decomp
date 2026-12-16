@@ -1,6 +1,44 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_garadeth/nonmatchings/garadeth_801C5E04", func_801C5E04);
+/* near-twin of func_801C5E04 (0 immediates changed) */
+s32 func_8002CEB4_b0_b0_b708(s32, s32) asm("func_8002CEB4");
+void func_801CB108_b0_b0_1C5F98_b708(void) asm("func_801C5F98");
+void func_801CAEC8_b0_b0_1C5EF8_b708(s32) asm("func_801C5EF8");
+void func_801CB008_b0_b0_1C5F50_b708(s32) asm("func_801C5F50");
+void func_801CB0C0_b0_b0_1C5F74_b708(s32) asm("func_801C5F74");
+void func_801CB134_b0_b0_1C608C_b708(void) asm("func_801C608C");
+void func_801CB4CC_b0_b0_1C6220_b708(void) asm("func_801C6220");
+/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182 run the effects, anything else goes to the
+ * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+s32 func_801C5E04(s32 mode, s32 arg1) {
+    s32 ret;
+
+    switch (mode) {
+    case 0:
+        func_801CB108_b0_b0_1C5F98_b708();
+        break;
+    case 0x180:
+        func_801CAEC8_b0_b0_1C5EF8_b708(arg1);
+        break;
+    case 0x181:
+        func_801CB008_b0_b0_1C5F50_b708(arg1);
+        break;
+    case 0x182:
+        func_801CB0C0_b0_b0_1C5F74_b708(arg1);
+        break;
+    case 1:
+        func_801CB134_b0_b0_1C608C_b708();
+        break;
+    case 2:
+        func_801CB4CC_b0_b0_1C6220_b708();
+        ret = func_8002CEB4_b0_b0_b708(2, arg1);
+        break;
+    default:
+        ret = func_8002CEB4_b0_b0_b708(mode, arg1);
+        break;
+    }
+    return ret;
+}
 
 INCLUDE_ASM("asm/ov_eff_garadeth/nonmatchings/garadeth_801C5E04", func_801C5EF8);
 

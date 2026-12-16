@@ -63,7 +63,28 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4EC8);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D4F1C);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D51A4);
+/* near-twin of func_801D451C (0 immediates changed) */
+typedef struct { s16 x, y, w, h; } Rect_c;
+void LoadImage_c_b0_b703(Rect_c *, u16 *) asm("LoadImage");
+s32 DrawSync_c_b0_b703(s32) asm("DrawSync");
+void func_801D3C94_c_b0_1D54F8_b703(void) asm("func_801D54F8");
+/* Upload a 4-colour CLUT to (0x310, 0xC8) and redraw. */
+void func_801D51A4(void) {
+    u16 clut[64];
+    Rect_c r;
+
+    r.x = 0x310;
+    r.y = 0xC8;
+    r.w = 4;
+    r.h = 1;
+    clut[0] = 0;
+    clut[1] = 0x5694;
+    clut[2] = 0x2529;
+    clut[3] = 0x5694;
+    LoadImage_c_b0_b703(&r, clut);
+    DrawSync_c_b0_b703(0);
+    func_801D3C94_c_b0_1D54F8_b703();
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5210);
 
@@ -106,7 +127,21 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6618);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6740);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6860);
+/* near-twin of func_801D5208 (0 immediates changed) */
+extern u8 D_8005783C_b4_b704[] asm("D_8005783C");
+extern u8 D_800719B0_b4_b704[] asm("D_800719B0");
+/* Record B of table A: table 1 is 16-byte records at D_800719B0; the others are offset tables in
+ * the D_8005783C archive (offset of table A at +4 + A*4, then u16 offsets of its records). */
+u8 *func_801D6860(s32 a, s32 b) {
+    u8 *base = D_8005783C_b4_b704;
+    u8 *t;
+
+    if (a == 1) {
+        return D_800719B0_b4_b704 + b * 16;
+    }
+    t = base + ((s32 *)base)[a + 1];
+    return t + ((u16 *)t)[b];
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D68A8);
 
