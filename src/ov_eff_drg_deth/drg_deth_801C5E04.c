@@ -42,7 +42,13 @@ void func_801C6288(void) {
     func_80029C94_b113(&D_801C7F78_b113);
 }
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C62DC);
+void func_801C62DC(s32 arg0, u8 *arg1, u8 *arg2) {
+    u8 unused[4];
+
+    arg1[0] = arg2[0];
+    arg1[1] = arg2[1];
+    arg1[2] = arg2[2];
+}
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6308);
 

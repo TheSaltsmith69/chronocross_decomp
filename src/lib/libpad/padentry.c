@@ -54,4 +54,11 @@ INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetActAlign);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetMainMode);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetAct);
+s32 _padSetAct(u8 *, s32, s32);
+
+void PadSetAct(s32 arg0, s32 arg1, s32 arg2) {
+    _padSetAct(D_80063F7C(), arg1, arg2);
+}
+
+/* the original object ends with three words of padding after PadSetAct */
+__asm__(".word 0, 0, 0");
