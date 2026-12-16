@@ -1316,11 +1316,11 @@ func_800906E8,800906E8,blob_8008EBEC,game,348,0
 func_80090844,80090844,blob_8008EBEC,game,164,1
 func_800908E8,800908E8,blob_8008EBEC,game,164,1
 func_8009098C,8009098C,blob_8008EBEC,game,164,1
-func_80090A30,80090A30,blob_8008EBEC,game,164,0
-func_80090AD4,80090AD4,blob_8008EBEC,game,164,0
-func_80090B78,80090B78,blob_8008EBEC,game,164,0
-func_80090C1C,80090C1C,blob_8008EBEC,game,164,0
-func_80090CC0,80090CC0,blob_8008EBEC,game,164,0
+func_80090A30,80090A30,blob_8008EBEC,game,164,1
+func_80090AD4,80090AD4,blob_8008EBEC,game,164,1
+func_80090B78,80090B78,blob_8008EBEC,game,164,1
+func_80090C1C,80090C1C,blob_8008EBEC,game,164,1
+func_80090CC0,80090CC0,blob_8008EBEC,game,164,1
 func_80090D64,80090D64,blob_8008EBEC,game,96,1
 func_80090DC4,80090DC4,blob_8008EBEC,game,128,0
 func_80090E44,80090E44,blob_8008EBEC,game,40,1
@@ -3095,7 +3095,7 @@ func_800D7B48,800D7B48,ov_battle/battle_800B3E58,ov_battle,8,1
 func_800D7B50,800D7B50,ov_battle/battle_800B3E58,ov_battle,8,1
 func_800D7B58,800D7B58,ov_battle/battle_800B3E58,ov_battle,224,0
 func_800D7C38,800D7C38,ov_battle/battle_800B3E58,ov_battle,8,1
-func_800D7C40,800D7C40,ov_battle/battle_800B3E58,ov_battle,316,0
+func_800D7C40,800D7C40,ov_battle/battle_800B3E58,ov_battle,316,1
 func_800D7D7C,800D7D7C,ov_battle/battle_800B3E58,ov_battle,188,1
 func_800D7E38,800D7E38,ov_battle/battle_800B3E58,ov_battle,640,0
 func_800D80B8,800D80B8,ov_battle/battle_800B3E58,ov_battle,388,0
@@ -4194,7 +4194,7 @@ func_801C68F0,801C68F0,ov_eff_lasdes1/lasdes1_801C5E04,effects,5812,0
 func_801C5E04,801C5E04,ov_eff_lasdes2/lasdes2_801C5E04,effects,1452,0
 func_801C63B0,801C63B0,ov_eff_lasdes2/lasdes2_801C5E04,effects,52,1
 func_801C63E4,801C63E4,ov_eff_lasdes2/lasdes2_801C5E04,effects,308,0
-func_801C6518,801C6518,ov_eff_lasdes2/lasdes2_801C5E04,effects,104,0
+func_801C6518,801C6518,ov_eff_lasdes2/lasdes2_801C5E04,effects,104,1
 func_801C6580,801C6580,ov_eff_lasdes2/lasdes2_801C5E04,effects,324,0
 func_801C66C4,801C66C4,ov_eff_lasdes2/lasdes2_801C5E04,effects,340,0
 func_801C6818,801C6818,ov_eff_lasdes2/lasdes2_801C5E04,effects,128,0

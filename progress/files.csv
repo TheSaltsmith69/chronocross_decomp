@@ -249,12 +249,12 @@ lib/libspu/s_grmt,lib,80051F14,1,1,16,16
 game/unk_80051F24,game,80051F24,128,120,17692,12332
 lib/libspu/s_sia,lib,80056440,1,1,64,64
 lib/libgte/cmb_07,lib,80056480,1,0,176,0
-blob_8008EBEC,game,8008EBEC,286,163,74340,11000
+blob_8008EBEC,game,8008EBEC,286,168,74340,11820
 ov_field/libpress,ov_field,800A39B4,19,15,2800,1536
 ov_field/field_800A39B4,ov_field,800A44A4,763,632,245888,101292
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
-ov_battle/battle_800B3E58,ov_battle,800B3E58,570,405,149552,40696
+ov_battle/battle_800B3E58,ov_battle,800B3E58,570,406,149552,41012
 ov_menu/menu_801D2804,ov_menu,801D2804,224,39,127864,2088
 ov_enct/enct_801EE000,ov_enct,801EE000,35,8,20532,1016
 ov_result/result_801EA000,ov_result,801EA000,80,8,34300,1048
@@ -316,7 +316,7 @@ ov_eff_kroto/kroto_801C5E04,effects,801C5E04,9,4,11004,248
 ov_eff_kuzira3/kuzira3_801C5E04,effects,801C5E04,6,3,2092,88
 ov_eff_lasbos/lasbos_801C5E04,effects,801C5E04,15,3,8208,352
 ov_eff_lasdes1/lasdes1_801C5E04,effects,801C5E04,9,2,8608,172
-ov_eff_lasdes2/lasdes2_801C5E04,effects,801C5E04,22,3,18144,252
+ov_eff_lasdes2/lasdes2_801C5E04,effects,801C5E04,22,4,18144,356
 ov_eff_lasdes3/lasdes3_801C5E04,effects,801C5E04,10,3,12064,104
 ov_eff_lasdes4/lasdes4_801C5E04,effects,801C5E04,4,3,276,108
 ov_eff_magtest/magtest_801C5E04,effects,801C5E04,4,3,224,72
