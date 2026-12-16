@@ -110,7 +110,7 @@ order,seconds,addr,name,category,file,bytes,matched
 109,10.47,80017684,_padInitDirSeq,lib,lib/libpad/padseqd,52,1
 110,10.49,80010284,bzero,lib,lib/libc2/bzero,48,1
 111,10.50,8001636C,_padSetVsyncParam,lib,lib/libpad/padmain,44,0
-112,10.51,80015BD0,PadSetAct,lib,lib/libpad/padentry,84,0
+112,10.51,80015BD0,PadSetAct,lib,lib/libpad/padentry,84,1
 113,10.52,80017660,func_80017660,lib,lib/libpad/padportd,36,1
 114,10.53,80014B64,_padSetAct,lib,lib/libpad/padcmd,12,1
 115,10.54,80015784,PadStartCom,lib,lib/libpad/padentry,32,1

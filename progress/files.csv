@@ -74,7 +74,7 @@ lib/libgpu/p41,lib,800119A4,1,1,160,160
 lib/libgpu/param,lib,80011A44,6,6,496,496
 lib/libgpu/sys,lib,80011C34,56,35,12080,3564
 lib/libpad/padcmd,lib,80014B64,20,14,3072,784
-lib/libpad/padentry,lib,80015764,11,4,1216,264
+lib/libpad/padentry,lib,80015764,11,5,1216,348
 lib/libpad/padif,lib,80015C24,5,2,1584,244
 lib/libpad/padmain,lib,80016254,13,4,3536,244
 lib/libpad/padportd,lib,80017024,8,3,1632,108
@@ -255,11 +255,11 @@ ov_field/field_800A39B4,ov_field,800A44A4,763,632,245888,101292
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,405,149552,40696
-ov_menu/menu_801D2804,ov_menu,801D2804,224,34,127864,1856
+ov_menu/menu_801D2804,ov_menu,801D2804,224,36,127864,1972
 ov_enct/enct_801EE000,ov_enct,801EE000,35,8,20532,1016
 ov_result/result_801EA000,ov_result,801EA000,80,8,34300,1048
-ov_name/name_801D2804,ov_name,801D2804,40,1,13944,48
-ov_shop/shop_801D2804,ov_shop,801D2804,122,12,52236,1164
+ov_name/name_801D2804,ov_name,801D2804,40,3,13944,164
+ov_shop/shop_801D2804,ov_shop,801D2804,122,14,52236,1280
 ov_party/party_801EE000,ov_party,801EE000,14,5,16900,380
 ov_monmenu/monmenu_801EE000,ov_monmenu,801EE000,17,4,11412,404
 ov_party2/party2_801EE000,ov_party2,801EE000,14,5,16464,384
@@ -287,11 +287,11 @@ ov_eff_bgchng/bgchng_801C5E04,effects,801C5E04,4,3,792,104
 ov_eff_bossde/bossde_801C5E04,effects,801C5E04,8,4,8168,208
 ov_eff_canon/canon_801C5E04,effects,801C5E04,6,3,1136,112
 ov_eff_cook/cook_801C5E04,effects,801C5E04,9,5,2724,268
-ov_eff_daimou_d/daimou_d_801C5E04,effects,801C5E04,9,1,2636,84
+ov_eff_daimou_d/daimou_d_801C5E04,effects,801C5E04,9,2,2636,128
 ov_eff_darkfeit/darkfeit_801C5E04,effects,801C5E04,10,3,11708,104
 ov_eff_dorublue/dorublue_801C5E04,effects,801C5E04,8,4,8536,248
 ov_eff_dorured/dorured_801C5E04,effects,801C5E04,9,4,10968,248
-ov_eff_drg_deth/drg_deth_801C5E04,effects,801C5E04,23,2,8476,100
+ov_eff_drg_deth/drg_deth_801C5E04,effects,801C5E04,23,3,8476,144
 ov_eff_enrou/enrou_801C5E04,effects,801C5E04,6,3,936,236
 ov_eff_etrap/etrap_801C5E04,effects,801C5E04,6,4,856,292
 ov_eff_fnoise/fnoise_801C5E04,effects,801C5E04,25,5,13628,444
