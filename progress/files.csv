@@ -255,7 +255,7 @@ ov_field/field_800A39B4,ov_field,800A44A4,763,632,245888,101292
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,406,149552,41012
-ov_menu/menu_801D2804,ov_menu,801D2804,224,53,127864,5344
+ov_menu/menu_801D2804,ov_menu,801D2804,224,55,127864,5732
 ov_enct/enct_801EE000,ov_enct,801EE000,35,9,20532,1128
 ov_result/result_801EA000,ov_result,801EA000,80,9,34300,1160
 ov_name/name_801D2804,ov_name,801D2804,40,13,13944,2316
@@ -273,7 +273,7 @@ ov_eff_22torune/22torune_801C5E04,effects,801C5E04,13,6,5280,2448
 ov_eff_25upli/25upli_801C5E04,effects,801C5E04,14,7,10068,2568
 ov_eff_27earth/27earth_801C5E04,effects,801C5E04,9,4,1144,292
 ov_eff_2boll/2boll_801C5E04,effects,801C5E04,17,4,10084,1708
-ov_eff_38super/38super_801C5E04,effects,801C5E04,7,3,2184,112
+ov_eff_38super/38super_801C5E04,effects,801C5E04,7,4,2184,264
 ov_eff_3mix/3mix_801C5E04,effects,801C5E04,6,4,2208,632
 ov_eff_3voice/3voice_801C5E04,effects,801C5E04,4,3,448,196
 ov_eff_41grav/41grav_801C5E04,effects,801C5E04,8,2,2248,380
@@ -294,7 +294,7 @@ ov_eff_dorured/dorured_801C5E04,effects,801C5E04,9,5,10968,648
 ov_eff_drg_deth/drg_deth_801C5E04,effects,801C5E04,23,8,8476,1284
 ov_eff_enrou/enrou_801C5E04,effects,801C5E04,6,3,936,236
 ov_eff_etrap/etrap_801C5E04,effects,801C5E04,6,5,856,460
-ov_eff_fnoise/fnoise_801C5E04,effects,801C5E04,25,7,13628,1312
+ov_eff_fnoise/fnoise_801C5E04,effects,801C5E04,25,8,13628,1536
 ov_eff_garadeth/garadeth_801C5E04,effects,801C5E04,14,7,6472,1160
 ov_eff_ghost1/ghost1_801C5E04,effects,801C5E04,6,3,1236,240
 ov_eff_ghost2/ghost2_801C5E04,effects,801C5E04,25,9,21344,1888

@@ -3268,7 +3268,7 @@ func_801E91A8,801E91A8,ov_menu/menu_801D2804,ov_menu,488,0
 func_801E9390,801E9390,ov_menu/menu_801D2804,ov_menu,436,0
 func_801E9544,801E9544,ov_menu/menu_801D2804,ov_menu,468,0
 func_801E9718,801E9718,ov_menu/menu_801D2804,ov_menu,436,0
-func_801E98CC,801E98CC,ov_menu/menu_801D2804,ov_menu,296,0
+func_801E98CC,801E98CC,ov_menu/menu_801D2804,ov_menu,296,1
 func_801E99F4,801E99F4,ov_menu/menu_801D2804,ov_menu,244,0
 func_801E9AE8,801E9AE8,ov_menu/menu_801D2804,ov_menu,152,0
 func_801E9B80,801E9B80,ov_menu/menu_801D2804,ov_menu,108,1
@@ -3320,7 +3320,7 @@ func_801EFE24,801EFE24,ov_menu/menu_801D2804,ov_menu,280,0
 func_801EFF3C,801EFF3C,ov_menu/menu_801D2804,ov_menu,284,0
 func_801F0058,801F0058,ov_menu/menu_801D2804,ov_menu,1316,0
 func_801F057C,801F057C,ov_menu/menu_801D2804,ov_menu,48,0
-func_801F05AC,801F05AC,ov_menu/menu_801D2804,ov_menu,92,0
+func_801F05AC,801F05AC,ov_menu/menu_801D2804,ov_menu,92,1
 func_801F0608,801F0608,ov_menu/menu_801D2804,ov_menu,2764,0
 func_801F10D4,801F10D4,ov_menu/menu_801D2804,ov_menu,180,0
 func_801F1188,801F1188,ov_menu/menu_801D2804,ov_menu,2492,0
@@ -3748,7 +3748,7 @@ func_801C7960,801C7960,ov_eff_2boll/2boll_801C5E04,effects,1132,0
 func_801C7DCC,801C7DCC,ov_eff_2boll/2boll_801C5E04,effects,836,0
 func_801C8110,801C8110,ov_eff_2boll/2boll_801C5E04,effects,1112,0
 func_801C5E04,801C5E04,ov_eff_38super/38super_801C5E04,effects,256,0
-func_801C5F04,801C5F04,ov_eff_38super/38super_801C5E04,effects,152,0
+func_801C5F04,801C5F04,ov_eff_38super/38super_801C5E04,effects,152,1
 func_801C5F9C,801C5F9C,ov_eff_38super/38super_801C5E04,effects,408,0
 func_801C6134,801C6134,ov_eff_38super/38super_801C5E04,effects,1256,0
 func_801C661C,801C661C,ov_eff_38super/38super_801C5E04,effects,68,1
@@ -3949,7 +3949,7 @@ func_801C619C,801C619C,ov_eff_fnoise/fnoise_801C5E04,effects,1212,0
 func_801C6658,801C6658,ov_eff_fnoise/fnoise_801C5E04,effects,328,0
 func_801C67A0,801C67A0,ov_eff_fnoise/fnoise_801C5E04,effects,372,0
 func_801C6914,801C6914,ov_eff_fnoise/fnoise_801C5E04,effects,36,0
-func_801C6938,801C6938,ov_eff_fnoise/fnoise_801C5E04,effects,224,0
+func_801C6938,801C6938,ov_eff_fnoise/fnoise_801C5E04,effects,224,1
 func_801C6A18,801C6A18,ov_eff_fnoise/fnoise_801C5E04,effects,696,0
 func_801C6CD0,801C6CD0,ov_eff_fnoise/fnoise_801C5E04,effects,816,0
 func_801C7000,801C7000,ov_eff_fnoise/fnoise_801C5E04,effects,796,0
