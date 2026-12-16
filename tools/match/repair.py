@@ -162,7 +162,44 @@ class Judge:
         return s
 
 
-def proposals(source, func, asm, flags):
+def proposals(source, func, asm, flags, timeout=None):
+    """proposals_now() in a forked child, killed after `timeout` seconds.
+
+    decomp-repair is pure Python with no time limit of its own, and some of its regexes
+    backtrack catastrophically on big functions (search_exit_loop_repairs._break_search ran
+    for 4+ hours on func_801C7204), so the --minutes budget has to be enforced from outside."""
+    if timeout is None:
+        return proposals_now(source, func, asm, flags)
+    import multiprocessing as mp
+    ctx = mp.get_context("fork")
+    rd, wr = ctx.Pipe(duplex=False)
+
+    def child():
+        try:
+            wr.send(("ok", proposals_now(source, func, asm, flags)))
+        except BaseException as e:
+            wr.send(("err", f"{type(e).__name__}: {e}"))
+
+    proc = ctx.Process(target=child, daemon=True)
+    proc.start()
+    wr.close()
+    try:
+        if not rd.poll(max(timeout, 1)):
+            raise TimeoutError(f"decomp-repair took over {max(timeout, 1):.0f}s, stopped")
+        kind, val = rd.recv()
+    except EOFError:
+        raise RuntimeError(f"decomp-repair died (exit code {proc.exitcode})")
+    finally:
+        if proc.is_alive():
+            proc.kill()
+        proc.join()
+        rd.close()
+    if kind == "err":
+        raise RuntimeError(val)
+    return val
+
+
+def proposals_now(source, func, asm, flags):
     """[(family, source)] from decomp-repair, minus those that read a local before it is set."""
     from decomprepair.propose import propose
     try:
@@ -253,7 +290,7 @@ def run_one(d, a):
                 if time.time() > deadline:          # proposing for a big function can take a while
                     break
                 try:
-                    props = proposals(src, func, asm, flags)
+                    props = proposals(src, func, asm, flags, timeout=deadline - time.time())
                 except Exception as e:
                     log(f"{tag}: repair: decomp-repair failed ({type(e).__name__}: {e})")
                     continue

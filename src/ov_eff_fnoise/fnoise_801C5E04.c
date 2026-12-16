@@ -84,7 +84,45 @@ INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C67A0);
 
 INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C6914);
 
-INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C6938);
+s32 func_8003D8F4_b1(s32, s32, s32) asm("func_8003D8F4");
+s32 func_80094140_b1(s32) asm("func_80094140");
+s32 func_80094318_b1(s32) asm("func_80094318");
+s32 SetRotMatrix_b1(s32) asm("SetRotMatrix");
+s32 SetTransMatrix_b1(s32) asm("SetTransMatrix");
+s32 func_801C6A18_b1(s32) asm("func_801C6A18");
+s32 func_8003D370_b1(s32, s32) asm("func_8003D370");
+s32 func_80020E94_b1(s32, s32, s32) asm("func_80020E94");
+extern s32 D_800A123C_b1 asm("D_800A123C");
+extern s32 D_800A1240_b1 asm("D_800A1240");
+extern s32 D_800A1274_b1 asm("D_800A1274");
+extern s32 D_801C93F8_b1 asm("D_801C93F8");
+extern s32 D_801C93FC_b1 asm("D_801C93FC");
+extern s32 D_801C9400_b1 asm("D_801C9400");
+s32 func_801C6938(s32 arg0, s32 arg1)
+{
+  s32 temp_s1;
+  s32 new_var2;
+  int new_var;
+  temp_s1 = func_8003D8F4_b1(0x10, arg1, 6);
+  *((s32 *) (temp_s1 + 4)) = func_8003D8F4_b1(0x1D4C0, arg1, 6);
+  func_80094140_b1(arg0);
+  func_80094318_b1(arg0);
+  new_var = 4;
+  func_80020E94_b1(arg0, D_800A123C_b1, D_800A1240_b1);
+  SetRotMatrix_b1(D_800A1274_b1);
+  SetTransMatrix_b1(D_800A1274_b1);
+  D_801C9400_b1 = *((s32 *) (temp_s1 + 4));
+  D_801C93F8_b1 = 0;
+  D_801C93FC_b1 = temp_s1;
+  if (1)
+  {
+    func_801C6A18_b1(arg0);
+    new_var2 = D_801C93F8_b1;
+    *((s32 *) temp_s1) = (s32) D_801C93F8_b1;
+    func_8003D370_b1(*((s32 *) (temp_s1 + new_var)), new_var2 * 0x30);
+  }
+  return temp_s1;
+}
 
 INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C6A18);
 
