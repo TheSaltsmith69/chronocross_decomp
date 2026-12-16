@@ -28,7 +28,18 @@ void func_801C6208(u8 *arg0)
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C623C);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C62D8);
+/* twin of func_801C6744 */
+s32 func_801C62D8(u8 *arg0, s32 arg1) {
+    s16 v[4];
+    u8 *a;
+
+    a = (u8 *)(arg1 * 16 + (s32)arg0);
+    arg0 = a + 0x10;
+    v[0] = *(u16 *)arg0 - *(u16 *)a;
+    v[1] = *(u16 *)(arg0 + 2) - *(u16 *)(a + 2);
+    v[2] = *(u16 *)(arg0 + 4) - *(u16 *)(a + 4);
+    return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+}
 
 s32 func_801C623C_b30(s32, s32) asm("func_801C623C");
 s32 func_801C6364(s32 arg0, s32 arg1, s32 arg2) {

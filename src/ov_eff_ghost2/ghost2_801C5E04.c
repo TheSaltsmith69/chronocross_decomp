@@ -4,7 +4,13 @@ INCLUDE_ASM("asm/ov_eff_ghost2/nonmatchings/ghost2_801C5E04", func_801C5E04);
 
 INCLUDE_ASM("asm/ov_eff_ghost2/nonmatchings/ghost2_801C5E04", func_801C5EB4);
 
-INCLUDE_ASM("asm/ov_eff_ghost2/nonmatchings/ghost2_801C5E04", func_801C5F08);
+/* twin of func_801C5F4C */
+extern s32 D_801CB66C_b7_1CB2A0_b5 asm("D_801CB2A0");
+void func_801C5F08(s32 arg0, s32 arg1)
+{
+  *(arg0 + (&D_801CB66C_b7_1CB2A0_b5)) = arg1;
+  arg0 = (arg0 * 2) * 2;
+}
 
 extern s32 D_801CB1D0_b125 asm("D_801CB1D0");
 

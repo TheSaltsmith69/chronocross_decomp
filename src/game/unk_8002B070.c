@@ -114,7 +114,25 @@ Bf2B2D0 *func_8002B2D0(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8002B070", D_80062B04);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002B34C);
+s32 func_800AA698_b27() asm("func_800AA698");
+s32 func_800B5C9C_b27() asm("func_800B5C9C");
+extern s32 D_8006AF34_m2c_b27 asm("D_8006AF34");
+extern s8 D_8006AF38_m2c_b27 asm("D_8006AF38");
+extern s32 (*D_8006AF3C_m2c)() asm("D_8006AF3C");
+
+void func_8002B34C(s32 arg0, s8 *arg1, s32 arg2) {
+    if (D_8006AF34_m2c_b27 != 0) {
+        func_80029DD8("Action\x92\x86\x82\xC9" "ActionStart\x82\xA9\x82\xAF\x82\xBF\x82\xE1\x82\xA2\x82\xAF\x82\xDC\x82\xB9\x82\xF1", arg1, arg2);
+        return;
+    }
+    D_8006AF38_m2c_b27 = 1;
+    func_800AA698_b27();
+    func_800B5C9C_b27();
+    D_8006AF38_m2c_b27 = 0;
+    if ((D_8006AF34_m2c_b27 == 0) && (D_8006AF3C_m2c != NULL)) {
+        D_8006AF3C_m2c();
+    }
+}
 
 extern s32 D_8006AF3C_t asm("D_8006AF3C");
 void func_8002B3D4(s32 arg0) {

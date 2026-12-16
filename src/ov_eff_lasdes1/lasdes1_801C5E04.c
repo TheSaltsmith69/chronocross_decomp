@@ -2,7 +2,13 @@
 
 INCLUDE_ASM("asm/ov_eff_lasdes1/nonmatchings/lasdes1_801C5E04", func_801C5E04);
 
-INCLUDE_ASM("asm/ov_eff_lasdes1/nonmatchings/lasdes1_801C5E04", func_801C5F48);
+/* twin of func_801C65D4 */
+u16 *func_8003C630_b13_b8(s32, s32 *) asm("func_8003C630");
+void func_801C6610_b13_1C5F84_b8() asm("func_801C5F84");
+void func_801C5F48(s32 arg0, u8 *arg1)
+{
+  *func_8003C630_b13_b8(4, func_801C6610_b13_1C5F84_b8) = *((u16 *) (arg1 + 4));
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes1/nonmatchings/lasdes1_801C5E04", func_801C5F84);
 

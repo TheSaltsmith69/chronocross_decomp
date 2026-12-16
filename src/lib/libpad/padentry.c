@@ -26,7 +26,29 @@ INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadInfoMode);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadInfoAct);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadInfoComb);
+extern u8 *(*D_80063F7C)();
+
+u8 PadInfoComb(s32 arg0, s32 arg1, s32 arg2) {
+    u8 *temp_v1;
+    u8 *temp_v1_2;
+
+    temp_v1_2 = D_80063F7C();
+    if (arg1 < 0) {
+        return *(u8 *)(temp_v1_2 + 0xEA);
+    }
+    if (arg1 < (s32) *(u8 *)(temp_v1_2 + 0xEA)) {
+        temp_v1 = *(s32 *)(temp_v1_2 + 8) + (arg1 * 8);
+        if (arg2 < 0) {
+            return *(u8 *)temp_v1;
+        }
+        if (arg2 < (s32) *(u8 *)temp_v1) {
+            return *(s32 *)(*(s32 *)(temp_v1 + 4) + arg2); /* m2c-fix */
+        }
+        /* Duplicate return node #8. Try simplifying control flow for better match */
+        return 0U;
+    }
+    return 0U;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetActAlign);
 

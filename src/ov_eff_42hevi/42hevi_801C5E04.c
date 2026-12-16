@@ -48,7 +48,16 @@ INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C73AC);
 
 INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C7500);
 
-INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C7738);
+u8 *func_8003C630_b28(s32, s32 *) asm("func_8003C630");
+void func_801C7780_b28() asm("func_801C7780");
+
+void func_801C7738(s32 arg0, u8 *arg1) {
+    u8 *temp_v0;
+
+    temp_v0 = func_8003C630_b28(4, func_801C7780_b28);
+    *(u16 *)temp_v0 = (u16) *(u16 *)(arg1 + 4);
+    *(u16 *)(temp_v0 + 2) = (u16) *(u16 *)(arg1 + 4);
+}
 
 INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C7780);
 

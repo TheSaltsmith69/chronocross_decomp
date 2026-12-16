@@ -2,7 +2,13 @@
 
 INCLUDE_ASM("asm/ov_eff_dorublue/nonmatchings/dorublue_801C5E04", func_801C5E04);
 
-INCLUDE_ASM("asm/ov_eff_dorublue/nonmatchings/dorublue_801C5E04", func_801C5F9C);
+/* twin of func_801C65D4 */
+u16 *func_8003C630_b13_b12(s32, s32 *) asm("func_8003C630");
+void func_801C6610_b13_1C5FD8_b12() asm("func_801C5FD8");
+void func_801C5F9C(s32 arg0, u8 *arg1)
+{
+  *func_8003C630_b13_b12(4, func_801C6610_b13_1C5FD8_b12) = *((u16 *) (arg1 + 4));
+}
 
 INCLUDE_ASM("asm/ov_eff_dorublue/nonmatchings/dorublue_801C5E04", func_801C5FD8);
 

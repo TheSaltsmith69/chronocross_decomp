@@ -440,6 +440,26 @@ def repair(func, block, passes=8):
     return head + "\n" + body, errs or []
 
 
+def fill_arg_gaps(code, func):
+    """m2c names parameters after their registers (arg0 = $a0 ...) and leaves out one the
+    function never reads, e.g. an effect callback `void f(u8 *arg1)` that ignores $a0. The
+    original still has it, and dropping it shifts every argument down a register. Fill each
+    gap with `s32 argN` when all parameters carry m2c names."""
+    m = re.search(r"^(.*\b" + re.escape(func) + r"\()([^)]*)(\) \{)$", code, re.M)
+    if not m:
+        return code
+    params = [p.strip() for p in m.group(2).split(",") if p.strip() and p.strip() != "void"]
+    nums = [re.search(r"\barg(\d+)$", p) for p in params]
+    if not params or not all(nums):
+        return code
+    have = {int(n.group(1)): p for n, p in zip(nums, params)}
+    hi = max(have)
+    if hi > 3 or len(have) == hi + 1:
+        return code
+    new = ", ".join(have.get(i, f"s32 arg{i}") for i in range(hi + 1))
+    return code[:m.start(2)] + new + code[m.end(2):]
+
+
 def draft(func, raw=False):
     ctx = m2ctx.context(func)
     plain = dict(m2ctx.ALIASED)      # globals the file only declares under asm aliases
@@ -473,6 +493,7 @@ def draft(func, raw=False):
                 l = re.sub(r"(?<![\w*])\?(?= )", "s32", l)
             lines.append(l)
         out = house_style("\n".join(lines)).strip() + "\n"
+        out = fill_arg_gaps(out, func)
         if "M2C_ERROR(" in out and not re.search(r"\bM2C_ERROR\s*\(\s*\)\s*;", out):
             # code m2c couldn't decompile: declare it, so gcc and the permuter's type checker
             # (which crashes on an undeclared function) both accept the draft

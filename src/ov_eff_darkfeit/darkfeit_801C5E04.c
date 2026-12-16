@@ -2,7 +2,13 @@
 
 INCLUDE_ASM("asm/ov_eff_darkfeit/nonmatchings/darkfeit_801C5E04", func_801C5E04);
 
-INCLUDE_ASM("asm/ov_eff_darkfeit/nonmatchings/darkfeit_801C5E04", func_801C6010);
+/* twin of func_801C65D4 */
+u16 *func_8003C630_b13_b17(s32, s32 *) asm("func_8003C630");
+void func_801C6610_b13_1C604C_b17() asm("func_801C604C");
+void func_801C6010(s32 arg0, u8 *arg1)
+{
+  *func_8003C630_b13_b17(4, func_801C6610_b13_1C604C_b17) = *((u16 *) (arg1 + 4));
+}
 
 INCLUDE_ASM("asm/ov_eff_darkfeit/nonmatchings/darkfeit_801C5E04", func_801C604C);
 

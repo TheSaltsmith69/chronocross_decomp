@@ -68,6 +68,11 @@ with `fullbuild.sh`, which compares the real bytes.
 - Stack slots m2c reads without declaring get `s32 spXX; /* m2c: undeclared stack slot */`;
   those are usually a local struct or array to reconstruct.
 
+- m2c names parameters after their registers and leaves out one the function never reads
+  (an effect callback `void f(u8 *arg1)` that ignores `$a0`). The original still takes it, so
+  the draft fills each gap with `s32 argN` (`fill_arg_gaps`); without that every argument
+  lands one register too low.
+
 Expect a draft to compile and get the logic right, then need the usual pass for
 types, temporaries and loop shape (a raw draft typically diffs at 0.3-0.8 ratio).
 
@@ -134,7 +139,11 @@ fetches it; `.venv/bin/pip install toml Levenshtein`).
 
 Results are in `output-SCORE-N/source.c` (score 0 = full match). The randomizer often finds
 odd-looking code that only fixes registers by accident; turn it into something sensible, then
-check it with `try.sh` and lock it as usual. Settings are in `tools/permuter_settings.toml`;
+check it with `try.sh` and lock it as usual. A `source.c` doesn't compile as is in the real source file (its own
+`typedef ... u8;` lines, struct typedefs that differ from the headers, clashing prototypes), so
+trycc says COMPILE FAILED even for a score-0 output: turn it into a block with
+`permcand.py REF... -o CANDS.c` first (drops the basic typedefs, renames clashing typedefs
+`NAME_l`, asm-aliases every extern and prototype; `--llm` takes the LLM loop's `best.c`). Settings are in `tools/permuter_settings.toml`;
 `tools/match/permuter_weights.toml` sets the randomization weights (copied into each job's
 `settings.toml` before every run) and switches off the changes that produce wrong C (function and
 global types, float literals, deleted statements).
