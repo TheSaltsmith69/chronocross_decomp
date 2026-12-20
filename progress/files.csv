@@ -190,7 +190,7 @@ lib/libapi/a25,lib,800281F4,1,0,16,0
 lib/libetc/intr_vb,lib,80028204,4,3,288,240
 lib/libetc/intr_dma,lib,80028324,4,2,672,116
 lib/libetc/vmode,lib,800285C4,1,1,20,20
-lib/unk_800285D8,lib,800285D8,1,0,28,0
+lib/unk_800285D8,lib,800285D8,1,1,28,28
 lib/libsn/open,lib,800285F4,1,0,32,0
 lib/libsn/close,lib,80028614,1,0,16,0
 lib/libsn/lseek,lib,80028624,1,0,36,0

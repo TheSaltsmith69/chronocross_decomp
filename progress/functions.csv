@@ -538,7 +538,7 @@ func_80028370,80028370,lib/libetc/intr_dma,lib,384,0
 func_800284F0,800284F0,lib/libetc/intr_dma,lib,172,0
 func_8002859C,8002859C,lib/libetc/intr_dma,lib,40,1
 func_800285C4,800285C4,lib/libetc/vmode,lib,20,1
-func_800285D8,800285D8,lib/unk_800285D8,lib,28,0
+func_800285D8,800285D8,lib/unk_800285D8,lib,28,1
 PCopen,800285F4,lib/libsn/open,lib,32,0
 func_80028614,80028614,lib/libsn/close,lib,16,0
 PClseek,80028624,lib/libsn/lseek,lib,36,0
