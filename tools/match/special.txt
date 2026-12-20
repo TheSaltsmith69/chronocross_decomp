@@ -400,3 +400,5 @@ func_801C6F2C  # GTE (cop2): 26 GTE instructions (swc2 11, lwc2 8, cfc2 2, nclip
 func_801CA96C  # GTE (cop2): 12 GTE instructions (lwc2 6, swc2 4, rtpt 1, avsz3 1); m2c can't draft it, needs GTE macros / inline asm
 func_801C6208@ov_eff_sky  # empty function with a 0x70 frame and the stack restore in the jr delay slot (like func_800C80E8): gcc 2.8 puts a nop there (needs asm)
 func_801C8528  # passes an uninitialized $v0 as the first argument of func_801C854C; any matching C reads an unset local (2026-12-15)
+func_80022974  # handwritten BIOS syscall stub (a0 = 2; syscall); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
+func_80028614  # handwritten SN debug stub (move a1, a0; break 0x104); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
