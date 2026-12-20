@@ -11,7 +11,40 @@ s32 GetGraphDebug(void) {
     return D_80063DE2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", DrawSyncCallback);
+extern u8 D_80063DE2_b0 asm("D_80063DE2");
+extern s32 D_8005662C_b0 asm("D_8005662C");
+extern s32 (*D_80063DDC)(s32 *, s32);
+s32 DrawSyncCallback(s32 arg0_in)
+{
+  s32 *new_var;
+  s32 arg0;
+  s32 temp_v0;
+  {
+    long long phantom_wide2 = arg0_in;
+  }
+  new_var = (u8 *) (&D_80063DE2_b0);
+  do
+  {
+    arg0 = arg0_in;
+  }
+  while (0);
+  arg0_in = 0;
+  {
+    long long phantom_wide = arg0;
+  }
+  if (((u8) (*((u8 *) new_var))) >= 2U)
+  {
+    D_80063DDC(&D_8005662C_b0, arg0);
+  }
+  temp_v0 = *((s32 *) (((u8 *) (&D_80063DE2_b0)) + 0xA));
+  *(new_var = (s32 *) (((u8 *) (&D_80063DE2_b0)) + 0xA)) = arg0;
+  return temp_v0;
+}
+
+extern u8 D_80063DE2_b0;
+extern u8 D_80063DE2_b0;
+extern u8 D_80063DE2_b0;
+extern u8 D_80063DE2_b0;
 
 typedef struct { u8 ver, x, lvl, y; } GENV_m;
 extern volatile GENV_m D_80063DE0_m asm("D_80063DE2-2");

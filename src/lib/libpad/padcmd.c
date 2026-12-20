@@ -86,7 +86,29 @@ INCLUDE_ASM("asm/nonmatchings/lib/libpad/padcmd", func_800154A4);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padcmd", _padSetMainMode);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padcmd", func_80015604);
+void func_80015604(u8 *arg0)
+{
+  unsigned int new_var;
+  u8 temp_v1;
+  temp_v1 = *((u8 *) (arg0 + 0x46));
+  switch (temp_v1)
+  {
+    case 2:
+      new_var = *((u8 *) (arg0 + 0x46));
+      *((s8 *) (arg0 + 0x37)) = 0x44;
+      *((u8 **) (arg0 + 0x2C)) = (u8 *) (arg0 + 0x51);
+      *((u8 *) (arg0 + 0x36)) = new_var;
+      return;
+
+    case 3:
+      *((s8 *) (arg0 + 0x37)) = 0x4D;
+      *((u8 **) (arg0 + 0x2C)) = (u8 *) (arg0 + 0x5D);
+      *((u8 *) (arg0 + 0x36)) = 6U;
+      return;
+
+  }
+
+}
 
 extern void (*D_80063F6C_p)(void) asm("D_80063F6C");
 s32 func_80015658(u8 *p) {

@@ -3825,9 +3825,86 @@ s32 func_800BB294(s32 id) {
     return -1;
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800BB3EC);
+typedef struct
+{
+  u8 p[0x2718];
+  u16 a[0x180];
+  u8 b[0x180];
+  u16 c[0xC0];
+  u8 d[0xC0];
+} S_bb2_l;
+s32 func_800BB294_b8(s32 id) asm("func_800BB294");
+extern S_bb2_l D_8006EBC8_m2c_b8 asm("D_8006EBC8");
+void func_800BB3EC(s32 arg0, s32 arg1, s32 arg2)
+{
+  s32 temp_v0;
+  s32 var_s2;
+  u32 temp_v0_2;
+  u8 temp_v0_3;
+  u8 *temp_v1;
+  u8 *temp;
+  var_s2 = arg1;
+  if (arg0 != (-1))
+  {
+ do { } while (0);
+    temp_v0 = func_800BB294_b8(arg0 + 0x200);
+    if (temp_v0 != (-1))
+    {
+      D_8006EBC8_m2c_b8.c[temp_v0] = (u16) arg0;
+      if (arg2 != 0)
+      {
+        temp_v0_2 = arg0;
+        temp_v0_2 = temp_v0_2 & 0xFFFF;
+        temp = (u8 *) (&D_8006EBC8_m2c_b8.p[temp_v0_2 >> 3]);
+        if (!((((s32) (*((u8 *) (temp + 0x37A4)))) >> (temp_v0_2 & 7)) & 1))
+        {
+          var_s2 = 1;
+        }
+      }
+      temp_v1 = &D_8006EBC8_m2c_b8.p[temp_v0];
+      temp_v0_2 = 0;
+      temp_v0_3 = (*((u8 *) (temp_v1 + 0x2D18))) + var_s2;
+      *((u8 *) (temp_v1 + 0x2D18)) = temp_v0_3;
+      if (((u32) (temp_v0_3 & 0xFF)) >= 0x63U)
+      {
+        *((u8 *) (temp_v1 + 0x2D18)) = 0x63U;
+      }
+      if ((*((u8 *) (temp_v1 + 0x2D18))) == temp_v0_2)
+      {
+        D_8006EBC8_m2c_b8.c[temp_v0] = 0;
+      }
+    }
+  }
+}
+s32 func_800BB294_b8(s32);
+void func_800BB3EC(s32, s32, s32);
+void func_800BB3EC(s32, s32, s32);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800BB4CC);
+extern S_bb2 D_8006EBC8_m2c_b9 asm("D_8006EBC8");
+s32 func_800BB4CC(s32 id)
+{
+    s32 i;
+    if (id < 0x200) {
+        if (id == 0) {
+            return -1;
+        }
+        for (i = 0; i < 0x180; i++) {
+            if (D_8006EBC8_m2c_b9.a[i] == id && D_8006EBC8_m2c_b9.b[i] != 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
+    if (id == 0x200) {
+        return -1;
+    }
+    for (i = 0; i < 0xC0; i++) {
+        if (D_8006EBC8_m2c_b9.c[i] == id - 0x200 && D_8006EBC8_m2c_b9.d[i] != 0) {
+            return i + 0x200;
+        }
+    }
+    return -1;
+}
 
 typedef struct { u8 p[0x2718]; s16 h[0x180]; u8 b[1]; } S8006EBC8_BB58C;
 extern S8006EBC8_BB58C D_8006EBC8_bb asm("D_8006EBC8");
@@ -6204,7 +6281,32 @@ void func_800C7960(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800C79A8);
+extern u8 D_8006EBC8_kb[] asm("D_8006EBC8");
+extern u8 D_8006EBF5;
+extern s32 D_800E157C;
+
+s32 func_800C79A8(s32 arg0, s32 arg1)
+{
+  u8 *new_var3;
+  unsigned short new_var;
+  u8 var_a0;
+  new_var3 = &D_800E157C;
+  var_a0 = *((((*((s16 *) (((u8 *) (&D_800E257C[arg0])) + 0xFE))) * 2) + arg1) + new_var3);
+  if ((var_a0 == 0x2B) && (((u32) (D_8006EBC8_kb[0x2271] - 0x2B)) < 6U))
+  {
+    new_var = D_8006EBC8_kb[0x2271];
+    var_a0 = new_var;
+  }
+  if (((((u32) D_800E411C) >> 0x12) & 1) && (var_a0 == 1))
+  {
+    var_a0 = 0x5B;
+  }
+  if (((var_a0 == 0) && (!((((u32) D_800E411C) >> 0x11) & 1))) && (D_8006EBF5 == 0x31))
+  {
+    var_a0 = 0x31;
+  }
+  return var_a0;
+}
 
 typedef struct { u8 p0[0xFE]; s16 hFE; u8 p1[0x278 - 0x100]; } A_c7a;
 extern A_c7a *D_800E257C_c7a asm("D_800E257C");
@@ -7143,7 +7245,36 @@ void func_800CBED0(void) {
     *(s32 *)(D_1F800004 + 0x228) += 2;
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800CBF20);
+extern u8 *D_1F800004_z_b11 asm("D_1F800004");
+void func_800CBF20(void)
+{
+  s32 temp_s0;
+  int new_var2;
+  s32 temp_v0;
+  u8 *temp_a1;
+  u8 *temp_a1_2;
+  u8 *temp_v1;
+  u8 *temp;
+  temp_v0 = func_800C6BA4(1);
+  if (temp_v0 != 0xFF)
+  {
+    temp = (u8 *) (&D_800E2508);
+    temp_s0 = temp_v0 * 0x278;
+    temp_a1 = temp_s0 + (*((s32 *) (temp + 0x74)));
+    if (!((*((s32 *) (temp_a1 + 0x38))) & 0x4000))
+    {
+      func_80097F80(*((s32 *) (temp_a1 + 0xD8)), temp_a1);
+      new_var2 = 0x270;
+      temp_a1_2 = temp_s0 + (*((s32 *) (((u8 *) (&D_800E2508)) + 0x74)));
+      if ((((u32) (*((u32 *) (temp_a1_2 + new_var2)))) >> 0xB) & 1)
+      {
+        func_80097F80(*((s32 *) ((temp_s0 + (*((s32 *) (((u8 *) (&D_800E2508)) + 0x74)))) + 0xDC)), temp_s0 + (*((s32 *) (((u8 *) (&D_800E2508)) + 0x74))));
+      }
+    }
+  }
+  temp_v1 = D_1F800004_z_b11;
+  *((s32 *) (temp_v1 + 0x228)) = (s32) (*((s32 *) (temp_v1 + 0x228)) + 2);
+}
 
 typedef struct { u8 p[0x16]; u16 a; u8 q[0xB8 - 0x18]; u16 b; u8 r[0xCC - 0xBA]; } S8006EBC8x;
 extern S8006EBC8x D_8006EBC8_x[] asm("D_8006EBC8");
@@ -9948,7 +10079,39 @@ s32 func_800DD6F0(s32 id) {
 
 INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DD798);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DD878);
+extern S8006EBC8_2B98b D_8006EBC8_m2c_b12 asm("D_8006EBC8");
+s32 func_800DD878(s32 arg0, s32 arg1, s32 arg2)
+{
+  u8 *base = &D_8006EBC8_m2c_b12.p[arg0];
+  u8 *b40;
+  u8 *p30;
+  u16 *a0;
+  s32 off = base[0x2DE4] * 204;
+  s32 n = 0;
+  s32 best = n;
+  s32 i = n;
+  s32 j = 0;
+  s32 v;
+
+  b40 = &D_8006EBC8_m2c_b12.p[0x40] + off;
+  p30 = &D_8006EBC8_m2c_b12.p[0x30] + off;
+  for (; i < 8; i++) {
+      j = 0;
+      v = *(u16 *) p30;
+      a0 = (u16 *) (n * 2 + (u32) b40);
+      for (; j < 11; j++) {
+          if ((v >> j) & 1) {
+              if (!(*a0 & 0x4000) && (i == arg1) && (arg2 == j)) {
+                  best = n;
+              }
+              a0 += 1;
+              n += 1;
+          }
+      }
+      p30 += 2;
+  }
+  return best;
+}
 
 typedef struct { u8 p[0x2718]; u16 cnt[0x180]; } S_dd9;
 extern S_dd9 D_8006EBC8_dd9 asm("D_8006EBC8");

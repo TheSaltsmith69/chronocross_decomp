@@ -198,7 +198,9 @@ void func_801C71F4(void) {
     func_8002E5B8_b79();
 }
 
-INCLUDE_ASM("asm/ov_eff_22torune/nonmatchings/22torune_801C5E04", func_801C7220);
+void func_801C7220(void) {
+    u8 unused[16];
+}
 
 s32 func_80029C94_b80(s32 *) asm("func_80029C94");
 extern s32 D_801C72C0_b80 asm("D_801C72C0");

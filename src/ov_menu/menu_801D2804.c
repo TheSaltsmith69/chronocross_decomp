@@ -362,7 +362,14 @@ u8 *func_801D6860(s32 a, s32 b) {
     return t + ((u16 *)t)[b];
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D68A8);
+s32 func_801D68A8(s32 arg0, s32 arg1)
+{
+  unsigned short new_var2;
+  s32 *new_var;
+  new_var = (s32 *) ((arg1 * 2) + arg0);
+  new_var2 = *new_var;
+  return arg0 + new_var2;
+}
 
 extern s32 D_801F40D4_h asm("D_801F40D4");
 void func_8004257C_h(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");

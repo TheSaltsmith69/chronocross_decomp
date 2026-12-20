@@ -103,7 +103,30 @@ void func_8008EFB8(u8 *arg0, s32 *arg1) {
     *arg1 = (s32) *(u16 *)(arg0 + 0x14);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008EFC4);
+s32 OuterProduct0_b6(s32 *, s32 *, s32 *) asm("OuterProduct0");
+s32 VectorNormalS_b6(s32 *, s32) asm("VectorNormalS");
+extern s32 D_800A120C_b6 asm("D_800A120C");
+s32 func_8008EFC4(s32 p0, s32 p1, s32 p2, s32 sh) {
+    s16 *q;
+    s32 a[3];
+    s32 b[3];
+    s32 c[3];
+    s32 s;
+
+    q = (s16 *)p0;
+    a[0] = ((s16 *)p1)[0] - q[0];
+    a[1] = ((s16 *)p1)[1] - q[1];
+    a[2] = ((s16 *)p1)[2] - q[2];
+    b[0] = ((s16 *)p2)[0] - q[0];
+    b[1] = ((s16 *)p2)[1] - q[1];
+    b[2] = ((s16 *)p2)[2] - q[2];
+    s = D_800A120C_b6;
+    OuterProduct0_b6(a, b, c);
+    c[0] >>= s;
+    c[1] >>= s;
+    c[2] >>= s;
+    return VectorNormalS_b6(c, sh);
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008F0AC);
 
@@ -1782,7 +1805,42 @@ void func_8009B0D0(u8 *arg0) {
     *(s32 *)(arg0 + 0x104) = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009B0D8);
+s32 func_8002FE30(s32, ...);
+void func_8009B0D8(u8 *a, s32 arg1, s32 arg2) {
+    s32 n0;
+    u8 *p;
+    s32 base;
+    s32 off;
+
+    n0 = arg1;
+    if (arg1 < 0x80) {
+        p = *(u8 **)(a + 0x100);
+    } else {
+        p = *(u8 **)(a + 0x104);
+        arg1 &= 0x7F;
+    }
+    if (p == 0) {
+        func_8002FE30((s32) "Kz_anmseqSetNubmer(): err000\n");
+        return;
+    }
+    if ((u32) arg1 >= (u32) *(s32 *) p) {
+        func_8002FE30((s32) "Kz_anmseqSetNubmer(): err001 %x\n", n0);
+        return;
+    }
+    arg1++;
+    base = *(s32 *)(p + arg1 * 4);
+    off = *(s16 *)(base + arg2 * 2);
+    if (off == 0) {
+        func_8002FE30((s32) "Kz_anmseqSetNubmer(): err002 %x %x\n", arg1, arg2);
+        return;
+    }
+    *(s32 *)(a + 0x108) = base + off;
+    *(s16 *)(a + 0x110) = 0;
+    *(s32 *)(a + 0x10C) = 0;
+    *(s16 *)(a + 0x112) = 0;
+}
+
+static const char D_8008EB00[] = "";
 
 extern s32 D_800A0F0C_b47 asm("D_800A0F0C");
 

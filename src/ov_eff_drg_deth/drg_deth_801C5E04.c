@@ -58,7 +58,11 @@ void func_801C5F10(u8 *arg) {
     D_801CB234_b0_1C7FFC_b702 = v;
 }
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F34);
+void func_801C5F34(void)
+{
+  volatile unsigned int new_var;
+ ; do { } while (0);
+}
 
 /* twin of func_800DC308 */
 extern s32 D_801C888C;
