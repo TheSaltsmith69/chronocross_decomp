@@ -191,7 +191,7 @@ order,seconds,addr,name,category,file,bytes,matched
 190,11.47,800172E0,func_800172E0,lib,lib/libpad/padportd,16,1
 191,11.48,8003F414,func_8003F414,game,game/unk_8003DD74,276,1
 192,11.49,8003F2A8,func_8003F2A8,game,game/unk_8003DD74,364,1
-193,11.50,80015810,PadGetState,lib,lib/libpad/padentry,204,0
+193,11.50,80015810,PadGetState,lib,lib/libpad/padentry,204,1
 194,11.61,800177C8,func_800177C8,lib,lib/libpad/padseqd,612,0
 195,11.62,800156B8,_padCmdParaMode,lib,lib/libpad/padcmd,32,1
 196,11.73,80014B80,_padSendAtLoadInfo,lib,lib/libpad/padcmd,132,1
@@ -278,7 +278,7 @@ order,seconds,addr,name,category,file,bytes,matched
 277,37.24,8004BD8C,func_8004BD8C,game,game/unk_8004BD54,28,1
 278,37.25,8004BDA8,func_8004BDA8,game,game/unk_8004BD54,28,1
 279,37.26,8004BDC4,func_8004BDC4,game,game/unk_8004BD54,28,1
-280,37.30,80011EB8,DrawSyncCallback,lib,lib/libgpu/sys,96,0
+280,37.30,80011EB8,DrawSyncCallback,lib,lib/libgpu/sys,96,1
 281,37.32,80026784,func_80026784,lib,lib/libgte/reg12,32,0
 282,37.33,800267A4,func_800267A4,lib,lib/libgte/reg13,16,0
 283,37.34,80011164,SetDefDrawEnv,lib,lib/libgpu/e03,192,1

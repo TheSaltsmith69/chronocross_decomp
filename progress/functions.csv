@@ -28,14 +28,14 @@ func_800108E4,800108E4,lib/libc2/strchr,lib,64,1
 strcmp,80010924,lib/libc2/strcmp,lib,112,1
 strcpy,80010994,lib/libc2/strcpy,lib,80,1
 strlen,800109E4,lib/libc2/strlen,lib,64,1
-strstr,80010A24,lib/libc2/strstr,lib,112,0
+strstr,80010A24,lib/libc2/strstr,lib,112,1
 strtok,80010A94,lib/libc2/strtok,lib,288,0
 strtoul,80010BB4,lib/libc2/strtoul,lib,336,0
 func_80010D04,80010D04,lib/libc2/todigit,lib,112,1
 BreakDraw,80010D74,lib/libgpu/break,lib,148,0
 IsIdleGPU,80010E08,lib/libgpu/break,lib,96,1
 ContinueDraw,80010E68,lib/libgpu/break,lib,300,0
-LoadTPage,80010F94,lib/libgpu/e00,lib,240,0
+LoadTPage,80010F94,lib/libgpu/e00,lib,240,1
 LoadClut,80011084,lib/libgpu/e01,lib,112,1
 LoadClut2,800110F4,lib/libgpu/e02,lib,112,1
 SetDefDrawEnv,80011164,lib/libgpu/e03,lib,192,1
@@ -91,7 +91,7 @@ ResetGraph,80011C34,lib/libgpu/sys,lib,372,0
 SetGraphDebug,80011DA8,lib/libgpu/sys,lib,92,0
 SetGraphQueue,80011E04,lib/libgpu/sys,lib,164,0
 GetGraphDebug,80011EA8,lib/libgpu/sys,lib,16,1
-DrawSyncCallback,80011EB8,lib/libgpu/sys,lib,96,0
+DrawSyncCallback,80011EB8,lib/libgpu/sys,lib,96,1
 SetDispMask,80011F18,lib/libgpu/sys,lib,152,1
 DrawSync,80011FB0,lib/libgpu/sys,lib,104,1
 func_80012018,80012018,lib/libgpu/sys,lib,284,0
@@ -155,7 +155,7 @@ _padSetActAlign,80015420,lib/libpad/padcmd,lib,104,1
 func_80015488,80015488,lib/libpad/padcmd,lib,28,1
 func_800154A4,800154A4,lib/libpad/padcmd,lib,200,0
 _padSetMainMode,8001556C,lib/libpad/padcmd,lib,152,0
-func_80015604,80015604,lib/libpad/padcmd,lib,84,0
+func_80015604,80015604,lib/libpad/padcmd,lib,84,1
 func_80015658,80015658,lib/libpad/padcmd,lib,96,1
 _padCmdParaMode,800156B8,lib/libpad/padcmd,lib,32,1
 func_800156D8,800156D8,lib/libpad/padcmd,lib,20,1
@@ -166,9 +166,9 @@ func_8001574C,8001574C,lib/libpad/padcmd,lib,24,1
 PadChkVsync,80015764,lib/libpad/padentry,lib,32,1
 PadStartCom,80015784,lib/libpad/padentry,lib,32,1
 PadStopCom,800157A4,lib/libpad/padentry,lib,32,1
-PadChkMtap,800157C4,lib/libpad/padentry,lib,76,0
-PadGetState,80015810,lib/libpad/padentry,lib,204,0
-PadInfoMode,800158DC,lib/libpad/padentry,lib,248,0
+PadChkMtap,800157C4,lib/libpad/padentry,lib,76,1
+PadGetState,80015810,lib/libpad/padentry,lib,204,1
+PadInfoMode,800158DC,lib/libpad/padentry,lib,248,1
 PadInfoAct,800159D4,lib/libpad/padentry,lib,212,0
 PadInfoComb,80015AA8,lib/libpad/padentry,lib,168,1
 PadSetActAlign,80015B50,lib/libpad/padentry,lib,56,0
@@ -1285,7 +1285,7 @@ func_8008EF88,8008EF88,blob_8008EBEC,game,16,1
 func_8008EF98,8008EF98,blob_8008EBEC,game,12,1
 func_8008EFA4,8008EFA4,blob_8008EBEC,game,20,1
 func_8008EFB8,8008EFB8,blob_8008EBEC,game,12,1
-func_8008EFC4,8008EFC4,blob_8008EBEC,game,232,0
+func_8008EFC4,8008EFC4,blob_8008EBEC,game,232,1
 func_8008F0AC,8008F0AC,blob_8008EBEC,game,252,0
 func_8008F1A8,8008F1A8,blob_8008EBEC,game,116,1
 func_8008F21C,8008F21C,blob_8008EBEC,game,116,1
@@ -1462,7 +1462,7 @@ func_8009AE10,8009AE10,blob_8008EBEC,game,324,0
 func_8009AF54,8009AF54,blob_8008EBEC,game,324,0
 func_8009B098,8009B098,blob_8008EBEC,game,56,1
 func_8009B0D0,8009B0D0,blob_8008EBEC,game,8,1
-func_8009B0D8,8009B0D8,blob_8008EBEC,game,200,0
+func_8009B0D8,8009B0D8,blob_8008EBEC,game,200,1
 func_8009B1A0,8009B1A0,blob_8008EBEC,game,136,1
 func_8009B228,8009B228,blob_8008EBEC,game,64,1
 func_8009B268,8009B268,blob_8008EBEC,game,92,1
@@ -1842,8 +1842,8 @@ func_800BB190,800BB190,ov_field/field_800A39B4,ov_field,96,1
 func_800BB1F0,800BB1F0,ov_field/field_800A39B4,ov_field,64,1
 func_800BB230,800BB230,ov_field/field_800A39B4,ov_field,100,1
 func_800BB294,800BB294,ov_field/field_800A39B4,ov_field,344,1
-func_800BB3EC,800BB3EC,ov_field/field_800A39B4,ov_field,224,0
-func_800BB4CC,800BB4CC,ov_field/field_800A39B4,ov_field,192,0
+func_800BB3EC,800BB3EC,ov_field/field_800A39B4,ov_field,224,1
+func_800BB4CC,800BB4CC,ov_field/field_800A39B4,ov_field,192,1
 func_800BB58C,800BB58C,ov_field/field_800A39B4,ov_field,136,1
 func_800BB614,800BB614,ov_field/field_800A39B4,ov_field,124,1
 func_800BB690,800BB690,ov_field/field_800A39B4,ov_field,216,1
@@ -2040,7 +2040,7 @@ func_800C77F8,800C77F8,ov_field/field_800A39B4,ov_field,160,1
 func_800C7898,800C7898,ov_field/field_800A39B4,ov_field,160,1
 func_800C7938,800C7938,ov_field/field_800A39B4,ov_field,40,1
 func_800C7960,800C7960,ov_field/field_800A39B4,ov_field,72,1
-func_800C79A8,800C79A8,ov_field/field_800A39B4,ov_field,204,0
+func_800C79A8,800C79A8,ov_field/field_800A39B4,ov_field,204,1
 func_800C7A74,800C7A74,ov_field/field_800A39B4,ov_field,676,1
 func_800C7D18,800C7D18,ov_field/field_800A39B4,ov_field,1888,0
 func_800C8478,800C8478,ov_field/field_800A39B4,ov_field,148,1
@@ -2113,7 +2113,7 @@ func_800CB9E0,800CB9E0,ov_field/field_800A39B4,ov_field,648,1
 func_800CBC68,800CBC68,ov_field/field_800A39B4,ov_field,476,1
 func_800CBE44,800CBE44,ov_field/field_800A39B4,ov_field,140,1
 func_800CBED0,800CBED0,ov_field/field_800A39B4,ov_field,80,1
-func_800CBF20,800CBF20,ov_field/field_800A39B4,ov_field,200,0
+func_800CBF20,800CBF20,ov_field/field_800A39B4,ov_field,200,1
 func_800CBFE8,800CBFE8,ov_field/field_800A39B4,ov_field,80,1
 func_800CC038,800CC038,ov_field/field_800A39B4,ov_field,376,1
 func_800CC1B0,800CC1B0,ov_field/field_800A39B4,ov_field,84,1
@@ -2323,7 +2323,7 @@ func_800DD534,800DD534,ov_field/field_800A39B4,ov_field,344,0
 func_800DD68C,800DD68C,ov_field/field_800A39B4,ov_field,100,1
 func_800DD6F0,800DD6F0,ov_field/field_800A39B4,ov_field,168,1
 func_800DD798,800DD798,ov_field/field_800A39B4,ov_field,224,0
-func_800DD878,800DD878,ov_field/field_800A39B4,ov_field,188,0
+func_800DD878,800DD878,ov_field/field_800A39B4,ov_field,188,1
 func_800DD934,800DD934,ov_field/field_800A39B4,ov_field,340,1
 func_800DDA88,800DDA88,ov_field/field_800A39B4,ov_field,700,0
 func_800DDD44,800DDD44,ov_field/field_800A39B4,ov_field,100,1
@@ -3140,7 +3140,7 @@ func_801D64B8,801D64B8,ov_menu/menu_801D2804,ov_menu,352,0
 func_801D6618,801D6618,ov_menu/menu_801D2804,ov_menu,296,0
 func_801D6740,801D6740,ov_menu/menu_801D2804,ov_menu,288,0
 func_801D6860,801D6860,ov_menu/menu_801D2804,ov_menu,72,1
-func_801D68A8,801D68A8,ov_menu/menu_801D2804,ov_menu,20,0
+func_801D68A8,801D68A8,ov_menu/menu_801D2804,ov_menu,20,1
 func_801D68BC,801D68BC,ov_menu/menu_801D2804,ov_menu,184,1
 func_801D6974,801D6974,ov_menu/menu_801D2804,ov_menu,252,0
 func_801D6A70,801D6A70,ov_menu/menu_801D2804,ov_menu,252,1
@@ -3704,7 +3704,7 @@ func_801C6B68,801C6B68,ov_eff_22torune/22torune_801C5E04,effects,700,1
 func_801C6E24,801C6E24,ov_eff_22torune/22torune_801C5E04,effects,840,1
 func_801C716C,801C716C,ov_eff_22torune/22torune_801C5E04,effects,136,1
 func_801C71F4,801C71F4,ov_eff_22torune/22torune_801C5E04,effects,44,1
-func_801C7220,801C7220,ov_eff_22torune/22torune_801C5E04,effects,16,0
+func_801C7220,801C7220,ov_eff_22torune/22torune_801C5E04,effects,16,1
 func_801C7230,801C7230,ov_eff_22torune/22torune_801C5E04,effects,36,1
 func_801C7254,801C7254,ov_eff_22torune/22torune_801C5E04,effects,80,0
 func_801C5E04,801C5E04,ov_eff_25upli/25upli_801C5E04,effects,168,1
@@ -3909,7 +3909,7 @@ func_801C6418,801C6418,ov_eff_dorured/dorured_801C5E04,effects,1356,0
 func_801C6964,801C6964,ov_eff_dorured/dorured_801C5E04,effects,8056,0
 func_801C5E04,801C5E04,ov_eff_drg_deth/drg_deth_801C5E04,effects,268,1
 func_801C5F10,801C5F10,ov_eff_drg_deth/drg_deth_801C5E04,effects,36,1
-func_801C5F34,801C5F34,ov_eff_drg_deth/drg_deth_801C5E04,effects,16,0
+func_801C5F34,801C5F34,ov_eff_drg_deth/drg_deth_801C5E04,effects,16,1
 func_801C5F44,801C5F44,ov_eff_drg_deth/drg_deth_801C5E04,effects,16,1
 func_801C5F54,801C5F54,ov_eff_drg_deth/drg_deth_801C5E04,effects,108,0
 func_801C5FC0,801C5FC0,ov_eff_drg_deth/drg_deth_801C5E04,effects,352,0
