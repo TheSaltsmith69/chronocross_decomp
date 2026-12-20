@@ -1,3 +1,5 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libsn/fsinit", func_80028648);
+void func_80028648(void) {
+    asm volatile("break 257");
+}

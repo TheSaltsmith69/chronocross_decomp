@@ -60,7 +60,18 @@ void func_801EAEA8(s16 arg0, s16 arg1, s32 arg2) {
     func_80042928_b50(arg0, arg1, D_8006EB1C_b50, arg2, D_80086FB4_b50 + 0x70, 0, 0x80808080);
 }
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAF00);
+extern s32 D_801F2730_b4 asm("D_801F2730");
+s32 func_801EAF00(s32 arg0, s32 arg1)
+{
+  s32 temp;
+  s32 *__base_D_801F2730;
+  s32 *temp2;
+  __base_D_801F2730 = &D_801F2730_b4;
+  temp2 = (void *) ((arg1 & 0xFF) * 2);
+  temp2 = (void *) (((char *) temp2) + ((s32) __base_D_801F2730));
+  temp = (*temp2) & (arg0 & 0xFFFFu);
+  return temp;
+}
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAF20);
 

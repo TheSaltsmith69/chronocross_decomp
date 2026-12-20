@@ -1,3 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libapi/a36", func_80022964);
+void func_80022964(void)
+{
+    asm volatile("li $a0, 1\n\tsyscall");
+}

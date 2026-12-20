@@ -294,7 +294,12 @@ u8 *func_801D5208(s32 a, s32 b) {
     return t + ((u16 *)t)[b];
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5250);
+s32 func_801D5250(s32 arg0, s32 arg1)
+{
+  unsigned short new_var;
+  new_var = *((s32 *) ((arg1 * 2) + arg0));
+  return arg0 + new_var;
+}
 
 /* near-twin of func_801D68BC (0 immediates changed) */
 extern s32 D_801F40D4_h_1D63B4_b735 asm("D_801D63B4");
