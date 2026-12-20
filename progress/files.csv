@@ -112,7 +112,7 @@ lib/libapi/a09,lib,80022924,1,0,16,0
 lib/libapi/a11,lib,80022934,1,0,16,0
 lib/libapi/a12,lib,80022944,1,0,16,0
 lib/libapi/a32,lib,80022954,1,0,16,0
-lib/libapi/a36,lib,80022964,1,0,16,0
+lib/libapi/a36,lib,80022964,1,1,16,16
 lib/libapi/a37,lib,80022974,1,0,16,0
 lib/libapi/a50,lib,80022984,1,0,16,0
 lib/libapi/a51,lib,80022994,1,0,16,0
@@ -194,7 +194,7 @@ lib/unk_800285D8,lib,800285D8,1,0,28,0
 lib/libsn/open,lib,800285F4,1,0,32,0
 lib/libsn/close,lib,80028614,1,0,16,0
 lib/libsn/lseek,lib,80028624,1,0,36,0
-lib/libsn/fsinit,lib,80028648,1,0,12,0
+lib/libsn/fsinit,lib,80028648,1,1,12,12
 lib/libsn/read,lib,80028654,1,0,192,0
 lib/libsn/snread,lib,80028714,1,0,24,0
 lib/libsn/_fixusdf,lib,8002872C,1,0,136,0
@@ -257,9 +257,9 @@ ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,406,149552,41012
 ov_menu/menu_801D2804,ov_menu,801D2804,224,56,127864,5752
 ov_enct/enct_801EE000,ov_enct,801EE000,35,9,20532,1128
-ov_result/result_801EA000,ov_result,801EA000,80,9,34300,1160
-ov_name/name_801D2804,ov_name,801D2804,40,13,13944,2316
-ov_shop/shop_801D2804,ov_shop,801D2804,122,49,52236,6652
+ov_result/result_801EA000,ov_result,801EA000,80,10,34300,1192
+ov_name/name_801D2804,ov_name,801D2804,40,14,13944,2336
+ov_shop/shop_801D2804,ov_shop,801D2804,122,50,52236,6672
 ov_party/party_801EE000,ov_party,801EE000,14,5,16900,380
 ov_monmenu/monmenu_801EE000,ov_monmenu,801EE000,17,4,11412,404
 ov_party2/party2_801EE000,ov_party2,801EE000,14,5,16464,384

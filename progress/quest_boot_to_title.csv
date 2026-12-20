@@ -50,7 +50,7 @@ order,seconds,addr,name,category,file,bytes,matched
 49,8.43,8002940C,_spu_Fw1ts,lib,lib/libspu/spu,104,0
 50,8.44,80028BB4,func_80028BB4,lib,lib/libspu/spu,448,0
 51,8.45,800288BC,SpuStart,lib,lib/libspu/s_ini,120,1
-52,8.47,80022964,func_80022964,lib,lib/libapi/a36,16,0
+52,8.47,80022964,func_80022964,lib,lib/libapi/a36,16,1
 53,8.48,80029474,func_80029474,lib,lib/libspu/s_dcb,48,1
 54,8.49,80027B54,DMACallback,lib,lib/libetc/intr,48,1
 55,8.50,800284F0,func_800284F0,lib,lib/libetc/intr_dma,172,0

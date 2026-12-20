@@ -339,7 +339,7 @@ CloseEvent,80022924,lib/libapi/a09,lib,16,0
 TestEvent,80022934,lib/libapi/a11,lib,16,0
 EnableEvent,80022944,lib/libapi/a12,lib,16,0
 UnDeliverEvent,80022954,lib/libapi/a32,lib,16,0
-func_80022964,80022964,lib/libapi/a36,lib,16,0
+func_80022964,80022964,lib/libapi/a36,lib,16,1
 func_80022974,80022974,lib/libapi/a37,lib,16,0
 open,80022984,lib/libapi/a50,lib,16,0
 lseek,80022994,lib/libapi/a51,lib,16,0
@@ -542,7 +542,7 @@ func_800285D8,800285D8,lib/unk_800285D8,lib,28,0
 PCopen,800285F4,lib/libsn/open,lib,32,0
 func_80028614,80028614,lib/libsn/close,lib,16,0
 PClseek,80028624,lib/libsn/lseek,lib,36,0
-func_80028648,80028648,lib/libsn/fsinit,lib,12,0
+func_80028648,80028648,lib/libsn/fsinit,lib,12,1
 PCread,80028654,lib/libsn/read,lib,192,0
 _SN_read,80028714,lib/libsn/snread,lib,24,0
 func_8002872C,8002872C,lib/libsn/_fixusdf,lib,136,0
@@ -3377,7 +3377,7 @@ func_801EADA0,801EADA0,ov_result/result_801EA000,ov_result,64,0
 func_801EADE0,801EADE0,ov_result/result_801EA000,ov_result,112,1
 func_801EAE50,801EAE50,ov_result/result_801EA000,ov_result,88,1
 func_801EAEA8,801EAEA8,ov_result/result_801EA000,ov_result,88,1
-func_801EAF00,801EAF00,ov_result/result_801EA000,ov_result,32,0
+func_801EAF00,801EAF00,ov_result/result_801EA000,ov_result,32,1
 func_801EAF20,801EAF20,ov_result/result_801EA000,ov_result,176,0
 func_801EAFD0,801EAFD0,ov_result/result_801EA000,ov_result,56,0
 func_801EB008,801EB008,ov_result/result_801EA000,ov_result,148,0
@@ -3468,7 +3468,7 @@ func_801D4EA8,801D4EA8,ov_name/name_801D2804,ov_name,360,1
 func_801D5010,801D5010,ov_name/name_801D2804,ov_name,40,1
 func_801D5038,801D5038,ov_name/name_801D2804,ov_name,464,0
 func_801D5208,801D5208,ov_name/name_801D2804,ov_name,72,1
-func_801D5250,801D5250,ov_name/name_801D2804,ov_name,20,0
+func_801D5250,801D5250,ov_name/name_801D2804,ov_name,20,1
 func_801D5264,801D5264,ov_name/name_801D2804,ov_name,184,1
 func_801D531C,801D531C,ov_name/name_801D2804,ov_name,252,0
 func_801D5418,801D5418,ov_name/name_801D2804,ov_name,484,0
@@ -3589,7 +3589,7 @@ func_801DDB60,801DDB60,ov_shop/shop_801D2804,ov_shop,360,0
 func_801DDCC8,801DDCC8,ov_shop/shop_801D2804,ov_shop,40,1
 func_801DDCF0,801DDCF0,ov_shop/shop_801D2804,ov_shop,344,0
 func_801DDE48,801DDE48,ov_shop/shop_801D2804,ov_shop,72,1
-func_801DDE90,801DDE90,ov_shop/shop_801D2804,ov_shop,20,0
+func_801DDE90,801DDE90,ov_shop/shop_801D2804,ov_shop,20,1
 func_801DDEA4,801DDEA4,ov_shop/shop_801D2804,ov_shop,184,1
 func_801DDF5C,801DDF5C,ov_shop/shop_801D2804,ov_shop,252,0
 func_801DE058,801DE058,ov_shop/shop_801D2804,ov_shop,484,0
