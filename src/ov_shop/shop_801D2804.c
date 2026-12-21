@@ -424,7 +424,7 @@ void func_801D6E18(s32 a, s32 b) {
     } while (i < 0x2C);
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6E84);
+s32 func_801D6E84(u8 a0) { s32 r = 0; s32 i; for (i = 2; i < 8; i++) { if ((a0 >> i) & 1) r = i - 1; } return r; }
 
 extern s32 D_801E01E8_801D6EBC[] asm("D_801E01E8");
 extern s32 D_801E01D8_801D6EBC asm("D_801E01D8");
@@ -623,7 +623,9 @@ s32 func_801D9310(s32 arg0) {
     return var_s1;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9374);
+typedef struct { u8 pad[0x2718]; u16 a[0x180]; u8 b[0x180]; } S9374;
+extern S9374 D_8006EBC8_hm9374 asm("D_8006EBC8");
+s32 func_801D9374(s32 a0) { s32 r = 0; s32 i; for (i = 0; i < 0x180; i++) { if (D_8006EBC8_hm9374.a[i] == a0) { r = D_8006EBC8_hm9374.b[i]; break; } } return r; }
 
 /* near-twin of func_801D3B2C (0 immediates changed) */
 extern s32 D_801DFEAC_b2_1E0350_b706 asm("D_801E0350");
@@ -725,7 +727,8 @@ u16 func_801DA0CC(s32 arg0, s32 arg1)
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA100);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA46C);
+extern s32 D_801E02C8_hmA46C[] asm("D_801E02C8"); s32 func_801D9374_hmA46C(s32) asm("func_801D9374");
+void func_801DA46C(void) { s32 i; for (i = 0; i < 0x20; i++) D_801E02C8_hmA46C[i] = func_801D9374_hmA46C(i); }
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA4B8);
 

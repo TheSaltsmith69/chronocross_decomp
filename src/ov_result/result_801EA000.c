@@ -26,7 +26,9 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAC70);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAD30);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EADA0);
+typedef union { double d; struct { u32 lo, hi; } w; } UDADA0;
+double func_801EADA0(double x) { UDADA0 u; u.d = x; if (u.w.hi == 0 && u.w.lo == 0) return u.d; u.w.hi ^= 0x80000000; return u.d; }
+__asm__(".word 0, 0");
 
 /* near-twin of func_801EE2F4 (0 immediates changed) */
 s32 func_80041F0C_n6_b708(s32, s32) asm("func_80041F0C");
@@ -88,9 +90,11 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB2C8);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB414);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB7EC);
+void func_801EB414_hmB7EC(s32, s32, s32, s32, u8, s32, u8, s32, s32) asm("func_801EB414");
+void func_801EB7EC(s32 a0, s32 a1, s32 a2, s32 a3, u8 a4, s32 a5, u8 a6) { func_801EB414_hmB7EC(a0, a1, a2, a3, a4, a5, a6, 0, 0); }
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB82C);
+void func_801EB414_hmB82C(s32, s32, s32, s32, u8, s32, u8, s32, s32) asm("func_801EB414");
+void func_801EB82C(s32 a0, s32 a1, s32 a2, s32 a3, u8 a4, s32 a5, u8 a6, s32 a7, s32 a8) { func_801EB414_hmB82C(a0, a1, a2, a3, a4, a5, a6, a7, a8); }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB874);
 
