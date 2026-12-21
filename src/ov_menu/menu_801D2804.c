@@ -40,7 +40,12 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D3A74);
 void func_801D3F7C(void) {
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D3F84);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SP_3F84;
+typedef struct { u32 tag; u32 code; } DT_3F84;
+extern u8 *D_1F800014_hm3F84 asm("D_1F800014"); extern u8 *D_8007EE0C_hm3F84 asm("D_8007EE0C"); void AddPrim_hm3F84(void *, void *) asm("AddPrim"); u16 GetClut_hm3F84(s32, s32) asm("GetClut");
+#define GTP(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
+void func_801D3F84(void) { s32 i, j; SP_3F84 *p; DT_3F84 *t; for (j = 0; j < 2; j++) { for (i = 0; i < 5; i++) { p = (SP_3F84 *)D_1F800014_hm3F84; D_1F800014_hm3F84 = (u8 *)(p + 1); if (j <= 0) { p->x0 = i << 7; p->y0 = 0; p->w = 0x80; p->h = 0x100; p->clut = GetClut_hm3F84(0x280, 0x1FE); } else { p->x0 = i << 7; p->y0 = 0x100; p->w = 0x80; p->h = 0xC0; p->clut = GetClut_hm3F84(0x280, 0x1FF); } ((u8 *)p)[3] = 4; p->u0 = 0; p->v0 = 0; p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80; p->code = 0x64; AddPrim_hm3F84(D_8007EE0C_hm3F84 + 0x28, p); t = (DT_3F84 *)D_1F800014_hm3F84; D_1F800014_hm3F84 = (u8 *)(t + 1); ((u8 *)t)[3] = 1; t->code = 0xE1000000 | GTP(1, 0, (i << 6) + 0x280, j << 8); AddPrim_hm3F84(D_8007EE0C_hm3F84 + 0x28, t); } } }
+#undef GTP
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SP_4108;
 typedef struct { u32 tag; u32 code; } DT_4108;
@@ -578,7 +583,10 @@ void func_801D8E98(void) { func_8004582C_hm8E98(9); D_801F4090_hm8E98 = func_800
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8F28);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D9080);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; u32 term; } LF4_9080;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1; } LF2_9080;
+extern u8 *D_1F800014_hm9080 asm("D_1F800014"); void AddPrim_hm9080(void *, void *) asm("AddPrim"); void SetLineF4_hm9080(void *) asm("SetLineF4"); void SetLineF2_hm9080(void *) asm("func_800116B4");
+void func_801D9080(s32 x, s32 y, void *ot) { LF4_9080 *p; LF2_9080 *q; p = (LF4_9080 *)D_1F800014_hm9080; D_1F800014_hm9080 = (u8 *)(p + 1); SetLineF4_hm9080(p); p->x0 = x + 4; p->y0 = y; p->x1 = x + 0xB1; p->y1 = y; p->x2 = x + 0xB1; p->y2 = y + 0x18; p->x3 = x + 4; p->y3 = y + 0x18; p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80; AddPrim_hm9080(ot, p); q = (LF2_9080 *)D_1F800014_hm9080; D_1F800014_hm9080 = (u8 *)(q + 1); SetLineF2_hm9080(q); q->x0 = x + 4; q->y0 = y; q->x1 = x + 4; q->y1 = y + 0x18; q->r0 = 0x80; q->g0 = 0x80; q->b0 = 0x80; AddPrim_hm9080(ot, q); p = (LF4_9080 *)D_1F800014_hm9080; D_1F800014_hm9080 = (u8 *)(p + 1); SetLineF4_hm9080(p); p->x0 = x + 5; p->y0 = y + 1; p->x1 = x + 0xB0; p->y1 = y + 1; p->x2 = x + 0xB0; p->y2 = y + 0x17; p->x3 = x + 5; p->y3 = y + 0x17; p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80; AddPrim_hm9080(ot, p); q = (LF2_9080 *)D_1F800014_hm9080; D_1F800014_hm9080 = (u8 *)(q + 1); SetLineF2_hm9080(q); q->x0 = x + 5; q->y0 = y + 1; q->x1 = x + 5; q->y1 = y + 0x17; q->r0 = 0x80; q->g0 = 0x80; q->b0 = 0x80; AddPrim_hm9080(ot, q); }
 
 s32 func_8004A18C_b10(s32, s32, s32, s32) asm("func_8004A18C");
 void func_801D9220(s32 arg0) {

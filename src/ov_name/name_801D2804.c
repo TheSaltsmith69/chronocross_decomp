@@ -353,7 +353,10 @@ void func_801D55FC(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5648);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D57F8);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } SP_57F8;
+typedef struct { u32 tag; u32 code; } DT_57F8;
+extern u8 *D_1F800014_hm57F8 asm("D_1F800014"); extern s32 D_801D63B4_hm57F8 asm("D_801D63B4"); void AddPrim_hm57F8(void *, void *) asm("AddPrim"); u16 GetClut_hm57F8(s32, s32) asm("GetClut");
+void func_801D57F8(void *ot) { u32 col; s32 i, j; SP_57F8 *p; DT_57F8 *t; col = 0x808080; ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801D63B4_hm57F8 / 128; ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801D63B4_hm57F8 / 128; ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801D63B4_hm57F8 / 128; for (j = 0; j < 7; j++) { for (i = 0; i < 8; i++) { p = (SP_57F8 *)D_1F800014_hm57F8; D_1F800014_hm57F8 = (u8 *)(p + 1); p->y0 = j << 6; p->x0 = i << 6; p->u0 = 0; p->v0 = 0x80; p->w = 0x40; p->h = 0x40; p->clut = GetClut_hm57F8(0x380, 0xC0); *(u32 *)&p->r0 = col; ((u8 *)p)[3] = 4; p->code = 0x64; AddPrim_hm57F8(ot, p); } } t = (DT_57F8 *)D_1F800014_hm57F8; D_1F800014_hm57F8 = (u8 *)(t + 1); ((u8 *)t)[3] = 1; t->code = 0xE100020E; AddPrim_hm57F8(ot, t); }
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D597C);
 
