@@ -76,11 +76,11 @@ lib/libgpu/sys,lib,80011C34,56,36,12080,3660
 lib/libpad/padcmd,lib,80014B64,20,15,3072,868
 lib/libpad/padentry,lib,80015764,11,8,1216,876
 lib/libpad/padif,lib,80015C24,5,2,1584,244
-lib/libpad/padmain,lib,80016254,13,4,3536,244
+lib/libpad/padmain,lib,80016254,13,5,3536,288
 lib/libpad/padportd,lib,80017024,8,3,1632,108
 lib/libpad/padseqd,lib,80017684,5,3,1216,332
 lib/libpad/padseqm,lib,80017B44,5,1,2704,52
-lib/libpad/waitrc2,lib,800185D4,2,1,192,160
+lib/libpad/waitrc2,lib,800185D4,2,2,192,192
 lib/libmath/sqrt,lib,80018694,1,0,320,0
 lib/libmath/gedf2,lib,800187D4,1,0,224,0
 lib/libmath/adddf3,lib,800188B4,1,0,896,0
@@ -227,7 +227,7 @@ lib/libgte/smp_01,lib,80049E90,5,0,256,0
 game/unk_80049F90,game,80049F90,68,68,4624,4624
 lib/libspu/s_stsa,lib,8004B1A0,1,1,96,96
 lib/libspu/s_stm,lib,8004B200,1,1,48,48
-lib/unk_8004B230,lib,8004B230,12,8,1716,772
+lib/unk_8004B230,lib,8004B230,12,9,1716,816
 lib/libapi/counter,lib,8004B8E4,5,0,368,0
 lib/libspu/s_m_init,lib,8004BA54,1,1,96,96
 lib/libspu/s_si,lib,8004BAB4,1,0,320,0
@@ -239,7 +239,7 @@ lib/libspu/s_stc,lib,8004BD24,1,1,48,48
 game/unk_8004BD54,game,8004BD54,32,30,8220,5704
 lib/libspu/s_snc,lib,8004DD70,1,0,80,0
 lib/libspu/s_gvex,lib,8004DDC0,1,1,32,32
-lib/libspu/s_srmd,lib,8004DDE0,1,0,48,0
+lib/libspu/s_srmd,lib,8004DDE0,1,1,48,48
 game/unk_8004DE10,game,8004DE10,71,58,14516,9304
 lib/libspu/s_srmt,lib,800516C4,1,0,464,0
 lib/libspu/s_sra,lib,80051894,1,1,1232,1232
@@ -255,11 +255,11 @@ ov_field/field_800A39B4,ov_field,800A44A4,763,637,245888,102300
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,406,149552,41012
-ov_menu/menu_801D2804,ov_menu,801D2804,224,56,127864,5752
+ov_menu/menu_801D2804,ov_menu,801D2804,224,57,127864,5800
 ov_enct/enct_801EE000,ov_enct,801EE000,35,9,20532,1128
 ov_result/result_801EA000,ov_result,801EA000,80,10,34300,1192
-ov_name/name_801D2804,ov_name,801D2804,40,14,13944,2336
-ov_shop/shop_801D2804,ov_shop,801D2804,122,50,52236,6672
+ov_name/name_801D2804,ov_name,801D2804,40,15,13944,2388
+ov_shop/shop_801D2804,ov_shop,801D2804,122,53,52236,6820
 ov_party/party_801EE000,ov_party,801EE000,14,5,16900,380
 ov_monmenu/monmenu_801EE000,ov_monmenu,801EE000,17,4,11412,404
 ov_party2/party2_801EE000,ov_party2,801EE000,14,5,16464,384
@@ -291,7 +291,7 @@ ov_eff_daimou_d/daimou_d_801C5E04,effects,801C5E04,9,4,2636,432
 ov_eff_darkfeit/darkfeit_801C5E04,effects,801C5E04,10,5,11708,632
 ov_eff_dorublue/dorublue_801C5E04,effects,801C5E04,8,4,8536,248
 ov_eff_dorured/dorured_801C5E04,effects,801C5E04,9,5,10968,648
-ov_eff_drg_deth/drg_deth_801C5E04,effects,801C5E04,23,9,8476,1300
+ov_eff_drg_deth/drg_deth_801C5E04,effects,801C5E04,23,10,8476,1340
 ov_eff_enrou/enrou_801C5E04,effects,801C5E04,6,3,936,236
 ov_eff_etrap/etrap_801C5E04,effects,801C5E04,6,5,856,460
 ov_eff_fnoise/fnoise_801C5E04,effects,801C5E04,25,8,13628,1536

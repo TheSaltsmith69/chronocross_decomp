@@ -180,7 +180,7 @@ func_80015D44,80015D44,lib/libpad/padif,lib,172,1
 func_80015DF0,80015DF0,lib/libpad/padif,lib,196,0
 func_80015EB4,80015EB4,lib/libpad/padif,lib,928,0
 PadEnableCom,80016254,lib/libpad/padmain,lib,280,0
-_padSetVsyncParam,8001636C,lib/libpad/padmain,lib,44,0
+_padSetVsyncParam,8001636C,lib/libpad/padmain,lib,44,1
 func_80016398,80016398,lib/libpad/padmain,lib,104,1
 func_80016400,80016400,lib/libpad/padmain,lib,400,0
 _padChkVsync,80016590,lib/libpad/padmain,lib,20,1
@@ -210,7 +210,7 @@ func_80017B78,80017B78,lib/libpad/padseqm,lib,624,0
 func_80017DE8,80017DE8,lib/libpad/padseqm,lib,1000,0
 func_800181D0,800181D0,lib/libpad/padseqm,lib,844,0
 func_8001851C,8001851C,lib/libpad/padseqm,lib,184,0
-setRC2wait,800185D4,lib/libpad/waitrc2,lib,32,0
+setRC2wait,800185D4,lib/libpad/waitrc2,lib,32,1
 func_800185F4,800185F4,lib/libpad/waitrc2,lib,160,1
 func_80018694,80018694,lib/libmath/sqrt,lib,320,0
 __gedf2,800187D4,lib/libmath/gedf2,lib,224,0
@@ -1011,7 +1011,7 @@ func_8004B294,8004B294,lib/unk_8004B230,lib,36,0
 func_8004B2B8,8004B2B8,lib/unk_8004B230,lib,48,1
 func_8004B2E8,8004B2E8,lib/unk_8004B230,lib,80,1
 func_8004B338,8004B338,lib/unk_8004B230,lib,60,1
-func_8004B374,8004B374,lib/unk_8004B230,lib,44,0
+func_8004B374,8004B374,lib/unk_8004B230,lib,44,1
 func_8004B3A0,8004B3A0,lib/unk_8004B230,lib,80,1
 func_8004B3F0,8004B3F0,lib/unk_8004B230,lib,196,0
 func_8004B4B4,8004B4B4,lib/unk_8004B230,lib,668,0
@@ -1063,7 +1063,7 @@ func_8004DA38,8004DA38,game/unk_8004BD54,game,428,1
 func_8004DBE4,8004DBE4,game/unk_8004BD54,game,396,1
 SpuSetNoiseClock,8004DD70,lib/libspu/s_snc,lib,80,0
 SpuGetVoiceEnvelope,8004DDC0,lib/libspu/s_gvex,lib,32,1
-func_8004DDE0,8004DDE0,lib/libspu/s_srmd,lib,48,0
+func_8004DDE0,8004DDE0,lib/libspu/s_srmd,lib,48,1
 func_8004DE10,8004DE10,game/unk_8004DE10,game,84,1
 func_8004DE64,8004DE64,game/unk_8004DE10,game,84,1
 func_8004DEB8,8004DEB8,game/unk_8004DE10,game,224,0
@@ -3319,7 +3319,7 @@ func_801EFBB0,801EFBB0,ov_menu/menu_801D2804,ov_menu,628,0
 func_801EFE24,801EFE24,ov_menu/menu_801D2804,ov_menu,280,0
 func_801EFF3C,801EFF3C,ov_menu/menu_801D2804,ov_menu,284,0
 func_801F0058,801F0058,ov_menu/menu_801D2804,ov_menu,1316,0
-func_801F057C,801F057C,ov_menu/menu_801D2804,ov_menu,48,0
+func_801F057C,801F057C,ov_menu/menu_801D2804,ov_menu,48,1
 func_801F05AC,801F05AC,ov_menu/menu_801D2804,ov_menu,92,1
 func_801F0608,801F0608,ov_menu/menu_801D2804,ov_menu,2764,0
 func_801F10D4,801F10D4,ov_menu/menu_801D2804,ov_menu,180,0
@@ -3451,7 +3451,7 @@ func_801D3134,801D3134,ov_name/name_801D2804,ov_name,324,0
 func_801D3278,801D3278,ov_name/name_801D2804,ov_name,68,0
 func_801D32BC,801D32BC,ov_name/name_801D2804,ov_name,188,0
 func_801D3378,801D3378,ov_name/name_801D2804,ov_name,292,0
-func_801D349C,801D349C,ov_name/name_801D2804,ov_name,52,0
+func_801D349C,801D349C,ov_name/name_801D2804,ov_name,52,1
 func_801D34D0,801D34D0,ov_name/name_801D2804,ov_name,1988,0
 func_801D3C94,801D3C94,ov_name/name_801D2804,ov_name,308,1
 func_801D3DC8,801D3DC8,ov_name/name_801D2804,ov_name,376,0
@@ -3515,7 +3515,7 @@ func_801D6C3C,801D6C3C,ov_shop/shop_801D2804,ov_shop,116,1
 func_801D6CB0,801D6CB0,ov_shop/shop_801D2804,ov_shop,64,1
 func_801D6CF0,801D6CF0,ov_shop/shop_801D2804,ov_shop,64,1
 func_801D6D30,801D6D30,ov_shop/shop_801D2804,ov_shop,68,1
-func_801D6D74,801D6D74,ov_shop/shop_801D2804,ov_shop,52,0
+func_801D6D74,801D6D74,ov_shop/shop_801D2804,ov_shop,52,1
 func_801D6DA8,801D6DA8,ov_shop/shop_801D2804,ov_shop,44,1
 func_801D6DD4,801D6DD4,ov_shop/shop_801D2804,ov_shop,68,1
 func_801D6E18,801D6E18,ov_shop/shop_801D2804,ov_shop,108,1
@@ -3553,9 +3553,9 @@ func_801D9988,801D9988,ov_shop/shop_801D2804,ov_shop,260,1
 func_801D9A8C,801D9A8C,ov_shop/shop_801D2804,ov_shop,292,0
 func_801D9BB0,801D9BB0,ov_shop/shop_801D2804,ov_shop,616,0
 func_801D9E18,801D9E18,ov_shop/shop_801D2804,ov_shop,604,0
-func_801DA074,801DA074,ov_shop/shop_801D2804,ov_shop,44,0
+func_801DA074,801DA074,ov_shop/shop_801D2804,ov_shop,44,1
 func_801DA0A0,801DA0A0,ov_shop/shop_801D2804,ov_shop,44,1
-func_801DA0CC,801DA0CC,ov_shop/shop_801D2804,ov_shop,52,0
+func_801DA0CC,801DA0CC,ov_shop/shop_801D2804,ov_shop,52,1
 func_801DA100,801DA100,ov_shop/shop_801D2804,ov_shop,876,0
 func_801DA46C,801DA46C,ov_shop/shop_801D2804,ov_shop,76,0
 func_801DA4B8,801DA4B8,ov_shop/shop_801D2804,ov_shop,184,0
@@ -3913,7 +3913,7 @@ func_801C5F34,801C5F34,ov_eff_drg_deth/drg_deth_801C5E04,effects,16,1
 func_801C5F44,801C5F44,ov_eff_drg_deth/drg_deth_801C5E04,effects,16,1
 func_801C5F54,801C5F54,ov_eff_drg_deth/drg_deth_801C5E04,effects,108,0
 func_801C5FC0,801C5FC0,ov_eff_drg_deth/drg_deth_801C5E04,effects,352,0
-func_801C6120,801C6120,ov_eff_drg_deth/drg_deth_801C5E04,effects,40,0
+func_801C6120,801C6120,ov_eff_drg_deth/drg_deth_801C5E04,effects,40,1
 func_801C6148,801C6148,ov_eff_drg_deth/drg_deth_801C5E04,effects,40,1
 func_801C6170,801C6170,ov_eff_drg_deth/drg_deth_801C5E04,effects,96,0
 func_801C61D0,801C61D0,ov_eff_drg_deth/drg_deth_801C5E04,effects,184,0

@@ -72,7 +72,7 @@ order,seconds,addr,name,category,file,bytes,matched
 71,8.68,80028370,func_80028370,lib,lib/libetc/intr_dma,384,0
 72,8.69,80028D74,_spu_FiDMA,lib,lib/libspu/spu,188,0
 73,8.70,8004B294,func_8004B294,lib,lib/unk_8004B230,36,0
-74,8.71,8004B374,func_8004B374,lib,lib/unk_8004B230,44,0
+74,8.71,8004B374,func_8004B374,lib,lib/unk_8004B230,44,1
 75,8.72,8004B4B4,func_8004B4B4,lib,lib/unk_8004B230,668,0
 76,8.73,800512FC,func_800512FC,game,game/unk_8004DE10,80,1
 77,8.74,80051F14,func_80051F14,lib,lib/libspu/s_grmt,16,1
@@ -95,7 +95,7 @@ order,seconds,addr,name,category,file,bytes,matched
 94,9.01,80052850,func_80052850,game,game/unk_80051F24,1556,0
 95,9.03,8004B980,GetRCnt,lib,lib/libapi/counter,56,0
 96,9.04,8004D494,func_8004D494,game,game/unk_8004BD54,1348,0
-97,9.05,8004DDE0,func_8004DDE0,lib,lib/libspu/s_srmd,48,0
+97,9.05,8004DDE0,func_8004DDE0,lib,lib/libspu/s_srmd,48,1
 98,9.06,8005203C,func_8005203C,game,game/unk_80051F24,1244,1
 99,9.09,80022CF0,ReadInitPadFlag,lib,lib/libapi/pad,16,1
 100,9.10,80018D74,InitCARD2,lib,lib/libcard/a74,16,0
@@ -109,7 +109,7 @@ order,seconds,addr,name,category,file,bytes,matched
 108,10.46,80017024,PadInitDirect,lib,lib/libpad/padportd,352,0
 109,10.47,80017684,_padInitDirSeq,lib,lib/libpad/padseqd,52,1
 110,10.49,80010284,bzero,lib,lib/libc2/bzero,48,1
-111,10.50,8001636C,_padSetVsyncParam,lib,lib/libpad/padmain,44,0
+111,10.50,8001636C,_padSetVsyncParam,lib,lib/libpad/padmain,44,1
 112,10.51,80015BD0,PadSetAct,lib,lib/libpad/padentry,84,1
 113,10.52,80017660,func_80017660,lib,lib/libpad/padportd,36,1
 114,10.53,80014B64,_padSetAct,lib,lib/libpad/padcmd,12,1
@@ -171,7 +171,7 @@ order,seconds,addr,name,category,file,bytes,matched
 170,11.16,80023744,func_80023744,lib,lib/libcd/bios,1380,0
 171,11.25,80016400,func_80016400,lib,lib/libpad/padmain,400,0
 172,11.27,800166B4,_padInitSioMode,lib,lib/libpad/padmain,820,0
-173,11.28,800185D4,setRC2wait,lib,lib/libpad/waitrc2,32,0
+173,11.28,800185D4,setRC2wait,lib,lib/libpad/waitrc2,32,1
 174,11.29,800169E8,func_800169E8,lib,lib/libpad/padmain,240,0
 175,11.30,80015C24,func_80015C24,lib,lib/libpad/padif,72,1
 176,11.31,800176B8,func_800176B8,lib,lib/libpad/padseqd,272,0
