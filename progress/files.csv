@@ -197,7 +197,7 @@ lib/libsn/lseek,lib,80028624,1,0,36,0
 lib/libsn/fsinit,lib,80028648,1,1,12,12
 lib/libsn/read,lib,80028654,1,0,192,0
 lib/libsn/snread,lib,80028714,1,0,24,0
-lib/libsn/_fixusdf,lib,8002872C,1,0,136,0
+lib/libsn/_fixusdf,lib,8002872C,1,1,136,136
 lib/libsnd/ut_roff,lib,800287B4,1,1,32,32
 lib/libspu/s_ini,lib,800287D4,2,1,352,120
 lib/libspu/spu,lib,80028934,14,7,2880,528
@@ -276,7 +276,7 @@ ov_eff_2boll/2boll_801C5E04,effects,801C5E04,17,4,10084,1708
 ov_eff_38super/38super_801C5E04,effects,801C5E04,7,4,2184,264
 ov_eff_3mix/3mix_801C5E04,effects,801C5E04,6,4,2208,632
 ov_eff_3voice/3voice_801C5E04,effects,801C5E04,4,3,448,196
-ov_eff_41grav/41grav_801C5E04,effects,801C5E04,8,2,2248,380
+ov_eff_41grav/41grav_801C5E04,effects,801C5E04,8,3,2248,528
 ov_eff_42hevi/42hevi_801C5E04,effects,801C5E04,16,5,7984,1844
 ov_eff_43acce/43acce_801C5E04,effects,801C5E04,11,4,1956,416
 ov_eff_44get/44get_801C5E04,effects,801C5E04,10,6,2992,588
@@ -314,7 +314,7 @@ ov_eff_kamei/kamei_801C5E04,effects,801C5E04,7,4,2680,576
 ov_eff_ki_deth/ki_deth_801C5E04,effects,801C5E04,16,5,7524,872
 ov_eff_kroto/kroto_801C5E04,effects,801C5E04,9,5,11004,648
 ov_eff_kuzira3/kuzira3_801C5E04,effects,801C5E04,6,3,2092,88
-ov_eff_lasbos/lasbos_801C5E04,effects,801C5E04,15,5,8208,1892
+ov_eff_lasbos/lasbos_801C5E04,effects,801C5E04,15,6,8208,2028
 ov_eff_lasdes1/lasdes1_801C5E04,effects,801C5E04,9,2,8608,172
 ov_eff_lasdes2/lasdes2_801C5E04,effects,801C5E04,22,4,18144,356
 ov_eff_lasdes3/lasdes3_801C5E04,effects,801C5E04,10,4,12064,292
@@ -322,7 +322,7 @@ ov_eff_lasdes4/lasdes4_801C5E04,effects,801C5E04,4,4,276,276
 ov_eff_magtest/magtest_801C5E04,effects,801C5E04,4,4,224,224
 ov_eff_malchera/malchera_801C5E04,effects,801C5E04,23,12,7172,2136
 ov_eff_mido2/mido2_801C5E04,effects,801C5E04,6,3,2048,88
-ov_eff_miki/miki_801C5E04,effects,801C5E04,10,5,4460,1776
+ov_eff_miki/miki_801C5E04,effects,801C5E04,10,6,4460,1924
 ov_eff_miyademo/miyademo_801C5E04,effects,801C5E04,7,2,2784,196
 ov_eff_monfish/monfish_801C5E04,effects,801C5E04,21,12,6856,2344
 ov_eff_mushi/mushi_801C5E04,effects,801C5E04,14,7,6520,1160
@@ -331,7 +331,7 @@ ov_eff_objcrash/objcrash_801C5E04,effects,801C5E04,9,4,10684,208
 ov_eff_octdeth/octdeth_801C5E04,effects,801C5E04,27,13,22300,2944
 ov_eff_oomono2/oomono2_801C5E04,effects,801C5E04,22,14,7960,3300
 ov_eff_opthedo/opthedo_801C5E04,effects,801C5E04,5,2,1232,52
-ov_eff_rakugaki/rakugaki_801C5E04,effects,801C5E04,16,4,7492,616
+ov_eff_rakugaki/rakugaki_801C5E04,effects,801C5E04,16,6,7492,892
 ov_eff_ripple/ripple_801C5E04,effects,801C5E04,21,7,10968,2656
 ov_eff_saraman/saraman_801C5E04,effects,801C5E04,23,9,11332,2652
 ov_eff_seint/seint_801C5E04,effects,801C5E04,6,4,1724,352
@@ -346,7 +346,7 @@ ov_eff_stdmag0/stdmag0_801C5E04,effects,801C5E04,4,4,256,256
 ov_eff_stdtech0/stdtech0_801C5E04,effects,801C5E04,4,4,364,364
 ov_eff_stdtech1/stdtech1_801C5E04,effects,801C5E04,4,4,280,280
 ov_eff_swordbox/swordbox_801C5E04,effects,801C5E04,9,5,2724,268
-ov_eff_tekken/tekken_801C5E04,effects,801C5E04,17,8,7272,2552
+ov_eff_tekken/tekken_801C5E04,effects,801C5E04,17,9,7272,2680
 ov_eff_tfleaf/tfleaf_801C5E04,effects,801C5E04,6,3,2080,236
 ov_eff_tgfrog/tgfrog_801C5E04,effects,801C5E04,6,4,2192,404
 ov_eff_tgolem/tgolem_801C5E04,effects,801C5E04,6,5,1840,412

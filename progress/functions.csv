@@ -545,7 +545,7 @@ PClseek,80028624,lib/libsn/lseek,lib,36,0
 func_80028648,80028648,lib/libsn/fsinit,lib,12,1
 PCread,80028654,lib/libsn/read,lib,192,0
 _SN_read,80028714,lib/libsn/snread,lib,24,0
-func_8002872C,8002872C,lib/libsn/_fixusdf,lib,136,0
+func_8002872C,8002872C,lib/libsn/_fixusdf,lib,136,1
 SsUtReverbOff,800287B4,lib/libsnd/ut_roff,lib,32,1
 _SpuInit,800287D4,lib/libspu/s_ini,lib,232,0
 SpuStart,800288BC,lib/libspu/s_ini,lib,120,1
@@ -3772,7 +3772,7 @@ func_801C6064,801C6064,ov_eff_41grav/41grav_801C5E04,effects,68,0
 func_801C60A8,801C60A8,ov_eff_41grav/41grav_801C5E04,effects,168,0
 func_801C6150,801C6150,ov_eff_41grav/41grav_801C5E04,effects,156,0
 func_801C61EC,801C61EC,ov_eff_41grav/41grav_801C5E04,effects,1100,0
-func_801C6638,801C6638,ov_eff_41grav/41grav_801C5E04,effects,148,0
+func_801C6638,801C6638,ov_eff_41grav/41grav_801C5E04,effects,148,1
 func_801C5E04,801C5E04,ov_eff_42hevi/42hevi_801C5E04,effects,776,0
 func_801C610C,801C610C,ov_eff_42hevi/42hevi_801C5E04,effects,320,0
 func_801C624C,801C624C,ov_eff_42hevi/42hevi_801C5E04,effects,696,0
@@ -4181,7 +4181,7 @@ func_801C75C4,801C75C4,ov_eff_lasbos/lasbos_801C5E04,effects,136,1
 func_801C764C,801C764C,ov_eff_lasbos/lasbos_801C5E04,effects,508,0
 func_801C7848,801C7848,ov_eff_lasbos/lasbos_801C5E04,effects,820,0
 func_801C7B7C,801C7B7C,ov_eff_lasbos/lasbos_801C5E04,effects,436,0
-func_801C7D30,801C7D30,ov_eff_lasbos/lasbos_801C5E04,effects,136,0
+func_801C7D30,801C7D30,ov_eff_lasbos/lasbos_801C5E04,effects,136,1
 func_801C7DB8,801C7DB8,ov_eff_lasbos/lasbos_801C5E04,effects,92,1
 func_801C5E04,801C5E04,ov_eff_lasdes1/lasdes1_801C5E04,effects,324,0
 func_801C5F48,801C5F48,ov_eff_lasdes1/lasdes1_801C5E04,effects,60,1
@@ -4269,7 +4269,7 @@ func_801C6548,801C6548,ov_eff_miki/miki_801C5E04,effects,828,0
 func_801C6884,801C6884,ov_eff_miki/miki_801C5E04,effects,700,1
 func_801C6B40,801C6B40,ov_eff_miki/miki_801C5E04,effects,840,1
 func_801C6E88,801C6E88,ov_eff_miki/miki_801C5E04,effects,76,1
-func_801C6ED4,801C6ED4,ov_eff_miki/miki_801C5E04,effects,148,0
+func_801C6ED4,801C6ED4,ov_eff_miki/miki_801C5E04,effects,148,1
 func_801C6F68,801C6F68,ov_eff_miki/miki_801C5E04,effects,8,1
 func_801C5E04,801C5E04,ov_eff_miyademo/miyademo_801C5E04,effects,1188,0
 func_801C62A8,801C62A8,ov_eff_miyademo/miyademo_801C5E04,effects,516,0
@@ -4387,11 +4387,11 @@ func_801C5E04,801C5E04,ov_eff_rakugaki/rakugaki_801C5E04,effects,200,1
 func_801C5ECC,801C5ECC,ov_eff_rakugaki/rakugaki_801C5E04,effects,236,0
 func_801C5FB8,801C5FB8,ov_eff_rakugaki/rakugaki_801C5E04,effects,160,0
 func_801C6058,801C6058,ov_eff_rakugaki/rakugaki_801C5E04,effects,208,0
-func_801C6128,801C6128,ov_eff_rakugaki/rakugaki_801C5E04,effects,136,0
+func_801C6128,801C6128,ov_eff_rakugaki/rakugaki_801C5E04,effects,136,1
 func_801C61B0,801C61B0,ov_eff_rakugaki/rakugaki_801C5E04,effects,564,0
 func_801C63E4,801C63E4,ov_eff_rakugaki/rakugaki_801C5E04,effects,52,1
 func_801C6418,801C6418,ov_eff_rakugaki/rakugaki_801C5E04,effects,84,1
-func_801C646C,801C646C,ov_eff_rakugaki/rakugaki_801C5E04,effects,140,0
+func_801C646C,801C646C,ov_eff_rakugaki/rakugaki_801C5E04,effects,140,1
 func_801C64F8,801C64F8,ov_eff_rakugaki/rakugaki_801C5E04,effects,636,0
 func_801C6774,801C6774,ov_eff_rakugaki/rakugaki_801C5E04,effects,280,1
 func_801C688C,801C688C,ov_eff_rakugaki/rakugaki_801C5E04,effects,708,0
@@ -4548,7 +4548,7 @@ func_801C747C,801C747C,ov_eff_tekken/tekken_801C5E04,effects,28,1
 func_801C7498,801C7498,ov_eff_tekken/tekken_801C5E04,effects,28,1
 func_801C74B4,801C74B4,ov_eff_tekken/tekken_801C5E04,effects,572,0
 func_801C76F0,801C76F0,ov_eff_tekken/tekken_801C5E04,effects,728,0
-func_801C79C8,801C79C8,ov_eff_tekken/tekken_801C5E04,effects,128,0
+func_801C79C8,801C79C8,ov_eff_tekken/tekken_801C5E04,effects,128,1
 func_801C7A48,801C7A48,ov_eff_tekken/tekken_801C5E04,effects,36,1
 func_801C5E04,801C5E04,ov_eff_tfleaf/tfleaf_801C5E04,effects,240,0
 func_801C5EF4,801C5EF4,ov_eff_tfleaf/tfleaf_801C5E04,effects,144,1
