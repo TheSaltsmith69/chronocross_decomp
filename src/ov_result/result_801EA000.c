@@ -101,7 +101,9 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB874);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EBBE4);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EBED4);
+extern u8 *D_80086FB4_hmBED4 asm("D_80086FB4"); extern u8 D_8007EE88_hmBED4[] asm("D_8007EE88"); extern s32 D_801F299C_hmBED4 asm("D_801F299C"); extern u8 D_8006EB78_hmBED4[] asm("D_8006EB78"); extern u8 *D_8007EE0C_hmBED4 asm("D_8007EE0C"); extern u8 *D_8007EDFC_hmBED4 asm("D_8007EDFC");
+void ClearOTagR_hmBED4(u8 *, s32) asm("ClearOTagR"); void func_8003CC2C_hmBED4(s32) asm("func_8003CC2C"); void func_80032FAC_hmBED4(u8 *) asm("func_80032FAC"); void func_800307F8_hmBED4(u8 *) asm("func_800307F8"); void func_8003E444_hmBED4(void) asm("func_8003E444"); void func_801EB09C_hmBED4(s32) asm("func_801EB09C");
+void func_801EBED4(void) { D_80086FB4_hmBED4 = (D_80086FB4_hmBED4 == D_8007EE88_hmBED4) ? D_8007EE88_hmBED4 + 0x4090 : D_8007EE88_hmBED4; ClearOTagR_hmBED4(D_80086FB4_hmBED4 + 0x70, 0x1000); ClearOTagR_hmBED4(D_80086FB4_hmBED4 + 0x4070, 8); D_801F299C_hmBED4 = D_801F299C_hmBED4 == 0; func_8003CC2C_hmBED4(D_801F299C_hmBED4); func_80032FAC_hmBED4(D_8006EB78_hmBED4); D_8007EE0C_hmBED4 = D_80086FB4_hmBED4 + 0x70; D_8007EDFC_hmBED4 = D_80086FB4_hmBED4 + 0x70; func_800307F8_hmBED4(D_80086FB4_hmBED4 + 0x78); D_8007EDFC_hmBED4 = D_80086FB4_hmBED4 + 0x4070; func_800307F8_hmBED4(D_80086FB4_hmBED4 + 0x4078); func_8003E444_hmBED4(); func_801EB09C_hmBED4(0); }
 
 s32 DrawOTag_b51(s32) asm("DrawOTag");
 s32 DrawSync_b51(s32) asm("DrawSync");
@@ -289,7 +291,8 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F0784);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F080C);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F0BD0);
+extern u8 D_801F2724_hm0BD0 asm("D_801F2724"); extern u16 D_801F5B58_hm0BD0[] asm("D_801F5B58"); extern u16 D_801F5568_hm0BD0[] asm("D_801F5568"); extern u16 D_801F5C88_hm0BD0[] asm("D_801F5C88"); void func_801F080C_hm0BD0(u16 *, u16 *) asm("func_801F080C");
+void func_801F0BD0(void) { u8 pad[0x18]; s32 i, j, n = 0; for (i = 0; i < D_801F2724_hm0BD0; i++) { for (j = 0; j < 0x90; j++) { if (D_801F5B58_hm0BD0[j] == D_801F5568_hm0BD0[i]) { D_801F5C88_hm0BD0[j]++; break; } if (D_801F5B58_hm0BD0[j] == 0) { n++; D_801F5B58_hm0BD0[j] = D_801F5568_hm0BD0[i]; D_801F5C88_hm0BD0[j] = 1; break; } } } D_801F2724_hm0BD0 = n; func_801F080C_hm0BD0(D_801F5B58_hm0BD0, D_801F5C88_hm0BD0); }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F0CA4);
 
