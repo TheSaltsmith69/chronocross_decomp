@@ -546,7 +546,9 @@ void func_801D8600(s32 ot) {
     AddPrim_j(ot, m);
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8784);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } PFT4_8784;
+extern PFT4_8784 *D_1F800014_hm8784 asm("D_1F800014"); extern s32 D_801F40D4_hm8784 asm("D_801F40D4"); void AddPrim_hm8784(void *, void *) asm("AddPrim"); u16 GetClut_hm8784(s32, s32) asm("GetClut"); void SetPolyFT4_hm8784(void *) asm("func_80011574");
+void func_801D8784(void *ot) { u32 col; s32 i, j; PFT4_8784 *p; col = 0x808080; ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801F40D4_hm8784 / 128; ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801F40D4_hm8784 / 128; ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801F40D4_hm8784 / 128; for (j = 0; j < 7; j++) { for (i = 0; i < 8; i++) { p = D_1F800014_hm8784; D_1F800014_hm8784 = p + 1; p->x0 = i * 0x50; p->y0 = j << 6; p->x1 = i * 0x50 + 0x50; p->y1 = j << 6; p->x2 = i * 0x50; p->y2 = (j + 1) << 6; p->x3 = i * 0x50 + 0x50; p->y3 = (j + 1) << 6; p->u0 = 0; p->v0 = 0x80; p->u1 = 0x40; p->v1 = 0x80; p->u2 = 0; p->u3 = 0x40; p->v2 = 0xC0; p->v3 = 0xC0; p->tpage = 0xE; p->clut = GetClut_hm8784(0x380, 0xC0); *(u32 *)&p->r0 = col; SetPolyFT4_hm8784(p); AddPrim_hm8784(ot, p); } } }
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8930);
 
