@@ -10,7 +10,9 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D2EE4);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D3174);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D38CC);
+extern s32 D_801F3184_hm38CC asm("D_801F3184"); extern volatile s32 D_801F31AC_hm38CC asm("D_801F31AC"); extern s32 D_801F31B0_hm38CC asm("D_801F31B0"); extern u8 *D_801F405C_hm38CC asm("D_801F405C"); extern s32 D_801F31B8_hm38CC asm("D_801F31B8"); extern u8 D_8007EE88_hm38CC[] asm("D_8007EE88");
+s32 DrawSync_hm38CC(s32) asm("DrawSync"); s32 GetODE_hm38CC(void) asm("GetODE"); void PutDispEnv_hm38CC(u8 *) asm("PutDispEnv"); void PutDrawEnv_hm38CC(u8 *) asm("PutDrawEnv"); void DrawOTag_hm38CC(u8 *) asm("DrawOTag"); s32 VSync_hm38CC(s32) asm("VSync");
+void func_801D38CC(void) { s32 o; if (D_801F3184_hm38CC != 0) { D_801F31AC_hm38CC = 0; return; } if (DrawSync_hm38CC(1) != 0) return; do { o = GetODE_hm38CC(); } while (D_801F31B0_hm38CC == o); D_801F31B0_hm38CC = o; PutDispEnv_hm38CC(D_801F405C_hm38CC + 0x5C); PutDrawEnv_hm38CC(D_801F405C_hm38CC); if (D_801F31AC_hm38CC != 0) { DrawOTag_hm38CC(D_801F405C_hm38CC + 0x86C); D_801F31B8_hm38CC = VSync_hm38CC(1); D_801F31AC_hm38CC = 0; } else { DrawOTag_hm38CC(D_801F405C_hm38CC == D_8007EE88_hm38CC ? D_8007EE88_hm38CC + 0x48FC : D_8007EE88_hm38CC + 0x86C); D_801F31B8_hm38CC = VSync_hm38CC(1); } }
 
 extern s32 D_801F4078_hm39C0 asm("D_801F4078"); extern volatile s32 D_801F31B0_hm39C0 asm("D_801F31B0"); void func_801D38CC_hm39C0(void) asm("func_801D38CC");
 s32 VSync_hm39C0(s32) asm("VSync"); s32 GetODE_hm39C0(void) asm("GetODE"); void func_8003F920_hm39C0(s32 *) asm("func_8003F920");
@@ -915,7 +917,9 @@ extern s32 D_801F36E0_hm5730 asm("D_801F36E0"); extern s32 D_801F4120_hm5730 asm
 void func_801E5730(void) { if (D_801F36E0_hm5730 != 0 && D_801F4120_hm5730 >= 0x11) { D_801F36E0_hm5730 = 0; SETR(&D_8007EE88_hm5730[0].r, 0, 0, 0x200, 0x1C0); SETR(&D_8007EE88_hm5730[1].r, 0, 0, 0x200, 0x1C0); } }
 #undef SETR
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801E5794);
+typedef struct { u8 pad[0xF44]; u16 m; u8 pad2[0xF51 - 0xF46]; u8 b; u8 pad3[0xF64 - 0xF52]; u16 a[0x30]; } S5794;
+extern S5794 D_8006EBC8_hm5794 asm("D_8006EBC8");
+void func_801E5794(s32 a0) { u16 *p = D_8006EBC8_hm5794.a; s32 i; if (a0 != 0x13) return; if (D_8006EBC8_hm5794.m == 0x40) { D_8006EBC8_hm5794.b = 0x32; for (i = 0; i < 0x30; i++) { if ((p[i] & 0x3FFF) == 0xDA) p[i] = (p[i] & 0x4000) | 0x9A; if ((p[i] & 0x3FFF) == 0xDB) p[i] = (p[i] & 0x4000) | 0x9B; } } else { D_8006EBC8_hm5794.b = a0; for (i = 0; i < 0x30; i++) { if ((p[i] & 0x3FFF) == 0x9A) p[i] = (p[i] & 0x4000) | 0xDA; if ((p[i] & 0x3FFF) == 0x9B) p[i] = (p[i] & 0x4000) | 0xDB; } } }
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801E5888);
 

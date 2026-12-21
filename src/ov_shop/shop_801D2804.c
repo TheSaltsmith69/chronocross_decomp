@@ -650,7 +650,9 @@ s32 func_801D93C0(void) {
     return v;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9404);
+typedef struct { u8 pad[8]; s16 v; s16 pad2; } S9404;
+extern u8 *D_801E02B4_hm9404 asm("D_801E02B4"); extern S9404 *D_801E02B8_hm9404 asm("D_801E02B8"); s32 func_801D93C0_hm9404(void) asm("func_801D93C0");
+s32 func_801D9404(void) { s32 tot = 0, last = 0, i, x; for (i = 0; i < 0x20; i++) { u8 *p = D_801E02B4_hm9404; s32 k = func_801D93C0_hm9404() << 5; s32 v = p[i + k]; if (v != 0) { if (i < 7) last = i; tot += v; } } if (last == 0) { x = 1000; } else { x = D_801E02B8_hm9404[last].v * 10; } x /= 5; return x * tot; }
 
 /* near-twin of func_801D6DA8 (0 immediates changed) */
 extern s16 *D_801E01C0_b1_1E045C_b707 asm("D_801E045C");
