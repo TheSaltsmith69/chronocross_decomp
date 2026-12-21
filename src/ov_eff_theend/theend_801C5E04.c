@@ -96,7 +96,16 @@ extern void *D_801C7E6C_b0 asm("D_801C7E6C");
 extern void *D_801C7E70_b0 asm("D_801C7E70");
 typedef struct { s32 n; void *buf; } H_l; H_l *func_801C69A4(s32 arg0, s32 arg1) { H_l *p = func_8003D8F4_b0(0x10, arg1, 6); p->buf = func_8003D8F4_b0(0xBB80, arg1, 6); D_801C7E68_b0 = 0; D_801C7E6C_b0 = p; D_801C7E70_b0 = p->buf; func_801C6A24_b0(arg0); p->n = D_801C7E68_b0; return p; }
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6A24);
+void memset_t(void *, s32, s32) asm("memset");
+void func_801C6ADC_t(s32, s32, s32) asm("func_801C6ADC");
+void func_801C6E54_t(s32, s32, s32) asm("func_801C6E54");
+void func_801C71F8_t(s32, void *) asm("func_801C71F8");
+typedef struct { u8 a, b, c, d; } C4_t;
+extern s16 D_801C7E84_t asm("D_801C7E84");
+extern s16 D_801C7E86_t asm("D_801C7E86");
+extern s16 D_801C7E88_t asm("D_801C7E88");
+extern C4_t D_801C7E8C_t asm("D_801C7E8C");
+void func_801C6A24(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset_t(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { D_801C7E86_t = f & 2; D_801C7E88_t = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; D_801C7E84_t = 100; { s32 x = *(s32 *)p; s32 y = *(u16 *)(p + 0x10); s32 z = *(s32 *)(p + 4); *(s32 *)&D_801C7E8C_t = *(s32 *)c; func_801C6ADC_t(x, y, z); } func_801C6E54_t(*(s32 *)p, *(u16 *)(p + 0x1E), *(s32 *)(p + 0x20)); func_801C71F8_t(*(s32 *)(p + 8), buf); } }
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6ADC);
 

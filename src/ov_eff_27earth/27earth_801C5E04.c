@@ -55,7 +55,8 @@ void func_801C6128(void) {
 
 INCLUDE_ASM("asm/ov_eff_27earth/nonmatchings/27earth_801C5E04", func_801C6158);
 
-INCLUDE_ASM("asm/ov_eff_27earth/nonmatchings/27earth_801C5E04", func_801C6260);
+extern s32 D_801C627C_c asm("D_801C627C"); extern s16 D_1F800010_c asm("D_1F800010");
+void func_801C6260(void) { D_801C627C_c = D_1F800010_c; }
 
 void func_801C6274(void) {
 }

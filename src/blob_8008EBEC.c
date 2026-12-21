@@ -745,7 +745,21 @@ void func_80090D64(u8 *arg0, s32 arg1)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090DC4);
+void func_800906E8_b0(u8 *) asm("func_800906E8");
+void func_80029DD8_b0(char *, ...) asm("func_80029DD8");
+
+u8 *func_80090DC4(u8 *arg0, u8 *buf, u32 end)
+{
+    if (*(u8 **)(arg0 + 0x10) == NULL) {
+        if (end < (u32)(buf + *(u16 *)(arg0 + 0x16) * 8)) {
+            func_80029DD8_b0("Kz_modelSetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83" "f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81" "B\n", buf, end);
+        } else {
+            *(u8 **)(arg0 + 0x10) = buf;
+            func_800906E8_b0(arg0);
+            return buf + *(u16 *)(arg0 + 0x16) * 8;
+        }
+    }
+}
 
 /* Calls the handler stored at obj+0x58. */
 void func_80090E44(u8 *obj) {

@@ -85,7 +85,8 @@ INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C6110);
 
 INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C61F0);
 
-INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C6290);
+extern s32 D_801C6300_c asm("D_801C6300"); extern s16 D_1F800010_c asm("D_1F800010");
+void func_801C6290(void) { D_801C6300_c += D_1F800010_c; }
 
 s32 func_80029C94_b74(s32 *) asm("func_80029C94");
 extern s32 D_801C6304_b74 asm("D_801C6304");
