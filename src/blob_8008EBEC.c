@@ -2375,7 +2375,8 @@ s32 func_8009C1F4(u8 *arg0)
     return 3;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009C25C);
+s16 *func_8009AAE0_b0(u8 *, s32) asm("func_8009AAE0");
+s32 func_8009C25C(u8 *arg0) { u8 *s = *(u8 **)(arg0 + 0x108); s16 *x = func_8009AAE0_b0(arg0, *(s16 *)(s + 2)); *x %= *func_8009AAE0_b0(arg0, *(s16 *)(s + 4)); return 3; }
 
 u16 *func_8009AAE0_b71(s32, s16) asm("func_8009AAE0");
 

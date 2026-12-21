@@ -68,6 +68,13 @@ $(LIB_NOPAD:%=$(BUILD)/src/lib/%.o): ASFLAGS := -EL -I. -Iinclude -march=r3000 -
 # with gcc 2.7.2 (unfilled jr delay slots), not the game's 2.8.1.
 $(BUILD)/src/ov_field/libpress.o: CC1 := tools/gcc-2.7.2-psx/cc1
 $(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+# lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
+# game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
+# no divide-by-zero checks).
+$(BUILD)/src/lib/unk_80029AA4.o: CC1 := tools/gcc-2.8.1-psx/cc1
+$(BUILD)/src/lib/unk_80029AA4.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
+$(BUILD)/src/lib/unk_80029AA4.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
+$(BUILD)/src/lib/unk_80029AA4.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
 
 ASFLAGS   := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 LDFLAGS   := -EL -nostdlib --no-check-sections -T undefined_funcs.txt -T linker_scripts/undefined_funcs_auto.txt \

@@ -39,7 +39,11 @@ void func_801C6038(void) {
 
 INCLUDE_ASM("asm/ov_eff_shock/nonmatchings/shock_801C5E04", func_801C6040);
 
-INCLUDE_ASM("asm/ov_eff_shock/nonmatchings/shock_801C5E04", func_801C6108);
+s32 func_8003BEC4_b0(s32, s32) asm("func_8003BEC4");
+extern s32 D_80043B30_b0 asm("D_80043B30");
+extern u8 *D_1F800008_b0 asm("D_1F800008");
+typedef struct { u32 next : 16; u32 prev : 15; u32 used : 1; void *func; s32 pad8; u8 obj[1]; } Blk_l;
+void func_801C6108(s32 arg0) { Blk_l *b; u8 *o; u8 *base; func_8003BEC4_b0(arg0, 1); base = D_1F800008_b0; b = (Blk_l *)(base + 4); if (b->next != 0) { void *fn = &D_80043B30_b0; s16 one = 1; s32 bit = 0x40000; u32 base2 = (u32)base; do { if (b->used) { o = b->obj; if (b->func == fn && *(s32 *)(o + 0xC) == arg0 && *(s16 *)(o + 0x7C) != 0) { *(s16 *)(o + 0x7C) = one; *(s32 *)(o + 0x88) |= bit; } } b = (Blk_l *)(b->next * 4 + base2); } while (b->next != 0); } }
 
 s32 func_80029C94_b198(s32 *) asm("func_80029C94");
 s32 func_800B409C_b198() asm("func_800B409C");

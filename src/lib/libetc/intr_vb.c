@@ -34,4 +34,11 @@ void func_800282C8(s32 i, s32 f) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr_vb", func_800282F4);
+void func_800282F4(s32 *p, s32 n)
+{
+    s32 i;
+
+    for (i = n - 1; i != -1; i--) {
+        *p++ = 0;
+    }
+}

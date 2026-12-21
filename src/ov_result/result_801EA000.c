@@ -81,7 +81,8 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB008);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB09C);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB29C);
+extern u8 D_8005783C_r[] asm("D_8005783C");
+u8 *func_801EB29C(s32 arg0, s32 arg1) { u8 *base = D_8005783C_r; u8 *t = base + ((s32 *)base)[arg0 + 1]; return t + ((u16 *)t)[arg1]; }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EB2C8);
 

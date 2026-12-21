@@ -89,7 +89,12 @@ INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6800);
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6980);
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C69A4);
+void *func_8003D8F4_b0(s32, s32, s32) asm("func_8003D8F4");
+void func_801C6A24_b0(s32) asm("func_801C6A24");
+extern s32 D_801C7E68_b0 asm("D_801C7E68");
+extern void *D_801C7E6C_b0 asm("D_801C7E6C");
+extern void *D_801C7E70_b0 asm("D_801C7E70");
+typedef struct { s32 n; void *buf; } H_l; H_l *func_801C69A4(s32 arg0, s32 arg1) { H_l *p = func_8003D8F4_b0(0x10, arg1, 6); p->buf = func_8003D8F4_b0(0xBB80, arg1, 6); D_801C7E68_b0 = 0; D_801C7E6C_b0 = p; D_801C7E70_b0 = p->buf; func_801C6A24_b0(arg0); p->n = D_801C7E68_b0; return p; }
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6A24);
 

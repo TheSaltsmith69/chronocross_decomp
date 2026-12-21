@@ -1548,7 +1548,7 @@ void func_800C1E80(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800C1FC4);
+void func_800C1FC4(s32 arg0, u8 *p, s32 arg2, s32 arg3) { s32 t; p[0x25] = 1; p[0x26] = arg0 ^ 1; p[0x2A] = 0x80; p[0x29] = 0x80; p[0x28] = 0x80; t = *(s32 *)(p + 4); p[0x3B] = 0; p[0x3A] = 0; p[0x39] = 0; p[0x38] = 0; *(s16 *)(p + 0x40) = 0; p[0x35] = 0; p[0x33] = 0; p[0x32] = 0; p[0x34] = 0; *(s16 *)(p + 0x30) = 0; p[0x27] = 0; *(s16 *)(p + 0x1E) = 0; *(s16 *)(p + 0x1C) = 0; *(s16 *)(p + 0x2C) = arg3 - arg2; p[0x2B] = arg0 + 3; p[0x24] = 1; p[0x37] = 1; *(s32 *)p = t; *(s32 *)(p + 0x14) = *(s32 *)(p + 4); }
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800C2044);
 
