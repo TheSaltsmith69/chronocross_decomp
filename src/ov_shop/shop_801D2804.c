@@ -983,7 +983,10 @@ void func_801DC7CC(void) {
     func_8003D504_i_b742(dst);
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DC900);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } PFT4_C900;
+typedef struct { u8 pad[4]; s16 x, y; u8 u, v; u16 clut; u8 w, h; u16 tpage; } ENT_C900;
+extern PFT4_C900 *D_1F800014_hmC900 asm("D_1F800014"); void AddPrim_hmC900(void *, void *) asm("AddPrim");
+void func_801DC900(s32 x, s32 y, ENT_C900 *e, void *ot, s32 cy, s32 col) { u32 cl = e->clut; PFT4_C900 *p = D_1F800014_hmC900; D_1F800014_hmC900 = p + 1; p->x0 = e->x + x; p->y0 = e->y + y; p->x1 = e->w + (e->x + x); p->y1 = e->y + y; p->x2 = e->x + x; p->y2 = e->h + (e->y + y); p->x3 = e->w + (e->x + x); p->y3 = e->h + (e->y + y); p->u0 = e->u; p->v0 = e->v; p->u1 = e->u + e->w; p->v1 = e->v; p->u2 = e->u; p->v2 = e->v + e->h; p->u3 = e->u + e->w; p->v3 = e->v + e->h; *(s32 *)&p->r0 = col; p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F); p->tpage = e->tpage; ((u8 *)p)[3] = 9; p->code = 0x2C; AddPrim_hmC900(ot, p); }
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DCA78);
 

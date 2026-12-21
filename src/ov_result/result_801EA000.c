@@ -161,7 +161,10 @@ void func_801ECD60(void) {
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801ECDC0);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801ECE54);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } PFT4_CE54;
+extern PFT4_CE54 *D_1F800014_hmCE54 asm("D_1F800014"); extern u8 *D_80086FB4_hmCE54 asm("D_80086FB4");
+void AddPrim_hmCE54(void *, void *) asm("AddPrim"); u16 GetTPage_hmCE54(s32, s32, s32, s32) asm("GetTPage"); u16 GetClut_hmCE54(s32, s32) asm("GetClut");
+void func_801ECE54(void) { s32 i, j; for (i = 0; i < 8; i++) { s32 ya, xb; j = 0; ya = i << 5; xb = 0x20; for (; j < 10; j++) { PFT4_CE54 *p = D_1F800014_hmCE54; D_1F800014_hmCE54 = p + 1; ((u8 *)p)[3] = 9; p->code = 0x2C; p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80; p->clut = GetClut_hmCE54(0x1D0, 0xF1); p->tpage = GetTPage_hmCE54(0, 0, 0x380, 0x110); p->x1 = xb; p->x3 = xb; p->v2 = 0x30; p->v3 = 0x30; p->u0 = 0; p->v0 = 0x10; p->u1 = 0x20; p->v1 = 0x10; p->u2 = 0; p->u3 = 0x20; p->x0 = j << 5; p->y0 = ya; p->y1 = ya; p->x2 = j << 5; p->y2 = (i + 1) << 5; p->y3 = (i + 1) << 5; AddPrim_hmCE54(D_80086FB4_hmCE54 + 0x70, p); xb += 0x20; } } }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801ECFA4);
 

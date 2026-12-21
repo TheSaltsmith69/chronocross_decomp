@@ -447,7 +447,10 @@ void func_801D6A70(s32 x, s32 y, s32 lit, s32 ot) {
     AddPrim_e(ot, p);
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6B6C);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2; } PF3_6B6C;
+extern PF3_6B6C *D_1F800014_hm6B6C asm("D_1F800014");
+extern s16 D_801F31D4_hm6B6C asm("D_801F31D4"); extern s16 D_801F31D6_hm6B6C asm("D_801F31D6"); void AddPrim_hm6B6C(void *, void *) asm("AddPrim"); void func_80011474_hm6B6C(void *, s32) asm("func_80011474");
+void func_801D6B6C(s32 x, s32 y, s32 flag, void *ot) { PF3_6B6C *p = D_1F800014_hm6B6C; D_1F800014_hm6B6C = p + 1; ((u8 *)p)[3] = 4; p->code = 0x20; p->x0 = x + 0x17; p->y0 = y; p->x1 = x + 0x17; p->y1 = y + 0xC; p->x2 = x; p->y2 = y + 6; func_80011474_hm6B6C(p, 1); if (flag != 0) { p->r0 = D_801F31D4_hm6B6C; p->g0 = D_801F31D4_hm6B6C - 0x80; p->b0 = D_801F31D4_hm6B6C - 0x80; if (D_801F31D4_hm6B6C > 0xF0) { D_801F31D6_hm6B6C = -1; } else if (D_801F31D4_hm6B6C < 0x90) { D_801F31D6_hm6B6C = 1; } D_801F31D4_hm6B6C += D_801F31D6_hm6B6C * 2; } else { p->r0 = 0x80; p->g0 = 0; p->b0 = 0; } AddPrim_hm6B6C(ot, p); }
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D6C98);
 
@@ -1112,7 +1115,10 @@ void func_801EAAB0(void) {
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EAABC);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EB080);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; u32 term; } LF4_B080;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1; } LF2_B080;
+extern u8 *D_1F800014_hmB080 asm("D_1F800014"); void AddPrim_hmB080(void *, void *) asm("AddPrim");
+void func_801EB080(s32 bx, s32 by, s32 k, void *ot) { LF4_B080 *p; LF2_B080 *q; s32 x = bx + k * 34 + 8; s32 y = by + 0xE; if (k >= 8) { x = bx + (k - 8) * 34 + 8; y = by + 0x30; } p = (LF4_B080 *)D_1F800014_hmB080; D_1F800014_hmB080 = (u8 *)(p + 1); ((u8 *)p)[3] = 6; p->code = 0x4C; p->term = 0x55555555; p->x0 = x - 1; p->y0 = y - 1; p->x1 = x + 0x20; p->y1 = y - 1; p->x2 = x + 0x20; p->y2 = y + 0x20; p->x3 = x - 1; p->y3 = y + 0x20; p->r0 = 0xFF; p->g0 = 0xFF; p->b0 = 0xFF; AddPrim_hmB080(ot, p); q = (LF2_B080 *)D_1F800014_hmB080; D_1F800014_hmB080 = (u8 *)(q + 1); ((u8 *)q)[3] = 3; q->code = 0x40; q->x0 = x - 1; q->y0 = y + 0x20; q->x1 = x - 1; q->y1 = y - 1; q->r0 = 0xFF; q->g0 = 0xFF; q->b0 = 0xFF; AddPrim_hmB080(ot, q); }
 
 extern s32 D_801F4B98_hmB1B8[][2] asm("D_801F4B98"); extern s32 D_801F3CB0_hmB1B8 asm("D_801F3CB0"); extern char D_801F46D0_hmB1B8[][2][0x28] asm("D_801F46D0"); char *strstr_hmB1B8(char *, char *) asm("strstr");
 s32 func_801EB1B8(s32 a0) { return strstr_hmB1B8(D_801F46D0_hmB1B8[D_801F4B98_hmB1B8[a0][D_801F3CB0_hmB1B8]][D_801F3CB0_hmB1B8], "USCHRO") != 0; }
