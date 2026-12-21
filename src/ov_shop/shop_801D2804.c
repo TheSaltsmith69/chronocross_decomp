@@ -171,7 +171,9 @@ s32 func_801D3C4C(void) {
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3CC0);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3E6C);
+extern s32 D_801DFFBC_hm3E6C asm("D_801DFFBC"); extern s32 D_801DFFD8_hm3E6C[] asm("D_801DFFD8");
+s32 func_801D3B2C_hm3E6C(void) asm("func_801D3B2C"); s32 func_801D391C_hm3E6C(s32, s32, s32) asm("func_801D391C"); void func_801D3CC0_hm3E6C(s32, s32, s32, s32) asm("func_801D3CC0");
+void func_801D3E6C(void) { s32 i; s32 d; for (i = 0; i < 0x2C; i++) { d = func_801D391C_hm3E6C(i, func_801D3B2C_hm3E6C(), D_801DFFBC_hm3E6C) - D_801DFFD8_hm3E6C[i]; func_801D3CC0_hm3E6C(i, func_801D3B2C_hm3E6C(), D_801DFFBC_hm3E6C, d); } }
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3EFC);
 
