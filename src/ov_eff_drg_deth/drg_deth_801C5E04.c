@@ -74,7 +74,22 @@ INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5F54)
 
 INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C5FC0);
 
-INCLUDE_ASM("asm/ov_eff_drg_deth/nonmatchings/drg_deth_801C5E04", func_801C6120);
+extern s32 D_801C801C_b3 asm("D_801C801C");
+void func_801C6120(void)
+{
+  s32 var_v1;
+  u8 *var_v0;
+  var_v1 = 4;
+  var_v0 = &D_801C801C_b3;
+  var_v0 = var_v0 + 0x80;
+  do
+  {
+    *((s32 *) (var_v0 + 4)) = 0;
+    var_v1 -= 1;
+    var_v0 -= 0x20;
+  }
+  while (var_v1 >= 0);
+}
 
 extern u8 D_801C80BC[];
 

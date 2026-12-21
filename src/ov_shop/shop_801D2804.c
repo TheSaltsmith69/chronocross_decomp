@@ -372,7 +372,22 @@ s32 func_801D6D30(void) {
     return v;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D6D74);
+extern s32 D_801DFD7C_b5 asm("D_801DFD7C");
+extern s32 D_801E01C4_b5 asm("D_801E01C4");
+s16 func_801D6D74(void)
+{
+  s32 *new_var;
+  short new_var2;
+  unsigned int var_v1;
+  new_var = (s32 *) ((D_801DFD7C_b5 * 2) + D_801E01C4_b5);
+  new_var2 = *new_var;
+  var_v1 = new_var2;
+  if (var_v1 == (-1))
+  {
+    var_v1 = 0;
+  }
+  return var_v1;
+}
 
 extern s16 *D_801E01C0_b1 asm("D_801E01C0");
 
@@ -686,7 +701,12 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9BB0);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9E18);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA074);
+extern s32 D_8006EBC8_b6 asm("D_8006EBC8");
+u16 func_801DA074(s32 arg0)
+{
+  u8 *new_var;
+  return *((u16 *) (new_var = ((u8 *) ((arg0 * 0xCC) + (new_var = &D_8006EBC8_b6))) + 0x20));
+}
 
 typedef struct { u8 pad0[0x22]; u16 val22; u8 pad24[0xCC - 0x24]; } Ent_801DA0A0;
 extern Ent_801DA0A0 D_8006EBC8_801DA0A0[] asm("D_8006EBC8");
@@ -696,7 +716,12 @@ u16 func_801DA0A0(s32 i) {
     return D_8006EBC8_801DA0A0[i].val22;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA0CC);
+extern s32 D_8006EBC8_b7 asm("D_8006EBC8");
+u16 func_801DA0CC(s32 arg0, s32 arg1)
+{
+  u8 *new_var;
+  return *((u16 *) (new_var = ((u8 *) (((arg1 * 2) + (arg0 * 0xCC)) + (new_var = &D_8006EBC8_b7))) + 0x24));
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA100);
 

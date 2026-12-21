@@ -1229,7 +1229,26 @@ INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EFF3C);
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801F0058);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801F057C);
+s32 func_801F057C(u8 *arg0, s32 arg1)
+{
+  s32 var_v1;
+  s32 var_a2;
+  u8 *var_v0;
+  var_v1 = 0;
+  var_a2 = 0;
+  if (arg1 > 0)
+  {
+    var_v0 = arg0;
+    do
+    {
+      var_v0 = arg0 + var_v1;
+      var_v1 += 1;
+      var_a2 += *var_v0;
+    }
+    while (var_v1 < arg1);
+  }
+  return var_a2;
+}
 
 s32 func_801F057C_b3(s32, s32) asm("func_801F057C");
 extern s32 D_801F3CD0_m2c_b3 asm("D_801F3CD0");

@@ -402,3 +402,6 @@ func_801C6208@ov_eff_sky  # empty function with a 0x70 frame and the stack resto
 func_801C8528  # passes an uninitialized $v0 as the first argument of func_801C854C; any matching C reads an unset local (2026-12-15)
 func_80022974  # handwritten BIOS syscall stub (a0 = 2; syscall); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 func_80028614  # handwritten SN debug stub (move a1, a0; break 0x104); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
+PCopen  # handwritten SN PC file-server stub (move a2,a1; move a1,a0; break 0x103); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
+PClseek  # handwritten SN PC file-server stub (break 0x107); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
+_SN_read  # handwritten SN PC file-server stub (break 0x105); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)

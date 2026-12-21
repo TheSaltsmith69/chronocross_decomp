@@ -42,7 +42,21 @@ void func_8004B338(void *addr, s32 size) {
     SpuRead(addr, size);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B374);
+extern volatile s32 D_8008BE20_m2c_b1 asm("D_8008BE20");
+void func_8004B374(void)
+{
+  volatile unsigned int new_var;
+  if (D_8008BE20_m2c_b1 == 1)
+  {
+    ;
+    do
+    {
+    }
+    while (D_8008BE20_m2c_b1 == 1);
+  }
+}
+
+void func_8004B374(void);
 
 s32 func_8004B280(s32 *p);
 s32 func_8004B3F0(s32 *p, s32 a, s32 b, s32 c);

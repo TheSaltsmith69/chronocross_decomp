@@ -68,7 +68,23 @@ INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D32BC);
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3378);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D349C);
+extern s32 D_801D622C_b4 asm("D_801D622C");
+extern s32 D_801D6230_b4 asm("D_801D6230");
+extern s32 D_801D63E0_b4 asm("D_801D63E0");
+void func_801D349C(void)
+{
+  s32 i;
+
+  i = 5;
+  do
+  {
+    (&D_801D63E0_b4)[i] = 0;
+    i--;
+  }
+  while (i >= 0);
+  D_801D622C_b4 = 0;
+  D_801D6230_b4 = 0;
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D34D0);
 

@@ -1,6 +1,11 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/waitrc2", setRC2wait);
+extern s32 D_8006EA60_b9 asm("D_8006EA60");
+extern s32 D_8006EA64_b9 asm("D_8006EA64");
+void setRC2wait(s32 arg0) {
+    D_8006EA64_b9 = arg0;
+    D_8006EA60_b9 = (s32)*(volatile u16 *)0x1F801120;
+}
 
 extern u32 D_8006EA60_w asm("D_8006EA60");
 extern u32 D_8006EA64_w asm("D_8006EA64");
