@@ -75,7 +75,8 @@ s32 func_801EAF00(s32 arg0, s32 arg1)
   return temp;
 }
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAF20);
+extern u8 D_801F4FD8_hmAF20[] asm("D_801F4FD8");
+void func_801EAF20(u32 a0) { u32 d = 100000000; s32 i; for (i = 0; i < 9; i++) { D_801F4FD8_hmAF20[i] = a0 / d; a0 %= d; d /= 10; } for (i = 1; i < 9; i++) { if (D_801F4FD8_hmAF20[i] != 0) { if (D_801F4FD8_hmAF20[i - 1] == 0) D_801F4FD8_hmAF20[i - 1] = 0xFF; return; } D_801F4FD8_hmAF20[i - 1] = 0xFF; } }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EAFD0);
 
@@ -127,7 +128,10 @@ void func_801EBF9C(void) {
     DrawOTag_b51(D_80086FB4_b51 + 0x408C);
 }
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EC020);
+typedef struct { s16 x, y, w, h; } RC020;
+extern s32 D_8007ED6C_hmC020 asm("D_8007ED6C"); extern u8 D_801F2998_hmC020 asm("D_801F2998");
+void ClearImage_hmC020(RC020 *, s32, s32, s32) asm("ClearImage"); void func_801EBED4_hmC020(void) asm("func_801EBED4"); void func_801EBF9C_hmC020(void) asm("func_801EBF9C"); void SetRotMatrix_hmC020(s32) asm("SetRotMatrix"); void SetTransMatrix_hmC020(s32) asm("SetTransMatrix");
+void func_801EC020(void) { RC020 r; r.x = 0; r.y = 0; r.w = 0x80; r.h = 0x100; ClearImage_hmC020(&r, 0xFF, 0, 0); D_801F2998_hmC020 = 0; do { func_801EBED4_hmC020(); SetRotMatrix_hmC020(D_8007ED6C_hmC020); SetTransMatrix_hmC020(D_8007ED6C_hmC020); func_801EBF9C_hmC020(); } while (D_801F2998_hmC020 != 5); }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801EC0C4);
 
@@ -293,7 +297,9 @@ INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F0D24);
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F1074);
 
-INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F1110);
+typedef struct { u8 pad[0xA]; u8 b; u8 pad2[5]; } S1110;
+extern S1110 *D_801F5030_hm1110 asm("D_801F5030"); extern u16 D_801F2894_hm1110[] asm("D_801F2894"); u8 func_801F1074_hm1110(s16, u8) asm("func_801F1074");
+void func_801F1110(u16 a0) { S1110 *p; u8 b; s16 v; s32 i; p = &D_801F5030_hm1110[a0]; b = p->b; v = D_801F2894_hm1110[b & 3]; if (b & 0x80) { for (i = 0; i < 3; i++) func_801F1074_hm1110(v, i); } else { for (i = 0; i < 3; i++) { if (func_801F1074_hm1110(v, i)) break; } } }
 
 INCLUDE_ASM("asm/ov_result/nonmatchings/result_801EA000", func_801F11C0);
 

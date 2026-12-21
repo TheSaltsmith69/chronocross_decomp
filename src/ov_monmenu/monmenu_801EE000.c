@@ -46,7 +46,10 @@ void func_801EE000(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
     *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE0C0);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; u8 rest[0x10]; } PFT4_E0C0;
+extern PFT4_E0C0 D_801F1844_hmE0C0[2] asm("D_801F1844");
+void func_80011574_hmE0C0(PFT4_E0C0 *) asm("func_80011574"); u16 GetClut_hmE0C0(s32, s32) asm("GetClut"); u16 GetTPage_hmE0C0(s32, s32, s32, s32) asm("GetTPage");
+void func_801EE0C0(void) { PFT4_E0C0 *p = D_801F1844_hmE0C0; func_80011574_hmE0C0(p); p->r0 = 0x80; p->g0 = 0x80; p->b0 = 0x80; p->clut = GetClut_hmE0C0(0x100, 0xF4); p->tpage = GetTPage_hmE0C0(0, 0, 0x3A0, 0x80); p[1] = p[0]; }
 
 extern s32 D_801F1800_hmE168 asm("D_801F1800"); extern s32 D_801F17F4_hmE168[] asm("D_801F17F4"); extern s32 D_801F17FC_hmE168 asm("D_801F17FC"); extern u32 D_801F1804_hmE168[][4] asm("D_801F1804"); void ClearOTag_hmE168(u32 *, s32) asm("ClearOTag");
 void func_801EE168(void) { D_801F1800_hmE168 = (D_801F1800_hmE168 + 1) & 1; D_801F17FC_hmE168 = D_801F17F4_hmE168[D_801F1800_hmE168]; ClearOTag_hmE168(D_801F1804_hmE168[D_801F1800_hmE168], 4); }

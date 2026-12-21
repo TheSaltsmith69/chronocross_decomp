@@ -1,6 +1,7 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2804);
+extern u8 D_801D61B4_hmname[] asm("D_801D61B4");
+void func_801D2804(u8 *dst, u8 *src) { while (*src != 0) { *dst++ = D_801D61B4_hmname[*src++ - 0x20]; } *dst = 0; }
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2848);
 

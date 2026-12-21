@@ -460,7 +460,10 @@ typedef struct { u8 id; u8 p; u16 n; } E6FC8;
 extern u16 D_801E01D0_hm6FC8 asm("D_801E01D0");
 void func_801D6FC8(E6FC8 *a0, s16 *a1) { s32 i; s32 m; D_801E01D0_hm6FC8 = 0; m = -1; for (i = 0xBF; i >= 0; i--) a1[i] = m; for (i = 0; i < 0x10; i++) { if (a0->id == 0) return; if (a0->n != 0) { u16 n = D_801E01D0_hm6FC8; *a1 = a0->id; D_801E01D0_hm6FC8 = n + 1; } a1++; a0++; } }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D7044);
+typedef struct { u8 pad[0x2B98]; u16 a[0xC0]; } S7044;
+typedef struct { u8 pad[0xA]; u8 b; u8 pad2[5]; } T7044;
+extern S7044 D_8006EBC8_hm7044 asm("D_8006EBC8"); extern s16 D_801E01D0_hm7044 asm("D_801E01D0"); extern T7044 *D_801E01CC_hm7044 asm("D_801E01CC");
+void func_801D7044(s16 *a0) { s32 i; s32 m; D_801E01D0_hm7044 = 0; m = -1; for (i = 0xBF; i >= 0; i--) a0[i] = m; for (i = 0; i < 0xC0; i++) { if (D_8006EBC8_hm7044.a[i] != 0) { s32 v = D_8006EBC8_hm7044.a[i]; if (!(D_801E01CC_hm7044[v].b & 0x20)) { a0[D_801E01D0_hm7044] = v; D_801E01D0_hm7044++; } } } if (D_801E01D0_hm7044 < 0xB) D_801E01D0_hm7044 = 0xB; }
 
 void func_801D70FC(s32 arg0) {
     s32 var_v0;
@@ -738,7 +741,10 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA100);
 extern s32 D_801E02C8_hmA46C[] asm("D_801E02C8"); s32 func_801D9374_hmA46C(s32) asm("func_801D9374");
 void func_801DA46C(void) { s32 i; for (i = 0; i < 0x20; i++) D_801E02C8_hmA46C[i] = func_801D9374_hmA46C(i); }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA4B8);
+typedef struct { u8 pad[0x2DE0]; s32 v; } SA4B8;
+extern SA4B8 D_8006EBC8_hmA4B8 asm("D_8006EBC8"); extern u8 *D_801E02B4_hmA4B8 asm("D_801E02B4");
+s32 func_801D93C0_hmA4B8(void) asm("func_801D93C0"); s32 func_801D9374_hmA4B8(s32) asm("func_801D9374"); s32 func_801D9404_hmA4B8(void) asm("func_801D9404");
+s32 func_801DA4B8(void) { s32 ok = 1; s32 i; for (i = 0; i < 0x20; i++) { u8 *p = D_801E02B4_hmA4B8; s32 k = func_801D93C0_hmA4B8() << 5; s32 v = p[i + k]; if (v != 0 && func_801D9374_hmA4B8(i) < v) ok = 0; } if (ok) return (D_8006EBC8_hmA4B8.v < func_801D9404_hmA4B8()) * 2; return 1; }
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DA570);
 
