@@ -3107,7 +3107,7 @@ func_801D28B0,801D28B0,ov_menu/menu_801D2804,ov_menu,1284,0
 func_801D2DB4,801D2DB4,ov_menu/menu_801D2804,ov_menu,304,0
 func_801D2EE4,801D2EE4,ov_menu/menu_801D2804,ov_menu,656,0
 func_801D3174,801D3174,ov_menu/menu_801D2804,ov_menu,1880,0
-func_801D38CC,801D38CC,ov_menu/menu_801D2804,ov_menu,244,0
+func_801D38CC,801D38CC,ov_menu/menu_801D2804,ov_menu,244,1
 func_801D39C0,801D39C0,ov_menu/menu_801D2804,ov_menu,88,1
 func_801D3A18,801D3A18,ov_menu/menu_801D2804,ov_menu,44,1
 func_801D3A44,801D3A44,ov_menu/menu_801D2804,ov_menu,48,1
@@ -3241,7 +3241,7 @@ func_801E5630,801E5630,ov_menu/menu_801D2804,ov_menu,20,1
 func_801E5644,801E5644,ov_menu/menu_801D2804,ov_menu,124,1
 func_801E56C0,801E56C0,ov_menu/menu_801D2804,ov_menu,112,1
 func_801E5730,801E5730,ov_menu/menu_801D2804,ov_menu,100,1
-func_801E5794,801E5794,ov_menu/menu_801D2804,ov_menu,244,0
+func_801E5794,801E5794,ov_menu/menu_801D2804,ov_menu,244,1
 func_801E5888,801E5888,ov_menu/menu_801D2804,ov_menu,308,0
 func_801E59BC,801E59BC,ov_menu/menu_801D2804,ov_menu,6492,0
 func_801E7318,801E7318,ov_menu/menu_801D2804,ov_menu,220,1
@@ -3410,7 +3410,7 @@ func_801EDC5C,801EDC5C,ov_result/result_801EA000,ov_result,744,0
 func_801EDF44,801EDF44,ov_result/result_801EA000,ov_result,820,0
 func_801EE278,801EE278,ov_result/result_801EA000,ov_result,224,1
 func_801EE358,801EE358,ov_result/result_801EA000,ov_result,356,0
-func_801EE4BC,801EE4BC,ov_result/result_801EA000,ov_result,232,0
+func_801EE4BC,801EE4BC,ov_result/result_801EA000,ov_result,232,1
 func_801EE5A4,801EE5A4,ov_result/result_801EA000,ov_result,604,0
 func_801EE800,801EE800,ov_result/result_801EA000,ov_result,780,0
 func_801EEB0C,801EEB0C,ov_result/result_801EA000,ov_result,984,0
@@ -3437,7 +3437,7 @@ func_801F17E4,801F17E4,ov_result/result_801EA000,ov_result,116,1
 func_801F1858,801F1858,ov_result/result_801EA000,ov_result,168,0
 func_801F1900,801F1900,ov_result/result_801EA000,ov_result,484,0
 func_801F1AE4,801F1AE4,ov_result/result_801EA000,ov_result,540,0
-func_801F1D00,801F1D00,ov_result/result_801EA000,ov_result,232,0
+func_801F1D00,801F1D00,ov_result/result_801EA000,ov_result,232,1
 func_801F1DE8,801F1DE8,ov_result/result_801EA000,ov_result,116,0
 func_801F1E5C,801F1E5C,ov_result/result_801EA000,ov_result,1428,0
 func_801F23F0,801F23F0,ov_result/result_801EA000,ov_result,524,0
@@ -3545,7 +3545,7 @@ func_801D9290,801D9290,ov_shop/shop_801D2804,ov_shop,128,0
 func_801D9310,801D9310,ov_shop/shop_801D2804,ov_shop,100,1
 func_801D9374,801D9374,ov_shop/shop_801D2804,ov_shop,76,1
 func_801D93C0,801D93C0,ov_shop/shop_801D2804,ov_shop,68,1
-func_801D9404,801D9404,ov_shop/shop_801D2804,ov_shop,240,0
+func_801D9404,801D9404,ov_shop/shop_801D2804,ov_shop,240,1
 func_801D94F4,801D94F4,ov_shop/shop_801D2804,ov_shop,44,1
 func_801D9520,801D9520,ov_shop/shop_801D2804,ov_shop,180,1
 func_801D95D4,801D95D4,ov_shop/shop_801D2804,ov_shop,688,0
