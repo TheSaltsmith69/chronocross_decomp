@@ -218,7 +218,14 @@ INCLUDE_ASM("asm/ov_eff_tekken/nonmatchings/tekken_801C5E04", func_801C74B4);
 
 INCLUDE_ASM("asm/ov_eff_tekken/nonmatchings/tekken_801C5E04", func_801C76F0);
 
-INCLUDE_ASM("asm/ov_eff_tekken/nonmatchings/tekken_801C5E04", func_801C79C8);
+typedef struct { s16 vx, vy, vz, pad; } SVEC_k;
+extern SVEC_k D_801C7AC8_k asm("D_801C7AC8");
+extern s32 D_801C7B38_k asm("D_801C7B38");
+extern s32 D_801C7B40_k asm("D_801C7B40");
+extern s32 D_801C7B44_k asm("D_801C7B44");
+extern s32 D_801C7D48_k asm("D_801C7D48");
+extern s16 D_1F800010_k asm("D_1F800010");
+void func_801C79C8(void) { SVEC_k v; v = D_801C7AC8_k; D_801C7B38_k += D_1F800010_k; if (D_801C7B44_k == 0x100) { D_801C7B40_k += D_1F800010_k; if (D_801C7D48_k < D_801C7B40_k) { D_801C7B44_k = 0; } } }
 
 s32 func_80029C94_b212(s32 *) asm("func_80029C94");
 extern s32 D_801C7AD0_b212 asm("D_801C7AD0");

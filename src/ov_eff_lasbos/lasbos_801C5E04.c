@@ -151,7 +151,15 @@ INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7848);
 
 INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7B7C);
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7D30);
+typedef struct { s16 vx, vy, vz, pad; } SVEC_l;
+extern void *D_801C7F10_l asm("D_801C7F10");
+extern void *D_8007ED6C_l asm("D_8007ED6C");
+extern void *D_8007EE0C_l asm("D_8007EE0C");
+extern SVEC_l D_801C7E14_l asm("D_801C7E14");
+void SetRotMatrix_l(void *) asm("SetRotMatrix");
+void SetTransMatrix_l(void *) asm("SetTransMatrix");
+void func_800A3FA4_l(void *, void *, SVEC_l *) asm("func_800A3FA4");
+void func_801C7D30(void) { SVEC_l v; if (D_801C7F10_l != NULL) { v = D_801C7E14_l; SetRotMatrix_l(D_8007ED6C_l); SetTransMatrix_l(D_8007ED6C_l); func_800A3FA4_l(D_801C7F10_l, D_8007EE0C_l, &v); } }
 
 s32 func_80029C94_b161(s32 *) asm("func_80029C94");
 s32 func_8002C9C0_b161(s32 *) asm("func_8002C9C0");

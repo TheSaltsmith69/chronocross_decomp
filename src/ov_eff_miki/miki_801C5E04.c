@@ -149,7 +149,16 @@ void func_801C6E88(void) {
     func_8009B0D8_b172(*(s32 *)temp_v0, 0x80, *(u8 *)(temp_v0 + 0x1A));
 }
 
-INCLUDE_ASM("asm/ov_eff_miki/nonmatchings/miki_801C5E04", func_801C6ED4);
+typedef struct { s16 x, y, w, h; } RECT_m;
+typedef struct { RECT_m disp; RECT_m screen; u8 isinter, isrgb24, pad0, pad1; } DISPENV_m;
+extern s32 D_801C6F70_m asm("D_801C6F70");
+extern s16 D_1F800010_m asm("D_1F800010");
+extern u8 *D_1F800014_m asm("D_1F800014");
+extern u32 *D_8007EE0C_m asm("D_8007EE0C");
+void GetDispEnv_m(DISPENV_m *) asm("GetDispEnv");
+void SetDrawMove_m(void *, RECT_m *, s32, s32) asm("SetDrawMove");
+void AddPrim_m(void *, void *) asm("AddPrim");
+void func_801C6ED4(void) { RECT_m r; DISPENV_m env; u8 *p; D_801C6F70_m += D_1F800010_m; GetDispEnv_m(&env); r = env.disp; p = D_1F800014_m; D_1F800014_m = p + 0x18; SetDrawMove_m(p, &r, 0x1C0, 0x100); AddPrim_m(D_8007EE0C_m + 50, p); }
 
 void func_801C6F68(void) {
 }

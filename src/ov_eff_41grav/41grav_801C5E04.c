@@ -92,7 +92,16 @@ INCLUDE_ASM("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", func_801C6150);
 
 INCLUDE_ASM("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", func_801C61EC);
 
-INCLUDE_ASM("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", func_801C6638);
+typedef struct { s32 a, b, c, d; } V16_g;
+typedef struct { s16 x, y, z, w; } SV_g;
+extern void *D_801C67A0_g asm("D_801C67A0");
+extern V16_g D_801C67CC_g asm("D_801C67CC");
+extern SV_g D_801C67DC_g asm("D_801C67DC");
+extern u8 D_801C6718_g asm("D_801C6718");
+u8 **func_800309D0_g(s32) asm("func_800309D0");
+void func_800961A4_g(u8 *, s32) asm("func_800961A4");
+void func_80029C94_g(void *) asm("func_80029C94");
+void func_801C6638(void) { u8 **o = func_800309D0_g(0); u8 *p = *o; D_801C67A0_g = o; *(V16_g *)(p + 0x84) = D_801C67CC_g; *(SV_g *)(p + 0xA4) = D_801C67DC_g; func_800961A4_g(p, 1); func_80029C94_g(&D_801C6718_g); }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
 

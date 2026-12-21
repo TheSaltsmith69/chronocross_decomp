@@ -42,7 +42,12 @@ INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C5FB8)
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6058);
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6128);
+typedef struct { s16 x, y, w, h; } RECT_r;
+void AddPrim_r(void *, void *) asm("AddPrim");
+void SetDrawMove_r(void *, RECT_r *, s32, s32) asm("SetDrawMove");
+extern u32 *D_8007EE0C_r asm("D_8007EE0C");
+extern u8 *D_1F800014_r asm("D_1F800014");
+void func_801C6128(s32 x, s32 y, u16 id) { RECT_r r; u8 *p; s32 u, v; v = (id / 16) * 8; u = (id % 16) * 4; r.y = v + y; r.x = u + x; r.w = 4; r.h = 8; p = D_1F800014_r; D_1F800014_r = p + 0x18; SetDrawMove_r(p, &r, u | 0x2C0, v + 0x100); AddPrim_r(D_8007EE0C_r + 10, p); }
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C61B0);
 
@@ -79,7 +84,10 @@ void func_801C6418(u8 *arg0, u8 *arg1)
   *((s8 *) (arg1 + 2)) = var_a2;
 }
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C646C);
+typedef struct { s16 x, y, z; } SV3_r;
+extern SV3_r D_801C7C18_r asm("D_801C7C18");
+extern SV3_r D_801C7C28_r asm("D_801C7C28");
+void func_801C646C(s8 *ox, s8 *oy, SV3_r *in) { SV3_r v; v.x = in->x; v.y = in->y; v.z = in->z; *ox = (v.z - D_801C7C18_r.z) * 127 / D_801C7C28_r.z; *oy = (v.y - D_801C7C18_r.y) * 127 / D_801C7C28_r.y; }
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C64F8);
 
