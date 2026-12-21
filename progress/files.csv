@@ -255,11 +255,11 @@ ov_field/field_800A39B4,ov_field,800A44A4,763,637,245888,102300
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,118,38012,20036
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,407,149552,41140
-ov_menu/menu_801D2804,ov_menu,801D2804,224,57,127864,5800
+ov_menu/menu_801D2804,ov_menu,801D2804,224,70,127864,6780
 ov_enct/enct_801EE000,ov_enct,801EE000,35,9,20532,1128
-ov_result/result_801EA000,ov_result,801EA000,80,11,34300,1236
+ov_result/result_801EA000,ov_result,801EA000,80,14,34300,1436
 ov_name/name_801D2804,ov_name,801D2804,40,15,13944,2388
-ov_shop/shop_801D2804,ov_shop,801D2804,122,53,52236,6820
+ov_shop/shop_801D2804,ov_shop,801D2804,122,56,52236,7028
 ov_party/party_801EE000,ov_party,801EE000,14,5,16900,380
 ov_monmenu/monmenu_801EE000,ov_monmenu,801EE000,17,4,11412,404
 ov_party2/party2_801EE000,ov_party2,801EE000,14,5,16464,384
