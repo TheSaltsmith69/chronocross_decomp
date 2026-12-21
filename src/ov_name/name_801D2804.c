@@ -334,7 +334,10 @@ void func_801D5264(s16 x, s16 y, s32 a2, s32 a3, s32 a4, s32 a5, s32 col) {
     func_8004257C_h_b735(x, y, a2, a3, a4, a5, col);
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D531C);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2; } PF3_531C;
+extern PF3_531C *D_1F800014_hmname asm("D_1F800014");
+extern s16 D_801D63B8_hmname asm("D_801D63B8"); extern s16 D_801D63BA_hmname asm("D_801D63BA"); void AddPrim_hmname(void *, void *) asm("AddPrim");
+void func_801D531C(s32 x, s32 y, s32 flag, void *ot) { PF3_531C *p = D_1F800014_hmname; D_1F800014_hmname = p + 1; ((u8 *)p)[3] = 4; p->code = 0x20; p->x0 = x; p->y0 = y; p->x1 = x; p->y1 = y + 0xC; p->x2 = x + 0x17; p->y2 = y + 6; if (flag != 0) { p->r0 = D_801D63B8_hmname; p->g0 = D_801D63B8_hmname - 0x80; p->b0 = D_801D63B8_hmname - 0x80; if (D_801D63B8_hmname > 0xF0) { D_801D63BA_hmname = -1; } else if (D_801D63B8_hmname < 0x90) { D_801D63BA_hmname = 1; } D_801D63B8_hmname += D_801D63BA_hmname * 2; } else { p->r0 = 0x80; p->g0 = 0; p->b0 = 0; } AddPrim_hmname(ot, p); }
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5418);
 

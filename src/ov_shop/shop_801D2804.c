@@ -1101,7 +1101,10 @@ void func_801DDEA4(s16 x, s16 y, s32 a2, s32 a3, s32 a4, s32 a5, s32 col) {
     func_8004257C_h_b745(x, y, a2, a3, a4, a5, col);
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDF5C);
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2; } PF3_DF5C;
+extern PF3_DF5C *D_1F800014_hmDF5C asm("D_1F800014");
+extern s16 D_801DFE00_hmDF5C asm("D_801DFE00"); extern s16 D_801DFE02_hmDF5C asm("D_801DFE02"); void AddPrim_hmDF5C(void *, void *) asm("AddPrim");
+void func_801DDF5C(s32 x, s32 y, s32 flag, void *ot) { PF3_DF5C *p = D_1F800014_hmDF5C; D_1F800014_hmDF5C = p + 1; ((u8 *)p)[3] = 4; p->code = 0x20; p->x0 = x; p->y0 = y; p->x1 = x; p->y1 = y + 0xC; p->x2 = x + 0x17; p->y2 = y + 6; if (flag != 0) { p->r0 = D_801DFE00_hmDF5C; p->g0 = D_801DFE00_hmDF5C - 0x80; p->b0 = D_801DFE00_hmDF5C - 0x80; if (D_801DFE00_hmDF5C > 0xF0) { D_801DFE02_hmDF5C = -1; } else if (D_801DFE00_hmDF5C < 0x90) { D_801DFE02_hmDF5C = 1; } D_801DFE00_hmDF5C += D_801DFE02_hmDF5C * 2; } else { p->r0 = 0x80; p->g0 = 0; p->b0 = 0; } AddPrim_hmDF5C(ot, p); }
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DE058);
 

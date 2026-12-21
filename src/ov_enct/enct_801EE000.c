@@ -238,4 +238,10 @@ void func_801F2D90(void) {
 
 INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801F2E44);
 
-INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801F2F34);
+typedef struct { u32 tag; u32 code[2]; } DS_2F34;
+typedef struct { u32 tag; u32 code[5]; } DM_2F34;
+typedef struct { s16 x, y, w, h; } R_2F34;
+typedef struct { R_2F34 disp; R_2F34 screen; u8 a, b, c, d; } DE_2F34;
+extern u8 D_8006B440_hm2F34 asm("D_8006B440");
+void DrawPrim_hm2F34(void *) asm("DrawPrim"); s32 DrawSync_hm2F34(s32) asm("DrawSync"); void GetDispEnv_hm2F34(DE_2F34 *) asm("GetDispEnv"); void SetDrawMove_hm2F34(DM_2F34 *, R_2F34 *, s32, s32) asm("SetDrawMove"); s32 VSync_hm2F34(s32) asm("VSync"); void ClearImage_hm2F34(R_2F34 *, s32, s32, s32) asm("ClearImage");
+void func_801F2F34(void) { DS_2F34 a; DM_2F34 mv; R_2F34 r; DE_2F34 env; DS_2F34 b; R_2F34 c; D_8006B440_hm2F34 = 0; ((u8 *)&a)[3] = 2; a.code[0] = 0xE6000001; a.code[1] = 0; DrawPrim_hm2F34(&a); DrawSync_hm2F34(0); GetDispEnv_hm2F34(&env); r = env.disp; SetDrawMove_hm2F34(&mv, &r, 0x1C0, 0x100); DrawPrim_hm2F34(&mv); DrawSync_hm2F34(0); ((u8 *)&b)[3] = 2; b.code[0] = 0xE6000000; b.code[1] = 0; DrawPrim_hm2F34(&b); DrawSync_hm2F34(0); VSync_hm2F34(0); c.x = 0; c.y = 0; c.w = 0x280; c.h = 0xE0; ClearImage_hm2F34(&c, 0xFF, 0xFF, 0xFF); DrawSync_hm2F34(0); }
