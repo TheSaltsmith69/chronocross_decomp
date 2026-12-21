@@ -3156,7 +3156,7 @@ func_801D8044,801D8044,ov_menu/menu_801D2804,ov_menu,808,0
 func_801D836C,801D836C,ov_menu/menu_801D2804,ov_menu,572,0
 func_801D85A8,801D85A8,ov_menu/menu_801D2804,ov_menu,88,1
 func_801D8600,801D8600,ov_menu/menu_801D2804,ov_menu,388,1
-func_801D8784,801D8784,ov_menu/menu_801D2804,ov_menu,428,0
+func_801D8784,801D8784,ov_menu/menu_801D2804,ov_menu,428,1
 func_801D8930,801D8930,ov_menu/menu_801D2804,ov_menu,484,0
 func_801D8B14,801D8B14,ov_menu/menu_801D2804,ov_menu,564,0
 func_801D8D48,801D8D48,ov_menu/menu_801D2804,ov_menu,200,1
