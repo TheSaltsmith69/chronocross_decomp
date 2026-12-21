@@ -48,7 +48,8 @@ void func_801EE000(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE0C0);
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE168);
+extern s32 D_801F1800_hmE168 asm("D_801F1800"); extern s32 D_801F17F4_hmE168[] asm("D_801F17F4"); extern s32 D_801F17FC_hmE168 asm("D_801F17FC"); extern u32 D_801F1804_hmE168[][4] asm("D_801F1804"); void ClearOTag_hmE168(u32 *, s32) asm("ClearOTag");
+void func_801EE168(void) { D_801F1800_hmE168 = (D_801F1800_hmE168 + 1) & 1; D_801F17FC_hmE168 = D_801F17F4_hmE168[D_801F1800_hmE168]; ClearOTag_hmE168(D_801F1804_hmE168[D_801F1800_hmE168], 4); }
 
 extern s32 D_801F17FC_b70 asm("D_801F17FC");
 
@@ -65,7 +66,8 @@ s32 func_801EE1C8(s32 arg0) {
     return temp_v1;
 }
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE1F4);
+extern u16 D_8007E790_hmE1F4[] asm("D_8007E790"); extern u16 D_801F1824_hmE1F4[] asm("D_801F1824");
+s32 func_801EE1F4(s32 a0) { s32 i; for (i = 0; i < 9; i++) if (D_8007E790_hmE1F4[i] == a0) return 0; for (i = 0; i < 3; i++) if (D_801F1824_hmE1F4[i] == a0) return 0; return 1; }
 
 INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EE254);
 

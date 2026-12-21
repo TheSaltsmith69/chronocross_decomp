@@ -15,7 +15,8 @@ void func_801EE000(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801EE040);
+extern s32 D_8007ED6C_hmE040 asm("D_8007ED6C"); s32 func_80044DD4_hmE040(void) asm("func_80044DD4"); void func_800C3D98_hmE040(void) asm("func_800C3D98"); void func_800C3E60_hmE040(void) asm("func_800C3E60"); void SetRotMatrix_hmE040(s32) asm("SetRotMatrix"); void SetTransMatrix_hmE040(s32) asm("SetTransMatrix");
+void func_801EE040(void) { while (func_80044DD4_hmE040()) { func_800C3D98_hmE040(); SetRotMatrix_hmE040(D_8007ED6C_hmE040); SetTransMatrix_hmE040(D_8007ED6C_hmE040); func_800C3E60_hmE040(); } }
 
 void func_801EE0A0(void) {
     func_800C3D98();
