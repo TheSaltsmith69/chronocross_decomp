@@ -228,7 +228,7 @@ game/unk_80049F90,game,80049F90,68,68,4624,4624
 lib/libspu/s_stsa,lib,8004B1A0,1,1,96,96
 lib/libspu/s_stm,lib,8004B200,1,1,48,48
 lib/unk_8004B230,lib,8004B230,12,9,1716,816
-lib/libapi/counter,lib,8004B8E4,5,0,368,0
+lib/libapi/counter,lib,8004B8E4,5,2,368,100
 lib/libspu/s_m_init,lib,8004BA54,1,1,96,96
 lib/libspu/s_si,lib,8004BAB4,1,0,320,0
 lib/libspu/s_sic,lib,8004BBF4,1,1,64,64
@@ -249,7 +249,7 @@ lib/libspu/s_grmt,lib,80051F14,1,1,16,16
 game/unk_80051F24,game,80051F24,128,120,17692,12332
 lib/libspu/s_sia,lib,80056440,1,1,64,64
 lib/libgte/cmb_07,lib,80056480,1,0,176,0
-blob_8008EBEC,game,8008EBEC,286,172,74340,12852
+blob_8008EBEC,game,8008EBEC,286,173,74340,12980
 ov_field/libpress,ov_field,800A39B4,19,15,2800,1536
 ov_field/field_800A39B4,ov_field,800A44A4,763,637,245888,102300
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,20,27552,3052
@@ -266,12 +266,12 @@ ov_party2/party2_801EE000,ov_party2,801EE000,14,5,16464,384
 ov_playinit/playinit_801EE000,ov_playinit,801EE000,3,0,1272,0
 ov_miyatest/miyatest_800A330C,ov_miyatest,800A330C,10,4,2076,80
 ov_eff_11boru/11boru_801C5E04,effects,801C5E04,13,7,10148,3592
-ov_eff_14bar/14bar_801C5E04,effects,801C5E04,8,4,1232,504
+ov_eff_14bar/14bar_801C5E04,effects,801C5E04,8,5,1232,536
 ov_eff_155slot/155slot_801C5E04,effects,801C5E04,7,2,1716,368
 ov_eff_19helf/19helf_801C5E04,effects,801C5E04,6,3,1380,88
 ov_eff_22torune/22torune_801C5E04,effects,801C5E04,13,7,5280,2464
 ov_eff_25upli/25upli_801C5E04,effects,801C5E04,14,7,10068,2568
-ov_eff_27earth/27earth_801C5E04,effects,801C5E04,9,4,1144,292
+ov_eff_27earth/27earth_801C5E04,effects,801C5E04,9,5,1144,312
 ov_eff_2boll/2boll_801C5E04,effects,801C5E04,17,4,10084,1708
 ov_eff_38super/38super_801C5E04,effects,801C5E04,7,4,2184,264
 ov_eff_3mix/3mix_801C5E04,effects,801C5E04,6,4,2208,632
@@ -350,7 +350,7 @@ ov_eff_tekken/tekken_801C5E04,effects,801C5E04,17,8,7272,2552
 ov_eff_tfleaf/tfleaf_801C5E04,effects,801C5E04,6,3,2080,236
 ov_eff_tgfrog/tgfrog_801C5E04,effects,801C5E04,6,4,2192,404
 ov_eff_tgolem/tgolem_801C5E04,effects,801C5E04,6,5,1840,412
-ov_eff_theend/theend_801C5E04,effects,801C5E04,18,6,8096,1192
+ov_eff_theend/theend_801C5E04,effects,801C5E04,18,7,8096,1376
 ov_eff_tumaru/tumaru_801C5E04,effects,801C5E04,26,15,21052,7328
 ov_eff_tunico/tunico_801C5E04,effects,801C5E04,8,6,2720,664
 ov_eff_unico/unico_801C5E04,effects,801C5E04,6,5,992,460

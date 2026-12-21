@@ -86,7 +86,7 @@ order,seconds,addr,name,category,file,bytes,matched
 85,8.90,8004BAB4,SpuSetIRQ,lib,lib/libspu/s_si,320,0
 86,8.91,8004BBF4,SpuSetIRQCallback,lib,lib/libspu/s_sic,64,1
 87,8.92,8004B8E4,SetRCnt,lib,lib/libapi/counter,156,0
-88,8.93,8004B9B8,func_8004B9B8,lib,lib/libapi/counter,48,0
+88,8.93,8004B9B8,func_8004B9B8,lib,lib/libapi/counter,48,1
 89,8.94,8002569C,InitGeom,lib,lib/libgte/msc00,136,0
 90,8.95,80027804,_patch_gte,lib,lib/libgte/patchgte,172,0
 91,8.96,800228E4,FlushCache,lib,lib/libapi/c68,16,0

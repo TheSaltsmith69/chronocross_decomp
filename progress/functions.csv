@@ -1020,8 +1020,8 @@ func_8004B750,8004B750,lib/unk_8004B230,lib,240,1
 func_8004B840,8004B840,lib/unk_8004B230,lib,164,1
 SetRCnt,8004B8E4,lib/libapi/counter,lib,156,0
 GetRCnt,8004B980,lib/libapi/counter,lib,56,0
-func_8004B9B8,8004B9B8,lib/libapi/counter,lib,48,0
-func_8004B9E8,8004B9E8,lib/libapi/counter,lib,52,0
+func_8004B9B8,8004B9B8,lib/libapi/counter,lib,48,1
+func_8004B9E8,8004B9E8,lib/libapi/counter,lib,52,1
 ResetRCnt,8004BA1C,lib/libapi/counter,lib,56,0
 SpuInitMalloc,8004BA54,lib/libspu/s_m_init,lib,96,1
 SpuSetIRQ,8004BAB4,lib/libspu/s_si,lib,320,0
@@ -1323,7 +1323,7 @@ func_80090B78,80090B78,blob_8008EBEC,game,164,1
 func_80090C1C,80090C1C,blob_8008EBEC,game,164,1
 func_80090CC0,80090CC0,blob_8008EBEC,game,164,1
 func_80090D64,80090D64,blob_8008EBEC,game,96,1
-func_80090DC4,80090DC4,blob_8008EBEC,game,128,0
+func_80090DC4,80090DC4,blob_8008EBEC,game,128,1
 func_80090E44,80090E44,blob_8008EBEC,game,40,1
 func_80090E6C,80090E6C,blob_8008EBEC,game,528,0
 func_8009107C,8009107C,blob_8008EBEC,game,632,0
@@ -3680,7 +3680,7 @@ func_801C6004,801C6004,ov_eff_14bar/14bar_801C5E04,effects,208,1
 func_801C60D4,801C60D4,ov_eff_14bar/14bar_801C5E04,effects,60,1
 func_801C6110,801C6110,ov_eff_14bar/14bar_801C5E04,effects,224,0
 func_801C61F0,801C61F0,ov_eff_14bar/14bar_801C5E04,effects,160,0
-func_801C6290,801C6290,ov_eff_14bar/14bar_801C5E04,effects,32,0
+func_801C6290,801C6290,ov_eff_14bar/14bar_801C5E04,effects,32,1
 func_801C62B0,801C62B0,ov_eff_14bar/14bar_801C5E04,effects,36,1
 func_801C5E04,801C5E04,ov_eff_155slot/155slot_801C5E04,effects,256,1
 func_801C5F04,801C5F04,ov_eff_155slot/155slot_801C5E04,effects,484,0
@@ -3729,7 +3729,7 @@ func_801C6000,801C6000,ov_eff_27earth/27earth_801C5E04,effects,212,0
 func_801C60D4,801C60D4,ov_eff_27earth/27earth_801C5E04,effects,84,1
 func_801C6128,801C6128,ov_eff_27earth/27earth_801C5E04,effects,48,1
 func_801C6158,801C6158,ov_eff_27earth/27earth_801C5E04,effects,264,0
-func_801C6260,801C6260,ov_eff_27earth/27earth_801C5E04,effects,20,0
+func_801C6260,801C6260,ov_eff_27earth/27earth_801C5E04,effects,20,1
 func_801C6274,801C6274,ov_eff_27earth/27earth_801C5E04,effects,8,1
 func_801C5E04,801C5E04,ov_eff_2boll/2boll_801C5E04,effects,152,1
 func_801C5E9C,801C5E9C,ov_eff_2boll/2boll_801C5E04,effects,320,0
@@ -4576,7 +4576,7 @@ func_801C66AC,801C66AC,ov_eff_theend/theend_801C5E04,effects,340,0
 func_801C6800,801C6800,ov_eff_theend/theend_801C5E04,effects,384,0
 func_801C6980,801C6980,ov_eff_theend/theend_801C5E04,effects,36,0
 func_801C69A4,801C69A4,ov_eff_theend/theend_801C5E04,effects,128,1
-func_801C6A24,801C6A24,ov_eff_theend/theend_801C5E04,effects,184,0
+func_801C6A24,801C6A24,ov_eff_theend/theend_801C5E04,effects,184,1
 func_801C6ADC,801C6ADC,ov_eff_theend/theend_801C5E04,effects,888,0
 func_801C6E54,801C6E54,ov_eff_theend/theend_801C5E04,effects,932,0
 func_801C71F8,801C71F8,ov_eff_theend/theend_801C5E04,effects,1160,0
