@@ -10,9 +10,126 @@ void func_801C6010(s32 arg0, u8 *arg1)
   *func_8003C630_b13_b17(4, func_801C6610_b13_1C604C_b17) = *((u16 *) (arg1 + 4));
 }
 
-INCLUDE_ASM("asm/ov_eff_darkfeit/nonmatchings/darkfeit_801C5E04", func_801C604C);
+typedef struct { s16 x, y, w, h; } Rect_h5FDC_h604C;
+typedef struct { Rect_h5FDC_h604C disp, screen; u8 isinter, isrgb24, pad0, pad1; } DispEnv_h5FDC_h604C;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; s16 x3, y3; u8 u3, v3; u16 pad2; } FT4_h5FDC_h604C;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } F4_h5FDC_h604C;
+typedef struct { u8 t[3]; u8 len; u32 code[2]; } Stp_h5FDC_h604C;
+extern s32 D_8007EE0C_h604C asm("D_8007EE0C");
+extern u16 D_1F800010_h604C asm("D_1F800010");
+extern u8 *D_1F800014_h604C asm("D_1F800014");
+void GetDispEnv_h5FDC_h604C(DispEnv_h5FDC_h604C *) asm("GetDispEnv");
+void func_80033F20_h604C(s16 *) asm("func_80033F20");
+void func_80011574_h604C(void *) asm("func_80011574");
+void func_80011554_h604C(void *) asm("func_80011554");
+s32 GetTPage_h5FDC_h604C(s32, s32, s32, s32) asm("GetTPage");
+void AddPrim_h5FDC_h604C(s32, void *) asm("AddPrim");
+void SetDrawMove_h5FDC_h604C(void *, Rect_h5FDC_h604C *, s32, s32) asm("SetDrawMove");
+void func_801C604C(s16 *a0) {
+    DispEnv_h5FDC_h604C env;
+    Rect_h5FDC_h604C rc;
+    FT4_h5FDC_h604C *p;
+    F4_h5FDC_h604C *f;
+    void *m;
+    s32 ot;
+    s32 i;
 
-INCLUDE_ASM("asm/ov_eff_darkfeit/nonmatchings/darkfeit_801C5E04", func_801C62B8);
+    ot = D_8007EE0C_h604C;
+    GetDispEnv_h5FDC_h604C(&env);
+    a0[0] -= D_1F800010_h604C;
+    if (a0[0] < 0) {
+        func_80033F20_h604C(a0);
+        return;
+    }
+    for (i = 4; i >= 0; i--) {
+        p = (FT4_h5FDC_h604C *)D_1F800014_h604C;
+        D_1F800014_h604C += sizeof(FT4_h5FDC_h604C);
+        func_80011574_h604C(p);
+        p->r0 = 0x80;
+        p->g0 = 0x80;
+        p->b0 = 0x80;
+        p->code |= 2;
+        p->u0 = 0;
+        p->v0 = 0;
+        p->u1 = 64;
+        p->v1 = 0;
+        p->u2 = 0;
+        p->v2 = env.disp.h;
+        p->u3 = 64;
+        p->v3 = env.disp.h;
+        p->x0 = i * 64;
+        p->y0 = 0;
+        p->x1 = i * 64 + 64;
+        p->y1 = 0;
+        p->x2 = i * 64;
+        p->y2 = env.disp.h;
+        p->x3 = i * 64 + 64;
+        p->y3 = env.disp.h;
+        p->tpage = GetTPage_h5FDC_h604C(2, 2, 0x1C0, 0x100);
+        AddPrim_h5FDC_h604C(ot, p);
+        f = (F4_h5FDC_h604C *)D_1F800014_h604C;
+        D_1F800014_h604C += sizeof(F4_h5FDC_h604C);
+        func_80011554_h604C(f);
+        f->r0 = 0xFF;
+        f->g0 = 0xFF;
+        f->b0 = 0xFF;
+        f->x0 = i * 64;
+        f->y0 = 0;
+        f->x1 = i * 64 + 64;
+        f->y1 = 0;
+        f->x2 = i * 64;
+        f->y2 = env.disp.h;
+        f->x3 = i * 64 + 64;
+        f->y3 = env.disp.h;
+        AddPrim_h5FDC_h604C(ot, f);
+        {
+            Stp_h5FDC_h604C *s = (Stp_h5FDC_h604C *)D_1F800014_h604C;
+            D_1F800014_h604C += sizeof(Stp_h5FDC_h604C);
+            s->len = 2;
+            s->code[0] = 0xE6000000;
+            s->code[1] = 0;
+            AddPrim_h5FDC_h604C(ot, s);
+        }
+        rc = env.disp;
+        rc.w = 64;
+        rc.x += i * 64;
+        m = D_1F800014_h604C;
+        D_1F800014_h604C += 0x18;
+        SetDrawMove_h5FDC_h604C(m, &rc, 0x1C0, 0x100);
+        AddPrim_h5FDC_h604C(ot, m);
+        {
+            Stp_h5FDC_h604C *s = (Stp_h5FDC_h604C *)D_1F800014_h604C;
+            D_1F800014_h604C += sizeof(Stp_h5FDC_h604C);
+            s->len = 2;
+            s->code[0] = 0xE6000001;
+            s->code[1] = 0;
+            AddPrim_h5FDC_h604C(ot, s);
+        }
+    }
+}
+
+typedef struct { u8 pad[0x7E]; u16 x7E; } T62B8_h62B8;
+typedef struct { s16 x0, x2, x4, x6; s16 x8, xA; T62B8_h62B8 **xC; s16 x10; } S62B8_h62B8;
+extern s16 D_1F800010_h62B8 asm("D_1F800010");
+extern void func_80033F20_h62B8() asm("func_80033F20");
+extern void func_80096888_h62B8() asm("func_80096888");
+extern void func_80094140_h62B8() asm("func_80094140");
+extern void func_80094318_h62B8() asm("func_80094318");
+extern void func_801C6B30_h62B8() asm("func_801C6B30");
+void func_801C62B8(S62B8_h62B8 *a0) {
+    T62B8_h62B8 *q = *a0->xC;
+    s32 s;
+    a0->x0 += D_1F800010_h62B8;
+    if (a0->x2 < a0->x0) {
+        func_80033F20_h62B8(a0);
+    } else {
+        s = a0->x4 * a0->x0 / a0->x2;
+        func_80096888_h62B8(q);
+        func_80094140_h62B8(q);
+        func_80094318_h62B8(q);
+        func_801C6B30_h62B8(q, s + a0->x6, a0->x6, a0->x8, a0->xA, a0->x10);
+    }
+}
 
 typedef struct { s16 x, y, w, h; } Rect_e3;
 extern u8 D_801C8C40_e3[] asm("D_801C8C40");

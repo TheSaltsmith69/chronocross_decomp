@@ -63,7 +63,18 @@ INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3024);
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3134);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3278);
+extern s32 D_801D63E0_h3278[] asm("D_801D63E0");
+void func_801D3278(void) {
+    s32 i;
+    for (i = 5; i >= 0; i--) {
+        if (D_801D63E0_h3278[i] != 0) {
+            if (D_801D63E0_h3278[i] != 0x20) {
+                break;
+            }
+            D_801D63E0_h3278[i] = 0;
+        }
+    }
+}
 
 extern u8 D_801D6400_hmname[] asm("D_801D6400"); extern s32 D_801D63E0_hmname[] asm("D_801D63E0"); extern volatile s32 D_801D61B0_hmname asm("D_801D61B0"); extern s32 D_801D6230_hmname asm("D_801D6230");
 void func_801D2848_hmname(u8 *, u8 *) asm("func_801D2848"); s32 func_801D4588_hmname(u8 *, s32) asm("func_801D4588"); s32 DrawSync_hmname(s32) asm("DrawSync");

@@ -26,7 +26,26 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
 
 INCLUDE_ASM("asm/ov_eff_icerance/nonmatchings/icerance_801C5E04", func_801C5E9C);
 
-INCLUDE_ASM("asm/ov_eff_icerance/nonmatchings/icerance_801C5E04", func_801C5F28);
+typedef struct { u8 pad[0x14]; s32 x14; } S5F28_h5F28;
+extern u8 D_801C5FD8_h5F28[] asm("D_801C5FD8");
+extern void func_80029C68_h5F28() asm("func_80029C68");
+extern void func_8002E5B8_h5F28() asm("func_8002E5B8");
+extern void func_801C5E9C_h5F28() asm("func_801C5E9C");
+extern s32 func_80041F0C_h5F28() asm("func_80041F0C");
+extern S5F28_h5F28 *func_80041F6C_h5F28() asm("func_80041F6C");
+extern u16 *func_80030814_h5F28() asm("func_80030814");
+void func_801C5F28(void) {
+    u32 fp;
+    u16 *r;
+    func_80029C68_h5F28(D_801C5FD8_h5F28);
+    func_8002E5B8_h5F28();
+    fp = (u32)func_801C5E9C_h5F28;
+    r = func_80030814_h5F28(func_80041F6C_h5F28(func_80041F0C_h5F28(0xA, 0x31))->x14, 0x48);
+    if (r != 0) {
+        r[2] = fp;
+        r[3] = fp >> 16;
+    }
+}
 
 void func_801C5F94(void) {
 }

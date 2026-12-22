@@ -81,9 +81,55 @@ void func_801C60D4(void) {
     func_8002E5B8_b73();
 }
 
-INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C6110);
+typedef struct { u8 pad[8]; u32 x8; } T6110_h6110;
+typedef struct { u8 pad[0x1C]; T6110_h6110 *x1C; } S6110_h6110;
+extern s32 D_801C6394_h6110 asm("D_801C6394");
+extern s32 D_801C6354_h6110 asm("D_801C6354");
+extern s32 D_801C6358_h6110 asm("D_801C6358");
+extern s32 D_801C635C_h6110 asm("D_801C635C");
+extern s32 D_801C6360_h6110 asm("D_801C6360");
+extern s32 func_8004208C_h6110() asm("func_8004208C");
+extern S6110_h6110 *func_8003BD34_h6110() asm("func_8003BD34");
+extern void func_8003B12C_h6110() asm("func_8003B12C");
+extern void func_801C6004_h6110() asm("func_801C6004");
+void func_801C6110(s16 *a0) {
+    s32 pad[4];
+    s32 i;
+    S6110_h6110 *p;
+    D_801C6394_h6110 = 1;
+    D_801C6354_h6110 = a0[4];
+    D_801C6358_h6110 = a0[5];
+    D_801C635C_h6110 = a0[6];
+    D_801C6360_h6110 = a0[7];
+    i = 0;
+    while ((i = func_8004208C_h6110(i, 0xA, 0x7261656E)) != 0) {
+        p = 0;
+        while ((p = func_8003BD34_h6110(p, i)) != 0) {
+            if ((p->x1C->x8 & 0x3F) == 0xE) {
+                func_8003B12C_h6110(p, func_801C6004_h6110);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C61F0);
+typedef struct { u8 pad[8]; u32 x8; } T61F0_h61F0;
+typedef struct { u8 pad[0x1C]; T61F0_h61F0 *x1C; } S61F0_h61F0;
+extern s32 D_801C6394_h61F0 asm("D_801C6394");
+extern s32 func_8004208C_h61F0() asm("func_8004208C");
+extern u8 D_80039038_h61F0[] asm("D_80039038");
+extern S61F0_h61F0 *func_8003BD34_h61F0() asm("func_8003BD34");
+extern void func_8003B12C_h61F0() asm("func_8003B12C");
+void func_801C61F0(void) {
+    s32 i = 0;
+    S61F0_h61F0 *p;
+    D_801C6394_h61F0 = 0;
+    while ((i = func_8004208C_h61F0(i, 0xA, 0x7261656E)) != 0) {
+        p = func_8003BD34_h61F0(0, i);
+        if (p != 0 && (p->x1C->x8 & 0x3F) == 0xE) {
+            func_8003B12C_h61F0(p, D_80039038_h61F0);
+        }
+    }
+}
 
 extern s32 D_801C6300_c asm("D_801C6300"); extern s16 D_1F800010_c asm("D_1F800010");
 void func_801C6290(void) { D_801C6300_c += D_1F800010_c; }

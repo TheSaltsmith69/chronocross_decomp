@@ -36,11 +36,91 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C5ECC);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mtx_h5ECC;
+typedef struct {
+    s32 y;
+    s32 a;
+    s32 x;
+    s32 e, b, c, d;
+    u8 pad[0x3FC - 0x1C];
+} Part_h5ECC;
+s32 *func_8003099C_h5ECC(s32) asm("func_8003099C");
+void func_80094140_h5ECC(s32) asm("func_80094140");
+void func_80094318_h5ECC(s32) asm("func_80094318");
+void func_8009789C_h5ECC(s32, s32, Mtx_h5ECC *) asm("func_8009789C");
+void func_801C6DE8_h5ECC(s32, Mtx_h5ECC *) asm("func_801C6DE8");
+extern s32 D_801C79C0_h5ECC asm("D_801C79C0");
+extern s32 *D_801C79C4_h5ECC asm("D_801C79C4");
+extern Part_h5ECC D_801C7A08_h5ECC[] asm("D_801C7A08");
+extern s32 D_801CC9B8_h5ECC[] asm("D_801CC9B8");
+/* Set up the particle group named by the effect's slot: record its count, fetch the
+ * camera, build the group matrix, then reset and place each of its particles. */
+void func_801C5ECC(u8 *eff) {
+    Mtx_h5ECC m;
+    s32 slot;
+    s32 cam;
+    s32 *p;
+    s32 i;
+
+    slot = *(s16 *)(eff + 8);
+    D_801CC9B8_h5ECC[slot] = D_801C79C0_h5ECC;
+    p = func_8003099C_h5ECC(0);
+    cam = *p;
+    D_801C79C4_h5ECC = p;
+    func_80094140_h5ECC(cam);
+    func_80094318_h5ECC(cam);
+    func_8009789C_h5ECC(cam, D_801C7A08_h5ECC[slot].y, &m);
+    for (i = 0; i < D_801CC9B8_h5ECC[slot]; i++) {
+        Part_h5ECC *pt = &D_801C7A08_h5ECC[slot * 6 + i];
+        pt->a = 0;
+        pt->x = *(s16 *)(eff + 4);
+        pt->b = 0;
+        pt->c = 0;
+        pt->d = 0;
+        pt->y = *(s16 *)(eff + 0xC);
+        func_801C6DE8_h5ECC(slot * 6 + i, &m);
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C6004);
 
-INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C6144);
+typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O6144_h6144;
+extern O6144_h6144 *D_801C79C4_h6144 asm("D_801C79C4");
+extern O6144_h6144 *func_8003099C_h6144() asm("func_8003099C");
+extern O6144_h6144 *func_800309D0_h6144() asm("func_800309D0");
+extern s32 D_801C7914_h6144 asm("D_801C7914");
+extern s32 D_801C7998_h6144 asm("D_801C7998");
+extern s32 D_801C79A8_h6144[] asm("D_801C79A8");
+extern s32 D_801C79C0_h6144 asm("D_801C79C0");
+extern s32 D_801CC9B8_h6144[] asm("D_801CC9B8");
+extern u8 D_801C78CC_h6144[] asm("D_801C78CC");
+extern void func_80029C68_h6144() asm("func_80029C68");
+extern void func_8002E5B8_h6144() asm("func_8002E5B8");
+extern void func_8009B0D8_h6144() asm("func_8009B0D8");
+extern void func_801C750C_h6144() asm("func_801C750C");
+void func_801C6144(void) {
+    s32 i;
+    O6144_h6144 *p, *q;
+    D_801C7914_h6144 = 0;
+    p = func_8003099C_h6144(0);
+    D_801C79C4_h6144 = p;
+    D_801C7998_h6144 = p->x0;
+    i = 0;
+    while ((D_801C79C4_h6144 = func_800309D0_h6144(i)) != 0) {
+        D_801C79A8_h6144[i] = D_801C79C4_h6144->x0;
+        i++;
+    }
+    D_801C79C0_h6144 = i;
+    for (i = 0x13; i >= 0; i--) {
+        D_801CC9B8_h6144[i] = 0;
+    }
+    func_80029C68_h6144(D_801C78CC_h6144);
+    func_8002E5B8_h6144();
+    q = func_8003099C_h6144(0);
+    D_801C79C4_h6144 = q;
+    q->xC = 0x80;
+    func_8009B0D8_h6144(q->x0, 0x80, q->x1A);
+}
 
 void func_801C622C(u8 *arg0)
 {

@@ -1883,7 +1883,27 @@ s32 func_800B3860(u8 *a0) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B3914);
+typedef struct { u8 b[32]; } T3914_h3914;
+typedef struct { u8 pad[0x10]; s16 x10, x12, x14, x16; } S3914_h3914;
+extern T3914_h3914 D_8007E9E8_h3914[] asm("D_8007E9E8");
+extern s16 D_1F800010_h3914 asm("D_1F800010");
+extern void func_8002BB1C_h3914() asm("func_8002BB1C");
+extern void func_8009CA60_h3914() asm("func_8009CA60");
+void func_800B3914(S3914_h3914 *a0) {
+    s16 d;
+    s32 m;
+    func_8002BB1C_h3914(&D_8007E9E8_h3914[a0->x10], 0, a0->x12);
+    d = a0->x14;
+    if (a0->x14 > D_1F800010_h3914) {
+        d = D_1F800010_h3914;
+    }
+    m = a0->x16 * d;
+    a0->x12 += m;
+    a0->x14 -= D_1F800010_h3914;
+    if (a0->x14 <= 0) {
+        func_8009CA60_h3914(a0);
+    }
+}
 
 void func_800B3914();
 s32 func_800B39B4(u8 *a0) {

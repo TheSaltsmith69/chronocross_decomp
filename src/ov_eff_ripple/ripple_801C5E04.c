@@ -81,13 +81,232 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A0C);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A14);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C5EF8);
+const s32 D_801C8A18 = 0;
+typedef struct { u16 type; u16 arg; s32 data; } Cmd_h5EF8;
+typedef struct {
+    s32 *list;
+    u8 *work;
+    u8 pad[0x1E];
+    u16 h;
+} Obj_h5EF8;
+extern u16 D_801C8A18_h5EF8 asm("D_801C8A18");
+extern s32 D_801C8A1C_h5EF8 asm("D_801C8A1C");
+extern s32 D_801C8A20_h5EF8 asm("D_801C8A20");
+extern s32 D_801C8A24_h5EF8 asm("D_801C8A24");
+void func_801C62F0_h5EF8(u8 *, s32, s32, s32) asm("func_801C62F0");
+void func_801C65A4_h5EF8(u8 *, s32, s32, s32) asm("func_801C65A4");
+void func_801C68E0_h5EF8(u8 *, s32, s32, s32) asm("func_801C68E0");
+void func_801C6B9C_h5EF8(u8 *, s32, s32, s32) asm("func_801C6B9C");
+/* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
+ * drawn by their handlers with the object's work area and ctx->+8. */
+void func_801C5EF8(Obj_h5EF8 *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+    Cmd_h5EF8 *c;
+    u8 *work;
+    s32 n;
+    u8 unused[8];
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C6038);
+    c = (Cmd_h5EF8 *)obj->list;
+    D_801C8A1C_h5EF8 = arg3;
+    D_801C8A24_h5EF8 = arg2;
+    D_801C8A18_h5EF8 = obj->h;
+    D_801C8A20_h5EF8 = arg4;
+    work = obj->work;
+    n = *(s32 *)c;
+    c = (Cmd_h5EF8 *)((s32 *)c + 1);
+    for (; n != 0; c++, n--) {
+        switch (c->type) {
+        case 0x24:
+            func_801C62F0_h5EF8(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x2C:
+            func_801C65A4_h5EF8(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x34:
+            func_801C68E0_h5EF8(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x3C:
+            func_801C6B9C_h5EF8(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C62F0);
+typedef struct { s16 vx, vy, vz, pad; } SV_h5FEC_h6038;
+extern s32 D_801C8A24_h6038 asm("D_801C8A24");
+void func_801C6038(s32 a0, s32 a1, SV_h5FEC_h6038 *a2, u8 *a3, u8 *a4, u8 *a5) {
+    s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
+    s32 dx, dy, x, z, uv;
+    u8 u, v;
+    u16 v2;
+    s32 mode = D_801C8A24_h6038;
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C65A4);
+    a0 <<= 10;
+    a1 <<= 10;
+    x = a2->vx - a0;
+    z = a1 - a2->vz;
+    if (x == 0) {
+        dx = 0;
+    } else {
+        dx = (x << 12) >> 10;
+    }
+    if (z == 0) {
+        dy = 0;
+    } else {
+        dy = (z << 12) >> 10;
+    }
+    u0 = (((a3[0+8] - a3[0]) * dy) >> 12) + a3[0];
+    v0 = (((a3[1+8] - a3[1]) * dy) >> 12) + a3[1];
+    u1 = (((a3[4+6] - a3[4]) * dy) >> 12) + a3[4];
+    v1 = (((a3[5+6] - a3[5]) * dy) >> 12) + a3[5];
+    r0 = (((a3[12+8] - a3[12]) * dy) >> 12) + a3[12];
+    g0 = (((a3[13+8] - a3[13]) * dy) >> 12) + a3[13];
+    b0 = (((a3[14+8] - a3[14]) * dy) >> 12) + a3[14];
+    r1 = (((a3[16+8] - a3[16]) * dy) >> 12) + a3[16];
+    g1 = (((a3[17+8] - a3[17]) * dy) >> 12) + a3[17];
+    b1 = (((a3[18+8] - a3[18]) * dy) >> 12) + a3[18];
+    switch (mode) {
+    case 1:
+        a5[0] = (((r1 - r0) * dx) >> 12) + r0;
+        a5[1] = (((g1 - g0) * dx) >> 12) + g0;
+        a5[2] = (((b1 - b0) * dx) >> 12) + b0;
+        break;
+    case 2:
+        if (a5[0] == 0x80 && a5[1] == 0x80 && a5[2] == 0x80) {
+            a5[0] = (((r1 - r0) * dx) >> 12) + r0;
+            a5[1] = (((g1 - g0) * dx) >> 12) + g0;
+            a5[2] = (((b1 - b0) * dx) >> 12) + b0;
+        }
+        break;
+    }
+    u = (((u1 - u0) * dx) >> 12) + u0;
+    v = (((v1 - v0) * dx) >> 12) + v0;
+    v2 = v;
+    v2 <<= 8;
+    v2 |= u;
+    *(u16 *)a4 = v2;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_h62F0;
+typedef struct {
+    s32 f0;
+    u8 uv0[2];
+    u16 clut;
+    u8 uv1[2];
+    u16 tpage;
+    u8 uv2[2];
+    u16 i2;
+    u16 i0;
+    u16 i1;
+} Tri_h62F0;
+typedef struct {
+    u16 f0;
+    u16 clut;
+    u16 f4;
+    u16 tpage;
+    u8 pad[0x14];
+} Cell_h62F0;
+extern s32 D_801C8A1C_h62F0 asm("D_801C8A1C");
+extern s32 D_801C8A20_h62F0 asm("D_801C8A20");
+void func_801C6038_h62F0(s32, s32, SVec_h62F0 *, Cell_h62F0 *, u8 *, Tri_h62F0 *) asm("func_801C6038");
+/* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
+   sets up its three corners and texture page from that cell. */
+void func_801C62F0(SVec_h62F0 *verts, u16 count, Tri_h62F0 *tri, Cell_h62F0 *grid) {
+    SVec_h62F0 v[3];
+    u8 unused[0x30];
+    s32 ox = D_801C8A1C_h62F0;
+    s32 oz = D_801C8A20_h62F0;
+    s32 cx, cz;
+    Cell_h62F0 *cell;
+    s32 n;
+
+    for (n = count; n != 0; n--) {
+        v[0] = verts[tri->i0];
+        v[1] = verts[tri->i1];
+        v[2] = verts[tri->i2];
+        v[0].vx += 0x1400;
+        v[0].vz -= 0x1400;
+        v[1].vx += 0x1400;
+        v[1].vz -= 0x1400;
+        v[2].vx += 0x1400;
+        v[2].vz -= 0x1400;
+        v[0].vx += ox;
+        v[0].vz += oz;
+        v[1].vx += ox;
+        v[1].vz += oz;
+        v[2].vx += ox;
+        v[2].vz += oz;
+        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cx + -cz * 10];
+        func_801C6038_h62F0(cx, cz, &v[0], cell, tri->uv0, tri);
+        func_801C6038_h62F0(cx, cz, &v[1], cell, tri->uv1, tri);
+        func_801C6038_h62F0(cx, cz, &v[2], cell, tri->uv2, tri);
+        tri->clut = cell->clut;
+        tri->tpage = cell->tpage;
+        tri++;
+    }
+}
+
+extern s32 D_801C8A1C_h65A4 asm("D_801C8A1C");
+extern s32 D_801C8A20_h65A4 asm("D_801C8A20");
+typedef struct { s16 vx, vy, vz, pad; } SVec_h65A4;
+typedef struct {
+    u8 pad0[6];
+    u16 a;
+    u8 pad8[2];
+    u16 b;
+    u8 padC[4];
+    u16 idx[4];
+} Quad_h65A4;
+extern s32 D_801C8A1C_h65A4 asm("D_801C8A1C");
+extern s32 D_801C8A20_h65A4 asm("D_801C8A20");
+void func_801C6038_h65A4(s32, s32, SVec_h65A4 *, u8 *, u8 *, Quad_h65A4 *) asm("func_801C6038");
+/* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
+ * cell of their centre and draw each corner against that cell. */
+void func_801C65A4(SVec_h65A4 *verts, u16 count, Quad_h65A4 *q, u8 *grid) {
+    SVec_h65A4 v[4];
+    u8 unused[48];
+    s32 ox;
+    s32 oz;
+    s32 cx;
+    s32 cz;
+    u8 *cell;
+    s32 n;
+
+    ox = D_801C8A1C_h65A4;
+    oz = D_801C8A20_h65A4;
+    for (n = count; n != 0; n--, q++) {
+        v[0] = verts[q->idx[0]];
+        v[1] = verts[q->idx[1]];
+        v[2] = verts[q->idx[2]];
+        v[3] = verts[q->idx[3]];
+        v[0].vx += 0x1400;
+        v[0].vz -= 0x1400;
+        v[1].vx += 0x1400;
+        v[1].vz -= 0x1400;
+        v[2].vx += 0x1400;
+        v[2].vz -= 0x1400;
+        v[3].vx += 0x1400;
+        v[3].vz -= 0x1400;
+        v[0].vx += ox;
+        v[0].vz += oz;
+        v[1].vx += ox;
+        v[1].vz += oz;
+        v[2].vx += ox;
+        v[2].vz += oz;
+        v[3].vx += ox;
+        v[3].vz += oz;
+        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = grid + (cx + -cz * 10) * 28;
+        func_801C6038_h65A4(cx, cz, &v[0], cell, (u8 *)q + 4, q);
+        func_801C6038_h65A4(cx, cz, &v[1], cell, (u8 *)q + 8, q);
+        func_801C6038_h65A4(cx, cz, &v[2], cell, (u8 *)q + 0xC, q);
+        func_801C6038_h65A4(cx, cz, &v[3], cell, (u8 *)q + 0xE, q);
+        q->a = *(u16 *)(cell + 2);
+        q->b = *(u16 *)(cell + 6);
+    }
+}
 
 /* near-twin of func_801C6884 (0 immediates changed) */
 typedef struct { s16 vx, vy, vz, pad; } SVec_b6;
@@ -275,7 +494,34 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A98);
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7268);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C74CC);
+typedef struct { s16 x, y, z, w; } H74CC_h74CC;
+typedef struct { s32 x, y, z; } V74CC_h74CC;
+typedef struct { u8 pad[0xA6]; s16 xA6; } S74CC_h74CC;
+extern S74CC_h74CC **D_801C8A30_h74CC asm("D_801C8A30");
+extern S74CC_h74CC **func_8003099C_h74CC() asm("func_8003099C");
+extern H74CC_h74CC D_801C8A88_h74CC asm("D_801C8A88");
+extern H74CC_h74CC D_801C8A90_h74CC asm("D_801C8A90");
+extern V74CC_h74CC D_801C8A98_h74CC asm("D_801C8A98");
+extern s32 func_80025044_h74CC() asm("func_80025044");
+extern s32 func_80025114_h74CC() asm("func_80025114");
+void func_801C74CC(void) {
+    S74CC_h74CC **p = func_8003099C_h74CC(0);
+    s32 a;
+    D_801C8A30_h74CC = p;
+    if (p != 0) {
+        a = (*p)->xA6;
+        func_80025044_h74CC(a);
+        func_80025114_h74CC(a);
+        func_80025114_h74CC(a);
+        func_80025044_h74CC(a);
+        D_801C8A88_h74CC.x = 0;
+        D_801C8A88_h74CC.y = 0;
+        D_801C8A90_h74CC = D_801C8A88_h74CC;
+    }
+    D_801C8A98_h74CC.x = 0;
+    D_801C8A98_h74CC.y = -0x800;
+    D_801C8A98_h74CC.z = 0;
+}
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AB8);
 
@@ -349,7 +595,31 @@ void func_801C82DC(void) {
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C82EC);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C8474);
+typedef struct { s16 x, y, w, h; } R8474_h8474;
+typedef struct { R8474_h8474 disp, screen; u8 pad[4]; } E8474_h8474;
+typedef struct { u8 t[3]; u8 len; u32 c[2]; } P8474_h8474;
+extern u8 *D_1F800014_h8474 asm("D_1F800014");
+extern void GetDispEnv_h8474() asm("GetDispEnv");
+extern void SetDrawMove_h8474() asm("SetDrawMove");
+extern void AddPrim_h8474() asm("AddPrim");
+void func_801C8474(u32 *a0) {
+    R8474_h8474 r;
+    E8474_h8474 env;
+    u8 *p;
+    P8474_h8474 *q;
+    GetDispEnv_h8474(&env);
+    p = D_1F800014_h8474;
+    r = env.disp;
+    D_1F800014_h8474 = p + 0x18;
+    SetDrawMove_h8474(p, &r, 0x1C0, 0x100);
+    AddPrim_h8474(a0, p);
+    q = (P8474_h8474 *)D_1F800014_h8474;
+    D_1F800014_h8474 = (u8 *)(q + 1);
+    q->len = 2;
+    q->c[0] = 0xE6000001;
+    q->c[1] = 0;
+    AddPrim_h8474(a0 + 1, q);
+}
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C8528);
 

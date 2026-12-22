@@ -25,15 +25,138 @@ void func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(u16 *)(p + 6) = arg4;
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6580);
+typedef struct { u8 r, g, b, a; } C2C334_h6580;
+extern C2C334_h6580 D_801CA8DC_h6580 asm("D_801CA8DC");
+extern u8 D_801CA8E0_h6580 asm("D_801CA8E0");
+void f_2C1C8_h6580(void *) asm("func_801C63E4");
+u8 *f_3BE00_h6580(u8 *, void (*)(void *)) asm("func_8003BE00");
+u8 *f_2E284_h6580(s32, s32, s32, s32, s32) asm("func_801C6518");
+void f_33F20_h6580(void *) asm("func_80033F20");
+void func_801C6580(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *p = NULL;
+again:
+    while ((p = f_3BE00_h6580(p, f_2C1C8_h6580)) != NULL) {
+        if (*(u32 *)p & 1) {
+            f_33F20_h6580(p);
+            goto again;
+        }
+    }
+    if (D_801CA8DC_h6580.r == arg0 && D_801CA8DC_h6580.g == arg1 && D_801CA8DC_h6580.b == arg2 &&
+        (D_801CA8E0_h6580 == arg3 || arg3 == -1)) {
+        return;
+    }
+    p = f_2E284_h6580(arg0, arg1, arg2, arg3, arg4);
+    *(u32 *)p |= 1;
+    *(C2C334_h6580 *)(p + 8) = D_801CA8DC_h6580;
+    if (arg3 != -1) {
+        D_801CA8E0_h6580 = arg3;
+    }
+    f_2C1C8_h6580(p);
+}
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C66C4);
+typedef struct { s16 x, y, w, h; } Rect_h66C4;
+extern u16 D_1F800010_h66C4 asm("D_1F800010");
+extern u16 D_801CA8EC_h66C4[] asm("D_801CA8EC");
+extern u16 D_801CAAEC_h66C4[] asm("D_801CAAEC");
+void func_80033F20_h66C4(s16 *) asm("func_80033F20");
+void LoadImage_h66C4(Rect_h66C4 *, u16 *) asm("LoadImage");
+#define gte_lddp_h66C4(r0) __asm__ volatile ("addu $12, %0, $0; mtc2 $12, $8" : : "r"(r0) : "$12")
+#define gte_ldlvl_h66C4(r0) __asm__ volatile ("addu $12, %0, $0; lwc2 $9, 0($12); lwc2 $10, 4($12); lwc2 $11, 8($12)" : : "r"(r0) : "$12")
+#define gte_gpf12_h66C4() __asm__ volatile ("nop; nop; gpf 1")
+#define gte_stlvl_h66C4(r0) __asm__ volatile ("addu $12, %0, $0; swc2 $9, 0($12); swc2 $10, 4($12); swc2 $11, 8($12)" : : "r"(r0) : "$12", "memory")
+/* Fades the 256-colour palette towards black as the timer runs out, then uploads it to VRAM. */
+void func_801C66C4(s16 *obj) {
+    s32 c[3];
+    Rect_h66C4 rect;
+    s32 level;
+    s16 t;
+    u16 *src;
+    u16 *dst;
+    s32 i;
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6818);
+    t = obj[0] += D_1F800010_h66C4;
+    if (obj[1] < t) {
+        level = 0;
+        func_80033F20_h66C4(obj);
+    } else {
+        level = 0x100 - (t << 8) / obj[1];
+    }
+    src = D_801CA8EC_h66C4;
+    dst = D_801CAAEC_h66C4;
+    gte_lddp_h66C4(level << 4);
+    i = 0;
+    do {
+        c[0] = *src & 0x1F;
+        c[1] = *src & 0x3E0;
+        c[2] = *src & 0x7C00;
+        gte_ldlvl_h66C4(c);
+        gte_gpf12_h66C4();
+        gte_stlvl_h66C4(c);
+        i++;
+        src++;
+        *dst++ = ((u16)c[0] & 0x1F) | ((u16)c[1] & 0x3E0) | ((u16)c[2] & 0x7C00) | 0x8000;
+    } while (i != 0x100);
+    rect.x = 0;
+    rect.y = 0xEF;
+    rect.w = 0x100;
+    rect.h = 1;
+    LoadImage_h66C4(&rect, D_801CAAEC_h66C4);
+}
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6898);
+typedef struct { s16 t, max; s32 x4; } S6818_h6818;
+extern s32 D_801CA668_h6818 asm("D_801CA668");
+extern s32 D_801CA670_h6818 asm("D_801CA670");
+extern s16 D_1F800010_h6818 asm("D_1F800010");
+extern void func_80033F20_h6818() asm("func_80033F20");
+void func_801C6818(S6818_h6818 *a0) {
+    D_801CA668_h6818 = a0->x4;
+    a0->t += D_1F800010_h6818;
+    if (a0->t > a0->max) {
+        D_801CA670_h6818 = 0x80;
+        func_80033F20_h6818(a0);
+    } else {
+        D_801CA670_h6818 = (a0->t << 7) / a0->max;
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6920);
+typedef struct { s16 t, max; s32 x4; } S6898_h6898;
+typedef struct { u8 pad[0x18]; s32 x18; } T6898_h6898;
+extern T6898_h6898 *D_801CA668_h6898 asm("D_801CA668");
+extern s32 D_801CA670_h6898 asm("D_801CA670");
+extern s16 D_1F800010_h6898 asm("D_1F800010");
+extern void func_80033F20_h6898() asm("func_80033F20");
+extern void func_80032D78_h6898() asm("func_80032D78");
+void func_801C6898(S6898_h6898 *a0) {
+    a0->t += D_1F800010_h6898;
+    if (a0->t > a0->max) {
+        D_801CA670_h6898 = 0;
+        func_80033F20_h6898(a0);
+        func_80032D78_h6898(D_801CA668_h6898->x18);
+    } else {
+        D_801CA670_h6898 = 0x80 - (a0->t << 7) / a0->max;
+    }
+}
+
+typedef struct { s16 t, max; s32 x4; } S6920_h6920;
+typedef struct { u8 pad[0x18]; s32 x18; } T6920_h6920;
+extern T6920_h6920 *D_801CA668_h6920 asm("D_801CA668");
+extern T6920_h6920 *D_8006B210_h6920 asm("D_8006B210");
+extern s32 D_801CA66C_h6920 asm("D_801CA66C");
+extern s16 D_1F800010_h6920 asm("D_1F800010");
+extern void func_80033F20_h6920() asm("func_80033F20");
+extern void func_80032D78_h6920() asm("func_80032D78");
+void func_801C6920(S6920_h6920 *a0) {
+    a0->t += D_1F800010_h6920;
+    if (a0->t > a0->max) {
+        D_801CA66C_h6920 = 0xFF;
+        func_80033F20_h6920(a0);
+        if (D_801CA668_h6920 != 0 && D_8006B210_h6920 != D_801CA668_h6920) {
+            func_80032D78_h6920(D_8006B210_h6920->x18);
+        }
+    } else {
+        D_801CA66C_h6920 = (a0->t * 255) / a0->max;
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C69C0);
 

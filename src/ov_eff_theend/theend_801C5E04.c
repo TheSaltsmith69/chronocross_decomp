@@ -87,7 +87,14 @@ INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C66AC);
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6800);
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C6980);
+extern s32 D_801C7E70_h6980 asm("D_801C7E70");
+extern s32 D_801C7E68_h6980 asm("D_801C7E68");
+s32 func_801C6980(void) {
+    s32 r = D_801C7E70_h6980;
+    D_801C7E68_h6980++;
+    D_801C7E70_h6980 = r + 0x50;
+    return r;
+}
 
 void *func_8003D8F4_b0(s32, s32, s32) asm("func_8003D8F4");
 void func_801C6A24_b0(s32) asm("func_801C6A24");

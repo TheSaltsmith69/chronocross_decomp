@@ -2,15 +2,254 @@
 
 INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C5E04);
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C64B4);
+typedef struct { u8 pad[0x94]; s32 x94; s32 x98; s16 x9C, x9E; } S64B4_h64B4;
+extern S64B4_h64B4 *D_801C7FF4_h64B4 asm("D_801C7FF4");
+extern s32 D_801C8008_h64B4 asm("D_801C8008");
+extern s16 D_1F800010_h64B4 asm("D_1F800010");
+extern void func_80033F20_h64B4() asm("func_80033F20");
+void func_801C64B4(s16 *a0) {
+    s32 s;
+    if (a0[1] != 0) {
+        s = (a0[0] << 12) / a0[1];
+    }
+    a0[0] += D_1F800010_h64B4;
+    if (a0[1] < a0[0]) {
+        s = 0x1000;
+        func_80033F20_h64B4(a0);
+    }
+    if (D_801C7FF4_h64B4 != 0) {
+        D_801C7FF4_h64B4->x98 = D_801C8008_h64B4;
+        D_801C7FF4_h64B4->x9E = 0;
+        D_801C7FF4_h64B4->x9C = s;
+        D_801C7FF4_h64B4->x94 |= 2;
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C655C);
+typedef struct { u16 type; u16 arg; s32 data; } Cmd_h655C;
+typedef struct {
+    s32 *list;
+    u8 *work;
+    u8 pad[0x1E];
+    u16 h;
+} Obj_h655C;
+extern u16 D_801C800C_h655C asm("D_801C800C");
+extern s32 D_801C8010_h655C asm("D_801C8010");
+extern s32 D_801C8014_h655C asm("D_801C8014");
+extern s32 D_801C8018_h655C asm("D_801C8018");
+void func_801C6954_h655C(u8 *, s32, s32, s32) asm("func_801C6954");
+void func_801C6C08_h655C(u8 *, s32, s32, s32) asm("func_801C6C08");
+void func_801C6F44_h655C(u8 *, s32, s32, s32) asm("func_801C6F44");
+void func_801C7200_h655C(u8 *, s32, s32, s32) asm("func_801C7200");
+/* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
+ * drawn by their handlers with the object's work area and ctx->+8. */
+void func_801C655C(Obj_h655C *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+    Cmd_h655C *c;
+    u8 *work;
+    s32 n;
+    u8 unused[8];
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C669C);
+    c = (Cmd_h655C *)obj->list;
+    D_801C8010_h655C = arg3;
+    D_801C8018_h655C = arg2;
+    D_801C800C_h655C = obj->h;
+    D_801C8014_h655C = arg4;
+    work = obj->work;
+    n = *(s32 *)c;
+    c = (Cmd_h655C *)((s32 *)c + 1);
+    for (; n != 0; c++, n--) {
+        switch (c->type) {
+        case 0x24:
+            func_801C6954_h655C(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x2C:
+            func_801C6C08_h655C(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x34:
+            func_801C6F44_h655C(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        case 0x3C:
+            func_801C7200_h655C(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C6954);
+typedef struct { s16 vx, vy, vz, pad; } SV_h5FEC_h669C;
+extern s32 D_801C8018_h669C asm("D_801C8018");
+void func_801C669C(s32 a0, s32 a1, SV_h5FEC_h669C *a2, u8 *a3, u8 *a4, u8 *a5) {
+    s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
+    s32 dx, dy, x, z, uv;
+    u8 u, v;
+    u16 v2;
+    s32 mode = D_801C8018_h669C;
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C6C08);
+    a0 <<= 10;
+    a1 <<= 10;
+    x = a2->vx - a0;
+    z = a1 - a2->vz;
+    if (x == 0) {
+        dx = 0;
+    } else {
+        dx = (x << 12) >> 10;
+    }
+    if (z == 0) {
+        dy = 0;
+    } else {
+        dy = (z << 12) >> 10;
+    }
+    u0 = (((a3[0+8] - a3[0]) * dy) >> 12) + a3[0];
+    v0 = (((a3[1+8] - a3[1]) * dy) >> 12) + a3[1];
+    u1 = (((a3[4+6] - a3[4]) * dy) >> 12) + a3[4];
+    v1 = (((a3[5+6] - a3[5]) * dy) >> 12) + a3[5];
+    r0 = (((a3[12+8] - a3[12]) * dy) >> 12) + a3[12];
+    g0 = (((a3[13+8] - a3[13]) * dy) >> 12) + a3[13];
+    b0 = (((a3[14+8] - a3[14]) * dy) >> 12) + a3[14];
+    r1 = (((a3[16+8] - a3[16]) * dy) >> 12) + a3[16];
+    g1 = (((a3[17+8] - a3[17]) * dy) >> 12) + a3[17];
+    b1 = (((a3[18+8] - a3[18]) * dy) >> 12) + a3[18];
+    switch (mode) {
+    case 1:
+        a5[0] = (((r1 - r0) * dx) >> 12) + r0;
+        a5[1] = (((g1 - g0) * dx) >> 12) + g0;
+        a5[2] = (((b1 - b0) * dx) >> 12) + b0;
+        break;
+    case 2:
+        if (a5[0] == 0x80 && a5[1] == 0x80 && a5[2] == 0x80) {
+            a5[0] = (((r1 - r0) * dx) >> 12) + r0;
+            a5[1] = (((g1 - g0) * dx) >> 12) + g0;
+            a5[2] = (((b1 - b0) * dx) >> 12) + b0;
+        }
+        break;
+    }
+    u = (((u1 - u0) * dx) >> 12) + u0;
+    v = (((v1 - v0) * dx) >> 12) + v0;
+    v2 = v;
+    v2 <<= 8;
+    v2 |= u;
+    *(u16 *)a4 = v2;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_h6954;
+typedef struct {
+    s32 f0;
+    u8 uv0[2];
+    u16 clut;
+    u8 uv1[2];
+    u16 tpage;
+    u8 uv2[2];
+    u16 i2;
+    u16 i0;
+    u16 i1;
+} Tri_h6954;
+typedef struct {
+    u16 f0;
+    u16 clut;
+    u16 f4;
+    u16 tpage;
+    u8 pad[0x14];
+} Cell_h6954;
+extern s32 D_801C8010_h6954 asm("D_801C8010");
+extern s32 D_801C8014_h6954 asm("D_801C8014");
+void func_801C669C_h6954(s32, s32, SVec_h6954 *, Cell_h6954 *, u8 *, Tri_h6954 *) asm("func_801C669C");
+/* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
+   sets up its three corners and texture page from that cell. */
+void func_801C6954(SVec_h6954 *verts, u16 count, Tri_h6954 *tri, Cell_h6954 *grid) {
+    SVec_h6954 v[3];
+    u8 unused[0x30];
+    s32 ox = D_801C8010_h6954;
+    s32 oz = D_801C8014_h6954;
+    s32 cx, cz;
+    Cell_h6954 *cell;
+    s32 n;
+
+    for (n = count; n != 0; n--) {
+        v[0] = verts[tri->i0];
+        v[1] = verts[tri->i1];
+        v[2] = verts[tri->i2];
+        v[0].vx += 0x1400;
+        v[0].vz -= 0x1400;
+        v[1].vx += 0x1400;
+        v[1].vz -= 0x1400;
+        v[2].vx += 0x1400;
+        v[2].vz -= 0x1400;
+        v[0].vx += ox;
+        v[0].vz += oz;
+        v[1].vx += ox;
+        v[1].vz += oz;
+        v[2].vx += ox;
+        v[2].vz += oz;
+        cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
+        cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
+        cell = &grid[cx + -cz * 10];
+        func_801C669C_h6954(cx, cz, &v[0], cell, tri->uv0, tri);
+        func_801C669C_h6954(cx, cz, &v[1], cell, tri->uv1, tri);
+        func_801C669C_h6954(cx, cz, &v[2], cell, tri->uv2, tri);
+        tri->clut = cell->clut;
+        tri->tpage = cell->tpage;
+        tri++;
+    }
+}
+
+extern s32 D_801C8010_h6C08 asm("D_801C8010");
+extern s32 D_801C8014_h6C08 asm("D_801C8014");
+typedef struct { s16 vx, vy, vz, pad; } SVec_h6C08;
+typedef struct {
+    u8 pad0[6];
+    u16 a;
+    u8 pad8[2];
+    u16 b;
+    u8 padC[4];
+    u16 idx[4];
+} Quad_h6C08;
+extern s32 D_801C8010_h6C08 asm("D_801C8010");
+extern s32 D_801C8014_h6C08 asm("D_801C8014");
+void func_801C669C_h6C08(s32, s32, SVec_h6C08 *, u8 *, u8 *, Quad_h6C08 *) asm("func_801C669C");
+/* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
+ * cell of their centre and draw each corner against that cell. */
+void func_801C6C08(SVec_h6C08 *verts, u16 count, Quad_h6C08 *q, u8 *grid) {
+    SVec_h6C08 v[4];
+    u8 unused[48];
+    s32 ox;
+    s32 oz;
+    s32 cx;
+    s32 cz;
+    u8 *cell;
+    s32 n;
+
+    ox = D_801C8010_h6C08;
+    oz = D_801C8014_h6C08;
+    for (n = count; n != 0; n--, q++) {
+        v[0] = verts[q->idx[0]];
+        v[1] = verts[q->idx[1]];
+        v[2] = verts[q->idx[2]];
+        v[3] = verts[q->idx[3]];
+        v[0].vx += 0x1400;
+        v[0].vz -= 0x1400;
+        v[1].vx += 0x1400;
+        v[1].vz -= 0x1400;
+        v[2].vx += 0x1400;
+        v[2].vz -= 0x1400;
+        v[3].vx += 0x1400;
+        v[3].vz -= 0x1400;
+        v[0].vx += ox;
+        v[0].vz += oz;
+        v[1].vx += ox;
+        v[1].vz += oz;
+        v[2].vx += ox;
+        v[2].vz += oz;
+        v[3].vx += ox;
+        v[3].vz += oz;
+        cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
+        cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
+        cell = grid + (cx + -cz * 10) * 28;
+        func_801C669C_h6C08(cx, cz, &v[0], cell, (u8 *)q + 4, q);
+        func_801C669C_h6C08(cx, cz, &v[1], cell, (u8 *)q + 8, q);
+        func_801C669C_h6C08(cx, cz, &v[2], cell, (u8 *)q + 0xC, q);
+        func_801C669C_h6C08(cx, cz, &v[3], cell, (u8 *)q + 0xE, q);
+        q->a = *(u16 *)(cell + 2);
+        q->b = *(u16 *)(cell + 6);
+    }
+}
 
 /* near-twin of func_801C6884 (0 immediates changed) */
 typedef struct { s16 vx, vy, vz, pad; } SVec_b6;
@@ -149,7 +388,64 @@ INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C764C);
 
 INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7848);
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7B7C);
+typedef struct {
+    s16 t;
+    s16 dur;
+    s16 pad4[2];
+    s16 ang;
+    s16 angVel;
+    s16 angAcc;
+    s16 padE;
+    s32 accel;
+    s32 vel;
+    s32 radius;
+    s16 cx;
+    s16 pad1E;
+    s16 cz;
+    s16 pad22;
+    s16 rot[3];
+    s16 pad2A;
+    u8 **model;
+} Orbit_h7B7C;
+void func_80033F20_h7B7C(Orbit_h7B7C *) asm("func_80033F20");
+s32 rcos_h7B7C(s32) asm("func_80025114");
+s32 rsin_h7B7C(s32) asm("func_80025044");
+extern s16 D_1F800010_h7B7C asm("D_1F800010");
+/* Orbit task: shrink the radius over the task's lifetime, spin and sink the model for
+ * each elapsed tick, then place it on the circle around (cx, cz).
+ * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
+void func_801C7B7C(Orbit_h7B7C *o) {
+    u8 *m;
+    s32 r;
+    s32 i;
+    s16 n;
+
+    if (D_1F800010_h7B7C != 0) {
+        m = *o->model;
+        if (o->dur != 0) {
+            r = o->radius - o->radius * o->t / o->dur;
+        }
+        o->t += D_1F800010_h7B7C;
+        if (o->dur < o->t) {
+            r = 0;
+            func_80033F20_h7B7C(o);
+        }
+        n = D_1F800010_h7B7C;
+        for (i = 0; i != n; i++) {
+            o->ang += o->angVel >> 4;
+            o->angVel += o->angAcc;
+            *(s32 *)(m + 0x88) -= o->vel << 6;
+            o->vel += o->accel;
+            *(s16 *)(m + 0xA4) += o->rot[0];
+            *(s16 *)(m + 0xA6) += o->rot[1];
+            *(s16 *)(m + 0xA8) += o->rot[2];
+        }
+        *(s32 *)(m + 0x84) = r * rcos_h7B7C(o->ang);
+        *(s32 *)(m + 0x84) += o->cx << 12;
+        *(s32 *)(m + 0x8C) = r * rsin_h7B7C(o->ang);
+        *(s32 *)(m + 0x8C) += o->cz << 12;
+    }
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SVEC_l;
 extern void *D_801C7F10_l asm("D_801C7F10");

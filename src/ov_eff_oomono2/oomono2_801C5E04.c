@@ -222,7 +222,28 @@ void func_801C6A90(Part_m3 *parts, s32 arg1, s32 grav, Vec_m3 *origin) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C6BB0);
+typedef struct { s16 x, y, z, pad; } Vec_h6BB0;
+typedef struct { Vec_h6BB0 p; Vec_h6BB0 v; } Part_h6BB0;
+extern s16 D_1F800010_h6BB0 asm("D_1F800010");
+extern Vec_h6BB0 D_801CCE34_h6BB0 asm("D_801CCE34");
+void func_801C6810_h6BB0(Part_h6BB0 *, s32, s32) asm("func_801C6810");
+/* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
+void func_801C6BB0(Part_h6BB0 *parts, s32 arg1, s32 grav, Vec_h6BB0 *origin) {
+    Vec_h6BB0 d;
+    s32 i;
+
+    d.x = D_801CCE34_h6BB0.x - origin->x;
+    d.y = D_801CCE34_h6BB0.y - origin->y;
+    d.z = D_801CCE34_h6BB0.z - origin->z;
+    parts->p = *origin;
+    for (i = 1; i < 0x3B; i++) {
+        parts[i].p.y += grav * D_1F800010_h6BB0;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C6810_h6BB0(parts, arg1, i);
+    }
+}
 
 /* near-twin of func_801C6864 (0 immediates changed) */
 typedef struct { s16 x, y, z, pad; } Vec_t;

@@ -34,7 +34,20 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
 
 INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C5EB4);
 
-INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C5FE8);
+extern s32 *D_801C68B4_h5FE8 asm("D_801C68B4");
+extern u8 D_801C686C_h5FE8[] asm("D_801C686C");
+extern s32 *func_8003099C_h5FE8() asm("func_8003099C");
+extern void func_800961A4_h5FE8() asm("func_800961A4");
+extern void func_80029C68_h5FE8() asm("func_80029C68");
+extern void func_8002E5B8_h5FE8() asm("func_8002E5B8");
+void func_801C5FE8(void) {
+    s32 *p = func_8003099C_h5FE8(0);
+    s32 q = *p;
+    D_801C68B4_h5FE8 = p;
+    func_800961A4_h5FE8(q, 1);
+    func_80029C68_h5FE8(D_801C686C_h5FE8);
+    func_8002E5B8_h5FE8();
+}
 
 INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C6030);
 

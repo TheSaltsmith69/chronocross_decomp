@@ -1057,7 +1057,39 @@ void func_801DDB38(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_801DDA04_b12(arg0, arg1, arg2, arg3, 0x808080);
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DDB60);
+void func_8004257C_hDB60(s16, s16, s32, s32, s32, s32, s32) asm("func_8004257C");
+extern s32 D_801DFDFC_hDB60 asm("D_801DFDFC");
+extern s32 D_801DFE30_hDB60 asm("D_801DFE30");
+void func_801DDB60(s32 x, s32 y, u8 *s, s32 col, s32 arg4) {
+    u8 *p;
+    s32 c;
+    s32 glyph;
+
+    *(u8 *)&col = *(u8 *)&col * D_801DFDFC_hDB60 / 128;
+    p = (u8 *)&col;
+    p[1] = p[1] * D_801DFDFC_hDB60 / 128;
+    p[2] = p[2] * D_801DFDFC_hDB60 / 128;
+    c = *s;
+    if (c != 0) {
+        do {
+            if ((u32)(c - '0') < 11 || c == ',') {
+                if ((u8)c == '0') {
+                    glyph = 0;
+                } else if ((u8)c == ':') {
+                    glyph = 14;
+                } else if ((u8)c == ',') {
+                    glyph = 11;
+                } else {
+                    glyph = *s - '0';
+                }
+                func_8004257C_hDB60(x, y, D_801DFE30_hDB60, glyph + 0x15, arg4, 0, col);
+            }
+            s++;
+            c = *s;
+            x += 8;
+        } while (c != 0);
+    }
+}
 
 s32 func_801DDB60_b4(s32, s32, s32, s32, s32) asm("func_801DDB60");
 

@@ -400,9 +400,103 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008FC00);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008FD74);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008FEE8);
+typedef struct { s16 vx, vy, vz, pad; } SVec_hFEE8;
+typedef struct { u8 pad[4]; s32 i01; s32 i23; } Quad_hFEE8;
+typedef struct { u16 unk0; u16 count; Quad_hFEE8 *quads; } Mesh_hFEE8;
+extern s32 D_800A1200_hFEE8 asm("D_800A1200");
+void VectorNormalSS_hFEE8(SVec_hFEE8 *, SVec_hFEE8 *) asm("VectorNormalSS");
+/* Quad version of func_8008F918: adds each face normal to its four vertex normals and renormalises. */
+void func_8008FEE8(Mesh_hFEE8 *mesh, SVec_hFEE8 *faceNormals, u32 vertNormals) {
+    s32 cursor;
+    s32 n;
+    Quad_hFEE8 *quad;
+    s32 w0;
+    s32 w1;
+    SVec_hFEE8 *a;
+    SVec_hFEE8 *b;
+    SVec_hFEE8 *c;
+    SVec_hFEE8 *d;
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800900B0);
+    cursor = D_800A1200_hFEE8;
+    n = mesh->count;
+    quad = mesh->quads;
+    while (--n != -1) {
+        w0 = quad->i01;
+        w1 = quad->i23;
+        quad++;
+        a = (SVec_hFEE8 *)((w0 & 0xFFFF) * 8 + vertNormals);
+        b = (SVec_hFEE8 *)((w0 >> 16) * 8 + vertNormals);
+        c = (SVec_hFEE8 *)((w1 & 0xFFFF) * 8 + vertNormals);
+        d = (SVec_hFEE8 *)((w1 >> 16) * 8 + vertNormals);
+        a->vx += faceNormals[cursor].vx;
+        a->vy += faceNormals[cursor].vy;
+        a->vz += faceNormals[cursor].vz;
+        b->vx += faceNormals[cursor].vx;
+        b->vy += faceNormals[cursor].vy;
+        b->vz += faceNormals[cursor].vz;
+        c->vx += faceNormals[cursor].vx;
+        c->vy += faceNormals[cursor].vy;
+        c->vz += faceNormals[cursor].vz;
+        d->vx += faceNormals[cursor].vx;
+        d->vy += faceNormals[cursor].vy;
+        d->vz += faceNormals[cursor].vz;
+        cursor++;
+        VectorNormalSS_hFEE8(a, a);
+        VectorNormalSS_hFEE8(b, b);
+        VectorNormalSS_hFEE8(c, c);
+        VectorNormalSS_hFEE8(d, d);
+    }
+    D_800A1200_hFEE8 = cursor;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SVec_h00B0;
+typedef struct { u8 pad[0x10]; s32 i01; s32 i23; } Quad_h00B0;
+typedef struct { u16 unk0; u16 count; Quad_h00B0 *quads; } Mesh_h00B0;
+extern s32 D_800A1200_h00B0 asm("D_800A1200");
+void VectorNormalSS_h00B0(SVec_h00B0 *, SVec_h00B0 *) asm("VectorNormalSS");
+/* Quad version of func_8008F918: adds each face normal to its four vertex normals and renormalises. */
+void func_800900B0(Mesh_h00B0 *mesh, SVec_h00B0 *faceNormals, u32 vertNormals) {
+    s32 cursor;
+    s32 n;
+    Quad_h00B0 *quad;
+    s32 w0;
+    s32 w1;
+    SVec_h00B0 *a;
+    SVec_h00B0 *b;
+    SVec_h00B0 *c;
+    SVec_h00B0 *d;
+
+    cursor = D_800A1200_h00B0;
+    n = mesh->count;
+    quad = mesh->quads;
+    while (--n != -1) {
+        w0 = quad->i01;
+        w1 = quad->i23;
+        quad++;
+        a = (SVec_h00B0 *)((w0 & 0xFFFF) * 8 + vertNormals);
+        b = (SVec_h00B0 *)((w0 >> 16) * 8 + vertNormals);
+        c = (SVec_h00B0 *)((w1 & 0xFFFF) * 8 + vertNormals);
+        d = (SVec_h00B0 *)((w1 >> 16) * 8 + vertNormals);
+        a->vx += faceNormals[cursor].vx;
+        a->vy += faceNormals[cursor].vy;
+        a->vz += faceNormals[cursor].vz;
+        b->vx += faceNormals[cursor].vx;
+        b->vy += faceNormals[cursor].vy;
+        b->vz += faceNormals[cursor].vz;
+        c->vx += faceNormals[cursor].vx;
+        c->vy += faceNormals[cursor].vy;
+        c->vz += faceNormals[cursor].vz;
+        d->vx += faceNormals[cursor].vx;
+        d->vy += faceNormals[cursor].vy;
+        d->vz += faceNormals[cursor].vz;
+        cursor++;
+        VectorNormalSS_h00B0(a, a);
+        VectorNormalSS_h00B0(b, b);
+        VectorNormalSS_h00B0(c, c);
+        VectorNormalSS_h00B0(d, d);
+    }
+    D_800A1200_h00B0 = cursor;
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SVec_n5;
 typedef struct { u8 pad[0x10]; s32 i01; s32 i23; } Quad_n5;
@@ -454,7 +548,54 @@ void func_80090278(Mesh_n5 *mesh, SVec_n5 *faceNormals, u32 vertNormals) {
     D_800A1200_n5 = cursor;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090440);
+typedef struct { s16 vx, vy, vz, pad; } SVec_h0440;
+typedef struct { u8 pad[0x1C]; s32 i01; s32 i23; } Quad_h0440;
+typedef struct { u16 unk0; u16 count; Quad_h0440 *quads; } Mesh_h0440;
+extern s32 D_800A1200_h0440 asm("D_800A1200");
+void VectorNormalSS_h0440(SVec_h0440 *, SVec_h0440 *) asm("VectorNormalSS");
+/* Quad version of func_8008F918: adds each face normal to its four vertex normals and renormalises. */
+void func_80090440(Mesh_h0440 *mesh, SVec_h0440 *faceNormals, u32 vertNormals) {
+    s32 cursor;
+    s32 n;
+    Quad_h0440 *quad;
+    s32 w0;
+    s32 w1;
+    SVec_h0440 *a;
+    SVec_h0440 *b;
+    SVec_h0440 *c;
+    SVec_h0440 *d;
+
+    cursor = D_800A1200_h0440;
+    n = mesh->count;
+    quad = mesh->quads;
+    while (--n != -1) {
+        w0 = quad->i01;
+        w1 = quad->i23;
+        quad++;
+        a = (SVec_h0440 *)((w0 & 0xFFFF) * 8 + vertNormals);
+        b = (SVec_h0440 *)((w0 >> 16) * 8 + vertNormals);
+        c = (SVec_h0440 *)((w1 & 0xFFFF) * 8 + vertNormals);
+        d = (SVec_h0440 *)((w1 >> 16) * 8 + vertNormals);
+        a->vx += faceNormals[cursor].vx;
+        a->vy += faceNormals[cursor].vy;
+        a->vz += faceNormals[cursor].vz;
+        b->vx += faceNormals[cursor].vx;
+        b->vy += faceNormals[cursor].vy;
+        b->vz += faceNormals[cursor].vz;
+        c->vx += faceNormals[cursor].vx;
+        c->vy += faceNormals[cursor].vy;
+        c->vz += faceNormals[cursor].vz;
+        d->vx += faceNormals[cursor].vx;
+        d->vy += faceNormals[cursor].vy;
+        d->vz += faceNormals[cursor].vz;
+        cursor++;
+        VectorNormalSS_h0440(a, a);
+        VectorNormalSS_h0440(b, b);
+        VectorNormalSS_h0440(c, c);
+        VectorNormalSS_h0440(d, d);
+    }
+    D_800A1200_h0440 = cursor;
+}
 
 s32 f3d8f4_q_b13(s32, s32, s32) asm("func_8003D8F4");
 void f29dd8_q_b13(s8 *) asm("func_80029DD8");

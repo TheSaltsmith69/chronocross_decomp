@@ -32,7 +32,26 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_muteki/nonmatchings/muteki_801C5E04", func_801C5EB4);
+typedef struct { s16 x0, x2; u16 x4, x6; s32 x8, xC, x10; } S5EB4_h5EB4;
+extern s16 D_1F800010_h5EB4 asm("D_1F800010");
+extern s32 func_80041F0C_h5EB4() asm("func_80041F0C");
+extern s32 func_80041F6C_h5EB4() asm("func_80041F6C");
+extern s32 D_8007EE0C_h5EB4 asm("D_8007EE0C");
+extern void func_801C60C0_h5EB4() asm("func_801C60C0");
+extern void func_80033F20_h5EB4() asm("func_80033F20");
+void func_801C5EB4(S5EB4_h5EB4 *a0) {
+    s32 r;
+    a0->x8 += D_1F800010_h5EB4;
+    r = func_80041F0C_h5EB4(0x15, 0x7A6E6572);
+    if (r != 0) {
+        func_801C60C0_h5EB4(func_80041F6C_h5EB4(r), a0->x0, a0->x2, D_8007EE0C_h5EB4, a0->x10);
+    }
+    a0->x0 += a0->x4 * (u16)D_1F800010_h5EB4;
+    a0->x2 += a0->x6 * (u16)D_1F800010_h5EB4;
+    if (a0->xC < a0->x8) {
+        func_80033F20_h5EB4(a0);
+    }
+}
 
 u8 *func_80033D80_b180(s32, s32 *) asm("func_80033D80");
 void func_801C5EB4_b180() asm("func_801C5EB4");

@@ -36,11 +36,90 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C5ECC);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mtx_h5ECC;
+typedef struct {
+    s32 y;
+    s32 a;
+    s32 x;
+    s32 b, c, d;
+    u8 pad[0x3F8 - 0x18];
+} Part_h5ECC;
+s32 *func_8003099C_h5ECC(s32) asm("func_8003099C");
+void func_80094140_h5ECC(s32) asm("func_80094140");
+void func_80094318_h5ECC(s32) asm("func_80094318");
+void func_8009789C_h5ECC(s32, s32, Mtx_h5ECC *) asm("func_8009789C");
+void func_801C739C_h5ECC(s32, Mtx_h5ECC *) asm("func_801C739C");
+extern s32 *D_801C79E8_h5ECC asm("D_801C79E8");
+extern Part_h5ECC D_801C7A1C_h5ECC[] asm("D_801C7A1C");
+extern s32 D_801CC97C_h5ECC[] asm("D_801CC97C");
+/* Set up the particle group named by the effect's slot: record its count, fetch the
+ * camera, build the group matrix, then reset and place each of its particles. */
+void func_801C5ECC(u8 *eff) {
+    Mtx_h5ECC m;
+    s32 slot;
+    s32 cam;
+    s32 *p;
+    s32 i;
+
+    slot = *(s16 *)(eff + 8);
+    D_801CC97C_h5ECC[slot] = *(s16 *)(eff + 0xA);
+    p = func_8003099C_h5ECC(0);
+    cam = *p;
+    D_801C79E8_h5ECC = p;
+    func_80094140_h5ECC(cam);
+    func_80094318_h5ECC(cam);
+    func_8009789C_h5ECC(cam, D_801C7A1C_h5ECC[slot].y, &m);
+    for (i = 0; i < D_801CC97C_h5ECC[slot]; i++) {
+        Part_h5ECC *pt = &D_801C7A1C_h5ECC[slot * 6 + i];
+        pt->a = 0;
+        pt->x = *(s16 *)(eff + 4);
+        pt->b = 0;
+        pt->c = 0;
+        pt->d = 0;
+        pt->y = *(s16 *)(eff + 0xC);
+        func_801C739C_h5ECC(slot * 6 + i, &m);
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6000);
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C62AC);
+typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O62AC_h62AC;
+extern O62AC_h62AC *D_801C79E8_h62AC asm("D_801C79E8");
+extern O62AC_h62AC *func_8003099C_h62AC() asm("func_8003099C");
+extern O62AC_h62AC *func_800309D0_h62AC() asm("func_800309D0");
+extern s32 D_801C7984_h62AC asm("D_801C7984");
+extern s32 D_801C79BC_h62AC asm("D_801C79BC");
+extern s32 D_801C79CC_h62AC[] asm("D_801C79CC");
+extern s32 D_801C79E4_h62AC asm("D_801C79E4");
+extern s32 D_801CC97C_h62AC[] asm("D_801CC97C");
+extern u8 D_801C793C_h62AC[] asm("D_801C793C");
+extern void func_80029C68_h62AC() asm("func_80029C68");
+extern void func_8002E5B8_h62AC() asm("func_8002E5B8");
+extern void func_8009B0D8_h62AC() asm("func_8009B0D8");
+extern void func_801C750C_h62AC() asm("func_801C750C");
+void func_801C62AC(void) {
+    s32 i;
+    O62AC_h62AC *p, *q;
+    D_801C7984_h62AC = 0;
+    p = func_8003099C_h62AC(0);
+    D_801C79E8_h62AC = p;
+    D_801C79BC_h62AC = p->x0;
+    i = 0;
+    while ((D_801C79E8_h62AC = func_800309D0_h62AC(i)) != 0) {
+        D_801C79CC_h62AC[i] = D_801C79E8_h62AC->x0;
+        i++;
+    }
+    D_801C79E4_h62AC = i;
+    for (i = 0x13; i >= 0; i--) {
+        D_801CC97C_h62AC[i] = 0;
+    }
+    func_80029C68_h62AC(D_801C793C_h62AC);
+    func_8002E5B8_h62AC();
+    q = func_8003099C_h62AC(0);
+    D_801C79E8_h62AC = q;
+    q->xC = 0x80;
+    func_8009B0D8_h62AC(q->x0, 0x80, q->x1A);
+}
 
 void func_801C6394(u8 *arg0)
 {
@@ -152,7 +231,28 @@ void func_801C6678(Node_m4 *nodes, s32 len, s32 i) {
     nodes[i].p.vz = b.vz + d.vz;
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C67B0);
+typedef struct { s16 x, y, z, pad; } Vec_h67B0;
+typedef struct { Vec_h67B0 p; Vec_h67B0 v; } Part_h67B0;
+extern s16 D_1F800010_h67B0 asm("D_1F800010");
+extern Vec_h67B0 D_801CCB3C_h67B0 asm("D_801CC9CC");
+void func_801C63A4_h67B0(Part_h67B0 *, s32, s32) asm("func_801C6530");
+/* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
+void func_801C67B0(Part_h67B0 *parts, s32 arg1, s32 grav, Vec_h67B0 *origin) {
+    Vec_h67B0 d;
+    s32 i;
+
+    d.x = D_801CCB3C_h67B0.x - origin->x;
+    d.y = D_801CCB3C_h67B0.y - origin->y;
+    d.z = D_801CCB3C_h67B0.z - origin->z;
+    parts->p = *origin;
+    for (i = 1; i < 0x3C; i++) {
+        parts[i].p.y += grav * D_1F800010_h67B0;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C63A4_h67B0(parts, arg1, i);
+    }
+}
 
 /* near-twin of func_801C6744 (0 immediates changed) */
 typedef struct { s16 x, y, z, pad; } Vec_m3;
@@ -240,7 +340,48 @@ void func_801C6AA8(RopePt_r6 *pts, s32 arg1, s32 gravity, SVec_r6 *anchor) {
     pts[59].pos = *anchor;
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6C94);
+typedef struct { s16 vx, vy, vz, pad; } SVec_h6C94;
+typedef struct { u16 vx, vy, vz, pad; } UVec_h6C94;
+typedef struct { SVec_h6C94 pos; UVec_h6C94 vel; } RopePt_h6C94;
+void func_801C6678_h6C94(RopePt_h6C94 *, s32, s32) asm("func_801C6678");
+extern SVec_h6C94 D_801CC9CC_h6C94 asm("D_801CC9CC");
+extern s16 D_1F800010_h6C94 asm("D_1F800010");
+/* Step the rope: integrate each point (gravity on Y), let func_801C6678 apply the
+ * link constraints, recompute velocities from the move, then pin the end point. */
+void func_801C6C94(RopePt_h6C94 *pts, s32 arg1, s32 gravity, SVec_h6C94 *anchor) {
+    SVec_h6C94 d;
+    SVec_h6C94 old;
+    RopePt_h6C94 *p;
+    s32 i;
+    s16 dt;
+    s32 dx, dy, vy, dz;
+    u16 g;
+
+    d.vx = D_801CC9CC_h6C94.vx - anchor->vx;
+    d.vy = D_801CC9CC_h6C94.vy - anchor->vy;
+    d.vz = D_801CC9CC_h6C94.vz - anchor->vz;
+    for (i = 58; i >= 0; i--) {
+        p = &pts[i];
+        old = p->pos;
+        dy = gravity * D_1F800010_h6C94;
+        g = D_1F800010_h6C94;
+        dx = p->vel.vx * g;
+        dz = p->vel.vz * g;
+        vy = p->vel.vy * g;
+        p->pos.vy += dy;
+        p->pos.vx += dx;
+        p->pos.vz += dz;
+        p->pos.vy += vy;
+        func_801C6678_h6C94(pts, arg1, i);
+        dt = D_1F800010_h6C94;
+        if (dt != 0) {
+            p->vel.vx = (p->pos.vx - old.vx) / dt >> 1;
+            p->vel.vy = (p->pos.vy - old.vy) / dt >> 1;
+            p->vel.vz = (p->pos.vz - old.vz) / dt >> 1;
+        }
+    }
+    pts[59].pos = *anchor;
+}
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C6E80);
 
@@ -269,7 +410,67 @@ void func_801C739C(s32 arg0, u8 *arg1) {
     } while (i < 0x3C);
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C73F8);
+typedef struct { s16 vx, vy, vz, pad; } SVec_h73F8;
+typedef struct { s32 vx, vy, vz, pad; } Vec_h73F8;
+typedef struct { SVec_h73F8 pos; s32 pad[2]; } Trail_h73F8;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 pad8[0x10];
+    SVec_h73F8 pos;
+    s32 vx, vy, vz;
+    s32 pad2C;
+    s32 active;
+    s32 life;
+    Trail_h73F8 trail[60];
+} Beam_h73F8;
+void func_80094140_h73F8(s32) asm("func_80094140");
+void func_80094318_h73F8(s32) asm("func_80094318");
+void func_8009789C_h73F8(s32, s32, Vec_h73F8 *) asm("func_8009789C");
+s32 SquareRoot0_h73F8(s32) asm("SquareRoot0");
+extern s32 D_801C798C_h73F8 asm("D_801C798C");
+extern s32 D_801C79BC_h73F8 asm("D_801C79BC");
+extern s32 D_801C79CC_h73F8[] asm("D_801C79CC");
+extern Beam_h73F8 D_801C7A1C_h73F8[] asm("D_801C7A1C");
+/* Launch beam `slot`: start at joint 7 of model D_801C79BC_h73F8, aim at joint 16 of the
+ * slot's model over 700 steps, fill its trail with the start point and set its life. */
+void func_801C73F8(s32 slot) {
+    SVec_h73F8 to;
+    SVec_h73F8 from;
+    u8 unused[24];
+    Vec_h73F8 v;
+    s32 dx, dy, dz;
+    s32 dist;
+    s32 i;
+
+    func_80094140_h73F8(D_801C79CC_h73F8[slot]);
+    func_80094318_h73F8(D_801C79CC_h73F8[slot]);
+    func_8009789C_h73F8(D_801C79CC_h73F8[slot], 16, &v);
+    to.vx = v.vx;
+    to.vy = v.vy;
+    to.vz = v.vz;
+    func_80094140_h73F8(D_801C79BC_h73F8);
+    func_80094318_h73F8(D_801C79BC_h73F8);
+    func_8009789C_h73F8(D_801C79BC_h73F8, 7, &v);
+    from.vx = v.vx;
+    from.vy = v.vy;
+    from.vz = v.vz;
+    D_801C7A1C_h73F8[slot].vx = ((to.vx - from.vx) << 12) / 700;
+    D_801C7A1C_h73F8[slot].vy = ((to.vy - from.vy) << 12) / 700;
+    D_801C7A1C_h73F8[slot].vz = ((to.vz - from.vz) << 12) / 700;
+    D_801C7A1C_h73F8[slot].pos = from;
+    dx = to.vx - from.vx;
+    dy = to.vy - from.vy;
+    dz = to.vz - from.vz;
+    dist = SquareRoot0_h73F8(dx * dx + dy * dy + dz * dz);
+    D_801C798C_h73F8 = dist / 120;
+    for (i = 0; i < 60; i++) {
+        D_801C7A1C_h73F8[slot].trail[i].pos = from;
+    }
+    D_801C7A1C_h73F8[slot].f4 = 0;
+    D_801C7A1C_h73F8[slot].active = 1;
+    D_801C7A1C_h73F8[slot].life = (dist - 100) / 10000;
+}
 
 INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C7680);
 

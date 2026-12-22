@@ -36,11 +36,96 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C5ECC);
+extern u16 D_801C7C48_h5ECC[] asm("D_801C7C48");
+extern s32 D_801C7BE4_h5ECC asm("D_801C7BE4");
+extern s32 D_801C7BE8_h5ECC asm("D_801C7BE8");
+extern s32 D_801C7C30_h5ECC asm("D_801C7C30");
+extern s32 rand_h5ECC() asm("rand");
+void func_801C5ECC(s16 *a0) {
+    s32 i;
+    s32 a, b;
+    u16 t;
+    D_801C7BE4_h5ECC = 0x180;
+    D_801C7BE8_h5ECC = 0;
+    D_801C7C30_h5ECC = a0[2];
+    for (i = 0xFF; i >= 0; i--) {
+        D_801C7C48_h5ECC[i] = i;
+    }
+    for (i = 0; i < 0x400; i++) {
+        a = rand_h5ECC() % 256;
+        b = rand_h5ECC() % 256;
+        t = D_801C7C48_h5ECC[a];
+        D_801C7C48_h5ECC[a] = D_801C7C48_h5ECC[b];
+        D_801C7C48_h5ECC[b] = t;
+    }
+}
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C5FB8);
+extern s32 D_801C7BE4_h5FB8 asm("D_801C7BE4");
+extern s32 D_801C7BE8_h5FB8 asm("D_801C7BE8");
+extern s32 D_801C7C30_h5FB8 asm("D_801C7C30");
+extern s32 D_801C7C34_h5FB8 asm("D_801C7C34");
+extern s32 D_801C7C38_h5FB8 asm("D_801C7C38");
+extern s32 *D_801C7BFC_h5FB8 asm("D_801C7BFC");
+extern s32 *func_800309D0_h5FB8() asm("func_800309D0");
+extern void func_80094140_h5FB8() asm("func_80094140");
+extern void func_80094318_h5FB8() asm("func_80094318");
+extern void func_8009789C_h5FB8() asm("func_8009789C");
+void func_801C5FB8(s16 *a0) {
+    s32 v[4];
+    s32 *p;
+    s32 q;
+    D_801C7BE4_h5FB8 = 0x181;
+    D_801C7BE8_h5FB8 = 0;
+    D_801C7C30_h5FB8 = a0[2];
+    p = func_800309D0_h5FB8(0);
+    q = *p;
+    D_801C7BFC_h5FB8 = p;
+    func_80094140_h5FB8(q);
+    func_80094318_h5FB8(q);
+    func_8009789C_h5FB8(q, 0xE, v);
+    D_801C7C34_h5FB8 = v[1];
+    D_801C7C38_h5FB8 = (-v[1] << 12) / D_801C7C30_h5FB8;
+}
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6058);
+typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O6058_h6058;
+typedef struct { u8 pad[0x84]; s32 x, y, z; } S6058_h6058;
+typedef struct { s16 x, y, z, w; } H6058_h6058;
+extern O6058_h6058 *D_801C7BFC_h6058 asm("D_801C7BFC");
+extern O6058_h6058 *func_8003099C_h6058() asm("func_8003099C");
+extern S6058_h6058 *D_801C7BF8_h6058 asm("D_801C7BF8");
+extern O6058_h6058 *func_800309D0_h6058() asm("func_800309D0");
+extern s32 D_801C7BD4_h6058 asm("D_801C7BD4");
+extern H6058_h6058 D_801C7C10_h6058 asm("D_801C7C10");
+extern u8 D_801C7B8C_h6058[] asm("D_801C7B8C");
+extern void func_80094140_h6058() asm("func_80094140");
+extern void func_80094318_h6058() asm("func_80094318");
+extern void func_8009789C_h6058() asm("func_8009789C");
+extern void func_80029C68_h6058() asm("func_80029C68");
+extern void func_8002E5B8_h6058() asm("func_8002E5B8");
+extern void func_8009B0D8_h6058() asm("func_8009B0D8");
+void func_801C6058(void) {
+    s32 v[4];
+    O6058_h6058 *p;
+    S6058_h6058 *s;
+    O6058_h6058 *q;
+    D_801C7BD4_h6058 = 0;
+    p = func_800309D0_h6058(0);
+    D_801C7BFC_h6058 = p;
+    D_801C7BF8_h6058 = (S6058_h6058 *)p->x0;
+    func_80094140_h6058(D_801C7BF8_h6058);
+    func_80094318_h6058(D_801C7BF8_h6058);
+    func_8009789C_h6058(D_801C7BF8_h6058, 9, v);
+    s = D_801C7BF8_h6058;
+    D_801C7C10_h6058.x = s->x >> 12;
+    D_801C7C10_h6058.y = s->y >> 12;
+    D_801C7C10_h6058.z = s->z >> 12;
+    func_80029C68_h6058(D_801C7B8C_h6058);
+    func_8002E5B8_h6058();
+    q = func_8003099C_h6058(0);
+    D_801C7BFC_h6058 = q;
+    q->xC = 0x80;
+    func_8009B0D8_h6058(q->x0, 0x80, q->x1A);
+}
 
 typedef struct { s16 x, y, w, h; } RECT_r;
 void AddPrim_r(void *, void *) asm("AddPrim");
@@ -125,12 +210,277 @@ void func_801C6774(s32 arg0, s32 arg1) {
     func_801C688C_b1(arg0, arg1);
 }
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C688C);
+typedef struct { u8 r, g, b, cd; } Col_h688C;
+typedef struct {
+    s32 **model;
+    u8 pad4[0x28];
+    u8 r, g, b, pad2f;
+    u8 pad30[4];
+    Col_h688C cols[16];
+    u16 tpage;
+    u16 clut;
+    u8 pad78[6];
+    u16 flags;
+} Obj_h688C;
+extern s32 D_800A123C_h688C asm("D_800A123C");
+extern s32 D_800A1240_h688C asm("D_800A1240");
+extern s32 D_801C7E50_h688C asm("D_801C7E50");
+extern s32 D_801CB0A8_h688C asm("D_801CB0A8");
+extern u16 D_801C7C08_h688C asm("D_801C7C08");
+extern u16 D_801C7C0A_h688C asm("D_801C7C0A");
+extern Col_h688C D_801C7E48_h688C asm("D_801C7E48");
+void func_8009583C_h688C(Obj_h688C *, s32, void *) asm("func_8009583C");
+void func_801C6B50_h688C(s32, s32, s32, s32) asm("func_801C6B50");
+void func_801C7284_h688C(s32, s32, s32, s32) asm("func_801C7284");
+/* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
+   then runs its primitive list (0x24 and 0x2C primitives). */
+void func_801C688C(Obj_h688C *obj, s32 arg1) {
+    struct { s16 type; s16 a; s32 b; } *p;
+    s32 m0, m1;
+    s32 nparts;
+    s32 i, j, n;
+    u8 cd;
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6B50);
+    D_801C7E50_h688C = arg1;
+    m0 = D_800A123C_h688C;
+    nparts = *obj->model[1];
+    m1 = D_800A1240_h688C;
+    for (i = 0; i < nparts; i++) {
+        D_801C7E48_h688C = obj->cols[i];
+        D_801C7E48_h688C.r = D_801C7E48_h688C.r * obj->r / 128;
+        D_801C7E48_h688C.g = D_801C7E48_h688C.g * obj->g / 128;
+        D_801C7E48_h688C.b = D_801C7E48_h688C.b * obj->b / 128;
+        D_801C7C0A_h688C = obj->clut;
+        D_801C7C08_h688C = obj->tpage & 0xFF9F;
+        cd = D_801C7E48_h688C.cd;
+        D_801C7E48_h688C.cd = cd & 0xF2;
+        D_801C7E48_h688C.cd |= 4;
+        D_801C7C08_h688C |= (cd & 0xC) << 3;
+        if (obj->flags & 2) {
+            D_801C7E48_h688C.cd |= 2;
+        }
+        if (obj->flags & 0x100) {
+            D_801C7E48_h688C.cd |= 1;
+        }
+        if (obj->flags & 0x20) {
+            D_801C7E48_h688C.cd |= 0x20;
+        }
+        if (obj->flags & 0x40) {
+            D_801C7E48_h688C.cd |= 0x40;
+        }
+        if (obj->flags & 0x80) {
+            D_801C7E48_h688C.cd |= 0x80;
+        }
+        func_8009583C_h688C(obj, i, &p);
+        n = *(s32 *)p;
+        p = (void *)((s32 *)p + 1);
+        for (j = 0; j < n; j++) {
+            if (!(D_801C7E48_h688C.cd & 1)) {
+                switch (p->type) {
+                case 0x24:
+                    func_801C6B50_h688C(m0, m1, p->a, p->b);
+                    break;
+                case 0x2C:
+                    func_801C7284_h688C(m0, m1, p->a, p->b);
+                    break;
+                }
+            }
+            p++;
+        }
+    }
+}
+
+typedef struct { s16 x, y, z, w; } SVec_h6B50;
+typedef struct { u8 r, g, b, cd; } Col_h6B50;
+typedef struct { s32 col; u32 a; u32 b; } Prim_h6B50;
+extern u16 D_801C7E4E_h6B50 asm("D_801C7E4E");
+extern u16 D_801C7E4C_h6B50 asm("D_801C7E4C");
+void func_801C6E80_h6B50(SVec_h6B50 *, SVec_h6B50 *, SVec_h6B50 *, Col_h6B50 *, Col_h6B50 *, Col_h6B50 *, s32, u16) asm("func_801C6E80");
+/* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
+void func_801C6B50(u8 *verts, u8 *cols, s16 count, Prim_h6B50 *p) {
+    SVec_h6B50 cache[32];
+    SVec_h6B50 v0, v1, v2;
+    Col_h6B50 c0, c1, c2;
+    SVec_h6B50 *s;
+    s32 pos;
+    SVec_h6B50 *d0, *d1, *d2;
+    Col_h6B50 *e0, *e1, *e2;
+    s32 n;
+    u32 a, b, hi;
+    s32 k, col;
+    s16 w0, w1, w2;
+    u16 tex, cur;
+    u16 f0, f1;
+    s16 i0, i1, i2;
+
+    pos = 0;
+    n = count;
+    b = p[0].b;
+    a = p[0].a;
+    i2 = a >> 16;
+    tex = a;
+    f0 = b & 1;
+    f1 = (b >> 16) & 1;
+    i0 = (s16)b >> 1;
+    i1 = (s16)(b >> 16) >> 1;
+    while (n != 0) {
+        D_801C7E4E_h6B50 = f0;
+        D_801C7E4C_h6B50 = f1;
+        cur = tex;
+        if (i0 < 0) {
+            v0 = *(SVec_h6B50 *)((u8 *)cache + ((pos + (i0)) & 0xF8));
+        } else {
+            s = (SVec_h6B50 *)(verts + i0);
+            s->w = i0;
+            v0 = *s;
+        }
+        if (i1 < 0) {
+            k = i1 + 8;
+            v1 = *(SVec_h6B50 *)((u8 *)cache + ((pos + k) & 0xF8));
+        } else {
+            s = (SVec_h6B50 *)(verts + i1);
+            s->w = i1;
+            v1 = *s;
+        }
+        if (i2 < 0) {
+            k = i2 + 16;
+            v2 = *(SVec_h6B50 *)((u8 *)cache + ((pos + k) & 0xF8));
+        } else {
+            s = (SVec_h6B50 *)(verts + i2);
+            s->w = i2;
+            v2 = *s;
+        }
+        if (n >= 2) {
+            b = p[1].b;
+            a = p[1].a;
+            i2 = a >> 16;
+            tex = a;
+            f0 = b & 1;
+            f1 = (b >> 16) & 1;
+            i0 = (s16)b >> 1;
+            i1 = (s16)(b >> 16) >> 1;
+        }
+        d0 = (SVec_h6B50 *)((u8 *)cache + (pos & 0xF8));
+        d1 = (SVec_h6B50 *)((u8 *)cache + ((pos + 8) & 0xF8));
+        d2 = (SVec_h6B50 *)((u8 *)cache + ((pos + 16) & 0xF8));
+        pos += 32;
+        n--;
+        *d0 = v0;
+        *d1 = v1;
+        *d2 = v2;
+        w0 = v0.w;
+        col = p->col;
+        w1 = v1.w;
+        w2 = v2.w;
+        c0 = *(Col_h6B50 *)(cols + (w0 >> 1));
+        c1 = *(Col_h6B50 *)(cols + (w1 >> 1));
+        c2 = *(Col_h6B50 *)(cols + (w2 >> 1));
+        func_801C6E80_h6B50(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C6E80);
 
-INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C7284);
+typedef struct { s16 x, y, z, w; } SVec_h6B1C_h7284;
+typedef struct { u8 r, g, b, cd; } Col_h6B1C_h7284;
+typedef struct { s32 col, col2; u32 b, a; } Prim_h6B1C_h7284;
+extern u16 D_801C7E4E_h7284 asm("D_801C7E4E");
+extern u16 D_801C7E4C_h7284 asm("D_801C7E4C");
+void func_801C767C_h7284(SVec_h6B1C_h7284 *, SVec_h6B1C_h7284 *, SVec_h6B1C_h7284 *, SVec_h6B1C_h7284 *, Col_h6B1C_h7284 *, Col_h6B1C_h7284 *, Col_h6B1C_h7284 *, Col_h6B1C_h7284 *, s32, s32) asm("func_801C767C");
+/* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
+void func_801C7284(u8 *verts, u8 *cols, s16 count, Prim_h6B1C_h7284 *p) {
+    SVec_h6B1C_h7284 cache[32];
+    SVec_h6B1C_h7284 v0, v1, v2, v3;
+    Col_h6B1C_h7284 c0, c1, c2, c3;
+    SVec_h6B1C_h7284 *s;
+    SVec_h6B1C_h7284 *d0, *d1, *d2, *d3;
+    s32 pos, n, k, col, col2;
+    u32 a, b;
+    u16 f0, f1;
+    s16 i0, i1, i2, i3, j0, j1, j2, j3;
+
+    pos = 0;
+    n = count;
+    b = p[0].b;
+    a = p[0].a;
+    i2 = a;
+    i3 = a >> 16;
+    f0 = b & 1;
+    f1 = (b >> 16) & 1;
+    i0 = (s16)b >> 1;
+    i1 = (s16)(b >> 16) >> 1;
+    while (n != 0) {
+        j0 = i0;
+        j1 = i1;
+        j2 = i2;
+        j3 = i3;
+        D_801C7E4E_h7284 = f0;
+        D_801C7E4C_h7284 = f1;
+        if (j0 < 0) {
+            v0 = *(SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + j0) & 0xF8));
+        } else {
+            s = (SVec_h6B1C_h7284 *)(verts + j0);
+            s->w = j0;
+            v0 = *s;
+        }
+        if (j1 < 0) {
+            k = j1 + 8;
+            v1 = *(SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + k) & 0xF8));
+        } else {
+            s = (SVec_h6B1C_h7284 *)(verts + j1);
+            s->w = j1;
+            v1 = *s;
+        }
+        if (j2 < 0) {
+            k = j2 + 16;
+            v2 = *(SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + k) & 0xF8));
+        } else {
+            s = (SVec_h6B1C_h7284 *)(verts + j2);
+            s->w = j2;
+            v2 = *s;
+        }
+        if (j3 < 0) {
+            k = j3 + 24;
+            v3 = *(SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + k) & 0xF8));
+        } else {
+            s = (SVec_h6B1C_h7284 *)(verts + j3);
+            s->w = j3;
+            v3 = *s;
+        }
+        if (n >= 2) {
+            b = p[1].b;
+            a = p[1].a;
+            i2 = a;
+            i3 = a >> 16;
+            f0 = b & 1;
+            f1 = (b >> 16) & 1;
+            i0 = (s16)b >> 1;
+            i1 = (s16)(b >> 16) >> 1;
+        }
+        d0 = (SVec_h6B1C_h7284 *)((u8 *)cache + ((pos) & 0xF8));
+        d1 = (SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + 8) & 0xF8));
+        d2 = (SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + 16) & 0xF8));
+        d3 = (SVec_h6B1C_h7284 *)((u8 *)cache + ((pos + 24) & 0xF8));
+        *d0 = v0;
+        *d1 = v1;
+        *d2 = v2;
+        *d3 = v3;
+        pos += 32;
+        n--;
+        col2 = p->col2;
+        j0 = v0.w;
+        j1 = v1.w;
+        j2 = v2.w;
+        j3 = v3.w;
+        col = p->col;
+        c0 = *(Col_h6B1C_h7284 *)(cols + (j0 >> 1));
+        c1 = *(Col_h6B1C_h7284 *)(cols + (j1 >> 1));
+        c2 = *(Col_h6B1C_h7284 *)(cols + (j2 >> 1));
+        c3 = *(Col_h6B1C_h7284 *)(cols + (j3 >> 1));
+        func_801C767C_h7284(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
+        p++;
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_rakugaki/nonmatchings/rakugaki_801C5E04", func_801C767C);

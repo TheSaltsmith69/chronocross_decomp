@@ -1604,4 +1604,20 @@ void func_80056394(void) {
     func_80056208(0x10100, 0x10900, 0x1000, func_80056364);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_800563CC);
+typedef struct { s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38; u32 x3C; } S563CC_h63CC;
+typedef struct { u32 v; } T563CC_h63CC;
+extern S563CC_h63CC D_8008E3A8_h63CC asm("D_8008E3A8");
+extern T563CC_h63CC D_8008BEE4_h63CC asm("D_8008BEE4");
+extern void func_80055AD0_h63CC() asm("func_80055AD0");
+void func_800563CC(s32 *a0) {
+    func_80055AD0_h63CC();
+    D_8008E3A8_h63CC.x34 = -1;
+    D_8008E3A8_h63CC.x20 = 0;
+    D_8008E3A8_h63CC.x24 = 0;
+    D_8008E3A8_h63CC.x28 = 0;
+    D_8008E3A8_h63CC.x38 = 0;
+    D_8008E3A8_h63CC.x8 = 0x1000000;
+    D_8008E3A8_h63CC.x3C = D_8008BEE4_h63CC.v >> 12;
+    D_8008E3A8_h63CC.x2C = a0[0];
+    D_8008E3A8_h63CC.x30 = a0[1];
+}

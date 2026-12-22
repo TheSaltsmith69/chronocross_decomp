@@ -36,11 +36,91 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C5ECC);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mtx_h5ECC;
+typedef struct {
+    s32 y;
+    s32 a;
+    s32 x;
+    s32 b, c, d;
+    u8 pad[0x3F8 - 0x18];
+} Part_h5ECC;
+s32 *func_8003099C_h5ECC(s32) asm("func_8003099C");
+void func_80094140_h5ECC(s32) asm("func_80094140");
+void func_80094318_h5ECC(s32) asm("func_80094318");
+void func_8009789C_h5ECC(s32, s32, Mtx_h5ECC *) asm("func_8009789C");
+void func_801C6D54_h5ECC(s32, Mtx_h5ECC *) asm("func_801C6D54");
+extern s32 *D_801C7B68_h5ECC asm("D_801C7B68");
+extern Part_h5ECC D_801C7B8C_h5ECC[] asm("D_801C7B8C");
+extern s32 D_801CCAEC_h5ECC[] asm("D_801CCAEC");
+/* Set up the particle group named by the effect's slot: record its count, fetch the
+ * camera, build the group matrix, then reset and place each of its particles. */
+void func_801C5ECC(u8 *eff) {
+    Mtx_h5ECC m;
+    s32 slot;
+    s32 cam;
+    s32 *p;
+    s32 i;
+
+    slot = *(s16 *)(eff + 8);
+    D_801CCAEC_h5ECC[slot] = *(s16 *)(eff + 0xA);
+    p = func_8003099C_h5ECC(0);
+    cam = *p;
+    D_801C7B68_h5ECC = p;
+    func_80094140_h5ECC(cam);
+    func_80094318_h5ECC(cam);
+    func_8009789C_h5ECC(cam, D_801C7B8C_h5ECC[slot].y, &m);
+    for (i = 0; i < D_801CCAEC_h5ECC[slot]; i++) {
+        Part_h5ECC *pt = &D_801C7B8C_h5ECC[slot * 6 + i];
+        pt->a = 0;
+        pt->x = *(s16 *)(eff + 4);
+        pt->b = 0;
+        pt->c = 0;
+        pt->d = 0;
+        pt->y = *(s16 *)(eff + 0xC);
+        func_801C6D54_h5ECC(slot * 6 + i, &m);
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6000);
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6118);
+typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O6118_h6118;
+extern O6118_h6118 *D_801C7B68_h6118 asm("D_801C7B68");
+extern O6118_h6118 *func_8003099C_h6118() asm("func_8003099C");
+extern O6118_h6118 *func_800309D0_h6118() asm("func_800309D0");
+extern s32 D_801C7B04_h6118 asm("D_801C7B04");
+extern s32 D_801C7B3C_h6118 asm("D_801C7B3C");
+extern s32 D_801C7B4C_h6118[] asm("D_801C7B4C");
+extern s32 D_801C7B64_h6118 asm("D_801C7B64");
+extern s32 D_801CCAEC_h6118[] asm("D_801CCAEC");
+extern u8 D_801C7ABC_h6118[] asm("D_801C7ABC");
+extern void func_80029C68_h6118() asm("func_80029C68");
+extern void func_8002E5B8_h6118() asm("func_8002E5B8");
+extern void func_8009B0D8_h6118() asm("func_8009B0D8");
+extern void func_801C750C_h6118() asm("func_801C750C");
+void func_801C6118(void) {
+    s32 i;
+    O6118_h6118 *p, *q;
+    D_801C7B04_h6118 = 0;
+    p = func_8003099C_h6118(0);
+    D_801C7B68_h6118 = p;
+    D_801C7B3C_h6118 = p->x0;
+    i = 0;
+    while ((D_801C7B68_h6118 = func_800309D0_h6118(i)) != 0) {
+        D_801C7B4C_h6118[i] = D_801C7B68_h6118->x0;
+        i++;
+    }
+    D_801C7B64_h6118 = i;
+    for (i = 0x13; i >= 0; i--) {
+        D_801CCAEC_h6118[i] = 0;
+    }
+    func_80029C68_h6118(D_801C7ABC_h6118);
+    func_8002E5B8_h6118();
+    q = func_8003099C_h6118(0);
+    D_801C7B68_h6118 = q;
+    q->xC = 0x80;
+    func_8009B0D8_h6118(q->x0, 0x80, q->x1A);
+    func_801C750C_h6118();
+}
 
 void func_801C6208(u8 *arg0)
 {
@@ -153,7 +233,28 @@ void func_801C64EC(Node_m4 *nodes, s32 len, s32 i) {
     nodes[i].p.vz = b.vz + d.vz;
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6624);
+typedef struct { s16 x, y, z, pad; } Vec_h6624;
+typedef struct { Vec_h6624 p; Vec_h6624 v; } Part_h6624;
+extern s16 D_1F800010_h6624 asm("D_1F800010");
+extern Vec_h6624 D_801CCB3C_h6624 asm("D_801CCB3C");
+void func_801C63A4_h6624(Part_h6624 *, s32, s32) asm("func_801C63A4");
+/* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
+void func_801C6624(Part_h6624 *parts, s32 arg1, s32 grav, Vec_h6624 *origin) {
+    Vec_h6624 d;
+    s32 i;
+
+    d.x = D_801CCB3C_h6624.x - origin->x;
+    d.y = D_801CCB3C_h6624.y - origin->y;
+    d.z = D_801CCB3C_h6624.z - origin->z;
+    parts->p = *origin;
+    for (i = 1; i < 0x3C; i++) {
+        parts[i].p.y += grav * D_1F800010_h6624;
+        parts[i].p.x += parts[i].v.x;
+        parts[i].p.y += parts[i].v.y;
+        parts[i].p.z += parts[i].v.z;
+        func_801C63A4_h6624(parts, arg1, i);
+    }
+}
 
 typedef struct { s16 x, y, z, pad; } Vec_m3;
 typedef struct { Vec_m3 p; Vec_m3 v; } Part_m3;
@@ -246,7 +347,67 @@ void func_801C6D54(s32 arg0, u8 *arg1) {
     } while (i < 0x3C);
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6DA4);
+typedef struct { s16 vx, vy, vz, pad; } SVec_h6DA4;
+typedef struct { s32 vx, vy, vz, pad; } Vec_h6DA4;
+typedef struct { SVec_h6DA4 pos; s32 pad[2]; } Trail_h6DA4;
+typedef struct {
+    s32 f0;
+    s32 f4;
+    u8 pad8[0x10];
+    SVec_h6DA4 pos;
+    s32 vx, vy, vz;
+    s32 pad2C;
+    s32 active;
+    s32 life;
+    Trail_h6DA4 trail[60];
+} Beam_h6DA4;
+void func_80094140_h6DA4(s32) asm("func_80094140");
+void func_80094318_h6DA4(s32) asm("func_80094318");
+void func_8009789C_h6DA4(s32, s32, Vec_h6DA4 *) asm("func_8009789C");
+s32 SquareRoot0_h6DA4(s32) asm("SquareRoot0");
+extern s32 D_801C7B0C_h6DA4 asm("D_801C7B0C");
+extern s32 D_801C7B3C_h6DA4 asm("D_801C7B3C");
+extern s32 D_801C7B4C_h6DA4[] asm("D_801C7B4C");
+extern Beam_h6DA4 D_801C7B8C_h6DA4[] asm("D_801C7B8C");
+/* Launch beam `slot`: start at joint 7 of model D_801C7B3C_h6DA4, aim at joint 16 of the
+ * slot's model over 700 steps, fill its trail with the start point and set its life. */
+void func_801C6DA4(s32 slot) {
+    SVec_h6DA4 to;
+    SVec_h6DA4 from;
+    u8 unused[24];
+    Vec_h6DA4 v;
+    s32 dx, dy, dz;
+    s32 dist;
+    s32 i;
+
+    func_80094140_h6DA4(D_801C7B4C_h6DA4[slot]);
+    func_80094318_h6DA4(D_801C7B4C_h6DA4[slot]);
+    func_8009789C_h6DA4(D_801C7B4C_h6DA4[slot], 16, &v);
+    to.vx = v.vx;
+    to.vy = v.vy;
+    to.vz = v.vz;
+    func_80094140_h6DA4(D_801C7B3C_h6DA4);
+    func_80094318_h6DA4(D_801C7B3C_h6DA4);
+    func_8009789C_h6DA4(D_801C7B3C_h6DA4, 7, &v);
+    from.vx = v.vx;
+    from.vy = v.vy;
+    from.vz = v.vz;
+    D_801C7B8C_h6DA4[slot].vx = ((to.vx - from.vx) << 12) / 700;
+    D_801C7B8C_h6DA4[slot].vy = ((to.vy - from.vy) << 12) / 700;
+    D_801C7B8C_h6DA4[slot].vz = ((to.vz - from.vz) << 12) / 700;
+    D_801C7B8C_h6DA4[slot].pos = from;
+    dx = to.vx - from.vx;
+    dy = to.vy - from.vy;
+    dz = to.vz - from.vz;
+    dist = SquareRoot0_h6DA4(dx * dx + dy * dy + dz * dz);
+    D_801C7B0C_h6DA4 = dist / 120;
+    for (i = 0; i < 60; i++) {
+        D_801C7B8C_h6DA4[slot].trail[i].pos = from;
+    }
+    D_801C7B8C_h6DA4[slot].f4 = 0;
+    D_801C7B8C_h6DA4[slot].active = 1;
+    D_801C7B8C_h6DA4[slot].life = (dist - 100) / 10000;
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C702C);
 
@@ -259,6 +420,27 @@ void func_801C74E8(void) {
     func_80029C94_b169(&D_801C7ABC_b169);
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C750C);
+typedef struct { s32 t[13]; } T750C_h750C;
+typedef struct { u8 pad[0x14]; s32 x14; } S750C_h750C;
+extern T750C_h750C D_801C7A88_h750C asm("D_801C7A88");
+extern S750C_h750C *func_80041F6C_h750C() asm("func_80041F6C");
+extern u16 *func_80030814_h750C() asm("func_80030814");
+extern s32 func_8004208C_h750C() asm("func_8004208C");
+extern void func_801C75F4_h750C() asm("func_801C75F4");
+void func_801C750C(void) {
+    s32 r = 0;
+    T750C_h750C t = D_801C7A88_h750C;
+    s32 i;
+    u16 *p;
+    u32 fp;
+    for (i = 0; i < 13; i++) {
+        while ((r = func_8004208C_h750C(r, 0xA, t.t[i])) != 0) {
+            fp = (u32)func_801C75F4_h750C;
+            p = func_80030814_h750C(func_80041F6C_h750C(r)->x14, 0x48);
+            p[2] = fp;
+            p[3] = fp >> 16;
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C75F4);

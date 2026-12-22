@@ -49,6 +49,27 @@ void func_801C5F84(void) {
 void func_801C5FD8(void) {
 }
 
-INCLUDE_ASM("asm/ov_eff_tfleaf/nonmatchings/tfleaf_801C5E04", func_801C5FE0);
+typedef struct { u8 pad[8]; s32 x8; } T5FE0_h5FE0;
+typedef struct { s16 x0, x2; u8 pad[8]; s32 xC; s16 x10, x12; } S5FE0_h5FE0;
+extern T5FE0_h5FE0 *D_8006AF4C_h5FE0 asm("D_8006AF4C");
+extern S5FE0_h5FE0 *func_8003C630_h5FE0() asm("func_8003C630");
+extern s32 func_8004227C_h5FE0() asm("func_8004227C");
+extern s32 func_80041F6C_h5FE0() asm("func_80041F6C");
+extern s32 func_80041F0C_h5FE0() asm("func_80041F0C");
+extern void func_801C6090_h5FE0() asm("func_801C6090");
+extern void func_8003B8C8_h5FE0() asm("func_8003B8C8");
+extern void func_8002A228_h5FE0() asm("func_8002A228");
+void func_801C5FE0(s32 a0, s16 *a1) {
+    s32 r = func_8004227C_h5FE0(0x14, 0, D_8006AF4C_h5FE0->x8 & 0x3F);
+    S5FE0_h5FE0 *p = func_8003C630_h5FE0(0x14, func_801C6090_h5FE0);
+    p->x0 = 0;
+    p->x2 = a1[2];
+    p->xC = func_80041F6C_h5FE0(r);
+    p->x10 = a1[4];
+    p->x12 = a1[5];
+    r = func_80041F0C_h5FE0(0xA, 0x32666C77);
+    func_8003B8C8_h5FE0(r);
+    func_8002A228_h5FE0(0x70617274);
+}
 
 INCLUDE_ASM("asm/ov_eff_tfleaf/nonmatchings/tfleaf_801C5E04", func_801C6090);
