@@ -227,7 +227,115 @@ INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C663C);
 
 INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C6848);
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C6A54);
+#define gte_ldv0_h6A54(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtv0_h6A54() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+#define gte_stlv_sv_h6A54(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_rt_h6A54() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+#define gte_SetRotMatrix_h6A54(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_h6A54(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+typedef struct { s16 x, y, z, w; } Sv_h6A54;
+typedef struct { u8 r, g, b, c; } Col_h6A54;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h6A54;
+typedef struct { u8 p[0x24]; Mt_h6A54 m; u8 q[0x28]; } Bn_h6A54;
+typedef struct { s32 *w0; s32 *w4; } L_h6A54;
+typedef struct { L_h6A54 *w0; u8 p[0xB0]; Bn_h6A54 *wB4; } Md_h6A54;
+extern s32 D_801C8E3C_h6A54 asm("D_801C8E3C");
+extern void SetRotMatrix_h6A54(Mt_h6A54 *) asm("SetRotMatrix");
+extern void SetTransMatrix_h6A54(Mt_h6A54 *) asm("SetTransMatrix");
+extern void func_801C663C_h6A54(Sv_h6A54 *, Sv_h6A54 *, s32) asm("func_801C663C");
+extern void LoadAverageShort12_h6A54(Sv_h6A54 *, Sv_h6A54 *, s32, s32, Sv_h6A54 *) asm("LoadAverageShort12");
+void func_801C6A54(Md_h6A54 *md, Sv_h6A54 *out, Col_h6A54 *no) {
+    Sv_h6A54 pad;
+    Col_h6A54 c;
+    Sv_h6A54 v, a, b;
+    s32 pad2[4];
+    Mt_h6A54 m0, m1;
+    s32 *q = md->w0->w4;
+    s32 n = *q++;
+    Bn_h6A54 *bn = md->wB4;
+    s32 *s, *e;
+    Col_h6A54 *nrm;
+    Sv_h6A54 *vt;
+    s32 cnt, k, k2, w, w2, h1, h2;
+    Mt_h6A54 *m;
+
+    while (--n != -1) {
+        e = (s32 *)*q++;
+        nrm = (Col_h6A54 *)e[2];
+        cnt = e[3];
+        vt = (Sv_h6A54 *)e[4];
+        s = e + 5;
+        while (--cnt != -1) {
+            k = *s++;
+            m = &bn[k >> 16].m;
+            k &= 0xFFFF;
+            SetRotMatrix_h6A54(m);
+            SetTransMatrix_h6A54(m);
+            do {
+            c = *nrm;
+            v.x = (s8)c.r << 5;
+            v.y = (s8)c.g << 5;
+            v.z = (s8)c.b << 5;
+            gte_ldv0_h6A54(&v);
+            gte_rtv0_h6A54();
+            gte_stlv_sv_h6A54(&v);
+            nrm++;
+            c.r = (u16)v.x >> 5;
+            c.g = (u16)v.y >> 5;
+            c.b = (u16)v.z >> 5;
+            *no++ = c;
+            gte_ldv0_h6A54(vt);
+            gte_rt_h6A54();
+            vt++;
+            gte_stlv_sv_h6A54(out);
+            func_801C663C_h6A54(out, out, D_801C8E3C_h6A54);
+            out++;
+            } while (--k != 0);
+        }
+        cnt = *s++;
+        vt = (Sv_h6A54 *)*s++;
+        while (--cnt != -1) {
+            k2 = *s++;
+            w = *s++;
+            w2 = *s++;
+            h1 = w >> 16;
+            w &= 0xFFFF;
+            h2 = w2 >> 16;
+            w2 &= 0xFFFF;
+            m0 = bn[w2].m;
+            m1 = bn[w].m;
+            do {
+            gte_SetRotMatrix_h6A54(&m0);
+            gte_SetTransMatrix_h6A54(&m0);
+            c = *nrm;
+            v.x = (s8)c.r << 5;
+            v.y = (s8)c.g << 5;
+            v.z = (s8)c.b << 5;
+            gte_ldv0_h6A54(&v);
+            gte_rtv0_h6A54();
+            gte_stlv_sv_h6A54(&v);
+            nrm += 2;
+            c.r = (u16)v.x >> 5;
+            c.g = (u16)v.y >> 5;
+            c.b = (u16)v.z >> 5;
+            *no++ = c;
+            gte_ldv0_h6A54(vt);
+            gte_rt_h6A54();
+            vt++;
+            gte_stlv_sv_h6A54(&a);
+            gte_SetRotMatrix_h6A54(&m1);
+            gte_SetTransMatrix_h6A54(&m1);
+            gte_ldv0_h6A54(vt);
+            gte_rt_h6A54();
+            vt++;
+            gte_stlv_sv_h6A54(&b);
+            LoadAverageShort12_h6A54(&a, &b, h2, h1, out);
+            func_801C663C_h6A54(out, out, D_801C8E3C_h6A54);
+            out++;
+            } while (--k2 != 0);
+        }
+    }
+}
 
 s32 func_80094140_b5(s32) asm("func_80094140");
 s32 SetRotMatrix_b5(s32) asm("SetRotMatrix");
@@ -362,13 +470,330 @@ void func_801C722C(Dw_h722C *p, s32 ot) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C7338);
+#define gte_ldv3_h7338(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h7338() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h7338(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h7338() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h7338(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_g3_h7338(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h7338() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h7338(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h7338;
+typedef struct { u8 r, g, b, c; } Col_h7338;
+extern u8 *D_1F800014_h7338 asm("D_1F800014");
+extern s32 D_800A1204_h7338 asm("D_800A1204");
+extern s32 D_801C8E40_h7338 asm("D_801C8E40");
+extern u16 D_801C8EAC_h7338 asm("D_801C8EAC");
+extern u16 D_801C8EAE_h7338 asm("D_801C8EAE");
+extern u16 D_801C8EB0_h7338 asm("D_801C8EB0");
+extern u32 D_801C8EB4_h7338 asm("D_801C8EB4");
+extern void func_801C6848_h7338(Sv_h7338 *, Sv_h7338 *, s32) asm("func_801C6848");
+extern void AddPrim_h7338(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h7338(void *, s32) asm("func_80011474");
+extern void DpqColor_h7338(Col_h7338 *, s32, Col_h7338 *) asm("DpqColor");
+typedef struct { Col_h7338 c; s32 uv0, uv1; u16 uv2, i0, i1, i2; } Fc_h7338;
+typedef struct { u32 tag; Col_h7338 c0; s16 x0, y0; u16 uv0, clut; s16 x1, y1; u16 uv1, tpage; s16 x2, y2; u16 uv2, pad; } Pk_h7338;
+void func_801C7338(Sv_h7338 *vt, u16 cnt, Fc_h7338 *f, s32 *ot) {
+    s32 *a;
+    Col_h7338 c;
+    Sv_h7338 v0, v1, v2;
+    s32 pad[12];
+    s32 flg, otz, dp;
+    Pk_h7338 *p = (Pk_h7338 *)D_1F800014_h7338;
+    s16 ofs = D_801C8EAC_h7338;
+    u16 semi = D_801C8EAE_h7338;
+    u16 abr = D_801C8EB0_h7338;
+    u32 col = D_801C8EB4_h7338;
+    s32 n = cnt;
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C76A0);
+    for (; n != 0; n--, f++) {
+        v0 = vt[f->i1];
+        v1 = vt[f->i2];
+        v2 = vt[f->i0];
+        func_801C6848_h7338(&v0, &v0, D_801C8E40_h7338);
+        func_801C6848_h7338(&v1, &v1, D_801C8E40_h7338);
+        func_801C6848_h7338(&v2, &v2, D_801C8E40_h7338);
+        gte_ldv3_h7338(&v0, &v1, &v2);
+        gte_rtpt_h7338();
+        gte_stflg_h7338(&flg);
+        gte_nclip_h7338();
+        gte_stopz_h7338(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_g3_h7338(p);
+        gte_avsz3_h7338();
+        ((u8 *)p)[3] = 7;
+        gte_stotz_h7338(&otz);
+        otz >>= D_800A1204_h7338;
+        if (otz >> (0xE - D_800A1204_h7338)) continue;
+        *(s32 *)&p->uv0 = f->uv0;
+        *(s32 *)&p->uv1 = f->uv1;
+        p->uv2 = f->uv2;
+        c.r = (((col >> 16) & 0xFF) * f->c.r) >> 7;
+        c.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
+        c.b = ((col & 0xFF) * f->c.b) >> 7;
+        p->c0 = c;
+        ((u8 *)p)[3] = 7;
+        p->c0.c = 0x24;
+        if (semi) {
+            func_80011474_h7338(p, 1);
+        }
+        p->tpage &= 0xFF9F; p->tpage |= abr;
+        p->tag = ((ot + otz)[ofs] & 0xFFFFFF) | 0x7000000;
+        (ot + otz)[ofs] = (u32)p & 0xFFFFFF;
+        p++;
+    }
+    D_1F800014_h7338 = (u8 *)p;
+}
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C7AB8);
+#define gte_ldv3_h76A0(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h76A0() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h76A0(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h76A0() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h76A0(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h76A0(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h76A0() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h76A0(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stdp_h76A0(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h76A0;
+typedef struct { u8 r, g, b, c; } Col_h76A0;
+extern u8 *D_1F800014_h76A0 asm("D_1F800014");
+extern s32 D_800A1204_h76A0 asm("D_800A1204");
+extern s32 D_801C8E40_h76A0 asm("D_801C8E40");
+extern u16 D_801C8EAC_h76A0 asm("D_801C8EAC");
+extern u16 D_801C8EAE_h76A0 asm("D_801C8EAE");
+extern u16 D_801C8EB0_h76A0 asm("D_801C8EB0");
+extern u32 D_801C8EB4_h76A0 asm("D_801C8EB4");
+extern void func_801C6848_h76A0(Sv_h76A0 *, Sv_h76A0 *, s32) asm("func_801C6848");
+extern void AddPrim_h76A0(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h76A0(void *, s32) asm("func_80011474");
+extern void DpqColor_h76A0(Col_h76A0 *, s32, Col_h76A0 *) asm("DpqColor");
+typedef struct { Col_h76A0 c0, c1, c2; s32 uv0, uv1; u16 uv2, i0, i1, i2; } Fc_h76A0;
+typedef struct { u8 p[3]; u8 len; Col_h76A0 c0; s16 x0, y0; u16 uv0, clut; Col_h76A0 c1; s16 x1, y1; u16 uv1, tpage; Col_h76A0 c2; s16 x2, y2; s16 uv2, pad; } Pk_h76A0;
+void func_801C76A0(Sv_h76A0 *vt, u16 cnt, Fc_h76A0 *f, s32 *ot) {
+    Col_h76A0 c0, c1, c2;
+    Sv_h76A0 v0, v1, v2;
+    s32 pad[12];
+    u32 t;
+    s32 flg, otz, dp;
+    Pk_h76A0 *p = (Pk_h76A0 *)D_1F800014_h76A0;
+    s16 ofs = D_801C8EAC_h76A0;
+    u16 semi = D_801C8EAE_h76A0;
+    u16 abr = D_801C8EB0_h76A0;
+    u32 col = D_801C8EB4_h76A0;
+    s32 n = cnt;
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C7E14);
+    for (; n != 0; n--, f++) {
+        v0 = vt[f->i1];
+        v1 = vt[f->i2];
+        v2 = vt[f->i0];
+        func_801C6848_h76A0(&v0, &v0, D_801C8E40_h76A0);
+        func_801C6848_h76A0(&v1, &v1, D_801C8E40_h76A0);
+        func_801C6848_h76A0(&v2, &v2, D_801C8E40_h76A0);
+        gte_ldv3_h76A0(&v0, &v1, &v2);
+        gte_rtpt_h76A0();
+        gte_stflg_h76A0(&flg);
+        gte_nclip_h76A0();
+        gte_stopz_h76A0(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_gt3_h76A0(p);
+        gte_avsz3_h76A0();
+        p->len = 7;
+        gte_stotz_h76A0(&otz);
+        otz >>= D_800A1204_h76A0;
+        if (otz >> (0xE - D_800A1204_h76A0)) continue;
+        *(s32 *)&p->uv0 = f->uv0;
+        *(s32 *)&p->uv1 = f->uv1;
+        *(u16 *)&p->uv2 = f->uv2;
+        c0.r = (((col >> 16) & 0xFF) * f->c0.r) >> 7;
+        c0.g = (((col >> 8) & 0xFF) * f->c0.g) >> 7;
+        c0.b = ((col & 0xFF) * f->c0.b) >> 7;
+        c1.r = (((col >> 16) & 0xFF) * f->c1.r) >> 7;
+        c1.g = (((col >> 8) & 0xFF) * f->c1.g) >> 7;
+        c1.b = ((col & 0xFF) * f->c1.b) >> 7;
+        c2.r = (((col >> 16) & 0xFF) * f->c2.r) >> 7;
+        c2.g = (((col >> 8) & 0xFF) * f->c2.g) >> 7;
+        c2.b = ((col & 0xFF) * f->c2.b) >> 7;
+        gte_stdp_h76A0(&dp);
+        DpqColor_h76A0(&c0, dp, &p->c0);
+        DpqColor_h76A0(&c1, dp, &p->c1);
+        DpqColor_h76A0(&c2, dp, &p->c2);
+        p->len = 9;
+        p->c0.c = 0x34;
+        AddPrim_h76A0(ot + otz + ofs, p);
+        if (semi) {
+            func_80011474_h76A0(p, 1);
+        }
+        p->tpage &= 0xFF9F; p->tpage |= abr;
+        p++;
+    }
+    D_1F800014_h76A0 = (u8 *)p;
+}
+
+#define gte_ldv3_h7AB8(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h7AB8() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h7AB8(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h7AB8() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h7AB8(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h7AB8(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h7AB8() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h7AB8(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stdp_h7AB8(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h7AB8;
+typedef struct { u8 r, g, b, c; } Col_h7AB8;
+extern u8 *D_1F800014_h7AB8 asm("D_1F800014");
+extern s32 D_800A1204_h7AB8 asm("D_800A1204");
+extern s32 D_801C8E40_h7AB8 asm("D_801C8E40");
+extern u16 D_801C8EAC_h7AB8 asm("D_801C8EAC");
+extern u16 D_801C8EAE_h7AB8 asm("D_801C8EAE");
+extern u16 D_801C8EB0_h7AB8 asm("D_801C8EB0");
+extern u32 D_801C8EB4_h7AB8 asm("D_801C8EB4");
+extern void func_801C6848_h7AB8(Sv_h7AB8 *, Sv_h7AB8 *, s32) asm("func_801C6848");
+extern void AddPrim_h7AB8(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h7AB8(void *, s32) asm("func_80011474");
+extern void DpqColor_h7AB8(Col_h7AB8 *, s32, Col_h7AB8 *) asm("DpqColor");
+typedef struct { Col_h7AB8 c; s32 uv0, uv1; u16 uv2, i0, i1, i2; } Fc_h7AB8;
+typedef struct { u8 p[3]; u8 len; Col_h7AB8 c0; s16 x0, y0; u16 uv0, clut; Col_h7AB8 c1; s16 x1, y1; u16 uv1, tpage; Col_h7AB8 c2; s16 x2, y2; s16 uv2, pad; } Pk_h7AB8;
+void func_801C7AB8(Sv_h7AB8 *vt, u16 cnt, Fc_h7AB8 *f, s32 *ot) {
+    Col_h7AB8 c;
+    Sv_h7AB8 v0, v1, v2;
+    s32 pad[12];
+
+    s32 flg, otz, dp;
+    Pk_h7AB8 *p = (Pk_h7AB8 *)D_1F800014_h7AB8;
+    s16 ofs = D_801C8EAC_h7AB8;
+    u16 semi = D_801C8EAE_h7AB8;
+    u16 abr = D_801C8EB0_h7AB8;
+    u32 col = D_801C8EB4_h7AB8;
+    s32 n = cnt;
+    s32 y;
+
+    for (; n != 0; n--, f++) {
+        v0 = vt[f->i1];
+        v1 = vt[f->i2];
+        v2 = vt[f->i0];
+        func_801C6848_h7AB8(&v0, &v0, D_801C8E40_h7AB8);
+        func_801C6848_h7AB8(&v1, &v1, D_801C8E40_h7AB8);
+        func_801C6848_h7AB8(&v2, &v2, D_801C8E40_h7AB8);
+        gte_ldv3_h7AB8(&v0, &v1, &v2);
+        gte_rtpt_h7AB8();
+        gte_stflg_h7AB8(&flg);
+        __asm__ ("" : : "g"(y)); /* FAKE: unused stack slot */
+        gte_nclip_h7AB8();
+        gte_stopz_h7AB8(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_gt3_h7AB8(p);
+        gte_avsz3_h7AB8();
+        p->len = 7;
+        gte_stotz_h7AB8(&otz);
+        otz >>= D_800A1204_h7AB8;
+        if (otz >> (0xE - D_800A1204_h7AB8)) continue;
+        c.r = (((col >> 16) & 0xFF) * f->c.r) >> 7;
+        c.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
+        c.b = ((col & 0xFF) * f->c.b) >> 7;
+        gte_stdp_h7AB8(&dp);
+        DpqColor_h7AB8(&c, dp, &p->c0);
+        DpqColor_h7AB8(&c, dp, &p->c1);
+        DpqColor_h7AB8(&c, dp, &p->c2);
+        *(s32 *)&p->uv0 = f->uv0;
+        *(s32 *)&p->uv1 = f->uv1;
+        *(u16 *)&p->uv2 = f->uv2;
+        p->len = 9;
+        p->c0.c = 0x34;
+        AddPrim_h7AB8(ot + otz + ofs, p);
+        if (semi) {
+            func_80011474_h7AB8(p, 1);
+        }
+        p->tpage &= 0xFF9F; p->tpage |= abr;
+        p++;
+    }
+    D_1F800014_h7AB8 = (u8 *)p;
+}
+
+#define gte_ldv3_h7E14(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h7E14() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h7E14(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h7E14() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h7E14(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h7E14(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h7E14() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h7E14(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h7E14;
+typedef struct { u8 r, g, b, c; } Col_h7E14;
+extern u8 *D_1F800014_h7E14 asm("D_1F800014");
+extern s32 D_800A1204_h7E14 asm("D_800A1204");
+extern s32 D_801C8E40_h7E14 asm("D_801C8E40");
+extern u16 D_801C8EAC_h7E14 asm("D_801C8EAC");
+extern u16 D_801C8EAE_h7E14 asm("D_801C8EAE");
+extern u16 D_801C8EB0_h7E14 asm("D_801C8EB0");
+extern u32 D_801C8EB4_h7E14 asm("D_801C8EB4");
+extern void func_801C6848_h7E14(Sv_h7E14 *, Sv_h7E14 *, s32) asm("func_801C6848");
+extern void AddPrim_h7E14(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h7E14(void *, s32) asm("func_80011474");
+extern void DpqColor_h7E14(Col_h7E14 *, s32, Col_h7E14 *) asm("DpqColor");
+typedef struct { Col_h7E14 c0, c1, c2; s32 uv0, uv1; u16 uv2, i0, i1, i2; } Fc_h7E14;
+typedef struct { u8 p[3]; u8 len; Col_h7E14 c0; s16 x0, y0; u16 uv0, clut; Col_h7E14 c1; s16 x1, y1; u16 uv1, tpage; Col_h7E14 c2; s16 x2, y2; s16 uv2, pad; } Pk_h7E14;
+void func_801C7E14(Sv_h7E14 *vt, u16 cnt, Fc_h7E14 *f, s32 *ot) {
+    Col_h7E14 c0, c1, c2;
+    Sv_h7E14 v0, v1, v2;
+    s32 pad[12];
+    u32 t;
+    s32 flg, otz, dp;
+    Pk_h7E14 *p = (Pk_h7E14 *)D_1F800014_h7E14;
+    s16 ofs = D_801C8EAC_h7E14;
+    u16 semi = D_801C8EAE_h7E14;
+    u16 abr = D_801C8EB0_h7E14;
+    u32 col = D_801C8EB4_h7E14;
+    s32 n = cnt;
+
+    for (; n != 0; n--, f++) {
+        v0 = vt[f->i1];
+        v1 = vt[f->i2];
+        v2 = vt[f->i0];
+        func_801C6848_h7E14(&v0, &v0, D_801C8E40_h7E14);
+        func_801C6848_h7E14(&v1, &v1, D_801C8E40_h7E14);
+        func_801C6848_h7E14(&v2, &v2, D_801C8E40_h7E14);
+        gte_ldv3_h7E14(&v0, &v1, &v2);
+        gte_rtpt_h7E14();
+        gte_stflg_h7E14(&flg);
+        gte_nclip_h7E14();
+        gte_stopz_h7E14(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_gt3_h7E14(p);
+        gte_avsz3_h7E14();
+        p->len = 7;
+        gte_stotz_h7E14(&otz);
+        otz >>= D_800A1204_h7E14;
+        if (otz >> (0xE - D_800A1204_h7E14)) continue;
+        *(s32 *)&p->uv0 = f->uv0;
+        *(s32 *)&p->uv1 = f->uv1;
+        *(u16 *)&p->uv2 = f->uv2;
+        c0.r = (((col >> 16) & 0xFF) * f->c0.r) >> 7;
+        c0.g = (((col >> 8) & 0xFF) * f->c0.g) >> 7;
+        c0.b = ((col & 0xFF) * f->c0.b) >> 7;
+        c1.r = (((col >> 16) & 0xFF) * f->c1.r) >> 7;
+        c1.g = (((col >> 8) & 0xFF) * f->c1.g) >> 7;
+        c1.b = ((col & 0xFF) * f->c1.b) >> 7;
+        c2.r = (((col >> 16) & 0xFF) * f->c2.r) >> 7;
+        c2.g = (((col >> 8) & 0xFF) * f->c2.g) >> 7;
+        c2.b = ((col & 0xFF) * f->c2.b) >> 7;
+        p->c0 = c0;
+        p->c1 = c1;
+        p->c2 = c2;
+        p->len = 9;
+        p->c0.c = 0x34;
+        AddPrim_h7E14(ot + otz + ofs, p);
+        if (semi) {
+            func_80011474_h7E14(p, 1);
+        }
+        p->tpage &= 0xFF9F; p->tpage |= abr;
+        p++;
+    }
+    D_1F800014_h7E14 = (u8 *)p;
+}
 
 INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C8230);
 

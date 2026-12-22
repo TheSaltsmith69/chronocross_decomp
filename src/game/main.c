@@ -984,15 +984,552 @@ void func_8001C918(u16 n, s32 data, s32 ot, u8 du, u8 dv, s32 tw, s32 abr, s32 c
 #undef P
 #undef F
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_8001CF00);
+#define gte_ldv3_hCF00(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hCF00() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hCF00(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_hCF00() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hCF00(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_g3_hCF00(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_hCF00() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hCF00(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_hCF00(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_hCF00() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_hCF00(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stdp_hCF00(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hCF00;
+typedef struct { s32 x, y, z, w; } Vc_hCF00;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_hCF00;
+typedef struct { u8 r, g, b, c; } Col_hCF00;
+typedef struct { u8 col[4]; u32 uv0, uv1; u16 uv2, uv3, i0, i1, i2, i3; } F_hCF00;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p2; s16 x3, y3; u8 u3, v3; u16 p3; } FT4_hCF00;
+typedef struct { u32 tag, c0, c1; } DR_hCF00;
+typedef struct { u32 addr : 24, len : 8; } Tg_hCF00;
+extern s32 D_1F80000C_hCF00 asm("D_1F80000C");
+extern s32 D_1F800014_hCF00 asm("D_1F800014");
+extern s32 D_800A1204_hCF00 asm("D_800A1204");
+extern s32 D_8007E86C_hCF00 asm("D_8007E86C");
+extern s32 D_80064194_hCF00 asm("D_80064194");
+extern s32 D_8007E868_hCF00 asm("D_8007E868");
+extern s32 D_8007E874_hCF00 asm("D_8007E874");
+extern s32 D_8007E880_hCF00 asm("D_8007E880");
+extern s32 D_8007E884_hCF00 asm("D_8007E884");
+extern u32 D_80064190_hCF00 asm("D_80064190");
+extern Col_hCF00 D_800624F0_hCF00 asm("D_800624F0");
+extern void PushMatrix_hCF00(void) asm("PushMatrix");
+extern void PopMatrix_hCF00(void) asm("PopMatrix");
+extern void SetRotMatrix_hCF00(s32) asm("SetRotMatrix");
+extern void func_8001C31C_hCF00(u8 *, s32) asm("func_8001C31C");
+extern void func_8001C244_hCF00(u8 *, u8 *, u8 *) asm("func_8001C244");
+extern void func_8001C29C_hCF00(u8 *, u8 *, u8 *) asm("func_8001C29C");
+extern void DpqColor_hCF00(u8 *, s32, u8 *) asm("DpqColor");
+extern void ColorMatCol_hCF00(s32, u8 *, u8 *, s32) asm("ColorMatCol");
+extern void NormalColorCol_hCF00(s32, u8 *, u8 *) asm("NormalColorCol");
+extern void func_80011474_hCF00(void *, s32) asm("func_80011474");
+extern void AddPrim_hCF00(void *, void *) asm("AddPrim");
+extern void * memset_hCF00(void *, s32, s32) asm("memset");
+extern void SetTexWindow_hCF00(void *, void *) asm("SetTexWindow");
+#define F ((F_hCF00 *)data)
+#define P ((FT4_hCF00 *)pp)
+void func_8001CF00(u16 n, s32 data, s32 ot, u8 du, u8 dv, s32 tw, s32 abr, s32 col, s16 t) {
+    u8 c[4];
+    Sv_hCF00 r;
+    s32 flg;
+    s32 z;
+    s32 dp;
+    s32 semi;
+    u32 i;
+    s32 zofs;
+    s32 nrm;
+    u32 flags;
+    u8 *pp;
+    s32 v;
+    FT4_hCF00 *q;
+    DR_hCF00 *d;
+    DR_hCF00 *d2;
+    u32 *cp;
+
+    zofs = D_8007E868_hCF00;
+    nrm = D_8007E884_hCF00;
+    flags = D_80064190_hCF00;
+    if (abr > 0) {
+        semi = 1;
+        abr--;
+    } else {
+        semi = 0;
+    }
+    if ((u32)(D_1F800014_hCF00 + n * 64) > (u32)D_1F80000C_hCF00) {
+        return;
+    }
+    abr <<= 5;
+    pp = (u8 *)D_1F800014_hCF00;
+    i = n;
+    while (i != 0) {
+        gte_ldv3_hCF00(D_8007E874_hCF00 + F->i0 * 8, D_8007E874_hCF00 + F->i1 * 8, D_8007E874_hCF00 + F->i2 * 8);
+        gte_rtpt_hCF00();
+        gte_stflg_hCF00(&flg);
+        gte_nclip_hCF00();
+        gte_stopz_hCF00(&z);
+        if (!(flags & 0x20)) {
+            if (flags & 0x10) {
+                if (z > 0) {
+                    goto next;
+                }
+            } else if (z <= 0) {
+                goto next;
+            }
+        }
+        if (flg < 0) {
+            goto next;
+        }
+        gte_stsxy3_g3_hCF00(pp);
+        if (flags & 0x40) {
+            if (P->x0 < 0 && P->x1 < 0 && P->x2 < 0 && P->x3) {
+                goto next;
+            }
+            if (P->y0 < 0 && P->y1 < 0 && P->y2 < 0 && P->x3) {
+                goto next;
+            }
+        }
+        *(u32 *)&P->u1 = F->uv1;
+        *(u32 *)&P->u0 = F->uv0;
+        *(u16 *)&P->u2 = F->uv2;
+        *(u16 *)&P->u3 = F->uv3;
+        gte_avsz3_hCF00();
+        gte_stotz_hCF00(&z);
+        z = (z >> D_800A1204_hCF00) + zofs;
+        if (z < 0) {
+            z = 0;
+        }
+        if (z >= 0x1000) {
+            z = 0xFFF;
+        }
+        gte_ldv0_hCF00(D_8007E874_hCF00 + F->i3 * 8);
+        gte_rtps_hCF00();
+        gte_stsxy_hCF00(pp + 0x20);
+        if (flags & 4) {
+            PushMatrix_hCF00();
+            SetRotMatrix_hCF00(D_8007E86C_hCF00);
+            func_8001C31C_hCF00(&P->u0, nrm + F->i0 * 8);
+            func_8001C31C_hCF00(&P->u1, nrm + F->i1 * 8);
+            func_8001C31C_hCF00(&P->u2, nrm + F->i2 * 8);
+            func_8001C31C_hCF00(&P->u3, nrm + F->i3 * 8);
+            P->tpage = (((abr - 1) & 3) << 5) | 0x95;
+            P->clut = 0x3BC0;
+            PopMatrix_hCF00();
+        }
+        P->tpage = (P->tpage & 0xFF9F) | abr;
+        func_8001C244_hCF00(c, (u8 *)&col, F->col);
+        if (flags & 0x200) {
+            gte_stdp_hCF00(&dp);
+            DpqColor_hCF00(c, dp, c);
+        }
+        if (flags & 8) {
+            if (flags & 0x80) {
+                ColorMatCol_hCF00(D_8007E880_hCF00 + D_80064194_hCF00 * 8, c, &P->r0, 4);
+            } else {
+                NormalColorCol_hCF00(D_8007E880_hCF00 + D_80064194_hCF00 * 8, c, &P->r0);
+            }
+        } else {
+            *(u32 *)&P->r0 = *(u32 *)c;
+        }
+        pp[3] = 9;
+        P->code = 0x2C;
+        if (semi) {
+            func_80011474_hCF00(pp, 1);
+        }
+        if (flags & 1) {
+            P->v0 += dv;
+            P->v1 += dv;
+            P->v2 += dv;
+            P->v3 += dv;
+            P->u0 += du;
+            P->u1 += du;
+            P->u2 += du;
+            P->u3 += du;
+            q = (FT4_hCF00 *)pp;
+            pp += sizeof(FT4_hCF00);
+            d = (DR_hCF00 *)pp;
+            pp += sizeof(DR_hCF00);
+            memset_hCF00(&r, 0, 8);
+            cp = (u32 *)(pp - 8);
+            SetTexWindow_hCF00(d, &r);
+            ((Tg_hCF00 *)d)->addr = ((Tg_hCF00 *)((u32 *)ot + z))->addr;
+            ((Tg_hCF00 *)((u32 *)ot + z))->addr = (u32)d;
+            ((Tg_hCF00 *)q)->addr = ((Tg_hCF00 *)((u32 *)ot + z))->addr;
+            ((Tg_hCF00 *)((u32 *)ot + z))->addr = (u32)q;
+            d2 = (DR_hCF00 *)pp;
+            pp += sizeof(DR_hCF00);
+            cp = (u32 *)(pp - 8);
+            SetTexWindow_hCF00(d2, (void *)tw);
+            ((Tg_hCF00 *)d2)->addr = ((Tg_hCF00 *)((u32 *)ot + z))->addr;
+            ((Tg_hCF00 *)((u32 *)ot + z))->addr = (u32)d2;
+        } else {
+            AddPrim_hCF00((s32 *)ot + z, pp);
+            pp += sizeof(FT4_hCF00);
+        }
+    next:
+        i--;
+        { s32 y; __asm__ ("" : : "g"(y)); /* FAKE: unused stack slot */ }
+        D_80064194_hCF00++;
+        data += sizeof(F_hCF00);
+    }
+    D_1F800014_hCF00 = (s32)pp;
+}
+#undef P
+#undef F
 
 INCLUDE_ASM("asm/nonmatchings/game/main", func_8001D558);
 
 INCLUDE_ASM("asm/nonmatchings/game/main", func_8001DCC4);
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_8001E55C);
+#define gte_ldv3_hE55C(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hE55C() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hE55C(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_hE55C() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hE55C(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_hE55C() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hE55C(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stdp_hE55C(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_g3_hE55C(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_f3_hE55C(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hE55C;
+typedef struct { s32 x, y, z, w; } Vc_hE55C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_hE55C;
+typedef struct { u8 r, g, b, c; } Col_hE55C;
+typedef struct { u8 col[4]; u16 i0, i1, i2, i3; } F_hE55C;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p2; s16 x3, y3; u8 u3, v3; u16 p3; } FT4_hE55C;
+typedef struct { u32 tag, c0, c1; } DR_hE55C;
+extern s32 D_1F80000C_hE55C asm("D_1F80000C");
+extern s32 D_1F800014_hE55C asm("D_1F800014");
+extern s32 D_800A1204_hE55C asm("D_800A1204");
+extern s32 D_8007E86C_hE55C asm("D_8007E86C");
+extern s32 D_80064194_hE55C asm("D_80064194");
+extern s32 D_8007E868_hE55C asm("D_8007E868");
+extern s32 D_8007E874_hE55C asm("D_8007E874");
+extern s32 D_8007E880_hE55C asm("D_8007E880");
+extern s32 D_8007E884_hE55C asm("D_8007E884");
+extern u32 D_80064190_hE55C asm("D_80064190");
+extern Col_hE55C D_800624F0_hE55C asm("D_800624F0");
+extern void PushMatrix_hE55C(void) asm("PushMatrix");
+extern void PopMatrix_hE55C(void) asm("PopMatrix");
+extern void SetRotMatrix_hE55C(s32) asm("SetRotMatrix");
+extern void func_8001C31C_hE55C(u8 *, s32) asm("func_8001C31C");
+extern void func_8001C244_hE55C(u8 *, u8 *, u8 *) asm("func_8001C244");
+extern void func_8001C29C_hE55C(u8 *, u8 *, u8 *) asm("func_8001C29C");
+extern void DpqColor_hE55C(u8 *, s32, u8 *) asm("DpqColor");
+extern void ColorMatCol_hE55C(s32, u8 *, u8 *, s32) asm("ColorMatCol");
+extern void NormalColorCol_hE55C(s32, u8 *, u8 *) asm("NormalColorCol");
+extern void func_80011474_hE55C(void *, s32) asm("func_80011474");
+extern void AddPrim_hE55C(void *, void *) asm("AddPrim");
+extern void * memset_hE55C(void *, s32, s32) asm("memset");
+extern void SetTexWindow_hE55C(void *, void *) asm("SetTexWindow");
+#define F ((F_hE55C *)data)
+#define P ((FT4_hE55C *)pp)
+void func_8001E55C(u16 n, s32 data, s32 ot, s32 abr, s32 col, s16 t) {
+    u8 c[4];
+    Col_hE55C c2;
+    s32 flg;
+    s32 z;
+    s32 dp;
+    s32 semi;
+    s32 zofs;
+    s32 nrm;
+    u32 flags;
+    u8 *pp;
+    s32 v;
+    u32 i;
+    u8 *d;
+    u32 *cp;
+    u32 w;
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_8001EA4C);
+    zofs = D_8007E868_hE55C;
+    nrm = D_8007E884_hE55C;
+    flags = D_80064190_hE55C;
+    if (abr > 0) {
+        semi = 1;
+        abr--;
+    } else {
+        semi = 0;
+    }
+    if ((u32)(D_1F800014_hE55C + n * 32) > (u32)D_1F80000C_hE55C) {
+        return;
+    }
+    pp = (u8 *)D_1F800014_hE55C;
+    i = n;
+    while (i != 0) {
+        v = D_8007E874_hE55C;
+        gte_ldv3_hE55C(v + F->i0 * 8, v + F->i1 * 8, v + F->i2 * 8);
+        gte_rtpt_hE55C();
+        gte_stflg_hE55C(&flg);
+        gte_nclip_hE55C();
+        gte_stopz_hE55C(&z);
+        if (!(flags & 0x20)) {
+            if (flags & 0x10) {
+                if (z > 0) {
+                    goto next;
+                }
+            } else if (z <= 0) {
+                goto next;
+            }
+        }
+        if (flg < 0) {
+            goto next;
+        }
+        gte_avsz3_hE55C();
+        gte_stotz_hE55C(&z);
+        z = (z >> D_800A1204_hE55C) + zofs;
+        if (z < 0) {
+            z = 0;
+        }
+        if (z >= 0x1000) {
+            z = 0xFFF;
+        }
+        func_8001C244_hE55C(c, (u8 *)&col, F->col);
+        if (flags & 0x200) {
+            c2 = D_800624F0_hE55C;
+            gte_stdp_hE55C(&dp);
+            DpqColor_hE55C((u8 *)&c2, dp, (u8 *)&c2);
+            func_8001C29C_hE55C(c, c, (u8 *)&c2);
+        }
+        if (flags & 4) {
+            gte_stsxy3_g3_hE55C(pp);
+            PushMatrix_hE55C();
+            SetRotMatrix_hE55C(D_8007E86C_hE55C);
+            func_8001C31C_hE55C(&P->u0, nrm + F->i0 * 8);
+            func_8001C31C_hE55C(&P->u1, nrm + F->i1 * 8);
+            func_8001C31C_hE55C(&P->u2, nrm + F->i2 * 8);
+            P->tpage = (((abr - 1) & 3) << 5) | 0x95;
+            P->clut = 0x3BC0;
+            PopMatrix_hE55C();
+            if (flags & 8) {
+                if (flags & 0x80) {
+                    ColorMatCol_hE55C(D_8007E880_hE55C + D_80064194_hE55C * 8, c, &P->r0, 4);
+                } else {
+                    NormalColorCol_hE55C(D_8007E880_hE55C + D_80064194_hE55C * 8, c, &P->r0);
+                }
+            } else {
+                *(u32 *)&P->r0 = *(u32 *)c;
+            }
+            pp[3] = 7;
+            P->code = 0x24;
+            if (semi) {
+                func_80011474_hE55C(pp, 1);
+            }
+            AddPrim_hE55C((s32 *)ot + z, pp);
+            pp += 32;
+        } else {
+            gte_stsxy3_f3_hE55C(pp);
+            if (flags & 8) {
+                if (flags & 0x80) {
+                    ColorMatCol_hE55C(D_8007E880_hE55C + D_80064194_hE55C * 8, c, &P->r0, 4);
+                } else {
+                    NormalColorCol_hE55C(D_8007E880_hE55C + D_80064194_hE55C * 8, c, &P->r0);
+                }
+            } else {
+                *(u32 *)&P->r0 = *(u32 *)c;
+            }
+            pp[3] = 4;
+            P->code = 0x20;
+            if (semi) {
+                func_80011474_hE55C(pp, 1);
+            }
+            AddPrim_hE55C((s32 *)ot + z, pp);
+            pp += 20;
+            if (abr && !(flags & 4)) {
+                d = pp; pp += 8; cp = (u32 *)(pp - 4); d[3] = 1; ((DR_hE55C *)d)->c0 = ((abr & 3) << 5) | 0xE1000200; AddPrim_hE55C((s32 *)ot + z, d);
+            }
+        }
+    next:
+        i--;
+        D_80064194_hE55C++;
+        data += sizeof(F_hE55C);
+    }
+    D_1F800014_hE55C = (s32)pp;
+}
+#undef P
+#undef F
+
+#define gte_ldv3_hEA4C(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hEA4C() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hEA4C(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_hEA4C() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hEA4C(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_hEA4C() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hEA4C(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stdp_hEA4C(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_g3_hEA4C(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_hEA4C(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_hEA4C() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_hEA4C(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_f3_hEA4C(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hEA4C;
+typedef struct { s32 x, y, z, w; } Vc_hEA4C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_hEA4C;
+typedef struct { u8 r, g, b, c; } Col_hEA4C;
+typedef struct { u8 col[4]; u16 i0, i1, i2, i3; } F_hEA4C;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p2; s16 x3, y3; u8 u3, v3; u16 p3; } FT4_hEA4C;
+typedef struct { u32 tag, c0, c1; } DR_hEA4C;
+extern s32 D_1F80000C_hEA4C asm("D_1F80000C");
+extern s32 D_1F800014_hEA4C asm("D_1F800014");
+extern s32 D_800A1204_hEA4C asm("D_800A1204");
+extern s32 D_8007E86C_hEA4C asm("D_8007E86C");
+extern s32 D_80064194_hEA4C asm("D_80064194");
+extern s32 D_8007E868_hEA4C asm("D_8007E868");
+extern s32 D_8007E874_hEA4C asm("D_8007E874");
+extern s32 D_8007E880_hEA4C asm("D_8007E880");
+extern s32 D_8007E884_hEA4C asm("D_8007E884");
+extern u32 D_80064190_hEA4C asm("D_80064190");
+extern Col_hEA4C D_800624F0_hEA4C asm("D_800624F0");
+extern void PushMatrix_hEA4C(void) asm("PushMatrix");
+extern void PopMatrix_hEA4C(void) asm("PopMatrix");
+extern void SetRotMatrix_hEA4C(s32) asm("SetRotMatrix");
+extern void func_8001C31C_hEA4C(u8 *, s32) asm("func_8001C31C");
+extern void func_8001C244_hEA4C(u8 *, u8 *, u8 *) asm("func_8001C244");
+extern void func_8001C29C_hEA4C(u8 *, u8 *, u8 *) asm("func_8001C29C");
+extern void DpqColor_hEA4C(u8 *, s32, u8 *) asm("DpqColor");
+extern void ColorMatCol_hEA4C(s32, u8 *, u8 *, s32) asm("ColorMatCol");
+extern void NormalColorCol_hEA4C(s32, u8 *, u8 *) asm("NormalColorCol");
+extern void func_80011474_hEA4C(void *, s32) asm("func_80011474");
+extern void AddPrim_hEA4C(void *, void *) asm("AddPrim");
+extern void * memset_hEA4C(void *, s32, s32) asm("memset");
+extern void SetTexWindow_hEA4C(void *, void *) asm("SetTexWindow");
+#define F ((F_hEA4C *)data)
+#define P ((FT4_hEA4C *)pp)
+void func_8001EA4C(u16 n, s32 data, s32 ot, s32 abr, s32 col, s16 t) {
+    u8 c[4];
+    Col_hEA4C c2;
+    s32 flg;
+    s32 z;
+    s32 dp;
+    s32 semi;
+    s32 zofs;
+    s32 nrm;
+    u32 flags;
+    u8 *pp;
+    s32 v;
+    u32 i;
+    u8 *d;
+    u32 *cp;
+
+    zofs = D_8007E868_hEA4C;
+    nrm = D_8007E884_hEA4C;
+    flags = D_80064190_hEA4C;
+    if (abr > 0) {
+        semi = 1;
+        abr--;
+    } else {
+        semi = 0;
+    }
+    if ((u32)(D_1F800014_hEA4C + n * 40) > (u32)D_1F80000C_hEA4C) {
+        return;
+    }
+    pp = (u8 *)D_1F800014_hEA4C;
+    i = n;
+    while (i != 0) {
+        v = D_8007E874_hEA4C;
+        gte_ldv3_hEA4C(v + F->i0 * 8, v + F->i1 * 8, v + F->i2 * 8);
+        gte_rtpt_hEA4C();
+        gte_stflg_hEA4C(&flg);
+        gte_nclip_hEA4C();
+        gte_stopz_hEA4C(&z);
+        if (!(flags & 0x20)) {
+            if (flags & 0x10) {
+                if (z > 0) {
+                    goto next;
+                }
+            } else if (z <= 0) {
+                goto next;
+            }
+        }
+        if (flg < 0) {
+            goto next;
+        }
+        gte_avsz3_hEA4C();
+        gte_stotz_hEA4C(&z);
+        z = (z >> D_800A1204_hEA4C) + zofs;
+        if (z < 0) {
+            z = 0;
+        }
+        if (z >= 0x1000) {
+            z = 0xFFF;
+        }
+        func_8001C244_hEA4C(c, (u8 *)&col, F->col);
+        if (flags & 0x200) {
+            c2 = D_800624F0_hEA4C;
+            gte_stdp_hEA4C(&dp);
+            DpqColor_hEA4C((u8 *)&c2, dp, (u8 *)&c2);
+            func_8001C29C_hEA4C(c, c, (u8 *)&c2);
+        }
+        if (flags & 4) {
+        { s32 y; __asm__ ("" : : "g"(y)); /* FAKE: unused stack slot */ }
+            gte_stsxy3_g3_hEA4C(pp);
+            gte_ldv0_hEA4C(D_8007E874_hEA4C + F->i3 * 8);
+            gte_rtps_hEA4C();
+            gte_stsxy_hEA4C(pp + 32);
+            PushMatrix_hEA4C();
+            SetRotMatrix_hEA4C(D_8007E86C_hEA4C);
+            func_8001C31C_hEA4C(&P->u0, nrm + F->i0 * 8);
+            func_8001C31C_hEA4C(&P->u1, nrm + F->i1 * 8);
+            func_8001C31C_hEA4C(&P->u2, nrm + F->i2 * 8);
+            func_8001C31C_hEA4C(&P->u3, nrm + F->i3 * 8);
+            P->tpage = (((abr - 1) & 3) << 5) | 0x95;
+            P->clut = 0x3BC0;
+            PopMatrix_hEA4C();
+            if (flags & 8) {
+                if (flags & 0x80) {
+                    ColorMatCol_hEA4C(D_8007E880_hEA4C + D_80064194_hEA4C * 8, c, &P->r0, 4);
+                } else {
+                    NormalColorCol_hEA4C(D_8007E880_hEA4C + D_80064194_hEA4C * 8, c, &P->r0);
+                }
+            } else {
+                *(u32 *)&P->r0 = *(u32 *)c;
+            }
+            pp[3] = 9;
+            P->code = 0x2C;
+            if (semi) {
+                func_80011474_hEA4C(pp, 1);
+            }
+            AddPrim_hEA4C((s32 *)ot + z, pp);
+            pp += 40;
+        } else {
+            gte_stsxy3_f3_hEA4C(pp);
+            gte_ldv0_hEA4C(D_8007E874_hEA4C + F->i3 * 8);
+            gte_rtps_hEA4C();
+            gte_stsxy_hEA4C(pp + 20);
+            if (flags & 8) {
+                if (flags & 0x80) {
+                    ColorMatCol_hEA4C(D_8007E880_hEA4C + D_80064194_hEA4C * 8, c, &P->r0, 4);
+                } else {
+                    NormalColorCol_hEA4C(D_8007E880_hEA4C + D_80064194_hEA4C * 8, c, &P->r0);
+                }
+            } else {
+                *(u32 *)&P->r0 = *(u32 *)c;
+            }
+            pp[3] = 5;
+            P->code = 0x28;
+            if (semi) {
+                func_80011474_hEA4C(pp, 1);
+            }
+            AddPrim_hEA4C((s32 *)ot + z, pp);
+            pp += 24;
+            if (abr && !(flags & 4)) {
+                d = pp;
+                pp += 8;
+                cp = (u32 *)(pp - 4);
+                d[3] = 1;
+                ((DR_hEA4C *)d)->c0 = ((abr & 3) << 5) | 0xE1000200;
+                AddPrim_hEA4C((s32 *)ot + z, d);
+            }
+        }
+    next:
+        i--;
+        D_80064194_hEA4C++;
+        data += sizeof(F_hEA4C);
+    }
+    D_1F800014_hEA4C = (s32)pp;
+}
+#undef P
+#undef F
 
 INCLUDE_RODATA("asm/nonmatchings/game/main", D_800624F0);
 

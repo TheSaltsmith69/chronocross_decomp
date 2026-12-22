@@ -1310,4 +1310,70 @@ void func_8002F078(s32 n, SV_F078 *p, void (*cb)(V_F078 *, V_F078 *, s32), s32 a
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002F53C);
+#define gte_lddp_hF53C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mtc2 $12, $8" : : : "$12", "$13", "$14", "$15"); }
+#define gte_ldlvl_hF53C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $9, 0($12); lwc2 $10, 4($12); lwc2 $11, 8($12)" : : : "$12", "$13", "$14", "$15"); }
+#define gte_gpf12_hF53C() __asm__ volatile ("nop; nop; gpf 1")
+#define gte_stlvl_hF53C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("swc2 $9, 0($12); swc2 $10, 4($12); swc2 $11, 8($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+typedef struct { s16 x, y, z, w; } Sv_hF53C;
+typedef struct { s32 x, y, z, w; } Vc_hF53C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_hF53C;
+typedef struct { u8 r, g, b, c; } Col_hF53C;
+typedef struct { s32 a[4]; } A4_hF53C;
+extern A4_hF53C *D_8006B1E4_hF53C asm("D_8006B1E4");
+extern void func_8002F53C_hF53C(s32, s32, Sv_hF53C *, Vc_hF53C *) asm("func_8002F53C");
+void func_8002F53C_hF53C(s32 i, s32 j, Sv_hF53C *s, Vc_hF53C *o) {
+    Vc_hF53C v;
+
+    gte_lddp_hF53C(D_8006B1E4_hF53C[i * 8 + j].a[0]);
+    v.x = s[0].x;
+    v.y = s[0].y;
+    v.z = s[0].z;
+    v.x >>= 1;
+    v.y >>= 1;
+    v.z >>= 1;
+    gte_ldlvl_hF53C(&v);
+    gte_gpf12_hF53C();
+    gte_stlvl_hF53C(o);
+    gte_lddp_hF53C(D_8006B1E4_hF53C[i * 8 + j].a[1]);
+    v.x = s[1].x;
+    v.y = s[1].y;
+    v.z = s[1].z;
+    v.x >>= 1;
+    v.y >>= 1;
+    v.z >>= 1;
+    gte_ldlvl_hF53C(&v);
+    gte_gpf12_hF53C();
+    gte_stlvl_hF53C(&v);
+    o->x += v.x;
+    o->y += v.y;
+    o->z += v.z;
+    gte_lddp_hF53C(D_8006B1E4_hF53C[i * 8 + j].a[2]);
+    v.x = s[2].x;
+    v.y = s[2].y;
+    v.z = s[2].z;
+    v.x >>= 1;
+    v.y >>= 1;
+    v.z >>= 1;
+    gte_ldlvl_hF53C(&v);
+    gte_gpf12_hF53C();
+    gte_stlvl_hF53C(&v);
+    o->x += v.x;
+    o->y += v.y;
+    o->z += v.z;
+    gte_lddp_hF53C(D_8006B1E4_hF53C[i * 8 + j].a[3]);
+    v.x = s[3].x;
+    v.y = s[3].y;
+    v.z = s[3].z;
+    v.x >>= 1;
+    v.y >>= 1;
+    v.z >>= 1;
+    gte_ldlvl_hF53C(&v);
+    gte_gpf12_hF53C();
+    gte_stlvl_hF53C(&v);
+    o->x += v.x;
+    o->y += v.y;
+    o->z += v.z;
+    o->x >>= 1;
+    o->y >>= 1;
+    o->z >>= 1;
+}

@@ -370,7 +370,137 @@ void func_800B4B34(Nd_h4B34 *o) {
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B4D98);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B4E88);
+#define gte_ldv3_h4E88(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h4E88() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h4E88(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stszotz_h4E88(r0) __asm__ volatile ("mfc2 $12, $19; nop; sra $12, $12, 2; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stsxy3_h4E88(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h4E88;
+typedef struct { s32 x, y, z, w; } Vc_h4E88;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h4E88;
+typedef struct { u32 addr : 24, len : 8; } Tg_h4E88;
+#define addp_h4E88(ot, p) __asm__ volatile ("lw $12, 0(%0); lui $13, 0x0600; or $12, $12, $13; lui $13, 0x00FF; ori $13, $13, 0xFFFF; and $13, %1, $13; sw $13, 0(%0); sw $12, 0(%1)" : : "r"(ot), "r"(p) : "$12", "$13", "memory")
+typedef struct { u32 tag; u32 c0; s32 x0; u32 c1; s32 x1; u32 c2; s32 x2; } G_h4E88;
+typedef struct { u32 tag; u32 c; } D_h4E88;
+typedef struct { u8 p[0x10]; Sv_h4E88 a, b; s32 c0, c1; } R_h4E88;
+typedef struct { u8 p[0x148]; R_h4E88 r[1]; } H_h4E88;
+typedef struct { u8 p[0x1AC]; u16 abr; u8 q[10]; u8 k[1]; } K_h4E88;
+typedef struct { s32 w0; R_h4E88 *w4; s32 w8; K_h4E88 *wC; s16 h10, h12, h14, h16; Sv_h4E88 b; s32 c0, c1; } E_h4E88;
+extern u8 * D_1F800014_h4E88 asm("D_1F800014");
+extern u8 * D_1F80000C_h4E88 asm("D_1F80000C");
+extern s32 D_800A1204_h4E88 asm("D_800A1204");
+extern Mt_h4E88 * D_800A1274_h4E88 asm("D_800A1274");
+extern u32 * D_8007EE0C_h4E88 asm("D_8007EE0C");
+extern s32 func_800B4D98_h4E88(void *, void *) asm("func_800B4D98");
+extern void func_800B4280_h4E88(E_h4E88 *) asm("func_800B4280");
+extern void SetRotMatrix_h4E88(Mt_h4E88 *) asm("SetRotMatrix");
+extern void SetTransMatrix_h4E88(Mt_h4E88 *) asm("SetTransMatrix");
+void func_800B4E88(E_h4E88 *e) {
+    s32 flg, otz;
+    K_h4E88 *k = e->wC;
+    s32 n = e->h16;
+    s32 r;
+    R_h4E88 *q;
+    s32 sh, lim, c0, c1, c2, c3;
+    u16 abr;
+    Sv_h4E88 *va, *vm, *vb;
+    G_h4E88 *p;
+    D_h4E88 *d;
+
+    r = func_800B4D98_h4E88(&e->c0, k->k);
+    r &= func_800B4D98_h4E88(&e->c1, k->k);
+    if (D_1F800014_h4E88 + 0x90 < D_1F80000C_h4E88) {
+      q = e->w4;
+      if (q != (R_h4E88 *)((u8 *)k + (n * 12 + 0x148))) {
+        vb = &e->b;
+        SetRotMatrix_h4E88(D_800A1274_h4E88);
+        va = &q->b;
+        SetTransMatrix_h4E88(D_800A1274_h4E88);
+        sh = D_800A1204_h4E88;
+        c1 = q->c1;
+        c3 = e->c1;
+        c2 = e->c0;
+        c0 = q->c0;
+        abr = k->abr;
+        lim = 1 << (0xE - sh);
+        vm = (Sv_h4E88 *)&e->h10;
+        gte_ldv3_h4E88(va, vm, &q->a);
+        gte_rtpt_h4E88();
+        gte_stflg_h4E88(&flg);
+        if (flg >= 0) {
+            gte_stszotz_h4E88(&otz);
+            otz >>= sh;
+            if (otz >= lim) otz = lim - 1;
+            p = (G_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(p + 1);
+            gte_stsxy3_h4E88(&p->x0, &p->x1, &p->x2);
+            *(s32 *)&p->c0 = c1 | 0x32000000;
+            *(s32 *)&p->c1 = c2;
+            *(s32 *)&p->c2 = c0;
+            addp_h4E88(D_8007EE0C_h4E88 + otz, p);
+            d = (D_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(d + 1);
+            ((Tg_h4E88 *)d)->len = 1;
+            d->c = 0xE1000200 | (((abr - 1) << 5) & 0x9FF);
+            ((Tg_h4E88 *)d)->addr = ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr;
+            ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr = (u32)d;
+            if (abr != 3) {
+            p = (G_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(p + 1);
+            gte_stsxy3_h4E88(&p->x0, &p->x1, &p->x2);
+            *(s32 *)&p->c0 = c1 | 0x32000000;
+            *(s32 *)&p->c1 = c2;
+            *(s32 *)&p->c2 = c0;
+            addp_h4E88(D_8007EE0C_h4E88 + otz, p);
+            d = (D_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(d + 1);
+            ((Tg_h4E88 *)d)->len = 1;
+            d->c = 0xE1000240;
+            ((Tg_h4E88 *)d)->addr = ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr;
+            ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr = (u32)d;
+            }
+        }
+        gte_ldv3_h4E88(vb, vm, va);
+        __asm__(""); /* FAKE: only lengthens the life of lim */
+        gte_rtpt_h4E88();
+        gte_stflg_h4E88(&flg);
+        if (flg >= 0) {
+            gte_stszotz_h4E88(&otz);
+            otz >>= sh;
+            if (otz >= lim) otz = lim - 1;
+            p = (G_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(p + 1);
+            gte_stsxy3_h4E88(&p->x0, &p->x1, &p->x2);
+            *(s32 *)&p->c0 = c3 | 0x32000000;
+            *(s32 *)&p->c1 = c2;
+            *(s32 *)&p->c2 = c1;
+            addp_h4E88(D_8007EE0C_h4E88 + otz, p);
+            d = (D_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(d + 1);
+            ((Tg_h4E88 *)d)->len = 1;
+            d->c = 0xE1000200 | (((abr - 1) << 5) & 0x9FF);
+            ((Tg_h4E88 *)d)->addr = ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr;
+            ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr = (u32)d;
+            if (abr != 3) {
+            p = (G_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(p + 1);
+            gte_stsxy3_h4E88(&p->x0, &p->x1, &p->x2);
+            *(s32 *)&p->c0 = c3 | 0x32000000;
+            *(s32 *)&p->c1 = c2;
+            *(s32 *)&p->c2 = c1;
+            addp_h4E88(D_8007EE0C_h4E88 + otz, p);
+            d = (D_h4E88 *)D_1F800014_h4E88;
+            D_1F800014_h4E88 = (u8 *)(d + 1);
+            ((Tg_h4E88 *)d)->len = 1;
+            d->c = 0xE1000240;
+            ((Tg_h4E88 *)d)->addr = ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr;
+            ((Tg_h4E88 *)(D_8007EE0C_h4E88 + otz))->addr = (u32)d;
+            }
+        }
+      }
+    }
+    if (r) func_800B4280_h4E88(e);
+}
 
 s32 func_800B53FC(u8 *p) {
     u8 *q = *(u8 **)(p + 0x108);

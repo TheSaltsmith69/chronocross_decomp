@@ -249,7 +249,104 @@ void func_801F03F4(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801F04CC);
+#define gte_SetRotMatrix_h04CC(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_h04CC(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+typedef struct { s16 x, y, z, w; } Sv_h04CC;
+typedef struct { s32 x, y, z, w; } Vc_h04CC;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h04CC;
+typedef struct { u8 r, g, b, c; } Col_h04CC;
+extern s32 D_801F1010_h04CC asm("D_801F1010");
+extern Mt_h04CC D_801F1BD4_h04CC asm("D_801F1BD4");
+extern Mt_h04CC *D_800A1274_h04CC asm("D_800A1274");
+extern Mt_h04CC *D_800A1258_h04CC asm("D_800A1258");
+extern u8 D_801F1B68_h04CC[] asm("D_801F1B68");
+extern s16 D_801F0C94_h04CC[] asm("D_801F0C94");
+extern u16 D_801F1834_h04CC[] asm("D_801F1834");
+extern s32 D_801F1004_h04CC asm("D_801F1004");
+extern void *D_801F1B74_h04CC[] asm("D_801F1B74");
+extern s16 D_1F800010_h04CC asm("D_1F800010");
+extern u8 *D_80086FB4_h04CC asm("D_80086FB4");
+extern u8 D_8009CC0C_h04CC[] asm("D_8009CC0C");
+extern void RotMatrix_gte_h04CC(Sv_h04CC *, Mt_h04CC *) asm("RotMatrix_gte");
+extern s32 func_80025044_h04CC(s32) asm("func_80025044");
+extern void func_80026784_h04CC(s32, s32) asm("func_80026784");
+extern void func_800267A4_h04CC(s32) asm("func_800267A4");
+extern void func_800A52B0_h04CC(Mt_h04CC *, Sv_h04CC *, Sv_h04CC *, Sv_h04CC *) asm("func_800A52B0");
+extern void SetRotMatrix_h04CC(Mt_h04CC *) asm("SetRotMatrix");
+extern void SetTransMatrix_h04CC(Mt_h04CC *) asm("SetTransMatrix");
+extern void ScaleMatrix_h04CC(Mt_h04CC *, Vc_h04CC *) asm("ScaleMatrix");
+extern void func_80096354_h04CC(void *, s16) asm("func_80096354");
+extern void func_80096270_h04CC(void *, Vc_h04CC *) asm("func_80096270");
+extern void func_80096294_h04CC(void *, Sv_h04CC *) asm("func_80096294");
+extern void func_8009B1A0_h04CC(void *) asm("func_8009B1A0");
+extern void func_80096888_h04CC(void *) asm("func_80096888");
+extern void func_80094140_h04CC(void *) asm("func_80094140");
+extern void func_80094318_h04CC(void *) asm("func_80094318");
+extern void func_80096178_h04CC(void *, void *) asm("func_80096178");
+extern void func_80094118_h04CC(void *, void *) asm("func_80094118");
+void func_801F04CC(void) {
+    Sv_h04CC r;
+    Mt_h04CC m;
+    Vc_h04CC t, sc;
+    Sv_h04CC s, a, b, c;
+    s32 i, z;
+
+    D_801F1010_h04CC += 0x10;
+    RotMatrix_gte_h04CC(&r, &D_801F1BD4_h04CC);
+    m.t[0] = m.t[1] = m.t[2] = 0;
+    sc.x = 0x1000;
+    sc.y = 0x1000;
+    sc.z = 0x1000;
+    r.x = 0x1000;
+    r.y = ((func_80025044_h04CC(D_801F1010_h04CC) << 7) >> 12) + 0x1000;
+    r.z = 0x1000;
+    func_80026784_h04CC(0xA0, 0x70);
+    a.x = 0;
+    a.y = 0;
+    a.z = 0;
+    b.x = 0;
+    b.y = 0;
+    b.z = -0x1000;
+    c.x = 0;
+    c.y = 0x1000;
+    c.z = 0;
+    func_800A52B0_h04CC(&D_801F1BD4_h04CC, &b, &a, &c);
+    D_800A1274_h04CC = &D_801F1BD4_h04CC;
+    func_800267A4_h04CC(0x100);
+    SetRotMatrix_h04CC(&D_801F1BD4_h04CC);
+    SetTransMatrix_h04CC(&D_801F1BD4_h04CC);
+    D_1F800010_h04CC = 4;
+    for (i = 0; i < 3; i++) {
+        if (D_801F1B68_h04CC[i] == 1) {
+            RotMatrix_gte_h04CC(&r, &m);
+            sc.x = D_801F0C94_h04CC[(D_801F1834_h04CC[i] * 2) | 1];
+            sc.y = D_801F0C94_h04CC[(D_801F1834_h04CC[i] * 2) | 1];
+            sc.z = D_801F0C94_h04CC[(D_801F1834_h04CC[i] * 2) | 1];
+            D_801F1004_h04CC = 0;
+            ScaleMatrix_h04CC(&m, &sc);
+            func_80026784_h04CC(i * 0x60 + 0x40, 0x70);
+            func_80096354_h04CC(D_801F1B74_h04CC[i], (z = D_1F800010_h04CC, z << 5));
+            s.x = 0;
+            s.y = 0;
+            s.z = 0;
+            t.x = 0;
+            t.y = 0;
+            t.z = 0;
+            func_80096270_h04CC(D_801F1B74_h04CC[i], &t);
+            func_80096294_h04CC(D_801F1B74_h04CC[i], &s);
+            D_800A1258_h04CC = &m;
+            func_8009B1A0_h04CC(D_801F1B74_h04CC[i]);
+            func_80096888_h04CC(D_801F1B74_h04CC[i]);
+            func_80094140_h04CC(D_801F1B74_h04CC[i]);
+            func_80094318_h04CC(D_801F1B74_h04CC[i]);
+            gte_SetRotMatrix_h04CC(D_800A1274_h04CC);
+            gte_SetTransMatrix_h04CC(D_800A1274_h04CC);
+            func_80096178_h04CC(D_801F1B74_h04CC[i], D_8009CC0C_h04CC);
+            func_80094118_h04CC(D_801F1B74_h04CC[i], D_80086FB4_h04CC + 0x78);
+        }
+    }
+    func_80026784_h04CC(0xA0, 0x78);
+}
 
 typedef struct { u32 addr : 24, len : 8; } Ot_h07BC;
 typedef struct { Ot_h07BC t; u8 p[64]; } Pk_h07BC;

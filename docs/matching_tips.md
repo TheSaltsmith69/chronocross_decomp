@@ -137,3 +137,23 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   that only names an unused variable reproduces it: `__asm__ ("" : "=m"(x));` for a slot next to the
   address-taken locals, `__asm__ ("" : : "g"(y));` for one after the spills. Try without it first, and
   mark the line `/* FAKE: unused stack slot */` so it can be found and replaced later.
+- addPrim in C: use a bitfield struct, `typedef struct { u32 addr : 24, len : 8; } Tag;`, then
+  `((Tag *)p)->addr = ((Tag *)o)->addr; ((Tag *)o)->addr = (u32)p;`. The masks come out in the right
+  registers and get hoisted out of loops (func_8001CF00, func_800B0968@field).
+- If a store to a packet must not let loads of address-taken locals move over it, write it through a cast
+  to a different type than the field: `*(u16 *)&p->uv2 = ...` for a `s16` field. If the original does move
+  them, use the plain field.
+- `*(s8 *)&c.r = t < 0x100 ? t : -1;` gives the `li -1; lbu` colour clamp.
+- Address sums keep the order they are written in: `(u32 *)(n * 4 + (otz * 4 + (u32)ot))` and
+  `&ot[otz + n]` differ, and `(E *)(i * 0x278 + (u32)base)` swaps the operands of `&base[i]`.
+- Vertices used by several GTE calls: keep pointers to them (`va = &q->b;`) and set each one next to the
+  call or load it sits beside in the listing (func_800B4E88@battle).
+- `D = cond ? f : g;` loads the high half of D's address before the branch, `if/else` after it
+  (func_80096888).
+- `case 2:` and `case 3:` compared one by one, not as a range: the body was written twice and gcc merged it.
+- The same end code written in both branches gets merged as well, but it doubles the register weight of
+  the variables in it (func_800AEA18@field).
+- Three neighbours of a table entry: `k = f + i;` and then `tab[k]`, `tab[k + 1]`, `tab[k + 2]`; without
+  `k` gcc makes a second pointer (func_800AB82C@battle).
+- When two variables only swap registers, dump `-dl -dg` and compare refs and length in `.lreg`. Equal
+  priority means one instruction more or less in the life of either one decides it.
