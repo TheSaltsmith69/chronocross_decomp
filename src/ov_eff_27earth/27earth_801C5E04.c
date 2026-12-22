@@ -28,7 +28,22 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_27earth/nonmatchings/27earth_801C5E04", func_801C5E9C);
+typedef struct { u8 p[0x18]; u16 f; } Pd_h5E9C;
+Pd_h5E9C *func_8003099C_h5E9C(s32) asm("func_8003099C");
+extern Pd_h5E9C *D_801C62AC_h5E9C asm("D_801C62AC");
+extern s32 D_801C627C_h5E9C asm("D_801C627C");
+extern s16 D_801C6284_h5E9C asm("D_801C6284");
+void func_801C6158_h5E9C() asm("func_801C6158");
+void func_8002E5B8_h5E9C() asm("func_8002E5B8");
+void func_801C5E9C(void) {
+    D_801C627C_h5E9C = 0;
+    D_801C62AC_h5E9C = func_8003099C_h5E9C(0);
+    if (D_801C62AC_h5E9C->f & 0x8000) {
+        D_801C6284_h5E9C = 0x800;
+    }
+    func_801C6158_h5E9C();
+    func_8002E5B8_h5E9C();
+}
 
 INCLUDE_ASM("asm/ov_eff_27earth/nonmatchings/27earth_801C5E04", func_801C5EF4);
 

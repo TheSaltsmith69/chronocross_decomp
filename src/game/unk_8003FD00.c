@@ -22,7 +22,46 @@ INCLUDE_ASM("asm/nonmatchings/game/unk_8003FD00", func_800413F8);
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003FD00", func_80041820);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003FD00", func_80041AEC);
+typedef struct Set_h1AEC { struct Set_h1AEC *next; s32 x4; u32 id : 6; u32 n : 8; u32 r : 18; s32 off[1]; } Set_h1AEC;
+typedef struct Ent_h1AEC { struct Ent_h1AEC *next; s32 x4; u32 id : 8; u32 grp : 6; u32 r : 17; u32 on : 1; } Ent_h1AEC;
+extern Set_h1AEC *D_8006B4B0_h1AEC asm("D_8006B4B0");
+extern Ent_h1AEC *D_8006B490_h1AEC asm("D_8006B490");
+/* Link a set into the list, give it the first free id, and link its entries. */
+void func_80041AEC(Set_h1AEC *s) {
+    Set_h1AEC *p;
+    Ent_h1AEC *e;
+    s32 i, n;
+    s32 *off;
+    s32 id = 1;
+
+    s->next = D_8006B4B0_h1AEC;
+    D_8006B4B0_h1AEC = s;
+    if (s->id == 0) {
+    again:
+        for (p = D_8006B4B0_h1AEC; p != 0; p = p->next) {
+            if (id == p->id) {
+                id++;
+                goto again;
+            }
+        }
+        s->id = id;
+    }
+    off = s->off;
+    n = s->n;
+    for (i = 0; i != n; i++) {
+        e = (Ent_h1AEC *)(*off++ + (s32)s);
+        e->on = 0;
+        e->next = D_8006B490_h1AEC;
+        D_8006B490_h1AEC = e;
+        if (e->grp == 0) {
+            if (s != 0) {
+                e->grp = s->id;
+            } else {
+                e->grp = 0;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003FD00", func_80041C0C);
 

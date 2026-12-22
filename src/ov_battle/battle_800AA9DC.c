@@ -203,7 +203,31 @@ s32 func_800AC484(u8 *a0) {
     return 3;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800AC60C);
+typedef struct { s16 x, y, z; } P3_hC60C;
+typedef struct { u8 p[0x84]; s32 x, y, z, w; s32 dx, dy, dz; u8 p2[0x68]; s16 *task; } Ac_hC60C;
+s16 *func_8009AAE0_hC60C(Ac_hC60C *, s32) asm("func_8009AAE0");
+void func_800ABD88_hC60C(Ac_hC60C *, char *) asm("func_800ABD88");
+void func_800ABE24_hC60C(Ac_hC60C *, char *) asm("func_800ABE24");
+void func_800ABEB0_hC60C(Ac_hC60C *, char *) asm("func_800ABEB0");
+void func_800AC1D8_hC60C(Ac_hC60C *, s32, P3_hC60C *) asm("func_800AC1D8");
+s32 func_800AC60C(Ac_hC60C *o) {
+    P3_hC60C v;
+    s16 *t = o->task;
+    s16 *p = func_8009AAE0_hC60C(o, t[1]);
+    s16 n = t[2];
+
+    func_800ABD88_hC60C(o, "PosMoveT");
+    func_800ABE24_hC60C(o, "PosMoveT");
+    func_800ABEB0_hC60C(o, "PosMoveT");
+    v.x = p[0];
+    v.z = p[1];
+    v.y = p[2];
+    o->dx = ((v.x << 12) - o->x) / n;
+    o->dy = ((v.y << 12) - o->y) / n;
+    o->dz = ((v.z << 12) - o->z) / n;
+    func_800AC1D8_hC60C(o, n, &v);
+    return 3;
+}
 
 void func_800AC1D8(u8 *o, s32 a1, s16 *v);
 s32 func_800AC788(u8 *a0) {
@@ -879,7 +903,35 @@ s32 func_800AF83C(u8 *a0) {
 
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", D_800A34D4);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800AF8B8);
+typedef struct { s16 vx, vy, vz, pad; } SV_hF8B8;
+typedef struct { s32 vx, vy, vz, pad; } V3_hF8B8;
+typedef struct { s16 x, y, w, h; } RECT_hF8B8;
+typedef struct { s16 m[3][3]; s32 t[3]; } MTX_hF8B8;
+typedef struct { u8 p0[0x108]; s16 *w108; } Kz_hF8B8;
+s16 *func_8009AAE0_hF8B8(Kz_hF8B8 *, s32) asm("func_8009AAE0");
+extern char D_800A34D4_hF8B8[] asm("D_800A34D4");
+extern char D_800A3508_hF8B8[] asm("D_800A3508");
+u16 * func_80030968_hF8B8(Kz_hF8B8 *) asm("func_80030968");
+void func_80029DD8_hF8B8(char *, char *, char *) asm("func_80029DD8");
+extern s32 D_800A32CC_hF8B8 asm("D_800A32CC");
+/* Script op: read the current attack's data. */
+s32 func_800AF8B8(Kz_hF8B8 *k) {
+    s16 *t = k->w108;
+    u16 *p = func_80030968_hF8B8(k);
+    s16 *a, *b;
+
+    if (p == 0) {
+        func_80029DD8_hF8B8(D_800A34D4_hF8B8, "Kz_GeAttackData()", D_800A3508_hF8B8);
+        return 3;
+    }
+    {
+        a = func_8009AAE0_hF8B8(k, t[1]);
+        b = func_8009AAE0_hF8B8(k, t[2]);
+        *a = p[1];
+        *b = D_800A32CC_hF8B8;
+    }
+    return 3;
+}
 
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", D_800A3508);
 
@@ -1092,7 +1144,45 @@ s32 func_800B0268(u8 *a0) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B02EC);
+typedef struct { s16 vx, vy, vz, pad; } SV_h02EC;
+typedef struct { s32 vx, vy, vz, pad; } V3_h02EC;
+typedef struct { s16 x, y, w, h; } RECT_h02EC;
+typedef struct { s16 m[3][3]; s32 t[3]; } MTX_h02EC;
+typedef struct { u8 p0[0x108]; s16 *w108; } Kz_h02EC;
+s16 *func_8009AAE0_h02EC(Kz_h02EC *, s32) asm("func_8009AAE0");
+extern char D_800A3364_h02EC[] asm("D_800A3364");
+Kz_h02EC ** func_800309D0_h02EC(s32) asm("func_800309D0");
+void func_80029DD8_h02EC(char *, char *, char *) asm("func_80029DD8");
+extern char *D_800A0F04_h02EC asm("D_800A0F04");
+/* Script op: number of targets, and which one this model is. */
+s32 func_800B02EC(Kz_h02EC *k) {
+    s16 *t = k->w108;
+    s16 *a, *b;
+    Kz_h02EC **p;
+    s32 n, me;
+
+    a = func_8009AAE0_h02EC(k, t[1]);
+    b = func_8009AAE0_h02EC(k, t[2]);
+    n = 0;
+    me = -1;
+
+    while (1) {
+        p = func_800309D0_h02EC(n);
+        if (p == 0) {
+            break;
+        }
+        if (*p == k) {
+            me = n;
+        }
+        n++;
+    }
+    *a = n;
+    *b = me;
+    if (me == -1) {
+        func_80029DD8_h02EC(D_800A3364_h02EC, "kz_GetNumberTarget()", D_800A0F04_h02EC);
+    }
+    return 3;
+}
 
 void *func_800B54D0(u8 *);
 s32 func_800B03B0(u8 *a0) {

@@ -527,4 +527,23 @@ void func_800AA7BC(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800AA94C);
+#define SetSpad_hA94C(a) { __asm__ volatile("addu $8,%0,$0" : : "r"(a) : "$8", "memory"); __asm__ volatile("sw $29,0($8)" : : : "$8", "memory"); __asm__ volatile("addiu $8,$8,-4" : : : "$8", "memory"); __asm__ volatile("addu $29,$8,$0" : : : "$8", "memory"); }
+#define ResetSpad_hA94C() { __asm__ volatile("addiu $29,$29,4" : : : "$8", "memory"); __asm__ volatile("lw $29,0($29)" : : : "$8", "memory"); }
+extern s16 D_8006B476_hA94C asm("D_8006B476");
+extern u32 D_80043A20_hA94C asm("D_80043A20");
+void func_800AA7BC_hA94C(void) asm("func_800AA7BC");
+/* Run func_800AA7BC on its own stack; nested calls keep the current one. */
+void func_800AA94C(void) {
+    if (D_8006B476_hA94C == 0) {
+        SetSpad_hA94C(&D_80043A20_hA94C);
+    }
+    D_8006B476_hA94C++;
+    func_800AA7BC_hA94C();
+    D_8006B476_hA94C--;
+    if (D_8006B476_hA94C == 0) {
+        ResetSpad_hA94C();
+    }
+    if (D_8006B476_hA94C < 0) {
+        D_8006B476_hA94C = 0;
+    }
+}

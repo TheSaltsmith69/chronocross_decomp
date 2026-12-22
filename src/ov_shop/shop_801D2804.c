@@ -1052,7 +1052,29 @@ void func_801D9088(s32 x, s32 y, s32 n) {
     func_801DDEA4_h9088(x + 0x58, y, D_801DFE30_h9088, 0x21, D_8007EE0C_h9088 + 0x10, 0, 0x808080);
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D9290);
+typedef struct { u8 p[0x20]; u16 eq[5]; u8 p2[0xCC - 0x2A]; } Ch_h9290;
+extern Ch_h9290 D_8006EBC8_h9290[] asm("D_8006EBC8");
+/* How many of a character's five equipment slots hold this item. */
+s32 func_801D9290(s32 who, s32 id) {
+    s32 n = 0;
+
+    if (D_8006EBC8_h9290[who].eq[0] == id) {
+        n++;
+    }
+    if (D_8006EBC8_h9290[who].eq[1] == id) {
+        n++;
+    }
+    if (D_8006EBC8_h9290[who].eq[2] == id) {
+        n++;
+    }
+    if (D_8006EBC8_h9290[who].eq[3] == id) {
+        n++;
+    }
+    if (D_8006EBC8_h9290[who].eq[4] == id) {
+        n++;
+    }
+    return n;
+}
 
 s32 func_800DCA30_b68(s32) asm("func_800DCA30");
 s32 func_801D9290_b68(s32, s32) asm("func_801D9290");
@@ -1208,7 +1230,15 @@ INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DABD8);
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DAD08);
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DB340);
+typedef struct { u8 p[8]; s16 v; s16 w; } It_hB340;
+extern It_hB340 *D_801E02B8_hB340 asm("D_801E02B8");
+s32 func_801D93C0_hB340(s32) asm("func_801D93C0");
+s32 func_801DB340(s32 n) {
+    s32 v = D_801E02B8_hB340[func_801D93C0_hB340(n)].v;
+    s32 m = n * 10;
+
+    return v * m;
+}
 
 INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801DB394);
 

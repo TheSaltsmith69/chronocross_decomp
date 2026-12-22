@@ -24,7 +24,20 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_icerance/nonmatchings/icerance_801C5E04", func_801C5E9C);
+typedef struct { s32 p[4]; s32 v[4]; } Mv_h5E9C;
+extern s16 D_1F800010_h5E9C asm("D_1F800010");
+extern u8 D_1F800000_h5E9C asm("D_1F800000");
+void func_80039038_h5E9C(Mv_h5E9C *) asm("func_80039038");
+void func_801C5E9C(Mv_h5E9C *m) {
+    s32 a = (m->v[0] << D_1F800000_h5E9C) * D_1F800010_h5E9C;
+    s32 b = (m->v[1] << D_1F800000_h5E9C) * D_1F800010_h5E9C;
+    s32 c = (m->v[2] << D_1F800000_h5E9C) * D_1F800010_h5E9C;
+
+    m->p[0] -= a;
+    m->p[1] -= b;
+    m->p[2] -= c;
+    func_80039038_h5E9C(m);
+}
 
 typedef struct { u8 pad[0x14]; s32 x14; } S5F28_h5F28;
 extern u8 D_801C5FD8_h5F28[] asm("D_801C5FD8");

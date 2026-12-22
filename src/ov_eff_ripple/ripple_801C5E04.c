@@ -621,6 +621,13 @@ void func_801C8474(u32 *a0) {
     AddPrim_h8474(a0 + 1, q);
 }
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C8528);
+s32 func_801C854C_h8528(s32, s32) asm("func_801C854C");
+/* The first argument is never set: the original passes whatever is in v0. */
+void func_801C8528(s32 a) {
+    s32 unused[2];
+    s32 u;
+
+    func_801C854C_h8528(u, a);
+}
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C854C);

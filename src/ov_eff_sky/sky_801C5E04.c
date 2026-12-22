@@ -29,7 +29,15 @@ void func_801C5F44(F2CD70_h5F44 *arg0) {
 
 INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6088);
 
-INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6208);
+/* Empty except for an unused buffer; the dead test keeps the delay slot filled. */
+void func_801C6208(void) {
+    u8 unused[0x68];
+    s32 a = 1;
+    long long c = a;
+
+    if (c) {
+    }
+}
 
 u16 *func_8003C630_b11(s32, s32 *) asm("func_8003C630");
 void func_801C6250_b11() asm("func_801C6250");
