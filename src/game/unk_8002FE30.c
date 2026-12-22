@@ -811,7 +811,70 @@ s32 func_800321B8(M800321B8 *m, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
     return ScaleMatrix(m, &sc);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_800324F0);
+typedef struct { s16 x, y, z, w; } Sv_h24F0;
+typedef struct { s32 x, y, z, w; } Vc_h24F0;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mx_h24F0;
+typedef struct Ob_h24F0 { u8 p[0x84]; s32 w84, w88, w8C; u8 p1[0x16]; u16 hA6; u8 p2[0x11A]; s16 h1C2; u8 p3[0x38]; struct Ob_h24F0 *w1FC; } Ob_h24F0;
+extern void ApplyMatrixSV_h24F0(Mx_h24F0 *, s32, Sv_h24F0 *) asm("ApplyMatrixSV");
+extern void func_80026404_h24F0(Mx_h24F0 *, Vc_h24F0 *) asm("func_80026404");
+extern void func_80097854_h24F0(Ob_h24F0 *, s32, s32 *, Mx_h24F0 **) asm("func_80097854");
+extern void memset_h24F0(void *, s32, s32) asm("memset");
+extern void RotMatrix_h24F0(Sv_h24F0 *, Mx_h24F0 *) asm("RotMatrix");
+void func_800324F0(Ob_h24F0 *p0, s32 n, Sv_h24F0 *o, Mx_h24F0 *m) {
+    Ob_h24F0 *p = p0;
+    Vc_h24F0 v;
+    Sv_h24F0 r;
+    s32 unused[2];
+    s32 a;
+    Mx_h24F0 *q;
+
+    memset_h24F0(&r, 0, 8);
+    if (p->w1FC != 0) {
+        p = p->w1FC;
+    }
+    switch (n) {
+    case 0:
+        o->x = p->w84 >> 12;
+        o->y = p->w88 >> 12;
+        o->z = p->w8C >> 12;
+        r.y = p->hA6;
+        RotMatrix_h24F0(&r, m);
+        break;
+    case 1:
+        o->x = p->w84 >> 12;
+        o->y = (p->w88 >> 12) + p->h1C2;
+        o->z = p->w8C >> 12;
+        r.y = p->hA6;
+        RotMatrix_h24F0(&r, m);
+        break;
+    case 0x22:
+        o->x = p->w84 >> 12;
+        o->y = 0;
+        o->z = p->w8C >> 12;
+        r.y = p->hA6;
+        RotMatrix_h24F0(&r, m);
+        break;
+    case 0x23:
+        o->x = p->w84 >> 12;
+        o->y = (p->w88 >> 12) + p->h1C2 / 2;
+        o->z = p->w8C >> 12;
+        r.y = p->hA6;
+        RotMatrix_h24F0(&r, m);
+        break;
+    default:
+        func_80097854_h24F0(p, n - 2, &a, &q);
+        ApplyMatrixSV_h24F0(q, a, o);
+        o->x += q->t[0];
+        o->y += q->t[1];
+        o->z += q->t[2];
+        *m = *q;
+        break;
+    }
+    v.x = o->x;
+    v.y = o->y;
+    v.z = o->z;
+    func_80026404_h24F0(m, &v);
+}
 
 typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h276C;
 typedef struct { s16 x, y, z, w; } Sv_h276C;

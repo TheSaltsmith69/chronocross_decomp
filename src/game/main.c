@@ -632,7 +632,46 @@ void f_1C31C_def(u16 *arg0, void *arg1) {
     *arg0 = ((*(u16 *)&v[1] + 0xC0) << 8) | (*(u16 *)&v[0] + 0x40);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_8001C388);
+typedef struct { s16 x, y, z, w; } Sv_hC388;
+extern void func_8001C388_hC388(s32, s32, s32, s32) asm("func_8001C388");
+extern Sv_hC388 *D_8007E874_hC388 asm("D_8007E874");
+extern Sv_hC388 *D_8007E878_hC388 asm("D_8007E878");
+extern Sv_hC388 *D_800A123C_hC388 asm("D_800A123C");
+extern Sv_hC388 *D_800A1240_hC388 asm("D_800A1240");
+extern Sv_hC388 *D_8007E884_hC388 asm("D_8007E884");
+extern Sv_hC388 *D_8007E830_hC388 asm("D_8007E830");
+extern void LoadAverageShort12_hC388(Sv_hC388 *, Sv_hC388 *, s32, s32, Sv_hC388 *) asm("LoadAverageShort12");
+void func_8001C388_hC388(s32 n, s32 a1, s32 t, s32 fl) {
+    s32 i;
+    Sv_hC388 *a, *b, *c;
+    s32 q, r;
+    s32 unused[2];
+
+    a = D_8007E874_hC388;
+    b = D_8007E878_hC388;
+    c = D_800A123C_hC388;
+    D_8007E874_hC388 = c;
+    q = 0x1000 - t;
+    r = t;
+    for (i = 0; i < n; i++) {
+        LoadAverageShort12_hC388(a, b, q, r, c);
+        a++;
+        b++;
+        c++;
+    }
+    c = D_800A1240_hC388;
+    if (fl & 0xC) {
+        a = D_8007E884_hC388;
+        b = D_8007E830_hC388;
+        D_8007E884_hC388 = c;
+        for (i = 0; i < n; i++) {
+            LoadAverageShort12_hC388(a, b, q, r, c);
+            a++;
+            b++;
+            c++;
+        }
+    }
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/main", D_80062444);
 

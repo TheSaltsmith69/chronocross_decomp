@@ -1,6 +1,107 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C5E04);
+typedef struct { u8 p[4]; u16 h4; u8 p1[2]; s16 h8, hA, hC, hE, h10, h12, h14, h16, h18; } Ms_h5E04;
+typedef struct { u8 p[0x7E]; u16 h7E; u8 p0[4]; s32 w84, w88, w8C; u8 p1[0x14]; s16 hA4, hA6, hA8, hAA, hAC, hAE; } Mo_h5E04;
+typedef struct { Mo_h5E04 *w0; s16 h4, h6, h8, hA; } Ob_h5E04;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mx_h5E04;
+typedef struct { s16 x, y, z, w; } Sv_h5E04;
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE; Ob_h5E04 *w10; } Tk_h5E04;
+typedef struct { s32 w0, w4, w8; u8 p[0x10]; s32 w1C; } Ps_h5E04;
+typedef struct { u8 p[0x30]; s16 h30, h32, h34, h36, h38, h3A, h3C, h3E, h40, h42, h44, h46, h48, h4A, h4C; } Bx_h5E04;
+extern Ob_h5E04 *func_800309D0_h5E04(s32) asm("func_800309D0");
+extern Tk_h5E04 *func_8003C630_h5E04(s32, void *) asm("func_8003C630");
+extern void func_801C79FC_h5E04(Tk_h5E04 *) asm("func_801C79FC");
+extern void func_80031AC0_h5E04(Mx_h5E04 *, s32, s32) asm("func_80031AC0");
+extern s32 func_80041F0C_h5E04(s32, s32) asm("func_80041F0C");
+extern void *func_80041F6C_h5E04(s32) asm("func_80041F6C");
+extern Ps_h5E04 *func_8003B2B0_h5E04(void *) asm("func_8003B2B0");
+extern void func_801C70F8_h5E04(s32, s32, s32) asm("func_801C70F8");
+extern void func_801C73AC_h5E04(void) asm("func_801C73AC");
+extern void func_801C7500_h5E04(void) asm("func_801C7500");
+extern void func_801C7C38_h5E04(void) asm("func_801C7C38");
+extern s32 func_8002CEB4_h5E04(s32, Ms_h5E04 *) asm("func_8002CEB4");
+s32 func_801C5E04(s32 msg, Ms_h5E04 *a) {
+    Ms_h5E04 *m = a;
+    s32 res;
+    Mx_h5E04 e, e2;
+    Sv_h5E04 v, w;
+    Ob_h5E04 *o, *o2;
+    Mo_h5E04 *q, *q2;
+    Tk_h5E04 *t;
+    s32 i, j, n;
+    Ps_h5E04 *s;
+    Bx_h5E04 *b;
+
+    switch (msg) {
+    case 0x103:
+        i = 0;
+        while ((o = func_800309D0_h5E04(i++)) != 0) {
+            t = func_8003C630_h5E04(0x14, func_801C79FC_h5E04);
+            t->h0 = 0;
+            t->h2 = m->h4;
+            t->w10 = o;
+            q = o->w0;
+            q->h7E |= 0x200;
+            t->h4 = q->hAE;
+            t->h6 = 0x1000;
+            t->h8 = q->w84 >> 12;
+            t->hA = q->w88 >> 12;
+            t->hC = q->w8C >> 12;
+            func_801C79FC_h5E04(t);
+        }
+        break;
+    case 0x102:
+        func_80031AC0_h5E04(&e2, 3, 0);
+        func_80031AC0_h5E04(&e, 4, 0);
+        v.x = 0;
+        v.y = 0;
+        v.z = 0;
+        w.x = e.t[0];
+        w.y = e.t[1];
+        w.z = e.t[2];
+        j = 0;
+        while ((o2 = func_800309D0_h5E04(j++)) != 0) {
+            q2 = o2->w0;
+            q2->hA6 = 0xC00;
+            q2->hAE = 0x1000;
+            q2->w84 = o2->h4 << 12;
+            q2->w88 = o2->h6 << 12;
+            q2->w8C = o2->h8 << 12;
+            q2->h7E |= 0x200;
+        }
+        break;
+    case 0x101:
+        break;
+    case 0x100:
+        n = func_80041F0C_h5E04(0xA, 0x30616E61);
+        if (n != 0) {
+            s = func_8003B2B0_h5E04(func_80041F6C_h5E04(n));
+            b = func_80041F6C_h5E04(s->w1C);
+            s->w0 += ((b->h30 - b->h38) / 2) << 16;
+            s->w8 -= ((b->h44 - b->h4C) / 2) << 16;
+            s->w0 &= 0xFC000000;
+            s->w8 &= 0xFC000000;
+            func_801C70F8_h5E04(0x61766832, s->w0 >> 16, s->w8 >> 16);
+            func_801C70F8_h5E04(0x62766832, s->w0 >> 16, s->w8 >> 16);
+            func_801C70F8_h5E04(0x63766832, s->w0 >> 16, s->w8 >> 16);
+        }
+        break;
+    case 0:
+        func_801C73AC_h5E04();
+        break;
+    case 1:
+        func_801C7500_h5E04();
+        break;
+    case 2:
+        func_801C7C38_h5E04();
+        res = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        res = func_8002CEB4_h5E04(msg, a);
+        break;
+    }
+    return res;
+}
 
 typedef struct { u16 type; u16 arg; s32 data; } Cmd_h610C;
 typedef struct {

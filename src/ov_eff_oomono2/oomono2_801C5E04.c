@@ -144,7 +144,105 @@ void func_801C6000(Ev_h6000 *e)
   }
 }
 
-INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C6254);
+typedef struct { s32 w0, w4, w8, wC; } Ch_h6254;
+typedef struct { u32 a : 6, b : 1, c : 1, d : 24; } Bf_h6254;
+typedef struct { s32 w0, w4; Ch_h6254 *w8; } Hn_h6254;
+typedef struct { u8 p[0x7E]; u16 h7E; } Mo_h6254;
+typedef struct { Mo_h6254 *w0; u8 p[8]; s16 hC; s16 hE, h10; u8 p1[8]; u8 b1A; } Ob_h6254;
+extern Ob_h6254 *D_801C7E50_h6254 asm("D_801C7E50");
+extern char D_801C7D8C_h6254[] asm("D_801C7D8C");
+extern s32 D_8006AF4C_h6254 asm("D_8006AF4C");
+extern s32 func_80044DD4_h6254(void) asm("func_80044DD4");
+extern void func_8003332C_h6254(Ch_h6254 *, s32, s32, s32, s32, s32, s32) asm("func_8003332C");
+extern void DrawSync_h6254(s32) asm("DrawSync");
+extern void func_8003D504_h6254(Ch_h6254 *) asm("func_8003D504");
+extern void func_8004582C_h6254(s32) asm("func_8004582C");
+extern s32 func_80044924_h6254(s32) asm("func_80044924");
+extern void func_8003DB78_h6254(char *) asm("func_8003DB78");
+extern Ch_h6254 *func_8003D8F4_h6254(s32, s32, s32) asm("func_8003D8F4");
+extern void func_80045F14_h6254(s32, Ch_h6254 *, s32) asm("func_80045F14");
+extern void func_8003F884_h6254(Ch_h6254 *, s32) asm("func_8003F884");
+extern void func_80041F94_h6254(Ch_h6254 *) asm("func_80041F94");
+extern void func_80041EB4_h6254(Ch_h6254 *, s32) asm("func_80041EB4");
+extern void func_80040DD0_h6254(Ch_h6254 *) asm("func_80040DD0");
+extern void func_800413F8_h6254(Ch_h6254 *) asm("func_800413F8");
+extern Ch_h6254 *func_80041F0C_h6254(s32, s32) asm("func_80041F0C");
+extern Mo_h6254 *func_80041F6C_h6254(Ch_h6254 *) asm("func_80041F6C");
+extern void func_8009B098_h6254(Mo_h6254 *, Mo_h6254 *) asm("func_8009B098");
+extern void func_8009B0D8_h6254(Mo_h6254 *, s32, s32) asm("func_8009B0D8");
+extern void func_8002E5B8_h6254(void) asm("func_8002E5B8");
+extern Ob_h6254 *func_8003099C_h6254(s32) asm("func_8003099C");
+extern Ob_h6254 *func_800309D0_h6254(s32) asm("func_800309D0");
+extern void func_8002A228_h6254(s32) asm("func_8002A228");
+extern void func_80033F20_h6254(Hn_h6254 *) asm("func_80033F20");
+extern void func_8002B434_h6254(void) asm("func_8002B434");
+void func_801C6254(Hn_h6254 *p) {
+    Ch_h6254 *q;
+    Mo_h6254 *m;
+    Ob_h6254 *o;
+    s32 n, i, fl;
+
+    if (func_80044DD4_h6254() == 0) {
+        if (p->w4 == 0) {
+            if (D_801C7E50_h6254->h10 != 2) {
+                func_8003332C_h6254(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
+                DrawSync_h6254(0);
+            }
+            func_8003D504_h6254(p->w8);
+            p->w4++;
+            func_8004582C_h6254(0xE);
+            n = func_80044924_h6254(p->w0 + 3);
+            func_8003DB78_h6254(D_801C7D8C_h6254);
+            p->w8 = func_8003D8F4_h6254(n + 0x10, 1, 6);
+            func_80045F14_h6254(p->w0 + 3, p->w8 + 1, 0);
+        } else {
+            q = p->w8;
+            func_8003F884_h6254(q, 0x10);
+            func_80041F94_h6254(q);
+            ((Bf_h6254 *)&q->w8)->a = 0xB;
+            q->w4 = 0x30746361;
+            ((Bf_h6254 *)&q->w8)->c = 1;
+            func_80041EB4_h6254(q, D_8006AF4C_h6254);
+            q->wC = (s32)(q + 1);
+            func_80040DD0_h6254(q);
+            func_800413F8_h6254(q);
+            q = func_80041F0C_h6254(0x14, 0x30746361);
+            if (q != 0) {
+                m = func_80041F6C_h6254(q);
+                m->h7E |= 1;
+                q = func_80041F0C_h6254(0x1A, 0x30746361);
+                if (q != 0) {
+                    func_8009B098_h6254(m, func_80041F6C_h6254(q));
+                    func_8009B0D8_h6254(m, 0x80, 0);
+                }
+            }
+            func_8002E5B8_h6254();
+            q = func_80041F0C_h6254(0x1A, 0x6E69616D);
+            if (q != 0) {
+                i = 0;
+                while ((o = func_8003099C_h6254(i)) != 0) {
+                    o->hC = 0x80;
+                    func_8009B098_h6254(o->w0, func_80041F6C_h6254(q));
+                    func_8009B0D8_h6254(o->w0, o->hC, o->b1A);
+                    i++;
+                }
+                i = 0;
+                while ((o = func_800309D0_h6254(i)) != 0) {
+                    o->hC = 0x80;
+                    func_8009B098_h6254(o->w0, func_80041F6C_h6254(q));
+                    i++;
+                }
+            }
+            func_8002A228_h6254(0x656E696C);
+            func_80033F20_h6254(p);
+            func_8002B434_h6254();
+            D_801C7E50_h6254 = func_8003099C_h6254(0);
+            if (D_801C7E50_h6254->h10 == 2) {
+                func_8002A228_h6254(0x3273696D);
+            }
+        }
+    }
+}
 
 typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; u16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x46]; u16 h76; u8 p6[6]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; u8 p5[0x96]; u16 h146; } Kz_h6534;
 typedef struct { Kz_h6534 *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h6534;
@@ -518,7 +616,71 @@ void func_801C7254(Sg_h7254 *a, s32 b, s32 c, S4_h7254 *d) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_oomono2/nonmatchings/oomono2_801C5E04", func_801C7574);
+typedef struct { s16 x, y, z, w; s32 q[2]; } Pt_h7574;
+typedef struct { u8 p[3]; u8 len; u8 r0, g0, b0, code; s32 xy0; u8 r1, g1, b1, p1; s32 xy1; } Ln_h7574;
+typedef struct { u8 p[3]; u8 len; u32 c; } Dm_h7574;
+extern s32 rand_h7574(void) asm("rand");
+extern void *D_8007ED6C_h7574 asm("D_8007ED6C");
+extern void SetRotMatrix_h7574(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_h7574(void *) asm("SetTransMatrix");
+extern s32 RotTransPers_h7574(Pt_h7574 *, s32 *, s32 *, s32 *) asm("RotTransPers");
+extern s32 D_800A1204_h7574 asm("D_800A1204");
+extern void func_80011474_h7574(void *, s32) asm("func_80011474");
+extern void AddPrim_h7574(s32 *, void *) asm("AddPrim");
+typedef struct { u8 p[0x14]; u8 *w14; } Sp_h7574;
+#define D_1F800014 (sp->w14)
+void func_801C7574(Pt_h7574 *a, s32 *ot) {
+    s32 p, flag;
+    s32 dir, cnt, i, mx;
+    Sp_h7574 *sp;
+    u32 v, old, z;
+    Ln_h7574 *l;
+    Dm_h7574 *d;
+
+    cnt = 0;
+    dir = 1;
+    v = (rand_h7574() % 10) * 10 + 0x300;
+    SetRotMatrix_h7574(D_8007ED6C_h7574);
+    SetTransMatrix_h7574(D_8007ED6C_h7574);
+    mx = 12;
+    i = 0;
+    sp = (Sp_h7574 *)0x1F800000;
+    for (; i < 0x3B; i++, cnt++) {
+        old = v;
+        if (dir) {
+            v -= 0x15;
+        } else {
+            v += 0x15;
+        }
+        if (cnt > mx) {
+            if (dir == 0) {
+                dir = 1;
+            } else {
+                dir = 0;
+            }
+            cnt = 0;
+        }
+        l = (Ln_h7574 *)D_1F800014;
+        D_1F800014 = (u8 *)(l + 1);
+        z = (u32)(RotTransPers_h7574(&a[i], &l->xy0, &p, &flag) + RotTransPers_h7574(&a[i + 1], &l->xy1, &p, &flag)) >> 1;
+        z >>= D_800A1204_h7574;
+        l->len = 4;
+        l->code = 0x50;
+        l->r0 = old >> 4;
+        l->g0 = old >> 4;
+        l->b0 = old >> 4;
+        l->r1 = v >> 4;
+        l->g1 = v >> 4;
+        l->b1 = v >> 4;
+        func_80011474_h7574(l, 3);
+        AddPrim_h7574(&ot[z], l);
+        d = (Dm_h7574 *)D_1F800014;
+        D_1F800014 = (u8 *)(d + 1);
+        d->len = 1;
+        d->c = 0xE1000220;
+        AddPrim_h7574(&ot[z], d);
+    }
+}
 
 extern u8 D_801C7E84_b25[] asm("D_801C7E84");
 void func_801C7770(s32 arg0, u8 *arg1) {

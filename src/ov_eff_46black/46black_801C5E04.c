@@ -223,9 +223,75 @@ void func_801C65B8(void) {
     func_80029C94_h65B8(D_801C8DCC_h65B8);
 }
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C663C);
+typedef struct { s16 x, y, z, w; } Sv_h663C;
+typedef struct { s32 x, y, z, w; } Vc_h663C;
+extern s32 SquareRoot0_h663C(s32) asm("SquareRoot0");
+extern s32 D_801C8E50_h663C asm("D_801C8E50");
+extern s32 D_801C8E54_h663C asm("D_801C8E54");
+extern s32 D_801C8E4C_h663C asm("D_801C8E4C");
+extern s32 func_80025044_h663C(s32) asm("func_80025044");
+extern s32 func_80025114_h663C(s32) asm("func_80025114");
+void func_801C663C(Sv_h663C *o, Sv_h663C *v, s32 t) {
+    Sv_h663C d;
+    Vc_h663C e;
+    s32 k, n;
 
-INCLUDE_ASM("asm/ov_eff_46black/nonmatchings/46black_801C5E04", func_801C6848);
+    n = SquareRoot0_h663C(v->x * v->x + v->y * v->y + v->z * v->z);
+    d.x = -v->x;
+    d.y = -0xC8 - v->y;
+    d.z = -v->z;
+    k = t - (n >> D_801C8E50_h663C);
+    if (k < 0) {
+        k = 0;
+    }
+    if (k <= D_801C8E54_h663C) {
+        e.x = v->x + d.x / D_801C8E54_h663C * k;
+        e.y = v->y + d.y / D_801C8E54_h663C * k;
+        e.z = v->z + d.z / D_801C8E54_h663C * k;
+        o->x = (e.z * func_80025044_h663C(k << D_801C8E4C_h663C) >> 12) + (e.x * func_80025114_h663C(k << D_801C8E4C_h663C) >> 12);
+        o->y = e.y;
+        o->z = (e.z * func_80025114_h663C(k << D_801C8E4C_h663C) >> 12) - (e.x * func_80025044_h663C(k << D_801C8E4C_h663C) >> 12);
+    } else {
+        o->x = 0;
+        o->y = -0xC8;
+        o->z = 0;
+    }
+}
+
+typedef struct { s16 x, y, z, w; } Sv_h6848;
+typedef struct { s32 x, y, z, w; } Vc_h6848;
+extern s32 SquareRoot0_h6848(s32) asm("SquareRoot0");
+extern s32 D_801C8E5C_h6848 asm("D_801C8E5C");
+extern s32 D_801C8E60_h6848 asm("D_801C8E60");
+extern s32 D_801C8E58_h6848 asm("D_801C8E58");
+extern s32 func_80025044_h6848(s32) asm("func_80025044");
+extern s32 func_80025114_h6848(s32) asm("func_80025114");
+void func_801C6848(Sv_h6848 *o, Sv_h6848 *v, s32 t) {
+    Sv_h6848 d;
+    Vc_h6848 e;
+    s32 k, n;
+
+    n = SquareRoot0_h6848(v->x * v->x + v->y * v->y + v->z * v->z);
+    d.x = -v->x;
+    d.y = -0xC8 - v->y;
+    d.z = -v->z;
+    k = t - (n >> D_801C8E5C_h6848);
+    if (k < 0) {
+        k = 0;
+    }
+    if (k <= D_801C8E60_h6848) {
+        e.x = v->x + d.x / D_801C8E60_h6848 * k;
+        e.y = v->y + d.y / D_801C8E60_h6848 * k;
+        e.z = v->z + d.z / D_801C8E60_h6848 * k;
+        o->x = (e.z * func_80025044_h6848(k << D_801C8E58_h6848) >> 12) + (e.x * func_80025114_h6848(k << D_801C8E58_h6848) >> 12);
+        o->y = e.y;
+        o->z = (e.z * func_80025114_h6848(k << D_801C8E58_h6848) >> 12) - (e.x * func_80025044_h6848(k << D_801C8E58_h6848) >> 12);
+    } else {
+        o->x = 0;
+        o->y = -0xC8;
+        o->z = 0;
+    }
+}
 
 #define gte_ldv0_h6A54(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
 #define gte_rtv0_h6A54() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")

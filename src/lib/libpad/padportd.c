@@ -2,7 +2,34 @@
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padportd", PadInitDirect);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padportd", func_80017184);
+void func_80017184(u8 *arg0) {
+    s32 fill;
+    s32 i;
+    u8 *p;
+    if (arg0[0x49] != 0) {
+        p = arg0 + 0x5D;
+        fill = 0xFF;
+        i = 5;
+        arg0[0x49] = 0;
+        arg0[0x46] = 0;
+        *(s16 *)(arg0 + 0xE6) = 0;
+        *(s32 *)(arg0 + 0x14) = 0;
+        *(s32 *)(arg0 + 0x18) = 0;
+        arg0[0xE3] = 0;
+        arg0[0xE4] = 0;
+        *(s16 *)(arg0 + 0xE6) = 0;
+        arg0[0xE9] = 0;
+        arg0[0xEA] = 0;
+        *(s32 *)arg0 = 0;
+        *(s32 *)(arg0 + 4) = 0;
+        *(s32 *)(arg0 + 8) = 0;
+        do {
+            *p = fill;
+            i -= 1;
+            p += 1;
+        } while (i >= 0);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padportd", func_800171EC);
 

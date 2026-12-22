@@ -27,6 +27,12 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - A block-local pointer or value, declared in the one branch that needs it, frees its register
   elsewhere (800B6FA8, 801F080C).
 - `do { stmt } while (0);` raises the priority of what it uses (800AF694).
+- `if (x) b = 0; else if (y) b = 0;` gives `b` a higher register priority than `if (x || y) b = 0;`;
+  gcc merges the two stores later, so the length is the same.
+- A result only wants the argument register (`a1`) when it is its own variable at each use. One `t` reused in
+  three blocks conflicts with something in one of them and gets `v1` everywhere.
+- A loop index shared with a later loop is heavier than two separate ones (func_801EEF50@ov_monmenu).
+- A copied struct in the wrong register pair: try `__builtin_memcpy(&dst, f(), n)` (func_801F0058@ov_menu).
 
 ## Wrong order of loads, stores or constants
 
@@ -48,6 +54,12 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Read a base pointer into a local just before the last block when its `lui` comes early (800D60C0).
 - Try every order of a run of plain field stores by script; it settled 800B9248 and 801CB134.
 - `bit = D_x = 1;` stores first and copies after; `D_x = bit = 1;` does the reverse (8004E0D0).
+- `*q = (*q & 0xC000) | x` through an `s16 *` keeps -0x4000 in a register (`and`); through a `u16 *` it is
+  `andi 0xc000` (func_800CEF34@ov_battle).
+- Two loads before two stores (`lbu; lbu; sb; sb`): read both into locals first.
+- The place of a constant in a sum matters: `0x7762 + (a << 16) + (b << 24)` differs from adding it last.
+- A spilled loop constant keeps its `li; slt` form when it is a local set before the loop (`mx = 12;`), with
+  `i = 0;` between it and the next pointer setup (func_801C71A0@ov_eff_monfish and its three twins).
 
 ## Address arithmetic
 
@@ -81,6 +93,11 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - An unused `s32 pad[n]` accounts for a frame that is too small; its place in the declarations sets
   which locals move.
 - `(u8)` locals for colour maths keep `srl; andi 0xff; sll` apart (801CB134).
+- `x->a = x->b = 0;` reads the pointer once; separate statements reload it each time
+  (func_801F1BD8@ov_enct).
+- `strcpy` of a literal is only expanded to `lwl/lwr` copies when it has no prototype of its own in the file.
+- One `nop` short at `mflo; load; mult`: maspsx misses that hazard. Only func_801C663C and func_801C6848
+  @ov_eff_46black have it; `tools/aspsx_mflo_nop.py` adds it for that object.
 
 ## Loops
 
@@ -106,6 +123,10 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   against `func_...` in the EXE).
 - `T m = CONST;` copied from `.rodata` that only this function uses: write `T m = {{...}};`. An
   `extern` matches in the tester and then fails to link (801D8844).
+- gcc shares equal string literals within a file, but an original built from several objects has a copy in
+  each. If `.rodata` comes out short, write the later one as `"TEXT\0"` where the padding allows it and mark
+  it FAKE (func_801F0058@ov_menu). The object's `.rodata` size in `build/ov_*.map` shows the shortfall.
+- A nonzero byte after a string in the original is a separate `const u8` placed after the function.
 
 ## Not worth another attempt as plain C
 

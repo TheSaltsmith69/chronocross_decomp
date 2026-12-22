@@ -1,6 +1,96 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_lasdes3/nonmatchings/lasdes3_801C5E04", func_801C5E04);
+typedef struct { u8 p[4]; u16 h4; u8 p1[2]; s16 h8, hA, hC; u8 bE, bF; s16 h10, h12; } Ms_h5E04;
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; } Mo_h5E04;
+typedef struct { Mo_h5E04 *w0; } Ob_h5E04;
+typedef struct { s16 x, y, w, h; } Rc_h5E04;
+typedef struct { s16 h0, h2, h4, h6, h8, hA; Ob_h5E04 *wC; s16 h10, h12, h14; } Tk_h5E04;
+extern s32 D_801C8DF0_h5E04 asm("D_801C8DF0");
+extern s32 D_801C8F3C_h5E04[] asm("D_801C8F3C");
+extern Ob_h5E04 *func_800309D0_h5E04(s32) asm("func_800309D0");
+extern void func_800962E0_h5E04(Mo_h5E04 *, s32, s32) asm("func_800962E0");
+extern void func_800962C4_h5E04(Mo_h5E04 *, s32, s32) asm("func_800962C4");
+extern void func_801C6084_h5E04(s32, Ms_h5E04 *) asm("func_801C6084");
+extern Tk_h5E04 *func_8003C630_h5E04(s32, void *) asm("func_8003C630");
+extern void func_801C64D8_h5E04(void) asm("func_801C64D8");
+extern void func_801C632C_h5E04(void) asm("func_801C632C");
+extern void LoadImage_h5E04(Rc_h5E04 *, s32 *) asm("LoadImage");
+extern void func_8009635C_h5E04(Mo_h5E04 *, s32, s32) asm("func_8009635C");
+extern void func_801C6414_h5E04(void) asm("func_801C6414");
+extern void func_801C64D0_h5E04(void) asm("func_801C64D0");
+extern void func_801C662C_h5E04(void) asm("func_801C662C");
+extern s32 func_8002CEB4_h5E04(s32, Ms_h5E04 *) asm("func_8002CEB4");
+s32 func_801C5E04(s32 msg, Ms_h5E04 *a) {
+    s32 res;
+    Rc_h5E04 r;
+    Ob_h5E04 *o, *o2;
+    Mo_h5E04 *q;
+    Tk_h5E04 *t, *t2;
+
+    switch (msg) {
+    case 0x106:
+        D_801C8DF0_h5E04 = a->h8;
+        break;
+    case 0x105:
+        func_800962E0_h5E04(func_800309D0_h5E04(0)->w0, a->h8, 1);
+        break;
+    case 0x104:
+        func_800962C4_h5E04(func_800309D0_h5E04(0)->w0, a->h8, 1);
+        break;
+    case 0x101:
+        func_801C6084_h5E04(0x101, a);
+        break;
+    case 0x102:
+        t = func_8003C630_h5E04(4, func_801C64D8_h5E04);
+        t->h0 = 0;
+        t->h2 = a->h4;
+        break;
+    case 0x103:
+        r.x = 0;
+        r.y = 0xEF;
+        r.w = 0x100;
+        r.h = 1;
+        LoadImage_h5E04(&r, D_801C8F3C_h5E04);
+        break;
+    case 0x100:
+        o = func_800309D0_h5E04(0);
+        t2 = func_8003C630_h5E04(0x18, func_801C632C_h5E04);
+        t2->h0 = 0;
+        t2->h2 = a->h4;
+        t2->wC = o;
+        t2->h4 = a->h8;
+        t2->h6 = a->hA;
+        t2->h8 = a->hC;
+        t2->hA = a->bE;
+        t2->h10 = a->bF;
+        t2->h12 = a->h10;
+        t2->h14 = a->h12;
+        break;
+    case 0x59:
+        o2 = func_800309D0_h5E04(a->hA);
+        if (o2 != 0) {
+            q = o2->w0;
+            q->h22 = a->hC;
+            q->h2A = *(s16 *)&a->bE + 0x40;
+            func_8009635C_h5E04(o2->w0, a->h8, 0x20);
+        }
+        break;
+    case 0:
+        func_801C6414_h5E04();
+        break;
+    case 1:
+        func_801C64D0_h5E04();
+        break;
+    case 2:
+        func_801C662C_h5E04();
+        res = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        res = func_8002CEB4_h5E04(msg, a);
+        break;
+    }
+    return res;
+}
 
 u16 *func_8003C630_b10(s32, s32 *) asm("func_8003C630");
 void func_801C60C0_b10() asm("func_801C60C0");

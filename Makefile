@@ -72,6 +72,8 @@ $(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.
 # so gcc's own .align 3 is kept.
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
 $(BUILD)/src/ov_menu/menu_801D2804.o: FIXALIGN := cat
+# maspsx misses one mult hazard nop here (mflo, unrelated load, mult).
+$(BUILD)/src/ov_eff_46black/46black_801C5E04.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
 # lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
 # game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
 # no divide-by-zero checks).

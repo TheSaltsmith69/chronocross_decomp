@@ -1,6 +1,101 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_uzumaki/nonmatchings/uzumaki_801C5E04", func_801C5E04);
+typedef struct { u8 p[4]; u16 h4; u8 p1[2]; s16 h8, hA, hC, hE, h10, h12, h14, h16, h18; } Ms_h5E04;
+typedef struct { u8 p[0x7E]; u16 h7E; u8 p0[4]; s32 w84, w88, w8C; u8 p1[0x14]; s16 hA4, hA6, hA8, hAA, hAC, hAE; } Mo_h5E04;
+typedef struct { Mo_h5E04 *w0; s16 h4, h6, h8, hA; } Ob_h5E04;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mx_h5E04;
+typedef struct { s16 x, y, z, w; } Sv_h5E04;
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE; s32 w10, w14, w18; s16 h1C, h1E, h20, h22, h24, h26, h28, h2A; Ob_h5E04 *w2C; } Tk_h5E04;
+extern Ob_h5E04 *func_8003099C_h5E04(s32) asm("func_8003099C");
+extern Ob_h5E04 *func_800309D0_h5E04(s32) asm("func_800309D0");
+extern Tk_h5E04 *func_8003C630_h5E04(s32, void *) asm("func_8003C630");
+extern void func_801C6500_h5E04(Tk_h5E04 *) asm("func_801C6500");
+extern void func_801C61B8_h5E04(Tk_h5E04 *) asm("func_801C61B8");
+extern s32 func_80027684_h5E04(s32, s32) asm("func_80027684");
+extern s32 SquareRoot0_h5E04(s32) asm("SquareRoot0");
+extern void func_8009635C_h5E04(Mo_h5E04 *, s32, s32) asm("func_8009635C");
+extern void func_801C6120_h5E04(void) asm("func_801C6120");
+extern void func_801C61B0_h5E04(void) asm("func_801C61B0");
+extern void func_801C6680_h5E04(void) asm("func_801C6680");
+extern s32 func_8002CEB4_h5E04(s32, Ms_h5E04 *) asm("func_8002CEB4");
+#define SQ(x) (x * x)
+s32 func_801C5E04(s32 msg, Ms_h5E04 *a) {
+    Ms_h5E04 *m = a;
+    s32 res;
+    Mx_h5E04 e;
+    Sv_h5E04 p;
+    Ob_h5E04 *o, *o2;
+    Mo_h5E04 *q, *q2;
+    Tk_h5E04 *t, *t2;
+    s32 i, j;
+
+    switch (msg) {
+    case 0x100:
+        q = func_8003099C_h5E04(0)->w0;
+        p.x = q->w84 >> 12;
+        p.y = q->w88 >> 12;
+        p.z = q->w8C >> 12;
+        i = 0;
+        while ((o = func_800309D0_h5E04(i++)) != 0) {
+            t = func_8003C630_h5E04(0x30, func_801C6500_h5E04);
+            t->h0 = 0;
+            t->h2 = m->h4;
+            t->h4 = 0x1000;
+            t->w2C = o;
+            t->h6 = 0x200;
+            q = o->w0;
+            t->h1C = p.x;
+            t->h1E = p.y;
+            t->h20 = p.z;
+            t->h8 = func_80027684_h5E04((q->w8C >> 12) - p.z, (q->w84 >> 12) - p.x);
+            t->w18 = SquareRoot0_h5E04(SQ(p.z - (q->w8C >> 12)) + SQ(p.x - (q->w84 >> 12))) * 2;
+            t->hA = -m->h8;
+            t->hA = -m->h18 * i;
+            t->hC = -m->hA;
+            t->w10 = m->hC;
+            t->w14 = m->hE;
+            t->h24 = m->h10;
+            t->h26 = m->h12;
+            t->h28 = m->h14;
+            func_8009635C_h5E04(q, 8, m->h16);
+            func_801C6500_h5E04(t);
+        }
+        break;
+    case 0x101:
+        j = 0;
+        while ((o2 = func_800309D0_h5E04(j++)) != 0) {
+            t2 = func_8003C630_h5E04(0x30, func_801C61B8_h5E04);
+            t2->h0 = 0;
+            t2->h2 = m->h4;
+            t2->h4 = 0x200;
+            t2->w2C = o2;
+            t2->h6 = 0x1000;
+            q2 = o2->w0;
+            t2->h1C = q2->w84 >> 12;
+            t2->h1E = q2->w88 >> 12;
+            t2->h20 = q2->w8C >> 12;
+            t2->h24 = q2->hA4;
+            t2->h26 = q2->hA6;
+            t2->h28 = q2->hA8;
+            func_801C61B8_h5E04(t2);
+        }
+        break;
+    case 0:
+        func_801C6120_h5E04();
+        break;
+    case 1:
+        func_801C61B0_h5E04();
+        break;
+    case 2:
+        func_801C6680_h5E04();
+        res = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        res = func_8002CEB4_h5E04(msg, a);
+        break;
+    }
+    return res;
+}
 
 s32 func_80029C68_b13(s32 *) asm("func_80029C68");
 s32 func_8002E5B8_b13() asm("func_8002E5B8");

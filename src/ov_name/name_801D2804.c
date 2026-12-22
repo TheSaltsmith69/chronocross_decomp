@@ -138,7 +138,95 @@ void func_801D2D68(void) {
     D_801D6210_b57 = VSync_b57(1) - D_801D6214_b57;
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D2D98);
+typedef struct { s32 a[8]; } Ev_h2D98;
+typedef struct { s16 x, y; u8 p[0x6C]; u32 ot[2]; u8 p1[0x4018]; } Db_h2D98;
+extern Db_h2D98 D_8007EE88_h2D98[] asm("D_8007EE88");
+extern Db_h2D98 *D_801D63D4_h2D98 asm("D_801D63D4");
+extern u32 *D_8007EE0C_h2D98 asm("D_8007EE0C");
+extern u32 *D_8007EDFC_h2D98 asm("D_8007EDFC");
+extern s32 D_801D61AC_h2D98 asm("D_801D61AC");
+extern volatile s32 D_801D61B0_h2D98 asm("D_801D61B0");
+extern volatile s32 D_801D620C_h2D98 asm("D_801D620C");
+extern volatile s32 D_801D6208_h2D98 asm("D_801D6208");
+extern s32 D_801D6418_h2D98 asm("D_801D6418");
+extern void func_801D2C74_h2D98(void) asm("func_801D2C74");
+extern void func_801D2D68_h2D98(void) asm("func_801D2D68");
+extern void func_801D451C_h2D98(void) asm("func_801D451C");
+extern void ClearOTagR_h2D98(u32 *, s32) asm("ClearOTagR");
+extern s32 DrawSync_h2D98(s32) asm("DrawSync");
+extern s32 DrawSyncCallback_h2D98(s32) asm("DrawSyncCallback");
+extern s32 VSync_h2D98(s32) asm("VSync");
+extern s32 GetODE_h2D98(void) asm("GetODE");
+extern void func_8003F920_h2D98(s32 *) asm("func_8003F920");
+extern void SetDispMask_h2D98(s32) asm("SetDispMask");
+extern void func_8003CC2C_h2D98(s32) asm("func_8003CC2C");
+extern void func_800307F8_h2D98(u32 *) asm("func_800307F8");
+extern void func_80032FAC_h2D98(Ev_h2D98 *) asm("func_80032FAC");
+extern void func_8003E444_h2D98(void) asm("func_8003E444");
+extern void func_801D57F8_h2D98(u32 *) asm("func_801D57F8");
+extern void func_801D597C_h2D98(s32, s32, s32, u32 *) asm("func_801D597C");
+extern s32 func_801D34D0_h2D98(s32) asm("func_801D34D0");
+extern void func_800DDF50_h2D98(s32, s32, s32) asm("func_800DDF50");
+extern void func_80030680_h2D98(void) asm("func_80030680");
+extern void func_8003F8C4_h2D98(s32 *) asm("func_8003F8C4");
+extern void ResetGraph_h2D98(s32) asm("ResetGraph");
+extern void func_8003CCB0_h2D98(void) asm("func_8003CCB0");
+void func_801D2D98(s32 a0) {
+    s32 unused[2];
+    Ev_h2D98 e = {{0x1000, 0, 0x1000, 0, 0x1000, 0, 0x1F4, 0x200}};
+    s32 cb[2];
+    s32 old, n, i, m;
+
+    n = 0;
+    m = 0;
+    cb[0] = (s32)func_801D2C74_h2D98;
+    D_801D61AC_h2D98 = 0;
+    func_801D451C_h2D98();
+    ClearOTagR_h2D98(D_8007EE88_h2D98[0].ot, 0x1008);
+    ClearOTagR_h2D98(D_8007EE88_h2D98[1].ot, 0x1008);
+    D_801D63D4_h2D98 = D_8007EE88_h2D98;
+    DrawSync_h2D98(0);
+    D_801D61B0_h2D98 = 0;
+    old = DrawSyncCallback_h2D98((s32)func_801D2D68_h2D98);
+    VSync_h2D98(0);
+    D_801D620C_h2D98 = GetODE_h2D98() == 0;
+    func_8003F920_h2D98(cb);
+    while (1) {
+        if (n >= 3) {
+            SetDispMask_h2D98(1);
+        }
+        i = n & 1;
+        D_801D63D4_h2D98 = &D_8007EE88_h2D98[i];
+        ClearOTagR_h2D98(D_801D63D4_h2D98->ot, 0x100);
+        func_8003CC2C_h2D98(i);
+        D_8007EE0C_h2D98 = D_801D63D4_h2D98->ot;
+        D_8007EDFC_h2D98 = D_801D63D4_h2D98->ot;
+        func_800307F8_h2D98(&D_801D63D4_h2D98->ot[2]);
+        func_80032FAC_h2D98(&e);
+        func_8003E444_h2D98();
+        func_801D57F8_h2D98(D_8007EE0C_h2D98 + 0xFF);
+        if (m != 6) {
+            func_801D597C_h2D98(0x48, 0x187, 0x1000, D_8007EE0C_h2D98 + 9);
+            func_801D597C_h2D98(0xD9, -0x10, 0xCCC, D_8007EE0C_h2D98 + 9);
+        }
+        if (func_801D34D0_h2D98(a0) != 0) {
+            break;
+        }
+        func_800DDF50_h2D98(D_8007EE88_h2D98[0].x, D_8007EE88_h2D98[0].y, D_801D6418_h2D98);
+        func_80030680_h2D98();
+        D_801D6208_h2D98 = 1;
+        while (D_801D6208_h2D98 != 0) {
+        }
+        VSync_h2D98(1);
+        n++;
+    }
+    DrawSync_h2D98(0);
+    func_8003F8C4_h2D98(cb);
+    DrawSyncCallback_h2D98(old);
+    DrawSync_h2D98(0);
+    ResetGraph_h2D98(1);
+    func_8003CCB0_h2D98();
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3024);
 

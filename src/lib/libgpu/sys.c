@@ -2,7 +2,21 @@
 
 INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", ResetGraph);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", SetGraphDebug);
+extern s32 D_800565EC_hebug asm("D_800565EC");
+extern s32 (*D_80063DDC_hebug)(s32 *, u8, u8, u8) asm("D_80063DDC");
+extern s32 D_80063DE2_hebug asm("D_80063DE2");
+u8 SetGraphDebug(u8 arg0) {
+    u8 old;
+    s32 *p;
+    p = &D_80063DE2_hebug;
+    old = *(u8 *)&D_80063DE2_hebug;
+    *(u8 *)p = arg0;
+    if (arg0 & 0xFF) {
+        do { } while (0); /* FAKE: steers register choice */
+        D_80063DDC_hebug(&D_800565EC_hebug, *p, *((u8 *)&D_80063DE2_hebug - 2), *((u8 *)&D_80063DE2_hebug + 1));
+    }
+    return old;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", SetGraphQueue);
 

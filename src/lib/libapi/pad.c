@@ -75,7 +75,33 @@ void func_80022E50(void) {
     D_800641E8_b5 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libapi/pad", func_80022E88);
+s32 SysDeqIntRP_h2E88(s32, u8 *) asm("SysDeqIntRP");
+s32 SysEnqIntRP_h2E88(s32, u8 *) asm("SysEnqIntRP");
+s32 func_80022964_h2E88() asm("func_80022964");
+s32 func_80022974_h2E88() asm("func_80022974");
+extern s32 D_8007E950_h2E88 asm("D_8007E950");
+extern s32 D_8007E954_h2E88 asm("D_8007E954");
+extern s32 D_8007E95C_h2E88 asm("D_8007E95C");
+void func_80022F38_h2E88() asm("func_80022F38");
+void func_80022FA0_h2E88() asm("func_80022FA0");
+s32 func_80022E88(void) {
+    u8 *p;
+    u8 *next;
+    u8 *q;
+    p = (u8 *)&D_8007E954_h2E88;
+    func_80022964_h2E88();
+    q = p - 4;
+    next = (u8 *)&D_8007E954_h2E88 + 4;
+    *(s32 **)(u8 *)&D_8007E954_h2E88 = (s32 *)func_80022F38_h2E88;
+    p = next;
+    *(s32 **)p = (s32 *)func_80022FA0_h2E88;
+    D_8007E950_h2E88 = 0;
+    D_8007E95C_h2E88 = 0;
+    SysDeqIntRP_h2E88(1, q);
+    SysEnqIntRP_h2E88(1, q);
+    func_80022974_h2E88();
+    return 1;
+}
 
 s32 SysDeqIntRP_b6(s32, s32 *) asm("SysDeqIntRP");
 s32 func_80022964_b6() asm("func_80022964");

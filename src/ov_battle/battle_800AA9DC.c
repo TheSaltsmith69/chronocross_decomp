@@ -1245,7 +1245,62 @@ void func_800AE674(u8 *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800AE7B0);
+typedef struct { s16 x, y, z, w; } Sv_hE7B0;
+typedef struct { s32 x, y, z, w; } Vc_hE7B0;
+typedef struct { u8 p[0x44]; Sv_hE7B0 v44; u8 p1[0x20]; } Pt_hE7B0;
+typedef struct { s16 h0, h2, h4, h6; } Ev_hE7B0;
+typedef struct { u8 p[0xB4]; Pt_hE7B0 *wB4; u8 p1[0x50]; Ev_hE7B0 *w108; } Ob_hE7B0;
+typedef struct Nd_hE7B0 { s32 w0; struct Nd_hE7B0 *w4; s32 w8; Ob_hE7B0 *wC; s16 h10, h12; s32 w14, w18, w1C, w20, w24, w28, w2C; } Nd_hE7B0;
+extern Nd_hE7B0 *func_8009CB34_hE7B0(Nd_hE7B0 *, void *) asm("func_8009CB34");
+extern void func_8009CA60_hE7B0(Nd_hE7B0 *) asm("func_8009CA60");
+extern u16 *func_8009AAE0_hE7B0(Ob_hE7B0 *, s32) asm("func_8009AAE0");
+extern void func_8009A9C0_hE7B0(Sv_hE7B0 *, Sv_hE7B0 *, Sv_hE7B0 *) asm("func_8009A9C0");
+extern Nd_hE7B0 *func_8009C9F4_hE7B0(Ob_hE7B0 *, void *) asm("func_8009C9F4");
+extern s32 func_800AE674_hE7B0(void) asm("func_800AE674");
+s32 func_800AE7B0(Ob_hE7B0 *p) {
+    Sv_hE7B0 r;
+    Sv_hE7B0 o;
+    Vc_hE7B0 v;
+    Ev_hE7B0 *e;
+    Nd_hE7B0 *n, *pv, *k;
+    s32 id, t;
+    u16 *w;
+
+    n = 0;
+    e = p->w108;
+    id = e->h2;
+    t = e->h6;
+    while ((n = func_8009CB34_hE7B0(n, func_800AE674_hE7B0)) != 0) {
+        pv = n->w4;
+        if (n->wC == p && n->h12 == id) {
+            func_8009CA60_hE7B0(n);
+            n = pv;
+        }
+    }
+    w = func_8009AAE0_hE7B0(p, e->h4);
+    r.x = w[0] & 0xFFF;
+    r.z = w[1] & 0xFFF;
+    r.y = w[2] & 0xFFF;
+    if (t != 0) {
+        func_8009A9C0_hE7B0(&p->wB4[id].v44, &r, &o);
+        v.x = (o.x << 12) / t;
+        v.z = (o.z << 12) / t;
+        v.y = (o.y << 12) / t;
+        k = func_8009C9F4_hE7B0(p, func_800AE674_hE7B0);
+        k->wC = p;
+        k->h10 = t;
+        k->h12 = id;
+        k->w14 = v.x;
+        k->w18 = v.y;
+        k->w1C = v.z;
+        k->w24 = p->wB4[id].v44.x << 12;
+        k->w28 = p->wB4[id].v44.y << 12;
+        k->w2C = p->wB4[id].v44.z << 12;
+    } else {
+        p->wB4[id].v44 = r;
+    }
+    return 4;
+}
 
 s32 func_800AEA48(u8 *a0) {
     s16 *q = *(s16 **)(a0 + 0x108);

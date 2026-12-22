@@ -440,7 +440,71 @@ void func_801C6E80_h6E80(El_h6E80 *e, s32 a, s32 g, S4_h6E80 *t) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_monfish/nonmatchings/monfish_801C5E04", func_801C71A0);
+typedef struct { s16 x, y, z, w; s32 q[2]; } Pt_h71A0;
+typedef struct { u8 p[3]; u8 len; u8 r0, g0, b0, code; s32 xy0; u8 r1, g1, b1, p1; s32 xy1; } Ln_h71A0;
+typedef struct { u8 p[3]; u8 len; u32 c; } Dm_h71A0;
+extern s32 rand_h71A0(void) asm("rand");
+extern void *D_8007ED6C_h71A0 asm("D_8007ED6C");
+extern void SetRotMatrix_h71A0(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_h71A0(void *) asm("SetTransMatrix");
+extern s32 RotTransPers_h71A0(Pt_h71A0 *, s32 *, s32 *, s32 *) asm("RotTransPers");
+extern s32 D_800A1204_h71A0 asm("D_800A1204");
+extern void func_80011474_h71A0(void *, s32) asm("func_80011474");
+extern void AddPrim_h71A0(s32 *, void *) asm("AddPrim");
+typedef struct { u8 p[0x14]; u8 *w14; } Sp_h71A0;
+#define D_1F800014 (sp->w14)
+void func_801C71A0(Pt_h71A0 *a, s32 *ot) {
+    s32 p, flag;
+    s32 dir, cnt, i, mx;
+    Sp_h71A0 *sp;
+    u32 v, old, z;
+    Ln_h71A0 *l;
+    Dm_h71A0 *d;
+
+    cnt = 0;
+    dir = 1;
+    v = (rand_h71A0() % 10) * 10 + 0x300;
+    SetRotMatrix_h71A0(D_8007ED6C_h71A0);
+    SetTransMatrix_h71A0(D_8007ED6C_h71A0);
+    mx = 12;
+    i = 0;
+    sp = (Sp_h71A0 *)0x1F800000;
+    for (; i < 0x3B; i++, cnt++) {
+        old = v;
+        if (dir) {
+            v -= 0x15;
+        } else {
+            v += 0x15;
+        }
+        if (cnt > mx) {
+            if (dir == 0) {
+                dir = 1;
+            } else {
+                dir = 0;
+            }
+            cnt = 0;
+        }
+        l = (Ln_h71A0 *)D_1F800014;
+        D_1F800014 = (u8 *)(l + 1);
+        z = (u32)(RotTransPers_h71A0(&a[i], &l->xy0, &p, &flag) + RotTransPers_h71A0(&a[i + 1], &l->xy1, &p, &flag)) >> 1;
+        z >>= D_800A1204_h71A0;
+        l->len = 4;
+        l->code = 0x50;
+        l->r0 = old >> 4;
+        l->g0 = old >> 4;
+        l->b0 = old >> 4;
+        l->r1 = v >> 4;
+        l->g1 = v >> 4;
+        l->b1 = v >> 4;
+        func_80011474_h71A0(l, 3);
+        AddPrim_h71A0(&ot[z], l);
+        d = (Dm_h71A0 *)D_1F800014;
+        D_1F800014 = (u8 *)(d + 1);
+        d->len = 1;
+        d->c = 0xE1000220;
+        AddPrim_h71A0(&ot[z], d);
+    }
+}
 
 extern u8 D_801C7A1C_b23[] asm("D_801C7A1C");
 void func_801C739C(s32 arg0, u8 *arg1) {
