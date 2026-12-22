@@ -135,7 +135,75 @@ void func_8002A284(Task_l *t) {
 
 INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_8002A300);
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_8002AA1C);
+typedef struct { u16 k : 9; u16 n : 6; u16 lk : 1; u16 z; } Nk_hAA1C;
+typedef struct { s32 w0; u16 h4, h6; s32 w8, wC; Nk_hAA1C *w10; Nk_hAA1C n[1]; } Bo_hAA1C;
+typedef struct { s32 w0, w4; u32 k : 6; u32 b6 : 1; u32 b : 1; u32 pk : 6; u32 r : 17; u32 f31 : 1; Bo_hAA1C *wC; Bo_hAA1C b1; } Tw_hAA1C;
+extern Bo_hAA1C *func_80041F6C_hAA1C(Tw_hAA1C *) asm("func_80041F6C");
+extern Tw_hAA1C *func_8003D8F4_hAA1C(s32, s32, s32) asm("func_8003D8F4");
+extern void func_80041F94_hAA1C(Tw_hAA1C *) asm("func_80041F94");
+extern void func_80041EB4_hAA1C(Tw_hAA1C *, s32) asm("func_80041EB4");
+extern void memcpy_hAA1C(void *, void *, s32) asm("memcpy");
+extern Tw_hAA1C *func_80040DD0_hAA1C(Tw_hAA1C *) asm("func_80040DD0");
+static __inline__ Nk_hAA1C *nx_hAA1C(Nk_hAA1C *p) {
+    if (p->lk) {
+        return *(Nk_hAA1C **)((s32)p + (((*(u32 *)p >> 9 & 0x3F) + 3) & ~3));
+    }
+    return (Nk_hAA1C *)((s32)p + p->n);
+}
+s32 func_8002AA1C(Bo_hAA1C *o) {
+    Nk_hAA1C *p = o->w10;
+    s32 sz = 0x14;
+
+    if (p != 0) {
+        do {
+            sz += p->n;
+            p = nx_hAA1C(p);
+            if (p->k == 0x21) {
+                sz += p->n;
+                break;
+            }
+        } while (p != 0);
+    }
+    return sz;
+}
+Tw_hAA1C *func_8002AAAC(Tw_hAA1C *a, s32 b) {
+    Bo_hAA1C *o = func_80041F6C_hAA1C(a);
+    Bo_hAA1C *q;
+    Nk_hAA1C *p, *d;
+    Tw_hAA1C *t;
+
+    t = func_8003D8F4_hAA1C(func_8002AA1C(o) + 0x18, b, 1);
+    func_80041F94_hAA1C(t);
+    q = &t->b1;
+    t->wC = q;
+    t->pk = a->pk;
+    t->k = a->k;
+    t->b = 1;
+    t->w4 = 0x6F646173;
+    t->f31 = 0;
+    func_80041EB4_hAA1C(t, 0);
+    t->b1.w0 = o->w0;
+    q->h4 = o->h4;
+    q->h6 = o->h6;
+    q->w8 = o->w8;
+    q->wC = o->wC;
+    q->w10 = q->n;
+    d = q->n;
+    p = o->w10;
+    if (p != 0) {
+        do {
+            memcpy_hAA1C(d, p, p->n);
+            d->lk = 0;
+            p = nx_hAA1C(p);
+            if (d->k == 0x21) {
+                break;
+            }
+            d = (Nk_hAA1C *)((s32)d + d->n);
+        } while (p != 0);
+    }
+    func_80040DD0_hAA1C(t);
+    return t;
+}
 
 u8 *func_80030814(s32, s32);
 s32 func_8003A1F8(s32, s32);

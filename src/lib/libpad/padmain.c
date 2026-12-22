@@ -32,7 +32,57 @@ s32 func_80016398(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", func_80016400);
+typedef struct { u8 p[0xA]; volatile u16 hA, hC, hE; } Sio_h6400;
+typedef void (*Fp_h6400)(s32);
+typedef struct { u8 b[0xF0]; } Pd_h6400;
+extern volatile Sio_h6400 *D_80063FCC_h6400 asm("D_80063FCC");
+extern s32 D_80063FB8_h6400 asm("D_80063FB8");
+extern s32 D_80063FD0_h6400 asm("D_80063FD0");
+extern s32 D_8006E7E0_h6400 asm("D_8006E7E0");
+extern s32 D_8006E7E4_h6400 asm("D_8006E7E4");
+extern s32 D_80063FBC_h6400 asm("D_80063FBC");
+extern s32 D_80063FA0_h6400 asm("D_80063FA0");
+extern Pd_h6400 *D_80063F9C_h6400 asm("D_80063F9C");
+extern s32 D_80063FAC_h6400 asm("D_80063FAC");
+extern s32 D_80063FA8_h6400 asm("D_80063FA8");
+extern s32 _padInitSioMode_h6400(Pd_h6400 *) asm("_padInitSioMode");
+extern Fp_h6400 D_80063F68_h6400 asm("D_80063F68");
+extern s32 D_80063FB0_h6400 asm("D_80063FB0");
+extern void func_800169E8_h6400(Pd_h6400 *) asm("func_800169E8");
+s32 func_80016400(void) {
+    if (D_80063FCC_h6400->hA & 2) {
+        D_80063FCC_h6400->hA = 0;
+    } else {
+        D_80063FD0_h6400 = 1;
+        if (D_80063FB8_h6400 != 0) {
+            s32 *p = &D_8006E7E0_h6400;
+
+            if (*p < 0x96) {
+                (*p)++;
+            }
+        }
+        if (D_80063FBC_h6400 == 0) {
+            s32 *p = &D_8006E7E4_h6400;
+
+            if (*p < 0x96) {
+                (*p)++;
+            }
+        }
+        if (D_80063FA0_h6400 != 0 && D_80063FB8_h6400 <= D_80063FBC_h6400) {
+            D_80063FAC_h6400 = 0;
+            D_80063FA8_h6400 = D_80063FB8_h6400;
+            if (_padInitSioMode_h6400(&D_80063F9C_h6400[D_80063FB8_h6400]) == 0) {
+                D_80063F68_h6400(0xFFFF);
+            }
+            D_80063FB0_h6400 = 0;
+            while (D_80063FA8_h6400 <= D_80063FBC_h6400) {
+                func_800169E8_h6400(&D_80063F9C_h6400[D_80063FA8_h6400]);
+            }
+            D_80063FCC_h6400->hE = 0x88;
+        }
+    }
+    return 0;
+}
 
 extern s32 D_80063FD0;
 s32 _padChkVsync(void) {

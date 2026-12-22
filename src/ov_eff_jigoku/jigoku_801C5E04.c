@@ -32,7 +32,49 @@ s32 func_801C5E04(s32 mode, u8 *arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_jigoku/nonmatchings/jigoku_801C5E04", func_801C5EB0);
+typedef struct { u8 p[0x7E]; u16 h7E; } Kq_h5EB0;
+typedef struct { u8 p[0x2A]; u16 h2A; } Kz_h5EB0;
+typedef struct { Kz_h5EB0 *m; s16 h4, h6, h8, hA, hC, hE; u8 p10[4]; u32 w14; u16 h18; u8 b1A, b1B; } Ac_h5EB0;
+extern u8 D_801C62EC_h5EB0[] asm("D_801C62EC");
+extern s16 D_1F800010_h5EB0 asm("D_1F800010");
+extern void func_80029C68_h5EB0(void *) asm("func_80029C68");
+extern void func_800B4058_h5EB0(s32) asm("func_800B4058");
+extern void func_800B417C_h5EB0() asm("func_800B417C");
+extern s32 func_80041F0C_h5EB0(s32, s32) asm("func_80041F0C");
+extern Kz_h5EB0 *func_80041F6C_h5EB0(s32) asm("func_80041F6C");
+extern void func_800961E4_h5EB0(Kz_h5EB0 *, s32, s32, s32, s32) asm("func_800961E4");
+extern void func_80096238_h5EB0(Kz_h5EB0 *, s32, s32) asm("func_80096238");
+extern Kq_h5EB0 *D_8006B480_h5EB0 asm("D_8006B480");
+extern void func_80096888_h5EB0(Kq_h5EB0 *) asm("func_80096888");
+extern void func_8009B0D8_h5EB0() asm("func_8009B0D8");
+extern Ac_h5EB0 *func_8003099C_h5EB0(s32) asm("func_8003099C");
+void func_801C5EB0(void) {
+    s32 e, i;
+    Kz_h5EB0 *k;
+    Ac_h5EB0 *ac;
+
+    func_80029C68_h5EB0(D_801C62EC_h5EB0);
+    func_800B4058_h5EB0(1);
+    func_800B417C_h5EB0();
+    e = func_80041F0C_h5EB0(0x14, 0x30746361);
+    if (e != 0) {
+        k = func_80041F6C_h5EB0(e);
+        func_800961E4_h5EB0(k, 1, 0, 0x280, 0x100);
+        func_80096238_h5EB0(k, 0x100, 0xEE);
+        func_8009B0D8_h5EB0(k, 0, 0);
+    }
+    if (func_80041F0C_h5EB0(0x1A, 0x6E69616D) != 0) {
+        i = 0;
+        while ((ac = func_8003099C_h5EB0(i)) != 0) {
+            ac->hC = 0x80;
+            func_8009B0D8_h5EB0(ac->m, 0x80, ac->b1A);
+            i++;
+        }
+    }
+    if (D_8006B480_h5EB0 != 0 && (D_8006B480_h5EB0->h7E & 1)) {
+        func_80096888_h5EB0(D_8006B480_h5EB0);
+    }
+}
 
 s32 func_80096888_b145(u8 *) asm("func_80096888");
 extern u8 *D_8006B480_b145 asm("D_8006B480");

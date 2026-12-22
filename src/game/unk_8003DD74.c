@@ -1,8 +1,170 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003DD74);
+typedef struct { s16 x, y, w, h; } Rc_hDD74;
+typedef struct { u8 t0, t1, t2, len, r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; s16 x3, y3; u8 u3, v3; u16 pad2; } F4_hDD74;
+typedef struct { Rc_hDD74 a; u8 p[0x54]; } De_hDD74;
+typedef struct { u8 t0, t1, t2, len; u32 w4, w8; } Dm_hDD74;
+extern u8 *D_1F800014_hDD74 asm("D_1F800014");
+extern u8 *D_1F80000C_hDD74 asm("D_1F80000C");
+extern void GetDrawEnv_hDD74(De_hDD74 *) asm("GetDrawEnv");
+extern s32 D_8007EDFC_hDD74 asm("D_8007EDFC");
+extern void func_80011574_hDD74(void *) asm("func_80011574");
+extern void func_800114A4_hDD74(void *, s32) asm("func_800114A4");
+extern u16 GetTPage_hDD74(s32, s32, s32, s32) asm("GetTPage");
+extern void AddPrim_hDD74(s32, void *) asm("AddPrim");
+void func_8003DD74(void) {
+    De_hDD74 d;
+    Rc_hDD74 r;
+    s32 n = 0x40;
+    s32 w, h, m, i, j;
+    Dm_hDD74 *t;
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003E074);
+    GetDrawEnv_hDD74(&d);
+    r = d.a;
+    w = r.w;
+    h = r.h;
+    m = h;
+    if (D_1F800014_hDD74 + sizeof(F4_hDD74) * w / n * h / m < D_1F80000C_hDD74) {
+        t = (Dm_hDD74 *)D_1F800014_hDD74;
+        D_1F800014_hDD74 = (u8 *)(t + 1);
+        t->len = 2;
+        t->w4 = 0xE6000000;
+        t->w8 = 0;
+        AddPrim_hDD74(D_8007EDFC_hDD74, t);
+        for (i = 0; i < w / n; i++) {
+            for (j = 0; j < h / m; j++) {
+                s32 x = i * n;
+                s32 y = j * m;
+                F4_hDD74 *p = (F4_hDD74 *)D_1F800014_hDD74;
+                D_1F800014_hDD74 = (u8 *)(p + 1);
+                func_80011574_hDD74(p);
+                func_800114A4_hDD74(p, 1);
+                p->code |= 2;
+                p->u0 = (r.x + x) & 0x3F;
+                p->v0 = r.y + y;
+                p->u1 = ((r.x + x) & 0x3F) + n;
+                p->v1 = r.y + y;
+                p->u2 = (r.x + x) & 0x3F;
+                p->v2 = r.y + y + m;
+                p->u3 = ((r.x + x) & 0x3F) + n;
+                p->v3 = r.y + y + m;
+                p->x0 = x;
+                p->y0 = y;
+                p->x1 = x + n;
+                p->y1 = y;
+                p->x2 = x;
+                p->y2 = y + m;
+                p->x3 = x + n;
+                p->y3 = y + m;
+                p->tpage = GetTPage_hDD74(2, 0, r.x + x, r.y);
+                AddPrim_hDD74(D_8007EDFC_hDD74, p);
+            }
+        }
+        t = (Dm_hDD74 *)D_1F800014_hDD74;
+        D_1F800014_hDD74 = (u8 *)(t + 1);
+        t->len = 2;
+        t->w4 = 0xE6000001;
+        t->w8 = 0;
+        AddPrim_hDD74(D_8007EDFC_hDD74, t);
+    }
+}
+
+typedef struct { u32 tag; u8 r, g, b, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } Ft_hE074;
+typedef struct { s16 x, y, w, h; } RC_hE074;
+typedef struct { s16 x, y, z, p; } SV_hE074;
+typedef struct { s32 x, y, z, p; } VE_hE074;
+typedef struct { s16 m[3][3]; s32 t[3]; } MX_hE074;
+typedef struct { RC_hE074 clip; u8 p[0x54]; } DE_hE074;
+typedef struct { u8 r, g, b, c; } CV_hE074;
+extern u8 *D_1F800014_hE074 asm("D_1F800014");
+extern u8 *D_1F80000C_hE074 asm("D_1F80000C");
+extern s32 D_8007EE60_hE074 asm("D_8007EE60");
+extern s32 D_8007EE64_hE074 asm("D_8007EE64");
+extern s16 D_8006B470_hE074[2] asm("D_8006B470");
+extern SV_hE074 D_8006B45C_hE074 asm("D_8006B45C");
+extern SV_hE074 D_8006B464_hE074 asm("D_8006B464");
+extern CV_hE074 D_8006B46C_hE074 asm("D_8006B46C");
+extern u8 D_8006B478_hE074 asm("D_8006B478");
+extern s32 D_8007EDFC_hE074 asm("D_8007EDFC");
+extern void GetDrawEnv_hE074(DE_hE074 *) asm("GetDrawEnv");
+extern void func_80026784_hE074(s32, s32) asm("func_80026784");
+extern s32 func_80026734_hE074(void) asm("func_80026734");
+extern void func_800267A4_hE074(s32) asm("func_800267A4");
+extern void RotMatrixZYX_hE074(SV_hE074 *, MX_hE074 *) asm("RotMatrixZYX");
+extern void func_80026404_hE074(MX_hE074 *, VE_hE074 *) asm("func_80026404");
+extern void SetRotMatrix_hE074(MX_hE074 *) asm("SetRotMatrix");
+extern void SetTransMatrix_hE074(MX_hE074 *) asm("SetTransMatrix");
+extern void func_80011574_hE074(void *) asm("func_80011574");
+extern void func_800114A4_hE074(void *, s32) asm("func_800114A4");
+extern void RotTransPers4_hE074(SV_hE074 *, SV_hE074 *, SV_hE074 *, SV_hE074 *, s16 *, s16 *, s16 *, s16 *, s32 *, s32 *) asm("RotTransPers4");
+extern u16 GetTPage_hE074(s32, s32, s32, s32) asm("GetTPage");
+extern void AddPrim_hE074(s32, void *) asm("AddPrim");
+void func_8003E074(void) {
+    DE_hE074 env;
+    RC_hE074 r;
+    MX_hE074 m;
+    VE_hE074 t;
+    SV_hE074 v0, v1, v2, v3;
+    s32 pp, flg;
+    s32 old, i, j, w, h, tw, th;
+    Ft_hE074 *p;
+
+    GetDrawEnv_hE074(&env);
+    r = env.clip;
+    w = r.w;
+    h = r.h;
+    func_80026784_hE074(D_8007EE60_hE074 + D_8006B470_hE074[0], D_8007EE64_hE074 + D_8006B470_hE074[1]);
+    old = func_80026734_hE074();
+    tw = 0x50;
+    func_800267A4_hE074(0x400);
+    RotMatrixZYX_hE074(&D_8006B45C_hE074, &m);
+    t.x = D_8006B464_hE074.x;
+    t.y = D_8006B464_hE074.y;
+    t.z = D_8006B464_hE074.z + 0x1000;
+    func_80026404_hE074(&m, &t);
+    SetRotMatrix_hE074(&m);
+    SetTransMatrix_hE074(&m);
+    th = h;
+    if (D_1F800014_hE074 + w * sizeof(Ft_hE074) / tw * h / th < D_1F80000C_hE074) {
+        for (i = 0; i < w / tw; i++) {
+            for (j = 0; j < h / th; j++) {
+                p = (Ft_hE074 *)D_1F800014_hE074;
+                D_1F800014_hE074 += sizeof(Ft_hE074);
+                func_80011574_hE074(p);
+                func_800114A4_hE074(p, 0);
+                p->code |= 2;
+                p->r = D_8006B46C_hE074.r;
+                p->g = D_8006B46C_hE074.g;
+                p->b = D_8006B46C_hE074.b;
+                p->u0 = (r.x + i * tw) & 0x3F;
+                p->v0 = r.y + j * th;
+                p->u1 = ((r.x + i * tw) & 0x3F) + tw;
+                p->v1 = r.y + j * th;
+                p->u2 = (r.x + i * tw) & 0x3F;
+                p->v2 = r.y + j * th + th;
+                p->u3 = ((r.x + i * tw) & 0x3F) + tw;
+                p->v3 = r.y + j * th + th;
+                v0.x = (i * tw - D_8007EE60_hE074) * 4;
+                v0.y = (j * th - D_8007EE64_hE074) * 4;
+                v0.z = 0;
+                v1.x = (i * tw - D_8007EE60_hE074 + tw) * 4;
+                v1.y = (j * th - D_8007EE64_hE074) * 4;
+                v1.z = 0;
+                v2.x = (i * tw - D_8007EE60_hE074) * 4;
+                v2.y = (j * th - D_8007EE64_hE074 + th) * 4;
+                v2.z = 0;
+                v3.x = (i * tw - D_8007EE60_hE074 + tw) * 4;
+                v3.y = (j * th - D_8007EE64_hE074 + th) * 4;
+                v3.z = 0;
+                RotTransPers4_hE074(&v0, &v1, &v2, &v3, &p->x0, &p->x1, &p->x2, &p->x3, &pp, &flg);
+                p->tpage = GetTPage_hE074(2, D_8006B478_hE074, r.x + i * tw, r.y);
+                AddPrim_hE074(D_8007EDFC_hE074 + 4, p);
+            }
+        }
+        func_800267A4_hE074(old);
+        func_80026784_hE074(D_8007EE60_hE074, D_8007EE64_hE074);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003E444);
 
@@ -132,7 +294,50 @@ void func_8003F414(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003F528);
+typedef struct { s16 x, y, w, h; } Rc_hF528;
+typedef struct { u16 h0, h2; } Kp_hF528;
+extern s16 D_8006B476_hF528 asm("D_8006B476");
+extern u8 D_80043A20_hF528[] asm("D_80043A20");
+extern u8 D_8006B3F7_hF528 asm("D_8006B3F7");
+extern void SetDispMask_hF528(s32) asm("SetDispMask");
+extern void ClearImage_hF528(Rc_hF528 *, s32, s32, s32) asm("ClearImage");
+extern void DrawSync_hF528(s32) asm("DrawSync");
+extern Kp_hF528 D_8007E9E8_hF528 asm("D_8007E9E8");
+extern void VSync_hF528(s32) asm("VSync");
+extern void func_8002B6C0_hF528(void) asm("func_8002B6C0");
+void func_8003F528(void) {
+    Rc_hF528 r;
+
+    if (D_8006B476_hF528 == 0) {
+        asm("move $t0, %0\nsw $sp, 0($t0)\naddiu $t0, $t0, -4\nmove $sp, $t0"
+            : : "r"(D_80043A20_hF528) : "t0", "memory");
+    }
+    D_8006B476_hF528++;
+    SetDispMask_hF528(1);
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x280;
+    r.h = 0xE0;
+    ClearImage_hF528(&r, 0xFF, 0, 0);
+    DrawSync_hF528(0);
+    while (1) {
+        if (D_8007E9E8_hF528.h2 & 0x800) {
+            break;
+        }
+        if (D_8006B3F7_hF528 == 0) {
+            asm volatile(".word 0x1000D");
+        }
+        VSync_hF528(0);
+        func_8002B6C0_hF528();
+    }
+    D_8006B476_hF528--;
+    if (D_8006B476_hF528 == 0) {
+        asm("addiu $sp, $sp, 4\nlw $sp, 0($sp)" : : : "memory");
+    }
+    if (D_8006B476_hF528 < 0) {
+        D_8006B476_hF528 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", .L8003F63C);
 

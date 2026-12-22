@@ -460,7 +460,35 @@ s32 StoreImage2(void *r, u32 *p) {
 
 INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", MoveImage2);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", DrawOTag2);
+typedef void (*F_63DDC_hTag2)();
+typedef struct { u8 p[0x18]; void (*f18_hTag2)(u32 *); } Gp_hTag2;
+extern u8 D_80063DE2_hTag2 asm("D_80063DE2");
+extern F_63DDC_hTag2 D_80063DDC_hTag2 asm("D_80063DDC");
+extern char D_80056700_hTag2[] asm("D_80056700");
+extern s32 VSync_hTag2(s32) asm("VSync");
+extern s32 D_80063F1C_hTag2 asm("D_80063F1C");
+extern s32 D_80063F20_hTag2 asm("D_80063F20");
+extern volatile u32 *D_80063EF4_hTag2 asm("D_80063EF4");
+extern volatile u32 *D_80063EE8_hTag2 asm("D_80063EE8");
+extern s32 func_80014518_hTag2(void) asm("func_80014518");
+extern void DMACallback_hTag2(s32, void *) asm("DMACallback");
+extern void _GPU_ResetCallback_hTag2() asm("_GPU_ResetCallback");
+extern Gp_hTag2 *D_80063DD8_hTag2 asm("D_80063DD8");
+s32 DrawOTag2(u32 *p) {
+    if (D_80063DE2_hTag2 >= 2) {
+        D_80063DDC_hTag2(D_80056700_hTag2, p);
+    }
+    D_80063F1C_hTag2 = VSync_hTag2(-1) + 0xF0;
+    D_80063F20_hTag2 = 0;
+    while ((*D_80063EF4_hTag2 & 0x01000000) || !(*D_80063EE8_hTag2 & 0x04000000)) {
+        if (func_80014518_hTag2() != 0) {
+            return -1;
+        }
+    }
+    DMACallback_hTag2(2, _GPU_ResetCallback_hTag2);
+    D_80063DD8_hTag2->f18_hTag2(p);
+    return 0;
+}
 
 void DMACallback(s32, void (*)(void));
 void func_80013FF8(void);

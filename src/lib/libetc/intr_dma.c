@@ -13,7 +13,34 @@ void *func_80028324(void) {
     return func_800284F0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr_dma", func_80028370);
+typedef void (*Fn_h8370)(void);
+extern volatile u32 *D_8006AD48_h8370 asm("D_8006AD48");
+extern Fn_h8370 D_8006AD4C_h8370[] asm("D_8006AD4C");
+extern volatile u32 *D_8006AD6C_h8370 asm("D_8006AD6C");
+extern char D_8006280C_h8370[] asm("D_8006280C");
+extern char D_80062828_h8370[] asm("D_80062828");
+extern void func_80043B28_h8370(char *, ...) asm("func_80043B28");
+void func_80028370(void) {
+    s32 i;
+    u32 m;
+
+    while ((m = (*D_8006AD48_h8370 >> 24) & 0x7F) != 0) {
+        for (i = 0; m != 0 && i < 7; i++, m >>= 1) {
+            if (m & 1) {
+                *D_8006AD48_h8370 &= (1 << (i + 24)) | 0xFFFFFF;
+                if (D_8006AD4C_h8370[i] != 0) {
+                    D_8006AD4C_h8370[i]();
+                }
+            }
+        }
+    }
+    if ((*D_8006AD48_h8370 & 0xFF000000) == 0x80000000 || (*D_8006AD48_h8370 & 0x8000)) {
+        func_80043B28_h8370(D_8006280C_h8370, *D_8006AD48_h8370);
+        for (i = 0; i < 7; i++) {
+            func_80043B28_h8370(D_80062828_h8370, i, D_8006AD6C_h8370[i * 4]);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr_dma", func_800284F0);
 

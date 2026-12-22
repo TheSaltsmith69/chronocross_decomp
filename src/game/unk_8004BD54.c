@@ -554,7 +554,114 @@ void func_8004C664(Unk80051F24 *ch_, u32 bit) {
 }
 #undef ch
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8004BD54", func_8004CADC);
+typedef struct {
+    u8 p0[0x1C]; s16 *u1C, *u20, *u24; s32 u28, u2C; u8 p1[2]; s16 u32; s32 u34; u32 u38; u8 p2[4]; u32 u40; u8 p3[4]; u32 u48; u8 p4[8]; s32 u54; u8 p5[6]; s16 u5E; u8 p6[8]; u16 u68; u8 p7[0x16]; u16 u80; u8 p8[0x14]; u16 u96; u8 p9[0xA]; u16 uA2; u8 pA[0x14]; u16 uB8; u8 pB[2]; u16 uBC; u8 pC[0xC]; u16 uCA; u8 pD[2]; u16 uCE; u8 pE[6]; u16 uD6; u8 pF[2]; u16 uDA; u8 pG[0x14]; u16 uF0; u8 pH[0xE]; s16 u100, u102, u104; u8 pI[6]; s32 u10C; u8 pJ[8]; u16 u118; u8 pK[6]; s16 u120, u122;
+} Vo;
+extern u32 D_8008E39C_hCADC asm("D_8008E39C");
+extern s16 D_8006B808_hCADC asm("D_8006B808");
+extern s16 D_8006B708_hCADC[] asm("D_8006B708");
+void func_8004CADC(Vo *ch) {
+    s32 f, vol, v, d;
+    s16 *p;
+
+    vol = (ch->u5E * (ch->u96 >> 8)) >> 7;
+    f = ch->u34;
+    if (f & 1) {
+        if (--ch->uB8 == 0) {
+            ch->uB8 = ch->u38 >> 10;
+            p = ch->u1C;
+            if (p[0] == 0 && p[1] == 0) {
+                ch->u1C = p + p[2];
+            }
+            d = *ch->u1C++;
+            v = (ch->uBC * d) >> 16;
+            if (v != ch->u100) {
+                ch->u100 = v;
+                ch->u10C |= 0x10;
+                if (v >= 0) {
+                    ch->u100 = v << 1;
+                }
+            }
+        }
+    }
+    if (f & 2) {
+        if (--ch->uCA == 0) {
+            ch->uCA = ch->u40 >> 10;
+            p = ch->u20;
+            if (p[0] == 0 && p[1] == 0) {
+                ch->u20 = p + p[2];
+            }
+            v = (s16)((vol * (ch->uCE >> 8)) >> 7);
+            d = *ch->u20++;
+            v = (v * d) >> 15;
+            if (v != ch->u102) {
+                ch->u102 = v;
+                ch->u10C |= 3;
+            }
+        }
+    }
+    if (f & 4) {
+        if (--ch->uD6 == 0) {
+            ch->uD6 = ch->u48 >> 10;
+            p = ch->u24;
+            if (p[0] == 0 && p[1] == 0) {
+                ch->u24 = p + p[2];
+            }
+            d = *ch->u24++;
+            v = ((ch->uDA >> 8) * d) >> 15;
+            if (v != ch->u104) {
+                ch->u104 = v;
+                ch->u10C |= 3;
+            }
+        }
+    }
+    if (f & 0x20) {
+        vol = ((s16)((ch - 1)->u118 << 1) * (ch->u96 >> 8)) >> 7;
+        ch->u10C |= 3;
+    }
+    if (ch->u10C & 3) {
+        vol += ch->u102;
+        if (ch->u28 & 0x2000000) {
+            v = 0x80;
+        } else {
+            vol = (vol * (s8)(ch->uF0 >> 8)) >> 7;
+            v = (((ch->uA2 + ch->u80) >> 8) + ch->u104 + 0x80);
+            v &= 0xFF;
+        }
+        if (D_8008E39C_hCADC & 2) {
+            ch->u120 = ch->u122 = (vol * D_8006B808_hCADC) >> 15;
+        } else {
+            ch->u120 = (vol * D_8006B708_hCADC[v]) >> 15;
+            ch->u122 = (vol * D_8006B708_hCADC[v ^ 0xFF]) >> 15;
+        }
+    }
+    if (f & 0x10) {
+        d = (ch - 1)->u118 + ch->u100 + ch->u32;
+        v = ch->u54 & 0xFF00;
+        if (!(ch->u28 & 0x2000000) && v != 0) {
+            v >>= 8;
+            if (v < 0x80) {
+                d += (d * v) >> 7;
+            } else {
+                d = (d * v) >> 8;
+            }
+        }
+        ch->u118 = (ch->u68 + d) & 0x3FFF;
+        ch->u10C |= 0x10;
+    } else if (ch->u10C & 0x10) {
+        d = ch->u2C + ch->u100 + ch->u32;
+        v = ch->u54 & 0xFF00;
+        if (!(ch->u28 & 0x2000000) && v != 0) {
+            v >>= 8;
+            if (v < 0x80) {
+                d += (d * v) >> 7;
+            } else {
+                d = (d * v) >> 8;
+            }
+        }
+        ch->u118 = (ch->u68 + d) & 0x3FFF;
+    }
+}
 
 typedef struct { s32 w0; s16 h4; s16 h6; } SCF6C;
 extern SCF6C D_8008AC00_z8[] asm("D_8008AC00");

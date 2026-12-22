@@ -17,7 +17,42 @@ extern volatile u32 *D_800E1474; /* MDEC0 command/data */
 extern volatile u32 *D_800E1478; /* MDEC1 control/status */
 extern volatile u32 *D_800E147C; /* DPCR */
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", func_800A39B4);
+extern u8 D_800E0524_h39B4[] asm("D_800E0524");
+void func_800A39B4(u8 *a) {
+    s32 o = 0;
+    u8 *s = D_800E0524_h39B4;
+    u8 *d = a;
+    s32 i, n;
+    u8 c;
+    u16 *p;
+
+    do {
+        c = *s++;
+        n = c;
+        if ((u32)n < 0xF0) {
+            if (o != 0) {
+                for (; n >= 0; n--) {
+                    *d = *(d - o);
+                    d++;
+                }
+            } else {
+                for (; n >= 0; n--) {
+                    *d++ = *s++;
+                }
+            }
+        } else {
+            o = 0;
+            if (n != 0xF0) {
+                o = ((n << 8) | *s++) - 0xF0FF;
+            }
+        }
+    } while (o != 0xF00);
+    p = (u16 *)a;
+    for (i = 4; i < 0x8800; i++) {
+        p[i] ^= p[i - 4];
+    }
+}
+asm("nop\nnop\nnop");
 
 void ResetCallback(void);
 void func_800A3D58(s32);

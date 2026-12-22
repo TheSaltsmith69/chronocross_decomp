@@ -60,7 +60,70 @@ s32 func_801C5E04(s32 mode, Ev_h5E04 *a) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_22torune/nonmatchings/22torune_801C5E04", func_801C5F54);
+typedef struct { s16 x, y, z, w; } S4_h5F54;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h5F54;
+typedef struct { u8 p[0x12]; s16 h12; u8 p0[0x18]; s32 w2C; u8 p1[0x54]; s32 w84, w88, w8C; u8 p2[0x14]; S4_h5F54 vA4; S4_h5F54 vAC; u8 p3[4]; s32 wB8; u8 p4[0x20]; s32 wDC; } Mo_h5F54;
+typedef struct { Mo_h5F54 *w0; u8 p[8]; s16 hC; } Ac_h5F54;
+typedef struct { s32 x, y, z; u8 p[0x10]; Ac_h5F54 *w1C; u8 p1[0x30]; S4_h5F54 v50; u8 p2[4]; S4_h5F54 v5C; } Tk_h5F54;
+extern u8 func_8003B9A8_h5F54(Tk_h5F54 *) asm("func_8003B9A8");
+extern void func_80031AC0_h5F54(Mt_h5F54 *, s32, s32) asm("func_80031AC0");
+extern s32 func_80027684_h5F54(s32, s32) asm("func_80027684");
+extern void func_8009B0D8_h5F54(Mo_h5F54 *, s32, s32) asm("func_8009B0D8");
+extern s32 func_80041F0C_h5F54(s32, s32) asm("func_80041F0C");
+extern s32 func_80041F6C_h5F54(s32) asm("func_80041F6C");
+extern s32 *func_8003B2B0_h5F54(s32) asm("func_8003B2B0");
+extern void func_80043B30_h5F54(Tk_h5F54 *) asm("func_80043B30");
+void func_801C5F54(Tk_h5F54 *p) {
+    Mt_h5F54 a, b;
+    S4_h5F54 c, d;
+    s32 e;
+    Ac_h5F54 *q = p->w1C;
+    Mo_h5F54 *m = q->w0;
+
+    m->w84 = p->x >> 4;
+    m->w88 = p->y >> 4;
+    m->w8C = p->z >> 4;
+    m->vA4.x = p->v5C.x;
+    m->vA4.y = p->v5C.y;
+    m->vA4.z = p->v5C.z;
+    m->vAC.x = p->v50.x;
+    m->vAC.y = p->v50.y;
+    m->vAC.z = p->v50.z;
+    if (func_8003B9A8_h5F54(p) != 0) {
+        func_80031AC0_h5F54(&b, 3, 0);
+        func_80031AC0_h5F54(&a, 4, 0);
+        c.x = b.t[0];
+        c.y = b.t[1];
+        c.z = b.t[2];
+        d.x = a.t[0];
+        d.y = a.t[1];
+        d.z = a.t[2];
+        m = q->w0;
+        m->vA4.y = -func_80027684_h5F54(c.z - (m->w8C >> 12), c.x - (m->w84 >> 12)) - 0x400;
+        m->vA4.x = 0;
+        m->vA4.z = 0;
+        m->vAC.x = 0x1000;
+        m->vAC.y = 0x1000;
+        m->vAC.z = 0x1000;
+        m->w88 = 0;
+        func_8009B0D8_h5F54(q->w0, q->hC = 0x80, 7);
+        e = func_80041F0C_h5F54(0xA, 0x31746968);
+        if (e != 0) {
+            s32 *t = func_8003B2B0_h5F54(func_80041F6C_h5F54(e));
+            t[0] = m->w84 << 4;
+            t[1] = m->w88 << 4;
+            t[2] = m->w8C << 4;
+        }
+        e = func_80041F0C_h5F54(0xA, 0x32746968);
+        if (e != 0) {
+            s32 *t = func_8003B2B0_h5F54(func_80041F6C_h5F54(e));
+            t[0] = m->w84 << 4;
+            t[1] = m->w88 << 4;
+            t[2] = m->w8C << 4;
+        }
+    }
+    func_80043B30_h5F54(p);
+}
 
 typedef struct { u16 type; u16 arg; s32 data; } Cmd_h6180;
 typedef struct {

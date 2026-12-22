@@ -64,7 +64,47 @@ void func_801C5EB0(void) {
 void func_801C5F40(void) {
 }
 
-INCLUDE_ASM("asm/ov_eff_tgfrog/nonmatchings/tgfrog_801C5E04", func_801C5F48);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5F48;
+typedef struct { u16 h0, h2; s32 w4, w8, wC; u16 h10, h12; } Tk_h5F48;
+typedef struct { s32 w0, w4, w8; } El_h5F48;
+extern El_h5F48 *D_8006AF4C_h5F48 asm("D_8006AF4C");
+extern El_h5F48 *func_8004227C_h5F48(s32, s32, s32) asm("func_8004227C");
+extern Tk_h5F48 *func_8003C630_h5F48(s32, void *) asm("func_8003C630");
+extern void func_801C60B0_h5F48() asm("func_801C60B0");
+extern s32 func_80041F6C_h5F48(El_h5F48 *) asm("func_80041F6C");
+extern El_h5F48 *func_800422E8_h5F48(El_h5F48 *, s32, s32, s32) asm("func_800422E8");
+extern void func_8003B8C8_h5F48(El_h5F48 *) asm("func_8003B8C8");
+extern void func_8003BEC4_h5F48(s32, s32) asm("func_8003BEC4");
+extern void func_80029F58_h5F48(El_h5F48 *) asm("func_80029F58");
+extern void func_80032C5C_h5F48(El_h5F48 *) asm("func_80032C5C");
+extern void func_8002A228_h5F48(s32) asm("func_8002A228");
+void func_801C5F48(s32 mode, Ev_h5F48 *a) {
+    s32 n = D_8006AF4C_h5F48->w8 & 0x3F;
+    El_h5F48 *e = func_8004227C_h5F48(0x14, 0, n);
+    Tk_h5F48 *t = func_8003C630_h5F48(0x14, func_801C60B0_h5F48);
+
+    t->h0 = 0;
+    t->h2 = a->u[2];
+    t->wC = func_80041F6C_h5F48(e);
+    t->h10 = a->u[4];
+    t->h12 = a->u[5];
+    e = 0;
+    while ((e = func_800422E8_h5F48(e, 0xA, 0, n)) != 0) {
+        func_8003B8C8_h5F48(e);
+        func_8003BEC4_h5F48(func_80041F6C_h5F48(e), 1);
+    }
+    e = 0;
+    while ((e = func_800422E8_h5F48(e, 0x10, 0, n)) != 0) {
+        if (e->w4 != 0x6E69616D) {
+            func_80029F58_h5F48(e);
+        }
+    }
+    e = 0;
+    while ((e = func_800422E8_h5F48(e, 0xC, 0, n)) != 0) {
+        func_80032C5C_h5F48(e);
+    }
+    func_8002A228_h5F48(0x70617274);
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SV_h60B0;
 typedef struct { s32 vx, vy, vz, pad; } VV_h60B0;

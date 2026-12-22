@@ -81,7 +81,24 @@ void func_801C5ECC(u8 *eff) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C6000);
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE, h10; } Pa_h6000;
+typedef struct { s32 w0, w4, w8, wC, w10, w14; u8 p[0x3E0]; } Rg_h6000;
+extern s32 D_801CCAEC_h6000[] asm("D_801CCAEC");
+extern Rg_h6000 D_801C7B8C_h6000[] asm("D_801C7B8C");
+extern s32 rand_h6000() asm("rand");
+void func_801C6000(Pa_h6000 *a) {
+    s32 t = a->h8;
+    s32 i;
+
+    for (i = 0; i < D_801CCAEC_h6000[t]; i++) {
+        Rg_h6000 *p = &D_801C7B8C_h6000[t * 6 + i];
+
+        p->wC = a->hC;
+        p->w10 = a->hA - rand_h6000() % 20;
+        p->w0 = a->h10;
+        p->w14 = a->hE;
+    }
+}
 
 typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O6118_h6118;
 extern O6118_h6118 *D_801C7B68_h6118 asm("D_801C7B68");
@@ -443,4 +460,128 @@ void func_801C750C(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_malchera/nonmatchings/malchera_801C5E04", func_801C75F4);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h75F4;
+typedef struct { s16 x, y, z, p; } SV_h75F4;
+typedef struct { u8 p[0x1C]; s32 w1C; u8 p1[6]; u16 h26; } Mo_h75F4;
+typedef struct { u8 p[0x1C]; s32 w1C; u8 p1[0x10]; Mt_h75F4 m30; u8 p2[0x24]; s32 w74; u8 p3[6]; u16 h7E; u8 p4[8]; u32 c0 : 3, c3 : 14, c17 : 1, c18 : 5, c23 : 1, c24 : 5, c29 : 1, c30 : 2; u8 p5[8]; u32 e0 : 9, e9 : 4, e13 : 3, e16 : 1, e17 : 1, e18 : 1, e19 : 13; s32 w98; u16 h9C, h9E; s32 wA0[2]; s32 fa0 : 8, fa8 : 16, fa24 : 8; s32 fb0 : 8, fb8 : 16, fb24 : 8; } Tk_h75F4;
+extern void func_801C75F4_h75F4(Tk_h75F4 *) asm("func_801C75F4");
+extern u8 func_80037E68_h75F4(Tk_h75F4 *) asm("func_80037E68");
+extern Mo_h75F4 *func_80041F6C_h75F4(s32) asm("func_80041F6C");
+extern s32 D_800A1204_h75F4 asm("D_800A1204");
+extern Mt_h75F4 *D_8007ED6C_h75F4 asm("D_8007ED6C");
+extern s32 func_80027684_h75F4(s16, s16) asm("func_80027684");
+extern void RotMatrix_h75F4(SV_h75F4 *, Mt_h75F4 *) asm("RotMatrix");
+extern void MulMatrix_h75F4(Mt_h75F4 *, Mt_h75F4 *) asm("MulMatrix");
+extern void SetMulMatrix_h75F4(Mt_h75F4 *, Mt_h75F4 *) asm("SetMulMatrix");
+extern u16 D_1F800010_h75F4 asm("D_1F800010");
+extern s32 func_8002B1CC_h75F4(s16, s32) asm("func_8002B1CC");
+extern Mt_h75F4 *D_8007E86C_h75F4 asm("D_8007E86C");
+extern void PushMatrix_h75F4(void) asm("PushMatrix");
+extern Mt_h75F4 D_8006AF0C_h75F4 asm("D_8006AF0C");
+extern Mt_h75F4 D_8006AEEC_h75F4 asm("D_8006AEEC");
+extern void MulMatrix0_h75F4(Mt_h75F4 *, Mt_h75F4 *, Mt_h75F4 *) asm("MulMatrix0");
+extern void SetLightMatrix_h75F4(Mt_h75F4 *) asm("SetLightMatrix");
+extern void SetColorMatrix_h75F4(Mt_h75F4 *) asm("SetColorMatrix");
+extern void SetBackColor_h75F4(s32, s32, s32) asm("SetBackColor");
+extern void PopMatrix_h75F4(void) asm("PopMatrix");
+extern u8 D_8006B30C_h75F4 asm("D_8006B30C");
+extern s32 D_8007EE0C_h75F4 asm("D_8007EE0C");
+extern void func_8001C4A0_h75F4(s32, Mo_h75F4 *, Mo_h75F4 *, s16, s32, s32, s32, s32 *, s32, s32) asm("func_8001C4A0");
+extern void func_8008EF24_h75F4(Mo_h75F4 *, s32) asm("func_8008EF24");
+extern void func_8008EF68_h75F4(Mo_h75F4 *, s32) asm("func_8008EF68");
+extern void func_8008EF38_h75F4(Mo_h75F4 *, s32) asm("func_8008EF38");
+extern void func_8008EF80_h75F4(Mo_h75F4 *, void *) asm("func_8008EF80");
+extern void func_8008EF88_h75F4(Mo_h75F4 *) asm("func_8008EF88");
+extern void func_80090E44_h75F4(Mo_h75F4 *, s32) asm("func_80090E44");
+extern u8 D_80092754_h75F4[] asm("D_80092754");
+void func_801C75F4_h75F4(Tk_h75F4 *a0) {
+    Tk_h75F4 *s;
+    Mt_h75F4 mt;
+    SV_h75F4 r;
+    Mt_h75F4 rm;
+    Mt_h75F4 lm;
+    s32 fl[2];
+    s32 wd, f2;
+    u8 c;
+    Mo_h75F4 *m, *tex;
+    s32 tm;
+    u16 old;
+
+    c = func_80037E68_h75F4(a0);
+    s = a0;
+    m = func_80041F6C_h75F4(s->w1C);
+    m->h26 = s->h7E;
+    m->w1C = s->w74;
+    if (s->c23) {
+        old = D_800A1204_h75F4;
+        D_800A1204_h75F4 = 0xE;
+    }
+    if (s->c29) {
+        Tk_h75F4 *t;
+        tex = 0;
+        t = s;
+        if (*(s32 *)((u8 *)s + 0x94) & 0x70000) {
+            mt = *D_8007ED6C_h75F4;
+            if (s->e17) {
+                r.x = 0;
+                r.y = func_80027684_h75F4(mt.m[2][0], mt.m[2][2]) & 0xFFF;
+                r.z = 0;
+                RotMatrix_h75F4(&r, &rm);
+                MulMatrix_h75F4(&mt, &rm);
+            }
+            if (s->e16) {
+                mt.m[1][0] = 0;
+                mt.m[1][1] = 0x1000;
+                mt.m[1][2] = 0;
+                mt.m[0][1] = 0;
+                mt.m[2][1] = 0;
+            }
+            SetMulMatrix_h75F4(&mt, &s->m30);
+        }
+        wd = *(s32 *)((u8 *)t + 0x94);
+        fl[0] = wd & 0x1FF;
+        if (wd & 2) {
+            tex = func_80041F6C_h75F4(t->w98);
+            if (tex == 0) {
+                fl[0] ^= 2;
+            }
+            t->h9C += t->h9E * D_1F800010_h75F4;
+            tm = func_8002B1CC_h75F4(t->h9C, t->e13);
+        }
+        if (c != 0) {
+            return;
+        }
+        D_8007E86C_h75F4 = &s->m30;
+        if (fl[0] & 8) {
+            PushMatrix_h75F4();
+            MulMatrix0_h75F4(&D_8006AF0C_h75F4, D_8007E86C_h75F4, &lm);
+            SetLightMatrix_h75F4(&lm);
+            SetColorMatrix_h75F4(&D_8006AEEC_h75F4);
+            SetBackColor_h75F4(0x20, 0x20, 0x20);
+            PopMatrix_h75F4();
+        }
+        if (s->c17 && D_8006B30C_h75F4 != 0) {
+            fl[0] |= 0x200;
+        }
+        func_8001C4A0_h75F4(fl[0] | 0x400, m, tex, tm, D_8007EE0C_h75F4, t->fa8, t->fb8, t->wA0, s->c0, s->w74);
+    } else {
+        if (c != 0) {
+            return;
+        }
+        if (s->c0) {
+            func_8008EF24_h75F4(m, 2);
+            func_8008EF68_h75F4(m, s->c0 - 1);
+        } else {
+            func_8008EF38_h75F4(m, 2);
+        }
+        if (s->c17 && D_8006B30C_h75F4 != 0) {
+            func_8008EF80_h75F4(func_80041F6C_h75F4(s->w1C), D_80092754_h75F4);
+        } else {
+            func_8008EF88_h75F4(func_80041F6C_h75F4(s->w1C));
+        }
+        func_80090E44_h75F4(m, D_8007EE0C_h75F4);
+    }
+    if (s->c23) {
+        D_800A1204_h75F4 = (s16)old;
+    }
+}

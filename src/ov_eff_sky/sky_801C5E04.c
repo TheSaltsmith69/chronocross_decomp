@@ -80,7 +80,63 @@ void func_801C5F44(F2CD70_h5F44 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_sky/nonmatchings/sky_801C5E04", func_801C6088);
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; u16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x44]; u16 h74, h76; u8 p6[2]; u16 h7A; u8 p7[2]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE, hB0; } Kz_h6088;
+typedef struct { Kz_h6088 *m; s16 h4, h6, h8, hA, hC, hE; s16 h10, h12; u32 w14; u16 h18; u8 b1A, b1B; } Ac_h6088;
+typedef struct { s32 w0, w4, w8; } El_h6088;
+extern s32 D_801C6508_h6088[] asm("D_801C6508");
+extern void func_80029C68_h6088(void *) asm("func_80029C68");
+extern void func_8002E5B8_h6088() asm("func_8002E5B8");
+extern void func_800B4058_h6088(s32) asm("func_800B4058");
+extern void func_800B417C_h6088() asm("func_800B417C");
+extern El_h6088 *func_80041F0C_h6088(s32, s32) asm("func_80041F0C");
+extern Kz_h6088 *func_80041F6C_h6088(El_h6088 *) asm("func_80041F6C");
+extern Ac_h6088 *func_8003099C_h6088(s32) asm("func_8003099C");
+extern void func_800961E4_h6088(Kz_h6088 *, s32, s32, s32, s32) asm("func_800961E4");
+extern void func_80096238_h6088(Kz_h6088 *, s32, s32) asm("func_80096238");
+extern void func_8009B0D8_h6088(Kz_h6088 *, s32, s32) asm("func_8009B0D8");
+extern Kz_h6088 *D_8006B480_h6088 asm("D_8006B480");
+extern void func_800A9EE0_h6088(Kz_h6088 *, s32) asm("func_800A9EE0");
+void func_801C6088(void) {
+    El_h6088 *e;
+    Kz_h6088 *k;
+    Ac_h6088 *ac;
+    s32 i;
+
+    func_80029C68_h6088(D_801C6508_h6088);
+    func_8002E5B8_h6088();
+    func_800B4058_h6088(1);
+    func_800B417C_h6088();
+    func_80041F0C_h6088(0x1A, 0x627573);
+    if (!((func_8003099C_h6088(0)->w14 >> 13) & 1)) {
+        e = func_80041F0C_h6088(0x14, 0x30746361);
+        if (e != 0) {
+            k = func_80041F6C_h6088(e);
+            func_800961E4_h6088(k, 1, 0, 0x1C0, 0x100);
+            func_80096238_h6088(k, 0x100, 0xE2);
+            func_8009B0D8_h6088(k, 0, 0);
+            D_8006B480_h6088 = k;
+            func_800A9EE0_h6088(k, 0);
+        }
+    } else {
+        e = func_80041F0C_h6088(0x14, 0x31746361);
+        if (e != 0) {
+            k = func_80041F6C_h6088(e);
+            func_800961E4_h6088(k, 1, 0, 0x200, 0x100);
+            func_80096238_h6088(k, 0x100, 0xE3);
+            func_8009B0D8_h6088(k, 0, 0);
+            D_8006B480_h6088 = k;
+            func_800A9EE0_h6088(k, 0);
+        }
+    }
+    if (func_80041F0C_h6088(0x1A, 0x6E69616D) != 0) {
+        i = 0;
+        while ((ac = func_8003099C_h6088(i)) != 0) {
+            ac->hC = 0x80;
+            func_8009B0D8_h6088(ac->m, 0x80, ac->b1A);
+            i++;
+        }
+    }
+}
 
 /* Empty except for an unused buffer; the dead test keeps the delay slot filled. */
 void func_801C6208(void) {

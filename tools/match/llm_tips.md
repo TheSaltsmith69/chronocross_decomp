@@ -26,3 +26,10 @@
 - Min/max computed into fresh locals takes fresh registers; subtracting into the existing variables (x0 -= n0; if (x1 < x0) D = x0; else D = x1;) reuses theirs.
 - A stack frame slot off by a few bytes: reorder or resize the local arrays (pad[2] before ang[3] instead of pad[3] before ang[2]) so the slack lands where the target's is.
 - A constant that the target loads late inside a guarded block can come from a local declared in that block (s32 one = 1;) rather than the literal.
+# From the December 2026 rounds (proven on this project; longer list with examples in docs/matching_tips.md):
+- Wrong registers but the right instructions: delete local pointer variables and index the global directly, or give each section of the function its own loop and pointer variables.
+- A lui whose result is never used is a local pointer to a global that got no register: `s32 *ot = D_x;` at the top of the function.
+- Try plain field stores in the other order (`w274 |= 0x100; w228 += 2;` or the reverse); each branch may need its own order.
+- `if (c) k = a; else k = b; x |= k;` gives one shared read-modify-write after the join; `x |=` in each arm does not.
+- `do { ... } while (0);` around a statement starts a new block and raises the register priority of the variables in it.
+- Repeated loads of a global that nothing seems to change: declare it volatile.

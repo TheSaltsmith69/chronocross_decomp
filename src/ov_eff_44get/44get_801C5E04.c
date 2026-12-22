@@ -87,7 +87,101 @@ void func_801C5F7C(void) {
     func_8002E5B8_b98();
 }
 
-INCLUDE_ASM("asm/ov_eff_44get/nonmatchings/44get_801C5E04", func_801C5FC0);
+typedef struct { s32 x, y, z, w; } V4_h5FC0;
+typedef struct { u8 r, g, b, c; } Cl_h5FC0;
+typedef struct { u8 p[0x2A]; s16 h2A; Cl_h5FC0 c2C; u8 p1[0x54]; V4_h5FC0 t84; } Mo_h5FC0;
+extern void func_801C5FC0_h5FC0(void) asm("func_801C5FC0");
+extern s16 D_1F800010_h5FC0 asm("D_1F800010");
+extern Mo_h5FC0 **func_800309D0_h5FC0(s32) asm("func_800309D0");
+extern Mo_h5FC0 **D_801C6A94_h5FC0 asm("D_801C6A94");
+extern void func_800961A4_h5FC0(Mo_h5FC0 *, s32) asm("func_800961A4");
+extern s32 D_801C6A88_h5FC0 asm("D_801C6A88");
+extern s32 D_801C6A84_h5FC0 asm("D_801C6A84");
+extern s32 D_801C6A6C_h5FC0 asm("D_801C6A6C");
+extern s32 D_801C6AA0_h5FC0 asm("D_801C6AA0");
+extern s32 D_801C6A74_h5FC0 asm("D_801C6A74");
+extern s32 D_801C6A7C_h5FC0 asm("D_801C6A7C");
+extern s32 D_801C6A70_h5FC0 asm("D_801C6A70");
+extern s32 D_801C6A78_h5FC0 asm("D_801C6A78");
+extern s32 D_8007EE0C_h5FC0 asm("D_8007EE0C");
+extern void func_80096888_h5FC0(Mo_h5FC0 *) asm("func_80096888");
+extern void func_80094140_h5FC0(Mo_h5FC0 *) asm("func_80094140");
+extern void func_80094318_h5FC0(Mo_h5FC0 *) asm("func_80094318");
+extern void func_80096190_h5FC0(Mo_h5FC0 *, s32) asm("func_80096190");
+extern void func_800961C8_h5FC0(Mo_h5FC0 *, s32) asm("func_800961C8");
+extern void func_80094118_h5FC0(Mo_h5FC0 *, s32) asm("func_80094118");
+extern void func_801C6924_h5FC0(Mo_h5FC0 *, s32) asm("func_801C6924");
+extern void func_80096354_h5FC0(Mo_h5FC0 *, s16) asm("func_80096354");
+extern void func_800961B8_h5FC0(Mo_h5FC0 *, s32) asm("func_800961B8");
+void func_801C5FC0_h5FC0(void) {
+    V4_h5FC0 t;
+    Cl_h5FC0 c;
+    Cl_h5FC0 k;
+    Mo_h5FC0 *m, **q;
+    s32 dt, n, r;
+
+    q = func_800309D0_h5FC0(0);
+    m = *q;
+    D_801C6A94_h5FC0 = q;
+    func_800961A4_h5FC0(m, 1);
+    switch (D_801C6A88_h5FC0) {
+    case 0x180:
+        t = m->t84;
+        if (D_801C6A6C_h5FC0 < D_801C6A84_h5FC0) D_801C6A6C_h5FC0 += D_1F800010_h5FC0;
+        m->h2A = 0;
+        m->t84.y += (D_801C6AA0_h5FC0 * D_801C6A6C_h5FC0) << 7;
+        func_80096888_h5FC0(m);
+        func_80094140_h5FC0(m);
+        func_80094318_h5FC0(m);
+        func_80096190_h5FC0(m, 2);
+        func_800961C8_h5FC0(m, 1);
+        func_80094118_h5FC0(m, D_8007EE0C_h5FC0);
+        func_800961A4_h5FC0(m, 2);
+        m->t84 = t;
+        func_80096888_h5FC0(m);
+        func_80094140_h5FC0(m);
+        func_80094318_h5FC0(m);
+        break;
+    case 0x181:
+        t = m->t84;
+        c = m->c2C;
+        n = D_801C6A74_h5FC0 + (dt = D_1F800010_h5FC0);
+        if (n >= D_801C6A84_h5FC0) {
+            m->h2A = 0x40;
+            func_80096354_h5FC0(m, dt << 6);
+            D_801C6A88_h5FC0 = 0;
+            k.r = 0;
+            k.g = 0;
+            k.b = 0;
+        } else {
+            r = D_801C6A84_h5FC0 - n;
+            k.r = ((c.r * r) << 7) / D_801C6A84_h5FC0 >> 7;
+            k.g = ((c.g * r) << 7) / D_801C6A84_h5FC0 >> 7;
+            k.b = ((c.b * r) << 7) / D_801C6A84_h5FC0 >> 7;
+            D_801C6A74_h5FC0 = n;
+            D_801C6A70_h5FC0 += dt << 7;
+            D_801C6A78_h5FC0 += D_801C6A7C_h5FC0 * dt;
+            m->h2A = 0;
+            m->t84.y = m->t84.y + ((D_801C6AA0_h5FC0 * D_801C6A6C_h5FC0) << 7) - n * 0x5000;
+            func_80096888_h5FC0(m);
+            func_80094140_h5FC0(m);
+            func_80094318_h5FC0(m);
+            func_800961B8_h5FC0(m, *(s32 *)&k);
+            func_80096190_h5FC0(m, 2);
+            func_800961C8_h5FC0(m, 1);
+            func_801C6924_h5FC0(m, D_8007EE0C_h5FC0);
+            func_800961A4_h5FC0(m, 2);
+            func_800961B8_h5FC0(m, *(s32 *)&c);
+            m->t84 = t;
+            func_80096888_h5FC0(m);
+            func_80094140_h5FC0(m);
+            func_80094318_h5FC0(m);
+        }
+        break;
+    case 0x182:
+        break;
+    }
+}
 
 typedef struct { u8 pad[0x2A]; s16 h; } S632C_h632C;
 extern S632C_h632C **D_801C6A94_h632C asm("D_801C6A94");

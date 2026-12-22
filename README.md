@@ -101,6 +101,8 @@ from power-on to the title screen (opening movie skipped with START).
 2. Replace that line with equivalent C.
 3. `make` must still print `OK`.
 
+If a draft is close but not identical, see `docs/matching_tips.md`.
+
 ## Layout
 
 - `slus_010.41.yaml` – splat config describing how the EXE is split

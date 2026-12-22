@@ -186,7 +186,33 @@ void func_801C626C(void) {
     func_80029C94_b99(&D_801C69B4_b99);
 }
 
-INCLUDE_ASM("asm/ov_eff_45infe/nonmatchings/45infe_801C5E04", func_801C6290);
+typedef struct { s16 x, y, z, w; } Sv_h6290;
+typedef struct { s32 x, y, z; } V3_h6290;
+extern s32 D_801C6A18_h6290 asm("D_801C6A18");
+extern s32 D_801C6A4C_h6290 asm("D_801C6A4C");
+extern s32 D_801C6A48_h6290 asm("D_801C6A48");
+extern V3_h6290 D_801C6A2C_h6290 asm("D_801C6A2C");
+extern s32 D_801C6A1C_h6290 asm("D_801C6A1C");
+void func_801C6290(Sv_h6290 *a, Sv_h6290 *b) {
+    V3_h6290 d;
+    s32 r;
+
+    d.x = d.y = d.z = 0;
+    if (D_801C6A18_h6290 == 0x181) {
+        if (D_801C6A4C_h6290 > -(b->y >> 3)) {
+            r = D_801C6A4C_h6290 + (b->y >> 3);
+            if (r > D_801C6A48_h6290) {
+                r = D_801C6A48_h6290;
+            }
+            d.x = (b->x - D_801C6A2C_h6290.x) * r / D_801C6A48_h6290;
+            d.y = (b->y + D_801C6A1C_h6290 - D_801C6A2C_h6290.y) * r / D_801C6A48_h6290;
+            d.z = (b->z - D_801C6A2C_h6290.z) * r / D_801C6A48_h6290;
+        }
+    }
+    b->x = a->x - d.x;
+    b->y = D_801C6A1C_h6290 + (a->y - d.y);
+    b->z = a->z - d.z;
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SV_h63D8;
 typedef struct { s32 vx, vy, vz, pad; } VV_h63D8;
