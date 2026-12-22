@@ -498,7 +498,172 @@ INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A5C90);
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A7018);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A77FC);
+#define gte_ldv0_h77FC(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h77FC() __asm__ volatile ("nop; nop; rtps")
+#define gte_stflg_h77FC(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stdp_h77FC(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h77FC() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h77FC(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_h77FC(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_stsxy_h77FC(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h77FC() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h77FC(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h77FC;
+typedef struct { u8 r, g, b, c; } Col_h77FC;
+typedef struct { u8 u0, v0; u16 clut; u8 u1, v1; u16 tpage; u8 u2, v2, u3, v3; Col_h77FC c[4]; } Cell_h77FC;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h77FC c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h77FC c2; s16 x2, y2; u8 u2, v2; u16 p2; Col_h77FC c3; s16 x3, y3; u8 u3, v3; u16 p3; } GT_h77FC;
+extern GT_h77FC * D_1F800014_h77FC asm("D_1F800014");
+extern s32 D_800A1204_h77FC asm("D_800A1204");
+extern s16 D_800D9AA8_h77FC asm("D_800D9AA8");
+extern s16 D_800D9AAA_h77FC asm("D_800D9AAA");
+extern s16 D_800D9AAC_h77FC asm("D_800D9AAC");
+extern s32 D_800D9AB0_h77FC asm("D_800D9AB0");
+extern void func_8001C244_h77FC(Col_h77FC *, s32 *, Col_h77FC *) asm("func_8001C244");
+extern void func_80011474_h77FC(void *, s32) asm("func_80011474");
+extern void AddPrim_h77FC(void *, void *) asm("AddPrim");
+extern void DpqColor_h77FC(void *, s32, void *) asm("DpqColor");
+extern void func_800A77FC_h77FC(Cell_h77FC *cells, u32 *ot, s16 *box) asm("func_800A77FC");
+void func_800A77FC_h77FC(Cell_h77FC *cells, u32 *ot, s16 *box) {
+    Sv_h77FC v[4];
+    Col_h77FC k0[1], k1[1], k2[1], k3[1];
+    s32 ua[5], va[5], ub[5], vb[5];
+    Col_h77FC ca[5], cb[5];
+    s32 col, flg, dp0, dp1, dp2, z, dp3;
+    s32 y;
+    Cell_h77FC *c;
+    s32 n;
+    s16 pri = D_800D9AA8_h77FC;
+    u16 semi = D_800D9AAA_h77FC;
+    s16 abr = D_800D9AAC_h77FC;
+    s32 x, i;
+    GT_h77FC *p;
+
+    n = 0;
+    p = D_1F800014_h77FC;
+    col = D_800D9AB0_h77FC;
+    v[0].y = 0;
+    v[1].y = 0;
+    v[2].y = 0;
+    v[3].y = 0;
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
+            if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
+                c = &cells[n];
+                ua[0] = c->u0;
+                va[0] = c->v0;
+                ub[0] = c->u1;
+                vb[0] = c->v1;
+                ua[4] = c->u2;
+                va[4] = c->v2;
+                ub[4] = c->u3;
+                vb[4] = c->v3;
+                ua[1] = (u32)(ua[4] + ua[0] * 3) >> 2;
+                va[1] = (u32)(va[4] + va[0] * 3) >> 2;
+                ub[1] = (u32)(ub[4] + ub[0] * 3) >> 2;
+                vb[1] = (u32)(vb[4] + vb[0] * 3) >> 2;
+                ua[2] = (u32)(ua[4] + ua[0]) >> 1;
+                va[2] = (u32)(va[4] + va[0]) >> 1;
+                ub[2] = (u32)(ub[4] + ub[0]) >> 1;
+                vb[2] = (u32)(vb[4] + vb[0]) >> 1;
+                ua[3] = (u32)(ua[4] * 3 + ua[0]) >> 2;
+                va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
+                ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
+                vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
+                func_8001C244_h77FC(k0, &col, &c->c[0]);
+                func_8001C244_h77FC(k1, &col, &c->c[1]);
+                func_8001C244_h77FC(k2, &col, &c->c[2]);
+                func_8001C244_h77FC(k3, &col, &c->c[3]);
+                ca[0] = *k0;
+                cb[0] = *k1;
+                ca[4] = *k2;
+                cb[4] = *k3;
+                ca[1].r = (u32)(ca[4].r + ca[0].r * 3) >> 2;
+                ca[1].g = (u32)(ca[4].g + ca[0].g * 3) >> 2;
+                ca[1].b = (u32)(ca[4].b + ca[0].b * 3) >> 2;
+                cb[1].r = (u32)(cb[4].r + cb[0].r * 3) >> 2;
+                cb[1].g = (u32)(cb[4].g + cb[0].g * 3) >> 2;
+                cb[1].b = (u32)(cb[4].b + cb[0].b * 3) >> 2;
+                ca[2].r = (u32)(ca[4].r + ca[0].r) >> 1;
+                ca[2].g = (u32)(ca[4].g + ca[0].g) >> 1;
+                ca[2].b = (u32)(ca[4].b + ca[0].b) >> 1;
+                cb[2].r = (u32)(cb[4].r + cb[0].r) >> 1;
+                cb[2].g = (u32)(cb[4].g + cb[0].g) >> 1;
+                cb[2].b = (u32)(cb[4].b + cb[0].b) >> 1;
+                ca[3].r = (u32)(ca[0].r + ca[4].r * 3) >> 2;
+                ca[3].g = (u32)(ca[0].g + ca[4].g * 3) >> 2;
+                ca[3].b = (u32)(ca[0].b + ca[4].b * 3) >> 2;
+                cb[3].r = (u32)(cb[0].r + cb[4].r * 3) >> 2;
+                cb[3].g = (u32)(cb[0].g + cb[4].g * 3) >> 2;
+                cb[3].b = (u32)(cb[0].b + cb[4].b * 3) >> 2;
+                for (i = 0; i < 4; i++) {
+                    v[0].x = x;
+                    v[0].z = y - i * 0x100;
+                    v[1].x = x + 0x400;
+                    v[1].z = y - i * 0x100;
+                    v[2].x = x;
+                    v[2].z = y - (i + 1) * 0x100;
+                    v[3].x = x + 0x400;
+                    v[3].z = y - (i + 1) * 0x100;
+                    gte_ldv0_h77FC(&v[0]);
+                    gte_rtps_h77FC();
+                    gte_stflg_h77FC(&flg);
+                    if (flg & 0x80000000) continue;
+                    gte_stdp_h77FC(&dp0);
+                    gte_ldv0_h77FC(&v[1]);
+                    gte_rtps_h77FC();
+                    gte_stflg_h77FC(&flg);
+                    if (flg & 0x80000000) continue;
+                    gte_stdp_h77FC(&dp1);
+                    gte_ldv0_h77FC(&v[2]);
+                    gte_rtps_h77FC();
+                    gte_stflg_h77FC(&flg);
+                    if (flg & 0x80000000) continue;
+                    gte_stdp_h77FC(&dp2);
+                    gte_nclip_h77FC();
+                    gte_stopz_h77FC(&z);
+                    if (z <= 0) continue;
+                    gte_stsxy3_h77FC(&p->x0, &p->x1, &p->x2);
+                    gte_ldv0_h77FC(&v[3]);
+                    gte_rtps_h77FC();
+                    gte_stdp_h77FC(&dp3);
+                    gte_stsxy_h77FC(&p->x3);
+                    if (p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) continue;
+                    if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) continue;
+                    gte_avsz3_h77FC();
+                    gte_stotz_h77FC(&z);
+                    z >>= D_800A1204_h77FC;
+                    if (z >> (0xE - D_800A1204_h77FC)) continue;
+                    p->u0 = ua[i];
+                    p->v0 = va[i];
+                    p->u1 = ub[i];
+                    p->v1 = vb[i];
+                    p->u2 = ua[i + 1];
+                    p->v2 = va[i + 1];
+                    p->u3 = ub[i + 1];
+                    p->v3 = vb[i + 1];
+                    p->tpage = c->tpage;
+                    p->clut = c->clut;
+                    DpqColor_h77FC(&ca[i], dp0, &p->r0);
+                    DpqColor_h77FC(&cb[i], dp1, &p->c1);
+                    DpqColor_h77FC(&ca[i + 1], dp2, &p->c2);
+                    DpqColor_h77FC(&cb[i + 1], dp3, &p->c3);
+                    p->len = 12;
+                    p->code = 0x3C;
+                    AddPrim_h77FC(ot + z + pri, p);
+                    if (semi) func_80011474_h77FC(p, 1);
+                    p->tpage &= 0xFF9F;
+                    p->tpage |= abr;
+                    p++;
+                }
+            }
+        }
+    }
+    {
+        GT_h77FC **pp = &D_1F800014_h77FC;
+        { s32 fk; __asm__ ("" : : "g"(fk)); /* FAKE: unused stack slot */ }
+        *pp = p;
+    }
+}
 
 void func_800A8048(void **p) {
     func_8003D504((s32)p[0]);

@@ -198,10 +198,6 @@ func_801D28B0  # needs hand work; m2c draft does not compile: too few arguments 
 func_801EB414  # needs hand work; m2c draft does not compile: switch quantity not an integer
 func_801EC0C4  # needs hand work; m2c draft does not compile: switch quantity not an integer
 func_801C5E04@ov_eff_lasdes2  # needs hand work; m2c draft does not compile: too few arguments to function `func_800309D0'
-func_8001D558  # GTE (cop2): 16 GTE instructions (lwc2 6, swc2 6, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
-func_8001DCC4  # GTE (cop2): 20 GTE instructions (lwc2 8, swc2 7, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
-func_8001F274  # GTE (cop2): 19 GTE instructions (swc2 9, lwc2 6, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
-func_8001F958  # GTE (cop2): 27 GTE instructions (swc2 11, lwc2 10, rtps 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
 func_800284F0  # m2c draft compiles but scores only 0.0930 (below 0.3); needs a hand rewrite
 func_800342B0  # GTE (cop2): 64 GTE instructions (mtc2 29, mfc2 21, gpf 8, lwc2 3); m2c can't draft it, needs GTE macros / inline asm
 func_80037320  # GTE (cop2): 22 GTE instructions (mtc2 10, mfc2 9, gpf 3); m2c can't draft it, needs GTE macros / inline asm
@@ -237,11 +233,6 @@ func_8009EDF8  # GTE (cop2): 18 GTE instructions (mtc2 6, swc2 6, mfc2 2, rtpt 1
 func_8009F0D0  # GTE (cop2): 20 GTE instructions (mtc2 6, swc2 6, mfc2 4, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
 func_8009F3D0  # GTE (cop2): 26 GTE instructions (swc2 9, mtc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
 func_8009F72C  # GTE (cop2): 28 GTE instructions (swc2 9, mtc2 6, mfc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_800B0FF4  # GTE (cop2): 57 GTE instructions (ctc2 16, mtc2 10, mfc2 9, lwc2 9); m2c can't draft it, needs GTE macros / inline asm
-func_800B1E7C  # GTE (cop2): 20 GTE instructions (ctc2 6, lwc2 6, swc2 6, op 2); m2c can't draft it, needs GTE macros / inline asm
-func_800B2B3C  # GTE (cop2): 16 GTE instructions (ctc2 16); m2c can't draft it, needs GTE macros / inline asm
-func_800B3864  # GTE (cop2): 24 GTE instructions (mtc2 9, swc2 7, nclip 4, lwc2 3); m2c can't draft it, needs GTE macros / inline asm
-func_800B49A0  # GTE (cop2): 34 GTE instructions (mtc2 12, swc2 10, lwc2 6, nclip 4); m2c can't draft it, needs GTE macros / inline asm
 func_800C540C  # GTE (cop2): 7 GTE instructions (lwc2 3, swc2 3, sqr 1); m2c can't draft it, needs GTE macros / inline asm
 func_800DE330  # GTE (cop2): 58 GTE instructions (mtc2 19, swc2 17, mfc2 9, lwc2 5); m2c can't draft it, needs GTE macros / inline asm
 func_800DEA18  # GTE (cop2): 73 GTE instructions (mtc2 25, swc2 22, mfc2 11, lwc2 5); m2c can't draft it, needs GTE macros / inline asm
@@ -252,10 +243,8 @@ func_800E0148  # GTE (cop2): 25 GTE instructions (mtc2 6, mfc2 6, swc2 6, nclip 
 func_800A4ADC  # GTE (cop2): 24 GTE instructions (lwc2 10, swc2 10, rtps 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
 func_800A5C90  # GTE (cop2): 31 GTE instructions (swc2 15, lwc2 10, rtps 5, nclip 1); m2c can't draft it, needs GTE macros / inline asm
 func_800A7018  # GTE (cop2): 19 GTE instructions (lwc2 8, swc2 6, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
-func_800A77FC  # GTE (cop2): 27 GTE instructions (swc2 10, lwc2 8, rtps 4, cfc2 3); m2c can't draft it, needs GTE macros / inline asm
 func_800A8798  # GTE (cop2): 53 GTE instructions (swc2 17, mtc2 16, lwc2 6, mfc2 6); m2c can't draft it, needs GTE macros / inline asm
 func_800A8D98  # GTE (cop2): 70 GTE instructions (mtc2 22, swc2 22, mfc2 8, lwc2 6); m2c can't draft it, needs GTE macros / inline asm
-func_800AB030  # GTE (cop2): 31 GTE instructions (lwc2 14, swc2 9, cfc2 3, rtpt 2); m2c can't draft it, needs GTE macros / inline asm
 func_800B66C4  # GTE (cop2): 18 GTE instructions (mtc2 7, swc2 4, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
 func_800B6940  # GTE (cop2): 19 GTE instructions (mtc2 7, mfc2 4, swc2 4, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
 func_800B6BE4  # GTE (cop2): 26 GTE instructions (mtc2 7, swc2 7, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm

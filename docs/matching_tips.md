@@ -157,3 +157,18 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   `k` gcc makes a second pointer (func_800AB82C@battle).
 - When two variables only swap registers, dump `-dl -dg` and compare refs and length in `.lreg`. Equal
   priority means one instruction more or less in the life of either one decides it.
+- A long function that uses `table[i].field` everywhere: write the full expression each time and let gcc reload it.
+  Use a local pointer only where the listing keeps the address in a saved register (func_800B1E7C@field).
+- Which locals share a variable decides the registers. If the length is right and only registers differ, group the
+  values by the register the original gives them and try every way of splitting each group into variables;
+  150 variants took 20 seconds and one matched (func_800B3864@field).
+- An index that must not become a second loop pointer: build it in a variable that is also set elsewhere in the
+  loop (`i = j + 1; k = i * 3;` with `i` reused later). gcc only strength-reduces variables with one setting
+  (func_800AB030@battle).
+- Two neighbours per step, `pt[n]` and `pt[n + 1]` with `n += 2`, differ from `pt[i * 2 - 1]` and `pt[i * 2]`.
+- `x == 1` on a one-bit value keeps the compare with 1 only when `x` is a bitfield; `(w >> 9) & 1` drops it
+  (func_800B0FF4@field).
+- An unmasked `lbu`/`lhu` of one byte of a flags word plus `andi 1` or `srl 7` is a bitfield at bit 7, 16 or 24.
+- A function whose prototype is already in the file with other types: declare
+  `extern void f_b(...) asm("f");` and define `f_b`.
+- Textured packet writers: put `abr <<= 5;` before the check for free packet space (func_8001D558).

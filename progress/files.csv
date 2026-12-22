@@ -102,7 +102,7 @@ lib/libcard/patch,lib,80018E34,6,0,544,0
 lib/libcard/init,lib,80019054,3,3,256,256
 lib/libcard/end,lib,80019154,1,0,128,0
 game/unk_800191D4,game,800191D4,18,17,5340,4824
-game/main,game,8001A6B0,73,61,33316,20320
+game/main,game,8001A6B0,73,65,33316,28340
 lib/libapi/c57,lib,800228D4,1,0,16,0
 lib/libapi/c68,lib,800228E4,1,0,16,0
 lib/libapi/c73,lib,800228F4,1,0,16,0
@@ -251,9 +251,9 @@ lib/libspu/s_sia,lib,80056440,1,1,64,64
 lib/libgte/cmb_07,lib,80056480,1,0,176,0
 blob_8008EBEC,game,8008EBEC,286,245,74340,46944
 ov_field/libpress,ov_field,800A39B4,19,16,2800,1776
-ov_field/field_800A39B4,ov_field,800A44A4,763,708,245888,150612
-ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,30,27552,8260
-ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,145,38012,32900
+ov_field/field_800A39B4,ov_field,800A44A4,763,713,245888,160772
+ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,31,27552,10384
+ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,146,38012,34944
 ov_battle/battle_800B3E58,ov_battle,800B3E58,570,507,149552,90824
 ov_menu/menu_801D2804,ov_menu,801D2804,224,182,127864,46012
 ov_enct/enct_801EE000,ov_enct,801EE000,35,29,20532,11160

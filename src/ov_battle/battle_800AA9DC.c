@@ -123,7 +123,140 @@ void func_800AAB98(Ob_hAB98 *ob, u32 *ot, Sv_hAB98 *vt, Sv_hAB98 *q) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800AB030);
+#define gte_ldv3_hB030(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hB030() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hB030(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_stsxy0_hB030(r0) __asm__ volatile ("swc2 $12, 0(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_hB030(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_hB030() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy3_hB030(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_avsz4_hB030() __asm__ volatile ("nop; nop; avsz4")
+#define gte_stotz_hB030(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hB030;
+#define addp8_hB030(ot, p) __asm__ volatile ("lw $12, 0(%0); lui $13, 0x0800; or $12, $12, $13; lui $13, 0x00FF; ori $13, $13, 0xFFFF; and $13, %1, $13; sw $13, 0(%0); sw $12, 0(%1)" : : "r"(ot), "r"(p) : "$12", "$13", "memory")
+#define addp6_hB030(ot, p) __asm__ volatile ("lw $12, 0(%0); lui $13, 0x0600; or $12, $12, $13; lui $13, 0x00FF; ori $13, $13, 0xFFFF; and $13, %1, $13; sw $13, 0(%0); sw $12, 0(%1)" : : "r"(ot), "r"(p) : "$12", "$13", "memory")
+typedef struct { u32 addr : 24, len : 8; } Tg_hB030;
+typedef struct { u8 p[0x50]; s32 w50; } O2_hB030;
+typedef struct { u8 p[0x88]; s32 w88; u8 q[0x28]; O2_hB030 *wB4; } Ob_hB030;
+typedef struct { union { u32 tag; struct { u8 p[3], len; } s; } t; u32 code; } Dr_hB030;
+typedef struct { u32 tag; u32 c0; s32 x0; u32 c1; s32 x1; u32 c2; s32 x2; Dr_hB030 d; } G3_hB030;
+typedef struct { u32 tag; u32 c0; s32 x0; u32 c1; s32 x1; u32 c2; s32 x2; u32 c3; s32 x3; Dr_hB030 d; } G4_hB030;
+extern u8 * D_1F800014_hB030 asm("D_1F800014");
+extern u8 * D_1F80000C_hB030 asm("D_1F80000C");
+extern s32 D_800A1204_hB030 asm("D_800A1204");
+extern s32 D_800A32F0_hB030 asm("D_800A32F0");
+void func_800AB030(Ob_hB030 *ob, u32 *ot, Sv_hB030 *vt, Sv_hB030 *q) {
+    s32 col[4];
+    Sv_hB030 pt[7];
+    Sv_hB030 a, b, da, db;
+    s32 w[16];
+    s32 flg, sxy, flg2, z;
+    G3_hB030 *p = (G3_hB030 *)D_1F800014_hB030;
+    s32 sh = D_800A1204_hB030;
+    s32 lim = (1 << (0xE - sh)) - 1;
+    s32 i, j, t, c, s, r, k, n;
+    Dr_hB030 *d;
+    G4_hB030 *g;
+
+    if ((u8 *)p + 0x2A0 < D_1F80000C_hB030) {
+        i = (ob->w88 >> 12) + ob->wB4->w50;
+        if (i < 0) {
+            c = D_800A32F0_hB030 - -i * D_800A32F0_hB030 / 1024;
+            if (c < 8) c = 8;
+        } else {
+            c = D_800A32F0_hB030;
+        }
+        r = c / 4;
+        c |= (c << 16) | (c << 8);
+        col[0] = (r * 3) | ((r * 3) << 8) | ((r * 3) << 16);
+        col[1] = (r * 2) | ((r * 2) << 8) | ((r * 2) << 16);
+        col[2] = r | (r << 8) | (r << 16);
+        col[3] = 0;
+        t = 0;
+        for (i = 0; i < 5; i++) {
+            s = 0x1000 - t;
+            w[i * 3] = (s * s * 8) >> 12;
+            w[i * 3 + 1] = ((s * t) >> 8) + 0x8000;
+            w[i * 3 + 2] = (t * t * 8) >> 12;
+            t += 0x400;
+        }
+        b.x = (q[0].x * w[0] + q[1].x * w[1] + q[2].x * w[2]) >> 16;
+        b.y = 0;
+        b.z = (q[0].z * w[0] + q[1].z * w[1] + q[2].z * w[2]) >> 16;
+        for (j = 0; j < 4; j++) {
+            i = j + 1;
+            k = i * 3;
+            a = b;
+            b.x = (q[0].x * w[k] + q[1].x * w[k + 1] + q[2].x * w[k + 2]) >> 16;
+            b.y = 0;
+            b.z = (q[0].z * w[k] + q[1].z * w[k + 1] + q[2].z * w[k + 2]) >> 16;
+            da.x = (a.x - vt->x) / 4;
+            da.z = (a.z - vt->z) / 4;
+            db.x = (b.x - vt->x) / 4;
+            db.z = (b.z - vt->z) / 4;
+            for (i = 1, n = 1; i < 4; i++, n += 2) {
+                pt[n].x = vt->x + da.x * i;
+                pt[n].z = vt->z + da.z * i;
+                pt[n].y = 0;
+                pt[n + 1].x = vt->x + db.x * i;
+                pt[n + 1].z = vt->z + db.z * i;
+                pt[n + 1].y = 0;
+            }
+            g = (G4_hB030 *)p;
+            for (i = 0; i < 3; i++) {
+                gte_ldv3_hB030(&pt[i * 2 + 1], &pt[i * 2 + 2], &pt[i * 2 + 3]);
+                gte_rtpt_hB030();
+                gte_stflg_hB030(&flg);
+                gte_stsxy0_hB030(&sxy);
+                gte_ldv0_hB030(&pt[i * 2 + 4]);
+                gte_rtps_hB030();
+                gte_stflg_hB030(&flg2);
+                flg |= flg2;
+                if (flg < 0) continue;
+                gte_stsxy3_hB030(&g->x1, &g->x2, &g->x3);
+                gte_avsz4_hB030();
+                gte_stotz_hB030(&z);
+                z >>= sh;
+                if (z > lim) z = lim;
+                g->c0 = col[i] | 0x3A000000;
+                g->c1 = col[i];
+                g->c2 = g->c3 = col[i + 1];
+                __asm__ (""); /* FAKE: scheduling barrier */
+                g->x0 = sxy;
+                __asm__ (""); /* FAKE: scheduling barrier */
+                addp8_hB030(&ot[z], g);
+                d = &g->d;
+                d->t.s.len = 1;
+                d->code = 0xE1000240;
+                ((Tg_hB030 *)d)->addr = ((Tg_hB030 *)&ot[z])->addr;
+                ((Tg_hB030 *)&ot[z])->addr = (u32)d;
+                g++;
+            }
+            p = (G3_hB030 *)g;
+            gte_ldv3_hB030(vt, &pt[1], &pt[2]);
+            gte_rtpt_hB030();
+            gte_stflg_hB030(&flg);
+            if (flg < 0) continue;
+            gte_stsxy3_hB030(&p->x0, &p->x1, &p->x2);
+            gte_avsz4_hB030();
+            gte_stotz_hB030(&z);
+            z >>= sh;
+            if (z > lim) z = lim;
+            p->c0 = c | 0x32000000;
+            p->c1 = col[0];
+            p->c2 = col[0];
+            __asm__ (""); /* FAKE: scheduling barrier */
+            addp6_hB030(&ot[z], p);
+            d = &p->d;
+                d->t.s.len = 1;
+            d->code = 0xE1000240;
+            ((Tg_hB030 *)d)->addr = ((Tg_hB030 *)&ot[z])->addr;
+            ((Tg_hB030 *)&ot[z])->addr = (u32)d;
+            p++;
+        }
+        D_1F800014_hB030 = (u8 *)p;
+    }
+}
 
 #define gte_ldv0_hB82C(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
 #define gte_rt_hB82C() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
