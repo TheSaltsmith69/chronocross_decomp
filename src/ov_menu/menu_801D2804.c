@@ -2267,9 +2267,191 @@ void func_801DB34C(Ob_hB34C *a, s32 b) {
     }
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801DB470);
+#define gte_ldv0_hB470(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_ldv1_hB470(r0) __asm__ volatile ("lwc2 $2, 0(%0); lwc2 $3, 4(%0)" : : "r"(r0))
+#define gte_ldv2_hB470(r0) __asm__ volatile ("lwc2 $4, 0(%0); lwc2 $5, 4(%0)" : : "r"(r0))
+#define gte_rtpt_hB470() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stv012c_hB470(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0); swc2 $2, 8(%0); swc2 $3, 12(%0); swc2 $4, 16(%0); swc2 $5, 20(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_hB470() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hB470(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stflg_hB470(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_avsz3_hB470() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hB470(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_hB470(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hB470;
+extern u8 *D_1F800014_hB470 asm("D_1F800014");
+extern u8 *D_1F80000C_hB470 asm("D_1F80000C");
+extern s16 D_801F4288_hB470 asm("D_801F4288");
+extern s32 D_800A1204_hB470 asm("D_800A1204");
+extern void *D_800A1274_hB470 asm("D_800A1274");
+extern s32 D_800A3300_hB470 asm("D_800A3300");
+extern void AddPrim_hB470(s32 *, void *) asm("AddPrim");
+extern void SetRotMatrix_hB470(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_hB470(void *) asm("SetTransMatrix");
+#define SLOT_hB470(x) __asm__ ("" : "=m"(x))
+typedef struct { u8 p[6]; s16 h6; s32 w8; } Fc_hB470;
+typedef struct { u8 r, g, b, c; } Cl_hB470;
+typedef struct { u32 tag; Cl_hB470 col; s32 x0, x1, x2; } Pk_hB470;
+void func_801DB470(u8 *v, s16 n, Fc_hB470 *f, u32 *ot) {
+    s32 pad[6];
+    u8 buf[0x100];
+    s32 otz, flg, x;
+    Pk_hB470 *p = (Pk_hB470 *)D_1F800014_hB470;
+    s32 i, k = 0, w, t;
+    s16 a, b, c;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801DB6C0);
+    SetRotMatrix_hB470(D_800A1274_hB470);
+    SetTransMatrix_hB470(D_800A1274_hB470);
+    for (i = n; i != 0; i--, f++) {
+        w = f->w8;
+        a = (s16)w >> 1;
+        b = w >> 17;
+        c = f->h6;
+        if (a < 0) {
+            gte_ldv0_hB470(buf + ((k + a) & 0xF8));
+        } else {
+            gte_ldv0_hB470(v + a);
+        }
+        if (b < 0) {
+            t = b + 0x8;
+            gte_ldv1_hB470(buf + ((k + t) & 0xF8));
+        } else {
+            gte_ldv1_hB470(v + b);
+        }
+        if (c < 0) {
+            t = c + 0x10;
+            gte_ldv2_hB470(buf + ((k + t) & 0xF8));
+        } else {
+            gte_ldv2_hB470(v + c);
+        }
+        gte_rtpt_hB470();
+        gte_stv012c_hB470(buf + (k & 0xF8));
+        k += 0x20;
+        gte_nclip_hB470();
+        gte_stopz_hB470(&otz);
+        if (otz <= 0) continue;
+        gte_stflg_hB470(&flg);
+        if (flg < 0) continue;
+        gte_avsz3_hB470();
+        gte_stotz_hB470(&otz);
+        otz >>= D_800A1204_hB470;
+        SLOT_hB470(x); /* FAKE: unused stack slot */
+        gte_stsxy3_hB470(&p->x0, &p->x1, &p->x2);
+        *(u32 *)&p->col = 0x20202020;
+        {
+            u32 *q = (u32 *)((otz << 2) + (u32)ot);
+            p->tag = (*q & 0xFFFFFF) | 0x4000000;
+            *q = (u32)p & 0xFFFFFF;
+        }
+        p++;
+    }
+    D_1F800014_hB470 = (u8 *)p;
+}
+
+#define gte_ldv0_hB6C0(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_ldv1_hB6C0(r0) __asm__ volatile ("lwc2 $2, 0(%0); lwc2 $3, 4(%0)" : : "r"(r0))
+#define gte_ldv2_hB6C0(r0) __asm__ volatile ("lwc2 $4, 0(%0); lwc2 $5, 4(%0)" : : "r"(r0))
+#define gte_rtpt_hB6C0() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stv012c_hB6C0(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0); swc2 $2, 8(%0); swc2 $3, 12(%0); swc2 $4, 16(%0); swc2 $5, 20(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_hB6C0() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hB6C0(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3c_hB6C0(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
+#define gte_rtps_hB6C0() __asm__ volatile ("nop; nop; rtps")
+#define gte_stv0_hB6C0(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0)" : : "r"(r0) : "memory")
+#define gte_stflg_hB6C0(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_avsz3_hB6C0() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hB6C0(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy_hB6C0(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hB6C0;
+extern u8 *D_1F800014_hB6C0 asm("D_1F800014");
+extern u8 *D_1F80000C_hB6C0 asm("D_1F80000C");
+extern s16 D_801F4288_hB6C0 asm("D_801F4288");
+extern s32 D_800A1204_hB6C0 asm("D_800A1204");
+extern void *D_800A1274_hB6C0 asm("D_800A1274");
+extern s32 D_800A3300_hB6C0 asm("D_800A3300");
+extern void AddPrim_hB6C0(s32 *, void *) asm("AddPrim");
+extern void SetRotMatrix_hB6C0(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_hB6C0(void *) asm("SetTransMatrix");
+#define SLOT_hB6C0(x) __asm__ ("" : "=m"(x))
+typedef struct { s16 x, y; } Xy_hB6C0;
+typedef struct { u8 p[8]; s32 w8, wC; } Fc_hB6C0;
+typedef struct { u8 r, g, b, c; } Cl_hB6C0;
+typedef struct { u32 tag; Cl_hB6C0 col; Xy_hB6C0 x0, x1, x2, x3; } Pk_hB6C0;
+void func_801DB6C0(u8 *v, s16 n, Fc_hB6C0 *f, u32 *ot) {
+    s32 pad[8];
+    Xy_hB6C0 sxy[3];
+    u8 buf[0x100];
+    s32 otz, flg, x;
+    Pk_hB6C0 *p = (Pk_hB6C0 *)D_1F800014_hB6C0;
+    s32 i, k = 0, w, t;
+    u32 w2;
+    s16 a, b, c, d;
+
+    SetRotMatrix_hB6C0(D_800A1274_hB6C0);
+    SetTransMatrix_hB6C0(D_800A1274_hB6C0);
+    for (i = n; i != 0; i--, f++) {
+        w = f->w8;
+        w2 = f->wC;
+        c = w2;
+        a = (s16)w >> 1;
+        b = w >> 17;
+        if (a < 0) {
+            gte_ldv0_hB6C0(buf + ((k + a) & 0xF8));
+        } else {
+            gte_ldv0_hB6C0(v + a);
+        }
+        if (b < 0) {
+            t = b + 0x8;
+            gte_ldv1_hB6C0(buf + ((k + t) & 0xF8));
+        } else {
+            gte_ldv1_hB6C0(v + b);
+        }
+        if (c < 0) {
+            t = c + 0x10;
+            gte_ldv2_hB6C0(buf + ((k + t) & 0xF8));
+        } else {
+            gte_ldv2_hB6C0(v + c);
+        }
+        gte_rtpt_hB6C0();
+        gte_stv012c_hB6C0(buf + (k & 0xF8));
+        d = w2 >> 16;
+        gte_nclip_hB6C0();
+        gte_stopz_hB6C0(&otz);
+        gte_stsxy3c_hB6C0(sxy);
+        if (d < 0) {
+            t = d + 0x18;
+            gte_ldv0_hB6C0(buf + ((k + t) & 0xF8));
+        } else {
+            gte_ldv0_hB6C0(v + d);
+        }
+        gte_rtps_hB6C0();
+        gte_stv0_hB6C0(buf + ((k + 0x18) & 0xF8));
+        k += 0x20;
+        gte_nclip_hB6C0();
+        if (otz <= 0) {
+            gte_stopz_hB6C0(&otz);
+            if (otz > 0) continue;
+        }
+        gte_stflg_hB6C0(&flg);
+        if (flg < 0) continue;
+        gte_avsz3_hB6C0();
+        gte_stotz_hB6C0(&otz);
+        otz >>= D_800A1204_hB6C0;
+        SLOT_hB6C0(x); /* FAKE: unused stack slot */
+        *(u32 *)&p->x0 = *(u32 *)&sxy[0];
+        *(u32 *)&p->x1 = *(u32 *)&sxy[1];
+        *(u32 *)&p->x2 = *(u32 *)&sxy[2];
+        gte_stsxy_hB6C0(&p->x3);
+        *(u32 *)&p->col = 0x28202020;
+        {
+            u32 *q = (u32 *)((otz << 2) + (u32)ot);
+            p->tag = (*q & 0xFFFFFF) | 0x5000000;
+            *q = (u32)p & 0xFFFFFF;
+        }
+        p++;
+    }
+    D_1F800014_hB6C0 = (u8 *)p;
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801DB9B0);
 
@@ -2304,9 +2486,128 @@ void func_801DBBD0(Pt_hBBD0 *a, s32 b) {
     }
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801DBCB4);
+#define gte_ldv3_hBCB4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hBCB4() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hBCB4(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_hBCB4() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hBCB4(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_f3_hBCB4(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_hBCB4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hBCB4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hBCB4;
+extern u8 *D_1F800014_hBCB4 asm("D_1F800014");
+extern u8 *D_1F80000C_hBCB4 asm("D_1F80000C");
+extern s16 D_801F4288_hBCB4 asm("D_801F4288");
+extern s32 D_800A1204_hBCB4 asm("D_800A1204");
+extern void *D_800A1274_hBCB4 asm("D_800A1274");
+extern s32 D_800A3300_hBCB4 asm("D_800A3300");
+extern void AddPrim_hBCB4(s32 *, void *) asm("AddPrim");
+extern void SetRotMatrix_hBCB4(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_hBCB4(void *) asm("SetTransMatrix");
+#define SLOT_hBCB4(x) __asm__ ("" : "=m"(x))
+typedef struct { u8 p[0x16]; u16 v0, v1, v2; } Fc_hBCB4;
+typedef struct { u8 p[3]; u8 len, r, g, b, code; s32 x0, x1, x2; } Pk_hBCB4;
+void func_801DBCB4(Sv_hBCB4 *v, u16 n, Fc_hBCB4 *f, s32 *ot) {
+    Sv_hBCB4 a[3];
+    s32 pad[12];
+    s32 flg, otz, x;
+    s32 i;
+    Pk_hBCB4 *p;
+    s16 d = D_801F4288_hBCB4;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801DBEE4);
+    if (D_1F800014_hBCB4 + n * 0x20 > D_1F80000C_hBCB4) return;
+    p = (Pk_hBCB4 *)D_1F800014_hBCB4;
+    for (i = n; i != 0; i--, f++) {
+        a[0] = v[f->v1];
+        a[1] = v[f->v2];
+        a[2] = v[f->v0];
+        gte_ldv3_hBCB4(&a[0], &a[1], &a[2]);
+        gte_rtpt_hBCB4();
+        gte_stflg_hBCB4(&flg);
+        gte_nclip_hBCB4();
+        gte_stopz_hBCB4(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_f3_hBCB4(p);
+        gte_avsz3_hBCB4();
+        gte_stotz_hBCB4(&otz);
+        otz >>= D_800A1204_hBCB4;
+        SLOT_hBCB4(x); /* FAKE: unused stack slot */
+        p->len = 4;
+        p->code = 0x20;
+        p->r = 0x20;
+        p->g = 0x20;
+        p->b = 0x20;
+        AddPrim_hBCB4(&ot[otz] + d, p);
+        p++;
+    }
+    D_1F800014_hBCB4 = (u8 *)p;
+}
+
+#define gte_ldv3_hBEE4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_hBEE4() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_hBEE4(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_hBEE4() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_hBEE4(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_f3_hBEE4(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_hBEE4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_hBEE4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_hBEE4(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_hBEE4() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_hBEE4(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_hBEE4;
+extern u8 *D_1F800014_hBEE4 asm("D_1F800014");
+extern u8 *D_1F80000C_hBEE4 asm("D_1F80000C");
+extern s16 D_801F4288_hBEE4 asm("D_801F4288");
+extern s32 D_800A1204_hBEE4 asm("D_800A1204");
+extern void *D_800A1274_hBEE4 asm("D_800A1274");
+extern s32 D_800A3300_hBEE4 asm("D_800A3300");
+extern void AddPrim_hBEE4(s32 *, void *) asm("AddPrim");
+extern void SetRotMatrix_hBEE4(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_hBEE4(void *) asm("SetTransMatrix");
+#define SLOT_hBEE4(x) __asm__ ("" : "=m"(x))
+typedef struct { u8 p[0x1C]; u16 v0, v1, v2, v3; } Fc_hBEE4;
+typedef struct { u8 p[3]; u8 len, r, g, b, code; s32 x0, x1, x2, x3; } Pk_hBEE4;
+void func_801DBEE4(Sv_hBEE4 *v, u16 n, Fc_hBEE4 *f, s32 *ot) {
+    Sv_hBEE4 a[4];
+    s32 pad[12];
+    s32 flg, otz, x;
+    s32 i;
+    Pk_hBEE4 *p;
+    s16 d = D_801F4288_hBEE4;
+
+    if (D_1F800014_hBEE4 + n * 0x24 > D_1F80000C_hBEE4) return;
+    p = (Pk_hBEE4 *)D_1F800014_hBEE4;
+    for (i = n; i != 0; i--, f++) {
+        a[0] = v[f->v0];
+        a[1] = v[f->v1];
+        a[2] = v[f->v2];
+        a[3] = v[f->v3];
+        gte_ldv3_hBEE4(&a[0], &a[1], &a[2]);
+        gte_rtpt_hBEE4();
+        gte_stflg_hBEE4(&flg);
+        gte_nclip_hBEE4();
+        gte_stopz_hBEE4(&otz);
+        if (otz <= 0) continue;
+        if (flg < 0) continue;
+        gte_stsxy3_f3_hBEE4(p);
+        gte_avsz3_hBEE4();
+        gte_stotz_hBEE4(&otz);
+        otz >>= D_800A1204_hBEE4;
+        SLOT_hBEE4(x); /* FAKE: unused stack slot */
+        gte_ldv0_hBEE4(&a[3]);
+        gte_rtps_hBEE4();
+        gte_stsxy_hBEE4(&p->x3);
+        p->len = 5;
+        p->code = 0x28;
+        p->r = 0x20;
+        p->g = 0x20;
+        p->b = 0x20;
+        AddPrim_hBEE4(&ot[otz] + d, p);
+        p++;
+    }
+    D_1F800014_hBEE4 = (u8 *)p;
+}
 
 extern s32 D_801F42C8_b22 asm("D_801F42C8");
 
@@ -4216,7 +4517,120 @@ void func_801EEC00(void) {
     TestEvent_b39(D_801F4B8C_b39);
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEC58);
+extern s32 D_801F3CA8_hEC58 asm("D_801F3CA8");
+extern s32 func_801EEAA8_hEC58(void) asm("func_801EEAA8");
+extern void func_801EEC00_hEC58(void) asm("func_801EEC00");
+extern s32 D_801F3CB0_hEC58 asm("D_801F3CB0");
+extern void _card_clear_hEC58(s32) asm("_card_clear");
+extern void func_801EEB68_hEC58(void) asm("func_801EEB68");
+s32 func_801EEC58(s32 a, s32 *b, s32 *c) {
+    s32 r = 0;
+    s32 k;
+
+loop:
+    {
+        if (D_801F3CA8_hEC58 == 0) {
+            return 0;
+        }
+        if (D_801F3CA8_hEC58 == 1) {
+            s32 t = func_801EEAA8_hEC58();
+            r = 1;
+            switch (t) {
+            case -1:
+                r = 0;
+                break;
+            case 0:
+                k = 0;
+                break;
+            case 1:
+                k = 2;
+                break;
+            case 2:
+                k = 1;
+                break;
+            case 3:
+                func_801EEC00_hEC58();
+                k = 3;
+                _card_clear_hEC58(D_801F3CB0_hEC58 << 4);
+                func_801EEB68_hEC58();
+                break;
+            }
+        } else if (D_801F3CA8_hEC58 == 2) {
+            s32 t = func_801EEAA8_hEC58();
+            r = 1;
+            switch (t) {
+            case -1:
+                r = 0;
+                break;
+            case 0:
+                k = 0;
+                break;
+            case 2:
+                k = 1;
+                break;
+            case 3:
+                k = 4;
+                break;
+            case 1:
+                k = 2;
+                break;
+            }
+        } else if (D_801F3CA8_hEC58 == 3) {
+            s32 t = func_801EEAA8_hEC58();
+            r = 1;
+            switch (t) {
+            case -1:
+                r = 0;
+                break;
+            case 0:
+                k = 0;
+                break;
+            case 2:
+                k = 1;
+                break;
+            case 3:
+                k = 4;
+                break;
+            case 1:
+                k = 2;
+                break;
+            }
+        } else if (D_801F3CA8_hEC58 == 4) {
+            s32 t = func_801EEAA8_hEC58();
+            r = 1;
+            switch (t) {
+            case -1:
+                r = 0;
+                break;
+            case 0:
+                k = 0;
+                break;
+            case 2:
+                k = 1;
+                break;
+            case 3:
+                k = 4;
+                break;
+            case 1:
+                k = 2;
+                break;
+            }
+        }
+        if (c != 0) {
+            *c = k;
+        }
+        if (b != 0) {
+            *b = D_801F3CA8_hEC58;
+        }
+    }
+    if (a == 0 && r == 0) {
+        goto loop;
+    }
+    if (r != 0) {
+        D_801F3CA8_hEC58 = 0;
+    }
+    return r;
+}
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801EEE38);
 

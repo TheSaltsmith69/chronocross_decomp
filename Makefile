@@ -68,6 +68,10 @@ $(LIB_NOPAD:%=$(BUILD)/src/lib/%.o): ASFLAGS := -EL -I. -Iinclude -march=r3000 -
 # with gcc 2.7.2 (unfilled jr delay slots), not the game's 2.8.1.
 $(BUILD)/src/ov_field/libpress.o: CC1 := tools/gcc-2.7.2-psx/cc1
 $(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+# Jump tables here are 8-aligned relative to an object start at 4 mod 8,
+# so gcc's own .align 3 is kept.
+$(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
+$(BUILD)/src/ov_menu/menu_801D2804.o: FIXALIGN := cat
 # lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
 # game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
 # no divide-by-zero checks).

@@ -1284,9 +1284,239 @@ void func_80020E94(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_80020EDC);
+#define gte_ldv0_h0EDC(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtv0_h0EDC() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+#define gte_stlv_sv_h0EDC(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_rt_h0EDC() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+#define gte_SetRotMatrix_h0EDC(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_h0EDC(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+typedef struct { s16 x, y, z, w; } Sv_h0EDC;
+typedef struct { s8 x, y, z, w; } Nc_h0EDC;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h0EDC;
+typedef struct { u8 p[0x24]; Mt_h0EDC m; u8 p1[0x28]; } Bn_h0EDC;
+typedef struct { s32 **w0; u8 p[0xB0]; Bn_h0EDC *wB4; } Kz_h0EDC;
+extern void SetRotMatrix_h0EDC(Mt_h0EDC *) asm("SetRotMatrix");
+extern void SetTransMatrix_h0EDC(Mt_h0EDC *) asm("SetTransMatrix");
+extern void LoadAverageShort12_h0EDC(Sv_h0EDC *, Sv_h0EDC *, s32, s32, Sv_h0EDC *) asm("LoadAverageShort12");
+extern void func_80020EDC_h0EDC(Kz_h0EDC *, Sv_h0EDC *, Nc_h0EDC *) asm("func_80020EDC");
+void func_80020EDC_h0EDC(Kz_h0EDC *o, Sv_h0EDC *dst, Nc_h0EDC *nout) {
+    Sv_h0EDC pad;
+    Nc_h0EDC c;
+    Sv_h0EDC s, a, b, pad2[2];
+    Mt_h0EDC m0, m1;
+    s32 *p = (s32 *)o->w0[1];
+    s32 n = *p++;
+    Bn_h0EDC *bn = o->wB4;
+    s32 *q, *h;
+    Nc_h0EDC *nrm;
+    Sv_h0EDC *vtx;
+    Mt_h0EDC *mt;
+    s32 cnt, k, j, w1, w2, r1, r2;
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_80021518);
+    for (n = n - 1; n != -1; n--) {
+        h = (s32 *)*p++;
+        nrm = (Nc_h0EDC *)h[2];
+        cnt = h[3];
+        vtx = (Sv_h0EDC *)h[4];
+        q = h + 5;
+        for (cnt--; cnt != -1; cnt--) {
+            k = *q++;
+            mt = &bn[k >> 16].m;
+            k &= 0xFFFF;
+            SetRotMatrix_h0EDC(mt);
+            SetTransMatrix_h0EDC(mt);
+            do {
+                c = *nrm;
+                s.x = c.x << 5;
+                s.y = c.y << 5;
+                s.z = c.z << 5;
+                gte_ldv0_h0EDC(&s);
+                gte_rtv0_h0EDC();
+                gte_stlv_sv_h0EDC(&s);
+                if (s.x > 0xFFF) s.x = 0xFFF;
+                if (s.x < -0xFFF) s.x = -0xFFF;
+                if (s.y > 0xFFF) s.y = 0xFFF;
+                if (s.y < -0xFFF) s.y = -0xFFF;
+                if (s.z > 0xFFF) s.z = 0xFFF;
+                if (s.z < -0xFFF) s.z = -0xFFF;
+                nrm++;
+                c.x = s.x >> 5;
+                c.y = s.y >> 5;
+                c.z = s.z >> 5;
+                *nout++ = c;
+                gte_ldv0_h0EDC(vtx);
+                gte_rt_h0EDC();
+                vtx++;
+                gte_stlv_sv_h0EDC(dst);
+                dst++;
+            } while (--k != 0);
+        }
+        cnt = *q++;
+        vtx = (Sv_h0EDC *)*q++;
+        for (cnt--; cnt != -1; cnt--) {
+            j = *q++;
+            w1 = *q++;
+            w2 = *q++;
+            r1 = w1 >> 16;
+            w1 &= 0xFFFF;
+            r2 = w2 >> 16;
+            w2 &= 0xFFFF;
+            m0 = bn[w2].m;
+            m1 = bn[w1].m;
+            do {
+                gte_SetRotMatrix_h0EDC(&m0);
+                gte_SetTransMatrix_h0EDC(&m0);
+                c = *nrm;
+                s.x = c.x << 5;
+                s.y = c.y << 5;
+                s.z = c.z << 5;
+                gte_ldv0_h0EDC(&s);
+                gte_rtv0_h0EDC();
+                gte_stlv_sv_h0EDC(&s);
+                if (s.x > 0xFFF) s.x = 0xFFF;
+                if (s.x < -0xFFF) s.x = -0xFFF;
+                if (s.y > 0xFFF) s.y = 0xFFF;
+                if (s.y < -0xFFF) s.y = -0xFFF;
+                if (s.z > 0xFFF) s.z = 0xFFF;
+                if (s.z < -0xFFF) s.z = -0xFFF;
+                nrm += 2;
+                c.x = s.x >> 5;
+                c.y = s.y >> 5;
+                c.z = s.z >> 5;
+                *nout++ = c;
+                gte_ldv0_h0EDC(vtx);
+                gte_rt_h0EDC();
+                vtx++;
+                gte_stlv_sv_h0EDC(&a);
+                gte_SetRotMatrix_h0EDC(&m1);
+                gte_SetTransMatrix_h0EDC(&m1);
+                gte_ldv0_h0EDC(vtx);
+                gte_rt_h0EDC();
+                vtx++;
+                gte_stlv_sv_h0EDC(&b);
+                LoadAverageShort12_h0EDC(&a, &b, r2, r1, dst);
+                dst++;
+            } while (--j != 0);
+        }
+    }
+}
+
+#define gte_ldv0_h1518(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtv0_h1518() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+#define gte_stlv_sv_h1518(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_rt_h1518() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+#define gte_SetRotMatrix_h1518(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_h1518(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+typedef struct { s16 x, y, z, w; } Sv_h1518;
+typedef struct { s8 x, y, z, w; } Nc_h1518;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h1518;
+typedef struct { u8 p[0x24]; Mt_h1518 m; u8 p1[0x28]; } Bn_h1518;
+typedef struct { s32 **w0; u8 p[0xB0]; Bn_h1518 *wB4; } Kz_h1518;
+extern void SetRotMatrix_h1518(Mt_h1518 *) asm("SetRotMatrix");
+extern void SetTransMatrix_h1518(Mt_h1518 *) asm("SetTransMatrix");
+extern void LoadAverageShort12_h1518(Sv_h1518 *, Sv_h1518 *, s32, s32, Sv_h1518 *) asm("LoadAverageShort12");
+extern void func_80021518_h1518(Kz_h1518 *, Sv_h1518 *, Nc_h1518 *) asm("func_80021518");
+void func_80021518_h1518(Kz_h1518 *o, Sv_h1518 *dst, Nc_h1518 *nout) {
+    Sv_h1518 pad;
+    Nc_h1518 c;
+    Sv_h1518 s, a, b, pad2[2];
+    Mt_h1518 m0, m1;
+    s32 *p = (s32 *)o->w0[1];
+    s32 n = *p++;
+    Bn_h1518 *bn = o->wB4;
+    s32 *q, *h;
+    Nc_h1518 *nrm;
+    Sv_h1518 *vtx;
+    Mt_h1518 *mt;
+    s32 cnt, k, j, w1, w2, r1, r2;
+
+    for (n = n - 1; n != -1; n--) {
+        h = (s32 *)*p++;
+        nrm = (Nc_h1518 *)h[2];
+        cnt = h[3];
+        vtx = (Sv_h1518 *)h[4];
+        q = h + 5;
+        for (cnt--; cnt != -1; cnt--) {
+            k = *q++;
+            mt = &bn[k >> 16].m;
+            k &= 0xFFFF;
+            SetRotMatrix_h1518(mt);
+            SetTransMatrix_h1518(mt);
+            do {
+                c = *nrm;
+                s.x = c.x << 5;
+                s.y = c.y << 5;
+                s.z = c.z << 5;
+                gte_ldv0_h1518(&s);
+                gte_rtv0_h1518();
+                gte_stlv_sv_h1518(&s);
+                if (s.x > 0x1FF) s.x = 0x1FF;
+                if (s.x < -0x200) s.x = -0x200;
+                if (s.y > 0x1FF) s.y = 0x1FF;
+                if (s.y < -0x200) s.y = -0x200;
+                if (s.z > 0x1FF) s.z = 0x1FF;
+                if (s.z < -0x200) s.z = -0x200;
+                nrm++;
+                c.x = s.x >> 2;
+                c.y = s.y >> 2;
+                c.z = s.z >> 2;
+                *nout++ = c;
+                gte_ldv0_h1518(vtx);
+                gte_rt_h1518();
+                vtx++;
+                gte_stlv_sv_h1518(dst);
+                dst++;
+            } while (--k != 0);
+        }
+        cnt = *q++;
+        vtx = (Sv_h1518 *)*q++;
+        for (cnt--; cnt != -1; cnt--) {
+            j = *q++;
+            w1 = *q++;
+            w2 = *q++;
+            r1 = w1 >> 16;
+            w1 &= 0xFFFF;
+            r2 = w2 >> 16;
+            w2 &= 0xFFFF;
+            m0 = bn[w2].m;
+            m1 = bn[w1].m;
+            do {
+                gte_SetRotMatrix_h1518(&m0);
+                gte_SetTransMatrix_h1518(&m0);
+                c = *nrm;
+                s.x = c.x << 5;
+                s.y = c.y << 5;
+                s.z = c.z << 5;
+                gte_ldv0_h1518(&s);
+                gte_rtv0_h1518();
+                gte_stlv_sv_h1518(&s);
+                if (s.x > 0x1FF) s.x = 0x1FF;
+                if (s.x < -0x200) s.x = -0x200;
+                if (s.y > 0x1FF) s.y = 0x1FF;
+                if (s.y < -0x200) s.y = -0x200;
+                if (s.z > 0x1FF) s.z = 0x1FF;
+                if (s.z < -0x200) s.z = -0x200;
+                nrm += 2;
+                c.x = s.x >> 2;
+                c.y = s.y >> 2;
+                c.z = s.z >> 2;
+                *nout++ = c;
+                gte_ldv0_h1518(vtx);
+                gte_rt_h1518();
+                vtx++;
+                gte_stlv_sv_h1518(&a);
+                gte_SetRotMatrix_h1518(&m1);
+                gte_SetTransMatrix_h1518(&m1);
+                gte_ldv0_h1518(vtx);
+                gte_rt_h1518();
+                vtx++;
+                gte_stlv_sv_h1518(&b);
+                LoadAverageShort12_h1518(&a, &b, r2, r1, dst);
+                dst++;
+            } while (--j != 0);
+        }
+    }
+}
 
 typedef struct { s32 a[4]; } Q21B54;
 typedef struct { u8 c[4]; } C21B54;

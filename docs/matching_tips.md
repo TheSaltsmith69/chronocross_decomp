@@ -98,8 +98,10 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 
 - Nearly always `.rodata`: a jump table that needs a zero word next to it, a string with an exact
   size, or the same literal used twice and stored twice (`static const char fmt_a[] = "...";`).
-- A jump table at an address ending in 4 or C means the original source file started there. It needs
-  a file split, not padding: 801F1AE4@result matches but cannot go in until that is done.
+- A jump table at an address ending in 4 or C: the table is 8-aligned counted from an object start that
+  ends in 4. Keep gcc's own `.align 3` for that object (`FIXALIGN := cat` in the Makefile, as for
+  `result_801EA000` and `menu_801D2804`). A file split is only needed when one object has tables of
+  both kinds.
 - `undefined symbol` in an overlay: the same address can have another name there (`D_...` for data
   against `func_...` in the EXE).
 - `T m = CONST;` copied from `.rodata` that only this function uses: write `T m = {{...}};`. An
@@ -107,9 +109,31 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 
 ## Not worth another attempt as plain C
 
-- Hand-written assembly: 800A4124, 800AA698 and 800A4154 (field, battle).
-- 801EA000 to 801EAEA0, 801EA4A4, 801EA070 and 801EFB50 in `ov_result` look like the library's
-  software floating point.
-- 801D28B0, 801D2DB4 and 801D2EE4 in `ov_menu` look like library code from a compiler older than
-  2.7.2 (2.6.3 is the likely one, not tested); they need that compiler, their own file and a
-  Makefile rule.
+- Hand-written assembly: 800A4124 and 800A4154@field.
+
+## Library code from other compilers
+
+- 801EA000 to 801EADDF in `ov_result` is a double-precision math library built with gcc 2.7.2-cdk
+  (801EAA80 and 801EAC70 match with it). It needs its own file and a Makefile rule. 801EFB50 is game
+  code that uses `double`.
+- 801D28B0, 801D2DB4 and 801D2EE4 in `ov_menu` fit gcc 2.7.2-psx, not 2.6.3. They need their own file too.
+
+## GTE functions
+
+- `lwc2`/`mfc2`/`ctc2` do not mean hand-written: most are plain C with the PsyQ inline macros. See
+  `src/ov_eff_saraman`, `src/ov_eff_jakotu` and `src/blob_8008EBEC.c`. Two styles exist: the pointer as an
+  asm operand, or copied to `$t4`-`$t6` first (func_801C6DF8@lasdes2).
+- Advance the packet pointer with `p++;` as its own statement after `AddPrim(&ot[otz], p);`. With `p++`
+  inside the call the pointer base comes out as `p` instead of `p + 7`.
+- Copy UVs as `*(u32 *)&p->u0 = ...` where `u0` is a smaller field. A store through a plain struct field
+  lets gcc move loads of address-taken locals (`dp`, `otz`) in front of it.
+- `if (otz >> (0xE - shift)) continue;` is the depth check after `otz >>= shift;`.
+- Load order `srl`, `andi` for a packed index pair: write the high half first (`i1 = w >> 16; i0 = w & 0xFFFF;`).
+- If the code around `otz >>= ...` comes out reordered, wrap that statement in `do { } while (0)`.
+- Address-taken scalars get their stack slots after all arrays, in order of first use. Spilled variables
+  come after those, in declaration order, so the declaration order of spilled locals matters
+  (func_800A4354@battle).
+- Some loops have one stack slot that nothing uses, and no plain C found so far makes it. An empty asm
+  that only names an unused variable reproduces it: `__asm__ ("" : "=m"(x));` for a slot next to the
+  address-taken locals, `__asm__ ("" : : "g"(y));` for one after the spills. Try without it first, and
+  mark the line `/* FAKE: unused stack slot */` so it can be found and replaced later.

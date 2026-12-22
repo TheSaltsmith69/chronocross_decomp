@@ -2513,7 +2513,19 @@ s32 func_800B26A4(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B26F0);
+#define gte_SetBackColor_h26F0(r, g, b) __asm__ volatile ("sll $12, %0, 4; sll $13, %1, 4; sll $14, %2, 4; ctc2 $12, $13; ctc2 $13, $14; ctc2 $14, $15" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")
+typedef struct { u8 r, g, b, c; } Cv_h26F0;
+typedef union { u32 w; Cv_h26F0 c; } Al_h26F0;
+extern Cv_h26F0 D_800A32FC_h26F0 asm("D_800A32FC");
+s32 func_800B26F0(void) {
+    if (D_800A32FC_h26F0.c == 1) {
+        volatile Al_h26F0 u;
+        u.w = *(u32 *)&D_800A32FC_h26F0;
+        gte_SetBackColor_h26F0(u.c.r, u.c.g, u.c.b);
+        D_800A32FC_h26F0.c = 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B2748);
 

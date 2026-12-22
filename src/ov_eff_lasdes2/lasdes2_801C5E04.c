@@ -312,7 +312,133 @@ void func_801C6C30(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6DF8);
+#define gte_ldv3_h6DF8(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
+#define gte_rtpt_h6DF8() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stsxy3_h6DF8(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("swc2 $12, 0($12); swc2 $13, 0($13); swc2 $14, 0($14)" : : : "$12", "$13", "$14", "$15", "memory"); }
+#define gte_stflg_h6DF8(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("cfc2 $13, $31; nop; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+typedef struct { s16 x, y, z, w; } Sv_h6DF8;
+typedef struct { s16 x, y; } Xy_h6DF8;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h6DF8;
+typedef struct { u8 p[0x18]; s32 x18, y1C, z20; } Bn_h6DF8;
+typedef struct { u8 p[0x7E]; u16 h7E; u8 p0[4]; s32 x84, y88, z8C; u8 p1[0x14]; Sv_h6DF8 hA4; u8 p2[8]; Bn_h6DF8 *wB4; u8 p3[0x12C]; Sv_h6DF8 lo, hi; } Kz_h6DF8;
+typedef struct { Kz_h6DF8 *w0; u8 p[0x10]; u32 w14; } En_h6DF8;
+extern Mt_h6DF8 D_8006B3C0_h6DF8 asm("D_8006B3C0");
+extern Mt_h6DF8 *D_800A1274_h6DF8 asm("D_800A1274");
+extern s32 D_8007EE0C_h6DF8 asm("D_8007EE0C");
+extern Kz_h6DF8 *D_8006B480_h6DF8 asm("D_8006B480");
+extern En_h6DF8 *func_80030934_h6DF8(s32) asm("func_80030934");
+extern void RotMatrix_h6DF8(Sv_h6DF8 *, Mt_h6DF8 *) asm("RotMatrix");
+extern void CompMatrix_h6DF8(Mt_h6DF8 *, Mt_h6DF8 *, Mt_h6DF8 *) asm("CompMatrix");
+extern void SetRotMatrix_h6DF8(Mt_h6DF8 *) asm("SetRotMatrix");
+extern void SetTransMatrix_h6DF8(Mt_h6DF8 *) asm("SetTransMatrix");
+extern void func_8009950C_h6DF8(Kz_h6DF8 *, s32) asm("func_8009950C");
+extern void func_80094118_h6DF8(Kz_h6DF8 *, s32) asm("func_80094118");
+extern void func_801C6DF8_h6DF8(void) asm("func_801C6DF8");
+void func_801C6DF8_h6DF8(void) {
+    Kz_h6DF8 *list[16];
+    Mt_h6DF8 m;
+    s32 pad[4];
+    Sv_h6DF8 v[3];
+    s32 pad2[18];
+    Xy_h6DF8 sxy[3];
+    s32 pad3[8];
+    s32 flg;
+    s32 i, j, k;
+    s16 cnt;
+    En_h6DF8 *e;
+    Kz_h6DF8 *o;
+
+    i = 0;
+    cnt = 0;
+    while ((e = func_80030934_h6DF8(i++)) != 0) {
+        if (!((e->w14 >> 1) & 1)) continue;
+        o = e->w0;
+        if (o->h7E & 0x800) continue;
+        D_8006B3C0_h6DF8.t[0] = o->wB4->x18;
+        D_8006B3C0_h6DF8.t[1] = 0;
+        D_8006B3C0_h6DF8.t[2] = o->wB4->z20;
+        RotMatrix_h6DF8(&o->hA4, &m);
+        m.t[0] = o->x84 >> 12;
+        m.t[1] = o->y88 >> 12;
+        m.t[2] = o->z8C >> 12;
+        CompMatrix_h6DF8(&m, &D_8006B3C0_h6DF8, &m);
+        CompMatrix_h6DF8(D_800A1274_h6DF8, &m, &m);
+        SetRotMatrix_h6DF8(&m);
+        SetTransMatrix_h6DF8(&m);
+        for (j = 0; j != 4; j++) {
+            switch (j) {
+            case 0:
+                v[0].x = o->hi.x;
+                v[0].y = 0;
+                v[0].z = o->lo.z;
+                v[1].x = o->lo.x;
+                v[1].y = 0;
+                v[1].z = o->lo.z;
+                v[2].x = o->hi.x;
+                v[2].y = 0;
+                v[2].z = o->hi.z;
+                break;
+            case 1:
+                v[0].x = o->lo.x;
+                v[0].y = 0;
+                v[0].z = o->hi.z;
+                v[1].x = o->hi.x;
+                v[1].y = o->lo.y;
+                v[1].z = o->hi.z;
+                v[2].x = o->lo.x;
+                v[2].y = o->lo.y;
+                v[2].z = o->hi.z;
+                break;
+            case 2:
+                v[0].x = o->hi.x;
+                v[0].y = o->lo.y;
+                v[0].z = o->lo.z;
+                v[1].x = o->lo.x;
+                v[1].y = o->lo.y;
+                v[1].z = o->lo.z;
+                v[2].x = 0;
+                v[2].y = o->lo.y / 2;
+                v[2].z = 0;
+                break;
+            case 3:
+                v[0].x = o->hi.x;
+                v[0].y = o->lo.y / 2;
+                v[0].z = 0;
+                v[1].x = o->lo.x;
+                v[1].y = o->lo.y / 2;
+                v[1].z = 0;
+                v[2].x = 0;
+                v[2].y = o->lo.y / 2;
+                v[2].z = o->lo.z;
+                break;
+            }
+            gte_ldv3_h6DF8(&v[0], &v[1], &v[2]);
+            gte_rtpt_h6DF8();
+            gte_stsxy3_h6DF8(&sxy[0], &sxy[1], &sxy[2]);
+            gte_stflg_h6DF8(&flg);
+            if (flg & 0x40000000) continue;
+            for (k = 0; k != 3; k++) {
+                if ((sxy[k].x > -0x20 && sxy[k].x < 0x160) && (sxy[k].y > -0x20 && sxy[k].y < 0x100)) {
+                    list[cnt++] = o;
+                    goto next;
+                }
+            }
+        }
+    next:;
+    }
+    for (i = 0; i != cnt; i++) {
+        func_8009950C_h6DF8(list[i], D_8007EE0C_h6DF8);
+    }
+    for (i = 0; i != cnt; i++) {
+        o = list[i];
+        o->h7E &= 0xFFFE;
+        func_80094118_h6DF8(o, D_8007EE0C_h6DF8);
+        o->h7E |= 1;
+    }
+    if (D_8006B480_h6DF8 != 0) {
+        func_80094118_h6DF8(D_8006B480_h6DF8, D_8007EE0C_h6DF8);
+    }
+}
 
 s32 func_801C72A8(u8 *arg0) {
     s32 var_v0;

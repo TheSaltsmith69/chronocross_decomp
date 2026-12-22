@@ -458,8 +458,205 @@ void func_801C6BB4(u8 *verts, u8 *cols, s16 count, Prim_h6BB4 *p) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_ki_deth/nonmatchings/ki_deth_801C5E04", func_801C6EE4);
+#define gte_ldv3_h6EE4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h6EE4() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h6EE4(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h6EE4() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h6EE4(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_h6EE4(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_stsz3c_h6EE4(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h6EE4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h6EE4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h6EE4;
+typedef struct { u8 r, g, b, c; } Col_h6EE4;
+typedef struct { u8 u, v; u16 c; } Uv_h6EE4;
+extern u8 *D_1F800014_h6EE4 asm("D_1F800014");
+extern s32 D_800A1204_h6EE4 asm("D_800A1204");
+extern u16 D_801C7E78_h6EE4 asm("D_801C7E78");
+extern u16 D_801C7E7A_h6EE4 asm("D_801C7E7A");
+extern Col_h6EE4 D_801C7E7C_h6EE4 asm("D_801C7E7C");
+extern s16 D_801C7E80_h6EE4 asm("D_801C7E80");
+extern s16 D_801C7E82_h6EE4 asm("D_801C7E82");
+extern s32 *D_801C7E84_h6EE4 asm("D_801C7E84");
+extern void AddPrim_h6EE4(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h6EE4(void *, s32) asm("func_80011474");
+typedef struct { u8 p[3]; u8 len; Col_h6EE4 c0; s32 x0; Uv_h6EE4 uv0; Col_h6EE4 c1; s32 x1; Uv_h6EE4 uv1; Col_h6EE4 c2; s32 x2; Uv_h6EE4 uv2; } Pk_h6EE4;
+extern void func_801C6694_h6EE4(Sv_h6EE4 *, Col_h6EE4 *, Col_h6EE4 *) asm("func_801C6694");
+void func_801C6EE4(Sv_h6EE4 *a, Sv_h6EE4 *b, Sv_h6EE4 *c, s8 *n0, s8 *n1, s8 *n2, u32 uv, u16 uv2) {
+    Col_h6EE4 cl[3];
+    s32 sz[4];
+    s32 flg, otz;
+    u32 tp;
+    Pk_h6EE4 *p = (Pk_h6EE4 *)D_1F800014_h6EE4;
+
+    D_1F800014_h6EE4 = (u8 *)(p + 1);
+    gte_ldv3_h6EE4(a, b, c);
+    gte_rtpt_h6EE4();
+    gte_stflg_h6EE4(&flg);
+    gte_nclip_h6EE4();
+    gte_stopz_h6EE4(&otz);
+    gte_stsxy3_h6EE4(&p->x0, &p->x1, &p->x2);
+    if (D_801C7E7C_h6EE4.c & 0x10) {
+        gte_stsz3c_h6EE4(sz);
+        otz = sz[0];
+        if (sz[1] < otz) {
+            otz = sz[1];
+        }
+        if (otz > sz[2]) {
+            otz = sz[2];
+        }
+        otz >>= 2;
+    } else {
+        gte_avsz3_h6EE4();
+        gte_stotz_h6EE4(&otz);
+    }
+    otz >>= D_800A1204_h6EE4;
+    func_801C6694_h6EE4(a, &cl[0], &D_801C7E7C_h6EE4);
+    func_801C6694_h6EE4(b, &cl[1], &D_801C7E7C_h6EE4);
+    func_801C6694_h6EE4(c, &cl[2], &D_801C7E7C_h6EE4);
+    p->c0 = cl[0];
+    p->c1 = cl[1];
+    p->c2 = cl[2];
+    p->len = 9;
+    p->c0.c = 0x34;
+    if (D_801C7E7C_h6EE4.c & 2) {
+        func_80011474_h6EE4(p, 1);
+    } else {
+        func_80011474_h6EE4(p, 0);
+    }
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C7E7A_h6EE4 + (D_801C7E82_h6EE4 << 6)) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C7E78_h6EE4 + D_801C7E80_h6EE4) << 16);
+    *(u16 *)&p->uv2 = uv2;
+    func_80011474_h6EE4(p, 1);
+    AddPrim_h6EE4(&D_801C7E84_h6EE4[otz], p);
+    p = (Pk_h6EE4 *)D_1F800014_h6EE4;
+    D_1F800014_h6EE4 = (u8 *)(p + 1);
+    gte_stsxy3_h6EE4(&p->x0, &p->x1, &p->x2);
+    p->c0 = cl[0];
+    p->c1 = cl[1];
+    p->c2 = cl[2];
+    p->len = 9;
+    p->c0.c = 0x34;
+    if (D_801C7E7C_h6EE4.c & 2) {
+        func_80011474_h6EE4(p, 1);
+    } else {
+        func_80011474_h6EE4(p, 0);
+    }
+    tp = D_801C7E78_h6EE4 & 0xFF9F;
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | (((D_801C7E82_h6EE4 << 6) + 0x3B10) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | (((tp | 0x40) + D_801C7E80_h6EE4) << 16);
+    *(u16 *)&p->uv2 = uv2;
+    AddPrim_h6EE4(D_801C7E84_h6EE4 + otz + 1, p);
+}
 
 INCLUDE_ASM("asm/ov_eff_ki_deth/nonmatchings/ki_deth_801C5E04", func_801C7280);
 
-INCLUDE_ASM("asm/ov_eff_ki_deth/nonmatchings/ki_deth_801C5E04", func_801C772C);
+#define gte_ldv3_h772C(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h772C() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h772C(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h772C() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h772C(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3c_h772C(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_h772C(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h772C() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_h772C(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c_h772C(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h772C() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h772C(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h772C;
+typedef struct { u8 r, g, b, c; } Col_h772C;
+typedef struct { u8 u, v; u16 c; } Uv_h772C;
+extern u8 *D_1F800014_h772C asm("D_1F800014");
+extern s32 D_800A1204_h772C asm("D_800A1204");
+extern u16 D_801C7E78_h772C asm("D_801C7E78");
+extern u16 D_801C7E7A_h772C asm("D_801C7E7A");
+extern Col_h772C D_801C7E7C_h772C asm("D_801C7E7C");
+extern s16 D_801C7E80_h772C asm("D_801C7E80");
+extern s16 D_801C7E82_h772C asm("D_801C7E82");
+extern s32 *D_801C7E84_h772C asm("D_801C7E84");
+extern void AddPrim_h772C(s32 *, void *) asm("AddPrim");
+extern void func_80011474_h772C(void *, s32) asm("func_80011474");
+typedef struct { s16 x, y; } Xy_h772C;
+typedef struct { u8 p[3]; u8 len; Col_h772C c0; Xy_h772C x0; Uv_h772C uv0; Col_h772C c1; Xy_h772C x1; Uv_h772C uv1; Col_h772C c2; Xy_h772C x2; Uv_h772C uv2; Col_h772C c3; s32 x3; Uv_h772C uv3; } Pk_h772C;
+extern void func_801C6694_h772C(Sv_h772C *, Col_h772C *, Col_h772C *) asm("func_801C6694");
+void func_801C772C(Sv_h772C *a, Sv_h772C *b, Sv_h772C *c, Sv_h772C *d, s8 *n0, s8 *n1, s8 *n2, s8 *n3, u32 uv, u32 uv2) {
+    Xy_h772C sxy[4];
+    Col_h772C cl[4];
+    s32 sz[4];
+    s32 flg, otz;
+    u32 tp;
+    Pk_h772C *p = (Pk_h772C *)D_1F800014_h772C;
+
+    D_1F800014_h772C = (u8 *)(p + 1);
+    gte_ldv3_h772C(a, b, c);
+    gte_rtpt_h772C();
+    gte_stflg_h772C(&flg);
+    gte_nclip_h772C();
+    gte_stopz_h772C(&otz);
+    gte_stsxy3c_h772C(sxy);
+    gte_ldv0_h772C(d);
+    gte_rtps_h772C();
+    *(s32 *)&p->x0 = *(s32 *)&sxy[0];
+    *(s32 *)&p->x1 = *(s32 *)&sxy[1];
+    *(s32 *)&p->x2 = *(s32 *)&sxy[2];
+    gte_stsxy_h772C(&p->x3);
+    if (D_801C7E7C_h772C.c & 0x10) {
+        gte_stsz3c_h772C(sz);
+        otz = sz[0];
+        if (sz[1] < otz) {
+            otz = sz[1];
+        }
+        if (otz > sz[2]) {
+            otz = sz[2];
+        }
+        otz >>= 2;
+    } else {
+        gte_avsz3_h772C();
+        gte_stotz_h772C(&otz);
+    }
+    otz >>= D_800A1204_h772C;
+    if (otz >> (0xE - D_800A1204_h772C)) return;
+    func_801C6694_h772C(a, &cl[0], &D_801C7E7C_h772C);
+    func_801C6694_h772C(b, &cl[1], &D_801C7E7C_h772C);
+    func_801C6694_h772C(c, &cl[2], &D_801C7E7C_h772C);
+    func_801C6694_h772C(d, &cl[3], &D_801C7E7C_h772C);
+    p->c0 = cl[0];
+    p->c1 = cl[1];
+    p->c2 = cl[2];
+    p->c3 = cl[3];
+    p->len = 0xC;
+    p->c0.c = 0x3C;
+    if (D_801C7E7C_h772C.c & 2) {
+        func_80011474_h772C(p, 1);
+    } else {
+        func_80011474_h772C(p, 0);
+    }
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C7E7A_h772C + (D_801C7E82_h772C << 6)) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C7E78_h772C + D_801C7E80_h772C) << 16);
+    *(u16 *)&p->uv2 = uv2;
+    *(u16 *)&p->uv3 = uv2 >> 16;
+    AddPrim_h772C(D_801C7E84_h772C + otz + 1, p);
+    p = (Pk_h772C *)D_1F800014_h772C;
+    D_1F800014_h772C = (u8 *)(p + 1);
+    *(s32 *)&p->x0 = *(s32 *)&sxy[0];
+    *(s32 *)&p->x1 = *(s32 *)&sxy[1];
+    *(s32 *)&p->x2 = *(s32 *)&sxy[2];
+    gte_stsxy_h772C(&p->x3);
+    p->c0 = cl[0];
+    p->c1 = cl[1];
+    p->c2 = cl[2];
+    p->c3 = cl[3];
+    p->len = 0xC;
+    p->c0.c = 0x3C;
+    if (D_801C7E7C_h772C.c & 2) {
+        func_80011474_h772C(p, 1);
+    } else {
+        func_80011474_h772C(p, 0);
+    }
+    tp = D_801C7E78_h772C & 0xFF9F;
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | (((D_801C7E82_h772C << 6) + 0x3B10) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | (((tp | 0x40) + D_801C7E80_h772C) << 16);
+    *(u16 *)&p->uv2 = uv2;
+    *(u16 *)&p->uv3 = uv2 >> 16;
+    AddPrim_h772C(D_801C7E84_h772C + otz + 1, p);
+}
