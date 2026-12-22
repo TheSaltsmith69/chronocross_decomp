@@ -434,10 +434,369 @@ void func_801C7478(Obj_p *obj, s32 arg1) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C75CC);
+typedef struct { s16 vx, vy, vz, pad; } SV_h75CC;
+typedef struct { s32 vx, vy, vz, pad; } VV_h75CC;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h75CC;
+typedef struct { u8 r, g, b, cd; } Co_h75CC;
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h75CC;
+typedef struct { u32 tag; Co_h75CC c0; s16 x0, y0; u32 uv0; Co_h75CC c1; s16 x1, y1; u32 uv1; Co_h75CC c2; s16 x2, y2; u16 uv2, pad; } Gt3_h75CC;
+typedef struct { Co_h75CC c0, c1, c2; u32 uv0, uv1; u16 uv2, i2, i0, i1; } Face_h75CC;
+typedef struct { u16 y, pad; } Ht_h75CC;
+typedef struct { s16 vx, vy; } Dv_h75CC;
+typedef struct { u8 pad[0x320]; u32 ot[1]; } Ot_h75CC;
+extern Gt3_h75CC *D_1F800014_h75CC asm("D_1F800014");
+extern s32 D_800A1204_h75CC asm("D_800A1204");
+extern s32 D_801C8590_h75CC asm("D_801C8590");
+extern Ht_h75CC D_801C85E4_h75CC[][21][21] asm("D_801C85E4");
+void DpqColor_h75CC(Co_h75CC *, s32, Co_h75CC *) asm("DpqColor");
+void AddPrim_h75CC(void *, void *) asm("AddPrim");
+#define gte_ldv0_h75CC(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h75CC() __asm__ volatile ("nop; nop; rtps")
+#define gte_stdp_h75CC(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h75CC() __asm__ volatile ("nop; nop; nclip")
+#define gte_avsz3_h75CC() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stopz_h75CC(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stotz_h75CC(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h75CC(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define HT_h75CC(v) v.vy = D_801C85E4_h75CC[D_801C8590_h75CC][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].y
+/* Draw gouraud textured triangles whose vertices follow the animated height field. */
+void func_801C75CC(SV_h75CC *verts, u16 count, Face_h75CC *f, u32 *ot) {
+    s32 unused[2];
+    SV_h75CC v0, v1, v2;
+    s32 unused2[12];
+    s32 d[6];
+    Gt3_h75CC *p = D_1F800014_h75CC;
+    s32 n = count;
 
-INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C7924);
+    while (n != 0) {
+        v0 = verts[f->i0];
+        v1 = verts[f->i1];
+        v2 = verts[f->i2];
+        HT_h75CC(v0);
+        HT_h75CC(v1);
+        HT_h75CC(v2);
+        gte_ldv0_h75CC(&v0);
+        gte_rtps_h75CC();
+        gte_stdp_h75CC(&d[0]);
+        gte_ldv0_h75CC(&v1);
+        gte_rtps_h75CC();
+        gte_stdp_h75CC(&d[1]);
+        gte_ldv0_h75CC(&v2);
+        gte_rtps_h75CC();
+        gte_stdp_h75CC(&d[2]);
+        gte_nclip_h75CC();
+        gte_stopz_h75CC(&d[3]);
+        if (d[3] > 0) {
+            gte_stsxy3_gt3_h75CC(p);
+            gte_avsz3_h75CC();
+            ((u8 *)p)[3] = 7;
+            gte_stotz_h75CC(&d[3]);
+            d[3] >>= D_800A1204_h75CC;
+            if ((d[3] >> (14 - D_800A1204_h75CC)) == 0) {
+                u32 *q;
 
-INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C7D90);
+                *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+                p->uv2 = f->uv2;
+                DpqColor_h75CC(&f->c0, d[0], &p->c0);
+                DpqColor_h75CC(&f->c1, d[1], &p->c1);
+                DpqColor_h75CC(&f->c2, d[2], &p->c2);
+                ((u8 *)p)[3] = 9;
+                p->c0.cd = 0x34;
+                q = &ot[d[3]];
+                AddPrim_h75CC(q + 200, p);
+                p++;
+            }
+        }
+        n--;
+        f++;
+    }
+    D_1F800014_h75CC = p;
+}
 
-INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C80D4);
+typedef struct { s16 vx, vy, vz, pad; } SV_h7924;
+typedef struct { s32 vx, vy, vz, pad; } VV_h7924;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h7924;
+typedef struct { u8 r, g, b, cd; } Co_h7924;
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h7924;
+typedef struct { u32 tag; Co_h7924 c0; s16 x0, y0; u32 uv0; Co_h7924 c1; s16 x1, y1; u32 uv1; Co_h7924 c2; s16 x2, y2; u16 uv2, pad; } Gt3_h7924;
+typedef struct { Co_h7924 c0, c1, c2; u32 uv0, uv1; u16 uv2, i2, i0, i1; } Face_h7924;
+typedef struct { u16 y, pad; } Ht_h7924;
+extern s32 D_800A1204_h7924 asm("D_800A1204");
+extern s32 D_801C8590_h7924 asm("D_801C8590");
+extern Ht_h7924 D_801C85E4_h7924[][21][21] asm("D_801C85E4");
+void DpqColor_h7924(Co_h7924 *, s32, Co_h7924 *) asm("DpqColor");
+void AddPrim_h7924(void *, void *) asm("AddPrim");
+#define gte_ldv0_h7924(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h7924() __asm__ volatile ("nop; nop; rtps")
+#define gte_stdp_h7924(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h7924() __asm__ volatile ("nop; nop; nclip")
+#define gte_avsz3_h7924() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stopz_h7924(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stotz_h7924(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h7924(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define HT_h7924(v) v.vy = D_801C85E4_h7924[D_801C8590_h7924][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].y
+typedef struct { u32 tag; Co_h7924 c0; s16 x0, y0; u32 uv0; Co_h7924 c1; s16 x1, y1; u32 uv1; Co_h7924 c2; s16 x2, y2; u16 uv2, p2; Co_h7924 c3; s16 x3, y3; u16 uv3, p3; } Gt4_h7924;
+typedef struct { Co_h7924 c0, c1, c2, c3; u32 uv0, uv1; u16 uv2, uv3, i0, i1, i2, i3; } Face4_h7924;
+#define gte_stsxy_h7924(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stflg_h7924(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+extern Gt4_h7924 *D_1F800014_h7924 asm("D_1F800014");
+/* Draw gouraud textured quads whose vertices follow the animated height field. */
+void func_801C7924(SV_h7924 *verts, u16 count, Face4_h7924 *f, u32 *ot) {
+    SV_h7924 v0, v1, v2, v3;
+    s32 unused2[12];
+    s32 flag, d0, d1, d2, otz, d3, u1, u2;
+    s32 *a, *b;
+    Gt4_h7924 *p = D_1F800014_h7924;
+    u32 *q;
+    s32 n = count;
+
+    while (n != 0) {
+        v0 = verts[f->i0];
+        v1 = verts[f->i1];
+        v2 = verts[f->i2];
+        v3 = verts[f->i3];
+        HT_h7924(v0);
+        HT_h7924(v1);
+        HT_h7924(v2);
+        HT_h7924(v3);
+        gte_ldv0_h7924(&v0);
+        gte_rtps_h7924();
+        gte_stflg_h7924(&flag);
+        if (flag & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h7924(&d0);
+        gte_ldv0_h7924(&v1);
+        gte_rtps_h7924();
+        gte_stflg_h7924(&flag);
+        if (flag & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h7924(&d1);
+        gte_ldv0_h7924(&v2);
+        gte_rtps_h7924();
+        gte_stflg_h7924(&flag);
+        if (flag & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h7924(&d2);
+        *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+        *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+        gte_stsxy3_gt3_h7924(p);
+        gte_avsz3_h7924();
+        *(u16 *)&p->uv2 = *(u16 *)&f->uv2;
+        *(u16 *)&p->uv3 = *(u16 *)&f->uv3;
+        ((u8 *)p)[3] = 9;
+        gte_stotz_h7924(&otz);
+        otz >>= D_800A1204_h7924;
+        if ((otz >> (14 - D_800A1204_h7924)) == 0) {
+                gte_ldv0_h7924(&v3);
+                gte_rtps_h7924();
+                gte_stdp_h7924(&d3);
+                gte_stsxy_h7924(&p->x3);
+                *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+                *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
+                DpqColor_h7924(&f->c0, d0, &p->c0);
+                DpqColor_h7924(&f->c1, d1, &p->c1);
+                DpqColor_h7924(&f->c2, d2, &p->c2);
+                DpqColor_h7924(&f->c3, d3, &p->c3);
+                ((u8 *)p)[3] = 12;
+                p->c0.cd = 0x3C;
+                q = &ot[otz];
+                AddPrim_h7924(q + 200, p);
+                p++;
+a = &u1; /* two unused stack slots, as in the original */
+ b = a;
+ a = b;
+ a = &u2;
+ b = a;
+ a = b;
+        }
+next:
+        n--;
+        f++;
+    }
+    D_1F800014_h7924 = p;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SV_h7D90;
+typedef struct { s32 vx, vy, vz, pad; } VV_h7D90;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h7D90;
+typedef struct { u8 r, g, b, cd; } Co_h7D90;
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h7D90;
+typedef struct { u32 tag; Co_h7D90 c0; s16 x0, y0; u32 uv0; Co_h7D90 c1; s16 x1, y1; u32 uv1; Co_h7D90 c2; s16 x2, y2; u16 uv2, pad; } Gt3_h7D90;
+typedef struct { Co_h7D90 c0, c1, c2; u32 uv0, uv1; u16 uv2, i2, i0, i1; } Face_h7D90;
+typedef struct { u16 y, pad; } Ht_h7D90;
+typedef struct { s16 vx, vy; } Dv_h7D90;
+typedef struct { u8 pad[0x320]; u32 ot[1]; } Ot_h7D90;
+extern Gt3_h7D90 *D_1F800014_h7D90 asm("D_1F800014");
+extern s32 D_800A1204_h7D90 asm("D_800A1204");
+extern s32 D_801C8590_h7D90 asm("D_801C8590");
+extern Ht_h7D90 D_801C85E4_h7D90[][21][21] asm("D_801C85E4");
+void DpqColor_h7D90(Co_h7D90 *, s32, Co_h7D90 *) asm("DpqColor");
+void AddPrim_h7D90(void *, void *) asm("AddPrim");
+#define gte_ldv0_h7D90(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h7D90() __asm__ volatile ("nop; nop; rtps")
+#define gte_stdp_h7D90(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h7D90() __asm__ volatile ("nop; nop; nclip")
+#define gte_avsz3_h7D90() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stopz_h7D90(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stotz_h7D90(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h7D90(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define HT_h7D90(v) v.vy = D_801C85E4_h7D90[D_801C8590_h7D90][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].y
+/* Draw gouraud textured triangles whose vertices follow the animated height field. */
+void func_801C7D90(SV_h7D90 *verts, u16 count, Face_h7D90 *f, u32 *ot) {
+    s32 unused[2];
+    SV_h7D90 v0, v1, v2;
+    s32 unused2[12];
+    s32 d[6];
+    Gt3_h7D90 *p = D_1F800014_h7D90;
+    s32 n = count;
+
+    while (n != 0) {
+        v0 = verts[f->i0];
+        v1 = verts[f->i1];
+        v2 = verts[f->i2];
+        HT_h7D90(v0);
+        HT_h7D90(v1);
+        HT_h7D90(v2);
+        gte_ldv0_h7D90(&v0);
+        gte_rtps_h7D90();
+        gte_stdp_h7D90(&d[0]);
+        gte_ldv0_h7D90(&v1);
+        gte_rtps_h7D90();
+        gte_stdp_h7D90(&d[1]);
+        gte_ldv0_h7D90(&v2);
+        gte_rtps_h7D90();
+        gte_stdp_h7D90(&d[2]);
+        gte_nclip_h7D90();
+        gte_stopz_h7D90(&d[3]);
+        if (d[3] > 0) {
+            gte_stsxy3_gt3_h7D90(p);
+            gte_avsz3_h7D90();
+            ((u8 *)p)[3] = 7;
+            gte_stotz_h7D90(&d[3]);
+            d[3] >>= D_800A1204_h7D90;
+            if ((d[3] >> (14 - D_800A1204_h7D90)) == 0) {
+                u32 *q;
+
+                *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+                p->uv2 = f->uv2;
+                *(u32 *)&p->c0 = *(u32 *)&f->c0;
+                *(u32 *)&p->c1 = *(u32 *)&f->c1;
+                *(u32 *)&p->c2 = *(u32 *)&f->c2;
+                ((u8 *)p)[3] = 9;
+                p->c0.cd = 0x34;
+                q = &ot[d[3]];
+                AddPrim_h7D90(q + 200, p);
+                p++;
+            }
+        }
+        n--;
+        f++;
+    }
+    D_1F800014_h7D90 = p;
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SV_h80D4;
+typedef struct { s32 vx, vy, vz, pad; } VV_h80D4;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h80D4;
+typedef struct { u8 r, g, b, cd; } Co_h80D4;
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h80D4;
+typedef struct { u32 tag; Co_h80D4 c0; s16 x0, y0; u32 uv0; Co_h80D4 c1; s16 x1, y1; u32 uv1; Co_h80D4 c2; s16 x2, y2; u16 uv2, pad; } Gt3_h80D4;
+typedef struct { Co_h80D4 c0, c1, c2; u32 uv0, uv1; u16 uv2, i2, i0, i1; } Face_h80D4;
+typedef struct { u16 y, pad; } Ht_h80D4;
+extern s32 D_800A1204_h80D4 asm("D_800A1204");
+extern s32 D_801C8590_h80D4 asm("D_801C8590");
+extern Ht_h80D4 D_801C85E4_h80D4[][21][21] asm("D_801C85E4");
+void DpqColor_h80D4(Co_h80D4 *, s32, Co_h80D4 *) asm("DpqColor");
+void AddPrim_h80D4(void *, void *) asm("AddPrim");
+#define gte_ldv0_h80D4(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h80D4() __asm__ volatile ("nop; nop; rtps")
+#define gte_stdp_h80D4(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h80D4() __asm__ volatile ("nop; nop; nclip")
+#define gte_avsz3_h80D4() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stopz_h80D4(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stotz_h80D4(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_gt3_h80D4(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define HT_h80D4(v) v.vy = D_801C85E4_h80D4[D_801C8590_h80D4][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].y
+typedef struct { u32 tag; Co_h80D4 c0; s16 x0, y0; u32 uv0; Co_h80D4 c1; s16 x1, y1; u32 uv1; Co_h80D4 c2; s16 x2, y2; u16 uv2, p2; Co_h80D4 c3; s16 x3, y3; u16 uv3, p3; } Gt4_h80D4;
+typedef struct { Co_h80D4 c0, c1, c2, c3; u32 uv0, uv1; u16 uv2, uv3, i0, i1, i2, i3; } Face4_h80D4;
+#define gte_stsxy_h80D4(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stflg_h80D4(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+extern Gt4_h80D4 *D_1F800014_h80D4 asm("D_1F800014");
+/* Draw gouraud textured quads whose vertices follow the animated height field. */
+void func_801C80D4(SV_h80D4 *verts, u16 count, Face4_h80D4 *f, u32 *ot) {
+    SV_h80D4 v0, v1, v2, v3;
+    s32 unused2[12];
+    s32 d[8];
+    Gt4_h80D4 *p = D_1F800014_h80D4;
+    u32 *q;
+    s32 n = count;
+
+    while (n != 0) {
+        v0 = verts[f->i0];
+        v1 = verts[f->i1];
+        v2 = verts[f->i2];
+        v3 = verts[f->i3];
+        HT_h80D4(v0);
+        HT_h80D4(v1);
+        HT_h80D4(v2);
+        HT_h80D4(v3);
+        gte_ldv0_h80D4(&v0);
+        gte_rtps_h80D4();
+        gte_stflg_h80D4(&d[0]);
+        if (d[0] & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h80D4(&d[1]);
+        gte_ldv0_h80D4(&v1);
+        gte_rtps_h80D4();
+        gte_stflg_h80D4(&d[0]);
+        if (d[0] & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h80D4(&d[2]);
+        gte_ldv0_h80D4(&v2);
+        gte_rtps_h80D4();
+        gte_stflg_h80D4(&d[0]);
+        if (d[0] & 0x80000000) {
+            goto next;
+        }
+        gte_stdp_h80D4(&d[3]);
+        *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+        *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+        gte_stsxy3_gt3_h80D4(p);
+        gte_avsz3_h80D4();
+        *(u16 *)&p->uv2 = *(u16 *)&f->uv2;
+        *(u16 *)&p->uv3 = *(u16 *)&f->uv3;
+        ((u8 *)p)[3] = 9;
+        gte_stotz_h80D4(&d[4]);
+        d[4] >>= D_800A1204_h80D4;
+        if ((d[4] >> (14 - D_800A1204_h80D4)) == 0) {
+                gte_ldv0_h80D4(&v3);
+                gte_rtps_h80D4();
+                gte_stdp_h80D4(&d[5]);
+                gte_stsxy_h80D4(&p->x3);
+                *(u32 *)&p->uv0 = *(u32 *)&f->uv0;
+                *(u32 *)&p->uv1 = *(u32 *)&f->uv1;
+                *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
+                *(u32 *)&p->c0 = *(u32 *)&f->c0;
+                *(u32 *)&p->c1 = *(u32 *)&f->c1;
+                *(u32 *)&p->c2 = *(u32 *)&f->c2;
+                *(u32 *)&p->c3 = *(u32 *)&f->c3;
+                ((u8 *)p)[3] = 12;
+                p->c0.cd = 0x3C;
+                q = &ot[d[4]];
+                AddPrim_h80D4(q + 200, p);
+                p++;
+        }
+next:
+        n--;
+        f++;
+    }
+    D_1F800014_h80D4 = p;
+}

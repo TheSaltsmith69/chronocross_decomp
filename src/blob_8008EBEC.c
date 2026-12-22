@@ -128,7 +128,39 @@ s32 func_8008EFC4(s32 p0, s32 p1, s32 p2, s32 sh) {
     return VectorNormalS_b6(c, sh);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008F0AC);
+void func_8008F1A8_hF0AC() asm("func_8008F1A8");
+void func_8008F21C_hF0AC() asm("func_8008F21C");
+void func_8008F290_hF0AC() asm("func_8008F290");
+void func_8008F304_hF0AC() asm("func_8008F304");
+/* Dispatch each primitive block of a list on its polygon type. */
+void func_8008F0AC(u32 **list, s32 a, s32 b) {
+    u32 *p = *list;
+    s32 n = *p++;
+    s32 id, cnt;
+    void *prim;
+
+    while (--n != -1) {
+        id = *p++;
+        prim = (void *)*p++;
+        cnt = id >> 16;
+        switch (id & 0x3C) {
+        case 0x20:
+            break;
+        case 0x24:
+            func_8008F1A8_hF0AC(prim, cnt, a, b);
+            break;
+        case 0x34:
+            func_8008F21C_hF0AC(prim, cnt, a, b);
+            break;
+        case 0x2C:
+            func_8008F290_hF0AC(prim, cnt, a, b);
+            break;
+        case 0x3C:
+            func_8008F304_hF0AC(prim, cnt, a, b);
+            break;
+        }
+    }
+}
 
 void func_8008F1A8(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
@@ -240,7 +272,40 @@ void func_8008F304(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
     } while (var_t1 != 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008F378);
+const s32 D_8008E52C = 0; /* aligns the jump table */
+void func_8008F474_hF378() asm("func_8008F474");
+void func_8008F4AC_hF378() asm("func_8008F4AC");
+void func_8008F4E4_hF378() asm("func_8008F4E4");
+void func_8008F51C_hF378() asm("func_8008F51C");
+/* Dispatch each primitive block of a list on its polygon type. */
+void func_8008F378(u32 **list, s32 a, s32 b) {
+    u32 *p = *list;
+    s32 n = *p++;
+    s32 id, cnt;
+    void *prim;
+
+    while (--n != -1) {
+        id = *p++;
+        prim = (void *)*p++;
+        cnt = id >> 16;
+        switch (id & 0x3C) {
+        case 0x20:
+            break;
+        case 0x24:
+            func_8008F474_hF378(prim, cnt, a, b);
+            break;
+        case 0x34:
+            func_8008F4AC_hF378(prim, cnt, a, b);
+            break;
+        case 0x2C:
+            func_8008F4E4_hF378(prim, cnt, a, b);
+            break;
+        case 0x3C:
+            func_8008F51C_hF378(prim, cnt, a, b);
+            break;
+        }
+    }
+}
 
 void func_8008F474(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 mask;
@@ -1371,7 +1436,37 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095C28);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095D54);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095E18);
+void func_80095F1C_h5E18(void *, s32, u16) asm("func_80095F1C");
+void func_80095F5C_h5E18(void *, s32, u16) asm("func_80095F5C");
+/* Walk every primitive block of a model and rebase its 0x24 and 0x2C polygons. */
+s32 func_80095E18(s32 model, s32 unused, u32 page) {
+    u32 *p = ((u32 **)model)[1];
+    s32 n = *p++;
+    s32 code = (page & 0xFF) << 8;
+    u32 *m, *o;
+    s32 cnt, id, num;
+    void *prim;
+
+    do {
+        o = (u32 *)*p++;
+        o = (u32 *)((u8 *)o + (o[3] * 4 + 0x14));
+        m = (u32 *)((u8 *)o + (*o * 12 + 8));
+        cnt = *m++;
+        do {
+            id = *m++;
+            prim = (void *)*m++;
+            num = id >> 16;
+            switch (id & 0xFF) {
+            case 0x24:
+                func_80095F1C_h5E18(prim, num, code);
+                break;
+            case 0x2C:
+                func_80095F5C_h5E18(prim, num, code);
+                break;
+            }
+        } while (--cnt != 0);
+    } while (--n != 0);
+}
 
 void func_80095F1C(u8 *arg0, s32 arg1, s32 arg2)
 {
@@ -1419,7 +1514,37 @@ void func_80095F5C(s32 *arg0, s32 arg1, s32 arg2)
     } while (n != 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095F9C);
+void func_800960A0_h5F9C(void *, s32, u16) asm("func_800960A0");
+void func_800960E0_h5F9C(void *, s32, u16) asm("func_800960E0");
+/* Walk every primitive block of a model and rebase its 0x24 and 0x2C polygons. */
+s32 func_80095F9C(s32 model, s32 unused, u32 page) {
+    u32 *p = ((u32 **)model)[1];
+    s32 n = *p++;
+    s32 code = (page & 0xFF) << 8;
+    u32 *m, *o;
+    s32 cnt, id, num;
+    void *prim;
+
+    do {
+        o = (u32 *)*p++;
+        o = (u32 *)((u8 *)o + (o[3] * 4 + 0x14));
+        m = (u32 *)((u8 *)o + (*o * 12 + 8));
+        cnt = *m++;
+        do {
+            id = *m++;
+            prim = (void *)*m++;
+            num = id >> 16;
+            switch (id & 0xFF) {
+            case 0x24:
+                func_800960A0_h5F9C(prim, num, code);
+                break;
+            case 0x2C:
+                func_800960E0_h5F9C(prim, num, code);
+                break;
+            }
+        } while (--cnt != 0);
+    } while (--n != 0);
+}
 
 void func_800960A0(s32 *arg0, s32 arg1, s32 arg2)
 {
@@ -2844,7 +2969,31 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D5F0);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D8DC);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009DC00);
+typedef struct { u8 pad[0x7E]; u16 flags; u8 pad2[0x1E4 - 0x80]; u8 a[8]; u8 b[4]; } Act_hDC00;
+extern s32 *D_800A1274_hDC00[1] asm("D_800A1274");
+#define gte_SetRotMatrix_hDC00(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_hDC00(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+extern s32 D_800A1270_hDC00 asm("D_800A1270");
+extern s32 D_800A123C_hDC00 asm("D_800A123C");
+extern s32 D_800A126C_hDC00 asm("D_800A126C");
+void func_80098BFC_hDC00() asm("func_80098BFC");
+void func_80097918_hDC00() asm("func_80097918");
+void func_8009DCE4_hDC00() asm("func_8009DCE4");
+void func_800AB82C_hDC00() asm("func_800AB82C");
+/* Set up an actor's matrices and draw it, with its extra pass when flagged. */
+void func_8009DC00(Act_hDC00 *a, s32 arg) {
+    if (!(a->flags & 1)) {
+        D_800A1270_hDC00 = D_800A126C_hDC00 = D_800A123C_hDC00;
+        func_80098BFC_hDC00(a, &D_800A1270_hDC00);
+        func_80097918_hDC00(a, a->a, a->b);
+        gte_SetRotMatrix_hDC00(D_800A1274_hDC00[0]);
+        gte_SetTransMatrix_hDC00(D_800A1274_hDC00[0]);
+        func_8009DCE4_hDC00(a, arg);
+        if (a->flags & 0x200) {
+            func_800AB82C_hDC00(a, arg);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009DCE4);
 
@@ -2856,7 +3005,31 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E498);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E784);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009EAA8);
+typedef struct { u8 pad[0x7E]; u16 flags; u8 pad2[0x1E4 - 0x80]; u8 a[8]; u8 b[4]; } Act_hDC00_hEAA8;
+extern s32 *D_800A1274_hEAA8[1] asm("D_800A1274");
+#define gte_SetRotMatrix_hDC00_hEAA8(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_hDC00_hEAA8(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+extern s32 D_800A1270_hEAA8 asm("D_800A1270");
+extern s32 D_800A123C_hEAA8 asm("D_800A123C");
+extern s32 D_800A126C_hEAA8 asm("D_800A126C");
+void func_80098BFC_hEAA8() asm("func_80098BFC");
+void func_80097918_hEAA8() asm("func_80097918");
+void func_8009EB8C_hEAA8() asm("func_8009EB8C");
+void func_800AB82C_hEAA8() asm("func_800AB82C");
+/* Set up an actor's matrices and draw it, with its extra pass when flagged. */
+void func_8009EAA8(Act_hDC00_hEAA8 *a, s32 arg) {
+    if (!(a->flags & 1)) {
+        D_800A1270_hEAA8 = D_800A126C_hEAA8 = D_800A123C_hEAA8;
+        func_80098BFC_hEAA8(a, &D_800A1270_hEAA8);
+        func_80097918_hEAA8(a, a->a, a->b);
+        gte_SetRotMatrix_hDC00_hEAA8(D_800A1274_hEAA8[0]);
+        gte_SetTransMatrix_hDC00_hEAA8(D_800A1274_hEAA8[0]);
+        func_8009EB8C_hEAA8(a, arg);
+        if (a->flags & 0x200) {
+            func_800AB82C_hEAA8(a, arg);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009EB8C);
 

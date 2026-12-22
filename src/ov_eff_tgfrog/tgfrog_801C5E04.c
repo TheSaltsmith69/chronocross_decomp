@@ -66,7 +66,139 @@ void func_801C5F40(void) {
 
 INCLUDE_ASM("asm/ov_eff_tgfrog/nonmatchings/tgfrog_801C5E04", func_801C5F48);
 
-INCLUDE_ASM("asm/ov_eff_tgfrog/nonmatchings/tgfrog_801C5E04", func_801C60B0);
+typedef struct { s16 vx, vy, vz, pad; } SV_h60B0;
+typedef struct { s32 vx, vy, vz, pad; } VV_h60B0;
+typedef struct { s32 id; u8 p4[0x33]; u8 b37; u8 p38[0x7E - 0x38]; u16 h7E; s32 p80; s32 x, y, z; u8 p90[0x1E4 - 0x90]; u8 p1E4[8]; u8 p1EC[8]; } Obj_h60B0;
+typedef struct { s16 t, dur; s32 far, near; Obj_h60B0 *obj; s16 amp, k; } Wk_h60B0;
+extern SV_h60B0 D_801C66E8_h60B0 asm("D_801C66E8");
+extern s16 D_1F800010_h60B0 asm("D_1F800010");
+extern SV_h60B0 *D_800A123C_h60B0 asm("D_800A123C");
+extern SV_h60B0 *D_800A126C_h60B0 asm("D_800A126C");
+extern SV_h60B0 *D_800A1270_h60B0 asm("D_800A1270");
+extern SV_h60B0 *D_800A1240_h60B0 asm("D_800A1240");
+extern SV_h60B0 *D_800A1224_h60B0 asm("D_800A1224");
+extern SV_h60B0 *D_800A122C_h60B0 asm("D_800A122C");
+extern void *D_800A1274_h60B0 asm("D_800A1274");
+extern void *D_8007EE0C_h60B0 asm("D_8007EE0C");
+void func_80094140_h60B0() asm("func_80094140");
+void func_80094318_h60B0() asm("func_80094318");
+void func_80095928_h60B0() asm("func_80095928");
+void Square0_h60B0() asm("Square0");
+void func_80033F20_h60B0() asm("func_80033F20");
+void func_80096888_h60B0() asm("func_80096888");
+void func_8009789C_h60B0() asm("func_8009789C");
+void func_80021C38_h60B0() asm("func_80021C38");
+void func_80020E94_h60B0() asm("func_80020E94");
+void func_80098BFC_h60B0() asm("func_80098BFC");
+void func_80097918_h60B0() asm("func_80097918");
+void SetRotMatrix_h60B0() asm("SetRotMatrix");
+void SetTransMatrix_h60B0() asm("SetTransMatrix");
+void func_8009CDDC_h60B0() asm("func_8009CDDC");
+void func_80096354_h60B0(Obj_h60B0 *, s16) asm("func_80096354");
+s32 SquareRoot0_h60B0(s32) asm("SquareRoot0");
+s32 func_8009580C_h60B0(s32) asm("func_8009580C");
+s32 func_80025114_h60B0(s32) asm("func_80025114");
+void func_801C60B0(Wk_h60B0 *wk) {
+    VV_h60B0 sq0, d0, vec;
+    SV_h60B0 sv;
+    VV_h60B0 sq, d;
+    s32 n0, n1, lim, k;
+    Obj_h60B0 *obj = wk->obj;
+    SV_h60B0 *v;
+    s32 i, r, amp, a, w, ang, half, c;
+
+    if (wk->t == 0) {
+        s32 min = 0x7FFF;
+        s32 max = 0;
+        s32 i;
+        SV_h60B0 *v;
+
+        func_80094140_h60B0(obj);
+        func_80094318_h60B0(obj);
+        D_800A1270_h60B0 = D_800A126C_h60B0 = D_800A123C_h60B0;
+        D_800A122C_h60B0 = D_800A1224_h60B0 = D_800A1240_h60B0;
+        func_80095928_h60B0(obj, &n0);
+        v = D_800A123C_h60B0;
+        for (i = 0; i != n0; i++, v++) {
+            d0.vx = v->vx - D_801C66E8_h60B0.vx;
+            d0.vy = v->vy - D_801C66E8_h60B0.vy;
+            d0.vz = v->vz - D_801C66E8_h60B0.vz;
+            Square0_h60B0(&d0, &sq0);
+            r = SquareRoot0_h60B0(sq0.vx + sq0.vy + sq0.vz);
+            if (r < min) {
+                min = r;
+            }
+            if (max < r) {
+                max = r;
+            }
+        }
+        wk->near = min;
+        wk->far = max + (max - min) / 16;
+    }
+    wk->t += D_1F800010_h60B0;
+    if (wk->t > wk->dur) {
+        obj->x = D_801C66E8_h60B0.vx << 12;
+        obj->y = D_801C66E8_h60B0.vy << 12;
+        obj->z = D_801C66E8_h60B0.vz << 12;
+        func_80033F20_h60B0(wk);
+        return;
+    }
+    func_80096354_h60B0(obj, D_1F800010_h60B0 << 5);
+    func_80096888_h60B0(obj);
+    func_80094140_h60B0(obj);
+    func_80094318_h60B0(obj);
+    D_800A1270_h60B0 = D_800A126C_h60B0 = D_800A123C_h60B0;
+    D_800A122C_h60B0 = D_800A1224_h60B0 = D_800A1240_h60B0;
+    func_8009789C_h60B0(obj, 9, &vec);
+    sv.vx = vec.vx;
+    sv.vy = vec.vy;
+    sv.vz = vec.vz;
+    func_80021C38_h60B0(&sv, 0);
+    if (obj->h7E & 0x160) {
+        func_80020E94_h60B0(obj, D_800A1270_h60B0, D_800A122C_h60B0);
+    } else {
+        s16 f;
+        s32 cnt = func_8009580C_h60B0(obj->id);
+
+        f = 0;
+
+        for (a = 0; a < cnt; a++) {
+            f |= (&obj->b37)[a * 4];
+        }
+        if (f & 0x60) {
+            func_80020E94_h60B0(obj, D_800A1270_h60B0, D_800A122C_h60B0);
+        } else {
+            func_80098BFC_h60B0(obj, &D_800A1270_h60B0);
+        }
+    }
+    func_80097918_h60B0(obj, obj->p1E4, obj->p1EC);
+    func_80095928_h60B0(obj, &n1);
+    amp = wk->amp;
+    v = D_800A123C_h60B0;
+    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->y >> 12) + amp / 2;
+    k = wk->k;
+    for (i = 0; i != n1; i++, v++) {
+        d.vx = v->vx - D_801C66E8_h60B0.vx;
+        d.vy = v->vy - D_801C66E8_h60B0.vy;
+        d.vz = v->vz - D_801C66E8_h60B0.vz;
+        Square0_h60B0(&d, &sq);
+        SquareRoot0_h60B0(sq.vx + sq.vy + sq.vz);
+        if (v->vy < lim) {
+            a = (v->vy + amp + (obj->y >> 12)) * wk->dur / (amp + amp / 2);
+            w = wk->t - a;
+            c = wk->dur - a;
+            w = (w << 10) / c;
+            ang = w + 0x400;
+            v->vx += d.vx * func_80025114_h60B0(ang) / 4096;
+            v->vy += d.vy * func_80025114_h60B0(ang) / 4096 + func_80025114_h60B0(w * 2 + 0x400) * k / 4096;
+            v->vz += d.vz * func_80025114_h60B0(ang) / 4096;
+        }
+    }
+    SetRotMatrix_h60B0(D_800A1274_h60B0);
+    SetTransMatrix_h60B0(D_800A1274_h60B0);
+    func_8009CDDC_h60B0(obj, D_8007EE0C_h60B0);
+    obj->h7E |= 1;
+}
 
 s32 func_80029C94_b216(s32 *) asm("func_80029C94");
 s32 func_8003D504_b216(s32) asm("func_8003D504");

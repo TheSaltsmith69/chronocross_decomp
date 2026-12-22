@@ -386,7 +386,65 @@ void func_801C75C4(s32 arg0, s32 arg1, s32 arg2) {
 
 INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C764C);
 
-INCLUDE_ASM("asm/ov_eff_lasbos/nonmatchings/lasbos_801C5E04", func_801C7848);
+typedef struct { s16 vx, vy, vz, pad; } SV_h7848;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h7848;
+typedef struct { u8 pad[0x84]; s32 x, y, z; u8 pad2[0xA4 - 0x90]; s16 rx, ry, rz; } Obj_h7848;
+typedef struct { Obj_h7848 *obj; SV_h7848 dst; } Lk_h7848;
+typedef struct { s16 t, dur; u8 pad[0x20]; SV_h7848 rot; Lk_h7848 *lk; } Wk_h7848;
+extern s16 D_1F800010_h7848 asm("D_1F800010");
+s32 func_80027684_h7848(s32, s32) asm("func_80027684");
+void func_80031AC0_h7848() asm("func_80031AC0");
+void func_80033F20_h7848() asm("func_80033F20");
+void func_801C7848(Wk_h7848 *wk) {
+    SV_h7848 cur, pos, rot;
+    Mx_h7848 m1, m0;
+    SV_h7848 a, b;
+    Obj_h7848 *obj;
+    Lk_h7848 *lk;
+    SV_h7848 *q, *r;
+
+    if (D_1F800010_h7848 != 0) {
+        lk = wk->lk;
+        obj = lk->obj;
+        func_80031AC0_h7848(&m0, 3, 0);
+        func_80031AC0_h7848(&m1, 4, 0);
+        a.vx = m0.t[0];
+        a.vy = m0.t[1];
+        a.vz = m0.t[2];
+        b.vx = m1.t[0];
+        b.vy = m1.t[1];
+        b.vz = m1.t[2];
+        rot.vy = -func_80027684_h7848(a.vz - (obj->z >> 12), a.vx - (obj->x >> 12)) - 0x400;
+        rot.vx = 0;
+        rot.vz = 0;
+        if (wk->dur != 0) {
+        q = &wk->rot;
+        r = &rot;
+        cur.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
+        cur.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
+        cur.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        cur.vx = obj->x >> 12;
+        cur.vy = obj->y >> 12;
+        cur.vz = obj->z >> 12;
+        q = &cur;
+        r = &lk->dst;
+        pos.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
+        pos.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
+        pos.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        }
+        wk->t += D_1F800010_h7848;
+        if (wk->t > wk->dur) {
+            cur = rot;
+            pos = lk->dst;
+            func_80033F20_h7848(wk);
+        }
+        obj->x = pos.vx << 12;
+        obj->y = pos.vy << 12;
+        obj->z = pos.vz << 12;
+        obj->ry = cur.vy;
+        obj->rx = obj->rz = 0;
+    }
+}
 
 typedef struct {
     s16 t;

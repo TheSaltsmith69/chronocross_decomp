@@ -161,7 +161,136 @@ typedef struct { u8 pad[4]; s16 x, y; u8 u, v; u16 clut; u8 w, h; u16 tpage; } E
 extern PFT4_3DC8 *D_1F800014_hm3dc8 asm("D_1F800014"); void AddPrim_hm3dc8(void *, void *) asm("AddPrim");
 void func_801D3DC8(s32 x, s32 y, ENT_3DC8 *e, void *ot, s32 cy, s32 col) { u32 cl = e->clut; PFT4_3DC8 *p = D_1F800014_hm3dc8; D_1F800014_hm3dc8 = p + 1; p->x0 = e->x + x; p->y0 = e->y + y; p->x1 = e->w + (e->x + x); p->y1 = e->y + y; p->x2 = e->x + x; p->y2 = e->h + (e->y + y); p->x3 = e->w + (e->x + x); p->y3 = e->h + (e->y + y); p->u0 = e->u; p->v0 = e->v; p->u1 = e->u + e->w; p->v1 = e->v; p->u2 = e->u; p->v2 = e->v + e->h; p->u3 = e->u + e->w; p->v3 = e->v + e->h; *(s32 *)&p->r0 = col; p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F); p->tpage = e->tpage; ((u8 *)p)[3] = 9; p->code = 0x2C; AddPrim_hm3dc8(ot, p); }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3F40);
+typedef struct { u8 pad[0xC]; u16 off[1]; } Font_h3F40;
+extern Font_h3F40 *Fnt_h3F40 asm("D_800E6908");
+typedef struct { u16 h0, h2; s16 h4, h6, h8, hA; u8 bC; } Gl_h3F40;
+extern u8 *D_8007EE0C_h3F40 asm("D_8007EE0C");
+extern s32 D_801D63B4_h3F40 asm("D_801D63B4");
+void func_801D3DC8_h3F40(s32, s32, Gl_h3F40 *, u8 *, s32, u32) asm("func_801D3DC8");
+/* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
+s32 func_801D3F40(u8 *s, s32 x, s32 y, u32 col) {
+    u8 *c;
+    Gl_h3F40 *p;
+    s32 w = 0;
+    s32 h = 0;
+    s32 g, t;
+
+    *(u8 *)&col = *(u8 *)&col * D_801D63B4_h3F40 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801D63B4_h3F40 / 128;
+    c[2] = c[2] * D_801D63B4_h3F40 / 128;
+    while (*s != 0) {
+        if (*s == 9) {
+            s++;
+            w = 0x80;
+        } else if (*s == 0xD || *s == 0xA) {
+            s++;
+            w = 0;
+            h += 0x12;
+        } else {
+            g = -1;
+            if (*s == 0x81 && s[1] == 0x67) {
+                g = 0x5E;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x68) {
+                g = 0x5F;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x9B) {
+                g = 0x9F;
+                s++;
+            } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                g = 0x96;
+                s++;
+            } else if ((u8)(*s - 0x30) < 10) {
+                g = *s - 0x28;
+            } else if ((u8)(*s - 0x41) < 26) {
+                g = *s - 0x2F;
+            } else if ((u8)(*s - 0x61) < 26) {
+                g = *s - 0x35;
+            } else {
+                switch (*s) {
+                case 0x3D:
+                    g = 0x46;
+                    break;
+                case 0x21:
+                    g = 0x47;
+                    break;
+                case 0x22:
+                    g = 0x48;
+                    break;
+                case 0x24:
+                    g = 0x49;
+                    break;
+                case 0x25:
+                    g = 0x4A;
+                    break;
+                case 0x26:
+                    g = 0x4B;
+                    break;
+                case 0x2A:
+                    g = 0x4C;
+                    break;
+                case 0x3A:
+                    g = 0x4D;
+                    break;
+                case 0x3F:
+                    g = 0x4E;
+                    break;
+                case 0x5F:
+                    g = 0x4F;
+                    break;
+                case 0x5B:
+                    g = 0x50;
+                    break;
+                case 0x5D:
+                    g = 0x51;
+                    break;
+                case 0xA1:
+                    g = 0x52;
+                    break;
+                case 0x27:
+                    g = 0x53;
+                    break;
+                case 0x28:
+                    g = 1;
+                    break;
+                case 0x29:
+                    g = 2;
+                    break;
+                case 0x2D:
+                    g = 3;
+                    break;
+                case 0x2C:
+                    g = 4;
+                    break;
+                case 0x2B:
+                    g = 5;
+                    break;
+                case 0x2E:
+                    g = 6;
+                    break;
+                case 0x2F:
+                    g = 7;
+                    break;
+                }
+            }
+            if (g >= 0) {
+                p = (Gl_h3F40 *)(Fnt_h3F40->off[g - 1] + (u32)Fnt_h3F40);
+                if (p->h0 != 0) {
+                    func_801D3DC8_h3F40(x + w, y + h, p, D_8007EE0C_h3F40 + 0x10, 0, col);
+                    t = w + 1;
+                    w = t + (p->h4 + p->bC);
+                } else {
+                    w += 4;
+                }
+            } else {
+                w += 4;
+            }
+            s++;
+        }
+    }
+    return w;
+}
 
 /* near-twin of func_801D4F1C (0 immediates changed) */
 /* Expand a 16 x 15 1-bit glyph (big-endian rows in `src`) into a 4-bit texture with 64-byte
@@ -258,11 +387,94 @@ void func_801D451C(void) {
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4588);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4784);
+typedef struct { u8 tag[3]; u8 len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } Sp16_h4784;
+typedef struct { u8 tag[3]; u8 len; u32 code; } Mode_h4784;
+extern u8 *D_1F800014_h4784 asm("D_1F800014");
+extern u8 *D_8007EE0C_h4784 asm("D_8007EE0C");
+void AddPrim_h4784(void *, void *) asm("AddPrim");
+extern s32 D_801D63B4_h4784 asm("D_801D63B4");
+/* Draw a row of `n` 16x16 character tiles, dimmed by the menu fade level. */
+void func_801D4784(s32 x, s32 y, s32 n, s32 tile, u32 col) {
+    u8 *c;
+    Sp16_h4784 *p;
+    Mode_h4784 *m;
+    s32 tu, i;
+    u32 page;
+    s32 w = 16, h = 16;
+
+    *(u8 *)&col = *(u8 *)&col * D_801D63B4_h4784 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801D63B4_h4784 / 128;
+    c[2] = c[2] * D_801D63B4_h4784 / 128;
+    tu = (tile >> 4) << 7;
+    tile &= 0xF;
+    page = (tu >> 8) << 6;
+    tu &= 0xFF;
+    for (i = 0; i < n; i++) {
+        p = (Sp16_h4784 *)D_1F800014_h4784;
+        D_1F800014_h4784 = (u8 *)(p + 1);
+        p->len = 3;
+        p->code = 0x7C;
+        p->x0 = x + i * 16;
+        p->y0 = y;
+        p->u0 = tu + i * w;
+        p->v0 = tile * h;
+        p->clut = 0x3231;
+        p->r0 = col;
+        p->g0 = col >> 8;
+        p->b0 = col >> 16;
+        AddPrim_h4784(D_8007EE0C_h4784 + 0x14, p);
+    }
+    m = (Mode_h4784 *)D_1F800014_h4784;
+    D_1F800014_h4784 = (u8 *)(m + 1);
+    m->len = 1;
+    m->code = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim_h4784(D_8007EE0C_h4784 + 0x14, m);
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D495C);
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4B58);
+typedef struct { u8 tag[3]; u8 len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } Sp16_h4B58;
+typedef struct { u8 tag[3]; u8 len; u32 code; } Mode_h4B58;
+extern u8 *D_1F800014_h4B58 asm("D_1F800014");
+extern u8 *D_8007EE0C_h4B58 asm("D_8007EE0C");
+void AddPrim_h4B58(void *, void *) asm("AddPrim");
+extern s32 D_801D63B4_h4B58 asm("D_801D63B4");
+/* Draw one 16x16 character tile, dimmed by the menu fade level. */
+void func_801D4B58(s32 x, s32 y, s32 n, s32 tile, u32 col) {
+    u8 *c;
+    Sp16_h4B58 *p;
+    Mode_h4B58 *m;
+    s32 tu;
+    u32 page;
+
+    *(u8 *)&col = *(u8 *)&col * D_801D63B4_h4B58 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801D63B4_h4B58 / 128;
+    c[2] = c[2] * D_801D63B4_h4B58 / 128;
+    tu = (tile >> 4) << 7;
+    tile &= 0xF;
+    page = (tu >> 8) << 6;
+    tu &= 0xFF;
+    p = (Sp16_h4B58 *)D_1F800014_h4B58;
+    D_1F800014_h4B58 = (u8 *)(p + 1);
+    p->len = 3;
+    p->code = 0x7C;
+    p->x0 = x;
+    p->y0 = y;
+    p->u0 = n * 16 + tu;
+    p->v0 = tile * 16;
+    p->clut = 0x3231;
+    p->r0 = col;
+    p->g0 = col >> 8;
+    p->b0 = col >> 16;
+    AddPrim_h4B58(D_8007EE0C_h4B58 + 0x14, p);
+    m = (Mode_h4B58 *)D_1F800014_h4B58;
+    D_1F800014_h4B58 = (u8 *)(m + 1);
+    m->len = 1;
+    m->code = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim_h4B58(D_8007EE0C_h4B58 + 0x14, m);
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4CC4);
 
@@ -369,9 +581,100 @@ typedef struct { u32 tag; u32 code; } DT_57F8;
 extern u8 *D_1F800014_hm57F8 asm("D_1F800014"); extern s32 D_801D63B4_hm57F8 asm("D_801D63B4"); void AddPrim_hm57F8(void *, void *) asm("AddPrim"); u16 GetClut_hm57F8(s32, s32) asm("GetClut");
 void func_801D57F8(void *ot) { u32 col; s32 i, j; SP_57F8 *p; DT_57F8 *t; col = 0x808080; ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801D63B4_hm57F8 / 128; ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801D63B4_hm57F8 / 128; ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801D63B4_hm57F8 / 128; for (j = 0; j < 7; j++) { for (i = 0; i < 8; i++) { p = (SP_57F8 *)D_1F800014_hm57F8; D_1F800014_hm57F8 = (u8 *)(p + 1); p->y0 = j << 6; p->x0 = i << 6; p->u0 = 0; p->v0 = 0x80; p->w = 0x40; p->h = 0x40; p->clut = GetClut_hm57F8(0x380, 0xC0); *(u32 *)&p->r0 = col; ((u8 *)p)[3] = 4; p->code = 0x64; AddPrim_hm57F8(ot, p); } } t = (DT_57F8 *)D_1F800014_hm57F8; D_1F800014_hm57F8 = (u8 *)(t + 1); ((u8 *)t)[3] = 1; t->code = 0xE100020E; AddPrim_hm57F8(ot, t); }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D597C);
+typedef struct { s16 vx, vy, vz, pad; } SV_h597C;
+typedef struct { s32 vx, vy, vz, pad; } VV_h597C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h597C;
+typedef struct { u8 r, g, b, cd; } Co_h597C;
+extern s32 D_801D63B4_h597C asm("D_801D63B4");
+extern s32 D_801D6410_h597C asm("D_801D6410");
+void RotMatrix_h597C() asm("RotMatrix");
+void ScaleMatrix_h597C() asm("ScaleMatrix");
+void func_80026404_h597C() asm("func_80026404");
+void SetRotMatrix_h597C() asm("SetRotMatrix");
+void SetTransMatrix_h597C() asm("SetTransMatrix");
+void func_8008EF24_h597C() asm("func_8008EF24");
+void func_8008EF68_h597C() asm("func_8008EF68");
+void func_8008EF78_h597C() asm("func_8008EF78");
+void func_8008EF4C_h597C() asm("func_8008EF4C");
+void func_80090E44_h597C() asm("func_80090E44");
+void func_801D597C(s32 x, s32 y, s32 size, void *ot) {
+    VV_h597C t;
+    SV_h597C rot = {0};
+    VV_h597C sc = {0xD99, 0x1000, 0x1000};
+    Co_h597C col = {0x80, 0x80, 0x80};
+    Mx_h597C m;
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5B64);
+    t.vx = x - 0x140;
+    t.vy = y - 0xF0;
+    t.vz = 0x200;
+    sc.vx = sc.vx * size >> 12;
+    sc.vy = sc.vy * size >> 12;
+    sc.vz = sc.vz * size >> 12;
+    RotMatrix_h597C(&rot, &m);
+    ScaleMatrix_h597C(&m, &sc);
+    func_80026404_h597C(&m, &t);
+    SetRotMatrix_h597C(&m);
+    SetTransMatrix_h597C(&m);
+    func_8008EF24_h597C(D_801D6410_h597C, 2);
+    func_8008EF68_h597C(D_801D6410_h597C, 3);
+    func_8008EF78_h597C(D_801D6410_h597C, 0xFE00);
+    col.r = col.r * D_801D63B4_h597C / 128;
+    col.g = col.g * D_801D63B4_h597C / 128;
+    col.b = col.b * D_801D63B4_h597C / 128;
+    func_8008EF4C_h597C(D_801D6410_h597C, &col);
+    func_80090E44_h597C(D_801D6410_h597C, ot);
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SV_h5B64;
+typedef struct { s32 vx, vy, vz, pad; } VV_h5B64;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h5B64;
+typedef struct { u8 r, g, b, cd; } Co_h5B64;
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h5B64;
+extern u8 *D_8007EE0C_h5B64 asm("D_8007EE0C");
+extern s32 D_801D63B4_h5B64 asm("D_801D63B4");
+void RotMatrix_h5B64() asm("RotMatrix");
+void ScaleMatrix_h5B64() asm("ScaleMatrix");
+void func_80026404_h5B64() asm("func_80026404");
+void SetRotMatrix_h5B64() asm("SetRotMatrix");
+void SetTransMatrix_h5B64() asm("SetTransMatrix");
+void func_8008EF24_h5B64() asm("func_8008EF24");
+void func_8008EF68_h5B64() asm("func_8008EF68");
+void func_8008EF78_h5B64() asm("func_8008EF78");
+void func_8008EF4C_h5B64() asm("func_8008EF4C");
+void func_80090E44_h5B64() asm("func_80090E44");
+void func_801D5B64(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, s32 model, s32 unused, u32 rgb) {
+    VV_h5B64 t;
+    SV_h5B64 rot = {0};
+    VV_h5B64 sc = {0x1000, 0x1000, 0x1000};
+    Co_h5B64 col = *(Co_h5B64 *)&rgb;
+    Mx_h5B64 m;
+
+    t.vx = x - 0x140;
+    t.vy = y - 0xF0;
+    t.vz = 0x200;
+    if (narrow) {
+        sc.vx = 0xCCC;
+    }
+    rot.vz = rz;
+    sc.vx = sc.vx * size >> 12;
+    sc.vy = sc.vy * size >> 12;
+    sc.vz = sc.vz * size >> 12;
+    RotMatrix_h5B64(&rot, &m);
+    ScaleMatrix_h5B64(&m, &sc);
+    func_80026404_h5B64(&m, &t);
+    SetRotMatrix_h5B64(&m);
+    SetTransMatrix_h5B64(&m);
+    if (anim) {
+        func_8008EF24_h5B64(model, 2);
+    }
+    func_8008EF68_h5B64(model, anim - 1);
+    func_8008EF78_h5B64(model, 0xFE00);
+    col.r = col.r * D_801D63B4_h5B64 / 128;
+    col.g = col.g * D_801D63B4_h5B64 / 128;
+    col.b = col.b * D_801D63B4_h5B64 / 128;
+    func_8008EF4C_h5B64(model, &col);
+    func_80090E44_h5B64(model, D_8007EE0C_h5B64 + 0x14);
+}
 
 extern volatile s32 D_801D61B0_801D5D98 asm("D_801D61B0");
 s32 DrawSync_801D5D98(s32) asm("DrawSync");

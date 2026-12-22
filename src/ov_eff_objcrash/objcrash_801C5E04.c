@@ -216,6 +216,135 @@ void func_801C6368(void) {
     func_80029C94_b184(&D_801C880C_b184);
 }
 
-INCLUDE_ASM("asm/ov_eff_objcrash/nonmatchings/objcrash_801C5E04", func_801C638C);
+typedef struct { s16 vx, vy, vz, pad; } SV_h638C;
+typedef struct { s16 vx, vy, vz; u16 semi; } SP_h638C;
+typedef struct { SV_h638C v[4]; u8 uv[8]; u16 tpage, clut, clut2; u8 quad; } Def_h638C;
+typedef struct { u8 pad[0x1C]; Def_h638C *def; u8 pad2[0x74 - 0x20]; u32 col; u8 pad3[6]; s16 zofs; } Obj_h638C;
+typedef struct { u32 tag; u32 col; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; } Ft3_h638C;
+typedef struct { u32 tag; u32 col; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; s16 x3, y3; u8 u3, v3; u16 pad2; } Ft4_h638C;
+extern u8 *D_1F800014_h638C asm("D_1F800014");
+extern u8 *D_1F80000C_h638C asm("D_1F80000C");
+extern u8 D_8006B3EE_h638C asm("D_8006B3EE");
+extern u32 *D_8007EE0C_h638C asm("D_8007EE0C");
+u8 func_80037E68_h638C(Obj_h638C *) asm("func_80037E68");
+void func_80011574_h638C(void *) asm("func_80011574");
+void func_800114F4_h638C(void *) asm("func_800114F4");
+void func_80011474_h638C(void *, s32) asm("func_80011474");
+void func_800114A4_h638C(void *, s32) asm("func_800114A4");
+void AddPrim_h638C(void *, void *) asm("AddPrim");
+#define gte_ldv3_h638C(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
+#define gte_ldv0_h638C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12)" : : : "$12", "$13", "$14", "$15"); }
+#define gte_rtpt_h638C() __asm__ volatile ("nop; nop; rtpt")
+#define gte_rtps_h638C() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy3_h638C(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("swc2 $12, 0($12); swc2 $13, 0($13); swc2 $14, 0($14)" : : : "$12", "$13", "$14", "$15", "memory"); }
+#define gte_stsxy_h638C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("swc2 $14, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+#define gte_stflg_h638C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("cfc2 $13, $31; nop; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+#define gte_stszotz_h638C(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mfc2 $13, $19; nop; sra $13, $13, 2; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+typedef struct { u32 addr : 24; u32 len : 8; } Tag_h638C;
+/* Draw one textured triangle or quad twice: additive first, then a subtractive copy with its own clut. */
+void func_801C638C(Obj_h638C *obj) {
+    s32 flag, otz;
+    Def_h638C *def;
+    u32 *ot;
+
+    if (func_80037E68_h638C(obj)) {
+        return;
+    }
+    def = obj->def;
+    if (def->quad) {
+        Ft4_h638C *p, *q;
+
+        p = (Ft4_h638C *)D_1F800014_h638C;
+        D_1F800014_h638C += sizeof(Ft4_h638C);
+        if (D_1F80000C_h638C < D_1F800014_h638C) {
+            D_1F800014_h638C = (u8 *)p;
+            return;
+        }
+        p->col = obj->col;
+        func_80011574_h638C(p);
+        func_80011474_h638C(p, 1);
+        func_800114A4_h638C(p, 0);
+        p->clut = def->clut;
+        p->tpage = def->tpage;
+        p->u0 = def->uv[0];
+        p->u1 = def->uv[2];
+        p->u2 = def->uv[4];
+        p->u3 = def->uv[6];
+        p->v0 = def->uv[1];
+        p->v1 = def->uv[3];
+        p->v2 = def->uv[5];
+        p->v3 = def->uv[7];
+        gte_ldv3_h638C(&def->v[0], &def->v[1], &def->v[2]);
+        gte_rtpt_h638C();
+        gte_stsxy3_h638C(&p->x0, &p->x1, &p->x2);
+        gte_ldv0_h638C(&def->v[3]);
+        gte_rtps_h638C();
+        gte_stsxy_h638C(&p->x3);
+        gte_stflg_h638C(&flag);
+        if (flag < 0) {
+            D_1F800014_h638C -= sizeof(Ft4_h638C);
+            return;
+        }
+        p->tpage = (p->tpage & 0xFF9F) | 0x20;
+        gte_stszotz_h638C(&otz);
+        otz >>= D_8006B3EE_h638C;
+        otz += obj->zofs;
+        if (otz < 0) {
+            otz = 0;
+        }
+        ((Tag_h638C *)p)->addr = ((Tag_h638C *)&D_8007EE0C_h638C[otz])->addr;
+        ((Tag_h638C *)&D_8007EE0C_h638C[otz])->addr = (u32)p;
+        q = (Ft4_h638C *)D_1F800014_h638C;
+        D_1F800014_h638C += sizeof(Ft4_h638C);
+        *q = *p;
+        q->tpage = (q->tpage & 0xFF9F) | 0x40;
+        q->clut = def->clut2;
+        AddPrim_h638C(&D_8007EE0C_h638C[otz], q);
+    } else {
+        Ft3_h638C *p, *q;
+
+        p = (Ft3_h638C *)D_1F800014_h638C;
+        D_1F800014_h638C += sizeof(Ft3_h638C);
+        if (D_1F80000C_h638C < D_1F800014_h638C) {
+            D_1F800014_h638C = (u8 *)p;
+            return;
+        }
+        p->col = obj->col;
+        func_800114F4_h638C(p);
+        func_80011474_h638C(p, 1);
+        func_800114A4_h638C(p, 0);
+        p->clut = def->clut;
+        p->tpage = def->tpage;
+        p->u0 = def->uv[0];
+        p->u1 = def->uv[2];
+        p->u2 = def->uv[4];
+        p->v0 = def->uv[1];
+        p->v1 = def->uv[3];
+        p->v2 = def->uv[5];
+        p->tpage = (p->tpage & 0xFF9F) | 0x20;
+        gte_ldv3_h638C(&def->v[0], &def->v[1], &def->v[2]);
+        gte_rtpt_h638C();
+        gte_stsxy3_h638C(&p->x0, &p->x1, &p->x2);
+        gte_stflg_h638C(&flag);
+        if (flag < 0) {
+            D_1F800014_h638C -= sizeof(Ft3_h638C);
+            return;
+        }
+        gte_stszotz_h638C(&otz);
+        otz >>= D_8006B3EE_h638C;
+        otz += obj->zofs;
+        if (otz < 0) {
+            otz = 0;
+        }
+        ((Tag_h638C *)p)->addr = ((Tag_h638C *)&D_8007EE0C_h638C[otz])->addr;
+        ((Tag_h638C *)&D_8007EE0C_h638C[otz])->addr = (u32)p;
+        q = (Ft3_h638C *)D_1F800014_h638C;
+        D_1F800014_h638C += sizeof(Ft3_h638C);
+        *q = *p;
+        q->tpage = (q->tpage & 0xFF9F) | 0x40;
+        q->clut = def->clut2;
+        AddPrim_h638C(&D_8007EE0C_h638C[otz], q);
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_objcrash/nonmatchings/objcrash_801C5E04", func_801C68D8);

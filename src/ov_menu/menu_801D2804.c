@@ -284,15 +284,354 @@ void func_801D54F8(void) {
 
 INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D562C);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D57C4);
+typedef struct { u8 pad[0xC]; u16 off[1]; } Font_hCA78_h57C4;
+extern Font_hCA78_h57C4 *Fnt_hCA78_h57C4 asm("D_800E6908");
+typedef struct { u16 h0, h2; s16 h4, h6, h8, hA; u8 bC; } Gl_hCA78_h57C4;
+extern u8 *D_8007EE0C_h57C4 asm("D_8007EE0C");
+extern s32 D_801F40D4_h57C4 asm("D_801F40D4");
+void func_801D562C_h57C4(s32, s32, Gl_hCA78_h57C4 *, u8 *, s32, u32) asm("func_801D562C");
+/* Draw a string with the variable-width font; returns its width. */
+s32 func_801D57C4(u8 *s, s32 x, s32 y, u32 col) {
+    u8 *c;
+    Gl_hCA78_h57C4 *g;
+    s32 w = 0;
+    s32 flag = 0;
+    s32 t;
+
+    if (col == 0x404041) {
+        col = 0x808080;
+        flag = 1;
+    }
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_h57C4 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_h57C4 / 128;
+    c[2] = c[2] * D_801F40D4_h57C4 / 128;
+    while (*s != 0) {
+        if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
+            if (*s == 0xDB) {
+                g = (Gl_hCA78_h57C4 *)(Fnt_hCA78_h57C4->off[3] + (u32)Fnt_hCA78_h57C4);
+            } else {
+                g = (Gl_hCA78_h57C4 *)(Fnt_hCA78_h57C4->off[*s - 0x21] + (u32)Fnt_hCA78_h57C4);
+            }
+            if (g->h0 != 0) {
+                func_801D562C_h57C4(x + w, y, g, D_8007EE0C_h57C4 + 0x10, flag, col);
+                t = w + 1;
+                w = t + (g->h4 + g->bC);
+            } else {
+                w += 4;
+            }
+        } else {
+            w += 4;
+        }
+        if (*s >= 0xF1) {
+            s++;
+        }
+        s++;
+    }
+    return w;
+}
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801D2804", D_801F1B9C);
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D59AC);
+typedef struct { u16 h0, h2; s16 h4; u8 pad[6]; u8 bC; } Gl_hCC60_h59AC;
+typedef struct { u8 pad[0xC]; u16 off[1]; } Fnt_hCC60_h59AC;
+extern Fnt_hCC60_h59AC *D_800E6908_h59AC asm("D_800E6908");
+/* Pixel width of a string, stepping over the control characters. */
+s32 func_801D59AC(u8 *str) {
+    u8 *s = str;
+    Gl_hCC60_h59AC *p;
+    s32 w = 0;
+    s32 g, t;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5C04);
+    while (*s != 0) {
+        if (*s == 9) {
+            s++;
+            w = 0x80;
+        } else {
+            if (*s != 0xD && *s != 0xA) {
+            g = -1;
+            if (*s == 0x81 && s[1] == 0x67) {
+                g = 0x5E;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x68) {
+                g = 0x5F;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x9B) {
+                g = 0xA0;
+                s++;
+            } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                g = 0x96;
+                s++;
+            } else if ((u8)(*s - 0x30) < 10) {
+                g = *s - 0x28;
+            } else if ((u8)(*s - 0x41) < 26) {
+                g = *s - 0x2F;
+            } else if ((u8)(*s - 0x61) < 26) {
+                g = *s - 0x35;
+            } else {
+                switch (*s) {
+                case 0x3D:
+                    g = 0x46;
+                    break;
+                case 0x21:
+                    g = 0x47;
+                    break;
+                case 0x22:
+                    g = 0x48;
+                    break;
+                case 0x24:
+                    g = 0x49;
+                    break;
+                case 0x25:
+                    g = 0x4A;
+                    break;
+                case 0x26:
+                    g = 0x4B;
+                    break;
+                case 0x2A:
+                    g = 0x4C;
+                    break;
+                case 0x3A:
+                    g = 0x4D;
+                    break;
+                case 0x3F:
+                    g = 0x4E;
+                    break;
+                case 0x5F:
+                    g = 0x4F;
+                    break;
+                case 0x5B:
+                    g = 0x50;
+                    break;
+                case 0x5D:
+                    g = 0x51;
+                    break;
+                case 0xA1:
+                    g = 0x52;
+                    break;
+                case 0x27:
+                    g = 0x53;
+                    break;
+                case 0x28:
+                    g = 1;
+                    break;
+                case 0x29:
+                    g = 2;
+                    break;
+                case 0x2D:
+                    g = 3;
+                    break;
+                case 0x2C:
+                    g = 4;
+                    break;
+                case 0x2B:
+                    g = 5;
+                    break;
+                case 0x2E:
+                    g = 6;
+                    break;
+                case 0x2F:
+                    g = 7;
+                    break;
+                }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D5F58);
+            }
+            if (g >= 0) {
+                p = (Gl_hCC60_h59AC *)(D_800E6908_h59AC->off[g - 1] + (u32)D_800E6908_h59AC);
+                if (p->h0 != 0) {
+                    t = w + 1;
+                    w = t + (p->h4 + p->bC);
+                } else {
+                    w += 4;
+                }
+            } else {
+                w += 4;
+            }
+            }
+            s++;
+        }
+    }
+    return w;
+}
+
+
+const s32 D_801F_pad59AC = 0; /* aligns the next jump table */
+
+typedef struct { u8 pad[0xC]; u16 off[1]; } Font_h3F40_h5C04;
+extern Font_h3F40_h5C04 *Fnt_h3F40_h5C04 asm("D_800E6908");
+typedef struct { u16 h0, h2; s16 h4, h6, h8, hA; u8 bC; } Gl_h3F40_h5C04;
+extern u8 *D_8007EE0C_h5C04 asm("D_8007EE0C");
+extern s32 D_801F40D4_h5C04 asm("D_801F40D4");
+void func_801D562C_h5C04(s32, s32, Gl_h3F40_h5C04 *, u8 *, s32, u32) asm("func_801D562C");
+/* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
+s32 func_801D5C04(u8 *s, s32 x, s32 y, u32 col) {
+    u8 *c;
+    Gl_h3F40_h5C04 *p;
+    s32 w = 0;
+    s32 h = 0;
+    s32 g, t;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_h5C04 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_h5C04 / 128;
+    c[2] = c[2] * D_801F40D4_h5C04 / 128;
+    while (*s != 0) {
+        if (*s == 9) {
+            s++;
+            w = 0x80;
+        } else if (*s == 0xD || *s == 0xA) {
+            s++;
+            w = 0;
+            h += 0x12;
+        } else {
+            g = -1;
+            if (*s == 0x81 && s[1] == 0x67) {
+                g = 0x5E;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x68) {
+                g = 0x5F;
+                s++;
+            } else if (*s == 0x81 && s[1] == 0x9B) {
+                g = 0x9F;
+                s++;
+            } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                g = 0x96;
+                s++;
+            } else if ((u8)(*s - 0x30) < 10) {
+                g = *s - 0x28;
+            } else if ((u8)(*s - 0x41) < 26) {
+                g = *s - 0x2F;
+            } else if ((u8)(*s - 0x61) < 26) {
+                g = *s - 0x35;
+            } else {
+                switch (*s) {
+                case 0x3D:
+                    g = 0x46;
+                    break;
+                case 0x21:
+                    g = 0x47;
+                    break;
+                case 0x22:
+                    g = 0x48;
+                    break;
+                case 0x24:
+                    g = 0x49;
+                    break;
+                case 0x25:
+                    g = 0x4A;
+                    break;
+                case 0x26:
+                    g = 0x4B;
+                    break;
+                case 0x2A:
+                    g = 0x4C;
+                    break;
+                case 0x3A:
+                    g = 0x4D;
+                    break;
+                case 0x3F:
+                    g = 0x4E;
+                    break;
+                case 0x5F:
+                    g = 0x4F;
+                    break;
+                case 0x5B:
+                    g = 0x50;
+                    break;
+                case 0x5D:
+                    g = 0x51;
+                    break;
+                case 0xA1:
+                    g = 0x52;
+                    break;
+                case 0x27:
+                    g = 0x53;
+                    break;
+                case 0x28:
+                    g = 1;
+                    break;
+                case 0x29:
+                    g = 2;
+                    break;
+                case 0x2D:
+                    g = 3;
+                    break;
+                case 0x2C:
+                    g = 4;
+                    break;
+                case 0x2B:
+                    g = 5;
+                    break;
+                case 0x2E:
+                    g = 6;
+                    break;
+                case 0x2F:
+                    g = 7;
+                    break;
+                }
+            }
+            if (g >= 0) {
+                p = (Gl_h3F40_h5C04 *)(Fnt_h3F40_h5C04->off[g - 1] + (u32)Fnt_h3F40_h5C04);
+                if (p->h0 != 0) {
+                    func_801D562C_h5C04(x + w, y + h, p, D_8007EE0C_h5C04 + 0x10, 0, col);
+                    t = w + 1;
+                    w = t + (p->h4 + p->bC);
+                } else {
+                    w += 4;
+                }
+            } else {
+                w += 4;
+            }
+            s++;
+        }
+    }
+    return w;
+}
+
+typedef struct { u8 tag[3]; u8 len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } Sp16_h5F58;
+typedef struct { u8 tag[3]; u8 len; u32 code; } Mode_h5F58;
+extern u8 *D_1F800014_h5F58 asm("D_1F800014");
+extern u8 *D_8007EE0C_h5F58 asm("D_8007EE0C");
+void AddPrim_h5F58(void *, void *) asm("AddPrim");
+extern s32 D_801F40D4_h5F58 asm("D_801F40D4");
+/* Draw a row of `n` 16x16 character tiles, dimmed by the menu fade level. */
+void func_801D5F58(s32 x, s32 y, s32 n, s32 tile, u32 col) {
+    u8 *c;
+    Sp16_h5F58 *p;
+    Mode_h5F58 *m;
+    s32 tu, i;
+    u32 page;
+    s32 w = 16, h = 16;
+
+    *(u8 *)&col = *(u8 *)&col * D_801F40D4_h5F58 / 128;
+    c = (u8 *)&col;
+    c[1] = c[1] * D_801F40D4_h5F58 / 128;
+    c[2] = c[2] * D_801F40D4_h5F58 / 128;
+    tu = (tile >> 4) << 7;
+    tile &= 0xF;
+    page = (tu >> 8) << 6;
+    tu &= 0xFF;
+    for (i = 0; i < n; i++) {
+        p = (Sp16_h5F58 *)D_1F800014_h5F58;
+        D_1F800014_h5F58 = (u8 *)(p + 1);
+        p->len = 3;
+        p->code = 0x7C;
+        p->x0 = x + i * 16;
+        p->y0 = y;
+        p->u0 = tu + i * w;
+        p->v0 = tile * h;
+        p->clut = 0x3231;
+        p->r0 = col;
+        p->g0 = col >> 8;
+        p->b0 = col >> 16;
+        AddPrim_h5F58(D_8007EE0C_h5F58 + 0x14, p);
+    }
+    m = (Mode_h5F58 *)D_1F800014_h5F58;
+    D_1F800014_h5F58 = (u8 *)(m + 1);
+    m->len = 1;
+    m->code = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim_h5F58(D_8007EE0C_h5F58 + 0x14, m);
+}
 
 extern u8 D_801F3D34_k[] asm("D_801F3D34");
 
@@ -582,9 +921,99 @@ typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; 
 extern PFT4_8784 *D_1F800014_hm8784 asm("D_1F800014"); extern s32 D_801F40D4_hm8784 asm("D_801F40D4"); void AddPrim_hm8784(void *, void *) asm("AddPrim"); u16 GetClut_hm8784(s32, s32) asm("GetClut"); void SetPolyFT4_hm8784(void *) asm("func_80011574");
 void func_801D8784(void *ot) { u32 col; s32 i, j; PFT4_8784 *p; col = 0x808080; ((u8 *)&col)[0] = ((u8 *)&col)[0] * D_801F40D4_hm8784 / 128; ((u8 *)&col)[1] = ((u8 *)&col)[1] * D_801F40D4_hm8784 / 128; ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801F40D4_hm8784 / 128; for (j = 0; j < 7; j++) { for (i = 0; i < 8; i++) { p = D_1F800014_hm8784; D_1F800014_hm8784 = p + 1; p->x0 = i * 0x50; p->y0 = j << 6; p->x1 = i * 0x50 + 0x50; p->y1 = j << 6; p->x2 = i * 0x50; p->y2 = (j + 1) << 6; p->x3 = i * 0x50 + 0x50; p->y3 = (j + 1) << 6; p->u0 = 0; p->v0 = 0x80; p->u1 = 0x40; p->v1 = 0x80; p->u2 = 0; p->u3 = 0x40; p->v2 = 0xC0; p->v3 = 0xC0; p->tpage = 0xE; p->clut = GetClut_hm8784(0x380, 0xC0); *(u32 *)&p->r0 = col; SetPolyFT4_hm8784(p); AddPrim_hm8784(ot, p); } } }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8930);
+typedef struct { s16 vx, vy, vz, pad; } SV_h597C_h8930;
+typedef struct { s32 vx, vy, vz, pad; } VV_h597C_h8930;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h597C_h8930;
+typedef struct { u8 r, g, b, cd; } Co_h597C_h8930;
+extern s32 D_801F40D4_h8930 asm("D_801F40D4");
+extern s32 D_801D6410_h8930 asm("D_801D6410");
+void RotMatrix_h597C_h8930() asm("RotMatrix");
+void ScaleMatrix_h597C_h8930() asm("ScaleMatrix");
+void func_80026404_h8930() asm("func_80026404");
+void SetRotMatrix_h597C_h8930() asm("SetRotMatrix");
+void SetTransMatrix_h597C_h8930() asm("SetTransMatrix");
+void func_8008EF24_h8930() asm("func_8008EF24");
+void func_8008EF68_h8930() asm("func_8008EF68");
+void func_8008EF78_h8930() asm("func_8008EF78");
+void func_8008EF4C_h8930() asm("func_8008EF4C");
+void func_80090E44_h8930() asm("func_80090E44");
+void func_801D8930(s32 x, s32 y, s32 size, s32 model, void *ot) {
+    VV_h597C_h8930 t;
+    SV_h597C_h8930 rot = {0};
+    VV_h597C_h8930 sc = {0xD99, 0x1000, 0x1000};
+    Co_h597C_h8930 col = {0x80, 0x80, 0x80};
+    Mx_h597C_h8930 m;
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801D2804", func_801D8B14);
+    t.vx = x - 0x140;
+    t.vy = y - 0xF0;
+    t.vz = 0x200;
+    sc.vx = sc.vx * size >> 12;
+    sc.vy = sc.vy * size >> 12;
+    sc.vz = sc.vz * size >> 12;
+    RotMatrix_h597C_h8930(&rot, &m);
+    ScaleMatrix_h597C_h8930(&m, &sc);
+    func_80026404_h8930(&m, &t);
+    SetRotMatrix_h597C_h8930(&m);
+    SetTransMatrix_h597C_h8930(&m);
+    func_8008EF24_h8930(model, 2);
+    func_8008EF68_h8930(model, 3);
+    func_8008EF78_h8930(model, 0xFE00);
+    col.r = col.r * D_801F40D4_h8930 / 128;
+    col.g = col.g * D_801F40D4_h8930 / 128;
+    col.b = col.b * D_801F40D4_h8930 / 128;
+    func_8008EF4C_h8930(model, &col);
+    func_80090E44_h8930(model, ot);
+}
+
+typedef struct { s16 vx, vy, vz, pad; } SV_h5B64_h8B14;
+typedef struct { s32 vx, vy, vz, pad; } VV_h5B64_h8B14;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h5B64_h8B14;
+typedef struct { u8 r, g, b, cd; } Co_h5B64_h8B14;
+extern u8 *D_8007EE0C_h8B14 asm("D_8007EE0C");
+extern s32 D_801F40D4_h8B14 asm("D_801F40D4");
+void RotMatrix_h5B64_h8B14() asm("RotMatrix");
+void ScaleMatrix_h5B64_h8B14() asm("ScaleMatrix");
+void func_80026404_h8B14() asm("func_80026404");
+void SetRotMatrix_h5B64_h8B14() asm("SetRotMatrix");
+void SetTransMatrix_h5B64_h8B14() asm("SetTransMatrix");
+void func_8008EF24_h8B14() asm("func_8008EF24");
+void func_8008EF68_h8B14() asm("func_8008EF68");
+void func_8008EF78_h8B14() asm("func_8008EF78");
+void func_8008EF4C_h8B14() asm("func_8008EF4C");
+void func_80090E44_h8B14() asm("func_80090E44");
+void func_801D8B14(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, s32 model, s32 unused, u32 rgb) {
+    VV_h5B64_h8B14 t;
+    SV_h5B64_h8B14 rot = {0};
+    VV_h5B64_h8B14 sc = {0x1000, 0x1000, 0x1000};
+    Co_h5B64_h8B14 col = *(Co_h5B64_h8B14 *)&rgb;
+    Mx_h5B64_h8B14 m;
+
+    t.vx = x - 0x140;
+    t.vy = y - 0xF0;
+    t.vz = 0x200;
+    if (narrow) {
+        sc.vx = 0xCCC;
+    }
+    rot.vz = rz;
+    sc.vx = sc.vx * size >> 12;
+    sc.vy = sc.vy * size >> 12;
+    sc.vz = sc.vz * size >> 12;
+    RotMatrix_h5B64_h8B14(&rot, &m);
+    ScaleMatrix_h5B64_h8B14(&m, &sc);
+    func_80026404_h8B14(&m, &t);
+    SetRotMatrix_h5B64_h8B14(&m);
+    SetTransMatrix_h5B64_h8B14(&m);
+    if (anim) {
+        func_8008EF24_h8B14(model, 2);
+    }
+    func_8008EF68_h8B14(model, anim - 1);
+    func_8008EF78_h8B14(model, 0xFE00);
+    col.r = col.r * D_801F40D4_h8B14 / 128;
+    col.g = col.g * D_801F40D4_h8B14 / 128;
+    col.b = col.b * D_801F40D4_h8B14 / 128;
+    func_8008EF4C_h8B14(model, &col);
+    func_80090E44_h8B14(model, D_8007EE0C_h8B14 + 0x14);
+}
 
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } PF4_8D48;
 typedef struct { u32 tag; u32 code; } DM_8D48;

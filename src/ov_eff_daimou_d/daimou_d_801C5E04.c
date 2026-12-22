@@ -71,7 +71,122 @@ void func_801C61B0(void) {
 
 INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C6204);
 
-INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C6288);
+typedef struct { s16 vx, vy, vz, pad; } SV_h63D8_h6288;
+typedef struct { u8 r, g, b, cd; } CV_h63D8_h6288;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h63D8_h6288;
+typedef struct { u8 pad[0x24]; Mx_h63D8_h6288 m; u8 pad2[0x6C - 0x44]; } Bone_h63D8_h6288;
+typedef struct { s32 *hdr; u8 pad[0xB0]; Bone_h63D8_h6288 *bones; } Obj_h63D8_h6288;
+#define gte_ldv0_h63D8_h6288(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtv0_h63D8_h6288() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+#define gte_rt_h63D8_h6288() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+#define gte_stsv_h63D8_h6288(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_SetRotMatrix_h63D8_h6288(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix_h63D8_h6288(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+void SetRotMatrix_h63D8_h6288(Mx_h63D8_h6288 *) asm("SetRotMatrix");
+void SetTransMatrix_h63D8_h6288(Mx_h63D8_h6288 *) asm("SetTransMatrix");
+void func_801C6204_h6288(SV_h63D8_h6288 *, SV_h63D8_h6288 *, void *) asm("func_801C6204");
+void LoadAverageShort12_h63D8_h6288(SV_h63D8_h6288 *, SV_h63D8_h6288 *, s32, s32, SV_h63D8_h6288 *) asm("LoadAverageShort12");
+/* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
+void func_801C6288(Obj_h63D8_h6288 *obj, SV_h63D8_h6288 *out, CV_h63D8_h6288 *outn) {
+    s32 unused[2];
+    CV_h63D8_h6288 cv;
+    SV_h63D8_h6288 sv, va, vb;
+    s32 unused2[4];
+    Mx_h63D8_h6288 m0, m1;
+    s32 *tbl;
+    s32 n, cnt;
+    s32 *w, *e;
+    CV_h63D8_h6288 *nrm;
+    SV_h63D8_h6288 *v;
+    Bone_h63D8_h6288 *bones;
+
+    tbl = (s32 *)obj->hdr[1];
+    n = *tbl++;
+    bones = obj->bones;
+    while (--n != -1) {
+        e = (s32 *)*tbl++;
+        nrm = (CV_h63D8_h6288 *)e[2];
+        cnt = e[3];
+        v = (SV_h63D8_h6288 *)e[4];
+        w = e + 5;
+        while (--cnt != -1) {
+            s32 num, b;
+
+            num = *w++;
+            b = num >> 16;
+            num &= 0xFFFF;
+            SetRotMatrix_h63D8_h6288(&bones[b].m);
+            SetTransMatrix_h63D8_h6288(&bones[b].m);
+            do {
+                cv = *nrm;
+                sv.vx = (s8)cv.r << 5;
+                sv.vy = (s8)cv.g << 5;
+                sv.vz = (s8)cv.b << 5;
+                gte_ldv0_h63D8_h6288(&sv);
+                gte_rtv0_h63D8_h6288();
+                gte_stsv_h63D8_h6288(&sv);
+                nrm += 1;
+                cv.r = (u16)sv.vx >> 5;
+                cv.g = (u16)sv.vy >> 5;
+                cv.b = (u16)sv.vz >> 5;
+                *outn = cv;
+                gte_ldv0_h63D8_h6288(v);
+                gte_rt_h63D8_h6288();
+                v++;
+                gte_stsv_h63D8_h6288(out);
+                func_801C6204_h6288(out, out, outn);
+                out++;
+                outn++;
+            } while (--num);
+        }
+        cnt = *w++;
+        v = (SV_h63D8_h6288 *)*w++;
+        while (--cnt != -1) {
+            s32 num, b1, b0, w1, w0;
+
+            num = *w++;
+            b1 = *w++;
+            b0 = *w++;
+            w1 = b1 >> 16;
+            b1 &= 0xFFFF;
+            w0 = b0 >> 16;
+            b0 &= 0xFFFF;
+            m0 = bones[b0].m;
+            m1 = bones[b1].m;
+            do {
+                gte_SetRotMatrix_h63D8_h6288(&m0);
+                gte_SetTransMatrix_h63D8_h6288(&m0);
+                cv = *nrm;
+                sv.vx = (s8)cv.r << 5;
+                sv.vy = (s8)cv.g << 5;
+                sv.vz = (s8)cv.b << 5;
+                gte_ldv0_h63D8_h6288(&sv);
+                gte_rtv0_h63D8_h6288();
+                gte_stsv_h63D8_h6288(&sv);
+                nrm++;
+                nrm++;
+                cv.r = (u16)sv.vx >> 5;
+                cv.g = (u16)sv.vy >> 5;
+                cv.b = (u16)sv.vz >> 5;
+                *outn = cv;
+                gte_ldv0_h63D8_h6288(v);
+                gte_rt_h63D8_h6288();
+                v++;
+                gte_stsv_h63D8_h6288(&va);
+                gte_SetRotMatrix_h63D8_h6288(&m1);
+                gte_SetTransMatrix_h63D8_h6288(&m1);
+                gte_ldv0_h63D8_h6288(v);
+                gte_rt_h63D8_h6288();
+                v++;
+                gte_stsv_h63D8_h6288(&vb);
+                LoadAverageShort12_h63D8_h6288(&va, &vb, w0, w1, out);
+                func_801C6204_h6288(out, out, outn);
+                outn++;
+                out++;
+            } while (--num);
+        }
+    }
+}
 
 void func_801C67A4(s32 arg0, u8 *arg1, u8 *arg2) {
     u8 unused[4];

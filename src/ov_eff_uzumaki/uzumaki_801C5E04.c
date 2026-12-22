@@ -39,7 +39,66 @@ void func_801C6120(void)
 void func_801C61B0(void) {
 }
 
-INCLUDE_ASM("asm/ov_eff_uzumaki/nonmatchings/uzumaki_801C5E04", func_801C61B8);
+typedef struct { s16 vx, vy, vz, pad; } SV_h61B8;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h61B8;
+typedef struct { u8 pad[0x84]; s32 x, y, z; u8 pad2[0xA4 - 0x90]; s16 rx, ry, rz; } Obj_h61B8;
+typedef struct { Obj_h61B8 *obj; SV_h61B8 dst; } Lk_h61B8;
+typedef struct { s16 t, dur; u8 pad[0x20]; SV_h61B8 rot; Lk_h61B8 *lk; } Wk_h61B8;
+extern s16 D_1F800010_h61B8 asm("D_1F800010");
+s32 func_80027684_h61B8(s32, s32) asm("func_80027684");
+void func_80031AC0_h61B8() asm("func_80031AC0");
+void func_80033F20_h61B8() asm("func_80033F20");
+void func_801C61B8(Wk_h61B8 *wk) {
+    SV_h61B8 cur, pos, rot;
+    Mx_h61B8 m1, m0;
+    SV_h61B8 a, b;
+    Obj_h61B8 *obj;
+    Lk_h61B8 *lk;
+    SV_h61B8 *q, *r;
+
+    if (D_1F800010_h61B8 != 0) {
+        lk = wk->lk;
+        obj = lk->obj;
+        func_80031AC0_h61B8(&m0, 3, 0);
+        func_80031AC0_h61B8(&m1, 4, 0);
+        a.vx = m0.t[0];
+        a.vy = m0.t[1];
+        a.vz = m0.t[2];
+        b.vx = m1.t[0];
+        b.vy = m1.t[1];
+        b.vz = m1.t[2];
+        rot.vy = -func_80027684_h61B8(a.vz - (obj->z >> 12), a.vx - (obj->x >> 12)) - 0x400;
+        rot.vx = 0;
+        rot.vz = 0;
+        if (wk->dur != 0) {
+        q = &wk->rot;
+        r = &rot;
+        cur.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
+        cur.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
+        cur.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        cur.vx = obj->x >> 12;
+        cur.vy = obj->y >> 12;
+        cur.vz = obj->z >> 12;
+        q = &cur;
+        r = &lk->dst;
+        pos.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
+        pos.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
+        pos.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        }
+        wk->t += D_1F800010_h61B8;
+        if (wk->t > wk->dur) {
+            cur = rot;
+            pos = lk->dst;
+            func_80033F20_h61B8(wk);
+        }
+        obj->x = pos.vx << 12;
+        obj->y = pos.vy << 12;
+        obj->z = pos.vz << 12;
+        obj->rx = cur.vx;
+        obj->ry = cur.vy;
+        obj->rz = cur.vz;
+    }
+}
 
 typedef struct { u8 pad[0x84]; s32 x84, x88, x8C; u8 pad2[0x14]; u16 xA4, xA6, xA8; } Obj_h6500;
 typedef struct { s16 x0, x2, x4, x6, x8, xA, xC, xE; s32 x10, x14, x18; s16 x1C, x1E, x20, x22; u16 x24, x26, x28, x2A; Obj_h6500 **x2C; } Tmr_h6500;
