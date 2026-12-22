@@ -12,6 +12,8 @@ D_1F800008 = 0x1F800008;
 D_1F80000C = 0x1F80000C;
 D_1F800010 = 0x1F800010;
 D_1F800014 = 0x1F800014;
+/* hardware register: DMA channel 1 (movie decoder output) control */
+D_1F801098 = 0x1F801098;
 
 func_8031A7C8 = 0x8031A7C8;
 func_8031A8F4 = 0x8031A8F4;

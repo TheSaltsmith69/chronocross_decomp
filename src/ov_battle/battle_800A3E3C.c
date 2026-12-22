@@ -1252,7 +1252,47 @@ void func_800AA544(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800AA698);
+extern u8 *func_8003099C_hA698(s32) asm("func_8003099C");
+extern u8 D_800D9B18_hA698 asm("D_800D9B18");
+extern s16 D_8006B476_hA698 asm("D_8006B476");
+extern void func_800AA380_hA698(void) asm("func_800AA380");
+extern void func_800AA544_hA698(void) asm("func_800AA544");
+extern void func_8003BC80_hA698(s32) asm("func_8003BC80");
+extern u8 D_80043A20_hA698[] asm("D_80043A20");
+#define SetStack_hA698(addr) __asm__ volatile("addu $8, %0, $0" : : "r"(addr) : "$8"); __asm__ volatile("sw $29, 0($8)"); __asm__ volatile("addiu $8, $8, -4" : : : "memory"); __asm__ volatile("addu $29, $8, $0")
+#define ResetStack_hA698() __asm__ volatile("addiu $29, $29, 4"); __asm__ volatile("lw $29, 0($29)" : : : "memory")
+void func_800AA698(void) {
+    u8 *p = func_8003099C_hA698(0);
+    s32 bit;
+    register s32 sp asm("$29");
+
+    D_800D9B18_hA698 = 0;
+    bit = 1;
+    do {
+        if (p[0x2F] & bit) goto found; /* FAKE: a break here would rotate the loop */
+        bit <<= 1;
+    } while (++D_800D9B18_hA698 < 5);
+found:
+    if (sp < 0) {
+        SetStack_hA698(0x1F800380);
+        func_800AA380_hA698();
+        ResetStack_hA698();
+    } else {
+        func_800AA380_hA698();
+    }
+    if (D_8006B476_hA698 == 0) {
+        SetStack_hA698(D_80043A20_hA698);
+    }
+    D_8006B476_hA698++;
+    func_800AA544_hA698();
+    if (--D_8006B476_hA698 == 0) {
+        ResetStack_hA698();
+    }
+    if (D_8006B476_hA698 < 0) {
+        D_8006B476_hA698 = 0;
+    }
+    func_8003BC80_hA698(0);
+}
 
 extern u8 D_8006B3F4;
 extern s32 D_800A125C;

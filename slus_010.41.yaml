@@ -279,6 +279,7 @@ segments:
       - [0x2E574, c, game/unk_8003DD74]  # 8003DD74
       - [0x304F0, c, lib/libapi/a13]  # 8003FCF0
       - [0x30500, c, game/unk_8003FD00]  # 8003FD00
+      - [0x31128, c, game/unk_80040928]  # 80040928  (boundary: first function that uses its rodata)
       - [0x34790, c, game/unk_80043F90]  # 80043F90  compiled at -O0 (frame-pointer code)
       - [0x3A3F0, c, lib/libcd/event]  # 80049BF0
       - [0x3A540, c, lib/libgte/mtx_04]  # 80049D40
@@ -329,6 +330,8 @@ segments:
       - [0x53DE4, .rodata, game/unk_8003CB78]  # 800635E4
       - [0x53EB4, .rodata, game/unk_8003DD74]  # 800636B4
       - [0x53FD0, .rodata, game/unk_8003FD00]  # 800637D0
+      # Every jump table from here to 80063B50 is 8-aligned counted from this address.
+      - [0x53FF4, .rodata, game/unk_80040928]  # 800637F4
       - [0x54350, rodata, rodata_80063B50]
       - [0x543A0, .rodata, game/unk_80051F24]  # 80063BA0
       # ---- data (0x80063CA0-0x8006CE28) ----

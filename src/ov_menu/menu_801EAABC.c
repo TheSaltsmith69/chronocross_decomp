@@ -1,0 +1,412 @@
+#include "common.h"
+
+typedef struct { s16 x, y, w, h; u8 p[0x4088]; } Db_hAABC;
+extern void func_800DC8C8_hAABC(void) asm("func_800DC8C8");
+extern void func_800DC8E8_hAABC(char *, s32) asm("func_800DC8E8");
+extern s32 D_801F3C78_hAABC asm("D_801F3C78");
+extern Db_hAABC D_8007EE88_hAABC[2] asm("D_8007EE88");
+/* Set the memory card screen's message lines for state id. */
+void func_801EAABC(s32 id) {
+    s32 base = 0x20;
+    Db_hAABC *d;
+
+    func_800DC8C8_hAABC();
+    switch (id) {
+    case 0x00:
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9\x83\x66\x81\x5B\x83\x5E\x82\xF0", 0x64); /* メモリーカードにデータを */
+        func_800DC8E8_hAABC("\x83\x5A\x81\x5B\x83\x75\x82\xB5\x82\xDC\x82\xB7\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x65); /* セーブします */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xA9\x82\xE7\x83\x66\x81\x5B\x83\x5E", 0x66); /* メモリーカードからデータ */
+        func_800DC8E8_hAABC("\x82\xF0\x83\x8D\x81\x5B\x83\x68\x82\xB5\x82\xDC\x82\xB7\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x67); /* をロードします */
+        func_800DC8E8_hAABC("\x83\x66\x81\x5B\x83\x5E\x82\xF0\x95\xCA\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B", 0x68); /* データを別のメモリーカー */
+        func_800DC8E8_hAABC("\x83\x68\x82\xC9\x83\x52\x83\x73\x81\x5B\x82\xB5\x82\xDC\x82\xB7\x81\x40\x81\x40\x81\x40\x81\x40", 0x69); /* ドにコピーします */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xA9\x82\xE7\x83\x66\x81\x5B\x83\x5E", 0x6A); /* メモリーカードからデータ */
+        func_800DC8E8_hAABC("\x82\xF0\x8F\xC1\x8B\x8E\x82\xB5\x82\xDC\x82\xB7\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x6B); /* を消去します */
+        /* fall through */
+    case 0x01:
+        func_800DC8E8_hAABC("\x8E\x67\x97\x70\x82\xB7\x82\xE9\x8D\xB7\x8D\x9E\x8C\xFB\x82\xF0\x91\x49\x91\xF0\x82\xB5\x82\xC4", base + 0x20); /* 使用する差込口を選択して */
+        func_800DC8E8_hAABC("\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x21); /* ください */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x81\x40", base + 0x22); /* メモリーカード差込口１ */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x81\x40", base + 0x23); /* メモリーカード差込口２ */
+        break;
+    case 0x02:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xF0", base + 0x20); /* 差込口１のメモリーカードを */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xF0", base + 0x21); /* 差込口２のメモリーカードを */
+        func_800DC8E8_hAABC("\x83\x60\x83\x46\x83\x62\x83\x4E\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7", base + 0x22); /* チェックしています */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x81\x41\x82\x51\x8B\xA4\x82\xC9\x83\x81\x83\x82\x83\x8A\x81\x5B", base + 0x23); /* 差込口１、２共にメモリー */
+        func_800DC8E8_hAABC("\x83\x4A\x81\x5B\x83\x68\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x24); /* カード、 */
+        func_800DC8E8_hAABC("\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x94\xB2\x82\xAB\x8D\xB7\x82\xB5\x8B\x79", base + 0x25); /* コントローラの抜き差し及 */
+        func_800DC8E8_hAABC("\x82\xD1\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x26); /* び、 */
+        func_800DC8E8_hAABC("\x83\x66\x83\x42\x83\x58\x83\x4E\x83\x4A\x83\x6F\x81\x5B\x82\xF0\x8A\x4A\x82\xAF\x82\xC8\x82\xA2", base + 0x27); /* ディスクカバーを開けない */
+        func_800DC8E8_hAABC("\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x28); /* でください */
+        break;
+    case 0x10:
+        func_800DC8E8_hAABC("\x83\x74\x83\x40\x83\x43\x83\x8B\x82\xF0\x91\x49\x91\xF0\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3", base + 0x20); /* ファイルを選択してくださ */
+        func_800DC8E8_hAABC("\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x21); /* い */
+        func_800DC8E8_hAABC("\x91\xBC\x82\xCC\x83\x51\x81\x5B\x83\x80\x82\xCC\x83\x66\x81\x5B\x83\x5E\x82\xC5\x82\xB7\x81\x40", base + 0x22); /* 他のゲームのデータです */
+        func_800DC8E8_hAABC("\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x23); /*  */
+        func_800DC8E8_hAABC("\x82\x85\x82\x8D\x82\x90\x82\x94\x82\x99\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x24); /* ｅｍｐｔｙ */
+        break;
+    case 0x11:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x20); /* 差込口１のメモリーカードに */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x21); /* 差込口２のメモリーカードに */
+        func_800DC8E8_hAABC("\x83\x5A\x81\x5B\x83\x75\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42", base + 0x22); /* セーブしています。 */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x81\x41\x82\x51\x8B\xA4\x82\xC9\x83\x81\x83\x82\x83\x8A\x81\x5B", base + 0x23); /* 差込口１、２共にメモリー */
+        func_800DC8E8_hAABC("\x83\x4A\x81\x5B\x83\x68\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x24); /* カード、 */
+        func_800DC8E8_hAABC("\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x94\xB2\x82\xAB\x8D\xB7\x82\xB5\x8B\x79", base + 0x25); /* コントローラの抜き差し及 */
+        func_800DC8E8_hAABC("\x82\xD1\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x26); /* び、 */
+        func_800DC8E8_hAABC("\x83\x66\x83\x42\x83\x58\x83\x4E\x83\x4A\x83\x6F\x81\x5B\x82\xF0\x8A\x4A\x82\xAF\x82\xC8\x82\xA2", base + 0x27); /* ディスクカバーを開けない */
+        func_800DC8E8_hAABC("\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x28); /* でください */
+        break;
+    case 0x12:
+        func_800DC8E8_hAABC("\x88\xC8\x91\x4F\x82\xCC\x83\x74\x83\x40\x83\x43\x83\x8B\x93\xE0\x97\x65\x82\xCD\x8F\xC1\x82\xA6\x82\xC4", base + 0x20); /* 以前のファイル内容は消えて */
+        func_800DC8E8_hAABC("\x82\xB5\x82\xDC\x82\xA2\x82\xDC\x82\xB7\x82\xAA\x81\x41\x82\xE6\x82\xEB\x82\xB5\x82\xA2\x82\xC5\x82\xB7\x82\xA9\x81\x48", base + 0x21); /* しまいますが、よろしいですか？ */
+        break;
+    case 0x20:
+        func_800DC8E8_hAABC("\x83\x74\x83\x40\x83\x43\x83\x8B\x82\xF0\x91\x49\x91\xF0\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3", base + 0x20); /* ファイルを選択してくださ */
+        func_800DC8E8_hAABC("\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x21); /* い */
+        func_800DC8E8_hAABC("\x91\xBC\x82\xCC\x83\x51\x81\x5B\x83\x80\x82\xCC\x83\x66\x81\x5B\x83\x5E\x82\xC5\x82\xB7\x81\x40", base + 0x22); /* 他のゲームのデータです */
+        func_800DC8E8_hAABC("\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x23); /*  */
+        func_800DC8E8_hAABC("\x83\x66\x81\x5B\x83\x5E\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x81\x42\x81\x40\x81\x40", base + 0x24); /* データがありません。 */
+        func_800DC8E8_hAABC("\x82\xB1\x82\xCC\x83\x66\x81\x5B\x83\x5E\x82\xCD\x81\x41\x8A\xF9\x82\xC9\x8B\xAD\x82\xAD\x82\xC4", base + 0x28); /* このデータは、既に強くて */
+        func_800DC8E8_hAABC("\x83\x52\x83\x93\x83\x65\x83\x42\x83\x6A\x83\x85\x81\x5B\x82\xB3\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42", base + 0x29); /* コンティニューされています。 */
+        func_800DC8E8_hAABC("\x82\xB1\x82\xCC\x83\x66\x81\x5B\x83\x5E\x82\xCD\x81\x41\x83\x52\x83\x93\x83\x76\x83\x8A\x81\x5B", base + 0x2A); /* このデータは、コンプリー */
+        func_800DC8E8_hAABC("\x83\x67\x82\xB3\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42", base + 0x2B); /* トされています。 */
+        break;
+    case 0x21:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xA9", base + 0x20); /* 差込口１のメモリーカードか */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xA9", base + 0x21); /* 差込口２のメモリーカードか */
+        func_800DC8E8_hAABC("\x82\xE7\x83\x8D\x81\x5B\x83\x68\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7", base + 0x22); /* らロードしています */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x81\x41\x82\x51\x8B\xA4\x82\xC9\x83\x81\x83\x82\x83\x8A\x81\x5B", base + 0x23); /* 差込口１、２共にメモリー */
+        func_800DC8E8_hAABC("\x83\x4A\x81\x5B\x83\x68\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x24); /* カード、 */
+        func_800DC8E8_hAABC("\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x94\xB2\x82\xAB\x8D\xB7\x82\xB5\x8B\x79", base + 0x25); /* コントローラの抜き差し及 */
+        func_800DC8E8_hAABC("\x82\xD1\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x26); /* び、 */
+        func_800DC8E8_hAABC("\x83\x66\x83\x42\x83\x58\x83\x4E\x83\x4A\x83\x6F\x81\x5B\x82\xF0\x8A\x4A\x82\xAF\x82\xC8\x82\xA2", base + 0x27); /* ディスクカバーを開けない */
+        func_800DC8E8_hAABC("\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x28); /* でください */
+        break;
+    case 0x30:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCD", base + 0x20); /* 差込口１のメモリーカードは */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCD", base + 0x21); /* 差込口２のメモリーカードは */
+        func_800DC8E8_hAABC("\x83\x74\x83\x48\x81\x5B\x83\x7D\x83\x62\x83\x67\x82\xB3\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB9\x82\xF1\x81\x42", base + 0x22); /* フォーマットされていません。 */
+        func_800DC8E8_hAABC("\x83\x74\x83\x48\x81\x5B\x83\x7D\x83\x62\x83\x67\x82\xB5\x82\xDC\x82\xB7\x82\xA9\x81\x48", base + 0x23); /* フォーマットしますか？ */
+        break;
+    case 0x31:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xF0", base + 0x20); /* 差込口１のメモリーカードを */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xF0", base + 0x21); /* 差込口２のメモリーカードを */
+        func_800DC8E8_hAABC("\x83\x74\x83\x48\x81\x5B\x83\x7D\x83\x62\x83\x67\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7", base + 0x22); /* フォーマットしています */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x81\x41\x82\x51\x8B\xA4\x82\xC9\x83\x81\x83\x82\x83\x8A\x81\x5B", base + 0x23); /* 差込口１、２共にメモリー */
+        func_800DC8E8_hAABC("\x83\x4A\x81\x5B\x83\x68\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x24); /* カード、 */
+        func_800DC8E8_hAABC("\x83\x52\x83\x93\x83\x67\x83\x8D\x81\x5B\x83\x89\x82\xCC\x94\xB2\x82\xAB\x8D\xB7\x82\xB5\x8B\x79", base + 0x25); /* コントローラの抜き差し及 */
+        func_800DC8E8_hAABC("\x82\xD1\x81\x41\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x26); /* び、 */
+        func_800DC8E8_hAABC("\x83\x66\x83\x42\x83\x58\x83\x4E\x83\x4A\x83\x6F\x81\x5B\x82\xF0\x8A\x4A\x82\xAF\x82\xC8\x82\xA2", base + 0x27); /* ディスクカバーを開けない */
+        func_800DC8E8_hAABC("\x82\xC5\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", base + 0x28); /* でください */
+        func_800DC8E8_hAABC("", base + 0x29); /*  */
+        break;
+    case 0x40:
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xC9", base + 0x20); /* メモリーカード差込口１に */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xC9", base + 0x21); /* メモリーカード差込口２に */
+        func_800DC8E8_hAABC("\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xAA", base + 0x22); /* メモリーカードが */
+        func_800DC8E8_hAABC("\x82\xB3\x82\xB3\x82\xC1\x82\xC4\x82\xA2\x82\xDC\x82\xB9\x82\xF1\x81\x42", base + 0x23); /* ささっていません。 */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x41:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
+        func_800DC8E8_hAABC("\x83\x5A\x81\x5B\x83\x75\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", base + 0x22); /* セーブに失敗しました。 */
+        func_800DC8E8_hAABC("\x8D\xC4\x93\x78\x82\xE2\x82\xE8\x82\xC8\x82\xA8\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x42", base + 0x23); /* 再度やりなおしてください。 */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x42:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
+        func_800DC8E8_hAABC("\x83\x8D\x81\x5B\x83\x68\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD\x81\x42", base + 0x22); /* ロードに失敗しました。 */
+        func_800DC8E8_hAABC("\x8D\xC4\x93\x78\x82\xE2\x82\xE8\x82\xC8\x82\xA8\x82\xB5\x82\xC4\x82\xAD\x82\xBE\x82\xB3\x82\xA2\x81\x42", base + 0x23); /* 再度やりなおしてください。 */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x43:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
+        func_800DC8E8_hAABC("\x83\x5A\x81\x5B\x83\x75\x83\x66\x81\x5B\x83\x5E\x82\xAA\x89\xF3\x82\xEA\x82\xC4\x82\xA2\x82\xDC\x82\xB7\x81\x42", base + 0x22); /* セーブデータが壊れています。 */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x50:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x20); /* 差込口１のメモリーカードに */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xC9", base + 0x21); /* 差込口２のメモリーカードに */
+        func_800DC8E8_hAABC("\x83\x5A\x81\x5B\x83\x75\x83\x66\x81\x5B\x83\x5E\x82\xAA\x82\xA0\x82\xE8\x82\xDC\x82\xB9\x82\xF1", base + 0x23); /* セーブデータがありません */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x60:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
+        func_800DC8E8_hAABC("\x83\x74\x83\x48\x81\x5B\x83\x7D\x83\x62\x83\x67\x82\xC9\x8E\xB8\x94\x73\x82\xB5\x82\xDC\x82\xB5\x82\xBD", base + 0x22); /* フォーマットに失敗しました */
+        D_801F3C78_hAABC = 0;
+        break;
+    case 0x70:
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x50\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x20); /* 差込口１のメモリーカードの */
+        func_800DC8E8_hAABC("\x8D\xB7\x8D\x9E\x8C\xFB\x82\x51\x82\xCC\x83\x81\x83\x82\x83\x8A\x81\x5B\x83\x4A\x81\x5B\x83\x68\x82\xCC", base + 0x21); /* 差込口２のメモリーカードの */
+        func_800DC8E8_hAABC("\x8B\xF3\x82\xAB\x83\x75\x83\x8D\x83\x62\x83\x4E\x82\xAA\x95\x73\x91\xAB\x82\xB5\x82\xC4\x82\xA2\x82\xDC\x82\xB7", base + 0x22); /* 空きブロックが不足しています */
+        D_801F3C78_hAABC = 0;
+        break;
+    }
+    D_8007EE88_hAABC->x = 0;
+    D_8007EE88_hAABC->y = 0;
+    D_8007EE88_hAABC->w = 0x280;
+    D_8007EE88_hAABC->h = 0x1C0;
+    d = &D_8007EE88_hAABC[1];
+    d->x = 0;
+    d->y = 0;
+    d->w = 0x280;
+    d->h = 0x1C0;
+}
+
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; u32 term; } LF4_B080;
+typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0, x1, y1; } LF2_B080;
+extern u8 *D_1F800014_hmB080 asm("D_1F800014"); void AddPrim_hmB080(void *, void *) asm("AddPrim");
+void func_801EB080(s32 bx, s32 by, s32 k, void *ot) { LF4_B080 *p; LF2_B080 *q; s32 x = bx + k * 34 + 8; s32 y = by + 0xE; if (k >= 8) { x = bx + (k - 8) * 34 + 8; y = by + 0x30; } p = (LF4_B080 *)D_1F800014_hmB080; D_1F800014_hmB080 = (u8 *)(p + 1); ((u8 *)p)[3] = 6; p->code = 0x4C; p->term = 0x55555555; p->x0 = x - 1; p->y0 = y - 1; p->x1 = x + 0x20; p->y1 = y - 1; p->x2 = x + 0x20; p->y2 = y + 0x20; p->x3 = x - 1; p->y3 = y + 0x20; p->r0 = 0xFF; p->g0 = 0xFF; p->b0 = 0xFF; AddPrim_hmB080(ot, p); q = (LF2_B080 *)D_1F800014_hmB080; D_1F800014_hmB080 = (u8 *)(q + 1); ((u8 *)q)[3] = 3; q->code = 0x40; q->x0 = x - 1; q->y0 = y + 0x20; q->x1 = x - 1; q->y1 = y - 1; q->r0 = 0xFF; q->g0 = 0xFF; q->b0 = 0xFF; AddPrim_hmB080(ot, q); }
+
+extern s32 D_801F4B98_hmB1B8[][2] asm("D_801F4B98"); extern s32 D_801F3CB0_hmB1B8 asm("D_801F3CB0"); extern char D_801F46D0_hmB1B8[][2][0x28] asm("D_801F46D0"); char *strstr_hmB1B8(char *, char *) asm("strstr");
+s32 func_801EB1B8(s32 a0) { return strstr_hmB1B8(D_801F46D0_hmB1B8[D_801F4B98_hmB1B8[a0][D_801F3CB0_hmB1B8]][D_801F3CB0_hmB1B8], "USCHRO") != 0; }
+
+extern s32 D_801F46C8_hB224[] asm("D_801F46C8");
+extern s32 D_801F3CB0_hB224 asm("D_801F3CB0");
+extern s32 D_801F4B98_hB224[][2] asm("D_801F4B98");
+extern char D_801F46D0_hB224[][2][40] asm("D_801F46D0");
+extern char D_801F427C_hB224[] asm("D_801F427C");
+extern s32 func_801EB1B8_hB224(s32) asm("func_801EB1B8");
+extern u32 strtoul_hB224(char *, char **, s32) asm("strtoul");
+/* First save slot number (0-14) not used by a file on the card, or -1. */
+s32 func_801EB224(void) {
+    s32 use[0xF];
+    s32 i;
+
+    for (i = 0xE; i >= 0; i--) {
+        use[i] = 0;
+    }
+    for (i = 0; i < D_801F46C8_hB224[D_801F3CB0_hB224]; i++) {
+        if (func_801EB1B8_hB224(i) != 0) {
+            use[strtoul_hB224(&D_801F46D0_hB224[D_801F4B98_hB224[i][D_801F3CB0_hB224]][D_801F3CB0_hB224][0x12], (char **)D_801F427C_hB224, 0)] = 1;
+        }
+    }
+    for (i = 0; i < 0xF; i++) {
+        if (use[i] == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+typedef struct { u8 p[0x12]; char s[0x16]; } Fe_hB36C;
+extern s32 D_801F46C8_hB36C[] asm("D_801F46C8");
+extern s32 D_801F3CB0_hB36C asm("D_801F3CB0");
+extern s32 func_801EB1B8_hB36C(s32) asm("func_801EB1B8");
+extern void func_801D926C_hB36C(s32, s32, s32, s32, s32) asm("func_801D926C");
+extern char *D_801F427C_hB36C asm("D_801F427C");
+extern s32 D_801F4B98_hB36C[][2] asm("D_801F4B98");
+extern Fe_hB36C D_801F46D0_hB36C[][2] asm("D_801F46D0");
+extern u32 strtoul_hB36C(char *, char **, s32) asm("strtoul");
+extern void func_801EB080_hB36C(s32, s32, s32, s32) asm("func_801EB080");
+void func_801EB36C(s32 x, s32 y, s32 z, s32 w) {
+    s32 i, c, dy, col;
+
+    for (i = 0; i < D_801F46C8_hB36C[D_801F3CB0_hB36C]; i++) {
+        c = i;
+        dy = 0;
+        col = 0x404040;
+        if (i >= 8) {
+            c = i - 8;
+            dy = 0x22;
+        }
+        if (i == z) {
+            col = 0x808080;
+        }
+        if (func_801EB1B8_hB36C(i) == 0) {
+            s32 e = dy + 0xE;
+
+            func_801D926C_hB36C(x + c * 34 + 8, y + e, 0, w, col);
+        } else {
+            s32 e = dy + 0xE;
+
+            func_801D926C_hB36C(x + c * 34 + 8, y + e, strtoul_hB36C(D_801F46D0_hB36C[D_801F4B98_hB36C[i][D_801F3CB0_hB36C]][D_801F3CB0_hB36C].s, &D_801F427C_hB36C, 0) + 1, w, col);
+        }
+    }
+    func_801EB080_hB36C(x, y, z, w);
+}
+
+INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EB530);
+
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EAABC", D_801F2D04);
+
+INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EB7C0);
+
+typedef struct { s32 w0, w4; } Pr_hBD44;
+extern s32 D_801F3C88_hBD44 asm("D_801F3C88");
+extern s32 D_801F4474_hBD44 asm("D_801F4474");
+extern s32 D_801F3C84_hBD44 asm("D_801F3C84");
+extern Pr_hBD44 D_801F4490_hBD44[] asm("D_801F4490");
+extern s32 D_801F4480_hBD44 asm("D_801F4480");
+extern s32 D_801F4484_hBD44 asm("D_801F4484");
+extern s32 D_801F4488_hBD44 asm("D_801F4488");
+extern s32 D_801F4478_hBD44 asm("D_801F4478");
+extern s32 func_80044DD4_hBD44() asm("func_80044DD4");
+extern void func_800458F4_hBD44() asm("func_800458F4");
+extern void func_8004582C_hBD44(s32) asm("func_8004582C");
+extern void func_80046698_hBD44(Pr_hBD44 *, s32) asm("func_80046698");
+void func_801EBD44(s32 a, s32 b, s32 c) {
+    if (D_801F3C88_hBD44 != 0) {
+        if (func_80044DD4_hBD44() != 0) {
+            if (D_801F4474_hBD44 == 0) {
+                func_800458F4_hBD44();
+                D_801F4474_hBD44 = 1;
+            }
+        } else {
+            D_801F3C84_hBD44 = 0;
+            D_801F3C88_hBD44 = 0;
+            D_801F4474_hBD44 = 0;
+            func_8004582C_hBD44(5);
+            if (a != 0xFF) {
+                D_801F4490_hBD44[0].w0 = a + 0x736;
+                D_801F4490_hBD44[0].w4 = D_801F4480_hBD44;
+                D_801F3C84_hBD44++;
+            }
+            if (b != 0xFF) {
+                D_801F4490_hBD44[1].w0 = b + 0x736;
+                D_801F4490_hBD44[1].w4 = D_801F4484_hBD44;
+                D_801F3C84_hBD44++;
+            }
+            if (c != 0xFF) {
+                D_801F4490_hBD44[2].w0 = c + 0x736;
+                D_801F4490_hBD44[2].w4 = D_801F4488_hBD44;
+                D_801F3C84_hBD44++;
+            }
+            D_801F4478_hBD44 = D_801F3C84_hBD44;
+            D_801F4490_hBD44[D_801F3C84_hBD44].w4 = 0;
+            func_80046698_hBD44(D_801F4490_hBD44, 0);
+        }
+    }
+}
+
+extern u8 D_801F44B0_hBE98[] asm("D_801F44B0");
+extern s32 D_801F3C84_hBE98 asm("D_801F3C84");
+extern s32 D_801F4474_hBE98 asm("D_801F4474");
+extern s32 D_801F3C7C_hBE98 asm("D_801F3C7C");
+extern s32 D_801F4480_hBE98[] asm("D_801F4480");
+extern void func_801EBD44_hBE98(u8, u8, u8) asm("func_801EBD44");
+extern s32 func_80044DD4_hBE98() asm("func_80044DD4");
+extern void func_800DC7EC_hBE98(s32, s32, s32, s32, s32) asm("func_800DC7EC");
+/* Upload one waiting page per call; 0 once none are left. */
+s32 func_801EBE98(void) {
+    func_801EBD44_hBE98(D_801F44B0_hBE98[0], D_801F44B0_hBE98[1], D_801F44B0_hBE98[2]);
+    if (D_801F3C84_hBE98 == 0) {
+        return 0;
+    }
+    if (D_801F4474_hBE98 == 0 && func_80044DD4_hBE98() == 0 && D_801F3C7C_hBE98 >= 2) {
+        func_800DC7EC_hBE98(D_801F4480_hBE98[D_801F3C84_hBE98 - 1], 0, D_801F3C84_hBE98 + 0x1C0, 0x2C0, (D_801F3C84_hBE98 - 1) << 6);
+        D_801F3C84_hBE98--;
+    }
+    return 1;
+}
+
+INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EBF68);
+
+extern u16 D_8007E9EE_hC158 asm("D_8007E9EE");
+extern void func_801D9220_hC158(s32) asm("func_801D9220");
+extern s32 D_801F3C68_hC158 asm("D_801F3C68");
+extern s32 D_801F3C7C_hC158 asm("D_801F3C7C");
+extern s32 D_801F3C88_hC158 asm("D_801F3C88");
+void func_801EC158(void) {
+    if (D_8007E9EE_hC158 & 0x8000) {
+        func_801D9220_hC158(1);
+        D_801F3C68_hC158--;
+        if (D_801F3C68_hC158 < 0) {
+            D_801F3C68_hC158 = 0xE;
+        }
+        D_801F3C7C_hC158 = 0;
+        D_801F3C88_hC158 = 1;
+    }
+    if (D_8007E9EE_hC158 & 0x2000) {
+        func_801D9220_hC158(1);
+        D_801F3C68_hC158++;
+        if (D_801F3C68_hC158 >= 0xF) {
+            D_801F3C68_hC158 = 0;
+        }
+        D_801F3C7C_hC158 = 0;
+        D_801F3C88_hC158 = 1;
+    }
+    if (D_8007E9EE_hC158 & 0x4000) {
+        func_801D9220_hC158(1);
+        if (D_801F3C68_hC158 < 7) {
+            D_801F3C68_hC158 += 8;
+        } else if (D_801F3C68_hC158 >= 8) {
+            D_801F3C68_hC158 -= 8;
+        }
+        D_801F3C7C_hC158 = 0;
+        D_801F3C88_hC158 = 1;
+    }
+    if (D_8007E9EE_hC158 & 0x1000) {
+        func_801D9220_hC158(1);
+        if (D_801F3C68_hC158 < 7) {
+            D_801F3C68_hC158 += 8;
+        } else if (D_801F3C68_hC158 >= 8) {
+            D_801F3C68_hC158 -= 8;
+        }
+        D_801F3C7C_hC158 = 0;
+        D_801F3C88_hC158 = 1;
+    }
+}
+
+INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EC2D0);
+
+extern s32 D_801F44C0_b37 asm("D_801F44C0");
+extern s32 D_801F44C4_b37 asm("D_801F44C4");
+extern s32 D_801F44C8_b37 asm("D_801F44C8");
+
+void func_801EE910(s32 arg0) {
+    D_801F44C0_b37 = arg0;
+    D_801F44C4_b37 = arg0 + 4;
+    D_801F44C8_b37 = 0;
+}
+
+extern s32 *D_801F44C0_b38 asm("D_801F44C0");
+extern s32 D_801F44C8_b38 asm("D_801F44C8");
+
+void func_801EE930(void) {
+    *D_801F44C0_b38 = D_801F44C8_b38;
+    D_801F44C8_b38 = 0;
+}
+
+INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EE950);
+
+extern u8 *D_801F44C4_hmE9EC asm("D_801F44C4"); extern u32 D_801F44C8_hmE9EC asm("D_801F44C8"); extern u8 D_801F3D28_hmE9EC[] asm("D_801F3D28");
+void func_801EE9EC(s32 v, s32 n) { while (n > 0) { u8 *p = D_801F44C4_hmE9EC; u32 pos = D_801F44C8_hmE9EC; s32 sh = pos & 7; u8 *m = &D_801F3D28_hmE9EC[sh]; s32 k = 8 - sh; p += pos >> 3; n -= k; *p = (*p & *m) | (v << sh); if (n < 0) k += n; v >>= k; D_801F44C8_hmE9EC += k; } }
+
+/* twin of func_800DC308 */
+extern s32 D_801F44D0;
+void func_801EEA68(void) {
+    D_801F44D0 = 1;
+}
+
+/* twin of func_800DC308 */
+extern s32 D_801F44D4;
+void func_801EEA78(void) {
+    D_801F44D4 = 1;
+}
+
+/* twin of func_800DC308 */
+extern s32 D_801F44DC;
+void func_801EEA88(void) {
+    D_801F44DC = 1;
+}
+
+/* twin of func_800DC308 */
+extern s32 D_801F44D8;
+void func_801EEA98(void) {
+    D_801F44D8 = 1;
+}
+
+extern s32 D_801F44D0_hmEAA8[] asm("D_801F44D0");
+s32 func_801EEAA8(void) { s32 i; for (i = 0; i < 4; i++) { if (D_801F44D0_hmEAA8[i] == 1) { D_801F44D0_hmEAA8[i] = 0; return i; } } return -1; }
+
+extern s32 D_801F3D30_hmEAE8 asm("D_801F3D30"); extern s32 D_801F44D0_hmEAE8[] asm("D_801F44D0"); s32 UnDeliverEvent_hmEAE8(u32, s32) asm("UnDeliverEvent");
+void func_801EEAE8(void) { s32 i; D_801F3D30_hmEAE8 = 0; for (i = 3; i >= 0; i--) D_801F44D0_hmEAE8[i] = 0; UnDeliverEvent_hmEAE8(0xF4000001, 4); UnDeliverEvent_hmEAE8(0xF4000001, 0x8000); UnDeliverEvent_hmEAE8(0xF4000001, 0x100); UnDeliverEvent_hmEAE8(0xF4000001, 0x2000); }
+
+extern s32 D_801F4B80_hmEB68 asm("D_801F4B80"); extern s32 D_801F4B84_hmEB68 asm("D_801F4B84"); extern s32 D_801F4B88_hmEB68 asm("D_801F4B88"); extern s32 D_801F4B8C_hmEB68 asm("D_801F4B8C"); s32 TestEvent_hmEB68(s32) asm("TestEvent");
+s32 func_801EEB68(void) { while (1) { if (TestEvent_hmEB68(D_801F4B80_hmEB68) == 1) return 0; if (TestEvent_hmEB68(D_801F4B84_hmEB68) == 1) return 1; if (TestEvent_hmEB68(D_801F4B88_hmEB68) == 1) return 2; if (TestEvent_hmEB68(D_801F4B8C_hmEB68) == 1) return 3; } }

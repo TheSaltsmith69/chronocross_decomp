@@ -160,7 +160,7 @@ File size is roughly `(next_lba - lba) * 2048`.
 
 ## What this means for the decomp
 
-1. `func_80042B20` in `unk_8003FD00` should become a data/bss buffer, not code.
+1. `func_80042B20` in `unk_80040928` should become a data/bss buffer, not code.
 2. Two (likely more) overlays can be added as splat segments with their own
    vram: field engine (file 3) and battle (file 5) share 0x800A3308, and the
    menu (file 39) sits at 0x801D2800. That's ~1,900 more functions than the

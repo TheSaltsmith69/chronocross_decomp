@@ -1347,7 +1347,69 @@ void func_80090E44(u8 *obj) {
     (*(void (**)(void))(obj + 0x58))();
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80090E6C);
+typedef struct { u32 w; s32 p; } En_h0E6C;
+typedef struct { s32 *w0; u8 p[0x16]; u16 h1A; } Md_h0E6C;
+extern u8 *D_1F800014_h0E6C asm("D_1F800014");
+extern u8 *D_1F80000C_h0E6C asm("D_1F80000C");
+extern void func_8009107C_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_8009107C");
+extern void func_80091590_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_80091590");
+extern void func_80091B40_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_80091B40");
+extern void func_800920D4_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_800920D4");
+extern void func_800912F4_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_800912F4");
+extern void func_8009185C_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_8009185C");
+extern void func_80091DF0_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_80091DF0");
+extern void func_80092404_h0E6C(Md_h0E6C *, En_h0E6C *, s32 *) asm("func_80092404");
+/* Draw a model: each entry is a primitive type and a count. */
+void func_80090E6C(Md_h0E6C *m, s32 *ot) {
+    En_h0E6C *e;
+    s32 n;
+    s32 k;
+
+    if (m->h1A & 1) {
+        return;
+    }
+    e = (En_h0E6C *)m->w0;
+    n = *(s32 *)e;
+    e = (En_h0E6C *)((s32 *)e + 1);
+    while (--n != -1) {
+        k = (s32)e->w >> 16;
+        switch (e->w & 0x3C) {
+        case 0x20:
+            if (D_1F800014_h0E6C + k * 28 < D_1F80000C_h0E6C) {
+                func_8009107C_h0E6C(m, e, ot);
+            }
+            break;
+        case 0x30:
+            if (D_1F800014_h0E6C + k * 36 < D_1F80000C_h0E6C) {
+                func_80091590_h0E6C(m, e, ot);
+            }
+            break;
+        case 0x28:
+            if (D_1F800014_h0E6C + k * 32 < D_1F80000C_h0E6C) {
+                func_80091B40_h0E6C(m, e, ot);
+            }
+            break;
+        case 0x38:
+            if (D_1F800014_h0E6C + k * 44 < D_1F80000C_h0E6C) {
+                func_800920D4_h0E6C(m, e, ot);
+            }
+            break;
+        case 0x24:
+            func_800912F4_h0E6C(m, e, ot);
+            break;
+        case 0x34:
+            func_8009185C_h0E6C(m, e, ot);
+            break;
+        case 0x2c:
+            func_80091DF0_h0E6C(m, e, ot);
+            break;
+        case 0x3c:
+            func_80092404_h0E6C(m, e, ot);
+            break;
+        }
+        e++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009107C);
 
@@ -1365,7 +1427,69 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800920D4);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092404);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092754);
+typedef struct { u32 w; s32 p; } En_h2754;
+typedef struct { s32 *w0; u8 p[0x16]; u16 h1A; } Md_h2754;
+extern u8 *D_1F800014_h2754 asm("D_1F800014");
+extern u8 *D_1F80000C_h2754 asm("D_1F80000C");
+extern void func_80092964_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80092964");
+extern void func_80093470_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80093470");
+extern void func_80092E9C_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80092E9C");
+extern void func_80093A24_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80093A24");
+extern void func_80092BE4_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80092BE4");
+extern void func_80093170_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80093170");
+extern void func_80093728_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80093728");
+extern void func_80093DA0_h2754(Md_h2754 *, En_h2754 *, s32 *) asm("func_80093DA0");
+/* Draw a model: each entry is a primitive type and a count. */
+void func_80092754(Md_h2754 *m, s32 *ot) {
+    En_h2754 *e;
+    s32 n;
+    s32 k;
+
+    if (m->h1A & 1) {
+        return;
+    }
+    e = (En_h2754 *)m->w0;
+    n = *(s32 *)e;
+    e = (En_h2754 *)((s32 *)e + 1);
+    while (--n != -1) {
+        k = (s32)e->w >> 16;
+        switch (e->w & 0x3C) {
+        case 0x20:
+            if (D_1F800014_h2754 + k * 28 < D_1F80000C_h2754) {
+                func_80092964_h2754(m, e, ot);
+            }
+            break;
+        case 0x28:
+            if (D_1F800014_h2754 + k * 32 < D_1F80000C_h2754) {
+                func_80093470_h2754(m, e, ot);
+            }
+            break;
+        case 0x30:
+            if (D_1F800014_h2754 + k * 36 < D_1F80000C_h2754) {
+                func_80092E9C_h2754(m, e, ot);
+            }
+            break;
+        case 0x38:
+            if (D_1F800014_h2754 + k * 44 < D_1F80000C_h2754) {
+                func_80093A24_h2754(m, e, ot);
+            }
+            break;
+        case 0x24:
+            func_80092BE4_h2754(m, e, ot);
+            break;
+        case 0x34:
+            func_80093170_h2754(m, e, ot);
+            break;
+        case 0x2c:
+            func_80093728_h2754(m, e, ot);
+            break;
+        case 0x3c:
+            func_80093DA0_h2754(m, e, ot);
+            break;
+        }
+        e++;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092964);
 
@@ -3403,7 +3527,107 @@ void func_800980AC(u8 *arg0, u8 *arg1)
     *(s16 *)(arg1 + 4) = -func_80027684_b0(v[0], v[1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009813C);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h813C;
+typedef struct { s32 x, y, z, w; } V4_h813C;
+typedef struct { s16 x, y, z, w; } S4_h813C;
+typedef struct { u8 p[0xA]; s16 hA, hC, hE; u32 b0 : 1; u32 b1 : 1; u32 b2 : 1; } Bn_h813C;
+typedef struct { s32 w0; Mt_h813C m4; u8 p[0x40]; Bn_h813C *w64; s32 w68; } Pt_h813C;
+typedef struct { u8 p[0x78]; u16 h78; u8 p1[0x32]; s16 hAC, hAE, hB0; u8 p2[2]; Pt_h813C *wB4; u8 p3[0x10C]; V4_h813C v1C4, v1D4; } Ob_h813C;
+extern void func_80097C9C_h813C(Ob_h813C *, s32, Mt_h813C *) asm("func_80097C9C");
+extern void func_8009789C_h813C(Ob_h813C *, s32, V4_h813C *) asm("func_8009789C");
+extern void VectorNormal_h813C(V4_h813C *, V4_h813C *) asm("VectorNormal");
+extern void ScaleMatrix_h813C(Mt_h813C *, V4_h813C *) asm("ScaleMatrix");
+extern void TransposeMatrix_h813C(Mt_h813C *, Mt_h813C *) asm("TransposeMatrix");
+extern void ApplyMatrixLV_h813C(Mt_h813C *, V4_h813C *, V4_h813C *) asm("ApplyMatrixLV");
+extern void func_800980AC_h813C(V4_h813C *, S4_h813C *) asm("func_800980AC");
+extern void LoadAverage12_h813C(V4_h813C *, V4_h813C *, s32, s32, V4_h813C *) asm("LoadAverage12");
+extern void RotMatrix_h813C(S4_h813C *, Mt_h813C *) asm("RotMatrix");
+extern void func_80097B98_h813C(Ob_h813C *, s32, Mt_h813C *) asm("func_80097B98");
+extern void MulMatrix_h813C(Mt_h813C *, Mt_h813C *) asm("MulMatrix");
+extern s16 D_1F800010_h813C asm("D_1F800010");
+#define ABS_h813C(n) ((n) < 0 ? -(n) : (n))
+/* Let bone i swing after the model's movement. */
+void func_8009813C(Ob_h813C *o, s32 unused, s32 i) {
+    Mt_h813C m, r;
+    V4_h813C d, v, u;
+    S4_h813C a, b;
+    s32 k = o->h78;
+    s32 lo, hi, n;
+
+    func_80097C9C_h813C(o, i, &m);
+    func_8009789C_h813C(o, 1, &u);
+    u.x -= o->v1C4.x;
+    u.y -= o->v1C4.y;
+    u.z -= o->v1C4.z;
+    VectorNormal_h813C(&u, &u);
+    d.x = 0x1000000 / o->hAC;
+    d.y = 0x1000000 / o->hAE;
+    d.z = 0x1000000 / o->hB0;
+    ScaleMatrix_h813C(&m, &d);
+    TransposeMatrix_h813C(&m, &r);
+    ApplyMatrixLV_h813C(&r, &u, &v);
+    VectorNormal_h813C(&v, &v);
+    func_800980AC_h813C(&v, &b);
+    func_800980AC_h813C(&o->v1D4, &a);
+    if (b.z < a.z) {
+        lo = b.z;
+        hi = a.z;
+    } else {
+        lo = a.z;
+        hi = b.z;
+    }
+    if (lo < -0x180) {
+        lo = -0x180;
+    }
+    if (hi > 0x200) {
+        hi = 0x200;
+    }
+    n = D_1F800010_h813C;
+    u = o->v1D4;
+    d = v;
+    for (; n != 0; n--) {
+        v = d;
+        LoadAverage12_h813C(&o->v1D4, &v, k, 0x1000 - k, &v);
+        VectorNormal_h813C(&v, &v);
+        func_800980AC_h813C(&v, &a);
+        if (a.x > 0x200) {
+            a.x = 0x200;
+        } else if (a.x < -0x200) {
+            a.x = -0x200;
+        }
+        if (a.z > hi) {
+            a.z = hi;
+        } else if (a.z < lo) {
+            a.z = lo;
+        }
+        RotMatrix_h813C(&a, &r);
+        v.x = 0;
+        v.y = 0x1000;
+        v.z = 0;
+        ApplyMatrixLV_h813C(&r, &v, &v);
+        VectorNormal_h813C(&v, &v);
+        o->v1D4 = v;
+    }
+    r.t[0] = o->wB4[i].w64->hA;
+    r.t[1] = o->wB4[i].w64->hC;
+    r.t[2] = o->wB4[i].w64->hE;
+    func_80097B98_h813C(o, i, &m);
+    MulMatrix_h813C(&r, &m);
+    o->wB4[i].m4 = r;
+    d.x = v.x - u.x;
+    d.y = v.y - u.y;
+    d.z = v.z - u.z;
+    if (ABS_h813C(d.x) < 0x40 && ABS_h813C(d.z) < 0x40) {
+        o->wB4[i].w64->b1 = 0;
+        if (o->wB4[i].w64->b2) {
+            o->wB4[i].w64->b2 = 0;
+            o->wB4[i].w64->b0 = 0;
+            o->wB4[i].w68 = 0;
+        }
+    } else {
+        o->wB4[i].w64->b1 = 1;
+    }
+}
 
 void func_8009868C(void) {
 }
@@ -6041,7 +6265,67 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F3D0);
 
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F72C);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009FAC0);
+typedef struct { u32 w; s32 p; } En_hFAC0;
+typedef struct { s32 *w0; u8 p[0x16]; u16 h1A; } Md_hFAC0;
+extern u8 *D_1F800014_hFAC0 asm("D_1F800014");
+extern u8 *D_1F80000C_hFAC0 asm("D_1F80000C");
+extern s32 D_800A3300_hFAC0 asm("D_800A3300");
+extern void func_8009FCE4_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_8009FCE4");
+extern void func_800A0434_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_800A0434");
+extern void func_8009FF34_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_8009FF34");
+extern void func_800A076C_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_800A076C");
+extern void func_800A01AC_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_800A01AC");
+extern void func_800A0AD8_hFAC0(Md_hFAC0 *, En_hFAC0 *, s32 *) asm("func_800A0AD8");
+/* Draw a model: each entry is a primitive type and a count. */
+void func_8009FAC0(Md_hFAC0 *m, s32 *ot) {
+    En_hFAC0 *e;
+    s32 n;
+    u32 k;
+
+    D_800A3300_hFAC0 = 0;
+    if (m->h1A & 1) {
+        return;
+    }
+    e = (En_hFAC0 *)m->w0;
+    n = *(s32 *)e;
+    e = (En_hFAC0 *)((s32 *)e + 1);
+    while (--n != -1) {
+        k = e->w >> 16;
+        switch (e->w & 0x3C) {
+        case 0x20:
+            if (D_1F800014_hFAC0 + k * 20 < D_1F80000C_hFAC0) {
+                func_8009FCE4_hFAC0(m, e, ot);
+            }
+            break;
+        case 0x28:
+            if (D_1F800014_hFAC0 + k * 24 < D_1F80000C_hFAC0) {
+                func_800A0434_hFAC0(m, e, ot);
+            }
+            break;
+        case 0x24:
+            if (D_1F800014_hFAC0 + k * 32 < D_1F80000C_hFAC0) {
+                func_8009FF34_hFAC0(m, e, ot);
+            }
+            break;
+        case 0x2c:
+            if (D_1F800014_hFAC0 + k * 40 < D_1F80000C_hFAC0) {
+                func_800A076C_hFAC0(m, e, ot);
+            }
+            break;
+        case 0x34:
+            if (D_1F800014_hFAC0 + k * 40 < D_1F80000C_hFAC0) {
+                func_800A01AC_hFAC0(m, e, ot);
+            }
+            break;
+        case 0x3c:
+            if (D_1F800014_hFAC0 + k * 52 < D_1F80000C_hFAC0) {
+                func_800A0AD8_hFAC0(m, e, ot);
+            }
+            break;
+        }
+        e++;
+    }
+}
 
 #define gte_ldv3_hFCE4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_rtpt_hFCE4() __asm__ volatile ("nop; nop; rtpt")

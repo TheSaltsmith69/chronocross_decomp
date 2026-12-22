@@ -224,3 +224,39 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Two jump tables in one function with a zero word between them: `__asm__(".section .rodata\n.word 0\n.section .text");`
   between the two switches (marked FAKE). Look at the end of each table in the asm file: a trailing `.word 0` is padding
   that is needed, no trailing word means none. After the function it is `const s32 jtbl_X_pad = 0;`.
+
+## Round 12
+
+- **Constants that stop being hoisted late in a long loop.** Each move out of a loop lowers gcc's limit by 3, so the
+  last constants may stay inside and take saved registers. Look at the `not desirable` lines in the `-dL` dump. Either
+  compute loop values before the loop, or keep a constant in one function-level variable: `s32 tp = 0xAE, cl = 0x7F50;`
+  used for every sprite took func_801E8110@ov_menu from 73 different instructions to 7.
+- One pointer variable for all packets of a function and one variable per packet give very different registers. Try
+  both, and every split in between, before touching single statements (func_801E8110).
+- The step of a counter can be in the middle of the body: `q->x0 = x + m * 64; m++; q->x1 = x + m * 64;` gives
+  `sh s3; move s3,s1; sh s3` (func_801E8110).
+- Order of two instructions that no source order changes: read `ready list` in the `-dS -dR` dump. When the priorities
+  are equal the later one in the source wins the later place. For an argument copy, `register T *r __asm__("$4") = q;`
+  (marked FAKE) moves it up.
+- `y = i * 24 + K` in its own variable per loop, not shared between loops, keeps the steps apart. The order in
+  `for (...; p++, y += 0x18, i++)` is the order of the additions (func_801DCC20@ov_menu).
+- Block-local variables per use (`s32 no`, `s32 id` in each block) instead of one shared `id` (func_801E75D8@ov_menu).
+  One pointer shared by two loops keeps the same register (func_801F0000@ov_result).
+- `({ T *t = BASE; t + i; })[0].f`, `(BASE + i)->f` and `BASE[i].f` differ in the operand order of the address add
+  (func_800CAC98@ov_battle).
+- Straight-line drawing code: write every coordinate as a plain expression (`x + w / 2`, `y + h + 8`), without
+  temporaries (func_800C333C@ov_battle).
+- An inline helper with a `u16` local and a `u8` result keeps an extra `andi 0xff` on one branch (func_800C92F0@ov_battle).
+- Bodies written once per branch and merged later by gcc make a loop longer, so fewer constants leave it
+  (func_80040928, func_800C92F0).
+- Three neighbours as separate scalars (`asm("D_801F4054+2")` for the middle one) give a `lui` per access instead of a
+  shared base (func_801D3174@ov_menu).
+- Real `double` operators: alias them with `.set __floatsidf, func_...`, and convert each int into its own `double`
+  first. `double min = 0.0;` as a variable for clamps.
+- A loop that starts with `if (x) break;` gets rotated; `goto found;` prevents that.
+- `switch ((EnumType)ev)` with duplicated bodies tests ==1, ==0, ==2, ==3 without `slti`.
+- Unaligned block copies are assignments of `struct { u8 b[N]; }`. Local arrays with initialisers give `lwl/lwr` copies.
+- `a = b = c = 0` stores the last target first and loads the addresses from first to last.
+- Stack switches in inline asm: one `__asm__` per instruction, with `"memory"` on the last ones (func_801DD30C@ov_menu).
+- A string that is in the function's own `.rodata` in the asm file must be a literal in the C. An `extern` matches in
+  the tester and then fails to link (func_801DD30C).

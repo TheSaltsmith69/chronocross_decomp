@@ -38,7 +38,7 @@ $(O0_SRCS:%.c=$(BUILD)/%.o): CFLAGS := -quiet -O0 -G0 -mips1 -mcpu=3000 -mgas -m
 # (no break 7 after div); unk_800191D4 and the sound objects have them.
 NODIV_SRCS := src/game/main.c src/game/unk_8002B070.c \
               src/game/unk_8002FE30.c src/game/unk_8003CB78.c src/game/unk_8003DD74.c \
-              src/game/unk_8003FD00.c
+              src/game/unk_8003FD00.c src/game/unk_80040928.c
 $(NODIV_SRCS:%.c=$(BUILD)/%.o): MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
 # The field overlay has no divide-by-zero checks either.
 $(BUILD)/src/ov_%.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
@@ -81,8 +81,10 @@ $(RESULT_MATH:%=$(BUILD)/src/ov_result/%.o): FIXALIGN := $(PYTHON) tools/aspsx_d
 $(RESULT_MATH_CDK:%=$(BUILD)/src/ov_result/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 # Jump tables here are 8-aligned relative to an object start at 4 mod 8,
 # so gcc's own .align 3 is kept.
+MENU_OBJS := menu_801D2804 menu_801EAABC menu_801EEC00
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
-$(BUILD)/src/ov_menu/menu_801D2804.o: FIXALIGN := cat
+$(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
+$(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
 # maspsx misses one mult hazard nop here (mflo, unrelated load, mult).
 $(BUILD)/src/ov_eff_46black/46black_801C5E04.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
 # lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
