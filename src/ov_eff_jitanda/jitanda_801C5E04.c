@@ -358,7 +358,27 @@ void func_801C6B58(Vec_h3 *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C6EA0);
+typedef struct { u8 p[8]; s16 h8, hA; } Tk_h6EA0;
+extern s16 D_801C85D4_h6EA0 asm("D_801C85D4");
+extern s16 D_801C85D6_h6EA0 asm("D_801C85D6");
+extern s32 D_801C858C_h6EA0 asm("D_801C858C");
+extern s32 D_801C85E4_h6EA0[][21][21] asm("D_801C85E4");
+/* Fill a square of the height map around the hit point. */
+void func_801C6EA0(Tk_h6EA0 *a) {
+    Tk_h6EA0 *t = a;
+    s32 n = t->hA;
+    s32 i, j, x, y;
+
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++) {
+            y = D_801C85D4_h6EA0 + i - n / 2;
+            x = D_801C85D6_h6EA0 + j - n / 2;
+            if (y > 0 && y < 0x14 && x > 0 && x < 0x14) {
+                D_801C85E4_h6EA0[D_801C858C_h6EA0][y][x] = t->h8;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_jitanda/nonmatchings/jitanda_801C5E04", func_801C6F78);
 

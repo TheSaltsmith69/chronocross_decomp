@@ -476,7 +476,34 @@ void func_801D4B58(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     AddPrim_h4B58(D_8007EE0C_h4B58 + 0x14, m);
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4CC4);
+extern u8 D_801D6238_h4CC4[] asm("D_801D6238");
+/* Convert game text to Shift-JIS. */
+void func_801D4CC4(u8 *dst, u8 *src) {
+    s32 c, k;
+
+    while (*src != 0) {
+        c = *src++;
+        if (c >= 0x20) {
+            if (c >= 0xF8) {
+                c = *src++ + ((c - 0xF7) << 8);
+            }
+            c -= 0x20;
+            k = c * 2;
+            if (k < 0xDA2) {
+                *dst++ = D_801D6238_h4CC4[k];
+                *dst = D_801D6238_h4CC4[k + 1];
+            } else {
+                *dst++ = 0x81;
+                *dst = 0x40;
+            }
+        } else {
+            *dst++ = 0x81;
+            *dst = 0x40;
+        }
+        dst++;
+    }
+    *dst = 0;
+}
 
 INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D4D6C);
 

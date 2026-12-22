@@ -2457,7 +2457,27 @@ void func_8003C354(u8 *arg0, s32 arg1, void *arg2) {
     f_3CCF8_z5(arg2, D_8006B420_z5[arg1]);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_8003C42C);
+typedef struct { u32 next : 16; u32 prev : 15; u32 used : 1; void *fn; s32 pad; u8 o[1]; } Bk_hC42C;
+typedef struct { u8 p[0xC]; void *wC; u8 p1[0x80]; void *w90; } Ob_hC42C;
+extern u8 *D_1F800008_hC42C asm("D_1F800008");
+extern u8 func_80043B30_hC42C[] asm("func_80043B30");
+/* Clear the links to a in every object of this kind. */
+void func_8003C42C(void *a) {
+    u8 *h = D_1F800008_hC42C;
+    Bk_hC42C *b;
+
+    if (h != 0) {
+        for (b = (Bk_hC42C *)(h + 4); b->next != 0; b = (Bk_hC42C *)(b->next * 4 + (s32)D_1F800008_hC42C)) {
+            if (b->used && b->fn == func_80043B30_hC42C) {
+                Ob_hC42C *o = (Ob_hC42C *)b->o;
+
+                if (o->w90 == a) {
+                    o->w90 = 0;
+                }
+            }
+        }
+    }
+}
 
 s32 f_3B9A8_a() asm("func_8003B9A8");
 s32 f_4A26C_a() asm("func_8004A26C");

@@ -420,7 +420,34 @@ void func_801C6FA4(Vec3_g4 *pos, void *rot, Vec3_g4 *ofs) {
 
 INCLUDE_ASM("asm/ov_eff_tekken/nonmatchings/tekken_801C5E04", func_801C7188);
 
-INCLUDE_ASM("asm/ov_eff_tekken/nonmatchings/tekken_801C5E04", func_801C7388);
+typedef struct { s16 x, y, z, w; } Sv_h7388;
+typedef struct { s32 x, y, z, w; } Vc_h7388;
+typedef struct { s16 h0, h2, h4, h6; u8 p8[0x10]; Vc_h7388 v18; s16 h28, h2A, h2C, h2E; Sv_h7388 v30; s32 w38, w3C; s16 h40, h42, h44, h46; s32 w48; } Tk_h7388;
+extern Tk_h7388 *func_80033D80_h7388(s32, void *) asm("func_80033D80");
+extern void func_801C7188_h7388() asm("func_801C7188");
+extern void func_801C6E98_h7388(s32, u8 *) asm("func_801C6E98");
+void func_801C7388(s32 u, s32 a, Sv_h7388 *r, Vc_h7388 *p, s32 d, s32 e, s32 f, s32 g) {
+    Tk_h7388 *t = func_80033D80_h7388(0x4C, func_801C7188_h7388);
+
+    if (t != 0) {
+        t->h0 = 0;
+        t->h2 = d;
+        t->h4 = e;
+        t->h6 = f;
+        t->w38 = a;
+        func_801C6E98_h7388(a, t->p8);
+        t->v30 = *r;
+        t->v18 = *p;
+        t->h28 = 0;
+        t->h2A = 0;
+        t->h2C = 0;
+        t->h40 = 0x800;
+        t->h42 = 0x800;
+        t->h44 = 0x800;
+        t->w3C = g;
+        t->w48 = 0;
+    }
+}
 
 void func_801C747C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     *arg2 = (s32) (arg0 + 0x1400) >> 9;

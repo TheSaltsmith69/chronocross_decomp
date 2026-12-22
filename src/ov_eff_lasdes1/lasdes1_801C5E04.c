@@ -1,6 +1,57 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_lasdes1/nonmatchings/lasdes1_801C5E04", func_801C5E04);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5E04;
+typedef struct { u16 h0, h2, h4, h6, h8, hA, hC, hE, h10, h12, h14, h16; } Tk_h5E04;
+typedef struct { u16 x, y, z; } SV_h5E04;
+extern s32 func_8002CEB4_h5E04(s32, Ev_h5E04 *) asm("func_8002CEB4");
+extern void func_801C659C_h5E04() asm("func_801C659C");
+extern void func_801C6728_h5E04() asm("func_801C6728");
+extern void func_801C6880_h5E04() asm("func_801C6880");
+extern Tk_h5E04 *func_8003C630_h5E04(s32, void *) asm("func_8003C630");
+extern void func_801C61F0_h5E04() asm("func_801C61F0");
+extern void func_8002C9C0_h5E04(void *) asm("func_8002C9C0");
+extern u16 D_801C8010_h5E04 asm("D_801C8010");
+extern SV_h5E04 D_801C8060_h5E04 asm("D_801C8060");
+extern void func_801C5F48_h5E04(s32, Ev_h5E04 *) asm("func_801C5F48");
+/* Effect message handler. */
+s32 func_801C5E04(s32 mode, Ev_h5E04 *a) {
+    s32 ret;
+    Tk_h5E04 *t;
+
+    switch (mode) {
+    case 0x101:
+        func_8002C9C0_h5E04(func_801C61F0_h5E04);
+        t = func_8003C630_h5E04(0x18, func_801C61F0_h5E04);
+        t->h0 = 0;
+        t->h2 = a->u[2];
+        t->h14 = D_801C8010_h5E04;
+        t->h16 = a->u[7];
+        t->h4 = D_801C8060_h5E04.x;
+        t->h6 = D_801C8060_h5E04.y;
+        t->h8 = D_801C8060_h5E04.z;
+        t->hC = a->u[4];
+        t->hE = a->u[5];
+        t->h10 = a->u[6];
+        break;
+    case 0x100:
+        func_801C5F48_h5E04(mode, a);
+        break;
+    case 0:
+        func_801C659C_h5E04();
+        break;
+    case 1:
+        func_801C6728_h5E04();
+        break;
+    case 2:
+        func_801C6880_h5E04();
+        ret = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        ret = func_8002CEB4_h5E04(mode, a);
+        break;
+    }
+    return ret;
+}
 
 /* twin of func_801C65D4 */
 u16 *func_8003C630_b13_b8(s32, s32 *) asm("func_8003C630");

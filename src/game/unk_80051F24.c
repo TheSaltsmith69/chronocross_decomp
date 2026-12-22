@@ -871,7 +871,41 @@ void func_800548C0(u8 *arg0) {
     *(u32 *)(arg0 + 0x10C) |= 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_80054924);
+typedef struct { u8 *pc; u8 p[0x18]; s32 w1C, w20; u8 p2[8]; s32 w2C; u8 p3[4]; u32 w34, w38; u8 p4[4]; s32 w40; u8 p5[0x34]; u16 h78; u8 p6[0x38]; u16 hB2, hB4, hB6, hB8, hBA, hBC, hBE, hC0, hC2, hC4, hC6, hC8, hCA, hCC, hCE; } Sn_h4924;
+extern s32 D_8006C10C_h4924[] asm("D_8006C10C");
+void func_80054924(Sn_h4924 *p) {
+    u32 c;
+    u32 r, n;
+    s32 k;
+
+    p->w34 |= 1;
+    if (p->h78 != 0) {
+        p->hB2 = 0;
+        c = *p->pc++;
+        if (c != 0) {
+            p->hBE = c << 8;
+        }
+    } else {
+        p->hB2 = *p->pc++;
+    }
+    p->w38 = *p->pc++ << 10;
+    if (p->w38 == 0) {
+        p->w38 = 0x40000;
+    }
+    p->hBA = *p->pc++;
+    k = *(u16 *)&p->w2C;
+    n = ((u32)(p->hBE & 0x7F00) >> 8);
+    if (!(p->hBE & 0x8000)) {
+        r = n * ((k * 15) >> 8);
+    } else {
+        r = n * k;
+    }
+    p->hBC = r >> 7;
+    p->w1C = D_8006C10C_h4924[p->hBA];
+    p->hB4 = p->hB2;
+    p->hB8 = 1;
+    p->hB6 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_80054A24);
 
@@ -902,7 +936,31 @@ void func_80054B50(u8 *arg0) {
     *(s32 *)(arg0 + 0x10C) |= 0x10;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_80054B74);
+typedef struct { u8 *pc; u8 p[0x1C]; s32 w20; u8 p2[8]; s32 w2C; u8 p3[4]; u32 w34; u8 p4[8]; s32 w40; u8 p5[0x34]; u16 h78; u8 p6[0x42]; u16 hBC, hBE, hC0, hC2, hC4, hC6, hC8, hCA, hCC, hCE; } Sn_h4B74;
+extern s32 D_8006C10C_h4B74[] asm("D_8006C10C");
+void func_80054B74(Sn_h4B74 *p) {
+    u32 c;
+
+    p->w34 |= 2;
+    c = *p->pc++;
+    if (p->h78 != 0) {
+        p->hC4 = 0;
+        if (c != 0) {
+            p->hCE = (c & 0x7F) << 8;
+        }
+    } else {
+        p->hC4 = c;
+    }
+    p->w40 = *p->pc++ << 10;
+    if (p->w40 == 0) {
+        p->w40 = 0x40000;
+    }
+    p->hCC = *p->pc++;
+    p->w20 = D_8006C10C_h4B74[p->hCC];
+    p->hC6 = p->hC4;
+    p->hCA = 1;
+    p->hC8 = 0;
+}
 
 void func_80054C2C(u8 **arg0) {
     *(u16 *)((u8 *)arg0 + 0xCE) = (*(*arg0)++ & 0x7F) << 8;

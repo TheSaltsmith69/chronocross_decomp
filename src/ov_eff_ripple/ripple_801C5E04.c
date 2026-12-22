@@ -468,7 +468,29 @@ void func_801C6FF0(Vec3_g4 *pos, void *rot, Vec3_g4 *ofs) {
     SetTransMatrix_g4_b729(&out);
 }
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C71D4);
+void func_801C71D4(s32 **pa, s32 **pb) {
+    s32 unused[2];
+    s32 *a = *pa;
+    s32 *b = *pb;
+    s32 n = *a++;
+
+    b++;
+    while (n != 0) {
+        switch (*(u16 *)a) {
+        case 0x24:
+        case 0x2C:
+            b[1] = a[1];
+            break;
+        case 0x34:
+        case 0x3C:
+            b[1] = a[1];
+            break;
+        }
+        a += 2;
+        n--;
+        b += 2;
+    }
+}
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A1C);
 

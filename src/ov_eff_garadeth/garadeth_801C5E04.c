@@ -81,7 +81,48 @@ void func_801C5F74(u8 *arg0) {
     D_801C7A18_b123 = (s32) *(s16 *)(arg0 + 8);
 }
 
-INCLUDE_ASM("asm/ov_eff_garadeth/nonmatchings/garadeth_801C5E04", func_801C5F98);
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_h5F98;
+typedef struct { Kz_h5F98 *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h5F98;
+typedef struct { s16 x, y, w, h; } Rc_h5F98;
+typedef struct { s32 x, y, z; } V3_h5F98;
+extern Ac_h5F98 *D_801C77EC_h5F98 asm("D_801C77EC");
+extern V3_h5F98 D_801C7A28_h5F98 asm("D_801C7A28");
+extern u16 D_801C77F8_h5F98[] asm("D_801C77F8");
+extern u8 D_801C7774_h5F98[] asm("D_801C7774");
+extern Ac_h5F98 *func_8003099C_h5F98(s32) asm("func_8003099C");
+extern void func_800961A4_h5F98(Kz_h5F98 *, s32) asm("func_800961A4");
+extern void LoadImage_h5F98(Rc_h5F98 *, u16 *) asm("LoadImage");
+extern void DrawSync_h5F98(s32) asm("DrawSync");
+extern void func_80029C68_h5F98(void *) asm("func_80029C68");
+extern void func_8002E5B8_h5F98() asm("func_8002E5B8");
+void func_801C5F98(void) {
+    Rc_h5F98 r;
+    Kz_h5F98 *k;
+    u16 w;
+    s32 i;
+
+    D_801C77EC_h5F98 = func_8003099C_h5F98(0);
+    k = D_801C77EC_h5F98->m;
+    D_801C7A28_h5F98.x = k->x84 >> 12;
+    D_801C7A28_h5F98.y = k->y84 >> 12;
+    D_801C7A28_h5F98.z = k->z84 >> 12;
+    func_800961A4_h5F98(k, 0x40);
+    w = 0xFFFF;
+    for (i = 0xFF; i >= 0; i--) {
+        D_801C77F8_h5F98[i] = w;
+    }
+    r.x = 0x100;
+    r.y = 0xEC;
+    r.w = 0x100;
+    r.h = 1;
+    LoadImage_h5F98(&r, D_801C77F8_h5F98);
+    DrawSync_h5F98(0);
+    r.y++;
+    LoadImage_h5F98(&r, D_801C77F8_h5F98);
+    DrawSync_h5F98(0);
+    func_80029C68_h5F98(D_801C7774_h5F98);
+    func_8002E5B8_h5F98();
+}
 
 extern s16 D_1F800010_q3 asm("D_1F800010");
 extern s32 D_801C77D4_q3 asm("D_801C77D4");

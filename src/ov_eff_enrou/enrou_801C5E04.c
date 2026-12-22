@@ -1,6 +1,56 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_enrou/nonmatchings/enrou_801C5E04", func_801C5E04);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5E04;
+extern s32 func_8002CEB4_h5E04(s32, Ev_h5E04 *) asm("func_8002CEB4");
+extern void func_801C5F30_h5E04() asm("func_801C5F30");
+extern void func_801C6014_h5E04() asm("func_801C6014");
+extern void func_801C5FC0_h5E04() asm("func_801C5FC0");
+extern s32 func_8004208C_h5E04(s32, s32, s32) asm("func_8004208C");
+extern void *func_80041F6C_h5E04(s32) asm("func_80041F6C");
+extern void func_801C60E4_h5E04(void *) asm("func_801C60E4");
+extern void *D_801C61D4_h5E04 asm("D_801C61D4");
+extern void func_80041C0C_h5E04(void *) asm("func_80041C0C");
+extern void func_8003D504_h5E04(void *) asm("func_8003D504");
+/* Effect message handler. */
+s32 func_801C5E04(s32 mode, Ev_h5E04 *a) {
+    s32 ret;
+    s32 e;
+
+    switch (mode) {
+    case 0x6A:
+        if (D_801C61D4_h5E04 != 0) {
+            func_80041C0C_h5E04(D_801C61D4_h5E04);
+            func_8003D504_h5E04(D_801C61D4_h5E04);
+            D_801C61D4_h5E04 = 0;
+        }
+        ret = func_8002CEB4_h5E04(0x6A, a);
+        break;
+    case 0x100:
+        if (a->w[2] != 0) {
+            s32 k = a->w[2];
+
+            e = 0;
+            while ((e = func_8004208C_h5E04(e, 0xA, k)) != 0) {
+                func_801C60E4_h5E04(func_80041F6C_h5E04(e));
+            }
+        }
+        break;
+    case 0:
+        func_801C5F30_h5E04();
+        break;
+    case 1:
+        func_801C6014_h5E04();
+        break;
+    case 2:
+        func_801C5FC0_h5E04();
+        ret = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        ret = func_8002CEB4_h5E04(mode, a);
+        break;
+    }
+    return ret;
+}
 
 s32 func_80029C68_b114(s32 *) asm("func_80029C68");
 s32 func_8002E5B8_b114() asm("func_8002E5B8");

@@ -36,7 +36,32 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_14bar/nonmatchings/14bar_801C5E04", func_801C5ECC);
+typedef struct { s16 x, y, z, w; } Sv_h5ECC;
+typedef struct { s32 w0; Sv_h5ECC *w4; u8 p[0xC]; u16 h14; } Gs_h5ECC;
+extern Sv_h5ECC *D_800A123C_h5ECC asm("D_800A123C");
+extern s32 D_801C6300_h5ECC asm("D_801C6300");
+extern s32 func_80025114_h5ECC(s32) asm("func_80025114");
+extern void func_80090E6C_h5ECC(Gs_h5ECC *, s32) asm("func_80090E6C");
+/* Draw g with its vertices swaying. */
+void func_801C5ECC(Gs_h5ECC *g, s32 b) {
+    Sv_h5ECC *d = D_800A123C_h5ECC;
+    Sv_h5ECC *v = g->w4;
+    Sv_h5ECC *s = v;
+    s32 n = g->h14;
+    s32 unused[2];
+
+    while (n != 0) {
+        d->x = s->x;
+        d->y = s->y + (func_80025114_h5ECC(s->z + (D_801C6300_h5ECC << 4)) * 100 >> 12);
+        d->z = s->z + (func_80025114_h5ECC(s->y + (D_801C6300_h5ECC << 6)) * 200 >> 12);
+        s++;
+        d++;
+        n--;
+    }
+    g->w4 = D_800A123C_h5ECC;
+    func_80090E6C_h5ECC(g, b);
+    g->w4 = v;
+}
 
 extern s32 D_8007EE0C_l asm("D_8007EE0C");
 s32 func_80037E68_l(void) asm("func_80037E68");

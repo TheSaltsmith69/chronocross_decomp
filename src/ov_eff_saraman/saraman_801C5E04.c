@@ -1,6 +1,51 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C5E04);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5E04;
+extern s32 func_8002CEB4_h5E04(s32, Ev_h5E04 *) asm("func_8002CEB4");
+extern void func_801C7204_h5E04() asm("func_801C7204");
+extern void func_801C798C_h5E04() asm("func_801C798C");
+extern void func_801C8048_h5E04() asm("func_801C8048");
+extern void func_801C7538_h5E04(Ev_h5E04 *) asm("func_801C7538");
+extern void func_801C7764_h5E04(Ev_h5E04 *) asm("func_801C7764");
+extern void func_801C77B4_h5E04(Ev_h5E04 *) asm("func_801C77B4");
+extern void func_801C77EC_h5E04(Ev_h5E04 *) asm("func_801C77EC");
+extern void func_801C77C0_h5E04(Ev_h5E04 *) asm("func_801C77C0");
+/* Effect message handler. */
+s32 func_801C5E04(s32 mode, Ev_h5E04 *a) {
+    s32 ret;
+
+    switch (mode) {
+    case 0x180:
+        func_801C7538_h5E04(a);
+        break;
+    case 0x181:
+        func_801C7764_h5E04(a);
+        break;
+    case 0x182:
+        func_801C77B4_h5E04(a);
+        break;
+    case 0x183:
+        func_801C77EC_h5E04(a);
+        break;
+    case 0x184:
+        func_801C77C0_h5E04(a);
+        break;
+    case 0:
+        func_801C7204_h5E04();
+        break;
+    case 1:
+        func_801C798C_h5E04(a);
+        break;
+    case 2:
+        func_801C8048_h5E04();
+        ret = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        ret = func_8002CEB4_h5E04(mode, a);
+        break;
+    }
+    return ret;
+}
 
 /* near-twin of func_801C6E98 (0 immediates changed) */
 typedef struct { s16 x, y, z, pad; } Vert_cent;
@@ -439,7 +484,37 @@ void func_801C77EC(void)
   D_801C8B88_b2 = 1;
 }
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C785C);
+typedef struct { s16 x, y, z, w; } Sv_h785C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h785C;
+typedef struct { s32 x, y, z, w; } Vc_h785C;
+typedef struct { s32 x, y, z; u8 p[0x52]; s16 h5E; u8 p1[0x28]; u32 w88; } Ob_h785C;
+extern s32 D_801C8BE8_h785C asm("D_801C8BE8");
+extern Vc_h785C D_801C8ACC_h785C asm("D_801C8ACC");
+extern void func_80097854_h785C(s32, s32, Sv_h785C **, Mt_h785C **) asm("func_80097854");
+extern void ApplyMatrix_h785C(Mt_h785C *, Sv_h785C *, Vc_h785C *) asm("ApplyMatrix");
+extern s32 func_80027684_h785C(s32, s32) asm("func_80027684");
+extern void func_80043B30_h785C(Ob_h785C *) asm("func_80043B30");
+/* Pin the object to bone 1, 500 units above it, facing along the bone. */
+void func_801C785C(Ob_h785C *o) {
+    Vc_h785C v;
+    Sv_h785C s;
+    Vc_h785C c = D_801C8ACC_h785C;
+    Vc_h785C unused;
+    Sv_h785C *p;
+    Mt_h785C *m;
+
+    func_80097854_h785C(D_801C8BE8_h785C, 1, &p, &m);
+    s = *p;
+    s.y -= 0x1F4;
+    ApplyMatrix_h785C(m, &s, &v);
+    o->h5E = -func_80027684_h785C(m->m[2][2], m->m[2][0]) + 0x800;
+    o->w88 |= 0x200000;
+    o->w88 |= 0x400000;
+    o->x = (m->t[0] + v.x) << 16;
+    o->y = (m->t[1] + v.y) << 16;
+    o->z = (m->t[2] + v.z) << 16;
+    func_80043B30_h785C(o);
+}
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C798C);
 
@@ -470,7 +545,39 @@ void func_801C8048(void)
   func_80029C94_b27(&D_801C8ADC_b27);
 }
 
-INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C80B8);
+typedef struct { u16 h0, h2; s32 w4; } Pk_h80B8;
+typedef struct { s32 *w0; s32 w4; } Pt_h80B8;
+extern void func_801C81C8_h80B8(s32, s32, s32, s32) asm("func_801C81C8");
+extern void func_801C837C_h80B8(s32, s32, s32, s32) asm("func_801C837C");
+extern void func_801C8588_h80B8(s32, s32, s32, s32) asm("func_801C8588");
+extern void func_801C87B0_h80B8(s32, s32, s32, s32) asm("func_801C87B0");
+/* Draw the packet list by primitive type. */
+void func_801C80B8(Pt_h80B8 *a, s32 b) {
+    Pk_h80B8 *s = (Pk_h80B8 *)a->w0;
+    s32 t = a->w4;
+    s32 n = *(s32 *)s;
+    s32 unused[2];
+
+    s = (Pk_h80B8 *)((s32 *)s + 1);
+    while (n != 0) {
+        switch (s->h0) {
+        case 0x24:
+            func_801C81C8_h80B8(t, s->h2, s->w4, b);
+            break;
+        case 0x2C:
+            func_801C837C_h80B8(t, s->h2, s->w4, b);
+            break;
+        case 0x34:
+            func_801C8588_h80B8(t, s->h2, s->w4, b);
+            break;
+        case 0x3C:
+            func_801C87B0_h80B8(t, s->h2, s->w4, b);
+            break;
+        }
+        s++;
+        n--;
+    }
+}
 
 INCLUDE_ASM("asm/ov_eff_saraman/nonmatchings/saraman_801C5E04", func_801C81C8);
 

@@ -663,7 +663,42 @@ void func_8002E5B8(void) {
     f_2E574_e(f_3C630_e(8, f_2E574_e));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002E660);
+extern void func_8002C130_hE660() asm("func_8002C130");
+extern void func_8004582C_hE660(s32) asm("func_8004582C");
+extern s32 func_80044924_hE660(s32) asm("func_80044924");
+extern void func_8003DB78_hE660(const char *) asm("func_8003DB78");
+extern void func_8003D070_hE660(s32, u32) asm("func_8003D070");
+extern s32 func_80048B44_hE660(s32, s32) asm("func_80048B44");
+extern void func_80048E6C_hE660(s32, s32, s32, s32, s32, s32, s32, s32, s32) asm("func_80048E6C");
+extern u8 D_8006AF50_hE660 asm("D_8006AF50");
+extern s16 D_8007EE80_hE660 asm("D_8007EE80");
+extern s16 D_8006B474_hE660 asm("D_8006B474");
+extern s32 D_8006AF58_hE660 asm("D_8006AF58");
+static const char prog_hE660[8] = "prog";
+/* Load overlay n's program, and its sound bank if it has one. */
+void func_8002E660(s32 n) {
+    s32 k, r, m, b;
+
+    func_8002C130_hE660();
+    D_8006AF50_hE660 = 0;
+    func_8004582C_hE660(0xB);
+    b = n * 3;
+    k = b + 1;
+    D_8007EE80_hE660 = k;
+    if (func_80044924_hE660(b + 3) < 0x40 || func_80044924_hE660(b + 4) == 0) {
+        k = 1;
+    }
+    func_8003DB78_hE660(prog_hE660);
+    func_8003D070_hE660(func_80044924_hE660(k + 3), 0x801C5E00);
+    D_8006B474_hE660 = 2;
+    m = k + 1;
+    if (func_80044924_hE660(m) > 0x100) {
+        r = func_80048B44_hE660(0x20, 0);
+        D_8006AF58_hE660 = r;
+        func_80048E6C_hE660(m, r, 0, 0, 0, 0, 0, 0, 0);
+        D_8006B474_hE660 = 1;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002E768);
 
@@ -684,7 +719,50 @@ void func_8002EE4C(void *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002EEA0);
+typedef struct { s16 x, y, z, w; } Sv_hEEA0;
+typedef struct { s32 *next; u16 h4, h6, h8; } Nd_hEEA0;
+typedef struct { u8 p[0x30]; Nd_hEEA0 *w30; } Ow_hEEA0;
+extern Sv_hEEA0 *func_8003D8F4_hEEA0(s32, s32, s32) asm("func_8003D8F4");
+extern void func_8002F078_hEEA0(s32, Sv_hEEA0 *, void *, s32 *) asm("func_8002F078");
+extern void func_8002EF9C_hEEA0() asm("func_8002EF9C");
+extern void func_8002E768_hEEA0(s32 *) asm("func_8002E768");
+extern void func_8003D504_hEEA0(Sv_hEEA0 *) asm("func_8003D504");
+static inline s32 cnt_hEEA0(Ow_hEEA0 *a) {
+    s32 n = 0;
+    Nd_hEEA0 *p = a->w30;
+
+    while (p != 0) {
+        n++;
+        p = (Nd_hEEA0 *)p->next;
+    }
+    return n;
+}
+void func_8002EEA0(Ow_hEEA0 *a, s32 *b) {
+    Nd_hEEA0 *p, *o;
+    Sv_hEEA0 *v, *q;
+    s32 n;
+    s32 i, m;
+
+    n = cnt_hEEA0(a);
+    m = n;
+    if (m < 5) {
+        n = 5;
+    }
+    v = func_8003D8F4_hEEA0(n * 16, 0, 1);
+    q = v;
+    o = a->w30;
+    for (i = 0; i != m; i++) {
+        q->x = o->h4;
+        q->y = o->h6;
+        q->z = o->h8;
+        q++;
+        o = (Nd_hEEA0 *)o->next;
+    }
+    func_8002F078_hEEA0(m, v, func_8002EF9C_hEEA0, b);
+    (*b)++;
+    func_8002E768_hEEA0(b);
+    func_8003D504_hEEA0(v);
+}
 
 typedef struct {
     s32 vx, vy, vz, pad;

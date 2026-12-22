@@ -130,7 +130,36 @@ void func_801C7680(u8 *arg0) {
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C76A4);
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C780C);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h780C;
+typedef struct { s16 x, y, z, w; } Sv_h780C;
+typedef struct { s32 x, y, z, w; } Vc_h780C;
+typedef struct { u8 p[0x84]; Vc_h780C v84; u8 p1[0x10]; Sv_h780C vA4; } Kz_h780C;
+typedef struct { Kz_h780C *m; } Ac_h780C;
+typedef struct { u8 p[0x12]; s16 h12; } Q_h780C;
+extern Ac_h780C *D_801C7FC4_h780C asm("D_801C7FC4");
+extern Ac_h780C *func_800309D0_h780C(s32) asm("func_800309D0");
+extern Kz_h780C *D_801C7E9C_h780C[] asm("D_801C7E9C");
+extern Vc_h780C D_801C7EBC_h780C[] asm("D_801C7EBC");
+extern Sv_h780C D_801C7F1C_h780C[] asm("D_801C7F1C");
+extern s32 D_801C7E58_h780C asm("D_801C7E58");
+extern Q_h780C *D_801C7FD8_h780C asm("D_801C7FD8");
+extern s32 D_801C7FD0_h780C asm("D_801C7FD0");
+extern s32 D_801C7FCC_h780C asm("D_801C7FCC");
+/* Start: put every model at its place on the end screen. */
+void func_801C780C(Ev_h780C *e) {
+    s32 i = 0;
+
+    while ((D_801C7FC4_h780C = func_800309D0_h780C(i)) != 0) {
+        D_801C7E9C_h780C[i] = D_801C7FC4_h780C->m;
+        D_801C7E9C_h780C[i]->v84 = D_801C7EBC_h780C[i];
+        D_801C7E9C_h780C[i]->vA4 = D_801C7F1C_h780C[i];
+        i++;
+    }
+    D_801C7E58_h780C = 0x182;
+    D_801C7FD0_h780C = 0;
+    D_801C7FD8_h780C->h12 = 0;
+    D_801C7FCC_h780C = e->h[2];
+}
 
 INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C7910);
 

@@ -32,7 +32,58 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C5EB4);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5EB4;
+typedef struct { s16 x, y, w, h; } Rc_h5EB4;
+typedef struct { u8 p[0x76]; u16 h76; } Kz_h5EB4;
+typedef struct { Kz_h5EB4 *m; } Ac_h5EB4;
+extern s32 D_801C68A0_h5EB4 asm("D_801C68A0");
+extern s32 D_801C68A4_h5EB4 asm("D_801C68A4");
+extern s32 D_801C68A8_h5EB4 asm("D_801C68A8");
+extern s32 D_801C6ACC_h5EB4 asm("D_801C6ACC");
+extern s32 D_801C6AD4_h5EB4 asm("D_801C6AD4");
+extern Ac_h5EB4 *D_801C68B4_h5EB4 asm("D_801C68B4");
+extern u16 D_801C68C0_h5EB4[] asm("D_801C68C0");
+extern Ac_h5EB4 *func_8003099C_h5EB4(s32) asm("func_8003099C");
+extern void StoreImage_h5EB4(Rc_h5EB4 *, u16 *) asm("StoreImage");
+extern void LoadImage_h5EB4(Rc_h5EB4 *, u16 *) asm("LoadImage");
+extern void DrawSync_h5EB4(s32) asm("DrawSync");
+/* Start: keep the arguments and make an all-white copy of the palette. */
+void func_801C5EB4(Ev_h5EB4 *e) {
+    Rc_h5EB4 r;
+    u16 *p;
+    s32 i;
+    u32 c;
+
+    D_801C68A0_h5EB4 = 0x180;
+    D_801C68A4_h5EB4 = 0;
+    D_801C68A8_h5EB4 = e->h[2];
+    D_801C6ACC_h5EB4 = e->h[4];
+    D_801C6AD4_h5EB4 = e->h[5];
+    D_801C68B4_h5EB4 = func_8003099C_h5EB4(0);
+    c = D_801C68B4_h5EB4->m->h76;
+    r.x = (c & 0x3F) << 4;
+    r.y = c >> 6;
+    r.w = 0x100;
+    r.h = 1;
+    StoreImage_h5EB4(&r, D_801C68C0_h5EB4);
+    DrawSync_h5EB4(0);
+    p = D_801C68C0_h5EB4;
+    for (i = 0; i < 0x100; i++) {
+        if (*p != 0) {
+            *p = 0xFFFF;
+        }
+        p++;
+    }
+    r.x = 0x100;
+    r.y = 0xEC;
+    r.w = 0x100;
+    r.h = 1;
+    LoadImage_h5EB4(&r, D_801C68C0_h5EB4);
+    DrawSync_h5EB4(0);
+    r.y++;
+    LoadImage_h5EB4(&r, D_801C68C0_h5EB4);
+    DrawSync_h5EB4(0);
+}
 
 extern s32 *D_801C68B4_h5FE8 asm("D_801C68B4");
 extern u8 D_801C686C_h5FE8[] asm("D_801C686C");

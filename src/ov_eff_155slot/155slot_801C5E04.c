@@ -59,7 +59,33 @@ void func_801C60E8(S60E8_h60E8 *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_155slot/nonmatchings/155slot_801C5E04", func_801C6178);
+typedef struct { u16 h0; s16 h2; u32 w4; u32 w8; } Tk_h6178;
+extern s16 D_1F800010_h6178 asm("D_1F800010");
+extern void func_801C5F04_h6178(Tk_h6178 *, s32) asm("func_801C5F04");
+extern void func_80033F20_h6178(Tk_h6178 *) asm("func_80033F20");
+/* Slot reel: slow down, step the symbols and stop on one. */
+void func_801C6178(Tk_h6178 *t) {
+    u16 i;
+    u32 n;
+
+    t->h0++;
+    t->w4 -= D_1F800010_h6178 * 0x600;
+    if (t->w4 <= 0xFFFF) {
+        t->w4 = 0x10000;
+    }
+    i = t->w8 >> 16;
+    t->w8 += t->w4 * D_1F800010_h6178;
+    n = 0;
+    while (i != (t->w8 >> 16)) {
+        func_801C5F04_h6178(t, n);
+        i++;
+        n++;
+    }
+    n = (s16)(t->h2 % 64);
+    if ((n > 0x40 - D_1F800010_h6178 || n < D_1F800010_h6178) && t->w4 == 0x10000) {
+        func_80033F20_h6178(t);
+    }
+}
 
 typedef struct { s16 x0, x2; s32 x4, x8, xC, x10; s16 x14, x16, x18, x1A; } S62A0_h62A0;
 extern S62A0_h62A0 *func_8003C630_h62A0() asm("func_8003C630");

@@ -457,7 +457,47 @@ void func_801C71D0(void) {
     func_8002B41C_b127();
 }
 
-INCLUDE_ASM("asm/ov_eff_godhand/nonmatchings/godhand_801C5E04", func_801C723C);
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_h723C;
+typedef struct { Kz_h723C *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h723C;
+extern s16 D_1F800010_h723C asm("D_1F800010");
+extern Ac_h723C *D_801C7ABC_h723C asm("D_801C7ABC");
+extern s32 D_801C7A5C_h723C asm("D_801C7A5C");
+extern s32 D_801C7A68_h723C asm("D_801C7A68");
+extern s32 D_801C7A64_h723C asm("D_801C7A64");
+extern s32 D_801C7A6C_h723C asm("D_801C7A6C");
+extern s32 D_801C7C80_h723C asm("D_801C7C80");
+extern s32 D_8007EE0C_h723C asm("D_8007EE0C");
+extern Ac_h723C *func_800309D0_h723C(s32) asm("func_800309D0");
+extern void func_80096888_h723C(Kz_h723C *) asm("func_80096888");
+extern void func_80094140_h723C(Kz_h723C *) asm("func_80094140");
+extern void func_80094318_h723C(Kz_h723C *) asm("func_80094318");
+extern void func_801C7940_h723C(Kz_h723C *, s32) asm("func_801C7940");
+extern void func_80096190_h723C(Kz_h723C *, s32) asm("func_80096190");
+extern void func_800961A4_h723C(Kz_h723C *, s32) asm("func_800961A4");
+void func_801C723C(void) {
+    Kz_h723C *k;
+
+    D_801C7ABC_h723C = func_800309D0_h723C(0);
+    D_801C7A5C_h723C += D_1F800010_h723C;
+    k = D_801C7ABC_h723C->m;
+    if (D_801C7A68_h723C == 0x100) {
+        D_801C7A64_h723C += D_1F800010_h723C;
+        D_801C7A6C_h723C += D_1F800010_h723C << 6;
+        func_80096888_h723C(k);
+        func_80094140_h723C(k);
+        func_80094318_h723C(k);
+        func_801C7940_h723C(k, D_8007EE0C_h723C);
+        func_80096888_h723C(k);
+        func_80094140_h723C(k);
+        func_80094318_h723C(k);
+        func_80096190_h723C(k, 1);
+        if (D_801C7A64_h723C > D_801C7C80_h723C) {
+            D_801C7A68_h723C = 0;
+        }
+    } else {
+        func_800961A4_h723C(k, 1);
+    }
+}
 
 s32 func_80029C94_b128(s32 *) asm("func_80029C94");
 extern s32 D_801C7A2C_b128 asm("D_801C7A2C");

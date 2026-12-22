@@ -951,7 +951,36 @@ void func_800204B4(void) {
     D_8006419C = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_800204C0);
+extern s32 D_800641A0_h04C0 asm("D_800641A0");
+extern void func_80094140_h04C0(s32) asm("func_80094140");
+extern void func_80094318_h04C0(s32) asm("func_80094318");
+extern s32 VSync_h04C0(s32) asm("VSync");
+extern void func_80020E94_h04C0(s32, s32, s32) asm("func_80020E94");
+extern s32 D_800A123C_h04C0 asm("D_800A123C");
+extern s32 D_800A1240_h04C0 asm("D_800A1240");
+extern s32 D_800A1274_h04C0 asm("D_800A1274");
+extern void SetRotMatrix_h04C0(s32) asm("SetRotMatrix");
+extern void SetTransMatrix_h04C0(s32) asm("SetTransMatrix");
+extern void func_80020D30_h04C0(s32, s32) asm("func_80020D30");
+extern void func_8002FE30_h04C0(const char *, s32) asm("func_8002FE30");
+/* Draw model m into ot and print how long each half took. */
+void func_800204C0(s32 m, s32 ot) {
+    s32 t, u;
+
+    D_800641A0_h04C0 = (D_800641A0_h04C0 + 0x32) & 0xFFF;
+    func_80094140_h04C0(m);
+    func_80094318_h04C0(m);
+    t = VSync_h04C0(1);
+    func_80020E94_h04C0(m, D_800A123C_h04C0, D_800A1240_h04C0);
+    t = VSync_h04C0(1) - t;
+    u = VSync_h04C0(1);
+    SetRotMatrix_h04C0(D_800A1274_h04C0);
+    SetTransMatrix_h04C0(D_800A1274_h04C0);
+    func_80020D30_h04C0(m, ot);
+    u = VSync_h04C0(1) - u;
+    func_8002FE30_h04C0("vertex tras = %d\n", t);
+    func_8002FE30_h04C0("draw = %d\n", u);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/main", func_800205B0);
 

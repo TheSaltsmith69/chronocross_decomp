@@ -24,7 +24,36 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_jakotu/nonmatchings/jakotu_801C5E04", func_801C5E9C);
+typedef struct { s32 *m; u8 p[8]; s16 hC; u8 p2[0xC]; u8 b1A; } Ac_h5E9C;
+typedef struct { s16 x, y, z; } SV_h5E9C;
+typedef struct { s32 x, y, z, pad; } V3_h5E9C;
+extern s32 D_801C7718_h5E9C asm("D_801C7718");
+extern Ac_h5E9C *D_801C7730_h5E9C asm("D_801C7730");
+extern s32 *D_801C772C_h5E9C asm("D_801C772C");
+extern SV_h5E9C D_801C7744_h5E9C asm("D_801C7744");
+extern Ac_h5E9C *func_8003099C_h5E9C(s32) asm("func_8003099C");
+extern void func_80094140_h5E9C(s32 *) asm("func_80094140");
+extern void func_80094318_h5E9C(s32 *) asm("func_80094318");
+extern void func_8009789C_h5E9C(s32 *, s32, V3_h5E9C *) asm("func_8009789C");
+extern void func_8002E5B8_h5E9C() asm("func_8002E5B8");
+extern void func_8009B0D8_h5E9C(s32 *, s32, s32) asm("func_8009B0D8");
+void func_801C5E9C(void) {
+    V3_h5E9C v;
+
+    D_801C7718_h5E9C = 0;
+    D_801C7730_h5E9C = func_8003099C_h5E9C(0);
+    D_801C772C_h5E9C = D_801C7730_h5E9C->m;
+    func_80094140_h5E9C(D_801C772C_h5E9C);
+    func_80094318_h5E9C(D_801C772C_h5E9C);
+    func_8009789C_h5E9C(D_801C772C_h5E9C, 9, &v);
+    D_801C7744_h5E9C.x = v.x;
+    D_801C7744_h5E9C.y = v.y;
+    D_801C7744_h5E9C.z = v.z;
+    func_8002E5B8_h5E9C();
+    D_801C7730_h5E9C = func_8003099C_h5E9C(0);
+    D_801C7730_h5E9C->hC = 0x80;
+    func_8009B0D8_h5E9C(D_801C7730_h5E9C->m, 0x80, D_801C7730_h5E9C->b1A);
+}
 
 INCLUDE_ASM("asm/ov_eff_jakotu/nonmatchings/jakotu_801C5E04", func_801C5F4C);
 
@@ -35,7 +64,42 @@ void func_801C61E0(void) {
     func_800961A4_b143(D_801C772C_b143, 1);
 }
 
-INCLUDE_ASM("asm/ov_eff_jakotu/nonmatchings/jakotu_801C5E04", func_801C6208);
+typedef struct { s16 x, y, z, w; } Sv_h6208;
+extern s32 SquareRoot0_h6208(s32) asm("SquareRoot0");
+extern Sv_h6208 D_801C7744_h6208 asm("D_801C7744");
+extern s32 D_801C7724_h6208 asm("D_801C7724");
+extern s32 D_801C7740_h6208 asm("D_801C7740");
+/* Grey level for a point from its distance to the ring centre. */
+void func_801C6208(Sv_h6208 *a, u8 *c) {
+    Sv_h6208 d;
+    s32 r;
+    s32 n = 0;
+
+    d.y = D_801C7744_h6208.y - a->y;
+    d.z = D_801C7744_h6208.z - a->z;
+    r = SquareRoot0_h6208(d.y * d.y + d.z * d.z);
+    switch (D_801C7724_h6208) {
+    case 0:
+    case 1:
+        if (r < D_801C7740_h6208 / 2) {
+            n = 0xC8;
+        } else {
+            n = r < D_801C7740_h6208 ? 0x80 : 0;
+        }
+        break;
+    case 2:
+        if (r >= D_801C7740_h6208 / 2) {
+            n = 0xC8;
+            if (r < D_801C7740_h6208) {
+                n = 0x80;
+            }
+        }
+        break;
+    }
+    c[0] = n;
+    c[1] = n;
+    c[2] = n;
+}
 
 s32 SetRotMatrix_b144(s32) asm("SetRotMatrix");
 s32 SetTransMatrix_b144(s32) asm("SetTransMatrix");

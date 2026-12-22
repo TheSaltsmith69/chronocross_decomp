@@ -1645,7 +1645,29 @@ s32 func_800B2AD0(u8 *p) {
     return 2;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B2B64);
+typedef struct { s16 vx, vy, vz, pad; } SV_h2B64;
+typedef struct { u8 p[0xAC]; SV_h2B64 rAC; } Kz_h2B64;
+typedef struct { u8 p[0xC]; Kz_h2B64 *k; s32 t; s16 v[4]; SV_h2B64 to; } Tk_h2B64;
+extern s16 D_1F800010_h2B64 asm("D_1F800010");
+extern void func_8009CA60_h2B64(Tk_h2B64 *) asm("func_8009CA60");
+/* Task: rotate a model to its target angle in t ticks. */
+void func_800B2B64(Tk_h2B64 *p) {
+    s32 n = p->t;
+    s32 dt = D_1F800010_h2B64;
+    Kz_h2B64 *k = p->k;
+
+    if (dt < n) {
+        n = dt;
+    }
+    k->rAC.vx += p->v[0] * n;
+    k->rAC.vy += p->v[1] * n;
+    k->rAC.vz += p->v[2] * n;
+    p->t -= dt;
+    if (p->t <= 0) {
+        k->rAC = p->to;
+        func_8009CA60_h2B64(p);
+    }
+}
 
 void func_800B2B64();
 s32 func_800B2C2C(u8 *a0) {

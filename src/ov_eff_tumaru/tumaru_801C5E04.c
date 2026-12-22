@@ -1486,7 +1486,52 @@ void func_801CAEBC(void) {
     f_3D504_t_0BA14C();
 }
 
-INCLUDE_ASM("asm/ov_eff_tumaru/nonmatchings/tumaru_801C5E04", func_801CAEDC);
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_hAEDC;
+typedef struct { Kz_hAEDC *m; s16 h4, h6, h8, hA, hC, hE; u8 p10[4]; u32 w14; u16 h18; u8 b1A, b1B; } Ac_hAEDC;
+extern u8 D_801CB0AC_hAEDC[] asm("D_801CB0AC");
+extern Ac_hAEDC *D_801CB230_hAEDC asm("D_801CB230");
+extern Kz_hAEDC *D_801CB22C_hAEDC asm("D_801CB22C");
+extern void func_80029C68_hAEDC(void *) asm("func_80029C68");
+extern void func_8002E5B8_hAEDC() asm("func_8002E5B8");
+extern void func_800B4058_hAEDC(s32) asm("func_800B4058");
+extern void func_800B417C_hAEDC() asm("func_800B417C");
+extern void func_8002B41C_hAEDC() asm("func_8002B41C");
+extern s32 func_80041F0C_hAEDC(s32, s32) asm("func_80041F0C");
+extern s32 func_80041F6C_hAEDC(s32) asm("func_80041F6C");
+extern void func_800961E4_hAEDC(s32, s32, s32, s32, s32) asm("func_800961E4");
+extern void func_80096238_hAEDC(s32, s32, s32) asm("func_80096238");
+extern void func_8009B0D8_hAEDC() asm("func_8009B0D8");
+extern Ac_hAEDC *func_8003099C_hAEDC(s32) asm("func_8003099C");
+extern void func_80096190_hAEDC(Kz_hAEDC *, s32) asm("func_80096190");
+extern void func_800961A4_hAEDC(Kz_hAEDC *, s32) asm("func_800961A4");
+void func_801CAEDC(void) {
+    s32 e, k, i;
+
+    func_80029C68_hAEDC(D_801CB0AC_hAEDC);
+    func_8002E5B8_hAEDC();
+    e = func_80041F0C_hAEDC(0x14, 0x30746361);
+    if (e != 0) {
+        k = func_80041F6C_hAEDC(e);
+        func_800961E4_hAEDC(k, 1, 0, 0x1C0, 0x100);
+        func_80096238_hAEDC(k, 0x100, 0xE2);
+        func_8009B0D8_hAEDC(k, 0, 0);
+    }
+    if (func_80041F0C_hAEDC(0x1A, 0x6E69616D) != 0) {
+        i = 0;
+        while ((D_801CB230_hAEDC = func_8003099C_hAEDC(i)) != 0) {
+            D_801CB230_hAEDC->hC = 0x80;
+            func_8009B0D8_hAEDC(D_801CB230_hAEDC->m, 0x80, D_801CB230_hAEDC->b1A);
+            i++;
+        }
+        func_8002B41C_hAEDC();
+    }
+    D_801CB230_hAEDC = func_8003099C_hAEDC(-1);
+    D_801CB22C_hAEDC = D_801CB230_hAEDC->m;
+    func_80096190_hAEDC(D_801CB22C_hAEDC, 1);
+    D_801CB230_hAEDC = func_8003099C_hAEDC(0);
+    D_801CB22C_hAEDC = D_801CB230_hAEDC->m;
+    func_800961A4_hAEDC(D_801CB22C_hAEDC, 1);
+}
 
 void func_801CB014(void) {
 }

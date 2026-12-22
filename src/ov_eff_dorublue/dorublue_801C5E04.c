@@ -1,6 +1,69 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/ov_eff_dorublue/nonmatchings/dorublue_801C5E04", func_801C5E04);
+typedef union { s32 w[6]; s16 h[12]; u16 u[12]; u8 b[24]; } Ev_h5E04;
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_h5E04;
+typedef struct { Kz_h5E04 *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h5E04;
+typedef struct { u16 h0, h2, h4, h6; void *w8; s32 wC, w10, w14; } Tk_h5E04;
+extern s32 func_8002CEB4_h5E04(s32, Ev_h5E04 *) asm("func_8002CEB4");
+extern void func_801C6314_h5E04() asm("func_801C6314");
+extern void func_801C63A4_h5E04() asm("func_801C63A4");
+extern void func_801C63AC_h5E04() asm("func_801C63AC");
+extern Ac_h5E04 *func_800309D0_h5E04(s32) asm("func_800309D0");
+extern void func_8009635C_h5E04(Kz_h5E04 *, s32, s32) asm("func_8009635C");
+extern Tk_h5E04 *func_8003C630_h5E04(s32, void *) asm("func_8003C630");
+extern void func_801C6244_h5E04() asm("func_801C6244");
+extern void func_801C5F9C_h5E04(s32, Ev_h5E04 *) asm("func_801C5F9C");
+/* Effect message handler. */
+s32 func_801C5E04(s32 mode, Ev_h5E04 *a) {
+    s32 ret;
+    Ac_h5E04 *b;
+    Kz_h5E04 *k;
+    Tk_h5E04 *t;
+
+    switch (mode) {
+    case 0x59:
+        {
+        Ac_h5E04 *ac = func_800309D0_h5E04(a->h[5]);
+
+        if (ac != 0) {
+            k = ac->m;
+            k->h22 = a->u[6];
+            k->h2A = a->u[7] + 0x40;
+            func_8009635C_h5E04(ac->m, a->h[4], 0x20);
+        }
+        }
+        break;
+    case 0x101:
+        func_801C5F9C_h5E04(mode, a);
+        break;
+    case 0x100:
+        b = func_800309D0_h5E04(0);
+        t = func_8003C630_h5E04(0x18, func_801C6244_h5E04);
+        t->h0 = 0;
+        t->h2 = a->u[2];
+        t->w8 = b;
+        t->h4 = a->u[4];
+        t->h6 = a->u[5];
+        t->wC = a->h[6];
+        t->w10 = a->b[14];
+        t->w14 = a->b[15];
+        break;
+    case 0:
+        func_801C6314_h5E04();
+        break;
+    case 1:
+        func_801C63A4_h5E04();
+        break;
+    case 2:
+        func_801C63AC_h5E04();
+        ret = func_8002CEB4_h5E04(2, a);
+        break;
+    default:
+        ret = func_8002CEB4_h5E04(mode, a);
+        break;
+    }
+    return ret;
+}
 
 /* twin of func_801C65D4 */
 u16 *func_8003C630_b13_b12(s32, s32 *) asm("func_8003C630");

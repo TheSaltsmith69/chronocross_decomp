@@ -1720,7 +1720,35 @@ void func_800ACA6C(void) {
 
 INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800ACACC);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800ACF60);
+typedef struct { u32 tag; u8 r, g, b, code; s16 x, y, w, h; } Tl_hCF60;
+typedef struct { Tl_hCF60 t[2]; s32 w20, w24, w28; u8 p[0xC]; s16 h38, h3A; s32 w3C; u8 p1[0x18]; } Fd_hCF60;
+typedef struct { u8 p[0x184]; Fd_hCF60 f[4]; u8 p1[0x18]; s16 h2FC; } Sc_hCF60;
+extern Sc_hCF60 D_800E3A50_hCF60 asm("D_800E3A50");
+extern u16 D_800E14C0_hCF60 asm("D_800E14C0");
+extern void func_80011694_hCF60(Tl_hCF60 *) asm("func_80011694");
+extern void func_80011474_hCF60(Tl_hCF60 *, s32) asm("func_80011474");
+/* Set up fade layer i: a black screen-sized tile per buffer. */
+void func_800ACF60(s32 i) {
+    Tl_hCF60 *t = &D_800E3A50_hCF60.f[i].t[0];
+
+    func_80011694_hCF60(t);
+    t->r = 0;
+    t->g = 0;
+    t->b = 0;
+    func_80011474_hCF60(t, 1);
+    D_800E3A50_hCF60.f[i].t[0].y = 0;
+    D_800E3A50_hCF60.f[i].t[0].x = 0;
+    D_800E3A50_hCF60.f[i].t[0].w = D_800E14C0_hCF60;
+    D_800E3A50_hCF60.f[i].t[0].h = 0xE0;
+    *(Tl_hCF60 *)((s32)&D_800E3A50_hCF60.f[0].t[1] + i * sizeof(Fd_hCF60)) = *t;
+    D_800E3A50_hCF60.f[i].h38 = 2;
+    D_800E3A50_hCF60.f[i].w3C = 0;
+    D_800E3A50_hCF60.f[i].h3A = 0;
+    D_800E3A50_hCF60.f[i].w28 = 0;
+    D_800E3A50_hCF60.f[i].w24 = 0;
+    D_800E3A50_hCF60.f[i].w20 = 0;
+    D_800E3A50_hCF60.h2FC = 1;
+}
 
 typedef struct { u32 tag; u32 code[2]; } DM_ad0;
 typedef struct { u32 tag; u8 r0, g0, b0, code; s16 x0, y0; s16 w, h; } T_ad0;
@@ -7362,7 +7390,27 @@ void func_800CAA58(void) {
     *(s32 *)(D_1F800004 + 0x228) += 3;
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800CAAB4);
+typedef struct { u8 p[0x228]; s32 w228; } Ct_hAAB4;
+typedef struct { s16 x, y, z; } Tv_hAAB4;
+typedef struct { u8 p[0x6A8]; Tv_hAAB4 v; s32 w6B0, w6B4; } Sc_hAAB4;
+extern Ct_hAAB4 *D_1F800004_hAAB4 asm("D_1F800004");
+extern s32 D_800E14B8_hAAB4 asm("D_800E14B8");
+extern Sc_hAAB4 D_800E3A50_hAAB4 asm("D_800E3A50");
+extern Tv_hAAB4 D_800E40F8_hAAB4 asm("D_800E40F8");
+extern s32 func_800B5C54_hAAB4(s32, u8, s32) asm("func_800B5C54");
+void func_800CAAB4(void) {
+    Tv_hAAB4 *v;
+    Sc_hAAB4 *s;
+
+    D_800E40F8_hAAB4.x = func_800B5C54_hAAB4(1, ((u8 *)(D_1F800004_hAAB4->w228 + D_800E14B8_hAAB4))[0xB], 0x80);
+    v = &D_800E40F8_hAAB4;
+    v->y = func_800B5C54_hAAB4(5, ((u8 *)(D_1F800004_hAAB4->w228 + D_800E14B8_hAAB4))[0xB], 0x20);
+    v->z = func_800B5C54_hAAB4(3, ((u8 *)(D_1F800004_hAAB4->w228 + D_800E14B8_hAAB4))[0xB], 0x40);
+    s = (Sc_hAAB4 *)((u8 *)v - 0x6A8);
+    s->w6B0 = func_800B5C54_hAAB4(7, ((u8 *)(D_1F800004_hAAB4->w228 + D_800E14B8_hAAB4))[0xB], 0x10);
+    s->w6B4 = func_800B5C54_hAAB4(9, ((u8 *)(D_1F800004_hAAB4->w228 + D_800E14B8_hAAB4))[0xB], 8);
+    D_1F800004_hAAB4->w228 += 0xC;
+}
 
 typedef struct { u8 p[0x1C4]; s32 v[3]; } M_cab;
 typedef struct { u8 p0[0x38]; u32 f38; u8 p1[0xD8 - 0x3C]; M_cab *m0; M_cab *m1; u8 p1b[0xFC - 0xE0]; u16 hFC; u8 p2[0x228 - 0xFE]; s32 pc; u8 p3[0x244 - 0x22C]; s16 h244; u8 p4[0x258 - 0x246]; s16 h258; u8 p5[0x25E - 0x25A]; s16 h25E; u8 p6[0x270 - 0x260]; u32 f270; u32 f274; } A_cab;

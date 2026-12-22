@@ -486,7 +486,28 @@ void func_801C7E50(void) {
     func_80029C94_b120(&D_801C9390_b120);
 }
 
-INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C7EA0);
+typedef struct { s16 vx, vy, vz, pad; } SV_h7EA0;
+extern SV_h7EA0 D_801C9430_h7EA0 asm("D_801C9430");
+extern s32 D_801C9428_h7EA0 asm("D_801C9428");
+extern s32 SquareRoot0_h7EA0(s32) asm("SquareRoot0");
+/* Shade a vertex by its distance from the centre. */
+void func_801C7EA0(SV_h7EA0 *v, u8 *c) {
+    SV_h7EA0 d;
+    s32 r, k;
+
+    d.vy = D_801C9430_h7EA0.vy - v->vy;
+    d.vz = D_801C9430_h7EA0.vz - v->vz;
+    r = d.vy * d.vy + d.vz * d.vz;
+    r = SquareRoot0_h7EA0(r);
+    if (r < D_801C9428_h7EA0 / 2) {
+        k = 100;
+    } else {
+        k = (r < D_801C9428_h7EA0) ? 64 : 0;
+    }
+    c[0] = k;
+    c[1] = k;
+    c[2] = k;
+}
 
 s32 SetRotMatrix_b121(s32) asm("SetRotMatrix");
 s32 SetTransMatrix_b121(s32) asm("SetTransMatrix");

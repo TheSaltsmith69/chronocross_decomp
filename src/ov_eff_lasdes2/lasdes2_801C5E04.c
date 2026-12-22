@@ -11,7 +11,29 @@ void func_801C63B0(s32 arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C63E4);
+typedef struct { u8 r, g, b, c; } Cl_h63E4;
+typedef struct { s32 w0; s16 h4, h6; Cl_h63E4 a, b; } Tk_h63E4;
+extern s16 D_1F800010_h63E4 asm("D_1F800010");
+extern Cl_h63E4 D_801CA8DC_h63E4 asm("D_801CA8DC");
+extern void func_80033F20_h63E4(Tk_h63E4 *) asm("func_80033F20");
+/* Blend the screen colour from a to b over h6 ticks. */
+void func_801C63E4(Tk_h63E4 *t) {
+    Cl_h63E4 c;
+
+    if (D_1F800010_h63E4 != 0) {
+        if (t->h6 != 0) {
+            c.r = t->a.r + (t->b.r - t->a.r) * t->h4 / t->h6;
+            c.g = t->a.g + (t->b.g - t->a.g) * t->h4 / t->h6;
+            c.b = t->a.b + (t->b.b - t->a.b) * t->h4 / t->h6;
+        }
+        t->h4 += D_1F800010_h63E4;
+        if (t->h6 < t->h4) {
+            c = t->b;
+            func_80033F20_h63E4(t);
+        }
+        D_801CA8DC_h63E4 = c;
+    }
+}
 
 /* near-twin of func_8002E284 (0 immediates changed) */
 u8 *f_3C630_a_b5(s32, void *) asm("func_8003C630");
@@ -160,7 +182,56 @@ void func_801C6920(S6920_h6920 *a0) {
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C69C0);
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6B0C);
+typedef struct { s16 x, y, w, h; } Rc_h6B0C;
+typedef struct { u8 p[0x7E]; u16 h7E; u8 p1[0xC6]; s16 h146; } Kz_h6B0C;
+typedef struct { Kz_h6B0C *m; } Ac_h6B0C;
+extern Ac_h6B0C *func_80030934_h6B0C(s32) asm("func_80030934");
+extern Ac_h6B0C *func_800309D0_h6B0C(s32) asm("func_800309D0");
+extern void func_80029C68_h6B0C(void *) asm("func_80029C68");
+extern void func_8002E5B8_h6B0C() asm("func_8002E5B8");
+extern s32 func_80041F0C_h6B0C(s32, s32) asm("func_80041F0C");
+extern s32 func_80041F6C_h6B0C(s32) asm("func_80041F6C");
+extern void StoreImage_h6B0C(Rc_h6B0C *, void *) asm("StoreImage");
+extern s32 func_8003D8F4_h6B0C(s32, s32, s32) asm("func_8003D8F4");
+extern u8 D_801CA6B4_h6B0C[] asm("D_801CA6B4");
+extern s32 D_801CA6AC_h6B0C asm("D_801CA6AC");
+extern s32 D_801CA6B0_h6B0C asm("D_801CA6B0");
+extern u8 D_801CA8EC_h6B0C[] asm("D_801CA8EC");
+extern s32 D_801CA8E4_h6B0C asm("D_801CA8E4");
+extern u8 D_801CA8E8_h6B0C asm("D_801CA8E8");
+extern u8 D_8006B440_h6B0C asm("D_8006B440");
+extern u8 D_8006B43E_h6B0C asm("D_8006B43E");
+void func_801C6B0C(void) {
+    Rc_h6B0C r;
+    Rc_h6B0C unused;
+    s32 i = 0;
+    s32 e;
+    Ac_h6B0C *ac;
+
+    while ((ac = func_80030934_h6B0C(i++)) != 0) {
+        ac->m->h7E |= 1;
+    }
+    func_80029C68_h6B0C(D_801CA6B4_h6B0C);
+    func_8002E5B8_h6B0C();
+    e = func_80041F0C_h6B0C(0xA, 0x3065696B);
+    if (e != 0) {
+        D_801CA6AC_h6B0C = func_80041F6C_h6B0C(e);
+    }
+    e = func_80041F0C_h6B0C(0xA, 0x3165696B);
+    if (e != 0) {
+        D_801CA6B0_h6B0C = func_80041F6C_h6B0C(e);
+    }
+    func_800309D0_h6B0C(0)->m->h146 = 8;
+    r.x = 0;
+    r.y = 0xEF;
+    r.w = 0x100;
+    r.h = 1;
+    StoreImage_h6B0C(&r, D_801CA8EC_h6B0C);
+    D_801CA8E4_h6B0C = func_8003D8F4_h6B0C(0x8120, 1, 1);
+    D_801CA8E8_h6B0C = D_8006B440_h6B0C;
+    D_8006B43E_h6B0C = 0;
+    D_8006B440_h6B0C = 0;
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C6C30);
 
@@ -184,11 +255,89 @@ s32 func_801C72A8(u8 *arg0) {
     return var_v0;
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C72DC);
+typedef struct { s16 x, y, z, w; } Sv_h72DC;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h72DC;
+typedef struct { s32 x, y, z, w; } Vc_h72DC;
+extern Sv_h72DC D_8006B21C_h72DC asm("D_8006B21C");
+extern Sv_h72DC D_8006B214_h72DC asm("D_8006B214");
+extern Sv_h72DC D_8006B224_h72DC asm("D_8006B224");
+extern u16 D_8006B22C_h72DC asm("D_8006B22C");
+extern Mt_h72DC *D_8007ED6C_h72DC asm("D_8007ED6C");
+extern s32 func_80027684_h72DC(s32, s32) asm("func_80027684");
+extern void RotMatrix_h72DC(Sv_h72DC *, Mt_h72DC *) asm("RotMatrix");
+extern void ApplyMatrixSV_h72DC(Mt_h72DC *, Sv_h72DC *, Sv_h72DC *) asm("ApplyMatrixSV");
+extern void func_8003276C_h72DC(Mt_h72DC *, Sv_h72DC *, Sv_h72DC *, Sv_h72DC *) asm("func_8003276C");
+/* Rebuild the view matrix with the camera rolled by D_8006B22C_h72DC. */
+void func_801C72DC(void) {
+    Sv_h72DC up;
+    Sv_h72DC r;
+    Vc_h72DC d;
+    Mt_h72DC m;
+
+    d.x = D_8006B21C_h72DC.x - D_8006B214_h72DC.x;
+    d.y = D_8006B21C_h72DC.y - D_8006B214_h72DC.y;
+    d.z = D_8006B21C_h72DC.z - D_8006B214_h72DC.z;
+    r.y = func_80027684_h72DC(-d.x, -d.z);
+    r.x = 0;
+    r.z = D_8006B22C_h72DC << 2;
+    RotMatrix_h72DC(&r, &m);
+    up.x = 0;
+    up.y = 0x1000;
+    up.z = 0;
+    ApplyMatrixSV_h72DC(&m, &up, &D_8006B224_h72DC);
+    func_8003276C_h72DC(&m, &D_8006B214_h72DC, &D_8006B21C_h72DC, &D_8006B224_h72DC);
+    *D_8007ED6C_h72DC = m;
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C7408);
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C78BC);
+typedef struct { s16 x, y, w, h; } Rc_h78BC;
+typedef struct { u8 p[3]; u8 n; u32 c[2]; } Dr_h78BC;
+typedef struct { u32 tag; u8 r, g, b, code; s16 x, y, w, h; } Tl_h78BC;
+typedef struct { Rc_h78BC disp; Rc_h78BC screen; u8 p[4]; } De_h78BC;
+extern u8 *D_1F800014_h78BC asm("D_1F800014");
+extern u32 *D_8007EE0C_h78BC asm("D_8007EE0C");
+extern u32 *D_8007EDFC_h78BC asm("D_8007EDFC");
+extern void AddPrim_h78BC(void *, void *) asm("AddPrim");
+extern void GetDispEnv_h78BC(De_h78BC *) asm("GetDispEnv");
+extern void SetDrawMove_h78BC(void *, Rc_h78BC *, s32, s32) asm("SetDrawMove");
+extern void func_80011694_h78BC(void *) asm("func_80011694");
+/* Copy the shown frame aside, then clear the screen to black. */
+void func_801C78BC(void) {
+    Rc_h78BC r;
+    De_h78BC d;
+    Dr_h78BC *p;
+    void *q;
+    Tl_h78BC *t;
+
+    p = (Dr_h78BC *)D_1F800014_h78BC;
+    D_1F800014_h78BC += 0xC;
+    p->n = 2;
+    p->c[0] = 0xE6000000;
+    p->c[1] = 0;
+    AddPrim_h78BC(D_8007EE0C_h78BC, p);
+    GetDispEnv_h78BC(&d);
+    r = d.disp;
+    q = D_1F800014_h78BC;
+    D_1F800014_h78BC += 0x18;
+    SetDrawMove_h78BC(q, &r, 0x1C0, 0x100);
+    AddPrim_h78BC(D_8007EE0C_h78BC, q);
+    p = (Dr_h78BC *)D_1F800014_h78BC;
+    D_1F800014_h78BC += 0xC;
+    p->n = 2;
+    p->c[0] = 0xE6000001;
+    p->c[1] = 0;
+    AddPrim_h78BC(D_8007EE0C_h78BC, p);
+    t = (Tl_h78BC *)D_1F800014_h78BC;
+    D_1F800014_h78BC += 0x10;
+    func_80011694_h78BC(t);
+    t->r = t->g = t->b = 0;
+    t->x = 0;
+    t->y = 0;
+    t->w = 0x140;
+    t->h = 0xE0;
+    AddPrim_h78BC(D_8007EDFC_h78BC + 3, t);
+}
 
 INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C79EC);
 

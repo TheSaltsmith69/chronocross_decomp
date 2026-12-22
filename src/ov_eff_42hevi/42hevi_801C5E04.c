@@ -377,4 +377,45 @@ INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C7780);
 
 INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C79FC);
 
-INCLUDE_ASM("asm/ov_eff_42hevi/nonmatchings/42hevi_801C5E04", func_801C7C38);
+typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_h7C38;
+typedef struct { Kz_h7C38 *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h7C38;
+typedef struct { s16 x, y, z, w; } Sv_h7C38;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h7C38;
+typedef struct { u8 p[0x12]; u16 h12; } Q_h7C38;
+extern u8 D_801C7D68_h7C38[] asm("D_801C7D68");
+extern Q_h7C38 *D_801C7DE0_h7C38 asm("D_801C7DE0");
+extern void func_80029C94_h7C38(void *) asm("func_80029C94");
+extern void func_8002C9C0_h7C38(void *) asm("func_8002C9C0");
+extern void func_801C734C_h7C38() asm("func_801C734C");
+extern void func_80031AC0_h7C38(Mt_h7C38 *, s32, s32) asm("func_80031AC0");
+extern Ac_h7C38 *func_800309D0_h7C38(s32) asm("func_800309D0");
+void func_801C7C38(void) {
+    Mt_h7C38 b;
+    Mt_h7C38 a;
+    Sv_h7C38 s;
+    Sv_h7C38 v;
+    s32 i;
+    Ac_h7C38 *ac;
+    Kz_h7C38 *k;
+
+    func_80029C94_h7C38(D_801C7D68_h7C38);
+    D_801C7DE0_h7C38->h12 &= 0xFFFE;
+    func_8002C9C0_h7C38(func_801C734C_h7C38);
+    func_80031AC0_h7C38(&a, 3, 0);
+    func_80031AC0_h7C38(&b, 4, 0);
+    s.x = 0;
+    s.y = 0;
+    s.z = 0;
+    v.x = b.t[0];
+    v.y = b.t[1];
+    v.z = b.t[2];
+    i = 0;
+    while ((ac = func_800309D0_h7C38(i++)) != 0) {
+        k = ac->m;
+        k->hAE = 0x1000;
+        k->x84 = ac->h4 << 12;
+        k->y84 = ac->h6 << 12;
+        k->z84 = ac->h8 << 12;
+        k->h7E |= 0x200;
+    }
+}
