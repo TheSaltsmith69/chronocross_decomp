@@ -50,10 +50,12 @@ $(BUILD)/src/ov_battle/battle_800AA9DC.o: MASPSX := $(PYTHON) tools/maspsx/masps
 # tools/aspsx_delay_slots.py reproduces.
 $(BUILD)/src/lib/%.o: CC1 := tools/gcc-2.7.2-psx/cc1
 # Objects built with the SN Systems cygnus-2.7.2-970404 cc1 instead
-LIB_CDK := libc2/strcmp libc2/memmove unk_8004B230
+LIB_CDK := libmath/gedf2 libc2/strcmp libc2/memmove unk_8004B230
 $(LIB_CDK:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 $(BUILD)/src/lib/%.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -fsigned-char
 $(BUILD)/src/lib/%.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+# The square root loads its double constants from .rdata.
+$(BUILD)/src/lib/libmath/sqrt.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | $(PYTHON) tools/aspsx_li_d.py
 # ASPSX pads each object's sections to 16 bytes (the nops after the last
 # function), so let GNU as pad these objects too.
 $(BUILD)/src/lib/%.o: ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -O1 -G0
@@ -68,6 +70,15 @@ $(LIB_NOPAD:%=$(BUILD)/src/lib/%.o): ASFLAGS := -EL -I. -Iinclude -march=r3000 -
 # with gcc 2.7.2 (unfilled jr delay slots), not the game's 2.8.1.
 $(BUILD)/src/ov_field/libpress.o: CC1 := tools/gcc-2.7.2-psx/cc1
 $(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+# The double-precision maths library at the start of the result overlay is
+# another PsyQ library, one object per function: gcc 2.7.2 with ASPSX
+# delay-slot filling for some, the SN Systems cygnus-2.7.2 (unfilled jr
+# delay slots) for the rest.
+RESULT_MATH := libmath libmath_div libmath_neg
+RESULT_MATH_CDK := libmath_sub libmath_cmp libmath_negd
+$(RESULT_MATH:%=$(BUILD)/src/ov_result/%.o): CC1 := tools/gcc-2.7.2-psx/cc1
+$(RESULT_MATH:%=$(BUILD)/src/ov_result/%.o): FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+$(RESULT_MATH_CDK:%=$(BUILD)/src/ov_result/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 # Jump tables here are 8-aligned relative to an object start at 4 mod 8,
 # so gcc's own .align 3 is kept.
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat

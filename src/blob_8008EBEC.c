@@ -3752,7 +3752,109 @@ void func_800994B4(u8 *arg0)
   while (var_s1 < 2);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009950C);
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h950C;
+typedef struct { s16 x, y, z, w; } Sv_h950C;
+typedef struct { s32 x, y, z, w; } Lv_h950C;
+typedef struct { u8 p[0x1A]; u16 h1A; u8 p1[4]; u16 h20; } Pm_h950C;
+typedef struct { s32 w0; Pm_h950C *w4; s32 w8, wC, w10, w14; Sv_h950C v18; s16 h20; u16 h22; } El_h950C;
+typedef struct { u8 p[0x74]; u16 h74; u8 p1[6]; union { u32 w; struct { u16 l, h; } s; } u7C; u8 p2[0x38]; El_h950C eB8[2]; } Ob_h950C;
+extern void func_8009950C_h950C(Ob_h950C *, s32) asm("func_8009950C");
+extern void RotMatrixZYX_gte_h950C(Sv_h950C *, Mt_h950C *) asm("RotMatrixZYX_gte");
+extern void func_80097854_h950C(Ob_h950C *, s32, s16 **, Mt_h950C **) asm("func_80097854");
+extern void CompMatrix_h950C(Mt_h950C *, Mt_h950C *, Mt_h950C *) asm("CompMatrix");
+extern void SetLightMatrix_h950C(Mt_h950C *) asm("SetLightMatrix");
+extern void SetColorMatrix_h950C(Mt_h950C *) asm("SetColorMatrix");
+extern void SetBackColor_h950C(s32, s32, s32) asm("SetBackColor");
+extern void MulMatrix0_h950C(Mt_h950C *, Mt_h950C *, Mt_h950C *) asm("MulMatrix0");
+extern void SetRotMatrix_h950C(Mt_h950C *) asm("SetRotMatrix");
+extern void SetTransMatrix_h950C(Mt_h950C *) asm("SetTransMatrix");
+extern void VectorNormalSS_h950C(Sv_h950C *, Sv_h950C *) asm("VectorNormalSS");
+extern Mt_h950C *D_800A1208_h950C asm("D_800A1208");
+extern Sv_h950C D_800A1210_h950C asm("D_800A1210");
+extern Sv_h950C D_800A32E8_h950C asm("D_800A32E8");
+extern Mt_h950C D_800A11C0_h950C asm("D_800A11C0");
+extern Mt_h950C D_800A11E0_h950C asm("D_800A11E0");
+extern Mt_h950C *D_800A1274_h950C asm("D_800A1274");
+extern Sv_h950C D_800A1218_h950C asm("D_800A1218");
+extern void func_8009FAC0_h950C() asm("func_8009FAC0");
+extern void func_80099988_h950C() asm("func_80099988");
+extern void func_8008EF80_h950C(Pm_h950C *, void *) asm("func_8008EF80");
+extern void func_8008EF88_h950C(Pm_h950C *) asm("func_8008EF88");
+extern void func_80090E44_h950C(Pm_h950C *, s32) asm("func_80090E44");
+void func_8009950C_h950C(Ob_h950C *o, s32 a1) {
+    Mt_h950C m1, m2;
+    u8 pad[0x20];
+    Sv_h950C v;
+    Lv_h950C d;
+    s16 *t;
+    Mt_h950C *m;
+    El_h950C *e;
+    Pm_h950C *p;
+    s32 i, n;
+    s32 f, g;
+
+    if (o->u7C.w & 0x8010000) {
+        return;
+    }
+    for (e = o->eB8, i = 2; i != 0; e++, i--) {
+        p = e->w4;
+        if (p != 0 && e->h22 == 0) {
+            RotMatrixZYX_gte_h950C(&e->v18, &m1);
+            func_80097854_h950C(o, e->h20, &t, &m);
+            m1.t[0] = t[0] + (e->w8 >> 12);
+            m1.t[1] = t[1] + (e->wC >> 12);
+            m1.t[2] = t[2] + (e->w10 >> 12);
+            CompMatrix_h950C(m, &m1, &m2);
+            if (!(o->u7C.s.h & 0x1000)) {
+                SetLightMatrix_h950C(&m2);
+                D_800A1208_h950C = &m2;
+                v.x = m2.t[0] - D_800A32E8_h950C.x;
+                v.y = m2.t[1] - D_800A32E8_h950C.y;
+                v.z = m2.t[2] - D_800A32E8_h950C.z;
+                if ((__builtin_abs(v.x) > 0x4000) | (__builtin_abs(v.y) > 0x4000) | (__builtin_abs(v.z) > 0x4000)) {
+                    v.x = 0x1000;
+                    v.z = 0;
+                    v.y = 0;
+                }
+                VectorNormalSS_h950C(&v, &D_800A1210_h950C);
+            } else {
+                MulMatrix0_h950C(&m2, &D_800A11C0_h950C, &m1);
+                SetLightMatrix_h950C(&m1);
+                SetColorMatrix_h950C(&D_800A11E0_h950C);
+                SetBackColor_h950C(0xC0, 0xC0, 0xC0);
+            }
+            CompMatrix_h950C(D_800A1274_h950C, &m2, &m1);
+            SetRotMatrix_h950C(&m1);
+            SetTransMatrix_h950C(&m1);
+            f = p->h1A;
+            g = p->h20;
+            if (o->u7C.s.h & 2) {
+                p->h1A = f | 2;
+                p->h20 |= o->h74 & 0x60;
+            }
+            d.x = __builtin_abs(D_800A1218_h950C.x - m1.t[0]);
+            d.y = __builtin_abs(D_800A1218_h950C.y - m1.t[1]);
+            d.z = __builtin_abs(D_800A1218_h950C.z - m1.t[2]);
+            n = d.x < 0x1000;
+            if (d.y < 0x1000) {
+                n++;
+            }
+            if (d.z < 0x1000) {
+                n++;
+            }
+            if (o->u7C.s.h & 0x1000) {
+                func_8008EF80_h950C(p, func_8009FAC0_h950C);
+            } else if (n == 3) {
+                func_8008EF80_h950C(p, func_80099988_h950C);
+            } else {
+                func_8008EF88_h950C(p);
+            }
+            func_80090E44_h950C(p, a1);
+            p->h20 = g;
+            p->h1A = f;
+        }
+    }
+}
 
 s32 ApplyMatrixSV_b1(s32 *, u8 *, s16 *) asm("ApplyMatrixSV");
 s32 RotMatrixZYX_gte_b1(u8 *, s32 *) asm("RotMatrixZYX_gte");

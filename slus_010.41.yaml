@@ -315,7 +315,8 @@ segments:
       # the four lib files whose jump tables have to sit with their code.
       - [0x46D30, rodata, rodata_80056530]
       - [0x46FA0, .rodata, lib/libpad/padentry]  # 800567A0 jump table
-      - [0x46FC0, rodata, rodata_800567C0]
+      - [0x46FC0, .rodata, lib/libmath/sqrt]  # 800567C0 double constants 1.0 and 0.5
+      - [0x46FD0, rodata, rodata_800567D0]
       - [0x4803C, .rodata, game/unk_800191D4]  # 8005783C
       - [0x52BAC, .rodata, game/main]  # 800623AC
       - [0x52D1C, rodata, rodata_8006251C]

@@ -55,33 +55,6 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8924);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8928);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", jtbl_801C8934);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", jtbl_801C894C);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8968);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8988);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89E8);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89F0);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89F4);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89FC);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A00);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A04);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A08);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A0C);
-
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A14);
-
-const s32 D_801C8A18 = 0;
 typedef struct { u16 type; u16 arg; s32 data; } Cmd_h5EF8;
 typedef struct {
     s32 *list;
@@ -492,29 +465,99 @@ void func_801C71D4(s32 **pa, s32 **pb) {
     }
 }
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A1C);
+typedef struct { s32 x, y, z, w; } Vc_h7268;
+typedef struct { s16 x, y, z, w; } Sv_h7268;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mx_h7268;
+typedef struct { s32 w0; } Ob_h7268;
+extern s32 D_801C89F0_h7268 asm("D_801C89F0");
+extern s32 D_801C89F4_h7268 asm("D_801C89F4");
+extern Vc_h7268 D_801C8AB8_h7268 asm("D_801C8AB8");
+extern Vc_h7268 D_801C8AC8_h7268 asm("D_801C8AC8");
+extern Vc_h7268 D_801C8AD8_h7268 asm("D_801C8AD8");
+extern Vc_h7268 D_801C8AA8_h7268 asm("D_801C8AA8");
+extern s32 D_801C8B98_h7268 asm("D_801C8B98");
+extern Ob_h7268 *D_801C8A30_h7268 asm("D_801C8A30");
+extern Sv_h7268 D_801C8A88_h7268 asm("D_801C8A88");
+extern s32 D_801C89E8_h7268 asm("D_801C89E8");
+extern Ob_h7268 *func_800309D0_h7268(s32) asm("func_800309D0");
+extern void func_80097854_h7268(s32, s32, s32 *, Mx_h7268 **) asm("func_80097854");
+extern s32 func_80025044_h7268(s32) asm("func_80025044");
+void func_801C7268(void) {
+    s32 k, r;
+    s32 pr;
+    Mx_h7268 *m;
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A20);
+    D_801C89F4_h7268 = 0;
+    k = D_801C89F0_h7268;
+    D_801C89F0_h7268 = k + 1;
+    switch (k) {
+    case 1:
+        D_801C8AB8_h7268.x = D_801C8AB8_h7268.z = 0;
+        D_801C8AB8_h7268.y = -0xC8000;
+        D_801C8B98_h7268 = 0x7000;
+        break;
+    case 2:
+        D_801C8AB8_h7268.x = D_801C8AB8_h7268.z = 0;
+        D_801C8AB8_h7268.y = 0xA000;
+        break;
+    case 3:
+        D_801C8A30_h7268 = func_800309D0_h7268(0);
+        if (D_801C8A30_h7268 != 0) {
+            func_80097854_h7268(D_801C8A30_h7268->w0, 0, &pr, &m);
+            D_801C8AA8_h7268.x = m->t[0] - 0x200;
+            D_801C8AA8_h7268.y = m->t[1] - 0x400;
+            D_801C8AA8_h7268.z = m->t[2] + 0x200;
+D_801C8AB8_h7268.x = -((D_801C8A88_h7268.x - m->t[0] - 0x200) << 12) / 40;
+D_801C8AC8_h7268.x = D_801C8AB8_h7268.x;
+D_801C8AB8_h7268.z = -((D_801C8A88_h7268.z - m->t[2] + 0x200) << 12) / 40;
+D_801C8AC8_h7268.z = D_801C8AB8_h7268.z;
+D_801C8AC8_h7268.y = 0x39;
+D_801C8AC8_h7268.x >>= 3;
+D_801C8AD8_h7268.x = 0;
+D_801C8AD8_h7268.y = 0;
+D_801C8AD8_h7268.z = 0x19;
+D_801C8AC8_h7268.z >>= 3;
+D_801C8AB8_h7268.y = 0xB00;
+            D_801C8A88_h7268.y += (func_80025044_h7268(D_801C8AB8_h7268.y) * 1500) >> 12;
+        }
+        break;
+    case 4:
+        r = func_80025044_h7268(D_801C8AB8_h7268.y);
+        D_801C8AB8_h7268.y = 0x190000;
+        D_801C8AC8_h7268.y = 0x258;
+        D_801C8A88_h7268.y += -(r * 1500) >> 12;
+        break;
+    case 5:
+        break;
+    }
+    D_801C89E8_h7268 = 0;
+}
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A24);
+const s32 jtbl_801C8934_pad = 0;
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A30);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", jtbl_801C894C);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A34);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8968);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A38);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8988);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A3C);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89E8);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A40);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89F0);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A88);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89F4);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A90);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C89FC);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A98);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A00);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7268);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A04);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A08);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A0C);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A14);
 
 typedef struct { s16 x, y, z, w; } H74CC_h74CC;
 typedef struct { s32 x, y, z; } V74CC_h74CC;
@@ -545,21 +588,30 @@ void func_801C74CC(void) {
     D_801C8A98_h74CC.z = 0;
 }
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AB8);
+const s32 D_801C8A18 = 0;
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8ABC);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A1C);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AC8);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A20);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8ACC);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A24);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AD8);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A30);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B88);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A34);
 
-const s32 D_801C8B8C = 0;
-const s32 D_801C8B90 = 0;
-const s32 D_801C8B94 = 0;
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A38);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A3C);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A40);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A88);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A90);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A98);
+
 extern s32 D_801C8A3C_h7580 asm("D_801C8A3C");
 extern s32 D_801C8A34_h7580 asm("D_801C8A34");
 extern s32 D_801C8A38_h7580 asm("D_801C8A38");
@@ -643,15 +695,21 @@ void func_801C7580(void) {
     func_8002E5B8_h7580();
 }
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B98);
+const s32 D_801C8AA8[4] = {0};
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B9C);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AB8);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8BB8);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8ABC);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AC8);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8ACC);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AD8);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B88);
 
 typedef struct { u8 p[8]; s16 h8, hA; } Ms_h7818;
-const s32 D_801CADC0 = 0;
-const s32 D_801CADC4[15] = {0};
 extern s32 D_801CADC0_h7818 asm("D_801CADC0");
 extern s32 D_801CADC4_h7818 asm("D_801CADC4");
 extern s32 D_801C8A04_h7818 asm("D_801C8A04");
@@ -678,6 +736,18 @@ void func_801C7818(Ms_h7818 *a) {
     }
     D_801C8A14_h7818 = 1;
 }
+
+const s32 D_801C8B8C = 0;
+
+const s32 D_801C8B90 = 0;
+
+const s32 D_801C8B94 = 0;
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B98);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B9C);
+
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8BB8);
 
 extern s32 D_801C8A14_b26 asm("D_801C8A14");
 extern s32 D_801C8BB8_b26 asm("D_801C8BB8");
@@ -718,6 +788,10 @@ void func_801C791C(void)
   while (var_t0 < 2);
   D_801C8A14_b26 = 0;
 }
+
+const s32 D_801CADC0 = 0;
+
+const s32 D_801CADC4[15] = {0};
 
 INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C7984);
 

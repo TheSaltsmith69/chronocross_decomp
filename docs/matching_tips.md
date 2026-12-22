@@ -134,9 +134,22 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 
 ## Library code from other compilers
 
-- 801EA000 to 801EADDF in `ov_result` is a double-precision math library built with gcc 2.7.2-cdk
-  (801EAA80 and 801EAC70 match with it). It needs its own file and a Makefile rule. 801EFB50 is game
-  code that uses `double`.
+- 801EA000 to 801EADDF in `ov_result` is PsyQ's double-precision maths library, one object per function, matched in
+  `src/ov_result/libmath*.c`. Two compilers made it: gcc 2.7.2-psx with ASPSX delay-slot filling (`jr ra` slot holds the
+  `addiu sp`), and gcc 2.7.2-cdk without it (slot is a `nop`). `src/lib/libmath` (`__gedf2`, `__fixdfsi`, square root) is the
+  same library, and `ov_result/libmath.h` has the types for both.
+- Telling the two 2.7.2 compilers apart: after a store to a stack argument (`sw x,16(sp)`), 2.7.2-psx reloads struct words from
+  memory and 2.7.2-cdk reuses the registers.
+- Soft-float code: copy the `double` parameters into `union { double d; struct { u32 lo; s32 hi; } w; }` locals (they stay in
+  register pairs) and use a plain `struct { u32 lo, hi; }` for values that live on the stack.
+- `lui $at` followed by two `lw` through it is a `double` literal (`1.0`) in the C, not a global. ASPSX put the constant in
+  .rdata: use `tools/aspsx_li_d.py` for that object and give the C file the 16 bytes of `.rodata`.
+- gcc 2.7.2 leaves a delay slot empty when it thinks the register is still in use; it only forgets dead registers at a label.
+  A label at the start of the branch body, kept with `__asm__("" : : "i"(&&label));`, fills the slot (marked FAKE).
+- A frame 8 bytes too large with no use of the extra slot: a sign test `x & 0x80000000` left a dead register behind. Put the
+  mask in a variable first and write the first test as `(s32)x < 0`.
+- Two identical `return 0;` exits: which one a branch goes to depends on which copy carries the label.
+- Same call in both arms of an `if` (`s = f(a); g(s);` twice) instead of once after it changes the register order before it.
 - 801D28B0, 801D2DB4 and 801D2EE4 in `ov_menu` fit gcc 2.7.2-psx, not 2.6.3. They need their own file too.
 
 ## GTE functions
@@ -193,3 +206,21 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - A function whose prototype is already in the file with other types: declare
   `extern void f_b(...) asm("f");` and define `f_b`.
 - Textured packet writers: put `abr <<= 5;` before the check for free packet space (func_8001D558).
+- Argument loads that come before the `lbu` of the argument itself, with the pointer step last (`li a0,1; lbu a1,0(s0);
+  move a2; move a3; addu s0,s0,a0`, or the step in the delay slot of the `jal`): the step is its own statement *after*
+  the call, `w += f(1, *s, i, d); s++;`. gcc's scheduler lifts it over the call. `f(1, *s++, i, d)` loads the byte
+  first (func_800D5DA8, func_800D6194@field).
+- To see why two instructions are in the wrong order, run cc1 with `-dS -dR` on the function alone and read the
+  `ready list` lines in `.sched`/`.sched2`: equal priorities mean source order decides.
+- A register that still holds a parameter at a shared call (`jal` reached with a0 not set) means the call was written
+  with the parameter itself in both branches (`f(a, 0x31)` / `f(a, 0)`), not with the constant it was compared to.
+- The address of a global computed twice in a row (`lui s0 ... lui v0; addiu s0,v0`): the assignment `s = D;` comes
+  after the `if/else`, not at the end of each branch (func_800D5DA8@field).
+- `(k << 6) + (i * 4 + 0x200)` is regrouped by gcc; a cast around the inner sum, `(s16)(i * 4 + 0x200)` or
+  `(s32)((u32)(i * 4) + 0x200u)`, or `(i + 0x80) * 4` changes the grouping (func_801EB414@result).
+- A flags halfword that is loaded again after a store to another halfword: declare it `volatile` (func_800DBF90@field).
+- `extern s16 D_1F800010` gives `lui v0; lh a0,16(v0)`; `*(s16 *)0x1F800010` uses one register for both.
+- `D = x ? a : b` with both constants loaded in the same register: write the store in both arms (func_800C04D4@battle).
+- Two jump tables in one function with a zero word between them: `__asm__(".section .rodata\n.word 0\n.section .text");`
+  between the two switches (marked FAKE). Look at the end of each table in the asm file: a trailing `.word 0` is padding
+  that is needed, no trailing word means none. After the function it is `const s32 jtbl_X_pad = 0;`.

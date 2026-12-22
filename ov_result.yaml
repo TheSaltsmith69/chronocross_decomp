@@ -51,7 +51,14 @@ segments:
     start: 0x0
     vram: 0x801EA000
     subsegments:
-      - [0x0, c, result_801EA000]
+      # double-precision library (two compilers, see the Makefile), then the game code
+      - [0x0, c, libmath]
+      - [0x590, c, libmath_sub]
+      - [0x6F0, c, libmath_div]
+      - [0xA80, c, libmath_cmp]
+      - [0xD30, c, libmath_neg]
+      - [0xDA0, c, libmath_negd]
+      - [0xDE0, c, result_801EA000]
       # strings and jump tables of the code
       - [0x85FC, .rodata, result_801EA000]
       - [0x870C, data, data_801F270C]
