@@ -563,7 +563,84 @@ void func_80041AEC(Set_h1AEC *s) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80041C0C);
+typedef struct Rs_h1C0C { struct Rs_h1C0C *next; s32 id; u32 type : 6, n : 8, r : 18; s32 ofs[1]; } Rs_h1C0C;
+typedef struct Tk_h1C0C { struct Tk_h1C0C *next; s32 id; u32 type : 6, b6 : 1, b7 : 1, grp : 6, r : 18; } Tk_h1C0C;
+extern Rs_h1C0C *D_8006B4B0_h1C0C asm("D_8006B4B0");
+extern Tk_h1C0C *D_8006B490_h1C0C asm("D_8006B490");
+extern s32 D_8006B480_h1C0C asm("D_8006B480");
+extern void func_80029DD8_h1C0C() asm("func_80029DD8");
+extern void func_80040928_h1C0C(Tk_h1C0C *) asm("func_80040928");
+extern s32 func_80041F6C_h1C0C(Tk_h1C0C *) asm("func_80041F6C");
+extern void func_8008EEC8_h1C0C(s32) asm("func_8008EEC8");
+extern void func_800A8048_h1C0C(s32) asm("func_800A8048");
+extern void func_80095578_h1C0C(s32) asm("func_80095578");
+extern void func_800421E8_h1C0C(Tk_h1C0C *) asm("func_800421E8");
+extern void func_80336EEC_h1C0C(Tk_h1C0C *) asm("func_80336EEC");
+extern void func_8003D504_h1C0C(Tk_h1C0C *) asm("func_8003D504");
+/* Close a resource file and drop everything that was loaded from it. */
+void func_80041C0C(Rs_h1C0C *p) {
+    Rs_h1C0C *c, *prev;
+    Tk_h1C0C *t;
+    s32 *q;
+    s32 i, n;
+
+    prev = 0;
+    c = D_8006B4B0_h1C0C;
+    while (c != 0) {
+        if (c == p) {
+            if (prev != 0) {
+                prev->next = p->next;
+            } else {
+                D_8006B4B0_h1C0C = p->next;
+            }
+            break;
+        }
+        prev = c;
+        c = prev->next;
+    }
+    if (c == 0) {
+        func_80029DD8_h1C0C("closeresource\n");
+        return;
+    }
+    n = p->n;
+    q = p->ofs;
+    for (i = 0; i != n; i++) {
+        func_80040928_h1C0C((Tk_h1C0C *)(*q++ + (s32)p));
+    }
+    again:
+    for (t = D_8006B490_h1C0C; t != 0; t = t->next) {
+        if (t->grp == p->type) {
+            if (t->b7) {
+                switch (t->type) {
+                case 0xE:
+                    func_8008EEC8_h1C0C(func_80041F6C_h1C0C(t));
+                    break;
+                case 0x13:
+                    func_800A8048_h1C0C(func_80041F6C_h1C0C(t));
+                    break;
+                case 0x14:
+                    func_80095578_h1C0C(func_80041F6C_h1C0C(t));
+                    if (t->id == 0x30746361) {
+                        D_8006B480_h1C0C = 0;
+                    }
+                    break;
+                }
+                func_800421E8_h1C0C(t);
+            } else {
+                func_80040928_h1C0C(t);
+                if (!t->b6) {
+                    if ((u32)t > 0x80200000) {
+                        func_80336EEC_h1C0C(t);
+                    } else {
+                        func_8003D504_h1C0C(t);
+                    }
+                }
+            }
+            goto again;
+        }
+    }
+    p->type = 0;
+}
 
 s32 func_80041E2C(u8 arg0) {
     switch (arg0) {

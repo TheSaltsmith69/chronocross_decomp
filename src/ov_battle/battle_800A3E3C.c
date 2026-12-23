@@ -729,9 +729,80 @@ Ds_h80B8 *func_800A80B8(Sr_h80B8 *s, s32 h) {
     return o;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A82C4);
+typedef struct { s16 x, y, z, w; } S4_h82C4;
+typedef struct { u8 r, g, b, c; } Cl_h82C4;
+typedef struct { Cl_h82C4 c; s32 w[3]; u16 i[4]; } Fc_h82C4;
+typedef struct { s32 w0, w4, w8; Cl_h82C4 c[4]; } Ot_h82C4;
+/* Sort flat ground quads into a map grid, 10 cells wide. */
+void func_800A82C4(S4_h82C4 *v, u16 n, Fc_h82C4 *f, Ot_h82C4 *o) {
+    S4_h82C4 a, b, c, d;
+    s32 x, z, k, i;
+    Ot_h82C4 *q;
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A852C);
+    k = n;
+    while (k != 0) {
+        a = v[f->i[0]];
+        b = v[f->i[1]];
+        c = v[f->i[2]];
+        d = v[f->i[3]];
+        a.x += 0x1400;
+        a.z -= 0x1400;
+        b.x += 0x1400;
+        b.z -= 0x1400;
+        c.x += 0x1400;
+        c.z -= 0x1400;
+        d.x += 0x1400;
+        d.z -= 0x1400;
+        x = ((a.x + b.x + c.x + d.x) >> 2) / 1024;
+        z = -(((a.z + b.z + c.z + d.z) >> 2) / 1024);
+        q = &o[x + z * 10];
+        q->w0 = f->w[0];
+        q->w4 = f->w[1];
+        q->w8 = f->w[2];
+        q->c[0] = f->c;
+        q->c[1] = f->c;
+        q->c[2] = f->c;
+        q->c[3] = f->c;
+        f++;
+        k--;
+    }
+}
+
+typedef struct { s16 x, y, z, w; } S4_h852C;
+typedef struct { u8 r, g, b, c; } Cl_h852C;
+typedef struct { Cl_h852C c[4]; s32 w[3]; u16 i[4]; } Fc_h852C;
+typedef struct { s32 w0, w4, w8; Cl_h852C c[4]; } Ot_h852C;
+/* Sort shaded ground quads into a map grid, 10 cells wide. */
+void func_800A852C(S4_h852C *v, u16 n, Fc_h852C *f, Ot_h852C *o) {
+    S4_h852C a, b, c, d;
+    s32 x, z, k, i;
+    Ot_h852C *q;
+
+    for (k = n; k != 0; k--, f++) {
+        a = v[f->i[0]];
+        b = v[f->i[1]];
+        c = v[f->i[2]];
+        d = v[f->i[3]];
+        a.x += 0x1400;
+        a.z -= 0x1400;
+        b.x += 0x1400;
+        b.z -= 0x1400;
+        c.x += 0x1400;
+        c.z -= 0x1400;
+        d.x += 0x1400;
+        d.z -= 0x1400;
+        x = ((a.x + b.x + c.x + d.x) >> 2) / 1024;
+        z = -(((a.z + b.z + c.z + d.z) >> 2) / 1024);
+        q = &o[x + z * 10];
+        q->w0 = f->w[0];
+        q->w4 = f->w[1];
+        q->w8 = f->w[2];
+        q->c[0] = f->c[0];
+        q->c[1] = f->c[1];
+        q->c[2] = f->c[2];
+        q->c[3] = f->c[3];
+    }
+}
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A8798);
 

@@ -129,7 +129,59 @@ void func_8003D370(u8 *p, s32 size) {
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003D504);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003D704);
+typedef struct Hd { struct Hd *next; u32 prev : 21, used : 3, rest : 8; } Hd;
+extern Hd *D_8007EE48_hD704 asm("D_8007EE48");
+extern u8 D_8006B3F4_hD704 asm("D_8006B3F4");
+extern s8 D_8006B3EC_hD704 asm("D_8006B3EC");
+extern void func_8033CB60_hD704(Hd *) asm("func_8033CB60");
+extern void func_8033C9A8_hD704(Hd *) asm("func_8033C9A8");
+extern void func_8033CAA0_hD704() asm("func_8033CAA0");
+extern void func_8003D504_hD704(void *) asm("func_8003D504");
+extern void *memmove_hD704(void *, void *, u32) asm("memmove");
+/* Slide a block up into the free space after it. */
+void *func_8003D704(u8 *p) {
+    Hd *h = (Hd *)(p - 8);
+    Hd *f = h->next;
+    Hd *n, *x, *g;
+    u8 *e;
+    s32 d, len;
+    u32 a, b;
+
+    if (f == D_8007EE48_hD704) {
+        return p;
+    }
+    if (f->used != 0) {
+        return p;
+    }
+    g = f + 1;
+    d = (u8 *)f->next - (u8 *)g;
+    if ((u32)d < 0x10) {
+        return p;
+    }
+    h->next = f->next;
+    x = f->next;
+    x->prev = ((u32)h & 0x7FFFFF) >> 2;
+    len = (u8 *)f - p;
+    if (D_8006B3F4_hD704 != 0 && D_8006B3EC_hD704 != 0) {
+        func_8033CB60_hD704(f);
+    }
+    e = p + d;
+    memmove_hD704(e + 8, p, len);
+    x = h;
+    h = (Hd *)e;
+    h->next = x->next;
+    x->next = h;
+    h->prev = ((u32)x & 0x7FFFFF) >> 2;
+    x = h->next;
+    x->prev = ((u32)h & 0x7FFFFF) >> 2;
+    h->used = x->used;
+    if (D_8006B3F4_hD704 != 0 && D_8006B3EC_hD704 != 0) {
+        func_8033C9A8_hD704(h);
+        func_8033CAA0_hD704();
+    }
+    func_8003D504_hD704(p);
+    return h + 1;
+}
 
 extern u8 D_8007EE5C;
 void func_8003D8A8(s32 arg0) {

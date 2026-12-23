@@ -411,13 +411,13 @@ func_80024DD4,80024DD4,lib/libcd/bios,lib,224,1
 CdIntToPos,80024EB4,lib/libcd/s_002,lib,260,1
 CdPosToInt,80024FB8,lib/libcd/s_002,lib,140,1
 func_80025044,80025044,lib/libgte/geo_00,lib,60,1
-func_80025080,80025080,lib/libgte/geo_00,lib,148,0
-func_80025114,80025114,lib/libgte/geo_01,lib,160,0
-MatrixNormal_0,800251B4,lib/libgte/geo_03,lib,284,0
-MatrixNormal_1,800252D0,lib/libgte/geo_03,lib,284,0
-MatrixNormal_2,800253EC,lib/libgte/geo_03,lib,296,0
+func_80025080,80025080,lib/libgte/geo_00,lib,148,1
+func_80025114,80025114,lib/libgte/geo_01,lib,160,1
+MatrixNormal_0,800251B4,lib/libgte/geo_03,lib,284,1
+MatrixNormal_1,800252D0,lib/libgte/geo_03,lib,284,1
+MatrixNormal_2,800253EC,lib/libgte/geo_03,lib,296,1
 SetFogNear,80025514,lib/libgte/fog_01,lib,112,1
-SetFogNearFar,80025584,lib/libgte/fog_02,lib,272,0
+SetFogNearFar,80025584,lib/libgte/fog_02,lib,272,1
 func_80025694,80025694,lib/libgte/fog_02,lib,8,0
 InitGeom,8002569C,lib/libgte/msc00,lib,136,0
 SquareRoot0,80025724,lib/libgte/msc01,lib,144,0
@@ -503,7 +503,7 @@ RotMatrix,80026D54,lib/libgte/fgo_01,lib,656,0
 RotMatrixXZY,80026FE4,lib/libgte/fgo_09,lib,656,0
 RotMatrixZYX_gte,80027274,lib/libgte/rmat_00,lib,512,0
 RotMatrix_gte,80027474,lib/libgte/rmat_01,lib,528,0
-func_80027684,80027684,lib/libgte/ratan,lib,384,0
+func_80027684,80027684,lib/libgte/ratan,lib,384,1
 _patch_gte,80027804,lib/libgte/patchgte,lib,172,0
 func_800278B0,800278B0,lib/libgte/patchgte,lib,52,0
 VSync,800278E4,lib/libetc/vsync,lib,376,1
@@ -805,7 +805,7 @@ func_8003CD38,8003CD38,game/unk_8003CB78,game,824,0
 func_8003D070,8003D070,game/unk_8003CB78,game,768,0
 func_8003D370,8003D370,game/unk_8003CB78,game,404,1
 func_8003D504,8003D504,game/unk_8003CB78,game,512,0
-func_8003D704,8003D704,game/unk_8003CB78,game,420,0
+func_8003D704,8003D704,game/unk_8003CB78,game,420,1
 func_8003D8A8,8003D8A8,game/unk_8003CB78,game,12,1
 func_8003D8B4,8003D8B4,game/unk_8003CB78,game,64,1
 func_8003D8F4,8003D8F4,game/unk_8003CB78,game,56,1
@@ -849,7 +849,7 @@ func_80040DD0,80040DD0,game/unk_80040928,game,1576,1
 func_800413F8,800413F8,game/unk_80040928,game,1064,0
 func_80041820,80041820,game/unk_80040928,game,716,1
 func_80041AEC,80041AEC,game/unk_80040928,game,288,1
-func_80041C0C,80041C0C,game/unk_80040928,game,544,0
+func_80041C0C,80041C0C,game/unk_80040928,game,544,1
 func_80041E2C,80041E2C,game/unk_80040928,game,128,1
 func_80041EAC,80041EAC,game/unk_80040928,game,8,1
 func_80041EB4,80041EB4,game/unk_80040928,game,88,1
@@ -2356,8 +2356,8 @@ func_800A7018,800A7018,ov_battle/battle_800A3E3C,ov_battle,2020,0
 func_800A77FC,800A77FC,ov_battle/battle_800A3E3C,ov_battle,2124,1
 func_800A8048,800A8048,ov_battle/battle_800A3E3C,ov_battle,112,1
 func_800A80B8,800A80B8,ov_battle/battle_800A3E3C,ov_battle,524,1
-func_800A82C4,800A82C4,ov_battle/battle_800A3E3C,ov_battle,616,0
-func_800A852C,800A852C,ov_battle/battle_800A3E3C,ov_battle,620,0
+func_800A82C4,800A82C4,ov_battle/battle_800A3E3C,ov_battle,616,1
+func_800A852C,800A852C,ov_battle/battle_800A3E3C,ov_battle,620,1
 func_800A8798,800A8798,ov_battle/battle_800A3E3C,ov_battle,1536,0
 func_800A8D98,800A8D98,ov_battle/battle_800A3E3C,ov_battle,1884,0
 func_800A94F4,800A94F4,ov_battle/battle_800A3E3C,ov_battle,108,1
@@ -2625,7 +2625,7 @@ func_800BAC18,800BAC18,ov_battle/battle_800B3E58,ov_battle,48,1
 func_800BAC48,800BAC48,ov_battle/battle_800B3E58,ov_battle,980,1
 func_800BB01C,800BB01C,ov_battle/battle_800B3E58,ov_battle,772,1
 func_800BB320,800BB320,ov_battle/battle_800B3E58,ov_battle,1024,1
-func_800BB720,800BB720,ov_battle/battle_800B3E58,ov_battle,552,0
+func_800BB720,800BB720,ov_battle/battle_800B3E58,ov_battle,552,1
 func_800BB948,800BB948,ov_battle/battle_800B3E58,ov_battle,1580,0
 func_800BBF74,800BBF74,ov_battle/battle_800B3E58,ov_battle,444,1
 func_800BC130,800BC130,ov_battle/battle_800B3E58,ov_battle,324,1
@@ -2851,7 +2851,7 @@ func_800CE704,800CE704,ov_battle/battle_800B3E58,ov_battle,56,1
 func_800CE73C,800CE73C,ov_battle/battle_800B3E58,ov_battle,140,1
 func_800CE7C8,800CE7C8,ov_battle/battle_800B3E58,ov_battle,176,1
 func_800CE878,800CE878,ov_battle/battle_800B3E58,ov_battle,8,1
-func_800CE880,800CE880,ov_battle/battle_800B3E58,ov_battle,476,0
+func_800CE880,800CE880,ov_battle/battle_800B3E58,ov_battle,476,1
 func_800CEA5C,800CEA5C,ov_battle/battle_800B3E58,ov_battle,168,1
 func_800CEB04,800CEB04,ov_battle/battle_800B3E58,ov_battle,52,1
 func_800CEB38,800CEB38,ov_battle/battle_800B3E58,ov_battle,380,1

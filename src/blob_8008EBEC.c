@@ -1,6 +1,35 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8008EBEC);
+/* Turn the offsets of a model file into pointers (GsMapModelingData). */
+void func_8008EBEC(s32 *h) {
+    s32 n, cnt, j;
+    s32 *p, *q;
+    s32 *b;
+
+    b = h;
+    if (h[0] < 0) {
+        n = h[0] & 0x7FFFFFFF;
+        cnt = (s32)(h + 4); /* FAKE: through cnt, only decides the registers */
+        p = (s32 *)cnt;
+        cnt = n - 1;
+        h[0] = n;
+        h[2] += (s32)h;
+        h[3] += (s32)h;
+        for (; cnt != -1; cnt--) {
+            *p += (s32)b;
+            q = (s32 *)*p;
+            p++;
+            j = *q;
+            j--;
+            q++;
+            for (; j != -1; j--) {
+                q++;
+                *q += (s32)b;
+                q++;
+            }
+        }
+    }
+}
 
 void func_8008EC94(s32 *hdr) {
     s32 n, cnt, lim, lim2;

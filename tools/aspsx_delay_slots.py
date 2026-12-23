@@ -269,26 +269,34 @@ for i, line in enumerate(out):
             final.append('\tnop')
 
 
-# `remu $2,$5,$4` / `beq $2,...`: the PsyQ objects have no nop after the mfhi,
-# but maspsx adds one when it expands the macro itself. Expand it here instead.
+# `remu $2,$5,$4` / `beq $2,...` and `div $4,$4,$2` / `sll $2,$4,1`: the PsyQ
+# objects have no nop after the mfhi/mflo, but maspsx adds one when it expands
+# the macro itself. Expand it here instead.
 DIV = re.compile(r'^\t(div|divu|rem|remu)\t(\$\d+),(\$\d+),(\$\d+)\s*(?:#.*)?$')
 
 
-def expand_unsigned_div(lines):
+def expand_div(lines):
     res = []
     for i, line in enumerate(lines):
         m = DIV.match(line)
-        if m and m.group(1) in ('divu', 'remu') and m.group(2) != '$0':
+        if m and m.group(2) != '$0':
             j = i + 1
             while j < len(lines) and (parse(lines[j]) is None or lines[j].startswith('\t.')):
                 j += 1
             q = parse(lines[j]) if j < len(lines) else None
             if q and regs(m.group(2))[0] in reads(*q):
                 op, rd, rs, rt = m.groups()
-                res += ['\tdivu\t$0,%s,%s' % (rs, rt), '\t.set\tnoreorder',
+                res += ['\t%s\t$0,%s,%s' % ('divu' if op[-1] == 'u' else 'div', rs, rt),
+                        '\t.set\tnoreorder', '\t.set\tnoat',
                         '\tbnez\t%s,.Ldiv_%d' % (rt, i), '\tnop', '\t.word\t0x7000d',  # break 7
-                        '.Ldiv_%d:' % i, '\t.set\treorder',
-                        '\t%s\t%s' % ('mfhi' if op == 'remu' else 'mflo', rd)]
+                        '.Ldiv_%d:' % i]
+                if op[-1] != 'u':  # signed: trap on -0x80000000 / -1
+                    res += ['\taddiu\t$1,$0,-1', '\tbne\t%s,$1,.Ldivs_%d' % (rt, i),
+                            '\tlui\t$1,0x8000', '\tbne\t%s,$1,.Ldivs_%d' % (rs, i),
+                            '\tnop', '\t.word\t0x6000d',  # break 6
+                            '.Ldivs_%d:' % i]
+                res += ['\t.set\tat', '\t.set\treorder',
+                        '\t%s\t%s' % ('mfhi' if op[:3] == 'rem' else 'mflo', rd)]
                 continue
         res.append(line)
     return res
@@ -314,6 +322,6 @@ def expand_big_loads(lines):
 
 
 if MIPS_AS:
-    final = expand_unsigned_div(final)
+    final = expand_div(final)
     final = expand_big_loads(final)
 sys.stdout.write('\n'.join(final))

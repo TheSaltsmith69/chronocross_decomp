@@ -2927,7 +2927,63 @@ u8 func_800BB320_hB320(u8 f, s32 b, u8 c, u8 d) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800BB720);
+typedef struct { s16 x, y; u8 u, v; u16 clut; u8 w, h; u16 tp; } Fr_hB720;
+typedef struct { s32 tag; s32 rgb; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tp; s16 x2, y2; u8 u2, v2; u16 p1; s16 x3, y3; u8 u3, v3; u16 p2; } Ft_hB720;
+typedef struct { u8 p[0x70]; s32 ot[1]; } Ot_hB720;
+extern u8 *D_800D9CA8_hB720[] asm("D_800D9CA8");
+extern u32 D_800DAEF0_hB720 asm("D_800DAEF0");
+extern s32 *D_800D8C88_hB720[] asm("D_800D8C88");
+extern Ft_hB720 *D_1F800014_hB720 asm("D_1F800014");
+extern Ot_hB720 *D_80086FB4_hB720 asm("D_80086FB4");
+extern void SetRotMatrix_hB720(void *) asm("SetRotMatrix");
+extern void SetTransMatrix_hB720(void *) asm("SetTransMatrix");
+extern s32 RotAverageNclip4_hB720(s32 *, s32 *, s32 *, s32 *, s16 *, s16 *, s16 *, s16 *, s32 *, s32 *, s32 *) asm("RotAverageNclip4");
+extern void AddPrim_hB720(void *, void *) asm("AddPrim");
+/* Draw the animated marker sprite at a 3D position. */
+void func_800BB720(void *m) {
+    s32 dp, z, flag;
+    s32 k, j;
+    s32 col, i;
+    s16 ox, oy;
+    s32 abr;
+    Fr_hB720 *f;
+    Ft_hB720 *p;
+    s32 **vt;
+
+    col = 0x80808080;
+    ox = oy = 0;
+    abr = 3;
+    f = (Fr_hB720 *)(D_800D9CA8_hB720[(D_800DAEF0_hB720 >> 2) & 3] + 4);
+    SetRotMatrix_hB720(m);
+    SetTransMatrix_hB720(m);
+    vt = D_800D8C88_hB720;
+    for (i = 0; i <= 0; i++) {
+        p = D_1F800014_hB720;
+        D_1F800014_hB720 = p + 1;
+        p->rgb = col;
+        *(u32 *)&p->u0 = *(u32 *)&f->u;
+        j = *(u16 *)&f->u;
+        k = (*(u32 *)&f->w & 0xFFFF00FF) | (abr << 21);
+        j += k;
+        *(u32 *)&p->u1 = j;
+        p->u2 = f->u;
+        p->v2 = f->v + f->h;
+        p->u3 = f->u + f->w;
+        p->v3 = f->v + f->h;
+        ((u8 *)p)[3] = 9;
+        ((u8 *)p)[7] = 0x2C;
+        p->x0 = p->x2 = ox + f->x;
+        p->x1 = p->x3 = ox + f->x + f->w;
+        p->y0 = p->y1 = oy + f->y;
+        p->y2 = p->y3 = oy + f->y + f->h;
+        if (RotAverageNclip4_hB720(vt[0], vt[1], vt[2], vt[3], &p->x0, &p->x1, &p->x3, &p->x2, &dp, &z, &flag) > 0) {
+            z >>= 2;
+            if (z > 0 && z < 0x1000) {
+                AddPrim_hB720(&D_80086FB4_hB720->ot[z], p);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800BB948);
 
@@ -10231,7 +10287,75 @@ void func_800CE7C8(void) {
 void func_800CE878(void) {
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800CE880);
+typedef struct { u8 p[0xE]; u16 hE, h10; u8 p0[2]; u32 w14; u8 p1[2]; u8 b1A; u8 p2[0xF]; u16 h2A; u8 p3[3]; u8 b2F; } Q3_hE880;
+typedef struct { u8 p[3]; u8 b3; u8 p1[4]; s16 h8, hA, hC, hE; u8 p2[4]; u8 b14[4]; s32 w18; } Pa_hE880;
+typedef struct { u8 p[0x377]; u8 b377; } Pe_hE880;
+typedef struct { Pa_hE880 *w0; s32 w4; Pe_hE880 *w8; s32 wC, w10; Pa_hE880 *w14; u8 p1[0xE]; s16 h26, h28, h2A; u8 p2[0x24]; u32 w50, w54; u8 p3[8]; s16 h60; u8 p4[4]; s16 h66, h68, h6A; u8 b6C, b6D, b6E, b6F, b70, b71, b72, b73; s16 h74, h76, h78, h7A, h7C, h7E; u8 p5[3]; u8 b83[3], b86, b87; u8 p6[0x18]; s16 hA0; } Dc_hE880;
+typedef struct { u16 h0[0x20]; u8 b40[0x20], b60[0x20]; u8 b80, b81, b82, b83; u8 p[0x105]; u8 b189, b18A, b18B; u8 p1[0x16]; u8 b1A2, b1A3, b1A4, b1A5, b1A6, b1A7; s32 w1A8; } Un_hE880;
+typedef struct { Un_hE880 *p[0x20]; u8 *w80; u16 h84[0x300]; u8 b684[0x20]; s16 h6A4[0x20]; } Db_hE880;
+typedef struct { s16 h0, h2; } H2_hE880;
+extern void func_800CE880_hE880(void) asm("func_800CE880");
+extern u8 D_800D9594_hE880 asm("D_800D9594");
+extern u16 func_80019690_hE880(s32, s32) asm("func_80019690");
+extern u8 D_800DDFCC_hE880 asm("D_800DDFCC");
+extern Db_hE880 *D_800DDB30_hE880 asm("D_800DDB30");
+extern H2_hE880 D_800D8700_hE880[] asm("D_800D8700");
+extern volatile H2_hE880 D_800DA61C_hE880 asm("D_800DA61C");
+extern Dc_hE880 D_800DDC28_hE880 asm("D_800DDC28");
+extern Q3_hE880 D_800DDD38_hE880[] asm("D_800DDD38");
+extern void func_800C4DB0_hE880() asm("func_800C4DB0");
+extern void func_800C4DE8_hE880(s32) asm("func_800C4DE8");
+extern void func_800C5F0C_hE880() asm("func_800C5F0C");
+extern void func_800C5964_hE880() asm("func_800C5964");
+extern u8 D_800DDCA9_hE880 asm("D_800DDCA9");
+extern void func_800C47C8_hE880() asm("func_800C47C8");
+/* Pick a random unlocked battle entry, then set it up. */
+void func_800CE880_hE880(void) {
+    u8 f = 0;
+    s16 v;
+    s32 n;
+
+    switch (D_800D9594_hE880) {
+    case 0:
+        if (func_80019690_hE880(0, 0x10) != 0) {
+            while (1) {
+                D_800DDFCC_hE880 = func_80019690_hE880(0, 0xFF);
+                n = D_800DDFCC_hE880;
+                if ((D_800DDB30_hE880->h84[(D_800DDFCC_hE880 >> 4) + 0x30] >> (D_800DDFCC_hE880 & 0xF)) & 1) {
+                    D_800DA61C_hE880.h2 = D_800D8700_hE880[n].h0;
+                    break;
+                }
+            }
+            D_800D9594_hE880 = 2;
+            f = 1;
+        } else {
+            D_800D9594_hE880 = 1;
+        }
+        break;
+    case 2:
+        f = 1;
+        break;
+    }
+    if (f) {
+        v = (0x2710 - D_800D8700_hE880[D_800DDFCC_hE880].h0) / 200;
+        if (v < 10) {
+            v = 10;
+        }
+        D_800DDC28_hE880.h68 = v * 100;
+        func_800C4DB0_hE880();
+        func_800C4DE8_hE880(1);
+        func_800C5F0C_hE880();
+        func_800C5964_hE880();
+        {
+            s32 a = D_800DDC28_hE880.b6F, b = D_800DDC28_hE880.b6E;
+            D_800DDD38_hE880[a].h10 = 0;
+            D_800DDD38_hE880[b].h10 = 0;
+        }
+    } else {
+        D_800DDCA9_hE880 = 0;
+        func_800C47C8_hE880();
+    }
+}
 
 void func_800CEA5C(void) {
     S800DDC28 *c;

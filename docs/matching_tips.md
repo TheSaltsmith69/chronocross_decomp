@@ -420,3 +420,21 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - An address rebuilt with `lui`/`addiu` at each use inside a loop was hoisted by a real outer loop, so use `do { } while (1)`, not `goto`
   (func_801E0B28@ov_menu).
 - Strings and tables used only by the replaced asm disappear with it: define them in the C, or the link fails with an undefined reference.
+
+## Round 16
+
+- **Library code: extra `nop` after `mflo`.** PsyQ objects have none when the next instruction uses the quotient of a signed `div`;
+  `expand_div` in `tools/aspsx_delay_slots.py` now handles signed and unsigned (func_80027684, SetFogNearFar).
+- Three zero words at the end of a library object: `__asm__(".word 0, 0, 0");` (SetFogNearFar).
+- Offsets into the middle of a table (`D_80063598[a]`) are the real table with a constant taken off the index: `D_80064598[a - 0x800]`.
+- A variable that shares its register with an earlier, finished one is often the same variable: `x = f->next; ... x = h; ... x = h->next;`
+  (func_8003D704).
+- A counter set with `move s3,zero` while another register already holds 0: the other variables have a different type, for example
+  `s16 ox, oy` next to `s32 i` (func_800BB720@ov_battle). It also fixes the operand order of `ox + p->x`.
+- A `lui`/`addiu` pair set just before a loop and used inside it: a local pointer to the table (`vt = D_800D8C88;`, func_800BB720).
+- A global loaded twice, `lhu` and then `lh`, round a store through a pointer: it is a struct member, so the store may change it
+  (func_800B2748@ov_battle, near miss).
+- Finish one sum, including its division, before starting the next: `x = (sum >> 2) / 1024;` in one statement
+  (func_800A82C4, func_800A852C@ov_battle).
+- A retry loop whose result is used after it: `while (1) { D = f(); n = D; if (test on D) { use n; break; } }` puts the table
+  addresses in front of the loop (func_800CE880@ov_battle).
