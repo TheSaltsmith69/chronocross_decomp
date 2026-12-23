@@ -172,8 +172,6 @@ func_8002FE30  # needs hand work; m2c draft does not compile: case label not wit
 func_80033D80  # needs hand work; m2c draft does not compile: invalid operands to binary -
 func_8003B7BC  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
 func_8003CD38  # needs hand work; m2c draft does not compile: invalid operands to binary -
-func_8003E444  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
-func_8003FD00  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
 func_80040928  # needs hand work; m2c draft does not compile: duplicate case value
 func_8004D494  # needs hand work; m2c draft does not compile: wrong type argument to bit-complement
 func_800A77C4  # needs hand work; m2c draft does not compile: incompatible types in assignment
@@ -282,3 +280,4 @@ VectorNormalSS  # libgte hand asm (saves ra in a3, jal func_800258B4 with values
 func_80043F0C  # hand asm: 0x24 stack frame (not 8-aligned, gcc never emits it), lui before the prologue; keep INCLUDE_ASM (2026-12-20)
 TransposeMatrix  # libgte hand asm (t1-t3 straight from t1, sw then sh over the same word); the only C match pins every register, keep INCLUDE_ASM (2026-12-23)
 _copy_memcard_patch  # libcard hand asm (src/end in t2/t1, nop left in the load delay slot); the only C match pins every register and writes the nop, keep INCLUDE_ASM (2026-12-23)
+func_800A4154  # hand-written asm in libpress (MDEC bitstream decoder): values kept in t registers, $at used as a scratch register

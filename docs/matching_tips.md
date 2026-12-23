@@ -520,3 +520,47 @@ Control flow:
 
 Build:
 - A jump table at 4 mod 8 needs only the first `.align 3` of the file kept: see the `FIXALIGN` line for `unk_8002FE30.o` in the Makefile.
+
+## Round 20
+
+Method: untouched functions of 300-1,100 instructions written fresh from the asm. First get the length right, then the register-blind
+difference, then the registers. Splitting one local into several short ones was the biggest single step (func_801E1DC8: diff 724 -> 65).
+
+Locals and registers:
+- If registers shift all over a long function, give every block its own locals: reusing one variable for two purposes merges them into one
+  long-lived register (func_801E1DC8, func_801E150C).
+- A value used in a second basic block is allocated globally, one used in a single block locally (func_800B8020@ov_field).
+- A hidden return value (`return t;`) when v0 is avoided or a value sits in v0 at the end (func_80052850).
+- Load a global into a local before the small calculation (`s32 yb = D; s32 o = d - 8; f(x, yb - o)`) to keep `addiu`/`subu` apart and put
+  its `lui` early (func_801E1DC8).
+- `do { block } while (0)` raises the priority of everything inside (func_8004D494).
+
+Expressions:
+- An inline helper `static __inline__ s32 wd(s32 w) { return w + 0x10; }` stops gcc from folding `px + (f() + 0x10)` into `(px + 0x10) + f()`
+  (func_801E1DC8). A constant argument of an inline function gives `li` + `mult` (func_8003E444).
+- Calls or a whole tail written in both if/else arms with different constants are merged afterwards (func_801EB7C0, func_801E1DC8).
+- `if (c == CONST)` whose arms are the same leaves a dead `lui` (func_801E150C, func_801E1DC8).
+- Write the common expression in place; `y &= ~m;` as its own statement (func_8004D494).
+- `*(u8 *)(D[j] + (s32)D)` sets the operand order of the `addu`.
+- A type mismatch between a call's return and the global it is stored in takes the address early, so the `lui` can leave the loop
+  (func_800A9CB0@ov_field).
+- Return width: `PadInfoAct` declared `s32` removes an `andi 0xff` (func_8003FD00).
+
+Loops:
+- Counters that start at 15, 0, 22 and step 24 on the stack are strength-reduced `i * 24 + k`. gcc sets them up in **reverse** order of their
+  computations in the body, so the last one computed gets the first stack slot. An `i * 24` that is computed again in a later block counts from
+  there. Define each one in a block-local variable right at its use, otherwise an extra copy stays behind (func_801E1DC8).
+- Such a counter is made only if its lifetime times benefit is large enough: `ldx.sh one.c L loop "giv|biv"` shows the numbers.
+- Coordinates as `x + i * 64` give a `move` in the preheader; advancing the packet pointer right after storing it gives `move v0,v1`
+  (func_801EBF68).
+- Repeated blocks: inline helper with pointer and value parameters, and a separate counter per loop (func_800369FC).
+- Wait loop: inline helper with a `goto` loop and a separate negated variable (func_8003E444).
+
+Scheduling:
+- An empty `do {} while (0);` is a scheduling and cse barrier that does not change use weights. A call result kept in a temp and copied after it
+  stays in v0; before a second use of a pointer it gives a `move s0,a1` copy (func_801E150C).
+
+Other:
+- Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see func_8003E444 and `L8003F63C` in `unk_8003DD74.c`.
+- A `switch` with case 0 may turn into a jump table; test `!= 0` first and switch over the rest (func_801E1DC8).
+- The last string of an object needs padding written out: `"disp key %B\n\0\0\0"`.
