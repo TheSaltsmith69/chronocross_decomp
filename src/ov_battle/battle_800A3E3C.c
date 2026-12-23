@@ -838,7 +838,70 @@ void func_800A9560(u8 *p) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A959C);
+typedef struct { s16 x, y, z, w; } S4_h959C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h959C;
+typedef struct { s32 x, y, z, w; } V4_h959C;
+typedef struct { s16 x, y, w, h; } Rc_h959C;
+typedef struct Nd_h959C { struct Nd_h959C *w0; s32 w4; Rc_h959C r; } Nd_h959C;
+typedef struct { s16 x, y; } S2_h959C;
+extern void func_800324F0_h959C(s32, s32, S4_h959C *, Mt_h959C *) asm("func_800324F0");
+extern void ApplyMatrix_h959C(Mt_h959C *, S4_h959C *, V4_h959C *) asm("ApplyMatrix");
+extern Mt_h959C *D_8007ED6C_h959C asm("D_8007ED6C");
+extern s16 D_8006B230_h959C asm("D_8006B230");
+extern u8 D_1F800000_h959C asm("D_1F800000");
+extern Nd_h959C *D_800D8690_h959C asm("D_800D8690");
+extern Nd_h959C *func_8003C630_h959C(s32, void *) asm("func_8003C630");
+extern void func_800A9560_h959C(void) asm("func_800A9560");
+s32 func_800A959C(s32 *a, S2_h959C *o, s32 len) {
+    S4_h959C v[3];
+    V4_h959C w;
+    Mt_h959C m;
+    Rc_h959C r;
+    Nd_h959C *p, *q;
+    s16 h;
+    s32 y = 0, t;
+
+    func_800324F0_h959C(*a, 0xB, v, &m);
+    ApplyMatrix_h959C(D_8007ED6C_h959C, v, &w);
+    w.x += D_8007ED6C_h959C->t[0];
+    w.y += D_8007ED6C_h959C->t[1];
+    w.z += D_8007ED6C_h959C->t[2];
+    h = D_8006B230_h959C;
+    if (__builtin_abs(w.z) < h >> 2) {
+        w.z = h >> 2;
+    }
+    v[0].x = w.x * h / __builtin_abs(w.z);
+    v[0].y = w.y * h / __builtin_abs(w.z);
+    if (v[0].x > 0x82) {
+        v[0].x = 0x82;
+    }
+    if (v[0].x < -0x82) {
+        v[0].x = -0x82;
+    }
+    if (v[0].y > 0x28) {
+        v[0].y = 0x28;
+    }
+    if (v[0].y < -0x5A) {
+        v[0].y = -0x5A;
+    }
+    o->x = v[0].x << D_1F800000_h959C;
+    o->y = v[0].y << D_1F800000_h959C;
+    r.w = len * 11;
+    r.h = 12;
+    r.x = v[0].x - r.w;
+    r.y = v[0].y;
+    for (p = D_800D8690_h959C; p != 0; p = p->w0) {
+        if (r.x < p->r.x + p->r.w && p->r.x < r.x + r.w && r.y < p->r.y + p->r.h && p->r.y < r.y + r.h) {
+            y += 0x10;
+        }
+    }
+    q = func_8003C630_h959C(0x10, func_800A9560_h959C);
+    q->w0 = D_800D8690_h959C;
+    q->w4 = 0x40;
+    q->r = r;
+    D_800D8690_h959C = q;
+    return y;
+}
 
 typedef struct { s16 x, y; } S2_h9838;
 typedef struct { u8 p[0x10]; s16 h10; u8 p1[0x18]; u16 h2A; } Q_h9838;

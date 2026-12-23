@@ -2172,7 +2172,100 @@ void func_8001EA4C(u16 n, s32 data, s32 ot, s32 abr, s32 col, s16 t) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/main", D_800624F0);
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_8001EFA8);
+typedef struct { u8 r, g, b, cd; } Cl_hEFA8;
+typedef struct { s16 x, y, z, w; } S4_hEFA8;
+typedef struct { u8 b0, p0[3], b4, p1[3], b8, p2[3], bC, p3[3]; u16 h10, h12, h14, h16; } Sr_hEFA8;
+typedef struct { u8 t0, t1, t2, len; Cl_hEFA8 c0; s16 x0, y0; Cl_hEFA8 c1; s16 x1, y1; u8 p[0x14]; } L2_hEFA8;
+typedef struct { u8 t0, t1, t2, len; u32 w4; } Tp_hEFA8;
+extern s32 D_8007E868_hEFA8 asm("D_8007E868");
+extern L2_hEFA8 *D_1F800014_hEFA8 asm("D_1F800014");
+extern S4_hEFA8 *D_8007E874_hEFA8 asm("D_8007E874");
+extern s32 RotTransPers_hEFA8(S4_hEFA8 *, s16 *, s32 *, s32 *) asm("RotTransPers");
+extern s32 D_800A1204_hEFA8 asm("D_800A1204");
+extern void func_8001C244_hEFA8(Cl_hEFA8 *, Cl_hEFA8 *, Cl_hEFA8 *) asm("func_8001C244");
+extern void AddPrim_hEFA8(u32 *, void *) asm("AddPrim");
+extern void func_80011474_hEFA8(void *, s32) asm("func_80011474");
+extern s32 D_80064194_hEFA8 asm("D_80064194");
+extern void func_8001EFA8_hEFA8(u16, Sr_hEFA8 *, u32 *, s32, u32) asm("func_8001EFA8");
+void func_8001EFA8_hEFA8(u16 n, Sr_hEFA8 *s, u32 *ot, s32 tp, u32 col) {
+    s32 id[4];
+    Cl_hEFA8 a = { 0xFF, 0xFF, 0xFF, 0 };
+    Cl_hEFA8 c = { 0x80, 0x80, 0x80, 0 };
+    s32 pp, fl;
+    s32 f;
+    s32 bs = D_8007E868_hEFA8;
+    L2_hEFA8 *p;
+    s32 unused;
+    s32 k, z;
+    s32 *pid;
+
+    if (tp > 0) {
+        f = 1;
+        tp--;
+    } else {
+        f = 0;
+    }
+    p = D_1F800014_hEFA8;
+    k = n;
+    if (k != 0) {
+        pid = id;
+        do {
+            s32 *q = pid;
+            s32 m = 0;
+            if (s->b0 != 0) {
+                id[0] = s->h10;
+                q++;
+                m++;
+            }
+            if (s->b4 != 0) {
+                *q = s->h12;
+                q++;
+                m++;
+            }
+            if (s->b8 != 0) {
+                *q = s->h14;
+                q++;
+                m++;
+            }
+            if (s->bC != 0) {
+                *q = s->h16;
+                q++;
+                m++;
+            }
+            if (m >= 2) {
+                z = (RotTransPers_hEFA8(&D_8007E874_hEFA8[id[0]], &p->x0, &pp, &fl) + RotTransPers_hEFA8(&D_8007E874_hEFA8[id[1]], &p->x1, &pp, &fl)) >> 1;
+                z >>= D_800A1204_hEFA8;
+                func_8001C244_hEFA8(&c, (Cl_hEFA8 *)&col, &a);
+                z += bs;
+                p->c0.r = c.r;
+                p->c0.g = c.g;
+                p->c0.b = c.b;
+                p->c1.r = c.r;
+                p->c1.g = c.g;
+                p->c1.b = c.b;
+                p->len = 4;
+                p->c0.cd = 0x50;
+                AddPrim_hEFA8(ot + z, p);
+                if (f != 0) {
+                    func_80011474_hEFA8(p, 1);
+                }
+                p++;
+                if (tp != 0) {
+                    Tp_hEFA8 *d = (Tp_hEFA8 *)p;
+                    p = (L2_hEFA8 *)(d + 1);
+                    d->len = 1;
+                    d->w4 = 0xE1000000 | 0x200 | (((tp & 3) << 5) & 0x9FF);
+                    AddPrim_hEFA8(ot + z, d);
+                }
+            }
+            __asm__ ("" : : "g"(unused)); /* FAKE: unused stack slot */
+            k--;
+            s++;
+            D_80064194_hEFA8++;
+        } while (k != 0);
+    }
+    D_1F800014_hEFA8 = p;
+}
 
 #define gte_ldv3_hF274(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_rtpt_hF274() __asm__ volatile ("nop; nop; rtpt")

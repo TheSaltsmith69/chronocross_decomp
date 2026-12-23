@@ -667,7 +667,92 @@ void func_800AC944(Nq_hC944 *n) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800ACADC);
+typedef struct { s32 x, y, z, w; } Vc_hCADC;
+typedef struct { s16 m[3][3]; s16 pad; s32 t[3]; } Mx_hCADC;
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE; } Ev_hCADC;
+typedef struct { u8 p[0x84]; Vc_hCADC v84; u8 p1[0x74]; Ev_hCADC *w108; s32 w10C; s16 h110; u8 p2[0x32]; s16 h144; } Ob_hCADC;
+typedef struct { Ob_hCADC *w0; } Rf_hCADC;
+typedef struct { u8 p[0xC]; Ob_hCADC *wC; s16 h10, h12, h14, h16, h18, h1A; s16 *w1C; Vc_hCADC v20; } Nd_hCADC;
+extern char D_800A3364_hCADC[] asm("D_800A3364");
+extern char D_800A3394_hCADC[] asm("D_800A3394");
+extern s32 D_800A0F00_hCADC[] asm("D_800A0F00");
+extern void func_800ABD88_hCADC(Ob_hCADC *, char *) asm("func_800ABD88");
+extern void func_800ABE24_hCADC(Ob_hCADC *, char *) asm("func_800ABE24");
+extern void func_800ABEB0_hCADC(Ob_hCADC *, char *) asm("func_800ABEB0");
+extern void func_800ABF4C_hCADC(Ob_hCADC *, char *) asm("func_800ABF4C");
+extern Rf_hCADC *func_8003099C_hCADC(s32) asm("func_8003099C");
+extern Rf_hCADC *func_800309D0_hCADC(s32) asm("func_800309D0");
+extern void func_80029DD8_hCADC(char *, char *, s32) asm("func_80029DD8");
+extern void func_8009AD74_hCADC(Ob_hCADC *, Ob_hCADC *, Vc_hCADC *, s32) asm("func_8009AD74");
+extern void func_80031AC0_hCADC(Mx_hCADC *, s32, s32) asm("func_80031AC0");
+extern void func_8009AE10_hCADC(Ob_hCADC *, s32, Vc_hCADC *) asm("func_8009AE10");
+extern void func_8009AB28_hCADC(Vc_hCADC *, Vc_hCADC *, Vc_hCADC *, u32 *) asm("func_8009AB28");
+extern s32 func_80027684_hCADC(s32, s32) asm("func_80027684");
+extern s16 *func_8009AAE0_hCADC(Ob_hCADC *, s32) asm("func_8009AAE0");
+extern Nd_hCADC *func_8009C9F4_hCADC(Ob_hCADC *, void *) asm("func_8009C9F4");
+extern s32 func_800AC944_hCADC(void) asm("func_800AC944");
+s32 abs(s32);
+s32 func_800ACADC(Ob_hCADC *p) {
+    Vc_hCADC v;
+    Vc_hCADC d;
+    Vc_hCADC c;
+    Mx_hCADC m;
+    u32 len;
+    Ev_hCADC *e = p->w108;
+    Rf_hCADC *o;
+    Ob_hCADC *q;
+    Nd_hCADC *k;
+    s32 ang, s;
+    u32 r;
+
+    func_800ABD88_hCADC(p, "OvalMoveS");
+    func_800ABE24_hCADC(p, "OvalMoveS");
+    func_800ABEB0_hCADC(p, "OvalMoveS");
+    func_800ABF4C_hCADC(p, "OvalMoveS");
+    if (e->h2 == 0) {
+        o = func_8003099C_hCADC(e->h4);
+    } else {
+        o = func_800309D0_hCADC(e->h4);
+    }
+    if (o == 0) {
+        func_80029DD8_hCADC(D_800A3364_hCADC, D_800A3394_hCADC, D_800A0F00_hCADC[e->h2]);
+    }
+    q = o->w0;
+    switch (e->h6) {
+    case 5:
+        func_8009AD74_hCADC(p, q, &v, 0xF);
+        break;
+    case 6:
+        func_80031AC0_hCADC(&m, 4, 0);
+        v.x = m.t[0] << 12;
+        v.y = m.t[1] << 12;
+        v.z = m.t[2] << 12;
+        break;
+    default:
+        func_8009AE10_hCADC(q, e->h6, &v);
+        break;
+    }
+    v.y = 0;
+    func_8009AB28_hCADC(&p->v84, &v, &d, &len);
+    ang = -func_80027684_hCADC(d.x, -d.z);
+    r = len * e->h8 >> 12;
+    c.x = p->v84.x + d.x * (len >> 1);
+    c.y = p->v84.y;
+    c.z = p->v84.z + d.z * (len >> 1);
+    s = *func_8009AAE0_hCADC(p, e->hE) / abs(e->hA);
+    k = func_8009C9F4_hCADC(p, func_800AC944_hCADC);
+    k->wC = p;
+    k->h10 = p->h110 + s;
+    k->h12 = ang;
+    k->h16 = (s32)r / 2;
+    k->h14 = len >> 1;
+    k->h1A = e->hA;
+    k->h18 = e->hA * abs(p->h110);
+    k->w1C = func_8009AAE0_hCADC(p, e->hC);
+    k->v20 = c;
+    p->h144 = s;
+    return 8;
+}
 
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", D_800A3364);
 
@@ -3016,7 +3101,33 @@ s32 func_800B26F0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B2748);
+typedef struct { u8 p[0x10]; s16 h10, h12, h14, h16, h18, h1A, h1C, h1E, h20, h22; u8 b24, b25, b26; } Tk_h2748;
+typedef struct { s16 h; } Tm_h2748;
+extern Tm_h2748 D_1F800010_h2748 asm("D_1F800010");
+extern void SetBackColor_h2748(s32, s32, s32) asm("SetBackColor");
+extern void func_8009CA60_h2748(Tk_h2748 *) asm("func_8009CA60");
+void func_800B2748(Tk_h2748 *a) {
+    s32 d;
+    Tk_h2748 *t;
+    u16 v;
+
+    t = a; /* FAKE: only steers register allocation */
+    v = D_1F800010_h2748.h;
+    a->h10 -= v;
+    d = (s16)D_1F800010_h2748.h;
+    if (a->h10 <= 0) {
+        SetBackColor_h2748(a->b24, a->b25, a->b26);
+        func_8009CA60_h2748(a);
+        return;
+    }
+    do { /* FAKE: only steers register allocation */
+        t = a;
+        t->h14 += t->h1C * d;
+        t->h16 += t->h1E * d;
+        t->h18 += t->h20 * d;
+        SetBackColor_h2748(t->h14 >> 4, t->h16 >> 4, t->h18 >> 4);
+    } while (0);
+}
 
 typedef struct { u8 r, g, b, c; } Cl_h282C;
 typedef struct { u8 p[0x18]; u16 h18, h1A; u8 p1[6]; s16 h22; u8 p2[6]; s16 h2A; u32 w2C; u8 p3[4]; Cl_h282C c34[0x35]; s16 *w108; s32 w10C; s16 h110; } Ok_h282C;

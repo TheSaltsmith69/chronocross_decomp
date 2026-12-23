@@ -127,7 +127,70 @@ void func_8003D370(u8 *p, s32 size) {
     func_8003D504((s32)(n + 1));
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003D504);
+typedef struct Hd_hD504 { struct Hd_hD504 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hD504;
+extern Hd_hD504 *D_8007EE54_hD504 asm("D_8007EE54");
+extern u8 D_8006B3F4_hD504 asm("D_8006B3F4");
+extern s8 D_8006B3EC_hD504 asm("D_8006B3EC");
+extern void func_8033B4B4_hD504() asm("func_8033B4B4");
+extern void func_80029DD8_hD504() asm("func_80029DD8");
+extern void func_8003F528_hD504() asm("func_8003F528");
+extern void func_8033CB60_hD504(Hd_hD504 *) asm("func_8033CB60");
+extern void func_8033CAA0_hD504() asm("func_8033CAA0");
+static __inline__ u8 has_hD504(s32 p) {
+    Hd_hD504 *r;
+    u8 found = 0;
+    for (r = D_8007EE54_hD504; r != 0; r = r->next) {
+        if (r == (Hd_hD504 *)(p - 8)) {
+            found = 1;
+            break;
+        }
+    }
+    return found;
+}
+/* Free a heap block and merge it with free neighbours. */
+void func_8003D504(s32 p) {
+    Hd_hD504 *h, *g, *n;
+
+    if (D_8006B3F4_hD504 != 0 && D_8006B3EC_hD504 != 0) {
+        Hd_hD504 *r;
+        u8 found = 0;
+        func_8033B4B4_hD504();
+        for (r = D_8007EE54_hD504; r != 0; r = r->next) {
+            if (r == (Hd_hD504 *)(p - 8)) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            func_80029DD8_hD504("free error\n%x\n", p);
+            return;
+        }
+    } else if (!has_hD504(p)) {
+        func_8003F528_hD504();
+        return;
+    }
+    h = (Hd_hD504 *)(p - 8);
+    h->used = 0;
+    if (h->prev != 0) {
+        g = (Hd_hD504 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
+        if (g->used == 0) {
+            g->next = h->next;
+            n = h->next;
+            h = g;
+            n->prev = ((u32)h & 0x7FFFFF) >> 2;
+        }
+    }
+    n = h->next;
+    if (n->used == 0) {
+        h->next = n->next;
+        n = n->next;
+        n->prev = ((u32)h & 0x7FFFFF) >> 2;
+    }
+    if (D_8006B3F4_hD504 != 0 && D_8006B3EC_hD504 != 0) {
+        func_8033CB60_hD504(h);
+        func_8033CAA0_hD504();
+    }
+}
 
 typedef struct Hd { struct Hd *next; u32 prev : 21, used : 3, rest : 8; } Hd;
 extern Hd *D_8007EE48_hD704 asm("D_8007EE48");

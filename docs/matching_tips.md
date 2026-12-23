@@ -438,3 +438,24 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   (func_800A82C4, func_800A852C@ov_battle).
 - A retry loop whose result is used after it: `while (1) { D = f(); n = D; if (test on D) { use n; break; } }` puts the table
   addresses in front of the loop (func_800CE880@ov_battle).
+
+## Round 17
+
+- **Same code at the end of both branches:** if the original keeps `lui s1,0x1f80` from the top of the function and uses `4(s1)` in the
+  part where the branches meet, write that part twice, once in each branch, with plain `D_1F800004`. gcc shares the upper half of the
+  address along each path and merges the two copies afterwards (func_800C9210@ov_field).
+- **A copy that disappears (`move v1,a1` missing before the loop test):** use the helper variable outside the loop too, so it is live
+  in more than one block: `j = D.n - 1; ... i = j; while (i > 0) { ...; j = i - 1; i = j; }` (func_800DC5B0@ov_field).
+- `do { } while (0)` also stops the scheduler moving loads across it. Wrap only the one statement before the load.
+- A load can move up past a store only if the store goes to a struct member through a pointer and the loaded global is a plain extern.
+  `*(u32 *)((u8 *)h + 4) = x` blocks it, `((T *)h)->w = x` does not (func_8003CD38, near miss).
+- Chained assignment `n = D->b = 128;` gives `li s3; ...; move v0,s3; sb v0`.
+- A parameter declared `s32 a` and passed on as `(u8)a` changes the order of the first instructions.
+- Neighbouring bytes with a separate `lui` each: separate externs (`asm("D_800DDFC8 + 1")`).
+- One shared variable for the minimum in several loops, not one per loop.
+- Heap links: `(T *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000)` keeps the mask in a register for the later links (func_8003D504).
+- Loop code that computes `x + i * 4` each time instead of stepping `y`.
+- PsyQ draw mode word: `0xE1000000 | 0x200 | (((tp & 3) << 5) & 0x9FF)`. The `& 0x9FF` stops part of it moving out of the loop
+  (func_8001EFA8).
+- A pointer to a local array set inside `if (k != 0) { pid = id; do { } while (k != 0); }` instead of before it (func_8001EFA8).
+- Constants copied into local structs with `lwl`/`lwr` are initial values: `Color a = { 0xFF, 0xFF, 0xFF, 0 };` (func_8001EFA8).

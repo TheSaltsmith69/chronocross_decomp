@@ -231,7 +231,51 @@ void func_801EB36C(s32 x, s32 y, s32 z, s32 w) {
     func_801EB080_hB36C(x, y, z, w);
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EB530);
+typedef struct { u8 t0, t1, t2, len, r0, g0, b0, code; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; u8 r2, g2, b2, p2; s16 x2, y2; u8 r3, g3, b3, p3; s16 x3, y3; } G4_hB530;
+typedef struct { u8 p[0x14]; G4_hB530 *w14; } Sc_hB530;
+extern void func_801D68BC_hB530(s32, s32, s32, s32, void *, s32, s32) asm("func_801D68BC");
+extern s32 D_801F4000_hB530 asm("D_801F4000");
+extern u8 D_801F4688_hB530 asm("D_801F4688");
+extern G4_hB530 *D_1F800014_hB530 asm("D_1F800014");
+extern void AddPrim_hB530(void *, void *) asm("AddPrim");
+void func_801EB530(s32 x, s32 y, void *ot) {
+    G4_hB530 *p[2];
+    G4_hB530 *q;
+    s32 i;
+
+    func_801D68BC_hB530(x, y, D_801F4000_hB530, 0x51, ot, 0, 0x808080);
+    for (i = 0; i < 2; i++) {
+        do { /* FAKE: only steers register allocation */
+            q = D_1F800014_hB530;
+        } while (0);
+        p[i] = q;
+        D_1F800014_hB530 = q + 1;
+        p[i]->len = 8;
+        do { /* FAKE: only steers register allocation */
+            p[i]->code = 0x38;
+        } while (0);
+        p[i]->x0 = x + 8;
+        p[i]->y0 = y + i * 4 + 0xE;
+        p[i]->x1 = x + (((u32)(D_801F4688_hB530 * 5) >> 2) + 8);
+        p[i]->y1 = y + i * 4 + 0xE;
+        p[i]->x2 = x + 8;
+        p[i]->y2 = y + i * 4 + 0x12;
+        p[i]->x3 = x + (((u32)(D_801F4688_hB530 * 5) >> 2) + 8);
+        p[i]->y3 = y + i * 4 + 0x12;
+        if (i != 0) {
+            p[i]->r2 = 0xFF; p[i]->g2 = 0x6C; p[i]->b2 = 0x6C;
+            p[i]->r3 = 0xFF; p[i]->g3 = 0x6C; p[i]->b3 = 0x6C;
+            p[i]->r0 = 0xFF; p[i]->g0 = 0xE4; p[i]->b0 = 0xE4;
+            p[i]->r1 = 0xFF; p[i]->g1 = 0xE4; p[i]->b1 = 0xE4;
+        } else {
+            p[0]->r0 = 0xFF; p[0]->g0 = 0x6C; p[0]->b0 = 0x6C;
+            p[0]->r1 = 0xFF; p[0]->g1 = 0x6C; p[0]->b1 = 0x6C;
+            p[0]->r2 = 0xFF; p[0]->g2 = 0xE4; p[0]->b2 = 0xE4;
+            p[0]->r3 = 0xFF; p[0]->g3 = 0xE4; p[0]->b3 = 0xE4;
+        }
+        AddPrim_hB530(ot, p[i]);
+    }
+}
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801EAABC", D_801F2D04);
 
