@@ -261,7 +261,66 @@ void func_801EE254(s32 x, s32 y, s32 w, s32 h) {
     SetTexWindow_hE254(&D_801F1964_hE254[1].w, &D_801F1964_hE254[1].t);
 }
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EEAAC);
+typedef struct { s16 x, y, w, h; } Rc_hEAAC;
+typedef struct { u8 b[22]; } Gl_hEAAC;
+typedef struct { u8 p[0x30]; s16 h30, h32; u8 b34, b35; u16 h36; u8 p1[8]; } Sp_hEAAC;
+typedef struct { s16 h0, h2; u8 b4, b5; u16 h6; u8 p1[12]; } Qd_hEAAC;
+typedef struct { u8 p[0x30]; Qd_hEAAC t[0x60E]; u8 pA[16]; u8 b7958[0x60]; s32 w79B8; s16 h79BC, h79BE; s32 w79C0; s16 h79C4, h79C6, h79C8; u16 h79CA; s16 h79CC, h79CE; u8 *w79D0; } Wk_hEAAC;
+extern Wk_hEAAC *D_801F1018_hEAAC asm("D_801F1018");
+extern Gl_hEAAC *D_8007E6D0_hEAAC asm("D_8007E6D0");
+extern u8 D_80072580_hEAAC[] asm("D_80072580");
+extern u8 D_801F11C4_hEAAC[] asm("D_801F11C4");
+extern void func_800D65C4_hEAAC(void *, void *, s32) asm("func_800D65C4");
+extern void LoadImage_hEAAC(Rc_hEAAC *, void *) asm("LoadImage");
+extern u16 GetClut_hEAAC(s32, s32) asm("GetClut");
+s32 func_801EEAAC(void) {
+    Rc_hEAAC r;
+    s32 sum = 0;
+    s32 i, j, n;
+    Gl_hEAAC *g;
+    u8 *t;
+
+    for (i = 0; i < 12; i++) {
+        n = 0;
+        if (!(D_801F1018_hEAAC->h79CA & 3)) {
+            for (j = 0; j < 0x60; j++) {
+                D_801F1018_hEAAC->b7958[j] = 0;
+            }
+        }
+        if (*D_801F1018_hEAAC->w79D0 < 0x20) {
+            g = D_8007E6D0_hEAAC;
+        } else {
+            s32 k = *D_801F1018_hEAAC->w79D0 - 0x20;
+            t = D_80072580_hEAAC;
+            g = &D_8007E6D0_hEAAC[k];
+            n = t[k];
+            D_801F1018_hEAAC->w79D0++;
+            sum += n;
+        }
+        func_800D65C4_hEAAC(D_801F1018_hEAAC->b7958, g, D_801F1018_hEAAC->h79CA & 3);
+        r.x = D_801F1018_hEAAC->h79C4;
+        r.y = D_801F1018_hEAAC->h79C6;
+        r.w = 4;
+        r.h = 12;
+        LoadImage_hEAAC(&r, D_801F1018_hEAAC->b7958);
+        D_801F1018_hEAAC->t[D_801F1018_hEAAC->h79C8].b4 = D_801F1018_hEAAC->h79C4 * 4;
+        D_801F1018_hEAAC->t[D_801F1018_hEAAC->h79C8].b5 = D_801F1018_hEAAC->h79C6;
+        D_801F1018_hEAAC->t[D_801F1018_hEAAC->h79C8].h6 = GetClut_hEAAC(((D_801F1018_hEAAC->h79CA & 3) << 4) | 0x380, 0xF8);
+        D_801F1018_hEAAC->t[D_801F1018_hEAAC->h79C8].h0 = D_801F1018_hEAAC->h79BC;
+        D_801F1018_hEAAC->t[D_801F1018_hEAAC->h79C8].h2 = D_801F1018_hEAAC->h79BE;
+        D_801F1018_hEAAC->h79BC += n;
+        if (!(++D_801F1018_hEAAC->h79CA & 3)) {
+            D_801F1018_hEAAC->h79C4 += 3;
+        }
+        if (D_801F1018_hEAAC->h79C4 > D_801F1018_hEAAC->h79CC + 0x3B) {
+            D_801F1018_hEAAC->h79C4 = D_801F1018_hEAAC->h79CC;
+            D_801F1018_hEAAC->h79C6 += 12;
+        }
+        D_801F11C4_hEAAC[D_801F1018_hEAAC->h79C8] = n;
+        D_801F1018_hEAAC->h79C8++;
+    }
+    return sum;
+}
 
 typedef struct { u8 p[0x79BC]; s16 h79BC; u16 h79BE; u8 p1[0x10]; s32 w79D0; } Mg_hED80;
 extern Mg_hED80 *D_801F1018_hED80 asm("D_801F1018");
@@ -479,7 +538,240 @@ void func_801EEF50(void) {
     }
 }
 
-INCLUDE_ASM("asm/ov_monmenu/nonmatchings/monmenu_801EE000", func_801EF514);
+typedef struct { s16 x, y, w, h; } Rc_hF514;
+typedef struct { s16 x, y; } Xy_hF514;
+typedef struct { u32 a[3]; } P3_hF514;
+typedef struct { u32 a[5]; } P5_hF514;
+typedef struct { u32 a[16]; } P16_hF514;
+typedef struct { u32 tag; u8 r, g, b, c; s16 x, y, w, h; } Ti_hF514;
+typedef struct { u32 tag; u8 r, g, b, c; s16 x, y; u8 u, v; u16 clut; s16 w, h; } Sp_hF514;
+typedef struct { Sp_hF514 s[12]; } Row_hF514;
+typedef struct { Sp_hF514 s[252]; } Pg_hF514;
+typedef struct { P3_hF514 d0, d1; Rc_hF514 r18, r20; Sp_hF514 s28[0x60C]; Ti_hF514 t[2]; Rc_hF514 c[2]; Rc_hF514 e[2]; u8 p1[0x60]; s16 h79B8, h79BA, h79BC, h79BE, h79C0, h79C2; } Wk_hF514;
+typedef struct { P3_hF514 d; Sp_hF514 s; Rc_hF514 r; s32 p[2]; P3_hF514 w; Rc_hF514 t; } Pk_hF514;
+typedef struct { u8 b[0x5C]; } Env_hF514;
+#define ADDP_hF514(o, p) { (p)->tag = ((p)->tag & 0xFF000000) | (*(o) & 0xFFFFFF); *(o) = (*(o) & 0xFF000000) | ((u32)(p) & 0xFFFFFF); }
+#define ADDW_hF514(o, p) { *(u32 *)(p) = (*(u32 *)(p) & 0xFF000000) | (*(o) & 0xFFFFFF); *(o) = (*(o) & 0xFF000000) | ((u32)(p) & 0xFFFFFF); }
+#define ADDQ_hF514(o, p) { u32 *p_ = (u32 *)(p); *p_ = (*p_ & 0xFF000000) | (*(o) & 0xFFFFFF); *(o) = (*(o) & 0xFF000000) | ((u32)p_ & 0xFFFFFF); }
+typedef struct { u32 addr : 24; u32 len : 8; } Tg_hF514;
+#define ADDT_hF514(o, p) { ((Tg_hF514 *)(p))->addr = ((Tg_hF514 *)(o))->addr; ((Tg_hF514 *)(o))->addr = (u32)(p); }
+#define ADDU_hF514(o, p) { Tg_hF514 *p_ = (Tg_hF514 *)(p); p_->addr = ((Tg_hF514 *)(o))->addr; ((Tg_hF514 *)(o))->addr = (u32)p_; }
+#define ADDV_hF514(o, p) { Tg_hF514 *p_ = (Tg_hF514 *)(p); Tg_hF514 *o_ = (Tg_hF514 *)(o); p_->addr = o_->addr; o_->addr = (u32)p_; }
+#define SRGB_hF514(P, R, G, B) { Sp_hF514 *q_ = P; q_->r = R; q_->g = G; q_->b = B; }
+#define SXY_hF514(P, X, Y) { Sp_hF514 *s_ = P; s_->x = X; s_->y = Y; }
+#define DD_hF514(X) do { X } while (0);
+#define ADDX_hF514(o, p) { ((Tg_hF514 *)(p))->addr = ((Tg_hF514 *)(o))->addr; ((Tg_hF514 *)(o))->addr = (u32)(p) & 0xFFFFFF; }
+#define ADDY_hF514(o, p) { u32 a_ = ((Tg_hF514 *)(o))->addr; ((Tg_hF514 *)(p))->addr = a_; ((Tg_hF514 *)(o))->addr = (u32)(p); }
+extern s32 BreakDraw_hF514(void) asm("BreakDraw");
+extern s32 IsIdleGPU_hF514(s32) asm("IsIdleGPU");
+extern void PutDrawEnv_hF514(u8 *) asm("PutDrawEnv");
+extern void PutDispEnv_hF514(u8 *) asm("PutDispEnv");
+extern void SetDispMask_hF514(s32) asm("SetDispMask");
+extern void GetDrawEnv_hF514(Env_hF514 *) asm("GetDrawEnv");
+extern void SetDrawEnv_hF514(P16_hF514 *, Env_hF514 *) asm("SetDrawEnv");
+extern void SetDrawArea_hF514(P3_hF514 *, Rc_hF514 *) asm("SetDrawArea");
+extern void SetDrawOffset_hF514(P3_hF514 *, Xy_hF514 *) asm("SetDrawOffset");
+extern void ContinueDraw_hF514(u32 *, s32) asm("ContinueDraw");
+extern s32 PadChkVsync_hF514(void) asm("PadChkVsync");
+extern void func_8002B6C0_hF514(void) asm("func_8002B6C0");
+extern void func_800A71F0_hF514(void) asm("func_800A71F0");
+extern void func_801EEF50_hF514(void) asm("func_801EEF50");
+extern void func_801EE168_hF514(void) asm("func_801EE168");
+extern void *func_801EE1C8_hF514(s32) asm("func_801EE1C8");
+extern void func_801EE000_hF514(s32, s32, u32 *, s32, s32) asm("func_801EE000");
+extern s32 D_801F1800_hF514 asm("D_801F1800");
+extern u32 D_801F1804_hF514[][4] asm("D_801F1804");
+extern s32 D_800E64EC_hF514 asm("D_800E64EC");
+extern volatile u8 D_800E579A_hF514 asm("D_800E579A");
+extern u8 *D_80086FB4_hF514 asm("D_80086FB4");
+extern volatile s32 D_801F1BF4_hF514 asm("D_801F1BF4");
+extern s32 D_800E3A44_hF514 asm("D_800E3A44");
+extern s16 D_801F1B5C_hF514 asm("D_801F1B5C");
+extern P16_hF514 D_801F1A94_hF514[] asm("D_801F1A94");
+extern P3_hF514 D_801F19F4_hF514[] asm("D_801F19F4");
+extern P3_hF514 D_801F1A54_hF514[] asm("D_801F1A54");
+extern Rc_hF514 D_801F1A34_hF514[] asm("D_801F1A34");
+extern Xy_hF514 D_801F1B2C_hF514[] asm("D_801F1B2C");
+extern Wk_hF514 *D_801F1018_hF514 asm("D_801F1018");
+extern s32 D_801F1B40_hF514 asm("D_801F1B40");
+extern s32 D_801F1B44_hF514 asm("D_801F1B44");
+extern s32 D_801F1B48_hF514 asm("D_801F1B48");
+extern s32 D_801F1B4C_hF514 asm("D_801F1B4C");
+extern s32 D_801F1B50_hF514 asm("D_801F1B50");
+extern s32 D_801F1B54_hF514 asm("D_801F1B54");
+extern u16 D_801F1824_hF514[] asm("D_801F1824");
+extern u8 D_801F1134_hF514[] asm("D_801F1134");
+extern u8 D_801F11C4_hF514[] asm("D_801F11C4");
+extern u16 D_801F1024_hF514[] asm("D_801F1024");
+extern Pk_hF514 D_801F1964_hF514[] asm("D_801F1970-0xC");
+void func_801EF514(void) {
+    Env_hF514 env;
+    Rc_hF514 r0;
+    Rc_hF514 *r;
+    Xy_hF514 *o;
+    s32 buf;
+    s32 ret;
+    u32 *ot;
+    s32 i, j, k, n, x, y, t, u;
+    Xy_hF514 *ob;
+    Rc_hF514 *rb;
+    s32 m;
+    P3_hF514 *q;
+    P16_hF514 *e;
+    Sp_hF514 *a, *b;
+    P3_hF514 *c;
+    P3_hF514 *d;
+
+    ret = BreakDraw_hF514();
+    if (ret == -1) {
+        return;
+    }
+    func_801EE168_hF514();
+    ot = D_801F1804_hF514[D_801F1800_hF514];
+    if (++D_800E64EC_hF514 >= 0x28) {
+        D_800E64EC_hF514 = 0;
+    }
+    while (IsIdleGPU_hF514(1) == 1);
+    if (D_800E579A_hF514) {
+        PutDrawEnv_hF514(D_80086FB4_hF514);
+        PutDispEnv_hF514(D_80086FB4_hF514 + 0x5C);
+        D_801F1BF4_hF514 = D_800E3A44_hF514;
+        D_800E579A_hF514 = 0;
+        SetDispMask_hF514(D_801F1B5C_hF514);
+    }
+    while (IsIdleGPU_hF514(1) == 1);
+    GetDrawEnv_hF514(&env);
+    SetDrawEnv_hF514(&D_801F1A94_hF514[D_801F1800_hF514], &env);
+    m = D_801F1800_hF514;
+    q = &D_801F19F4_hF514[m];
+    e = &D_801F1A94_hF514[m];
+    r = &D_801F1A34_hF514[m];
+    ob = D_801F1B2C_hF514;
+    o = &ob[m];
+    ADDT_hF514(ot, e)
+    buf = 1 - D_801F1BF4_hF514;
+    r->x = buf * 320;
+    r->y = 0;
+    r->w = 0x140;
+    r->h = 0xE0;
+    o->x = buf * 320;
+    o->y = 0;
+    SetDrawArea_hF514(q, r);
+    SetDrawOffset_hF514(&D_801F1A54_hF514[D_801F1800_hF514], &D_801F1B2C_hF514[D_801F1800_hF514]);
+    y = 100;
+    if (D_801F1B40_hF514) {
+        func_801EE000_hF514(D_801F1018_hF514->h79B8 + D_801F1B48_hF514 * 96, D_801F1018_hF514->h79BA + D_801F1B4C_hF514 * 13 - 2, ot, D_801F1800_hF514, D_800E64EC_hF514 >> 3);
+    } else {
+        s32 x2 = D_801F1B44_hF514 * 96 + 0x10;
+
+        x2 = x2 - (D_801F1134_hF514[D_801F1824_hF514[D_801F1B44_hF514]] >> 1) + 0x22;
+        func_801EE000_hF514(x2, y - 2, ot, D_801F1800_hF514, D_800E64EC_hF514 >> 3);
+    }
+    for (i = 0; i < 3; i++) {
+        x = i * 96 + 0x16;
+        a = func_801EE1C8_hF514(0xF0);
+        b = func_801EE1C8_hF514(0xF0);
+        if (D_801F1824_hF514[i] != 0xFF) {
+            s32 nn;
+            nn = D_801F1824_hF514[i] * 12;
+            *(Row_hF514 *)a = *(Row_hF514 *)&D_801F1018_hF514->s28[D_801F1824_hF514[i] * 12];
+            *(Row_hF514 *)b = *(Row_hF514 *)&D_801F1018_hF514->s28[D_801F1824_hF514[i] * 12];
+            t = 0x2A - (D_801F1134_hF514[D_801F1824_hF514[i]] >> 1);
+            u = t + 1;
+            for (j = 0; j < 12; j++) {
+                a->x = x + t;
+                a->y = y;
+                b->x = x + u;
+                b->y = y + 1;
+                if (D_801F1B44_hF514 == i) {
+                    a->r = 0x80;
+                    a->g = 0x50;
+                    a->b = 0x28;
+                }
+                ADDX_hF514(ot, a)
+                a++;
+                b->r = 0;
+                b->g = 0;
+                b->b = 0;
+                ADDX_hF514(ot, b)
+                b++;
+                {
+                    u8 w = D_801F11C4_hF514[nn];
+                    x += w;
+                    nn++;
+                }
+            }
+        }
+    }
+    c = func_801EE1C8_hF514(0xC);
+    SetDrawArea_hF514(c, &D_801F1018_hF514->e[buf]);
+    ADDT_hF514(ot, c)
+    a = func_801EE1C8_hF514(0x13B0);
+    b = func_801EE1C8_hF514(0x13B0);
+    *(Pg_hF514 *)a = *(Pg_hF514 *)&D_801F1018_hF514->s28[D_801F1B54_hF514 * 3 * 12];
+    *(Pg_hF514 *)b = *(Pg_hF514 *)&D_801F1018_hF514->s28[D_801F1B54_hF514 * 3 * 12];
+    for (k = 0; k < 21; k++) {
+        for (i = 0; i < 12; i++) {
+            a->y -= D_801F1B54_hF514 * 13 + D_801F1B50_hF514;
+            if (D_801F1024_hF514[D_801F1B54_hF514 * 3 + k] & 0x8000) {
+                a->r = 0x80;
+                a->g = 0;
+                a->b = 0;
+            }
+            if (D_801F1B40_hF514 && D_801F1B48_hF514 + D_801F1B4C_hF514 * 3 == k) {
+                a->r = 0x80;
+                a->g = 0x50;
+                a->b = 0x28;
+            }
+            ADDT_hF514(ot, a)
+            a++;
+        }
+    }
+    for (k = 0; k < 252; k++) {
+        b->x++;
+        b->y++;
+        n = D_801F1B54_hF514;
+        b->y -= D_801F1B50_hF514 + n * 13;
+        b->r = 0;
+        b->g = 0;
+        b->b = 0;
+        ADDT_hF514(ot, b)
+        b++;
+    }
+    d = func_801EE1C8_hF514(0xC);
+    *d = D_801F1018_hF514->d0;
+    ADDT_hF514(ot, d)
+    c = func_801EE1C8_hF514(0xC);
+    SetDrawArea_hF514(c, &D_801F1018_hF514->c[buf]);
+    ADDT_hF514(ot, c)
+    a = func_801EE1C8_hF514(0xC);
+    *(P3_hF514 *)a = D_801F1018_hF514->d1;
+    ADDT_hF514(ot, a)
+    {
+        P3_hF514 *d = func_801EE1C8_hF514(0xC);
+        *d = *(P3_hF514 *)((u32)&D_801F1964_hF514->w + buf * sizeof(Pk_hF514));
+        ADDT_hF514(ot, d)
+    }
+    a = func_801EE1C8_hF514(0x14);
+    *a = *(Sp_hF514 *)((u32)&D_801F1964_hF514->s + buf * sizeof(Pk_hF514));
+    ADDT_hF514(ot, a)
+    d = func_801EE1C8_hF514(0xC);
+    *d = *(P3_hF514 *)((u32)&D_801F1964_hF514->d + buf * sizeof(Pk_hF514));
+    ADDT_hF514(ot, d)
+    {
+        s32 m = D_801F1800_hF514;
+
+        ADDT_hF514(ot, &D_801F1A54_hF514[m])
+        ADDT_hF514(ot, &D_801F19F4_hF514[m])
+    }
+    while (IsIdleGPU_hF514(1) == -1);
+    ContinueDraw_hF514(ot, ret);
+    if (PadChkVsync_hF514()) {
+        func_8002B6C0_hF514();
+        func_800A71F0_hF514();
+    }
+    func_801EEF50_hF514();
+}
 
 extern s32 func_80044EE0_h002C(s32) asm("func_80044EE0");
 extern s32 D_801F1B60_h002C asm("D_801F1B60");

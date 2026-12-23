@@ -316,7 +316,57 @@ void func_8004E538(s32 id, s32 flags) {
     D_8008E398[2] |= 0x110;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8004DE10", func_8004E898);
+typedef struct { u8 p[0x28]; u32 w28; u8 p1[0x24]; s32 w50, w54, w58; u8 p2[0x10]; s32 w6C; u8 p3[8]; u16 h78, h7A, h7C, h7E, h80, h82; u8 p4[0x16]; u16 h9A, h9C, h9E, hA0, hA2, hA4; u8 p5[0x4A]; u16 hF0; u8 p6[0x16]; s32 w108; u8 p7[0x18]; } Tr_hE898;
+typedef struct { s32 w0; u32 w4; s32 w8; u8 bC, bD; } Cm_hE898;
+typedef struct { u32 w0, w4, w8, wC, w10, w14, w18, w1C, w20, w24; } Fg_hE898;
+extern s32 D_8008E408_hE898[] asm("D_8008E408");
+extern Fg_hE898 D_8008BEB0_hE898 asm("D_8008BEB0");
+extern Tr_hE898 D_80089E40_hE898[] asm("D_80089E40");
+extern s32 D_8008E404_hE898 asm("D_8008E404");
+extern void func_8004DFDC_hE898(Tr_hE898 *, s32) asm("func_8004DFDC");
+extern void func_8004BF5C_hE898(s32, s32, s32) asm("func_8004BF5C");
+void func_8004E898(Tr_hE898 *o, Cm_hE898 *a, u32 m, s32 b) {
+    Tr_hE898 *t;
+    u32 i;
+
+    o->w50 = a->w0;
+    o->w28 = a->w4;
+    o->h80 = *(u8 *)&a->w8 << 8;
+    o->hA2 = 0x8000;
+    o->h82 = 0;
+    o->hA4 = 0;
+    o->hF0 = (*(u16 *)&a->bC & 0x7F) << 8;
+    o->hA0 = 0;
+    o->h7A = 2;
+    o->h7C = 1;
+    o->h78 = 1;
+    o->w6C = -2;
+    o->w54 = 0;
+    o->h9A = 0;
+    func_8004DFDC_hE898(o, b);
+    D_8008E408_hE898[o->w108] = 0;
+    func_8004BF5C_hE898(o->w108, 5, 3);
+    D_8008BEB0_hE898.w0 |= m;
+    D_8008BEB0_hE898.wC |= m;
+    m = ~m;
+    D_8008BEB0_hE898.w4 &= m;
+    D_8008BEB0_hE898.w8 &= m;
+    D_8008BEB0_hE898.w1C &= m;
+    D_8008BEB0_hE898.w20 &= m;
+    D_8008BEB0_hE898.w24 &= m;
+    if (D_8008E404_hE898 & 2) {
+        m = 0x1000;
+        o = D_80089E40_hE898;
+        for (i = 12; i != 0; i--, o++, m <<= 1) {
+            u32 f = D_8008BEB0_hE898.w0;
+
+            if ((f & m) && !(o->w28 & 0x2000000)) {
+                D_8008BEB0_hE898.w0 = f & ~m;
+                D_8008BEB0_hE898.w10 |= m;
+            }
+        }
+    }
+}
 
 extern u8 *D_8008BE50_y asm("D_8008BE50");
 void func_8004EA34(u8 *arg0, u32 arg1) {

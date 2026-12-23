@@ -28,7 +28,25 @@ s32 CD_vol(u8 *arg0) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libcd/bios", CD_flush);
+typedef struct { u8 b0, b1, b2; } Al_hlush;
+extern volatile u8 *D_80064544_hlush asm("D_80064544");
+extern volatile u8 *D_80064550_hlush asm("D_80064550");
+extern volatile u8 *D_8006454C_hlush asm("D_8006454C");
+extern volatile Al_hlush D_8006455C_hlush asm("D_8006455C");
+extern volatile u32 *D_80064554_hlush asm("D_80064554");
+void CD_flush(void) {
+    *D_80064544_hlush = 1;
+    while (*D_80064550_hlush & 7) {
+        *D_80064544_hlush = 1;
+        *D_80064550_hlush = 7;
+        *D_8006454C_hlush = 7;
+    }
+    D_8006455C_hlush.b1 = D_8006455C_hlush.b2 = 0;
+    D_8006455C_hlush.b0 = 2;
+    *D_80064544_hlush = 0;
+    *D_80064550_hlush = 0;
+    *D_80064554_hlush = 0x1325;
+}
 
 typedef struct { u8 p[0x180]; u16 h180, h182; u8 p1[0x26]; u16 h1AA; u8 p2[4]; u16 h1B0, h1B2; u8 p3[4]; u16 h1B8, h1BA; } Sp_htvol;
 extern volatile u8 *D_80064544_htvol asm("D_80064544");
@@ -151,7 +169,8 @@ extern volatile u8 *D_80064544_h4DD4 asm("D_80064544");
 extern s32 func_80023744_h4DD4(void) asm("func_80023744");
 extern F_64284_h4DD4 D_80064284_h4DD4 asm("D_80064284");
 extern F_64280_h4DD4 D_80064280_h4DD4 asm("D_80064280");
-extern volatile u8 D_8006455D_h4DD4[] asm("D_8006455D");
+typedef struct { volatile u8 sync, ready, c; } Intr_h4DD4;
+extern Intr_h4DD4 D_8006455C_h4DD4 asm("D_8006455C");
 extern u8 D_8007E988_h4DD4[] asm("D_8007E988");
 extern u8 D_8007E980_h4DD4[] asm("D_8007E980");
 void func_80024DD4(void) {
@@ -160,10 +179,10 @@ void func_80024DD4(void) {
 
     while ((r = func_80023744_h4DD4()) != 0) {
         if ((r & 4) && D_80064284_h4DD4 != 0) {
-            D_80064284_h4DD4(D_8006455D_h4DD4[0], D_8007E988_h4DD4);
+            D_80064284_h4DD4(D_8006455C_h4DD4.ready, D_8007E988_h4DD4);
         }
         if ((r & 2) && D_80064280_h4DD4 != 0) {
-            D_80064280_h4DD4(D_8006455D_h4DD4[-1], D_8007E980_h4DD4);
+            D_80064280_h4DD4(D_8006455C_h4DD4.sync, D_8007E980_h4DD4);
         }
     }
     *D_80064544_h4DD4 = a;

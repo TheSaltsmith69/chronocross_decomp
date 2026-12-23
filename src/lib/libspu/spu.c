@@ -4,7 +4,30 @@ INCLUDE_ASM("asm/nonmatchings/lib/libspu/spu", _spu_init);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libspu/spu", func_80028BB4);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libspu/spu", _spu_FiDMA);
+typedef struct { u16 h[0x100]; } Spr_hiDMA;
+extern s32 D_8006AE60_hiDMA asm("D_8006AE60");
+extern void _spu_Fw1ts_hiDMA(void) asm("_spu_Fw1ts");
+extern volatile Spr_hiDMA *D_8006AE10_hiDMA asm("D_8006AE10");
+extern void (*volatile D_8006AE48_hiDMA)(void) asm("D_8006AE48");
+extern void DeliverEvent_hiDMA(u32, u32) asm("DeliverEvent");
+void _spu_FiDMA(void) {
+    u32 i;
+    if (D_8006AE60_hiDMA == 0) {
+        _spu_Fw1ts_hiDMA();
+    }
+    D_8006AE10_hiDMA->h[0xD5] &= ~0x30;
+    i = 0;
+    while (D_8006AE10_hiDMA->h[0xD5] & 0x30) {
+        if (++i > 0xF00) {
+            break;
+        }
+    }
+    if (D_8006AE48_hiDMA != 0) {
+        D_8006AE48_hiDMA();
+    } else {
+        DeliverEvent_hiDMA(0xF0000009, 0x20);
+    }
+}
 
 typedef struct { u8 p[0x1A6]; u16 h1A6, h1A8, h1AA; } Sp_h_Fr_;
 extern volatile Sp_h_Fr_ *D_8006AE10_h_Fr_ asm("D_8006AE10");
@@ -95,4 +118,12 @@ void func_800293E4(void) {
     *D_8006AE24 = (*D_8006AE24 & 0xF0FFFFFF) | 0x22000000;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libspu/spu", _spu_Fw1ts);
+void _spu_Fw1ts(void) {
+    volatile s32 i;
+    volatile s32 x;
+
+    x = 13;
+    for (i = 0; i < 60; i += 1) {
+        x = x * 13;
+    }
+}

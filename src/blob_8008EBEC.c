@@ -1684,7 +1684,38 @@ s16 *func_80094558(Kz_h4558 *k, s16 i, s16 *out) {
     return l;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80094654);
+typedef struct { u8 p[0x6C]; } El_h4654;
+typedef struct { s32 w0; u32 *w4; u8 p[0xA]; s16 h12; u8 p1[6]; s16 h1A; u8 p2[0x98]; El_h4654 *wB4; } Ob_h4654;
+typedef void (*Fn_h4654)(El_h4654 *, u32 *, u32 *, s32, s32, s32, s32);
+extern Fn_h4654 D_800A1260_h4654 asm("D_800A1260");
+extern void func_80096E38_h4654() asm("func_80096E38");
+extern void func_800970FC_h4654() asm("func_800970FC");
+void func_80094654(Ob_h4654 *a, s16 b, s16 *c, s16 d) {
+    u32 buf[8];
+    s16 t[4] = {0, 1, 1, 2};
+    u32 *s = a->w4;
+    El_h4654 *p = a->wB4;
+    s32 i, j, n, k, h;
+
+    n = (a->h12 * 2 + 0x1F) >> 5;
+    for (i = 0; i < n; i++) {
+        buf[i] = *s++;
+    }
+    k = 0;
+    h = a->h1A;
+    D_800A1260_h4654 = (d & 0xFF) == 0 ? (Fn_h4654)func_80096E38_h4654 : (Fn_h4654)func_800970FC_h4654;
+    j = b - 1;
+    i = 0;
+    while (j >= 0) {
+        if (i == c[j]) {
+            j--;
+            D_800A1260_h4654(&p[i], s, buf, i, d, h, k);
+        }
+        k += t[buf[(i * 2) >> 5] & 3];
+        buf[(i * 2) >> 5] >>= 2;
+        i++;
+    }
+}
 
 typedef struct { s16 vx, vy, vz, pad; } Sv_h47E8;
 typedef struct { s32 x, y, z, w; } V4_h47E8;
@@ -3632,7 +3663,23 @@ void func_8009813C(Ob_h813C *o, s32 unused, s32 i) {
 void func_8009868C(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80098694);
+void func_8003DB78_h8694(char *) asm("func_8003DB78");
+u8 *func_8003D8F4_h8694(s32, s32, s32) asm("func_8003D8F4");
+extern u8 *D_800A123C_h8694 asm("D_800A123C");
+extern u8 *D_800A1270_h8694 asm("D_800A1270");
+extern u8 *D_800A126C_h8694 asm("D_800A126C");
+extern u8 *D_800A1240_h8694 asm("D_800A1240");
+extern u8 *D_800A122C_h8694 asm("D_800A122C");
+extern u8 *D_800A1224_h8694 asm("D_800A1224");
+void func_80098694(s32 n, s32 heap) {
+    func_8003DB78_h8694("VERTEX BUF");
+    {
+        u8 **q = &D_800A123C_h8694;
+        D_800A1270_h8694 = *q = func_8003D8F4_h8694(n * 8 + n * 4, heap, 4);
+    }
+    D_800A126C_h8694 = D_800A123C_h8694;
+    D_800A1224_h8694 = D_800A122C_h8694 = D_800A1240_h8694 = D_800A123C_h8694 + n * 8;
+}
 
 extern s32 D_800A123C_b39 asm("D_800A123C");
 

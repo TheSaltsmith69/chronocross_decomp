@@ -297,3 +297,58 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `n = i * sizeof(T); p = (T *)(n + (s32)base);` fixes the operand order of the address add (func_800D8378@ov_field).
 - Effects made of nearly equal cases: write every case out in full. gcc merges the tails by itself
   (func_801C7984@ov_eff_ripple). A case without `break` keeps its own copy.
+
+## Round 14
+
+- Rank variants by register-blind difference while the frame size or the length is wrong. The plain count is dominated by
+  shifted lines.
+- `x = p[1]; ... x += (s32)p;` in two statements gives an in-place `addu`. A `move sN,v0` that looks like the delay slot of
+  the next call is the previous call's return value (func_801DC2E8@ov_menu).
+- Spilled locals get their stack slots in declaration order. Read the slots in the original, then order the declarations
+  (func_800ADE24@ov_field, func_801EFC00@ov_enct).
+- `(p - 1)->x` and `p[-1].x` differ, and so do `(x + 1) | 0`-style rewrites of an index. Write an index the same way
+  everywhere, so cse can fold it.
+- Rectangle setup: write it in full in both arms of the `if`. The constants are reloaded and the tails merge
+  (func_800D6F08@ov_field).
+- `D = c = alloc(n); src = D2; memcpy(c, src, n);` places the `lui` of D right. `D2 = (u += 0x84); D2 += k * 64;` stores twice
+  (func_800A5C00 and func_800A8ED0@ov_field).
+- `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (func_801F0608@ov_menu).
+- `do { x = ...; } while (0)` round a single statement raises the priority of its variables and can swap two s-registers.
+  `a + (w = expr)` stops constant folding across the plus (func_801EEE64@ov_enct).
+- `f(p->x = D = v)` and the two stores followed by `f(p->x)` give a `move a0,v1`; storing and passing the variable itself lets
+  it live in a0 (func_801EFC00@ov_enct).
+- A sum of a global and a value that arrives later: load the global into its own local first (`w = D[0]; m = ...; base = w + E;`),
+  then the load stays at the top while the `lui` is shared with `D[slot]` (func_801EFC00@ov_enct).
+- `sll x,4; ori 8` for an index: the element type is small and the source has the `|` inside the index
+  (`((s16 *)D)[slot * 8 | 4]`), not `D[slot * 2 + 1]` (func_801EFC00@ov_enct).
+- `a->b2D = T[i]; id = a->b2D;` against `id = T[i]; a->b2D = id;` changes which register the value is loaded in.
+- A zero word after a jump table in the original asm belongs to the file. Add `const s32 jtbl_X_pad = 0;`, otherwise everything
+  after it is 8 bytes early (func_800A8ED0@ov_field).
+- Scheduler: a variable that is set once and used later is moved down as far as possible; one that is set more than once is not.
+
+### PsyQ library code (`src/lib`)
+
+- Built with SN's gcc 2.7.2 (`tools/gcc-2.7.2-cdk`) and `-mmips-as`. Write the natural PsyQ source with real structs: the base
+  stays in a register (`la v1,D; sb zero,2(v1)`), so symbol-offset tricks and FAKE lines are not needed.
+- A struct whose own symbol does not exist: `asm("D_neighbour-4")`. The tester does not see undefined symbols, the link does.
+- `p[i].x` with the base in a global and `for (i = 0;; i++)` puts the pointer copy after the hoisted constants; a pointer
+  variable puts it before them (_SpuIsInAllocateArea).
+- A function pointer or register that is loaded twice (`if (cb) cb();`) is a `volatile` pointer (_spu_FiDMA).
+- Declare `setjmp` under its real name: gcc ends common-subexpression tracking there (func_80027C88).
+- `s32 f(u32 *a, s32 n0) { s32 n = n0; ...` can swap two s-registers (func_80013468).
+
+### Game code
+
+- Loop invariants: about 21-26 x savings x life must reach the loop's instruction count, minus 3 for each constant already moved.
+- `extern T *const D_1F8000xx` lets scratchpad pointer loads leave loops in order of use. Writing an else-store in both else paths
+  raises the priority of its registers (func_80033D80).
+- A scratchpad value declared as a one-member struct keeps its load below struct stores (func_800B12F4, func_800B1D0C@ov_battle).
+- `volatile` on a byte global and one neighbour stops a store from moving into a delay slot (func_801C65BC@ov_eff_miyademo).
+- Copy a parameter as the first local (`Pa *q = a; s32 t = q->h8;`) (func_801C6004@ov_eff_spark). Set a table pointer inside the
+  block and write the index first (`*(k + t)`) (func_801EEAAC@ov_monmenu).
+- `(x << 3) * 9000 >> 12`: decode shift chains back to the multiplication before matching (func_801C7BF0@ov_eff_fnoise).
+- A ternary or an expression assigned directly to a global, read back from the global afterwards (func_80094654, func_801C7538).
+- `Id *t = (Id *)((u32)q + (s16)id * 8)` for base-first adds (func_800D5954@ov_battle).
+- addPrim as PsyQ bitfields (`u32 addr : 24, len : 8`) and as `& 0xFFFFFF` hoist differently in loops.
+- A result used only between two calls: declare it in its own block. A value used in two places: give each its own local.
+- `volatile s32 *p = &N; s32 n = *p; A[n] = c; *p = n + 1;` for a counter that is stored through a pointer.

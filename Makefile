@@ -45,14 +45,21 @@ $(BUILD)/src/ov_%.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=
 # ...except the battle object from func_800AA9DC to func_800B3D8C: every
 # divide in it has the checks (the battle code around it has none).
 $(BUILD)/src/ov_battle/battle_800AA9DC.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79 --expand-div
-# The PsyQ library objects in the main EXE were compiled with gcc 2.7.2
-# (plain signed char) and assembled with ASPSX, whose delay-slot filling
-# tools/aspsx_delay_slots.py reproduces.
-$(BUILD)/src/lib/%.o: CC1 := tools/gcc-2.7.2-psx/cc1
-# Objects built with the SN Systems cygnus-2.7.2-970404 cc1 instead
-LIB_CDK := libmath/gedf2 libc2/strcmp libc2/memmove unk_8004B230
-$(LIB_CDK:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
-$(BUILD)/src/lib/%.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -fsigned-char
+# The PsyQ library objects in the main EXE were compiled with the SN Systems
+# gcc 2.7.2 (cygnus-2.7.2-970404, plain signed char) writing for ASPSX
+# (-mmips-as: no split %hi/%lo, so struct bases stay in registers), and
+# assembled with ASPSX, whose delay-slot filling tools/aspsx_delay_slots.py
+# reproduces.
+LIB_CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -msoft-float -fgnu-linker -fsigned-char
+$(BUILD)/src/lib/%.o: CC1 := tools/gcc-2.7.2-cdk/cc1
+$(BUILD)/src/lib/%.o: CFLAGS := $(LIB_CFLAGS) -mmips-as
+# The same compiler writing for GNU as (split addresses)
+LIB_CDK_GAS := libmath/gedf2 libc2/strcmp libc2/memmove unk_8004B230
+$(LIB_CDK_GAS:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
+# These still need the plain gcc 2.7.2
+LIB_272 := libc2/strlen libgpu/e00 libgpu/p41 libmath/fixdfsi
+$(LIB_272:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-psx/cc1
+$(LIB_272:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
 $(BUILD)/src/lib/%.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
 # The square root loads its double constants from .rdata.
 $(BUILD)/src/lib/libmath/sqrt.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | $(PYTHON) tools/aspsx_li_d.py
@@ -87,6 +94,8 @@ $(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
 $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
 # maspsx misses one mult hazard nop here (mflo, unrelated load, mult).
 $(BUILD)/src/ov_eff_46black/46black_801C5E04.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
+# maspsx drops the load-delay nop before a %lo(sym)(reg) access (func_800ADE24).
+$(BUILD)/src/ov_field/field_800A39B4.o: FIXALIGN := $(PYTHON) tools/aspsx_lo_nop.py
 # lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
 # game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
 # no divide-by-zero checks).

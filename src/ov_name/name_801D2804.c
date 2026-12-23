@@ -1042,7 +1042,54 @@ void func_801D5010(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     func_801D6328_b0(arg0, arg1, arg2, 0x808080, arg3);
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5038);
+typedef struct { u8 r, g, b, c; } Cl_h5038;
+typedef struct { u8 p[3]; u8 len; u8 r, g, b, code; s16 x, y; u8 u, v; u16 clut; } Sp_h5038;
+typedef struct { u8 p[3]; u8 len; s32 w4; } Tp_h5038;
+extern s32 D_801D63B4_h5038 asm("D_801D63B4");
+extern Sp_h5038 *D_1F800014_h5038 asm("D_1F800014");
+extern void AddPrim_h5038(s32, void *) asm("AddPrim");
+void func_801D5038(s32 x, s32 y, u8 *s, s32 ot, u32 c) {
+    s32 w = 0x10;
+    s32 h = 0x10;
+    s32 n, row, i;
+    Cl_h5038 *q;
+    Sp_h5038 *p;
+    Tp_h5038 *t;
+
+    ((Cl_h5038 *)&c)->r = ((Cl_h5038 *)&c)->r * D_801D63B4_h5038 / 128;
+    q = (Cl_h5038 *)&c;
+    q->g = q->g * D_801D63B4_h5038 / 128;
+    q->b = q->b * D_801D63B4_h5038 / 128;
+    for (i = 0; *s != 0; i++) {
+        row = 3;
+        if (*s >= '0' && *s <= '9') {
+            n = *s - '0';
+            if (n >= 5) {
+                n = *s - '5';
+                row = 4;
+            }
+            p = D_1F800014_h5038;
+            D_1F800014_h5038 = p + 1;
+            p->len = 3;
+            p->code = 0x7C;
+            p->u = n * w;
+            p->v = row * h;
+            p->r = c;
+            p->g = c >> 8;
+            p->b = c >> 16;
+            p->x = x + i * w;
+            p->y = y;
+            p->clut = 0x3231;
+            AddPrim_h5038(ot, p);
+        }
+        s++;
+    }
+    t = (Tp_h5038 *)D_1F800014_h5038;
+    D_1F800014_h5038 = (Sp_h5038 *)(t + 1);
+    t->len = 1;
+    t->w4 = 0xE1000208;
+    AddPrim_h5038(ot, t);
+}
 
 extern u8 D_8005783C_b4[] asm("D_8005783C");
 extern u8 D_800719B0_b4[] asm("D_800719B0");
@@ -1086,7 +1133,71 @@ extern PF3_531C *D_1F800014_hmname asm("D_1F800014");
 extern s16 D_801D63B8_hmname asm("D_801D63B8"); extern s16 D_801D63BA_hmname asm("D_801D63BA"); void AddPrim_hmname(void *, void *) asm("AddPrim");
 void func_801D531C(s32 x, s32 y, s32 flag, void *ot) { PF3_531C *p = D_1F800014_hmname; D_1F800014_hmname = p + 1; ((u8 *)p)[3] = 4; p->code = 0x20; p->x0 = x; p->y0 = y; p->x1 = x; p->y1 = y + 0xC; p->x2 = x + 0x17; p->y2 = y + 6; if (flag != 0) { p->r0 = D_801D63B8_hmname; p->g0 = D_801D63B8_hmname - 0x80; p->b0 = D_801D63B8_hmname - 0x80; if (D_801D63B8_hmname > 0xF0) { D_801D63BA_hmname = -1; } else if (D_801D63B8_hmname < 0x90) { D_801D63BA_hmname = 1; } D_801D63B8_hmname += D_801D63BA_hmname * 2; } else { p->r0 = 0x80; p->g0 = 0; p->b0 = 0; } AddPrim_hmname(ot, p); }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D5418);
+typedef struct { u8 p[3]; u8 len; u8 r, g, b, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 w, h; } Sp4_h5418;
+typedef struct { u8 p[3]; u8 len; u32 w4; } Dm_h5418;
+typedef struct { u8 r, g, b, c; } Cl_h5418;
+extern s32 D_801D63B4_h5418 asm("D_801D63B4");
+extern s32 D_801D6478_h5418[] asm("D_801D6478");
+extern s32 D_801D6488_h5418[] asm("D_801D6488");
+extern u8 *D_1F800014_h5418 asm("D_1F800014");
+extern void AddPrim_h5418(void *, void *) asm("AddPrim");
+static __inline__ u8 ColG(u32 c) { return c >> 8; }
+static __inline__ u8 ColB(u32 c) { return c >> 16; }
+void func_801D5418(s32 i, s32 x, s32 y, void *ot, u32 c) {
+    Cl_h5418 *q;
+    Sp4_h5418 *p, *o;
+    Dm_h5418 *m;
+    s32 k = i;
+    u8 r, g, b;
+
+    ((Cl_h5418 *)&c)->r = ((Cl_h5418 *)&c)->r * D_801D63B4_h5418 / 128;
+    q = (Cl_h5418 *)&c;
+    q->g = q->g * D_801D63B4_h5418 / 128;
+    q->b = q->b * D_801D63B4_h5418 / 128;
+    if (i >= 3) {
+        k = i - 3;
+        i = 1;
+    }
+    x += D_801D6478_h5418[i];
+    y += D_801D6488_h5418[i];
+    p = (Sp4_h5418 *)D_1F800014_h5418;
+    o = p + 1;
+    D_1F800014_h5418 = (u8 *)(p + 2);
+    p->len = 4;
+    p->code = 0x64;
+    o->len = 4;
+    o->code = 0x64;
+    p->x0 = x;
+    p->y0 = y;
+    o->x0 = x;
+    o->y0 = y + 0xE0;
+    p->u0 = 0;
+    p->v0 = 0;
+    o->u0 = 0x40;
+    o->v0 = 0;
+    p->w = 0x40;
+    r = ColB(c);
+    g = ColG(c);
+    b = c;
+    p->h = 0xE0;
+    o->w = 0x40;
+    o->h = 0xE0;
+    p->r = r;
+    p->g = g;
+    p->b = b;
+    o->r = r;
+    o->g = g;
+    o->b = b;
+    p->clut = (k + 0x1C0) << 6;
+    o->clut = (k + 0x1C0) << 6;
+    AddPrim_h5418(ot, p);
+    AddPrim_h5418(ot, o);
+    m = (Dm_h5418 *)D_1F800014_h5418;
+    D_1F800014_h5418 = (u8 *)(m + 1);
+    m->len = 1;
+    m->w4 = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
+    AddPrim_h5418(ot, m);
+}
 
 s32 func_801D5B64_b1(s32, s32, s32, s16, s32, s32, s32, s32, s32) asm("func_801D5B64");
 extern s32 D_801D6414_b1 asm("D_801D6414");

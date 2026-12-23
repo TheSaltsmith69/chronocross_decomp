@@ -42,7 +42,21 @@ void func_80028370(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr_dma", func_800284F0);
+extern void *D_8006AD4C_h84F0[] asm("D_8006AD4C");
+extern volatile u32 *D_8006AD48_h84F0 asm("D_8006AD48");
+void *func_800284F0(s32 i, void *f) {
+    void *old = D_8006AD4C_h84F0[i];
+    if (f != old) {
+        if (f != 0) {
+            D_8006AD4C_h84F0[i] = f;
+            *D_8006AD48_h84F0 = (*D_8006AD48_h84F0 & 0xFFFFFF) | 0x800000 | (1 << (i + 16));
+        } else {
+            D_8006AD4C_h84F0[i] = 0;
+            *D_8006AD48_h84F0 = ((*D_8006AD48_h84F0 & 0xFFFFFF) | 0x800000) & ~(1 << (i + 16));
+        }
+    }
+    return old;
+}
 
 void func_8002859C(s32 *p, s32 n) {
     while (--n != -1) {

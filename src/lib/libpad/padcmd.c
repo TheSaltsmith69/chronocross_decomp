@@ -82,7 +82,38 @@ void func_80015488(u8 *p) {
     *(s32 *)(p + 0x2C) = *(s32 *)(p + 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padcmd", func_800154A4);
+typedef struct { s32 w0; u8 *w4; s32 p8[6]; u8 *w20; u8 p24[0x22]; u8 b46; u8 p47[0x16]; u8 b5D[6]; u8 p63[0x86]; u8 bE9; } Pd_h54A4;
+
+s32 func_800154A4(Pd_h54A4 *p) {
+    s32 i, j, n, k;
+    u8 *q;
+    for (i = 0; i < p->bE9; i++) {
+        q = p->w20;
+        k = 0;
+        for (j = 5; j >= 0; j--) {
+            if (*q++ == i) {
+                k++;
+            }
+        }
+        n = p->w4[i * 5 + 2];
+        q = p->w20;
+        if (n == 0) {
+            n = 1;
+        }
+        for (j = 0; j < 6; j++) {
+            if (*q++ == i) {
+                if (k < n) {
+                    p->b5D[j] = 0xFF;
+                    k--;
+                } else {
+                    p->b5D[j] = i;
+                }
+            }
+        }
+    }
+    p->b46 = 0xFE;
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padcmd", _padSetMainMode);
 

@@ -25,34 +25,19 @@ s32 GetGraphDebug(void) {
     return D_80063DE2;
 }
 
-extern u8 D_80063DE2_b0 asm("D_80063DE2");
-extern s32 D_8005662C_b0 asm("D_8005662C");
 extern s32 (*D_80063DDC)(s32 *, s32);
-s32 DrawSyncCallback(s32 arg0_in)
-{
-  s32 *new_var;
-  s32 arg0;
-  s32 temp_v0;
-  {
-    long long phantom_wide2 = arg0_in;
-  }
-  new_var = (u8 *) (&D_80063DE2_b0);
-  do
-  {
-    arg0 = arg0_in;
-  }
-  while (0);
-  arg0_in = 0;
-  {
-    long long phantom_wide = arg0;
-  }
-  if (((u8) (*((u8 *) new_var))) >= 2U)
-  {
-    D_80063DDC(&D_8005662C_b0, arg0);
-  }
-  temp_v0 = *((s32 *) (((u8 *) (&D_80063DE2_b0)) + 0xA));
-  *(new_var = (s32 *) (((u8 *) (&D_80063DE2_b0)) + 0xA)) = arg0;
-  return temp_v0;
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_b;
+extern GEnv_b D_80063DE0_b asm("D_80063DE0");
+extern char D_8005662C_b[] asm("D_8005662C");
+extern s32 (*D_80063DDC_b)() asm("D_80063DDC");
+s32 (*DrawSyncCallback(s32 (*func)()))() {
+    s32 (*old)();
+    if (D_80063DE0_b.level >= 2) {
+        D_80063DDC_b(D_8005662C_b, func);
+    }
+    old = D_80063DE0_b.sync;
+    D_80063DE0_b.sync = func;
+    return old;
 }
 
 extern u8 D_80063DE2_b0;
@@ -89,7 +74,28 @@ s32 DrawSync(s32 mode) {
     return ((s32 (*)(s32))D_80063DD8_D->f[15])(mode);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", func_80012018);
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h2018;
+typedef struct { s32 (*f[16])(); } GFn_h2018;
+typedef struct { s16 x, y, w, h; } Rct4_h2018;
+extern GEnv_h2018 D_80063DE0_h2018 asm("D_80063DE0");
+extern char D_80056670_h2018[] asm("D_80056670");
+extern char D_80056690_h2018[] asm("D_80056690");
+extern char D_8005667C_h2018[] asm("D_8005667C");
+extern s32 (*D_80063DDC_h2018)() asm("D_80063DDC");
+void func_80012018(char *s, Rct4_h2018 *r) {
+    switch (D_80063DE0_h2018.level) {
+    case 1:
+        if (r->w > D_80063DE0_h2018.w || r->w + r->x > D_80063DE0_h2018.w || r->y > D_80063DE0_h2018.h || r->y + r->h > D_80063DE0_h2018.h || r->w <= 0 || r->x < 0 || r->y < 0 || r->h <= 0) {
+            D_80063DDC_h2018(D_80056670_h2018, s);
+            D_80063DDC_h2018(D_8005667C_h2018, r->x, r->y, r->w, r->h);
+        }
+        break;
+    case 2:
+        D_80063DDC_h2018(D_80056690_h2018, s);
+        D_80063DDC_h2018(D_8005667C_h2018, r->x, r->y, r->w, r->h);
+        break;
+    }
+}
 
 typedef struct { void *f[16]; } GPUFN_C;
 extern GPUFN_C *D_80063DD8_C asm("D_80063DD8");
@@ -129,7 +135,23 @@ s32 StoreImage(void *rect, u32 *p) {
     return ((s32 (*)(void *, void *, s32, u32 *))D_80063DD8_S->f[2])(D_80063DD8_S->f[7], rect, 8, p);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", MoveImage);
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_hmage;
+typedef struct { s32 (*f[16])(); } GFn_hmage;
+typedef struct { s16 x, y, w, h; } Rct4_hmage;
+extern char D_800566C4_hmage[] asm("D_800566C4");
+extern void func_80012018_hmage(char *, Rct4_hmage *) asm("func_80012018");
+extern s32 D_80063E80_hmage[] asm("D_80063E80");
+extern GFn_hmage *D_80063DD8_hmage asm("D_80063DD8");
+s32 MoveImage(Rct4_hmage *r, s32 x, s32 y) {
+    func_80012018_hmage(D_800566C4_hmage, r);
+    if (r->w == 0 || r->h == 0) {
+        return -1;
+    }
+    D_80063E80_hmage[0] = *(s32 *)&r->x;
+    D_80063E80_hmage[1] = (y << 16) | (x & 0xFFFF);
+    D_80063E80_hmage[2] = *(s32 *)&r->w;
+    return D_80063DD8_hmage->f[2](D_80063DD8_hmage->f[6], &D_80063E80_hmage[-2], 0x14, 0);
+}
 
 typedef struct { unsigned addr : 24; unsigned len : 8; } TAG_c;
 typedef struct { void *f[16]; } GPUFN_T;
@@ -280,9 +302,25 @@ u32 func_80013264(s32 dfe, s32 dtd, s32 tpage) {
     return (dtd ? 0xe1000200 : 0xe1000000) | (dfe ? 0x400 : 0) | (tpage & 0x9ff);
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", func_80013284);
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h3284;
+typedef struct { s32 (*f[16])(); } GFn_h3284;
+typedef struct { s16 x, y, w, h; } Rct4_h3284;
+extern GEnv_h3284 D_80063DE0_h3284 asm("D_80063DE0");
+u32 func_80013284(s16 x, s16 y) {
+    x = x < 0 ? 0 : x > D_80063DE0_h3284.w - 1 ? D_80063DE0_h3284.w - 1 : x;
+    y = y < 0 ? 0 : y > D_80063DE0_h3284.h - 1 ? D_80063DE0_h3284.h - 1 : y;
+    return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgpu/sys", func_8001331C);
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h331C;
+typedef struct { s32 (*f[16])(); } GFn_h331C;
+typedef struct { s16 x, y, w, h; } Rct4_h331C;
+extern GEnv_h331C D_80063DE0_h331C asm("D_80063DE0");
+u32 func_8001331C(s16 x, s16 y) {
+    x = x < 0 ? 0 : x > D_80063DE0_h331C.w - 1 ? D_80063DE0_h331C.w - 1 : x;
+    y = y < 0 ? 0 : y > D_80063DE0_h331C.h - 1 ? D_80063DE0_h331C.h - 1 : y;
+    return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
 
 u32 func_800133B4(u16 x, u16 y) {
     return 0xe5000000 | ((y & 0x7ff) << 11) | (x & 0x7ff);
@@ -312,15 +350,22 @@ extern volatile u32 *D_80063EF8_t asm("D_80063EF8");
 extern volatile u32 *D_80063EFC_t asm("D_80063EFC");
 void func_800144E4(void);
 s32 func_80014518(void);
-s32 func_80013468(u32 *a, s32 n) {
-    *D_80063F04_t |= 0x08000000;
-    *D_80063F00_t = 0;
-    *D_80063EF8_t = (u32)&a[n - 1];
-    *D_80063EFC_t = n;
-    *D_80063F00_t = 0x11000002;
-    func_800144E4();
-    while (*D_80063F00_t & 0x01000000) {
-        if (func_80014518()) {
+extern volatile u32 *D_80063F04_b asm("D_80063F04");
+extern volatile u32 *D_80063F00_b asm("D_80063F00");
+extern volatile u32 *D_80063EF8_b asm("D_80063EF8");
+extern volatile u32 *D_80063EFC_b asm("D_80063EFC");
+extern void func_800144E4_b(void) asm("func_800144E4");
+extern s32 func_80014518_b(void) asm("func_80014518");
+s32 func_80013468(u32 *a, s32 n0) {
+    s32 n = n0;
+    *D_80063F04_b |= 0x08000000;
+    *D_80063F00_b = 0;
+    *D_80063EF8_b = (u32)&a[n - 1];
+    *D_80063EFC_b = n;
+    *D_80063F00_b = 0x11000002;
+    func_800144E4_b();
+    while (*D_80063F00_b & 0x01000000) {
+        if (func_80014518_b()) {
             return -1;
         }
     }

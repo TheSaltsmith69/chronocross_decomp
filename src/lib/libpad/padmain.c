@@ -2,16 +2,20 @@
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", PadEnableCom);
 
-extern s32 D_8006E7D4_b0 asm("D_8006E7D4");
-s32 func_80016398_b0(void) asm("func_80016398");
-void func_80016400_b0() asm("func_80016400");
-void _padSetVsyncParam(void)
-{
-  *((s32 **) ((u8 *) (&D_8006E7D4_b0))) = func_80016400_b0;
- do { } while (0);
-  *((s32 **) (((u8 *) (&D_8006E7D4_b0)) + 4)) = func_80016398_b0;
-  *((s32 *) (((u8 *) (&D_8006E7D4_b0)) + (-4))) = 0;
-  *((s32 *) (((u8 *) (&D_8006E7D4_b0)) + 8)) = 0;
+typedef struct {
+    s32 unk0;
+    void (*unk4)();
+    void (*unk8)();
+    s32 unkC;
+} PadIntRP_v;
+extern PadIntRP_v D_8006E7D0_v asm("D_8006E7D0");
+void func_80016398_v() asm("func_80016398");
+void func_80016400_v() asm("func_80016400");
+void _padSetVsyncParam(void) {
+    D_8006E7D0_v.unk4 = func_80016400_v;
+    D_8006E7D0_v.unk8 = func_80016398_v;
+    D_8006E7D0_v.unk0 = 0;
+    D_8006E7D0_v.unkC = 0;
 }
 
 s32 func_80016398_b0(void);
@@ -91,7 +95,34 @@ s32 _padChkVsync(void) {
     return old;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", func_800165A4);
+typedef struct { s32 a, b; } Two_h65A4;
+extern s32 D_80063FA0_h65A4 asm("D_80063FA0");
+extern s32 func_80022964_h65A4(void) asm("func_80022964");
+extern s32 func_80022974_h65A4(void) asm("func_80022974");
+extern s32 SysDeqIntRP_h65A4(s32, void *) asm("SysDeqIntRP");
+extern s32 SysEnqIntRP_h65A4(s32, void *) asm("SysEnqIntRP");
+extern s32 ChangeClearRCnt_h65A4(s32, s32) asm("ChangeClearRCnt");
+extern s32 D_8006E7D0_h65A4[] asm("D_8006E7D0");
+extern volatile s32 *D_80063FC8_h65A4 asm("D_80063FC8");
+extern Two_h65A4 D_8006E7E0_h65A4 asm("D_8006E7E0");
+extern void (*D_80063F6C_h65A4)(u8 *) asm("D_80063F6C");
+extern u8 *D_80063F9C_h65A4 asm("D_80063F9C");
+void func_800165A4(void) {
+    volatile s32 *r;
+    D_80063FA0_h65A4 = 0;
+    func_80022964_h65A4();
+    SysDeqIntRP_h65A4(2, D_8006E7D0_h65A4);
+    SysEnqIntRP_h65A4(2, D_8006E7D0_h65A4);
+    r = D_80063FC8_h65A4;
+    r[0] = ~1;
+    r[1] |= 1;
+    ChangeClearRCnt_h65A4(3, 0);
+    func_80022974_h65A4();
+    D_80063F6C_h65A4(D_80063F9C_h65A4);
+    D_80063F6C_h65A4(D_80063F9C_h65A4 + 0xF0);
+    D_8006E7E0_h65A4.a = D_8006E7E0_h65A4.b = 0;
+    D_80063FA0_h65A4 = 1;
+}
 
 extern u8 D_8006E7D0[];
 s32 func_80022964_p(void) asm("func_80022964");
@@ -107,7 +138,30 @@ void func_80016670(void) {
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", _padInitSioMode);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", func_800169E8);
+typedef struct { u8 p[0x3C]; u8 *w3C; } Pd_h69E8;
+extern s32 D_80063FAC_h69E8 asm("D_80063FAC");
+extern s32 (*D_80063F40_h69E8[])(Pd_h69E8 *) asm("D_80063F40");
+extern void setRC2wait_h69E8(s32) asm("setRC2wait");
+extern s32 func_80016F60_h69E8(void) asm("func_80016F60");
+extern void (*D_80063F68_h69E8)(s32) asm("D_80063F68");
+void func_800169E8(Pd_h69E8 *p) {
+    s32 r = D_80063F40_h69E8[D_80063FAC_h69E8++](p);
+    if (r >= 0) {
+        if (D_80063FAC_h69E8 != 0) {
+            if (D_80063FAC_h69E8 != 3 || *p->w3C != 0x80) {
+                setRC2wait_h69E8(0x3C);
+                if (func_80016F60_h69E8() == 0) {
+                    D_80063F68_h69E8(-3);
+                }
+            }
+        }
+        if (D_80063FAC_h69E8 >= 5) {
+            D_80063FAC_h69E8--;
+        }
+    } else {
+        D_80063F68_h69E8(r);
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/libpad/padmain", func_80016AD8);
 

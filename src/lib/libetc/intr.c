@@ -63,9 +63,47 @@ INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_80027D60);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_80027F30);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_80028078);
+typedef struct { u16 on; u16 in; void (*cb[11])(void); u16 en; u16 mask; u32 dpcr; s32 jb[12]; s32 stack[1024]; } Ie_h8078;
+extern Ie_h8078 D_80069C70_h8078 asm("D_80069C70");
+extern void ResetEntryInt_h8078(void) asm("ResetEntryInt");
+extern volatile u16 *D_8006AD00_h8078 asm("D_8006AD00");
+extern volatile u32 *D_8006AD04_h8078 asm("D_8006AD04");
+extern volatile u16 *D_8006ACFC_h8078 asm("D_8006ACFC");
+extern void func_80022964_h8078(void) asm("func_80022964");
+void *func_80028078(void) {
+    if (D_80069C70_h8078.on == 0) {
+        return 0;
+    }
+    func_80022964_h8078();
+    D_80069C70_h8078.mask = *D_8006AD00_h8078;
+    D_80069C70_h8078.dpcr = *D_8006AD04_h8078;
+    *D_8006ACFC_h8078 = *D_8006AD00_h8078 = 0;
+    *D_8006AD04_h8078 &= 0x77777777;
+    ResetEntryInt_h8078();
+    {
+        Ie_h8078 *p = &D_80069C70_h8078;
+        p->on = 0;
+        return (void *)p;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_80028118);
+typedef struct { u16 on; u16 in; void (*cb[11])(void); u16 en; u16 mask; u32 dpcr; s32 jb[12]; s32 stack[1024]; } Ie_h8118;
+extern Ie_h8118 D_80069C70_h8118 asm("D_80069C70");
+extern s32 HookEntryInt_h8118(s32 *) asm("HookEntryInt");
+extern volatile u16 *D_8006AD00_h8118 asm("D_8006AD00");
+extern volatile u32 *D_8006AD04_h8118 asm("D_8006AD04");
+extern void func_80022974_h8118(void) asm("func_80022974");
+void *func_80028118(void) {
+    if (D_80069C70_h8118.on != 0) {
+        return 0;
+    }
+    HookEntryInt_h8118((s32 *)D_80069C70_h8118.jb);
+    D_80069C70_h8118.on = 1;
+    *D_8006AD00_h8118 = D_80069C70_h8118.mask;
+    *D_8006AD04_h8118 = D_80069C70_h8118.dpcr;
+    func_80022974_h8118();
+    return (void *)&D_80069C70_h8118;
+}
 
 void func_80028190(s32 *p, s32 n) {
     while (--n != -1) {

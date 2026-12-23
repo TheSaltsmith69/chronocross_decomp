@@ -82,7 +82,36 @@ void func_801C5ECC(u8 *eff) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C6004);
+typedef struct { s16 h0, h2, h4, h6, h8, hA, hC, hE, h10; } Pa_h6004;
+typedef struct { s32 w0, w4, w8, wC, w10, w14, w18; u8 p[0x3E0]; } Rg_h6004;
+extern s32 D_801CC9B8_h6004[] asm("D_801CC9B8");
+extern Rg_h6004 D_801C7A08_h6004[] asm("D_801C7A08");
+extern s32 D_801C79F8_h6004 asm("D_801C79F8");
+extern s32 rand_h6004() asm("rand");
+extern void func_801C6E38_h6004(s32) asm("func_801C6E38");
+void func_801C6004(Pa_h6004 *a) {
+    s32 i, t;
+    Pa_h6004 *q;
+    q = a;
+    t = q->h8;
+
+    for (i = 0; i < D_801CC9B8_h6004[t]; i++) {
+        s32 e;
+        s32 n = t * 6 + i;
+        Rg_h6004 *p = &D_801C7A08_h6004[n];
+
+        p->w10 = q->hC;
+        p->w14 = q->hA - rand_h6004() % 20;
+        p->w0 = q->h10;
+        e = q->hE;
+        p->wC = 0;
+        p->w18 = e;
+        if (e != 0) {
+            D_801C79F8_h6004 = q->h4;
+            func_801C6E38_h6004(n);
+        }
+    }
+}
 
 typedef struct { s32 x0; u8 pad[8]; s16 xC; u8 pad2[0xC]; u8 x1A; } O6144_h6144;
 extern O6144_h6144 *D_801C79C4_h6144 asm("D_801C79C4");

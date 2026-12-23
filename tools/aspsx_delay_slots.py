@@ -119,11 +119,55 @@ def drop_unused_frames(lines):
     return res
 
 
+# This cc1 replaces a second load of a constant with a copy of the register that
+# already holds it (`li $2,1` ... `move $3,$2`); the compiler Sony used did not.
+# Copies into $2 and from $16-$23 are left alone: those are real ones
+# (`return i;`, a variable that lives across calls).
+def undo_const_copies(lines):
+    known = {}
+    res = []
+    reorder = True
+    call = False  # the next instruction is the delay slot of a call
+    for line in lines:
+        s = line.strip()
+        p = parse(line)
+        if s.endswith(':') or s.startswith('.ent'):
+            known = {}
+        elif s.startswith('.set'):
+            reorder = reorder if s.split()[1] not in ('reorder', 'noreorder') else s.split()[1] == 'reorder'
+        elif p and not s.startswith(('.', '#')):
+            op, args = p
+            d = dest_reg(op, args)
+            r = regs(args)
+            if op == 'move' and len(r) == 2 and r[1] in known and d != '2' and not 16 <= int(r[1]) <= 23:
+                known[d] = known[r[1]]
+                line = '\tmove\t$%s,$0' % d if known[d] == 'zero' else '\tli\t$%s,%s' % (d, known[d])
+            elif op == 'move' and args.endswith('$0'):
+                known[d] = 'zero'
+            elif op == 'li':
+                known[d] = args.split(',')[1].strip()
+            elif op not in ('jal', 'jalr'):
+                known.pop(d, None)
+            if call or (op in ('jal', 'jalr') and reorder):
+                known = {x: v for x, v in known.items() if 16 <= int(x) <= 23}
+            call = op in ('jal', 'jalr') and not reorder
+        res.append(line)
+    return res
+
+
 src = sys.stdin.read()
 # The SN Systems cc1 (cygnus-2.7.2-970404): for its `lw $31 / addu $sp / j $31`
 # epilogues ASPSX still moves the addu into the slot, with a nop for the load.
-CDK = 'cygnus-2.7.2-970404' in src
+# With -mmips-as the same cc1 writes for ASPSX itself (no split %hi/%lo) and the
+# epilogues are filled as for the plain gcc 2.7.2; its volatile markers are
+# directives there, not comments, so drop them.
+MIPS_AS = '-mmips-as' in src
+CDK = 'cygnus-2.7.2-970404' in src and not MIPS_AS
+if MIPS_AS:
+    src = re.sub(r'(?m)^\t\.set\t(?:no)?volatile\n', '', src)
 lines = expand_sym_loads(drop_unused_frames(src.split('\n')))
+if MIPS_AS:
+    lines = undo_const_copies(lines)
 out = []
 reorder = True
 for line in lines:
@@ -154,7 +198,7 @@ for line in lines:
                 # ASPSX propagates a copy into the branch: `move $2,$4; bgez $2,L`
                 # becomes `bgez $4,L` with the move in the delay slot
                 src = regs(args)[1:] if op == 'move' else []
-                if src and src[0] != d:
+                if src and src[0] != d and (d == '2' or not MIPS_AS):
                     line = re.sub(r'\$%s\b' % d, '$' + src[0], line)
                 else:
                     ok = False
@@ -177,6 +221,10 @@ for line in lines:
         if ok:
             op, args = prev
             moved = out[k]
+            # `lw $2,x` / `#nop` / `sw $2,y` / jump: the load-delay nop stays
+            # when the store moves into the slot
+            if (MIPS_AS and op in ('sw', 'sh', 'sb') and k > 0 and out[k - 1].strip() == '#nop'):
+                out[k - 1] = '\tnop'
             if hazard_nop:
                 out[k] = '\tnop'
                 out += ['\t.set\tnoreorder', '\t.set\tnomacro', line, moved,

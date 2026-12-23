@@ -1860,7 +1860,69 @@ void func_80033B70(Ob_h3B70 *a, s32 *b, s32 *c) {
     *c = m;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_80033D80);
+typedef struct { u32 next : 16, prev : 15, used : 1; s32 w4; void *w8; } Bk_h3D80;
+extern Bk_h3D80 *D_8006B240_h3D80 asm("D_8006B240");
+extern Bk_h3D80 *D_8006B244_h3D80 asm("D_8006B244");
+extern s32 D_8006B24C_h3D80 asm("D_8006B24C");
+extern Bk_h3D80 *const D_1F800008_h3D80 asm("D_1F800008");
+extern void func_8003BD2C_h3D80() asm("func_8003BD2C");
+static __inline__ s32 sz(u32 a, u32 b) { return b - a; }
+void *func_80033D80(s32 n, s32 a) {
+    Bk_h3D80 *p, *q, *r;
+    u32 b;
+    s32 i;
+
+    if (n & 3) {
+        n &= ~3;
+        n += 4;
+    }
+    if (D_8006B240_h3D80 != 0) {
+        p = (Bk_h3D80 *)(D_8006B240_h3D80->next * 4 + (u32)D_1F800008_h3D80);
+    } else {
+        D_8006B240_h3D80 = (Bk_h3D80 *)((s32 *)D_1F800008_h3D80 + 1);
+        p = (Bk_h3D80 *)(D_8006B240_h3D80->next * 4 + (u32)D_1F800008_h3D80);
+    }
+again:
+    for (;;) {
+        i = p->prev;
+        if (i == 0) {
+            if (D_8006B240_h3D80 != 0) {
+                p = D_8006B244_h3D80;
+                D_8006B240_h3D80 = 0;
+                goto again;
+            }
+            return 0;
+        }
+        p = (Bk_h3D80 *)(i * 4 + (u32)D_1F800008_h3D80);
+        if (p->used) {
+            continue;
+        }
+        q = (Bk_h3D80 *)(p->next * 4 + (u32)D_1F800008_h3D80);
+        if (sz((u32)(p + 1), (u32)q) < n) {
+            continue;
+        }
+        D_8006B24C_h3D80++;
+        r = (Bk_h3D80 *)((u8 *)(p->next * 4 + (u32)D_1F800008_h3D80) - (n + 0xC));
+        if (r != p) {
+        if ((u32)r - (u32)p >= 0xC) {
+            r->next = ((u32)q - (u32)D_1F800008_h3D80) >> 2;
+            D_8006B240_h3D80 = p;
+            r->prev = ((u32)p - (u32)D_1F800008_h3D80) >> 2;
+            q->prev = ((u32)r - (u32)D_1F800008_h3D80) >> 2;
+            p->next = ((u32)r - (u32)D_1F800008_h3D80) >> 2;
+            p = r;
+        } else {
+            D_8006B240_h3D80 = 0;
+        }
+        } else {
+            D_8006B240_h3D80 = 0;
+        }
+        p->w4 = a;
+        p->w8 = func_8003BD2C_h3D80;
+        p->used = 1;
+        return p + 1;
+    }
+}
 
 typedef struct Blk80033F20 {
     u32 next : 16;

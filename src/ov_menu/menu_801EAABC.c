@@ -373,7 +373,33 @@ void func_801EE930(void) {
     D_801F44C8_b38 = 0;
 }
 
-INCLUDE_ASM("asm/ov_menu/nonmatchings/menu_801EAABC", func_801EE950);
+extern u8 *D_801F44C4_hE950 asm("D_801F44C4");
+extern u32 D_801F44C8_hE950 asm("D_801F44C8");
+extern u8 D_801F3D20_hE950[] asm("D_801F3D20");
+extern u8 D_801F3D28_hE950[] asm("D_801F3D28");
+s32 func_801EE950(s32 a) {
+    s32 r = 0;
+    s32 sh = 0;
+    s32 n = a;
+    s32 b, k, v, m;
+
+    while (n > 0) {
+        b = D_801F44C8_hE950 & 7;
+        v = (D_801F44C4_hE950[D_801F44C8_hE950 >> 3] >> b) & D_801F3D20_hE950[b];
+        k = 8 - b;
+        n -= k;
+        m = v;
+        if (n < 0) {
+            k += n;
+            m = D_801F3D28_hE950[k];
+            m &= v;
+        }
+        r |= m << sh;
+        D_801F44C8_hE950 += k;
+        sh += k;
+    }
+    return r;
+}
 
 extern u8 *D_801F44C4_hmE9EC asm("D_801F44C4"); extern u32 D_801F44C8_hmE9EC asm("D_801F44C8"); extern u8 D_801F3D28_hmE9EC[] asm("D_801F3D28");
 void func_801EE9EC(s32 v, s32 n) { while (n > 0) { u8 *p = D_801F44C4_hmE9EC; u32 pos = D_801F44C8_hmE9EC; s32 sh = pos & 7; u8 *m = &D_801F3D28_hmE9EC[sh]; s32 k = 8 - sh; p += pos >> 3; n -= k; *p = (*p & *m) | (v << sh); if (n < 0) k += n; v >>= k; D_801F44C8_hmE9EC += k; } }

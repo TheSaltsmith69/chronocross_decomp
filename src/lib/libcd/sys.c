@@ -20,7 +20,24 @@ u8 *CdLastPos(void) {
     return D_80064298;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libcd/sys", CdReset);
+extern void CD_initintr_heset(void) asm("CD_initintr");
+extern s32 CD_init_heset(void) asm("CD_init");
+extern s32 CD_initvol_heset(void) asm("CD_initvol");
+s32 CdReset(s32 mode) {
+    if (mode == 2) {
+        CD_initintr_heset();
+        return 1;
+    }
+    if (CD_init_heset() != 0) {
+        return 0;
+    }
+    if (mode == 1) {
+        if (CD_initvol_heset() != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 void CD_flush(void);
 void CdFlush(void) {

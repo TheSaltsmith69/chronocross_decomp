@@ -76,7 +76,32 @@ s32 PadInfoMode(s32 pad, s32 mode, s32 idx) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadInfoAct);
+extern u8 *(*D_80063F7C_hoAct)(s32) asm("D_80063F7C");
+u8 PadInfoAct(s32 port, s32 act, s32 term) {
+    u8 *p = D_80063F7C_hoAct(port);
+    if (act < 0) {
+        return p[0xE9];
+    }
+    if (act < p[0xE9]) {
+        u8 *q = *(u8 **)(p + 4) + act * 5;
+        switch (term) {
+        case 1:
+            return q[0];
+        case 2:
+            return q[1];
+        case 3:
+            return q[2];
+        case 4:
+            return q[3];
+        case 5:
+            return q[4];
+        }
+    }
+    return 0;
+}
+
+/* the object's .rodata is padded to 16 bytes after the jump table */
+__asm__(".section .rodata\n\t.word 0, 0, 0\n\t.text");
 
 extern u8 *(*D_80063F7C)();
 
@@ -102,9 +127,17 @@ u8 PadInfoComb(s32 arg0, s32 arg1, s32 arg2) {
     return 0U;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetActAlign);
+extern void *(*D_80063F7C_hlign)(s32) asm("D_80063F7C");
+extern s32 _padSetActAlign_hlign(void *, u8 *) asm("_padSetActAlign");
+s32 PadSetActAlign(s32 port, u8 *data) {
+    return _padSetActAlign_hlign(D_80063F7C_hlign(port), data);
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padentry", PadSetMainMode);
+extern void *(*D_80063F7C_hMode)(s32) asm("D_80063F7C");
+extern s32 _padSetMainMode_hMode(void *, u8, u8) asm("_padSetMainMode");
+s32 PadSetMainMode(s32 port, s32 offs, s32 lock) {
+    return _padSetMainMode_hMode(D_80063F7C_hMode(port), offs, lock);
+}
 
 s32 _padSetAct(u8 *, s32, s32);
 

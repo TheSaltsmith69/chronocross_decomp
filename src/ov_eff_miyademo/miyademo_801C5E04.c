@@ -200,7 +200,75 @@ void func_801C6554(u8 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", func_801C65BC);
+extern s32 D_801C69C8_h65BC[] asm("D_801C69C8");
+extern u8 D_8006B43E_h65BC asm("D_8006B43E");
+extern u8 D_8006B394_h65BC asm("D_8006B394");
+extern u8 *D_801C6A40_h65BC asm("D_801C6A40");
+extern s32 DrawSync_h65BC(s32) asm("DrawSync");
+extern s32 VSync_h65BC(s32) asm("VSync");
+extern s32 D_801C6A50_h65BC asm("D_801C6A50");
+extern s32 D_801C6A54_h65BC asm("D_801C6A54");
+extern s32 D_801C6A48_h65BC[2] asm("D_801C6A48");
+extern s32 D_801C6A60_h65BC[2] asm("D_801C6A60");
+extern s32 D_801C6A58_h65BC asm("D_801C6A58");
+extern s32 D_801C6A5C_h65BC asm("D_801C6A5C");
+extern u8 D_801C6A68_h65BC asm("D_801C6A68");
+extern u8 volatile D_8006B440_h65BC asm("D_8006B440");
+extern s32 D_8007EE28_h65BC asm("D_8007EE28");
+extern s32 volatile D_8007EE1C_h65BC asm("D_8007EE1C");
+extern void func_8003CC2C_h65BC(s32) asm("func_8003CC2C");
+extern u8 *D_8007EE20_h65BC[2] asm("D_8007EE20");
+extern s32 D_8007EE30_h65BC[2] asm("D_8007EE30");
+extern u8 *D_8007EE38_h65BC asm("D_8007EE38");
+extern u8 *D_1F800014_h65BC asm("D_1F800014");
+extern u8 *D_1F80000C_h65BC asm("D_1F80000C");
+extern void func_80029C68_h65BC(void *) asm("func_80029C68");
+extern void func_8002E5B8_h65BC() asm("func_8002E5B8");
+extern void func_8002B41C_h65BC() asm("func_8002B41C");
+extern s32 rand_h65BC() asm("rand");
+extern s32 D_801C6A70_h65BC asm("D_801C6A70");
+extern s32 func_8003D9E0_h65BC() asm("func_8003D9E0");
+extern u8 *func_8003D8F4_h65BC(s32, s32, s32) asm("func_8003D8F4");
+extern s32 D_801C6A6C_h65BC asm("D_801C6A6C");
+extern s32 D_8006B3FC_h65BC asm("D_8006B3FC");
+void func_801C65BC(void) {
+    s32 n, f, q;
+    u8 b;
+    s32 unused[2];
+
+    func_80029C68_h65BC(D_801C69C8_h65BC);
+    func_8002E5B8_h65BC();
+    func_8002B41C_h65BC();
+    D_8006B43E_h65BC = 0;
+    D_801C6A70_h65BC = rand_h65BC();
+    D_8006B394_h65BC = 1;
+    n = func_8003D9E0_h65BC() & ~7;
+    D_801C6A40_h65BC = func_8003D8F4_h65BC(n, 1, 1);
+    DrawSync_h65BC(0);
+    VSync_h65BC(0);
+    n >>= 1;
+    b = D_8006B440_h65BC;
+    D_8006B440_h65BC = 0;
+    f = D_8007EE1C_h65BC;
+    q = D_8007EE28_h65BC;
+    D_8007EE1C_h65BC = n;
+    D_801C6A50_h65BC = (s32)D_1F800014_h65BC;
+    D_801C6A54_h65BC = (s32)D_1F80000C_h65BC;
+    D_801C6A48_h65BC[0] = (s32)D_8007EE20_h65BC[0];
+    D_801C6A48_h65BC[1] = (s32)D_8007EE20_h65BC[1];
+    D_801C6A60_h65BC[0] = D_8007EE30_h65BC[0];
+    D_801C6A60_h65BC[1] = D_8007EE30_h65BC[1];
+    D_801C6A58_h65BC = (s32)D_8007EE38_h65BC;
+    D_801C6A5C_h65BC = f;
+    D_801C6A68_h65BC = b;
+    D_801C6A6C_h65BC = q;
+    D_8007EE20_h65BC[0] = D_801C6A40_h65BC;
+    D_8007EE20_h65BC[1] = D_801C6A40_h65BC + n;
+    D_1F800014_h65BC = D_801C6A40_h65BC;
+    D_8007EE38_h65BC = D_801C6A40_h65BC;
+    D_1F80000C_h65BC = D_801C6A40_h65BC + n - D_8006B3FC_h65BC - 0x800;
+    func_8003CC2C_h65BC(q);
+}
 
 s32 func_8002A040_b175(s32) asm("func_8002A040");
 s32 func_8002B434_b175(s32) asm("func_8002B434");
