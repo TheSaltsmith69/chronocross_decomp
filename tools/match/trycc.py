@@ -127,7 +127,11 @@ try:
                     matched[name] = chosen[name]
                     print(f"[v{k}] {name}: OK")
                     continue
-                if g is None:
+                if g is None:       # renamed, or static and dropped: nothing to compare, so not a result
+                    new = sorted(f for f in got if f not in refs[u])
+                    print(f"[v{k}] {name}: COMPILE FAILED\nerror: the compiled code has no function named {bare(name)}"
+                          + (f" (it defines {', '.join(new)} instead)" if new else "")
+                          + f"; the C function must be called exactly {bare(name)} and not be static")
                     continue
                 lines = []
                 nd = 0

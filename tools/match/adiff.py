@@ -30,4 +30,9 @@ for tag, i1, i2, j1, j2 in sm.get_opcodes():
         print('  -', ours[k])
     for k in range(j1, j2):
         print('  +', orig[k])
-print('blocks:', n, 'ratio', round(sm.ratio(), 4))
+if not ours and not orig and not any(re.match(r'\[v\d+\] \S+: OK$', l) for l in lines):
+    # two empty listings compare as equal: a compile failure or a missing function is not a 1.0
+    print('nothing to compare: the candidate did not compile or does not define the function')
+    print('blocks: 0 ratio 0.0')
+else:
+    print('blocks:', n, 'ratio', round(sm.ratio(), 4))
