@@ -713,7 +713,266 @@ void func_800314D4(E314D4 *list, L314D4 **outA, L314D4 **outB, L314D4 **outC, s3
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_800318BC);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_80031AC0);
+typedef struct { s16 x, y, z, w; } Sv_h1AC0;
+typedef struct { s32 x, y, z, w; } Vc_h1AC0;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h1AC0;
+typedef struct { u8 p[0x84]; s32 w84; u8 p1[0x1C]; s16 hA4; u16 hA6; } Ob_h1AC0;
+typedef struct { s32 w0, w4; u32 w8; } Nd_h1AC0;
+typedef struct { s16 h0, h2, h4, h6, h8, hA; s32 wC, w10, w14, w18; Nd_h1AC0 *w1C; } Ev_h1AC0;
+typedef struct { Ob_h1AC0 *o; s16 h4, h6, h8; u8 p[0xA]; u8 b14; } Hd_h1AC0;
+extern void func_80026404_h1AC0(Mt_h1AC0 *, Vc_h1AC0 *) asm("func_80026404");
+extern void RotMatrix_h1AC0(Sv_h1AC0 *, Mt_h1AC0 *) asm("RotMatrix");
+extern Hd_h1AC0 *func_8003099C_h1AC0(s32) asm("func_8003099C");
+extern Hd_h1AC0 *func_800309D0_h1AC0(s32) asm("func_800309D0");
+extern Hd_h1AC0 *func_80030934_h1AC0(s32) asm("func_80030934");
+extern void func_800324F0_h1AC0(Ob_h1AC0 *, s32, Sv_h1AC0 *, Mt_h1AC0 *) asm("func_800324F0");
+extern Ob_h1AC0 *func_80041F6C_h1AC0(Nd_h1AC0 *) asm("func_80041F6C");
+extern s32 func_80027684_h1AC0(s32, s32) asm("func_80027684");
+extern void func_8002B070_h1AC0(Sv_h1AC0 *, s32, Sv_h1AC0 *, Sv_h1AC0 *, Sv_h1AC0 *) asm("func_8002B070");
+extern Mt_h1AC0 D_8007ED28_h1AC0 asm("D_8007ED28");
+extern Sv_h1AC0 D_8007EC28_h1AC0[] asm("D_8007EC28");
+#define ROT(r_, m_, x_, y_, z_) { Sv_h1AC0 *p_ = r_; Mt_h1AC0 *q_ = m_; (r_)->x = x_; (r_)->y = y_; (r_)->z = z_; RotMatrix_h1AC0(p_, q_); }
+extern Ob_h1AC0 *func_80031AC0_h1AC0(Mt_h1AC0 *m, s32 what, s32 n) asm("func_80031AC0");
+Ob_h1AC0 *func_80031AC0_h1AC0(Mt_h1AC0 *m, s32 what, s32 n) {
+    Vc_h1AC0 v;
+    Sv_h1AC0 r, c;
+    Ob_h1AC0 *ret = 0;
+    Ob_h1AC0 *o;
+    Hd_h1AC0 *q;
+    s32 i, sum;
+
+    c.x = 0;
+    c.y = 0;
+    c.z = 0;
+    switch (what) {
+    case 7:
+    case 0x18:
+    zero:
+        v.x = 0;
+        v.y = 0;
+        v.z = 0;
+        func_80026404_h1AC0(m, &v);
+        ROT(&r, m, 0, 0, 0)
+        break;
+    case 0x19:
+        o = func_8003099C_h1AC0(0)->o;
+        goto side;
+    case 0x1A:
+        o = func_800309D0_h1AC0(0)->o;
+    side:
+        if (o->w84 > 0) {
+            v.x = 0x800;
+            v.y = 0;
+            v.z = 0;
+            func_80026404_h1AC0(m, &v);
+            ROT(&r, m, 0, 0, 0)
+        } else {
+            v.x = -0x800;
+            v.y = 0;
+            v.z = 0;
+            func_80026404_h1AC0(m, &v);
+            ROT(&r, m, 0, 0x800, 0)
+        }
+        break;
+    case 0xE:
+    case 0xF:
+    case 0x10:
+    case 0x11:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+        q = func_800309D0_h1AC0(what - 0xD);
+        if (q == 0) {
+            goto zero;
+        }
+        o = q->o;
+        func_800324F0_h1AC0(o, n, &c, m);
+        ROT(&r, m, 0, o->hA6, 0)
+        ret = o;
+        break;
+    case 0xA:
+    case 0xB:
+        q = func_8003099C_h1AC0(what - 9);
+        if (q == 0) {
+            goto zero;
+        }
+        o = q->o;
+        func_800324F0_h1AC0(o, n, &c, m);
+        ROT(&r, m, 0, o->hA6, 0)
+        ret = o;
+        break;
+    case 1:
+    case 9:
+        q = func_8003099C_h1AC0(0);
+        if (q == 0) {
+            goto zero;
+        }
+        o = q->o;
+        func_800324F0_h1AC0(o, n, &c, m);
+        ROT(&r, m, 0, o->hA6, 0)
+        ret = o;
+        break;
+    case 2:
+    case 0xD:
+        q = func_800309D0_h1AC0(0);
+        if (q == 0) {
+            goto zero;
+        }
+        o = q->o;
+        func_800324F0_h1AC0(o, n, &c, m);
+        ROT(&r, m, 0, o->hA6, 0)
+        ret = o;
+        break;
+    case 8:
+        q = func_8003099C_h1AC0(-1);
+    target:
+        if (q == 0) {
+            goto zero;
+        }
+        if (!(q->b14 >> 7)) {
+            o = q->o;
+            if (o != 0) {
+                func_800324F0_h1AC0(o, n, &c, m);
+                ROT(&r, m, 0, o->hA6, 0)
+                ret = o;
+            }
+        } else {
+            Ev_h1AC0 *e = (Ev_h1AC0 *)q->o;
+
+            if ((e->w1C->w8 & 0x3F) == 0x14) {
+                func_800324F0_h1AC0(func_80041F6C_h1AC0(e->w1C), n, &c, m);
+                ROT(&r, m, 0, o->hA6, 0)
+                ret = o;
+            } else {
+                ROT(&r, m, 0, -func_80027684_h1AC0(e->w18 >> 4, e->w10 >> 4), 0)
+                m->t[0] = e->h2;
+                m->t[1] = e->h6;
+                m->t[2] = e->hA;
+            }
+        }
+        break;
+    case 0xC:
+        q = func_800309D0_h1AC0(-1);
+        goto target;
+    case 5: {
+        Sv_h1AC0 mx, mn;
+
+        i = 0;
+        while ((q = func_80030934_h1AC0(i)) != 0) {
+            func_800324F0_h1AC0(q->o, n, &D_8007EC28_h1AC0[i], &D_8007ED28_h1AC0);
+            i++;
+        }
+        if (i == 0) {
+            goto zero;
+        }
+        func_8002B070_h1AC0(D_8007EC28_h1AC0, i, &c, &mx, &mn);
+        v.x = c.x;
+        v.y = c.y;
+        v.z = c.z;
+        func_80026404_h1AC0(m, &v);
+        ROT(D_8007EC28_h1AC0, m, 0, 0, 0)
+        break;
+    }
+    case 3: {
+        Sv_h1AC0 mx, mn;
+
+        sum = 0;
+        i = 0;
+        while ((q = func_8003099C_h1AC0(i)) != 0) {
+            o = q->o;
+            sum += o->hA6 & 0xFFF;
+            func_800324F0_h1AC0(o, n, &D_8007EC28_h1AC0[i], &D_8007ED28_h1AC0);
+            i++;
+        }
+        if (i == 0) {
+            goto zero;
+        }
+        sum /= i;
+        func_8002B070_h1AC0(D_8007EC28_h1AC0, i, &c, &mx, &mn);
+        v.x = c.x;
+        v.y = c.y;
+        v.z = c.z;
+        func_80026404_h1AC0(m, &v);
+        ROT(D_8007EC28_h1AC0, m, 0, sum, 0)
+        break;
+    }
+    case 4: {
+        Sv_h1AC0 mx, mn;
+
+        sum = 0;
+        i = 0;
+        while ((q = func_800309D0_h1AC0(i)) != 0) {
+            o = q->o;
+            sum += o->hA6 & 0xFFF;
+            func_800324F0_h1AC0(o, n, &D_8007EC28_h1AC0[i], &D_8007ED28_h1AC0);
+            i++;
+        }
+        if (i == 0) {
+            goto zero;
+        }
+        sum /= i;
+        func_8002B070_h1AC0(D_8007EC28_h1AC0, i, &c, &mx, &mn);
+        v.x = c.x;
+        v.y = c.y;
+        v.z = c.z;
+        func_80026404_h1AC0(m, &v);
+        ROT(D_8007EC28_h1AC0, m, 0, sum, 0)
+        break;
+    }
+    case 0x16: {
+        Sv_h1AC0 mx, mn;
+
+        sum = 0;
+        i = 0;
+        while ((q = func_800309D0_h1AC0(i)) != 0) {
+            o = q->o;
+            sum += o->hA6 & 0xFFF;
+            func_800324F0_h1AC0(o, n, &D_8007EC28_h1AC0[i], &D_8007ED28_h1AC0);
+            i++;
+        }
+        if (i == 0) {
+            goto zero;
+        }
+        sum /= i;
+        func_8002B070_h1AC0(D_8007EC28_h1AC0, i, &c, &mx, &mn);
+        c.y = 0;
+        v.x = c.x;
+        v.y = c.y;
+        v.z = c.z;
+        func_80026404_h1AC0(m, &v);
+        ROT(D_8007EC28_h1AC0, m, 0, sum, 0)
+        break;
+    }
+    case 0x17: {
+        Sv_h1AC0 mx, mn;
+
+        sum = 0;
+        i = 0;
+        while ((q = func_800309D0_h1AC0(i)) != 0) {
+            o = q->o;
+            sum += o->hA6 & 0xFFF;
+            D_8007EC28_h1AC0[i].x = q->h4;
+            D_8007EC28_h1AC0[i].y = q->h6;
+            D_8007EC28_h1AC0[i].z = q->h8;
+            i++;
+        }
+        if (i == 0) {
+            goto zero;
+        }
+        sum /= i;
+        func_8002B070_h1AC0(D_8007EC28_h1AC0, i, &c, &mx, &mn);
+        c.y = 0;
+        v.x = c.x;
+        v.y = c.y;
+        v.z = c.z;
+        func_80026404_h1AC0(m, &v);
+        ROT(D_8007EC28_h1AC0, m, 0, sum, 0)
+        break;
+    }
+    }
+    return ret;
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SV800321B8;
 typedef struct { s32 vx, vy, vz, pad; } V800321B8;

@@ -260,3 +260,40 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Stack switches in inline asm: one `__asm__` per instruction, with `"memory"` on the last ones (func_801DD30C@ov_menu).
 - A string that is in the function's own `.rodata` in the asm file must be a literal in the C. An `extern` matches in
   the tester and then fails to link (func_801DD30C).
+
+## Round 13
+
+- **Do two halves of a function use different registers for the same thing? They are different variables.** Block-local
+  copies in the first half (`Cb *r, *p; Sb *q;`) and function-level ones in the second fixed all of the second half at
+  once (func_800CFA98@ov_battle). An `if (a) { ...; return; }` leaves a second `jr ra` in the middle.
+- **The reverse: a register that is the counter everywhere is one shared `i`**, also where it holds an index
+  (`i = D.bEC;` in func_800D1E88@ov_battle).
+- **Close calls in register order: read the numbers, do not guess.** gcc allocates by
+  `floor(log2(refs)) * refs / live length`, and refs count more inside loops. Wrapping a loop body in a
+  `do { } while (0)` macro raises the refs of everything in it without adding code; that turned 24 different
+  instructions into 0 (func_801F1188@ov_menu).
+- An extra `andi x,0xff` on one branch: `(u8)j` of an `s32` that can hold more than a byte. gcc drops the mask when every
+  value stored in `j` is known to fit.
+- A clearing loop with its own pointer: `for (i = 6, z = (u8 *)&D + i; i >= 0; i--, z--) z[0x8F] = 0;` gives
+  `addu v0,v0,a0; sb zero,143(v0)`.
+- `v = 999; if (x < 1000) v = x; x = v;` (a temporary) and `x = x < 1000 ? x : 999;` give different clamps. A colour chosen
+  by a condition: `col = a < b ? X : Y;` against a default plus `if` (func_801D6F90@ov_menu).
+- gcc shares equal string literals within a file. If a later function has its own copy in the original, give it
+  `static const char str_X[] = "...";` (func_801D9700@ov_menu). It is a sign of an original file boundary.
+- Range test: `a > 0x400 && a <= 0xC00` keeps `sltiu s2,v0`.
+- Write the struct pointer expression out in full instead of keeping a local (func_800C7D18@ov_field).
+- `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (func_800AB694@ov_field); `(D + 1)->s = D->s` against
+  `D[1].s = D[0].s` makes the copy use the array base (func_801EE254@ov_monmenu).
+- A signed and an unsigned load of the same halfword are not shared; compute into a temporary after the store
+  (func_800536A4@game).
+- A constant that is loaded before the loop counter: put it in a variable before the loop (`n = 0xFFFF;`).
+- A store or load through a plain pointer (`*(u16 *)((u8 *)p + 0xA6)`) keeps its order against scalar globals
+  (func_800B7898@ov_battle).
+- `m = x & MASK; f = m == 0;` with `m` reused stops the `srl/xori` form (func_800D0BD8@ov_battle).
+- `if (f(0)) g(1); else g(0);` for a call that looks merged; `goto` into a shared tail; one variable per `case`
+  (func_801E9D38@ov_menu).
+- Setter macros through a pointer (`SRECT(p, ...)`) give `s1 = s2 + 0x14` bases; `(P->arr + j)->f` and `P->arr[j].f` differ
+  in the operand order of the add; `u = v = 0` stores `v` first (func_801EE254).
+- `n = i * sizeof(T); p = (T *)(n + (s32)base);` fixes the operand order of the address add (func_800D8378@ov_field).
+- Effects made of nearly equal cases: write every case out in full. gcc merges the tails by itself
+  (func_801C7984@ov_eff_ripple). A case without `break` keeps its own copy.

@@ -674,7 +674,185 @@ s32 func_80053430(Vc_h3430 *v, u32 m, s32 n) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_800536A4);
+typedef void (*Fn)();
+typedef struct { s32 w0, w4, w8, wC; } Dt_h36A4;
+typedef struct { u32 w0, w4, w8, wC; } Kx_h36A4;
+typedef struct { u8 p[0x10]; u32 w10, w14, w18, w1C; } Sg_h36A4;
+typedef struct {
+    u8 *p0; u8 p1[0x18]; s32 w1C, w20; u8 p2[8]; s32 w2C, w30; u32 w34; u8 p3[0x24]; s32 w5C, w60, w64; u32 w68; u8 p4[4]; s32 w70, w74;
+    u16 h78, h7A, h7C, h7E; u8 p5[4]; u16 h84; u8 p6[0x16]; u16 h9C, h9E; u8 p7[6]; u16 hA6, hA8, hAA, hAC, hAE, hB0, hB2, hB4, hB6, hB8, hBA, hBC, hBE;
+    u16 hC0, hC2, hC4, hC6, hC8, hCA, hCC; u8 p8[0x18]; u16 hE6, hE8; s16 hEA; u8 p9[0xA]; s16 hF6, hF8, hFA, hFC, hFE; u16 h100, h102; u8 pA[4]; u32 w108, w10C;
+} Ch_h36A4;
+extern Fn D_8006CD9C_h36A4[] asm("D_8006CD9C");
+extern Fn D_8006CC1C_h36A4[] asm("D_8006CC1C");
+extern Kx_h36A4 D_8008BEB0_h36A4 asm("D_8008BEB0");
+extern Sg_h36A4 *D_8008BE50_h36A4 asm("D_8008BE50");
+extern u16 D_8006B5BC_h36A4[] asm("D_8006B5BC");
+extern Dt_h36A4 D_8008ADD0_h36A4[] asm("D_8008ADD0");
+extern u8 D_8006B608_h36A4[] asm("D_8006B608");
+extern s32 D_8008E38C_h36A4 asm("D_8008E38C");
+extern s32 D_8006C10C_h36A4[] asm("D_8006C10C");
+extern s32 func_80052E64_h36A4(Ch_h36A4 *) asm("func_80052E64");
+extern s32 func_80053430_h36A4(Ch_h36A4 *, u32, u32) asm("func_80053430");
+extern void func_80053078_h36A4(Ch_h36A4 *, u32) asm("func_80053078");
+extern s32 func_800532A0_h36A4(Dt_h36A4 *, s32, s32, u32 *) asm("func_800532A0");
+void func_800536A4(Ch_h36A4 *ch, u32 mask) {
+    u32 op, f;
+    u32 tmp;
+    u32 r;
+
+    do {
+        op = *ch->p0++;
+        if (op >= 0xA0) {
+            if (op == 0xFE) {
+                r = *ch->p0++;
+                D_8006CD9C_h36A4[r](ch, mask);
+            } else if (op - 0xF0 < 0xE) {
+                op = (op - 0xF0) * 11;
+                ch->h7A = *ch->p0++;
+            } else {
+                if (op == 0xFF) {
+                    op = 0xA0;
+                } else if (op == 0xCA && (ch->w34 & 0x200000)) {
+                    op = 0xA0;
+                    D_8008BEB0_h36A4.wC |= mask;
+                }
+                D_8006CC1C_h36A4[op - 0xA0](ch, mask);
+            }
+        }
+        ch->h84++;
+    } while (op > 0xA0);
+    if (op == 0xA0) {
+        if (ch->h78 == 0) {
+            D_8008BE50_h36A4->w1C |= mask;
+        }
+        return;
+    }
+    r = func_80052E64_h36A4(ch) & 0xFF;
+    if (ch->hEA != 0) {
+        ch->h7A = ch->h7C = ch->hEA;
+    }
+    if (ch->h7A != 0) {
+        if (r >= 0x8F || (r < 0x84 && !(ch->hB0 & 5))) {
+            ch->h7C -= 2;
+        }
+    } else {
+        u16 v;
+
+        v = ch->h7A = D_8006B5BC_h36A4[op % 11];
+        if (!((r - 0x84) < 0xB) && !(ch->hB0 & 5)) {
+            v -= 2;
+        }
+        ch->h7C = v;
+    }
+    if (ch->h78 == 0 && (ch->w34 & 0x40)) {
+        ch->h7C = ch->h7A;
+    }
+    ch->hE8 = ch->h7A;
+    ch->w10C |= 0x4000;
+    if (op >= 0x8F) {
+        if (ch->h78 == 0) {
+            D_8008BE50_h36A4->w14 &= ~mask;
+            if (ch->w108 < 0x18) {
+                D_8008BE50_h36A4->w1C |= mask;
+            }
+        }
+        ch->hAE = 0;
+        ch->h100 = 0;
+        ch->h102 = 0;
+        ch->hB0 &= 0xFFFD;
+        return;
+    }
+    if (op < 0x84) {
+        op = op / 11;
+        op += ch->hA8 * 12;
+        if (ch->w34 & 8) {
+            r = func_80053430_h36A4(ch, mask, op);
+        } else {
+            if (!(ch->hB0 & 2)) {
+                if (ch->h78 == 0) {
+                    if (ch->w34 & 0x1000) {
+                        func_80053078_h36A4(ch, op);
+                    }
+                    D_8008BE50_h36A4->w10 |= mask;
+                    if ((D_8008BE50_h36A4->w14 & mask) && ch->w108 < 0x18) {
+                        D_8008BE50_h36A4->w1C |= mask;
+                    }
+                    if (ch->h9E != 0) {
+                        ch->h9C = ch->h9E;
+                        ch->w5C = ch->w70;
+                        ch->w60 = ch->w74;
+                    }
+                } else {
+                    D_8008BEB0_h36A4.w4 |= mask;
+                }
+                ch->hA6 = 0;
+            }
+            if (ch->hAE != 0 && ch->hAC != 0) {
+                ch->hAA = ch->hAE;
+                ch->hFC = ch->hF6 + op - ch->hAC - ch->hFE;
+                ch->hFA = ch->hAC - (ch->hF6 - ch->hFE);
+                op = ch->hAC + ch->hFE;
+            } else {
+                ch->hFA = op;
+                op += ch->hF6;
+            }
+            r = func_800532A0_h36A4(&D_8008ADD0_h36A4[ch->h7E], op, ch->hF8, &ch->w68);
+            if (ch->hE6 != 0) {
+                tmp = (r * ch->hE6) >> 8;
+                tmp *= D_8006B608_h36A4[D_8008E38C_h36A4];
+                if (D_8006B608_h36A4[D_8008E38C_h36A4] & 0x80) {
+                    tmp >>= 9;
+                    r -= tmp;
+                } else {
+                    tmp >>= 7;
+                    r += tmp;
+                }
+            }
+        }
+        ch->w2C = r;
+        if (ch->h78 == 0) {
+            D_8008BE50_h36A4->w14 |= mask;
+        } else {
+            D_8008BEB0_h36A4.w8 |= mask;
+        }
+        ch->w10C |= 0x13;
+        op = ch->w34;
+        if (op & 1) {
+            u32 v = (ch->hBE & 0x7F00) >> 8;
+
+            if (!(ch->hBE & 0x8000)) {
+                v = (v * ((r * 15) >> 8)) >> 7;
+            } else {
+                v = (v * r) >> 7;
+            }
+            ch->hBC = v;
+            if (!(ch->hB0 & 2)) {
+                ch->w1C = D_8006C10C_h36A4[ch->hBA];
+                ch->hB4 = ch->hB2;
+                ch->hB8 = 1;
+            }
+        }
+        if ((op & 2) && !(ch->hB0 & 2)) {
+            ch->w20 = D_8006C10C_h36A4[ch->hCC];
+            ch->hC6 = ch->hC4;
+            ch->hCA = 1;
+        }
+        ch->h100 = 0;
+        ch->h102 = 0;
+        ch->w30 = 0;
+    }
+    ch->hB0 = (ch->hB0 & 0xFFFD) | ((ch->hB0 & 1) << 1);
+    if (ch->hFC != 0) {
+        ch->hFA += ch->hFC;
+        r = func_800532A0_h36A4(&D_8008ADD0_h36A4[ch->h7E], ch->hFA + ch->hF6, ch->hF8, &tmp) << 16;
+        ch->hA6 = ch->hAA;
+        ch->w64 = (s32)(r - ((ch->w2C << 16) + ch->w30)) / ch->hA6;
+        ch->hFC = 0;
+    }
+    ch->hAC = ch->hFA;
+    ch->hFE = ch->hF6;
+}
 
 s32 func_80053DDC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 mask = (1 << arg3) - 1;
