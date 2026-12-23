@@ -1,6 +1,149 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_8002FE30);
+typedef char *va_hFE30;
+#define VA_ARG_hFE30(ap, T) (ap += 4, *(T *)(ap - 4))
+extern u32 D_8007EC1C_hFE30 asm("D_8007EC1C");
+extern char D_8007EB18_hFE30[] asm("D_8007EB18");
+extern char D_8006AED4_hFE30[] asm("D_8006AED4");
+extern s32 atoi_hFE30(char *) asm("atoi");
+extern char *strcpy(char *, const char *);
+extern char *strcat(char *, const char *);
+extern u32 strlen(const char *);
+extern void func_80029AA4_hFE30(s32, char *, s32, s32, s32) asm("func_80029AA4");
+extern void func_800301CC_hFE30(char *) asm("func_800301CC");
+/* Debug printf: %d %x %s %b (TRUE!/FALSE) %B (ON!/OFF) %c (text colour), with a width and a leading 0. */
+void func_8002FE30(char *fmt, ...) {
+    char buf[0x80];
+    char out[0x80];
+    va_hFE30 ap;
+    char *p;
+    char *dst;
+    char *q;
+    char *s;
+    char *t;
+    u8 zero;
+    u8 width;
+    u8 c;
+    u8 ch;
+    s32 n;
+    s32 i;
+    s32 v;
+
+    zero = 0;
+    D_8007EC1C_hFE30 = 0x80808080;
+    ap = (char *)&fmt + 4;
+    p = fmt;
+    dst = D_8007EB18_hFE30;
+    while ((c = *p) != 0) {
+        if (c == '%') {
+            t = buf;
+            p++;
+            if (*p == '0') {
+                zero = 1;
+                p++;
+            }
+            for (c = *p; (u32)(c - '0') < 10; c = *p, t++) {
+                p++;
+                *t = c;
+            }
+            p++;
+            p--;
+            ch = *p;
+            *t = 0;
+            width = atoi_hFE30(buf);
+            strcpy(out, "");
+            p++;
+            switch (ch) {
+            case 'C':
+                do { /* FAKE: only steers register allocation */
+                    v = VA_ARG_hFE30(ap, s32);
+                } while (0);
+                D_8007EC1C_hFE30 = v;
+                break;
+            case 'c':
+                v = VA_ARG_hFE30(ap, s32);
+                D_8007EC1C_hFE30 = v;
+                break;
+            case 'B':
+                v = VA_ARG_hFE30(ap, s32);
+                if (v) {
+                    strcpy(out, "ON!");
+                } else {
+                    strcpy(out, "OFF");
+                }
+                break;
+            case 'b':
+                v = VA_ARG_hFE30(ap, s32);
+                if (v) {
+                    strcpy(out, "TRUE!");
+                } else {
+                    strcpy(out, "FALSE");
+                }
+                break;
+            case 'S':
+            case 's':
+                strcpy(out, VA_ARG_hFE30(ap, char *));
+                break;
+            case 'X':
+            case 'x':
+                v = VA_ARG_hFE30(ap, s32);
+                n = 0;
+                q = out;
+                for (i = 0; i != 8; i++) {
+                    if ((u32)v >> 28) goto digits;
+                    v <<= 4;
+                }
+                n++;
+                q[0] = '0';
+                q[1] = 0;
+                goto pad;
+digits:
+                for (; i != 8; i++) {
+                    n++;
+                    *q++ = D_8006AED4_hFE30[(u32)v >> 28];
+                    v <<= 4;
+                }
+                *q = 0;
+pad:
+                buf[0] = 0;
+                q = buf;
+                for (; n < width; n++) {
+                    if (zero) *q++ = '0'; else *q++ = ' ';
+                }
+                *q = 0;
+                strcat(buf, out);
+                strcpy(out, buf);
+                break;
+            case 'D':
+            case 'd':
+                v = VA_ARG_hFE30(ap, s32);
+                func_80029AA4_hFE30(v, buf, 8, 0, '0');
+                s = buf + 1;
+                v = buf[0];
+                q = out;
+                while (v < width) {
+                    *q++ = ' ';
+                    v++;
+                }
+                for (v = 0; v != buf[0]; v++) *q++ = *s++;
+                *q = 0;
+                break;
+            default:
+                strcpy(buf, out);
+                break;
+            }
+            *dst = 0;
+            strcat(dst, out);
+            dst += strlen(out);
+        } else {
+            *dst = c;
+            p++;
+            dst++;
+        }
+    }
+    *dst = 0;
+    func_800301CC_hFE30(D_8007EB18_hFE30);
+}
 
 typedef struct { u32 tag; u8 r, g, b, code; s16 x, y; union { struct { u8 u, v; u16 clut; } t; struct { s16 w, h; } s; } k; } Sp_h01CC;
 typedef struct { s16 x, y, w, h; } Rc_h01CC;
@@ -426,7 +569,6 @@ void func_80030AA0(void) {
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_80062D98);
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_80062E40);
 

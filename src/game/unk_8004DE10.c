@@ -553,7 +553,98 @@ void func_8004ED48(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8004DE10", func_8004ED9C);
+typedef struct { s32 w0; s32 w4; s32 w8; s32 wC; s32 w10; s32 w14; s32 w18; s32 pad1C[0x17]; s16 h78; u16 h7A; u16 h7C; s16 h7E; s32 pad80[0x22]; s32 w108; s32 w10C; s32 pad110[5]; } Ch_hED9C;
+typedef struct { s32 w0, w4, w8, wC, w10, w14, w18, w1C, w20, w24, w28, w2C, w30, w34, w38; } Cur_hED9C;
+typedef struct { s32 w0, w4, w8, wC; } W4_hED9C;
+extern W4_hED9C *D_8008ABF8_hED9C asm("D_8008ABF8");
+extern s32 D_8008ABF4_hED9C asm("D_8008ABF4");
+extern Cur_hED9C *D_8008BE50_hED9C asm("D_8008BE50");
+extern u8 D_8008AD48_hED9C[] asm("D_8008AD48");
+extern u8 D_8008BF08_hED9C[] asm("D_8008BF08");
+extern Ch_hED9C D_80087980_hED9C[] asm("D_80087980");
+extern u8 D_8006B5D4_hED9C[] asm("D_8006B5D4");
+extern W4_hED9C D_8008E398_hED9C asm("D_8008E398");
+extern W4_hED9C D_8008BEB0_hED9C asm("D_8008BEB0");
+extern struct { s16 v; } D_8008ADB6_hED9C asm("D_8008ADB6");
+extern struct { s32 v; } D_8008E3B4_hED9C asm("D_8008E3B4");
+extern s32 D_8008E404_hED9C asm("D_8008E404");
+extern void func_80051F44_hED9C(void *, void *, u32) asm("func_80051F44");
+extern void func_80051FC4_hED9C(void *, void *, u32) asm("func_80051FC4");
+extern void func_8004DE10_hED9C(s32, Ch_hED9C *) asm("func_8004DE10");
+extern s32 func_8004E084_hED9C(s32, s32) asm("func_8004E084");
+void func_8004ED9C(s32 base, s32 restore) {
+    Ch_hED9C *s;
+    u8 *dflt;
+    s32 i, old, active, k;
+    s32 mask;
+    Cur_hED9C *p, *r;
+    W4_hED9C *q;
+
+    if (restore == 0) {
+        func_80051F44_hED9C(D_8008AD48_hED9C, D_8008BE50_hED9C, 0x80);
+        func_80051F44_hED9C(D_8008BF08_hED9C, D_80087980_hED9C, 0x2480);
+    } else {
+        func_80051FC4_hED9C(D_8008AD48_hED9C, D_8008BE50_hED9C, 0x80);
+        func_80051FC4_hED9C(D_8008BF08_hED9C, D_80087980_hED9C, 0x2480);
+    }
+    s = D_80087980_hED9C;
+    i = 0x20;
+    mask = 1;
+    do { /* FAKE: only steers the instruction order */
+        p = D_8008BE50_hED9C;
+    } while (0);
+    dflt = D_8006B5D4_hED9C;
+    do { /* FAKE: only steers the instruction order */
+        old = p->w30;
+        p->w0 &= ~0x30;
+        p->w30 = base;
+        p->w10 = 0;
+        D_8008E398_hED9C.w8 |= 0x90;
+        base -= old;
+    } while (0);
+    active = p->w4;
+    p->w34 += base;
+    p->w38 += base;
+    p->w10 = p->w14;
+    do {
+        if (active & mask) {
+            s->w0 += base;
+            s->w18 += base;
+            s->w4 += base;
+            s->w8 += base;
+            s->wC += base;
+            s->w10 += base;
+            s->h7A += 2;
+            s->h7C += 2;
+            s->w10C |= 0x1FF93;
+            func_8004DE10_hED9C(D_8008BE50_hED9C->w0, s);
+        } else {
+            s->h7A = 4;
+            s->h7C = 2;
+            s->w0 = (s32)dflt;
+        }
+        s->w108 = 0x18;
+        i--;
+        s++;
+        mask <<= 1;
+    } while (i != 0);
+    if (D_8008ABF8_hED9C != 0) {
+        active = func_8004E084_hED9C(D_8008ABF4_hED9C, D_8008ABF8_hED9C->w4 & D_8008ABF8_hED9C->w8);
+    } else {
+        active = 0;
+    }
+    k = 0xFFFFFF;
+    r = D_8008BE50_hED9C;
+    r->w1C = 0;
+    D_8008ADB6_hED9C.v = 0;
+    q = &D_8008BEB0_hED9C;
+    q->wC |= ~active & (~(q->w0 | D_8008E3B4_hED9C.v) & k);
+    D_8008E398_hED9C.w8 |= 0x100;
+    if (D_8008E404_hED9C & 1) {
+        r->w20 = r->w4;
+        r->w4 = 0;
+    }
+}
 
 extern Unk80051F24 D_8008AD48;
 void func_8004ED9C(s32, s32);

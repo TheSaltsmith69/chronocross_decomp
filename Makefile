@@ -99,6 +99,8 @@ MENU_OBJS := menu_801D3174 menu_801EAABC menu_801EEC00
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
 $(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
 $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
+# Here only the first jump table (func_8002FE30) keeps the .align 3.
+$(BUILD)/src/game/unk_8002FE30.o: FIXALIGN := awk '/^\t\.align\t3$$/ && n++ {print "\t.align\t2"; next} 1'
 # The menu starts with three objects compiled like the PsyQ library.
 MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,lib_801D2804 lib_801D2DB4 lib_801D2EE4)
 $(MENU_LIB): CC1 := tools/gcc-2.7.2-lib/cc1

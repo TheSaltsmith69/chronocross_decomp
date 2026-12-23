@@ -3,7 +3,67 @@
 void func_800A330C(void) {
 }
 
-INCLUDE_ASM("asm/ov_miyatest/nonmatchings/miyatest_800A330C", func_800A3314);
+typedef struct { s16 x, y, z, w; } S4_h3314;
+typedef struct { u8 t0, t1, t2, len, r0, g0, b0, code; s32 xy0, xy1; } Ln_h3314;
+extern struct { s32 v; } D_8007ED6C_h3314 asm("D_8007ED6C");
+extern void SetRotMatrix_h3314(s32) asm("SetRotMatrix");
+extern void SetTransMatrix_h3314(s32) asm("SetTransMatrix");
+extern void func_800116B4_h3314(void *) asm("func_800116B4");
+extern void func_80011474_h3314(void *, s32) asm("func_80011474");
+extern void RotTransPers3_h3314(S4_h3314 *, S4_h3314 *, S4_h3314 *, s32 *, s32 *, s32 *, s32 *, s32 *) asm("RotTransPers3");
+extern u8 *D_8007EE0C_h3314 asm("D_8007EE0C");
+extern void AddPrim_h3314(void *, void *) asm("AddPrim");
+extern Ln_h3314 *D_1F800014_h3314 asm("D_1F800014");
+void func_800A3314(void) {
+    S4_h3314 a, b;
+    s32 c, d, e;
+    s32 i, j;
+    Ln_h3314 *p;
+    s16 y = 0;
+    s16 z = -0x4000;
+    s16 x = -0x4000;
+
+    SetRotMatrix_h3314(D_8007ED6C_h3314.v);
+    SetTransMatrix_h3314(D_8007ED6C_h3314.v);
+    for (i = 0; i != 32; i++) {
+        for (j = 0; j != 8; j++) {
+            a.z = z + j * 0x1000;
+            p = D_1F800014_h3314;
+            D_1F800014_h3314 = p + 1;
+            a.x = x + i * 0x400;
+            a.y = y;
+            b.x = x + i * 0x400;
+            b.y = y;
+            b.z = z + (j + 1) * 0x1000;
+            func_800116B4_h3314(p);
+            func_80011474_h3314(p, 0);
+            p->r0 = 0x60;
+            p->g0 = 0x60;
+            p->b0 = 0x60;
+            RotTransPers3_h3314(&a, &b, &a, &p->xy0, &p->xy1, &c, &d, &e);
+            AddPrim_h3314(D_8007EE0C_h3314 + 0x3FF8, p);
+        }
+    }
+    for (i = 0; i != 32; i++) {
+        for (j = 0; j != 8; j++) {
+            a.x = x + j * 0x1000;
+            p = D_1F800014_h3314;
+            D_1F800014_h3314 = p + 1;
+            a.y = y;
+            a.z = z + i * 0x400;
+            b.x = x + (j + 1) * 0x1000;
+            b.y = y;
+            b.z = z + i * 0x400;
+            func_800116B4_h3314(p);
+            func_80011474_h3314(p, 0);
+            p->r0 = 0x60;
+            p->g0 = 0x60;
+            p->b0 = 0x60;
+            RotTransPers3_h3314(&a, &b, &a, &p->xy0, &p->xy1, &c, &d, &e);
+            AddPrim_h3314(D_8007EE0C_h3314 + 0x3FF8, p);
+        }
+    }
+}
 
 /* twin of func_8003DD14 */
 void f_3D504_t_0A3314(void) asm("func_800A3314");

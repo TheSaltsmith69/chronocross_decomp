@@ -305,7 +305,7 @@ func_8001EA4C,8001EA4C,game/main,game,1372,1
 func_8001EFA8,8001EFA8,game/main,game,716,1
 func_8001F274,8001F274,game/main,game,1764,1
 func_8001F958,8001F958,game/main,game,2156,1
-func_800201C4,800201C4,game/main,game,692,0
+func_800201C4,800201C4,game/main,game,692,1
 func_80020478,80020478,game/main,game,16,1
 func_80020488,80020488,game/main,game,12,1
 func_80020494,80020494,game/main,game,32,1
@@ -661,7 +661,7 @@ func_8002F53C,8002F53C,game/unk_8002B070,game,804,1
 RotMatrixZYX,8002F860,lib/libgte/fgo_03,lib,656,0
 RotMatrixX,8002FAF0,lib/libgte/fgo_04,lib,416,0
 RotMatrixY,8002FC90,lib/libgte/fgo_05,lib,416,0
-func_8002FE30,8002FE30,game/unk_8002FE30,game,924,0
+func_8002FE30,8002FE30,game/unk_8002FE30,game,924,1
 func_800301CC,800301CC,game/unk_8002FE30,game,1204,1
 func_80030680,80030680,game/unk_8002FE30,game,44,1
 func_800306AC,800306AC,game/unk_8002FE30,game,144,1
@@ -1087,7 +1087,7 @@ func_8004EA90,8004EA90,game/unk_8004DE10,game,504,1
 func_8004EC88,8004EC88,game/unk_8004DE10,game,120,1
 func_8004ED00,8004ED00,game/unk_8004DE10,game,72,1
 func_8004ED48,8004ED48,game/unk_8004DE10,game,84,1
-func_8004ED9C,8004ED9C,game/unk_8004DE10,game,688,0
+func_8004ED9C,8004ED9C,game/unk_8004DE10,game,688,1
 func_8004F04C,8004F04C,game/unk_8004DE10,game,124,1
 func_8004F0C8,8004F0C8,game/unk_8004DE10,game,128,1
 func_8004F148,8004F148,game/unk_8004DE10,game,168,1
@@ -1684,7 +1684,7 @@ func_800AEEE0,800AEEE0,ov_field/field_800A39B4,ov_field,1420,1
 func_800AF46C,800AF46C,ov_field/field_800A39B4,ov_field,72,1
 func_800AF4B4,800AF4B4,ov_field/field_800A39B4,ov_field,64,1
 func_800AF4F4,800AF4F4,ov_field/field_800A39B4,ov_field,52,1
-func_800AF528,800AF528,ov_field/field_800A39B4,ov_field,364,0
+func_800AF528,800AF528,ov_field/field_800A39B4,ov_field,364,1
 func_800AF694,800AF694,ov_field/field_800A39B4,ov_field,1124,1
 func_800AFAF8,800AFAF8,ov_field/field_800A39B4,ov_field,140,1
 func_800AFB84,800AFB84,ov_field/field_800A39B4,ov_field,76,1
@@ -2287,7 +2287,7 @@ func_800DAB8C,800DAB8C,ov_field/field_800A39B4,ov_field,172,1
 func_800DAC38,800DAC38,ov_field/field_800A39B4,ov_field,32,1
 func_800DAC58,800DAC58,ov_field/field_800A39B4,ov_field,1496,1
 func_800DB230,800DB230,ov_field/field_800A39B4,ov_field,208,1
-func_800DB300,800DB300,ov_field/field_800A39B4,ov_field,1036,0
+func_800DB300,800DB300,ov_field/field_800A39B4,ov_field,1036,1
 func_800DB70C,800DB70C,ov_field/field_800A39B4,ov_field,660,1
 func_800DB9A0,800DB9A0,ov_field/field_800A39B4,ov_field,468,0
 func_800DBB74,800DBB74,ov_field/field_800A39B4,ov_field,32,1
@@ -2331,7 +2331,7 @@ func_800DD6F0,800DD6F0,ov_field/field_800A39B4,ov_field,168,1
 func_800DD798,800DD798,ov_field/field_800A39B4,ov_field,224,1
 func_800DD878,800DD878,ov_field/field_800A39B4,ov_field,188,1
 func_800DD934,800DD934,ov_field/field_800A39B4,ov_field,340,1
-func_800DDA88,800DDA88,ov_field/field_800A39B4,ov_field,700,0
+func_800DDA88,800DDA88,ov_field/field_800A39B4,ov_field,700,1
 func_800DDD44,800DDD44,ov_field/field_800A39B4,ov_field,100,1
 func_800DDDA8,800DDDA8,ov_field/field_800A39B4,ov_field,168,1
 func_800DDE50,800DDE50,ov_field/field_800A39B4,ov_field,256,1
@@ -2594,7 +2594,7 @@ func_800B7898,800B7898,ov_battle/battle_800B3E58,ov_battle,2008,1
 func_800B8070,800B8070,ov_battle/battle_800B3E58,ov_battle,380,1
 func_800B81EC,800B81EC,ov_battle/battle_800B3E58,ov_battle,176,1
 func_800B829C,800B829C,ov_battle/battle_800B3E58,ov_battle,48,1
-func_800B82CC,800B82CC,ov_battle/battle_800B3E58,ov_battle,840,0
+func_800B82CC,800B82CC,ov_battle/battle_800B3E58,ov_battle,840,1
 func_800B8614,800B8614,ov_battle/battle_800B3E58,ov_battle,936,1
 func_800B89BC,800B89BC,ov_battle/battle_800B3E58,ov_battle,264,1
 func_800B8AC4,800B8AC4,ov_battle/battle_800B3E58,ov_battle,276,1
@@ -2620,7 +2620,7 @@ func_800BA4F4,800BA4F4,ov_battle/battle_800B3E58,ov_battle,88,1
 func_800BA54C,800BA54C,ov_battle/battle_800B3E58,ov_battle,416,1
 func_800BA6EC,800BA6EC,ov_battle/battle_800B3E58,ov_battle,148,1
 func_800BA780,800BA780,ov_battle/battle_800B3E58,ov_battle,284,1
-func_800BA89C,800BA89C,ov_battle/battle_800B3E58,ov_battle,892,0
+func_800BA89C,800BA89C,ov_battle/battle_800B3E58,ov_battle,892,1
 func_800BAC18,800BAC18,ov_battle/battle_800B3E58,ov_battle,48,1
 func_800BAC48,800BAC48,ov_battle/battle_800B3E58,ov_battle,980,1
 func_800BB01C,800BB01C,ov_battle/battle_800B3E58,ov_battle,772,1
@@ -2949,7 +2949,7 @@ func_800D4804,800D4804,ov_battle/battle_800B3E58,ov_battle,216,1
 func_800D48DC,800D48DC,ov_battle/battle_800B3E58,ov_battle,348,1
 func_800D4A38,800D4A38,ov_battle/battle_800B3E58,ov_battle,160,1
 func_800D4AD8,800D4AD8,ov_battle/battle_800B3E58,ov_battle,180,1
-func_800D4B8C,800D4B8C,ov_battle/battle_800B3E58,ov_battle,272,0
+func_800D4B8C,800D4B8C,ov_battle/battle_800B3E58,ov_battle,272,1
 func_800D4C9C,800D4C9C,ov_battle/battle_800B3E58,ov_battle,8,1
 func_800D4CA4,800D4CA4,ov_battle/battle_800B3E58,ov_battle,144,1
 func_800D4D34,800D4D34,ov_battle/battle_800B3E58,ov_battle,644,1
@@ -3432,7 +3432,7 @@ func_801F0784,801F0784,ov_result/result_801EA000,ov_result,136,1
 func_801F080C,801F080C,ov_result/result_801EA000,ov_result,964,1
 func_801F0BD0,801F0BD0,ov_result/result_801EA000,ov_result,212,1
 func_801F0CA4,801F0CA4,ov_result/result_801EA000,ov_result,128,1
-func_801F0D24,801F0D24,ov_result/result_801EA000,ov_result,848,0
+func_801F0D24,801F0D24,ov_result/result_801EA000,ov_result,848,1
 func_801F1074,801F1074,ov_result/result_801EA000,ov_result,156,1
 func_801F1110,801F1110,ov_result/result_801EA000,ov_result,176,1
 func_801F11C0,801F11C0,ov_result/result_801EA000,ov_result,664,1
@@ -3657,7 +3657,7 @@ func_801EE000,801EE000,ov_playinit/playinit_801EE000,ov_playinit,92,1
 func_801EE05C,801EE05C,ov_playinit/playinit_801EE000,ov_playinit,84,1
 func_801EE0B0,801EE0B0,ov_playinit/playinit_801EE000,ov_playinit,1096,1
 func_800A330C,800A330C,ov_miyatest/miyatest_800A330C,ov_miyatest,8,1
-func_800A3314,800A3314,ov_miyatest/miyatest_800A330C,ov_miyatest,544,0
+func_800A3314,800A3314,ov_miyatest/miyatest_800A330C,ov_miyatest,544,1
 func_800A3534,800A3534,ov_miyatest/miyatest_800A330C,ov_miyatest,32,1
 func_800A3554,800A3554,ov_miyatest/miyatest_800A330C,ov_miyatest,8,1
 func_800A355C,800A355C,ov_miyatest/miyatest_800A330C,ov_miyatest,388,1
@@ -3777,7 +3777,7 @@ func_801C5FF4,801C5FF4,ov_eff_41grav/41grav_801C5E04,effects,112,1
 func_801C6064,801C6064,ov_eff_41grav/41grav_801C5E04,effects,68,1
 func_801C60A8,801C60A8,ov_eff_41grav/41grav_801C5E04,effects,168,1
 func_801C6150,801C6150,ov_eff_41grav/41grav_801C5E04,effects,156,1
-func_801C61EC,801C61EC,ov_eff_41grav/41grav_801C5E04,effects,1100,0
+func_801C61EC,801C61EC,ov_eff_41grav/41grav_801C5E04,effects,1100,1
 func_801C6638,801C6638,ov_eff_41grav/41grav_801C5E04,effects,148,1
 func_801C5E04,801C5E04,ov_eff_42hevi/42hevi_801C5E04,effects,776,1
 func_801C610C,801C610C,ov_eff_42hevi/42hevi_801C5E04,effects,320,1
@@ -4157,7 +4157,7 @@ func_801C6814,801C6814,ov_eff_ki_deth/ki_deth_801C5E04,effects,204,1
 func_801C68E0,801C68E0,ov_eff_ki_deth/ki_deth_801C5E04,effects,724,1
 func_801C6BB4,801C6BB4,ov_eff_ki_deth/ki_deth_801C5E04,effects,816,1
 func_801C6EE4,801C6EE4,ov_eff_ki_deth/ki_deth_801C5E04,effects,924,1
-func_801C7280,801C7280,ov_eff_ki_deth/ki_deth_801C5E04,effects,1196,0
+func_801C7280,801C7280,ov_eff_ki_deth/ki_deth_801C5E04,effects,1196,1
 func_801C772C,801C772C,ov_eff_ki_deth/ki_deth_801C5E04,effects,1084,1
 func_801C5E04,801C5E04,ov_eff_kroto/kroto_801C5E04,effects,400,1
 func_801C5F94,801C5F94,ov_eff_kroto/kroto_801C5E04,effects,60,1
@@ -4198,7 +4198,7 @@ func_801C659C,801C659C,ov_eff_lasdes1/lasdes1_801C5E04,effects,396,1
 func_801C6728,801C6728,ov_eff_lasdes1/lasdes1_801C5E04,effects,344,1
 func_801C6880,801C6880,ov_eff_lasdes1/lasdes1_801C5E04,effects,112,1
 func_801C68F0,801C68F0,ov_eff_lasdes1/lasdes1_801C5E04,effects,5812,0
-func_801C5E04,801C5E04,ov_eff_lasdes2/lasdes2_801C5E04,effects,1452,0
+func_801C5E04,801C5E04,ov_eff_lasdes2/lasdes2_801C5E04,effects,1452,1
 func_801C63B0,801C63B0,ov_eff_lasdes2/lasdes2_801C5E04,effects,52,1
 func_801C63E4,801C63E4,ov_eff_lasdes2/lasdes2_801C5E04,effects,308,1
 func_801C6518,801C6518,ov_eff_lasdes2/lasdes2_801C5E04,effects,104,1
@@ -4585,7 +4585,7 @@ func_801C69A4,801C69A4,ov_eff_theend/theend_801C5E04,effects,128,1
 func_801C6A24,801C6A24,ov_eff_theend/theend_801C5E04,effects,184,1
 func_801C6ADC,801C6ADC,ov_eff_theend/theend_801C5E04,effects,888,1
 func_801C6E54,801C6E54,ov_eff_theend/theend_801C5E04,effects,932,1
-func_801C71F8,801C71F8,ov_eff_theend/theend_801C5E04,effects,1160,0
+func_801C71F8,801C71F8,ov_eff_theend/theend_801C5E04,effects,1160,1
 func_801C7680,801C7680,ov_eff_theend/theend_801C5E04,effects,36,1
 func_801C76A4,801C76A4,ov_eff_theend/theend_801C5E04,effects,360,1
 func_801C780C,801C780C,ov_eff_theend/theend_801C5E04,effects,260,1

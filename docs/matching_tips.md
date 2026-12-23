@@ -481,3 +481,42 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).
 - A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
   `volatile` gives `lhu` and shifts (func_800B0EE0@ov_battle).
+
+## Round 19
+
+Loops and hoisting (gcc's loop pass; `loopcnt.sh` lists what it moved):
+- `li t0,CONST` or `lui a3; addiu a3` reloaded inside a loop: a function-level variable (`k = 0x1C49;`, `dd = &D;` at the top) that found
+  no register. The same constant written in place leaves a stray `lui` at the top instead (func_801C71F8@ov_eff_theend,
+  func_800A3314@ov_miyatest: `s16 x = -0x4000` declared once).
+- An address that must not be hoisted out of a loop although it is used twice: reach the second use through another symbol
+  (`D_800DDEF0[0x28]` for `D_800DDF40`), so that gcc sees two single uses (func_800BA89C@ov_battle, FAKE).
+- A value stored in only one arm but computed before the loop: compute it at the top of the loop body (`s = (t + zz) >> 6;`), use it in the
+  arm (func_801C71F8).
+- Test `one = c & 1;` between `i = 0;` and `k = 0;` in front of the loop: the order of the three lines sets the registers (func_800BA89C).
+- One pointer variable set before the loop and again inside it (`w = &D[a]; ... w = &D[i];`) (func_800BA89C).
+
+Order and registers:
+- Signed/unsigned mismatch between a call's return type and the variable (`u32 D = (s32) f()`) makes gcc take the address of the variable
+  *before* the arguments. Same types: after them (func_800DB300@ov_field).
+- A local-alloc register is stolen when `uses / length` of another variable is higher, even by a hair. `ra2.sh` shows both numbers;
+  test the theory with a few `asm volatile ("");` lines before trying anything else (func_800DB300).
+- `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (func_800DB300).
+- Copy tricks with `s16`: an `s16` copy of an already masked value blocks cse, and combine later turns the extension into a plain `move`
+  (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (func_801F0D24@ov_result).
+- `do { } while (0)` round a run of statements is a scheduler barrier (func_8004ED9C); round one pointer load it keeps that load in place.
+- Global read as struct member instead of scalar changes load order (func_8004ED9C, func_801C61EC@ov_eff_41grav).
+- `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (func_800D4B8C@ov_battle).
+- `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (func_800B82CC@ov_battle).
+- Reuse a parameter as the result variable to load a stack argument early (`slot = tab[slot]`), and set a constant before the loop
+  (`e = 0x4000;`) (func_800DDA88@ov_field).
+- `s32 o = i * 0x438;` with `(Pp *)((u8 *)D + (j * 2 + o))` for one access and `&D[i]` for the others (func_801F0D24).
+- `v[i].x > o.x` and `o.x < v[i].x` load in different orders.
+
+Control flow:
+- `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, func_800BA89C).
+- Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (func_800201C4);
+  digit loop and duplicated cases (func_8002FE30).
+- Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, func_800DB300).
+
+Build:
+- A jump table at 4 mod 8 needs only the first `.align 3` of the file kept: see the `FIXALIGN` line for `unk_8002FE30.o` in the Makefile.

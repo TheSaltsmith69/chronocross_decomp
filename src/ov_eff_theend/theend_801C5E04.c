@@ -397,7 +397,100 @@ void func_801C6E54_h6E54(SV_h6E54 *vv, u16 n, En_h6E54 *e) {
     } while (i != 0);
 }
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C71F8);
+typedef struct { s16 x, y, z, p; } SV_h71F8;
+typedef struct { u8 r, g, b, c; } CV_h71F8;
+typedef struct { CV_h71F8 c[3]; s32 wC; SV_h71F8 v[3]; u8 p28[8]; union { s32 w; u16 h[2]; } u30, u34; u16 h38, h3A; s16 h3C, h3E; SV_h71F8 d, n; } Pt_h71F8;
+typedef struct { union { s32 w; u16 h[2]; } u0, u4; u16 h8, hA; CV_h71F8 c[4]; } En_h71F8;
+extern s32 D_801C7E8C_h71F8 asm("D_801C7E8C");
+extern SV_h71F8 D_801C7E5C_h71F8 asm("D_801C7E5C");
+extern s32 D_801C7E64_h71F8 asm("D_801C7E64");
+extern Pt_h71F8 *func_801C6980_h71F8(void) asm("func_801C6980");
+extern void func_8001C244_h71F8(CV_h71F8 *, s32 *, CV_h71F8 *) asm("func_8001C244");
+extern void VectorNormalSS_h71F8(SV_h71F8 *, SV_h71F8 *) asm("VectorNormalSS");
+extern s32 rand_h71F8(void) asm("rand");
+void func_801C71F8(En_h71F8 *a) {
+    SV_h71F8 v[4];
+    CV_h71F8 c0, c1, c2, c3;
+    SV_h71F8 m;
+    s32 col = D_801C7E8C_h71F8;
+    s32 x, z, j, n, t, zz, s, k, r;
+    En_h71F8 *e;
+    SV_h71F8 *dd;
+    Pt_h71F8 *p;
+
+    v[0].y = 0;
+    v[1].y = 0;
+    v[2].y = 0;
+    v[3].y = 0;
+    dd = &D_801C7E5C_h71F8;
+    k = 0x1C49;
+    n = 0;
+    for (z = 0x1400; z >= -0x13FF; z -= 0x400) {
+        for (x = -0x1400, zz = z >> 2; x < 0x1400; x += 0x400, n++) {
+            e = &a[n];
+            v[0].x = x;
+            v[0].z = z;
+            v[1].x = x + 0x400;
+            v[1].z = z;
+            v[2].x = x;
+            v[2].z = z - 0x400;
+            v[3].x = x + 0x400;
+            v[3].z = z - 0x400;
+            func_8001C244_h71F8(&c0, &col, &e->c[0]);
+            func_8001C244_h71F8(&c1, &col, &e->c[1]);
+            func_8001C244_h71F8(&c2, &col, &e->c[2]);
+            func_8001C244_h71F8(&c3, &col, &e->c[3]);
+            t = k - x;
+            for (j = 0; j < 2; j++) {
+                s = (t + zz) >> 6;
+                p = func_801C6980_h71F8();
+                if (j == 0) {
+                    p->v[0] = v[0];
+                    p->v[1] = v[1];
+                    p->v[2] = v[2];
+                    p->u30.w = e->u0.w;
+                    p->u34.w = e->u4.w;
+                    p->h38 = e->h8;
+                    p->c[0] = c0;
+                    p->c[1] = c1;
+                    p->c[2] = c2;
+                } else {
+                    p->v[0] = v[1];
+                    p->v[1] = v[2];
+                    p->v[2] = v[3];
+                    p->u30.h[0] = e->u4.h[0];
+                    p->u34.h[0] = e->h8;
+                    p->h38 = e->hA;
+                    p->c[0] = c1;
+                    p->c[1] = c2;
+                    p->c[2] = c3;
+                }
+                p->d.p = 3;
+                p->u30.h[1] = e->u0.h[1];
+                p->u34.h[1] = e->u4.h[1];
+                m.x = (v[0].x + v[1].x + v[2].x + v[3].x) >> 2;
+                m.y = (v[0].y + v[1].y + v[2].y + v[3].y) >> 2;
+                m.z = (v[0].z + v[1].z + v[2].z + v[3].z) >> 2;
+                p->d.x = (D_801C7E5C_h71F8.x - m.x) / D_801C7E64_h71F8 * 16;
+                p->d.y = (dd->y - m.y) / D_801C7E64_h71F8 * 16;
+                p->d.z = (dd->z - m.z) / D_801C7E64_h71F8 * 16;
+                VectorNormalSS_h71F8(&p->d, &p->n);
+                p->n.x >>= 8;
+                p->n.y >>= 8;
+                p->n.z >>= 8;
+                if (zz >= 0) {
+                    p->h3C = (t - zz) >> 6;
+                } else {
+                    p->h3C = s;
+                }
+                p->h3E = D_801C7E64_h71F8;
+                r = rand_h71F8();
+                p->v[1].p = 0;
+                p->v[2].p = r % 3;
+            }
+        }
+    }
+}
 
 extern s32 D_801C7E5C_b220 asm("D_801C7E5C");
 

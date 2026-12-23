@@ -2700,7 +2700,91 @@ gte_ldv0_hF958(D_8007E874_hF958 + F->i3 * 8);
 #undef F
 #undef D
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_800201C4);
+typedef struct { u8 a[3]; u8 l; u8 r, g, b, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } F4_h01C4;
+typedef struct { u8 p[3]; u8 l; u32 c; } Dr_h01C4;
+extern s32 *D_8007ED6C_h01C4 asm("D_8007ED6C");
+extern u8 *D_1F800014_h01C4 asm("D_1F800014");
+extern void SetRotMatrix_h01C4(s32 *) asm("SetRotMatrix");
+extern void SetTransMatrix_h01C4(s32 *) asm("SetTransMatrix");
+extern void RotTransPers_h01C4(void *, s32 *, s32 *, s32 *) asm("RotTransPers");
+extern void func_8004257C_h01C4(s16, s16, u16 *, s32, s32 *, s32, s32) asm("func_8004257C");
+extern void func_80011474_h01C4(void *, s32) asm("func_80011474");
+extern void AddPrim_h01C4(s32 *, void *) asm("AddPrim");
+void func_800201C4(u16 *a, void *pos, s32 *ot, u32 col) {
+    s32 sxy, dep, flag;
+    s32 n, x, y, dx, dy, sx, sy, i;
+    s32 r, g, b, d, t, k;
+    F4_h01C4 *p;
+    Dr_h01C4 *q;
+
+    n = a[1];
+    SetRotMatrix_h01C4(D_8007ED6C_h01C4);
+    SetTransMatrix_h01C4(D_8007ED6C_h01C4);
+    RotTransPers_h01C4(pos, &sxy, &dep, &flag);
+    y = sxy >> 16;
+    x = sxy & 0xFFFF;
+    if (x >= 0 && y >= 0 && x <= 320 && y <= 224) {
+        dx = 320 - x - x;
+        dy = 224 - y - y;
+        sx = (dx << 12) / n;
+        x <<= 12;
+        sy = (dy << 12) / n;
+        y <<= 12;
+        for (i = 0; i < n; i++) {
+            SetRotMatrix_h01C4(D_8007ED6C_h01C4);
+            SetTransMatrix_h01C4(D_8007ED6C_h01C4);
+            func_8004257C_h01C4(x >> 12, y >> 12, a, i + 1, ot + 1, 2, 0x808080);
+            x += sx;
+            y += sy;
+        }
+        col &= 0xFFFFFF;
+        if (col != 0) {
+            d = dx * dx + dy * dy;
+            k = 0x25400;
+            {
+                u8 *next = D_1F800014_h01C4;
+                p = (F4_h01C4 *)next;
+                D_1F800014_h01C4 = next + sizeof(F4_h01C4);
+            }
+            b = col >> 16;
+            g = (col >> 8) & 0xFF;
+            r = col & 0xFF;
+            t = k - d;
+            if (r != 0) {
+                r = k / r;
+                r = t / r;
+            }
+            if (g != 0) {
+                g = k / g;
+                g = t / g;
+            }
+            if (b != 0) {
+                b = k / b;
+                b = t / b;
+            }
+            p->l = 5;
+            p->code = 0x28;
+            p->r = r;
+            p->g = g;
+            p->b = b;
+            p->x0 = 0;
+            p->y0 = 0;
+            p->x1 = 320;
+            p->y1 = 0;
+            p->x2 = 0;
+            p->y2 = 224;
+            p->x3 = 320;
+            p->y3 = 224;
+            func_80011474_h01C4(p, 1);
+            AddPrim_h01C4(ot, p);
+            q = (Dr_h01C4 *)D_1F800014_h01C4;
+            D_1F800014_h01C4 = (u8 *)(q + 1);
+            q->l = 1;
+            q->c = 0xE1000220;
+            AddPrim_h01C4(ot, q);
+        }
+    }
+}
 
 extern s32 D_80064198;
 void func_80020478(void) {
