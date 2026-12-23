@@ -219,7 +219,134 @@ void func_8003EC44(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003EE10);
+#define gte_ldv3_hEE10(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
+#define gte_rtpt_hEE10() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stsxy3_hEE10(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("swc2 $12, 0($12); swc2 $13, 0($13); swc2 $14, 0($14)" : : : "$12", "$13", "$14", "$15", "memory"); }
+#define gte_stflg_hEE10(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("cfc2 $13, $31; nop; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
+typedef struct { s16 x, y, z, w; } Sv_hEE10;
+typedef struct { s16 x, y; } Xy_hEE10;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_hEE10;
+typedef struct { u8 p[0x18]; s32 x18, y1C, z20; } Bn_hEE10;
+typedef struct { u8 p[0x7E]; u16 h7E; u8 p0[4]; s32 x84, y88, z8C; u8 p1[0x14]; Sv_hEE10 hA4; u8 p2[8]; Bn_hEE10 *wB4; u8 p3[0x12C]; Sv_hEE10 lo, hi; } Kz_hEE10;
+typedef struct { Kz_hEE10 *w0; u8 p[0x10]; u32 w14; } En_hEE10;
+extern Mt_hEE10 D_8006B3C0_hEE10 asm("D_8006B3C0");
+extern Mt_hEE10 *D_800A1274_hEE10 asm("D_800A1274");
+extern s32 D_8007EE0C_hEE10 asm("D_8007EE0C");
+extern Kz_hEE10 *D_8006B480_hEE10 asm("D_8006B480");
+extern En_hEE10 *func_80030934_hEE10(s32) asm("func_80030934");
+extern void RotMatrix_hEE10(Sv_hEE10 *, Mt_hEE10 *) asm("RotMatrix");
+extern void CompMatrix_hEE10(Mt_hEE10 *, Mt_hEE10 *, Mt_hEE10 *) asm("CompMatrix");
+extern void SetRotMatrix_hEE10(Mt_hEE10 *) asm("SetRotMatrix");
+extern void SetTransMatrix_hEE10(Mt_hEE10 *) asm("SetTransMatrix");
+extern void func_8009950C_hEE10(Kz_hEE10 *, s32) asm("func_8009950C");
+extern void func_80094118_hEE10(Kz_hEE10 *, s32) asm("func_80094118");
+void func_8003EE10(void) {
+    Kz_hEE10 *list[16];
+    Mt_hEE10 m;
+    s32 pad[4];
+    Sv_hEE10 v[3];
+    s32 pad2[18];
+    Xy_hEE10 sxy[3];
+    s32 pad3[8];
+    s32 flg;
+    s32 i, j, k;
+    s16 cnt;
+    En_hEE10 *e;
+    Kz_hEE10 *o;
+
+    i = 0;
+    cnt = 0;
+    while ((e = func_80030934_hEE10(i++)) != 0) {
+        if (!((e->w14 >> 1) & 1)) continue;
+        o = e->w0;
+        if (o->h7E & 1) continue;
+        D_8006B3C0_hEE10.t[0] = o->wB4->x18;
+        D_8006B3C0_hEE10.t[1] = 0;
+        D_8006B3C0_hEE10.t[2] = o->wB4->z20;
+        RotMatrix_hEE10(&o->hA4, &m);
+        m.t[0] = o->x84 >> 12;
+        m.t[1] = o->y88 >> 12;
+        m.t[2] = o->z8C >> 12;
+        CompMatrix_hEE10(&m, &D_8006B3C0_hEE10, &m);
+        CompMatrix_hEE10(D_800A1274_hEE10, &m, &m);
+do {
+do {
+        SetRotMatrix_hEE10(&m);
+        SetTransMatrix_hEE10(&m);
+} while (0);
+} while (0);
+        for (j = 0; j != 4; j++) {
+            switch (j) {
+            case 0:
+                v[0].x = o->hi.x;
+                v[0].y = 0;
+                v[0].z = o->lo.z;
+                v[1].x = o->lo.x;
+                v[1].y = 0;
+                v[1].z = o->lo.z;
+                v[2].x = o->hi.x;
+                v[2].y = 0;
+                v[2].z = o->hi.z;
+                break;
+            case 1:
+                v[0].x = o->lo.x;
+                v[0].y = 0;
+                v[0].z = o->hi.z;
+                v[1].x = o->hi.x;
+                v[1].y = o->lo.y;
+                v[1].z = o->hi.z;
+                v[2].x = o->lo.x;
+                v[2].y = o->lo.y;
+                v[2].z = o->hi.z;
+                break;
+            case 2:
+                v[0].x = o->hi.x;
+                v[0].y = o->lo.y;
+                v[0].z = o->lo.z;
+                v[1].x = o->lo.x;
+                v[1].y = o->lo.y;
+                v[1].z = o->lo.z;
+                v[2].x = 0;
+                v[2].y = o->lo.y / 2;
+                v[2].z = 0;
+                break;
+            case 3:
+                v[0].x = o->hi.x;
+                v[0].y = o->lo.y / 2;
+                v[0].z = 0;
+                v[1].x = o->lo.x;
+                v[1].y = o->lo.y / 2;
+                v[1].z = 0;
+                v[2].x = 0;
+                v[2].y = o->lo.y / 2;
+                v[2].z = o->lo.z;
+                break;
+            }
+            gte_ldv3_hEE10(&v[0], &v[1], &v[2]);
+            gte_rtpt_hEE10();
+            gte_stsxy3_hEE10(&sxy[0], &sxy[1], &sxy[2]);
+            gte_stflg_hEE10(&flg);
+            if (flg & 0x40000000) continue;
+            for (k = 0; k != 3; k++) {
+                if ((sxy[k].x > -0x20 && sxy[k].x < 0x160) && (sxy[k].y > -0x20 && sxy[k].y < 0x100)) {
+                    list[cnt++] = o;
+                    goto next;
+                }
+            }
+        }
+    next:;
+    }
+    for (i = 0; i != cnt; i++) {
+        func_8009950C_hEE10(list[i], D_8007EE0C_hEE10);
+    }
+    for (i = 0; i != cnt; i++) {
+        o = list[i];
+        func_80094118_hEE10(o, D_8007EE0C_hEE10);
+    }
+    if (D_8006B480_hEE10 != 0) {
+        func_80094118_hEE10(D_8006B480_hEE10, D_8007EE0C_hEE10);
+    }
+}
 
 typedef struct {
     s16 x, y, w, h;
@@ -532,5 +659,3 @@ void func_8003FB60(Obj8003FB60 *o) {
     }
     o->unk1F6 = t;
 }
-
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003DD74", func_8003FC70);

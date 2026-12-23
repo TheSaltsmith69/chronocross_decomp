@@ -21,6 +21,9 @@ for v in $VERSIONS; do
   curl -fsSL "$url" | tar -xz -C "$dir"
 done
 
+# the PsyQ library compiler (src/lib): gcc-2.7.2-cdk minus two later additions
+python3 patch_lib_cc1.py
+
 if [ ! -d maspsx/.git ]; then
   git clone -q https://github.com/mkst/maspsx.git maspsx
 fi

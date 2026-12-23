@@ -228,7 +228,37 @@ void func_801D2D98(s32 a0) {
     func_8003CCB0_h2D98();
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D3024);
+typedef struct { u8 p[0x2DE8]; u8 b[4][16]; } Nm_h3024;
+extern Nm_h3024 D_8006EBC8_h3024 asm("D_8006EBC8");
+extern u8 D_801D6400_h3024[] asm("D_801D6400");
+extern s32 D_801D63E0_h3024[] asm("D_801D63E0");
+extern u8 D_800719B0_h3024[][16] asm("D_800719B0");
+s32 func_801D3024(s32 a) {
+    s32 i, n;
+    u8 *p;
+    s32 v;
+    s32 unused[6];
+
+    for (i = 0; i < 14; i++) {
+        D_801D6400_h3024[i] = D_8006EBC8_h3024.b[a][i];
+    }
+    for (i = 0; i < 6; i++) {
+        D_801D63E0_h3024[i] = 0;
+    }
+    n = 0;
+    p = D_800719B0_h3024[a];
+    while (*p != 0) {
+        if (*p < 0xF8) {
+            D_801D63E0_h3024[n++] = *p++;
+        } else {
+            v = *p++ << 8;
+            D_801D63E0_h3024[n++] = v | *p++;
+        }
+    }
+    for (; n < 6; n++) {
+        D_801D63E0_h3024[n] = 0x20;
+    }
+}
 
 typedef struct { u8 p[0x2DE4]; u8 b2DE4[4]; u8 n[8][16]; } Sg_h3134;
 extern u8 D_801D6400_h3134[] asm("D_801D6400");
@@ -903,7 +933,54 @@ void func_801D4784(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     AddPrim_h4784(D_8007EE0C_h4784 + 0x14, m);
 }
 
-INCLUDE_ASM("asm/ov_name/nonmatchings/name_801D2804", func_801D495C);
+typedef struct { u8 tag[3]; u8 len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } Sp_h495C;
+typedef struct { u8 tag[3]; u8 len; u32 code; } Md_h495C;
+extern u8 *D_1F800014_h495C asm("D_1F800014");
+extern u8 *D_8007EE0C_h495C asm("D_8007EE0C");
+extern s32 D_801D63B4_h495C asm("D_801D63B4");
+extern void AddPrim_h495C(void *, void *) asm("AddPrim");
+void func_801D495C(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
+    Sp_h495C *p;
+    Md_h495C *m;
+    s32 tu, i;
+    u32 page;
+    u32 col;
+
+    s32 w = 16, h = 16;
+
+
+    tu = (tile >> 4) << 7;
+    tile &= 0xF;
+    page = (tu >> 8) << 6;
+    tu &= 0xFF;
+    for (i = 0; i < n; i++) {
+        col = 0x808080;
+        if (i == sel) {
+            col = 0x4E77;
+        }
+        *(u8 *)&col = *(u8 *)&col * D_801D63B4_h495C / 128;
+        *((u8 *)&col + 1) = *((u8 *)&col + 1) * D_801D63B4_h495C / 128;
+        *((u8 *)&col + 2) = *((u8 *)&col + 2) * D_801D63B4_h495C / 128;
+        p = (Sp_h495C *)D_1F800014_h495C;
+        D_1F800014_h495C = (u8 *)(p + 1);
+        p->len = 3;
+        p->code = 0x7C;
+        p->x0 = x + i * 16;
+        p->y0 = y;
+        p->u0 = tu + i * w;
+        p->v0 = tile * h;
+        p->clut = 0x3231;
+        p->r0 = col;
+        p->g0 = col >> 8;
+        p->b0 = col >> 16;
+        AddPrim_h495C(D_8007EE0C_h495C + 0x14, p);
+    }
+    m = (Md_h495C *)D_1F800014_h495C;
+    D_1F800014_h495C = (u8 *)(m + 1);
+    m->len = 1;
+    m->code = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
+    AddPrim_h495C(D_8007EE0C_h495C + 0x14, m);
+}
 
 typedef struct { u8 tag[3]; u8 len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; } Sp16_h4B58;
 typedef struct { u8 tag[3]; u8 len; u32 code; } Mode_h4B58;

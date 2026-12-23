@@ -666,7 +666,67 @@ void func_801C78BC(void) {
     AddPrim_h78BC(D_8007EDFC_h78BC + 3, t);
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes2/nonmatchings/lasdes2_801C5E04", func_801C79EC);
+typedef struct { s16 x, y, w, h; } Rc_h79EC;
+typedef struct { u8 t0, t1, t2, len, r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; s16 x1, y1; u8 u1, v1; u16 tpage; s16 x2, y2; u8 u2, v2; u16 pad1; s16 x3, y3; u8 u3, v3; u16 pad2; } F4_h79EC;
+extern u8 *D_1F800014_h79EC asm("D_1F800014");
+extern void func_80011574_h79EC(void *) asm("func_80011574");
+extern void func_800114A4_h79EC(void *, s32) asm("func_800114A4");
+extern u16 GetTPage_h79EC(s32, s32, s32, s32) asm("GetTPage");
+extern void AddPrim_h79EC(void *, void *) asm("AddPrim");
+extern u8 *D_1F80000C_h79EC asm("D_1F80000C");
+extern u8 D_801CA670_h79EC asm("D_801CA670");
+extern u8 *D_8007EE0C_h79EC asm("D_8007EE0C");
+void func_801C79EC(void) {
+    Rc_h79EC r;
+    s32 pad[10];
+    s32 n, w, h, m;
+    s32 i, j;
+
+    r.x = 0x1C0;
+    r.y = 0x100;
+    r.w = 0x140;
+    r.h = 0xE0;
+    w = 0x140;
+    h = 0xE0;
+    m = 0xE0;
+    n = 0x40;
+    if (D_1F800014_h79EC + w / n * sizeof(F4_h79EC) >= D_1F80000C_h79EC) {
+        return;
+    }
+    for (i = 0; i < w / n; i++) {
+        for (j = 0; j < h / m; j++) {
+            s32 x, y;
+            F4_h79EC *p = (F4_h79EC *)D_1F800014_h79EC;
+            D_1F800014_h79EC = (u8 *)(p + 1);
+            x = i * n;
+            y = j * m;
+            func_80011574_h79EC(p);
+            func_800114A4_h79EC(p, 0);
+p->r0 = D_801CA670_h79EC;
+p->g0 = D_801CA670_h79EC;
+p->b0 = D_801CA670_h79EC;
+p->code |= 2;
+            p->u0 = (r.x + x) & 0x3F;
+            p->v0 = r.y + y;
+            p->u1 = ((r.x + x) & 0x3F) + n;
+            p->v1 = r.y + y;
+            p->u2 = (r.x + x) & 0x3F;
+            p->v2 = r.y + y + m;
+            p->u3 = ((r.x + x) & 0x3F) + n;
+            p->v3 = r.y + y + m;
+            p->x0 = x;
+            p->y0 = y;
+            p->x1 = x + n;
+            p->y1 = y;
+            p->x2 = x;
+            p->y2 = y + m;
+            p->x3 = x + n;
+            p->y3 = y + m;
+            p->tpage = GetTPage_h79EC(2, 1, r.x + x, r.y);
+            AddPrim_h79EC(D_8007EE0C_h79EC, p);
+        }
+    }
+}
 
 typedef struct { u8 p[0x70]; u32 ot[0x1000]; u8 p1[0x20]; } Db_h7C64;
 typedef struct Ev_h7C64 { u32 next : 16, mid : 15, used : 1; u32 w4; void (*fn_h7C64)(void *); u8 data[4]; } Ev_h7C64;

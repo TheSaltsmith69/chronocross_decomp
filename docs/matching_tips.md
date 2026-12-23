@@ -117,7 +117,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   size, or the same literal used twice and stored twice (`static const char fmt_a[] = "...";`).
 - A jump table at an address ending in 4 or C: the table is 8-aligned counted from an object start that
   ends in 4. Keep gcc's own `.align 3` for that object (`FIXALIGN := cat` in the Makefile, as for
-  `result_801EA000` and `menu_801D2804`). A file split is only needed when one object has tables of
+  `result_801EA000` and `menu_801D3174`). A file split is only needed when one object has tables of
   both kinds.
 - `undefined symbol` in an overlay: the same address can have another name there (`D_...` for data
   against `func_...` in the EXE).
@@ -352,3 +352,71 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - addPrim as PsyQ bitfields (`u32 addr : 24, len : 8`) and as `& 0xFFFFFF` hoist differently in loops.
 - A result used only between two calls: declare it in its own block. A value used in two places: give each its own local.
 - `volatile s32 *p = &N; s32 n = *p; A[n] = c; *p = n + 1;` for a counter that is stored through a pointer.
+
+## Round 15
+
+**Measure register-blind first.** A variant whose instructions and order are right but whose registers rotate can show 20 or more
+differences and still be one small edit from a match (func_800C34E0@ov_field: 24 differing instructions, blind difference 0). Rank by the
+difference with registers masked, then change only things that influence register choice. These solved most of the round's large functions:
+
+- **A local gets an argument register when it is also passed in that position somewhere else.** `w` moved from v1 to a1 once the same
+  variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, func_800B5C9C@ov_battle).
+- Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
+  (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, func_800B738C@ov_battle).
+- Give one use of a variable its own local, or let two separate uses share one local (func_80095A9C, func_801C6204@ov_eff_daimou_d).
+- The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (func_80040780).
+- `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (func_8004FB78).
+- Two read-modify-write statements (`q->w8 = q->w8 & A; q->w8 = q->w8 & B;`) instead of a shared temporary (func_801C7B6C@ov_eff_wipeoff).
+
+Other things that worked:
+
+- A global declared as a one-member struct instead of a scalar no longer moves above stores through pointers (func_801C7000@ov_eff_fnoise,
+  func_800B9DA0@ov_battle).
+- An unsigned local gives `srl`, a signed one `sra`, for the same byte field with a signed comparison (func_801E0518@ov_menu).
+- `(T *)(i * sizeof(T) + (s32)base)` against `base + i` decides the operand order of the `addu` (func_800BDFE4@ov_field).
+- Two digits in an inline helper: `s32 a = (u8)(n / 10); s32 c = (u8)(n % 10); return a | (...)` masks the quotient early; `+` does not
+  (func_800B98A8@ov_battle).
+- Identical branches, `if (a) { X } else { X }`, are merged late and stop earlier sharing. Mark such lines `/* FAKE */`.
+- `move a0,zero` before stores to globals that could go first: those globals are `volatile` (SpuQuit).
+- `lui $at,%hi(sym)` in a game file means the function was built with the library compiler (SpuQuit in `src/lib/libspu/s_q.c`),
+  unless it is hand-written GTE code.
+
+### Callee return types change the caller's registers (biggest find of round 15)
+
+A callee declared `void` that really returns a value (`RotMatrix`, `CompMatrix`, `sprintf`, ...) gives
+different registers in the *whole* caller, even far away from the call and even when the value is ignored.
+With a value, the call insn sets a `$2` pseudo, and gcc then keeps other values out of `$2`.
+
+- Typical sign: the original has `mflo t4; sra v0,t4,12`, `mfhi t5; sra v0,t5,2` or `mflo s0; sra v0,s0,12`
+  and ours has `mflo v0; sra v0,v0,12`. No change to the arithmetic itself fixes this.
+- Fix: declare the ignored-result callees as `s32`. Try all at once, then one at a time
+  (`retmut.py` in the matching folder does void <-> s32, single, sets and all).
+- Solved func_801DB9B0, func_801DB154 (menu), func_801DE288, func_801DE804 (shop), func_801C61C8 (theend).
+- Do this *before* any register work: variants tuned with the wrong return types are tuned to the wrong target.
+- After it, go back to the plain expression: `y = (t[i] - D) / 10 * E + D; D = y;` matched, the split-up forms did not.
+
+### Write the function afresh
+
+Most large functions at the end of round 15 came from a new version written from the original asm (or from a matched twin), not
+from editing an old near miss. Write 100-200 structural variants and rank them register-blind.
+
+- **The function's own return type.** An unfilled delay slot (`nop`) before a `return`, or v0 avoided on the last lines, means the
+  function is `s32` without a `return` statement, not `void` (func_800BF458@ov_field, func_801D3024@ov_name, func_801DB394, func_801D7A64@ov_shop).
+- Parameter types of callees (`u8`, `s16`) change hoisting and registers too (func_801D5210, func_801DD220).
+- Loop counters: write `y = i * 0x18 + 0x20;` inside the loop and let gcc make the counter; `y += 0x18` starts it too early.
+  Several such counters are created in reverse order of the source.
+- `for (i = 0, l = x; i < n; i++, l = x)` keeps a copy that `l = x;` in the body loses.
+- Narrow locals for coordinates (`u16 x = 0xA; s16 k;`): 134 to 8 differences in func_801D7678@ov_shop.
+- One plain local for a product: `t = c * D; p[i].y += t / 5;` with the callee returning `s32` (func_801C6A44@ov_eff_malchera,
+  func_801C6AD8@ov_eff_spark).
+- A field that is read, changed and used again gets its own `s16` local: `y = b.y + 1; b.y = y; f(.., y - 1);` (func_801C5F04@ov_eff_155slot).
+- Split a long sum: `v = a; v += b; v += c;` (func_801C82EC@ov_eff_ripple).
+- `D[i].f` gives `addu off,base`; `({ T *q_ = D; q_ + i; })->f` gives `addu base,off`.
+- An address of a local that is hoisted out of a loop: use `((u8 *)&col)[1]` directly, no pointer variable.
+- Dead zeros: `i = 0; tu = (i >> 4) << 7; for (; i < n; i++)` (func_801DD628@ov_shop).
+- Menu text: `static __inline__ char *msg(s32 n) { return func_801D68A8(D_800E6968, n); }` stops the address of D_800E6968 from
+  moving out of the loop (func_801E9544, func_801E91A8@ov_menu).
+- Separate variables per branch (`h`, `h2`) change the counter order (func_801E9390, func_801E9718@ov_menu).
+- An address rebuilt with `lui`/`addiu` at each use inside a loop was hoisted by a real outer loop, so use `do { } while (1)`, not `goto`
+  (func_801E0B28@ov_menu).
+- Strings and tables used only by the replaced asm disappear with it: define them in the C, or the link fails with an undefined reference.

@@ -818,7 +818,21 @@ void func_8002CD70(F2CD70 *arg0) {
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002CEB4);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002E238);
+extern u8 D_8007EAF8_hE238 asm("D_8007EAF8");
+extern s32 D_8006AEE8_hE238 asm("D_8006AEE8");
+extern s32 func_8002CEB4_hE238() asm("func_8002CEB4");
+s32 func_8002E238() {
+s32 (*g)() = (s32 (*)())0x801C5E04;
+s32 r;
+if (D_8007EAF8_hE238) {
+r = g();
+D_8006AEE8_hE238 = 0;
+return r;
+}
+r = func_8002CEB4_hE238();
+D_8006AEE8_hE238 = 0;
+return r;
+}
 
 u8 *f_3C630_a(s32, void *) asm("func_8003C630");
 void func_8002C1C8();
@@ -953,7 +967,70 @@ void func_8002E660(s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002E768);
+typedef struct { s16 x, y, z; u16 w; } Su_hE768;
+typedef struct { s32 x, y, z, w; } V4_hE768;
+typedef struct { s32 n; s32 w4, w8; Su_hE768 c; Su_hE768 v[2]; } Ls_hE768;
+extern void Square0_hE768(V4_hE768 *, V4_hE768 *) asm("Square0");
+extern s32 SquareRoot0_hE768(s32) asm("SquareRoot0");
+/* Path length, plus each point's position along it (0x1000 = end). */
+void func_8002E768(Ls_hE768 *l) {
+    V4_hE768 a, b, c, d;
+    s32 m = l->n - 1;
+    s32 tot = 0;
+    s32 sum, i;
+    s32 t;
+    Su_hE768 *p, *q;
+
+    if (m <= 0) {
+        if (m == 0) {
+            l->v[0].w = 0;
+            l->c = l->v[1];
+        }
+    } else {
+        p = &l->v[0];
+        p->w = 0;
+        q = &l->v[1];
+        for (i = 0; i != m; i++) {
+a.x = q->x - p->x;
+a.y = q->y - p->y;
+a.z = q->z - p->z;
+Square0_hE768(&a, &b);
+            t = SquareRoot0_hE768(b.x + b.y + b.z);
+            tot += t;
+            p = q;
+            q = p + 1;
+        }
+    }
+    if (m > 0) {
+do {
+do {
+        sum = 0;
+} while (0);
+} while (0);
+        p = &l->v[0];
+        q = &l->v[1];
+        for (i = 0; i != m; i++) {
+            if (tot == 0) {
+                q->w = 0;
+                if (i + 1 == m) {
+                    q->w = 0x1000;
+                }
+            } else {
+c.x = q->x - p->x;
+c.y = q->y - p->y;
+c.z = q->z - p->z;
+Square0_hE768(&c, &d);
+sum += SquareRoot0_hE768(d.x + d.y + d.z);
+t = (sum << 12) / tot;
+q->w = t;
+            }
+            p = q;
+            q = p + 1;
+        }
+        l->c = *p;
+    }
+    l->w4 = tot;
+}
 
 typedef struct { s16 x, y, z; u16 w; } Su_hE948;
 typedef struct { s32 x, y, z, w; } V4_hE948;

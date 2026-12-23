@@ -987,7 +987,46 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AD8);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B88);
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C82EC);
+extern s32 D_801C8A14_h82EC asm("D_801C8A14");
+extern s16 D_1F800010_h82EC asm("D_1F800010");
+extern s32 D_801C89FC_h82EC asm("D_801C89FC");
+extern s32 D_801C8A00_h82EC asm("D_801C8A00");
+extern s32 D_801C8BB8_h82EC[2][33][33] asm("D_801C8BB8");
+extern s32 D_8007EE0C_h82EC asm("D_8007EE0C");
+extern void func_801C8528_h82EC(s32) asm("func_801C8528");
+extern void func_801C8474_h82EC(s32) asm("func_801C8474");
+/* One step of the water ripple simulation. */
+void func_801C82EC(void) {
+    s32 x, y, v;
+    s32 w;
+    s32 *p;
+
+    if (D_801C8A14_h82EC != 0) {
+        if (D_1F800010_h82EC != 0) {
+            for (y = 1; y < 32; y++) {
+                for (x = 1; x < 32; x++) {
+v = D_801C8BB8_h82EC[D_801C89FC_h82EC][y - 1][x];
+v += D_801C8BB8_h82EC[D_801C89FC_h82EC][y + 1][x];
+v += D_801C8BB8_h82EC[D_801C89FC_h82EC][y][x - 1];
+v += D_801C8BB8_h82EC[D_801C89FC_h82EC][y][x + 1];
+v >>= 1;
+v -= D_801C8BB8_h82EC[D_801C8A00_h82EC][y][x];
+v -= v >> 3;
+D_801C8BB8_h82EC[D_801C8A00_h82EC][y][x] = v;
+                }
+            }
+            if (D_801C89FC_h82EC == 0) {
+                D_801C8A00_h82EC = 0;
+                D_801C89FC_h82EC = 1;
+            } else {
+                D_801C89FC_h82EC = 0;
+                D_801C8A00_h82EC = 1;
+            }
+        }
+        func_801C8528_h82EC(D_8007EE0C_h82EC + 0x1B8);
+        func_801C8474_h82EC(D_8007EE0C_h82EC + 0x1A4);
+    }
+}
 
 typedef struct { s16 x, y, w, h; } R8474_h8474;
 typedef struct { R8474_h8474 disp, screen; u8 pad[4]; } E8474_h8474;

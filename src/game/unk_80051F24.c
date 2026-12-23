@@ -1258,7 +1258,24 @@ void func_80054924(Sn_h4924 *p) {
     p->hB6 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80051F24", func_80054A24);
+typedef struct { u8 *pc; u8 p[0x18]; s32 w1C, w20; u8 p2[8]; s32 w2C; u8 p3[4]; u32 w34, w38; u8 p4[4]; s32 w40; u8 p5[0x34]; u16 h78; u8 p6[0x38]; u16 hB2, hB4, hB6, hB8, hBA, hBC, hBE, hC0, hC2, hC4, hC6, hC8, hCA, hCC, hCE; } Sn_h4A24;
+void func_80054A24(Sn_h4A24 *p) {
+    u16 c;
+    s32 k;
+    u16 v;
+    u32 r, n;
+
+p->hBE = *p->pc++ << 8;
+k = p->w2C;
+v = p->hBE;
+n = (u32)(v & 0x7F00) >> 8;
+    if (!(v & 0x8000)) {
+        r = n * ((k * 15) >> 8);
+    } else {
+        r = n * k;
+    }
+    p->hBC = r >> 7;
+}
 
 typedef struct { u8 *p; u8 pad[0xBE - 4]; u16 hBE; u16 hC0; u16 hC2; } S54A84;
 void func_80054A84(S54A84 *arg0) {

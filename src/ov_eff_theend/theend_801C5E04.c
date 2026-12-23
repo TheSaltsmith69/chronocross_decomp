@@ -81,7 +81,76 @@ void func_801C5F2C(SVec3_d6 *p, SVec3_d6 *c, s16 angle, s16 axis) {
     p->vz += c->vz;
 }
 
-INCLUDE_ASM("asm/ov_eff_theend/nonmatchings/theend_801C5E04", func_801C61C8);
+typedef struct { s16 x, y, z; } S3_h61C8;
+typedef struct { u16 x, y, z; } U3_h61C8;
+typedef struct { u8 p[0x10]; S3_h61C8 v0; s16 h16; S3_h61C8 v1; s16 h1E; S3_h61C8 v2; s16 h26; S3_h61C8 v3; s16 h2E; u8 p1[0xC]; u16 h3C, h3E; U3_h61C8 vel; s16 h46; S3_h61C8 acc; s16 h4E; } Tr_h61C8;
+typedef struct { u32 n; Tr_h61C8 *t; } Hd_h61C8;
+extern void func_801C61C8_h61C8(Hd_h61C8 *, s32, s32, s32) asm("func_801C61C8");
+extern s16 D_1F800010_h61C8 asm("D_1F800010");
+extern s32 func_801C5F2C_h61C8(S3_h61C8 *, S3_h61C8 *, s16, s16) asm("func_801C5F2C");
+extern void func_801C66AC_h61C8(Hd_h61C8 *, Tr_h61C8 *, s32) asm("func_801C66AC");
+extern void func_801C6800_h61C8(Hd_h61C8 *, Tr_h61C8 *, s32) asm("func_801C6800");
+void func_801C61C8_h61C8(Hd_h61C8 *h, s32 a, s32 g, s32 a3) {
+    S3_h61C8 d, c;
+    Tr_h61C8 *t = h->t;
+    u32 i;
+
+    for (i = 0; i < h->n; i++) {
+        t->h1E += D_1F800010_h61C8;
+        if (t->h1E > t->h3C) {
+            if (t->h3E + t->h3C < t->h1E) {
+                goto next;
+            }
+            d.x = D_1F800010_h61C8 * ((s16)t->vel.x >> 4);
+            d.y = D_1F800010_h61C8 * ((s16)t->vel.y >> 4);
+            d.z = D_1F800010_h61C8 * ((s16)t->vel.z >> 4);
+            t->vel.x += t->acc.x * D_1F800010_h61C8;
+            t->vel.y += t->acc.y * D_1F800010_h61C8;
+            t->vel.z += t->acc.z * D_1F800010_h61C8;
+            t->v0.x += d.x;
+            t->v0.y += d.y;
+            t->v0.z += d.z;
+            t->v1.x += d.x;
+            t->v1.y += d.y;
+            t->v1.z += d.z;
+            t->v2.x += d.x;
+            t->v2.y += d.y;
+            t->v2.z += d.z;
+            c.x = t->v0.x + t->v1.x + t->v2.x;
+            c.y = t->v0.y + t->v1.y + t->v2.y;
+            c.z = t->v0.z + t->v1.z + t->v2.z;
+            if (t->h46 == 3) {
+                c.x /= 3;
+                c.y /= 3;
+                c.z /= 3;
+                func_801C5F2C_h61C8(&t->v0, &c, D_1F800010_h61C8 * 50, t->h26);
+                func_801C5F2C_h61C8(&t->v1, &c, D_1F800010_h61C8 * 50, t->h26);
+                func_801C5F2C_h61C8(&t->v2, &c, D_1F800010_h61C8 * 50, t->h26);
+            } else {
+                t->v3.x += d.x;
+                t->v3.y += d.y;
+                t->v3.z += d.z;
+                c.x += t->v3.x;
+                c.y += t->v3.y;
+                c.z += t->v3.z;
+                c.x >>= 2;
+                c.y >>= 2;
+                c.z >>= 2;
+                func_801C5F2C_h61C8(&t->v0, &c, D_1F800010_h61C8 * 50, t->h26);
+                func_801C5F2C_h61C8(&t->v1, &c, D_1F800010_h61C8 * 50, t->h26);
+                func_801C5F2C_h61C8(&t->v2, &c, D_1F800010_h61C8 * 50, t->h26);
+                func_801C5F2C_h61C8(&t->v3, &c, D_1F800010_h61C8 * 50, t->h26);
+            }
+        }
+        if (t->h46 == 3) {
+            func_801C66AC_h61C8(h, t, a3);
+        } else {
+            func_801C6800_h61C8(h, t, a3);
+        }
+next:
+        t++;
+    }
+}
 
 #define gte_ldv3_h66AC(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
 #define gte_rtpt_h66AC() __asm__ volatile ("nop; nop; rtpt")

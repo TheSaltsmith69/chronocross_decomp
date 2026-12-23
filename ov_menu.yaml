@@ -55,13 +55,19 @@ segments:
       # an unreferenced word (0x0000000A) before the first function
       # (named per overlay: splat writes textbin bytes to assets/<name>.textbin.bin)
       - [0x0, textbin, menu_header]
-      - [0x4, c, menu_801D2804]
+      # three memory card / kanji objects compiled like the PsyQ library (gcc 2.7.2,
+      # ASPSX delay slots); each one is padded to 16 bytes
+      - [0x4, c, lib_801D2804]
+      - [0x5B4, c, lib_801D2DB4]
+      - [0x6E4, c, lib_801D2EE4]
+      - [0x974, c, menu_801D3174]
       - [0x182BC, c, menu_801EAABC]
       - [0x1C400, c, menu_801EEC00]
       # Strings and jump tables of the code. Every jump table sits on an 8-byte boundary
       # counted from the start of its object's rodata, which shows that the menu was three
-      # objects. The first and third code boundaries are the first functions that need them.
-      - [0x1F37C, .rodata, menu_801D2804]
+      # objects (not counting lib_*). The first and third code boundaries are the first functions that need them.
+      - [0x1F37C, .rodata, lib_801D2804]
+      - [0x1F39C, .rodata, menu_801D3174]
       - [0x1FD40, .rodata, menu_801EAABC]
       - [0x208AC, .rodata, menu_801EEC00]
       # data starts with a zero word that func_801D4460 uses

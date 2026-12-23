@@ -115,6 +115,23 @@ s32 func_80022F00(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libapi/pad", func_80022F38);
+typedef struct { u16 h[8]; } Sio_h2F38;
+extern volatile Sio_h2F38 *D_800641EC_h2F38 asm("D_800641EC");
+static __inline__ void dl_h2F38(volatile s32 n) {
+    while (--n != -1) {
+    }
+}
+s32 func_80022F38(void) {
+    D_800641EC_h2F38->h[5] = 0;
+    dl_h2F38(10);
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libapi/pad", func_80022FA0);
+extern volatile s32 *D_800641F0_h2FA0 asm("D_800641F0");
+s32 func_80022FA0(void) {
+    volatile s32 *p = D_800641F0_h2FA0;
+    if (!(p[1] & 1) || !(p[0] & 1)) {
+        return 0;
+    }
+    return 1;
+}

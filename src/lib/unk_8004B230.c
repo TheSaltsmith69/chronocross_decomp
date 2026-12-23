@@ -15,7 +15,13 @@ s32 func_8004B280(s32 *p) {
     return *p + 0xB0BEB4BF;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B294);
+typedef struct { s32 a; } Uq_hB294;
+extern void func_8004BD24_hB294(s32) asm("func_8004BD24");
+extern s32 D_8008BE20_hB294 asm("D_8008BE20");
+void func_8004B294(void) {
+    func_8004BD24_hB294(0);
+    D_8008BE20_hB294 = 0;
+}
 
 extern volatile s32 D_8008BE20_v asm("D_8008BE20");
 void func_8004BD24(void *);
@@ -42,24 +48,15 @@ void func_8004B338(void *addr, s32 size) {
     SpuRead(addr, size);
 }
 
-extern volatile s32 D_8008BE20_m2c_b1 asm("D_8008BE20");
-void func_8004B374(void)
-{
-  volatile unsigned int new_var;
-  if (D_8008BE20_m2c_b1 == 1)
-  {
-    ;
-    do
-    {
+void func_8004B374(void) {
+    while (D_8008BE20_v == 1) {
     }
-    while (D_8008BE20_m2c_b1 == 1);
-  }
 }
 
 void func_8004B374(void);
 
 s32 func_8004B280(s32 *p);
-s32 func_8004B3F0(s32 *p, s32 a, s32 b, s32 c);
+s32 func_8004B3F0();
 s32 func_8004B3A0(s32 *p, s32 a) {
     if (func_8004B280(p) != 0) {
         return -1;
@@ -68,7 +65,37 @@ s32 func_8004B3A0(s32 *p, s32 a) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B3F0);
+typedef struct { s32 a; } Uq_hB3F0;
+typedef struct { s32 a[5], w14, w18, w1C, w20[8]; } Hd_hB3F0;
+extern s32 func_8004B280_hB3F0(s32 *) asm("func_8004B280");
+extern void func_8004B374_hB3F0(void) asm("func_8004B374");
+extern s32 SpuSetTransferStartAddr_hB3F0(s32) asm("SpuSetTransferStartAddr");
+extern void func_8004B2E8_hB3F0(void *, s32) asm("func_8004B2E8");
+extern void func_8004B230_hB3F0(s32 *, void *, s32, s32) asm("func_8004B230");
+extern s32 D_8008BE20_hB3F0 asm("D_8008BE20");
+extern s32 D_8008ADD0_hB3F0[][4] asm("D_8008ADD0");
+s32 func_8004B3F0(Hd_hB3F0 *p, s32 a, s32 b, s32 c) {
+    Hd_hB3F0 *h;
+
+    func_8004B374_hB3F0();
+    if (func_8004B280_hB3F0((s32 *)p) == 0) {
+        h = p;
+        SpuSetTransferStartAddr_hB3F0(c);
+        p++;
+        func_8004B2E8_hB3F0((u8 *)p + h->w1C * 16, h->w14);
+        func_8004B230_hB3F0((s32 *)p, D_8008ADD0_hB3F0[b], c, h->w1C);
+        if (a != 0) {
+            func_8004B374_hB3F0();
+        }
+        if (h || p) { /* FAKE: both branches the same; keeps h out of $s0 */
+            return 0;
+        } else {
+            return 0;
+        }
+    }
+    D_8008BE20_hB3F0 = -1;
+    return -1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/lib/unk_8004B230", func_8004B4B4);
 

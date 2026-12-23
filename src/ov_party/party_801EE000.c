@@ -136,7 +136,81 @@ void func_801EE0F4(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/ov_party/nonmatchings/party_801EE000", func_801EE460);
+typedef struct { s16 x, y, w, h; } Rc_hE460;
+typedef struct { u8 p[0x2D]; u8 b2D; u8 p1[0x9E]; } Eq_hE460;
+typedef struct { u8 b[22]; } Gl_hE460;
+extern Eq_hE460 D_8006EBC8_hE460[] asm("D_8006EBC8");
+extern u8 *func_800CF764_hE460(s32, s32) asm("func_800CF764");
+extern s32 D_801F51BC_hE460[] asm("D_801F51BC");
+extern u8 D_80072580_hE460[] asm("D_80072580");
+extern Gl_hE460 *D_8007E6D0_hE460 asm("D_8007E6D0");
+extern u8 D_801F4DDC_hE460[][0x60] asm("D_801F4DDC");
+extern void func_800D65C4_hE460(void *, void *, s32) asm("func_800D65C4");
+extern void LoadImage_hE460(Rc_hE460 *, void *) asm("LoadImage");
+static __inline__ u8 *nm_hE460(s32 a) {
+    if (D_8006EBC8_hE460[a].b2D == 0x31) {
+        a = 0x31;
+    }
+    return func_800CF764_hE460(1, a);
+}
+static __inline__ u8 *nm2_hE460(s32 a) {
+    if (D_8006EBC8_hE460[a].b2D == 0x31) {
+        return func_800CF764_hE460(1, 0x31);
+    }
+    return func_800CF764_hE460(1, a);
+}
+static __inline__ s32 fx_hE460(s32 a) {
+    if (D_8006EBC8_hE460[a].b2D == 0x31) {
+        return 0x31;
+    }
+    return a;
+}
+void func_801EE460(s32 a) {
+    Rc_hE460 r;
+    s32 i = 0;
+    s32 j, b;
+    u8 *s;
+
+    if (a < 0x2C) {
+if (D_8006EBC8_hE460[a].b2D == 0x31) {
+i = 0;
+s = func_800CF764_hE460(1, 0x31);
+} else {
+i = 0;
+s = func_800CF764_hE460(1, a);
+}
+        for (i = 0; i < 6; i++) {
+        Gl_hE460 *g;
+        s32 t;
+        if (*s < 0x20) {
+            break;
+        }
+        D_801F51BC_hE460[i] = D_80072580_hE460[*s - 0x20];
+        t = *s++ - 0x20;
+        g = &D_8007E6D0_hE460[t];
+        for (j = 0; j < 0x60; j++) {
+            D_801F4DDC_hE460[i][j] = 0;
+        }
+        func_800D65C4_hE460(D_801F4DDC_hE460[i], g, 0);
+        r.x = i * 3 + 0x3C0;
+        r.y = 0xF3;
+        r.w = 4;
+        r.h = 12;
+        LoadImage_hE460(&r, D_801F4DDC_hE460[i]);
+        }
+    }
+    for (; i < 6; i++) {
+        D_801F51BC_hE460[i] = 0;
+        for (j = 0; j < 0x60; j++) {
+            D_801F4DDC_hE460[i][j] = 0;
+        }
+        r.x = i * 3 + 0x3C0;
+        r.y = 0xF3;
+        r.w = 4;
+        r.h = 12;
+        LoadImage_hE460(&r, D_801F4DDC_hE460[i]);
+    }
+}
 
 INCLUDE_ASM("asm/ov_party/nonmatchings/party_801EE000", func_801EE694);
 

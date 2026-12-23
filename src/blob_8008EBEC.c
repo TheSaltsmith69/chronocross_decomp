@@ -2421,7 +2421,50 @@ void func_80095A78(u8 *arg0, s16 *arg1, s16 *arg2) {
     *arg2 = (s16) ((u32) (temp_v1 & 0x7FFF) >> 6);
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80095A9C);
+typedef struct { s16 vx, vy, vz, pad; } SV_h5A9C;
+typedef struct { s32 vx, vy, vz, pad; } V3_h5A9C;
+typedef struct { s16 x, y, w, h; } RECT_h5A9C;
+typedef struct { s16 m[3][3]; s32 t[3]; } MTX_h5A9C;
+typedef struct { s32 parent; s16 rx, ry, rz, tx, ty, tz; u32 b0 : 1; u32 b1 : 31; } Df_h5A9C;
+typedef struct { u8 p0[0x64]; Df_h5A9C *def; u8 p1[4]; } Pt_h5A9C;
+typedef struct { s32 *d; u8 p0[0xC]; s16 h10, h12; u8 p1[6]; u16 h1A; u8 p2[0x5E]; u16 h7A, h7C, h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; SV_h5A9C rA4; u8 p5[8]; Pt_h5A9C *pt; u8 p6[0x48]; s32 *w100; u8 p7[4]; s16 *w108; u8 p8[0xB0]; u8 b1BC; u8 p9[3]; s16 h1C0; u16 h1C2; s32 v1C4[3]; u8 pA[0x2C]; void *w1FC; } Kz_h5A9C;
+/* 1 or 2, depending on whether any textured primitive has the flag set. */
+void func_80095A9C(Kz_h5A9C *k, s32 *out) {
+    s32 *nw;
+    s32 acc = 0;
+    s32 *t = (s32 *)k->d[1];
+    s32 n = *t++;
+
+    do {
+        s32 *p = (s32 *)*t++;
+        s32 c;
+
+        p = (s32 *)((u8 *)p + (p[3] * 4 + 0x14));
+        nw = (s32 *)((u8 *)p + (*p * 12 + 8));
+        c = *nw++;
+        do {
+            s32 v = *nw++;
+            s32 *q = (s32 *)*nw++;
+            s32 m = v >> 16;
+
+            switch (v & 0xFFFF) {
+            case 0x24:
+                for (; m != 0; m--) {
+                    acc |= q[2];
+                    q += 3;
+                }
+                break;
+            case 0x2C:
+                for (; m != 0; m--) {
+                    acc |= q[2];
+                    q += 4;
+                }
+                break;
+            }
+        } while (--c != 0);
+    } while (--n != 0);
+    *out = (acc & 1) + 1;
+}
 
 void func_80095B88(u16 *arg0, s32 arg1) {
     s32 var_v1;
@@ -3770,7 +3813,57 @@ void func_80098864(Kz_h8864 *k) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800989A4);
+typedef struct { s16 x, y, w, h; } Rc_h89A4;
+typedef struct { u32 tag; u32 c[5]; } Dm_h89A4;
+typedef struct { Rc_h89A4 r[3]; } Ey_h89A4;
+typedef struct { s32 *w0; u8 p[0xB8]; u8 bBC, bBD, bBE, bBF; } Kb_h89A4;
+typedef struct { u8 p[0x100]; Kb_h89A4 k; } Kz_h89A4;
+typedef struct { u32 addr : 24; u32 len : 8; } Tg_h89A4;
+extern Ey_h89A4 D_800A0E50_h89A4[] asm("D_800A0E50");
+extern u8 *D_1F800014_h89A4 asm("D_1F800014");
+extern u8 *D_1F80000C_h89A4 asm("D_1F80000C");
+extern u32 *D_8007EE0C_h89A4 asm("D_8007EE0C");
+extern void func_80095A50_h89A4(Kz_h89A4 *, u16 *, u16 *) asm("func_80095A50");
+extern void SetDrawMove_h89A4(Dm_h89A4 *, Rc_h89A4 *, s32, s32) asm("SetDrawMove");
+void func_800989A4(Kz_h89A4 *k, s32 n) {
+    Rc_h89A4 l, r, a, b;
+    u16 x, y;
+    s32 i, o;
+    u32 uv;
+    Dm_h89A4 *p;
+    Kb_h89A4 *q = &k->k;
+
+    if (q->bBC != n) {
+        func_80095A50_h89A4(k, &x, &y);
+        i = (x >> 6) - 10;
+        uv = ((u32 *)k->k.w0[1])[0x20];
+        l.w = r.w = 0x10;
+        l.h = r.h = 0x20;
+        l.x = x + ((uv & 0xFF) >> 1);
+        l.y = y + ((uv >> 8) & 0xFF);
+        r.x = x + ((uv >> 17) & 0x7F);
+        r.y = y + (uv >> 24);
+        a = D_800A0E50_h89A4[i].r[n];
+        b = D_800A0E50_h89A4[i].r[n];
+        b.x += 0x10;
+        p = (Dm_h89A4 *)D_1F800014_h89A4;
+        if ((u8 *)(p + 2) < D_1F80000C_h89A4) {
+            D_1F800014_h89A4 = (u8 *)(p + 2);
+            SetDrawMove_h89A4(p, &a, l.x, l.y);
+            SetDrawMove_h89A4(p + 1, &b, r.x, r.y);
+            o = 10 - q->bBF;
+            if (o < 0) {
+                o = 0;
+            }
+((Tg_h89A4 *)p)->addr = ((Tg_h89A4 *)(D_8007EE0C_h89A4 + o))->addr;
+((Tg_h89A4 *)(D_8007EE0C_h89A4 + o))->addr = (u32)p;
+((Tg_h89A4 *)(p + 1))->addr = ((Tg_h89A4 *)(D_8007EE0C_h89A4 + o))->addr;
+((Tg_h89A4 *)(D_8007EE0C_h89A4 + o))->addr = (u32)(p + 1);
+        }
+        q->bBC = n;
+        q->bBF++;
+    }
+}
 
 u8 **func_80030934_b40(s32) asm("func_80030934");
 

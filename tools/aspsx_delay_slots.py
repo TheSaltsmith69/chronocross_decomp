@@ -119,40 +119,12 @@ def drop_unused_frames(lines):
     return res
 
 
-# This cc1 replaces a second load of a constant with a copy of the register that
-# already holds it (`li $2,1` ... `move $3,$2`); the compiler Sony used did not.
-# Copies into $2 and from $16-$23 are left alone: those are real ones
-# (`return i;`, a variable that lives across calls).
-def undo_const_copies(lines):
-    known = {}
-    res = []
-    reorder = True
-    call = False  # the next instruction is the delay slot of a call
-    for line in lines:
-        s = line.strip()
-        p = parse(line)
-        if s.endswith(':') or s.startswith('.ent'):
-            known = {}
-        elif s.startswith('.set'):
-            reorder = reorder if s.split()[1] not in ('reorder', 'noreorder') else s.split()[1] == 'reorder'
-        elif p and not s.startswith(('.', '#')):
-            op, args = p
-            d = dest_reg(op, args)
-            r = regs(args)
-            if op == 'move' and len(r) == 2 and r[1] in known and d != '2' and not 16 <= int(r[1]) <= 23:
-                known[d] = known[r[1]]
-                line = '\tmove\t$%s,$0' % d if known[d] == 'zero' else '\tli\t$%s,%s' % (d, known[d])
-            elif op == 'move' and args.endswith('$0'):
-                known[d] = 'zero'
-            elif op == 'li':
-                known[d] = args.split(',')[1].strip()
-            elif op not in ('jal', 'jalr'):
-                known.pop(d, None)
-            if call or (op in ('jal', 'jalr') and reorder):
-                known = {x: v for x, v in known.items() if 16 <= int(x) <= 23}
-            call = op in ('jal', 'jalr') and not reorder
-        res.append(line)
-    return res
+def after_filled_slot(out, k):
+    """Is the label out[k] right behind a delay slot that cc1 filled itself?"""
+    while k >= 0 and (out[k].strip() == '' or out[k].lstrip().startswith('#') or
+                      out[k].strip().endswith(':')):
+        k -= 1
+    return k >= 0 and out[k].split() == ['.set', 'reorder']
 
 
 src = sys.stdin.read()
@@ -166,8 +138,6 @@ CDK = 'cygnus-2.7.2-970404' in src and not MIPS_AS
 if MIPS_AS:
     src = re.sub(r'(?m)^\t\.set\t(?:no)?volatile\n', '', src)
 lines = expand_sym_loads(drop_unused_frames(src.split('\n')))
-if MIPS_AS:
-    lines = undo_const_copies(lines)
 out = []
 reorder = True
 for line in lines:
@@ -204,6 +174,8 @@ for line in lines:
                     ok = False
             elif jop == 'jal' and '31' in regs(args):
                 ok = False
+            elif jop == 'jal' and jreads and op in ('sw', 'sh', 'sb'):
+                ok = False  # `sw $0,8($2)` / `jal $31,$4`: a store stays before a jalr
             else:
                 # the instruction that would end up next to the jump
                 w = k - 1
@@ -213,6 +185,10 @@ for line in lines:
                 wp = parse(out[w]) if w >= 0 else None
                 if wp is None and w >= 0 and not out[w].strip().endswith(':'):
                     ok = False  # a directive: leave things alone
+                elif MIPS_AS and wp is None and jop == 'j' and after_filled_slot(out, w):
+                    ok = False  # filled slot / `L1:` / `sh $2,0($3)` / `j L2`: stays
+                elif op == 'la' or SYM_STORE.match(out[k]):
+                    pass  # the lui of the macro stays between the load and the jump
                 elif wp and wp[0] in LOADS and dest_reg(*wp) in jreads:
                     if CDK and jop == 'j' and jreads == ['31']:
                         hazard_nop = True
@@ -258,7 +234,7 @@ for line in lines:
 
 def reads(op, args):
     r = regs(args)
-    d = dest_reg(op, args)
+    d = None if MIPS_AS and op[0] in 'bj' and op != 'break' else dest_reg(op, args)
     if d is not None and r and r[0] == d:
         r = r[1:]
     return r
@@ -283,11 +259,61 @@ for i, line in enumerate(out):
     j = i + 1
     saw_label = False
     while j < len(out) and (out[j].strip() == '' or out[j].lstrip().startswith('#')
-                            or out[j].strip().endswith(':')):
+                            or out[j].strip().endswith(':')
+                            or MIPS_AS and out[j].startswith('\t.set\t')):
         saw_label = saw_label or out[j].strip().endswith(':')
         j += 1
     if saw_label and j < len(out):
         q = parse(out[j])
         if q and d in reads(*q):
             final.append('\tnop')
+
+
+# `remu $2,$5,$4` / `beq $2,...`: the PsyQ objects have no nop after the mfhi,
+# but maspsx adds one when it expands the macro itself. Expand it here instead.
+DIV = re.compile(r'^\t(div|divu|rem|remu)\t(\$\d+),(\$\d+),(\$\d+)\s*(?:#.*)?$')
+
+
+def expand_unsigned_div(lines):
+    res = []
+    for i, line in enumerate(lines):
+        m = DIV.match(line)
+        if m and m.group(1) in ('divu', 'remu') and m.group(2) != '$0':
+            j = i + 1
+            while j < len(lines) and (parse(lines[j]) is None or lines[j].startswith('\t.')):
+                j += 1
+            q = parse(lines[j]) if j < len(lines) else None
+            if q and regs(m.group(2))[0] in reads(*q):
+                op, rd, rs, rt = m.groups()
+                res += ['\tdivu\t$0,%s,%s' % (rs, rt), '\t.set\tnoreorder',
+                        '\tbnez\t%s,.Ldiv_%d' % (rt, i), '\tnop', '\t.word\t0x7000d',  # break 7
+                        '.Ldiv_%d:' % i, '\t.set\treorder',
+                        '\t%s\t%s' % ('mfhi' if op == 'remu' else 'mflo', rd)]
+                continue
+        res.append(line)
+    return res
+
+
+# A load whose stack offset does not fit 16 bits builds the address in its own
+# destination register (GNU as would use $at).
+BIG = re.compile(r'^\t(lw|lhu?|lbu?)\t(\$\d+),(\d+)\((\$\w+)\)\s*(?:#.*)?$')
+
+
+def expand_big_loads(lines):
+    res = []
+    for line in lines:
+        m = BIG.match(line)
+        if m and int(m.group(3)) > 0x7FFF and m.group(2) != m.group(4):
+            op, rd, off, base = m.groups()
+            off = int(off)
+            res += ['\tlui\t%s,0x%x' % (rd, (off + 0x8000) >> 16), '\taddu\t%s,%s,%s' % (rd, rd, base),
+                    '\t%s\t%s,%d(%s)' % (op, rd, ((off + 0x8000) & 0xFFFF) - 0x8000, rd)]
+        else:
+            res.append(line)
+    return res
+
+
+if MIPS_AS:
+    final = expand_unsigned_div(final)
+    final = expand_big_loads(final)
 sys.stdout.write('\n'.join(final))

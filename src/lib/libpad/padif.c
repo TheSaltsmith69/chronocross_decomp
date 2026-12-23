@@ -78,4 +78,111 @@ s32 func_80015DF0(Pd_h5DF0 *p) {
     return r == 0x5A || r == 0 || r < 0 ? r : -4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padif", func_80015EB4);
+typedef struct { u8 b0, m, n, len, b4; } Act_h5EB4;
+typedef struct { u8 len; u8 *ptr; } Aln_h5EB4;
+typedef struct Pd_h5EB4 { u16 *w0; Act_h5EB4 *w4; u8 *w8; struct Pd_h5EB4 *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; volatile u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h5EB4;
+typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h5EB4;
+typedef struct { volatile s32 s, m; } Irq_h5EB4;
+extern Sio_h5EB4 *D_80063FCC_h5EB4 asm("D_80063FCC");
+extern Irq_h5EB4 *D_80063FC8_h5EB4 asm("D_80063FC8");
+extern s32 D_80063FAC_h5EB4 asm("D_80063FAC");
+extern s32 D_80063FA8_h5EB4 asm("D_80063FA8");
+extern s32 D_80063FC0_h5EB4[] asm("D_80063FC0");
+extern Pd_h5EB4 *D_80063F9C_h5EB4 asm("D_80063F9C");
+extern s32 D_80063F30_h5EB4 asm("D_80063F30");
+extern Sio_h5EB4 *D_80063F34_h5EB4 asm("D_80063F34");
+extern s32 D_80063F3C_h5EB4 asm("D_80063F3C");
+extern u32 D_8006EA60_h5EB4 asm("D_8006EA60");
+extern u32 D_8006EA64_h5EB4 asm("D_8006EA64");
+extern u8 *D_8006E7C0_h5EB4 asm("D_8006E7C0");
+extern s32 (*D_80063F68_h5EB4)(s32) asm("D_80063F68");
+extern void (*D_80063F6C_h5EB4)(Pd_h5EB4 *) asm("D_80063F6C");
+extern s32 (*D_80063F70_h5EB4)(Pd_h5EB4 *, s32) asm("D_80063F70");
+extern void (*D_80063F74_h5EB4)(Pd_h5EB4 *) asm("D_80063F74");
+extern void (*D_80063F88_h5EB4)(Pd_h5EB4 *) asm("D_80063F88");
+extern void (*D_80063F8C_h5EB4)(Pd_h5EB4 *) asm("D_80063F8C");
+extern s32 _padGetActSize_h5EB4(Pd_h5EB4 *) asm("_padGetActSize");
+extern void func_80014EAC_h5EB4(Pd_h5EB4 *, void *) asm("func_80014EAC");
+extern void setRC2wait_h5EB4(s32) asm("setRC2wait");
+extern s32 func_800185F4_h5EB4(void) asm("func_800185F4");
+extern s32 func_80016F60_h5EB4(void) asm("func_80016F60");
+extern void _padWaitRXready_h5EB4(void) asm("_padWaitRXready");
+extern s32 func_80016CE8_h5EB4(Pd_h5EB4 *, s32) asm("func_80016CE8");
+extern s32 func_80016AD8_h5EB4(Pd_h5EB4 *, s32) asm("func_80016AD8");
+s32 func_80015EB4(Pd_h5EB4 *p) {
+    s32 i, m, r, n;
+    Pd_h5EB4 *q;
+
+    if (D_80063F3C_h5EB4) {
+        D_80063F74_h5EB4(p);
+    }
+    m = D_80063F3C_h5EB4;
+    if (m) {
+        for (i = -1; i < 4; i++) {
+            if (--D_80063F30_h5EB4 <= 0) {
+                break;
+            }
+            if (i >= 0) {
+                D_80063F74_h5EB4(p->wC + i);
+            }
+            r = func_80016CE8_h5EB4(p, D_80063F70_h5EB4(p, 1) & 0xFF);
+            if (r < 0) {
+                return r;
+            }
+            setRC2wait_h5EB4(0x3C);
+            if (func_80016F60_h5EB4() == 0) {
+                return -3;
+            }
+        }
+    }
+    n = D_80063FA8_h5EB4 == 0;
+    q = 0;
+    while (D_80063F30_h5EB4 >= 2 && D_80063FC0_h5EB4[n] >= 0) {
+        if (D_80063FC0_h5EB4[n] > 0) {
+            q = D_80063F9C_h5EB4[n].wC + D_80063FC0_h5EB4[n] - 1;
+            D_80063F88_h5EB4(q);
+        }
+        switch (D_80063FC0_h5EB4[n]) {
+        case 4:
+            D_80063FC0_h5EB4[n] = 3;
+            break;
+        case 3:
+            D_80063F88_h5EB4(q - 1);
+            D_80063FC0_h5EB4[n] = 1;
+            break;
+        case 0:
+        case 1:
+            q = &D_80063F9C_h5EB4[n];
+            D_80063F88_h5EB4(q);
+            D_80063F8C_h5EB4(q);
+            D_80063FC0_h5EB4[n] = -1;
+            break;
+        }
+        r = func_80016AD8_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
+        if (r < 0) {
+            return r;
+        }
+        setRC2wait_h5EB4(0x3C);
+        if (func_80016F60_h5EB4() == 0) {
+            return -3;
+        }
+        D_80063F30_h5EB4--;
+    }
+    while (--D_80063F30_h5EB4 > 0) {
+        r = func_80016AD8_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
+        if (r < 0) {
+            return r;
+        }
+        if (D_80063F34_h5EB4->hE != 0x22) {
+            setRC2wait_h5EB4(0x3C);
+            if (func_80016F60_h5EB4() == 0) {
+                return -3;
+            }
+        }
+    }
+    _padWaitRXready_h5EB4();
+    p->w3C[p->b44++] = D_80063F34_h5EB4->b0;
+    D_80063F68_h5EB4(0);
+    return 0;
+}
+__asm__(".word 0, 0, 0");

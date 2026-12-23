@@ -3208,7 +3208,66 @@ void func_80021C38(S4_h1C38 *p, s32 f) {
     SetColorMatrix_h1C38(&c);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_80021E9C);
+typedef struct { s16 x, y, z, w; } S4_h1E9C;
+typedef struct { s16 m[3][3]; s32 t[3]; } Mt_h1E9C;
+typedef struct { s32 x, y, z, wC; u8 r, g, b, p; s32 w14, w18; } Lt_h1E9C;
+extern Lt_h1E9C D_8007E8A8_h1E9C[] asm("D_8007E8A8");
+extern u8 D_8006B479_h1E9C asm("D_8006B479");
+extern void memset_h1E9C(void *, s32, s32) asm("memset");
+extern s32 SquareRoot0_h1E9C(s32) asm("SquareRoot0");
+extern void VectorNormalSS_h1E9C(S4_h1E9C *, S4_h1E9C *) asm("VectorNormalSS");
+extern void PushMatrix_h1E9C(void) asm("PushMatrix");
+extern void PopMatrix_h1E9C(void) asm("PopMatrix");
+extern s32 MulMatrix_h1E9C(Mt_h1E9C *, Mt_h1E9C *) asm("MulMatrix");
+extern s32 SetLightMatrix_h1E9C(Mt_h1E9C *) asm("SetLightMatrix");
+extern s32 SetColorMatrix_h1E9C(Mt_h1E9C *) asm("SetColorMatrix");
+void func_80021E9C(S4_h1E9C *p, Mt_h1E9C *mm, s32 f) {
+    Mt_h1E9C l, c;
+    S4_h1E9C d;
+    s32 i;
+
+    memset_h1E9C(&l, 0, 32);
+    memset_h1E9C(&c, 0, 32);
+    for (i = 0; i < 3; i++) {
+        s32 n, k, v;
+        d.x = D_8007E8A8_h1E9C[i].x - p->x;
+        d.y = D_8007E8A8_h1E9C[i].y - p->y;
+        d.z = D_8007E8A8_h1E9C[i].z - p->z;
+        n = SquareRoot0_h1E9C(d.x * d.x + d.y * d.y + d.z * d.z);
+        VectorNormalSS_h1E9C(&d, &d);
+if (D_8006B479_h1E9C == 0) {
+v = D_8007E8A8_h1E9C[i].w14 - (n * (D_8007E8A8_h1E9C[i].w18 << 3) >> 12);
+} else {
+v = D_8007E8A8_h1E9C[i].w14 - (n * D_8007E8A8_h1E9C[i].w18 >> 12);
+}
+        if (v < 0) {
+            v = 0;
+        }
+        if (v > 0x7FFF) {
+            v = 0x7FFF;
+        }
+        d.x = d.x * v >> 12;
+        d.y = d.y * v >> 12;
+        d.z = d.z * v >> 12;
+        if (f != 0) {
+            l.m[i][0] = -d.x;
+            l.m[i][1] = -d.y;
+            l.m[i][2] = -d.z;
+        } else {
+            l.m[i][0] = d.x;
+            l.m[i][1] = d.y;
+            l.m[i][2] = d.z;
+        }
+        PushMatrix_h1E9C();
+        MulMatrix_h1E9C(&l, mm);
+        PopMatrix_h1E9C();
+        c.m[0][i] = D_8007E8A8_h1E9C[i].r << 4;
+        c.m[1][i] = D_8007E8A8_h1E9C[i].g << 4;
+        c.m[2][i] = D_8007E8A8_h1E9C[i].b << 4;
+    }
+    SetLightMatrix_h1E9C(&l);
+    SetColorMatrix_h1E9C(&c);
+}
 
 INCLUDE_ASM("asm/nonmatchings/game/main", func_80022128);
 

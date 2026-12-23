@@ -42,7 +42,43 @@ s32 func_801C5E04(s32 mode, s32 arg1) {
     return ret;
 }
 
-INCLUDE_ASM("asm/ov_eff_155slot/nonmatchings/155slot_801C5E04", func_801C5F04);
+typedef struct { s16 x, y, w, h; } Rc_h5F04;
+typedef struct { s16 h0, h2; u8 p[8]; u8 *wC; s32 w10; Rc_h5F04 r; } Sl_h5F04;
+extern u8 D_801C65C0_h5F04[] asm("D_801C65C0");
+extern Rc_h5F04 D_801C64EC_h5F04[] asm("D_801C64EC");
+extern u8 *D_1F800014_h5F04 asm("D_1F800014");
+extern void SetDrawMove_h5F04(void *, Rc_h5F04 *, s32, s32) asm("SetDrawMove");
+extern u8 *D_8007EE0C_h5F04 asm("D_8007EE0C");
+extern void AddPrim_h5F04(void *, void *) asm("AddPrim");
+void func_801C5F04(Sl_h5F04 *s, s32 z) {
+    u8 *nw;
+    s16 y;
+    s32 unused[2];
+    Rc_h5F04 a, b;
+    u8 *p;
+    s32 c;
+    s16 k = s->h2 / 64;
+
+    k %= 21;
+    c = s->wC[k];
+    D_801C65C0_h5F04[s->w10] = c;
+    a = D_801C64EC_h5F04[c];
+    a.h = 1;
+    a.y += s->h2 % 64;
+    p = D_1F800014_h5F04;
+    D_1F800014_h5F04 = p + 0x18;
+    SetDrawMove_h5F04(p, &a, s->r.x, s->r.y + 0xBF);
+    AddPrim_h5F04(D_8007EE0C_h5F04 - (z * 4 - 0x4000) - 0x400, p);
+    b = s->r;
+    nw = D_1F800014_h5F04;
+    D_1F800014_h5F04 = nw + 0x18;
+    b.h--;
+    y = b.y + 1;
+    b.y = y;
+    SetDrawMove_h5F04(nw, &b, b.x, y - 1);
+    AddPrim_h5F04(D_8007EE0C_h5F04 - (z * 4 - 0x4000) - 0x400, nw);
+    s->h2++;
+}
 
 typedef struct { u16 x0; s32 x4; u32 x8; } S60E8_h60E8;
 extern s16 D_1F800010_h60E8 asm("D_1F800010");

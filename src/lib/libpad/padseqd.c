@@ -3,18 +3,121 @@
 extern void *D_80063F80;
 extern void *D_80063F84;
 extern void *D_80063F88;
-void func_800176B8(void);
+s32 func_800176B8();
 s32 func_80017B0C();
-void func_800177C8(void);
+void func_800177C8();
 void _padInitDirSeq(void) {
     D_80063F80 = func_800176B8;
     D_80063F84 = func_80017B0C;
     D_80063F88 = func_800177C8;
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padseqd", func_800176B8);
+typedef struct { u8 b0, m, n, len, b4; } Act_h76B8;
+typedef struct Pd_h76B8 { u16 *w0; Act_h76B8 *w4; u8 *w8; struct Pd_h76B8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h76B8;
+typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h76B8;
+extern void (*D_80063F6C_h76B8)(Pd_h76B8 *) asm("D_80063F6C");
+extern void _padCmdParaMode_h76B8(Pd_h76B8 *, s32) asm("_padCmdParaMode");
+extern void _padSendAtLoadInfo_h76B8(Pd_h76B8 *) asm("_padSendAtLoadInfo");
+s32 func_800176B8(Pd_h76B8 *p) {
+    if (*p->w3C == 0xF3) {
+        if (p->bE8 == 0) {
+            _padCmdParaMode_h76B8(p, 0);
+            return 0;
+        } else if (p->b46 == 0xFF) {
+            _padCmdParaMode_h76B8(p, 0);
+            return 0;
+        }
+        if (p->b49 == 2) {
+            D_80063F6C_h76B8(p);
+        }
+    }
+    switch (p->b46) {
+    case 0:
+        return 0;
+    case 1:
+        _padCmdParaMode_h76B8(p, 1);
+        break;
+    case 0xFE:
+        _padCmdParaMode_h76B8(p, 0);
+        break;
+    case 0xFF:
+        return 0;
+    default:
+        if (p->w14 != 0) {
+            p->w14(p);
+        } else {
+            _padSendAtLoadInfo_h76B8(p);
+        }
+        break;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/lib/libpad/padseqd", func_800177C8);
+typedef struct { u8 b0, m, n, len, b4; } Act_h77C8;
+typedef struct Pd_h77C8 { u16 *w0; Act_h77C8 *w4; u8 *w8; struct Pd_h77C8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h77C8;
+typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h77C8;
+extern void (*D_80063F6C_h77C8)() asm("D_80063F6C");
+extern s32 _padRecvAtLoadInfo_h77C8(Pd_h77C8 *) asm("_padRecvAtLoadInfo");
+void func_800177C8(Pd_h77C8 *p) {
+    s32 old, i, r;
+    u8 id;
+
+    id = *p->w3C;
+    if ((id & 0xF0) == 0) {
+        p->w30[0] = 0xFF;
+        p->w30[1] = 0;
+        p->bE8 = 0;
+        p->b35 = 0;
+        D_80063F6C_h77C8();
+        return;
+    }
+    old = p->bE8;
+    p->bE8 = id >> 4;
+    if (p->bE8 == 0xF) {
+        p->bE8 = old;
+    } else {
+        p->w30[0] = 0;
+        p->w30[1] = p->w3C[0];
+        p->b35 = p->b44;
+        for (i = 2; i < p->b44; i++) {
+            p->w30[i] = p->w3C[i];
+        }
+    }
+    if ((p->w3C[1] == 0 && (p->b46 != 1 || p->w14 != 0) && p->b50 == 0) || p->bE8 != old) {
+        D_80063F6C_h77C8(p);
+    }
+    p->b4A = 0;
+    if (p->b46 == 0xFF) {
+        return;
+    }
+    if (p->b46 != 0 && p->b37 == 0) {
+        return;
+    }
+    if (p->b46 > 1 && p->b46 < 0xFE && *p->w3C != 0xF3) {
+        D_80063F6C_h77C8(p);
+        return;
+    }
+    switch (p->b46) {
+    case 0:
+        p->b49 = 1;
+        p->b46++;
+        break;
+    case 1:
+        p->b47 = 0;
+        p->b46++;
+        break;
+    case 0xFE:
+        p->b46 = 0xFF;
+        break;
+    default:
+        if (p->w18 != 0) {
+            p->b46 += p->w18(p);
+        } else {
+            p->b46 += _padRecvAtLoadInfo_h77C8(p);
+        }
+        break;
+    }
+}
 
 extern void (*D_80063F6C_s)(u8 *) asm("D_80063F6C");
 void func_80017A2C(u8 *p) {

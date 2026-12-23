@@ -162,7 +162,7 @@ void func_800A3D34(s32 func) {
 
 extern u32 D_800E1334[], D_800E13B8[];
 void func_800A3E48(u32 *, u32);
-void func_80043B28(const char *, ...);
+s32 func_80043B28(const char *, ...);
 /* PsyQ libpress MDEC_reset */
 void func_800A3D58(s32 mode) {
     switch (mode) {
@@ -239,7 +239,26 @@ u32 func_800A408C(void) {
     return *D_800E1478;
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", func_800A40A4);
+/* PsyQ libpress: report a timeout and reset the MDEC */
+s32 func_800A40A4(const char *name) {
+    func_80043B28("%s timeout:\n", name);
+    /* FAKE: the same reset in both branches; the compiler merges them */
+    if (D_800E1478) {
+        *D_800E1478 = 0x80000000;
+        *D_800E144C = 0;
+        *D_800E1458 = 0;
+        *D_800E1458;
+        *D_800E1478 = 0x60000000;
+        return 0;
+    }
+    *D_800E1478 = 0x80000000;
+    *D_800E144C = 0;
+    *D_800E1458 = 0;
+    *D_800E1458;
+    *D_800E1478 = 0x60000000;
+    return 0;
+}
+asm("nop");
 
 /* The last two are hand-written assembly (DecDCTvlcSize, DecDCTvlc). */
 INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", func_800A4124);

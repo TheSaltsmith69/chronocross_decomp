@@ -263,8 +263,8 @@ segments:
       - [0x19134, c, lib/libspu/spu]  # 80028934
       - [0x19C74, c, lib/libspu/s_dcb]  # 80029474
       - [0x19CA4, c, lib/libspu/s_sr]  # 800294A4
-      - [0x19D74, c, lib/libspu/s_m_util]  # 80029574  (its jump tables: own .rodata slice below)
-      - [0x1A2A4, c, lib/unk_80029AA4]  # 80029AA4  (its jump tables: own .rodata slice below)
+      - [0x19D74, c, lib/libspu/s_m_util]  # 80029574
+      - [0x19E84, c, lib/unk_80029AA4]  # 80029684  (its jump tables: own .rodata slice below)
       - [0x1B638, c, lib/libsn/creat]  # 8002AE38
       - [0x1B718, c, lib/libsn/snwrite]  # 8002AF18
       - [0x1B730, c, lib/libgte/mtx_00a]  # 8002AF30
@@ -277,6 +277,7 @@ segments:
       - [0x2D378, c, game/unk_8003CB78]  # 8003CB78
       - [0x2E554, c, lib/libgte/reg08]  # 8003DD54
       - [0x2E574, c, game/unk_8003DD74]  # 8003DD74
+      - [0x30470, c, lib/libspu/s_q]  # 8003FC70
       - [0x304F0, c, lib/libapi/a13]  # 8003FCF0
       - [0x30500, c, game/unk_8003FD00]  # 8003FD00
       - [0x31128, c, game/unk_80040928]  # 80040928  (boundary: first function that uses its rodata)
@@ -323,8 +324,7 @@ segments:
       - [0x52D1C, rodata, rodata_8006251C]
       - [0x52E68, .rodata, lib/libcd/bios]  # 80062668
       - [0x52F8C, rodata, rodata_8006278C]
-      - [0x5308C, .rodata, lib/libspu/s_m_util]  # 8006288C
-      - [0x53188, .rodata, lib/unk_80029AA4]  # 80062988
+      - [0x5308C, .rodata, lib/unk_80029AA4]  # 8006288C
       - [0x532F0, .rodata, game/unk_8002B070]  # 80062AF0
       - [0x53544, .rodata, game/unk_8002FE30]  # 80062D44
       - [0x53DE4, .rodata, game/unk_8003CB78]  # 800635E4

@@ -58,5 +58,3 @@ s32 _SpuIsInAllocateArea_(u32 a) {
 
 /* one word of padding follows */
 __asm__(".word 0");
-
-INCLUDE_ASM("asm/nonmatchings/lib/libspu/s_m_util", func_80029684);

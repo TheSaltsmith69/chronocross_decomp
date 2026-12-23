@@ -46,23 +46,29 @@ $(BUILD)/src/ov_%.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=
 # divide in it has the checks (the battle code around it has none).
 $(BUILD)/src/ov_battle/battle_800AA9DC.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79 --expand-div
 # The PsyQ library objects in the main EXE were compiled with the SN Systems
-# gcc 2.7.2 (cygnus-2.7.2-970404, plain signed char) writing for ASPSX
-# (-mmips-as: no split %hi/%lo, so struct bases stay in registers), and
-# assembled with ASPSX, whose delay-slot filling tools/aspsx_delay_slots.py
-# reproduces.
+# gcc 2.7.2 (plain signed char) writing for ASPSX (-mmips-as: no split
+# %hi/%lo, so struct bases stay in registers), and assembled with ASPSX, whose
+# delay-slot filling tools/aspsx_delay_slots.py reproduces. gcc-2.7.2-lib is
+# made by tools/patch_lib_cc1.py. -mhard-float only shows in gcc's loop pass:
+# more registers to count, so more constants move out of loops.
 LIB_CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -msoft-float -fgnu-linker -fsigned-char
-$(BUILD)/src/lib/%.o: CC1 := tools/gcc-2.7.2-cdk/cc1
-$(BUILD)/src/lib/%.o: CFLAGS := $(LIB_CFLAGS) -mmips-as
-# The same compiler writing for GNU as (split addresses)
-LIB_CDK_GAS := libmath/gedf2 libc2/strcmp libc2/memmove unk_8004B230
+$(BUILD)/src/lib/%.o: CC1 := tools/gcc-2.7.2-lib/cc1
+$(BUILD)/src/lib/%.o: CFLAGS := $(LIB_CFLAGS:-msoft-float=-mhard-float) -mmips-as
+# The double-precision helpers were built with soft float
+LIB_SOFT := libmath/sqrt libmath/adddf3 libsn/_fixusdf
+$(LIB_SOFT:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mmips-as
+# These fit the later build, writing for GNU as (split addresses)
+LIB_CDK_GAS := libmath/gedf2
+$(LIB_CDK_GAS:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 $(LIB_CDK_GAS:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
-# These still need the plain gcc 2.7.2
-LIB_272 := libc2/strlen libgpu/e00 libgpu/p41 libmath/fixdfsi
-$(LIB_272:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-psx/cc1
-$(LIB_272:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
+# ...and this one the plain gcc 2.7.2
+$(BUILD)/src/lib/libmath/fixdfsi.o: CC1 := tools/gcc-2.7.2-psx/cc1
+$(BUILD)/src/lib/libmath/fixdfsi.o: CFLAGS := $(LIB_CFLAGS) -mgas
 $(BUILD)/src/lib/%.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
 # The square root loads its double constants from .rdata.
 $(BUILD)/src/lib/libmath/sqrt.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | $(PYTHON) tools/aspsx_li_d.py
+# libcd/bios: its jump table is only word-aligned here (the object starts at 4 mod 8).
+$(BUILD)/src/lib/libcd/bios.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | sed 's/^\t\.align\t3$$/\t.align\t2/'
 # ASPSX pads each object's sections to 16 bytes (the nops after the last
 # function), so let GNU as pad these objects too.
 $(BUILD)/src/lib/%.o: ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -O1 -G0
@@ -75,8 +81,9 @@ LIB_NOPAD := 2mbyte libgte/fog_02 libgte/msc00 libgte/smp_05 \
 $(LIB_NOPAD:%=$(BUILD)/src/lib/%.o): ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 # The PsyQ libpress object at the start of the field overlay was compiled
 # with gcc 2.7.2 (unfilled jr delay slots), not the game's 2.8.1.
-$(BUILD)/src/ov_field/libpress.o: CC1 := tools/gcc-2.7.2-psx/cc1
-$(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+$(BUILD)/src/ov_field/libpress.o: CC1 := tools/gcc-2.7.2-lib/cc1
+$(BUILD)/src/ov_field/libpress.o: CFLAGS := $(LIB_CFLAGS:-msoft-float=-mhard-float) -mmips-as
+$(BUILD)/src/ov_field/libpress.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | sed -e '$$a\\t.rdata\n\t.align\t2\n\t.word\t0'
 # The double-precision maths library at the start of the result overlay is
 # another PsyQ library, one object per function: gcc 2.7.2 with ASPSX
 # delay-slot filling for some, the SN Systems cygnus-2.7.2 (unfilled jr
@@ -88,10 +95,18 @@ $(RESULT_MATH:%=$(BUILD)/src/ov_result/%.o): FIXALIGN := $(PYTHON) tools/aspsx_d
 $(RESULT_MATH_CDK:%=$(BUILD)/src/ov_result/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 # Jump tables here are 8-aligned relative to an object start at 4 mod 8,
 # so gcc's own .align 3 is kept.
-MENU_OBJS := menu_801D2804 menu_801EAABC menu_801EEC00
+MENU_OBJS := menu_801D3174 menu_801EAABC menu_801EEC00
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
 $(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
 $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
+# The menu starts with three objects compiled like the PsyQ library.
+MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,lib_801D2804 lib_801D2DB4 lib_801D2EE4)
+$(MENU_LIB): CC1 := tools/gcc-2.7.2-lib/cc1
+$(MENU_LIB): CFLAGS := $(LIB_CFLAGS:-msoft-float=-mhard-float) -mmips-as
+$(MENU_LIB): FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
+$(MENU_LIB): ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -O1 -G0
+# its .rodata (one string) was padded to 16 bytes too
+$(BUILD)/src/ov_menu/lib_801D2804.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | sed -e '$$a\\t.rdata\n\t.space\t12'
 # maspsx misses one mult hazard nop here (mflo, unrelated load, mult).
 $(BUILD)/src/ov_eff_46black/46black_801C5E04.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
 # maspsx drops the load-delay nop before a %lo(sym)(reg) access (func_800ADE24).
@@ -100,12 +115,23 @@ $(BUILD)/src/ov_field/field_800A39B4.o: FIXALIGN := $(PYTHON) tools/aspsx_lo_nop
 # game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
 # no divide-by-zero checks).
 $(BUILD)/src/lib/unk_80029AA4.o: CC1 := tools/gcc-2.8.1-psx/cc1
+$(BUILD)/src/lib/unk_8004B230.o: CC1 := tools/gcc-2.8.1-psx/cc1
 $(BUILD)/src/lib/unk_80029AA4.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
-$(BUILD)/src/lib/unk_80029AA4.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
+$(BUILD)/src/lib/unk_8004B230.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
+# (the .rodata of unk_80029AA4 starts at 4 mod 8, so both of its jump tables
+# have one word of padding in front)
+$(BUILD)/src/lib/unk_80029AA4.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2\n\t.word\t0/'
+$(BUILD)/src/lib/unk_8004B230.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
 $(BUILD)/src/lib/unk_80029AA4.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
+$(BUILD)/src/lib/unk_8004B230.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
 # libsn/_fixusdf (__fixunsdfsi) is C, but its object was assembled without
 # ASPSX delay-slot filling (the jr slot stays a nop).
 $(BUILD)/src/lib/libsn/_fixusdf.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
+# PCread and PCwrite likewise, and by the plain gcc 2.7.2
+LIB_SN := libsn/read libsn/creat
+$(LIB_SN:%=$(BUILD)/src/lib/%.o): CC1 := tools/gcc-2.7.2-psx/cc1
+$(LIB_SN:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
+$(LIB_SN:%=$(BUILD)/src/lib/%.o): FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
 
 ASFLAGS   := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 LDFLAGS   := -EL -nostdlib --no-check-sections -T undefined_funcs.txt -T linker_scripts/undefined_funcs_auto.txt \

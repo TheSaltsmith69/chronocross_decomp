@@ -179,7 +179,28 @@ void func_801C61B0(void) {
     func_80029C94_b107(&D_801C686C_b107);
 }
 
-INCLUDE_ASM("asm/ov_eff_daimou_d/nonmatchings/daimou_d_801C5E04", func_801C6204);
+typedef struct { s16 vx, vy, vz, pad; } SV_h6204;
+typedef struct { s32 vx, vy, vz; } V3_h6204;
+extern s32 D_801C68A0_h6204 asm("D_801C68A0");
+void func_801C6204(SV_h6204 *in, SV_h6204 *out, s8 *nrm) {
+    s32 nw;
+    V3_h6204 unused;
+    s32 d;
+
+    unused.vx = unused.vy = unused.vz = 0;
+    if (D_801C68A0_h6204 == 0x180) {
+{
+        nw = in->vy;
+        d = nw;
+}
+        if (d >= -0xC7) {
+            d += 0xC8;
+            out->vx = in->vx + (d * nrm[0] >> 8);
+            out->vz = in->vz + (d * nrm[2] >> 8);
+            out->vy = 0;
+        }
+    }
+}
 
 typedef struct { s16 vx, vy, vz, pad; } SV_h63D8_h6288;
 typedef struct { u8 r, g, b, cd; } CV_h63D8_h6288;

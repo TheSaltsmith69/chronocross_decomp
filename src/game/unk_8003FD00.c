@@ -65,4 +65,51 @@ void func_800404F4(u8 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003FD00", func_80040780);
+typedef struct { s16 x, y, w, h; } Rc_h0780;
+typedef struct { Rc_h0780 a; u8 p[0x10]; } De_h0780;
+extern u16 *D_1F800014_h0780 asm("D_1F800014");
+extern void GetDispEnv_h0780(De_h0780 *) asm("GetDispEnv");
+extern void StoreImage_h0780(Rc_h0780 *, u16 *) asm("StoreImage");
+extern void LoadImage_h0780(Rc_h0780 *, u16 *) asm("LoadImage");
+extern s32 DrawSync_h0780(s32) asm("DrawSync");
+extern s32 AverageZ3_h0780(s32, s32, s32) asm("AverageZ3");
+void func_80040780(void) {
+    De_h0780 d;
+    Rc_h0780 r;
+    u16 *p, *b0 = D_1F800014_h0780, *b1 = (u16 *)((u8 *)b0 + 0x8000);
+    s32 i, j;
+
+    GetDispEnv_h0780(&d);
+    r = d.a;
+    r.w = 0x40;
+    StoreImage_h0780(&r, b0);
+    DrawSync_h0780(0);
+    for (i = 0; i != 5; i++) {
+        if (i & 1) {
+            p = b1;
+        } else {
+            p = b0;
+        }
+        r = d.a;
+        r.x += (i + 1) * 0x40;
+        r.w = 0x40;
+        if (i != 5) {
+            if (i & 1) {
+                StoreImage_h0780(&r, b0);
+            } else {
+                StoreImage_h0780(&r, b1);
+            }
+        }
+        j = 0;
+do {
+    u16 c = *p;
+            s32 z = AverageZ3_h0780((c & 0x1F) << 2, (c & 0x3E0) >> 3, (c & 0x7C00) >> 8);
+            *p++ = z | (z << 5) | (z << 10) | 0x8000;
+j++;
+        } while (j != 0x4000);
+        r.x = i << 6;
+        r.y = 0x100;
+        LoadImage_h0780(&r, p - 0x4000);
+    }
+    DrawSync_h0780(0);
+}

@@ -356,7 +356,22 @@ void func_801C69B0(Part_n3 *parts, s32 arg1, s32 grav, Vec_n3 *origin) {
     parts[0x3B].p = *origin;
 }
 
-INCLUDE_ASM("asm/ov_eff_spark/nonmatchings/spark_801C5E04", func_801C6AD8);
+typedef struct { s32 x, y, z; } V3_h6AD8;
+typedef struct { s16 x, y, z, w; s32 p[2]; } Pt_h6AD8;
+extern s16 D_1F800010_h6AD8 asm("D_1F800010");
+extern s32 func_801C6510_h6AD8(Pt_h6AD8 *, s32, s32) asm("func_801C6510");
+void func_801C6AD8(Pt_h6AD8 *p, s32 b, s32 c, V3_h6AD8 *v) {
+    s32 i, t, u;
+
+    p[59].y += c * D_1F800010_h6AD8;
+    p[59].x += v->x * D_1F800010_h6AD8;
+    p[59].z += v->z * D_1F800010_h6AD8;
+    for (i = 58; i >= 0; i--) {
+        t = c * D_1F800010_h6AD8;
+        p[i].y += t / 5;
+        func_801C6510_h6AD8(p, b, i);
+    }
+}
 
 typedef struct { s16 x, y, z, w; s32 q[2]; } Pt_h6BEC;
 typedef struct { u8 p[3]; u8 len; u8 r0, g0, b0, code; s32 xy0; u8 r1, g1, b1, p1; s32 xy1; } Ln_h6BEC;

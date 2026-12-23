@@ -869,7 +869,43 @@ void func_8004FAC4(u32 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8004DE10", func_8004FB78);
+typedef struct { u8 p[0x60]; s32 w60, w64; u16 h68; u8 p1[4]; u16 h6E; } Mu_hFB78;
+extern Mu_hFB78 *D_8008BE50_hFB78 asm("D_8008BE50");
+extern Mu_hFB78 *D_8008ABF8_hFB78 asm("D_8008ABF8");
+extern u8 D_80087980_hFB78[] asm("D_80087980");
+extern u8 *D_8008ABF4_hFB78 asm("D_8008ABF4");
+extern void func_8004ED00_hFB78(Mu_hFB78 *, u8 *) asm("func_8004ED00");
+void func_8004FB78(s32 *a) {
+    s32 t = 1;
+    s32 v;
+    Mu_hFB78 *p;
+    u8 *c;
+
+    if (a[1] != 0) {
+{
+        v = a[1];
+        t = v;
+}
+    }
+    v = (a[2] & 0x7F) << 16;
+    if (a[0] == 0 || a[0] == D_8008BE50_hFB78->h6E) {
+        p = D_8008BE50_hFB78;
+        v -= p->w60;
+v /= t;
+        p->w64 = v;
+p->h68 = t;
+        func_8004ED00_hFB78(p, D_80087980_hFB78);
+    } else {
+        p = D_8008ABF8_hFB78;
+        if (p != 0 && a[0] != 0 && a[0] == p->h6E) {
+            v -= p->w60;
+v /= t;
+                p->w64 = v;
+p->h68 = t;
+            func_8004ED00_hFB78(p, D_8008ABF4_hFB78);
+        }
+    }
+}
 
 extern s16 D_8008BE6C_h asm("D_8008BE6C");
 extern s32 D_8008BF00_w asm("D_8008BF00");

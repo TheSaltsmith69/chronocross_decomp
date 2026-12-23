@@ -2861,7 +2861,29 @@ void func_800B21C8(u8 *a0) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B2268);
+extern char D_800A3364_h2268[] asm("D_800A3364");
+extern s32 D_800A0F00_h2268[] asm("D_800A0F00");
+typedef struct { u8 p[0x1C]; } Lt_h2268;
+extern Lt_h2268 D_8007E8A8_h2268[] asm("D_8007E8A8");
+extern void **func_800B5550_h2268(void) asm("func_800B5550");
+extern void **func_800B55D0_h2268(void) asm("func_800B55D0");
+extern void func_80029DD8_h2268(char *, char *, s32) asm("func_80029DD8");
+extern void func_8009789C_h2268(void *, s32, Lt_h2268 *) asm("func_8009789C");
+s32 func_800B2268(u8 *a0) {
+    u8 *q = *(u8 **)(a0 + 0x108);
+    void **o;
+    if (*(s16 *)(q + 2) == 0) o = func_800B5550_h2268();
+    else o = func_800B55D0_h2268();
+    if (!o) func_80029DD8_h2268(D_800A3364_h2268, "kz_LightPosEL()", D_800A0F00_h2268[*(s16 *)(q + 2)]);
+    {
+u16 k = *(u16 *)(q + 4);
+u16 i;
+i = k & 0xFF;
+k >>= 8;
+func_8009789C_h2268(*o, k, &D_8007E8A8_h2268[i]);
+}
+    return 3;
+}
 
 typedef struct { s32 a, b, c, pad[4]; } S8007E8A8;
 extern S8007E8A8 D_8007E8A8[];

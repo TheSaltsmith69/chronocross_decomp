@@ -461,7 +461,50 @@ void func_801C6CD0(u8 *verts, u8 *cols, s16 count, Prim_h6CD0 *p) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_fnoise/nonmatchings/fnoise_801C5E04", func_801C7000);
+typedef struct { s16 x, y, z, w; } S4_h7000;
+typedef struct { s8 r, g, b, cd; } Cs_h7000;
+typedef struct { S4_h7000 v[4]; union { u32 w; struct { u8 u, v; u16 h; } b; } a[2]; union { s16 h; u8 b[2]; } c; s16 h2A; s8 b2C, b2D, b2E, b2F; } Tr_h7000;
+typedef struct { u8 b0, b1, b2, b3; } B4_h7000;
+extern Tr_h7000 *func_801C6914_h7000(void) asm("func_801C6914");
+extern u16 D_801C9406_b_[] asm("D_801C9406");
+#define D_801C9406_h7000 D_801C9406_b_[0]
+extern s16 D_801C940E_h7000 asm("D_801C940E");
+extern u16 D_801C9404_b_[] asm("D_801C9404");
+#define D_801C9404_h7000 D_801C9404_b_[0]
+extern s16 D_801C940C_h7000 asm("D_801C940C");
+extern B4_h7000 D_801C9408_h7000 asm("D_801C9408");
+extern s32 rand_h7000(void) asm("rand");
+void func_801C7000(S4_h7000 *a, S4_h7000 *b, S4_h7000 *c, Cs_h7000 *d, Cs_h7000 *e, Cs_h7000 *f, u32 uv, s16 t) {
+    Tr_h7000 *p = func_801C6914_h7000();
+
+    p->v[0] = *a;
+    p->v[1] = *b;
+    p->v[2] = *c;
+    p->b2F = 3;
+    p->a[0].w = (uv & 0xFFFF) | ((D_801C9406_h7000 + (D_801C940E_h7000 << 6)) << 16);
+{
+s32 v = (D_801C9404_h7000 + D_801C940C_h7000) << 16;
+p->c.h = t;
+p->a[1].w = (uv >> 16) | v;
+}
+    if (D_801C9408_h7000.b3 & 0x60) {
+        p->a[0].b.u = d->r - 0x80;
+        p->a[0].b.v = d->g - 0x80;
+        p->a[1].b.u = e->r - 0x80;
+        p->a[1].b.v = e->g - 0x80;
+        p->c.b[0] = f->r - 0x80;
+        p->c.b[1] = f->g - 0x80;
+        p->a[1].b.h = ((D_801C9408_h7000.b3 & 0xC) << 3) | 0x97;
+        p->a[0].b.h = 0x3890;
+    }
+    p->b2C = (d->r + e->r + f->r) / 3;
+    p->b2D = (d->g + e->g + f->g) / 3;
+    p->b2E = (d->b + e->b + f->b) / 3;
+    p->b2C = p->b2C * (rand_h7000() % 1024 + 0xC00) >> 12;
+    p->b2D = p->b2D * (rand_h7000() % 1024 + 0xC00) >> 12;
+    p->b2E = p->b2E * (rand_h7000() % 1024 + 0xC00) >> 12;
+    p->v[2].w = rand_h7000() % 3;
+}
 
 typedef struct { s16 x, y, z, w; } SVec_h6B1C_h731C;
 typedef struct { u8 r, g, b, cd; } Col_h6B1C_h731C;

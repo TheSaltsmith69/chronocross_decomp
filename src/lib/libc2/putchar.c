@@ -44,4 +44,43 @@ void func_800105B0(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libc2/putchar", func_800105EC);
+typedef struct { s32 a; } Up_h05EC;
+extern void func_800104B4_h05EC(char) asm("func_800104B4");
+extern s32 write_h05EC(s32, u8 *, s32) asm("write");
+extern s32 D_80063D30_h05EC asm("D_80063D30");
+extern s8 D_80063CA1_h05EC[] asm("D_80063CA1");
+extern s32 D_80063D34_h05EC asm("D_80063D34");
+extern u8 D_8006CE40_h05EC[] asm("D_8006CE40");
+static __inline__ void put(char c) {
+    switch (c) {
+    case '\n':
+        func_800104B4_h05EC('\r');
+        D_80063D30_h05EC = 0;
+        break;
+    case '\t':
+        do {
+            func_800104B4_h05EC(' ');
+        } while (D_80063D30_h05EC & 7);
+        return;
+    default:
+        if (D_80063CA1_h05EC[(u8)c] & 0x97) {
+            D_80063D30_h05EC++;
+        }
+        break;
+    }
+    if (D_80063D34_h05EC >= 0x20) {
+        write_h05EC(1, D_8006CE40_h05EC, D_80063D34_h05EC);
+        D_80063D34_h05EC = 0;
+    }
+    D_8006CE40_h05EC[D_80063D34_h05EC++] = c;
+}
+static __inline__ void flush(void) {
+    if (D_80063D34_h05EC > 0) {
+        write_h05EC(1, D_8006CE40_h05EC, D_80063D34_h05EC);
+        D_80063D34_h05EC = 0;
+    }
+}
+void func_800105EC(char c) {
+    put(c);
+    flush();
+}
