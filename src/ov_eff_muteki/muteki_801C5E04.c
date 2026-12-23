@@ -107,4 +107,86 @@ void func_801C6094(void) {
     func_800B409C_b182();
 }
 
-INCLUDE_ASM("asm/ov_eff_muteki/nonmatchings/muteki_801C5E04", func_801C60C0);
+typedef struct { s16 h0; u16 h2; } Ev_h60C0;
+typedef struct { u8 t0, t1, t2, len, r0, g0, b0, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } F4_h60C0;
+typedef struct { u8 t0, t1, t2, len; u32 w4; } Dm_h60C0;
+extern s32 D_8007ED6C_h60C0 asm("D_8007ED6C");
+extern void SetRotMatrix_h60C0(s32) asm("SetRotMatrix");
+extern void SetTransMatrix_h60C0(s32) asm("SetTransMatrix");
+extern void func_8004257C_h60C0(s16, s16, Ev_h60C0 *, s32, s32, s32, s32) asm("func_8004257C");
+extern void func_80011474_h60C0(void *, s32) asm("func_80011474");
+extern void AddPrim_h60C0(s32, void *) asm("AddPrim");
+extern u8 *D_1F800014_h60C0 asm("D_1F800014");
+static __inline__ void *al_h60C0(s32 n) {
+    u8 *r = D_1F800014_h60C0;
+    D_1F800014_h60C0 = r + n;
+    return r;
+}
+void func_801C60C0(Ev_h60C0 *e, s32 x, s32 y, s32 ot, u32 c) {
+    s32 n = e->h2;
+    s32 dx, dy, sx, sy, i;
+
+    if (x >= 0 && y >= 0 && x < 0x141 && y < 0xE1) {
+        dx = 0x140 - x - x;
+        sx = (dx << 12) / n;
+        x <<= 12;
+        dy = 0xE0 - y - y;
+        sy = (dy << 12) / n;
+        y <<= 12;
+        for (i = 0; i < n; i++) {
+            SetRotMatrix_h60C0(D_8007ED6C_h60C0);
+            SetTransMatrix_h60C0(D_8007ED6C_h60C0);
+            func_8004257C_h60C0(x >> 12, y >> 12, e, i + 1, ot + 4, 2, 0x808080);
+            x += sx;
+            y += sy;
+        }
+        c &= 0xFFFFFF;
+        if (c != 0) {
+            s32 r, g, b, z;
+            F4_h60C0 *p;
+            Dm_h60C0 *q;
+            u8 *m0;
+            s32 m;
+
+            z = 0x25400;
+            m0 = D_1F800014_h60C0;
+            p = (F4_h60C0 *)m0;
+            D_1F800014_h60C0 = m0 + 24;
+            b = c >> 16;
+            g = (c >> 8) & 0xFF;
+            r = c & 0xFF;
+            m = z - (dx * dx + dy * dy);
+            if (r != 0) {
+                r = z / r;
+                r = m / r;
+            }
+            if (g != 0) {
+                g = z / g;
+                g = m / g;
+            }
+            if (b != 0) {
+                b = z / b;
+                b = m / b;
+            }
+            p->len = 5;
+            p->code = 0x28;
+            p->r0 = r;
+            p->g0 = g;
+            p->b0 = b;
+            p->x0 = 0;
+            p->y0 = 0;
+            p->x1 = 0x140;
+            p->y1 = 0;
+            p->x2 = 0;
+            p->y2 = 0xE0;
+            p->x3 = 0x140;
+            p->y3 = 0xE0;
+            func_80011474_h60C0(p, 1);
+            AddPrim_h60C0(ot, p);
+            q = al_h60C0(sizeof(Dm_h60C0));
+            q->len = 1;
+            q->w4 = 0xE1000220;
+            AddPrim_h60C0(ot, q);
+        }
+    }
+}

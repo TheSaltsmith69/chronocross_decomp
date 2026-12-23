@@ -328,7 +328,109 @@ void func_8002B6C0(void) {
     func_80022508_hB6C0();
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002B8C0);
+typedef struct { u8 b0, b1; u16 h2; u8 b4, b5, b6, b7; } In_hB8C0;
+typedef struct { u8 p[8]; s16 h8; u8 p1[0xA]; u8 b14, b15, b16, b17, b18, b19, b1A, b1B, b1C, b1D; } Pd_hB8C0;
+extern u8 D_8006AF44_hB8C0[] asm("D_8006AF44");
+extern u8 D_8006B479_hB8C0 asm("D_8006B479");
+extern u8 D_8006B3F9_hB8C0 asm("D_8006B3F9");
+extern s32 PadGetState_hB8C0(s32) asm("PadGetState");
+extern s32 PadInfoAct_hB8C0(s32, s32, s32) asm("PadInfoAct");
+extern s32 PadSetActAlign_hB8C0(s32, u8 *) asm("PadSetActAlign");
+extern s32 func_80022474_hB8C0(s32) asm("func_80022474");
+extern void func_80022510_hB8C0(Pd_hB8C0 *) asm("func_80022510");
+extern void func_8002BB7C_hB8C0(Pd_hB8C0 *, s32) asm("func_8002BB7C");
+extern void func_8002BC2C_hB8C0(Pd_hB8C0 *) asm("func_8002BC2C");
+void func_8002B8C0(In_hB8C0 *in, Pd_hB8C0 *p, s32 port) {
+    s32 st;
+    u16 r;
+    u16 k;
+    u32 kind;
+    s32 a;
+
+    if (in->b0 == 0) {
+        kind = in->b1 >> 4;
+        st = PadGetState_hB8C0(port);
+        if (st < 2) {
+            p->b15 = 0;
+        }
+        if (p->b15 == 0) {
+            if (PadInfoAct_hB8C0(port, -1, 1) == 0) {
+                if (st == 2) {
+                    p->b15 = 1;
+                }
+            } else if (st == 6 && PadSetActAlign_hB8C0(port, D_8006AF44_hB8C0) != 0) {
+                p->b15 = 1;
+            }
+        }
+        p->b1A = p->b1C;
+        p->b1B = p->b1D;
+        p->b1C = 0;
+        p->b1D = 0;
+        p->b19 = 0;
+        p->b18 = 0;
+        p->b17 = 0;
+        p->b16 = 0;
+        if (p->b15 != 0) {
+            switch (kind) {
+            case 7: {
+                    u32 h;
+
+                    p->b14 = 1;
+                    h = in->h2;
+                    p->b16 = in->b4;
+                    p->b17 = in->b5;
+                    p->b18 = in->b6;
+                    p->b19 = in->b7;
+                    r = ~((h >> 8) | ((h & 0xFF) << 8));
+                    func_80022510_hB8C0(p);
+                    k = r;
+                    if (p->b18 < 0x40) {
+                        k = r | 0x8000;
+                    }
+                    if (p->b18 > 0xC0) {
+                        k |= 0x2000;
+                    }
+                    if (p->b19 < 0x40) {
+                        k |= 0x1000;
+                    }
+                    if (p->b19 > 0xC0) {
+                        k |= 0x4000;
+                    }
+                    a = k << 16;
+                    a >>= 16;
+                    p->h8 = k;
+                    break;
+                }
+            case 4: {
+                    u32 h;
+
+                    p->b14 = 0;
+                    h = in->h2;
+                    k = ~((h >> 8) | ((h & 0xFF) << 8));
+                    a = k << 16;
+                    a >>= 16;
+                    p->h8 = k;
+                    break;
+                }
+            default:
+                return;
+            }
+            r = func_80022474_hB8C0(a);
+            k = r;
+            if (D_8006B479_hB8C0 == 0 && D_8006B3F9_hB8C0 != 0) {
+                if (r & 8) {
+                    k = r | func_80022474_hB8C0(0x40);
+                }
+                if (k & 4) {
+                    k |= func_80022474_hB8C0(0x20);
+                }
+            }
+            func_8002BB7C_hB8C0(p, k & 0xFFFF);
+            return;
+        }
+    }
+    func_8002BC2C_hB8C0(p);
+}
 
 extern u8 D_8006B43D;
 extern s16 D_1F800010;
@@ -354,7 +456,32 @@ void func_8002BB70(u8 arg0) {
     D_8006B43D_t = arg0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002BB7C);
+typedef struct { u16 cur; volatile u16 trig; u16 rel; u16 rep; s32 x8; u32 hold; s32 time; } Pad_hBB7C;
+extern s32 D_8007EAF4_hBB7C asm("D_8007EAF4");
+extern s32 D_8007EAF0_hBB7C asm("D_8007EAF0");
+extern s32 D_8006B3E8_hBB7C asm("D_8006B3E8");
+extern u32 D_8006B3E4_hBB7C asm("D_8006B3E4");
+/* Update a button word: pressed, released, and auto-repeat bits. */
+void func_8002BB7C(Pad_hBB7C *p, s32 now) {
+    s32 t = p->cur;
+    u16 old = t;
+    do { /* FAKE: only steers register allocation */
+        t = now & ~t;
+    } while (0);
+    p->cur = now;
+    p->trig = t;
+    p->rep = t;
+    p->rel = old & ~now;
+    p->time = D_8007EAF4_hBB7C;
+    if (p->trig != 0 || p->rel != 0) {
+        p->hold = 0;
+    } else {
+        p->hold += D_8007EAF0_hBB7C;
+    }
+    if (p->hold > D_8006B3E4_hBB7C && !(p->hold & D_8006B3E8_hBB7C)) {
+        p->rep = p->cur;
+    }
+}
 
 void func_8002BC2C(Unk8002BC2C *arg0) {
     arg0->unk1C = 0;

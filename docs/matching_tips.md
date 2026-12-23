@@ -459,3 +459,25 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   (func_8001EFA8).
 - A pointer to a local array set inside `if (k != 0) { pid = id; do { } while (k != 0); }` instead of before it (func_8001EFA8).
 - Constants copied into local structs with `lwl`/`lwr` are initial values: `Color a = { 0xFF, 0xFF, 0xFF, 0 };` (func_8001EFA8).
+
+## Round 18
+
+- **One variable used for several unrelated values** is the most productive idea so far: the original often reuses `i`, `t` or `f` for a
+  pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (func_800B4D98@ov_battle,
+  func_8004DEB8, func_8009635C, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
+- **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
+  (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
+- **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
+  (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (func_801F2E44@ov_enct) and
+  `m = &TABLE[i]; s3 = G; m->h2 = v;` (func_800CC6B8@ov_battle).
+- Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (func_800BC940@ov_battle).
+- `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
+  (func_801C633C@ov_eff_ki_deth). Results go into new `u8` variables instead of back into the inputs.
+- The same code at the end of both branches, with a block-local pointer in each (func_801F2E44); block-scoped locals per `case`
+  (func_8002B8C0, func_801C5E04@ov_eff_k_monk).
+- Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (func_800B5AFC@ov_battle).
+- Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (func_801EB09C@ov_result).
+- An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
+- `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).
+- A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
+  `volatile` gives `lhu` and shifts (func_800B0EE0@ov_battle).

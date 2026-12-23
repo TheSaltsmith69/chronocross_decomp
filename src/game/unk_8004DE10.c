@@ -21,7 +21,49 @@ u16 func_8004DE64(s32 arg0, S4DE64 *arg1) {
     return arg1->h7E;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8004DE10", func_8004DEB8);
+typedef struct { u8 p[8]; u32 w8, wC; } Mq_hDEB8;
+typedef struct { u8 p[0x108]; s32 w108; u8 p1[0x18]; } Vq_hDEB8;
+extern Mq_hDEB8 *D_8008ABF8_hDEB8 asm("D_8008ABF8");
+extern Mq_hDEB8 *D_8008BE50_hDEB8 asm("D_8008BE50");
+extern Vq_hDEB8 *D_8008ABF4_hDEB8 asm("D_8008ABF4");
+extern Mq_hDEB8 D_8008BEB0_hDEB8 asm("D_8008BEB0");
+/* Free the hardware voices that only the paused song still holds. */
+void func_8004DEB8(void) {
+    u32 m, r, v, x, b, k;
+    s32 i, n;
+    Vq_hDEB8 *e;
+
+    i = (s32)D_8008ABF8_hDEB8;
+    if (i == 0) {
+        return;
+    }
+    m = (u32)D_8008BE50_hDEB8;
+    x = ((Mq_hDEB8 *)m)->w8;
+    v = ((Mq_hDEB8 *)m)->wC;
+    k = x & v;
+    b = ((Mq_hDEB8 *)i)->w8 & ((Mq_hDEB8 *)i)->wC;
+    m = ((Mq_hDEB8 *)i)->wC;
+    i = ~k | b;
+    m = ~(m & i);
+    m &= v;
+    m &= 0xFFFFFF;
+    r = 0;
+    for (i = 0; m != 0; i++) {
+        if (m & (1 << i)) {
+            n = 0x20;
+            e = D_8008ABF4_hDEB8;
+            do {
+                if (e->w108 == i) {
+                    e->w108 = 0x18;
+                    r |= 1 << i;
+                }
+                e++;
+            } while (--n != 0);
+            m &= ~(1 << i);
+        }
+    }
+    D_8008BEB0_hDEB8.wC = r | D_8008BEB0_hDEB8.wC;
+}
 
 s32 func_8004DF98(u32 *arg0) {
     s32 n = 0;

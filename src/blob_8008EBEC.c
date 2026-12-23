@@ -2898,7 +2898,57 @@ void func_80096354(u8 *arg0, s16 arg1) {
     *(s16 *)(arg0 + 0x20) = arg1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009635C);
+typedef struct { u8 p[0x10]; u32 *w10; } Od_h635C;
+typedef struct { Od_h635C *w0; u16 *w4, *w8; u32 *wC; u8 p[6]; u16 h16, h18, h1A, h1C, h1E, h20, h22, h24, h26, h28; } Ob_h635C;
+extern void func_8002FE30_h635C() asm("func_8002FE30");
+extern void func_80096190_h635C(Ob_h635C *, s32) asm("func_80096190");
+extern void func_800961A4_h635C(Ob_h635C *, s32) asm("func_800961A4");
+void func_8009635C(Ob_h635C *a, s32 b, s32 c) {
+    u32 *t;
+    s32 n;
+
+    a->w8 = a->w4;
+    a->h1C = a->h18;
+    a->h1E = a->h1A;
+    if (b & 0x80) {
+        t = a->wC;
+        b -= 0x80;
+        if (t != 0) {
+            if (b >= *t) {
+                func_8002FE30_h635C("Kz_motionSetNumber(): err000 %x\n", b + 0x80);
+                return;
+            }
+        } else {
+            func_8002FE30_h635C("Kz_motionSetNumber(): err001\n");
+            return;
+        }
+    } else {
+        t = a->w0->w10;
+        if (b >= *t) {
+            func_8002FE30_h635C("Kz_motionSetNumber(): err002 %x\n");
+            return;
+        }
+    }
+    t = (u32 *)t[b + 1];
+    n = *(u16 *)t;
+    t++;
+    a->w4 = (u16 *)t;
+    t = (u32 *)(c & 0x1FFF);
+    a->h24 = (s32)t;
+    a->h26 = 0;
+    a->h28 = 0;
+    a->h16 = b;
+    a->h18 = 0;
+    a->h20 = 0;
+    a->h1A = n << 8;
+    if (c & 0x8000) {
+        func_80096190_h635C(a, 0x8000);
+    } else {
+        func_800961A4_h635C(a, 0x8000);
+    }
+    func_800961A4_h635C(a, 0x6000);
+    func_80096190_h635C(a, c & 0x6000);
+}
 
 typedef struct { s16 x, y, z; } S3_h64A8;
 void func_800964A8(S3_h64A8 *a, S3_h64A8 *b) {

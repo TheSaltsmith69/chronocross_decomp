@@ -2269,7 +2269,50 @@ void func_801F2D90(void) {
     func_801F2AF8_b48();
 }
 
-INCLUDE_ASM("asm/ov_enct/nonmatchings/enct_801EE000", func_801F2E44);
+extern u8 D_8006B3E0_h2E44 asm("D_8006B3E0");
+extern u8 D_8006B3F4_h2E44 asm("D_8006B3F4");
+extern void *D_800D8694_h2E44 asm("D_800D8694");
+extern u8 D_801F3074_h2E44[] asm("D_801F3074");
+extern s32 PCopen_h2E44(const char *, s32, s32) asm("PCopen");
+extern s32 PClseek_h2E44(s32, s32, s32) asm("PClseek");
+extern void *func_80029B50_h2E44(s32) asm("func_80029B50");
+extern void PCread_h2E44(s32, void *, s32) asm("PCread");
+extern void func_80028614_h2E44(s32) asm("func_80028614");
+extern void func_80041AEC_h2E44(void *) asm("func_80041AEC");
+extern void func_80042004_h2E44(void *) asm("func_80042004");
+extern void func_80042214_h2E44(void *) asm("func_80042214");
+extern void func_80033074_h2E44(s32) asm("func_80033074");
+extern void func_8002A228_h2E44(s32) asm("func_8002A228");
+const char D_801F304C_h2E44[40] asm("D_801F304C") = "c:\\work\\cdrom\\battle\\effects\\enct.prd\0e\3";
+s32 func_801F2E44(void) {
+    D_8006B3E0_h2E44 = 1;
+    if (D_8006B3F4_h2E44 == 0) {
+        void **d = &D_800D8694_h2E44;
+        void *p = D_801F3074_h2E44;
+
+        *d = p;
+        func_80041AEC_h2E44(p);
+        func_80042004_h2E44(p);
+        func_80042214_h2E44(p);
+    } else {
+        void *q;
+        s32 fd, n;
+
+        fd = PCopen_h2E44(D_801F304C_h2E44, 0, 0);
+        n = PClseek_h2E44(fd, 0, 2);
+        q = func_80029B50_h2E44(n);
+        PClseek_h2E44(fd, 0, 0);
+        PCread_h2E44(fd, q, n);
+        func_80028614_h2E44(fd);
+        D_800D8694_h2E44 = q;
+        func_80041AEC_h2E44(q);
+        func_80042004_h2E44(q);
+        func_80042214_h2E44(q);
+    }
+    D_8006B3E0_h2E44 = 0;
+    func_80033074_h2E44(0x200);
+    func_8002A228_h2E44(0x6E69616D);
+}
 
 typedef struct { u32 tag; u32 code[2]; } DS_2F34;
 typedef struct { u32 tag; u32 code[5]; } DM_2F34;

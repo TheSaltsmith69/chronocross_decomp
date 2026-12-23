@@ -189,7 +189,55 @@ void func_801C61F0(Tk_h61F0 *t) {
     }
 }
 
-INCLUDE_ASM("asm/ov_eff_lasdes1/nonmatchings/lasdes1_801C5E04", func_801C6380);
+typedef struct { s16 x, y, z, w; } Sv_h6380;
+typedef struct { s32 x, y, z, w; } V4_h6380;
+typedef struct { u8 b[4]; } Qd_h6380;
+typedef struct { s32 w0, w4, w8; } El_h6380;
+typedef struct { s32 w0, w4, w8; u8 p[0x10]; El_h6380 *w1C; u8 p1[0x30]; s16 h50; u8 p2[0x16]; s16 h68, h6A, h6C; } Ob_h6380;
+extern s32 D_801C800C_h6380 asm("D_801C800C");
+extern Qd_h6380 *D_801C8000_h6380 asm("D_801C8000");
+extern Sv_h6380 *D_801C8004_h6380 asm("D_801C8004");
+extern void Square0_h6380(V4_h6380 *, V4_h6380 *) asm("Square0");
+extern s32 SquareRoot0_h6380(s32) asm("SquareRoot0");
+extern void func_8003944C_h6380(Ob_h6380 *) asm("func_8003944C");
+void func_801C6380(Ob_h6380 *o) {
+    u8 unused[0x20];
+    Sv_h6380 v;
+    V4_h6380 a, b;
+    Sv_h6380 *s;
+    s32 i, d, c;
+    s32 q;
+    s32 r;
+
+    v.x = o->w0 >> 16;
+    v.y = o->w4 >> 16;
+    v.z = o->w8 >> 16;
+    r = (s16)(o->h50 / 6);
+    q = -0x80;
+    for (i = 0; i != D_801C800C_h6380; i++) {
+        s = &D_801C8004_h6380[i];
+        a.x = s->x - v.x;
+        a.z = s->z - v.z;
+        a.y = s->y - v.y;
+        Square0_h6380(&a, &b);
+        d = SquareRoot0_h6380(b.x + b.z + b.y) - r;
+        if (d < 0) {
+            d = -d;
+            d = d * q;
+            d /= r;
+            c = d + 0x80;
+            if (c < D_801C8000_h6380[i].b[0]) {
+                D_801C8000_h6380[i].b[0] = (o->h68 >> 4) * c / 128;
+                D_801C8000_h6380[i].b[1] = (o->h6A >> 4) * c / 128;
+                d = (o->h6C >> 4) * c;
+                D_801C8000_h6380[i].b[2] = d / 128;
+            }
+        }
+    }
+    if ((o->w1C->w8 & 0x3F) == 3) {
+        func_8003944C_h6380(o);
+    }
+}
 
 typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; u16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x44]; u16 h74, h76; u8 p6[2]; u16 h7A; u8 p7[2]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE, hB0; } Kz_h659C;
 typedef struct { Kz_h659C *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h659C;

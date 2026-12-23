@@ -2498,7 +2498,71 @@ s32 func_800B0ED0(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800AA9DC", func_800B0EE0);
+typedef struct { s32 x, y, z, w; } V4_h0EE0;
+typedef struct { u8 p[0x48]; s16 h48; u8 p1[0x1A]; struct { u8 p[0x10]; s32 w10; } *w64; } Kb_h0EE0;
+typedef struct Nq_h0EE0 { struct Nq_h0EE0 *w0, *w4; s32 w8; u8 p[0x78]; V4_h0EE0 v84, v94; s16 hA4, hA6, hA8; u8 p2[0xA]; Kb_h0EE0 *wB4; u8 p3[0x50]; s16 *w108; s32 w10C; s16 h110; } Ow_h0EE0;
+typedef struct { u8 r, g, b, c; } Cl_h0EE0;
+typedef struct Nv_h0EE0 { u8 p[0xC]; Ow_h0EE0 *wC; s16 h10, h12, h14, h16, h18, h1A, h1C, h1E, h20, h22; Cl_h0EE0 c24; } Nq_h0EE0;
+typedef struct { u32 addr : 24; u32 len : 8; } Tg_h0EE0;
+typedef struct { u8 p[3]; u8 len; u8 r, g, b, code; s16 x0, y0, x1, y1, x2, y2, x3, y3; } F4_h0EE0;
+typedef struct { u8 p[3]; u8 len; u32 w4; } Dm_h0EE0;
+extern u8 *D_1F800014_h0EE0 asm("D_1F800014");
+extern struct { s16 v; } S1F800010_h0EE0 asm("D_1F800010");
+extern u32 D_1F80000C_h0EE0 asm("D_1F80000C");
+extern u32 *D_8007EE0C_h0EE0 asm("D_8007EE0C");
+void func_800B0EE0(Nq_h0EE0 *n) {
+    Cl_h0EE0 c;
+    s32 x, y, z;
+    s32 t;
+    F4_h0EE0 *p;
+    Dm_h0EE0 *m;
+    Nq_h0EE0 *q;
+    s32 nw;
+
+    q = n;
+    n->h10 = -S1F800010_h0EE0.v + n->h10;
+    t = S1F800010_h0EE0.v;
+    if (n->h10 <= 0) {
+        func_8009CA60(n);
+        return;
+    }
+    x = q->h1C * t;
+    y = q->h1E * t;
+    z = q->h20 * t;
+    q->h14 += x;
+    q->h16 += y;
+    q->h18 += z;
+    c.r = (u16)q->h14 >> 4;
+    c.g = (u16)q->h16 >> 4;
+    c.b = (u16)q->h18 >> 4;
+    p = (F4_h0EE0 *)D_1F800014_h0EE0;
+    if ((u32)p + 0x20 < D_1F80000C_h0EE0) {
+        D_1F800014_h0EE0 = (u8 *)(p + 1);
+        p->x0 = 0;
+        p->y0 = 0;
+        p->x1 = 0x140;
+        p->y1 = 0;
+        p->x2 = 0;
+        p->y2 = 0xE0;
+        p->x3 = 0x140;
+        p->y3 = 0xE0;
+        *(u32 *)&p->r = *(u32 *)&c;
+        p->len = 5;
+        p->code = 0x28;
+        nw = ((Tg_h0EE0 *)D_8007EE0C_h0EE0)->addr;
+        ((Tg_h0EE0 *)p)->addr = nw;
+        ((Tg_h0EE0 *)D_8007EE0C_h0EE0)->addr = (u32)p;
+        if (q->h12 != 0) {
+            p->code |= 2;
+            m = (Dm_h0EE0 *)D_1F800014_h0EE0;
+            D_1F800014_h0EE0 = (u8 *)(m + 1);
+            m->len = 1;
+            m->w4 = (((q->h12 - 1) << 5) & 0x9FF) | 0xE1000200;
+            ((Tg_h0EE0 *)m)->addr = ((Tg_h0EE0 *)D_8007EE0C_h0EE0)->addr;
+            ((Tg_h0EE0 *)D_8007EE0C_h0EE0)->addr = (u32)m;
+        }
+    }
+}
 
 typedef struct { s32 x, y, z, w; } V4_h10D0;
 typedef struct { s16 x, y, z, w; } Sv_h10D0;

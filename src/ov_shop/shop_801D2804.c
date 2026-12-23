@@ -624,7 +624,47 @@ s32 func_801D3C4C(void) {
     return sum;
 }
 
-INCLUDE_ASM("asm/ov_shop/nonmatchings/shop_801D2804", func_801D3CC0);
+typedef struct { u8 p[0x30]; u16 h30[8]; u16 h40[0x46]; } S7_h3CC0;
+typedef struct { s32 w0; u8 p[0x28]; } Im_h3CC0;
+extern S7_h3CC0 D_8006EBC8_h3CC0[] asm("D_8006EBC8");
+extern s32 func_800DCA94_h3CC0(s32, s32) asm("func_800DCA94");
+extern void func_800DCADC_h3CC0(s32, s32, s32) asm("func_800DCADC");
+/* Remove cnt copies of an item from character a's element grid. */
+void func_801D3CC0(s32 a, s32 item, Im_h3CC0 *tbl, s32 cnt) {
+    s32 n = 0;
+    s32 i, j, c;
+    u16 *p = D_8006EBC8_h3CC0[a].h30;
+    u16 *q = D_8006EBC8_h3CC0[a].h40;
+
+    if (item != 0) {
+        for (i = 0; i < 8; i++) {
+            for (j = 0; j < 11; j++) {
+                if (cnt > 0 && ((p[i] >> j) & 1)) {
+                    if (!(q[n] & 0x4000) && (q[n] & 0x3FFF) == item) {
+                        if ((tbl[q[n] & 0x3FFF].w0 & 0x30) == 0x10) {
+                            c = func_800DCA94_h3CC0(a, n);
+                            if (c >= cnt) {
+                                c -= cnt;
+                                cnt = 0;
+                            } else {
+                                cnt -= c;
+                                c = 0;
+                            }
+                            func_800DCADC_h3CC0(a, n, c);
+                        } else {
+                            c = 0;
+                            cnt--;
+                        }
+                        if (c <= 0) {
+                            q[n] &= 0xC000;
+                        }
+                    }
+                    n++;
+                }
+            }
+        }
+    }
+}
 
 extern s32 D_801DFFBC_hm3E6C asm("D_801DFFBC"); extern s32 D_801DFFD8_hm3E6C[] asm("D_801DFFD8");
 s32 func_801D3B2C_hm3E6C(void) asm("func_801D3B2C"); s32 func_801D391C_hm3E6C(s32, s32, s32) asm("func_801D391C"); void func_801D3CC0_hm3E6C(s32, s32, s32, s32) asm("func_801D3CC0");
