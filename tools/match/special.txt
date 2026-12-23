@@ -280,3 +280,5 @@ func_80026404  # libgte hand asm (lw/sw t0-t2 copy, no frame, trailing nops); ke
 VectorNormal  # libgte hand asm (saves ra in a3, jal func_800258B4 with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
 VectorNormalSS  # libgte hand asm (saves ra in a3, jal func_800258B4 with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
 func_80043F0C  # hand asm: 0x24 stack frame (not 8-aligned, gcc never emits it), lui before the prologue; keep INCLUDE_ASM (2026-12-20)
+TransposeMatrix  # libgte hand asm (t1-t3 straight from t1, sw then sh over the same word); the only C match pins every register, keep INCLUDE_ASM (2026-12-23)
+_copy_memcard_patch  # libcard hand asm (src/end in t2/t1, nop left in the load delay slot); the only C match pins every register and writes the nop, keep INCLUDE_ASM (2026-12-23)
