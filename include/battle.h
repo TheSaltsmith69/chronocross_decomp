@@ -420,8 +420,6 @@ void func_8004A1DC(void *, s32, s32 pan, s32 volume);
 void func_80095A50(Actor *, s16 *x, s16 *y); /* place of its texture */
 void func_80096178(Actor *, void *draw);
 void func_80096180(Actor *);                 /* draw it as usual */
-void func_80097D28(Actor *, MATRIX *, s32);  /* turn the head */
-void func_80097F80(Actor *, MATRIX *);       /* look straight ahead */
 void func_800989A4(Actor *, s32 n);          /* eyes: 0 open */
 void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
 s16 *func_8009AAE0(Actor *, s32 n);          /* variable of a script, 0x80: one for all */

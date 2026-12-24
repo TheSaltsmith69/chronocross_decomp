@@ -129,11 +129,11 @@ typedef struct Actor {
     s16 h1C, h1E, h20, h22, h24, h26; /* h22: the motion repeats */
     s16 h28, h2A;     /* h2A: speed, 0x40 is normal */
     CVECTOR color;    /* 0x2C */
-    s32 w30;
+    CVECTOR waterColor; /* what is under water gets it */
     CVECTOR colors[16]; /* 0x34 */
     u16 h74, h76, h78, h7A, h7C;
     u16 flags;        /* 0x7E */
-    s32 w80;
+    s16 waterDepth, water; /* 0x80, height of the water; both 0: none */
     VECTOR pos;       /* 0x84 */
     VECTOR speed;     /* 0x94, per frame */
     SVECTOR rot;      /* 0xA4 */
@@ -205,8 +205,8 @@ typedef struct {
     MATRIX m;         /* 0x30 */
     s16 h50, h52, h54; /* 0x50, scale */
     u8 pad56[8];
-    s16 h5E;
-    u8 pad60[8];
+    s16 h5E, h60;
+    u8 pad62[6];
     Short3 v68;
     u8 pad6E[6];
     CVECTOR color;    /* 0x74 */
@@ -316,13 +316,13 @@ typedef struct {
     s16 h30AC, h30AE; /* level stars: all, those that summons have left */
     s32 w30B0;
     u16 h30B4[0x160];
-    u8 b3374[0x200];  /* how often an element in a grid can still be used, 4 bits each */
-    u8 pad3574[0x220];
+    u8 b3374[44 * 24]; /* how often an element in a grid can still be used, 4 bits each; 24 bytes for a character */
     s32 w3794[2];     /* bits for each character, as recruited */
     s32 gone[2];      /* 0x379C */
     u8 b37A4[0x18];   /* a bit for each element */
     u32 w37BC[2];
-    u16 h37C4, h37C6;
+    u16 h37C4;        /* a bit for each picture for the windows that has been found */
+    u16 h37C6;
     u32 w37C8[2];
 } SaveData;
 
@@ -522,6 +522,8 @@ void func_8009635C(Actor *, s32, s32);
 void func_80096888(Actor *);
 void func_80097854(Actor *actor, s32, s32 *, MATRIX **);
 void func_8009789C(Actor *, s32 bone, VECTOR *);
+void func_80097D28(Actor *, MATRIX *, s32);  /* turn the head */
+void func_80097F80(Actor *, MATRIX *);       /* look straight ahead */
 void func_80097918(Actor *, SVECTOR *min, SVECTOR *max);
 void func_80098694(s32, s32);
 void func_80098720(void);

@@ -220,6 +220,8 @@ DRAWENV *GetDrawEnv(DRAWENV *env);
 void SetDrawEnv(DR_ENV *p, DRAWENV *env);
 void SetDrawOffset(DR_OFFSET *p, u16 *ofs);
 void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
+void SetDrawStp(DR_STP *p, s32 on);
+void DrawPrim(void *p);
 void SetTexWindow(DR_TWIN *p, RECT *tw);
 void SetDrawArea(DR_AREA *p, RECT *r);
 void SetLineF3(LINE_F3 *p);
@@ -254,6 +256,16 @@ s32 RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
 s32 RotAverageNclip4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *otz, s32 *flag);
 void ApplyMatrixLV(MATRIX *m, VECTOR *v0, VECTOR *v1);
 void SetBackColor(s32 r, s32 g, s32 b);
+void SetFarColor(s32 r, s32 g, s32 b);
+void SetFogNear(s32 near, s32 h);
+void InitGeom(void);
+void OuterProduct12(VECTOR *v0, VECTOR *v1, VECTOR *v2);
+s32 CatPrim(void *p0, void *p1);
+s32 MargePrim(void *p0, void *p1);
+s32 MatrixNormal(MATRIX *m, MATRIX *n);
+s32 MatrixNormal_0(MATRIX *m, MATRIX *n);
+s32 MatrixNormal_1(MATRIX *m, MATRIX *n);
+s32 MatrixNormal_2(MATRIX *m, MATRIX *n);
 void ScaleMatrix(MATRIX *m, VECTOR *v);
 s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
 void SetRotMatrix(MATRIX *m);
@@ -284,7 +296,24 @@ typedef struct DIRENTRY {
 } DIRENTRY;
 DIRENTRY *firstfile(char *name, DIRENTRY *d);
 DIRENTRY *nextfile(DIRENTRY *d);
+s32 PClseek(s32 fd, s32 offset, s32 from);
+s32 CdStatus(void);
+s32 CdMode(void);
+s32 CdReady(s32 mode, u8 *result);
+s32 CdSync(s32 mode, u8 *result);
+s32 CdSyncCallback(void *func);
+s32 CdReadyCallback(void *func);
+s32 CdControl(u8 command, u8 *param, u8 *result);
+s32 CdControlF(u8 command, u8 *param);
+s32 CdGetSector(void *dst, s32 words);
+s32 CdPosToInt(u8 *pos);
+void CdFlush(void);
+s32 LoadImage2(RECT *rect, void *p);
 s32 open(char *name, s32 mode);
+s32 PCopen(char *name, s32 flags, s32 perms);   /* files on the PC of a developer */
+s32 PCread(s32 fd, void *buf, s32 n);
+u8 *CdIntToPos(s32 sector, u8 *pos);
+s32 CdControlB(s32 command, u8 *param, u8 *result);
 s32 close(s32 fd);
 s32 lseek(s32 fd, s32 offset, s32 whence);
 s32 read(s32 fd, void *buf, s32 n);
@@ -321,6 +350,19 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_ldv1(r0) __asm__ volatile ("lwc2 $2, 0(%0); lwc2 $3, 4(%0)" : : "r"(r0))
 #define gte_ldv2(r0) __asm__ volatile ("lwc2 $4, 0(%0); lwc2 $5, 4(%0)" : : "r"(r0))
 #define gte_stv012c(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0); swc2 $2, 8(%0); swc2 $3, 12(%0); swc2 $4, 16(%0); swc2 $5, 20(%0)" : : "r"(r0) : "memory")
+#define gte_ldsxy3(r0, r1, r2) __asm__ volatile ("mtc2 %0, $12; mtc2 %2, $14; mtc2 %1, $13" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_ldopv1(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; lw $14, 8(%0); ctc2 $13, $2; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_ldopv2(r0) __asm__ volatile ("lwc2 $11, 8(%0); lwc2 $9, 0(%0); lwc2 $10, 4(%0)" : : "r"(r0))
+#define gte_op12() __asm__ volatile ("nop; nop; op 1")
+#define gte_ldclmv(r0) __asm__ volatile ("lhu $12, 0(%0); lhu $13, 6(%0); lhu $14, 12(%0); mtc2 $12, $9; mtc2 $13, $10; mtc2 $14, $11" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_rtir() __asm__ volatile ("nop; nop; mvmva 1, 0, 3, 3, 0")
+#define gte_stclmv(r0) __asm__ volatile ("mfc2 $12, $9; mfc2 $13, $10; mfc2 $14, $11; sh $12, 0(%0); sh $13, 6(%0); sh $14, 12(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_ldlv0(r0) __asm__ volatile ("lhu $13, 4(%0); lhu $12, 0(%0); sll $13, $13, 16; or $12, $12, $13; mtc2 $12, $0; lwc2 $1, 8(%0)" : : "r"(r0) : "$12", "$13")
+#define gte_stlvnl(r0) __asm__ volatile ("swc2 $25, 0(%0); swc2 $26, 4(%0); swc2 $27, 8(%0)" : : "r"(r0) : "memory")
+#define gte_ldlvl(r0) __asm__ volatile ("lwc2 $9, 0(%0); lwc2 $10, 4(%0); lwc2 $11, 8(%0)" : : "r"(r0))
+#define gte_sqr0() __asm__ volatile ("nop; nop; sqr 0")
+#define gte_ldsxy0(r0) __asm__ volatile ("mtc2 %0, $12" : : "r"(r0))
+#define gte_ldsxy1(r0) __asm__ volatile ("mtc2 %0, $13" : : "r"(r0))
 #define gte_nclip() __asm__ volatile ("nop; nop; nclip")
 #define gte_stopz(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
 #define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")

@@ -862,8 +862,8 @@ void func_801F07BC(void) {
     D_801F1B60 = 0;
     x = D_800E39E4[0];
     y = D_800E39E4[1];
-    D_800E3A50.flags |= 1;
-    D_800E3A50.flags &= ~2;
+    D_800E3A50.flags[0] |= 1;
+    D_800E3A50.flags[0] &= ~2;
     D_800E39E4[0] = 0;
     D_800E39E4[1] = 0;
     D_801F1BF4 = D_800E3A44;
@@ -930,8 +930,8 @@ void func_801F07BC(void) {
     D_8006B3E8 = 0;
     D_8006B3E4 = 0x14;
     D_800E39E4[1] = y;
-    D_800E3A50.flags &= ~1;
-    D_800E3A50.flags |= 2;
+    D_800E3A50.flags[0] &= ~1;
+    D_800E3A50.flags[0] |= 2;
     func_800D6900();
     func_8003CCB0();
     func_8003CB78(0x1C000, 0);
