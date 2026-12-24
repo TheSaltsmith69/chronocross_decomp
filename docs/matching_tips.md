@@ -564,3 +564,40 @@ Other:
 - Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see func_8003E444 and `L8003F63C` in `unk_8003DD74.c`.
 - A `switch` with case 0 may turn into a jump table; test `!= 0` first and switch over the rest (func_801E1DC8).
 - The last string of an object needs padding written out: `"disp key %B\n\0\0\0"`.
+
+## Round 21
+
+Method:
+- A large `switch` interpreter is easier than its size suggests. func_8002CEB4 (1,249 instructions, 100 cases) matched in four batches: write each case
+  in address order, let gcc merge the tails, then fix the few cases that differ.
+- When only registers differ, look at the priorities first (`refs * log2(refs) / length`). func_801EC0C4@ov_result needed one more use for one variable.
+- A masked listing hides branch targets. If a variant shows no difference but is not a match, print the raw words.
+
+Variables and registers:
+- One loop counter for all loops if the original keeps the same s-register, separate ones if the registers differ.
+- A parameter copied into two typed locals (`Cm *c = p0; s16 *arg = p0;`) and still used itself gives `move s1,a1; move a2,a1` (func_8002CEB4).
+- A `u8` flag set only to 0 and 1 and tested in a later block keeps `andi v0,s5,0xff`, if it is not reused for another value (func_800BB948@ov_battle).
+- Reusing one variable (`b = dir; b *= a;`) forces the late load in a `mult`.
+- Spill slots follow the declaration order of the locals. Reduced loop addresses are numbered from the one computed last to the first.
+- gcc hoists a constant out of a loop only if savings * lifetime is large enough for the size of the loop. Placing other address computations
+  between its definition and its last use makes the lifetime longer (func_800C7300@ov_battle).
+
+Addresses:
+- `(T *)(i * 36 + (s32)p)` and `(W->k + i)->f` put the index first in the `addu`; `W->k[i].f` puts it second.
+- cse rewrites `w + 80` as `s + 68` when it knows `w = s - 12`. `n = 12 - (s32)s; w = (T *)-n;` hides that and still becomes one `addiu`
+  (func_801EE694@ov_party).
+- `((p = &S)->g + idx)->r0 = ...`, with `p` set again in every line, keeps the address of a stack struct inside a loop.
+- `asm("D_801F5088-12")` names an address that has no symbol. A load relative to another symbol means that both are members of one struct.
+- Testing through a local pointer while the loop uses the global gives the extra `move a2,a1` (func_800BB948@ov_battle).
+
+Expressions:
+- `(a == 0) & (b >= 3)` gives the `and` of two compares. `t1 = 99; if (v < 100) t1 = v; v = t1;` is a MIN.
+- `(u32)f() >> 10` for `srl`; `(x >> 8) & 1` keeps the shift, `x & 0x100` does not.
+- `a + b + ~-c` keeps `(a + b) + (c - 1)` in that order. `y + (dy = v * 18 + 0x1E)` stops constant folding.
+- A bitfield tag struct (`addr:24, len:8`) for AddPrim blocks; chained zero assignment of bitfields loads the base once.
+- `id = CONST; id += rand() % 4 << 24;` puts the constant into an s-register before the call.
+- `if (cd) f("a"); else f("b");` loads the string directly into a0, a ternary goes through v0.
+
+Data:
+- `.rodata` that is 4 or 8 bytes short: an own copy of a shared string, or a function-local `static const char fmt[] = "%3d";`.
+- Debug strings can be padded with spaces (`"INIT    "`); the squeezed listings hide that.

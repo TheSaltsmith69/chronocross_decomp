@@ -640,7 +640,7 @@ func_8002CC14,8002CC14,game/unk_8002B070,game,172,1
 func_8002CCC0,8002CCC0,game/unk_8002B070,game,84,1
 func_8002CD14,8002CD14,game/unk_8002B070,game,92,1
 func_8002CD70,8002CD70,game/unk_8002B070,game,324,1
-func_8002CEB4,8002CEB4,game/unk_8002B070,game,4996,0
+func_8002CEB4,8002CEB4,game/unk_8002B070,game,4996,1
 func_8002E238,8002E238,game/unk_8002B070,game,76,1
 func_8002E284,8002E284,game/unk_8002B070,game,104,1
 func_8002E2EC,8002E2EC,game/unk_8002B070,game,324,1
@@ -1626,7 +1626,7 @@ func_800A74CC,800A74CC,ov_field/field_800A39B4,ov_field,36,1
 func_800A74F0,800A74F0,ov_field/field_800A39B4,ov_field,252,1
 func_800A75EC,800A75EC,ov_field/field_800A39B4,ov_field,336,1
 func_800A773C,800A773C,ov_field/field_800A39B4,ov_field,136,1
-func_800A77C4,800A77C4,ov_field/field_800A39B4,ov_field,4648,0
+func_800A77C4,800A77C4,ov_field/field_800A39B4,ov_field,4648,1
 func_800A89EC,800A89EC,ov_field/field_800A39B4,ov_field,68,1
 func_800A8A30,800A8A30,ov_field/field_800A39B4,ov_field,208,1
 func_800A8B00,800A8B00,ov_field/field_800A39B4,ov_field,164,1
@@ -2225,12 +2225,12 @@ func_800CFD04,800CFD04,ov_field/field_800A39B4,ov_field,64,1
 func_800CFD44,800CFD44,ov_field/field_800A39B4,ov_field,116,1
 func_800CFDB8,800CFDB8,ov_field/field_800A39B4,ov_field,52,1
 func_800CFDEC,800CFDEC,ov_field/field_800A39B4,ov_field,500,1
-func_800CFFE0,800CFFE0,ov_field/field_800A39B4,ov_field,4484,0
+func_800CFFE0,800CFFE0,ov_field/field_800A39B4,ov_field,4484,1
 func_800D1164,800D1164,ov_field/field_800A39B4,ov_field,164,1
 func_800D1208,800D1208,ov_field/field_800A39B4,ov_field,13972,0
 func_800D489C,800D489C,ov_field/field_800A39B4,ov_field,308,1
 func_800D49D0,800D49D0,ov_field/field_800A39B4,ov_field,64,1
-func_800D4A10,800D4A10,ov_field/field_800A39B4,ov_field,4580,0
+func_800D4A10,800D4A10,ov_field/field_800A39B4,ov_field,4580,1
 func_800D5BF4,800D5BF4,ov_field/field_800A39B4,ov_field,204,1
 func_800D5CC0,800D5CC0,ov_field/field_800A39B4,ov_field,48,1
 func_800D5CF0,800D5CF0,ov_field/field_800A39B4,ov_field,76,1
@@ -2626,7 +2626,7 @@ func_800BAC48,800BAC48,ov_battle/battle_800B3E58,ov_battle,980,1
 func_800BB01C,800BB01C,ov_battle/battle_800B3E58,ov_battle,772,1
 func_800BB320,800BB320,ov_battle/battle_800B3E58,ov_battle,1024,1
 func_800BB720,800BB720,ov_battle/battle_800B3E58,ov_battle,552,1
-func_800BB948,800BB948,ov_battle/battle_800B3E58,ov_battle,1580,0
+func_800BB948,800BB948,ov_battle/battle_800B3E58,ov_battle,1580,1
 func_800BBF74,800BBF74,ov_battle/battle_800B3E58,ov_battle,444,1
 func_800BC130,800BC130,ov_battle/battle_800B3E58,ov_battle,324,1
 func_800BC274,800BC274,ov_battle/battle_800B3E58,ov_battle,244,1
@@ -2763,7 +2763,7 @@ func_800C6D9C,800C6D9C,ov_battle/battle_800B3E58,ov_battle,8,1
 func_800C6DA4,800C6DA4,ov_battle/battle_800B3E58,ov_battle,1064,1
 func_800C71CC,800C71CC,ov_battle/battle_800B3E58,ov_battle,168,1
 func_800C7274,800C7274,ov_battle/battle_800B3E58,ov_battle,140,1
-func_800C7300,800C7300,ov_battle/battle_800B3E58,ov_battle,3512,0
+func_800C7300,800C7300,ov_battle/battle_800B3E58,ov_battle,3512,1
 func_800C80B8,800C80B8,ov_battle/battle_800B3E58,ov_battle,48,1
 func_800C80E8,800C80E8,ov_battle/battle_800B3E58,ov_battle,12,1
 func_800C80F4,800C80F4,ov_battle/battle_800B3E58,ov_battle,80,1
@@ -3180,7 +3180,7 @@ func_801D9620,801D9620,ov_menu/menu_801D3174,ov_menu,16,1
 func_801D9630,801D9630,ov_menu/menu_801D3174,ov_menu,160,1
 func_801D96D0,801D96D0,ov_menu/menu_801D3174,ov_menu,48,1
 func_801D9700,801D9700,ov_menu/menu_801D3174,ov_menu,796,1
-func_801D9A1C,801D9A1C,ov_menu/menu_801D3174,ov_menu,5740,0
+func_801D9A1C,801D9A1C,ov_menu/menu_801D3174,ov_menu,5740,1
 func_801DB088,801DB088,ov_menu/menu_801D3174,ov_menu,204,1
 func_801DB154,801DB154,ov_menu/menu_801D3174,ov_menu,504,1
 func_801DB34C,801DB34C,ov_menu/menu_801D3174,ov_menu,292,1
@@ -3201,7 +3201,7 @@ func_801DDC00,801DDC00,ov_menu/menu_801D3174,ov_menu,104,1
 func_801DDC68,801DDC68,ov_menu/menu_801D3174,ov_menu,340,1
 func_801DDDBC,801DDDBC,ov_menu/menu_801D3174,ov_menu,64,1
 func_801DDDFC,801DDDFC,ov_menu/menu_801D3174,ov_menu,748,1
-func_801DE0E8,801DE0E8,ov_menu/menu_801D3174,ov_menu,5672,0
+func_801DE0E8,801DE0E8,ov_menu/menu_801D3174,ov_menu,5672,1
 func_801DF710,801DF710,ov_menu/menu_801D3174,ov_menu,204,1
 func_801DF7DC,801DF7DC,ov_menu/menu_801D3174,ov_menu,152,1
 func_801DF874,801DF874,ov_menu/menu_801D3174,ov_menu,696,1
@@ -3236,7 +3236,7 @@ func_801E1470,801E1470,ov_menu/menu_801D3174,ov_menu,156,1
 func_801E150C,801E150C,ov_menu/menu_801D3174,ov_menu,2236,1
 func_801E1DC8,801E1DC8,ov_menu/menu_801D3174,ov_menu,4444,1
 func_801E2F24,801E2F24,ov_menu/menu_801D3174,ov_menu,52,1
-func_801E2F58,801E2F58,ov_menu/menu_801D3174,ov_menu,9152,0
+func_801E2F58,801E2F58,ov_menu/menu_801D3174,ov_menu,9152,1
 func_801E5318,801E5318,ov_menu/menu_801D3174,ov_menu,208,1
 func_801E53E8,801E53E8,ov_menu/menu_801D3174,ov_menu,356,1
 func_801E554C,801E554C,ov_menu/menu_801D3174,ov_menu,80,1
@@ -3248,7 +3248,7 @@ func_801E56C0,801E56C0,ov_menu/menu_801D3174,ov_menu,112,1
 func_801E5730,801E5730,ov_menu/menu_801D3174,ov_menu,100,1
 func_801E5794,801E5794,ov_menu/menu_801D3174,ov_menu,244,1
 func_801E5888,801E5888,ov_menu/menu_801D3174,ov_menu,308,1
-func_801E59BC,801E59BC,ov_menu/menu_801D3174,ov_menu,6492,0
+func_801E59BC,801E59BC,ov_menu/menu_801D3174,ov_menu,6492,1
 func_801E7318,801E7318,ov_menu/menu_801D3174,ov_menu,220,1
 func_801E73F4,801E73F4,ov_menu/menu_801D3174,ov_menu,56,1
 func_801E742C,801E742C,ov_menu/menu_801D3174,ov_menu,264,1
@@ -3295,7 +3295,7 @@ func_801EBD44,801EBD44,ov_menu/menu_801EAABC,ov_menu,340,1
 func_801EBE98,801EBE98,ov_menu/menu_801EAABC,ov_menu,208,1
 func_801EBF68,801EBF68,ov_menu/menu_801EAABC,ov_menu,496,1
 func_801EC158,801EC158,ov_menu/menu_801EAABC,ov_menu,376,1
-func_801EC2D0,801EC2D0,ov_menu/menu_801EAABC,ov_menu,9792,0
+func_801EC2D0,801EC2D0,ov_menu/menu_801EAABC,ov_menu,9792,1
 func_801EE910,801EE910,ov_menu/menu_801EAABC,ov_menu,32,1
 func_801EE930,801EE930,ov_menu/menu_801EAABC,ov_menu,32,1
 func_801EE950,801EE950,ov_menu/menu_801EAABC,ov_menu,156,1
@@ -3398,7 +3398,7 @@ func_801EBBE4,801EBBE4,ov_result/result_801EA000,ov_result,752,1
 func_801EBED4,801EBED4,ov_result/result_801EA000,ov_result,200,1
 func_801EBF9C,801EBF9C,ov_result/result_801EA000,ov_result,132,1
 func_801EC020,801EC020,ov_result/result_801EA000,ov_result,164,1
-func_801EC0C4,801EC0C4,ov_result/result_801EA000,ov_result,1828,0
+func_801EC0C4,801EC0C4,ov_result/result_801EA000,ov_result,1828,1
 func_801EC7E8,801EC7E8,ov_result/result_801EA000,ov_result,772,1
 func_801ECAEC,801ECAEC,ov_result/result_801EA000,ov_result,628,1
 func_801ECD60,801ECD60,ov_result/result_801EA000,ov_result,96,1
@@ -3613,7 +3613,7 @@ func_801EE03C,801EE03C,ov_party/party_801EE000,ov_party,60,1
 func_801EE078,801EE078,ov_party/party_801EE000,ov_party,124,1
 func_801EE0F4,801EE0F4,ov_party/party_801EE000,ov_party,876,1
 func_801EE460,801EE460,ov_party/party_801EE000,ov_party,564,1
-func_801EE694,801EE694,ov_party/party_801EE000,ov_party,1160,0
+func_801EE694,801EE694,ov_party/party_801EE000,ov_party,1160,1
 func_801EEB1C,801EEB1C,ov_party/party_801EE000,ov_party,568,1
 func_801EED54,801EED54,ov_party/party_801EE000,ov_party,1480,1
 func_801EF31C,801EF31C,ov_party/party_801EE000,ov_party,56,1
@@ -3621,7 +3621,7 @@ func_801EF354,801EF354,ov_party/party_801EE000,ov_party,80,1
 func_801EF3A4,801EF3A4,ov_party/party_801EE000,ov_party,3980,1
 func_801F0330,801F0330,ov_party/party_801EE000,ov_party,724,1
 func_801F0604,801F0604,ov_party/party_801EE000,ov_party,1748,1
-func_801F0CD8,801F0CD8,ov_party/party_801EE000,ov_party,5420,0
+func_801F0CD8,801F0CD8,ov_party/party_801EE000,ov_party,5420,1
 func_801EE000,801EE000,ov_monmenu/monmenu_801EE000,ov_monmenu,192,1
 func_801EE0C0,801EE0C0,ov_monmenu/monmenu_801EE000,ov_monmenu,168,1
 func_801EE168,801EE168,ov_monmenu/monmenu_801EE000,ov_monmenu,96,1
@@ -3644,7 +3644,7 @@ func_801EE03C,801EE03C,ov_party2/party2_801EE000,ov_party2,60,1
 func_801EE078,801EE078,ov_party2/party2_801EE000,ov_party2,124,1
 func_801EE0F4,801EE0F4,ov_party2/party2_801EE000,ov_party2,876,1
 func_801EE460,801EE460,ov_party2/party2_801EE000,ov_party2,564,0
-func_801EE694,801EE694,ov_party2/party2_801EE000,ov_party2,1160,0
+func_801EE694,801EE694,ov_party2/party2_801EE000,ov_party2,1160,1
 func_801EEB1C,801EEB1C,ov_party2/party2_801EE000,ov_party2,568,1
 func_801EED54,801EED54,ov_party2/party2_801EE000,ov_party2,1480,1
 func_801EF31C,801EF31C,ov_party2/party2_801EE000,ov_party2,60,1
@@ -3652,7 +3652,7 @@ func_801EF358,801EF358,ov_party2/party2_801EE000,ov_party2,80,1
 func_801EF3A8,801EF3A8,ov_party2/party2_801EE000,ov_party2,3380,1
 func_801F00DC,801F00DC,ov_party2/party2_801EE000,ov_party2,724,1
 func_801F03B0,801F03B0,ov_party2/party2_801EE000,ov_party2,1748,1
-func_801F0A84,801F0A84,ov_party2/party2_801EE000,ov_party2,5580,0
+func_801F0A84,801F0A84,ov_party2/party2_801EE000,ov_party2,5580,1
 func_801EE000,801EE000,ov_playinit/playinit_801EE000,ov_playinit,92,1
 func_801EE05C,801EE05C,ov_playinit/playinit_801EE000,ov_playinit,84,1
 func_801EE0B0,801EE0B0,ov_playinit/playinit_801EE000,ov_playinit,1096,1
