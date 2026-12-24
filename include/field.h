@@ -48,13 +48,20 @@ typedef struct {
 extern MATRIX *D_800A1258;
 void func_80011694(void *p);   /* start a TILE */
 void func_80096178(Actor *, void *);
+extern void *D_800E6968;         /* messages of the menus, "mess" */
+extern s32 D_800E21F0;
+extern s32 D_800E21F8;           /* saving is not allowed here */
+extern s32 D_800641B8, D_800641BC;   /* place in the list of files and card, for next time */
 extern s32 D_800641A4, D_800641A8, D_800641AC, D_800641B0;
+extern u8 D_8006B456;
 extern u8 D_8006B43D, D_8006B43F;
 extern s32 D_8007E7A4;
 extern u8 D_8005783C[];          /* archive of texts */
 extern u32 *D_8007EDFC;
 extern u32 D_8007E9E8;           /* buttons */
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
+void func_8001AA04(s32);
+void func_800458F4(void);
 s32 func_80018D44(s32 port);     /* _card_info */
 s32 func_80018D54(s32 port);     /* _card_load */
 s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
@@ -134,6 +141,14 @@ void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p);     /* VRAM to memory *
 void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p);     /* memory to VRAM */
 void func_800DC324(s32);
 void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);   /* upload a texture */
+void func_800DC308(void);
+void func_800DC318(void);
+/* A list of texts to turn into textures, one each frame. Only the menu's Japanese memory card
+ * messages still use it, and the USA version just throws them away. */
+void func_800DC8C8(void);        /* empty it */
+void func_800DC8E8(char *sjis, s32 n);
+s32 func_800DC930(void);         /* 1: all done */
+s32 func_800DC950(void);         /* do one */
 s32 func_800DCA94(s32 character, s32 n);
 void func_800DCADC(s32 character, s32 n, s32 v);
 void func_800DDF50(s32 x, s32 y, void *);

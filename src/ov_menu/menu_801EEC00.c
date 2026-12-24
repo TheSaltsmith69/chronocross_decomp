@@ -325,7 +325,7 @@ void func_801EF26C(s32 op, s32 ev) {
                     func_801F1B44();
                     D_801F3CCC = 0;
                 }
-                *(CardSector *)(D_801F44E4 + D_801F44E0 * sizeof(CardHeader)) = *(CardSector *)&D_801F44E8;
+                *(CardSector *)&D_801F44E4[D_801F44E0] = *(CardSector *)&D_801F44E8;
                 D_801F3CA4 = 0;
                 D_801F44E0++;
                 break;
@@ -408,14 +408,14 @@ void func_801EF820(void) {
     D_801F3CBC[0] = 0;
     D_801F3D30 = 0;
     func_80022964();
-    D_801F468C = OpenEvent(0xF4000001, 4, 0x1000, func_801EEA68);
-    D_801F4690 = OpenEvent(0xF4000001, 0x8000, 0x1000, func_801EEA78);
-    D_801F4694 = OpenEvent(0xF4000001, 0x100, 0x1000, func_801EEA98);
-    D_801F4698 = OpenEvent(0xF4000001, 0x2000, 0x1000, func_801EEA88);
-    D_801F4B80 = OpenEvent(0xF0000011, 4, 0x2000, 0);
-    D_801F4B84 = OpenEvent(0xF0000011, 0x8000, 0x2000, 0);
-    D_801F4B88 = OpenEvent(0xF0000011, 0x100, 0x2000, 0);
-    D_801F4B8C = OpenEvent(0xF0000011, 0x2000, 0x2000, 0);
+    D_801F468C = OpenEvent(SwCARD, EvSpIOE, EvMdINTR, func_801EEA68);
+    D_801F4690 = OpenEvent(SwCARD, EvSpERROR, EvMdINTR, func_801EEA78);
+    D_801F4694 = OpenEvent(SwCARD, EvSpTIMOUT, EvMdINTR, func_801EEA98);
+    D_801F4698 = OpenEvent(SwCARD, EvSpNEW, EvMdINTR, func_801EEA88);
+    D_801F4B80 = OpenEvent(HwCARD, EvSpIOE, EvMdNOINTR, 0);
+    D_801F4B84 = OpenEvent(HwCARD, EvSpERROR, EvMdNOINTR, 0);
+    D_801F4B88 = OpenEvent(HwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
+    D_801F4B8C = OpenEvent(HwCARD, EvSpNEW, EvMdNOINTR, 0);
     EnableEvent(D_801F468C);
     EnableEvent(D_801F4690);
     EnableEvent(D_801F4694);

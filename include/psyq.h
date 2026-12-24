@@ -120,6 +120,26 @@ typedef struct {
     s16 x2, y2;
     u32 pad;
 } LINE_F3;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    s16 x3, y3;
+    u32 pad;
+} LINE_F4;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
+    u8 r3, g3, b3, pad3;
+    s16 x3, y3;
+} POLY_G4;
 
 #define setaddr(p, a) (((OT_TAG *)(p))->addr = (u32)(a))
 #define getaddr(p) (((OT_TAG *)(p))->addr)
@@ -133,6 +153,7 @@ typedef struct {
 #define setPolyF3(p) (setlen(p, 4), setcode(p, 0x20))
 #define setPolyFT4(p) (setlen(p, 9), setcode(p, 0x2C))
 #define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
+#define setLineF4(p) (setlen(p, 6), setcode(p, 0x4C), (p)->pad = 0x55555555)
 #define setSprt(p) (setlen(p, 4), setcode(p, 0x64))
 #define setSprt16(p) (setlen(p, 3), setcode(p, 0x7C))
 
@@ -207,8 +228,19 @@ s32 OpenEvent(u32 desc, s32 spec, s32 mode, void *func);
 s32 CloseEvent(s32 event);
 s32 EnableEvent(s32 event);
 s32 TestEvent(s32 event);
+void UnDeliverEvent(u32 desc, s32 spec);
+#define SwCARD 0xF4000001
+#define HwCARD 0xF0000011
+#define EvSpIOE 4
+#define EvSpERROR 0x8000
+#define EvSpTIMOUT 0x100
+#define EvSpNEW 0x2000
+#define EvMdINTR 0x1000
+#define EvMdNOINTR 0x2000
 char *strcpy(char *dst, const char *src);
 char *strcat(char *dst, char *src);
+char *strstr(char *s, char *find);
+u32 strtoul(char *s, char **end, u32 base);
 
 /* inline GTE code */
 #define gte_ldv0(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
