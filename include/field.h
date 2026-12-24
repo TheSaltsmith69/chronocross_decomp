@@ -48,11 +48,19 @@ typedef struct {
 extern MATRIX *D_800A1258;
 void func_80011694(void *p);   /* start a TILE */
 void func_80096178(Actor *, void *);
+extern s32 D_800641A4, D_800641A8, D_800641AC, D_800641B0;
+extern u8 D_8006B43D, D_8006B43F;
+extern s32 D_8007E7A4;
 extern u8 D_8005783C[];          /* archive of texts */
 extern u32 *D_8007EDFC;
 extern u32 D_8007E9E8;           /* buttons */
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
+s32 func_80018D44(s32 port);     /* _card_info */
+s32 func_80018D54(s32 port);     /* _card_load */
 s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
+void func_80022964(void);        /* EnterCriticalSection */
+void func_80022974(void);        /* ExitCriticalSection */
+s32 func_80029684(char *dst, char *fmt, ...);   /* sprintf */
 void func_80030680(void);
 void func_800307F8(u32 *ot);
 void func_80032FAC(void *);
@@ -124,7 +132,10 @@ void func_800D6900(void);
 void func_800D6BD4(s32 x, s32 y, s32 w, s32 h);              /* clear part of the VRAM */
 void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p);     /* VRAM to memory */
 void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p);     /* memory to VRAM */
+void func_800DC324(s32);
 void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);   /* upload a texture */
+s32 func_800DCA94(s32 character, s32 n);
+void func_800DCADC(s32 character, s32 n, s32 v);
 void func_800DDF50(s32 x, s32 y, void *);
 
 #endif

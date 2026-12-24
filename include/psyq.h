@@ -187,6 +187,29 @@ s32 LoadImage(RECT *rect, void *p);
 s32 StoreImage(RECT *rect, void *p);
 s32 MoveImage(RECT *rect, s32 x, s32 y);
 
+/* memory card, files, events */
+typedef struct DIRENTRY {
+    char name[20];
+    s32 attr, size;
+    struct DIRENTRY *next;
+    s32 head;
+    char system[4];
+} DIRENTRY;
+DIRENTRY *firstfile(char *name, DIRENTRY *d);
+DIRENTRY *nextfile(DIRENTRY *d);
+s32 open(char *name, s32 mode);
+s32 close(s32 fd);
+s32 lseek(s32 fd, s32 offset, s32 whence);
+s32 read(s32 fd, void *buf, s32 n);
+s32 write(s32 fd, void *buf, s32 n);
+void _card_clear(s32 port);
+s32 OpenEvent(u32 desc, s32 spec, s32 mode, void *func);
+s32 CloseEvent(s32 event);
+s32 EnableEvent(s32 event);
+s32 TestEvent(s32 event);
+char *strcpy(char *dst, const char *src);
+char *strcat(char *dst, char *src);
+
 /* inline GTE code */
 #define gte_ldv0(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
 #define gte_ldv3(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))

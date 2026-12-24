@@ -178,26 +178,33 @@ typedef struct {
 typedef struct {
     u8 b0;
     u8 element;       /* one bit, from bit 2 */
-    u8 pad2[0x14];
+    u8 b2;
+    u8 pad3[0x13];
     s16 h16;
     u8 b18, b19, b1A, b1B, b1C, b1D;
     u8 pad1E[2];
     u16 h20, h22, h24[3]; /* equipment */
     u8 pad2A[3];
     u8 portrait;      /* 0x2D */
-    u8 pad2E[0x12];
+    u8 pad2E[2];
+    u16 h30[8];
     u16 h40[0x30];
-    u8 padA0[0x10];
+    u8 padA0[8];
+    s32 wA8;
+    u8 padAC[4];
     u32 wB0;
     u8 padB4[4];
     s16 hB8;
-    u8 padBA[0x12];
+    u8 padBA[2];
+    s16 hBC, hBE;
+    u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB;
 } Character;
 typedef struct { u8 b[16]; } CharName;
 
 typedef struct {
     Character chars[44];
-    u16 h2310[0x202];
+    u16 h2310[0x200]; /* flags and counters of the story */
+    s32 w2710;
     u32 w2714;
     u16 h2718[0x180]; /* items ... */
     u8 b2A18[0x180];  /* ... and how many */
@@ -207,9 +214,9 @@ typedef struct {
     s32 money;        /* 0x2DE0 */
     u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
     CharName names[0x2C]; /* 0x2DE8 */
-    u8 pad30A8[4];
+    s32 w30A8;
     u16 h30AC, h30AE;
-    u8 pad30B0[4];
+    s32 w30B0;
     u16 h30B4[0x160];
     u8 pad3374[0x420];
     s32 w3794[2];     /* bits for each character, as recruited */
@@ -250,6 +257,7 @@ extern s32 D_8006B3E8;
 extern u8 D_8006B3F4;
 extern u8 D_8006B43E;
 extern s8 D_8006B479;
+extern s32 D_8006B488;         /* play time in frames */
 extern Actor *D_8006B480;
 extern SaveData D_8006EBC8;
 extern s32 D_800724F0[];
