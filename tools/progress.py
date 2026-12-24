@@ -4,6 +4,9 @@
 Reads the splat configs, the built ELFs and src/*.c, and reports how many
 functions / bytes of code are written in C ("matched") vs still asm.
 
+The "game C" line counts only code that was C to begin with: no library files
+(src/lib) and none of the hand-written assembly listed in tools/hand_asm.txt.
+
 usage: .venv/bin/python3 tools/progress.py [--json out.json]
 Run `make` first so build/ is up to date.
 """
@@ -92,6 +95,38 @@ def c_status(src_dir, unit):
     return names
 
 
+def load_hand_asm(path=ROOT / "tools" / "hand_asm.txt"):
+    """{(module, function)} of the hand-written assembly ("main" is the EXE)."""
+    lines = (l.split("#", 1)[0].split() for l in path.read_text().splitlines())
+    return {tuple(l) for l in lines if l}
+
+
+def game_c_total(report_files):
+    """Totals over code that was compiled from C: no library files, no hand assembly."""
+    hand = load_hand_asm()
+    seen = set()
+    fns = []
+    for f in report_files:
+        if f["category"] == "lib":
+            continue
+        module = f["file"].split("/")[0] if f["file"].startswith("ov_") else "main"
+        for fn in f["functions"]:
+            key = (module, fn["name"])
+            if key not in hand:
+                fns.append(fn)
+                continue
+            seen.add(key)
+            if fn["matched"]:
+                print(f"warning: {module} {fn['name']} is C now; remove it from tools/hand_asm.txt")
+    built = {f["file"].split("/")[0] if f["file"].startswith("ov_") else "main" for f in report_files}
+    for module, name in sorted(hand - seen):
+        if module in built:
+            print(f"warning: tools/hand_asm.txt lists {module} {name}, which does not exist")
+    done = [fn for fn in fns if fn["matched"]]
+    return {"funcs": len(fns), "funcs_matched": len(done),
+            "bytes": sum(fn["bytes"] for fn in fns), "bytes_matched": sum(fn["bytes"] for fn in done)}
+
+
 def category(name):
     if name.startswith("lib/"):
         return "lib"
@@ -167,10 +202,11 @@ def main():
         "game": total("game"),
         "lib": total("lib"),
         **{ov: total(ov) for ov in OVERLAYS},
+        "game C": game_c_total(report_files),
         "files": report_files,
     }
 
-    for key in ("game", "lib", *OVERLAYS, "total"):
+    for key in ("game", "lib", *OVERLAYS, "game C", "total"):
         t = report[key]
         pct = 100 * t["bytes_matched"] / t["bytes"] if t["bytes"] else 0
         print(f"{key:8}: {t['funcs_matched']:4}/{t['funcs']:4} funcs, "

@@ -4033,7 +4033,169 @@ s32 func_80037E68(O_E68 *arg0) {
     return r;
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002FE30", func_80038554);
+typedef struct { s16 x, y, z, w; } Sv_h8554;
+typedef struct { s16 x, y, w, h; } Rc_h8554;
+typedef union { Sv_h8554 s; Rc_h8554 r; } Un_h8554;
+typedef struct { u8 p[3]; u8 b3, r0, g0, b0, b7; s16 x0, y0; u8 r1, g1, b1, p1; s16 x1, y1; s16 x2, y2; } Pr_h8554;
+typedef struct { s32 w0; u32 w4; } Hd_h8554;
+typedef struct { u8 p[2]; s16 h2; u8 p1[2]; s16 h6; u8 p2[2]; s16 hA; u8 p3[4]; s32 w10, w14, w18; Hd_h8554 *w1C; u8 p4[0x54]; u8 b74, b75, b76; u8 p5[7]; s16 h7E; u8 p6[8]; u32 w88; } Tk_h8554;
+extern s32 func_80037E68_h8554(Tk_h8554 *) asm("func_80037E68");
+extern void SetDrawMove_h8554(void *, Rc_h8554 *, s32, s32) asm("SetDrawMove");
+extern s32 func_80011554_h8554(void *) asm("func_80011554");
+extern void func_800116D4_h8554(void *) asm("func_800116D4");
+extern void func_80011474_h8554(void *, s32) asm("func_80011474");
+extern s32 RotTransPers4_h8554(s32, s32, s32, s32, s16 *, s16 *, s16 *, s16 *, s32 *, s32 *) asm("RotTransPers4");
+extern s32 RotTransPers3_h8554(Sv_h8554 *, Sv_h8554 *, Sv_h8554 *, s16 *, s16 *, s32 *, s32 *, s32 *) asm("RotTransPers3");
+extern void DpqColor_h8554(u8 *, s32, u8 *) asm("DpqColor");
+extern void func_8003CCF8_h8554(s32 *, s32) asm("func_8003CCF8");
+extern s32 AddPrim_h8554(s32 *, void *) asm("AddPrim");
+extern s32 *D_8007EE0C_h8554 asm("D_8007EE0C");
+extern Sv_h8554 D_800A32E8_h8554 asm("D_800A32E8");
+extern s32 D_8006B2F4_h8554[] asm("D_8006B2F4");
+extern u8 D_8006B3EE_h8554 asm("D_8006B3EE");
+extern u8 D_8006B30C_h8554 asm("D_8006B30C");
+extern s32 D_8006B420_h8554[] asm("D_8006B420");
+extern u8 *D_1F800014_h8554 asm("D_1F800014");
+extern u8 D_1F800000_h8554 asm("D_1F800000");
+/* Queue a VRAM copy of r to (x, y). */
+static __inline__ void MoveRect_h8554(void *p, Rc_h8554 *r, s16 x, s16 y) {
+    SetDrawMove_h8554(p, r, x, y);
+    AddPrim_h8554(D_8007EE0C_h8554, p);
+}
+/* Draw one of the simple map objects, chosen by its four-letter name. */
+void func_80038554(Tk_h8554 *a) {
+    Sv_h8554 s;
+    Sv_h8554 v0;
+    Un_h8554 u;
+    Rc_h8554 r2;
+    s32 f0, pp, p1, f1;
+    Pr_h8554 *p, *mv, *mv2;
+    s32 z, n, t;
+    s32 x, y, w;
+    Rc_h8554 *rp;
+    t = func_80037E68_h8554(a);
+    switch (a->w1C->w4) {
+    case 0x6F726373: /* "scro": scroll a 64x128 texture up by one line, wrapping around */
+        rp = &u.r;
+        u.r.x = 0;
+        u.r.y = 0xEE;
+        u.r.h = 1;
+        u.r.w = 0x40;
+        mv = (Pr_h8554 *)D_1F800014_h8554;
+        D_1F800014_h8554 += 0x18;
+        MoveRect_h8554(mv, rp, 0x140, 0x1FF);
+        r2.x = 0x140;
+        r2.y = 0x180;
+        r2.h = 0x80;
+        r2.w = 0x40;
+        r2.h--;
+        r2.y++;
+        mv2 = (Pr_h8554 *)D_1F800014_h8554;
+        D_1F800014_h8554 += 0x18;
+        MoveRect_h8554(mv2, &r2, 0x140, 0x180);
+        u.r.x = 0x140;
+        u.r.y = 0x180;
+        u.r.h = 1;
+        u.r.w = 0x40;
+        mv = (Pr_h8554 *)D_1F800014_h8554;
+        D_1F800014_h8554 += 0x18;
+        MoveRect_h8554(mv, rp, 0, 0xEE);
+        break;
+    case 0x306E7573: /* "sun0": keep the position of the sun */
+        x = a->h2;
+        s.x = x;
+        y = a->h6;
+        s.y = y;
+        w = a->hA;
+        D_800A32E8_h8554.x = x;
+        D_800A32E8_h8554.y = y;
+        s.z = w;
+        D_800A32E8_h8554.z = w;
+        break;
+    case 0x74616C66: /* "flat": flat quad */
+        if ((u8)t == 0) {
+            p = (Pr_h8554 *)D_1F800014_h8554;
+            D_1F800014_h8554 += 0x18;
+            func_80011554_h8554(p);
+            if (a->w88 & 7) {
+                func_80011474_h8554(p, 1);
+            }
+            p->r0 = a->b74;
+            p->g0 = a->b75;
+            p->b0 = a->b76;
+            z = RotTransPers4_h8554(D_8006B2F4_h8554[0], D_8006B2F4_h8554[1], D_8006B2F4_h8554[2], D_8006B2F4_h8554[3], &p->x0, (s16 *)&p->r1, &p->x2, &p->x1, &n, &f0) >> D_8006B3EE_h8554;
+            if (!(0x4000 & f0)) {
+                if (((a->w88 >> 17) & 1) && D_8006B30C_h8554) {
+                    DpqColor_h8554(&p->r0, n, &p->r0);
+                }
+                z += a->h7E;
+                if (z > 0xFFF) {
+                    z = 0xFFF;
+                }
+                if (z < 0) {
+                    z = 0;
+                }
+                if ((a->w88 >> 23) & 1) {
+                    AddPrim_h8554(a->h7E + D_8007EE0C_h8554, p);
+                    if (a->w88 & 7) {
+                        func_8003CCF8_h8554(D_8007EE0C_h8554 + a->h7E, D_8006B420_h8554[(a->w88 & 7) - 1]);
+                    }
+                } else {
+                    AddPrim_h8554(D_8007EE0C_h8554 + z, p);
+                    if (a->w88 & 7) {
+                        func_8003CCF8_h8554(D_8007EE0C_h8554 + z, D_8006B420_h8554[(a->w88 & 7) - 1]);
+                    }
+                }
+            }
+        }
+        break;
+    case 0x656E696C: /* "line": line from the origin against the movement */
+        if ((u8)t == 0) {
+            p = (Pr_h8554 *)D_1F800014_h8554;
+            D_1F800014_h8554 += 0x14;
+            func_800116D4_h8554(p);
+            if (a->w88 & 7) {
+                func_80011474_h8554(p, 1);
+            }
+            p->r0 = a->b74;
+            p->g0 = a->b75;
+            p->b0 = a->b76;
+            p->r1 = 0;
+            p->g1 = 0;
+            p->b1 = 0;
+            v0.x = 0;
+            v0.y = 0;
+            v0.z = 0;
+            u.s.x = -a->w10 >> (12 - D_1F800000_h8554);
+            u.s.y = -a->w14 >> (12 - D_1F800000_h8554);
+            u.s.z = -a->w18 >> (12 - D_1F800000_h8554);
+            z = RotTransPers3_h8554(&v0, &u.s, &v0, &p->x0, &p->x1, &pp, &p1, &f1) >> D_8006B3EE_h8554;
+            if (!(f1 & 0x4000)) {
+                if (((a->w88 >> 17) & 1) && D_8006B30C_h8554) {
+                    DpqColor_h8554(&p->r0, p1, &p->r0);
+                }
+                z += a->h7E;
+                if (z > 0xFFF) {
+                    z = 0xFFF;
+                }
+                if (z < 0) {
+                    z = 0;
+                }
+                if ((a->w88 >> 23) & 1) {
+                    AddPrim_h8554(D_8007EE0C_h8554 + a->h7E, p);
+                    if (a->w88 & 7) {
+                        func_8003CCF8_h8554(D_8007EE0C_h8554 + a->h7E, D_8006B420_h8554[(a->w88 & 7) - 1]);
+                    }
+                } else {
+                    AddPrim_h8554(D_8007EE0C_h8554 + z, p);
+                    if (a->w88 & 7) {
+                        func_8003CCF8_h8554(D_8007EE0C_h8554 + z, D_8006B420_h8554[(a->w88 & 7) - 1]);
+                    }
+                }
+            }
+        }
+    }
+}
 
 typedef struct { s16 x, y, z, w; } S4_h8AD0;
 typedef struct { s32 x, y, z, w; } V4_h8AD0;

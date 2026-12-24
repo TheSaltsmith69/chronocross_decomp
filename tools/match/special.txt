@@ -171,7 +171,6 @@ func_8002E238  # needs hand work; m2c draft does not compile: called object is n
 func_8002FE30  # needs hand work; m2c draft does not compile: case label not within a switch statement
 func_80033D80  # needs hand work; m2c draft does not compile: invalid operands to binary -
 func_8003B7BC  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
-func_8003CD38  # needs hand work; m2c draft does not compile: invalid operands to binary -
 func_80040928  # needs hand work; m2c draft does not compile: duplicate case value
 func_8004D494  # needs hand work; m2c draft does not compile: wrong type argument to bit-complement
 func_800A77C4  # needs hand work; m2c draft does not compile: incompatible types in assignment
@@ -198,7 +197,7 @@ func_801C5E04@ov_eff_lasdes2  # needs hand work; m2c draft does not compile: too
 func_800284F0  # m2c draft compiles but scores only 0.0930 (below 0.3); needs a hand rewrite
 func_8003EE10  # GTE (cop2): 11 GTE instructions (lwc2 6, swc2 3, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
 func_80040780  # m2c draft compiles but scores only 0.2653 (below 0.3); needs a hand rewrite
-func_80043B30  # GTE (cop2): 22 GTE instructions (mtc2 10, mfc2 9, gpf 3); m2c can't draft it, needs GTE macros / inline asm
+func_80043B30  # hand-edited compiler output (the +0xFF of a signed /256 sits in the bgez delay slot at 80043E0C, GTE wait slots filled by hand); keep INCLUDE_ASM (2026-12-24)
 func_8009107C  # GTE (cop2): 21 GTE instructions (lwc2 9, swc2 4, mfc2 2, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
 func_800912F4  # GTE (cop2): 24 GTE instructions (lwc2 9, mfc2 5, swc2 4, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
 func_80091590  # GTE (cop2): 31 GTE instructions (lwc2 15, swc2 6, mtc2 4, mfc2 2); m2c can't draft it, needs GTE macros / inline asm
@@ -240,7 +239,6 @@ func_800B6940  # hand-written asm: trapping add/addi/sub, which gcc never emits 
 func_800B6BE4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
 func_800B6EDC  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
 func_800C0B7C  # m2c draft compiles but scores only 0.2707 (below 0.3); needs a hand rewrite
-func_801C854C  # GTE (cop2): 14 GTE instructions (lwc2 8, swc2 4, rtpt 1, rtps 1); m2c can't draft it, needs GTE macros / inline asm
 func_80022974  # handwritten BIOS syscall stub (a0 = 2; syscall); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 func_80028614  # handwritten SN debug stub (move a1, a0; break 0x104); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 PCopen  # handwritten SN PC file-server stub (move a2,a1; move a1,a0; break 0x103); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)

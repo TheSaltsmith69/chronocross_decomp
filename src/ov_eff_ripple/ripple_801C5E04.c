@@ -1079,4 +1079,98 @@ const s32 D_801CADC0 = 0;
 
 const s32 D_801CADC4[15] = {0};
 
-INCLUDE_ASM("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", func_801C854C);
+#define gte_ldv3_h854C(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h854C() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stsxy3_gt3_h854C(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_ldv0_h854C(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h854C() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_h854C(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 vx, vy, vz, pad; } Sv_h854C;
+typedef struct { s32 m[5]; s32 t[3]; } Mx_h854C;
+typedef struct { u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; u8 r1, g1, b1, p1; s16 x1, y1; u8 u1, v1; u16 tpage; u8 r2, g2, b2, p2; s16 x2, y2; u8 u2, v2; u16 pad2; u8 r3, g3, b3, p3; s16 x3, y3; u8 u3, v3; u16 pad3; } Gt4b_h854C;
+typedef struct { u8 t[3]; u8 len; Gt4b_h854C p; } Gt4_h854C;
+extern Mx_h854C D_801C8968_h854C asm("D_801C8968");
+extern s32 D_801C8A00_h854C asm("D_801C8A00");
+extern s32 D_801C8BB8_h854C[2][33][33] asm("D_801C8BB8");
+extern u8 *D_1F800014_h854C asm("D_1F800014");
+extern s32 func_80026734_h854C(void) asm("func_80026734");
+extern void SetRotMatrix_h854C(Mx_h854C *) asm("SetRotMatrix");
+extern void SetTransMatrix_h854C(Mx_h854C *) asm("SetTransMatrix");
+extern void AddPrim_h854C(s32 *, void *) asm("AddPrim");
+extern void func_801C8474_h854C(s32 *) asm("func_801C8474");
+/* Draws the water: the screen copy (at 0x1C0, 0x100 in VRAM) as 32x32 tiles of 10x7 pixels. Each corner
+ * is moved in depth and shaded by its height in the ripple grid. */
+void func_801C854C(s32 a, s32 *ot) {
+    Sv_h854C v[4];
+    Mx_h854C m = D_801C8968_h854C;
+    Gt4_h854C *p;
+    s32 i, j, row, col, x, y, sx, sy;
+    s32 w, h;
+
+    w = 10;
+    h = 7;
+    m.t[2] = func_80026734_h854C();
+    SetRotMatrix_h854C(&m);
+    SetTransMatrix_h854C(&m);
+    for (i = 0; i < 32; i++) {
+        for (j = 0; j < 32; j++) {
+            x = j * w;
+            y = i * h;
+            sx = x - 160;
+            sy = y - 112;
+            v[0].vx = sx;
+            v[0].vy = sy;
+            v[1].vx = sx + w;
+            v[1].vy = sy;
+            v[2].vx = sx;
+            v[2].vy = sy + h;
+            v[3].vx = sx + w;
+            v[3].vy = sy + h;
+            col = j;
+            row = i;
+            v[0].vz = D_801C8BB8_h854C[D_801C8A00_h854C][col][row];
+            col = j + 1;
+            row = i;
+            v[1].vz = D_801C8BB8_h854C[D_801C8A00_h854C][col][row];
+            col = j;
+            row = i + 1;
+            v[2].vz = D_801C8BB8_h854C[D_801C8A00_h854C][col][row];
+            col = j + 1;
+            row = i + 1;
+            v[3].vz = D_801C8BB8_h854C[D_801C8A00_h854C][col][row];
+            p = (Gt4_h854C *)D_1F800014_h854C;
+            D_1F800014_h854C = (u8 *)(p + 1);
+            gte_ldv3_h854C(&v[0], &v[1], &v[2]);
+            gte_rtpt_h854C();
+            gte_stsxy3_gt3_h854C(p);
+            gte_ldv0_h854C(&v[3]);
+            gte_rtps_h854C();
+            gte_stsxy_h854C(&p->p.x3);
+            p->p.u0 = x & 0x3F;
+            p->p.v0 = y;
+            p->p.u1 = (x & 0x3F) + w;
+            p->p.v1 = y;
+            p->p.u2 = x & 0x3F;
+            p->p.v2 = y + h;
+            p->p.u3 = (x & 0x3F) + w;
+            p->p.v3 = y + h;
+            p->p.r0 = 0x80 - ((v[0].vz << 4) >> 8);
+            p->p.g0 = 0x80 - ((v[0].vz << 4) >> 8);
+            p->p.b0 = 0x80 - ((v[0].vz << 4) >> 8);
+            p->p.r1 = 0x80 - ((v[1].vz << 4) >> 8);
+            p->p.g1 = 0x80 - ((v[1].vz << 4) >> 8);
+            p->p.b1 = 0x80 - ((v[1].vz << 4) >> 8);
+            p->p.r2 = 0x80 - ((v[2].vz << 4) >> 8);
+            p->p.g2 = 0x80 - ((v[2].vz << 4) >> 8);
+            p->p.b2 = 0x80 - ((v[2].vz << 4) >> 8);
+            p->p.r3 = 0x80 - ((v[3].vz << 4) >> 8);
+            p->p.g3 = 0x80 - ((v[3].vz << 4) >> 8);
+            p->p.b3 = 0x80 - ((v[3].vz << 4) >> 8);
+            p->p.tpage = (((x & 0xFFF0) + 0x1C0) & 0x3FF) >> 6 | 0x130;
+            p->len = 12;
+            p->p.code = 0x3C;
+            AddPrim_h854C(ot + 4, p);
+        }
+    }
+    func_801C8474_h854C(ot + 7);
+}

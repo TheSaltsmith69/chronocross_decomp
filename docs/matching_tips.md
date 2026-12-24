@@ -707,3 +707,26 @@ Loops and branches:
   in both arms of an `if`/`else` is not reduced, which changes that order (801F1E5C@result).
 - The found block of a search loop goes out of line by itself with a plain `for` and `break` (800D1728@battle).
 - Two identical `return 1` blocks stay apart if the second returns a copy in a register variable (800DB9A0@field).
+
+## Round 24
+
+Finished: 801C854C@ripple (the water of the ripple effect), 8003CD38 and 80038554, the last game function.
+80043B30 is hand-edited compiler output.
+
+- One index variable that is set again for each use (`col = j + 1; row = i; v[1].vz = D[idx][col][row];` for every
+  corner) keeps cse from sharing the row offset, and the loop pass from hoisting `i + 1` (801C854C@ripple).
+- `0x80 - ((z << 4) >> 8)` gives `lh; sra 4; subu`, `0x80 - (z >> 4)` gives `lhu; sll 16; sra 20`.
+- A size held in a variable set before the loops (`w = 10; x = j * w;`) keeps `mult`, and the constant is loaded
+  again with `li` where it is needed. Take the far corner from the shifted near one (`sx + w`, `sy + h`).
+- Two registers swapped in one block: look where else the original uses the wanted register as scratch. A variable that
+  also lives in another block is allocated globally, after the block's own locals, so reusing one (`g`, `w`, `x` in
+  8003CD38) lets the locals choose first. This is a steering trick: mark it FAKE.
+- Hand-edited compiler output shows in the delay slots. A signed `/ 256` from gcc is `bgez; nop; addiu 255; sra 8`.
+  With the `addiu` in the `bgez` delay slot it is always added, which gcc never does (80043B30).
+- An address load (`lui`) or a load that floats up between the `li` of the call arguments: the pointer variable is set
+  more than once. gcc's first scheduling pass keeps a register with a single set right before its use, one with
+  several sets goes by source order. So reuse the variable (80038554: `mv` for the first and third call).
+- Which register it gets says who shares it. Shared by all three calls it was allocated last (`s6`). With its own
+  variable in the middle call that one takes `s0` first, the other locals follow, and the shared one gets `s0` too.
+- The same call sequence several times is probably an inline helper. Try it early, with `s16` parameters: a short
+  parameter keeps its constant in a register of its own (`li a2,320; move s4,a2`), a literal argument does not.

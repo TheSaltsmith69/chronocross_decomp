@@ -127,6 +127,8 @@ If a draft is close but not identical, see `docs/matching_tips.md`.
 ## Status
 
 - The EXE, all overlays and all effect programs rebuild byte-for-byte.
-- 4,443 of 4,666 functions are matching C (96.64% of the code bytes; `progress/history.csv` has the current numbers).
-- Nearly all of the 223 left are PsyQ library code or hand-written assembly, listed with
-  reasons in `tools/match/special.txt`. At most four were compiled from C.
+- 4,446 of 4,666 functions are matching C (96.83% of the code bytes; `progress/history.csv` has the current numbers).
+- All 4,059 game functions that were compiled from C are done (the "game C" line of
+  `tools/progress.py`).
+- The other 220 stay assembly: 171 functions in the PsyQ library files (`src/lib`) and 49
+  hand-written ones, listed with reasons in `tools/hand_asm.txt`.

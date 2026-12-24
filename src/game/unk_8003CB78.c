@@ -67,7 +67,135 @@ INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_800635E4);
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_800635F4);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003CD38);
+typedef struct Hd_hCD38 { struct Hd_hCD38 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hCD38;
+typedef struct { s16 x, y, w, h; } Rc_hCD38;
+extern Hd_hCD38 *D_8007EE54_hCD38 asm("D_8007EE54");
+extern Hd_hCD38 *D_8007EE48_hCD38 asm("D_8007EE48");
+extern u8 D_8007EE5C_hCD38 asm("D_8007EE5C");
+extern u32 D_8007EE50_hCD38 asm("D_8007EE50");
+extern u8 D_8006B3F4_hCD38 asm("D_8006B3F4");
+extern s8 D_8006B3EC_hCD38 asm("D_8006B3EC");
+extern s32 D_8006B430_hCD38 asm("D_8006B430");
+extern s32 D_8006B434_hCD38 asm("D_8006B434");
+extern u8 D_805EDE78_hCD38[] asm("D_805EDE78");
+extern void func_8033B4B4_hCD38() asm("func_8033B4B4");
+extern void func_80029DD8_hCD38() asm("func_80029DD8");
+extern void func_803395E8_hCD38() asm("func_803395E8");
+extern s32 func_8003D9E0_hCD38() asm("func_8003D9E0");
+extern void func_8033C9A8_hCD38(Hd_hCD38 *) asm("func_8033C9A8");
+extern void func_8033CB60_hCD38(Hd_hCD38 *) asm("func_8033CB60");
+extern void func_8033CAA0_hCD38() asm("func_8033CAA0");
+extern void func_8003F528_hCD38() asm("func_8003F528");
+extern void ClearImage_hCD38(Rc_hCD38 *, s32, s32, s32) asm("ClearImage");
+extern void DrawSync_hCD38(s32) asm("DrawSync");
+extern void VSync_hCD38(s32) asm("VSync");
+#define DEBUG_ON_hCD38 (D_8006B3F4_hCD38 != 0 && D_8006B3EC_hCD38 != 0)
+#define LINK_hCD38(p) (((u32)(p) & 0x7FFFFF) >> 2)
+typedef struct { Hd_hCD38 *next; u32 w; } Hw_hCD38;
+/* Allocate a heap block, from the bottom (dir 0) or the top. */
+s32 func_8003CD38(s32 size, s32 dir) {
+    Hd_hCD38 *h, *n, *g, *x;
+    s32 p;
+    u32 w;
+    u32 w3;
+
+    if (DEBUG_ON_hCD38) {
+        func_8033B4B4_hCD38();
+    }
+    if (size & 3) {
+        size &= ~3;
+        size += 4;
+    }
+    if (dir == 0) {
+        h = D_8007EE54_hCD38;
+        do {
+            if (h->used == 0) {
+                n = h->next;
+                p = (s32)(h + 1);
+                if ((s32)n - p >= size) {
+                    w3 = (((Hw_hCD38 *)h)->w & 0xFF1FFFFF) | ((D_8007EE5C_hCD38 & 7) << 21);
+                    do {} while (0); /* FAKE: only steers scheduling */
+                    p = size + 8;
+                    ((Hw_hCD38 *)h)->w = w3;
+                    do {} while (0); /* FAKE: only steers scheduling */
+                    x = n;
+                    g = (Hd_hCD38 *)((u8 *)h + p);
+                    if (x != g && (u32)((u8 *)x - (u8 *)g) >= 8) {
+                        g->used = 0;
+                        w = (u32)h->next;
+                        g->next = (Hd_hCD38 *)w;
+                        g->prev = LINK_hCD38(h);
+                        x = h->next;
+                        n->prev = LINK_hCD38(g);
+                        h->next = g;
+                    }
+                    if (DEBUG_ON_hCD38) {
+                        func_8033C9A8_hCD38(h);
+                        func_8033CAA0_hCD38();
+                    }
+                    goto done;
+                }
+            }
+            h = h->next;
+            if (h == D_8007EE48_hCD38) {
+                func_8003D9E0_hCD38();
+                func_80029DD8_hCD38("\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", D_8006B430_hCD38, D_8006B434_hCD38, size);
+                __asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hCD38) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
+                func_803395E8_hCD38();
+                __asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
+                return 0;
+            }
+        } while (1);
+    } else {
+        h = D_8007EE48_hCD38;
+lp2:
+        if (h->prev == 0) {
+            func_8003D9E0_hCD38();
+            func_80029DD8_hCD38("\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", D_8006B430_hCD38, D_8006B434_hCD38, size);
+            __asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hCD38) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
+            func_803395E8_hCD38();
+            __asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
+            return 0;
+        }
+        h = (Hd_hCD38 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
+        if (h->used == 0) {
+            n = h->next;
+            p = (s32)(h + 1);
+            if ((s32)n - p >= size) {
+                g = (Hd_hCD38 *)((u8 *)n - (size + 8));
+                if (g != h && (u32)((u8 *)g - (u8 *)h) >= 8) {
+                    g->next = n;
+                    g->prev = LINK_hCD38(h);
+                    n->prev = LINK_hCD38(g);
+                    h->next = g;
+                    x = g;
+                    h = x;
+                }
+                /* h->used = D_8007EE5C. FAKE: g, w and x are reused for it, which decides their registers */
+                g = (Hd_hCD38 *)0xFF1FFFFF;
+                x = (Hd_hCD38 *)(u32)D_8007EE5C_hCD38;
+                w = ((Hw_hCD38 *)h)->w;
+                w &= (u32)g;
+                x = (Hd_hCD38 *)((u32)x & 7);
+                x = (Hd_hCD38 *)((u32)x << 21);
+                w |= (u32)x;
+                ((Hw_hCD38 *)h)->w = w;
+                if (DEBUG_ON_hCD38) {
+                    func_8033C9A8_hCD38(h);
+                    func_8033CAA0_hCD38();
+                }
+                goto done;
+            }
+        }
+        goto lp2;
+    }
+    if (DEBUG_ON_hCD38) {
+        func_8033C9A8_hCD38(h);
+        func_8033CAA0_hCD38();
+    }
+done:
+    return (s32)(h + 1);
+}
 
 typedef struct Hd_hD070 { struct Hd_hD070 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hD070;
 typedef struct { s16 x, y, w, h; } Rc_hD070;
