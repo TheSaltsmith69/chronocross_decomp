@@ -101,7 +101,7 @@ void func_801EE0B0(void) {
         D_800E581E = 2;
         D_8006EBC8.h2310[0x3F] = 2;
         func_8003D504(D_800E4184);
-        D_8006EBC8.w2714 |= 0x30000000;
+        D_8006EBC8.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */
     }
     D_800E39E1 = 0;
 }

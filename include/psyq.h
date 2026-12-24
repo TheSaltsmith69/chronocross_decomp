@@ -145,12 +145,16 @@ typedef struct {
 #define getaddr(p) (((OT_TAG *)(p))->addr)
 #define addPrim(ot, p) { setaddr(p, getaddr(ot)); setaddr(ot, p); }
 #define setRGB0(p, _r, _g, _b) { (p)->r0 = _r; (p)->g0 = _g; (p)->b0 = _b; }
+#define setXY4(p, _x0, _y0, _x1, _y1, _x2, _y2, _x3, _y3) { (p)->x0 = _x0; (p)->y0 = _y0; (p)->x1 = _x1; (p)->y1 = _y1; (p)->x2 = _x2; (p)->y2 = _y2; (p)->x3 = _x3; (p)->y3 = _y3; }
 #define setXYWH(p, _x, _y, _w, _h) { (p)->x0 = _x; (p)->y0 = _y; (p)->x1 = _x + _w; (p)->y1 = _y; (p)->x2 = _x; (p)->y2 = _y + _h; (p)->x3 = _x + _w; (p)->y3 = _y + _h; }
+#define setUV4(p, _u0, _v0, _u1, _v1, _u2, _v2, _u3, _v3) { (p)->u0 = _u0; (p)->v0 = _v0; (p)->u1 = _u1; (p)->v1 = _v1; (p)->u2 = _u2; (p)->v2 = _v2; (p)->u3 = _u3; (p)->v3 = _v3; }
 #define setUVWH(p, _u, _v, _w, _h) { (p)->u0 = _u; (p)->v0 = _v; (p)->u1 = _u + _w; (p)->v1 = _v; (p)->u2 = _u; (p)->v2 = _v + _h; (p)->u3 = _u + _w; (p)->v3 = _v + _h; }
 #define setRECT(r, _x, _y, _w, _h) { (r)->x = _x; (r)->y = _y; (r)->w = _w; (r)->h = _h; }
+#define getTPage(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
 #define setlen(p, n) ((p)->tag.len = (n))
 #define setcode(p, c) ((p)->code = (c))
 #define setPolyF3(p) (setlen(p, 4), setcode(p, 0x20))
+#define setPolyF4(p) (setlen(p, 5), setcode(p, 0x28))
 #define setPolyFT4(p) (setlen(p, 9), setcode(p, 0x2C))
 #define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
 #define setLineF4(p) (setlen(p, 6), setcode(p, 0x4C), (p)->pad = 0x55555555)
@@ -175,6 +179,7 @@ void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 void SetTexWindow(DR_TWIN *p, RECT *tw);
 void SetDrawArea(DR_AREA *p, RECT *r);
 void SetLineF3(LINE_F3 *p);
+void SetLineF4(LINE_F4 *p);
 void ClearOTagR(u32 *ot, s32 n);
 void ClearOTag(u32 *ot, s32 n);
 void DrawOTag(u32 *p);
@@ -206,7 +211,11 @@ void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
 s32 DrawSync(s32 mode);
 s32 LoadImage(RECT *rect, void *p);
 s32 StoreImage(RECT *rect, void *p);
+s32 StoreImage2(RECT *rect, void *p);
 s32 MoveImage(RECT *rect, s32 x, s32 y);
+s32 MoveImage2(RECT *rect, s32 x, s32 y);
+s32 PadGetState(s32 port);
+s32 PadInfoAct(s32 port, s32 act, s32 term);   /* about the motors of a controller */
 
 /* memory card, files, events */
 typedef struct DIRENTRY {
@@ -252,5 +261,17 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 /* the first three corners of a POLY_GT3 / POLY_GT4 */
 #define gte_stsxy3_gt3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
+#define gte_ldv1(r0) __asm__ volatile ("lwc2 $2, 0(%0); lwc2 $3, 4(%0)" : : "r"(r0))
+#define gte_ldv2(r0) __asm__ volatile ("lwc2 $4, 0(%0); lwc2 $5, 4(%0)" : : "r"(r0))
+#define gte_stv012c(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0); swc2 $2, 8(%0); swc2 $3, 12(%0); swc2 $4, 16(%0); swc2 $5, 20(%0)" : : "r"(r0) : "memory")
+#define gte_nclip() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_avsz3() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
+#define gte_stv0(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_f3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
 
 #endif

@@ -526,7 +526,7 @@ void func_801EC158(void) {
 }
 
 /* Memory card save/load page: one page at a time, then drawing, then polling the card. */
-s32 func_801EC2D0(void) {
+s32 func_801EC2D0(s32 buffer) {
     s32 px[2] = { 0x2A, 0xFD };
     s32 py[6] = { 0x2A, 0xC4, 0xF4, 0x124, 0x13C, 0x154 };
     s32 unused[2]; /* FAKE: unused stack slot */
@@ -1132,7 +1132,7 @@ s32 func_801EC2D0(void) {
         func_8003D504(D_801F44E4);
         func_801EEC58(0, &e8[0], &e8[1]);
         func_801EFA44();
-        D_801F4100.w64 = 0;
+        D_801F4100.firstPage = 0;
         D_801F3190 = 1;
         if (D_801F31A4 == 1) {
             func_8001AA04(1);

@@ -651,8 +651,8 @@ s32 func_801F0608(void) {
         D_8006EBC8.chars[D_8006EBC8.b2DE4[1]].portrait = D_801F4056;
         D_8006EBC8.chars[D_8006EBC8.b2DE4[2]].portrait = D_801F4058;
     }
-    D_801F3CD0->w0 = D_8006EBC8.w2710;
-    D_801F3CD0->w4 = D_8006EBC8.w2714;
+    D_801F3CD0->w0 = D_8006EBC8.w2710[0];
+    D_801F3CD0->w4 = D_8006EBC8.w2710[1];
     for (i = 0; i < 0x200; i++) {
         D_801F3CD0->h8[i] = D_8006EBC8.h2310[i];
     }
@@ -867,8 +867,8 @@ void func_801F1188(void) {
     }
     D_801F3C94 = 1;
     func_801F10D4();
-    D_8006EBC8.w2710 = D_801F3CD0->w0;
-    D_8006EBC8.w2714 = D_801F3CD0->w4;
+    D_8006EBC8.w2710[0] = D_801F3CD0->w0;
+    D_8006EBC8.w2710[1] = D_801F3CD0->w4;
     for (i = 0; i < 0x200; i++) {
         D_8006EBC8.h2310[i] = D_801F3CD0->h8[i];
     }

@@ -14,7 +14,8 @@ typedef struct {
     SVECTOR *verts;
     u8 pad8[0xC];
     u16 nverts;
-    u8 pad16[6];
+    u8 pad16[4];
+    u16 h1A;         /* 1: no shadow (func_801DBBD0) */
     CVECTOR color;
     u8 pad20[6];
     u16 h26;
@@ -89,6 +90,15 @@ typedef struct {
     s32 w68;
 } Bone;
 
+/* A model held by a character. */
+typedef struct {
+    s32 w0;
+    Model *model;
+    s32 x, y, z, w14;  /* << 12 */
+    SVECTOR rot;
+    s16 bone, h22;
+} HeldItem;
+
 /* A drawn character: model, animation, position. */
 typedef struct {
     s32 **model;
@@ -109,7 +119,8 @@ typedef struct {
     SVECTOR rot;      /* 0xA4 */
     SVECTOR scale;    /* 0xAC */
     Bone *bones;      /* 0xB4 */
-    u8 padB8[0x4C];
+    HeldItem held[2]; /* 0xB8, weapons */
+    s32 w100;
     s32 w104;
     u8 pad108[0x3E];
     s16 h146;
@@ -177,12 +188,13 @@ typedef struct {
 /* A playable character in the save data. */
 typedef struct {
     u8 b0;
-    u8 element;       /* one bit, from bit 2 */
+    u8 element;       /* 4: green, 8: white, 0x10: black, 0x20: red, 0x40: yellow, 0x80: blue */
     u8 b2;
     u8 pad3[0x13];
-    s16 h16;
+    s16 h16;          /* most HP */
     u8 b18, b19, b1A, b1B, b1C, b1D;
-    u8 pad1E[2];
+    u8 b1E;
+    u8 staminaRecovery; /* 0x1F, not stamina itself */
     u16 h20, h22, h24[3]; /* equipment */
     u8 pad2A[3];
     u8 portrait;      /* 0x2D */
@@ -190,11 +202,10 @@ typedef struct {
     u16 h30[8];
     u16 h40[0x30];
     u8 padA0[8];
-    s32 wA8;
-    u8 padAC[4];
+    s32 wA8, wAC;
     u32 wB0;
     u8 padB4[4];
-    s16 hB8;
+    s16 hB8;          /* HP */
     u8 padBA[2];
     s16 hBC, hBE;
     u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB;
@@ -204,8 +215,7 @@ typedef struct { u8 b[16]; } CharName;
 typedef struct {
     Character chars[44];
     u16 h2310[0x200]; /* flags and counters of the story */
-    s32 w2710;
-    u32 w2714;
+    u32 w2710[2];     /* bits for the key items */
     u16 h2718[0x180]; /* items ... */
     u8 b2A18[0x180];  /* ... and how many */
     u16 h2B98[0xC0];  /* a second list of the same kind */
@@ -221,7 +231,7 @@ typedef struct {
     u8 pad3374[0x420];
     s32 w3794[2];     /* bits for each character, as recruited */
     s32 gone[2];      /* 0x379C */
-    u8 pad37A4[0x18];
+    u8 b37A4[0x18];   /* a bit for each element */
     u32 w37BC[2];
     u16 h37C4, h37C6;
     u32 w37C8[2];
