@@ -10,6 +10,7 @@
 typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 typedef struct { s32 vx, vy, vz, pad; } VECTOR;
 typedef struct { u8 r, g, b, cd; } CVECTOR;
+typedef struct { s16 vx, vy; } DVECTOR;
 typedef struct { s16 m[3][3]; s32 t[3]; } MATRIX;
 
 /* libgpu */
@@ -28,6 +29,8 @@ typedef struct { u32 addr : 24, len : 8; } OT_TAG;  /* the same word for addPrim
 typedef struct { u32 tag; u32 code[2]; } DR_MODE;
 typedef struct { u32 tag; u32 code[2]; } DR_TWIN;
 typedef struct { u32 tag; u32 code[2]; } DR_AREA;
+typedef struct { u32 tag; u32 code[2]; } DR_OFFSET;
+typedef struct { u32 tag; u32 code[15]; } DR_ENV;
 typedef struct { P_TAG tag; u32 code[5]; } DR_MOVE;
 typedef struct { P_TAG tag; u32 code[2]; } DR_STP;
 typedef struct {
@@ -117,12 +120,22 @@ DISPENV *SetDefDispEnv(DISPENV *env, s32 x, s32 y, s32 w, s32 h);
 DRAWENV *PutDrawEnv(DRAWENV *env);
 DISPENV *PutDispEnv(DISPENV *env);
 void SetDispMask(s32 mask);
+DRAWENV *GetDrawEnv(DRAWENV *env);
+void SetDrawEnv(DR_ENV *p, DRAWENV *env);
+void SetDrawOffset(DR_OFFSET *p, u16 *ofs);
 void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 void SetTexWindow(DR_TWIN *p, RECT *tw);
 void SetDrawArea(DR_AREA *p, RECT *r);
 void SetLineF3(LINE_F3 *p);
 void ClearOTagR(u32 *ot, s32 n);
+void ClearOTag(u32 *ot, s32 n);
 void DrawOTag(u32 *p);
+s32 BreakDraw(void);               /* stop drawing; what is left, or -1 */
+void ContinueDraw(u32 *ot, s32 rest);
+s32 IsIdleGPU(s32 n);
+void ClearImage(RECT *, s32, s32, s32);
+s32 VSync(s32 mode);
+s32 PadChkVsync(void);
 
 void *memset(void *dst, s32 c, u32 n);
 s32 rand(void);
@@ -150,6 +163,8 @@ s32 MoveImage(RECT *rect, s32 x, s32 y);
 #define gte_rtps() __asm__ volatile ("nop; nop; rtps")
 #define gte_rtpt() __asm__ volatile ("nop; nop; rtpt")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_SetRotMatrix(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+#define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 /* the first three corners of a POLY_GT3 / POLY_GT4 */
 #define gte_stsxy3_gt3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 20(%0); swc2 $14, 32(%0)" : : "r"(r0) : "memory")
 

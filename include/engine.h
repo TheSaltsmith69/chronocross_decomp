@@ -243,6 +243,7 @@ extern Resource *D_8006AF4C;
 extern BattleCharFunc D_8006B1F8;
 extern BattleCharFunc D_8006B1FC;
 extern s16 D_8006B230;
+extern s32 D_8006B3E4;
 extern s32 D_8006B3E8;
 extern u8 D_8006B3F4;
 extern u8 D_8006B43E;
@@ -261,6 +262,7 @@ extern MATRIX *D_8007ED6C;    /* camera matrix */
 extern u32 *D_8007EE0C;       /* current ordering table */
 extern DrawBuffer D_8007EE88[2];
 extern DrawBuffer *D_80086FB4; /* the one being filled */
+extern u8 D_8009CC0C[];
 extern SVECTOR *D_800A1224;
 extern SVECTOR *D_800A122C;
 extern SVECTOR *D_800A123C;     /* work buffer for vertices */
@@ -342,6 +344,8 @@ void *func_8003D8F4(s32 size, s32, s32);
 void func_8003DB78(void *);
 s32 func_8003DC64(void *);
 void func_8003F884(void *, u32);
+void func_8003F8C4(s32 *);
+void func_8003F920(s32 *);
 void func_80041AEC(Resource *);
 void func_80041C0C(Resource *);
 void func_80041EB4(Resource *, Resource *);
@@ -383,6 +387,8 @@ void func_800961B8(Actor *, s32);
 void func_800961C8(Actor *, s32);
 void func_800961E4(Actor *, s32, s32, s32, s32);
 void func_80096238(Actor *, u32, s32);
+void func_80096270(Actor *, VECTOR *);          /* position */
+void func_80096294(Actor *, SVECTOR *);         /* rotation */
 void func_800962C4(Actor *, s32, s32);
 void func_800962E0(Actor *, s32, s32);
 void func_80096354(Actor *, s16);
@@ -391,12 +397,15 @@ void func_80096888(Actor *);
 void func_80097854(Actor *actor, s32, s32 *, MATRIX **);
 void func_8009789C(Actor *, s32 bone, VECTOR *);
 void func_80097918(Actor *, SVECTOR *min, SVECTOR *max);
+void func_80098694(s32, s32);
+void func_80098720(void);
 void func_80098BFC(Actor *, SVECTOR **);
 void func_80099100(Actor *, void *, s32);
 void func_800992F8(Actor *, s32);
 void func_800994B4(Actor *);
 void func_8009B098(Actor *, s32);
 void func_8009B0D8(Actor *, s32, s32);
+void func_8009B1A0(Actor *);
 void func_8009CDDC(Actor *, u32 *ot);
 
 #endif
