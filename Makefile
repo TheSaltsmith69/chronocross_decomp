@@ -154,7 +154,7 @@ O_FILES   := $(S_FILES:%.s=$(BUILD)/%.o) $(C_FILES:%.c=$(BUILD)/%.o) $(BIN_FILES
 
 .DEFAULT_GOAL := all
 
-# ---- Overlays (disc files loaded at runtime; see overlay_map.md) ----
+# ---- Overlays (disc files loaded at runtime; see docs/overlays.md) ----
 # Each one is split from iso/files/NNNN.bin (tools/extract_files.py), linked on
 # its own against the main EXE's symbols, and compared with the disc file.
 OVERLAYS      := ov_field ov_battle ov_menu ov_enct ov_result ov_name ov_shop ov_party \
@@ -215,11 +215,17 @@ $(foreach ov,$(OVERLAYS),$(eval $(call OVERLAY_RULES,$(ov))))
 # The battle sources share headers next to them (written when the file was split)
 $(ov_battle_C:%.c=$(BUILD)/%.o): $(wildcard src/ov_battle/*.h)
 
-.PHONY: all split check clean progress $(OVERLAYS:%=check-%) $(OVERLAYS:%=split-%)
+.PHONY: all verify split check clean progress $(OVERLAYS:%=check-%) $(OVERLAYS:%=split-%)
 .DELETE_ON_ERROR:
 
 # Overlays are checked too once they have been extracted into iso/files/.
 all: check $(foreach ov,$(OVERLAYS),$(if $(wildcard iso/files/$($(ov)_FILE).bin),check-$(ov)))
+
+# The full check: like `all`, but an overlay that was not extracted is an error.
+verify:
+	@$(PYTHON) tools/check_inputs.py $(BASENAME).yaml $(foreach ov,$(OVERLAYS),$(or $($(ov)_YAML),$(ov).yaml))
+	@$(MAKE) --no-print-directory check $(OVERLAYS:%=check-%)
+	@echo "VERIFIED: the EXE and all $(words $(OVERLAYS)) overlays match"
 
 split:
 	$(PYTHON) -m splat split $(BASENAME).yaml

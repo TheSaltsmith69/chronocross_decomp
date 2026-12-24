@@ -13,6 +13,7 @@ usage:
 then `make split-ov_eff_<name>` (or tools/mkeffects.py split) and `make`.
 """
 import csv, hashlib, os, struct, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,11 +150,22 @@ def gen():
 
 
 def split():
-    for p in programs():
+    """Split every program with splat (from .venv if there is one). Exits with 1 if any fails."""
+    venv = ROOT / ".venv" / "bin" / "python3"
+    python = str(venv) if venv.exists() else sys.executable
+
+    def run(p):
         ov = f"ov_eff_{p['name']}"
-        r = subprocess.run([sys.executable, "-m", "splat", "split", f"effects/{ov}.yaml"],
-                           cwd=ROOT, capture_output=True, text=True)
-        print(ov, "ok" if r.returncode == 0 else "FAILED\n" + r.stdout[-2000:] + r.stderr[-2000:])
+        return ov, subprocess.run([python, "-m", "splat", "split", f"effects/{ov}.yaml"],
+                                  cwd=ROOT, capture_output=True, text=True)
+
+    failed = 0
+    with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as pool:
+        for ov, r in pool.map(run, programs()):
+            failed += r.returncode != 0
+            print(ov, "ok" if r.returncode == 0 else "FAILED\n" + r.stdout[-2000:] + r.stderr[-2000:])
+    if failed:
+        sys.exit(f"{failed} of {len(programs())} effect programs failed to split")
 
 
 if __name__ == "__main__":

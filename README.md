@@ -13,9 +13,9 @@ This repository does **not** contain any game data. You need your own copy of th
 ## Setup (Linux / WSL)
 
 ```bash
-sudo apt install build-essential binutils-mips-linux-gnu python3-venv ninja-build
+sudo apt install build-essential binutils-mips-linux-gnu python3-venv git curl
 python3 -m venv .venv
-.venv/bin/pip install "splat64[mips]"
+.venv/bin/pip install -r requirements.txt
 ```
 
 Download the PS1 compilers (gcc 2.7.2/2.8.0/2.8.1 from decompals/old-gcc) and maspsx:
@@ -24,7 +24,7 @@ Download the PS1 compilers (gcc 2.7.2/2.8.0/2.8.1 from decompals/old-gcc) and ma
 bash tools/setup_tools.sh
 ```
 
-Copy `SLUS_010.41` from your disc into `iso/`, then:
+Run every command from the repo root. Copy `SLUS_010.41` from your disc into `iso/`, then:
 
 ```bash
 make split   # disassemble with splat
@@ -65,6 +65,18 @@ python3 tools/mkeffects.py extract "<disc 1>.bin" "<disc 2>.bin"   # Disc 2 is o
 python3 tools/mkeffects.py split                                  # disassemble them all
 make
 ```
+
+## Checking everything
+
+```bash
+make verify
+```
+
+This rebuilds what changed and compares the EXE, all 12 overlays and all 93 effect
+programs with the originals. Plain `make` skips overlays you have not extracted;
+`make verify` stops with a list of the missing files instead, and also makes sure
+that your disc files are the right version. It ends with `VERIFIED` only if every
+file was checked and matches. It needs both discs.
 
 `tools/find_overlays.py` finds the disc's other code files and tells which of
 them a RAM dump has loaded (see docs/overlays.md).
@@ -114,7 +126,7 @@ If a draft is close but not identical, see `docs/matching_tips.md`.
 
 ## Status
 
-- Main executable round-trips byte-for-byte.
-- Main text is split into one file per PsyQ library object; `src/game/main.c` is compiled C.
-- 5 functions decompiled to matching C.
-- The second module at `0x8008E488` is split too (`src/blob_8008EBEC.c`, 284 functions).
+- The EXE, all overlays and all effect programs rebuild byte-for-byte.
+- 4,443 of 4,666 functions are matching C (96.64% of the code bytes; `progress/history.csv` has the current numbers).
+- Nearly all of the 223 left are PsyQ library code or hand-written assembly, listed with
+  reasons in `tools/match/special.txt`. At most four were compiled from C.
