@@ -71,6 +71,34 @@ typedef struct {
     s16 x0, y0;
     u8 u0, v0;
     u16 clut;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad1;
+} POLY_FT3;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+} POLY_GT3;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
     u8 r1, g1, b1, p1;
     s16 x1, y1;
     u8 u1, v1;
@@ -137,6 +165,15 @@ typedef struct {
     s16 x1, y1;
     u8 r2, g2, b2, pad2;
     s16 x2, y2;
+} POLY_G3;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad1;
+    s16 x1, y1;
+    u8 r2, g2, b2, pad2;
+    s16 x2, y2;
     u8 r3, g3, b3, pad3;
     s16 x3, y3;
 } POLY_G4;
@@ -148,6 +185,7 @@ typedef struct {
 #define setXY4(p, _x0, _y0, _x1, _y1, _x2, _y2, _x3, _y3) { (p)->x0 = _x0; (p)->y0 = _y0; (p)->x1 = _x1; (p)->y1 = _y1; (p)->x2 = _x2; (p)->y2 = _y2; (p)->x3 = _x3; (p)->y3 = _y3; }
 #define setXYWH(p, _x, _y, _w, _h) { (p)->x0 = _x; (p)->y0 = _y; (p)->x1 = _x + _w; (p)->y1 = _y; (p)->x2 = _x; (p)->y2 = _y + _h; (p)->x3 = _x + _w; (p)->y3 = _y + _h; }
 #define setUV4(p, _u0, _v0, _u1, _v1, _u2, _v2, _u3, _v3) { (p)->u0 = _u0; (p)->v0 = _v0; (p)->u1 = _u1; (p)->v1 = _v1; (p)->u2 = _u2; (p)->v2 = _v2; (p)->u3 = _u3; (p)->v3 = _v3; }
+#define setUV3(p, _u0, _v0, _u1, _v1, _u2, _v2) { (p)->u0 = _u0; (p)->v0 = _v0; (p)->u1 = _u1; (p)->v1 = _v1; (p)->u2 = _u2; (p)->v2 = _v2; }
 #define setUVWH(p, _u, _v, _w, _h) { (p)->u0 = _u; (p)->v0 = _v; (p)->u1 = _u + _w; (p)->v1 = _v; (p)->u2 = _u; (p)->v2 = _v + _h; (p)->u3 = _u + _w; (p)->v3 = _v + _h; }
 #define setRECT(r, _x, _y, _w, _h) { (r)->x = _x; (r)->y = _y; (r)->w = _w; (r)->h = _h; }
 #define getTPage(tp, abr, x, y) ((((tp) & 0x3) << 7) | (((abr) & 0x3) << 5) | (((y) & 0x100) >> 4) | (((x) & 0x3ff) >> 6) | (((y) & 0x200) << 2))
@@ -156,6 +194,9 @@ typedef struct {
 #define setPolyF3(p) (setlen(p, 4), setcode(p, 0x20))
 #define setPolyF4(p) (setlen(p, 5), setcode(p, 0x28))
 #define setPolyFT4(p) (setlen(p, 9), setcode(p, 0x2C))
+#define setPolyFT3(p) (setlen(p, 7), setcode(p, 0x24))
+#define setPolyGT3(p) (setlen(p, 9), setcode(p, 0x34))
+#define setPolyGT4(p) (setlen(p, 12), setcode(p, 0x3C))
 #define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
 #define setLineF4(p) (setlen(p, 6), setcode(p, 0x4C), (p)->pad = 0x55555555)
 #define setSprt(p) (setlen(p, 4), setcode(p, 0x64))
@@ -199,12 +240,16 @@ s32 rand(void);
 MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 MATRIX *RotMatrix_gte(SVECTOR *r, MATRIX *m);
+MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
+void ApplyMatrixLV(MATRIX *m, VECTOR *v0, VECTOR *v1);
+void SetBackColor(s32 r, s32 g, s32 b);
 void ScaleMatrix(MATRIX *m, VECTOR *v);
 s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
 void SetRotMatrix(MATRIX *m);
 void SetTransMatrix(MATRIX *m);
 void Square0(VECTOR *v0, VECTOR *v1);
 s32 SquareRoot0(s32 a);
+void ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
 void ApplyMatrixSV(MATRIX *m, SVECTOR *v0, SVECTOR *v1);
 s32 VectorNormal(VECTOR *v0, VECTOR *v1);
 void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
@@ -273,5 +318,19 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 #define gte_stv0(r0) __asm__ volatile ("swc2 $0, 0(%0); swc2 $1, 4(%0)" : : "r"(r0) : "memory")
 #define gte_stsxy3_f3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 12(%0); swc2 $14, 16(%0)" : : "r"(r0) : "memory")
+/* the first three corners of a POLY_FT3 */
+#define gte_stsxy3_ft3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
+#define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz(r0) __asm__ volatile ("swc2 $19, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+
+#define gte_stsz3(r0, r1, r2) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 0(%1); swc2 $19, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_stsxy0(r0) __asm__ volatile ("swc2 $12, 0(%0)" : : "r"(r0) : "memory")
+#define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
+#define gte_rt() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+#define gte_stlvsv(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; andi $12, $12, 0xFFFF; sll $13, $13, 16; or $12, $12, $13; sw $12, 0(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+#define gte_SetBackColor(r, g, b) __asm__ volatile ("sll $12, %0, 4; sll $13, %1, 4; sll $14, %2, 4; ctc2 $12, $13; ctc2 $13, $14; ctc2 $14, $15" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")
+/* addPrim that sets the length as well: n is length << 8 */
+#define gte_AddPrim(ot, p, n) __asm__ volatile ("lw $12, 0(%0); lui $13, " #n "; or $12, $12, $13; lui $13, 0x00FF; ori $13, $13, 0xFFFF; and $13, %1, $13; sw $13, 0(%0); sw $12, 0(%1)" : : "r"(ot), "r"(p) : "$12", "$13", "memory")
 
 #endif

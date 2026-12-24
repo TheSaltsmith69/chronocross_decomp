@@ -16,16 +16,16 @@ typedef struct {
 } GroundCell;
 typedef struct {
     SVECTOR *verts;
-    void *prims4;
+    void *prims4;     /* what is not in the grid: ModelFT3 */
     GroundCell *cells;
-    u8 padC[4];
+    u16 nverts, hE;
     u16 nprims4;
-    u16 flags;
+    u16 flags;        /* 1: hidden, 2: half transparent, 0x8000: cut each cell into four strips */
     CVECTOR color;
     u8 pad18[4];
     s16 h1C;
     u16 nprims20;
-    void *prims20;
+    void *prims20;    /* ModelGT3 */
 } Ground;
 
 /* Tasks that fade a character's colour or scale from one value to another. */

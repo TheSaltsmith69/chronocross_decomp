@@ -13,8 +13,8 @@ typedef struct {
     s32 *prims;      /* a count, then that many PrimList */
     SVECTOR *verts;
     u8 pad8[0xC];
-    u16 nverts;
-    u8 pad16[4];
+    u16 nverts, h16;
+    u8 pad18[2];
     u16 h1A;         /* 1: no shadow (func_801DBBD0) */
     CVECTOR color;
     u8 pad20[6];
@@ -80,13 +80,18 @@ typedef union {
 } EffectMsg;
 
 typedef struct {
+    s32 parent;
+    s16 rx, ry, rz, tx, ty, tz;
+    u32 flags;        /* 1: animations leave this bone alone */
+} BoneInfo;
+typedef struct {
     s16 h0, h2;
     MATRIX local;     /* 0x04 */
     MATRIX world;     /* 0x24 */
     SVECTOR rot;      /* 0x44 */
     VECTOR pos;       /* 0x4C */
-    u8 pad5C[8];
-    void *data;       /* 0x64 */
+    SVECTOR scale;    /* 0x5C, 0x1000 is 1 */
+    BoneInfo *info;   /* 0x64 */
     s32 w68;
 } Bone;
 
@@ -96,11 +101,11 @@ typedef struct {
     Model *model;
     s32 x, y, z, w14;  /* << 12 */
     SVECTOR rot;
-    s16 bone, h22;
+    s16 bone, hidden;
 } HeldItem;
 
 /* A drawn character: model, animation, position. */
-typedef struct {
+typedef struct Actor {
     s32 **model;
     s32 *anim0, *anim1;
     u8 padC[6];
@@ -115,19 +120,28 @@ typedef struct {
     u16 flags;        /* 0x7E */
     s32 w80;
     VECTOR pos;       /* 0x84 */
-    u8 pad94[0x10];
+    VECTOR speed;     /* 0x94, per frame */
     SVECTOR rot;      /* 0xA4 */
     SVECTOR scale;    /* 0xAC */
     Bone *bones;      /* 0xB4 */
     HeldItem held[2]; /* 0xB8, weapons */
     s32 w100;
     s32 w104;
-    u8 pad108[0x3E];
-    s16 h146;
-    u8 pad148[0x9C];
+    s16 *args;        /* 0x108, script command that is running; [0] is its code */
+    struct Actor *w10C; /* the one that has taken this one over */
+    s16 late;         /* 0x110, below 0: the command starts that many frames too late */
+    u8 pad112[0x12];
+    s16 vars[16];     /* 0x124, variables of the script */
+    s16 h144, h146;
+    u8 pad148[0x66];
+    s16 pitch;        /* 0x1AE, keeps that of the first bone */
+    u8 pad1B0[0x14];
+    VECTOR look;      /* 0x1C4, what it looks at */
+    u8 pad1D4[0x10];
     SVECTOR min, max; /* 0x1E4, corners of the box around it */
     s32 w1F4;
     void (*draw)();   /* 0x1F8 */
+    struct Actor *other; /* 0x1FC, stands in for this one */
 } Actor;
 
 /* One place in the battle, for a party member or an enemy. */
@@ -135,13 +149,16 @@ typedef struct {
     Actor *actor;
     SVECTOR pos;
     s16 hC, hE;
-    s16 h10, h12;
-    u32 w14;
-    u16 h18;
-    u8 b1A, b1B;
-    u8 pad1C[0xE];
+    s16 h10, h12;     /* kind of the hit, common */
+    u32 w14;          /* bits: 0 dead, 4 to 6 number, 12 has eyes, 13 to 15 equipment */
+    u16 h18;          /* number of the model, 0x8000: a monster */
+    u8 b1A, b1B;      /* b1B: element */
+    u8 pad1C[4];
+    u16 h20, h22, h24, h26; /* status in battle */
+    u16 h28;
     s16 h2A;
-    u8 pad2C[4];
+    u8 pad2C[3];
+    u8 b2F;
 } BattleChar;
 typedef BattleChar *(*BattleCharFunc)(s32 index);
 
@@ -156,6 +173,7 @@ typedef struct {
     u32 flags;
     u8 *script;       /* particle codes, see battle_effect.h */
 } ParticleGen;
+typedef struct { s16 v[3]; } Short3;
 typedef struct {
     s32 x, y, z;
     ParticleGen *gen;
@@ -164,11 +182,12 @@ typedef struct {
     s32 ax, ay, az;
     u8 pad2C[4];
     MATRIX m;         /* 0x30 */
-    u8 pad50[4];
-    s16 h54;
+    s16 h50, h52, h54; /* 0x50, scale */
     u8 pad56[8];
     s16 h5E;
-    u8 pad60[0x14];
+    u8 pad60[8];
+    Short3 v68;
+    u8 pad6E[6];
     CVECTOR color;    /* 0x74 */
     u8 b78, b79;
     s16 h7A;
