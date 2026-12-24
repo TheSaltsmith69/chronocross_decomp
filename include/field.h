@@ -44,39 +44,6 @@ typedef struct {
     u16 tpage;
 } FontLetter;
 
-/* An element (what other games call a spell), file 6 of the menu's folder. */
-typedef struct {
-    s32 flags;        /* 0x30: used up, 0x200: has the color of its user, < 0: only for users of its color */
-    u8 target;
-    u8 color;         /* bits as in Character.element */
-    u8 level;
-    u8 pad7[0xB];
-    u8 range;         /* 0x12, levels it can go up (low half) and down */
-    u8 pad13[5];
-    u32 cures;        /* 0x18, bits of Character.wB0 */
-    u8 pad1C[0x10];
-} Element;
-
-/* More about it, file 7. */
-typedef struct {
-    u32 users[2];     /* characters that can use it */
-    s16 price;        /* 0x08 */
-    u8 heals;         /* low 2 bits: 0: 50 HP, 1: 100, 2: 200; 0x20: cannot be sold */
-    u8 bB;            /* 0x40: brings back HP */
-    u8 value[2];      /* for filling the grid: of the first and the second one */
-    u8 bE, bF;
-} ElementUse;
-
-/* A weapon, armor or accessory. */
-typedef struct {
-    u8 kind;          /* low half: kind of weapon */
-    u8 pad1[3];
-    u8 b4, b5, b6, b7;
-    u16 h8;
-    u8 padA[0xA];
-    s32 w14, w18;
-} Equipment;
-
 /* main EXE; not in engine.h because some effects declare them with a type of their own */
 extern MATRIX *D_800A1258;
 void func_80011694(void *p);   /* start a TILE */
@@ -118,15 +85,10 @@ void func_8008F0AC(Model *, s32 x, s32 y);
 void func_8008F378(Model *, s32 x, s32 y);
 void func_8009594C(Actor *, s32 *);
 s32 func_8009950C(Actor *, u32 *ot);
-MATRIX *RotMatrixZYX_gte(SVECTOR *r, MATRIX *m);
-MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
-s32 RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */
-extern u32 *D_8007EDFC;
 extern u32 D_8007E9E8;           /* buttons */
-typedef struct { u16 held, pressed, h4, repeat; } Pad;
 #define PAD (*(Pad *)&D_8007E9E8)
 #define PAD_OK 0x20
 #define PAD_CANCEL 0x40
@@ -147,10 +109,6 @@ void func_80022964(void);        /* EnterCriticalSection */
 void func_80022974(void);        /* ExitCriticalSection */
 s32 func_80029684(char *dst, const char *fmt, ...);   /* sprintf */
 void func_80030680(void);
-void func_800307F8(u32 *ot);
-void func_80032FAC(void *);
-void func_8003CC2C(s32 buffer);
-void func_8003E444(void);
 void func_8004A18C(s32 sound, s32 volume, s32, s32);
 void func_8008EF24(Model *, s32);
 void func_8008EF4C(Model *, CVECTOR *color);

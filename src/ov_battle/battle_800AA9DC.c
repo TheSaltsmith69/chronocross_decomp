@@ -45,7 +45,6 @@ extern struct { s16 n; } FRAMES asm("D_1F800010"); /* FAKE: as a struct the load
     p.vz = (q[0].vz * w[k] + q[1].vz * w[k + 1] + q[2].vz * w[k + 2]) >> 16; \
 }
 
-#define longArg(p) ((u16)(p)[0] | ((p)[1] << 16))
 #define getCasterOrTarget(c, arg) { if (arg[1] == 0) c = func_8003099C(arg[2]); else c = func_800309D0(arg[2]); }
 
 /* Set up a ColorTask for so many frames, ... */
@@ -1756,7 +1755,7 @@ s32 func_800AF8B8(Actor *a) {
     }
     kind = func_8009AAE0(a, arg[1]);
     hand = func_8009AAE0(a, arg[2]);
-    *kind = p->h2;
+    *kind = p->which;
     *hand = D_800A32CC;
     return 3;
 }
@@ -1776,10 +1775,10 @@ s32 func_800AF954(Actor *a) {
         func_80029DD8(IS_NULL, "Kz_GetHokanFrame()", "GET_ACTION");
         return 2;
     }
-    e = &h[4 + (((D_800A32CC ^ 1) + (D_800A32D8 + 1) * 2) * 8 + q->h2 * 2 + D_800A32CC) * 2];
+    e = &h[4 + (((D_800A32CC ^ 1) + (D_800A32D8 + 1) * 2) * 8 + q->which * 2 + D_800A32CC) * 2];
     b = *e;
     *func_8009AAE0(a, arg[1]) = b;
-    D_800A32D8 = n->h2;
+    D_800A32D8 = n->which;
     return 2;
 }
 

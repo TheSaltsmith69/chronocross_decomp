@@ -197,10 +197,13 @@ typedef struct {
 #define setPolyFT3(p) (setlen(p, 7), setcode(p, 0x24))
 #define setPolyGT3(p) (setlen(p, 9), setcode(p, 0x34))
 #define setPolyGT4(p) (setlen(p, 12), setcode(p, 0x3C))
+#define setPolyG3(p) (setlen(p, 6), setcode(p, 0x30))
 #define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
+#define setLineF3(p) (setlen(p, 5), setcode(p, 0x48), (p)->pad = 0x55555555)
 #define setLineF4(p) (setlen(p, 6), setcode(p, 0x4C), (p)->pad = 0x55555555)
 #define setSprt(p) (setlen(p, 4), setcode(p, 0x64))
 #define setSprt16(p) (setlen(p, 3), setcode(p, 0x7C))
+#define setDrawTPage(p, dfe, dtd, tpage) (setlen(p, 1), (p)->code[0] = 0xE1000000 | ((dtd) ? 0x200 : 0) | ((dfe) ? 0x400 : 0) | ((tpage) & 0x9FF))
 
 void AddPrim(void *ot, void *p);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -220,6 +223,7 @@ void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
 void SetTexWindow(DR_TWIN *p, RECT *tw);
 void SetDrawArea(DR_AREA *p, RECT *r);
 void SetLineF3(LINE_F3 *p);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 void SetLineF4(LINE_F4 *p);
 void ClearOTagR(u32 *ot, s32 n);
 void ClearOTag(u32 *ot, s32 n);
@@ -234,6 +238,8 @@ s32 GetODE(void);
 void ResetGraph(s32 mode);
 void *DrawSyncCallback(void *func);
 
+void *memmove(void *dst, void *src, s32 n);
+void bzero(void *p, s32 n);
 void *memset(void *dst, s32 c, u32 n);
 s32 rand(void);
 
@@ -241,6 +247,11 @@ MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 MATRIX *RotMatrix_gte(SVECTOR *r, MATRIX *m);
 MATRIX *RotMatrixZYX(SVECTOR *r, MATRIX *m);
+MATRIX *RotMatrixZYX_gte(SVECTOR *r, MATRIX *m);
+void PushMatrix(void);
+void PopMatrix(void);
+s32 RotTrans(SVECTOR *v0, VECTOR *v1, s32 *flag);
+s32 RotAverageNclip4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *otz, s32 *flag);
 void ApplyMatrixLV(MATRIX *m, VECTOR *v0, VECTOR *v1);
 void SetBackColor(s32 r, s32 g, s32 b);
 void ScaleMatrix(MATRIX *m, VECTOR *v);
@@ -251,6 +262,7 @@ void Square0(VECTOR *v0, VECTOR *v1);
 s32 SquareRoot0(s32 a);
 void ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
 void ApplyMatrixSV(MATRIX *m, SVECTOR *v0, SVECTOR *v1);
+void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag);
 s32 VectorNormal(VECTOR *v0, VECTOR *v1);
 void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
 s32 DrawSync(s32 mode);
@@ -322,6 +334,7 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_stsxy3_ft3(r0) __asm__ volatile ("swc2 $12, 8(%0); swc2 $13, 16(%0); swc2 $14, 24(%0)" : : "r"(r0) : "memory")
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 #define gte_stsz(r0) __asm__ volatile ("swc2 $19, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stszotz(r0) __asm__ volatile ("mfc2 $12, $19; nop; sra $12, $12, 2; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
 #define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
 #define gte_stsz3(r0, r1, r2) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 0(%1); swc2 $19, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")

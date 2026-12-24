@@ -17,8 +17,8 @@ typedef struct {
     u8 pad18[2];
     u16 h1A;         /* 1: no shadow (func_801DBBD0) */
     CVECTOR color;
-    u8 pad20[6];
-    u16 h26;
+    u8 pad20[4];
+    u16 h24, h26;
 } Model;
 
 /* A run of primitives of one type. */
@@ -104,15 +104,30 @@ typedef struct {
     s16 bone, hidden;
 } HeldItem;
 
+/* A piece of the strip behind a weapon: its line across, with the colors of the two ends. */
+typedef struct TrailNode {
+    struct TrailNode *next, *prev;
+    void (*draw)();
+    struct Actor *actor;
+    SVECTOR a, b;     /* a.pad: which list of the actor */
+    CVECTOR colorA, colorB;
+} TrailNode;
+typedef struct {
+    TrailNode *next, *prev;   /* the list itself when it is empty */
+    void (*draw)();
+} TrailList;
+
 /* A drawn character: model, animation, position. */
 typedef struct Actor {
     s32 **model;
     s32 *anim0, *anim1;
-    u8 padC[6];
+    void *motions;    /* 0x0C */
+    u8 pad10[2];
     s16 nbones;       /* 0x12 */
     u8 pad14[4];
-    s16 h18, h1A, h1C, h1E, h20, h22, h24, h26;
-    s16 h28, h2A;
+    s16 h18, h1A;     /* time in the motion (0x40 is a frame), its length */
+    s16 h1C, h1E, h20, h22, h24, h26; /* h22: the motion repeats */
+    s16 h28, h2A;     /* h2A: speed, 0x40 is normal */
     CVECTOR color;    /* 0x2C */
     s32 w30;
     CVECTOR colors[16]; /* 0x34 */
@@ -133,9 +148,14 @@ typedef struct Actor {
     u8 pad112[0x12];
     s16 vars[16];     /* 0x124, variables of the script */
     s16 h144, h146;
-    u8 pad148[0x66];
+    TrailList trails[8]; /* 0x148, four for each hand */
+    s16 trail[2];     /* 0x1A8, the list each hand uses now, -1: none */
+    u16 trailBlend;   /* 0x1AC, 1 + the way to blend */
     s16 pitch;        /* 0x1AE, keeps that of the first bone */
-    u8 pad1B0[0x14];
+    CVECTOR trailColorA, trailColorB; /* 0x1B0 */
+    s32 trailFade;    /* 0x1B8, change of the color per frame, a byte each */
+    u8 pad1BC[6];
+    s16 top;          /* 0x1C2, height, below 0 */
     VECTOR look;      /* 0x1C4, what it looks at */
     u8 pad1D4[0x10];
     SVECTOR min, max; /* 0x1E4, corners of the box around it */
@@ -156,8 +176,9 @@ typedef struct {
     u8 pad1C[4];
     u16 h20, h22, h24, h26; /* status in battle */
     u16 h28;
-    s16 h2A;
-    u8 pad2C[3];
+    u16 h2A;          /* damage or healing, 0xFFFF: none */
+    u16 h2C;          /* weapon */
+    u8 b2E;           /* which of the variants of an attack it uses */
     u8 b2F;
 } BattleChar;
 typedef BattleChar *(*BattleCharFunc)(s32 index);
@@ -204,28 +225,74 @@ typedef struct {
     s32 w8;
     s32 data[1];
 } Task;
-/* A playable character in the save data. */
+/* An element (what other games call a spell), file 6 of the menu's folder. */
+typedef struct {
+    s32 flags;        /* 0x30: used up, 0x200: has the color of its user, < 0: only for users of its color */
+    u8 target;
+    u8 color;         /* bits as in Character.element */
+    u8 level;
+    u8 b7;            /* what it does: line of D_800D948C */
+    s16 h8;           /* power, or what it heals */
+    s16 hA;           /* chance that it works, or what it heals */
+    s16 hC;           /* how much of the power is left to luck */
+    s16 hE;           /* how much of the damage the user gets back: 1 / hE */
+    u16 h10;          /* what it looks like */
+    u8 range;         /* 0x12, levels it can go up (low half) and down */
+    u8 b13;           /* message */
+    u8 b14[3];        /* characters that do it together, 0xFF: none */
+    u8 b17;           /* how many monsters do it together, 0xFF: none */
+    u32 cures;        /* 0x18, bits of Character.wB0 */
+    u32 w1C;
+    u16 partner;      /* 0x20, together with this one it becomes ... */
+    u16 partners[2];  /* or with both of these */
+    u16 both, all;    /* 0x26, ... these */
+    u8 pad2A[2];
+} Element;
+
+/* More about it, file 7. */
+typedef struct {
+    u32 users[2];     /* characters that can use it */
+    s16 price;        /* 0x08 */
+    u8 heals;         /* low 2 bits: 0: 50 HP, 1: 100, 2: 200; 0x20: cannot be sold */
+    u8 bB;            /* 0x40: brings back HP */
+    u8 value[2];      /* for filling the grid: of the first and the second one */
+    u8 bE, bF;
+} ElementUse;
+
+/* A weapon, armor or accessory. */
+typedef struct {
+    u8 kind;          /* low half: kind of weapon */
+    u8 b1, b2, b3;
+    u8 b4, b5, b6, b7;
+    u16 h8, hA;
+    s32 wC, w10, w14, w18;
+} Equipment;
+
+/* A playable character in the save data. The battle works on a copy; enemies have the same. */
 typedef struct {
     u8 b0;
     u8 element;       /* 4: green, 8: white, 0x10: black, 0x20: red, 0x40: yellow, 0x80: blue */
-    u8 b2;
-    u8 pad3[0x13];
+    u8 b2, b3;
+    s32 w4, w8, wC, w10;
+    u16 h14;          /* 0x4000: male, 0x8000: female */
     s16 h16;          /* most HP */
     u8 b18, b19, b1A, b1B, b1C, b1D;
     u8 b1E;
     u8 staminaRecovery; /* 0x1F, not stamina itself */
     u16 h20, h22, h24[3]; /* equipment */
-    u8 pad2A[3];
-    u8 portrait;      /* 0x2D */
-    u8 pad2E[2];
+    u8 b2A, b2B, b2C;
+    u8 portrait;      /* 0x2D, which model */
+    u8 b2E, b2F;
     u16 h30[8];
     u16 h40[0x30];
-    u8 padA0[8];
+    u16 hA0;          /* what can be stolen from it: line of a table */
+    u8 padA2[2];
+    u8 bA4, bA5, bA6, bA7;
     s32 wA8, wAC;
     u32 wB0;
-    u8 padB4[4];
+    s32 wB4;
     s16 hB8;          /* HP */
-    u8 padBA[2];
+    s16 hBA;
     s16 hBC, hBE;
     u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB;
 } Character;
@@ -244,10 +311,11 @@ typedef struct {
     u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
     CharName names[0x2C]; /* 0x2DE8 */
     s32 w30A8;
-    u16 h30AC, h30AE;
+    s16 h30AC, h30AE; /* level stars: all, those that are left */
     s32 w30B0;
     u16 h30B4[0x160];
-    u8 pad3374[0x420];
+    u8 b3374[0x200];  /* how often an element in a grid can still be used, 4 bits each */
+    u8 pad3574[0x220];
     s32 w3794[2];     /* bits for each character, as recruited */
     s32 gone[2];      /* 0x379C */
     u8 b37A4[0x18];   /* a bit for each element */
@@ -271,6 +339,7 @@ typedef struct {
 } FileLoad;
 
 typedef struct { u8 b[22]; } Glyph;
+typedef struct { u16 held, pressed, h4, repeat; } Pad;   /* buttons */
 
 extern u8 D_1F800000;         /* shift for speeds */
 extern u32 *D_1F800008;       /* task memory */
@@ -347,6 +416,10 @@ s32 func_8002CEB4(s32 mode, EffectMsg *msg);   /* default effect handler */
 void func_8002E5B8(void);
 void func_8002FE30(char *fmt, ...);           /* printf */
 void *func_80030814(u8 *script, s32 code);     /* find a particle code */
+void func_800308E0(BattleCharFunc);
+void func_800308EC(void *func);
+void func_80030910(void *func);
+void func_80030928(BattleCharFunc);
 void func_800308F8(BattleCharFunc);            /* replace func_800309D0's lookup */
 void func_80030904(BattleCharFunc);            /* replace func_8003099C's lookup */
 BattleChar *func_80030934(s32 index);
@@ -384,8 +457,13 @@ void *func_8003D8F4(s32 size, s32, s32);
 void func_8003DB78(void *);
 s32 func_8003DC64(void *);
 void func_8003F884(void *, u32);
-void func_8003F8C4(s32 *);
-void func_8003F920(s32 *);
+extern u32 *D_8007EDFC;
+void func_800307F8(u32 *ot);
+void func_80032FAC(void *);
+void func_8003CC2C(s32 buffer);
+void func_8003E444(void);
+void func_8003F8C4(s32 *);     /* removes from the list of what every vertical blank calls, ... */
+void func_8003F920(s32 *);     /* ... adds: function, next */
 void func_80041AEC(Resource *);
 void func_80041C0C(Resource *);
 void func_80041EB4(Resource *, Resource *);

@@ -53,7 +53,7 @@ void func_800B409C(void);
 void func_800B417C(void);
 void func_800BA100(void);
 void func_800BA14C(void);
-void func_800BA164(s32);
+void func_800BA164(u8 n);
 void func_800BA24C(void);
 
 #endif
