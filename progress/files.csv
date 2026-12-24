@@ -209,7 +209,7 @@ lib/unk_80029AA4,lib,80029684,22,18,6068,5120
 lib/libsn/creat,lib,8002AE38,2,1,224,192
 lib/libsn/snwrite,lib,8002AF18,1,0,24,0
 lib/libgte/mtx_00a,lib,8002AF30,1,0,320,0
-game/unk_8002B070,game,8002B070,65,64,18416,17988
+game/unk_8002B070,game,8002B070,65,65,18416,18416
 lib/libgte/fgo_03,lib,8002F860,1,0,656,0
 lib/libgte/fgo_04,lib,8002FAF0,1,0,416,0
 lib/libgte/fgo_05,lib,8002FC90,1,0,416,0
@@ -221,7 +221,7 @@ game/unk_8003DD74,game,8003DD74,19,19,7932,7932
 lib/libspu/s_q,lib,8003FC70,1,1,128,128
 lib/libapi/a13,lib,8003FCF0,1,0,16,0
 game/unk_8003FD00,game,8003FD00,3,3,3112,3112
-game/unk_80040928,game,80040928,36,31,13928,11696
+game/unk_80040928,game,80040928,36,32,13928,12760
 game/unk_80043F90,game,80043F90,51,51,23648,23648
 lib/libcd/event,lib,80049BF0,5,5,336,336
 lib/libgte/mtx_04,lib,80049D40,1,0,272,0
@@ -230,7 +230,7 @@ lib/libgte/smp_01,lib,80049E90,5,0,256,0
 game/unk_80049F90,game,80049F90,68,68,4624,4624
 lib/libspu/s_stsa,lib,8004B1A0,1,1,96,96
 lib/libspu/s_stm,lib,8004B200,1,1,48,48
-lib/unk_8004B230,lib,8004B230,12,11,1716,1048
+lib/unk_8004B230,lib,8004B230,12,12,1716,1716
 lib/libapi/counter,lib,8004B8E4,5,5,368,368
 lib/libspu/s_m_init,lib,8004BA54,1,1,96,96
 lib/libspu/s_si,lib,8004BAB4,1,1,320,320
@@ -254,10 +254,10 @@ lib/libspu/s_sia,lib,80056440,1,1,64,64
 lib/libgte/cmb_07,lib,80056480,1,0,176,0
 blob_8008EBEC,game,8008EBEC,284,254,74340,53228
 ov_field/libpress,ov_field,800A39B4,19,17,2800,1904
-ov_field/field_800A39B4,ov_field,800A44A4,763,754,245888,237168
+ov_field/field_800A39B4,ov_field,800A44A4,763,757,245888,238512
 ov_battle/battle_800A3E3C,ov_battle,800A3E3C,40,38,27552,24132
 ov_battle/battle_800AA9DC,ov_battle,800AA9DC,153,153,38012,38012
-ov_battle/battle_800B3E58,ov_battle,800B3E58,570,564,149552,144844
+ov_battle/battle_800B3E58,ov_battle,800B3E58,570,566,149552,146660
 ov_menu/lib_801D2804,ov_menu,801D2804,2,2,1456,1456
 ov_menu/lib_801D2DB4,ov_menu,801D2DB4,1,1,304,304
 ov_menu/lib_801D2EE4,ov_menu,801D2EE4,1,1,656,656
@@ -271,7 +271,7 @@ ov_result/libmath_div,ov_result,801EA6F0,2,2,912,912
 ov_result/libmath_cmp,ov_result,801EAA80,4,4,688,688
 ov_result/libmath_neg,ov_result,801EAD30,1,1,112,112
 ov_result/libmath_negd,ov_result,801EADA0,1,1,64,64
-ov_result/result_801EA000,ov_result,801EADE0,66,64,30748,29204
+ov_result/result_801EA000,ov_result,801EADE0,66,66,30748,30748
 ov_name/name_801D2804,ov_name,801D2804,40,40,13944,13944
 ov_shop/shop_801D2804,ov_shop,801D2804,122,122,52236,52236
 ov_party/party_801EE000,ov_party,801EE000,14,14,16900,16900

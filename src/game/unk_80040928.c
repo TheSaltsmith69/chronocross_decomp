@@ -445,7 +445,173 @@ void func_80040DD0(Unk8006B490 *n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_800413F8);
+typedef struct { s16 x, y, z, p; } Sv_h13F8;
+typedef struct { u8 p0[4]; u32 w4; u32 w8; s32 wC[1]; } Nh_h13F8;
+typedef struct { u8 p[4]; Sv_h13F8 *w4; u8 p1[0xC]; u16 h14; u8 p2[0x12]; Sv_h13F8 v28; Sv_h13F8 v30[5]; } Hd_h13F8;
+typedef struct { s32 x, y, z, w; } V4_h13F8;
+extern void func_800413F8_h13F8(Nh_h13F8 *) asm("func_800413F8");
+extern Nh_h13F8 *func_80041F6C_h13F8(Nh_h13F8 *) asm("func_80041F6C");
+extern Hd_h13F8 *func_800954BC_h13F8(Nh_h13F8 *, s32) asm("func_800954BC");
+extern void func_80096270_h13F8(Hd_h13F8 *, V4_h13F8 *) asm("func_80096270");
+extern void func_800961E4_h13F8(Hd_h13F8 *, s32, s32, s16, s16) asm("func_800961E4");
+extern void func_80096238_h13F8(Hd_h13F8 *, s16, s16) asm("func_80096238");
+extern void func_800961A4_h13F8(Hd_h13F8 *, s32) asm("func_800961A4");
+extern void func_8009635C_h13F8(Hd_h13F8 *, s32, s32) asm("func_8009635C");
+extern void func_80096888_h13F8(Hd_h13F8 *) asm("func_80096888");
+extern void func_80094140_h13F8(Hd_h13F8 *) asm("func_80094140");
+extern void func_80094318_h13F8(Hd_h13F8 *) asm("func_80094318");
+extern Nh_h13F8 *func_800420FC_h13F8(s32, s32, Hd_h13F8 *) asm("func_800420FC");
+extern void func_800A9EE0_h13F8(Hd_h13F8 *, s32) asm("func_800A9EE0");
+extern Hd_h13F8 *func_8008ED38_h13F8(Nh_h13F8 *, s32, s32) asm("func_8008ED38");
+extern void func_8002B070_h13F8(Sv_h13F8 *, s32, Sv_h13F8 *, Sv_h13F8 *, Sv_h13F8 *) asm("func_8002B070");
+extern Hd_h13F8 *D_8006B480_h13F8 asm("D_8006B480");
+extern u8 D_8006B3E0_h13F8 asm("D_8006B3E0");
+void func_800413F8_h13F8(Nh_h13F8 *a0) {
+    s32 i, n;
+    Nh_h13F8 *b;
+    Hd_h13F8 *o;
+    s32 *tb;
+    switch ((s32)(a0->w8 & 0x3F)) {
+    case 0xB: {
+        V4_h13F8 v;
+        Nh_h13F8 *r;
+        s32 px, py, cx, cy;
+        u32 id, c, d;
+        s32 t;
+        v.x = 0;
+        v.y = 0;
+        v.z = 0;
+        id = a0->w4;
+        if (id == 0x30746361) {
+            cy = 0x100;
+            py = 0xEE;
+            px = 0x1C0;
+            cx = 0x100;
+        } else {
+            c = id & 0xFF;
+            d = c - 0x30;
+            if (d < 10) {
+                py = d << 4;
+            }
+            if (c - 0x61 < 6) {
+                py = (c - 0x57) << 4;
+            }
+            c = (id >> 8) & 0xFF;
+            if (c - 0x30 < 10) {
+                t = py - 0x30;
+                py = t + c;
+            }
+            if (c - 0x61 < 6) {
+                t = py - 0x57;
+                py = t + c;
+            }
+            c = id >> 24;
+            d = c - 0x30;
+            if (d < 10) {
+                px = d << 6;
+            }
+            if (c - 0x61 < 6) {
+                px = (c - 0x57) << 6;
+            }
+            d = (id >> 16) & 0xFF;
+            c = d - 0x30;
+            if (c < 10) {
+                cx = (c & 1) << 8;
+            }
+            if (d - 0x61 < 6) {
+                cx = ((d - 0x57) & 1) << 8;
+            }
+            if (c < 10) {
+                cy = (c & 8) << 5;
+            }
+            if (d - 0x61 < 6) {
+                cy = ((d - 0x57) & 8) << 5;
+            }
+        }
+        o = func_800954BC_h13F8(func_80041F6C_h13F8(a0), D_8006B3E0_h13F8);
+        func_80096270_h13F8(o, &v);
+        func_800961E4_h13F8(o, 1, 0, px, cx);
+        func_80096238_h13F8(o, cy, py);
+        func_800961A4_h13F8(o, 0x200);
+        func_8009635C_h13F8(o, 0, 0);
+        func_80096888_h13F8(o);
+        func_80094140_h13F8(o);
+        func_80094318_h13F8(o);
+        func_8009635C_h13F8(o, 0, 1);
+        func_80096888_h13F8(o);
+        func_80094140_h13F8(o);
+        func_80094318_h13F8(o);
+        r = func_800420FC_h13F8(0x14, a0->w4, o);
+        r->w8 = (r->w8 & ~0x3F00) | (a0->w8 & 0x3F00);
+        if (a0->w4 == 0x30746361) {
+            D_8006B480_h13F8 = o;
+            func_800A9EE0_h13F8(o, 0);
+        }
+        break;
+    }
+    case 1: {
+        Nh_h13F8 *r;
+        b = func_80041F6C_h13F8(a0);
+        tb = b->wC;
+        i = 0;
+        b->w8 = (b->w8 & ~0x3F) | ((a0->w8 >> 8) & 0x3F);
+        n = b->w8 >> 6;
+        n &= 0xFF;
+        if (n != 0) {
+        while (1) {
+            r = (Nh_h13F8 *)(*tb++ + (s32)b);
+            switch ((s32)(r->w8 & 0x3F)) {
+            case 2:
+            case 0xB:
+            case 0x12:
+                func_800413F8_h13F8(r);
+                break;
+            }
+            i++;
+            if (i == n) {
+                break;
+            }
+        }
+        }
+        break;
+    }
+    case 2: {
+        Sv_h13F8 mx, mn;
+        V4_h13F8 w;
+        Nh_h13F8 *r;
+        Hd_h13F8 *q;
+        s32 w4;
+
+        q = func_8008ED38_h13F8(func_80041F6C_h13F8(a0), 0, D_8006B3E0_h13F8);
+        r = func_800420FC_h13F8(0xE, a0->w4, q);
+        do {} while (0); /* FAKE: only steers scheduling */
+        o = q;
+        r->w8 = (r->w8 & ~0x3F00) | (a0->w8 & 0x3F00);
+        w.x = 0;
+        w.y = 0;
+        w.z = 0;
+        w4 = o->w4;
+        func_8002B070_h13F8(w4, o->h14, &o->v28, &mx, &mn);
+        o->v30[0].x = mx.x;
+        o->v30[0].y = 0;
+        o->v30[0].z = 0;
+        o->v30[1].x = mn.x;
+        o->v30[1].y = 0;
+        o->v30[1].z = 0;
+        o->v30[2].x = 0;
+        o->v30[2].y = 0;
+        o->v30[2].z = mx.z;
+        o->v30[3].x = 0;
+        o->v30[3].y = 0;
+        o->v30[3].z = mn.z;
+        o->v30[4].x = 0;
+        o->v30[4].y = mn.y;
+        o->v30[4].z = 0;
+        break;
+    }
+    }
+    a0->w8 |= 0x80000000;
+}
 
 typedef struct { s32 w0, w4; union { struct { u32 k : 6; u32 n : 8; u32 sz : 17; u32 f31 : 1; } a; struct { u32 k : 6; u32 b : 2; u32 pk : 6; u32 r : 18; } b; } u; s32 o[1]; } Nh_h1820;
 typedef struct { s32 w0, w4, w8; } Hd_h1820;

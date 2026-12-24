@@ -668,3 +668,42 @@ Objects:
 - `main` was a separate object built with `-G8`: small globals are not split into %hi/%lo, and `$gp` is only used
   for the variable the object owned (`src/game/main_entry.c`).
 - gcc's `.align 3` for jump tables counts from the start of the object, so padding differs per object (`FIXALIGN` in the Makefile).
+
+## Round 23
+
+Ten functions that had been near misses for many rounds. Nearly all of them came down to one of three
+things: how often gcc thinks a register is used, how often it thinks it is set, or where the scheduler may
+move an instruction.
+
+Weight of a register (who gets its register first):
+- gcc counts a use once per loop level, and `do { ... } while (0)` is a loop level. The global order is
+  `log2(uses) * uses / life`; read both numbers from the register dump and work out how many uses are missing.
+  Nest only what mentions the register that has to win: wrapping `r = n` also lifts `n` (801F1DE8@result).
+- A line that only reads the register and leaves no code lifts it alone: `if (r) c = 1;` with `c` dead there,
+  as deep as needed. `if (V) vv = 1;` with a new variable does nothing, because gcc drops it before counting:
+  the variable that is set must be used elsewhere in the function.
+- Wrapping such a line in one more `do { } while (0)` solved 8002C460 after several rounds with one instruction left.
+
+Scheduling:
+- An empty `do {} while (0);` is a barrier for both scheduling passes. Put it before the statement that comes too early.
+- An address is loaded before the barrier and used behind it with `q = &D; do {} while (0); ... *q = 0;`. The plain
+  `D = 0;` behind the barrier loads the address again (8004B4B4).
+- A barrier near the top of a function also holds back `sw ra`.
+- A register that is set only once is placed directly before its first use (or before the next barrier). One that is
+  set twice keeps its place in the source. `if (i & 0x10000) k = 1;` with a `u16 i` is never true and leaves no code,
+  but it counts as the second set, because only the combine pass finds out (8004B4B4).
+- When the wrong instruction fills a delay slot, gcc may think the register is still needed at the branch target:
+  `p` set only inside the `if` and `if (p) i = 1;` behind it does that (800B82E0@field).
+
+Expressions:
+- `andi 7` followed by `andi 0xff` is folded unless the first value is needed later: `n = x & 7; c = (u8)n; ... if (n) n = 1;`,
+  placed before the next call so that it needs no saved register (800CB3F0@battle, 801F1E5C@result).
+- `s32 base = (s32)D; p = (u8 *)base;` keeps two loads of a volatile pointer apart (800CF764@field).
+- An argument loaded into a local first (`w4 = o->w4; f(w4, ...)`) moves the other arguments forward (800413F8).
+
+Loops and branches:
+- The table address is hoisted only if it lives long enough: use a block-local pointer `T *q = &D[idx];` for all accesses (801F1E5C@result).
+- Reduced loop pointers are set up in the reverse order of the instructions that represent them. A pointer copied
+  in both arms of an `if`/`else` is not reduced, which changes that order (801F1E5C@result).
+- The found block of a search loop goes out of line by itself with a plain `for` and `break` (800D1728@battle).
+- Two identical `return 1` blocks stay apart if the second returns a copy in a register variable (800DB9A0@field).

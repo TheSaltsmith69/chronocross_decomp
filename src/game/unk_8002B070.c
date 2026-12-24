@@ -763,7 +763,50 @@ void func_8002C334(F2C334 *arg0) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8002B070", func_8002C460);
+typedef struct { u8 r, g, b, c; } Cl_h2460;
+typedef struct { s16 h0, h2; Cl_h2460 a, b; s16 hC, hE, h10, h12; } Fd_h2460;
+extern s16 D_1F800010_h2460 asm("D_1F800010");
+extern s16 D_8006B230_h2460 asm("D_8006B230");
+extern void func_80033F20_h2460(Fd_h2460 *) asm("func_80033F20");
+extern void func_8003C988_h2460(s32, s32, s32) asm("func_8003C988");
+extern void func_8003C9C8_h2460(u8, u8, u8) asm("func_8003C9C8");
+void func_8002C460(Fd_h2460 *f) {
+    Cl_h2460 c;
+    s32 x, y;
+    s32 u, t, w, w2, p, q;
+    s16 d = D_1F800010_h2460;
+
+    if (d != 0) {
+        if (f->h2 != 0) {
+            u = (f->b.r - f->a.r) * f->h0;
+            c.r = f->a.r + u / f->h2;
+            u = (f->b.g - f->a.g) * f->h0;
+            c.g = f->a.g + u / f->h2;
+            u = (f->b.b - f->a.b) * f->h0;
+            c.b = f->a.b + u / f->h2;
+            p = f->hC;
+            w = f->hE - p;
+            t = w * f->h0;
+            x = p + t / f->h2;
+            q = f->h10;
+            w2 = f->h12 - q;
+            t = w2 * f->h0;
+            y = q + t / f->h2;
+            do {
+                if (w2) u = 1; /* FAKE: leaves no code, decides registers */
+            } while (0);
+        }
+        f->h0 += d;
+        if (f->h2 < f->h0) {
+            c = f->b;
+            x = f->hE;
+            y = f->h12;
+            func_80033F20_h2460(f);
+        }
+        func_8003C988_h2460(x, y, D_8006B230_h2460);
+        func_8003C9C8_h2460(c.r, c.g, c.b);
+    }
+}
 
 typedef struct { s16 x, y, z, p; } SV_hC60C;
 typedef struct { s16 x, y; } XY_hC60C;

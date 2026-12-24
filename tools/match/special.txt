@@ -260,3 +260,9 @@ TransposeMatrix  # libgte hand asm (t1-t3 straight from t1, sw then sh over the 
 _copy_memcard_patch  # libcard hand asm (src/end in t2/t1, nop left in the load delay slot); the only C match pins every register and writes the nop, keep INCLUDE_ASM (2026-12-23)
 func_800A4154  # hand-written asm in libpress (MDEC bitstream decoder): values kept in t registers, $at used as a scratch register
 func_80029C3C  # hand-written asm: eight debug tail-jump stubs (hard-coded j, lui/addu $at addressing); keep INCLUDE_ASM (2026-12-23)
+RotMatrixX  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
+RotMatrixY  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
+RotMatrixZYX  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
+RotMatrixXZY  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
+ScaleMatrix  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
+ScaleMatrixL  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
