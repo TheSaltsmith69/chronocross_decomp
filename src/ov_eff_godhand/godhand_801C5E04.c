@@ -1,94 +1,141 @@
-#include "common.h"
+#include "effect.h"
 
-/* near-twin of func_801C5E04 (0 immediates changed) */
-s32 func_8002CEB4_b1_b703(s32, s32) asm("func_8002CEB4");
-void func_801C7B6C_b1_1C71D0_b703(void) asm("func_801C71D0");
-void func_801C7E8C_b1_1C723C_b703(void) asm("func_801C723C");
-void func_801C7F9C_b1_1C7344_b703(void) asm("func_801C7344");
-void func_801C79E8_b1_1C7188_b703(s32) asm("func_801C7188");
+typedef struct {
+    u16 type, arg;
+    s32 data;
+} Cmd;
+typedef struct {
+    Cmd *list;
+    SVECTOR *work;
+    u8 pad8[0x1E];
+    u16 h;
+} Obj;
+typedef struct {
+    s32 f0;
+    u8 uv0[2];
+    u16 clut;
+    u8 uv1[2];
+    u16 tpage;
+    u8 uv2[2];
+    u16 i2, i0, i1;
+} Tri;
+typedef struct {
+    u16 f0, clut, f4, tpage;
+    u8 pad8[0x14];
+} Cell;
+typedef struct {
+    u8 pad0[0x6];
+    u16 a;
+    u8 pad8[0x2];
+    u16 b;
+    u8 padC[0x4];
+    u16 idx[4];
+} Quad;
+typedef struct {
+    u8 pad0[0x4];
+    SVECTOR *verts;
+    u8 pad8[0xC];
+    u16 count;
+} Mesh_cent;
+
+extern MATRIX D_801C79D0;
+extern u8 D_801C7A2C[];
+extern s32 D_801C7A5C;
+extern s32 D_801C7A64;
+extern s32 D_801C7A68;
+extern s32 D_801C7A6C;
+extern s32 D_801C7A74;
+extern s32 D_801C7A78;
+extern s32 D_801C7A7C;
+extern u16 D_801C7A80;
+extern s32 D_801C7A84;
+extern s32 D_801C7A88;
+extern s32 D_801C7A8C;
+extern BattleChar *D_801C7ABC;
+extern s32 D_801C7C80;
+
+void func_801C5EAC(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
+void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
+void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
+void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
+void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
+void func_801C6E98(Mesh_cent *mesh, s32 *out);
+void func_801C6FA4(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
+void func_801C7188(EffectMsg *a0);
+void func_801C71D0(void);
+void func_801C723C(void);
+void func_801C7344(void);
+void func_801C7368(SVECTOR *arg0, SVECTOR *arg1);
+void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn);
+void func_801C7940(Actor *arg0, u32 *arg1);
+
 /* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, s32 arg1) {
+s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C79E8_b1_1C7188_b703(arg1);
+        func_801C7188(arg1);
         break;
     case 0:
-        func_801C7B6C_b1_1C71D0_b703();
+        func_801C71D0();
         break;
     case 1:
-        func_801C7E8C_b1_1C723C_b703();
+        func_801C723C();
         break;
     case 2:
-        func_801C7F9C_b1_1C7344_b703();
-        ret = func_8002CEB4_b1_b703(2, arg1);
+        func_801C7344();
+        ret = func_8002CEB4(2, arg1);
         break;
     default:
-        ret = func_8002CEB4_b1_b703(mode, arg1);
+        ret = func_8002CEB4(mode, arg1);
         break;
     }
     return ret;
 }
 
-typedef struct { u16 type; u16 arg; s32 data; } Cmd_h5EAC;
-typedef struct {
-    s32 *list;
-    u8 *work;
-    u8 pad[0x1E];
-    u16 h;
-} Obj_h5EAC;
-extern u16 D_801C7A80_h5EAC asm("D_801C7A80");
-extern s32 D_801C7A84_h5EAC asm("D_801C7A84");
-extern s32 D_801C7A88_h5EAC asm("D_801C7A88");
-extern s32 D_801C7A8C_h5EAC asm("D_801C7A8C");
-void func_801C62A4_h5EAC(u8 *, s32, s32, s32) asm("func_801C62A4");
-void func_801C6558_h5EAC(u8 *, s32, s32, s32) asm("func_801C6558");
-void func_801C6894_h5EAC(u8 *, s32, s32, s32) asm("func_801C6894");
-void func_801C6B50_h5EAC(u8 *, s32, s32, s32) asm("func_801C6B50");
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C5EAC(Obj_h5EAC *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
-    Cmd_h5EAC *c;
-    u8 *work;
+void func_801C5EAC(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+    Cmd *c;
+    SVECTOR *work;
     s32 n;
     u8 unused[8];
 
-    c = (Cmd_h5EAC *)obj->list;
-    D_801C7A84_h5EAC = arg3;
-    D_801C7A8C_h5EAC = arg2;
-    D_801C7A80_h5EAC = obj->h;
-    D_801C7A88_h5EAC = arg4;
+    c = obj->list;
+    D_801C7A84 = arg3;
+    D_801C7A8C = arg2;
+    D_801C7A80 = obj->h;
+    D_801C7A88 = arg4;
     work = obj->work;
     n = *(s32 *)c;
-    c = (Cmd_h5EAC *)((s32 *)c + 1);
+    c = (Cmd *)((s32 *)c + 1);
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            func_801C62A4_h5EAC(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            func_801C62A4(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
             break;
         case 0x2C:
-            func_801C6558_h5EAC(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            func_801C6558(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x34:
-            func_801C6894_h5EAC(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            func_801C6894(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x3C:
-            func_801C6B50_h5EAC(work, c->arg, c->data, *(s32 *)(ctx + 8));
+            func_801C6B50(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         }
     }
 }
 
-typedef struct { s16 vx, vy, vz, pad; } SV_h5FEC_h5FEC;
-extern s32 D_801C7A8C_h5FEC asm("D_801C7A8C");
-void func_801C5FEC(s32 a0, s32 a1, SV_h5FEC_h5FEC *a2, u8 *a3, u8 *a4, u8 *a5) {
+void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C7A8C_h5FEC;
+    s32 mode = D_801C7A8C;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -104,16 +151,16 @@ void func_801C5FEC(s32 a0, s32 a1, SV_h5FEC_h5FEC *a2, u8 *a3, u8 *a4, u8 *a5) {
     } else {
         dy = (z << 12) >> 10;
     }
-    u0 = (((a3[0+8] - a3[0]) * dy) >> 12) + a3[0];
-    v0 = (((a3[1+8] - a3[1]) * dy) >> 12) + a3[1];
-    u1 = (((a3[4+6] - a3[4]) * dy) >> 12) + a3[4];
-    v1 = (((a3[5+6] - a3[5]) * dy) >> 12) + a3[5];
-    r0 = (((a3[12+8] - a3[12]) * dy) >> 12) + a3[12];
-    g0 = (((a3[13+8] - a3[13]) * dy) >> 12) + a3[13];
-    b0 = (((a3[14+8] - a3[14]) * dy) >> 12) + a3[14];
-    r1 = (((a3[16+8] - a3[16]) * dy) >> 12) + a3[16];
-    g1 = (((a3[17+8] - a3[17]) * dy) >> 12) + a3[17];
-    b1 = (((a3[18+8] - a3[18]) * dy) >> 12) + a3[18];
+    u0 = (((((u8 *)a3)[0+8] - ((u8 *)a3)[0]) * dy) >> 12) + ((u8 *)a3)[0];
+    v0 = (((((u8 *)a3)[1+8] - ((u8 *)a3)[1]) * dy) >> 12) + ((u8 *)a3)[1];
+    u1 = (((((u8 *)a3)[4+6] - ((u8 *)a3)[4]) * dy) >> 12) + ((u8 *)a3)[4];
+    v1 = (((((u8 *)a3)[5+6] - ((u8 *)a3)[5]) * dy) >> 12) + ((u8 *)a3)[5];
+    r0 = (((((u8 *)a3)[12+8] - ((u8 *)a3)[12]) * dy) >> 12) + ((u8 *)a3)[12];
+    g0 = (((((u8 *)a3)[13+8] - ((u8 *)a3)[13]) * dy) >> 12) + ((u8 *)a3)[13];
+    b0 = (((((u8 *)a3)[14+8] - ((u8 *)a3)[14]) * dy) >> 12) + ((u8 *)a3)[14];
+    r1 = (((((u8 *)a3)[16+8] - ((u8 *)a3)[16]) * dy) >> 12) + ((u8 *)a3)[16];
+    g1 = (((((u8 *)a3)[17+8] - ((u8 *)a3)[17]) * dy) >> 12) + ((u8 *)a3)[17];
+    b1 = (((((u8 *)a3)[18+8] - ((u8 *)a3)[18]) * dy) >> 12) + ((u8 *)a3)[18];
     switch (mode) {
     case 1:
         a5[0] = (((r1 - r0) * dx) >> 12) + r0;
@@ -136,37 +183,15 @@ void func_801C5FEC(s32 a0, s32 a1, SV_h5FEC_h5FEC *a2, u8 *a3, u8 *a4, u8 *a5) {
     *(u16 *)a4 = v2;
 }
 
-typedef struct { s16 vx, vy, vz, pad; } SVec_h62A4;
-typedef struct {
-    s32 f0;
-    u8 uv0[2];
-    u16 clut;
-    u8 uv1[2];
-    u16 tpage;
-    u8 uv2[2];
-    u16 i2;
-    u16 i0;
-    u16 i1;
-} Tri_h62A4;
-typedef struct {
-    u16 f0;
-    u16 clut;
-    u16 f4;
-    u16 tpage;
-    u8 pad[0x14];
-} Cell_h62A4;
-extern s32 D_801C7A84_h62A4 asm("D_801C7A84");
-extern s32 D_801C7A88_h62A4 asm("D_801C7A88");
-void func_801C5FEC_h62A4(s32, s32, SVec_h62A4 *, Cell_h62A4 *, u8 *, Tri_h62A4 *) asm("func_801C5FEC");
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
    sets up its three corners and texture page from that cell. */
-void func_801C62A4(SVec_h62A4 *verts, u16 count, Tri_h62A4 *tri, Cell_h62A4 *grid) {
-    SVec_h62A4 v[3];
+void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
+    SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C7A84_h62A4;
-    s32 oz = D_801C7A88_h62A4;
+    s32 ox = D_801C7A84;
+    s32 oz = D_801C7A88;
     s32 cx, cz;
-    Cell_h62A4 *cell;
+    Cell *cell;
     s32 n;
 
     for (n = count; n != 0; n--) {
@@ -188,43 +213,29 @@ void func_801C62A4(SVec_h62A4 *verts, u16 count, Tri_h62A4 *tri, Cell_h62A4 *gri
         cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
         cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
         cell = &grid[cx + -cz * 10];
-        func_801C5FEC_h62A4(cx, cz, &v[0], cell, tri->uv0, tri);
-        func_801C5FEC_h62A4(cx, cz, &v[1], cell, tri->uv1, tri);
-        func_801C5FEC_h62A4(cx, cz, &v[2], cell, tri->uv2, tri);
+        func_801C5FEC(cx, cz, &v[0], cell, tri->uv0, (u8 *)tri);
+        func_801C5FEC(cx, cz, &v[1], cell, tri->uv1, (u8 *)tri);
+        func_801C5FEC(cx, cz, &v[2], cell, tri->uv2, (u8 *)tri);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
     }
 }
 
-extern s32 D_801C7A84_h6558 asm("D_801C7A84");
-extern s32 D_801C7A88_h6558 asm("D_801C7A88");
-typedef struct { s16 vx, vy, vz, pad; } SVec_h6558;
-typedef struct {
-    u8 pad0[6];
-    u16 a;
-    u8 pad8[2];
-    u16 b;
-    u8 padC[4];
-    u16 idx[4];
-} Quad_h6558;
-extern s32 D_801C7A84_h6558 asm("D_801C7A84");
-extern s32 D_801C7A88_h6558 asm("D_801C7A88");
-void func_801C5FEC_h6558(s32, s32, SVec_h6558 *, u8 *, u8 *, Quad_h6558 *) asm("func_801C5FEC");
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void func_801C6558(SVec_h6558 *verts, u16 count, Quad_h6558 *q, u8 *grid) {
-    SVec_h6558 v[4];
+void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
+    SVECTOR v[4];
     u8 unused[48];
     s32 ox;
     s32 oz;
     s32 cx;
     s32 cz;
-    u8 *cell;
+    Cell *cell;
     s32 n;
 
-    ox = D_801C7A84_h6558;
-    oz = D_801C7A88_h6558;
+    ox = D_801C7A84;
+    oz = D_801C7A88;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -248,30 +259,25 @@ void func_801C6558(SVec_h6558 *verts, u16 count, Quad_h6558 *q, u8 *grid) {
         v[3].vz += oz;
         cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
-        cell = grid + (cx + -cz * 10) * 28;
-        func_801C5FEC_h6558(cx, cz, &v[0], cell, (u8 *)q + 4, q);
-        func_801C5FEC_h6558(cx, cz, &v[1], cell, (u8 *)q + 8, q);
-        func_801C5FEC_h6558(cx, cz, &v[2], cell, (u8 *)q + 0xC, q);
-        func_801C5FEC_h6558(cx, cz, &v[3], cell, (u8 *)q + 0xE, q);
-        q->a = *(u16 *)(cell + 2);
-        q->b = *(u16 *)(cell + 6);
+        cell = (Cell *)(grid + (cx + -cz * 10) * 28);
+        func_801C5FEC(cx, cz, &v[0], cell, (u8 *)q + 4, (u8 *)q);
+        func_801C5FEC(cx, cz, &v[1], cell, (u8 *)q + 8, (u8 *)q);
+        func_801C5FEC(cx, cz, &v[2], cell, (u8 *)q + 0xC, (u8 *)q);
+        func_801C5FEC(cx, cz, &v[3], cell, (u8 *)q + 0xE, (u8 *)q);
+        q->a = cell->clut;
+        q->b = cell->tpage;
     }
 }
 
-/* near-twin of func_801C6884 (0 immediates changed) */
-typedef struct { s16 vx, vy, vz, pad; } SVec_b6;
-extern s32 D_801C7A84_b712 asm("D_801C7A84");
-extern s32 D_801C7A88_b712 asm("D_801C7A88");
-void func_801C5FDC_b6_1C5FEC_b712(s32, s32, SVec_b6 *, u8 *, s32 *, s32 *) asm("func_801C5FEC");
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let func_801C5FEC fit each vertex to that cell. */
-void func_801C6894(SVec_b6 *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C7A84_b712;
-    s32 oz = D_801C7A88_b712;
-    SVec_b6 v[3];
+void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
+    s32 ox = D_801C7A84;
+    s32 oz = D_801C7A88;
+    SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
-    u8 *cell;
+    Cell *cell;
 
     count &= 0xFFFF;
     if (count != 0) {
@@ -293,87 +299,78 @@ void func_801C6894(SVec_b6 *verts, s32 count, u8 *tri, u8 *grid) {
             v[2].vz += oz;
             cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
             cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
-            cell = grid + (cx + -cz * 10) * 0x1C;
-            func_801C5FDC_b6_1C5FEC_b712(cx, cz, &v[0], cell, (s32 *)(tri + 0xC), (s32 *)tri);
-            func_801C5FDC_b6_1C5FEC_b712(cx, cz, &v[1], cell, (s32 *)(tri + 0x10), (s32 *)(tri + 4));
-            func_801C5FDC_b6_1C5FEC_b712(cx, cz, &v[2], cell, (s32 *)(tri + 0x14), (s32 *)(tri + 8));
+            cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
+            func_801C5FEC(cx, cz, &v[0], cell, (u8 *)(s32 *)(tri + 0xC), (u8 *)(s32 *)tri);
+            func_801C5FEC(cx, cz, &v[1], cell, (u8 *)(s32 *)(tri + 0x10), (u8 *)(s32 *)(tri + 4));
+            func_801C5FEC(cx, cz, &v[2], cell, (u8 *)(s32 *)(tri + 0x14), (u8 *)(s32 *)(tri + 8));
             count--;
-            *(u16 *)(tri + 0xE) = *(u16 *)(cell + 2);
-            *(u16 *)(tri + 0x12) = *(u16 *)(cell + 6);
+            *(u16 *)(tri + 0xE) = cell->clut;
+            *(u16 *)(tri + 0x12) = cell->tpage;
             tri += 0x1C;
         } while (count != 0);
     }
 }
 
-/* near-twin of func_801C6DB0 (0 immediates changed) */
-typedef struct { s16 x, y, z, pad; } Vec_h3;
-extern s32 D_801C7DF0_h3_1C7A84_b715 asm("D_801C7A84");
-extern s32 D_801C7DF4_h3_1C7A88_b715 asm("D_801C7A88");
-void func_801C624C_h3_1C5FEC_b715(s32, s32, Vec_h3 *, u8 *, u8 *, u8 *) asm("func_801C5FEC");
 /* For each quad: fetch its 4 corners, shift into grid space, find the grid cell of the centre
    and project each corner through that cell; cache two of the cell's values in the quad. */
-void func_801C6B50(Vec_h3 *verts, u16 count, u8 *quad, u8 *grid) {
-    Vec_h3 v0, v1, v2, v3;
+void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
+    SVECTOR v0, v1, v2, v3;
     u8 unused[48];
     s32 ox, oz;
     s32 n;
     s32 cx, cz;
-    u8 *cell;
+    Cell *cell;
 
-    ox = D_801C7DF0_h3_1C7A84_b715;
-    oz = D_801C7DF4_h3_1C7A88_b715;
+    ox = D_801C7A84;
+    oz = D_801C7A88;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
         v1 = verts[*(u16 *)(quad + 0x1E)];
         v2 = verts[*(u16 *)(quad + 0x20)];
         v3 = verts[*(u16 *)(quad + 0x22)];
-        v0.x += 0x1400;
-        v0.z -= 0x1400;
-        v1.x += 0x1400;
-        v1.z -= 0x1400;
-        v2.x += 0x1400;
-        v2.z -= 0x1400;
-        v3.x += 0x1400;
-        v3.z -= 0x1400;
-        v0.x += ox;
-        v0.z += oz;
-        v1.x += ox;
-        v1.z += oz;
-        v2.x += ox;
-        v2.z += oz;
-        v3.x += ox;
-        v3.z += oz;
-        cx = (v0.x + v1.x + v2.x + v3.x) / 4096;
-        cz = (v0.z + v1.z + v2.z + v3.z) / 4096;
-        cell = grid + (cx + -cz * 10) * 0x1C;
-        func_801C624C_h3_1C5FEC_b715(cx, cz, &v0, cell, quad + 0x10, quad);
-        func_801C624C_h3_1C5FEC_b715(cx, cz, &v1, cell, quad + 0x14, quad + 4);
-        func_801C624C_h3_1C5FEC_b715(cx, cz, &v2, cell, quad + 0x18, quad + 8);
-        func_801C624C_h3_1C5FEC_b715(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
+        v0.vx += 0x1400;
+        v0.vz -= 0x1400;
+        v1.vx += 0x1400;
+        v1.vz -= 0x1400;
+        v2.vx += 0x1400;
+        v2.vz -= 0x1400;
+        v3.vx += 0x1400;
+        v3.vz -= 0x1400;
+        v0.vx += ox;
+        v0.vz += oz;
+        v1.vx += ox;
+        v1.vz += oz;
+        v2.vx += ox;
+        v2.vz += oz;
+        v3.vx += ox;
+        v3.vz += oz;
+        cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
+        cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
+        cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
+        func_801C5FEC(cx, cz, &v0, cell, quad + 0x10, quad);
+        func_801C5FEC(cx, cz, &v1, cell, quad + 0x14, quad + 4);
+        func_801C5FEC(cx, cz, &v2, cell, quad + 0x18, quad + 8);
+        func_801C5FEC(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
         n--;
-        *(u16 *)(quad + 0x12) = *(u16 *)(cell + 2);
-        *(u16 *)(quad + 0x16) = *(u16 *)(cell + 6);
+        *(u16 *)(quad + 0x12) = cell->clut;
+        *(u16 *)(quad + 0x16) = cell->tpage;
         quad += 0x24;
     }
 }
 
-/* near-twin of func_801C6E98 (0 immediates changed) */
-typedef struct { s16 x, y, z, pad; } Vert_cent;
-typedef struct { u8 pad0[4]; Vert_cent *verts; u8 pad8[0xC]; u16 count; } Mesh_cent;
-void *memset_c_b0_b703(void *, s32, s32) asm("memset");
 /* Centre of a mesh's vertices: the average of their x, y and z. */
 void func_801C6E98(Mesh_cent *mesh, s32 *out) {
     s32 sum[4];
-    Vert_cent *v;
+    SVECTOR *v;
     s32 i;
 
-    memset_c_b0_b703(sum, 0, sizeof(sum));
+    memset(sum, 0, sizeof(sum));
     v = mesh->verts;
     for (i = 0; i < mesh->count; i++, v++) {
-        sum[0] += v->x;
-        sum[1] += v->y;
-        sum[2] += v->z;
+        sum[0] += v->vx;
+        sum[1] += v->vy;
+        sum[2] += v->vz;
     }
     sum[0] /= mesh->count;
     sum[1] /= mesh->count;
@@ -383,183 +380,126 @@ void func_801C6E98(Mesh_cent *mesh, s32 *out) {
     out[2] = sum[2];
 }
 
-typedef struct { s16 m[3][3]; s32 t[3]; } Mat_g4;
-typedef struct { s32 x, y, z; } Vec3_g4;
-extern Mat_g4 D_801C79D0_g4 asm("D_801C79D0");
-extern Mat_g4 *D_8007ED6C_g4 asm("D_8007ED6C");
-void func_80026404_g4(Mat_g4 *, Vec3_g4 *) asm("func_80026404");
-void RotMatrix_g4(void *, Mat_g4 *) asm("RotMatrix");
-void CompMatrix_g4(Mat_g4 *, Mat_g4 *, Mat_g4 *) asm("CompMatrix");
-void SetRotMatrix_g4(Mat_g4 *) asm("SetRotMatrix");
-void SetTransMatrix_g4(Mat_g4 *) asm("SetTransMatrix");
-
 /* Builds the model matrix: move to the origin, rotate by `rot`, move back out by pos + ofs, then
    apply the camera matrix and load the result into the GTE. */
-void func_801C6FA4(Vec3_g4 *pos, void *rot, Vec3_g4 *ofs) {
-    Vec3_g4 v;
-    Mat_g4 m0 = D_801C79D0_g4;
-    Mat_g4 m1 = D_801C79D0_g4;
-    Mat_g4 m2 = D_801C79D0_g4;
-    Mat_g4 out;
+void func_801C6FA4(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
+    VECTOR v;
+    MATRIX m0 = D_801C79D0;
+    MATRIX m1 = D_801C79D0;
+    MATRIX m2 = D_801C79D0;
+    MATRIX out;
 
-    v.x = -pos->x;
-    v.y = -pos->y;
-    v.z = -pos->z;
-    func_80026404_g4(&m0, &v);
-    RotMatrix_g4(rot, &m1);
-    v.x = pos->x + ofs->x;
-    v.y = pos->y + ofs->y;
-    v.z = pos->z + ofs->z;
-    func_80026404_g4(&m2, &v);
-    CompMatrix_g4(&m1, &m0, &out);
-    CompMatrix_g4(&m2, &out, &out);
-    CompMatrix_g4(D_8007ED6C_g4, &out, &out);
-    SetRotMatrix_g4(&out);
-    SetTransMatrix_g4(&out);
+    v.vx = -pos->vx;
+    v.vy = -pos->vy;
+    v.vz = -pos->vz;
+    func_80026404(&m0, &v);
+    RotMatrix(rot, &m1);
+    v.vx = pos->vx + ofs->vx;
+    v.vy = pos->vy + ofs->vy;
+    v.vz = pos->vz + ofs->vz;
+    func_80026404(&m2, &v);
+    CompMatrix(&m1, &m0, &out);
+    CompMatrix(&m2, &out, &out);
+    CompMatrix(D_8007ED6C, &out, &out);
+    SetRotMatrix(&out);
+    SetTransMatrix(&out);
 }
 
-extern s32 D_801C7A68_h7188 asm("D_801C7A68");
-extern s32 D_801C7A64_h7188 asm("D_801C7A64");
-extern s32 D_801C7A7C_h7188 asm("D_801C7A7C");
-extern s32 D_801C7A74_h7188 asm("D_801C7A74");
-extern s32 D_801C7A78_h7188 asm("D_801C7A78");
-extern s32 D_801C7C80_h7188 asm("D_801C7C80");
-void func_801C7188(s16 *a0) {
-    D_801C7A68_h7188 = 0x100;
-    D_801C7A64_h7188 = 0;
-    D_801C7A7C_h7188 = a0[7];
-    D_801C7A74_h7188 = a0[6];
-    D_801C7A78_h7188 = a0[8];
-    D_801C7C80_h7188 = a0[2];
+void func_801C7188(EffectMsg *a0) {
+    D_801C7A68 = 0x100;
+    D_801C7A64 = 0;
+    D_801C7A7C = a0->h[7];
+    D_801C7A74 = a0->h[6];
+    D_801C7A78 = a0->h[8];
+    D_801C7C80 = a0->h[2];
 }
-
-s32 func_80029C68_b127(s32 *) asm("func_80029C68");
-s32 func_8002B41C_b127() asm("func_8002B41C");
-s32 func_8002E5B8_b127() asm("func_8002E5B8");
-u8 *func_8003099C_b127(s32) asm("func_8003099C");
-s32 func_8009B0D8_b127(s32, s32, u8) asm("func_8009B0D8");
-extern s32 D_801C7A2C_b127 asm("D_801C7A2C");
-extern s32 D_801C7A5C_b127 asm("D_801C7A5C");
-extern s32 D_801C7A68_b127 asm("D_801C7A68");
-extern u8 *D_801C7ABC_b127 asm("D_801C7ABC");
 
 void func_801C71D0(void) {
-    u8 *temp_v0;
+    BattleChar *temp_v0;
 
-    D_801C7A5C_b127 = 0;
-    func_80029C68_b127(&D_801C7A2C_b127);
-    func_8002E5B8_b127();
-    D_801C7A68_b127 = 0;
-    temp_v0 = func_8003099C_b127(0);
-    D_801C7ABC_b127 = temp_v0;
-    *(s16 *)(temp_v0 + 0xC) = 0x80;
-    func_8009B0D8_b127(*(s32 *)temp_v0, 0x80, *(u8 *)(temp_v0 + 0x1A));
-    func_8002B41C_b127();
+    D_801C7A5C = 0;
+    func_80029C68(D_801C7A2C);
+    func_8002E5B8();
+    D_801C7A68 = 0;
+    temp_v0 = func_8003099C(0);
+    D_801C7ABC = temp_v0;
+    temp_v0->hC = 0x80;
+    func_8009B0D8(temp_v0->actor, 0x80, temp_v0->b1A);
+    func_8002B41C();
 }
 
-typedef struct { u8 p[0x22]; s16 h22; u8 p1[6]; s16 h2A; u8 b2C, b2D, b2E, b2F; u8 p2[0x4E]; u16 h7E; u8 p3[4]; s32 x84, y84, z84; u8 p4[0x14]; u16 hA4, hA6, hA8, hAA, hAC, hAE; } Kz_h723C;
-typedef struct { Kz_h723C *m; s16 h4, h6, h8, hA, hC, hE; } Ac_h723C;
-extern s16 D_1F800010_h723C asm("D_1F800010");
-extern Ac_h723C *D_801C7ABC_h723C asm("D_801C7ABC");
-extern s32 D_801C7A5C_h723C asm("D_801C7A5C");
-extern s32 D_801C7A68_h723C asm("D_801C7A68");
-extern s32 D_801C7A64_h723C asm("D_801C7A64");
-extern s32 D_801C7A6C_h723C asm("D_801C7A6C");
-extern s32 D_801C7C80_h723C asm("D_801C7C80");
-extern s32 D_8007EE0C_h723C asm("D_8007EE0C");
-extern Ac_h723C *func_800309D0_h723C(s32) asm("func_800309D0");
-extern void func_80096888_h723C(Kz_h723C *) asm("func_80096888");
-extern void func_80094140_h723C(Kz_h723C *) asm("func_80094140");
-extern void func_80094318_h723C(Kz_h723C *) asm("func_80094318");
-extern void func_801C7940_h723C(Kz_h723C *, s32) asm("func_801C7940");
-extern void func_80096190_h723C(Kz_h723C *, s32) asm("func_80096190");
-extern void func_800961A4_h723C(Kz_h723C *, s32) asm("func_800961A4");
 void func_801C723C(void) {
-    Kz_h723C *k;
+    Actor *k;
 
-    D_801C7ABC_h723C = func_800309D0_h723C(0);
-    D_801C7A5C_h723C += D_1F800010_h723C;
-    k = D_801C7ABC_h723C->m;
-    if (D_801C7A68_h723C == 0x100) {
-        D_801C7A64_h723C += D_1F800010_h723C;
-        D_801C7A6C_h723C += D_1F800010_h723C << 6;
-        func_80096888_h723C(k);
-        func_80094140_h723C(k);
-        func_80094318_h723C(k);
-        func_801C7940_h723C(k, D_8007EE0C_h723C);
-        func_80096888_h723C(k);
-        func_80094140_h723C(k);
-        func_80094318_h723C(k);
-        func_80096190_h723C(k, 1);
-        if (D_801C7A64_h723C > D_801C7C80_h723C) {
-            D_801C7A68_h723C = 0;
+    D_801C7ABC = func_800309D0(0);
+    D_801C7A5C += D_1F800010;
+    k = D_801C7ABC->actor;
+    if (D_801C7A68 == 0x100) {
+        D_801C7A64 += D_1F800010;
+        D_801C7A6C += D_1F800010 << 6;
+        func_80096888(k);
+        func_80094140(k);
+        func_80094318(k);
+        func_801C7940(k, D_8007EE0C);
+        func_80096888(k);
+        func_80094140(k);
+        func_80094318(k);
+        func_80096190(k, 1);
+        if (D_801C7A64 > D_801C7C80) {
+            D_801C7A68 = 0;
         }
     } else {
-        func_800961A4_h723C(k, 1);
+        func_800961A4(k, 1);
     }
 }
 
-s32 func_80029C94_b128(s32 *) asm("func_80029C94");
-extern s32 D_801C7A2C_b128 asm("D_801C7A2C");
-
 void func_801C7344(void) {
-    func_80029C94_b128(&D_801C7A2C_b128);
+    func_80029C94(D_801C7A2C);
 }
 
-s32 func_80025044_b129(s32) asm("func_80025044");
-s32 func_80025114_b129(s32) asm("func_80025114");
-extern s32 D_801C7A6C_b129 asm("D_801C7A6C");
-extern s32 D_801C7A74_b129 asm("D_801C7A74");
-extern s32 D_801C7A7C_b129 asm("D_801C7A7C");
-
-void func_801C7368(u8 *arg0, u8 *arg1) {
+void func_801C7368(SVECTOR *arg0, SVECTOR *arg1) {
     s32 temp_s3;
     s32 temp_s4;
 
-    *(u16 *)arg1 = (u16) *(u16 *)arg0;
-    temp_s4 = D_801C7A7C_b129;
-    temp_s3 = D_801C7A6C_b129;
-    *(s16 *)(arg1 + 2) = (s16) ((u16) *(s16 *)(arg0 + 2) + ((s32) (func_80025044_b129(temp_s3 + (*(s16 *)(arg0 + 2) << temp_s4)) * D_801C7A74_b129) >> 0xC));
-    *(s16 *)(arg1 + 4) = (s16) (*(u16 *)(arg0 + 4) + ((s32) (func_80025114_b129(temp_s3 + (*(s16 *)(arg0 + 2) << temp_s4)) * D_801C7A74_b129) >> 0xC));
+    arg1->vx = (u16) (u16)arg0->vx;
+    temp_s4 = D_801C7A7C;
+    temp_s3 = D_801C7A6C;
+    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (func_80025044(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
+    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (func_80025114(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
 }
 
-typedef struct { s16 vx, vy, vz, pad; } SV_h63D8_h742C;
-typedef struct { u8 r, g, b, cd; } CV_h63D8_h742C;
-typedef struct { s16 m[3][3]; s32 t[3]; } Mx_h63D8_h742C;
-typedef struct { u8 pad[0x24]; Mx_h63D8_h742C m; u8 pad2[0x6C - 0x44]; } Bone_h63D8_h742C;
-typedef struct { s32 *hdr; u8 pad[0xB0]; Bone_h63D8_h742C *bones; } Obj_h63D8_h742C;
-#define gte_ldv0_h63D8_h742C(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
-#define gte_rtv0_h63D8_h742C() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
-#define gte_rt_h63D8_h742C() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
-#define gte_stsv_h63D8_h742C(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
-#define gte_SetRotMatrix_h63D8_h742C(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
-#define gte_SetTransMatrix_h63D8_h742C(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
-void SetRotMatrix_h63D8_h742C(Mx_h63D8_h742C *) asm("SetRotMatrix");
-void SetTransMatrix_h63D8_h742C(Mx_h63D8_h742C *) asm("SetTransMatrix");
-void func_801C7368_h742C(SV_h63D8_h742C *, SV_h63D8_h742C *) asm("func_801C7368");
-void LoadAverageShort12_h63D8_h742C(SV_h63D8_h742C *, SV_h63D8_h742C *, s32, s32, SV_h63D8_h742C *) asm("LoadAverageShort12");
+#define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+
+#define gte_rt() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
+
+#define gte_stsv(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
+
+#define gte_SetRotMatrix(r0) __asm__ volatile ("lw $12, 0(%0); lw $13, 4(%0); ctc2 $12, $0; ctc2 $13, $1; lw $12, 8(%0); lw $13, 12(%0); lw $14, 16(%0); ctc2 $12, $2; ctc2 $13, $3; ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
+
+#define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
+
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void func_801C742C(Obj_h63D8_h742C *obj, SV_h63D8_h742C *out, CV_h63D8_h742C *outn) {
+void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
-    CV_h63D8_h742C cv;
-    SV_h63D8_h742C sv, va, vb;
+    CVECTOR cv;
+    SVECTOR sv, va, vb;
     s32 unused2[4];
-    Mx_h63D8_h742C m0, m1;
+    MATRIX m0, m1;
     s32 *tbl;
     s32 n, cnt;
     s32 *w, *e;
-    CV_h63D8_h742C *nrm;
-    SV_h63D8_h742C *v;
-    Bone_h63D8_h742C *bones;
+    CVECTOR *nrm;
+    SVECTOR *v;
+    Bone *bones;
 
-    tbl = (s32 *)obj->hdr[1];
+    tbl = obj->model[1];
     n = *tbl++;
     bones = obj->bones;
     while (--n != -1) {
         e = (s32 *)*tbl++;
-        nrm = (CV_h63D8_h742C *)e[2];
+        nrm = (CVECTOR *)e[2];
         cnt = e[3];
-        v = (SV_h63D8_h742C *)e[4];
+        v = (SVECTOR *)e[4];
         w = e + 5;
         while (--cnt != -1) {
             s32 num, b;
@@ -567,31 +507,31 @@ void func_801C742C(Obj_h63D8_h742C *obj, SV_h63D8_h742C *out, CV_h63D8_h742C *ou
             num = *w++;
             b = num >> 16;
             num &= 0xFFFF;
-            SetRotMatrix_h63D8_h742C(&bones[b].m);
-            SetTransMatrix_h63D8_h742C(&bones[b].m);
+            SetRotMatrix(&bones[b].world);
+            SetTransMatrix(&bones[b].world);
             do {
                 cv = *nrm;
                 sv.vx = (s8)cv.r << 5;
                 sv.vy = (s8)cv.g << 5;
                 sv.vz = (s8)cv.b << 5;
-                gte_ldv0_h63D8_h742C(&sv);
-                gte_rtv0_h63D8_h742C();
-                gte_stsv_h63D8_h742C(&sv);
+                gte_ldv0(&sv);
+                gte_rtv0();
+                gte_stsv(&sv);
                 nrm += 1;
                 cv.r = (u16)sv.vx >> 5;
                 cv.g = (u16)sv.vy >> 5;
                 cv.b = (u16)sv.vz >> 5;
                 *outn++ = cv;
-                gte_ldv0_h63D8_h742C(v);
-                gte_rt_h63D8_h742C();
+                gte_ldv0(v);
+                gte_rt();
                 v++;
-                gte_stsv_h63D8_h742C(out);
-                func_801C7368_h742C(out, out);
+                gte_stsv(out);
+                func_801C7368(out, out);
                 out++;
             } while (--num);
         }
         cnt = *w++;
-        v = (SV_h63D8_h742C *)*w++;
+        v = (SVECTOR *)*w++;
         while (--cnt != -1) {
             s32 num, b1, b0, w1, w0;
 
@@ -602,61 +542,51 @@ void func_801C742C(Obj_h63D8_h742C *obj, SV_h63D8_h742C *out, CV_h63D8_h742C *ou
             b1 &= 0xFFFF;
             w0 = b0 >> 16;
             b0 &= 0xFFFF;
-            m0 = bones[b0].m;
-            m1 = bones[b1].m;
+            m0 = bones[b0].world;
+            m1 = bones[b1].world;
             do {
-                gte_SetRotMatrix_h63D8_h742C(&m0);
-                gte_SetTransMatrix_h63D8_h742C(&m0);
+                gte_SetRotMatrix(&m0);
+                gte_SetTransMatrix(&m0);
                 cv = *nrm;
                 sv.vx = (s8)cv.r << 5;
                 sv.vy = (s8)cv.g << 5;
                 sv.vz = (s8)cv.b << 5;
-                gte_ldv0_h63D8_h742C(&sv);
-                gte_rtv0_h63D8_h742C();
-                gte_stsv_h63D8_h742C(&sv);
+                gte_ldv0(&sv);
+                gte_rtv0();
+                gte_stsv(&sv);
                 nrm += 2;
                 cv.r = (u16)sv.vx >> 5;
                 cv.g = (u16)sv.vy >> 5;
                 cv.b = (u16)sv.vz >> 5;
                 *outn++ = cv;
-                gte_ldv0_h63D8_h742C(v);
-                gte_rt_h63D8_h742C();
+                gte_ldv0(v);
+                gte_rt();
                 v++;
-                gte_stsv_h63D8_h742C(&va);
-                gte_SetRotMatrix_h63D8_h742C(&m1);
-                gte_SetTransMatrix_h63D8_h742C(&m1);
-                gte_ldv0_h63D8_h742C(v);
-                gte_rt_h63D8_h742C();
+                gte_stsv(&va);
+                gte_SetRotMatrix(&m1);
+                gte_SetTransMatrix(&m1);
+                gte_ldv0(v);
+                gte_rt();
                 v++;
-                gte_stsv_h63D8_h742C(&vb);
-                LoadAverageShort12_h63D8_h742C(&va, &vb, w0, w1, out);
-                func_801C7368_h742C(out, out);
+                gte_stsv(&vb);
+                LoadAverageShort12(&va, &vb, w0, w1, out);
+                func_801C7368(out, out);
                 out++;
             } while (--num);
         }
     }
 }
 
-s32 func_80094140_b6(s32) asm("func_80094140");
-s32 SetRotMatrix_b6(s32) asm("SetRotMatrix");
-s32 SetTransMatrix_b6(s32) asm("SetTransMatrix");
-s32 func_80094318_b6(s32) asm("func_80094318");
-s32 func_8009CDDC_b6(s32, s32) asm("func_8009CDDC");
-s32 func_801C742C_b6(s32, s32, s32) asm("func_801C742C");
-extern s32 D_800A123C_b6 asm("D_800A123C");
-extern s32 D_800A1240_b6 asm("D_800A1240");
-extern s32 D_800A1274_b6 asm("D_800A1274");
-
-void func_801C7940(s32 arg0, s32 arg1) {
-    s32 temp_s0;
+void func_801C7940(Actor *arg0, u32 *arg1) {
+    SVECTOR *temp_s0;
     s32 temp_s2;
 
-    temp_s0 = D_800A123C_b6;
-    temp_s2 = D_800A1240_b6;
-    func_80094140_b6(arg0);
-    func_80094318_b6(arg0);
-    func_801C742C_b6(arg0, temp_s0, temp_s2);
-    SetRotMatrix_b6(D_800A1274_b6);
-    SetTransMatrix_b6(D_800A1274_b6);
-    func_8009CDDC_b6(arg0, arg1);
+    temp_s0 = D_800A123C;
+    temp_s2 = (s32)D_800A1240;
+    func_80094140(arg0);
+    func_80094318(arg0);
+    func_801C742C(arg0, temp_s0, (CVECTOR *)temp_s2);
+    SetRotMatrix(D_800A1274);
+    SetTransMatrix(D_800A1274);
+    func_8009CDDC(arg0, arg1);
 }
