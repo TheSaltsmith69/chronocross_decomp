@@ -15,7 +15,19 @@ typedef struct { s16 m[3][3]; s32 t[3]; } MATRIX;
 /* libgpu */
 typedef struct { s16 x, y, w, h; } RECT;
 typedef struct { RECT disp, screen; u8 isinter, isrgb24, pad0, pad1; } DISPENV;
-typedef struct { u8 addr[3]; u8 len; } P_TAG;   /* first word of every packet */
+typedef struct { u8 addr[3]; u8 len; } __attribute__((aligned(4))) P_TAG;  /* first word of every packet */
+typedef struct {
+    RECT clip;
+    s16 ofs[2];
+    RECT tw;
+    u16 tpage;
+    u8 dtd, dfe, isbg, r0, g0, b0;
+    u32 dr_env[16];
+} DRAWENV;
+typedef struct { u32 addr : 24, len : 8; } OT_TAG;  /* the same word for addPrim */
+typedef struct { u32 tag; u32 code[2]; } DR_MODE;
+typedef struct { u32 tag; u32 code[2]; } DR_TWIN;
+typedef struct { u32 tag; u32 code[2]; } DR_AREA;
 typedef struct { P_TAG tag; u32 code[5]; } DR_MOVE;
 typedef struct { P_TAG tag; u32 code[2]; } DR_STP;
 typedef struct {
@@ -62,19 +74,64 @@ typedef struct {
     u16 pad3;
 } POLY_GT4;
 
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 w, h;
+} TILE;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    s16 w, h;
+} SPRT;
+typedef struct {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+    u32 pad;
+} LINE_F3;
+
+#define setaddr(p, a) (((OT_TAG *)(p))->addr = (u32)(a))
+#define getaddr(p) (((OT_TAG *)(p))->addr)
+#define addPrim(ot, p) { setaddr(p, getaddr(ot)); setaddr(ot, p); }
+#define setRGB0(p, _r, _g, _b) { (p)->r0 = _r; (p)->g0 = _g; (p)->b0 = _b; }
+#define setXYWH(p, _x, _y, _w, _h) { (p)->x0 = _x; (p)->y0 = _y; (p)->x1 = _x + _w; (p)->y1 = _y; (p)->x2 = _x; (p)->y2 = _y + _h; (p)->x3 = _x + _w; (p)->y3 = _y + _h; }
+#define setUVWH(p, _u, _v, _w, _h) { (p)->u0 = _u; (p)->v0 = _v; (p)->u1 = _u + _w; (p)->v1 = _v; (p)->u2 = _u; (p)->v2 = _v + _h; (p)->u3 = _u + _w; (p)->v3 = _v + _h; }
+#define setRECT(r, _x, _y, _w, _h) { (r)->x = _x; (r)->y = _y; (r)->w = _w; (r)->h = _h; }
 #define setlen(p, n) ((p)->tag.len = (n))
 
 void AddPrim(void *ot, void *p);
 void *memcpy(void *dst, const void *src, u32 n);
 void SetDrawMove(DR_MOVE *p, RECT *rect, s32 x, s32 y);
 DISPENV *GetDispEnv(DISPENV *env);
-s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+u16 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
+u16 GetClut(s32 x, s32 y);
+DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h);
+DISPENV *SetDefDispEnv(DISPENV *env, s32 x, s32 y, s32 w, s32 h);
+DRAWENV *PutDrawEnv(DRAWENV *env);
+DISPENV *PutDispEnv(DISPENV *env);
+void SetDispMask(s32 mask);
+void SetDrawMode(DR_MODE *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw);
+void SetTexWindow(DR_TWIN *p, RECT *tw);
+void SetDrawArea(DR_AREA *p, RECT *r);
+void SetLineF3(LINE_F3 *p);
+void ClearOTagR(u32 *ot, s32 n);
+void DrawOTag(u32 *p);
 
 void *memset(void *dst, s32 c, u32 n);
 s32 rand(void);
 
 MATRIX *RotMatrix(SVECTOR *r, MATRIX *m);
 MATRIX *CompMatrix(MATRIX *m0, MATRIX *m1, MATRIX *m2);
+MATRIX *RotMatrix_gte(SVECTOR *r, MATRIX *m);
+void ScaleMatrix(MATRIX *m, VECTOR *v);
+s32 RotTransPers4(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *sxy3, s32 *p, s32 *flag);
 void SetRotMatrix(MATRIX *m);
 void SetTransMatrix(MATRIX *m);
 void Square0(VECTOR *v0, VECTOR *v1);
