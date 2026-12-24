@@ -182,7 +182,7 @@ typedef struct {
     s16 h16;
     u8 b18, b19, b1A, b1B, b1C, b1D;
     u8 pad1E[2];
-    u16 h20, h22, h24[3];
+    u16 h20, h22, h24[3]; /* equipment */
     u8 pad2A[3];
     u8 portrait;      /* 0x2D */
     u8 pad2E[0x12];
@@ -193,18 +193,20 @@ typedef struct {
     s16 hB8;
     u8 padBA[0x12];
 } Character;
+typedef struct { u8 b[16]; } CharName;
 
 typedef struct {
     Character chars[44];
     u16 h2310[0x202];
     u32 w2714;
-    u8 pad2718[0x300];
-    u8 b2A18[0x300];
+    u16 h2718[0x180]; /* items ... */
+    u8 b2A18[0x180];  /* ... and how many */
+    u16 h2B98[0xC0];  /* a second list of the same kind */
     u8 b2D18[0xC0];
     s32 recruited[2]; /* 0x2DD8, a bit for each character */
-    s32 w2DE0;
+    s32 money;        /* 0x2DE0 */
     u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
-    u8 i2DE8[0x2C][16];
+    CharName names[0x2C]; /* 0x2DE8 */
     u8 pad30A8[4];
     u16 h30AC, h30AE;
     u8 pad30B0[4];
@@ -279,6 +281,7 @@ void func_80011554(void *p);   /* start a POLY_F4 */
 void func_80011574(void *p);   /* start a POLY_FT4 */
 void func_800115B4(void *p);   /* start a POLY_GT4 */
 void func_80011614(void *p);   /* start a SPRT */
+void func_800197C0(u8);
 s32 func_8001C09C(s32 character);
 void func_8001C4A0(s32 flags, Model *a, Model *b, s16 t, u32 *ot, s32, s32, s32, s32, s32 color);
 void func_80020E94();

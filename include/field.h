@@ -39,11 +39,14 @@ void func_80096178(Actor *, void *);
 extern u8 D_800E157C[][2];
 extern s16 D_800E1DC4[];         /* window pieces, 7 values each */
 extern s16 *D_800E39E4;
+extern u8 D_800E39E1;          /* a New Game+ is starting */
 extern u8 D_800E3A12;
 extern s32 D_800E3A44;         /* index of the frame buffer being filled */
 extern FieldState D_800E3A50;
 extern s16 D_800E3C6C;
+extern s16 D_800E581E;
 extern u8 D_800E4120;          /* a party screen is open */
+extern SaveData *D_800E4184;   /* the finished game a New Game+ starts from */
 extern u8 D_800E5464;
 extern CharSlot D_800E5598[];
 extern u16 D_800E5620;         /* buttons just pressed, without repeat */
@@ -72,6 +75,8 @@ void func_800ACACC(u32 *ot);
 void func_800AD3C0(s32);
 void func_800AD420(s32);
 void func_800B6C28(void);
+void func_800BB3EC(s32, s32 count, s32);
+void func_800BB58C(s32 item, s32 count);
 void func_800BF798(s32 character, s32 slot);
 void func_800BFC20(s32);
 void func_800C0658(s32 slot);
