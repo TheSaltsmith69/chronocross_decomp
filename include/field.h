@@ -30,10 +30,39 @@ typedef struct {
     u32 flags;
 } FieldState;
 
+/* A font made of textures: offsets of the letters. */
+typedef struct {
+    u8 pad0[0xC];
+    u16 letters[1];
+} Font;
+typedef struct {
+    u16 h0, h2;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    u8 w, h;
+    u16 tpage;
+} FontLetter;
+
 /* main EXE; not in engine.h because some effects declare them with a type of their own */
 extern MATRIX *D_800A1258;
 void func_80011694(void *p);   /* start a TILE */
 void func_80096178(Actor *, void *);
+extern u8 D_8005783C[];          /* archive of texts */
+extern u32 *D_8007EDFC;
+extern u32 D_8007E9E8;           /* buttons */
+extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
+s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
+void func_80030680(void);
+void func_800307F8(u32 *ot);
+void func_80032FAC(void *);
+void func_8003CC2C(s32 buffer);
+void func_8003E444(void);
+void func_8004A18C(s32 sound, s32 volume, s32, s32);
+void func_8008EF24(Model *, s32);
+void func_8008EF4C(Model *, CVECTOR *color);
+void func_8008EF68(Model *, s32);
+void func_8008EF78(Model *, s32);
 
 /* field program */
 extern u8 D_800E157C[][2];
@@ -55,6 +84,7 @@ extern volatile u8 D_800E579A; /* a new picture is ready */
 extern s32 D_800E647C;
 extern s32 D_800E6490;
 extern s32 D_800E64EC;
+extern Font *D_800E6908;
 
 void func_800A4DB0(void);
 void func_800A4DE4(void);
@@ -94,5 +124,7 @@ void func_800D6900(void);
 void func_800D6BD4(s32 x, s32 y, s32 w, s32 h);              /* clear part of the VRAM */
 void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p);     /* VRAM to memory */
 void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p);     /* memory to VRAM */
+void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);   /* upload a texture */
+void func_800DDF50(s32 x, s32 y, void *);
 
 #endif

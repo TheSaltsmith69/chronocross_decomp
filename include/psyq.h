@@ -26,13 +26,21 @@ typedef struct {
     u32 dr_env[16];
 } DRAWENV;
 typedef struct { u32 addr : 24, len : 8; } OT_TAG;  /* the same word for addPrim */
-typedef struct { u32 tag; u32 code[2]; } DR_MODE;
-typedef struct { u32 tag; u32 code[2]; } DR_TWIN;
-typedef struct { u32 tag; u32 code[2]; } DR_AREA;
-typedef struct { u32 tag; u32 code[2]; } DR_OFFSET;
-typedef struct { u32 tag; u32 code[15]; } DR_ENV;
+typedef struct { P_TAG tag; u32 code[1]; } DR_TPAGE;
+typedef struct { P_TAG tag; u32 code[2]; } DR_MODE;
+typedef struct { P_TAG tag; u32 code[2]; } DR_TWIN;
+typedef struct { P_TAG tag; u32 code[2]; } DR_AREA;
+typedef struct { P_TAG tag; u32 code[2]; } DR_OFFSET;
+typedef struct { P_TAG tag; u32 code[15]; } DR_ENV;
 typedef struct { P_TAG tag; u32 code[5]; } DR_MOVE;
 typedef struct { P_TAG tag; u32 code[2]; } DR_STP;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+    s16 x2, y2;
+} POLY_F3;
 typedef struct {
     P_TAG tag;
     u8 r0, g0, b0, code;
@@ -78,13 +86,13 @@ typedef struct {
 } POLY_GT4;
 
 typedef struct {
-    u32 tag;
+    P_TAG tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
     s16 w, h;
 } TILE;
 typedef struct {
-    u32 tag;
+    P_TAG tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
     u8 u0, v0;
@@ -92,7 +100,20 @@ typedef struct {
     s16 w, h;
 } SPRT;
 typedef struct {
-    u32 tag;
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+} SPRT_16;
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 x1, y1;
+} LINE_F2;
+typedef struct {
+    P_TAG tag;
     u8 r0, g0, b0, code;
     s16 x0, y0;
     s16 x1, y1;
@@ -108,6 +129,12 @@ typedef struct {
 #define setUVWH(p, _u, _v, _w, _h) { (p)->u0 = _u; (p)->v0 = _v; (p)->u1 = _u + _w; (p)->v1 = _v; (p)->u2 = _u; (p)->v2 = _v + _h; (p)->u3 = _u + _w; (p)->v3 = _v + _h; }
 #define setRECT(r, _x, _y, _w, _h) { (r)->x = _x; (r)->y = _y; (r)->w = _w; (r)->h = _h; }
 #define setlen(p, n) ((p)->tag.len = (n))
+#define setcode(p, c) ((p)->code = (c))
+#define setPolyF3(p) (setlen(p, 4), setcode(p, 0x20))
+#define setPolyFT4(p) (setlen(p, 9), setcode(p, 0x2C))
+#define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
+#define setSprt(p) (setlen(p, 4), setcode(p, 0x64))
+#define setSprt16(p) (setlen(p, 3), setcode(p, 0x7C))
 
 void AddPrim(void *ot, void *p);
 void *memcpy(void *dst, const void *src, u32 n);
@@ -136,6 +163,9 @@ s32 IsIdleGPU(s32 n);
 void ClearImage(RECT *, s32, s32, s32);
 s32 VSync(s32 mode);
 s32 PadChkVsync(void);
+s32 GetODE(void);
+void ResetGraph(s32 mode);
+void *DrawSyncCallback(void *func);
 
 void *memset(void *dst, s32 c, u32 n);
 s32 rand(void);
