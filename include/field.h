@@ -1,68 +1,10 @@
 /* What the overlays that run on top of the field program (party screens, menus) share with
- * it and with the main EXE. Fields and functions without a known meaning keep their offset
- * or address. */
+ * it; the main EXE is in engine.h. Fields and functions without a known meaning keep their
+ * offset or address. */
 #ifndef FIELD_H
 #define FIELD_H
 
-#include "effect.h"
-
-/* A playable character in the save data. */
-typedef struct {
-    u8 b0;
-    u8 element;       /* one bit, from bit 2 */
-    u8 pad2[0x14];
-    s16 h16;
-    u8 b18, b19, b1A, b1B, b1C, b1D;
-    u8 pad1E[2];
-    u16 h20, h22, h24[3];
-    u8 pad2A[3];
-    u8 portrait;      /* 0x2D */
-    u8 pad2E[0x12];
-    u16 h40[0x30];
-    u8 padA0[0x10];
-    u32 wB0;
-    u8 padB4[4];
-    s16 hB8;
-    u8 padBA[0x12];
-} Character;
-
-typedef struct {
-    Character chars[44];
-    u16 h2310[0x202];
-    u32 w2714;
-    u8 pad2718[0x300];
-    u8 b2A18[0x300];
-    u8 b2D18[0xC0];
-    s32 recruited[2]; /* 0x2DD8, a bit for each character */
-    s32 w2DE0;
-    u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
-    u8 i2DE8[0x2C][16];
-    u8 pad30A8[4];
-    u16 h30AC, h30AE;
-    u8 pad30B0[4];
-    u16 h30B4[0x160];
-    u8 pad3374[0x420];
-    s32 w3794[2];     /* bits for each character, as recruited */
-    s32 gone[2];      /* 0x379C */
-    u8 pad37A4[0x18];
-    u32 w37BC[2];
-    u16 h37C4, h37C6;
-    u32 w37C8[2];
-} SaveData;
-
-/* Everything for one of the two frame buffers. */
-typedef struct {
-    DRAWENV draw;
-    DISPENV disp;
-    u32 ot[0x1000];   /* 0x70 */
-    u32 ot2[8];       /* 0x4070, for menus */
-} DrawBuffer;
-
-/* A file to load: number in the archive, address. A list ends with 0. */
-typedef struct {
-    s32 file;
-    void *dst;
-} FileLoad;
+#include "engine.h"
 
 /* Where a character's model and texture go. */
 typedef struct {
@@ -82,31 +24,8 @@ typedef struct {
     s32 x, y, w, h;
 } Window;
 
-typedef struct { u8 b[22]; } Glyph;
-
-/* main EXE */
-extern s16 D_8006B230;
-extern s32 D_8006B3E8;
-extern SaveData D_8006EBC8;
-extern s32 D_800724F0[];
-extern u8 D_80072580[];        /* width of each letter */
-extern s32 D_8007E6C0[3];      /* characters in the party, 0xFF: none */
-extern Glyph *D_8007E6D0;      /* the font */
-extern void *D_8007E6D8[];
-extern s32 D_8007E6E8;
-extern void *D_8007E778[];
-extern DrawBuffer D_8007EE88[2];
-extern DrawBuffer *D_80086FB4; /* the one being filled */
-
-void func_80011614(void *p);   /* start a SPRT */
+/* main EXE; not in engine.h because the effect lasdes2 declares it with a type of its own */
 void func_80011694(void *p);   /* start a TILE */
-s32 func_8001C09C(s32 character);
-void func_80026784(s32 x, s32 y);  /* screen centre */
-void func_800267A4(s32 h);         /* projection distance */
-void func_8002B6C0(void);
-void func_8003CB78(s32, s32);
-void func_8003CCB0(void);
-void func_80046698(FileLoad *list, s32);
 
 /* field program */
 extern u8 D_800E157C[][2];
