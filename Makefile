@@ -36,7 +36,7 @@ $(O0_SRCS:%.c=$(BUILD)/%.o): CFLAGS := -quiet -O0 -G0 -mips1 -mcpu=3000 -mgas -m
 
 # Most game-logic objects were assembled without divide-by-zero checks
 # (no break 7 after div); unk_800191D4 and the sound objects have them.
-NODIV_SRCS := src/game/main.c src/game/unk_8002B070.c \
+NODIV_SRCS := src/game/main.c src/game/main_entry.c src/game/unk_8002B070.c \
               src/game/unk_8002FE30.c src/game/unk_8003CB78.c src/game/unk_8003DD74.c \
               src/game/unk_8003FD00.c src/game/unk_80040928.c
 $(NODIV_SRCS:%.c=$(BUILD)/%.o): MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
@@ -99,8 +99,8 @@ MENU_OBJS := menu_801D3174 menu_801EAABC menu_801EEC00
 $(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
 $(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
 $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
-# Here only the first jump table (func_8002FE30) keeps the .align 3.
-$(BUILD)/src/game/unk_8002FE30.o: FIXALIGN := awk '/^\t\.align\t3$$/ && n++ {print "\t.align\t2"; next} 1'
+# Here every jump table but the second (func_80031AC0) keeps the .align 3.
+$(BUILD)/src/game/unk_8002FE30.o: FIXALIGN := awk '/^\t\.align\t3$$/ && ++n == 2 {print "\t.align\t2"; next} 1'
 # The menu starts with three objects compiled like the PsyQ library.
 MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,lib_801D2804 lib_801D2DB4 lib_801D2EE4)
 $(MENU_LIB): CC1 := tools/gcc-2.7.2-lib/cc1
@@ -136,6 +136,12 @@ $(LIB_SN:%=$(BUILD)/src/lib/%.o): CFLAGS := $(LIB_CFLAGS) -mgas
 $(LIB_SN:%=$(BUILD)/src/lib/%.o): FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
 
 ASFLAGS   := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
+# main was a separate object built with -G8. ASPSX only used $gp for variables
+# the object itself owned (D_8006CE2C), so drop the .extern sizes gcc writes for
+# the others. The last line pads its strings to a word, as ASPSX did.
+$(BUILD)/src/game/main_entry.o: CFLAGS := -quiet -O2 -G8 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
+$(BUILD)/src/game/main_entry.o: FIXALIGN := sed -e '$$a\\t.rdata\n\t.align\t2' -e '/^\t\.extern\t/d'
+$(BUILD)/src/game/main_entry.o: ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G8
 LDFLAGS   := -EL -nostdlib --no-check-sections -T undefined_funcs.txt -T linker_scripts/undefined_funcs_auto.txt \
              -T linker_scripts/undefined_syms_auto.txt -T $(LD_SCRIPT) -Map $(BUILD)/$(BASENAME).map
 

@@ -69,7 +69,107 @@ INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_800635F4);
 
 INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003CD38);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_8003CB78", func_8003D070);
+typedef struct Hd_hD070 { struct Hd_hD070 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hD070;
+typedef struct { s16 x, y, w, h; } Rc_hD070;
+extern Hd_hD070 *D_8007EE54_hD070 asm("D_8007EE54");
+extern Hd_hD070 *D_8007EE48_hD070 asm("D_8007EE48");
+extern u8 D_8007EE5C_hD070 asm("D_8007EE5C");
+extern u32 D_8007EE50_hD070 asm("D_8007EE50");
+extern u8 D_8006B3F4_hD070 asm("D_8006B3F4");
+extern s8 D_8006B3EC_hD070 asm("D_8006B3EC");
+extern s32 D_8006B430_hD070 asm("D_8006B430");
+extern s32 D_8006B434_hD070 asm("D_8006B434");
+extern u8 D_805EDE78_hD070[] asm("D_805EDE78");
+extern void func_8033B4B4_hD070() asm("func_8033B4B4");
+extern void func_80029DD8_hD070() asm("func_80029DD8");
+extern void func_803395E8_hD070() asm("func_803395E8");
+extern s32 func_8003D9E0_hD070() asm("func_8003D9E0");
+extern void func_8033C9A8_hD070(Hd_hD070 *) asm("func_8033C9A8");
+extern void func_8033CB60_hD070(Hd_hD070 *) asm("func_8033CB60");
+extern void func_8033CAA0_hD070() asm("func_8033CAA0");
+extern void func_8003F528_hD070() asm("func_8003F528");
+extern void ClearImage_hD070(Rc_hD070 *, s32, s32, s32) asm("ClearImage");
+extern void DrawSync_hD070(s32) asm("DrawSync");
+extern void VSync_hD070(s32) asm("VSync");
+#define DEBUG_ON_hD070 (D_8006B3F4_hD070 != 0 && D_8006B3EC_hD070 != 0)
+#define LINK_hD070(p) (((u32)(p) & 0x7FFFFF) >> 2)
+/* Allocate a heap block at a fixed address. */
+void *func_8003D070(s32 size, s32 addr) {
+    u32 nw;
+Hd_hD070 *h, *n, *g, *x, *r1;
+Hd_hD070 *b = (Hd_hD070 *)(addr - 8);
+u32 ra, t, k7;
+
+__asm__ volatile("sw $31,0(%0)" : : "r"(&ra) : "memory");
+{ u32 k = 7; D_8007EE5C_hD070 = k; }
+D_8007EE50_hD070 = ra;
+if (DEBUG_ON_hD070) {
+func_8033B4B4_hD070();
+}
+if (size & 3) {
+size &= ~3;
+size += 4;
+}
+h = D_8007EE48_hD070;
+while (1) {
+if (h->prev == 0) {
+if (D_8006B3F4_hD070 == 0) {
+Rc_hD070 r;
+r.x = 0;
+r.y = 0;
+r.w = 0x280;
+r.h = 0xE0;
+ClearImage_hD070(&r, 0, 0xFF, 0xFF);
+DrawSync_hD070(0);
+VSync_hD070(50);
+}
+func_8003D9E0_hD070();
+func_80029DD8_hD070("\220\342\221\316\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", (b = (Hd_hD070 *)D_8006B430_hD070), (b = (Hd_hD070 *)D_8006B434_hD070), size);
+__asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hD070) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
+func_803395E8_hD070();
+__asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
+return 0;
+}
+h = (Hd_hD070 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
+if (h->used == 0) {
+n = h->next;
+if ((s32)n - addr >= size && !((s32)b < (s32)h)) {
+x = n;
+g = (Hd_hD070 *)(addr + size);
+if (g != x) {
+g->used = 0;
+g->next = x;
+nw = (u32)b & 0x7FFFFF;
+g->prev = nw >> 2;
+t = (u32)g & 0x7FFFFF;
+x->prev = t >> 2;
+x = g;
+h->next = x;
+if (DEBUG_ON_hD070) {
+func_8033C9A8_hD070(g);
+}
+}
+if (b != h) {
+b->next = x;
+t = (u32)h & 0x7FFFFF;
+b->prev = t >> 2;
+t = (u32)b & 0x7FFFFF;
+x->prev = t >> 2;
+h->next = b;
+h = b;
+}
+b = (Hd_hD070 *)(D_8007EE5C_hD070 & 7); /* FAKE: b reused so it gets its register first */
+h->used = (u32)b;
+if (DEBUG_ON_hD070) {
+func_8033C9A8_hD070(h);
+func_8033CAA0_hD070();
+}
+b = h + 1;
+return b;
+}
+}
+}
+}
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_80063674);
 

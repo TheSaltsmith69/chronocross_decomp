@@ -162,7 +162,8 @@ segments:
       - [0x9854, c, lib/libcard/init]  # 80019054
       - [0x9954, c, lib/libcard/end]  # 80019154
       - [0x99D4, c, game/unk_800191D4]  # 800191D4
-      - [0xAEB0, c, game/main]  # 8001A6B0
+      - [0xAEB0, c, game/main_entry]  # 8001A6B0 (compiled with -G8)
+      - [0xB194, c, game/main]  # 8001A994
       - [0x130D4, c, lib/libapi/c57]  # 800228D4
       - [0x130E4, c, lib/libapi/c68]  # 800228E4
       - [0x130F4, c, lib/libapi/c73]  # 800228F4
@@ -320,7 +321,8 @@ segments:
       - [0x46FC0, .rodata, lib/libmath/sqrt]  # 800567C0 double constants 1.0 and 0.5
       - [0x46FD0, rodata, rodata_800567D0]
       - [0x4803C, .rodata, game/unk_800191D4]  # 8005783C
-      - [0x52BAC, .rodata, game/main]  # 800623AC
+      - [0x52BAC, .rodata, game/main_entry]  # 800623AC
+      - [0x52BEC, .rodata, game/main]  # 800623EC
       - [0x52D1C, rodata, rodata_8006251C]
       - [0x52E68, .rodata, lib/libcd/bios]  # 80062668
       - [0x52F8C, rodata, rodata_8006278C]

@@ -5,8 +5,6 @@ void func_800221E0(void);
 void func_8001A0E0(u8 *, u8 *, s32);
 void func_8001BF6C(s32, s32, s32);
 
-INCLUDE_ASM("asm/nonmatchings/game/main", main);
-
 void func_8001A994(void) {
     func_80019FE4();
     func_800221E0();
@@ -3446,7 +3444,33 @@ v = D_8007E8A8_h1E9C[i].w14 - (n * D_8007E8A8_h1E9C[i].w18 >> 12);
     SetColorMatrix_h1E9C(&c);
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/main", func_80022128);
+typedef struct { u32 tag, c0, c1, c2; } Pk_h2128;
+typedef struct { s16 x, y, w, h; } Rc_h2128;
+typedef struct { u8 t0, t1, t2, len; u32 c0, c1; } Dr_h2128;
+extern Dr_h2128 D_8007E900_h2128 asm("D_8007E900");
+extern void AddPrim_h2128(void *, void *) asm("AddPrim");
+void func_80022128(void *ot, Pk_h2128 *p) {
+    if ((p->tag & 0xFFFFFF) != 0xFFFFFF && p != 0) {
+    Pk_h2128 *n;
+    u8 *q;
+    Rc_h2128 r;
+    Pk_h2128 *u;
+    r.x = 0;
+    r.y = 0;
+    r.w = 0x100;
+    r.h = 0x100;
+    u = (Pk_h2128 *)((u32)p | 0x80000000);
+    q = (u8 *)u + (((u8 *)u)[3] * 4 + 4);
+    n = (Pk_h2128 *)(q + 0xC);
+    if ((n->c0 & 0xFF000000) == 0xE2000000 && (Pk_h2128 *)((n->tag & 0xFFFFFF) | 0x80000000) == u) {
+        D_8007E900_h2128.len = 2;
+        D_8007E900_h2128.c0 = 0xE2000000;
+        D_8007E900_h2128.c1 = 0;
+        D_8007E900_h2128.c0 = n->c0;
+        AddPrim_h2128(ot, &D_8007E900_h2128);
+    }
+    }
+}
 
 extern s32 D_80071C78;
 extern s32 D_8007E7A4;

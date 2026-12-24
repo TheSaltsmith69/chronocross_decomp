@@ -601,3 +601,70 @@ Expressions:
 Data:
 - `.rodata` that is 4 or 8 bytes short: an own copy of a shared string, or a function-local `static const char fmt[] = "%3d";`.
 - Debug strings can be padded with spaces (`"INIT    "`); the squeezed listings hide that.
+
+## Round 22
+
+The eleven effect overlays that draw a model with shaded vertices and break it into shards are done
+(`ov_eff_*`: 801C6330 and relatives). They differ only in how the shade is made, whether the primitive
+buffer is checked, and what the last block throws. When one member of such a family matches, write the
+others as edits of its text. Everything below came from those last differences.
+
+Loop hoisting (gcc's loop pass):
+- An address (`lui`) leaves a loop when `threshold * savings * life >= instructions in the loop`. The
+  threshold starts at 29 in a loop with calls and falls by 3 with every move. The instructions are counted
+  before the later passes delete anything, so C that computes the same thing twice can decide it without
+  changing the final code: `D[(q->i0 >> 1) / 8].pad = (q->i0 >> 1) / 8;` instead of `v0->pad = ...` (801C68F0@lasdes1).
+- For a register that was already moved out of an inner loop, the instruction count is doubled again for each
+  such register. Only the first few reach the outermost loop, so one address less in front of them moves another one further out.
+- An index declared inside the loop (`s32 n;`) instead of a reused function variable saves a copy.
+- `if (A && B)` and nested `if`s give lives that differ by one.
+
+Registers:
+- A block wrapped in `do { ... } while (0)` counts its uses at one loop level more. That broke a tie between two
+  registers in four functions at once (the record block in 801C6964@dorured, 801C6B30@darkfeit, 801C6BBC@lasdes3).
+- Of two variables set to zero before a loop, gcc uses the longest-lived one in the first loop test and moves
+  its `= 0` down. `i = 0; if (num > 0) { do { ... } while (i < num); }` keeps both stores in source order.
+- `h = &pts[cnt++]` with a block-local `h` keeps `h` apart from the reduced loop pointer.
+- Spill slots: a pointer declared in the `case` that uses it is numbered after the addresses computed in earlier cases (801C8708@lasdes2).
+
+Expressions:
+- `while (--n != -1)` keeps the -1 in a register; `while (n-- > 0)` gives copy, `addi`, `bgtz`.
+- `p++; n -= 2; q = (T *)*p++;` and `n -= 2; p++; ...` differ in which of the two spilled variables loads first.
+- `(buf + ((r - k) & 0x1F))->x` puts the index first in the `addu`, `buf[...].x` second. The same for
+  `idx * 4 + (s32)D - (s32)e`.
+- Copying a struct of `s16` fields (0x30 bytes) gives the run-time test for alignment (`or`, `andi 3`) and two copy loops.
+- `k + (8 - h)` gives `addiu` then `subu`.
+- After `if (x == 0xFF)`, `D = 0xFF;` stores the register that was compared.
+
+Bits:
+- `!w->bit` gives `srl`/`andi`; `S.bit == 0` a narrow `lhu` with a mask.
+- `b0 == 1 && b12 == 0` becomes one masked compare. `(b13 ? 1 : !b14)` stops gcc from merging two neighbouring bit tests.
+
+Basic blocks and register choice (later in the round):
+- **Vanished `if`:** `if (m) e = 1;`, with `e` dead afterwards, leaves no code but splits the basic block while registers are
+  chosen. A `%hi` register used on both sides keeps "crosses a call" and gets an s register (800318BC, stuck for many rounds).
+  `e` must be read somewhere, or gcc drops the `if` too early. Mark it FAKE.
+- **Priority of a variable** is about `log2(refs) * refs / length`, ties go to the lower number. References stay counted
+  when combine merges a temporary away, so using a variable again where it is dead (a call argument, a masked load) raises its
+  priority without changing the code (8003D070 `b`, 800C540C `x`, `z`, `d2`).
+- One function-wide scratch variable used for `&local`, then a flag word, then a later scan, makes cse use it as the
+  call argument: `addiu a0,sp,56; move s5,a0` (800342B0).
+- `{ T **pp = &D; { s32 fk; __asm__ ("" : : "g"(fk)); } *pp = p; }` keeps a `lui` early and adds an unused spill slot
+  (800A7018, 800A4ADC, 800A5C90).
+- The same call written in both arms is merged by cross-jumping, and cse forgets earlier values there (801EE460).
+
+Loops:
+- A constant held in a variable (`w = 0x400;` inside the loop) changes what is moved out of it (800A7018).
+- A pointer set several times in a loop is not reduced: give each use its own block-scope pointer (800A4ADC).
+- `for (...; j++, k++)` keeps the order of the reduced pointers' increments.
+
+Expressions:
+- `p->tpage &= 0xFF9F; p->tpage |= abr;` still gives one store, but the other operand order than one expression.
+- A 4-byte bitfield header written through `u16 *hp = (u16 *)&hd;` stays in memory (800342B0).
+- `s16` fields avoid an extra `andi`; `s32 d = D_1F800010;` gives `lh`. A table function that returns `s32` and one
+  variable for both pointer and result fixed 800D8484. `rtpt`/`rtps` can be split in two asm statements (80039C70).
+
+Objects:
+- `main` was a separate object built with `-G8`: small globals are not split into %hi/%lo, and `$gp` is only used
+  for the variable the object owned (`src/game/main_entry.c`).
+- gcc's `.align 3` for jump tables counts from the start of the object, so padding differs per object (`FIXALIGN` in the Makefile).

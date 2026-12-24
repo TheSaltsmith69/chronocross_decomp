@@ -492,11 +492,893 @@ void func_800A487C_h487C(Sv_h487C *v, u16 n, Fc_h487C *f, s32 *ot) {
     D_1F800014_h487C = (u8 *)p;
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A4ADC);
+#define gte_ldv3_h4ADC(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h4ADC() __asm__ volatile ("nop; nop; rtpt")
+#define gte_nclip_h4ADC() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h4ADC(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c_h4ADC(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_h4ADC(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_ldv0_h4ADC(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h4ADC() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_h4ADC(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz_h4ADC(r0) __asm__ volatile ("swc2 $19, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h4ADC;
+typedef struct { u8 r, g, b, c; } Col_h4ADC;
+typedef struct { u8 u0, v0; u16 clut; u8 u1, v1; u16 tpage; u8 u2, v2, u3, v3; Col_h4ADC c[4]; } Cell_h4ADC;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h4ADC c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h4ADC c2; s16 x2, y2; u8 u2, v2; u16 p2; Col_h4ADC c3; s16 x3, y3; u8 u3, v3; u16 p3; } GT_h4ADC;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h4ADC c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h4ADC c2; s16 x2, y2; u8 u2, v2; u16 p2; } GT3_h4ADC;
+extern GT_h4ADC * D_1F800014_h4ADC asm("D_1F800014");
+extern s32 D_800A1204_h4ADC asm("D_800A1204");
+extern s16 D_800D9AA8_h4ADC asm("D_800D9AA8");
+extern s16 D_800D9AAA_h4ADC asm("D_800D9AAA");
+extern s16 D_800D9AAC_h4ADC asm("D_800D9AAC");
+extern s32 D_800D9AB0_h4ADC asm("D_800D9AB0");
+extern void func_8001C244_h4ADC(Col_h4ADC *, s32 *, Col_h4ADC *) asm("func_8001C244");
+extern void func_80011474_h4ADC(void *, s32) asm("func_80011474");
+extern void AddPrim_h4ADC(void *, void *) asm("AddPrim");
+extern void func_800A4ADC_h4ADC(Cell_h4ADC *cells, u32 *ot, s16 *box) asm("func_800A4ADC");
+void func_800A4ADC_h4ADC(Cell_h4ADC *cells, u32 *ot, s16 *box) {
+    Sv_h4ADC v[4];
+    Col_h4ADC k0[1], k1[1], k2[1], k3[1];
+    s32 sz[4];
+    Cell_h4ADC cell;
+    s32 sxy[9];
+    Col_h4ADC m[5];
+    s32 z, col;
+    s32 y;
+    s32 n;
+    u16 semi = D_800D9AAA_h4ADC;
+    s16 abr = D_800D9AAC_h4ADC;
+    u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
+    s16 pri = D_800D9AA8_h4ADC;
+    s32 x, i, j, k;
+    GT_h4ADC *p;
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A5C90);
+    n = 0;
+    p = D_1F800014_h4ADC;
+    col = D_800D9AB0_h4ADC;
+    v[0].y = 0;
+    v[1].y = 0;
+    v[2].y = 0;
+    v[3].y = 0;
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
+            if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
+                    v[0].x = x;
+                    v[0].z = y;
+                    v[1].x = x + 0x400;
+                    v[1].z = y;
+                    v[2].x = x;
+                    v[2].z = y - 0x400;
+                    v[3].x = x + 0x400;
+                    v[3].z = y - 0x400;
+                    gte_ldv3_h4ADC(&v[0], &v[1], &v[2]);
+                    gte_rtpt_h4ADC();
+                    gte_nclip_h4ADC();
+                    gte_stopz_h4ADC(&z);
+                    if (z <= 0) continue;
+                    gte_stsz3c_h4ADC(sz);
+                    gte_stsxy3_h4ADC(&p->x0, &p->x1, &p->x2);
+                    gte_ldv0_h4ADC(&v[3]);
+                    gte_rtps_h4ADC();
+                    gte_stsxy_h4ADC(&p->x3);
+                    if (p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) continue;
+                    if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) continue;
+                    gte_stsz_h4ADC(&sz[3]);
+                    z = sz[0];
+                    if (z < sz[1]) z = sz[1];
+                    if (z < sz[2]) z = sz[2];
+                    if (z < sz[3]) z = sz[3];
+                    z >>= 2;
+                    z >>= D_800A1204_h4ADC;
+                    if (z >> (0xE - D_800A1204_h4ADC)) continue;
+                    if (z < 0) continue;
+                    if (z < 0x200) {
+                        cell = cells[n];
+                        func_8001C244_h4ADC(&cell.c[0], &col, &cell.c[0]);
+                        func_8001C244_h4ADC(&cell.c[1], &col, &cell.c[1]);
+                        func_8001C244_h4ADC(&cell.c[2], &col, &cell.c[2]);
+                        func_8001C244_h4ADC(&cell.c[3], &col, &cell.c[3]);
+                        ua = (u32)(cell.u0 + cell.u1) >> 1;
+                        va = (u32)(cell.v0 + cell.v1) >> 1;
+                        ub = (u32)(cell.u0 + cell.u2) >> 1;
+                        vb = (u32)(cell.v0 + cell.v2) >> 1;
+                        uc = (u32)(cell.u1 + cell.u3) >> 1;
+                        vc = (u32)(cell.v1 + cell.v3) >> 1;
+                        ud = (u32)(cell.u2 + cell.u3) >> 1;
+                        vd = (u32)(cell.v2 + cell.v3) >> 1;
+                        ue = (u32)(ub + uc) >> 1;
+                        ve = (u32)(vb + vc) >> 1;
+                        m[0].r = (cell.c[0].r + cell.c[1].r) >> 1;
+                        m[0].g = (cell.c[0].g + cell.c[1].g) >> 1;
+                        m[0].b = (cell.c[0].b + cell.c[1].b) >> 1;
+                        m[1].r = (cell.c[0].r + cell.c[2].r) >> 1;
+                        m[1].g = (cell.c[0].g + cell.c[2].g) >> 1;
+                        m[1].b = (cell.c[0].b + cell.c[2].b) >> 1;
+                        m[2].r = (cell.c[1].r + cell.c[3].r) >> 1;
+                        m[2].g = (cell.c[1].g + cell.c[3].g) >> 1;
+                        m[2].b = (cell.c[1].b + cell.c[3].b) >> 1;
+                        m[3].r = (cell.c[2].r + cell.c[3].r) >> 1;
+                        m[3].g = (cell.c[2].g + cell.c[3].g) >> 1;
+                        m[3].b = (cell.c[2].b + cell.c[3].b) >> 1;
+                        m[4].r = (m[1].r + m[2].r) >> 1;
+                        m[4].g = (m[1].g + m[2].g) >> 1;
+                        m[4].b = (m[1].b + m[2].b) >> 1;
+                        k = 0;
+                        for (i = 0; i < 3; i++) {
+                            for (j = 0; j < 3; j++, k++) {
+                                v[0].x = x + j * 0x200;
+                                v[0].z = y - i * 0x200;
+                                gte_ldv0_h4ADC(&v[0]);
+                                gte_rtps_h4ADC();
+                                gte_stsxy_h4ADC(&sxy[k]);
+                            }
+                        }
+                        *(s32 *)&p->x0 = sxy[0];
+                        *(s32 *)&p->x1 = sxy[1];
+                        *(s32 *)&p->x2 = sxy[3];
+                        *(s32 *)&p->x3 = sxy[4];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = cell.u0;
+                            p->v0 = cell.v0;
+                            p->u1 = ua;
+                            p->v1 = va;
+                            p->u2 = ub;
+                            p->v2 = vb;
+                            p->u3 = ue;
+                            p->v3 = ve;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h4ADC *)&p->r0 = cell.c[0];
+                            p->c1 = m[0];
+                            p->c2 = m[1];
+                            p->c3 = m[4];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h4ADC(ot + z + pri, p);
+                            p->tpage &= 0xFF9F;
+p->tpage |= abr;
+                            if (semi) func_80011474_h4ADC(p, 1);
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[1];
+                        *(s32 *)&p->x1 = sxy[2];
+                        *(s32 *)&p->x2 = sxy[4];
+                        *(s32 *)&p->x3 = sxy[5];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ua;
+                            p->v0 = va;
+                            p->u1 = cell.u1;
+                            p->v1 = cell.v1;
+                            p->u2 = ue;
+                            p->v2 = ve;
+                            p->u3 = uc;
+                            p->v3 = vc;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h4ADC *)&p->r0 = m[0];
+                            p->c1 = cell.c[1];
+                            p->c2 = m[4];
+                            p->c3 = m[2];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h4ADC(ot + z + pri, p);
+                            p->tpage &= 0xFF9F;
+p->tpage |= abr;
+                            if (semi) func_80011474_h4ADC(p, 1);
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[3];
+                        *(s32 *)&p->x1 = sxy[4];
+                        *(s32 *)&p->x2 = sxy[6];
+                        *(s32 *)&p->x3 = sxy[7];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ub;
+                            p->v0 = vb;
+                            p->u1 = ue;
+                            p->v1 = ve;
+                            p->u2 = cell.u2;
+                            p->v2 = cell.v2;
+                            p->u3 = ud;
+                            p->v3 = vd;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h4ADC *)&p->r0 = m[1];
+                            p->c1 = m[4];
+                            p->c2 = cell.c[2];
+                            p->c3 = m[3];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h4ADC(ot + z + pri, p);
+                            p->tpage &= 0xFF9F;
+p->tpage |= abr;
+                            if (semi) func_80011474_h4ADC(p, 1);
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[4];
+                        *(s32 *)&p->x1 = sxy[5];
+                        *(s32 *)&p->x2 = sxy[7];
+                        *(s32 *)&p->x3 = sxy[8];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ue;
+                            p->v0 = ve;
+                            p->u1 = uc;
+                            p->v1 = vc;
+                            p->u2 = ud;
+                            p->v2 = vd;
+                            p->u3 = cell.u3;
+                            p->v3 = cell.v3;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h4ADC *)&p->r0 = m[4];
+                            p->c1 = m[2];
+                            p->c2 = m[3];
+                            p->c3 = cell.c[3];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h4ADC(ot + z + pri, p);
+                            if (semi) func_80011474_h4ADC(p, 1);
+                            p->tpage &= 0xFF9F;
+p->tpage |= abr;
+                            p++;
+                        }
+                        {
+                        GT3_h4ADC *t = (GT3_h4ADC *)p;
+                        p = (GT_h4ADC *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[0];
+                        *(s32 *)&t->x1 = sxy[3];
+                        *(s32 *)&t->x2 = sxy[6];
+                        t->u0 = cell.u0;
+                        t->v0 = cell.v0;
+                        t->u1 = ub;
+                        t->v1 = vb;
+                        t->u2 = cell.u2;
+                        t->v2 = cell.v2;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h4ADC *)&t->r0 = cell.c[0];
+                        t->c1 = m[1];
+                        t->c2 = cell.c[2];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h4ADC(ot + z + pri, t);
+                        if (semi) func_80011474_h4ADC(t, 1);
+                        t->tpage &= 0xFF9F;
+t->tpage |= abr;
+                        }
+                        {
+                        GT3_h4ADC *t = (GT3_h4ADC *)p;
+                        p = (GT_h4ADC *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[2];
+                        *(s32 *)&t->x1 = sxy[8];
+                        *(s32 *)&t->x2 = sxy[5];
+                        t->u0 = cell.u1;
+                        t->v0 = cell.v1;
+                        t->u1 = cell.u3;
+                        t->v1 = cell.v3;
+                        t->u2 = uc;
+                        t->v2 = vc;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h4ADC *)&t->r0 = cell.c[1];
+                        t->c1 = cell.c[3];
+                        t->c2 = m[2];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h4ADC(ot + z + pri, t);
+                        if (semi) func_80011474_h4ADC(t, 1);
+                        t->tpage &= 0xFF9F;
+t->tpage |= abr;
+                        }
+                        {
+                        GT3_h4ADC *t = (GT3_h4ADC *)p;
+                        p = (GT_h4ADC *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[0];
+                        *(s32 *)&t->x1 = sxy[2];
+                        *(s32 *)&t->x2 = sxy[1];
+                        t->u0 = cell.u0;
+                        t->v0 = cell.v0;
+                        t->u1 = cell.u1;
+                        t->v1 = cell.v1;
+                        t->u2 = ua;
+                        t->v2 = va;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h4ADC *)&t->r0 = cell.c[0];
+                        t->c1 = cell.c[1];
+                        t->c2 = m[0];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h4ADC(ot + z + pri, t);
+                        if (semi) func_80011474_h4ADC(t, 1);
+                        t->tpage &= 0xFF9F;
+t->tpage |= abr;
+                        }
+                        {
+                        GT3_h4ADC *t = (GT3_h4ADC *)p;
+                        p = (GT_h4ADC *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[6];
+                        *(s32 *)&t->x1 = sxy[7];
+                        *(s32 *)&t->x2 = sxy[8];
+                        t->u0 = cell.u2;
+                        t->v0 = cell.v2;
+                        t->u1 = ud;
+                        t->v1 = vd;
+                        t->u2 = cell.u3;
+                        t->v2 = cell.v3;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h4ADC *)&t->r0 = cell.c[2];
+                        t->c1 = m[3];
+                        t->c2 = cell.c[3];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h4ADC(ot + z + pri, t);
+                        if (semi) func_80011474_h4ADC(t, 1);
+                        t->tpage &= 0xFF9F;
+t->tpage |= abr;
+                        }
+                    } else {
+                        *(u32 *)&p->u0 = *(u32 *)&cells[n].u0;
+                        *(u32 *)&p->u1 = *(u32 *)&cells[n].u1;
+                        *(u16 *)&p->u2 = *(u16 *)&cells[n].u2;
+                        *(u16 *)&p->u3 = *(u16 *)&cells[n].u3;
+                        func_8001C244_h4ADC(k0, &col, &cells[n].c[0]);
+                        func_8001C244_h4ADC(k1, &col, &cells[n].c[1]);
+                        func_8001C244_h4ADC(k2, &col, &cells[n].c[2]);
+                        func_8001C244_h4ADC(k3, &col, &cells[n].c[3]);
+                        *(Col_h4ADC *)&p->r0 = *k0;
+                        p->c1 = *k1;
+                        p->c2 = *k2;
+                        p->c3 = *k3;
+                        p->len = 12;
+                        p->code = 0x3C;
+                        AddPrim_h4ADC(ot + z + pri, p);
+                        if (semi) func_80011474_h4ADC(p, 1);
+                        p->tpage &= 0xFF9F;
+p->tpage |= abr;
+                        p++;
+                    }
+            }
+        }
+    }
+    {
+        GT_h4ADC **pp = &D_1F800014_h4ADC;
+        { s32 fk; __asm__ ("" : : "g"(fk)); /* FAKE: unused stack slot */ }
+        *pp = p;
+    }
+}
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A7018);
+#define gte_ldv0_h5C90(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h5C90() __asm__ volatile ("nop; nop; rtps")
+#define gte_stdp_h5C90(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
+#define gte_nclip_h5C90() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h5C90(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz3c_h5C90(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_h5C90(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_stsxy_h5C90(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsz_h5C90(r0) __asm__ volatile ("swc2 $19, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h5C90;
+typedef struct { u8 r, g, b, c; } Col_h5C90;
+typedef struct { u8 u0, v0; u16 clut; u8 u1, v1; u16 tpage; u8 u2, v2, u3, v3; Col_h5C90 c[4]; } Cell_h5C90;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h5C90 c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h5C90 c2; s16 x2, y2; u8 u2, v2; u16 p2; Col_h5C90 c3; s16 x3, y3; u8 u3, v3; u16 p3; } GT_h5C90;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h5C90 c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h5C90 c2; s16 x2, y2; u8 u2, v2; u16 p2; } GT3_h5C90;
+extern GT_h5C90 * D_1F800014_h5C90 asm("D_1F800014");
+extern s32 D_800A1204_h5C90 asm("D_800A1204");
+extern s16 D_800D9AA8_h5C90 asm("D_800D9AA8");
+extern s16 D_800D9AAA_h5C90 asm("D_800D9AAA");
+extern s16 D_800D9AAC_h5C90 asm("D_800D9AAC");
+extern s32 D_800D9AB0_h5C90 asm("D_800D9AB0");
+extern void func_8001C244_h5C90(Col_h5C90 *, s32 *, Col_h5C90 *) asm("func_8001C244");
+extern void func_80011474_h5C90(void *, s32) asm("func_80011474");
+extern void AddPrim_h5C90(void *, void *) asm("AddPrim");
+extern void DpqColor_h5C90(void *, s32, void *) asm("DpqColor");
+extern void func_800A5C90_h5C90(Cell_h5C90 *cells, u32 *ot, s16 *box) asm("func_800A5C90");
+void func_800A5C90_h5C90(Cell_h5C90 *cells, u32 *ot, s16 *box) {
+    Sv_h5C90 v[4];
+    Col_h5C90 k0[1], k1[1], k2[1], k3[1];
+    s32 sz[4];
+    Cell_h5C90 cell;
+    s32 sxy[9];
+    Col_h5C90 g[16];
+    s32 d0, d1, d2, z, d3, col;
+    s32 x, y;
+    s32 n;
+    u16 semi = D_800D9AAA_h5C90;
+    s16 abr = D_800D9AAC_h5C90;
+    u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
+    s16 pri = D_800D9AA8_h5C90;
+    s32 i, j, k;
+    GT_h5C90 *p;
+
+    n = 0;
+    p = D_1F800014_h5C90;
+    col = D_800D9AB0_h5C90;
+    v[0].y = 0;
+    v[1].y = 0;
+    v[2].y = 0;
+    v[3].y = 0;
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
+            if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
+                    v[0].x = x;
+                    v[0].z = y;
+                    v[1].x = x + 0x400;
+                    v[1].z = y;
+                    v[2].x = x;
+                    v[2].z = y - 0x400;
+                    v[3].x = x + 0x400;
+                    v[3].z = y - 0x400;
+                    gte_ldv0_h5C90(&v[0]);
+                    gte_rtps_h5C90();
+                    gte_stdp_h5C90(&d0);
+                    gte_ldv0_h5C90(&v[1]);
+                    gte_rtps_h5C90();
+                    gte_stdp_h5C90(&d1);
+                    gte_ldv0_h5C90(&v[2]);
+                    gte_rtps_h5C90();
+                    gte_stdp_h5C90(&d2);
+                    gte_nclip_h5C90();
+                    gte_stopz_h5C90(&z);
+                    if (z <= 0) continue;
+                    gte_stsz3c_h5C90(sz);
+                    gte_stsxy3_h5C90(&p->x0, &p->x1, &p->x2);
+                    gte_ldv0_h5C90(&v[3]);
+                    gte_rtps_h5C90();
+                    gte_stdp_h5C90(&d3);
+                    gte_stsxy_h5C90(&p->x3);
+                    if (p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) continue;
+                    if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) continue;
+                    gte_stsz_h5C90(&sz[3]);
+                    z = sz[0];
+                    if (z < sz[1]) z = sz[1];
+                    if (z < sz[2]) z = sz[2];
+                    if (z < sz[3]) z = sz[3];
+                    z >>= 2;
+                    z >>= D_800A1204_h5C90;
+                    if (z >> (0xE - D_800A1204_h5C90)) continue;
+                    if (z < 0) continue;
+                    if (z < 0x200) {
+                        cell = cells[n];
+                        func_8001C244_h5C90(&cell.c[0], &col, &cell.c[0]);
+                        func_8001C244_h5C90(&cell.c[1], &col, &cell.c[1]);
+                        func_8001C244_h5C90(&cell.c[2], &col, &cell.c[2]);
+                        func_8001C244_h5C90(&cell.c[3], &col, &cell.c[3]);
+                        ua = (u32)(cell.u0 + cell.u1) >> 1;
+                        va = (u32)(cell.v0 + cell.v1) >> 1;
+                        ub = (u32)(cell.u0 + cell.u2) >> 1;
+                        vb = (u32)(cell.v0 + cell.v2) >> 1;
+                        uc = (u32)(cell.u1 + cell.u3) >> 1;
+                        vc = (u32)(cell.v1 + cell.v3) >> 1;
+                        ud = (u32)(cell.u2 + cell.u3) >> 1;
+                        vd = (u32)(cell.v2 + cell.v3) >> 1;
+                        ue = (u32)(ub + uc) >> 1;
+                        ve = (u32)(vb + vc) >> 1;
+                        g[0] = cell.c[0];
+                        g[2] = cell.c[1];
+                        g[6] = cell.c[2];
+                        g[8] = cell.c[3];
+                        g[1].r = (cell.c[0].r + cell.c[1].r) >> 1;
+                        g[1].g = (cell.c[0].g + cell.c[1].g) >> 1;
+                        g[1].b = (cell.c[0].b + cell.c[1].b) >> 1;
+                        g[3].r = (cell.c[0].r + cell.c[2].r) >> 1;
+                        g[3].g = (cell.c[0].g + cell.c[2].g) >> 1;
+                        g[3].b = (cell.c[0].b + cell.c[2].b) >> 1;
+                        g[5].r = (cell.c[1].r + cell.c[3].r) >> 1;
+                        g[5].g = (cell.c[1].g + cell.c[3].g) >> 1;
+                        g[5].b = (cell.c[1].b + cell.c[3].b) >> 1;
+                        g[7].r = (cell.c[2].r + cell.c[3].r) >> 1;
+                        g[7].g = (cell.c[2].g + cell.c[3].g) >> 1;
+                        g[7].b = (cell.c[2].b + cell.c[3].b) >> 1;
+                        g[4].r = (g[1].r + g[2].r) >> 1;
+                        g[4].g = (g[1].g + g[2].g) >> 1;
+                        g[4].b = (g[1].b + g[2].b) >> 1;
+                        k = 0;
+                        for (i = 0; i < 3; i++) {
+                            for (j = 0; j < 3; j++, k++) {
+                                v[0].x = x + j * 0x200;
+                                v[0].z = y - i * 0x200;
+                                gte_ldv0_h5C90(&v[0]);
+                                gte_rtps_h5C90();
+                                gte_stsxy_h5C90(&sxy[k]);
+                                gte_stdp_h5C90(&d0);
+                                DpqColor_h5C90(&g[k], d0, &g[k]);
+                            }
+                        }
+                        *(s32 *)&p->x0 = sxy[0];
+                        *(s32 *)&p->x1 = sxy[1];
+                        *(s32 *)&p->x2 = sxy[3];
+                        *(s32 *)&p->x3 = sxy[4];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = cell.u0;
+                            p->v0 = cell.v0;
+                            p->u1 = ua;
+                            p->v1 = va;
+                            p->u2 = ub;
+                            p->v2 = vb;
+                            p->u3 = ue;
+                            p->v3 = ve;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h5C90 *)&p->r0 = g[0];
+                            p->c1 = g[1];
+                            p->c2 = g[3];
+                            p->c3 = g[4];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h5C90(ot + z + pri, p);
+                            if (semi) func_80011474_h5C90(p, 1);
+                            p->tpage &= 0xFF9F;
+                            p->tpage |= abr;
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[1];
+                        *(s32 *)&p->x1 = sxy[2];
+                        *(s32 *)&p->x2 = sxy[4];
+                        *(s32 *)&p->x3 = sxy[5];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ua;
+                            p->v0 = va;
+                            p->u1 = cell.u1;
+                            p->v1 = cell.v1;
+                            p->u2 = ue;
+                            p->v2 = ve;
+                            p->u3 = uc;
+                            p->v3 = vc;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h5C90 *)&p->r0 = g[1];
+                            p->c1 = g[2];
+                            p->c2 = g[4];
+                            p->c3 = g[5];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h5C90(ot + z + pri, p);
+                            if (semi) func_80011474_h5C90(p, 1);
+                            p->tpage &= 0xFF9F;
+                            p->tpage |= abr;
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[3];
+                        *(s32 *)&p->x1 = sxy[4];
+                        *(s32 *)&p->x2 = sxy[6];
+                        *(s32 *)&p->x3 = sxy[7];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ub;
+                            p->v0 = vb;
+                            p->u1 = ue;
+                            p->v1 = ve;
+                            p->u2 = cell.u2;
+                            p->v2 = cell.v2;
+                            p->u3 = ud;
+                            p->v3 = vd;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h5C90 *)&p->r0 = g[3];
+                            p->c1 = g[4];
+                            p->c2 = g[6];
+                            p->c3 = g[7];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h5C90(ot + z + pri, p);
+                            if (semi) func_80011474_h5C90(p, 1);
+                            p->tpage &= 0xFF9F;
+                            p->tpage |= abr;
+                            p++;
+                        }
+                        *(s32 *)&p->x0 = sxy[4];
+                        *(s32 *)&p->x1 = sxy[5];
+                        *(s32 *)&p->x2 = sxy[7];
+                        *(s32 *)&p->x3 = sxy[8];
+                        if (!(p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) && !(p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0)) {
+                            p->u0 = ue;
+                            p->v0 = ve;
+                            p->u1 = uc;
+                            p->v1 = vc;
+                            p->u2 = ud;
+                            p->v2 = vd;
+                            p->u3 = cell.u3;
+                            p->v3 = cell.v3;
+                            p->clut = cell.clut;
+                            p->tpage = cell.tpage;
+                            *(Col_h5C90 *)&p->r0 = g[4];
+                            p->c1 = g[5];
+                            p->c2 = g[7];
+                            p->c3 = g[8];
+                            p->len = 12;
+                            p->code = 0x3C;
+                            AddPrim_h5C90(ot + z + pri, p);
+                            if (semi) func_80011474_h5C90(p, 1);
+                            p->tpage &= 0xFF9F;
+                            p->tpage |= abr;
+                            p++;
+                        }
+                        {
+                        GT3_h5C90 *t = (GT3_h5C90 *)p;
+                        p = (GT_h5C90 *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[0];
+                        *(s32 *)&t->x1 = sxy[3];
+                        *(s32 *)&t->x2 = sxy[6];
+                        t->u0 = cell.u0;
+                        t->v0 = cell.v0;
+                        t->u1 = ub;
+                        t->v1 = vb;
+                        t->u2 = cell.u2;
+                        t->v2 = cell.v2;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h5C90 *)&t->r0 = g[0];
+                        t->c1 = g[3];
+                        t->c2 = g[6];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h5C90(ot + z + pri, t);
+                        if (semi) func_80011474_h5C90(t, 1);
+                        t->tpage &= 0xFF9F;
+                        t->tpage |= abr;
+                        }
+                        {
+                        GT3_h5C90 *t = (GT3_h5C90 *)p;
+                        p = (GT_h5C90 *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[2];
+                        *(s32 *)&t->x1 = sxy[8];
+                        *(s32 *)&t->x2 = sxy[5];
+                        t->u0 = cell.u1;
+                        t->v0 = cell.v1;
+                        t->u1 = cell.u3;
+                        t->v1 = cell.v3;
+                        t->u2 = uc;
+                        t->v2 = vc;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h5C90 *)&t->r0 = g[2];
+                        t->c1 = g[8];
+                        t->c2 = g[5];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h5C90(ot + z + pri, t);
+                        if (semi) func_80011474_h5C90(t, 1);
+                        t->tpage &= 0xFF9F;
+                        t->tpage |= abr;
+                        }
+                        {
+                        GT3_h5C90 *t = (GT3_h5C90 *)p;
+                        p = (GT_h5C90 *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[0];
+                        *(s32 *)&t->x1 = sxy[2];
+                        *(s32 *)&t->x2 = sxy[1];
+                        t->u0 = cell.u0;
+                        t->v0 = cell.v0;
+                        t->u1 = cell.u1;
+                        t->v1 = cell.v1;
+                        t->u2 = ua;
+                        t->v2 = va;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h5C90 *)&t->r0 = g[0];
+                        t->c1 = g[2];
+                        t->c2 = g[1];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h5C90(ot + z + pri, t);
+                        if (semi) func_80011474_h5C90(t, 1);
+                        t->tpage &= 0xFF9F;
+                        t->tpage |= abr;
+                        }
+                        {
+                        GT3_h5C90 *t = (GT3_h5C90 *)p;
+                        p = (GT_h5C90 *)(t + 1);
+                        *(s32 *)&t->x0 = sxy[6];
+                        *(s32 *)&t->x1 = sxy[7];
+                        *(s32 *)&t->x2 = sxy[8];
+                        t->u0 = cell.u2;
+                        t->v0 = cell.v2;
+                        t->u1 = ud;
+                        t->v1 = vd;
+                        t->u2 = cell.u3;
+                        t->v2 = cell.v3;
+                        t->clut = cell.clut;
+                        t->tpage = cell.tpage;
+                        *(Col_h5C90 *)&t->r0 = g[6];
+                        t->c1 = g[7];
+                        t->c2 = g[8];
+                        t->len = 9;
+                        t->code = 0x34;
+                        AddPrim_h5C90(ot + z + pri, t);
+                        if (semi) func_80011474_h5C90(t, 1);
+                        t->tpage &= 0xFF9F;
+                        t->tpage |= abr;
+                        }
+                    } else {
+                        func_8001C244_h5C90(k0, &col, &cells[n].c[0]);
+                        func_8001C244_h5C90(k1, &col, &cells[n].c[1]);
+                        func_8001C244_h5C90(k2, &col, &cells[n].c[2]);
+                        func_8001C244_h5C90(k3, &col, &cells[n].c[3]);
+                        DpqColor_h5C90(k0, d0, &p->r0);
+                        DpqColor_h5C90(k1, d1, &p->c1);
+                        DpqColor_h5C90(k2, d2, &p->c2);
+                        DpqColor_h5C90(k3, d3, &p->c3);
+                        *(u32 *)&p->u0 = *(u32 *)&cells[n].u0;
+                        *(u32 *)&p->u1 = *(u32 *)&cells[n].u1;
+                        *(u16 *)&p->u2 = *(u16 *)&cells[n].u2;
+                        *(u16 *)&p->u3 = *(u16 *)&cells[n].u3;
+                        p->tpage = cells[n].tpage;
+                        p->clut = cells[n].clut;
+                        p->len = 12;
+                        p->code = 0x3C;
+                        AddPrim_h5C90(ot + z + pri, p);
+                        if (semi) func_80011474_h5C90(p, 1);
+                        p->tpage &= 0xFF9F;
+                            p->tpage |= abr;
+                        p++;
+                    }
+            }
+        }
+    }
+    {
+        GT_h5C90 **pp = &D_1F800014_h5C90;
+        { s32 fk; __asm__ ("" : : "g"(fk)); /* FAKE: unused stack slot */ }
+        *pp = p;
+    }
+}
+
+#define gte_ldv3_h7018(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))
+#define gte_rtpt_h7018() __asm__ volatile ("nop; nop; rtpt")
+#define gte_stflg_h7018(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
+#define gte_nclip_h7018() __asm__ volatile ("nop; nop; nclip")
+#define gte_stopz_h7018(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
+#define gte_stsxy3_h7018(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
+#define gte_ldv0_h7018(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
+#define gte_rtps_h7018() __asm__ volatile ("nop; nop; rtps")
+#define gte_stsxy_h7018(r0) __asm__ volatile ("swc2 $14, 0(%0)" : : "r"(r0) : "memory")
+#define gte_avsz3_h7018() __asm__ volatile ("nop; nop; avsz3")
+#define gte_stotz_h7018(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
+typedef struct { s16 x, y, z, w; } Sv_h7018;
+typedef struct { u8 r, g, b, c; } Col_h7018;
+typedef struct { u8 u0, v0; u16 clut; u8 u1, v1; u16 tpage; u8 u2, v2, u3, v3; Col_h7018 c[4]; } Cell_h7018;
+typedef struct { u8 t0, t1, t2, len; u8 r0, g0, b0, code; s16 x0, y0; u8 u0, v0; u16 clut; Col_h7018 c1; s16 x1, y1; u8 u1, v1; u16 tpage; Col_h7018 c2; s16 x2, y2; u8 u2, v2; u16 p2; Col_h7018 c3; s16 x3, y3; u8 u3, v3; u16 p3; } GT_h7018;
+extern GT_h7018 * D_1F800014_h7018 asm("D_1F800014");
+extern s32 D_800A1204_h7018 asm("D_800A1204");
+extern s16 D_800D9AA8_h7018 asm("D_800D9AA8");
+extern s16 D_800D9AAA_h7018 asm("D_800D9AAA");
+extern s16 D_800D9AAC_h7018 asm("D_800D9AAC");
+extern s32 D_800D9AB0_h7018 asm("D_800D9AB0");
+extern void func_8001C244_h7018(Col_h7018 *, s32 *, Col_h7018 *) asm("func_8001C244");
+extern void func_80011474_h7018(void *, s32) asm("func_80011474");
+extern void AddPrim_h7018(void *, void *) asm("AddPrim");
+extern void DpqColor_h7018(void *, s32, void *) asm("DpqColor");
+extern void func_800A7018_h7018(Cell_h7018 *cells, u32 *ot, s16 *box) asm("func_800A7018");
+void func_800A7018_h7018(Cell_h7018 *cells, u32 *ot, s16 *box) {
+    Sv_h7018 v[4];
+    Col_h7018 k0[1], k1[1], k2[1], k3[1];
+    s32 ua[5], va[5], ub[5], vb[5];
+    Col_h7018 ca[5], cb[5];
+    s32 col, flg, z;
+    s32 y;
+    Cell_h7018 *c;
+    s32 n;
+    s16 pri = D_800D9AA8_h7018;
+    u16 semi = D_800D9AAA_h7018;
+    s16 abr = D_800D9AAC_h7018;
+    s32 x, i;
+    s32 w;
+    GT_h7018 *p;
+
+    n = 0;
+    p = D_1F800014_h7018;
+    col = D_800D9AB0_h7018;
+    v[0].y = 0;
+    v[1].y = 0;
+    v[2].y = 0;
+    v[3].y = 0;
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, n++) {
+            w = 0x400;
+            if (x < box[0] || x >= box[2] || y > box[1] || y <= box[3]) {
+                c = &cells[n];
+                ua[0] = c->u0;
+                va[0] = c->v0;
+                ub[0] = c->u1;
+                vb[0] = c->v1;
+                ua[4] = c->u2;
+                va[4] = c->v2;
+                ub[4] = c->u3;
+                vb[4] = c->v3;
+                ua[1] = (u32)(ua[4] + ua[0] * 3) >> 2;
+                va[1] = (u32)(va[4] + va[0] * 3) >> 2;
+                ub[1] = (u32)(ub[4] + ub[0] * 3) >> 2;
+                vb[1] = (u32)(vb[4] + vb[0] * 3) >> 2;
+                ua[2] = (u32)(ua[4] + ua[0]) >> 1;
+                va[2] = (u32)(va[4] + va[0]) >> 1;
+                ub[2] = (u32)(ub[4] + ub[0]) >> 1;
+                vb[2] = (u32)(vb[4] + vb[0]) >> 1;
+                ua[3] = (u32)(ua[4] * 3 + ua[0]) >> 2;
+                va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
+                ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
+                vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
+                func_8001C244_h7018(k0, &col, &c->c[0]);
+                func_8001C244_h7018(k1, &col, &c->c[1]);
+                func_8001C244_h7018(k2, &col, &c->c[2]);
+                func_8001C244_h7018(k3, &col, &c->c[3]);
+                ca[0] = *k0;
+                cb[0] = *k1;
+                ca[4] = *k2;
+                cb[4] = *k3;
+                ca[1].r = (u32)(ca[4].r + ca[0].r * 3) >> 2;
+                ca[1].g = (u32)(ca[4].g + ca[0].g * 3) >> 2;
+                ca[1].b = (u32)(ca[4].b + ca[0].b * 3) >> 2;
+                cb[1].r = (u32)(cb[4].r + cb[0].r * 3) >> 2;
+                cb[1].g = (u32)(cb[4].g + cb[0].g * 3) >> 2;
+                cb[1].b = (u32)(cb[4].b + cb[0].b * 3) >> 2;
+                ca[2].r = (u32)(ca[4].r + ca[0].r) >> 1;
+                ca[2].g = (u32)(ca[4].g + ca[0].g) >> 1;
+                ca[2].b = (u32)(ca[4].b + ca[0].b) >> 1;
+                cb[2].r = (u32)(cb[4].r + cb[0].r) >> 1;
+                cb[2].g = (u32)(cb[4].g + cb[0].g) >> 1;
+                cb[2].b = (u32)(cb[4].b + cb[0].b) >> 1;
+                ca[3].r = (u32)(ca[0].r + ca[4].r * 3) >> 2;
+                ca[3].g = (u32)(ca[0].g + ca[4].g * 3) >> 2;
+                ca[3].b = (u32)(ca[0].b + ca[4].b * 3) >> 2;
+                cb[3].r = (u32)(cb[0].r + cb[4].r * 3) >> 2;
+                cb[3].g = (u32)(cb[0].g + cb[4].g * 3) >> 2;
+                cb[3].b = (u32)(cb[0].b + cb[4].b * 3) >> 2;
+                for (i = 0; i < 4; i++) {
+                    v[0].x = x;
+                    v[0].z = y - i * 0x100;
+                    v[1].x = x + w;
+                    v[1].z = y - i * 0x100;
+                    v[2].x = x;
+                    v[2].z = y - (i + 1) * 0x100;
+                    v[3].x = x + w;
+                    v[3].z = y - (i + 1) * 0x100;
+                    gte_ldv3_h7018(&v[0], &v[1], &v[2]);
+                    gte_rtpt_h7018();
+                    gte_stflg_h7018(&flg);
+                    if (flg < 0) continue;
+                    gte_nclip_h7018();
+                    gte_stopz_h7018(&z);
+                    if (z <= 0) continue;
+                    gte_stsxy3_h7018(&p->x0, &p->x1, &p->x2);
+                    gte_ldv0_h7018(&v[3]);
+                    gte_rtps_h7018();
+                    gte_stsxy_h7018(&p->x3);
+                    if (p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3 < 0) continue;
+                    if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) continue;
+                    gte_avsz3_h7018();
+                    gte_stotz_h7018(&z);
+                    z >>= D_800A1204_h7018;
+                    if (z >> (0xE - D_800A1204_h7018)) continue;
+                    p->u0 = ua[i];
+                    p->v0 = va[i];
+                    p->u1 = ub[i];
+                    p->v1 = vb[i];
+                    p->u2 = ua[i + 1];
+                    p->v2 = va[i + 1];
+                    p->u3 = ub[i + 1];
+                    p->v3 = vb[i + 1];
+                    p->tpage = c->tpage;
+                    p->clut = c->clut;
+                    *(Col_h7018 *)&p->r0 = ca[i];
+                    p->c1 = cb[i];
+                    p->c2 = ca[i + 1];
+                    p->c3 = cb[i + 1];
+                    p->len = 12;
+                    p->code = 0x3C;
+                    AddPrim_h7018(ot + z + pri, p);
+                    if (semi) func_80011474_h7018(p, 1);
+                    p->tpage &= 0xFF9F;
+                    p->tpage |= abr;
+                    p++;
+                }
+            }
+        }
+    }
+    {
+        GT_h7018 **pp = &D_1F800014_h7018;
+        { s32 fk; __asm__ ("" : : "g"(fk)); /* FAKE: unused stack slot */ }
+        *pp = p;
+    }
+}
 
 #define gte_ldv0_h77FC(r0) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0)" : : "r"(r0))
 #define gte_rtps_h77FC() __asm__ volatile ("nop; nop; rtps")
