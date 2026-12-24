@@ -52,7 +52,7 @@ typedef struct {
 /* The part of a fighter that only the battle knows. */
 typedef struct {
     s16 wait;         /* until its turn */
-    s16 h2;
+    s16 h2;           /* highest row of the grid it can use now */
     SVECTOR v4, vC;
     void *model;      /* 0x14 */
     void *w18;
@@ -687,7 +687,8 @@ extern u8 D_800DDFA7;
 extern u8 D_800DDC94;
 extern u8 D_800DDAA9;                        /* how many casters */
 void func_800458F4(void);
-extern u8 D_8006EAC0, D_8006EB5D;
+extern u8 D_8006EAC0;                        /* of the battle: 0x80: brings a star */
+extern u8 D_8006EB5D;
 extern u8 D_8006EB78[];
 extern s32 D_8006EB08, D_8006EB0C;
 extern u16 D_8006EBBE;                       /* the kind of battle */

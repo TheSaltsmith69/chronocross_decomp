@@ -272,11 +272,12 @@ typedef struct {
 typedef struct {
     u8 b0;
     u8 element;       /* 4: green, 8: white, 0x10: black, 0x20: red, 0x40: yellow, 0x80: blue */
-    u8 b2, b3;
+    u8 b2;
+    u8 b3;            /* kind of grid: which place each star opens */
     s32 w4, w8, wC, w10;
     u16 h14;          /* 0x4000: male, 0x8000: female */
     s16 h16;          /* most HP */
-    u8 b18, b19, b1A, b1B, b1C, b1D;
+    u8 b18, b19, b1A, b1B, b1C, b1D; /* strength, resistance, accuracy, agility, magic, magic resistance */
     u8 b1E;
     u8 staminaRecovery; /* 0x1F, not stamina itself */
     u16 h20, h22, h24[3]; /* equipment */
@@ -286,15 +287,16 @@ typedef struct {
     u16 h30[8];
     u16 h40[0x30];
     u16 hA0;          /* what can be stolen from it: line of a table */
-    u8 padA2[2];
-    u8 bA4, bA5, bA6, bA7;
+    u16 hA2;          /* money it leaves */
+    u8 bA4, bA5;
+    u8 bA6, bA7;      /* monster: with more stars than bA6 it gets stronger, bA7: how much, 2 bits for each of 4 stats */
     s32 wA8, wAC;
     u32 wB0;
     s32 wB4;
     s16 hB8;          /* HP */
     s16 hBA;
-    s16 hBC, hBE;
-    u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB;
+    s16 hBC, hBE;     /* HP at the last star, what the next one adds; then the same for ... */
+    u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB; /* ... strength, accuracy, resistance, agility, magic, magic resistance */
 } Character;
 typedef struct { u8 b[16]; } CharName;
 
@@ -310,8 +312,8 @@ typedef struct {
     s32 money;        /* 0x2DE0 */
     u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
     CharName names[0x2C]; /* 0x2DE8 */
-    s32 w30A8;
-    s16 h30AC, h30AE; /* level stars: all, those that are left */
+    u32 w30A8;        /* points for growing since the last star */
+    s16 h30AC, h30AE; /* level stars: all, those that summons have left */
     s32 w30B0;
     u16 h30B4[0x160];
     u8 b3374[0x200];  /* how often an element in a grid can still be used, 4 bits each */
@@ -340,6 +342,12 @@ typedef struct {
 
 typedef struct { u8 b[22]; } Glyph;
 typedef struct { u16 held, pressed, h4, repeat; } Pad;   /* buttons */
+#define PAD_OK 0x20
+#define PAD_CANCEL 0x40
+#define PAD_UP 0x1000
+#define PAD_RIGHT 0x2000
+#define PAD_DOWN 0x4000
+#define PAD_LEFT 0x8000
 
 extern u8 D_1F800000;         /* shift for speeds */
 extern u32 *D_1F800008;       /* task memory */

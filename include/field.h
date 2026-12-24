@@ -90,12 +90,6 @@ u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */
 extern u32 D_8007E9E8;           /* buttons */
 #define PAD (*(Pad *)&D_8007E9E8)
-#define PAD_OK 0x20
-#define PAD_CANCEL 0x40
-#define PAD_UP 0x1000
-#define PAD_RIGHT 0x2000
-#define PAD_DOWN 0x4000
-#define PAD_LEFT 0x8000
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
 void func_8001AA04(s32);         /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void func_800221E0(void);        /* back to a new game's settings */
