@@ -60,8 +60,8 @@ typedef struct {
 /* More about it, file 7. */
 typedef struct {
     u32 users[2];     /* characters that can use it */
-    u8 pad8[2];
-    u8 heals;         /* 0: 50 HP, 1: 100, 2: 200 */
+    s16 price;        /* 0x08 */
+    u8 heals;         /* low 2 bits: 0: 50 HP, 1: 100, 2: 200; 0x20: cannot be sold */
     u8 bB;            /* 0x40: brings back HP */
     u8 value[2];      /* for filling the grid: of the first and the second one */
     u8 bE, bF;
@@ -83,7 +83,9 @@ void func_80011694(void *p);   /* start a TILE */
 void func_800116B4(void *p);   /* start a LINE_F2 */
 void func_80096178(Actor *, void *);
 extern void *D_800E6968;         /* messages of the menus, "mess" */
+extern s32 D_800E21EC;           /* number of the shop */
 extern s32 D_800E21F0;
+extern s32 D_800E21F4;
 extern s32 D_800E21F8;           /* saving is not allowed here */
 extern s32 D_800641B8, D_800641BC;   /* place in the list of files and card, for next time */
 extern s32 D_800A1204;           /* 1: a menu is starting, 2: it is over */
@@ -124,6 +126,14 @@ u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */
 extern u32 *D_8007EDFC;
 extern u32 D_8007E9E8;           /* buttons */
+typedef struct { u16 held, pressed, h4, repeat; } Pad;
+#define PAD (*(Pad *)&D_8007E9E8)
+#define PAD_OK 0x20
+#define PAD_CANCEL 0x40
+#define PAD_UP 0x1000
+#define PAD_RIGHT 0x2000
+#define PAD_DOWN 0x4000
+#define PAD_LEFT 0x8000
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
 void func_8001AA04(s32);         /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void func_800221E0(void);        /* back to a new game's settings */
@@ -174,6 +184,7 @@ void func_800DC4FC(void);
 void func_800DC5B0(void);
 s32 func_800DC63C(void);
 s32 func_800DC684(u8 *);
+s32 func_800DC738(u8 *);
 s32 func_800DCA30(s32 character);   /* in the party or waiting */
 s32 func_800DCF40(s32, s32, void *);
 s32 func_800DD534(s32 kind, s32 character, ElementUse *, Element *, s16 *list);   /* make a list of elements; how many */
@@ -228,11 +239,12 @@ void func_800DC308(void);
 void func_800DC318(void);
 void func_800DC498(s32, s32);
 void func_800DC624(void);
-/* A list of texts to turn into textures, one each frame. Only the menu's Japanese memory card
- * messages still use it, and the USA version just throws them away. */
+/* A list of texts to turn into textures, one each frame. Only the Japanese messages of the
+ * memory card and of the smith still use it, and the USA version just throws them away. */
 void func_800DC8C8(void);        /* empty it */
 void func_800DC8E8(char *sjis, s32 n);
 s32 func_800DC930(void);         /* 1: all done */
+void func_800DC9D0(void);
 s32 func_800DC950(void);         /* do one */
 s32 func_800DCA94(s32 character, s32 n);
 void func_800DCADC(s32 character, s32 n, s32 v);

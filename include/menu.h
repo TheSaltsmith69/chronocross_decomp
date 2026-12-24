@@ -125,14 +125,6 @@ typedef struct {
     Equipment *equipment;     /* 0x180 */
 } Menu;
 
-typedef struct { u16 held, pressed, h4, repeat; } Pad;
-#define PAD (*(Pad *)&D_8007E9E8)
-#define PAD_OK 0x20
-#define PAD_CANCEL 0x40
-#define PAD_UP 0x1000
-#define PAD_RIGHT 0x2000
-#define PAD_DOWN 0x4000
-#define PAD_LEFT 0x8000
 #define pressedAlone(b) ((PAD.pressed & (b)) && (PAD.held & (0xFFFF ^ (b))) == 0)
 
 extern Menu D_801F4100;

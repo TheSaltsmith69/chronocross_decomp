@@ -15,7 +15,6 @@ extern s32 D_801F31E0;            /* steps done on the way to the next line */
 extern s32 D_801F31E4;            /* page */
 extern s32 D_801F31E8, D_801F31EC, D_801F31F0, D_801F31F4;   /* the same for func_801D8044 */
 extern u8 D_801F3D34[];           /* Shift-JIS for each letter of the game */
-extern s32 D_800E21F4;
 extern const RECT D_801F23AC, D_801F23CC;
 extern const u8 D_801F23B4[], D_801F23C0[], D_801F23C4[], D_801F23C8[], D_801F24F0[], D_801F24FC[];
 extern u8 D_801F3678[][0x14], D_801F36A0[][0x14];
