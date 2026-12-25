@@ -18,10 +18,10 @@ extern s32 D_8007EE10;
 extern u8 D_801C66AC[];
 extern S3 D_801C66DC;
 void fighterDrawParts(Actor *, s32);
-void func_801C6134(Tk2 *);
+void suckInTask(Tk2 *);
 
-void func_801C5F04(Actor *arg0);
-void func_801C5F9C(Actor *k, u32 *ot);
+void vertsRipple(Actor *arg0);
+void actorDrawRippling(Actor *k, u32 *ot);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -38,7 +38,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case 0x100:
         i = 0;
         while ((ac = lookupTarget(i++)) != 0) {
-            t = taskAllocMust(0x14, func_801C6134);
+            t = taskAllocMust(0x14, suckInTask);
             t->h0 = 0;
             t->h2 = e->u[2];
             t->w10 = ac->actor;
@@ -62,7 +62,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F04(Actor *arg0)
+/* A sideways ripple through the vertices; only actorDrawRippling uses it. */
+void vertsRipple(Actor *arg0)
 {
   s32 sp10;
   s32 temp_v0;
@@ -87,7 +88,8 @@ void func_801C5F04(Actor *arg0)
   }
 }
 
-void func_801C5F9C(Actor *k, u32 *ot) {
+/* Draw a character with rippling vertices. Never used. */
+void actorDrawRippling(Actor *k, u32 *ot) {
     VECTOR v;
     SVECTOR s;
     s32 i, n;
@@ -115,7 +117,7 @@ void func_801C5F9C(Actor *k, u32 *ot) {
             }
         }
         actorGetBox(k, (SVECTOR *)((u8 *)k + 0x1E4), (SVECTOR *)((u8 *)k + 0x1EC));
-        func_801C5F04(k);
+        vertsRipple(k);
         SetRotMatrix(D_800A1274);
         SetTransMatrix(D_800A1274);
         actorDrawMeshes(k, ot);
@@ -125,7 +127,8 @@ void func_801C5F9C(Actor *k, u32 *ot) {
     }
 }
 
-void func_801C6134(Tk2 *t) {
+/* Suck a character into the point D_801C66DC, the nearest vertices first. */
+void suckInTask(Tk2 *t) {
     VECTOR b, a, v;
     SVECTOR s;
     VECTOR b2, a2;

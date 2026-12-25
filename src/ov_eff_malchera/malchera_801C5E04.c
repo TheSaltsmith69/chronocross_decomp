@@ -111,7 +111,7 @@ void modelClearFlags(Mo *, s32);
 void modelSetBlend(Mo *, s32);
 void modelSetDraw(Mo *, void *);
 void modelResetDraw(Mo *);
-void func_801C75F4(Tk *);
+void particleDrawOwn(Tk *);
 
 void chainStart(EffectMsg *eff);
 void command181(EffectMsg *a);
@@ -130,10 +130,10 @@ void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v);
 void chainDraw(Node *a, s32 *ot);
 void chainPlace(s32 arg0, MATRIX *arg1);
 void chainLaunch(s32 slot);
-s32 func_801C702C(s32 a);
+s32 chainAttack(s32 a);
 void programFrame(void);
 void programEnd(void);
-void func_801C750C(void);
+void particlesSetDrawOwn(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
  * default handler. Modes 0, 1, 0x180 and 0x181 return `ret` unset (the original returns $s1). */
@@ -229,7 +229,7 @@ void programStart(void) {
     D_801C7B68 = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);
-    func_801C750C();
+    particlesSetDrawOwn();
 }
 
 /* Set all 60 points of the chain and their speeds to 0. */
@@ -530,7 +530,8 @@ void chainLaunch(s32 slot) {
     D_801C7B8C[slot].life = (dist - 100) / 10000;
 }
 
-s32 func_801C702C(s32 a) {
+/* A chain flies at its target and holds on to it; 1 when it is there. Never used. */
+s32 chainAttack(s32 a) {
     SVECTOR v;
     u8 pad[16];
     VECTOR q;
@@ -612,7 +613,7 @@ void programEnd(void) {
     func_80029C94(D_801C7ABC);
 }
 
-void func_801C750C(void) {
+void particlesSetDrawOwn(void) {
     Resource *r = 0;
     T750C t = D_801C7A88;
     s32 i;
@@ -620,7 +621,7 @@ void func_801C750C(void) {
     u32 fp;
     for (i = 0; i < 13; i++) {
         while ((r = resourceFindNext(r, 0xA, t.t[i])) != 0) {
-            fp = (u32)func_801C75F4;
+            fp = (u32)particleDrawOwn;
             p = particleFindCommand(((ParticleGen *)resourceData(r))->script, 0x48);
             p[2] = fp;
             p[3] = fp >> 16;
@@ -628,7 +629,7 @@ void func_801C750C(void) {
     }
 }
 
-void func_801C75F4(Tk *a0) {
+void particleDrawOwn(Tk *a0) {
     Tk *s;
     MATRIX mt;
     SVECTOR r;

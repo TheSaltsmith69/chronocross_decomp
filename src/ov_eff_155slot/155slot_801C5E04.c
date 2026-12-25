@@ -20,9 +20,9 @@ extern u8 D_801C6578[];
 extern u8 D_801C65C0[];
 extern s32 D_801C65C4;
 
-void func_801C5F04(Sl *s, s32 z);
-void func_801C60E8(Sl *a0);
-void func_801C6178(Sl *t);
+void reelStep(Sl *s, s32 z);
+void reelSpinTask(Sl *a0);
+void reelStopTask(Sl *t);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -61,7 +61,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5F04(Sl *s, s32 z) {
+/* Turn a reel by one line: scroll its picture and copy the next line of the symbol in. */
+void reelStep(Sl *s, s32 z) {
     DR_MOVE *nw;
     s16 y;
     s32 unused[2];
@@ -91,7 +92,8 @@ void func_801C5F04(Sl *s, s32 z) {
     s->x2++;
 }
 
-void func_801C60E8(Sl *a0) {
+/* A reel that spins at full speed. */
+void reelSpinTask(Sl *a0) {
     s32 k;
     u32 v = a0->x8;
     u16 o = v >> 16;
@@ -99,12 +101,12 @@ void func_801C60E8(Sl *a0) {
     v += a0->x4 * D_1F800010;
     a0->x8 = v;
     for (k = 0; o != (u32)a0->x8 >> 16; o++, k++) {
-        func_801C5F04(a0, k);
+        reelStep(a0, k);
     }
 }
 
 /* Slot reel: slow down, step the symbols and stop on one. */
-void func_801C6178(Sl *t) {
+void reelStopTask(Sl *t) {
     u16 i;
     u32 n;
 
@@ -117,7 +119,7 @@ void func_801C6178(Sl *t) {
     t->x8 += t->x4 * D_1F800010;
     n = 0;
     while (i != ((u32)t->x8 >> 16)) {
-        func_801C5F04(t, n);
+        reelStep(t, n);
         i++;
         n++;
     }
@@ -134,7 +136,7 @@ void programStart(void) {
     semaphoreUp();
     timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
-        p = taskAllocMust(0x1C, func_801C60E8);
+        p = taskAllocMust(0x1C, reelSpinTask);
         p->x2 = 0;
         p->x0 = 0;
         p->wC = (u8 *)D_801C656C[i];
@@ -145,7 +147,7 @@ void programStart(void) {
         p->x8 = 0;
         p->r.h = 0xC0;
         p->x4 = D_801C64E4;
-        func_801C60E8(p);
+        reelSpinTask(p);
     }
 }
 
@@ -156,9 +158,9 @@ void programFrame(void) {
     }
     p = 0;
     if (D_801C65C4 < 3 && (D_8007E9EA & 0x20)) {
-        while ((p = taskFindNext(p, func_801C60E8)) != 0) {
+        while ((p = taskFindNext(p, reelSpinTask)) != 0) {
             if (p->x10 == D_801C65C4) {
-                taskSetFunc(p, func_801C6178);
+                taskSetFunc(p, reelStopTask);
                 D_801C65C4++;
             }
         }
@@ -173,8 +175,8 @@ void programEnd(void) {
     s16 temp_s0;
 
     func_80029C94(D_801C6578);
-    taskEndAllOf(func_801C60E8);
-    taskEndAllOf(func_801C6178);
+    taskEndAllOf(reelSpinTask);
+    taskEndAllOf(reelStopTask);
     temp_s0 = *(u8 *)(D_801C65C0) | (*((u8 *)(D_801C65C0) + 1) * 8) | (*((u8 *)(D_801C65C0) + 2) << 6);
     lookupCaster(0)->h2A = temp_s0;
 }

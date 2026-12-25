@@ -106,10 +106,10 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Mesh_cent *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C7188(Ob *p);
-void func_801C7388(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
-void func_801C747C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3);
-void func_801C7498(s32 arg0, s32 arg1, VECTOR *arg2);
+void groundPieceTask(Ob *p);
+void groundPieceStart(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
+void groundCellAt(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3);
+void groundCellPos(s32 arg0, s32 arg1, VECTOR *arg2);
 void command100(EffectMsg *e);
 void programFrame(void);
 void programEnd(void);
@@ -450,7 +450,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void func_801C7188(Ob *p) {
+void groundPieceTask(Ob *p) {
     SVECTOR r;
     VECTOR v;
     SVECTOR a, b;
@@ -492,8 +492,8 @@ void func_801C7188(Ob *p) {
     }
 }
 
-void func_801C7388(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
-    Tk *t = taskAlloc(0x4C, func_801C7188);
+void groundPieceStart(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
+    Tk *t = taskAlloc(0x4C, groundPieceTask);
 
     if (t != 0) {
         t->h0 = 0;
@@ -515,12 +515,14 @@ void func_801C7388(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32
     }
 }
 
-void func_801C747C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
+/* Which piece of the ground is at this place? */
+void groundCellAt(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     *arg2 = (s32) (arg0 + 0x1400) >> 9;
     *arg3 = (s32) (arg1 + 0x1400) >> 8;
 }
 
-void func_801C7498(s32 arg0, s32 arg1, VECTOR *arg2) {
+/* The place of a piece of the ground. */
+void groundCellPos(s32 arg0, s32 arg1, VECTOR *arg2) {
     arg2->vx = (s32) ((arg0 << 9) - 0x1200);
     arg2->vz = (s32) ((arg1 << 8) - 0x1500);
 }
@@ -534,10 +536,10 @@ void command100(EffectMsg *e) {
 
     memset(&b, 0, 16);
     D_801C7B84 = lookupTarget(0);
-    func_801C747C(D_801C7B84->actor->pos.vx >> 12, D_801C7B84->actor->pos.vz >> 12, &x0, &y0);
+    groundCellAt(D_801C7B84->actor->pos.vx >> 12, D_801C7B84->actor->pos.vz >> 12, &x0, &y0);
     D_801C7B84 = lookupCaster(0);
     actorGetPointPos(D_801C7B84->actor, 8, &c);
-    func_801C747C(c.vx, c.vz, &x1, &y1);
+    groundCellAt(c.vx, c.vz, &x1, &y1);
     D_801C7B40 = 0;
     D_801C7D48 = e->h[2];
     d = x0 - x1;
@@ -557,11 +559,11 @@ void command100(EffectMsg *e) {
         if (k != 0) {
             D_801C7D28 = resourceData(k);
             D_801C7D28->h26 = 0x50;
-            func_801C7498(x, z >> 12, &b);
+            groundCellPos(x, z >> 12, &b);
             groundPaintModel(D_801C7D28, D_801C7B88, 2, b.vx, b.vz);
             b.vx <<= 4;
             b.vz <<= 4;
-            func_801C7388(0, (s32)D_801C7D28, &a, &b, i * 4, D_801C7D48, 0, i);
+            groundPieceStart(0, (s32)D_801C7D28, &a, &b, i * 4, D_801C7D48, 0, i);
         }
         x += dir;
         z += st;

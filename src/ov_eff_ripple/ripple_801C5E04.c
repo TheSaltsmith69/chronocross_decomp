@@ -36,18 +36,18 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C71D4(Model *pa, Model *pb);
+void modelCopyPrims(Model *pa, Model *pb);
 void command182(s32 arg);
-void func_801C74CC(void);
+void rippleCenterSet(void);
 void programStart(void);
 void command180(void *arg);
 void command181(s32 arg);
 void programFrame(void);
 void programEnd(void);
-void func_801C82EC(void);
-void func_801C8474(u32 *ot);
-void func_801C8528(u32 *ot);
-void func_801C854C(s32 a, u32 *ot);
+void rippleStep(void);
+void pictureKeep(u32 *ot);
+void rippleDraw(u32 *ot);
+void rippleDrawGrid(s32 a, u32 *ot);
 
 /* Effect entry: modes 0/1 and 0x180-0x182 run hooks, 2 runs a hook then the default handler,
  * others go to the default handler. The hook modes return `ret` unset (the original
@@ -403,7 +403,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void func_801C71D4(Model *pa, Model *pb) {
+void modelCopyPrims(Model *pa, Model *pb) {
     s32 unused[2];
     s32 *a = pa->prims;
     s32 *b = pb->prims;
@@ -480,7 +480,7 @@ D_801C8AB8.vy = 0xB00;
 
 const s32 jtbl_801C8934_pad = 0;
 
-void func_801C74CC(void) {
+void rippleCenterSet(void) {
     BattleChar *p = lookupCaster(0);
     s32 a;
     D_801C8A30 = p;
@@ -527,19 +527,19 @@ void programStart(void) {
         D_801C8A3C = resourceFind(0xE, 0x316E6168); /* "han1" */
         if (D_801C8A3C != 0) {
             t = resourceData(D_801C8A3C);
-            func_801C71D4(D_801C8A38, t);
+            modelCopyPrims(D_801C8A38, t);
             D_801C8B88[0] = t;
         }
         D_801C8A3C = resourceFind(0xE, 0x673268); /* "h2g" */
         if (D_801C8A3C != 0) {
             t = resourceData(D_801C8A3C);
-            func_801C71D4(D_801C8A38, t);
+            modelCopyPrims(D_801C8A38, t);
             D_801C8B88[1] = t;
         }
         D_801C8A3C = resourceFind(0xE, 0x303067); /* "g00" */
         if (D_801C8A3C != 0) {
             t = resourceData(D_801C8A3C);
-            func_801C71D4(D_801C8A38, t);
+            modelCopyPrims(D_801C8A38, t);
             D_801C8B88[2] = t;
         }
     }
@@ -558,7 +558,7 @@ void programStart(void) {
     D_801C89E8 = 0;
     D_801C89F0 = 0;
     D_801C8B98 = 0;
-    func_801C74CC();
+    rippleCenterSet();
     func_80029C68(D_801C8988);
     effectScriptStart();
 }
@@ -793,7 +793,7 @@ void programFrame(void) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     groundDrawWithHole(D_801C8A34, D_8007EE0C, D_801C8A40);
-    func_801C82EC();
+    rippleStep();
 }
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8968);
@@ -862,7 +862,7 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8AD8);
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B88);
 
 /* One step of the water ripple simulation. */
-void func_801C82EC(void) {
+void rippleStep(void) {
     s32 x, y, v;
     s32 w;
     s32 *p;
@@ -889,12 +889,12 @@ D_801C8BB8[D_801C8A00][y][x] = v;
                 D_801C8A00 = 1;
             }
         }
-        func_801C8528(D_8007EE0C + 0x6E);
-        func_801C8474(D_8007EE0C + 0x69);
+        rippleDraw(D_8007EE0C + 0x6E);
+        pictureKeep(D_8007EE0C + 0x69);
     }
 }
 
-void func_801C8474(u32 *ot) {
+void pictureKeep(u32 *ot) {
     RECT r;
     DISPENV env;
     DR_MOVE *p;
@@ -926,11 +926,11 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8B9C);
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8BB8);
 
 /* The first argument is never set: the original passes whatever is in v0. */
-void func_801C8528(u32 *ot) {
+void rippleDraw(u32 *ot) {
     s32 unused[2];
     s32 u;
 
-    func_801C854C(u, ot);
+    rippleDrawGrid(u, ot);
 }
 
 s32 D_801CADC0 RODATA = 0;
@@ -940,7 +940,7 @@ s32 D_801CADC8[14] RODATA = {0};
 
 /* Draws the water: the screen copy (at 0x1C0, 0x100 in VRAM) as 32x32 tiles of 10x7 pixels. Each corner
  * is moved in depth and shaded by its height in the ripple grid. */
-void func_801C854C(s32 a, u32 *ot) {
+void rippleDrawGrid(s32 a, u32 *ot) {
     SVECTOR v[4];
     MATRIX m = D_801C8968;
     POLY_GT4 *p;
@@ -1012,5 +1012,5 @@ void func_801C854C(s32 a, u32 *ot) {
             AddPrim(ot + 4, p);
         }
     }
-    func_801C8474(ot + 7);
+    pictureKeep(ot + 7);
 }

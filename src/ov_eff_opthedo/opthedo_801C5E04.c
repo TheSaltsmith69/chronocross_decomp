@@ -16,7 +16,7 @@ typedef struct {
 extern Gl *D_8006AEE8;
 extern u8 D_801C631C[];
 
-void func_801C5F8C(Ev *e);
+void stepOutTask(Ev *e);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -35,7 +35,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         ac = lookupTarget(D_8006AEE8->h1A);
         if (ac != 0) {
             m = ac->actor;
-            t = taskAllocMust(0xC, func_801C5F8C);
+            t = taskAllocMust(0xC, stepOutTask);
             t->h0 = 0;
             t->h2 = a->u[2];
             t->w4 = ac;
@@ -74,7 +74,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F8C(Ev *e) {
+/* A character steps forward out of the dark. */
+void stepOutTask(Ev *e) {
     SVECTOR v;
     MATRIX m;
     Actor *o = e->w4->actor;

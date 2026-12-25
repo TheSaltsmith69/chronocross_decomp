@@ -70,7 +70,7 @@ void resourceMake(Ch *);
 
 void chainStart(EffectMsg *eff);
 void command181(EffectMsg *e);
-void func_801C6254(Hn *p);
+void actorLoadTask(Hn *p);
 void programStart(void);
 void chainClear(u8 *arg0);
 s32 chainLengthPrev(Pt *nodes, s32 n);
@@ -196,7 +196,7 @@ void command181(EffectMsg *e)
   }
 }
 
-void func_801C6254(Hn *p) {
+void actorLoadTask(Hn *p) {
     Ch *q;
     Actor *m;
     BattleChar *o;
@@ -268,8 +268,8 @@ void programStart(void) {
     Hn *t;
     s32 n, i;
 
-    taskEndAllOf(func_801C6254);
-    t = taskAllocMust(0xC, func_801C6254);
+    taskEndAllOf(actorLoadTask);
+    t = taskAllocMust(0xC, actorLoadTask);
     t->w4 = 0;
     t->w0 = *(s16 *)((u8 *)((BattleChar *(*)())lookupAction)() + 0x2) * 3;
     fileSetDirectory(0xE);

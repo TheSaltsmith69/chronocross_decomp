@@ -86,12 +86,12 @@ extern s32 *D_801C7E50;
 void command180(EffectMsg *a0);
 void command181(EffectMsg *a0);
 void programStart(void);
-void func_801C6128(s32 x, s32 y, u16 id);
+void tileCopy(s32 x, s32 y, u16 id);
 void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *arg0, CVECTOR *arg1);
-void func_801C646C(s8 *ox, s8 *oy, SVECTOR *in);
-void func_801C64F8(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi);
+void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in);
+void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi);
 void actorDrawShaded(Actor *arg0, u32 *arg1);
 void drawParts(Actor *obj, u32 *arg1);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
@@ -188,7 +188,8 @@ void programStart(void) {
     scriptStart(q->actor, 0x80, q->b1A);
 }
 
-void func_801C6128(s32 x, s32 y, u16 id) { RECT r; DR_MOVE *p; s32 u, v; v = (id / 16) * 8; u = (id % 16) * 4; r.y = v + y; r.x = u + x; r.w = 4; r.h = 8; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, u | 0x2C0, v + 0x100); AddPrim(D_8007EE0C + 10, p); }
+/* Copy tile `id` (4x8) of a picture. */
+void tileCopy(s32 x, s32 y, u16 id) { RECT r; DR_MOVE *p; s32 u, v; v = (id / 16) * 8; u = (id % 16) * 4; r.y = v + y; r.x = u + x; r.w = 4; r.h = 8; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, u | 0x2C0, v + 0x100); AddPrim(D_8007EE0C + 10, p); }
 
 void programFrame(void) {
     M8 m = D_801C7B6C;
@@ -217,7 +218,7 @@ void programFrame(void) {
         }
         for (i = 0; i < D_1F800010; i++) {
             if (D_801C7BEC < 0x100) {
-                func_801C6128(0x280, 0x100, D_801C7C48[D_801C7BEC]);
+                tileCopy(0x280, 0x100, D_801C7C48[D_801C7BEC]);
                 D_801C7BEC++;
             }
         }
@@ -255,9 +256,10 @@ void vertexColor(SVECTOR *arg0, CVECTOR *arg1)
   arg1->b = var_a2;
 }
 
-void func_801C646C(s8 *ox, s8 *oy, SVECTOR *in) { SVECTOR v; v.vx = in->vx; v.vy = in->vy; v.vz = in->vz; *ox = (v.vz - D_801C7C18.vz) * 127 / D_801C7C28.vz; *oy = (v.vy - D_801C7C18.vy) * 127 / D_801C7C28.vy; }
+void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in) { SVECTOR v; v.vx = in->vx; v.vy = in->vy; v.vz = in->vz; *ox = (v.vz - D_801C7C18.vz) * 127 / D_801C7C28.vz; *oy = (v.vy - D_801C7C18.vy) * 127 / D_801C7C28.vy; }
 
-void func_801C64F8(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
+/* The box around all vertices. */
+void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
     s32 *p = (*o)->w4;
     s32 n = *p++;
     s32 c, k;
@@ -335,7 +337,7 @@ void actorDrawShaded(Actor *arg0, u32 *arg1) {
     shadowDraw(arg0, arg1);
     temp_s1 = D_800A123C;
     actorSkin(arg0, temp_s1, D_800A1240);
-    func_801C64F8((Oj **)arg0, temp_s1, (SVECTOR *)(s32) &*(s32 *)&D_801C7C18, (SVECTOR *)(s32) &D_801C7C20);
+    vertsBox((Oj **)arg0, temp_s1, (SVECTOR *)(s32) &*(s32 *)&D_801C7C18, (SVECTOR *)(s32) &D_801C7C20);
     D_801C7C28.vx = (s16) (*(u16 *)(u8 *)(&D_801C7C20) - (u16)D_801C7C18.vx);
     D_801C7C28.vy = (s16) (*(u16 *)((u8 *)(&D_801C7C20) + 2) - (u16)D_801C7C18.vy);
     D_801C7C28.vz = (s16) (*(u16 *)((u8 *)(&D_801C7C20) + 4) - (u16)D_801C7C18.vz);
@@ -545,9 +547,9 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C7C08 + (s16)D_801C7E4C) << 16);
     *(u16 *)&p->uv2 = uv2;
     if (D_801C7E48.cd & 0x60) {
-        func_801C646C((s8 *)&p->uv0.u, (s8 *)&p->uv0.v, a);
-        func_801C646C((s8 *)&p->uv1.u, (s8 *)&p->uv1.v, b);
-        func_801C646C((s8 *)&p->uv2.u, (s8 *)&p->uv2.v, c);
+        vertexToUv((s8 *)&p->uv0.u, (s8 *)&p->uv0.v, a);
+        vertexToUv((s8 *)&p->uv1.u, (s8 *)&p->uv1.v, b);
+        vertexToUv((s8 *)&p->uv2.u, (s8 *)&p->uv2.v, c);
         if (!(D_801C7E48.cd & 0x80)) {
             p->uv1.c = ((D_801C7E48.cd & 0xC) << 3) | 0x9B;
             p->uv0.c = 0x3B90;
@@ -732,10 +734,10 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     *(u16 *)&p->uv2 = uv2;
     *(u16 *)&p->uv3 = uv2 >> 16;
     if (D_801C7E48.cd & 0x60) {
-        func_801C646C((s8 *)&p->uv0.u, (s8 *)&p->uv0.v, a);
-        func_801C646C((s8 *)&p->uv1.u, (s8 *)&p->uv1.v, b);
-        func_801C646C((s8 *)&p->uv2.u, (s8 *)&p->uv2.v, c);
-        func_801C646C((s8 *)&p->uv3.u, (s8 *)&p->uv3.v, d);
+        vertexToUv((s8 *)&p->uv0.u, (s8 *)&p->uv0.v, a);
+        vertexToUv((s8 *)&p->uv1.u, (s8 *)&p->uv1.v, b);
+        vertexToUv((s8 *)&p->uv2.u, (s8 *)&p->uv2.v, c);
+        vertexToUv((s8 *)&p->uv3.u, (s8 *)&p->uv3.v, d);
         if (!(D_801C7E48.cd & 0x80)) {
             p->uv1.c = ((D_801C7E48.cd & 0xC) << 3) | 0x9B;
             p->uv0.c = 0x3B90;

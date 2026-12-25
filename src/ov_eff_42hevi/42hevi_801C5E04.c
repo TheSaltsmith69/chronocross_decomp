@@ -120,13 +120,13 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
-void func_801C7180(Ob *o);
-void func_801C734C(u8 *arg0);
+void particleCrushTarget(Ob *o);
+void particleCopyColor(u8 *arg0);
 void programStart(void);
 void programFrame(void);
-void func_801C7738(s32 arg0, u8 *arg1);
-void func_801C7780(Ev *e);
-void func_801C79FC(Tk *t);
+void screenNegativeWipe(s32 arg0, u8 *arg1);
+void screenNegativeWipeTask(Ev *e);
+void riseAgainTask(Tk *t);
 void programEnd(void);
 
 s32 programMain(s32 msg, EffectMsg *a) {
@@ -146,7 +146,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
     case 0x103:
         i = 0;
         while ((o = lookupTarget(i++)) != 0) {
-            t = taskAllocMust(0x14, func_801C79FC);
+            t = taskAllocMust(0x14, riseAgainTask);
             t->h0 = 0;
             t->h2 = m->u[2];
             t->w10 = o;
@@ -157,7 +157,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
             t->h8 = q->pos.vx >> 12;
             t->hA = q->pos.vy >> 12;
             t->hC = q->pos.vz >> 12;
-            func_801C79FC(t);
+            riseAgainTask(t);
         }
         break;
     case 0x102:
@@ -491,7 +491,8 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_801C7180(Ob *o) {
+/* The particle presses its target flat, and dents the ground around it. */
+void particleCrushTarget(Ob *o) {
     u8 buf[0x20];
     SVECTOR v;
     VECTOR a, b;
@@ -536,7 +537,7 @@ void func_801C7180(Ob *o) {
     }
 }
 
-void func_801C734C(u8 *arg0) {
+void particleCopyColor(u8 *arg0) {
     func_80043B30((Particle *)arg0);
     *(u16 *)(arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x68);
     *(u16 *)(arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x6A);
@@ -556,9 +557,9 @@ void programStart(void) {
     D_801C7DE8 = resourceData(resourceFind(0xE, 0x32727573));
     D_801C7DE0 = resourceData(resourceFind(0x13, 0));
     D_801C7DE0->h12 |= 1;
-    taskSetFunc(genMakeParticle(resourceData(resourceFind(0xA, 0x616B7579))), func_801C734C);
+    taskSetFunc(genMakeParticle(resourceData(resourceFind(0xA, 0x616B7579))), particleCopyColor);
     D_801C7DFC = genNextParticle(0, resourceFind(0xA, 0x676E6972));
-    f = (u32)func_801C7180;
+    f = (u32)particleCrushTarget;
     o = particleFindCommand((u8 *)((Tg *)resourceData(resourceFind(0xA, 0x656C6F68)))->w14, 0x48);
     if (o != 0) {
         o->h4 = f;
@@ -631,15 +632,17 @@ void programFrame(void) {
     }
 }
 
-void func_801C7738(s32 arg0, u8 *arg1) {
+/* Never used: starts screenNegativeWipeTask. */
+void screenNegativeWipe(s32 arg0, u8 *arg1) {
     Ev *temp_v0;
 
-    temp_v0 = taskAllocMust(4, func_801C7780);
+    temp_v0 = taskAllocMust(4, screenNegativeWipeTask);
     temp_v0->h0 = (u16) *(u16 *)(arg1 + 4);
     temp_v0->h2 = (u16) *(u16 *)(arg1 + 4);
 }
 
-void func_801C7780(Ev *e) {
+/* As screenNegativeTask, but the negative grows down from the top of the screen. */
+void screenNegativeWipeTask(Ev *e) {
     DISPENV d;
     RECT r;
     u32 *ot = D_8007EE0C;
@@ -719,7 +722,8 @@ void func_801C7780(Ev *e) {
     }
 }
 
-void func_801C79FC(Tk *t) {
+/* The target gets its height and place back; the dents in the ground go away. */
+void riseAgainTask(Tk *t) {
     SVECTOR u, v;
     s32 unused[8];
     Actor *k;
@@ -774,7 +778,7 @@ void programEnd(void) {
 
     func_80029C94(D_801C7D68);
     D_801C7DE0->h12 &= 0xFFFE;
-    taskEndAllOf(func_801C734C);
+    taskEndAllOf(particleCopyColor);
     charPlace(&a, 3, 0);
     charPlace(&b, 4, 0);
     s.vx = 0;

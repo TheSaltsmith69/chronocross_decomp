@@ -77,14 +77,14 @@ extern s32 D_801C8010;
 extern s32 D_801C8014;
 extern s32 D_801C8018;
 
-void func_801C64B4(s16 *a0);
+void particleMixTask(s16 *a0);
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void func_801C7548(Particle *arg0);
+void particleCopyColor(Particle *arg0);
 void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
 void programStart(void);
 void returnTask(Wk *wk);
@@ -163,7 +163,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         if (D_801C7F10 != 0) {
             D_801C7F10 = 0;
         }
-        taskEndAllOf(func_801C7548);
+        taskEndAllOf(particleCopyColor);
         if (D_801C7FF4 != 0) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
@@ -181,7 +181,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 
             genKill(e);
             t = genMakeParticle(resourceData(e));
-            taskSetFunc(t, func_801C7548);
+            taskSetFunc(t, particleCopyColor);
             D_801C7FF4 = t;
             D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
         }
@@ -193,7 +193,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         groundPaintByName(0x72616E61, 0, 0);
         break;
     case 0x103: {
-        Wk *w = taskAllocMust(4, func_801C64B4);
+        Wk *w = taskAllocMust(4, particleMixTask);
         w->t = 0;
         w->dur = a->h[2];
         break;
@@ -209,7 +209,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             D_801C7F10 = 0;
             m->h12 &= 0xFFFE;
         }
-        taskEndAllOf(func_801C7548);
+        taskEndAllOf(particleCopyColor);
         if (D_801C7FF4 != 0) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
@@ -265,7 +265,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C64B4(s16 *a0) {
+void particleMixTask(s16 *a0) {
     s32 s;
     if (a0[1] != 0) {
         s = (a0[0] << 12) / a0[1];
@@ -547,7 +547,7 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-void func_801C7548(Particle *arg0) {
+void particleCopyColor(Particle *arg0) {
     if (!(particleIsLastFrame(arg0) & 0xFF)) {
         func_80043B30(arg0);
         *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x68);
@@ -607,7 +607,7 @@ void programStart(void) {
         e = (s32)resourceFind(0xA, 0x616B7579);
         genKill((Resource *)e);
         e = (s32)genMakeParticle(resourceData((Resource *)e));
-        taskSetFunc((void *)e, func_801C7548);
+        taskSetFunc((void *)e, particleCopyColor);
         D_801C7FF4 = (Tk *)e;
     }
     D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
@@ -708,6 +708,6 @@ void programEnd(void) {
     if (D_801C7F10 != NULL) {
         D_801C7F10->h12 = (u16) (D_801C7F10->h12 & 0xFFFE);
     }
-    taskEndAllOf(func_801C7548);
+    taskEndAllOf(particleCopyColor);
     D_8006B43E = 1;
 }

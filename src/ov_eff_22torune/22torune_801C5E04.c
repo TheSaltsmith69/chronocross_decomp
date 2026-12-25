@@ -74,7 +74,7 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-BattleChar *func_801C7254(s32 a0);
+BattleChar *targetOrFirst(s32 a0);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -460,7 +460,8 @@ void programEnd(void) {
     func_80029C94(D_801C72C0);
 }
 
-BattleChar *func_801C7254(s32 a0) {
+/* Target n - 13 (as charPlace counts them), or the first one. Never used. */
+BattleChar *targetOrFirst(s32 a0) {
     BattleChar *r;
     if (a0 != 13) {
         if (a0 >= 14) {

@@ -21,13 +21,13 @@ typedef struct {
 extern u8 D_801C6398[];
 extern BattleChar *D_801C63D8;
 
-void func_801C5EB4(S5EB4 *a0);
+void lensGlareTask(S5EB4 *a0);
 void command180(EffectMsg *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 static __inline__ void *al_h60C0(s32 n);
-void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
+void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
@@ -55,12 +55,13 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EB4(S5EB4 *a0) {
+/* A lens reflection ("renz") that moves across the screen. */
+void lensGlareTask(S5EB4 *a0) {
     Resource *r;
     a0->x8 += D_1F800010;
     r = resourceFind(0x15, 0x7A6E6572);
     if (r != 0) {
-        func_801C60C0(resourceData(r), a0->x0, a0->x2, D_8007EE0C, a0->x10);
+        lensGlareDraw(resourceData(r), a0->x0, a0->x2, D_8007EE0C, a0->x10);
     }
     a0->x0 += a0->x4 * (u16)D_1F800010;
     a0->x2 += a0->x6 * (u16)D_1F800010;
@@ -72,7 +73,7 @@ void func_801C5EB4(S5EB4 *a0) {
 void command180(EffectMsg *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = taskAlloc(0x14, func_801C5EB4);
+    temp_v0 = taskAlloc(0x14, lensGlareTask);
     if (temp_v0 != NULL) {
         *(s32 *)(temp_v0 + 8) = 0;
         *(u16 *)temp_v0 = (u16) arg0->u[4];
@@ -113,7 +114,9 @@ static __inline__ void *al_h60C0(s32 n) {
     return r;
 }
 
-void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
+/* Draw the reflections in a line through the middle of the screen, and brighten the screen the more the closer the
+ * light is to the middle. */
+void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
     s32 n = e->h2;
     s32 dx, dy, sx, sy, i;
 

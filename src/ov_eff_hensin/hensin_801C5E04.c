@@ -145,7 +145,7 @@ extern s32 D_801CBB90;
 extern s32 D_801CBB94;
 extern Mp D_801CBB98;
 extern Bf *D_801CBB9C;
-void func_801CAEE0(s32);
+void newFormLoad(s32);
 void programFrame(void);
 
 void halfMatrixSet(s32 n, MATRIX *src);
@@ -168,12 +168,12 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
 void sparkTask(Spark *sp);
 s32 sparkMake(void);
-void func_801CB128(void);
+void newFormFree(void);
 void command180(EffectMsg *arg);
 void command181(EffectMsg *arg);
 void command182();
 void command183();
-void func_801CB21C(Hn *p);
+void newFormLoadTask(Hn *p);
 void programStart(void);
 void programEnd(void);
 
@@ -1363,7 +1363,8 @@ s32 sparkMake(void) {
     }
 }
 
-void func_801CAEE0(s32 n)
+/* Load the new form at once. Never used, newFormLoadTask does it in the background. */
+void newFormLoad(s32 n)
 {
   Actor **new_var;
   s32 v[4];
@@ -1407,7 +1408,7 @@ void func_801CAEE0(s32 n)
   D_801CBB94 = -v[1];
 }
 
-void func_801CB128(void) {
+void newFormFree(void) {
     if (D_801CBA24 != 0) {
         actorFree(D_801CBB98.q);
         memFree(D_801CBB9C);
@@ -1440,13 +1441,13 @@ void command182() {
 }
 
 void command183() {
-    func_801CB128();
+    newFormFree();
     actorClearFlags((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
     fighterReplaceLoad();
     D_801CBA14 = 0;
 }
 
-void func_801CB21C(Hn *p) {
+void newFormLoadTask(Hn *p) {
     VECTOR v;
     s32 n;
     Actor **nv;
@@ -1511,8 +1512,8 @@ void programStart(void) {
     actorWorldMatrices(D_801CBB5C[0]);
     actorGetPointPos(D_801CBB5C[0], 0xE, &v);
     D_801CBB90 = -v.vy;
-    taskEndAllOf(func_801CB21C);
-    t = taskAllocMust(0xC, func_801CB21C);
+    taskEndAllOf(newFormLoadTask);
+    t = taskAllocMust(0xC, newFormLoadTask);
     t->w4 = 0;
     t->w0 = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
     fileSetDirectory(0xE);

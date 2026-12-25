@@ -145,8 +145,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void programStart(void);
-void func_801C6FC8(Ob *p);
-void func_801C7160(Particle *a0);
+void particleHitGround(Ob *p);
+void particlePushGround(Particle *a0);
 void programFrame(void);
 void programEnd(void);
 void wavyGroundDraw(Obj *obj, u32 *arg1);
@@ -469,7 +469,8 @@ void programStart(void) {
     D_801C8578 = 0;
 }
 
-void func_801C6FC8(Ob *p) {
+/* The particle, and a big wave in the ground when it lands. */
+void particleHitGround(Ob *p) {
     Ob *q = p;
     SVECTOR v;
     Resource *e;
@@ -517,7 +518,8 @@ void func_801C6FC8(Ob *p) {
     func_80043B30((Particle *)p);
 }
 
-void func_801C7160(Particle *a0) {
+/* The particle, and a small wave in the ground below it. */
+void particlePushGround(Particle *a0) {
     s32 x, z;
     if (((s16 *)a0)[3] >= -0x15D) {
         x = (((s16 *)a0)[1] + 0x1400) >> 9;
@@ -537,11 +539,11 @@ void programFrame(void) {
     D_801C8570 += D_1F800010;
     D_801C85A8 = resourceFind(0xA, 0x32);
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
-        taskSetFunc(r, func_801C6FC8);
+        taskSetFunc(r, particleHitGround);
     }
     D_801C85A8 = resourceFind(0xA, 0x33);
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
-        taskSetFunc(r, func_801C7160);
+        taskSetFunc(r, particlePushGround);
     }
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);

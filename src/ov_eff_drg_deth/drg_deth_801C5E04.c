@@ -119,8 +119,8 @@ void command180(EffectMsg *arg);
 void command181();
 void command182();
 void command183(EffectMsg *a0);
-void func_801C5FC0(void);
-void func_801C6120(void);
+void holesMove(void);
+void holesClear(void);
 void workClear(void);
 void programStart(void);
 void programFrame(void);
@@ -205,7 +205,8 @@ void command183(EffectMsg *a0) {
     }
 }
 
-void func_801C5FC0(void) {
+/* Move the holes in the model from one bone to the next. */
+void holesMove(void) {
     VECTOR a, b, d;
     s32 i;
     Actor *k;
@@ -232,7 +233,7 @@ void func_801C5FC0(void) {
     }
 }
 
-void func_801C6120(void)
+void holesClear(void)
 {
   s32 var_v1;
   u8 *var_v0;
@@ -266,7 +267,7 @@ void programStart(void) {
     D_801C8010 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
     workClear();
-    func_801C6120();
+    holesClear();
     D_801C888C = 0;
     func_80029C68(D_801C7F78);
     effectScriptStart();
@@ -278,7 +279,7 @@ void programFrame(void) {
     s32 i;
     s32 pad[2];
     D_801C7FF0 += D_1F800010;
-    func_801C5FC0();
+    holesMove();
     p = lookupCaster(0);
     q = p->actor;
     D_801C8010 = p;

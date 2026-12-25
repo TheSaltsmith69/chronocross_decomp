@@ -2,7 +2,7 @@
 
 extern u8 D_801C5FD8[];
 
-void func_801C5E9C(Particle *m);
+void particleFlyBack(Particle *m);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -30,7 +30,8 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
-void func_801C5E9C(Particle *m) {
+/* A particle that flies against its speed. */
+void particleFlyBack(Particle *m) {
     s32 a = (m->vx << D_1F800000) * D_1F800010;
     s32 b = (m->vy << D_1F800000) * D_1F800010;
     s32 c = (m->vz << D_1F800000) * D_1F800010;
@@ -46,7 +47,7 @@ void programStart(void) {
     u16 *r;
     func_80029C68(D_801C5FD8);
     effectScriptStart();
-    fp = (u32)func_801C5E9C;
+    fp = (u32)particleFlyBack;
     r = particleFindCommand(((ParticleGen *)resourceData(resourceFind(0xA, 0x31)))->script, 0x48);
     if (r != 0) {
         r[2] = fp;

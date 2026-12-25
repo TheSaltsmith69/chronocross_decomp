@@ -9,8 +9,8 @@ typedef struct {
 
 extern u8 D_801C637C[];
 
-void func_801C6028(Tk *t);
-void func_801C6190(Tk *t);
+void squeezeOutTask(Tk *t);
+void squeezeInTask(Tk *t);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -37,7 +37,7 @@ s32 programMain(s32 m, EffectMsg *e) {
             if (c == 0) {
                 break;
             }
-            t = taskAllocMust(0x18, func_801C6190);
+            t = taskAllocMust(0x18, squeezeInTask);
             t->h0 = 0;
             t->h2 = ev->u[2];
             t->w14 = c;
@@ -49,7 +49,7 @@ s32 programMain(s32 m, EffectMsg *e) {
             t->a.vy = m->pos.vy >> 12;
             t->a.vz = m->pos.vz >> 12;
             actorStartMotion(m, 8, 0x20);
-            func_801C6190(t);
+            squeezeInTask(t);
         }
         }
         break;
@@ -63,7 +63,7 @@ s32 programMain(s32 m, EffectMsg *e) {
             if (c == 0) {
                 break;
             }
-            t = taskAllocMust(0x18, func_801C6028);
+            t = taskAllocMust(0x18, squeezeOutTask);
             t->h0 = 0;
             t->h2 = ev->u[2];
             t->w14 = c;
@@ -74,7 +74,7 @@ s32 programMain(s32 m, EffectMsg *e) {
             t->a.vx = m->pos.vx >> 12;
             t->a.vy = m->pos.vy >> 12;
             t->a.vz = m->pos.vz >> 12;
-            func_801C6028(t);
+            squeezeOutTask(t);
         }
         }
         break;
@@ -95,7 +95,8 @@ s32 programMain(s32 m, EffectMsg *e) {
     return r;
 }
 
-void func_801C6028(Tk *t) {
+/* The way back: from the middle to its place, back to its width. */
+void squeezeOutTask(Tk *t) {
     SVECTOR r;
     Actor *k = t->w14->actor;
     s32 s;
@@ -120,7 +121,8 @@ void func_801C6028(Tk *t) {
     k->pos.vz = r.vz << 12;
 }
 
-void func_801C6190(Tk *t) {
+/* Pull a character to the middle while it gets thinner, down to nothing. */
+void squeezeInTask(Tk *t) {
     SVECTOR r;
     Actor *k = t->w14->actor;
     SVECTOR *a = &t->a;

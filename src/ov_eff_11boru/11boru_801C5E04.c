@@ -87,7 +87,7 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Mesh_cent *mesh, VECTOR *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C7178(void);
+void groundPiecesMake(void);
 void programFrame(void);
 void programEnd(void);
 
@@ -424,7 +424,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void func_801C7178(void) {
+void groundPiecesMake(void) {
     Resource *e;
     s32 i;
 
@@ -538,7 +538,7 @@ void programStart(void) {
         D_801C88B8.vx = 0;
         D_801C88B8.vz = 0;
     }
-    func_801C7178();
+    groundPiecesMake();
     D_801C88C0 = resourceFind(0xA, 0x31);
     genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = resourceFind(0xA, 0x32);

@@ -2,7 +2,7 @@
 
 extern u8 D_801C6090[];
 
-void func_801C5F44(Particle *a0);
+void particleCarryActor(Particle *a0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -52,7 +52,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F44(Particle *a0) {
+/* The particle carries a character with it. */
+void particleCarryActor(Particle *a0) {
     MATRIX m;
     Actor *q;
     u8 *p = particleFindCommand(a0->gen->script, 0x39);
@@ -74,7 +75,7 @@ void programStart(void) {
 
     func_80029C68(D_801C6090);
     effectScriptStart();
-    f = (u32)func_801C5F44;
+    f = (u32)particleCarryActor;
     p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x79617762)))->script, 0x48);
     if (p != 0) {
         p[2] = f;

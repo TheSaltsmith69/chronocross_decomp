@@ -70,9 +70,9 @@ void modelFree(Hd2 *);
 s32 groundMake(Hd2 *, s32);
 
 static __inline__ s32 hsz_h62A8(Hd2 *o);
-void func_801C62A8(Nh *a);
-void func_801C64AC(Resource *a);
-void func_801C6554(Hd *arg0);
+void groundFileShrink(Nh *a);
+void resourceLoadNow(Resource *a);
+void groundFileLoadNow(Hd *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -105,8 +105,8 @@ s32 programMain(s32 a, EffectMsg *b) {
         memFree(D_801C6A48);
         memAllocAt(n, D_801C6A48);
         fileOpen((Resource *)D_801C6A48);
-        func_801C6554(D_801C6A48);
-        func_801C62A8((Nh *)D_801C6A48);
+        groundFileLoadNow(D_801C6A48);
+        groundFileShrink((Nh *)D_801C6A48);
         fileClose((Resource *)D_801C6A48);
         m = memSize(D_801C6A48);
         memAllocAt(m, D_800DDEE8);
@@ -177,7 +177,8 @@ s32 programMain(s32 a, EffectMsg *b) {
 
 static __inline__ s32 hsz_h62A8(Hd2 *o) { if (o->w4 & 8) { return ((Hd2 *)((s32)o + o->w8))->w8 + o->w8 + 8; } return o->w8 + 8; }
 
-void func_801C62A8(Nh *a) {
+/* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
+void groundFileShrink(Nh *a) {
     Nh *l = 0;
     Nh *r = 0;
     Nh *p, *q, *t;
@@ -218,7 +219,7 @@ void func_801C62A8(Nh *a) {
     }
 }
 
-void func_801C64AC(Resource *a) {
+void resourceLoadNow(Resource *a) {
     switch (a->flags & 0x3F) {
     case 4:
         timLoad(resourceData(a));
@@ -254,14 +255,15 @@ s32 D_801C69B0 RODATA = 0;
 
 s16 D_801C69B4[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 0};
 
-void func_801C6554(Hd *arg0) {
+/* Load the pictures and sounds of the file at once. */
+void groundFileLoadNow(Hd *arg0) {
     u8 *var_s0;
 
     var_s0 = (u8 *)D_8006B490;
     if (var_s0 != NULL) {
         do {
             if ((((u32) *(u32 *)(var_s0 + 8) >> 8) & 0x3F) == (*(s32 *)((u8 *)arg0 + 8) & 0x3F)) {
-                func_801C64AC((Resource *)var_s0);
+                resourceLoadNow((Resource *)var_s0);
             }
             var_s0 = *(u8 **)var_s0;
         } while (var_s0 != NULL);

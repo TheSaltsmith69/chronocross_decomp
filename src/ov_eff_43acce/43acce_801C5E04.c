@@ -14,9 +14,9 @@ void command181(EffectMsg *a0);
 void command182(EffectMsg *arg0);
 void command183();
 void programStart(void);
-void func_801C60F4(Particle *a0);
-void func_801C6158(void);
-void func_801C6244(void);
+void particleRise(Particle *a0);
+void gensPlaceAtTarget(void);
+void particlesSetRise(void);
 void programFrame(void);
 void programEnd(void);
 
@@ -106,18 +106,19 @@ void command183() {
 
 void programStart(void) {
     D_801C6670 = 0;
-    func_801C6158();
+    gensPlaceAtTarget();
     func_80029C68(D_801C65F8);
     effectScriptStart();
 }
 
-void func_801C60F4(Particle *a0) {
+/* A particle that rises as fast as D_801C6688 says. */
+void particleRise(Particle *a0) {
     D_801C6684 = lookupTarget(0);
     a0->y -= (D_801C6688 * D_1F800010) << 16;
     func_80043B30(a0);
 }
 
-void func_801C6158(void) {
+void gensPlaceAtTarget(void) {
     SVECTOR v;
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
@@ -134,7 +135,8 @@ void func_801C6158(void) {
     genSetPos(resourceFind(0xA, 0x2D306E72), &v);
 }
 
-void func_801C6244(void) {
+/* Let the particles of three generators rise. Never used. */
+void particlesSetRise(void) {
     Resource *e;
     Particle *t;
 
@@ -143,7 +145,7 @@ void func_801C6244(void) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, func_801C60F4);
+                taskSetFunc(t, particleRise);
             }
         }
     }
@@ -152,7 +154,7 @@ void func_801C6244(void) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, func_801C60F4);
+                taskSetFunc(t, particleRise);
             }
         }
     }
@@ -161,7 +163,7 @@ void func_801C6244(void) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, func_801C60F4);
+                taskSetFunc(t, particleRise);
             }
         }
     }

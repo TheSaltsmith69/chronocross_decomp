@@ -73,7 +73,7 @@ extern s32 D_801C8790;
 extern Mesh_cent *D_801C8794;
 void modelSetFlags(Mo *, s32);
 void command180(void);
-void func_801C75B0(void);
+void groundPiecesMake(void);
 
 void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
@@ -496,7 +496,7 @@ void command180(void) {
 
 const s32 jtbl_801C8588_pad = 0;
 
-void func_801C75B0(void)
+void groundPiecesMake(void)
 {
   Resource *p = 0;
   Actor *m;
@@ -587,7 +587,7 @@ void programStart(void) {
     D_801C8630.vx = 0;
     D_801C8630.vy = 0;
     D_801C8630.vz = 0;
-    func_801C75B0();
+    groundPiecesMake();
     func_80029C68(D_801C85BC);
     effectScriptStart();
 }

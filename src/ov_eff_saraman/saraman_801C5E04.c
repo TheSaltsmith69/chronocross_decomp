@@ -184,14 +184,14 @@ void command181(EffectMsg *arg0);
 void command182();
 void command184();
 void command183();
-void func_801C785C(Particle *o);
+void particlePinToActor(Particle *o);
 void programFrame();
 void programEnd(void);
-void func_801C80B8(Model *a, s32 b);
-void func_801C81C8(SVECTOR *v, u16 n, Fc *f, s32 *ot);
-void func_801C837C(SVECTOR *v, u16 n, Fc2 *f, s32 *ot);
-void func_801C8588(SVECTOR *v, u16 n, Fc3 *f, s32 *ot);
-void func_801C87B0(SVECTOR *v, u16 n, Fc4 *f, s32 *ot);
+void meshDraw(Model *a, s32 b);
+void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot);
+void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot);
+void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot);
+void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -665,8 +665,8 @@ void command183()
   D_801C8B88 = 1;
 }
 
-/* Pin the object to bone 1, 500 units above it, facing along the bone. */
-void func_801C785C(Particle *o) {
+/* Pin the object to bone 1, 500 units above it, facing along the bone. Never used. */
+void particlePinToActor(Particle *o) {
     VECTOR v;
     SVECTOR s;
     VECTOR c = D_801C8ACC;
@@ -780,7 +780,7 @@ void programFrame() {
         D_801C8BFC->h26 = 0x64;
         modelRotateAbout(&a, &r, &b);
         if (D_8006B30C != 0) {
-            func_801C80B8(D_801C8BFC, (s32)((u8 *)D_8007EE0C + 0xC8));
+            meshDraw(D_801C8BFC, (s32)((u8 *)D_8007EE0C + 0xC8));
         } else {
             modelDraw(D_801C8BFC, (u32 *)((u8 *)D_8007EE0C + 0xC8));
         }
@@ -796,7 +796,7 @@ void programFrame() {
             modelRotateAbout(&D_801C8C68[i], &D_801C8DA8[i], &c);
             if (m2.t[1] < 0x708) {
                 if (D_8006B30C != 0) {
-                    func_801C80B8(D_801C8C18[i], (s32)((u8 *)D_8007EE0C + 0xC8));
+                    meshDraw(D_801C8C18[i], (s32)((u8 *)D_8007EE0C + 0xC8));
                 } else {
                     modelDraw(D_801C8C18[i], (u32 *)((u8 *)D_8007EE0C + 0xC8));
                 }
@@ -830,7 +830,7 @@ void programEnd(void)
 }
 
 /* Draw the packet list by primitive type. */
-void func_801C80B8(Model *a, s32 b) {
+void meshDraw(Model *a, s32 b) {
     Pk *s = (Pk *)a->prims;
     SVECTOR *t = a->verts;
     s32 n = *(s32 *)s;
@@ -840,16 +840,16 @@ void func_801C80B8(Model *a, s32 b) {
     while (n != 0) {
         switch (s->h0) {
         case 0x24:
-            func_801C81C8(t, s->h2, (Fc *)s->w4, (s32 *)b);
+            meshDrawFT3(t, s->h2, (Fc *)s->w4, (s32 *)b);
             break;
         case 0x2C:
-            func_801C837C(t, s->h2, (Fc2 *)s->w4, (s32 *)b);
+            meshDrawFT4(t, s->h2, (Fc2 *)s->w4, (s32 *)b);
             break;
         case 0x34:
-            func_801C8588(t, s->h2, (Fc3 *)s->w4, (s32 *)b);
+            meshDrawGT3(t, s->h2, (Fc3 *)s->w4, (s32 *)b);
             break;
         case 0x3C:
-            func_801C87B0(t, s->h2, (Fc4 *)s->w4, (s32 *)b);
+            meshDrawGT4(t, s->h2, (Fc4 *)s->w4, (s32 *)b);
             break;
         }
         s++;
@@ -867,7 +867,7 @@ void func_801C80B8(Model *a, s32 b) {
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C81C8(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
+void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
     Pk2 *p = (Pk2 *)D_1F800014;
@@ -897,7 +897,7 @@ void func_801C81C8(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-void func_801C837C(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
+void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
     Pk3 *p = (Pk3 *)D_1F800014;
@@ -938,7 +938,7 @@ void func_801C837C(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
 
 #define gte_stopz(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C8588(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
+void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz;
     Pk4 *p = (Pk4 *)D_1F800014;
@@ -979,7 +979,7 @@ void func_801C8588(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-void func_801C87B0(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
+void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz, dp3;
     Pk5 *p = (Pk5 *)D_1F800014;

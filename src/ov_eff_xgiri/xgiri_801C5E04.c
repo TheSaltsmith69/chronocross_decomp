@@ -33,7 +33,7 @@ typedef struct {
 
 extern u8 D_801C6334[];
 
-void func_801C5EFC(Particle *a0);
+void particleAimAtCaster(Particle *a0);
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 arg0, EffectMsg *arg1);
@@ -73,7 +73,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5EFC(Particle *a0) {
+/* Point the particle at a caster and stretch it to reach. Never used. */
+void particleAimAtCaster(Particle *a0) {
     VECTOR v, w;
     S5EFC *q;
     s32 d;

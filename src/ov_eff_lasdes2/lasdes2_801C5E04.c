@@ -241,25 +241,25 @@ void actorDrawWeapons(Actor *, s32);
 void scriptRun(Actor *);
 void updateActors(void);
 void trailsDraw(Actor *);
-void func_801C6DF8(void);
-void func_801C7408(Sc *);
+void charsDrawOnScreen(void);
+void secondCameraUpdate(Sc *);
 void programFrame(void);
 
-void func_801C63B0(s32 arg0);
-void func_801C63E4(Tk *t);
-u8 *func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void songChangeTask(s32 arg0);
+void coverColorTask(Tk *t);
+u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void command10D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void paletteFadeTask(s16 *obj);
-void func_801C6818(S6818 *a0);
-void func_801C6898(S6898 *a0);
-void func_801C6920(S6898 *a0);
+void secondCameraFadeInTask(S6818 *a0);
+void secondCameraFadeOutTask(S6898 *a0);
+void mainCameraFadeOutTask(S6898 *a0);
 void dissolveTask(Tk2 *t);
 void programStart(void);
-void func_801C6C30(void);
-s32 func_801C72A8(Cm *arg0);
-void func_801C72DC(void);
-void func_801C78BC(void);
-void func_801C79EC(void);
+void charsUpdate(void);
+s32 pathCountPoints(Cm *arg0);
+void secondCameraLookAt(void);
+void pictureKeep(void);
+void pictureMix(void);
 void programEnd(void);
 void particleDrawTwice(Obj *obj);
 void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
@@ -310,17 +310,17 @@ s32 programMain(s32 mode, Arg *a) {
         actorSetMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
         break;
     case 0x106: {
-            S6898 *t = taskAllocMust(4, func_801C6920);
+            S6898 *t = taskAllocMust(4, mainCameraFadeOutTask);
             t->h0 = 0;
             t->h2 = a->h4;
-            func_801C6920(t);
+            mainCameraFadeOutTask(t);
             break;
         }
     case 0x105: {
-            S6898 *t = taskAllocMust(4, func_801C6898);
+            S6898 *t = taskAllocMust(4, secondCameraFadeOutTask);
             t->h0 = 0;
             t->h2 = a->h4;
-            func_801C6898(t);
+            secondCameraFadeOutTask(t);
             break;
         }
     case 0x104: {
@@ -335,8 +335,8 @@ s32 programMain(s32 mode, Arg *a) {
                     r.w = 0x140;
                     r.h = 0xE0;
                     ClearImage(&r, 0, 0, 0);
-                    taskEndAllOf(func_801C6818);
-                    t = taskAllocMust(8, func_801C6818);
+                    taskEndAllOf(secondCameraFadeInTask);
+                    t = taskAllocMust(8, secondCameraFadeInTask);
                     t->h0 = 0;
                     t->h2 = a->h4;
                     D_801CA670 = 0;
@@ -352,7 +352,7 @@ s32 programMain(s32 mode, Arg *a) {
             D_801CA8E4 = 0;
         }
         songChangeInPieces(0x3B);
-        taskAllocMust(0x20, func_801C63B0);
+        taskAllocMust(0x20, songChangeTask);
         break;
     case 0x103:
         if (D_801CA8E4 != 0) {
@@ -409,14 +409,14 @@ s32 programMain(s32 mode, Arg *a) {
     return ret;
 }
 
-void func_801C63B0(s32 arg0) {
+void songChangeTask(s32 arg0) {
     if (songChangeInPiecesStep() != 0) {
         taskFree((void *)arg0);
     }
 }
 
 /* Blend the screen colour from a to b over h6 ticks. */
-void func_801C63E4(Tk *t) {
+void coverColorTask(Tk *t) {
     CVECTOR c;
 
     if (D_1F800010 != 0) {
@@ -434,8 +434,9 @@ void func_801C63E4(Tk *t) {
     }
 }
 
-u8 *func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *p = taskAllocMust(0x10, func_801C63E4);
+/* Start a fade of the color that covers the screen. */
+u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    u8 *p = taskAllocMust(0x10, coverColorTask);
     *(u16 *)(p + 4) = 0;
     p[0xC] = arg0;
     p[0xD] = arg1;
@@ -446,7 +447,7 @@ u8 *func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void command10D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Tk *p = NULL;
 again:
-    while ((p = taskFindNext(p, func_801C63E4)) != NULL) {
+    while ((p = taskFindNext(p, coverColorTask)) != NULL) {
         if (p->w0 & 1) {
             taskFree(p);
             goto again;
@@ -456,13 +457,13 @@ again:
         (D_801CA8E0 == arg3 || arg3 == -1)) {
         return;
     }
-    p = (Tk *)func_801C6518(arg0, arg1, arg2, arg3, arg4);
+    p = (Tk *)coverColorFade(arg0, arg1, arg2, arg3, arg4);
     p->w0 |= 1;
     *(CVECTOR *)((u8 *)p + 8) = D_801CA8DC;
     if (arg3 != -1) {
         D_801CA8E0 = arg3;
     }
-    func_801C63E4(p);
+    coverColorTask(p);
 }
 
 #define gte_lddp_t(r0) __asm__ volatile ("addu $12, %0, $0; mtc2 $12, $8" : : "r"(r0) : "$12")
@@ -512,7 +513,8 @@ void paletteFadeTask(s16 *obj) {
     LoadImage(&rect, D_801CAAEC);
 }
 
-void func_801C6818(S6818 *a0) {
+/* Mix in the picture of a second camera script. */
+void secondCameraFadeInTask(S6818 *a0) {
     D_801CA668 = a0->x4;
     a0->t += D_1F800010;
     if (a0->t > a0->max) {
@@ -523,7 +525,8 @@ void func_801C6818(S6818 *a0) {
     }
 }
 
-void func_801C6898(S6898 *a0) {
+/* Fade the second camera's picture out, then end its script. */
+void secondCameraFadeOutTask(S6898 *a0) {
     a0->h0 += D_1F800010;
     if (a0->h0 > (s16)a0->h2) {
         D_801CA670 = 0;
@@ -534,7 +537,8 @@ void func_801C6898(S6898 *a0) {
     }
 }
 
-void func_801C6920(S6898 *a0) {
+/* Fade the main camera's picture out, then end its script: the second camera is left. */
+void mainCameraFadeOutTask(S6898 *a0) {
     a0->h0 += D_1F800010;
     if (a0->h0 > (s16)a0->h2) {
         *(s32 *)&D_801CA66C = 0xFF;
@@ -603,7 +607,8 @@ void programStart(void) {
     D_8006B440 = 0;
 }
 
-void func_801C6C30(void) {
+/* Motions and matrices of all characters. */
+void charsUpdate(void) {
     BattleChar *ac;
     Actor *k;
     s32 i;
@@ -645,7 +650,8 @@ void func_801C6C30(void) {
 
 #define gte_stflg_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("cfc2 $13, $31; nop; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
 
-void func_801C6DF8(void) {
+/* Draw the characters that are on the screen, with their weapons. */
+void charsDrawOnScreen(void) {
     Actor *list[16];
     MATRIX m;
     s32 pad[4];
@@ -751,7 +757,8 @@ void func_801C6DF8(void) {
     }
 }
 
-s32 func_801C72A8(Cm *arg0) {
+/* The number of points in a camera path. */
+s32 pathCountPoints(Cm *arg0) {
     s32 var_v0;
     s32 var_v1;
 
@@ -770,7 +777,7 @@ s32 func_801C72A8(Cm *arg0) {
 }
 
 /* Rebuild the view matrix with the camera rolled by D_8006B22C_h72DC. */
-void func_801C72DC(void) {
+void secondCameraLookAt(void) {
     SVECTOR up;
     SVECTOR r;
     VECTOR d;
@@ -791,7 +798,8 @@ void func_801C72DC(void) {
     *D_8007ED6C = m;
 }
 
-void func_801C7408(Sc *s) {
+/* What the main program does for the running camera script, for the second one. */
+void secondCameraUpdate(Sc *s) {
     Cm *c = s->w4;
     SVECTOR v;
     VECTOR d, e;
@@ -802,9 +810,9 @@ void func_801C7408(Sc *s) {
 
     if (s->w8 == 0) {
         if (c->w10 < 0) {
-            cameraMakePaths((void *)c->w10, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 1);
+            cameraMakePaths((void *)c->w10, &s->w8, &s->wC, &s->w10, c->h8, pathCountPoints(c), 1);
         } else {
-            cameraMakePaths(c->h14, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 0);
+            cameraMakePaths(c->h14, &s->w8, &s->wC, &s->w10, c->h8, pathCountPoints(c), 0);
         }
     }
     if (c->f0) {
@@ -848,7 +856,7 @@ void func_801C7408(Sc *s) {
             D_8006B214.vy = 0;
         }
     }
-    func_801C72DC();
+    secondCameraLookAt();
     if (!c->f4 && c->bC != 0) {
         q.vx = D_8006B214.vx;
         q.vy = D_8006B214.vy;
@@ -885,7 +893,7 @@ void func_801C7408(Sc *s) {
 }
 
 /* Copy the shown frame aside, then clear the screen to black. */
-void func_801C78BC(void) {
+void pictureKeep(void) {
     RECT r;
     DISPENV d;
     Dr *p;
@@ -921,7 +929,8 @@ void func_801C78BC(void) {
     AddPrim(D_8007EDFC + 3, t);
 }
 
-void func_801C79EC(void) {
+/* Draw the picture that was kept over this one, D_801CA670 bright. */
+void pictureMix(void) {
     RECT r;
     s32 pad[10];
     s32 n, w, h, m;
@@ -983,7 +992,7 @@ p->code |= 2;
     ClearOTagR(D_8007EE0C, 0x1000)
 
 #define RUN_FRAME \
-    func_801C6C30(); \
+    charsUpdate(); \
     if (D_1F800008 != 0) { \
         e = (Ev *)(D_1F800008 + 1); \
         while (e->next != 0) { \
@@ -994,7 +1003,7 @@ p->code |= 2;
             e = nx; \
         } \
     } \
-    func_801C6DF8(); \
+    charsDrawOnScreen(); \
     t = (Tl *)D_1F800014; \
     D_1F800014 = (u8 *)(t + 1); \
     SetTile(t); \
@@ -1006,7 +1015,7 @@ p->code |= 2;
     t->h = 0xE0; \
     AddPrim(D_8007EE0C + 2, t); \
     packetAddCopy(D_8007EE0C + 2, D_8006B410); \
-    func_801C79EC(); \
+    pictureMix(); \
     ot = D_8007EE0C; \
     if (*(u32 *)&D_801CA8DC & 0xFFFFFF) { \
         screenCover((u32 *)&D_801CA8DC, D_801CA8E0, ot); \
@@ -1042,23 +1051,23 @@ void programFrame(void) {
         RUN_FRAME;
         END_FRAME;
         updateActors();
-        func_801C6C30();
-        func_801C6DF8();
+        charsUpdate();
+        charsDrawOnScreen();
         return;
 found:
         BEGIN_FRAME;
         updateActors();
         RUN_FRAME;
         END_FRAME;
-        func_801C7408(D_801CA668);
+        secondCameraUpdate(D_801CA668);
         updateActors();
-        func_801C6C30();
-        func_801C6DF8();
-        func_801C78BC();
+        charsUpdate();
+        charsDrawOnScreen();
+        pictureKeep();
     } else {
         updateActors();
-        func_801C6C30();
-        func_801C6DF8();
+        charsUpdate();
+        charsDrawOnScreen();
         {
         u32 *o2 = D_8007EE0C;
         if (*(u32 *)&D_801CA8DC & 0xFFFFFF) {

@@ -92,8 +92,8 @@ void modelFileToOffsets(void *);
 void modelSetFlags(s32, s32);
 void modelSetColor(s32, u8 *);
 void modelSetBlend(s32, s32);
-void func_801C7188(Ob *);
-void func_801C75BC(Ob2 *);
+void groundPieceTask(Ob *);
+void groundShardTask(Ob2 *);
 void programStart(void);
 
 void groundPaintModel(Model *obj, Nd *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -104,7 +104,7 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Model *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C78DC(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
+void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
 void command100(EffectMsg *e);
 void programFrame(void);
 void programEnd(void);
@@ -445,7 +445,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void func_801C7188(Ob *p) {
+void groundPieceTask(Ob *p) {
     SVECTOR r;
     VECTOR v;
     s32 i, d;
@@ -491,14 +491,14 @@ void func_801C7188(Ob *p) {
             if (D_801C82A0 != 0) {
                 m = resourceData(D_801C82A0);
                 groundPaintModel(m, D_801C80FC, 2, p->v18.vx >> 4, 0);
-                func_801C78DC(1, m, &q, &p->v18, 0, 0x78, rand() % 16, p->w3C);
+                groundPieceStart(1, m, &q, &p->v18, 0, 0x78, rand() % 16, p->w3C);
             }
         }
         taskFree(p);
     }
 }
 
-void func_801C75BC(Ob2 *o) {
+void groundShardTask(Ob2 *o) {
     SVECTOR r = {0};
     VECTOR t = D_801C800C;
     u8 c[4];
@@ -542,13 +542,13 @@ void func_801C75BC(Ob2 *o) {
     if (o->h4 < o->h0) taskFree(o);
 }
 
-void func_801C78DC(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
+void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
     Tk *t;
 
     if (u == 0) {
-        t = taskAlloc(0x4C, func_801C7188);
+        t = taskAlloc(0x4C, groundPieceTask);
     } else {
-        t = taskAlloc(0x4C, func_801C75BC);
+        t = taskAlloc(0x4C, groundShardTask);
     }
     if (t != 0) {
         t->h0 = 0;
@@ -592,7 +592,7 @@ void command100(EffectMsg *e) {
             D_801C829C = m;
             m->h26 = 0x50;
             groundPaintModel(m, D_801C80FC, 2, v.vx >> 4, 0);
-            func_801C78DC(0, D_801C829C, &r, &v, D_801C806C[i], D_801C82BC, D_801C808C[i], i);
+            groundPieceStart(0, D_801C829C, &r, &v, D_801C806C[i], D_801C82BC, D_801C808C[i], i);
             v.vx -= 0x2000;
         }
     }

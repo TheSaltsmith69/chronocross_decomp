@@ -16,8 +16,8 @@ extern s32 D_801C635C;
 extern s32 D_801C6360;
 extern s32 D_801C6394;
 
-void func_801C5ECC(Gs *g, u32 *b);
-void func_801C6004(Particle *arg0);
+void modelDrawSwaying(Gs *g, u32 *b);
+void particleDrawSwaying(Particle *arg0);
 void programStart(void);
 void command180(EffectMsg *a0);
 void command181();
@@ -54,7 +54,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Draw g with its vertices swaying. */
-void func_801C5ECC(Gs *g, u32 *b) {
+void modelDrawSwaying(Gs *g, u32 *b) {
     SVECTOR *d = D_800A123C;
     SVECTOR *v = g->w4;
     SVECTOR *s = v;
@@ -76,7 +76,7 @@ void func_801C5ECC(Gs *g, u32 *b) {
 
 /* Sync the object's sprite with it: depth, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
-void func_801C6004(Particle *arg0) {
+void particleDrawSwaying(Particle *arg0) {
     Particle *obj;
     u8 busy;
     Gs *spr;
@@ -95,7 +95,7 @@ void func_801C6004(Particle *arg0) {
             *(u16 *)((u8 *)spr + 0x20) &= ~2;
         }
         *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)((u8 *)obj + 0x74);
-        func_801C5ECC(spr, D_8007EE0C);
+        modelDrawSwaying(spr, D_8007EE0C);
     }
 }
 
@@ -120,7 +120,7 @@ void command180(EffectMsg *a0) {
         p = 0;
         while ((p = genNextParticle(p, i)) != 0) {
             if ((p->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(p, func_801C6004);
+                taskSetDraw(p, particleDrawSwaying);
             }
         }
     }

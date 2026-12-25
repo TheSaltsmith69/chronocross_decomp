@@ -21,11 +21,11 @@ extern s16 D_801C6284;
 extern BattleChar *D_801C62AC;
 
 void programStart(void);
-void func_801C5EF4(Resource *e);
-void func_801C6000(Resource *a0);
+void genTurnDirection(Resource *e);
+void genTurnRotation(Resource *a0);
 void particlePointSet(Resource *arg0, SVECTOR *arg1);
-void func_801C6128(Resource *arg0);
-void func_801C6158(void);
+void genAttachToCaster(Resource *arg0);
+void gensPrepare(void);
 void programFrame(void);
 void programEnd(void);
 
@@ -58,12 +58,12 @@ void programStart(void) {
     if (D_801C62AC->h18 & 0x8000) {
         D_801C6284 = 0x800;
     }
-    func_801C6158();
+    gensPrepare();
     effectScriptStart();
 }
 
 /* Turn vector 8 of the model by angle D_801C6284_h5EF4. */
-void func_801C5EF4(Resource *e) {
+void genTurnDirection(Resource *e) {
     SVECTOR a, b;
     Q *q = particleFindCommand(((ParticleGen *)resourceData(e))->script, 8);
 
@@ -78,7 +78,7 @@ void func_801C5EF4(Resource *e) {
     q->h6 = b.vz;
 }
 
-void func_801C6000(Resource *a0) {
+void genTurnRotation(Resource *a0) {
     H6000 v;
     U6000 u;
     u8 *d;
@@ -109,19 +109,20 @@ void particlePointSet(Resource *arg0, SVECTOR *arg1)
   *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
 }
 
-void func_801C6128(Resource *arg0) {
+/* The particle generator arg0 moves with the caster. */
+void genAttachToCaster(Resource *arg0) {
     *(s8 *)((particleFindCommand((u8 *)*(s32 *)((resourceData(arg0)) + 0x14), 0x39)) + 2) = 0;
 }
 
-void func_801C6158(void) {
+void gensPrepare(void) {
     Resource *e = 0;
     SVECTOR r;
 
     memset(&r, 0, 8);
     while ((e = fileFindNextResource(e, 0xA, 0, D_8006AF4C->flags & 0x3F)) != 0) {
-        func_801C6128(e);
-        func_801C5EF4(e);
-        func_801C6000(e);
+        genAttachToCaster(e);
+        genTurnDirection(e);
+        genTurnRotation(e);
     }
     e = 0;
     while ((e = fileFindNextResource(e, 0xC, 0, D_8006AF4C->flags & 0x3F)) != 0) {

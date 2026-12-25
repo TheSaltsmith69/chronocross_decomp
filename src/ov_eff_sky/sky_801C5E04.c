@@ -35,7 +35,7 @@ typedef struct {
 
 extern u8 D_801C6508[];
 
-void func_801C5F44(F2CD70 *arg0);
+void colorFadeTask(F2CD70 *arg0);
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 arg0, EffectMsg *arg1);
@@ -51,7 +51,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        t = taskAllocMust(0x10, func_801C5F44);
+        t = taskAllocMust(0x10, colorFadeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->to.r = a->b[8];
@@ -63,7 +63,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         t->from.r = k->color.r;
         t->from.g = k->color.g;
         t->from.b = k->color.b;
-        func_801C5F44(t);
+        colorFadeTask(t);
         break;
     case 0x100:
         screenNegative(mode, a);
@@ -85,7 +85,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F44(F2CD70 *arg0) {
+void colorFadeTask(F2CD70 *arg0) {
     CVECTOR c;
     Actor *o;
     if (D_1F800010 != 0) {

@@ -4,7 +4,7 @@ extern u8 D_801C61C0[];
 
 void programStart(void);
 void programFrame(void);
-void func_801C6018(ColorFade *fade);
+void colorFadeTask(ColorFade *fade);
 void programEnd(void);
 
 /* Effect message handler. */
@@ -17,7 +17,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x101:
         if (lookupCaster(1) != 0) {
-            t = taskAllocMust(sizeof(ColorFade), func_801C6018);
+            t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
             t->time = 0;
             t->duration = a->u[2];
             t->to.r = a->b[8];
@@ -29,11 +29,11 @@ s32 programMain(s32 mode, EffectMsg *a) {
             t->from.r = k->color.r;
             t->from.g = k->color.g;
             t->from.b = k->color.b;
-            func_801C6018(t);
+            colorFadeTask(t);
         }
         break;
     case 0x100:
-        t = taskAllocMust(sizeof(ColorFade), func_801C6018);
+        t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
         t->time = 0;
         t->duration = a->u[2];
         t->to.r = a->b[8];
@@ -45,7 +45,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         t->from.r = k->color.r;
         t->from.g = k->color.g;
         t->from.b = k->color.b;
-        func_801C6018(t);
+        colorFadeTask(t);
         break;
     case 0:
         programStart();
@@ -84,7 +84,7 @@ void programStart(void) {
 void programFrame(void) {
 }
 
-void func_801C6018(ColorFade *fade) {
+void colorFadeTask(ColorFade *fade) {
     CVECTOR c;
     Actor *actor;
 

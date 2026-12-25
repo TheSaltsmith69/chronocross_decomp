@@ -79,7 +79,7 @@ void command180(EffectMsg *arg0);
 void command181();
 void command182(EffectMsg *a);
 void programStart(void);
-void func_801C627C(void);
+void holesFollowParticles(void);
 void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *a, CVECTOR *o, CVECTOR *c);
@@ -224,7 +224,8 @@ void programStart(void) {
     effectScriptStart();
 }
 
-void func_801C627C(void) {
+/* The holes in the model are where the particles are. */
+void holesFollowParticles(void) {
     s32 i;
     Resource *r;
     VECTOR *p;
@@ -256,7 +257,7 @@ void programFrame(void) {
     D_801C7BF4 += D_1F800010;
     D_801C7C14 = lookupCaster(0);
     m = D_801C7C14->actor;
-    func_801C627C();
+    holesFollowParticles();
     switch (D_801C7BF8) {
     case 0x180:
         D_801C7BFC += D_1F800010;

@@ -65,17 +65,17 @@ s32 chainTooLong(Node *arg0, s32 arg1, s32 arg2);
 s32 chainPullToPrev(Node *nodes, s32 len, s32 i);
 s32 chainPullToNext(Node *nodes, s32 len, s32 i);
 void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
-void func_801C6768(Node *a, s32 b, s32 c, SVECTOR *src);
+void chainStretch(Node *a, s32 b, s32 c, SVECTOR *src);
 void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin);
 void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
 void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v);
 void chainDraw(VECTOR *a, s32 *ot);
 void chainPlace(s32 arg0, MATRIX *arg1);
 void chainLaunch(s32 i);
-s32 func_801C704C(s32 k);
+s32 chainAttack(s32 k);
 void particlePointSet(Resource *arg0, SVECTOR *arg1);
-void func_801C72DC(Resource *arg0, s32 arg1);
-void func_801C7314(s32 a);
+void genAttachToTarget(Resource *arg0, s32 arg1);
+void chainCurrentRun(s32 a);
 void programFrame(void);
 void programEnd(void);
 
@@ -302,7 +302,8 @@ void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     }
 }
 
-void func_801C6768(Node *a, s32 b, s32 c, SVECTOR *src) {
+/* Pull the chain out behind its head. */
+void chainStretch(Node *a, s32 b, s32 c, SVECTOR *src) {
     SVECTOR v;
     s32 i;
 
@@ -477,7 +478,8 @@ void chainLaunch(s32 i) {
     D_801C7A08[i].w38 = (r - D_801C79F8) / (D_801C79F8 * D_801C79F8);
 }
 
-s32 func_801C704C(s32 k) {
+/* A chain flies at its target and holds on to it; 1 when it is there. */
+s32 chainAttack(s32 k) {
     SVECTOR s;
     s32 unused[4];
     VECTOR v;
@@ -495,11 +497,11 @@ s32 func_801C704C(s32 k) {
         s.vy = D_801C7A08[k].v1C.vy + (D_801C7A08[k].v24.vy * t >> 12);
         s.vz = D_801C7A08[k].v1C.vz + (D_801C7A08[k].v24.vz * t >> 12);
         D_801C7A08[k].w14 = 0;
-        func_801C6768(D_801C7A08[k].trail, D_801C7A08[k].w10, 0, &s);
+        chainStretch(D_801C7A08[k].trail, D_801C7A08[k].w10, 0, &s);
         return 0;
     }
     if (D_800A1288 != 0) {
-        func_801C7314(k);
+        chainCurrentRun(k);
     }
     D_801C7A08[k].wC += D_1F800010;
     actorBoneMatrices((Actor *)D_801C79A8[k]);
@@ -508,7 +510,7 @@ s32 func_801C704C(s32 k) {
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
-    func_801C6768(D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
+    chainStretch(D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
     chainFollow((SVECTOR *)D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
     return 1;
 }
@@ -522,12 +524,14 @@ void particlePointSet(Resource *arg0, SVECTOR *arg1)
   *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
 }
 
-void func_801C72DC(Resource *arg0, s32 arg1)
+/* The particle generator arg0 moves with target arg1. Never used. */
+void genAttachToTarget(Resource *arg0, s32 arg1)
 {
   *((s8 *) ((particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0x39)) + 2)) = (s8) (arg1 + 0xD);
 }
 
-void func_801C7314(s32 a) {
+/* Send sparks along the chain to the target; when they are there, start its "hit1" script. */
+void chainCurrentRun(s32 a) {
     SVECTOR p, t, o, d;
     Resource *h, *s;
     Bn *q;
@@ -600,7 +604,7 @@ void programFrame(void) {
                 break;
             case 1:
                 D_801C7A08[k].trail[59].p = s;
-                func_801C704C(k);
+                chainAttack(k);
                 break;
             }
             chainDraw((VECTOR *)D_801C7A08[k].trail, (s32 *)D_8007EE0C);

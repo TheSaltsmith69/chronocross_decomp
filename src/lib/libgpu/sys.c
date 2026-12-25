@@ -778,9 +778,9 @@ u32 _param(u32 x) {
     return *D_80063EE4 & 0xFFFFFF;
 }
 
-void func_80013D48(s32, s32, s32, s32);
+void _addque2(s32, s32, s32, s32);
 void _addque(s32 a, s32 b, s32 c) {
-    func_80013D48(a, b, 0, c);
+    _addque2(a, b, 0, c);
 }
 
 typedef struct { u8 type, q, level, rev; s16 w, h; volatile s32 res; s32 (*sync)(); } Ge_h3D48;
@@ -802,16 +802,16 @@ extern s32 D_80063F14_h3D48 asm("D_80063F14");
 extern s32 SetIntrMask_h3D48(s32) asm("SetIntrMask");
 extern void DMACallback_h3D48(s32, void *) asm("DMACallback");
 extern volatile Qi_h3D48 D_8006CFC0_h3D48[] asm("D_8006CFC0");
-extern s32 func_80013FF8_h3D48() asm("func_80013FF8");
-extern s32 func_80013D48_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) asm("func_80013D48");
-s32 func_80013D48_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) {
+extern s32 _exeque_h3D48() asm("_exeque");
+extern s32 _addque2_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) asm("_addque2");
+s32 _addque2_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) {
     s32 i;
     gpuSetAlarm_h3D48();
     while (((D_80063F08_h3D48 + 1) & 0x3F) == D_80063F0C_h3D48) {
         if (gpuGetAlarm_h3D48()) {
             return -1;
         }
-        func_80013FF8_h3D48();
+        _exeque_h3D48();
     }
     D_80063F10_h3D48 = SetIntrMask_h3D48(0);
     D_80063DE0_h3D48.res = 1;
@@ -822,7 +822,7 @@ s32 func_80013D48_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) {
         SetIntrMask_h3D48(D_80063F10_h3D48);
         return 0;
     }
-    DMACallback_h3D48(2, func_80013FF8_h3D48);
+    DMACallback_h3D48(2, _exeque_h3D48);
     if (n) {
         for (i = 0; i < n / 4; i++) {
             D_8006CFC0_h3D48[D_80063F08_h3D48].data[i] = p[i];
@@ -835,7 +835,7 @@ s32 func_80013D48_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) {
     D_8006CFC0_h3D48[D_80063F08_h3D48].func = f;
     D_80063F08_h3D48 = (D_80063F08_h3D48 + 1) & 0x3F;
     SetIntrMask_h3D48(D_80063F10_h3D48);
-    func_80013FF8_h3D48();
+    _exeque_h3D48();
     return (D_80063F08_h3D48 - D_80063F0C_h3D48) & 0x3F;
 }
 
@@ -858,8 +858,8 @@ extern s32 D_80063F14_h3FF8 asm("D_80063F14");
 extern s32 SetIntrMask_h3FF8(s32) asm("SetIntrMask");
 extern void DMACallback_h3FF8(s32, void *) asm("DMACallback");
 extern volatile Qi_h3FF8 D_8006CFC0_h3FF8[] asm("D_8006CFC0");
-extern s32 func_80013FF8_h3FF8(void) asm("func_80013FF8");
-s32 func_80013FF8_h3FF8(void) {
+extern s32 _exeque_h3FF8(void) asm("_exeque");
+s32 _exeque_h3FF8(void) {
     if (*D_80063EF4_h3FF8 & 0x01000000) {
         return 1;
     }
@@ -894,7 +894,7 @@ extern s32 SetIntrMask_h4258(s32) asm("SetIntrMask");
 extern s32 VSync_h4258(s32) asm("VSync");
 extern void gpuMemset_h4258(void *, s32, s32) asm("gpuMemset");
 extern s32 _version_h4258(s32) asm("_version");
-extern s32 func_80013FF8_h4258() asm("func_80013FF8");
+extern s32 _exeque_h4258() asm("_exeque");
 extern void gpuSetAlarm_h4258() asm("gpuSetAlarm");
 extern s32 gpuGetAlarm_h4258() asm("gpuGetAlarm");
 extern s32 D_8006CEB8_h4258[] asm("D_8006CEB8");
@@ -941,7 +941,7 @@ extern s32 SetIntrMask_h43A8(s32) asm("SetIntrMask");
 extern s32 VSync_h43A8(s32) asm("VSync");
 extern void gpuMemset_h43A8(void *, s32, s32) asm("gpuMemset");
 extern s32 _version_h43A8(s32) asm("_version");
-extern s32 func_80013FF8_h43A8() asm("func_80013FF8");
+extern s32 _exeque_h43A8() asm("_exeque");
 extern void gpuSetAlarm_h43A8() asm("gpuSetAlarm");
 extern s32 gpuGetAlarm_h43A8() asm("gpuGetAlarm");
 extern s32 D_8006CEB8_h43A8[] asm("D_8006CEB8");
@@ -953,7 +953,7 @@ s32 _sync(s32 mode) {
     if (mode == 0) {
         gpuSetAlarm_h43A8();
         while (D_80063F08_h43A8 != D_80063F0C_h43A8) {
-            func_80013FF8_h43A8();
+            _exeque_h43A8();
             if (gpuGetAlarm_h43A8()) {
                 return -1;
             }
@@ -967,7 +967,7 @@ s32 _sync(s32 mode) {
     }
     n = (D_80063F08_h43A8 - D_80063F0C_h43A8) & 0x3F;
     if (n) {
-        func_80013FF8_h43A8();
+        _exeque_h43A8();
     }
     if ((*D_80063EF4_h43A8 & 0x01000000) || !(*D_80063EE8_h43A8 & 0x04000000)) {
         return n ? n : 1;
@@ -996,7 +996,7 @@ extern s32 SetIntrMask_h4518(s32) asm("SetIntrMask");
 extern s32 VSync_h4518(s32) asm("VSync");
 extern void gpuMemset_h4518(void *, s32, s32) asm("gpuMemset");
 extern s32 _version_h4518(s32) asm("_version");
-extern s32 func_80013FF8_h4518() asm("func_80013FF8");
+extern s32 _exeque_h4518() asm("_exeque");
 extern void gpuSetAlarm_h4518() asm("gpuSetAlarm");
 extern s32 gpuGetAlarm_h4518() asm("gpuGetAlarm");
 extern s32 D_8006CEB8_h4518[] asm("D_8006CEB8");
@@ -1159,9 +1159,9 @@ s32 DrawOTag2(u32 *p) {
 }
 
 void DMACallback(s32, void (*)(void));
-void func_80013FF8(void);
+void _exeque(void);
 void _GPU_ResetCallback(void) {
-    DMACallback(2, func_80013FF8);
+    DMACallback(2, _exeque);
 }
 
 void gpuMemset(u8 *p, s32 c, s32 n) {

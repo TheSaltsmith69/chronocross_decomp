@@ -20,8 +20,8 @@ extern u8 D_801C62B4[];
 
 void programStart(void);
 void programFrame(void);
-void func_801C5F44(Tk2 *t);
-void func_801C60CC(Tk *t);
+void soulRiseTask(Tk2 *t);
+void soulFadeTask(Tk *t);
 void programEnd(void);
 
 /* Effect message handler. */
@@ -33,7 +33,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x100:
         ac = lookupTarget(0);
-        t = taskAllocMust(8, func_801C60CC);
+        t = taskAllocMust(8, soulFadeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->w4 = ac;
@@ -68,13 +68,14 @@ void programStart(void) {
 void programFrame(void) {
 }
 
-void func_801C5F44(Tk2 *t) {
+/* The ghost rises. Never happens: see soulFadeTask. */
+void soulRiseTask(Tk2 *t) {
     Actor *k = t->w4->m;
     u16 sv, c, n;
 
     t->h0 += D_1F800010;
     if (t->h2 < t->h0) {
-        taskSetFunc(t, func_801C5F44);
+        taskSetFunc(t, soulRiseTask);
         taskFree(t);
         k->pos.vy = 0;
     } else {
@@ -104,14 +105,16 @@ void func_801C5F44(Tk2 *t) {
     }
 }
 
-void func_801C60CC(Tk *t) {
+/* Draw the target as a see-through ghost that gets darker. Then soulRiseTask was to follow, but the task is ended,
+ * too, so that never happens. */
+void soulFadeTask(Tk *t) {
     Actor *k = t->w4->actor;
     s32 q;
     u16 sv, c, n;
 
     t->h0 += D_1F800010;
     if ((s16)t->h2 < (s16)t->h0) {
-        taskSetFunc(t, func_801C5F44);
+        taskSetFunc(t, soulRiseTask);
         taskFree(t);
     } else {
         sv = k->clut;

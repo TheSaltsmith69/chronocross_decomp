@@ -101,12 +101,12 @@ extern SVECTOR D_801C8068;
 
 void screenNegative(s32 arg0, EffectMsg *arg1);
 void screenNegativeTask(s16 *a0);
-void func_801C61F0(Tk *t);
-void func_801C6380(Ob *o);
+void wobbleChangeTask(Tk *t);
+void particleLightVerts(Ob *o);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void func_801C68F0(Actor *o);
+void actorDrawWobbling(Actor *o);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -115,8 +115,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        taskEndAllOf(func_801C61F0);
-        t = taskAllocMust(0x18, func_801C61F0);
+        taskEndAllOf(wobbleChangeTask);
+        t = taskAllocMust(0x18, wobbleChangeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->h14 = *(u16 *)&D_801C8010;
@@ -238,7 +238,8 @@ void screenNegativeTask(s16 *a0) {
     }
 }
 
-void func_801C61F0(Tk *t) {
+/* Change how strongly the model wobbles. */
+void wobbleChangeTask(Tk *t) {
     SVECTOR v;
     s32 s;
 
@@ -262,7 +263,7 @@ void func_801C61F0(Tk *t) {
     }
 }
 
-void func_801C6380(Ob *o) {
+void particleLightVerts(Ob *o) {
     u8 unused[0x20];
     SVECTOR v;
     VECTOR a, b;
@@ -324,7 +325,7 @@ void programStart(void) {
         p->b = 0x80;
         p++;
     }
-    f = (u32)func_801C6380;
+    f = (u32)particleLightVerts;
     e = 0;
     n = D_8006AF4C->flags & 0x3F;
     while ((e = fileFindNextResource(e, 0xA, 0, n)) != 0) {
@@ -348,7 +349,7 @@ void programFrame(void) {
     actorUpdateMotion(D_801C8008);
     actorBoneMatrices(D_801C8008);
     actorWorldMatrices(D_801C8008);
-    func_801C68F0(D_801C8008);
+    actorDrawWobbling(D_801C8008);
     D_801C8008->flags |= 1;
     x = (u16)D_801C8060.vx * (u16)D_1F800010;
     y = (u16)D_801C8060.vy * (u16)D_1F800010;
@@ -402,7 +403,7 @@ void programEnd(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model from the vertex list D_801C8004, which can wobble, with the vertex colours from D_801C8000. */
-void func_801C68F0(Actor *o) {
+void actorDrawWobbling(Actor *o) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
     VECTOR d, c, w, d2;

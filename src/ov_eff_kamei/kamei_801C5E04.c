@@ -24,7 +24,7 @@ s32 waitScriptMotion(Actor *, s32);
 
 void command103(s32 arg0);
 void command104();
-void func_801C6124(void);
+void newFormFree(void);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -105,7 +105,8 @@ void command104() {
     D_801C6990->h2A = 0x40;
 }
 
-void func_801C6124(void) {
+/* Never used. */
+void newFormFree(void) {
     if (D_801C6974 != 0) {
         actorFree(D_801C6990);
         memFree((void *)D_801C6994);

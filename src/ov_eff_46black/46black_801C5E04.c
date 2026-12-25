@@ -156,21 +156,21 @@ void programFrame(void);
 void command180(EffectMsg *a);
 void command181(EffectMsg *a0);
 void command182();
-void func_801C6100(u8 *arg0);
+void particleDrawSwirling(u8 *arg0);
 void programStart(void);
 void programEnd(void);
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
-void func_801C7024(Md *o, u32 *a);
-void func_801C722C(Dw *p, s32 ot);
-void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
-void func_801C76A0(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
-void func_801C7AB8(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
-void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
-void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r);
-void func_801C8770(Fc3 *fc, s32 *ot, SVECTOR *r);
+void modelDrawSwirling(Md *o, u32 *a);
+void swirlGroundDraw(Dw *p, s32 ot);
+void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
+void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
+void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
+void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
+void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r);
+void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
@@ -257,7 +257,7 @@ void command182() {
 
 /* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
-void func_801C6100(u8 *arg0) {
+void particleDrawSwirling(u8 *arg0) {
     u8 *obj;
     u8 busy;
     Md *spr;
@@ -276,7 +276,7 @@ void func_801C6100(u8 *arg0) {
             *(u16 *)((u8 *)spr + 0x20) &= ~2;
         }
         *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)(obj + 0x74);
-        func_801C7024(spr, D_8007EE0C);
+        modelDrawSwirling(spr, D_8007EE0C);
     }
 }
 
@@ -296,7 +296,7 @@ void programStart(void) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(t, func_801C6100);
+                taskSetDraw(t, particleDrawSwirling);
             }
         }
     }
@@ -304,7 +304,7 @@ void programStart(void) {
         t = 0;
         while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(t, func_801C6100);
+                taskSetDraw(t, particleDrawSwirling);
             }
         }
     }
@@ -333,7 +333,7 @@ void programFrame(void) {
     D_801C8E38 += dt;
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_801C722C(D_801C8EA4, (s32)D_8007EE0C + 0x640);
+    swirlGroundDraw(D_801C8EA4, (s32)D_8007EE0C + 0x640);
     D_801C8E9C = lookupTarget(0);
     if (D_801C8E9C->h18 & 0x8000) {
         i = 0;
@@ -567,7 +567,7 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     fighterDrawParts((s32)arg0, (s32)arg1);
 }
 
-void func_801C7024(Md *o, u32 *a) {
+void modelDrawSwirling(Md *o, u32 *a) {
     SVECTOR *old = o->w4;
     SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
@@ -611,7 +611,7 @@ void func_801C7024(Md *o, u32 *a) {
     memFree(buf);
 }
 
-void func_801C722C(Dw *p, s32 ot) {
+void swirlGroundDraw(Dw *p, s32 ot) {
     SVECTOR z;
     CVECTOR c;
 
@@ -624,13 +624,13 @@ void func_801C722C(Dw *p, s32 ot) {
     D_801C8EAC = 0x64;
     D_801C8EB4 = *(s32 *)&c;
     if (D_8006B30C == 0) {
-        func_801C7338(p->w0, p->h10, p->w4, (s32 *)ot);
-        func_801C8230(p->w8, (s32 *)ot, &z);
-        func_801C7E14(p->w0, p->h1E, p->w20, (s32 *)ot);
+        swirlGroundDrawFT3(p->w0, p->h10, p->w4, (s32 *)ot);
+        swirlGroundDrawCells(p->w8, (s32 *)ot, &z);
+        swirlGroundDrawGT3(p->w0, p->h1E, p->w20, (s32 *)ot);
     } else {
-        func_801C7AB8(p->w0, p->h10, p->w4, (s32 *)ot);
-        func_801C8770(p->w8, (s32 *)ot, &z);
-        func_801C76A0(p->w0, p->h1E, p->w20, (s32 *)ot);
+        swirlGroundDrawFogFT3(p->w0, p->h10, p->w4, (s32 *)ot);
+        swirlGroundDrawFogCells(p->w8, (s32 *)ot, &z);
+        swirlGroundDrawFogGT3(p->w0, p->h1E, p->w20, (s32 *)ot);
     }
 }
 
@@ -646,7 +646,7 @@ void func_801C722C(Dw *p, s32 ot) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
+void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     s32 *a;
     CVECTOR c;
     SVECTOR v0, v1, v2;
@@ -701,7 +701,7 @@ void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C76A0(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
+void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -762,7 +762,7 @@ void func_801C76A0(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-void func_801C7AB8(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
+void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     CVECTOR c;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -819,7 +819,7 @@ void func_801C7AB8(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
+void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -881,7 +881,7 @@ void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
 
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
 
-void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, otz;
@@ -972,7 +972,7 @@ void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r) {
     }
 }
 
-void func_801C8770(Fc3 *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, dp0, dp1, dp2, otz, dp3;
