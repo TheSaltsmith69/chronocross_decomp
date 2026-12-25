@@ -227,8 +227,13 @@ verify:
 	@$(MAKE) --no-print-directory check $(OVERLAYS:%=check-%)
 	@echo "VERIFIED: the EXE and all $(words $(OVERLAYS)) overlays match"
 
+# splat takes C functions that return a pointer for undefined, and would give them
+# a fixed address. The names in symbol_addrs_blob.txt are all defined in C.
+UNDEF_AUTO := linker_scripts/undefined_funcs_auto.txt
 split:
 	$(PYTHON) -m splat split $(BASENAME).yaml
+	awk 'NR==FNR { own[$$1]; next } !($$1 in own)' symbol_addrs_blob.txt $(UNDEF_AUTO) > $(UNDEF_AUTO).tmp
+	mv $(UNDEF_AUTO).tmp $(UNDEF_AUTO)
 
 $(BUILD)/%.o: %.s
 	@mkdir -p $(dir $@)

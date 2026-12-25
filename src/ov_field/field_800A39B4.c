@@ -590,7 +590,7 @@ void func_800A5C00(void) {
     func_800308F8(func_800A5A28);
     func_80030904(func_800A593C);
     func_800308E0(func_800A5B14);
-    func_8009C60C();
+    initActors();
     D_800A1204 = 2;
     D_8006B3EE = 2;
     D_1F800000 = 3;
@@ -4931,9 +4931,9 @@ void func_800B323C(void) {
         if (!((s32)D_800E2508.objects[i].w38 & 0x1C020) && D_800E2508.objects[i].actor->scripts != 0) {
             D_800A1258 = (MATRIX *)&D_800E2508.objects[i];
             if ((D_800E2508.objects[i].w270.w >> 11) & 1) {
-                func_8009B1A0(D_800E2508.objects[i].actor2);
+                scriptRun(D_800E2508.objects[i].actor2);
             }
-            func_8009B1A0(D_800E2508.objects[i].actor);
+            scriptRun(D_800E2508.objects[i].actor);
         }
     }
 }
@@ -5298,13 +5298,13 @@ void func_800B4360(void) {
                     if (D_800E2508.objects[i].actor->scripts == 0) {
                         func_8009635C(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0x20);
                     } else {
-                        func_8009B0D8(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
+                        scriptStart(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     }
                     if (D_800E2508.objects[i].w270.bit.split) {
                         if (D_800E2508.objects[i].actor2->scripts == 0) {
                             func_8009635C(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0x20);
                         } else {
-                            func_8009B0D8(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
+                            scriptStart(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                         }
                     }
                     D_800E2508.objects[i].lastMotion = D_800E2508.objects[i].motion;
@@ -6190,11 +6190,11 @@ void func_800B74FC(void) {
         n = func_800C6BA4(-1);
         f = D_800E2508.objects[n].motionFile;
         func_800977C4(D_800E2508.objects[n].actor, (void *)((s32)f + f->motions));
-        func_8009B098(D_800E2508.objects[n].actor, (u8 *)f + f->w8);
+        scriptSetMore(D_800E2508.objects[n].actor, (u8 *)f + f->w8);
         if (D_800E2508.objects[n].w270.bit.split) {
             f = D_800E2508.objects[n].motionFile;
             func_800977C4(D_800E2508.objects[n].actor2, (void *)((s32)f + f->motions));
-            func_8009B098(D_800E2508.objects[n].actor2, (u8 *)f + f->w8);
+            scriptSetMore(D_800E2508.objects[n].actor2, (u8 *)f + f->w8);
         }
         D_800E25A8 = 0;
         D_1F800004->pc += 2;
@@ -6309,11 +6309,11 @@ void func_800B7B58(void) {
         id = func_800C6BA4(-3);
         h = D_800E2508.objects[id].motionFile;
         func_800977C4(D_800E2508.objects[id].actor, (void *)((s32)h + h->motions));
-        func_8009B098(D_800E2508.objects[id].actor, (u8 *)h + h->w8);
+        scriptSetMore(D_800E2508.objects[id].actor, (u8 *)h + h->w8);
         if (D_800E2508.objects[id].w270.bit.split) {
             h = D_800E2508.objects[id].motionFile;
             func_800977C4(D_800E2508.objects[id].actor2, (void *)((s32)h + h->motions));
-            func_8009B098(D_800E2508.objects[id].actor2, (u8 *)h + h->w8);
+            scriptSetMore(D_800E2508.objects[id].actor2, (u8 *)h + h->w8);
         }
         D_800E25A8 = 0;
         D_1F800004->pc += 2;
@@ -16764,9 +16764,9 @@ void func_800D8378(void) {
                         func_8009635C(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     }
                 } else {
-                    func_8009B0D8(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
+                    scriptStart(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     if (D_800E2508.objects[i].w270.bit.split) {
-                        func_8009B0D8(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
+                        scriptStart(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     }
                 }
             }

@@ -100,8 +100,8 @@ void func_801C6000() {
     while ((e = func_8004208C(e, 0x1A, 0x64616564)) != 0) {
         x = func_80041F6C(e);
     }
-    func_8009B098(k, x);
-    func_8009B0D8(k, 0x80, 7);
+    scriptSetMore(k, x);
+    scriptStart(k, 0x80, 7);
     D_801C6A18 = 0x182;
 }
 

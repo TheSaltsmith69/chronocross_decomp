@@ -419,7 +419,7 @@ void func_80096178(Actor *, void *draw);
 void func_80096180(Actor *);                 /* draw it as usual */
 void func_800989A4(Actor *, s32 n);          /* eyes: 0 open */
 void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
-s16 *func_8009AAE0(Actor *, s32 n);          /* variable of a script, 0x80: one for all */
+s16 *scriptVar(Actor *, s32 n);              /* variable of a script, 0x80: one for all */
 u8 *func_8009AB14(Actor *);
 void func_8009AB28(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* on the ground */
 void func_8009ABAC(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* with the height */
@@ -427,9 +427,9 @@ void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point);   /* 
 void func_8009AD74(Actor *a, Actor *b, VECTOR *pos, s16 point);      /* where they touch */
 void func_8009AE10(Actor *, u32 side, VECTOR *pos);   /* 0: middle, 1 to 4: sides */
 void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);  /* point of an oval */
-void *func_8009C9F4(Actor *, void *func);    /* start a task */
-void func_8009CA60(void *task);              /* end it */
-void *func_8009CB34(void *prev, void *func); /* next task with this function */
+void *actorTaskStart(Actor *, void *func);   /* start a task */
+void actorTaskEnd(void *task);               /* end it */
+void *actorTaskNext(void *prev, void *func); /* next task with this function */
 extern Resource *D_8006AF54;     /* model that is being loaded */
 extern SVECTOR D_8006B214;       /* camera: where it is ... */
 extern SVECTOR D_8006B21C;       /* ... and what it looks at */
@@ -477,8 +477,8 @@ void func_8009493C(Actor *, s16 n, s16 *bones, s16 frames);   /* where it was th
 void func_800977C4(Actor *, void *motions);
 void func_80097800(Actor *);                 /* back to its own motions */
 void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a smooth curve near three */
-void func_8009C920(void *after, void *node); /* put into a list */
-void func_8009C944(void *node);              /* take out of it */
+void listInsert(void *after, void *node);    /* put into a list */
+void listRemove(void *node);                 /* take out of it */
 
 /* battle program */
 extern u16 D_800D8688;           /* how far the ground goes back in the ordering table */

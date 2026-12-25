@@ -943,7 +943,7 @@ void func_80097B98(Actor *a, s32 bone, MATRIX *m);
 void func_80097C9C(Actor *a, s32 bone, MATRIX *m);
 void func_8009813C(Actor *a, Bone *b, s32 bone);
 void func_8003FB60(Actor *);
-void func_8009BD60(Actor *);
+void particleTasksEnd(Actor *);
 void func_8009CC0C(Actor *a, u32 *ot);
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 MATRIX *MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2);
@@ -1498,7 +1498,7 @@ void *func_8009552C(void *file, Actor *a, void *unused) {
 
 /* Free a character. */
 void func_80095578(Actor *a) {
-    func_8009BD60(a);
+    particleTasksEnd(a);
     func_8009561C(a);
     func_8003D504(a);
 }
@@ -1714,7 +1714,7 @@ void func_80095BBC(ClutTask *t) {
         return;
     }
     func_8003D504(t->colors);
-    func_8009CA60(t);
+    actorTaskEnd(t);
 }
 
 /* Put a white copy of its colors at x, y, for when it flashes; now, or (later) with a task without waiting. */
@@ -1738,7 +1738,7 @@ void func_80095C28(Actor *a, s32 later, s32 x, s32 y) {
         DrawSync(0);
         func_8003D504(colors);
     } else {
-        ClutTask *t = func_8009C9F4(a, func_80095BBC);
+        ClutTask *t = actorTaskStart(a, func_80095BBC);
 
         t->loaded = 0;
         t->actor = a;
@@ -3046,7 +3046,7 @@ void func_80099914(void) {
 }
 
 void func_8009991C(Actor *a) {
-    LightsTask *t = func_8009C9F4(a, func_80099880);
+    LightsTask *t = actorTaskStart(a, func_80099880);
 
     t->actor = a;
     t->rot.vx = t->rot.vy = t->rot.vz = 0;
@@ -3372,7 +3372,7 @@ void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d) {
 }
 
 /* A variable of the character's script, 0x80: one that all share: its value, ... */
-s16 func_8009AAA4(Actor *a, s32 n) {
+s16 scriptGetVar(Actor *a, s32 n) {
     if (!(n & 0x80)) {
         return a->vars[n & 0x7F];
     }
@@ -3380,7 +3380,7 @@ s16 func_8009AAA4(Actor *a, s32 n) {
 }
 
 /* ... where it is. */
-s16 *func_8009AAE0(Actor *a, s32 n) {
+s16 *scriptVar(Actor *a, s32 n) {
     if (!(n & 0x80)) {
         return &a->vars[n & 0x7F];
     }
@@ -3498,13 +3498,13 @@ void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
 }
 
 /* More scripts for a character, ... */
-void func_8009B098(Actor *a, void *scripts) {
+void scriptSetMore(Actor *a, void *scripts) {
     func_80094B90(scripts);
     a->moreScripts = scripts;
 }
 
 /* ... only its own. */
-void func_8009B0D0(Actor *a) {
+void scriptClearMore(Actor *a) {
     a->moreScripts = NULL;
 }
 
@@ -3516,8 +3516,8 @@ extern s32 D_800A32C4;
 extern s32 D_800A32F8;                  /* see unk_80040928.c */
 
 #define FRAMES (*(s16 *)0x1F800010)     /* D_1F800010 */
-void func_8009C968(void);               /* no tasks */
-void func_8009CB8C(void);               /* run them */
+void actorTaskInit(void);               /* no tasks */
+void actorTaskRunAll(void);             /* run them */
 
 /* Generators of particles that a script starts at a point of the character. */
 #define GEN_FOLLOWS 0x80                /* it goes with the character */
@@ -3544,8 +3544,8 @@ typedef struct {
     s16 rx, ry, rz;
 } SetEffectArgs;
 
-/* Start a script of a character. file: from 0x80 on one of those from func_8009B098. */
-void func_8009B0D8(Actor *a, s32 file, s32 number) {
+/* Start a script of a character. file: from 0x80 on one of those from scriptSetMore. */
+void scriptStart(Actor *a, s32 file, s32 number) {
     s32 n = file;
     s32 *p;
     s32 base, off;
@@ -3580,7 +3580,7 @@ void func_8009B0D8(Actor *a, s32 file, s32 number) {
 static const char D_8008EB00[] = "";
 
 /* Run it for this frame. A command returns how many halfwords to go on, 0: that is all for now. */
-void func_8009B1A0(Actor *a) {
+void scriptRun(Actor *a) {
     ActorState *s = stateOf(a);
     s32 n = 0;
 
@@ -3598,16 +3598,16 @@ void func_8009B1A0(Actor *a) {
 s32 scriptSet(Actor *a) {
     s16 *arg = a->args;
 
-    *func_8009AAE0(a, arg[1]) = arg[2];
+    *scriptVar(a, arg[1]) = arg[2];
     return 3;
 }
 
 /* 0x29: ... another variable */
 s32 scriptCopy(Actor *a) {
     s16 *arg = a->args;
-    s16 *v = func_8009AAE0(a, arg[1]);
+    s16 *v = scriptVar(a, arg[1]);
 
-    *v = *func_8009AAE0(a, arg[2]);
+    *v = *scriptVar(a, arg[2]);
     return 3;
 }
 
@@ -3689,8 +3689,8 @@ s32 scriptReturn(Actor *a) {
 /* 4: if: compare two variables, go on elsewhere when it is not so */
 s32 scriptGotoUnless(Actor *a) {
     s16 *arg = a->args;
-    s16 x = func_8009AAA4(a, arg[1]);
-    s16 y = func_8009AAA4(a, arg[2]);
+    s16 x = scriptGetVar(a, arg[1]);
+    s16 y = scriptGetVar(a, arg[2]);
     s32 r;
 
     COMPARE(r, arg[3], x, y)
@@ -3716,8 +3716,8 @@ s32 scriptSkipRemember(Actor *a) {
 /* 6: if: compare two variables; when it is not so go to what is behind the scriptElse or scriptEndIf there */
 s32 scriptIf(Actor *a) {
     s16 *arg = a->args;
-    s16 x = func_8009AAA4(a, arg[1]);
-    s16 y = func_8009AAA4(a, arg[2]);
+    s16 x = scriptGetVar(a, arg[1]);
+    s16 y = scriptGetVar(a, arg[2]);
     s32 r, n;
 
     COMPARE(r, arg[3], x, y)
@@ -3745,7 +3745,7 @@ s32 scriptEndIf(Actor *a) {
 /* Wait. They return 1 when it is over; late then says how much too late. */
 
 /* So many frames. 0: for ever. */
-s32 func_8009B600(Actor *a, s32 frames) {
+s32 waitScriptFrames(Actor *a, s32 frames) {
     ActorState *s = stateOf(a);
     s32 done = 0;
 
@@ -3764,7 +3764,7 @@ s32 func_8009B600(Actor *a, s32 frames) {
 }
 
 /* Until so many frames before the end of the motion: a key frame takes 4. */
-s32 func_8009B658(Actor *a, s32 frames) {
+s32 waitScriptMotion(Actor *a, s32 frames) {
     ActorState *s = stateOf(a);
     s32 done = 0;
 
@@ -3787,7 +3787,7 @@ s32 func_8009B658(Actor *a, s32 frames) {
 }
 
 /* Until so many frames before the end of the movement. */
-s32 func_8009B6D0(Actor *a, s32 frames) {
+s32 waitScriptMove(Actor *a, s32 frames) {
     ActorState *s = stateOf(a);
     s32 done = 0;
 
@@ -3813,12 +3813,12 @@ s32 func_8009B6D0(Actor *a, s32 frames) {
 
 /* 9: wait */
 s32 scriptWait(Actor *a) {
-    return (func_8009B600(a, a->args[1]) != 0) * 2;
+    return (waitScriptFrames(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x30: as many frames as a variable says */
 s32 scriptWaitVar(Actor *a) {
-    return (func_8009B600(a, *func_8009AAE0(a, a->args[1]) & 0x1FFF) != 0) * 2;
+    return (waitScriptFrames(a, *scriptVar(a, a->args[1]) & 0x1FFF) != 0) * 2;
 }
 
 /* If the same character attacks next, the script ends here: the attacks follow each other at once. */
@@ -3850,12 +3850,12 @@ s32 scriptWaitOrCombo(Actor *a) {
 
 /* 0xA: wait for the end of the motion, ... */
 s32 scriptWaitMotion(Actor *a) {
-    return func_8009B658(a, 0) != 0;
+    return waitScriptMotion(a, 0) != 0;
 }
 
 /* 0x27: ... or some frames before, ... */
 s32 scriptWaitMotionBefore(Actor *a) {
-    return (func_8009B658(a, a->args[1]) != 0) * 2;
+    return (waitScriptMotion(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x2C: ... but not if the same character attacks next */
@@ -3872,7 +3872,7 @@ s32 scriptWaitMotionOrCombo(Actor *a) {
 
 /* 0x2B: wait for the end of the movement, or some frames before */
 s32 scriptWaitMove(Actor *a) {
-    return (func_8009B6D0(a, a->args[1]) != 0) * 2;
+    return (waitScriptMove(a, a->args[1]) != 0) * 2;
 }
 
 /* 0x2F: how many vertical blanks a frame takes at least */
@@ -3892,8 +3892,8 @@ s32 scriptMotion(Actor *a) {
 /* 0x25: ... both from variables */
 s32 scriptMotionVar(Actor *a) {
     s16 *arg = a->args;
-    s16 number = func_8009AAA4(a, arg[1]);
-    s16 how = func_8009AAA4(a, arg[2]);
+    s16 number = scriptGetVar(a, arg[1]);
+    s16 how = scriptGetVar(a, arg[2]);
 
     func_8009635C(a, number, how);
     return 3;
@@ -3954,7 +3954,7 @@ s32 scriptSortFarthest(Actor *a) {
 }
 
 /* The matrix of a generator: v: the point, m: its bone. */
-void func_8009BB44(GenTask *task, SVECTOR *v, MATRIX *m) {
+void particleTaskPlace(GenTask *task, SVECTOR *v, MATRIX *m) {
     GenTask *t = task; /* FAKE: only decides the order of the first instructions */
     SVECTOR r;
     VECTOR s;
@@ -3985,31 +3985,31 @@ void func_8009BB44(GenTask *task, SVECTOR *v, MATRIX *m) {
 }
 
 /* Task: a generator goes with the character. */
-void func_8009BCD8(GenTask *t) {
+void particleTaskRun(GenTask *t) {
     s32 v;
     MATRIX *m;
 
     if (t->how & GEN_FOLLOWS) {
         func_80097854(t->actor, t->point, &v, &m);
-        func_8009BB44(t, (SVECTOR *)v, m);
+        particleTaskPlace(t, (SVECTOR *)v, m);
     }
     if (t->time != 0) {
         t->time -= D_1F800010;
         if (t->time <= 0) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
         }
     }
 }
 
 /* End these tasks of a character. */
-void func_8009BD60(Actor *a) {
+void particleTasksEnd(Actor *a) {
     ActorTask *t = NULL;
 
-    while ((t = func_8009CB34(t, func_8009BCD8)) != NULL) {
+    while ((t = actorTaskNext(t, particleTaskRun)) != NULL) {
         ActorTask *prev = t->prev;
 
         if (t->actor == a) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -4047,7 +4047,7 @@ s32 scriptStartParticles(Actor *a) {
     }
     r = NULL;
     while ((r = func_8004208C(r, RES_GENERATOR, name)) != NULL) {
-        t = func_8009C9F4(a, func_8009BCD8);
+        t = actorTaskStart(a, particleTaskRun);
         t->actor = a;
         t->how = arg->how;
         t->point = arg->point.b;
@@ -4058,7 +4058,7 @@ s32 scriptStartParticles(Actor *a) {
         t->rx = arg->rx;
         t->ry = arg->ry;
         t->rz = arg->rz;
-        func_8009BB44(t, (SVECTOR *)v, m);
+        particleTaskPlace(t, (SVECTOR *)v, m);
         func_8003B550(r, &t->m);
         func_8003B594(r);
     }
@@ -4075,21 +4075,21 @@ s32 scriptNop8(Actor *a) {
 
 /* Calculate with variables: 0x15: ++, ... */
 s32 scriptIncrement(Actor *a) {
-    ++*func_8009AAE0(a, a->args[1]);
+    ++*scriptVar(a, a->args[1]);
     return 2;
 }
 
 /* 0x16 */
 s32 scriptDecrement(Actor *a) {
-    --*func_8009AAE0(a, a->args[1]);
+    --*scriptVar(a, a->args[1]);
     return 2;
 }
 
 #define CALCULATE(op) \
     s16 *arg = a->args; \
-    s16 *v = func_8009AAE0(a, arg[1]); \
+    s16 *v = scriptVar(a, arg[1]); \
  \
-    *v op *func_8009AAE0(a, arg[2]); \
+    *v op *scriptVar(a, arg[2]); \
     return 3;
 
 /* 0x17 */
@@ -4130,7 +4130,7 @@ s32 scriptOr(Actor *a) {
 /* 0x1C: sine of an angle (a number, not a variable), ... */
 s32 scriptSine(Actor *a) {
     s16 *arg = a->args;
-    s16 *v = func_8009AAE0(a, arg[2]);
+    s16 *v = scriptVar(a, arg[2]);
 
     *v = func_80025044(arg[1] & 0xFFF);
     return 3;
@@ -4139,7 +4139,7 @@ s32 scriptSine(Actor *a) {
 /* 0x1D: ... cosine, ... */
 s32 scriptCosine(Actor *a) {
     s16 *arg = a->args;
-    s16 *v = func_8009AAE0(a, arg[2]);
+    s16 *v = scriptVar(a, arg[2]);
 
     *v = func_80025114(arg[1] & 0xFFF);
     return 3;
@@ -4148,7 +4148,7 @@ s32 scriptCosine(Actor *a) {
 /* 0x1E: ... the angle of x, y */
 s32 scriptAngle(Actor *a) {
     s16 *arg = a->args;
-    s16 *v = func_8009AAE0(a, arg[3]);
+    s16 *v = scriptVar(a, arg[3]);
 
     *v = func_80027684(arg[2], arg[1]);
     return 4;
@@ -4157,7 +4157,7 @@ s32 scriptAngle(Actor *a) {
 /* 0x1F: a random number below ... */
 s32 scriptRandom(Actor *a) {
     s16 *arg = a->args;
-    s16 *v = func_8009AAE0(a, arg[2]);
+    s16 *v = scriptVar(a, arg[2]);
 
     *v = rand() % arg[1];
     return 3;
@@ -4168,9 +4168,9 @@ s32 scriptDistance(Actor *a) {
     VECTOR p, q, dir;
     s32 dist;
     s16 *arg = a->args;
-    s16 *from = func_8009AAE0(a, arg[1]);
-    s16 *to = func_8009AAE0(a, arg[2]);
-    s16 *v = func_8009AAE0(a, arg[3]);
+    s16 *from = scriptVar(a, arg[1]);
+    s16 *to = scriptVar(a, arg[2]);
+    s16 *v = scriptVar(a, arg[3]);
 
     p.vx = from[0];
     p.vz = from[1];
@@ -4196,16 +4196,16 @@ s32 scriptNop2(Actor *a) {
 /* 0x23: print a variable */
 s32 scriptPrint(Actor *a) {
     /* FAKE: s32 */
-    func_8002FE30("%3x\n", ((s32 (*)(Actor *, s32))func_8009AAA4)(a, a->args[1]));
+    func_8002FE30("%3x\n", ((s32 (*)(Actor *, s32))scriptGetVar)(a, a->args[1]));
     return 2;
 }
 
 /* Begin: no tasks, the light from above. */
-void func_8009C60C(void) {
+void initActors(void) {
     s32 i;
     s8 *p;
 
-    func_8009C968();
+    actorTaskInit();
     i = 3;
     p = D_800A32D0 + i;
     D_800A32D4 = NULL;
@@ -4234,7 +4234,7 @@ void func_8009C60C(void) {
 }
 
 /* Each frame: the tasks, then the scripts of all characters. */
-void func_8009C718(void) {
+void updateActors(void) {
     DR_STP *p;
     s32 i;
     BattleChar *c;
@@ -4251,7 +4251,7 @@ void func_8009C718(void) {
     if (D_8006B479 == 1) {
         func_80098BC0();
     }
-    func_8009CB8C();
+    actorTaskRunAll();
     i = 0;
     while ((c = func_80030934(i)) != NULL) {
         Actor *a = c->actor;
@@ -4263,7 +4263,7 @@ void func_8009C718(void) {
             } else {
                 func_80096354(a, D_1F800010 * a->h2A);
             }
-            func_8009B1A0(a);
+            scriptRun(a);
         }
         i++;
     }
@@ -4308,7 +4308,7 @@ extern s32 D_800A32C8;                  /* how many ran in this frame */
 extern s32 D_800A3300;                  /* number of the face; nothing reads it */
 
 /* Put a node into a list behind another, ... */
-void func_8009C920(void *after, void *node) {
+void listInsert(void *after, void *node) {
     ActorTask *a = after;
     ActorTask *t = node;
     ActorTask *next = a->next;
@@ -4320,7 +4320,7 @@ void func_8009C920(void *after, void *node) {
 }
 
 /* ... take it out. */
-void func_8009C944(void *node) {
+void listRemove(void *node) {
     ActorTask *t = node;
     ActorTask *prev = t->prev;
     ActorTask *next = t->next;
@@ -4333,7 +4333,7 @@ void func_8009C944(void *node) {
 }
 
 /* No tasks. */
-void func_8009C968(void) {
+void actorTaskInit(void) {
     TaskPlace *t = D_800A12A8;
     s32 i = 127;
 
@@ -4344,12 +4344,12 @@ void func_8009C968(void) {
     D_800A32B8.prev = (ActorTask *)&D_800A32B8;
     D_800A32B8.func = NULL;
     do {
-        func_8009C920(D_800A32B8.prev, t++);
+        listInsert(D_800A32B8.prev, t++);
     } while (--i != -1);
 }
 
 /* Start one. The actor is only for the caller, it is not used. */
-void *func_8009C9F4(Actor *a, void *func) {
+void *actorTaskStart(Actor *a, void *func) {
     ActorTask *t = D_800A32B8.next;
 
     if (t == (ActorTask *)&D_800A32B8) {
@@ -4357,35 +4357,35 @@ void *func_8009C9F4(Actor *a, void *func) {
         func_80029DD8("Kz_porcCreate()\n  \x8B\xF3\x82\xA2\x82\xC4\x82\xE9\x83\x81\x83\x82\x83\x8A\x82\xAA\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");
         return NULL;
     }
-    func_8009C944(t);
-    func_8009C920(D_800A32A8.prev, t);
+    listRemove(t);
+    listInsert(D_800A32A8.prev, t);
     t->func = func;
     return t;
 }
 
 /* End it. */
-void func_8009CA60(void *task) {
-    func_8009C944(task);
-    func_8009C920(D_800A32B8.prev, task);
+void actorTaskEnd(void *task) {
+    listRemove(task);
+    listInsert(D_800A32B8.prev, task);
     ((ActorTask *)task)->func = NULL;
 }
 
 /* End all. */
-void func_8009CA98(void) {
+void actorTaskEndAll(void) {
     ActorTask *t = D_800A32A8.next;
 
     while (t != (ActorTask *)&D_800A32A8) {
         ActorTask *next = t->next;
 
         if (t->func != NULL) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
         }
         t = next;
     }
 }
 
 /* The first task with this function. */
-void *func_8009CAF4(void *func) {
+void *actorTaskFind(void *func) {
     ActorTask *t = D_800A32A8.next;
 
     while (t != (ActorTask *)&D_800A32A8) {
@@ -4401,7 +4401,7 @@ void *func_8009CAF4(void *func) {
 }
 
 /* The next one behind prev, 0: the first. */
-void *func_8009CB34(void *prev, void *func) {
+void *actorTaskNext(void *prev, void *func) {
     ActorTask *t;
 
     if (prev == NULL) {
@@ -4423,7 +4423,7 @@ void *func_8009CB34(void *prev, void *func) {
 }
 
 /* Run them all. */
-void func_8009CB8C(void) {
+void actorTaskRunAll(void) {
     ActorTask *t = D_800A32A8.next;
 
     D_800A32C8 = 0;

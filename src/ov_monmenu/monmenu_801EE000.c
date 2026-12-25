@@ -831,7 +831,7 @@ void func_801F04CC(void) {
             func_80096270(D_801F1B74[i], &t);
             func_80096294(D_801F1B74[i], &s);
             D_800A1258 = &m;
-            func_8009B1A0(D_801F1B74[i]);
+            scriptRun(D_801F1B74[i]);
             func_80096888(D_801F1B74[i]);
             func_80094140(D_801F1B74[i]);
             func_80094318(D_801F1B74[i]);

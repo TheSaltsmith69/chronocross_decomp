@@ -460,7 +460,7 @@ next:   /* FAKE: with a real loop the compiler takes constants out of it */
         Program *program = &D_80072418[RUNNING];
 
         func_8003F7D4();
-        func_8009C60C();
+        initActors();
         func_8004582C(8);
         file = RUNNING;
         if (file != 0 && file < 8) {

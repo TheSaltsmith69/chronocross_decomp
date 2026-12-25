@@ -358,7 +358,7 @@ void func_8003E444(void) {
 
 #define inUse(c) (!((c)->actor->flags & 1) && (((c)->w14 >> 1) & 1))
 
-void func_8009C718(void);
+void updateActors(void);
 
 /* Move the characters. */
 void func_8003EC44(void) {
@@ -367,7 +367,7 @@ void func_8003EC44(void) {
     Actor *a;
 
     i = 0;
-    func_8009C718();
+    updateActors();
     while ((c = func_80030934(i++)) != 0) {
         if (inUse(c)) {
             func_80096888(c->actor);
@@ -387,7 +387,7 @@ void func_8003EC44(void) {
     }
     a = D_8006B480;
     if (a != 0) {
-        func_8009B1A0(a);
+        scriptRun(a);
         func_80096354(D_8006B480, D_1F800010 * D_8006B480->h2A);
         if (!(a->flags & 1)) {
             func_80096888(D_8006B480);
@@ -665,7 +665,7 @@ void L8003F63C(void) {
     func_8003FA64();
     if (D_8006B3F8 == 0) {
         setUp();
-        func_8009C60C();
+        initActors();
         func_8001912C();
         ResetCallback();
         SetDispMask(0);

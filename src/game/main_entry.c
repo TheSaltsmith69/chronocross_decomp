@@ -72,7 +72,7 @@ int main(void) {
         func_80028614(fd);
         e = &D_80072418[D_8006CE2C.now];
         func_8003FA64();
-        func_8009C60C();
+        initActors();
         e->run();
     }
     func_8001A448();

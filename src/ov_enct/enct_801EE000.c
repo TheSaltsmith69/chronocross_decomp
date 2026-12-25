@@ -84,7 +84,7 @@ void func_8003073C(s32, s32, s32, s32, s32, s32);
 void func_800307CC(s32);
 void func_8008EFA4(void *weapon, s32 *size);
 void func_8009594C(Actor *, s32 *n); /* adds up how much there is to draw */
-void func_8009C60C(void);
+void initActors(void);
 
 /* battle program */
 extern u16 D_800DA600;
@@ -209,7 +209,7 @@ void func_801EE178(void) {
     D_8006EB60.pos.vx = 0;
     D_8006EB60.pos.vz = 0x1400;
     func_8004582C(6);
-    func_8009C60C();
+    initActors();
     D_800A1204 = 2;
     D_8006B3EE = 2;
     D_800A1274 = &D_8006EB60.m;
@@ -623,7 +623,7 @@ void func_801EEE64(u8 n, u8 who) {
     charBits(n).f10 = D_801F4EB5;
     func_8009635C(s->actor, 1, 0);
     func_80096888(s->actor);
-    func_8009B0D8(s->actor, 8, 0);
+    scriptStart(s->actor, 8, 0);
     func_80094140(s->actor);
     func_80094318(s->actor);
     func_80097918(s->actor, &s->actor->min, &s->actor->max);
@@ -1017,7 +1017,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         func_8009635C(s->actor, 1, 0);
         func_80096888(s->actor);
         if (s->h5C == 0) {
-            func_8009B0D8(s->actor, 8, 0);
+            scriptStart(s->actor, 8, 0);
         }
         func_80094140(s->actor);
         func_80094318(s->actor);

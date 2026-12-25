@@ -980,7 +980,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         w = func_800309D0(c->h[5] + t->target);
         if (w != NULL) {
             w->hC = c->h[4] + 0x80;
-            func_8009B0D8(w->actor, c->h[4] + 0x80, 7);
+            scriptStart(w->actor, c->h[4] + 0x80, 7);
         }
         break;
     case EFC_RING_OT: {
@@ -1190,7 +1190,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         i = 0;
         while ((w = func_8003099C(i)) != NULL) {
             w->hC = c->h[4] + 0x80;
-            func_8009B0D8(w->actor, c->h[4] + 0x80, w->b1A);
+            scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
             i++;
         }
         break;
@@ -1198,7 +1198,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         i = 0;
         while ((w = func_800309D0(i)) != NULL) {
             w->hC = c->h[4] + 0x80;
-            func_8009B0D8(w->actor, c->h[4] + 0x80, 7);
+            scriptStart(w->actor, c->h[4] + 0x80, 7);
             i++;
         }
         break;
@@ -1206,21 +1206,21 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         w = func_8003099C(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4] + 0x80;
-            func_8009B0D8(w->actor, c->h[4] + 0x80, w->b1A);
+            scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
         }
         break;
     case EFC_CASTER_SYS_SEQ:
         w = func_8003099C(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4];
-            func_8009B0D8(w->actor, c->h[4], w->b1A);
+            scriptStart(w->actor, c->h[4], w->b1A);
         }
         break;
     case EFC_TARGET_SYS_SEQ:
         w = func_800309D0(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4];
-            func_8009B0D8(w->actor, c->h[4], 0);
+            scriptStart(w->actor, c->h[4], 0);
         }
         break;
     case EFC_TARGET_MOTION:

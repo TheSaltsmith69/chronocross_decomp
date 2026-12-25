@@ -808,7 +808,7 @@ void func_8004A5E4(s32 tag, s32 voices, s32 volume);
 void func_8004A6D0(s32 tag, s32 voices, s32 pan);
 void func_8004A848(s32 song, s32 volume);
 void func_80094CD8(void *);
-void func_8009C60C(void);
+void initActors(void);
 
 /* field program */
 extern u8 D_800E157C[][2];       /* the face for a speaker: if it looks to the right, to the left */

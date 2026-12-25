@@ -215,7 +215,7 @@ typedef struct Actor {
     Bone *bones;      /* 0xB4 */
     HeldItem held[2]; /* 0xB8, weapons */
     void *scripts;    /* 0x100, from its file */
-    void *moreScripts; /* 0x104, from func_8009B098 */
+    void *moreScripts; /* 0x104, from scriptSetMore */
     s16 *args;        /* 0x108, script command that is running; [0] is its code */
     struct Actor *w10C; /* the one that has taken this one over */
     s16 late;         /* 0x110, below 0: the command starts that many frames too late */
@@ -675,9 +675,9 @@ void func_80098BFC(Actor *, SVECTOR **);
 void func_80099100(Actor *, void *, s32);
 void func_800992F8(Actor *, s32);
 void func_800994B4(Actor *);
-void func_8009B098(Actor *, void *scripts);
-void func_8009B0D8(Actor *, s32, s32);
-void func_8009B1A0(Actor *);
+void scriptSetMore(Actor *, void *scripts);
+void scriptStart(Actor *, s32, s32);
+void scriptRun(Actor *);
 void func_8009CDDC(Actor *, u32 *ot);
 
 #endif

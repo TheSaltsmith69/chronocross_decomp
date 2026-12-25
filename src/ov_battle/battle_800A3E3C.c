@@ -1740,7 +1740,7 @@ void func_800AA7BC(void) {
             func_8004A87C(0, 0x60, 0x7F);
         }
         if (c != 0) {
-            func_8009B0D8(c->actor, 0xB, 0);
+            scriptStart(c->actor, 0xB, 0);
         }
     }
     i = 0;
@@ -1756,7 +1756,7 @@ void func_800AA7BC(void) {
                 func_800957BC(o);
             }
             if (!(c->w14 & 1)) {
-                func_8009B0D8(o, 1, 0);
+                scriptStart(o, 1, 0);
             }
             m = o->held[0].model;
             if (m != 0) {

@@ -75,13 +75,13 @@ void func_801C5EB0(void) {
         k = func_80041F6C(e);
         func_800961E4(k, 1, 0, 0x280, 0x100);
         func_80096238(k, 0x100, 0xEE);
-        func_8009B0D8(k, 0, 0);
+        scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((ac = func_8003099C(i)) != 0) {
             ac->hC = 0x80;
-            func_8009B0D8(ac->actor, 0x80, ac->b1A);
+            scriptStart(ac->actor, 0x80, ac->b1A);
             i++;
         }
     }

@@ -74,12 +74,12 @@ void func_801C5EB0(void) {
         s = func_80041F6C(r);
         func_800961E4(s, 1, 0, 0x280, 0x100);
         func_80096238(s, 0x100, 0xEA);
-        func_8009B0D8(s, 0, 0);
+        scriptStart(s, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         for (i = 0; (p = func_8003099C(i)) != 0; i++) {
             p->hC = 0x80;
-            func_8009B0D8(p->actor, 0x80, p->b1A);
+            scriptStart(p->actor, 0x80, p->b1A);
         }
     }
 }

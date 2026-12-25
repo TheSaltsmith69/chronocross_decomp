@@ -661,7 +661,7 @@ q->w8 = q->w8 & ~0x80;
     D_801C80B8 = 0;
     D_801C80F8 = k = func_8003099C(0);
     k->hC = 0x80;
-    func_8009B0D8(k->actor, 0x80, k->b1A);
+    scriptStart(k->actor, 0x80, k->b1A);
     func_8002B41C();
 }
 

@@ -185,7 +185,7 @@ void func_801C6058(void) {
     q = func_8003099C(0);
     D_801C7BFC = q;
     q->hC = 0x80;
-    func_8009B0D8(q->actor, 0x80, q->b1A);
+    scriptStart(q->actor, 0x80, q->b1A);
 }
 
 void func_801C6128(s32 x, s32 y, u16 id) { RECT r; DR_MOVE *p; s32 u, v; v = (id / 16) * 8; u = (id % 16) * 4; r.y = v + y; r.x = u + x; r.w = 4; r.h = 8; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, u | 0x2C0, v + 0x100); AddPrim(D_8007EE0C + 10, p); }

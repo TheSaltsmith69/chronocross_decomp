@@ -90,7 +90,7 @@ void func_801C5F8C(Ev *e) {
     o->pos.vz += (v.vz << 8) * D_1F800010;
     e->h0 += D_1F800010;
     if ((s16)e->h0 > (s16)e->h2) {
-        func_8009B0D8(o, 3, 0);
+        scriptStart(o, 3, 0);
         o->flags &= 0xFFFE;
         func_80033F20(e);
     } else {

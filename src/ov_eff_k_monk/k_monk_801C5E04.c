@@ -70,7 +70,7 @@ void func_801C602C(void) {
     while ((D_801C6178 = func_8003099C(i)) != 0) {
         i++;
         D_801C6178->hC = 0x80;
-        func_8009B0D8(D_801C6178->actor, 0x80, D_801C6178->b1A);
+        scriptStart(D_801C6178->actor, 0x80, D_801C6178->b1A);
     }
 }
 

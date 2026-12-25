@@ -123,7 +123,7 @@ void func_801C6088(void) {
             k = func_80041F6C(e);
             func_800961E4(k, 1, 0, 0x1C0, 0x100);
             func_80096238(k, 0x100, 0xE2);
-            func_8009B0D8(k, 0, 0);
+            scriptStart(k, 0, 0);
             D_8006B480 = k;
             func_800A9EE0(k, 0);
         }
@@ -133,7 +133,7 @@ void func_801C6088(void) {
             k = func_80041F6C(e);
             func_800961E4(k, 1, 0, 0x200, 0x100);
             func_80096238(k, 0x100, 0xE3);
-            func_8009B0D8(k, 0, 0);
+            scriptStart(k, 0, 0);
             D_8006B480 = k;
             func_800A9EE0(k, 0);
         }
@@ -142,7 +142,7 @@ void func_801C6088(void) {
         i = 0;
         while ((ac = func_8003099C(i)) != 0) {
             ac->hC = 0x80;
-            func_8009B0D8(ac->actor, 0x80, ac->b1A);
+            scriptStart(ac->actor, 0x80, ac->b1A);
             i++;
         }
     }

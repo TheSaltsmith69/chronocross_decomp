@@ -1341,13 +1341,13 @@ void func_801CAEA8(void) {
         k = func_80041F6C(e);
         func_800961E4(k, 1, 0, 0x1C0, 0x100);
         func_80096238(k, 0x100, 0xE2);
-        func_8009B0D8(k, 0, 0);
+        scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((D_801CB370 = func_8003099C(i)) != 0) {
             D_801CB370->hC = 0x80;
-            func_8009B0D8(D_801CB370->actor, 0x80, D_801CB370->b1A);
+            scriptStart(D_801CB370->actor, 0x80, D_801CB370->b1A);
             i++;
         }
     }

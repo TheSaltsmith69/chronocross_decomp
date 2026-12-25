@@ -1,6 +1,6 @@
 #include "battle.h"
 
-/* Shadows, and the commands for characters in battle scripts. func_8009B1A0 runs a script: it
+/* Shadows, and the commands for characters in battle scripts. scriptRun runs a script: it
  * finds the command in the table D_800A0F0C. a->args[0] is the code, arguments follow. A command
  * returns how many halfwords to go on, or 0: that is all for this frame. Names in the comments are
  * those in the error messages. Places and angles are in three script variables, in the order
@@ -430,12 +430,12 @@ INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", D_800A3308);
 void func_800ABD88(Actor *a, char *by) {
     ActorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800AC0F8)) != 0) {
+    while ((t = actorTaskNext(t, func_800AC0F8)) != 0) {
         ActorTask *prev = t->prev;
 
         if (t->actor == a) {
             func_800ABD80("Move", by);
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -445,7 +445,7 @@ void func_800ABD88(Actor *a, char *by) {
 void func_800ABE24(Actor *a, char *by) {
     ActorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800AD880)) != 0) {
+    while ((t = actorTaskNext(t, func_800AD880)) != 0) {
         if (t->actor == a) {
             func_800ABD80("Hop", by);
         }
@@ -455,12 +455,12 @@ void func_800ABE24(Actor *a, char *by) {
 void func_800ABEB0(Actor *a, char *by) {
     ActorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800AC944)) != 0) {
+    while ((t = actorTaskNext(t, func_800AC944)) != 0) {
         ActorTask *prev = t->prev;
 
         if (t->actor == a) {
             func_800ABD80("OvalMove", by);
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -469,12 +469,12 @@ void func_800ABEB0(Actor *a, char *by) {
 void func_800ABF4C(Actor *a, char *by) {
     ActorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800AE31C)) != 0) {
+    while ((t = actorTaskNext(t, func_800AE31C)) != 0) {
         ActorTask *prev = t->prev;
 
         if (t->actor == a) {
             func_800ABD80("Rotation", by);
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -482,7 +482,7 @@ void func_800ABF4C(Actor *a, char *by) {
 
 /* Move to a place in so many frames. */
 MoveTask *func_800ABFE8(Actor *a, VECTOR *to, s32 time) {
-    MoveTask *t = func_8009C9F4(a, func_800AC0F8);
+    MoveTask *t = actorTaskStart(a, func_800AC0F8);
 
     t->actor = a;
     t->time = time;
@@ -508,7 +508,7 @@ void func_800AC0F8(MoveTask *t) {
         a->pos.vy = t->to.vy << 12;
         a->pos.vz = t->to.vz << 12;
         a->speed.vx = a->speed.vy = a->speed.vz = 0;
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -518,7 +518,7 @@ void func_800AC1D8(Actor *a, s32 time, SVECTOR *to) {
 
     a->moveTime = time;
     if (n > 0) {
-        MoveTask *t = func_8009C9F4(a, func_800AC0F8);
+        MoveTask *t = actorTaskStart(a, func_800AC0F8);
 
         t->actor = a;
         t->time = n;
@@ -606,7 +606,7 @@ s32 func_800AC484(Actor *a) {
 s32 func_800AC60C(Actor *a) {
     Short3 v;
     s16 *arg = a->args;
-    s16 *p = func_8009AAE0(a, arg[1]);
+    s16 *p = scriptVar(a, arg[1]);
     s16 n = arg[2];
 
     func_800ABD88(a, "PosMoveT");
@@ -633,7 +633,7 @@ s32 func_800AC788(Actor *a) {
     func_800ABD88(a, name);
     func_800ABE24(a, name);
     func_800ABEB0(a, name);
-    v = func_8009AAE0(a, arg[1]);
+    v = scriptVar(a, arg[1]);
     m = arg[3];
     a->speed.vx = v[0] * m;
     a->speed.vy = v[2] * m;
@@ -654,7 +654,7 @@ s32 func_800AC8A4(void) {
 /* Get the direction it moves in. */
 s32 func_800AC8AC(Actor *a) {
     VECTOR v;
-    s16 *d = func_8009AAE0(a, a->args[1]);
+    s16 *d = scriptVar(a, a->args[1]);
 
     v.vx = a->speed.vx >> 8;
     v.vy = a->speed.vy >> 8;
@@ -698,7 +698,7 @@ void func_800AC944(OvalTask *n) {
     *n->out = n->angle;
     n->time -= D_1F800010;
     if (n->time <= 0) {
-        func_8009CA60(n);
+        actorTaskEnd(n);
         a->speed.vz = 0;
         a->speed.vy = 0;
         a->speed.vx = 0;
@@ -754,8 +754,8 @@ s32 func_800ACADC(Actor *a) {
     c.vx = a->pos.vx + d.vx * (len >> 1);
     c.vy = a->pos.vy;
     c.vz = a->pos.vz + d.vz * (len >> 1);
-    s = *func_8009AAE0(a, arg[7]) / abs(arg[5]);
-    t = func_8009C9F4(a, func_800AC944);
+    s = *scriptVar(a, arg[7]) / abs(arg[5]);
+    t = actorTaskStart(a, func_800AC944);
     t->actor = a;
     t->time = a->late + s;
     t->turn = ang;
@@ -763,7 +763,7 @@ s32 func_800ACADC(Actor *a) {
     t->rx = len >> 1;
     t->speed = arg[5];
     t->angle = arg[5] * abs(a->late);
-    t->out = (u16 *)func_8009AAE0(a, arg[6]);
+    t->out = (u16 *)scriptVar(a, arg[6]);
     t->center = c;
     a->moveTime = s;
     return 8;
@@ -771,7 +771,7 @@ s32 func_800ACADC(Actor *a) {
 
 /* GetStandPos: the place in the battle where it belongs. */
 s32 func_800ACDB0(Actor *a) {
-    s16 *d = func_8009AAE0(a, a->args[1]);
+    s16 *d = scriptVar(a, a->args[1]);
     BattleChar *c = func_800B54D0(a);
 
     if (c == 0) {
@@ -797,7 +797,7 @@ s32 func_800ACE44(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
-    r = func_8009AAE0(a, arg[4]);
+    r = scriptVar(a, arg[4]);
     switch (arg[3]) {
     case 5:
         func_8009AD74(a, other, &v, 0xF);
@@ -820,7 +820,7 @@ s32 func_800ACE44(Actor *a) {
 
 /* Set the position. */
 s32 func_800ACFB0(Actor *a) {
-    s16 *r = func_8009AAE0(a, a->args[1]);
+    s16 *r = scriptVar(a, a->args[1]);
 
     a->pos.vx = r[0] << 12;
     a->pos.vz = r[1] << 12;
@@ -842,7 +842,7 @@ s32 func_800AD018(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetApproachPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
-    r = func_8009AAE0(a, arg[3]);
+    r = scriptVar(a, arg[3]);
     func_8009AC54(a, other, &v, &dist, 0xF);
     r[0] = (a->pos.vx + v.vx * dist) >> 12;
     r[1] = (a->pos.vz + v.vz * dist) >> 12;
@@ -864,7 +864,7 @@ s32 func_800AD150(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetApproachPos2()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
-    r = func_8009AAE0(a, arg[3]);
+    r = scriptVar(a, arg[3]);
     func_8009AC54(a, other, &v, &dist, arg[4]);
     r[0] = (a->pos.vx + v.vx * dist) >> 12;
     r[1] = (a->pos.vz + v.vz * dist) >> 12;
@@ -883,7 +883,7 @@ s32 func_800AD288(Actor *a) {
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_GetELPos()", D_800A0F00[arg[1]]);
     }
-    r = func_8009AAE0(a, arg[4]);
+    r = scriptVar(a, arg[4]);
     func_8009789C(c->actor, arg[3], &v);
     r[0] = v.vx;
     r[1] = v.vz;
@@ -906,7 +906,7 @@ s32 func_800AD36C(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetRaitoPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
-    r = func_8009AAE0(a, arg[4]);
+    r = scriptVar(a, arg[4]);
     switch (arg[3]) {
     case 5:
         func_8009AD74(a, other, &to, 0xF);
@@ -946,8 +946,8 @@ s32 func_800AD564(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetLenPos()", D_800A0F00[arg[2]]);
     }
     other = c->actor;
-    angle = func_8009AAE0(a, arg[3]);
-    r = func_8009AAE0(a, arg[5]);
+    angle = scriptVar(a, arg[3]);
+    r = scriptVar(a, arg[5]);
     len = arg[4];
     v = other->pos;
     r[0] = (v.vx + -func_80025044(angle[0]) * len) >> 12;
@@ -995,7 +995,7 @@ s32 func_800AD6A8(Actor *a) {
     d.vy = 0;
     d.vz = -0x1000;
     ApplyMatrixLV(&m, &d, &d);
-    r = func_8009AAE0(a, arg[4]);
+    r = scriptVar(a, arg[4]);
     r[0] = d.vx + (v.vx >> 12);
     r[1] = d.vz + (v.vz >> 12);
     r[2] = d.vy + (v.vy >> 12);
@@ -1030,7 +1030,7 @@ void func_800AD880(HopTask *task) {
         a->pos.vy = t->y << 12;
         a->pos.vz = t->z << 12;
         a->speed.vx = a->speed.vy = a->speed.vz = 0;
-        func_8009CA60(task);
+        actorTaskEnd(task);
     }
 }
 
@@ -1056,7 +1056,7 @@ HopTask *func_800AD9D0(Actor *a, VECTOR *to, VECTOR *top, s32 time, s32 gravity)
     top->vx = a->pos.vx + a->speed.vx * h;
     top->vz = a->pos.vz + a->speed.vz * h;
     top->vy = a->pos.vy + (dy + gravity / 2 * hh);
-    t = func_8009C9F4(a, func_800AD880);
+    t = actorTaskStart(a, func_800AD880);
     t->actor = a;
     t->time = time;
     t->started = 0;
@@ -1081,7 +1081,7 @@ HopTask *func_800ADBEC(Actor *a, VECTOR *to, s32 time) {
     vz = (to->vz - a->pos.vz) / time;
     a->speed.vy = -(g * time);
     a->speed.vz = vz;
-    t = func_8009C9F4(a, func_800AD880);
+    t = actorTaskStart(a, func_800AD880);
     t->actor = a;
     t->time = time;
     t->started = 0;
@@ -1106,7 +1106,7 @@ HopTask *func_800ADD8C(Actor *a, VECTOR *to, s32 time) {
     g = ((g - a->pos.vy) * 2) / (time * time);
     a->speed.vy = 0;
     a->speed.vz = vz;
-    t = func_8009C9F4(a, func_800AD880);
+    t = actorTaskStart(a, func_800AD880);
     t->actor = a;
     t->time = time;
     t->started = 0;
@@ -1140,7 +1140,7 @@ void func_800ADF14(Actor *a, HopTask *t) {
         a->pos.vy = t->y << 12;
         a->pos.vz = t->z << 12;
         a->speed.vx = a->speed.vy = a->speed.vz = 0;
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -1148,13 +1148,13 @@ void func_800ADF14(Actor *a, HopTask *t) {
  * get the highest point. */
 s32 func_800AE02C(Actor *a) {
     s16 *arg = a->args;
-    s16 *s = func_8009AAE0(a, arg[1]);
+    s16 *s = scriptVar(a, arg[1]);
     s16 *d;
     HopTask *t;
     VECTOR to;
     VECTOR top;
 
-    d = func_8009AAE0(a, arg[2]);
+    d = scriptVar(a, arg[2]);
     to.vx = s[0] << 12;
     to.vz = s[1] << 12;
     to.vy = s[2] << 12;
@@ -1171,7 +1171,7 @@ s32 func_800AE02C(Actor *a) {
 /* Jump up to a place. */
 s32 func_800AE11C(Actor *a) {
     s16 *arg = a->args;
-    s16 *r = func_8009AAE0(a, arg[1]);
+    s16 *r = scriptVar(a, arg[1]);
     VECTOR v;
     HopTask *t;
 
@@ -1188,7 +1188,7 @@ s32 func_800AE11C(Actor *a) {
 /* Fall down to a place. */
 s32 func_800AE1C0(Actor *a) {
     s16 *arg = a->args;
-    s16 *r = func_8009AAE0(a, arg[1]);
+    s16 *r = scriptVar(a, arg[1]);
     VECTOR v;
     HopTask *t;
 
@@ -1204,7 +1204,7 @@ s32 func_800AE1C0(Actor *a) {
 
 /* Get the rotation. */
 s32 func_800AE264(Actor *a) {
-    s16 *d = func_8009AAE0(a, a->args[1]);
+    s16 *d = scriptVar(a, a->args[1]);
 
     d[0] = a->rot.vx;
     d[1] = a->rot.vz;
@@ -1214,7 +1214,7 @@ s32 func_800AE264(Actor *a) {
 
 /* Set the rotation. */
 s32 func_800AE2C0(Actor *a) {
-    s16 *d = func_8009AAE0(a, a->args[1]);
+    s16 *d = scriptVar(a, a->args[1]);
 
     a->rot.vx = d[0];
     a->rot.vz = d[1];
@@ -1237,7 +1237,7 @@ void func_800AE31C(RotTask *t) {
     a->rot.vy = (t->rot.vy >> 12) & 0xFFF;
     a->rot.vz = (t->rot.vz >> 12) & 0xFFF;
     if ((t->time -= n) <= 0) {
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -1253,7 +1253,7 @@ s32 func_800AE3FC(Actor *a) {
     s32 h;
 
     func_800ABF4C(a, "Rot");
-    r = func_8009AAE0(a, arg[1]);
+    r = scriptVar(a, arg[1]);
     to.vx = r[0] & 0xFFF;
     to.vz = r[1] & 0xFFF;
     to.vy = r[2] & 0xFFF;
@@ -1261,7 +1261,7 @@ s32 func_800AE3FC(Actor *a) {
     v.vx = (d.vx << 12) / n;
     v.vz = (d.vz << 12) / n;
     v.vy = (d.vy << 12) / n;
-    t = func_8009C9F4(a, func_800AE31C);
+    t = actorTaskStart(a, func_800AE31C);
     t->actor = a;
     t->time = n + a->late;
     t->speed.vx = v.vx;
@@ -1311,7 +1311,7 @@ void func_800AE674(BoneRotTask *task) {
     if (t->time != 0) {
         t->time -= n;
         if (t->time <= 0) {
-            func_8009CA60(task);
+            actorTaskEnd(task);
         }
     }
 }
@@ -1330,14 +1330,14 @@ s32 func_800AE7B0(Actor *a) {
     arg = a->args;
     bone = arg[1];
     time = arg[3];
-    while ((n = func_8009CB34(n, func_800AE674)) != 0) {
+    while ((n = actorTaskNext(n, func_800AE674)) != 0) {
         prev = (BoneRotTask *)n->prev;
         if (n->actor == a && n->bone == bone) {
-            func_8009CA60(n);
+            actorTaskEnd(n);
             n = prev;
         }
     }
-    w = func_8009AAE0(a, arg[2]);
+    w = scriptVar(a, arg[2]);
     r.vx = w[0] & 0xFFF;
     r.vz = w[1] & 0xFFF;
     r.vy = w[2] & 0xFFF;
@@ -1346,7 +1346,7 @@ s32 func_800AE7B0(Actor *a) {
         v.vx = (o.vx << 12) / time;
         v.vz = (o.vz << 12) / time;
         v.vy = (o.vy << 12) / time;
-        t = func_8009C9F4(a, func_800AE674);
+        t = actorTaskStart(a, func_800AE674);
         t->actor = a;
         t->time = time;
         t->bone = bone;
@@ -1370,16 +1370,16 @@ s32 func_800AEA48(Actor *a) {
     s16 *r;
     BoneRotTask *t;
 
-    while ((n = func_8009CB34(n, func_800AE674)) != 0) {
+    while ((n = actorTaskNext(n, func_800AE674)) != 0) {
         BoneRotTask *prev = (BoneRotTask *)n->prev;
 
         if (n->actor == a && n->bone == bone) {
-            func_8009CA60(n);
+            actorTaskEnd(n);
             n = prev;
         }
     }
-    r = func_8009AAE0(a, arg[2]);
-    t = func_8009C9F4(a, func_800AE674);
+    r = scriptVar(a, arg[2]);
+    t = actorTaskStart(a, func_800AE674);
     t->actor = a;
     t->time = 0;
     t->bone = bone;
@@ -1409,7 +1409,7 @@ void func_800AEB98(PitchTask *n) {
         if (n->unlock != 0) {
             a->bones->info->flags.b.own = 0;
         }
-        func_8009CA60(n);
+        actorTaskEnd(n);
     }
 }
 
@@ -1418,7 +1418,7 @@ void func_800AEC64(Actor *a, s16 time, s16 to, s16 unlock) {
     PitchTask *q;
 
     if (t > 0) {
-        q = func_8009C9F4(a, func_800AEB98);
+        q = actorTaskStart(a, func_800AEB98);
         q->actor = a;
         q->time = t;
         q->unlock = unlock;
@@ -1439,11 +1439,11 @@ void func_800AEC64(Actor *a, s16 time, s16 to, s16 unlock) {
 void func_800AED98(Actor *a) {
     ActorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800AEB98)) != 0) {
+    while ((t = actorTaskNext(t, func_800AEB98)) != 0) {
         ActorTask *prev = t->prev;
 
         if (t->actor == a) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -1523,7 +1523,7 @@ s32 func_800AF070(Actor *a) {
 
     func_800AED98(a);
     arg = a->args;
-    p = func_8009AAE0(a, arg[1]);
+    p = scriptVar(a, arg[1]);
     func_8009789C(a, 9, &from);
     from.vx <<= 12;
     from.vy <<= 12;
@@ -1573,7 +1573,7 @@ RotTask *func_800AF1D8(Actor *a, VECTOR *to, s32 time) {
         q = 0;
     } else {
         if (t) { /* FAKE: both ways are the same */
-            q = func_8009C9F4(a, func_800AE31C);
+            q = actorTaskStart(a, func_800AE31C);
             q->actor = a;
             q->time = t;
             q->speed.vy = time;
@@ -1582,7 +1582,7 @@ RotTask *func_800AF1D8(Actor *a, VECTOR *to, s32 time) {
             q->rot.vy = a->rot.vy << 12;
             q->rot.vx = (q->rot.vz = 0);
         } else {
-            q = func_8009C9F4(a, func_800AE31C);
+            q = actorTaskStart(a, func_800AE31C);
             q->actor = a;
             q->time = t;
             q->speed.vy = time;
@@ -1633,7 +1633,7 @@ s32 func_800AF458(Actor *a) {
 
     func_800ABEB0(a, name);
     func_800ABF4C(a, name);
-    r = func_8009AAE0(a, arg[1]);
+    r = scriptVar(a, arg[1]);
     v.vx = r[0] << 12;
     v.vy = r[2] << 12;
     v.vz = r[1] << 12;
@@ -1711,15 +1711,15 @@ s32 func_800AF6C4(Actor *a) {
     }
     func_8009789C(c->actor, (s16)bone, &a->look);
     p = 0;
-    while ((p = func_8009CB34(p, func_800AF690)) != 0) {
+    while ((p = actorTaskNext(p, func_800AF690)) != 0) {
         ActorTask *prev = p->prev;
 
         if (p->actor == a) {
-            func_8009CA60(p);
+            actorTaskEnd(p);
             p = prev;
         }
     }
-    t = func_8009C9F4(a, func_800AF690);
+    t = actorTaskStart(a, func_800AF690);
     t->actor = a;
     t->target = c;
     t->bone = (s16)bone;
@@ -1731,11 +1731,11 @@ s32 func_800AF6C4(Actor *a) {
 s32 func_800AF83C(Actor *a) {
     ActorTask *p = 0;
 
-    while ((p = func_8009CB34(p, func_800AF690)) != 0) {
+    while ((p = actorTaskNext(p, func_800AF690)) != 0) {
         ActorTask *prev = p->prev;
 
         if (p->actor == a) {
-            func_8009CA60(p);
+            actorTaskEnd(p);
             p = prev;
         }
     }
@@ -1753,8 +1753,8 @@ s32 func_800AF8B8(Actor *a) {
         func_80029DD8(IS_NULL, "Kz_GeAttackData()", "GET_ACTION");
         return 3;
     }
-    kind = func_8009AAE0(a, arg[1]);
-    hand = func_8009AAE0(a, arg[2]);
+    kind = scriptVar(a, arg[1]);
+    hand = scriptVar(a, arg[2]);
     *kind = p->which;
     *hand = D_800A32CC;
     return 3;
@@ -1777,7 +1777,7 @@ s32 func_800AF954(Actor *a) {
     }
     e = &h[4 + (((D_800A32CC ^ 1) + (D_800A32D8 + 1) * 2) * 8 + q->which * 2 + D_800A32CC) * 2];
     b = *e;
-    *func_8009AAE0(a, arg[1]) = b;
+    *scriptVar(a, arg[1]) = b;
     D_800A32D8 = n->which;
     return 2;
 }
@@ -1795,7 +1795,7 @@ s32 func_800AFA34(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetCommon()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h12;
+    *scriptVar(a, arg[2]) = c->h12;
     return 3;
 }
 
@@ -1807,7 +1807,7 @@ s32 func_800AFAC8(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetHitType()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h10;
+    *scriptVar(a, arg[2]) = c->h10;
     return 3;
 }
 
@@ -1819,7 +1819,7 @@ s32 func_800AFB5C(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetDeath()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = ((Dead *)&c->w14)->dead;
+    *scriptVar(a, arg[2]) = ((Dead *)&c->w14)->dead;
     return 3;
 }
 
@@ -1831,7 +1831,7 @@ s32 func_800AFBF4(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetStatusL()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = ((u16 *)&c->w14)[0];
+    *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[0];
     return 3;
 }
 
@@ -1843,7 +1843,7 @@ s32 func_800AFC88(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetStatusH()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = ((u16 *)&c->w14)[1];
+    *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[1];
     return 3;
 }
 
@@ -1855,7 +1855,7 @@ s32 func_800AFD1C(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus0()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h20;
+    *scriptVar(a, arg[2]) = c->h20;
     return 3;
 }
 
@@ -1867,7 +1867,7 @@ s32 func_800AFDB0(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus1()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h22;
+    *scriptVar(a, arg[2]) = c->h22;
     return 3;
 }
 
@@ -1879,7 +1879,7 @@ s32 func_800AFE44(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus2()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h24;
+    *scriptVar(a, arg[2]) = c->h24;
     return 3;
 }
 
@@ -1891,7 +1891,7 @@ s32 func_800AFED8(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus3()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h26;
+    *scriptVar(a, arg[2]) = c->h26;
     return 3;
 }
 
@@ -1903,7 +1903,7 @@ s32 func_800AFF6C(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetAttrib()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->b1B;
+    *scriptVar(a, arg[2]) = c->b1B;
     return 3;
 }
 
@@ -1915,7 +1915,7 @@ s32 func_800B0000(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetMonBit()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h18 >> 15;
+    *scriptVar(a, arg[2]) = c->h18 >> 15;
     return 3;
 }
 
@@ -1927,7 +1927,7 @@ s32 func_800B0098(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetOption()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h28;
+    *scriptVar(a, arg[2]) = c->h28;
     return 3;
 }
 
@@ -1944,7 +1944,7 @@ s32 func_800B012C(Actor *a) {
 
 /* A number that scripts can leave for each other. */
 s32 func_800B0184(Actor *a) {
-    s16 *r = func_8009AAE0(a, a->args[1]);
+    s16 *r = scriptVar(a, a->args[1]);
 
     *r = a->h146;
     return 2;
@@ -1963,7 +1963,7 @@ s32 func_800B01E4(Actor *a) {
     if (!c) {
         func_80029DD8("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", D_800A0F00[2], a);
     }
-    *func_8009AAE0(a, arg[1]) = c->h18 & 0x7FFF;
+    *scriptVar(a, arg[1]) = c->h18 & 0x7FFF;
     return 2;
 }
 
@@ -1975,7 +1975,7 @@ s32 func_800B0268(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetPnum()", D_800A0F00[2]);
     }
-    *func_8009AAE0(a, arg[1]) = (c->w14 >> 4) & 7;
+    *scriptVar(a, arg[1]) = (c->w14 >> 4) & 7;
     return 2;
 }
 
@@ -1986,8 +1986,8 @@ s32 func_800B02EC(Actor *a) {
     BattleChar *p;
     s32 n, me;
 
-    count = func_8009AAE0(a, arg[1]);
-    index = func_8009AAE0(a, arg[2]);
+    count = scriptVar(a, arg[1]);
+    index = scriptVar(a, arg[2]);
     n = 0;
     me = -1;
     while (1) {
@@ -2016,7 +2016,7 @@ s32 func_800B03B0(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipGrandorion()", D_800A0F00[2]);
     }
-    *func_8009AAE0(a, arg[1]) = (c->w14 >> 13) & 1;
+    *scriptVar(a, arg[1]) = (c->w14 >> 13) & 1;
     return 2;
 }
 
@@ -2028,7 +2028,7 @@ s32 func_800B0434(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveShield()", D_800A0F00[2]);
     }
-    *func_8009AAE0(a, arg[1]) = (c->w14 >> 14) & 1;
+    *scriptVar(a, arg[1]) = (c->w14 >> 14) & 1;
     return 2;
 }
 
@@ -2040,7 +2040,7 @@ s32 func_800B04B8(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveGoods()", D_800A0F00[2]);
     }
-    *func_8009AAE0(a, arg[1]) = (c->w14 >> 15) & 1;
+    *scriptVar(a, arg[1]) = (c->w14 >> 15) & 1;
     return 2;
 }
 
@@ -2052,7 +2052,7 @@ s32 func_800B053C(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBeta()", D_800A0F00[arg[1]]);
     }
-    *func_8009AAE0(a, arg[2]) = c->h2A;
+    *scriptVar(a, arg[2]) = c->h2A;
     return 3;
 }
 
@@ -2103,16 +2103,16 @@ s32 func_800B0718(Actor *a) {
     BlinkTask *t = 0;
     BlinkTask *p;
 
-    while ((t = func_8009CB34(t, func_800B06D4))) {
+    while ((t = actorTaskNext(t, func_800B06D4))) {
         BlinkTask *prev = (BlinkTask *)t->prev;
 
         p = t;
         if (p->actor == a && p->a == xs && p->b == ys) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
-    p = func_8009C9F4(a, func_800B06D4);
+    p = actorTaskStart(a, func_800B06D4);
     p->actor = a;
     p->on = 0;
     p->time = 0;
@@ -2128,11 +2128,11 @@ s32 func_800B0828(Actor *a) {
     s16 *arg = a->args;
     BlinkTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800B06D4)) != 0) {
+    while ((t = actorTaskNext(t, func_800B06D4)) != 0) {
         BlinkTask *prev = (BlinkTask *)t->prev;
 
         if (t->actor == a && t->a == arg[1] && t->b == arg[2]) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -2362,7 +2362,7 @@ void func_800B0EE0(ColorTask *task) {
     task->time = -FRAMES.n + task->time;
     t = FRAMES.n;
     if (task->time <= 0) {
-        func_8009CA60(task);
+        actorTaskEnd(task);
         return;
     }
     x = q->dr * t;
@@ -2408,7 +2408,7 @@ s32 func_800B10D0(Actor *a) {
     ColorTask *q;
 
     if (t > 0) {
-        q = func_8009C9F4(a, func_800B0EE0);
+        q = actorTaskStart(a, func_800B0EE0);
         q->actor = a;
         q->time = t + a->late;
         q->n = arg[2];
@@ -2442,7 +2442,7 @@ void func_800B12F4(ColorTask *task) {
     q->time -= D_1F800010;
     if (q->time <= 0) {
         *(u32 *)&a->color = *(u32 *)&q->to;
-        func_8009CA60(task);
+        actorTaskEnd(task);
     }
 }
 
@@ -2456,10 +2456,10 @@ s32 func_800B1460(Actor *a) {
     s16 x, y, z;
 
     r = 0;
-    while ((r = func_8009CB34(r, func_800B12F4)) != 0) {
+    while ((r = actorTaskNext(r, func_800B12F4)) != 0) {
         prev = (ColorTask *)r->prev;
         if (r->actor == a) {
-            func_8009CA60(r);
+            actorTaskEnd(r);
             r = prev;
         }
     }
@@ -2467,7 +2467,7 @@ s32 func_800B1460(Actor *a) {
     h = arg[1];
     t = arg[1];
     if (h > 0) {
-        n = func_8009C9F4(a, func_800B12F4);
+        n = actorTaskStart(a, func_800B12F4);
         n->actor = a;
         n->time = t;
         n->n = arg[2];
@@ -2494,7 +2494,7 @@ s32 func_800B1460(Actor *a) {
                 n->time -= m;
             } else {
                 func_800961B8(a, longArg(arg + 5));
-                func_8009CA60(n);
+                actorTaskEnd(n);
             }
         }
     } else {
@@ -2524,7 +2524,7 @@ void func_800B1790(ColorTask *task) {
     q->time -= D_1F800010;
     if (q->time <= 0) {
         copyRGB(a->colors[q->n], q->to);
-        func_8009CA60(task);
+        actorTaskEnd(task);
     }
 }
 
@@ -2539,18 +2539,18 @@ s32 func_800B1940(Actor *a) {
     s16 x, y, z;
 
     r = 0;
-    while ((r = func_8009CB34(r, func_800B1790)) != 0) {
+    while ((r = actorTaskNext(r, func_800B1790)) != 0) {
         prev = (ColorTask *)r->prev;
         n = r;
         if (r->actor == a && r->n == h) {
-            func_8009CA60(r);
+            actorTaskEnd(r);
             r = prev;
         }
     }
     *(u32 *)&c = (u16)arg[4] | ((u16)arg[5] << 16);
     *(u32 *)&e = (u16)arg[6] | ((u16)arg[7] << 16);
     if (t > 0) {
-        n = func_8009C9F4(a, func_800B1790);
+        n = actorTaskStart(a, func_800B1790);
         n->actor = a;
         n->time = t;
         n->n = i;
@@ -2575,7 +2575,7 @@ s32 func_800B1940(Actor *a) {
                 n->time -= m;
             } else {
                 copyRGB(a->colors[i], e);
-                func_8009CA60(n);
+                actorTaskEnd(n);
             }
         }
     } else {
@@ -2610,7 +2610,7 @@ void func_800B1D0C(ColorTask *task) {
         func_800961A4(a, ACTOR_TRANSLUCENT);
         func_800961C8(a, 0);
         func_80096180(a);
-        func_8009CA60(task);
+        actorTaskEnd(task);
     }
 }
 
@@ -2625,17 +2625,17 @@ s32 func_800B1EA4(Actor *a) {
     s16 t;
 
     r = 0;
-    while ((r = func_8009CB34(r, func_800B1D0C)) != 0) {
+    while ((r = actorTaskNext(r, func_800B1D0C)) != 0) {
         prev = (ColorTask *)r->prev;
         if (r->actor == a) {
-            func_8009CA60(r);
+            actorTaskEnd(r);
             r = prev;
         }
     }
     arg = a->args;
     t = arg[1];
     if (t + a->late > 0) {
-        n = func_8009C9F4(a, func_800B1D0C);
+        n = actorTaskStart(a, func_800B1D0C);
         n->actor = a;
         n->time = t;
         *(u32 *)&c = longArg(arg + 2);
@@ -2682,7 +2682,7 @@ s32 func_800B1EA4(Actor *a) {
 void func_800B21C8(Actor *a) {
     ColorTask *t = 0;
 
-    while ((t = func_8009CB34(t, func_800B1D0C)) != 0) {
+    while ((t = actorTaskNext(t, func_800B1D0C)) != 0) {
         ColorTask *prev = (ColorTask *)t->prev;
 
         if (t->actor == a) {
@@ -2690,7 +2690,7 @@ void func_800B21C8(Actor *a) {
             func_800961A4(a, ACTOR_TRANSLUCENT);
             func_800961C8(a, 0);
             func_80096180(a);
-            func_8009CA60(t);
+            actorTaskEnd(t);
             t = prev;
         }
     }
@@ -2742,7 +2742,7 @@ void func_800B2390(LightTask *t) {
         }
         t->time -= D_1F800010;
         if (t->time <= 0) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
             D_800A32D0[t->light]--;
             if (D_800A32D0[t->light] < 0) {
                 func_80029DD8(NO_NEW_LIGHT);
@@ -2759,7 +2759,7 @@ void func_800B2390(LightTask *t) {
             }
         }
     } else {
-        ((void (*)())func_8009CA60)(); /* t is still in the right register */
+        ((void (*)())actorTaskEnd)(); /* t is still in the right register */
         D_800A32D0[t->light]--;
         if (D_800A32D0[t->light] < 0) {
             func_80029DD8(NO_NEW_LIGHT);
@@ -2778,7 +2778,7 @@ s32 func_800B2548(Actor *a) {
     *(s32 *)&D_8007E8A8[k].color = longArg(arg + 2);
     D_8007E8A8[k].w18 = arg[4];
     D_8007E8A8[k].w14 = arg[5];
-    t = func_8009C9F4(a, func_800B2390);
+    t = actorTaskStart(a, func_800B2390);
     t->actor = a;
     t->light = k;
     t->time = arg[7];
@@ -2834,7 +2834,7 @@ void func_800B2748(ColorTask *task) {
     d = (s16)FRAMES.n;
     if (task->time <= 0) {
         SetBackColor(task->to.r, task->to.g, task->to.b);
-        func_8009CA60(task);
+        actorTaskEnd(task);
         return;
     }
     do { /* FAKE: only steers register allocation */
@@ -2855,10 +2855,10 @@ s32 func_800B282C(Actor *a) {
     s16 t;
 
     r = 0;
-    while ((r = func_8009CB34(r, func_800B2748)) != 0) {
+    while ((r = actorTaskNext(r, func_800B2748)) != 0) {
         prev = (ColorTask *)r->prev;
         if (r->actor == a) {
-            func_8009CA60(r);
+            actorTaskEnd(r);
             r = prev;
         }
     }
@@ -2867,7 +2867,7 @@ s32 func_800B282C(Actor *a) {
     h = arg[1];
     t = arg[1];
     if (h > 0) {
-        n = func_8009C9F4(a, func_800B2748);
+        n = actorTaskStart(a, func_800B2748);
         n->actor = a;
         n->time = t;
         *(u32 *)&c = longArg(arg + 2);
@@ -2916,7 +2916,7 @@ void func_800B2B64(ScaleTask *t) {
     t->time -= dt;
     if (t->time <= 0) {
         a->scale = t->to;
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -2929,7 +2929,7 @@ s32 func_800B2C2C(Actor *a) {
     u16 z = arg[3];
 
     if (n > 0) {
-        ScaleTask *t = func_8009C9F4(a, func_800B2B64);
+        ScaleTask *t = actorTaskStart(a, func_800B2B64);
         s32 h;
 
         t->actor = a;
@@ -2953,7 +2953,7 @@ s32 func_800B2C2C(Actor *a) {
                 a->scale.vx = x;
                 a->scale.vy = y;
                 a->scale.vz = z;
-                func_8009CA60(t);
+                actorTaskEnd(t);
             }
         }
     } else {
@@ -2979,7 +2979,7 @@ void func_800B2E1C(ScaleTask *t) {
     a->bones[k].scale.vz += t->speed[2] * n;
     if ((t->time -= d) <= 0) {
         a->bones[k].scale = t->to;
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -2993,7 +2993,7 @@ s32 func_800B2F28(Actor *a) {
     u16 z = arg[4];
 
     if (n > 0) {
-        ScaleTask *t = func_8009C9F4(a, func_800B2E1C);
+        ScaleTask *t = actorTaskStart(a, func_800B2E1C);
         s32 h;
 
         t->actor = a;
@@ -3018,7 +3018,7 @@ s32 func_800B2F28(Actor *a) {
                 a->bones[k].scale.vx = x;
                 a->bones[k].scale.vy = y;
                 a->bones[k].scale.vz = z;
-                func_8009CA60(t);
+                actorTaskEnd(t);
             }
         }
     } else {
@@ -3227,7 +3227,7 @@ s32 func_800B3794(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[1]);
     }
     if (a != c->actor) {
-        func_8009B0D8(c->actor, caster->hC, 7);
+        scriptStart(c->actor, caster->hC, 7);
     }
     return 2;
 }
@@ -3248,7 +3248,7 @@ s32 func_800B3860(Actor *a) {
     }
     for (i = 0; (c = func_800309D0(i)) != 0; i++) {
         if (a != c->actor) {
-            func_8009B0D8(c->actor, caster->hC, 7);
+            scriptStart(c->actor, caster->hC, 7);
         }
     }
     return 1;
@@ -3268,7 +3268,7 @@ void func_800B3914(RumbleTask *t) {
     t->force += m;
     t->time -= D_1F800010;
     if (t->time <= 0) {
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -3276,7 +3276,7 @@ void func_800B3914(RumbleTask *t) {
  * The force grows to twice arg[2] and then stops; perhaps it was meant to fade away. */
 s32 func_800B39B4(Actor *a) {
     s16 *arg = a->args;
-    RumbleTask *t = func_8009C9F4(a, func_800B3914);
+    RumbleTask *t = actorTaskStart(a, func_800B3914);
     s16 d;
 
     t->actor = a;
@@ -3304,7 +3304,7 @@ void func_800B3A54(LinkTask *t) {
     if (t->time != 0) {
         t->time -= D_1F800010;
         if (t->time <= 0) {
-            func_8009CA60(t);
+            actorTaskEnd(t);
         }
     }
 }
@@ -3320,10 +3320,10 @@ s32 func_800B3B64(Actor *a) {
     Actor *other;
 
     t = 0;
-    while ((t = func_8009CB34(t, func_800B3A54)) != 0) {
+    while ((t = actorTaskNext(t, func_800B3A54)) != 0) {
         if (t->actor == a) {
             next = (LinkTask *)t->prev;
-            func_8009CA60(t);
+            actorTaskEnd(t);
         } else {
             next = (LinkTask *)t->next;
         }
@@ -3335,7 +3335,7 @@ s32 func_800B3B64(Actor *a) {
     }
     other = c->actor;
     func_8009789C(other, arg[4], &v);
-    t = func_8009C9F4(a, func_800B3A54);
+    t = actorTaskStart(a, func_800B3A54);
     t->actor = a;
     t->other = other;
     t->bone = arg[3];

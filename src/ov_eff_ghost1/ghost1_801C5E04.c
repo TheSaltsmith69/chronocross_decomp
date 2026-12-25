@@ -49,13 +49,13 @@ void func_801C5EB0(void) {
         func_800961E4(k, 1, 0, 0x1C0, 0x100);
         func_80096238(k, 0x100, 0xE2);
         func_80096354(k, D_1F800010 * k->h2A);
-        func_8009B0D8(k, 0, 0);
+        scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((ac = func_8003099C(i)) != 0) {
             ac->hC = 0x80;
-            func_8009B0D8(ac->actor, 0x80, ac->b1A);
+            scriptStart(ac->actor, 0x80, ac->b1A);
             i++;
         }
     }

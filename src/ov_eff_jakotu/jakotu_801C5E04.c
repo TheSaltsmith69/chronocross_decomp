@@ -117,7 +117,7 @@ void func_801C5E9C(void) {
     func_8002E5B8();
     D_801C7730 = func_8003099C(0);
     D_801C7730->hC = 0x80;
-    func_8009B0D8(D_801C7730->actor, 0x80, D_801C7730->b1A);
+    scriptStart(D_801C7730->actor, 0x80, D_801C7730->b1A);
 }
 
 void func_801C5F4C(void) {

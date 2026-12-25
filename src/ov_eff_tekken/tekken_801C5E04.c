@@ -615,7 +615,7 @@ void func_801C76F0(void) {
     D_801C7B44 = 0;
     D_801C7B84 = func_8003099C(0);
     D_801C7B84->hC = 0x80;
-    func_8009B0D8(D_801C7B84->actor, 0x80, D_801C7B84->b1A);
+    scriptStart(D_801C7B84->actor, 0x80, D_801C7B84->b1A);
 }
 
 void func_801C79C8(void) { SVECTOR v; v = D_801C7AC8; D_801C7B38 += D_1F800010; if (D_801C7B44 == 0x100) { D_801C7B40 += D_1F800010; if (D_801C7D48 < D_801C7B40) { D_801C7B44 = 0; } } }

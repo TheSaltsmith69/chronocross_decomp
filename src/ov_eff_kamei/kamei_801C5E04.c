@@ -20,7 +20,7 @@ void func_800204B4();
 void func_80021E9C(SVECTOR *, MATRIX *, s32);
 void func_800977C4(Actor *, void *);
 void func_80097800(Actor *);
-s32 func_8009B658(Actor *, s32);
+s32 waitScriptMotion(Actor *, s32);
 
 void func_801C5FD0(s32 arg0);
 void func_801C6048();
@@ -184,7 +184,7 @@ void func_801C6328(void) {
     v.vz = k->pos.vz >> 12;
     switch (D_801C6970) {
     case 0:
-        if (func_8009B658(k, 0) != 0) {
+        if (waitScriptMotion(k, 0) != 0) {
             D_801C6970 = 1;
             D_801C696C = 0;
         }
@@ -241,7 +241,7 @@ void func_801C6328(void) {
         D_801C6990->pos = k->pos;
         D_801C6990->rot = k->rot;
         D_801C6990->loop = 0;
-        if (func_8009B658(D_801C6990, 0) != 0) {
+        if (waitScriptMotion(D_801C6990, 0) != 0) {
             func_80097800(D_801C6990);
             func_8009635C(D_801C6990, 1, 0x1E);
             func_80096888(D_801C6990);

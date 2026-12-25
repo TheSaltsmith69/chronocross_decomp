@@ -272,7 +272,7 @@ s32 func_8004AC80(void);         /* the next file with instruments comes in piec
 s32 func_8004ACA0(void *src, u32 size, s32 wait);   /* give it some */
 u8 *func_800479AC(void);         /* the next piece of the file that is loading */
 u16 func_80047E18(u8 *piece);    /* done with it */
-void func_8009C60C(void);
+void initActors(void);
 s32 func_8033C948(s32 fd);       /* size of the file */
 
 extern u8 D_8006B3EE;            /* depth is shifted by this for the ordering table */

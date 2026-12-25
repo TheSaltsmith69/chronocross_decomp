@@ -197,8 +197,8 @@ void func_801C61EC(void) {
             while ((n = func_8004208C(n, 0x1A, 0x64616564)) != 0) {
                 d = func_80041F6C(n);
             }
-            func_8009B098(q, d);
-            func_8009B0D8(q, 0x80, 7);
+            scriptSetMore(q, d);
+            scriptStart(q, 0x80, 7);
         }
         func_80094140(q);
         func_80094318(q);

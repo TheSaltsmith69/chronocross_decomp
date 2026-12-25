@@ -182,7 +182,7 @@ void func_801C6144(void) {
     q = func_8003099C(0);
     D_801C79C4 = q;
     q->hC = 0x80;
-    func_8009B0D8(q->actor, 0x80, q->b1A);
+    scriptStart(q->actor, 0x80, q->b1A);
 }
 
 void func_801C622C(u8 *arg0)

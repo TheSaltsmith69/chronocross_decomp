@@ -343,7 +343,7 @@ void func_801C6E88(void) {
     temp_v0 = func_8003099C(0);
     D_801C6F90 = temp_v0;
     temp_v0->hC = 0x80;
-    func_8009B0D8(temp_v0->actor, 0x80, temp_v0->b1A);
+    scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
 
 void func_801C6ED4(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += D_1F800010; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(D_8007EE0C + 50, p); }

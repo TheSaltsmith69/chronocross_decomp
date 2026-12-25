@@ -167,7 +167,7 @@ void func_8004A4AC(s32);
 void func_8004A518(s32);
 void func_800977C4(Actor *, u8 *);
 void func_80097800(Actor *);
-s32 func_8009B658(Actor *, s32);
+s32 waitScriptMotion(Actor *, s32);
 void func_800B61EC(Actor *, u8 *);
 void func_801C7204(void);
 
@@ -713,7 +713,7 @@ void func_801C798C() {
         D_801C8B94[D_801C8B90] = 1;
         D_801C8B90++;
     }
-    if (func_8009B658(D_801C8BE8, 0) != 0 && D_801C8BAC != 0) {
+    if (waitScriptMotion(D_801C8BE8, 0) != 0 && D_801C8BAC != 0) {
         if (D_801C8B8C < 3) {
             if (D_801C8B94[D_801C8B8C] == 0) {
                 func_8004A4AC(2);

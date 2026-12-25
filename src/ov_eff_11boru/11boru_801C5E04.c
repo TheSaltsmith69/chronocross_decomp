@@ -692,8 +692,8 @@ void func_801C7BC8(void) {
                     func_8003B490(D_801C88C0, &s);
                     func_8003B594(D_801C88C0);
                     D_801C85F0[i]->loop = 0;
-                    func_8009B098(D_801C85F0[i], D_801C89C0);
-                    func_8009B0D8(D_801C85F0[i], 0x80, 7);
+                    scriptSetMore(D_801C85F0[i], D_801C89C0);
+                    scriptStart(D_801C85F0[i], 0x80, 7);
                 }
             }
         }

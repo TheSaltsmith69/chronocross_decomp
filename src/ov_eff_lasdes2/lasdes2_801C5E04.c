@@ -238,8 +238,8 @@ void func_8003CCF8(u32 *, u8 *);
 void func_80096178(s32, s32 *);
 void func_80096180(s32);
 void func_8009950C(Actor *, s32);
-void func_8009B1A0(Actor *);
-void func_8009C718(void);
+void scriptRun(Actor *);
+void updateActors(void);
 void func_800B42B8(Actor *);
 void func_801C6DF8(void);
 void func_801C7408(Sc *);
@@ -627,7 +627,7 @@ void func_801C6C30(void) {
     }
     k = D_8006B480;
     if (k != 0) {
-        func_8009B1A0(k);
+        scriptRun(k);
         func_80096354(D_8006B480, (u16)D_1F800010 * (u16)D_8006B480->h2A);
         if (!(k->flags & 1)) {
             func_80096888(D_8006B480);
@@ -1040,22 +1040,22 @@ void func_801C7C64(void) {
         BEGIN_FRAME;
         RUN_FRAME;
         END_FRAME;
-        func_8009C718();
+        updateActors();
         func_801C6C30();
         func_801C6DF8();
         return;
 found:
         BEGIN_FRAME;
-        func_8009C718();
+        updateActors();
         RUN_FRAME;
         END_FRAME;
         func_801C7408(D_801CA668);
-        func_8009C718();
+        updateActors();
         func_801C6C30();
         func_801C6DF8();
         func_801C78BC();
     } else {
-        func_8009C718();
+        updateActors();
         func_801C6C30();
         func_801C6DF8();
         {

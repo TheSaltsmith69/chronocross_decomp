@@ -150,7 +150,7 @@ void func_801C5F54(Tk *p) {
         m->scale.vy = 0x1000;
         m->scale.vz = 0x1000;
         m->pos.vy = 0;
-        func_8009B0D8(q->w0, q->hC = 0x80, 7);
+        scriptStart(q->w0, q->hC = 0x80, 7);
         e = func_80041F0C(0xA, 0x31746968);
         if (e != 0) {
             s32 *t = func_8003B2B0(func_80041F6C(e));

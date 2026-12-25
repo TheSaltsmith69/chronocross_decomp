@@ -67,7 +67,7 @@ void func_8003C42C(Resource *);
 void func_8008EBEC(void *);
 Model *func_8008ED38(void *, s32, s32 top);
 void func_8008EEC8(Model *);
-void func_8009B0D0(Actor *);          /* back to its own scripts */
+void scriptClearMore(Actor *);        /* back to its own scripts */
 /* Developers' tools, not on the disc. */
 void func_8031E298(void *);
 void func_803207E8(void *);
@@ -118,7 +118,7 @@ void func_80040928(Resource *r) {
                 break;
             case RES_ACTOR_SCRIPTS:
                 if (D_800A32F8 == 0) {
-                    forEverybody(func_8009B0D0(c->actor))
+                    forEverybody(scriptClearMore(c->actor))
                 }
                 break;
             case RES_CAMERA:
@@ -317,7 +317,7 @@ void func_80040DD0(Resource *r) {
 
         if (D_800A32F8 == 0) {
             scripts = func_80041F6C(r);
-            forEverybody(func_8009B098(c->actor, scripts))
+            forEverybody(scriptSetMore(c->actor, scripts))
         }
         break;
     }

@@ -98,13 +98,13 @@ void func_800B3E58(SwapTask *t) {
     }
     q->total -= D_1F800010;
     if (q->total <= 0) {
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
 s32 func_800B3F7C(Actor *a) {
     s16 *arg = a->args;
-    SwapTask *t = func_8009C9F4(a, func_800B3E58);
+    SwapTask *t = actorTaskStart(a, func_800B3E58);
 
     t->actor = a;
     t->r[0] = D_800D9B20;
@@ -167,7 +167,7 @@ void func_800B417C(void) {
     D_800D9B38.prev = (TrailNode *)&D_800D9B38;
     D_800D9B38.draw = 0;
     for (; i < 400; i++) {
-        func_8009C920(D_800D9B38.prev, p);
+        listInsert(D_800D9B38.prev, p);
         p->draw = 0;
         p++;
     }
@@ -182,8 +182,8 @@ TrailNode *func_800B41EC(Actor *a, s32 i, void *draw) {
     TrailNode *r;
 
     if (n != (TrailNode *)&D_800D9B38) {
-        func_8009C944(n);
-        func_8009C920(a->trails[i].prev, n);
+        listRemove(n);
+        listInsert(a->trails[i].prev, n);
         r = n;
         r->draw = draw;
         r->actor = a;
@@ -195,8 +195,8 @@ TrailNode *func_800B41EC(Actor *a, s32 i, void *draw) {
 }
 
 void func_800B4280(TrailNode *p) {
-    func_8009C944(p);
-    func_8009C920(D_800D9B38.prev, p);
+    listRemove(p);
+    listInsert(D_800D9B38.prev, p);
     p->draw = 0;
 }
 
@@ -228,7 +228,7 @@ TrailTask *func_800B4354(Actor *a, s32 hand, s16 mark0, s16 mark1) {
     }
     if (i >= hand * 4 + 4)
         return 0;
-    t = func_8009C9F4(a, func_800B4A04);
+    t = actorTaskStart(a, func_800B4A04);
     t->actor = a;
     t->mark0 = mark0;
     t->mark1 = mark1;
@@ -330,7 +330,7 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
         RotTransSV(m, &v0, &flag);
         getMark(a, mark1, &m, &k);
         RotTransSV(m, &v1, &flag);
-        e = func_8009C9F4(a, func_800B4B34);
+        e = actorTaskStart(a, func_800B4B34);
         e->actor = a;
         e->a = v0;
         e->b = v1;
@@ -366,7 +366,7 @@ void func_800B4A04(TrailTask *t) {
             func_800B4740(t, x, D_1F800010 * a->h2A / 64);
         }
     } else {
-        func_8009CA60(t);
+        actorTaskEnd(t);
     }
 }
 
@@ -378,7 +378,7 @@ void func_800B4B34(TrailPoint *o) {
     TrailNode *p;
 
     if (a->trail[o->list / 4] != o->list) {
-        func_8009CA60(o);
+        actorTaskEnd(o);
         return;
     }
     s = o->before;
@@ -410,7 +410,7 @@ void func_800B4B34(TrailPoint *o) {
                 p->a.pad = o->list;
             }
             s->before = 0;
-            func_8009CA60(t);
+            actorTaskEnd(t);
         }
     }
 }
@@ -727,13 +727,13 @@ void func_800B59D0(void) {
     BattleChar *c;
 
     while ((c = func_8003099C(i)) != 0) {
-        func_8009B0D8(c->actor, 2, i++);
+        scriptStart(c->actor, 2, i++);
         D_800A32E0 = 1;
     }
     i = 0;
     while ((c = func_80030934(i)) != 0) {
         if (c->actor) {
-            func_8009B1A0(c->actor);
+            scriptRun(c->actor);
         }
         i++;
     }
@@ -745,7 +745,7 @@ void func_800B5A64(void) {
     BattleChar *c;
 
     while ((c = func_8003099C(i)) != 0) {
-        func_8009B0D8(c->actor, 3, i++);
+        scriptStart(c->actor, 3, i++);
         D_800A32E0 = 2;
     }
     D_800A32F4 = 0;
@@ -860,11 +860,11 @@ void func_800B5C9C(void) {
         if (p == 0)
             func_80029DD8("Kz_ActionStart()\n  " NO_SEQUENCE);
         seq = func_80041F6C(p);
-        func_8009B098(a, seq);
+        scriptSetMore(a, seq);
         n = 0;
         while ((q = func_800309D0(n)) != 0) {
             if (q->actor)
-                func_8009B098(q->actor, seq);
+                scriptSetMore(q->actor, seq);
             n++;
         }
         func_800B572C();
@@ -872,7 +872,7 @@ void func_800B5C9C(void) {
             D_800D9C74 = D_8006B1F8;
         func_800308F8(func_800B6194);
         w = c->hC;
-        func_8009B0D8(c->actor, w, 0);
+        scriptStart(c->actor, w, 0);
         func_8002B41C();
         D_800A32CC ^= 1;
         break;
@@ -896,12 +896,12 @@ void func_800B600C(void) {
 
     while ((c = func_8003099C(i)) != 0) {
         i++;
-        func_8009B0D8(c->actor, 5, 0);
+        scriptStart(c->actor, 5, 0);
     }
     i = 0;
     while ((c = func_80030934(i)) != 0) {
         if (c->actor) {
-            func_8009B1A0(c->actor);
+            scriptRun(c->actor);
         }
         i++;
     }
@@ -1092,7 +1092,7 @@ void func_800B72D8(s32 n, u8 a1) {
     f->c.wB0 &= 0x9FFFFFFF;
     f->s.w44 &= 0x9FFFFFFF;
     charBits(n).w20 &= 0x9FFFFFFF;
-    func_8009B0D8(f->s.actor, 1, 0);
+    scriptStart(f->s.actor, 1, 0);
     func_800BF660(1);
     f->s.defends = 0;
 }
@@ -1959,9 +1959,9 @@ void func_800B98A8(void) {
     func_8009635C(s->actor, 1, 0);
     func_80096888(s->actor);
     if (D_800DA980.mode == 0) {
-        func_8009B0D8(s->actor, 8, 0);
+        scriptStart(s->actor, 8, 0);
     } else {
-        func_8009B0D8(s->actor, 4, 0);
+        scriptStart(s->actor, 4, 0);
     }
     func_80094140(s->actor);
     func_80094318(s->actor);
@@ -7592,7 +7592,7 @@ void func_800C99D8(void) {
 u8 func_800C9A94(u8 a0, u8 a1) {
     s32 k = func_800CBE90(a0, a1);
 
-    func_8009B0D8(D_800DB078[k].s.actor, 1, 0);
+    scriptStart(D_800DB078[k].s.actor, 1, 0);
     D_800DAF20.b103 = 0;
     D_800DAF20.b108 = 0;
     D_800DA728[D_800DAF20.fighter].b13 = 0;
@@ -7714,7 +7714,7 @@ void func_800C9EBC(void) {
     }
     if (D_800DAF20.b131[D_800DAF20.fighter] != 0) {
         D_800DDD38[D_800DAF20.fighter].w14 &= ~0x200;
-        func_8009B0D8(D_800DB078[D_800DAF20.fighter].s.actor, 1, 0);
+        scriptStart(D_800DB078[D_800DAF20.fighter].s.actor, 1, 0);
     }
     D_800DAF20.b131[D_800DAF20.fighter] = 0;
     D_800DAF20.b102 = 1;
@@ -8356,7 +8356,7 @@ void func_800CBAE0(void) {
         charBits(D_800DAF20.fighter).w20 = D_800DB078[D_800DAF20.fighter].c.wA8 | D_800DB078[D_800DAF20.fighter].c.wB0;
         charBits(D_800DAF20.fighter).w24 = D_800DB078[D_800DAF20.fighter].c.wAC | D_800DB078[D_800DAF20.fighter].c.wB4;
     }
-    func_8009B0D8(D_800DB078[D_800DAF20.fighter].s.actor, 1, 0);
+    scriptStart(D_800DB078[D_800DAF20.fighter].s.actor, 1, 0);
     D_800DAF20.b103 += 4;
     D_800DAF20.b131[D_800DAF20.fighter] = 1;
     for (i = 0; i < 3; i++) {
@@ -8388,7 +8388,7 @@ void func_800CBD34(void) {
 
     for (i = 0; i < 3; i++) {
         if (func_800C82AC(i))
-            func_8009B0D8(D_800DB078[i].s.actor, 7, 0);
+            scriptStart(D_800DB078[i].s.actor, 7, 0);
     }
     func_8003F940(0x637365, 0x800000, 0x80, 0x7F);
     D_800DDD31 = 1;
@@ -10162,7 +10162,7 @@ u8 func_800D0BD8(void) {
                     func_800961A4(statusFighters[i].f.s.actor, ACTOR_BLINKS);
                     func_800989A4(statusFighters[i].f.s.actor, 2);
                     if (i != D_800DAF20.fighter) {
-                        func_8009B0D8(statusFighters[i].f.s.actor, 1, 0);
+                        scriptStart(statusFighters[i].f.s.actor, 1, 0);
                     }
                     statusFighters[i].f.s.stamina = 0;
                     if (statusFighters[i].f.s.h5E == 0) {
@@ -12183,7 +12183,7 @@ u8 func_800D6738(s32 me, u8 *op) {
         r = D_800DB078[b->scripts[me]->fighter].s.actor->args == 0;
     }
     if (r) {
-        func_8009B0D8(D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor, D_800DDB30->args[0], 0);
+        scriptStart(D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor, D_800DDB30->args[0], 0);
     }
     return D_800D9624[op[0]];
 }
@@ -12199,7 +12199,7 @@ u8 func_800D6854(s32 me, u8 *op) {
     k = b->args[0];
     e = b->scripts[k];
     if (e->fighter != 0xFF) {
-        func_8009B0D8(D_800DB078[e->fighter].s.actor, b->args[1], 0);
+        scriptStart(D_800DB078[e->fighter].s.actor, b->args[1], 0);
     }
     return D_800D9624[op[0]];
 }

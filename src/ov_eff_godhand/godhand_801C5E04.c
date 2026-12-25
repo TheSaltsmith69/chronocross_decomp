@@ -424,7 +424,7 @@ void func_801C71D0(void) {
     temp_v0 = func_8003099C(0);
     D_801C7ABC = temp_v0;
     temp_v0->hC = 0x80;
-    func_8009B0D8(temp_v0->actor, 0x80, temp_v0->b1A);
+    scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
     func_8002B41C();
 }
 

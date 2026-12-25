@@ -43,7 +43,7 @@ void func_8003FA64(void);
 /* the battle */
 extern u8 D_800DDCCC;
 extern void *D_800DDF44;
-void func_8009CA98(void);
+void actorTaskEndAll(void);
 
 /* own data */
 extern s32 D_801F2714;                        /* money found */
@@ -823,7 +823,7 @@ void func_801EC7E8(void) {
         FRAME();
         func_800C3E60();
     }
-    func_8009CA98();
+    actorTaskEndAll();
     func_800308A4();
     FRAME();
     func_800C3E60();
