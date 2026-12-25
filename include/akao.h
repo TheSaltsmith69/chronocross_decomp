@@ -4,7 +4,7 @@
 
 #include "engine.h"
 
-/* What func_8005134C does; the arguments are in D_8008BEE0. The numbers without a name do nothing.
+/* What soundCommand does; the arguments are in D_8008BEE0. The numbers without a name do nothing.
  * `song`: its number, 0: the current one. `tag`: what the sound was started with (number or address). `voices`: one bit
  * for each of 24 voices, not those of the hardware: a sound that starts stops the others with one of its bits. */
 enum SoundCommand {
@@ -58,7 +58,7 @@ enum SoundCommand {
     SND_STREAM_START = 0xE8,     /* buffer, its size */
     SND_ALL_STOP_SONGS = 0xF0, SND_ALL_STOP_SOUNDS
 };
-s32 func_8005134C(u32 command);
+s32 soundCommand(u32 command);
 extern s32 D_8008BEE0[6];
 /* The arguments as the functions for the commands get them: what each one is depends on the command. */
 typedef struct {
@@ -102,11 +102,11 @@ void func_8004B374(void);                    /* wait for that */
 s32 func_8004B3A0(void *file, s32 wait);
 void func_8004B750(void);
 void func_8004B840(void);
-void func_80051F44(void *src, void *dst, u32 size);  /* copy, ... */
-void func_80051FC4(void *a, void *b, u32 size);      /* ... exchange */
-void func_80051F24(void);                    /* write the volume of everything to the SPU */
+void soundCopy(void *src, void *dst, u32 size);      /* copy, ... */
+void soundSwap(void *a, void *b, u32 size);          /* ... exchange */
+void masterVolumeWrite(void);                /* write the volume of everything to the SPU */
 void func_80051F14(s32 *mode);               /* of the reverb */
-void func_80055F20(void);
+void streamBegin(void);
 
 typedef union {
     s32 w;
@@ -119,7 +119,7 @@ typedef union {
 /* Voice.changed */
 #define VOICE_VOLUME 3
 #define VOICE_PITCH  0x10
-/* SoundTrack.voices: a sound of the menus. For func_8004E538: the one that plays longest */
+/* SoundTrack.voices: a sound of the menus. For soundsEnd: the one that plays longest */
 #define SOUND_SYSTEM 0x2000000
 #define STOP_OLDEST  0x40000000
 
@@ -320,8 +320,8 @@ void voiceSetSustainLevel(s32 voice, s32 level);
 void voiceSetSustainRate(s32 voice, s32 rate, u32 mode);
 void voiceSetRelease(s32 voice, s32 rate, u32 mode);
 
-void func_80053E84(SoundTrack *track, s32 instrument);
-void func_80053EBC(SoundTrack *sound, u32 bit);      /* it is over */
+void trackSetInstrument(SoundTrack *track, s32 instrument);
+void soundTrackEnd(SoundTrack *sound, u32 bit);      /* it is over */
 
 /* The sound that is played while it is being loaded. */
 typedef struct {

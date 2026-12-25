@@ -285,7 +285,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (func_800AB694@ov_field); `(D + 1)->s = D->s` against
   `D[1].s = D[0].s` makes the copy use the array base (func_801EE254@ov_monmenu).
 - A signed and an unsigned load of the same halfword are not shared; compute into a temporary after the store
-  (func_800536A4@game).
+  (trackNextNote@game).
 - A constant that is loaded before the loop counter: put it in a variable before the loop (`n = 0xFFFF;`).
 - A store or load through a plain pointer (`*(u16 *)((u8 *)p + 0xA6)`) keeps its order against scalar globals
   (ordersStep@ov_battle).
@@ -365,7 +365,7 @@ difference with registers masked, then change only things that influence registe
   (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, partyOrderStart@ov_battle).
 - Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
 - The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (func_80040780).
-- `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (func_8004FB78).
+- `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (cmdSongPanFade).
 - Two read-modify-write statements (`q->w8 = q->w8 & A; q->w8 = q->w8 & B;`) instead of a shared temporary (func_801C7B6C@ov_eff_wipeoff).
 
 Other things that worked:
@@ -464,7 +464,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 
 - **One variable used for several unrelated values** is the most productive idea so far: the original often reuses `i`, `t` or `f` for a
   pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (trailFadeColor@ov_battle,
-  func_8004DEB8, actorStartMotion, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
+  voicesFreeFixed, actorStartMotion, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
   (`T *p = arg;`) halves the length and moves it forward (particleDrawActor: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
@@ -503,8 +503,8 @@ Order and registers:
 - `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (func_800DB300).
 - Copy tricks with `s16`: an `s16` copy of an already masked value blocks cse, and combine later turns the extension into a plain `move`
   (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (healFindElements@ov_result).
-- `do { } while (0)` round a run of statements is a scheduler barrier (func_8004ED9C); round one pointer load it keeps that load in place.
-- Global read as struct member instead of scalar changes load order (func_8004ED9C, func_801C61EC@ov_eff_41grav).
+- `do { } while (0)` round a run of statements is a scheduler barrier (songContinueKept); round one pointer load it keeps that load in place.
+- Global read as struct member instead of scalar changes load order (songContinueKept, func_801C61EC@ov_eff_41grav).
 - `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
 - `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (gridLayOut@ov_battle).
 - Reuse a parameter as the result variable to load a stack argument early (`slot = tab[slot]`), and set a constant before the loop
@@ -530,7 +530,7 @@ Locals and registers:
 - If registers shift all over a long function, give every block its own locals: reusing one variable for two purposes merges them into one
   long-lived register (func_801E1DC8, func_801E150C).
 - A value used in a second basic block is allocated globally, one used in a single block locally (func_800B8020@ov_field).
-- A hidden return value (`return t;`) when v0 is avoided or a value sits in v0 at the end (func_80052850).
+- A hidden return value (`return t;`) when v0 is avoided or a value sits in v0 at the end (soundTick).
 - Load a global into a local before the small calculation (`s32 yb = D; s32 o = d - 8; f(x, yb - o)`) to keep `addiu`/`subu` apart and put
   its `lui` early (func_801E1DC8).
 - `do { block } while (0)` raises the priority of everything inside (soundUpdateSpu).

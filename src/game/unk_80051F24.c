@@ -1,8 +1,8 @@
 #include "common.h"
 #include "akao.h"
 
-/* The sound driver: songs and sounds. Every tick (func_80052850) each track does its commands up to the next note
- * (func_800536A4). The commands get the track and its bit; the number before each one is its code: A0 to FF, or two bytes
+/* The sound driver: songs and sounds. Every tick (soundTick) each track does its commands up to the next note
+ * (trackNextNote). The commands get the track and its bit; the number before each one is its code: A0 to FF, or two bytes
  * from FE 00. The offsets of the jumps are signed. */
 
 #define SILENCE_LOOP 0x1030
@@ -31,7 +31,7 @@ extern u32 D_80089E38;
 extern u16 D_8006B4E8;
 extern s32 D_8006B4EC[4];            /* time that the last 4 calls have needed, ... */
 extern s32 D_8006B4E4;               /* ... together */
-extern u8 D_8006B53C[];              /* length of each command, 0: see func_80052E64 */
+extern u8 D_8006B53C[];              /* length of each command, 0: see trackLookAhead */
 extern u8 D_8006B59C[];              /* of those after FE */
 extern u32 D_8006B5D8[];             /* pitch of the 12 keys, 0x1000: the first one */
 extern u16 D_8006B5BC[];             /* length of the notes */
@@ -43,23 +43,23 @@ extern s32 D_8008BE30[];
 extern s32 D_80089E3C;
 extern volatile s32 D_8008BE20;
 
-void func_800536A4(SoundTrack *track, u32 bit);
-void func_80056198(void);
-void func_80056364(void);
-void func_80056394(void);
+void trackNextNote(SoundTrack *track, u32 bit);
+void streamFirstLoaded(void);
+void streamFillFirst(void);
+void streamFillSecond(void);
 
 
 /* sound system state */
 
 /* Volume of everything: to the SPU. */
-void func_80051F24(void) {
+void masterVolumeWrite(void) {
     s32 v = D_8008BF00.h.hi;
     *(s16 *)0x1F801DB0 = v;
     *(s16 *)0x1F801DB2 = v;
 }
 
 /* Copy, ... */
-void func_80051F44(void *src, void *dst, u32 n) {
+void soundCopy(void *src, void *dst, u32 n) {
 #define s ((u32 *)src)
 #define t ((u32 *)dst)
     u32 a, b, c, d;
@@ -86,7 +86,7 @@ void func_80051F44(void *src, void *dst, u32 n) {
 }
 
 /* ... exchange. */
-void func_80051FC4(void *a, void *b, u32 n) {
+void soundSwap(void *a, void *b, u32 n) {
 #define s ((u32 *)a)
 #define t ((u32 *)b)
     u32 t0, t2, v0, v1;
@@ -112,7 +112,7 @@ void func_80051FC4(void *a, void *b, u32 n) {
 }
 
 /* Every 4th tick: what the commands of the game change little by little (songs, sounds, stream). */
-void func_8005203C(void) {
+void soundUpdateFades(void) {
     s32 v;
     s32 nv;
     s32 i;
@@ -124,7 +124,7 @@ void func_8005203C(void) {
     if (D_8008BE6C != 0) {
         D_8008BE6C--;
         D_8008BF00.w += D_8008BE68;
-        func_80051F24();
+        masterVolumeWrite();
     }
     if (D_8008E3A8.hwVoices != 0 && D_8008E3A8.volumeTime != 0) {
         D_8008E3A8.volumeTime--;
@@ -162,7 +162,7 @@ void func_8005203C(void) {
             D_8008BE50->volumeTime--;
             nv = D_8008BE50->volume.w + D_8008BE50->volumeStep;
             if ((nv & 0x7F0000) != (D_8008BE50->volume.w & 0x7F0000)) {
-                func_8004ED00(D_8008BE50, D_80087980);
+                songVolumeChanged(D_8008BE50, D_80087980);
             }
             D_8008BE50->volume.w = nv;
         }
@@ -170,7 +170,7 @@ void func_8005203C(void) {
             D_8008BE50->panTime--;
             nv = D_8008BE50->pan.w + D_8008BE50->panStep;
             if ((nv & 0x7F0000) != (D_8008BE50->pan.w & 0x7F0000)) {
-                func_8004ED00(D_8008BE50, D_80087980);
+                songVolumeChanged(D_8008BE50, D_80087980);
             }
             D_8008BE50->pan.w = nv;
         }
@@ -180,7 +180,7 @@ void func_8005203C(void) {
             D_8008ABF8->volumeTime--;
             nv = D_8008ABF8->volume.w + D_8008ABF8->volumeStep;
             if ((nv & 0x7F0000) != (D_8008ABF8->volume.w & 0x7F0000)) {
-                func_8004ED00(D_8008ABF8, D_8008ABF4);
+                songVolumeChanged(D_8008ABF8, D_8008ABF4);
             }
             D_8008ABF8->volume.w = nv;
         }
@@ -188,7 +188,7 @@ void func_8005203C(void) {
             D_8008ABF8->volumeTime--; /* bug: panTime is meant */
             nv = D_8008ABF8->pan.w + D_8008ABF8->panStep;
             if ((nv & 0x7F0000) != (D_8008ABF8->pan.w & 0x7F0000)) {
-                func_8004ED00(D_8008ABF8, D_8008ABF4);
+                songVolumeChanged(D_8008ABF8, D_8008ABF4);
             }
             D_8008ABF8->pan.w = nv;
         }
@@ -207,7 +207,7 @@ void func_8005203C(void) {
                     }
                     p->fade = nv;
                     if ((D_8008E398.flags & 0x10000) && p->fadeTime == 0 && m == bit) {
-                        func_80050E94(&D_8008BEE0);
+                        cmdPauseSounds(&D_8008BEE0);
                         D_8008E398.flags &= ~0x10000;
                     }
                 }
@@ -237,7 +237,7 @@ void func_8005203C(void) {
 
 /* One tick of a song: it goes on by its tempo and does the commands and notes that are due. old: the song that fades out.
  * With D_8008BE18 set it runs on at once until so many bars are over. */
-s32 func_80052518(SoundTrack *tracks, s32 old) {
+s32 songTick(SoundTrack *tracks, s32 old) {
     u32 t = (u32)D_8008BE50->tempo >> 16;
     u32 c = D_8008E396;
     u32 v;
@@ -265,7 +265,7 @@ s32 func_80052518(SoundTrack *tracks, s32 old) {
                     p->length--;
                     p->gate--;
                     if (p->length == 0) {
-                        func_800536A4(p, bit);
+                        trackNextNote(p, bit);
                     } else if (p->gate == 0) {
                         D_8008BE50->noteOff |= bit;
                     }
@@ -315,7 +315,7 @@ s32 func_80052518(SoundTrack *tracks, s32 old) {
 }
 
 /* The old song fades out; at the end it stops. */
-void func_800527BC(Song *song, SoundTrack *tracks) {
+void songOldFade(Song *song, SoundTrack *tracks) {
     SongFade *s = &D_8008BE58;
     if (s->time != 0) {
         if (--s->time == 0) {
@@ -328,7 +328,7 @@ void func_800527BC(Song *song, SoundTrack *tracks) {
         } else {
             s32 nv = s->volume + s->step;
             if ((nv & 0xFFFF0000) != (s->volume & 0xFFFF0000)) {
-                func_8004ED00(song, tracks);
+                songVolumeChanged(song, tracks);
             }
             s->volume = nv;
         }
@@ -336,7 +336,7 @@ void func_800527BC(Song *song, SoundTrack *tracks) {
 }
 
 /* Sound driver tick: advance the music and the sound effects by the time that has passed. */
-s32 func_80052850(void) {
+s32 soundTick(void) {
     s32 t, n;
     s32 a, b, c, e;
     u32 step, bit, left;
@@ -368,8 +368,8 @@ s32 func_80052850(void) {
             if (D_8008ABF8->tracks == 0) {
                 D_8008ABF8 = 0;
             } else if ((D_8008BE50->tracks | D_8008BE50->paused) == 0) {
-                func_80051F44(D_8008ABF8, D_8008BE50, sizeof(Song));
-                func_80051F44(D_8008ABF4, D_80087980, sizeof(D_80087980));
+                soundCopy(D_8008ABF8, D_8008BE50, sizeof(Song));
+                soundCopy(D_8008ABF4, D_80087980, sizeof(D_80087980));
                 q = D_8008ABF8;
                 D_8008ABF8 = 0;
                 q->number = 0;
@@ -380,16 +380,16 @@ s32 func_80052850(void) {
             soundUpdateSpu();
         }
         if (D_8008BE50->tracks) {
-            func_80052518(D_80087980, 0);
+            songTick(D_80087980, 0);
         }
         if (D_8008ABF8) {
             if (D_8008ABF8->tracks) {
                 D_8008BE50 = D_8008ABF8;
-                func_80052518(D_8008ABF4, 1);
+                songTick(D_8008ABF4, 1);
                 D_8008BE50 = &D_8008ACC0;
             }
             if ((D_8008E398.mode & 0x100) && !(D_8006B4E8 & 3)) {
-                func_800527BC(D_8008ABF8, D_8008ABF4);
+                songOldFade(D_8008ABF8, D_8008ABF4);
                 if (D_8008ABF8->tracks == 0) {
                     D_8008E398.mode &= ~0x100;
                 }
@@ -421,7 +421,7 @@ s32 func_80052850(void) {
                             v->length--;
                             v->gate--;
                             if (v->length == 0) {
-                                func_800536A4(v, bit);
+                                trackNextNote(v, bit);
                             } else if (v->gate == 0) {
                                 D_8008BEB0.noteOff |= bit;
                                 D_8008BEB0.notes &= ~bit;
@@ -447,7 +447,7 @@ s32 func_80052850(void) {
                                 v->length--;
                                 v->gate--;
                                 if (v->length == 0) {
-                                    func_800536A4(v, bit);
+                                    trackNextNote(v, bit);
                                 } else if (v->gate == 0) {
                                     D_8008BEB0.noteOff |= bit;
                                     D_8008BEB0.notes &= ~bit;
@@ -463,7 +463,7 @@ s32 func_80052850(void) {
             }
         }
         if (!(D_8006B4E8 & 3)) {
-            func_8005203C();
+            soundUpdateFades();
         }
     } while (n);
     t = GetRCnt(0xF2000002) - t;
@@ -485,7 +485,7 @@ s32 func_80052850(void) {
 #define NOT_LEGATO(ch) (*(u16 *)((u8 *)(ch) + 0xB0) &= 0xFFFA)    /* FAKE: the cast */
 /* Look ahead: what comes after this note: another note, 0x83 to 0x8E: it goes on, 0x8F and above: a rest or the end. Without
  * a change to the track, except that some commands end the legato. */
-s32 func_80052E64(SoundTrack *ch) {
+s32 trackLookAhead(SoundTrack *ch) {
     u8 *p = ch->next;
     s32 d = ch->loop;
     u32 op;
@@ -588,7 +588,7 @@ s32 func_80052E64(SoundTrack *ch) {
 }
 
 /* Take the zone of the instrument that this key is in. */
-void func_80053078(SoundTrack *ch, u32 key) {
+void trackFindZone(SoundTrack *ch, u32 key) {
     Zone *z;
     Instrument *s;
     s32 flags;
@@ -645,7 +645,7 @@ void func_80053078(SoundTrack *ch, u32 key) {
 
 /* The pitch for a key with this instrument: from the key with its own pitch by 12ths of an octave. fine: signed byte, up to
  * one octave up or half the pitch down; that part goes to `out`. */
-s32 func_800532A0(Instrument *t, s32 note, u32 vel, s32 *out) {
+s32 instrumentPitch(Instrument *t, s32 note, u32 vel, s32 *out) {
     s32 i;
     s32 f;
     i = note - t->key;
@@ -688,7 +688,7 @@ s32 func_800532A0(Instrument *t, s32 note, u32 vel, s32 *out) {
 }
 
 /* A note of a track with drums; returns its pitch. */
-s32 func_80053430(SoundTrack *v, u32 m, s32 n) {
+s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
     Drum *p = (Drum *)D_8008BE50->drums;
     Instrument *t;
     u32 f;
@@ -731,7 +731,7 @@ s32 func_80053430(SoundTrack *v, u32 m, s32 n) {
         v->voice.adsr2 |= p->release;
     }
     v->voice.adsr2 |= t->adsr2 & 0x20;
-    r = func_800532A0(t, p->key, v->fineTune, &v->detune);
+    r = instrumentPitch(t, p->key, v->fineTune, &v->detune);
     v->voice.scale = p->volume;
     v->pan = ((p->pan & 0x7F) + 0x40) << 8;
     if (p->pan & 0x80) {
@@ -745,7 +745,7 @@ s32 func_80053430(SoundTrack *v, u32 m, s32 n) {
 
 /* The next note: do all commands up to it. Below 0x84 it is a key and a length (key * 11 + length), 0x84 to 0x8E: the
  * note goes on, from 0x8F: a rest, from 0xA0: commands; 0xF0 to 0xFD: the length follows. */
-void func_800536A4(SoundTrack *ch, u32 mask) {
+void trackNextNote(SoundTrack *ch, u32 mask) {
     u32 op, f;
     u32 tmp;
     u32 r;
@@ -777,7 +777,7 @@ void func_800536A4(SoundTrack *ch, u32 mask) {
         }
         return;
     }
-    r = func_80052E64(ch) & 0xFF;
+    r = trackLookAhead(ch) & 0xFF;
     if (ch->fixedLength != 0) {
         ch->length = ch->gate = ch->fixedLength;
     }
@@ -816,12 +816,12 @@ void func_800536A4(SoundTrack *ch, u32 mask) {
         op = op / 11;
         op += ch->octave * 12;
         if (ch->flags & TRACK_DRUMS) {
-            r = func_80053430(ch, mask, op);
+            r = trackPlayDrum(ch, mask, op);
         } else {
             if (!(ch->legato & 2)) {
                 if (ch->isSound == 0) {
                     if (ch->flags & TRACK_ZONES) {
-                        func_80053078(ch, op);
+                        trackFindZone(ch, op);
                     }
                     D_8008BE50->noteOn |= mask;
                     if ((D_8008BE50->notes & mask) && ch->voice.hw < NVOICES) {
@@ -846,7 +846,7 @@ void func_800536A4(SoundTrack *ch, u32 mask) {
                 ch->key = op;
                 op += ch->transpose;
             }
-            r = func_800532A0(&D_8008ADD0[ch->instrument], op, ch->fineTune, &ch->detune);
+            r = instrumentPitch(&D_8008ADD0[ch->instrument], op, ch->fineTune, &ch->detune);
             if (ch->random != 0) {
                 tmp = (r * ch->random) >> 8;
                 tmp *= D_8006B608[D_8008E38C];
@@ -894,7 +894,7 @@ void func_800536A4(SoundTrack *ch, u32 mask) {
     ch->legato = (ch->legato & 0xFFFD) | ((ch->legato & 1) << 1);
     if (ch->slideBy != 0) {
         ch->key += ch->slideBy;
-        r = func_800532A0(&D_8008ADD0[ch->instrument], ch->key + ch->transpose, ch->fineTune, &tmp) << 16;
+        r = instrumentPitch(&D_8008ADD0[ch->instrument], ch->key + ch->transpose, ch->fineTune, &tmp) << 16;
         ch->slideTime = ch->slideLength;
         ch->slideStep = (s32)(r - ((ch->pitch << 16) + ch->slide.w)) / ch->slideTime;
         ch->slideBy = 0;
@@ -904,7 +904,7 @@ void func_800536A4(SoundTrack *ch, u32 mask) {
 }
 
 /* Step for a value that gets to `to` in so many frames. It is a fraction with `shift` bits. */
-s32 func_80053DDC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 fadeCalcStep(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 mask = (1 << arg3) - 1;
     s32 v = *arg0 & ~mask;
     arg1 <<= arg3;
@@ -921,7 +921,7 @@ s32 func_80053DDC(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 /* Instrument for a track; start: where the sample begins. */
-void func_80053E50(SoundTrack *track, Instrument *instrument, s32 start) {
+void trackUseInstrument(SoundTrack *track, Instrument *instrument, s32 start) {
     track->voice.start = start;
     track->voice.loop = instrument->loop;
     track->voice.adsr1 = instrument->adsr1;
@@ -929,15 +929,16 @@ void func_80053E50(SoundTrack *track, Instrument *instrument, s32 start) {
     track->voice.changed |= 0x1FF80;
 }
 
-void func_80053E84(SoundTrack *track, s32 instrument) {
+/* The same with the number of an instrument; it starts at its beginning. */
+void trackSetInstrument(SoundTrack *track, s32 instrument) {
     Instrument *e;
     track->instrument = instrument;
     e = &D_8008ADD0[instrument];
-    func_80053E50(track, e, e->start);
+    trackUseInstrument(track, e, e->start);
 }
 
 /* A sound is over. */
-void func_80053EBC(SoundTrack *track, u32 bit) {
+void soundTrackEnd(SoundTrack *track, u32 bit) {
     u32 m = ~bit;
     D_8008BEB0.playing &= m;
     D_8008BEB0.paused &= m;
@@ -951,7 +952,7 @@ void func_80053EBC(SoundTrack *track, u32 bit) {
 }
 
 /* A0: the end of the track */
-void func_80053F28(SoundTrack *track, u32 bit) {
+void seqEnd(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         bit = ~bit;
         if ((D_8008BE50->tracks &= bit) == 0) {
@@ -969,14 +970,14 @@ void func_80053F28(SoundTrack *track, u32 bit) {
             b->pitchMod &= bit;
         }
     } else {
-        func_80053EBC(track, bit);
+        soundTrackEnd(track, bit);
     }
     track->flags = 0;
     D_8008E398.changed |= 0x110;
 }
 
 /* FE 00: tempo */
-void func_80053FFC(SoundTrack *track) {
+void seqTempo(SoundTrack *track) {
     Song *ch = D_8008BE50;
     ch->tempo = track->next[0] << 16;
     ch->tempo |= track->next[1] << 24;
@@ -985,7 +986,7 @@ void func_80053FFC(SoundTrack *track) {
 }
 
 /* FE 01: change the tempo: frames, to */
-void func_80054048(SoundTrack *track) {
+void seqTempoFade(SoundTrack *track) {
     Song *b = D_8008BE50;
     u8 *p;
     s32 v;
@@ -1004,7 +1005,7 @@ void func_80054048(SoundTrack *track) {
 }
 
 /* FE 02: depth of the reverb */
-void func_800540E8(SoundTrack *track) {
+void seqReverbDepth(SoundTrack *track) {
     Song *cur = D_8008BE50;
     u8 *p = track->next;
     s32 hi = (s8)p[1];
@@ -1019,7 +1020,7 @@ void func_800540E8(SoundTrack *track) {
 }
 
 /* FE 03: change the depth of the reverb: frames, to */
-void func_80054130(SoundTrack *track) {
+void seqReverbDepthFade(SoundTrack *track) {
     Song *b = D_8008BE50;
     u8 *p;
     s32 t;
@@ -1037,13 +1038,13 @@ void func_80054130(SoundTrack *track) {
 }
 
 /* FE 06: go to: offset */
-void func_800541D8(SoundTrack *track) {
+void seqGoto(SoundTrack *track) {
     u8 *p = track->next;
     track->next = p + (s16)(p[0] | (p[1] << 8));
 }
 
 /* FE 07: go to, if the number is not above Song.value: number, offset */
-void func_80054204(SoundTrack *track) {
+void seqGotoIfValue(SoundTrack *track) {
     Song *cur = D_8008BE50;
     u8 *p = track->next;
     s32 v = *p++;
@@ -1056,7 +1057,7 @@ void func_80054204(SoundTrack *track) {
 }
 
 /* FE 0E: call: offset; ... */
-void func_8005425C(SoundTrack *track) {
+void seqCall(SoundTrack *track) {
     u8 *p = track->next;
     s16 off = p[0] | (p[1] << 8);
     track->back = p + 2;
@@ -1064,19 +1065,19 @@ void func_8005425C(SoundTrack *track) {
 }
 
 /* FE 0F: ... return */
-void func_80054294(SoundTrack *track) {
+void seqReturn(SoundTrack *track) {
     track->next = track->back;
 }
 
 /* A3: level (a second volume) */
-void func_800542A0(SoundTrack *track) {
+void seqLevel(SoundTrack *track) {
     u8 v = *track->next++;
     track->voice.changed |= VOICE_VOLUME;
     track->level = v << 8;
 }
 
 /* FE 12: change the level: frames, to */
-void func_800542C8(SoundTrack *track) {
+void seqLevelFade(SoundTrack *track) {
     s32 q;
     s32 v = *track->next++;
     track->levelTime = v;
@@ -1089,7 +1090,7 @@ void func_800542C8(SoundTrack *track) {
 }
 
 /* A8: volume */
-void func_8005434C(SoundTrack *track) {
+void seqVolume(SoundTrack *track) {
     s32 v = NEXT_SIGNED(track);
     track->volumeTime = 0;
     track->voice.changed |= VOICE_VOLUME;
@@ -1098,7 +1099,7 @@ void func_8005434C(SoundTrack *track) {
 }
 
 /* A9: change the volume: frames, to */
-void func_8005437C(SoundTrack *track) {
+void seqVolumeFade(SoundTrack *track) {
     s32 q;
     s32 v = *track->next++;
     track->volumeTime = v;
@@ -1112,7 +1113,7 @@ void func_8005437C(SoundTrack *track) {
 }
 
 /* FE 19: each note changes the volume: from, frames, to */
-void func_80054408(SoundTrack *track) {
+void seqNoteVolume(SoundTrack *track) {
     s32 q;
     s32 v;
     track->noteVolume = (s8)*track->next++ << 23;
@@ -1127,17 +1128,17 @@ void func_80054408(SoundTrack *track) {
 }
 
 /* FE 1A: notes last until the next one, ... */
-void func_80054498(SoundTrack *track) {
+void seqFullNotesOn(SoundTrack *track) {
     track->flags |= TRACK_FULL;
 }
 
 /* FE 1B: ... they do not */
-void func_800544AC(SoundTrack *track) {
+void seqFullNotesOff(SoundTrack *track) {
     track->flags &= ~TRACK_FULL;
 }
 
 /* AA: pan */
-void func_800544C0(SoundTrack *track) {
+void seqPan(SoundTrack *track) {
     s32 v = *track->next++;
     track->panTime = 0;
     track->voice.changed |= VOICE_VOLUME;
@@ -1145,7 +1146,7 @@ void func_800544C0(SoundTrack *track) {
 }
 
 /* AB: change the pan: frames, to */
-void func_800544F4(SoundTrack *track) {
+void seqPanFade(SoundTrack *track) {
     s32 q;
     s32 v = *track->next++;
     track->panTime = v;
@@ -1158,41 +1159,41 @@ void func_800544F4(SoundTrack *track) {
 }
 
 /* A5: octave */
-void func_80054580(SoundTrack *track) {
+void seqOctave(SoundTrack *track) {
     track->octave = *track->next++;
 }
 
 /* A6: one octave up */
-void func_8005459C(SoundTrack *track) {
+void seqOctaveUp(SoundTrack *track) {
     track->octave = (track->octave + 1) & 0xF;
 }
 
 /* A7: one octave down */
-void func_800545B4(SoundTrack *track) {
+void seqOctaveDown(SoundTrack *track) {
     track->octave = (track->octave - 1) & 0xF;
 }
 
 /* A1: instrument */
-void func_800545CC(SoundTrack *track) {
+void seqInstrument(SoundTrack *track) {
     s32 v = *track->next++;
     Instrument *e = &D_8008ADD0[v];
-    func_80053E50(track, e, e->start);
+    trackUseInstrument(track, e, e->start);
     track->instrument = v;
     track->voice.scale = 0;
     track->flags &= ~TRACK_INSTRUMENT;
 }
 
 /* FE 0A: instrument, but it starts with the silence at 0x1010 */
-void func_80054640(SoundTrack *track) {
+void seqInstrumentSilent(SoundTrack *track) {
     s32 v = *track->next++;
-    func_80053E50(track, &D_8008ADD0[v], 0x1010);
+    trackUseInstrument(track, &D_8008ADD0[v], 0x1010);
     track->instrument = v;
     track->voice.scale = 0;
     track->flags &= ~TRACK_INSTRUMENT;
 }
 
 /* FE 14: instrument with zones */
-void func_800546AC(SoundTrack *ch) {
+void seqInstrumentZones(SoundTrack *ch) {
     u8 idx = *ch->next++;
     u16 *tbl = (u16 *)D_8008BE50->zones;
     if (tbl != NULL) {
@@ -1208,7 +1209,7 @@ void func_800546AC(SoundTrack *ch) {
 }
 
 /* B3: the envelope of the instrument again */
-void func_80054740(SoundTrack *track) {
+void seqEnvelopeReset(SoundTrack *track) {
     Instrument *t = &D_8008ADD0[track->instrument];
     u16 e;
     track->voice.adsr1 = t->adsr1;
@@ -1219,17 +1220,17 @@ void func_80054740(SoundTrack *track) {
 }
 
 /* C0: transpose, halftones */
-void func_80054788(SoundTrack *track) {
+void seqTranspose(SoundTrack *track) {
     track->transpose = (s8)*track->next++;
 }
 
 /* C1: transpose, relative */
-void func_800547AC(SoundTrack *track) {
+void seqTransposeAdd(SoundTrack *track) {
     track->transpose += (s8)*track->next++;
 }
 
 /* A4: slide the next note: frames, halftones */
-void func_800547D8(SoundTrack *track) {
+void seqSlide(SoundTrack *track) {
     s32 v = *track->next++;
     track->slideLength = v;
     if (v == 0) {
@@ -1239,7 +1240,7 @@ void func_800547D8(SoundTrack *track) {
 }
 
 /* DA: glide from note to note: frames */
-void func_80054820(SoundTrack *track) {
+void seqGlideOn(SoundTrack *track) {
     s32 v = *track->next++;
     track->glide = v;
     if (v == 0) {
@@ -1251,12 +1252,12 @@ void func_80054820(SoundTrack *track) {
 }
 
 /* DB: no glide */
-void func_80054858(SoundTrack *track) {
+void seqGlideOff(SoundTrack *track) {
     track->glide = 0;
 }
 
 /* D8: fine tune */
-void func_80054860(SoundTrack *ch) {
+void seqFineTune(SoundTrack *ch) {
     u32 t;
     s32 v;
     ch->fineTune = (s8)*ch->next++;
@@ -1271,7 +1272,7 @@ void func_80054860(SoundTrack *ch) {
 }
 
 /* D9: fine tune, relative */
-void func_800548C0(SoundTrack *track) {
+void seqFineTuneAdd(SoundTrack *track) {
     s32 w = track->pitch;
     u32 r;
     track->fineTune += NEXT_SIGNED(track);
@@ -1286,7 +1287,7 @@ void func_800548C0(SoundTrack *track) {
 }
 
 /* B4: vibrato: delay (sounds: depth), rate, shape */
-void func_80054924(SoundTrack *p) {
+void seqVibrato(SoundTrack *p) {
     u32 c;
     u32 r, n;
     s32 k;
@@ -1321,7 +1322,7 @@ void func_80054924(SoundTrack *p) {
 }
 
 /* B5: depth of the vibrato */
-void func_80054A24(SoundTrack *p) {
+void seqVibratoDepth(SoundTrack *p) {
     u16 c;
     s32 k;
     u16 v;
@@ -1340,7 +1341,7 @@ n = (u32)(v & 0x7F00) >> 8;
 }
 
 /* DD: change it: frames, to */
-void func_80054A84(SoundTrack *track) {
+void seqVibratoDepthFade(SoundTrack *track) {
     s32 q;
     s32 v;
     v = *track->next++;
@@ -1351,24 +1352,24 @@ void func_80054A84(SoundTrack *track) {
 }
 
 /* E4: change the rate of the vibrato: frames, to */
-void func_80054AF0(SoundTrack *track) {
+void seqVibratoRateFade(SoundTrack *track) {
     s32 v = *track->next++;
     if (v == 0) {
         v = 0x100;
     }
     track->vibratoRateTime = v;
-    track->vibratoRateStep = func_80053DDC((s32 *)&track->vibratoRate, *track->next++, v, 10);
+    track->vibratoRateStep = fadeCalcStep((s32 *)&track->vibratoRate, *track->next++, v, 10);
 }
 
 /* B6: no vibrato */
-void func_80054B50(SoundTrack *track) {
+void seqVibratoOff(SoundTrack *track) {
     track->flags &= ~TRACK_VIBRATO;
     track->vibrato = 0;
     track->voice.changed |= VOICE_PITCH;
 }
 
 /* B8: tremolo: delay (sounds: depth), rate, shape */
-void func_80054B74(SoundTrack *p) {
+void seqTremolo(SoundTrack *p) {
     u32 c;
 
     p->flags |= TRACK_TREMOLO;
@@ -1393,12 +1394,12 @@ void func_80054B74(SoundTrack *p) {
 }
 
 /* B9: depth of the tremolo */
-void func_80054C2C(SoundTrack *track) {
+void seqTremoloDepth(SoundTrack *track) {
     track->tremoloDepth = (*track->next++ & 0x7F) << 8;
 }
 
 /* DE: change it: frames, to */
-void func_80054C50(SoundTrack *track) {
+void seqTremoloDepthFade(SoundTrack *track) {
     s32 q;
     s32 v;
     v = *track->next++;
@@ -1409,24 +1410,24 @@ void func_80054C50(SoundTrack *track) {
 }
 
 /* E5: change the rate of the tremolo: frames, to */
-void func_80054CC0(SoundTrack *track) {
+void seqTremoloRateFade(SoundTrack *track) {
     s32 v = *track->next++;
     if (v == 0) {
         v = 0x100;
     }
     track->tremoloRateTime = v;
-    track->tremoloRateStep = func_80053DDC((s32 *)&track->tremoloRate, *track->next++, v, 10);
+    track->tremoloRateStep = fadeCalcStep((s32 *)&track->tremoloRate, *track->next++, v, 10);
 }
 
 /* BA: no tremolo */
-void func_80054D20(SoundTrack *track) {
+void seqTremoloOff(SoundTrack *track) {
     track->flags &= ~TRACK_TREMOLO;
     track->tremolo = 0;
     track->voice.changed |= VOICE_VOLUME;
 }
 
 /* BC: pan wave: rate, shape */
-void func_80054D44(SoundTrack *track) {
+void seqPanWave(SoundTrack *track) {
     s32 v;
     s16 *t;
     track->flags |= TRACK_PAN_WAVE;
@@ -1443,12 +1444,12 @@ void func_80054D44(SoundTrack *track) {
 }
 
 /* BD: depth of the pan wave */
-void func_80054DB8(SoundTrack *track) {
+void seqPanWaveDepth(SoundTrack *track) {
     track->panDepth = *track->next++ << 7;
 }
 
 /* DF: change it: frames, to */
-void func_80054DD8(SoundTrack *track) {
+void seqPanWaveDepthFade(SoundTrack *track) {
     s32 q;
     s32 v;
     v = *track->next++;
@@ -1459,24 +1460,24 @@ void func_80054DD8(SoundTrack *track) {
 }
 
 /* E6: change the rate of the pan wave: frames, to */
-void func_80054E44(SoundTrack *track) {
+void seqPanWaveRateFade(SoundTrack *track) {
     s32 v = *track->next++;
     if (v == 0) {
         v = 0x100;
     }
     track->panRateTime = v;
-    track->panRateStep = func_80053DDC((s32 *)&track->panRate, *track->next++, v, 10);
+    track->panRateStep = fadeCalcStep((s32 *)&track->panRate, *track->next++, v, 10);
 }
 
 /* BE: no pan wave */
-void func_80054EA4(SoundTrack *track) {
+void seqPanWaveOff(SoundTrack *track) {
     track->flags &= ~TRACK_PAN_WAVE;
     track->panWobble = 0;
     track->voice.changed |= VOICE_VOLUME;
 }
 
 /* C4: noise, ... */
-void func_80054EC8(SoundTrack *track, u32 bit) {
+void seqNoiseOn(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         D_8008BE50->noise |= bit;
     } else {
@@ -1486,7 +1487,7 @@ void func_80054EC8(SoundTrack *track, u32 bit) {
 }
 
 /* C5: ... off */
-void func_80054F28(SoundTrack *track, u32 bit) {
+void seqNoiseOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         D_8008BE50->noise &= ~bit;
     } else {
@@ -1497,7 +1498,7 @@ void func_80054F28(SoundTrack *track, u32 bit) {
 }
 
 /* C6: the voice before changes the pitch (by the SPU), ... */
-void func_80054F90(SoundTrack *track, u32 bit) {
+void seqPitchModOn(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         D_8008BE50->pitchMod |= bit;
     } else if (track->flags & TRACK_SECOND) {
@@ -1507,7 +1508,7 @@ void func_80054F90(SoundTrack *track, u32 bit) {
 }
 
 /* C7: ... off */
-void func_80055004(SoundTrack *track, u32 bit) {
+void seqPitchModOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         D_8008BE50->pitchMod &= ~bit;
     } else {
@@ -1518,7 +1519,7 @@ void func_80055004(SoundTrack *track, u32 bit) {
 }
 
 /* C2: reverb, ... */
-void func_8005506C(SoundTrack *ch, s32 bit) {
+void seqReverbOn(SoundTrack *ch, s32 bit) {
     if ((u16)ch->isSound == 0) {
         D_8008BE50->reverb |= bit;
     } else {
@@ -1528,7 +1529,7 @@ void func_8005506C(SoundTrack *ch, s32 bit) {
 }
 
 /* C3: ... off */
-void func_800550CC(SoundTrack *track, u32 bit) {
+void seqReverbOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         D_8008BE50->reverb &= ~bit;
     } else {
@@ -1538,27 +1539,27 @@ void func_800550CC(SoundTrack *track, u32 bit) {
 }
 
 /* CC: legato: notes do not start again, ... */
-void func_8005512C(SoundTrack *track) {
+void seqLegatoOn(SoundTrack *track) {
     track->legato = 1;
 }
 
-/* CD: legato off: func_80052E64 does it */
-void func_80055138(void) {
+/* CD: legato off: trackLookAhead does it */
+void seqLegatoOff(void) {
 }
 
 /* D0: for sounds: notes are not cut off before the next one, ... */
-void func_80055140(SoundTrack *track) {
+void seqUncutNotesOn(SoundTrack *track) {
     if (track->isSound != 0) {
         track->legato = 4;
     }
 }
 
-/* D1: that off: func_80052E64 does it */
-void func_8005515C(void) {
+/* D1: that off: trackLookAhead does it */
+void seqUncutNotesOff(void) {
 }
 
 /* AC: noise clock; with 0xC0: relative */
-void func_80055164(SoundTrack *track) {
+void seqNoiseClock(SoundTrack *track) {
     u32 v = *track->next++;
     if (track->isSound == 0) {
         if (v & 0xC0) {
@@ -1576,7 +1577,7 @@ void func_80055164(SoundTrack *track) {
 }
 
 /* AD: attack rate */
-void func_80055200(SoundTrack *track) {
+void seqAttackRate(SoundTrack *track) {
     s32 v = *track->next++;
     track->voice.changed |= 0x900;
     track->flags |= TRACK_OWN_ATTACK;
@@ -1584,7 +1585,7 @@ void func_80055200(SoundTrack *track) {
 }
 
 /* AE: decay rate */
-void func_80055244(SoundTrack *track) {
+void seqDecayRate(SoundTrack *track) {
     u8 *p = track->next;
     s32 v = *p;
     track->next = p + 1;
@@ -1593,14 +1594,14 @@ void func_80055244(SoundTrack *track) {
 }
 
 /* AF: sustain level */
-void func_80055278(SoundTrack *track, u32 bit) {
+void seqSustainLevel(SoundTrack *track, u32 bit) {
     u32 v = *track->next++;
     track->voice.changed |= 0x8000;
     track->voice.adsr1 = (track->voice.adsr1 & 0xFFF0) | v;
 }
 
 /* B1: sustain rate */
-void func_800552A8(SoundTrack *track) {
+void seqSustainRate(SoundTrack *track) {
     s32 v = *track->next++;
     track->voice.changed |= 0x2200;
     track->flags |= TRACK_OWN_SUSTAIN;
@@ -1608,7 +1609,7 @@ void func_800552A8(SoundTrack *track) {
 }
 
 /* B2: release rate */
-void func_800552EC(SoundTrack *track) {
+void seqReleaseRate(SoundTrack *track) {
     s32 v = *track->next++;
     track->voice.changed |= 0x4400;
     track->flags |= TRACK_OWN_RELEASE;
@@ -1616,7 +1617,7 @@ void func_800552EC(SoundTrack *track) {
 }
 
 /* B7: attack mode */
-void func_8005532C(SoundTrack *track) {
+void seqAttackMode(SoundTrack *track) {
     s32 v = *track->next++;
     track->voice.adsr1 &= 0x7FFF;
     if (v == 5) {
@@ -1626,7 +1627,7 @@ void func_8005532C(SoundTrack *track) {
 }
 
 /* BB: sustain mode */
-void func_80055370(SoundTrack *track) {
+void seqSustainMode(SoundTrack *track) {
     u16 v = *track->next++;
     u16 t = track->voice.adsr2 & 0x3FFF;
     track->voice.adsr2 = t;
@@ -1645,7 +1646,7 @@ void func_80055370(SoundTrack *track) {
 }
 
 /* BF: release mode */
-void func_800553E8(SoundTrack *track) {
+void seqReleaseMode(SoundTrack *track) {
     s32 v = *track->next++;
     track->voice.adsr2 &= 0xFFDF;
     if (v == 7) {
@@ -1655,17 +1656,17 @@ void func_800553E8(SoundTrack *track) {
 }
 
 /* FE 10: voices before this one are only for important tracks, ... */
-void func_8005542C(SoundTrack *track) {
+void seqVoicesReserve(SoundTrack *track) {
     D_8008BE50->firstVoice = *track->next++;
 }
 
 /* FE 11: ... for all */
-void func_8005544C(void) {
+void seqVoicesReserveOff(void) {
     D_8008BE50->firstVoice = 0;
 }
 
 /* C8: a loop begins */
-void func_8005545C(SoundTrack *track) {
+void seqLoopBegin(SoundTrack *track) {
     track->loop = (track->loop + 1) & 3;
     track->loops[track->loop] = track->next;
     track->loopCount[track->loop] = 0;
@@ -1673,7 +1674,7 @@ void func_8005545C(SoundTrack *track) {
 }
 
 /* C9: end of the loop: how many times */
-void func_800554AC(SoundTrack *ch) {
+void seqLoopEnd(SoundTrack *ch) {
     u32 n = *ch->next++;
     if (n == 0) {
         n = 0x100;
@@ -1687,7 +1688,7 @@ void func_800554AC(SoundTrack *ch) {
 }
 
 /* FE 08: go to, if this is the last time in the loop: times, offset; ... */
-void func_80055540(SoundTrack *track) {
+void seqGotoLastLoop(SoundTrack *track) {
     u8 *p = track->next;
     s32 v = *p++;
     track->next = p;
@@ -1702,7 +1703,7 @@ void func_80055540(SoundTrack *track) {
 }
 
 /* FE 09: ... and leave the loop */
-void func_800555AC(SoundTrack *track) {
+void seqLeaveLastLoop(SoundTrack *track) {
     u8 *p = track->next;
     s32 v = *p++;
     track->next = p;
@@ -1718,14 +1719,14 @@ void func_800555AC(SoundTrack *track) {
 }
 
 /* CA: end of a loop without end */
-void func_80055628(SoundTrack *track) {
+void seqLoopForever(SoundTrack *track) {
     track->loopCount[track->loop]++;
     track->next = track->loops[track->loop];
     track->place = track->loopPlace[track->loop];
 }
 
 /* A2: length of the next note */
-void func_8005567C(SoundTrack *track) {
+void seqNextLength(SoundTrack *track) {
     u32 v = *track->next++;
     track->fixedLength = 0;
     track->gate = v;
@@ -1734,7 +1735,7 @@ void func_8005567C(SoundTrack *track) {
 }
 
 /* DC: length of all notes, relative to the last one (0: their own again) */
-void func_800556A4(SoundTrack *track) {
+void seqFixedLength(SoundTrack *track) {
     s32 v = NEXT_SIGNED(track);
     if (v != 0) {
         v += track->oldLength;
@@ -1748,20 +1749,20 @@ void func_800556A4(SoundTrack *track) {
 }
 
 /* FE 04: drums, ... */
-void func_800556EC(SoundTrack *track) {
+void seqDrumsOn(SoundTrack *track) {
     if (D_8008BE50->drums != 0) {
         track->flags = (track->flags & ~TRACK_INSTRUMENT) | 8;
     }
 }
 
 /* FE 05: ... off */
-void func_80055724(SoundTrack *track) {
+void seqDrumsOff(SoundTrack *track) {
     track->flags &= ~TRACK_DRUMS;
     track->voice.scale = 0;
 }
 
 /* FE 15: ticks of a beat, beats of a bar */
-void func_8005573C(SoundTrack *track) {
+void seqTimeSignature(SoundTrack *track) {
     Song *ch = D_8008BE50;
     ch->ticks = *track->next++;
     ch->beats = *track->next++;
@@ -1770,27 +1771,27 @@ void func_8005573C(SoundTrack *track) {
 }
 
 /* FE 16: number of the bar */
-void func_80055774(SoundTrack *track) {
+void seqBar(SoundTrack *track) {
     Song *ch = D_8008BE50;
     ch->bar = *track->next++;
     ch->bar |= *track->next++ << 8;
 }
 
 /* B0: decay rate, sustain level */
-void func_800557B0(SoundTrack *track, s32 bit) {
-    func_80055244(track);
-    func_80055278(track, bit);
+void seqDecaySustain(SoundTrack *track, s32 bit) {
+    seqDecayRate(track);
+    seqSustainLevel(track, bit);
 }
 
 /* CE: noise for some time: frames */
-void func_800557EC(SoundTrack *track, u32 bit) {
+void seqNoiseTimed(SoundTrack *track, u32 bit) {
     s32 v = *track->next++;
     track->noiseTime = v != 0 ? v + 1 : 0x101;
-    func_80054EC8(track, bit);
+    seqNoiseOn(track, bit);
 }
 
 /* CF: turn the noise over after: frames */
-void func_80055830(SoundTrack *track) {
+void seqNoiseDelay(SoundTrack *track) {
     u32 v = *track->next++;
     if (v != 0) {
         track->noiseTime = v + 1;
@@ -1800,14 +1801,14 @@ void func_80055830(SoundTrack *track) {
 }
 
 /* D2: pitch modulation for some time: frames */
-void func_80055860(SoundTrack *track, u32 bit) {
+void seqPitchModTimed(SoundTrack *track, u32 bit) {
     s32 v = *track->next++;
     track->pitchModTime = v != 0 ? v + 1 : 0x101;
-    func_80054F90(track, bit);
+    seqPitchModOn(track, bit);
 }
 
 /* D3: turn the pitch modulation over after: frames */
-void func_800558A4(SoundTrack *track) {
+void seqPitchModDelay(SoundTrack *track) {
     u32 v = *track->next++;
     if (v != 0) {
         track->pitchModTime = v + 1;
@@ -1817,86 +1818,86 @@ void func_800558A4(SoundTrack *track) {
 }
 
 /* CB: all effects off */
-void func_800558D4(SoundTrack *track, u32 bit) {
+void seqEffectsOff(SoundTrack *track, u32 bit) {
     track->flags &= ~0x37;
-    func_80054F28(track, bit);
-    func_80055004(track, bit);
-    func_800550CC(track, bit);
+    seqNoiseOff(track, bit);
+    seqPitchModOff(track, bit);
+    seqReverbOff(track, bit);
     track->legato &= 0xFFFA;
 }
 
 /* D4: the track before changes the pitch (by the driver), ... */
-void func_8005593C(SoundTrack *track) {
+void seqPitchFollowOn(SoundTrack *track) {
     track->flags |= TRACK_PITCH_MOD;
 }
 
 /* D5: ... off */
-void func_80055950(SoundTrack *track) {
+void seqPitchFollowOff(SoundTrack *track) {
     track->flags &= ~TRACK_PITCH_MOD;
 }
 
 /* D6: the track before changes the volume, ... */
-void func_80055964(SoundTrack *track) {
+void seqVolumeFollowOn(SoundTrack *track) {
     track->flags |= TRACK_VOLUME_MOD;
 }
 
 /* D7: ... off */
-void func_80055978(SoundTrack *track) {
+void seqVolumeFollowOff(SoundTrack *track) {
     track->flags &= ~TRACK_VOLUME_MOD;
 }
 
 /* FE 0B: play a sound: number */
-void func_8005598C(SoundTrack *track) {
+void seqPlaySound(SoundTrack *track) {
     D_8008BE30[0] = *track->next++;
     D_8008BE30[1] = D_80089E3C;
     D_8008BE30[2] = track->pan >> 8;
     D_8008BE30[3] = track->level >> 8;
-    func_8004F5D8(D_8008BE30);
+    cmdPlay(D_8008BE30);
     D_80089E3C ^= 3;
 }
 
 /* E0: a sound that finishes its loop when it is stopped */
-void func_80055A04(SoundTrack *track) {
+void seqFinishLoop(SoundTrack *track) {
     track->flags |= TRACK_FINISH;
 }
 
 /* FE 1C: skip one byte */
-void func_80055A18(SoundTrack *track) {
+void seqSkipByte(SoundTrack *track) {
     track->next++;
 }
 
 /* FE 1D: an important track: it gets its voice first, ... */
-void func_80055A2C(s32 track, s32 bit) {
+void seqImportantOn(s32 track, s32 bit) {
     D_8008BE50->important |= bit;
 }
 
 /* FE 1E: ... not any more */
-void func_80055A4C(s32 track, s32 bit) {
+void seqImportantOff(s32 track, s32 bit) {
     D_8008BE50->important &= ~bit;
 }
 
 /* E1: random pitch for each note: how much */
-void func_80055A6C(SoundTrack *track) {
+void seqRandomPitchOn(SoundTrack *track) {
     track->random = *track->next++;
 }
 
 /* E2: ... off */
-void func_80055A88(SoundTrack *track) {
+void seqRandomPitchOff(SoundTrack *track) {
     track->random = 0;
 }
 
 /* FE 13: its note is not kept by SND_SONG_KEEP */
-void func_80055A90(s32 track, s32 bit) {
+void seqDoNotKeep(s32 track, s32 bit) {
     D_8008BE50->cut |= bit;
 }
 
 /* E3, E7-FE, FE 0C-0D, FE 17-18, FE 1F, FF: without a function: they end the track */
-void func_80055AB0(SoundTrack *track, u32 bit) {
-    func_80053F28(track, bit);
+void seqUnused(SoundTrack *track, u32 bit) {
+    seqEnd(track, bit);
 }
 
 /* Stop the stream. */
-void func_80055AD0(void) {
+void streamEnd(void) {
     s32 m;
     if (D_8008E3A8.hwVoices != 0) {
         SpuSetIRQ(0);
@@ -1912,7 +1913,7 @@ void func_80055AD0(void) {
 }
 
 /* Two voices next to each other for the stream; -1: none. */
-s32 func_80055B70(void) {
+s32 streamFindVoices(void) {
     s32 i;
     u32 mask;
     u32 bits;
@@ -1927,13 +1928,13 @@ s32 func_80055B70(void) {
         if (i != 0) {
             return i + 11;
         }
-        func_8004E538(0, STOP_OLDEST);
+        soundsEnd(0, STOP_OLDEST);
     } while (bits != (D_8008BEB0.playing | D_8008BEB0.paused));
     return -1;
 }
 
 /* A voice of the stream. mode: 1: left, 2: right, 3: middle, 0: pan. */
-void func_80055C00(s32 voice, s32 mode, s32 a2, s32 a3) {
+void streamVoiceSet(s32 voice, s32 mode, s32 a2, s32 a3) {
     s16 l;
     s16 r;
     s16 h;
@@ -1966,12 +1967,12 @@ void func_80055C00(s32 voice, s32 mode, s32 a2, s32 a3) {
 }
 
 /* SND_STREAM_STOP */
-void func_80055DBC(void) {
-    func_80055AD0();
+void cmdStreamStop(void) {
+    streamEnd();
 }
 
 /* SND_STREAM_VOLUME */
-void func_80055DDC(s32 *arg0) {
+void cmdStreamVolume(s32 *arg0) {
     s32 v = *arg0;
     D_8008E3A8.volumeTime = 0;
     D_8008E3A8.volume = v;
@@ -1982,7 +1983,7 @@ void func_80055DDC(s32 *arg0) {
 }
 
 /* SND_STREAM_FADE */
-void func_80055E4C(s32 *arg0) {
+void cmdStreamFade(s32 *arg0) {
     s16 d;
     if (arg0[0] == 0) {
         d = 1;
@@ -1994,7 +1995,7 @@ void func_80055E4C(s32 *arg0) {
 }
 
 /* The next part of the buffer: it is a ring. */
-u32 func_80055ECC(u32 *arg0) {
+u32 streamNextPart(u32 *arg0) {
     D_8008E3A8.played++;
     (*arg0)++;
     if (D_8008E3A8.nparts - 1 < *arg0) {
@@ -2005,12 +2006,12 @@ u32 func_80055ECC(u32 *arg0) {
 
 /* Start the stream. It plays from two buffers in the memory of the SPU at 0xF100 and 0x10100, each with a half for the left and
  * the right side. When the SPU gets to one of them (IRQ), the other one is filled. */
-void func_80055F20(void) {
+void streamBegin(void) {
     s32 v;
     StreamPart *h;
     s32 vol;
     u32 m;
-    v = func_80055B70();
+    v = streamFindVoices();
     if (v != -1) {
         SpuSetIRQ(0);
         SpuSetIRQCallback(0);
@@ -2034,10 +2035,10 @@ void func_80055F20(void) {
         SpuSetTransferMode(0);
         SpuSetTransferStartAddr(0xF100);
         D_8008BE20 = 1;
-        func_8004BD24(func_80056198);
+        func_8004BD24(streamFirstLoaded);
         func_8004BCC4(D_8008E3A8.read + 0xD0, 0x2000);
-        func_80055ECC((u32 *)&D_8008E3A8.readPart);
-        func_80055ECC((u32 *)&D_8008E3A8.readPart);
+        streamNextPart((u32 *)&D_8008E3A8.readPart);
+        streamNextPart((u32 *)&D_8008E3A8.readPart);
         D_8008BEB0.reverb &= ~D_8008E3A8.hwVoices;
         D_8008BEB0.pitchMod &= ~D_8008E3A8.hwVoices;
         D_8008BEB0.noise &= ~D_8008E3A8.hwVoices;
@@ -2046,7 +2047,7 @@ void func_80055F20(void) {
 }
 
 /* Start the voices and wait for the second buffer. */
-void func_800560D0(s32 arg0, s32 addr, void (*cb)()) {
+void streamVoicesStart(s32 arg0, s32 addr, void (*cb)()) {
     if (D_8008E3A8.hwVoices != 0) {
         func_8004BD24(0);
         D_8008BE20 = 0;
@@ -2054,7 +2055,7 @@ void func_800560D0(s32 arg0, s32 addr, void (*cb)()) {
             D_8008E3A8.read += arg0;
             SpuSetIRQCallback(cb);
         } else {
-            SpuSetIRQCallback(func_80055AD0);
+            SpuSetIRQCallback(streamEnd);
             addr = SILENCE_LOOP;
         }
         SpuSetIRQAddr(addr + 8);
@@ -2064,14 +2065,14 @@ void func_800560D0(s32 arg0, s32 addr, void (*cb)()) {
 }
 
 /* The first two parts are in the SPU. */
-void func_80056198(void) {
-    func_80055C00(D_8008E3A8.hwVoice, 1, 0xF100, 0x10100);
-    func_80055C00(D_8008E3A8.hwVoice + 1, 2, 0xF900, 0x10900);
-    func_800560D0(0x2000, 0x10100, func_80056364);
+void streamFirstLoaded(void) {
+    streamVoiceSet(D_8008E3A8.hwVoice, 1, 0xF100, 0x10100);
+    streamVoiceSet(D_8008E3A8.hwVoice + 1, 2, 0xF900, 0x10900);
+    streamVoicesStart(0x2000, 0x10100, streamFillFirst);
 }
 
 /* Fill one of the two buffers, the voices go on there. The last part: they go on in the silence. */
-s32 func_80056208(s32 addr, s32 addr2, s32 size, void (*cb)()) {
+s32 streamFill(s32 addr, s32 addr2, s32 size, void (*cb)()) {
     StreamPart *h;
     if (D_8008E3A8.hwVoices != 0) {
         h = (StreamPart *)(D_8008E3A8.read + 0x80);
@@ -2079,7 +2080,7 @@ s32 func_80056208(s32 addr, s32 addr2, s32 size, void (*cb)()) {
             SpuSetIRQ(0);
             SpuSetTransferStartAddr(addr);
             func_8004B2B8();
-            func_80055ECC((u32 *)&D_8008E3A8.readPart);
+            streamNextPart((u32 *)&D_8008E3A8.readPart);
             func_8004BCC4(D_8008E3A8.read + 0xD0, size - 0xD0);
             D_8008E3A8.frame = h->frame;
             D_8008E3A8.done = h->done;
@@ -2090,7 +2091,7 @@ s32 func_80056208(s32 addr, s32 addr2, s32 size, void (*cb)()) {
                     D_8008E3A8.read = D_8008E3A8.buffer;
                 }
             } else {
-                SpuSetIRQCallback(func_80055AD0);
+                SpuSetIRQCallback(streamEnd);
                 addr2 = SILENCE_LOOP;
                 addr = addr2;
             }
@@ -2103,17 +2104,19 @@ s32 func_80056208(s32 addr, s32 addr2, s32 size, void (*cb)()) {
     return addr;
 }
 
-void func_80056364(void) {
-    func_80056208(0xF100, 0xF900, 0x1000, func_80056394);
+/* The two buffers in turn: each one asks for the other when the SPU gets there. */
+void streamFillFirst(void) {
+    streamFill(0xF100, 0xF900, 0x1000, streamFillSecond);
 }
 
-void func_80056394(void) {
-    func_80056208(0x10100, 0x10900, 0x1000, func_80056364);
+/* ... the second one. */
+void streamFillSecond(void) {
+    streamFill(0x10100, 0x10900, 0x1000, streamFillFirst);
 }
 
 /* SND_STREAM_START */
-void func_800563CC(s32 *a0) {
-    func_80055AD0();
+void cmdStreamStart(s32 *a0) {
+    streamEnd();
     D_8008E3A8.readPart = -1;
     D_8008E3A8.frame = 0;
     D_8008E3A8.loaded = 0;

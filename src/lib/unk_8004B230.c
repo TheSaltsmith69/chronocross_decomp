@@ -29,8 +29,8 @@ extern s32 SetRCnt(s32 counter, s32 target, s32 mode);
 extern s32 CloseEvent(s32 event);
 extern s32 EnableEvent(s32 event);
 extern s32 DisableEvent(s32 event);
-s32 func_80052850(void);
-void func_800512FC(s32 mode);
+s32 soundTick(void);
+void reverbSetMode(s32 mode);
 s32 func_8004B3F0(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr);
 
 /* Put instruments in the list; their sounds are at spuAddr. */
@@ -218,14 +218,14 @@ lp:
     D_8008BE50->reverbDepthStep = 0;
     D_8008BE50->reverbDepthTime = 0;
     D_8008E398.changed |= 0x80;
-    func_800512FC(4);
+    reverbSetMode(4);
     SpuSetReverb(1);
     D_80089E00.last = 0;
     D_80089E00.now = 0;
     D_80089E38 = 0;
 }
 
-/* Start the driver: func_80052850 runs from the timer. */
+/* Start the driver: soundTick runs from the timer. */
 void func_8004B750(void) {
     s32 event;
 
@@ -243,7 +243,7 @@ void func_8004B750(void) {
     do {
     } while (func_8004B9B8(TIMER) == 0);
     do {
-        event = OpenEvent(TIMER, 2, 0x1000, func_80052850);
+        event = OpenEvent(TIMER, 2, 0x1000, soundTick);
         D_8006B4E0 = event;
     } while (event == -1);
     do {

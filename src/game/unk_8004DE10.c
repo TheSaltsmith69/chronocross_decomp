@@ -1,7 +1,7 @@
 #include "common.h"
 #include "akao.h"
 
-/* The sound driver: its commands (enum SoundCommand). Each function with SoundArgs is one of them; func_8005134C calls
+/* The sound driver: its commands (enum SoundCommand). Each function with SoundArgs is one of them; soundCommand calls
  * them through the table D_8006C16C. */
 
 extern s32 D_8008E390;               /* halftones for all songs << 16 */
@@ -17,7 +17,7 @@ extern void SpuSetReverb(s32 on);
 extern void SpuSetReverbModeType(s32 mode);
 
 /* Instruments 0x20 to 0x5F are in the memory of the SPU twice. A song with flag 0x20 uses the second ones, ... */
-u16 func_8004DE10(s32 flags, SoundTrack *track) {
+u16 instrumentUseSecond(s32 flags, SoundTrack *track) {
     if ((flags & 0x20) && (u32)(track->instrument - 0x20) < 0x40) {
         track->voice.start += 0x30000;
         track->voice.loop += 0x30000;
@@ -27,7 +27,7 @@ u16 func_8004DE10(s32 flags, SoundTrack *track) {
 }
 
 /* ... back to the first ones. */
-u16 func_8004DE64(s32 flags, SoundTrack *track) {
+u16 instrumentUseFirst(s32 flags, SoundTrack *track) {
     if ((flags & 0x20) && (u32)(track->instrument - 0x20) < 0x40) {
         track->voice.start -= 0x30000;
         track->voice.loop -= 0x30000;
@@ -38,7 +38,7 @@ u16 func_8004DE64(s32 flags, SoundTrack *track) {
 
 /* Free the voices with a fixed number that the new song needs. If the old one has the same number fixed it keeps it, except
  * when the track is important in the new song and not in the old one. */
-void func_8004DEB8(void) {
+void voicesFreeFixed(void) {
     Song *old;
     Song *new;
     u32 m, r, v, x, b, k;
@@ -78,7 +78,7 @@ void func_8004DEB8(void) {
 }
 
 /* How many tracks a song has. Not used. */
-s32 func_8004DF98(Song *song) {
+s32 songCountTracks(Song *song) {
     s32 n = 0;
     u32 m = 1;
     if (song->tracks != 0) {
@@ -93,8 +93,8 @@ s32 func_8004DF98(Song *song) {
     return n;
 }
 
-/* A new sound: the state of its track. The song tracks get theirs in func_8004E0D0. */
-void func_8004DFDC(SoundTrack *track, u8 *commands) {
+/* A new sound: the state of its track. The song tracks get theirs in songStart. */
+void soundTrackInit(SoundTrack *track, u8 *commands) {
     track->level = 0x6E00;
     track->volume.w = 0x32000000;
     track->next = commands;
@@ -126,11 +126,11 @@ void func_8004DFDC(SoundTrack *track, u8 *commands) {
     track->vibratoRateTime = 0;
     track->pitchModTime = 0;
     track->noiseTime = 0;
-    func_80053E84(track, 0);
+    trackSetInstrument(track, 0);
 }
 
 /* The voices that these tracks have. */
-u32 func_8004E084(SoundTrack *arg0, u32 arg1) {
+u32 voicesOfMask(SoundTrack *arg0, u32 arg1) {
     u32 i;
     u32 r;
     i = 0;
@@ -147,7 +147,7 @@ u32 func_8004E084(SoundTrack *arg0, u32 arg1) {
 }
 
 /* Start a song from its file, only these tracks. */
-void func_8004E0D0(SongFile *s, u32 msk) {
+void songStart(SongFile *s, u32 msk) {
     SongFile *p = s;
     u32 act, bit, k;
     u8 *t, *y;
@@ -158,7 +158,7 @@ void func_8004E0D0(SongFile *s, u32 msk) {
 
     D_8008BE50->data = s;
     act = s->tracks;
-    if (D_8008ABF8) bit = func_8004E084(D_8008ABF4, D_8008ABF8->tracks);
+    if (D_8008ABF8) bit = voicesOfMask(D_8008ABF4, D_8008ABF8->tracks);
     else bit = 0;
     m = 0xFFFFFF;
     D_8008BEB0.noteOff |= ~bit & (~(D_8008BEB0.playing | D_8008E3A8.hwVoices) & m);
@@ -203,7 +203,7 @@ void func_8004E0D0(SongFile *s, u32 msk) {
             v->vibratoDepth = 0; v->panDepthTime = 0; v->tremoloDepthTime = 0; v->vibratoDepthTime = 0;
             v->panRateTime = 0; v->tremoloRateTime = 0; v->vibratoRateTime = 0; v->pitchModTime = 0;
             v->noiseTime = 0;
-            func_80053E84(v, 0);
+            trackSetInstrument(v, 0);
         } else {
             if ((act & bit) && !(bit & msk)) q++;
             v->length = 3;
@@ -238,7 +238,7 @@ void func_8004E0D0(SongFile *s, u32 msk) {
 }
 
 /* Stop a song; number: only if it is this one, 0: always. */
-void func_8004E464(Song *arg0, SoundTrack *arg1, u32 arg2) {
+void songEnd(Song *arg0, SoundTrack *arg1, u32 arg2) {
     if (arg0->tracks != 0 && (arg2 == 0 || arg2 == arg0->number)) {
         u32 i;
         Song **s;
@@ -268,13 +268,13 @@ void func_8004E464(Song *arg0, SoundTrack *arg1, u32 arg2) {
         ch->flags |= TRACK_STOPPING;        \
     } else {                                \
         D_8008BEB0.noteOff |= bit;          \
-        func_80053EBC(ch, bit);             \
+        soundTrackEnd(ch, bit);             \
         ch->flags = 0;                      \
     }
 
 /* Stop sounds. flags: voices as for SND_PLAY; negative: sound `id` (0 to 11) and the next one; STOP_OLDEST;
  * 0: those with the tag `id`, -1: all with a negative tag (they come from an address). */
-void func_8004E538(s32 id, s32 flags) {
+void soundsEnd(s32 id, s32 flags) {
     u32 bit = FIRST_SOUND;
     SoundTrack *ch = D_80089E40;
     u32 mask = D_8008BEB0.playing | D_8008BEB0.paused;
@@ -290,12 +290,12 @@ void func_8004E538(s32 id, s32 flags) {
         ch = &D_80089E40[id];
         bit <<= id;
         if (mask & bit) {
-            func_8004E538(ch->tag, 0);
+            soundsEnd(ch->tag, 0);
         }
         bit <<= 1;
         ch++;
         if (mask & bit) {
-            func_8004E538(ch->tag, 0);
+            soundsEnd(ch->tag, 0);
         }
         return;
     } else if (flags & STOP_OLDEST) {
@@ -336,7 +336,7 @@ void func_8004E538(s32 id, s32 flags) {
 }
 
 /* Put a sound in this track. During a pause it has to wait. */
-void func_8004E898(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
+void soundTrackStart(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
     u32 i;
 
     o->tag = args->a0;
@@ -353,7 +353,7 @@ void func_8004E898(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
     o->age = -2;
     o->pitchChange = 0;
     o->pitchChangeTime = 0;
-    func_8004DFDC(o, commands);
+    soundTrackInit(o, commands);
     D_8008E408[o->voice.hw] = 0;
     voiceSetRelease(o->voice.hw, 5, 3);
     D_8008BEB0.playing |= m;
@@ -379,7 +379,7 @@ void func_8004E898(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
 }
 
 /* Take a voice away from the song. */
-void func_8004EA34(SoundTrack *arg0, u32 arg1) {
+void voiceTakeFromSong(SoundTrack *arg0, u32 arg1) {
     u32 i;
     Song *cur;
     u32 k;
@@ -396,7 +396,7 @@ void func_8004EA34(SoundTrack *arg0, u32 arg1) {
 /* Play a sound: it has one or two tracks with these commands (0: none). keep: do not stop others with the same voices. It
  * looks from the last track to the first for a free one, for two they have to be neighbours; if there is none the oldest
  * sound has to stop. */
-void func_8004EA90(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
+void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
     SoundTrack *p;
     u32 bit, m;
     s32 i;
@@ -405,7 +405,7 @@ void func_8004EA90(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
         return;
     }
     if (keep == 0 && args->a1 != 0) {
-        func_8004E538(0, args->a1);
+        soundsEnd(0, args->a1);
     }
     do {
         p = &D_80089E40[11];
@@ -440,23 +440,23 @@ void func_8004EA90(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
         }
         if (i == 0) {
         none:
-            func_8004E538(0, STOP_OLDEST);
+            soundsEnd(0, STOP_OLDEST);
             if (m == (D_8008BEB0.playing | D_8008BEB0.paused | D_8008E3A8.hwVoices)) {
                 return;
             }
         }
     } while (i == 0);
     if (first != 0) {
-        func_8004E898(p, args, bit, first);
-        func_8004EA34(D_80087980, p->voice.hw);
+        soundTrackStart(p, args, bit, first);
+        voiceTakeFromSong(D_80087980, p->voice.hw);
     }
     if (second != 0) {
         if (first != 0) {
             p++;
             bit <<= 1;
         }
-        func_8004E898(p, args, bit, second);
-        func_8004EA34(D_80087980, p->voice.hw);
+        soundTrackStart(p, args, bit, second);
+        voiceTakeFromSong(D_80087980, p->voice.hw);
         if (first != 0) {
             p->flags |= TRACK_SECOND;
         }
@@ -466,7 +466,7 @@ void func_8004EA90(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
 
 #define OFFSET(i) (D_8008BE1C[i] != 0xFFFF ? D_8008BE28 + D_8008BE1C[i] : 0)
 /* The commands of a sound: for its two tracks. */
-void func_8004EC88(u8 **first, u8 **second, u32 sound) {
+void soundGetCommands(u8 **first, u8 **second, u32 sound) {
     sound &= 0x3FF;
     sound <<= 1;
     *first = OFFSET(sound);
@@ -475,7 +475,7 @@ void func_8004EC88(u8 **first, u8 **second, u32 sound) {
 }
 
 /* Everything about the volume of the song has to be calculated again, ... */
-void func_8004ED00(Song *song, SoundTrack *ch) {
+void songVolumeChanged(Song *song, SoundTrack *ch) {
     u32 mask;
     s32 bit;
     if (song->tracks != 0) {
@@ -493,7 +493,7 @@ void func_8004ED00(Song *song, SoundTrack *ch) {
 }
 
 /* ... of the sounds. */
-void func_8004ED48(void) {
+void soundsVolumeChanged(void) {
     u32 m;
     u32 bit;
     SoundTrack *p;
@@ -514,7 +514,7 @@ void func_8004ED48(void) {
 
 /* Go on with the song that was kept. base: where its file is now, all addresses in it move with it. swap: keep the
  * current one in return. */
-void func_8004ED9C(s32 base, s32 restore) {
+void songContinueKept(s32 base, s32 restore) {
     SoundTrack *s;
     u8 *dflt;
     s32 i, old, active, k;
@@ -523,11 +523,11 @@ void func_8004ED9C(s32 base, s32 restore) {
     SoundState *q;
 
     if (restore == 0) {
-        func_80051F44(&D_8008AD48, D_8008BE50, sizeof(Song));
-        func_80051F44(D_8008BF08, D_80087980, sizeof(D_8008BF08));
+        soundCopy(&D_8008AD48, D_8008BE50, sizeof(Song));
+        soundCopy(D_8008BF08, D_80087980, sizeof(D_8008BF08));
     } else {
-        func_80051FC4(&D_8008AD48, D_8008BE50, sizeof(Song));
-        func_80051FC4(D_8008BF08, D_80087980, sizeof(D_8008BF08));
+        soundSwap(&D_8008AD48, D_8008BE50, sizeof(Song));
+        soundSwap(D_8008BF08, D_80087980, sizeof(D_8008BF08));
     }
     s = D_80087980;
     i = 0x20;
@@ -559,7 +559,7 @@ void func_8004ED9C(s32 base, s32 restore) {
             s->length += 2;
             s->gate += 2;
             s->voice.changed |= 0x1FF93;
-            func_8004DE10(D_8008BE50->flags, s);
+            instrumentUseSecond(D_8008BE50->flags, s);
         } else {
             s->length = 4;
             s->gate = 2;
@@ -571,7 +571,7 @@ void func_8004ED9C(s32 base, s32 restore) {
         mask <<= 1;
     } while (i != 0);
     if (D_8008ABF8 != 0) {
-        active = func_8004E084(D_8008ABF4, D_8008ABF8->tracks & D_8008ABF8->important);
+        active = voicesOfMask(D_8008ABF4, D_8008ABF8->tracks & D_8008ABF8->important);
     } else {
         active = 0;
     }
@@ -589,76 +589,76 @@ void func_8004ED9C(s32 base, s32 restore) {
 }
 
 /* SND_SONG */
-void func_8004F04C(SoundArgs *args) {
+void cmdSong(SoundArgs *args) {
     if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
-        func_8004ED9C(args->a0, 0);
+        songContinueKept(args->a0, 0);
     } else {
-        func_8004E0D0((SongFile *)args->a0, -1);
+        songStart((SongFile *)args->a0, -1);
         D_8008BE50->number = args->a2;
     }
 }
 
 /* SND_SONG_TRACKS */
-void func_8004F0C8(SoundArgs *args) {
+void cmdSongTracks(SoundArgs *args) {
     if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
-        func_8004ED9C(args->a0, 0);
+        songContinueKept(args->a0, 0);
     } else {
-        func_8004E0D0((SongFile *)args->a0, args->a3);
+        songStart((SongFile *)args->a0, args->a3);
         D_8008BE50->number = args->a2;
     }
 }
 
 /* SND_SONG_KEEP */
-void func_8004F148(void) {
+void cmdSongKeep(void) {
     if (D_8008BE50->tracks != 0) {
         u32 i;
         SoundTrack *c;
 
-        func_80051F44(D_8008BE50, &D_8008AD48, sizeof(Song));
-        func_80051F44(D_80087980, D_8008BF08, sizeof(D_8008BF08));
+        soundCopy(D_8008BE50, &D_8008AD48, sizeof(Song));
+        soundCopy(D_80087980, D_8008BF08, sizeof(D_8008BF08));
         for (i = 0, c = D_8008BF08; i < 32u; i++, c++) {
-            func_8004DE64(D_8008AD48.flags, c);
+            instrumentUseFirst(D_8008AD48.flags, c);
         }
         D_8008AD48.notes &= ~D_8008AD48.cut;
     }
 }
 
 /* SND_SONG_VOLUME */
-void func_8004F1F0(SoundArgs *args) {
+void cmdSongVolume(SoundArgs *args) {
     Song *b = D_8008BE50;
     s32 v;
     if (b->tracks != 0) {
         if (D_8008ABF8 == NULL || D_8008ABF8->number == 0) {
             D_8008ABF8 = &D_8008AD48;
             D_8008ABF4 = D_8008BF08;
-            func_80051F44(b, &D_8008AD48, sizeof(Song));
-            func_80051F44(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
+            soundCopy(b, &D_8008AD48, sizeof(Song));
+            soundCopy(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
         }
     }
-    func_8004E0D0((SongFile *)args->a0, -1);
+    songStart((SongFile *)args->a0, -1);
     {
         Song *c = D_8008BE50;
         c->volume.w = (args->a4 & 0x7F) << 16;
         c->volumeTime = 0;
         c->number = args->a2;
     }
-    func_8004DEB8();
+    voicesFreeFixed();
 }
 
 /* SND_SONG_CROSSFADE */
-void func_8004F2B8(SoundArgs *args) {
+void cmdSongCrossfade(SoundArgs *args) {
     if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
-        func_8004ED9C(args->a0, 1);
+        songContinueKept(args->a0, 1);
         D_8008ABF8 = &D_8008AD48;
         D_8008ABF4 = D_8008BF08;
     } else {
         if (D_8008BE50->tracks != 0 && (D_8008ABF8 == 0 || D_8008ABF8->number == 0)) {
             D_8008ABF8 = &D_8008AD48;
             D_8008ABF4 = D_8008BF08;
-            func_80051F44(D_8008BE50, &D_8008AD48, sizeof(Song));
-            func_80051F44(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
+            soundCopy(D_8008BE50, &D_8008AD48, sizeof(Song));
+            soundCopy(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
         }
-        func_8004E0D0((SongFile *)args->a0, -1);
+        songStart((SongFile *)args->a0, -1);
         D_8008BE50->number = args->a2;
     }
     if (D_8008ABF8 != 0) {
@@ -673,13 +673,13 @@ void func_8004F2B8(SoundArgs *args) {
     D_8008BE50->volume.w = 0;
     D_8008BE50->volumeTime = args->a4;
     D_8008BE50->volumeStep = (u32)(((args->a5 & 0x7F) | 0x8000) << 16) / (u32)args->a4;
-    func_8004DEB8();
+    voicesFreeFixed();
 }
 
 /* SND_SONG_FROM */
-void func_8004F484(SoundArgs *args) {
+void cmdSongFrom(SoundArgs *args) {
     s32 r;
-    func_8004F04C(args);
+    cmdSong(args);
     if (args->a3 == 0) {
         r = 0;
     } else {
@@ -689,7 +689,7 @@ void func_8004F484(SoundArgs *args) {
 }
 
 /* SND_PLAY_SYSTEM_DATA */
-void func_8004F4C4(SoundArgs *args) {
+void cmdPlaySystemData(SoundArgs *args) {
     u8 *a = (u8 *)args->a0;
     u8 *b = (u8 *)args->a1;
     args->a0 = 0x400;
@@ -697,11 +697,11 @@ void func_8004F4C4(SoundArgs *args) {
     args->a2 = 0x80;
     args->a3 = 0x7F;
     args->a4 = 0;
-    func_8004EA90(args, a, b, 0);
+    soundStart(args, a, b, 0);
 }
 
 /* SND_PLAY_SYSTEM */
-void func_8004F510(SoundArgs *args) {
+void cmdPlaySystem(SoundArgs *args) {
     u8 *a;
     u8 *b;
     u32 n = D_8008E388[args->a0];
@@ -710,41 +710,41 @@ void func_8004F510(SoundArgs *args) {
     args->a2 = 0x80;
     args->a3 = 0x7F;
     args->a4 = 0;
-    func_8004EC88(&a, &b, args->a0);
-    func_8004EA90(args, a, b, 0);
+    soundGetCommands(&a, &b, args->a0);
+    soundStart(args, a, b, 0);
     if (n != 0) {
         i = 1;
         do {
-            func_8004EC88(&a, &b, args->a0 + i);
+            soundGetCommands(&a, &b, args->a0 + i);
             n--;
-            func_8004EA90(args, a, b, 1);
+            soundStart(args, a, b, 1);
             i++;
         } while (n != 0);
     }
 }
 
 /* SND_PLAY */
-void func_8004F5D8(SoundArgs *args) {
+void cmdPlay(SoundArgs *args) {
     u8 *a;
     u8 *b;
     u32 n = D_8008E388[args->a0];
     s32 i;
     args->a4 = 0;
-    func_8004EC88(&a, &b, args->a0);
-    func_8004EA90(args, a, b, 0);
+    soundGetCommands(&a, &b, args->a0);
+    soundStart(args, a, b, 0);
     if (n != 0) {
         i = 1;
         do {
-            func_8004EC88(&a, &b, args->a0 + i);
+            soundGetCommands(&a, &b, args->a0 + i);
             n--;
-            func_8004EA90(args, a, b, 1);
+            soundStart(args, a, b, 1);
             i++;
         } while (n != 0);
     }
 }
 
 /* SND_PLAY_DATA */
-void func_8004F688(SoundArgs *args) {
+void cmdPlayData(SoundArgs *args) {
     u8 *h = (u8 *)args->a0;
     s32 *tbl;
     s32 n;
@@ -768,7 +768,7 @@ void func_8004F688(SoundArgs *args) {
     } else {
         b = NULL;
     }
-    func_8004EA90(args, a, b, 0);
+    soundStart(args, a, b, 0);
     for (n--; n != 0; n--) {
         tbl++;
         p = (u16 *)(base + *tbl);
@@ -783,23 +783,23 @@ void func_8004F688(SoundArgs *args) {
         } else {
             b = NULL;
         }
-        func_8004EA90(args, a, b, 1);
+        soundStart(args, a, b, 1);
     }
 }
 
 /* SND_STOP */
-void func_8004F7A8(SoundArgs *args) {
-    func_8004E538(args->a0, args->a1);
+void cmdStop(SoundArgs *args) {
+    soundsEnd(args->a0, args->a1);
 }
 
 /* SND_SONG_SET_VOLUME */
-void func_8004F7D4(SoundArgs *args) {
+void cmdSongSetVolume(SoundArgs *args) {
     u32 v = args->a0;
     Song *b;
     if (v == 0 || v == D_8008BE50->number) {
         D_8008BE50->volume.w = (args->a1 & 0x7F) << 16;
         D_8008BE50->volumeTime = 0;
-        func_8004ED00(D_8008BE50, D_80087980);
+        songVolumeChanged(D_8008BE50, D_80087980);
     } else {
         b = D_8008ABF8;
         if (b != NULL && v != 0 && v == b->number) {
@@ -808,13 +808,13 @@ void func_8004F7D4(SoundArgs *args) {
             t = (args->a1 & 0x7F) << 16;
             b->volumeTime = 0;
             b->volume.w = t;
-            func_8004ED00(b, c);
+            songVolumeChanged(b, c);
         }
     }
 }
 
 /* SND_SONG_FADE */
-void func_8004F888(SoundArgs *args) {
+void cmdSongFade(SoundArgs *args) {
     s32 n = 1;
     Song *ch;
     s32 v;
@@ -834,7 +834,7 @@ void func_8004F888(SoundArgs *args) {
         D_8008BE50->volumeTime = n;
         D_8008BE50->volume.w = cur;
         D_8008BE50->volumeStep = v;
-        func_8004ED00(D_8008BE50, D_80087980);
+        songVolumeChanged(D_8008BE50, D_80087980);
     } else {
         ch = D_8008ABF8;
         if (ch != NULL && song != 0 && song == ch->number) {
@@ -846,13 +846,13 @@ void func_8004F888(SoundArgs *args) {
             ch->volumeTime = n;
             ch->volume.w = cur;
             ch->volumeStep = v;
-            func_8004ED00(ch, D_8008ABF4);
+            songVolumeChanged(ch, D_8008ABF4);
         }
     }
 }
 
 /* SND_SONG_FADE_FROM */
-void func_8004F9C4(SoundArgs *args) {
+void cmdSongFadeFrom(SoundArgs *args) {
     s32 n = 1;
     Song *ch;
     SoundTrack *tbl;
@@ -873,17 +873,17 @@ void func_8004F9C4(SoundArgs *args) {
     ch->volume.w = v;
     ch->volumeStep = ((((args->a3 & 0x7F) << 16) | 0x8000) - v) / n;
     ch->volumeTime = n;
-    func_8004ED00(ch, tbl);
+    songVolumeChanged(ch, tbl);
 }
 
 /* SND_SONG_PAN */
-void func_8004FAC4(SoundArgs *args) {
+void cmdSongPan(SoundArgs *args) {
     u32 v = args->a0;
     Song *b;
     if (v == 0 || v == D_8008BE50->number) {
         D_8008BE50->pan.w = (args->a1 & 0x7F) << 16;
         D_8008BE50->panTime = 0;
-        func_8004ED00(D_8008BE50, D_80087980);
+        songVolumeChanged(D_8008BE50, D_80087980);
     } else {
         b = D_8008ABF8;
         if (b != NULL && v != 0 && v == b->number) {
@@ -892,13 +892,13 @@ void func_8004FAC4(SoundArgs *args) {
             t = (args->a1 & 0x7F) << 16;
             b->panTime = 0;
             b->pan.w = t;
-            func_8004ED00(b, c);
+            songVolumeChanged(b, c);
         }
     }
 }
 
 /* SND_SONG_PAN_FADE */
-void func_8004FB78(SoundArgs *args) {
+void cmdSongPanFade(SoundArgs *args) {
     s32 t = 1;
     s32 v;
     Song *p;
@@ -914,7 +914,7 @@ void func_8004FB78(SoundArgs *args) {
 v /= t;
         p->panStep = v;
 p->panTime = t;
-        func_8004ED00(p, D_80087980);
+        songVolumeChanged(p, D_80087980);
     } else {
         p = D_8008ABF8;
         if (p != 0 && args->a0 != 0 && args->a0 == p->number) {
@@ -922,20 +922,20 @@ p->panTime = t;
 v /= t;
                 p->panStep = v;
 p->panTime = t;
-            func_8004ED00(p, D_8008ABF4);
+            songVolumeChanged(p, D_8008ABF4);
         }
     }
 }
 
 /* SND_MASTER */
-void func_8004FC98(SoundArgs *args) {
+void cmdMaster(SoundArgs *args) {
     D_8008BE6C = 0;
     D_8008BF00.w = (u16)args->a0 << 16;
-    func_80051F24();
+    masterVolumeWrite();
 }
 
 /* SND_MASTER_FADE */
-void func_8004FCCC(SoundArgs *args) {
+void cmdMasterFade(SoundArgs *args) {
     s32 d = 1;
     s32 q;
     if (args->a0 != 0) {
@@ -947,7 +947,7 @@ void func_8004FCCC(SoundArgs *args) {
 }
 
 /* SND_MASTER_FADE_FROM */
-void func_8004FD34(SoundArgs *args) {
+void cmdMasterFadeFrom(SoundArgs *args) {
     s32 d = 1;
     s32 t;
     s32 q;
@@ -961,7 +961,7 @@ void func_8004FD34(SoundArgs *args) {
 }
 
 /* SND_VOLUME */
-void func_8004FDA4(SoundArgs *args) {
+void cmdVolume(SoundArgs *args) {
     SoundTrack *p = D_80089E40;
     u32 m = D_8008BEB0.playing;
     u32 bit = FIRST_SOUND;
@@ -990,7 +990,7 @@ void func_8004FDA4(SoundArgs *args) {
 }
 
 /* SND_VOLUME_FADE */
-void func_8004FE8C(SoundArgs *args) {
+void cmdVolumeFade(SoundArgs *args) {
     SoundTrack *p = D_80089E40;
     u32 bit = FIRST_SOUND;
     u32 m = D_8008BEB0.playing;
@@ -1023,7 +1023,7 @@ void func_8004FE8C(SoundArgs *args) {
 }
 
 /* SND_ALL_VOLUME */
-void func_8005000C(SoundArgs *args) {
+void cmdAllVolume(SoundArgs *args) {
     u32 bit = FIRST_SOUND;
     u32 m = D_8008BEB0.playing;
     u32 i;
@@ -1038,7 +1038,7 @@ void func_8005000C(SoundArgs *args) {
 }
 
 /* SND_ALL_VOLUME_FADE */
-void func_80050088(SoundArgs *args) {
+void cmdAllVolumeFade(SoundArgs *args) {
     u32 mask = FIRST_SOUND;
     s32 active = D_8008BEB0.playing;
     u32 i;
@@ -1057,7 +1057,7 @@ void func_80050088(SoundArgs *args) {
 }
 
 /* SND_PAN */
-void func_80050150(SoundArgs *args) {
+void cmdPan(SoundArgs *args) {
     SoundTrack *p = D_80089E40;
     u32 m = D_8008BEB0.playing;
     u32 bit = FIRST_SOUND;
@@ -1086,7 +1086,7 @@ void func_80050150(SoundArgs *args) {
 }
 
 /* SND_PAN_FADE */
-void func_80050230(SoundArgs *args) {
+void cmdPanFade(SoundArgs *args) {
     SoundTrack *p = D_80089E40;
     u32 bit = FIRST_SOUND;
     u32 m = D_8008BEB0.playing;
@@ -1119,7 +1119,7 @@ void func_80050230(SoundArgs *args) {
 }
 
 /* SND_ALL_PAN */
-void func_800503A8(SoundArgs *args) {
+void cmdAllPan(SoundArgs *args) {
     u32 bit = FIRST_SOUND;
     u32 m = D_8008BEB0.playing;
     u32 i;
@@ -1134,7 +1134,7 @@ void func_800503A8(SoundArgs *args) {
 }
 
 /* SND_ALL_PAN_FADE */
-void func_80050420(SoundArgs *args) {
+void cmdAllPanFade(SoundArgs *args) {
     s32 bit = FIRST_SOUND;
     s32 on = D_8008BEB0.playing;
     u32 i;
@@ -1153,7 +1153,7 @@ void func_80050420(SoundArgs *args) {
 }
 
 /* SND_PITCH */
-void func_800504E4(SoundArgs *args) {
+void cmdPitch(SoundArgs *args) {
     SoundTrack *p = D_80089E40;
     u32 m = D_8008BEB0.playing;
     u32 bit = FIRST_SOUND;
@@ -1182,7 +1182,7 @@ void func_800504E4(SoundArgs *args) {
 }
 
 /* SND_PITCH_FADE */
-void func_800505C4(SoundArgs *args) {
+void cmdPitchFade(SoundArgs *args) {
     SoundTrack *t = D_80089E40;
     u32 f = D_8008BEB0.playing;
     u32 m = FIRST_SOUND;
@@ -1219,7 +1219,7 @@ void func_800505C4(SoundArgs *args) {
 }
 
 /* SND_ALL_PITCH */
-void func_8005074C(SoundArgs *args) {
+void cmdAllPitch(SoundArgs *args) {
     s32 i;
     SoundTrack *p = D_80089E40;
     for (i = NSOUNDS; i != 0; i--, p++) {
@@ -1232,7 +1232,7 @@ void func_8005074C(SoundArgs *args) {
 }
 
 /* SND_ALL_PITCH_FADE */
-void func_800507A4(SoundArgs *args) {
+void cmdAllPitchFade(SoundArgs *args) {
     s32 bit = FIRST_SOUND;
     s32 on = D_8008BEB0.playing;
     u32 i;
@@ -1250,14 +1250,14 @@ void func_800507A4(SoundArgs *args) {
 }
 
 /* SND_TEMPO */
-void func_80050870(SoundArgs *args) {
+void cmdTempo(SoundArgs *args) {
     s32 v = (s8)args->a0;
     D_8008ADCA = 0;
     D_8008E394 = v << 16;
 }
 
 /* SND_TEMPO_FADE */
-void func_8005088C(SoundArgs *args) {
+void cmdTempoFade(SoundArgs *args) {
     s32 d = 1;
     s32 q;
     if (args->a0 != 0) {
@@ -1269,7 +1269,7 @@ void func_8005088C(SoundArgs *args) {
 }
 
 /* SND_TEMPO_FADE_FROM. Bug: it tests the wrong argument: a time of 0 frames divides by 0, and from 0 it takes 1 frame. */
-void func_800508F4(SoundArgs *args) {
+void cmdTempoFadeFrom(SoundArgs *args) {
     s32 d = 1;
     s32 t;
     s32 q;
@@ -1284,14 +1284,14 @@ void func_800508F4(SoundArgs *args) {
 }
 
 /* SND_TRANSPOSE */
-void func_80050968(SoundArgs *args) {
+void cmdTranspose(SoundArgs *args) {
     s32 v = (s8)args->a0;
     D_8008ADC8 = 0;
     D_8008E390 = v << 16;
 }
 
 /* SND_TRANSPOSE_FADE */
-void func_80050984(SoundArgs *args) {
+void cmdTransposeFade(SoundArgs *args) {
     s32 d = 1;
     s32 q;
     if (args->a0 != 0) {
@@ -1303,7 +1303,7 @@ void func_80050984(SoundArgs *args) {
 }
 
 /* SND_TRANSPOSE_FADE_FROM. The same bug. */
-void func_800509EC(SoundArgs *args) {
+void cmdTransposeFadeFrom(SoundArgs *args) {
     s32 d = 1;
     s32 t;
     s32 q;
@@ -1318,30 +1318,30 @@ void func_800509EC(SoundArgs *args) {
 }
 
 /* SND_ALL_STOP_SONGS */
-void func_80050A60(void) {
-    func_8004E464(D_8008BE50, D_80087980, 0);
+void cmdAllStopSongs(void) {
+    songEnd(D_8008BE50, D_80087980, 0);
     if (D_8008ABF8 != NULL) {
-        func_8004E464(D_8008ABF8, D_8008ABF4, 0);
+        songEnd(D_8008ABF8, D_8008ABF4, 0);
     }
 }
 
 /* SND_SONG_STOP */
-void func_80050AB0(SoundArgs *args) {
-    func_8004E464(D_8008BE50, D_80087980, args->a0);
+void cmdSongStop(SoundArgs *args) {
+    songEnd(D_8008BE50, D_80087980, args->a0);
     if (D_8008ABF8 != NULL && args->a0 != 0) {
-        func_8004E464(D_8008ABF8, D_8008ABF4, args->a0);
+        songEnd(D_8008ABF8, D_8008ABF4, args->a0);
     }
 }
 
 /* SND_ALL_STOP_SOUNDS */
-void func_80050B18(void) {
+void cmdAllStopSounds(void) {
     SoundTrack *p = D_80089E40;
     u32 bit = FIRST_SOUND;
     u32 i;
     for (i = 0; i < NSOUNDS; i++, p++, bit <<= 1) {
         if ((D_8008BEB0.playing & bit) && !(p->voices & SOUND_SYSTEM)) {
             D_8008BEB0.noteOff |= bit;
-            func_80053EBC(p, bit);
+            soundTrackEnd(p, bit);
             p->flags = 0;
         }
     }
@@ -1349,27 +1349,27 @@ void func_80050B18(void) {
 }
 
 /* SND_STEREO */
-void func_80050BF4(void) {
+void cmdStereo(void) {
     D_8008E398.mode = 1;
-    func_8004ED00(D_8008BE50, D_80087980);
+    songVolumeChanged(D_8008BE50, D_80087980);
     if (D_8008ABF8 != NULL) {
-        func_8004ED00(D_8008ABF8, D_8008ABF4);
+        songVolumeChanged(D_8008ABF8, D_8008ABF4);
     }
-    func_8004ED48();
+    soundsVolumeChanged();
 }
 
 /* SND_MONO */
-void func_80050C54(void) {
+void cmdMono(void) {
     D_8008E398.mode = 2;
-    func_8004ED00(D_8008BE50, D_80087980);
+    songVolumeChanged(D_8008BE50, D_80087980);
     if (D_8008ABF8 != NULL) {
-        func_8004ED00(D_8008ABF8, D_8008ABF4);
+        songVolumeChanged(D_8008ABF8, D_8008ABF4);
     }
-    func_8004ED48();
+    soundsVolumeChanged();
 }
 
 /* SND_MUTE_TRACKS */
-void func_80050CB4(SoundArgs *args) {
+void cmdMuteTracks(SoundArgs *args) {
     u32 i;
     SoundTrack *p;
     D_8008BF04 = args->a0;
@@ -1379,12 +1379,12 @@ void func_80050CB4(SoundArgs *args) {
 }
 
 /* SND_SONG_VALUE */
-void func_80050CF4(SoundArgs *args) {
+void cmdSongValue(SoundArgs *args) {
     D_8008BE50->value = (u16)args->a0;
 }
 
 /* SND_PAUSE_SONG */
-void func_80050D08(void) {
+void cmdPauseSong(void) {
     if (D_8008BE50->tracks != 0) {
         u32 m = ~(D_8008BEB0.playing | D_8008E3A8.hwVoices) & 0xFFFFFF;
         if (m != 0) {
@@ -1413,7 +1413,7 @@ void func_80050D08(void) {
 }
 
 /* SND_RESUME_SONG */
-void func_80050DF8(void) {
+void cmdResumeSong(void) {
     u32 m;
     u32 bit;
     SoundTrack *p;
@@ -1441,7 +1441,7 @@ void func_80050DF8(void) {
 }
 
 /* SND_PAUSE_SOUNDS */
-void func_80050E94(void) {
+void cmdPauseSounds(void) {
     u32 m;
     if (D_8008BEB0.playing != 0) {
         u32 bit;
@@ -1476,7 +1476,7 @@ void func_80050E94(void) {
 }
 
 /* SND_RESUME_SOUNDS */
-void func_80050FB0(void *arg0) {
+void cmdResumeSounds(void *arg0) {
     u32 m;
     u32 bit;
     SoundTrack *p;
@@ -1501,7 +1501,7 @@ void func_80050FB0(void *arg0) {
 }
 
 /* SND_PAUSE_STREAM */
-void func_80051044(void) {
+void cmdPauseStream(void) {
     SoundStream *s = &D_8008E3A8;
     if (s->hwVoices != 0) {
         voiceSetPitch(s->hwVoice, 0);
@@ -1512,7 +1512,7 @@ void func_80051044(void) {
 }
 
 /* SND_RESUME_STREAM */
-void func_800510C0(void) {
+void cmdResumeStream(void) {
     SoundStream *s = &D_8008E3A8;
     if (s->hwVoices != 0) {
         s32 v;
@@ -1525,20 +1525,20 @@ void func_800510C0(void) {
 }
 
 /* SND_ALL_FADE_OUT */
-void func_80051154(SoundArgs *args) {
+void cmdAllFadeOut(SoundArgs *args) {
     u32 i;
     for (i = 0; i < NSOUNDS; i++) {
         D_80089E08[i] = (s16)D_80089E40[i].fade >> 8;
     }
     args->a1 = 0;
-    func_80050088(args);
+    cmdAllVolumeFade(args);
     if (D_8008BEB0.playing != 0) {
         D_8008E398.flags |= 0x10000;
     }
 }
 
 /* SND_ALL_FADE_IN */
-void func_800511D0(SoundArgs *args) {
+void cmdAllFadeIn(SoundArgs *args) {
     u32 mask;
     s32 active;
     u32 i;
@@ -1548,7 +1548,7 @@ void func_800511D0(SoundArgs *args) {
     D_8008E398.flags &= ~0x10000;
     if (D_8008BEB0.paused != 0) {
         D_8008E398.flags &= ~0x10000;
-        func_80050FB0(args);
+        cmdResumeSounds(args);
         mask = FIRST_SOUND;
         ch = D_80089E40;
         n = 1;
@@ -1567,11 +1567,11 @@ void func_800511D0(SoundArgs *args) {
 }
 
 /* All numbers without a command. */
-void func_800512F4(void) {
+void cmdNothing(void) {
 }
 
 /* Change the kind of reverb. */
-void func_800512FC(s32 arg0) {
+void reverbSetMode(s32 arg0) {
     s32 mode;
     func_80051F14(&mode);
     if (mode != arg0) {
@@ -1582,7 +1582,7 @@ void func_800512FC(s32 arg0) {
 }
 
 /* Do a command; the interrupt of the driver has to wait. Returns the number of the song that starts, else see songPlay. */
-s32 func_8005134C(u32 command) {
+s32 soundCommand(u32 command) {
     s32 ret = 0;
     SoundArgs *a;
     s32 *q;
@@ -1603,7 +1603,7 @@ s32 func_8005134C(u32 command) {
             ret = q[0];
             if (D_8008BE50->number != ((SongFile *)ret)->number || (D_8008ABF8 != NULL && D_8008ABF8->number != D_8008BE50->number)) {
                 if (command != SND_SONG_VOLUME) {
-                    func_800512FC(((SongFile *)ret)->reverb);
+                    reverbSetMode(((SongFile *)ret)->reverb);
                 }
                 a->a0 = ret;
                 a->a2 = ((SongFile *)ret)->number;
