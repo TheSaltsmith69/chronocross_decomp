@@ -309,7 +309,7 @@ void func_801C659C(void) {
     func_80029C68(D_801C8018);
     func_8002E5B8();
     D_801C8008 = func_800309D0(0)->actor;
-    func_80095928(D_801C8008, &D_801C800C);
+    actorCountVerts(D_801C8008, &D_801C800C);
     D_801C8000 = func_8003D8F4((D_801C800C + 0x14) * 4, 1, 1);
     D_801C8004 = func_8003D8F4((D_801C800C + 0x14) * 8, 1, 1);
     i = 0;
@@ -342,10 +342,10 @@ void func_801C6728(void) {
     u32 c;
 
     D_801C8008->flags &= 0xFFFE;
-    func_80096354(D_801C8008, (u16)D_1F800010 * (u16)D_801C8008->h2A);
-    func_80096888(D_801C8008);
-    func_80094140(D_801C8008);
-    func_80094318(D_801C8008);
+    actorSetMotionSpeed(D_801C8008, (u16)D_1F800010 * (u16)D_801C8008->h2A);
+    actorUpdateMotion(D_801C8008);
+    actorBoneMatrices(D_801C8008);
+    actorWorldMatrices(D_801C8008);
     func_801C68F0(D_801C8008);
     D_801C8008->flags |= 1;
     x = (u16)D_801C8060.vx * (u16)D_1F800010;
@@ -427,7 +427,7 @@ void func_801C68F0(Actor *o) {
     D_800A123C = D_801C8004;
     D_800A126C = D_801C8004;
     D_800A1270 = D_801C8004;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     gte_lddp_t(D_801C8010);
     if ((D_801C8060.vx | D_801C8060.vy | D_801C8060.vz) != 0) {
         t = D_800A123C;
@@ -452,7 +452,7 @@ void func_801C68F0(Actor *o) {
     i = 0;
     if (num > 0) {
         do {
-            func_8009583C(o, i, &hdr);
+            actorMeshPrims(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

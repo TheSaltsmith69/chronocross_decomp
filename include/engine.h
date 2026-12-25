@@ -520,7 +520,7 @@ extern MATRIX *D_8007ED6C;    /* camera matrix */
 extern u32 *D_8007EE0C;       /* current ordering table */
 extern DrawBuffer D_8007EE88[2];
 extern DrawBuffer *D_80086FB4; /* the one being filled */
-extern u8 D_8009CC0C[];
+void actorDrawNormal(Actor *, u32 *ot);
 extern SVECTOR *D_800A1224;
 extern SVECTOR *D_800A122C;
 extern SVECTOR *D_800A123C;     /* work buffer for vertices */
@@ -641,43 +641,43 @@ s32 func_80048E6C(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clut
 s32 func_8004AC00(void *, s32);
 void func_80090E44(Model *model, u32 *ot);
 void func_80090E6C(Model *, u32 *ot);
-void func_80094118(Actor *, u32 *ot);
-void func_80094140(Actor *);
-void func_80094318(Actor *);
-void func_80094C38(void *);
-Actor *func_800954BC(void *, s32);
-void func_80095578(Actor *);
-s32 func_8009580C(ActorFile *);   /* how many meshes */
-void func_8009583C(Actor *, s32, void *);
-void func_80095928(Actor *, s32 *);
-void func_80096120(Actor *);
-void func_80096190(Actor *, s32);
-void func_800961A4(Actor *, s32);
-void func_800961B8(Actor *, s32);
-void func_800961C8(Actor *, s32);
-void func_800961E4(Actor *, s32 how, s32 blend, u32 x, s32 y);   /* place of its texture */
-void func_80096238(Actor *, u32, s32);
-void func_80096270(Actor *, VECTOR *);          /* position */
-void func_80096294(Actor *, SVECTOR *);         /* rotation */
-void func_800962C4(Actor *, s32, s32);
-void func_800962E0(Actor *, s32, s32);
-void func_80096354(Actor *, s16);
-void func_8009635C(Actor *, s32, s32);
-void func_80096888(Actor *);
-void func_80097854(Actor *actor, s32, s32 *, MATRIX **);
-void func_8009789C(Actor *, s32 bone, VECTOR *);
-void func_80097D28(Actor *, MATRIX *, s32);  /* turn the head */
-void func_80097F80(Actor *, MATRIX *);       /* look straight ahead */
-void func_80097918(Actor *, SVECTOR *min, SVECTOR *max);
-void func_80098694(s32, s32);
-void func_80098720(void);
-void func_80098BFC(Actor *, SVECTOR **);
-void func_80099100(Actor *, void *, s32);
-void func_800992F8(Actor *, s32);
-void func_800994B4(Actor *);
+void actorDraw(Actor *, u32 *ot);
+void actorBoneMatrices(Actor *);
+void actorWorldMatrices(Actor *);
+void actorFileToPointers(void *);
+Actor *actorCreate(void *, s32);
+void actorFree(Actor *);
+s32 actorFileCountMeshes(ActorFile *); /* how many meshes */
+void actorMeshPrims(Actor *, s32, void *);
+void actorCountVerts(Actor *, s32 *);
+void actorMoveUvDown(Actor *);
+void actorSetFlags(Actor *, s32);
+void actorClearFlags(Actor *, s32);
+void actorSetColor(Actor *, s32);
+void actorSetBlend(Actor *, s32);
+void actorSetTexture(Actor *, s32 how, s32 blend, u32 x, s32 y); /* place of its texture */
+void actorSetClut(Actor *, u32, s32);
+void actorSetPos(Actor *, VECTOR *);            /* position */
+void actorSetRot(Actor *, SVECTOR *);           /* rotation */
+void actorSetMeshFlags(Actor *, s32, s32);
+void actorClearMeshFlags(Actor *, s32, s32);
+void actorSetMotionSpeed(Actor *, s16);
+void actorStartMotion(Actor *, s32, s32);
+void actorUpdateMotion(Actor *);
+void actorGetPoint(Actor *actor, s32, s32 *, MATRIX **);
+void actorGetPointPos(Actor *, s32 bone, VECTOR *);
+void actorStartLook(Actor *, MATRIX *, s32); /* turn the head */
+void actorStopLook(Actor *, MATRIX *);       /* look straight ahead */
+void actorGetBox(Actor *, SVECTOR *min, SVECTOR *max);
+void allocVertexBuffer(s32, s32);
+void freeVertexBuffer(void);
+void actorTransformVerts(Actor *, SVECTOR **);
+void actorSetWeapon(Actor *, void *, s32);
+void actorMakeWeapons(Actor *, s32);
+void actorFreeWeapons(Actor *);
 void scriptSetMore(Actor *, void *scripts);
 void scriptStart(Actor *, s32, s32);
 void scriptRun(Actor *);
-void func_8009CDDC(Actor *, u32 *ot);
+void actorDrawMeshes(Actor *, u32 *ot);
 
 #endif

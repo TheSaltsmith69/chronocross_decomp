@@ -18,8 +18,8 @@ void RotMatrixXZY(SVECTOR *, MATRIX *);
 void func_80020494(s32, s32);
 void func_800204B4();
 void func_80021E9C(SVECTOR *, MATRIX *, s32);
-void func_800977C4(Actor *, void *);
-void func_80097800(Actor *);
+void actorSetMoreMotions(Actor *, void *);
+void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
 
 void func_801C5FD0(s32 arg0);
@@ -89,25 +89,25 @@ void func_801C5FD0(s32 arg0) {
 void func_801C6048() {
     Actor *temp_v0;
 
-    func_80094C38((void *)D_801C6994);
-    temp_v0 = func_800954BC((void *)D_801C6994, 0);
+    actorFileToPointers((void *)D_801C6994);
+    temp_v0 = actorCreate((void *)D_801C6994, 0);
     D_801C6990 = temp_v0;
-    func_800961E4(temp_v0, 1, 0, 0x200, 0x100);
-    func_80096238(D_801C6990, 0x100, 0xEC);
-    func_80096354(D_801C6990, 0x40);
-    func_80096120(D_801C6990);
-    func_800961A4(D_801C6990, ACTOR_SHADOW);
-    func_8009635C(D_801C6990, 0xD, 0);
-    func_80094140(D_801C6990);
-    func_80094318(D_801C6990);
-    func_80096888(D_801C6990);
+    actorSetTexture(temp_v0, 1, 0, 0x200, 0x100);
+    actorSetClut(D_801C6990, 0x100, 0xEC);
+    actorSetMotionSpeed(D_801C6990, 0x40);
+    actorMoveUvDown(D_801C6990);
+    actorClearFlags(D_801C6990, ACTOR_SHADOW);
+    actorStartMotion(D_801C6990, 0xD, 0);
+    actorBoneMatrices(D_801C6990);
+    actorWorldMatrices(D_801C6990);
+    actorUpdateMotion(D_801C6990);
     D_801C6974 = 1;
     D_801C6990->h2A = 0x40;
 }
 
 void func_801C6124(void) {
     if (D_801C6974 != 0) {
-        func_80095578(D_801C6990);
+        actorFree(D_801C6990);
         func_8003D504((void *)D_801C6994);
     }
     D_801C6974 = 0;
@@ -139,13 +139,13 @@ void func_801C6174(void) {
     D_801C6980 = func_80041F6C(func_80041F0C(0xE, 0x31646F62));
     D_801C6984 = func_80041F6C(func_80041F0C(0xE, 0x32646F62));
     t = func_80041F6C(func_80041F0C(0x19, 0x30307865));
-    func_80097800(k);
-    func_8009635C(k, 1, 1);
-    func_80096888(k);
-    func_80097800(k);
-    func_800977C4(k, t);
-    func_8009635C(k, 0x80, 1);
-    func_800962E0(k, 3, 1);
+    actorClearMoreMotions(k);
+    actorStartMotion(k, 1, 1);
+    actorUpdateMotion(k);
+    actorClearMoreMotions(k);
+    actorSetMoreMotions(k, t);
+    actorStartMotion(k, 0x80, 1);
+    actorClearMeshFlags(k, 3, 1);
     k->loop = 0;
     {
         RECT r = { 0x240, 0x180, 0x40, 0x80 };
@@ -190,7 +190,7 @@ void func_801C6328(void) {
         }
         break;
     case 1:
-        func_800962C4(k, 3, 1);
+        actorSetMeshFlags(k, 3, 1);
         r = k->rot;
         RotMatrixXZY(&r, &m1);
         m1.t[0] = k->pos.vx >> 12;
@@ -225,10 +225,10 @@ void func_801C6328(void) {
             D_801C698C = func_80030934(1);
             D_801C6990 = D_801C698C->actor;
             t = func_80041F6C(func_80041F0C(0x19, 0x31307865));
-            func_80097800(D_801C6990);
-            func_800977C4(D_801C6990, t);
-            func_8009635C(D_801C6990, 0x80, 1);
-            func_80096888(D_801C6990);
+            actorClearMoreMotions(D_801C6990);
+            actorSetMoreMotions(D_801C6990, t);
+            actorStartMotion(D_801C6990, 0x80, 1);
+            actorUpdateMotion(D_801C6990);
         }
         func_80021E9C(&v, D_8007E86C, 1);
         func_8001C4A0(0xE, D_801C6980, D_801C6984, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
@@ -236,15 +236,15 @@ void func_801C6328(void) {
     case 3:
         func_800204B4();
         D_8006B30C = 0;
-        func_80096190(k, ACTOR_HIDDEN);
-        func_800961A4(D_801C6990, ACTOR_HIDDEN);
+        actorSetFlags(k, ACTOR_HIDDEN);
+        actorClearFlags(D_801C6990, ACTOR_HIDDEN);
         D_801C6990->pos = k->pos;
         D_801C6990->rot = k->rot;
         D_801C6990->loop = 0;
         if (waitScriptMotion(D_801C6990, 0) != 0) {
-            func_80097800(D_801C6990);
-            func_8009635C(D_801C6990, 1, 0x1E);
-            func_80096888(D_801C6990);
+            actorClearMoreMotions(D_801C6990);
+            actorStartMotion(D_801C6990, 1, 0x1E);
+            actorUpdateMotion(D_801C6990);
             D_801C6970 = 4;
             D_801C696C = 0;
         }
@@ -282,10 +282,10 @@ void func_801C67E0(void) {
     temp_v0 = func_8003099C(0);
     temp_s1 = temp_v0->actor;
     D_801C698C = temp_v0;
-    func_80097800(temp_s1);
-    func_8009635C(temp_s1, 1, 0x14);
-    func_80096888(temp_s1);
-    func_800962C4(temp_s1, 3, 1);
+    actorClearMoreMotions(temp_s1);
+    actorStartMotion(temp_s1, 1, 0x14);
+    actorUpdateMotion(temp_s1);
+    actorSetMeshFlags(temp_s1, 3, 1);
     func_800204B4();
     temp_s1->loop = 1;
     func_80029C94(D_801C68DC);

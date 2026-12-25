@@ -207,9 +207,9 @@ void func_801C5F70(Actor *obj, u32 *arg1) {
     memset(&b, 0, sizeof(b));
     c = D_801CB528;
     memset(&d, 0, sizeof(d));
-    func_80094140(obj);
-    func_80094318(obj);
-    func_80097918(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
+    actorBoneMatrices(obj);
+    actorWorldMatrices(obj);
+    actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
     func_800AB82C(obj, arg1);
     func_80020E94(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
@@ -258,7 +258,7 @@ void func_801C60B4(Actor *obj, u32 *arg1) {
         if (obj->flags & 0x80) {
             D_801CB610.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
@@ -913,7 +913,7 @@ void func_801C8D2C(Actor *obj, s32 arg1) {
         if (obj->flags & 0x80) {
             D_801CB610.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
@@ -1346,8 +1346,8 @@ void func_801CAEC8(EffectMsg *arg0) {
     obj = h->actor;
     D_801CB738 = h;
     obj->loop = 0;
-    func_8009635C(obj, 0x80, 0x1E);
-    func_800961A4(obj, ACTOR_HIDDEN);
+    actorStartMotion(obj, 0x80, 0x1E);
+    actorClearFlags(obj, ACTOR_HIDDEN);
     clut = obj->clut;
     rect.w = 0x100;
     D_801CB758 = (clut & 0x3F) << 4;
@@ -1451,15 +1451,15 @@ void func_801CB134(void) {
         func_801C5EF8(1, D_8007ED6C);
         func_801C5F4C(0, 1);
         func_801C5F4C(1, 0);
-        func_800961A4(m, ACTOR_HIDDEN);
+        actorClearFlags(m, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         dt = D_1F800010;
-        func_80096354(m, dt << 6);
-        func_80096888(m);
+        actorSetMotionSpeed(m, dt << 6);
+        actorUpdateMotion(m);
         D_800A1258 = 0;
         func_801C5F64(D_801CB750);
         func_801C5F70(m, D_8007EE0C);
-        func_80096190(m, ACTOR_HIDDEN);
+        actorSetFlags(m, ACTOR_HIDDEN);
         v.vx = (m->pos.vx >> 12) + 0x190;
         v.vz = m->pos.vz >> 12;
         v.vy = D_801CB750;
@@ -1482,7 +1482,7 @@ void func_801CB4CC(void) {
     temp_v0 = func_8003099C(0);
     temp_s0 = temp_v0->actor;
     D_801CB738 = temp_v0;
-    func_8009635C(temp_s0, 1, 1);
+    actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
     func_80029C94(D_801CB598);
 }

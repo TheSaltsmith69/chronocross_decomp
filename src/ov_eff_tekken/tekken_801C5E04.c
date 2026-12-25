@@ -535,7 +535,7 @@ void func_801C74B4(EffectMsg *e) {
     D_801C7B84 = func_800309D0(0);
     func_801C747C(D_801C7B84->actor->pos.vx >> 12, D_801C7B84->actor->pos.vz >> 12, &x0, &y0);
     D_801C7B84 = func_8003099C(0);
-    func_8009789C(D_801C7B84->actor, 8, &c);
+    actorGetPointPos(D_801C7B84->actor, 8, &c);
     func_801C747C(c.vx, c.vz, &x1, &y1);
     D_801C7B40 = 0;
     D_801C7D48 = e->h[2];

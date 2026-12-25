@@ -72,8 +72,8 @@ void func_801C5EB0(void) {
     r = func_80041F0C(0x14, 0x30746361);
     if (r != 0) {
         s = func_80041F6C(r);
-        func_800961E4(s, 1, 0, 0x280, 0x100);
-        func_80096238(s, 0x100, 0xEA);
+        actorSetTexture(s, 1, 0, 0x280, 0x100);
+        actorSetClut(s, 0x100, 0xEA);
         scriptStart(s, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {

@@ -55,7 +55,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             t->rot.vx = m->h[8];
             t->rot.vy = m->h[9];
             t->rot.vz = m->h[10];
-            func_8009635C(q, 8, 0x20);
+            actorStartMotion(q, 8, 0x20);
             func_801C6460(t);
         }
         break;

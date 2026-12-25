@@ -460,7 +460,7 @@ void func_801C6F78(void) {
 
     D_800A1288 = 0;
     for (i = 0; (D_801C85AC = func_800309D0(i)) != 0; i++) {
-        func_800961A4(D_801C85AC->actor, ACTOR_SHADOW);
+        actorClearFlags(D_801C85AC->actor, ACTOR_SHADOW);
     }
     m = (D_801C85AC = func_8003099C(0))->actor;
     D_801C8580 = 0;
@@ -546,7 +546,7 @@ void func_801C7408(void) {
         i++;
         q = D_801C85AC->actor;
         q->pos.vy = 0;
-        func_80096190(q, ACTOR_SHADOW);
+        actorSetFlags(q, ACTOR_SHADOW);
     }
     func_80029C94(D_801C8550);
 }

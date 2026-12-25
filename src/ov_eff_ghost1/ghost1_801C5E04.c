@@ -46,9 +46,9 @@ void func_801C5EB0(void) {
     e = func_80041F0C(0x14, 0x30746361);
     if (e != 0) {
         k = func_80041F6C(e);
-        func_800961E4(k, 1, 0, 0x1C0, 0x100);
-        func_80096238(k, 0x100, 0xE2);
-        func_80096354(k, D_1F800010 * k->h2A);
+        actorSetTexture(k, 1, 0, 0x1C0, 0x100);
+        actorSetClut(k, 0x100, 0xE2);
+        actorSetMotionSpeed(k, D_1F800010 * k->h2A);
         scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {

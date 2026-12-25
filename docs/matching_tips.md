@@ -183,7 +183,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Vertices used by several GTE calls: keep pointers to them (`va = &q->b;`) and set each one next to the
   call or load it sits beside in the listing (func_800B4E88@battle).
 - `D = cond ? f : g;` loads the high half of D's address before the branch, `if/else` after it
-  (func_80096888).
+  (actorUpdateMotion).
 - `case 2:` and `case 3:` compared one by one, not as a range: the body was written twice and gcc merged it.
 - The same end code written in both branches gets merged as well, but it doubles the register weight of
   the variables in it (func_800AEA18@field).
@@ -347,7 +347,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Copy a parameter as the first local (`Pa *q = a; s32 t = q->h8;`) (func_801C6004@ov_eff_spark). Set a table pointer inside the
   block and write the index first (`*(k + t)`) (func_801EEAAC@ov_monmenu).
 - `(x << 3) * 9000 >> 12`: decode shift chains back to the multiplication before matching (func_801C7BF0@ov_eff_fnoise).
-- A ternary or an expression assigned directly to a global, read back from the global afterwards (func_80094654, func_801C7538).
+- A ternary or an expression assigned directly to a global, read back from the global afterwards (boneListPose, func_801C7538).
 - `Id *t = (Id *)((u32)q + (s16)id * 8)` for base-first adds (func_800D5954@ov_battle).
 - addPrim as PsyQ bitfields (`u32 addr : 24, len : 8`) and as `& 0xFFFFFF` hoist differently in loops.
 - A result used only between two calls: declare it in its own block. A value used in two places: give each its own local.
@@ -363,7 +363,7 @@ difference with registers masked, then change only things that influence registe
   variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, func_800B5C9C@ov_battle).
 - Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
   (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, func_800B738C@ov_battle).
-- Give one use of a variable its own local, or let two separate uses share one local (func_80095A9C, func_801C6204@ov_eff_daimou_d).
+- Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
 - The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (func_80040780).
 - `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (func_8004FB78).
 - Two read-modify-write statements (`q->w8 = q->w8 & A; q->w8 = q->w8 & B;`) instead of a shared temporary (func_801C7B6C@ov_eff_wipeoff).
@@ -464,7 +464,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 
 - **One variable used for several unrelated values** is the most productive idea so far: the original often reuses `i`, `t` or `f` for a
   pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (func_800B4D98@ov_battle,
-  func_8004DEB8, func_8009635C, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
+  func_8004DEB8, actorStartMotion, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
   (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments

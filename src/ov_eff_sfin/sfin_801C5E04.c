@@ -236,9 +236,9 @@ void func_801C61AC(Fade *arg0) {
         return;
     }
     v = arg0->scale * arg0->t / arg0->end;
-    func_80096888(model);
-    func_80094140(model);
-    func_80094318(model);
+    actorUpdateMotion(model);
+    actorBoneMatrices(model);
+    actorWorldMatrices(model);
     func_801C62FC(model, v + arg0->base, arg0->base);
 }
 
@@ -305,7 +305,7 @@ void func_801C62FC(Ob *o, s32 near, s32 range) {
 
     pts = func_8003D8F4(D_800A125C * 8, 1, 1);
     o->h7E |= 1;
-    func_80098BFC((Actor *)o, &D_800A123C);
+    actorTransformVerts((Actor *)o, &D_800A123C);
     d.vx = o->x84 >> 12;
     d.vy = o->x88 >> 12;
     d.vz = o->x8C >> 12;
@@ -327,7 +327,7 @@ void func_801C62FC(Ob *o, s32 near, s32 range) {
     i = 0;
     if (num > 0) {
         do { /* FAKE: only steers register allocation */
-            func_8009583C((Actor *)o, i, &hdr);
+            actorMeshPrims((Actor *)o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

@@ -141,11 +141,11 @@ void func_801C6040(Wk *wk) {
         s32 i;
         SVECTOR *v;
 
-        func_80094140(obj);
-        func_80094318(obj);
+        actorBoneMatrices(obj);
+        actorWorldMatrices(obj);
         D_800A1270 = D_800A126C = D_800A123C;
         D_800A122C = D_800A1224 = D_800A1240;
-        func_80095928(obj, &n0);
+        actorCountVerts(obj, &n0);
         v = D_800A123C;
         for (i = 0; i != n0; i++, v++) {
             d0.vx = v->vx - D_801C6914.vx;
@@ -171,13 +171,13 @@ void func_801C6040(Wk *wk) {
         func_80033F20(wk);
         return;
     }
-    func_80096354(obj, D_1F800010 << 6);
-    func_80096888(obj);
-    func_80094140(obj);
-    func_80094318(obj);
+    actorSetMotionSpeed(obj, D_1F800010 << 6);
+    actorUpdateMotion(obj);
+    actorBoneMatrices(obj);
+    actorWorldMatrices(obj);
     D_800A1270 = D_800A126C = D_800A123C;
     D_800A122C = D_800A1224 = D_800A1240;
-    func_8009789C(obj, 9, &vec);
+    actorGetPointPos(obj, 9, &vec);
     sv.vx = vec.vx;
     sv.vy = vec.vy;
     sv.vz = vec.vz;
@@ -186,7 +186,7 @@ void func_801C6040(Wk *wk) {
         func_80020E94(obj, D_800A1270, D_800A122C);
     } else {
         s16 f;
-        s32 cnt = func_8009580C(obj->model);
+        s32 cnt = actorFileCountMeshes(obj->model);
 
         f = 0;
 
@@ -196,11 +196,11 @@ void func_801C6040(Wk *wk) {
         if (f & 0x60) {
             func_80020E94(obj, D_800A1270, D_800A122C);
         } else {
-            func_80098BFC(obj, &D_800A1270);
+            actorTransformVerts(obj, &D_800A1270);
         }
     }
-    func_80097918(obj, &obj->min, &obj->max);
-    func_80095928(obj, &n1);
+    actorGetBox(obj, &obj->min, &obj->max);
+    actorCountVerts(obj, &n1);
     amp = wk->amp;
     v = D_800A123C;
     lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) - (obj->pos.vy >> 12) + amp / 2;
@@ -224,7 +224,7 @@ void func_801C6040(Wk *wk) {
     }
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_8009CDDC(obj, D_8007EE0C);
+    actorDrawMeshes(obj, D_8007EE0C);
     obj->flags |= 1;
 }
 

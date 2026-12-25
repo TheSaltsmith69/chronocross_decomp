@@ -122,9 +122,9 @@ void func_801C5ECC(EffectMsg *eff) {
     p = func_8003099C(0);
     cam = p->actor;
     D_801C79C4 = p;
-    func_80094140(cam);
-    func_80094318(cam);
-    func_8009789C(cam, D_801C7A08[slot].w0, (VECTOR *)&m);
+    actorBoneMatrices(cam);
+    actorWorldMatrices(cam);
+    actorGetPointPos(cam, D_801C7A08[slot].w0, (VECTOR *)&m);
     for (i = 0; i < D_801CC9B8[slot]; i++) {
         El *pt = &D_801C7A08[slot * 6 + i];
         pt->w4 = 0;
@@ -448,15 +448,15 @@ void func_801C6E38(s32 i) {
     VECTOR v;
     s32 r;
 
-    func_80094140((Actor *)D_801C79A8[i]);
-    func_80094318((Actor *)D_801C79A8[i]);
-    func_8009789C((Actor *)D_801C79A8[i], 0x10, &v);
+    actorBoneMatrices((Actor *)D_801C79A8[i]);
+    actorWorldMatrices((Actor *)D_801C79A8[i]);
+    actorGetPointPos((Actor *)D_801C79A8[i], 0x10, &v);
     a.vx = v.vx;
     a.vy = v.vy;
     a.vz = v.vz;
-    func_80094140(D_801C7998);
-    func_80094318(D_801C7998);
-    func_8009789C(D_801C7998, 7, &v);
+    actorBoneMatrices(D_801C7998);
+    actorWorldMatrices(D_801C7998);
+    actorGetPointPos(D_801C7998, 7, &v);
     b.vx = v.vx;
     b.vy = v.vy;
     b.vz = v.vz;
@@ -496,9 +496,9 @@ s32 func_801C704C(s32 k) {
         func_801C7314(k);
     }
     D_801C7A08[k].wC += D_1F800010;
-    func_80094140((Actor *)D_801C79A8[k]);
-    func_80094318((Actor *)D_801C79A8[k]);
-    func_8009789C((Actor *)D_801C79A8[k], 0x10, &v);
+    actorBoneMatrices((Actor *)D_801C79A8[k]);
+    actorWorldMatrices((Actor *)D_801C79A8[k]);
+    actorGetPointPos((Actor *)D_801C79A8[k], 0x10, &v);
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
@@ -582,9 +582,9 @@ void func_801C7608(void) {
             if (D_801C7A08[k].w8 < D_801C7A08[k].w4) {
                 D_801CC9B8[i] = 0;
             }
-            func_80094140(D_801C7998);
-            func_80094318(D_801C7998);
-            func_8009789C(D_801C7998, D_801C7A08[k].w0, &v);
+            actorBoneMatrices(D_801C7998);
+            actorWorldMatrices(D_801C7998);
+            actorGetPointPos(D_801C7998, D_801C7A08[k].w0, &v);
             s.vx = v.vx;
             s.vy = v.vy;
             s.vz = v.vz;

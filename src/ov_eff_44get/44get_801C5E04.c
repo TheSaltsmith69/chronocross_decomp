@@ -92,24 +92,24 @@ void func_801C5FC0(void) {
     q = func_800309D0(0);
     m = q->actor;
     D_801C6A94 = q;
-    func_800961A4(m, ACTOR_HIDDEN);
+    actorClearFlags(m, ACTOR_HIDDEN);
     switch (D_801C6A88) {
     case 0x180:
         t = m->pos;
         if (D_801C6A6C < D_801C6A84) D_801C6A6C += D_1F800010;
         m->h2A = 0;
         m->pos.vy += (D_801C6AA0 * D_801C6A6C) << 7;
-        func_80096888(m);
-        func_80094140(m);
-        func_80094318(m);
-        func_80096190(m, ACTOR_TRANSLUCENT);
-        func_800961C8(m, 1);
-        func_80094118(m, D_8007EE0C);
-        func_800961A4(m, ACTOR_TRANSLUCENT);
+        actorUpdateMotion(m);
+        actorBoneMatrices(m);
+        actorWorldMatrices(m);
+        actorSetFlags(m, ACTOR_TRANSLUCENT);
+        actorSetBlend(m, 1);
+        actorDraw(m, D_8007EE0C);
+        actorClearFlags(m, ACTOR_TRANSLUCENT);
         m->pos = t;
-        func_80096888(m);
-        func_80094140(m);
-        func_80094318(m);
+        actorUpdateMotion(m);
+        actorBoneMatrices(m);
+        actorWorldMatrices(m);
         break;
     case 0x181:
         t = m->pos;
@@ -117,7 +117,7 @@ void func_801C5FC0(void) {
         n = D_801C6A74 + (dt = D_1F800010);
         if (n >= D_801C6A84) {
             m->h2A = 0x40;
-            func_80096354(m, dt << 6);
+            actorSetMotionSpeed(m, dt << 6);
             D_801C6A88 = 0;
             k.r = 0;
             k.g = 0;
@@ -132,19 +132,19 @@ void func_801C5FC0(void) {
             D_801C6A78 += D_801C6A7C * dt;
             m->h2A = 0;
             m->pos.vy = m->pos.vy + ((D_801C6AA0 * D_801C6A6C) << 7) - n * 0x5000;
-            func_80096888(m);
-            func_80094140(m);
-            func_80094318(m);
-            func_800961B8(m, *(s32 *)&k);
-            func_80096190(m, ACTOR_TRANSLUCENT);
-            func_800961C8(m, 1);
+            actorUpdateMotion(m);
+            actorBoneMatrices(m);
+            actorWorldMatrices(m);
+            actorSetColor(m, *(s32 *)&k);
+            actorSetFlags(m, ACTOR_TRANSLUCENT);
+            actorSetBlend(m, 1);
             func_801C6924(m, D_8007EE0C);
-            func_800961A4(m, ACTOR_TRANSLUCENT);
-            func_800961B8(m, *(s32 *)&c);
+            actorClearFlags(m, ACTOR_TRANSLUCENT);
+            actorSetColor(m, *(s32 *)&c);
             m->pos = t;
-            func_80096888(m);
-            func_80094140(m);
-            func_80094318(m);
+            actorUpdateMotion(m);
+            actorBoneMatrices(m);
+            actorWorldMatrices(m);
         }
         break;
     case 0x182:
@@ -159,7 +159,7 @@ void func_801C632C(void) {
     D_801C6A94 = p;
     t = D_1F800010;
     q->h2A = 0x40;
-    func_80096354(q, (s16)(t * 64));
+    actorSetMotionSpeed(q, (s16)(t * 64));
     func_80029C94(D_801C6A0C);
 }
 
@@ -287,10 +287,10 @@ void func_801C6924(Actor *arg0, u32 *arg1) {
 
     temp_s0 = D_800A123C;
     temp_s2 = (s32)D_800A1240;
-    func_80094140(arg0);
-    func_80094318(arg0);
+    actorBoneMatrices(arg0);
+    actorWorldMatrices(arg0);
     func_801C6410(arg0, temp_s0, (CVECTOR *)temp_s2);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_8009CDDC(arg0, arg1);
+    actorDrawMeshes(arg0, arg1);
 }

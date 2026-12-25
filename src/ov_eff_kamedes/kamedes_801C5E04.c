@@ -80,25 +80,25 @@ void func_801C5F44(Tk2 *t) {
     } else {
         sv = k->clut;
         k->pos.vy -= 0x4000;
-        func_80096888(k);
-        func_80094140(k);
-        func_80094318(k);
+        actorUpdateMotion(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
         k->flags &= ~1;
-        func_80096190(k, ACTOR_TRANSLUCENT);
+        actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
-        func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        func_80094118(k, D_8007EE0C);
+        actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(k, D_8007EE0C);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
         }
         k->whiteClut = c;
         k->clut = c;
-        func_80096190(k, ACTOR_TRANSLUCENT);
+        actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
-        func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        func_80094118(k, D_8007EE0C);
-        func_800961A4(k, ACTOR_TRANSLUCENT);
+        actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(k, D_8007EE0C);
+        actorClearFlags(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;
     }
@@ -121,25 +121,25 @@ void func_801C60CC(Tk *t) {
         k->color.r = q;
         k->color.g = q;
         k->color.b = q;
-        func_80096888(k);
-        func_80094140(k);
-        func_80094318(k);
+        actorUpdateMotion(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
         k->flags &= ~1;
-        func_80096190(k, ACTOR_TRANSLUCENT);
+        actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
-        func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        func_80094118(k, D_8007EE0C);
+        actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(k, D_8007EE0C);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
         }
         k->whiteClut = c;
         k->clut = c;
-        func_80096190(k, ACTOR_TRANSLUCENT);
+        actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
-        func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        func_80094118(k, D_8007EE0C);
-        func_800961A4(k, ACTOR_TRANSLUCENT);
+        actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(k, D_8007EE0C);
+        actorClearFlags(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;
     }

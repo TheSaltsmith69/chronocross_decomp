@@ -121,8 +121,8 @@ void func_801C6088(void) {
         e = func_80041F0C(0x14, 0x30746361);
         if (e != 0) {
             k = func_80041F6C(e);
-            func_800961E4(k, 1, 0, 0x1C0, 0x100);
-            func_80096238(k, 0x100, 0xE2);
+            actorSetTexture(k, 1, 0, 0x1C0, 0x100);
+            actorSetClut(k, 0x100, 0xE2);
             scriptStart(k, 0, 0);
             D_8006B480 = k;
             func_800A9EE0(k, 0);
@@ -131,8 +131,8 @@ void func_801C6088(void) {
         e = func_80041F0C(0x14, 0x31746361);
         if (e != 0) {
             k = func_80041F6C(e);
-            func_800961E4(k, 1, 0, 0x200, 0x100);
-            func_80096238(k, 0x100, 0xE3);
+            actorSetTexture(k, 1, 0, 0x200, 0x100);
+            actorSetClut(k, 0x100, 0xE3);
             scriptStart(k, 0, 0);
             D_8006B480 = k;
             func_800A9EE0(k, 0);

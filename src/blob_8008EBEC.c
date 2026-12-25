@@ -894,7 +894,7 @@ typedef struct {
     void *w8;
     s32 nsingles;
     SVECTOR *corners;
-    struct { u16 count, bone; } singles[1];     /* those with one bone; then come those with two, see func_80094D4C */
+    struct { u16 count, bone; } singles[1];     /* those with one bone; then come those with two, see meshesToPointers */
 } ActorMesh;
 /* A motion is the number of its key frames, 2 bits for each bone (1: it turns, 2: it moves) and a pointer to each frame. The first
  * frame has all bones, the others only those with bits. */
@@ -910,7 +910,7 @@ typedef struct {
     s32 uv01, uv23;
     s32 w8, wC;
 } ActorFT4;
-/* The task of func_80095C28. */
+/* The task of actorMakeWhiteClut. */
 typedef struct {
     void *next, *prev, *func;
     Actor *actor;
@@ -926,25 +926,25 @@ extern PoseGetFunc D_800A1264, D_800A1268;
 extern VECTOR D_800A0EA8;               /* 0, 0, 0 */
 extern SVECTOR D_800A0EB8;              /* 0, 0, 0 */
 extern MATRIX D_800A0EC0;               /* changes nothing */
-void func_80094F34(void *motions, s32 nbones);
-void func_80095014(ActorFile *file, Actor *a);
-void func_800955AC(Actor *a);
-s32 func_800957F8(ActorFile *file);
-void func_80095890(ActorFile *file, s32 *n);
-void func_80095A9C(Actor *a, s32 *n);
-void func_80095B88(u16 *colors, s32 n);
-void func_80095BBC(ClutTask *t);
-s32 func_80097808(ActorFile *file, s32 bone);
-void func_80096E38(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
-void func_80096FA4(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
-void func_800970FC(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
-void func_80097438(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
-void func_80097B98(Actor *a, s32 bone, MATRIX *m);
-void func_80097C9C(Actor *a, s32 bone, MATRIX *m);
-void func_8009813C(Actor *a, Bone *b, s32 bone);
+void motionsToPointers(void *motions, s32 nbones);
+void actorSetup(ActorFile *file, Actor *a);
+void actorAddResources(Actor *a);
+s32 actorFileCountBones(ActorFile *file);
+void actorFileCountVerts(ActorFile *file, s32 *n);
+void actorCountCluts(Actor *a, s32 *n);
+void whitenColors(u16 *colors, s32 n);
+void whiteClutTask(ClutTask *t);
+s32 boneCountChildren(ActorFile *file, s32 bone);
+void motionKeyBone(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
+void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
+void motionBetweenBone(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
+void motionBetweenPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
+void boneRestMatrix(Actor *a, s32 bone, MATRIX *m);
+void boneRestWorldMatrix(Actor *a, s32 bone, MATRIX *m);
+void headLookMove(Actor *a, Bone *b, s32 bone);
 void func_8003FB60(Actor *);
 void particleTasksEnd(Actor *);
-void func_8009CC0C(Actor *a, u32 *ot);
+void actorDrawNormal(Actor *a, u32 *ot);
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 MATRIX *MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
@@ -952,12 +952,12 @@ void TransposeMatrix(MATRIX *m0, MATRIX *m1);
 void LoadAverage12(VECTOR *v0, VECTOR *v1, s32 p0, s32 p1, VECTOR *v2);
 
 /* Draw a character. */
-void func_80094118(Actor *a, u32 *ot) {
+void actorDraw(Actor *a, u32 *ot) {
     a->draw(a, ot);
 }
 
 /* The matrix of each bone, in its parent: from its own turn and place and those of the motion. */
-void func_80094140(Actor *a) {
+void actorBoneMatrices(Actor *a) {
     SVECTOR v;
     VECTOR s;
     SVECTOR w;
@@ -1053,7 +1053,7 @@ void func_80094140(Actor *a) {
     m.t[2] = (Z) >> 12
 
 /* The matrix of each bone, in the world. */
-void func_80094318(Actor *a) {
+void actorWorldMatrices(Actor *a) {
     MATRIX m;
     VECTOR s;
     Bone *p = a->bones;
@@ -1081,7 +1081,7 @@ void func_80094318(Actor *a) {
 }
 
 /* List a bone and all its parents; for the next three, which do only these. */
-s16 *func_80094558(Actor *a, s16 bone, s16 *count) {
+s16 *boneListParents(Actor *a, s16 bone, s16 *count) {
     s16 *list = func_8003D8F4(a->nbones * sizeof(s16), 1, 4);
     Bone *p;
     s32 n;
@@ -1102,7 +1102,7 @@ s16 *func_80094558(Actor *a, s16 bone, s16 *count) {
 }
 
 /* Turn and place at this time of the motion. */
-void func_80094654(Actor *a, s16 n, s16 *list, s16 time) {
+void boneListPose(Actor *a, s16 n, s16 *list, s16 time) {
     u32 bits[8];
     s16 count[4] = {0, 1, 1, 2};
     s32 *s = a->motion;
@@ -1115,7 +1115,7 @@ void func_80094654(Actor *a, s16 n, s16 *list, s16 time) {
     }
     k = 0;
     length = a->length;
-    D_800A1260 = (time & 0xFF) == 0 ? func_80096E38 : func_800970FC;
+    D_800A1260 = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
     j = n - 1;
     i = 0;
     while (j >= 0) {
@@ -1129,8 +1129,8 @@ void func_80094654(Actor *a, s16 n, s16 *list, s16 time) {
     }
 }
 
-/* As func_80094140. */
-void func_800947E8(Actor *a, s16 n, s16 *list) {
+/* As actorBoneMatrices. */
+void boneListMatrices(Actor *a, s16 n, s16 *list) {
     SVECTOR v;
     VECTOR s;
     BoneInfo *q;
@@ -1161,8 +1161,8 @@ void func_800947E8(Actor *a, s16 n, s16 *list) {
     }
 }
 
-/* As func_80094318, where it is after so many frames. */
-void func_8009493C(Actor *a, s16 n, s16 *list, s16 frames) {
+/* As actorWorldMatrices, where it is after so many frames. */
+void boneListWorldMatrices(Actor *a, s16 n, s16 *list, s16 frames) {
     MATRIX m;
     VECTOR s;
     s32 i;
@@ -1181,7 +1181,7 @@ void func_8009493C(Actor *a, s16 n, s16 *list, s16 frames) {
 }
 
 /* A count and that many offsets: to pointers, ... */
-void func_80094B90(s32 *p) {
+void offsetsToPointers(s32 *p) {
     s32 base;
     s32 n;
     s32 v;
@@ -1202,7 +1202,7 @@ void func_80094B90(s32 *p) {
 }
 
 /* ... and back. */
-void func_80094BE4(s32 *p) {
+void pointersToOffsets(s32 *p) {
     s32 base = (s32)p;
     s32 n = p[0];
     s32 v;
@@ -1220,46 +1220,46 @@ void func_80094BE4(s32 *p) {
     }
 }
 
-void func_80094D4C(s32 *p);
-void func_80094E40(s32 *p);
-void func_80094FAC(s32 *p, s32 nbones);
+void meshesToPointers(s32 *p);
+void meshesToOffsets(s32 *p);
+void motionsToOffsets(s32 *p, s32 nbones);
 /* A file of a character: offsets to pointers, ... */
-void func_80094C38(void *data) {
+void actorFileToPointers(void *data) {
     ActorFile *file = data;
     s32 n;
     s32 count = file->count;
 
-    func_80094B90((s32 *)file);
-    func_80094D4C(file->meshes);
-    func_80094F34(file->motions, func_800957F8(file));
+    offsetsToPointers((s32 *)file);
+    meshesToPointers(file->meshes);
+    motionsToPointers(file->motions, actorFileCountBones(file));
     if (count >= 5) {
         if (file->scripts != NULL) {
-            func_80094B90(file->scripts);
+            offsetsToPointers(file->scripts);
         }
     }
-    func_80095890(file, &n);
+    actorFileCountVerts(file, &n);
     if (D_800A125C < n) {
         D_800A125C = n;
     }
 }
 
 /* ... and back. */
-void func_80094CD8(void *data) {
+void actorFileToOffsets(void *data) {
     ActorFile *file = data;
     s32 count = file->count;
 
-    func_80094E40(file->meshes);
-    func_80094FAC(file->motions, func_800957F8(file));
+    meshesToOffsets(file->meshes);
+    motionsToOffsets(file->motions, actorFileCountBones(file));
     if (count >= 5) {
         if (file->scripts != NULL) {
-            func_80094BE4(file->scripts);
+            pointersToOffsets(file->scripts);
         }
     }
-    func_80094BE4((s32 *)file);
+    pointersToOffsets((s32 *)file);
 }
 
 /* The meshes: to pointers, ... */
-void func_80094D4C(s32 *p) {
+void meshesToPointers(s32 *p) {
     s32 *h = p;
     s32 base = (s32)p;
     s32 n = *p++;
@@ -1291,7 +1291,7 @@ void func_80094D4C(s32 *p) {
 }
 
 /* ... and back. */
-void func_80094E40(s32 *p) {
+void meshesToOffsets(s32 *p) {
     s32 *h = p;
     s32 base = (s32)p;
     s32 n = *p++;
@@ -1323,7 +1323,7 @@ void func_80094E40(s32 *p) {
 }
 
 /* The motions: to pointers, if they are not already, ... */
-void func_80094F34(void *motions, s32 nbones) {
+void motionsToPointers(void *motions, s32 nbones) {
     s32 *p = motions;
     s32 base = (s32)p;
     s32 count = *p;
@@ -1351,7 +1351,7 @@ void func_80094F34(void *motions, s32 nbones) {
 }
 
 /* ... and back. */
-void func_80094FAC(s32 *p, s32 nbones) {
+void motionsToOffsets(s32 *p, s32 nbones) {
     s32 base;
     s32 n;
     s32 m;
@@ -1377,7 +1377,7 @@ void func_80094FAC(s32 *p, s32 nbones) {
 }
 
 /* Set up a character; its bones are behind it. */
-void func_80095014(ActorFile *file, Actor *a) {
+void actorSetup(ActorFile *file, Actor *a) {
     s32 i, n;
     Bone *b;
     BoneInfo *info;
@@ -1390,7 +1390,7 @@ void func_80095014(ActorFile *file, Actor *a) {
     a->motion = a->lastMotion = 0;
     a->motions = 0;
     a->h10 = 0;
-    a->nbones = func_800957F8(file);
+    a->nbones = actorFileCountBones(file);
     bones = (Bone *)(a + 1);
     a->motionSpeed = 0x100;
     a->loop = 1;
@@ -1411,7 +1411,7 @@ void func_80095014(ActorFile *file, Actor *a) {
     info = (BoneInfo *)(file->skeleton + 1);
     for (i = 0; i < a->nbones; i++) {
         b->todo = 0;
-        b->children = func_80097808(file, i);
+        b->children = boneCountChildren(file, i);
         b->local = D_800A0EC0;
         b->world = D_800A0EC0;
         b->rot = D_800A0EB8;
@@ -1423,7 +1423,7 @@ void func_80095014(ActorFile *file, Actor *a) {
         b++;
         info++;
     }
-    n = func_8009580C(file);
+    n = actorFileCountMeshes(file);
     c = file->places->colors;
     for (i = 0; i < n; i++) {
         a->colors[i] = *c++;
@@ -1476,35 +1476,35 @@ void func_80095014(ActorFile *file, Actor *a) {
     a->headDir.vy = 0x1000;
     a->headDir.vz = 0;
     func_8003FB60(a);
-    func_80096180(a);
+    actorResetDraw(a);
     a->other = NULL;
 }
 
 /* Make a character from its file, in new memory, ... */
-Actor *func_800954BC(void *file, s32 top) {
-    Actor *a = func_8003D8F4(func_800957F8(file) * sizeof(Bone) + sizeof(Actor), top, 4);
+Actor *actorCreate(void *file, s32 top) {
+    Actor *a = func_8003D8F4(actorFileCountBones(file) * sizeof(Bone) + sizeof(Actor), top, 4);
 
-    func_80095014(file, a);
-    func_800955AC(a);
+    actorSetup(file, a);
+    actorAddResources(a);
     return a;
 }
 
 /* ... in this memory; returns what is behind it. */
-void *func_8009552C(void *file, Actor *a, void *unused) {
-    func_80095014(file, a);
-    func_800955AC(a);
+void *actorCreateAt(void *file, Actor *a, void *unused) {
+    actorSetup(file, a);
+    actorAddResources(a);
     return &a->bones[a->nbones];
 }
 
 /* Free a character. */
-void func_80095578(Actor *a) {
+void actorFree(Actor *a) {
     particleTasksEnd(a);
-    func_8009561C(a);
+    actorFreeResources(a);
     func_8003D504(a);
 }
 
 /* The resources of its file, if it has some: make them known, ... */
-void func_800955AC(Actor *a) {
+void actorAddResources(Actor *a) {
     ActorFile *file = a->model;
 
     if (file->count >= 6) {
@@ -1518,7 +1518,7 @@ void func_800955AC(Actor *a) {
 }
 
 /* ... free them. */
-void func_8009561C(Actor *a) {
+void actorFreeResources(Actor *a) {
     ActorFile *file = a->model;
 
     if (file->count >= 6) {
@@ -1533,8 +1533,8 @@ void func_8009561C(Actor *a) {
 }
 
 /* Give it a copy of itself that can have other values, for its shadow, ... */
-void func_8009567C(Actor *a, s32 top) {
-    s32 n = func_800957F8(a->model);
+void actorAddShadowCopy(Actor *a, s32 top) {
+    s32 n = actorFileCountBones(a->model);
     Actor *s;
     s32 i;
 
@@ -1551,7 +1551,7 @@ void func_8009567C(Actor *a, s32 top) {
 }
 
 /* ... free that. */
-void func_800957BC(Actor *a) {
+void actorFreeShadowCopy(Actor *a) {
     if (a->other != NULL) {
         func_8003D504(a->other);
         a->other = NULL;
@@ -1559,22 +1559,22 @@ void func_800957BC(Actor *a) {
 }
 
 /* How many bones, ... */
-s32 func_800957F8(ActorFile *file) {
+s32 actorFileCountBones(ActorFile *file) {
     return *file->skeleton;
 }
 
 /* ... meshes, ... */
-s32 func_8009580C(ActorFile *file) {
+s32 actorFileCountMeshes(ActorFile *file) {
     return *file->meshes;
 }
 
 /* ... motions, ... */
-void func_80095820(Actor *a, s32 *n) {
+void actorCountMotions(Actor *a, s32 *n) {
     *n = *a->model->motions;
 }
 
 /* The primitives of a mesh: a count, then PrimLists of ActorFT3 and ActorFT4. */
-void func_8009583C(Actor *a, s32 mesh, void *prims) {
+void actorMeshPrims(Actor *a, s32 mesh, void *prims) {
     s32 *p = (s32 *)a->model->meshes[mesh + 1];
 
     p = &p[p[3] + 5];
@@ -1582,7 +1582,7 @@ void func_8009583C(Actor *a, s32 mesh, void *prims) {
 }
 
 /* ... corners, ... */
-void func_80095890(ActorFile *file, s32 *n) {
+void actorFileCountVerts(ActorFile *file, s32 *n) {
     s32 *list;
     s32 *p;
     u8 *q;
@@ -1610,12 +1610,12 @@ void func_80095890(ActorFile *file, s32 *n) {
     } while (count != 0);
 }
 
-void func_80095928(Actor *a, s32 *n) {
-    func_80095890(a->model, n);
+void actorCountVerts(Actor *a, s32 *n) {
+    actorFileCountVerts(a->model, n);
 }
 
 /* ... faces. */
-void func_8009594C(Actor *a, s32 *faces) {
+void actorCountFaces(Actor *a, s32 *faces) {
     s32 *p;
     s32 i, n, c;
 
@@ -1623,7 +1623,7 @@ void func_8009594C(Actor *a, s32 *faces) {
     n = *a->model->meshes;
     i = 0;
     do {
-        func_8009583C(a, i, &p);
+        actorMeshPrims(a, i, &p);
         c = *p++;
         do {
             *faces += ((u16 *)p++)[1];
@@ -1642,7 +1642,7 @@ void func_80095A08(Actor *a, s16 *size) {
 }
 
 /* Where its texture is, ... */
-void func_80095A50(Actor *a, s16 *x, s16 *y) {
+void actorGetTexturePos(Actor *a, s16 *x, s16 *y) {
     s32 page = a->tpage & 0x1F;
 
     *x = (page & 0xF) << 6;
@@ -1650,7 +1650,7 @@ void func_80095A50(Actor *a, s16 *x, s16 *y) {
 }
 
 /* ... its colors. */
-void func_80095A78(Actor *a, s16 *x, s16 *y) {
+void actorGetClutPos(Actor *a, s16 *x, s16 *y) {
     u16 clut = a->clut;
 
     *x = (clut & 0x3F) * 16;
@@ -1658,7 +1658,7 @@ void func_80095A78(Actor *a, s16 *x, s16 *y) {
 }
 
 /* How many lines of 256 colors it has: 2 if one of its faces uses the second. */
-void func_80095A9C(Actor *a, s32 *n) {
+void actorCountCluts(Actor *a, s32 *n) {
     s32 *p;
     s32 all = 0;
     s32 *list = a->model->meshes;
@@ -1696,7 +1696,7 @@ void func_80095A9C(Actor *a, s32 *n) {
 }
 
 /* Make all colors white, but not 0 (nothing there); they keep the bit for translucent. */
-void func_80095B88(u16 *colors, s32 n) {
+void whitenColors(u16 *colors, s32 n) {
     s32 i;
 
     for (i = 0; i < n; i++) {
@@ -1706,10 +1706,10 @@ void func_80095B88(u16 *colors, s32 n) {
     }
 }
 
-void func_80095BBC(ClutTask *t) {
+void whiteClutTask(ClutTask *t) {
     if (t->loaded == 0) {
         t->loaded = 1;
-        func_80095B88(t->colors, t->r.h << 8);
+        whitenColors(t->colors, t->r.h << 8);
         LoadImage(&t->r, t->colors);
         return;
     }
@@ -1718,27 +1718,27 @@ void func_80095BBC(ClutTask *t) {
 }
 
 /* Put a white copy of its colors at x, y, for when it flashes; now, or (later) with a task without waiting. */
-void func_80095C28(Actor *a, s32 later, s32 x, s32 y) {
+void actorMakeWhiteClut(Actor *a, s32 later, s32 x, s32 y) {
     RECT r;
     s32 n;
     u16 *colors;
 
-    func_80095A9C(a, &n);
-    func_80095A78(a, &r.x, &r.y);
+    actorCountCluts(a, &n);
+    actorGetClutPos(a, &r.x, &r.y);
     r.w = 0x100;
     r.h = n;
     colors = func_8003D8F4(n << 9, 1, 4);
     StoreImage(&r, colors);
     if (later == 0) {
         DrawSync(0);
-        func_80095B88(colors, n << 8);
+        whitenColors(colors, n << 8);
         r.x = x;
         r.y = y;
         LoadImage(&r, colors);
         DrawSync(0);
         func_8003D504(colors);
     } else {
-        ClutTask *t = actorTaskStart(a, func_80095BBC);
+        ClutTask *t = actorTaskStart(a, whiteClutTask);
 
         t->loaded = 0;
         t->actor = a;
@@ -1752,7 +1752,7 @@ void func_80095C28(Actor *a, s32 later, s32 x, s32 y) {
 }
 
 /* Two lines that are only white, the first with a transparent color 0. */
-void func_80095D54(s32 x, s32 y) {
+void loadWhiteCluts(s32 x, s32 y) {
     RECT r;
     u16 *colors;
     s32 i;
@@ -1807,14 +1807,14 @@ void func_80095D54(s32 x, s32 y) {
         } while (--count != 0);                                 \
     } while (--n != 0)
 
-void func_80095F1C(ActorFT3 *, s32 n, u16 add);
-void func_80095F5C(ActorFT4 *, s32 n, u16 add);
-void func_800960A0(ActorFT3 *, s32 n, u16 add);
-void func_800960E0(ActorFT4 *, s32 n, u16 add);
+void moveUvDownFT3(ActorFT3 *, s32 n, u16 add);
+void moveUvDownFT4(ActorFT4 *, s32 n, u16 add);
+void moveUvUpFT3(ActorFT3 *, s32 n, u16 add);
+void moveUvUpFT4(ActorFT4 *, s32 n, u16 add);
 
 /* Its texture is v lines lower in the texture page, ... */
-void func_80095E18(void *file, s32 u, u16 v) {
-    FOR_TEXTURED(file, func_80095F1C, func_80095F5C);
+void actorFileMoveUvDown(void *file, s32 u, u16 v) {
+    FOR_TEXTURED(file, moveUvDownFT3, moveUvDownFT4);
 }
 
 #define CHANGE_UV(op, type, second, add2)       \
@@ -1829,143 +1829,143 @@ void func_80095E18(void *file, s32 u, u16 v) {
         b += sizeof(type) / 4;                  \
     } while (--n != 0)
 
-void func_80095F1C(ActorFT3 *prim, s32 n, u16 add) {
+void moveUvDownFT3(ActorFT3 *prim, s32 n, u16 add) {
     CHANGE_UV(+=, ActorFT3, uv2, add);
 }
 
-void func_80095F5C(ActorFT4 *prim, s32 n, u16 add) {
+void moveUvDownFT4(ActorFT4 *prim, s32 n, u16 add) {
     CHANGE_UV(+=, ActorFT4, uv23, add1);
 }
 
 /* ... or higher. */
-void func_80095F9C(void *file, s32 u, u16 v) {
-    FOR_TEXTURED(file, func_800960A0, func_800960E0);
+void actorFileMoveUvUp(void *file, s32 u, u16 v) {
+    FOR_TEXTURED(file, moveUvUpFT3, moveUvUpFT4);
 }
 
-void func_800960A0(ActorFT3 *prim, s32 n, u16 add) {
+void moveUvUpFT3(ActorFT3 *prim, s32 n, u16 add) {
     CHANGE_UV(-=, ActorFT3, uv2, add);
 }
 
-void func_800960E0(ActorFT4 *prim, s32 n, u16 add) {
+void moveUvUpFT4(ActorFT4 *prim, s32 n, u16 add) {
     CHANGE_UV(-=, ActorFT4, uv23, add1);
 }
 
-/* The same with what func_800961E4 has found. */
-void func_80096120(Actor *a) {
+/* The same with what actorSetTexture has found. */
+void actorMoveUvDown(Actor *a) {
     u16 add = a->uvAdd;
 
-    func_80095E18(a->model, add & 0xFF, add >> 8);
+    actorFileMoveUvDown(a->model, add & 0xFF, add >> 8);
 }
 
-void func_8009614C(Actor *a) {
+void actorMoveUvUp(Actor *a) {
     u16 add = a->uvAdd;
 
-    func_80095F9C(a->model, add & 0xFF, add >> 8);
+    actorFileMoveUvUp(a->model, add & 0xFF, add >> 8);
 }
 
 /* What draws it, ... */
-void func_80096178(Actor *a, void *draw) {
+void actorSetDraw(Actor *a, void *draw) {
     a->draw = draw;
 }
 
 /* ... as usual. */
-void func_80096180(Actor *a) {
-    a->draw = func_8009CC0C;
+void actorResetDraw(Actor *a) {
+    a->draw = actorDrawNormal;
 }
 
 /* Set flags (ACTOR_...), ... */
-void func_80096190(Actor *a, s32 flags) {
+void actorSetFlags(Actor *a, s32 flags) {
     a->flags |= flags;
 }
 
 /* ... clear them. */
-void func_800961A4(Actor *a, s32 flags) {
+void actorClearFlags(Actor *a, s32 flags) {
     a->flags &= ~flags;
 }
 
 /* Its color, ... */
-void func_800961B8(Actor *a, s32 color) {
+void actorSetColor(Actor *a, s32 color) {
     *(s32 *)&a->color = color;
 }
 
 /* ... under water. */
-void func_800961C0(Actor *a, s32 color) {
+void actorSetWaterColor(Actor *a, s32 color) {
     *(s32 *)&a->waterColor = color;
 }
 
 /* The way to blend. */
-void func_800961C8(Actor *a, s32 blend) {
+void actorSetBlend(Actor *a, s32 blend) {
     a->tpage = (a->tpage & 0xFF9F) | ((blend & 3) << 5);
 }
 
 /* Where its texture is (how: 1: 256 colors); what is not at the edge of a texture page goes to uvAdd. */
-void func_800961E4(Actor *a, s32 how, s32 blend, u32 x, s32 y) {
+void actorSetTexture(Actor *a, s32 how, s32 blend, u32 x, s32 y) {
     a->tpage = ((how & 3) << 7) | ((blend & 3) << 5) | ((s16)(y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2); /* getTPage */
     a->uvAdd = (y & 0xFF) << 8;
 }
 
 /* Where its colors are, ... */
-void func_80096238(Actor *a, u32 x, s32 y) {
+void actorSetClut(Actor *a, u32 x, s32 y) {
     a->clut = getClut(x, y);
 }
 
 /* ... the white ones. */
-void func_80096250(Actor *a, u32 x, s32 y) {
+void actorSetWhiteClut(Actor *a, u32 x, s32 y) {
     a->whiteClut = getClut(x, y);
 }
 
-void func_80096268(Actor *a, s16 add) {
+void actorSetUvAdd(Actor *a, s16 add) {
     a->uvAdd = add;
 }
 
-void func_80096270(Actor *a, VECTOR *pos) {
+void actorSetPos(Actor *a, VECTOR *pos) {
     a->pos.vx = pos->vx;
     a->pos.vy = pos->vy;
     a->pos.vz = pos->vz;
 }
 
-void func_80096294(Actor *a, SVECTOR *rot) {
+void actorSetRot(Actor *a, SVECTOR *rot) {
     *(s32 *)&a->rot.vx = *(s32 *)&rot->vx;
     *(s32 *)&a->rot.vz = *(s32 *)&rot->vz;
 }
 
-void func_800962AC(Actor *a, SVECTOR *scale) {
+void actorSetScale(Actor *a, SVECTOR *scale) {
     *(s32 *)&a->scale.vx = *(s32 *)&scale->vx;
     *(s32 *)&a->scale.vz = *(s32 *)&scale->vz;
 }
 
 /* Flags of a mesh: set, ... */
-void func_800962C4(Actor *a, s32 mesh, s32 flags) {
+void actorSetMeshFlags(Actor *a, s32 mesh, s32 flags) {
     a->colors[mesh].cd |= flags;
 }
 
 /* ... clear. */
-void func_800962E0(Actor *a, s32 mesh, s32 flags) {
+void actorClearMeshFlags(Actor *a, s32 mesh, s32 flags) {
     a->colors[mesh].cd &= ~flags;
 }
 
 /* It stands in water: how deep, where the surface is. */
-void func_800962FC(Actor *a, s32 depth, s32 y) {
+void actorSetWater(Actor *a, s32 depth, s32 y) {
     *(s32 *)&a->waterDepth = (y << 16) | depth;
 }
 
 /* All its matrices. */
-void func_8009630C(Actor *a) {
+void actorUpdateMatrices(Actor *a) {
     VECTOR v;
 
-    func_80094140(a);
-    func_80094318(a);
-    func_8009789C(a, POINT_TOP, &v);
+    actorBoneMatrices(a);
+    actorWorldMatrices(a);
+    actorGetPointPos(a, POINT_TOP, &v);
     a->top = v.vy;
 }
 
-void func_80096354(Actor *a, s16 speed) {
+void actorSetMotionSpeed(Actor *a, s16 speed) {
     a->motionSpeed = speed;
 }
 
-/* Start a motion. number: from 0x80 on one of those from func_800977C4. how: frames to get from the last motion to this one;
- * 0x8000: that one goes on meanwhile; 0x6000: the way to blend, see func_80096888. */
-void func_8009635C(Actor *a, s32 number, s32 how) {
+/* Start a motion. number: from 0x80 on one of those from actorSetMoreMotions. how: frames to get from the last motion to this one;
+ * 0x8000: that one goes on meanwhile; 0x6000: the way to blend, see actorUpdateMotion. */
+void actorStartMotion(Actor *a, s32 number, s32 how) {
     u32 *t;
     s32 n;
 
@@ -2004,12 +2004,12 @@ void func_8009635C(Actor *a, s32 number, s32 how) {
     a->motionSpeed = 0;
     a->length = n << 8;
     if (how & 0x8000) {
-        func_80096190(a, ACTOR_BLEND_MOVES);
+        actorSetFlags(a, ACTOR_BLEND_MOVES);
     } else {
-        func_800961A4(a, ACTOR_BLEND_MOVES);
+        actorClearFlags(a, ACTOR_BLEND_MOVES);
     }
-    func_800961A4(a, ACTOR_BLEND_HOW);
-    func_80096190(a, how & ACTOR_BLEND_HOW);
+    actorClearFlags(a, ACTOR_BLEND_HOW);
+    actorSetFlags(a, how & ACTOR_BLEND_HOW);
 }
 
 #define LESS_THAN_A_TURN(x)             \
@@ -2030,7 +2030,7 @@ void func_8009635C(Actor *a, s32 number, s32 how) {
     }
 
 /* Change two rotations so that it is the short way from one to the other. */
-void func_800964A8(SVECTOR *a, SVECTOR *b) {
+void rotShortestWay(SVECTOR *a, SVECTOR *b) {
     KeyVec d;
 
     d.vx = b->vx - a->vx;
@@ -2057,7 +2057,7 @@ void func_800964A8(SVECTOR *a, SVECTOR *b) {
 }
 
 /* The time in a motion goes on; at the end it begins again (Actor.loop) or stops. */
-void func_800967CC(Actor *a, s16 *time, s16 *length, s16 *speed) {
+void motionAdvance(Actor *a, s16 *time, s16 *length, s16 *speed) {
     s16 l = *length;
     s16 s = *speed;
     s16 d = s;
@@ -2112,7 +2112,7 @@ void func_800967CC(Actor *a, s16 *time, s16 *length, s16 *speed) {
     gte_stlvir(out)
 
 /* A frame of its motion: turn and place of each bone, mixed with those of the last motion for some time. */
-void func_80096888(Actor *a) {
+void actorUpdateMotion(Actor *a) {
     u32 bits[8], lastBits[8];
     u8 count[4] = {0, 1, 1, 2};
     SVECTOR rot, lastRot;
@@ -2124,7 +2124,7 @@ void func_80096888(Actor *a) {
     s32 time, length, lastTime, lastLength;
     u32 w;
 
-    func_800967CC(a, &a->time, &a->length, &a->motionSpeed);
+    motionAdvance(a, &a->time, &a->length, &a->motionSpeed);
     p = a->bones;
     n = a->nbones;
     keys = a->motion;
@@ -2139,7 +2139,7 @@ void func_80096888(Actor *a) {
         k = 0;
         time = a->time;
         length = a->length;
-        D_800A1260 = (time & 0xFF) == 0 ? func_80096E38 : func_800970FC;
+        D_800A1260 = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
         do {
             D_800A1260(p, (KeyVec **)keys, bits, i, time, length, k);
             p->todo = p->children;
@@ -2150,7 +2150,7 @@ void func_80096888(Actor *a) {
         } while (--n);
     } else {
         if (a->flags & ACTOR_BLEND_MOVES) {
-            func_800967CC(a, &a->lastTime, &a->lastLength, &a->motionSpeed);
+            motionAdvance(a, &a->lastTime, &a->lastLength, &a->motionSpeed);
         }
         w = a->blend;
         i = 0;
@@ -2159,13 +2159,13 @@ void func_80096888(Actor *a) {
         length = a->length;
         lastTime = a->lastTime;
         lastLength = a->lastLength;
-        D_800A1264 = (time & 0xFF) == 0 ? func_80096FA4 : func_80097438;
-        D_800A1268 = (lastTime & 0xFF) == 0 ? func_80096FA4 : func_80097438;
+        D_800A1264 = (time & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
+        D_800A1268 = (lastTime & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
         do {
             D_800A1264((KeyVec **)keys, bits, i, time, length, k, &rot, &pos);
             D_800A1268((KeyVec **)lastKeys, lastBits, i, lastTime, lastLength, lastK, &lastRot, &lastPos);
             if (!p->info->flags.b.own) {
-                func_800964A8(&lastRot, &rot);
+                rotShortestWay(&lastRot, &rot);
                 MIX_SVECTORS(&lastRot, 0x1000 - w, &rot, w, &p->rot);
             }
             MIX_VECTORS(&lastPos, 0x1000 - w, &pos, w, &p->pos);
@@ -2209,7 +2209,7 @@ void func_80096888(Actor *a) {
 }
 
 /* Turn and place of a bone: for a time that is a key frame. n: how many vectors of the frame are for the bones before it. */
-void func_80096E38(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
+void motionKeyBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
     s16 *s;
 
     time >>= 8;
@@ -2243,7 +2243,7 @@ void func_80096E38(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 le
 }
 
 /* The same to rot and pos. */
-void func_80096FA4(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
+void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
     s32 f = time >> 8;
     KeyVec *s;
 
@@ -2294,7 +2294,7 @@ void func_80096FA4(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
     (to).vz = (from)->vz
 
 /* Turn and place of a bone: for a time between two key frames, ... */
-void func_800970FC(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
+void motionBetweenBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
     SVECTOR rotA, rotB;
     VECTOR posA, posB;
     KeyVec *a, *b;
@@ -2306,7 +2306,7 @@ void func_800970FC(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 le
             GET_KEYS(a, b, rot)
             COPY_VECTOR(rotA, a);
             COPY_VECTOR(rotB, b);
-            func_800964A8(&rotB, &rotA);
+            rotShortestWay(&rotB, &rotA);
             MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, &p->rot);
         }
         n++;
@@ -2320,7 +2320,7 @@ void func_800970FC(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 le
 }
 
 /* ... to rot and pos. */
-void func_80097438(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
+void motionBetweenPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
     SVECTOR rotA, rotB;
     VECTOR posA, posB;
     KeyVec *a, *b;
@@ -2331,7 +2331,7 @@ void func_80097438(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
         GET_KEYS(a, b, rot)
         COPY_VECTOR(rotA, a);
         COPY_VECTOR(rotB, b);
-        func_800964A8(&rotB, &rotA);
+        rotShortestWay(&rotB, &rotA);
         MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, rot);
         n++;
     } else {
@@ -2350,18 +2350,18 @@ void func_80097438(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
 }
 
 /* More motions for a character (numbers from 0x80 on), ... */
-void func_800977C4(Actor *a, void *motions) {
-    func_80094F34(motions, a->nbones);
+void actorSetMoreMotions(Actor *a, void *motions) {
+    motionsToPointers(motions, a->nbones);
     a->motions = motions;
 }
 
 /* ... only its own. */
-void func_80097800(Actor *a) {
+void actorClearMoreMotions(Actor *a) {
     a->motions = NULL;
 }
 
 /* How many children a bone has. */
-s32 func_80097808(ActorFile *file, s32 bone) {
+s32 boneCountChildren(ActorFile *file, s32 bone) {
     BoneInfo *info = (BoneInfo *)(file->skeleton + 1);
     s32 n = *file->skeleton;
     s32 count = 0;
@@ -2376,7 +2376,7 @@ s32 func_80097808(ActorFile *file, s32 bone) {
 }
 
 /* A point of the character (POINT_...) and the matrix of its bone, ... */
-void func_80097854(Actor *a, s32 point, s32 *v, MATRIX **m) {
+void actorGetPoint(Actor *a, s32 point, s32 *v, MATRIX **m) {
     SVECTOR *p = &a->model->places->points[point];
 
     *v = (s32)p;
@@ -2384,11 +2384,11 @@ void func_80097854(Actor *a, s32 point, s32 *v, MATRIX **m) {
 }
 
 /* ... where it is in the world. */
-void func_8009789C(Actor *a, s32 point, VECTOR *pos) {
+void actorGetPointPos(Actor *a, s32 point, VECTOR *pos) {
     s32 v;
     MATRIX *m;
 
-    func_80097854(a, point, &v, &m);
+    actorGetPoint(a, point, &v, &m);
     ApplyMatrix(m, (SVECTOR *)v, pos);
     pos->vx += m->t[0];
     pos->vy += m->t[1];
@@ -2396,7 +2396,7 @@ void func_8009789C(Actor *a, s32 point, VECTOR *pos) {
 }
 
 /* The box around it, as it is now, but not turned: from the places of its bones. */
-void func_80097918(Actor *a, SVECTOR *min, SVECTOR *max) {
+void actorGetBox(Actor *a, SVECTOR *min, SVECTOR *max) {
     SVECTOR lo, hi, r, v;
     VECTOR o;
     MATRIX m;
@@ -2445,7 +2445,7 @@ void func_80097918(Actor *a, SVECTOR *min, SVECTOR *max) {
 }
 
 /* The matrix of a bone without a motion: in its parent, ... */
-void func_80097B98(Actor *a, s32 bone, MATRIX *m) {
+void boneRestMatrix(Actor *a, s32 bone, MATRIX *m) {
     SVECTOR r;
 
     r.vx = a->bones[bone].info->rx;
@@ -2458,15 +2458,15 @@ void func_80097B98(Actor *a, s32 bone, MATRIX *m) {
 }
 
 /* ... in the world. */
-void func_80097C9C(Actor *a, s32 bone, MATRIX *m) {
+void boneRestWorldMatrix(Actor *a, s32 bone, MATRIX *m) {
     MATRIX own;
 
-    func_80097B98(a, bone, &own);
+    boneRestMatrix(a, bone, &own);
     CompMatrix(&a->bones[a->bones[bone].info->parent].world, &own, m);
 }
 
 /* From now on its head turns to Actor.look. m: turns it before its own rotation, or 0. slow: up to 0xFFF, 0: as before. */
-void func_80097D28(Actor *a, MATRIX *m, s32 slow) {
+void actorStartLook(Actor *a, MATRIX *m, s32 slow) {
     s32 unused[2]; /* FAKE: unused */
     VECTOR s, r, v;
     MATRIX c, d;
@@ -2477,7 +2477,7 @@ void func_80097D28(Actor *a, MATRIX *m, s32 slow) {
     }
     i = a->model->places->points[POINT_HEAD].pad;
     if (!a->bones[i].info->flags.b.own) {
-        func_80097C9C(a, i, &c);
+        boneRestWorldMatrix(a, i, &c);
         v.vx = 0;
         v.vy = 0;
         v.vz = 0x1000;
@@ -2496,18 +2496,18 @@ void func_80097D28(Actor *a, MATRIX *m, s32 slow) {
         a->headDir = r;
         a->bones[i].info->flags.b.own = 1;
         a->bones[i].info->flags.b.stop = 0;
-        a->bones[i].move = func_8009813C;
+        a->bones[i].move = headLookMove;
     }
 }
 
 /* It looks straight ahead again, then the head moves with the motion as before. */
-void func_80097F80(Actor *a, MATRIX *m) {
+void actorStopLook(Actor *a, MATRIX *m) {
     VECTOR p, v;
     MATRIX r;
     s32 i = a->model->places->points[POINT_HEAD].pad;
 
     if (a->bones[i].info->flags.b.own == 1) {
-        func_8009789C(a, POINT_HEAD, &p);
+        actorGetPointPos(a, POINT_HEAD, &p);
         v.vx = 0;
         v.vy = 0;
         v.vz = -0x1000;
@@ -2524,7 +2524,7 @@ void func_80097F80(Actor *a, MATRIX *m) {
 }
 
 /* The rotation (x and z) that turns the y axis to v. */
-void func_800980AC(VECTOR *v, SVECTOR *rot) {
+void rotToDirection(VECTOR *v, SVECTOR *rot) {
     MATRIX m;
     VECTOR r;
 
@@ -2539,15 +2539,15 @@ void func_800980AC(VECTOR *v, SVECTOR *rot) {
 
 #define ABS(n) ((n) < 0 ? -(n) : (n))
 /* Bone.move of a head that looks at Actor.look: some of the way each frame, and not farther than a neck can. */
-void func_8009813C(Actor *a, Bone *unused, s32 bone) {
+void headLookMove(Actor *a, Bone *unused, s32 bone) {
     MATRIX m, r;
     VECTOR d, v, u;
     SVECTOR now, goal;
     s32 slow = a->headSlow;
     s32 lo, hi, n;
 
-    func_80097C9C(a, bone, &m);
-    func_8009789C(a, POINT_HEAD, &u);
+    boneRestWorldMatrix(a, bone, &m);
+    actorGetPointPos(a, POINT_HEAD, &u);
     u.vx -= a->look.vx;
     u.vy -= a->look.vy;
     u.vz -= a->look.vz;
@@ -2559,8 +2559,8 @@ void func_8009813C(Actor *a, Bone *unused, s32 bone) {
     TransposeMatrix(&m, &r);
     ApplyMatrixLV(&r, &u, &v);
     VectorNormal(&v, &v);
-    func_800980AC(&v, &goal);
-    func_800980AC(&a->headDir, &now);
+    rotToDirection(&v, &goal);
+    rotToDirection(&a->headDir, &now);
     if (goal.vz < now.vz) {
         lo = goal.vz;
         hi = now.vz;
@@ -2581,7 +2581,7 @@ void func_8009813C(Actor *a, Bone *unused, s32 bone) {
         v = d;
         LoadAverage12(&a->headDir, &v, slow, 0x1000 - slow, &v);
         VectorNormal(&v, &v);
-        func_800980AC(&v, &now);
+        rotToDirection(&v, &now);
         if (now.vx > 0x200) {
             now.vx = 0x200;
         } else if (now.vx < -0x200) {
@@ -2603,7 +2603,7 @@ void func_8009813C(Actor *a, Bone *unused, s32 bone) {
     r.t[0] = a->bones[bone].info->tx;
     r.t[1] = a->bones[bone].info->ty;
     r.t[2] = a->bones[bone].info->tz;
-    func_80097B98(a, bone, &m);
+    boneRestMatrix(a, bone, &m);
     MulMatrix(&r, &m);
     a->bones[bone].local = r;
     d.vx = v.vx - u.vx;
@@ -2625,7 +2625,7 @@ void func_8009868C(void) {
 }
 
 /* Memory for the corners of the character that is drawn: their places on the screen, then their depths. n: of the biggest one. */
-void func_80098694(s32 n, s32 top) {
+void allocVertexBuffer(s32 n, s32 top) {
     func_8003DB78("VERTEX BUF");
     D_800A1270 = D_800A123C = func_8003D8F4(n * sizeof(SVECTOR) + n * 4, top, 4);
     D_800A126C = D_800A123C;
@@ -2633,7 +2633,7 @@ void func_80098694(s32 n, s32 top) {
 }
 
 /* Free it. */
-void func_80098720(void) {
+void freeVertexBuffer(void) {
     if (D_800A123C != NULL) {
         func_8003D504(D_800A123C);
         D_800A1270 = NULL;
@@ -2658,7 +2658,7 @@ typedef struct {
 } ActorState;
 #define stateOf(a) ((ActorState *)&(a)->scripts)
 extern Eyes D_800A0E50[];               /* pictures of the eyes of each party member, not of the model */
-extern MATRIX D_800A11C0;               /* directions of three lights, see func_80099880, ... */
+extern MATRIX D_800A11C0;               /* directions of three lights, see colorLightsTask, ... */
 extern MATRIX D_800A11E0;               /* ... their colors: blue, green, red */
 extern MATRIX *D_800A1208;              /* matrix of the model that has highlights */
 extern SVECTOR D_800A1210;              /* direction of the light */
@@ -2671,12 +2671,12 @@ void func_80099060(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s
 void func_80099A84(Model *m, ModelGT3 *f, u32 *ot);
 void func_80099FCC(Model *m, ModelGT4 *f, u32 *ot);
 s32 func_8009A63C(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
-void func_8009991C(Actor *a);
+void actorStartColorLights(Actor *a);
 void func_80099988(Model *m, u32 *ot);
 void func_8009FAC0(Model *m, u32 *ot);
 
 /* Close and open the eyes now and then. */
-void func_80098768(Actor *a) {
+void actorBlink(Actor *a) {
     if (a->flags & ACTOR_BLINKS) {
         a->blinkTime -= D_1F800010;
         if (a->blinkTime <= 0) {
@@ -2689,19 +2689,19 @@ void func_80098768(Actor *a) {
                 a->blinkTime = (rand() % 60) * (rand() % 6 + 4);
                 n = 0;
             }
-            func_800989A4(a, n);
+            actorSetEyes(a, n);
         }
     }
 }
 
 /* Copy the open eyes of the texture to where the other pictures of the eyes are. */
-void func_80098864(Actor *a) {
+void actorSaveOpenEyes(Actor *a) {
     RECT left, right, to, to2;
     u16 x, y;
     s32 i;
     u32 uv;
 
-    func_80095A50(a, (s16 *)&x, (s16 *)&y);
+    actorGetTexturePos(a, (s16 *)&x, (s16 *)&y);
     i = (x >> 6) - 10;
     if (i < 3) {
         uv = ((u32 **)a->scripts)[1][0x20];
@@ -2722,7 +2722,7 @@ void func_80098864(Actor *a) {
 }
 
 /* Put other eyes in the texture. */
-void func_800989A4(Actor *a, s32 n) {
+void actorSetEyes(Actor *a, s32 n) {
     RECT left, right, from, from2;
     u16 x, y;
     s32 i, z;
@@ -2731,7 +2731,7 @@ void func_800989A4(Actor *a, s32 n) {
     ActorState *e = stateOf(a);
 
     if (e->eyes != n) {
-        func_80095A50(a, (s16 *)&x, (s16 *)&y);
+        actorGetTexturePos(a, (s16 *)&x, (s16 *)&y);
         i = (x >> 6) - 10;
         uv = ((u32 **)a->scripts)[1][0x20];
         left.w = right.w = 0x10;
@@ -2761,7 +2761,7 @@ void func_800989A4(Actor *a, s32 n) {
 }
 
 /* Once per frame for all. */
-void func_80098BC0(void) {
+void updateBlinks(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -2772,7 +2772,7 @@ void func_80098BC0(void) {
 }
 
 /* The corners of a character in the world, to *out: each is moved by its bone, or by two, each to some part. */
-void func_80098BFC(Actor *a, SVECTOR **out) {
+void actorTransformVerts(Actor *a, SVECTOR **out) {
     SVECTOR b0[16], b1[16];
     s32 n;
     s32 *meshes;
@@ -2844,7 +2844,7 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099004);
 INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099060);
 
 /* The file of the weapon for a hand. */
-void func_80099100(Actor *a, void *file, s32 hand) {
+void actorSetWeapon(Actor *a, void *file, s32 hand) {
     a->held[hand].file = file;
 }
 
@@ -2859,7 +2859,7 @@ void func_80099100(Actor *a, void *file, s32 hand) {
     h.hidden = 0
 
 /* Make the models of its weapons in the memory from mem to end, ... */
-void func_80099118(Actor *a, void *mem, void *end) {
+void actorMakeWeaponsAt(Actor *a, void *mem, void *end) {
     HandPlace *place = a->model->places->hands;
     void *file;
     s32 i;
@@ -2892,12 +2892,12 @@ void func_80099118(Actor *a, void *mem, void *end) {
         }
     }
     if (a->flags & ACTOR_COLOR_LIGHTS) {
-        func_8009991C(a);
+        actorStartColorLights(a);
     }
 }
 
 /* ... in new memory. */
-void func_800992F8(Actor *a, s32 top) {
+void actorMakeWeapons(Actor *a, s32 top) {
     HandPlace *place = a->model->places->hands;
     void *file;
     s32 i;
@@ -2925,7 +2925,7 @@ void func_800992F8(Actor *a, s32 top) {
         place++;
     }
     if (a->flags & ACTOR_COLOR_LIGHTS) {
-        func_8009991C(a);
+        actorStartColorLights(a);
     }
 }
 /* For D_800A0F00. */
@@ -2935,7 +2935,7 @@ const char D_8008EA74[] = "GET_CASTER";
 const char D_8008EA80[] = ""; /* aligns the jump table */
 
 /* Free the models of its weapons. */
-void func_800994B4(Actor *a) {
+void actorFreeWeapons(Actor *a) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -2947,7 +2947,7 @@ void func_800994B4(Actor *a) {
 }
 
 /* Draw its weapons. */
-void func_8009950C(Actor *a, u32 *ot) {
+void actorDrawWeapons(Actor *a, u32 *ot) {
     MATRIX own, m;
     u8 unused[0x20]; /* FAKE: unused */
     SVECTOR v;
@@ -2966,7 +2966,7 @@ void func_8009950C(Actor *a, u32 *ot) {
         model = h->model;
         if (model != NULL && h->hidden == 0) {
             RotMatrixZYX_gte(&h->rot, &own);
-            func_80097854(a, h->bone, (s32 *)&p, &bone);
+            actorGetPoint(a, h->bone, (s32 *)&p, &bone);
             own.t[0] = p[0] + (h->x >> 12);
             own.t[1] = p[1] + (h->y >> 12);
             own.t[2] = p[2] + (h->z >> 12);
@@ -3029,7 +3029,7 @@ typedef struct {
 } LightsTask;
 
 /* The three colored lights turn. */
-void func_80099880(LightsTask *t) {
+void colorLightsTask(LightsTask *t) {
     MATRIX m;
 
     t->rot.vx += 0x20;
@@ -3045,8 +3045,8 @@ void func_80099880(LightsTask *t) {
 void func_80099914(void) {
 }
 
-void func_8009991C(Actor *a) {
-    LightsTask *t = actorTaskStart(a, func_80099880);
+void actorStartColorLights(Actor *a) {
+    LightsTask *t = actorTaskStart(a, colorLightsTask);
 
     t->actor = a;
     t->rot.vx = t->rot.vy = t->rot.vz = 0;
@@ -3420,8 +3420,8 @@ void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
     s32 r, t;
 
     func_8009AB28(&a->pos, &b->pos, dir, dist);
-    func_8009789C(a, point, &p);
-    func_8009789C(b, POINT_HIT, &q);
+    actorGetPointPos(a, point, &p);
+    actorGetPointPos(b, POINT_HIT, &q);
     p.vx -= a->pos.vx >> 12;
     p.vz -= a->pos.vz >> 12;
     p.vy = 0;
@@ -3499,7 +3499,7 @@ void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
 
 /* More scripts for a character, ... */
 void scriptSetMore(Actor *a, void *scripts) {
-    func_80094B90(scripts);
+    offsetsToPointers(scripts);
     a->moreScripts = scripts;
 }
 
@@ -3885,7 +3885,7 @@ s32 scriptFrameRate(Actor *a) {
 s32 scriptMotion(Actor *a) {
     s16 *arg = a->args;
 
-    func_8009635C(a, arg[1], arg[2]);
+    actorStartMotion(a, arg[1], arg[2]);
     return 3;
 }
 
@@ -3895,7 +3895,7 @@ s32 scriptMotionVar(Actor *a) {
     s16 number = scriptGetVar(a, arg[1]);
     s16 how = scriptGetVar(a, arg[2]);
 
-    func_8009635C(a, number, how);
+    actorStartMotion(a, number, how);
     return 3;
 }
 
@@ -3919,25 +3919,25 @@ s32 scriptLoopOff(Actor *a) {
 
 /* 0xF: show the character, ... */
 s32 scriptShow(Actor *a) {
-    func_800961A4(a, ACTOR_HIDDEN);
+    actorClearFlags(a, ACTOR_HIDDEN);
     return 1;
 }
 
 /* 0x10: ... hide it */
 s32 scriptHide(Actor *a) {
-    func_80096190(a, ACTOR_HIDDEN);
+    actorSetFlags(a, ACTOR_HIDDEN);
     return 1;
 }
 
 /* 0x11: show a mesh, ... */
 s32 scriptShowMesh(Actor *a) {
-    func_800962E0(a, a->args[1], 1);
+    actorClearMeshFlags(a, a->args[1], 1);
     return 2;
 }
 
 /* 0x12: ... hide it */
 s32 scriptHideMesh(Actor *a) {
-    func_800962C4(a, a->args[1], 1);
+    actorSetMeshFlags(a, a->args[1], 1);
     return 2;
 }
 
@@ -3990,7 +3990,7 @@ void particleTaskRun(GenTask *t) {
     MATRIX *m;
 
     if (t->how & GEN_FOLLOWS) {
-        func_80097854(t->actor, t->point, &v, &m);
+        actorGetPoint(t->actor, t->point, &v, &m);
         particleTaskPlace(t, (SVECTOR *)v, m);
     }
     if (t->time != 0) {
@@ -4029,7 +4029,7 @@ s32 scriptStartParticles(Actor *a) {
 
     bones = NULL;
     if (a->late >= 0) {
-        func_80097854(a, arg->point.h, &v, &m);
+        actorGetPoint(a, arg->point.h, &v, &m);
     } else {
         SVECTOR *points = a->model->places->points;
         s16 time = a->time + a->late * a->h2A;
@@ -4038,10 +4038,10 @@ s32 scriptStartParticles(Actor *a) {
         if (time < 0) {
             time = a->length + time;
         }
-        bones = func_80094558(a, bone, &n);
-        func_80094654(a, n, bones, time);
-        func_800947E8(a, n, bones);
-        func_8009493C(a, n, bones, -D_1F800010);
+        bones = boneListParents(a, bone, &n);
+        boneListPose(a, n, bones, time);
+        boneListMatrices(a, n, bones);
+        boneListWorldMatrices(a, n, bones, -D_1F800010);
         m = &a->bones[bones[0]].world;
         v = (s32)&points[arg->point.h];
     }
@@ -4229,7 +4229,7 @@ void initActors(void) {
         *p-- = 0;
     }
     if (D_8006B479 == 1) {
-        func_80095D54(0, 0xF3);
+        loadWhiteCluts(0, 0xF3);
     }
 }
 
@@ -4249,7 +4249,7 @@ void updateActors(void) {
         addPrim(D_8007EE0C, p);
     }
     if (D_8006B479 == 1) {
-        func_80098BC0();
+        updateBlinks();
     }
     actorTaskRunAll();
     i = 0;
@@ -4259,9 +4259,9 @@ void updateActors(void) {
         if (a != NULL) {
             /* half between two key frames, and the game is slow: go on only to the next key frame */
             if (*(u8 *)&a->time == 0x80 && D_1F800010 == 4) {
-                func_80096354(a, a->h2A * 2);
+                actorSetMotionSpeed(a, a->h2A * 2);
             } else {
-                func_80096354(a, D_1F800010 * a->h2A);
+                actorSetMotionSpeed(a, D_1F800010 * a->h2A);
             }
             scriptRun(a);
         }
@@ -4283,7 +4283,7 @@ void updateActors(void) {
             Actor *a = c->actor;
 
             if (blinks && a != NULL) {
-                func_80098768(a);
+                actorBlink(a);
             }
             i++;
         }
@@ -4446,12 +4446,12 @@ void actorTaskRunAll(void) {
 #define MESH_FARTHEST 0x10              /* its faces are sorted by the farthest corner, not by the average */
 #define MESH_LIGHTING 0x60
 
-void func_8009CDDC(Actor *, u32 *ot);
-void func_8009DCE4(Actor *, u32 *ot);
-void func_8009EB8C(Actor *, u32 *ot);
+void actorDrawMeshes(Actor *, u32 *ot);
+void actorDrawMeshesMirrored(Actor *, u32 *ot);
+void actorDrawMeshesFading(Actor *, u32 *ot);
 
 /* Draw a character. */
-void func_8009CC0C(Actor *a, u32 *ot) {
+void actorDrawNormal(Actor *a, u32 *ot) {
     VECTOR v;
     SVECTOR s;
     s32 i, n;
@@ -4461,7 +4461,7 @@ void func_8009CC0C(Actor *a, u32 *ot) {
     D_800A122C = D_800A1224 = D_800A1240;
     if (!(a->flags & ACTOR_HIDDEN)) {
         if (a->flags & LIGHTING) {
-            func_8009789C(a, 9, &v);
+            actorGetPointPos(a, 9, &v);
             s.vx = v.vx;
             s.vy = v.vy;
             s.vz = v.vz;
@@ -4470,20 +4470,20 @@ void func_8009CC0C(Actor *a, u32 *ot) {
         if (a->flags & LIGHTING) {
             func_80020E94(a, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C(a->model);
+            n = actorFileCountMeshes(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
             if (f & MESH_LIGHTING) {
                 func_80020E94(a, D_800A1270, D_800A122C);
             } else {
-                func_80098BFC(a, &D_800A1270);
+                actorTransformVerts(a, &D_800A1270);
             }
         }
-        func_80097918(a, &a->min, &a->max);
+        actorGetBox(a, &a->min, &a->max);
         gte_SetRotMatrix(D_800A1274);
         gte_SetTransMatrix(D_800A1274);
-        func_8009CDDC(a, ot);
+        actorDrawMeshes(a, ot);
         if (a->flags & ACTOR_SHADOW) {
             func_800AB82C(a, ot);
         }
@@ -4507,14 +4507,14 @@ void func_8009D0EC(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3, ...
 void func_8009D35C(Actor *, void *data, s32 count, u32 *ot);    /* ... MESH_FARTHEST */
 void func_8009D5F0(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4, ... */
 void func_8009D8DC(Actor *, void *data, s32 count, u32 *ot);
-void func_8009CDDC(Actor *a, u32 *ot) {
+void actorDrawMeshes(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
     s32 i, n, type, count;
     void *data;
 
     for (i = *a->model->meshes - 1; i >= 0; i--) {
-        func_8009583C(a, i, &p);
+        actorMeshPrims(a, i, &p);
         n = *p++;
         c = a->colors[i];
         MESH_COLOR(a, c)
@@ -4569,8 +4569,8 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D8DC);
 #define DRAW_ACTOR(a, ot, meshes) \
     if (!(a->flags & ACTOR_HIDDEN)) { \
         D_800A1270 = D_800A126C = D_800A123C; \
-        func_80098BFC(a, &D_800A1270); \
-        func_80097918(a, &a->min, &a->max); \
+        actorTransformVerts(a, &D_800A1270); \
+        actorGetBox(a, &a->min, &a->max); \
         gte_SetRotMatrix(D_800A1274); \
         gte_SetTransMatrix(D_800A1274); \
         meshes(a, ot); \
@@ -4580,22 +4580,22 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D8DC);
     }
 
 /* Actor.draw for a mirrored character: that turns its faces round, so only those that show their back are drawn. */
-void func_8009DC00(Actor *a, u32 *ot) {
-    DRAW_ACTOR(a, ot, func_8009DCE4)
+void actorDrawMirrored(Actor *a, u32 *ot) {
+    DRAW_ACTOR(a, ot, actorDrawMeshesMirrored)
 }
 
 void func_8009DF94(Actor *, void *data, s32 count, u32 *ot);
 void func_8009E204(Actor *, void *data, s32 count, u32 *ot);
 void func_8009E498(Actor *, void *data, s32 count, u32 *ot);
 void func_8009E784(Actor *, void *data, s32 count, u32 *ot);
-void func_8009DCE4(Actor *a, u32 *ot) {
+void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 pad;
     s32 *p;
     s32 i, n;
 
     for (i = *a->model->meshes - 1; i >= 0; i--) {
-        func_8009583C(a, i, &p);
+        actorMeshPrims(a, i, &p);
         n = *p++;
         c = a->colors[i];
         MESH_COLOR(a, c)
@@ -4641,21 +4641,21 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E784);
 
 /* Actor.draw while a character fades: every face twice, with the colors of clut added to the background and those of whiteClut
  * subtracted from it. */
-void func_8009EAA8(Actor *a, u32 *ot) {
-    DRAW_ACTOR(a, ot, func_8009EB8C)
+void actorDrawFading(Actor *a, u32 *ot) {
+    DRAW_ACTOR(a, ot, actorDrawMeshesFading)
 }
 
 void func_8009EDF8(Actor *, void *data, s32 count, u32 *ot);
 void func_8009F0D0(Actor *, void *data, s32 count, u32 *ot);
 void func_8009F3D0(Actor *, void *data, s32 count, u32 *ot);
 void func_8009F72C(Actor *, void *data, s32 count, u32 *ot);
-void func_8009EB8C(Actor *a, u32 *ot) {
+void actorDrawMeshesFading(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
     s32 i, n;
 
     for (i = *a->model->meshes - 1; i >= 0; i--) {
-        func_8009583C(a, i, &p);
+        actorMeshPrims(a, i, &p);
         n = *p++;
         c = a->colors[i];
         MESH_COLOR(a, c)

@@ -230,9 +230,9 @@ void func_801C61E8(S61E8 *a0) {
         func_80033F20(a0);
     } else {
         s = (s16)a0->h4 * (s16)a0->h0 / (s16)a0->h2;
-        func_80096888(q);
-        func_80094140(q);
-        func_80094318(q);
+        actorUpdateMotion(q);
+        actorBoneMatrices(q);
+        actorWorldMatrices(q);
         func_801C6330(q, s + (s16)a0->h6, (s16)a0->h6);
     }
 }
@@ -298,7 +298,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
 
     pts = func_8003D8F4(D_800A125C * 8, 1, 1);
     o->flags |= 1;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     func_80031AC0(&m, 1, 0xB);
     c.vx = m.t[0];
     c.vy = m.t[1];
@@ -316,7 +316,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
         goto end;
     }
     do { /* FAKE: only steers register allocation */
-        func_8009583C(o, i, &hdr);
+        actorMeshPrims(o, i, &hdr);
         p = hdr + 1;
         for (j = 0; j < *hdr; j++) {
             n = *p >> 16;
@@ -810,7 +810,7 @@ void func_801C7BF4(Actor *o, s32 name) {
     h = (s32)func_80041F6C(func_80041F0C(0xA, name));
     pts = func_8003D8F4(D_800A125C * 8, 1, 1);
     o->flags |= 1;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SetRotMatrix(D_8007ED6C);
@@ -820,7 +820,7 @@ void func_801C7BF4(Actor *o, s32 name) {
     i = 0;
     if (num > 0) {
         do {
-            func_8009583C(o, i, &hdr);
+            actorMeshPrims(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

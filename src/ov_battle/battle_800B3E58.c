@@ -8,7 +8,7 @@ typedef struct { ACTOR_TASK; RECT r[2]; DVECTOR to; u16 time[2]; s16 total, left
 typedef struct TrailPoint { ACTOR_TASK; SVECTOR a, b; s32 list; struct TrailPoint *before; } TrailPoint;
 typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } TrailTask;
 
-#define getMark(a, n, v, k) ((void (*)(Actor *, s32, SVECTOR **, void *))func_80097854)(a, n, v, k)
+#define getMark(a, n, v, k) ((void (*)(Actor *, s32, SVECTOR **, void *))actorGetPoint)(a, n, v, k)
 
 /* x = time n in the motion of a, which starts again or stands still at the end. */
 #define wrapTime(x, n, a) { \
@@ -317,13 +317,13 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
     s16 n = frames;
     TrailPoint *e;
 
-    if ((a->model->places->points + t->mark0)->pad != (a->model->places->points + t->mark1)->pad || (bones = func_80094558(a, (a->model->places->points + t->mark0)->pad, &count)) == 0) {
+    if ((a->model->places->points + t->mark0)->pad != (a->model->places->points + t->mark1)->pad || (bones = boneListParents(a, (a->model->places->points + t->mark0)->pad, &count)) == 0) {
         return 0;
     }
     while (n != 0) {
-        func_80094654(a, count, bones, time);
-        func_800947E8(a, count, bones);
-        func_8009493C(a, count, bones, (s16)-n);
+        boneListPose(a, count, bones, time);
+        boneListMatrices(a, count, bones);
+        boneListWorldMatrices(a, count, bones, (s16)-n);
         SetRotMatrix(&a->bones[*bones].world);
         SetTransMatrix(&a->bones[*bones].world);
         getMark(a, mark0, &m, &k);
@@ -819,7 +819,7 @@ void func_800B5C9C(void) {
                 func_80029DD8("Kz_ActionStart()\n  " NO_MOTION);
             w = (s32)func_80041F6C(p);
             a->motions = (void *)w;
-            func_800977C4(a, (void *)w);
+            actorSetMoreMotions(a, (void *)w);
             /* names that end with s, m or l and the caster's digit: '_' in its place, the script asks for that */
             type1 = 's' << 8;
             type2 = 'm' << 8;
@@ -918,7 +918,7 @@ void func_800B6088(void) {
         if (D_800A32D4) {
             if (!D_800DDAA8 && (D_800A32D4->flags & 0x3F)) {
                 func_80041C0C(D_800A32D4);
-                func_80097800(a);
+                actorClearMoreMotions(a);
             }
             func_8003D504(D_800A32D4);
             D_800A32D4 = 0;
@@ -963,7 +963,7 @@ void func_800B61EC(Actor *a, u32 *ot) {
     if (!(a->flags & 1)) {
         D_800A1270 = D_800A126C = D_800A123C;
         D_800A122C = D_800A1224 = D_800A1240;
-        func_8009789C(a, 9, &v);
+        actorGetPointPos(a, 9, &v);
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
@@ -971,17 +971,17 @@ void func_800B61EC(Actor *a, u32 *ot) {
         if (a->flags & 0x160) {
             func_80020E94(a, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C(a->model);
+            n = actorFileCountMeshes(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
             if (f & 0x60) {
                 func_80020E94(a, D_800A1270, D_800A122C);
             } else {
-                func_80098BFC(a, &D_800A1270);
+                actorTransformVerts(a, &D_800A1270);
             }
         }
-        func_80097918(a, &a->min, &a->max);
+        actorGetBox(a, &a->min, &a->max);
         gte_SetRotMatrix(D_800A1274);
         gte_SetTransMatrix(D_800A1274);
         func_800B63B4(a, ot);
@@ -1000,7 +1000,7 @@ void func_800B63B4(Actor *a, u32 *ot) {
     void *data;
 
     for (i = *a->model->meshes - 1; i >= 0; i--) {
-        func_8009583C(a, i, &q);
+        actorMeshPrims(a, i, &q);
         n = *q++;
         c = a->colors[i];
         D_800A1244.r = a->color.r * c.r / 128;
@@ -1679,7 +1679,7 @@ void func_800B8D74(void) {
             q = func_8003D8F4(s->weaponSize, 1, 3);
             D_800DA980.weapons[i] = q;
             memmove(q, s->weapon, s->weaponSize);
-            func_8009561C(s->actor);
+            actorFreeResources(s->actor);
             if (s->weaponDrawn != 0) {
                 func_80040928(D_800DA6D8[i]);
                 s->weaponDrawn = 0;
@@ -1707,7 +1707,7 @@ void func_800B8D74(void) {
             D_800D9C84.max = D_800DB078[D_800DA980.slot].c.h16;
             D_800D9C88 = D_800DB078[D_800DA980.slot].c.wB0 & 0x80;
         } else {
-            func_8009561C(D_800DB078[D_800DA980.slot].s.actor);
+            actorFreeResources(D_800DB078[D_800DA980.slot].s.actor);
         }
         if (D_800DA980.b2A == 0) {
             D_800DA980.kept = 1;
@@ -1922,18 +1922,18 @@ void func_800B98A8(void) {
         D_800723C4 = s->actor;
         break;
     }
-    func_80094C38(s->model);
-    weapon = func_8009552C(s->model, s->actor, s->w18);
-    func_800961E4(s->actor, 1, 0, id * 64 + 0x280, 0);
+    actorFileToPointers(s->model);
+    weapon = actorCreateAt(s->model, s->actor, s->w18);
+    actorSetTexture(s->actor, 1, 0, id * 64 + 0x280, 0);
     if (p->c.portrait < 0x40) {
-        func_80098864(s->actor);
+        actorSaveOpenEyes(s->actor);
     }
-    func_80096238(s->actor, 0, id * 2 + 0xF0);
-    func_80096120(s->actor);
+    actorSetClut(s->actor, 0, id * 2 + 0xF0);
+    actorMoveUvDown(s->actor);
     if (p->c.h20 != 0 && p->c.b2F != 0) {
-        func_80099100(s->actor, s->weapon, 0);
-        func_80099100(s->actor, s->weapon, 1);
-        func_80099118(s->actor, weapon, s->w18);
+        actorSetWeapon(s->actor, s->weapon, 0);
+        actorSetWeapon(s->actor, s->weapon, 1);
+        actorMakeWeaponsAt(s->actor, weapon, s->w18);
         if (D_800DA980.mode != 0) {
             func_8008F378(weapon, id * 16 + 0x180, 0x1FF);
             weapon->uvAdd = id * 85 * 256;
@@ -1956,17 +1956,17 @@ void func_800B98A8(void) {
     s->wait = 8;
     func_800B8AC4(id);
     charBits(id).f10 = D_800D9C8C;
-    func_8009635C(s->actor, 1, 0);
-    func_80096888(s->actor);
+    actorStartMotion(s->actor, 1, 0);
+    actorUpdateMotion(s->actor);
     if (D_800DA980.mode == 0) {
         scriptStart(s->actor, 8, 0);
     } else {
         scriptStart(s->actor, 4, 0);
     }
-    func_80094140(s->actor);
-    func_80094318(s->actor);
-    func_80097918(s->actor, &s->actor->min, &s->actor->max);
-    func_8009630C(s->actor);
+    actorBoneMatrices(s->actor);
+    actorWorldMatrices(s->actor);
+    actorGetBox(s->actor, &s->actor->min, &s->actor->max);
+    actorUpdateMatrices(s->actor);
     all = &D_800DB1E4[id];
     func_800324F0(s->actor, 0xB, &all->s.vC, &m);
     if (D_800DA980.who >= 0x40) {
@@ -10159,8 +10159,8 @@ u8 func_800D0BD8(void) {
                     fighterStatus(i, 2) = (fighterStatus(i, 2) | 0x80) & 0xFFFE;
                     statusFighters[i].f.s.actor->h146 = 8;
                     D_800DDD38[i].w14 &= ~0x1000;
-                    func_800961A4(statusFighters[i].f.s.actor, ACTOR_BLINKS);
-                    func_800989A4(statusFighters[i].f.s.actor, 2);
+                    actorClearFlags(statusFighters[i].f.s.actor, ACTOR_BLINKS);
+                    actorSetEyes(statusFighters[i].f.s.actor, 2);
                     if (i != D_800DAF20.fighter) {
                         scriptStart(statusFighters[i].f.s.actor, 1, 0);
                     }
@@ -11703,7 +11703,7 @@ s32 func_800D5194(s32 me, u8 *op) {
 /* Start a motion. */
 u8 func_800D5348(s32 me, u8 *op) {
     func_800D29A8(op, 1, 0, 1);
-    func_8009635C(D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor, D_800DDB30->args[0], 0);
+    actorStartMotion(D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor, D_800DDB30->args[0], 0);
     return D_800D9624[op[0]];
 }
 
@@ -11718,7 +11718,7 @@ u8 func_800D53E4(s32 me, u8 *op) {
     k = b->args[0];
     e = b->scripts[k];
     if (e->fighter != 0xFF) {
-        func_8009635C(D_800DB078[e->fighter].s.actor, b->args[1], 0);
+        actorStartMotion(D_800DB078[e->fighter].s.actor, b->args[1], 0);
     }
     return D_800D9624[op[0]];
 }

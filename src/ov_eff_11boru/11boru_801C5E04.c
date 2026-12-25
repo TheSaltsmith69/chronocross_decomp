@@ -611,7 +611,7 @@ void func_801C7BC8(void) {
                 q = func_800309D0(i);
                 m = q->actor;
                 D_801C8608 = q;
-                func_8009635C(m, 6, 0);
+                actorStartMotion(m, 6, 0);
             }
         }
         break;
@@ -672,7 +672,7 @@ void func_801C7BC8(void) {
                 q = func_800309D0(i);
                 m = q->actor;
                 D_801C8608 = q;
-                func_8009635C(m, 8, 0);
+                actorStartMotion(m, 8, 0);
             }
         }
         break;

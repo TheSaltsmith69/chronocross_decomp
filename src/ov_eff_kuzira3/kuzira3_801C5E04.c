@@ -56,7 +56,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             q->pos.vz = 0;
             q->pos.vy = 0;
             q->pos.vx = 0;
-            func_8009635C(q, 8, 0x20);
+            actorStartMotion(q, 8, 0x20);
             t->h2C = 0;
             func_801C646C(t);
         }
@@ -172,10 +172,10 @@ void func_801C646C(Ob *t) {
     if (D_1F800010 != 0) {
         k = t->w28->actor;
         if (t->h2C != 0) {
-            func_80096888(k);
-            func_80094140(k);
-            func_80094318(k);
-            func_800961A4(k, ACTOR_HIDDEN);
+            actorUpdateMotion(k);
+            actorBoneMatrices(k);
+            actorWorldMatrices(k);
+            actorClearFlags(k, ACTOR_HIDDEN);
         }
         t->h2C++;
         if (t->h2 != 0) {

@@ -108,9 +108,9 @@ void func_801C5E9C(void) {
     D_801C7718 = 0;
     D_801C7730 = func_8003099C(0);
     D_801C772C = D_801C7730->actor;
-    func_80094140(D_801C772C);
-    func_80094318(D_801C772C);
-    func_8009789C(D_801C772C, 9, &v);
+    actorBoneMatrices(D_801C772C);
+    actorWorldMatrices(D_801C772C);
+    actorGetPointPos(D_801C772C, 9, &v);
     D_801C7744.vx = v.vx;
     D_801C7744.vy = v.vy;
     D_801C7744.vz = v.vz;
@@ -143,15 +143,15 @@ void func_801C5F4C(void) {
             D_801C7718 = 0;
         }
     }
-    func_800961A4(D_801C772C, ACTOR_HIDDEN);
+    actorClearFlags(D_801C772C, ACTOR_HIDDEN);
     D_800A1274 = D_8007ED6C;
     t = D_1F800010;
-    func_80096354(D_801C772C, (s16)(t << 6));
-    func_80096888(D_801C772C);
-    func_80096190(D_801C772C, 0x40);
+    actorSetMotionSpeed(D_801C772C, (s16)(t << 6));
+    actorUpdateMotion(D_801C772C);
+    actorSetFlags(D_801C772C, 0x40);
     func_801C6324(D_801C772C, D_8007EE0C);
-    func_800961A4(D_801C772C, 0x40);
-    func_80096190(D_801C772C, ACTOR_HIDDEN);
+    actorClearFlags(D_801C772C, 0x40);
+    actorSetFlags(D_801C772C, ACTOR_HIDDEN);
     n = D_1F800010;
     if (n != 0) {
         p = func_8003D8F4(n << 9, 1, (h = n << 1, 6));
@@ -178,7 +178,7 @@ void func_801C5F4C(void) {
 }
 
 void func_801C61E0(void) {
-    func_800961A4(D_801C772C, ACTOR_HIDDEN);
+    actorClearFlags(D_801C772C, ACTOR_HIDDEN);
 }
 
 /* Grey level for a point from its distance to the ring centre. */
@@ -214,9 +214,9 @@ void func_801C6208(SVECTOR *a, CVECTOR *c) {
 }
 
 void func_801C6324(Actor *arg0, u32 *arg1) {
-    func_80094140(arg0);
-    func_80094318(arg0);
-    func_80097918(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
+    actorBoneMatrices(arg0);
+    actorWorldMatrices(arg0);
+    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     func_800AB82C(arg0, arg1);
     func_80020E94(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
@@ -259,7 +259,7 @@ void func_801C63C0(Actor *obj, u32 *arg1) {
         if (obj->flags & 0x80) {
             D_801C774C.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {

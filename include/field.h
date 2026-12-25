@@ -657,7 +657,7 @@ typedef struct {
 extern MATRIX *D_800A1258;
 void func_80011694(void *p);   /* start a TILE */
 void func_800116B4(void *p);   /* start a LINE_F2 */
-void func_80096178(Actor *, void *);
+void actorSetDraw(Actor *, void *);
 extern void *D_800E6968;         /* messages of the menus, "mess" */
 extern s32 D_800E21EC;           /* number of the shop */
 extern s32 D_800E21F0;
@@ -692,8 +692,8 @@ void func_8004A428(s32 mono);
 void func_8008EF98(Model *, s32 *);
 void func_8008F0AC(Model *, s32 x, s32 y);
 void func_8008F378(Model *, s32 x, s32 y);
-void func_8009594C(Actor *, s32 *);
-void func_8009950C(Actor *, u32 *ot);     /* draw its weapons */
+void actorCountFaces(Actor *, s32 *);
+void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */
@@ -807,7 +807,7 @@ void func_8004A3A8(s32);         /* speed of the sounds: 2: four times, 0: norma
 void func_8004A5E4(s32 tag, s32 voices, s32 volume);
 void func_8004A6D0(s32 tag, s32 voices, s32 pan);
 void func_8004A848(s32 song, s32 volume);
-void func_80094CD8(void *);
+void actorFileToOffsets(void *);
 void initActors(void);
 
 /* field program */
@@ -1626,7 +1626,7 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window);   /* its width in dots */
 /* Of the library, but not in psyq.h: some effects declare them in another way. */
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 s32 RotTransPers(SVECTOR *v0, s32 *sxy, s32 *p, s32 *flag);
-void func_80097800(Actor *);      /* back to its own motions */
+void actorClearMoreMotions(Actor *); /* back to its own motions */
 Particle *func_80034024(ParticleGen *);      /* make a particle */
 s32 func_8001B788(s32 song);
 void func_8001B058(s32);
@@ -1636,13 +1636,13 @@ void func_80029C3C(RECT *);
 void func_8003B550(Resource *, MATRIX *);
 void func_8004A0B0();            /* remember where the song is, */
 void func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume);
-void func_800977C4(Actor *, void *motions);
-void *func_8009552C(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
+void actorSetMoreMotions(Actor *, void *motions);
+void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void func_80095A08(Actor *, s16 *size);
-void func_80095E18(void *model, s32, u16);
-void func_80095F9C(void *model, s32, u16);
+void actorFileMoveUvDown(void *model, s32, u16);
+void actorFileMoveUvUp(void *model, s32, u16);
 void func_800CED44(s32);
-void func_80095C28(Actor *, s32, s32, s32);
+void actorMakeWhiteClut(Actor *, s32, s32, s32);
 void func_8004A714(s32 tag, s32 voices, s32 frames, s32 pan);
 void func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch);
 void func_8004A87C(s32 song, s32 frames, s32 volume);

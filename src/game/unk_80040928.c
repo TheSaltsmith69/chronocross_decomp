@@ -114,7 +114,7 @@ void func_80040928(Resource *r) {
                 func_8004A26C((s32)func_80041F6C(r), 0);
                 break;
             case RES_MOTIONS:
-                forEverybody(func_80097800(c->actor))
+                forEverybody(actorClearMoreMotions(c->actor))
                 break;
             case RES_ACTOR_SCRIPTS:
                 if (D_800A32F8 == 0) {
@@ -329,7 +329,7 @@ void func_80040DD0(Resource *r) {
 
         motions = func_80041F6C(r);
         if ((r->name & 0xFFFFFF) != 0x636574) {    /* "tec" */
-            forEverybody(func_800977C4(c->actor, motions))
+            forEverybody(actorSetMoreMotions(c->actor, motions))
         } else {
             for (k = 0; k < 6; k++) {
                 if (r->name == D_8006B498[k]) {
@@ -338,7 +338,7 @@ void func_80040DD0(Resource *r) {
                             a = c->actor;
                             own = func_80041F6C(r);
                             a->motions = own;
-                            func_800977C4(a, own);
+                            actorSetMoreMotions(a, own);
                         }
                     }
                 }
@@ -398,7 +398,7 @@ void func_80040DD0(Resource *r) {
         func_8008EBEC(func_80041F6C(r));
         break;
     case RES_ACTOR_DATA:
-        func_80094C38(func_80041F6C(r));
+        actorFileToPointers(func_80041F6C(r));
         break;
     default:
         if (D_8006B494) {
@@ -475,19 +475,19 @@ void func_800413F8(Resource *r) {
                 clutY = ((digit - ('a' - 10)) & 8) << 5;
             }
         }
-        a = func_800954BC(func_80041F6C(r), D_8006B3E0);
-        func_80096270(a, &pos);
-        func_800961E4(a, 1, 0, (s16)x, (s16)clutX);
-        func_80096238(a, (s16)clutY, (s16)y);
-        func_800961A4(a, ACTOR_SHADOW);
-        func_8009635C(a, 0, 0);
-        func_80096888(a);
-        func_80094140(a);
-        func_80094318(a);
-        func_8009635C(a, 0, 1);
-        func_80096888(a);
-        func_80094140(a);
-        func_80094318(a);
+        a = actorCreate(func_80041F6C(r), D_8006B3E0);
+        actorSetPos(a, &pos);
+        actorSetTexture(a, 1, 0, (s16)x, (s16)clutX);
+        actorSetClut(a, (s16)clutY, (s16)y);
+        actorClearFlags(a, ACTOR_SHADOW);
+        actorStartMotion(a, 0, 0);
+        actorUpdateMotion(a);
+        actorBoneMatrices(a);
+        actorWorldMatrices(a);
+        actorStartMotion(a, 0, 1);
+        actorUpdateMotion(a);
+        actorBoneMatrices(a);
+        actorWorldMatrices(a);
         made = func_800420FC(RES_ACTOR, r->name, a);
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         if (r->name == NAME_ACT0) {
@@ -708,7 +708,7 @@ again:
                     func_800A8048(func_80041F6C(p));
                     break;
                 case RES_ACTOR:
-                    func_80095578(func_80041F6C(p));
+                    actorFree(func_80041F6C(p));
                     if (p->name == NAME_ACT0) {
                         D_8006B480 = 0;
                     }

@@ -216,8 +216,8 @@ void func_801C5FC0(void) {
         S5F54 *p = &D_801C801C[i];
 
         if (p->w4 != 0) {
-            func_8009789C(k, p->h1C, &a);
-            func_8009789C(k, p->h1E, &b);
+            actorGetPointPos(k, p->h1C, &a);
+            actorGetPointPos(k, p->h1E, &b);
             d.vx = (b.vx - a.vx) * p->w0 / p->w4;
             d.vy = (b.vy - a.vy) * p->w0 / p->w4;
             d.vz = (b.vz - a.vz) * p->w0 / p->w4;
@@ -264,7 +264,7 @@ void func_801C6170(void) {
     BattleChar *p = func_8003099C(0);
     Actor *q = p->actor;
     D_801C8010 = p;
-    func_800961A4(q, ACTOR_HIDDEN);
+    actorClearFlags(q, ACTOR_HIDDEN);
     func_801C6148();
     func_801C6120();
     D_801C888C = 0;
@@ -282,14 +282,14 @@ void func_801C61D0(void) {
     p = func_8003099C(0);
     q = p->actor;
     D_801C8010 = p;
-    func_800961A4(q, ACTOR_HIDDEN);
+    actorClearFlags(q, ACTOR_HIDDEN);
     D_800A1258 = 0;
     D_800A1274 = D_8007ED6C;
-    func_80096888(q);
-    func_80094140(q);
-    func_80094318(q);
+    actorUpdateMotion(q);
+    actorBoneMatrices(q);
+    actorWorldMatrices(q);
     func_801C63E0(q, D_8007EE0C);
-    func_80096190(q, ACTOR_HIDDEN);
+    actorSetFlags(q, ACTOR_HIDDEN);
     i = 5;
     do {
         i--;
@@ -303,7 +303,7 @@ void func_801C6288(void) {
     temp_v0 = func_8003099C(0);
     temp_s0 = temp_v0->actor;
     D_801C8010 = temp_v0;
-    func_8009635C(temp_s0, 1, 1);
+    actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
     func_80029C94(D_801C7F78);
 }
@@ -336,7 +336,7 @@ s32 func_801C6308(SVECTOR *a0) {
 }
 
 void func_801C63E0(Actor *arg0, u32 *arg1) {
-    func_80097918(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
+    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     func_80020E94(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
@@ -385,7 +385,7 @@ void func_801C6460(Actor *obj, u32 *arg1) {
         } else {
             D_801C8004 = 0;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {

@@ -195,9 +195,9 @@ void func_801C5F2C(Actor *obj, u32 *arg1) {
     memset(&b, 0, sizeof(b));
     c = D_801CB16C;
     memset(&d, 0, sizeof(d));
-    func_80094140(obj);
-    func_80094318(obj);
-    func_80097918(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
+    actorBoneMatrices(obj);
+    actorWorldMatrices(obj);
+    actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
     func_800AB82C(obj, arg1);
     func_80020E94(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
@@ -246,7 +246,7 @@ void func_801C6070(Actor *obj, u32 *arg1) {
         if (obj->flags & 0x80) {
             D_801CB244.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
@@ -901,7 +901,7 @@ void func_801C8CE8(Actor *obj, s32 arg1) {
         if (obj->flags & 0x80) {
             D_801CB244.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
@@ -1339,8 +1339,8 @@ void func_801CAEA8(void) {
     e = func_80041F0C(0x14, 0x30746361);
     if (e != 0) {
         k = func_80041F6C(e);
-        func_800961E4(k, 1, 0, 0x1C0, 0x100);
-        func_80096238(k, 0x100, 0xE2);
+        actorSetTexture(k, 1, 0, 0x1C0, 0x100);
+        actorSetClut(k, 0x100, 0xE2);
         scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
@@ -1353,7 +1353,7 @@ void func_801CAEA8(void) {
     }
     D_801CB370 = func_8003099C(-1);
     D_801CB36C = D_801CB370->actor;
-    func_80096190(D_801CB36C, ACTOR_HIDDEN);
+    actorSetFlags(D_801CB36C, ACTOR_HIDDEN);
 }
 
 void func_801CAFCC(void) {
@@ -1366,18 +1366,18 @@ void func_801CAFCC(void) {
         D_801CB230 += D_1F800010;
         if (D_801CB230 > D_801CB234) {
             D_801CB22C = 0;
-            func_800961A4(D_801CB36C, ACTOR_HIDDEN);
+            actorClearFlags(D_801CB36C, ACTOR_HIDDEN);
         } else {
             func_801C5F08(1, 1);
             func_801C5F08(0, 0);
-            func_80096190(D_801CB36C, ACTOR_HIDDEN);
+            actorSetFlags(D_801CB36C, ACTOR_HIDDEN);
             D_800A1274 = D_8007ED6C;
-            func_80096888(D_801CB36C);
+            actorUpdateMotion(D_801CB36C);
             D_800A1258 = 0;
             func_801C5F20(0);
             func_801C5F2C(D_801CB36C, D_8007EE0C);
             func_801C5F20(-D_801CB218);
-            func_80096190(D_801CB36C, ACTOR_HIDDEN);
+            actorSetFlags(D_801CB36C, ACTOR_HIDDEN);
         }
     }
 }

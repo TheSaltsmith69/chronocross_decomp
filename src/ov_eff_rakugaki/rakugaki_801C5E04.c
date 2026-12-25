@@ -157,9 +157,9 @@ void func_801C5FB8(EffectMsg *a0) {
     p = func_800309D0(0);
     q = p->actor;
     D_801C7BFC = p;
-    func_80094140(q);
-    func_80094318(q);
-    func_8009789C(q, 0xE, (VECTOR *)v);
+    actorBoneMatrices(q);
+    actorWorldMatrices(q);
+    actorGetPointPos(q, 0xE, (VECTOR *)v);
     D_801C7C34 = v[1];
     D_801C7C38 = (-v[1] << 12) / D_801C7C30;
 }
@@ -173,9 +173,9 @@ void func_801C6058(void) {
     p = func_800309D0(0);
     D_801C7BFC = p;
     D_801C7BF8 = p->actor;
-    func_80094140(D_801C7BF8);
-    func_80094318(D_801C7BF8);
-    func_8009789C(D_801C7BF8, 9, (VECTOR *)v);
+    actorBoneMatrices(D_801C7BF8);
+    actorWorldMatrices(D_801C7BF8);
+    actorGetPointPos(D_801C7BF8, 9, (VECTOR *)v);
     s = D_801C7BF8;
     D_801C7C10.vx = s->pos.vx >> 12;
     D_801C7C10.vy = s->pos.vy >> 12;
@@ -195,25 +195,25 @@ void func_801C61B0(void) {
     s32 i;
 
     D_801C7BF0 += D_1F800010;
-    func_800961A4(D_801C7BF8, ACTOR_HIDDEN);
+    actorClearFlags(D_801C7BF8, ACTOR_HIDDEN);
     D_800A1274 = D_8007ED6C;
-    func_80096354(D_801C7BF8, 0);
-    func_80096888(D_801C7BF8);
+    actorSetMotionSpeed(D_801C7BF8, 0);
+    actorUpdateMotion(D_801C7BF8);
     D_800A1258 = 0;
     switch (D_801C7BE4) {
     case 0x181:
         D_801C7BE8 += D_1F800010;
         D_801C7C0C = D_801C7C34 + (D_801C7C38 * D_801C7BE8 >> 12);
-        func_80096190(D_801C7BF8, 0x40);
+        actorSetFlags(D_801C7BF8, 0x40);
         func_801C6774(D_801C7BF8, D_8007EE0C);
-        func_800961A4(D_801C7BF8, 0x40);
-        func_80096190(D_801C7BF8, ACTOR_HIDDEN);
+        actorClearFlags(D_801C7BF8, 0x40);
+        actorSetFlags(D_801C7BF8, ACTOR_HIDDEN);
         break;
     case 0x180:
         D_801C7BE8 += D_1F800010;
         if (D_801C7C30 < D_801C7BE8) {
             D_801C7BE4 = 0;
-            func_800961A4(D_801C7BF8, ACTOR_HIDDEN);
+            actorClearFlags(D_801C7BF8, ACTOR_HIDDEN);
         }
         for (i = 0; i < D_1F800010; i++) {
             if (D_801C7BEC < 0x100) {
@@ -221,16 +221,16 @@ void func_801C61B0(void) {
                 D_801C7BEC++;
             }
         }
-        func_80096190(D_801C7BF8, 0x20);
+        actorSetFlags(D_801C7BF8, 0x20);
         func_801C6774(D_801C7BF8, D_8007EE0C);
-        func_800961A4(D_801C7BF8, 0x20);
-        func_80096190(D_801C7BF8, ACTOR_HIDDEN);
+        actorClearFlags(D_801C7BF8, 0x20);
+        actorSetFlags(D_801C7BF8, ACTOR_HIDDEN);
         break;
     }
 }
 
 void func_801C63E4(void) {
-    func_800961A4(D_801C7BF8, ACTOR_HIDDEN);
+    actorClearFlags(D_801C7BF8, ACTOR_HIDDEN);
     func_80029C94(D_801C7B8C);
 }
 
@@ -329,9 +329,9 @@ void func_801C64F8(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
 void func_801C6774(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s1;
 
-    func_80094140(arg0);
-    func_80094318(arg0);
-    func_80097918(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
+    actorBoneMatrices(arg0);
+    actorWorldMatrices(arg0);
+    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     func_800AB82C(arg0, arg1);
     temp_s1 = D_800A123C;
     func_80020E94(arg0, temp_s1, D_800A1240);
@@ -383,7 +383,7 @@ void func_801C688C(Actor *obj, u32 *arg1) {
         if (obj->flags & 0x80) {
             D_801C7E48.cd |= 0x80;
         }
-        func_8009583C(obj, i, &p);
+        actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {

@@ -295,13 +295,13 @@ void func_8003E444(void) {
             D_8006AF30 = 0;
         }
         pushStack(FAST_STACK);
-        func_80098694(D_800A125C + 0x14, 1);
+        allocVertexBuffer(D_800A125C + 0x14, 1);
         func_8003EC44();
         func_8002BE64();
         func_800369FC();
         ReadGeomOffset(&D_8007EE60, &D_8007EE64);
         func_8003EE10();
-        func_80098720();
+        freeVertexBuffer();
         if (D_8006B454 != 0) {
             func_8003DD74();
             func_8003E074();
@@ -370,29 +370,29 @@ void func_8003EC44(void) {
     updateActors();
     while ((c = func_80030934(i++)) != 0) {
         if (inUse(c)) {
-            func_80096888(c->actor);
+            actorUpdateMotion(c->actor);
         }
     }
     i = 0;
     while ((c = func_80030934(i++)) != 0) {
         if (inUse(c)) {
-            func_80094140(c->actor);
+            actorBoneMatrices(c->actor);
         }
     }
     i = 0;
     while ((c = func_80030934(i++)) != 0) {
         if (inUse(c)) {
-            func_80094318(c->actor);
+            actorWorldMatrices(c->actor);
         }
     }
     a = D_8006B480;
     if (a != 0) {
         scriptRun(a);
-        func_80096354(D_8006B480, D_1F800010 * D_8006B480->h2A);
+        actorSetMotionSpeed(D_8006B480, D_1F800010 * D_8006B480->h2A);
         if (!(a->flags & 1)) {
-            func_80096888(D_8006B480);
-            func_80094140(D_8006B480);
-            func_80094318(D_8006B480);
+            actorUpdateMotion(D_8006B480);
+            actorBoneMatrices(D_8006B480);
+            actorWorldMatrices(D_8006B480);
             func_800B42B8(D_8006B480);
         }
     }
@@ -482,14 +482,14 @@ void func_8003EE10(void) {
     next:;
     }
     for (i = 0; i != count; i++) {
-        func_8009950C(list[i], D_8007EE0C);
+        actorDrawWeapons(list[i], D_8007EE0C);
     }
     for (i = 0; i != count; i++) {
         a = list[i];
-        func_80094118(a, D_8007EE0C);
+        actorDraw(a, D_8007EE0C);
     }
     if (D_8006B480 != 0) {
-        func_80094118(D_8006B480, D_8007EE0C);
+        actorDraw(D_8006B480, D_8007EE0C);
     }
 }
 

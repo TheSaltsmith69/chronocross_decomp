@@ -29,7 +29,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             t->to = 0x200;
             k = ac->actor;
             k->flags &= 0xFDFF;
-            func_8009635C(k, 8, 0x20);
+            actorStartMotion(k, 8, 0x20);
             func_801C6090(t);
         }
         break;

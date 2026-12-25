@@ -178,9 +178,9 @@ void func_801C5ECC(EffectMsg *eff) {
     p = func_8003099C(0);
     cam = p->actor;
     D_801C7B68 = p;
-    func_80094140(cam);
-    func_80094318(cam);
-    func_8009789C(cam, D_801C7B8C[slot].f0, (VECTOR *)&m);
+    actorBoneMatrices(cam);
+    actorWorldMatrices(cam);
+    actorGetPointPos(cam, D_801C7B8C[slot].f0, (VECTOR *)&m);
     for (i = 0; i < D_801CCAEC[slot]; i++) {
         Part *pt = &D_801C7B8C[slot * 6 + i];
         pt->f4 = 0;
@@ -495,15 +495,15 @@ void func_801C6DA4(s32 slot) {
     s32 dist;
     s32 i;
 
-    func_80094140((Actor *)D_801C7B4C[slot]);
-    func_80094318((Actor *)D_801C7B4C[slot]);
-    func_8009789C((Actor *)D_801C7B4C[slot], 16, &v);
+    actorBoneMatrices((Actor *)D_801C7B4C[slot]);
+    actorWorldMatrices((Actor *)D_801C7B4C[slot]);
+    actorGetPointPos((Actor *)D_801C7B4C[slot], 16, &v);
     to.vx = v.vx;
     to.vy = v.vy;
     to.vz = v.vz;
-    func_80094140(D_801C7B3C);
-    func_80094318(D_801C7B3C);
-    func_8009789C(D_801C7B3C, 7, &v);
+    actorBoneMatrices(D_801C7B3C);
+    actorWorldMatrices(D_801C7B3C);
+    actorGetPointPos(D_801C7B3C, 7, &v);
     from.vx = v.vx;
     from.vy = v.vy;
     from.vz = v.vz;
@@ -551,9 +551,9 @@ s32 func_801C702C(s32 a) {
         r = 0;
     } else {
         r = 1;
-        func_80094140((Actor *)D_801C7B4C[a]);
-        func_80094318((Actor *)D_801C7B4C[a]);
-        func_8009789C((Actor *)D_801C7B4C[a], 0x10, &q);
+        actorBoneMatrices((Actor *)D_801C7B4C[a]);
+        actorWorldMatrices((Actor *)D_801C7B4C[a]);
+        actorGetPointPos((Actor *)D_801C7B4C[a], 0x10, &q);
         v.vx = q.vx;
         v.vy = q.vy;
         v.vz = q.vz;
@@ -578,9 +578,9 @@ void func_801C7280(void) {
             if (D_801C7B8C[k].f8 < D_801C7B8C[k].f4) {
                 D_801CCAEC[i] = 0;
             }
-            func_80094140(D_801C7B3C);
-            func_80094318(D_801C7B3C);
-            func_8009789C(D_801C7B3C, D_801C7B8C[k].f0, &v);
+            actorBoneMatrices(D_801C7B3C);
+            actorWorldMatrices(D_801C7B3C);
+            actorGetPointPos(D_801C7B3C, D_801C7B8C[k].f0, &v);
             p.vx = v.vx;
             p.vy = v.vy;
             p.vz = v.vz;

@@ -450,7 +450,7 @@ void func_801C7188(void) {
         q = func_800309D0(0);
         D_801C8628 = q;
         if (q != 0) {
-            func_80097854(q->actor, 0, &a, &m);
+            actorGetPoint(q->actor, 0, &a, &m);
             D_801C86B0.vx = m->t[0] - 0x200;
             D_801C86B0.vy = m->t[1] - 0x400;
             D_801C86B0.vz = m->t[2] + 0x200;

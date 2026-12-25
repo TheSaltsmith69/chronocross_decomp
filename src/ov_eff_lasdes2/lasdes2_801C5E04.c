@@ -235,9 +235,9 @@ void func_80032EB4(SVECTOR *, SVECTOR *, s32);
 VECTOR *func_80034024(s32);
 void func_8003C354(u32 *, s32, u32 *);
 void func_8003CCF8(u32 *, u8 *);
-void func_80096178(s32, s32 *);
-void func_80096180(s32);
-void func_8009950C(Actor *, s32);
+void actorSetDraw(s32, s32 *);
+void actorResetDraw(s32);
+void actorDrawWeapons(Actor *, s32);
 void scriptRun(Actor *);
 void updateActors(void);
 void func_800B42B8(Actor *);
@@ -269,10 +269,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
 
     switch (mode) {
     case 0x10E:
-        func_80096178((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)), D_800B61EC);
+        actorSetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)), D_800B61EC);
         break;
     case 0x10F:
-        func_80096180((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)));
+        actorResetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)));
         break;
     case 0x10D:
         func_801C6580(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
@@ -304,10 +304,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             break;
         }
     case 0x108:
-        func_800962E0(func_800309D0(0)->actor, a->u.h8, 1);
+        actorClearMeshFlags(func_800309D0(0)->actor, a->u.h8, 1);
         break;
     case 0x107:
-        func_800962C4(func_800309D0(0)->actor, a->u.h8, 1);
+        actorSetMeshFlags(func_800309D0(0)->actor, a->u.h8, 1);
         break;
     case 0x106: {
             S6898 *t = func_8003C630(4, func_801C6920);
@@ -388,7 +388,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
                 Actor *q = o->actor;
                 q->loop = a->u.h[2];
                 q->h2A = a->u.h[3] + 0x40;
-                func_8009635C(o->actor, a->u.h8, 0x20);
+                actorStartMotion(o->actor, a->u.h8, 0x20);
             }
             break;
         }
@@ -557,9 +557,9 @@ void func_801C69C0(Tk2 *t) {
         func_80033F20(t);
     } else {
         n = t->h4 * t->h0 / t->h2;
-        func_80096888(k);
-        func_80094140(k);
-        func_80094318(k);
+        actorUpdateMotion(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
         func_801C8708(k, n + t->h6, t->h6, t->h8, t->hA, t->h10, t->h12, t->h14);
     }
     if (D_801CA6AC != 0) {
@@ -610,29 +610,29 @@ void func_801C6C30(void) {
     i = 0;
     while ((ac = func_80030934(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
-            func_80096888(ac->actor);
+            actorUpdateMotion(ac->actor);
         }
     }
     i = 0;
     while ((ac = func_80030934(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
-            func_80094140(ac->actor);
+            actorBoneMatrices(ac->actor);
         }
     }
     i = 0;
     while ((ac = func_80030934(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
-            func_80094318(ac->actor);
+            actorWorldMatrices(ac->actor);
         }
     }
     k = D_8006B480;
     if (k != 0) {
         scriptRun(k);
-        func_80096354(D_8006B480, (u16)D_1F800010 * (u16)D_8006B480->h2A);
+        actorSetMotionSpeed(D_8006B480, (u16)D_1F800010 * (u16)D_8006B480->h2A);
         if (!(k->flags & 1)) {
-            func_80096888(D_8006B480);
-            func_80094140(D_8006B480);
-            func_80094318(D_8006B480);
+            actorUpdateMotion(D_8006B480);
+            actorBoneMatrices(D_8006B480);
+            actorWorldMatrices(D_8006B480);
             func_800B42B8(D_8006B480);
         }
     }
@@ -737,16 +737,16 @@ void func_801C6DF8(void) {
     next:;
     }
     for (i = 0; i != cnt; i++) {
-        func_8009950C(list[i], (s32)D_8007EE0C);
+        actorDrawWeapons(list[i], (s32)D_8007EE0C);
     }
     for (i = 0; i != cnt; i++) {
         o = list[i];
         o->flags &= 0xFFFE;
-        func_80094118(o, D_8007EE0C);
+        actorDraw(o, D_8007EE0C);
         o->flags |= 1;
     }
     if (D_8006B480 != 0) {
-        func_80094118(D_8006B480, D_8007EE0C);
+        actorDraw(D_8006B480, D_8007EE0C);
     }
 }
 
@@ -1238,7 +1238,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
 
     pts = func_8003D8F4(D_800A125C * 8, 1, 1);
     o->flags |= 1;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     d.vx = o->pos.vx >> 12;
     d.vy = o->pos.vy >> 12;
     d.vz = o->pos.vz >> 12;
@@ -1262,7 +1262,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             tp = o->tpage;
             tp |= (o->colors[i].cd & 0xC) << 3;
             cl = o->clut;
-            func_8009583C(o, i, &hdr);
+            actorMeshPrims(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

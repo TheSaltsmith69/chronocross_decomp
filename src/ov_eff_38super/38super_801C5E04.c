@@ -69,7 +69,7 @@ void func_801C5F04(Actor *arg0)
   s16 *var_s0;
   SVECTOR *var_s1;
   s32 var_s2;
-  func_80095928(arg0, (s32 *)(s32) (&sp10));
+  actorCountVerts(arg0, (s32 *)(s32) (&sp10));
   var_s1 = D_800A123C;
   var_s2 = 0;
   if (sp10 != 0)
@@ -96,7 +96,7 @@ void func_801C5F9C(Actor *k, u32 *ot) {
     D_800A1270 = D_800A126C = D_800A123C;
     D_800A122C = D_800A1224 = D_800A1240;
     if (!(k->flags & 1)) {
-        func_8009789C(k, 9, &v);
+        actorGetPointPos(k, 9, &v);
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
@@ -104,21 +104,21 @@ void func_801C5F9C(Actor *k, u32 *ot) {
         if (k->flags & 0x160) {
             func_80020E94(k, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C(k->model);
+            n = actorFileCountMeshes(k->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= ((u8 *)k)[i * 4 + 0x37];
             }
             if (f & 0x60) {
                 func_80020E94(k, D_800A1270, D_800A122C);
             } else {
-                func_80098BFC(k, &D_800A1270);
+                actorTransformVerts(k, &D_800A1270);
             }
         }
-        func_80097918(k, (SVECTOR *)((u8 *)k + 0x1E4), (SVECTOR *)((u8 *)k + 0x1EC));
+        actorGetBox(k, (SVECTOR *)((u8 *)k + 0x1E4), (SVECTOR *)((u8 *)k + 0x1EC));
         func_801C5F04(k);
         SetRotMatrix(D_800A1274);
         SetTransMatrix(D_800A1274);
-        func_8009CDDC(k, ot);
+        actorDrawMeshes(k, ot);
         if (k->flags & 0x200) {
             func_800AB82C(k, ot);
         }
@@ -138,11 +138,11 @@ void func_801C6134(Tk2 *t) {
     if (t->h0 == 0) {
         lo = 0x7FFF;
         hi = 0;
-        func_80094140(k);
-        func_80094318(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
         D_800A1270 = D_800A126C = D_800A123C;
         D_800A122C = D_800A1224 = D_800A1240;
-        func_80095928(k, &n);
+        actorCountVerts(k, &n);
         p = D_800A123C;
         for (i = 0; i != n; i++, p++) {
             a.vx = p->vx - D_801C66DC.x;
@@ -165,12 +165,12 @@ void func_801C6134(Tk2 *t) {
         func_80033F20(t);
         return;
     }
-    func_80096888(k);
-    func_80094140(k);
-    func_80094318(k);
+    actorUpdateMotion(k);
+    actorBoneMatrices(k);
+    actorWorldMatrices(k);
     D_800A1270 = D_800A126C = D_800A123C;
     D_800A122C = D_800A1224 = D_800A1240;
-    func_8009789C(k, 9, &v);
+    actorGetPointPos(k, 9, &v);
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
@@ -178,19 +178,19 @@ void func_801C6134(Tk2 *t) {
     if (k->flags & 0x160) {
         func_80020E94(k, D_800A1270, D_800A122C);
     } else {
-        cnt = func_8009580C(k->model);
+        cnt = actorFileCountMeshes(k->model);
         for (f = 0, m = 0; m < cnt; m++) {
             f |= ((u8 *)k)[m * 4 + 0x37];
         }
         if (f & 0x60) {
             func_80020E94(k, D_800A1270, D_800A122C);
         } else {
-            func_80098BFC(k, &D_800A1270);
+            actorTransformVerts(k, &D_800A1270);
         }
     }
-    func_80097918(k, &k->min, &k->max);
+    actorGetBox(k, &k->min, &k->max);
     thr = t->wC + (t->w8 - t->wC) * t->h0 / t->h2;
-    func_80095928(k, &n2);
+    actorCountVerts(k, &n2);
     p2 = D_800A123C;
     for (j = 0; j != n2; j++, p2++) {
         a2.vx = p2->vx - D_801C66DC.x;

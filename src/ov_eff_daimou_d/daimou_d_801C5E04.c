@@ -88,7 +88,7 @@ void func_801C5FE8(void) {
     BattleChar *p = func_8003099C(0);
     Actor *q = p->actor;
     D_801C68B4 = p;
-    func_800961A4(q, ACTOR_HIDDEN);
+    actorClearFlags(q, ACTOR_HIDDEN);
     func_80029C68(D_801C686C);
     func_8002E5B8();
 }
@@ -105,29 +105,29 @@ void func_801C6030(void) {
         D_801C68A4 += D_1F800010;
         if (D_801C68A4 > D_801C68A8) {
             D_801C68A0 = 0;
-            func_800961A4(k, ACTOR_TRANSLUCENT);
+            actorClearFlags(k, ACTOR_TRANSLUCENT);
             k->pos.vy = 0;
         } else {
             k->pos.vy += D_801C6ACC * D_1F800010 << 12;
-            func_800961A4(k, ACTOR_HIDDEN);
+            actorClearFlags(k, ACTOR_HIDDEN);
             D_800A1258 = 0;
             D_800A1274 = D_8007ED6C;
-            func_80096888(k);
-            func_80094140(k);
-            func_80094318(k);
-            func_80096190(k, ACTOR_TRANSLUCENT);
+            actorUpdateMotion(k);
+            actorBoneMatrices(k);
+            actorWorldMatrices(k);
+            actorSetFlags(k, ACTOR_TRANSLUCENT);
             if (D_801C6AD4 == 0) {
-                func_800961C8(k, 1);
+                actorSetBlend(k, 1);
             }
             func_801C67D0(k, D_8007EE0C);
             if (D_801C6AD4 == 0) {
-                func_800961C8(k, 2);
+                actorSetBlend(k, 2);
                 t = k->clut;
                 k->clut = 0x3B10;
                 func_801C67D0(k, D_8007EE0C);
                 k->clut = t;
             }
-            func_80096190(k, ACTOR_HIDDEN);
+            actorSetFlags(k, ACTOR_HIDDEN);
         }
     }
 }
@@ -139,7 +139,7 @@ void func_801C61B0(void) {
     temp_v0 = func_8003099C(0);
     temp_s0 = temp_v0->actor;
     D_801C68B4 = temp_v0;
-    func_8009635C(temp_s0, 1, 1);
+    actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
     func_80029C94(D_801C686C);
 }
@@ -285,9 +285,9 @@ void func_801C67A4(s32 arg0, u8 *arg1, u8 *arg2) {
 }
 
 void func_801C67D0(Actor *arg0, u32 *arg1) {
-    func_80097918(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
+    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     func_801C6288(arg0, D_800A123C, (CVECTOR *)D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_8009CDDC(arg0, arg1);
+    actorDrawMeshes(arg0, arg1);
 }

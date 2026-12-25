@@ -1753,7 +1753,7 @@ void func_800AA7BC(void) {
                 o->flags &= ~0x200;
             }
             if (o->other != 0) {
-                func_800957BC(o);
+                actorFreeShadowCopy(o);
             }
             if (!(c->w14 & 1)) {
                 scriptStart(o, 1, 0);

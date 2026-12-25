@@ -83,7 +83,7 @@ void func_800306AC(s32 x, s32 y);
 void func_8003073C(s32, s32, s32, s32, s32, s32);
 void func_800307CC(s32);
 void func_8008EFA4(void *weapon, s32 *size);
-void func_8009594C(Actor *, s32 *n); /* adds up how much there is to draw */
+void actorCountFaces(Actor *, s32 *n); /* adds up how much there is to draw */
 void initActors(void);
 
 /* battle program */
@@ -578,21 +578,21 @@ void func_801EEE64(u8 n, u8 who) {
         D_800723C4 = s->actor;
         break;
     }
-    func_80094C38(s->model);
-    held = func_8009552C(s->model, s->actor, s->w18);
-    func_800961E4(s->actor, 1, 0, n * 64 + 640, 0);
-    func_80098864(s->actor);
-    func_80096238(s->actor, 0, n * 2 + 240);
-    func_80096120(s->actor);
+    actorFileToPointers(s->model);
+    held = actorCreateAt(s->model, s->actor, s->w18);
+    actorSetTexture(s->actor, 1, 0, n * 64 + 640, 0);
+    actorSaveOpenEyes(s->actor);
+    actorSetClut(s->actor, 0, n * 2 + 240);
+    actorMoveUvDown(s->actor);
     func_801EE120();
     func_801EE0E4();
     if (p->c.h20 != 0) {
         if (D_800DB078[n].items[0].kind == 5) {
             s->actor->flags |= 0x1000;
         }
-        func_80099100(s->actor, s->weapon, 0);
-        func_80099100(s->actor, s->weapon, 1);
-        func_80099118(s->actor, held, s->w18);
+        actorSetWeapon(s->actor, s->weapon, 0);
+        actorSetWeapon(s->actor, s->weapon, 1);
+        actorMakeWeaponsAt(s->actor, held, s->w18);
         func_8008F378(held, n * 16 + 384, 511);
         held->uvAdd = n * 85 * 256;
         func_8008F554(held);
@@ -621,13 +621,13 @@ void func_801EEE64(u8 n, u8 who) {
         D_800DDD38[n].w14 |= 0x80000000;   /* few HP */
     }
     charBits(n).f10 = D_801F4EB5;
-    func_8009635C(s->actor, 1, 0);
-    func_80096888(s->actor);
+    actorStartMotion(s->actor, 1, 0);
+    actorUpdateMotion(s->actor);
     scriptStart(s->actor, 8, 0);
-    func_80094140(s->actor);
-    func_80094318(s->actor);
-    func_80097918(s->actor, &s->actor->min, &s->actor->max);
-    func_8009630C(s->actor);
+    actorBoneMatrices(s->actor);
+    actorWorldMatrices(s->actor);
+    actorGetBox(s->actor, &s->actor->min, &s->actor->max);
+    actorUpdateMatrices(s->actor);
     func_800324F0(s->actor, 11, &D_800DB078[n].s.vC, &m1);
     if (!(D_8006EB5D & 1)) {
         D_800DDD38[n].w14 |= 0x1000;
@@ -919,7 +919,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             func_801EE0A0();
             func_8003D504(weapon);
         }
-        func_80094C38(s->model);
+        actorFileToPointers(s->model);
         v = s->model;
         v = (u8 *)v + size;
         D_800DAC30[slot + 1] = v;
@@ -938,7 +938,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         D_801F4E78 = 0;
     }
     func_8003DB78(D_80355D24);
-    s->actor = func_800954BC(s->model, 0);
+    s->actor = actorCreate(s->model, 0);
     switch (n) {
     case 3:
         D_800723CC = s->actor;
@@ -959,10 +959,10 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         D_800723F0 = s->actor;
         break;
     }
-    func_8009594C(s->actor, &out);
+    actorCountFaces(s->actor, &out);
     *total += out;
     if (*total > 3000) {
-        func_80095578(s->actor);
+        actorFree(s->actor);
         ret = 0;
     }
     if (ret) {
@@ -970,16 +970,16 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             func_801EED70(n);
         }
         func_801EE0E4();
-        func_800961E4(s->actor, 1, 0, D_800DDAB0[slot * 2].x, D_800DDAB0[slot * 2].y);
+        actorSetTexture(s->actor, 1, 0, D_800DDAB0[slot * 2].x, D_800DDAB0[slot * 2].y);
         /* FAKE: D_800DDAB0[slot * 2 + 1] */
-        func_80096238(s->actor, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->x, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->y);
+        actorSetClut(s->actor, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->x, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->y);
         if (load) {
-            func_80096120(s->actor);
+            actorMoveUvDown(s->actor);
         }
         if (p->c.h20 != 0 && p->c.b2F != 0) {
-            func_80099100(s->actor, D_800DA6E8, 0);
-            func_80099100(s->actor, D_800DA6E8, 1);
-            func_80099118(s->actor, (Model *)D_800DAC30[slot + 1], base);
+            actorSetWeapon(s->actor, D_800DA6E8, 0);
+            actorSetWeapon(s->actor, D_800DA6E8, 1);
+            actorMakeWeaponsAt(s->actor, (Model *)D_800DAC30[slot + 1], base);
             if (load) {
                 func_8008F378((Model *)D_800DAC30[slot + 1], 0, slot * 2 + 247);
                 ((Model *)D_800DAC30[slot + 1])->uvAdd = slot * 85 * 256 + 128;
@@ -1014,15 +1014,15 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         func_801EE0E4();
         func_801EEC54(n);
         charBits(n).f10 = D_801F4EB5;
-        func_8009635C(s->actor, 1, 0);
-        func_80096888(s->actor);
+        actorStartMotion(s->actor, 1, 0);
+        actorUpdateMotion(s->actor);
         if (s->h5C == 0) {
             scriptStart(s->actor, 8, 0);
         }
-        func_80094140(s->actor);
-        func_80094318(s->actor);
-        func_80097918(s->actor, &s->actor->min, &s->actor->max);
-        func_8009630C(s->actor);
+        actorBoneMatrices(s->actor);
+        actorWorldMatrices(s->actor);
+        actorGetBox(s->actor, &s->actor->min, &s->actor->max);
+        actorUpdateMatrices(s->actor);
         func_800324F0(s->actor, 11, &D_800DB078[n].s.vC, &m1);
         D_800DDD38[n].h18 |= 0x8000;
         D_800DDD38[n].w14 &= ~0x1000;

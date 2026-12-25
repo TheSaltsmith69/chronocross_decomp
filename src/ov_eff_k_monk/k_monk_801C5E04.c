@@ -14,35 +14,35 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
     case 0x100: {
         Actor *m = func_800309D0(0)->actor;
 
-        func_800962C4(m, 2, 1);
-        func_800962C4(m, 3, 1);
-        func_800962C4(m, 4, 1);
-        func_800962C4(m, 5, 1);
-        func_800962E0(m, 0, 1);
-        func_800962E0(m, 1, 1);
-        func_800962E0(m, 6, 1);
-        func_800962E0(m, 7, 1);
-        func_80096190(m, ACTOR_SHADOW);
+        actorSetMeshFlags(m, 2, 1);
+        actorSetMeshFlags(m, 3, 1);
+        actorSetMeshFlags(m, 4, 1);
+        actorSetMeshFlags(m, 5, 1);
+        actorClearMeshFlags(m, 0, 1);
+        actorClearMeshFlags(m, 1, 1);
+        actorClearMeshFlags(m, 6, 1);
+        actorClearMeshFlags(m, 7, 1);
+        actorSetFlags(m, ACTOR_SHADOW);
         break;
     }
     case 0x101: {
         Actor *m = func_800309D0(0)->actor;
 
-        func_8009635C(m, e->h[4], e->h[2]);
+        actorStartMotion(m, e->h[4], e->h[2]);
         m->loop = 1;
         break;
     }
     case 0x102: {
         Actor *m = func_800309D0(0)->actor;
 
-        func_800962C4(m, 2, 1);
-        func_800962C4(m, 3, 1);
-        func_800962C4(m, 4, 1);
-        func_800962C4(m, 5, 1);
-        func_800962C4(m, 0, 1);
-        func_800962C4(m, 1, 1);
-        func_800962C4(m, 6, 1);
-        func_800962C4(m, 7, 1);
+        actorSetMeshFlags(m, 2, 1);
+        actorSetMeshFlags(m, 3, 1);
+        actorSetMeshFlags(m, 4, 1);
+        actorSetMeshFlags(m, 5, 1);
+        actorSetMeshFlags(m, 0, 1);
+        actorSetMeshFlags(m, 1, 1);
+        actorSetMeshFlags(m, 6, 1);
+        actorSetMeshFlags(m, 7, 1);
         break;
     }
     case 0:

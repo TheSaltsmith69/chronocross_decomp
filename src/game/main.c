@@ -2037,8 +2037,8 @@ void func_800204C0(Actor *actor, u32 *ot) {
     s32 t, u;
 
     D_800641A0 = (D_800641A0 + 0x32) & 0xFFF;
-    func_80094140(actor);
-    func_80094318(actor);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
     t = VSync(1);
     func_80020E94(actor, D_800A123C, D_800A1240);
     t = VSync(1) - t;
@@ -2168,7 +2168,7 @@ void func_80020D30(Actor *actor, u32 *ot) {
         actor->colors[i].b = 0x80;
         actor->colors[i].cd = (actor->colors[i].cd & 0x10) | 4;
         D_800A1244 = actor->colors[i];
-        func_8009583C(actor, i, &p);
+        actorMeshPrims(actor, i, &p);
         m = *(s32 *)p;
         p = (PrimList *)((s32 *)p + 1);
         for (j = 0; j < m; j++) {

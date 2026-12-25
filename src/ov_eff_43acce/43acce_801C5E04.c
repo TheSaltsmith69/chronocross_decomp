@@ -64,7 +64,7 @@ void func_801C5F10(EffectMsg *a0) {
     p = func_800309D0(0);
     q = p->actor;
     D_801C6684 = p;
-    func_8009635C(q, 7, 0x1E);
+    actorStartMotion(q, 7, 0x1E);
     a.vx = q->pos.vx;
     a.vy = q->pos.vy;
     a.vz = q->pos.vz;
@@ -83,7 +83,7 @@ void func_801C5FB0(EffectMsg *a0) {
     q = p->actor;
     D_801C6684 = p;
     q->pos.vy = 0xFC471000;
-    func_8009635C(q, 8, 1);
+    actorStartMotion(q, 8, 1);
 }
 
 void func_801C6010(EffectMsg *arg0) {

@@ -220,7 +220,7 @@ void func_801C5EF8(EffectMsg *a) {
 
         i++;
         D_801C8E9C = p;
-        func_8009635C(m, 5, 0x1E);
+        actorStartMotion(m, 5, 0x1E);
     }
 }
 
@@ -312,7 +312,7 @@ void func_801C61D0(void) {
     i = 0;
     while ((D_801C8E9C = func_800309D0(i)) != 0) {
         D_801C8E9C = func_800309D0(i);
-        func_80096190(D_801C8E9C->actor, ACTOR_HIDDEN);
+        actorSetFlags(D_801C8E9C->actor, ACTOR_HIDDEN);
         i++;
     }
     func_80029C68(D_801C8DCC);
@@ -345,14 +345,14 @@ void func_801C6370(void) {
                 break;
             }
         o = *(s32 *)o;
-        func_800961A4((Actor *)o, ACTOR_HIDDEN);
+        actorClearFlags((Actor *)o, ACTOR_HIDDEN);
             i++;
         D_800A1274 = D_8007ED6C;
-        func_80096354((Actor *)o, (D_1F800010 << 22) >> 16);
-        func_80096888((Actor *)o);
+        actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
+        actorUpdateMotion((Actor *)o);
         D_800A1258 = 0;
         func_801C6F74((Actor *)o, D_8007EE0C);
-        func_80096190((Actor *)o, ACTOR_HIDDEN);
+        actorSetFlags((Actor *)o, ACTOR_HIDDEN);
         }
     } else {
         i = 0;
@@ -364,13 +364,13 @@ void func_801C6370(void) {
             }
             if (!(((BattleChar *)o)->h18 & 0x8000) && !((((BattleChar *)o)->w14 >> 8) & 1)) {
         o = *(s32 *)o;
-        func_800961A4((Actor *)o, ACTOR_HIDDEN);
+        actorClearFlags((Actor *)o, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
-        func_80096354((Actor *)o, (D_1F800010 << 22) >> 16);
-        func_80096888((Actor *)o);
+        actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
+        actorUpdateMotion((Actor *)o);
         D_800A1258 = 0;
         func_801C6F74((Actor *)o, D_8007EE0C);
-        func_80096190((Actor *)o, ACTOR_HIDDEN);
+        actorSetFlags((Actor *)o, ACTOR_HIDDEN);
             }
             i++;
         }
@@ -386,7 +386,7 @@ void func_801C65B8(void) {
     D_801C8EA4->h12 = 0;
     while ((p = (S65B8 *)(D_801C8E9C = func_80030934(i))) != 0) {
         if (p->b == 0) {
-            func_800961A4(p->x0, ACTOR_HIDDEN);
+            actorClearFlags(p->x0, ACTOR_HIDDEN);
         }
         i++;
     }
@@ -556,13 +556,13 @@ void func_801C6F74(Actor *arg0, u32 *arg1) {
 
     temp_s0 = D_800A123C;
     temp_s1 = (s32)D_800A1240;
-    func_80094140(arg0);
-    func_80094318(arg0);
+    actorBoneMatrices(arg0);
+    actorWorldMatrices(arg0);
     func_801C6A54(arg0, temp_s0, (CVECTOR *)temp_s1);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     if (D_8006B30C == 0) {
-        func_8009CDDC(arg0, arg1);
+        actorDrawMeshes(arg0, arg1);
         return;
     }
     func_800B63B4((s32)arg0, (s32)arg1);

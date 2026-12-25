@@ -388,14 +388,15 @@ void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one he
 s32 func_800429B4(Resource *font, s32 n);
 void func_8008F378(Model *, s32 x, s32 y);
 void func_8008F554(Model *);
-void *func_8009552C(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
-void func_8009561C(Actor *);
-void func_8009630C(Actor *);
-void func_80098864(Actor *);
-void func_80099118(Actor *, void *mem, void *end);   /* make the models of its weapons in this memory */
+void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
+void actorFreeResources(Actor *);
+void actorUpdateMatrices(Actor *);
+void actorSaveOpenEyes(Actor *);
+void actorMakeWeaponsAt(Actor *, void *mem, void *end); /* make the models of its weapons in this memory */
 extern Controller D_8007E9E8[];  /* the controllers */
-extern u8 D_8009DC00[];          /* functions for func_80096178, ways to draw a character: mirrored, ... */
-extern u8 D_8009EAA8[];          /* ... while it fades. The linker only knows them by these names. */
+/* for actorSetDraw, ways to draw a character: mirrored, ... */
+void actorDrawMirrored(Actor *, u32 *ot);
+void actorDrawFading(Actor *, u32 *ot); /* ... while it fades */
 extern char *D_800A0F00[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
 extern s32 D_800A32CC;           /* hand of the attack */
 extern s8 D_800A32D0[];          /* for each light, how many tasks change it */
@@ -414,10 +415,10 @@ void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
 void func_800329B8(s32 name);                /* start a camera script, by name */
 void func_80032D40(Resource *);              /* the same */
 void func_8004A1DC(void *, s32, s32 pan, s32 volume);
-void func_80095A50(Actor *, s16 *x, s16 *y); /* place of its texture */
-void func_80096178(Actor *, void *draw);
-void func_80096180(Actor *);                 /* draw it as usual */
-void func_800989A4(Actor *, s32 n);          /* eyes: 0 open */
+void actorGetTexturePos(Actor *, s16 *x, s16 *y); /* place of its texture */
+void actorSetDraw(Actor *, void *draw);
+void actorResetDraw(Actor *);                /* draw it as usual */
+void actorSetEyes(Actor *, s32 n);           /* eyes: 0 open */
 void func_8009A9C0(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
 s16 *scriptVar(Actor *, s32 n);              /* variable of a script, 0x80: one for all */
 u8 *func_8009AB14(Actor *);
@@ -458,7 +459,7 @@ void func_8003B210(void *task);              /* run it now */
 void func_8003BC80(s32);
 void func_8003F940(s32 name, s32, s32, s32);
 void func_8004A87C(s32 song, s32 frames, s32 volume);
-void func_800957BC(Actor *);
+void actorFreeShadowCopy(Actor *);
 
 extern u8 D_8006B238;            /* the files of an attack are in memory */
 extern CVECTOR D_800A1244;       /* for drawing: color, cd: flags, ... */
@@ -470,12 +471,12 @@ void func_8002096C(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
 void func_80029CEC(Resource *, s32, s32 file);
 char *func_80044A88(s32 file);               /* its name on the PC */
 void func_80041EAC(Resource *, u32 name);    /* give it another name */
-s16 *func_80094558(Actor *, s16 bone, s16 *n);   /* the bones from the root to this one */
-void func_80094654(Actor *, s16 n, s16 *bones, s16 time);   /* pose at this time */
-void func_800947E8(Actor *, s16 n, s16 *bones);  /* their matrices */
-void func_8009493C(Actor *, s16 n, s16 *bones, s16 frames);   /* where it was then */
-void func_800977C4(Actor *, void *motions);
-void func_80097800(Actor *);                 /* back to its own motions */
+s16 *boneListParents(Actor *, s16 bone, s16 *n); /* the bones from the root to this one */
+void boneListPose(Actor *, s16 n, s16 *bones, s16 time);    /* pose at this time */
+void boneListMatrices(Actor *, s16 n, s16 *bones); /* their matrices */
+void boneListWorldMatrices(Actor *, s16 n, s16 *bones, s16 frames); /* where it was then */
+void actorSetMoreMotions(Actor *, void *motions);
+void actorClearMoreMotions(Actor *);         /* back to its own motions */
 void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a smooth curve near three */
 void listInsert(void *after, void *node);    /* put into a list */
 void listRemove(void *node);                 /* take out of it */

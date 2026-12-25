@@ -73,8 +73,8 @@ void func_801C5EB0(void) {
     e = func_80041F0C(0x14, 0x30746361);
     if (e != 0) {
         k = func_80041F6C(e);
-        func_800961E4(k, 1, 0, 0x280, 0x100);
-        func_80096238(k, 0x100, 0xEE);
+        actorSetTexture(k, 1, 0, 0x280, 0x100);
+        actorSetClut(k, 0x100, 0xEE);
         scriptStart(k, 0, 0);
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
@@ -86,13 +86,13 @@ void func_801C5EB0(void) {
         }
     }
     if (D_8006B480 != 0 && (D_8006B480->flags & 1)) {
-        func_80096888(D_8006B480);
+        actorUpdateMotion(D_8006B480);
     }
 }
 
 void func_801C5FC8(void) {
     if ((D_8006B480 != NULL) && (D_8006B480->flags & 1)) {
-        func_80096888(D_8006B480);
+        actorUpdateMotion(D_8006B480);
     }
 }
 

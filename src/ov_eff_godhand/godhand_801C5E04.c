@@ -437,19 +437,19 @@ void func_801C723C(void) {
     if (D_801C7A68 == 0x100) {
         D_801C7A64 += D_1F800010;
         D_801C7A6C += D_1F800010 << 6;
-        func_80096888(k);
-        func_80094140(k);
-        func_80094318(k);
+        actorUpdateMotion(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
         func_801C7940(k, D_8007EE0C);
-        func_80096888(k);
-        func_80094140(k);
-        func_80094318(k);
-        func_80096190(k, ACTOR_HIDDEN);
+        actorUpdateMotion(k);
+        actorBoneMatrices(k);
+        actorWorldMatrices(k);
+        actorSetFlags(k, ACTOR_HIDDEN);
         if (D_801C7A64 > D_801C7C80) {
             D_801C7A68 = 0;
         }
     } else {
-        func_800961A4(k, ACTOR_HIDDEN);
+        actorClearFlags(k, ACTOR_HIDDEN);
     }
 }
 
@@ -583,10 +583,10 @@ void func_801C7940(Actor *arg0, u32 *arg1) {
 
     temp_s0 = D_800A123C;
     temp_s2 = (s32)D_800A1240;
-    func_80094140(arg0);
-    func_80094318(arg0);
+    actorBoneMatrices(arg0);
+    actorWorldMatrices(arg0);
     func_801C742C(arg0, temp_s0, (CVECTOR *)temp_s2);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_8009CDDC(arg0, arg1);
+    actorDrawMeshes(arg0, arg1);
 }

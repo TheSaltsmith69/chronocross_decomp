@@ -410,14 +410,14 @@ s32 func_800ABCEC(Actor *a) {
 s32 func_800ABD04(Actor *a) {
     s16 *arg = a->args;
 
-    func_80096178(a, D_8009DC00);
-    func_80096190(a, arg[1]);
+    actorSetDraw(a, actorDrawMirrored);
+    actorSetFlags(a, arg[1]);
     return 2;
 }
 
 s32 func_800ABD4C(Actor *a) {
-    func_80096180(a);
-    func_800961A4(a, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
+    actorResetDraw(a);
+    actorClearFlags(a, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
     return 1;
 }
 
@@ -884,7 +884,7 @@ s32 func_800AD288(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_GetELPos()", D_800A0F00[arg[1]]);
     }
     r = scriptVar(a, arg[4]);
-    func_8009789C(c->actor, arg[3], &v);
+    actorGetPointPos(c->actor, arg[3], &v);
     r[0] = v.vx;
     r[1] = v.vz;
     r[2] = v.vy;
@@ -982,7 +982,7 @@ s32 func_800AD6A8(Actor *a) {
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_GetKabuShockPos()", D_800A0F00[kind]);
     }
-    func_8009789C(c->actor, arg[3], &v);
+    actorGetPointPos(c->actor, arg[3], &v);
     v.vx <<= 12;
     v.vy <<= 12;
     v.vz <<= 12;
@@ -1479,8 +1479,8 @@ s32 func_800AEE04(Actor *a) {
     {
         Actor *other = c->actor;
 
-        func_8009789C(a, 9, &from);
-        func_8009789C(other, arg[3], &to);
+        actorGetPointPos(a, 9, &from);
+        actorGetPointPos(other, arg[3], &to);
     }
     from.vx <<= 12;
     from.vy <<= 12;
@@ -1524,7 +1524,7 @@ s32 func_800AF070(Actor *a) {
     func_800AED98(a);
     arg = a->args;
     p = scriptVar(a, arg[1]);
-    func_8009789C(a, 9, &from);
+    actorGetPointPos(a, 9, &from);
     from.vx <<= 12;
     from.vy <<= 12;
     from.vz <<= 12;
@@ -1683,7 +1683,7 @@ s32 func_800AF688(void) {
 
 /* Keep looking at a bone of another character. */
 void func_800AF690(LookTask *t) {
-    func_8009789C(t->target->actor, t->bone, &t->actor->look);
+    actorGetPointPos(t->target->actor, t->bone, &t->actor->look);
 }
 
 /* FaceLockOn: look at bone arg[3] of a character. */
@@ -1709,7 +1709,7 @@ s32 func_800AF6C4(Actor *a) {
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_FaceLockOn()", D_800A0F00[arg[1]]);
     }
-    func_8009789C(c->actor, (s16)bone, &a->look);
+    actorGetPointPos(c->actor, (s16)bone, &a->look);
     p = 0;
     while ((p = actorTaskNext(p, func_800AF690)) != 0) {
         ActorTask *prev = p->prev;
@@ -1723,7 +1723,7 @@ s32 func_800AF6C4(Actor *a) {
     t->actor = a;
     t->target = c;
     t->bone = (s16)bone;
-    func_80097D28(a, 0, 0xE00);
+    actorStartLook(a, 0, 0xE00);
     return 4;
 }
 
@@ -1739,7 +1739,7 @@ s32 func_800AF83C(Actor *a) {
             p = prev;
         }
     }
-    func_80097F80(a, 0);
+    actorStopLook(a, 0);
     return 1;
 }
 
@@ -2065,13 +2065,13 @@ void func_800B05D0(BlinkTask *task, s32 again) {
     if (t->on == 0) {
         t->on = 1;
         t->time += t->timeOn;
-        func_800962C4(a, t->a, 1);
-        func_800962E0(a, t->b, 1);
+        actorSetMeshFlags(a, t->a, 1);
+        actorClearMeshFlags(a, t->b, 1);
     } else {
         t->on = 0;
         t->time += t->timeOff;
-        func_800962C4(a, t->b, 1);
-        func_800962E0(a, t->a, 1);
+        actorSetMeshFlags(a, t->b, 1);
+        actorClearMeshFlags(a, t->a, 1);
     }
     if (t->time < 0) {
         if (n > 0) {
@@ -2175,7 +2175,7 @@ end:
 s32 func_800B0964(Actor *a) {
     s16 *arg = a->args;
 
-    func_800961B8(a, longArg(arg + 1));
+    actorSetColor(a, longArg(arg + 1));
     return 3;
 }
 
@@ -2184,10 +2184,10 @@ s32 func_800B0998(Actor *a) {
     s16 *arg = a->args;
 
     if (arg[1]) {
-        func_80096190(a, ACTOR_TRANSLUCENT);
-        func_800961C8(a, arg[1] - 1);
+        actorSetFlags(a, ACTOR_TRANSLUCENT);
+        actorSetBlend(a, arg[1] - 1);
     } else {
-        func_800961A4(a, ACTOR_TRANSLUCENT);
+        actorClearFlags(a, ACTOR_TRANSLUCENT);
     }
     return 2;
 }
@@ -2210,12 +2210,12 @@ s32 func_800B0A50(Actor *a) {
 }
 
 s32 func_800B0A7C(Actor *a) {
-    func_80096190(a, ACTOR_SHADOW);
+    actorSetFlags(a, ACTOR_SHADOW);
     return 1;
 }
 
 s32 func_800B0A9C(Actor *a) {
-    func_800961A4(a, ACTOR_SHADOW);
+    actorClearFlags(a, ACTOR_SHADOW);
     return 1;
 }
 
@@ -2252,7 +2252,7 @@ s32 func_800B0B68(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_ChgEye()", D_800A0F00[2]);
     }
     if ((c->w14 >> 12) & 1) {
-        func_800989A4(a, a->args[1]);
+        actorSetEyes(a, a->args[1]);
     }
     return 2;
 }
@@ -2265,14 +2265,14 @@ s32 func_800B0BE8(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
     }
     if ((c->w14 >> 12) & 1) {
-        func_80096190(a, ACTOR_BLINKS);
+        actorSetFlags(a, ACTOR_BLINKS);
     }
     return 1;
 }
 
 s32 func_800B0C5C(Actor *a) {
-    func_800961A4(a, ACTOR_BLINKS);
-    func_800989A4(a, 0);
+    actorClearFlags(a, ACTOR_BLINKS);
+    actorSetEyes(a, 0);
     return 1;
 }
 
@@ -2493,18 +2493,18 @@ s32 func_800B1460(Actor *a) {
                 *(u32 *)&a->color = *(u32 *)&c;
                 n->time -= m;
             } else {
-                func_800961B8(a, longArg(arg + 5));
+                actorSetColor(a, longArg(arg + 5));
                 actorTaskEnd(n);
             }
         }
     } else {
-        func_800961B8(a, longArg(arg + 5));
+        actorSetColor(a, longArg(arg + 5));
     }
     if (arg[2] != 0) {
-        func_80096190(a, ACTOR_TRANSLUCENT);
-        func_800961C8(a, arg[2] - 1);
+        actorSetFlags(a, ACTOR_TRANSLUCENT);
+        actorSetBlend(a, arg[2] - 1);
     } else {
-        func_800961A4(a, ACTOR_TRANSLUCENT);
+        actorClearFlags(a, ACTOR_TRANSLUCENT);
     }
     return 7;
 }
@@ -2582,10 +2582,10 @@ s32 func_800B1940(Actor *a) {
         copyRGB(a->colors[i], e);
     }
     if (arg[3] != 0) {
-        func_800962C4(a, i, 2);
-        func_800962C4(a, i, (arg[3] - 1) << 2);
+        actorSetMeshFlags(a, i, 2);
+        actorSetMeshFlags(a, i, (arg[3] - 1) << 2);
     } else {
-        func_800962E0(a, i, 2);
+        actorClearMeshFlags(a, i, 2);
     }
     return 8;
 }
@@ -2607,9 +2607,9 @@ void func_800B1D0C(ColorTask *task) {
     q->time -= D_1F800010;
     if (q->time <= 0) {
         *(u32 *)&a->color = *(u32 *)&q->to;
-        func_800961A4(a, ACTOR_TRANSLUCENT);
-        func_800961C8(a, 0);
-        func_80096180(a);
+        actorClearFlags(a, ACTOR_TRANSLUCENT);
+        actorSetBlend(a, 0);
+        actorResetDraw(a);
         actorTaskEnd(task);
     }
 }
@@ -2658,8 +2658,8 @@ s32 func_800B1EA4(Actor *a) {
             c.cd = 0;
         }
         *(u32 *)&a->color = *(u32 *)&c;
-        func_80096190(a, ACTOR_TRANSLUCENT);
-        func_80096178(a, D_8009EAA8);
+        actorSetFlags(a, ACTOR_TRANSLUCENT);
+        actorSetDraw(a, actorDrawFading);
         o = func_800B54D0(a);
         if (!o) {
             func_80029DD8(NOT_FOUND, "kz_SoftFadeRGB()", D_800A0F00[arg[2]]);
@@ -2671,9 +2671,9 @@ s32 func_800B1EA4(Actor *a) {
         a->whiteClut = v;
     } else {
         *(u32 *)&a->color = *(u32 *)&e;
-        func_800961A4(a, ACTOR_TRANSLUCENT);
-        func_800961C8(a, 0);
-        func_80096180(a);
+        actorClearFlags(a, ACTOR_TRANSLUCENT);
+        actorSetBlend(a, 0);
+        actorResetDraw(a);
     }
     return 6;
 }
@@ -2687,9 +2687,9 @@ void func_800B21C8(Actor *a) {
 
         if (t->actor == a) {
             *(s32 *)&a->color = *(s32 *)&t->to;
-            func_800961A4(a, ACTOR_TRANSLUCENT);
-            func_800961C8(a, 0);
-            func_80096180(a);
+            actorClearFlags(a, ACTOR_TRANSLUCENT);
+            actorSetBlend(a, 0);
+            actorResetDraw(a);
             actorTaskEnd(t);
             t = prev;
         }
@@ -2715,7 +2715,7 @@ s32 func_800B2268(Actor *a) {
 
         i = k & 0xFF;
         k >>= 8;
-        func_8009789C(c->actor, k, &D_8007E8A8[i].pos);
+        actorGetPointPos(c->actor, k, &D_8007E8A8[i].pos);
     }
     return 3;
 }
@@ -2749,12 +2749,12 @@ void func_800B2390(LightTask *t) {
             }
             i = 0;
             while ((p = func_8003099C(i)) != 0) {
-                func_800961A4(p->actor, 0x100);
+                actorClearFlags(p->actor, 0x100);
                 i++;
             }
             i = 0;
             while ((p = func_800309D0(i)) != 0) {
-                func_800961A4(p->actor, 0x100);
+                actorClearFlags(p->actor, 0x100);
                 i++;
             }
         }
@@ -2785,12 +2785,12 @@ s32 func_800B2548(Actor *a) {
     t->speed = (arg[6] - D_8007E8A8[k].w14) / t->time;
     i = 0;
     while ((p = func_8003099C(i))) {
-        func_80096190(p->actor, 0x100);
+        actorSetFlags(p->actor, 0x100);
         i++;
     }
     i = 0;
     while ((p = func_800309D0(i))) {
-        func_80096190(p->actor, 0x100);
+        actorSetFlags(p->actor, 0x100);
         i++;
     }
     D_800A32D0[k]++;
@@ -3054,7 +3054,7 @@ s32 func_800B3214(Actor *a) {
     s16 *arg = a->args;
 
     name = arg[1] | (arg[2] << 16);
-    func_80097854(a, 0x10, (s32 *)&pv, &m);
+    actorGetPoint(a, 0x10, (s32 *)&pv, &m);
     ApplyMatrixSV(m, pv, &v);
     v.vx += m->t[0];
     v.vy += m->t[1];
@@ -3293,11 +3293,11 @@ void func_800B3A54(LinkTask *t) {
     VECTOR b;
     VECTOR a;
 
-    func_8009789C(t->other, t->otherBone, &a);
+    actorGetPointPos(t->other, t->otherBone, &a);
     t->dx = a.vx - (t->other->pos.vx >> 12);
     t->dy = a.vy - (t->other->pos.vy >> 12);
     t->dz = a.vz - (t->other->pos.vz >> 12);
-    func_8009789C(t->actor, t->bone, &b);
+    actorGetPointPos(t->actor, t->bone, &b);
     t->other->pos.vx = (b.vx - t->dx) << 12;
     t->other->pos.vy = (b.vy - t->dy) << 12;
     t->other->pos.vz = (b.vz - t->dz) << 12;
@@ -3334,7 +3334,7 @@ s32 func_800B3B64(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_LinkEid()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
-    func_8009789C(other, arg[4], &v);
+    actorGetPointPos(other, arg[4], &v);
     t = actorTaskStart(a, func_800B3A54);
     t->actor = a;
     t->other = other;
@@ -3383,7 +3383,7 @@ s32 func_800B3D8C(Actor *a) {
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_TimRectTo()", D_800A0F00[arg[1]]);
     }
-    func_80095A50(c->actor, &r[0], &r[1]);
+    actorGetTexturePos(c->actor, &r[0], &r[1]);
     D_800D9B30.vx = ((u8 *)arg)[6] + r[0];
     D_800D9B30.vy = ((u8 *)arg)[7] + r[1];
     return 4;

@@ -53,7 +53,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         BattleChar *b = func_8003099C(a->h[5]);
 
         if (b != 0) {
-            func_8009635C(b->actor, a->h[4], 0x20);
+            actorStartMotion(b->actor, a->h[4], 0x20);
         }
         }
         break;
@@ -99,34 +99,34 @@ void func_801C5F8C(Ev *e) {
         o->color.r = t;
         o->color.g = t;
         o->color.b = t;
-        func_80096888(o);
-        func_80094140(o);
-        func_80094318(o);
+        actorUpdateMotion(o);
+        actorBoneMatrices(o);
+        actorWorldMatrices(o);
         o->flags &= 0xFFFE;
-        func_80096190(o, ACTOR_TRANSLUCENT);
+        actorSetFlags(o, ACTOR_TRANSLUCENT);
         o->clut = h;
         {
             u16 g = o->tpage;
-            func_800961E4(o, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
+            actorSetTexture(o, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        func_80094118(o, D_8007EE0C);
+        actorDraw(o, D_8007EE0C);
         k = 0x3D40;
         if (!((e->w4->w14 >> 10) & 1)) {
             k = 0x3CC0;
         }
         o->whiteClut = k;
         o->clut = k;
-        func_80096190(o, ACTOR_TRANSLUCENT);
+        actorSetFlags(o, ACTOR_TRANSLUCENT);
         {
             u16 g = o->tpage;
-            func_800961E4(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
+            actorSetTexture(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        func_80094118(o, D_8007EE0C);
+        actorDraw(o, D_8007EE0C);
         {
             u16 g = o->tpage;
-            func_800961E4(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
+            actorSetTexture(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        func_800961A4(o, ACTOR_TRANSLUCENT);
+        actorClearFlags(o, ACTOR_TRANSLUCENT);
         o->clut = h;
         o->flags |= 1;
     }

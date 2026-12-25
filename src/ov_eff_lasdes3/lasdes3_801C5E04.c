@@ -162,10 +162,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         D_801C8DF0 = a->h[4];
         break;
     case 0x105:
-        func_800962E0(func_800309D0(0)->actor, a->h[4], 1);
+        actorClearMeshFlags(func_800309D0(0)->actor, a->h[4], 1);
         break;
     case 0x104:
-        func_800962C4(func_800309D0(0)->actor, a->h[4], 1);
+        actorSetMeshFlags(func_800309D0(0)->actor, a->h[4], 1);
         break;
     case 0x101:
         func_801C6084(0x101, a);
@@ -202,7 +202,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             q = o2->actor;
             q->loop = a->h[6];
             q->h2A = *(s16 *)&a->b[14] + 0x40;
-            func_8009635C(o2->actor, a->h[4], 0x20);
+            actorStartMotion(o2->actor, a->h[4], 0x20);
         }
         break;
     case 0:
@@ -318,9 +318,9 @@ void func_801C632C(S632C *a0) {
         func_80033F20(a0);
     } else {
         s = a0->h4 * a0->h0 / a0->h2;
-        func_80096888(q);
-        func_80094140(q);
-        func_80094318(q);
+        actorUpdateMotion(q);
+        actorBoneMatrices(q);
+        actorWorldMatrices(q);
         func_801C6BBC(q, s + a0->h6, a0->h6, a0->h8, a0->hA, a0->h10, a0->h12, a0->h14);
     }
 }
@@ -563,7 +563,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
 
     pts = func_8003D8F4(D_800A125C * 16, 1, 1);
     o->flags |= 1;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     d.vx = o->pos.vx >> 12;
     d.vy = o->pos.vy >> 12;
     d.vz = o->pos.vz >> 12;
@@ -587,7 +587,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             tp = o->tpage;
             tp |= (o->colors[i].cd & 0xC) << 3;
             cl = o->clut;
-            func_8009583C(o, i, &hdr);
+            actorMeshPrims(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

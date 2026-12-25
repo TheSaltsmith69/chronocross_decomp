@@ -638,7 +638,7 @@ s32 func_801EC0C4(void) {
         }
     }
     if (D_800DA612[0] != 0xFF) {
-        func_8009561C(D_800723B4);
+        actorFreeResources(D_800723B4);
     }
     if (D_800DB078[0].s.weaponDrawn) {
         func_80040928(D_800DA6D8[0]);
@@ -646,14 +646,14 @@ s32 func_801EC0C4(void) {
     func_8003D504((void *)D_800DA6D8[0]);
     if (D_8006EBBE != 0x1DD) {
         if (D_800DA612[1] != 0xFF) {
-            func_8009561C(D_800723BC);
+            actorFreeResources(D_800723BC);
         }
         if (D_800DB078[1].s.weaponDrawn) {
             func_80040928(D_800DA6D8[1]);
         }
         func_8003D504((void *)D_800DA6D8[1]);
         if (D_800DA612[2] != 0xFF) {
-            func_8009561C(D_800723C4);
+            actorFreeResources(D_800723C4);
         }
         if (D_800DB078[2].s.weaponDrawn) {
             func_80040928(D_800DA6D8[2]);
@@ -746,8 +746,8 @@ s32 func_801EC0C4(void) {
                 t = D_800723F0;
                 break;
             }
-            func_8009561C(t);
-            func_80095578(t);
+            actorFreeResources(t);
+            actorFree(t);
         }
     }
     func_8003D504(D_8006EBAC);
@@ -762,7 +762,7 @@ s32 func_801EC0C4(void) {
     func_80041C0C(D_800DDEE8);
     func_8003D504(D_800DDEE8);
     func_8003D504((void *)D_8006EBB8);
-    func_80098720();
+    freeVertexBuffer();
     func_8003B2E8();
     func_8003CCB0();
 }

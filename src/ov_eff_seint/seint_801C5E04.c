@@ -117,8 +117,8 @@ void func_801C60FC(void) {
     func_800308F8(func_801C6090);
     func_80030904(func_801C6024);
     u = func_80041F6C(func_80041F0C(0x14, 0x37396565));
-    func_80099100(u, func_80041F6C(func_80041F0C(2, 0x69726179)), 0);
-    func_800992F8(u, 0);
+    actorSetWeapon(u, func_80041F6C(func_80041F0C(2, 0x69726179)), 0);
+    actorMakeWeapons(u, 0);
     D_801C6E3C = u;
     func_80029C68(D_801C64F4);
     func_8002E5B8();
@@ -129,7 +129,7 @@ void func_801C6438(void) {
 
 void func_801C6440(void) {
     func_80029C94(D_801C64F4);
-    func_800994B4(D_801C6E3C);
+    actorFreeWeapons(D_801C6E3C);
     func_800308F8(D_801C6E44);
     func_80030904(D_801C6E40);
     if (D_801C64F0 != 0) {

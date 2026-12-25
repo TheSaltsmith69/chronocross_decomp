@@ -199,7 +199,7 @@ s32 func_801C5E04(s32 m, Ev *e) {
             Actor *n = a->actor;
             n->loop = e->hC;
             n->h2A = e->u.hE + 0x40;
-            func_8009635C(a->actor, (s16)e->h8, 0x20);
+            actorStartMotion(a->actor, (s16)e->h8, 0x20);
         }
         break;
     }
@@ -316,9 +316,9 @@ void func_801C62B8(S62B8 *a0) {
         func_80033F20(a0);
     } else {
         s = a0->x4 * a0->x0 / a0->x2;
-        func_80096888(q);
-        func_80094140(q);
-        func_80094318(q);
+        actorUpdateMotion(q);
+        actorBoneMatrices(q);
+        actorWorldMatrices(q);
         func_801C6B30(q, s + a0->x6, a0->x6, a0->x8, a0->xA, a0->x10);
     }
 }
@@ -560,7 +560,7 @@ void func_801C6B30(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
 
     pts = func_8003D8F4(D_800A125C * 16, 1, 1);
     o->flags |= 1;
-    func_80098BFC(o, &D_800A123C);
+    actorTransformVerts(o, &D_800A123C);
     d.vx = o->pos.vx >> 12;
     d.vy = o->pos.vy >> 12;
     d.vz = o->pos.vz >> 12;
@@ -577,7 +577,7 @@ void func_801C6B30(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
     i = 0;
     if (num > 0) {
         do {
-            func_8009583C(o, i, &hdr);
+            actorMeshPrims(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

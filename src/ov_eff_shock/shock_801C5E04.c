@@ -31,11 +31,11 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             }
             if (func_8003099C(0)->h18 & 0x8000) {
                 if (ac->h18 & 0x8000) {
-                    func_80096190(k, ACTOR_HIDDEN);
+                    actorSetFlags(k, ACTOR_HIDDEN);
                 }
             } else {
                 if (!(ac->h18 & 0x8000)) {
-                    func_80096190(k, ACTOR_HIDDEN);
+                    actorSetFlags(k, ACTOR_HIDDEN);
                 }
             }
         }

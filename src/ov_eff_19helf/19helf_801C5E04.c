@@ -48,7 +48,7 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
             t->a.vx = m->pos.vx >> 12;
             t->a.vy = m->pos.vy >> 12;
             t->a.vz = m->pos.vz >> 12;
-            func_8009635C(m, 8, 0x20);
+            actorStartMotion(m, 8, 0x20);
             func_801C6190(t);
         }
         }

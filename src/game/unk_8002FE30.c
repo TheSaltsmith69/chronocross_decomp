@@ -1323,7 +1323,7 @@ void func_800324F0(Actor *actor, s32 n, SVECTOR *pos, MATRIX *m) {
         RotMatrix(&rot, m);
         break;
     default:
-        func_80097854(a, n - 2, &at, &bone);
+        actorGetPoint(a, n - 2, &at, &bone);
         ApplyMatrixSV(bone, (SVECTOR *)at, pos);
         pos->vx += bone->t[0];
         pos->vy += bone->t[1];
@@ -2384,14 +2384,14 @@ Particle *func_800342B0(ParticleGen *a) {
             }
             actor = func_80041F6C(o->res);
             if (byteArg(3) != 0) {
-                Actor *q = func_800954BC(actor->model, 0);
+                Actor *q = actorCreate(actor->model, 0);
 
                 q->tpage = actor->tpage;
                 q->clut = actor->clut;
-                func_8009635C(q, 0, 0);
-                func_80096888(q);
-                func_80094140(q);
-                func_80094318(q);
+                actorStartMotion(q, 0, 0);
+                actorUpdateMotion(q);
+                actorBoneMatrices(q);
+                actorWorldMatrices(q);
                 *(HeldItems *)q->held = *(HeldItems *)actor->held;
                 o->res = func_800420FC(0x14, o->res->name, q);
                 actor = q;
@@ -2399,14 +2399,14 @@ Particle *func_800342B0(ParticleGen *a) {
                 o->flags |= 1 << PF_CLEAN_UP;
             }
             if (byteArg(2) != 0) {
-                func_80096190(actor, 0x100);
+                actorSetFlags(actor, 0x100);
             } else {
-                func_800961A4(actor, 0x100);
+                actorClearFlags(actor, 0x100);
             }
             if (byteArg(1) != 0) {
-                func_80096190(actor, ACTOR_SHADOW);
+                actorSetFlags(actor, ACTOR_SHADOW);
             } else {
-                func_800961A4(actor, ACTOR_SHADOW);
+                actorClearFlags(actor, ACTOR_SHADOW);
             }
             if (byteArg(0) != 0) {
                 actor->loop = 1;
@@ -2418,10 +2418,10 @@ Particle *func_800342B0(ParticleGen *a) {
             if (cnt == 0) {
                 cnt = 1;
             }
-            func_8009635C(actor, o->b79, cnt);
-            func_80096888(actor);
-            func_80094140(actor);
-            func_80094318(actor);
+            actorStartMotion(actor, o->b79, cnt);
+            actorUpdateMotion(actor);
+            actorBoneMatrices(actor);
+            actorWorldMatrices(actor);
             break;
         }
         case PTC_LUV_SCROLL:
@@ -3456,7 +3456,7 @@ s32 func_80037E68(Particle *arg) {
                 if (*(u8 *)&o->flags >> PF_TURN_WITH) {
                     if (actor != 0) {
                         if (k[3] >= 2) {
-                            func_80097854(actor, k[3] - 2, &at, &bone);
+                            actorGetPoint(actor, k[3] - 2, &at, &bone);
                             MulMatrix0(bone, &o->m, &o->m);
                         } else {
                             RotMatrix(&actor->rot, &m2);
@@ -3681,7 +3681,7 @@ void func_80038554(Particle *o) {
 }
 
 extern MATRIX *D_8007E86C;            /* for DRAW_REFLECT */
-void func_80095820(Actor *, s32 *n);          /* how many motions it has */
+void actorCountMotions(Actor *, s32 *n);      /* how many motions it has */
 void func_80092754();                 /* add a model to the ordering table, with fog */
 void func_8008EF38(Model *, s32);
 void func_8008EF80(Model *, void *add);
@@ -3714,7 +3714,7 @@ void func_80038AD0(ParticleEx *arg) {
         a->scale.vy = o->p.h52;
         a->scale.vz = o->p.h54;
         if (o->draw.b.move) {
-            func_80095820(a, count);
+            actorCountMotions(a, count);
             if (o->p.h7A < count[0]) {
                 if (forward(o)) {
                     v.vx = o->p.vx >> 8;
@@ -3732,15 +3732,15 @@ void func_80038AD0(ParticleEx *arg) {
                     RotMatrix(&rot, &m);
                     D_800A1258 = &m;
                 }
-                func_80096354(a, D_1F800010 * o->motionSpeed);
-                func_80096888(a);
-                func_80094140(a);
-                func_80094318(a);
+                actorSetMotionSpeed(a, D_1F800010 * o->motionSpeed);
+                actorUpdateMotion(a);
+                actorBoneMatrices(a);
+                actorWorldMatrices(a);
                 D_800A1258 = 0;
             }
-            func_80094118(a, D_8007EE0C);
+            actorDraw(a, D_8007EE0C);
             if (a->held[0].file != NULL || a->held[1].file != NULL) {
-                func_8009950C(a, D_8007EE0C);
+                actorDrawWeapons(a, D_8007EE0C);
             }
         }
     }
@@ -4834,13 +4834,13 @@ void func_8003BC80(s32 on) {
     if ((u8)on != 0) {
         i = 0;
         while ((c = func_80030934(i++)) != 0) {
-            func_80096178(c->actor, D_800B61EC);
+            actorSetDraw(c->actor, D_800B61EC);
         }
     } else {
         i = 0;
         while ((c = func_80030934(i++)) != 0) {
             if ((u8 *)c->actor->draw == D_800B61EC) {
-                func_80096180(c->actor);
+                actorResetDraw(c->actor);
             }
         }
     }
@@ -4949,7 +4949,7 @@ void func_8003C22C(void *task) {
     if ((s32)o->flags < 0) {    /* PF_CLEAN_UP */
         if (o->res != 0) {
             if (flag(o, PF_OWN_ACTOR)) {
-                func_80095578(func_80041F6C(o->res));
+                actorFree(func_80041F6C(o->res));
                 func_800421E8(o->res);
             } else if ((o->res->flags & 0x3F) == 0x11) {
                 func_80021C0C(o->h7A);

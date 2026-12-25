@@ -90,7 +90,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             Actor *k = ac->actor;
             Ob *o;
 
-            func_8009635C(k, 8, 0x20);
+            actorStartMotion(k, 8, 0x20);
             o = func_8003B2B0(w);
             o->x = k->pos.vx << 4;
             o->y = k->pos.vy << 4;

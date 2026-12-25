@@ -447,7 +447,7 @@ void func_801C7268(s32 arg) {
     case 3:
         D_801C8A30 = func_800309D0(0);
         if (D_801C8A30 != 0) {
-            func_80097854(D_801C8A30->actor, 0, &pr, &m);
+            actorGetPoint(D_801C8A30->actor, 0, &pr, &m);
             D_801C8AA8.vx = m->t[0] - 0x200;
             D_801C8AA8.vy = m->t[1] - 0x400;
             D_801C8AA8.vz = m->t[2] + 0x200;

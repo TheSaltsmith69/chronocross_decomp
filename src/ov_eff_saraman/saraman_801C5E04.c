@@ -165,8 +165,8 @@ extern u8 *D_801C8FE8;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void func_8004A4AC(s32);
 void func_8004A518(s32);
-void func_800977C4(Actor *, u8 *);
-void func_80097800(Actor *);
+void actorSetMoreMotions(Actor *, u8 *);
+void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
 void func_800B61EC(Actor *, u8 *);
 void func_801C7204(void);
@@ -559,10 +559,10 @@ void func_801C7204(void) {
         D_801C8BE8->rot.vx = 0;
         D_801C8BE8->rot.vy = 0;
         D_801C8BE8->rot.vz = 0;
-        func_8009635C(D_801C8BE8, 0, 0);
-        func_800961E4(D_801C8BE8, 1, 0, 0x1C0, 0x100);
-        func_80096238(D_801C8BE8, 0x100, 0xEE);
-        func_80096120(D_801C8BE8);
+        actorStartMotion(D_801C8BE8, 0, 0);
+        actorSetTexture(D_801C8BE8, 1, 0, 0x1C0, 0x100);
+        actorSetClut(D_801C8BE8, 0x100, 0xEE);
+        actorMoveUvDown(D_801C8BE8);
         D_801C8B8C = 0;
         D_801C8BE8->loop = 0;
     }
@@ -586,14 +586,14 @@ void func_801C7204(void) {
     for (i = 3; i >= 0; i--) D_801C8FD8[i] = 0;
     i = 0;
     while ((D_801C8BF0 = func_80030934(i)) != 0) {
-        func_800961A4(D_801C8BF0->actor, ACTOR_BLINKS);
+        actorClearFlags(D_801C8BF0->actor, ACTOR_BLINKS);
         i++;
     }
     func_8004582C(0xB);
     D_801C8FE8 = func_8003D8F4(func_80044924(0x2C), 0, 6);
     func_80045F14(0x2C, D_801C8FE8, 0);
     D_801C8BB0 = 0;
-    func_80096190(D_801C8BE8, ACTOR_HIDDEN);
+    actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
     D_801C8BA8 = 0;
     D_801C8BAC = 0;
     func_8002A228(0x74696E69);
@@ -651,7 +651,7 @@ void func_801C77B4() {
 }
 
 void func_801C77C0() {
-    func_80096190(D_801C8BE8, ACTOR_HIDDEN);
+    actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
     D_801C8B80 = 0;
 }
 
@@ -673,7 +673,7 @@ void func_801C785C(Particle *o) {
     SVECTOR *p;
     MATRIX *m;
 
-    func_80097854(D_801C8BE8, 1, (s32 *)&p, &m);
+    actorGetPoint(D_801C8BE8, 1, (s32 *)&p, &m);
     s = *p;
     s.vy -= 0x1F4;
     ApplyMatrix(m, &s, &v);
@@ -705,7 +705,7 @@ void func_801C798C() {
         if (D_801C8B90 == 0) {
             func_8002E5B8();
             func_8002B434();
-            func_800961A4(D_801C8BE8, ACTOR_HIDDEN);
+            actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
             D_801C8BAC = 1;
             D_801C8B80 = 1;
         }
@@ -724,13 +724,13 @@ void func_801C798C() {
                     func_8004A518(2);
                     D_801C8BA8 = 0;
                 }
-                func_80097800(D_801C8BE8);
-                func_800977C4(D_801C8BE8, D_801C8FD8[D_801C8B8C]);
-                func_8009635C(D_801C8BE8, 0x80, 1);
+                actorClearMoreMotions(D_801C8BE8);
+                actorSetMoreMotions(D_801C8BE8, D_801C8FD8[D_801C8B8C]);
+                actorStartMotion(D_801C8BE8, 0x80, 1);
                 if (D_801C8B8C == 0) {
-                    func_80096888(D_801C8BE8);
+                    actorUpdateMotion(D_801C8BE8);
                 }
-                func_800961A4(D_801C8BE8, ACTOR_HIDDEN);
+                actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
                 if (D_801C8B8C > 0) {
                     func_8003D504(D_801C8FD8[D_801C8B8C - 1]);
                     D_801C8FD8[D_801C8B8C - 1] = 0;
@@ -738,12 +738,12 @@ void func_801C798C() {
                 D_801C8B8C++;
             }
         } else if (D_801C8FD8[2] != 0) {
-            func_80097800(D_801C8BE8);
-            func_8009635C(D_801C8BE8, 0, 0);
+            actorClearMoreMotions(D_801C8BE8);
+            actorStartMotion(D_801C8BE8, 0, 0);
             for (i = 0; i < 0x573C; i++) {
                 D_801C8FD8[2][i] = 1;
             }
-            func_80096888(D_801C8BE8);
+            actorUpdateMotion(D_801C8BE8);
             func_8003D504(D_801C8FD8[2]);
             D_801C8FD8[2] = 0;
             func_800BA24C();
@@ -753,16 +753,16 @@ void func_801C798C() {
     D_801C8BE8->pos.vz = D_801C8B70 << 12;
     D_801C8BE8->rot.vy = 0x400;
     D_800A1274 = D_8007ED6C;
-    func_80096354(D_801C8BE8, (D_1F800010 << 22) >> 16);
-    func_80096888(D_801C8BE8);
+    actorSetMotionSpeed(D_801C8BE8, (D_1F800010 << 22) >> 16);
+    actorUpdateMotion(D_801C8BE8);
     D_800A1258 = 0;
-    func_800961A4(D_801C8BE8, ACTOR_SHADOW);
-    func_80094140(D_801C8BE8);
-    func_80094318(D_801C8BE8);
+    actorClearFlags(D_801C8BE8, ACTOR_SHADOW);
+    actorBoneMatrices(D_801C8BE8);
+    actorWorldMatrices(D_801C8BE8);
     if (D_8006B30C != 0) {
         func_800B61EC(D_801C8BE8, (u8 *)D_8007EE0C);
     } else {
-        func_80094118(D_801C8BE8, D_8007EE0C);
+        actorDraw(D_801C8BE8, D_8007EE0C);
     }
     if (D_801C8B80 == 1) {
         memset(&r, 0, sizeof(r));

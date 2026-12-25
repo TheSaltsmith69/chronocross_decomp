@@ -339,7 +339,7 @@ void func_801C6784(void) {
     while ((ac = func_80030934(i++)) != 0) {
         k = ac->actor;
         if (!((ac->w14 >> 8) & 1)) {
-            func_800961A4(k, ACTOR_HIDDEN);
+            actorClearFlags(k, ACTOR_HIDDEN);
         }
     }
     func_8002E430(0, 0, 0, 2, 0x3C);

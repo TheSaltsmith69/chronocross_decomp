@@ -90,7 +90,7 @@ void func_80022508(void);
 void func_80022510(Controller *);
 s32 func_80022474();                  /* no prototype here: the argument is a signed halfword */
 void func_80032DD0(void);
-void func_8009567C(Actor *, s32);     /* put another one in its place: it stands still */
+void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
 void func_8002B8C0(PadData *in, Controller *c, s32 port);
 void func_8002BB7C(Controller *c, s32 buttons);
@@ -622,7 +622,7 @@ void func_8002BFC4(void) {
         i = 0;
         while ((c = func_80030934(i)) != NULL) {
             if (c->actor->other != NULL) {
-                func_800957BC(c->actor);
+                actorFreeShadowCopy(c->actor);
             }
             i++;
         }
@@ -1056,42 +1056,42 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_ACTOR_LIGHT_ON:
         i = 0;
         while ((w = func_80030934(i)) != NULL) {
-            func_80096190(w->actor, 0x100);
+            actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_ACTOR_LIGHT_OFF:
         i = 0;
         while ((w = func_80030934(i)) != NULL) {
-            func_800961A4(w->actor, 0x100);
+            actorClearFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_TARGET_LIGHT_ON:
         i = 0;
         while ((w = func_800309D0(i)) != NULL) {
-            func_80096190(w->actor, 0x100);
+            actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_TARGET_LIGHT_OFF:
         i = 0;
         while ((w = func_800309D0(i)) != NULL) {
-            func_800961A4(w->actor, 0x100);
+            actorClearFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_CASTER_LIGHT_ON:
         i = 0;
         while ((w = func_8003099C(i)) != NULL) {
-            func_80096190(w->actor, 0x100);
+            actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_CASTER_LIGHT_OFF:
         i = 0;
         while ((w = func_8003099C(i)) != NULL) {
-            func_800961A4(w->actor, 0x100);
+            actorClearFlags(w->actor, 0x100);
             i++;
         }
         break;
@@ -1107,52 +1107,52 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_ACTOR_FOG_OFF:
         i = 0;
         while ((w = func_80030934(i)) != NULL) {
-            func_80096180(w->actor);
+            actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_CASTER_FOG_OFF:
         i = 0;
         while ((w = func_8003099C(i)) != NULL) {
-            func_80096180(w->actor);
+            actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_TARGET_FOG_OFF:
         i = 0;
         while ((w = func_800309D0(i)) != NULL) {
-            func_80096180(w->actor);
+            actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_TARGET_FREEZE:
         w = func_800309D0(c->h[4]);
         if (w != NULL) {
-            func_8009567C(w->actor, 1);
+            actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_FREEZE:
         w = func_8003099C(c->h[4]);
         if (w != NULL) {
-            func_8009567C(w->actor, 1);
+            actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_UNFREEZE:
         w = func_8003099C(c->h[4]);
         if (w != NULL) {
-            func_800957BC(w->actor);
+            actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_TARGET_UNFREEZE:
         w = func_800309D0(c->h[4]);
         if (w != NULL) {
-            func_800957BC(w->actor);
+            actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_ALL_TARGET_FREEZE:
         i = 0;
         while ((w = func_800309D0(i++)) != NULL) {
-            func_8009567C(w->actor, 1);
+            actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_ALL_TARGET_SHADOW_OFF:
@@ -1170,7 +1170,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_ALL_TARGET_UNFREEZE:
         i = 0;
         while ((w = func_800309D0(i++)) != NULL) {
-            func_800957BC(w->actor);
+            actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_DAM_VALUE:
@@ -1227,7 +1227,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         w = func_800309D0(c->h[5]);
         if (w != NULL) {
             w->actor->loop = c->h[6];
-            func_8009635C(w->actor, c->h[4], 0x20);
+            actorStartMotion(w->actor, c->h[4], 0x20);
         }
         break;
     case EFC_MUSIC_VOL:
@@ -1388,7 +1388,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             while ((a = func_80030934(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    func_80096190(m, ACTOR_HIDDEN);
+                    actorSetFlags(m, ACTOR_HIDDEN);
                 }
             }
             break;
@@ -1401,7 +1401,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             while ((a = func_80030934(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    func_800961A4(m, ACTOR_HIDDEN);
+                    actorClearFlags(m, ACTOR_HIDDEN);
                 }
             }
             break;
@@ -1417,11 +1417,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
-                            func_80096190(m, ACTOR_HIDDEN);
+                            actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (a->h18 & 0x8000) {
-                            func_80096190(m, ACTOR_HIDDEN);
+                            actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1439,11 +1439,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
-                            func_800961A4(m, ACTOR_HIDDEN);
+                            actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (a->h18 & 0x8000) {
-                            func_800961A4(m, ACTOR_HIDDEN);
+                            actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1487,7 +1487,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_800309D0(i++)) != NULL) {
-                func_80096190(a->actor, ACTOR_HIDDEN);
+                actorSetFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1499,7 +1499,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_800309D0(i++)) != NULL) {
-                func_800961A4(a->actor, ACTOR_HIDDEN);
+                actorClearFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1508,7 +1508,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_8003099C(i++)) != NULL) {
-                func_80096190(a->actor, ACTOR_HIDDEN);
+                actorSetFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1517,7 +1517,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_8003099C(i++)) != NULL) {
-                func_800961A4(a->actor, ACTOR_HIDDEN);
+                actorClearFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1532,11 +1532,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
-                            func_80096190(m, ACTOR_HIDDEN);
+                            actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (!(a->h18 & 0x8000)) {
-                            func_80096190(m, ACTOR_HIDDEN);
+                            actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1554,11 +1554,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
-                            func_800961A4(m, ACTOR_HIDDEN);
+                            actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (!(a->h18 & 0x8000)) {
-                            func_800961A4(m, ACTOR_HIDDEN);
+                            actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     }
                 }

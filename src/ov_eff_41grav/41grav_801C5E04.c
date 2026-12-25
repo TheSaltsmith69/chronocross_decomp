@@ -70,7 +70,7 @@ void func_801C5F10(EffectMsg *a0) {
     D_801C67AC.vy = (D_801C67AC.vy * n) >> 12;
     D_801C67AC.vz = (D_801C67AC.vz * n) >> 12;
     D_801C6794 = 0x180;
-    func_8009635C(q, 5, 1);
+    actorStartMotion(q, 5, 1);
 }
 
 void func_801C5FF4(EffectMsg *arg0) {
@@ -80,10 +80,10 @@ void func_801C5FF4(EffectMsg *arg0) {
     temp_v0 = func_800309D0(0);
     temp_s0 = temp_v0->actor;
     D_801C67A0 = temp_v0;
-    func_800961A4(temp_s0, ACTOR_SHADOW);
+    actorClearFlags(temp_s0, ACTOR_SHADOW);
     D_801C6794 = 0x181;
     D_801C67BC = (s32) arg0->h[4];
-    func_8009635C(temp_s0, 6, 0xA);
+    actorStartMotion(temp_s0, 6, 0xA);
 }
 
 void func_801C6064() {
@@ -92,15 +92,15 @@ void func_801C6064() {
     D_801C67A0 = p;
     q = p->actor;
     D_801C6794 = 0x182;
-    func_8009635C(q, 8, 0xA);
+    actorStartMotion(q, 8, 0xA);
 }
 
 void func_801C60A8() {
     BattleChar *p = func_800309D0(0);
     Actor *q = p->actor;
     D_801C67A0 = p;
-    func_800961A4(q, ACTOR_HIDDEN);
-    func_80096190(q, ACTOR_SHADOW);
+    actorClearFlags(q, ACTOR_HIDDEN);
+    actorSetFlags(q, ACTOR_SHADOW);
     q->pos.vy = 0xFF000000;
     q->pos.vx = D_801C67CC.vx;
     D_801C67BC = 0x190;
@@ -200,9 +200,9 @@ void func_801C61EC(void) {
             scriptSetMore(q, d);
             scriptStart(q, 0x80, 7);
         }
-        func_80094140(q);
-        func_80094318(q);
-        func_80097918(q, &q->min, &q->max);
+        actorBoneMatrices(q);
+        actorWorldMatrices(q);
+        actorGetBox(q, &q->min, &q->max);
         break;
     case 0x184:
         break;
@@ -213,7 +213,7 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6718);
 
 s32 D_801C6790 RODATA = 0;
 
-void func_801C6638(void) { BattleChar *o = func_800309D0(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; func_800961A4(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
+void func_801C6638(void) { BattleChar *o = func_800309D0(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
 
