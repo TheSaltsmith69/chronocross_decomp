@@ -1,4 +1,5 @@
-/* Models (the developers' names begin with "Kz_model"), characters with their animations and scripts, scenery. */
+/* Models (the developers' names begin with "Kz_model": probably Kazumi Kobayashi), characters with their
+ * animations and scripts, scenery. */
 #include "battle.h"
 #include "game.h"
 

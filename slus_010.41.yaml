@@ -30,6 +30,7 @@ options:
   symbol_addrs_path:
     - symbol_addrs.txt
     - symbol_addrs_blob.txt
+    - symbol_addrs_exe.txt
   reloc_addrs_path:
     - reloc_addrs.txt
 

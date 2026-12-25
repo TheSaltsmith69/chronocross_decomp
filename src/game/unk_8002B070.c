@@ -189,7 +189,7 @@ void func_8002B34C(void) {
     }
     D_8006AF38 = 1;
     func_800AA698();
-    func_800B5C9C();
+    Kz_ActionStart();
     D_8006AF38 = 0;
     if (D_8006AF34 == 0 && D_8006AF3C != NULL) {
         D_8006AF3C();
@@ -201,7 +201,7 @@ void func_8002B3D4(void *func) {
 }
 
 void func_8002B3E0(void) {
-    func_800B5864();
+    Kz_ActionRead();
 }
 
 void func_8002B400(void) {

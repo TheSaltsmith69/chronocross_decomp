@@ -360,7 +360,7 @@ differences and still be one small edit from a match (func_800C34E0@ov_field: 24
 difference with registers masked, then change only things that influence register choice. These solved most of the round's large functions:
 
 - **A local gets an argument register when it is also passed in that position somewhere else.** `w` moved from v1 to a1 once the same
-  variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, func_800B5C9C@ov_battle).
+  variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, Kz_ActionStart@ov_battle).
 - Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
   (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, func_800B738C@ov_battle).
 - Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
@@ -475,7 +475,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   (func_801C633C@ov_eff_ki_deth). Results go into new `u8` variables instead of back into the inputs.
 - The same code at the end of both branches, with a block-local pointer in each (func_801F2E44); block-scoped locals per `case`
   (func_8002B8C0, func_801C5E04@ov_eff_k_monk).
-- Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (func_800B5AFC@ov_battle).
+- Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (Kz_resourceOpenExec@ov_battle).
 - Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (func_801EB09C@ov_result).
 - An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
 - `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).

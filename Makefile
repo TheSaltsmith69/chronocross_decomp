@@ -181,11 +181,19 @@ OVERLAYS += $(EFFECTS)
 
 -include local.mk
 
+# splat takes C functions that return a pointer for undefined, and would give them
+# a fixed address. $(call OWN_NAMES,symbols,undefined): the names in the first file
+# are all defined in C, take them out of the second.
+define OWN_NAMES
+awk 'NR==FNR { own[$$1]; next } !($$1 in own)' $(1) $(2) > $(2).tmp && mv $(2).tmp $(2)
+endef
+
 # splat writes .align 3 on jump tables that happen to sit on an 8-byte boundary.
 # They only need word alignment, and since the battle overlay was split into
 # three objects (the third one's rodata starts at 0x800A38AC) the stricter
 # alignment would add padding.
-ov_battle_POSTSPLIT := sed -i 's/^\.align 3$$/.align 2/' asm/ov_battle/nonmatchings/*/*.s
+ov_battle_POSTSPLIT = sed -i 's/^\.align 3$$/.align 2/' asm/ov_battle/nonmatchings/*/*.s && \
+	$(call OWN_NAMES,symbol_addrs_ov_battle.txt,linker_scripts/ov_battle_undefined_funcs_auto.txt)
 
 define OVERLAY_RULES
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
@@ -227,13 +235,9 @@ verify:
 	@$(MAKE) --no-print-directory check $(OVERLAYS:%=check-%)
 	@echo "VERIFIED: the EXE and all $(words $(OVERLAYS)) overlays match"
 
-# splat takes C functions that return a pointer for undefined, and would give them
-# a fixed address. The names in symbol_addrs_blob.txt are all defined in C.
-UNDEF_AUTO := linker_scripts/undefined_funcs_auto.txt
 split:
 	$(PYTHON) -m splat split $(BASENAME).yaml
-	awk 'NR==FNR { own[$$1]; next } !($$1 in own)' symbol_addrs_blob.txt $(UNDEF_AUTO) > $(UNDEF_AUTO).tmp
-	mv $(UNDEF_AUTO).tmp $(UNDEF_AUTO)
+	$(call OWN_NAMES,symbol_addrs_blob.txt,linker_scripts/undefined_funcs_auto.txt)
 
 $(BUILD)/%.o: %.s
 	@mkdir -p $(dir $@)

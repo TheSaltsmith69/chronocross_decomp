@@ -2,9 +2,11 @@
 
 /* Shadows, and the commands for characters in battle scripts. scriptRun runs a script: it
  * finds the command in the table D_800A0F0C. a->args[0] is the code, arguments follow. A command
- * returns how many halfwords to go on, or 0: that is all for this frame. Names in the comments are
- * those in the error messages. Places and angles are in three script variables, in the order
- * x, z, y. */
+ * returns how many halfwords to go on, or 0: that is all for this frame. Places and angles are in
+ * three script variables, in the order x, z, y.
+ * The names with kz_ are those of the developers, from the error messages (kz: probably Kazumi
+ * Kobayashi, who programmed the battle polygon models and sequences). Most names in the comments,
+ * like MoveT, are from the messages as well. */
 
 s32 RotTransPers(SVECTOR *, s32 *, s32 *, s32 *);
 s32 abs(s32);
@@ -705,10 +707,10 @@ void func_800AC944(OvalTask *n) {
     }
 }
 
-/* OvalMoveS: go to a character on an oval. arg[1], arg[2]: which one; [3]: which side of it;
+/* Go to a character on an oval. arg[1], arg[2]: which one; [3]: which side of it;
  * [4]: how wide the oval is; [5]: speed; [6]: variable for the angle; [7]: variable with the
  * angle at the end. */
-s32 func_800ACADC(Actor *a) {
+s32 kz_OvalMoveS(Actor *a) {
     VECTOR v;
     VECTOR d;
     VECTOR c;
@@ -769,8 +771,8 @@ s32 func_800ACADC(Actor *a) {
     return 8;
 }
 
-/* GetStandPos: the place in the battle where it belongs. */
-s32 func_800ACDB0(Actor *a) {
+/* The place in the battle where it belongs. */
+s32 kz_GetStandPos(Actor *a) {
     s16 *d = scriptVar(a, a->args[1]);
     BattleChar *c = func_800B54D0(a);
 
@@ -783,8 +785,8 @@ s32 func_800ACDB0(Actor *a) {
     return 2;
 }
 
-/* GetPos: a place at another character; sides as in OvalMoveS. */
-s32 func_800ACE44(Actor *a) {
+/* A place at another character; sides as in OvalMoveS. */
+s32 kz_GetPos(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     Actor *other;
@@ -828,8 +830,8 @@ s32 func_800ACFB0(Actor *a) {
     return 2;
 }
 
-/* GetApproachPos: the place next to another character. */
-s32 func_800AD018(Actor *a) {
+/* The place next to another character. */
+s32 kz_GetApproachPos(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     Actor *other;
@@ -850,8 +852,8 @@ s32 func_800AD018(Actor *a) {
     return 4;
 }
 
-/* GetApproachPos2: the same, for bone arg[4] of this one. */
-s32 func_800AD150(Actor *a) {
+/* The same, for bone arg[4] of this one. */
+s32 kz_GetApproachPos2(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     Actor *other;
@@ -872,8 +874,8 @@ s32 func_800AD150(Actor *a) {
     return 5;
 }
 
-/* GetELPos: the place of bone arg[3] of a character. */
-s32 func_800AD288(Actor *a) {
+/* The place of bone arg[3] of a character. */
+s32 kz_GetELPos(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     s16 *r;
@@ -891,8 +893,8 @@ s32 func_800AD288(Actor *a) {
     return 5;
 }
 
-/* GetRaitoPos (ratio): a point on the way to another character, arg[5] / 4096 of the distance. */
-s32 func_800AD36C(Actor *a) {
+/* Raito: ratio. A point on the way to another character, arg[5] / 4096 of the distance. */
+s32 kz_GetRaitoPos(Actor *a) {
     VECTOR from, to, dir;
     MATRIX m;
     s32 d;
@@ -930,9 +932,9 @@ s32 func_800AD36C(Actor *a) {
     return 6;
 }
 
-/* GetLenPos: arg[4] units in front of a character, for the angle in variable arg[3].
+/* Arg[4] units in front of a character, for the angle in variable arg[3].
  * Original bug: the error text is chosen by arg[2], not arg[1]. */
-s32 func_800AD564(Actor *a) {
+s32 kz_GetLenPos(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     Actor *other;
@@ -956,8 +958,8 @@ s32 func_800AD564(Actor *a) {
     return 6;
 }
 
-/* GetKabuShockPos: one unit from bone arg[3] of a character, 60 degrees up from this one. */
-s32 func_800AD6A8(Actor *a) {
+/* One unit from bone arg[3] of a character, 60 degrees up from this one. */
+s32 kz_GetKabuShockPos(Actor *a) {
     VECTOR d, v;
     SVECTOR rot;
     MATRIX m, unused;
@@ -1641,8 +1643,8 @@ s32 func_800AF458(Actor *a) {
     return 3;
 }
 
-/* RetMoveT: go back to its place in the battle in arg[2] frames. */
-s32 func_800AF4F4(Actor *a) {
+/* Go back to its place in the battle in arg[2] frames. */
+s32 kz_RetMoveT(Actor *a) {
     SVECTOR s;
     VECTOR d, v;
     s32 r;
@@ -1686,8 +1688,8 @@ void func_800AF690(LookTask *t) {
     actorGetPointPos(t->target->actor, t->bone, &t->actor->look);
 }
 
-/* FaceLockOn: look at bone arg[3] of a character. */
-s32 func_800AF6C4(Actor *a) {
+/* Look at bone arg[3] of a character. */
+s32 kz_FaceLockOn(Actor *a) {
     s16 *arg = a->args;
     s16 kind = arg[1];
     u16 bone = arg[3];
@@ -1743,8 +1745,8 @@ s32 func_800AF83C(Actor *a) {
     return 1;
 }
 
-/* GetAttackData: which attack it is, and with which hand. */
-s32 func_800AF8B8(Actor *a) {
+/* Which attack it is, and with which hand. */
+s32 Kz_GeAttackData(Actor *a) {
     s16 *arg = a->args;
     BattleAction *p = getAction();
     s16 *kind, *hand;
@@ -1760,9 +1762,9 @@ s32 func_800AF8B8(Actor *a) {
     return 3;
 }
 
-/* GetHokanFrame: how many frames to blend from the attack before into this one. The table is in
+/* How many frames to blend from the attack before into this one. The table is in
  * the files of the model: [other hand + (attack before + 1) * 2][attack][hand]. */
-s32 func_800AF954(Actor *a) {
+s32 Kz_GetHokanFrame(Actor *a) {
     s16 *arg = a->args;
     u8 *h = func_8009AB14(a);
     BattleAction *q = getAction();
@@ -1787,8 +1789,8 @@ s32 func_800AFA2C(void) {
     return 1;
 }
 
-/* GetCommon: the next ones put something about the caster (arg[1] = 0) or the target (1) in variable arg[2]. */
-s32 func_800AFA34(Actor *a) {
+/* The next ones put something about the caster (arg[1] = 0) or the target (1) in variable arg[2]. */
+s32 kz_GetCommon(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1799,8 +1801,7 @@ s32 func_800AFA34(Actor *a) {
     return 3;
 }
 
-/* GetHitType */
-s32 func_800AFAC8(Actor *a) {
+s32 kz_GetHitType(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1811,8 +1812,7 @@ s32 func_800AFAC8(Actor *a) {
     return 3;
 }
 
-/* GetDeath */
-s32 func_800AFB5C(Actor *a) {
+s32 kz_GetDeath(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1823,8 +1823,7 @@ s32 func_800AFB5C(Actor *a) {
     return 3;
 }
 
-/* GetStatusL */
-s32 func_800AFBF4(Actor *a) {
+s32 kz_GetStatusL(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1835,8 +1834,7 @@ s32 func_800AFBF4(Actor *a) {
     return 3;
 }
 
-/* GetStatusH */
-s32 func_800AFC88(Actor *a) {
+s32 kz_GetStatusH(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1847,8 +1845,7 @@ s32 func_800AFC88(Actor *a) {
     return 3;
 }
 
-/* GetBtStatus0 */
-s32 func_800AFD1C(Actor *a) {
+s32 kz_GetBtStatus0(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1859,8 +1856,7 @@ s32 func_800AFD1C(Actor *a) {
     return 3;
 }
 
-/* GetBtStatus1 */
-s32 func_800AFDB0(Actor *a) {
+s32 kz_GetBtStatus1(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1871,8 +1867,7 @@ s32 func_800AFDB0(Actor *a) {
     return 3;
 }
 
-/* GetBtStatus2 */
-s32 func_800AFE44(Actor *a) {
+s32 kz_GetBtStatus2(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1883,8 +1878,7 @@ s32 func_800AFE44(Actor *a) {
     return 3;
 }
 
-/* GetBtStatus3 */
-s32 func_800AFED8(Actor *a) {
+s32 kz_GetBtStatus3(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1895,8 +1889,8 @@ s32 func_800AFED8(Actor *a) {
     return 3;
 }
 
-/* GetAttrib: its element */
-s32 func_800AFF6C(Actor *a) {
+/* Its element */
+s32 kz_GetAttrib(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1907,8 +1901,8 @@ s32 func_800AFF6C(Actor *a) {
     return 3;
 }
 
-/* GetMonBit: it is a monster */
-s32 func_800B0000(Actor *a) {
+/* It is a monster */
+s32 kz_GetMonBit(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1919,8 +1913,7 @@ s32 func_800B0000(Actor *a) {
     return 3;
 }
 
-/* GetOption */
-s32 func_800B0098(Actor *a) {
+s32 kz_GetOption(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -1931,8 +1924,8 @@ s32 func_800B0098(Actor *a) {
     return 3;
 }
 
-/* Erase: take it out of the battle. */
-s32 func_800B012C(Actor *a) {
+/* Take it out of the battle. */
+s32 kz_Erase(Actor *a) {
     BattleChar *c = func_800B54D0(a);
 
     if (c == 0) {
@@ -1955,8 +1948,7 @@ s32 func_800B01C8(Actor *a) {
     return 2;
 }
 
-/* GetModelNum */
-s32 func_800B01E4(Actor *a) {
+s32 kz_GetModelNum(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B54D0(a);
 
@@ -1967,8 +1959,7 @@ s32 func_800B01E4(Actor *a) {
     return 2;
 }
 
-/* GetPnum */
-s32 func_800B0268(Actor *a) {
+s32 kz_GetPnum(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B54D0(a);
 
@@ -1979,8 +1970,8 @@ s32 func_800B0268(Actor *a) {
     return 2;
 }
 
-/* GetNumberTarget: how many targets there are, and which one this is. */
-s32 func_800B02EC(Actor *a) {
+/* How many targets there are, and which one this is. */
+s32 kz_GetNumberTarget(Actor *a) {
     s16 *arg = a->args;
     s16 *count, *index;
     BattleChar *p;
@@ -2008,8 +1999,8 @@ s32 func_800B02EC(Actor *a) {
     return 3;
 }
 
-/* CheckEquipGrandorion: it has the Masamune (Grandleon in Japan) ... */
-s32 func_800B03B0(Actor *a) {
+/* It has the Masamune (Grandleon in Japan) ... */
+s32 kz_CheckEquipGrandorion(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B54D0(a);
 
@@ -2020,8 +2011,8 @@ s32 func_800B03B0(Actor *a) {
     return 2;
 }
 
-/* CheckEquipBraveShield: ... the Hero's Shield ... */
-s32 func_800B0434(Actor *a) {
+/* ... the Hero's Shield ... */
+s32 kz_CheckEquipBraveShield(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B54D0(a);
 
@@ -2032,8 +2023,8 @@ s32 func_800B0434(Actor *a) {
     return 2;
 }
 
-/* CheckEquipBraveGoods: ... the Hero's Medal. */
-s32 func_800B04B8(Actor *a) {
+/* ... the Hero's Medal. */
+s32 kz_CheckEquipBraveGoods(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B54D0(a);
 
@@ -2044,8 +2035,7 @@ s32 func_800B04B8(Actor *a) {
     return 2;
 }
 
-/* GetBeta */
-s32 func_800B053C(Actor *a) {
+s32 kz_GetBeta(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = func_800B5624(a, arg[1]);
 
@@ -2219,8 +2209,8 @@ s32 func_800B0A9C(Actor *a) {
     return 1;
 }
 
-/* CallDamage: show the damage of this one now. */
-s32 func_800B0ABC(Actor *a) {
+/* Show the damage of this one now. */
+s32 kz_CallDamage(Actor *a) {
     BattleChar *c = func_800B5624(a, 1);
 
     if (c == 0) {
@@ -2232,7 +2222,7 @@ s32 func_800B0ABC(Actor *a) {
 
 /* CallDamageTarget. Original bug: arg is never set. What is left in the register is the address of
  * this function, so it looks for target 0x27BD, half of its own first instruction. */
-s32 func_800B0B10(void) {
+s32 kz_CallDamageTarget(void) {
     s16 *arg;
     BattleChar *c;
 
@@ -2244,8 +2234,8 @@ s32 func_800B0B10(void) {
     return 2;
 }
 
-/* ChgEye: other eyes. */
-s32 func_800B0B68(Actor *a) {
+/* Other eyes. */
+s32 kz_ChgEye(Actor *a) {
     BattleChar *c = func_800B54D0(a);
 
     if (c == 0) {
@@ -2257,8 +2247,8 @@ s32 func_800B0B68(Actor *a) {
     return 2;
 }
 
-/* BlinkOn: let the eyes blink. */
-s32 func_800B0BE8(Actor *a) {
+/* Let the eyes blink. */
+s32 kz_BlinkOn(Actor *a) {
     BattleChar *c = func_800B54D0(a);
 
     if (c == 0) {
@@ -2614,9 +2604,9 @@ void func_800B1D0C(ColorTask *task) {
     }
 }
 
-/* SoftFadeRGB: arg[1] frames, from color arg[2] to arg[4].
+/* Arg[1] frames, from color arg[2] to arg[4].
  * Original bug: if the command comes too late, the color at the end is never read. */
-s32 func_800B1EA4(Actor *a) {
+s32 kz_SoftFadeRGB(Actor *a) {
     CVECTOR c, e;
     ColorTask *n, *prev, *r;
     BattleChar *o;
@@ -2696,8 +2686,8 @@ void func_800B21C8(Actor *a) {
     }
 }
 
-/* LightPosEL: put a light at a bone of the caster or the target. arg[2]: light, bone << 8. */
-s32 func_800B2268(Actor *a) {
+/* Put a light at a bone of the caster or the target. arg[2]: light, bone << 8. */
+s32 kz_LightPosEL(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
 
@@ -2731,7 +2721,7 @@ s32 func_800B2320(Actor *a) {
 }
 
 /* Change how strong a light is. A newer task for the same light ends this one. */
-void func_800B2390(LightTask *t) {
+void Kz_procLight(LightTask *t) {
     s32 i;
     BattleChar *p;
 
@@ -2778,7 +2768,7 @@ s32 func_800B2548(Actor *a) {
     *(s32 *)&D_8007E8A8[k].color = longArg(arg + 2);
     D_8007E8A8[k].w18 = arg[4];
     D_8007E8A8[k].w14 = arg[5];
-    t = actorTaskStart(a, func_800B2390);
+    t = actorTaskStart(a, Kz_procLight);
     t->actor = a;
     t->light = k;
     t->time = arg[7];
@@ -2879,8 +2869,8 @@ s32 func_800B282C(Actor *a) {
     return 6;
 }
 
-/* DisElemMotion: animations leave bone arg[1] alone from now on. */
-s32 func_800B2A3C(Actor *a) {
+/* Animations leave bone arg[1] alone from now on. */
+s32 kz_DisElemMotion(Actor *a) {
     s32 i = a->args[1];
 
     if (i >= a->nbones) {
@@ -2890,8 +2880,8 @@ s32 func_800B2A3C(Actor *a) {
     return 2;
 }
 
-/* EnaElemMotion: animations move it again. */
-s32 func_800B2AD0(Actor *a) {
+/* Animations move it again. */
+s32 kz_EnaElemMotion(Actor *a) {
     s32 i = a->args[1];
 
     if (i >= a->nbones) {
@@ -3209,8 +3199,8 @@ s32 func_800B3714(Actor *a) {
     return 4;
 }
 
-/* CallDamTarget: target arg[1] reacts to the hit. */
-s32 func_800B3794(Actor *a) {
+/* Target arg[1] reacts to the hit. */
+s32 kz_CallDamTarget(Actor *a) {
     BattleChar *caster;
     BattleChar *c;
 
@@ -3232,8 +3222,8 @@ s32 func_800B3794(Actor *a) {
     return 2;
 }
 
-/* CallDamTargetAll: all targets do. */
-s32 func_800B3860(Actor *a) {
+/* All targets do. */
+s32 kz_CallDamTargetAll(Actor *a) {
     BattleChar *caster;
     s32 i;
     BattleChar *c;
@@ -3309,9 +3299,9 @@ void func_800B3A54(LinkTask *t) {
     }
 }
 
-/* LinkEid: arg[1], arg[2]: which character; [3]: bone of this one; [4]: of the other; [5] to [7]:
+/* Arg[1], arg[2]: which character; [3]: bone of this one; [4]: of the other; [5] to [7]:
  * not used later; [8]: frames, 0: no end. */
-s32 func_800B3B64(Actor *a) {
+s32 kz_LinkEid(Actor *a) {
     VECTOR v;
     s32 unused[4];
     s16 *arg = a->args;
@@ -3372,9 +3362,9 @@ s32 func_800B3D4C(Actor *a) {
     return 5;
 }
 
-/* TimRectTo: ... and where the result goes: arg[3] is the place in the texture of a character,
+/* ... and where the result goes: arg[3] is the place in the texture of a character,
  * a byte each for x and y. */
-s32 func_800B3D8C(Actor *a) {
+s32 kz_TimRectTo(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c;
     s16 r[2];

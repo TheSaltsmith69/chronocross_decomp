@@ -1,0 +1,6 @@
+// Functions of overlays that the EXE calls, only for slus_010.41.yaml: the overlays share their addresses,
+// so in symbol_addrs.txt these names would also land on other functions.
+
+// ---- ov_battle ----
+Kz_ActionRead = 0x800B5864; // type:func
+Kz_ActionStart = 0x800B5C9C; // type:func

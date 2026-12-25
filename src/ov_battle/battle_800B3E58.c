@@ -176,8 +176,8 @@ void func_800B417C(void) {
 /* "Kz_afImgProcCreate()\n  There is no free memory." The stray T after the end is in the original data. */
 const char D_800A38B8[52] = "Kz_afImgProcCreate()\n  \213\363\202\242\202\304\202\351\203\201\203\202\203\212\202\252\202\310\202\242\202\305\202\267\201B\n\0T";
 
-/* Kz_afImgProcCreate: put a free node at the end of list i. */
-TrailNode *func_800B41EC(Actor *a, s32 i, void *draw) {
+/* Put a free node at the end of list i. */
+TrailNode *Kz_afImgProcCreate(Actor *a, s32 i, void *draw) {
     TrailNode *n = D_800D9B38.next;
     TrailNode *r;
 
@@ -391,7 +391,7 @@ void func_800B4B34(TrailPoint *o) {
             v[0] = t->b;
             v[1] = s->b;
             v[2] = o->b;
-            p = func_800B41EC(a, o->list, func_800B4E88);
+            p = Kz_afImgProcCreate(a, o->list, func_800B4E88);
             if (p != 0) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
@@ -400,7 +400,7 @@ void func_800B4B34(TrailPoint *o) {
                 func_8009A8BC(0, v, &p->b);
                 p->a.pad = o->list;
             }
-            p = func_800B41EC(a, o->list, func_800B4E88);
+            p = Kz_afImgProcCreate(a, o->list, func_800B4E88);
             if (p != 0) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
@@ -668,8 +668,8 @@ void func_800B582C(void) {
     }
 }
 
-/* Kz_ActionRead: load the files of an attack. */
-void func_800B5864(void) {
+/* Load the files of an attack. */
+void Kz_ActionRead(void) {
     s32 i = 0;
     BattleAction *action = getAction();
     BattleChar *c;
@@ -764,8 +764,8 @@ s32 func_800B5AD4(s32 x) {
     }
 }
 
-/* Kz_resourceOpenExec: make the files of an attack ready for use. */
-void func_800B5AFC(Resource *p) {
+/* Make the files of an attack ready for use. */
+void Kz_resourceOpenExec(Resource *p) {
     BattleChar *c;
     Resource *r;
 
@@ -786,8 +786,8 @@ void func_800B5AFC(Resource *p) {
     }
 }
 
-/* Kz_ActionStart: let the caster attack, and the targets take it. */
-void func_800B5C9C(void) {
+/* Let the caster attack, and the targets take it. */
+void Kz_ActionStart(void) {
     BattleAction *action = getAction();
     BattleChar *c;
     Resource *s;
@@ -813,7 +813,7 @@ void func_800B5C9C(void) {
         if (s == 0)
             func_80029DD8("Kz_ActionStart()\n  " NOT_LOADED);
         if ((s->flags & 0x3F) == 0) {
-            func_800B5AFC(s);
+            Kz_resourceOpenExec(s);
             p = func_8004227C(0x19, 0x307461, s->flags & 0x3F); /* "at0" */
             if (p == 0)
                 func_80029DD8("Kz_ActionStart()\n  " NO_MOTION);
@@ -1239,7 +1239,7 @@ void func_800B7898(void) {
                 func_800BA54C(i, D_800DAF20.targets[0]);
                 func_800BA54C(D_800DAF20.targets[0], i);
                 func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
-                func_800B5864();
+                Kz_ActionRead();
                 if (D_800DDB30->orders[i][0].stage == 2) {
                     func_800B59D0();
                 }
@@ -7216,7 +7216,7 @@ void func_800C8748(void) {
 
     d->b112 = 5;
     func_800329B8((func_80019690(D_8006EB5C * 2, (D_8006EB5C * 2) | 1) << 24) + 0x30727061);
-    func_800B5864();
+    Kz_ActionRead();
     func_800B59D0();
     d->b119 = 1;
     func_800BA54C(d->target, d->fighter);
