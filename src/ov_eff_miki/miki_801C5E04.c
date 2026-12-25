@@ -63,10 +63,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C6F68();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -339,7 +339,7 @@ void func_801C6E88(void) {
     BattleChar *temp_v0;
 
     D_801C6F70 = 0;
-    func_8002E5B8();
+    effectScriptStart();
     temp_v0 = lookupCaster(0);
     D_801C6F90 = temp_v0;
     temp_v0->hC = 0x80;

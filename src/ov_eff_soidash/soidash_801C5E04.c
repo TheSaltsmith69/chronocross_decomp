@@ -33,10 +33,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C5FAC();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -47,7 +47,7 @@ void func_801C5F14(void) {
     s32 i;
 
     func_80029C68(D_801C6004);
-    func_8002E5B8();
+    effectScriptStart();
     trailsAlloc(1);
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */

@@ -16,7 +16,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        func_8002C130();
+        effectEnd();
         partyLoadAgain();
         break;
     case 0x100:
@@ -37,10 +37,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C616C();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -61,7 +61,7 @@ void func_801C5F0C(void) {
 void func_801C5F7C(void) {
     if ((D_801C61C4 != 0) && (func_80044DD4() == 0)) {
         func_8004AC00(D_801C61C4, 1);
-        func_8002E5B8();
+        effectScriptStart();
         func_8003D504(D_801C61C4);
         D_801C61C4 = 0;
     }

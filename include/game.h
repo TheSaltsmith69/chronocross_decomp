@@ -140,20 +140,20 @@ void *func_80029B50(s32 size);
 s32 func_80029D44(s32 type, s32); /* a new name */
 void func_8002A0A8(void);        /* run the script that was started last */
 Resource *func_8002AC64(Resource *, s32 caster, s32 target);  /* start a generator for them */
-s32 func_8002B1CC(s32 t, s32 curve);          /* 0 to 0x1000, not at the same speed all the time */
-void func_8002B400(void);
-void func_8002B4C8(void);
-void func_8002BC90(void);
-void func_8002BE30(void);
-void func_8002BE64(void);
-void func_8002BFC4(void);
-s32 func_8002E238(s32 command, EffectMsg *msg);
-void func_8002E768(Path *);                   /* measure it */
-void func_8002E948(Path *, u16 t, SVECTOR *out);  /* the place at t */
-void func_8002EE4C(Resource *);
-void func_8002EF9C(VECTOR *a, VECTOR *b, Path *);
-void func_8002F05C(PathData *);
-void func_8002F078(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
+s32 curveTime(s32 t, s32 curve);              /* 0 to 0x1000, not at the same speed all the time */
+void semaphoreReset(void);
+void actionCheckEnd(void);
+void effectLoadStep(void);
+void effectClear(void);
+void effectFrame(void);
+void effectStart(void);
+s32 effectRunCommand(s32 command, EffectMsg *msg);
+void pathMeasure(Path *);                     /* measure it */
+void pathAt(Path *, u16 t, SVECTOR *out);         /* the place at t */
+void pathFree(Resource *);
+void pathAddLine(VECTOR *a, VECTOR *b, Path *);
+void pathFromFile(PathData *);
+void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
 void backColorSet(s32 r, s32 g, s32 b);            /* set D_8006B308 */
 void fogSetNearFar(s32 near, s32 far, s32 h);      /* set the fog */
 void fogSetColor(s32 r, s32 g, s32 b);             /* its color */
@@ -249,7 +249,7 @@ s32 func_80028614(s32 fd);       /* PCclose */
 void func_80029C3C(RECT *);
 void func_80029D9C(void);        /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
-void func_8002B5C0(void);
+void controllersInit(void);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void taskMemoryMake(s32 size, s32);

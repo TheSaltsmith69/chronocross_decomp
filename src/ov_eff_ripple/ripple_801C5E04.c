@@ -73,10 +73,10 @@ s32 func_801C5E04(s32 mode, void *arg1) {
         break;
     case 2:
         func_801C82DC();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -559,7 +559,7 @@ void func_801C7580(void) {
     D_801C8B98 = 0;
     func_801C74CC();
     func_80029C68(D_801C8988);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 typedef struct { u8 pad0[8]; s16 size, height; } RippleArg;

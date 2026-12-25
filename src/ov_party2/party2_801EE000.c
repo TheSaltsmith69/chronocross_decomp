@@ -809,7 +809,7 @@ void func_801F0A84(void) {
     while (1) {
         func_800A748C();
         ClearOTagR(D_80086FB4->ot2, 8);
-        func_8002B6C0();
+        controllersRead();
         func_800A71F0();
         switch (st) {
         case 0:

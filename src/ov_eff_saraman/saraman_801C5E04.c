@@ -221,10 +221,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C8048();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -598,7 +598,7 @@ void func_801C7204(void) {
     D_801C8BAC = 0;
     func_8002A228(0x74696E69);
     func_80029C68(D_801C8ADC);
-    func_8002B41C();
+    semaphoreUp();
 }
 
 void func_801C7538(EffectMsg *e) {
@@ -703,8 +703,8 @@ void func_801C798C() {
     }
     if (D_801C8B88 != 0 && func_80044EE0(1) == 0) {
         if (D_801C8B90 == 0) {
-            func_8002E5B8();
-            func_8002B434();
+            effectScriptStart();
+            semaphoreDown();
             actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
             D_801C8BAC = 1;
             D_801C8B80 = 1;

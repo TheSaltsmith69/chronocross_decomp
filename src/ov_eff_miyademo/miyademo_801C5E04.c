@@ -55,7 +55,7 @@ extern s32 D_801C6A70;
 s32 VSync(s32);
 void *func_80029B50(s32);
 s32 func_8002A040(s32);
-void func_8002E430(s32, s32, s32, s32, s32);
+void flashMask0(s32, s32, s32, s32, s32);
 void cameraScriptStartRes(Ob *);
 void timLoad(void *);
 void func_8003CC2C(s32);
@@ -166,10 +166,10 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
         break;
     case 2:
         func_801C6784();
-        ret = func_8002CEB4(2, b);
+        ret = effectCommand(2, b);
         break;
     default:
-        ret = func_8002CEB4(a, b);
+        ret = effectCommand(a, b);
         break;
     }
     return ret;
@@ -274,8 +274,8 @@ void func_801C65BC(void) {
     s32 unused[2];
 
     func_80029C68(D_801C69C8);
-    func_8002E5B8();
-    func_8002B41C();
+    effectScriptStart();
+    semaphoreUp();
     D_8006B43E = 0;
     D_801C6A70 = rand();
     D_8006B394 = 1;
@@ -309,7 +309,7 @@ void func_801C65BC(void) {
 
 void func_801C6728(void) {
     if (!(func_8002A040(0) & 0xFF) && (D_8006AF34 == 1) && (D_8007EE28 != D_801C6A6C)) {
-        func_8002B434();
+        semaphoreDown();
     }
 }
 
@@ -342,7 +342,7 @@ void func_801C6784(void) {
             actorClearFlags(k, ACTOR_HIDDEN);
         }
     }
-    func_8002E430(0, 0, 0, 2, 0x3C);
+    flashMask0(0, 0, 0, 2, 0x3C);
     D_8006B43E = 1;
 }
 

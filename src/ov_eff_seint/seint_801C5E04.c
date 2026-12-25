@@ -48,10 +48,10 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
         break;
     case 2:
         func_801C6440();
-        r = func_8002CEB4(2, e);
+        r = effectCommand(2, e);
         break;
     default:
-        r = func_8002CEB4(m, e);
+        r = effectCommand(m, e);
         break;
     }
     return r;
@@ -121,7 +121,7 @@ void func_801C60FC(void) {
     actorMakeWeapons(u, 0);
     D_801C6E3C = u;
     func_80029C68(D_801C64F4);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801C6438(void) {

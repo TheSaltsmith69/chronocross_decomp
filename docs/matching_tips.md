@@ -474,10 +474,10 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
   (func_801C633C@ov_eff_ki_deth). Results go into new `u8` variables instead of back into the inputs.
 - The same code at the end of both branches, with a block-local pointer in each (func_801F2E44); block-scoped locals per `case`
-  (func_8002B8C0, func_801C5E04@ov_eff_k_monk).
+  (controllerRead, func_801C5E04@ov_eff_k_monk).
 - Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (Kz_resourceOpenExec@ov_battle).
 - Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (resultReadButtons@ov_result).
-- An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
+- An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (controllerRead).
 - `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (shopTakeFromGrid@ov_shop).
 - A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
   `volatile` gives `lhu` and shifts (screenColorTask@ov_battle).
@@ -568,14 +568,14 @@ Other:
 ## Round 21
 
 Method:
-- A large `switch` interpreter is easier than its size suggests. func_8002CEB4 (1,249 instructions, 100 cases) matched in four batches: write each case
+- A large `switch` interpreter is easier than its size suggests. effectCommand (1,249 instructions, 100 cases) matched in four batches: write each case
   in address order, let gcc merge the tails, then fix the few cases that differ.
 - When only registers differ, look at the priorities first (`refs * log2(refs) / length`). resultKeepBattle@ov_result needed one more use for one variable.
 - A masked listing hides branch targets. If a variant shows no difference but is not a match, print the raw words.
 
 Variables and registers:
 - One loop counter for all loops if the original keeps the same s-register, separate ones if the registers differ.
-- A parameter copied into two typed locals (`Cm *c = p0; s16 *arg = p0;`) and still used itself gives `move s1,a1; move a2,a1` (func_8002CEB4).
+- A parameter copied into two typed locals (`Cm *c = p0; s16 *arg = p0;`) and still used itself gives `move s1,a1; move a2,a1` (effectCommand).
 - A `u8` flag set only to 0 and 1 and tested in a later block keeps `andi v0,s5,0xff`, if it is not reused for another value (targetDrawName@ov_battle).
 - Reusing one variable (`b = dir; b *= a;`) forces the late load in a `mult`.
 - Spill slots follow the declaration order of the locals. Reduced loop addresses are numbered from the one computed last to the first.

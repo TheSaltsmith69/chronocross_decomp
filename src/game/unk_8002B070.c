@@ -60,7 +60,7 @@ typedef struct { s32 w0, w4, w8, wC; } PadRecord;
 extern u8 D_8006AF2C;                 /* the semaphore has just become free */
 extern s32 D_8006AF34;                /* the semaphore: for how many things the battle waits */
 extern u8 D_8006AF38;                 /* an action is just starting */
-extern void (*D_8006AF3C)(void);      /* called at the end of an action; func_8002B484 */
+extern void (*D_8006AF3C)(void);      /* called at the end of an action; actionFinish */
 extern s32 D_8006AF40;                /* which of D_8007E9E8 gets the second port */
 extern u8 D_8006AF44[];               /* which motor gets which byte */
 extern void *D_8006AF58;              /* sounds of the effect */
@@ -92,14 +92,14 @@ s32 func_80022474();                  /* no prototype here: the argument is a si
 void cameraFreePaths(void);
 void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
-void func_8002B8C0(PadData *in, Controller *c, s32 port);
-void func_8002BB7C(Controller *c, s32 buttons);
-void func_8002BC2C(Controller *c);
-void func_8002BF30(void);
-void func_8002F53C(s32 part, s32 step, SVECTOR *p, VECTOR *out);
+void controllerRead(PadData *in, Controller *c, s32 port);
+void controllerSetButtons(Controller *c, s32 buttons);
+void controllerClear(Controller *c);
+void lensFlaresOn(void);
+void splinePoint(s32 part, s32 step, SVECTOR *p, VECTOR *out);
 
 /* The box around some points, and its middle. */
-void func_8002B070(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min) {
+void pointsBox(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min) {
     s32 i;
 
     max->vx = max->vy = max->vz = -0x7FFF;
@@ -131,7 +131,7 @@ void func_8002B070(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *mi
 
 /* Time from 0 to 0x1000 (then back again) on a curve: 1: sine, 2: 1 - cosine of a quarter turn,
  * 3 and 4: the same with a half turn. */
-s32 func_8002B1CC(s32 t, s32 curve) {
+s32 curveTime(s32 t, s32 curve) {
     s32 v;
 
     if ((t >> 12) & 1) {
@@ -165,7 +165,7 @@ s32 func_8002B1CC(s32 t, s32 curve) {
 }
 
 /* Make a light for the effect editor. */
-Resource *func_8002B2D0(void) {
+Resource *lightMakeForEditor(void) {
     Resource *p = func_80029B50(0x20);
 
     func_8003F884(p, 0x20);
@@ -181,7 +181,7 @@ Resource *func_8002B2D0(void) {
 const char D_80062B04[] = "\x96\xB3\x8C\xF8\x82\xC8\x83\x5A\x83\x7D\x83\x74\x83\x48\x81\x5B\x83\x4A\x83\x45\x83\x93\x83\x5E\x8C\xB8\x8E\x5A";
 
 /* Start the action that the battle has planned. */
-void func_8002B34C(void) {
+void actionStart(void) {
     if (D_8006AF34 != 0) {
         /* "ActionStart must not be called during an action" */
         func_80029DD8("Action\x92\x86\x82\xC9" "ActionStart\x82\xA9\x82\xAF\x82\xBF\x82\xE1\x82\xA2\x82\xAF\x82\xDC\x82\xB9\x82\xF1");
@@ -196,27 +196,30 @@ void func_8002B34C(void) {
     }
 }
 
-void func_8002B3D4(void *func) {
+/* What is called at the end of an action. */
+void actionSetEndFunc(void *func) {
     D_8006AF3C = func;
 }
 
-void func_8002B3E0(void) {
+/* Load what the planned action needs. */
+void actionRead(void) {
     Kz_ActionRead();
 }
 
-void func_8002B400(void) {
+/* Nothing to wait for. */
+void semaphoreReset(void) {
     D_8006AF2C = 0;
     D_8006AF34 = 0;
     D_8006AF30 = 0;
 }
 
 /* The semaphore: one more thing to wait for. */
-void func_8002B41C(void) {
+void semaphoreUp(void) {
     D_8006AF34++;
 }
 
 /* One less. */
-void func_8002B434(void) {
+void semaphoreDown(void) {
     s32 n = D_8006AF34 - 1;
 
     D_8006AF34 = n;
@@ -228,9 +231,9 @@ void func_8002B434(void) {
 }
 
 /* An action is over. */
-void func_8002B484(void) {
+void actionFinish(void) {
     if (D_8006B479 == 0) {
-        func_8002C130();
+        effectEnd();
     } else {
         actionEnd();
         attackClear();
@@ -238,7 +241,7 @@ void func_8002B484(void) {
 }
 
 /* Every frame: when nothing is left to wait for and nobody runs a command any more, the action is over. */
-void func_8002B4C8(void) {
+void actionCheckEnd(void) {
     s32 i;
     BattleChar *p;
     Actor *a;
@@ -269,7 +272,7 @@ void func_8002B4C8(void) {
 }
 
 /* Get the controllers ready. */
-void func_8002B5C0(void) {
+void controllersInit(void) {
     s32 i;
 
     if (D_8006B3F4 != 0) {
@@ -300,7 +303,7 @@ void func_8002B5C0(void) {
 }
 
 /* Read the controllers. */
-void func_8002B6C0(void) {
+void controllersRead(void) {
     s32 i, k;
     PadData *tap;
 
@@ -328,11 +331,11 @@ void func_8002B6C0(void) {
                 if (i == 1) {
                     k = D_8006AF40;
                 }
-                func_8002B8C0(tap, &D_8007E9E8[k], i);
+                controllerRead(tap, &D_8007E9E8[k], i);
             }
             break;
         }
-        func_8002B8C0((PadData *)&D_8007EAA8[i], &D_8007E9E8[k], i << 4);
+        controllerRead((PadData *)&D_8007EAA8[i], &D_8007E9E8[k], i << 4);
     }
     if (D_8006B3F4 != 0) {
         D_803D2A5C = (D_803D2A5C + 1) & 0xF;
@@ -346,7 +349,7 @@ void func_8002B6C0(void) {
 }
 
 /* What one controller says; the left stick counts as the arrow buttons, too. */
-void func_8002B8C0(PadData *in, Controller *c, s32 port) {
+void controllerRead(PadData *in, Controller *c, s32 port) {
     s32 state;
     u16 r;
     u16 k;
@@ -431,15 +434,15 @@ void func_8002B8C0(PadData *in, Controller *c, s32 port) {
                     k |= func_80022474(PAD_OK);
                 }
             }
-            func_8002BB7C(c, k & 0xFFFF);
+            controllerSetButtons(c, k & 0xFFFF);
             return;
         }
     }
-    func_8002BC2C(c);
+    controllerClear(c);
 }
 
 /* Let a controller rumble in the next frame. */
-void func_8002BB1C(Controller *c, s32 small, s32 big) {
+void controllerRumble(Controller *c, s32 small, s32 big) {
     s32 a = c->motorNext[0];
     s32 b = c->motorNext[1];
 
@@ -457,12 +460,13 @@ void func_8002BB1C(Controller *c, s32 small, s32 big) {
     }
 }
 
-void func_8002BB70(s32 on) {
+/* Vibration on or off. */
+void controllerSetVibration(s32 on) {
     D_8006B43D = on;
 }
 
 /* New buttons: what has been pressed, let go, held for long. */
-void func_8002BB7C(Controller *c, s32 buttons) {
+void controllerSetButtons(Controller *c, s32 buttons) {
     s32 t = c->held;
     u16 old = t;
 
@@ -485,7 +489,7 @@ void func_8002BB7C(Controller *c, s32 buttons) {
 }
 
 /* Nobody there. */
-void func_8002BC2C(Controller *c) {
+void controllerClear(Controller *c) {
     c->motorNext[0] = 0;
     c->motorNext[1] = 0;
     c->motorNow[0] = 0;
@@ -504,14 +508,14 @@ void func_8002BC2C(Controller *c) {
 }
 
 /* Start the effect as soon as it is there. */
-void func_8002BC6C(void) {
+void effectStartWhenLoaded(void) {
     if (D_8007EAF8 == 0) {
         D_8006AF50 = 1;
     }
 }
 
 /* Loading an effect, one file after the other: sounds, resources ("prd"), program. */
-void func_8002BC90(void) {
+void effectLoadStep(void) {
     static const char prd[8] = "prd";
     s32 n = D_8007EE80;
     s32 size, file;
@@ -555,7 +559,8 @@ loop:
     }
 }
 
-void func_8002BE30(void) {
+/* No effect, and none is being loaded. */
+void effectClear(void) {
     D_8006B474 = 0;
     D_8007EE80 = 0;
     D_8006AF50 = 0;
@@ -565,14 +570,14 @@ void func_8002BE30(void) {
 }
 
 /* Every frame: the program of the effect. */
-void func_8002BE64(void) {
+void effectFrame(void) {
     if (D_8007EAF8) {
         runEffect(EFFECT_FRAME, NULL);
     }
 }
 
-/* Stop the generators of the place that would be in the way during an effect. */
-void func_8002BE9C(void) {
+/* Turn off the lens flares (0x15) of the place during an effect. */
+void lensFlaresOff(void) {
     Resource *p = NULL;
 
     while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
@@ -586,7 +591,7 @@ void func_8002BE9C(void) {
 }
 
 /* Let them go on. */
-void func_8002BF30(void) {
+void lensFlaresOn(void) {
     Resource *p = NULL;
 
     while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
@@ -600,7 +605,7 @@ void func_8002BF30(void) {
 }
 
 /* Start the effect that has been loaded. */
-void func_8002BFC4(void) {
+void effectStart(void) {
     s32 (*effect)(s32, EffectMsg *) = (s32 (*)(s32, EffectMsg *))0x801C5E04;
     Resource *res = D_8006AF4C;
     s32 i;
@@ -636,14 +641,14 @@ void func_8002BFC4(void) {
         D_8007EAF8 = 1;
         D_8006B238 = 1;
         effect(EFFECT_START, NULL);
-        func_8002BE9C();
+        lensFlaresOff();
     }
 }
 
 /* End the effect and free its memory. */
-void func_8002C130(void) {
+void effectEnd(void) {
     if (D_8006AF4C != NULL) {
-        func_8002E238(EFFECT_END, NULL);
+        effectRunCommand(EFFECT_END, NULL);
         func_80041C0C(D_8006AF4C);
         func_8003D504(D_8006AF4C);
         D_8006AF4C = NULL;
@@ -652,19 +657,21 @@ void func_8002C130(void) {
         D_800D8688 = 100;
     }
     D_8007EAF8 = 0;
-    func_8002BF30();
+    lensFlaresOn();
 }
 
-void func_8002C1B0(void *func) {
+/* Who gets the commands that effectCommand does not know, ... */
+void effectSetCommandFunc(void *func) {
     D_8006AF60 = func;
 }
 
-void func_8002C1BC(void) {
+/* ... nobody. */
+void effectClearCommandFunc(void) {
     D_8006AF60 = NULL;
 }
 
 /* Task: the color of a flash over the whole screen. */
-void func_8002C1C8(FlashFade *t) {
+void flashTask(FlashFade *t) {
     CVECTOR c;
     s16 dt = D_1F800010;
 
@@ -688,7 +695,7 @@ void func_8002C1C8(FlashFade *t) {
 }
 
 /* Task: the light that is everywhere. */
-void func_8002C334(LightFade *t) {
+void lightTask(LightFade *t) {
     CVECTOR c;
 
     if (D_1F800010 != 0) {
@@ -707,7 +714,7 @@ void func_8002C334(LightFade *t) {
 }
 
 /* Task: the fog. */
-void func_8002C460(FogFade *f) {
+void fogTask(FogFade *f) {
     CVECTOR c;
     s32 near, far;
     s32 u, t, w, w2, p, q;
@@ -746,7 +753,7 @@ void func_8002C460(FogFade *f) {
 }
 
 /* Task: the blur. A mistake: blue takes the values of green until the last frame. */
-void func_8002C60C(BlurFade *t) {
+void blurTask(BlurFade *t) {
     CVECTOR c;
     SVECTOR move, rot;
     DVECTOR middle;
@@ -782,7 +789,7 @@ void func_8002C60C(BlurFade *t) {
 }
 
 /* End all tasks with this function. */
-void func_8002C9C0(void *func) {
+void taskEndAllOf(void *func) {
     void *p = NULL;
 
     while ((p = taskFindNext(p, func)) != NULL) {
@@ -791,7 +798,7 @@ void func_8002C9C0(void *func) {
 }
 
 /* Stop the generators with this name, ... */
-void func_8002CA14(s32 name) {
+void genOffByName(s32 name) {
     Resource *p = NULL;
 
     while ((p = func_8004208C(p, RES_GENERATOR, name)) != NULL) {
@@ -801,7 +808,7 @@ void func_8002CA14(s32 name) {
 }
 
 /* ... let them go on. */
-void func_8002CA80(s32 name) {
+void genOnByName(s32 name) {
     Resource *p = NULL;
 
     while ((p = func_8004208C(p, RES_GENERATOR, name)) != NULL) {
@@ -814,41 +821,41 @@ void func_8002CA80(s32 name) {
 }
 
 /* The four parts of the place: off ... */
-void func_8002CAF4(void) {
-    func_8002CA14(NAME_NEAR);
+void bgNearOff(void) {
+    genOffByName(NAME_NEAR);
 }
 
-void func_8002CB18(void) {
-    func_8002CA14(NAME_FAR);
+void bgFarOff(void) {
+    genOffByName(NAME_FAR);
 }
 
-void func_8002CB3C(void) {
-    func_8002CA14(NAME_RING);
+void bgRingOff(void) {
+    genOffByName(NAME_RING);
 }
 
-void func_8002CB60(void) {
-    func_8002CA14(NAME_ROOF);
+void bgRoofOff(void) {
+    genOffByName(NAME_ROOF);
 }
 
 /* ... and on. */
-void func_8002CB84(void) {
-    func_8002CA80(NAME_RING);
+void bgRingOn(void) {
+    genOnByName(NAME_RING);
 }
 
-void func_8002CBA8(void) {
-    func_8002CA80(NAME_NEAR);
+void bgNearOn(void) {
+    genOnByName(NAME_NEAR);
 }
 
-void func_8002CBCC(void) {
-    func_8002CA80(NAME_FAR);
+void bgFarOn(void) {
+    genOnByName(NAME_FAR);
 }
 
-void func_8002CBF0(void) {
-    func_8002CA80(NAME_ROOF);
+void bgRoofOn(void) {
+    genOnByName(NAME_ROOF);
 }
 
 /* Task: how far the ground goes back. */
-void func_8002CC14(NumberFade *t) {
+void groundDepthTask(NumberFade *t) {
     s16 v;
 
     if (D_1F800010 != 0) {
@@ -864,26 +871,26 @@ void func_8002CC14(NumberFade *t) {
     }
 }
 
-/* Free the file that func_8002CD14 has used. */
-void func_8002CCC0(void *task) {
+/* Free the file that effectImagesTask has used. */
+void effectImagesFree(void *task) {
     if (D_8006AF58 != NULL) {
         func_8003D504(D_8006AF58);
     }
     D_8006AF58 = NULL;
     taskFree(task);
-    func_8002B434();
+    semaphoreDown();
 }
 
 /* Task: use a file as soon as it has been loaded. */
-void func_8002CD14(void *task) {
+void effectImagesTask(void *task) {
     if (func_80044DD4() == 0) {
         imagesLoad(D_8006AF58, 0, 0, 0, 0, 0, 0);
-        taskSetFunc(task, func_8002CCC0);
+        taskSetFunc(task, effectImagesFree);
     }
 }
 
 /* Task: the color of a character. */
-void func_8002CD70(ColorFade *t) {
+void charColorTask(ColorFade *t) {
     CVECTOR c;
     Actor *a;
 
@@ -906,7 +913,7 @@ void func_8002CD70(ColorFade *t) {
 }
 
 /* Run one command of an effect script; docs/effect_commands.md has more about them. */
-s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
+s32 effectCommand(s32 cmd, EffectMsg *msg) {
     EffectMsg *c = msg;
     s16 *arg = msg->h;
     SchedulerTask *t = D_8006AEE8;
@@ -986,25 +993,25 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_RING_OT: {
             NumberFade *p;
 
-            func_8002C9C0(func_8002CC14);
-            p = taskAllocMust(8, func_8002CC14);
+            taskEndAllOf(groundDepthTask);
+            p = taskAllocMust(8, groundDepthTask);
             p->time = 0;
             p->duration = c->h[2];
             p->to = c->h[4];
             p->from = D_800D8688;
-            func_8002CC14(p);
+            groundDepthTask(p);
             break;
         }
     case EFC_RING_OT_DEFAULT: {
             NumberFade *p;
 
-            func_8002C9C0(func_8002CC14);
-            p = taskAllocMust(8, func_8002CC14);
+            taskEndAllOf(groundDepthTask);
+            p = taskAllocMust(8, groundDepthTask);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_800D8688;
             p->to = 100;
-            func_8002CC14(p);
+            groundDepthTask(p);
             break;
         }
     case EFC_VIB_L:
@@ -1026,26 +1033,26 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         t->smallMotor = arg[2];
         break;
     case EFC_JOUTYU_RELOAD:
-        func_8002C9C0(func_8002CD14);
-        taskAllocMust(0, func_8002CD14);
+        taskEndAllOf(effectImagesTask);
+        taskAllocMust(0, effectImagesTask);
         func_8004582C(0xB);
         D_8006AF58 = func_8003D8F4(func_80044924(3), 1, 1);
         func_80045F14(3, D_8006AF58, 0);
-        func_8002B41C();
+        semaphoreUp();
         D_8006AF5C = 1;
         break;
     case EFC_AMBIENT_LIGHT: {
             LightFade *p;
 
-            func_8002C9C0(func_8002C334);
-            p = taskAllocMust(0xC, func_8002C334);
+            taskEndAllOf(lightTask);
+            p = taskAllocMust(0xC, lightTask);
             p->time = 0;
             p->duration = c->h[2];
             p->to.r = c->b[8];
             p->to.g = c->b[9];
             p->to.b = c->b[10];
             p->from = D_8006B308;
-            func_8002C334(p);
+            lightTask(p);
             break;
         }
     case EFC_LIGHT_CLEAR:
@@ -1234,41 +1241,41 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         func_8004A87C(0, c->h[2], c->h[4]);
         break;
     case EFC_BG_ON:
-        func_8002CBA8();
-        func_8002CBCC();
-        func_8002CBF0();
+        bgNearOn();
+        bgFarOn();
+        bgRoofOn();
         /* fall through */
     case EFC_BG_RING_ON:
-        func_8002CB84();
+        bgRingOn();
         break;
     case EFC_BG_OFF:
-        func_8002CAF4();
-        func_8002CB18();
-        func_8002CB60();
+        bgNearOff();
+        bgFarOff();
+        bgRoofOff();
         /* fall through */
     case EFC_BG_RING_OFF:
-        func_8002CB3C();
+        bgRingOff();
         break;
     case EFC_BG_FAR_ON:
-        func_8002CBCC();
+        bgFarOn();
         break;
     case EFC_BG_FAR_OFF:
-        func_8002CB18();
+        bgFarOff();
         break;
     case EFC_BG_NEAR_ON:
-        func_8002CBA8();
+        bgNearOn();
         break;
     case EFC_BG_NEAR_OFF:
-        func_8002CAF4();
+        bgNearOff();
         break;
     case EFC_BG_ROOF_ON:
-        func_8002CBF0();
+        bgRoofOn();
         break;
     case EFC_BG_ROOF_OFF:
-        func_8002CB60();
+        bgRoofOff();
         break;
     case EFC_FIRE_MAGIC:
-        func_8002BC6C();
+        effectStartWhenLoaded();
         break;
     case EFC_SHAKE:
         func_8003F9D8(c->b[8], c->b[9], c->h[2]);
@@ -1310,8 +1317,8 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_FOG: {
             FogFade *p;
 
-            func_8002C9C0(func_8002C460);
-            p = taskAllocMust(0x14, func_8002C460);
+            taskEndAllOf(fogTask);
+            p = taskAllocMust(0x14, fogTask);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_8007EDE4;
@@ -1322,14 +1329,14 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             p->to.r = c->b[12];
             p->to.g = c->b[13];
             p->to.b = c->b[14];
-            func_8002C460(p);
+            fogTask(p);
             break;
         }
     case EFC_BLUR: {
             BlurFade *p;
 
-            func_8002C9C0(func_8002C60C);
-            p = taskAllocMust(0x34, func_8002C60C);
+            taskEndAllOf(blurTask);
+            p = taskAllocMust(0x34, blurTask);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_8006B46C;
@@ -1351,7 +1358,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             p->middleFrom.vx = D_8006B470.vx;
             p->middleFrom.vy = D_8006B470.vy;
             D_8006B478 = c->b[0x1B];
-            func_8002C60C(p);
+            blurTask(p);
             break;
         }
     case EFC_DONT_VOLUME_RESET:
@@ -1360,16 +1367,16 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_FLASH_MASK0:
     case EFC_FLASH_MASK1:
         if (cmd == EFC_FLASH_MASK1) {
-            func_8002E2EC(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
+            flashMask1(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
         } else {
-            func_8002E430(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
+            flashMask0(c->b[9], c->b[10], c->b[11], c->b[8], c->h[2]);
         }
         break;
     case EFC_SUB_SEMA:
         D_8006AF30++;
         break;
     case EFC_ADD_SEMA:
-        func_8002B41C();
+        semaphoreUp();
         break;
     case EFC_SEP:
         c->w[2] = (s32)func_80041F0C(RES_SOUNDS, c->w[3]);
@@ -1454,7 +1461,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             ColorFade *p;
             Actor *m;
 
-            p = taskAllocMust(0x10, func_8002CD70);
+            p = taskAllocMust(0x10, charColorTask);
             p->time = 0;
             p->duration = c->h[2];
             p->to.r = c->b[8];
@@ -1465,7 +1472,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             p->from.r = m->color.r;
             p->from.g = m->color.g;
             p->from.b = m->color.b;
-            func_8002CD70(p);
+            charColorTask(p);
             break;
         }
     case EFC_KILL_GENERATER:
@@ -1595,7 +1602,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 }
 
 /* A command for the effect: its program takes it, or else the code above. */
-s32 func_8002E238(s32 command, EffectMsg *msg) {
+s32 effectRunCommand(s32 command, EffectMsg *msg) {
     s32 (*effect)(s32, EffectMsg *) = (s32 (*)(s32, EffectMsg *))0x801C5E04;
     s32 r;
 
@@ -1604,14 +1611,14 @@ s32 func_8002E238(s32 command, EffectMsg *msg) {
         D_8006AEE8 = NULL;
         return r;
     }
-    r = func_8002CEB4(command, msg);
+    r = effectCommand(command, msg);
     D_8006AEE8 = NULL;
     return r;
 }
 
-/* A flash behind or in front of the characters; blend -1: as before. */
-FlashFade *func_8002E284(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
-    FlashFade *p = taskAllocMust(0x10, func_8002C1C8);
+/* The task for a flash; blend is not used. */
+FlashFade *flashMake(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
+    FlashFade *p = taskAllocMust(0x10, flashTask);
 
     p->time = 0;
     p->to.r = r;
@@ -1621,11 +1628,12 @@ FlashFade *func_8002E284(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
     return p;
 }
 
-void func_8002E2EC(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
+/* The color over the whole screen goes to r, g, b; blend -1: as before. There are two layers, this one is drawn first. */
+void flashMask1(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
     FlashFade *p = NULL;
 
 again:
-    while ((p = taskFindNext(p, func_8002C1C8)) != NULL) {
+    while ((p = taskFindNext(p, flashTask)) != NULL) {
         if (p->flags & 1) {
             taskFree(p);
             goto again;
@@ -1634,20 +1642,21 @@ again:
     if (D_8007EDF0.r == r && D_8007EDF0.g == g && D_8007EDF0.b == b && (D_8007EDE1 == blend || blend == -1)) {
         return;
     }
-    p = func_8002E284(r, g, b, blend, frames);
+    p = flashMake(r, g, b, blend, frames);
     p->flags |= 1;
     p->from = D_8007EDF0;
     if (blend != -1) {
         D_8007EDE1 = blend;
     }
-    func_8002C1C8(p);
+    flashTask(p);
 }
 
-void func_8002E430(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
+/* The same for the other layer. */
+void flashMask0(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
     FlashFade *p = NULL;
 
 again:
-    while ((p = taskFindNext(p, func_8002C1C8)) != NULL) {
+    while ((p = taskFindNext(p, flashTask)) != NULL) {
         if (!(p->flags & 1)) {
             taskFree(p);
             goto again;
@@ -1656,25 +1665,25 @@ again:
     if (D_8007EDEC.r == r && D_8007EDEC.g == g && D_8007EDEC.b == b && (D_8007EDE0 == blend || blend == -1)) {
         return;
     }
-    p = func_8002E284(r, g, b, blend, frames);
+    p = flashMake(r, g, b, blend, frames);
     p->flags &= ~1;
     p->from = D_8007EDEC;
     if (blend != -1) {
         D_8007EDE0 = blend;
     }
-    func_8002C1C8(p);
+    flashTask(p);
 }
 
 /* Task: when no script runs any more there is one thing less to wait for. */
-void func_8002E574(void *task) {
+void effectScriptTask(void *task) {
     if (func_8002A040(0) == 0) {
-        func_8002B434();
+        semaphoreDown();
         taskFree(task);
     }
 }
 
 /* Start the script of the effect: "own" if the caster is the target and there is one, or "main". */
-void func_8002E5B8(void) {
+void effectScriptStart(void) {
     BattleChar *caster = lookupCaster(0);
     BattleChar *target = lookupTarget(0);
     s32 name;
@@ -1687,17 +1696,17 @@ void func_8002E5B8(void) {
         return;
     }
     func_8002A228(name);
-    func_8002B41C();
-    func_8002E574(taskAllocMust(8, func_8002E574));
+    semaphoreUp();
+    effectScriptTask(taskAllocMust(8, effectScriptTask));
 }
 
 /* Load the files of effect n, three each; an effect that has no program gets those of effect 0. */
 static const char prog[8] = "prog";
-void func_8002E660(s32 n) {
+void effectLoad(s32 n) {
     s32 k, file, first;
     SectorBuffer *p;
 
-    func_8002C130();
+    effectEnd();
     D_8006AF50 = 0;
     func_8004582C(0xB);
     first = n * 3;
@@ -1719,7 +1728,7 @@ void func_8002E660(s32 n) {
 }
 
 /* Measure a path, and how much of it is behind each point. */
-void func_8002E768(Path *l) {
+void pathMeasure(Path *l) {
     VECTOR a, b, c, d;
     s32 m = l->count - 1;
     s32 total = 0;
@@ -1779,7 +1788,7 @@ void func_8002E768(Path *l) {
 }
 
 /* The place on a path at t. */
-void func_8002E948(Path *l, u16 t, SVECTOR *o) {
+void pathAt(Path *l, u16 t, SVECTOR *o) {
     VECTOR v;
     s32 m = l->count - 1;
     u32 k = t;
@@ -1828,7 +1837,7 @@ void func_8002E948(Path *l, u16 t, SVECTOR *o) {
 }
 
 /* Leave out points of a path that are there twice; the new count if something has changed. */
-s32 func_8002EB28(Path *l) {
+s32 pathRemoveDoubles(Path *l) {
     PathPoint *buf, *d, *s, *q;
     s32 i, m, count;
 
@@ -1879,7 +1888,7 @@ static inline s32 countNodes(PathData *o) {
 }
 
 /* Make a smooth path through a list of points. */
-Path *func_8002ED00(PathData *o) {
+Path *pathMake(PathData *o) {
     Path *path;
     SVECTOR *points;
     PathNode *p;
@@ -1906,15 +1915,15 @@ Path *func_8002ED00(PathData *o) {
         d->vz = p->z;
         p = p->next;
     }
-    func_8002F078(n, points, func_8002EF9C, path);
+    splineLines(n, points, pathAddLine, path);
     path->count++;
-    func_8002E768(path);
+    pathMeasure(path);
     func_8003D504(points);
     return path;
 }
 
 /* Free what a resource of type 0x18 has besides itself. */
-void func_8002EE4C(Resource *res) {
+void pathFree(Resource *res) {
     PathData *p = func_80041F6C(res);
 
     if ((p->flags >> 5) & 1) {
@@ -1924,8 +1933,8 @@ void func_8002EE4C(Resource *res) {
     }
 }
 
-/* The same as func_8002ED00 with a path that is there already. */
-void func_8002EEA0(PathData *o, Path *path) {
+/* The same as pathMake with a path that is there already. */
+void pathRemake(PathData *o, Path *path) {
     PathNode *p;
     SVECTOR *points, *d;
     s32 n;
@@ -1946,14 +1955,14 @@ void func_8002EEA0(PathData *o, Path *path) {
         d++;
         p = p->next;
     }
-    func_8002F078(m, points, func_8002EF9C, path);
+    splineLines(m, points, pathAddLine, path);
     path->count++;
-    func_8002E768(path);
+    pathMeasure(path);
     func_8003D504(points);
 }
 
 /* Add a line to a path (count is one too low until the end). */
-void func_8002EF9C(VECTOR *a, VECTOR *b, Path *path) {
+void pathAddLine(VECTOR *a, VECTOR *b, Path *path) {
     PathPoint *d = &path->points[path->count];
     s32 i;
 
@@ -1979,14 +1988,14 @@ void func_8002EF9C(VECTOR *a, VECTOR *b, Path *path) {
 }
 
 /* A resource of type 0x18 that has been loaded: find its path. */
-void func_8002F05C(PathData *p) {
+void pathFromFile(PathData *p) {
     p->path = (Path *)((u8 *)p + p->u.count * sizeof(SVECTOR) + 0x34);
 }
 
 /* A smooth curve (a B-spline) near some points, eight lines for each; needs room for five points. */
-#define LINE(part, step, from, to) { func_8002F53C(part, step, &p[k], &to); line(&from, &to, path); }
+#define LINE(part, step, from, to) { splinePoint(part, step, &p[k], &to); line(&from, &to, path); }
 #define SEVEN_LINES(part) for (i = 1; i != 8; i++) { if (i & 1) LINE(part, i, a, b) else LINE(part, i, b, a) }
-void func_8002F078(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *path) {
+void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *path) {
     VECTOR a;
     VECTOR b;
     s32 pad[2];
@@ -2026,7 +2035,7 @@ void func_8002F078(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *)
         n = 5;
     }
     k = 0;
-    func_8002F53C(0, 0, &p[k], &a);
+    splinePoint(0, 0, &p[k], &a);
     SEVEN_LINES(0)
     if (n >= 6) {
         k = 1;
@@ -2080,7 +2089,7 @@ void func_8002F078(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *)
 }
 
 /* A point of the curve, from the four points around it. */
-void func_8002F53C(s32 part, s32 step, SVECTOR *p, VECTOR *out) {
+void splinePoint(s32 part, s32 step, SVECTOR *p, VECTOR *out) {
     VECTOR v;
 
     WEIGH(0, out)

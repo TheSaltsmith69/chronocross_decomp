@@ -49,7 +49,7 @@ typedef struct {
     u32 near : 1;                     /* not farther than 0x1800 from the middle */
     u32 rest : 25;
     s16 length;                       /* 0x04, frames */
-    s16 curve;                        /* how the speed changes, see func_8002B1CC */
+    s16 curve;                        /* how the speed changes, see curveTime */
     s16 timing;                       /* which of the paths decides the speed: 0 eye, 1 at, 2 lens */
     s16 speed;                        /* how fast it takes the place of the camera before */
     u8 who, part, who2, part2;        /* 0x0C, what the points belong to, see charPlaceBetween */
@@ -646,8 +646,8 @@ void cameraScriptStep(CameraTask *o) {
             ScaleMatrix(&o->m, &v2);
         }
     }
-    t = func_8002B1CC(o->time, s->curve);
-    func_8002E948(o->eye, t, &v);
+    t = curveTime(o->time, s->curve);
+    pathAt(o->eye, t, &v);
     ApplyMatrixSV(&o->m, &v, &v);
     v.vx += o->m.t[0];
     v.vy += o->m.t[1];
@@ -664,13 +664,13 @@ void cameraScriptStep(CameraTask *o) {
             D_8006B214.vz = (func_80025044(at) * 0x1800) / 4096;
         }
     }
-    func_8002E948(o->at, t, &v);
+    pathAt(o->at, t, &v);
     ApplyMatrixSV(&o->m, &v, &v);
     v.vx += o->m.t[0];
     v.vy += o->m.t[1];
     v.vz += o->m.t[2];
     cameraMovePoint(&D_8006B21C, &v, s->speed);
-    func_8002E948(o->lens, t, &v);
+    pathAt(o->lens, t, &v);
     D_8006B234 = v.vx;
     D_8006B22C = v.vy;
     if (!s->free && s->who != 0 && D_8006B214.vy > 0) {
@@ -859,17 +859,17 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     at->count = 0;
     lens->count = 0;
     collect(atX, atY, k->atZ)
-    func_8002F078(cnt, buf, func_8002EF9C, at);
+    splineLines(cnt, buf, pathAddLine, at);
     at->count++;
-    func_8002E768(at);
+    pathMeasure(at);
     collect(x, y, k->z)
-    func_8002F078(cnt, buf, func_8002EF9C, eye);
+    splineLines(cnt, buf, pathAddLine, eye);
     eye->count++;
-    func_8002E768(eye);
+    pathMeasure(eye);
     collect(lens, roll, 0)
-    func_8002F078(cnt, buf, func_8002EF9C, lens);
+    splineLines(cnt, buf, pathAddLine, lens);
     lens->count++;
-    func_8002E768(lens);
+    pathMeasure(lens);
     n = eye->count - 1;
     if (eye->count == at->count && lens->count != eye->count) {
         func_80029D9C();
@@ -1113,7 +1113,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         if (i == 0) {
             goto zero;
         }
-        func_8002B070(D_8007EC28, i, &c, &max, &min);
+        pointsBox(D_8007EC28, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
         rotate(D_8007EC28, m, 0, 0, 0)
         break;
@@ -1133,7 +1133,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        func_8002B070(D_8007EC28, i, &c, &max, &min);
+        pointsBox(D_8007EC28, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
         rotate(D_8007EC28, m, 0, sum, 0)
         break;
@@ -1153,7 +1153,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        func_8002B070(D_8007EC28, i, &c, &max, &min);
+        pointsBox(D_8007EC28, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
         rotate(D_8007EC28, m, 0, sum, 0)
         break;
@@ -1173,7 +1173,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        func_8002B070(D_8007EC28, i, &c, &max, &min);
+        pointsBox(D_8007EC28, i, &c, &max, &min);
         c.vy = 0;
         moveTo(m, c.vx, c.vy, c.vz)
         rotate(D_8007EC28, m, 0, sum, 0)
@@ -1196,7 +1196,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         sum /= i;
-        func_8002B070(D_8007EC28, i, &c, &max, &min);
+        pointsBox(D_8007EC28, i, &c, &max, &min);
         c.vy = 0;
         moveTo(m, c.vx, c.vy, c.vz)
         rotate(D_8007EC28, m, 0, sum, 0)
@@ -2058,7 +2058,7 @@ typedef struct {
         s16 h[2];
         struct {
             u32 scroll : 1, mix : 1, r2 : 11;
-            u32 curve : 3;       /* for mixTime, see func_8002B1CC */
+            u32 curve : 3;       /* for mixTime, see curveTime */
             u32 upright : 1;     /* the camera only turns it around the vertical axis */
             u32 facing : 1;      /* that axis, too, does not turn: it always shows its front */
             u32 r18 : 1;
@@ -2232,7 +2232,7 @@ Particle *particleMake(ParticleGen *a) {
             x->path = path;
             large->pathCurve = k->v[0];
             large->pathLife = o->life;
-            func_8002E948(path->path, 0, &s);
+            pathAt(path->path, 0, &s);
             ApplyMatrixSV(&large->pathMatrix, &s, &s);
             s.vx += large->pathMatrix.t[0];
             s.vy += large->pathMatrix.t[1];
@@ -2249,7 +2249,7 @@ Particle *particleMake(ParticleGen *a) {
                 charPlaceBetween(&path->m, path->who, path->part, path->who2, path->part2, 0);
             }
             if (a->length != 0) {
-                func_8002E948(path->path, func_8002B1CC(((a->time - a->start) << 12) / a->length, k->v[0] & 7), &s);
+                pathAt(path->path, curveTime(((a->time - a->start) << 12) / a->length, k->v[0] & 7), &s);
                 if (mt == 0) {
                     ApplyMatrixSV(&path->m, &s, &s);
                     s.vx += path->m.t[0];
@@ -3118,7 +3118,7 @@ void particleExUpdate(ParticleEx *o) {
     }
     path = e->path;
     if (path != 0 && o->pathLife != o->p.life) {
-        func_8002E948(path->path, func_8002B1CC(((o->pathLife - o->p.life) << 12) / o->pathLife, o->pathCurve), &pos);
+        pathAt(path->path, curveTime(((o->pathLife - o->p.life) << 12) / o->pathLife, o->pathCurve), &pos);
         if (path->flags & 1) {
             charPlaceBetween(&m, path->who, path->part, path->who2, path->part2, 0);
             mp = &m;
@@ -3912,7 +3912,7 @@ void particleDrawModel(Particle *arg) {
                 flags[0] ^= DRAW_MIX;
             }
             e->mixTime += e->mixSpeed * (u16)D_1F800010;
-            t = func_8002B1CC((s16)e->mixTime, e->draw.b.curve);
+            t = curveTime((s16)e->mixTime, e->draw.b.curve);
         }
         if (out != 0) {
             return;    /* bug: with PF_FIXED_DEPTH D_800A1204 stays 0xE */
@@ -3998,7 +3998,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
                 flags[0] ^= DRAW_MIX;
             }
             o->mixTime += o->mixSpeed * (u16)D_1F800010;
-            t = func_8002B1CC((s16)o->mixTime, o->draw.b.curve);
+            t = curveTime((s16)o->mixTime, o->draw.b.curve);
         }
         if (out != 0) {
             return;

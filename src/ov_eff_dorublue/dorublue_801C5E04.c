@@ -129,10 +129,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C63AC();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -246,7 +246,7 @@ void func_801C6314(void) {
     Resource *temp_v0_2;
 
     func_80029C68(D_801C7FB4);
-    func_8002E5B8();
+    effectScriptStart();
     temp_v0 = func_80041F0C(0xA, 0x3065696B);
     if (temp_v0 != 0) {
         D_801C7FAC = (s32)func_80041F6C(temp_v0);

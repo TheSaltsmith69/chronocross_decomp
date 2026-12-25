@@ -702,7 +702,7 @@ extern u32 D_8007E9E8;           /* buttons */
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
 void func_8001AA04(s32);         /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void func_800221E0(void);        /* back to a new game's settings */
-void func_8002BB70(s32 on);      /* set D_8006B43D */
+void controllerSetVibration(s32 on); /* set D_8006B43D */
 s32 func_8004A33C(u32 voices);    /* 1: such a sound plays */
 void func_800458F4(void);
 s32 func_80018D44(s32 port);     /* _card_info */

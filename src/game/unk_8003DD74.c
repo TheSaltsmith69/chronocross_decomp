@@ -208,7 +208,7 @@ void func_8003E444(void) {
     MemBlock *b;
 
     if (PadChkVsync != 0) {    /* bug: () is missing, so this is always true */
-        func_8002B6C0();
+        controllersRead();
     }
     /* L1 L2 R1 R2 select start */
     if ((D_8007E9E8[0].raw & 0x90F) == 0x90F && D_8006B43F != 0 && D_8006B43E != 0) {
@@ -218,14 +218,14 @@ void func_8003E444(void) {
         func_8003FD00();
     }
     if (D_8006B474 != 0) {
-        func_8002BC90();
+        effectLoadStep();
     }
     if (D_8006AF50 != 0 && D_8006B474 == 0 && func_80044DD4() == 0) {
-        func_8002BFC4();
-        func_8002B434();
+        effectStart();
+        semaphoreDown();
         D_8006AF50 = 0;
     }
-    func_8002B4C8();
+    actionCheckEnd();
     if (D_8006B484 != 0) {
         D_1F800010 = 0;
     } else if (D_1F800010 >= 0) {
@@ -290,14 +290,14 @@ void func_8003E444(void) {
     if (D_8006B485 == 0) {
         if (D_8006AF30 > 0) {
             while (--D_8006AF30 != -1) {
-                func_8002B434();
+                semaphoreDown();
             }
             D_8006AF30 = 0;
         }
         pushStack(FAST_STACK);
         allocVertexBuffer(D_800A125C + 0x14, 1);
         func_8003EC44();
-        func_8002BE64();
+        effectFrame();
         updateParticles();
         ReadGeomOffset(&D_8007EE60, &D_8007EE64);
         func_8003EE10();
@@ -577,7 +577,7 @@ void func_8003F414(void) {
             pollhost(); \
         } \
         VSync(0); \
-        func_8002B6C0(); \
+        controllersRead(); \
     }
 
 /* Something is wrong: a red screen until start is pressed. */
@@ -603,7 +603,7 @@ void func_8003F528(void) {
     }
 }
 
-void func_8002BC2C(Controller *c);    /* stop its motors */
+void controllerClear(Controller *c);  /* stop its motors */
 void func_80022964(void);             /* EnterCriticalSection */
 void func_80022974(void);             /* ExitCriticalSection */
 void func_80049FB0(void);
@@ -636,14 +636,14 @@ static inline void setUp(void) {
     }
     cameraScriptEndAll();
     func_80029F04();
-    func_8002B400();
-    func_8002BE30();
+    semaphoreReset();
+    effectClear();
     clearFinders();
 }
 
 /* Soft reset: stop everything and set the game up again. */
 void L8003F63C(void) {
-    func_8002BC2C(&D_8007E9E8[0]);
+    controllerClear(&D_8007E9E8[0]);
     VSyncCallback(0);
     DrawSyncCallback(0);
     func_80022974();

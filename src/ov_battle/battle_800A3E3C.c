@@ -1430,7 +1430,7 @@ void digitFirstPart(Particle *a) {
 void bgDecoreOff(void) {
     Resource *r;
 
-    func_8002CA14(0x30697462);
+    genOffByName(0x30697462);
     r = 0;
     while ((r = func_8004208C(r, 10, 0x30697462)) != 0) {
         ParticleGen *g = func_80041F6C(r);
@@ -1447,7 +1447,7 @@ void bgDecoreOff(void) {
 void bgDecoreOn(void) {
     Resource *r;
 
-    func_8002CA80(0x30697462);
+    genOnByName(0x30697462);
     r = 0;
     while ((r = func_8004208C(r, 10, 0x30697462)) != 0) {
         ParticleGen *g = func_80041F6C(r);
@@ -1648,7 +1648,7 @@ void actionPrepare(void) {
                 }
             }
         }
-        func_8002B41C();
+        semaphoreUp();
         D_800D9B1C = D_800A125C;
     }
 }
@@ -1682,9 +1682,9 @@ void actionLoadEffect(void) {
         }
     }
     if (getAction() != 0 && getAction()->kind == 2) {
-        func_8002E660(lookupCaster(0)->hE - 1);
+        effectLoad(lookupCaster(0)->hE - 1);
         if (D_8006AF54 == 0) {
-            func_8002BC6C();
+            effectStartWhenLoaded();
         }
     }
 }
@@ -1733,7 +1733,7 @@ void actionRestore(void) {
     Model *m;
 
     if (D_8006B3F4 == 0 || D_803483BC == 0) {
-        func_8002C130();
+        effectEnd();
     }
     c = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2) {

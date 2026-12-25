@@ -55,7 +55,7 @@ void func_80321164(s32 time);
 u32 strlen(const char *s);
 s32 atoi(char *s);
 s32 func_8001AAB8(void);                /* the music is loaded */
-void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
+void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
 void dbgSetPos(DVECTOR pos);            /* ... set it */
 Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
@@ -521,7 +521,7 @@ end:
                 return;
             }
         }
-        func_8002BB1C(D_8007E9E8, 0, t->rumble >> 7);
+        controllerRumble(D_8007E9E8, 0, t->rumble >> 7);
         if (t->rumbleTime != 0) {
             t->rumble += t->rumbleSpeed * D_1F800010;
             t->rumbleTime -= D_1F800010;
@@ -535,7 +535,7 @@ end:
             }
         }
         if (t->smallMotor != 0) {
-            func_8002BB1C(D_8007E9E8, 1, 0);
+            controllerRumble(D_8007E9E8, 1, 0);
             t->smallMotor -= D_1F800010;
             if (t->smallMotor < 0) {
                 t->smallMotor = 0;
@@ -548,7 +548,7 @@ end:
                 switch (c->code) {
                 default:
                     D_8006AEE8 = t;
-                    func_8002E238(c->code, (EffectMsg *)c);
+                    effectRunCommand(c->code, (EffectMsg *)c);
                     break;
                 case EFC_FRAME_BLOCK:
                     c = nextCommand(c);
@@ -608,7 +608,7 @@ end:
                         } else {
                             last = q;
                             D_8006AEE8 = t;
-                            func_8002E238(q->code, (EffectMsg *)q);
+                            effectRunCommand(q->code, (EffectMsg *)q);
                         }
                         if (last->wait != 0) {
                             break;
@@ -621,7 +621,7 @@ end:
                         if (q->code == EFC_GEN) {
                             if (i == 0) {
                                 D_8006AEE8 = t;
-                                func_8002E238(q->code, (EffectMsg *)q);
+                                effectRunCommand(q->code, (EffectMsg *)q);
                                 break;
                             }
                             i--;

@@ -53,10 +53,10 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
         break;
     case 2:
         func_801C60AC();
-        r = func_8002CEB4(2, e);
+        r = effectCommand(2, e);
         break;
     default:
-        r = func_8002CEB4(k, e);
+        r = effectCommand(k, e);
         break;
     }
     return r;
@@ -65,7 +65,7 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
 void func_801C602C(void) {
     s32 i;
     func_80029C68(D_801C6104);
-    func_8002E5B8();
+    effectScriptStart();
     i = 0;
     while ((D_801C6178 = lookupCaster(i)) != 0) {
         i++;

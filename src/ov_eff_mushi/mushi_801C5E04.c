@@ -108,10 +108,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C6244();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -174,7 +174,7 @@ void func_801C5F98(void) {
     LoadImage(&r, D_801C7828);
     DrawSync(0);
     func_80029C68(D_801C77A4);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 /* Per-frame update: advances the timer, moves the actor along the active axis and draws it twice,

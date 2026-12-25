@@ -110,10 +110,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C7CF8();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -236,7 +236,7 @@ void func_801C6254(Hn *p) {
                     scriptStart(m, 0x80, 0);
                 }
             }
-            func_8002E5B8();
+            effectScriptStart();
             q = (Ch *)func_80041F0C(0x1A, 0x6E69616D);
             if (q != 0) {
                 i = 0;
@@ -255,7 +255,7 @@ void func_801C6254(Hn *p) {
             }
             func_8002A228(0x656E696C);
             taskFree(p);
-            func_8002B434();
+            semaphoreDown();
             D_801C7E50 = lookupCaster(0);
             if (D_801C7E50->h10 == 2) {
                 func_8002A228(0x3273696D);
@@ -268,12 +268,12 @@ void func_801C6534(void) {
     Hn *t;
     s32 n, i;
 
-    func_8002C9C0(func_801C6254);
+    taskEndAllOf(func_801C6254);
     t = taskAllocMust(0xC, func_801C6254);
     t->w4 = 0;
     t->w0 = *(s16 *)((u8 *)((BattleChar *(*)())lookupAction)() + 0x2) * 3;
     func_8004582C(0xE);
-    func_8002B41C();
+    semaphoreUp();
     n = func_80044924(t->w0 + 2);
     func_8003DB78(D_801C7D98);
     t->w8 = func_8003D8F4(n, 1, 6);

@@ -624,9 +624,9 @@ void startScreen(void) {
                     if ((PAD.pressed & PAD_OK) && n >= 3 && lock == 0) {
                         menuPlaySound(8);
                         if (sel == 0) {
-                            func_8002BB70(1);
+                            controllerSetVibration(1);
                         } else {
-                            func_8002BB70(0);
+                            controllerSetVibration(0);
                         }
                         if (D_801F31A4 == 1) {
                             func_8001AA04(0);

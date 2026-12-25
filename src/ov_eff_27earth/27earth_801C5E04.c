@@ -43,10 +43,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C6274();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -59,7 +59,7 @@ void func_801C5E9C(void) {
         D_801C6284 = 0x800;
     }
     func_801C6158();
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 /* Turn vector 8 of the model by angle D_801C6284_h5EF4. */

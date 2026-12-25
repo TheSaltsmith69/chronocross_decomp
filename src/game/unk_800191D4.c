@@ -511,7 +511,7 @@ void func_8001A350(void) {
     func_80049F90();
     InitGeom();
     func_8001C12C();
-    func_8002B5C0();
+    controllersInit();
     screen = (RECT){ 0, 0, 320, 220 };
     func_80029C3C(&screen);
     func_8001C164();

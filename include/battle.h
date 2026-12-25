@@ -370,8 +370,8 @@ extern u8 *D_800723E0;           /* small font */
 s32 func_80022238(s32, s32 action);
 void func_80029D70(s32, s32, void *);
 u8 func_8002A040(s32);
-void func_8002E2EC(s32, s32, s32, s32, s32);
-void func_8002E430(s32, s32, s32, s32, s32);
+void flashMask1(s32, s32, s32, s32, s32);
+void flashMask0(s32, s32, s32, s32, s32);
 u8 cameraScriptRunning(s32);
 void cameraSetLens(s32);
 void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color);   /* draw a sprite of a font */
@@ -380,7 +380,7 @@ extern Actor *D_800723B4;
 extern Actor *D_800723BC;
 extern Actor *D_800723C4;
 s32 func_80019690(s32 a, s32 b);             /* a random number from a to b */
-void func_8002B34C(void);
+void actionStart(void);
 void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
 void *func_8003D704(void *, s32);
 void func_80040928(Resource *);        /* take it out of the list */
@@ -411,7 +411,7 @@ s32 func_80027684(s32 y, s32 x);
 void func_80029D9C(void);                    /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
 void func_8002A200(void *data, s32 name);    /* start a generator */
-void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
+void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
 void cameraScriptStartRes(Resource *);       /* the same */
 void func_8004A1DC(void *, s32, s32 pan, s32 volume);
@@ -446,10 +446,10 @@ extern s32 D_800A125C;
 extern u8 D_803483BC;
 void func_8001C244(CVECTOR *dst, CVECTOR *a, CVECTOR *b);   /* a * b, 0x80 is 1 */
 void func_80029AA4(s32 n, u8 *digits, s32 max, s32, s32);  /* digits[0]: how many, then the lowest first */
-void func_8002BC6C(void);
-void func_8002CA14(s32 name);                /* stop the generators with this name */
-void func_8002CA80(s32 name);                /* let them go on */
-void func_8002E660(s32 n);                   /* load the program of effect n */
+void effectStartWhenLoaded(void);
+void genOffByName(s32 name);                 /* stop the generators with this name */
+void genOnByName(s32 name);                  /* let them go on */
+void effectLoad(s32 n);                      /* load the program of effect n */
 void cameraLook(void);                       /* set the camera */
 void actorAttachPoint(Actor *, s32 n, SVECTOR *pos, MATRIX *); /* place of a part of it */
 void cameraScriptEndByName(s32);
@@ -705,7 +705,7 @@ extern u8 D_8007239C[];                      /* the party when it is made of mon
 extern s16 D_8007EDF8, D_8007EDFA;
 void func_8001AB08(s32);
 s32 func_8001AB50(void);
-void func_8002B3D4(void *);
+void actionSetEndFunc(void *);
 void func_803412F0(void);
 extern u8 D_800DAC48;
 extern u32 D_800DAEF0;                       /* frames */

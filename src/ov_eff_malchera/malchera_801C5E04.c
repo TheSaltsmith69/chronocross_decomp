@@ -105,7 +105,7 @@ void SetBackColor(s32, s32, s32);
 void SetColorMatrix(MATRIX *);
 void SetLightMatrix(MATRIX *);
 void SetMulMatrix(MATRIX *, MATRIX *);
-s32 func_8002B1CC(s16, s32);
+s32 curveTime(s16, s32);
 void modelSetFlags(Mo *, s32);
 void modelClearFlags(Mo *, s32);
 void modelSetBlend(Mo *, s32);
@@ -155,10 +155,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C74E8();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -224,7 +224,7 @@ void func_801C6118(void) {
         D_801CCAEC[i] = 0;
     }
     func_80029C68(D_801C7ABC);
-    func_8002E5B8();
+    effectScriptStart();
     q = lookupCaster(0);
     D_801C7B68 = q;
     q->hC = 0x80;
@@ -674,7 +674,7 @@ void func_801C75F4(Tk *a0) {
                 fl[0] ^= 2;
             }
             t->h9C += t->h9E * (u16)D_1F800010;
-            tm = func_8002B1CC(t->h9C, t->e13);
+            tm = curveTime(t->h9C, t->e13);
         }
         if (c != 0) {
             return;

@@ -62,7 +62,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         }
         break;
     case 0x101:
-        func_8002C9C0(func_801C646C);
+        taskEndAllOf(func_801C646C);
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
             t2 = taskAllocMust(0x30, func_801C60DC);
@@ -88,10 +88,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         break;
     case 2:
         func_801C660C();
-        res = func_8002CEB4(2, a);
+        res = effectCommand(2, a);
         break;
     default:
-        res = func_8002CEB4(msg, a);
+        res = effectCommand(msg, a);
         break;
     }
     return res;
@@ -99,7 +99,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
 
 void func_801C60A8(void) {
     func_80029C68(D_801C6694);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801C60D4(void) {

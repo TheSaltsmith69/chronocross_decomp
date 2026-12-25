@@ -128,7 +128,7 @@ void func_80040928(Resource *r) {
                 func_80029F58(r);
                 break;
             case RES_PATH:
-                func_8002EE4C(r);
+                pathFree(r);
                 break;
             case RES_GENERATOR:
                 genKill(r);
@@ -350,7 +350,7 @@ void func_80040DD0(Resource *r) {
         if (D_8006B3F4) {
             func_8031E298(func_80041F6C(r));
         } else {
-            func_8002F05C(func_80041F6C(r));
+            pathFromFile(func_80041F6C(r));
         }
         break;
     case RES_SCRIPT:
@@ -538,7 +538,7 @@ void func_800413F8(Resource *r) {
         pos.vy = 0;
         pos.vz = 0;
         verts = model->m.verts;
-        func_8002B070(verts, model->m.nverts, &model->middle, &max, &min);
+        pointsBox(verts, model->m.nverts, &model->middle, &max, &min);
         model->box[0].vx = max.vx;
         model->box[0].vy = 0;
         model->box[0].vz = 0;

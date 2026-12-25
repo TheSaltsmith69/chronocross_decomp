@@ -204,10 +204,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         break;
     case 2:
         func_801C7C38();
-        res = func_8002CEB4(2, a);
+        res = effectCommand(2, a);
         break;
     default:
-        res = func_8002CEB4(msg, a);
+        res = effectCommand(msg, a);
         break;
     }
     return res;
@@ -547,7 +547,7 @@ void func_801C73AC(void) {
     u32 f;
 
     func_80029C68(D_801C7D68);
-    func_8002E5B8();
+    effectScriptStart();
     func_801C70F8(0x69727573, 0, 0);
     func_801C70F8(0x32727573, 0, 0);
     D_801C7DE4 = func_80041F6C(func_80041F0C(0xE, 0x69727573));
@@ -772,7 +772,7 @@ void func_801C7C38(void) {
 
     func_80029C94(D_801C7D68);
     D_801C7DE0->h12 &= 0xFFFE;
-    func_8002C9C0(func_801C734C);
+    taskEndAllOf(func_801C734C);
     charPlace(&a, 3, 0);
     charPlace(&b, 4, 0);
     s.vx = 0;

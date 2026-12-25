@@ -8,15 +8,15 @@ and layouts carry over, not addresses.
 
 ## Effect script commands
 
-The interpreter is **`func_8002CEB4`** in the main EXE (`unk_8002B070`): a switch on the
+The interpreter is **`effectCommand`** in the main EXE (`unk_8002B070`): a switch on the
 command code (`jtbl_80062B54`, codes 2..0x7B; case index = code - 2). The names fit what each
 case does:
 
 - every `CASTER_*` case calls `lookupCaster`, every `TARGET_*` case `lookupTarget` and the
   `ACTOR_*` cases `lookupChar` (the caster / target / actor lookups);
 - `BG_FAR/NEAR/RING/ROOF_ON` and `_OFF` call matching pairs of functions
-  (`func_8002CBCC`/`func_8002CB18`, `func_8002CBA8`/`func_8002CAF4`, `func_8002CB84`/`func_8002CB3C`,
-  `func_8002CBF0`/`func_8002CB60`), and `BG_ON`/`BG_OFF` call all four;
+  (`bgFarOn`/`bgFarOff`, `bgNearOn`/`bgNearOff`, `bgRingOn`/`bgRingOff`,
+  `bgRoofOn`/`bgRoofOff`), and `BG_ON`/`BG_OFF` call all four;
 - `MUSIC_VOL` calls `func_8004A87C` and `SYS_SE` calls `func_8004A18C` (sound), `JOUTYU_RELOAD`
   loads files, `SCH_END` / `scheduler` / `SEP` work on the scheduler lists.
 

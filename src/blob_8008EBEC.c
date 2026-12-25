@@ -3620,7 +3620,7 @@ s32 scriptCopy(Actor *a) {
 /* 0: the end, and one thing less that the battle waits for */
 s32 scriptEndCounted(Actor *a) {
     END_SCRIPT(a)
-    func_8002B434();
+    semaphoreDown();
     return 0;
 }
 
@@ -3832,7 +3832,7 @@ s32 scriptWaitVar(Actor *a) {
  \
         if (c != NULL && c->actor == a) { \
             END_SCRIPT(a) \
-            func_8002B434(); \
+            semaphoreDown(); \
             return 0; \
         } \
     } \

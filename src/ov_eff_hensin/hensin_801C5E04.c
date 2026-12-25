@@ -203,10 +203,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801CB8A0();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -1478,11 +1478,11 @@ void func_801CB21C(Hn *p) {
             actorWorldMatrices(D_801CBB98.q);
             actorGetPointPos(*nv, 0xE, (D_801CBB98.q->pos = (*(Mp *)D_801CBB5C).q->pos, D_801CBB98.q->rot = (*(Mp *)D_801CBB5C).q->rot, &v));
             D_801CBB94 = -v.vy;
-            func_8002E5B8();
+            effectScriptStart();
             D_801CBA24 = 1;
             D_801CBB9C = p->w8;
             taskFree(p);
-            func_8002B434();
+            semaphoreDown();
         }
     }
 }
@@ -1509,12 +1509,12 @@ void func_801CB49C(void) {
     actorWorldMatrices(D_801CBB5C[0]);
     actorGetPointPos(D_801CBB5C[0], 0xE, &v);
     D_801CBB90 = -v.vy;
-    func_8002C9C0(func_801CB21C);
+    taskEndAllOf(func_801CB21C);
     t = taskAllocMust(0xC, func_801CB21C);
     t->w4 = 0;
     t->w0 = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
     func_8004582C(0xE);
-    func_8002B41C();
+    semaphoreUp();
     n = func_80044924(t->w0 * 3 + 2);
     func_8003DB78(D_801CB92C);
     t->w8 = func_8003D8F4(n, 1, 6);

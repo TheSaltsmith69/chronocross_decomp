@@ -126,10 +126,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C7F9C();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -657,12 +657,12 @@ q->w8 = q->w8 & ~0x80;
     D_801C80F8 = lookupCaster(0);
     D_801C80CC = D_801C80F8->actor;
     func_80029C68(D_801C803C);
-    func_8002E5B8();
+    effectScriptStart();
     D_801C80B8 = 0;
     D_801C80F8 = k = lookupCaster(0);
     k->hC = 0x80;
     scriptStart(k->actor, 0x80, k->b1A);
-    func_8002B41C();
+    semaphoreUp();
 }
 
 void func_801C7E8C(void) {

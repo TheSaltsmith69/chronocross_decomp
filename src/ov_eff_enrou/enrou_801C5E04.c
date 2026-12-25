@@ -21,7 +21,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             func_8003D504(D_801C61D4);
             D_801C61D4 = 0;
         }
-        ret = func_8002CEB4(0x6A, a);
+        ret = effectCommand(0x6A, a);
         break;
     case 0x100:
         if (a->w[2] != 0) {
@@ -41,10 +41,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C5FC0();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -55,7 +55,7 @@ void func_801C5F30(void) {
     Resource *copy;
 
     func_80029C68(D_801C61D8);
-    func_8002E5B8();
+    effectScriptStart();
     res = func_80041F0C(0x25, 0x65726874);
     if (res != 0) {
         copy = unpackNew(func_80041F6C(res), 0);

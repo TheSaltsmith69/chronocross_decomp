@@ -43,10 +43,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C6054();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -73,7 +73,7 @@ void func_801C5FDC(void) {
     u16 *p;
 
     func_80029C68(D_801C6090);
-    func_8002E5B8();
+    effectScriptStart();
     f = (u32)func_801C5F44;
     p = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x79617762)))->script, 0x48);
     if (p != 0) {

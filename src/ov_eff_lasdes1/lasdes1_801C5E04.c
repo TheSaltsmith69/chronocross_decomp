@@ -115,7 +115,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        func_8002C9C0(func_801C61F0);
+        taskEndAllOf(func_801C61F0);
         t = taskAllocMust(0x18, func_801C61F0);
         t->h0 = 0;
         t->h2 = a->u[2];
@@ -139,10 +139,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C6880();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -307,7 +307,7 @@ void func_801C659C(void) {
     u32 f;
 
     func_80029C68(D_801C8018);
-    func_8002E5B8();
+    effectScriptStart();
     D_801C8008 = lookupTarget(0)->actor;
     actorCountVerts(D_801C8008, &D_801C800C);
     D_801C8000 = func_8003D8F4((D_801C800C + 0x14) * 4, 1, 1);

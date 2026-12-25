@@ -59,10 +59,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         break;
     case 2:
         func_801C60F0();
-        res = func_8002CEB4(2, a);
+        res = effectCommand(2, a);
         break;
     default:
-        res = func_8002CEB4(msg, a);
+        res = effectCommand(msg, a);
         break;
     }
     return res;
@@ -71,7 +71,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
 void func_801C60B4(void) {
     D_8006B43E = 0;
     func_80029C68(D_801C6158);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801C60E8(void) {

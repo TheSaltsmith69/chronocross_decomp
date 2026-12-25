@@ -163,7 +163,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         if (D_801C7F10 != 0) {
             D_801C7F10 = 0;
         }
-        func_8002C9C0(func_801C7548);
+        taskEndAllOf(func_801C7548);
         if (D_801C7FF4 != 0) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
@@ -209,7 +209,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             D_801C7F10 = 0;
             m->h12 &= 0xFFFE;
         }
-        func_8002C9C0(func_801C7548);
+        taskEndAllOf(func_801C7548);
         if (D_801C7FF4 != 0) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
@@ -256,10 +256,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C7DB8();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -578,7 +578,7 @@ void func_801C764C(void) {
 
     D_8006B43E = 0;
     func_80029C68(D_801C7F18);
-    func_8002E5B8();
+    effectScriptStart();
     func_801C75C4(0x72616E61, 0, 0);
     D_801C7FFC = func_80041F6C(func_80041F0C(0xE, 0x72616E61));
     e = (s32)func_80041F0C(0xE, 0x32616E61);
@@ -705,6 +705,6 @@ void func_801C7DB8(void) {
     if (D_801C7F10 != NULL) {
         D_801C7F10->h12 = (u16) (D_801C7F10->h12 & 0xFFFE);
     }
-    func_8002C9C0(func_801C7548);
+    taskEndAllOf(func_801C7548);
     D_8006B43E = 1;
 }

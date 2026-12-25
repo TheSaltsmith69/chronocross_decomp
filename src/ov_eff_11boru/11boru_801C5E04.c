@@ -105,10 +105,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C850C();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -528,7 +528,7 @@ void func_801C7894(void) {
         i++;
     }
     if (i) {
-        func_8002B070(v, i, &D_801C88B8, &a, &c);
+        pointsBox(v, i, &D_801C88B8, &a, &c);
         D_801C88B8.vx = (D_801C88B8.vx >> 10) << 10;
         D_801C88B8.vz = (D_801C88B8.vz >> 10) << 10;
         D_801C88B8.vx += 0x400;
@@ -556,7 +556,7 @@ void func_801C7894(void) {
     genSetPos(D_801C88C0, &a);
     D_801C88C0 = func_80041F0C(0xA, 0x38);
     genSetPos(D_801C88C0, &a);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801C7BC8(void) {

@@ -40,7 +40,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 0x59:
         lookupTarget(0)->actor->loop = 0;
-        ret = func_8002CEB4(0x59, a);
+        ret = effectCommand(0x59, a);
         break;
     case 0:
         func_801C5EFC();
@@ -50,10 +50,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 2:
         func_801C6268();
-        ret = func_8002CEB4(2, a);
+        ret = effectCommand(2, a);
         break;
     default:
-        ret = func_8002CEB4(mode, a);
+        ret = effectCommand(mode, a);
         break;
     }
     return ret;
@@ -61,7 +61,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
 void func_801C5EFC(void) {
     func_80029C68(D_801C62B4);
-    func_8002E5B8();
+    effectScriptStart();
     lookupTarget(0)->actor->h146 = 8;
 }
 

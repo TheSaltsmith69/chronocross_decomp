@@ -28,13 +28,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
         break;
     case 2:
         func_801C61A0();
-        ret = func_8002CEB4(2, msg);
+        ret = effectCommand(2, msg);
         break;
     case 0x100:
     case 0x101:
         break;
     default:
-        ret = func_8002CEB4(mode, msg);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -99,7 +99,7 @@ void func_801C5F84(void) {
     setTargetFinder(func_801C5F18);
     setCasterFinder(func_801C5EAC);
     func_80029C68(D_801C6214);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801C6198(void) {

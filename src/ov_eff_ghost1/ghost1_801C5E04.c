@@ -25,10 +25,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
         break;
     case 2:
         func_801C6270();
-        ret = func_8002CEB4(2, msg);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = func_8002CEB4(mode, msg);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;

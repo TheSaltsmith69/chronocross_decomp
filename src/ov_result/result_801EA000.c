@@ -33,7 +33,7 @@ extern Actor *D_800723CC, *D_800723D4, *D_800723DC, *D_800723E8, *D_800723EC, *D
 double func_80018694(double);                 /* sqrt */
 double func_800188B4(double, double);
 void func_8001B13C(void);
-void func_8002BC2C(void *);
+void controllerClear(void *);
 void clearFinders(void);
 void taskMemoryMake(s32, s32);
 void taskMemoryFree(void);
@@ -2311,7 +2311,7 @@ void growthShowNext(void) {
             waitFrames();
         }
         if (D_801F2998[0] == 5) {
-            func_8002BC2C(D_8007E9E8);
+            controllerClear(D_8007E9E8);
             D_801F2998[0] = 0;
             D_801F5014[0] = D_801F5014[1];
             D_801F5014[1] = D_801F5014[2];
@@ -2334,7 +2334,7 @@ void growthShowNext(void) {
             D_801F2998[0] = 0;
         }
     } else if (D_801F2998[0] == 5) {
-        func_8002BC2C(D_8007E9E8);
+        controllerClear(D_8007E9E8);
         D_801F2998[0] = 0;
         D_801F2728 = 0;
     }
@@ -2362,7 +2362,7 @@ s32 resultFadeOut(void) {
     while (func_80044DD4() != 0) {
     }
     if (D_801F289C != 0) {
-        func_8002E430(0xFF, 0xFF, 0xFF, -1, 0x1E);
+        flashMask0(0xFF, 0xFF, 0xFF, -1, 0x1E);
         resultSound(0x41);
         D_801F27E9 = 1;
         D_801F289C = 0;
@@ -2393,7 +2393,7 @@ void healMenu(void) {
         resultSound(1);
         break;
     case 5:
-        func_8002BC2C(D_8007E9E8);
+        controllerClear(D_8007E9E8);
         D_801F2998[0] = 0;
         if (D_801F2722 != 2) {
             if (D_8006EBC8.w30B0 & 1) {
@@ -2465,7 +2465,7 @@ u8 resultPages(void) {
         if (D_8006EB5D & 3) {
             D_801F27E7 = 6;
         } else if (D_801F2998[0] == 5) {
-            func_8002BC2C(D_8007E9E8);
+            controllerClear(D_8007E9E8);
             D_801F2998[0] = 0;
             resultSound(8);
             D_801F27E7 = 5;
@@ -2477,7 +2477,7 @@ u8 resultPages(void) {
         } else {
             D_801F27E6 = 6;
             if (D_801F2998[0] == 5) {
-                func_8002BC2C(D_8007E9E8);
+                controllerClear(D_8007E9E8);
                 D_801F2998[0] = 0;
                 D_801F27E7 = 6;
                 resultSound(8);
@@ -2733,7 +2733,7 @@ void resultMain(void) {
     D_801F5EA4 = D_8006B3E8;
     D_8006B3E8 = 0x3F;
     ((struct { u8 pad[0xC]; s32 wC; } *)D_8007E9E8)->wC = 0;
-    func_8002BC2C(D_8007E9E8);
+    controllerClear(D_8007E9E8);
     resultLeaveBattle();
     D_8006B43E = 0;
     resultLoadTables();
@@ -2742,9 +2742,9 @@ void resultMain(void) {
         D_801F2726 = 0;
         SetDispMask(0);
     }
-    func_8002E430(0x40, 0x40, 0x40, 3, 0);
-    func_8002E430(0, 0, 0, -1, 0x3C);
-    func_8002E2EC(0, 0, 0, -1, 0);
+    flashMask0(0x40, 0x40, 0x40, 3, 0);
+    flashMask0(0, 0, 0, -1, 0x3C);
+    flashMask1(0, 0, 0, -1, 0);
     resultLoadNext();
     resultSound(0x47);
     resultFrameBegin();

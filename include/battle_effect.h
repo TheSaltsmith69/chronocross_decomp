@@ -1,6 +1,6 @@
 /* Battle effect script command codes and particle generator codes.
  * Names from the developers' effect editor (Radical Dreamers Edition debug.prg);
- * see docs/effect_commands.md. Interpreters: func_8002CEB4 (commands)
+ * see docs/effect_commands.md. Interpreters: effectCommand (commands)
  * and particleMake (particles), main EXE. */
 #ifndef BATTLE_EFFECT_H
 #define BATTLE_EFFECT_H

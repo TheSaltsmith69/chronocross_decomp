@@ -707,7 +707,7 @@ void func_801EF514(void) {
     while (IsIdleGPU(1) == -1);
     ContinueDraw(ot, ret);
     if (PadChkVsync()) {
-        func_8002B6C0();
+        controllersRead();
         func_800A71F0();
     }
     func_801EEF50();

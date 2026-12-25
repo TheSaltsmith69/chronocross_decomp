@@ -556,14 +556,14 @@ struct SchedulerTask *func_8002A1DC(void *, s32 name);   /* start a scheduler (a
 void func_8002A228(s32);
 Resource *func_8002AAAC(Resource *, s32);
 void func_8002AD1C(void *, s32, s32);
-void func_8002B070(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min);
-void func_8002B41C(void);
-void func_8002B434(void);
-void func_8002B6C0(void);
-void func_8002C130(void);
-void func_8002C9C0(void *func);                /* end all tasks with this function */
-s32 func_8002CEB4(s32 mode, EffectMsg *msg);   /* default effect handler */
-void func_8002E5B8(void);
+void pointsBox(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min);
+void semaphoreUp(void);
+void semaphoreDown(void);
+void controllersRead(void);
+void effectEnd(void);
+void taskEndAllOf(void *func);                 /* end all tasks with this function */
+s32 effectCommand(s32 mode, EffectMsg *msg);   /* default effect handler */
+void effectScriptStart(void);
 void dbgPrintf(char *fmt, ...);               /* printf */
 void *particleFindCommand(u8 *script, s32 code); /* find a particle code */
 void setCharFinder(BattleCharFunc);

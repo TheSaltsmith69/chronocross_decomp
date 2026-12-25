@@ -877,7 +877,7 @@ void Kz_ActionStart(void) {
         setTargetFinder(getHitTarget);
         w = c->hC;
         scriptStart(c->actor, w, 0);
-        func_8002B41C();
+        semaphoreUp();
         D_800A32CC ^= 1;
         break;
     case 2:
@@ -1177,7 +1177,7 @@ void partyOrderStart(void) {
             doAction();
             charBits(D_800DAF20.fighter).f3 = D_8006EB5C;
             D_800DDB30->vars[0x2E] = 1;
-            func_8002B34C();
+            actionStart();
             D_800DDB30->vars[0x28] = D_800DAF20.fighter;
             D_800DDB30->vars[0x10] = D_800DDB30->vars[D_800DAF20.fighter * 3 + 0x13] = D_800DDEF8[0].kind & 0x7FFF;
             D_800DDB30->vars[0x11] = D_800DDB30->vars[D_800DAF20.fighter * 3 + 0x14] = D_800DDEF8[0].which;
@@ -1353,7 +1353,7 @@ void ordersStep(void) {
                     doAction();
                     charBits(i).f3 = D_8006EB5C;
                     D_800DDB30->vars[0x2E] = 1;
-                    func_8002B34C();
+                    actionStart();
                     if (D_800DAF20.bE8 != 2) {
                         if ((D_800DAF20.flags & 0x80) || D_800DAF20.bE9 != 0) {
                             D_800DAF20.bE8 = 1;
@@ -2067,7 +2067,7 @@ void fighterLoad(void) {
                 D_800DA980.who = D_800DA980.list[D_800DA980.next];
                 D_800DA980.next--;
             }
-            func_8002B434();
+            semaphoreDown();
             break;
         }
     }
@@ -2082,7 +2082,7 @@ void fighterReplace(void) {
     }
     D_800DA980.done = 0;
     fightersTakeAway();
-    func_8002B41C();
+    semaphoreUp();
 }
 
 /* Begin to load the one who takes the place. */
@@ -2113,9 +2113,9 @@ void partyTakeAway(u8 n) {
                 j--;
             }
             fightersTakeAway();
-            func_8002B41C();
+            semaphoreUp();
         } else {
-            func_8002B41C();
+            semaphoreUp();
             func_8003D504(D_800DB078[2].s.model);
         }
     }
@@ -2134,7 +2134,7 @@ void partyLoadAgain(void) {
     } else {
         func_8003DB78(D_80355D44);
         D_800DB078[2].s.model = func_8003D8F4(0x12000, 0, 3);
-        func_8002B434();
+        semaphoreDown();
     }
 }
 
@@ -3211,8 +3211,8 @@ void menuCamera(void) {
     if (func_8002A040(0))
         return;
     if (D_800D8F88) {
-        func_8002E430(0, 0, 0, -1, 10);
-        func_8002E2EC(0, 0, 0, -1, 10);
+        flashMask0(0, 0, 0, -1, 10);
+        flashMask1(0, 0, 0, -1, 10);
         D_800D8F88 = 0;
     }
     p = D_800D8F6C[D_800DAF20.b112];
@@ -5907,7 +5907,7 @@ void battleMain(void) {
     ((void (*)(s32))func_80029D70)(3);
     D_800D8F88 = 1;
     func_8003F920(D_800D92F4);
-    func_8002B3D4(actionOverAll);
+    actionSetEndFunc(actionOverAll);
     func_8003F920(D_800D92FC);
     func_8003F920(D_800D9304);
     D_800DAA50 = 1;

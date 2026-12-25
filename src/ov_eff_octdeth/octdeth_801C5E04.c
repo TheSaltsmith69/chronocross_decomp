@@ -171,10 +171,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801CB4CC();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -1396,7 +1396,7 @@ void func_801CB0C0(EffectMsg *arg0)
 
 void func_801CB108(void) {
     func_80029C68(D_801CB598);
-    func_8002E5B8();
+    effectScriptStart();
 }
 
 void func_801CB134(void) {

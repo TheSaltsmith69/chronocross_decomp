@@ -223,8 +223,8 @@ void func_8001AA14(s32);
 void func_8001AA64(void);
 s32 func_8001AAB8(void);
 void func_800267A4(s32);
-s32 func_8002B1CC(s32, s32);
-void func_8002E948(s32, u16, SVECTOR *);
+s32 curveTime(s32, s32);
+void pathAt(s32, u16, SVECTOR *);
 void dbgSetOt(u32 *);
 s32 cameraScriptStart(s32, s32);
 void cameraMakePaths(void *, s32 *, s32 *, s32 *, s32, s32, s32);
@@ -335,7 +335,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
                     r.w = 0x140;
                     r.h = 0xE0;
                     ClearImage(&r, 0, 0, 0);
-                    func_8002C9C0(func_801C6818);
+                    taskEndAllOf(func_801C6818);
                     t = taskAllocMust(8, func_801C6818);
                     t->h0 = 0;
                     t->h2 = a->h4;
@@ -400,10 +400,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
         break;
     case 2:
         func_801C8128();
-        ret = func_8002CEB4(2, (EffectMsg *)a);
+        ret = effectCommand(2, (EffectMsg *)a);
         break;
     default:
-        ret = func_8002CEB4(mode, (EffectMsg *)a);
+        ret = effectCommand(mode, (EffectMsg *)a);
         break;
     }
     return ret;
@@ -581,7 +581,7 @@ void func_801C6B0C(void) {
         ac->actor->flags |= 1;
     }
     func_80029C68(D_801CA6B4);
-    func_8002E5B8();
+    effectScriptStart();
     e = func_80041F0C(0xA, 0x3065696B);
     if (e != 0) {
         D_801CA6AC = func_80041F6C(e);
@@ -815,8 +815,8 @@ void func_801C7408(Sc *s) {
             ScaleMatrix(&s->m, &d);
         }
     }
-    t = func_8002B1CC(s->h14, c->h6);
-    func_8002E948(s->w8, t, &v);
+    t = curveTime(s->h14, c->h6);
+    pathAt(s->w8, t, &v);
     ApplyMatrixSV(&s->m, &v, &v);
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
@@ -833,13 +833,13 @@ void func_801C7408(Sc *s) {
             D_8006B214.vz = func_80025044(a) * 0x1800 / 0x1000;
         }
     }
-    func_8002E948(s->wC, t, &v);
+    pathAt(s->wC, t, &v);
     ApplyMatrixSV(&s->m, &v, &v);
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
     cameraMovePoint(&D_8006B21C, &v, c->hA);
-    func_8002E948(s->w10, t, &v);
+    pathAt(s->w10, t, &v);
     func_800267A4(v.vx);
     D_8006B22C = v.vy;
     if (!c->f4 && c->bC != 0) {

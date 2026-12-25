@@ -119,10 +119,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         func_801C63E4();
-        ret = func_8002CEB4(2, arg1);
+        ret = effectCommand(2, arg1);
         break;
     default:
-        ret = func_8002CEB4(mode, arg1);
+        ret = effectCommand(mode, arg1);
         break;
     }
     return ret;
@@ -181,7 +181,7 @@ void func_801C6058(void) {
     D_801C7C10.vy = s->pos.vy >> 12;
     D_801C7C10.vz = s->pos.vz >> 12;
     func_80029C68(D_801C7B8C);
-    func_8002E5B8();
+    effectScriptStart();
     q = lookupCaster(0);
     D_801C7BFC = q;
     q->hC = 0x80;

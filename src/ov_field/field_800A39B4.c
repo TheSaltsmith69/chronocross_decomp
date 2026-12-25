@@ -28,7 +28,7 @@ typedef struct {
     struct { u16 h0, h2; } layers[1];
 } AreaHeader;
 
-extern u8 D_8002C1C8[];
+void flashTask(void *task);
 extern u8 D_800567D0[];
 extern NextMode D_8006CE2C;
 /* the library in libpress.c */
@@ -1329,7 +1329,7 @@ s32 func_800A77C4(void) {
         }
     }
     if (D_8007E69C == 0 && D_800E3A0A == 0 && !((D_800E411C >> 13) & 1) && D_800E3A08 != 0 && func_800AFB84() == 0 && func_800BDC54() == 0 && func_800CF354() == 0) {
-        func_8002B6C0();
+        controllersRead();
         func_800A4DB0();
         func_800CFFE0(&D_80086FB4->ot2[4], D_800E3A44);
         D_8007EE88[D_800E3A44 & 1].draw.ofs[0] = (D_800E3A44 & 1) * 0x140;
@@ -1652,7 +1652,7 @@ void func_800A8B00(void) {
     D_8007EDF0[0] = 0;
     D_8007EDF0[1] = 0;
     D_8007EDF0[2] = 0;
-    func_8002C9C0(D_8002C1C8);
+    taskEndAllOf(flashTask);
 }
 
 void func_800A8BA4(void) {
@@ -16482,7 +16482,7 @@ void func_800D6F08(void) {
             if (D_800E6760 != 2) {
                 func_800D686C();
             }
-            func_8002B6C0();
+            controllersRead();
             func_800A71F0();
             DrawSync(0);
             D_800E66F8 = 1;
@@ -17960,9 +17960,9 @@ void func_800DC324(s32 load) {
         D_8007E6AC |= 2;
     }
     if (settings & 0x400) {
-        func_8002BB70(1);
+        controllerSetVibration(1);
     } else {
-        func_8002BB70(0);
+        controllerSetVibration(0);
     }
     if (D_80071C78 & 4) {
         func_8004A428(1);

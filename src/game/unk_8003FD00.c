@@ -21,7 +21,7 @@ extern u8 *D_8007EE20[2];             /* packet buffers, see unk_8003CB78.c */
 extern u8 *D_8007EE38;                /* start of the one in use */
 extern s16 D_80086FC8;                /* angle for the color */
 
-void func_8002BB70(s32 on);           /* set D_8006B43D */
+void controllerSetVibration(s32 on);  /* set D_8006B43D */
 void L8003F63C(void) asm(".L8003F63C");   /* soft reset */
 void func_800404F4(u32 *ot);
 void func_80040780(void);
@@ -106,7 +106,7 @@ void func_8003FD00(void) {
             ot = b->ot;
             ClearOTagR(ot, 0x20);
             i = 1 - i;
-            func_8002B6C0();
+            controllersRead();
             D_8007EE38 = D_1F800014 = D_8007EE20[i];
             D_1F80000C = D_8007EE38 + 0x2000;
             if (D_8006B3F7 == 0) {
@@ -138,7 +138,7 @@ void func_8003FD00(void) {
                 func_803395E8();
             }
             if (D_8007E9E8[0].pressed & (PAD_LEFT | PAD_RIGHT)) {
-                func_8002BB70(D_8006B43D == 0);
+                controllerSetVibration(D_8006B43D == 0);
                 if (PadInfoAct(0, -1, 1) == 0) {
                     D_8006B43D = 0;
                 }
@@ -147,7 +147,7 @@ void func_8003FD00(void) {
                 }
             }
             if (rumble != 0) {
-                func_8002BB1C(&D_8007E9E8[0], 0, rumble);
+                controllerRumble(&D_8007E9E8[0], 0, rumble);
                 rumble -= 10;
                 if (rumble < 0) {
                     rumble = 0;
@@ -218,7 +218,7 @@ void func_8003FD00(void) {
         D_8007EC18 = D_8007EE0C;
         D_8007EE10 = VSync(-1);
         VSync(0);
-        func_8002B6C0();
+        controllersRead();
     }
 }
 
