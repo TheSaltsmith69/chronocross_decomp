@@ -115,17 +115,24 @@ typedef union {
 typedef struct {
     s32 parent;
     s16 rx, ry, rz, tx, ty, tz;
-    u32 flags;        /* 1: animations leave this bone alone */
+    union {
+        s32 all;
+        struct {
+            u32 own : 1;    /* motions do not turn this bone */
+            u32 turns : 1;  /* a head that is still turning */
+            u32 stop : 1;   /* when it is done it goes back to the motion */
+        } b;
+    } flags;
 } BoneInfo;
 typedef struct {
-    s16 h0, h2;
+    u16 todo, children;   /* todo: how many of its children still need their matrix */
     MATRIX local;     /* 0x04 */
     MATRIX world;     /* 0x24 */
     SVECTOR rot;      /* 0x44 */
     VECTOR pos;       /* 0x4C */
     SVECTOR scale;    /* 0x5C, 0x1000 is 1 */
     BoneInfo *info;   /* 0x64 */
-    s32 w68;
+    void (*move)();   /* makes the local matrix of a bone with BONE_OWN */
 } Bone;
 
 /* A model held by a character. */
@@ -150,22 +157,43 @@ typedef struct {
     void (*draw)();
 } TrailList;
 
+/* The file of a character (RES_ACTOR_DATA). */
+typedef struct {
+    u32 count;                          /* how many of these it has */
+    s32 *meshes;                        /* 0x04: a count, then an ActorMesh * for each, behind them its size (4 s16) */
+    s32 *skeleton;                      /* 0x08: a count, then a BoneInfo for each bone */
+    SVECTOR *points;                    /* 0x0C: 32 places on it (POINT_..., pad: the bone); then the color of each mesh */
+    s32 *motions;                       /* 0x10: a count, then a pointer to each */
+    void *scripts;                      /* 0x14 */
+    struct Resource *file;              /* 0x18: RES_FILE, resources that belong to it */
+} ActorFile;
+#define POINT_HEAD 1
+#define POINT_TOP  14
+
 /* A drawn character: model, animation, position. */
 typedef struct Actor {
-    s32 **model;
-    s32 *anim0, *anim1;
-    void *motions;    /* 0x0C */
-    u8 pad10[2];
+    ActorFile *model;
+    s32 *motion, *lastMotion;
+    void *motions;    /* 0x0C, more than those of its file */
+    s16 h10;
     s16 nbones;       /* 0x12 */
-    u8 pad14[4];
-    s16 h18, h1A;     /* time in the motion (0x40 is a frame), its length */
-    s16 h1C, h1E, h20, h22, h24, h26; /* h22: the motion repeats */
+    s16 h14;
+    s16 number;       /* 0x16, of the motion */
+    s16 time, length; /* 0x18, in the motion, 0x100 for a key frame */
+    s16 lastTime, lastLength; /* 0x1C, the same of the last motion */
+    s16 motionSpeed;  /* 0x20 */
+    s16 loop;         /* 0x22, the motion repeats */
+    s16 blendTime;    /* 0x24, frames to get from the last motion to this one, 0: done */
+    s16 blend;        /* 0x26, how much of this one is in it, 0x1000: all */
     s16 h28, h2A;     /* h2A: speed, 0x40 is normal */
     CVECTOR color;    /* 0x2C */
     CVECTOR waterColor; /* what is under water gets it */
     CVECTOR colors[16]; /* 0x34 */
-    u16 h74, h76, h78, h7A, h7C;
-    u16 flags;        /* 0x7E */
+    u16 tpage, clut;  /* 0x74, texture and colors */
+    u16 headSlow;     /* 0x78, how slowly the head turns, 0x1000: not at all */
+    u16 whiteClut;    /* 0x7A, the colors for when it flashes */
+    u16 uvAdd;        /* 0x7C, added to the places in the texture */
+    u16 flags;        /* 0x7E, ACTOR_... */
     s16 waterDepth, water; /* 0x80, height of the water; both 0: none */
     VECTOR pos;       /* 0x84 */
     VECTOR speed;     /* 0x94, per frame */
@@ -173,12 +201,13 @@ typedef struct Actor {
     SVECTOR scale;    /* 0xAC */
     Bone *bones;      /* 0xB4 */
     HeldItem held[2]; /* 0xB8, weapons */
-    s32 w100;
+    void *scripts;    /* 0x100, from its file */
     s32 w104;
     s16 *args;        /* 0x108, script command that is running; [0] is its code */
     struct Actor *w10C; /* the one that has taken this one over */
     s16 late;         /* 0x110, below 0: the command starts that many frames too late */
-    u8 pad112[0x12];
+    s16 h112;
+    s32 w114[4];
     s16 vars[16];     /* 0x124, variables of the script */
     s16 h144, h146;
     TrailList trails[8]; /* 0x148, four for each hand */
@@ -187,16 +216,26 @@ typedef struct Actor {
     s16 pitch;        /* 0x1AE, keeps that of the first bone */
     CVECTOR trailColorA, trailColorB; /* 0x1B0 */
     s32 trailFade;    /* 0x1B8, change of the color per frame, a byte each */
-    u8 pad1BC[6];
+    u8 eyes;          /* 0x1BC, which are drawn: 0 open, 2 closed */
+    u8 b1BD, b1BE;
+    u8 eyesDrawn;     /* how often they were changed in this frame */
+    s16 blinkTime;    /* 0x1C0 */
     s16 top;          /* 0x1C2, height, below 0 */
     VECTOR look;      /* 0x1C4, what it looks at */
-    u8 pad1D4[0x10];
+    VECTOR headDir;   /* 0x1D4, where the head points now, seen from the body */
     SVECTOR min, max; /* 0x1E4, corners of the box around it */
     s16 effectSize;   /* 0x1F4, how big effects are on it, 0x1000: as they were made */
     s16 effectWidth;  /* the same from its width */
     void (*draw)();   /* 0x1F8 */
     struct Actor *other; /* 0x1FC, stands in for this one */
 } Actor;
+
+/* Actor.flags */
+#define ACTOR_MIRROR_X 4
+#define ACTOR_MIRROR_Y 8
+#define ACTOR_MIRROR_Z 0x10
+#define ACTOR_BLEND_HOW 0x6000
+#define ACTOR_BLEND_MOVES 0x8000        /* the last motion goes on while it changes to the new one */
 
 /* One place in the battle, for a party member or an enemy. */
 typedef struct {
@@ -586,7 +625,7 @@ void func_80094318(Actor *);
 void func_80094C38(void *);
 Actor *func_800954BC(void *, s32);
 void func_80095578(Actor *);
-s32 func_8009580C(Actor *);
+s32 func_8009580C(ActorFile *);   /* how many meshes */
 void func_8009583C(Actor *, s32, void *);
 void func_80095928(Actor *, s32 *);
 void func_80096120(Actor *);
@@ -594,7 +633,7 @@ void func_80096190(Actor *, s32);
 void func_800961A4(Actor *, s32);
 void func_800961B8(Actor *, s32);
 void func_800961C8(Actor *, s32);
-void func_800961E4(Actor *, s32, s32, s32, s32);
+void func_800961E4(Actor *, s32 how, s32 blend, u32 x, s32 y);   /* place of its texture */
 void func_80096238(Actor *, u32, s32);
 void func_80096270(Actor *, VECTOR *);          /* position */
 void func_80096294(Actor *, SVECTOR *);         /* rotation */

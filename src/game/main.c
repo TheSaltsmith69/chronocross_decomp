@@ -2068,8 +2068,8 @@ void func_800204C0(Actor *actor, u32 *ot) {
         D_8007E8A4 = D_8007E89C; \
         D_8007E898 = D_8007E894 << 16; \
     } else { \
-        D_8007E898 = a->h76 << 16; \
-        D_8007E8A4 = a->h74; \
+        D_8007E898 = a->clut << 16; \
+        D_8007E8A4 = a->tpage; \
     } \
     if (!(a->flags & 2)) { \
         D_8007E8A4 &= ~0x60; \
@@ -2159,7 +2159,7 @@ void func_8002096C(Actor *actor, void *prims, s16 count, u32 *ot) {
 void func_80020D30(Actor *actor, u32 *ot) {
     PrimList *p;
     s32 i, j, m;
-    s32 n = *actor->model[1];
+    s32 n = *actor->model->meshes;
 
     actor->flags |= 0x100;
     for (i = 0; i < n; i++) {
@@ -2221,7 +2221,7 @@ void func_80020E94(void) {
     ByteVector c; \
     SVECTOR s, a, b, pad2[2]; \
     MATRIX m0, m1; \
-    s32 *p = actor->model[1]; \
+    s32 *p = actor->model->meshes; \
     s32 n = *p++; \
     Bone *bones = actor->bones; \
     s32 *q; \

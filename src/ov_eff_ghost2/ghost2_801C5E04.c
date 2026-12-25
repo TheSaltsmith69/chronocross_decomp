@@ -220,15 +220,15 @@ void func_801C6070(Actor *obj, u32 *arg1) {
     D_801CB24C = arg1;
     D_801CB1C8 = 0;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801CB244 = obj->colors[i];
         D_801CB244.r = D_801CB244.r * obj->color.r / 128;
         D_801CB244.g = D_801CB244.g * obj->color.g / 128;
         D_801CB244.b = D_801CB244.b * obj->color.b / 128;
-        D_801CB242 = obj->h76;
-        D_801CB240 = obj->h74 & 0xFF9F;
+        D_801CB242 = obj->clut;
+        D_801CB240 = obj->tpage & 0xFF9F;
         cd = D_801CB244.cd;
         D_801CB240 |= (cd & 0xC) << 3;
         if (obj->flags & 2) {
@@ -874,15 +874,15 @@ void func_801C8CE8(Actor *obj, s32 arg1) {
     D_801CB1E4 = arg1;
     D_801CB1C8 = 0;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801CB244 = obj->colors[i];
         D_801CB244.r = D_801CB244.r * obj->color.r / 128;
         D_801CB244.g = D_801CB244.g * obj->color.g / 128;
         D_801CB244.b = D_801CB244.b * obj->color.b / 128;
-        D_801CB242 = obj->h76;
-        D_801CB240 = obj->h74 & 0xFF9F;
+        D_801CB242 = obj->clut;
+        D_801CB240 = obj->tpage & 0xFF9F;
         cd = D_801CB244.cd;
         D_801CB244.cd = cd & 0xF2;
         D_801CB240 |= (cd & 0xC) << 3;

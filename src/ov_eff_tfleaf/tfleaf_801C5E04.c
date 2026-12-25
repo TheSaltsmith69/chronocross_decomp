@@ -158,7 +158,7 @@ void func_801C6090(Wk *wk) {
         func_80020E94(obj, D_800A1270, D_800A122C);
     } else {
         s16 f;
-        s32 cnt = func_8009580C((Actor *)obj->model);
+        s32 cnt = func_8009580C(obj->model);
 
         f = 0;
 

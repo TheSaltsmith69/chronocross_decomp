@@ -2386,8 +2386,8 @@ Particle *func_800342B0(ParticleGen *a) {
             if (byteArg(3) != 0) {
                 Actor *q = func_800954BC(actor->model, 0);
 
-                q->h74 = actor->h74;
-                q->h76 = actor->h76;
+                q->tpage = actor->tpage;
+                q->clut = actor->clut;
                 func_8009635C(q, 0, 0);
                 func_80096888(q);
                 func_80094140(q);
@@ -2409,9 +2409,9 @@ Particle *func_800342B0(ParticleGen *a) {
                 func_800961A4(actor, 0x200);
             }
             if (byteArg(0) != 0) {
-                actor->h22 = 1;
+                actor->loop = 1;
             } else {
-                actor->h22 = 0;
+                actor->loop = 0;
             }
             actor->flags &= 0xFFFE;
             x->motionSpeed = k->v[2];
@@ -3681,7 +3681,7 @@ void func_80038554(Particle *o) {
 }
 
 extern MATRIX *D_8007E86C;            /* for DRAW_REFLECT */
-void func_80095820(Actor *, s32 *length);     /* the time of its motion */
+void func_80095820(Actor *, s32 *n);          /* how many motions it has */
 void func_80092754();                 /* add a model to the ordering table, with fog */
 void func_8008EF38(Model *, s32);
 void func_8008EF80(Model *, void *add);
@@ -3698,7 +3698,7 @@ void func_80038AD0(ParticleEx *arg) {
     VECTOR v, sq;
     SVECTOR rot;
     MATRIX m;
-    s32 length[2];
+    s32 count[2];
     s32 flat;
     Actor *a = func_80041F6C(o->p.res);
 
@@ -3714,8 +3714,8 @@ void func_80038AD0(ParticleEx *arg) {
         a->scale.vy = o->p.h52;
         a->scale.vz = o->p.h54;
         if (o->draw.b.move) {
-            func_80095820(a, length);
-            if (o->p.h7A < length[0]) {
+            func_80095820(a, count);
+            if (o->p.h7A < count[0]) {
                 if (forward(o)) {
                     v.vx = o->p.vx >> 8;
                     v.vy = o->p.vy >> 8;

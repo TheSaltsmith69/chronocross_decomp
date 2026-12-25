@@ -3095,7 +3095,7 @@ void func_801DB154(Actor *o, s16 *p) {
     r.vy = 0;
     r.vz = 0;
     RotMatrix(&r, &m);
-    q = o->model[1];
+    q = o->model->meshes;
     n = *q++;
     while (n--) {
         e = (VertGroup *)*q++;
@@ -3159,7 +3159,7 @@ void func_801DB154(Actor *o, s16 *p) {
 /* Go through the actor's lists of faces. */
 void func_801DB34C(Actor *a, u32 *b) {
     PrimList *p;
-    s32 *h = a->model[1];
+    s32 *h = a->model->meshes;
     s32 i, j, n, m;
 
     D_801F3284 = 0;

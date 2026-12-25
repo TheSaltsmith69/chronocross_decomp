@@ -146,7 +146,7 @@ void func_801C6174(void) {
     func_800977C4(k, t);
     func_8009635C(k, 0x80, 1);
     func_800962E0(k, 3, 1);
-    k->h22 = 0;
+    k->loop = 0;
     {
         RECT r = { 0x240, 0x180, 0x40, 0x80 };
 
@@ -240,7 +240,7 @@ void func_801C6328(void) {
         func_800961A4(D_801C6990, 1);
         D_801C6990->pos = k->pos;
         D_801C6990->rot = k->rot;
-        D_801C6990->h22 = 0;
+        D_801C6990->loop = 0;
         if (func_8009B658(D_801C6990, 0) != 0) {
             func_80097800(D_801C6990);
             func_8009635C(D_801C6990, 1, 0x1E);
@@ -250,7 +250,7 @@ void func_801C6328(void) {
         }
         break;
     case 4:
-        D_801C6990->h22 = 1;
+        D_801C6990->loop = 1;
         break;
     }
     if (D_1F800010 != 0) {
@@ -287,7 +287,7 @@ void func_801C67E0(void) {
     func_80096888(temp_s1);
     func_800962C4(temp_s1, 3, 1);
     func_800204B4();
-    temp_s1->h22 = 1;
+    temp_s1->loop = 1;
     func_80029C94(D_801C68DC);
     D_8006B43E = 1;
 }

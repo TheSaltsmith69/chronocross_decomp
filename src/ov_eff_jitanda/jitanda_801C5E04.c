@@ -124,14 +124,14 @@ extern s32 D_801C8598;
 extern s32 D_801C859C;
 extern s32 D_801C85A0;
 extern BattleChar *D_801C85AC;
-extern Actor *D_801C85B0;
-extern Actor *D_801C85B4;
+extern Ground *D_801C85B0;
+extern Model *D_801C85B4;
 extern s16 D_801C85D4;
 extern s16 D_801C85D6;
 extern Ht D_801C85E4[][0x15][0x15];
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 
-void func_801C5EB4(Actor *obj, Actor *ctx, s32 arg2, s32 arg3, s32 arg4);
+void func_801C5EB4(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void func_801C5FF4(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void func_801C62AC(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void func_801C6560(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -141,7 +141,7 @@ void func_801C6EA0(EffectMsg *a);
 void func_801C6F78(void);
 void func_801C7164(void);
 void func_801C7408(void);
-void func_801C7478(Actor *obj, u32 *arg1);
+void func_801C7478(Model *obj, u32 *arg1);
 void func_801C75CC(SVECTOR *verts, u16 count, Face *f, u32 *ot);
 void func_801C7924(SVECTOR *verts, u16 count, Face4 *f, u32 *ot);
 void func_801C7D90(SVECTOR *verts, u16 count, Face *f, u32 *ot);
@@ -175,33 +175,33 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C5EB4(Actor *obj, Actor *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void func_801C5EB4(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
     u8 unused[8];
 
-    c = (Cmd *)obj->model;
+    c = (Cmd *)obj->prims;
     D_801C8598 = arg3;
     D_801C85A0 = arg2;
     D_801C8594 = obj->h26;
     D_801C859C = arg4;
-    work = (SVECTOR *)obj->anim0;
+    work = obj->verts;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            func_801C62AC(work, c->arg, (Tri *)c->data, (Cell *)ctx->anim1);
+            func_801C62AC(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            func_801C6560(work, c->arg, (Quad *)c->data, (u8 *)ctx->anim1);
+            func_801C6560(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            func_801C689C(work, c->arg, (u8 *)c->data, (u8 *)ctx->anim1);
+            func_801C689C(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            func_801C6B58(work, c->arg, (u8 *)c->data, (u8 *)ctx->anim1);
+            func_801C6B58(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -469,7 +469,7 @@ void func_801C6F78(void) {
     e = 0;
     while ((e = func_8004208C(e, 0x13, 0)) != 0) {
         D_801C85B0 = func_80041F6C(e);
-        D_801C85B0->nbones = 1;
+        D_801C85B0->flags = 1;
         D_801C85B0->h1C = 100;
     }
     while ((e = func_8004208C(e, 0xE, 0x316C646D)) != 0) {
@@ -498,7 +498,7 @@ void func_801C7164(void) {
     D_801C8580 += D_1F800010;
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_800A3FA4((Ground *)D_801C85B0, D_8007EE0C, (s16 *)&v);
+    func_800A3FA4(D_801C85B0, D_8007EE0C, (s16 *)&v);
     if (D_1F800010 != 0) {
         for (i = 1; i < 20; i++) {
             for (j = 1; j < 20; j++) {
@@ -541,7 +541,7 @@ void func_801C7164(void) {
 void func_801C7408(void) {
     s32 i = 0;
     Actor *q;
-    D_801C85B0->nbones = 0;
+    D_801C85B0->flags = 0;
     while ((D_801C85AC = func_800309D0(i)) != 0) {
         i++;
         q = D_801C85AC->actor;
@@ -553,14 +553,14 @@ void func_801C7408(void) {
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
  * pair of handlers or the other depending on D_8006B30C. */
-void func_801C7478(Actor *obj, u32 *arg1) {
+void func_801C7478(Model *obj, u32 *arg1) {
     Cmd_p *c;
     SVECTOR *work;
     s32 n;
     u8 unused[8];
 
-    c = (Cmd_p *)obj->model;
-    work = (SVECTOR *)obj->anim0;
+    c = (Cmd_p *)obj->prims;
+    work = obj->verts;
     if (D_8006B30C != 0) {
         n = *(s32 *)c;
         c = (Cmd_p *)((s32 *)c + 1);

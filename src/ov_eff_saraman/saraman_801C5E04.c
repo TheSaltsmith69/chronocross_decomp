@@ -152,10 +152,10 @@ extern s32 D_801C8BD8;
 extern s32 D_801C8BDC;
 extern Actor *D_801C8BE8;
 extern BattleChar *D_801C8BF0;
-extern Actor *D_801C8BF4;
+extern Ground *D_801C8BF4;
 extern Resource *D_801C8BF8;
-extern Actor *D_801C8BFC;
-extern Actor *D_801C8C18[];
+extern Model *D_801C8BFC;
+extern Model *D_801C8C18[];
 extern VECTOR D_801C8C68[];
 extern SVECTOR D_801C8DA8[];
 extern s32 D_801C8E48[];
@@ -173,7 +173,7 @@ void func_801C7204(void);
 
 void func_801C5F28(Mesh_cent *mesh, VECTOR *out);
 void func_801C6034(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C6218(Actor *obj, Actor *ctx, s32 arg2, s32 arg3, s32 arg4);
+void func_801C6218(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void func_801C6358(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void func_801C6610(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void func_801C68C4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -187,7 +187,7 @@ void func_801C77EC();
 void func_801C785C(Particle *o);
 void func_801C798C();
 void func_801C8048(void);
-void func_801C80B8(Actor *a, s32 b);
+void func_801C80B8(Model *a, s32 b);
 void func_801C81C8(SVECTOR *v, u16 n, Fc *f, s32 *ot);
 void func_801C837C(SVECTOR *v, u16 n, Fc2 *f, s32 *ot);
 void func_801C8588(SVECTOR *v, u16 n, Fc3 *f, s32 *ot);
@@ -278,33 +278,33 @@ void func_801C6034(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C6218(Actor *obj, Actor *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void func_801C6218(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
     u8 unused[8];
 
-    c = (Cmd *)obj->model;
+    c = (Cmd *)obj->prims;
     D_801C8BBC = arg3;
     D_801C8BC4 = arg2;
     D_801C8BB8 = obj->h26;
     D_801C8BC0 = arg4;
-    work = (SVECTOR *)obj->anim0;
+    work = obj->verts;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            func_801C6610(work, c->arg, (Tri *)c->data, (Cell *)ctx->anim1);
+            func_801C6610(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            func_801C68C4(work, c->arg, (Quad *)c->data, (u8 *)ctx->anim1);
+            func_801C68C4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            func_801C6C00(work, c->arg, (u8 *)c->data, (u8 *)ctx->anim1);
+            func_801C6C00(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            func_801C6EBC(work, c->arg, (u8 *)c->data, (u8 *)ctx->anim1);
+            func_801C6EBC(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -549,7 +549,7 @@ void func_801C7204(void) {
     p = 0;
     while ((p = func_8004208C(p, 0x13, 0)) != 0) {
         D_801C8BF4 = func_80041F6C(p);
-        D_801C8BF4->nbones = 0;
+        D_801C8BF4->flags = 0;
     }
     while ((p = func_8004208C(p, 0x14, 0x61726173)) != 0) {
         D_801C8BE8 = func_80041F6C(p);
@@ -564,11 +564,11 @@ void func_801C7204(void) {
         func_80096238(D_801C8BE8, 0x100, 0xEE);
         func_80096120(D_801C8BE8);
         D_801C8B8C = 0;
-        D_801C8BE8->h22 = 0;
+        D_801C8BE8->loop = 0;
     }
     while ((D_801C8BF8 = func_8004208C(D_801C8BF8, 0xE, 0x65736162)) != 0) {
         D_801C8BFC = func_80041F6C(D_801C8BF8);
-        D_801C8BFC->h1A = 0;
+        D_801C8BFC->flags = 0;
     }
     for (i = 0; i < 0x12; i++) {
         c = i / 10;
@@ -770,18 +770,18 @@ void func_801C798C() {
         b.vx = D_801C8B6C;
         b.vy = 0;
         b.vz = D_801C8B70;
-        D_801C8BF4->nbones = 1;
+        D_801C8BF4->flags = 1;
         D_801C8BF4->h1C = 0x64;
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800A3FA4((Ground *)D_801C8BF4, D_8007EE0C, D_801C8BC8);
-        D_801C8BF4->nbones = 1;
+        func_800A3FA4(D_801C8BF4, D_8007EE0C, D_801C8BC8);
+        D_801C8BF4->flags = 1;
         D_801C8BFC->h26 = 0x64;
         func_801C6034(&a, &r, &b);
         if (D_8006B30C != 0) {
             func_801C80B8(D_801C8BFC, (s32)((u8 *)D_8007EE0C + 0xC8));
         } else {
-            func_80090E44((Model *)D_801C8BFC, (u32 *)((u8 *)D_8007EE0C + 0xC8));
+            func_80090E44(D_801C8BFC, (u32 *)((u8 *)D_8007EE0C + 0xC8));
         }
         for (i = 0; i < 0x12; i++) {
             c = b;
@@ -797,12 +797,12 @@ void func_801C798C() {
                 if (D_8006B30C != 0) {
                     func_801C80B8(D_801C8C18[i], (s32)((u8 *)D_8007EE0C + 0xC8));
                 } else {
-                    func_80090E44((Model *)D_801C8C18[i], (u32 *)((u8 *)D_8007EE0C + 0xC8));
+                    func_80090E44(D_801C8C18[i], (u32 *)((u8 *)D_8007EE0C + 0xC8));
                 }
             }
         }
     } else {
-        D_801C8BF4->nbones = 0;
+        D_801C8BF4->flags = 0;
     }
 }
 
@@ -812,7 +812,7 @@ void func_801C8048(void)
   s32 var_s1;
   s32 *var_s0;
   var_s1 = 0;
-  D_801C8BF4->nbones = 0;
+  D_801C8BF4->flags = 0;
   var_s0 = (s32 *)D_801C8FD8;
   do
   {
@@ -829,9 +829,9 @@ void func_801C8048(void)
 }
 
 /* Draw the packet list by primitive type. */
-void func_801C80B8(Actor *a, s32 b) {
-    Pk *s = (Pk *)a->model;
-    SVECTOR *t = (SVECTOR *)a->anim0;
+void func_801C80B8(Model *a, s32 b) {
+    Pk *s = (Pk *)a->prims;
+    SVECTOR *t = a->verts;
     s32 n = *(s32 *)s;
     s32 unused[2];
 

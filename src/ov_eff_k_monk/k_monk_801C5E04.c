@@ -29,7 +29,7 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
         Actor *m = func_800309D0(0)->actor;
 
         func_8009635C(m, e->h[4], e->h[2]);
-        m->h22 = 1;
+        m->loop = 1;
         break;
     }
     case 0x102: {

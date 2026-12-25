@@ -8,25 +8,22 @@ typedef struct { ACTOR_TASK; RECT r[2]; DVECTOR to; u16 time[2]; s16 total, left
 typedef struct TrailPoint { ACTOR_TASK; SVECTOR a, b; s32 list; struct TrailPoint *before; } TrailPoint;
 typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } TrailTask;
 
-/* A place on a model, for example the tip of a weapon. */
-typedef struct { s16 h0, h2, h4, bone; } ModelMark;
-#define modelMarks(a) ((ModelMark *)(a)->model[3])
 #define getMark(a, n, v, k) ((void (*)(Actor *, s32, SVECTOR **, void *))func_80097854)(a, n, v, k)
 
 /* x = time n in the motion of a, which starts again or stands still at the end. */
 #define wrapTime(x, n, a) { \
     x = n; \
-    if (a->h22 != 0) { \
+    if (a->loop != 0) { \
         if (n < 0) { \
-            x = a->h1A + n; \
-        } else if (n >= a->h1A) { \
-            x = n - a->h1A; \
+            x = a->length + n; \
+        } else if (n >= a->length) { \
+            x = n - a->length; \
         } \
     } else { \
         if (n < 0) { \
             x = 0; \
-        } else if (n >= a->h1A - 0x100) { \
-            x = a->h1A - 0x100; \
+        } else if (n >= a->length - 0x100) { \
+            x = a->length - 0x100; \
         } \
     } \
 }
@@ -254,11 +251,11 @@ s32 func_800B4448(Actor *a, s32 hand) {
         return 3;
     } else {
         if (a->late < 0) {
-            n = a->h18 + (a->late + D_1F800010) * a->h2A;
+            n = a->time + (a->late + D_1F800010) * a->h2A;
             wrapTime(x, n, a);
             func_800B4740(t, x, -a->late + 1);
         } else {
-            n = a->h18 + D_1F800010 * a->h2A;
+            n = a->time + D_1F800010 * a->h2A;
             wrapTime(x, n, a);
             func_800B4740(t, x, 1);
         }
@@ -320,7 +317,7 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
     s16 n = frames;
     TrailPoint *e;
 
-    if (modelMarks(a)[t->mark0].bone != modelMarks(a)[t->mark1].bone || (bones = func_80094558(a, modelMarks(a)[t->mark0].bone, &count)) == 0) {
+    if (a->model->points[t->mark0].pad != a->model->points[t->mark1].pad || (bones = func_80094558(a, a->model->points[t->mark0].pad, &count)) == 0) {
         return 0;
     }
     while (n != 0) {
@@ -341,13 +338,13 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
         e->list = t->list;
         t->last = e;
         time += 0x40;
-        if (a->h22 != 0) {
+        if (a->loop != 0) {
             if (time < 0) {
-                time += a->h1A;
-            } else if (time >= a->h1A) {
-                time -= a->h1A;
+                time += a->length;
+            } else if (time >= a->length) {
+                time -= a->length;
             }
-        } else if (time < 0 || time >= a->h1A - 0x100) {
+        } else if (time < 0 || time >= a->length - 0x100) {
             break;
         }
         n--;
@@ -364,7 +361,7 @@ void func_800B4A04(TrailTask *t) {
 
     if (a->trail[list / 4] == list) {
         if (D_1F800010 != 0) {
-            n = a->h18 + a->h2A;
+            n = a->time + a->h2A;
             wrapTime(x, n, a);
             func_800B4740(t, x, D_1F800010 * a->h2A / 64);
         }
@@ -973,7 +970,7 @@ void func_800B61EC(Actor *a, u32 *ot) {
         if (a->flags & 0x160) {
             func_80020E94(a, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C((Actor *)a->model);
+            n = func_8009580C(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
@@ -1001,7 +998,7 @@ void func_800B63B4(Actor *a, u32 *ot) {
     s32 i, n, type, count;
     void *data;
 
-    for (i = *a->model[1] - 1; i >= 0; i--) {
+    for (i = *a->model->meshes - 1; i >= 0; i--) {
         func_8009583C(a, i, &q);
         n = *q++;
         c = a->colors[i];
@@ -1010,9 +1007,9 @@ void func_800B63B4(Actor *a, u32 *ot) {
         D_800A1244.b = a->color.b * c.b / 128;
         D_800A1244.cd = (c.cd | a->flags) & 2;
         if (a->flags & 2) {
-            D_800A1228 = a->h74;
+            D_800A1228 = a->tpage;
         } else {
-            D_800A1228 = (a->h74 & 0xFF9F) | ((c.cd & 0xC) << 3);
+            D_800A1228 = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
         }
         if (!(c.cd & 1)) {
             do {

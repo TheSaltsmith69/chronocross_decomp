@@ -39,7 +39,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         t->w4 = ac;
         break;
     case 0x59:
-        func_800309D0(0)->actor->h22 = 0;
+        func_800309D0(0)->actor->loop = 0;
         ret = func_8002CEB4(0x59, a);
         break;
     case 0:
@@ -78,28 +78,28 @@ void func_801C5F44(Tk2 *t) {
         func_80033F20(t);
         k->pos.vy = 0;
     } else {
-        sv = k->h76;
+        sv = k->clut;
         k->pos.vy -= 0x4000;
         func_80096888(k);
         func_80094140(k);
         func_80094318(k);
         k->flags &= ~1;
         func_80096190(k, 2);
-        n = k->h74;
+        n = k->tpage;
         func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
         }
-        k->h7A = c;
-        k->h76 = c;
+        k->whiteClut = c;
+        k->clut = c;
         func_80096190(k, 2);
-        n = k->h74;
+        n = k->tpage;
         func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
         func_800961A4(k, 2);
-        k->h76 = sv;
+        k->clut = sv;
         k->flags |= 1;
     }
 }
@@ -114,7 +114,7 @@ void func_801C60CC(Tk *t) {
         func_8003B134(t, func_801C5F44);
         func_80033F20(t);
     } else {
-        sv = k->h76;
+        sv = k->clut;
         q = (s16)t->h0 * 128 / (s16)t->h2;
         q = -q;
         q += 0x80;
@@ -126,21 +126,21 @@ void func_801C60CC(Tk *t) {
         func_80094318(k);
         k->flags &= ~1;
         func_80096190(k, 2);
-        n = k->h74;
+        n = k->tpage;
         func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
         }
-        k->h7A = c;
-        k->h76 = c;
+        k->whiteClut = c;
+        k->clut = c;
         func_80096190(k, 2);
-        n = k->h74;
+        n = k->tpage;
         func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
         func_800961A4(k, 2);
-        k->h76 = sv;
+        k->clut = sv;
         k->flags |= 1;
     }
 }

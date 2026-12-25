@@ -235,15 +235,15 @@ void func_801C63C0(Actor *obj, u32 *arg1) {
 
     D_801C7754 = (s32 *)arg1;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801C774C = obj->colors[i];
         D_801C774C.r = D_801C774C.r * obj->color.r / 128;
         D_801C774C.g = D_801C774C.g * obj->color.g / 128;
         D_801C774C.b = D_801C774C.b * obj->color.b / 128;
-        D_801C773E = obj->h76;
-        D_801C773C = obj->h74 & 0xFF9F;
+        D_801C773E = obj->clut;
+        D_801C773C = obj->tpage & 0xFF9F;
         cd = D_801C774C.cd;
         D_801C774C.cd = (cd & 0xF2) | 4;
         D_801C773C |= (cd & 0xC) << 3;

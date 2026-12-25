@@ -304,7 +304,7 @@ void func_801C6288(void) {
     temp_s0 = temp_v0->actor;
     D_801C8010 = temp_v0;
     func_8009635C(temp_s0, 1, 1);
-    temp_s0->h22 = 1;
+    temp_s0->loop = 1;
     func_80029C94(D_801C7F78);
 }
 
@@ -353,15 +353,15 @@ void func_801C6460(Actor *obj, u32 *arg1) {
     D_801C88A4 = (s32 *)arg1;
     D_801C88AC = 0;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801C889C = obj->colors[i];
         D_801C889C.r = D_801C889C.r * obj->color.r / 128;
         D_801C889C.g = D_801C889C.g * obj->color.g / 128;
         D_801C889C.b = D_801C889C.b * obj->color.b / 128;
-        D_801C889A = obj->h76;
-        D_801C8898 = obj->h74;
+        D_801C889A = obj->clut;
+        D_801C8898 = obj->tpage;
         if (!(obj->flags & 2)) {
             D_801C8898 &= 0xFF9F;
             cd = D_801C889C.cd;

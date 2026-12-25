@@ -100,7 +100,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
         if (ac != 0) {
             k = ac->actor;
-            k->h22 = a->u[6];
+            k->loop = a->u[6];
             k->h2A = a->u[7] + 0x40;
             func_8009635C(ac->actor, a->h[4], 0x20);
         }
@@ -325,9 +325,9 @@ void func_801C63D0(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
-    tp = o->h74;
-    cl = o->h76;
+    num = *o->model->meshes;
+    tp = o->tpage;
+    cl = o->clut;
     i = 0;
     if (num > 0) {
         do { /* FAKE: only steers register allocation */
@@ -458,7 +458,7 @@ void func_801C63D0(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                     D_1F800014 += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                     if (pk->r0 < 0x40) {
@@ -766,7 +766,7 @@ void func_801C63D0(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                     D_1F800014 += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                     if (pk->r0 < 0x40) {

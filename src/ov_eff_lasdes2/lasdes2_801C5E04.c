@@ -386,7 +386,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             BattleChar *o = func_800309D0(a->u.h[1]);
             if (o != 0) {
                 Actor *q = o->actor;
-                q->h22 = a->u.h[2];
+                q->loop = a->u.h[2];
                 q->h2A = a->u.h[3] + 0x40;
                 func_8009635C(o->actor, a->u.h8, 0x20);
             }
@@ -1251,7 +1251,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
+    num = *o->model->meshes;
     cr = o->color.r;
     cg = o->color.g;
     cb = o->color.b;
@@ -1259,9 +1259,9 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
     if (num > 0) {
         do {
             semi = o->colors[i].cd & 2;
-            tp = o->h74;
+            tp = o->tpage;
             tp |= (o->colors[i].cd & 0xC) << 3;
-            cl = o->h76;
+            cl = o->clut;
             func_8009583C(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {

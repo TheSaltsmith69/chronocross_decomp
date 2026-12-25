@@ -308,9 +308,9 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
-    tp = o->h74;
-    cl = o->h76;
+    num = *o->model->meshes;
+    tp = o->tpage;
+    cl = o->clut;
     i = 0;
     if (num <= 0) {
         goto end;
@@ -816,7 +816,7 @@ void func_801C7BF4(Actor *o, s32 name) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
+    num = *o->model->meshes;
     i = 0;
     if (num > 0) {
         do {

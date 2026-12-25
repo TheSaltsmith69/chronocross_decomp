@@ -104,7 +104,7 @@ void func_801C5F9C(Actor *k, u32 *ot) {
         if (k->flags & 0x160) {
             func_80020E94(k, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C((Actor *)k->model);
+            n = func_8009580C(k->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= ((u8 *)k)[i * 4 + 0x37];
             }
@@ -178,7 +178,7 @@ void func_801C6134(Tk2 *t) {
     if (k->flags & 0x160) {
         func_80020E94(k, D_800A1270, D_800A122C);
     } else {
-        cnt = func_8009580C((Actor *)k->model);
+        cnt = func_8009580C(k->model);
         for (f = 0, m = 0; m < cnt; m++) {
             f |= ((u8 *)k)[m * 4 + 0x37];
         }

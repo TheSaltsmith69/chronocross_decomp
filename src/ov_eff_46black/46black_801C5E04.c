@@ -463,7 +463,7 @@ void func_801C6A54(Actor *md, SVECTOR *out, CVECTOR *no) {
     SVECTOR v, a, b;
     s32 pad2[4];
     MATRIX m0, m1;
-    s32 *q = md->model[1];
+    s32 *q = md->model->meshes;
     s32 n = *q++;
     Bone *bn = md->bones;
     s32 *s, *e;

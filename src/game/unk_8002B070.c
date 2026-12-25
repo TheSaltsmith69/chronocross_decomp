@@ -1226,7 +1226,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_TARGET_MOTION:
         w = func_800309D0(c->h[5]);
         if (w != NULL) {
-            w->actor->h22 = c->h[6];
+            w->actor->loop = c->h[6];
             func_8009635C(w->actor, c->h[4], 0x20);
         }
         break;

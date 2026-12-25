@@ -232,15 +232,15 @@ void func_801C60B4(Actor *obj, u32 *arg1) {
     D_801CB618 = arg1;
     D_801CB578 = 0;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801CB610 = obj->colors[i];
         D_801CB610.r = D_801CB610.r * obj->color.r / 128;
         D_801CB610.g = D_801CB610.g * obj->color.g / 128;
         D_801CB610.b = D_801CB610.b * obj->color.b / 128;
-        D_801CB60E = obj->h76;
-        D_801CB60C = obj->h74 & 0xFF9F;
+        D_801CB60E = obj->clut;
+        D_801CB60C = obj->tpage & 0xFF9F;
         cd = D_801CB610.cd;
         D_801CB60C |= (cd & 0xC) << 3;
         if (obj->flags & 2) {
@@ -886,15 +886,15 @@ void func_801C8D2C(Actor *obj, s32 arg1) {
     D_801CB594 = arg1;
     D_801CB578 = 0;
     m0 = D_800A123C;
-    nparts = *obj->model[1];
+    nparts = *obj->model->meshes;
     m1 = D_800A1240;
     for (i = 0; i < nparts; i++) {
         D_801CB610 = obj->colors[i];
         D_801CB610.r = D_801CB610.r * obj->color.r / 128;
         D_801CB610.g = D_801CB610.g * obj->color.g / 128;
         D_801CB610.b = D_801CB610.b * obj->color.b / 128;
-        D_801CB60E = obj->h76;
-        D_801CB60C = obj->h74 & 0xFF9F;
+        D_801CB60E = obj->clut;
+        D_801CB60C = obj->tpage & 0xFF9F;
         cd = D_801CB610.cd;
         D_801CB610.cd = cd & 0xF2;
         D_801CB60C |= (cd & 0xC) << 3;
@@ -1345,10 +1345,10 @@ void func_801CAEC8(EffectMsg *arg0) {
     h = func_8003099C(0);
     obj = h->actor;
     D_801CB738 = h;
-    obj->h22 = 0;
+    obj->loop = 0;
     func_8009635C(obj, 0x80, 0x1E);
     func_800961A4(obj, 1);
-    clut = obj->h76;
+    clut = obj->clut;
     rect.w = 0x100;
     D_801CB758 = (clut & 0x3F) << 4;
     D_801CB75C = clut >> 6;
@@ -1483,6 +1483,6 @@ void func_801CB4CC(void) {
     temp_s0 = temp_v0->actor;
     D_801CB738 = temp_v0;
     func_8009635C(temp_s0, 1, 1);
-    temp_s0->h22 = 1;
+    temp_s0->loop = 1;
     func_80029C94(D_801CB598);
 }

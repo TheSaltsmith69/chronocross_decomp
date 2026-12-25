@@ -191,7 +191,7 @@ void func_801C63D8(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     SVECTOR *v;
     Bone *bones;
 
-    tbl = obj->model[1];
+    tbl = obj->model->meshes;
     n = *tbl++;
     bones = obj->bones;
     while (--n != -1) {

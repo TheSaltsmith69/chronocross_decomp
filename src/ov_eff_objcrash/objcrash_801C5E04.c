@@ -170,7 +170,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         h2 = func_800309D0(arg1->h[5]);
         if (h2 != NULL) {
             o = h2->actor;
-            o->h22 = arg1->u[6];
+            o->loop = arg1->u[6];
             o->h2A = arg1->u[7] + 0x40;
             func_8009635C(h2->actor, arg1->h[4], 0x20);
         }
@@ -477,9 +477,9 @@ void func_801C68D8(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
-    tp = o->h74;
-    cl = o->h76;
+    num = *o->model->meshes;
+    tp = o->tpage;
+    cl = o->clut;
     i = 0;
     if (num > 0) {
         do {
@@ -610,7 +610,7 @@ void func_801C68D8(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                     D_1F800014 += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                     if (pk->r0 < 0x40) {
@@ -628,7 +628,7 @@ void func_801C68D8(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                             h->quad = 0;
                                             h->tpage = tp;
                                             h->clut = cl;
-                                            h->clut2 = o->h7A;
+                                            h->clut2 = o->whiteClut;
                                             h->u0 = q3->u0;
                                             h->u1 = q3->u1;
                                             h->u2 = q3->u2;
@@ -924,7 +924,7 @@ void func_801C68D8(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                     D_1F800014 += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                     if (pk->r0 < 0x40) {
@@ -944,7 +944,7 @@ void func_801C68D8(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                             h->v[3].vz = v3->vz;
                                             h->tpage = tp;
                                             h->clut = cl;
-                                            h->clut2 = o->h7A;
+                                            h->clut2 = o->whiteClut;
                                             h->quad = 1;
                                             h->u0 = q5->u0;
                                             h->u1 = q5->u1;

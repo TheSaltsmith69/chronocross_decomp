@@ -59,7 +59,7 @@ void func_801C5EB4(EffectMsg *e) {
     D_801C6ACC = e->h[4];
     D_801C6AD4 = e->h[5];
     D_801C68B4 = func_8003099C(0);
-    c = D_801C68B4->actor->h76;
+    c = D_801C68B4->actor->clut;
     r.x = (c & 0x3F) << 4;
     r.y = c >> 6;
     r.w = 0x100;
@@ -122,10 +122,10 @@ void func_801C6030(void) {
             func_801C67D0(k, D_8007EE0C);
             if (D_801C6AD4 == 0) {
                 func_800961C8(k, 2);
-                t = k->h76;
-                k->h76 = 0x3B10;
+                t = k->clut;
+                k->clut = 0x3B10;
                 func_801C67D0(k, D_8007EE0C);
-                k->h76 = t;
+                k->clut = t;
             }
             func_80096190(k, 1);
         }
@@ -140,7 +140,7 @@ void func_801C61B0(void) {
     temp_s0 = temp_v0->actor;
     D_801C68B4 = temp_v0;
     func_8009635C(temp_s0, 1, 1);
-    temp_s0->h22 = 1;
+    temp_s0->loop = 1;
     func_80029C94(D_801C686C);
 }
 
@@ -188,7 +188,7 @@ void func_801C6288(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     SVECTOR *v;
     Bone *bones;
 
-    tbl = obj->model[1];
+    tbl = obj->model->meshes;
     n = *tbl++;
     bones = obj->bones;
     while (--n != -1) {

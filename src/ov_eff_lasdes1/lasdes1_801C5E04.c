@@ -446,9 +446,9 @@ void func_801C68F0(Actor *o) {
     }
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    num = *o->model[1];
-    tp = o->h74;
-    cl = o->h76;
+    num = *o->model->meshes;
+    tp = o->tpage;
+    cl = o->clut;
     i = 0;
     if (num > 0) {
         do {
@@ -543,7 +543,7 @@ void func_801C68F0(Actor *o) {
                                     D_1F800014 += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                 }
@@ -798,7 +798,7 @@ void func_801C68F0(Actor *o) {
                                     D_1F800014 += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&D_8007EE0C[otz], pk);
                                     AddPrim(&D_8007EE0C[otz], pk2);
                                 }

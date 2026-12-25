@@ -200,7 +200,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         o2 = func_800309D0(a->h[5]);
         if (o2 != 0) {
             q = o2->actor;
-            q->h22 = a->h[6];
+            q->loop = a->h[6];
             q->h2A = *(s16 *)&a->b[14] + 0x40;
             func_8009635C(o2->actor, a->h[4], 0x20);
         }
@@ -579,14 +579,14 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     cnt = 0;
-    num = *o->model[1];
+    num = *o->model->meshes;
     i = 0;
     if (num > 0) {
         do {
             semi = o->colors[i].cd & 2;
-            tp = o->h74;
+            tp = o->tpage;
             tp |= (o->colors[i].cd & 0xC) << 3;
-            cl = o->h76;
+            cl = o->clut;
             func_8009583C(o, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
@@ -727,7 +727,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                     }
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     if (pk != (void *)&D_801C8EBC) {
                                         AddPrim(&D_8007EE0C[otz], pk);
                                     }
@@ -749,7 +749,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                             h->quad = 0;
                                             h->tpage = pk->tpage;
                                             h->clut = pk->clut;
-                                            h->clut2 = o->h7A;
+                                            h->clut2 = o->whiteClut;
                                             h->u0 = q3->u0;
                                             h->u1 = q3->u1;
                                             h->u2 = q3->u2;
@@ -1068,7 +1068,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                     }
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     if (pk != (void *)&D_801C8EBC) {
                                         AddPrim(&D_8007EE0C[otz], pk);
                                     }
@@ -1092,7 +1092,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                             h->v[3].vz = v3->vz;
                                             h->tpage = pk->tpage;
                                             h->clut = pk->clut;
-                                            h->clut2 = o->h7A;
+                                            h->clut2 = o->whiteClut;
                                             h->quad = 1;
                                             h->u0 = q5->u0;
                                             h->u1 = q5->u1;

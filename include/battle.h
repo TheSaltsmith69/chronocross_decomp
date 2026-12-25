@@ -388,7 +388,7 @@ void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one he
 s32 func_800429B4(Resource *font, s32 n);
 void func_8008F378(Model *, s32 x, s32 y);
 void func_8008F554(Model *);
-Model *func_8009552C(void *model, Actor *, void *);
+void *func_8009552C(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void func_8009561C(Actor *);
 void func_8009630C(Actor *);
 void func_80098864(Actor *);
@@ -470,10 +470,10 @@ void func_8002096C(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
 void func_80029CEC(Resource *, s32, s32 file);
 char *func_80044A88(s32 file);               /* its name on the PC */
 void func_80041EAC(Resource *, u32 name);    /* give it another name */
-s16 *func_80094558(Actor *, s32 bone, s16 *n);   /* the bones from the root to this one */
-void func_80094654(Actor *, s32 n, s16 *bones, s32 time);   /* pose at this time */
-void func_800947E8(Actor *, s32 n, s16 *bones);  /* their matrices */
-void func_8009493C(Actor *, s32 n, s16 *bones, s32 frames);   /* where it was then */
+s16 *func_80094558(Actor *, s16 bone, s16 *n);   /* the bones from the root to this one */
+void func_80094654(Actor *, s16 n, s16 *bones, s16 time);   /* pose at this time */
+void func_800947E8(Actor *, s16 n, s16 *bones);  /* their matrices */
+void func_8009493C(Actor *, s16 n, s16 *bones, s16 frames);   /* where it was then */
 void func_800977C4(Actor *, void *motions);
 void func_80097800(Actor *);                 /* back to its own motions */
 void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a curve through three */

@@ -88,7 +88,7 @@ extern s32 D_801C7B54;
 extern Actor *D_801C7B58;
 extern BattleChar *D_801C7B84;
 extern Hd *D_801C7B88;
-extern Actor *D_801C7D28;
+extern Model *D_801C7D28;
 extern Resource *D_801C7D2C;
 extern s32 D_801C7D48;
 extern C3 D_801C7D4C;
@@ -98,7 +98,7 @@ void func_8008EC94(Hd *);
 void func_8008EF4C(Model *, u8 *);
 void func_801C76F0(void);
 
-void func_801C5EAC(Actor *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4);
+void func_801C5EAC(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4);
 void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -142,18 +142,18 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C5EAC(Actor *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void func_801C5EAC(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
     u8 unused[8];
 
-    c = (Cmd *)obj->model;
+    c = (Cmd *)obj->prims;
     D_801C7B4C = arg3;
     D_801C7B54 = arg2;
     D_801C7B48 = obj->h26;
     D_801C7B50 = arg4;
-    work = (SVECTOR *)obj->anim0;
+    work = obj->verts;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
     for (; n != 0; c++, n--) {

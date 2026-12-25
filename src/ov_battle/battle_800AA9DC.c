@@ -417,7 +417,7 @@ s32 func_800ABD04(Actor *a) {
 
 s32 func_800ABD4C(Actor *a) {
     func_80096180(a);
-    func_800961A4(a, 0x1C);
+    func_800961A4(a, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
     return 1;
 }
 
@@ -1407,7 +1407,7 @@ void func_800AEB98(PitchTask *n) {
     if (n->time <= 0) {
         a->bones->rot.vz = n->to;
         if (n->unlock != 0) {
-            a->bones->info->flags &= ~1;
+            a->bones->info->flags.b.own = 0;
         }
         func_8009CA60(n);
     }
@@ -1431,7 +1431,7 @@ void func_800AEC64(Actor *a, s16 time, s16 to, s16 unlock) {
     } else {
         a->bones->rot.vz = to;
         if (unlock != 0) {
-            a->bones->info->flags &= ~1;
+            a->bones->info->flags.b.own = 0;
         }
     }
 }
@@ -1496,7 +1496,7 @@ s32 func_800AEE04(Actor *a) {
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
     t = func_80027684(d.vz, -d.vy);
-    a->bones->info->flags |= 1;
+    a->bones->info->flags.b.own = 1;
     a->pitch = a->bones->rot.vz;
     func_800AEC64(a, arg[4], t, 0);
     return 5;
@@ -1539,7 +1539,7 @@ s32 func_800AF070(Actor *a) {
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
     t = func_80027684(d.vz, -d.vy);
-    a->bones->info->flags |= 1;
+    a->bones->info->flags.b.own = 1;
     a->pitch = a->bones->rot.vz;
     func_800AEC64(a, arg[2], t, 0);
     return 3;
@@ -2197,7 +2197,7 @@ s32 func_800B0A08(Actor *a) {
     s16 *arg = a->args;
     u16 y = arg[2];
 
-    a->h74 = (a->h74 & 0xFFE0) | (((s16)(y & 0x100) >> 4) | (((u16)arg[1] & 0x3FF) >> 6) | ((y & 0x200) << 2));
+    a->tpage = (a->tpage & 0xFFE0) | (((s16)(y & 0x100) >> 4) | (((u16)arg[1] & 0x3FF) >> 6) | ((y & 0x200) << 2));
     return 3;
 }
 
@@ -2205,7 +2205,7 @@ s32 func_800B0A08(Actor *a) {
 s32 func_800B0A50(Actor *a) {
     s16 *arg = a->args;
 
-    a->h76 = ((u16)arg[2] << 6) | (((u16)arg[1] >> 4) & 0x3F);
+    a->clut = ((u16)arg[2] << 6) | (((u16)arg[1] >> 4) & 0x3F);
     return 3;
 }
 
@@ -2283,7 +2283,7 @@ s32 func_800B0C94(Actor *a) {
 
     if ((D_800A32F4 & 0xFFFFFF) != (name & 0xFFFFFF)) {
         Resource *r = 0;
-        Resource *own = (Resource *)a->model[6];
+        Resource *own = a->model->file;
 
         if (own) {
             r = func_8004227C(0xC, name, own->flags & 0x3F);
@@ -2668,7 +2668,7 @@ s32 func_800B1EA4(Actor *a) {
         if (!((o->w14 >> 10) & 1)) {
             v = 0x3CC0;
         }
-        a->h7A = v;
+        a->whiteClut = v;
     } else {
         *(u32 *)&a->color = *(u32 *)&e;
         func_800961A4(a, 2);
@@ -2886,7 +2886,7 @@ s32 func_800B2A3C(Actor *a) {
     if (i >= a->nbones) {
         func_80029DD8(NO_BONE, "kz_DisElemMotion()");
     }
-    a->bones[i].info->flags |= 1;
+    a->bones[i].info->flags.b.own = 1;
     return 2;
 }
 
@@ -2897,7 +2897,7 @@ s32 func_800B2AD0(Actor *a) {
     if (i >= a->nbones) {
         func_80029DD8(NO_BONE, "kz_EnaElemMotion()");
     }
-    a->bones[i].info->flags &= ~1;
+    a->bones[i].info->flags.b.own = 0;
     return 2;
 }
 

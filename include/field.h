@@ -1637,7 +1637,7 @@ void func_8003B550(Resource *, MATRIX *);
 void func_8004A0B0();            /* remember where the song is, */
 void func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume);
 void func_800977C4(Actor *, void *motions);
-Model *func_8009552C(void *model, Actor *, void *);
+void *func_8009552C(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void func_80095A08(Actor *, s16 *size);
 void func_80095E18(void *model, s32, u16);
 void func_80095F9C(void *model, s32, u16);

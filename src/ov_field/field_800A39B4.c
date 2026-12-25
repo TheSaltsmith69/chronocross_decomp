@@ -4928,7 +4928,7 @@ void func_800B323C(void) {
     s32 i;
 
     for (i = 0; i < D_800E2508.nobjects; i++) {
-        if (!((s32)D_800E2508.objects[i].w38 & 0x1C020) && D_800E2508.objects[i].actor->w100 != 0) {
+        if (!((s32)D_800E2508.objects[i].w38 & 0x1C020) && D_800E2508.objects[i].actor->scripts != 0) {
             D_800A1258 = (MATRIX *)&D_800E2508.objects[i];
             if ((D_800E2508.objects[i].w270.w >> 11) & 1) {
                 func_8009B1A0(D_800E2508.objects[i].actor2);
@@ -4961,22 +4961,22 @@ void func_800B33CC(void) {
         if (D_800E2508.objects[i].w38 & 0xC020) {
             continue;
         }
-        if ((i & 1) == odd || D_800E2508.objects[i].motion == D_800E2508.objects[i].walkMotion || D_800E2508.objects[i].motion == D_800E2508.objects[i].runMotion || D_800E2508.objects[i].actor->h24 != 0) {
+        if ((i & 1) == odd || D_800E2508.objects[i].motion == D_800E2508.objects[i].walkMotion || D_800E2508.objects[i].motion == D_800E2508.objects[i].runMotion || D_800E2508.objects[i].actor->blendTime != 0) {
             D_800E2508.objects[i].w38 &= ~0x20000;
         } else {
             D_800E2508.objects[i].w38 |= 0x20000;
         }
         if (D_800E2508.objects[i].motion == D_800E2508.objects[i].hE8) {
-            D_800E2508.objects[i].actor->h22 = 0;
-            if (D_800E2508.objects[i].lastTime != D_800E2508.objects[i].actor->h18) {
-                D_800E2508.objects[i].lastTime = D_800E2508.objects[i].actor->h18;
+            D_800E2508.objects[i].actor->loop = 0;
+            if (D_800E2508.objects[i].lastTime != D_800E2508.objects[i].actor->time) {
+                D_800E2508.objects[i].lastTime = D_800E2508.objects[i].actor->time;
             } else if (D_800E2508.objects[i].wait) {
                 D_800E2508.objects[i].w38 |= 0x10000;
                 D_800E2508.objects[i].wait--;
                 goto skip;
             } else {
                 D_800E2508.objects[i].wait = (rand() & 0x3F) + 0x40;
-                D_800E2508.objects[i].actor->h18 = 0;
+                D_800E2508.objects[i].actor->time = 0;
                 D_800E2508.objects[i].lastTime = -1;
             }
         }
@@ -5294,14 +5294,14 @@ void func_800B4360(void) {
                         D_800E2508.objects[i].w274.bit.newMotion = 1;
                     }
                 }
-                if (D_800E2508.objects[i].motion != D_800E2508.objects[i].lastMotion && (D_800E2508.objects[i].motion != D_800E2508.objects[i].standMotion || D_800E2508.objects[i].actor->h24 == 0)) {
-                    if (D_800E2508.objects[i].actor->w100 == 0) {
+                if (D_800E2508.objects[i].motion != D_800E2508.objects[i].lastMotion && (D_800E2508.objects[i].motion != D_800E2508.objects[i].standMotion || D_800E2508.objects[i].actor->blendTime == 0)) {
+                    if (D_800E2508.objects[i].actor->scripts == 0) {
                         func_8009635C(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0x20);
                     } else {
                         func_8009B0D8(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     }
                     if (D_800E2508.objects[i].w270.bit.split) {
-                        if (D_800E2508.objects[i].actor2->w100 == 0) {
+                        if (D_800E2508.objects[i].actor2->scripts == 0) {
                             func_8009635C(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0x20);
                         } else {
                             func_8009B0D8(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
@@ -5491,11 +5491,11 @@ void func_800B5084(void) {
             D_800E2508.objects[i].actor->color.r = (D_800E2508.objects[i].color[0] * D_800E2508.objects[i].r) / 128;
             D_800E2508.objects[i].actor->color.g = (D_800E2508.objects[i].color[1] * D_800E2508.objects[i].g) / 128;
             D_800E2508.objects[i].actor->color.b = (D_800E2508.objects[i].color[2] * D_800E2508.objects[i].b) / 128;
-            D_800E2508.objects[i].actor->h1C = D_800E2508.objects[i].actor->h24 = 0;
-            D_800E2508.objects[i].actor->h18 = (((D_800E2508.objects[i].actor->h1A >> 8) * rand()) >> 15) << 8;
+            D_800E2508.objects[i].actor->lastTime = D_800E2508.objects[i].actor->blendTime = 0;
+            D_800E2508.objects[i].actor->time = (((D_800E2508.objects[i].actor->length >> 8) * rand()) >> 15) << 8;
             if (D_800E2508.objects[i].w270.bit.split) {
-                D_800E2508.objects[i].actor2->h24 = D_800E2508.objects[i].actor2->h1C = 0;
-                D_800E2508.objects[i].actor2->h18 = D_800E2508.objects[i].actor->h18;
+                D_800E2508.objects[i].actor2->blendTime = D_800E2508.objects[i].actor2->lastTime = 0;
+                D_800E2508.objects[i].actor2->time = D_800E2508.objects[i].actor->time;
             }
         }
     }
@@ -6214,7 +6214,7 @@ void func_800B78E0(void) {
         FieldMap *g = &D_800E2508;
 
         if (g->objects[n].w270.bit.hasMotionFile) {
-            if (((u16)g->objects[n].lastMotion & 0x80) || g->objects[n].actor->h24 != 0) {
+            if (((u16)g->objects[n].lastMotion & 0x80) || g->objects[n].actor->blendTime != 0) {
                 D_800E6480 = 1;
                 return;
             }
@@ -10626,7 +10626,7 @@ void func_800C4D48(void) {
         func_80096120(D_1F800004->actor);
         D_800E39C0[n] = 1;
     }
-    if (D_1F800004->actor->w100 == 0) {
+    if (D_1F800004->actor->scripts == 0) {
         D_1F800004->standMotion = 0;
         D_1F800004->motion = 0;
         D_1F800004->w274.w |= 0x100;
@@ -10662,7 +10662,7 @@ void func_800C4F4C(void) {
         func_80096120(D_1F800004->actor);
         D_800E39C0[n] = 1;
     }
-    if (D_1F800004->actor->w100 == 0) {
+    if (D_1F800004->actor->scripts == 0) {
         D_1F800004->standMotion = 0;
         D_1F800004->motion = 0;
         D_1F800004->w274.w |= 0x100;
@@ -16758,7 +16758,7 @@ void func_800D8378(void) {
         for (i = 0; i < D_800E2508.nobjects; i++) {
             if (!(D_800E2508.objects[i].w38 & 0x4000)) {
                 D_800E2508.objects[i].w274.w |= 0x100;
-                if (D_800E2508.objects[i].actor->w100 == 0) {
+                if (D_800E2508.objects[i].actor->scripts == 0) {
                     func_8009635C(D_800E2508.objects[i].actor, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
                     if (D_800E2508.objects[i].w270.bit.split) {
                         func_8009635C(D_800E2508.objects[i].actor2, func_800B74B0(&D_800E2508.objects[i], D_800E2508.objects[i].motion), 0);
@@ -18798,7 +18798,7 @@ void func_800DF244(Actor *actor, u32 *ot) {
         if (actor->flags & 0x160) {
             func_80020E94(actor, D_800A1270, D_800A122C);
         } else {
-            n = func_8009580C((Actor *)actor->model);
+            n = func_8009580C(actor->model);
             for (i = 0, flags = 0; i < n; i++) {
                 flags |= actor->colors[i].cd;
             }
@@ -18820,7 +18820,7 @@ void func_800DF3DC(Actor *actor, u32 *ot) {
     CVECTOR c;
     s32 *p;
 
-    for (i = *actor->model[1] - 1; i >= 0; i--) {
+    for (i = *actor->model->meshes - 1; i >= 0; i--) {
         func_8009583C(actor, i, &p);
         n = *p++;
         c = actor->colors[i];
@@ -18832,9 +18832,9 @@ void func_800DF3DC(Actor *actor, u32 *ot) {
         D_800A1250.b = (actor->waterColor.b * c.b) / 128;
         D_800A1244.cd = D_800A1250.cd = (c.cd | actor->flags) & 2;
         if (actor->flags & 2) {
-            D_800A1228 = actor->h74;
+            D_800A1228 = actor->tpage;
         } else {
-            D_800A1228 = (actor->h74 & 0xFF9F) | ((c.cd & 0xC) << 3);
+            D_800A1228 = (actor->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
         }
         if (!(c.cd & 1)) {
             do {

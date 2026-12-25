@@ -95,7 +95,7 @@ void func_801C5F8C(Ev *e) {
         func_80033F20(e);
     } else {
         s32 t = ((s16)e->h0 << 7) / (s16)e->h2;
-        h = o->h76;
+        h = o->clut;
         o->color.r = t;
         o->color.g = t;
         o->color.b = t;
@@ -104,9 +104,9 @@ void func_801C5F8C(Ev *e) {
         func_80094318(o);
         o->flags &= 0xFFFE;
         func_80096190(o, 2);
-        o->h76 = h;
+        o->clut = h;
         {
-            u16 g = o->h74;
+            u16 g = o->tpage;
             func_800961E4(o, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
         }
         func_80094118(o, D_8007EE0C);
@@ -114,20 +114,20 @@ void func_801C5F8C(Ev *e) {
         if (!((e->w4->w14 >> 10) & 1)) {
             k = 0x3CC0;
         }
-        o->h7A = k;
-        o->h76 = k;
+        o->whiteClut = k;
+        o->clut = k;
         func_80096190(o, 2);
         {
-            u16 g = o->h74;
+            u16 g = o->tpage;
             func_800961E4(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
         }
         func_80094118(o, D_8007EE0C);
         {
-            u16 g = o->h74;
+            u16 g = o->tpage;
             func_800961E4(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
         }
         func_800961A4(o, 2);
-        o->h76 = h;
+        o->clut = h;
         o->flags |= 1;
     }
 }
