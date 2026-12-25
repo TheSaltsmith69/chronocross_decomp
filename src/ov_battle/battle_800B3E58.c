@@ -1340,7 +1340,7 @@ void func_800B7898(void) {
 
                         if (D_800DAF20.targets[j] == n || D_800DB078[n].s.stamina == 0) {
                             D_800DAF20.broken = 0;
-                            D_800DAF20.h14C = 0;
+                            D_800DAF20.h14C[0] = 0;
                             func_800D06A8(1);
                         }
                     }
@@ -5849,7 +5849,7 @@ s32 func_800C421C(void) {
                         D_800DABD4->text = 8;
                     }
                     if (D_8006EB5D & 1) {
-                        D_800DABD4->who = D_8007239C + 0x40;
+                        D_800DABD4->who = D_8007239C[0] + 0x40;
                     } else {
                         D_800DABD4->who = D_800DA612[0];
                     }
@@ -6030,7 +6030,7 @@ void func_800C4A68(void) {
     D_800DDC28.chance = D_800DDC28.byStats->hits[k = g->which] * D_800DDC28.byStats->h1C[1] / 100;
     n = 0;
     if (D_800DDC28.who < 3) {
-        n = D_800DAF20.h14C;
+        n = D_800DAF20.h14C[0];
     }
     D_800DDC28.chance -= D_800DDC28.evade;
     if (D_800DDC28.chance < 0) {
@@ -7261,7 +7261,7 @@ void func_800C8800(u8 a) {
             D_800DAF20.h146[0] = D_800DB078[D_800DAF20.fighter].c.b1A - D_800DB078[D_800DAF20.target].c.b1B * D_800DB078[D_800DAF20.target].stats.h1C[3] / 100;
             D_800DAF20.h146[1] = D_800DB078[D_800DAF20.fighter].c.bA4 - D_800DB078[D_800DAF20.target].c.b1B * D_800DB078[D_800DAF20.target].stats.h1C[3] / 100;
             D_800DAF20.h146[2] = D_800DB078[D_800DAF20.fighter].c.bA5 - D_800DB078[D_800DAF20.target].c.b1B * D_800DB078[D_800DAF20.target].stats.h1C[3] / 100;
-            D_800DAF20.h14C = 0;
+            D_800DAF20.h14C[0] = 0;
             D_800DAF20.b152[D_800DAF20.fighter] = D_800DAF20.target;
             D_800DDFA0 = 1;
             D_800DAF20.b155 = D_800DAF20.fighter;
@@ -8349,7 +8349,7 @@ void func_800CBAE0(void) {
     s32 i;
     u8 n = 0;
 
-    D_800DAF20.h14C = 0;
+    D_800DAF20.h14C[0] = 0;
     func_800D06A8(1);
     D_800DDEF8[0].kind = 2;
     if (func_800D0BD8() != 0) {
@@ -9309,7 +9309,7 @@ void func_800CE1C0(void) {
         D_800DABD4->text = 3;
         r2 = 1;
     } else {
-        if (D_800DAF20.h14C == 0) {
+        if (D_800DAF20.h14C[0] == 0) {
             D_800DAF20.b145 = D_800DB078[D_800DAF20.fighter].c.bA5;
         }
         if (D_800DB078[D_800DDC28.who].c.h14 & 0x4000) {
@@ -9717,7 +9717,7 @@ void func_800CF8C0(void) {
 void func_800CF97C(void) {
     D_800DDC28.miss = 1;
     D_800DAF20.broken = 0;
-    D_800DAF20.h14C = 0;
+    D_800DAF20.h14C[0] = 0;
     func_800D06A8(1);
     D_800DDC28.works = 0;
     func_800C47C8();
@@ -9977,12 +9977,12 @@ void func_800D06A8(u8 a) {
         return;
     }
     if (a != 0) {
-        D_800DAF20.h14C = 0;
+        D_800DAF20.h14C[0] = 0;
     } else {
         if (k != 0) {
             return;
         }
-        D_800DAF20.h14C += D_800D8BC0[D_800DA61C.which];
+        D_800DAF20.h14C[0] += D_800D8BC0[D_800DA61C.which];
     }
     for (i = 0; i < 3; i++) {
         e[i] = D_800DB078[D_800DAF20.fighter].stats.hits[i] * D_800DB078[D_800DAF20.fighter].stats.h1C[1] / 100;
@@ -9993,7 +9993,7 @@ void func_800D06A8(u8 a) {
         if (e[i] < 0) {
             e[i] = 0;
         }
-        for (j = 0; j < D_800DAF20.h14C; j++) {
+        for (j = 0; j < D_800DAF20.h14C[0]; j++) {
             e[i] += (D_800D8BC8[i] - e[i]) * D_800D8BD0[i] / 100;
             if (e[i] >= 100) {
                 e[i] = 99;

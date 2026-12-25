@@ -72,7 +72,7 @@ typedef struct {
     u8 weaponDrawn;   /* 0x52 */
     u8 homeAngle;     /* 0x53 */
     s32 weaponSize;   /* 0x54 */
-    u8 pad58[4];
+    s32 w58;
     u16 h5C, h5E, h60;
     u8 b62;
     u8 defends;       /* 0x63 */
@@ -129,7 +129,8 @@ typedef struct {
     u8 waits;         /* ... and that it does */
     u8 b189, b18A;    /* the parts for being down and for being hit have been started */
     u8 moves;         /* 0x18B, up or down: 0: no, 1: does, 2: done */
-    u8 pad18C[0x16];
+    u8 pad18C[0x14];
+    u8 b1A0, b1A1;
     u8 moved, b1A3, b1A4, stepsLeft, moveDown, team; /* 0x1A2 */
     s32 moveStep;     /* 0x1A8 */
 } BattleScript;
@@ -189,8 +190,7 @@ typedef struct {
     u8 kind, which;   /* 0x11E, of the action: 0: attack 0 to 2, 1: element */
     u16 h120;
     u8 b122, b123;
-    s16 h124;
-    u8 pad126[2];
+    s16 h124, h126;  /* the last member of the party, the number of the next monster */
     u8 b128[7];
     u8 b12F, b130, b131[3], b134, b135[3];
     s16 h138;         /* stamina that a combo can use: its own and what a status (w48 & 0x20000) gives */
@@ -199,8 +199,7 @@ typedef struct {
     s16 h140;
     u8 b142, b143, b144, b145;
     s16 h146[3];      /* chances to hit, percent */
-    s16 h14C;         /* and how far the combo has raised them */
-    u8 pad14E[4];
+    s16 h14C[3];      /* [0]: and how far the combo has raised them */
     u8 b152[3], b155; /* last target of each, and who attacked last: the combo goes on if both are the same */
 } Battle;
 
@@ -339,11 +338,16 @@ typedef struct {
     u8 b10, b11, b12, b13;
 } HudBox;
 
-/* Where the fighters stand at the start. */
+/* What an encounter consists of: the monsters and where the fighters stand at the start. */
 typedef struct {
-    u8 pad0[6];
-    u8 place[11];     /* low half: x, high half: z */
-    u8 angle[11];
+    u8 monsters[3];   /* kinds, 0xFF: none, ... */
+    u8 counts[3];     /* ... and how many of each */
+    u8 place[9];      /* low half: x, high half: z */
+    u8 flags;         /* 0x0F, 1: the party is made of monsters, too (D_8007239C) */
+    u8 b10;           /* a bit for each monster, ... */
+    u8 angle[9];
+    u8 b1A;
+    u8 b1B;           /* ... the ones that cannot be chosen */
 } Formation;
 typedef struct { s16 h0, h2, h4, h6; } FighterBonus;
 
@@ -653,7 +657,19 @@ extern u8 D_800DDFD1;                        /* 1: go to another character */
 extern u8 D_800D92EC, D_800D92F0, D_800D9480;
 extern s32 D_8007ED68;                       /* name of a camera script */
 extern u8 D_8006B456;                        /* for tests: elements are not used up */
-extern struct { u8 b0, b1, b2, b3; u16 element; } D_800DAE58; /* another element in place of the chosen one */
+/* Settings for tests. */
+typedef struct {
+    u8 b0, b1, b2, b3;
+    u16 element;      /* in place of the chosen one */
+    u8 pad6[0x7E];
+    u8 b84;           /* not 0: neither music nor camera (D_800DAEDC) */
+    u8 party[3];      /* 0x85, characters, 0xFF: as usual */
+    u8 monsters[3];   /* 0xFF: as usual, 0xFE: none */
+    u8 counts[3];
+    u8 b8E[3];
+    u8 pad91[3];
+} BattleTest;
+extern BattleTest D_800DAE58;
 /* The list window: the monsters that can be chosen. */
 typedef struct { s16 file, known; } MonsterForm;
 extern MonsterForm D_800D8700[0x100];
@@ -691,7 +707,7 @@ extern u8 D_8006EB78[];
 extern s32 D_8006EB08, D_8006EB0C;
 extern u16 D_8006EBBE;                       /* the kind of battle */
 extern u8 D_8006EBC1;                        /* its end: 0: won, 1: lost, 2: escaped */
-extern u8 D_8007239C;
+extern u8 D_8007239C[];                      /* the party when it is made of monsters, chosen in ov_monmenu */
 extern s16 D_8007EDF8, D_8007EDFA;
 void func_8001AB08(s32);
 s32 func_8001AB50(void);
