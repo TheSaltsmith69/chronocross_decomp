@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C637C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TUBUSHI = 0x100,
+    EFC_MODOSHI = 0x101,
+};
+
 typedef struct {
     u16 h0, h2;
     SVECTOR a;
@@ -23,7 +30,7 @@ s32 programMain(s32 m, EffectMsg *e) {
     s32 unused[8];
 
     switch (m) {
-    case 0x100:
+    case EFC_TUBUSHI:
         charPlace(&a, 4, 0);
         v.vx = a.t[0];
         v.vy = a.t[1];
@@ -53,7 +60,7 @@ s32 programMain(s32 m, EffectMsg *e) {
         }
         }
         break;
-    case 0x101:
+    case EFC_MODOSHI:
         {
         s32 i = 0;
         while (1) {

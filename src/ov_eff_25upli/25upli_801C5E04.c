@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C85BC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_NEXT_STEP = 0x180,
+};
+
 typedef struct {
     u16 type, arg;
     s32 data;
@@ -72,7 +78,7 @@ extern SVECTOR D_801C8770[];
 extern s32 D_801C8790;
 extern Mesh_cent *D_801C8794;
 void modelSetFlags(Mo *, s32);
-void command180(void);
+void commandNextStep(void);
 void groundPiecesMake(void);
 
 void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -87,14 +93,14 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_NEXT_STEP runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_NEXT_STEP return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x180:
-        ((void (*)())command180)((s32)arg1);
+    case EFC_NEXT_STEP:
+        ((void (*)())commandNextStep)((s32)arg1);
         break;
     case 0:
         programStart();
@@ -429,7 +435,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void command180(void) {
+void commandNextStep(void) {
     s32 a;
     MATRIX *m;
     BattleChar *q;
@@ -698,7 +704,7 @@ void programFrame(void) {
     case 5:
         D_801C8630.vy += D_801C86C0.vy * D_1F800010 >> 12;
         if (D_801C8630.vy > D_801C86B0.vy) {
-            ((void (*)())command180)(0);
+            ((void (*)())commandNextStep)(0);
         }
         D_801C86C0.vy += D_801C86D0.vy * D_1F800010;
         a.vx = D_801C86E0.vx * D_801C85EC;

@@ -1,5 +1,14 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8C40, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_CRASH = 0x100,           /* s lenge, s col_lenge, s takasa, c hahen, c random */
+    EFC_NEGAPOSI = 0x101,
+    EFC_ENVMAP_FADEOUT = 0x102,
+    EFC_ENVMAP_FADEOUT_RESET = 0x103,
+};
+
 typedef struct {
     u8 pad0[0x4];
     u16 h4, h6, h8, hA, hC;
@@ -163,23 +172,23 @@ s32 programMain(s32 m, Ev *e) {
     RECT c;
 
     switch (m) {
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(0x101, e);
         break;
-    case 0x102: {
+    case EFC_ENVMAP_FADEOUT: {
         Tk *t = taskAllocMust(4, paletteFadeTask);
         t->h0 = 0;
         t->h2 = e->h4;
         break;
     }
-    case 0x103:
+    case EFC_ENVMAP_FADEOUT_RESET:
         c.y = 0xEF;
         c.w = 0x100;
         c.x = 0;
         c.h = 1;
         LoadImage(&c, D_801C8D38);
         break;
-    case 0x100: {
+    case EFC_TARGET_CRASH: {
         BattleChar *a = lookupTarget(0);
         Tk *t = taskAllocMust(0x14, dissolveTask);
         t->h0 = 0;

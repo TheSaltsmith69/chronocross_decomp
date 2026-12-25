@@ -1,5 +1,14 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C65F8, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_HOP = 0x180,      /* s V0, s DMY */
+    EFC_SLOWRY = 0x181,   /* s V0, s HIGHT */
+    EFC_DROP = 0x182,     /* s V0, s DMY */
+    EFC_DEAD = 0x183,
+};
+
 extern u8 D_801C65E0[];
 extern u8 D_801C65E4[];
 extern u8 D_801C65F8[];
@@ -9,10 +18,10 @@ extern s32 D_801C667C;
 extern BattleChar *D_801C6684;
 extern s32 D_801C6688;
 
-void command180(EffectMsg *a0);
-void command181(EffectMsg *a0);
-void command182(EffectMsg *arg0);
-void command183();
+void commandHop(EffectMsg *a0);
+void commandSlowry(EffectMsg *a0);
+void commandDrop(EffectMsg *arg0);
+void commandDead();
 void programStart(void);
 void particleRise(Particle *a0);
 void gensPlaceAtTarget(void);
@@ -20,8 +29,9 @@ void particlesSetRise(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_HOP/EFC_SLOWRY/EFC_DROP/EFC_DEAD run the effects,
+ * others go to the default handler. Modes 0, EFC_HOP, EFC_SLOWRY, EFC_DROP, EFC_DEAD, 1 return `ret` unset (the
+ * original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -29,17 +39,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_HOP:
+        commandHop(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_SLOWRY:
+        commandSlowry(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_DROP:
+        commandDrop(arg1);
         break;
-    case 0x183:
-        command183(arg1);
+    case EFC_DEAD:
+        commandDead(arg1);
         break;
     case 1:
         programFrame();
@@ -55,7 +65,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a0) {
+void commandHop(EffectMsg *a0) {
     VECTOR a, b;
     BattleChar *p;
     Actor *q;
@@ -71,13 +81,13 @@ void command180(EffectMsg *a0) {
     b.vx = q->pos.vx;
     b.vy = q->pos.vy + (u << 12);
     b.vz = q->pos.vz;
-    D_801C6678 = 0x180;
+    D_801C6678 = EFC_HOP;
 }
 
-void command181(EffectMsg *a0) {
+void commandSlowry(EffectMsg *a0) {
     BattleChar *p;
     Actor *q;
-    D_801C6678 = 0x181;
+    D_801C6678 = EFC_SLOWRY;
     D_801C6688 = -a0->h[4];
     p = lookupTarget(0);
     q = p->actor;
@@ -86,12 +96,12 @@ void command181(EffectMsg *a0) {
     actorStartMotion(q, 8, 1);
 }
 
-void command182(EffectMsg *arg0) {
-    D_801C6678 = 0x182;
+void commandDrop(EffectMsg *arg0) {
+    D_801C6678 = EFC_DROP;
     D_801C6688 = (s32) -arg0->h[4];
 }
 
-void command183() {
+void commandDead() {
     Resource *i = 0;
     BattleChar *p = lookupTarget((s32)i);
     Actor *q = p->actor;
@@ -175,7 +185,7 @@ void programFrame(void) {
     D_801C6684 = lookupTarget(0);
     k = D_801C6684->actor;
     switch (D_801C6678) {
-    case 0x180:
+    case EFC_HOP:
         D_801C667C += D_1F800010;
         k->pos.vy -= D_801C6688 * D_1F800010 << 12;
         if (k->pos.vy > 0) {
@@ -185,10 +195,10 @@ void programFrame(void) {
             D_801C6688 -= D_1F800010 * 5;
         }
         break;
-    case 0x181:
+    case EFC_SLOWRY:
         k->pos.vy -= D_801C6688 * D_1F800010 << 12;
         break;
-    case 0x182:
+    case EFC_DROP:
         k->pos.vy -= D_801C6688 * D_1F800010 << 12;
         if (k->pos.vy > 0) {
             k->pos.vy = 0;

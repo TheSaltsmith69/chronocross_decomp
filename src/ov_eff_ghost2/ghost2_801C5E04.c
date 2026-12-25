@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CB1E8, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_APPEAR = 0x180,   /* s dummy, s dummy */
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -137,13 +143,13 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
 void sparkTask(Spark *sp);
 s32 sparkMake(void);
-void command180(EffectMsg *arg);
+void commandAppear(EffectMsg *arg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_APPEAR runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_APPEAR return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -151,8 +157,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_APPEAR:
+        commandAppear(arg1);
         break;
     case 1:
         programFrame();
@@ -1319,8 +1325,8 @@ s32 sparkMake(void) {
     }
 }
 
-/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
-void command180(EffectMsg *arg) {
+/* EFC_APPEAR handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void commandAppear(EffectMsg *arg) {
     s32 v;
 
     D_801CB22C = 0x180;

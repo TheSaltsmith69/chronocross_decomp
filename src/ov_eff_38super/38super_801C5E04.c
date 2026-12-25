@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C66AC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_BAKYUMU = 0x100,   /* s lenge */
+};
+
 typedef struct {
     u16 h0, h2;
     s32 w4, w8, wC;
@@ -35,7 +41,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 i;
 
     switch (mode) {
-    case 0x100:
+    case EFC_TARGET_BAKYUMU:
         i = 0;
         while ((ac = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, suckInTask);

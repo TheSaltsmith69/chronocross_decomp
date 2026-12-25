@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C655C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_SUSPEND = 0x100,   /* s takasa, s houbutu */
+};
+
 typedef struct {
     s16 t, dur;
     s32 far, near;
@@ -16,13 +22,13 @@ void suckIn(s32 arg0, EffectMsg *arg1);
 void suckInTask(Wk *wk);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SUSPEND runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_SUSPEND return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x100:
+    case EFC_SUSPEND:
         suckIn(mode, arg1);
         break;
     case 0:

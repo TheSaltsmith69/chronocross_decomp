@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6004, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CASTER_SHADOW_OFF = 0x100,
+    EFC_CASTER_SHADOW_ON = 0x101,
+};
+
 extern u8 D_801C6004[];
 
 void programStart(void);
@@ -13,13 +20,13 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 i;
 
     switch (mode) {
-    case 0x100:
+    case EFC_CASTER_SHADOW_OFF:
         i = 0;
         while ((ac = lookupCaster(i++)) != 0) {
             ac->actor->flags &= 0xFDFF;
         }
         break;
-    case 0x101:
+    case EFC_CASTER_SHADOW_ON:
         i = 0;
         while ((ac = lookupCaster(i++)) != 0) {
             ac->actor->flags |= 0x200;

@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C5FD8, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_RESET_TARGET_POS = 0x100,    /* the program has no code for it */
+};
+
 extern u8 D_801C5FD8[];
 
 void particleFlyBack(Particle *m);

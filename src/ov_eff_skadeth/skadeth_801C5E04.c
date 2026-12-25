@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8B3C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_DISAPPER = 0x100,   /* s lenge, s col_lenge */
+    EFC_NEGAPOSI = 0x101,
+    EFC_TRANS_GENERATER = 0x102,   /* g generater */
+};
+
 typedef struct {
     u16 h0, h2, h4, h6;
     BattleChar *w8;
@@ -92,7 +100,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void dissolveDraw(Actor *o, s32 near, s32 range);
-void command102(Actor *o, s32 name);
+void commandTransGenerater(Actor *o, s32 name);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -101,13 +109,13 @@ s32 programMain(s32 mode, EffectMsg *a) {
     S61E8 *t;
 
     switch (mode) {
-    case 0x102:
-        command102(lookupCaster(0)->actor, a->w[2]);
+    case EFC_TRANS_GENERATER:
+        commandTransGenerater(lookupCaster(0)->actor, a->w[2]);
         break;
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(mode, a);
         break;
-    case 0x100:
+    case EFC_TARGET_DISAPPER:
         ac = lookupTarget(0);
         t = taskAllocMust(0xC, dissolveTask);
         t->h0 = 0;
@@ -789,7 +797,7 @@ end:
 }
 
 /* Put a particle at the middle of every visible textured polygon of a model. Nothing is drawn. */
-void command102(Actor *o, s32 name) {
+void commandTransGenerater(Actor *o, s32 name) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;

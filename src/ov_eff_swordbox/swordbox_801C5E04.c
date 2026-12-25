@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C68CC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_BAKYUMU = 0x100,    /* s houbutu */
+    EFC_NEGAPOSI = 0x101,
+};
+
 typedef struct {
     s16 t, dur;
     s32 far, near;
@@ -50,10 +57,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(mode, arg1);
         break;
-    case 0x100:
+    case EFC_BAKYUMU:
         suckIn(mode, arg1);
         break;
     case 0:

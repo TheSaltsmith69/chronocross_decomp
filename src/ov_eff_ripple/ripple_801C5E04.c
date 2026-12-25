@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8988, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_RIPPLE = 0x180,       /* s WIDTH, s DEPTH */
+    EFC_RIPPLE_OFF = 0x181,
+    EFC_NEXT_STEP = 0x182,
+};
+
 /* The ripple effect: a ring and a hand standing on the ground, then the screen as rippling
  * water. The variables live in this overlay's .rodata, see below. */
 extern MATRIX D_801C88DC;             /* identity */
@@ -37,11 +45,11 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
 void modelCopyPrims(Model *pa, Model *pb);
-void command182(s32 arg);
+void commandNextStep(s32 arg);
 void rippleCenterSet(void);
 void programStart(void);
-void command180(void *arg);
-void command181(s32 arg);
+void commandRipple(void *arg);
+void commandRippleOff(s32 arg);
 void programFrame(void);
 void programEnd(void);
 void rippleStep(void);
@@ -49,9 +57,8 @@ void pictureKeep(u32 *ot);
 void rippleDraw(u32 *ot);
 void rippleDrawGrid(s32 a, u32 *ot);
 
-/* Effect entry: modes 0/1 and 0x180-0x182 run hooks, 2 runs a hook then the default handler,
- * others go to the default handler. The hook modes return `ret` unset (the original
- * returns $s1). */
+/* Effect entry: modes 0/1 and EFC_RIPPLE-EFC_NEXT_STEP run hooks, 2 runs a hook then the default handler, others go to
+ * the default handler. The hook modes return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, void *arg1) {
     s32 ret;
 
@@ -59,14 +66,14 @@ s32 programMain(s32 mode, void *arg1) {
     case 0:
         programStart();
         break;
-    case 0x182:
-        command182((s32)arg1);
+    case EFC_NEXT_STEP:
+        commandNextStep((s32)arg1);
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_RIPPLE:
+        commandRipple(arg1);
         break;
-    case 0x181:
-        command181((s32)arg1);
+    case EFC_RIPPLE_OFF:
+        commandRippleOff((s32)arg1);
         break;
     case 1:
         programFrame();
@@ -427,7 +434,7 @@ void modelCopyPrims(Model *pa, Model *pb) {
     }
 }
 
-void command182(s32 arg) {
+void commandNextStep(s32 arg) {
     s32 k, r;
     s32 pr;
     MATRIX *m;
@@ -564,7 +571,7 @@ void programStart(void) {
 }
 
 typedef struct { u8 pad0[8]; s16 size, height; } RippleArg;
-void command180(void *arg) {
+void commandRipple(void *arg) {
     s32 i, j, x, y;
     RippleArg *a = arg;
 
@@ -584,7 +591,7 @@ void command180(void *arg) {
     D_801C8A14 = 1;
 }
 
-void command181(s32 arg)
+void commandRippleOff(s32 arg)
 {
   s32 var_a0;
   s32 var_a1;
@@ -748,7 +755,7 @@ void programFrame(void) {
     case 5:
         D_801C8A88.vy += (D_801C8AB8.vy * D_1F800010) >> 12;
         if (D_801C8A88.vy > 0) {
-            command182(0);
+            commandNextStep(0);
         }
         rot.vx = D_801C8AD8.vx * D_801C89E8;
         rot.vy = D_801C8AD8.vy * D_801C89E8;

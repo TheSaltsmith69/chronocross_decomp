@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6578, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_SLOT_ENABLE = 0x100,   /* s slot-speed */
+    EFC_SLOT_EXIT = 0x101,
+};
+
 typedef struct {
     s16 x0, x2;
     s32 x4, x8;
@@ -27,13 +34,13 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 sets the flag, 0x101 releases the "dr@0".."dr@2" and
- * "dra0".."dra2" resources; others go to the default handler. */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SLOT_ENABLE sets the flag, EFC_SLOT_EXIT releases
+ * the "dr@0".."dr@2" and "dra0".."dra2" resources; others go to the default handler. */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x101:
+    case EFC_SLOT_EXIT:
         genStartByName(0x30407264);
         genStartByName(0x31407264);
         genStartByName(0x32407264);
@@ -41,7 +48,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         genEndByName(0x31617264);
         genEndByName(0x32617264);
         break;
-    case 0x100:
+    case EFC_SLOT_ENABLE:
         D_801C64E8 = 1;
         break;
     case 0:

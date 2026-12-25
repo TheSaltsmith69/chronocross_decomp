@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7DA4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CREATE = 0x180,   /* s TASKNO, s LINENUM, s PASTEELEM, s DUMMY */
+    EFC_CTRL = 0x181,     /* s TASKNO, s GRAVITY, s LENGTH, s MODE, s PASTEELEM, s FLAG */
+};
+
 typedef struct {
     SVECTOR p;
     SVECTOR v;
@@ -69,7 +76,7 @@ void resourceUse(Ch *);
 void resourceMake(Ch *);
 
 void chainStart(EffectMsg *eff);
-void command181(EffectMsg *e);
+void commandCtrl(EffectMsg *e);
 void actorLoadTask(Hn *p);
 void programStart(void);
 void chainClear(u8 *arg0);
@@ -90,17 +97,17 @@ void chainLaunch(s32 slot);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 1, 0x180 and 0x181 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_CREATE/EFC_CTRL run the effects, others go to the
+ * default handler. Modes 0, 1, EFC_CREATE and EFC_CTRL return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x180:
+    case EFC_CREATE:
         chainStart(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_CTRL:
+        commandCtrl(arg1);
         break;
     case 0:
         programStart();
@@ -148,7 +155,7 @@ void chainStart(EffectMsg *eff) {
     }
 }
 
-void command181(EffectMsg *e)
+void commandCtrl(EffectMsg *e)
 {
   VECTOR a;
   VECTOR d;

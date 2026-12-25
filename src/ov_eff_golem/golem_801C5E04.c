@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6184, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_PETANKO = 0x100,
+    EFC_PETANKO_RETURN = 0x101,
+};
+
 extern u8 D_801C6184[];
 
 void programStart(void);
@@ -14,7 +21,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     EffectMsg *e = a;
 
     switch (mode) {
-    case 0x100: {
+    case EFC_PETANKO: {
         BattleChar *ac;
         ScaleFade *t;
         s32 i = 0;
@@ -34,7 +41,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         }
         break;
     }
-    case 0x101: {
+    case EFC_PETANKO_RETURN: {
         BattleChar *ac;
         ScaleFade *t;
         s32 i = 0;

@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6334, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_XLINE = 0x100,
+    EFC_NEGAPOSI = 0x101,
+};
+
 typedef struct {
     u8 pad0[0x84];
     VECTOR v;
@@ -46,10 +53,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Resource *e;
 
     switch (mode) {
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(mode, a);
         break;
-    case 0x100:
+    case EFC_XLINE:
         e = resourceFind(0xA, 0x306E6573);
         if (e != 0) {
             genMakeParticle(resourceData(e));

@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C9390, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_FREEZ = 0x180,       /* s DMY, s DMY */
+    EFC_P_EXPLODE = 0x181,   /* s VEL, s GRAVI */
+};
+
 typedef struct {
     s16 vx, vy, vz;
 } SVec3;
@@ -176,8 +183,8 @@ void piecesFromParts(Actor *obj, s32 arg1);
 void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CVECTOR *f, u32 uv, u16 t);
 void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
-void command180();
-void command181(EffectMsg *arg0);
+void commandFreez();
+void commandPExplode(EffectMsg *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -189,8 +196,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FREEZ/EFC_P_EXPLODE run the effects, others go to the
+ * default handler. Modes 0, EFC_FREEZ, EFC_P_EXPLODE, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -198,11 +205,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_FREEZ:
+        commandFreez(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_P_EXPLODE:
+        commandPExplode(arg1);
         break;
     case 1:
         programFrame();
@@ -723,11 +730,11 @@ void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, s8 *e, s8 *f,
     p->h16 = rand() % 3;
 }
 
-void command180() {
+void commandFreez() {
     D_801C93E8 = 0x180;
 }
 
-void command181(EffectMsg *arg0) {
+void commandPExplode(EffectMsg *arg0) {
     D_801C93E8 = 0x181;
     D_801C9438 = arg0->u[4];
     D_801C943A = arg0->u[5];

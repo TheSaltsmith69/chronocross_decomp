@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C62B4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_KAMEGESI = 0x100,
+};
+
 typedef struct {
     u16 h0, h2;
     BattleChar *w4;
@@ -31,7 +37,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Tk *t;
 
     switch (mode) {
-    case 0x100:
+    case EFC_KAMEGESI:
         ac = lookupTarget(0);
         t = taskAllocMust(8, soulFadeTask);
         t->h0 = 0;

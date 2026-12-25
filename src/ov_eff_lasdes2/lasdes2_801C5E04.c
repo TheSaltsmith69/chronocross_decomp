@@ -1,5 +1,26 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CA6B4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_CRASH = 0x100,           /* s lenge, s col_lenge, s takasa, c hahen, c random, s zengo, s sayuu */
+    EFC_MUSIC_LOAD = 0x101,
+    EFC_MUSIC_START = 0x102,
+    EFC_MUSIC_STOP = 0x103,             /* s dummuy music */
+    EFC_OVER_RAP = 0x104,               /* v camera */
+    EFC_OVER_OUT = 0x105,
+    EFC_OVER_OUT2 = 0x106,
+    EFC_HIDE_ENVELOP = 0x107,           /* s envelop num */
+    EFC_SHOW_ENVELOP = 0x108,           /* s envelop num */
+    EFC_ENVMAP_FADEOUT = 0x109,
+    EFC_ENVMAP_FADEOUT_RESET = 0x10A,
+    EFC_BOSS_HYOUJI = 0x10B,
+    EFC_EYE_CON = 0x10C,                /* s eye_number */
+    EFC_OVER_FLASH_MASK = 0x10D,        /* c mode, c r, c g, c b */
+    EFC_FOG_KID = 0x10E,
+    EFC_FOG_OFF_KID = 0x10F,
+};
+
 typedef struct {
     s32 w0;
     s16 h4, h6;
@@ -248,7 +269,7 @@ void programFrame(void);
 void songChangeTask(s32 arg0);
 void coverColorTask(Tk *t);
 u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void command10D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void commandOverFlashMask(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void paletteFadeTask(s16 *obj);
 void secondCameraFadeInTask(S6818 *a0);
 void secondCameraFadeOutTask(S6898 *a0);
@@ -268,16 +289,16 @@ s32 programMain(s32 mode, Arg *a) {
     s32 ret;
 
     switch (mode) {
-    case 0x10E:
+    case EFC_FOG_KID:
         actorSetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)), (s32 *)fighterDraw);
         break;
-    case 0x10F:
+    case EFC_FOG_OFF_KID:
         actorResetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)));
         break;
-    case 0x10D:
-        command10D(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
+    case EFC_OVER_FLASH_MASK:
+        commandOverFlashMask(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
         break;
-    case 0x10C: {
+    case EFC_EYE_CON: {
             RECT r = D_801CA674[a->u.h8];
             DR_MOVE *p = (DR_MOVE *)D_1F800014;
             D_1F800014 = (u8 *)p + 0x18;
@@ -285,16 +306,16 @@ s32 programMain(s32 mode, Arg *a) {
             AddPrim(D_8007EDFC, p);
             break;
         }
-    case 0x10B:
+    case EFC_BOSS_HYOUJI:
         lookupTarget(0)->actor->flags &= ~0x800;
         break;
-    case 0x109: {
+    case EFC_ENVMAP_FADEOUT: {
             S6898 *t = taskAllocMust(4, paletteFadeTask);
             t->h0 = 0;
             t->h2 = a->h4;
             break;
         }
-    case 0x10A: {
+    case EFC_ENVMAP_FADEOUT_RESET: {
             RECT r;
             r.x = 0;
             r.y = 0xEF;
@@ -303,27 +324,27 @@ s32 programMain(s32 mode, Arg *a) {
             LoadImage(&r, D_801CA8EC);
             break;
         }
-    case 0x108:
+    case EFC_SHOW_ENVELOP:
         actorClearMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
         break;
-    case 0x107:
+    case EFC_HIDE_ENVELOP:
         actorSetMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
         break;
-    case 0x106: {
+    case EFC_OVER_OUT2: {
             S6898 *t = taskAllocMust(4, mainCameraFadeOutTask);
             t->h0 = 0;
             t->h2 = a->h4;
             mainCameraFadeOutTask(t);
             break;
         }
-    case 0x105: {
+    case EFC_OVER_OUT: {
             S6898 *t = taskAllocMust(4, secondCameraFadeOutTask);
             t->h0 = 0;
             t->h2 = a->h4;
             secondCameraFadeOutTask(t);
             break;
         }
-    case 0x104: {
+    case EFC_OVER_RAP: {
             Resource *n = resourceFind(0xC, a->u.w8);
             if (n != 0) {
                 s32 m = cameraScriptStart((s32)resourceData(n), n->name);
@@ -346,7 +367,7 @@ s32 programMain(s32 mode, Arg *a) {
             }
             break;
         }
-    case 0x101:
+    case EFC_MUSIC_LOAD:
         if (D_801CA8E4 != 0) {
             memFree(D_801CA8E4);
             D_801CA8E4 = 0;
@@ -354,20 +375,20 @@ s32 programMain(s32 mode, Arg *a) {
         songChangeInPieces(0x3B);
         taskAllocMust(0x20, songChangeTask);
         break;
-    case 0x103:
+    case EFC_MUSIC_STOP:
         if (D_801CA8E4 != 0) {
             memFree(D_801CA8E4);
             D_801CA8E4 = 0;
         }
         songChangeInPieces(a->u.h8);
         while (songChangeInPiecesStep() == 0);
-    case 0x102:
+    case EFC_MUSIC_START:
         effectLasdes2End();
         if (D_801CA8E4 == 0) {
             D_801CA8E4 = memAlloc(0x8120, 1, 1);
         }
         break;
-    case 0x100: {
+    case EFC_TARGET_CRASH: {
             BattleChar *o = lookupTarget(0);
             S6898 *t = taskAllocMust(0x18, dissolveTask);
             t->h0 = 0;
@@ -444,7 +465,7 @@ u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(u16 *)(p + 6) = arg4;
 }
 
-void command10D(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void commandOverFlashMask(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Tk *p = NULL;
 again:
     while ((p = taskFindNext(p, coverColorTask)) != NULL) {

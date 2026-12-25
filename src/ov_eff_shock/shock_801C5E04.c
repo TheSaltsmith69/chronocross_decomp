@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6234, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ZETUEN_KILL_GENERATER = 0x100,   /* g target */
+    EFC_CASTER_IGAI_OFF = 0x101,
+};
+
 extern u8 D_801C6234[];
 
 void programStart(void);
@@ -19,7 +26,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 q;
 
     switch (mode) {
-    case 0x101:
+    case EFC_CASTER_IGAI_OFF:
         i = 0;
         while ((ac = lookupChar(i++)) != 0) {
             k = ac->actor;
@@ -40,7 +47,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             }
         }
         break;
-    case 0x100:
+    case EFC_ZETUEN_KILL_GENERATER:
         q = e->w[2];
         if (q != 0) {
             n = q;

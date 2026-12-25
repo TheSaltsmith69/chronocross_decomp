@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C686C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ERASE = 0x180,   /* s Y_VEL, s RATE */
+};
+
 extern s32 D_800A1258;
 extern u8 D_801C686C[];
 extern s32 D_801C689C;
@@ -11,7 +17,7 @@ extern u16 D_801C68C0[];
 extern s32 D_801C6ACC;
 extern s32 D_801C6AD4;
 
-void command180(EffectMsg *e);
+void commandErase(EffectMsg *e);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -20,8 +26,8 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
 void colorCopy(s32 arg0, u8 *arg1, u8 *arg2);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_ERASE return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -29,8 +35,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
     case 1:
         programFrame();
@@ -47,7 +53,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Start: keep the arguments and make an all-white copy of the palette. */
-void command180(EffectMsg *e) {
+void commandErase(EffectMsg *e) {
     RECT r;
     u16 *p;
     s32 i;

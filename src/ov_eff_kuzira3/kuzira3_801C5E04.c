@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6694, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_GURUGURU = 0x100,          /* s gravirty, s velocity, s end_scale, s rot_x, s rot_y, s rot_z */
+    EFC_TARGET_GURUGURU_RETURN = 0x101,
+};
+
 typedef struct {
     s16 h0, h2;
     s32 w4, w8, wC, w10;
@@ -33,7 +40,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
     Actor *q2;
 
     switch (msg) {
-    case 0x100:
+    case EFC_TARGET_GURUGURU:
         i = 0;
         while (lookupTarget(i++) != 0) {
         }
@@ -61,7 +68,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
             whirlTask(t);
         }
         break;
-    case 0x101:
+    case EFC_TARGET_GURUGURU_RETURN:
         taskEndAllOf(whirlTask);
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {

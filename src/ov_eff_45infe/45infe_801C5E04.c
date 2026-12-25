@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C69B4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_SET_POS = 0x180,   /* s POS, s DMY */
+    EFC_GO_HELL = 0x181,   /* s velocity, s dmy */
+    EFC_DEAD = 0x182,
+};
+
 extern s32 D_800A1258;
 extern u8 D_801C69B4[];
 extern s32 D_801C6A14;
@@ -11,9 +19,9 @@ extern s32 D_801C6A44;
 extern s32 D_801C6A48;
 extern s32 D_801C6A4C;
 
-void command180(EffectMsg *a);
-void command181(EffectMsg *a0);
-void command182();
+void commandSetPos(EffectMsg *a);
+void commandGoHell(EffectMsg *a0);
+void commandDead();
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -21,8 +29,9 @@ void skinMoveVertex(SVECTOR *a, SVECTOR *b);
 void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SET_POS/EFC_GO_HELL/EFC_DEAD run the effects,
+ * others go to the default handler. Modes 0, EFC_SET_POS, EFC_GO_HELL, EFC_DEAD, 1 return `ret` unset (the original
+ * returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -30,14 +39,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_SET_POS:
+        commandSetPos(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_GO_HELL:
+        commandGoHell(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_DEAD:
+        commandDead(arg1);
         break;
     case 1:
         programFrame();
@@ -53,15 +62,15 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a) {
+void commandSetPos(EffectMsg *a) {
     D_801C6A40 = lookupTarget(0);
-    D_801C6A18 = 0x180;
+    D_801C6A18 = EFC_SET_POS;
     D_801C6A4C = 0;
     D_801C6A1C = a->h[4];
     D_801C6A48 = a->h[2];
 }
 
-void command181(EffectMsg *a0) {
+void commandGoHell(EffectMsg *a0) {
     s32 i = 0;
     Actor *q;
     while ((D_801C6A40 = lookupChar(i)) != 0) {
@@ -71,13 +80,13 @@ void command181(EffectMsg *a0) {
         }
         i++;
     }
-    D_801C6A18 = 0x181;
+    D_801C6A18 = EFC_GO_HELL;
     D_801C6A4C = 0;
     D_801C6A44 = -a0->h[4];
     D_801C6A48 = a0->h[2];
 }
 
-void command182() {
+void commandDead() {
     Resource *e = 0;
     s32 i = 0;
     void *x;
@@ -102,7 +111,7 @@ void command182() {
     }
     scriptSetMore(k, x);
     scriptStart(k, 0x80, 7);
-    D_801C6A18 = 0x182;
+    D_801C6A18 = EFC_DEAD;
 }
 
 void programStart(void) {
@@ -124,9 +133,9 @@ void programFrame(void) {
     D_801C6A40 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
     switch (D_801C6A18) {
-    case 0x181:
+    case EFC_GO_HELL:
         t = 0;
-    case 0x180:
+    case EFC_SET_POS:
         D_801C6A4C += D_1F800010;
         actorClearFlags(q, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
@@ -137,7 +146,7 @@ void programFrame(void) {
         actorDrawSkinned(q, D_8007EE0C);
         actorSetFlags(q, ACTOR_HIDDEN);
         break;
-    case 0x182:
+    case EFC_DEAD:
         break;
     }
 }
@@ -152,7 +161,7 @@ void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
     s32 r;
 
     d.vx = d.vy = d.vz = 0;
-    if (D_801C6A18 == 0x181) {
+    if (D_801C6A18 == EFC_GO_HELL) {
         if (D_801C6A4C > -(b->vy >> 3)) {
             r = D_801C6A4C + (b->vy >> 3);
             if (r > D_801C6A48) {

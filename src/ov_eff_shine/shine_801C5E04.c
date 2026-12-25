@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C61C0, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CASTER_COLOR = 0x100,    /* c red, c green, c blue */
+    EFC_CASTER_COLOR2 = 0x101,   /* c red, c green, c blue */
+};
+
 extern u8 D_801C61C0[];
 
 void programStart(void);
@@ -15,7 +22,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Actor *k;
 
     switch (mode) {
-    case 0x101:
+    case EFC_CASTER_COLOR2:
         if (lookupCaster(1) != 0) {
             t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
             t->time = 0;
@@ -32,7 +39,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             colorFadeTask(t);
         }
         break;
-    case 0x100:
+    case EFC_CASTER_COLOR:
         t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
         t->time = 0;
         t->duration = a->u[2];

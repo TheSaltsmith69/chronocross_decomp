@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6104, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_MIME = 0x100,
+    EFC_SET_MOT = 0x101,    /* s mon_num, s dummy */
+    EFC_HIDE_ENV = 0x102,
+};
+
 extern u8 D_801C6104[];
 extern BattleChar *D_801C6178;
 
@@ -11,7 +19,7 @@ s32 programMain(s32 k, EffectMsg *e) {
     s32 r;
 
     switch (k) {
-    case 0x100: {
+    case EFC_MIME: {
         Actor *m = lookupTarget(0)->actor;
 
         actorSetMeshFlags(m, 2, 1);
@@ -25,14 +33,14 @@ s32 programMain(s32 k, EffectMsg *e) {
         actorSetFlags(m, ACTOR_SHADOW);
         break;
     }
-    case 0x101: {
+    case EFC_SET_MOT: {
         Actor *m = lookupTarget(0)->actor;
 
         actorStartMotion(m, e->h[4], e->h[2]);
         m->loop = 1;
         break;
     }
-    case 0x102: {
+    case EFC_HIDE_ENV: {
         Actor *m = lookupTarget(0)->actor;
 
         actorSetMeshFlags(m, 2, 1);

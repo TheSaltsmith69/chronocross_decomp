@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6A0C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_UP = 0x180,     /* s velocity, s dummy */
+    EFC_DEAD = 0x181,   /* s SX, s SY, s WIDTH, s WaveShift, s WidthVelocity, s DMY */
+    EFC_SEQ = 0x182,
+};
+
 extern u8 D_801C6A0C[];
 extern s32 D_801C6A6C;
 extern s32 D_801C6A70;
@@ -13,17 +21,17 @@ extern BattleChar *D_801C6A94;
 extern s32 D_801C6AA0;
 void programFrame(void);
 
-void command180(EffectMsg *arg0);
-void command181(EffectMsg *arg0);
-void command182(EffectMsg *arg0);
+void commandUp(EffectMsg *arg0);
+void commandDead(EffectMsg *arg0);
+void commandSeq(EffectMsg *arg0);
 void programStart(void);
 void programEnd(void);
 void skinMoveVertex(SVECTOR *a0, SVECTOR *a1);
 void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_UP/EFC_DEAD/EFC_SEQ run the effects, others go to the
+ * default handler. Modes 0, EFC_UP, EFC_DEAD, EFC_SEQ, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -31,14 +39,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_UP:
+        commandUp(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_DEAD:
+        commandDead(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_SEQ:
+        commandSeq(arg1);
         break;
     case 1:
         programFrame();
@@ -54,22 +62,22 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *arg0) {
-    D_801C6A88 = 0x180;
+void commandUp(EffectMsg *arg0) {
+    D_801C6A88 = EFC_UP;
     D_801C6AA0 = (s32) arg0->h[4];
     D_801C6A84 = (s32) arg0->h[2];
 }
 
-void command181(EffectMsg *arg0) {
-    D_801C6A88 = 0x181;
+void commandDead(EffectMsg *arg0) {
+    D_801C6A88 = EFC_DEAD;
     D_801C6A80 = (s32) arg0->h[7];
     D_801C6A78 = (s32) arg0->h[6];
     D_801C6A7C = (s32) arg0->h[8];
     D_801C6A84 = (s32) arg0->h[2];
 }
 
-void command182(EffectMsg *arg0) {
-    D_801C6A88 = 0x182;
+void commandSeq(EffectMsg *arg0) {
+    D_801C6A88 = EFC_SEQ;
     D_801C6A84 = (s32) arg0->h[2];
 }
 
@@ -94,7 +102,7 @@ void programFrame(void) {
     D_801C6A94 = q;
     actorClearFlags(m, ACTOR_HIDDEN);
     switch (D_801C6A88) {
-    case 0x180:
+    case EFC_UP:
         t = m->pos;
         if (D_801C6A6C < D_801C6A84) D_801C6A6C += D_1F800010;
         m->h2A = 0;
@@ -111,7 +119,7 @@ void programFrame(void) {
         actorBoneMatrices(m);
         actorWorldMatrices(m);
         break;
-    case 0x181:
+    case EFC_DEAD:
         t = m->pos;
         c = m->color;
         n = D_801C6A74 + (dt = D_1F800010);
@@ -147,7 +155,7 @@ void programFrame(void) {
             actorWorldMatrices(m);
         }
         break;
-    case 0x182:
+    case EFC_SEQ:
         break;
     }
 }

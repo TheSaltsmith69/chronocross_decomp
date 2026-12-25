@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C64F4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_MIKATA_TARGET = 0x100,
+    EFC_TARGET_RESET = 0x101,
+};
+
 extern s32 D_801C64E4;
 extern s32 D_801C64E8;
 extern s32 D_801C64EC;
@@ -22,7 +29,7 @@ s32 programMain(s32 m, EffectMsg *e) {
     s32 r, i;
 
     switch (m) {
-    case 0x100:
+    case EFC_MIKATA_TARGET:
         D_801C64E8 = 0;
         for (i = 0; i != D_801C64EC; i++) {
             if (D_801C6B3C[i].h10 == 3 && !(D_801C6B3C[i].w14 & 1)) {
@@ -31,7 +38,7 @@ s32 programMain(s32 m, EffectMsg *e) {
             }
         }
         break;
-    case 0x101:
+    case EFC_TARGET_RESET:
         D_801C64E8 = 0;
         for (i = 0; i != D_801C64EC; i++) {
             if (D_801C6B3C[i].h10 != 3) {

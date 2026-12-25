@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C61C8, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ZETUEN_KILL_GENERATER = 0x100,   /* g target */
+    EFC_RELOAD_ALL = 0x101,
+};
+
 extern void *D_801C61C4;
 extern u8 D_801C61C8[];
 
@@ -15,11 +22,11 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Resource *e;
 
     switch (mode) {
-    case 0x101:
+    case EFC_RELOAD_ALL:
         effectEnd();
         partyLoadAgain();
         break;
-    case 0x100:
+    case EFC_ZETUEN_KILL_GENERATER:
         if (a->w[2] != 0) {
             s32 k = a->w[2];
 

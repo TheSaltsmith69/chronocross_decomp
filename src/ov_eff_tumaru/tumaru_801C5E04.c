@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CB0AC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_FREE = 0x180,     /* s dummy, s dummy */
+    EFC_CHANGE = 0x181,   /* s dummy, s dummy */
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -130,14 +137,14 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
 void sparkTask(Spark *sp);
 s32 sparkMake(void);
-void command180();
-void command181();
+void commandFree();
+void commandChange();
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FREE/EFC_CHANGE run the effects, others go to the
+ * default handler. Modes 0, EFC_FREE, EFC_CHANGE, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -145,11 +152,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_FREE:
+        commandFree(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_CHANGE:
+        commandChange(arg1);
         break;
     case 1:
         programFrame();
@@ -1344,11 +1351,11 @@ s32 sparkMake(void) {
     }
 }
 
-void command180() {
+void commandFree() {
     fighterReplace();
 }
 
-void command181() {
+void commandChange() {
     fighterReplaceLoad();
 }
 

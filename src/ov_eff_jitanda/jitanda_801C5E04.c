@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8550, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_RIPPLE = 0x180,   /* s DEPTH, s WIDTH */
+};
+
 typedef struct {
     u16 type, arg;
     s32 data;
@@ -137,7 +143,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void command180(EffectMsg *a);
+void commandRipple(EffectMsg *a);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -147,8 +153,8 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot);
 void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot);
 void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RIPPLE runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_RIPPLE return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -156,8 +162,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_RIPPLE:
+        commandRipple(arg1);
         break;
     case 1:
         programFrame();
@@ -438,7 +444,7 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 }
 
 /* Fill a square of the height map around the hit point. */
-void command180(EffectMsg *a) {
+void commandRipple(EffectMsg *a) {
     EffectMsg *t = a;
     s32 n = t->h[5];
     s32 i, j, x, y;

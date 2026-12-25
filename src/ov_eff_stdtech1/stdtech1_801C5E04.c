@@ -1,13 +1,20 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C5F44, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_LUSTER = 0x100,   /* s sin-x, s sin-v */
+    EFC_ENVMAP = 0x101,
+};
+
 extern u8 D_801C5F44[];
 
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100/0x101 do nothing, others go to the default
- * handler. Modes 0, 1, 0x100 and 0x101 return `ret` unset (the original returns $s0). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_LUSTER/EFC_ENVMAP do nothing, others go to the default
+ * handler. Modes 0, 1, EFC_LUSTER and EFC_ENVMAP return `ret` unset (the original returns $s0). */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
@@ -22,8 +29,8 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         programEnd();
         ret = effectCommand(2, msg);
         break;
-    case 0x100:
-    case 0x101:
+    case EFC_LUSTER:
+    case EFC_ENVMAP:
         break;
     default:
         ret = effectCommand(mode, msg);

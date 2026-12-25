@@ -1,5 +1,14 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7D68, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ANA = 0x100,
+    EFC_NEGAPOSI = 0x101,       /* does nothing any more: screenNegativeWipe is still here, but not called */
+    EFC_RELEASE = 0x102,
+    EFC_PETANKO_RETURN = 0x103,
+};
+
 typedef struct {
     s16 h0, h2, h4, h6, h8, hA, hC, hE;
     BattleChar *w10;
@@ -143,7 +152,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
     Bx *b;
 
     switch (msg) {
-    case 0x103:
+    case EFC_PETANKO_RETURN:
         i = 0;
         while ((o = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, riseAgainTask);
@@ -160,7 +169,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
             riseAgainTask(t);
         }
         break;
-    case 0x102:
+    case EFC_RELEASE:
         charPlace(&e2, 3, 0);
         charPlace(&e, 4, 0);
         v.vx = 0;
@@ -180,9 +189,9 @@ s32 programMain(s32 msg, EffectMsg *a) {
             q2->flags |= 0x200;
         }
         break;
-    case 0x101:
+    case EFC_NEGAPOSI:
         break;
-    case 0x100:
+    case EFC_ANA:
         n = resourceFind(0xA, 0x30616E61);
         if (n != 0) {
             s = genMakeParticle(resourceData(n));

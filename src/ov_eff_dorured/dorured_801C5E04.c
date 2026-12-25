@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8934, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_CRASH = 0x100,   /* s lenge, s col_lenge, s takasa, c hahen, c random */
+    EFC_NEGAPOSI = 0x101,
+};
+
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -157,10 +164,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     Actor *o;
 
     switch (mode) {
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(mode, arg1);
         break;
-    case 0x100:
+    case EFC_TARGET_CRASH:
         h = lookupTarget(0);
         t = taskAllocMust(0x14, dissolveTask);
         t->h0 = 0;

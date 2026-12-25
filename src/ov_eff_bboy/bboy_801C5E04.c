@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6090, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_RESET_TARGET_POS = 0x100,
+};
+
 extern u8 D_801C6090[];
 
 void particleCarryActor(Particle *a0);
@@ -16,7 +22,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 i;
 
     switch (mode) {
-    case 0x100:
+    case EFC_RESET_TARGET_POS:
         charPlace(&m, 3, 0);
         charPlace(&t, 4, 0);
         rot.vx = 0;

@@ -1,5 +1,14 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7F78, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_DETH = 0x180,    /* s VELO, s DMY */
+    EFC_FREE = 0x181,
+    EFC_ERASE = 0x182,
+    EFC_LINER = 0x183,   /* s ELEM0, s ELEM1, s LENGTH, s DUMMY */
+};
+
 typedef struct {
     s32 w0, w4, x8, x, y, z, w18;
     s16 h1C, h1E;
@@ -115,10 +124,10 @@ extern s32 D_801C88AC;
 void drawTris(u8 *, u8 *, s16, Pr *);
 void drawQuads(u8 *, u8 *, s16, Pr2 *);
 
-void command180(EffectMsg *arg);
-void command181();
-void command182();
-void command183(EffectMsg *a0);
+void commandDeth(EffectMsg *arg);
+void commandFree();
+void commandErase();
+void commandLiner(EffectMsg *a0);
 void holesMove(void);
 void holesClear(void);
 void workClear(void);
@@ -136,8 +145,9 @@ void pieceTask(E *e);
 void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d);
 void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_DETH/EFC_FREE/EFC_ERASE/EFC_LINER run the effects,
+ * others go to the default handler. Modes 0, EFC_DETH, EFC_FREE, EFC_ERASE, EFC_LINER, 1 return `ret` unset (the
+ * original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -145,17 +155,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_DETH:
+        commandDeth(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_FREE:
+        commandFree(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
-    case 0x183:
-        command183(arg1);
+    case EFC_LINER:
+        commandLiner(arg1);
         break;
     case 1:
         programFrame();
@@ -171,8 +181,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
-void command180(EffectMsg *arg) {
+/* EFC_DETH handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void commandDeth(EffectMsg *arg) {
     s32 v;
 
     D_801C7FF4 = 0x180;
@@ -181,17 +191,17 @@ void command180(EffectMsg *arg) {
     D_801C7FFC = v;
 }
 
-void command181()
+void commandFree()
 {
   volatile unsigned int new_var;
  ; do { } while (0);
 }
 
-void command182() {
+void commandErase() {
     D_801C888C = 1;
 }
 
-void command183(EffectMsg *a0) {
+void commandLiner(EffectMsg *a0) {
     s32 i;
     for (i = 0; i < 5; i++) {
         if (D_801C801C[i].w4 == 0) {

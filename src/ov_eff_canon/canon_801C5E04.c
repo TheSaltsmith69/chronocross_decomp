@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6284, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_NEGAPOSI = 0x100,
+};
+
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -35,13 +41,13 @@ void screenNegative(s32 arg0, EffectMsg *arg1);
 void screenNegativeTask(s16 *a0);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_NEGAPOSI runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_NEGAPOSI return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x100:
+    case EFC_NEGAPOSI:
         screenNegative(mode, arg1);
         break;
     case 0:

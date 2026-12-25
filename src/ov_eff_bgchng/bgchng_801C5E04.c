@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6158, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_BG_CTD_READ = 0x100,   /* s file number */
+    EFC_BG_PRD_READ = 0x101,   /* s file number */
+    EFC_BG_PRD_OPEN = 0x102,   /* s file number */
+};
+
 extern SectorBuffer *D_801C6154;
 extern u8 D_801C6158[];
 extern s32 *D_801C61B8;
@@ -16,12 +24,12 @@ s32 programMain(s32 msg, EffectMsg *a) {
     Resource *c;
 
     switch (msg) {
-    case 0x100:
+    case EFC_BG_CTD_READ:
         D_801C6154 = sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
         imagesLoadFile(a->h[4] * 3 + 2, D_801C6154, 0, 0, 0, 0, 0, 0, 0);
         break;
-    case 0x101:
+    case EFC_BG_PRD_READ:
         fileClose(D_800DDEE8);
         memFree(D_800DDEE8);
         p = (s32 *)D_800DDEE8;
@@ -31,7 +39,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
         memAllocAt(fileSize(a->h[4] * 3 + 3), D_800DDEE8);
         fileLoad(a->h[4] * 3 + 3, D_800DDEE8, 0);
         break;
-    case 0x102:
+    case EFC_BG_PRD_OPEN:
         fileOpen(D_800DDEE8);
         fileUseAll(D_800DDEE8);
         fileDropAfterDraw(D_800DDEE8);

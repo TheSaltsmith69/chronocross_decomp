@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6648, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_SUSPEND = 0x100,   /* s takasa, s houbutu */
+};
+
 typedef struct {
     s16 x0, x2;
     u8 pad4[0x8];
@@ -36,7 +42,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         }
         ret = effectCommand(0x6A, a);
         break;
-    case 0x100:
+    case EFC_SUSPEND:
         suckIn(mode, a);
         break;
     case 0:

@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C72C0, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_JUMP = 0x100,   /* generater: g */
+};
+
 typedef struct {
     s32 x, y, z;
     u8 padC[0x10];
@@ -63,7 +69,7 @@ extern s32 D_801C72F4;
 extern s32 D_801C72F8;
 extern s32 D_801C72FC;
 
-void command100(Tk *p);
+void commandJump(Tk *p);
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell_t4 *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri_t4 *tri, Cell_t4 *grid);
@@ -82,7 +88,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Resource *e;
 
     switch (mode) {
-    case 0x100:
+    case EFC_JUMP:
         e = resourceFind(0xA, 0x706D756A);
         if (e != 0) {
             void *w = resourceData(e);
@@ -96,7 +102,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             o->y = k->pos.vy << 4;
             o->z = k->pos.vz << 4;
             o->w1C = ac;
-            taskSetFunc(o, command100);
+            taskSetFunc(o, commandJump);
             taskSetDraw(o, taskDrawNothing);
         }
         break;
@@ -117,7 +123,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void command100(Tk *p) {
+void commandJump(Tk *p) {
     MATRIX a, b;
     SVECTOR c, d;
     Resource *e;

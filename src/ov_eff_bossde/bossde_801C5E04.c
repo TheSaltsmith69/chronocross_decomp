@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7E28, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_DISAPPER = 0x100,   /* s lenge, s col_lenge */
+    EFC_NEGAPOSI = 0x101,
+};
+
 typedef struct {
     u32 tag;
     u8 r0, g0, b0, code;
@@ -107,10 +114,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     Fade *t;
 
     switch (mode) {
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(mode, arg1);
         break;
-    case 0x100:
+    case EFC_TARGET_DISAPPER:
         h = lookupTarget(0);
         t = taskAllocMust(0xC, dissolveTask);
         t->t = 0;

@@ -1,5 +1,19 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7F18, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_BG_CTD_READ = 0x100,              /* s file number */
+    EFC_BG_PRD_READ = 0x101,              /* s file number */
+    EFC_BG_PRD_OPEN = 0x102,              /* s file number */
+    EFC_RING_OPEN = 0x103,
+    EFC_RING_CLOSE_DEBUG = 0x104,
+    EFC_RING_CLOSE_HIDE = 0x105,
+    EFC_TARGET_GURUGURU = 0x106,          /* s kaiten_vec, s kaiten_gra, s gravity, s velocity, s rot_x, s rot_y, s
+                                             rot_z, s motion_speed, s kaiten_vec_zurasi */
+    EFC_TARGET_GURUGURU_RETURN = 0x107,
+};
+
 typedef struct {
     s16 t, dur, h4, h6, ang, vel, acc, hE;
     s32 w10, w14, w18;
@@ -100,7 +114,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 i;
 
     switch (mode) {
-    case 0x106: {
+    case EFC_TARGET_GURUGURU: {
         BattleChar *o;
         Wk *w;
         Actor *m;
@@ -135,7 +149,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         }
         break;
     }
-    case 0x107: {
+    case EFC_TARGET_GURUGURU_RETURN: {
         BattleChar *o;
         Wk *w;
         Actor *m;
@@ -159,7 +173,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         }
         break;
     }
-    case 0x105:
+    case EFC_RING_CLOSE_HIDE:
         if (D_801C7F10 != 0) {
             D_801C7F10 = 0;
         }
@@ -169,7 +183,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             D_801C7FF4 = 0;
         }
         break;
-    case 0x104:
+    case EFC_RING_CLOSE_DEBUG:
         if (D_801C7FF4 != 0) {
             D_801C7FF4->x98 = D_801C8008;
             D_801C7FF4->x9E = 0;
@@ -192,18 +206,18 @@ s32 programMain(s32 mode, EffectMsg *a) {
         }
         groundPaintByName(0x72616E61, 0, 0);
         break;
-    case 0x103: {
+    case EFC_RING_OPEN: {
         Wk *w = taskAllocMust(4, particleMixTask);
         w->t = 0;
         w->dur = a->h[2];
         break;
     }
-    case 0x100:
+    case EFC_BG_CTD_READ:
         D_801C7F14 = (s32)sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
         imagesLoadFile(a->h[4] * 3 + 2, (SectorBuffer *)D_801C7F14, 0, 0, 0, 0, 0, 0, 0);
         break;
-    case 0x101: {
+    case EFC_BG_PRD_READ: {
         Mo *m = D_801C7F10;
         if (m != 0) {
             D_801C7F10 = 0;
@@ -223,7 +237,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         fileLoad(a->h[4] * 3 + 3, D_800DDEE8, 0);
         break;
     }
-    case 0x102: {
+    case EFC_BG_PRD_OPEN: {
         Hd *h;
         u32 n;
 

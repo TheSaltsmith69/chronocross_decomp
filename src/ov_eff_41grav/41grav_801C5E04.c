@@ -1,5 +1,15 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6718, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_PUSH = 0x180,   /* s VELOCITY, s DMY */
+    EFC_OHHH = 0x181,   /* s VELOCITY, s DMY */
+    EFC_DROP = 0x182,
+    EFC_DEAD = 0x183,
+    LANDED = 0x184      /* not a command: after DROP, on the ground */
+};
+
 extern SVECTOR D_8006B214;
 extern u8 D_801C6718[];
 extern s32 D_801C6790;
@@ -10,16 +20,17 @@ extern s32 D_801C67BC;
 extern VECTOR D_801C67CC;
 extern SVECTOR D_801C67DC;
 
-void command180(EffectMsg *a0);
-void command181(EffectMsg *arg0);
-void command182();
-void command183();
+void commandPush(EffectMsg *a0);
+void commandOhhh(EffectMsg *arg0);
+void commandDrop();
+void commandDead();
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_PUSH/EFC_OHHH/EFC_DROP/EFC_DEAD run the effects,
+ * others go to the default handler. Modes 0, EFC_PUSH, EFC_OHHH, EFC_DROP, EFC_DEAD, 1 return `ret` unset (the
+ * original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -27,17 +38,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_PUSH:
+        commandPush(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_OHHH:
+        commandOhhh(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_DROP:
+        commandDrop(arg1);
         break;
-    case 0x183:
-        command183(arg1);
+    case EFC_DEAD:
+        commandDead(arg1);
         break;
     case 1:
         programFrame();
@@ -53,7 +64,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a0) {
+void commandPush(EffectMsg *a0) {
     s32 n = a0->h[4];
     BattleChar *p, *p2;
     Actor *q, *r;
@@ -73,7 +84,7 @@ void command180(EffectMsg *a0) {
     actorStartMotion(q, 5, 1);
 }
 
-void command181(EffectMsg *arg0) {
+void commandOhhh(EffectMsg *arg0) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
@@ -86,7 +97,7 @@ void command181(EffectMsg *arg0) {
     actorStartMotion(temp_s0, 6, 0xA);
 }
 
-void command182() {
+void commandDrop() {
     BattleChar *p = lookupTarget(0);
     Actor *q;
     D_801C67A0 = p;
@@ -95,7 +106,7 @@ void command182() {
     actorStartMotion(q, 8, 0xA);
 }
 
-void command183() {
+void commandDead() {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     D_801C67A0 = p;
@@ -147,12 +158,12 @@ void programFrame(void) {
     q = p->actor;
     t -= 0x180;
     switch (t + 0x180) {
-    case 0x180:
+    case EFC_PUSH:
         q->pos.vx += D_801C67AC.vx * D_1F800010;
         q->pos.vy += D_801C67AC.vy * D_1F800010;
         q->pos.vz += D_801C67AC.vz * D_1F800010;
         break;
-    case 0x181:
+    case EFC_OHHH:
         D_801C67AC.vx = ((D_8006B214.vx << 12) - q->pos.vx) >> 12;
         D_801C67AC.vy = ((D_8006B214.vy << 12) - q->pos.vy) >> 12;
         D_801C67AC.vz = ((D_8006B214.vz << 12) - q->pos.vz) >> 12;
@@ -167,7 +178,7 @@ void programFrame(void) {
         q->rot.vy += D_1F800010 * 30;
         q->rot.vz += D_1F800010 * 40;
         break;
-    case 0x182:
+    case EFC_DROP:
         D_801C67AC.vx = ((D_8006B214.vx << 12) - q->pos.vx) >> 12;
         D_801C67AC.vy = ((D_8006B214.vy << 12) - q->pos.vy) >> 12;
         D_801C67AC.vz = ((D_8006B214.vz << 12) - q->pos.vz) >> 12;
@@ -185,14 +196,14 @@ void programFrame(void) {
             q->pos.vy = -10000;
         }
         break;
-    case 0x183:
+    case EFC_DEAD:
         q->pos.vx = D_801C67CC.vx;
         q->pos.vz = D_801C67CC.vz;
         q->pos.vy += (D_801C67BC * D_1F800010) << 12;
         D_801C67BC += 30;
         if (q->pos.vy > 0) {
             q->pos.vy = 0;
-            D_801C6794 = 0x184;
+            D_801C6794 = LANDED;
             n = 0;
             while ((n = resourceFindNext(n, 0x1A, 0x64616564)) != 0) {
                 d = resourceData(n);
@@ -204,7 +215,7 @@ void programFrame(void) {
         actorWorldMatrices(q);
         actorGetBox(q, &q->min, &q->max);
         break;
-    case 0x184:
+    case LANDED:
         break;
     }
 }

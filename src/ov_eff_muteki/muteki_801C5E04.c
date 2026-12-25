@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6398, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_FLARE = 0x180,   /* s X POS, s Y POS, s X VELOCITY, s Y VELOCITY, s COLOR[R], s COLOR[G], s COLOR[B], s DUMMY */
+};
+
 typedef struct {
     s16 x0, x2;
     u16 x4, x6;
@@ -22,15 +28,15 @@ extern u8 D_801C6398[];
 extern BattleChar *D_801C63D8;
 
 void lensGlareTask(S5EB4 *a0);
-void command180(EffectMsg *arg0);
+void commandFlare(EffectMsg *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 static __inline__ void *al_h60C0(s32 n);
 void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FLARE runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_FLARE return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -38,8 +44,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_FLARE:
+        commandFlare(arg1);
         break;
     case 1:
         programFrame();
@@ -70,7 +76,7 @@ void lensGlareTask(S5EB4 *a0) {
     }
 }
 
-void command180(EffectMsg *arg0) {
+void commandFlare(EffectMsg *arg0) {
     u8 *temp_v0;
 
     temp_v0 = taskAlloc(0x14, lensGlareTask);

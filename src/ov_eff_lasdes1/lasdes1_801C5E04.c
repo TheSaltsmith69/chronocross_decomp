@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8018, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_NEGAPOSI = 0x100,
+    EFC_TARGET_LUSTER = 0x101,   /* s syuuki_x, s syuuki_y, s syuuki_z, s sinpuku, s vtx_syuuki */
+};
+
 typedef struct {
     u16 h0, h2;
     SVECTOR a;
@@ -114,7 +121,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Tk *t;
 
     switch (mode) {
-    case 0x101:
+    case EFC_TARGET_LUSTER:
         taskEndAllOf(wobbleChangeTask);
         t = taskAllocMust(0x18, wobbleChangeTask);
         t->h0 = 0;
@@ -128,7 +135,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         t->b.vy = a->u[5];
         t->b.vz = a->u[6];
         break;
-    case 0x100:
+    case EFC_NEGAPOSI:
         screenNegative(mode, a);
         break;
     case 0:

@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6734, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_GURUGURU = 0x100,          /* s kaiten_vec, s kaiten_gra, s gravity, s velocity, s rot_x, s rot_y, s
+                                             rot_z, s motion_speed, s kaiten_vec_zurasi */
+    EFC_TARGET_GURUGURU_RETURN = 0x101,
+};
+
 typedef struct {
     s16 h0, h2, h4, h6, h8, hA, hC, hE;
     s32 w10, w14, w18;
@@ -29,7 +37,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
     s32 i, j;
 
     switch (msg) {
-    case 0x100:
+    case EFC_TARGET_GURUGURU:
         charPlace(&e, 0x1A, 0);
         p.vx = e.t[0];
         p.vy = e.t[1];
@@ -60,7 +68,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
             whirlTask(t);
         }
         break;
-    case 0x101:
+    case EFC_TARGET_GURUGURU_RETURN:
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
             t2 = taskAllocMust(0x30, returnTask);

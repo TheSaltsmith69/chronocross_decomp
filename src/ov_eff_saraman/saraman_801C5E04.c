@@ -1,5 +1,15 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8ADC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_POSITION = 0x180,       /* s xpos, s zpos */
+    EFC_WAVE_ON = 0x181,        /* s X, s Y, s Z, s TIME */
+    EFC_WAVE_OFF = 0x182,
+    EFC_MOTION_READ = 0x183,
+    EFC_SARAMAN_HIDE = 0x184,
+};
+
 typedef struct {
     u8 pad0[0x4];
     SVECTOR *verts;
@@ -179,11 +189,11 @@ void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void command180(EffectMsg *e);
-void command181(EffectMsg *arg0);
-void command182();
-void command184();
-void command183();
+void commandPosition(EffectMsg *e);
+void commandWaveOn(EffectMsg *arg0);
+void commandWaveOff();
+void commandSaramanHide();
+void commandMotionRead();
 void particlePinToActor(Particle *o);
 void programFrame();
 void programEnd(void);
@@ -198,20 +208,20 @@ s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
 
     switch (mode) {
-    case 0x180:
-        command180(a);
+    case EFC_POSITION:
+        commandPosition(a);
         break;
-    case 0x181:
-        command181(a);
+    case EFC_WAVE_ON:
+        commandWaveOn(a);
         break;
-    case 0x182:
-        command182(a);
+    case EFC_WAVE_OFF:
+        commandWaveOff(a);
         break;
-    case 0x183:
-        command183(a);
+    case EFC_MOTION_READ:
+        commandMotionRead(a);
         break;
-    case 0x184:
-        command184(a);
+    case EFC_SARAMAN_HIDE:
+        commandSaramanHide(a);
         break;
     case 0:
         programStart();
@@ -602,7 +612,7 @@ void programStart(void) {
     semaphoreUp();
 }
 
-void command180(EffectMsg *e) {
+void commandPosition(EffectMsg *e) {
     VECTOR v;
     s32 i = 0;
     s32 x, z;
@@ -636,7 +646,7 @@ void command180(EffectMsg *e) {
     }
 }
 
-void command181(EffectMsg *arg0) {
+void commandWaveOn(EffectMsg *arg0) {
     u8 unused[16];
 
     D_801C8B80 = 1;
@@ -647,16 +657,16 @@ void command181(EffectMsg *arg0) {
     D_801C8BDC = arg0->h[7];
 }
 
-void command182() {
+void commandWaveOff() {
     D_801C8B84 = 0;
 }
 
-void command184() {
+void commandSaramanHide() {
     actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
     D_801C8B80 = 0;
 }
 
-void command183()
+void commandMotionRead()
 {
   s32 temp_v0;
   temp_v0 = (s32)memAlloc(fileSize(D_801C8B90 + 0x2D), 0, 6);
@@ -700,7 +710,7 @@ void programFrame() {
         D_801C8BB0 = 1;
         instrumentsLoad(D_801C8FE8, 1);
         memFree(D_801C8FE8);
-        command183(0);
+        commandMotionRead(0);
     }
     if (D_801C8B88 != 0 && filesWait(1) == 0) {
         if (D_801C8B90 == 0) {

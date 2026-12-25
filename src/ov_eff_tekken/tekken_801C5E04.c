@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7AD0, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CRACK = 0x100,   /* s dummy, s dummy, s dummy, s dummy */
+};
+
 typedef struct {
     u16 type, arg;
     s32 data;
@@ -110,18 +116,18 @@ void groundPieceTask(Ob *p);
 void groundPieceStart(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
 void groundCellAt(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3);
 void groundCellPos(s32 arg0, s32 arg1, VECTOR *arg2);
-void command100(EffectMsg *e);
+void commandCrack(EffectMsg *e);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_CRACK runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_CRACK return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x100:
-        command100(arg1);
+    case EFC_CRACK:
+        commandCrack(arg1);
         break;
     case 0:
         programStart();
@@ -527,7 +533,7 @@ void groundCellPos(s32 arg0, s32 arg1, VECTOR *arg2) {
     arg2->vz = (s32) ((arg1 << 8) - 0x1500);
 }
 
-void command100(EffectMsg *e) {
+void commandCrack(EffectMsg *e) {
     SVECTOR a = D_801C7AB8;
     VECTOR b;
     VECTOR c;

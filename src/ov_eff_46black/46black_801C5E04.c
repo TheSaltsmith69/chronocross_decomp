@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8DCC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_START = 0x180,   /* s ROLL, s WAIT, s FRAME, s DUMMY */
+    EFC_BG_START = 0x181,       /* s ROLL, s WAIT, s FRAME, s DUMMY */
+    EFC_EF_END = 0x182,
+};
+
 typedef struct {
     CVECTOR c;
     s32 uv0, uv1;
@@ -153,9 +161,9 @@ void modelDrawFog(Md *, s32);
 s32 fighterDrawParts(s32, s32);
 void programFrame(void);
 
-void command180(EffectMsg *a);
-void command181(EffectMsg *a0);
-void command182();
+void commandTargetStart(EffectMsg *a);
+void commandBgStart(EffectMsg *a0);
+void commandEfEnd();
 void particleDrawSwirling(u8 *arg0);
 void programStart(void);
 void programEnd(void);
@@ -172,8 +180,9 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
 void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r);
 void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_TARGET_START/EFC_BG_START/EFC_EF_END run the
+ * effects, others go to the default handler. Modes 0, EFC_TARGET_START, EFC_BG_START, EFC_EF_END, 1 return `ret` unset
+ * (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -181,14 +190,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_TARGET_START:
+        commandTargetStart(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_BG_START:
+        commandBgStart(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_EF_END:
+        commandEfEnd(arg1);
         break;
     case 1:
         programFrame();
@@ -204,7 +213,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a) {
+void commandTargetStart(EffectMsg *a) {
     s32 i;
 
     D_801C8E44 = 1;
@@ -223,7 +232,7 @@ void command180(EffectMsg *a) {
     }
 }
 
-void command181(EffectMsg *a0) {
+void commandBgStart(EffectMsg *a0) {
     D_801C8E48 = 1;
     D_801C8E40 = 0;
     D_801C8E58 = a0->h[4];
@@ -231,7 +240,7 @@ void command181(EffectMsg *a0) {
     D_801C8E60 = a0->h[6];
 }
 
-void command182() {
+void commandEfEnd() {
     Resource *e = 0;
     Particle *o, *q;
 

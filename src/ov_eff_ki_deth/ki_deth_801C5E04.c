@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7B94, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_DETH = 0x180,    /* s VELO, s DMY */
+    EFC_FREE = 0x181,
+    EFC_ERASE = 0x182,
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -75,9 +83,9 @@ extern u16 D_801C7E82;
 extern s32 *D_801C7E84;
 extern u8 D_801C7E90[];
 
-void command180(EffectMsg *arg0);
-void command181();
-void command182(EffectMsg *a);
+void commandDeth(EffectMsg *arg0);
+void commandFree();
+void commandErase(EffectMsg *a);
 void programStart(void);
 void holesFollowParticles(void);
 void programFrame(void);
@@ -91,8 +99,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_DETH/EFC_FREE/EFC_ERASE run the effects, others go
+ * to the default handler. Modes 0, EFC_DETH, EFC_FREE, EFC_ERASE, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -100,14 +108,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_DETH:
+        commandDeth(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_FREE:
+        commandFree(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
     case 1:
         programFrame();
@@ -124,7 +132,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Effect setup: grabs the target actor, then saves its two palette rows from VRAM. */
-void command180(EffectMsg *arg0) {
+void commandDeth(EffectMsg *arg0) {
     RECT rect;
     BattleChar *h;
     Actor *obj;
@@ -133,7 +141,7 @@ void command180(EffectMsg *arg0) {
     s32 t;
 
     t = arg0->h[2];
-    D_801C7BF8 = 0x180;
+    D_801C7BF8 = EFC_DETH;
     D_801C7BFC = 0;
     D_801C7C00 = t;
     h = lookupCaster(0);
@@ -159,7 +167,7 @@ void command180(EffectMsg *arg0) {
 }
 
 /* Uploads two palette rows to VRAM, then frees the source buffers. */
-void command181() {
+void commandFree() {
     RECT rect;
 
     rect.w = 0x100;
@@ -177,7 +185,7 @@ void command181() {
     memFree(D_801C7E28[1]);
 }
 
-void command182(EffectMsg *a) {
+void commandErase(EffectMsg *a) {
     RECT r;
     s32 i, w, n, t;
     u32 c;
@@ -185,7 +193,7 @@ void command182(EffectMsg *a) {
 
     t = a->h[2];
     n = 0x5DC / (t - 0xF);
-    D_801C7BF8 = 0x182;
+    D_801C7BF8 = EFC_ERASE;
     D_801C7BFC = 0;
     D_801C7E30 = -0x5DC;
     D_801C7C00 = t;
@@ -259,7 +267,7 @@ void programFrame(void) {
     m = D_801C7C14->actor;
     holesFollowParticles();
     switch (D_801C7BF8) {
-    case 0x180:
+    case EFC_DETH:
         D_801C7BFC += D_1F800010;
         if (D_801C7BFC > D_801C7C00) {
             D_801C7BF8 = 0;
@@ -295,7 +303,7 @@ void programFrame(void) {
             }
         }
         break;
-    case 0x182:
+    case EFC_ERASE:
         D_801C7BFC += D_1F800010;
         if (D_801C7BFC > D_801C7C00) {
             D_801C7BF8 = 0;
@@ -338,7 +346,7 @@ void vertexColor(SVECTOR *a, CVECTOR *o, CVECTOR *c) {
     s32 n = 0x80;
     s32 i;
 
-    if (D_801C7BF8 == 0x182) {
+    if (D_801C7BF8 == EFC_ERASE) {
         if (D_801C7E90[a->pad >> 3] == 0) {
             for (i = 0; i < 6; i++) {
                 d.vx = a->vx - D_801C7E40[i].vx;
@@ -371,7 +379,7 @@ void workClear(void) {
 }
 
 void actorDrawShaded(Actor *a0, u32 *a1) {
-    if (D_801C7BF8 == 0x182 && D_801C7BFC >= 0x8D) {
+    if (D_801C7BF8 == EFC_ERASE && D_801C7BFC >= 0x8D) {
         D_801C7C0C += D_1F800010 * 10;
     }
     actorGetBox(a0, (SVECTOR *)((u8 *)a0 + 0x1E4), (SVECTOR *)((u8 *)a0 + 0x1EC));

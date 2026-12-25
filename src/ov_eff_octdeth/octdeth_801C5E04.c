@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CB598, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_DETH = 0x180,    /* s VELOCITY, s DMY */
+    EFC_FREE = 0x181,
+    EFC_ERASE = 0x182,
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -142,14 +150,14 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
 void sparkTask(Spark *sp);
 s32 sparkMake(void);
-void command180(EffectMsg *arg0);
-void command181();
-void command182(EffectMsg *arg0);
+void commandDeth(EffectMsg *arg0);
+void commandFree();
+void commandErase(EffectMsg *arg0);
 void programStart(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_DETH/EFC_FREE/EFC_ERASE run the effects, others go
+ * to the default handler. Modes 0, EFC_DETH, EFC_FREE, EFC_ERASE, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -157,14 +165,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_DETH:
+        commandDeth(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_FREE:
+        commandFree(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
     case 1:
         programFrame();
@@ -1332,7 +1340,7 @@ s32 sparkMake(void) {
 }
 
 /* Effect setup: grabs the target actor, then saves its two palette rows from VRAM. */
-void command180(EffectMsg *arg0) {
+void commandDeth(EffectMsg *arg0) {
     RECT rect;
     BattleChar *h;
     Actor *obj;
@@ -1341,7 +1349,7 @@ void command180(EffectMsg *arg0) {
     s32 t;
 
     t = arg0->h[2];
-    D_801CB5FC = 0x180;
+    D_801CB5FC = EFC_DETH;
     D_801CB600 = 0;
     D_801CB604 = t;
     h = lookupCaster(0);
@@ -1367,7 +1375,7 @@ void command180(EffectMsg *arg0) {
 }
 
 /* Uploads two palette rows to VRAM, then frees the source buffers. */
-void command181() {
+void commandFree() {
     RECT rect;
 
     rect.w = 0x100;
@@ -1385,11 +1393,11 @@ void command181() {
     memFree(D_801CB744[1]);
 }
 
-void command182(EffectMsg *arg0)
+void commandErase(EffectMsg *arg0)
 {
   s32 temp_a1;
   temp_a1 = arg0->h[2];
-  D_801CB5FC = 0x182;
+  D_801CB5FC = EFC_ERASE;
   D_801CB600 = 0;
   D_801CB74C = -0x5DC;
   D_801CB604 = (s32) temp_a1;
@@ -1414,7 +1422,7 @@ void programFrame(void) {
     D_801CB738 = lookupCaster(0);
     m = D_801CB738->actor;
     switch (D_801CB5FC) {
-    case 0x180:
+    case EFC_DETH:
         D_801CB600 += D_1F800010;
         if (D_801CB604 < D_801CB600) {
             D_801CB5FC = 0;
@@ -1442,7 +1450,7 @@ void programFrame(void) {
             rc.y++;
         }
         break;
-    case 0x182:
+    case EFC_ERASE:
         D_801CB600 += D_1F800010;
         if (D_801CB604 < D_801CB600) {
             D_801CB5FC = 0;

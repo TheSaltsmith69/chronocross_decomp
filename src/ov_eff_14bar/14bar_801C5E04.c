@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6304, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_WAVE_ON = 0x180,    /* s X, s Y, s Z, s TIME */
+    EFC_WAVE_OFF = 0x181,
+};
+
 typedef struct {
     s32 w0;
     SVECTOR *w4;
@@ -19,13 +26,13 @@ extern s32 D_801C6394;
 void modelDrawSwaying(Gs *g, u32 *b);
 void particleDrawSwaying(Particle *arg0);
 void programStart(void);
-void command180(EffectMsg *a0);
-void command181();
+void commandWaveOn(EffectMsg *a0);
+void commandWaveOff();
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_WAVE_ON/EFC_WAVE_OFF run the effects, others go to the
+ * default handler. Modes 0, EFC_WAVE_ON, EFC_WAVE_OFF, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -33,11 +40,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_WAVE_ON:
+        commandWaveOn(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_WAVE_OFF:
+        commandWaveOff(arg1);
         break;
     case 1:
         programFrame();
@@ -106,7 +113,7 @@ void programStart(void) {
     effectScriptStart();
 }
 
-void command180(EffectMsg *a0) {
+void commandWaveOn(EffectMsg *a0) {
     s32 pad[4];
     Resource *i;
     Particle *p;
@@ -126,7 +133,7 @@ void command180(EffectMsg *a0) {
     }
 }
 
-void command181() {
+void commandWaveOff() {
     Resource *i = 0;
     Particle *p;
     D_801C6394 = 0;

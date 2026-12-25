@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7ABC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_LINE_CREATE = 0x180,    /* s TASK_NO, s LINE_NUM, s PASTE_ELEM, s DUMMY */
+    EFC_LINE_CONTROL = 0x181,   /* s TASK_NO, s GRAVITY, s LENGTH, s MODE, s PASTE_ELEM, s FLAG */
+};
+
 typedef struct {
     SVECTOR p;
     SVECTOR v;
@@ -114,7 +121,7 @@ void modelResetDraw(Mo *);
 void particleDrawOwn(Tk *);
 
 void chainStart(EffectMsg *eff);
-void command181(EffectMsg *a);
+void commandLineControl(EffectMsg *a);
 void programStart(void);
 void chainClear(u8 *arg0);
 s32 chainLengthPrev(Node *nodes, s32 n);
@@ -135,17 +142,18 @@ void programFrame(void);
 void programEnd(void);
 void particlesSetDrawOwn(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 1, 0x180 and 0x181 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_LINE_CREATE/EFC_LINE_CONTROL run the effects,
+ * others go to the default handler. Modes 0, 1, EFC_LINE_CREATE and EFC_LINE_CONTROL return `ret` unset (the original
+ * returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x180:
+    case EFC_LINE_CREATE:
         chainStart(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_LINE_CONTROL:
+        commandLineControl(arg1);
         break;
     case 0:
         programStart();
@@ -193,7 +201,7 @@ void chainStart(EffectMsg *eff) {
     }
 }
 
-void command181(EffectMsg *a) {
+void commandLineControl(EffectMsg *a) {
     s32 t = a->h[4];
     s32 i;
 

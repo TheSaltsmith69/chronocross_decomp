@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7A2C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_WAVE = 0x100,   /* s SX, s SY, s WIDTH, s WaveShift, s WidthVelocity, s DMY */
+};
+
 typedef struct {
     u16 type, arg;
     s32 data;
@@ -62,7 +68,7 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Mesh_cent *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void command100(EffectMsg *a0);
+void commandWave(EffectMsg *a0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -70,14 +76,14 @@ void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1);
 void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
- * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_WAVE runs the effect, others go to the default
+ * handler. Modes 0, 1 and EFC_WAVE return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x100:
-        command100(arg1);
+    case EFC_WAVE:
+        commandWave(arg1);
         break;
     case 0:
         programStart();
@@ -406,7 +412,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void command100(EffectMsg *a0) {
+void commandWave(EffectMsg *a0) {
     D_801C7A68 = 0x100;
     D_801C7A64 = 0;
     D_801C7A7C = a0->h[7];

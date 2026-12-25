@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7774, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ERASE = 0x180,
+    EFC_HMODE = 0x181,   /* s VEL, s DMY */
+    EFC_WMODE = 0x182,   /* s VEL, s DMY */
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -72,9 +80,9 @@ extern u16 D_801C7A40;
 extern u16 D_801C7A42;
 extern s32 *D_801C7A44;
 
-void command180(EffectMsg *a0);
-void command181(EffectMsg *arg0);
-void command182(EffectMsg *arg0);
+void commandErase(EffectMsg *a0);
+void commandHmode(EffectMsg *arg0);
+void commandWmode(EffectMsg *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -86,8 +94,9 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE/EFC_HMODE/EFC_WMODE run the effects, others
+ * go to the default handler. Modes 0, EFC_ERASE, EFC_HMODE, EFC_WMODE, 1 return `ret` unset (the original returns
+ * $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -95,14 +104,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_HMODE:
+        commandHmode(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_WMODE:
+        commandWmode(arg1);
         break;
     case 1:
         programFrame();
@@ -118,7 +127,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a0) {
+void commandErase(EffectMsg *a0) {
     BattleChar *p;
     Actor *q;
 
@@ -132,13 +141,13 @@ void command180(EffectMsg *a0) {
     D_801C7A1C = 0;
 }
 
-void command181(EffectMsg *arg0) {
+void commandHmode(EffectMsg *arg0) {
     D_801C7A0C = 0;
     D_801C7A1C = 1;
     D_801C7A14 = (s32) arg0->h[4];
 }
 
-void command182(EffectMsg *arg0) {
+void commandWmode(EffectMsg *arg0) {
     D_801C7A10 = 0;
     D_801C7A1C = 2;
     D_801C7A18 = (s32) arg0->h[4];
@@ -226,7 +235,7 @@ void programEnd(void) {
     toolsRemoveCommands(D_801C7774);
 }
 
-/* Vertex colour for the effect: full brightness unless effect 0x180 hides vertices above the
+/* Vertex colour for the effect: full brightness unless EFC_ERASE hides vertices above the
    current height, or (in phase 2) within a band around the sweep position. */
 void vertexColor(SVECTOR *pos, CVECTOR *out, CVECTOR *in) {
     u8 unused[8];

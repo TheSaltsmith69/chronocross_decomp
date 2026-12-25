@@ -1,5 +1,11 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C5FEC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CASTER_CHANGE = 0x100,   /* h scheduler, s who? */
+};
+
 extern u8 D_801C5FEC[];
 
 void programStart(void);
@@ -12,7 +18,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Resource *e;
 
     switch (mode) {
-    case 0x100:
+    case EFC_CASTER_CHANGE:
         if (a->w[2] != 0) {
             e = timelineCopy(resourceFind(0x10, a->w[2]), 1);
             timelineSetTargets(resourceData(e), a->h[6], 0);

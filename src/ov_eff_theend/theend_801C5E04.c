@@ -1,5 +1,13 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7DF4, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_SET_POS = 0x180,    /* s XPOS, s YPOS, s ZPOS, s DUMMY */
+    EFC_DESTRUCT = 0x181,   /* s dmy, s dmy, s dmy, s dmy */
+    EFC_RETURN = 0x182,
+};
+
 typedef struct {
     s16 vx, vy, vz;
 } SVec3;
@@ -164,16 +172,15 @@ Tr *pieceNext(void);
 H *piecesFromGround(H *arg0, s32 arg1);
 void piecesFromGroundParts(u8 *p);
 void piecesFromCells(En3 *a, void *b);
-void command180(EffectMsg *arg0);
-void command181(EffectMsg *a);
-void command182(EffectMsg *e);
+void commandSetPos(EffectMsg *arg0);
+void commandDestruct(EffectMsg *a);
+void commandReturn(EffectMsg *e);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
-/* Effect entry: modes 0/1 and 0x180-0x182 run hooks, 2 runs a hook then the default handler,
- * others go to the default handler. The hook modes return `ret` unset (the original
- * returns $s1). */
+/* Effect entry: modes 0/1 and EFC_SET_POS-EFC_RETURN run hooks, 2 runs a hook then the default handler, others go to
+ * the default handler. The hook modes return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -181,14 +188,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_RETURN:
+        commandReturn(arg1);
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_SET_POS:
+        commandSetPos(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_DESTRUCT:
+        commandDestruct(arg1);
         break;
     case 1:
         programFrame();
@@ -569,13 +576,13 @@ void piecesFromCells(En3 *a, void *b) {
     }
 }
 
-void command180(EffectMsg *arg0) {
+void commandSetPos(EffectMsg *arg0) {
     D_801C7E5C.vx = (u16) arg0->u[4];
     D_801C7E5C.vy = (u16) arg0->u[5];
     D_801C7E5C.vz = (u16) arg0->u[6];
 }
 
-void command181(EffectMsg *a) {
+void commandDestruct(EffectMsg *a) {
     s32 i;
 
     i = 0;
@@ -595,7 +602,7 @@ void command181(EffectMsg *a) {
 }
 
 /* Start: put every model at its place on the end screen. */
-void command182(EffectMsg *e) {
+void commandReturn(EffectMsg *e) {
     s32 i = 0;
 
     while ((D_801C7FC4 = lookupTarget(i)) != 0) {

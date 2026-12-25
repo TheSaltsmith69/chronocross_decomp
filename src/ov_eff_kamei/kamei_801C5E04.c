@@ -1,5 +1,15 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C68DC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CTD_READ = 0x100,
+    EFC_PRD_READ = 0x101,
+    EFC_PRD_OPEN = 0x102,
+    EFC_MON_READ = 0x103,
+    EFC_MON_INIT = 0x104,
+};
+
 extern u8 D_8006B30C;
 extern MATRIX *D_8007E86C;
 extern s32 D_801C68D8;
@@ -22,8 +32,8 @@ void actorSetMoreMotions(Actor *, void *);
 void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
 
-void command103(s32 arg0);
-void command104();
+void commandMonRead(s32 arg0);
+void commandMonInit();
 void newFormFree(void);
 void programStart(void);
 void programFrame(void);
@@ -33,29 +43,29 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
-    case 0x100:
+    case EFC_CTD_READ:
         D_801C68D8 = (s32)sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
         imagesLoadFile(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
         break;
-    case 0x101:
+    case EFC_PRD_READ:
         fileClose(D_800DDEE8);
         memFree(D_800DDEE8);
         fileSetDirectory(0xB);
         memAllocAt(fileSize(0x54), D_800DDEE8);
         fileLoad(0x54, D_800DDEE8, 0);
         break;
-    case 0x102:
+    case EFC_PRD_OPEN:
         fileOpen(D_800DDEE8);
         fileUseAll(D_800DDEE8);
         fileDropAfterDraw(D_800DDEE8);
         fileMakeAll(D_800DDEE8);
         break;
-    case 0x103:
-        command103(0x5B);
+    case EFC_MON_READ:
+        commandMonRead(0x5B);
         break;
-    case 0x104:
-        command104(0x5B);
+    case EFC_MON_INIT:
+        commandMonInit(0x5B);
         break;
     case 0:
         programStart();
@@ -74,7 +84,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command103(s32 arg0) {
+void commandMonRead(s32 arg0) {
     s32 temp_s0;
     s32 temp_v0;
 
@@ -86,7 +96,7 @@ void command103(s32 arg0) {
     D_801C6974 = 1;
 }
 
-void command104() {
+void commandMonInit() {
     Actor *temp_v0;
 
     actorFileToPointers((void *)D_801C6994);

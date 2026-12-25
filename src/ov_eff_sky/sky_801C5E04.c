@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6508, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_NEGAPOSI = 0x100,
+    EFC_ENBOS = 0x101,      /* ccc: rgb */
+};
+
 typedef struct {
     u16 h0, h2;
     CVECTOR from;
@@ -50,7 +57,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Actor *k;
 
     switch (mode) {
-    case 0x101:
+    case EFC_ENBOS:
         t = taskAllocMust(0x10, colorFadeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
@@ -65,7 +72,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         t->from.b = k->color.b;
         colorFadeTask(t);
         break;
-    case 0x100:
+    case EFC_NEGAPOSI:
         screenNegative(mode, a);
         break;
     case 0:

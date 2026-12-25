@@ -1,5 +1,14 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CB988, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_ERASE = 0x180,    /* s dummy, s dummy */
+    EFC_APPEAR = 0x181,   /* s dummy, s dummy */
+    EFC_FREE = 0x182,     /* s dummy, s dummy */
+    EFC_CHANGE = 0x183,   /* s dummy, s dummy */
+};
+
 typedef struct {
     s32 col;
     u32 a, b;
@@ -169,16 +178,17 @@ void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
 void sparkTask(Spark *sp);
 s32 sparkMake(void);
 void newFormFree(void);
-void command180(EffectMsg *arg);
-void command181(EffectMsg *arg);
-void command182();
-void command183();
+void commandErase(EffectMsg *arg);
+void commandAppear(EffectMsg *arg);
+void commandFree();
+void commandChange();
 void newFormLoadTask(Hn *p);
 void programStart(void);
 void programEnd(void);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE/EFC_APPEAR/EFC_FREE/EFC_CHANGE run the
+ * effects, others go to the default handler. Modes 0, EFC_ERASE, EFC_APPEAR, EFC_FREE, EFC_CHANGE, 1 return `ret`
+ * unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -186,17 +196,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_ERASE:
+        commandErase(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_APPEAR:
+        commandAppear(arg1);
         break;
-    case 0x182:
-        command182(arg1);
+    case EFC_FREE:
+        commandFree(arg1);
         break;
-    case 0x183:
-        command183(arg1);
+    case EFC_CHANGE:
+        commandChange(arg1);
         break;
     case 1:
         programFrame();
@@ -1416,31 +1426,31 @@ void newFormFree(void) {
     D_801CBA24 = 0;
 }
 
-/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
-void command180(EffectMsg *arg) {
+/* EFC_ERASE handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void commandErase(EffectMsg *arg) {
     s32 v;
 
-    D_801CBA14 = 0x180;
+    D_801CBA14 = EFC_ERASE;
     v = arg->h[2];
     D_801CBA18 = 0;
     D_801CBA1C = v;
 }
 
-/* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
-void command181(EffectMsg *arg) {
+/* EFC_ERASE handler: remember the mode and the effect's s16 at +4, clear the counter. */
+void commandAppear(EffectMsg *arg) {
     s32 v;
 
-    D_801CBA14 = 0x181;
+    D_801CBA14 = EFC_APPEAR;
     v = arg->h[2];
     D_801CBA18 = 0;
     D_801CBA1C = v;
 }
 
-void command182() {
+void commandFree() {
     fighterReplace();
 }
 
-void command183() {
+void commandChange() {
     newFormFree();
     actorClearFlags((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
     fighterReplaceLoad();
@@ -1534,7 +1544,7 @@ void programFrame(void) {
     halfMatrixSet(0, D_8007ED6C);
     halfMatrixSet(1, D_8007ED6C);
     switch (D_801CBA14) {
-    case 0x180:
+    case EFC_ERASE:
         D_801CBA18 += D_1F800010;
         D_801CBA00 = D_801CBA18 * D_801CBB90 / D_801CBA1C;
         halfHiddenSet(0, 1);
@@ -1550,7 +1560,7 @@ void programFrame(void) {
         sparkParts((Actor *)D_801CBB5C[0], 0);
         actorSetFlags((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
         break;
-    case 0x181:
+    case EFC_APPEAR:
         D_801CBA18 += D_1F800010;
         D_801CBA00 = D_801CBA18 * D_801CBB94 / D_801CBA1C;
         halfHiddenSet(0, 1);

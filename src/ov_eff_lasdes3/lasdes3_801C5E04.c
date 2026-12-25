@@ -1,5 +1,17 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8DFC, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_TARGET_CRASH = 0x100,           /* s lenge, s col_lenge, s takasa, c hahen, c random, s zengo, s sayuu */
+    EFC_NEGAPOSI = 0x101,
+    EFC_ENVMAP_FADEOUT = 0x102,
+    EFC_ENVMAP_FADEOUT_RESET = 0x103,
+    EFC_HIDE_ENVELOP = 0x104,           /* s envelop num */
+    EFC_SHOW_ENVELOP = 0x105,           /* s envelop num */
+    EFC_KIE1_LIFE = 0x106,              /* s life */
+};
+
 typedef struct {
     s16 h0, h2, h4, h6, h8, hA;
     BattleChar *wC;
@@ -157,31 +169,31 @@ s32 programMain(s32 msg, EffectMsg *a) {
     S632C *t, *t2;
 
     switch (msg) {
-    case 0x106:
+    case EFC_KIE1_LIFE:
         D_801C8DF0 = a->h[4];
         break;
-    case 0x105:
+    case EFC_SHOW_ENVELOP:
         actorClearMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
-    case 0x104:
+    case EFC_HIDE_ENVELOP:
         actorSetMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
-    case 0x101:
+    case EFC_NEGAPOSI:
         screenNegative(0x101, a);
         break;
-    case 0x102:
+    case EFC_ENVMAP_FADEOUT:
         t = taskAllocMust(4, paletteFadeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
         break;
-    case 0x103:
+    case EFC_ENVMAP_FADEOUT_RESET:
         r.x = 0;
         r.y = 0xEF;
         r.w = 0x100;
         r.h = 1;
         LoadImage(&r, D_801C8F3C);
         break;
-    case 0x100:
+    case EFC_TARGET_CRASH:
         o = lookupTarget(0);
         t2 = taskAllocMust(0x18, dissolveTask);
         t2->h0 = 0;

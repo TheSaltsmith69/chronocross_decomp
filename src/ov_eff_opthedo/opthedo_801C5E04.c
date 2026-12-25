@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C631C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_CASTER_MOTION = 0x100,     /* s motion_num */
+    EFC_TARGET_HAKIDASI = 0x101,   /* s target_speed */
+};
+
 typedef struct {
     u16 h0, h2;
     BattleChar *w4;
@@ -29,7 +36,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     Ev *t;
 
     switch (mode) {
-    case 0x101:
+    case EFC_TARGET_HAKIDASI:
         ac = lookupCaster(0);
         k = ac->actor;
         ac = lookupTarget(D_8006AEE8->h1A);
@@ -48,7 +55,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             m->rot.vz = k->rot.vz;
         }
         break;
-    case 0x100:
+    case EFC_CASTER_MOTION:
         {
         BattleChar *b = lookupCaster(a->h[5]);
 

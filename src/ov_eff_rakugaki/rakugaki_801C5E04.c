@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7B8C, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_RAKUGAKI = 0x180,   /* s DMY, s DMY */
+    EFC_PAINT = 0x181,      /* s DMY, s DMY */
+};
+
 typedef struct {
     s32 a[8];
 } M8;
@@ -83,8 +90,8 @@ extern u16 D_801C7E4C;
 extern u16 D_801C7E4E;
 extern s32 *D_801C7E50;
 
-void command180(EffectMsg *a0);
-void command181(EffectMsg *a0);
+void commandRakugaki(EffectMsg *a0);
+void commandPaint(EffectMsg *a0);
 void programStart(void);
 void tileCopy(s32 x, s32 y, u16 id);
 void programFrame(void);
@@ -99,8 +106,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
-/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
- * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RAKUGAKI/EFC_PAINT run the effects, others go to the
+ * default handler. Modes 0, EFC_RAKUGAKI, EFC_PAINT, 1 return `ret` unset (the original returns $s1). */
 s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
@@ -108,11 +115,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case 0:
         programStart();
         break;
-    case 0x180:
-        command180(arg1);
+    case EFC_RAKUGAKI:
+        commandRakugaki(arg1);
         break;
-    case 0x181:
-        command181(arg1);
+    case EFC_PAINT:
+        commandPaint(arg1);
         break;
     case 1:
         programFrame();
@@ -128,11 +135,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void command180(EffectMsg *a0) {
+void commandRakugaki(EffectMsg *a0) {
     s32 i;
     s32 a, b;
     u16 t;
-    D_801C7BE4 = 0x180;
+    D_801C7BE4 = EFC_RAKUGAKI;
     D_801C7BE8 = 0;
     D_801C7C30 = a0->h[2];
     for (i = 0xFF; i >= 0; i--) {
@@ -147,11 +154,11 @@ void command180(EffectMsg *a0) {
     }
 }
 
-void command181(EffectMsg *a0) {
+void commandPaint(EffectMsg *a0) {
     s32 v[4];
     BattleChar *p;
     Actor *q;
-    D_801C7BE4 = 0x181;
+    D_801C7BE4 = EFC_PAINT;
     D_801C7BE8 = 0;
     D_801C7C30 = a0->h[2];
     p = lookupTarget(0);
@@ -202,7 +209,7 @@ void programFrame(void) {
     actorUpdateMotion(D_801C7BF8);
     D_800A1258 = 0;
     switch (D_801C7BE4) {
-    case 0x181:
+    case EFC_PAINT:
         D_801C7BE8 += D_1F800010;
         D_801C7C0C = D_801C7C34 + (D_801C7C38 * D_801C7BE8 >> 12);
         actorSetFlags(D_801C7BF8, 0x40);
@@ -210,7 +217,7 @@ void programFrame(void) {
         actorClearFlags(D_801C7BF8, 0x40);
         actorSetFlags(D_801C7BF8, ACTOR_HIDDEN);
         break;
-    case 0x180:
+    case EFC_RAKUGAKI:
         D_801C7BE8 += D_1F800010;
         if (D_801C7C30 < D_801C7BE8) {
             D_801C7BE4 = 0;
@@ -240,7 +247,7 @@ void vertexColor(SVECTOR *arg0, CVECTOR *arg1)
     u8 __repair_frame[8];
   u8 var_a2;
   var_a2 = 0;
-  if (D_801C7BE4 == 0x181)
+  if (D_801C7BE4 == EFC_PAINT)
   {
     if ((arg0->vy) < D_801C7C0C)
     {

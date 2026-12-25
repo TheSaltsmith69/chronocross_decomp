@@ -1,5 +1,12 @@
 #include "effect.h"
 
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C69C8, see
+ * docs/effect_commands.md). */
+enum {
+    EFC_BG_PRD_READ = 0x100,   /* s file number */
+    EFC_BG_PRD_OPEN = 0x101,   /* s file number */
+};
+
 typedef struct {
     u32 w0, w4;
     u32 f0 : 6;
@@ -86,12 +93,12 @@ s32 programMain(s32 a, EffectMsg *b) {
     Ob *q;
 
     switch (a) {
-    case 0x100:
+    case EFC_BG_PRD_READ:
         fileSetDirectory(6);
         fileLoad(D_801C69B4[D_801C6A70++ % 9] + 0x12, D_801C6A48, 0);
         *(u8 *)&D_801C69AC = 1;
         break;
-    case 0x101:
+    case EFC_BG_PRD_OPEN:
         if (*(u8 *)&D_801C69AC == 0) {
             break;
         }

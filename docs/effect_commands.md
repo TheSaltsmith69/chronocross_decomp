@@ -228,3 +228,271 @@ code in the game (`PPATHLINE`, `EXTEND_CASTER`, `EXTEND_TARGET`, `VECTOL`, `SCAL
 
 **Target points** (0x803509b8, index order): 0=`NASHI`, 1=`CASTER_POINT`, 2=`TARGET_POINT`, 3=`ALL_CASTER_POINT`, 4=`ALL_TARGET_POINT`, 5=`ALL_ACTOR_POINT`, 6=`SYOUKAN_POINT`, 7=`WORLD_POINT(IMA-MUKOU)`, 8=`CASTER_POINT-1`, 9=`CASTER_POINT0`, 10=`CASTER_POINT1`, 11=`CASTER_POINT2`, 12=`TARGET_POINT-1`, 13=`TARGET_POINT0`, 14=`TARGET_POINT1`, 15=`TARGET_POINT2`, 16=`TARGET_POINT3`, 17=`TARGET_POINT4`, 18=`TARGET_POINT5`, 19=`TARGET_POINT6`, 20=`TARGET_POINT7`, 21=`TARGET_POINT8`, 22=`ALL_TARGET_JIMEN_POINT`, 23=`ALL_TARGET_TATI_POINT`, 24=`HESO`, 25=`CASTER_AREA_CENTER`, 26=`TARGET_AREA_CENTER`, 27=`ACTOR_POINT`
 
+## Commands of single effects (0x100 and up)
+
+Each effect program can have commands of its own. 86 of the 93 still carry the table for the
+effect editor: `programStart` gives it to `toolsAddCommands` (0x80029C68), which does nothing in
+the game. An entry is `{char *name; s32 size; s32 code; char *types; char *labels; char *defaults}`,
+the last has no name; labels are separated by line breaks. The program's `enum` has the names with
+`EFC_` in front (the editor's spelling, mistakes included), its handler functions are `command...`.
+The effects without a table: 11boru, 27earth, 2boll, jakotu, magtest, miki, yamanek0.
+
+Types: `s` short, `c` byte, `g` name of a particle generator, `h` name of a script, `v` camera script.
+
+The Japanese words, translated by us:
+
+| Word | Meaning |
+|---|---|
+| ana | hole |
+| bakyumu | vacuum (cleaner) |
+| deth | death |
+| enbos | emboss |
+| erase, disapper | disappear |
+| genera(te)r | particle generator |
+| go_hell | go to hell |
+| guruguru | round and round |
+| hahen | splinters |
+| hakidasi | spit out |
+| houbutu | parabola |
+| hyouji | show |
+| igai | all but |
+| jump | jump |
+| kaiten | turning (vec: speed, gra: acceleration) |
+| kamegesi | turtle erasing |
+| kid | the character Kid |
+| kie | vanishing |
+| kosuu | how many |
+| lenge | range |
+| luster | scan lines that wobble? ("raster") |
+| mikata | own side |
+| modoshi | put back |
+| negaposi | negative/positive (photo) |
+| over_rap | overlap (two pictures) |
+| petanko | flat as a pancake |
+| prd, ctd | the two kinds of files of an effect |
+| rakugaki | scribbling |
+| sayuu | left and right |
+| sinpuku | amplitude |
+| suspend | hang in the air |
+| syuuki | period |
+| takasa | height |
+| tubushi | crushing |
+| zengo | front and back |
+| zetuen | insulation, cutting off |
+| zurasi | offset |
+
+| Effect | Code | Name | Bytes | Types | Arguments |
+|---|---|---|---|---|---|
+| 14bar | 0x180 | WAVE ON | 16 | ssss | X, Y, Z, TIME |
+| 14bar | 0x181 | WAVE OFF | 8 |  |  |
+| 155slot | 0x100 | SLOT_ENABLE | 12 | s | slot-speed |
+| 155slot | 0x101 | SLOT_EXIT | 8 |  |  |
+| 19helf | 0x100 | TUBUSHI | 8 |  |  |
+| 19helf | 0x101 | MODOSHI | 8 |  |  |
+| 22torune | 0x100 | JUMP | 12 | generater | g |
+| 25upli | 0x180 | NEXT STEP | 8 |  |  |
+| 38super | 0x100 | TARGET_BAKYUMU | 16 | s | lenge |
+| 3mix | 0x100 | TARGET_GURUGURU | 28 | sssssssss | kaiten_vec, kaiten_gra, gravity, velocity, rot_x, rot_y, rot_z, motion_speed, kaiten_vec_zurasi |
+| 3mix | 0x101 | TARGET_GURUGURU-RETURN | 12 |  |  |
+| 3voice | 0x100 | CASTER_CHANGE | 16 | hs | scheduler, who? |
+| 41grav | 0x180 | PUSH | 12 | ss | VELOCITY, DMY |
+| 41grav | 0x181 | OHHH | 12 | ss | VELOCITY, DMY |
+| 41grav | 0x182 | DROP | 8 |  |  |
+| 41grav | 0x183 | DEAD | 8 |  |  |
+| 42hevi | 0x100 | ANA | 12 |  |  |
+| 42hevi | 0x101 | NEGAPOSI | 12 |  |  |
+| 42hevi | 0x102 | RELEASE | 8 |  |  |
+| 42hevi | 0x103 | PETANKO-RETURN | 12 |  |  |
+| 43acce | 0x180 | HOP | 12 | ss | V0, DMY |
+| 43acce | 0x181 | SLOWRY | 12 | ss | V0, HIGHT |
+| 43acce | 0x182 | DROP | 12 | ss | V0, DMY |
+| 43acce | 0x183 | DEAD | 8 |  |  |
+| 44get | 0x180 | UP | 12 | ss | velocity, dummy |
+| 44get | 0x181 | DEAD | 20 | ssssss | SX, SY, WIDTH, WaveShift, WidthVelocity, DMY |
+| 44get | 0x182 | SEQ | 8 |  |  |
+| 45infe | 0x180 | SET_POS | 12 | ss | POS, DMY |
+| 45infe | 0x181 | GO_HELL | 12 | ss | velocity, dmy |
+| 45infe | 0x182 | DEAD | 8 |  |  |
+| 46black | 0x180 | TARGET START | 16 | ssss | ROLL, WAIT, FRAME, DUMMY |
+| 46black | 0x181 | BG START | 16 | ssss | ROLL, WAIT, FRAME, DUMMY |
+| 46black | 0x182 | EF END | 8 |  |  |
+| bboy | 0x100 | RESET_TARGET_POS | 8 |  |  |
+| bgchng | 0x100 | BG_CTD_READ | 12 | s | file number |
+| bgchng | 0x101 | BG_PRD_READ | 12 | s | file number |
+| bgchng | 0x102 | BG_PRD_OPEN | 12 | s | file number |
+| bossde | 0x100 | TARGET_DISAPPER | 16 | ss | lenge, col_lenge |
+| bossde | 0x101 | NEGAPOSI | 12 |  |  |
+| canon | 0x100 | NEGAPOSI | 12 |  |  |
+| cook | 0x100 | BAKYUMU | 12 | s | houbutu |
+| cook | 0x101 | NEGAPOSI | 12 |  |  |
+| daimou_d | 0x180 | ERASE | 12 | ss | Y_VEL, RATE |
+| darkfeit | 0x100 | TARGET_CRASH | 16 | ssscc | lenge, col_lenge, takasa, hahen, random |
+| darkfeit | 0x101 | NEGAPOSI | 12 |  |  |
+| darkfeit | 0x102 | ENVMAP_FADEOUT | 8 |  |  |
+| darkfeit | 0x103 | ENVMAP_FADEOUT_RESET | 8 |  |  |
+| dorublue | 0x100 | TARGET_DISAPPER | 16 | ssscc | lenge, col_lenge, takasa, kosuu, random |
+| dorublue | 0x101 | NEGAPOSI | 12 |  |  |
+| dorured | 0x100 | TARGET_CRASH | 16 | ssscc | lenge, col_lenge, takasa, hahen, random |
+| dorured | 0x101 | NEGAPOSI | 12 |  |  |
+| drg_deth | 0x180 | DETH | 12 | ss | VELO, DMY |
+| drg_deth | 0x181 | FREE | 8 |  |  |
+| drg_deth | 0x182 | ERASE | 8 |  |  |
+| drg_deth | 0x183 | LINER | 16 | ssss | ELEM0, ELEM1, LENGTH, DUMMY |
+| enrou | 0x100 | ZETUEN_KILL_GENERATER | 12 | g | target |
+| etrap | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| etrap | 0x101 | ENVMAP | 8 |  |  |
+| fnoise | 0x180 | FREEZ | 12 | ss | DMY, DMY |
+| fnoise | 0x181 | P_EXPLODE | 12 | ss | VEL, GRAVI |
+| garadeth | 0x180 | ERASE | 8 |  |  |
+| garadeth | 0x181 | HMODE | 12 | ss | VEL, DMY |
+| garadeth | 0x182 | WMODE | 12 | ss | VEL, DMY |
+| ghost1 | 0x100 | NEGAPOSI | 12 |  |  |
+| ghost2 | 0x180 | APPEAR | 12 | ss | dummy, dummy |
+| godhand | 0x100 | WAVE | 20 | ssssss | SX, SY, WIDTH, WaveShift, WidthVelocity, DMY |
+| golem | 0x100 | PETANKO | 12 |  |  |
+| golem | 0x101 | PETANKO-RETURN | 12 |  |  |
+| hebi | 0x100 | ZETUEN_KILL_GENERATER | 12 | g | target |
+| hebi | 0x101 | RELOAD_ALL | 8 |  |  |
+| hensin | 0x180 | ERASE | 12 | ss | dummy, dummy |
+| hensin | 0x181 | APPEAR | 12 | ss | dummy, dummy |
+| hensin | 0x182 | FREE | 12 | ss | dummy, dummy |
+| hensin | 0x183 | CHANGE | 12 | ss | dummy, dummy |
+| hinsi | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| hinsi | 0x101 | ENVMAP | 8 |  |  |
+| hip | 0x100 | NEGAPOSI | 12 |  |  |
+| icerance | 0x100 | RESET_TARGET_POS | 8 |  |  |
+| jigoku | 0x100 | NEGAPOSI | 12 |  |  |
+| jitanda | 0x180 | RIPPLE | 12 | ss | DEPTH, WIDTH |
+| k_monk | 0x100 | MIME | 8 |  |  |
+| k_monk | 0x101 | SET_MOT | 12 | ss | mon_num, dummy |
+| k_monk | 0x102 | HIDE_ENV | 8 |  |  |
+| kamedes | 0x100 | KAMEGESI | 8 |  |  |
+| kamei | 0x100 | CTD_READ | 8 |  |  |
+| kamei | 0x101 | PRD_READ | 8 |  |  |
+| kamei | 0x102 | PRD_OPEN | 8 |  |  |
+| kamei | 0x103 | MON_READ | 8 |  |  |
+| kamei | 0x104 | MON_INIT | 8 |  |  |
+| ki_deth | 0x180 | DETH | 12 | ss | VELO, DMY |
+| ki_deth | 0x181 | FREE | 8 |  |  |
+| ki_deth | 0x182 | ERASE | 8 |  |  |
+| kroto | 0x100 | TARGET_CRASH | 16 | ssscc | lenge, col_lenge, takasa, hahen, random |
+| kroto | 0x101 | NEGAPOSI | 12 |  |  |
+| kuzira3 | 0x100 | TARGET_GURUGURU | 28 | ssssss | gravirty, velocity, end_scale, rot_x, rot_y, rot_z |
+| kuzira3 | 0x101 | TARGET_GURUGURU-RETURN | 12 |  |  |
+| lasbos | 0x100 | BG_CTD_READ | 12 | s | file number |
+| lasbos | 0x101 | BG_PRD_READ | 12 | s | file number |
+| lasbos | 0x102 | BG_PRD_OPEN | 12 | s | file number |
+| lasbos | 0x103 | RING_OPEN | 8 |  |  |
+| lasbos | 0x104 | RING_CLOSE_DEBUG | 8 |  |  |
+| lasbos | 0x105 | RING_CLOSE_HIDE | 8 |  |  |
+| lasbos | 0x106 | TARGET_GURUGURU | 28 | sssssssss | kaiten_vec, kaiten_gra, gravity, velocity, rot_x, rot_y, rot_z, motion_speed, kaiten_vec_zurasi |
+| lasbos | 0x107 | TARGET_GURUGURU-RETURN | 12 |  |  |
+| lasdes1 | 0x100 | NEGAPOSI | 12 |  |  |
+| lasdes1 | 0x101 | TARGET_LUSTER | 24 | sssss | syuuki_x, syuuki_y, syuuki_z, sinpuku, vtx_syuuki |
+| lasdes2 | 0x100 | TARGET_CRASH | 20 | sssccss | lenge, col_lenge, takasa, hahen, random, zengo, sayuu |
+| lasdes2 | 0x101 | MUSIC_LOAD | 8 |  |  |
+| lasdes2 | 0x102 | MUSIC_START | 8 |  |  |
+| lasdes2 | 0x103 | MUSIC_STOP | 12 | s | dummuy music |
+| lasdes2 | 0x104 | OVER_RAP | 24 | v | camera |
+| lasdes2 | 0x105 | OVER_OUT | 8 |  |  |
+| lasdes2 | 0x106 | OVER_OUT2 | 8 |  |  |
+| lasdes2 | 0x107 | HIDE_ENVELOP | 12 | s | envelop num |
+| lasdes2 | 0x108 | SHOW_ENVELOP | 12 | s | envelop num |
+| lasdes2 | 0x109 | ENVMAP_FADEOUT | 8 |  |  |
+| lasdes2 | 0x10A | ENVMAP_FADEOUT_RESET | 8 |  |  |
+| lasdes2 | 0x10B | BOSS_HYOUJI | 8 |  |  |
+| lasdes2 | 0x10C | EYE_CON | 12 | s | eye_number |
+| lasdes2 | 0x10D | OVER_FLASH_MASK | 16 | cccc | mode, r, g, b |
+| lasdes2 | 0x10E | FOG_KID | 8 |  |  |
+| lasdes2 | 0x10F | FOG_OFF_KID | 8 |  |  |
+| lasdes3 | 0x100 | TARGET_CRASH | 20 | sssccss | lenge, col_lenge, takasa, hahen, random, zengo, sayuu |
+| lasdes3 | 0x101 | NEGAPOSI | 12 |  |  |
+| lasdes3 | 0x102 | ENVMAP_FADEOUT | 8 |  |  |
+| lasdes3 | 0x103 | ENVMAP_FADEOUT_RESET | 8 |  |  |
+| lasdes3 | 0x104 | HIDE_ENVELOP | 12 | s | envelop num |
+| lasdes3 | 0x105 | SHOW_ENVELOP | 12 | s | envelop num |
+| lasdes3 | 0x106 | KIE1_LIFE | 12 | s | life |
+| lasdes4 | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| lasdes4 | 0x101 | ENVMAP | 8 |  |  |
+| malchera | 0x180 | LINE_CREATE | 16 | ssss | TASK_NO, LINE_NUM, PASTE_ELEM, DUMMY |
+| malchera | 0x181 | LINE_CONTROL | 20 | ssssss | TASK_NO, GRAVITY, LENGTH, MODE, PASTE_ELEM, FLAG |
+| mido2 | 0x100 | TARGET_GURUGURU | 28 | sssssss | kaiten_vec, kaiten_gra, gravity, velocity, rot_x, rot_y, rot_z |
+| mido2 | 0x101 | TARGET_GURUGURU-RETURN | 12 |  |  |
+| miyademo | 0x100 | BG_PRD_READ | 12 | s | file number |
+| miyademo | 0x101 | BG_PRD_OPEN | 12 | s | file number |
+| monfish | 0x180 | CREATE | 16 | ssss | TASKNO, LINENUM, PASTEELEM, DUMMY |
+| monfish | 0x181 | CTRL | 20 | ssssss | TASKNO, GRAVITY, LENGTH, MODE, PASTEELEM, FLAG |
+| mushi | 0x180 | ERASE | 8 |  |  |
+| mushi | 0x181 | HMODE | 12 | ss | VEL, DMY |
+| mushi | 0x182 | WMODE | 12 | ss | VEL, DMY |
+| muteki | 0x180 | FLARE | 24 | ssssssss | X POS, Y POS, X VELOCITY, Y VELOCITY, COLOR[R], COLOR[G], COLOR[B], DUMMY |
+| objcrash | 0x100 | TARGET_CRASH | 16 | ssss | lenge, col_lenge, takasa, hahen |
+| objcrash | 0x101 | NEGAPOSI | 12 |  |  |
+| octdeth | 0x180 | DETH | 12 | ss | VELOCITY, DMY |
+| octdeth | 0x181 | FREE | 8 |  |  |
+| octdeth | 0x182 | ERASE | 8 |  |  |
+| oomono2 | 0x180 | CREATE | 16 | ssss | TASKNO, LINENUM, PASTEELEM, DUMMY |
+| oomono2 | 0x181 | CTRL | 20 | ssssss | TASKNO, GRAVITY, LENGTH, MODE, PASTEELEM, FLAG |
+| opthedo | 0x100 | CASTER_MOTION | 16 | s | motion_num |
+| opthedo | 0x101 | TARGET_HAKIDASI | 20 | s | target_speed |
+| rakugaki | 0x180 | RAKUGAKI | 12 | ss | DMY, DMY |
+| rakugaki | 0x181 | PAINT | 12 | ss | DMY, DMY |
+| ripple | 0x180 | RIPPLE | 12 | ss | WIDTH, DEPTH |
+| ripple | 0x181 | RIPPLE OFF | 8 |  |  |
+| ripple | 0x182 | NEXT STEP | 8 |  |  |
+| saraman | 0x180 | POSITION | 12 | ss | xpos, zpos |
+| saraman | 0x181 | WAVE ON | 16 | ssss | X, Y, Z, TIME |
+| saraman | 0x182 | WAVE OFF | 8 |  |  |
+| saraman | 0x183 | MOTION READ | 8 |  |  |
+| saraman | 0x184 | SARAMAN HIDE | 8 |  |  |
+| seint | 0x100 | MIKATA_TARGET | 8 |  |  |
+| seint | 0x101 | TARGET_RESET | 8 |  |  |
+| sfin | 0x100 | TARGET_DISAPPER | 16 | ss | lenge, col_lenge |
+| sfin | 0x101 | NEGAPOSI | 12 |  |  |
+| shine | 0x100 | CASTER_COLOR | 16 | ccc | red, green, blue |
+| shine | 0x101 | CASTER_COLOR2 | 16 | ccc | red, green, blue |
+| shock | 0x100 | ZETUEN_KILL_GENERATER | 12 | g | target |
+| shock | 0x101 | CASTER_IGAI_OFF | 8 |  |  |
+| skadeth | 0x100 | TARGET_DISAPPER | 16 | ss | lenge, col_lenge |
+| skadeth | 0x101 | NEGAPOSI | 12 |  |  |
+| skadeth | 0x102 | TRANS_GENERATER | 16 | g | generater |
+| sky | 0x100 | NEGAPOSI | 12 |  |  |
+| sky | 0x101 | ENBOS | 16 | ccc | rgb |
+| soidash | 0x100 | CASTER_SHADOW_OFF | 8 |  |  |
+| soidash | 0x101 | CASTER_SHADOW_ON | 8 |  |  |
+| spark | 0x180 | LINE_CREATE | 16 | ssss | TASK_NO, LINE_NUM, PASTE_ELEM, DUMMY |
+| spark | 0x181 | LINE_CONTROL | 20 | ssssss | TASK_NO, GRAVITY, LENGTH, MODE, PASTE_ELEM, FLAG |
+| stdmag0 | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| stdmag0 | 0x101 | ENVMAP | 8 |  |  |
+| stdtech0 | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| stdtech0 | 0x101 | ENVMAP | 8 |  |  |
+| stdtech1 | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| stdtech1 | 0x101 | ENVMAP | 8 |  |  |
+| swordbox | 0x100 | BAKYUMU | 12 | s | houbutu |
+| swordbox | 0x101 | NEGAPOSI | 12 |  |  |
+| tekken | 0x100 | CRACK | 8 | ssss | dummy, dummy, dummy, dummy |
+| tfleaf | 0x100 | SUSPEND | 12 | ss | takasa, houbutu |
+| tgfrog | 0x100 | SUSPEND | 12 | ss | takasa, houbutu |
+| tgolem | 0x100 | SUSPEND | 12 | ss | takasa, houbutu |
+| theend | 0x180 | SET_POS | 16 | ssss | XPOS, YPOS, ZPOS, DUMMY |
+| theend | 0x181 | DESTRUCT | 16 | ssss | dmy, dmy, dmy, dmy |
+| theend | 0x182 | RETURN | 8 |  |  |
+| tumaru | 0x180 | FREE | 12 | ss | dummy, dummy |
+| tumaru | 0x181 | CHANGE | 12 | ss | dummy, dummy |
+| tunico | 0x100 | SUSPEND | 12 | ss | takasa, houbutu |
+| unico | 0x100 | LUSTER | 12 | ss | sin-x, sin-v |
+| unico | 0x101 | ENVMAP | 8 |  |  |
+| uzumaki | 0x100 | TARGET_GURUGURU | 28 | sssssssss | kaiten_vec, kaiten_gra, gravity, velocity, rot_x, rot_y, rot_z, motion_speed, kaiten_vec_zurasi |
+| uzumaki | 0x101 | TARGET_GURUGURU-RETURN | 12 |  |  |
+| wipeoff | 0x100 | CRACK | 8 | ssss | dummy, dummy, dummy, dummy |
+| xgiri | 0x100 | XLINE | 12 |  |  |
+| xgiri | 0x101 | NEGAPOSI | 12 |  |  |
+
+Oddities:
+
+- `42hevi` NEGAPOSI does nothing: its code (`screenNegativeWipe`, a negative that grows down from the
+  top) is still in the program, but nothing calls it.
+- `icerance` lists RESET_TARGET_POS, which its program does not handle.
+- `tekken` and `wipeoff` CRACK have labels for four arguments, but a size without arguments.
+- LUSTER and ENVMAP do nothing in all seven effects that have them (etrap, hinsi, lasdes4, stdmag0, stdtech0,
+  stdtech1, unico).
