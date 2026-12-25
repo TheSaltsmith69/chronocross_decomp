@@ -89,7 +89,7 @@ void func_801C5FC0(void) {
     BattleChar *q;
     s32 dt, n, r;
 
-    q = func_800309D0(0);
+    q = lookupTarget(0);
     m = q->actor;
     D_801C6A94 = q;
     actorClearFlags(m, ACTOR_HIDDEN);
@@ -153,7 +153,7 @@ void func_801C5FC0(void) {
 }
 
 void func_801C632C(void) {
-    BattleChar *p = func_800309D0(0);
+    BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     s32 t;
     D_801C6A94 = p;

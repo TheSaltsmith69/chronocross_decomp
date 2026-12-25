@@ -12,7 +12,7 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
 
     switch (k) {
     case 0x100: {
-        Actor *m = func_800309D0(0)->actor;
+        Actor *m = lookupTarget(0)->actor;
 
         actorSetMeshFlags(m, 2, 1);
         actorSetMeshFlags(m, 3, 1);
@@ -26,14 +26,14 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
         break;
     }
     case 0x101: {
-        Actor *m = func_800309D0(0)->actor;
+        Actor *m = lookupTarget(0)->actor;
 
         actorStartMotion(m, e->h[4], e->h[2]);
         m->loop = 1;
         break;
     }
     case 0x102: {
-        Actor *m = func_800309D0(0)->actor;
+        Actor *m = lookupTarget(0)->actor;
 
         actorSetMeshFlags(m, 2, 1);
         actorSetMeshFlags(m, 3, 1);
@@ -67,7 +67,7 @@ void func_801C602C(void) {
     func_80029C68(D_801C6104);
     func_8002E5B8();
     i = 0;
-    while ((D_801C6178 = func_8003099C(i)) != 0) {
+    while ((D_801C6178 = lookupCaster(i)) != 0) {
         i++;
         D_801C6178->hC = 0x80;
         scriptStart(D_801C6178->actor, 0x80, D_801C6178->b1A);

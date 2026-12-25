@@ -61,7 +61,7 @@ void func_801C5F10(EffectMsg *a0) {
     Actor *q;
     s32 u;
     D_801C6688 = a0->h[4];
-    p = func_800309D0(0);
+    p = lookupTarget(0);
     q = p->actor;
     D_801C6684 = p;
     actorStartMotion(q, 7, 0x1E);
@@ -79,7 +79,7 @@ void func_801C5FB0(EffectMsg *a0) {
     Actor *q;
     D_801C6678 = 0x181;
     D_801C6688 = -a0->h[4];
-    p = func_800309D0(0);
+    p = lookupTarget(0);
     q = p->actor;
     D_801C6684 = p;
     q->pos.vy = 0xFC471000;
@@ -93,7 +93,7 @@ void func_801C6010(EffectMsg *arg0) {
 
 void func_801C6030() {
     Resource *i = 0;
-    BattleChar *p = func_800309D0((s32)i);
+    BattleChar *p = lookupTarget((s32)i);
     Actor *q = p->actor;
     void *r;
     D_801C6684 = p;
@@ -112,26 +112,26 @@ void func_801C60BC(void) {
 }
 
 void func_801C60F4(Particle *a0) {
-    D_801C6684 = func_800309D0(0);
+    D_801C6684 = lookupTarget(0);
     a0->y -= (D_801C6688 * D_1F800010) << 16;
     func_80043B30(a0);
 }
 
 void func_801C6158(void) {
     SVECTOR v;
-    BattleChar *p = func_800309D0(0);
+    BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     D_801C6684 = p;
     v.vx = q->pos.vx >> 12;
     v.vy = q->pos.vy >> 12;
     v.vz = q->pos.vz >> 12;
-    func_8003B490(func_80041F0C(0xA, 0x2D7A616B), &v);
-    func_8003B490(func_80041F0C(0xA, 0x2D313061), &v);
-    func_8003B490(func_80041F0C(0xA, 0x2D6D696A), &v);
+    genSetPos(func_80041F0C(0xA, 0x2D7A616B), &v);
+    genSetPos(func_80041F0C(0xA, 0x2D313061), &v);
+    genSetPos(func_80041F0C(0xA, 0x2D6D696A), &v);
     v.vy = -0x37F;
-    func_8003B490(func_80041F0C(0xA, 0x2D316E72), &v);
+    genSetPos(func_80041F0C(0xA, 0x2D316E72), &v);
     v.vy = -0x5BF;
-    func_8003B490(func_80041F0C(0xA, 0x2D306E72), &v);
+    genSetPos(func_80041F0C(0xA, 0x2D306E72), &v);
 }
 
 void func_801C6244(void) {
@@ -141,27 +141,27 @@ void func_801C6244(void) {
     e = 0;
     while ((e = func_8004208C(e, 0xA, 0x2D3333)) != 0) {
         t = 0;
-        while ((t = func_8003BD34(t, e)) != 0) {
+        while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                func_8003B134(t, func_801C60F4);
+                taskSetFunc(t, func_801C60F4);
             }
         }
     }
     e = 0;
     while ((e = func_8004208C(e, 0xA, 0x2D3535)) != 0) {
         t = 0;
-        while ((t = func_8003BD34(t, e)) != 0) {
+        while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                func_8003B134(t, func_801C60F4);
+                taskSetFunc(t, func_801C60F4);
             }
         }
     }
     e = 0;
     while ((e = func_8004208C(e, 0xA, 0x2D3939)) != 0) {
         t = 0;
-        while ((t = func_8003BD34(t, e)) != 0) {
+        while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                func_8003B134(t, func_801C60F4);
+                taskSetFunc(t, func_801C60F4);
             }
         }
     }
@@ -170,7 +170,7 @@ void func_801C6244(void) {
 void func_801C63C8(void) {
     Actor *k;
 
-    D_801C6684 = func_800309D0(0);
+    D_801C6684 = lookupTarget(0);
     k = D_801C6684->actor;
     switch (D_801C6678) {
     case 0x180:
@@ -197,9 +197,9 @@ void func_801C63C8(void) {
         break;
     }
     if (D_8006B3F4 != 0) {
-        func_8002FE30(D_801C65E0, D_801C6688);
-        func_8002FE30(D_801C65E0, k->pos.vy >> 12);
-        func_8002FE30(D_801C65E4, k->pos.vx >> 12, k->pos.vy >> 12, k->pos.vz >> 12);
+        dbgPrintf(D_801C65E0, D_801C6688);
+        dbgPrintf(D_801C65E0, k->pos.vy >> 12);
+        dbgPrintf(D_801C65E4, k->pos.vx >> 12, k->pos.vy >> 12, k->pos.vz >> 12);
     }
 }
 
@@ -207,7 +207,7 @@ void func_801C656C(void) {
     Actor *temp_a1;
     BattleChar *temp_v0;
 
-    temp_v0 = func_800309D0(0);
+    temp_v0 = lookupTarget(0);
     temp_a1 = temp_v0->actor;
     D_801C6684 = temp_v0;
     temp_a1->pos.vy = 0;

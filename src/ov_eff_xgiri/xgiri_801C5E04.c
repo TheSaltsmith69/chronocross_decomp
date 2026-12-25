@@ -52,8 +52,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     case 0x100:
         e = func_80041F0C(0xA, 0x306E6573);
         if (e != 0) {
-            func_8003B2B0(func_80041F6C(e));
-            func_8003B2B0(func_80041F6C(e));
+            genMakeParticle(func_80041F6C(e));
+            genMakeParticle(func_80041F6C(e));
         }
         break;
     case 0:
@@ -77,7 +77,7 @@ void func_801C5EFC(Particle *a0) {
     VECTOR v, w;
     S5EFC *q;
     s32 d;
-    if (func_8003099C(a0->h7A) != 0) {
+    if (lookupCaster(a0->h7A) != 0) {
         v.vx = (q->v.vx >> 12) - (a0->x >> 16);
         v.vy = (q->v.vy >> 12) - (a0->y >> 16);
         v.vz = (q->v.vz >> 12) - (a0->z >> 16);
@@ -99,7 +99,7 @@ void func_801C5FB0(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;
@@ -112,7 +112,7 @@ void func_801C6040(void) {
 
 void func_801C6048(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C6084) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C6084) = arg1->u[2];
 }
 
 void func_801C6084(s16 *a0) {
@@ -128,7 +128,7 @@ void func_801C6084(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {

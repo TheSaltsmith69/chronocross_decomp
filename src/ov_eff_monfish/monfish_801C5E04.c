@@ -105,7 +105,7 @@ void func_801C5ECC(EffectMsg *eff) {
 
     slot = eff->h[4];
     D_801CC97C[slot] = eff->h[5];
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     cam = p->actor;
     D_801C79E8 = p;
     actorBoneMatrices(cam);
@@ -149,7 +149,7 @@ do {
     D_801C7A0C = 0;
     D_801C7A10 = *(s16 *)&a->u[2];
     if (a->h[7] == 1) {
-        D_801C79E8 = func_800309D0(0);
+        D_801C79E8 = lookupTarget(0);
         actorGetPointPos(D_801C79E8->actor, 0x10, &v);
         s = D_801C7A1C[0].trail[0].p;
         D_801CC9DC.vx = v.vx - s.vx;
@@ -158,7 +158,7 @@ do {
         D_801CC9DC.vx /= D_801C7A10;
         D_801CC9DC.vy /= D_801C7A10;
         D_801CC9DC.vz /= D_801C7A10;
-        D_801C79E8 = func_8003099C(0);
+        D_801C79E8 = lookupCaster(0);
         actorGetPointPos(D_801C79E8->actor, a->h[8], &w);
         d.vx = v.vx - w.vx;
         d.vy = v.vy - w.vy;
@@ -171,11 +171,11 @@ void func_801C62AC(void) {
     s32 i;
     BattleChar *p, *q;
     D_801C7984 = 0;
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     D_801C79E8 = p;
     D_801C79BC = p->actor;
     i = 0;
-    while ((D_801C79E8 = func_800309D0(i)) != 0) {
+    while ((D_801C79E8 = lookupTarget(i)) != 0) {
         D_801C79CC[i] = (s32)D_801C79E8->actor;
         i++;
     }
@@ -185,7 +185,7 @@ void func_801C62AC(void) {
     }
     func_80029C68(D_801C793C);
     func_8002E5B8();
-    q = func_8003099C(0);
+    q = lookupCaster(0);
     D_801C79E8 = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);
@@ -424,7 +424,7 @@ void func_801C6E80(Node *e, s32 a, s32 g, SVECTOR *t) {
         e[0].p.vx += D_801CC9DC.vx * D_1F800010;
         e[0].p.vz += D_801CC9DC.vz * D_1F800010;
     } else {
-        q = func_800309D0(0);
+        q = lookupTarget(0);
         w = q->actor;
         D_801C79E8 = q;
         actorGetPointPos(w, 0x10, &v);

@@ -79,7 +79,7 @@ void func_801C5EB0(void) {
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((ac = func_8003099C(i)) != 0) {
+        while ((ac = lookupCaster(i)) != 0) {
             ac->hC = 0x80;
             scriptStart(ac->actor, 0x80, ac->b1A);
             i++;
@@ -98,7 +98,7 @@ void func_801C5FC8(void) {
 
 void func_801C6008(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C6044) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C6044) = arg1->u[2];
 }
 
 void func_801C6044(s16 *a0) {
@@ -114,7 +114,7 @@ void func_801C6044(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {

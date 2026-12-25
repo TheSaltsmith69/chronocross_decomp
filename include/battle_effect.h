@@ -1,7 +1,7 @@
 /* Battle effect script command codes and particle generator codes.
  * Names from the developers' effect editor (Radical Dreamers Edition debug.prg);
  * see docs/effect_commands.md. Interpreters: func_8002CEB4 (commands)
- * and func_800342B0 (particles), main EXE. */
+ * and particleMake (particles), main EXE. */
 #ifndef BATTLE_EFFECT_H
 #define BATTLE_EFFECT_H
 
@@ -169,7 +169,7 @@ enum ParticleCode {
     PTC_SCALE_GRA = 67,   /* disabled in the editor */
     PTC_ROT_GRA = 68,   /* disabled in the editor */
     PTC_BORN_SYNC = 69,
-    /* The editor's list has PTC_BORN_SYNC twice; these are the numbers that func_800342B0 knows. */
+    /* The editor's list has PTC_BORN_SYNC twice; these are the numbers that particleMake knows. */
     PTC_SOUTAI_ROT3 = 70,
     PTC_SCALE_FIT = 71,   /* does nothing */
     PTC_EXTEND_DRAW = 72,

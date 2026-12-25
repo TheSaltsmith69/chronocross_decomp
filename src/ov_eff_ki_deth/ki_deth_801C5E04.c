@@ -136,7 +136,7 @@ void func_801C5EF8(EffectMsg *arg0) {
     D_801C7BF8 = 0x180;
     D_801C7BFC = 0;
     D_801C7C00 = t;
-    h = func_8003099C(0);
+    h = lookupCaster(0);
     obj = h->actor;
     D_801C7C14 = h;
     obj->loop = 0;
@@ -190,7 +190,7 @@ void func_801C60F0(EffectMsg *a) {
     D_801C7E30 = -0x5DC;
     D_801C7C00 = t;
     D_801C7E38 = n;
-    D_801C7C14 = func_800309D0(0);
+    D_801C7C14 = lookupTarget(0);
     c = D_801C7C14->actor->clut;
     r.w = 0x100;
     r.h = 1;
@@ -215,7 +215,7 @@ void func_801C60F0(EffectMsg *a) {
 }
 
 void func_801C622C(void) {
-    BattleChar *p = func_8003099C(0);
+    BattleChar *p = lookupCaster(0);
     Actor *q = p->actor;
     D_801C7C14 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
@@ -232,7 +232,7 @@ void func_801C627C(void) {
         r = func_80041F0C(0xA, ((i + '0') << 24) + 0x6B6968);
         if (r != 0) {
             p = 0;
-            while ((p = (VECTOR *)func_8003BD34((Particle *)p, r)) != 0) {
+            while ((p = (VECTOR *)genNextParticle((Particle *)p, r)) != 0) {
                 D_801C7E40[i].vx = p->vx >> 16;
                 D_801C7E40[i].vy = p->vy >> 16;
                 D_801C7E40[i].vz = p->vz >> 16;
@@ -254,7 +254,7 @@ void func_801C633C(void) {
     s32 v;
 
     D_801C7BF4 += D_1F800010;
-    D_801C7C14 = func_8003099C(0);
+    D_801C7C14 = lookupCaster(0);
     m = D_801C7C14->actor;
     func_801C627C();
     switch (D_801C7BF8) {
@@ -324,7 +324,7 @@ void func_801C6640(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
     D_801C7C14 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);

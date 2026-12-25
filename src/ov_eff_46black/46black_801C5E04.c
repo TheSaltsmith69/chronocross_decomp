@@ -122,7 +122,6 @@ typedef struct {
     u16 uv3, pad3;
 } Pk6;
 
-extern u8 D_80039038[];
 extern u8 D_8006B30C;
 extern s32 D_800A1204;
 extern s32 D_800A1258;
@@ -214,8 +213,8 @@ void func_801C5EF8(EffectMsg *a) {
     D_801C8E50 = a->h[5];
     D_801C8E54 = a->h[6];
     i = 0;
-    while ((D_801C8E9C = func_800309D0(i)) != 0) {
-        BattleChar *p = func_800309D0(i);
+    while ((D_801C8E9C = lookupTarget(i)) != 0) {
+        BattleChar *p = lookupTarget(i);
         Actor *m = p->actor;
 
         i++;
@@ -241,29 +240,29 @@ void func_801C5FD4() {
     D_801C8E3C = 0;
     D_801C8E40 = 0;
     while ((e = func_8004208C(e, 0xA, 0x7261656E)) != 0) {
-        o = func_8003BD34(0, e);
+        o = genNextParticle(0, e);
         if (o != 0 && (o->res->flags & 0x3F) == 0xE) {
-            func_8003B12C(o, D_80039038);
+            taskSetDraw(o, particleDrawModel);
         }
     }
     while ((e = func_8004208C(e, 0xA, 0x726166)) != 0) {
         q = 0;
-        while ((q = func_8003BD34(q, e)) != 0) {
+        while ((q = genNextParticle(q, e)) != 0) {
             if ((q->res->flags & 0x3F) == 0xE) {
-                func_8003B12C(q, D_80039038);
+                taskSetDraw(q, particleDrawModel);
             }
         }
     }
 }
 
 /* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
- * +0x88, 0 = opaque) and position, then submit it. Skipped while func_80037E68 is busy. */
+ * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
 void func_801C6100(u8 *arg0) {
     u8 *obj;
     u8 busy;
     Md *spr;
 
-    busy = func_80037E68((Particle *)arg0);
+    busy = particleSetGte((Particle *)arg0);
     obj = arg0;
     spr = func_80041F6C((Resource *)*(s32 *)(obj + 0x1C));
     if (busy == 0) {
@@ -295,23 +294,23 @@ void func_801C61D0(void) {
     }
     while ((e = func_8004208C(e, 0xA, 0x7261656E)) != 0) {
         t = 0;
-        while ((t = func_8003BD34(t, e)) != 0) {
+        while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                func_8003B12C(t, func_801C6100);
+                taskSetDraw(t, func_801C6100);
             }
         }
     }
     while ((e = func_8004208C(e, 0xA, 0x726166)) != 0) {
         t = 0;
-        while ((t = func_8003BD34(t, e)) != 0) {
+        while ((t = genNextParticle(t, e)) != 0) {
             if ((t->res->flags & 0x3F) == 0xE) {
-                func_8003B12C(t, func_801C6100);
+                taskSetDraw(t, func_801C6100);
             }
         }
     }
     i = 0;
-    while ((D_801C8E9C = func_800309D0(i)) != 0) {
-        D_801C8E9C = func_800309D0(i);
+    while ((D_801C8E9C = lookupTarget(i)) != 0) {
+        D_801C8E9C = lookupTarget(i);
         actorSetFlags(D_801C8E9C->actor, ACTOR_HIDDEN);
         i++;
     }
@@ -335,11 +334,11 @@ void func_801C6370(void) {
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     func_801C722C(D_801C8EA4, (s32)D_8007EE0C + 0x640);
-    D_801C8E9C = func_800309D0(0);
+    D_801C8E9C = lookupTarget(0);
     if (D_801C8E9C->h18 & 0x8000) {
         i = 0;
         for (;;) {
-            o = (s32)func_800309D0(i);
+            o = (s32)lookupTarget(i);
             D_801C8E9C = (BattleChar *)o;
             if (o == 0) {
                 break;
@@ -357,7 +356,7 @@ void func_801C6370(void) {
     } else {
         i = 0;
         for (;;) {
-            o = (s32)func_80030934(i);
+            o = (s32)lookupChar(i);
             D_801C8E9C = (BattleChar *)o;
             if (o == 0) {
                 break;
@@ -376,7 +375,7 @@ void func_801C6370(void) {
         }
     }
     if (D_8006B3F4 != 0) {
-        func_8002FE30(D_801C8DA4, D_801C8E38);
+        dbgPrintf(D_801C8DA4, D_801C8E38);
     }
 }
 
@@ -384,7 +383,7 @@ void func_801C65B8(void) {
     s32 i = 0;
     S65B8 *p;
     D_801C8EA4->h12 = 0;
-    while ((p = (S65B8 *)(D_801C8E9C = func_80030934(i))) != 0) {
+    while ((p = (S65B8 *)(D_801C8E9C = lookupChar(i))) != 0) {
         if (p->b == 0) {
             actorClearFlags(p->x0, ACTOR_HIDDEN);
         }

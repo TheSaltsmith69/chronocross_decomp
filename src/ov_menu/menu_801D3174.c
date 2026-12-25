@@ -224,8 +224,8 @@ void menuLoop(void) {
         func_8003CC2C(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
-        func_800307F8(D_801F405C->ot + 2);
-        func_80032FAC(&m);
+        dbgSetOt(D_801F405C->ot + 2);
+        cameraUse(&m);
         func_8003E444();
         if (D_801F3198 == 0) {
             PAD.held = 0;
@@ -312,7 +312,7 @@ void menuLoop(void) {
         if (D_801F3190 == 0 || D_801F3194 < 0x1C) {
             menuPortraitsLoaded();
         }
-        func_80030680();
+        dbgTextReset();
         if (mode != 1 || D_801F3190 != 0) {
             VSync(0);
             DrawSync(0);
@@ -523,8 +523,8 @@ void startScreen(void) {
         func_8003CC2C(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
-        func_800307F8(D_801F405C->ot + 2);
-        func_80032FAC(&m);
+        dbgSetOt(D_801F405C->ot + 2);
+        cameraUse(&m);
         func_8003E444();
         if (D_801F3198 == 0) {
             PAD.held = 0;
@@ -688,7 +688,7 @@ void startScreen(void) {
                 del--;
             }
         }
-        func_80030680();
+        dbgTextReset();
         n++;
         DrawSync(0);
         VSync(0);
@@ -743,8 +743,8 @@ void menuSavePoint(void) {
         func_8003CC2C(i);
         D_8007EE0C = D_801F405C->ot;
         D_8007EDFC = D_801F405C->ot;
-        func_800307F8(D_801F405C->ot + 2);
-        func_80032FAC(&m);
+        dbgSetOt(D_801F405C->ot + 2);
+        cameraUse(&m);
         func_8003E444();
         if (D_801F3198 == 0) {
             PAD.held = 0;
@@ -756,7 +756,7 @@ void menuSavePoint(void) {
         if (cardPage(i) != 0) {
             break;
         }
-        func_80030680();
+        dbgTextReset();
         n++;
         DrawSync(0);
         VSync(0);
@@ -3486,7 +3486,7 @@ void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-/* The character of this page, for func_80030904. */
+/* The character of this page, for setCasterFinder. */
 BattleChar *statusCharacter(void) {
     return &D_801F42C8;
 }
@@ -3514,10 +3514,10 @@ void statusBeginLoad(void) {
 
 /* Remove the effects of the four states ("d01", "d02", "kaze", "yake"). */
 void statusRemoveEffects(void) {
-    func_8003B610(func_80041F0C(0xA, 0x313064)); /* "d01" */
-    func_8003B610(func_80041F0C(0xA, 0x323064)); /* "d02" */
-    func_8003B610(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
-    func_8003B610(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
+    genStop(func_80041F0C(0xA, 0x313064)); /* "d01" */
+    genStop(func_80041F0C(0xA, 0x323064)); /* "d02" */
+    genStop(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
+    genStop(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
 }
 
 /* Status page: set up the model with its weapons, the light, and the text about the character. */
@@ -3547,7 +3547,7 @@ void statusPageInit(void) {
     end += (s32)D_801F4290;
     mdl += (s32)D_801F4290;
     tim += (s32)D_801F4290;
-    func_8003332C((void *)(D_801F4290[6] + (s32)D_801F4290), 1, 0x240, 0, 1, 0, 0x1C3);
+    imagesLoad((void *)(D_801F4290[6] + (s32)D_801F4290), 1, 0x240, 0, 1, 0, 0x1C3);
     D_801F328C = strtoul(end, &D_801F4100.end, 0);
     {
         RECT r = { 0x240, 0, 0x40, 0x100 };
@@ -3560,7 +3560,7 @@ void statusPageInit(void) {
         MoveImage2(&r, clut[2] + 0x280, clut[3]);
     }
     func_8003D370(D_801F4290, 0xA000);
-    func_8003B13C(0x700, 0);
+    taskMemoryMake(0x700, 0);
     size = func_80044924(0xC1);
     func_8003DB78("ELEM RESOURCE");
     D_801F42C0 = func_8003D8F4(size, 0, 6);
@@ -3658,16 +3658,16 @@ void statusPageInit(void) {
     func_8003F884(&D_801F42C8, 0x30);
     D_801F42C8.actor = D_801F4298;
     D_801F42C8.w14 &= ~0x80;
-    func_80030904((BattleCharFunc)statusCharacter);
+    setCasterFinder((BattleCharFunc)statusCharacter);
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 1)) {
-        func_8003B610(func_80041F0C(0xA, 0x313064)); /* "d01" */
-        func_8003B610(func_80041F0C(0xA, 0x323064)); /* "d02" */
+        genStop(func_80041F0C(0xA, 0x313064)); /* "d01" */
+        genStop(func_80041F0C(0xA, 0x323064)); /* "d02" */
     }
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 0x20)) {
-        func_8003B610(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
+        genStop(func_80041F0C(0xA, 0x657A616B)); /* "kaze" */
     }
     if (!(D_8006EBC8.chars[D_8006EBC8.b2DE4[D_801F4100.w14]].wB0 & 8)) {
-        func_8003B610(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
+        genStop(func_80041F0C(0xA, 0x656B6179)); /* "yake" */
     }
     actorCountFaces(D_801F4298, &sa);
     modelCountFaces(D_801F4298->held[0].model, &sb);
@@ -3910,14 +3910,14 @@ s32 statusPage(s32 arg) {
     }
     if (D_801F3298 == 1 && D_801F4100.delay == 0) {
         menuPlaySound(6);
-        func_80030904(D_801F42F8);
+        setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
         func_8003D504(D_801F4290);
         func_8003D504(D_801F42B8);
         func_80041C0C(D_801F42C0);
         func_8003D504(D_801F42C0);
-        func_8003B2E8();
+        taskMemoryFree();
         menuFirstMemberBack(0);
         menuPortraitsLoad();
         D_801F3190 = 1;
@@ -3929,14 +3929,14 @@ s32 statusPage(s32 arg) {
     }
     if (D_801F3298 == 2 && D_801F4100.delay == 0) {
         menuPlaySound(1);
-        func_80030904(D_801F42F8);
+        setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
         func_8003D504(D_801F4290);
         func_8003D504(D_801F42B8);
         func_80041C0C(D_801F42C0);
         func_8003D504(D_801F42C0);
-        func_8003B2E8();
+        taskMemoryFree();
         ResetGraph(1);
         func_8003CCB0();
         func_8003CB78(0x4650, 1);
@@ -3953,14 +3953,14 @@ s32 statusPage(s32 arg) {
     }
     if (D_801F3298 == 3 && D_801F4100.delay == 0) {
         menuPlaySound(1);
-        func_80030904(D_801F42F8);
+        setCasterFinder(D_801F42F8);
         actorFreeWeapons(D_801F4298);
         actorFree(D_801F4298);
         func_8003D504(D_801F4290);
         func_8003D504(D_801F42B8);
         func_80041C0C(D_801F42C0);
         func_8003D504(D_801F42C0);
-        func_8003B2E8();
+        taskMemoryFree();
         ResetGraph(1);
         func_8003CCB0();
         func_8003CB78(0x4650, 1);

@@ -58,7 +58,7 @@ void func_801C5EB4(EffectMsg *e) {
     D_801C68A8 = e->h[2];
     D_801C6ACC = e->h[4];
     D_801C6AD4 = e->h[5];
-    D_801C68B4 = func_8003099C(0);
+    D_801C68B4 = lookupCaster(0);
     c = D_801C68B4->actor->clut;
     r.x = (c & 0x3F) << 4;
     r.y = c >> 6;
@@ -85,7 +85,7 @@ void func_801C5EB4(EffectMsg *e) {
 }
 
 void func_801C5FE8(void) {
-    BattleChar *p = func_8003099C(0);
+    BattleChar *p = lookupCaster(0);
     Actor *q = p->actor;
     D_801C68B4 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
@@ -99,7 +99,7 @@ void func_801C6030(void) {
     s32 unused[2];
 
     D_801C689C += D_1F800010;
-    D_801C68B4 = func_8003099C(0);
+    D_801C68B4 = lookupCaster(0);
     k = D_801C68B4->actor;
     if (D_801C68A0 == 0x180) {
         D_801C68A4 += D_1F800010;
@@ -136,7 +136,7 @@ void func_801C61B0(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
     D_801C68B4 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);

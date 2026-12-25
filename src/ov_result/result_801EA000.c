@@ -34,9 +34,9 @@ double func_80018694(double);                 /* sqrt */
 double func_800188B4(double, double);
 void func_8001B13C(void);
 void func_8002BC2C(void *);
-void func_800308A4(void);
-void func_8003B13C(s32, s32);
-void func_8003B2E8(void);
+void clearFinders(void);
+void taskMemoryMake(s32, s32);
+void taskMemoryFree(void);
 void func_8003DB84(void *);
 void func_8003FA64(void);
 
@@ -584,12 +584,12 @@ void resultFrameBegin(void) {
     ClearOTagR(D_80086FB4->ot2, 8);
     D_801F299C = D_801F299C == 0;
     func_8003CC2C(D_801F299C);
-    func_80032FAC(D_8006EB78);
+    cameraUse(D_8006EB78);
     D_8007EE0C = D_80086FB4->ot;
     D_8007EDFC = D_80086FB4->ot;
-    func_800307F8(&D_80086FB4->ot[2]);
+    dbgSetOt(&D_80086FB4->ot[2]);
     D_8007EDFC = D_80086FB4->ot2;
-    func_800307F8(&D_80086FB4->ot2[2]);
+    dbgSetOt(&D_80086FB4->ot2[2]);
     func_8003E444();
     resultReadButtons(0);
 }
@@ -766,7 +766,7 @@ s32 resultKeepBattle(void) {
     func_8003D504(D_800DDEE8);
     func_8003D504((void *)D_8006EBB8);
     freeVertexBuffer();
-    func_8003B2E8();
+    taskMemoryFree();
     func_8003CCB0();
 }
 
@@ -809,7 +809,7 @@ void resultLeaveBattle(void) {
         if (func_80044DD4() == 0) {
             for (i = 0; i < 3; i++) {
                 if ((D_8006EB5D & 3) == 0) {
-                    func_80033588(h[i], 0x100, i + 0xED, 0x1C0 + i * 0x10, 0x100);
+                    timLoadAt(h[i], 0x100, i + 0xED, 0x1C0 + i * 0x10, 0x100);
                 }
             }
             r = 0;
@@ -828,7 +828,7 @@ void resultLeaveBattle(void) {
         frameEnd();
     }
     actorTaskEndAll();
-    func_800308A4();
+    clearFinders();
     FRAME();
     frameEnd();
     DrawSync(0);
@@ -851,7 +851,7 @@ void resultLoadTables(void) {
         func_8003DB84(D_80042AE0 + n);
     }
     func_8003CB78(0x9C40, 0);
-    func_8003B13C(0x100, 0);
+    taskMemoryMake(0x100, 0);
     func_8004582C(8);
     n = func_80044924(9) + 3;
     n &= ~3;
@@ -866,19 +866,19 @@ void resultLoadTables(void) {
         func_80042214(D_8006EB18);
         resultArchiveToPointers((u32 *)D_8006EB08);
         func_8003DB78("pg data");
-        D_801F5030 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[5], 0);
+        D_801F5030 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[5], 0);
         func_8003DB78("exit mes");
-        D_801F502C = (void *)func_80033974((void *)((u32 *)D_8006EB08)[4], 0);
+        D_801F502C = (void *)unpackNew((void *)((u32 *)D_8006EB08)[4], 0);
         func_8003DB78("grow data");
-        D_801F5020 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[1], 0);
+        D_801F5020 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[1], 0);
         func_8003DB78("elm mask");
-        D_801F5024 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[2], 0);
+        D_801F5024 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[2], 0);
         func_8003DB78("ditem data");
-        D_801F5028 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[3], 0);
+        D_801F5028 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[3], 0);
         func_8003DB78("item data");
-        D_801F5034 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[6], 0);
+        D_801F5034 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[6], 0);
         func_8003DB78("lv99 data");
-        D_801F5038 = (void *)func_80033974((void *)((u32 *)D_8006EB08)[7], 0);
+        D_801F5038 = (void *)unpackNew((void *)((u32 *)D_8006EB08)[7], 0);
         func_8003D504((void *)D_8006EB08);
         resultMakeTexts();
     }
@@ -2709,7 +2709,7 @@ s32 resultSave(void) {
     DrawSync(0);
     VSync(0);
     func_8003CCB0();
-    func_8003B2E8();
+    taskMemoryFree();
     if ((D_8006EB5D & 3) == 0) {
         func_8003D504(D_801F5030);
         func_8003D504(D_801F502C);

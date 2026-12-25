@@ -1250,10 +1250,10 @@ void func_801CA998(Spark *sp) {
 
     if (D_801CB594 != 0) {
         if (--sp->t < 0) {
-            func_80033F20(sp);
+            taskFree(sp);
         }
     } else if (++sp->t >= sp->tmax) {
-        func_80033F20(sp);
+        taskFree(sp);
     }
     ang = (sp->t << 24) >> 16;
     mid.vx = (sp->p0.vx + sp->p1.vx) >> 1;
@@ -1306,7 +1306,7 @@ s32 func_801CAD5C(void) {
     Spark_o6 *s;
 
     if (D_801CB590 >= 2) {
-        s = func_80033D80(0x30, func_801CA998);
+        s = taskAlloc(0x30, func_801CA998);
         if (s != NULL) {
             s->timer = 0;
             s->pos = D_801CB67C[0];
@@ -1342,7 +1342,7 @@ void func_801CAEC8(EffectMsg *arg0) {
     D_801CB5FC = 0x180;
     D_801CB600 = 0;
     D_801CB604 = t;
-    h = func_8003099C(0);
+    h = lookupCaster(0);
     obj = h->actor;
     D_801CB738 = h;
     obj->loop = 0;
@@ -1409,7 +1409,7 @@ void func_801CB134(void) {
     s32 t, n;
 
     D_801CB5F8 += D_1F800010;
-    D_801CB738 = func_8003099C(0);
+    D_801CB738 = lookupCaster(0);
     m = D_801CB738->actor;
     switch (D_801CB5FC) {
     case 0x180:
@@ -1464,13 +1464,13 @@ void func_801CB134(void) {
         v.vz = m->pos.vz >> 12;
         v.vy = D_801CB750;
         p = func_80041F0C(0xA, 0x616B6968);
-        if (p) func_8003B490(p, &v);
+        if (p) genSetPos(p, &v);
         p = func_80041F0C(0xA, 0x616E6F6B);
-        if (p) func_8003B490(p, &v);
+        if (p) genSetPos(p, &v);
         p = func_80041F0C(0xA, 0x756D656B);
-        if (p) func_8003B490(p, &v);
+        if (p) genSetPos(p, &v);
         p = func_80041F0C(0xA, 0x316D656B);
-        if (p) func_8003B490(p, &v);
+        if (p) genSetPos(p, &v);
         break;
     }
 }
@@ -1479,7 +1479,7 @@ void func_801CB4CC(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
     D_801CB738 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);

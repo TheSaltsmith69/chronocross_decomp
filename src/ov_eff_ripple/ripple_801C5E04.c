@@ -445,7 +445,7 @@ void func_801C7268(s32 arg) {
         D_801C8AB8.vy = 0xA000;
         break;
     case 3:
-        D_801C8A30 = func_800309D0(0);
+        D_801C8A30 = lookupTarget(0);
         if (D_801C8A30 != 0) {
             actorGetPoint(D_801C8A30->actor, 0, &pr, &m);
             D_801C8AA8.vx = m->t[0] - 0x200;
@@ -480,7 +480,7 @@ D_801C8AB8.vy = 0xB00;
 const s32 jtbl_801C8934_pad = 0;
 
 void func_801C74CC(void) {
-    BattleChar *p = func_8003099C(0);
+    BattleChar *p = lookupCaster(0);
     s32 a;
     D_801C8A30 = p;
     if (p != 0) {

@@ -421,7 +421,7 @@ void func_801C71D0(void) {
     func_80029C68(D_801C7A2C);
     func_8002E5B8();
     D_801C7A68 = 0;
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     D_801C7ABC = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
@@ -431,7 +431,7 @@ void func_801C71D0(void) {
 void func_801C723C(void) {
     Actor *k;
 
-    D_801C7ABC = func_800309D0(0);
+    D_801C7ABC = lookupTarget(0);
     D_801C7A5C += D_1F800010;
     k = D_801C7ABC->actor;
     if (D_801C7A68 == 0x100) {

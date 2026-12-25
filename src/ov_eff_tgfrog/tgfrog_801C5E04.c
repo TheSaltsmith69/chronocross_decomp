@@ -55,7 +55,7 @@ void func_801C5EB0(void) {
     func_80029C68(D_801C66B8);
     temp_v0 = func_80041F0C(0x25, 0x706D6F63);
     if (temp_v0 != 0) {
-        temp_v0_2 = func_80033974(func_80041F6C(temp_v0), 0);
+        temp_v0_2 = unpackNew(func_80041F6C(temp_v0), 0);
         D_801C66B4 = temp_v0_2;
         func_80041AEC(temp_v0_2);
         func_80042004(D_801C66B4);
@@ -71,7 +71,7 @@ void func_801C5F40(void) {
 void func_801C5F48(s32 mode, EffectMsg *a) {
     s32 n = D_8006AF4C->flags & 0x3F;
     Resource *e = func_8004227C(0x14, 0, n);
-    Tk *t = func_8003C630(0x14, func_801C60B0);
+    Tk *t = taskAllocMust(0x14, func_801C60B0);
 
     t->h0 = 0;
     t->h2 = a->u[2];
@@ -80,8 +80,8 @@ void func_801C5F48(s32 mode, EffectMsg *a) {
     t->h12 = a->u[5];
     e = 0;
     while ((e = func_800422E8(e, 0xA, 0, n)) != 0) {
-        func_8003B8C8(e);
-        func_8003BEC4(func_80041F6C(e), 1);
+        genKill(e);
+        genSetOff(func_80041F6C(e), 1);
     }
     e = 0;
     while ((e = func_800422E8(e, 0x10, 0, n)) != 0) {
@@ -91,7 +91,7 @@ void func_801C5F48(s32 mode, EffectMsg *a) {
     }
     e = 0;
     while ((e = func_800422E8(e, 0xC, 0, n)) != 0) {
-        func_80032C5C(e);
+        cameraScriptEnd(e);
     }
     func_8002A228(0x70617274);
 }
@@ -138,7 +138,7 @@ void func_801C60B0(Wk *wk) {
         obj->pos.vx = D_801C66E8.vx << 12;
         obj->pos.vy = D_801C66E8.vy << 12;
         obj->pos.vz = D_801C66E8.vz << 12;
-        func_80033F20(wk);
+        taskFree(wk);
         return;
     }
     actorSetMotionSpeed(obj, D_1F800010 << 5);

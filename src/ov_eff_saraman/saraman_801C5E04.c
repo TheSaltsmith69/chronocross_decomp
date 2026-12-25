@@ -585,7 +585,7 @@ void func_801C7204(void) {
     }
     for (i = 3; i >= 0; i--) D_801C8FD8[i] = 0;
     i = 0;
-    while ((D_801C8BF0 = func_80030934(i)) != 0) {
+    while ((D_801C8BF0 = lookupChar(i)) != 0) {
         actorClearFlags(D_801C8BF0->actor, ACTOR_BLINKS);
         i++;
     }

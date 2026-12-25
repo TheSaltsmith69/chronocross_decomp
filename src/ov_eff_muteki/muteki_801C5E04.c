@@ -65,14 +65,14 @@ void func_801C5EB4(S5EB4 *a0) {
     a0->x0 += a0->x4 * (u16)D_1F800010;
     a0->x2 += a0->x6 * (u16)D_1F800010;
     if (a0->xC < a0->x8) {
-        func_80033F20(a0);
+        taskFree(a0);
     }
 }
 
 void func_801C5F88(EffectMsg *arg0) {
     u8 *temp_v0;
 
-    temp_v0 = func_80033D80(0x14, func_801C5EB4);
+    temp_v0 = taskAlloc(0x14, func_801C5EB4);
     if (temp_v0 != NULL) {
         *(s32 *)(temp_v0 + 8) = 0;
         *(u16 *)temp_v0 = (u16) arg0->u[4];
@@ -93,7 +93,7 @@ void func_801C6028(void) {
     func_8002E5B8();
     trailsAlloc(1);
     trailsClear();
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     D_801C63D8 = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);

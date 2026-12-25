@@ -32,14 +32,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x100:
-        ac = func_800309D0(0);
-        t = func_8003C630(8, func_801C60CC);
+        ac = lookupTarget(0);
+        t = taskAllocMust(8, func_801C60CC);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->w4 = ac;
         break;
     case 0x59:
-        func_800309D0(0)->actor->loop = 0;
+        lookupTarget(0)->actor->loop = 0;
         ret = func_8002CEB4(0x59, a);
         break;
     case 0:
@@ -62,7 +62,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 void func_801C5EFC(void) {
     func_80029C68(D_801C62B4);
     func_8002E5B8();
-    func_800309D0(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->h146 = 8;
 }
 
 void func_801C5F3C(void) {
@@ -74,8 +74,8 @@ void func_801C5F44(Tk2 *t) {
 
     t->h0 += D_1F800010;
     if (t->h2 < t->h0) {
-        func_8003B134(t, func_801C5F44);
-        func_80033F20(t);
+        taskSetFunc(t, func_801C5F44);
+        taskFree(t);
         k->pos.vy = 0;
     } else {
         sv = k->clut;
@@ -111,8 +111,8 @@ void func_801C60CC(Tk *t) {
 
     t->h0 += D_1F800010;
     if ((s16)t->h2 < (s16)t->h0) {
-        func_8003B134(t, func_801C5F44);
-        func_80033F20(t);
+        taskSetFunc(t, func_801C5F44);
+        taskFree(t);
     } else {
         sv = k->clut;
         q = (s16)t->h0 * 128 / (s16)t->h2;
@@ -148,7 +148,7 @@ void func_801C60CC(Tk *t) {
 void func_801C6268(void) {
     BattleChar *temp_v0;
 
-    temp_v0 = func_800309D0(0);
+    temp_v0 = lookupTarget(0);
     temp_v0->w14 = (s32) (temp_v0->w14 & ~2);
     func_80029C94(D_801C62B4);
 }

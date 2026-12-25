@@ -83,7 +83,7 @@ extern s32 D_800A1204;
 extern s32 D_800A125C;
 extern s32 D_801C8B38;
 extern u8 D_801C8B3C[];
-VECTOR *func_80034024(s32);
+VECTOR *particleMakeAll(s32);
 
 void func_801C5F40(s32 arg0, EffectMsg *arg1);
 void func_801C5F7C(s16 *a0);
@@ -102,14 +102,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x102:
-        func_801C7BF4(func_8003099C(0)->actor, a->w[2]);
+        func_801C7BF4(lookupCaster(0)->actor, a->w[2]);
         break;
     case 0x101:
         func_801C5F40(mode, a);
         break;
     case 0x100:
-        ac = func_800309D0(0);
-        t = func_8003C630(0xC, func_801C61E8);
+        ac = lookupTarget(0);
+        t = taskAllocMust(0xC, func_801C61E8);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->w8 = ac;
@@ -135,7 +135,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
 void func_801C5F40(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C5F7C) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C5F7C) = arg1->u[2];
 }
 
 void func_801C5F7C(s16 *a0) {
@@ -151,7 +151,7 @@ void func_801C5F7C(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -227,7 +227,7 @@ void func_801C61E8(S61E8 *a0) {
     a0->h0 += D_1F800010;
     if ((s16)a0->h2 < (s16)a0->h0) {
         q->flags &= 0xFFFE;
-        func_80033F20(a0);
+        taskFree(a0);
     } else {
         s = (s16)a0->h4 * (s16)a0->h0 / (s16)a0->h2;
         actorUpdateMotion(q);
@@ -299,7 +299,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
     pts = func_8003D8F4(D_800A125C * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &D_800A123C);
-    func_80031AC0(&m, 1, 0xB);
+    charPlace(&m, 1, 0xB);
     c.vx = m.t[0];
     c.vy = m.t[1];
     c.vz = m.t[2];
@@ -775,7 +775,7 @@ end:
             if (cnt != 0) {
                 VECTOR *e;
                 t = &pts[k];
-                e = func_8003B2B0(D_801C8B38);
+                e = genMakeParticle(D_801C8B38);
                 e->vx = t->vx << 16;
                 e->vy = t->vy << 16;
                 e->vz = t->vz << 16;
@@ -1081,7 +1081,7 @@ void func_801C7BF4(Actor *o, s32 name) {
     if (h != 0) {
         for (l = 0; l != cnt; l++) {
             t = &pts[l];
-            e = func_80034024(h);
+            e = particleMakeAll(h);
             if (e == 0) {
                 break;
             }

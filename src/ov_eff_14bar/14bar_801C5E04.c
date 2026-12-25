@@ -7,7 +7,6 @@ typedef struct {
     u16 h14;
 } Gs;
 
-extern u8 D_80039038[];
 extern s32 D_801C6300;
 extern u8 D_801C6304[];
 extern s32 D_801C634C;
@@ -76,13 +75,13 @@ void func_801C5ECC(Gs *g, u32 *b) {
 }
 
 /* Sync the object's sprite with it: depth, semi-transparency mode (low 3 bits of the flags at
- * +0x88, 0 = opaque) and position, then submit it. Skipped while func_80037E68 is busy. */
+ * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
 void func_801C6004(Particle *arg0) {
     Particle *obj;
     u8 busy;
     Gs *spr;
 
-    busy = func_80037E68(arg0);
+    busy = particleSetGte(arg0);
     obj = arg0;
     spr = func_80041F6C(obj->res);
     if (busy == 0) {
@@ -119,9 +118,9 @@ void func_801C6110(EffectMsg *a0) {
     i = 0;
     while ((i = func_8004208C(i, 0xA, 0x7261656E)) != 0) {
         p = 0;
-        while ((p = func_8003BD34(p, i)) != 0) {
+        while ((p = genNextParticle(p, i)) != 0) {
             if ((p->res->flags & 0x3F) == 0xE) {
-                func_8003B12C(p, func_801C6004);
+                taskSetDraw(p, func_801C6004);
             }
         }
     }
@@ -132,9 +131,9 @@ void func_801C61F0() {
     Particle *p;
     D_801C6394 = 0;
     while ((i = func_8004208C(i, 0xA, 0x7261656E)) != 0) {
-        p = func_8003BD34(0, i);
+        p = genNextParticle(0, i);
         if (p != 0 && (p->res->flags & 0x3F) == 0xE) {
-            func_8003B12C(p, D_80039038);
+            taskSetDraw(p, particleDrawModel);
         }
     }
 }

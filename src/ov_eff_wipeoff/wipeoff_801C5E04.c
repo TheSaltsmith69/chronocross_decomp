@@ -493,7 +493,7 @@ void func_801C7188(Ob *p) {
                 func_801C78DC(1, m, &q, &p->v18, 0, 0x78, rand() % 16, p->w3C);
             }
         }
-        func_80033F20(p);
+        taskFree(p);
     }
 }
 
@@ -538,16 +538,16 @@ void func_801C75BC(Ob2 *o) {
         }
     }
     o->h0 += D_1F800010;
-    if (o->h4 < o->h0) func_80033F20(o);
+    if (o->h4 < o->h0) taskFree(o);
 }
 
 void func_801C78DC(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
     Tk *t;
 
     if (u == 0) {
-        t = func_80033D80(0x4C, func_801C7188);
+        t = taskAlloc(0x4C, func_801C7188);
     } else {
-        t = func_80033D80(0x4C, func_801C75BC);
+        t = taskAlloc(0x4C, func_801C75BC);
     }
     if (t != 0) {
         t->h0 = 0;
@@ -654,12 +654,12 @@ q->w8 = q->w8 & ~0x80;
         }
         modelFileToPointers(func_80041F6C((Resource *)p));
     }
-    D_801C80F8 = func_8003099C(0);
+    D_801C80F8 = lookupCaster(0);
     D_801C80CC = D_801C80F8->actor;
     func_80029C68(D_801C803C);
     func_8002E5B8();
     D_801C80B8 = 0;
-    D_801C80F8 = k = func_8003099C(0);
+    D_801C80F8 = k = lookupCaster(0);
     k->hC = 0x80;
     scriptStart(k->actor, 0x80, k->b1A);
     func_8002B41C();

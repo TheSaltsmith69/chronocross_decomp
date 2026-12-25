@@ -138,7 +138,7 @@ extern u8 D_801C8EBC[];
 extern s32 D_801C8F3C[];
 extern u16 D_801C913C[];
 void func_800114F4(void *);
-Lo *func_80034024(s32);
+Lo *particleMakeAll(s32);
 
 void func_801C6084(s32 arg0, EffectMsg *arg1);
 void func_801C60C0(s16 *a0);
@@ -162,16 +162,16 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         D_801C8DF0 = a->h[4];
         break;
     case 0x105:
-        actorClearMeshFlags(func_800309D0(0)->actor, a->h[4], 1);
+        actorClearMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
     case 0x104:
-        actorSetMeshFlags(func_800309D0(0)->actor, a->h[4], 1);
+        actorSetMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
     case 0x101:
         func_801C6084(0x101, a);
         break;
     case 0x102:
-        t = func_8003C630(4, func_801C64D8);
+        t = taskAllocMust(4, func_801C64D8);
         t->h0 = 0;
         t->h2 = a->u[2];
         break;
@@ -183,8 +183,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         LoadImage(&r, D_801C8F3C);
         break;
     case 0x100:
-        o = func_800309D0(0);
-        t2 = func_8003C630(0x18, func_801C632C);
+        o = lookupTarget(0);
+        t2 = taskAllocMust(0x18, func_801C632C);
         t2->h0 = 0;
         t2->h2 = a->u[2];
         t2->wC = o;
@@ -197,7 +197,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         t2->h14 = a->h[9];
         break;
     case 0x59:
-        o2 = func_800309D0(a->h[5]);
+        o2 = lookupTarget(a->h[5]);
         if (o2 != 0) {
             q = o2->actor;
             q->loop = a->h[6];
@@ -224,7 +224,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
 
 void func_801C6084(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C60C0) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C60C0) = arg1->u[2];
 }
 
 void func_801C60C0(s16 *a0) {
@@ -240,7 +240,7 @@ void func_801C60C0(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -315,7 +315,7 @@ void func_801C632C(S632C *a0) {
     s32 s;
     a0->h0 += D_1F800010;
     if (a0->h2 < a0->h0) {
-        func_80033F20(a0);
+        taskFree(a0);
     } else {
         s = a0->h4 * a0->h0 / a0->h2;
         actorUpdateMotion(q);
@@ -340,7 +340,7 @@ void func_801C6414(void) {
     if (res != 0) {
         D_801C8DF8 = (s32)func_80041F6C(res);
     }
-    func_800309D0(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->h146 = 8;
     rect.x = 0;
     rect.y = 0xEF;
     rect.w = 0x100;
@@ -372,7 +372,7 @@ void func_801C64D8(S632C *obj) {
     t = obj->h0 += D_1F800010;
     if (obj->h2 < t) {
         level = 0;
-        func_80033F20(obj);
+        taskFree(obj);
     } else {
         level = 0x100 - (t << 8) / obj->h2;
     }
@@ -420,7 +420,7 @@ void func_801C6650(Obj *obj) {
     Def *def;
     u32 *ot;
 
-    if ((u8)func_80037E68((Particle *)obj)) {
+    if ((u8)particleSetGte((Particle *)obj)) {
         return;
     }
     def = obj->def;
@@ -1123,18 +1123,18 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             if (cnt != 0) {
                 s = &pts[n];
                 if (s->used == 0) {
-                    e = func_80034024(D_801C8DF4);
+                    e = particleMakeAll(D_801C8DF4);
                     if (e != 0) {
                         s32 size;
                         Lo *e2;
                         size = ((u16 *)e)[-6] * 4 + (s32)D_1F800008 - (s32)e;
-                        e2 = func_80033D80(size + sizeof(Sh), D_80043B30);
+                        e2 = taskAlloc(size + sizeof(Sh), D_80043B30);
                         if (e2 == 0) {
-                            func_80033F20(e);
+                            taskFree(e);
                             break;
                         }
                         memcpy(e2, e, size);
-                        func_80033F20(e);
+                        taskFree(e);
                         e = e2;
                         e->w1C = (Sh *)((u8 *)e + size);
                         d2.vx = 0;
@@ -1191,9 +1191,9 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                         e->w18 = (org.vz - d2.vz) << (16 - D_1F800000);
                         e->w10 /= D_801C8DF0;
                         e->w18 /= D_801C8DF0;
-                        func_8003B12C(e, func_801C6650);
+                        taskSetDraw(e, func_801C6650);
                         if (D_801C8DF8 != 0 && rand() % (odds + 1) == 0) {
-                            e = func_80034024(D_801C8DF8);
+                            e = particleMakeAll(D_801C8DF8);
                             if (e != 0) {
                                 e->x = d2.vx << 16;
                                 e->y = d2.vy << 16;

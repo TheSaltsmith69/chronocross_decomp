@@ -46,7 +46,7 @@ void func_801C5F00(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;

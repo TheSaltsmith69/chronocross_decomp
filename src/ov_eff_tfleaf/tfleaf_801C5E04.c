@@ -64,7 +64,7 @@ void func_801C5EF4(void) {
     func_8002E5B8();
     temp_v0 = func_80041F0C(0x25, 0x65726874);
     if (temp_v0 != 0) {
-        temp_v0_2 = func_80033974(func_80041F6C(temp_v0), 0);
+        temp_v0_2 = unpackNew(func_80041F6C(temp_v0), 0);
         D_801C6644 = temp_v0_2;
         func_80041AEC(temp_v0_2);
         func_80042004(D_801C6644);
@@ -87,14 +87,14 @@ void func_801C5FD8(void) {
 
 void func_801C5FE0(s32 a0, EffectMsg *a1) {
     Resource *r = func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F);
-    S5FE0 *p = func_8003C630(0x14, func_801C6090);
+    S5FE0 *p = taskAllocMust(0x14, func_801C6090);
     p->x0 = 0;
     p->x2 = a1->h[2];
     p->xC = (s32)func_80041F6C(r);
     p->x10 = a1->h[4];
     p->x12 = a1->h[5];
     r = func_80041F0C(0xA, 0x32666C77);
-    func_8003B8C8(r);
+    genKill(r);
     func_8002A228(0x70617274);
 }
 
@@ -140,7 +140,7 @@ void func_801C6090(Wk *wk) {
         obj->pos.vx = D_801C6678.vx << 12;
         obj->pos.vy = D_801C6678.vy << 12;
         obj->pos.vz = D_801C6678.vz << 12;
-        func_80033F20(wk);
+        taskFree(wk);
         return;
     }
     actorSetMotionSpeed(obj, D_1F800010 << 2);

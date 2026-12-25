@@ -69,7 +69,7 @@ typedef struct {
     MATRIX m;
     u32 flags;        /* 1: look for the character again in every frame, 0x20: path has memory of its own */
     u8 pad24[4];
-    u8 who, part, who2, part2;  /* 0x28, what it belongs to, see func_800321B8 */
+    u8 who, part, who2, part2;  /* 0x28, what it belongs to, see charPlaceBetween */
     Path *path;       /* 0x2C */
     union {
         PathNode *nodes;   /* in the editor */
@@ -154,9 +154,9 @@ void func_8002EE4C(Resource *);
 void func_8002EF9C(VECTOR *a, VECTOR *b, Path *);
 void func_8002F05C(PathData *);
 void func_8002F078(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
-void func_8003C304(s32 r, s32 g, s32 b);           /* set D_8006B308 */
-void func_8003C988(s32 near, s32 far, s32 h);      /* set the fog */
-void func_8003C9C8(s32 r, s32 g, s32 b);           /* its color */
+void backColorSet(s32 r, s32 g, s32 b);            /* set D_8006B308 */
+void fogSetNearFar(s32 near, s32 far, s32 h);      /* set the fog */
+void fogSetColor(s32 r, s32 g, s32 b);             /* its color */
 void func_8003F9D8(s32 x, s32 y, s32 frames);      /* shake the picture */
 /* The flags of a Resource. */
 typedef struct {
@@ -175,7 +175,7 @@ enum ResourceType {
     RES_ACTOR_DATA,
     RES_CAMERA,
     RES_MODEL = 0xE,         /* made from RES_MODEL_DATA */
-    RES_BUILTIN,             /* only a name, see func_80038554 */
+    RES_BUILTIN,             /* only a name, see particleDrawByName */
     RES_SCRIPT,              /* of an effect */
     RES_LIGHT,
     RES_GROUND_DATA,
@@ -186,7 +186,7 @@ enum ResourceType {
     RES_MOTIONS,             /* for everybody in the battle, or (names tech, tec1 to tec5) for one character */
     RES_ACTOR_SCRIPTS,
     RES_COPY,                /* 0x1B to 0x23: copies for the developers' tools, see func_80041E2C */
-    RES_BACK_COLOR = 0x24    /* for func_8003C304 */
+    RES_BACK_COLOR = 0x24    /* for backColorSet */
 };
 
 /* RES_SHAPE: a file with pictures; each has some parts. */
@@ -250,9 +250,9 @@ void func_80029C3C(RECT *);
 void func_80029D9C(void);        /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
 void func_8002B5C0(void);
-void func_800306AC(s32 x, s32 y);
-void func_8003073C(s32, s32, s32, s32, s32, s32);
-void func_8003B13C(s32 size, s32);
+void dbgFontLoad(s32 x, s32 y);
+void dbgTextWindow(s32, s32, s32, s32, s32, s32);
+void taskMemoryMake(s32 size, s32);
 void func_8003D92C(void *start, s32 size);   /* the memory that func_8003D8F4 gives out */
 void func_8003DB84(void *start);             /* it begins here now */
 void func_8003F414(void);
@@ -278,12 +278,12 @@ s32 func_8033C948(s32 fd);       /* size of the file */
 extern u8 D_8006B3EE;            /* depth is shifted by this for the ordering table */
 extern s8 D_8006B3EF;            /* the developers' key display is on */
 extern MATRIX *D_800A1258;
-s32 func_80032EB4(SVECTOR *a, SVECTOR *b, s32 speed);  /* bring a nearer to b; how far it went */
-void func_80030680(void);
-void func_800307CC(u8 narrow);   /* letters for func_8002FE30: 6 pixels instead of 8 */
-void func_80032DD0(void);
-void func_80033530(s32 *tim);    /* load a TIM picture */
-u32 func_800339DC(void *file);   /* its size when it is unpacked */
+s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed); /* bring a nearer to b; how far it went */
+void dbgTextReset(void);
+void dbgSetNarrow(u8 narrow);    /* letters for dbgPrintf: 6 pixels instead of 8 */
+void cameraFreePaths(void);
+void timLoad(s32 *tim);          /* load a TIM picture */
+u32 unpackedSize(void *file);    /* its size when it is unpacked */
 void func_8004A26C(s32 tag, s32 voices);    /* stop sounds */
 void func_8004A5E4(s32 tag, s32 voices, s32 volume);
 void func_8004A6D0(s32 tag, s32 voices, s32 pan);

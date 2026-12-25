@@ -16,14 +16,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        if (func_8003099C(1) != 0) {
-            t = func_8003C630(sizeof(ColorFade), func_801C6018);
+        if (lookupCaster(1) != 0) {
+            t = taskAllocMust(sizeof(ColorFade), func_801C6018);
             t->time = 0;
             t->duration = a->u[2];
             t->to.r = a->b[8];
             t->to.g = a->b[9];
             t->to.b = a->b[10];
-            ac = func_8003099C(1);
+            ac = lookupCaster(1);
             t->target = ac;
             k = ac->actor;
             t->from.r = k->color.r;
@@ -33,13 +33,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0x100:
-        t = func_8003C630(sizeof(ColorFade), func_801C6018);
+        t = taskAllocMust(sizeof(ColorFade), func_801C6018);
         t->time = 0;
         t->duration = a->u[2];
         t->to.r = a->b[8];
         t->to.g = a->b[9];
         t->to.b = a->b[10];
-        ac = func_8003099C(0);
+        ac = lookupCaster(0);
         t->target = ac;
         k = ac->actor;
         t->from.r = k->color.r;
@@ -73,7 +73,7 @@ void func_801C5F88(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;
@@ -98,7 +98,7 @@ void func_801C6018(ColorFade *fade) {
         fade->time += D_1F800010;
         if (fade->duration < fade->time) {
             c = fade->to;
-            func_80033F20(fade);
+            taskFree(fade);
         }
         actor->color.r = c.r;
         actor->color.g = c.g;

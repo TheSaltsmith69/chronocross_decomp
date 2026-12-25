@@ -341,7 +341,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 
 - Loop invariants: about 21-26 x savings x life must reach the loop's instruction count, minus 3 for each constant already moved.
 - `extern T *const D_1F8000xx` lets scratchpad pointer loads leave loops in order of use. Writing an else-store in both else paths
-  raises the priority of its registers (func_80033D80).
+  raises the priority of its registers (taskAlloc).
 - A scratchpad value declared as a one-member struct keeps its load below struct stores (actorColorTask, softFadeTask@ov_battle).
 - `volatile` on a byte global and one neighbour stops a store from moving into a delay slot (func_801C65BC@ov_eff_miyademo).
 - Copy a parameter as the first local (`Pa *q = a; s32 t = q->h8;`) (func_801C6004@ov_eff_spark). Set a table pointer inside the
@@ -466,7 +466,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (trailFadeColor@ov_battle,
   func_8004DEB8, actorStartMotion, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
-  (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
+  (`T *p = arg;`) halves the length and moves it forward (particleDrawActor: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
   (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (enctOpening@ov_enct) and
   `m = &TABLE[i]; s3 = G; m->h2 = v;` (monsterListMake@ov_battle).
@@ -515,7 +515,7 @@ Order and registers:
 Control flow:
 - `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, targetNextOnScreen).
 - Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (func_800201C4);
-  digit loop and duplicated cases (func_8002FE30).
+  digit loop and duplicated cases (dbgPrintf).
 - Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, func_800DB300).
 
 Build:
@@ -553,7 +553,7 @@ Loops:
 - Such a counter is made only if its lifetime times benefit is large enough: `ldx.sh one.c L loop "giv|biv"` shows the numbers.
 - Coordinates as `x + i * 64` give a `move` in the preheader; advancing the packet pointer right after storing it gives `move v0,v1`
   (func_801EBF68).
-- Repeated blocks: inline helper with pointer and value parameters, and a separate counter per loop (func_800369FC).
+- Repeated blocks: inline helper with pointer and value parameters, and a separate counter per loop (updateParticles).
 - Wait loop: inline helper with a `goto` loop and a separate negated variable (func_8003E444).
 
 Scheduling:

@@ -742,7 +742,7 @@ void func_801C7B2C(void) {
     s32 v[4];
     BattleChar *p, *q;
     D_801C93D8 = 0;
-    p = func_800309D0(0);
+    p = lookupTarget(0);
     D_801C9418 = p;
     D_801C9414 = p->actor;
     actorBoneMatrices(D_801C9414);
@@ -753,7 +753,7 @@ void func_801C7B2C(void) {
     D_801C9430.vz = v[2];
     func_80029C68(D_801C9390);
     func_8002E5B8();
-    q = func_8003099C(0);
+    q = lookupCaster(0);
     D_801C9418 = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);

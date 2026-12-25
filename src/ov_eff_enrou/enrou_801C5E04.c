@@ -58,7 +58,7 @@ void func_801C5F30(void) {
     func_8002E5B8();
     res = func_80041F0C(0x25, 0x65726874);
     if (res != 0) {
-        copy = func_80033974(func_80041F6C(res), 0);
+        copy = unpackNew(func_80041F6C(res), 0);
         D_801C61D4 = copy;
         func_80041AEC(copy);
         func_80042004(D_801C61D4);
@@ -84,7 +84,7 @@ void func_801C601C(void *gen) {
     Task *t;
     Particle *p;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
 retry:
     t = (Task *)(D_1F800008 + 1);
     while (t->next != 0) {
@@ -95,7 +95,7 @@ retry:
                 t->data[0] = 0;
                 p->y = 0;
                 p->z = 0;
-                func_8003C22C(p);
+                particleEnd(p);
                 goto retry;
             }
         }
@@ -109,7 +109,7 @@ void func_801C60E4(void *gen) {
     Particle *p;
     u32 *base;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
     base = D_1F800008;
     t = (Task *)(base + 1);
     if (t->next != 0) {

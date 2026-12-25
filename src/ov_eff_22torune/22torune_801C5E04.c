@@ -55,7 +55,7 @@ typedef struct {
     u16 idx[4];
 } Quad;
 
-extern u8 D_8003BD2C[];
+void taskDrawNothing(void);
 extern Gl *D_8006AEE8;
 extern u8 D_801C72C0[];
 extern u16 D_801C72F0;
@@ -86,18 +86,18 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         e = func_80041F0C(0xA, 0x706D756A);
         if (e != 0) {
             void *w = func_80041F6C(e);
-            BattleChar *ac = func_800309D0(D_8006AEE8->h1C);
+            BattleChar *ac = lookupTarget(D_8006AEE8->h1C);
             Actor *k = ac->actor;
             Ob *o;
 
             actorStartMotion(k, 8, 0x20);
-            o = func_8003B2B0(w);
+            o = genMakeParticle(w);
             o->x = k->pos.vx << 4;
             o->y = k->pos.vy << 4;
             o->z = k->pos.vz << 4;
             o->w1C = ac;
-            func_8003B134(o, func_801C5F54);
-            func_8003B12C(o, D_8003BD2C);
+            taskSetFunc(o, func_801C5F54);
+            taskSetDraw(o, taskDrawNothing);
         }
         break;
     case 0:
@@ -133,9 +133,9 @@ void func_801C5F54(Tk *p) {
     m->scale.vx = p->v50.vx;
     m->scale.vy = p->v50.vy;
     m->scale.vz = p->v50.vz;
-    if ((u8)func_8003B9A8((Particle *)p) != 0) {
-        func_80031AC0(&b, 3, 0);
-        func_80031AC0(&a, 4, 0);
+    if ((u8)particleIsLastFrame((Particle *)p) != 0) {
+        charPlace(&b, 3, 0);
+        charPlace(&a, 4, 0);
         c.vx = b.t[0];
         c.vy = b.t[1];
         c.vz = b.t[2];
@@ -153,14 +153,14 @@ void func_801C5F54(Tk *p) {
         scriptStart(q->w0, q->hC = 0x80, 7);
         e = func_80041F0C(0xA, 0x31746968);
         if (e != 0) {
-            s32 *t = func_8003B2B0(func_80041F6C(e));
+            s32 *t = genMakeParticle(func_80041F6C(e));
             t[0] = m->pos.vx << 4;
             t[1] = m->pos.vy << 4;
             t[2] = m->pos.vz << 4;
         }
         e = func_80041F0C(0xA, 0x32746968);
         if (e != 0) {
-            s32 *t = func_8003B2B0(func_80041F6C(e));
+            s32 *t = genMakeParticle(func_80041F6C(e));
             t[0] = m->pos.vx << 4;
             t[1] = m->pos.vy << 4;
             t[2] = m->pos.vz << 4;
@@ -470,9 +470,9 @@ BattleChar *func_801C7254(s32 a0) {
     }
     a0 = 0;
 call:
-    r = func_800309D0(a0);
+    r = lookupTarget(a0);
     if (r == 0) {
-        r = func_800309D0(0);
+        r = lookupTarget(0);
     }
     return r;
 }

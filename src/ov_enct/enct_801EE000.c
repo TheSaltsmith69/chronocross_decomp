@@ -79,9 +79,9 @@ extern u8 D_80072404;                /* the battle ground */
 extern MATRIX *D_800A1258;
 s32 func_80028614(s32 fd);           /* PCclose */
 void *func_80029B50(s32 size);
-void func_800306AC(s32 x, s32 y);
-void func_8003073C(s32, s32, s32, s32, s32, s32);
-void func_800307CC(s32);
+void dbgFontLoad(s32 x, s32 y);
+void dbgTextWindow(s32, s32, s32, s32, s32, s32);
+void dbgSetNarrow(s32);
 void modelFileVertsSize(void *weapon, s32 *size);
 void actorCountFaces(Actor *, s32 *n); /* adds up how much there is to draw */
 void initActors(void);
@@ -526,14 +526,14 @@ void enctLoadMember(u8 n, u8 who) {
     func_80046698(D_800DDCD0, 0x80);
     enctDrawWhileLoading();
     if (D_8006EB5D & 1) {
-        func_8003332C(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
+        imagesLoad(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = image;
     } else {   /* two textures: the face for the panels, the body */
         archiveToPointers(image);
         q = ((void **)image)[2];
-        func_8003332C(q, 1, 960, n * 32 + 256, 1, 0, n * 2 + 240);
+        imagesLoad(q, 1, 960, n * 32 + 256, 1, 0, n * 2 + 240);
         q = ((void **)image)[1];
-        func_8003332C(q, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
+        imagesLoad(q, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = q;
     }
     if (((ModelImage *)v)->b1C != 0 || ((ModelImage *)v)->b1D != 0) {
@@ -545,7 +545,7 @@ void enctLoadMember(u8 n, u8 who) {
         kind = D_800DB078[n].items[0].kind * 2 | 1;
         o = (s32 *)(kind * 4 + (s32)weapon);
         q = (void *)o[0];
-        func_80033588(q, n * 16 + 384, 511, 384, n * 85 + 256);
+        timLoadAt(q, n * 16 + 384, 511, 384, n * 85 + 256);
         q = (void *)o[1];
         len = o[2] - (s32)q;
         len += 3;
@@ -628,7 +628,7 @@ void enctLoadMember(u8 n, u8 who) {
     actorWorldMatrices(s->actor);
     actorGetBox(s->actor, &s->actor->min, &s->actor->max);
     actorUpdateMatrices(s->actor);
-    func_800324F0(s->actor, 11, &D_800DB078[n].s.vC, &m1);
+    actorAttachPoint(s->actor, 11, &D_800DB078[n].s.vC, &m1);
     if (!(D_8006EB5D & 1)) {
         D_800DDD38[n].w14 |= 0x1000;
     } else if (p->c.h16 >= 1000) {
@@ -876,7 +876,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         if (D_8006EBBE == ENCOUNTER_SERGE) {
             archiveToPointers(image);
             q = ((void **)image)[1];
-            func_8003332C(q, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
+            imagesLoad(q, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
             D_800DDAB0[slot * 2].x = D_800DAA51 * 64 + 832;
             D_800DDAB0[slot * 2].y = D_800DAA52;
             D_800DDAB0[slot * 2 + 1].x = 0;
@@ -885,7 +885,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             file = image;
             image = v;
         } else {
-            func_8003332C(image, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
+            imagesLoad(image, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
             D_800DDAB0[slot * 2].x = D_800DAA51 * 64 + 832;
             D_800DDAB0[slot * 2].y = D_800DAA52;
             D_800DDAB0[slot * 2 + 1].x = 0;
@@ -904,7 +904,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             kind = D_800DB078[n].items[0].kind * 2 | 1;
             o = (s32 *)(kind * 4 + (s32)weapon);
             q = (void *)o[0];
-            func_80033588(q, 0, slot * 2 + 247, 416, slot * 85 + 256);
+            timLoadAt(q, 0, slot * 2 + 247, 416, slot * 85 + 256);
             q = (void *)o[1];
             len = o[2] - (s32)q;
             len += 3;
@@ -1023,7 +1023,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         actorWorldMatrices(s->actor);
         actorGetBox(s->actor, &s->actor->min, &s->actor->max);
         actorUpdateMatrices(s->actor);
-        func_800324F0(s->actor, 11, &D_800DB078[n].s.vC, &m1);
+        actorAttachPoint(s->actor, 11, &D_800DB078[n].s.vC, &m1);
         D_800DDD38[n].h18 |= 0x8000;
         D_800DDD38[n].w14 &= ~0x1000;
         D_800DDBC4 = D_800DDF40 |= fighterBit(n);
@@ -1209,7 +1209,7 @@ void enctLoadParty(void) {
     for (i = 0; i < 3; i++) {
         if (i == 1 && D_800DAE58.b84 == 0) {
             if (D_8006EBC0 == 0 || D_8006B455 != 0) {
-                while (func_80032A08(0) || func_8002A040(0)) {
+                while (cameraScriptRunning(0) || func_8002A040(0)) {
                     enctFrame();
                 }
             }
@@ -1773,9 +1773,9 @@ void enctBegin(void) {
             func_80342A20();
         }
     } else {
-        func_800306AC(960, 502);
-        func_8003073C(8, 16, 320, 200, 0, 512);
-        func_800307CC(1);
+        dbgFontLoad(960, 502);
+        dbgTextWindow(8, 16, 320, 200, 0, 512);
+        dbgSetNarrow(1);
     }
     D_8006EB5D = 0;
     D_8006EBC1 = 0;
@@ -1811,7 +1811,7 @@ void enctBegin(void) {
     enctClearFighters();
     RotMatrix(&D_8006EB60.rot, &D_8006EB60.m);
     func_80026404(&D_8006EB60.m, &D_8006EB60.pos);
-    func_80032FAC(&D_8006EB60.m);
+    cameraUse(&D_8006EB60.m);
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
 }
@@ -1867,7 +1867,7 @@ s32 enctOpening(void) {
         func_80042214(q);
     }
     D_8006B3E0 = 0;
-    func_80033074(0x200);
+    cameraSetLens(0x200);
     func_8002A228(NAME_MAIN);
 }
 

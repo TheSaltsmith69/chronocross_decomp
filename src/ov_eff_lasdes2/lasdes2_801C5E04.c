@@ -225,15 +225,15 @@ s32 func_8001AAB8(void);
 void func_800267A4(s32);
 s32 func_8002B1CC(s32, s32);
 void func_8002E948(s32, u16, SVECTOR *);
-void func_800307F8(u32 *);
-s32 func_80031074(s32, s32);
-void func_800314D4(void *, s32 *, s32 *, s32 *, s32, s32, s32);
-Ob *func_800321B8(MATRIX *, s32, s32, s32, s32, s32);
-void func_8003276C(MATRIX *, SVECTOR *, SVECTOR *, SVECTOR *);
-void func_80032D78();
-void func_80032EB4(SVECTOR *, SVECTOR *, s32);
-VECTOR *func_80034024(s32);
-void func_8003C354(u32 *, s32, u32 *);
+void dbgSetOt(u32 *);
+s32 cameraScriptStart(s32, s32);
+void cameraMakePaths(void *, s32 *, s32 *, s32 *, s32, s32, s32);
+Ob *charPlaceBetween(MATRIX *, s32, s32, s32, s32, s32);
+void lookAtMatrix(MATRIX *, SVECTOR *, SVECTOR *, SVECTOR *);
+void cameraScriptEndByName();
+void cameraMovePoint(SVECTOR *, SVECTOR *, s32);
+VECTOR *particleMakeAll(s32);
+void screenCover(u32 *, s32, u32 *);
 void func_8003CCF8(u32 *, u8 *);
 void actorSetDraw(s32, s32 *);
 void actorResetDraw(s32);
@@ -286,10 +286,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             break;
         }
     case 0x10B:
-        func_800309D0(0)->actor->flags &= ~0x800;
+        lookupTarget(0)->actor->flags &= ~0x800;
         break;
     case 0x109: {
-            S6898 *t = func_8003C630(4, func_801C66C4);
+            S6898 *t = taskAllocMust(4, func_801C66C4);
             t->h0 = 0;
             t->h2 = a->h4;
             break;
@@ -304,20 +304,20 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             break;
         }
     case 0x108:
-        actorClearMeshFlags(func_800309D0(0)->actor, a->u.h8, 1);
+        actorClearMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
         break;
     case 0x107:
-        actorSetMeshFlags(func_800309D0(0)->actor, a->u.h8, 1);
+        actorSetMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
         break;
     case 0x106: {
-            S6898 *t = func_8003C630(4, func_801C6920);
+            S6898 *t = taskAllocMust(4, func_801C6920);
             t->h0 = 0;
             t->h2 = a->h4;
             func_801C6920(t);
             break;
         }
     case 0x105: {
-            S6898 *t = func_8003C630(4, func_801C6898);
+            S6898 *t = taskAllocMust(4, func_801C6898);
             t->h0 = 0;
             t->h2 = a->h4;
             func_801C6898(t);
@@ -326,7 +326,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
     case 0x104: {
             Resource *n = func_80041F0C(0xC, a->u.w8);
             if (n != 0) {
-                s32 m = func_80031074((s32)func_80041F6C(n), n->name);
+                s32 m = cameraScriptStart((s32)func_80041F6C(n), n->name);
                 if (m != 0) {
                     RECT r;
                     S6898 *t;
@@ -336,7 +336,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
                     r.h = 0xE0;
                     ClearImage(&r, 0, 0, 0);
                     func_8002C9C0(func_801C6818);
-                    t = func_8003C630(8, func_801C6818);
+                    t = taskAllocMust(8, func_801C6818);
                     t->h0 = 0;
                     t->h2 = a->h4;
                     D_801CA670 = 0;
@@ -352,7 +352,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             D_801CA8E4 = 0;
         }
         func_8001AA14(0x3B);
-        func_8003C630(0x20, func_801C63B0);
+        taskAllocMust(0x20, func_801C63B0);
         break;
     case 0x103:
         if (D_801CA8E4 != 0) {
@@ -368,8 +368,8 @@ s32 func_801C5E04(s32 mode, Arg *a) {
         }
         break;
     case 0x100: {
-            BattleChar *o = func_800309D0(0);
-            S6898 *t = func_8003C630(0x18, func_801C69C0);
+            BattleChar *o = lookupTarget(0);
+            S6898 *t = taskAllocMust(0x18, func_801C69C0);
             t->h0 = 0;
             t->h2 = a->h4;
             t->wC = o;
@@ -383,7 +383,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             break;
         }
     case 0x59: {
-            BattleChar *o = func_800309D0(a->u.h[1]);
+            BattleChar *o = lookupTarget(a->u.h[1]);
             if (o != 0) {
                 Actor *q = o->actor;
                 q->loop = a->u.h[2];
@@ -411,7 +411,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
 
 void func_801C63B0(s32 arg0) {
     if (func_8001AAB8() != 0) {
-        func_80033F20((void *)arg0);
+        taskFree((void *)arg0);
     }
 }
 
@@ -428,14 +428,14 @@ void func_801C63E4(Tk *t) {
         t->h4 += D_1F800010;
         if (t->h6 < t->h4) {
             c = t->b;
-            func_80033F20(t);
+            taskFree(t);
         }
         D_801CA8DC = c;
     }
 }
 
 u8 *func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *p = func_8003C630(0x10, func_801C63E4);
+    u8 *p = taskAllocMust(0x10, func_801C63E4);
     *(u16 *)(p + 4) = 0;
     p[0xC] = arg0;
     p[0xD] = arg1;
@@ -446,9 +446,9 @@ u8 *func_801C6518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void func_801C6580(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Tk *p = NULL;
 again:
-    while ((p = func_8003BE00(p, func_801C63E4)) != NULL) {
+    while ((p = taskFindNext(p, func_801C63E4)) != NULL) {
         if (p->w0 & 1) {
-            func_80033F20(p);
+            taskFree(p);
             goto again;
         }
     }
@@ -486,7 +486,7 @@ void func_801C66C4(s16 *obj) {
     t = obj[0] += D_1F800010;
     if (obj[1] < t) {
         level = 0;
-        func_80033F20(obj);
+        taskFree(obj);
     } else {
         level = 0x100 - (t << 8) / obj[1];
     }
@@ -517,7 +517,7 @@ void func_801C6818(S6818 *a0) {
     a0->t += D_1F800010;
     if (a0->t > a0->max) {
         D_801CA670 = 0x80;
-        func_80033F20(a0);
+        taskFree(a0);
     } else {
         D_801CA670 = (a0->t << 7) / a0->max;
     }
@@ -527,8 +527,8 @@ void func_801C6898(S6898 *a0) {
     a0->h0 += D_1F800010;
     if (a0->h0 > (s16)a0->h2) {
         D_801CA670 = 0;
-        func_80033F20(a0);
-        func_80032D78(D_801CA668->w18);
+        taskFree(a0);
+        cameraScriptEndByName(D_801CA668->w18);
     } else {
         D_801CA670 = 0x80 - (a0->h0 << 7) / (s16)a0->h2;
     }
@@ -538,9 +538,9 @@ void func_801C6920(S6898 *a0) {
     a0->h0 += D_1F800010;
     if (a0->h0 > (s16)a0->h2) {
         *(s32 *)&D_801CA66C = 0xFF;
-        func_80033F20(a0);
+        taskFree(a0);
         if (D_801CA668 != 0 && D_8006B210 != D_801CA668) {
-            func_80032D78(D_8006B210->w18);
+            cameraScriptEndByName(D_8006B210->w18);
         }
     } else {
         *(s32 *)&D_801CA66C = (a0->h0 * 255) / (s16)a0->h2;
@@ -554,7 +554,7 @@ void func_801C69C0(Tk2 *t) {
     k->flags |= 0x800;
     t->h0 += D_1F800010;
     if (t->h2 < t->h0) {
-        func_80033F20(t);
+        taskFree(t);
     } else {
         n = t->h4 * t->h0 / t->h2;
         actorUpdateMotion(k);
@@ -577,7 +577,7 @@ void func_801C6B0C(void) {
     Resource *e;
     BattleChar *ac;
 
-    while ((ac = func_80030934(i++)) != 0) {
+    while ((ac = lookupChar(i++)) != 0) {
         ac->actor->flags |= 1;
     }
     func_80029C68(D_801CA6B4);
@@ -590,7 +590,7 @@ void func_801C6B0C(void) {
     if (e != 0) {
         D_801CA6B0 = func_80041F6C(e);
     }
-    func_800309D0(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->h146 = 8;
     r.x = 0;
     r.y = 0xEF;
     r.w = 0x100;
@@ -608,19 +608,19 @@ void func_801C6C30(void) {
     s32 i;
 
     i = 0;
-    while ((ac = func_80030934(i++)) != 0) {
+    while ((ac = lookupChar(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
             actorUpdateMotion(ac->actor);
         }
     }
     i = 0;
-    while ((ac = func_80030934(i++)) != 0) {
+    while ((ac = lookupChar(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
             actorBoneMatrices(ac->actor);
         }
     }
     i = 0;
-    while ((ac = func_80030934(i++)) != 0) {
+    while ((ac = lookupChar(i++)) != 0) {
         if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
             actorWorldMatrices(ac->actor);
         }
@@ -660,7 +660,7 @@ void func_801C6DF8(void) {
 
     i = 0;
     cnt = 0;
-    while ((e = func_80030934(i++)) != 0) {
+    while ((e = lookupChar(i++)) != 0) {
         if (!((e->w14 >> 1) & 1)) continue;
         o = e->actor;
         if (o->flags & 0x800) continue;
@@ -786,7 +786,7 @@ void func_801C72DC(void) {
     up.vy = 0x1000;
     up.vz = 0;
     ApplyMatrixSV(&m, &up, &D_8006B224);
-    func_8003276C(&m, &D_8006B214, &D_8006B21C, &D_8006B224);
+    lookAtMatrix(&m, &D_8006B214, &D_8006B21C, &D_8006B224);
     *D_8007ED6C = m;
 }
 
@@ -801,13 +801,13 @@ void func_801C7408(Sc *s) {
 
     if (s->w8 == 0) {
         if (c->w10 < 0) {
-            func_800314D4((void *)c->w10, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 1);
+            cameraMakePaths((void *)c->w10, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 1);
         } else {
-            func_800314D4(c->h14, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 0);
+            cameraMakePaths(c->h14, &s->w8, &s->wC, &s->w10, c->h8, func_801C72A8(c), 0);
         }
     }
     if (c->f0) {
-        o = func_800321B8(&s->m, c->bC, c->bD, c->bE, c->bF, 0);
+        o = charPlaceBetween(&s->m, c->bC, c->bD, c->bE, c->bF, 0);
         if (c->f5 && o != 0) {
             d.vx = o->h1F4;
             d.vy = o->h1F4;
@@ -821,7 +821,7 @@ void func_801C7408(Sc *s) {
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
-    func_80032EB4(&D_8006B214, &v, c->hA);
+    cameraMovePoint(&D_8006B214, &v, c->hA);
     if (c->f6) {
         d.vx = D_8006B214.vx;
         d.vy = 0;
@@ -838,7 +838,7 @@ void func_801C7408(Sc *s) {
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
-    func_80032EB4(&D_8006B21C, &v, c->hA);
+    cameraMovePoint(&D_8006B21C, &v, c->hA);
     func_8002E948(s->w10, t, &v);
     func_800267A4(v.vx);
     D_8006B22C = v.vy;
@@ -865,7 +865,7 @@ void func_801C7408(Sc *s) {
     if (D_8006B3EF != 0 && D_8006B3F4 != 0) {
         func_8003F884(tmp, 8);
         tmp[0] = s->w18;
-        func_8002FE30(D_801CA4E4, tmp);
+        dbgPrintf(D_801CA4E4, tmp);
     }
     if (D_8006B238 == 0) {
         if (s->w8 != 0) {
@@ -978,7 +978,7 @@ p->code |= 2;
     D_801CA854 = D_8007EDFC; \
     D_801CA84C = &D_801CA8E4[D_8006B43C]; \
     D_8007EDFC = D_8007EE0C = D_801CA84C->ot; \
-    func_800307F8(&D_801CA84C->ot[2]); \
+    dbgSetOt(&D_801CA84C->ot[2]); \
     ClearOTagR(D_8007EE0C, 0x1000)
 
 #define RUN_FRAME \
@@ -1008,7 +1008,7 @@ p->code |= 2;
     func_801C79EC(); \
     ot = D_8007EE0C; \
     if (*(u32 *)&D_801CA8DC & 0xFFFFFF) { \
-        func_8003C354((u32 *)&D_801CA8DC, D_801CA8E0, ot); \
+        screenCover((u32 *)&D_801CA8DC, D_801CA8E0, ot); \
     } \
     DrawOTag(D_8007EE0C + 0xFFF)
 
@@ -1061,7 +1061,7 @@ found:
         {
         u32 *o2 = D_8007EE0C;
         if (*(u32 *)&D_801CA8DC & 0xFFFFFF) {
-            func_8003C354((u32 *)&D_801CA8DC, D_801CA8E0, o2);
+            screenCover((u32 *)&D_801CA8DC, D_801CA8E0, o2);
         }
         }
     }
@@ -1077,7 +1077,7 @@ void func_801C8128(void) {
 loop_1:
     temp_a0 = var_s0;
     var_s0 += 1;
-    temp_v0 = func_80030934(temp_a0);
+    temp_v0 = lookupChar(temp_a0);
     if (temp_v0 != NULL) {
         temp_v1 = temp_v0->actor;
         temp_v1->flags = (u16) (temp_v1->flags & 0xFFFE);
@@ -1104,7 +1104,7 @@ void func_801C81BC(Obj *obj) {
     Def *def;
     u32 *ot;
 
-    if ((u8)func_80037E68((Particle *)obj)) {
+    if ((u8)particleSetGte((Particle *)obj)) {
         return;
     }
     def = obj->def;
@@ -1763,7 +1763,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
             if (cnt != 0) {
                 VECTOR *e;
                 t = &pts[k];
-                e = func_80034024((s32)D_801CA6AC);
+                e = particleMakeAll((s32)D_801CA6AC);
                 if (e != 0) {
                     e->vx = t->vx << 16;
                     e->vy = t->vy << 16;
@@ -1771,7 +1771,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                 }
                 if (D_801CA6B0 != 0) {
                     if (rand() % (odds + 1) == 0) {
-                        e = func_80034024((s32)D_801CA6B0);
+                        e = particleMakeAll((s32)D_801CA6B0);
                         if (e != 0) {
                             e->vx = t->vx << 16;
                             e->vy = t->vy << 16;

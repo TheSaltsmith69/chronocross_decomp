@@ -37,8 +37,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x100:
         i = 0;
-        while ((ac = func_800309D0(i++)) != 0) {
-            t = func_8003C630(0x14, func_801C6134);
+        while ((ac = lookupTarget(i++)) != 0) {
+            t = taskAllocMust(0x14, func_801C6134);
             t->h0 = 0;
             t->h2 = e->u[2];
             t->w10 = ac->actor;
@@ -162,7 +162,7 @@ void func_801C6134(Tk2 *t) {
     }
     t->h0 += D_1F800010;
     if (t->h2 < t->h0) {
-        func_80033F20(t);
+        taskFree(t);
         return;
     }
     actorUpdateMotion(k);

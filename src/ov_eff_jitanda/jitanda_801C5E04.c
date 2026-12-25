@@ -459,10 +459,10 @@ void func_801C6F78(void) {
     Actor *m;
 
     D_800A1288 = 0;
-    for (i = 0; (D_801C85AC = func_800309D0(i)) != 0; i++) {
+    for (i = 0; (D_801C85AC = lookupTarget(i)) != 0; i++) {
         actorClearFlags(D_801C85AC->actor, ACTOR_SHADOW);
     }
-    m = (D_801C85AC = func_8003099C(0))->actor;
+    m = (D_801C85AC = lookupCaster(0))->actor;
     D_801C8580 = 0;
     D_801C85D4 = ((m->pos.vx >> 12) + 0x1400) >> 9;
     D_801C85D6 = ((m->pos.vz >> 12) + 0x1400) >> 9;
@@ -486,7 +486,7 @@ void func_801C6F78(void) {
     }
     func_80029C68(D_801C8550);
     func_8002E5B8();
-    D_801C85AC = func_8003099C(0);
+    D_801C85AC = lookupCaster(0);
     D_801C85AC->hC = 0x80;
     scriptStart(D_801C85AC->actor, 0x80, D_801C85AC->b1A);
 }
@@ -523,7 +523,7 @@ void func_801C7164(void) {
     func_801C7478(D_801C85B4, D_8007EE0C);
     if (D_800A1288 == 0) {
         for (i = 0;; i++) {
-            BattleChar *a = func_800309D0(i);
+            BattleChar *a = lookupTarget(i);
             Actor *m;
             s32 x, z;
             D_801C85AC = a;
@@ -542,7 +542,7 @@ void func_801C7408(void) {
     s32 i = 0;
     Actor *q;
     D_801C85B0->flags = 0;
-    while ((D_801C85AC = func_800309D0(i)) != 0) {
+    while ((D_801C85AC = lookupTarget(i)) != 0) {
         i++;
         q = D_801C85AC->actor;
         q->pos.vy = 0;

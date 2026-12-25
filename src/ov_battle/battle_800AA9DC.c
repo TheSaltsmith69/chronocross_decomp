@@ -47,7 +47,7 @@ extern struct { s16 n; } FRAMES asm("D_1F800010"); /* FAKE: as a struct the load
     p.vz = (q[0].vz * w[k] + q[1].vz * w[k + 1] + q[2].vz * w[k + 2]) >> 16; \
 }
 
-#define getCasterOrTarget(c, arg) { if (arg[1] == 0) c = func_8003099C(arg[2]); else c = func_800309D0(arg[2]); }
+#define getCasterOrTarget(c, arg) { if (arg[1] == 0) c = lookupCaster(arg[2]); else c = lookupTarget(arg[2]); }
 
 /* Set up a ColorTask for so many frames, ... */
 #define startColor(q, from, to, time) { \
@@ -555,7 +555,7 @@ s32 MoveT(Actor *a) {
     stopMove(a, name);
     reportHop(a, name);
     stopOvalMove(a, name);
-    c = func_800309D0(id);
+    c = lookupTarget(id);
     if (!c) {
         func_80029D9C();
     }
@@ -588,7 +588,7 @@ s32 MoveS(Actor *a) {
     stopMove(a, name);
     reportHop(a, name);
     stopOvalMove(a, name);
-    c = func_800309D0(id);
+    c = lookupTarget(id);
     if (!c) {
         func_80029D9C();
     }
@@ -740,7 +740,7 @@ s32 kz_OvalMoveS(Actor *a) {
         func_8009AD74(a, other, &v, 0xF);
         break;
     case 6:
-        func_80031AC0(&m.m, 4, 0);
+        charPlace(&m.m, 4, 0);
         v.vx = m.m.t[0] << 12;
         v.vy = m.m.t[1] << 12;
         v.vz = m.m.t[2] << 12;
@@ -805,7 +805,7 @@ s32 kz_GetPos(Actor *a) {
         func_8009AD74(a, other, &v, 0xF);
         break;
     case 6:
-        func_80031AC0(&m, 4, 0);
+        charPlace(&m, 4, 0);
         v.vx = m.t[0] << 12;
         v.vy = m.t[1] << 12;
         v.vz = m.t[2] << 12;
@@ -914,7 +914,7 @@ s32 kz_GetRaitoPos(Actor *a) {
         func_8009AD74(a, other, &to, 0xF);
         break;
     case 6:
-        func_80031AC0(&m, 4, 0);
+        charPlace(&m, 4, 0);
         to.vx = m.t[0] << 12;
         to.vy = m.t[1] << 12;
         to.vz = m.t[2] << 12;
@@ -972,13 +972,13 @@ s32 kz_GetKabuShockPos(Actor *a) {
     kind = arg[1];
     switch (arg[1]) {
     case 0:
-        c = func_8003099C(arg[2]);
+        c = lookupCaster(arg[2]);
         break;
     case 1:
-        c = func_800309D0(arg[2]);
+        c = lookupTarget(arg[2]);
         break;
     case 2:
-        c = func_80030934(arg[2]);
+        c = lookupChar(arg[2]);
         break;
     }
     if (!c) {
@@ -1466,13 +1466,13 @@ s32 PitchDown(Actor *a) {
     c = 0;
     switch (arg[1]) {
     case 0:
-        c = func_8003099C(arg[2]);
+        c = lookupCaster(arg[2]);
         break;
     case 1:
-        c = func_800309D0(arg[2]);
+        c = lookupTarget(arg[2]);
         break;
     case 2:
-        c = func_80030934(arg[2]);
+        c = lookupChar(arg[2]);
         break;
     }
     if (c == 0) {
@@ -1618,7 +1618,7 @@ s32 Look(Actor *a) {
     reportHop(a, name);
     stopOvalMove(a, name);
     stopRotation(a, name);
-    c = func_800309D0(id);
+    c = lookupTarget(id);
     if (!c) {
         func_80029D9C();
     }
@@ -1699,13 +1699,13 @@ s32 kz_FaceLockOn(Actor *a) {
 
     switch (kind) {
     case 0:
-        c = func_8003099C(arg[2]);
+        c = lookupCaster(arg[2]);
         break;
     case 1:
-        c = func_800309D0(arg[2]);
+        c = lookupTarget(arg[2]);
         break;
     case 2:
-        c = func_80030934(arg[2]);
+        c = lookupChar(arg[2]);
         break;
     }
     if (!c) {
@@ -1982,7 +1982,7 @@ s32 kz_GetNumberTarget(Actor *a) {
     n = 0;
     me = -1;
     while (1) {
-        p = func_800309D0(n);
+        p = lookupTarget(n);
         if (p == 0) {
             break;
         }
@@ -2226,7 +2226,7 @@ s32 kz_CallDamageTarget(void) {
     s16 *arg;
     BattleChar *c;
 
-    c = func_800309D0(arg[1]);
+    c = lookupTarget(arg[1]);
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CallDamageTarget()", D_800A0F00[1]);
     }
@@ -2279,9 +2279,9 @@ s32 scriptCamera(Actor *a) {
             r = func_8004227C(0xC, name, own->flags & 0x3F);
         }
         if (r) {
-            func_80032D40(r);
+            cameraScriptStartRes(r);
         } else {
-            func_800329B8(name);
+            cameraScriptStartByName(name);
         }
         D_800A32F4 = name;
     }
@@ -2290,7 +2290,7 @@ s32 scriptCamera(Actor *a) {
 
 /* Stop all of them. */
 s32 scriptCameraStop(void) {
-    func_80032D78(0);
+    cameraScriptEndByName(0);
     return 1;
 }
 
@@ -2738,12 +2738,12 @@ void Kz_procLight(LightTask *t) {
                 func_80029DD8(NO_NEW_LIGHT);
             }
             i = 0;
-            while ((p = func_8003099C(i)) != 0) {
+            while ((p = lookupCaster(i)) != 0) {
                 actorClearFlags(p->actor, 0x100);
                 i++;
             }
             i = 0;
-            while ((p = func_800309D0(i)) != 0) {
+            while ((p = lookupTarget(i)) != 0) {
                 actorClearFlags(p->actor, 0x100);
                 i++;
             }
@@ -2774,12 +2774,12 @@ s32 scriptLight(Actor *a) {
     t->time = arg[7];
     t->speed = (arg[6] - D_8007E8A8[k].w14) / t->time;
     i = 0;
-    while ((p = func_8003099C(i))) {
+    while ((p = lookupCaster(i))) {
         actorSetFlags(p->actor, 0x100);
         i++;
     }
     i = 0;
-    while ((p = func_800309D0(i))) {
+    while ((p = lookupTarget(i))) {
         actorSetFlags(p->actor, 0x100);
         i++;
     }
@@ -3094,7 +3094,7 @@ s32 scriptSound(Actor *a) {
 
 /* Take over caster arg[1], ... */
 s32 scriptTakeCaster(Actor *a) {
-    BattleChar *c = func_8003099C(a->args[1]);
+    BattleChar *c = lookupCaster(a->args[1]);
 
     if (c == 0) {
         func_80029DD8(NO_CASTER);
@@ -3105,7 +3105,7 @@ s32 scriptTakeCaster(Actor *a) {
 
 /* ... target arg[1], ... */
 s32 scriptTakeTarget(Actor *a) {
-    BattleChar *c = func_800309D0(a->args[1]);
+    BattleChar *c = lookupTarget(a->args[1]);
 
     if (c == 0) {
         func_80029DD8(NO_TARGET);
@@ -3120,7 +3120,7 @@ s32 scriptTakeTargets(Actor *a) {
     BattleChar *c;
 
     while (1) {
-        c = func_800309D0(i);
+        c = lookupTarget(i);
         i++;
         if (c == 0) {
             break;
@@ -3142,7 +3142,7 @@ s32 scriptWaitTaken(Actor *a) {
 /* Copy variable arg[2] of a caster to variable arg[3], ... */
 s32 scriptGetCasterVar(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_8003099C(arg[1]);
+    BattleChar *c = lookupCaster(arg[1]);
     s32 d, s;
 
     if (c == 0) {
@@ -3157,7 +3157,7 @@ s32 scriptGetCasterVar(Actor *a) {
 /* ... of a target, ... */
 s32 scriptGetTargetVar(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800309D0(arg[1]);
+    BattleChar *c = lookupTarget(arg[1]);
     s32 d, s;
 
     if (c == 0) {
@@ -3172,7 +3172,7 @@ s32 scriptGetTargetVar(Actor *a) {
 /* ... and variable arg[3] to variable arg[2] of a caster, ... */
 s32 scriptSetCasterVar(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_8003099C(arg[1]);
+    BattleChar *c = lookupCaster(arg[1]);
     s32 d, s;
 
     if (c == 0) {
@@ -3187,7 +3187,7 @@ s32 scriptSetCasterVar(Actor *a) {
 /* ... of a target. */
 s32 scriptSetTargetVar(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800309D0(arg[1]);
+    BattleChar *c = lookupTarget(arg[1]);
     s32 d, s;
 
     if (c == 0) {
@@ -3212,7 +3212,7 @@ s32 kz_CallDamTarget(Actor *a) {
     if (!caster) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[0]);
     }
-    c = func_800309D0(a->args[1]);
+    c = lookupTarget(a->args[1]);
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[1]);
     }
@@ -3236,7 +3236,7 @@ s32 kz_CallDamTargetAll(Actor *a) {
     if (!caster) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTargetAll()", D_800A0F00[0]);
     }
-    for (i = 0; (c = func_800309D0(i)) != 0; i++) {
+    for (i = 0; (c = lookupTarget(i)) != 0; i++) {
         if (a != c->actor) {
             scriptStart(c->actor, caster->hC, 7);
         }

@@ -15,7 +15,7 @@ extern u8 D_8006B3F9;                 /* 0: with the settings for tests */
 extern u8 D_8006B43D;                 /* controller vibration is on */
 extern u8 D_800724E4;                 /* the world map shows which world it is, home or another; story byte 0x52 */
 extern u8 D_8007E788;                 /* that can be switched on and off; story byte 0x50 */
-extern u32 *D_8007EC18;               /* where func_8002FE30 draws */
+extern u32 *D_8007EC18;               /* where dbgPrintf draws */
 extern s32 D_8007EE10;                /* VSync(-1) at the last frame */
 extern u8 *D_8007EE20[2];             /* packet buffers, see unk_8003CB78.c */
 extern u8 *D_8007EE38;                /* start of the one in use */
@@ -112,7 +112,7 @@ void func_8003FD00(void) {
             if (D_8006B3F7 == 0) {
                 pollhost();
             }
-            func_80030680();
+            dbgTextReset();
             func_800404F4(ot);
             D_8007EC18 = ot;
             /* L1 L2 R1 R2 select start */
@@ -120,15 +120,15 @@ void func_8003FD00(void) {
                 L8003F63C();
             }
             if (D_8006B3F9 == 0) {
-                func_8002FE30("\n%s\n", D_800622E8);
-                func_8002FE30("debug %B\n", D_8006B456);
-                func_800307CC(1);
+                dbgPrintf("\n%s\n", D_800622E8);
+                dbgPrintf("debug %B\n", D_8006B456);
+                dbgSetNarrow(1);
                 if (D_8007E9E8[0].pressed & 0x10) {
                     if (D_8006B456 = (D_8006B456 == 0)) {
                         D_8006B457 = D_8006B456;
                     }
                 }
-                func_8002FE30("disp key %B\n\0\0\0" /* FAKE: padding, last string of the object */, D_8006B3EF);
+                dbgPrintf("disp key %B\n\0\0\0" /* FAKE: padding, last string of the object */, D_8006B3EF);
                 if (D_8007E9E8[0].pressed & 0x20) {
                     D_8006B3EF = D_8006B3EF == 0;
                 }

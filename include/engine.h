@@ -564,43 +564,43 @@ void func_8002C130(void);
 void func_8002C9C0(void *func);                /* end all tasks with this function */
 s32 func_8002CEB4(s32 mode, EffectMsg *msg);   /* default effect handler */
 void func_8002E5B8(void);
-void func_8002FE30(char *fmt, ...);           /* printf */
-void *func_80030814(u8 *script, s32 code);     /* find a particle code */
-void func_800308E0(BattleCharFunc);
-void func_800308EC(void *func);
-void func_80030910(void *func);
-void func_80030928(BattleCharFunc);
-void func_800308F8(BattleCharFunc);            /* replace func_800309D0's lookup */
-void func_80030904(BattleCharFunc);            /* replace func_8003099C's lookup */
-BattleChar *func_80030934(s32 index);
-BattleChar *func_80030968(s32 index);
-BattleChar *func_8003099C(s32 index);
-BattleChar *func_800309D0(s32 index);
-BattleChar *func_80030A04(s32 index);
-BattleChar *func_80030A38(s32 index);
-Actor *func_80031AC0(MATRIX *m, s32, s32);
-void func_80032C5C(Resource *);
-s32 func_8003332C(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* load pictures */
-Resource *func_80033974(void *, s32);
-void *func_80033D80(s32 size, void *func);     /* start a task, or return 0 */
-void func_80033F20(void *task);                /* end a task */
-s32 func_80037E68(Particle *);
-void func_80039038(Particle *);
-void func_8003944C(Particle *);
-void func_8003AFE4(s32);
-void func_8003B12C(void *task, void *);
-void func_8003B134(void *task, void *func);    /* change a task's function */
-void *func_8003B2B0();
-void func_8003B490(Resource *, SVECTOR *);
-void func_8003B594(Resource *);
-void func_8003B660(s32);
-void func_8003B8C8(Resource *);
-s32 func_8003B9A8(Particle *);
-Particle *func_8003BD34(Particle *prev, Resource *gen);
-void *func_8003BE00(void *prev, void *func);   /* next task with this function */
-void func_8003BEC4(void *gen, s32);
-void func_8003C22C(void *);
-void *func_8003C630(s32 size, void *func);     /* start a task */
+void dbgPrintf(char *fmt, ...);               /* printf */
+void *particleFindCommand(u8 *script, s32 code); /* find a particle code */
+void setCharFinder(BattleCharFunc);
+void setActionFinder(void *func);
+void setNextActionFinder(void *func);
+void setCasterFinder2(BattleCharFunc);
+void setTargetFinder(BattleCharFunc);          /* replace lookupTarget's lookup */
+void setCasterFinder(BattleCharFunc);          /* replace lookupCaster's lookup */
+BattleChar *lookupChar(s32 index);
+BattleChar *lookupAction(s32 index);
+BattleChar *lookupCaster(s32 index);
+BattleChar *lookupTarget(s32 index);
+BattleChar *lookupNextAction(s32 index);
+BattleChar *lookupCaster2(s32 index);
+Actor *charPlace(MATRIX *m, s32, s32);
+void cameraScriptEnd(Resource *);
+s32 imagesLoad(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);      /* load pictures */
+Resource *unpackNew(void *, s32);
+void *taskAlloc(s32 size, void *func);         /* start a task, or return 0 */
+void taskFree(void *task);                     /* end a task */
+s32 particleSetGte(Particle *);
+void particleDrawModel(Particle *);
+void particleDrawPictures(Particle *);
+void genEndByName(s32);
+void taskSetDraw(void *task, void *);
+void taskSetFunc(void *task, void *func);      /* change a task's function */
+void *genMakeParticle();
+void genSetPos(Resource *, SVECTOR *);
+void genStart(Resource *);
+void genStartByName(s32);
+void genKill(Resource *);
+s32 particleIsLastFrame(Particle *);
+Particle *genNextParticle(Particle *prev, Resource *gen);
+void *taskFindNext(void *prev, void *func);    /* next task with this function */
+void genSetOff(void *gen, s32);
+void particleEnd(void *);
+void *taskAllocMust(s32 size, void *func);     /* start a task */
 void func_8003CB78(s32, s32);
 void func_8003CCB0(void);
 Resource *func_8003D070(s32 size, void *);
@@ -610,8 +610,8 @@ void func_8003DB78(void *);
 s32 func_8003DC64(void *);
 void func_8003F884(void *, u32);
 extern u32 *D_8007EDFC;
-void func_800307F8(u32 *ot);
-void func_80032FAC(void *);
+void dbgSetOt(u32 *ot);
+void cameraUse(void *);
 void func_8003CC2C(s32 buffer);
 void func_8003E444(void);
 void func_8003F8C4(s32 *);     /* removes from the list of what every vertical blank calls, ... */

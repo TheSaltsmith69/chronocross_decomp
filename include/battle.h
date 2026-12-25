@@ -18,7 +18,7 @@ typedef struct {
     s16 kind;         /* 1: attack, 2: something with an effect program */
     s16 which;        /* which attack */
 } BattleAction;
-#define getAction() ((BattleAction *(*)(void))func_80030968)()
+#define getAction() ((BattleAction *(*)(void))lookupAction)()
 
 /* Run something on another stack: the scratchpad is faster, and the normal one may be short. */
 #define SetStack(addr) { __asm__ volatile("addu $8,%0,$0" : : "r"(addr) : "$8", "memory"); __asm__ volatile("sw $29,0($8)" : : : "$8", "memory"); __asm__ volatile("addiu $8,$8,-4" : : : "$8", "memory"); __asm__ volatile("addu $29,$8,$0" : : : "$8", "memory"); }
@@ -372,8 +372,8 @@ void func_80029D70(s32, s32, void *);
 u8 func_8002A040(s32);
 void func_8002E2EC(s32, s32, s32, s32, s32);
 void func_8002E430(s32, s32, s32, s32, s32);
-u8 func_80032A08(s32);
-void func_80033074(s32);
+u8 cameraScriptRunning(s32);
+void cameraSetLens(s32);
 void func_80042928(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color);   /* draw a sprite of a font */
 void func_8004A18C(u16 sound, s32 volume, s32, s32);
 extern Actor *D_800723B4;
@@ -381,7 +381,7 @@ extern Actor *D_800723BC;
 extern Actor *D_800723C4;
 s32 func_80019690(s32 a, s32 b);             /* a random number from a to b */
 void func_8002B34C(void);
-void func_80033588(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
+void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
 void *func_8003D704(void *, s32);
 void func_80040928(Resource *);        /* take it out of the list */
 void func_800424AC(Resource *, u32 type, u32 name, void *data);   /* make one here */
@@ -412,8 +412,8 @@ void func_80029D9C(void);                    /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
 void func_8002A200(void *data, s32 name);    /* start a generator */
 void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
-void func_800329B8(s32 name);                /* start a camera script, by name */
-void func_80032D40(Resource *);              /* the same */
+void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
+void cameraScriptStartRes(Resource *);       /* the same */
 void func_8004A1DC(void *, s32, s32 pan, s32 volume);
 void actorGetTexturePos(Actor *, s16 *x, s16 *y); /* place of its texture */
 void actorSetDraw(Actor *, void *draw);
@@ -450,13 +450,13 @@ void func_8002BC6C(void);
 void func_8002CA14(s32 name);                /* stop the generators with this name */
 void func_8002CA80(s32 name);                /* let them go on */
 void func_8002E660(s32 n);                   /* load the program of effect n */
-void func_800318BC(void);                    /* set the camera */
-void func_800324F0(Actor *, s32 n, SVECTOR *pos, MATRIX *);   /* place of a part of it */
-void func_80032D78(s32);
-void func_80032E60(SVECTOR *from, SVECTOR *at, s32, s32 speed);   /* move the camera */
-Particle *func_80034024(ParticleGen *);      /* make a particle */
-void func_8003B210(void *task);              /* run it now */
-void func_8003BC80(s32);
+void cameraLook(void);                       /* set the camera */
+void actorAttachPoint(Actor *, s32 n, SVECTOR *pos, MATRIX *); /* place of a part of it */
+void cameraScriptEndByName(s32);
+void cameraMoveTo(SVECTOR *from, SVECTOR *at, s32, s32 speed);    /* move the camera */
+Particle *particleMakeAll(ParticleGen *);    /* make a particle */
+void taskDraw(void *task);                   /* run it now */
+void charsSetFog(s32);
 void func_8003F940(s32 name, s32, s32, s32);
 void func_8004A87C(s32 song, s32 frames, s32 volume);
 void actorFreeShadowCopy(Actor *);

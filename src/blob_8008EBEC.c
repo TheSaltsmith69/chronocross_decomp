@@ -1978,17 +1978,17 @@ void actorStartMotion(Actor *a, s32 number, s32 how) {
         number -= 0x80;
         if (t != NULL) {
             if (number >= *t) {
-                func_8002FE30("Kz_motionSetNumber(): err000 %x\n", number + 0x80);
+                dbgPrintf("Kz_motionSetNumber(): err000 %x\n", number + 0x80);
                 return;
             }
         } else {
-            func_8002FE30("Kz_motionSetNumber(): err001\n");
+            dbgPrintf("Kz_motionSetNumber(): err001\n");
             return;
         }
     } else {
         t = (u32 *)a->model->motions;
         if (number >= *t) {
-            func_8002FE30("Kz_motionSetNumber(): err002 %x\n"); /* bug: without the number */
+            dbgPrintf("Kz_motionSetNumber(): err002 %x\n"); /* bug: without the number */
             return;
         }
     }
@@ -2766,7 +2766,7 @@ void updateBlinks(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_80030934(i)) != NULL) {
+    while ((c = lookupChar(i)) != NULL) {
         i++;
         c->actor->eyesDrawn = 0;
     }
@@ -3559,18 +3559,18 @@ void scriptStart(Actor *a, s32 file, s32 number) {
         file &= 0x7F;
     }
     if (p == NULL) {
-        func_8002FE30("Kz_anmseqSetNubmer(): err000\n");
+        dbgPrintf("Kz_anmseqSetNubmer(): err000\n");
         return;
     }
     if ((u32)file >= *p) {
-        func_8002FE30("Kz_anmseqSetNubmer(): err001 %x\n", n);
+        dbgPrintf("Kz_anmseqSetNubmer(): err001 %x\n", n);
         return;
     }
     file++;
     base = p[file];
     off = ((s16 *)base)[number];
     if (off == 0) {
-        func_8002FE30("Kz_anmseqSetNubmer(): err002 %x %x\n", file, number);
+        dbgPrintf("Kz_anmseqSetNubmer(): err002 %x %x\n", file, number);
         return;
     }
     a->args = (s16 *)(base + off);
@@ -3825,10 +3825,10 @@ s32 scriptWaitVar(Actor *a) {
 
 /* If the same character attacks next, the script ends here: the attacks follow each other at once. */
 #define END_IF_NEXT(a) { \
-    BattleAction *next = ((BattleAction *(*)(void))func_80030A04)(); \
+    BattleAction *next = ((BattleAction *(*)(void))lookupNextAction)(); \
  \
     if (next != NULL && next->kind == 1) { \
-        BattleChar *c = func_80030A38(0); \
+        BattleChar *c = lookupCaster2(0); \
  \
         if (c != NULL && c->actor == a) { \
             END_SCRIPT(a) \
@@ -4053,7 +4053,7 @@ s32 scriptStartParticles(Actor *a) {
         t->actor = a;
         t->how = arg->how;
         t->point = arg->point.b;
-        t->time = func_8003BEA0(r);
+        t->time = genLength(r);
         t->x = arg->x;
         t->y = arg->y;
         t->z = arg->z;
@@ -4061,8 +4061,8 @@ s32 scriptStartParticles(Actor *a) {
         t->ry = arg->ry;
         t->rz = arg->rz;
         particleTaskPlace(t, (SVECTOR *)v, m);
-        func_8003B550(r, &t->m);
-        func_8003B594(r);
+        genSetMatrix(r, &t->m);
+        genStart(r);
     }
     if (bones != NULL) {
         func_8003D504(bones);
@@ -4198,7 +4198,7 @@ s32 scriptNop2(Actor *a) {
 /* 0x23: print a variable */
 s32 scriptPrint(Actor *a) {
     /* FAKE: s32 */
-    func_8002FE30("%3x\n", ((s32 (*)(Actor *, s32))scriptGetVar)(a, a->args[1]));
+    dbgPrintf("%3x\n", ((s32 (*)(Actor *, s32))scriptGetVar)(a, a->args[1]));
     return 2;
 }
 
@@ -4255,7 +4255,7 @@ void updateActors(void) {
     }
     actorTaskRunAll();
     i = 0;
-    while ((c = func_80030934(i)) != NULL) {
+    while ((c = lookupChar(i)) != NULL) {
         Actor *a = c->actor;
 
         if (a != NULL) {
@@ -4270,7 +4270,7 @@ void updateActors(void) {
         i++;
     }
     i = 0;
-    while ((c = func_80030934(i)) != NULL) {
+    while ((c = lookupChar(i)) != NULL) {
         Actor *a = c->actor;
 
         if (a != NULL) {
@@ -4280,7 +4280,7 @@ void updateActors(void) {
     }
     if (D_8006B479 == 1) {
         i = 0;
-        while ((c = func_80030934(i)) != NULL) {
+        while ((c = lookupChar(i)) != NULL) {
             s32 blinks = (c->w14 >> 12) & 1;
             Actor *a = c->actor;
 

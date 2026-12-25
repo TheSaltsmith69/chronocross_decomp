@@ -20,8 +20,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         s32 i = 0;
         Actor *k;
 
-        while ((ac = func_800309D0(i++)) != 0) {
-            t = func_8003C630(sizeof(ScaleFade), func_801C6090);
+        while ((ac = lookupTarget(i++)) != 0) {
+            t = taskAllocMust(sizeof(ScaleFade), func_801C6090);
             t->time = 0;
             t->duration = e->u[2];
             t->target = ac;
@@ -39,8 +39,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         ScaleFade *t;
         s32 i = 0;
 
-        while ((ac = func_800309D0(i++)) != 0) {
-            t = func_8003C630(sizeof(ScaleFade), func_801C6090);
+        while ((ac = lookupTarget(i++)) != 0) {
+            t = taskAllocMust(sizeof(ScaleFade), func_801C6090);
             t->time = 0;
             t->duration = e->u[2];
             t->target = ac;
@@ -88,7 +88,7 @@ void func_801C5FDC(ScaleFade *fade) {
         fade->time += dt;
         if (fade->duration < fade->time) {
             s = fade->to;
-            func_80033F20(fade);
+            taskFree(fade);
         }
         q->scale.vy = s;
     }
@@ -106,7 +106,7 @@ void func_801C6090(ScaleFade *fade) {
         fade->time += dt;
         if (fade->duration < fade->time) {
             s = fade->to;
-            func_80033F20(fade);
+            taskFree(fade);
         }
         q->scale.vy = s;
     }

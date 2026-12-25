@@ -2047,8 +2047,8 @@ void func_800204C0(Actor *actor, u32 *ot) {
     SetTransMatrix(D_800A1274);
     func_80020D30(actor, ot);
     u = VSync(1) - u;
-    func_8002FE30("vertex tras = %d\n", t);
-    func_8002FE30("draw = %d\n", u);
+    dbgPrintf("vertex tras = %d\n", t);
+    dbgPrintf("draw = %d\n", u);
 }
 
 /* Set the colors, texture and flags for the drawing in assembly. */

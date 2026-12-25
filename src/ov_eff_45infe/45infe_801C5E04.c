@@ -54,7 +54,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 }
 
 void func_801C5EF8(EffectMsg *a) {
-    D_801C6A40 = func_800309D0(0);
+    D_801C6A40 = lookupTarget(0);
     D_801C6A18 = 0x180;
     D_801C6A4C = 0;
     D_801C6A1C = a->h[4];
@@ -64,9 +64,9 @@ void func_801C5EF8(EffectMsg *a) {
 void func_801C5F54(EffectMsg *a0) {
     s32 i = 0;
     Actor *q;
-    while ((D_801C6A40 = func_80030934(i)) != 0) {
+    while ((D_801C6A40 = lookupChar(i)) != 0) {
         q = D_801C6A40->actor;
-        if (D_801C6A40 != func_800309D0(0)) {
+        if (D_801C6A40 != lookupTarget(0)) {
             actorSetFlags(q, ACTOR_HIDDEN);
         }
         i++;
@@ -83,7 +83,7 @@ void func_801C6000() {
     void *x;
     Actor *k;
 
-    while ((D_801C6A40 = func_80030934(i)) != 0) {
+    while ((D_801C6A40 = lookupChar(i)) != 0) {
         BattleChar *c = D_801C6A40;
         u32 f = (c->w14 >> 8) & 1;
         Actor *m = c->actor;
@@ -93,7 +93,7 @@ void func_801C6000() {
         }
         i++;
     }
-    D_801C6A40 = func_800309D0(0);
+    D_801C6A40 = lookupTarget(0);
     k = D_801C6A40->actor;
     actorClearFlags(k, ACTOR_HIDDEN);
     k->pos.vy = 0;
@@ -106,7 +106,7 @@ void func_801C6000() {
 }
 
 void func_801C60F4(void) {
-    BattleChar *p = func_800309D0(0);
+    BattleChar *p = lookupTarget(0);
     D_801C6A40 = p;
     D_801C6A2C = p->actor->pos;
     D_801C6A14 = 0;
@@ -118,7 +118,7 @@ void func_801C60F4(void) {
 }
 
 void func_801C6190(void) {
-    BattleChar *p = func_800309D0(0);
+    BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     s32 t;
     D_801C6A40 = p;

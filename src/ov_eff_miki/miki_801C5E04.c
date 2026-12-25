@@ -340,7 +340,7 @@ void func_801C6E88(void) {
 
     D_801C6F70 = 0;
     func_8002E5B8();
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     D_801C6F90 = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);

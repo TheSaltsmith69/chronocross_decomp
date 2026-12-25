@@ -145,8 +145,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     switch (msg) {
     case 0x103:
         i = 0;
-        while ((o = func_800309D0(i++)) != 0) {
-            t = func_8003C630(0x14, func_801C79FC);
+        while ((o = lookupTarget(i++)) != 0) {
+            t = taskAllocMust(0x14, func_801C79FC);
             t->h0 = 0;
             t->h2 = m->u[2];
             t->w10 = o;
@@ -161,8 +161,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         }
         break;
     case 0x102:
-        func_80031AC0(&e2, 3, 0);
-        func_80031AC0(&e, 4, 0);
+        charPlace(&e2, 3, 0);
+        charPlace(&e, 4, 0);
         v.vx = 0;
         v.vy = 0;
         v.vz = 0;
@@ -170,7 +170,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         w.vy = e.t[1];
         w.vz = e.t[2];
         j = 0;
-        while ((o2 = func_800309D0(j++)) != 0) {
+        while ((o2 = lookupTarget(j++)) != 0) {
             q2 = o2->actor;
             q2->rot.vy = 0xC00;
             q2->scale.vy = 0x1000;
@@ -185,7 +185,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     case 0x100:
         n = func_80041F0C(0xA, 0x30616E61);
         if (n != 0) {
-            s = func_8003B2B0(func_80041F6C(n));
+            s = genMakeParticle(func_80041F6C(n));
             b = func_80041F6C(s->w1C);
             s->w0 += ((b->h30 - b->h38) / 2) << 16;
             s->w8 -= ((b->h44 - b->h4C) / 2) << 16;
@@ -500,9 +500,9 @@ void func_801C7180(Ob *o) {
     s32 i, d;
     u16 r;
 
-    p = func_80030814(o->wC->script, 0x39);
+    p = particleFindCommand(o->wC->script, 0x39);
     if (p != 0) {
-        k = func_80031AC0((MATRIX *)buf, p->b2, p->b3);
+        k = charPlace((MATRIX *)buf, p->b2, p->b3);
         if (k != 0) {
             k->flags &= ~0x200;
             k->pos.vx = o->w0 >> 4;
@@ -554,10 +554,10 @@ void func_801C73AC(void) {
     D_801C7DE8 = func_80041F6C(func_80041F0C(0xE, 0x32727573));
     D_801C7DE0 = func_80041F6C(func_80041F0C(0x13, 0));
     D_801C7DE0->h12 |= 1;
-    func_8003B134(func_8003B2B0(func_80041F6C(func_80041F0C(0xA, 0x616B7579))), func_801C734C);
-    D_801C7DFC = func_8003BD34(0, func_80041F0C(0xA, 0x676E6972));
+    taskSetFunc(genMakeParticle(func_80041F6C(func_80041F0C(0xA, 0x616B7579))), func_801C734C);
+    D_801C7DFC = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
     f = (u32)func_801C7180;
-    o = func_80030814((u8 *)((Tg *)func_80041F6C(func_80041F0C(0xA, 0x656C6F68)))->w14, 0x48);
+    o = particleFindCommand((u8 *)((Tg *)func_80041F6C(func_80041F0C(0xA, 0x656C6F68)))->w14, 0x48);
     if (o != 0) {
         o->h4 = f;
         o->h6 = f >> 16;
@@ -632,7 +632,7 @@ void func_801C7500(void) {
 void func_801C7738(s32 arg0, u8 *arg1) {
     Ev *temp_v0;
 
-    temp_v0 = func_8003C630(4, func_801C7780);
+    temp_v0 = taskAllocMust(4, func_801C7780);
     temp_v0->h0 = (u16) *(u16 *)(arg1 + 4);
     temp_v0->h2 = (u16) *(u16 *)(arg1 + 4);
 }
@@ -646,7 +646,7 @@ void func_801C7780(Ev *e) {
     GetDispEnv(&d);
     e->h0 -= D_1F800010;
     if (e->h0 < 0) {
-        func_80033F20(e);
+        taskFree(e);
         return;
     }
     m = (e->h2 - e->h0) * d.disp.h / e->h2;
@@ -747,7 +747,7 @@ void func_801C79FC(Tk *t) {
         if (t->h2 < t->h0) {
             u = w->pos;
             r = t->h6;
-            func_80033F20(t);
+            taskFree(t);
         }
         k->scale.vy = r;
         k->pos.vx = u.vx << 12;
@@ -773,8 +773,8 @@ void func_801C7C38(void) {
     func_80029C94(D_801C7D68);
     D_801C7DE0->h12 &= 0xFFFE;
     func_8002C9C0(func_801C734C);
-    func_80031AC0(&a, 3, 0);
-    func_80031AC0(&b, 4, 0);
+    charPlace(&a, 3, 0);
+    charPlace(&b, 4, 0);
     s.vx = 0;
     s.vy = 0;
     s.vz = 0;
@@ -782,7 +782,7 @@ void func_801C7C38(void) {
     v.vy = b.t[1];
     v.vz = b.t[2];
     i = 0;
-    while ((ac = func_800309D0(i++)) != 0) {
+    while ((ac = lookupTarget(i++)) != 0) {
         k = ac->actor;
         k->scale.vy = 0x1000;
         k->pos.vx = ac->pos.vx << 12;

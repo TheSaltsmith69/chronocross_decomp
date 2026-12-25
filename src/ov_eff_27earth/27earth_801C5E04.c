@@ -54,7 +54,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 void func_801C5E9C(void) {
     D_801C627C = 0;
-    D_801C62AC = func_8003099C(0);
+    D_801C62AC = lookupCaster(0);
     if (D_801C62AC->h18 & 0x8000) {
         D_801C6284 = 0x800;
     }
@@ -65,7 +65,7 @@ void func_801C5E9C(void) {
 /* Turn vector 8 of the model by angle D_801C6284_h5EF4. */
 void func_801C5EF4(Resource *e) {
     SVECTOR a, b;
-    Q *q = func_80030814(((ParticleGen *)func_80041F6C(e))->script, 8);
+    Q *q = particleFindCommand(((ParticleGen *)func_80041F6C(e))->script, 8);
 
     a.vx = q->h2;
     a.vy = q->h4;
@@ -82,14 +82,14 @@ void func_801C6000(Resource *a0) {
     H6000 v;
     U6000 u;
     u8 *d;
-    u8 *s = (u8 *)((u16 *)func_80030814(((ParticleGen *)func_80041F6C(a0))->script, 6) + 2);
+    u8 *s = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)func_80041F6C(a0))->script, 6) + 2);
     d = (u8 *)&u;
     d[0] = s[0];
     d[1] = s[1];
     d[2] = s[2];
     d[3] = s[3];
     if (u.f) {
-        u16 *q = func_80030814(((ParticleGen *)func_80041F6C(a0))->script, 0x19);
+        u16 *q = particleFindCommand(((ParticleGen *)func_80041F6C(a0))->script, 0x19);
         v.x = q[1];
         v.y = q[2];
         v.z = q[3];
@@ -103,14 +103,14 @@ void func_801C6000(Resource *a0) {
 void func_801C60D4(Resource *arg0, SVECTOR *arg1)
 {
   u8 *temp_v0;
-  temp_v0 = func_80030814((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0xA);
+  temp_v0 = particleFindCommand((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0xA);
   *((u16 *) (temp_v0 + 2)) = (u16) ((u16)arg1->vx);
   *((u16 *) (temp_v0 + 4)) = (u16) ((u16)arg1->vy);
   *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
 }
 
 void func_801C6128(Resource *arg0) {
-    *(s8 *)((func_80030814((u8 *)*(s32 *)((func_80041F6C(arg0)) + 0x14), 0x39)) + 2) = 0;
+    *(s8 *)((particleFindCommand((u8 *)*(s32 *)((func_80041F6C(arg0)) + 0x14), 0x39)) + 2) = 0;
 }
 
 void func_801C6158(void) {

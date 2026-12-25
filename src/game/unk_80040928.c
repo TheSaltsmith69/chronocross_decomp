@@ -34,7 +34,7 @@ typedef struct {
     Resource r;
     ParticleGen gen;
 } GenResource;
-/* A command of a particle script, see func_800342B0. */
+/* A command of a particle script, see particleMake. */
 typedef struct { u32 code : 9, size : 6, jump : 1, r16 : 16; } CommandHead;
 typedef struct {
     u32 code : 9, size : 6, jump : 1, r16 : 16;
@@ -61,9 +61,9 @@ void func_8004206C(Resource *);
 void func_80042004(Resource *);
 void func_80042A10(ShapeFile *);
 void func_8002AA00();
-void func_80033324();
-void func_8003BBC8();
-void func_8003C42C(Resource *);
+void cameraFromFile();
+void genFromFile();
+void particlesForgetGen(Resource *);
 void modelFileToPointers(void *);
 Model *modelCreate(void *, s32, s32 top);
 void modelFree(Model *);
@@ -92,10 +92,10 @@ static inline void readHead(u16 *dst, u16 *src) {
         } \
         break;
 #define forEverybody(what) \
-    for (i = 0; (c = func_8003099C(i)) != 0; i++) { \
+    for (i = 0; (c = lookupCaster(i)) != 0; i++) { \
         what; \
     } \
-    for (i = 0; (c = func_800309D0(i)) != 0; i++) { \
+    for (i = 0; (c = lookupTarget(i)) != 0; i++) { \
         what; \
     }
 
@@ -122,7 +122,7 @@ void func_80040928(Resource *r) {
                 }
                 break;
             case RES_CAMERA:
-                func_80032C5C(r);
+                cameraScriptEnd(r);
                 break;
             case RES_SCRIPT:
                 func_80029F58(r);
@@ -131,8 +131,8 @@ void func_80040928(Resource *r) {
                 func_8002EE4C(r);
                 break;
             case RES_GENERATOR:
-                func_8003B8C8(r);
-                func_8003BEC4(func_80041F6C(r), 1);
+                genKill(r);
+                genSetOff(func_80041F6C(r), 1);
                 if ((u32)((ParticleGen *)func_80041F6C(r))->script > 0x80200000) {
                     /* made with the tools: the commands are pieces of memory */
                     ParticleCommand *k = (ParticleCommand *)((GenResource *)r)->gen.script;
@@ -142,7 +142,7 @@ void func_80040928(Resource *r) {
                         nextCommand(k, k->)
                     }
                 } else if (D_8006B479 == 0) {
-                    /* the field uses the file again: forget the addresses that func_800342B0 has written */
+                    /* the field uses the file again: forget the addresses that particleMake has written */
                     ParticleCommand *k = (ParticleCommand *)((ParticleGen *)func_80041F6C(r))->script;
 
                     while (k) {
@@ -169,7 +169,7 @@ void func_80040928(Resource *r) {
                 }
                 if (D_8006B479 == 0) {
                     /* and the others forget this one */
-                    func_8003C42C(r);
+                    particlesForgetGen(r);
                     other = 0;
                     while ((other = func_8004208C(other, RES_GENERATOR, 0)) != 0) {
                         ParticleCommand *k;
@@ -333,7 +333,7 @@ void func_80040DD0(Resource *r) {
         } else {
             for (k = 0; k < 6; k++) {
                 if (r->name == D_8006B498[k]) {
-                    for (i = 0; (c = func_8003099C(i)) != 0; i++) {
+                    for (i = 0; (c = lookupCaster(i)) != 0; i++) {
                         if (c->b1A == k) {
                             a = c->actor;
                             own = func_80041F6C(r);
@@ -364,21 +364,21 @@ void func_80040DD0(Resource *r) {
         u8 *color;
 
         color = func_80041F6C(r);
-        func_8003C304(color[0], color[1], color[2]);
+        backColorSet(color[0], color[1], color[2]);
         break;
     }
     case RES_CAMERA:
         if (D_8006B3F4) {
             func_80340544(func_80041F6C(r));
         } else {
-            func_80033324(func_80041F6C(r));
+            cameraFromFile(func_80041F6C(r));
         }
         break;
     case RES_GENERATOR:
         if (D_8006B3F4) {
             func_8033362C(func_80041F6C(r));
         } else {
-            func_8003BBC8(func_80041F6C(r));
+            genFromFile(func_80041F6C(r));
         }
         break;
     case RES_SHAPE:
@@ -386,13 +386,13 @@ void func_80040DD0(Resource *r) {
         func_80042A10(func_80041F6C(r));
         break;
     case RES_TIM:
-        func_80033530(func_80041F6C(r));
+        timLoad(func_80041F6C(r));
         break;
     case RES_WAVE:
         func_8004AC00(func_80041F6C(r), 1);
         break;
     case RES_LTD:
-        func_8003332C(func_80041F6C(r), 0, 0, 0, 0, 0, 0);
+        imagesLoad(func_80041F6C(r), 0, 0, 0, 0, 0, 0);
         break;
     case RES_MODEL_DATA:
         modelFileToPointers(func_80041F6C(r));
@@ -1138,7 +1138,7 @@ void func_80042B10(void *sp) {
     __asm__ volatile("addu $sp, %0, $zero\n\taddu $fp, $sp, $zero" : : "r"(sp));
 }
 
-/* Empties the instruction cache: it is as large as that, see func_8003FA64. func_80033588 uses it as memory. */
+/* Empties the instruction cache: it is as large as that, see func_8003FA64. timLoadAt uses it as memory. */
 void func_80042B20(void) {
     __asm__ volatile ("nop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop\nnop");
 }

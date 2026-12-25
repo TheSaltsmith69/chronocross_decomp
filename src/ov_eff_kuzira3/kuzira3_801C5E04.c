@@ -35,11 +35,11 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     switch (msg) {
     case 0x100:
         i = 0;
-        while (func_800309D0(i++) != 0) {
+        while (lookupTarget(i++) != 0) {
         }
-        o = func_800309D0(D_8006AEE8->h1A);
+        o = lookupTarget(D_8006AEE8->h1A);
         if (o != 0) {
-            t = func_8003C630(0x30, func_801C646C);
+            t = taskAllocMust(0x30, func_801C646C);
             ang = 0x1000 / i;
             t->h0 = 0;
             t->h2 = m->u[2];
@@ -64,8 +64,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     case 0x101:
         func_8002C9C0(func_801C646C);
         j = 0;
-        while ((o2 = func_800309D0(j++)) != 0) {
-            t2 = func_8003C630(0x30, func_801C60DC);
+        while ((o2 = lookupTarget(j++)) != 0) {
+            t2 = taskAllocMust(0x30, func_801C60DC);
             t2->h0 = 0;
             t2->h2 = m->u[2];
             t2->w28 = o2;
@@ -117,8 +117,8 @@ void func_801C60DC(Ob *o) {
     if (D_1F800010 != 0) {
         k = o->w28;
         m = k->actor;
-        func_80031AC0(&m3, 3, 0);
-        func_80031AC0(&m4, 4, 0);
+        charPlace(&m3, 3, 0);
+        charPlace(&m4, 4, 0);
         p.vx = m3.t[0];
         p.vy = m3.t[1];
         p.vz = m3.t[2];
@@ -153,7 +153,7 @@ void func_801C60DC(Ob *o) {
             s = 0x1000;
             r = u;
             t = k->pos;
-            func_80033F20(o);
+            taskFree(o);
         }
         m->pos.vx = t.vx << 12;
         m->pos.vy = t.vy << 12;
@@ -184,7 +184,7 @@ void func_801C646C(Ob *t) {
         t->h0 += D_1F800010;
         if (t->h2 < t->h0) {
             s = 0x1000;
-            func_80033F20(t);
+            taskFree(t);
         }
         k->scale.vx = k->scale.vy = k->scale.vz = s;
         for (i = 0; i != D_1F800010; i++) {

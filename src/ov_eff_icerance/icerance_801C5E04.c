@@ -38,7 +38,7 @@ void func_801C5E9C(Particle *m) {
     m->x -= a;
     m->y -= b;
     m->z -= c;
-    func_80039038(m);
+    particleDrawModel(m);
 }
 
 void func_801C5F28(void) {
@@ -47,7 +47,7 @@ void func_801C5F28(void) {
     func_80029C68(D_801C5FD8);
     func_8002E5B8();
     fp = (u32)func_801C5E9C;
-    r = func_80030814(((ParticleGen *)func_80041F6C(func_80041F0C(0xA, 0x31)))->script, 0x48);
+    r = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(0xA, 0x31)))->script, 0x48);
     if (r != 0) {
         r[2] = fp;
         r[3] = fp >> 16;

@@ -111,8 +111,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         func_801C5F04(mode, arg1);
         break;
     case 0x100:
-        h = func_800309D0(0);
-        t = func_8003C630(0xC, func_801C61AC);
+        h = lookupTarget(0);
+        t = taskAllocMust(0xC, func_801C61AC);
         t->t = 0;
         t->end = arg1->u[2];
         t->model = (void **)h;
@@ -138,7 +138,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 void func_801C5F04(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C5F40) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C5F40) = arg1->u[2];
 }
 
 void func_801C5F40(s16 *a0) {
@@ -154,7 +154,7 @@ void func_801C5F40(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -232,7 +232,7 @@ void func_801C61AC(Fade *arg0) {
     model = *arg0->model;
     arg0->t += D_1F800010;
     if (arg0->end < arg0->t) {
-        func_80033F20(arg0);
+        taskFree(arg0);
         return;
     }
     v = arg0->scale * arg0->t / arg0->end;
@@ -251,7 +251,7 @@ void func_801C6268(void) {
     if (temp_v0 != 0) {
         D_801C7E24 = (s32)func_80041F6C(temp_v0);
     }
-    func_800309D0(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->h146 = 8;
 }
 
 void func_801C62D0(void) {
@@ -805,7 +805,7 @@ void func_801C62FC(Ob *o, s32 near, s32 range) {
             if (cnt != 0) {
                 VECTOR *e;
                 t = &pts[z];
-                e = func_8003B2B0(D_801C7E24);
+                e = genMakeParticle(D_801C7E24);
                 if (e != 0) {
                     e->vx = t->vx << 16;
                     e->vy = t->vy << 16;

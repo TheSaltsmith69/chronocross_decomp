@@ -1400,7 +1400,7 @@ void *func_80048C00(char *name, s32 *sizeOut) {
     return buf;
 }
 
-/* A file with pictures that goes to the VRAM while it is loading, see func_8003332C: */
+/* A file with pictures that goes to the VRAM while it is loading, see imagesLoad: */
 extern s16 D_80087826, D_80087894;    /* the way to place a picture; the colors */
 extern u16 D_8008788C, D_8008788E, D_80087888, D_8008788A;    /* ... and where */
 extern s32 D_8008782C;                /* pictures that are left */
@@ -1408,7 +1408,7 @@ extern u16 D_80087890, D_80087892, D_80087824;    /* the next piece: x, y, width
 extern u16 *D_80087918;               /* ... heights, one piece per sector */
 extern s32 D_80087914;                /* pieces that are left, 0: the next picture starts */
 
-/* Load a file with pictures; each sector goes to the VRAM when it comes. picHow and clutHow: see func_8003332C.
+/* Load a file with pictures; each sector goes to the VRAM when it comes. picHow and clutHow: see imagesLoad.
  * -3: nothing to do, -6: the file on the PC cannot be closed (bug: this never comes, see below). */
 s32 func_80048E6C(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s16 y, s16 clutHow, s16 clutX,
                   s16 clutY) {

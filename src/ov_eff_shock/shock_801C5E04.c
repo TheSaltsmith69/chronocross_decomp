@@ -21,15 +21,15 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x101:
         i = 0;
-        while ((ac = func_80030934(i++)) != 0) {
+        while ((ac = lookupChar(i++)) != 0) {
             k = ac->actor;
-            if (ac->actor == func_8003099C(0)->actor) {
+            if (ac->actor == lookupCaster(0)->actor) {
                 continue;
             }
             if ((ac->w14 >> 8) & 1) {
                 continue;
             }
-            if (func_8003099C(0)->h18 & 0x8000) {
+            if (lookupCaster(0)->h18 & 0x8000) {
                 if (ac->h18 & 0x8000) {
                     actorSetFlags(k, ACTOR_HIDDEN);
                 }
@@ -76,7 +76,7 @@ void func_801C5FB0(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;
@@ -92,7 +92,7 @@ void func_801C6040(void *gen) {
     Task *t;
     Particle *p;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
 retry:
     t = (Task *)(D_1F800008 + 1);
     while (t->next != 0) {
@@ -103,7 +103,7 @@ retry:
                 t->data[0] = 0;
                 p->y = 0;
                 p->z = 0;
-                func_8003C22C(p);
+                particleEnd(p);
                 goto retry;
             }
         }
@@ -117,7 +117,7 @@ void func_801C6108(void *gen) {
     Particle *p;
     u32 *base;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
     base = D_1F800008;
     t = (Task *)(base + 1);
     if (t->next != 0) {

@@ -154,7 +154,7 @@ void func_801C5FB8(EffectMsg *a0) {
     D_801C7BE4 = 0x181;
     D_801C7BE8 = 0;
     D_801C7C30 = a0->h[2];
-    p = func_800309D0(0);
+    p = lookupTarget(0);
     q = p->actor;
     D_801C7BFC = p;
     actorBoneMatrices(q);
@@ -170,7 +170,7 @@ void func_801C6058(void) {
     Actor *s;
     BattleChar *q;
     D_801C7BD4 = 0;
-    p = func_800309D0(0);
+    p = lookupTarget(0);
     D_801C7BFC = p;
     D_801C7BF8 = p->actor;
     actorBoneMatrices(D_801C7BF8);
@@ -182,7 +182,7 @@ void func_801C6058(void) {
     D_801C7C10.vz = s->pos.vz >> 12;
     func_80029C68(D_801C7B8C);
     func_8002E5B8();
-    q = func_8003099C(0);
+    q = lookupCaster(0);
     D_801C7BFC = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);

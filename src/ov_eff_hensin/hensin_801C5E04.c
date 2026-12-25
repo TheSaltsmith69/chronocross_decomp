@@ -1282,10 +1282,10 @@ void func_801CA9B0(Spark *sp) {
 
     if (D_801CB984 != 0) {
         if (--sp->t < 0) {
-            func_80033F20(sp);
+            taskFree(sp);
         }
     } else if (++sp->t >= sp->tmax) {
-        func_80033F20(sp);
+        taskFree(sp);
     }
     ang = (sp->t << 24) >> 16;
     mid.vx = (sp->p0.vx + sp->p1.vx) >> 1;
@@ -1338,7 +1338,7 @@ s32 func_801CAD74(void) {
     Spark2 *s;
 
     if (D_801CB980 >= 2) {
-        s = func_80033D80(0x30, func_801CA9B0);
+        s = taskAlloc(0x30, func_801CA9B0);
         if (s != NULL) {
             s->timer = 0;
             s->pos = D_801CBA9C[0];
@@ -1376,11 +1376,11 @@ void func_801CAEE0(s32 n)
   func_80044EE0(0);
   if (n >= 0x40)
   {
-    func_8003332C(b, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    imagesLoad(b, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
   }
   else
   {
-    func_8003332C((Bf *) (b->w4 + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    imagesLoad((Bf *) (b->w4 + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
   }
   func_8003D504(b);
   k = n << 1;
@@ -1452,9 +1452,9 @@ void func_801CB21C(Hn *p) {
     if (func_80044DD4() == 0) {
         if (p->w4 == 0) {
             if (p->w0 >= 0x40) {
-                func_8003332C(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+                imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             } else {
-                func_8003332C((Bf *)(p->w8->w4 + (s32)p->w8), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+                imagesLoad((Bf *)(p->w8->w4 + (s32)p->w8), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             }
             DrawSync(0);
             func_8003D504(p->w8);
@@ -1481,7 +1481,7 @@ void func_801CB21C(Hn *p) {
             func_8002E5B8();
             D_801CBA24 = 1;
             D_801CBB9C = p->w8;
-            func_80033F20(p);
+            taskFree(p);
             func_8002B434();
         }
     }
@@ -1501,7 +1501,7 @@ void func_801CB49C(void) {
         D_801CBB8C->h12 = 0;
     }
     for (i = 0; i < 1; i++) {
-        D_801CBB84 = func_8003099C(i);
+        D_801CBB84 = lookupCaster(i);
         D_801CBB5C[i] = D_801CBB84->actor;
     }
     D_801CBA08 = i;
@@ -1510,9 +1510,9 @@ void func_801CB49C(void) {
     actorGetPointPos(D_801CBB5C[0], 0xE, &v);
     D_801CBB90 = -v.vy;
     func_8002C9C0(func_801CB21C);
-    t = func_8003C630(0xC, func_801CB21C);
+    t = taskAllocMust(0xC, func_801CB21C);
     t->w4 = 0;
-    t->w0 = ((u16 *)((BattleChar *(*)())func_80030968)())[1] & 0x7FFF;
+    t->w0 = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
     func_8004582C(0xE);
     func_8002B41C();
     n = func_80044924(t->w0 * 3 + 2);

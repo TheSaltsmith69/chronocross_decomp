@@ -35,7 +35,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
 void func_801C5EAC(void) {
     func_80029C68(D_801C5F40);
     func_8002E5B8();
-    func_800309D0(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->h146 = 8;
 }
 
 void func_801C5EEC(void) {

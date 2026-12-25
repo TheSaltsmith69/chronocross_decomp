@@ -175,7 +175,7 @@ void func_801C5ECC(EffectMsg *eff) {
 
     slot = eff->h[4];
     D_801CCAEC[slot] = eff->h[5];
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     cam = p->actor;
     D_801C7B68 = p;
     actorBoneMatrices(cam);
@@ -211,11 +211,11 @@ void func_801C6118(void) {
     s32 i;
     BattleChar *p, *q;
     D_801C7B04 = 0;
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     D_801C7B68 = p;
     D_801C7B3C = p->actor;
     i = 0;
-    while ((D_801C7B68 = func_800309D0(i)) != 0) {
+    while ((D_801C7B68 = lookupTarget(i)) != 0) {
         D_801C7B4C[i] = (s32)D_801C7B68->actor;
         i++;
     }
@@ -225,7 +225,7 @@ void func_801C6118(void) {
     }
     func_80029C68(D_801C7ABC);
     func_8002E5B8();
-    q = func_8003099C(0);
+    q = lookupCaster(0);
     D_801C7B68 = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);
@@ -615,7 +615,7 @@ void func_801C750C(void) {
     for (i = 0; i < 13; i++) {
         while ((r = func_8004208C(r, 0xA, t.t[i])) != 0) {
             fp = (u32)func_801C75F4;
-            p = func_80030814(((ParticleGen *)func_80041F6C(r))->script, 0x48);
+            p = particleFindCommand(((ParticleGen *)func_80041F6C(r))->script, 0x48);
             p[2] = fp;
             p[3] = fp >> 16;
         }
@@ -635,7 +635,7 @@ void func_801C75F4(Tk *a0) {
     s32 tm;
     u16 old;
 
-    c = (u8)func_80037E68((Particle *)a0);
+    c = (u8)particleSetGte((Particle *)a0);
     s = a0;
     m = func_80041F6C(s->w1C);
     m->h26 = s->h7E;

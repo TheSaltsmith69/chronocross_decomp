@@ -109,8 +109,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         pos.vx = 0;
         pos.vy = 0;
         pos.vz = 0;
-        while ((o = func_800309D0(i++)) != 0) {
-            w = func_8003C630(0x30, func_801C7B7C);
+        while ((o = lookupTarget(i++)) != 0) {
+            w = taskAllocMust(0x30, func_801C7B7C);
             w->t = 0;
             w->dur = q->h[2];
             w->o = o;
@@ -141,8 +141,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         Actor *m;
         s32 j = 0;
 
-        while ((o = func_800309D0(j++)) != 0) {
-            w = func_8003C630(0x30, func_801C7848);
+        while ((o = lookupTarget(j++)) != 0) {
+            w = taskAllocMust(0x30, func_801C7848);
             w->t = 0;
             w->dur = q->h[2];
             w->o = o;
@@ -165,7 +165,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         func_8002C9C0(func_801C7548);
         if (D_801C7FF4 != 0) {
-            func_80033F20(D_801C7FF4);
+            taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
         }
         break;
@@ -179,11 +179,11 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             Resource *e = func_80041F0C(0xA, 0x616B7579);
             Tk *t;
 
-            func_8003B8C8(e);
-            t = func_8003B2B0(func_80041F6C(e));
-            func_8003B134(t, func_801C7548);
+            genKill(e);
+            t = genMakeParticle(func_80041F6C(e));
+            taskSetFunc(t, func_801C7548);
             D_801C7FF4 = t;
-            D_801C7FF8 = func_8003BD34(0, func_80041F0C(0xA, 0x676E6972));
+            D_801C7FF8 = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
         }
         {
             Mo *m = func_80041F6C(func_80041F0C(0x13, 0));
@@ -193,7 +193,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         func_801C75C4(0x72616E61, 0, 0);
         break;
     case 0x103: {
-        Wk *w = func_8003C630(4, func_801C64B4);
+        Wk *w = taskAllocMust(4, func_801C64B4);
         w->t = 0;
         w->dur = a->h[2];
         break;
@@ -211,7 +211,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         func_8002C9C0(func_801C7548);
         if (D_801C7FF4 != 0) {
-            func_80033F20(D_801C7FF4);
+            taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
         }
         func_80041C0C(D_800DDEE8);
@@ -273,7 +273,7 @@ void func_801C64B4(s16 *a0) {
     a0[0] += D_1F800010;
     if (a0[1] < a0[0]) {
         s = 0x1000;
-        func_80033F20(a0);
+        taskFree(a0);
     }
     if (D_801C7FF4 != 0) {
         D_801C7FF4->x98 = D_801C8008;
@@ -547,7 +547,7 @@ void func_801C7200(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 }
 
 void func_801C7548(Particle *arg0) {
-    if (!(func_8003B9A8(arg0) & 0xFF)) {
+    if (!(particleIsLastFrame(arg0) & 0xFF)) {
         func_80043B30(arg0);
         *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x68);
         *(u16 *)((u8 *)arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x6A);
@@ -603,12 +603,12 @@ void func_801C764C(void) {
     }
     if (D_801C7FF4 == 0) {
         e = (s32)func_80041F0C(0xA, 0x616B7579);
-        func_8003B8C8((Resource *)e);
-        e = (s32)func_8003B2B0(func_80041F6C((Resource *)e));
-        func_8003B134((void *)e, func_801C7548);
+        genKill((Resource *)e);
+        e = (s32)genMakeParticle(func_80041F6C((Resource *)e));
+        taskSetFunc((void *)e, func_801C7548);
         D_801C7FF4 = (Tk *)e;
     }
-    D_801C7FF8 = func_8003BD34(0, func_80041F0C(0xA, 0x676E6972));
+    D_801C7FF8 = genNextParticle(0, func_80041F0C(0xA, 0x676E6972));
 }
 
 void func_801C7848(Wk *wk) {
@@ -622,8 +622,8 @@ void func_801C7848(Wk *wk) {
     if (D_1F800010 != 0) {
         lk = wk->o;
         obj = lk->actor;
-        func_80031AC0(&m0, 3, 0);
-        func_80031AC0(&m1, 4, 0);
+        charPlace(&m0, 3, 0);
+        charPlace(&m1, 4, 0);
         a.vx = m0.t[0];
         a.vy = m0.t[1];
         a.vz = m0.t[2];
@@ -652,7 +652,7 @@ void func_801C7848(Wk *wk) {
         if (wk->t > wk->dur) {
             cur = rot;
             pos = lk->pos;
-            func_80033F20(wk);
+            taskFree(wk);
         }
         obj->pos.vx = pos.vx << 12;
         obj->pos.vy = pos.vy << 12;
@@ -679,7 +679,7 @@ void func_801C7B7C(Wk *o) {
         o->t += D_1F800010;
         if (o->dur < o->t) {
             r = 0;
-            func_80033F20(o);
+            taskFree(o);
         }
         n = D_1F800010;
         for (i = 0; i != n; i++) {

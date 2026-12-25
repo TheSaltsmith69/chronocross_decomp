@@ -1224,7 +1224,7 @@ void numberRemove(ShownValue *n) {
         }
         p = p->next;
     }
-    func_80033F20(n);
+    taskFree(n);
 }
 
 /* Task: keep the place of a number for a while. */
@@ -1246,7 +1246,7 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     s16 h;
     s32 wait = 0, unused;
 
-    func_800324F0(c->actor, 0xB, v, &m);
+    actorAttachPoint(c->actor, 0xB, v, &m);
     ApplyMatrix(D_8007ED6C, v, &w);
     w.vx += D_8007ED6C->t[0];
     w.vy += D_8007ED6C->t[1];
@@ -1280,7 +1280,7 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
             wait += 0x10;
         }
     }
-    q = func_8003C630(sizeof(ShownValue), numberTask);
+    q = taskAllocMust(sizeof(ShownValue), numberTask);
     q->next = D_800D8690;
     q->time = 0x40;
     q->r = r;
@@ -1312,15 +1312,15 @@ void numberShow(BattleChar *c) {
         break;
     }
     gen = func_80041F6C(res);
-    code = func_80030814(gen->script, PTC_LIFE);
+    code = particleFindCommand(gen->script, PTC_LIFE);
     n = (u16)c->h2A;
     life = code[1];
     v.vx = 0;
     v.vy = 0;
     if (c->h10 == 2) {
-        q = func_80034024(gen);
+        q = particleMakeAll(gen);
         if (q != 0) {
-            func_8003B134(q, digitFirstPart);
+            taskSetFunc(q, digitFirstPart);
             q->h7A = 0xB; /* the picture behind the ten digits */
             if (D_800D868C != 0) {
                 wait = numberFindPlace(c, &v, 3);
@@ -1338,13 +1338,13 @@ void numberShow(BattleChar *c) {
         i = digits[0];
         for (; i != 0; i--) {
             n = digits[i];
-            q = func_80034024(gen);
+            q = particleMakeAll(gen);
             if (q == 0) {
                 break;
             }
             q->h7A = n + 1;
             q->x -= x << 16;
-            func_8003B134(q, digitFirstPart);
+            taskSetFunc(q, digitFirstPart);
             q->x += v.vx << 16;
             q->y += v.vy << 16;
             q->ground = i * 4 + wait;
@@ -1356,7 +1356,7 @@ void numberShow(BattleChar *c) {
 
 /* A number over a target. With several targets the numbers stay on the screen and apart. */
 void numberShowTarget(BattleChar *c) {
-    if (func_800309D0(1)) {
+    if (lookupTarget(1)) {
         D_800D868C = 1;
     } else {
         D_800D868C = 0;
@@ -1372,8 +1372,8 @@ void numberShowCaster(BattleChar *c) {
 
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
 void digitSecondPart(Particle *a) {
-    if ((u8)func_8003B9A8(a)) {
-        Particle *p = func_80034024(func_80041F6C(func_8004227C(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
+    if ((u8)particleIsLastFrame(a)) {
+        Particle *p = particleMakeAll(func_80041F6C(func_8004227C(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
 
         if (p) {
             p->x = 0;
@@ -1388,7 +1388,7 @@ void digitSecondPart(Particle *a) {
             p->res = a->res;
             p->h7A = a->h7A;
             p->v68 = a->v68;
-            func_8003B210(p);
+            taskDraw(p);
         }
     }
     func_80043B30(a);
@@ -1406,8 +1406,8 @@ void digitFirstPart(Particle *a) {
         a->ground = wait;
         return;
     }
-    if ((u8)func_8003B9A8(a)) {
-        Particle *p = func_80034024(func_80041F6C(func_8004227C(10, 0x316D6164, D_800DDF38->flags & 0x3F)));
+    if ((u8)particleIsLastFrame(a)) {
+        Particle *p = particleMakeAll(func_80041F6C(func_8004227C(10, 0x316D6164, D_800DDF38->flags & 0x3F)));
 
         if (p) {
             p->x = a->x;
@@ -1419,8 +1419,8 @@ void digitFirstPart(Particle *a) {
             p->res = a->res;
             p->h7A = a->h7A;
             p->v68 = a->v68;
-            func_8003B134(p, digitSecondPart);
-            func_8003B210(p);
+            taskSetFunc(p, digitSecondPart);
+            taskDraw(p);
         }
     }
     func_80043B30(a);
@@ -1436,7 +1436,7 @@ void bgDecoreOff(void) {
         ParticleGen *g = func_80041F6C(r);
 
         if (!(g->flags & 1)) {
-            func_8003BEC4(g, 1);
+            genSetOff(g, 1);
         }
     }
     D_8006B440 = 1;
@@ -1453,7 +1453,7 @@ void bgDecoreOn(void) {
         ParticleGen *g = func_80041F6C(r);
 
         if (g->flags & 1) {
-            func_8003BEC4(g, 0);
+            genSetOff(g, 0);
         }
     }
     D_8006B440 = 0;
@@ -1518,15 +1518,15 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     s32 r;
 
     D_8006B22C = 0;
-    func_800324F0(t, 3, &q, &m);
+    actorAttachPoint(t, 3, &q, &m);
     if (t == o) {
-        func_800324F0(o, 2, &p, &m);
+        actorAttachPoint(o, 2, &p, &m);
         do { /* FAKE */
             p.vz += (func_80025114(o->rot.vy + 0x800) * 0x900) / 4096;
             p.vx += (func_80025044(o->rot.vy + 0x800) * 0x900) / 4096;
         } while (0);
     } else {
-        func_800324F0(o, 2, &p, &m);
+        actorAttachPoint(o, 2, &p, &m);
     }
     d.vx = q.vx - p.vx;
     d.vy = q.vy - p.vy;
@@ -1538,7 +1538,7 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
         p.vz = q.vz + func_80025044(r) * 0x900 / 4096;
     }
     if (speed != 0) {
-        func_80032E60(&p, &q, 0x200, speed);
+        cameraMoveTo(&p, &q, 0x200, speed);
     } else {
         D_8006B21C.vx = q.vx;
         D_8006B21C.vy = q.vy;
@@ -1546,7 +1546,7 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
         D_8006B214.vx = p.vx;
         D_8006B214.vy = p.vy;
         D_8006B214.vz = p.vz;
-        func_800318BC();
+        cameraLook();
     }
 }
 
@@ -1576,8 +1576,8 @@ void fightersFaceEachOther(void) {
     Actor *k;
     s32 i;
 
-    func_80031AC0(&m3, 3, 0);
-    func_80031AC0(&m4, 4, 0);
+    charPlace(&m3, 3, 0);
+    charPlace(&m4, 4, 0);
     a.vx = m3.t[0];
     a.vy = m3.t[1];
     a.vz = m3.t[2];
@@ -1585,7 +1585,7 @@ void fightersFaceEachOther(void) {
     b.vy = m4.t[1];
     b.vz = m4.t[2];
     for (i = 0;; i++) {
-        c = func_800309D0(i);
+        c = lookupTarget(i);
         if (c == 0) {
             break;
         }
@@ -1597,7 +1597,7 @@ void fightersFaceEachOther(void) {
         }
     }
     for (i = 0;; i++) {
-        c = func_8003099C(i);
+        c = lookupCaster(i);
         if (c == 0) {
             break;
         }
@@ -1617,9 +1617,9 @@ void actionPrepare(void) {
     s32 i;
     Resource *t;
 
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2 && p != 0 && p->hE != 0) {
-        for (i = 0; (o = func_80030934(i)) != 0; i++) {
+        for (i = 0; (o = lookupChar(i)) != 0; i++) {
             w = o->actor;
             if (w->flags & 1) {
                 o->w14 |= 0x100;
@@ -1633,14 +1633,14 @@ void actionPrepare(void) {
             }
         }
         func_80029F58(0);
-        func_80032D78(0);
+        cameraScriptEndByName(0);
         if (D_800D8698 == 0) {
             func_8004A87C(0, 0x6D, 0xE6);
         }
         if (p->b2F != 0x3F && p->b2F != 0) {
             t = func_80041F0C(0x25, (D_800D9B18 << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (t != 0) {
-                D_8006AF54 = func_80033974(func_80041F6C(t), 1);
+                D_8006AF54 = unpackNew(func_80041F6C(t), 1);
                 if (p->h18 > 0x40) {
                     func_8003F940(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
@@ -1670,19 +1670,19 @@ void actionLoadEffect(void) {
         func_8002A228(name);
         fightersFaceEachOther();
         h = func_80041F0C(0x10, name);
-        while (func_8003099C(i) != 0) {
+        while (lookupCaster(i) != 0) {
             e = func_8002AAAC(h, 1);
             func_8002AD1C(func_80041F6C(e), i, 0);
             func_8002A1DC(func_80041F6C(e), e->name);
             i++;
         }
-        c = func_8003099C(0)->b2F;
+        c = lookupCaster(0)->b2F;
         if (c != 0x3F && c != 0) {
             castersScript5();
         }
     }
     if (getAction() != 0 && getAction()->kind == 2) {
-        func_8002E660(func_8003099C(0)->hE - 1);
+        func_8002E660(lookupCaster(0)->hE - 1);
         if (D_8006AF54 == 0) {
             func_8002BC6C();
         }
@@ -1691,7 +1691,7 @@ void actionLoadEffect(void) {
 
 /* Both halves, each on a stack that is big enough. */
 void actionBegin(void) {
-    BattleChar *p = func_8003099C(0);
+    BattleChar *p = lookupCaster(0);
     s32 bit;
 
     register s32 sp asm("$29");
@@ -1722,7 +1722,7 @@ found:
     if (D_8006B476 < 0) {
         D_8006B476 = 0;
     }
-    func_8003BC80(0);
+    charsSetFog(0);
 }
 
 /* After an action: put back what actionPrepare has kept. */
@@ -1735,7 +1735,7 @@ void actionRestore(void) {
     if (D_8006B3F4 == 0 || D_803483BC == 0) {
         func_8002C130();
     }
-    c = func_8003099C(0);
+    c = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2) {
         D_800D8688 = 100;
         D_800A125C = D_800D9B1C;
@@ -1748,7 +1748,7 @@ void actionRestore(void) {
     }
     i = 0;
     if (getAction()->kind == 2) {
-        while ((c = func_80030934(i)) != 0) {
+        while ((c = lookupChar(i)) != 0) {
             o = c->actor;
             if (((u8 *)&c->w14)[3] & 1) { /* 0x1000000 */
                 o->flags |= 0x200;

@@ -34,12 +34,12 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
     switch (mode) {
     case 0x101:
-        func_8003B660(0x30407264);
-        func_8003B660(0x31407264);
-        func_8003B660(0x32407264);
-        func_8003AFE4(0x30617264);
-        func_8003AFE4(0x31617264);
-        func_8003AFE4(0x32617264);
+        genStartByName(0x30407264);
+        genStartByName(0x31407264);
+        genStartByName(0x32407264);
+        genEndByName(0x30617264);
+        genEndByName(0x31617264);
+        genEndByName(0x32617264);
         break;
     case 0x100:
         D_801C64E8 = 1;
@@ -123,7 +123,7 @@ void func_801C6178(Sl *t) {
     }
     n = (s16)(t->x2 % 64);
     if ((n > 0x40 - D_1F800010 || n < D_1F800010) && t->x4 == 0x10000) {
-        func_80033F20(t);
+        taskFree(t);
     }
 }
 
@@ -134,7 +134,7 @@ void func_801C62A0(void) {
     func_8002B41C();
     func_8002A228(0x74696E69);
     for (i = 0; i != 3; i++) {
-        p = func_8003C630(0x1C, func_801C60E8);
+        p = taskAllocMust(0x1C, func_801C60E8);
         p->x2 = 0;
         p->x0 = 0;
         p->wC = (u8 *)D_801C656C[i];
@@ -156,9 +156,9 @@ void func_801C6368(void) {
     }
     p = 0;
     if (D_801C65C4 < 3 && (D_8007E9EA & 0x20)) {
-        while ((p = func_8003BE00(p, func_801C60E8)) != 0) {
+        while ((p = taskFindNext(p, func_801C60E8)) != 0) {
             if (p->x10 == D_801C65C4) {
-                func_8003B134(p, func_801C6178);
+                taskSetFunc(p, func_801C6178);
                 D_801C65C4++;
             }
         }
@@ -176,5 +176,5 @@ void func_801C6448(void) {
     func_8002C9C0(func_801C60E8);
     func_8002C9C0(func_801C6178);
     temp_s0 = *(u8 *)(D_801C65C0) | (*((u8 *)(D_801C65C0) + 1) * 8) | (*((u8 *)(D_801C65C0) + 2) << 6);
-    func_8003099C(0)->h2A = temp_s0;
+    lookupCaster(0)->h2A = temp_s0;
 }

@@ -17,8 +17,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x100:
-        func_80031AC0(&m, 3, 0);
-        func_80031AC0(&t, 4, 0);
+        charPlace(&m, 3, 0);
+        charPlace(&t, 4, 0);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -26,7 +26,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         pos.vy = t.t[1];
         pos.vz = t.t[2];
         i = 0;
-        while ((ac = func_800309D0(i++)) != 0) {
+        while ((ac = lookupTarget(i++)) != 0) {
             Actor *k = ac->actor;
 
             k->rot.vy = 0xC00;
@@ -55,10 +55,10 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 void func_801C5F44(Particle *a0) {
     MATRIX m;
     Actor *q;
-    u8 *p = func_80030814(a0->gen->script, 0x39);
+    u8 *p = particleFindCommand(a0->gen->script, 0x39);
 
     if (p != 0) {
-        q = func_80031AC0(&m, p[2], p[3]);
+        q = charPlace(&m, p[2], p[3]);
         if (q != 0) {
             actorClearFlags(q, ACTOR_HIDDEN);
             q->pos.vx = a0->x >> 4;
@@ -75,7 +75,7 @@ void func_801C5FDC(void) {
     func_80029C68(D_801C6090);
     func_8002E5B8();
     f = (u32)func_801C5F44;
-    p = func_80030814(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x79617762)))->script, 0x48);
+    p = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x79617762)))->script, 0x48);
     if (p != 0) {
         p[2] = f;
         p[3] = f >> 16;

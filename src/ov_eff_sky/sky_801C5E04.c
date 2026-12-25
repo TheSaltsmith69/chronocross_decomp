@@ -51,13 +51,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        t = func_8003C630(0x10, func_801C5F44);
+        t = taskAllocMust(0x10, func_801C5F44);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->to.r = a->b[8];
         t->to.g = a->b[9];
         t->to.b = a->b[10];
-        ac = func_8003099C(-1);
+        ac = lookupCaster(-1);
         t->wC = ac;
         k = ac->actor;
         t->from.r = k->color.r;
@@ -98,7 +98,7 @@ void func_801C5F44(F2CD70 *arg0) {
         arg0->h0 += D_1F800010;
         if ((s16)arg0->h2 < (s16)arg0->h0) {
             c = arg0->to;
-            func_80033F20(arg0);
+            taskFree(arg0);
         }
         o->color.r = c.r;
         o->color.g = c.g;
@@ -117,7 +117,7 @@ void func_801C6088(void) {
     trailsAlloc(1);
     trailsClear();
     func_80041F0C(0x1A, 0x627573);
-    if (!((func_8003099C(0)->w14 >> 13) & 1)) {
+    if (!((lookupCaster(0)->w14 >> 13) & 1)) {
         e = func_80041F0C(0x14, 0x30746361);
         if (e != 0) {
             k = func_80041F6C(e);
@@ -140,7 +140,7 @@ void func_801C6088(void) {
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((ac = func_8003099C(i)) != 0) {
+        while ((ac = lookupCaster(i)) != 0) {
             ac->hC = 0x80;
             scriptStart(ac->actor, 0x80, ac->b1A);
             i++;
@@ -160,7 +160,7 @@ void func_801C6208(void) {
 
 void func_801C6214(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C6250) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C6250) = arg1->u[2];
 }
 
 void func_801C6250(s16 *a0) {
@@ -176,7 +176,7 @@ void func_801C6250(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {

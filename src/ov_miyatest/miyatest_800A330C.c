@@ -87,14 +87,14 @@ void func_800A355C(void) {
     }
     D_80086FB4 = buffer;
     D_8007EDFC = D_8007EE0C = buffer->ot;
-    func_800307F8(&buffer->ot[2]);
+    dbgSetOt(&buffer->ot[2]);
     D_8007EDFC = D_80086FB4->ot2;
-    func_800307F8(&D_80086FB4->ot2[2]);
+    dbgSetOt(&D_80086FB4->ot2[2]);
     ClearOTagR(D_8007EE0C, 0x1000);
     ClearOTagR(D_8007EDFC, 8);
     D_8006B43C = 1 - D_8006B43C;
     func_8003CC2C(D_8006B43C);
-    func_80032FAC(D_8007ED6C);
+    cameraUse(D_8007ED6C);
     func_8003E444();
     pushStack(FAST_STACK);
     func_800A3534();
@@ -182,7 +182,7 @@ void func_800A392C(void) {
     DrawBuffer *p, *q;
 
     func_80026784(0xA0, 0x70);
-    func_80033074(0x200);
+    cameraSetLens(0x200);
     SetDefDispEnv(&D_8007EE88[0].disp, 0x140, 0, 0x140, 0xE0);
     q = &D_8007EE88[1];
     SetDefDrawEnv(&q->draw, 0x140, 0, 0x140, 0xE0);
@@ -223,10 +223,10 @@ void func_800A3AA8(void) {
 
     func_800A392C();
     func_800A3B08();
-    func_800307CC(0);
+    dbgSetNarrow(0);
     D_1F800000 = 6;
     func_8003CB78(240000, 0);
-    func_8003B13C(0x10000, 0);
+    taskMemoryMake(0x10000, 0);
     SetDispMask(1);
     while (1) {
         func_800A355C();

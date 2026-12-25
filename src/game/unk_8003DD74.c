@@ -14,8 +14,8 @@ extern u8 D_8006B485;                 /* nothing is updated */
 void ReadGeomOffset(s32 *x, s32 *y);
 void L8003F63C(void) asm(".L8003F63C");   /* its label: it looks like a part of the function before it */
 
-void func_80030AA0(void);             /* start with the text of this frame */
-void func_800369FC(void);             /* particles and tasks */
+void cameraMoveStep(void);            /* start with the text of this frame */
+void updateParticles(void);           /* particles and tasks */
 void func_8003EC44(void);
 void func_8003EE10(void);
 void func_8003FD00(void);             /* pause */
@@ -267,16 +267,16 @@ void func_8003E444(void) {
         }
     }
     D_8007EE10 = VSync(-1);
-    func_80030AA0();
-    func_80030680();
+    cameraMoveStep();
+    dbgTextReset();
     if (D_8006B456 != 0 && func_80044DD4() != 0) {
-        func_8002FE30("cd read");
+        dbgPrintf("cd read");
     }
     if (D_8006B3F4 != 0) {
         if (D_8006B3EF != 0) {
             s16 lines = D_8007EDFA < D_8007EDF8 ? D_8007EDF8 : D_8007EDFA;
 
-            func_8002FE30("CPU:GPU,FPS=%4d:%4d,%4d-%d/60\n", D_8007EDF8, D_8007EDFA, lines / 256 + 1, 60 / (lines / 256 + 1));
+            dbgPrintf("CPU:GPU,FPS=%4d:%4d,%4d-%d/60\n", D_8007EDF8, D_8007EDFA, lines / 256 + 1, 60 / (lines / 256 + 1));
         }
         func_803389D4();
         func_80336850();
@@ -298,7 +298,7 @@ void func_8003E444(void) {
         allocVertexBuffer(D_800A125C + 0x14, 1);
         func_8003EC44();
         func_8002BE64();
-        func_800369FC();
+        updateParticles();
         ReadGeomOffset(&D_8007EE60, &D_8007EE64);
         func_8003EE10();
         freeVertexBuffer();
@@ -309,20 +309,20 @@ void func_8003E444(void) {
         popStack();
     }
     if (D_8006B3EF != 0 && D_8006B479 != 2) {
-        func_8002FE30("\n\n\nstart =%B\n", D_8007E9E8[0].held & 0x800);
-        func_8002FE30("select=%B\n", D_8007E9E8[0].held & 0x100);
-        func_8002FE30("RR=%B\n", D_8007E9E8[0].held & 0x20);
-        func_8002FE30("RL=%B\n", D_8007E9E8[0].held & 0x80);
-        func_8002FE30("RU=%B\n", D_8007E9E8[0].held & 0x10);
-        func_8002FE30("RD=%B\n", D_8007E9E8[0].held & 0x40);
-        func_8002FE30("R1=%B\n", D_8007E9E8[0].held & 0x8);
-        func_8002FE30("L1=%B\n", D_8007E9E8[0].held & 0x4);
-        func_8002FE30("R2=%B\n", D_8007E9E8[0].held & 0x2);
-        func_8002FE30("L2=%B\n", D_8007E9E8[0].held & 0x1);
-        func_8002FE30("LR=%B\n", D_8007E9E8[0].held & 0x2000);
-        func_8002FE30("LL=%B\n", D_8007E9E8[0].held & 0x8000);
-        func_8002FE30("LU=%B\n", D_8007E9E8[0].held & 0x1000);
-        func_8002FE30("LD=%B\n", D_8007E9E8[0].held & 0x4000);
+        dbgPrintf("\n\n\nstart =%B\n", D_8007E9E8[0].held & 0x800);
+        dbgPrintf("select=%B\n", D_8007E9E8[0].held & 0x100);
+        dbgPrintf("RR=%B\n", D_8007E9E8[0].held & 0x20);
+        dbgPrintf("RL=%B\n", D_8007E9E8[0].held & 0x80);
+        dbgPrintf("RU=%B\n", D_8007E9E8[0].held & 0x10);
+        dbgPrintf("RD=%B\n", D_8007E9E8[0].held & 0x40);
+        dbgPrintf("R1=%B\n", D_8007E9E8[0].held & 0x8);
+        dbgPrintf("L1=%B\n", D_8007E9E8[0].held & 0x4);
+        dbgPrintf("R2=%B\n", D_8007E9E8[0].held & 0x2);
+        dbgPrintf("L2=%B\n", D_8007E9E8[0].held & 0x1);
+        dbgPrintf("LR=%B\n", D_8007E9E8[0].held & 0x2000);
+        dbgPrintf("LL=%B\n", D_8007E9E8[0].held & 0x8000);
+        dbgPrintf("LU=%B\n", D_8007E9E8[0].held & 0x1000);
+        dbgPrintf("LD=%B\n", D_8007E9E8[0].held & 0x4000);
         for (i = 0; i != 8; i++) {
             count[i] = 0;
         }
@@ -343,16 +343,16 @@ void func_8003E444(void) {
             }
         }
         /* how many pieces of memory each of the programmers has */
-        func_8002FE30("free  %d\n", count[0]);
-        func_8002FE30("miya  %d\n", count[1]);
-        func_8002FE30("yoshi %d\n", count[2]);
-        func_8002FE30("hig   %d\n", count[3]);
-        func_8002FE30("kazu  %d\n", count[4]);
-        func_8002FE30("other %d\n", count[5]);
-        func_8002FE30("ohno  %d\n", count[6]);
-        func_8002FE30("ker   %d\n", count[7]);
-        func_8002FE30("bigest %x\n", largest);
-        func_8002FE30("total  %x\n", total);
+        dbgPrintf("free  %d\n", count[0]);
+        dbgPrintf("miya  %d\n", count[1]);
+        dbgPrintf("yoshi %d\n", count[2]);
+        dbgPrintf("hig   %d\n", count[3]);
+        dbgPrintf("kazu  %d\n", count[4]);
+        dbgPrintf("other %d\n", count[5]);
+        dbgPrintf("ohno  %d\n", count[6]);
+        dbgPrintf("ker   %d\n", count[7]);
+        dbgPrintf("bigest %x\n", largest);
+        dbgPrintf("total  %x\n", total);
     }
 }
 
@@ -368,19 +368,19 @@ void func_8003EC44(void) {
 
     i = 0;
     updateActors();
-    while ((c = func_80030934(i++)) != 0) {
+    while ((c = lookupChar(i++)) != 0) {
         if (inUse(c)) {
             actorUpdateMotion(c->actor);
         }
     }
     i = 0;
-    while ((c = func_80030934(i++)) != 0) {
+    while ((c = lookupChar(i++)) != 0) {
         if (inUse(c)) {
             actorBoneMatrices(c->actor);
         }
     }
     i = 0;
-    while ((c = func_80030934(i++)) != 0) {
+    while ((c = lookupChar(i++)) != 0) {
         if (inUse(c)) {
             actorWorldMatrices(c->actor);
         }
@@ -427,7 +427,7 @@ void func_8003EE10(void) {
 
     i = 0;
     count = 0;
-    while ((c = func_80030934(i++)) != 0) {
+    while ((c = lookupChar(i++)) != 0) {
         if (!((c->w14 >> 1) & 1)) continue;
         a = c->actor;
         if (a->flags & 1) continue;
@@ -611,11 +611,11 @@ void func_800458F4(void);
 void func_80044304(void);
 void func_8003FC70(void);
 void func_8003F934(void);
-void func_8003B420(void);
+void particlesClear(void);
 void func_80042364(void);
-void func_800328F0(void);
+void cameraScriptEndAll(void);
 void func_80029F04(void);
-void func_800308A4(void);
+void clearFinders(void);
 void func_8001912C(void);
 void func_80042AE8(void);             /* start the main program again */
 
@@ -628,17 +628,17 @@ static inline void setUp(void) {
     D_8006B47C = 0;
     D_8006B476 = 0;
     func_8003F934();
-    func_8003B420();
+    particlesClear();
     func_80042364();
     if (D_8006B3F4 != 0) {
         func_80336CD8();
         func_803356C8();
     }
-    func_800328F0();
+    cameraScriptEndAll();
     func_80029F04();
     func_8002B400();
     func_8002BE30();
-    func_800308A4();
+    clearFinders();
 }
 
 /* Soft reset: stop everything and set the game up again. */

@@ -30,13 +30,13 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
 
     switch (msg) {
     case 0x100:
-        q = func_8003099C(0)->actor;
+        q = lookupCaster(0)->actor;
         p.vx = q->pos.vx >> 12;
         p.vy = q->pos.vy >> 12;
         p.vz = q->pos.vz >> 12;
         i = 0;
-        while ((o = func_800309D0(i++)) != 0) {
-            t = func_8003C630(0x30, func_801C6500);
+        while ((o = lookupTarget(i++)) != 0) {
+            t = taskAllocMust(0x30, func_801C6500);
             t->h0 = 0;
             t->h2 = m->u[2];
             t->h4 = 0x1000;
@@ -62,8 +62,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         break;
     case 0x101:
         j = 0;
-        while ((o2 = func_800309D0(j++)) != 0) {
-            t2 = func_8003C630(0x30, func_801C61B8);
+        while ((o2 = lookupTarget(j++)) != 0) {
+            t2 = taskAllocMust(0x30, func_801C61B8);
             t2->h0 = 0;
             t2->h2 = m->u[2];
             t2->h4 = 0x200;
@@ -106,7 +106,7 @@ void func_801C6120(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;
@@ -128,8 +128,8 @@ void func_801C61B8(Wk *wk) {
     if (D_1F800010 != 0) {
         lk = wk->w2C;
         obj = lk->actor;
-        func_80031AC0(&m0, 3, 0);
-        func_80031AC0(&m1, 4, 0);
+        charPlace(&m0, 3, 0);
+        charPlace(&m1, 4, 0);
         a.vx = m0.t[0];
         a.vy = m0.t[1];
         a.vz = m0.t[2];
@@ -158,7 +158,7 @@ void func_801C61B8(Wk *wk) {
         if (wk->h0 > wk->h2) {
             cur = rot;
             pos = lk->pos;
-            func_80033F20(wk);
+            taskFree(wk);
         }
         obj->pos.vx = pos.vx << 12;
         obj->pos.vy = pos.vy << 12;
@@ -177,7 +177,7 @@ void func_801C6500(Wk *a0) {
         o = a0->w2C->actor;
         a0->h0 += D_1F800010;
         if (a0->h2 < a0->h0) {
-            func_80033F20(a0);
+            taskFree(a0);
         }
         for (i = 0; i != D_1F800010; i++) {
             a0->h8 += a0->hA >> 4;

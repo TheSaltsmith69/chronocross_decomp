@@ -407,7 +407,7 @@ void func_800A5490(u16 *clut, s32 n) {
 
 /* Copy an image and its palette to video memory. */
 void func_800A54D4(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
-    func_80033588(image, clutX, clutY, x, y);
+    timLoadAt(image, clutX, clutY, x, y);
     DrawSync(0);
 }
 
@@ -587,9 +587,9 @@ void func_800A5C00(void) {
     s32 m;
     void *c;
 
-    func_800308F8(func_800A5A28);
-    func_80030904(func_800A593C);
-    func_800308E0(func_800A5B14);
+    setTargetFinder(func_800A5A28);
+    setCasterFinder(func_800A593C);
+    setCharFinder(func_800A5B14);
     initActors();
     D_800A1204 = 2;
     D_8006B3EE = 2;
@@ -652,14 +652,14 @@ void func_800A5C00(void) {
     part++;
     func_800D6C94(0, 0xE0, 0x100, 0x10, START);
     part++;
-    D_800E41AC = func_800339DC(START) / 24;
-    D_800E14BC = (Zone *)func_80033974(START, 0);
+    D_800E41AC = unpackedSize(START) / 24;
+    D_800E14BC = (Zone *)unpackNew(START, 0);
     part++;
     {
         s32 k;
         u8 *u;
 
-        u = (u8 *)(D_800E3A48 = (AreaScript *)func_80033974(START, 0));
+        u = (u8 *)(D_800E3A48 = (AreaScript *)unpackNew(START, 0));
         k = *(s32 *)(u + 0x80);
         D_800E14B8 = u += 0x84;
         D_800E14B8 += k * 64;
@@ -686,10 +686,10 @@ void func_800A5C00(void) {
     D_800E2508.grounds = func_8003D8F4(0x400, 0, 2);
     __builtin_memcpy(D_800E2508.grounds, START, 0x400);
     part++;
-    len = func_800339DC(START);
-    a = func_80033974(START, 1);
+    len = unpackedSize(START);
+    a = unpackNew(START, 1);
     part++;
-    D_800E41B8 = (FieldText *)func_80033974(START, 0);
+    D_800E41B8 = (FieldText *)unpackNew(START, 0);
     part++;
     D_800E2280 = 0;
     if (*(s32 *)(START) == 0x31736F79) {
@@ -758,7 +758,7 @@ void func_800A5C00(void) {
     func_8003D504(a);
     func_800AC794(b);
     func_8003D504(b);
-    func_80033074(D_800E2508.distance);
+    cameraSetLens(D_800E2508.distance);
     func_800267A4(D_800E2508.distance);
     func_800B5B98(6, D_8007E6E8);
     if (D_8006B456 == 0 && D_8006B3F7 != 0) {
@@ -773,7 +773,7 @@ void func_800A5C00(void) {
     func_800C882C();
     D_800E546C = 0;
     D_8006B390 = (u8 *)D_800E41C0;
-    func_800307CC(1);
+    dbgSetNarrow(1);
     D_800724E4 = func_800B5B34(0x52);
     if (D_8006417C == 0 && D_800E60C8 != 0) {
         D_8007257C = 1;
@@ -1053,8 +1053,8 @@ void func_800A6F74(void) {
     }
     func_800ACA6C();
     func_80041C0C(D_800E560C);
-    func_8003A118();
-    func_8003B2E8();
+    effectsReset();
+    taskMemoryFree();
     func_800D6900();
     func_8003CCB0();
     D_8007E7AC = (D_800E40F4 ^ 0xFF00) | (m = (u32)D_800E490C | 0xFF00FF);
@@ -1208,12 +1208,12 @@ void func_800A74F0(void) {
     ClearOTagR(D_80086FB4->ot2, 8);
     D_8007EE0C = D_80086FB4->ot;
     D_8007EDFC = D_80086FB4->ot;
-    func_800307F8(&D_80086FB4->ot[2]);
+    dbgSetOt(&D_80086FB4->ot[2]);
     D_8007EDFC = D_80086FB4->ot2;
-    func_800307F8(&D_80086FB4->ot2[2]);
-    func_800307F8(D_80086FB4->ot2);
+    dbgSetOt(&D_80086FB4->ot2[2]);
+    dbgSetOt(D_80086FB4->ot2);
     func_8003CC2C(D_800E3A44);
-    func_80032FAC(&D_800E253C);
+    cameraUse(&D_800E253C);
     ResetSpadStack();
     __asm__("nop"); /* one more instruction in the original here */
 }
@@ -1621,7 +1621,7 @@ s32 func_800A89EC(void) {
 
 /* Start loading menu program a and the two files all menus share. */
 void func_800A8A30(s32 a) {
-    func_80032DD0();
+    cameraFreePaths();
     func_8004582C(9);
     D_800E1504 = func_8003D070(func_80044924(a), D_800E21E4);
     D_800E48E8[0].file = a;
@@ -1641,10 +1641,10 @@ void func_800A8B00(void) {
     Resource *p = 0;
 
     while ((p = func_8004208C(p, 10, 0)) != 0) {
-        func_8003BEC4(func_80041F6C(p), 1);
-        func_8003B8C8(p);
+        genSetOff(func_80041F6C(p), 1);
+        genKill(p);
     }
-    func_80032D78(0);
+    cameraScriptEndByName(0);
     func_80029F58(0);
     D_8007EDEC[0] = 0;
     D_8007EDEC[1] = 0;
@@ -1851,7 +1851,7 @@ s32 func_800A8ED0(void) {
             func_800D6900();
             func_80026784(0xA0, 0x78);
             func_800267A4(D_800E2508.distance);
-            func_80033074(D_800E2508.distance);
+            cameraSetLens(D_800E2508.distance);
             func_800D6C18(0, 0x1E0, 0x200, 0x20, 0, 0xE0);
             func_800D6C94(0x200, 0xE0, 0x40, 0x20, b);
             func_800D6C94(0x1C0, 0x100, 0x40, 0x100, D_80076698);
@@ -2326,8 +2326,8 @@ void func_800AA830(void) {
     D_800E3D50 = 0;
     D_1F800010 = -1;
     *(StoryFlags *)D_800E57A0 = *(StoryFlags *)D_8006EBC8.h2310;
-    func_800306AC(0x380, 0xF0);
-    func_8003073C(0x10, 0x10, 0x140, 0xF0, 0, 0x200);
+    dbgFontLoad(0x380, 0xF0);
+    dbgTextWindow(0x10, 0x10, 0x140, 0xF0, 0, 0x200);
     func_8001ABF0();
     while (func_800A565C(D_8007E6E8) == -1) {
     }
@@ -2460,10 +2460,10 @@ void func_800AAFE0(void) {
     s32 a;
 
     if (D_8007E6E8 == 8) {
-        func_8003B13C(0xC000, 0);
+        taskMemoryMake(0xC000, 0);
         a = 0x20000;
     } else {
-        func_8003B13C(0x4000, 0);
+        taskMemoryMake(0x4000, 0);
         a = 0x1C000;
     }
     func_8003CB78(a, 0);
@@ -2487,12 +2487,12 @@ void func_800AB060(void) {
             q++;
             e = (s32 *)((u8 *)p + *q);
             if (*e != 0x6C7A7373) {
-                func_80033530(e);
+                timLoad(e);
                 DrawSync(0);
             } else {
-                void *r = func_80033974(e, 0);
+                void *r = unpackNew(e, 0);
 
-                func_80033530(r);
+                timLoad(r);
                 DrawSync(0);
                 func_8003D504(r);
             }
@@ -3890,7 +3890,7 @@ s32 func_800AF694(FieldObject *p, s32 angle, s32 object) {
 /* Start a particle on the ground: a ripple or dust. */
 void func_800AFAF8(s32 x, s32 y, s32 z, s32 angle, Resource *kind) {
     if (D_800E5048 == 0) {
-        Particle *p = func_80034024(func_80041F6C(kind));
+        Particle *p = particleMakeAll(func_80041F6C(kind));
 
         if (p != 0) {
             p->x = x << 16;
@@ -6890,7 +6890,7 @@ void func_800B9940(void) {
     key |= D_800E14B8[pc + 3] << 16;
     key |= D_800E14B8[pc + 4] << 24;
     if (key == 0x30303030) {
-        func_80032D78(0);
+        cameraScriptEndByName(0);
         func_80029F58(0);
     } else {
         res = func_80041F0C(0x10, key);
@@ -6928,7 +6928,7 @@ void func_800B9A84(void) {
     key |= D_800E14B8[pc + 4] << 24;
     res = func_80041F0C(10, key);
     if (res != 0) {
-        func_8003B594(res);
+        genStart(res);
     }
     D_1F800004->pc += 5;
 }
@@ -6954,8 +6954,8 @@ void func_800B9B10(void) {
             m->t[0] += place->vx;
             m->t[1] += place->vy;
             m->t[2] += place->vz;
-            func_8003B550(res, m);
-            func_8003B594(res);
+            genSetMatrix(res, m);
+            genStart(res);
         }
     }
     D_1F800004->pc += 8;
@@ -6976,8 +6976,8 @@ void func_800B9C44(void) {
         key |= D_800E14B8[pc + 4] << 24;
         res = func_80041F0C(10, key);
         if (res != 0) {
-            func_8003B550(res, (MATRIX *)((s32)D_800E257C[i].actor->bones + 0x24));
-            func_8003B594(res);
+            genSetMatrix(res, (MATRIX *)((s32)D_800E257C[i].actor->bones + 0x24));
+            genStart(res);
         }
     }
     D_1F800004->pc += 6;
@@ -6996,16 +6996,16 @@ void func_800B9D28(s32 atOnce) {
     res = 0;
     if (key == 0x30303030) {
         while ((res = func_8004208C(res, 10, 0)) != 0) {
-            func_8003B8C8(res);
-            func_8003BEC4(func_80041F6C(res), 1);
+            genKill(res);
+            genSetOff(func_80041F6C(res), 1);
         }
     } else {
         res = func_80041F0C(10, key);
         if (res != 0) {
             if (atOnce == 0) {
-                func_8003B610(res);
+                genStop(res);
             } else {
-                func_8003B8C8(res);
+                genKill(res);
             }
         }
     }
@@ -9922,7 +9922,7 @@ void func_800C2400(void) {
     s32 v = func_800B5B34(func_800B5BEC(1));
 
     if (D_8006B3F9 == 0) {
-        func_8002FE30("DEBUG=%xh %d \n", v, v);
+        dbgPrintf("DEBUG=%xh %d \n", v, v);
     }
     D_1F800004->pc += 3;
 }
@@ -16168,7 +16168,7 @@ void func_800D686C(void) {
 
     if (D_800E1E50 != 0) {
         D_1F800010 = 4;
-        while ((task = func_8003BE00(task, func_8002A300)) != 0) {
+        while ((task = taskFindNext(task, func_8002A300)) != 0) {
             if (((void **)task)[1] == func_80041F6C(D_800E1E50)) {
                 func_8002A300(task);
             }
@@ -16190,7 +16190,7 @@ void func_800D6928(void) {
     map->camera = D_800E6708;
     map->distance = h;
     func_800267A4(h);
-    func_80033074(map->distance);
+    cameraSetLens(map->distance);
 }
 
 /* A movie that plays while the field goes on.
@@ -16592,7 +16592,7 @@ void func_800D6F08(void) {
     D_800E2508.camera = save;
     D_800E2508.distance = old;
     func_800267A4(old);
-    func_80033074(D_800E2508.distance);
+    cameraSetLens(D_800E2508.distance);
 }
 
 /* Forget the sounds that have ended, and let the others become silent in 32 frames. */
@@ -17902,7 +17902,7 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
     func_80042004(file5);
     __asm__(".section .rodata\n.word 0\n.section .text"); /* FAKE: pads the first jump table to 8 bytes */
     func_80042214(file5);
-    heap = func_8003BAF0(0);
+    heap = tasksPutAway(0);
     func_8003FA64();
     VSync(0);
     switch (mode) {
@@ -17929,7 +17929,7 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
         break;
     }
     ResetGraph(1);
-    func_8003BB78(heap);
+    tasksBringBack(heap);
     func_80041C0C(file5);
     func_8003D504(file5);
     D_8006B3E8 = old;

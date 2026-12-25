@@ -12,8 +12,8 @@ The interpreter is **`func_8002CEB4`** in the main EXE (`unk_8002B070`): a switc
 command code (`jtbl_80062B54`, codes 2..0x7B; case index = code - 2). The names fit what each
 case does:
 
-- every `CASTER_*` case calls `func_8003099C`, every `TARGET_*` case `func_800309D0` and the
-  `ACTOR_*` cases `func_80030934` (the caster / target / actor lookups);
+- every `CASTER_*` case calls `lookupCaster`, every `TARGET_*` case `lookupTarget` and the
+  `ACTOR_*` cases `lookupChar` (the caster / target / actor lookups);
 - `BG_FAR/NEAR/RING/ROOF_ON` and `_OFF` call matching pairs of functions
   (`func_8002CBCC`/`func_8002CB18`, `func_8002CBA8`/`func_8002CAF4`, `func_8002CB84`/`func_8002CB3C`,
   `func_8002CBF0`/`func_8002CB60`), and `BG_ON`/`BG_OFF` call all four;
@@ -126,8 +126,8 @@ Each code is a command of a particle generator ("generater" in the editor); the 
 index in the table, the size is the editor's (bytes, probably). A leading `!` marks codes the
 editor lists as disabled.
 
-The interpreter is **`func_800342B0`** in the main EXE (`unk_8002FE30`): it runs a generator's
-script once for each new particle. `func_8003A4C0` runs it again in every frame for particles
+The interpreter is **`particleMake`** in the main EXE (`unk_8002FE30`): it runs a generator's
+script once for each new particle. `particleUpdateFromScript` runs it again in every frame for particles
 without a limit, but only the 13 commands that set a value or follow a wave. A command is one
 u16 (code in bits 0-8, size in bytes in bits 9-14, bit 15: the next command is somewhere else,
 its address follows) and its arguments, s16 each. `include/battle_effect.h` has the codes as

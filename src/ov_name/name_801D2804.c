@@ -225,8 +225,8 @@ void nameLoop(s32 a0) {
         func_8003CC2C(i);
         D_8007EE0C = D_801D63D4->ot;
         D_8007EDFC = D_801D63D4->ot;
-        func_800307F8(&D_801D63D4->ot[2]);
-        func_80032FAC(e);
+        dbgSetOt(&D_801D63D4->ot[2]);
+        cameraUse(e);
         func_8003E444();
         nameDrawBackground(D_8007EE0C + 0xFF);
         if (m != 6) {
@@ -237,7 +237,7 @@ void nameLoop(s32 a0) {
             break;
         }
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801D6418);
-        func_80030680();
+        dbgTextReset();
         D_801D6208 = 1;
         while (D_801D6208 != 0) {
         }

@@ -84,10 +84,10 @@ void func_801C60FC(void) {
     Resource *t;
     Actor *u;
 
-    m = func_8003099C(0);
+    m = lookupCaster(0);
     t = func_80041F0C(0x25, 0x706D6F63);
     if (t) {
-        D_801C64F0 = func_80033974(func_80041F6C(t), 0);
+        D_801C64F0 = unpackNew(func_80041F6C(t), 0);
         func_80041AEC(D_801C64F0);
         func_80042004(D_801C64F0);
         func_80041FD4(D_801C64F0);
@@ -97,10 +97,10 @@ void func_801C60FC(void) {
     D_801C64E8 = 0;
     D_801C6E44 = D_8006B1F8;
     D_801C6E40 = D_8006B1FC;
-    while ((p = func_800309D0(D_801C64EC)) != 0) {
+    while ((p = lookupTarget(D_801C64EC)) != 0) {
         D_801C6B3C[D_801C64EC] = *p;
         D_801C64EC++;
-        if (func_8003099C(0)->h18 & 0x8000) {
+        if (lookupCaster(0)->h18 & 0x8000) {
             if (!(p->h18 & 0x8000)) {
                 D_801C683C[D_801C64E8] = *m;
                 D_801C64E8++;
@@ -114,8 +114,8 @@ void func_801C60FC(void) {
         D_801C683C[0] = *m;
         D_801C64E8++;
     }
-    func_800308F8(func_801C6090);
-    func_80030904(func_801C6024);
+    setTargetFinder(func_801C6090);
+    setCasterFinder(func_801C6024);
     u = func_80041F6C(func_80041F0C(0x14, 0x37396565));
     actorSetWeapon(u, func_80041F6C(func_80041F0C(2, 0x69726179)), 0);
     actorMakeWeapons(u, 0);
@@ -130,8 +130,8 @@ void func_801C6438(void) {
 void func_801C6440(void) {
     func_80029C94(D_801C64F4);
     actorFreeWeapons(D_801C6E3C);
-    func_800308F8(D_801C6E44);
-    func_80030904(D_801C6E40);
+    setTargetFinder(D_801C6E44);
+    setCasterFinder(D_801C6E40);
     if (D_801C64F0 != 0) {
         func_80041C0C(D_801C64F0);
         func_8003D504(D_801C64F0);

@@ -119,7 +119,7 @@ void func_801C5ECC(EffectMsg *eff) {
 
     slot = eff->h[4];
     D_801CC9B8[slot] = D_801C79C0;
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     cam = p->actor;
     D_801C79C4 = p;
     actorBoneMatrices(cam);
@@ -165,11 +165,11 @@ void func_801C6144(void) {
     s32 i;
     BattleChar *p, *q;
     D_801C7914 = 0;
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     D_801C79C4 = p;
     D_801C7998 = p->actor;
     i = 0;
-    while ((D_801C79C4 = func_800309D0(i)) != 0) {
+    while ((D_801C79C4 = lookupTarget(i)) != 0) {
         D_801C79A8[i] = (s32)D_801C79C4->actor;
         i++;
     }
@@ -179,7 +179,7 @@ void func_801C6144(void) {
     }
     func_80029C68(D_801C78CC);
     func_8002E5B8();
-    q = func_8003099C(0);
+    q = lookupCaster(0);
     D_801C79C4 = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);
@@ -510,7 +510,7 @@ s32 func_801C704C(s32 k) {
 void func_801C7288(Resource *arg0, SVECTOR *arg1)
 {
   u8 *temp_v0;
-  temp_v0 = func_80030814((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0xA);
+  temp_v0 = particleFindCommand((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0xA);
   *((u16 *) (temp_v0 + 2)) = (u16) ((u16)arg1->vx);
   *((u16 *) (temp_v0 + 4)) = (u16) ((u16)arg1->vy);
   *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
@@ -518,7 +518,7 @@ void func_801C7288(Resource *arg0, SVECTOR *arg1)
 
 void func_801C72DC(Resource *arg0, s32 arg1)
 {
-  *((s8 *) ((func_80030814((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0x39)) + 2)) = (s8) (arg1 + 0xD);
+  *((s8 *) ((particleFindCommand((u8 *)*((s32 *) ((func_80041F6C(arg0)) + 0x14)), 0x39)) + 2)) = (s8) (arg1 + 0xD);
 }
 
 void func_801C7314(s32 a) {
@@ -557,11 +557,11 @@ void func_801C7314(s32 a) {
     if (D_801C7940[a] == 0) {
         h = func_80041F0C(0xA, 0x30303074);
         func_801C7288(h, &d);
-        func_8003B490(h, &p);
+        genSetPos(h, &p);
         if (h != 0) {
             q = func_80041F6C(h);
             for (i = 0; i < q->hE; i++) {
-                func_8003B2B0(q);
+                genMakeParticle(q);
             }
         }
         D_801C7940[a] = 1;

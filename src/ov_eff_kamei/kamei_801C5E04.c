@@ -131,7 +131,7 @@ void func_801C6174(void) {
     void *t;
 
     D_8006B43E = 0;
-    ac = func_8003099C(0);
+    ac = lookupCaster(0);
     k = ac->actor;
     D_801C698C = ac;
     D_801C696C = 0;
@@ -177,7 +177,7 @@ void func_801C6328(void) {
 
     D_801C696C += D_1F800010;
     s = D_801C696C << 5;
-    D_801C698C = func_8003099C(0);
+    D_801C698C = lookupCaster(0);
     k = D_801C698C->actor;
     v.vx = k->pos.vx >> 12;
     v.vy = k->pos.vy >> 12;
@@ -222,7 +222,7 @@ void func_801C6328(void) {
             s = 0x1000;
             D_801C696C = 0;
             D_801C6970 = 3;
-            D_801C698C = func_80030934(1);
+            D_801C698C = lookupChar(1);
             D_801C6990 = D_801C698C->actor;
             t = func_80041F6C(func_80041F0C(0x19, 0x31307865));
             actorClearMoreMotions(D_801C6990);
@@ -279,7 +279,7 @@ void func_801C67E0(void) {
     if (D_801C68D8 != 0) {
         func_8003D504((void *)D_801C68D8);
     }
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     temp_s1 = temp_v0->actor;
     D_801C698C = temp_v0;
     actorClearMoreMotions(temp_s1);

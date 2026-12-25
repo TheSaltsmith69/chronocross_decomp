@@ -72,7 +72,7 @@ void func_801C5FDC(void *gen) {
     Task *t;
     Particle *p;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
 retry:
     t = (Task *)(D_1F800008 + 1);
     while (t->next != 0) {
@@ -83,7 +83,7 @@ retry:
                 t->data[0] = 0;
                 p->y = 0;
                 p->z = 0;
-                func_8003C22C(p);
+                particleEnd(p);
                 goto retry;
             }
         }
@@ -97,7 +97,7 @@ void func_801C60A4(void *gen) {
     Particle *p;
     u32 *base;
 
-    func_8003BEC4(gen, 1);
+    genSetOff(gen, 1);
     base = D_1F800008;
     t = (Task *)(base + 1);
     if (t->next != 0) {

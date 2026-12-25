@@ -298,8 +298,8 @@ void shopLoop(s32 mode) {
         func_8003CC2C(i);
         D_8007EE0C = D_801DFE98->ot;
         D_8007EDFC = D_801DFE98->ot;
-        func_800307F8(D_801DFE98->ot + 2);
-        func_80032FAC(&m);
+        dbgSetOt(D_801DFE98->ot + 2);
+        cameraUse(&m);
         func_8003E444();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
@@ -310,7 +310,7 @@ void shopLoop(s32 mode) {
             break;
         }
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
-        func_80030680();
+        dbgTextReset();
         D_801DFD0C = 1;
         while (D_801DFD0C != 0) {
         }
@@ -1290,8 +1290,8 @@ void traderLoop(s32 mode) {
         func_8003CC2C(i);
         D_8007EE0C = D_801E0098->ot;
         D_8007EDFC = D_801E0098->ot;
-        func_800307F8(D_801E0098->ot + 2);
-        func_80032FAC(&m);
+        dbgSetOt(D_801E0098->ot + 2);
+        cameraUse(&m);
         func_8003E444();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
@@ -1302,7 +1302,7 @@ void traderLoop(s32 mode) {
             break;
         }
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
-        func_80030680();
+        dbgTextReset();
         D_801DFD48 = 1;
         while (D_801DFD48 != 0) {
         }
@@ -2017,8 +2017,8 @@ void smithLoop(s32 mode) {
         func_8003CC2C(i);
         D_8007EE0C = D_801E0298->ot;
         D_8007EDFC = D_801E0298->ot;
-        func_800307F8(&D_801E0298->ot[2]);
-        func_80032FAC(&m);
+        dbgSetOt(&D_801E0298->ot[2]);
+        cameraUse(&m);
         func_8003E444();
         shopDrawBackground(D_8007EE0C + 0xFF);
         if (md != 6) {
@@ -2028,7 +2028,7 @@ void smithLoop(s32 mode) {
         if (smithFrame(0))
             break;
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
-        func_80030680();
+        dbgTextReset();
         D_801DFDA0 = 1;
         while (D_801DFDA0)
             ;

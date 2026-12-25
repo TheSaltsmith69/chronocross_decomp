@@ -24,20 +24,20 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
 
     switch (m) {
     case 0x100:
-        func_80031AC0(&a, 4, 0);
+        charPlace(&a, 4, 0);
         v.vx = a.t[0];
         v.vy = a.t[1];
         v.vz = a.t[2];
         {
         s32 i = 0;
         while (1) {
-            BattleChar *c = func_800309D0(i++);
+            BattleChar *c = lookupTarget(i++);
             Tk *t;
             Actor *m;
             if (c == 0) {
                 break;
             }
-            t = func_8003C630(0x18, func_801C6190);
+            t = taskAllocMust(0x18, func_801C6190);
             t->h0 = 0;
             t->h2 = ev->u[2];
             t->w14 = c;
@@ -57,13 +57,13 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
         {
         s32 i = 0;
         while (1) {
-            BattleChar *c = func_800309D0(i++);
+            BattleChar *c = lookupTarget(i++);
             Tk *t;
             Actor *m;
             if (c == 0) {
                 break;
             }
-            t = func_8003C630(0x18, func_801C6028);
+            t = taskAllocMust(0x18, func_801C6028);
             t->h0 = 0;
             t->h2 = ev->u[2];
             t->w14 = c;
@@ -112,7 +112,7 @@ void func_801C6028(Tk *t) {
         r.vy = t->b.vy;
         r.vz = t->b.vz;
         s = 0x1000;
-        func_80033F20(t);
+        taskFree(t);
     }
     k->scale.vx = s;
     k->pos.vx = r.vx << 12;
@@ -137,7 +137,7 @@ void func_801C6190(Tk *t) {
         r.vy = t->b.vy;
         r.vz = t->b.vz;
         s = 0;
-        func_80033F20(t);
+        taskFree(t);
     }
     k->scale.vx = s;
     k->pos.vx = r.vx << 12;

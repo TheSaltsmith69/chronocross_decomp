@@ -116,7 +116,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x101:
         func_8002C9C0(func_801C61F0);
-        t = func_8003C630(0x18, func_801C61F0);
+        t = taskAllocMust(0x18, func_801C61F0);
         t->h0 = 0;
         t->h2 = a->u[2];
         t->h14 = *(u16 *)&D_801C8010;
@@ -150,7 +150,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
 void func_801C5F48(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C5F84) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C5F84) = arg1->u[2];
 }
 
 void func_801C5F84(s16 *a0) {
@@ -166,7 +166,7 @@ void func_801C5F84(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -251,7 +251,7 @@ void func_801C61F0(Tk *t) {
         if ((s16)t->h2 < (s16)t->h0) {
             v = t->b;
             s = (s16)t->h16;
-            func_80033F20(t);
+            taskFree(t);
         }
         D_801C8010 = s;
         D_801C8060.vx = v.vx;
@@ -295,7 +295,7 @@ void func_801C6380(Ob *o) {
         }
     }
     if ((o->w1C->w8 & 0x3F) == 3) {
-        func_8003944C((Particle *)o);
+        particleDrawPictures((Particle *)o);
     }
 }
 
@@ -308,7 +308,7 @@ void func_801C659C(void) {
 
     func_80029C68(D_801C8018);
     func_8002E5B8();
-    D_801C8008 = func_800309D0(0)->actor;
+    D_801C8008 = lookupTarget(0)->actor;
     actorCountVerts(D_801C8008, &D_801C800C);
     D_801C8000 = func_8003D8F4((D_801C800C + 0x14) * 4, 1, 1);
     D_801C8004 = func_8003D8F4((D_801C800C + 0x14) * 8, 1, 1);
@@ -327,7 +327,7 @@ void func_801C659C(void) {
     n = D_8006AF4C->flags & 0x3F;
     while ((e = func_800422E8(e, 0xA, 0, n)) != 0) {
         if ((e->name & 0xFFFFFF) == 0x2D2D2D) {
-            o = func_80030814(((ParticleGen *)func_80041F6C(e))->script, 0x48);
+            o = particleFindCommand(((ParticleGen *)func_80041F6C(e))->script, 0x48);
             if (o != 0) {
                 o->h4 = f;
                 o->h6 = f >> 16;

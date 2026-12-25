@@ -56,8 +56,8 @@ s32 VSync(s32);
 void *func_80029B50(s32);
 s32 func_8002A040(s32);
 void func_8002E430(s32, s32, s32, s32, s32);
-void func_80032D40(Ob *);
-void func_80033530(void *);
+void cameraScriptStartRes(Ob *);
+void timLoad(void *);
 void func_8003CC2C(s32);
 void func_8003D370(Nh *, s32);
 s32 func_8003D9E0();
@@ -139,7 +139,7 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
                 }
             }
             if (cnt != 0) {
-                func_80032D40(D_801C6A20[rand() % cnt]);
+                cameraScriptStartRes(D_801C6A20[rand() % cnt]);
             }
         }
         if (D_801C69B0++ < 5) {
@@ -221,13 +221,13 @@ void func_801C62A8(Nh *a) {
 void func_801C64AC(Resource *a) {
     switch (a->flags & 0x3F) {
     case 4:
-        func_80033530(func_80041F6C(a));
+        timLoad(func_80041F6C(a));
         break;
     case 5:
         func_8004AC00(func_80041F6C(a), 1);
         break;
     case 8:
-        func_8003332C(func_80041F6C(a), 0, 0, 0, 0, 0, 0);
+        imagesLoad(func_80041F6C(a), 0, 0, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -336,7 +336,7 @@ void func_801C6784(void) {
     VSync(2);
     D_8006B394 = 0;
     i = 0;
-    while ((ac = func_80030934(i++)) != 0) {
+    while ((ac = lookupChar(i++)) != 0) {
         k = ac->actor;
         if (!((ac->w14 >> 8) & 1)) {
             actorClearFlags(k, ACTOR_HIDDEN);

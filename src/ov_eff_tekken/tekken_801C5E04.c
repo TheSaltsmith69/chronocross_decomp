@@ -467,8 +467,8 @@ void func_801C7188(Ob *p) {
                 a.vx = v.vx;
                 a.vy = v.vy;
                 a.vz = v.vz;
-                func_8003B490(D_801C7D2C, &a);
-                func_8003B2B0(func_80041F6C(D_801C7D2C));
+                genSetPos(D_801C7D2C, &a);
+                genMakeParticle(func_80041F6C(D_801C7D2C));
                 p->w48 = 1;
             }
             D_801C7D2C = func_80041F0C(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
@@ -476,8 +476,8 @@ void func_801C7188(Ob *p) {
                 b.vx = v.vx;
                 b.vy = v.vy;
                 b.vz = v.vz;
-                func_8003B490(D_801C7D2C, &b);
-                func_8003B2B0(func_80041F6C(D_801C7D2C));
+                genSetPos(D_801C7D2C, &b);
+                genMakeParticle(func_80041F6C(D_801C7D2C));
                 p->w48 = 1;
             }
         }
@@ -487,12 +487,12 @@ void func_801C7188(Ob *p) {
         modelDraw(p->w38, D_8007EE0C);
     }
     if (p->h0 > p->h4) {
-        func_80033F20(p);
+        taskFree(p);
     }
 }
 
 void func_801C7388(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
-    Tk *t = func_80033D80(0x4C, func_801C7188);
+    Tk *t = taskAlloc(0x4C, func_801C7188);
 
     if (t != 0) {
         t->h0 = 0;
@@ -532,9 +532,9 @@ void func_801C74B4(EffectMsg *e) {
     s32 d, n, dir, x, z, st, i;
 
     memset(&b, 0, 16);
-    D_801C7B84 = func_800309D0(0);
+    D_801C7B84 = lookupTarget(0);
     func_801C747C(D_801C7B84->actor->pos.vx >> 12, D_801C7B84->actor->pos.vz >> 12, &x0, &y0);
-    D_801C7B84 = func_8003099C(0);
+    D_801C7B84 = lookupCaster(0);
     actorGetPointPos(D_801C7B84->actor, 8, &c);
     func_801C747C(c.vx, c.vz, &x1, &y1);
     D_801C7B40 = 0;
@@ -582,7 +582,7 @@ void func_801C76F0(void) {
         D_801C7B88->h12 = 0;
         D_801C7B88->h1C = 100;
     }
-    e = func_80030814((u8 *)((Hd *)func_80041F6C(func_80041F0C(0xA, 0x676E6972)))->w14, 0x20);
+    e = particleFindCommand((u8 *)((Hd *)func_80041F6C(func_80041F0C(0xA, 0x676E6972)))->w14, 0x20);
     c.x = e->y;
     c.y = e->z;
     c.z = e->w;
@@ -608,12 +608,12 @@ void func_801C76F0(void) {
     for (j = 0; j < 6; j++) {
         func_801C5EAC(func_80041F6C(func_80041F0C(0xE, ((j + 0x30) << 24) + 0x303068)), D_801C7B88, 2, D_801C7B00[j].vx, D_801C7B00[j].vz);
     }
-    D_801C7B84 = func_8003099C(0);
+    D_801C7B84 = lookupCaster(0);
     D_801C7B58 = D_801C7B84->actor;
     func_80029C68(D_801C7AD0);
     func_8002E5B8();
     D_801C7B44 = 0;
-    D_801C7B84 = func_8003099C(0);
+    D_801C7B84 = lookupCaster(0);
     D_801C7B84->hC = 0x80;
     scriptStart(D_801C7B84->actor, 0x80, D_801C7B84->b1A);
 }

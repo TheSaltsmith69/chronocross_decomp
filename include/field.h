@@ -684,9 +684,9 @@ void func_80020478(void);
 void func_80020488(void);
 s32 func_80022238(s32, s32 action);   /* the button for it */
 void func_80029D70(s32);
-void func_8003B13C(s32, s32);
-void func_8003B2E8(void);
-void func_8003B610(Resource *);
+void taskMemoryMake(s32, s32);
+void taskMemoryFree(void);
+void genStop(Resource *);
 void func_8003D370(void *, s32 size);
 void func_8004A428(s32 mono);
 void modelCountFaces(Model *, s32 *);
@@ -711,7 +711,7 @@ s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
 void func_80022964(void);        /* EnterCriticalSection */
 void func_80022974(void);        /* ExitCriticalSection */
 s32 func_80029684(char *dst, const char *fmt, ...);   /* sprintf */
-void func_80030680(void);
+void dbgTextReset(void);
 void func_8004A18C(s32 sound, s32 volume, s32, s32);
 void modelSetFlags(Model *, s32);
 void modelSetColor(Model *, CVECTOR *color);
@@ -780,17 +780,17 @@ void func_80021C0C(s32);
 s32 func_80028614(s32);          /* PCclose */
 void func_80029CEC(void *, s32, s16);
 u8 func_8002A040(s32 name);
-void func_800307CC(u8);
-void func_80032D78(s32);
-void func_80033074(s32);
+void dbgSetNarrow(u8);
+void cameraScriptEndByName(s32);
+void cameraSetLens(s32);
 void func_800115F4(void *p);     /* start a SPRT_16 */
 s32 func_80026C64(s32 sxy0, s32 sxy1, s32 sxy2);   /* NormalClip */
-void func_800306AC(s32 x, s32 y);
-void func_8003073C(s32, s32, s32, s32, s32, s32);
-void func_80033530(s32 *tim);
-void func_80033588(void *image, s32 clutX, s32 clutY, s32 x, s32 y);
-u32 func_800339DC(void *);       /* size of the data in a file */
-void func_8003A118(void);
+void dbgFontLoad(s32 x, s32 y);
+void dbgTextWindow(s32, s32, s32, s32, s32, s32);
+void timLoad(s32 *tim);
+void timLoadAt(void *image, s32 clutX, s32 clutY, s32 x, s32 y);
+u32 unpackedSize(void *);        /* size of the data in a file */
+void effectsReset(void);
 void func_8003D8A8(s32);
 void *func_8003D704(void *, s32);
 s32 func_8003D9E0(void);         /* free memory */
@@ -1204,7 +1204,7 @@ void func_800D79C0(void);
 void func_800D7C10(void);
 void func_800D81DC(s32);
 void func_800D8378(void);
-void func_80032DD0(void);
+void cameraFreePaths(void);
 void func_800D8E58(u8 color, s32 n);
 void func_800D8EF0(void);
 void func_800D8FB4(s32 abe, s32 blend, s32 frames);
@@ -1627,13 +1627,13 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window);   /* its width in dots */
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 s32 RotTransPers(SVECTOR *v0, s32 *sxy, s32 *p, s32 *flag);
 void actorClearMoreMotions(Actor *); /* back to its own motions */
-Particle *func_80034024(ParticleGen *);      /* make a particle */
+Particle *particleMakeAll(ParticleGen *);    /* make a particle */
 s32 func_8001B788(s32 song);
 void func_8001B058(s32);
 s32 func_8001BF6C(s32 song, s32, s32);
 void func_80029C10(DVECTOR);
 void func_80029C3C(RECT *);
-void func_8003B550(Resource *, MATRIX *);
+void genSetMatrix(Resource *, MATRIX *);
 void func_8004A0B0();            /* remember where the song is, */
 void func_8004A628(s32 tag, s32 voices, s32 frames, s32 volume);
 void actorSetMoreMotions(Actor *, void *motions);
@@ -1783,8 +1783,8 @@ void func_8004AF74(void);         /* the sound of a movie: stop, */
 void func_8004AF94(s32 volume);
 s32 func_8004B048(void *data, s32 size);
 s32 func_8004B0B4(void);
-s32 *func_8003BAF0(s32);
-void func_8003BB78(s32 *);
+s32 *tasksPutAway(s32);
+void tasksBringBack(s32 *);
 void func_800DA198(void);
 void func_800DA1A0(void);
 void func_800DA208(RECT *rect, u8 *dots);

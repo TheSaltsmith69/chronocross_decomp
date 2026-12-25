@@ -447,7 +447,7 @@ void func_801C7188(void) {
         D_801C86C0.vy = 0xA000;
         break;
     case 3:
-        q = func_800309D0(0);
+        q = lookupTarget(0);
         D_801C8628 = q;
         if (q != 0) {
             actorGetPoint(q->actor, 0, &a, &m);
@@ -485,9 +485,9 @@ void func_801C7188(void) {
             D_801C8770[i].vy = rand() % 30 - 15;
             D_801C8770[i].vz = rand() % 30 - 15;
         }
-        func_8003B594(func_80041F0C(0xA, 0x6D656B68));
-        func_8003B594(func_80041F0C(0xA, 0x6B617262));
-        func_8003B594(func_80041F0C(0xA, 0x7467696C));
+        genStart(func_80041F0C(0xA, 0x6D656B68));
+        genStart(func_80041F0C(0xA, 0x6B617262));
+        genStart(func_80041F0C(0xA, 0x7467696C));
         break;
     }
     D_801C85EC = 0;
@@ -502,7 +502,7 @@ void func_801C75B0(void)
   BattleChar *q;
   s32 o;
   s32 i;
-  q = func_8003099C(0);
+  q = lookupCaster(0);
   D_801C8628 = q;
   if (q)
   {
@@ -563,12 +563,12 @@ void func_801C75B0(void)
   p = func_80041F0C(0xA, 0x30303531);
   if (p)
   {
-    func_8003B490(p, &D_801C8630);
+    genSetPos(p, &D_801C8630);
   }
   p = func_80041F0C(0xA, 0x30303631);
   if (p)
   {
-    func_8003B490(p, &D_801C8630);
+    genSetPos(p, &D_801C8630);
   }
   D_801C86A0.vx = -0x200;
   D_801C86A0.vy = 0x400;
@@ -724,8 +724,8 @@ void func_801C797C(void) {
                 q = func_80041F0C(0xA, 0x306D656B);
                 if (q) {
                     D_801C86F0[i].vy = 0;
-                    func_8003B490(q, &D_801C86F0[i]);
-                    func_8003B2B0(func_80041F6C(q));
+                    genSetPos(q, &D_801C86F0[i]);
+                    genMakeParticle(func_80041F6C(q));
                 }
                 modelSetFlags((Mo *)((Mo **)D_801C8650)[i], 1);
             }
@@ -752,28 +752,28 @@ void func_801C797C(void) {
         Resource *q = func_80041F0C(0xA, 0x336D656B);
 
         if (q) {
-            func_8003B490(q, &v);
+            genSetPos(q, &v);
         }
     }
     {
         Resource *q = func_80041F0C(0xA, 0x616E6F6B);
 
         if (q) {
-            func_8003B490(q, &v);
+            genSetPos(q, &v);
         }
     }
     {
         Resource *q = func_80041F0C(0xA, 0x31306773);
 
         if (q) {
-            func_8003B490(q, &v);
+            genSetPos(q, &v);
         }
     }
     {
         Resource *q = func_80041F0C(0xA, 0x6F726F62);
 
         if (q) {
-            func_8003B490(q, &v);
+            genSetPos(q, &v);
         }
     }
     SetRotMatrix(D_8007ED6C);

@@ -106,7 +106,7 @@ void func_801C5E9C(void) {
     VECTOR v;
 
     D_801C7718 = 0;
-    D_801C7730 = func_8003099C(0);
+    D_801C7730 = lookupCaster(0);
     D_801C772C = D_801C7730->actor;
     actorBoneMatrices(D_801C772C);
     actorWorldMatrices(D_801C772C);
@@ -115,7 +115,7 @@ void func_801C5E9C(void) {
     D_801C7744.vy = v.vy;
     D_801C7744.vz = v.vz;
     func_8002E5B8();
-    D_801C7730 = func_8003099C(0);
+    D_801C7730 = lookupCaster(0);
     D_801C7730->hC = 0x80;
     scriptStart(D_801C7730->actor, 0x80, D_801C7730->b1A);
 }

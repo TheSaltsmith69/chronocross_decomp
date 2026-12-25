@@ -15,13 +15,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x100:
         i = 0;
-        while ((ac = func_8003099C(i++)) != 0) {
+        while ((ac = lookupCaster(i++)) != 0) {
             ac->actor->flags &= 0xFDFF;
         }
         break;
     case 0x101:
         i = 0;
-        while ((ac = func_8003099C(i++)) != 0) {
+        while ((ac = lookupCaster(i++)) != 0) {
             ac->actor->flags |= 0x200;
         }
         break;
@@ -52,7 +52,7 @@ void func_801C5F14(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;

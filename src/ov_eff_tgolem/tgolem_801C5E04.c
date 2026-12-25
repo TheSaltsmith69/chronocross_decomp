@@ -55,7 +55,7 @@ void func_801C5EE4(s32 arg0, EffectMsg *arg1)
   Resource *temp_s1;
   Wk *temp_v0;
   temp_s1 = func_8004227C(0x14, 0, (D_8006AF4C->flags) & 0x3F);
-  temp_v0 = func_8003C630(0x14, func_801C5F7C);
+  temp_v0 = taskAllocMust(0x14, func_801C5F7C);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
   temp_v0->obj = func_80041F6C(temp_s1);
@@ -106,7 +106,7 @@ void func_801C5F7C(Wk *wk) {
         obj->pos.vx = D_801C6554.vx << 12;
         obj->pos.vy = D_801C6554.vy << 12;
         obj->pos.vz = D_801C6554.vz << 12;
-        func_80033F20(wk);
+        taskFree(wk);
         return;
     }
     actorSetMotionSpeed(obj, D_1F800010 << 6);

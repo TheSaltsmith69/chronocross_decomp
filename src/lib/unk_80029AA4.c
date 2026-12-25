@@ -43,7 +43,7 @@ extern SchedulerTask *D_8006AEE4;       /* all scripts that run */
 extern s16 D_8006B476;                  /* how many calls use the big stack */
 extern u8 D_8006B47C;                   /* a frame takes at least so many vertical blanks */
 extern u8 D_8006B238;                   /* the files of an attack are in memory */
-extern s32 D_8007EC1C;                  /* color of the text of func_8002FE30 */
+extern s32 D_8007EC1C;                  /* color of the text of dbgPrintf */
 extern SchedulerTask *D_8007E9E0;       /* the script that was started last */
 extern Controller D_8007E9E8[];
 extern u8 D_80043A20[];                 /* top of the big stack */
@@ -56,9 +56,9 @@ u32 strlen(const char *s);
 s32 atoi(char *s);
 s32 func_8001AAB8(void);                /* the music is loaded */
 void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
-DVECTOR func_80030784(void);            /* where func_8002FE30 writes, ... */
-void func_800307AC(DVECTOR pos);        /* ... set it */
-Resource *func_8003A1F8(Resource *gen, s32 owner);     /* copy a generator */
+DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
+void dbgSetPos(DVECTOR pos);            /* ... set it */
+Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
 void func_8003F9AC(void);
 SchedulerTask *func_8002A13C(Script *script, s32 name);
 void func_8002A200(Script *script, s32 name);
@@ -302,7 +302,7 @@ void func_80029F04(void) {
 
     while (t != NULL) {
         func_8002A284(t);
-        func_80033F20(t);
+        taskFree(t);
         t = D_8006AEE4;
     }
 }
@@ -328,7 +328,7 @@ restart:
             continue;
         }
         func_8002A284(t);
-        func_80033F20(t);
+        taskFree(t);
         goto restart;
     }
 }
@@ -379,7 +379,7 @@ SchedulerTask *func_8002A13C(Script *script, s32 name) {
     SchedulerTask *t;
     void *commands;
 
-    t = func_8003C630(sizeof(SchedulerTask), func_8002A300);
+    t = taskAllocMust(sizeof(SchedulerTask), func_8002A300);
     if (t == NULL) {
         func_80029D9C();
     }
@@ -476,14 +476,14 @@ void func_8002A300(SchedulerTask *t) {
     if (D_8006B3F4 != 0 && t->data == D_803DEFD0) {
         DVECTOR old, pos;
 
-        old = func_80030784();
+        old = dbgGetPos();
         func_80321164(t->time);
         D_80347F34 = t->time;
         pos.vx = 8;
         pos.vy = 0;
-        func_800307AC(pos);
-        func_8002FE30("vib_l:%x\n", t->rumble >> 7);
-        func_800307AC(old);
+        dbgSetPos(pos);
+        dbgPrintf("vib_l:%x\n", t->rumble >> 7);
+        dbgSetPos(old);
     }
     do {
         if (t->wait < 0) {
@@ -504,7 +504,7 @@ void func_8002A300(SchedulerTask *t) {
             } else {
                 if (s->flags & 1) {
                     t->target++;
-                    if (func_800309D0(t->target)) {
+                    if (lookupTarget(t->target)) {
                         t->command = t->first;
                         t->time = 0;
                         t->wait = 0;
@@ -517,7 +517,7 @@ void func_8002A300(SchedulerTask *t) {
                 }
 end:
                 func_8002A284(t);
-                func_80033F20(t);
+                taskFree(t);
                 return;
             }
         }
@@ -564,7 +564,7 @@ end:
                     }
                     break;
                 case EFC_WAIT_CASTER_SEQ: {
-                    BattleChar *caster = func_8003099C(0);
+                    BattleChar *caster = lookupCaster(0);
 
                     if (caster != NULL && caster->actor->args != NULL) {
                         TRY_AGAIN(t);
@@ -581,9 +581,9 @@ end:
                     t->h16 = t->time;
                     break;
                 case EFC_NEXT_TARGET:
-                    if ((script->flags & 1) && func_800309D0(t->target + 1) && (script->flags & 1)) {
+                    if ((script->flags & 1) && lookupTarget(t->target + 1) && (script->flags & 1)) {
                         t->target++;
-                        if (func_800309D0(t->target)) {
+                        if (lookupTarget(t->target)) {
                             t->time = t->h16;
                             t->wait = 0;
                             t->command = t->first;
@@ -725,8 +725,8 @@ Resource *func_8002AC64(Resource *gen, s32 caster, s32 target) {
     Resource *r;
     u8 *p;
 
-    r = func_8003A1F8(gen, 0);
-    p = func_80030814(((ParticleGen *)func_80041F6C(r))->script, PTC_HARITUKE);
+    r = genCopy(gen, 0);
+    p = particleFindCommand(((ParticleGen *)func_80041F6C(r))->script, PTC_HARITUKE);
     if (p != NULL) {
         if (p[2] == 1) {
             p[2] = caster + 9;

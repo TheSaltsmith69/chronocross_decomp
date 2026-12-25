@@ -67,17 +67,17 @@ void func_801C5F84(void) {
     D_801C6184 = 0;
     D_801C67D8 = D_8006B1F8;
     D_801C67D4 = D_8006B1FC;
-    while (func_800309D0(D_801C6184) != 0) {
-        D_801C61D4[D_801C6184] = *func_800309D0(D_801C6184);
+    while (lookupTarget(D_801C6184) != 0) {
+        D_801C61D4[D_801C6184] = *lookupTarget(D_801C6184);
         D_801C6184++;
     }
     D_801C6188 = 0;
-    while (func_8003099C(D_801C6188) != 0) {
-        D_801C64D4[D_801C6188] = *func_8003099C(D_801C6188);
+    while (lookupCaster(D_801C6188) != 0) {
+        D_801C64D4[D_801C6188] = *lookupCaster(D_801C6188);
         D_801C6188++;
     }
-    func_800308F8(func_801C5F18);
-    func_80030904(func_801C5EAC);
+    setTargetFinder(func_801C5F18);
+    setCasterFinder(func_801C5EAC);
     func_8002E5B8();
 }
 
@@ -86,6 +86,6 @@ void func_801C6110(void) {
 
 void func_801C6118(void) {
     func_80029C94(D_801C618C);
-    func_800308F8(D_801C67D8);
-    func_80030904(D_801C67D4);
+    setTargetFinder(D_801C67D8);
+    setCasterFinder(D_801C67D4);
 }

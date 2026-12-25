@@ -584,7 +584,7 @@ void func_801C76A4(EffectMsg *a) {
     D_801C7FCC = a->h[2];
     D_801C7E64 = a->h[2];
     D_801C7FD4 = func_801C69A4(D_801C7FD8, 0);
-    while ((D_801C7FC4 = func_800309D0(i)) != 0) {
+    while ((D_801C7FC4 = lookupTarget(i)) != 0) {
         D_801C7E9C[i] = D_801C7FC4->actor;
         D_801C7FAC[i] = (0x1C49 - (D_801C7E9C[i]->pos.vx >> 12)) >> 6;
         D_801C7F7C[i].vx = (D_801C7E5C.vx - (D_801C7EBC[i].vx >> 12)) / D_801C7E64;
@@ -598,7 +598,7 @@ void func_801C76A4(EffectMsg *a) {
 void func_801C780C(EffectMsg *e) {
     s32 i = 0;
 
-    while ((D_801C7FC4 = func_800309D0(i)) != 0) {
+    while ((D_801C7FC4 = lookupTarget(i)) != 0) {
         D_801C7E9C[i] = D_801C7FC4->actor;
         D_801C7E9C[i]->pos = D_801C7EBC[i];
         D_801C7E9C[i]->rot = D_801C7F1C[i];
@@ -613,7 +613,7 @@ void func_801C780C(EffectMsg *e) {
 void func_801C7910(void) {
     s32 i;
 
-    for (i = 0; (D_801C7FC4 = func_800309D0(i)) != 0; i++) {
+    for (i = 0; (D_801C7FC4 = lookupTarget(i)) != 0; i++) {
         D_801C7E9C[i] = D_801C7FC4->actor;
         D_801C7EBC[i] = D_801C7E9C[i]->pos;
         D_801C7F1C[i] = D_801C7E9C[i]->rot;
@@ -643,7 +643,7 @@ void func_801C7ADC(void) {
         func_801C61C8(D_801C7FD4, i, i, (s32)D_8007EE0C);
         D_801C7FD8->h12 = 1;
         for (;; i++) {
-            c = func_800309D0(i);
+            c = lookupTarget(i);
             D_801C7FC4 = c;
             if (c == 0) {
                 break;

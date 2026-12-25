@@ -210,7 +210,7 @@ void func_801C5FC0(void) {
     s32 i;
     Actor *k;
 
-    D_801C8010 = func_8003099C(0);
+    D_801C8010 = lookupCaster(0);
     k = D_801C8010->actor;
     for (i = 0; i < 5; i++) {
         S5F54 *p = &D_801C801C[i];
@@ -261,7 +261,7 @@ void func_801C6148(void) {
 }
 
 void func_801C6170(void) {
-    BattleChar *p = func_8003099C(0);
+    BattleChar *p = lookupCaster(0);
     Actor *q = p->actor;
     D_801C8010 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
@@ -279,7 +279,7 @@ void func_801C61D0(void) {
     s32 pad[2];
     D_801C7FF0 += D_1F800010;
     func_801C5FC0();
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     q = p->actor;
     D_801C8010 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
@@ -300,7 +300,7 @@ void func_801C6288(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
-    temp_v0 = func_8003099C(0);
+    temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
     D_801C8010 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
@@ -752,7 +752,7 @@ void func_801C76F4(E *e) {
     col = 0x80;
     e->t += dt;
     if (e->t > e->T) {
-        func_80033F20(e);
+        taskFree(e);
         return;
     }
     s = dt << 7;
@@ -834,7 +834,7 @@ void func_801C76F4(E *e) {
 }
 
 void func_801C7C50(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
-    Tk *t = func_80033D80(0x3C, func_801C76F4);
+    Tk *t = taskAlloc(0x3C, func_801C76F4);
 
     if (t != 0) {
         t->w34 = 0;
@@ -855,7 +855,7 @@ void func_801C7C50(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
 }
 
 void func_801C7D9C(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
-    Tk2 *t = func_80033D80(0x3C, func_801C76F4);
+    Tk2 *t = taskAlloc(0x3C, func_801C76F4);
 
     if (t != 0) {
         t->w34 = 0;

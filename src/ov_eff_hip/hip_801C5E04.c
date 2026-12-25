@@ -70,7 +70,7 @@ void func_801C5EB0(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = func_8003099C(i)) != 0) {
+        while ((c = lookupCaster(i)) != 0) {
             c->hC = 0x80;
             scriptStart(c->actor, 0x80, c->b1A);
             i++;
@@ -83,7 +83,7 @@ void func_801C5F38(void) {
 
 void func_801C5F40(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C5F7C) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C5F7C) = arg1->u[2];
 }
 
 void func_801C5F7C(s16 *a0) {
@@ -99,7 +99,7 @@ void func_801C5F7C(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {

@@ -83,19 +83,19 @@ void func_801C5F88(void) {
     BattleChar *o, *near;
 
     best = 0x7FFF;
-    func_80031AC0(&e, 0x19, 0);
+    charPlace(&e, 0x19, 0);
     D_801C68CC = 0;
     p.vx = e.t[0];
     p.vy = e.t[1];
     p.vz = e.t[2];
     D_801C6F14 = D_8006B1F8;
     D_801C6F10 = D_8006B1FC;
-    while (func_800309D0(D_801C68CC) != 0) {
-        D_801C6C10[D_801C68CC] = *func_800309D0(D_801C68CC);
+    while (lookupTarget(D_801C68CC) != 0) {
+        D_801C6C10[D_801C68CC] = *lookupTarget(D_801C68CC);
         D_801C68CC++;
     }
     i = 0;
-    while ((o = func_80030934(i++)) != 0) {
+    while ((o = lookupChar(i++)) != 0) {
         d.vx = p.vx - o->pos.vx;
         d.vy = p.vy - o->pos.vy;
         d.vz = p.vz - o->pos.vz;
@@ -108,11 +108,11 @@ void func_801C5F88(void) {
     }
     D_801C68C8 = 1;
     D_801C6910[0] = *near;
-    func_800308F8(func_801C5F1C);
-    func_80030904(func_801C5EB0);
+    setTargetFinder(func_801C5F1C);
+    setCasterFinder(func_801C5EB0);
     h = func_80041F0C(0x25, 0x706D6F63);
     if (h != 0) {
-        D_801C68C4 = func_80033974(func_80041F6C(h), 0);
+        D_801C68C4 = unpackNew(func_80041F6C(h), 0);
         func_80041AEC(D_801C68C4);
         func_80042004(D_801C68C4);
         func_80041FD4(D_801C68C4);
@@ -130,7 +130,7 @@ void func_801C6204(s32 arg0, EffectMsg *arg1)
   Resource *temp_s1;
   Wk *temp_v0;
   temp_s1 = func_8004227C(0x14, 0, (D_8006AF4C->flags) & 0x3F);
-  temp_v0 = func_8003C630(0x14, func_801C629C);
+  temp_v0 = taskAllocMust(0x14, func_801C629C);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
   temp_v0->obj = func_80041F6C(temp_s1);
@@ -181,7 +181,7 @@ void func_801C629C(Wk *wk) {
         obj->pos.vx = D_801C6900.vx << 12;
         obj->pos.vy = D_801C6900.vy << 12;
         obj->pos.vz = D_801C6900.vz << 12;
-        func_80033F20(wk);
+        taskFree(wk);
         return;
     }
     actorSetMotionSpeed(obj, D_1F800010 << 6);
@@ -248,6 +248,6 @@ void func_801C6830(void) {
         func_8003D504(D_801C68C4);
         D_801C68C4 = 0;
     }
-    func_800308F8(D_801C6F14);
-    func_80030904(D_801C6F10);
+    setTargetFinder(D_801C6F14);
+    setCasterFinder(D_801C6F10);
 }

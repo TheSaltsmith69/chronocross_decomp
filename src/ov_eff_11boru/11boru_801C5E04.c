@@ -511,8 +511,8 @@ void func_801C7894(void) {
     D_801C85DC = 0;
     *(volatile s32 *)&D_801C85D8 = 0;
     i = 0;
-    while ((D_801C8608 = func_800309D0(i)) != 0) {
-        q = func_800309D0(i);
+    while ((D_801C8608 = lookupTarget(i)) != 0) {
+        q = lookupTarget(i);
         m = q->actor;
         D_801C8608 = q;
         D_801C85F0[*(volatile s32 *)&D_801C85D8] = m;
@@ -539,23 +539,23 @@ void func_801C7894(void) {
     }
     func_801C7178();
     D_801C88C0 = func_80041F0C(0xA, 0x31);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = func_80041F0C(0xA, 0x32);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = func_80041F0C(0xA, 0x33);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = func_80041F0C(0xA, 0x34);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = func_80041F0C(0xA, 0x35);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     D_801C88C0 = func_80041F0C(0xA, 0x36);
-    func_8003B490(D_801C88C0, &D_801C88B8);
+    genSetPos(D_801C88C0, &D_801C88B8);
     a = D_801C88B8;
     a.vy = -0x1388;
     D_801C88C0 = func_80041F0C(0xA, 0x37);
-    func_8003B490(D_801C88C0, &a);
+    genSetPos(D_801C88C0, &a);
     D_801C88C0 = func_80041F0C(0xA, 0x38);
-    func_8003B490(D_801C88C0, &a);
+    genSetPos(D_801C88C0, &a);
     func_8002E5B8();
 }
 
@@ -607,8 +607,8 @@ void func_801C7BC8(void) {
         if (t >= 0x800) {
             D_801C85D0 = 0;
             D_801C85DC++;
-            for (i = 0; (D_801C8608 = func_800309D0(i)) != 0; i++) {
-                q = func_800309D0(i);
+            for (i = 0; (D_801C8608 = lookupTarget(i)) != 0; i++) {
+                q = lookupTarget(i);
                 m = q->actor;
                 D_801C8608 = q;
                 actorStartMotion(m, 6, 0);
@@ -668,8 +668,8 @@ void func_801C7BC8(void) {
         if (t >= 0x7E8) {
             D_801C85D0 = 0;
             D_801C85DC++;
-            for (i = 0; (D_801C8608 = func_800309D0(i)) != 0; i++) {
-                q = func_800309D0(i);
+            for (i = 0; (D_801C8608 = lookupTarget(i)) != 0; i++) {
+                q = lookupTarget(i);
                 m = q->actor;
                 D_801C8608 = q;
                 actorStartMotion(m, 8, 0);
@@ -689,8 +689,8 @@ void func_801C7BC8(void) {
                     s.vx = D_801C88D0[i].vx >> 12;
                     s.vy = D_801C88D0[i].vy >> 12;
                     s.vz = D_801C88D0[i].vz >> 12;
-                    func_8003B490(D_801C88C0, &s);
-                    func_8003B594(D_801C88C0);
+                    genSetPos(D_801C88C0, &s);
+                    genStart(D_801C88C0);
                     D_801C85F0[i]->loop = 0;
                     scriptSetMore(D_801C85F0[i], D_801C89C0);
                     scriptStart(D_801C85F0[i], 0x80, 7);

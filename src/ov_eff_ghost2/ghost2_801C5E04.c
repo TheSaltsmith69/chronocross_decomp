@@ -1238,10 +1238,10 @@ void func_801CA954(Spark *sp) {
 
     if (D_801CB1E4 != 0) {
         if (--sp->t < 0) {
-            func_80033F20(sp);
+            taskFree(sp);
         }
     } else if (++sp->t >= sp->tmax) {
-        func_80033F20(sp);
+        taskFree(sp);
     }
     ang = (sp->t << 24) >> 16;
     mid.vx = (sp->p0.vx + sp->p1.vx) >> 1;
@@ -1294,7 +1294,7 @@ s32 func_801CAD18(void) {
     Spark2 *s;
 
     if (D_801CB1E0 >= 2) {
-        s = func_80033D80(0x30, func_801CA954);
+        s = taskAlloc(0x30, func_801CA954);
         if (s != NULL) {
             s->timer = 0;
             s->pos = D_801CB2B0[0];
@@ -1345,13 +1345,13 @@ void func_801CAEA8(void) {
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((D_801CB370 = func_8003099C(i)) != 0) {
+        while ((D_801CB370 = lookupCaster(i)) != 0) {
             D_801CB370->hC = 0x80;
             scriptStart(D_801CB370->actor, 0x80, D_801CB370->b1A);
             i++;
         }
     }
-    D_801CB370 = func_8003099C(-1);
+    D_801CB370 = lookupCaster(-1);
     D_801CB36C = D_801CB370->actor;
     actorSetFlags(D_801CB36C, ACTOR_HIDDEN);
 }

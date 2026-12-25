@@ -71,19 +71,19 @@ void func_801C5F84(void) {
     s32 i, r;
     BattleChar *c, *bc;
 
-    func_80031AC0(&m, 0x19, 0);
+    charPlace(&m, 0x19, 0);
     D_801C6210 = 0;
     v.vx = m.t[0];
     v.vy = m.t[1];
     v.vz = m.t[2];
     D_801C6860 = D_8006B1F8;
     D_801C685C = D_8006B1FC;
-    while (func_800309D0(D_801C6210) != 0) {
-        D_801C655C[D_801C6210] = *func_800309D0(D_801C6210);
+    while (lookupTarget(D_801C6210) != 0) {
+        D_801C655C[D_801C6210] = *lookupTarget(D_801C6210);
         D_801C6210++;
     }
     i = 0;
-    while ((c = func_80030934(i++)) != 0) {
+    while ((c = lookupChar(i++)) != 0) {
         d.vx = v.vx - c->pos.vx;
         d.vy = v.vy - c->pos.vy;
         d.vz = v.vz - c->pos.vz;
@@ -96,8 +96,8 @@ void func_801C5F84(void) {
     }
     D_801C620C = 1;
     D_801C625C[0] = *bc;
-    func_800308F8(func_801C5F18);
-    func_80030904(func_801C5EAC);
+    setTargetFinder(func_801C5F18);
+    setCasterFinder(func_801C5EAC);
     func_80029C68(D_801C6214);
     func_8002E5B8();
 }
@@ -107,6 +107,6 @@ void func_801C6198(void) {
 
 void func_801C61A0(void) {
     func_80029C94(D_801C6214);
-    func_800308F8(D_801C6860);
-    func_80030904(D_801C685C);
+    setTargetFinder(D_801C6860);
+    setCasterFinder(D_801C685C);
 }

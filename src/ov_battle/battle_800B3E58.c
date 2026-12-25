@@ -136,7 +136,7 @@ void trailsFree(void) {
 
     if (D_800D86F4) {
         i = 0;
-        while ((c = func_8003099C(i++))) {
+        while ((c = lookupCaster(i++))) {
             Actor *a = c->actor;
             s32 k;
 
@@ -545,7 +545,7 @@ s32 scriptsStillRun(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_80030934(i)) != 0) {
+    while ((c = lookupChar(i)) != 0) {
         if (c->actor && c->actor->args) {
             return 1;
         }
@@ -559,13 +559,13 @@ BattleChar *findBattleChar(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_80030934(i)) != 0) {
+    while ((c = lookupChar(i)) != 0) {
         i++;
         if (c->actor == a) {
             return c;
         }
     }
-    c = func_8003099C(-1);
+    c = lookupCaster(-1);
     if (c && c->actor == a) {
         return c;
     }
@@ -577,13 +577,13 @@ BattleChar *findCaster(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_8003099C(i)) != 0) {
+    while ((c = lookupCaster(i)) != 0) {
         i++;
         if (c->actor == a) {
             return c;
         }
     }
-    c = func_8003099C(-1);
+    c = lookupCaster(-1);
     if (c && c->actor == a) {
         return c;
     }
@@ -595,7 +595,7 @@ BattleChar *findTarget(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_800309D0(i)) != 0) {
+    while ((c = lookupTarget(i)) != 0) {
         if (c->actor == a) {
             return c;
         }
@@ -654,7 +654,7 @@ void hitTargetsKeep(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_800309D0(i))) {
+    while ((c = lookupTarget(i))) {
         D_800D86FC[D_800D9C7C * 9 + i] = *c;
         D_800D9BE0[D_800D9C7C * 9 + i] = c;
         i++;
@@ -684,7 +684,7 @@ void Kz_ActionRead(void) {
         switch (action->kind) {
         case 1:
             func_8004582C(0xF);
-            c = func_8003099C(0);
+            c = lookupCaster(0);
             if (c == 0) {
                 func_80029DD8("Kz_ActionRead()\n  " CASTER_IS_NULL);
             }
@@ -730,12 +730,12 @@ void castersScript2(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_8003099C(i)) != 0) {
+    while ((c = lookupCaster(i)) != 0) {
         scriptStart(c->actor, 2, i++);
         D_800A32E0 = 1;
     }
     i = 0;
-    while ((c = func_80030934(i)) != 0) {
+    while ((c = lookupChar(i)) != 0) {
         if (c->actor) {
             scriptRun(c->actor);
         }
@@ -748,7 +748,7 @@ void castersScript3(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_8003099C(i)) != 0) {
+    while ((c = lookupCaster(i)) != 0) {
         scriptStart(c->actor, 3, i++);
         D_800A32E0 = 2;
     }
@@ -775,17 +775,17 @@ void Kz_resourceOpenExec(Resource *p) {
 
     func_80029CEC(p, 0xF, (s16)D_800D9BD8);
     openResource(p);
-    c = func_8003099C(0);
+    c = lookupCaster(0);
     if (c == 0) {
         func_80029DD8("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
     }
     if ((c->w14 >> 11) & 1) {
         r = func_80041F0C(0x25, ((lowestBit(c->b2F) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
         if (r != 0) {
-            D_800D86F8 = func_80033974(func_80041F6C(r), 1);
+            D_800D86F8 = unpackNew(func_80041F6C(r), 1);
             openResource(D_800D86F8);
         } else {
-            func_8002FE30("Kz_resourceOpenExec(): err000\n");
+            dbgPrintf("Kz_resourceOpenExec(): err000\n");
         }
     }
 }
@@ -809,7 +809,7 @@ void Kz_ActionStart(void) {
     case 0:
         break;
     case 1:
-        c = func_8003099C(0);
+        c = lookupCaster(0);
         if (c == 0)
             func_80029DD8("Kz_ActionStart()\n  " CASTER_IS_NULL);
         a = c->actor;
@@ -866,7 +866,7 @@ void Kz_ActionStart(void) {
         seq = func_80041F6C(p);
         scriptSetMore(a, seq);
         n = 0;
-        while ((q = func_800309D0(n)) != 0) {
+        while ((q = lookupTarget(n)) != 0) {
             if (q->actor)
                 scriptSetMore(q->actor, seq);
             n++;
@@ -874,7 +874,7 @@ void Kz_ActionStart(void) {
         hitTargetsKeep();
         if (D_800D9C74 == 0)
             D_800D9C74 = D_8006B1F8;
-        func_800308F8(getHitTarget);
+        setTargetFinder(getHitTarget);
         w = c->hC;
         scriptStart(c->actor, w, 0);
         func_8002B41C();
@@ -898,12 +898,12 @@ void castersScript5(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_8003099C(i)) != 0) {
+    while ((c = lookupCaster(i)) != 0) {
         i++;
         scriptStart(c->actor, 5, 0);
     }
     i = 0;
-    while ((c = func_80030934(i)) != 0) {
+    while ((c = lookupChar(i)) != 0) {
         if (c->actor) {
             scriptRun(c->actor);
         }
@@ -916,7 +916,7 @@ void attackFree(void) {
     s32 i = 0;
     BattleChar *c;
 
-    while ((c = func_8003099C(i++))) {
+    while ((c = lookupCaster(i++))) {
         Actor *a = c->actor;
 
         if (D_800A32D4) {
@@ -947,7 +947,7 @@ void attackClear(void) {
     D_800D9C70 = 0;
 }
 
-/* func_800309D0 during an attack: the targets of the hit that the scripts are at. */
+/* lookupTarget during an attack: the targets of the hit that the scripts are at. */
 BattleChar *getHitTarget(s32 i) {
     s32 *count = D_800D9B48;
     s32 k = D_800D9C78;
@@ -1243,7 +1243,7 @@ void ordersStep(void) {
                 cameraScriptStop();
                 fighterTurnTo(i, D_800DAF20.targets[0]);
                 fighterTurnTo(D_800DAF20.targets[0], i);
-                func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
+                cameraScriptStartByName((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
                 Kz_ActionRead();
                 if (D_800DDB30->orders[i][0].stage == 2) {
                     castersScript2();
@@ -1598,7 +1598,7 @@ void equipmentLookUp(u8 n) {
     Fighter *f;
     Equipment *q;
     u8 *r;
-    Equipment *table = (Equipment *)func_80033974((void *)D_800D9C90[5], 1);
+    Equipment *table = (Equipment *)unpackNew((void *)D_800D9C90[5], 1);
 
     i = 0;
     f = &D_800DB078[n];
@@ -1775,7 +1775,7 @@ u8 fighterLoadFiles(void) {
         bzero(p, sizeof(Fighter));
         s->h2 = -1;
         if (D_800DA980.who >= 0x40) {
-            q = (MonsterData *)func_80033974((void *)D_800D9C90[2], 1);
+            q = (MonsterData *)unpackNew((void *)D_800D9C90[2], 1);
             memmove(p, &q[D_800DA980.who - 0x40], sizeof(MonsterData));
             func_8003D504(q);
         } else if (D_800DA980.mode != 0 && D_800DA980.kept != 0) {
@@ -1841,12 +1841,12 @@ u8 fighterLoadTextures(void) {
     if (D_800DA980.who < 0x40) {
         archiveToPointers(D_800D9C94);
         t = (void *)D_800D9C94[2];
-        func_8003332C(t, 1, 0x3C0, id * 32 + 0x100, 1, 0, id * 2 + 0xF0);
+        imagesLoad(t, 1, 0x3C0, id * 32 + 0x100, 1, 0, id * 2 + 0xF0);
         t = (void *)D_800D9C94[1];
-        func_8003332C(t, 1, id * 64 + 0x280, 0, 1, 0, id * 2 + 0xF0);
+        imagesLoad(t, 1, id * 64 + 0x280, 0, 1, 0, id * 2 + 0xF0);
         f = t;
     } else {
-        func_8003332C(D_800D9C94, 1, id * 64 + 0x280, 0, 1, 0, id * 2 + 0xF0);
+        imagesLoad(D_800D9C94, 1, id * 64 + 0x280, 0, 1, 0, id * 2 + 0xF0);
         f = (TextureFile *)D_800D9C94;
     }
     if (f->b1C != 0) {
@@ -1873,7 +1873,7 @@ u8 fighterLoadTextures(void) {
             archiveToPointers(D_800D9C98);
             k = (p->items[0].kind * 2 | 1) & 0xFF;
             t = (void *)D_800D9C98[k];
-            func_80033588(t, id * 16 + 0x180, 0x1FF, 0x180, id * 85 + 0x100);
+            timLoadAt(t, id * 16 + 0x180, 0x1FF, 0x180, id * 85 + 0x100);
             t = (void *)D_800D9C98[k + 1];
             n = (D_800D9C98[k + 2] - (s32)t + 3) & ~3;
             D_800DA980.size += n;
@@ -1975,7 +1975,7 @@ void fighterLoadPlace(void) {
     actorGetBox(s->actor, &s->actor->min, &s->actor->max);
     actorUpdateMatrices(s->actor);
     all = &D_800DB1E4[id];
-    func_800324F0(s->actor, 0xB, &all->s.vC, &m);
+    actorAttachPoint(s->actor, 0xB, &all->s.vC, &m);
     if (D_800DA980.who >= 0x40) {
         if (!(p->c.h14 & 0xC000)) {
             s32 w = (u16)func_80019690(1, 2) << 14;
@@ -2144,18 +2144,18 @@ void battleCharsInit(void) {
 
     for (i = 0; i < 9; i++)
         bzero(&D_800DDD38[i], sizeof(BattleChar));
-    func_800308E0(getBattleCharOf);
-    func_80030904(getCasterOf);
-    func_800308F8(getTargetOf);
-    func_800308EC(getBattleAction);
-    func_80030910(getBattleActionIfMore);
-    func_80030928(getCasterOf);
+    setCharFinder(getBattleCharOf);
+    setCasterFinder(getCasterOf);
+    setTargetFinder(getTargetOf);
+    setActionFinder(getBattleAction);
+    setNextActionFinder(getBattleActionIfMore);
+    setCasterFinder2(getCasterOf);
     fontSelect(0x14);
     for (i = 0; i < 4; i++)
         D_800D9CA8[i] = func_800429B4(D_800DA620, i + 1);
 }
 
-/* func_80030934: all, ... */
+/* lookupChar: all, ... */
 BattleChar *getBattleCharOf(s32 i) {
     BattleChar *c;
 
@@ -2169,7 +2169,7 @@ BattleChar *getBattleCharOf(s32 i) {
     return c;
 }
 
-/* ... func_8003099C: the casters, ... */
+/* ... lookupCaster: the casters, ... */
 BattleChar *getCasterOf(s32 i) {
     BattleChar *c;
 
@@ -2183,7 +2183,7 @@ BattleChar *getCasterOf(s32 i) {
     return c;
 }
 
-/* ... func_800309D0: the targets, ... */
+/* ... lookupTarget: the targets, ... */
 BattleChar *getTargetOf(s32 i) {
     BattleChar *c;
 
@@ -2197,7 +2197,7 @@ BattleChar *getTargetOf(s32 i) {
     return c;
 }
 
-/* ... func_80030968: what they do. */
+/* ... lookupAction: what they do. */
 BattleAction *getBattleAction(void) {
     return &D_800DA61C;
 }
@@ -3206,7 +3206,7 @@ void menuCamera(void) {
     u8 go;
     s32 time, a;
 
-    if (func_80032A08(0))
+    if (cameraScriptRunning(0))
         return;
     if (func_8002A040(0))
         return;
@@ -3227,23 +3227,23 @@ void menuCamera(void) {
             /* let the script "zen0" say where to, and move there */
             copyXYZ(keepEye, D_8006B214);
             copyXYZ(keepAt, D_8006B21C);
-            func_800329B8(0x306E657A);
+            cameraScriptStartByName(0x306E657A);
             copyXYZ(eye, D_8006B214);
             copyXYZ(at, D_8006B21C);
             copyXYZ(D_8006B214, keepEye);
             copyXYZ(D_8006B21C, keepAt);
             time = D_8006B234;
-            func_80033074(D_8006B230);
+            cameraSetLens(D_8006B230);
             D_8006B22C = 0;
-            func_800318BC();
-            func_80032E60(&eye, &at, time, 0x40);
+            cameraLook();
+            cameraMoveTo(&eye, &at, time, 0x40);
             D_800D8F84 = 1;
             D_800D8F8C = 0xFF;
         }
         p = D_800D8F6C[2];
         go = 0;
     } else {
-        func_80032D78(0);
+        cameraScriptEndByName(0);
         func_80029F58(0);
     }
     if (!go)
@@ -3273,10 +3273,10 @@ void menuCamera(void) {
         }
     }
     if (!(p->flags & 1)) {
-        func_80033074(0x200);
+        cameraSetLens(0x200);
         D_8006B22C = 0;
-        func_8003BC80(0);
-        func_800318BC();
+        charsSetFog(0);
+        cameraLook();
         D_800D8F8C = 0xFF;
     } else if (D_800D8F8C != D_800DAF20.target) {
         cameraLookFromTo(&D_800DDD38[D_800DAF20.fighter], &D_800DDD38[D_800DAF20.target], 0x14);
@@ -5732,11 +5732,11 @@ void frameBegin(void) {
     ClearOTagR(b->ot, 0x1000);
     ClearOTagR(D_80086FB4->ot2, 8);
     func_8003CC2C(D_800DDC20 = (D_800DDC20 == 0));
-    func_80032FAC(D_8006EB78);
+    cameraUse(D_8006EB78);
     D_8007EDFC = D_8007EE0C = D_80086FB4->ot;
-    func_800307F8(D_80086FB4->ot + 2);
+    dbgSetOt(D_80086FB4->ot + 2);
     D_8007EDFC = D_80086FB4->ot2;
-    func_800307F8(D_80086FB4->ot2 + 2);
+    dbgSetOt(D_80086FB4->ot2 + 2);
     func_8003E444();
     readButtons();
 }
@@ -5914,7 +5914,7 @@ void battleMain(void) {
     D_800DAF20.b10B = 0;
     D_800D92F1 = 0;
     do {
-        if (go && func_80032A08(0) == 0 && func_8002A040(0) == 0) {
+        if (go && cameraScriptRunning(0) == 0 && func_8002A040(0) == 0) {
             go = battleBegin();
         }
         frameBegin();
@@ -6887,7 +6887,7 @@ s32 drawPanels(void) {
     blinkColors();
     t = (s32)D_1F800014;
     drawSpeedSign();
-    if ((func_80032A08(0) || func_8002A040(0)) && D_800DABDE)
+    if ((cameraScriptRunning(0) || func_8002A040(0)) && D_800DABDE)
         return;
     if (D_800DAF20.running == 0)
         return;
@@ -7206,13 +7206,13 @@ void elementLookAtCaster(void) {
     targetLookEnd();
     if (d->b109 == 0) {
         D_800DDB60[0] = d->fighter;
-        func_800329B8(0x306D6C65);
+        cameraScriptStartByName(0x306D6C65);
     }
 }
 
 /* Stop the camera script. */
 void cameraScriptStop(void) {
-    func_80032D78(0);
+    cameraScriptEndByName(0);
     func_80029F58(0);
 }
 
@@ -7229,7 +7229,7 @@ void menuWaitForAction(s32 a0, s32 a1) {
     cameraScriptStop();
     D_800DAF20.b112 = 5;
     if ((u8)a0)
-        func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061);
+        cameraScriptStartByName((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061);
     castersScript3();
     D_800DDAA8 = 0;
     if (func_80044DD4())
@@ -7250,7 +7250,7 @@ void targetCamera(void) {
     Battle *d = &D_800DAF20;
 
     d->b112 = 5;
-    func_800329B8((func_80019690(D_8006EB5C * 2, (D_8006EB5C * 2) | 1) << 24) + 0x30727061);
+    cameraScriptStartByName((func_80019690(D_8006EB5C * 2, (D_8006EB5C * 2) | 1) << 24) + 0x30727061);
     Kz_ActionRead();
     castersScript2();
     d->b119 = 1;
@@ -7665,7 +7665,7 @@ u8 menuButtons(u8 a0) {
             break;
         }
         if (t) {
-            func_80032D78(0);
+            cameraScriptEndByName(0);
             D_8006EB5C = D_8006EB5C == 0;
             targetFadeOthers();
         }
@@ -8049,7 +8049,7 @@ void menuGrid(void) {
                 D_800DAF20.hF8 = D_800DDFAA;
                 D_800DAF20.b103++;
                 fighterTurnTo(D_800DAF20.fighter, D_800DDFA8);
-                func_800329B8(D_8007ED68);
+                cameraScriptStartByName(D_8007ED68);
             } else {
                 p->b5B = 0;
                 D_800DAF20.b103--;
@@ -9381,7 +9381,7 @@ void effectSteal(void) {
                 th *= 2;
             }
         }
-        m = (u16 *)func_80033974((void *)D_8006EBB8, 1);
+        m = (u16 *)unpackNew((void *)D_8006EBB8, 1);
         p = (u16 *)((u16)(D_800DB078[D_800DDC28.target].c.hA0 * 4) * 2 + (s32)m);
         if ((p[2] | p[3]) == 0) {
             r2 = 1;
@@ -12041,13 +12041,13 @@ u8 aiGeneratorsStop(s32 me, u8 *op) {
 
 /* Start a camera script. */
 u8 aiCamera(s32 me, u8 *op) {
-    func_800329B8(longOf(op));
+    cameraScriptStartByName(longOf(op));
     return D_800D9624[op[0]];
 }
 
 /* Stop it. */
 u8 aiCameraStop(s32 me, u8 *op) {
-    func_80032D78(0);
+    cameraScriptEndByName(0);
     return D_800D9624[op[0]];
 }
 
@@ -12061,7 +12061,7 @@ u8 aiWaitGenerator(s32 me, u8 *op) {
 
 /* Wait for the camera script. */
 u8 aiWaitCamera(s32 me, u8 *op) {
-    if (func_80032A08(longOf(op))) {
+    if (cameraScriptRunning(longOf(op))) {
         return 0;
     }
     return D_800D9624[op[0]];

@@ -130,7 +130,7 @@ void func_801C5ECC(EffectMsg *eff) {
 
     slot = eff->h[4];
     D_801CCDE4[slot] = eff->h[5];
-    p = func_8003099C(0);
+    p = lookupCaster(0);
     cam = p->actor;
     D_801C7E50 = p;
     actorBoneMatrices(cam);
@@ -179,7 +179,7 @@ void func_801C6000(EffectMsg *e)
   D_801C7E78 = e->h[2];
   if (e->h[7] == 1)
   {
-    D_801C7E50 = func_8003099C(-1);
+    D_801C7E50 = lookupCaster(-1);
     actorGetPointPos(D_801C7E50->actor, 0x10, &a);
     b = D_801C7E84[0].trail[0].p;
     D_801CCE44.vx = a.vx - b.vx;
@@ -188,7 +188,7 @@ void func_801C6000(EffectMsg *e)
     D_801CCE44.vx /= D_801C7E78;
     D_801CCE44.vy /= D_801C7E78;
     D_801CCE44.vz /= D_801C7E78;
-    D_801C7E50 = func_8003099C(0);
+    D_801C7E50 = lookupCaster(0);
     actorGetPointPos(D_801C7E50->actor, e->h[8], &c);
     d.vx = a.vx - c.vx;
     d.vy = a.vy - c.vy;
@@ -205,7 +205,7 @@ void func_801C6254(Hn *p) {
     if (func_80044DD4() == 0) {
         if (p->w4 == 0) {
             if (D_801C7E50->h10 != 2) {
-                func_8003332C(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
+                imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
                 DrawSync(0);
             }
             func_8003D504(p->w8);
@@ -240,23 +240,23 @@ void func_801C6254(Hn *p) {
             q = (Ch *)func_80041F0C(0x1A, 0x6E69616D);
             if (q != 0) {
                 i = 0;
-                while ((o = func_8003099C(i)) != 0) {
+                while ((o = lookupCaster(i)) != 0) {
                     o->hC = 0x80;
                     scriptSetMore(o->actor, func_80041F6C((Resource *)q));
                     scriptStart(o->actor, o->hC, o->b1A);
                     i++;
                 }
                 i = 0;
-                while ((o = func_800309D0(i)) != 0) {
+                while ((o = lookupTarget(i)) != 0) {
                     o->hC = 0x80;
                     scriptSetMore(o->actor, func_80041F6C((Resource *)q));
                     i++;
                 }
             }
             func_8002A228(0x656E696C);
-            func_80033F20(p);
+            taskFree(p);
             func_8002B434();
-            D_801C7E50 = func_8003099C(0);
+            D_801C7E50 = lookupCaster(0);
             if (D_801C7E50->h10 == 2) {
                 func_8002A228(0x3273696D);
             }
@@ -269,9 +269,9 @@ void func_801C6534(void) {
     s32 n, i;
 
     func_8002C9C0(func_801C6254);
-    t = func_8003C630(0xC, func_801C6254);
+    t = taskAllocMust(0xC, func_801C6254);
     t->w4 = 0;
-    t->w0 = *(s16 *)((u8 *)((BattleChar *(*)())func_80030968)() + 0x2) * 3;
+    t->w0 = *(s16 *)((u8 *)((BattleChar *(*)())lookupAction)() + 0x2) * 3;
     func_8004582C(0xE);
     func_8002B41C();
     n = func_80044924(t->w0 + 2);
@@ -281,9 +281,9 @@ void func_801C6534(void) {
     func_80029C68(D_801C7DA4);
     i = 0;
     D_801C7DEC = 0;
-    D_801C7E50 = func_8003099C(0);
+    D_801C7E50 = lookupCaster(0);
     D_801C7E24 = D_801C7E50->actor;
-    while ((D_801C7E50 = func_800309D0(i)) != 0) {
+    while ((D_801C7E50 = lookupTarget(i)) != 0) {
         D_801C7E34[i] = D_801C7E50->actor;
         i++;
     }
@@ -527,7 +527,7 @@ void func_801C7254(Pt *a, s32 b, s32 c, SVECTOR *d) {
         a->p.vx += D_801CCE44.vx * D_1F800010;
         a->p.vz += D_801CCE44.vz * D_1F800010;
     } else {
-        D_801C7E50 = func_8003099C(-1);
+        D_801C7E50 = lookupCaster(-1);
         actorGetPointPos(D_801C7E50->actor, 0x10, &q);
         a->p.vx = q.vx;
         a->p.vy = q.vy;
@@ -682,7 +682,7 @@ void func_801C7A54(void) {
     s32 i, j;
 
     D_801C7DEC += D_1F800010;
-    r = func_8003099C(-1);
+    r = lookupCaster(-1);
     D_801C7E50 = r;
     if (r != 0) {
         o = (Mo *)r->actor;
@@ -693,7 +693,7 @@ void func_801C7A54(void) {
             actorGetBox((Actor *)o, (SVECTOR *)o->w1E4, (SVECTOR *)&o->w1EC);
         }
     }
-    D_801C7E50 = func_8003099C(0);
+    D_801C7E50 = lookupCaster(0);
     if (D_801C7E50->h10 == 2) {
         o->h7E = 1;
     }

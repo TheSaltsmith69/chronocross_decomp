@@ -89,7 +89,7 @@ s32 PadSetActAlign(s32 port, u8 *align);
 void func_80022508(void);
 void func_80022510(Controller *);
 s32 func_80022474();                  /* no prototype here: the argument is a signed halfword */
-void func_80032DD0(void);
+void cameraFreePaths(void);
 void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
 void func_8002B8C0(PadData *in, Controller *c, s32 port);
@@ -246,7 +246,7 @@ void func_8002B4C8(void) {
     if (D_8006AF2C != 0 && D_8006AF34 == 0) {
         i = 0;
         if (getAction()->kind == 1) {
-            while ((p = func_80030934(i)) != NULL) {
+            while ((p = lookupChar(i)) != NULL) {
                 a = p->actor;
                 if ((p->w14 & 1) && a->args != NULL) {
                     return;
@@ -254,7 +254,7 @@ void func_8002B4C8(void) {
                 i++;
             }
         } else {
-            while ((p = func_80030934(i)) != NULL) {
+            while ((p = lookupChar(i)) != NULL) {
                 if (p->actor->args != NULL) {
                     return;
                 }
@@ -530,7 +530,7 @@ loop:
             D_8006B474++;
             goto loop;
         case 2:
-            func_80032DD0();
+            cameraFreePaths();
             file = n + 2;
             size = func_80044924(file);
             func_8003DB78((char *)prd);
@@ -578,9 +578,9 @@ void func_8002BE9C(void) {
     while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
         ParticleGen *gen = func_80041F6C(p);
 
-        if (((s16 *)func_80030814(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
-            func_8003B8C8(p);
-            func_8003BEC4(gen, 1);
+        if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
+            genKill(p);
+            genSetOff(gen, 1);
         }
     }
 }
@@ -592,9 +592,9 @@ void func_8002BF30(void) {
     while ((p = func_8004208C(p, RES_GENERATOR, 0)) != NULL) {
         ParticleGen *gen = func_80041F6C(p);
 
-        if (((s16 *)func_80030814(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
-            func_8003B8C8(p);
-            func_8003BEC4(gen, 0);
+        if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
+            genKill(p);
+            genSetOff(gen, 0);
         }
     }
 }
@@ -607,20 +607,20 @@ void func_8002BFC4(void) {
     BattleChar *c;
 
     func_8004A628(0, 0x100, 0x3C, 0);
-    func_8003C9C8(0x80, 0x80, 0x80);
-    func_8003C988(0x4000, 0x5000, D_8006B230);
-    func_80032D78(0);
+    fogSetColor(0x80, 0x80, 0x80);
+    fogSetNearFar(0x4000, 0x5000, D_8006B230);
+    cameraScriptEndByName(0);
     func_80029F58(NULL);
     if (D_8006AF54 != NULL) {
-        func_80032D78(0);
+        cameraScriptEndByName(0);
         func_80041C0C(D_8006AF54);
         func_8003D504(D_8006AF54);
-        func_80032DD0();
+        cameraFreePaths();
         D_8006AF54 = NULL;
     }
     if (D_8006AF4C != NULL) {
         i = 0;
-        while ((c = func_80030934(i)) != NULL) {
+        while ((c = lookupChar(i)) != NULL) {
             if (c->actor->other != NULL) {
                 actorFreeShadowCopy(c->actor);
             }
@@ -677,7 +677,7 @@ void func_8002C1C8(FlashFade *t) {
         t->time += dt;
         if (t->duration < t->time) {
             c = t->to;
-            func_80033F20(t);
+            taskFree(t);
         }
         if (t->flags & 1) {
             D_8007EDF0 = c;
@@ -700,9 +700,9 @@ void func_8002C334(LightFade *t) {
         t->time += D_1F800010;
         if (t->duration < t->time) {
             c = t->to;
-            func_80033F20(t);
+            taskFree(t);
         }
-        func_8003C304(c.r, c.g, c.b);
+        backColorSet(c.r, c.g, c.b);
     }
 }
 
@@ -738,10 +738,10 @@ void func_8002C460(FogFade *f) {
             c = f->to;
             near = f->nearTo;
             far = f->farTo;
-            func_80033F20(f);
+            taskFree(f);
         }
-        func_8003C988(near, far, D_8006B230);
-        func_8003C9C8(c.r, c.g, c.b);
+        fogSetNearFar(near, far, D_8006B230);
+        fogSetColor(c.r, c.g, c.b);
     }
 }
 
@@ -772,7 +772,7 @@ void func_8002C60C(BlurFade *t) {
             rot = t->rotTo;
             move = t->moveTo;
             middle = t->middleTo;
-            func_80033F20(t);
+            taskFree(t);
         }
         D_8006B46C = c;
         D_8006B464 = move;
@@ -785,8 +785,8 @@ void func_8002C60C(BlurFade *t) {
 void func_8002C9C0(void *func) {
     void *p = NULL;
 
-    while ((p = func_8003BE00(p, func)) != NULL) {
-        func_80033F20(p);
+    while ((p = taskFindNext(p, func)) != NULL) {
+        taskFree(p);
     }
 }
 
@@ -795,8 +795,8 @@ void func_8002CA14(s32 name) {
     Resource *p = NULL;
 
     while ((p = func_8004208C(p, RES_GENERATOR, name)) != NULL) {
-        func_8003B8C8(p);
-        func_8003BEC4(func_80041F6C(p), 1);
+        genKill(p);
+        genSetOff(func_80041F6C(p), 1);
     }
 }
 
@@ -808,7 +808,7 @@ void func_8002CA80(s32 name) {
         s16 *gen = func_80041F6C(p);
 
         if (gen[3] == 0) {
-            func_8003BEC4(gen, 0);
+            genSetOff(gen, 0);
         }
     }
 }
@@ -858,7 +858,7 @@ void func_8002CC14(NumberFade *t) {
         t->time += D_1F800010;
         if (t->duration < t->time) {
             v = t->to;
-            func_80033F20(t);
+            taskFree(t);
         }
         D_800D8688 = v;
     }
@@ -870,15 +870,15 @@ void func_8002CCC0(void *task) {
         func_8003D504(D_8006AF58);
     }
     D_8006AF58 = NULL;
-    func_80033F20(task);
+    taskFree(task);
     func_8002B434();
 }
 
 /* Task: use a file as soon as it has been loaded. */
 void func_8002CD14(void *task) {
     if (func_80044DD4() == 0) {
-        func_8003332C(D_8006AF58, 0, 0, 0, 0, 0, 0);
-        func_8003B134(task, func_8002CCC0);
+        imagesLoad(D_8006AF58, 0, 0, 0, 0, 0, 0);
+        taskSetFunc(task, func_8002CCC0);
     }
 }
 
@@ -897,7 +897,7 @@ void func_8002CD70(ColorFade *t) {
         t->time += D_1F800010;
         if (t->duration < t->time) {
             c = t->to;
-            func_80033F20(t);
+            taskFree(t);
         }
         a->color.r = c.r;
         a->color.g = c.g;
@@ -918,7 +918,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_FACE_DIRECTION_RESET:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             if (w->actor->pos.vx > 0) {
                 w->actor->rot.vy = 0x400;
             } else {
@@ -927,7 +927,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             i++;
         }
         i = 0;
-        while ((w = func_8003099C(i)) != NULL) {
+        while ((w = lookupCaster(i)) != NULL) {
             if (w->actor->pos.vx > 0) {
                 w->actor->rot.vy = 0x400;
             } else {
@@ -962,7 +962,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                     break;
                 }
             }
-            func_8003B594(func_8002AC64((Resource *)c->w[2], 0, t->target));
+            genStart(func_8002AC64((Resource *)c->w[2], 0, t->target));
         } else {
             if (c->w[2] == 0) {
                 c->w[2] = (s32)func_80041F0C(RES_GENERATOR, c->w[3]);
@@ -970,14 +970,14 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                     break;
                 }
             }
-            func_8003B594((Resource *)c->w[2]);
+            genStart((Resource *)c->w[2]);
         }
         break;
     case EFC_BOSS_MODE:
         D_8006B455 = 1;
         break;
     case EFC_TARGET_SEQ:
-        w = func_800309D0(c->h[5] + t->target);
+        w = lookupTarget(c->h[5] + t->target);
         if (w != NULL) {
             w->hC = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, 7);
@@ -987,7 +987,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             NumberFade *p;
 
             func_8002C9C0(func_8002CC14);
-            p = func_8003C630(8, func_8002CC14);
+            p = taskAllocMust(8, func_8002CC14);
             p->time = 0;
             p->duration = c->h[2];
             p->to = c->h[4];
@@ -999,7 +999,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             NumberFade *p;
 
             func_8002C9C0(func_8002CC14);
-            p = func_8003C630(8, func_8002CC14);
+            p = taskAllocMust(8, func_8002CC14);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_800D8688;
@@ -1027,7 +1027,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_JOUTYU_RELOAD:
         func_8002C9C0(func_8002CD14);
-        func_8003C630(0, func_8002CD14);
+        taskAllocMust(0, func_8002CD14);
         func_8004582C(0xB);
         D_8006AF58 = func_8003D8F4(func_80044924(3), 1, 1);
         func_80045F14(3, D_8006AF58, 0);
@@ -1038,7 +1038,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             LightFade *p;
 
             func_8002C9C0(func_8002C334);
-            p = func_8003C630(0xC, func_8002C334);
+            p = taskAllocMust(0xC, func_8002C334);
             p->time = 0;
             p->duration = c->h[2];
             p->to.r = c->b[8];
@@ -1055,42 +1055,42 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_ACTOR_LIGHT_ON:
         i = 0;
-        while ((w = func_80030934(i)) != NULL) {
+        while ((w = lookupChar(i)) != NULL) {
             actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_ACTOR_LIGHT_OFF:
         i = 0;
-        while ((w = func_80030934(i)) != NULL) {
+        while ((w = lookupChar(i)) != NULL) {
             actorClearFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_TARGET_LIGHT_ON:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_TARGET_LIGHT_OFF:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             actorClearFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_CASTER_LIGHT_ON:
         i = 0;
-        while ((w = func_8003099C(i)) != NULL) {
+        while ((w = lookupCaster(i)) != NULL) {
             actorSetFlags(w->actor, 0x100);
             i++;
         }
         break;
     case EFC_CASTER_LIGHT_OFF:
         i = 0;
-        while ((w = func_8003099C(i)) != NULL) {
+        while ((w = lookupCaster(i)) != NULL) {
             actorClearFlags(w->actor, 0x100);
             i++;
         }
@@ -1106,89 +1106,89 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_ACTOR_FOG_OFF:
         i = 0;
-        while ((w = func_80030934(i)) != NULL) {
+        while ((w = lookupChar(i)) != NULL) {
             actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_CASTER_FOG_OFF:
         i = 0;
-        while ((w = func_8003099C(i)) != NULL) {
+        while ((w = lookupCaster(i)) != NULL) {
             actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_TARGET_FOG_OFF:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             actorResetDraw(w->actor);
             i++;
         }
         break;
     case EFC_TARGET_FREEZE:
-        w = func_800309D0(c->h[4]);
+        w = lookupTarget(c->h[4]);
         if (w != NULL) {
             actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_FREEZE:
-        w = func_8003099C(c->h[4]);
+        w = lookupCaster(c->h[4]);
         if (w != NULL) {
             actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_CASTER_UNFREEZE:
-        w = func_8003099C(c->h[4]);
+        w = lookupCaster(c->h[4]);
         if (w != NULL) {
             actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_TARGET_UNFREEZE:
-        w = func_800309D0(c->h[4]);
+        w = lookupTarget(c->h[4]);
         if (w != NULL) {
             actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_ALL_TARGET_FREEZE:
         i = 0;
-        while ((w = func_800309D0(i++)) != NULL) {
+        while ((w = lookupTarget(i++)) != NULL) {
             actorAddShadowCopy(w->actor, 1);
         }
         break;
     case EFC_ALL_TARGET_SHADOW_OFF:
         i = 0;
-        while ((w = func_800309D0(i++)) != NULL) {
+        while ((w = lookupTarget(i++)) != NULL) {
             w->actor->flags &= ~0x200;
         }
         break;
     case EFC_ALL_TARGET_SHADOW_ON:
         i = 0;
-        while ((w = func_800309D0(i++)) != NULL) {
+        while ((w = lookupTarget(i++)) != NULL) {
             w->actor->flags |= 0x200;
         }
         break;
     case EFC_ALL_TARGET_UNFREEZE:
         i = 0;
-        while ((w = func_800309D0(i++)) != NULL) {
+        while ((w = lookupTarget(i++)) != NULL) {
             actorFreeShadowCopy(w->actor);
         }
         break;
     case EFC_DAM_VALUE:
-        w = func_800309D0(c->h[4]);
+        w = lookupTarget(c->h[4]);
         if (w != NULL) {
             numberShowTarget(w);
         }
         break;
     case EFC_DAM_VALUE_ALL:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             numberShowTarget(w);
             i++;
         }
         break;
     case EFC_CASTER_ALL_SEQ:
         i = 0;
-        while ((w = func_8003099C(i)) != NULL) {
+        while ((w = lookupCaster(i)) != NULL) {
             w->hC = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
             i++;
@@ -1196,35 +1196,35 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_TARGET_ALL_SEQ:
         i = 0;
-        while ((w = func_800309D0(i)) != NULL) {
+        while ((w = lookupTarget(i)) != NULL) {
             w->hC = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, 7);
             i++;
         }
         break;
     case EFC_CASTER_SEQ:
-        w = func_8003099C(c->h[5]);
+        w = lookupCaster(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
         }
         break;
     case EFC_CASTER_SYS_SEQ:
-        w = func_8003099C(c->h[5]);
+        w = lookupCaster(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4];
             scriptStart(w->actor, c->h[4], w->b1A);
         }
         break;
     case EFC_TARGET_SYS_SEQ:
-        w = func_800309D0(c->h[5]);
+        w = lookupTarget(c->h[5]);
         if (w != NULL) {
             w->hC = c->h[4];
             scriptStart(w->actor, c->h[4], 0);
         }
         break;
     case EFC_TARGET_MOTION:
-        w = func_800309D0(c->h[5]);
+        w = lookupTarget(c->h[5]);
         if (w != NULL) {
             w->actor->loop = c->h[6];
             actorStartMotion(w->actor, c->h[4], 0x20);
@@ -1274,10 +1274,10 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         func_8003F9D8(c->b[8], c->b[9], c->h[2]);
         break;
     case EFC_FOG_ON:
-        func_8003BC80(1);
+        charsSetFog(1);
         break;
     case EFC_MAJI_FOG_OFF:
-        func_8003BC80(0);
+        charsSetFog(0);
         break;
     case EFC_BLUR_ON:
         D_8006B454 = 1;
@@ -1311,7 +1311,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             FogFade *p;
 
             func_8002C9C0(func_8002C460);
-            p = func_8003C630(0x14, func_8002C460);
+            p = taskAllocMust(0x14, func_8002C460);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_8007EDE4;
@@ -1329,7 +1329,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             BlurFade *p;
 
             func_8002C9C0(func_8002C60C);
-            p = func_8003C630(0x34, func_8002C60C);
+            p = taskAllocMust(0x34, func_8002C60C);
             p->time = 0;
             p->duration = c->h[2];
             p->from = D_8006B46C;
@@ -1385,7 +1385,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             i = 0;
-            while ((a = func_80030934(i++)) != NULL) {
+            while ((a = lookupChar(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
                     actorSetFlags(m, ACTOR_HIDDEN);
@@ -1398,7 +1398,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             i = 0;
-            while ((a = func_80030934(i++)) != NULL) {
+            while ((a = lookupChar(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
                     actorClearFlags(m, ACTOR_HIDDEN);
@@ -1412,10 +1412,10 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             k = 0;
-            while ((a = func_80030934(k++)) != NULL) {
+            while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    if (func_8003099C(0)->h18 & 0x8000) {
+                    if (lookupCaster(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
@@ -1434,10 +1434,10 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             k = 0;
-            while ((a = func_80030934(k++)) != NULL) {
+            while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    if (func_8003099C(0)->h18 & 0x8000) {
+                    if (lookupCaster(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
@@ -1454,13 +1454,13 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             ColorFade *p;
             Actor *m;
 
-            p = func_8003C630(0x10, func_8002CD70);
+            p = taskAllocMust(0x10, func_8002CD70);
             p->time = 0;
             p->duration = c->h[2];
             p->to.r = c->b[8];
             p->to.g = c->b[9];
             p->to.b = c->b[10];
-            p->target = func_800309D0(c->b[11] + t->target);
+            p->target = lookupTarget(c->b[11] + t->target);
             m = p->target->actor;
             p->from.r = m->color.r;
             p->from.g = m->color.g;
@@ -1470,7 +1470,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         }
     case EFC_KILL_GENERATER:
         if (c->w[2] != 0) {
-            func_8003AFE4(c->w[2]);
+            genEndByName(c->w[2]);
         }
         break;
     case EFC_DELETE_GENERATER:
@@ -1478,7 +1478,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Resource *p = func_80041F0C(RES_GENERATOR, c->w[2]);
 
             if (p != NULL) {
-                func_8003B8C8(p);
+                genKill(p);
             }
         }
         break;
@@ -1486,19 +1486,19 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             BattleChar *a;
 
             i = 0;
-            while ((a = func_800309D0(i++)) != NULL) {
+            while ((a = lookupTarget(i++)) != NULL) {
                 actorSetFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
     case EFC_CASTER_VALUE:
-        numberShowCaster(func_8003099C(0));
+        numberShowCaster(lookupCaster(0));
         break;
     case EFC_TARGET_ON: {
             BattleChar *a;
 
             i = 0;
-            while ((a = func_800309D0(i++)) != NULL) {
+            while ((a = lookupTarget(i++)) != NULL) {
                 actorClearFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
@@ -1507,7 +1507,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             BattleChar *a;
 
             i = 0;
-            while ((a = func_8003099C(i++)) != NULL) {
+            while ((a = lookupCaster(i++)) != NULL) {
                 actorSetFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
@@ -1516,7 +1516,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             BattleChar *a;
 
             i = 0;
-            while ((a = func_8003099C(i++)) != NULL) {
+            while ((a = lookupCaster(i++)) != NULL) {
                 actorClearFlags(a->actor, ACTOR_HIDDEN);
             }
             break;
@@ -1527,10 +1527,10 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             k = 0;
-            while ((a = func_80030934(k++)) != NULL) {
+            while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    if (func_8003099C(0)->h18 & 0x8000) {
+                    if (lookupCaster(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
@@ -1549,10 +1549,10 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             Actor *m;
 
             k = 0;
-            while ((a = func_80030934(k++)) != NULL) {
+            while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    if (func_8003099C(0)->h18 & 0x8000) {
+                    if (lookupCaster(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
@@ -1582,7 +1582,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_GEN:
-        func_800329B8(c->w[3]);
+        cameraScriptStartByName(c->w[3]);
         break;
     case EFC_FOG_OFF:
         break;
@@ -1611,7 +1611,7 @@ s32 func_8002E238(s32 command, EffectMsg *msg) {
 
 /* A flash behind or in front of the characters; blend -1: as before. */
 FlashFade *func_8002E284(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
-    FlashFade *p = func_8003C630(0x10, func_8002C1C8);
+    FlashFade *p = taskAllocMust(0x10, func_8002C1C8);
 
     p->time = 0;
     p->to.r = r;
@@ -1625,9 +1625,9 @@ void func_8002E2EC(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
     FlashFade *p = NULL;
 
 again:
-    while ((p = func_8003BE00(p, func_8002C1C8)) != NULL) {
+    while ((p = taskFindNext(p, func_8002C1C8)) != NULL) {
         if (p->flags & 1) {
-            func_80033F20(p);
+            taskFree(p);
             goto again;
         }
     }
@@ -1647,9 +1647,9 @@ void func_8002E430(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
     FlashFade *p = NULL;
 
 again:
-    while ((p = func_8003BE00(p, func_8002C1C8)) != NULL) {
+    while ((p = taskFindNext(p, func_8002C1C8)) != NULL) {
         if (!(p->flags & 1)) {
-            func_80033F20(p);
+            taskFree(p);
             goto again;
         }
     }
@@ -1669,14 +1669,14 @@ again:
 void func_8002E574(void *task) {
     if (func_8002A040(0) == 0) {
         func_8002B434();
-        func_80033F20(task);
+        taskFree(task);
     }
 }
 
 /* Start the script of the effect: "own" if the caster is the target and there is one, or "main". */
 void func_8002E5B8(void) {
-    BattleChar *caster = func_8003099C(0);
-    BattleChar *target = func_800309D0(0);
+    BattleChar *caster = lookupCaster(0);
+    BattleChar *target = lookupTarget(0);
     s32 name;
 
     if (caster->actor == target->actor && func_80041F0C(RES_SCRIPT, NAME_OWN) != NULL) {
@@ -1688,7 +1688,7 @@ void func_8002E5B8(void) {
     }
     func_8002A228(name);
     func_8002B41C();
-    func_8002E574(func_8003C630(8, func_8002E574));
+    func_8002E574(taskAllocMust(8, func_8002E574));
 }
 
 /* Load the files of effect n, three each; an effect that has no program gets those of effect 0. */

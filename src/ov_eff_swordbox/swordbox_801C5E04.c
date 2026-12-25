@@ -96,14 +96,14 @@ void func_801C5EF0(void) {
     trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((a = func_8003099C(i)) != 0) {
+        while ((a = lookupCaster(i)) != 0) {
             a->hC = 0x80;
             scriptStart(a->actor, 0x80, a->b1A);
             i++;
         }
     }
     f = (u32)func_801C5ECC;
-    p = func_80030814(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x746F7073)))->script, 0x48);
+    p = particleFindCommand(((ParticleGen *)func_80041F6C(func_80041F0C(10, 0x746F7073)))->script, 0x48);
     if (p != 0) {
         p[2] = f;
         p[3] = f >> 16;
@@ -117,10 +117,10 @@ void func_801C5FC8(s32 arg0, EffectMsg *arg1)
 {
   Wk *temp_v0;
   Actor *temp_v0_2;
-  temp_v0 = func_8003C630(0x14, func_801C6040);
+  temp_v0 = taskAllocMust(0x14, func_801C6040);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
-  temp_v0_2 = func_800309D0(0)->actor;
+  temp_v0_2 = lookupTarget(0)->actor;
   temp_v0->obj = temp_v0_2;
   temp_v0->amp = (s16) (-((s16) (*((u16 *) ((u8 *)temp_v0_2 + 0x1C2)))));
   temp_v0->k = (u16) (arg1->u[4]);
@@ -168,7 +168,7 @@ void func_801C6040(Wk *wk) {
         obj->pos.vx = D_801C6914.vx << 12;
         obj->pos.vy = D_801C6914.vy << 12;
         obj->pos.vz = D_801C6914.vz << 12;
-        func_80033F20(wk);
+        taskFree(wk);
         return;
     }
     actorSetMotionSpeed(obj, D_1F800010 << 6);
@@ -230,7 +230,7 @@ void func_801C6040(Wk *wk) {
 
 void func_801C65D4(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)func_8003C630(4, func_801C6610) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, func_801C6610) = arg1->u[2];
 }
 
 void func_801C6610(s16 *a0) {
@@ -246,7 +246,7 @@ void func_801C6610(s16 *a0) {
     GetDispEnv(&env);
     a0[0] -= D_1F800010;
     if (a0[0] < 0) {
-        func_80033F20(a0);
+        taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {

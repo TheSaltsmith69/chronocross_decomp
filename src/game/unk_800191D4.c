@@ -117,7 +117,7 @@ void func_800192E8(void) {
     if (D_8006EBBE == 0x359) {
         k = 0x13000;
     }
-    func_8003B13C(k, 0);
+    taskMemoryMake(k, 0);
     VSync(0);
     func_8003FA64();
     if (D_8006EBC0 != 0) {
@@ -583,8 +583,8 @@ void func_8001A654(void) {
     RECT unused;   /* FAKE: for the size of the stack */
 
     func_8003F7D4();
-    func_800306AC(960, 503);
-    func_8003073C(16, 16, 320, 240, 0, 512);
+    dbgFontLoad(960, 503);
+    dbgTextWindow(16, 16, 320, 240, 0, 512);
     VSyncCallback(func_8003F414);
     D_8006B394 = 0;
 }

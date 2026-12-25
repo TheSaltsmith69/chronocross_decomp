@@ -30,12 +30,12 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x101:
-        ac = func_8003099C(0);
+        ac = lookupCaster(0);
         k = ac->actor;
-        ac = func_800309D0(D_8006AEE8->h1A);
+        ac = lookupTarget(D_8006AEE8->h1A);
         if (ac != 0) {
             m = ac->actor;
-            t = func_8003C630(0xC, func_801C5F8C);
+            t = taskAllocMust(0xC, func_801C5F8C);
             t->h0 = 0;
             t->h2 = a->u[2];
             t->w4 = ac;
@@ -50,7 +50,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         break;
     case 0x100:
         {
-        BattleChar *b = func_8003099C(a->h[5]);
+        BattleChar *b = lookupCaster(a->h[5]);
 
         if (b != 0) {
             actorStartMotion(b->actor, a->h[4], 0x20);
@@ -92,7 +92,7 @@ void func_801C5F8C(Ev *e) {
     if ((s16)e->h0 > (s16)e->h2) {
         scriptStart(o, 3, 0);
         o->flags &= 0xFFFE;
-        func_80033F20(e);
+        taskFree(e);
     } else {
         s32 t = ((s16)e->h0 << 7) / (s16)e->h2;
         h = o->clut;
@@ -147,8 +147,8 @@ void func_801C6200(void) {
     Actor *q;
     s32 i;
     func_80029C94(D_801C631C);
-    func_80031AC0((MATRIX *)&a, 3, 0);
-    func_80031AC0((MATRIX *)&b, 4, 0);
+    charPlace((MATRIX *)&a, 3, 0);
+    charPlace((MATRIX *)&b, 4, 0);
     v.vx = 0;
     v.vy = 0;
     v.vz = 0;
@@ -156,7 +156,7 @@ void func_801C6200(void) {
     w.vy = b.m[6];
     w.vz = b.m[7];
     i = 0;
-    while ((p = func_800309D0(i++)) != 0) {
+    while ((p = lookupTarget(i++)) != 0) {
         q = p->actor;
         q->rot.vy = 0xC00;
         q->pos.vx = p->pos.vx << 12;

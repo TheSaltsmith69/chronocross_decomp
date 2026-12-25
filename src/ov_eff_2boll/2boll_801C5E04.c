@@ -488,8 +488,8 @@ void func_801C6FC8(Ob *p) {
                 b = q->hA;
                 v.vz = b;
             }
-            func_8003B490(e, &v);
-            func_8003B2B0(func_80041F6C(e));
+            genSetPos(e, &v);
+            genMakeParticle(func_80041F6C(e));
             e = func_80041F0C(0xA, 0x3331);
             {
                 s32 a = q->h2, b;
@@ -498,8 +498,8 @@ void func_801C6FC8(Ob *p) {
                 b = q->hA;
                 v.vz = b;
             }
-            func_8003B490(e, &v);
-            func_8003B594(e);
+            genSetPos(e, &v);
+            genStart(e);
             e = func_80041F0C(0xA, '3');
             {
                 s32 a = q->h2, b;
@@ -508,8 +508,8 @@ void func_801C6FC8(Ob *p) {
                 b = q->hA;
                 v.vz = b;
             }
-            func_8003B490(e, &v);
-            func_8003B594(e);
+            genSetPos(e, &v);
+            genStart(e);
             D_801C8578 = 1;
         }
     }
@@ -535,12 +535,12 @@ void func_801C7210(void) {
 
     D_801C8570 += D_1F800010;
     D_801C85A8 = func_80041F0C(0xA, 0x32);
-    while ((r = func_8003BD34(r, D_801C85A8)) != 0) {
-        func_8003B134(r, func_801C6FC8);
+    while ((r = genNextParticle(r, D_801C85A8)) != 0) {
+        taskSetFunc(r, func_801C6FC8);
     }
     D_801C85A8 = func_80041F0C(0xA, 0x33);
-    while ((r = func_8003BD34(r, D_801C85A8)) != 0) {
-        func_8003B134(r, func_801C7160);
+    while ((r = genNextParticle(r, D_801C85A8)) != 0) {
+        taskSetFunc(r, func_801C7160);
     }
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
