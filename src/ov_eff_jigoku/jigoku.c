@@ -142,14 +142,7 @@ void screenNegativeTask(s16 *task) {
         polyFlat->x3 = i * 64 + 64;
         polyFlat->y3 = env.disp.h;
         AddPrim(ot, polyFlat);
-        {
-            DR_STP *stp = (DR_STP *)gPacket;
-            gPacket += sizeof(DR_STP);
-            stp->tag.len = 2;
-            stp->code[0] = 0xE6000000;
-            stp->code[1] = 0;
-            AddPrim(ot, stp);
-        }
+        addDrawStp(ot, 0);
         rect = env.disp;
         rect.w = 64;
         rect.x += i * 64;
@@ -157,14 +150,7 @@ void screenNegativeTask(s16 *task) {
         gPacket += 0x18;
         SetDrawMove(move, &rect, 0x1C0, 0x100);
         AddPrim(ot, move);
-        {
-            DR_STP *stp = (DR_STP *)gPacket;
-            gPacket += sizeof(DR_STP);
-            stp->tag.len = 2;
-            stp->code[0] = 0xE6000001;
-            stp->code[1] = 0;
-            AddPrim(ot, stp);
-        }
+        addDrawStp(ot, 1);
     }
 }
 

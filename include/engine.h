@@ -507,6 +507,18 @@ extern u32 *gTaskMemory;       /* task memory */
 extern u8 *gPacketEnd;        /* end of the packet buffer */
 extern s16 gFrames;        /* frames since the last update */
 extern u8 *gPacket;        /* next free packet */
+
+/* Draw a packet that decides whether what is drawn after it sets the mask bit (the bit that makes a pixel
+ * half-transparent when the picture is used as a texture): 1 on, 0 off */
+#define addDrawStp(ot, on) { \
+    DR_STP *stp = (DR_STP *)gPacket; \
+    gPacket += sizeof(DR_STP); \
+    stp->tag.len = 2; \
+    stp->code[0] = 0xE6000000 | (on); \
+    stp->code[1] = 0; \
+    AddPrim(ot, stp); \
+}
+
 extern Resource *gEffectFile;
 extern BattleCharFunc gTargetFinder;
 extern BattleCharFunc gCasterFinder;

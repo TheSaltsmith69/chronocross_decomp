@@ -890,19 +890,13 @@ void pictureKeep(u32 *ot) {
     RECT rect;
     DISPENV env;
     DR_MOVE *move;
-    DR_STP *stp;
     GetDispEnv(&env);
     move = (DR_MOVE *)gPacket;
     rect = env.disp;
     gPacket = (u8 *)(move + 1);
     SetDrawMove(move, &rect, 0x1C0, 0x100);
     AddPrim(ot, move);
-    stp = (DR_STP *)gPacket;
-    gPacket = (u8 *)(stp + 1);
-    setlen(stp, 2);
-    stp->code[0] = 0xE6000001;
-    stp->code[1] = 0;
-    AddPrim(ot + 1, stp);
+    addDrawStp(ot + 1, 1);
 }
 
 const s32 gHandPose1Space = 0;

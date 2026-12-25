@@ -42,7 +42,6 @@ void blurMaskPicture(void) {
     RECT r;
     s32 tileW = 0x40;
     s32 w, h, tileH, i, j;
-    DR_STP *stp;
 
     GetDrawEnv(&env);
     r = env.clip;
@@ -50,12 +49,7 @@ void blurMaskPicture(void) {
     h = r.h;
     tileH = h;
     if (gPacket + sizeof(POLY_FT4) * w / tileW * h / tileH < gPacketEnd) {
-        stp = (DR_STP *)gPacket;
-        gPacket = (u8 *)(stp + 1);
-        setlen(stp, 2);
-        stp->code[0] = 0xE6000000;
-        stp->code[1] = 0;
-        AddPrim(gOtFront, stp);
+        addDrawStp(gOtFront, 0);
         for (i = 0; i < w / tileW; i++) {
             for (j = 0; j < h / tileH; j++) {
                 s32 x = i * tileW;
@@ -86,12 +80,7 @@ void blurMaskPicture(void) {
                 AddPrim(gOtFront, poly);
             }
         }
-        stp = (DR_STP *)gPacket;
-        gPacket = (u8 *)(stp + 1);
-        setlen(stp, 2);
-        stp->code[0] = 0xE6000001;
-        stp->code[1] = 0;
-        AddPrim(gOtFront, stp);
+        addDrawStp(gOtFront, 1);
     }
 }
 
