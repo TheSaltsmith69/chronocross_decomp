@@ -238,6 +238,13 @@ s32 VSync(s32 mode);
 s32 PadChkVsync(void);
 s32 GetODE(void);
 void ResetGraph(s32 mode);
+void VSyncCallback(void (*func)(void));
+void ResetCallback(void);
+void PadInitDirect(u8 *a, u8 *b);
+void PadStartCom(void);
+void PadStopCom(void);
+void SsUtReverbOff(void);
+void SpuSetReverb(s32 on);
 void *DrawSyncCallback(void *func);
 
 void *memmove(void *dst, void *src, s32 n);
