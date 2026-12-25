@@ -34,7 +34,7 @@ extern s32 gNamePortraitY[];
 
 void nameShowPicture(void);
 void nameDrawDone(void);
-void nameLoop(s32 a0);
+void nameLoop(s32 who);
 s32 nameGet(s32 a);
 s32 nameStore(s32 a);
 void nameCutSpaces(void);
@@ -48,7 +48,7 @@ void nameLoadPalette(void);
 s32 nameUploadText(u8 *s, s32 pos);
 void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile);
 void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col);
-void nameDrawPart(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col);
+void nameDrawPart(s32 x, s32 y, void *parts, s32 n, u32 *ot, s32 blend, s32 col);
 void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c);
 void nameDrawButtons(s32 sel, u32 *ot, s32 f);
 void nameDrawBackground(u32 *ot);
@@ -194,7 +194,7 @@ void nameDrawDone(void) {
 }
 
 /* The main loop, until the name is accepted. */
-void nameLoop(s32 a0) {
+void nameLoop(s32 who) {
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 e[8] = {0x1000, 0, 0x1000, 0, 0x1000, 0, 0x1F4, 0x200};
     s32 cb[2];
@@ -233,7 +233,7 @@ void nameLoop(s32 a0) {
             nameDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
             nameDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
-        if (nameFrame(a0) != 0) {
+        if (nameFrame(who) != 0) {
             break;
         }
         dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gNameTextures);
@@ -1138,14 +1138,14 @@ s32 nameMessage(s32 list, s32 n) {
 }
 
 /* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (gNameBrightness / 128). */
-void nameDrawPart(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col) {
+void nameDrawPart(s32 x, s32 y, void *parts, s32 n, u32 *ot, s32 blend, s32 col) {
     u8 *c;
 
     *(u8 *)&col = *(u8 *)&col * gNameBrightness / 128;
     c = (u8 *)&col;
     c[1] = c[1] * gNameBrightness / 128;
     c[2] = c[2] * gNameBrightness / 128;
-    shapeDraw(x, y, a2, a3, ot, a5, col);
+    shapeDraw(x, y, parts, n, ot, blend, col);
 }
 
 /* An arrow; its red goes up and down while it is active. */

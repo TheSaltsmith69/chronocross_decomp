@@ -115,7 +115,6 @@ void soundSwap(void *a, void *b, u32 n) {
 void soundUpdateFades(void) {
     s32 v;
     s32 nv;
-    s32 i;
     SoundTrack *p;
     u32 m;
     u32 bit;
@@ -746,7 +745,7 @@ s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
 /* The next note: do all commands up to it. Below 0x84 it is a key and a length (key * 11 + length), 0x84 to 0x8E: the
  * note goes on, from 0x8F: a rest, from 0xA0: commands; 0xF0 to 0xFD: the length follows. */
 void trackNextNote(SoundTrack *ch, u32 mask) {
-    u32 op, f;
+    u32 op;
     u32 tmp;
     u32 r;
 
@@ -1323,7 +1322,6 @@ void seqVibrato(SoundTrack *p) {
 
 /* B5: depth of the vibrato */
 void seqVibratoDepth(SoundTrack *p) {
-    u16 c;
     s32 k;
     u16 v;
     u32 r, n;
@@ -1934,7 +1932,7 @@ s32 streamFindVoices(void) {
 }
 
 /* A voice of the stream. mode: 1: left, 2: right, 3: middle, 0: pan. */
-void streamVoiceSet(s32 voice, s32 mode, s32 a2, s32 a3) {
+void streamVoiceSet(s32 voice, s32 mode, s32 start, s32 loop) {
     s16 l;
     s16 r;
     s16 h;
@@ -1957,8 +1955,8 @@ void streamVoiceSet(s32 voice, s32 mode, s32 a2, s32 a3) {
     }
     voiceSetVolume(voice, l, r, 0);
     voiceSetPitch(voice, gSoundStream.pitch);
-    voiceSetStart(voice, a2);
-    voiceSetLoop(voice, a3);
+    voiceSetStart(voice, start);
+    voiceSetLoop(voice, loop);
     voiceSetAttack(voice, 0, 1);
     voiceSetDecay(voice, 0xF);
     voiceSetSustainLevel(voice, 0xF);
@@ -2010,7 +2008,6 @@ void streamBegin(void) {
     s32 v;
     StreamPart *h;
     s32 vol;
-    u32 m;
     v = streamFindVoices();
     if (v != -1) {
         SpuSetIRQ(0);
@@ -2115,7 +2112,7 @@ void streamFillSecond(void) {
 }
 
 /* SND_STREAM_START */
-void cmdStreamStart(s32 *a0) {
+void cmdStreamStart(s32 *args) {
     streamEnd();
     gSoundStream.readPart = -1;
     gSoundStream.frame = 0;
@@ -2124,6 +2121,6 @@ void cmdStreamStart(s32 *a0) {
     gSoundStream.part = 0;
     gSoundStream.flags = 0x1000000;
     gSoundStream.nparts = (u32)gSoundArgs[1] >> 12;
-    gSoundStream.buffer = (u8 *)a0[0];
-    gSoundStream.size = a0[1];
+    gSoundStream.buffer = (u8 *)args[0];
+    gSoundStream.size = args[1];
 }

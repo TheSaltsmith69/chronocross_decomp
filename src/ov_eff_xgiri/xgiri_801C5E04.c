@@ -10,7 +10,7 @@ enum {
 typedef struct {
     u8 pad0[0x84];
     VECTOR v;
-} S5EFC;
+} ActorPlace;
 
 extern u8 gEffectCommands[];
 
@@ -18,17 +18,17 @@ void particleAimAtCaster(Particle *particle);
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
+void screenNegativeTask(s16 *task);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     Resource *e;
 
     switch (mode) {
     case EFC_NEGAPOSI:
-        screenNegative(mode, a);
+        screenNegative(mode, msg);
         break;
     case EFC_XLINE:
         e = resourceFind(0xA, 0x306E6573);
@@ -45,10 +45,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -57,7 +57,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 /* Point the particle at a caster and stretch it to reach. Never used. */
 void particleAimAtCaster(Particle *particle) {
     VECTOR v, w;
-    S5EFC *q;
+    ActorPlace *q;
     s32 d;
     if (lookupCaster(particle->number) != 0) {
         v.vx = (q->v.vx >> 12) - (particle->x >> 16);
@@ -102,7 +102,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -113,9 +113,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {

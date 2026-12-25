@@ -236,8 +236,8 @@ void programEnd(void) {
     BattleChar *target = lookupTarget(0);
     Actor *actor = target->actor;
     gWho = target;
-    *(VECTOR *)((u8 *)actor + 0x84) = gTargetPlaceBefore;
-    *(SVECTOR *)((u8 *)actor + 0xA4) = gTargetTurnBefore;
+    actor->pos = gTargetPlaceBefore;
+    actor->rot = gTargetTurnBefore;
     actorClearFlags(actor, ACTOR_HIDDEN);
     toolsRemoveCommands(gEffectCommands);
 }

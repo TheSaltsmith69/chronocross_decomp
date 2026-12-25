@@ -14,30 +14,30 @@ typedef struct {
     s16 x, y, z, pad22; /* 0x1C */
     SVECTOR rot;
     BattleChar *target;   /* 0x2C */
-} Wk;
+} Whirl;
 
 extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
-void returnTask(Wk *wk);
-void whirlTask(Wk *a0);
+void returnTask(Whirl *wk);
+void whirlTask(Whirl *whirl);
 void programEnd(void);
 
 #define SQ(x) (x * x)
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 msg, EffectMsg *a) {
-    EffectMsg *m = a;
+s32 programMain(s32 mode, EffectMsg *msg) {
+    EffectMsg *m = msg;
     s32 res;
     MATRIX e;
     SVECTOR p;
     BattleChar *o, *o2;
     Actor *q, *q2;
-    Wk *t, *t2;
+    Whirl *t, *t2;
     s32 i, j;
 
-    switch (msg) {
+    switch (mode) {
     case EFC_TARGET_GURUGURU:
         q = lookupCaster(0)->actor;
         p.vx = q->pos.vx >> 12;
@@ -96,10 +96,10 @@ s32 programMain(s32 msg, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        res = effectCommand(2, a);
+        res = effectCommand(2, msg);
         break;
     default:
-        res = effectCommand(msg, a);
+        res = effectCommand(mode, msg);
         break;
     }
     return res;
@@ -130,7 +130,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Wk *wk) {
+void returnTask(Whirl *wk) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -183,29 +183,29 @@ void returnTask(Wk *wk) {
 }
 
 /* Whirl a character through the air: move and turn it each frame. */
-void whirlTask(Wk *a0) {
+void whirlTask(Whirl *whirl) {
     Actor *actor;
     s32 i;
 
     if (gFrames != 0) {
-        actor = a0->target->actor;
-        a0->time += gFrames;
-        if (a0->duration < a0->time) {
-            taskFree(a0);
+        actor = whirl->target->actor;
+        whirl->time += gFrames;
+        if (whirl->duration < whirl->time) {
+            taskFree(whirl);
         }
         for (i = 0; i != gFrames; i++) {
-            a0->angle += a0->angleSpeed >> 4;
-            a0->angleSpeed += a0->angleAccel;
-            actor->pos.vy -= a0->riseSpeed;
-            a0->riseSpeed += a0->riseAccel;
-            actor->rot.vx += a0->rot.vx;
-            actor->rot.vy += a0->rot.vy;
-            actor->rot.vz += a0->rot.vz;
+            whirl->angle += whirl->angleSpeed >> 4;
+            whirl->angleSpeed += whirl->angleAccel;
+            actor->pos.vy -= whirl->riseSpeed;
+            whirl->riseSpeed += whirl->riseAccel;
+            actor->rot.vx += whirl->rot.vx;
+            actor->rot.vy += whirl->rot.vy;
+            actor->rot.vz += whirl->rot.vz;
         }
-        actor->pos.vx = a0->radius * rcos(a0->angle);
-        actor->pos.vx += a0->x << 12;
-        actor->pos.vz = a0->radius * rsin(a0->angle);
-        actor->pos.vz += a0->z << 12;
+        actor->pos.vx = whirl->radius * rcos(whirl->angle);
+        actor->pos.vx += whirl->x << 12;
+        actor->pos.vz = whirl->radius * rsin(whirl->angle);
+        actor->pos.vz += whirl->z << 12;
     }
 }
 

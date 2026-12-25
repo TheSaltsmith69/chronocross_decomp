@@ -1561,14 +1561,14 @@ u8 *menuMessage(void *messages, s32 n) {
 }
 
 /* Draw window part n, dimmed by the menu's fade level. */
-void menuDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
+void menuDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 blend, s32 col) {
     u8 *c;
 
     *(u8 *)&col = *(u8 *)&col * gMenuBrightness / 128;
     c = (u8 *)&col;
     c[1] = c[1] * gMenuBrightness / 128;
     c[2] = c[2] * gMenuBrightness / 128;
-    shapeDraw(x, y, parts, n, ot, a5, col);
+    shapeDraw(x, y, parts, n, ot, blend, col);
 }
 
 /* An arrow pointing right; its red goes up and down while it is lit. */
@@ -1651,7 +1651,7 @@ void menuDrawCursorFaint(s32 x, s32 y, s32 lit, void *ot) {
 }
 
 /* Draw a list of window parts: how many, then position and number of each. */
-void menuDrawParts(u32 *p, void *ot, s32 col, s32 a3) {
+void menuDrawParts(u32 *p, void *ot, s32 col, s32 blend) {
     u32 n = *p++;
     u32 i;
 
@@ -1662,7 +1662,7 @@ void menuDrawParts(u32 *p, void *ot, s32 col, s32 a3) {
         s16 y = v >> 16;
 
         v = *p++;
-        menuDrawPart(x, y, gMenuWindowParts[0], (s16)v, ot, a3, col);
+        menuDrawPart(x, y, gMenuWindowParts[0], (s16)v, ot, blend, col);
     }
 }
 
@@ -2522,11 +2522,11 @@ void mainPageInit(void) {
 }
 
 /* Load the portrait of the first party member again. */
-void menuLoadFirstPortrait(s32 a0) {
+void menuLoadFirstPortrait(s32 load) {
     void *h;
     u8 unused[0x18]; /* FAKE: unused stack slot */
 
-    if (gFirstMemberBefore != -1 && a0 != 0) {
+    if (gFirstMemberBefore != -1 && load != 0) {
         fileSetDirectory(9);
         h = memAlloc(0x7220, 0, 6);
         fileLoad(menuCharacterOf(gSave.party[0]) + 0xD, h, 0);
@@ -4645,19 +4645,19 @@ s32 elemCountUnderCursor(void) {
     return 0;
 }
 
-/* Element on line a0 of the list. */
-s32 elemOnLine(s32 a0) {
-    a0 = gMenuElementList[a0];
-    if (a0 != -1)
-        return gSave.elements[a0 & 0x3FFF];
+/* Element on a line of the list. */
+s32 elemOnLine(s32 line) {
+    line = gMenuElementList[line];
+    if (line != -1)
+        return gSave.elements[line & 0x3FFF];
     return 0;
 }
 
 /* ... and how many there are. */
-s32 elemCountOnLine(s32 a0) {
-    a0 = gMenuElementList[a0];
-    if (a0 != -1)
-        return gSave.elementCounts[a0 & 0x3FFF];
+s32 elemCountOnLine(s32 line) {
+    line = gMenuElementList[line];
+    if (line != -1)
+        return gSave.elementCounts[line & 0x3FFF];
     return 0;
 }
 
@@ -4807,16 +4807,16 @@ s32 elemHighestLevel(s32 c) {
     return r;
 }
 
-/* Can character a0 use element a1? */
-s32 elemCanUse(s32 a0, s32 a1) {
+/* Can this character use the element? */
+s32 elemCanUse(s32 character, s32 element) {
     s32 r = 0;
 
-    if (a0 < 32) {
-        r = (gMenuElementUses[a1].users[0] >> a0) & 1;
-    } else if ((gMenuElementUses[a1].users[1] >> (a0 - 32)) & 1) {
+    if (character < 32) {
+        r = (gMenuElementUses[element].users[0] >> character) & 1;
+    } else if ((gMenuElementUses[element].users[1] >> (character - 32)) & 1) {
         r = 1;
     }
-    if (gElements[a1].flags < 0 && gElements[a1].color != gSave.chars[a0].element)
+    if (gElements[element].flags < 0 && gElements[element].color != gSave.chars[character].element)
         r = 0;
     return r;
 }
@@ -5174,38 +5174,38 @@ void elemShowListCount(void) {
     }
 }
 
-/* The next level that has slots, from a0 down (a1 == 0) or up, around the end. */
-s32 elemNextLevel(s32 a0, s32 a1) {
-    switch (a1) {
+/* The next level that has slots, from this one down (up == 0) or up, around the end. */
+s32 elemNextLevel(s32 level, s32 up) {
+    switch (up) {
     case 0:
         while (1) {
-            if (gridLevelList(gMenu.member, a0, gElemLevelNext) != 0)
-                return a0;
-            if (--a0 < 0)
-                a0 = 7;
+            if (gridLevelList(gMenu.member, level, gElemLevelNext) != 0)
+                return level;
+            if (--level < 0)
+                level = 7;
         }
     case 1:
         while (1) {
-            if (gridLevelList(gMenu.member, a0, gElemLevelNext) != 0)
-                return a0;
-            if (++a0 >= 8)
-                a0 = 0;
+            if (gridLevelList(gMenu.member, level, gElemLevelNext) != 0)
+                return level;
+            if (++level >= 8)
+                level = 0;
         }
     }
-    return a0;
+    return level;
 }
 
-/* Go to level a0 of the grid; a1: direction to turn the page. */
-void elemGoToLevel(s32 a0, s32 a1) {
+/* Go to a level of the grid; direction: which way to turn the page. */
+void elemGoToLevel(s32 level, s32 direction) {
     s32 old = gElemLevel;
 
-    gElemLevel = a0;
-    if (a0 != old) {
+    gElemLevel = level;
+    if (level != old) {
         gElemSliding = 1;
-        gElemSlideStep = a1;
+        gElemSlideStep = direction;
         menuPlaySound(0xC);
     } else {
-        gridLevelList(gMenu.member, a0, gElemLevelNow);
+        gridLevelList(gMenu.member, level, gElemLevelNow);
         menuPlaySound(1);
         gElemGridEntered = 1;
     }
@@ -6563,11 +6563,11 @@ void equipDrawRightEnd(void) {
 
 /* Glenn with the second Einlanzer (0x40): he gets another portrait and model, and his own
  * SonicSword and Dive&Drive are swapped with the versions for two swords (and back without it). */
-void equipGlennSwords(s32 a0) {
+void equipGlennSwords(s32 portrait) {
     u16 *p = gSave.chars[0x13].grid;
     s32 i;
 
-    if (a0 != 0x13)
+    if (portrait != 0x13)
         return;
     if (gSave.chars[0x13].weapon == 0x40) {
         gSave.chars[0x13].portrait = 0x32;
@@ -6578,7 +6578,7 @@ void equipGlennSwords(s32 a0) {
                 p[i] = (p[i] & 0x4000) | 0x9B;
         }
     } else {
-        gSave.chars[0x13].portrait = a0;
+        gSave.chars[0x13].portrait = portrait;
         for (i = 0; i < 0x30; i++) {
             if ((p[i] & 0x3FFF) == 0x9A)
                 p[i] = (p[i] & 0x4000) | 0xDA;
@@ -7143,10 +7143,10 @@ void keyItemMakeList(void) {
         gMenu.count = 0xF;
 }
 
-/* Key item on line a0, 0: none. */
-s32 keyItemOnLine(s32 a0) {
-    if (a0 < gMenu.count)
-        return gKeyItemLines[a0];
+/* Key item on this line, 0: none. */
+s32 keyItemOnLine(s32 line) {
+    if (line < gMenu.count)
+        return gKeyItemLines[line];
     return 0;
 }
 
@@ -7358,10 +7358,10 @@ s32 keyItemPage(void) {
 
 /* Make textures of the Japanese texts of the settings (0) or of the buttons (1). Not called: the US
  * version uses the messages in gMenuTexts. */
-void settingsJapanese(s32 a0) {
+void settingsJapanese(s32 which) {
     s32 i;
 
-    switch (a0) {
+    switch (which) {
     case 0:
         for (i = 0; i < 0x1E; i++)
             gMenu.texts[i + 5] = menuUploadText(gSettingsJapanese[i], i + 5);
@@ -7383,25 +7383,25 @@ s32 settingsHasSticks(void) {
     return gPadHasSticks != 0;
 }
 
-/* Is setting a0 on? */
-s32 settingsGet(s32 a0) {
+/* Is this setting on? */
+s32 settingsGet(s32 setting) {
     Table8 t = gSettingBits;
 
-    return gSaveSettings & t.w[a0];
+    return gSaveSettings & t.w[setting];
 }
 
-/* Change setting a0. */
-void settingsToggle(s32 a0) {
+/* Change this setting. */
+void settingsToggle(s32 setting) {
     Table8 t = gSettingBits;
 
-    gSave.settings ^= t.w[a0];
+    gSave.settings ^= t.w[setting];
 }
 
-/* Put a2 on place a1 of a table of buttons (a0: which one). */
-void buttonsSet(s32 a0, s32 a1, s32 a2) {
+/* Put a button on a place of one of the tables of buttons. */
+void buttonsSet(s32 table, s32 place, s32 button) {
     u32 *p;
 
-    switch (a0) {
+    switch (table) {
     case 0:
         p = &gButtonsField;
         break;
@@ -7415,15 +7415,15 @@ void buttonsSet(s32 a0, s32 a1, s32 a2) {
         p = &gButtonsBattleMore;
         break;
     }
-    *p = (*p & ~(0xF << (a1 * 4))) | ((a2 & 0xF) << (a1 * 4));
+    *p = (*p & ~(0xF << (place * 4))) | ((button & 0xF) << (place * 4));
 }
 
 /* Swap two buttons. */
-void buttonsSwap(s32 a0, s32 a1, s32 a2) {
-    s32 t = buttonForAction(a0, a1);
+void buttonsSwap(s32 table, s32 place1, s32 place2) {
+    s32 t = buttonForAction(table, place1);
 
-    buttonsSet(a0, a1, buttonForAction(a0, a2));
-    buttonsSet(a0, a2, t);
+    buttonsSet(table, place1, buttonForAction(table, place2));
+    buttonsSet(table, place2, t);
 }
 
 /* Default buttons: 0 for the field, 1 for battle. */
@@ -7953,16 +7953,16 @@ void buttonsDrawPage(s32 a) {
     menuDrawCursor(x - 0x10, y, 1, gOt + 1);
 }
 
-/* Start to load window frame a0. */
-void settingsFrameLoad(s32 a0) {
+/* Start to load a window frame. */
+void settingsFrameLoad(s32 frame) {
     s32 h;
 
     fileSetDirectory(5);
-    h = (s32)memAlloc(fileSize(a0 + 0x725), 0, 6);
+    h = (s32)memAlloc(fileSize(frame + 0x725), 0, 6);
     gFrameFile = (void *)h;
-    fileLoad(a0 + 0x725, (void *)h, 0);
+    fileLoad(frame + 0x725, (void *)h, 0);
     gFrameLoading = 1;
-    gMenu.texts[0x24] = menuUploadText(gFrameNamesJapanese[a0], 0x24);
+    gMenu.texts[0x24] = menuUploadText(gFrameNamesJapanese[frame], 0x24);
 }
 
 /* If it is loaded: put it in VRAM. */

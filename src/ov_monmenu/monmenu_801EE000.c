@@ -141,16 +141,16 @@ void *monsterPacketAlloc(s32 size) {
 }
 
 /* Is this monster still free? */
-s32 monsterIsFree(s32 a0) {
+s32 monsterIsFree(s32 monster) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (gMonsterChoices[i] == a0) {
+        if (gMonsterChoices[i] == monster) {
             return 0;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (gMonsterChosen[i] == a0) {
+        if (gMonsterChosen[i] == monster) {
             return 0;
         }
     }

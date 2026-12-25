@@ -9,15 +9,15 @@ enum {
 
 typedef struct {
     s32 a[8];
-} M8;
+} MatrixWords;
 typedef struct {
     s32 count;
     s32 *meshes;
-} Oj;
+} MeshList;
 typedef struct {
     s32 col;
     u32 a, b;
-} Prim;
+} FaceFT3;
 typedef struct {
     u8 u, v;
     u16 c;
@@ -34,38 +34,34 @@ typedef struct {
     CVECTOR c2;
     s32 x2;
     Uv uv2;
-} Pk;
+} PolyGT3;
 typedef struct {
     s32 col, col2;
     u32 b, a;
-} Prim2;
+} FaceFT4;
 typedef struct {
     s16 x, y;
-} Xy;
-typedef struct {
-    u8 u, v;
-    u16 c;
-} Uv2;
+} Point;
 typedef struct {
     u8 pad0[0x3];
     u8 len;
     CVECTOR c0;
-    Xy x0;
-    Uv2 uv0;
+    Point x0;
+    Uv uv0;
     CVECTOR c1;
-    Xy x1;
-    Uv2 uv1;
+    Point x1;
+    Uv uv1;
     CVECTOR c2;
-    Xy x2;
-    Uv2 uv2;
+    Point x2;
+    Uv uv2;
     CVECTOR c3;
     s32 x3;
-    Uv2 uv3;
-} Pk2;
+    Uv uv3;
+} PolyGT4;
 
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
-extern M8 gIdentity;
+extern MatrixWords gIdentity;
 extern u8 gEffectCommands[];
 extern s32 gUnused7BD4;
 extern s32 gCommandNow; /* the command that is running, 0: none */
@@ -79,7 +75,7 @@ extern u16 gMeshClut;
 extern s32 gPaintHeight;
 extern SVECTOR gWhoPlace;
 extern SVECTOR gBoxLow;
-extern s32 gBoxHigh;
+extern SVECTOR gBoxHigh;
 extern SVECTOR gBoxSize;
 extern s32 gCommandFrames; /* and how many it takes */
 extern s32 gPaintFrom;
@@ -98,12 +94,12 @@ void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *vert, CVECTOR *color);
 void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in);
-void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi);
+void vertsBox(MeshList **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi);
 void actorDrawShaded(Actor *actor, u32 *ot);
 void drawParts(Actor *actor, u32 *ot);
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RAKUGAKI/EFC_PAINT run the effects, others go to the
@@ -218,7 +214,7 @@ void tileCopy(s32 x, s32 y, u16 id) {
 /* Every frame: the target does not move. RAKUGAKI: copy one more tile of the drawing per frame and draw the target
  * with it. PAINT: draw the target with its colors down to the height reached so far. */
 void programFrame(void) {
-    M8 m = gIdentity;
+    MatrixWords m = gIdentity;
     s32 i;
 
     gEffectTime += gFrames;
@@ -290,7 +286,7 @@ void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in) {
 }
 
 /* The box around all vertices. */
-void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
+void vertsBox(MeshList **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
     s32 *p = (*o)->meshes;
     s32 n = *p++;
     s32 c, k;
@@ -369,10 +365,10 @@ void actorDrawShaded(Actor *actor, u32 *ot) {
     shadowDraw(actor, ot);
     verts = gVertBuffer;
     actorSkin(actor, verts, gDepthBuffer);
-    vertsBox((Oj **)actor, verts, (SVECTOR *)(s32) &*(s32 *)&gBoxLow, (SVECTOR *)(s32) &gBoxHigh);
-    gBoxSize.vx = (s16) (*(u16 *)(u8 *)(&gBoxHigh) - (u16)gBoxLow.vx);
-    gBoxSize.vy = (s16) (*(u16 *)((u8 *)(&gBoxHigh) + 2) - (u16)gBoxLow.vy);
-    gBoxSize.vz = (s16) (*(u16 *)((u8 *)(&gBoxHigh) + 4) - (u16)gBoxLow.vz);
+    vertsBox((MeshList **)actor, verts, &gBoxLow, &gBoxHigh);
+    gBoxSize.vx = gBoxHigh.vx - gBoxLow.vx;
+    gBoxSize.vy = gBoxHigh.vy - gBoxLow.vy;
+    gBoxSize.vz = gBoxHigh.vz - gBoxLow.vz;
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
     drawParts(actor, ot);
@@ -424,10 +420,10 @@ void drawParts(Actor *actor, u32 *ot) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(verts, normals, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (FaceFT3 *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (FaceFT4 *)p->b);
                     break;
                 }
             }
@@ -437,16 +433,15 @@ void drawParts(Actor *actor, u32 *ot) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
     SVECTOR *s;
     s32 pos;
     SVECTOR *d0, *d1, *d2;
-    CVECTOR *e0, *e1, *e2;
     s32 n;
-    u32 a, b, hi;
+    u32 a, b;
     s32 k, col;
     s16 w0, w1, w2;
     u16 tex, cur;
@@ -538,7 +533,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
-    Pk *p;
+    PolyGT3 *p;
 
     gte_ldv3(a, b, c);
     gte_rtpt();
@@ -547,7 +542,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     gte_stopz(&otz);
     if (otz <= 0) return;
     if (flg < 0) return;
-    p = (Pk *)gPacket;
+    p = (PolyGT3 *)gPacket;
     gPacket = (u8 *)(p + 1);
     gte_stopz(&otz);
     gte_stsxy3(&p->x0, &p->x1, &p->x2);
@@ -590,7 +585,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
             AddPrim(&gMeshOt[otz], p);
-            p = (Pk *)gPacket;
+            p = (PolyGT3 *)gPacket;
             gPacket = (u8 *)(p + 1);
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
             p->c0 = gMeshColor;
@@ -612,7 +607,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -710,10 +705,10 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
 
 /* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
-    Xy sxy[4];
+    Point sxy[4];
     s32 sz[4];
     s32 flg, otz;
-    Pk2 *p;
+    PolyGT4 *p;
 
     gte_ldv3(a, b, c);
     gte_rtpt();
@@ -730,7 +725,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     }
     gte_stflg(&flg);
     if (flg < 0) return;
-    p = (Pk2 *)gPacket;
+    p = (PolyGT4 *)gPacket;
     gPacket = (u8 *)(p + 1);
     *(s32 *)&p->x0 = *(s32 *)&sxy[0];
     *(s32 *)&p->x1 = *(s32 *)&sxy[1];
@@ -779,7 +774,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
             AddPrim(&gMeshOt[otz], p);
-            p = (Pk2 *)gPacket;
+            p = (PolyGT4 *)gPacket;
             gPacket = (u8 *)(p + 1);
             *(s32 *)&p->x0 = *(s32 *)&sxy[0];
             *(s32 *)&p->x1 = *(s32 *)&sxy[1];

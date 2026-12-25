@@ -12,18 +12,18 @@ typedef struct {
     s32 far, near;
     Actor *obj;
     s16 amp, k;
-} Wk;
+} SuckIn;
 
 extern u8 gEffectCommands[];
 extern SVECTOR gSuckInPoint; /* where the character is pulled to */
 
-void suckInPointSet(u8 *particle);
+void suckInPointSet(Particle *particle);
 void programStart(void);
 void programFrame(void);
 void suckIn(s32 mode, EffectMsg *msg);
-void suckInTask(Wk *wk);
+void suckInTask(SuckIn *wk);
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
+void screenNegativeTask(s16 *task);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
@@ -55,15 +55,10 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* Particle callback: the point that the character is sucked into. */
-void suckInPointSet(u8 *particle) {
-    s32 t;
-
-    t = *(s16 *)(particle + 2);
-    gSuckInPoint.vx = t;
-    t = *(s16 *)(particle + 6);
-    gSuckInPoint.vy = t;
-    t = *(s16 *)(particle + 0xA);
-    gSuckInPoint.vz = t;
+void suckInPointSet(Particle *particle) {
+    gSuckInPoint.vx = particle->x >> 16;
+    gSuckInPoint.vy = particle->y >> 16;
+    gSuckInPoint.vz = particle->z >> 16;
 }
 
 /* Start: add the commands, start the scripts and let the particles "spot" say where the target is sucked in. */
@@ -99,26 +94,26 @@ void programFrame(void) {
 
 /* Command BAKYUMU (vacuum): the target is sucked in. */
 void suckIn(s32 mode, EffectMsg *msg) {
-    Wk *task;
+    SuckIn *task;
     Actor *actor;
     task = taskAllocMust(0x14, suckInTask);
     task->t = 0;
     task->dur = (u16) (msg->u[2]);
     actor = lookupTarget(0)->actor;
     task->obj = actor;
-    task->amp = (s16) (-((s16) (*((u16 *) ((u8 *)actor + 0x1C2)))));
+    task->amp = -actor->top;
     task->k = (u16) (msg->u[4]);
 }
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
-void suckInTask(Wk *wk) {
+void suckInTask(SuckIn *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
     Actor *actor = wk->obj;
     SVECTOR *v;
-    s32 i, r, amp, a, w, ang, half, c;
+    s32 i, r, amp, a, w, ang, c;
 
     if (wk->t == 0) {
         s32 min = 0x7FFF;
@@ -220,7 +215,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -231,9 +226,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {

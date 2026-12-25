@@ -17,18 +17,18 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 msg, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 res;
     Resource *q;
     s32 *p;
     u32 n;
     Resource *c;
 
-    switch (msg) {
+    switch (mode) {
     case EFC_BG_CTD_READ:
         gPictureBuffer = sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
-        imagesLoadFile(a->h[4] * 3 + 2, gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
+        imagesLoadFile(msg->h[4] * 3 + 2, gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ:
         fileClose(gGroundFile);
@@ -37,8 +37,8 @@ s32 programMain(s32 msg, EffectMsg *a) {
         gGroundBlock = p - 2;
         gGroundBlock = (s32 *)p[-2];
         fileSetDirectory(0xB);
-        memAllocAt(fileSize(a->h[4] * 3 + 3), gGroundFile);
-        fileLoad(a->h[4] * 3 + 3, gGroundFile, 0);
+        memAllocAt(fileSize(msg->h[4] * 3 + 3), gGroundFile);
+        fileLoad(msg->h[4] * 3 + 3, gGroundFile, 0);
         break;
     case EFC_BG_PRD_OPEN:
         fileOpen(gGroundFile);
@@ -68,10 +68,10 @@ s32 programMain(s32 msg, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        res = effectCommand(2, a);
+        res = effectCommand(2, msg);
         break;
     default:
-        res = effectCommand(msg, a);
+        res = effectCommand(mode, msg);
         break;
     }
     return res;

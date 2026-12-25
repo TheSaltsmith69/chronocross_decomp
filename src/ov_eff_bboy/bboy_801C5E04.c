@@ -14,7 +14,7 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     MATRIX t, m;
     SVECTOR rot, pos;
@@ -49,10 +49,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;

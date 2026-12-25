@@ -282,6 +282,17 @@ typedef struct Resource {
     u32 flags;        /* the type is in the low 6 bits */
 } Resource;
 
+/* A picture file. */
+typedef struct {
+    s32 size;         /* with these 12 bytes */
+    RECT place;       /* in the VRAM */
+    s32 data[1];
+} TimBlock;
+typedef struct {
+    s32 magic, flags; /* 8: with a palette, which comes before the picture */
+    TimBlock first;
+} Tim;
+
 /* Makes particles, all with the same script. */
 typedef struct ParticleGen {
     struct ParticleGen *next;

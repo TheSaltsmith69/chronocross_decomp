@@ -17,7 +17,7 @@ void genParticlesEndFree(void *gen);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     Resource *e;
 
@@ -27,8 +27,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
         partyLoadAgain();
         break;
     case EFC_ZETUEN_KILL_GENERATER:
-        if (a->w[2] != 0) {
-            s32 k = a->w[2];
+        if (msg->w[2] != 0) {
+            s32 k = msg->w[2];
 
             e = 0;
             while ((e = resourceFindNext(e, 0xA, k)) != 0) {
@@ -44,10 +44,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;

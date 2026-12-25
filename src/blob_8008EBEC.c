@@ -4641,7 +4641,6 @@ void actorDrawMirroredFT4Far(Actor *, void *data, s32 count, u32 *ot);
 /* The same for a mirrored one. */
 void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
     CVECTOR c;
-    s32 pad;
     s32 *p;
     s32 i, n;
 

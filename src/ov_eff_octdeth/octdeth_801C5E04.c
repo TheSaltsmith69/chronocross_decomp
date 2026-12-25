@@ -11,7 +11,7 @@ enum {
 typedef struct {
     s32 col;
     u32 a, b;
-} Prim;
+} FaceFT3;
 typedef struct {
     u8 tag[3];
     u8 len;
@@ -27,35 +27,31 @@ typedef struct {
     s16 x2, y2;
     u8 u2, v2;
     u16 pad2;
-} Gt3;
+} PolyGT3;
 typedef struct {
     s32 col, col2;
     u32 b, a;
-} Prim2;
+} FaceFT4;
 typedef struct {
     u8 addr[3];
     u8 len;
     CVECTOR c0;
     s32 xy0;
-    u32 uvclut;
+    u8 u0, v0;
+    u16 clut;
     CVECTOR c1;
     s32 xy1;
-    u32 uvtpage;
+    u8 u1, v1;
+    u16 tpage;
     CVECTOR c2;
     s32 xy2;
-    u16 uv2, pad26;
+    u8 u2, v2;
+    u16 pad26;
     CVECTOR c3;
     s32 xy3;
-    u16 uv3, pad32;
+    u8 u3, v3;
+    u16 pad32;
 } PolyGT4;
-typedef struct {
-    s32 col;
-    u32 a, b;
-} Prim3;
-typedef struct {
-    s32 col, col2;
-    u32 b, a;
-} Prim4;
 typedef struct {
     SVECTOR p0;
     SVECTOR p1;
@@ -76,15 +72,15 @@ typedef struct {
 } PolyFT3;
 typedef struct {
     s16 a, b;
-} Pair_o6;
+} UvPair;
 typedef struct {
     SVECTOR pos;
     SVECTOR pos2;
     s32 dx, dy, dz, pad1C;
-    Pair_o6 uv;
+    UvPair uv;
     u16 attr, clut;
     s32 timer, delay;
-} Spark_o6;
+} Spark2;
 
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
@@ -135,16 +131,16 @@ void halfHiddenSet(s32 half, s32 hidden);
 void splitHeightSet(s32 height);
 void splitActorDraw(Actor *actor, u32 *ot);
 void drawParts(Actor *actor, u32 *ot);
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2);
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
 void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv01, u32 uv23);
 s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y, SVECTOR *outp, s8 *outc, u16 *outuv);
 s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
 s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
 void sparkParts(Actor *actor, s32 backwards);
-void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p);
-void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
+void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
+void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
 s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
 s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
@@ -274,10 +270,10 @@ void drawParts(Actor *actor, u32 *ot) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(verts, normals, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (FaceFT3 *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (FaceFT4 *)p->b);
                     break;
                 }
             }
@@ -287,16 +283,15 @@ void drawParts(Actor *actor, u32 *ot) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
     SVECTOR *s;
     s32 pos;
     SVECTOR *d0, *d1, *d2;
-    CVECTOR *e0, *e1, *e2;
     s32 n;
-    u32 a, b, hi;
+    u32 a, b;
     s32 k, col;
     s16 w0, w1, w2;
     u16 tex, cur;
@@ -391,7 +386,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     s32 sz[4];
     s32 flag;
     s32 otz;
-    Gt3 *p;
+    PolyGT3 *p;
 
     gte_ldv3(a, b, c);
     gte_rtpt();
@@ -401,10 +396,10 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     if (otz <= 0 || flag < 0) {
         return;
     }
-    if ((u8 *)((Gt3 *)gPacket + 2) > gPacketEnd) {
+    if ((u8 *)((PolyGT3 *)gPacket + 2) > gPacketEnd) {
         return;
     }
-    p = (Gt3 *)gPacket;
+    p = (PolyGT3 *)gPacket;
     gPacket = (u8 *)(p + 1);
     gte_stopz(&otz);
     gte_stsxy3(&p->x0, &p->x1, &p->x2);
@@ -450,7 +445,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
             AddPrim(&gMeshOt[otz], p);
-            p = (Gt3 *)gPacket;
+            p = (PolyGT3 *)gPacket;
             gPacket = (u8 *)(p + 1);
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
             p->c0 = gMeshColor;
@@ -472,7 +467,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -604,8 +599,8 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
     prim = (PolyGT4 *)gPacket;
     gPacket = (u8 *)(prim + 1);
     *(s32 *)((u8 *)prim + 0x8) = sxy[0];
-    *(s32 *)((u8 *)prim + 0x14) = sxy[1];
-    *(s32 *)((u8 *)prim + 0x20) = sxy[2];
+    prim->xy1 = sxy[1];
+    prim->xy2 = sxy[2];
     gte_stsxy(&prim->xy3);
     if (gMeshColor.cd & 0x10) {
         gte_stsz3c(sz);
@@ -636,23 +631,23 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
         } else {
             SetSemiTrans(prim, 0);
         }
-    *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&prim->u0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
     tp = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-    *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
-    *(u16 *)((u8 *)prim + 0x24) = uv23;
-    *(u32 *)((u8 *)prim + 0x18) = tp;
+    *(u16 *)&prim->u3 = uv23 >> 16;
+    *(u16 *)&prim->u2 = uv23;
+    *(u32 *)&prim->u1 = tp;
     if (gMeshColor.cd & 0x60) {
-        ((u8 *)&prim->uvclut)[0] = ((s8)n0->r >> 1) + 0x40;
-        ((u8 *)&prim->uvclut)[1] = ((s8)n0->g >> 1) - 0x40;
-        ((u8 *)&prim->uvtpage)[0] = ((s8)n1->r >> 1) + 0x40;
-        ((u8 *)&prim->uvtpage)[1] = ((s8)n1->g >> 1) - 0x40;
-        ((u8 *)&prim->uv2)[0] = ((s8)n2->r >> 1) + 0x40;
-        ((u8 *)&prim->uv2)[1] = ((s8)n2->g >> 1) - 0x40;
-        ((u8 *)&prim->uv3)[0] = ((s8)n3->r >> 1) + 0x40;
-        ((u8 *)&prim->uv3)[1] = ((s8)n3->g >> 1) - 0x40;
+        prim->u0 = ((s8)n0->r >> 1) + 0x40;
+        prim->v0 = ((s8)n0->g >> 1) - 0x40;
+        prim->u1 = ((s8)n1->r >> 1) + 0x40;
+        prim->v1 = ((s8)n1->g >> 1) - 0x40;
+        prim->u2 = ((s8)n2->r >> 1) + 0x40;
+        prim->v2 = ((s8)n2->g >> 1) - 0x40;
+        prim->u3 = ((s8)n3->r >> 1) + 0x40;
+        prim->v3 = ((s8)n3->g >> 1) - 0x40;
         if (!(gMeshColor.cd & 0x80)) {
-            ((u16 *)&prim->uvtpage)[1] = ((gMeshColor.cd & 0xC) << 3) | 0x95;
-            ((u16 *)&prim->uvclut)[1] = 0x3BC0;
+            prim->tpage = ((gMeshColor.cd & 0xC) << 3) | 0x95;
+            prim->clut = 0x3BC0;
         }
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(prim, 1);
@@ -660,8 +655,8 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
             prim = (PolyGT4 *)gPacket;
             gPacket = (u8 *)(prim + 1);
             *(s32 *)((u8 *)prim + 0x8) = sxy[0];
-            *(s32 *)((u8 *)prim + 0x14) = sxy[1];
-            *(s32 *)((u8 *)prim + 0x20) = sxy[2];
+            prim->xy1 = sxy[1];
+            prim->xy2 = sxy[2];
             gte_stsxy(&prim->xy3);
             prim->c0 = gMeshColor;
             prim->c1 = gMeshColor;
@@ -674,11 +669,11 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
         } else {
             SetSemiTrans(prim, 0);
         }
-            *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&prim->u0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
             tp = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-            *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
-            *(u16 *)((u8 *)prim + 0x24) = uv23;
-            *(u32 *)((u8 *)prim + 0x18) = tp;
+            *(u16 *)&prim->u3 = uv23 >> 16;
+            *(u16 *)&prim->u2 = uv23;
+            *(u32 *)&prim->u1 = tp;
         }
     }
     AddPrim(gMeshOt + otz, prim);
@@ -910,10 +905,10 @@ void sparkParts(Actor *actor, s32 backwards) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    sparkTris(verts, normals, p->a, (Prim3 *)p->b);
+                    sparkTris(verts, normals, p->a, (FaceFT3 *)p->b);
                     break;
                 case 0x2C:
-                    sparkQuads(verts, normals, p->a, (Prim4 *)p->b);
+                    sparkQuads(verts, normals, p->a, (FaceFT4 *)p->b);
                     break;
                 }
             }
@@ -923,16 +918,15 @@ void sparkParts(Actor *actor, s32 backwards) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
+void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
     SVECTOR *s;
     s32 pos;
     SVECTOR *d0, *d1, *d2;
-    CVECTOR *e0, *e1, *e2;
     s32 n;
-    u32 a, b, hi;
+    u32 a, b;
     s32 k, col;
     s16 w0, w1, w2;
     u16 tex, cur;
@@ -1009,7 +1003,7 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
+void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -1252,24 +1246,24 @@ void sparkTask(Spark *sp) {
     gte_stsxy3_ft3(prim);
     gte_avsz3();
     gte_stotz(&otz);
-    *(u16 *)((u8 *)prim + 0x16) = sp->tpage;
-    *(u16 *)((u8 *)prim + 0xE) = sp->clut;
-    *(u16 *)((u8 *)prim + 0xC) = sp->uv0;
-    *(u16 *)((u8 *)prim + 0x14) = sp->uv1;
+    prim->tpage = sp->tpage;
+    prim->clut = sp->clut;
+    prim->uv0 = sp->uv0;
+    prim->uv1 = sp->uv1;
     *(u16 *)((u8 *)prim + 0x1C) = sp->uv1;
     otz >>= gDepthShift;
-    *((u8 *)prim + 0x3) = 7;
-    *((u8 *)prim + 0x4) = col;
-    *((u8 *)prim + 0x5) = col;
-    *((u8 *)prim + 0x6) = col;
-    *((u8 *)prim + 0x7) = 0x24;
+    prim->len = 7;
+    prim->r0 = col;
+    prim->g0 = col;
+    prim->b0 = col;
+    prim->code = 0x24;
     SetSemiTrans(prim, 1);
     AddPrim(gOt + otz, prim);
 }
 
 /* Spawn one spark task (once the effect is past stage 1) with a random X/Z drift. */
 s32 sparkMake(void) {
-    Spark_o6 *s;
+    Spark2 *s;
 
     if (gCutCount >= 2) {
         s = taskAlloc(0x30, sparkTask);
@@ -1277,8 +1271,8 @@ s32 sparkMake(void) {
             s->timer = 0;
             s->pos = gEdgePoints[0];
             s->pos2 = gEdgePoints[1];
-            s->uv.a = (*(Pair_o6 *)gEdgeUvs).a;
-            s->uv.b = (*(Pair_o6 *)gEdgeUvs).b;
+            s->uv.a = (*(UvPair *)gEdgeUvs).a;
+            s->uv.b = (*(UvPair *)gEdgeUvs).b;
             s->attr = (gMeshTPage & 0xFF9F) | 0x20;
             s->clut = gMeshClut;
             s->dx = (rand() % 3 - 1) * 3;

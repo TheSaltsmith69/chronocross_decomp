@@ -15,7 +15,7 @@ void colorFadeTask(ColorFade *fade);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     ColorFade *t;
     BattleChar *ac;
@@ -26,10 +26,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         if (lookupCaster(1) != 0) {
             t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
             t->time = 0;
-            t->duration = a->u[2];
-            t->to.r = a->b[8];
-            t->to.g = a->b[9];
-            t->to.b = a->b[10];
+            t->duration = msg->u[2];
+            t->to.r = msg->b[8];
+            t->to.g = msg->b[9];
+            t->to.b = msg->b[10];
             ac = lookupCaster(1);
             t->target = ac;
             k = ac->actor;
@@ -42,10 +42,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_CASTER_COLOR:
         t = taskAllocMust(sizeof(ColorFade), colorFadeTask);
         t->time = 0;
-        t->duration = a->u[2];
-        t->to.r = a->b[8];
-        t->to.g = a->b[9];
-        t->to.b = a->b[10];
+        t->duration = msg->u[2];
+        t->to.r = msg->b[8];
+        t->to.g = msg->b[9];
+        t->to.b = msg->b[10];
         ac = lookupCaster(0);
         t->target = ac;
         k = ac->actor;
@@ -62,10 +62,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;

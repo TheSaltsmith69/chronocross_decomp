@@ -626,7 +626,6 @@ void cmdSongKeep(void) {
 /* SND_SONG_VOLUME */
 void cmdSongVolume(SoundArgs *args) {
     Song *b = gSong;
-    s32 v;
     if (b->tracks != 0) {
         if (gOldSong == NULL || gOldSong->number == 0) {
             gOldSong = &gSongKept;
@@ -1187,7 +1186,7 @@ void cmdPitchFade(SoundArgs *args) {
     u32 f = gSound.playing;
     u32 m = FIRST_SOUND;
     u32 i;
-    s16 n, q;
+    s16 n;
 
     if (args->a1 != 0) {
         for (i = 0; i < NSOUNDS; i++, t++, m <<= 1) {
@@ -1543,7 +1542,6 @@ void cmdAllFadeIn(SoundArgs *args) {
     s32 active;
     u32 i;
     SoundTrack *ch;
-    s32 *p;
     s16 n;
     gSoundState.flags &= ~0x10000;
     if (gSound.paused != 0) {

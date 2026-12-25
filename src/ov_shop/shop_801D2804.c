@@ -4,7 +4,7 @@
  * copies of the main loop and of the small functions (three source files once), then come the
  * functions for drawing that all three use. */
 
-typedef struct { s32 w[3]; } NumText;
+typedef union { u8 text[12]; s32 w[3]; } NumText;
 typedef struct { s32 w[6]; } Angles;
 extern const u8 gFormatShopCount[], gFormatTraderCount[], gFormatTraderNumber[], gSmithFormat2[];
 extern const u8 gFormatStars[], gFormatPlayTime[], gFormatMoney[], gShopFormat3[], gShopFormat3Zeros[];
@@ -507,19 +507,19 @@ void shopTakeFromAll(void) {
 }
 
 /* Make the list of what this shop sells. */
-void shopMakeBuyList(s16 *a0, s16 *a1) {
+void shopMakeBuyList(s16 *stock, s16 *list) {
     s32 i, m;
 
     gShopListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
-        a1[i] = m;
+        list[i] = m;
     for (i = 0; i < 0x20; i++) {
-        if (*a0 == 0)
+        if (*stock == 0)
             break;
-        *a1++ = *a0;
+        *list++ = *stock;
         gShopListLength++;
-        a0++;
+        stock++;
     }
     if (gShopListLength < 0xB)
         gShopListLength = 0xB;
@@ -584,7 +584,7 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
     u8 s0[8];
     u8 s1[8];
     u8 s2[8];
-    NumText u = { 0x20202020, 0x20202020, 0x202020 };
+    NumText u = { "           " };
     s32 lo, mid, hi;
     s32 unused[2]; /* FAKE: unused stack slot */
 
@@ -604,22 +604,22 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
         formatText(s1, "%03d", mid);
     }
     formatText(s2, "%3d", hi);
-    ((u8 *)&u)[8] = s0[0];
-    ((u8 *)&u)[9] = s0[1];
-    ((u8 *)&u)[10] = s0[2];
+    u.text[8] = s0[0];
+    u.text[9] = s0[1];
+    u.text[10] = s0[2];
     if (mid > 0 || hi > 0) {
-        ((u8 *)&u)[7] = ',';
-        ((u8 *)&u)[4] = s1[0];
-        ((u8 *)&u)[5] = s1[1];
-        ((u8 *)&u)[6] = s1[2];
+        u.text[7] = ',';
+        u.text[4] = s1[0];
+        u.text[5] = s1[1];
+        u.text[6] = s1[2];
     }
     if (hi > 0) {
-        ((u8 *)&u)[3] = ',';
-        ((u8 *)&u)[0] = s2[0];
-        ((u8 *)&u)[1] = s2[1];
-        ((u8 *)&u)[2] = s2[2];
+        u.text[3] = ',';
+        u.text[0] = s2[0];
+        u.text[1] = s2[1];
+        u.text[2] = s2[2];
     }
-    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, gOt + 4);
+    shopDrawSmallDigitsWhite(x, y, u.text, gOt + 4);
     shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
 }
 
@@ -1460,12 +1460,12 @@ void traderFillUsed(s32 a, Element *b) {
 }
 
 /* Number of a color (Element.color), 1 to 6, 0: none. */
-s32 traderColorNumber(u8 a0) {
+s32 traderColorNumber(u8 color) {
     s32 r = 0;
     s32 i;
 
     for (i = 2; i < 8; i++) {
-        if ((a0 >> i) & 1)
+        if ((color >> i) & 1)
             r = i - 1;
     }
     return r;
@@ -1490,54 +1490,54 @@ s32 traderSumUsed(void) {
 }
 
 /* Take away the elements given. */
-void traderTakeElements(u8 *a0) {
+void traderTakeElements(u8 *counts) {
     s32 i, j, h;
 
     for (i = 0; i < 0xC0; i++) {
         h = traderListElement(i);
         if (h != 0) {
-            for (j = 0; j < a0[i]; j++)
+            for (j = 0; j < counts[i]; j++)
                 elementTakeOne(h);
         }
     }
 }
 
 /* Make the list of what this trader has. */
-void traderMakeItemList(Trade *a0, s16 *a1) {
+void traderMakeItemList(Trade *trades, s16 *list) {
     s32 i, m;
 
     gTraderListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
-        a1[i] = m;
+        list[i] = m;
     for (i = 0; i < 0x10; i++) {
-        if (a0->item == 0)
+        if (trades->item == 0)
             return;
-        if (a0->levels != 0) {
+        if (trades->levels != 0) {
             u16 n = gTraderListLength;
 
-            *a1 = a0->item;
+            *list = trades->item;
             gTraderListLength = n + 1;
         }
-        a1++;
-        a0++;
+        list++;
+        trades++;
     }
 }
 
 /* Make the list of the elements that can be given. */
-void traderMakeElementList(s16 *a0) {
+void traderMakeElementList(s16 *list) {
     s32 i, m;
 
     gTraderListLength = 0;
     m = -1;
     for (i = 0xBF; i >= 0; i--)
-        a0[i] = m;
+        list[i] = m;
     for (i = 0; i < 0xC0; i++) {
         if (gSave.elements[i] != 0) {
             s32 v = gSave.elements[i];
 
             if (!(gTraderElementUses[v].heals & 0x20)) {
-                a0[gTraderListLength] = v;
+                list[gTraderListLength] = v;
                 gTraderListLength++;
             }
         }
@@ -2181,7 +2181,7 @@ void smithLoadTables(s32 mode) {
     smithSayJapanese(0);
 }
 
-const NumText gSmithBlankNumber = { 0x20202020, 0x20202020, 0x202020 };
+const NumText gSmithBlankNumber = { "           " };
 
 const u8 gSmithFormat3[] = "%3d";
 
@@ -2212,22 +2212,22 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
         formatText(s1, gSmithFormat3Zeros, mid);
     }
     formatText(s2, gSmithFormat3, hi);
-    ((u8 *)&u)[8] = s0[0];
-    ((u8 *)&u)[9] = s0[1];
-    ((u8 *)&u)[10] = s0[2];
+    u.text[8] = s0[0];
+    u.text[9] = s0[1];
+    u.text[10] = s0[2];
     if (mid > 0 || hi > 0) {
-        ((u8 *)&u)[7] = ',';
-        ((u8 *)&u)[4] = s1[0];
-        ((u8 *)&u)[5] = s1[1];
-        ((u8 *)&u)[6] = s1[2];
+        u.text[7] = ',';
+        u.text[4] = s1[0];
+        u.text[5] = s1[1];
+        u.text[6] = s1[2];
     }
     if (hi > 0) {
-        ((u8 *)&u)[3] = ',';
-        ((u8 *)&u)[0] = s2[0];
-        ((u8 *)&u)[1] = s2[1];
-        ((u8 *)&u)[2] = s2[2];
+        u.text[3] = ',';
+        u.text[0] = s2[0];
+        u.text[1] = s2[1];
+        u.text[2] = s2[2];
     }
-    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, gOt + 4);
+    shopDrawSmallDigitsWhite(x, y, u.text, gOt + 4);
     shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
 }
 
@@ -2267,12 +2267,12 @@ s32 smithCountUsed(s32 item) {
 }
 
 /* How many of an item are not in use. */
-s32 smithCountFree(s32 a0) {
+s32 smithCountFree(s32 item) {
     s32 r = 0;
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (gSave.items[i] == a0) {
+        if (gSave.items[i] == item) {
             r = gSave.itemCounts[i];
             break;
         }
@@ -2328,20 +2328,20 @@ s32 smithListItem(s32 i) {
 }
 
 /* Make the list of what this smith can make, of one kind. */
-void smithMakeForgeList(s16 *a0, s16 *a1, s32 a2) {
+void smithMakeForgeList(s16 *stock, s16 *list, s32 kind) {
     s32 i, m;
 
     gSmithListLength = 0;
     m = -1;
     for (i = 0x17F; i >= 0; i--)
-        a1[i] = m;
-    for (i = 0; i < 0x40; i++, a0++) {
-        s32 v = *a0;
+        list[i] = m;
+    for (i = 0; i < 0x40; i++, stock++) {
+        s32 v = *stock;
 
         if (v == 0)
             break;
-        if ((gSmithItems[v].kind & 0xF) == a2) {
-            a1[gSmithListLength] = *a0;
+        if ((gSmithItems[v].kind & 0xF) == kind) {
+            list[gSmithListLength] = *stock;
             gSmithListLength++;
         }
     }
@@ -2455,12 +2455,12 @@ void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
 }
 
 /* The list of items to forge or take apart. */
-void smithDrawList(s32 a0) {
+void smithDrawList(s32 kind) {
     u8 buf[0x38];
     u8 s[0x38];
     s32 i, x, y, r, t;
 
-    shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0x9A, gOt + 5, 0, 0x808080);
+    shopDrawPart(0x14, 0x20, gShopWindowParts[0], kind + 0x9A, gOt + 5, 0, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x1E, 0x144, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8F), 0x1E, 0x154, 0x808080);
     formatText(buf, gSmithFormat2, smithCountUsed(smithChosen()));
@@ -2976,13 +2976,13 @@ s32 smithPrice(s32 n) {
 }
 
 /* The list of items to sell. It does not return a value though declared so. */
-s32 smithDrawSellList(s32 a0) {
+s32 smithDrawSellList(s32 kind) {
     u8 buf[0x28];
     u8 s[0x70];
     s32 i, x, y, r, t;
     u8 *fmt;
 
-    shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0xA0, gOt + 5, 0, 0x808080);
+    shopDrawPart(0x14, 0x20, gShopWindowParts[0], kind + 0xA0, gOt + 5, 0, 0x808080);
     x = 0x14;
     if (gSmithListTop + 0xB < gSmithListLength) {
         listArrowDraw(0x11C, 0x138, 0, 1, gShopWindowParts[7]);
@@ -4043,14 +4043,14 @@ u8 *shopMessage(void *messages, s32 n) {
 }
 
 /* Draw a window part. */
-void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
+void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 blend, s32 col) {
     u8 *c;
 
     *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
     c[1] = (c[1] * gShopBrightness) / 128;
     c[2] = (c[2] * gShopBrightness) / 128;
-    shapeDraw(x, y, parts, n, ot, a5, col);
+    shapeDraw(x, y, parts, n, ot, blend, col);
 }
 
 /* Draw the cursor; lit: it glows. */
@@ -4373,7 +4373,7 @@ const u8 gFormatPlayTime[] = "%03d:%02d:%02d";
 
 const u8 gFormatMoney[] = "%9d";
 
-const NumText gShopBlankNumber = { 0x20202020, 0x20202020, 0x202020 };
+const NumText gShopBlankNumber = { "           " };
 
 const u8 gShopFormat3[] = "%3d";
 

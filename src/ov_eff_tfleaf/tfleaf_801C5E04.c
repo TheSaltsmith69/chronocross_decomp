@@ -11,7 +11,7 @@ typedef struct {
     s32 far, near;
     Actor *obj;
     s16 amp, k;
-} Wk;
+} SuckIn;
 
 extern Resource *gOpenFile;
 extern u8 gEffectCommands[];
@@ -20,11 +20,11 @@ extern SVECTOR gSuckInPoint; /* where the character is pulled to */
 void programStart(void);
 void programEnd(void);
 void programFrame(void);
-void suckIn(s32 a0, EffectMsg *msg);
-void suckInTask(Wk *wk);
+void suckIn(s32 mode, EffectMsg *msg);
+void suckInTask(SuckIn *wk);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -34,10 +34,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
             memFree(gOpenFile);
             gOpenFile = 0;
         }
-        ret = effectCommand(0x6A, a);
+        ret = effectCommand(0x6A, msg);
         break;
     case EFC_SUSPEND:
-        suckIn(mode, a);
+        suckIn(mode, msg);
         break;
     case 0:
         programStart();
@@ -47,10 +47,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -89,9 +89,9 @@ void programFrame(void) {
 }
 
 /* Command SUSPEND: the actor of the effect is sucked in and its timeline "trap" starts. */
-void suckIn(s32 a0, EffectMsg *msg) {
+void suckIn(s32 mode, EffectMsg *msg) {
     Resource *res = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
-    Wk *p = taskAllocMust(0x14, suckInTask);
+    SuckIn *p = taskAllocMust(0x14, suckInTask);
     p->t = 0;
     p->dur = msg->h[2];
     p->obj = resourceData(res);
@@ -103,14 +103,14 @@ void suckIn(s32 a0, EffectMsg *msg) {
 }
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
-void suckInTask(Wk *wk) {
+void suckInTask(SuckIn *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
     Actor *actor = wk->obj;
     SVECTOR *v;
-    s32 i, r, amp, a, w, ang, half, c;
+    s32 i, r, amp, a, w, ang, c;
 
     if (wk->t == 0) {
         s32 min = 0x7FFF;

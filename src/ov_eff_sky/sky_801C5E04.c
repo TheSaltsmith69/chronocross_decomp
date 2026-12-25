@@ -12,21 +12,21 @@ typedef struct {
     CVECTOR from;
     CVECTOR to;
     BattleChar *target;   /* 0x0C */
-} F2CD70;
+} SkyFade;
 
 extern u8 gEffectCommands[];
 
-void colorFadeTask(F2CD70 *fade);
+void colorFadeTask(SkyFade *fade);
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
+void screenNegativeTask(s16 *task);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    F2CD70 *t;
+    SkyFade *t;
     BattleChar *ac;
     Actor *k;
 
@@ -34,10 +34,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_ENBOS:
         t = taskAllocMust(0x10, colorFadeTask);
         t->time = 0;
-        t->duration = a->u[2];
-        t->to.r = a->b[8];
-        t->to.g = a->b[9];
-        t->to.b = a->b[10];
+        t->duration = msg->u[2];
+        t->to.r = msg->b[8];
+        t->to.g = msg->b[9];
+        t->to.b = msg->b[10];
         ac = lookupCaster(-1);
         t->target = ac;
         k = ac->actor;
@@ -47,7 +47,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         colorFadeTask(t);
         break;
     case EFC_NEGAPOSI:
-        screenNegative(mode, a);
+        screenNegative(mode, msg);
         break;
     case 0:
         programStart();
@@ -57,17 +57,17 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* Task: fade the color of an actor to another one. */
-void colorFadeTask(F2CD70 *fade) {
+void colorFadeTask(SkyFade *fade) {
     CVECTOR c;
     Actor *actor;
     if (gFrames != 0) {
@@ -149,7 +149,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -160,9 +160,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {

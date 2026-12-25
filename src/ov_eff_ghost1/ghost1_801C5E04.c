@@ -11,7 +11,7 @@ extern u8 gEffectCommands[];
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
+void screenNegativeTask(s16 *task);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_NEGAPOSI runs the effect, others go to the default
@@ -79,7 +79,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -90,9 +90,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -162,12 +162,12 @@ void screenNegativeTask(s16 *a0) {
     }
 }
 
-typedef struct { void *a, *b; s32 c; } E6270;
-typedef struct { u8 pad[0x148]; E6270 e[8]; } S6270;
+typedef struct { void *a, *b; s32 c; } TrailEnds;
+typedef struct { u8 pad[0x148]; TrailEnds e[8]; } ActorTrails;
 
 /* End: give back the memory of the trails and unlink the eight entries of the actor made last. */
 void programEnd(void) {
-    S6270 *p = (S6270 *)gActorMadeLast;
+    ActorTrails *p = (ActorTrails *)gActorMadeLast;
     s32 i;
     trailsFree();
     for (i = 0; i < 8; i++) {

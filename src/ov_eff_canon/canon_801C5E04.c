@@ -12,7 +12,7 @@ extern u8 gEffectCommands[];
 void programStart(void);
 void programFrame(void);
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
+void screenNegativeTask(s16 *task);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_NEGAPOSI runs the effect, others go to the default
@@ -76,7 +76,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -87,9 +87,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {

@@ -196,7 +196,6 @@ void areaLoad(void) {
 void areaLoadCommon(void) {
     RECT r;
     s32 i;
-    s32 id;
     s32 size;
 
     if (gAreaCommonLoaded != 0) {

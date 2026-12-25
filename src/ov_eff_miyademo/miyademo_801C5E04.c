@@ -14,43 +14,43 @@ typedef struct {
     u32 pointer : 1;
     u32 owner : 6;
     u32 rest : 18;
-} Hd;
-typedef struct Nd {
-    struct Nd *next;
+} ResourceHead;
+typedef struct MemBlock {
+    struct MemBlock *next;
     u32 prev;
-} Nd;
+} MemBlock;
 typedef struct {
     u8 pad0[0x4];
     u8 letter;
-} Ob;
+} ScriptName;
 typedef struct {
     s32 next, name;
     union { struct { u32 k : 6; u32 n : 8; u32 sz : 17; u32 f31 : 1; } a; struct { u32 k : 6; u32 b : 2; u32 pk : 6; u32 r : 18; } b; } u;
     s32 o[1];
-} Nh;
+} GroundFileHead;
 typedef struct {
     s32 magic, flags, size;
-} Hd2;
+} TimHead;
 
 extern s32 gSemaphore;
 extern u8 gFramesStop;
 extern s32 gPacketReserve;
 extern u8 gTimeShifterNow;
-extern Nh *gResources;
+extern GroundFileHead *gResources;
 extern s32 gPacketBufferSize;
 extern u8 *gPacketBuffers[2];
 extern s32 gPacketBufferNow;
 extern s32 gPacketsBefore[2];
 extern u8 *gPacketStart;
-extern Hd *gSmallGround; /* the ground without what the demo doesn't need */
+extern ResourceHead *gSmallGround; /* the ground without what the demo doesn't need */
 extern s32 gGroundLoads;
 extern s32 gGroundsShown;
 extern s16 gGroundNumbers[];
 extern u8 gEffectCommands[];
-extern Nd *gGroundBlock;
-extern Ob *gCameraScripts[];
+extern MemBlock *gGroundBlock;
+extern ScriptName *gCameraScripts[];
 extern u8 *gBigPacketBuffer; /* all the memory that is free */
-extern Hd *gPacketBuffersBefore;
+extern ResourceHead *gPacketBuffersBefore[2];
 extern s32 gPacketBefore;
 extern s32 gPacketEndBefore;
 extern s32 gPacketStartBefore;
@@ -63,40 +63,40 @@ s32 VSync(s32);
 void *toolsAlloc(s32);
 s32 timelineIsRunning(s32);
 void flashMask0(s32, s32, s32, s32, s32);
-void cameraScriptStartRes(Ob *);
+void cameraScriptStartRes(ScriptName *);
 void timLoad(void *);
 void packetBufferUse(s32);
-void memShrink(Nh *, s32);
+void memShrink(GroundFileHead *, s32);
 s32 memLargest();
-void resourceUnuse(Nh *);
-Hd *resourceWrap(s32, u32, s32);
+void resourceUnuse(GroundFileHead *);
+ResourceHead *resourceWrap(s32, u32, s32);
 void soundPlayData(s32, s32, s32, s32);
 void modelFileToPointers(s32);
-Hd2 *modelCreate(Hd2 *, s32, s32);
-void modelFree(Hd2 *);
-s32 groundMake(Hd2 *, s32);
+TimHead *modelCreate(TimHead *, s32, s32);
+void modelFree(TimHead *);
+s32 groundMake(TimHead *, s32);
 
-static __inline__ s32 timSize(Hd2 *o);
-void groundFileShrink(Nh *a);
+static __inline__ s32 timSize(TimHead *o);
+void groundFileShrink(GroundFileHead *a);
 void resourceLoadNow(Resource *res);
-void groundFileLoadNow(Hd *file);
+void groundFileLoadNow(ResourceHead *file);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 a, EffectMsg *b) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     s32 n, m;
-    Hd2 *o;
+    TimHead *o;
     s32 cnt, n2;
-    Hd *h, *h1;
-    Ob *q;
+    ResourceHead *h, *h1;
+    ScriptName *q;
 
-    switch (a) {
+    switch (mode) {
     case EFC_BG_PRD_READ:
         fileSetDirectory(6);
-        fileLoad(gGroundNumbers[gGroundNext++ % 9] + 0x12, gPacketBuffersBefore, 0);
+        fileLoad(gGroundNumbers[gGroundNext++ % 9] + 0x12, gPacketBuffersBefore[0], 0);
         *(u8 *)&gGroundLoads = 1;
         break;
     case EFC_BG_PRD_OPEN:
@@ -107,20 +107,20 @@ s32 programMain(s32 a, EffectMsg *b) {
         filesWait(0);
         fileClose(gGroundFile);
         memFree(gGroundFile);
-        gGroundBlock = (Nd *)((u8 *)gGroundFile - 8);
+        gGroundBlock = (MemBlock *)((u8 *)gGroundFile - 8);
         gGroundBlock = gGroundBlock->next;
-        n = memSize(gPacketBuffersBefore);
-        memFree(gPacketBuffersBefore);
-        memAllocAt(n, gPacketBuffersBefore);
-        fileOpen((Resource *)gPacketBuffersBefore);
-        groundFileLoadNow(gPacketBuffersBefore);
-        groundFileShrink((Nh *)gPacketBuffersBefore);
-        fileClose((Resource *)gPacketBuffersBefore);
-        m = memSize(gPacketBuffersBefore);
+        n = memSize(gPacketBuffersBefore[0]);
+        memFree(gPacketBuffersBefore[0]);
+        memAllocAt(n, gPacketBuffersBefore[0]);
+        fileOpen((Resource *)gPacketBuffersBefore[0]);
+        groundFileLoadNow(gPacketBuffersBefore[0]);
+        groundFileShrink((GroundFileHead *)gPacketBuffersBefore[0]);
+        fileClose((Resource *)gPacketBuffersBefore[0]);
+        m = memSize(gPacketBuffersBefore[0]);
         memAllocAt(m, gGroundFile);
-        memcpy(gGroundFile, gPacketBuffersBefore, m);
-        memFree(gPacketBuffersBefore);
-        memAllocAt(n, gPacketBuffersBefore);
+        memcpy(gGroundFile, gPacketBuffersBefore[0], m);
+        memFree(gPacketBuffersBefore[0]);
+        memAllocAt(n, gPacketBuffersBefore[0]);
         fileOpen(gGroundFile);
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
@@ -128,19 +128,19 @@ s32 programMain(s32 a, EffectMsg *b) {
             modelFileToPointers((s32)resourceData((Resource *)gSmallGround));
             o = modelCreate(resourceData((Resource *)gSmallGround), 0, 1);
             h1 = resourceWrap(0x13, gSmallGround->name, groundMake(o, 0));
-            h1->owner = ((Hd *)gGroundFile)->type;
+            h1->owner = ((ResourceHead *)gGroundFile)->type;
             modelFree(o);
             memFree(gSmallGround);
         }
         fileMakeAll(gGroundFile);
         if (gGroundsShown < 5) {
-            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)gGroundFile)->type);
+            q = (ScriptName *)fileFindResource(0x16, 0, ((ResourceHead *)gGroundFile)->type);
             if (q != 0) {
                 soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
             }
             q = 0;
             cnt = 0;
-            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)gGroundFile)->type)) != 0) {
+            while ((q = (ScriptName *)fileFindNextResource((Resource *)q, 0xC, 0, ((ResourceHead *)gGroundFile)->type)) != 0) {
                 if (q->letter == 0x69) {
                     gCameraScripts[cnt] = q;
                     cnt++;
@@ -153,17 +153,17 @@ s32 programMain(s32 a, EffectMsg *b) {
         if (gGroundsShown++ < 5) {
             timelineStartByName(0x6179696D);
         }
-        h = (Hd *)((((gGroundBlock->prev & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        h = (ResourceHead *)((((gGroundBlock->prev & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n2 = memSize(h);
         if ((u32)n2 >= 0x11) {
-            h = (Hd *)memAllocAt(n2, h);
+            h = (ResourceHead *)memAllocAt(n2, h);
             memClear(h, 0xC);
             resourceInit((Resource *)h);
             h->name = 0x6C6C6966;
             h->type = 7;
             h->pointer = 1;
             resourceAdd((Resource *)h, 0);
-            h->owner = ((Hd *)gGroundFile)->type;
+            h->owner = ((ResourceHead *)gGroundFile)->type;
         }
         break;
     case 0:
@@ -174,37 +174,35 @@ s32 programMain(s32 a, EffectMsg *b) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, b);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(a, b);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* The size of a TIM picture, with its palette if it has one. */
-static __inline__ s32 timSize(Hd2 *o) { if (o->flags & 8) { return ((Hd2 *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
+static __inline__ s32 timSize(TimHead *o) { if (o->flags & 8) { return ((TimHead *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
 
 /* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
-void groundFileShrink(Nh *a) {
-    Nh *l = 0;
-    Nh *r = 0;
-    Nh *p, *q, *t;
-    Hd2 *o;
+void groundFileShrink(GroundFileHead *a) {
+    GroundFileHead *l = 0;
+    GroundFileHead *r = 0;
+    GroundFileHead *p, *q;
+    TimHead *o;
     u8 k2;
     s32 i, n, sz, len;
-    Nh *e;
-    Hd2 *o2;
     s32 *op;
 
     DrawSync(0);
     n = a->u.a.n;
     op = &a->o[n - 1];
     for (i = n; i != 0; i--) {
-        p = (Nh *)(*op-- + (s32)a);
+        p = (GroundFileHead *)(*op-- + (s32)a);
         if (p->u.a.k == 0x12) {
-            r = (Nh *)(gSmallGround = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
+            r = (GroundFileHead *)(gSmallGround = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
             memcpy(r, p, p->u.a.sz * 4 + 0xC);
         }
         if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
@@ -266,16 +264,16 @@ s32 gGroundsShown RODATA = 0;
 s16 gGroundNumbers[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 0};
 
 /* Load the pictures and sounds of the file at once. */
-void groundFileLoadNow(Hd *file) {
-    u8 *res;
+void groundFileLoadNow(ResourceHead *file) {
+    Resource *res;
 
-    res = (u8 *)gResources;
+    res = (Resource *)gResources;
     if (res != NULL) {
         do {
-            if ((((u32) *(u32 *)(res + 8) >> 8) & 0x3F) == (*(s32 *)((u8 *)file + 8) & 0x3F)) {
-                resourceLoadNow((Resource *)res);
+            if (((res->flags >> 8) & 0x3F) == file->type) {
+                resourceLoadNow(res);
             }
-            res = *(u8 **)res;
+            res = res->next;
         } while (res != NULL);
     }
 }
@@ -304,8 +302,8 @@ void programStart(void) {
     *(volatile s32 *)&gPacketBufferSize = n;
     gPacketBefore = (s32)gPacket;
     gPacketEndBefore = (s32)gPacketEnd;
-    ((s32 *)&gPacketBuffersBefore)[0] = (s32)gPacketBuffers[0];
-    ((s32 *)&gPacketBuffersBefore)[1] = (s32)gPacketBuffers[1];
+    gPacketBuffersBefore[0] = (ResourceHead *)gPacketBuffers[0];
+    gPacketBuffersBefore[1] = (ResourceHead *)gPacketBuffers[1];
     gPacketsKept[0] = gPacketsBefore[0];
     gPacketsKept[1] = gPacketsBefore[1];
     gPacketStartBefore = (s32)gPacketStart;
@@ -340,8 +338,8 @@ void programEnd(void) {
     memFree(gBigPacketBuffer);
     gPacket = (u8 *)gPacketBefore;
     gPacketEnd = (u8 *)gPacketEndBefore;
-    gPacketBuffers[0] = ((u8 * *)&gPacketBuffersBefore)[0];
-    gPacketBuffers[1] = ((u8 * *)&gPacketBuffersBefore)[1];
+    gPacketBuffers[0] = (u8 *)gPacketBuffersBefore[0];
+    gPacketBuffers[1] = (u8 *)gPacketBuffersBefore[1];
     gPacketsBefore[0] = gPacketsKept[0];
     gPacketsBefore[1] = gPacketsKept[1];
     gPacketStart = (u8 *)gPacketStartBefore;

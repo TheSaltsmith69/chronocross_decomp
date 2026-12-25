@@ -2,19 +2,19 @@
 
 typedef struct {
     u16 code, x, y, z;
-} Q;
+} PlaceCommand;
 typedef struct {
     u32 a : 26;
     u32 f : 1;
-} U6000;
+} FlagWord;
 typedef struct {
     u16 x, y, z, w;
-} H6000;
+} Turn;
 typedef struct {
     u8 pad0[0x8];
     s32 pad8;
     u8 who;               /* 0x0C */
-} Oi;
+} LinkedResource;
 
 extern s32 gFramesNow;
 extern s16 gTurn;
@@ -66,7 +66,7 @@ void programStart(void) {
 /* Turn vector 8 of the model by angle gTurn. */
 void genTurnDirection(Resource *res) {
     SVECTOR a, b;
-    Q *q = particleFindCommand(((ParticleGen *)resourceData(res))->script, 8);
+    PlaceCommand *q = particleFindCommand(((ParticleGen *)resourceData(res))->script, 8);
 
     a.vx = q->x;
     a.vy = q->y;
@@ -81,8 +81,8 @@ void genTurnDirection(Resource *res) {
 
 /* If the particles have a turn of their own (command 0x19), turn it around too for a caster on the other side. */
 void genTurnRotation(Resource *gen) {
-    H6000 v;
-    U6000 u;
+    Turn v;
+    FlagWord u;
     u8 *d;
     u8 *s = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)resourceData(gen))->script, 6) + 2);
     d = (u8 *)&u;
@@ -129,7 +129,7 @@ void gensPrepare(void) {
     }
     res = 0;
     while ((res = fileFindNextResource(res, 0xC, 0, gEffectFile->flags & 0x3F)) != 0) {
-        ((Oi *)resourceData(res))->who = 0xC;
+        ((LinkedResource *)resourceData(res))->who = 0xC;
     }
     res = resourceFind(0xA, 0x74656774);
     if (gTurn != 0) {

@@ -11,22 +11,22 @@ typedef struct {
     u16 time, duration, travel, range;
     BattleChar *target;   /* 0x08 */
     s32 yofs, rate, odds;   /* 0x0C */
-} S6244;
+} Dissolve;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
-} T3;
+} FaceT3;
 typedef struct {
     u32 c;
     s16 i0, i1, i2, i3;
-} T4;
+} FaceF4;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     s16 i0, i1, i2, i3;
-} T5;
+} FaceT4;
 typedef struct {
     u32 w[10];
-} G3;
+} WordsGT3;
 
 extern s32 gDepthShift;
 extern s32 gMostVerts;
@@ -36,47 +36,47 @@ extern u8 gEffectCommands[];
 VECTOR *particleMakeAll(s32);
 
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
-void dissolveTask(S6244 *a0);
+void screenNegativeTask(s16 *task);
+void dissolveTask(Dissolve *task);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odds);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *b;
     Actor *k;
-    S6244 *t;
+    Dissolve *t;
 
     switch (mode) {
     case 0x59:
         {
-        BattleChar *ac = lookupTarget(a->h[5]);
+        BattleChar *ac = lookupTarget(msg->h[5]);
 
         if (ac != 0) {
             k = ac->actor;
-            k->loop = a->u[6];
-            k->scriptSpeed = a->u[7] + 0x40;
-            actorStartMotion(ac->actor, a->h[4], 0x20);
+            k->loop = msg->u[6];
+            k->scriptSpeed = msg->u[7] + 0x40;
+            actorStartMotion(ac->actor, msg->h[4], 0x20);
         }
         }
         break;
     case EFC_NEGAPOSI:
-        screenNegative(mode, a);
+        screenNegative(mode, msg);
         break;
     case EFC_TARGET_DISAPPER:
         b = lookupTarget(0);
         t = taskAllocMust(0x18, dissolveTask);
         t->time = 0;
-        t->duration = a->u[2];
+        t->duration = msg->u[2];
         t->target = b;
-        t->travel = a->u[4];
-        t->range = a->u[5];
-        t->yofs = a->h[6];
-        t->rate = a->b[14];
-        t->odds = a->b[15];
+        t->travel = msg->u[4];
+        t->range = msg->u[5];
+        t->yofs = msg->h[6];
+        t->rate = msg->b[14];
+        t->odds = msg->b[15];
         break;
     case 0:
         programStart();
@@ -86,10 +86,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -102,7 +102,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -113,9 +113,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -186,18 +186,18 @@ void screenNegativeTask(s16 *a0) {
 }
 
 /* Dissolve a model over time. */
-void dissolveTask(S6244 *a0) {
-    Actor *actor = a0->target->actor;
+void dissolveTask(Dissolve *task) {
+    Actor *actor = task->target->actor;
     s32 s;
-    a0->time += gFrames;
-    if ((s16)a0->duration < (s16)a0->time) {
-        taskFree(a0);
+    task->time += gFrames;
+    if ((s16)task->duration < (s16)task->time) {
+        taskFree(task);
     } else {
-        s = (s16)a0->travel * (s16)a0->time / (s16)a0->duration;
+        s = (s16)task->travel * (s16)task->time / (s16)task->duration;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
-        dissolveDraw(actor, s + (s16)a0->range, (s16)a0->range, a0->yofs, a0->rate, a0->odds);
+        dissolveDraw(actor, s + (s16)task->range, (s16)task->range, task->yofs, task->rate, task->odds);
     }
 }
 
@@ -267,9 +267,9 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
     POLY_GT4 *pk, *pk2;
     s32 l;
     POLY_F4 *pf;
-    T3 *q3;
-    T4 *q4;
-    T5 *q5;
+    FaceT3 *q3;
+    FaceF4 *q4;
+    FaceT4 *q5;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
     actor->flags |= 1;
@@ -303,7 +303,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 switch (*p & 0xFF) {
                 case 0x24: /* textured triangles */
                     p++;
-                    q3 = (T3 *)*p++;
+                    q3 = (FaceT3 *)*p++;
                     while (--n != -1) {
                         pk = (void *)gPacket;
                         gPacket += 0x28;
@@ -420,7 +420,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                     SetSemiTrans(pk, 1);
                                     pk2 = (void *)gPacket;
                                     gPacket += 0x34;
-                                    *(G3 *)pk2 = *(G3 *)pk;
+                                    *(WordsGT3 *)pk2 = *(WordsGT3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
@@ -452,7 +452,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                     break;
                 case 0x20: /* flat triangles */
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         pf = (void *)gPacket;
                         gPacket += 0x14;
@@ -506,7 +506,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 case 0x28: /* flat quads */
                     n -= 2;
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
                             v0 = &gVertBuffer[q4->i0 / 8];
@@ -576,7 +576,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 case 0x2C: /* textured quads */
                     n -= 2;
                     p++;
-                    q5 = (T5 *)*p++;
+                    q5 = (FaceT4 *)*p++;
                     while (--n != -1) {
                         if (q5->i0 >= 0) {
                             v0 = &gVertBuffer[(q5->i0 >> 1) / 8];

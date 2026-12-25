@@ -4,12 +4,12 @@
 
 extern u8 gNotTakenOver[];           /* items that are not taken over */
 
-/* The item in place a0 of the old list, or -1. */
-s32 newGamePlusItem(s32 a0) {
-    s32 v = gOldSave->items[a0];
+/* The item in this place of the old list, or -1. */
+s32 newGamePlusItem(s32 place) {
+    s32 v = gOldSave->items[place];
     s32 i;
 
-    if (gOldSave->itemCounts[a0] == 0) {
+    if (gOldSave->itemCounts[place] == 0) {
         return -1;
     }
     for (i = 0; i < 11; i++) {
@@ -21,10 +21,10 @@ s32 newGamePlusItem(s32 a0) {
 }
 
 /* The same for the second list. */
-s32 newGamePlusElement(s32 a0) {
-    s32 v = gOldSave->elements[a0];
+s32 newGamePlusElement(s32 place) {
+    s32 v = gOldSave->elements[place];
 
-    if (gOldSave->elementCounts[a0] == 0) {
+    if (gOldSave->elementCounts[place] == 0) {
         return -1;
     }
     if (v >= 0x7E) {

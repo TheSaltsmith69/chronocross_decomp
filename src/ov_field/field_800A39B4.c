@@ -2562,21 +2562,21 @@ void placeSoundVolume(s32 id, s32 target, s32 n) {
 }
 
 /* Add a sound that comes from an object, or from a place if object is -1. At most 8. */
-void placeSoundAdd(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
+void placeSoundAdd(s32 object, s32 sound, s32 x, s32 z, s32 y, s32 volume, s32 once) {
     s32 i;
 
     if (gSoundSourceCount < 8) {
-        if (a0 != -1) {
+        if (object != -1) {
             for (i = 0; i < gSoundSourceCount; i++) {
-                if (gSoundSources[i].object == a0) {
-                    gSoundSources[i].object = a0;
-                    gSoundSources[i].sound = a1;
+                if (gSoundSources[i].object == object) {
+                    gSoundSources[i].object = object;
+                    gSoundSources[i].sound = sound;
                     gSoundSources[i].distance = 0x7FFF;
-                    gSoundSources[i].x = a2;
-                    gSoundSources[i].y = a4;
-                    gSoundSources[i].z = a3;
-                    gSoundSources[i].volume = a5;
-                    gSoundSources[i].once = a6;
+                    gSoundSources[i].x = x;
+                    gSoundSources[i].y = y;
+                    gSoundSources[i].z = z;
+                    gSoundSources[i].volume = volume;
+                    gSoundSources[i].once = once;
                     gSoundSources[i].started = 0;
                     gSoundSources[i].fading = 0;
                     soundStop(0, 1 << gSoundSources[i].voice);
@@ -2585,14 +2585,14 @@ void placeSoundAdd(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
             }
         }
         gSoundSources[gSoundSourceCount].voice = gSoundSourceCount + 0x10;
-        gSoundSources[gSoundSourceCount].object = a0;
-        gSoundSources[gSoundSourceCount].sound = a1;
+        gSoundSources[gSoundSourceCount].object = object;
+        gSoundSources[gSoundSourceCount].sound = sound;
         gSoundSources[gSoundSourceCount].distance = 0x7FFF;
-        gSoundSources[gSoundSourceCount].x = a2;
-        gSoundSources[gSoundSourceCount].y = a4;
-        gSoundSources[gSoundSourceCount].z = a3;
-        gSoundSources[gSoundSourceCount].volume = a5;
-        gSoundSources[gSoundSourceCount].once = a6;
+        gSoundSources[gSoundSourceCount].x = x;
+        gSoundSources[gSoundSourceCount].y = y;
+        gSoundSources[gSoundSourceCount].z = z;
+        gSoundSources[gSoundSourceCount].volume = volume;
+        gSoundSources[gSoundSourceCount].once = once;
         gSoundSources[gSoundSourceCount].started = 0;
         gSoundSources[gSoundSourceCount].fading = 0;
         soundStop(0, 1 << gSoundSources[gSoundSourceCount].voice);
@@ -2833,13 +2833,13 @@ void drawOffsetSet(void) {
 }
 
 /* Per frame: let the picture follow the leader (1/12 of the way each time) or what the script wants, within the borders of the area, and shake it. */
-void scrollStep(s32 a0) {
+void scrollStep(s32 force) {
     s32 x, y, px, py, i;
 
     if (gDevScrolls == 0) {
         if (gField.followed == 0xFF) {
             if (!gField.bits.bit.scriptScrolls) {
-                if (!gField.bits.bit.leaderHeld || a0 == 1) {
+                if (!gField.bits.bit.leaderHeld || force == 1) {
                     gLeaderDepth = objectToScreen(gField.leader, &x, &y, gField.followDy);
                     py = 0x78 - y;
                     px = 0xA0 - x;
@@ -3108,11 +3108,11 @@ void screenFadesDraw(void) {
             SetDrawMode(&gField.fades[i].mode[gBufferIndex], 0, 0, GetTPage(0, gField.fades[i].abr, 0, 0), &gFadeWindows[gBufferIndex][i]);
             setRGB0(&gField.fades[i].tile[gBufferIndex], gField.fades[i].color[0].w >> 16, gField.fades[i].color[1].w >> 16, gField.fades[i].color[2].w >> 16);
             if (i == 0) {
-                addPrim((u8 *)gDrawBuffer + 0x4070, &gField.fades[0].tile[gBufferIndex]);
-                addPrim((u8 *)gDrawBuffer + 0x4070, &gField.fades[0].mode[gBufferIndex]);
+                addPrim(gDrawBuffer->ot2, &gField.fades[0].tile[gBufferIndex]);
+                addPrim(gDrawBuffer->ot2, &gField.fades[0].mode[gBufferIndex]);
             } else {
-                addPrim((u8 *)gDrawBuffer + 0x70, &gField.fades[1].tile[gBufferIndex]);
-                addPrim((u8 *)gDrawBuffer + 0x70, &gField.fades[1].mode[gBufferIndex]);
+                addPrim(gDrawBuffer->ot, &gField.fades[1].tile[gBufferIndex]);
+                addPrim(gDrawBuffer->ot, &gField.fades[1].mode[gBufferIndex]);
             }
         }
     }
@@ -3356,18 +3356,18 @@ void bgStpOff(void) {
 }
 
 /* Change the waves over n frames: height across and down, how close, how fast. */
-void wavesChange(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 n) {
+void wavesChange(s32 w0, s32 w1, s32 w2, s32 w3, s32 w4, s32 w5, s32 n) {
     s32 t0, t1, t2, t3, t4, t5;
 
     if (n == 0) {
         n = 1;
     }
-    t0 = ((a0 << 16) - gField.wave[0]) / n;
-    t1 = ((a1 << 16) - gField.wave[1]) / n;
-    t2 = ((a2 << 16) - gField.wave[2]) / n;
-    t3 = ((a3 << 16) - gField.wave[3]) / n;
-    t4 = ((a4 << 16) - gField.wave[4]) / n;
-    t5 = ((a5 << 16) - gField.wave[5]) / n;
+    t0 = ((w0 << 16) - gField.wave[0]) / n;
+    t1 = ((w1 << 16) - gField.wave[1]) / n;
+    t2 = ((w2 << 16) - gField.wave[2]) / n;
+    t3 = ((w3 << 16) - gField.wave[3]) / n;
+    t4 = ((w4 << 16) - gField.wave[4]) / n;
+    t5 = ((w5 << 16) - gField.wave[5]) / n;
     gField.waveFrames = n;
     gField.waveStep[0] = t0;
     gField.waveStep[1] = t1;
@@ -8247,14 +8247,14 @@ void objectFlyToObject(s32 length) {
         (gScriptObject->goals + gScriptObject->slot)->vx = dx;
         (gScriptObject->goals + gScriptObject->slot)->vy = dy;
         (gScriptObject->goals + gScriptObject->slot)->vz = dz;
-        dx -= ((s16 *)&gScriptObject->x.w)[1];
-        dz -= ((s16 *)&gScriptObject->z.w)[1];
+        dx -= gScriptObject->x.h.hi;
+        dz -= gScriptObject->z.h.hi;
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
             gScriptObject->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
         gScriptObject->motion = gScriptObject->walkMotion;
         gScriptObject->state2.w |= 0x100;
-        d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+        d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
         if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
             gScriptObject->motion = gScriptObject->standMotion;
             gScriptObject->state2.w |= 0x100;
@@ -8263,9 +8263,9 @@ void objectFlyToObject(s32 length) {
             }
             gScriptObject->pc += 3;
         } else {
-            v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-            v.vy = gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1];
-            v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+            v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+            v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
+            v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
             VectorNormal(&v, &o);
             gScriptObject->x.w += o.vx * speed;
             gScriptObject->y.w += o.vy * speed;
@@ -8307,16 +8307,16 @@ void objectFlyTo(s32 length) {
         z = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x40);
         y = scriptArgFlag(6, gScriptCode[gScriptObject->pc + 8], 0x20);
         if (gScriptCode[gScriptObject->pc + 1] == 2) {
-            x += ((s16 *)&gScriptObject->x.w)[1];
-            y += ((s16 *)&gScriptObject->y.w)[1];
-            z += ((s16 *)&gScriptObject->z.w)[1];
+            x += gScriptObject->x.h.hi;
+            y += gScriptObject->y.h.hi;
+            z += gScriptObject->z.h.hi;
         }
         (gScriptObject->goals + gScriptObject->slot)->vx = x;
         (gScriptObject->goals + gScriptObject->slot)->vy = y;
         (gScriptObject->goals + gScriptObject->slot)->vz = z;
         gScriptObject->pc += length;
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
-            gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
+            gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
         }
         gScriptObject->goalAngles[gScriptObject->slot] = gScriptObject->angle;
         return;
@@ -8324,7 +8324,7 @@ void objectFlyTo(s32 length) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+    d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
     if (!(speed < d)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->y.w = gScriptObject->goals[gScriptObject->slot].vy << 16;
@@ -8336,9 +8336,9 @@ void objectFlyTo(s32 length) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
     } else {
-        v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-        v.vy = gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1];
-        v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+        v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+        v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
+        v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
         VectorNormal(&v, &o);
         gScriptObject->x.w += o.vx * speed;
         gScriptObject->y.w += o.vy * speed;
@@ -10014,7 +10014,7 @@ void evJumpToFloor(void) {
     case 2:
         x = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 8], 0x80);
         z = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x40);
-        n = floorHeight(x, z, scriptArg(9)) - ((s16 *)&gScriptObject->y.w)[1];
+        n = floorHeight(x, z, scriptArg(9)) - gScriptObject->y.h.hi;
         z = -scriptArgFlag(6, gScriptCode[gScriptObject->pc + 8], 0x20);
         x = SquareRoot0(z);
         g = z - n;
@@ -10033,7 +10033,7 @@ void evJumpToFloor(void) {
             gScriptObject->z.w += gScriptObject->jumpZ;
             gScriptObject->y.w += gScriptObject->fall;
             gScriptObject->fall += 0x20000;
-            gScriptObject->shadowY = floorHeightAbove(((s16 *)&gScriptObject->x.w)[1], ((s16 *)&gScriptObject->z.w)[1], ((s16 *)&gScriptObject->y.w)[1], &gScriptObject->normal);
+            gScriptObject->shadowY = floorHeightAbove(gScriptObject->x.h.hi, gScriptObject->z.h.hi, gScriptObject->y.h.hi, &gScriptObject->normal);
             if (gScriptObject->fall > 0 && gScriptObject->motion != gScriptObject->fallMotion) {
                 gScriptObject->motion = gScriptObject->fallMotion;
                 gScriptObject->state2.w |= 0x100;
@@ -10041,7 +10041,7 @@ void evJumpToFloor(void) {
         } else {
             gScriptObject->x.w = scriptArgFlag(-9, gScriptCode[gScriptObject->pc - 3], 0x80) << 16;
             gScriptObject->z.w = scriptArgFlag(-7, gScriptCode[gScriptObject->pc - 3], 0x40) << 16;
-            gScriptObject->y.w = floorHeight(((s16 *)&gScriptObject->x.w)[1], ((s16 *)&gScriptObject->z.w)[1], scriptArg(-2)) << 16;
+            gScriptObject->y.w = floorHeight(gScriptObject->x.h.hi, gScriptObject->z.h.hi, scriptArg(-2)) << 16;
             gScriptObject->pc += 2;
         }
         gScriptObject->jumpFrame++;
@@ -10073,7 +10073,7 @@ void evJumpTo(void) {
         gScriptObject->jumpX = ((x << 16) - gScriptObject->x.w) / (n + 1);
         gScriptObject->jumpZ = ((z << 16) - gScriptObject->z.w) / (n + 1);
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
-            gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
+            gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
         }
         gScriptObject->pc += 0xB;
         break;
@@ -10138,14 +10138,14 @@ void evWalkAngle(void) {
     speed = objectGetSpeed(gScriptObject);
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         angle = scriptArg(2);
-        x = (((rcos(angle) * speed) / 16) * gScriptObject->scripts[gScriptObject->slot].left * 2) / 0x1000 + ((s16 *)&gScriptObject->x.w)[1];
-        z = -(((rsin(angle) * speed) / 16) * gScriptObject->scripts[gScriptObject->slot].left * 2) / 0x1000 + ((s16 *)&gScriptObject->z.w)[1];
+        x = (((rcos(angle) * speed) / 16) * gScriptObject->scripts[gScriptObject->slot].left * 2) / 0x1000 + gScriptObject->x.h.hi;
+        z = -(((rsin(angle) * speed) / 16) * gScriptObject->scripts[gScriptObject->slot].left * 2) / 0x1000 + gScriptObject->z.h.hi;
         (gScriptObject->goals + gScriptObject->slot)->vx = x;
         (gScriptObject->goals + gScriptObject->slot)->vy = 0;
         (gScriptObject->goals + gScriptObject->slot)->vz = z;
         gScriptObject->pc += 6;
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
-            gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
+            gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
         }
         gScriptObject->goalAngles[gScriptObject->slot] = gScriptObject->angle;
         return;
@@ -10153,15 +10153,15 @@ void evWalkAngle(void) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+    d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->motion = gScriptObject->standMotion;
         gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
     } else {
         if (gScriptObject->state.bit.steers) {
-            x = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-            z = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+            x = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+            z = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
             r = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(z, x) & 0xFFF, gScriptObject->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
@@ -10170,9 +10170,9 @@ void evWalkAngle(void) {
             gScriptObject->move.vx += rcos(k) * speed;
             gScriptObject->move.vz -= rsin(k) * speed;
         } else {
-            v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
+            v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
             v.vy = 0;
-            v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+            v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
             VectorNormal(&v, &o);
             gScriptObject->move.vx = o.vx * speed;
             gScriptObject->move.vz = o.vz * speed;
@@ -10200,9 +10200,9 @@ void evFlyAngle(void) {
     gScriptObject->flags |= 0x40;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         angle = scriptArg(2);
-        x = (((rcos(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + ((s16 *)&gScriptObject->x.w)[1];
-        z = -(((rsin(angle) * speed) / 16) * m) / 0x1000 + ((s16 *)&gScriptObject->z.w)[1];
-        y = (((rsin(scriptArg(4)) * speed) / 16) * (n << 13)) / 0x1000 + ((s16 *)&gScriptObject->y.w)[1];
+        x = (((rcos(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + gScriptObject->x.h.hi;
+        z = -(((rsin(angle) * speed) / 16) * m) / 0x1000 + gScriptObject->z.h.hi;
+        y = (((rsin(scriptArg(4)) * speed) / 16) * (n << 13)) / 0x1000 + gScriptObject->y.h.hi;
         (gScriptObject->goals + gScriptObject->slot)->vx = x;
         (gScriptObject->goals + gScriptObject->slot)->vy = y;
         (gScriptObject->goals + gScriptObject->slot)->vz = z;
@@ -10210,7 +10210,7 @@ void evFlyAngle(void) {
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
             do { /* FAKE: only steer register allocation */
                 do {
-                    gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
+                    gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
                 } while (0);
             } while (0);
         }
@@ -10220,7 +10220,7 @@ void evFlyAngle(void) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+    d = length3(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->motion = gScriptObject->standMotion;
         gScriptObject->state2.w |= 0x100;
@@ -10229,9 +10229,9 @@ void evFlyAngle(void) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
     } else {
-        v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-        v.vy = gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1];
-        v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+        v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+        v.vy = gScriptObject->goals[gScriptObject->slot].vy - gScriptObject->y.h.hi;
+        v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
         VectorNormal(&v, &o);
         gScriptObject->x.w += o.vx * speed;
         gScriptObject->y.w += o.vy * speed;
@@ -10260,15 +10260,15 @@ void objectWalkTo(s32 length) {
         x = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 6], 0x80);
         z = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 6], 0x40);
         if (gScriptCode[gScriptObject->pc + 1] == 2) {
-            x += ((s16 *)&gScriptObject->x.w)[1];
-            z += ((s16 *)&gScriptObject->z.w)[1];
+            x += gScriptObject->x.h.hi;
+            z += gScriptObject->z.h.hi;
         }
         (gScriptObject->goals + gScriptObject->slot)->vx = x;
         (gScriptObject->goals + gScriptObject->slot)->vy = 0;
         (gScriptObject->goals + gScriptObject->slot)->vz = z;
         gScriptObject->pc += length;
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
-            gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
+            gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
         }
         gScriptObject->goalAngles[gScriptObject->slot] = gScriptObject->angle;
         gScriptObject->ways[gScriptObject->slot] = gScriptObject->lookAngle + 0x400;
@@ -10277,7 +10277,7 @@ void objectWalkTo(s32 length) {
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
     gScriptObject->state2.w |= 0x100;
-    d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+    d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->z.w = gScriptObject->goals[gScriptObject->slot].vz << 16;
@@ -10287,8 +10287,8 @@ void objectWalkTo(s32 length) {
         gScriptObject->pc += 2;
     } else {
         if (gScriptObject->state.bit.steers) {
-            x = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-            z = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+            x = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+            z = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
             r = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(z, x) & 0xFFF, gScriptObject->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
@@ -10297,9 +10297,9 @@ void objectWalkTo(s32 length) {
             gScriptObject->move.vx += rcos(k) * speed;
             gScriptObject->move.vz -= rsin(k) * speed;
         } else {
-            v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
+            v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
             v.vy = 0;
-            v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+            v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
             VectorNormal(&v, &o);
             gScriptObject->move.vx = o.vx * speed;
             gScriptObject->move.vz = o.vz * speed;
@@ -10333,20 +10333,20 @@ void objectWalkToObject(s32 length) {
         (gScriptObject->goals + gScriptObject->slot)->vx = dx;
         (gScriptObject->goals + gScriptObject->slot)->vy = 0;
         (gScriptObject->goals + gScriptObject->slot)->vz = dz;
-        dx -= ((s16 *)&gScriptObject->x.w)[1];
-        dz -= ((s16 *)&gScriptObject->z.w)[1];
+        dx -= gScriptObject->x.h.hi;
+        dz -= gScriptObject->z.h.hi;
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
             gScriptObject->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
-        d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
+        d = length2(gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi, gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi) << 4;
         if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
             gScriptObject->motion = gScriptObject->standMotion;
             gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 3;
         } else {
             if (gScriptObject->state.bit.steers) {
-                dx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
-                t = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+                dx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
+                t = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
                 dz = t;
                 t = gScriptObject->ways[gScriptObject->slot] = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(dz, dx) & 0xFFF, gScriptObject->steer);
                 gScriptObject->lookAngle = t;
@@ -10354,9 +10354,9 @@ void objectWalkToObject(s32 length) {
                 gScriptObject->move.vx += rcos(angle) * speed;
                 gScriptObject->move.vz -= rsin(angle) * speed;
             } else {
-                v.vx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
+                v.vx = gScriptObject->goals[gScriptObject->slot].vx - gScriptObject->x.h.hi;
                 v.vy = 0;
-                v.vz = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
+                v.vz = gScriptObject->goals[gScriptObject->slot].vz - gScriptObject->z.h.hi;
                 VectorNormal(&v, &o);
                 gScriptObject->move.vx = o.vx * speed;
                 gScriptObject->move.vz = o.vz * speed;
@@ -17562,7 +17562,7 @@ s32 filmReadStart(void) {
 }
 
 /* Start a movie from the disc, or from the PC of a developer. */
-void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mode, u16 h26, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume) {
+void filmStart(s32 file, s32 first, u16 soundOffset, u16 last, s32 unused1, u16 kind, s32 mode, u16 unused2, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume) {
     u8 param[8];
     s16 v;
 
@@ -17578,7 +17578,7 @@ void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mod
     gFilmFrames = 0;
     gFilmLines = 0;
     gFilmSectors = 0;
-    gFilmSoundOffset = w1C;
+    gFilmSoundOffset = soundOffset;
     gFilmLast = last;
     gFilmPicturesRead = first;
     filmSetPlaces(mode, x0, y0, x1, y1);
@@ -18126,27 +18126,28 @@ s32 lineListNextShop(u8 *unused) {
 }
 
 /* Copy a TIM to the VRAM. x and y, and clutX and clutY: another place than the one in the file, if they are not 0. */
-void timToVram(void *tim, s32 clutX, s32 clutY, s32 x, s32 y) {
+void timToVram(void *file, s32 clutX, s32 clutY, s32 x, s32 y) {
     RECT r;
-    s32 *p = (s32 *)tim + 2;
+    Tim *tim = file;
+    TimBlock *block = &tim->first;
 
-    if (((s32 *)tim)[1] & 8) {
-        p = (s32 *)((u8 *)p + ((s32 *)tim)[2]);
-        r = *(RECT *)((s32 *)tim + 3);
+    if (tim->flags & 8) {
+        block = (TimBlock *)((u8 *)block + block->size);
+        r = tim->first.place;
         if (clutX | clutY) {
             r.x = clutX;
             r.y = clutY;
         }
-        LoadImage(&r, (s32 *)tim + 5);
+        LoadImage(&r, tim->first.data);
         DrawSync(0);
     }
-    clutX = (s32)p; /* FAKE: only steers register allocation */
-    r = *(RECT *)((s32 *)clutX + 1);
+    clutX = (s32)block; /* FAKE: decides registers */
+    r = ((TimBlock *)clutX)->place;
     if (x | y) {
         r.x = x;
         r.y = y;
     }
-    LoadImage(&r, (s32 *)clutX + 3);
+    LoadImage(&r, ((TimBlock *)clutX)->data);
     DrawSync(0);
 }
 

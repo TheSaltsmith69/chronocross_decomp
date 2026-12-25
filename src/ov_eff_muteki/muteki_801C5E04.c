@@ -10,30 +10,30 @@ typedef struct {
     s16 x, y;
     u16 speedX, speedY;
     s32 time, duration, color;    /* 0x08 */
-} S5EB4;
+} LensGlare;
 typedef struct {
     s16 pad0;
     u16 count;
-} Ev;
+} GlareModel;
 typedef struct {
     u8 t0, t1, t2, len, r0, g0, b0, code;
     s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
+} PolyF4;
 typedef struct {
     u8 t0, t1, t2, len;
     u32 code;
-} Dm;
+} DrawModePacket;
 
 extern u8 gEffectCommands[];
 extern BattleChar *gWho; /* the character being worked on */
 
-void lensGlareTask(S5EB4 *a0);
+void lensGlareTask(LensGlare *glare);
 void commandFlare(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 static __inline__ void *packetAlloc(s32 n);
-void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
+void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FLARE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_FLARE return `ret` unset (the original returns $s1). */
@@ -62,35 +62,35 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* A lens reflection ("renz") that moves across the screen. */
-void lensGlareTask(S5EB4 *a0) {
+void lensGlareTask(LensGlare *glare) {
     Resource *res;
-    a0->time += gFrames;
+    glare->time += gFrames;
     res = resourceFind(0x15, 0x7A6E6572);
     if (res != 0) {
-        lensGlareDraw(resourceData(res), a0->x, a0->y, gOt, a0->color);
+        lensGlareDraw(resourceData(res), glare->x, glare->y, gOt, glare->color);
     }
-    a0->x += a0->speedX * (u16)gFrames;
-    a0->y += a0->speedY * (u16)gFrames;
-    if (a0->duration < a0->time) {
-        taskFree(a0);
+    glare->x += glare->speedX * (u16)gFrames;
+    glare->y += glare->speedY * (u16)gFrames;
+    if (glare->duration < glare->time) {
+        taskFree(glare);
     }
 }
 
 /* Command FLARE: start the flare of light on the lens. */
 void commandFlare(EffectMsg *msg) {
-    u8 *glare;
+    LensGlare *glare;
 
     glare = taskAlloc(0x14, lensGlareTask);
     if (glare != NULL) {
-        *(s32 *)(glare + 8) = 0;
-        *(u16 *)glare = (u16) msg->u[4];
-        *(u16 *)(glare + 2) = (u16) msg->u[5];
-        *(u16 *)(glare + 4) = (u16) msg->u[6];
-        *(u16 *)(glare + 6) = (u16) msg->u[7];
-        *(glare + 0x10) = (u8) msg->b[16];
-        *(glare + 0x11) = (u8) msg->b[18];
-        *(glare + 0x12) = (u8) msg->b[20];
-        *(s32 *)(glare + 0xC) = (s32) msg->h[2];
+        glare->time = 0;
+        glare->x = msg->u[4];
+        glare->y = msg->u[5];
+        glare->speedX = msg->u[6];
+        glare->speedY = msg->u[7];
+        ((CVECTOR *)&glare->color)->r = msg->b[16];
+        ((CVECTOR *)&glare->color)->g = msg->b[18];
+        ((CVECTOR *)&glare->color)->b = msg->b[20];
+        glare->duration = msg->h[2];
     }
 }
 
@@ -127,7 +127,7 @@ static __inline__ void *packetAlloc(s32 n) {
 
 /* Draw the reflections in a line through the middle of the screen, and brighten the screen the more the closer the
  * light is to the middle. */
-void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
+void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c) {
     s32 n = e->count;
     s32 dx, dy, sx, sy, i;
 
@@ -148,13 +148,13 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
         c &= 0xFFFFFF;
         if (c != 0) {
             s32 r, g, b, z;
-            F4 *p;
-            Dm *q;
-            F4 *m0;
+            PolyF4 *p;
+            DrawModePacket *q;
+            PolyF4 *m0;
             s32 m;
 
             z = 0x25400;
-            m0 = (F4 *)gPacket;
+            m0 = (PolyF4 *)gPacket;
             p = m0;
             gPacket = (u8 *)m0 + 24;
             b = c >> 16;
@@ -188,7 +188,7 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
             p->y3 = 0xE0;
             SetSemiTrans(p, 1);
             AddPrim(ot, p);
-            q = packetAlloc(sizeof(Dm));
+            q = packetAlloc(sizeof(DrawModePacket));
             q->len = 1;
             q->code = 0xE1000220;
             AddPrim(ot, q);

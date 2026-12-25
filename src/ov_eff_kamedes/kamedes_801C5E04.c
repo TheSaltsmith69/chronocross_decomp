@@ -9,37 +9,37 @@ enum {
 typedef struct {
     u16 time, duration;
     BattleChar *target;
-} Tk;
+} SoulFade;
 typedef struct {
     s16 time, duration;
     BattleChar *target;
-} Tk2;
+} SoulRise;
 
 extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
-void soulRiseTask(Tk2 *t);
-void soulFadeTask(Tk *t);
+void soulRiseTask(SoulRise *t);
+void soulFadeTask(SoulFade *t);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *ac;
-    Tk *t;
+    SoulFade *t;
 
     switch (mode) {
     case EFC_KAMEGESI:
         ac = lookupTarget(0);
         t = taskAllocMust(8, soulFadeTask);
         t->time = 0;
-        t->duration = a->u[2];
+        t->duration = msg->u[2];
         t->target = ac;
         break;
     case 0x59:
         lookupTarget(0)->actor->loop = 0;
-        ret = effectCommand(0x59, a);
+        ret = effectCommand(0x59, msg);
         break;
     case 0:
         programStart();
@@ -49,10 +49,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -70,7 +70,7 @@ void programFrame(void) {
 }
 
 /* The ghost rises. Never happens: see soulFadeTask. */
-void soulRiseTask(Tk2 *t) {
+void soulRiseTask(SoulRise *t) {
     Actor *actor = t->target->actor;
     u16 sv, c, n;
 
@@ -108,7 +108,7 @@ void soulRiseTask(Tk2 *t) {
 
 /* Draw the target as a see-through ghost that gets darker. Then soulRiseTask was to follow, but the task is ended,
  * too, so that never happens. */
-void soulFadeTask(Tk *t) {
+void soulFadeTask(SoulFade *t) {
     Actor *actor = t->target->actor;
     s32 q;
     u16 sv, c, n;

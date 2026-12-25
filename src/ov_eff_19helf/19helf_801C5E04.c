@@ -12,25 +12,25 @@ typedef struct {
     SVECTOR from;
     SVECTOR to;
     BattleChar *target;   /* 0x14 */
-} Tk;
+} Squeeze;
 
 extern u8 gEffectCommands[];
 
-void squeezeOutTask(Tk *t);
-void squeezeInTask(Tk *t);
+void squeezeOutTask(Squeeze *t);
+void squeezeInTask(Squeeze *t);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 m, EffectMsg *e) {
-    EffectMsg *ev = e;
+s32 programMain(s32 mode, EffectMsg *msg) {
+    EffectMsg *ev = msg;
     s32 r;
     MATRIX a;
     SVECTOR v;
     s32 unused[8];
 
-    switch (m) {
+    switch (mode) {
     case EFC_TUBUSHI:
         charPlace(&a, 4, 0);
         v.vx = a.t[0];
@@ -40,8 +40,8 @@ s32 programMain(s32 m, EffectMsg *e) {
         s32 i = 0;
         while (1) {
             BattleChar *c = lookupTarget(i++);
-            Tk *t;
-            Actor *m;
+            Squeeze *t;
+            Actor *actor;
             if (c == 0) {
                 break;
             }
@@ -49,14 +49,14 @@ s32 programMain(s32 m, EffectMsg *e) {
             t->time = 0;
             t->duration = ev->u[2];
             t->target = c;
-            m = c->actor;
+            actor = c->actor;
             t->to.vx = v.vx;
             t->to.vy = v.vy;
             t->to.vz = v.vz;
-            t->from.vx = m->pos.vx >> 12;
-            t->from.vy = m->pos.vy >> 12;
-            t->from.vz = m->pos.vz >> 12;
-            actorStartMotion(m, 8, 0x20);
+            t->from.vx = actor->pos.vx >> 12;
+            t->from.vy = actor->pos.vy >> 12;
+            t->from.vz = actor->pos.vz >> 12;
+            actorStartMotion(actor, 8, 0x20);
             squeezeInTask(t);
         }
         }
@@ -66,8 +66,8 @@ s32 programMain(s32 m, EffectMsg *e) {
         s32 i = 0;
         while (1) {
             BattleChar *c = lookupTarget(i++);
-            Tk *t;
-            Actor *m;
+            Squeeze *t;
+            Actor *actor;
             if (c == 0) {
                 break;
             }
@@ -75,13 +75,13 @@ s32 programMain(s32 m, EffectMsg *e) {
             t->time = 0;
             t->duration = ev->u[2];
             t->target = c;
-            m = c->actor;
+            actor = c->actor;
             t->to.vx = c->pos.vx;
             t->to.vy = c->pos.vy;
             t->to.vz = c->pos.vz;
-            t->from.vx = m->pos.vx >> 12;
-            t->from.vy = m->pos.vy >> 12;
-            t->from.vz = m->pos.vz >> 12;
+            t->from.vx = actor->pos.vx >> 12;
+            t->from.vy = actor->pos.vy >> 12;
+            t->from.vz = actor->pos.vz >> 12;
             squeezeOutTask(t);
         }
         }
@@ -94,17 +94,17 @@ s32 programMain(s32 m, EffectMsg *e) {
         break;
     case 2:
         programEnd();
-        r = effectCommand(2, e);
+        r = effectCommand(2, msg);
         break;
     default:
-        r = effectCommand(m, e);
+        r = effectCommand(mode, msg);
         break;
     }
     return r;
 }
 
 /* The way back: from the middle to its place, back to its width. */
-void squeezeOutTask(Tk *t) {
+void squeezeOutTask(Squeeze *t) {
     SVECTOR r;
     Actor *actor = t->target->actor;
     s32 s;
@@ -130,7 +130,7 @@ void squeezeOutTask(Tk *t) {
 }
 
 /* Pull a character to the middle while it gets thinner, down to nothing. */
-void squeezeInTask(Tk *t) {
+void squeezeInTask(Squeeze *t) {
     SVECTOR r;
     Actor *actor = t->target->actor;
     SVECTOR *a = &t->from;

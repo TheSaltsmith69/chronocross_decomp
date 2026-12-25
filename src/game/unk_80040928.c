@@ -579,7 +579,7 @@ void fileDropUsedData(ResourceFile *file) {
     Resource *p, *copy, *old;
     TimHeader *tim;
     u8 type;
-    s32 i, n, unused, size;
+    s32 i, n, size;
     Resource *made;
     Model *model;
     s32 *offset;

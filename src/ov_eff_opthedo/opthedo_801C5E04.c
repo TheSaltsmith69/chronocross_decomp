@@ -11,29 +11,29 @@ typedef struct {
     u16 time, duration;
     BattleChar *target;
     u16 speed;            /* 0x08 */
-} Ev;
+} StepOut;
 typedef struct {
     u8 pad0[0x1A];
     s16 target, parentTarget;      /* 0x1A */
-} Gl;
+} TimelineTargets;
 typedef struct {
     s32 m[8];
-} M6200;
+} MatrixWords;
 
-extern Gl *gTimelineNow;
+extern TimelineTargets *gTimelineNow;
 extern u8 gEffectCommands[];
 
-void stepOutTask(Ev *e);
+void stepOutTask(StepOut *e);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *ac;
     Actor *k, *m;
-    Ev *t;
+    StepOut *t;
 
     switch (mode) {
     case EFC_TARGET_HAKIDASI:
@@ -44,9 +44,9 @@ s32 programMain(s32 mode, EffectMsg *a) {
             m = ac->actor;
             t = taskAllocMust(0xC, stepOutTask);
             t->time = 0;
-            t->duration = a->u[2];
+            t->duration = msg->u[2];
             t->target = ac;
-            t->speed = a->u[4];
+            t->speed = msg->u[4];
             m->pos.vx = k->pos.vx;
             m->pos.vy = k->pos.vy;
             m->pos.vz = k->pos.vz;
@@ -57,10 +57,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case EFC_CASTER_MOTION:
         {
-        BattleChar *b = lookupCaster(a->h[5]);
+        BattleChar *b = lookupCaster(msg->h[5]);
 
         if (b != 0) {
-            actorStartMotion(b->actor, a->h[4], 0x20);
+            actorStartMotion(b->actor, msg->h[4], 0x20);
         }
         }
         break;
@@ -72,17 +72,17 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* A character steps forward out of the dark. */
-void stepOutTask(Ev *e) {
+void stepOutTask(StepOut *e) {
     SVECTOR v;
     MATRIX m;
     Actor *actor = e->target->actor;
@@ -152,7 +152,7 @@ void programFrame(void) {
 
 /* End: put the targets back in their places. */
 void programEnd(void) {
-    M6200 b, a;
+    MatrixWords b, a;
     SVECTOR v, w;
     BattleChar *target;
     Actor *actor;

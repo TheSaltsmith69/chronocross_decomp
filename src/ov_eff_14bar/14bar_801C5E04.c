@@ -86,16 +86,16 @@ void particleDrawSwaying(Particle *particle) {
     obj = particle;
     model = resourceData(obj->res);
     if (hidden == 0) {
-        *(u16 *)((u8 *)model + 0x26) = obj->depth;
+        model->depth = obj->depth;
         if (obj->flags & 7) {
-            *(u16 *)((u8 *)model + 0x1A) |= 2;
-            *(u16 *)((u8 *)model + 0x20) |= 0x62;
-            *(u16 *)((u8 *)model + 0x20) |= ((*((u8 *)obj + 0x88) & 7) - 1) << 5;
+            model->flags |= MODEL_TRANSLUCENT;
+            model->blend |= 0x62;
+            model->blend |= ((*(u8 *)&obj->flags & 7) - 1) << 5;
         } else {
-            *(u16 *)((u8 *)model + 0x1A) &= ~2;
-            *(u16 *)((u8 *)model + 0x20) &= ~2;
+            model->flags &= ~MODEL_TRANSLUCENT;
+            model->blend &= ~2;
         }
-        *(s32 *)((u8 *)model + 0x1C) = *(s32 *)((u8 *)obj + 0x74);
+        *(s32 *)&model->color = *(s32 *)&obj->color;
         modelDrawSwaying(model, gOt);
     }
 }

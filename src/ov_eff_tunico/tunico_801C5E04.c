@@ -11,7 +11,7 @@ typedef struct {
     s32 far, near;
     Actor *obj;
     s16 amp, k;
-} Wk;
+} SuckIn;
 
 extern Resource *gOpenFile;
 extern s32 gNewCasterCount;
@@ -28,7 +28,7 @@ BattleChar *replacedTarget(s32 index);
 void programStart(void);
 void programFrame(void);
 void suckIn(s32 mode, EffectMsg *msg);
-void suckInTask(Wk *wk);
+void suckInTask(SuckIn *wk);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SUSPEND runs the effect, others go to the default
@@ -84,7 +84,7 @@ BattleChar *replacedTarget(s32 index) {
 /* Start: the caster is now who stands nearest to place 0x19 and the targets are kept; open the file "comp". */
 void programStart(void) {
     SVECTOR p;
-    s32 un[6];
+    s32 unused[6];
     VECTOR d, sq;
     MATRIX e;
     s32 best, i, n;
@@ -138,7 +138,7 @@ void programFrame(void) {
 /* Command SUSPEND: the actor of the effect is sucked in and its timeline "trap" starts. */
 void suckIn(s32 mode, EffectMsg *msg) {
     Resource *res;
-    Wk *task;
+    SuckIn *task;
     res = fileFindResource(0x14, 0, (gEffectFile->flags) & 0x3F);
     task = taskAllocMust(0x14, suckInTask);
     task->t = 0;
@@ -150,14 +150,14 @@ void suckIn(s32 mode, EffectMsg *msg) {
 }
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
-void suckInTask(Wk *wk) {
+void suckInTask(SuckIn *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
     Actor *actor = wk->obj;
     SVECTOR *v;
-    s32 i, r, amp, a, w, ang, half, c;
+    s32 i, r, amp, a, w, ang, c;
 
     if (wk->t == 0) {
         s32 min = 0x7FFF;

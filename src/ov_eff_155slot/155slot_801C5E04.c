@@ -13,7 +13,7 @@ typedef struct {
     u8 *order;            /* 0x0C */
     s32 number;           /* 0x10 */
     RECT window;
-} Sl;
+} Reel;
 
 extern s32 gReelSpeed;
 extern u8 gSlotOn;
@@ -23,9 +23,9 @@ extern u8 gEffectCommands[];
 extern u8 gReelResults[]; /* the picture at which each reel has stopped */
 extern s32 gReelsStopped; /* 3: all */
 
-void reelStep(Sl *s, s32 z);
-void reelSpinTask(Sl *a0);
-void reelStopTask(Sl *t);
+void reelStep(Reel *s, s32 z);
+void reelSpinTask(Reel *reel);
+void reelStopTask(Reel *t);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -65,7 +65,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* Turn a reel by one line: scroll its picture and copy the next line of the symbol in. */
-void reelStep(Sl *s, s32 z) {
+void reelStep(Reel *s, s32 z) {
     DR_MOVE *nw;
     s16 y;
     s32 unused[2];
@@ -81,12 +81,12 @@ void reelStep(Sl *s, s32 z) {
     rect.h = 1;
     rect.y += s->line % 64;
     p = (DR_MOVE *)gPacket;
-    gPacket = (u8 *)p + 0x18;
+    gPacket = (u8 *)(p + 1);
     SetDrawMove(p, &rect, s->window.x, s->window.y + 0xBF);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, p);
     b = s->window;
     nw = (DR_MOVE *)gPacket;
-    gPacket = (u8 *)nw + 0x18;
+    gPacket = (u8 *)(nw + 1);
     b.h--;
     y = b.y + 1;
     b.y = y;
@@ -96,20 +96,20 @@ void reelStep(Sl *s, s32 z) {
 }
 
 /* A reel that spins at full speed. */
-void reelSpinTask(Sl *a0) {
+void reelSpinTask(Reel *reel) {
     s32 k;
-    u32 v = a0->pos;
+    u32 v = reel->pos;
     u16 o = v >> 16;
-    a0->time++;
-    v += a0->speed * gFrames;
-    a0->pos = v;
-    for (k = 0; o != (u32)a0->pos >> 16; o++, k++) {
-        reelStep(a0, k);
+    reel->time++;
+    v += reel->speed * gFrames;
+    reel->pos = v;
+    for (k = 0; o != (u32)reel->pos >> 16; o++, k++) {
+        reelStep(reel, k);
     }
 }
 
 /* Slot reel: slow down, step the symbols and stop on one. */
-void reelStopTask(Sl *t) {
+void reelStopTask(Reel *t) {
     u16 i;
     u32 n;
 
@@ -135,7 +135,7 @@ void reelStopTask(Sl *t) {
 /* Start: start the three reels, one more thing to wait for: until the player has stopped them all. */
 void programStart(void) {
     s32 i;
-    Sl *p;
+    Reel *p;
     toolsAddCommands(gEffectCommands);
     semaphoreUp();
     timelineStartByName(0x74696E69);
@@ -157,7 +157,7 @@ void programStart(void) {
 
 /* Every frame: a press of the button stops the next reel. After the third the script goes on. */
 void programFrame(void) {
-    Sl *p;
+    Reel *p;
     if (gSlotOn == 0) {
         return;
     }

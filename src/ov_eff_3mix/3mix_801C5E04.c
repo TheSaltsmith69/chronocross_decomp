@@ -14,28 +14,28 @@ typedef struct {
     s16 x, y, z, pad22; /* 0x1C */
     SVECTOR rot;
     BattleChar *target;   /* 0x2C */
-} Wk;
+} Whirl;
 
 extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
-void returnTask(Wk *wk);
-void whirlTask(Wk *o);
+void returnTask(Whirl *wk);
+void whirlTask(Whirl *o);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 msg, EffectMsg *a) {
-    EffectMsg *m = a;
+s32 programMain(s32 mode, EffectMsg *msg) {
+    EffectMsg *m = msg;
     s32 res;
     MATRIX e;
     SVECTOR p;
     BattleChar *o, *o2;
     Actor *q, *q2;
-    Wk *t, *t2;
+    Whirl *t, *t2;
     s32 i, j;
 
-    switch (msg) {
+    switch (mode) {
     case EFC_TARGET_GURUGURU:
         charPlace(&e, 0x1A, 0);
         p.vx = e.t[0];
@@ -94,10 +94,10 @@ s32 programMain(s32 msg, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        res = effectCommand(2, a);
+        res = effectCommand(2, msg);
         break;
     default:
-        res = effectCommand(msg, a);
+        res = effectCommand(mode, msg);
         break;
     }
     return res;
@@ -128,7 +128,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Wk *wk) {
+void returnTask(Whirl *wk) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -182,7 +182,7 @@ void returnTask(Wk *wk) {
 /* Orbit task: shrink the radius over the task's lifetime, spin and sink the model for
  * each elapsed tick, then place it on the circle around (cx, cz).
  * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
-void whirlTask(Wk *o) {
+void whirlTask(Whirl *o) {
     Actor *actor;
     s32 r;
     s32 i;

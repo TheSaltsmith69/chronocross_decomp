@@ -12,11 +12,11 @@ enum {
 typedef struct {
     s32 time, duration, radius2, x, y, z, unused18;
     s16 fromPoint, toPoint;   /* 0x1C */
-} S5F54;
+} Hole;
 typedef struct {
     s32 col;
     u32 a, b;
-} Pr;
+} FaceFT3;
 typedef struct {
     u8 u, v;
     u16 c;
@@ -31,34 +31,30 @@ typedef struct {
     Uv uv1;
     s32 x2;
     Uv uv2;
-} Pk;
+} PolyFT3;
 typedef struct {
     s32 col, col2;
     u32 b, a;
-} Pr2;
-typedef struct {
-    u8 u, v;
-    u16 c;
-} Uv2;
+} FaceFT4;
 typedef struct {
     u8 pad0[0x3];
     u8 len;
     CVECTOR c0;
     s32 x0;
-    Uv2 uv0;
+    Uv uv0;
     s32 x1;
-    Uv2 uv1;
+    Uv uv1;
     s32 x2;
-    Uv2 uv2;
+    Uv uv2;
     s32 x3;
-    Uv2 uv3;
-} Pk2;
+    Uv uv3;
+} PolyFT4;
 typedef struct {
     SVECTOR speed;
     SVECTOR v[4];
     u16 uv0, clut, uv1, tpage, uv2, uv3;
     s32 time, duration;
-} E;
+} Piece;
 typedef struct {
     u8 t0, t1, t2, len, r, g, b, code;
     s32 x0;
@@ -69,7 +65,7 @@ typedef struct {
     s16 uv2, p2;
     s32 x3;
     s16 uv3, p3;
-} P;
+} PiecePoly;
 typedef struct {
     s16 vx, vy, vz, pad6;
     SVECTOR a;
@@ -78,10 +74,10 @@ typedef struct {
     u8 pad20[0x8];
     u16 uv0, clut, uv1, tpage, uv2, uv3; /* 0x28 */
     s32 time, duration;        /* 0x34 */
-} Tk;
+} PieceTri;
 typedef struct {
     u16 h[0x10];
-} Pq;
+} PacketHalves;
 typedef struct {
     s16 vx, vy, vz, pad6;
     SVECTOR a;
@@ -90,7 +86,7 @@ typedef struct {
     SVECTOR d;
     u16 uv0, clut, uv1, tpage, uv2, uv3; /* 0x28 */
     s32 time, duration;        /* 0x34 */
-} Tk2;
+} PieceQuad;
 typedef struct {
     u8 pad0[0xC];
     u16 uv0, clut;          /* 0x0C */
@@ -100,7 +96,7 @@ typedef struct {
     u16 uv2, pad1E;        /* 0x1C */
     s32 xy3;              /* 0x20 */
     u16 uv3;              /* 0x24 */
-} Ar;
+} PacketFT4;
 
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
@@ -111,7 +107,7 @@ extern s32 gCommandTime; /* its frames so far */
 extern s32 gCommandFrames; /* and how many it takes */
 extern s32 gPartIsSecond; /* the second part of the model is being drawn */
 extern BattleChar *gWho; /* the character being worked on */
-extern S5F54 gHoles[];
+extern Hole gHoles[];
 extern u8 gPolyIsGone[]; /* by gPolyNumber */
 extern s32 gAllGone;
 extern u16 gMeshTPage;
@@ -121,8 +117,8 @@ extern u16 gMeshTPageAdd;
 extern u16 gMeshClutAdd;
 extern s32 *gMeshOt;
 extern s32 gPolyNumber;
-void drawTris(u8 *, u8 *, s16, Pr *);
-void drawQuads(u8 *, u8 *, s16, Pr2 *);
+void drawTris(u8 *, u8 *, s16, FaceFT3 *);
+void drawQuads(u8 *, u8 *, s16, FaceFT4 *);
 
 void commandDeth(EffectMsg *arg);
 void commandFree();
@@ -135,15 +131,15 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void colorCopy(s32 unusedArg, u8 *to, u8 *from);
-s32 vertexGone(SVECTOR *a0);
+s32 vertexGone(SVECTOR *vertex);
 void actorDrawShaded(Actor *actor, u32 *ot);
 void drawParts(Actor *actor, u32 *ot);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
-void pieceTask(E *e);
-void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d);
-void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r);
+void pieceTask(Piece *e);
+void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, PacketHalves *d);
+void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, PacketFT4 *r);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_DETH/EFC_FREE/EFC_ERASE/EFC_LINER run the effects,
  * others go to the default handler. Modes 0, EFC_DETH, EFC_FREE, EFC_ERASE, EFC_LINER, 1 return `ret` unset (the
@@ -226,7 +222,7 @@ void holesMove(void) {
     gWho = lookupCaster(0);
     actor = gWho->actor;
     for (i = 0; i < 5; i++) {
-        S5F54 *p = &gHoles[i];
+        Hole *p = &gHoles[i];
 
         if (p->duration != 0) {
             actorGetPointPos(actor, p->fromPoint, &a);
@@ -332,7 +328,7 @@ void colorCopy(s32 unusedArg, u8 *to, u8 *from) {
 }
 
 /* Has the hole in the model reached this vertex? */
-s32 vertexGone(SVECTOR *a0) {
+s32 vertexGone(SVECTOR *vertex) {
     SVECTOR v;
     s32 i;
     if (gAllGone != 0) {
@@ -340,9 +336,9 @@ s32 vertexGone(SVECTOR *a0) {
     }
     for (i = 0; i < 5; i++) {
         if (gHoles[i].duration != 0) {
-            v.vx = a0->vx - gHoles[i].x;
-            v.vy = a0->vy - gHoles[i].y;
-            v.vz = a0->vz - gHoles[i].z;
+            v.vx = vertex->vx - gHoles[i].x;
+            v.vy = vertex->vy - gHoles[i].y;
+            v.vz = vertex->vz - gHoles[i].z;
             if (v.vx * v.vx + v.vy * v.vy + v.vz * v.vz < gHoles[i].radius2) {
                 return 1;
             }
@@ -411,10 +407,10 @@ void drawParts(Actor *actor, u32 *ot) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris((u8 *)verts, (u8 *)normals, p->a, (Pr *)p->b);
+                    drawTris((u8 *)verts, (u8 *)normals, p->a, (FaceFT3 *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads((u8 *)verts, (u8 *)normals, p->a, (Pr2 *)p->b);
+                    drawQuads((u8 *)verts, (u8 *)normals, p->a, (FaceFT4 *)p->b);
                     break;
                 }
             }
@@ -424,7 +420,7 @@ void drawParts(Actor *actor, u32 *ot) {
 }
 
 /* Draw `count` triangles. A vertex offset below zero means one of the last 32 vertices. */
-void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
+void drawTris(u8 *verts, u8 *cols, s16 count, FaceFT3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
@@ -521,7 +517,7 @@ void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
-    Pk *p = (Pk *)gPacket;
+    PolyFT3 *p = (PolyFT3 *)gPacket;
 
     gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
@@ -557,19 +553,18 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&p->uv2 = uv2;
     if (vertexGone(a)) {
-        pieceMakeTri(a, b, c, (Pq *)p);
+        pieceMakeTri(a, b, c, (PacketHalves *)p);
         gPolyIsGone[gPolyNumber] = 1;
     }
     AddPrim(gMeshOt + otz + 1, p);
 }
 
 /* Draw `count` quads. A vertex offset below zero means one of the last 32 vertices. */
-void drawQuads(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
+void drawQuads(u8 *verts, u8 *cols, s16 count, FaceFT4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     SVECTOR *s;
-    SVECTOR *d0, *d1, *d2, *d3;
     s32 pos, n, k, col, col2;
     u32 a, b;
     u16 f0, f1;
@@ -676,7 +671,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     s32 sxy[8];
     s32 sz[4];
     s32 flg, otz;
-    Pk2 *p = (Pk2 *)gPacket;
+    PolyFT4 *p = (PolyFT4 *)gPacket;
 
     gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
@@ -720,7 +715,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     *(u16 *)&p->uv2 = uv2;
     *(u16 *)&p->uv3 = uv2 >> 16;
     if (vertexGone(a)) {
-        pieceMakeQuad(a, b, c, d, (Ar *)p);
+        pieceMakeQuad(a, b, c, d, (PacketFT4 *)p);
         gPolyIsGone[gPolyNumber] = 1;
     }
     AddPrim(gMeshOt + otz + 1, p);
@@ -762,15 +757,15 @@ void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Task: a polygon that came off the body flies up, turns and is gone after 60 frames. */
-void pieceTask(E *e) {
-    s32 un[6]; /* FAKE: unused, only sizes the stack frame */
+void pieceTask(Piece *e) {
+    s32 unused[6]; /* FAKE: unused, only sizes the stack frame */
     SVECTOR m;
-    s32 un2[4]; /* FAKE: unused, only sizes the stack frame */
+    s32 unused2[4]; /* FAKE: unused, only sizes the stack frame */
     s32 z3, z4;
     s16 s;
     s32 dt;
     u8 col;
-    P *p;
+    PiecePoly *p;
 
     dt = gFrames;
     col = 0x80;
@@ -811,7 +806,7 @@ void pieceTask(E *e) {
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     if (e->v[0].pad == 3) {
-        p = (P *)gPacket;
+        p = (PiecePoly *)gPacket;
         gPacket += 0x20;
         gte_ldv3(&e->v[0], &e->v[1], &e->v[2]);
         gte_rtpt();
@@ -831,7 +826,7 @@ void pieceTask(E *e) {
         p->b = col;
         AddPrim(gOt + z3, p);
     } else {
-        p = (P *)gPacket;
+        p = (PiecePoly *)gPacket;
         gPacket += 0x28;
         gte_ldv3(&e->v[0], &e->v[1], &e->v[2]);
         gte_rtpt();
@@ -858,8 +853,8 @@ void pieceTask(E *e) {
 }
 
 /* Make a triangle that flies off the body. */
-void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
-    Tk *t = taskAlloc(0x3C, pieceTask);
+void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, PacketHalves *d) {
+    PieceTri *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
         t->time = 0;
@@ -880,8 +875,8 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
 }
 
 /* Make a quad that flies off the body. */
-void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
-    Tk2 *t = taskAlloc(0x3C, pieceTask);
+void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, PacketFT4 *r) {
+    PieceQuad *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
         t->time = 0;

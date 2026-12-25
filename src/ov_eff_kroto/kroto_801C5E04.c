@@ -11,21 +11,21 @@ typedef struct {
     s16 time, duration, travel, range, yofs, rate;
     BattleChar *target;   /* 0x0C */
     s16 odds;             /* 0x10 */
-} Tk;
+} Dissolve;
 typedef struct {
     SVECTOR v[4];
     u8 uv[8];
     u16 tpage, clut, clut2;
     u8 quad;
-} Def;
+} ShardShape;
 typedef struct {
     u8 pad0[0x1C];
-    Def *def;
+    ShardShape *def;
     u8 pad20[0x54];
     u32 col;
     u8 pad78[0x6];
     s16 zofs;
-} Obj;
+} ShardParticle;
 typedef struct {
     u32 tag, col;
     s16 x0, y0;
@@ -37,7 +37,7 @@ typedef struct {
     s16 x2, y2;
     u8 u2, v2;
     u16 pad1;
-} Ft3;
+} PolyFT3;
 typedef struct {
     u32 tag, col;
     s16 x0, y0;
@@ -52,32 +52,32 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad2;
-} Ft4;
+} PolyFT4;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
-} T3;
+} FaceT3;
 typedef struct {
     u32 c;
     s16 i0, i1, i2, i3;
-} T4;
+} FaceF4;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     s16 i0, i1, i2, i3;
-} T5;
+} FaceT4;
 typedef struct {
     SVECTOR v[4];
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     u16 tpage, clut, clut2;
     u8 quad, used;
-} Sh;
+} Shard;
 typedef struct {
     s32 x, y, z, gen, vx, vy, vz;
-    Sh *shard;            /* 0x1C */
-} Lo;
+    Shard *shard;            /* 0x1C */
+} ShardMover;
 typedef struct {
     u32 w[10];
-} G3;
+} WordsGT3;
 
 extern u8 gOtShift;
 extern s32 gDepthShift;
@@ -87,15 +87,15 @@ extern ParticleGen *gDissolveGen2;
 extern u8 gEffectCommands[];
 void SetPolyFT3(void *);
 void actorAttachPoint(Actor *, s32, SVECTOR *, MATRIX *);
-Lo *particleMakeAll(s32);
+ShardMover *particleMakeAll(s32);
 
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
-void dissolveTask(Tk *t);
+void screenNegativeTask(s16 *task);
+void dissolveTask(Dissolve *t);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void particleDrawTwice(Obj *obj);
+void particleDrawTwice(ShardParticle *obj);
 void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odds);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
@@ -103,7 +103,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *h;
     BattleChar *h2;
-    Tk *t;
+    Dissolve *t;
     Actor *o;
 
     switch (mode) {
@@ -155,7 +155,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -166,9 +166,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -239,7 +239,7 @@ void screenNegativeTask(s16 *a0) {
 }
 
 /* Dissolve a model over time. */
-void dissolveTask(Tk *t) {
+void dissolveTask(Dissolve *t) {
     Actor *actor = t->target->actor;
     s32 n, b;
 
@@ -304,20 +304,19 @@ void programEnd(void) {
 #define gte_stszotz_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mfc2 $13, $19; nop; sra $13, $13, 2; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
 
 /* Draw one textured triangle or quad twice: additive first, then a subtractive copy with its own clut. */
-void particleDrawTwice(Obj *obj) {
+void particleDrawTwice(ShardParticle *obj) {
     s32 flag, otz;
-    Def *def;
-    u32 *ot;
+    ShardShape *def;
 
     if ((u8)particleSetGte((Particle *)obj)) {
         return;
     }
     def = obj->def;
     if (def->quad) {
-        Ft4 *p, *q;
+        PolyFT4 *p, *q;
 
-        p = (Ft4 *)gPacket;
-        gPacket += sizeof(Ft4);
+        p = (PolyFT4 *)gPacket;
+        gPacket += sizeof(PolyFT4);
         if (gPacketEnd < gPacket) {
             gPacket = (u8 *)p;
             return;
@@ -344,7 +343,7 @@ void particleDrawTwice(Obj *obj) {
         gte_stsxy_t(&p->x3);
         gte_stflg_t(&flag);
         if (flag < 0) {
-            gPacket -= sizeof(Ft4);
+            gPacket -= sizeof(PolyFT4);
             return;
         }
         p->tpage = (p->tpage & 0xFF9F) | 0x20;
@@ -356,17 +355,17 @@ void particleDrawTwice(Obj *obj) {
         }
         ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
         ((OT_TAG *)&gOt[otz])->addr = (u32)p;
-        q = (Ft4 *)gPacket;
-        gPacket += sizeof(Ft4);
+        q = (PolyFT4 *)gPacket;
+        gPacket += sizeof(PolyFT4);
         *q = *p;
         q->tpage = (q->tpage & 0xFF9F) | 0x40;
         q->clut = def->clut2;
         AddPrim(&gOt[otz], q);
     } else {
-        Ft3 *p, *q;
+        PolyFT3 *p, *q;
 
-        p = (Ft3 *)gPacket;
-        gPacket += sizeof(Ft3);
+        p = (PolyFT3 *)gPacket;
+        gPacket += sizeof(PolyFT3);
         if (gPacketEnd < gPacket) {
             gPacket = (u8 *)p;
             return;
@@ -389,7 +388,7 @@ void particleDrawTwice(Obj *obj) {
         gte_stsxy3_t(&p->x0, &p->x1, &p->x2);
         gte_stflg_t(&flag);
         if (flag < 0) {
-            gPacket -= sizeof(Ft3);
+            gPacket -= sizeof(PolyFT3);
             return;
         }
         gte_stszotz_t(&otz);
@@ -400,8 +399,8 @@ void particleDrawTwice(Obj *obj) {
         }
         ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
         ((OT_TAG *)&gOt[otz])->addr = (u32)p;
-        q = (Ft3 *)gPacket;
-        gPacket += sizeof(Ft3);
+        q = (PolyFT3 *)gPacket;
+        gPacket += sizeof(PolyFT3);
         *q = *p;
         q->tpage = (q->tpage & 0xFF9F) | 0x40;
         q->clut = def->clut2;
@@ -426,7 +425,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
     s32 opz2;
     s32 i;
     s32 tp, cl, num;
-    Sh *pts;
+    Shard *pts;
     s32 cnt;
     u32 *p;
     u32 j;
@@ -434,12 +433,12 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
     SVECTOR *v0, *v1, *v2, *v3;
     POLY_GT4 *pk, *pk2;
     s32 l;
-    Lo *e;
-    Sh *s, *h;
+    ShardMover *e;
+    Shard *s, *h;
     POLY_F4 *pf;
-    T3 *q3;
-    T4 *q4;
-    T5 *q5;
+    FaceT3 *q3;
+    FaceF4 *q4;
+    FaceT4 *q5;
 
     pts = memAlloc(gMostVerts * 16, 1, 1);
     actor->flags |= 1;
@@ -472,7 +471,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 switch (*p & 0xFF) {
                 case 0x24: /* textured triangles */
                     p++;
-                    q3 = (T3 *)*p++;
+                    q3 = (FaceT3 *)*p++;
                     while (--n != -1) {
                         pk = (void *)gPacket;
                         gPacket += 0x28;
@@ -589,14 +588,14 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                     SetSemiTrans(pk, 1);
                                     pk2 = (void *)gPacket;
                                     gPacket += 0x34;
-                                    *(G3 *)pk2 = *(G3 *)pk;
+                                    *(WordsGT3 *)pk2 = *(WordsGT3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {
                                         {
-                                            Sh *h = &pts[cnt++];
+                                            Shard *h = &pts[cnt++];
                                             h->v[0].vx = v0->vx;
                                             h->v[0].vy = v0->vy;
                                             h->v[0].vz = v0->vz;
@@ -627,7 +626,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                     break;
                 case 0x20: /* flat triangles */
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         pf = (void *)gPacket;
                         gPacket += 0x14;
@@ -681,7 +680,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 case 0x28: /* flat quads */
                     n -= 2;
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
                             v0 = &gVertBuffer[q4->i0 / 8];
@@ -751,7 +750,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                 case 0x2C: /* textured quads */
                     n -= 2;
                     p++;
-                    q5 = (T5 *)*p++;
+                    q5 = (FaceT4 *)*p++;
                     while (--n != -1) {
                         if (q5->i0 >= 0) {
                             v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
@@ -910,7 +909,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {
                                         {
-                                            Sh *h = &pts[cnt++];
+                                            Shard *h = &pts[cnt++];
                                             h->v[0].vx = v0->vx;
                                             h->v[0].vy = v0->vy;
                                             h->v[0].vz = v0->vz;
@@ -959,9 +958,9 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                     e = particleMakeAll((s32)gDissolveGen);
                     if (e != 0) {
                         s32 size;
-                        Lo *e2;
+                        ShardMover *e2;
                         size = ((u16 *)e)[-6] * 4 + (s32)gTaskMemory - (s32)e;
-                        e2 = taskAlloc(size + sizeof(Sh), particleTask);
+                        e2 = taskAlloc(size + sizeof(Shard), particleTask);
                         if (e2 == 0) {
                             taskFree(e);
                             break;
@@ -969,7 +968,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                         memcpy(e2, e, size);
                         taskFree(e);
                         e = e2;
-                        e->shard = (Sh *)((u8 *)e + size);
+                        e->shard = (Shard *)((u8 *)e + size);
                         d2.vx = 0;
                         d2.vy = 0;
                         d2.vz = 0;

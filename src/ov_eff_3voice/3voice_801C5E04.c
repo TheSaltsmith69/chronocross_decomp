@@ -13,15 +13,15 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     Resource *e;
 
     switch (mode) {
     case EFC_CASTER_CHANGE:
-        if (a->w[2] != 0) {
-            e = timelineCopy(resourceFind(0x10, a->w[2]), 1);
-            timelineSetTargets(resourceData(e), a->h[6], 0);
+        if (msg->w[2] != 0) {
+            e = timelineCopy(resourceFind(0x10, msg->w[2]), 1);
+            timelineSetTargets(resourceData(e), msg->h[6], 0);
             timelineStart2(resourceData(e), e->name);
         }
         break;
@@ -33,10 +33,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;

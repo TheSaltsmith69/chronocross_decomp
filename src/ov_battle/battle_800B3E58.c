@@ -121,11 +121,11 @@ s32 scriptSwapPictures(Actor *a) {
 }
 
 /* Memory for the trails. */
-void trailsAlloc(s32 a0) {
+void trailsAlloc(s32 top) {
     TrailNode *p;
 
     memNameNext("AFIMG BUF");
-    p = memAlloc(400 * sizeof(TrailNode), a0, 4);
+    p = memAlloc(400 * sizeof(TrailNode), top, 4);
     gTrailNodes = p;
 }
 
@@ -1004,7 +1004,6 @@ void fighterDraw(Actor *a, u32 *ot) {
 /* Draw the parts of its model. */
 void fighterDrawParts(Actor *a, u32 *ot) {
     CVECTOR c;
-    s32 pad;
     s32 *q;
     s32 i, n, type, count;
     void *data;
@@ -1091,11 +1090,11 @@ s32 nobodyHasTurn(void) {
 }
 
 /* A fighter no longer defends. */
-void defendEnd(s32 n, u8 a1) {
+void defendEnd(s32 n, u8 moveCamera) {
     Fighter *all;
     Fighter *f;
 
-    if (a1)
+    if (moveCamera)
         gBattle.cameraShot = 4;
     all = gFighters;
     f = &all[n];
@@ -2937,20 +2936,20 @@ void fontSelect(u8 i) {
 }
 
 /* Draw sprite n of the font: ... */
-void fontDraw(s16 x, s16 y, s32 n, s32 a3, s32 color) {
-    shapeDrawResource(x, y, gBattleFont, n, gDrawBuffer->ot2, a3, color);
+void fontDraw(s16 x, s16 y, s32 n, s32 blend, s32 color) {
+    shapeDrawResource(x, y, gBattleFont, n, gDrawBuffer->ot2, blend, color);
 }
 
 /* ... in front, ... */
-void fontDrawInFront(s16 x, s16 y, s32 n, s32 a3, s32 color) {
-    shapeDrawResource(x, y, gBattleFont, n, &gDrawBuffer->ot2[1], a3, color);
+void fontDrawInFront(s16 x, s16 y, s32 n, s32 blend, s32 color) {
+    shapeDrawResource(x, y, gBattleFont, n, &gDrawBuffer->ot2[1], blend, color);
 }
 
 /* ... nowhere, ... */
-void fontDrawNowhere(s16 x, s16 y, s32 n, s32 a3, s32 color) {
+void fontDrawNowhere(s16 x, s16 y, s32 n, s32 blend, s32 color) {
     s32 buf[8];
 
-    shapeDrawResource(x, y, gBattleFont, n, buf, a3, color);
+    shapeDrawResource(x, y, gBattleFont, n, buf, blend, color);
 }
 
 /* ... as it is, ... */
@@ -3660,7 +3659,7 @@ void gridRowNames(void) {
 
 /* The help for the element that is chosen: three lines, one each frame. */
 void gridHelp(void) {
-    s32 n, i, j, x;
+    s32 n, i, x;
     u8 *str;
     SPRT *p;
     DR_TPAGE *d;
@@ -3759,7 +3758,7 @@ void drawTargetStatus(void) {
 /* The four lines of the menu. 0: attack, element, ..., 1: weak, medium, strong, element. */
 void menuDrawLines(u8 menu) {
     s32 t[4];
-    s32 i, k;
+    s32 i;
     u8 none = 1;
     u32 m;
     s16 h;
@@ -5522,7 +5521,7 @@ void textToVram(void) {
 }
 
 /* Open window i; t: slowly, u: steps for each frame. */
-void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u) {
+void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 t, u8 u) {
     s32 nw;
     BattleWindow *p = &gBattleWindows[i];
     s32 v;
@@ -5825,9 +5824,9 @@ void battleEnd(void) {
         gPartyKind &= 0xFD;
     }
     if ((gPartyKind & 3) == 0) {
-        gResultTablesFile = (s32)memAlloc(fileSize(8), 0, 3);
+        gResultTablesFile = memAlloc(fileSize(8), 0, 3);
         gFileLoads[m].file = 8;
-        gFileLoads[m].dst = (void *)gResultTablesFile;
+        gFileLoads[m].dst = gResultTablesFile;
         gResultPicturesFile = (s32)memAlloc(fileSize(9), 1, 3);
         gFileLoads[m + 1].file = 9;
         gFileLoads[m + 1].dst = (void *)gResultPicturesFile;
@@ -5842,7 +5841,6 @@ void battleEnd(void) {
 s32 battleGoesOn(void) {
     s32 r, i;
     u8 b, a;
-    Message *q;
 
     r = 1;
     if (gBattle.orderRuns != 0) {
@@ -6316,7 +6314,7 @@ void hitAttackDamage(void) {
 /* Damage of an element. */
 void hitElementDamage(void) {
     u8 v;
-    s32 x, y, z, f, g;
+    s32 x, f, g;
 
     v = gFighters[gHit.target].items[1].color;
     if (gHit.resisted != 0) {
@@ -6507,12 +6505,12 @@ void hitElementStrength(void) {
 }
 
 /* How much is healed. */
-void hitHealStrength(s16 a0) {
+void hitHealStrength(s16 percent) {
     s32 i, sum;
 
     sum = i = 0;
     for (; i <= gHit.nmagic; i++) {
-        sum += a0 * 100 - (u16)randomRange(0, (u16)a0);
+        sum += percent * 100 - (u16)randomRange(0, (u16)percent);
     }
     gHit.strength = sum / 400;
     if (gHit.strength < 0)
@@ -6565,26 +6563,26 @@ void hitFixedHealStrength(void) {
 }
 
 /* PiggyBoink: stronger by a number of the saved game. */
-void hitPiggyBoinkStrength(s16 a0) {
-    hitTechStrengthOf((s16)((u16)gHit.element->power + gSavePiggyBoink * a0));
+void hitPiggyBoinkStrength(s16 factor) {
+    hitTechStrengthOf((s16)((u16)gHit.element->power + gSavePiggyBoink * factor));
 }
 
 /* Give back stamina, at most 7.0. */
-void hitGiveStamina(s16 a0) {
+void hitGiveStamina(s16 points) {
     Fighter *t = gFighters;
     BattleHit *c = &gHit;
 
-    if ((s16)(t[c->target].s.stamina += a0 * 10) >= 0x47) {
+    if ((s16)(t[c->target].s.stamina += points * 10) >= 0x47) {
         t[c->target].s.stamina = 0x46;
     }
 }
 
-/* Used elements of the target can be used again, each with a chance of a0 percent. */
-void hitRecoverElements(s16 a0) {
+/* Used elements of the target can be used again, each with this chance in percent. */
+void hitRecoverElements(s16 chance) {
     s32 i;
 
     for (i = 0; i < 80; i++) {
-        if ((u16)randomRange(0, 99) < a0) {
+        if ((u16)randomRange(0, 99) < chance) {
             u16 v = gFighters[gHit.target].gridState[i];
 
             if (v & 1)
@@ -6593,20 +6591,20 @@ void hitRecoverElements(s16 a0) {
     }
 }
 
-/* The target gets status a0 of word a1, if it is not immune and does not have it. */
-void statusAdd(u8 a0, u8 a1) {
+/* The target gets a status (its number and the word it is in), if it is not immune and does not have it. */
+void statusAdd(u8 number, u8 word) {
     u32 m;
     s32 j;
     BattleHit *d;
     u8 k;
 
-    m = statusBit(a0);
+    m = statusBit(number);
     d = &gHit;
-    j = a1;
-    if (!(m & d->toStatus[j]) && !(d->immune[j] & statusBit(a0))) {
+    j = word;
+    if (!(m & d->toStatus[j]) && !(d->immune[j] & statusBit(number))) {
         charStatus(d->toChar)[j + 2] |= m;
         if (m & gTimedStatus[j]) {
-            k = gStatusTimers[a0 + (j << 5)];
+            k = gStatusTimers[number + (j << 5)];
             d->toTimers->b[k] = gTimerLengths[k] * d->time;
             if (j == 0 && (m & STATUS_FROZEN)) {
                 gFighters[d->target].s.defends = 1;
@@ -6714,27 +6712,27 @@ u8 statusTryElement(void) {
 }
 
 /* All of them for sure. */
-void statusAddAll(u32 a0, u8 a1) {
+void statusAddAll(u32 bits, u8 word) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (hasStatusBit(a0, i)) {
-            statusAdd(i, a1);
+        if (hasStatusBit(bits, i)) {
+            statusAdd(i, word);
         }
     }
 }
 
 /* Take all of them away. */
-void statusRemoveAll(s32 a0, u32 a1, s32 a2) {
+void statusRemoveAll(s32 bits, u32 bits2, s32 ofActor) {
     u32 m[2];
     s32 i, j;
 
-    m[0] = a0;
-    m[1] = a1;
+    m[0] = bits;
+    m[1] = bits2;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 0x20; i++) {
             if (hasStatusBit(m[j], i)) {
-                statusRemove(i, j, a2);
+                statusRemove(i, j, ofActor);
             }
         }
     }
@@ -6751,11 +6749,11 @@ u8 statusTryThrough(void) {
 }
 
 /* Who is hit wakes up and is no longer confused, unless the hit does just that. */
-void statusWakeUp(s32 a0) {
-    if (!(a0 & 0x4000)) {
+void statusWakeUp(s32 hitStatus) {
+    if (!(hitStatus & 0x4000)) {
         statusRemove(0xE, 0, 0);
     }
-    if (!(a0 & 0x100000)) {
+    if (!(hitStatus & 0x100000)) {
         statusRemove(0x14, 0, 0);
     }
 }
@@ -7158,13 +7156,13 @@ void menuBestAttack(void) {
     }
 }
 
-/* Is fighter a0 there and alive? */
-u8 fighterIsAlive(u8 a0) {
+/* Is this fighter there and alive? */
+u8 fighterIsAlive(u8 who) {
     u8 r = 0;
 
-    if (hasFighterBit(gTakingPart, a0) != 0) {
-        if (!(gFighters[a0].s.status & STATUS_DOWN)) {
-            r = gFighters[a0].c.hp != 0;
+    if (hasFighterBit(gTakingPart, who) != 0) {
+        if (!(gFighters[who].s.status & STATUS_DOWN)) {
+            r = gFighters[who].c.hp != 0;
         }
     }
     return r;
@@ -7247,11 +7245,11 @@ void actionOverAll(void) {
     gBattleScripts->vars[0x2E] = 0;
 }
 
-/* Wait for everything that still runs, before a character is changed; a0: with a camera script "aprN". */
-void menuWaitForAction(s32 a0, s32 a1) {
+/* Wait for everything that still runs, before a character is changed; script: with a camera script "aprN". */
+void menuWaitForAction(s32 script, s32 unused) {
     cameraScriptStop();
     gBattle.cameraShot = 5;
-    if ((u8)a0)
+    if ((u8)script)
         cameraScriptStartByName((randomRange(gMiddleView * 2, gMiddleView * 2 | 1) << 24) + 0x30727061);
     castersScript3();
     gLoadCancelled = 0;
@@ -7334,7 +7332,7 @@ typedef struct {
 } Casters; /* FAKE: gBattle from another start */
 
 /* Who acts and who are the targets, from bits. */
-void actionSetFighters(u16 a0, u16 a1) {
+void actionSetFighters(u16 actors, u16 targets) {
     s32 i;
     s32 n;
     s32 m;
@@ -7351,13 +7349,13 @@ void actionSetFighters(u16 a0, u16 a1) {
     n = i;
     m = i;
     for (; i < 9; i++) {
-        if (hasFighterBit(a0, i)) {
+        if (hasFighterBit(actors, i)) {
             ((Casters *)((u8 *)&gBattle + n))->caster = i;
             gCasters[gCasterCount] = i;
             n++;
             gCasterCount++;
         }
-        if (hasFighterBit(a1, i) && hasFighterBit(gTakingPart, i)) {
+        if (hasFighterBit(targets, i) && hasFighterBit(gTakingPart, i)) {
             ((Casters *)((u8 *)&gBattle + m))->targets[0] = i;
             m++;
         }
@@ -7368,13 +7366,13 @@ void actionSetFighters(u16 a0, u16 a1) {
 }
 
 /* Next element in the row of the grid, ... */
-u8 gridNext(u8 a0) {
+u8 gridNext(u8 around) {
     u8 r = 1;
     s32 i;
     s32 n;
     s32 k;
 
-    if (a0) {
+    if (around) {
         i = gBattle.line + 1;
         for (n = 0; n < 10; n++) {
             if (i >= 10)
@@ -7400,14 +7398,14 @@ u8 gridNext(u8 a0) {
     return r;
 }
 
-/* ... and the one before. a0: go round. */
-u8 gridPrevious(u8 a0) {
+/* ... and the one before. around: from the last to the first again. */
+u8 gridPrevious(u8 around) {
     u8 r = 1;
     s32 i;
     s32 n;
     s32 k;
 
-    if (a0) {
+    if (around) {
         i = gBattle.line - 1;
         for (n = 0; n < 10; n++) {
             if (i < 0)
@@ -7433,32 +7431,32 @@ u8 gridPrevious(u8 a0) {
     return r;
 }
 
-/* The nearest one; a0: down, a1: or else the other way. */
-void gridNearest(u8 a0, u8 a1, u8 a2) {
-    if (a1) {
-        if (a0) {
-            if (gridNext(a2)) {
-                gridPrevious(a2);
+/* The nearest one; down: to the next, else to the one before; otherWay: or else the other way. */
+void gridNearest(u8 down, u8 otherWay, u8 around) {
+    if (otherWay) {
+        if (down) {
+            if (gridNext(around)) {
+                gridPrevious(around);
             }
         } else {
-            if (gridPrevious(a2)) {
-                gridNext(a2);
+            if (gridPrevious(around)) {
+                gridNext(around);
             }
         }
     } else {
-        if (a0) {
-            gridNext(a2);
+        if (down) {
+            gridNext(around);
         } else {
-            gridPrevious(a2);
+            gridPrevious(around);
         }
     }
 }
 
-/* The nearest row from a0 on with an element, down or up. */
-s32 gridNearestRow(s32 a0, s32 b0) {
-    s16 a = a0;
-    u8 b = b0;
-    s16 o = a0;
+/* The nearest row from this one on with an element, down or up. */
+s32 gridNearestRow(s32 row, s32 up) {
+    s16 a = row;
+    u8 b = up;
+    s16 o = row;
     u8 r = 1;
     s32 i;
 
@@ -7647,8 +7645,8 @@ void gridOpen(void) {
 }
 
 /* Go to another character and close everything; the new one is returned. */
-u8 menuLeave(u8 a0, u8 a1) {
-    s32 k = partyNext(a0, a1);
+u8 menuLeave(u8 who, u8 backwards) {
+    s32 k = partyNext(who, backwards);
 
     scriptStart(gFighters[k].s.actor, 1, 0);
     gBattle.menuPage = 0;
@@ -7668,7 +7666,7 @@ u8 menuLeave(u8 a0, u8 a1) {
 }
 
 /* The buttons that work everywhere: camera, other character (L1, R1). 1 + the new one is returned. */
-u8 menuButtons(u8 a0) {
+u8 menuButtons(u8 who) {
     u8 r = 0;
     u8 t = 0;
     u8 k;
@@ -7698,16 +7696,16 @@ u8 menuButtons(u8 a0) {
         case 1:
         case 7:
         case 10:
-            k = menuLeave(a0, 0);
-            if (k != a0) {
+            k = menuLeave(who, 0);
+            if (k != who) {
                 r = k + 1;
                 menuSound(0x16);
             }
             break;
         case 3:
         case 9:
-            k = menuLeave(a0, 1);
-            if (k != a0) {
+            k = menuLeave(who, 1);
+            if (k != who) {
                 r = k + 1;
                 menuSound(0x16);
             }
@@ -8030,14 +8028,14 @@ void menuComboEnd(void) {
     }
 }
 
-/* Has row a0 of the grid an element that is left? */
-u8 gridRowHasElement(u8 a0) {
+/* Has this row of the grid an element that is left? */
+u8 gridRowHasElement(u8 row) {
     s32 i;
     u8 r = 0;
 
-    if (gFighters[gBattle.fighter].s.gridRow >= a0) {
+    if (gFighters[gBattle.fighter].s.gridRow >= row) {
         for (i = 0; i < 10; i++) {
-            if (gStartGrids[gBattle.fighter][a0 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[a0 * 10 + i] & 0x40)) {
+            if (gStartGrids[gBattle.fighter][row * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[row * 10 + i] & 0x40)) {
                 r = 1;
                 break;
             }
@@ -8468,13 +8466,13 @@ void menuRun(void) {
     }
 }
 
-/* Can party member a0 act now? */
-s32 partyCanAct(u8 a0) {
+/* Can this party member act now? */
+s32 partyCanAct(u8 member) {
     s32 r = 0;
 
-    if (gBattleParty[a0] != 0xFF) {
+    if (gBattleParty[member] != 0xFF) {
         Fighter *t = gFighters;
-        Fighter *e = &t[a0];
+        Fighter *e = &t[member];
 
         if (!(e->s.status & CANNOT_ACT)) {
             r = e->s.stamina >= 10;
@@ -8556,13 +8554,13 @@ u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
 }
 
 /* ... with the usual speed, ... */
-u8 boxOpen(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
-    return boxOpenBy(a0, a1, a2, a3, a4, a5, 4);
+u8 boxOpen(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows) {
+    return boxOpenBy(box, x, y, w, h, grows, 4);
 }
 
 /* ... and faster. */
-u8 boxOpenFast(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
-    return boxOpenBy(a0, a1, a2, a3, a4, a5, 0x10);
+u8 boxOpenFast(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows) {
+    return boxOpenBy(box, x, y, w, h, grows, 0x10);
 }
 
 /* The opening is over: the battle begins. */
@@ -8587,8 +8585,8 @@ u8 battleBegin(void) {
 }
 
 /* Draw a sprite of the font of the list. */
-void monsterListFontDraw(s16 a0, s16 a1, s32 a2) {
-    shapeDrawResource(a0, a1, gMonsterListFont, a2, gDrawBuffer->ot2, 3, 0x80808080);
+void monsterListFontDraw(s16 x, s16 y, s32 n) {
+    shapeDrawResource(x, y, gMonsterListFont, n, gDrawBuffer->ot2, 3, 0x80808080);
 }
 
 /* Number of glyphs in a text; from 0xF8 on they take two bytes. */
@@ -8683,7 +8681,6 @@ void monsterListDraw(void) {
     s32 i, n, sum, v, sub, cnt, x;
     u8 *p, *l, *s;
     TextWindow *t;
-    s32 h;
     s32 oy;
 
     if (gMonsterListStep != 0 && gWindowStates[4] == 2) {
@@ -8975,11 +8972,11 @@ void monsterListAdd(u8 a, void *x) {
 void hitStatusEnd(void) {
 }
 
-/* Level of the grid that fighter a1 has after a0 more. */
-s16 gridLevelAfter(s16 a0, u8 a1) {
+/* Level of the grid that a fighter has after so many more. */
+s16 gridLevelAfter(s16 more, u8 who) {
     Fighter *t = gFighters;
-    Fighter *e = &t[a1];
-    s16 v = e->s.gridRow + a0;
+    Fighter *e = &t[who];
+    s16 v = e->s.gridRow + more;
 
     if (v >= e->s.topRow) {
         v = e->s.topRow;
@@ -9330,24 +9327,24 @@ void effectTech(void) {
     gBattle.effect = gTechEffect;
 }
 
-/* One more a2 in the list a0, at most 99. */
-void itemListAdd(u16 *a0, u8 *a1, u8 a2, s16 a3) {
+/* One more of an item in a list, at most 99. */
+void itemListAdd(u16 *items, u8 *counts, u8 item, s16 length) {
     s32 i;
     u8 f = 1;
 
-    for (i = 0; i < a3; i++) {
-        if (a0[i] == a2) {
+    for (i = 0; i < length; i++) {
+        if (items[i] == item) {
             f = 0;
-            if (++a1[i] >= 100)
-                a1[i] = 99;
+            if (++counts[i] >= 100)
+                counts[i] = 99;
             break;
         }
     }
     if (f) {
-        for (i = 0; i < a3; i++) {
-            if (a0[i] == 0) {
-                a0[i] = a2;
-                a1[i] = 1;
+        for (i = 0; i < length; i++) {
+            if (items[i] == 0) {
+                items[i] = item;
+                counts[i] = 1;
                 return;
             }
         }
@@ -9639,12 +9636,12 @@ void effect2C(void) {
     gBattle.caster2 = 4;
 }
 
-/* All techs of Pip get color a0. */
-void pipSetTechColors(u8 a0) {
+/* All techs of Pip get this color. */
+void pipSetTechColors(u8 color) {
     s32 i;
 
     for (i = 0; i < 0x12; i++) {
-        gBattleElements[gPipTechs[i]].color = (gBattleElements[gPipTechs[i]].color & 3) | (a0 & 0xFC);
+        gBattleElements[gPipTechs[i]].color = (gBattleElements[gPipTechs[i]].color & 3) | (color & 0xFC);
     }
 }
 
@@ -9676,7 +9673,7 @@ void pipSetTech(s16 a) {
 /* 0x2D: Pip takes another form: element->power is the character, from 0x2B on. */
 void effectPipForm(void) {
     s32 i;
-    u8 a, b;
+    u8 b;
     s16 *q;
 
     pipTakeMostUsedColor();
@@ -10099,13 +10096,13 @@ void comboChances(u8 a) {
     gBattle.stealChance = gBattle.chances[2];
 }
 
-/* Less 1 + the row of element a0 in the grid of a1. */
-s16 gridLevelCost(u16 a0, u8 a1) {
+/* Less 1 + the row that the element has in the grid of who. */
+s16 gridLevelCost(u16 element, u8 who) {
     s32 i;
     s32 r;
 
     for (i = 0; i < 0x50; i++) {
-        if (a0 == gStartGrids[a1][i]) {
+        if (element == gStartGrids[who][i]) {
             r = i / 10 + 1;
             break;
         }
@@ -10113,22 +10110,22 @@ s16 gridLevelCost(u16 a0, u8 a1) {
     return -r;
 }
 
-/* Fighter a0 is down. */
-void fighterFalls(u8 a0) {
+/* This fighter is down. */
+void fighterFalls(u8 who) {
     Fighter *base = gFighters;
-    Fighter *e = &base[a0];
+    Fighter *e = &base[who];
 
     if ((u16)e->s.staysWhenDown == 0)
-        gBattleChars[a0].flags |= 1;
+        gBattleChars[who].flags |= 1;
     e->c.status |= 0x80;
-    if (a0 < 3) {
-        gBattleChars[a0].flags &= ~0x200;
+    if (who < 3) {
+        gBattleChars[who].flags &= ~0x200;
         e->c.status &= 0x400480;
         e->c.status2 &= 0x1FE00000;
-        gBattle.defending[a0] = 0;
-        if (gHit.target == a0)
+        gBattle.defending[who] = 0;
+        if (gHit.target == who)
             gBattleScripts->orderDropped = 1;
-        gBattleScripts->running[a0 + 1] = 0xFF;
+        gBattleScripts->running[who + 1] = 0xFF;
     }
 }
 
@@ -10520,11 +10517,11 @@ void findMonsterPartners(void) {
 }
 
 /* Count the colors that are used while Pip is in the party. */
-void pipCountColor(u8 a0) {
-    u16 k = gColorNumber[a0] - 1;
+void pipCountColor(u8 color) {
+    u16 k = gColorNumber[color] - 1;
     u8 f = 0;
 
-    if (a0) {
+    if (color) {
         s32 i;
 
         for (i = 0; i < 3; i++) {
@@ -10534,10 +10531,8 @@ void pipCountColor(u8 a0) {
             }
         }
         if (f && k < 6) {
-            u8 *p = (u8 *)gBattleScripts + (k + 2) * 2;
-
-            if (++*(u16 *)(p + 0x84) > 0xFFFE)
-                *(u16 *)(p + 0x84) = 0xFFFF;
+            if (++gBattleScripts->vars[k + 2] > 0xFFFE)
+                gBattleScripts->vars[k + 2] = 0xFFFF;
         }
     }
 }
@@ -11479,11 +11474,11 @@ end:
 }
 
 /* All of the party or of the monsters, as bits. */
-u16 allOfSide(u8 a0) {
+u16 allOfSide(u8 enemies) {
     u16 r = 0;
     s32 i, n, s;
 
-    if (a0) {
+    if (enemies) {
         s = 3;
         n = 9;
     } else {
@@ -11499,11 +11494,11 @@ u16 allOfSide(u8 a0) {
 }
 
 /* The first one that is down. */
-u16 firstDown(u8 a0) {
+u16 firstDown(u8 enemies) {
     u16 r = 0;
     s32 i, s, n;
 
-    if (a0 == 0) {
+    if (enemies == 0) {
         s = 0;
         n = 3;
     } else {
@@ -11520,12 +11515,12 @@ u16 firstDown(u8 a0) {
 }
 
 /* A certain character, else the first one. */
-u16 targetCharacter(s32 a0) {
+u16 targetCharacter(s32 character) {
     u16 r = 1;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (fighterIsAlive(i) && gFighters[i].s.noTarget == 0 && gBattleParty[i] == a0) {
+        if (fighterIsAlive(i) && gFighters[i].s.noTarget == 0 && gBattleParty[i] == character) {
             r = fighterBit(i);
         }
     }
@@ -11827,14 +11822,14 @@ void aiNop70(void) {
 }
 
 /* How many of the three colors of the field are a, or (a >= 0x40) are the same. */
-u16 countFieldColor(u8 a0) {
+u16 countFieldColor(u8 color) {
     u8 n = 0;
     s32 i, j;
     u8 cnt[3];
 
-    if (a0 < 0x40) {
+    if (color < 0x40) {
         for (i = 0; i < 3; i++) {
-            if (gFieldColors[i * 4] == a0)
+            if (gFieldColors[i * 4] == color)
                 n++;
         }
         return n;
@@ -12485,8 +12480,8 @@ u8 aiSetTeam(s32 me, u8 *op) {
     return gCommandLengths[op[0]];
 }
 
-/* Put it beside another one (a2), and remember its place. */
-void placeFighter(s32 me, u8 *op, s32 a2) {
+/* Put it beside another one (if beside is set), and remember its place. */
+void placeFighter(s32 me, u8 *op, s32 beside) {
     BattleScripts *b = gBattleScripts;
     u8 k;
     FighterStates *s;
@@ -12496,7 +12491,7 @@ void placeFighter(s32 me, u8 *op, s32 a2) {
     else
         k = (u8)b->args[0] + 0x20;
     s = &gFighterStates[k];
-    if (a2 & 0xFF) {
+    if (beside & 0xFF) {
         FighterStates *t = &gFighterStates[(u8)(gColorNumber[gBattleScripts->args[1]] - 1)];
 
         s->s.actor->pos.vx = t->s.actor->pos.vx - 0x200000;

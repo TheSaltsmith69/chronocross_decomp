@@ -11,31 +11,19 @@ enum {
 typedef struct {
     u16 time, duration, travel, range;
     BattleChar *target;   /* 0x08 */
-} S61E8;
+} Dissolve;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
-} T3;
+} FaceT3;
 typedef struct {
     u32 c;
     s16 i0, i1, i2, i3;
-} T4;
+} FaceF4;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     s16 i0, i1, i2, i3;
-} T5;
-typedef struct {
-    u8 u0, v0, u1, v1, u2, v2;
-    s16 i2, i0, i1;
-} T3_2;
-typedef struct {
-    u32 c;
-    s16 i0, i1, i2, i3;
-} T4_2;
-typedef struct {
-    u8 u0, v0, u1, v1, u2, v2, u3, v3;
-    s16 i0, i1, i2, i3;
-} T5_2;
+} FaceT4;
 
 extern s32 gDepthShift;
 extern s32 gMostVerts;
@@ -44,8 +32,8 @@ extern u8 gEffectCommands[];
 VECTOR *particleMakeAll(s32);
 
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
-void dissolveTask(S61E8 *a0);
+void screenNegativeTask(s16 *task);
+void dissolveTask(Dissolve *task);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -53,26 +41,26 @@ void dissolveDraw(Actor *actor, s32 near, s32 range);
 void commandTransGenerater(Actor *actor, s32 name);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *ac;
-    S61E8 *t;
+    Dissolve *t;
 
     switch (mode) {
     case EFC_TRANS_GENERATER:
-        commandTransGenerater(lookupCaster(0)->actor, a->w[2]);
+        commandTransGenerater(lookupCaster(0)->actor, msg->w[2]);
         break;
     case EFC_NEGAPOSI:
-        screenNegative(mode, a);
+        screenNegative(mode, msg);
         break;
     case EFC_TARGET_DISAPPER:
         ac = lookupTarget(0);
         t = taskAllocMust(0xC, dissolveTask);
         t->time = 0;
-        t->duration = a->u[2];
+        t->duration = msg->u[2];
         t->target = ac;
-        t->travel = a->u[4];
-        t->range = a->u[5];
+        t->travel = msg->u[4];
+        t->range = msg->u[5];
         break;
     case 0:
         programStart();
@@ -82,10 +70,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -98,7 +86,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -109,9 +97,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -182,19 +170,19 @@ void screenNegativeTask(s16 *a0) {
 }
 
 /* Dissolve a model over time. */
-void dissolveTask(S61E8 *a0) {
-    Actor *actor = a0->target->actor;
+void dissolveTask(Dissolve *task) {
+    Actor *actor = task->target->actor;
     s32 s;
-    a0->time += gFrames;
-    if ((s16)a0->duration < (s16)a0->time) {
+    task->time += gFrames;
+    if ((s16)task->duration < (s16)task->time) {
         actor->flags &= 0xFFFE;
-        taskFree(a0);
+        taskFree(task);
     } else {
-        s = (s16)a0->travel * (s16)a0->time / (s16)a0->duration;
+        s = (s16)task->travel * (s16)task->time / (s16)task->duration;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
-        dissolveDraw(actor, s + (s16)a0->range, (s16)a0->range);
+        dissolveDraw(actor, s + (s16)task->range, (s16)task->range);
     }
 }
 
@@ -256,9 +244,9 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
     SVECTOR *v0, *v1, *v2, *v3, *t;
     POLY_GT4 *pk;
     POLY_F4 *pf;
-    T3 *q3;
-    T4 *q4;
-    T5 *q5;
+    FaceT3 *q3;
+    FaceF4 *q4;
+    FaceT4 *q5;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
     actor->flags |= 1;
@@ -288,7 +276,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
             switch (*p & 0xFF) {
             case 0x24: /* textured triangles */
                 p++;
-                q3 = (T3 *)*p++;
+                q3 = (FaceT3 *)*p++;
                 while (--n != -1) {
                     pk = (void *)gPacket;
                     gPacket += 0x28;
@@ -428,7 +416,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
                 break;
             case 0x20: /* flat triangles */
                 p++;
-                q4 = (T4 *)*p++;
+                q4 = (FaceF4 *)*p++;
                 while (--n != -1) {
                     pf = (void *)gPacket;
                     gPacket += 0x14;
@@ -482,7 +470,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
             case 0x28: /* flat quads */
                 n -= 2;
                 p++;
-                q4 = (T4 *)*p++;
+                q4 = (FaceF4 *)*p++;
                 while (--n != -1) {
                     if (q4->i0 >= 0) {
                         v0 = &gVertBuffer[q4->i0 / 8];
@@ -552,7 +540,7 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
             case 0x2C: /* textured quads */
                 n -= 2;
                 p++;
-                q5 = (T5 *)*p++;
+                q5 = (FaceT4 *)*p++;
                 while (--n != -1) {
                     if (q5->i0 >= 0) {
                         v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
@@ -767,9 +755,9 @@ void commandTransGenerater(Actor *actor, s32 name) {
     s32 n, r, l;
     SVECTOR *v0, *v1, *v2, *v3, *t;
     VECTOR *e;
-    T3_2 *q3;
-    T4_2 *q4;
-    T5_2 *q5;
+    FaceT3 *q3;
+    FaceF4 *q4;
+    FaceT4 *q5;
 
     h = (s32)resourceData(resourceFind(0xA, name));
     pts = memAlloc(gMostVerts * 8, 1, 1);
@@ -792,7 +780,7 @@ void commandTransGenerater(Actor *actor, s32 name) {
                 switch (*p & 0xFF) {
                 case 0x24: /* textured triangles */
                     p++;
-                    q3 = (T3_2 *)*p++;
+                    q3 = (FaceT3 *)*p++;
                     while (--n != -1) {
                         if (q3->i0 >= 0) {
                             v0 = &gVertBuffer[(q3->i0 >> 1) / 8];
@@ -853,7 +841,7 @@ void commandTransGenerater(Actor *actor, s32 name) {
                     break;
                 case 0x20: /* flat triangles */
                     p++;
-                    q4 = (T4_2 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
                             v0 = &gVertBuffer[q4->i0 / 8];
@@ -896,7 +884,7 @@ void commandTransGenerater(Actor *actor, s32 name) {
                 case 0x28: /* flat quads */
                     n -= 2;
                     p++;
-                    q4 = (T4_2 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
                             v0 = &gVertBuffer[q4->i0 / 8];
@@ -958,7 +946,7 @@ void commandTransGenerater(Actor *actor, s32 name) {
                 case 0x2C: /* textured quads */
                     n -= 2;
                     p++;
-                    q5 = (T5_2 *)*p++;
+                    q5 = (FaceT4 *)*p++;
                     while (--n != -1) {
                         if (q5->i0 >= 0) {
                             v0 = &gVertBuffer[(q5->i0 >> 1) / 8];

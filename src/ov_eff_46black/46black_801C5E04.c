@@ -12,39 +12,39 @@ typedef struct {
     CVECTOR c;
     s32 uv0, uv1;
     u16 uv2, i0, i1, i2;
-} Fc;
+} FaceFT3;
 typedef struct {
     u16 uv0, clut, uv1, tpage, uv2, uv3;
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
     CVECTOR c3;
-} Fc3;
+} Cell;
 typedef struct {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
     s32 uv0, uv1;
     u16 uv2, i0, i1, i2;
-} Fc2;
+} FaceGT3;
 typedef struct {
     SVECTOR *verts;
-    Fc *prims4;
-    Fc3 *cells;           /* 0x08 */
+    FaceFT3 *prims4;
+    Cell *cells;           /* 0x08 */
     s32 nverts;           /* 0x0C */
     u16 nprims4, flags;     /* 0x10 */
     u8 r, g, b, cd;  /* 0x14 */
     u8 pad18[0x4];
     s16 depth;            /* 0x1C */
     u16 nprims20;         /* 0x1E */
-    Fc2 *prims20;         /* 0x20 */
-} Dw;
+    FaceGT3 *prims20;         /* 0x20 */
+} SwirlGround;
 typedef struct {
     Actor *actor;
     u8 pad4[0x10];
     u32 common : 8;
     u32 hidden : 1;
-} S65B8;
+} HiddenActor;
 typedef struct {
     u32 tag;
     CVECTOR c0;
@@ -54,7 +54,7 @@ typedef struct {
     u16 uv1, tpage;
     s16 x2, y2;
     u16 uv2, pad;
-} Pk;
+} PolyFT3;
 typedef struct {
     u8 pad0[0x3];
     u8 len;
@@ -66,31 +66,7 @@ typedef struct {
     u16 uv1, tpage;
     CVECTOR c2;
     s16 x2, y2, uv2, pad;
-} Pk2;
-typedef struct {
-    u8 pad0[0x3];
-    u8 len;
-    CVECTOR c0;
-    s16 x0, y0;
-    u16 uv0, clut;
-    CVECTOR c1;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    CVECTOR c2;
-    s16 x2, y2, uv2, pad;
-} Pk3;
-typedef struct {
-    u8 pad0[0x3];
-    u8 len;
-    CVECTOR c0;
-    s16 x0, y0;
-    u16 uv0, clut;
-    CVECTOR c1;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    CVECTOR c2;
-    s16 x2, y2, uv2, pad;
-} Pk4;
+} PolyGT3;
 typedef struct {
     u8 pad0[0x3];
     u8 len;
@@ -106,23 +82,7 @@ typedef struct {
     CVECTOR c3;
     s16 x3, y3;
     u16 uv3, pad3;
-} Pk5;
-typedef struct {
-    u8 pad0[0x3];
-    u8 len;
-    CVECTOR c0;
-    s16 x0, y0;
-    u16 uv0, clut;
-    CVECTOR c1;
-    s16 x1, y1;
-    u16 uv1, tpage;
-    CVECTOR c2;
-    s16 x2, y2;
-    u16 uv2, pad;
-    CVECTOR c3;
-    s16 x3, y3;
-    u16 uv3, pad3;
-} Pk6;
+} PolyGT4;
 
 extern u8 gFogOn;
 extern s32 gDepthShift;
@@ -143,7 +103,7 @@ extern s32 gGroundRoll;
 extern s32 gGroundWait;
 extern s32 gGroundFrames;
 extern BattleChar *gWho; /* the character being worked on */
-extern Dw *gGround;
+extern SwirlGround *gGround;
 extern s16 gSwirlDepth;
 extern s16 gSwirlTranslucent;
 extern s16 gSwirlBlend;
@@ -158,7 +118,7 @@ void programFrame(void);
 void commandTargetStart(EffectMsg *msg);
 void commandBgStart(EffectMsg *msg);
 void commandEfEnd();
-void particleDrawSwirling(u8 *particle);
+void particleDrawSwirling(Particle *particle);
 void programStart(void);
 void programEnd(void);
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
@@ -166,13 +126,13 @@ void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no);
 void actorDrawSkinned(Actor *actor, u32 *ot);
 void modelDrawSwirling(Model *model, u32 *a);
-void swirlGroundDraw(Dw *p, s32 ot);
-void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
-void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
-void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
-void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
-void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r);
-void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r);
+void swirlGroundDraw(SwirlGround *p, s32 ot);
+void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot);
+void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot);
+void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot);
+void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot);
+void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r);
+void swirlGroundDrawFogCells(Cell *fc, s32 *ot, SVECTOR *r);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_TARGET_START/EFC_BG_START/EFC_EF_END run the
  * effects, others go to the default handler. Modes 0, EFC_TARGET_START, EFC_BG_START, EFC_EF_END, 1 return `ret` unset
@@ -263,25 +223,25 @@ void commandEfEnd() {
 
 /* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
-void particleDrawSwirling(u8 *particle) {
-    u8 *obj;
+void particleDrawSwirling(Particle *particle) {
+    Particle *obj;
     u8 hidden;
     Model *model;
 
-    hidden = particleSetGte((Particle *)particle);
+    hidden = particleSetGte(particle);
     obj = particle;
-    model = resourceData((Resource *)*(s32 *)(obj + 0x1C));
+    model = resourceData(obj->res);
     if (hidden == 0) {
-        *(u16 *)((u8 *)model + 0x26) = *(u16 *)(obj + 0x7E);
-        if (*(s32 *)(obj + 0x88) & 7) {
-            *(u16 *)((u8 *)model + 0x1A) |= 2;
-            *(u16 *)((u8 *)model + 0x20) |= 0x62;
-            *(u16 *)((u8 *)model + 0x20) |= ((*(obj + 0x88) & 7) - 1) << 5;
+        model->depth = obj->depth;
+        if (obj->flags & 7) {
+            model->flags |= MODEL_TRANSLUCENT;
+            model->blend |= 0x62;
+            model->blend |= ((*(u8 *)&obj->flags & 7) - 1) << 5;
         } else {
-            *(u16 *)((u8 *)model + 0x1A) &= ~2;
-            *(u16 *)((u8 *)model + 0x20) &= ~2;
+            model->flags &= ~MODEL_TRANSLUCENT;
+            model->blend &= ~2;
         }
-        *(s32 *)((u8 *)model + 0x1C) = *(s32 *)(obj + 0x74);
+        *(s32 *)&model->color = *(s32 *)&obj->color;
         modelDrawSwirling(model, gOt);
     }
 }
@@ -342,7 +302,7 @@ void programFrame(void) {
     gDbgTime += dt;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    swirlGroundDraw(gGround, (s32)gOt + 0x640);
+    swirlGroundDraw(gGround, (s32)(gOt + 400));
     gWho = lookupTarget(0);
     if (gWho->model & 0x8000) {
         i = 0;
@@ -391,9 +351,9 @@ void programFrame(void) {
 /* End: the ground is drawn as usual again and everybody who was not hidden before is shown. */
 void programEnd(void) {
     s32 i = 0;
-    S65B8 *p;
+    HiddenActor *p;
     gGround->flags = 0;
-    while ((p = (S65B8 *)(gWho = lookupChar(i))) != 0) {
+    while ((p = (HiddenActor *)(gWho = lookupChar(i))) != 0) {
         if (p->hidden == 0) {
             actorClearFlags(p->actor, ACTOR_HIDDEN);
         }
@@ -629,7 +589,7 @@ void modelDrawSwirling(Model *model, u32 *a) {
 }
 
 /* Draw the ground while it swirls, with or without fog. */
-void swirlGroundDraw(Dw *p, s32 ot) {
+void swirlGroundDraw(SwirlGround *p, s32 ot) {
     SVECTOR z;
     CVECTOR c;
 
@@ -665,13 +625,12 @@ void swirlGroundDraw(Dw *p, s32 ot) {
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the plain textured triangles of the ground. */
-void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
-    s32 *a;
+void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
     CVECTOR c;
     SVECTOR v0, v1, v2;
     s32 pad[12];
-    s32 flg, otz, dp;
-    Pk *p = (Pk *)gPacket;
+    s32 flg, otz;
+    PolyFT3 *p = (PolyFT3 *)gPacket;
     s16 ofs = (u16)gSwirlDepth;
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
@@ -694,7 +653,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         if (flg < 0) continue;
         gte_stsxy3_g3(p);
         gte_avsz3();
-        ((u8 *)p)[3] = 7;
+        ((P_TAG *)p)->len = 7;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
@@ -705,7 +664,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         c.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
         c.b = ((col & 0xFF) * f->c.b) >> 7;
         p->c0 = c;
-        ((u8 *)p)[3] = 7;
+        ((P_TAG *)p)->len = 7;
         p->c0.cd = 0x24;
         if (semi) {
             SetSemiTrans(p, 1);
@@ -721,13 +680,12 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the shaded textured triangles of the ground with fog. */
-void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
+void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
-    u32 t;
     s32 flg, otz, dp;
-    Pk2 *p = (Pk2 *)gPacket;
+    PolyGT3 *p = (PolyGT3 *)gPacket;
     s16 ofs = (u16)gSwirlDepth;
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
@@ -783,13 +741,13 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
 }
 
 /* Draw the plain textured triangles of the ground with fog. */
-void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
+void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
     CVECTOR c;
     SVECTOR v0, v1, v2;
     s32 pad[12];
 
     s32 flg, otz, dp;
-    Pk3 *p = (Pk3 *)gPacket;
+    PolyGT3 *p = (PolyGT3 *)gPacket;
     s16 ofs = (u16)gSwirlDepth;
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
@@ -841,13 +799,12 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
 }
 
 /* Draw the shaded textured triangles of the ground. */
-void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
+void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
-    u32 t;
-    s32 flg, otz, dp;
-    Pk4 *p = (Pk4 *)gPacket;
+    s32 flg, otz;
+    PolyGT3 *p = (PolyGT3 *)gPacket;
     s16 ofs = (u16)gSwirlDepth;
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
@@ -904,7 +861,7 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
 
 /* Draw the cells of the ground, without those in the rectangle r. */
-void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, otz;
@@ -914,8 +871,8 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
     u32 col = gSwirlColor;
-    Pk5 *p = (Pk5 *)gPacket;
-    Fc3 *f;
+    PolyGT4 *p = (PolyGT4 *)gPacket;
+    Cell *f;
 
     y = 0x1400;
     while (y > -0x1400) {
@@ -996,7 +953,7 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
 }
 
 /* Draw the cells of the ground with fog, without those in the rectangle r. */
-void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawFogCells(Cell *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, dp0, dp1, dp2, otz, dp3;
@@ -1006,8 +963,8 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     u16 semi = (u16)gSwirlTranslucent;
     u16 abr = (u16)gSwirlBlend;
     u32 col = gSwirlColor;
-    Pk6 *p = (Pk6 *)gPacket;
-    Fc3 *f;
+    PolyGT4 *p = (PolyGT4 *)gPacket;
+    Cell *f;
     v0.vy = 0;
     v1.vy = 0;
     v2.vy = 0;

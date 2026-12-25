@@ -857,8 +857,6 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", gHandPoses);
 /* One step of the water ripple simulation. */
 void rippleStep(void) {
     s32 x, y, v;
-    s32 w;
-    s32 *p;
 
     if (gWaterOn != 0) {
         if (gFrames != 0) {

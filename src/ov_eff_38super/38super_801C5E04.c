@@ -10,21 +10,21 @@ typedef struct {
     u16 time, duration;
     s32 amp, far, near;
     Actor *actor;         /* 0x10 */
-} Tk;
+} SuckInStart;
 typedef struct {
     s16 x, y, z;
-} S3;
+} Point3;
 typedef struct {
     s16 time, duration;
     s32 amp, far, near;
     Actor *actor;         /* 0x10 */
-} Tk2;
+} SuckIn;
 
 extern s32 gLastFrameTime;
 extern u8 gEffectCommands[];
-extern S3 gSuckInPoint; /* where the character is pulled to */
+extern Point3 gSuckInPoint; /* where the character is pulled to */
 void fighterDrawParts(Actor *, s32);
-void suckInTask(Tk2 *);
+void suckInTask(SuckIn *);
 
 void vertsRipple(Actor *actor);
 void actorDrawRippling(Actor *actor, u32 *ot);
@@ -33,11 +33,11 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    EffectMsg *e = a;
+    EffectMsg *e = msg;
     BattleChar *ac;
-    Tk *t;
+    SuckInStart *t;
     s32 i;
 
     switch (mode) {
@@ -59,10 +59,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -118,7 +118,7 @@ void actorDrawRippling(Actor *actor, u32 *ot) {
                 actorTransformVerts(actor, &gVertsOut);
             }
         }
-        actorGetBox(actor, (SVECTOR *)((u8 *)actor + 0x1E4), (SVECTOR *)((u8 *)actor + 0x1EC));
+        actorGetBox(actor, &actor->min, &actor->max);
         vertsRipple(actor);
         SetRotMatrix(gActorCamera);
         SetTransMatrix(gActorCamera);
@@ -130,7 +130,7 @@ void actorDrawRippling(Actor *actor, u32 *ot) {
 }
 
 /* Suck a character into the point gSuckInPoint, the nearest vertices first. */
-void suckInTask(Tk2 *t) {
+void suckInTask(SuckIn *t) {
     VECTOR b, a, v;
     SVECTOR s;
     VECTOR b2, a2;

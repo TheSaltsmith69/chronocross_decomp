@@ -120,12 +120,12 @@ void resultFontSelect(u8 ofs);
 void resultFontDraw(s16 x, s16 y, s32 sprite, s32 mode, s32 color);
 void resultFontDrawPlain(s16 x, s16 y, s32 sprite);
 u16 resultHasBit(u16 bits, u8 n);
-void resultSplitDigits(u32 a0);
+void resultSplitDigits(u32 number);
 u32 resultArchiveToPointers(u32 *p);
-void resultSound(u16 a0);
+void resultSound(u16 sound);
 void resultReadButtons(s32 unused);
 u8 *resultArchiveText(s32 kind, s32 n);
-void resultSmallLetter(s32 a0, s32 a1, u16 *a2);
+void resultSmallLetter(s32 letter, s32 shift, u16 *out);
 u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4);
 s32 resultTextToVram2(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind);
 s32 resultTextToVram3(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4);
@@ -167,10 +167,10 @@ void resultWorkOut(void);
 u8 healNobodyHurt(void);
 void healSortElements(u16 *a, u16 *b);
 void healCountEqual(void);
-u16 healStockLine(u16 a0);
+u16 healStockLine(u16 element);
 s32 healFindElements(void);
-u8 healOne(s32 a0, u8 a1);
-void healUseElement(u16 a0);
+u8 healOne(s32 points, u8 member);
+void healUseElement(u16 element);
 void healParty(u8 a);
 void growthAdd(u8 a);
 void growthShowNext(void);
@@ -208,13 +208,13 @@ u16 resultHasBit(u16 bits, u8 n) {
 }
 
 /* Digits of a number for gResultDigits, 0xFF for those in front that are not shown. */
-void resultSplitDigits(u32 a0) {
+void resultSplitDigits(u32 number) {
     u32 d = 100000000;
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        gResultDigits[i] = a0 / d;
-        a0 %= d;
+        gResultDigits[i] = number / d;
+        number %= d;
         d /= 10;
     }
     for (i = 1; i < 9; i++) {
@@ -239,7 +239,7 @@ u32 resultArchiveToPointers(u32 *p) {
 }
 
 /* Play a sound, unless the screen is not to be seen. */
-void resultSound(u16 a0) {
+void resultSound(u16 sound) {
     u8 r = 1;
 
     if (!(gPartyKind & 1) && gResultSoundOn != 0) {
@@ -250,7 +250,7 @@ void resultSound(u16 a0) {
             r = 0;
         }
         if (r) {
-            soundPlay(a0, 1, 0x80, 0x7F);
+            soundPlay(sound, 1, 0x80, 0x7F);
         }
     }
 }
@@ -328,7 +328,7 @@ u8 *resultArchiveText(s32 kind, s32 n) {
 }
 
 /* One letter of the small font, from bits to 4 bits per dot. */
-void resultSmallLetter(s32 a0, s32 a1, u16 *a2) {
+void resultSmallLetter(s32 letter, s32 shift, u16 *out) {
     u8 *buf;
     u8 *p;
     u16 *s;
@@ -336,7 +336,7 @@ void resultSmallLetter(s32 a0, s32 a1, u16 *a2) {
     s32 j;
     s32 k;
 
-    k = a0 * 11;
+    k = letter * 11;
     buf = (u8 *)memAlloc(0x100, 0, 3);
     p = buf;
     s = (u16 *)(gSmallFont + k * 2);
@@ -350,7 +350,7 @@ void resultSmallLetter(s32 a0, s32 a1, u16 *a2) {
     }
     for (i = 0; i < 11; i++) {
         for (j = 0; j < 16; j++) {
-            a2[i * 4 + j / 4] |= buf[i * 16 + j] << ((j % 4) * 4 + a1);
+            out[i * 4 + j / 4] |= buf[i * 16 + j] << ((j % 4) * 4 + shift);
         }
     }
     memFree(buf);
@@ -866,20 +866,20 @@ void resultLoadTables(void) {
         fileMakeAll(gResultPictures);
         resultArchiveToPointers((u32 *)gResultTablesFile);
         memNameNext("pg data");
-        gElementUses = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[5], 0);
+        gElementUses = (void *)unpackNew(gResultTablesFile[5], 0);
         memNameNext("exit mes");
-        gResultTexts = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[4], 0);
+        gResultTexts = (void *)unpackNew(gResultTablesFile[4], 0);
         memNameNext("grow data");
-        gGrowthSteps = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[1], 0);
+        gGrowthSteps = (void *)unpackNew(gResultTablesFile[1], 0);
         memNameNext("elm mask");
-        gStarPlaces = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[2], 0);
+        gStarPlaces = (void *)unpackNew(gResultTablesFile[2], 0);
         memNameNext("ditem data");
-        gDropTable = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[3], 0);
+        gDropTable = (void *)unpackNew(gResultTablesFile[3], 0);
         memNameNext("item data");
-        gItemInfos = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[6], 0);
+        gItemInfos = (void *)unpackNew(gResultTablesFile[6], 0);
         memNameNext("lv99 data");
-        gMostStats = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[7], 0);
-        memFree((void *)gResultTablesFile);
+        gMostStats = (void *)unpackNew(gResultTablesFile[7], 0);
+        memFree(gResultTablesFile);
         resultMakeTexts();
     }
     gResultLoadStep = 0;
@@ -1225,7 +1225,6 @@ void resultDrawHealUsed(void) {
     s32 k;
     s32 o;
     u16 *q;
-    u8 *d;
 
     resultDrawText(0xC0, 0x3E, 0x22, 0, 0);
     n = (i = 0);
@@ -1430,7 +1429,7 @@ void resultDrops(void) {
 
 /* The names of what was found, into the video memory. */
 void resultNameDrops(void) {
-    s32 i, n, md, v, k;
+    s32 i, n, md, k;
     ElementUse *pa;
     ItemInfo *pb;
 
@@ -2068,12 +2067,12 @@ void healCountEqual(void) {
 }
 
 /* Line of an element in the stock, a new one if there is none. */
-u16 healStockLine(u16 a0) {
+u16 healStockLine(u16 element) {
     u8 r = 1;
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.elements[i] == a0) {
+        if (gSave.elements[i] == element) {
             r = 0;
             break;
         }
@@ -2081,7 +2080,7 @@ u16 healStockLine(u16 a0) {
     if (r) {
         for (i = 0; i < 0xC0; i++) {
             if (gSave.elements[i] == 0) {
-                gSave.elements[i] = a0;
+                gSave.elements[i] = element;
                 break;
             }
         }
@@ -2164,15 +2163,15 @@ s32 healFindElements(void) {
     return r;
 }
 
-/* Heal one by a0. */
-u8 healOne(s32 a0, u8 a1) {
+/* Heal one member by so many points. */
+u8 healOne(s32 points, u8 member) {
     u8 r = 0;
     Fighter *p;
 
-    if (gResultParty[a1] != 0xFF) {
-        p = &gResultFighters[a1];
+    if (gResultParty[member] != 0xFF) {
+        p = &gResultFighters[member];
         if (!(p->c.status & 0x80) && p->c.hp < p->c.maxHp) {
-            p->c.hp += a0;
+            p->c.hp += points;
             r = 1;
             if (p->c.hp >= p->c.maxHp) {
                 p->c.hp = p->c.maxHp;
@@ -2183,13 +2182,13 @@ u8 healOne(s32 a0, u8 a1) {
 }
 
 /* Use one element. */
-void healUseElement(u16 a0) {
+void healUseElement(u16 element) {
     ElementUse *p;
     u8 b;
     s16 v;
     s32 i;
 
-    p = &gElementUses[a0];
+    p = &gElementUses[element];
     b = p->heals;
     v = gHealAmounts[b & 3];
     if (b & 0x80) {

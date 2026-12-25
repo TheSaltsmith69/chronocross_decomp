@@ -16,10 +16,10 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 k, EffectMsg *e) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 r;
 
-    switch (k) {
+    switch (mode) {
     case EFC_MIME: {
         Actor *m = lookupTarget(0)->actor;
 
@@ -37,7 +37,7 @@ s32 programMain(s32 k, EffectMsg *e) {
     case EFC_SET_MOT: {
         Actor *m = lookupTarget(0)->actor;
 
-        actorStartMotion(m, e->h[4], e->h[2]);
+        actorStartMotion(m, msg->h[4], msg->h[2]);
         m->loop = 1;
         break;
     }
@@ -62,10 +62,10 @@ s32 programMain(s32 k, EffectMsg *e) {
         break;
     case 2:
         programEnd();
-        r = effectCommand(2, e);
+        r = effectCommand(2, msg);
         break;
     default:
-        r = effectCommand(k, e);
+        r = effectCommand(mode, msg);
         break;
     }
     return r;

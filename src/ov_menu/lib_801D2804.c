@@ -35,7 +35,7 @@ extern void printfStub(char *, ...);
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
 s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
-    s32 i, j, m, n, k, sz, more, x, row;
+    s32 i, j, m, n, k, sz, more, x;
     u16 code;
     u8 *g;
     u16 *q;

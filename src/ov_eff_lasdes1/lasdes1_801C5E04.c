@@ -12,38 +12,38 @@ typedef struct {
     SVECTOR speedFrom;
     SVECTOR speedTo;
     u16 sizeFrom, sizeTo;    /* 0x14 */
-} Tk;
+} WobbleChange;
 typedef struct {
     s32 next, name, flags;
-} El;
+} ResourceName;
 typedef struct {
     s32 x, y, z;
     u8 padC[0x10];
-    El *res;              /* 0x1C */
+    ResourceName *res;              /* 0x1C */
     u8 pad20[0x30];
     s16 scaleX;           /* 0x50 */
     u8 pad52[0x16];
     s16 colorR, colorG, colorB; /* 0x68 */
-} Ob;
+} LightParticle;
 typedef struct {
     s16 code, pad2;
     u16 funcLow, funcHigh;
-} Op;
+} CallCommand;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
-} T3;
+} FaceT3;
 typedef struct {
     u32 c;
     s16 i0, i1, i2, i3;
-} T4;
+} FaceF4;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     s16 i0, i1, i2, i3;
-} T5;
+} FaceT4;
 typedef struct {
     u32 w[10];
-} G3;
+} WordsGT3;
 
 extern s32 gDepthShift;
 extern CVECTOR *gVertColors;
@@ -57,36 +57,36 @@ extern SVECTOR gWobbleSpeed;
 extern SVECTOR gWobbleAngles;
 
 void screenNegative(s32 mode, EffectMsg *msg);
-void screenNegativeTask(s16 *a0);
-void wobbleChangeTask(Tk *t);
-void particleLightVerts(Ob *o);
+void screenNegativeTask(s16 *task);
+void wobbleChangeTask(WobbleChange *t);
+void particleLightVerts(LightParticle *o);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void actorDrawWobbling(Actor *actor);
 
 /* Effect message handler. */
-s32 programMain(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    Tk *t;
+    WobbleChange *t;
 
     switch (mode) {
     case EFC_TARGET_LUSTER:
         taskEndAllOf(wobbleChangeTask);
         t = taskAllocMust(0x18, wobbleChangeTask);
         t->time = 0;
-        t->duration = a->u[2];
+        t->duration = msg->u[2];
         t->sizeFrom = *(u16 *)&gWobbleSize;
-        t->sizeTo = a->u[7];
+        t->sizeTo = msg->u[7];
         t->speedFrom.vx = gWobbleSpeed.vx;
         t->speedFrom.vy = gWobbleSpeed.vy;
         t->speedFrom.vz = gWobbleSpeed.vz;
-        t->speedTo.vx = a->u[4];
-        t->speedTo.vy = a->u[5];
-        t->speedTo.vz = a->u[6];
+        t->speedTo.vx = msg->u[4];
+        t->speedTo.vy = msg->u[5];
+        t->speedTo.vz = msg->u[6];
         break;
     case EFC_NEGAPOSI:
-        screenNegative(mode, a);
+        screenNegative(mode, msg);
         break;
     case 0:
         programStart();
@@ -96,10 +96,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, a);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, a);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -112,7 +112,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
-void screenNegativeTask(s16 *a0) {
+void screenNegativeTask(s16 *task) {
     DISPENV env;
     RECT rect;
     POLY_FT4 *p;
@@ -123,9 +123,9 @@ void screenNegativeTask(s16 *a0) {
 
     ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= gFrames;
-    if (a0[0] < 0) {
-        taskFree(a0);
+    task[0] -= gFrames;
+    if (task[0] < 0) {
+        taskFree(task);
         return;
     }
     for (i = 4; i >= 0; i--) {
@@ -196,7 +196,7 @@ void screenNegativeTask(s16 *a0) {
 }
 
 /* Change how strongly the model wobbles. */
-void wobbleChangeTask(Tk *t) {
+void wobbleChangeTask(WobbleChange *t) {
     SVECTOR v;
     s32 s;
 
@@ -221,7 +221,7 @@ void wobbleChangeTask(Tk *t) {
 }
 
 /* Draw function of the light: brighten the vertices of the target near its edge. */
-void particleLightVerts(Ob *o) {
+void particleLightVerts(LightParticle *o) {
     u8 unused[0x20];
     SVECTOR v;
     VECTOR a, b;
@@ -265,7 +265,7 @@ void particleLightVerts(Ob *o) {
 void programStart(void) {
     CVECTOR *p;
     Resource *res;
-    Op *o;
+    CallCommand *o;
     s32 i, n;
     u32 f;
 
@@ -383,9 +383,9 @@ void actorDrawWobbling(Actor *actor) {
     SVECTOR *v0, *v1, *v2, *v3, *t;
     POLY_GT4 *pk, *pk2;
     POLY_F4 *pf;
-    T3 *q3;
-    T4 *q4;
-    T5 *q5;
+    FaceT3 *q3;
+    FaceF4 *q4;
+    FaceT4 *q5;
 
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
@@ -426,7 +426,7 @@ void actorDrawWobbling(Actor *actor) {
                 switch (*p & 0xFF) {
                 case 0x24: /* textured triangles */
                     p++;
-                    q3 = (T3 *)*p++;
+                    q3 = (FaceT3 *)*p++;
                     while (--n != -1) {
                         pk = (void *)gPacket;
                         gPacket += 0x28;
@@ -507,7 +507,7 @@ void actorDrawWobbling(Actor *actor) {
                                     SetSemiTrans(pk, 1);
                                     pk2 = (void *)gPacket;
                                     gPacket += 0x34;
-                                    *(G3 *)pk2 = *(G3 *)pk;
+                                    *(WordsGT3 *)pk2 = *(WordsGT3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
@@ -520,7 +520,7 @@ void actorDrawWobbling(Actor *actor) {
                     break;
                 case 0x20: /* flat triangles */
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         pf = (void *)gPacket;
                         gPacket += 0x14;
@@ -580,7 +580,7 @@ void actorDrawWobbling(Actor *actor) {
                 case 0x28: /* flat quads */
                     n -= 2;
                     p++;
-                    q4 = (T4 *)*p++;
+                    q4 = (FaceF4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
                             v0 = &gWobbleVerts[q4->i0 / 8];
@@ -658,7 +658,7 @@ void actorDrawWobbling(Actor *actor) {
                 case 0x2C: /* textured quads */
                     n -= 2;
                     p++;
-                    q5 = (T5 *)*p++;
+                    q5 = (FaceT4 *)*p++;
                     while (--n != -1) {
                         if (q5->i0 >= 0) {
                             v0 = &gWobbleVerts[(q5->i0 >> 1) / 8];

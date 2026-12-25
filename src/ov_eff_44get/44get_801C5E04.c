@@ -26,7 +26,7 @@ void commandDead(EffectMsg *msg);
 void commandSeq(EffectMsg *msg);
 void programStart(void);
 void programEnd(void);
-void skinMoveVertex(SVECTOR *a0, SVECTOR *a1);
+void skinMoveVertex(SVECTOR *from, SVECTOR *to);
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
 void actorDrawSkinned(Actor *actor, u32 *ot);
 
@@ -178,13 +178,13 @@ void programEnd(void) {
 }
 
 /* Moves a vertex while the model is skinned. */
-void skinMoveVertex(SVECTOR *a0, SVECTOR *a1) {
+void skinMoveVertex(SVECTOR *from, SVECTOR *to) {
     s32 s = gWaveShift;
     s32 *q = &gWaveAngle;
     s32 *r = &gWaveWidth;
-    a1->vx = a0->vx + ((rsin(*q + (a0->vy << s)) * *r) >> 12);
-    a1->vy = a0->vy;
-    a1->vz = a0->vz;
+    to->vx = from->vx + ((rsin(*q + (from->vy << s)) * *r) >> 12);
+    to->vy = from->vy;
+    to->vz = from->vz;
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")

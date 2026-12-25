@@ -383,7 +383,7 @@ void dbgFontLoad(s32 x, s32 y) {
 }
 
 /* The window for the text. */
-void dbgTextWindow(s32 x, s32 y, s32 w, s32 h, s32 a4, s32 a5) {
+void dbgTextWindow(s32 x, s32 y, s32 w, s32 h, s32 unused1, s32 unused2) {
     *(u32 *)&gDbgColor = 0x80808080;
     gDbgWindow.x = x;
     gDbgWindow.y = y;
@@ -1226,7 +1226,7 @@ extern Actor *gBetweenResult;
 
 /* The matrix of a character, or (who2 is not 0) one that reaches from the first to the second:
  * what is in it goes from one to the other, 0x1000 in it is the whole way. */
-Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32 a5) {
+Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32 arg) {
     register u32 sp asm("$29");
     SVECTOR a;
     SVECTOR b;
@@ -1244,7 +1244,7 @@ Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32 a
         gBetweenPart = part;
         gBetweenWho2 = who2;
         gBetweenPart2 = part2;
-        gBetweenArg = a5;
+        gBetweenArg = arg;
         if (gBigStackUses == 0) {
             pushStack(gBigStackTop);
         }
@@ -1667,28 +1667,27 @@ void timLoad(s32 *tim) {
 }
 
 /* The same to another place; 0, 0: where the file says. */
-void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y) {
-#define tim ((s32 *)tim)
+void timLoadAt(void *file, s32 clutX, s32 clutY, s32 x, s32 y) {
     RECT r;
-    s32 *p = tim + 2;
+    Tim *tim = file;
+    TimBlock *block = &tim->first;
 
-    if (tim[1] & 8) {
-        p = (s32 *)((u8 *)p + tim[2]);
-        r = *(RECT *)(tim + 3);
+    if (tim->flags & 8) {
+        block = (TimBlock *)((u8 *)block + block->size);
+        r = tim->first.place;
         if (clutX | clutY) {
             r.x = clutX;
             r.y = clutY;
         }
-        LoadImage(&r, tim + 5);
+        LoadImage(&r, tim->first.data);
     }
-    clutX = (s32)p;    /* FAKE: decides registers */
-    r = *(RECT *)((s32 *)clutX + 1);
+    clutX = (s32)block; /* FAKE: decides registers */
+    r = ((TimBlock *)clutX)->place;
     if (x | y) {
         r.x = x;
         r.y = y;
     }
-    LoadImage(&r, (s32 *)clutX + 3);
-#undef tim
+    LoadImage(&r, ((TimBlock *)clutX)->data);
 }
 
 /* Reads a packed file bit by bit. */

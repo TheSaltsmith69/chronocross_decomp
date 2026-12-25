@@ -13,7 +13,7 @@ typedef struct {
 } SVec3;
 typedef struct {
     u16 x, y, z;
-} U3;
+} Speed;
 typedef struct {
     u8 pad0[0x10];
     SVec3 v0;
@@ -26,22 +26,22 @@ typedef struct {
     s16 pad2E;            /* 0x2E */
     u8 pad30[0xC];
     u16 wait, flyFrames;        /* 0x3C */
-    U3 vel;
+    Speed vel;
     s16 ncorners;         /* 0x46 */
     SVec3 acc;
     s16 pad4E;            /* 0x4E */
-} Tr;
+} Piece;
 typedef struct {
     u32 n;
-    Tr *t;
+    Piece *t;
     s32 color;            /* 0x08 */
-} H;
+} Pieces;
 typedef struct {
     CVECTOR c[4];
     SVECTOR v[4];
     u32 uv0, uv1;
     u16 uv2, uv3;
-} Sh;
+} PieceCorners;
 typedef struct {
     u8 pad0[0x3];
     u8 len;
@@ -57,32 +57,10 @@ typedef struct {
     CVECTOR c3;
     s32 x3;
     u16 uv3, p3;
-} Pk;
-typedef struct {
-    CVECTOR c[4];
-    SVECTOR v[4];
-    u32 uv0, uv1;
-    u16 uv2, uv3;
-} Sh2;
-typedef struct {
-    u8 pad0[0x3];
-    u8 len;
-    CVECTOR c0;
-    s32 x0;
-    u32 uv0;
-    CVECTOR c1;
-    s32 x1;
-    u32 uv1;
-    CVECTOR c2;
-    s32 x2;
-    u16 uv2, p2;
-    CVECTOR c3;
-    s32 x3;
-    u16 uv3, p3;
-} Pk2;
+} PolyGT4;
 typedef struct {
     u8 a, b, c, d;
-} C4_t;
+} ColorBytes;
 typedef struct {
     CVECTOR c[3];
     s32 c3;               /* 0x0C */
@@ -92,26 +70,16 @@ typedef struct {
     s16 uv2, uv3, wait, flyFrames; /* 0x38 */
     SVECTOR vel;
     SVECTOR acc;
-} Pt;
+} PieceTri;
 typedef struct {
     s32 c, uv0, uv1;
     u16 uv2, i2, i0, i1; /* 0x0C */
-} En;
-typedef struct {
-    CVECTOR c[3];
-    s32 c3;               /* 0x0C */
-    SVECTOR v[3];
-    u8 pad28[0x8];
-    s32 uv0, uv1;         /* 0x30 */
-    s16 uv2, uv3, wait, flyFrames; /* 0x38 */
-    SVECTOR vel;
-    SVECTOR acc;
-} Pt2;
+} FaceFT3;
 typedef struct {
     CVECTOR c[3];
     s32 uv0, uv1;
     u16 uv2, i2, i0, i1; /* 0x0C */
-} En2;
+} FaceGT3;
 typedef struct {
     CVECTOR c[3];
     s32 c3;               /* 0x0C */
@@ -123,13 +91,13 @@ typedef struct {
     s16 wait, flyFrames;        /* 0x3C */
     SVECTOR vel;
     SVECTOR acc;
-} Pt3;
+} PieceQuad;
 typedef struct {
     union { s32 w; u16 h[2]; } uv0;
     union { s32 w; u16 h[2]; } uv1;
     u16 uv2, uv3;          /* 0x08 */
     CVECTOR c[4];
-} En3;
+} Cell;
 
 extern s32 gDepthShift;
 extern u8 gEffectCommands[];
@@ -138,12 +106,12 @@ extern s32 gCommandNow; /* the command that is running, 0: none */
 extern SVECTOR gCenterPoint;
 extern s32 gFlyFrames;
 extern s32 gPieceCount;
-extern H *gPiecesMade;
-extern Tr *gPieceNext; /* free place for the next piece */
+extern Pieces *gPiecesMade;
+extern Piece *gPieceNext; /* free place for the next piece */
 extern s16 gPieceDepth;
 extern s16 gPieceTranslucent;
 extern s16 gPieceBlend;
-extern C4_t gPieceColor;
+extern ColorBytes gPieceColor;
 extern Actor *gTargetActors[];
 extern VECTOR gTargetPlaces[];
 extern SVECTOR gTargetTurns[];
@@ -153,23 +121,23 @@ extern s32 gTargetWaits[];
 extern BattleChar *gWho; /* the character being worked on */
 extern s32 gCommandFrames; /* and how many it takes */
 extern s32 gCommandTime; /* its frames so far */
-extern H *gPieces;
+extern Pieces *gPieces;
 extern Ground *gGround;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void VectorNormalSS(SVECTOR *, SVECTOR *);
-void colorMul(CVECTOR *, s32 *, En *);
-void piecesDraw(H *, s32, s32, s32);
-void piecesFromFT3(SVECTOR *, u16, En *);
-void piecesFromGT3(SVECTOR *, u16, En2 *);
+void colorMul(CVECTOR *, s32 *, FaceFT3 *);
+void piecesDraw(Pieces *, s32, s32, s32);
+void piecesFromFT3(SVECTOR *, u16, FaceFT3 *);
+void piecesFromGT3(SVECTOR *, u16, FaceGT3 *);
 
-void piecesFree(H *pieces);
+void piecesFree(Pieces *pieces);
 s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void pieceDrawTri(H *a, Sh *s, s32 *ot);
-void pieceDrawQuad(H *a, Sh2 *s, s32 *ot);
-Tr *pieceNext(void);
-H *piecesFromGround(Ground *ground, s32 top);
-void piecesFromGroundParts(u8 *ground);
-void piecesFromCells(En3 *a, void *b);
+void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot);
+void pieceDrawQuad(Pieces *a, PieceCorners *s, s32 *ot);
+Piece *pieceNext(void);
+Pieces *piecesFromGround(Ground *ground, s32 top);
+void piecesFromGroundParts(Ground *ground);
+void piecesFromCells(Cell *a, void *b);
 void commandSetPos(EffectMsg *msg);
 void commandDestruct(EffectMsg *msg);
 void commandReturn(EffectMsg *msg);
@@ -210,7 +178,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* Give back the memory of the pieces. */
-void piecesFree(H *pieces) {
+void piecesFree(Pieces *pieces) {
     memFree(pieces->t);
     memFree(pieces);
 }
@@ -245,9 +213,9 @@ s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
 }
 
 /* Move, turn and draw the pieces, each once its wait is over. */
-void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
+void piecesDraw(Pieces *h, s32 a, s32 g, s32 ot) {
     SVec3 d, c;
-    Tr *t = h->t;
+    Piece *t = h->t;
     u32 i;
 
     for (i = 0; i < h->n; i++) {
@@ -298,9 +266,9 @@ void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
             }
         }
         if (t->ncorners == 3) {
-            pieceDrawTri(h, (Sh *)t, (s32 *)a3);
+            pieceDrawTri(h, (PieceCorners *)t, (s32 *)ot);
         } else {
-            pieceDrawQuad(h, (Sh2 *)t, (s32 *)a3);
+            pieceDrawQuad(h, (PieceCorners *)t, (s32 *)ot);
         }
 next:
         t++;
@@ -318,9 +286,9 @@ next:
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw a piece with three corners. */
-void pieceDrawTri(H *a, Sh *s, s32 *ot) {
+void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot) {
     s32 flg, otz, dp;
-    Pk *p = (Pk *)gPacket;
+    PolyGT4 *p = (PolyGT4 *)gPacket;
 
     gPacket += 0x28;
     gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
@@ -347,9 +315,9 @@ void pieceDrawTri(H *a, Sh *s, s32 *ot) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a piece with four corners. */
-void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
+void pieceDrawQuad(Pieces *a, PieceCorners *s, s32 *ot) {
     s32 flg, otz;
-    Pk2 *p = (Pk2 *)gPacket;
+    PolyGT4 *p = (PolyGT4 *)gPacket;
 
     gPacket += 0x34;
     gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
@@ -378,66 +346,66 @@ void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
 }
 
 /* The next free piece of the list. */
-Tr *pieceNext(void) {
-    Tr *r = gPieceNext;
+Piece *pieceNext(void) {
+    Piece *r = gPieceNext;
     gPieceCount++;
-    gPieceNext = (Tr *)((s32)r + 0x50);
+    gPieceNext = r + 1;
     return r;
 }
 
 /* Make a list of loose pieces out of the ground. */
-H *piecesFromGround(Ground *ground, s32 top) {
-    H *pieces = memAlloc(0x10, top, 6);
+Pieces *piecesFromGround(Ground *ground, s32 top) {
+    Pieces *pieces = memAlloc(0x10, top, 6);
     pieces->t = memAlloc(0xBB80, top, 6);
     gPieceCount = 0;
     gPiecesMade = pieces;
     gPieceNext = pieces->t;
-    piecesFromGroundParts((u8 *)ground);
+    piecesFromGroundParts(ground);
     pieces->n = gPieceCount;
     return pieces;
 }
 
 /* The three kinds of polygons of the ground: plain triangles, shaded triangles and the grid of cells. */
-void piecesFromGroundParts(u8 *ground) {
+void piecesFromGroundParts(Ground *ground) {
     u8 buf[8];
     u8 c[4];
     u16 f;
     memset(buf, 0, 8);
-    f = *(u16 *)(ground + 0x12);
+    f = ground->flags;
     if (!(f & 1)) {
         gPieceTranslucent = f & 2;
         gPieceBlend = 0;
-        c[0] = ground[0x14];
-        c[1] = ground[0x15];
-        c[2] = ground[0x16];
+        c[0] = ground->color.r;
+        c[1] = ground->color.g;
+        c[2] = ground->color.b;
         gPieceDepth = 100;
         {
-            SVECTOR *x = (SVECTOR *)*(s32 *)ground;
-            s32 y = *(u16 *)(ground + 0x10);
-            En *z = (En *)*(s32 *)(ground + 4);
+            SVECTOR *x = (SVECTOR *)*(s32 *)&ground->verts;
+            s32 y = ground->nprims4;
+            FaceFT3 *z = ground->prims4;
             *(s32 *)&gPieceColor = *(s32 *)c;
             piecesFromFT3(x, y, z);
         }
-        piecesFromGT3((SVECTOR *)*(s32 *)ground, *(u16 *)(ground + 0x1E), (En2 *)*(s32 *)(ground + 0x20));
-        piecesFromCells((En3 *)*(s32 *)(ground + 8), buf);
+        piecesFromGT3(ground->verts, ground->nprims20, ground->prims20);
+        piecesFromCells((Cell *)ground->cells, buf);
     }
 }
 
 /* Make pieces out of plain textured triangles. They fly to the center; the farther along, the longer they wait. */
-void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
+void piecesFromFT3(SVECTOR *vv, u16 n, FaceFT3 *e) {
     CVECTOR c;
     SVECTOR m;
     SVECTOR v[3];
-    s32 un[12];
+    s32 unused[12];
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
-    Pt *p;
+    PieceTri *p;
     s32 x1, x3;
     u16 x2;
 
     i = n;
     if (i != 0) do {
-        p = (Pt *)pieceNext();
+        p = (PieceTri *)pieceNext();
         v[0] = vv[e->i0];
         v[1] = vv[e->i1];
         v[2] = vv[e->i2];
@@ -477,20 +445,20 @@ void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
 }
 
 /* The same for shaded textured triangles. */
-void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
+void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
     CVECTOR c, c1, c2;
     SVECTOR m;
     SVECTOR v[3];
-    s32 un[12];
+    s32 unused[12];
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
-    Pt2 *p;
+    PieceTri *p;
     s32 x1, x3;
     u16 x2;
 
     i = n;
     if (i != 0) do {
-        p = (Pt2 *)pieceNext();
+        p = (PieceTri *)pieceNext();
         v[0] = vv[e->i0];
         v[1] = vv[e->i1];
         v[2] = vv[e->i2];
@@ -501,9 +469,9 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
         p->uv0 = e->uv0;
         p->uv1 = e->uv1;
         p->uv2 = e->uv2;
-        colorMul(&c, &col, (En *)&e->c[0]);
-        colorMul(&c1, &col, (En *)&e->c[1]);
-        colorMul(&c2, &col, (En *)&e->c[2]);
+        colorMul(&c, &col, (FaceFT3 *)&e->c[0]);
+        colorMul(&c1, &col, (FaceFT3 *)&e->c[1]);
+        colorMul(&c2, &col, (FaceFT3 *)&e->c[2]);
         p->c[0] = c;
         p->c[1] = c1;
         p->c[2] = c2;
@@ -532,15 +500,15 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
 }
 
 /* The same for the cells of the grid, two triangles each. */
-void piecesFromCells(En3 *a, void *b) {
+void piecesFromCells(Cell *a, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
     SVECTOR m;
     s32 col = *(s32 *)&gPieceColor;
     s32 x, z, j, n, t, zz, s, k, r;
-    En3 *e;
+    Cell *e;
     SVECTOR *dd;
-    Pt3 *p;
+    PieceQuad *p;
 
     v[0].vy = 0;
     v[1].vy = 0;
@@ -560,14 +528,14 @@ void piecesFromCells(En3 *a, void *b) {
             v[2].vz = z - 0x400;
             v[3].vx = x + 0x400;
             v[3].vz = z - 0x400;
-            colorMul(&c0, &col, (En *)&e->c[0]);
-            colorMul(&c1, &col, (En *)&e->c[1]);
-            colorMul(&c2, &col, (En *)&e->c[2]);
-            colorMul(&c3, &col, (En *)&e->c[3]);
+            colorMul(&c0, &col, (FaceFT3 *)&e->c[0]);
+            colorMul(&c1, &col, (FaceFT3 *)&e->c[1]);
+            colorMul(&c2, &col, (FaceFT3 *)&e->c[2]);
+            colorMul(&c3, &col, (FaceFT3 *)&e->c[3]);
             t = k - x;
             for (j = 0; j < 2; j++) {
                 s = (t + zz) >> 6;
-                p = (Pt3 *)pieceNext();
+                p = (PieceQuad *)pieceNext();
                 if (j == 0) {
                     p->v[0] = v[0];
                     p->v[1] = v[1];

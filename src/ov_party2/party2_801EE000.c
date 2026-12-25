@@ -9,6 +9,14 @@ typedef struct {
 } Background;
 typedef struct { s32 w[0x2200]; } ModelData;
 
+/* A portrait: a TIM with 256 colors. */
+typedef struct {
+    u8 header[0x14];
+    u16 clut[0x100];
+    u8 pixelHeader[0xC];
+    u8 pixels[1];     /* 0x220 */
+} PortraitTim;
+
 extern u8 gSaveStandIn;             /* gSave.party[3] */
 extern s32 gPickCharacter;            /* character under the cursor, 0xFF: none */
 extern s32 gPickScrollY;            /* scroll position in pixels */
@@ -45,11 +53,11 @@ extern s32 gPickScroll;            /* scrolling: 1 down, 2 up */
 extern s32 gPickScrollFrames;            /* frames of scrolling left */
 extern s32 gPickLetterWidths[];          /* width of each letter */
 
-void standInPortraitLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
+void standInPortraitLoad(PortraitTim *image, s32 x, s32 y, s32 clutX, s32 clutY);
 void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot);
 void standInNameMake(s32 a);
 void standInSpritesMake(void);
-void standInDrawCursor(s32 a0, u32 *ot, s32 x, s32 y);
+void standInDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y);
 void standInPicturesLoad(void);
 s32 standInIsChosen(s32 character);
 s32 standInListPlace(s32 character);
@@ -78,11 +86,11 @@ s32 standInIsGone(s32 character) {
 }
 
 /* Put a portrait and its colors into the VRAM. */
-void standInPortraitLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
+void standInPortraitLoad(PortraitTim *image, s32 x, s32 y, s32 clutX, s32 clutY) {
     u16 *clut;
 
-    vramLoad(x, y, 0x20, 0x40, (u8 *)image + 0x220);
-    clut = (u16 *)((u8 *)image + 0x14);
+    vramLoad(x, y, 0x20, 0x40, image->pixels);
+    clut = image->clut;
     clutClearStp(clut, 0x100);
     vramLoad(clutX, clutY, 0x100, 1, clut);
 }
@@ -288,38 +296,38 @@ void standInSpritesMake(void) {
 }
 
 /* Draw the frame around a portrait: light at the top and left, dark at the bottom and right. */
-void standInDrawCursor(s32 a0, u32 *ot, s32 x, s32 y) {
+void standInDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y) {
     s32 x0 = x - 3;
     s32 y0 = y - 2;
 
-    SetLineF3(gPickCursor[a0][0] + gBufferIndex);
-    SetLineF3(gPickCursor[a0][1] + gBufferIndex);
-    (gPickCursor[a0][0] + gBufferIndex)->r0 = 0x40;
-    (gPickCursor[a0][0] + gBufferIndex)->g0 = 0x40;
-    (gPickCursor[a0][0] + gBufferIndex)->b0 = 0x40;
-    (gPickCursor[a0][1] + gBufferIndex)->r0 = 0xFF;
-    (gPickCursor[a0][1] + gBufferIndex)->g0 = 0xFF;
-    (gPickCursor[a0][1] + gBufferIndex)->b0 = 0xFF;
-    gPickCursor[a0][0][gBufferIndex].x0 = x + 0x41;
-    (gPickCursor[a0][0] + gBufferIndex)->y0 = y0;
-    (gPickCursor[a0][0] + gBufferIndex)->x1 = x + 0x41;
-    (gPickCursor[a0][0] + gBufferIndex)->y1 = y + 0x20;
-    (gPickCursor[a0][0] + gBufferIndex)->x2 = x0;
-    (gPickCursor[a0][0] + gBufferIndex)->y2 = y + 0x20;
-    gPickCursor[a0][1][gBufferIndex].x0 = x + 0x41;
-    gPickCursor[a0][1][gBufferIndex].y0 = y0;
-    gPickCursor[a0][1][gBufferIndex].x1 = x0;
-    gPickCursor[a0][1][gBufferIndex].y1 = y0;
-    gPickCursor[a0][1][gBufferIndex].x2 = x0;
-    gPickCursor[a0][1][gBufferIndex].y2 = y + 0x20;
-    addPrim(ot, gPickCursor[a0][0] + gBufferIndex);
-    addPrim(ot, gPickCursor[a0][1] + gBufferIndex);
+    SetLineF3(gPickCursor[cursor][0] + gBufferIndex);
+    SetLineF3(gPickCursor[cursor][1] + gBufferIndex);
+    (gPickCursor[cursor][0] + gBufferIndex)->r0 = 0x40;
+    (gPickCursor[cursor][0] + gBufferIndex)->g0 = 0x40;
+    (gPickCursor[cursor][0] + gBufferIndex)->b0 = 0x40;
+    (gPickCursor[cursor][1] + gBufferIndex)->r0 = 0xFF;
+    (gPickCursor[cursor][1] + gBufferIndex)->g0 = 0xFF;
+    (gPickCursor[cursor][1] + gBufferIndex)->b0 = 0xFF;
+    gPickCursor[cursor][0][gBufferIndex].x0 = x + 0x41;
+    (gPickCursor[cursor][0] + gBufferIndex)->y0 = y0;
+    (gPickCursor[cursor][0] + gBufferIndex)->x1 = x + 0x41;
+    (gPickCursor[cursor][0] + gBufferIndex)->y1 = y + 0x20;
+    (gPickCursor[cursor][0] + gBufferIndex)->x2 = x0;
+    (gPickCursor[cursor][0] + gBufferIndex)->y2 = y + 0x20;
+    gPickCursor[cursor][1][gBufferIndex].x0 = x + 0x41;
+    gPickCursor[cursor][1][gBufferIndex].y0 = y0;
+    gPickCursor[cursor][1][gBufferIndex].x1 = x0;
+    gPickCursor[cursor][1][gBufferIndex].y1 = y0;
+    gPickCursor[cursor][1][gBufferIndex].x2 = x0;
+    gPickCursor[cursor][1][gBufferIndex].y2 = y + 0x20;
+    addPrim(ot, gPickCursor[cursor][0] + gBufferIndex);
+    addPrim(ot, gPickCursor[cursor][1] + gBufferIndex);
 }
 
 /* Load the portraits of every recruited character plus the three screen images, and set up their quads. */
 void standInPicturesLoad(void) {
     u8 ids[0x2C];
-    s32 i, n, j;
+    s32 i, n;
     void *a, *b, *c;
 
     fadeCopyBegin();

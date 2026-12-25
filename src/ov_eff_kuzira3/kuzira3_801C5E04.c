@@ -14,33 +14,33 @@ typedef struct {
     s16 x, y, z, pad22, scaleTo, scaleFrom; /* 0x1C */
     BattleChar *target;   /* 0x28 */
     s16 frames;           /* 0x2C */
-} Ob;
+} Whirl;
 typedef struct {
     u8 pad0[0x1A];
     s16 target;           /* 0x1A */
-} Gs;
+} TimelineTargets;
 
-extern Gs *gTimelineNow;
+extern TimelineTargets *gTimelineNow;
 extern u8 gEffectCommands[];
-void returnTask(Ob *);
+void returnTask(Whirl *);
 
 void programStart(void);
 void programFrame(void);
-void whirlTask(Ob *t);
+void whirlTask(Whirl *t);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 msg, EffectMsg *a) {
-    EffectMsg *m = a;
+s32 programMain(s32 mode, EffectMsg *msg) {
+    EffectMsg *m = msg;
     s32 res;
     BattleChar *o;
     Actor *q;
-    Ob *t, *t2;
+    Whirl *t, *t2;
     s32 i, j, ang;
     BattleChar *o2;
     Actor *q2;
 
-    switch (msg) {
+    switch (mode) {
     case EFC_TARGET_GURUGURU:
         i = 0;
         while (lookupTarget(i++) != 0) {
@@ -96,10 +96,10 @@ s32 programMain(s32 msg, EffectMsg *a) {
         break;
     case 2:
         programEnd();
-        res = effectCommand(2, a);
+        res = effectCommand(2, msg);
         break;
     default:
-        res = effectCommand(msg, a);
+        res = effectCommand(mode, msg);
         break;
     }
     return res;
@@ -116,7 +116,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Ob *o) {
+void returnTask(Whirl *o) {
     SVECTOR r, t, u;
     MATRIX m4, m3;
     SVECTOR p, q;
@@ -177,7 +177,7 @@ void returnTask(Ob *o) {
 }
 
 /* Whirl a character through the air: move and turn it each frame. */
-void whirlTask(Ob *t) {
+void whirlTask(Whirl *t) {
     Actor *actor;
     s32 s, i;
 

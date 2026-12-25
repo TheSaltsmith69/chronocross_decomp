@@ -26,10 +26,10 @@ void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 m, EffectMsg *e) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 r, i;
 
-    switch (m) {
+    switch (mode) {
     case EFC_MIKATA_TARGET:
         gNewTargetCount = 0;
         for (i = 0; i != gAllTargetCount; i++) {
@@ -56,10 +56,10 @@ s32 programMain(s32 m, EffectMsg *e) {
         break;
     case 2:
         programEnd();
-        r = effectCommand(2, e);
+        r = effectCommand(2, msg);
         break;
     default:
-        r = effectCommand(m, e);
+        r = effectCommand(mode, msg);
         break;
     }
     return r;
