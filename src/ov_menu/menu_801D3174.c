@@ -2065,7 +2065,7 @@ void cardDrawColumn(s32 sel, void *ot, s32 fl, s32 kind) {
             n = 3;
             break;
         }
-        if (D_800E21F4 == 0) {
+        if (gColumnIsActive == 0) {
             gMenuBrightness = 0x40;
         }
         menuDrawPart(bx + 0x1B4, 0x89, gMenuWindowParts[0], t, ot, 0, 0x808080);
@@ -2075,7 +2075,7 @@ void cardDrawColumn(s32 sel, void *ot, s32 fl, s32 kind) {
             if (i == sel) {
                 col = 0x4E77;
             }
-            if (i == 0 && D_800E21F8 != 0) {
+            if (i == 0 && gSaveForbidden != 0) {
                 col = 0x404040;
             }
             menuDrawPart(bx + 0x1B4, 0x86, gMenuWindowParts[0], m + i, ot, 0, col);

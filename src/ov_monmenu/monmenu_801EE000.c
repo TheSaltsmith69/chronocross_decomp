@@ -401,7 +401,7 @@ void monsterMenuReset(void) {
     D_801F1B50 = 0;
     D_8006B3E4 = 0x14;
     D_8006B3E8 = 3;
-    D_800E64EC = 0;
+    gHandFrame = 0;
 }
 
 /* The buttons: choose one of the three places, then a monster from the list. */
@@ -429,11 +429,11 @@ void monsterMenuControl(void) {
                 D_801F1B44 = 0;
             }
         }
-        if (D_800E5620 & 0x20) {
+        if (gJustPressed & 0x20) {
             menuSoundPlay(8);
             D_801F1B40 = 1;
         }
-        if (D_800E5620 & 0x40) {
+        if (gJustPressed & 0x40) {
             menuSoundPlay(8);
             D_801F1B58 = D_801F18CC = 1;
             for (k = 0; k < 3; k++) {
@@ -533,7 +533,7 @@ void monsterMenuControl(void) {
             }
         }
         if (D_801F1B3C == 0) {
-            if (D_800E5620 & 0x20) {
+            if (gJustPressed & 0x20) {
                 if ((D_801F1024[D_801F1B48 + D_801F1B4C * 3 + D_801F1B54 * 3] & 0x8000) == 0) {
                     menuSoundPlay(8);
                     D_801F1024[D_801F1824[D_801F1B44]] &= 0xFF;
@@ -543,7 +543,7 @@ void monsterMenuControl(void) {
                     menuSoundPlay(0x18);
                 }
             }
-            if (D_800E5620 & 0x40) {
+            if (gJustPressed & 0x40) {
                 menuSoundPlay(8);
                 D_801F1B40 = 0;
             }
@@ -575,15 +575,15 @@ void monsterMenuVblank(void) {
     }
     monsterPacketsSwap();
     ot = D_801F1804[D_801F1800];
-    if (++D_800E64EC >= 0x28) {
-        D_800E64EC = 0;
+    if (++gHandFrame >= 0x28) {
+        gHandFrame = 0;
     }
     while (IsIdleGPU(1) == 1);
-    if (D_800E579A) {
+    if (gPictureReady) {
         PutDrawEnv(&gDrawBuffer->draw);
         PutDispEnv(&gDrawBuffer->disp);
         D_801F1BF4 = gBufferIndex;
-        D_800E579A = 0;
+        gPictureReady = 0;
         SetDispMask(D_801F1B5C);
     }
     while (IsIdleGPU(1) == 1);
@@ -607,12 +607,12 @@ void monsterMenuVblank(void) {
     SetDrawOffset(&D_801F1A54[D_801F1800], (u16 *)&D_801F1B2C[D_801F1800]);
     y = 100;
     if (D_801F1B40) {
-        monsterDrawCursor(gNameList->x + D_801F1B48 * 96, gNameList->y + D_801F1B4C * 13 - 2, ot, D_801F1800, D_800E64EC >> 3);
+        monsterDrawCursor(gNameList->x + D_801F1B48 * 96, gNameList->y + D_801F1B4C * 13 - 2, ot, D_801F1800, gHandFrame >> 3);
     } else {
         s32 x2 = D_801F1B44 * 96 + 0x10;
 
         x2 = x2 - (D_801F1134[D_801F1824[D_801F1B44]] >> 1) + 0x22;
-        monsterDrawCursor(x2, y - 2, ot, D_801F1800, D_800E64EC >> 3);
+        monsterDrawCursor(x2, y - 2, ot, D_801F1800, gHandFrame >> 3);
     }
     for (i = 0; i < 3; i++) {
         x = i * 96 + 0x16;
@@ -892,7 +892,7 @@ void monsterMenuRun(void) {
     DrawSync(0);
     VSync(0);
     vblankCallAdd(D_801F1008);
-    D_800E3A12 = 1;
+    gMonsterMenuRuns = 1;
     allocVertexBuffer(0x1000, 0);
     do {
         fieldFrameBegin();
@@ -907,7 +907,7 @@ void monsterMenuRun(void) {
         DrawSync(0);
         while (VSync(-1) < t + 1) {
         }
-        D_800E579A = 1;
+        gPictureReady = 1;
         VSync(0);
         D_801F1B5C = 1;
         t = VSync(-1);
@@ -916,12 +916,12 @@ void monsterMenuRun(void) {
         DrawOTag(&gDrawBuffer->ot2[7]);
         monsterModelLoadChanged();
     } while (D_801F1B58 != 1 || D_801F1B60 != 0 || D_801F1B68[0] != 1 || D_801F1B68[1] != 1 || D_801F1B68[2] != 1);
-    D_800E579A = 1;
+    gPictureReady = 1;
     D_801F1B5C = 0;
     DrawSync(0);
     VSync(0);
     freeVertexBuffer();
-    D_800E3A12 = 0;
+    gMonsterMenuRuns = 0;
     vblankCallRemove(D_801F1008);
     VSync(0);
     DrawSync(0);

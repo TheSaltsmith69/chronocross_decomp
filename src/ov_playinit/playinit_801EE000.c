@@ -6,10 +6,10 @@ extern u8 D_801EE4F8[];           /* items that are not taken over */
 
 /* The item in place a0 of the old list, or -1. */
 s32 newGamePlusItem(s32 a0) {
-    s32 v = D_800E4184->h2718[a0];
+    s32 v = gOldSave->h2718[a0];
     s32 i;
 
-    if (D_800E4184->b2A18[a0] == 0) {
+    if (gOldSave->b2A18[a0] == 0) {
         return -1;
     }
     for (i = 0; i < 11; i++) {
@@ -22,9 +22,9 @@ s32 newGamePlusItem(s32 a0) {
 
 /* The same for the second list. */
 s32 newGamePlusElement(s32 a0) {
-    s32 v = D_800E4184->h2B98[a0];
+    s32 v = gOldSave->h2B98[a0];
 
-    if (D_800E4184->b2D18[a0] == 0) {
+    if (gOldSave->b2D18[a0] == 0) {
         return -1;
     }
     if (v >= 0x7E) {
@@ -45,7 +45,7 @@ void newGamePlusStart(void) {
     u8 element, portrait;
     CharName *q;
 
-    if (D_800E39E1 != 0) {
+    if (gNewGamePlusStarting != 0) {
         for (i = 0; i < 44; i++) {
             portrait = gSave.chars[i].portrait;
             element = gSave.chars[i].element;
@@ -57,7 +57,7 @@ void newGamePlusStart(void) {
             for (j = 0; j < 0x30; j++) {
                 h40[j] = gSave.chars[i].h40[j];
             }
-            gSave.chars[i] = *(i + D_800E4184->chars);
+            gSave.chars[i] = *(i + gOldSave->chars);
             gSave.chars[i].wB0 &= ~0xFF;
             gSave.chars[i].portrait = portrait;
             gSave.chars[i].element = element;
@@ -71,14 +71,14 @@ void newGamePlusStart(void) {
             }
         }
         for (i = 0; i < 0x180; i++) {
-            itemsGive(newGamePlusItem(i), D_800E4184->b2A18[i]);
+            itemsGive(newGamePlusItem(i), gOldSave->b2A18[i]);
         }
         for (i = 0; i < 0xC0; i++) {
-            elementsGive(newGamePlusElement(i), D_800E4184->b2D18[i], 0);
+            elementsGive(newGamePlusElement(i), gOldSave->b2D18[i], 0);
         }
-        gSave.w37C8[0] = D_800E4184->w37C8[0] | D_800E4184->recruited[0] | D_800E4184->w37BC[0];
-        gSave.w37C8[1] = D_800E4184->w37C8[1] | D_800E4184->recruited[1] | D_800E4184->w37BC[1];
-        gSave.money += D_800E4184->money;
+        gSave.w37C8[0] = gOldSave->w37C8[0] | gOldSave->recruited[0] | gOldSave->w37BC[0];
+        gSave.w37C8[1] = gOldSave->w37C8[1] | gOldSave->recruited[1] | gOldSave->w37BC[1];
+        gSave.money += gOldSave->money;
         if (gSave.money > 9999999) {
             gSave.money = 9999999;
         }
@@ -86,23 +86,23 @@ void newGamePlusStart(void) {
             if (i != 4 && i != 5 && i != 8 && i != 9 && i != 7 && i != 0x10 && i != 0x11 && i != 0x16 && i != 0x2A &&
                 !((gSave.recruited[i >> 5] | gSave.w37BC[i >> 5]) & (1 << (i & 0x1F)))) {
                 q = &gSave.names[i];
-                *q = *(i + D_800E4184->names);
+                *q = *(i + gOldSave->names);
             }
         }
         for (i = 0; i < 0x160; i++) {
-            gSave.h30B4[i] = D_800E4184->h30B4[i];
+            gSave.h30B4[i] = gOldSave->h30B4[i];
         }
-        gSave.h30AC = D_800E4184->h30AC;
-        gSave.h30AE = D_800E4184->h30AE;
+        gSave.h30AC = gOldSave->h30AC;
+        gSave.h30AE = gOldSave->h30AE;
         gridOpenStarPlaces(1);
-        gSave.h37C4 |= D_800E4184->h37C4;
+        gSave.h37C4 |= gOldSave->h37C4;
         for (i = 0; i < 0x10; i++) {
-            gSave.h2310[i + 0x1F0] |= D_800E4184->h2310[i + 0x1F0];
+            gSave.h2310[i + 0x1F0] |= gOldSave->h2310[i + 0x1F0];
         }
         D_800E581E = 2;
         gSave.h2310[0x3F] = 2;
-        memFree(D_800E4184);
+        memFree(gOldSave);
         gSave.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */
     }
-    D_800E39E1 = 0;
+    gNewGamePlusStarting = 0;
 }

@@ -40,3 +40,7 @@ gBufferIndex = 0x800E3A44;
 gLayerScroll = 0x800E39E4;
 gPressed = 0x800E5758;
 gNameList = 0x801F1018;
+gMonsterMenuRuns = 0x800E3A12;
+gJustPressed = 0x800E5620;
+gPictureReady = 0x800E579A;
+gHandFrame = 0x800E64EC;

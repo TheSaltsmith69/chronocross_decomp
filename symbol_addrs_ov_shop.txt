@@ -153,3 +153,5 @@ gMenuTexts = 0x800E6968;
 gMenuFont = 0x800E6908;
 gShopWindowParts = 0x801DFE30;
 gShopBrightness = 0x801DFDFC;
+gShopNumber = 0x800E21EC;
+gColumnIsActive = 0x800E21F4;

@@ -8,3 +8,7 @@ itemsGive = 0x800BB58C; // type:func
 newGamePlusItem = 0x801EE000; // type:func
 newGamePlusElement = 0x801EE05C; // type:func
 newGamePlusStart = 0x801EE0B0; // type:func
+
+// variables
+gNewGamePlusStarting = 0x800E39E1;
+gOldSave = 0x800E4184;

@@ -19,7 +19,7 @@ void shopMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
-    D_800E21EC = mode;
+    gShopNumber = mode;
     D_8006B43E = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
@@ -92,7 +92,7 @@ void traderMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
-    D_800E21EC = mode;
+    gShopNumber = mode;
     D_8006B43E = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
@@ -165,7 +165,7 @@ void smithMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
-    D_800E21EC = mode;
+    gShopNumber = mode;
     D_8006B43E = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
@@ -341,7 +341,7 @@ void shopLoadTables(s32 mode) {
     D_801DFEAC = 0;
     D_801E0088 = 0;
     D_801E008C = 0;
-    D_801DFEA0 = D_801DFE9C + D_800E21EC * 0x20;
+    D_801DFEA0 = D_801DFE9C + gShopNumber * 0x20;
     lineListStart(0x20, 0xB);
     lineListAllNew();
 }
@@ -1338,7 +1338,7 @@ void traderLoadTables(s32 mode) {
     D_801DFD70 = 0;
     D_801E00A8 = 0;
     D_801E00B0 = 0;
-    D_801E00A4 = D_801E00A0 + D_800E21EC * 0x10;
+    D_801E00A4 = D_801E00A0 + gShopNumber * 0x10;
 }
 
 /* As shopCountInGrid. */
@@ -2177,7 +2177,7 @@ void smithLoadTables(s32 mode) {
     D_801DFDC8 = 0;
     D_801E0348 = 0;
     D_801E0350 = 0;
-    D_801E02B0 = D_801E02AC + D_800E21EC * 0x40;
+    D_801E02B0 = D_801E02AC + gShopNumber * 0x40;
     smithSayJapanese(0);
 }
 
@@ -4166,7 +4166,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
             y = tb.w[a];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
-        if (D_800E21F4 == 0) {
+        if (gColumnIsActive == 0) {
             gShopBrightness = 0x40;
         }
         base = 0x89;
@@ -4258,7 +4258,7 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
             y = tb.w[a];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
-        if (D_800E21F4 == 0) {
+        if (gColumnIsActive == 0) {
             gShopBrightness = 0x40;
         }
         base = 0x97;

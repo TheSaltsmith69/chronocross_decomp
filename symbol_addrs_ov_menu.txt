@@ -272,3 +272,6 @@ gCardBlock = 0x801F3C68;
 gMenuBrightness = 0x801F40D4;
 gElements = 0x801F4350;
 gMenuActor = 0x801F4298;
+gMenuResult = 0x800E21F0;
+gColumnIsActive = 0x800E21F4;
+gSaveForbidden = 0x800E21F8;

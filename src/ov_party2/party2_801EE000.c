@@ -344,8 +344,8 @@ void standInPicturesLoad(void) {
     fileSetDirectory(5);
     memFree(memAlloc(fileSize(0x736) * 44, 1, 2));
     for (i = 0; i < D_801F4F84; i++) {
-        D_801F2178[i].file = D_800E157C[ids[i]][0] + 0x736;
-        D_801F2178[i].dst = D_801F22E8[i] = memAlloc(fileSize(D_800E157C[ids[i]][0] + 0x736), 1, 2);
+        D_801F2178[i].file = gFaceOfModel[ids[i]][0] + 0x736;
+        D_801F2178[i].dst = D_801F22E8[i] = memAlloc(fileSize(gFaceOfModel[ids[i]][0] + 0x736), 1, 2);
     }
     D_801F2178[i].file = 0;
     D_801F2178[i].dst = 0;
@@ -448,7 +448,7 @@ void standInListRun(u32 *ot) {
     s32 i, n, k;
     RECT r;
 
-    if (D_800E4120 == 0) {
+    if (gPartyScreenOpen == 0) {
         return;
     }
     if (D_801F4F50 != 0) {
@@ -757,7 +757,7 @@ void standInMenuRun(void) {
     for (i = 0; i < 3; i++) {
         save[i] = gPartyObjects[i];
     }
-    sv = D_800E3C6C;
+    sv = gFieldLeader;
     DrawSync(0);
     packetBuffersFree();
     for (i = 0; i < 3; i++) {
@@ -769,7 +769,7 @@ void standInMenuRun(void) {
     hp = memAlloc(0x10000, 0, 2);
     vramStore(0x380, 0, 0x80, 0x100, hp);
     standInPicturesLoad();
-    D_800E4120 = 1;
+    gPartyScreenOpen = 1;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x280, 0xE0);
     SetDefDrawEnv(&gDrawBuffers[1].draw, 0, 0x100, 0x280, 0xE0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0x100, 0x280, 0xE0);
@@ -931,8 +931,8 @@ void standInMenuRun(void) {
         imageClutLoad(D_8007E778[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
         memFree(D_8007E778[gLoadingSlot]);
         partyModelReady(gLoadingSlot);
-        D_800E5464 = 0;
-        partyObjectStart(D_800E6490);
+        gPartyModelLoading = 0;
+        partyObjectStart(gLoadingCharacter);
         partyPlaceBeside();
     }
     br = 0;
@@ -954,7 +954,7 @@ void standInMenuRun(void) {
     vramClear(0, 0, 0x280, 0xE0);
     vramClear(0, 0x100, 0x280, 0xE0);
     D_8006B3E8 = 0;
-    D_800E4120 = 0;
+    gPartyScreenOpen = 0;
     while (areaThirdFileReady() == -1) {
     }
     SetSpad(0x1F8003FC);
@@ -965,7 +965,7 @@ void standInMenuRun(void) {
     SetGeomScreen(0x80);
     fieldFrameBegin();
     screenBuffersInit();
-    D_800E3C6C = sv;
+    gFieldLeader = sv;
     handSetClut(0x100, 0xFD);
     fadeOutToBlack(0);
     fadeInFromBlack(0x20);

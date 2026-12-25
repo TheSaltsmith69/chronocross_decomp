@@ -7,20 +7,20 @@
  */
 
 /* Pointers to the MDEC and DMA registers (filled in by the data section). */
-extern volatile u32 *D_800E1444; /* DMA0 (MDEC in) MADR */
-extern volatile u32 *D_800E1448; /* DMA0 BCR */
-extern volatile u32 *D_800E144C; /* DMA0 CHCR */
-extern volatile u32 *D_800E1450; /* DMA1 (MDEC out) MADR */
-extern volatile u32 *D_800E1454; /* DMA1 BCR */
-extern volatile u32 *D_800E1458; /* DMA1 CHCR */
-extern volatile u32 *D_800E1474; /* MDEC0 command/data */
-extern volatile u32 *D_800E1478; /* MDEC1 control/status */
-extern volatile u32 *D_800E147C; /* DPCR */
+extern volatile u32 *gMdecInAddress; /* DMA0 (MDEC in) MADR */
+extern volatile u32 *gMdecInBlocks; /* DMA0 BCR */
+extern volatile u32 *gMdecInControl; /* DMA0 CHCR */
+extern volatile u32 *gMdecOutAddress; /* DMA1 (MDEC out) MADR */
+extern volatile u32 *gMdecOutBlocks; /* DMA1 BCR */
+extern volatile u32 *gMdecOutControl; /* DMA1 CHCR */
+extern volatile u32 *gMdecData; /* MDEC0 command/data */
+extern volatile u32 *gMdecStatus; /* MDEC1 control/status */
+extern volatile u32 *gDmaControl; /* DPCR */
 
-extern u8 D_800E0524_h39B4[] asm("D_800E0524");
+extern u8 gVlcPacked_h39B4[] asm("gVlcPacked");
 void DecDCTvlcBuild(u8 *a) {
     s32 o = 0;
-    u8 *s = D_800E0524_h39B4;
+    u8 *s = gVlcPacked_h39B4;
     u8 *d = a;
     s32 i, n;
     u8 c;
@@ -65,43 +65,43 @@ void DecDCTReset(s32 mode) {
     MDEC_reset(mode);
 }
 
-extern u32 D_800E1338[], D_800E1378[], D_800E13BC[];
+extern u32 gMdecQuantY[], gMdecQuantC[], gMdecIdctTable[];
 /* PsyQ libpress DecDCTGetEnv */
 u32 *DecDCTGetEnv(u32 *env) {
     u32 *dest, *src;
     s32 i;
     dest = env;
-    src = D_800E1338;
+    src = gMdecQuantY;
     for (i = 15; i != -1; i--)
         *dest++ = *src++;
     dest = env + 16;
-    src = D_800E1378;
+    src = gMdecQuantC;
     for (i = 15; i != -1; i--)
         *dest++ = *src++;
     dest = env + 32;
-    src = D_800E13BC;
+    src = gMdecIdctTable;
     for (i = 31; i != -1; i--)
         *dest++ = *src++;
     return env;
 }
 
-extern u32 D_800E1338[], D_800E1378[];
-extern u32 D_800E1334[], D_800E13B8[];
+extern u32 gMdecQuantY[], gMdecQuantC[];
+extern u32 gMdecQuantCommand[], gMdecIdctCommand[];
 void MDEC_in(u32 *, u32);
 /* PsyQ libpress DecDCTPutEnv */
 u32 *DecDCTPutEnv(u32 *env) {
     u32 *dest, *src;
     s32 i;
-    dest = D_800E1338;
+    dest = gMdecQuantY;
     src = env;
     for (i = 15; i != -1; i--)
         *dest++ = *src++;
-    dest = D_800E1378;
+    dest = gMdecQuantC;
     src = env + 16;
     for (i = 15; i != -1; i--)
         *dest++ = *src++;
-    MDEC_in(D_800E1334, 0x20);
-    MDEC_in(D_800E13B8, 0x20);
+    MDEC_in(gMdecQuantCommand, 0x20);
+    MDEC_in(gMdecIdctCommand, 0x20);
     return env;
 }
 
@@ -160,26 +160,26 @@ void DecDCToutCallback(s32 func) {
     DMACallback(1, func);
 }
 
-extern u32 D_800E1334[], D_800E13B8[];
+extern u32 gMdecQuantCommand[], gMdecIdctCommand[];
 void MDEC_in(u32 *, u32);
 s32 printfStub(const char *, ...);
 /* PsyQ libpress MDEC_reset */
 void MDEC_reset(s32 mode) {
     switch (mode) {
     case 0:
-        *D_800E1478 = 0x80000000;
-        *D_800E144C = 0;
-        *D_800E1458 = 0;
-        *D_800E1478 = 0x60000000;
-        MDEC_in(D_800E1334, 0x20);
-        MDEC_in(D_800E13B8, 0x20);
+        *gMdecStatus = 0x80000000;
+        *gMdecInControl = 0;
+        *gMdecOutControl = 0;
+        *gMdecStatus = 0x60000000;
+        MDEC_in(gMdecQuantCommand, 0x20);
+        MDEC_in(gMdecIdctCommand, 0x20);
         break;
     case 1:
-        *D_800E1478 = 0x80000000;
-        *D_800E144C = 0;
-        *D_800E1458 = 0;
-        *D_800E1458;
-        *D_800E1478 = 0x60000000;
+        *gMdecStatus = 0x80000000;
+        *gMdecInControl = 0;
+        *gMdecOutControl = 0;
+        *gMdecOutControl;
+        *gMdecStatus = 0x60000000;
         break;
     default:
         printfStub("MDEC_rest:bad option(%d)\n", mode);
@@ -191,29 +191,29 @@ s32 MDEC_in_sync(void);
 /* Start a DMA transfer into the MDEC */
 void MDEC_in(u32 *buf, u32 size) {
     MDEC_in_sync();
-    *D_800E147C |= 0x88;
-    *D_800E1444 = (u32)(buf + 1);
-    *D_800E1448 = ((size >> 5) << 16) | 0x20;
-    *D_800E1474 = *buf;
-    *D_800E144C = 0x01000201;
+    *gDmaControl |= 0x88;
+    *gMdecInAddress = (u32)(buf + 1);
+    *gMdecInBlocks = ((size >> 5) << 16) | 0x20;
+    *gMdecData = *buf;
+    *gMdecInControl = 0x01000201;
 }
 
 s32 MDEC_out_sync(void);
 /* Start a DMA transfer out of the MDEC */
 void MDEC_out(u32 *buf, u32 size) {
     MDEC_out_sync();
-    *D_800E147C |= 0x88;
-    *D_800E1458 = 0;
-    *D_800E1450 = (u32)buf;
-    *D_800E1454 = ((size >> 5) << 16) | 0x20;
-    *D_800E1458 = 0x01000200;
+    *gDmaControl |= 0x88;
+    *gMdecOutControl = 0;
+    *gMdecOutAddress = (u32)buf;
+    *gMdecOutBlocks = ((size >> 5) << 16) | 0x20;
+    *gMdecOutControl = 0x01000200;
 }
 
 s32 MDEC_timeout(const char *);
 /* PsyQ libpress MDEC_in_sync */
 s32 MDEC_in_sync(void) {
     volatile s32 cnt = 0x100000;
-    while (*D_800E1478 & 0x20000000) {
+    while (*gMdecStatus & 0x20000000) {
         if (--cnt == -1) {
             MDEC_timeout("MDEC_in_sync");
             return -1;
@@ -226,7 +226,7 @@ s32 MDEC_timeout(const char *);
 /* PsyQ libpress MDEC_out_sync */
 s32 MDEC_out_sync(void) {
     volatile s32 cnt = 0x100000;
-    while (*D_800E1458 & 0x01000000) {
+    while (*gMdecOutControl & 0x01000000) {
         if (--cnt == -1) {
             MDEC_timeout("MDEC_out_sync");
             return -1;
@@ -236,26 +236,26 @@ s32 MDEC_out_sync(void) {
 }
 
 u32 MDEC_status(void) {
-    return *D_800E1478;
+    return *gMdecStatus;
 }
 
 /* PsyQ libpress: report a timeout and reset the MDEC */
 s32 MDEC_timeout(const char *name) {
     printfStub("%s timeout:\n", name);
     /* FAKE: the same reset in both branches; the compiler merges them */
-    if (D_800E1478) {
-        *D_800E1478 = 0x80000000;
-        *D_800E144C = 0;
-        *D_800E1458 = 0;
-        *D_800E1458;
-        *D_800E1478 = 0x60000000;
+    if (gMdecStatus) {
+        *gMdecStatus = 0x80000000;
+        *gMdecInControl = 0;
+        *gMdecOutControl = 0;
+        *gMdecOutControl;
+        *gMdecStatus = 0x60000000;
         return 0;
     }
-    *D_800E1478 = 0x80000000;
-    *D_800E144C = 0;
-    *D_800E1458 = 0;
-    *D_800E1458;
-    *D_800E1478 = 0x60000000;
+    *gMdecStatus = 0x80000000;
+    *gMdecInControl = 0;
+    *gMdecOutControl = 0;
+    *gMdecOutControl;
+    *gMdecStatus = 0x60000000;
     return 0;
 }
 asm("nop");

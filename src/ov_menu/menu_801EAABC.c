@@ -565,7 +565,7 @@ s32 cardPage(s32 buffer) {
             gMenu.item++;
         }
         if (pressedAlone(PAD_OK)) {
-            if (D_800E21F8 == 0 || gMenu.item != 0) {
+            if (gSaveForbidden == 0 || gMenu.item != 0) {
                 if (textQueueAllDone() != 0) {
                     menuPlaySound(8);
                     gMenu.page++;
@@ -778,7 +778,7 @@ s32 cardPage(s32 buffer) {
                 gMenu.page = D_801F3C8C;
                 menuPlaySoundVolume(0x19, 0x20);
                 menuPlaySoundVolume(0x76, 0x40);
-                D_800E21F0 = 1;
+                gMenuResult = 1;
                 saveFree();
                 cardButtonsOn();
                 cardSetMessages(gMenu.page);
