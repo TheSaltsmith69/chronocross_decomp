@@ -42,12 +42,12 @@ extern u16 D_8006EBB6;               /* place in D_80064030 */
 /* ov_battle, ov_enct, ov_result */
 void battleOpeningFree(void);
 void battleMain(void);
-void func_801EE364(void);
-void func_801F2B40(void);
-void func_801F2D90(void);
-s32 func_801F2E44(void);
-void func_801F2F34(void);
-void func_801F23F0(void);
+void enctLoadFonts(void);
+void enctBegin(void);
+void enctLoadAll(void);
+s32 enctOpening(void);
+void enctCopyScreen(void);
+void resultMain(void);
 
 /* Start to load a battle: the program, its start and, unless the song goes on, the battle song. */
 void func_800191D4(void) {
@@ -83,7 +83,7 @@ void func_800192E8(void) {
 
     D_8006B479 = 1;
     if (D_8006EBC0 != 0) {
-        func_801F2F34();
+        enctCopyScreen();
     }
     if (D_8006401C != 0xFF) {
         func_8003D504(D_8007240C);
@@ -121,11 +121,11 @@ void func_800192E8(void) {
     VSync(0);
     func_8003FA64();
     if (D_8006EBC0 != 0) {
-        func_801F2E44();
+        enctOpening();
     }
-    func_801F2B40();
-    func_801EE364();
-    func_801F2D90();
+    enctBegin();
+    enctLoadFonts();
+    enctLoadAll();
     if (D_8006EBC0 != 0) {
         battleOpeningFree();
     }
@@ -133,7 +133,7 @@ void func_800192E8(void) {
     battleMain();      /* the battle itself */
     VSync(0);
     func_8003FA64();
-    func_801F23F0();
+    resultMain();
     r.x = 0;
     r.y = 0;
     r.w = 640;

@@ -128,17 +128,17 @@ void func_803414B0(void);
 void func_80342A20(void);
 void func_80342CA4(s32 who, s32, s32);
 
-void func_801EE5A8(void);
-void func_801EE850(u8 n);
-void func_801EF858(void);
-void func_801F0CEC(void);
-void func_801F117C(u8 n);
-void func_801F15F0(u8 n, u8 monster);
-void func_801F1864(u8 n, u8 who);
-void func_801F213C(void);
+void enctLoadGround(void);
+void enctEquipmentAdd(u8 n);
+void enctMonsterMemory(void);
+void enctLoadParty(void);
+void enctFillGrid(u8 n);
+void enctSetMonster(u8 n, u8 monster);
+void enctSetCharacter(u8 n, u8 who);
+void enctChooseEncounter(void);
 
 /* Draw for ever. */
-void func_801EE000(void) {
+void enctDrawForEver(void) {
     while (1) {
         frameBegin();
         SetRotMatrix(D_8007ED6C);
@@ -148,7 +148,7 @@ void func_801EE000(void) {
 }
 
 /* Go on drawing until the files are loaded. */
-void func_801EE040(void) {
+void enctDrawWhileLoading(void) {
     while (func_80044DD4()) {
         frameBegin();
         SetRotMatrix(D_8007ED6C);
@@ -158,7 +158,7 @@ void func_801EE040(void) {
 }
 
 /* One frame. */
-void func_801EE0A0(void) {
+void enctFrame(void) {
     frameBegin();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
@@ -166,19 +166,19 @@ void func_801EE0A0(void) {
 }
 
 /* Start a frame: what takes long is done between this ... */
-void func_801EE0E4(void) {
+void enctFrameBegin(void) {
     frameBegin();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
 }
 
 /* ... and this, the end of the frame. */
-void func_801EE120(void) {
+void enctFrameEnd(void) {
     frameEnd();
 }
 
 /* Settings of a frame buffer: it is cleared to black, 216 lines are shown. */
-void func_801EE140(DrawBuffer *p) {
+void enctSetBuffer(DrawBuffer *p) {
     p->draw.isbg = 1;
     p->draw.dtd = 1;
     p->disp.screen.y = 10;
@@ -191,7 +191,7 @@ void func_801EE140(DrawBuffer *p) {
 }
 
 /* Set up the screen and the camera. */
-void func_801EE178(void) {
+void enctScreenInit(void) {
     D_1F800000 = 5;
     InitGeom();
     func_80026784(160, 112);
@@ -200,8 +200,8 @@ void func_801EE178(void) {
     SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 320, 224);
     SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 320, 224);
     SetDefDrawEnv(&D_8007EE88[1].draw, 320, 0, 320, 224);
-    func_801EE140(&D_8007EE88[0]);
-    func_801EE140(&D_8007EE88[1]);
+    enctSetBuffer(&D_8007EE88[0]);
+    enctSetBuffer(&D_8007EE88[1]);
     D_8006EB60.rot.vz = 0;
     D_8006EB60.rot.vy = 0;
     D_8006EB60.rot.vx = 0;
@@ -225,7 +225,7 @@ void func_801EE178(void) {
 }
 
 /* The font whose name is at this place of the list; the result is the caller's D_800DA620. */
-void func_801EE2F4(u8 ofs) {
+void enctFindFont(u8 ofs) {
     Resource *h;
 
     h = func_80041F0C(3, D_801F4D9C[ofs] + (D_801F4D9C[ofs + 1] << 8)
@@ -233,17 +233,17 @@ void func_801EE2F4(u8 ofs) {
     D_800DA620 = h;
     func_80041F6C(h);
 }
-#define findFont(ofs) ((s32(*)(s32))func_801EE2F4)(ofs)   /* it returns what func_80041F6C has left in $v0 */
+#define findFont(ofs) ((s32(*)(s32))enctFindFont)(ofs)    /* it returns what func_80041F6C has left in $v0 */
 
 /* Load the fonts and find each of them. */
-void func_801EE364(void) {
+void enctLoadFonts(void) {
     s32 i;
 
     func_8004582C(6);
     func_8003DB78(D_80355D08);
     D_800DDF38 = func_8003D8F4(func_80044924(15), 0, 3);
     func_80045F14(15, D_800DDF38, 0);
-    func_801EE040();
+    enctDrawWhileLoading();
     func_80029CEC(D_800DDF38, 6, 15);
     func_80041AEC(D_800DDF38);
     func_80042004(D_800DDF38);
@@ -274,7 +274,7 @@ void func_801EE364(void) {
 }
 
 /* Load the battle ground and start the camera: one of its scripts by chance, or that for a boss. */
-void func_801EE5A8(void) {
+void enctLoadGround(void) {
     RECT r;
     s32 names[8];
     s32 boss, i, n, name;
@@ -295,7 +295,7 @@ void func_801EE5A8(void) {
     func_8003DB78(D_80355D18);
     D_800DDEE8 = func_8003D8F4(func_80044924(D_80072404 + 18), 0, 3);
     func_80045F14(D_80072404 + 18, D_800DDEE8, 0);
-    func_801EE040();
+    enctDrawWhileLoading();
     func_80029CEC(D_800DDEE8, 6, D_80072404 + 18);
     func_80041AEC(D_800DDEE8);
     func_80042004(D_800DDEE8);
@@ -341,7 +341,7 @@ static __inline__ s32 third(s32 a) {
 }
 
 /* What the equipment of a fighter comes to: 0 weapon, 1 armor, 2 to 4 accessories. */
-void func_801EE850(u8 n) {
+void enctEquipmentAdd(u8 n) {
     s16 attack = 0;
     s16 b5sum = 0;
     s16 hit = 0;
@@ -423,7 +423,7 @@ typedef struct {
 } NewCharBits;
 
 /* Enter a fighter into the list that the effects use. */
-void func_801EEC54(u8 n) {
+void enctFighterEnter(u8 n) {
     Fighter *p = &D_800DB078[n];
     FighterState *s = &D_800DB078[n].s;
     u8 t;
@@ -448,7 +448,7 @@ void func_801EEC54(u8 n) {
 }
 
 /* Copy the data of a fighter's five pieces of equipment. */
-void func_801EED70(u8 n) {
+void enctEquipmentLookUp(u8 n) {
     u8 which[5];
     Equipment *all;
     Equipment *to;
@@ -457,7 +457,7 @@ void func_801EED70(u8 n) {
     u8 *w;
 
     i = 0;
-    func_801EE0E4();
+    enctFrameBegin();
     all = D_801F4EA4;
     p = &D_800DB078[n];
     which[0] = p->c.h20;
@@ -469,12 +469,12 @@ void func_801EED70(u8 n) {
     for (to = &D_800DB078[n].items[i]; i < 5; i++) {
         memmove(to++, &all[w[i]], sizeof(Equipment));
     }
-    func_801EE850(n);
-    func_801EE120();
+    enctEquipmentAdd(n);
+    enctFrameEnd();
 }
 
 /* Load a member of the party: texture, model, weapon. "who" is not used. */
-void func_801EEE64(u8 n, u8 who) {
+void enctLoadMember(u8 n, u8 who) {
     MATRIX m1;
     FighterState *s;
     Fighter *p;
@@ -503,9 +503,9 @@ void func_801EEE64(u8 n, u8 who) {
     form = &D_800DA6F8;
     func_8004582C(14);
     if (D_8006EB5D & 1) {
-        func_801F15F0(n, D_8007239C[n]);
+        enctSetMonster(n, D_8007239C[n]);
     } else {
-        func_801F1864(n, D_800DA612[n]);
+        enctSetCharacter(n, D_800DA612[n]);
     }
     id = p->c.portrait * 3;
     image = func_8003D8F4(func_80044924(id + 2), 1, 3);
@@ -524,7 +524,7 @@ void func_801EEE64(u8 n, u8 who) {
     D_800DDCD0[i].file = 0;
     D_800DDCD0[i].dst = 0;
     func_80046698(D_800DDCD0, 0x80);
-    func_801EE040();
+    enctDrawWhileLoading();
     if (D_8006EB5D & 1) {
         func_8003332C(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = image;
@@ -539,7 +539,7 @@ void func_801EEE64(u8 n, u8 who) {
     if (((ModelImage *)v)->b1C != 0 || ((ModelImage *)v)->b1D != 0) {
         D_801F4EB5 = 1;
     }
-    func_801EED70(n);
+    enctEquipmentLookUp(n);
     if (p->c.h20 != 0) {   /* the file has a texture and a model for each kind of weapon */
         archiveToPointers(weapon);
         kind = D_800DB078[n].items[0].kind * 2 | 1;
@@ -558,10 +558,10 @@ void func_801EEE64(u8 n, u8 who) {
         s->weaponSize = len;
         memmove(dst, (void *)o[1], len);
         size += len;
-        func_801EE0A0();
+        enctFrame();
         func_8003D504(weapon);
     }
-    func_801EE0E4();
+    enctFrameBegin();
     v = s->model;
     dst = (u8 *)v + 0x12000;
     s->w18 = dst;
@@ -584,8 +584,8 @@ void func_801EEE64(u8 n, u8 who) {
     actorSaveOpenEyes(s->actor);
     actorSetClut(s->actor, 0, n * 2 + 240);
     actorMoveUvDown(s->actor);
-    func_801EE120();
-    func_801EE0E4();
+    enctFrameEnd();
+    enctFrameBegin();
     if (p->c.h20 != 0) {
         if (D_800DB078[n].items[0].kind == 5) {
             s->actor->flags |= 0x1000;
@@ -614,9 +614,9 @@ void func_801EEE64(u8 n, u8 who) {
     }
     s->angle = s->homeAngle = form->angle[n] * 8;
     s->stamina = 70;
-    func_801EE120();
-    func_801EE0E4();
-    func_801EEC54(n);
+    enctFrameEnd();
+    enctFrameBegin();
+    enctFighterEnter(n);
     if (D_800DB078[n].c.h16 / 4 >= D_800DB078[n].c.hB8) {
         D_800DDD38[n].w14 |= 0x80000000;   /* few HP */
     }
@@ -668,11 +668,11 @@ void func_801EEE64(u8 n, u8 who) {
     if (s->h2 >= s->h50) {
         s->h2 = s->h50;
     }
-    func_801EE120();
+    enctFrameEnd();
 }
 
 /* Get memory for the models of the monsters: count what they and their weapons need. */
-void func_801EF858(void) {
+void enctMonsterMemory(void) {
     u8 files[8];
     void *weapons[4];
     u8 any = 0;
@@ -712,7 +712,7 @@ void func_801EF858(void) {
             D_800DDCD0[j].file = 0;
             D_800DDCD0[j].dst = 0;
             func_80046698(D_800DDCD0, 0x80);
-            func_801EE040();
+            enctDrawWhileLoading();
             n = 0;
             for (i = 0; i < 3; i++) {
                 if (files[i]) {
@@ -733,7 +733,7 @@ void func_801EF858(void) {
 }
 
 /* Size of a texture (TIM file): columns of 64, or lines, 128 or 256. */
-s32 func_801EFB78(u8 *tim, u8 lines) {
+s32 enctTextureSize(u8 *tim, u8 lines) {
     u32 w;
     u32 h;
 
@@ -755,7 +755,7 @@ s32 func_801EFB78(u8 *tim, u8 lines) {
 
 /* Load a monster into place n: id is its kind, slot which of the three kinds that is, load: the
  * first of its kind. The result is 0 if there would be too much to draw: then it stays away. */
-s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
+s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     MATRIX m1;
     s32 out;
     void *image;
@@ -789,7 +789,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     p = &D_800DB078[n];
     s->model = D_800DAC30[slot];
     base = first + D_800DAE00;
-    func_801F15F0(n, id);
+    enctSetMonster(n, id);
     if (D_8006EBBE == ENCOUNTER_SERGE) {   /* the party of ENCOUNTER_LYNX: Serge, Kid and a third one */
         switch (n - 3) {
         case 0:
@@ -868,8 +868,8 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         D_800DDCD0[i].file = 0;
         D_800DDCD0[i].dst = 0;
         func_80046698(D_800DDCD0, 0x80);
-        func_801EE040();
-        if (D_800DAA52 != 0 && (u16)func_801EFB78(image, 1) == 256) {   /* a high one needs a column of its own */
+        enctDrawWhileLoading();
+        if (D_800DAA52 != 0 && (u16)enctTextureSize(image, 1) == 256) { /* a high one needs a column of its own */
             D_800DAA52 = 0;
             D_800DAA51++;
         }
@@ -896,8 +896,8 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             D_801F4EB5 = 1;
         }
         if (p->c.h20 != 0 && p->c.b2F != 0) {
-            func_801EED70(n);
-            func_801EE0A0();
+            enctEquipmentLookUp(n);
+            enctFrame();
             wait = 0;
             setStats = 0;
             archiveToPointers(weapon);
@@ -916,19 +916,19 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             s->weaponSize = len;
             D_800DA6E8 = dst;
             memmove(s->weapon, (void *)o[1], len);
-            func_801EE0A0();
+            enctFrame();
             func_8003D504(weapon);
         }
         actorFileToPointers(s->model);
         v = s->model;
         v = (u8 *)v + size;
         D_800DAC30[slot + 1] = v;
-        D_800DAA52 = (D_800DAA52 + (u16)func_801EFB78(image, 1)) & 0xFF;
+        D_800DAA52 = (D_800DAA52 + (u16)enctTextureSize(image, 1)) & 0xFF;
         if (D_800DAA52 == 0) {
-            D_800DAA51 += func_801EFB78(image, 0);
+            D_800DAA51 += enctTextureSize(image, 0);
         }
         if (wait) {
-            func_801EE0A0();
+            enctFrame();
         }
         if (D_8006EBBE == ENCOUNTER_SERGE) {
             func_8003D504(file);
@@ -967,9 +967,9 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     }
     if (ret) {
         if (setStats) {
-            func_801EED70(n);
+            enctEquipmentLookUp(n);
         }
-        func_801EE0E4();
+        enctFrameBegin();
         actorSetTexture(s->actor, 1, 0, D_800DDAB0[slot * 2].x, D_800DDAB0[slot * 2].y);
         /* FAKE: D_800DDAB0[slot * 2 + 1] */
         actorSetClut(s->actor, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->x, ((RECT *)&((s16 *)D_800DDAB0)[slot * 8 | 4])->y);
@@ -1010,9 +1010,9 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
 
             p->c.h14 = p->c.h14 | r << 14;
         }
-        func_801EE120();
-        func_801EE0E4();
-        func_801EEC54(n);
+        enctFrameEnd();
+        enctFrameBegin();
+        enctFighterEnter(n);
         charBits(n).f10 = D_801F4EB5;
         actorStartMotion(s->actor, 1, 0);
         actorUpdateMotion(s->actor);
@@ -1037,20 +1037,20 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         }
         D_801F4E78++;
         D_800DAF20.b11A = n;
-        func_801EE120();
+        enctFrameEnd();
     }
     return ret;
 }
 
 /* Load the monsters, at most 6, and make their names: with a number if there are several of a kind. */
-void func_801F0914(void) {
+void enctLoadMonsters(void) {
     s32 cnt[3];
     u8 ids[8];
     s32 total = 0;
     s32 i, n, k, load;
     s16 j;
 
-    func_801EF858();
+    enctMonsterMemory();
     i = 0;
     n = 0;
     D_800DAA52 = 0;
@@ -1064,7 +1064,7 @@ void func_801F0914(void) {
             load = 1;
             j = D_800DAAEE[i];
             while (--j != -1) {
-                if ((u8)func_801EFC00(D_800DAF20.h126, D_800DA78C[i], i, load, &total) == 0) {
+                if ((u8)enctLoadMonster(D_800DAF20.h126, D_800DA78C[i], i, load, &total) == 0) {
                     i = 3;
                     break;
                 }
@@ -1092,7 +1092,7 @@ void func_801F0914(void) {
 }
 
 /* Load the tables. */
-void func_801F0B08(void) {
+void enctLoadTables(void) {
     void *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8;
 
     func_8004582C(6);
@@ -1136,12 +1136,12 @@ void func_801F0B08(void) {
     D_800DDCD0[8].file = 0;
     D_800DDCD0[8].dst = 0;
     func_80046698(D_800DDCD0, 0x80);
-    func_801EE040();
+    enctDrawWhileLoading();
     D_800DAE00 = 0;
 }
 
 /* Load the party, in the order of the characters' numbers. After the first one the camera turns to it. */
-void func_801F0CEC(void) {
+void enctLoadParty(void) {
     u8 who[8], place[8], usual[8];
     s32 names[8];
     s32 i, j, n, name, v, m;
@@ -1210,7 +1210,7 @@ void func_801F0CEC(void) {
         if (i == 1 && D_800DAE58.b84 == 0) {
             if (D_8006EBC0 == 0 || D_8006B455 != 0) {
                 while (func_80032A08(0) || func_8002A040(0)) {
-                    func_801EE0A0();
+                    enctFrame();
                 }
             }
             cameraScriptStop();
@@ -1225,7 +1225,7 @@ void func_801F0CEC(void) {
             func_8002A228(names[rand() % n]);
         }
         if (usual[i] != 0xFF) {
-            func_801EEE64(place[i], usual[i]);
+            enctLoadMember(place[i], usual[i]);
             D_800DAF20.h124++;
         }
     }
@@ -1236,7 +1236,7 @@ void func_801F0CEC(void) {
 }
 
 /* Fill the element grid of a fighter from the list in its data. */
-void func_801F117C(u8 n) {
+void enctFillGrid(u8 n) {
     s32 i, j, cnt;
     u16 k;
     Fighter *p = &D_800DB078[n];
@@ -1305,24 +1305,24 @@ void func_801F117C(u8 n) {
 }
 
 /* The same, and no row can be used yet. */
-void func_801F15A8(u8 n) {
+void enctFillGridClosed(u8 n) {
     D_800DB078[n].s.h2 = -1;
-    func_801F117C(n);
+    enctFillGrid(n);
 }
 
 /* Set a fighter to the data of a monster. */
-void func_801F15F0(u8 n, u8 monster) {
+void enctSetMonster(u8 n, u8 monster) {
     Fighter *p;
     MonsterData *q;
 
-    func_801EE0E4();
+    enctFrameBegin();
     p = &D_800DB078[n];
     q = D_801F4EA0;
     q += monster;
     D_801F4ED0 = q;
     bzero(p, 0x16C);
-    func_801EE120();
-    func_801EE0E4();
+    enctFrameEnd();
+    enctFrameBegin();
     memmove(p, q, sizeof(MonsterData));
     if (D_8006EBC8.h2310[0x3F] == 0) {
         p->c.hB8 = p->c.h16;
@@ -1336,7 +1336,7 @@ void func_801F15F0(u8 n, u8 monster) {
             p->c.hB8 = 30000;
         }
     }
-    func_801F15A8(n);
+    enctFillGridClosed(n);
     if ((D_8006EB5D & 1) && n < 3) {
         fighterSetName(n, monster, 1, 0);
         D_800DB078[n].c.wA8 |= 0x400400;
@@ -1357,18 +1357,18 @@ void func_801F15F0(u8 n, u8 monster) {
         D_800DB078[n].s.wait = (u16)func_80019690(D_8006EBBE >= 0x180, p->c.b2E);
         p->c.wA8 |= 0x400;
     }
-    func_801EE120();
+    enctFrameEnd();
 }
 
 /* Set a fighter to a character of the save data. */
-void func_801F1864(u8 n, u8 who) {
+void enctSetCharacter(u8 n, u8 who) {
     Fighter *p;
 
-    func_801EE0E4();
+    enctFrameBegin();
     p = &D_800DB078[n];
     bzero(p, 0x16C);
-    func_801EE120();
-    func_801EE0E4();
+    enctFrameEnd();
+    enctFrameBegin();
     memmove(p, &D_8006EBC8.chars[who], sizeof(Character));
     if (D_8006B456 == 0) {
         if (D_800DAE58.party[n] != 0xFF) {
@@ -1393,16 +1393,16 @@ void func_801F1864(u8 n, u8 who) {
             }
         }
     }
-    func_801F15A8(n);
-    func_801EE120();
+    enctFillGridClosed(n);
+    enctFrameEnd();
 }
 
 /* Set up the windows and their text. */
-void func_801F1A28(void) {
+void enctSetWindows(void) {
     RECT r;
     s32 i;
 
-    func_801EE0E4();
+    enctFrameBegin();
     D_800723E0 = D_800567D0;
     for (i = 0; i < 5; i++) {
         bzero(&D_800DAC50[i], sizeof(BattleWindow));
@@ -1443,11 +1443,11 @@ void func_801F1A28(void) {
     D_800DDBB0[0].h = 224;
     D_800DDBB0[1].w = 320;
     D_800DDBB0[1].h = 224;
-    func_801EE120();
+    enctFrameEnd();
 }
 
 /* Load the scripts of the encounter and set each of them to its start. */
-void func_801F1BD8(void) {
+void enctLoadScripts(void) {
     s32 i, j;
     BattleScript *e;
 
@@ -1458,7 +1458,7 @@ void func_801F1BD8(void) {
     func_8003DB78(D_80355D70);
     D_800DDB30 = func_8003D8F4(sizeof(BattleScripts), 0, 3);
     bzero(D_800DDB30, sizeof(BattleScripts));
-    func_801EE040();
+    enctDrawWhileLoading();
     archiveToPointers((u32 *)D_800DDF44);
     D_800DDB5C = D_800DDF44->scripts;
     D_800DAAE0 = D_800DDF44->texts;
@@ -1470,7 +1470,7 @@ void func_801F1BD8(void) {
         D_800DDB30->norders[i] = -1;
     }
     for (i = 0; i < D_800DDB5C->n; i++) {
-        func_801EE0E4();
+        enctFrameBegin();
         func_8003DB78(D_80355D7C);
         D_800DDB30->scripts[i] = func_8003D8F4(sizeof(BattleScript), 0, 3);
         bzero(D_800DDB30->scripts[i], sizeof(BattleScript));
@@ -1495,7 +1495,7 @@ void func_801F1BD8(void) {
         e->inTurn = 0;
         e->b1A3 = 0;
         D_800DDB30->scripts[i]->team = 0xFF;
-        func_801EE120();
+        enctFrameEnd();
     }
     for (; i < 0x20; i++) {
         D_800DDB30->b684[i] = 0xFF;
@@ -1527,7 +1527,7 @@ void func_801F1BD8(void) {
 }
 
 /* Memory for the packets of the display that change. */
-void func_801F20F4(void) {
+void enctDisplayMemory(void) {
     func_8003DB78(D_80355D8C);
     D_800DA6F4 = (s32)func_8003D8F4(2 * 0x4B0, 0, 3);
     D_800DDF4A = 0;
@@ -1535,7 +1535,7 @@ void func_801F20F4(void) {
 
 /* Choose the encounter: a number from 0x200 on stands for a formation, a lower one for a place in
  * the world with 8 of them that are not equally likely. */
-void func_801F213C(void) {
+void enctChooseEncounter(void) {
     s32 i, j;
     s32 pad[4];   /* FAKE: not used, for the size of the stack */
     Formation *all;
@@ -1608,7 +1608,7 @@ void func_801F213C(void) {
 }
 
 /* Clear the fighters. */
-void func_801F24A0(void) {
+void enctClearFighters(void) {
     s32 i;
     Battle *p = &D_800DAF20;
 
@@ -1633,7 +1633,7 @@ void func_801F24A0(void) {
 }
 
 /* Set the variables of the battle when everything is loaded. */
-void func_801F25B4(void) {
+void enctSetVariables(void) {
     s32 i, j, k, n;
     u8 *p, *q;
     s32 a;
@@ -1752,7 +1752,7 @@ void func_801F25B4(void) {
 }
 
 /* Free the tables that only this program needs. */
-void func_801F2AF8(void) {
+void enctFreeTables(void) {
     if (D_8006EB5D & 1) {
         func_8003D504(D_801F4EA0);
     }
@@ -1760,12 +1760,12 @@ void func_801F2AF8(void) {
 }
 
 /* First step: the screen, who is in the party, the camera. */
-void func_801F2B40(void) {
+void enctBegin(void) {
     u8 absent = 1;
     s32 i;
 
     D_800DA611 = 0;
-    func_801EE178();
+    enctScreenInit();
     bzero(&D_800DAE58, sizeof(BattleTest));
     D_800DAE58.party[0] = D_800DAE58.party[1] = D_800DAE58.party[2] = D_800DAE58.monsters[0] = D_800DAE58.monsters[1] = D_800DAE58.monsters[2] = D_800DAE58.b8E[0] = D_800DAE58.b8E[1] = D_800DAE58.b8E[2] = 0xFF;
     if (D_8006EBC0 == 0) {
@@ -1807,8 +1807,8 @@ void func_801F2B40(void) {
     if (D_8006B3F4 != 0) {
         func_803414B0();
     }
-    func_801F20F4();
-    func_801F24A0();
+    enctDisplayMemory();
+    enctClearFighters();
     RotMatrix(&D_8006EB60.rot, &D_8006EB60.m);
     func_80026404(&D_8006EB60.m, &D_8006EB60.pos);
     func_80032FAC(&D_8006EB60.m);
@@ -1817,31 +1817,31 @@ void func_801F2B40(void) {
 }
 
 /* Second step: load everything while the ground is already drawn. */
-void func_801F2D90(void) {
-    func_801EE5A8();
-    func_801F0B08();
-    func_801EE0A0();
-    func_801F213C();
+void enctLoadAll(void) {
+    enctLoadGround();
+    enctLoadTables();
+    enctFrame();
+    enctChooseEncounter();
     battleCharsInit();
-    func_801EE0A0();
-    func_801F0914();
+    enctFrame();
+    enctLoadMonsters();
     if (!(D_8006EB5D & 1)) {
         func_8003D504(D_801F4EA0);
     }
-    func_801F1BD8();
-    func_801EE0A0();
-    func_801F1A28();
-    func_801EE0A0();
-    func_801F0CEC();
-    func_801EE0A0();
-    func_801F25B4();
-    func_801F2AF8();
+    enctLoadScripts();
+    enctFrame();
+    enctSetWindows();
+    enctFrame();
+    enctLoadParty();
+    enctFrame();
+    enctSetVariables();
+    enctFreeTables();
 }
 
 const char D_801F304C[40] = "c:\\work\\cdrom\\battle\\effects\\enct.prd\0e\3";
 
 /* Play the effect with which a battle starts. With D_8006B3F4 it comes from the PC of a developer. */
-s32 func_801F2E44(void) {
+s32 enctOpening(void) {
     D_8006B3E0 = 1;
     if (D_8006B3F4 == 0) {
         void **d = (void **)&D_800D8694;
@@ -1873,7 +1873,7 @@ s32 func_801F2E44(void) {
 
 /* Copy the picture on the screen to (448, 256) for that effect, with the mask bit set, and clear
  * both frame buffers to white. */
-void func_801F2F34(void) {
+void enctCopyScreen(void) {
     DR_STP on;
     DR_MOVE move;
     RECT r;

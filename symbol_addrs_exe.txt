@@ -21,3 +21,11 @@ otherCasterSet = 0x800A9EE0; // type:func
 battleOpeningFree = 0x800AA1CC; // type:func
 actionBegin = 0x800AA698; // type:func
 actionEnd = 0x800AA94C; // type:func
+
+// ---- ov_enct, ov_result ----
+enctLoadFonts = 0x801EE364; // type:func
+enctBegin = 0x801F2B40; // type:func
+enctLoadAll = 0x801F2D90; // type:func
+enctOpening = 0x801F2E44; // type:func
+enctCopyScreen = 0x801F2F34; // type:func
+resultMain = 0x801F23F0; // type:func

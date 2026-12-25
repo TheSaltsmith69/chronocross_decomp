@@ -94,7 +94,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   which locals move.
 - `(u8)` locals for colour maths keep `srl; andi 0xff; sll` apart (801CB134).
 - `x->a = x->b = 0;` reads the pointer once; separate statements reload it each time
-  (func_801F1BD8@ov_enct).
+  (enctLoadScripts@ov_enct).
 - `strcpy` of a literal is only expanded to `lwl/lwr` copies when it has no prototype of its own in the file.
 - One `nop` short at `mflo; load; mult`: maspsx misses that hazard. Only func_801C663C and func_801C6848
   @ov_eff_46black have it; `tools/aspsx_mflo_nop.py` adds it for that object.
@@ -217,7 +217,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - The address of a global computed twice in a row (`lui s0 ... lui v0; addiu s0,v0`): the assignment `s = D;` comes
   after the `if/else`, not at the end of each branch (func_800D5DA8@field).
 - `(k << 6) + (i * 4 + 0x200)` is regrouped by gcc; a cast around the inner sum, `(s16)(i * 4 + 0x200)` or
-  `(s32)((u32)(i * 4) + 0x200u)`, or `(i + 0x80) * 4` changes the grouping (func_801EB414@result).
+  `(s32)((u32)(i * 4) + 0x200u)`, or `(i + 0x80) * 4` changes the grouping (resultTextToVram@result).
 - A flags halfword that is loaded again after a store to another halfword: declare it `volatile` (func_800DBF90@field).
 - `extern s16 D_1F800010` gives `lui v0; lh a0,16(v0)`; `*(s16 *)0x1F800010` uses one register for both.
 - `D = x ? a : b` with both constants loaded in the same register: write the store in both arms (listMove@battle).
@@ -241,7 +241,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `y = i * 24 + K` in its own variable per loop, not shared between loops, keeps the steps apart. The order in
   `for (...; p++, y += 0x18, i++)` is the order of the additions (func_801DCC20@ov_menu).
 - Block-local variables per use (`s32 no`, `s32 id` in each block) instead of one shared `id` (func_801E75D8@ov_menu).
-  One pointer shared by two loops keeps the same register (func_801F0000@ov_result).
+  One pointer shared by two loops keeps the same register (growthWorkOut@ov_result).
 - `({ T *t = BASE; t + i; })[0].f`, `(BASE + i)->f` and `BASE[i].f` differ in the operand order of the address add
   (menuGrid@ov_battle).
 - Straight-line drawing code: write every coordinate as a plain expression (`x + w / 2`, `y + h + 8`), without
@@ -305,7 +305,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `x = p[1]; ... x += (s32)p;` in two statements gives an in-place `addu`. A `move sN,v0` that looks like the delay slot of
   the next call is the previous call's return value (func_801DC2E8@ov_menu).
 - Spilled locals get their stack slots in declaration order. Read the slots in the original, then order the declarations
-  (func_800ADE24@ov_field, func_801EFC00@ov_enct).
+  (func_800ADE24@ov_field, enctLoadMonster@ov_enct).
 - `(p - 1)->x` and `p[-1].x` differ, and so do `(x + 1) | 0`-style rewrites of an index. Write an index the same way
   everywhere, so cse can fold it.
 - Rectangle setup: write it in full in both arms of the `if`. The constants are reloaded and the tails merge
@@ -314,13 +314,13 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (func_800A5C00 and func_800A8ED0@ov_field).
 - `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (func_801F0608@ov_menu).
 - `do { x = ...; } while (0)` round a single statement raises the priority of its variables and can swap two s-registers.
-  `a + (w = expr)` stops constant folding across the plus (func_801EEE64@ov_enct).
+  `a + (w = expr)` stops constant folding across the plus (enctLoadMember@ov_enct).
 - `f(p->x = D = v)` and the two stores followed by `f(p->x)` give a `move a0,v1`; storing and passing the variable itself lets
-  it live in a0 (func_801EFC00@ov_enct).
+  it live in a0 (enctLoadMonster@ov_enct).
 - A sum of a global and a value that arrives later: load the global into its own local first (`w = D[0]; m = ...; base = w + E;`),
-  then the load stays at the top while the `lui` is shared with `D[slot]` (func_801EFC00@ov_enct).
+  then the load stays at the top while the `lui` is shared with `D[slot]` (enctLoadMonster@ov_enct).
 - `sll x,4; ori 8` for an index: the element type is small and the source has the `|` inside the index
-  (`((s16 *)D)[slot * 8 | 4]`), not `D[slot * 2 + 1]` (func_801EFC00@ov_enct).
+  (`((s16 *)D)[slot * 8 | 4]`), not `D[slot * 2 + 1]` (enctLoadMonster@ov_enct).
 - `a->b2D = T[i]; id = a->b2D;` against `id = T[i]; a->b2D = id;` changes which register the value is loaded in.
 - A zero word after a jump table in the original asm belongs to the file. Add `const s32 jtbl_X_pad = 0;`, otherwise everything
   after it is 8 bytes early (func_800A8ED0@ov_field).
@@ -468,7 +468,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
   (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
-  (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (func_801F2E44@ov_enct) and
+  (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (enctOpening@ov_enct) and
   `m = &TABLE[i]; s3 = G; m->h2 = v;` (monsterListMake@ov_battle).
 - Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (fighterSetName@ov_battle).
 - `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
@@ -476,7 +476,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - The same code at the end of both branches, with a block-local pointer in each (func_801F2E44); block-scoped locals per `case`
   (func_8002B8C0, func_801C5E04@ov_eff_k_monk).
 - Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (Kz_resourceOpenExec@ov_battle).
-- Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (func_801EB09C@ov_result).
+- Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (resultReadButtons@ov_result).
 - An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
 - `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).
 - A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
@@ -502,7 +502,7 @@ Order and registers:
   test the theory with a few `asm volatile ("");` lines before trying anything else (func_800DB300).
 - `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (func_800DB300).
 - Copy tricks with `s16`: an `s16` copy of an already masked value blocks cse, and combine later turns the extension into a plain `move`
-  (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (func_801F0D24@ov_result).
+  (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (healFindElements@ov_result).
 - `do { } while (0)` round a run of statements is a scheduler barrier (func_8004ED9C); round one pointer load it keeps that load in place.
 - Global read as struct member instead of scalar changes load order (func_8004ED9C, func_801C61EC@ov_eff_41grav).
 - `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
@@ -570,7 +570,7 @@ Other:
 Method:
 - A large `switch` interpreter is easier than its size suggests. func_8002CEB4 (1,249 instructions, 100 cases) matched in four batches: write each case
   in address order, let gcc merge the tails, then fix the few cases that differ.
-- When only registers differ, look at the priorities first (`refs * log2(refs) / length`). func_801EC0C4@ov_result needed one more use for one variable.
+- When only registers differ, look at the priorities first (`refs * log2(refs) / length`). resultKeepBattle@ov_result needed one more use for one variable.
 - A masked listing hides branch targets. If a variant shows no difference but is not a match, print the raw words.
 
 Variables and registers:
