@@ -52,7 +52,7 @@ Kz_ActionRead = 0x800B5864; // type:func
 Kz_resourceOpenExec = 0x800B5AFC; // type:func
 Kz_ActionStart = 0x800B5C9C; // type:func
 
-// ---- commands of battle scripts and their tasks (battle_800AA9DC.c, battle_800B3E58.c) ----
+// ---- commands of battle scripts and their tasks (actor_commands.c, trail.c) ----
 shadowOnGround = 0x800AA9DC; // type:func
 shadowDrawSideSmall = 0x800AAB98; // type:func
 shadowDrawSideBig = 0x800AB030; // type:func
@@ -169,7 +169,7 @@ scriptTrailColors = 0x800B53FC; // type:func
 scriptTrailBlend = 0x800B5434; // type:func
 scriptTrailFade = 0x800B5450; // type:func
 
-// ---- scripts of the monsters (battle_800B3E58.c) ----
+// ---- scripts of the monsters (ai.c) ----
 aiUpdateTime = 0x800D27FC; // type:func
 aiChoosePart = 0x800D294C; // type:func
 aiGetArgs = 0x800D29A8; // type:func
@@ -391,7 +391,7 @@ aiStartDown = 0x800D80B8; // type:func
 aiStartHit = 0x800D823C; // type:func
 aiRunScripts = 0x800D8484; // type:func
 
-// ---- hits, status, effects of the elements (battle_800B3E58.c) ----
+// ---- hits, status, effects of the elements (hit.c, effects.c, action.c) ----
 fighterBit = 0x800BC54C; // type:func
 fighterBitsWithout = 0x800BC56C; // type:func
 hasFighterBit = 0x800BC594; // type:func
@@ -504,7 +504,7 @@ pipCountColor = 0x800D1D20; // type:func
 hitOnlyColor = 0x800D1DD0; // type:func
 doAction = 0x800D1E88; // type:func
 
-// ---- menu, targets, display (battle_800B3E58.c) ----
+// ---- menu, targets, display (menu.c, menu_draw.c, target.c, display.c) ----
 fighterTurnTo = 0x800BA54C; // type:func
 fighterTurnToPlace = 0x800BA6EC; // type:func
 targetFadeOthers = 0x800BA780; // type:func
@@ -634,7 +634,7 @@ monsterListFree = 0x800CC9AC; // type:func
 monsterListMenu = 0x800CC9F4; // type:func
 monsterListAdd = 0x800CD058; // type:func
 
-// ---- trails, loading fighters, orders, texts, windows (battle_800B3E58.c) ----
+// ---- trails, loading fighters, orders, texts, windows (trail.c, fighter.c, attack.c, text.c, window.c) ----
 shadowDraw = 0x800AB82C; // type:func
 trailsAlloc = 0x800B4058; // type:func
 trailsFree = 0x800B409C; // type:func
@@ -722,7 +722,7 @@ battleEnd = 0x800C3F5C; // type:func
 battleGoesOn = 0x800C421C; // type:func
 battleMain = 0x800C4500; // type:func
 
-// ---- ground, numbers, before and after an action (battle_800A3E3C.c) ----
+// ---- ground, numbers, before and after an action (ground.c, numbers.c, action_setup.c) ----
 groundDraw = 0x800A3E3C; // type:func
 groundDrawWithHole = 0x800A3FA4; // type:func
 groundDrawFlat = 0x800A40F4; // type:func

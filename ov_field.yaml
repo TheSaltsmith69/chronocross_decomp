@@ -40,7 +40,7 @@ options:
   undefined_funcs_auto_path: linker_scripts/ov_field_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_field_undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4  # ASPSX padded every section to a word
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -53,9 +53,42 @@ segments:
     subsegments:
       - [0x0, rodata, rodata_800A3308]
       - [0x4, .rodata, libpress]
-      - [0x54, .rodata, field_800A39B4]
+      - [0x54, .rodata, screen_setup]
+      - [0xD4, .rodata, area]
+      - [0x248, .rodata, floor]
+      - [0x268, .rodata, object_move]
+      - [0x27C, .rodata, event_walk]
+      - [0x28C, .rodata, event_control]
+      - [0x2E4, .rodata, event_more]
+      - [0x340, .rodata, window]
+      - [0x520, .rodata, menu_lists]
       # PsyQ libpress (MDEC decoding), built with gcc 2.7.2 (see Makefile)
       - [0x6AC, c, libpress]
-      - [0x119C, c, field_800A39B4]
+      - [0x119C, c, screen_setup]
+      - [0x2204, c, area]
+      - [0x8020, c, place_sounds]
+      - [0x8AF4, c, background]
+      - [0x9C58, c, screen_effects]
+      - [0xB4B0, c, floor]
+      - [0xC38C, c, object]
+      - [0xF388, c, object_move]
+      - [0x12594, c, script_values]
+      - [0x12990, c, event_scene]
+      - [0x1607C, c, event_party]
+      - [0x16E94, c, event_variables]
+      - [0x17F28, c, event_things]
+      - [0x187EC, c, event_motion]
+      - [0x1A46C, c, event_area]
+      - [0x1C440, c, event_model]
+      - [0x1E460, c, event_walk]
+      - [0x20F1C, c, event_control]
+      - [0x24250, c, event_say]
+      - [0x25170, c, scripts_run]
+      - [0x25B4C, c, event_more]
+      - [0x2BB84, c, window]
+      - [0x334A8, c, movie]
+      - [0x35A34, c, screen_copy]
+      - [0x36E78, c, film]
+      - [0x38C88, c, menu_lists]
       - [0x3D21C, data, data_800E0524]
   - [0x43800]

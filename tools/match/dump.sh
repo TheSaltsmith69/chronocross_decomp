@@ -1,5 +1,5 @@
 #!/bin/bash
-# dump.sh CANDS.c SRCFILE OUTDIR -- apply CANDS to a temp copy of src, compile SRCFILE (e.g. src/game/unk_8002B070.c)
+# dump.sh CANDS.c SRCFILE OUTDIR -- apply CANDS to a temp copy of src, compile SRCFILE (e.g. src/game/effect_commands.c)
 # with cc1 -dl -dg -dc -dj (RTL dumps: .lreg/.greg show register allocation), copy x.* to OUTDIR.
 # CC=tools/gcc-2.7.2-psx and FLAGS=... override the main-EXE game defaults.
 . "$(dirname -- "${BASH_SOURCE[0]}")/common.sh"

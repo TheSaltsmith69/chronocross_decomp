@@ -39,7 +39,7 @@ options:
 
   extensions_path: tools/splat_ext
 
-  subalign: 2
+  subalign: 4  # ASPSX padded every section to a word
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -163,7 +163,7 @@ segments:
       - [0x9634, c, lib/libcard/patch]  # 80018E34
       - [0x9854, c, lib/libcard/init]  # 80019054
       - [0x9954, c, lib/libcard/end]  # 80019154
-      - [0x99D4, c, game/unk_800191D4]  # 800191D4
+      - [0x99D4, c, game/program]  # 800191D4
       - [0xAEB0, c, game/main_entry]  # 8001A6B0 (compiled with -G8)
       - [0xB194, c, game/main]  # 8001A994
       - [0x130D4, c, lib/libapi/c57]  # 800228D4
@@ -253,7 +253,7 @@ segments:
       - [0x18A04, c, lib/libetc/intr_vb]  # 80028204
       - [0x18B24, c, lib/libetc/intr_dma]  # 80028324
       - [0x18DC4, c, lib/libetc/vmode]  # 800285C4
-      - [0x18DD8, c, lib/unk_800285D8]  # 800285D8
+      - [0x18DD8, c, lib/libetc/getvmode]  # 800285D8
       - [0x18DF4, c, lib/libsn/open]  # 800285F4
       - [0x18E14, c, lib/libsn/close]  # 80028614
       - [0x18E24, c, lib/libsn/lseek]  # 80028624
@@ -267,32 +267,37 @@ segments:
       - [0x19C74, c, lib/libspu/s_dcb]  # 80029474
       - [0x19CA4, c, lib/libspu/s_sr]  # 800294A4
       - [0x19D74, c, lib/libspu/s_m_util]  # 80029574
-      - [0x19E84, c, lib/unk_80029AA4]  # 80029684  (its jump tables: own .rodata slice below)
+      - [0x19E84, c, game/timeline]  # 80029684  (its jump tables: own .rodata slice below)
       - [0x1B638, c, lib/libsn/creat]  # 8002AE38
       - [0x1B718, c, lib/libsn/snwrite]  # 8002AF18
       - [0x1B730, c, lib/libgte/mtx_00a]  # 8002AF30
-      - [0x1B870, c, game/unk_8002B070]  # 8002B070
+      - [0x1B870, c, game/effect_commands]  # 8002B070
       - [0x20060, c, lib/libgte/fgo_03]  # 8002F860
       - [0x202F0, c, lib/libgte/fgo_04]  # 8002FAF0
       - [0x20490, c, lib/libgte/fgo_05]  # 8002FC90
-      - [0x20630, c, game/unk_8002FE30]  # 8002FE30
+      - [0x20630, c, game/debug_print]  # 8002FE30
+      - [0x21014, c, game/camera]  # 80030814
+      - [0x23B2C, c, game/image]  # 8003332C
+      - [0x24370, c, game/particle]  # 80033B70
+      - [0x28D54, c, game/particle_draw]  # 80038554
+      - [0x2A918, c, game/particle_gen]  # 8003A118
       - [0x2D218, c, lib/libgte/mtx_004]  # 8003CA18
-      - [0x2D378, c, game/unk_8003CB78]  # 8003CB78
+      - [0x2D378, c, game/memory]  # 8003CB78
       - [0x2E554, c, lib/libgte/reg08]  # 8003DD54
-      - [0x2E574, c, game/unk_8003DD74]  # 8003DD74
+      - [0x2E574, c, game/frame]  # 8003DD74
       - [0x30470, c, lib/libspu/s_q]  # 8003FC70
       - [0x304F0, c, lib/libapi/a13]  # 8003FCF0
-      - [0x30500, c, game/unk_8003FD00]  # 8003FD00
-      - [0x31128, c, game/unk_80040928]  # 80040928  (boundary: first function that uses its rodata)
-      - [0x34790, c, game/unk_80043F90]  # 80043F90  compiled at -O0 (frame-pointer code)
+      - [0x30500, c, game/pause]  # 8003FD00
+      - [0x31128, c, game/resource]  # 80040928  (boundary: first function that uses its rodata)
+      - [0x34790, c, game/disc]  # 80043F90  compiled at -O0 (frame-pointer code)
       - [0x3A3F0, c, lib/libcd/event]  # 80049BF0
       - [0x3A540, c, lib/libgte/mtx_04]  # 80049D40
       - [0x3A650, c, lib/libgte/fgo_00]  # 80049E50
       - [0x3A690, c, lib/libgte/smp_01]  # 80049E90
-      - [0x3A790, c, game/unk_80049F90]  # 80049F90
+      - [0x3A790, c, game/sound]  # 80049F90
       - [0x3B9A0, c, lib/libspu/s_stsa]  # 8004B1A0
       - [0x3BA00, c, lib/libspu/s_stm]  # 8004B200
-      - [0x3BA30, c, lib/unk_8004B230]  # 8004B230
+      - [0x3BA30, c, game/sound_driver]  # 8004B230
       - [0x3C0E4, c, lib/libapi/counter]  # 8004B8E4
       - [0x3C254, c, lib/libspu/s_m_init]  # 8004BA54
       - [0x3C2B4, c, lib/libspu/s_si]  # 8004BAB4
@@ -301,17 +306,17 @@ segments:
       - [0x3C464, c, lib/libspu/s_r]  # 8004BC64
       - [0x3C4C4, c, lib/libspu/s_w]  # 8004BCC4
       - [0x3C524, c, lib/libspu/s_stc]  # 8004BD24
-      - [0x3C554, c, game/unk_8004BD54]  # 8004BD54
+      - [0x3C554, c, game/sound_voices]  # 8004BD54
       - [0x3E570, c, lib/libspu/s_snc]  # 8004DD70
       - [0x3E5C0, c, lib/libspu/s_gvex]  # 8004DDC0
       - [0x3E5E0, c, lib/libspu/s_srmd]  # 8004DDE0
-      - [0x3E610, c, game/unk_8004DE10]  # 8004DE10
+      - [0x3E610, c, game/sound_commands]  # 8004DE10
       - [0x41EC4, c, lib/libspu/s_srmt]  # 800516C4
       - [0x42094, c, lib/libspu/s_sra]  # 80051894
       - [0x42564, c, lib/libspu/s_crwa]  # 80051D64
       - [0x42704, c, lib/libapi/a10]  # 80051F04
       - [0x42714, c, lib/libspu/s_grmt]  # 80051F14
-      - [0x42724, c, game/unk_80051F24]  # 80051F24
+      - [0x42724, c, game/sound_tracks]  # 80051F24
       - [0x46C40, c, lib/libspu/s_sia]  # 80056440
       - [0x46C80, c, lib/libgte/cmb_07]  # 80056480
       # ---- rodata (0x80056530-0x80063CA0), same object order as text ----
@@ -322,22 +327,25 @@ segments:
       - [0x46FA0, .rodata, lib/libpad/padentry]  # 800567A0 jump table
       - [0x46FC0, .rodata, lib/libmath/sqrt]  # 800567C0 double constants 1.0 and 0.5
       - [0x46FD0, rodata, rodata_800567D0]
-      - [0x4803C, .rodata, game/unk_800191D4]  # 8005783C
+      - [0x4803C, .rodata, game/program]  # 8005783C
       - [0x52BAC, .rodata, game/main_entry]  # 800623AC
       - [0x52BEC, .rodata, game/main]  # 800623EC
       - [0x52D1C, rodata, rodata_8006251C]
       - [0x52E68, .rodata, lib/libcd/bios]  # 80062668
       - [0x52F8C, rodata, rodata_8006278C]
-      - [0x5308C, .rodata, lib/unk_80029AA4]  # 8006288C
-      - [0x532F0, .rodata, game/unk_8002B070]  # 80062AF0
-      - [0x53544, .rodata, game/unk_8002FE30]  # 80062D44
-      - [0x53DE4, .rodata, game/unk_8003CB78]  # 800635E4
-      - [0x53EB4, .rodata, game/unk_8003DD74]  # 800636B4
-      - [0x53FD0, .rodata, game/unk_8003FD00]  # 800637D0
+      - [0x5308C, .rodata, game/timeline]  # 8006288C
+      - [0x532F0, .rodata, game/effect_commands]  # 80062AF0
+      - [0x53544, .rodata, game/debug_print]  # 80062D44
+      - [0x53640, .rodata, game/camera]
+      - [0x53C28, .rodata, game/particle]
+      - [0x53D70, .rodata, game/particle_gen]
+      - [0x53DE4, .rodata, game/memory]  # 800635E4
+      - [0x53EB4, .rodata, game/frame]  # 800636B4
+      - [0x53FD0, .rodata, game/pause]  # 800637D0
       # Every jump table from here to 80063B50 is 8-aligned counted from this address.
-      - [0x53FF4, .rodata, game/unk_80040928]  # 800637F4
+      - [0x53FF4, .rodata, game/resource]  # 800637F4
       - [0x54350, rodata, rodata_80063B50]
-      - [0x543A0, .rodata, game/unk_80051F24]  # 80063BA0
+      - [0x543A0, .rodata, game/sound_tracks]  # 80063BA0
       # ---- data (0x80063CA0-0x8006CE28) ----
       - [0x544A0, data, main_data]
       - { start: 0x5D628, type: bss, vram: 0x8006CE28, name: main_bss }
@@ -355,7 +363,19 @@ segments:
     section_order: [".rodata", ".text", ".data", ".bss"]
     subsegments:
       - [0x7EC88, rodata, blob_rodata_8008E488]  # header word 2 + a Shift-JIS message
-      - [0x7ECB8, .rodata, blob_8008EBEC]  # jump tables + debug strings
-      - [0x7F3EC, c, blob_8008EBEC]
+      - [0x7ECB8, .rodata, actor/model]  # jump tables + debug strings
+      - [0x7F0C4, .rodata, actor/model_draw]
+      - [0x7F1AC, .rodata, actor/actor]
+      - [0x7F1C4, .rodata, actor/motion]
+      - [0x7F230, .rodata, actor/parts]
+      - [0x7F284, .rodata, actor/script]
+      - [0x7F348, .rodata, actor/task]
+      - [0x7F3EC, c, actor/model]
+      - [0x81644, c, actor/model_draw]
+      - [0x84918, c, actor/actor]
+      - [0x86B0C, c, actor/motion]
+      - [0x88E8C, c, actor/parts]
+      - [0x8B0BC, c, actor/script]
+      - [0x8CE0C, c, actor/task]
       - [0x91650, data, blob_data_800A0E50]
   - [0x94000]

@@ -122,10 +122,10 @@ comments, and the lines marked `/* FAKE: ... */`, which are only there to match.
 
 - `slus_010.41.yaml` – splat config describing how the EXE is split
 - `ov_*.yaml` – splat configs for the overlays (disc files #3, #5, #39, #7, #8, #37, #225, #2053, #2054, #2057, #2056, #4)
-- `src/` – the C code: `game/` and `lib/` (the EXE), `ov_*/` (overlays), `ov_eff_*/` (battle effect programs)
-- `include/` – the shared headers; `engine.h` is the one for everybody
+- `src/` – the C code: `game/`, `actor/` (models and characters) and `lib/` (the PsyQ library) for the EXE, `ov_*/` (overlays), `ov_eff_*/` (battle effect programs)
+- `include/` – the shared headers; `engine.h` is the one for everybody. `src/*/*_parts.h`: what only the files in that folder share
 - `effects/` – splat configs for the battle effect programs (`effects.tsv` lists them)
-- `symbol_addrs.txt` – known function/data names, `symbol_addrs_blob.txt` – those of `src/blob_8008EBEC.c` (only for `slus_010.41.yaml`), `symbol_addrs_exe.txt` – overlay functions the EXE calls
+- `symbol_addrs.txt` – known function/data names, `symbol_addrs_blob.txt` – those of `src/actor/` (only for `slus_010.41.yaml`), `symbol_addrs_exe.txt` – overlay functions the EXE calls
 - `undefined_funcs.txt` – hand-maintained external symbols
 - `asm/`, `assets/`, `build/` – generated, not committed
 
@@ -133,7 +133,7 @@ comments, and the lines marked `/* FAKE: ... */`, which are only there to match.
 
 - The EXE, all overlays and all effect programs rebuild byte-for-byte.
 - 4,449 of 4,678 functions are matching C (96.83% of the code bytes; `progress/history.csv` has the current numbers).
-- All 4,061 game functions that were compiled from C are done (the "game C" line of
+- All 4,092 game functions that were compiled from C are done (the "game C" line of
   `tools/progress.py`).
-- The other 229 stay assembly: 180 functions in the PsyQ library files (`src/lib`) and 49
+- The other 229 stay assembly: 168 functions in the PsyQ library files (`src/lib`) and 61
   hand-written ones, listed with reasons in `tools/hand_asm.txt`.

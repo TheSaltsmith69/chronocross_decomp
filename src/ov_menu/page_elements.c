@@ -1,0 +1,1947 @@
+#include "menu.h"
+#include "ov_menu/menu_parts.h"
+
+/* The page of the elements. */
+
+extern u8 gElemRemoveTexts[][0x14], gElemFillTexts[][0x14];
+
+/* Element page: start to load the tables and the pictures. */
+void elemBeginLoad(void) {
+    fileSetDirectory(9);
+    gElements = memAlloc(fileSize(6), 0, 6);
+    gMenuElementUses = memAlloc(fileSize(7), 0, 6);
+    gElemFile = memAlloc(fileSize(2), 0, 6);
+    gElementLoads[0].file = 2;
+    gElementLoads[0].dst = gElemFile;
+    gElementLoads[1].file = 6;
+    gElementLoads[1].dst = gElements;
+    gElementLoads[2].file = 7;
+    gElementLoads[2].dst = gMenuElementUses;
+    gElementLoads[3].dst = 0;
+    fileListLoad(gElementLoads, 0);
+}
+
+/* Lowest level of character c's grid that has an open slot. */
+s32 elemLowestLevel(s32 c) {
+    s32 n = 0;
+    s32 i, k;
+    u16 *a = gSave.chars[c].gridOpen;
+    u16 *b = &gSave.chars[c].grid[0];
+
+    for (i = 0; i < 8; i++) {
+        for (k = 0; k < 11; k++) {
+            if ((a[i] >> k) & 1) {
+                if (!(b[n] & 0x4000)) {
+                    return i;
+                }
+                n++;
+            }
+        }
+    }
+}
+
+/* Set up the element page. */
+void elemPageInit(void) {
+    s32 unused[8]; /* FAKE: unused stack slot */
+    RECT a = gElementTextureArea;
+    RECT b;
+    Resource *r;
+
+    menuLoadFirstPortrait(1);
+    menuClearOffsets();
+    r = 0;
+    menuPortraitKeep(gMenu.member);
+    b = gElementVramArea;
+    gElemVramKept = memAlloc(0x8000, 1, 6);
+    StoreImage2(&b, gElemVramKept);
+    while (filesLoading() != 0) {
+    }
+    fileOpen(gElemFile);
+    fileUseAll(gElemFile);
+    fileDropAfterDraw(gElemFile);
+    while ((r = resourceFindNext(r, 3, 0x69626C65)) != 0) { /* "elbi" */
+        gElemSmallGrid = resourceData(r);
+    }
+    while ((r = resourceFindNext(r, 3, 0x6C706C65)) != 0) { /* "elpl" */
+        gElemParts = resourceData(r);
+    }
+    gMenuElementList = memAlloc(0x182, 0, 6);
+    gMenu.last[0] = 10;
+    gMenuBrightness = 0x80;
+    gMenu.item = 0;
+    gMenu.top = 0;
+    gMenu.unused2C = 0;
+    gMenu.listFrames = 0;
+    gMenu.levelFrames = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
+    gMenu.frames = 0;
+    gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+    gElemLevel = elemLowestLevel(gSave.party[gMenu.member]);
+    gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+    gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+    gElemDrawsGrid = 1;
+    gElemDrawsList = 1;
+    gElemSliding = 0;
+    gElemSlide = 0;
+    gElemFromGrid = 0;
+    gElemFromList = 0;
+    gElemListCursorOff = 0;
+    gElemGridCursorOff = 0;
+    gElemListDelay = 0;
+    gElemListWaits = 0;
+    gMenu.pageChanges = 0;
+    PAD.held = 0;
+    PAD.pressed = 0;
+    PAD.repeat = 0;
+    lineListStart(0x10, 0xB);
+    lineListAllNew();
+    gElemSwapping = 0;
+    gElemQuestion = 0;
+    gMenu.page = 0;
+    gElemAutoSide = 0;
+    SetDispMask(0);
+}
+
+/* Leave the element page: put back VRAM, free the memory. */
+void elemLeave(void) {
+    RECT r = gElementVramArea;
+
+    LoadImage(&r, gElemVramKept);
+    DrawSync(0);
+    memFree(gElemVramKept);
+    memFree(gElements);
+    memFree(gMenuElementUses);
+    memFree(gMenuElementList);
+    fileClose(gElemFile);
+    memFree(gElemFile);
+}
+
+/* Element under the cursor in the stock, 0: none. */
+s32 elemUnderCursor(void) {
+    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+
+    if (a0 != -1)
+        return gSave.elements[a0 & 0x3FFF];
+    return 0;
+}
+
+/* Element that is being placed or moved, 0: none. */
+s32 elemInHand(void) {
+    if (gElemFromList != 0) {
+        s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+
+        if (a0 == -1)
+            return 0;
+        return gSave.elements[a0 & 0x3FFF];
+    }
+    if (gElemFromGrid != 0) {
+        if (gElemSwapping != 0)
+            return gElemSwapElement;
+        return gElemLevelNow[gMenu.line[1]];
+    }
+    return 0;
+}
+
+/* How many there are of the element under the cursor. */
+s32 elemCountUnderCursor(void) {
+    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
+
+    if (a0 != -1)
+        return gSave.elementCounts[a0 & 0x3FFF];
+    return 0;
+}
+
+/* Element on a line of the list. */
+s32 elemOnLine(s32 line) {
+    line = gMenuElementList[line];
+    if (line != -1)
+        return gSave.elements[line & 0x3FFF];
+    return 0;
+}
+
+/* ... and how many there are. */
+s32 elemCountOnLine(s32 line) {
+    line = gMenuElementList[line];
+    if (line != -1)
+        return gSave.elementCounts[line & 0x3FFF];
+    return 0;
+}
+
+/* How many levels up an element can go. */
+s32 elemLevelsUp(s32 element) {
+    return gElements[element].range & 0xF;
+}
+
+/* Level of an element, from 0. */
+s32 elemLevel(s32 element) {
+    return gElements[element].level - 1;
+}
+
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gFormat2);
+
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gLevelText);
+
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gFormat1);
+
+INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gElementVramArea);
+
+/* Take all elements out of character a's grid and put them back in stock. The ones that belong to
+ * a character (0x80 and up) stay. */
+void elemTakeAll(s32 a) {
+    s32 k = 0;
+    s32 t[6] = { 3, 6, 7, 2, 5, 4 };
+    s32 i, j, n, id;
+    u16 v;
+    u16 *f = gSave.chars[a].gridOpen;
+    u16 *h = gSave.chars[a].grid;
+
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 11; j++) {
+            if ((f[i] >> j) & 1) {
+                v = h[k];
+                if (!(v & 0x4000)) {
+                    id = v & 0x3FFF;
+                    if (id != 0 && id < 0x80) {
+                        h[k] = v & 0xC000;
+                        if (!((gSave.elementsSeen[id >> 3] >> (id & 7)) & 1)) {
+                            elementAddOne(id);
+                        } else {
+                            n = 0;
+                            while (n < gridUsesGet(a, k)) {
+                                elementAddOne(id);
+                                n++;
+                            }
+                            gridUsesSet(a, k, 0);
+                        }
+                    }
+                }
+                k++;
+            }
+        }
+    }
+}
+
+/* The small picture of the whole grid: a dot for each slot in the color of its element; the levels
+ * where the element in hand can go are lit up. */
+void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
+    s32 t[7] = { 3, 6, 7, 2, 5, 4, 9 };
+    u16 *p, *q;
+    s32 n = 0;
+    s32 u, v, i, j, k, m, f, id, col, w;
+
+    p = gSave.chars[gSave.party[gMenu.member]].gridOpen;
+    q = gSave.chars[gSave.party[gMenu.member]].grid;
+    u = elemLevel(elemInHand());
+    v = elemLevelsUp(elemInHand());
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 11; j++) {
+            if ((p[i] >> j) & 1) {
+                w = q[n];
+                if (!(w & 0x4000)) {
+                    col = 0x303030;
+                    id = w & 0x3FFF;
+                    if (elemInHand() != 0 && i >= u - v && i <= u + v) {
+                        col = 0x4040A0;
+                    }
+                    if (i == c) {
+                        col = 0xA0A0A0;
+                    }
+                    if (id != 0) {
+                        if (gElements[id].flags & 0x200) {
+                            m = gSave.chars[gSave.party[gMenu.member]].element;
+                        } else {
+                            m = gElements[id].color;
+                        }
+                        for (k = 2; k < 8; k++) {
+                            if ((m >> k) & 1) {
+                                f = k - 2;
+                            }
+                        }
+                        if ((m & 0xFC) == 0xFC) {
+                            f = 6;
+                        }
+                        menuDrawPart(i * 18 + a, b + j * 9, d, t[f], e, 0, col);
+                    } else {
+                        menuDrawPart(i * 18 + a, b + j * 9, d, 8, e, 0, col);
+                    }
+                }
+                n++;
+            }
+        }
+    }
+}
+
+/* Flag every element slot of character c that is no longer unlocked. */
+void elemLockPlaces(s32 c) {
+    s32 n = 0;
+    s32 i, k;
+    s32 z = c * 204;
+    u16 *p = gSave.chars[0].gridOpen;
+    u16 *b = (u16 *)(z + (s32)&gSave.chars[0].grid[0]);
+    u16 *k0, *a;
+
+    for (i = 0, k0 = &gSave.gridOpen[c * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
+        for (k = 0; k < 11; k++) {
+            if ((*a >> k) & 1) {
+                if (!((*k0 >> k) & 1)) {
+                    b[n] |= 0x4000;
+                }
+                n++;
+            }
+        }
+    }
+}
+
+/* Highest level of character c's grid that has an open slot. */
+s32 elemHighestLevel(s32 c) {
+    s32 n = 0;
+    s32 r = 0;
+    s32 i, k;
+    u16 *a = &gSave.chars[c].gridOpen[0];
+    u16 *b = &gSave.chars[c].grid[0];
+
+    for (i = 0; i < 8; i++) {
+        for (k = 0; k < 11; k++) {
+            if ((a[i] >> k) & 1) {
+                if (!(b[n] & 0x4000)) {
+                    r = i;
+                }
+                n++;
+            }
+        }
+    }
+    return r;
+}
+
+/* Can this character use the element? */
+s32 elemCanUse(s32 character, s32 element) {
+    s32 r = 0;
+
+    if (character < 32) {
+        r = (gMenuElementUses[element].users[0] >> character) & 1;
+    } else if ((gMenuElementUses[element].users[1] >> (character - 32)) & 1) {
+        r = 1;
+    }
+    if (gElements[element].flags < 0 && gElements[element].color != gSave.chars[character].element)
+        r = 0;
+    return r;
+}
+
+/* Can element i go in a slot of level n? The range has levels up in its low half, down in its high half. */
+s32 elemFitsLevel(s32 i, s32 n) {
+    if (i != 0) {
+        s32 m = gElements[i].level;
+        u8 v = gElements[i].range;
+
+        if (n + 1 < m - (v >> 4) || m + (v & 0xF) < n + 1) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* How many of an element there are in the grid of character c. */
+s32 elemCountInGrid(s16 c, s16 id) {
+    s32 n = 0;
+    s32 r = 0;
+    s32 i, k;
+    u16 *a = &gSave.chars[c].gridOpen[0];
+    u16 *b = &gSave.chars[c].grid[0];
+
+    for (i = 0; i < 8; i++) {
+        for (k = 0; k < 11; k++) {
+            if ((a[i] >> k) & 1) {
+                if (!(b[n] & 0x4000) && (b[n] & 0x3FFF) == id) {
+                    r++;
+                }
+                n++;
+            }
+        }
+    }
+    return r;
+}
+
+/* How good element b is for character a, for filling the grid: 10 more for the character's own color,
+ * 10 less for the opposite one, and another value for the second one of a kind. No third one. */
+s32 elemFillValue(s16 a, s16 b) {
+    s32 n = 0;
+    u32 r;
+    s32 t;
+
+    if (b == 0) {
+        return -200;
+    }
+    r = elemCountInGrid(a, b);
+    switch (gSave.chars[a].element & 0xFC) {
+    case 0x4:
+        t = gElements[b].color;
+        if (t & 0x4) {
+            n = 10;
+        }
+        if (t & 0x40) {
+            n = -10;
+        }
+        break;
+    case 0x8:
+        t = gElements[b].color;
+        if (t & 0x8) {
+            n = 10;
+        }
+        if (t & 0x10) {
+            n = -10;
+        }
+        break;
+    case 0x10:
+        t = gElements[b].color;
+        if (t & 0x10) {
+            n = 10;
+        }
+        if (t & 0x8) {
+            n = -10;
+        }
+        break;
+    case 0x20:
+        t = gElements[b].color;
+        if (t & 0x20) {
+            n = 10;
+        }
+        if (t & 0x80) {
+            n = -10;
+        }
+        break;
+    case 0x40:
+        t = gElements[b].color;
+        if (t & 0x40) {
+            n = 10;
+        }
+        if (t & 0x4) {
+            n = -10;
+        }
+        break;
+    case 0x80:
+        t = gElements[b].color;
+        if (t & 0x80) {
+            n = 10;
+        }
+        if (t & 0x20) {
+            n = -10;
+        }
+        break;
+    }
+    if (r == 0) {
+        return gMenuElementUses[b].value[0] + n;
+    }
+    if (r == 1) {
+        if (gElements || r) {
+            return gMenuElementUses[b].value[1] + n;
+        } else {
+            return gMenuElementUses[b].value[1] + n;
+        }
+    }
+    return -100;
+}
+
+/* Sort list b by value, largest first. */
+void elemFillSort(s16 a, s16 b) {
+    s32 i, j;
+    s16 u, v;
+    s32 x, y;
+    s16 t;
+
+    for (i = 0; i < gElemFillCounts[b] - 1; i++) {
+        for (j = i; j < gElemFillCounts[b]; j++) {
+            u = elemOnLine(gElemFillLists[b][i]);
+            v = elemOnLine(gElemFillLists[b][j]);
+            x = elemFillValue(a, u);
+            y = elemFillValue(a, v);
+            if (x < y) {
+                t = gElemFillLists[b][i];
+                gElemFillLists[b][i] = gElemFillLists[b][j];
+                gElemFillLists[b][j] = t;
+            }
+        }
+    }
+}
+
+/* Sort the stock into a list for each level. */
+void elemFillMakeLists(void) {
+    s32 i;
+
+    for (i = 0; i < 0xC0; i++) {
+        u16 v = elemOnLine(i);
+
+        if ((u16)(v - 1) < 0x7F) {
+            s32 k = gElements[(s16)v].level - 1;
+
+            if (k >= 0) {
+                gElemFillLists[k][gElemFillCounts[k]] = i;
+                gElemFillCounts[k]++;
+            }
+        }
+    }
+}
+
+/* Find an element that fits slot level b, searching neighbouring levels if c is set. */
+s16 elemFillFind(s16 a, s16 b, s16 c) {
+    s32 d = 0;
+    s32 n = d;
+    s32 idx = b;
+    s32 i, k;
+    s16 v;
+
+    do {
+        for (i = 0; i < gElemFillCounts[idx]; i++) {
+            v = elemOnLine(gElemFillLists[idx][i]);
+            if (elemCanUse(a, v) != 0 && elemFitsLevel(v, b) != 0) {
+                k = 5;
+                if (!(gElements[v].flags & 0x30)) {
+                    k = 1;
+                }
+                if (elemCountOnLine(gElemFillLists[idx][i]) >= k && elemCountInGrid(a, v) < 2) {
+                    return v;
+                }
+            }
+        }
+        if (c == 0) {
+            break;
+        }
+        do {
+            if (d == 0) {
+                d = 1;
+                n += d;
+            } else if (d == 1) {
+                d = -1;
+            } else if (d == -1) {
+                d = 1;
+                n += d;
+            }
+            idx = b + d * n;
+            if (idx >= 0 && idx < 8) {
+                break;
+            }
+            if (n >= 9) {
+                return 0;
+            }
+        } while (1);
+    } while (1);
+    return 0;
+}
+
+/* Fill the empty slots of level lv; f: also with elements of other levels. */
+s32 elemFillLevel(s16 a, s16 lv, s16 f) {
+    s32 n = 0;
+    s32 i, j, k;
+    s16 r;
+    u16 *p, *q;
+
+    elemLevel(r);
+    elemLevelsUp(r);
+    p = gSave.chars[a].gridOpen;
+    q = gSave.chars[a].grid;
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 11; j++) {
+            if ((p[i] >> j) & 1) {
+                if (!(q[n] & 0x4000) && i == lv && !(q[n] & 0x3FFF)) {
+                    ((void (*)(s32, s32))elemFillSort)(a, i); /* called as if their arguments were s32 */
+                    r = ((s16 (*)(s32, s32, s16))elemFillFind)(a, i, f);
+                    if (r != 0) {
+                        q[n] |= r;
+                        if (!(gElements[r].flags & 0x30)) {
+                            elementTakeOne(r);
+                        } else {
+                            for (k = 0; k < 5; k++) {
+                                if (elementTakeOne(r) == 0) {
+                                    break;
+                                }
+                            }
+                            gridUsesSet(a, n, k);
+                        }
+                    }
+                }
+                n++;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Fill the grid of the character on this page; a == 0: empty it first. High levels go first, and
+ * elements of other levels only get what is left. */
+void elemFillCharacter(s32 a) {
+    s32 i, n;
+
+    for (i = 0; i < 8; i++) {
+        gElemFillLists[i] = memAlloc(0x100, 0, 6);
+        gElemFillCounts[i] = 0;
+    }
+    n = gSave.party[gMenu.member];
+    if (a == 0) {
+        elemTakeAll(n);
+        gMenu.count = elementListMake(1, n, gMenuElementUses, gElements, gMenuElementList);
+    }
+    elemFillMakeLists();
+    for (i = 7; i >= 0; i--) {
+        elemFillLevel(n, i, 0);
+    }
+    for (i = 7; i >= 0; i--) {
+        elemFillLevel(n, i, 1);
+    }
+    for (i = 0; i < 8; i++) {
+        memFree(gElemFillLists[i]);
+    }
+    menuPlaySound(0x17);
+}
+
+/* The same for the whole party: each level goes around all three members, so that they share. */
+void elemFillParty(s32 a) {
+    s32 i, j, c;
+
+    for (i = 0; i < 8; i++) {
+        gElemFillLists[i] = memAlloc(0x100, 0, 6);
+        gElemFillCounts[i] = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        c = gSave.party[i];
+        if (a == 0 && c != 0xFF) {
+            elemTakeAll(c);
+        }
+    }
+    c = gSave.party[0];
+    gMenu.count = elementListMake(1, c, gMenuElementUses, gElements, gMenuElementList);
+    elemFillMakeLists();
+    for (i = 7; i >= 0; i--) {
+        for (j = 0; j < 3; j++) {
+            c = gSave.party[j];
+            if (c != 0xFF) {
+                elemFillLevel(c, i, 0);
+            }
+        }
+    }
+    for (i = 7; i >= 0; i--) {
+        for (j = 0; j < 3; j++) {
+            c = gSave.party[j];
+            if (c != 0xFF) {
+                elemFillLevel(c, i, 1);
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        memFree(gElemFillLists[i]);
+    }
+    menuPlaySound(0x17);
+}
+
+/* Put the first three letters of Razzly's name before "-Star", "-Heart" or "-Flower", so these
+ * elements follow the name that the player chose. */
+void elemRazzlyName(u8 *s) {
+    u8 a[8];
+    u8 b[0x18];
+    u8 c[0x20];
+
+    do {
+        a[0] = 0x81;
+        a[1] = 0;
+        strcpy(b, gSave.names[0xD].b);
+        b[3] = 0;
+        strcpy(c, a);
+    } while (0);
+    strcat(c, b);
+    strcat(c, s);
+    strcpy(s, c);
+}
+
+/* Show the list on the right again: only that part is drawn for some frames. */
+void elemShowList(void) {
+    gMenu.listFrames = 0xB;
+    gElemDrawsList = 1;
+    gElemDrawsGrid = 0;
+    setRECT(&gDrawBuffers[0].draw.clip, 0xFA, 0, 0x106, 0x1C0);
+    setRECT(&gDrawBuffers[1].draw.clip, 0xFA, 0, 0x106, 0x1C0);
+    gMenu.pageChanges = 1;
+    gMenu.nextPage = 1;
+    gMenu.pageWait = 5;
+}
+
+/* Do elemShowList after three frames. */
+void elemShowListLater(void) {
+    gElemListDelay = 3;
+    gElemListWaits = 1;
+}
+
+/* ... count them. */
+void elemShowListCount(void) {
+    if (gElemListWaits != 0) {
+        if (gElemListDelay == 0) {
+            gElemListWaits = 0;
+            elemShowList();
+        } else {
+            gElemListDelay--;
+        }
+    }
+}
+
+/* The next level that has slots, from this one down (up == 0) or up, around the end. */
+s32 elemNextLevel(s32 level, s32 up) {
+    switch (up) {
+    case 0:
+        while (1) {
+            if (gridLevelList(gMenu.member, level, gElemLevelNext) != 0)
+                return level;
+            if (--level < 0)
+                level = 7;
+        }
+    case 1:
+        while (1) {
+            if (gridLevelList(gMenu.member, level, gElemLevelNext) != 0)
+                return level;
+            if (++level >= 8)
+                level = 0;
+        }
+    }
+    return level;
+}
+
+/* Go to a level of the grid; direction: which way to turn the page. */
+void elemGoToLevel(s32 level, s32 direction) {
+    s32 old = gElemLevel;
+
+    gElemLevel = level;
+    if (level != old) {
+        gElemSliding = 1;
+        gElemSlideStep = direction;
+        menuPlaySound(0xC);
+    } else {
+        gridLevelList(gMenu.member, level, gElemLevelNow);
+        menuPlaySound(1);
+        gElemGridEntered = 1;
+    }
+    gMenu.pageChanges = 1;
+    gMenu.nextPage = 1;
+    gMenu.pageWait = 2;
+    gMenu.levelFrames = 0;
+}
+
+const u8 gFormatLevel[4] = "%d\0\n"; /* text goes on after the terminator */
+
+/* Draw the element list of the open character's grid column. */
+void elemDrawLevel(void) {
+    u8 lv[0x10];
+    u8 name[0x70];
+    s32 i, j, kind, x, y, pos, x2, y2, col, id, w, diff, cx, n, tens, ones, flags, k, yo, lvl, c, r, kk;
+    Menu *p;
+
+    if (gElemDrawsGrid == 0) {
+        return;
+    }
+    if (menuFirstMember() == -1) {
+        menuDrawPart(0x14, 0x195, gMenuWindowParts[0], buttonForAction(0, 4) + 0x7C, gOt + 5, 0, 0x808080);
+        menuDrawPart(0xC6, 0x195, gMenuWindowParts[0], buttonForAction(0, 5) + 0x7C, gOt + 5, 0, 0x808080);
+    }
+    if (gMenu.member == 0) {
+        menuDrawPortrait(3, 0x10, 0, gOt + 0xA, 0x404040);
+    } else if (gMenu.member >= 0) {
+        if (gMenu.member < 3) {
+            menuDrawPortrait(gMenu.member, 0x10, 0, gOt + 0xA, 0x404040);
+        }
+    }
+    formatText(lv, gFormatLevel, gElemLevel + 1);
+    menuDrawPart(gElemGridX, gElemGridY, gMenuWindowParts[0], 0x38, gOt + 5, 0, 0x808080);
+    menuDrawDigitsWhite(gElemGridX + 0x5C, gElemGridY - 2, lv, gOt + 5);
+    elemDrawSmallGrid(gElemGridX + 0x28, gElemGridY + 0x12, gElemLevel, gElemSmallGrid, gOt + 5);
+    for (i = 0; i < 11; i++) {
+        kind = 0;
+        yo = i * 24 + 0xF;
+        x = gElemGridX + 0xC + gElemSlide;
+        y = gElemGridY + yo + 0x6E;
+        y2 = gElemGridY + yo + 0x73;
+        r = gridPlaceIndex(gMenu.member, gElemLevel, i);
+        kk = gMenu.page;
+        x2 = x + 0x18;
+        col = 0x909090;
+        pos = r;
+        if (i == gMenu.line[kk] && gElemGridCursorOff == 0) {
+            col = 0x7A6AA5;
+        }
+        id = gElemLevelNow[i];
+        if (id == 0) {
+            menuDrawLineFrame(x, y, gOt + 5);
+        }
+        if (id > 0) {
+            if (gElemFromList && elemFitsLevel(elemUnderCursor(), gElemLevel) == 0) {
+                col = 0x404041;
+            }
+            if (gElemSwapping && elemFitsLevel(id, gElemSwapLevel) == 0) {
+                col = 0x404041;
+            }
+            if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[pos] & 0x3FFF].flags & 0x200) {
+                col = 0x404041;
+            }
+            if (gElemSliding == 0 && gMenu.levelFrames >= i) {
+                strcpy(name, menuArchiveText(4, id));
+                if (id >= 0xC7 && id <= 0xC9) {
+                    elemRazzlyName(name);
+                }
+                w = menuNameWidth(name);
+                lvl = gElements[id].level - 1;
+                diff = gElemLevel - lvl;
+                if (id == 0xEE) {
+                    diff = 0;
+                }
+                if (diff) {
+                    k = 1;
+                    if (diff < 0) {
+                        k = 2;
+                    }
+                    w += 0x10;
+                    cx = x2 + (0x80 - w) / 2;
+                    cx += w;
+                    menuDrawPart(cx - 0x10, y2, gMenuDigits, k, gOt + 5, 0, col);
+                    menuDrawPart(cx - 8, y2, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
+                }
+                if ((gElements[id].flags & 0x30) == 0x10) {
+                    n = gridUsesGet(gSave.party[gMenu.member], pos);
+                    tens = n / 10;
+                    ones = n - tens * 10;
+                    menuDrawPart(x2 + 0x80, y2, gMenuDigits, 0xA, gOt + 4, 0, col);
+                    if (tens) {
+                        menuDrawPart(x2 + 0x88, y2, gMenuDigits, tens + 0xB, gOt + 4, 0, col);
+                    }
+                    menuDrawPart(x2 + 0x90, y2, gMenuDigits, ones + 0xB, gOt + 4, 0, col);
+                }
+                menuDrawName(name, x2 + (0x80 - w) / 2, y2, col);
+            }
+            if (gElements[id].flags & 0x200) {
+                flags = gSave.chars[gSave.party[gMenu.member]].element;
+            } else {
+                flags = gElements[id].color;
+            }
+            for (j = 2; j < 8; j++) {
+                if ((flags >> j) & 1) {
+                    kind = j - 2;
+                }
+            }
+            if ((flags & 0xFC) == 0xFC) {
+                kind = 7;
+            }
+            c = col;
+            if (c == 0x7A6AA5) { /* FAKE: both arms give the same color */
+                c = 0x808080;
+            } else {
+                c = 0x808080;
+            }
+            menuDrawPart(x, y, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, c);
+        }
+    }
+    if (gMenu.levelFrames < 11) {
+        gMenu.levelFrames++;
+    }
+    p = &gMenu;
+    do { /* FAKE: scheduling barrier */
+    } while (0);
+    if (p->page && gElemGridCursorOff == 0 && gElemSliding == 0) {
+        if (gElemSwapping) {
+            menuDrawCursorLeft(gElemListX - 0x2A, gElemListY + p->line[1] * 24 + 0x7C, 1, gOt + 4);
+            if (gElemLevel == gElemSwapLevel) {
+                menuDrawCursorFaint(gElemListX - 0x30, gElemListY + p->line[2] * 24 + 0x82, 1, gOt + 4);
+            }
+        } else {
+            menuDrawCursorLeft(gElemListX - 0x30, gElemListY + p->line[1] * 24 + 0x82, 1, gOt + 4);
+        }
+    }
+}
+
+/* Room for a name and the space behind it. */
+static __inline__ s32 wd(s32 w) {
+    return w + 0x10;
+}
+
+/* Draw the element page: the grid, the stock, and the text about the element. */
+void elemDraw(void) {
+    u8 buf[8];
+    u8 name[0x20];
+    u8 num[0x20];
+    u8 tmp[0x90];
+    s32 j2, c2, w2, w4, lvl, f2, f3, k2, i, j, kind, x, y, col, c, idx, y2, px, py, eid, id, n, lv, flags, k, d;
+    u8 *s3;
+
+    if (gElemSideArrow > 0x40000) {
+        gElemSideArrow = 0;
+    } else {
+        gElemSideArrow += 0x3000;
+    }
+    if (gElemDrawsList != 0) {
+        menuDrawPart(gElemListX, gElemListY, gMenuWindowParts[0], 0x35, gOt + 5, 0, 0x808080);
+        for (i = 0; i < 11; i++) {
+            kind = 0;
+            x = gElemListX + 0x30;
+            y2 = i * 24 + 0x16;
+            y = gElemListY + i * 24 + 0x14;
+            col = 0x909090;
+            if (gMenu.top + i >= gMenu.count) {
+                break;
+            }
+            if (i == gMenu.line[0] && gElemListCursorOff == 0) {
+                col = 0x7A6AA5;
+            }
+            if (gMenu.top + i < 2) {
+                s32 ya = i * 24 + 0xF;
+
+                idx = gMenu.top + i;
+                menuDrawLineFrame(gElemListX + 0x16, gElemListY + ya, gOt + 5);
+                if (gMenu.top + i == 0 || gElemAutoSide != 0) {
+                    if (gElemListCursorOff != 0 || gElemFromGrid != 0) {
+                        col = 0x404040;
+                    }
+                }
+                if (gElemAutoSide != 0) {
+                    menuDrawText(gElemFillTexts[idx], x + (0x80 - menuTextWidth(gElemFillTexts[idx])) / 2, y, col);
+                } else {
+                    menuDrawText(gElemRemoveTexts[idx], x + (0x80 - menuTextWidth(gElemRemoveTexts[idx])) / 2, y, col);
+                }
+                if (gElemListCursorOff == 0) {
+                    s32 h = gElemSideArrow >> 16;
+
+                    if (gElemAutoSide != 0) {
+                        s32 o = h - 0x22;
+
+                        menuDrawPart(gElemListX - o, gElemListY + y2, gMenuWindowParts[7], 3, gOt + 4, 0, 0x808080);
+                    } else {
+                        s32 o = h + 0xBE;
+
+                        menuDrawPart(gElemListX + o, gElemListY + y2, gMenuWindowParts[7], 1, gOt + 4, 0, 0x808080);
+                    }
+                }
+            } else {
+                id = elemOnLine(gMenu.top + i);
+                if (id > 0) {
+                    if (elemCanUse(gSave.party[gMenu.member], id) == 0) {
+                        col = 0x404041;
+                    }
+                    if (gElemFromGrid != 0 && gElemSwapping == 0 && elemFitsLevel(id, gElemLevel) == 0) {
+                        col = 0x404041;
+                    }
+                    if (elemHighestLevel(gSave.party[gMenu.member]) < elemLevel(id) - elemLevelsUp(id)) {
+                        col = 0x404041;
+                    }
+                    if (elemLowestLevel(gSave.party[gMenu.member]) > elemLevel(id) + elemLevelsUp(id)) {
+                        col = 0x404041;
+                    }
+                    formatText(buf, gFormat2, elemCountOnLine(gMenu.top + i));
+                    menuDrawFontDigits(x + 0x98, y, buf, (s32)(gOt + 5), col);
+                    strcpy(name, menuArchiveText(4, id));
+                    if (id >= 0xC7 && id <= 0xC9) {
+                        elemRazzlyName(name);
+                    }
+                    w2 = menuNameWidth(name);
+                    menuDrawName(name, x + (0x80 - w2) / 2, y, col);
+                    flags = gElements[id].color;
+                    for (j = 2; j < 8; j++) {
+                        if ((flags >> j) & 1) {
+                            kind = j - 2;
+                        }
+                    }
+                    if ((flags & 0xFC) == 0xFC) {
+                        kind = 7;
+                    }
+                    c = col;
+                    if (c == 0x7A6AA5) { /* FAKE: both arms give the same color */
+                        c = 0x808080;
+                    } else {
+                        c = 0x808080;
+                    }
+                    {
+                        s32 yb = i * 24 + 0xF;
+
+                        menuDrawPart(gElemListX + 0x16, gElemListY + yb, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, c);
+                    }
+                }
+            }
+        }
+        px = gElemInfoX + 8;
+        py = gElemInfoY + 8;
+        if (gMenu.page == 0) {
+            eid = elemUnderCursor();
+        } else {
+            eid = gElemLevelNow[gMenu.line[gMenu.page]];
+        }
+        if (gElemWasPut != 0) {
+            eid = gElemLevelNow[gMenu.line[1]];
+        }
+        if (gMenu.frames >= 0x1A && gMenu.pageChanges == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.top + gMenu.line[0] < 2)) {
+            if (gMenu.listFrames >= 0xF) {
+                if (gElemQuestion == 0) {
+                    k = gElemAutoSide * 2 + gMenu.top + gMenu.line[0];
+                } else {
+                    k = gElemQuestion + 3;
+                }
+                if (gElemQuestion == 1) {
+                    menuDrawText(menuMessage(gMenuTexts, 0x86), px, py, 0x808080);
+                } else if (gElemQuestion == 4) {
+                    menuDrawText(menuMessage(gMenuTexts, 0x4D), px, py, 0x808080);
+                } else if (gElemQuestion == 2 || gElemQuestion == 3) {
+                    if (gSave.party[gMenu.member] == 0 && (gSave.chars[0].element & 0x10)) {
+                        menuDrawText(gLynxName, px + 0x14, py, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuTextWidth(gLynxName)), py, 0x808080);
+                    } else {
+                        u8 *nm = gSave.names[gSave.party[gMenu.member]].b;
+
+                        menuDrawName(nm, px + 0x14, py, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuNameWidth(nm)), py, 0x808080);
+                    }
+                    if (menuFirstMember() != -1) {
+                        menuDrawText(menuMessage(gMenuTexts, 0x4C), px + 0x14, py + 0x24, 0x404040);
+                    } else {
+                        menuDrawText(menuMessage(gMenuTexts, 0x4C), px + 0x14, py + 0x24, 0x808080);
+                    }
+                } else {
+                    menuDrawText(menuMessage(gMenuTexts, k + 0x47), px, py, 0x808080);
+                }
+            }
+        } else if (eid > 0) {
+            menuDrawName(menuArchiveText(2, eid * 3 + 1), px, py + 0x24, 0x808080);
+            menuDrawName(menuArchiveText(2, eid * 3 + 2), px, py + 0x36, 0x808080);
+            if (gElements[eid].flags < 0) {
+                f2 = gElements[eid].color;
+                for (j2 = 2; j2 < 8; j2++) {
+                    if ((f2 >> j2) & 1) {
+                        lv = j2 - 2;
+                    }
+                }
+                if ((f2 & 0xFC) == 0xFC) {
+                    lv = 7;
+                }
+                menuDrawText(menuMessage(gMenuTexts, 0xA4), px, py + 0x12, 0x808080);
+                s3 = menuMessage(gMenuTexts, lv + 0xA5);
+                w4 = menuTextWidth(menuMessage(gMenuTexts, 0xA4));
+                menuDrawText(s3, px + w4, py + 0x12, 0x808080);
+            } else if (gElements[eid].flags & 0x10) {
+                menuDrawText(menuMessage(gMenuTexts, 0xA3), px, py + 0x12, 0x808080);
+            }
+            if (eid == 0xEE) {
+                lvl = 5;
+            } else {
+                lvl = gElements[eid].level;
+            }
+            menuDrawText(gLevelText, px, py, 0x808080);
+            formatText(num, gFormat1, lvl);
+            menuDrawFontDigits(px + 0x20, py, num, (s32)(gOt + 5), 0x808080);
+            menuDrawPart(px + 0x34, py - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
+            menuDrawPart(px + 0x34, py + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
+            formatText(num, gFormat1, gElements[eid].range & 0xF);
+            menuDrawFontDigits(px + 0x3C, py, num, (s32)(gOt + 5), 0x808080);
+            px = gElemInfoX + 0x5C;
+            f3 = gElements[eid].target;
+            if (f3 & 4) {
+                menuDrawText(menuMessage(gMenuTexts, 0xA1), px, py, 0x808080);
+            } else if ((f3 & 0xC0) == 0xC0) {
+                if (f3 & 0x10) {
+                    menuDrawText(menuMessage(gMenuTexts, 0x9F), px, py, 0x808080);
+                } else {
+                    menuDrawText(menuMessage(gMenuTexts, 0xA0), px, py, 0x808080);
+                }
+            } else if (f3 & 0x80) {
+                if (f3 & 0x10) {
+                    menuDrawText(menuMessage(gMenuTexts, 0x9B), px, py, 0x808080);
+                } else {
+                    menuDrawText(menuMessage(gMenuTexts, 0x9D), px, py, 0x808080);
+                }
+            } else {
+                if (f3 & 0x10) {
+                    menuDrawText(menuMessage(gMenuTexts, 0x9C), px, py, 0x808080);
+                } else {
+                    menuDrawText(menuMessage(gMenuTexts, 0x9E), px, py, 0x808080);
+                }
+            }
+        }
+        n = gMenu.count;
+        if (n < 11) {
+            n = 11;
+        }
+        d = gElemScrollArrow >> 16;
+        if (gMenu.top > 0) {
+            s32 yb = gElemListY;
+            s32 o = d - 8;
+
+            menuDrawPart(gElemListX + 0xE8, yb - o, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+        }
+        if (gMenu.top < n - 11) {
+            s32 yb = gElemListY;
+            s32 o = d + 0x11C;
+
+            menuDrawPart(gElemListX + 0xE8, yb + o, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+        }
+        if (gElemScrollArrow > 0x40000) {
+            gElemScrollArrow = 0;
+        } else {
+            gElemScrollArrow += 0x3000;
+        }
+        if (gMenu.listFrames < 11) {
+            k2 = gMenu.listFrames;
+            if (lineListChange() == 1) {
+                k2 = 0;
+            }
+            if (lineListChange() == 2) {
+                k2 = 10;
+            }
+            elemOnLine(gMenu.top + k2);
+            if (lineListNext(tmp) == 0) {
+                gMenu.listFrames = 11;
+            } else {
+                gMenu.listFrames++;
+            }
+        } else if (gMenu.listFrames < 0xF) {
+            if (gMenu.pageChanges != 0 && gMenu.page == 0) {
+            } else if (gMenu.frames >= 0x1A && gMenu.pageChanges == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.top + gMenu.line[0] < 2)) {
+            } else if (gMenu.page == 0) {
+                elemUnderCursor();
+            }
+            gMenu.listFrames++;
+        }
+        if (gElemQuestion != 0) {
+            switch (gElemQuestion) {
+            case 1:
+                menuDrawCursor(gElemInfoX + 0x10, gElemInfoY + gMenu.line[3] * 18 + 0x1E, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
+                break;
+            case 2:
+            case 3:
+                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.line[3] * 36 + 8, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
+                break;
+            case 4:
+                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.line[3] * 18 + 0x1E, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
+                break;
+            }
+        } else if ((gMenu.page == 0 && gElemListCursorOff == 0) || gElemFromList != 0) {
+            menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 1, gOt + 4);
+        }
+        menuDrawPart(gElemInfoX, gElemInfoY, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
+    }
+    c2 = 0x808080;
+    if (gMenu.page != 0 || gElemListCursorOff != 0 || gElemSliding != 0 || gMenu.pageChanges != 0) {
+        c2 = 0x404040;
+    }
+    menuDrawPart(gElemListX + 0x84, gElemListY + 0x11C, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, c2);
+    menuDrawPart(gElemListX, gElemListY, gMenuWindowParts[0], 0x68, gOt + 5, 0, c2);
+}
+
+/* Draw the side column of the element page. */
+void elemDrawColumn(void) {
+    menuDrawColumn(0, gOt + 5, 1, 3);
+}
+
+/* Element allocation page: grid and list cursors, page turning, placing, swapping and removing Elements. */
+s32 elemPage(void) {
+    s32 i, j, n, k, a, b, item, id, lo, hi, tmp, cnt;
+    u16 *p;
+
+    gMenu.frames++;
+    elemShowListCount();
+    if (gElemSliding != 0) {
+        PAD.pressed = PAD.held = PAD.repeat = 0;
+        if (gMenu.page != 0) {
+            switch (gElemSlideStep) {
+            case 1:
+                if (gElemSlide < -gElemSlideEnd) {
+                    gElemSlide = gElemSlideEnd;
+                    for (j = 0; j < 11; j++) {
+                        gElemLevelNow[j] = gElemLevelNext[j];
+                    }
+                    gElemSlideStep = 2;
+                } else {
+                    gElemSlide -= gElemSlideSpeed;
+                }
+                break;
+            case 0:
+                if (gElemSlide > gElemSlideEnd) {
+                    gElemSlide = -gElemSlideEnd;
+                    for (j = 0; j < 11; j++) {
+                        gElemLevelNow[j] = gElemLevelNext[j];
+                    }
+                    gElemSlideStep = 3;
+                } else {
+                    gElemSlide += gElemSlideSpeed;
+                }
+                break;
+            case 2:
+                if (gElemSlide <= 0) {
+                    gElemSlide = 0;
+                    gElemSliding = 0;
+                    for (j = 0; j < 11; j++) {
+                        gElemLevelNow[j] = gElemLevelNext[j];
+                    }
+                } else {
+                    gElemSlide -= gElemSlideSpeed;
+                }
+                elemShowListLater();
+                break;
+            case 3:
+                if (gElemSlide >= 0) {
+                    gElemSlide = 0;
+                    gElemSliding = 0;
+                    for (j = 0; j < 11; j++) {
+                        gElemLevelNow[j] = gElemLevelNext[j];
+                    }
+                } else {
+                    gElemSlide += gElemSlideSpeed;
+                }
+                elemShowListLater();
+                break;
+            }
+        }
+    }
+    if (gMenu.frames >= 4) {
+        SetDispMask(1);
+    }
+    if (gMenu.frames == 3 || gMenu.frames == 26) {
+        if (gMenu.frames == 26) {
+            gMenu.listFrames = 11;
+        }
+        gElemDrawsList = 1;
+        gElemDrawsGrid = 0;
+        {
+            DrawBuffer *r0 = &gDrawBuffers[0];
+            DrawBuffer *r1 = &gDrawBuffers[1];
+
+            r0->draw.clip.x = 0xFA;
+            r0->draw.clip.y = 0;
+            r0->draw.clip.w = 0x106;
+            r0->draw.clip.h = 0x1C0;
+            r1->draw.clip.x = 0xFA;
+            r1->draw.clip.y = 0;
+            r1->draw.clip.w = 0x106;
+            r1->draw.clip.h = 0x1C0;
+        }
+    }
+    if (gMenu.frames == 14) {
+        gElemDrawsList = 0;
+        gElemDrawsGrid = 1;
+        {
+            DrawBuffer *r0 = &gDrawBuffers[0];
+            DrawBuffer *r1 = &gDrawBuffers[1];
+
+            r0->draw.clip.x = 0;
+            r0->draw.clip.y = 0;
+            r0->draw.clip.w = gElemListX;
+            r0->draw.clip.h = 0x1C0;
+            r1->draw.clip.x = 0;
+            r1->draw.clip.y = 0;
+            r1->draw.clip.w = gElemListX;
+            r1->draw.clip.h = 0x1C0;
+        }
+    }
+    if (gMenu.pageChanges != 0) {
+        if (gMenu.pageWait == 0) {
+            gMenu.pageChanges = 0;
+            gMenu.page = gMenu.nextPage;
+            gElemWasPut = 0;
+            switch (gMenu.page) {
+            case 0:
+                gElemDrawsList = 1;
+                gElemDrawsGrid = 0;
+                gElemListCursorOff = 0;
+                {
+                    DrawBuffer *r0 = &gDrawBuffers[0];
+                    DrawBuffer *r1 = &gDrawBuffers[1];
+
+                    r0->draw.clip.x = 0xFA;
+                    r0->draw.clip.y = 0;
+                    r0->draw.clip.w = 0x106;
+                    r0->draw.clip.h = 0x1C0;
+                    r1->draw.clip.x = 0xFA;
+                    r1->draw.clip.y = 0;
+                    r1->draw.clip.w = 0x106;
+                    r1->draw.clip.h = 0x1C0;
+                }
+                if (gMenu.listFrames != 0) {
+                    gMenu.listFrames = 11;
+                }
+                break;
+            case 1:
+                gElemDrawsList = 0;
+                gElemDrawsGrid = 1;
+                gElemGridCursorOff = 0;
+                {
+                    DrawBuffer *r0 = &gDrawBuffers[0];
+                    DrawBuffer *r1 = &gDrawBuffers[1];
+
+                    r0->draw.clip.x = gElemGridX + 3;
+                    r0->draw.clip.y = gElemGridX + 8;
+                    r0->draw.clip.w = 0xDA;
+                    r0->draw.clip.h = 0x185;
+                    r1->draw.clip.x = gElemGridX + 3;
+                    r1->draw.clip.y = gElemGridX + 8;
+                    r1->draw.clip.w = 0xDA;
+                    r1->draw.clip.h = 0x185;
+                }
+                if (gElemGridEntered != 0) {
+                    gElemGridEntered = 0;
+                    elemShowListLater();
+                }
+                if (gElemSliding != 0) {
+                    while (gElemLevelNext[gMenu.line[gMenu.page]] < 0) {
+                        gMenu.line[gMenu.page]++;
+                        if (gMenu.line[gMenu.page] >= 11) {
+                            gMenu.line[gMenu.page] = 0;
+                        }
+                    }
+                } else {
+                    while (gElemLevelNow[gMenu.line[gMenu.page]] < 0) {
+                        gMenu.line[gMenu.page]++;
+                        if (gMenu.line[gMenu.page] >= 11) {
+                            gMenu.line[gMenu.page] = 0;
+                        }
+                    }
+                }
+                break;
+            }
+        } else {
+            gMenu.pageWait--;
+        }
+    }
+    if (gElemFlipsSides != 0) {
+        if (gElemFlipDelay == 0) {
+            if (gElemDrawsGrid != 0) {
+                gElemDrawsList = 1;
+                gElemDrawsGrid = 0;
+                {
+                    DrawBuffer *r0 = &gDrawBuffers[0];
+                    DrawBuffer *r1 = &gDrawBuffers[1];
+
+                    r0->draw.clip.x = 0xFA;
+                    r0->draw.clip.y = 0;
+                    r0->draw.clip.w = 0x106;
+                    r0->draw.clip.h = 0x1C0;
+                    r1->draw.clip.x = 0xFA;
+                    r1->draw.clip.y = 0;
+                    r1->draw.clip.w = 0x106;
+                    r1->draw.clip.h = 0x1C0;
+                }
+            } else {
+                gElemDrawsList = 0;
+                gElemDrawsGrid = 1;
+                {
+                    DrawBuffer *r0 = &gDrawBuffers[0];
+                    DrawBuffer *r1 = &gDrawBuffers[1];
+
+                    r0->draw.clip.x = 0;
+                    r0->draw.clip.y = 0;
+                    r0->draw.clip.w = 0xFA;
+                    r0->draw.clip.h = 0x1C0;
+                    r1->draw.clip.x = 0;
+                    r1->draw.clip.y = 0;
+                    r1->draw.clip.w = 0xFA;
+                    r1->draw.clip.h = 0x1C0;
+                }
+            }
+            gElemFlipDelay = 1;
+        } else {
+            gElemFlipDelay--;
+        }
+    }
+    switch (gMenu.page) {
+    case 0:
+        switch (gElemQuestion) {
+        case 1:
+            if (PAD.repeat & (PAD_UP | PAD_DOWN)) {
+                menuPlaySound(1);
+                gMenu.line[3] = (gMenu.line[3] + 1) & 1;
+            }
+            if (PAD.pressed & PAD_OK) {
+                gElemQuestion = 0;
+                if (gMenu.line[3] == 0) {
+                    elemTakeAll(gSave.party[gMenu.member]);
+                    gElemFromGrid = 0;
+                    gElemFromList = 0;
+                    lineListAllNew();
+                    gMenu.listFrames = 0;
+                    gMenu.levelFrames = 0;
+                    gMenu.top = 0;
+                    gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                    gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                    gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                    gMenu.frames = 0;
+                    menuPlaySound(23);
+                } else {
+                    gMenu.listFrames = 11;
+                }
+                goto draw;
+            }
+            break;
+        case 2:
+        case 3:
+            if (PAD.repeat & PAD_UP) {
+                menuPlaySound(1);
+                gMenu.line[3]--;
+                if (gMenu.line[3] < 0) {
+                    gMenu.line[3] = 1;
+                }
+            }
+            if (PAD.repeat & PAD_DOWN) {
+                menuPlaySound(1);
+                gMenu.line[3]++;
+                if (gMenu.line[3] >= 2) {
+                    gMenu.line[3] = 0;
+                }
+            }
+            if (PAD.pressed & PAD_OK) {
+                if (menuFirstMember() != -1 && gMenu.line[3] == 1) {
+                    menuPlaySound(24);
+                    PAD.pressed = 0;
+                } else {
+                    menuPlaySound(1);
+                    if (gMenu.line[3] == 0 || gMenu.line[3] == 1) {
+                        if (gMenu.line[3] == 0) {
+                            elemFillCharacter(gElemQuestion - 2);
+                        }
+                        if (gMenu.line[3] == 1) {
+                            elemFillParty(gElemQuestion - 2);
+                        }
+                        gElemFromGrid = 0;
+                        gElemFromList = 0;
+                        lineListAllNew();
+                        gMenu.listFrames = 0;
+                        gMenu.levelFrames = 0;
+                        gMenu.top = 0;
+                        gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                        gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                        gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                        gMenu.frames = 0;
+                    } else {
+                        gMenu.listFrames = 11;
+                    }
+                    gElemQuestion = 0;
+                    goto draw;
+                }
+            }
+            break;
+        case 4:
+            if (PAD.repeat & PAD_UP) {
+                menuPlaySound(1);
+                gMenu.line[3]--;
+                if (gMenu.line[3] < 0) {
+                    gMenu.line[3] = 2;
+                }
+            }
+            if (PAD.repeat & PAD_DOWN) {
+                menuPlaySound(1);
+                gMenu.line[3]++;
+                if (gMenu.line[3] >= 3) {
+                    gMenu.line[3] = 0;
+                }
+            }
+            if (PAD.pressed & PAD_CANCEL) {
+                menuPlaySound(6);
+                gElemQuestion = 0;
+                PAD.pressed = 0;
+                gMenu.listFrames = 11;
+                goto draw;
+            } else if (PAD.pressed & PAD_OK) {
+                menuPlaySound(1);
+                elementsSort(gMenu.line[3], gSave.party[gMenu.member], gElements);
+                gElemFromGrid = 0;
+                gElemFromList = 0;
+                lineListAllNew();
+                gMenu.listFrames = 0;
+                gMenu.levelFrames = 0;
+                gMenu.top = 0;
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                gMenu.frames = 0;
+                gElemQuestion = 0;
+                menuPlaySound(8);
+                goto draw;
+            }
+            break;
+        }
+        if (gElemQuestion == 0 && gElemSliding == 0 && gMenu.pageChanges == 0 && gMenu.frames >= 27) {
+            n = gMenu.count;
+            if (n < 11) {
+                gMenu.last[gMenu.page] = n - 1;
+                n = 11;
+            } else {
+                gMenu.last[gMenu.page] = 10;
+            }
+            if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]--;
+                gMenu.listFrames = 11;
+                menuPlaySound(1);
+            }
+            if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]++;
+                gMenu.listFrames = 11;
+                menuPlaySound(1);
+            }
+            if (gMenu.line[gMenu.page] < 0) {
+                gMenu.line[gMenu.page] = 0;
+                if (gMenu.listFrames >= 10) {
+                    gMenu.top--;
+                    if (gMenu.top >= 0) {
+                        gMenu.listFrames = 0;
+                        lineListUp();
+                    } else {
+                        gMenu.top = 0;
+                    }
+                }
+            } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+                gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+                if (gMenu.listFrames >= 10) {
+                    gMenu.top++;
+                    if (gMenu.top <= n - 11) {
+                        gMenu.listFrames = 0;
+                        lineListDown();
+                    } else {
+                        gMenu.top = n - 11;
+                    }
+                }
+            }
+            if (gMenu.top < 0) {
+                gMenu.top = 0;
+            } else if (gMenu.top > n - 11) {
+                gMenu.top = n - 11;
+            }
+            if ((PAD.repeat & PAD_LEFT) && gMenu.listFrames >= 13) {
+                if (gElemAutoSide == 0) {
+                    if (gElemFromList == 0) {
+                        gElemListCursorOff = 1;
+                    } else {
+                        gElemListCursorOff = 0;
+                    }
+                    if (gElemFromGrid != 0) {
+                        gElemSwapElement = elemInHand();
+                        gMenu.line[2] = gMenu.line[1];
+                        gElemSwapping = 1;
+                        gElemSwapLevel = gElemLevel;
+                    }
+                    elemGoToLevel(gElemLevel, 0);
+                } else {
+                    gElemAutoSide = 0;
+                    gMenu.listFrames = 11;
+                    menuPlaySound(1);
+                }
+            }
+            if ((PAD.repeat & PAD_RIGHT) && gElemFromGrid == 0 && gMenu.listFrames >= 13) {
+                if (gElemAutoSide != 0) {
+                    if (gElemFromList == 0) {
+                        gElemListCursorOff = 1;
+                    } else {
+                        gElemListCursorOff = 0;
+                    }
+                    if (gElemFromGrid != 0) {
+                        gElemSwapElement = elemInHand();
+                        gMenu.line[2] = gMenu.line[1];
+                        gElemSwapping = 1;
+                        gElemSwapLevel = gElemLevel;
+                    }
+                    elemGoToLevel(gElemLevel, 0);
+                    gElemAutoSide = 0;
+                } else {
+                    gElemAutoSide = 1;
+                    gMenu.listFrames = 11;
+                    menuPlaySound(1);
+                }
+            }
+        }
+        break;
+    case 1:
+        if (gMenu.frames >= 27 && gMenu.pageChanges == 0) {
+            if ((PAD.repeat & PAD_UP) && gMenu.levelFrames >= 11) {
+                do { /* FAKE: only steers register allocation */
+                    gMenu.line[gMenu.page]--;
+                    if (gMenu.line[gMenu.page] < 0) {
+                        gMenu.line[gMenu.page] = 10;
+                    }
+                } while (gElemLevelNow[gMenu.line[gMenu.page]] < 0);
+                menuPlaySound(1);
+                elemShowListLater();
+            }
+            if ((PAD.repeat & PAD_DOWN) && gMenu.levelFrames >= 11) {
+                do { /* FAKE: only steers register allocation */
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
+                    }
+                } while (gElemLevelNow[gMenu.line[gMenu.page]] < 0);
+                menuPlaySound(1);
+                elemShowListLater();
+            }
+            if ((PAD.repeat & PAD_LEFT) && gElemSliding == 0 && gMenu.levelFrames >= 11) {
+                n = elemNextLevel(gElemLevel - 1, 0);
+                if ((gElemFromList != 0 || gElemFromGrid != 0) && elemFitsLevel(elemInHand(), n) == 0) {
+                    break;
+                }
+                if (gElemLevel < n && gElemFromList == 0) {
+                    if (gElemSwapping == 0) {
+                        gMenu.pageChanges = 1;
+                        gMenu.nextPage = 0;
+                        gMenu.pageWait = 2;
+                        gMenu.listFrames = 11;
+                        menuPlaySound(1);
+                        if (gElemFromGrid == 0) {
+                            gElemGridCursorOff = 1;
+                        } else {
+                            gElemGridCursorOff = 0;
+                        }
+                        break;
+                    }
+                } else {
+                    gElemLevel = n;
+                }
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                gElemSliding = 1;
+                gElemSlide = 0;
+                gElemSlideStep = 0;
+                gMenu.levelFrames = 0;
+                gMenu.line[gMenu.page] = 0;
+                do { /* FAKE: only steers register allocation */
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
+                    }
+                } while (gElemLevelNext[gMenu.line[gMenu.page]] < 0);
+                menuPlaySound(12);
+            }
+            if ((PAD.repeat & PAD_RIGHT) && gElemSliding == 0 && gMenu.levelFrames >= 11) {
+                n = elemNextLevel(gElemLevel + 1, 1);
+                if ((gElemFromList != 0 || gElemFromGrid != 0) && elemFitsLevel(elemInHand(), n) == 0) {
+                    break;
+                }
+                if (gElemLevel > n && gElemFromList == 0) {
+                    if (gElemSwapping == 0) {
+                        gMenu.pageChanges = 1;
+                        gMenu.nextPage = 0;
+                        gMenu.pageWait = 2;
+                        gMenu.listFrames = 11;
+                        menuPlaySound(1);
+                        if (gElemFromGrid == 0) {
+                            gElemGridCursorOff = 1;
+                        } else {
+                            gElemGridCursorOff = 0;
+                        }
+                        break;
+                    }
+                } else {
+                    gElemLevel = n;
+                }
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                gElemSliding = 1;
+                gElemSlide = 0;
+                gElemSlideStep = 1;
+                gMenu.levelFrames = 0;
+                gMenu.line[gMenu.page] = 0;
+                do { /* FAKE: only steers register allocation */
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
+                    }
+                } while (gElemLevelNext[gMenu.line[gMenu.page]] < 0);
+                menuPlaySound(12);
+            }
+        }
+        break;
+    }
+    if ((PAD.pressed & 0x10) && gMenu.page == 0 && (PAD.held & 0xFFEF) == 0 && gMenu.frames >= 27 && gElemQuestion == 0) {
+        menuPlaySound(1);
+        gElemQuestion = 4;
+        gMenu.line[3] = 0;
+        gMenu.listFrames = 11;
+    }
+    if ((PAD.pressed & PAD_OK) && gMenu.pageChanges == 0 && gElemListWaits == 0 && gElemSliding == 0 && gMenu.frames >= 27) {
+        switch (gMenu.page) {
+        case 0:
+            if (gMenu.listFrames < 11) {
+                break;
+            }
+            if (gElemFromGrid != 0) {
+                k = gMenu.top + gMenu.line[0];
+                if (k == 0 || (gElemAutoSide != 0 && k < 2)) {
+                    goto deny;
+                }
+                goto put;
+            }
+            if (elemUnderCursor() != 0) {
+                hi = elemHighestLevel(gSave.party[gMenu.member]);
+                lo = elemLowestLevel(gSave.party[gMenu.member]);
+                id = elemUnderCursor();
+                if (elemCanUse(gSave.party[gMenu.member], id) == 0) {
+                    break;
+                }
+                if (hi < elemLevel(id) - elemLevelsUp(id)) {
+                    break;
+                }
+                if (elemLevel(id) + elemLevelsUp(id) < lo) {
+                    break;
+                }
+                n = elemLevel(id);
+                if (n > hi) {
+                    n = hi;
+                }
+                if (n < lo) {
+                    n = lo;
+                }
+                gridLevelList(gMenu.member, n, gElemLevelNext);
+                elemGoToLevel(n, 0);
+                gElemFromList = 1;
+            } else {
+                k = gMenu.top + gMenu.line[0];
+                if (k == 0) {
+                    if (gElemAutoSide != 0) {
+                        gElemQuestion = 2;
+                        gMenu.line[3] = 0;
+                        gMenu.listFrames = 11;
+                    } else {
+                        gElemQuestion = 1;
+                        gMenu.line[3] = 1;
+                        gMenu.listFrames = 11;
+                    }
+                } else if (k == 1 && gElemAutoSide != 0) {
+                    gElemQuestion = 3;
+                    gMenu.line[3] = 0;
+                    gMenu.listFrames = 11;
+                } else {
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 1;
+                    gMenu.pageWait = 2;
+                    gElemGridEntered = 1;
+                    gElemFromList = 1;
+                }
+            }
+            break;
+        case 1:
+            if (gMenu.levelFrames < 11) {
+                break;
+            }
+            {
+                s32 e = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
+
+                gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
+                if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[e] & 0x3FFF].flags & 0x200) {
+                    goto deny;
+                }
+            }
+            if (gElemSwapping == 0) {
+                gElemFromGrid = 1;
+                if (gElemFromList == 0) {
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 0;
+                    gMenu.pageWait = 2;
+                    break;
+                }
+            }
+            goto put;
+        }
+        menuPlaySound(1);
+        goto draw;
+    put:
+        menuPlaySound(23);
+        a = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
+        if (gElemSwapping != 0) {
+            b = gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
+            p = gSave.chars[gSave.party[gMenu.member]].grid;
+            if (elemFitsLevel(p[a] & 0x3FFF, gElemSwapLevel) == 0) {
+                goto deny;
+            }
+            item = p[a];
+            tmp = gridUsesGet(gSave.party[gMenu.member], a);
+            cnt = gridUsesGet(gSave.party[gMenu.member], b);
+            p[a] = p[b];
+            gridUsesSet(gSave.party[gMenu.member], a, cnt);
+            p[b] = item;
+            gridUsesSet(gSave.party[gMenu.member], b, tmp);
+            gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+            gMenu.levelFrames = 0;
+            gElemSwapping = 0;
+            gElemFromGrid = 0;
+            gElemFromList = 0;
+        } else if (gMenu.top + gMenu.line[0] == 1) {
+            p = gSave.chars[gSave.party[gMenu.member]].grid;
+            item = p[a];
+            if (gElements[item & 0x3FFF].flags & 0x200) {
+                gElemFromGrid = 0;
+                goto deny;
+            }
+            p[a] = item & 0xC000;
+            item &= 0x3FFF;
+            if (!(gElements[item].flags & 0x30)) {
+                elementAddOne(item);
+            } else {
+                for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                    elementAddOne(item);
+                }
+                gridUsesSet(gSave.party[gMenu.member], a, 0);
+            }
+            gElemFromGrid = 0;
+            gElemFromList = 0;
+            lineListAllNew();
+            gMenu.listFrames = 0;
+            gMenu.top = 0;
+            gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+            gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+            if (gMenu.page != 0) {
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 0;
+                gMenu.pageWait = 2;
+                gElemGridCursorOff = 1;
+            } else {
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 1;
+                gMenu.pageWait = 16;
+                gElemListCursorOff = 1;
+            }
+        } else {
+            n = elemUnderCursor();
+            if (n == 0) {
+                goto draw;
+            }
+            if (gElements[n].level - (gElements[n].range >> 4) <= gElemLevel + 1 && gElements[n].level + (gElements[n].range & 0xF) >= gElemLevel + 1 && elemCanUse(gSave.party[gMenu.member], n) != 0) {
+                p = gSave.chars[gSave.party[gMenu.member]].grid;
+                item = p[a];
+                if (gElements[item & 0x3FFF].flags & 0x200) {
+                    gElemFromGrid = 0;
+                deny:
+                    menuPlaySound(24);
+                    goto draw;
+                }
+                p[a] = (item & 0xC000) | (n & 0x3FFF);
+                item &= 0x3FFF;
+                if (!(gElements[n].flags & 0x30)) {
+                    elementTakeOne(n);
+                    if (!(gElements[item].flags & 0x30)) {
+                        if (item != 0) {
+                            elementAddOne(item);
+                        }
+                    } else {
+                        if (item != 0) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                                elementAddOne(item);
+                            }
+                        }
+                        gridUsesSet(gSave.party[gMenu.member], a, 0);
+                    }
+                } else {
+                    for (cnt = 0; cnt < 5; cnt++) {
+                        if (elementTakeOne(n) == 0) {
+                            break;
+                        }
+                    }
+                    if (!(gElements[item].flags & 0x30)) {
+                        if (item != 0) {
+                            elementAddOne(item);
+                        }
+                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
+                    } else {
+                        if (item != 0) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
+                                elementAddOne(item);
+                            }
+                        }
+                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
+                    }
+                }
+                gElemFromGrid = 0;
+                gElemFromList = 0;
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                if (gMenu.top + gMenu.line[0] > gMenu.count) {
+                    gMenu.line[0]--;
+                    if (gMenu.line[0] < 0) {
+                        gMenu.top--;
+                        gMenu.line[0] = 0;
+                    }
+                    if (gMenu.top < 0) {
+                        gMenu.top = 0;
+                    }
+                }
+                if (gMenu.top + 11 > gMenu.count && gMenu.top != 0) {
+                    gMenu.top--;
+                }
+                lineListAllNew();
+                gMenu.listFrames = 0;
+                if (gMenu.page != 0) {
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 0;
+                    gMenu.pageWait = 2;
+                    gElemGridCursorOff = 1;
+                    gElemWasPut = 0;
+                } else {
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 1;
+                    gMenu.pageWait = 16;
+                    gElemListCursorOff = 1;
+                    gElemWasPut = 1;
+                }
+            } else {
+                menuPlaySound(24);
+                if (gMenu.page != 0) {
+                    gElemFromGrid = 0;
+                } else {
+                    gElemFromList = 0;
+                }
+            }
+        }
+    }
+draw:
+    elemDrawLevel();
+    elemDraw();
+    if ((PAD.pressed & PAD_CANCEL) && gElemSliding == 0) {
+        menuPlaySound(6);
+        if (gElemFromGrid != 0) {
+            gMenu.pageChanges = 1;
+            gMenu.nextPage = 1;
+            gMenu.pageWait = 2;
+            gElemListCursorOff = 1;
+            gElemFromGrid = 0;
+            gElemSwapping = 0;
+            elemShowListLater();
+        } else if (gElemFromList != 0 || gMenu.page == 1) {
+            if (gElemFromList != 0 || gMenu.levelFrames >= 11) {
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 0;
+                gMenu.pageWait = 2;
+                gElemGridCursorOff = 1;
+                gElemSwapping = 0;
+                gElemFromList = 0;
+                gMenu.listFrames = 11;
+            }
+        } else if (gElemQuestion == 0) {
+            elemLeave();
+            gMenuLeavesPage = 1;
+            gMenu.item = 1;
+            gMenu.firstPage = 3;
+            return 1;
+        } else {
+            gElemQuestion = 0;
+            gMenu.listFrames = 11;
+        }
+    }
+    if (menuFirstMember() == -1) {
+        if ((PAD.pressed & 4) && gMenu.frames >= 27 && gElemSliding == 0 && gElemListWaits == 0) {
+            menuPlaySound(1);
+            elemLeave();
+            elemBeginLoad();
+            gMenu.item = 1;
+            gMenuLeavesPage = 1;
+            gMenu.member--;
+            if (gMenu.member < 0) {
+                gMenu.member = gPartyCount - 1;
+            }
+            return 8;
+        }
+        if ((PAD.pressed & 8) && gMenu.frames >= 27 && gElemSliding == 0 && gElemListWaits == 0) {
+            menuPlaySound(1);
+            elemLeave();
+            elemBeginLoad();
+            gMenu.item = 1;
+            gMenuLeavesPage = 1;
+            gMenu.member++;
+            if (gMenu.member >= gPartyCount) {
+                gMenu.member = 0;
+            }
+            return 8;
+        }
+    }
+    return 0;
+}

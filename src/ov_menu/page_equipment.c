@@ -1,0 +1,682 @@
+#include "menu.h"
+#include "ov_menu/menu_parts.h"
+
+/* The page of the equipment. */
+
+/* Equip page: start to load the tables. */
+void equipBeginLoad(void) {
+    fileSetDirectory(9);
+    gMenu.equipment = memAlloc(fileSize(8), 0, 6);
+    gEquipUses = memAlloc(fileSize(0xA), 0, 6);
+    gEquipTexts = memAlloc(fileSize(0xB), 0, 6);
+    gEquipLoads[0].file = 8;
+    gEquipLoads[0].dst = gMenu.equipment;
+    gEquipLoads[1].file = 0xA;
+    gEquipLoads[1].dst = gEquipUses;
+    gEquipLoads[2].file = 0xB;
+    gEquipLoads[2].dst = gEquipTexts;
+    gEquipLoads[3].dst = 0;
+    fileListLoad(gEquipLoads, 0);
+}
+
+/* Set up the equip page. */
+void equipPageInit(void) {
+    s32 unused[8]; /* FAKE: unused stack slot */
+    RECT r = { 0x220, 0, 0x20, 0x100 };
+    s32 i;
+
+    menuLoadFirstPortrait(1);
+    gEquipList = memAlloc(0x300, 0, 6);
+    filesWait(0);
+    menuClearOffsets();
+    menuPortraitKeep(gMenu.member);
+    gMenu.top = 0;
+    gMenu.listFrames = 0;
+    lineListStart(0x10, 0xB);
+    lineListAllNew();
+    gMenu.last[0] = 4;
+    gMenu.last[1] = 0xA;
+    gMenu.delay = 2;
+    gMenuBrightness = 0x80;
+    gMenu.listFrames = 0;
+    gMenu.page = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
+    gMenu.frames = 0;
+    gMenu.count = equipmentListMake(0, 0, gSave.party[gMenu.member], gEquipUses, gMenu.equipment, gEquipList, 0);
+    for (i = 0; i < 3; i++) {
+        gMenu.texts[i + 0xC] = 0;
+        gMenu.texts[i + 0x1C] = 0;
+    }
+    equipDrawAll();
+    equipDrawHalfLater(2, 2);
+}
+
+/* Draw only the left half for two frames. */
+void equipDrawLeft(void) {
+    gEquipDrawsLeft = 1;
+    gMenu.frames = 2;
+    setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x100, 0x1C0);
+    setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x100, 0x1C0);
+}
+
+/* Draw only the right half, until equipDrawRightEnd. */
+void equipDrawRight(void) {
+    gEquipDrawsRight = 1;
+    gMenu.frames = 0;
+    setRECT(&gDrawBuffers[0].draw.clip, 0x100, 0, 0x100, 0x1C0);
+    setRECT(&gDrawBuffers[1].draw.clip, 0x100, 0, 0x100, 0x1C0);
+}
+
+/* Draw the whole screen again. */
+void equipDrawAll(void) {
+    gEquipDrawsRight = 0;
+    gEquipDrawsLeft = 0;
+    setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
+    setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x200, 0x1C0);
+}
+
+/* Draw only one half (half 1: left, 2: right) after delay frames. */
+void equipDrawHalfLater(s32 half, s32 delay) {
+    gEquipHalfWanted = half;
+    gEquipHalfDelay = delay;
+}
+
+/* ... count them. */
+void equipDrawHalfCount(void) {
+    s32 v = gEquipHalfWanted;
+
+    if (v != 0) {
+        if (gEquipHalfDelay == 0) {
+            switch (v) {
+            case 1:
+                equipDrawLeft();
+                break;
+            case 2:
+                equipDrawRight();
+                break;
+            }
+            gEquipHalfWanted = 0;
+        } else {
+            gEquipHalfDelay--;
+        }
+    }
+}
+
+/* End of equipDrawLeft. */
+void equipDrawLeftEnd(void) {
+    if (gEquipDrawsLeft != 0) {
+        if (gMenu.frames == 0) {
+            gEquipDrawsLeft = 0;
+            setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
+            setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x200, 0x1C0);
+        } else {
+            gMenu.frames--;
+        }
+    }
+}
+
+/* End of equipDrawRight: when the list is complete. */
+void equipDrawRightEnd(void) {
+    if (gEquipDrawsRight != 0 && gMenu.listFrames >= 0x11) {
+        gEquipDrawsRight = 0;
+        setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
+        setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x200, 0x1C0);
+    }
+}
+
+/* Glenn with the second Einlanzer (0x40): he gets another portrait and model, and his own
+ * SonicSword and Dive&Drive are swapped with the versions for two swords (and back without it). */
+void equipGlennSwords(s32 portrait) {
+    u16 *p = gSave.chars[0x13].grid;
+    s32 i;
+
+    if (portrait != 0x13)
+        return;
+    if (gSave.chars[0x13].weapon == 0x40) {
+        gSave.chars[0x13].portrait = 0x32;
+        for (i = 0; i < 0x30; i++) {
+            if ((p[i] & 0x3FFF) == 0xDA)
+                p[i] = (p[i] & 0x4000) | 0x9A;
+            if ((p[i] & 0x3FFF) == 0xDB)
+                p[i] = (p[i] & 0x4000) | 0x9B;
+        }
+    } else {
+        gSave.chars[0x13].portrait = portrait;
+        for (i = 0; i < 0x30; i++) {
+            if ((p[i] & 0x3FFF) == 0x9A)
+                p[i] = (p[i] & 0x4000) | 0xDA;
+            if ((p[i] & 0x3FFF) == 0x9B)
+                p[i] = (p[i] & 0x4000) | 0xDB;
+        }
+    }
+}
+
+/* Put together what the character's five pieces of equipment do. */
+void equipAddEffects(s32 a) {
+    s32 t[3];
+    s32 i;
+    u32 n, m;
+    s32 h, l;
+
+    n = gSave.chars[a].weapon;
+    m = gSave.chars[a].armor;
+    t[0] = gSave.chars[a].accessories[0];
+    t[1] = gSave.chars[a].accessories[1];
+    t[2] = gSave.chars[a].accessories[2];
+    h = 0;
+    l = 0;
+    if (n != 0) {
+        h = gMenu.equipment[n].status;
+        l = gMenu.equipment[n].status2;
+    }
+    if (m != 0) {
+        h |= gMenu.equipment[m].status;
+        l |= gMenu.equipment[m].status2;
+    }
+    for (i = 0; i < 3; i++) {
+        if (t[i] != 0) {
+            h |= gMenu.equipment[t[i]].status;
+            l |= gMenu.equipment[t[i]].status2;
+        }
+    }
+    gSave.chars[a].itemStatus = (gSave.chars[a].itemStatus & 0x400400) | h;
+    gSave.chars[a].itemStatus2 = l;
+}
+
+/* Equip page: stats before and after, item list, pad input. */
+s32 equipPage(void) {
+    s32 px[2] = { 0x2A, 0xFD };
+    s32 py[6] = { 0x2A, 0xC4, 0xF4, 0x124, 0x13C, 0x154 };
+    static const u8 fmt3[] = "%3d"; /* own copy: this was a separate object file */
+    s32 old[3];
+    s32 nw[3];
+    u8 buf[0x10];
+    u8 buf2[0x10];
+    s32 i, a0, b0, a1, b1, os18, os19, os1C, os1D, os1A, os1B, c1, c2, ns18, ns19, ns1A, ns1B, ns1C, ns1D, k, n, d, t, it, item, y, *p, t1, t2, col, e, m, q;
+
+    equipDrawHalfCount();
+    equipDrawLeftEnd();
+    equipDrawRightEnd();
+    if (gMenu.delay != 0) {
+        gMenu.delay--;
+    }
+    a0 = gSave.chars[gSave.party[gMenu.member]].weapon;
+    b0 = gSave.chars[gSave.party[gMenu.member]].armor;
+    old[0] = gSave.chars[gSave.party[gMenu.member]].accessories[0];
+    old[1] = gSave.chars[gSave.party[gMenu.member]].accessories[1];
+    old[2] = gSave.chars[gSave.party[gMenu.member]].accessories[2];
+    os18 = gSave.chars[gSave.party[gMenu.member]].strength;
+    os19 = gSave.chars[gSave.party[gMenu.member]].resistance;
+    os1A = gSave.chars[gSave.party[gMenu.member]].accuracy;
+    os1B = gSave.chars[gSave.party[gMenu.member]].agility;
+    os1C = gSave.chars[gSave.party[gMenu.member]].magic;
+    os1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
+    for (i = 0; i < 3; i++) {
+        s32 e = old[i];
+        Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
+        s32 f = p->bonuses;
+
+        if (e != 0) {
+            if (f & 0x20) {
+                os18 += p->power;
+                os1C += p->magic;
+                os1A += p->aim / 3;
+            } else if (f & 0x40) {
+                os19 += p->power;
+                os1D += p->magic;
+                os1B += p->aim;
+            }
+        }
+    }
+    os18 += gMenu.equipment[a0].power;
+    os19 += gMenu.equipment[b0].power;
+    os1C += gMenu.equipment[a0].magic;
+    os1D += gMenu.equipment[b0].magic;
+    os1A = (os1A * 2) / 3 + gMenu.equipment[a0].aim / 3;
+    os1B += gMenu.equipment[b0].aim;
+    gEquipShowsChange = 0;
+    gEquipCanPut = 0;
+    it = gEquipList[gMenu.top + gMenu.line[1]];
+    item = gSave.items[it & 0x3FFF];
+    if (it & 0x8000) {
+        gEquipShowsChange = 1;
+        gEquipCanPut = 1;
+    } else if (it & 0x4000) {
+        item = 0;
+    }
+    a1 = a0;
+    b1 = b0;
+    nw[0] = old[0];
+    nw[1] = old[1];
+    nw[2] = old[2];
+    switch (gMenu.line[0]) {
+    case 0:
+        a1 = item;
+        break;
+    case 1:
+        b1 = item;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        nw[gMenu.line[0] - 2] = item;
+        if (item == 0 && old[gMenu.line[0] - 2] != 0) {
+            gEquipShowsChange = 1;
+            gEquipCanPut = 1;
+        }
+        break;
+    }
+    ns18 = gSave.chars[gSave.party[gMenu.member]].strength;
+    ns19 = gSave.chars[gSave.party[gMenu.member]].resistance;
+    ns1A = gSave.chars[gSave.party[gMenu.member]].accuracy;
+    ns1B = gSave.chars[gSave.party[gMenu.member]].agility;
+    ns1C = gSave.chars[gSave.party[gMenu.member]].magic;
+    ns1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
+    for (i = 0; i < 3; i++) {
+        s32 e = nw[i];
+        Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
+        s32 f = p->bonuses;
+
+        if (e != 0) {
+            if (f & 0x20) {
+                ns18 += p->power;
+                ns1C += p->magic;
+                ns1A += p->aim / 3;
+            } else if (f & 0x40) {
+                ns19 += p->power;
+                ns1D += p->magic;
+                ns1B += p->aim;
+            }
+        }
+    }
+    ns18 += gMenu.equipment[a1].power;
+    ns19 += gMenu.equipment[b1].power;
+    ns1C += gMenu.equipment[a1].magic;
+    ns1D += gMenu.equipment[b1].magic;
+    ns1A = (ns1A * 2) / 3 + gMenu.equipment[a1].aim / 3;
+    ns1B += gMenu.equipment[b1].aim;
+    if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 11) {
+        gMenu.line[gMenu.page]--;
+        if (gMenu.page == 0) {
+            gEquipListNew = 1;
+        } else {
+            gMenu.listFrames = 11;
+            equipDrawHalfLater(2, 0);
+        }
+        menuPlaySound(1);
+    }
+    if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 11) {
+        gMenu.line[gMenu.page]++;
+        if (gMenu.page == 0) {
+            gEquipListNew = 1;
+        } else {
+            gMenu.listFrames = 11;
+            equipDrawHalfLater(2, 0);
+        }
+        menuPlaySound(1);
+    }
+    if (gEquipListNew != 0) {
+        equipDrawAll();
+        equipDrawHalfLater(2, 2);
+        gMenu.listFrames = 0;
+        lineListAllNew();
+    }
+    if (gMenu.page != 0) {
+        n = gMenu.count;
+        if (n < 11) {
+            n = 11;
+        }
+        if (gMenu.line[gMenu.page] < 0) {
+            gMenu.line[gMenu.page] = 0;
+            if (gMenu.listFrames >= 11 && gMenu.top > 0) {
+                gMenu.top--;
+                gMenu.listFrames = 0;
+                lineListUp();
+            }
+        } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+            gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+            if (gMenu.listFrames >= 11 && gMenu.top < n - 11) {
+                gMenu.top++;
+                gMenu.listFrames = 0;
+                lineListDown();
+            }
+        }
+    } else {
+        if (gMenu.line[gMenu.page] < 0) {
+            gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+        } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+            gMenu.line[gMenu.page] = 0;
+        }
+    }
+    if (gEquipDrawsRight == 0) {
+        c1 = 99;
+        if (os1A < 100) {
+            c1 = os1A;
+        }
+        c2 = 99;
+        if (os1B < 100) {
+            c2 = os1B;
+        }
+        formatText(buf, fmt3, os18);
+        menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x5F, buf, gOt + 5);
+        formatText(buf, fmt3, os19);
+        menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x6F, buf, gOt + 5);
+        formatText(buf, fmt3, os1C);
+        menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x7F, buf, gOt + 5);
+        formatText(buf, fmt3, os1D);
+        menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x7F, buf, gOt + 5);
+        formatText(buf, fmt3, c1);
+        menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x5F, buf, gOt + 5);
+        formatText(buf, fmt3, c2);
+        menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x6F, buf, gOt + 5);
+        if (gMenu.page != 0 && gEquipShowsChange != 0) {
+            s32 cl[6] = { 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080 };
+            u8 unused[0x18]; /* FAKE: unused stack slot */
+
+            if (os18 < ns18) {
+                cl[0] = 0x4E77;
+            } else if (ns18 < os18) {
+                cl[0] = 0x9F6D00;
+            }
+            if (os19 < ns19) {
+                cl[1] = 0x4E77;
+            } else if (ns19 < os19) {
+                cl[1] = 0x9F6D00;
+            }
+            if (os1C < ns1C) {
+                cl[2] = 0x4E77;
+            } else if (ns1C < os1C) {
+                cl[2] = 0x9F6D00;
+            }
+            if (os1D < ns1D) {
+                cl[3] = 0x4E77;
+            } else if (ns1D < os1D) {
+                cl[3] = 0x9F6D00;
+            }
+            if (os1A < ns1A) {
+                cl[4] = 0x4E77;
+            } else if (ns1A < os1A) {
+                cl[4] = 0x9F6D00;
+            }
+            if (os1B < ns1B) {
+                cl[5] = 0x4E77;
+            } else if (ns1B < os1B) {
+                cl[5] = 0x9F6D00;
+            }
+            t1 = 99;
+            if (ns1A < 100) {
+                t1 = ns1A;
+            }
+            ns1A = t1;
+            t2 = 99;
+            if (ns1B < 100) {
+                t2 = ns1B;
+            }
+            ns1B = t2;
+            formatText(buf2, fmt3, ns18);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x2F, buf2, cl[0], gOt + 5);
+            formatText(buf2, fmt3, ns19);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x3F, buf2, cl[1], gOt + 5);
+            formatText(buf2, fmt3, ns1C);
+            menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x4F, buf2, cl[2], gOt + 5);
+            formatText(buf2, fmt3, ns1D);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x4F, buf2, cl[3], gOt + 5);
+            formatText(buf2, fmt3, ns1A);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x2F, buf2, cl[4], gOt + 5);
+            formatText(buf2, fmt3, ns1B);
+            menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x3F, buf2, cl[5], gOt + 5);
+        }
+        i = 0;
+        y = 0x10;
+        p = old;
+        menuDrawMember(px[0], py[0], gMenu.member, gMenu.page + 2, gOt + 5);
+        menuDrawName(menuArchiveText(0, a0), px[0] + 0x28, py[1] + y, 0x808080);
+        menuDrawName(menuArchiveText(0, b0), px[0] + 0x28, py[2] + y, 0x808080);
+        for (; i < 3; i++) {
+            menuDrawName(menuArchiveText(0, *p), px[0] + 0x28, py[3] + y, 0x808080);
+            p++;
+            y += 0x18;
+        }
+        menuDrawCursor(px[0] + 0xA, py[gMenu.line[0] + 1] + 0x10, gMenu.page == 0, gOt + 4);
+        menuDrawPart(px[0], py[1], gMenuWindowParts[0], 0x31, gOt + 5, 0, 0x808080);
+        menuDrawPart(px[0], py[2], gMenuWindowParts[0], 0x32, gOt + 5, 0, 0x808080);
+        menuDrawPart(px[0], py[3], gMenuWindowParts[0], 0x33, gOt + 5, 0, 0x808080);
+        switch (gMenu.member) {
+        case 0:
+            menuDrawPortrait(3, 0x10, 0, gOt + 0xA, 0x404040);
+            break;
+        case 1:
+        case 2:
+            menuDrawPortrait(gMenu.member, 0x10, 0, gOt + 0xA, 0x404040);
+            break;
+        }
+    }
+    if (gMenu.page == 1) {
+        menuDrawCursor(px[1] + 0x14, gMenu.line[1] * 24 + 0x2B, 1, gOt + 4);
+    }
+    k = gMenu.line[0];
+    if (k >= 3) {
+        k = 2;
+    }
+    if (gEquipListNew != 0) {
+        s32 u = gMenu.line[0] - 2;
+
+        t = gMenu.count = equipmentListMake(k, 0, gSave.party[gMenu.member], gEquipUses, gMenu.equipment, gEquipList, u);
+        gEquipListNew = 0;
+        if (gMenu.page != 0) {
+            if (gMenu.top + gMenu.line[1] > t) {
+                gMenu.line[1]--;
+                if (gMenu.line[1] < 0) {
+                    gMenu.top--;
+                    gMenu.line[1] = 0;
+                }
+                if (gMenu.top < 0) {
+                    gMenu.top = 0;
+                }
+            }
+        } else if (gMenu.top + gMenu.line[1] > t) {
+            if (t < 11) {
+                gMenu.top = 0;
+                gMenu.line[1] = t;
+            } else {
+                gMenu.line[1] = 10;
+                gMenu.top = t - 10;
+            }
+        }
+    }
+    menuDrawPart(px[1], 0x1B, gMenuWindowParts[0], k + 0x3A, gOt + 5, 0, 0x808080);
+    menuDrawPart(0xFD, 0x14C, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
+    if (menuFirstMember() == -1) {
+        menuDrawPart(0x32, 0x182, gMenuWindowParts[0], buttonForAction(0, 4) + 0x7C, gOt + 5, 0, 0x808080);
+        menuDrawPart(0xB9, 0x182, gMenuWindowParts[0], buttonForAction(0, 5) + 0x7C, gOt + 5, 0, 0x808080);
+    }
+    menuDrawColumn(gMenu.item, gOt + 5, 0, 0);
+    m = gMenu.count;
+    if (m < 11) {
+        m = 11;
+    }
+    d = gEquipScrollArrow >> 16;
+    if (gMenu.top > 0) {
+        menuDrawPart(px[1] + 0xE8, 0x23 - d, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+    }
+    if (gMenu.top + 11 < m) {
+        menuDrawPart(px[1] + 0xE8, d + 0x137, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+    }
+    if (gEquipScrollArrow > 0x40000) {
+        gEquipScrollArrow = 0;
+    } else {
+        gEquipScrollArrow += 0x3000;
+    }
+    if ((PAD.pressed & PAD_OK) && gMenu.delay == 0) {
+        switch (gMenu.page) {
+        case 0:
+            menuPlaySound(1);
+            gMenu.page++;
+            if (gMenu.listFrames >= 12) {
+                gMenu.listFrames = 11;
+            }
+            equipDrawHalfLater(2, 0);
+            break;
+        case 1:
+            if (gEquipCanPut != 0) {
+                if (gMenu.listFrames >= 17) {
+                    switch (gMenu.line[0]) {
+                    case 0:
+                        gSave.chars[gSave.party[gMenu.member]].weapon = a1;
+                        equipGlennSwords(gSave.party[gMenu.member]);
+                        equipmentTakeOne(a1);
+                        equipmentAddOne(a0);
+                        menuPlaySound(0x48);
+                        break;
+                    case 1:
+                        gSave.chars[gSave.party[gMenu.member]].armor = b1;
+                        equipmentTakeOne(b1);
+                        equipmentAddOne(b0);
+                        menuPlaySound(0x48);
+                        break;
+                    case 2:
+                    case 3:
+                    case 4:
+                        q = gMenu.line[0] - 2;
+                        gSave.chars[gSave.party[gMenu.member]].accessories[q] = nw[q];
+                        if (nw[q] != 0) {
+                            equipmentTakeOne(nw[q]);
+                        } else {
+                            gMenu.unusedSlots[gMenu.line[0]] = 0;
+                        }
+                        if (old[q] != 0) {
+                            equipmentAddOne(old[q]);
+                        }
+                        menuPlaySound(0x48);
+                        break;
+                    }
+                    equipAddEffects(gSave.party[gMenu.member]);
+                    gEquipListNew = 1;
+                    gMenu.page--;
+                }
+            } else if (gMenu.listFrames >= 17) {
+                menuPlaySound(0x18);
+            }
+            break;
+        }
+    }
+    if (gEquipDrawsLeft == 0) {
+        u8 buf3[0x18];
+        static const u8 fmt2[] = "%2d"; /* own copy, as fmt3 */
+        u8 tmp[0x70];
+
+        for (i = 0; i < 11; i++) {
+            col = 0x808080;
+            if (gMenu.top + i >= gMenu.count) {
+                break;
+            }
+            m = gEquipList[gMenu.top + i];
+            if (!(m & 0x4000)) {
+                s32 id = m & 0x7FFF;
+
+                if (!(m & 0x8000)) {
+                    col = 0x404040;
+                }
+                menuDrawName(menuArchiveText(0, gSave.items[id]), px[1] + 0x34, i * 24 + 0x2B, col);
+                if (gSave.items[id] == 0x40) {
+                    formatText(buf3, fmt2, 2);
+                } else {
+                    formatText(buf3, fmt2, gSave.itemCounts[id]);
+                }
+                menuDrawFontDigits(px[1] + 0xC4, i * 24 + 0x2B, buf3, (s32)(gOt + 5), col);
+            }
+        }
+        e = 0;
+        if (gMenu.page == 0) {
+            switch (gMenu.line[0]) {
+            case 0:
+                e = a0;
+                break;
+            case 1:
+                e = b0;
+                break;
+            case 2:
+            case 3:
+            case 4:
+                e = old[gMenu.line[0] - 2];
+                break;
+            }
+        } else {
+            e = gEquipList[gMenu.top + gMenu.line[1]];
+            if (e & 0x4000) {
+                e = 0;
+            } else {
+                e = gSave.items[e & 0x3FFF];
+            }
+        }
+        if (e != 0) {
+            menuDrawName(menuMessage(gEquipTexts, e * 3), 0x120, 0x154, 0x808080);
+            menuDrawName(menuMessage(gEquipTexts, e * 3 + 1), 0x120, 0x164, 0x808080);
+            menuDrawName(menuMessage(gEquipTexts, e * 3 + 2), 0x120, 0x174, 0x808080);
+        }
+        if (gEquipDrawsRight != 0) {
+            if (gMenu.listFrames < 11) {
+                lineListChange();
+                lineListChange();
+                tmp[0] = 0;
+                if (lineListNext(tmp) == 0) {
+                    gMenu.listFrames = 11;
+                } else {
+                    gMenu.listFrames++;
+                }
+            } else if (gMenu.listFrames < 17) {
+                gMenu.listFrames++;
+            }
+        }
+    }
+    if (gMenu.frames == 0 && gMenu.delay == 0 && gMenu.listFrames == 17) {
+        if (PAD.pressed & PAD_CANCEL) {
+            menuPlaySound(6);
+            if (gMenu.page == 0) {
+                memFree(gEquipUses);
+                memFree(gMenu.equipment);
+                memFree(gEquipList);
+                memFree(gEquipTexts);
+                gMenu.item = 2;
+                gMenuLeavesPage = 1;
+                gMenu.firstPage = 1;
+                return 1;
+            }
+            gMenu.page = 0;
+            gMenu.listFrames = 11;
+            equipDrawHalfLater(2, 2);
+        }
+        if (menuFirstMember() == -1) {
+            if (PAD.pressed & 4) {
+                menuPlaySound(1);
+                memFree(gEquipUses);
+                memFree(gMenu.equipment);
+                memFree(gEquipList);
+                memFree(gEquipTexts);
+                equipBeginLoad();
+                gMenuLeavesPage = 1;
+                gMenu.member--;
+                if (gMenu.member < 0) {
+                    gMenu.member = gPartyCount - 1;
+                }
+                return 4;
+            }
+            if (PAD.pressed & 8) {
+                menuPlaySound(1);
+                memFree(gEquipUses);
+                memFree(gMenu.equipment);
+                memFree(gEquipList);
+                memFree(gEquipTexts);
+                equipBeginLoad();
+                gMenuLeavesPage = 1;
+                gMenu.member++;
+                if (gMenu.member >= gPartyCount) {
+                    gMenu.member = 0;
+                }
+                return 4;
+            }
+        }
+    }
+    return 0;
+}

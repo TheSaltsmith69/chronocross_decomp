@@ -9,8 +9,8 @@ Writes OUTDIR/results.txt and OUTDIR/ok_blocks.c (trycc format) / diffs.
 import re, subprocess, sys, os
 
 codex_path, ROOT, OUT = sys.argv[1:4]
-SRC = f"{ROOT}/src/ov_field/field_800A39B4.c"
-OBJ = "build/src/ov_field/field_800A39B4.o"
+SRC = f"{ROOT}/src/ov_field/area.c"
+OBJ = "build/src/ov_field/area.o"
 os.makedirs(OUT, exist_ok=True)
 
 

@@ -39,7 +39,7 @@ options:
   undefined_funcs_auto_path: linker_scripts/ov_battle_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_battle_undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4  # ASPSX padded every section to a word
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -50,10 +50,36 @@ segments:
     start: 0x0
     vram: 0x800A3308
     subsegments:
-      - [0x0, .rodata, battle_800AA9DC]
-      - [0x5A4, .rodata, battle_800B3E58]
-      - [0xB34, c, battle_800A3E3C]
-      - [0x76D4, c, battle_800AA9DC]
-      - [0x10B50, c, battle_800B3E58]
+      - [0x0, .rodata, actor_commands]
+      - [0x5A4, .rodata, trail]
+      - [0x5E4, .rodata, hit_targets]
+      - [0x5F0, .rodata, attack]
+      - [0x858, .rodata, fighter]
+      - [0x86C, .rodata, menu_draw]
+      - [0x89C, .rodata, display]
+      - [0x8C8, .rodata, text]
+      - [0x9A4, .rodata, menu]
+      - [0xA34, .rodata, monster_list]
+      - [0xA4C, .rodata, ai]
+      - [0xB34, c, ground]
+      - [0x61EC, c, numbers]
+      - [0x6A08, c, action_setup]
+      - [0x76D4, c, actor_commands]
+      - [0x10B50, c, trail]
+      - [0x1216C, c, hit_targets]
+      - [0x1255C, c, attack]
+      - [0x14FC4, c, fighter]
+      - [0x17594, c, target]
+      - [0x18E28, c, menu_draw]
+      - [0x1C270, c, display]
+      - [0x1EB78, c, text]
+      - [0x1FD34, c, window]
+      - [0x21464, c, hit]
+      - [0x23A9C, c, panels]
+      - [0x24EA8, c, menu]
+      - [0x28E5C, c, monster_list]
+      - [0x29E58, c, effects]
+      - [0x2C72C, c, action]
+      - [0x2F4F4, c, ai]
       - [0x35380, data, data_800D8688]
   - [0x3B000]

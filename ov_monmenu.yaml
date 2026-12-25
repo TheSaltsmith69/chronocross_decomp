@@ -50,7 +50,7 @@ segments:
     start: 0x0
     vram: 0x801EE000
     subsegments:
-      - [0x0, c, monmenu_801EE000]
+      - [0x0, c, monmenu]
       # (id, value) u16 pairs and other tables
       - [0x2C94, data, data_801F0C94]
   - [0x4000]

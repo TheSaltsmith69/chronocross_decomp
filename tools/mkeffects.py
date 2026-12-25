@@ -122,7 +122,7 @@ def gen():
         base = p["name"]
         b = (ROOT / "iso" / "files" / f"{rel(p)}.bin").read_bytes()
         code_end, jt = layout(b)
-        c = f"{base}_801C5E04"
+        c = base
         if jt:  # the tail has jump tables: make it the C file's .rodata so their labels resolve
             order = '[".data", ".text", ".rodata", ".bss"]'
             subs = [f"      - [0x0, data, data_801C5E00]  # effect id",

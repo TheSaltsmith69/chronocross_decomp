@@ -52,8 +52,8 @@ segments:
     start: 0x0
     vram: 0x801EE000
     subsegments:
-      - [0x0, c, enct_801EE000]
+      - [0x0, c, enct]
       # a jump table and the enct.prd path string
-      - [0x5034, .rodata, enct_801EE000]
+      - [0x5034, .rodata, enct]
       - [0x5074, data, data_801F3074]
   - [0x7000]

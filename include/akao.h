@@ -312,7 +312,7 @@ void spuSetReverbVoices(u32 voices);         /* these have reverb */
 void spuSetNoiseVoices(u32 voices);          /* noise */
 void spuSetPitchModVoices(u32 voices);       /* pitch modulation */
 void SpuSetReverbModeDepth(s16 left, s16 right); /* depth of the reverb */
-/* Values of one voice, see unk_8004BD54.c */
+/* Values of one voice, see sound_voices.c */
 void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale);
 void voiceSetPitch(s32 voice, u32 pitch);
 void voiceSetStart(s32 voice, u32 start);

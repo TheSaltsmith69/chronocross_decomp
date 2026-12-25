@@ -117,8 +117,11 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   size, or the same literal used twice and stored twice (`static const char fmt_a[] = "...";`).
 - A jump table at an address ending in 4 or C: the table is 8-aligned counted from an object start that
   ends in 4. Keep gcc's own `.align 3` for that object (`FIXALIGN := cat` in the Makefile, as for
-  `result_801EA000` and `menu_801D3174`). A file split is only needed when one object has tables of
-  both kinds.
+  `ov_result/result.c` and the files of `ov_menu`). When one file has tables of both kinds, it was more than one
+  object once: split it between them, and the padding written by hand is not needed any more. That is how
+  the big files were taken apart (the battle, the field, `src/actor`, camera and particles).
+- A function that matches only with everything before it in its file does not have the right source yet
+  (`shadowFlatten`: 40 lines of `do { } while (0)` gone, `while (--n != -1)` was the original loop).
 - `undefined symbol` in an overlay: the same address can have another name there (`D_...` for data
   against `func_...` in the EXE).
 - `T m = CONST;` copied from `.rodata` that only this function uses: write `T m = {{...}};`. An
@@ -155,7 +158,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 ## GTE functions
 
 - `lwc2`/`mfc2`/`ctc2` do not mean hand-written: most are plain C with the PsyQ inline macros. See
-  `src/ov_eff_saraman`, `src/ov_eff_jakotu` and `src/blob_8008EBEC.c`. Two styles exist: the pointer as an
+  `src/ov_eff_saraman`, `src/ov_eff_jakotu` and `src/actor/`. Two styles exist: the pointer as an
   asm operand, or copied to `$t4`-`$t6` first (func_801C6DF8@lasdes2).
 - Advance the packet pointer with `p++;` as its own statement after `AddPrim(&ot[otz], p);`. With `p++`
   inside the call the pointer base comes out as `p` instead of `p + 7`.
@@ -519,7 +522,7 @@ Control flow:
 - Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, filmStart).
 
 Build:
-- A jump table at 4 mod 8 needs only the first `.align 3` of the file kept: see the `FIXALIGN` line for `unk_8002FE30.o` in the Makefile.
+- A jump table at 4 mod 8: see `ALIGN8_OBJS` in the Makefile.
 
 ## Round 20
 
@@ -561,7 +564,7 @@ Scheduling:
   stays in v0; before a second use of a pointer it gives a `move s0,a1` copy (func_801E150C).
 
 Other:
-- Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see frameUpdate and `L8003F63C` in `unk_8003DD74.c`.
+- Scratchpad stack switch and `break 1` (`asm volatile(".word 0x1000D");`): see frameUpdate and `L8003F63C` in `src/game/frame.c`.
 - A `switch` with case 0 may turn into a jump table; test `!= 0` first and switch over the rest (func_801E1DC8).
 - The last string of an object needs padding written out: `"disp key %B\n\0\0\0"`.
 

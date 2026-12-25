@@ -41,7 +41,7 @@ options:
   undefined_funcs_auto_path: linker_scripts/ov_menu_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_menu_undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4  # ASPSX padded every section to a word
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -57,19 +57,37 @@ segments:
       - [0x0, textbin, menu_header]
       # three memory card / kanji objects compiled like the PsyQ library (gcc 2.7.2,
       # ASPSX delay slots); each one is padded to 16 bytes
-      - [0x4, c, lib_801D2804]
-      - [0x5B4, c, lib_801D2DB4]
-      - [0x6E4, c, lib_801D2EE4]
-      - [0x974, c, menu_801D3174]
-      - [0x182BC, c, menu_801EAABC]
-      - [0x1C400, c, menu_801EEC00]
+      - [0x4, c, krom2tim]
+      - [0x5B4, c, card_write]
+      - [0x6E4, c, card_format]
+      - [0x974, c, menu]
+      - [0x26C8, c, draw]
+      - [0x6C30, c, page_main]
+      - [0x8888, c, shadow]
+      - [0x9970, c, page_status]
+      - [0xB36C, c, page_items]
+      - [0xCF10, c, page_elements]
+      - [0x12B18, c, page_equipment]
+      - [0x14B18, c, page_key_items]
+      - [0x15500, c, page_settings]
+      - [0x17E48, c, page_card]
+      - [0x182BC, c, card_screen]
+      - [0x1C400, c, card]
       # Strings and jump tables of the code. Every jump table sits on an 8-byte boundary
       # counted from the start of its object's rodata, which shows that the menu was three
       # objects (not counting lib_*). The first and third code boundaries are the first functions that need them.
-      - [0x1F37C, .rodata, lib_801D2804]
-      - [0x1F39C, .rodata, menu_801D3174]
-      - [0x1FD40, .rodata, menu_801EAABC]
-      - [0x208AC, .rodata, menu_801EEC00]
+      - [0x1F37C, .rodata, krom2tim]
+      - [0x1F39C, .rodata, draw]
+      - [0x1F9E4, .rodata, page_main]
+      - [0x1FB24, .rodata, page_status]
+      - [0x1FBA4, .rodata, page_items]
+      - [0x1FBC0, .rodata, page_elements]
+      - [0x1FC0C, .rodata, page_equipment]
+      - [0x1FC4C, .rodata, page_key_items]
+      - [0x1FC6C, .rodata, page_settings]
+      - [0x1FD38, .rodata, page_card]
+      - [0x1FD40, .rodata, card_screen]
+      - [0x208AC, .rodata, card]
       # data starts with a zero word that func_801D4460 uses
       - [0x2097C, data, data_801F317C]
   - [0x22800]

@@ -33,7 +33,7 @@ def name_of(ref):
 
 
 def module_of_src(path):
-    """src/ov_party/party_801EE000.c -> 'ov_party' (first folder under src/)."""
+    """src/ov_party/party.c -> 'ov_party' (first folder under src/)."""
     rel = os.path.relpath(os.path.abspath(path), os.path.join(ROOT, "src"))
     return rel.split(os.sep)[0]
 

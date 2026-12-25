@@ -53,7 +53,7 @@ segments:
     subsegments:
       # header word (7)
       - [0x0, rodata, rodata_800A3308]
-      - [0x4, c, miyatest_800A330C]
+      - [0x4, c, miyatest]
       # zero padding to the end of the last sector
       - [0x820, data, data_800A3B28]
   - [0x1000]

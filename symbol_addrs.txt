@@ -399,7 +399,7 @@ timelineEnd = 0x80029F58; // type:func size:0xE8
 timelineIsRunning = 0x8002A040; // type:func size:0x68
 timelineRunLast = 0x8002A0A8; // type:func size:0x94
 
-// ---- scripts and tasks of characters (src/blob_8008EBEC.c), for the overlays; also in symbol_addrs_blob.txt ----
+// ---- scripts and tasks of characters (src/actor/), for the overlays; also in symbol_addrs_blob.txt ----
 scriptGetVar = 0x8009AAA4; // type:func
 scriptVar = 0x8009AAE0; // type:func
 scriptSetMore = 0x8009B098; // type:func
@@ -424,7 +424,7 @@ actorTaskFind = 0x8009CAF4; // type:func
 actorTaskNext = 0x8009CB34; // type:func
 actorTaskRunAll = 0x8009CB8C; // type:func
 
-// ---- drawing and motions of characters (src/blob_8008EBEC.c), for the overlays; also in symbol_addrs_blob.txt ----
+// ---- drawing and motions of characters (src/actor/), for the overlays; also in symbol_addrs_blob.txt ----
 actorDraw = 0x80094118; // type:func
 actorBoneMatrices = 0x80094140; // type:func
 actorWorldMatrices = 0x80094318; // type:func
@@ -530,7 +530,7 @@ actorDrawMeshesMirrored = 0x8009DCE4; // type:func
 actorDrawFading = 0x8009EAA8; // type:func
 actorDrawMeshesFading = 0x8009EB8C; // type:func
 
-// ---- 3D models (src/blob_8008EBEC.c), for the overlays; also in symbol_addrs_blob.txt ----
+// ---- 3D models (src/actor/), for the overlays; also in symbol_addrs_blob.txt ----
 modelFileToPointers = 0x8008EBEC; // type:func
 modelFileToOffsets = 0x8008EC94; // type:func
 modelCreate = 0x8008ED38; // type:func
@@ -599,7 +599,7 @@ drawLitF4 = 0x800A0434; // type:func
 drawLitFT4 = 0x800A076C; // type:func
 drawLitGT4 = 0x800A0AD8; // type:func
 
-// ---- src/game/unk_8002FE30.c ----
+// ---- src/game/debug_print.c, camera.c, image.c, particle*.c ----
 dbgPrintf = 0x8002FE30; // type:func
 dbgPuts = 0x800301CC; // type:func
 dbgTextReset = 0x80030680; // type:func
@@ -736,7 +736,7 @@ callLaterTask = 0x8003C930; // type:func
 fogSetNearFar = 0x8003C988; // type:func
 fogSetColor = 0x8003C9C8; // type:func
 
-// ---- src/game/unk_8002B070.c ----
+// ---- src/game/effect_commands.c ----
 pointsBox = 0x8002B070; // type:func
 curveTime = 0x8002B1CC; // type:func
 lightMakeForEditor = 0x8002B2D0; // type:func
@@ -803,7 +803,7 @@ pathFromFile = 0x8002F05C; // type:func
 splineLines = 0x8002F078; // type:func
 splinePoint = 0x8002F53C; // type:func
 
-// ---- src/game/unk_80049F90.c, unk_8004BD54.c ----
+// ---- src/game/sound.c, sound_voices.c ----
 soundInit = 0x80049F90; // type:func
 soundExit = 0x80049FB0; // type:func
 soundSetFile = 0x80049FD0; // type:func
@@ -905,7 +905,7 @@ voicesOfTracks = 0x8004D9D8; // type:func
 voicesEndNotes = 0x8004DA38; // type:func
 voicesOfSongs = 0x8004DBE4; // type:func
 
-// ---- src/game/unk_8004DE10.c, unk_80051F24.c ----
+// ---- src/game/sound_commands.c, sound_tracks.c ----
 instrumentUseSecond = 0x8004DE10; // type:func
 instrumentUseFirst = 0x8004DE64; // type:func
 voicesFreeFixed = 0x8004DEB8; // type:func

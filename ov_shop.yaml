@@ -1,7 +1,7 @@
 name: OV_SHOP
 # Disc file #225 (LBA 5669, 28 sectors): the Element shop and the smith.
 # Loaded at 0x801D2800 (slot B, where the menu goes) on top of the field engine.
-# Its rodata repeats format strings at 0x801DF778, so it may be two objects.
+# Its rodata repeats format strings at 0x801DF778: the functions for drawing (draw.c) were an object of their own.
 # Extract it with: tools/extract_files.py <disc1.bin> iso/files 225
 sha1: 53aefadb0fa980d295fc75c0db1cd85d6cdfd68e
 options:
@@ -40,7 +40,7 @@ options:
   undefined_funcs_auto_path: linker_scripts/ov_shop_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_shop_undefined_syms_auto.txt
 
-  subalign: 2
+  subalign: 4  # ASPSX padded every section to a word
 
   string_encoding: ASCII
   data_string_encoding: ASCII
@@ -54,8 +54,14 @@ segments:
       # header word (0xc) before the first function (named per overlay: splat
       # writes textbin bytes to assets/<name>.textbin.bin)
       - [0x0, textbin, shop_header]
-      - [0x4, c, shop_801D2804]
+      - [0x4, c, shop]
+      - [0x3DC4, c, trader]
+      - [0x5F20, c, smith]
+      - [0x9BCC, c, draw]
       # strings and jump tables of the code
-      - [0xCC10, .rodata, shop_801D2804]
+      - [0xCC10, .rodata, shop]
+      - [0xCC74, .rodata, trader]
+      - [0xCCA4, .rodata, smith]
+      - [0xD088, .rodata, draw]
       - [0xD504, data, data_801DFD04]
   - [0xE000]

@@ -1,0 +1,1163 @@
+#include "battle.h"
+#include "ov_battle/battle_parts.h"
+
+/* Drawing the battle menu. */
+
+/* of the later pieces */
+extern TextArchive gTextArchive;
+
+/* A frame. */
+void drawFrame(s16 x, s16 y, s16 w, s16 h, u8 color) {
+    s32 i;
+    LINE_F3 *p;
+
+    for (i = 0; i < 2; i++) {
+        p = (LINE_F3 *)gPacket;
+        gPacket = (u8 *)(p + 1);
+        SetLineF3(p);
+        p->r0 = gFrameColors[color * 3];
+        p->g0 = gFrameColors[color * 3 + 1];
+        p->b0 = gFrameColors[color * 3 + 2];
+        if (i != 0) {
+            p->x0 = x;
+            p->y0 = y;
+            p->x1 = x;
+            p->y1 = y + h - 1;
+            p->x2 = x + w - 1;
+            p->y2 = y + h - 1;
+        } else {
+            p->x0 = x;
+            p->y0 = y;
+            p->x1 = x + w - 1;
+            p->y1 = y;
+            p->x2 = x + w - 1;
+            p->y2 = y + h - 1;
+        }
+        AddPrim(gDrawBuffer->ot2, p);
+    }
+}
+
+/* A half transparent box. */
+void drawShadeBox(s32 x, s32 y, s32 w, s32 h) {
+    POLY_F4 *p = (POLY_F4 *)gPacket;
+    DR_TPAGE *d;
+
+    gPacket = (u8 *)(p + 1);
+    SetPolyF4(p);
+    setXYWH(p, x, y, w, h);
+    p->r0 = 0x50;
+    p->g0 = 0x50;
+    p->b0 = 0x50;
+    SetSemiTrans(p, 1);
+    AddPrim(gDrawBuffer->ot2, p);
+    d = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(d + 1);
+    SetDrawTPage(d, 0, 0, 0x40);
+    AddPrim(gDrawBuffer->ot2, d);
+}
+
+/* Use font i / 4. */
+void fontSelect(u8 i) {
+    Resource *font = gBattleFonts[i >> 2];
+
+    gBattleFont = font;
+    resourceData(font);
+}
+
+/* Draw sprite n of the font: ... */
+void fontDraw(s16 x, s16 y, s32 n, s32 blend, s32 color) {
+    shapeDrawResource(x, y, gBattleFont, n, gDrawBuffer->ot2, blend, color);
+}
+
+/* ... in front, ... */
+void fontDrawInFront(s16 x, s16 y, s32 n, s32 blend, s32 color) {
+    shapeDrawResource(x, y, gBattleFont, n, &gDrawBuffer->ot2[1], blend, color);
+}
+
+/* ... nowhere, ... */
+void fontDrawNowhere(s16 x, s16 y, s32 n, s32 blend, s32 color) {
+    s32 buf[8];
+
+    shapeDrawResource(x, y, gBattleFont, n, buf, blend, color);
+}
+
+/* ... as it is, ... */
+void fontDrawPlain(s16 x, s16 y, s32 n) {
+    shapeDrawResource(x, y, gBattleFont, n, gDrawBuffer->ot2, 0, 0x80808080);
+}
+
+/* ... with a color. */
+void fontDrawColored(s16 x, s16 y, s32 n, s32 color) {
+    shapeDrawResource(x, y, gBattleFont, n, gDrawBuffer->ot2, 0, color);
+}
+
+/* Bits of fighters. */
+u16 fighterBit(u8 i) {
+    return gFighterBits[i];
+}
+
+/* All fighters but this one, as bits. */
+u16 fighterBitsWithout(u8 i) {
+    return ~gFighterBits[i];
+}
+
+/* Is the bit of this fighter set? */
+u16 hasFighterBit(u16 m, u8 i) {
+    return gFighterBits[i] & m;
+}
+
+/* Bits of a status. */
+u32 statusBit(u8 i) {
+    return gStatusBits[i];
+}
+
+/* All status bits but this one. */
+u32 statusBitsWithout(u8 i) {
+    return ~gStatusBits[i];
+}
+
+/* Is this status bit set? */
+u32 hasStatusBit(u32 m, u8 i) {
+    return m & gStatusBits[i];
+}
+
+/* The nine digits of a number, 0xFF for zeros in front. */
+void splitDigits(u32 n) {
+    u32 d = 100000000;
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        gDigits[i] = n / d;
+        n = n % d;
+        d /= 10;
+    }
+    for (i = 1; i < 9; i++) {
+        if (gDigits[i] != 0) {
+            if (gDigits[i - 1] == 0)
+                gDigits[i - 1] = 0xFF;
+            return;
+        }
+        gDigits[i - 1] = 0xFF;
+    }
+}
+
+/* A sound of the menu. */
+void menuSound(s32 sound) {
+    Battle *d = &gBattle;
+    u8 ok = 1;
+
+    if (d->soundsOn == 0) {
+        return;
+    }
+    if (d->running == 0) {
+        return;
+    }
+    if (gBgDecoreOn) {
+        ok = gEncounter != 0x1D8;
+    }
+    if (ok) {
+        soundPlay(sound, 0x800000, 0x80, 0x7F);
+    }
+}
+
+/* Turn the offsets of an archive into addresses. */
+u32 archiveToPointers(u32 *p) {
+    u32 n = p[0];
+    u32 i;
+
+    for (i = 0; i < n; i++) {
+        p[i + 1] = (u32)p + p[i + 1];
+    }
+    return n;
+}
+
+/* Read the buttons. */
+void readButtons(void) {
+    s32 i;
+    u32 a = gControllers->repeat;
+    u32 b = gControllers->pressed;
+
+    for (i = 0; i < 3; i++) {
+        gBattleButtons[i] = 0;
+        if (a & 0x2000) {
+            gBattleButtons[i] = 1;
+        } else if (a & 0x4000) {
+            gBattleButtons[i] = 2;
+        } else if (a & 0x8000) {
+            gBattleButtons[i] = 3;
+        } else if (a & 0x1000) {
+            gBattleButtons[i] = 4;
+        } else if (b & 0x20) {
+            gBattleButtons[i] = 5;
+        } else if (a & 0x40) {
+            gBattleButtons[i] = 6;
+        } else if (a & 0x10) {
+            gBattleButtons[i] = 8;
+        } else if (a & 0x80) {
+            gBattleButtons[i] = 7;
+        } else if (a & 8) {
+            gBattleButtons[i] = 10;
+        } else if (a & 0x400) {
+            if (gDevMachine != 0) {
+                gBattleButtons[i] = 13;
+            } else {
+                gBattleButtons[i] = 6;
+            }
+        } else if (a & 4) {
+            gBattleButtons[i] = 9;
+        } else if (a & 1) {
+            gBattleButtons[i] = 11;
+        } else if (a & 2) {
+            gBattleButtons[i] = 12;
+        } else if (a & 0x200) {
+            if (gDevMachine != 0) {
+                gBattleButtons[i] = 14;
+            } else {
+                gBattleButtons[i] = 5;
+            }
+        } else if (a & 0x800) {
+            gBattleButtons[i] = 15;
+        } else if (a & 0x100) {
+            gBattleButtons[i] = 16;
+        }
+    }
+    if (gButtonsWork == 0) {
+        gBattleButtons[0] = 0;
+        gBattleButtons[1] = 0;
+    }
+}
+
+/* Text n of a kind: 2: help for elements, 4: their names, 6: monsters, ... */
+char *archiveText(s32 kind, s32 n) {
+    char *b;
+
+    if (kind == 4) {
+        u32 k = n - 0xC7;
+
+        if (k < 3) {
+            return gCombinedNames[k];
+        }
+    }
+    b = (char *)&gTextArchive + gTextArchive.offsets[kind];
+    return b + ((u16 *)b)[n];
+}
+
+/* Give a fighter its name; number: 1 for an A after it, 2: B, ... (letters start at 0x32: A to Z, a to z).
+ * Character 1 is only called "Girl" (gGirlName) in place 0x186. */
+void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
+    u8 *nw;
+    u8 b[0x16];
+    s32 i, g;
+    u8 *s;
+    u8 go;
+    u8 k;
+    u32 v;
+
+    for (i = 0; i < 0xB; i++) {
+        gFighters[who].name[i] = 0;
+        gFighters[who].nameGlyphs[i] = 0;
+    }
+    {
+        u8 *w;
+
+        for (i = 0x15, w = &b[0x15]; i >= 0; i--)
+            *w-- = 0;
+    }
+    if (monster) {
+        if (gEncounter != 0x1DD) {
+            s = archiveText(6, n);
+        } else {
+            v = gFighters[who].c.portrait;
+            if (v >= 0x2C)
+                v = 0x2B;
+            s = gSaveNames[v];
+        }
+        i = 0;
+        while (*s) {
+            gFighters[who].name[i] = b[i] = *s;
+            s++;
+            i++;
+        }
+        if (number) {
+            b[i] = ' ';
+            gFighters[who].name[i] = ' ';
+            gFighters[who].name[i + 1] = b[i + 1] = number + 0x31;
+        }
+    } else {
+        nw = gSaveNames[n];
+        if (gFighters[who].c.portrait == 0x31 || gFighters[who].c.portrait == 0x33)
+            nw = archiveText(1, 0x31);
+        if (n == 1 && gEncounter == 0x186)
+            nw = gGirlName;
+        for (i = 0; i < 0xC; i++, nw++) {
+            gFighters[who].name[i] = b[i] = *nw;
+        }
+    }
+    i = 0;
+    go = 1;
+    g = 0;
+    while (1) {
+        if (*(volatile u8 *)&b[i] != 0) { /* FAKE: volatile keeps the second load */
+            k = b[i];
+        } else {
+            go = 0;
+        }
+        if (!go)
+            break;
+        i++;
+        gFighters[who].nameGlyphs[g] = gLetterGlyphs[k - ' '];
+        g++;
+    }
+}
+
+/* A stage of the menu without anything to do. */
+void menuNothing(void) {
+}
+
+/* Nobody is half transparent any more. */
+void targetFadeNobody(void) {
+    s32 i;
+
+    for (i = 0; i < 9; i++) {
+        if (hasFighterBit(gTakingPart, i)) {
+            gFighters[i].s.actor->flags &= 0xFFFD;
+            if (gFighters[i].c.hp != 0 && !(gFighters[i].s.status & 0x80) && gFighters[i].s.hidden == 0) {
+                gFighters[i].s.actor->flags &= 0xFFFC;
+            }
+        }
+    }
+}
+
+/* The camera script stops, and nobody is half transparent any more. */
+void targetLookEnd(void) {
+    cameraScriptStop();
+    targetFadeNobody();
+}
+
+#define copyXYZ(d, s) (d.vx = s.vx, d.vy = s.vy, d.vz = s.vz)
+
+/* The camera while the player thinks. */
+void menuCamera(void) {
+    u8 unused1[8];
+    SVECTOR eye, at, keepEye, keepAt;
+    u8 unused2[40];
+    CameraShot *p;
+    FighterStates *c;
+    u8 go;
+    s32 time, a;
+
+    if (cameraScriptRunning(0))
+        return;
+    if (timelineIsRunning(0))
+        return;
+    if (gFlashEndsNext) {
+        flashMask0(0, 0, 0, -1, 10);
+        flashMask1(0, 0, 0, -1, 10);
+        gFlashEndsNext = 0;
+    }
+    p = gMenuCameraShots[gBattle.cameraShot];
+    go = 1;
+    if (gBattle.fighter == 0xFF)
+        return;
+    if (gBattle.cameraShot == 1 && gBattle.fighter == gBattle.target) {
+        p = gMenuCameraShots[3];
+    }
+    if ((gBattle.cameraShot == 1 || gBattle.cameraShot == 2) && (gMiddleView == 0 || gBattle.cameraShot == 2)) {
+        if (gMenuCameraMoved == 0) {
+            /* let the script "zen0" say where to, and move there */
+            copyXYZ(keepEye, gCameraPos);
+            copyXYZ(keepAt, gCameraLookAt);
+            cameraScriptStartByName(0x306E657A);
+            copyXYZ(eye, gCameraPos);
+            copyXYZ(at, gCameraLookAt);
+            copyXYZ(gCameraPos, keepEye);
+            copyXYZ(gCameraLookAt, keepAt);
+            time = gCameraLensNew;
+            cameraSetLens(gCameraLens);
+            gCameraRoll = 0;
+            cameraLook();
+            cameraMoveTo(&eye, &at, time, 0x40);
+            gMenuCameraMoved = 1;
+            gCameraTarget = 0xFF;
+        }
+        p = gMenuCameraShots[2];
+        go = 0;
+    } else {
+        cameraScriptEndByName(0);
+        timelineEnd(0);
+    }
+    if (!go)
+        return;
+    gMenuCameraMoved = 0;
+    if (p->off)
+        return;
+    if (gBattle.scriptTurn == 0xFF && (p->flags & 2))
+        return;
+    c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.scriptTurn];
+    a = (((c->s.angle + p->angle) & 0x3F) << 6) + gBattle.cameraTurn * p->turn;
+    if (!(p->flags & 1)) {
+        gCameraPos.vx = (c->s.actor->pos.vx - rcos(a) * p->distance) >> 12;
+        gCameraPos.vy = c->s.actor->top + (c->s.actor->pos.vy >> 12) - 0x100;
+        gCameraPos.vz = (c->s.actor->pos.vz + rsin(a) * p->distance) >> 12;
+        c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.scriptTurn];
+    } else {
+        c = &gFighterStates[gBattle.target];
+    }
+    if (!(p->flags & 1)) {
+        if (p->mark == 0) {
+            gCameraLookAt.vx = c->s.actor->pos.vx >> 12;
+            gCameraLookAt.vy = (c->s.actor->pos.vy >> 12) + c->s.actor->top * 2 / 3;
+            gCameraLookAt.vz = c->s.actor->pos.vz >> 12;
+        } else {
+            copyXYZ(gCameraLookAt, c->s.lookPoint);
+        }
+    }
+    if (!(p->flags & 1)) {
+        cameraSetLens(0x200);
+        gCameraRoll = 0;
+        charsSetFog(0);
+        cameraLook();
+        gCameraTarget = 0xFF;
+    } else if (gCameraTarget != gBattle.target) {
+        cameraLookFromTo(&gBattleChars[gBattle.fighter], &gBattleChars[gBattle.target], 0x14);
+        gCameraTarget = gBattle.target;
+    }
+}
+
+/* What the player chooses for fighter n, if it is the one that has the turn. The table gMenuActions has four functions for
+ * each stage of the menu: attack, element, defend, run. */
+void menuFighter(u8 n) {
+    Battle *d;
+    u8 s;
+    u8 r;
+
+    if (gPlayerLocked == 0) {
+        d = &gBattle;
+        s = d->menuMember;
+        if (s == n) {
+            if (d->running == 0) {
+                d->cursorOn = 0;
+                return;
+            }
+            if (gInterruptState == 1) {
+                gInterruptState = 2;
+            }
+            if (d->enemyFirst != 0) {
+                /* an enemy comes first */
+                d->namedRow = 0xFF;
+                d->helpedColumn = 0xFF;
+                d->inCombo = 0;
+                d->nameStep = 0;
+                d->helpLines = 0;
+                d->listX = 0x153;
+                d->listState = 0;
+                listMemoryFree();
+                d->cursorOn = 0;
+                gMenuWaits = 1;
+                return;
+            }
+            if (gMenuWaits != 0) {
+                menuSound(0x16);
+                gMenuWaits = 0;
+            }
+            d->fighter = n;
+            r = menuButtons(s);
+            if (r == 0) {
+                d->menuNext = 0;
+                gMenuActions[d->menuPage * 4 + d->choice](d->choice);
+                if (d->menuNext == 0)
+                    return;
+                d->menuMember = d->menuNext - 1;
+            } else {
+                d->menuMember = r - 1;
+            }
+        }
+    }
+}
+
+/* The menu for one frame. */
+void menuParty(void) {
+    s32 i;
+
+    if (gDevMachine && gBattleButtons[0] == 13) {
+        /* only for the developers: stop the battle, and go on */
+        Battle *d = &gBattle;
+        u8 k;
+
+        if (d->running) {
+            d->running = 0;
+            k = d->fighter;
+            gHudBoxes[k].on = 0;
+            gWindowStates[d->fighter] = 0;
+            toolsNotify(1, k, d);
+            gDisplayOn = 0;
+        } else {
+            d->running = 1;
+            k = d->fighter;
+            gHudBoxes[k].on = 1;
+            gWindowStates[d->fighter] = 1;
+            toolsNotify(3, k, d);
+            gDisplayOn = 1;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        if (hasFighterBit(gTakingPart, i))
+            menuFighter(i);
+    }
+}
+
+/* The sign for the line of the menu that is chosen. */
+void menuDrawChoice(void) {
+    s32 n = gBattle.choice + 1;
+
+    fontSelect(0);
+    fontDraw(0x12C, 0x16, n, 2, 0x60606060);
+}
+
+/* The colors of the elements in the row that is chosen. */
+void gridRowColors(void) {
+    s32 c = 1;
+    u8 f;
+    Element *e;
+    s32 i;
+    Battle *d = &gBattle;
+
+    if (d->listReady != 0) {
+        switch (d->listState) {
+        case 0:
+            d->listFrom = d->gridFrom;
+            if (d->listFrom == 0) {
+                d->slideStep = 0;
+            } else {
+                d->slideStep = 0x3C;
+            }
+            d->listState = 3;
+        case 3:
+            c = 0;
+            break;
+        case 4:
+            break;
+        }
+    }
+    if (c) {
+        for (i = 0; i < 10; i++) {
+            d->columnFonts[i] = 0;
+            if (gStartGrids[gBattle.fighter][d->gridRow * 10 + i] != 0) {
+                s32 id = gStartGrids[gBattle.fighter][d->gridRow * 10 + i];
+
+                e = &gBattleElements[id];
+                if (id == 0x150) {
+                    /* BUG: i is the column, not the fighter */
+                    e->color = (e->color & 3) | (gFighters[i].c.element & 0xFC);
+                }
+                f = e->color & 0xFC;
+                if ((e->color & 0xFC) == 0xFC) {
+                    d->columnFonts[i] = gColorNumber[0x21];
+                } else {
+                    d->columnFonts[i] = gColorNumber[f >> 2];
+                }
+                if (gFighters[gBattle.fighter].gridState[d->gridRow * 10 + i] & 0x81) {
+                    d->columnFonts[i] += 7;
+                }
+            }
+        }
+        d->listState = 2;
+        d->listReady = 1;
+        d->listChanged = 0;
+        d->listFrom = d->gridFrom;
+    }
+}
+
+/* Draw the element grid; one more column each frame. */
+void gridDraw(void) {
+    s32 i, j, k, t;
+    s32 id;
+    u8 c;
+    Element *e;
+    Battle *g = &gBattle;
+    s32 b = gBattleFrame & 0x1F;
+
+    if (g->listChanged != 0) {
+        gridRowColors();
+    }
+    g->rowsShown++;
+    if (g->rowsShown > 8) {
+        do { /* FAKE: only steers register allocation */
+            g->rowsShown = 8;
+        } while (0);
+    }
+    for (i = 0; i < g->rowsShown; i++) {
+        k = i > gFighters[gBattle.fighter].s.gridRow;
+        for (j = 0; j < 10; j++) {
+            if (gStartGrids[gBattle.fighter][i * 10 + j] != 0) {
+                id = gStartGrids[gBattle.fighter][i * 10 + j];
+                e = &gBattleElements[id];
+                if ((e->color & 0xFC) == 0xFC) {
+                    t = 0x21;
+                } else {
+                    t = (e->color & 0xFC) >> 2;
+                }
+                c = gElementFonts[t];
+                if (c != 0) {
+                    if (i == g->gridRow && b >= 0x10) {
+                        c = 0x50;
+                    }
+                    fontSelect(c);
+                    fontDraw(i * 0xF + 0xA0, j * 7 + 0x48, 1, k, 0x80808080);
+                }
+            }
+        }
+    }
+}
+
+/* Draw a letter of the small font into a picture of 16 x 11, color 1 << shift. */
+void smallLetterToPicture(s32 letter, s32 shift, u16 *dst) {
+    u8 *buf;
+    u8 *p;
+    u16 *s;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    k = letter * 11;
+    buf = memAlloc(0x100, 1, 3);
+    p = buf;
+    s = (u16 *)(gSmallFont + k * 2);
+    for (i = 0; i < 16; i++, s++) {
+        for (j = 15; j >= 8; j--) {
+            *p++ = (*s >> j) & 1;
+        }
+        for (j = 7; j >= 0; j--) {
+            *p++ = (*s >> j) & 1;
+        }
+    }
+    for (i = 0; i < 11; i++) {
+        for (j = 0; j < 16; j++) {
+            dst[i * 4 + j / 4] |= buf[i * 16 + j] << ((j % 4) * 4 + shift);
+        }
+    }
+    memFree(buf);
+}
+
+/* Draw a text of an element into the video memory, line y: its name (12 letters) or its help (24). Four
+ * letters share a picture, a bit of each pixel for each; the palette shows the right one. Gives the
+ * width of the text. */
+u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
+    RECT r;
+    s32 x, n, i, j, ch;
+    u8 help, go, total;
+    u8 *s;
+
+    total = 0;
+    bzero(gSmallTextRow, 0x10);
+    help = name ^ 1;
+    if (name == 0) {
+        n = 6;
+        s = archiveText(2, str);
+    } else {
+        n = 3;
+        s = archiveText(4, str);
+    }
+    for (i = 0; i < n; i++) {
+        j = 0;
+        go = 1;
+        if (str != 0) {
+            while (go && j < 4) {
+                if (*s >= ' ') {
+                    ch = *s++ - ' ';
+                    switch (i) {
+                    case 0:
+                        smallLetterToPicture(ch, j, a);
+                        total += gLetterWidths[ch];
+                        break;
+                    case 1:
+                        smallLetterToPicture(ch, j, b);
+                        total += gLetterWidths[ch];
+                        break;
+                    case 2:
+                        smallLetterToPicture(ch, j, c);
+                        total += gLetterWidths[ch];
+                        break;
+                    case 3:
+                        smallLetterToPicture(ch, j, d);
+                        total += gLetterWidths[ch];
+                        break;
+                    case 4:
+                        smallLetterToPicture(ch, j, e);
+                        total += gLetterWidths[ch];
+                        break;
+                    case 5:
+                        smallLetterToPicture(ch, j, f);
+                        total += gLetterWidths[ch];
+                        break;
+                    }
+                    j++;
+                } else {
+                    go = 0;
+                }
+            }
+        }
+        x = help * 32 + 0x2C0;
+        r.x = i * 4 + x;
+        r.y = y * 12 + 0x100;
+        r.w = 4;
+        r.h = 12;
+        switch (i) {
+        case 0:
+            LoadImage(&r, a);
+            break;
+        case 1:
+            LoadImage(&r, b);
+            break;
+        case 2:
+            LoadImage(&r, c);
+            break;
+        case 3:
+            LoadImage(&r, d);
+            break;
+        case 4:
+            LoadImage(&r, e);
+            break;
+        case 5:
+            LoadImage(&r, f);
+            break;
+        }
+    }
+    return total;
+}
+
+/* The same as smallTextToVram. */
+void smallTextToVram2(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
+    smallTextToVram(str, a, b, y, name, c, d, e, f);
+}
+
+/* The same with the memory of the help texts. */
+u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
+    smallTextToVram(str, a, b, y, name, c, gHelpMemory1[0], gHelpMemory2[0], gHelpMemory3[0]); /* BUG: no return, but the value is still there */
+}
+
+/* The names of the row that is chosen, three each frame. */
+void gridRowNames(void) {
+    Battle *g = &gBattle;
+    s32 i, a, b, t;
+
+    if (g->gridRow != g->namedRow) {
+        switch (g->nameStep) {
+        case 0:
+            a = 0;
+            b = 3;
+            break;
+        case 1:
+            a = 3;
+            b = 6;
+            break;
+        case 2:
+            a = 6;
+            b = 9;
+            break;
+        case 3:
+            a = 9;
+            b = 10;
+            break;
+        }
+        for (i = a; i < b; i++) {
+            gTextMemory1[i] = memAlloc(0x100, 1, 3);
+            gTextMemory2[i] = memAlloc(0x100, 0, 3);
+            gTextMemory3[i] = memAlloc(0x100, 0, 3);
+            bzero(gTextMemory1[i], 0x100);
+            bzero(gTextMemory2[i], 0x100);
+            bzero(gTextMemory3[i], 0x100);
+            g->countX[i] = g->nameX[i] = smallTextToVram3(gStartGrids[gBattle.fighter][g->gridRow * 10 + i], gTextMemory1[i], gTextMemory2[i], i, 1, gTextMemory3[i]);
+            t = 0x30 - g->nameX[i] / 2;
+            g->nameX[i] = t;
+            t += 0xC;
+            g->countX[i] += t;
+        }
+        for (i = a; i < b; i++) {
+            memFree(gTextMemory1[i]);
+            memFree(gTextMemory2[i]);
+            memFree(gTextMemory3[i]);
+        }
+        if (++g->nameStep == 4) {
+            g->nameStep = 0;
+            g->namedRow = g->gridRow;
+            DrawSync(0);
+        }
+    }
+}
+
+/* The help for the element that is chosen: three lines, one each frame. */
+void gridHelp(void) {
+    s32 n, i, x;
+    u8 *str;
+    SPRT *p;
+    DR_TPAGE *d;
+    Battle *q = &gBattle;
+
+    if (q->listState == 0) {
+        if (q->helpedColumn != q->line && q->gridRow == q->namedRow) {
+            n = q->helpLines;
+            gTextMemory1[n + 11] = memAlloc(0x100, 1, 3);
+            gTextMemory2[n + 11] = memAlloc(0x100, 0, 3);
+            gTextMemory3[n] = memAlloc(0x100, 1, 3);
+            gHelpMemory1[n] = memAlloc(0x100, 1, 3);
+            gHelpMemory2[n] = memAlloc(0x100, 1, 3);
+            gHelpMemory3[n] = memAlloc(0x100, 1, 3);
+            bzero(gTextMemory1[n + 11], 0x100);
+            bzero(gTextMemory2[n + 11], 0x100);
+            bzero(gTextMemory3[n], 0x100);
+            bzero(gHelpMemory1[n], 0x100);
+            bzero(gHelpMemory2[n], 0x100);
+            bzero(gHelpMemory3[n], 0x100);
+            smallTextToVram2(gStartGrids[q->fighter][q->gridRow * 10 + q->line] * 3 + n, gTextMemory1[n + 11], gTextMemory2[n + 11], n, 0, gTextMemory3[n], gHelpMemory1[n], gHelpMemory2[n], gHelpMemory3[n]);
+            DrawSync(0);
+            memFree(gTextMemory1[n + 11]);
+            memFree(gTextMemory2[n + 11]);
+            memFree(gTextMemory3[n]);
+            memFree(gHelpMemory1[n]);
+            memFree(gHelpMemory2[n]);
+            memFree(gHelpMemory3[n]);
+            q->helpedColumn = 0xFF;
+            q->helpLines++;
+            if (q->helpLines >= 3) {
+                q->helpedColumn = q->line;
+            }
+        }
+        for (n = 0; n < q->helpLines; n++) {
+            str = archiveText(2, gStartGrids[gBattle.fighter][q->gridRow * 10 + gBattle.line] * 3 + n);
+            x = 0;
+            for (i = 0; i < 0x18; i++) {
+                p = (SPRT *)gPacket;
+                gPacket = (u8 *)(p + 1);
+                setSprt(p);
+                p->r0 = 0x80;
+                p->g0 = 0x80;
+                p->b0 = 0x80;
+                p->x0 = x + 0x93;
+                p->y0 = n * 13 + 0x10;
+                p->w = 0xC;
+                p->h = 0xC;
+                p->u0 = i / 4 * 16 - 0x80;
+                p->v0 = n * 12;
+                p->clut = GetClut(i % 4 * 16 + 0x100, 0xFF);
+                AddPrim(gDrawBuffer->ot2, p);
+                x += gLetterWidths[*str - ' '];
+                str++;
+                d = (DR_TPAGE *)gPacket;
+                gPacket = (u8 *)(d + 1);
+                setDrawTPage(d, 0, 0, GetTPage(0, 0, 0x2C0, 0x100));
+                AddPrim(gDrawBuffer->ot2, d);
+            }
+        }
+        fontSelect(0x70);
+        fontDraw(0x136, 0xA, 1, 3, 0x80808080);
+    }
+}
+/* The signs of what is wrong with a fighter; side 1: for the target. */
+void drawStatusSigns(u32 status, s32 side) {
+    if (status) {
+        u32 mask = 0x33377339;
+        s32 i, k, n;
+
+        fontSelect(0x78);
+        i = 0;
+        n = 7;
+        for (k = i; i < 32; i++) {
+            if (hasStatusBit(mask, i)) {
+                if (hasStatusBit(status, i)) {
+                    fontDrawPlain(gStatusSignsX[(u8)side * 2 + k / 9], gStatusSignsY[k], n);
+                    k++;
+                }
+                n++;
+            }
+        }
+    }
+}
+
+/* Those of who has the turn, ... */
+void drawFighterStatus(void) {
+    drawStatusSigns(gFighters[gBattle.fighter].s.status & 0x22166139, 0);
+}
+
+/* ... and of the target. */
+void drawTargetStatus(void) {
+    drawStatusSigns(gFighters[gBattle.target].s.status & 0x22166139, 1);
+}
+
+/* The four lines of the menu. 0: attack, element, ..., 1: weak, medium, strong, element. */
+void menuDrawLines(u8 menu) {
+    s32 t[4];
+    s32 i;
+    u8 none = 1;
+    u32 m;
+    s16 h;
+
+    gMenuLineColors[0] = gMenuLineColors[1] = gMenuLineColors[2] = gMenuLineColors[3] = 0x808080;
+    t[0] = t[1] = t[2] = t[3] = 0;
+    switch (menu) {
+    case 0:
+        if (gFighters[gBattle.fighter].s.stamina == 0) {
+            gMenuLineColors[0] = 0x40404040;
+        }
+        if (gFighters[gBattle.fighter].s.gridRow >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
+            gMenuLineColors[1] = 0x80808080;
+        } else {
+            gMenuLineColors[1] = 0x40404040;
+        }
+        if (gFighters[gBattle.fighter].s.gridRow >= 0) {
+            for (i = 0; i < (gFighters[gBattle.fighter].s.gridRow + 1) * 10; i++) {
+                if (gStartGrids[gBattle.fighter][i] != 0 && !(gFighters[gBattle.fighter].gridState[i] & 0x40)) {
+                    none = 0;
+                    break;
+                }
+            }
+        }
+        if (none) {
+            gMenuLineColors[1] = 0x40404040;
+        }
+        t[0] = 1;
+        t[1] = 2;
+        t[2] = 3;
+        t[3] = 4;
+        break;
+    case 1:
+        m = -1;
+        if (gFighters[gBattle.fighter].s.status2 & STATUS2_VIGORA) {
+            m = 0xFFFFFF00;
+        }
+        h = gFighters[gBattle.fighter].s.stamina;
+        if (gFighters[gBattle.fighter].s.status & STATUS_FATIGUE) {
+            for (i = 0; i < 3; i++) {
+                if (h < gAttackLevels[i]) {
+                    gMenuLineColors[i] = m & 0x40404040;
+                } else if (h < gAttackLevels[i] + 0xC) {
+                    gMenuLineColors[i] = m & 0x8080;
+                } else {
+                    gMenuLineColors[i] = m & 0x80808080;
+                }
+            }
+        } else {
+            h = h / 10 * 4;
+            gMenuLineColors[0] = gStaminaColors[h] & m;
+            gMenuLineColors[1] = gStaminaColors[h + 1] & m;
+            gMenuLineColors[2] = gStaminaColors[h + 2] & m;
+        }
+        if (gFighters[gBattle.fighter].s.gridRow >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
+            gMenuLineColors[3] = 0x80808080;
+        } else {
+            gMenuLineColors[3] = 0x40404040;
+        }
+        if (gFighters[gBattle.fighter].s.gridRow >= 0) {
+            for (i = 0; i < (gFighters[gBattle.fighter].s.gridRow + 1) * 10; i++) {
+                if (gStartGrids[gBattle.fighter][i] != 0 && !(gFighters[gBattle.fighter].gridState[i] & 0x40)) {
+                    none = 0;
+                    break;
+                }
+            }
+        }
+        if (none) {
+            gMenuLineColors[3] = 0x40404040;
+        }
+        t[0] = 7;
+        t[1] = 8;
+        t[2] = 9;
+        t[3] = 2;
+        break;
+    }
+    fontSelect(4);
+    for (i = 0; i < 4; i++) {
+        fontDraw(gBattleMenuX + 0xC, gBattleMenuY + 0xFFD6 + i * 10, t[i], 0, gMenuLineColors[i]);
+    }
+}
+
+/* The chances to hit beside the three attacks. */
+void menuDrawChances(void) {
+    s32 i, v;
+
+    fontSelect(4);
+    for (i = 0; i < 3; i++) {
+        v = gBattle.chances[i];
+        if (v >= 100) {
+            v = 99;
+        }
+        splitDigits(v);
+        if (gDigits[7] != 0) {
+            fontDraw(gBattleMenuX + 0x1F, gBattleMenuY - 0x2A + i * 10, gDigits[7] + 0x65, 0, gMenuLineColors[i]);
+        }
+        fontDraw(gBattleMenuX + 0x26, gBattleMenuY - 0x2A + i * 10, gDigits[8] + 0x65, 0, gMenuLineColors[i]);
+    }
+    fontDraw(gBattleMenuX + 0x34, gBattleMenuY - 0x2A, 0xA, 0, 0x808080);
+}
+
+/* Draw what belongs to the stage of the menu. */
+void menuDraw(void) {
+    u8 ok = 1;
+
+    gBattle.cursorOn = 0;
+    if (gBattle.running != 0 && gBattle.enemyFirst == 0) {
+        if (gControllers->held & 0x100) {
+            ok = gEffectRuns == 0;
+        }
+        if (ok) {
+            switch (gBattle.menuPage) {
+            case 1:
+                menuDrawLines(0);
+                gBattle.cursorOn = 1;
+                menuDrawChoice();
+                drawFighterStatus();
+                gBattle.rowsShown = 0;
+                break;
+            case 2:
+                switch (gBattle.choice) {
+                case 0:
+                    targetsShow();
+                    drawTargetStatus();
+                    break;
+                case 1:
+                    gridDraw();
+                    gridRowNames();
+                    gridHelp();
+                    break;
+                }
+                break;
+            case 3:
+                switch (gBattle.choice) {
+                case 0:
+                    menuDrawLines(1);
+                    menuDrawChances();
+                    gBattle.cursorOn = 1;
+                    break;
+                case 1:
+                    if (((s32 (*)(void))targetsShow)() == 0) { /* FAKE: declared s32 where it was used */
+                        drawTargetStatus();
+                    }
+                    break;
+                }
+                break;
+            }
+        }
+    }
+}
+
+/* Write the name of the element that is used now into the video memory; player: 0: of an enemy. */
+void elementNameToVram(u8 player) {
+    Battle *d;
+    u16 n = gBattle.element;
+    u8 w;
+
+    d = &gBattle;
+    gElementNameOfPlayer = player;
+    gTextMemory1[0] = memAlloc(0x100, 1, 3);
+    gTextMemory2[0] = memAlloc(0x100, 0, 3);
+    gTextMemory3[0] = memAlloc(0x100, 0, 3);
+    bzero(gTextMemory1[0], 0x100);
+    bzero(gTextMemory2[0], 0x100);
+    bzero(gTextMemory3[0], 0x100);
+    if (player == 0) {
+        Element *e = &gBattleElements[d->element];
+
+        if (e->effect == 5) {
+            n = 0x1FF;
+        }
+    }
+    d->countX[0] = d->nameX[0] = smallTextToVram3(n, gTextMemory1[0], gTextMemory2[0], 0, 1, gTextMemory3[0]);
+    w = d->nameX[0];
+    d->nameX[0] = 0x30 - (w >> 1);
+    d->countX[0] = d->countX[0] + 0xC + d->nameX[0];
+    DrawSync(0);
+    memFree(gTextMemory1[0]);
+    memFree(gTextMemory2[0]);
+    memFree(gTextMemory3[0]);
+}
+
+/* Draw it, with its shadow and how many levels up or down it is. */
+void drawElementName(s32 n, u8 now) {
+    u8 f[16];
+    s32 x, u;
+    u8 *str;
+    SPRT *p, *o;
+    s32 i;
+    DR_TPAGE *d;
+    Element *t;
+    u16 id;
+    Battle *g;
+
+    x = 0;
+    id = gBattle.element;
+    f[n] = 0;
+    g = &gBattle;
+    if (gElementNameOfPlayer != 0 && (gFighters[g->fighter].gridState[gGridPlace] & 0x700) && (gFighters[g->fighter].gridState[gGridPlace] & 0xE)) {
+        fontSelect(0xA8);
+        fontDrawPlain(g->listX + g->countX[n] - 6, g->listY + 4, (gFighters[g->fighter].gridState[gGridPlace] >> 15) + 1);
+        splitDigits((gFighters[g->fighter].gridState[gGridPlace] & 0x700) >> 8);
+        fontDrawPlain(g->listX + g->countX[n], g->listY + 4, gDigits[8] + 2);
+        f[n] = 1;
+    }
+    if (now == 0) {
+        str = archiveText(4, gStartGrids[gBattle.fighter][gGridPlace]);
+    } else {
+        if (gHitWho >= 3) {
+            t = &gBattleElements[id];
+            if (t->effect == 5) {
+                id = 0x1FF;
+            }
+        }
+        str = archiveText(4, id);
+    }
+    for (i = 0; i < 12; i++) {
+        p = (SPRT *)gPacket;
+        gPacket = (u8 *)(p + 1);
+        setSprt(p);
+        p->r0 = 0x80;
+        p->g0 = 0x80;
+        p->b0 = 0x80;
+        p->x0 = g->listX + x + (g->nameX[n] + 0xC) - f[n] * 6;
+        p->y0 = g->listY + 2;
+        p->w = 0xC;
+        p->h = 0xC;
+        u = i % 4 * 16;
+        p->u0 = i / 4 * 16;
+        p->v0 = 0xE0;
+        p->clut = GetClut(u + 0x100, 0xFF);
+        AddPrim(gDrawBuffer->ot2, p);
+        o = p;
+        p = (SPRT *)gPacket;
+        gPacket = (u8 *)(p + 1);
+        memmove(p, o, sizeof(SPRT));
+        p->x0 = g->listX + x + (g->nameX[n] + 0xD) - f[n] * 6;
+        p->y0 = g->listY + 3;
+        p->clut = GetClut(u + 0x140, 0xFF);
+        AddPrim(gDrawBuffer->ot2, p);
+        x += gLetterWidths[*str - ' '];
+        str++;
+    }
+    d = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(d + 1);
+    setDrawTPage(d, 0, 0, GetTPage(0, 0, 0x200, 0));
+    AddPrim(gDrawBuffer->ot2, d);
+}
+
+/* The element that is used now, in its box. */
+void drawUsedElement(void) {
+    if (gUsedElementShown) {
+        Battle *d = &gBattle;
+        u8 k;
+
+        d->listX = 8;
+        d->listY = 0x16;
+        if (d->color)
+            drawElementName(0, 1);
+        if (d->isTech) {
+            fontSelect(0xB4);
+            fontDrawPlain(8, 0x16, 1);
+        } else {
+            k = d->color;
+            if (k == 0x3F)
+                k = 0x21;
+            if (k) {
+                fontSelect(gColorNumber[k] * 4 + 0x14);
+                fontDrawPlain(8, 0x16, 3);
+            }
+        }
+    }
+}

@@ -8,7 +8,7 @@ and layouts carry over, not addresses.
 
 ## Effect script commands
 
-The interpreter is **`effectCommand`** in the main EXE (`unk_8002B070`): a switch on the
+The interpreter is **`effectCommand`** in the main EXE (`src/game/effect_commands.c`): a switch on the
 command code (`jtbl_80062B54`, codes 2..0x7B; case index = code - 2). The names fit what each
 case does:
 
@@ -126,7 +126,7 @@ Each code is a command of a particle generator ("generater" in the editor); the 
 index in the table, the size is the editor's (bytes, probably). A leading `!` marks codes the
 editor lists as disabled.
 
-The interpreter is **`particleMake`** in the main EXE (`unk_8002FE30`): it runs a generator's
+The interpreter is **`particleMake`** in the main EXE (`src/game/particle.c`): it runs a generator's
 script once for each new particle. `particleUpdateFromScript` runs it again in every frame for particles
 without a limit, but only the 13 commands that set a value or follow a wave. A command is one
 u16 (code in bits 0-8, size in bytes in bits 9-14, bit 15: the next command is somewhere else,

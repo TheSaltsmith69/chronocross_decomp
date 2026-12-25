@@ -51,6 +51,6 @@ segments:
     vram: 0x801C5E00
     subsegments:
       - [0x0, rodata, rodata_801C5E00]  # effect id
-      - [0x4, c, garadeth_801C5E04]
+      - [0x4, c, garadeth]
       - [0x194c, data, data_801C774C]
   - [0x2000]

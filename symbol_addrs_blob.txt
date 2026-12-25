@@ -1,7 +1,7 @@
 // Symbols of the second module of the EXE (blob_8008E488). They need its segment, which only slus_010.41.yaml has:
 // in symbol_addrs.txt, which the overlays read as well, splat would stop with an error.
 
-// ---- commands of character scripts (table D_800A0F0C, see src/blob_8008EBEC.c) ----
+// ---- commands of character scripts (table D_800A0F0C, see src/actor/script.c) ----
 scriptSet = 0x8009B228; // type:func segment:blob_8008E488
 scriptCopy = 0x8009B268; // type:func segment:blob_8008E488
 scriptEndCounted = 0x8009B2C4; // type:func segment:blob_8008E488

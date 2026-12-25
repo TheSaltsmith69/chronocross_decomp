@@ -51,8 +51,8 @@ segments:
     start: 0x0
     vram: 0x801EE000
     subsegments:
-      - [0x0, c, party_801EE000]
+      - [0x0, c, party]
       # strings and jump tables of the code
-      - [0x4204, .rodata, party_801EE000]
+      - [0x4204, .rodata, party]
       - [0x422C, data, data_801F222C]
   - [0x7800]

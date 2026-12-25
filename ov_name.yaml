@@ -54,8 +54,8 @@ segments:
       # header word (0xb) before the first function (named per overlay: splat
       # writes textbin bytes to assets/<name>.textbin.bin)
       - [0x0, textbin, name_header]
-      - [0x4, c, name_801D2804]
+      - [0x4, c, name]
       # strings and jump tables of the code
-      - [0x367C, .rodata, name_801D2804]
+      - [0x367C, .rodata, name]
       - [0x39AC, data, data_801D61AC]
   - [0x4000]

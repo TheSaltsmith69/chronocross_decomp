@@ -31,20 +31,20 @@ CFLAGS    := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -f
 
 # Source files the original build compiled without optimisation
 # (frame-pointer prologues, every variable kept on the stack).
-O0_SRCS   := src/game/unk_80043F90.c
+O0_SRCS   := src/game/disc.c
 $(O0_SRCS:%.c=$(BUILD)/%.o): CFLAGS := -quiet -O0 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
 
 # Most game-logic objects were assembled without divide-by-zero checks
-# (no break 7 after div); unk_800191D4 and the sound objects have them.
-NODIV_SRCS := src/game/main.c src/game/main_entry.c src/game/unk_8002B070.c \
-              src/game/unk_8002FE30.c src/game/unk_8003CB78.c src/game/unk_8003DD74.c \
-              src/game/unk_8003FD00.c src/game/unk_80040928.c
+# (no break 7 after div); program.c and the sound objects but sound_driver.c have them.
+NODIV_SRCS := $(addprefix src/game/,main.c main_entry.c timeline.c effect_commands.c debug_print.c \
+              camera.c image.c particle.c particle_draw.c particle_gen.c memory.c frame.c pause.c \
+              resource.c sound_driver.c)
 $(NODIV_SRCS:%.c=$(BUILD)/%.o): MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
 # The field overlay has no divide-by-zero checks either.
 $(BUILD)/src/ov_%.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
-# ...except the battle object from func_800AA9DC to func_800B3D8C: every
-# divide in it has the checks (the battle code around it has none).
-$(BUILD)/src/ov_battle/battle_800AA9DC.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79 --expand-div
+# ...except the commands for characters in battle scripts: every divide in
+# that object has the checks (the battle code around it has none).
+$(BUILD)/src/ov_battle/actor_commands.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79 --expand-div
 # The PsyQ library objects in the main EXE were compiled with the SN Systems
 # gcc 2.7.2 (plain signed char) writing for ASPSX (-mmips-as: no split
 # %hi/%lo, so struct bases stay in registers), and assembled with ASPSX, whose
@@ -75,9 +75,9 @@ $(BUILD)/src/lib/%.o: ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -O1
 # ...except these, which end without padding (assembled separately:
 # libsn and most of libgte are hand-written asm).
 LIB_NOPAD := 2mbyte libgte/fog_02 libgte/msc00 libgte/smp_05 \
-             libgte/smp_06 libetc/vmode unk_800285D8 unk_8004B230 libsn/lseek \
+             libgte/smp_06 libetc/vmode libetc/getvmode libsn/lseek \
              libsn/fsinit libsn/snread libsn/snwrite libsn/_fixusdf \
-             libpad/padentry libcd/bios libspu/s_m_util unk_80029AA4
+             libpad/padentry libcd/bios libspu/s_m_util
 $(LIB_NOPAD:%=$(BUILD)/src/lib/%.o): ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 # The PsyQ libpress object at the start of the field overlay was compiled
 # with gcc 2.7.2 (unfilled jr delay slots), not the game's 2.8.1.
@@ -95,37 +95,32 @@ $(RESULT_MATH:%=$(BUILD)/src/ov_result/%.o): FIXALIGN := $(PYTHON) tools/aspsx_d
 $(RESULT_MATH_CDK:%=$(BUILD)/src/ov_result/%.o): CC1 := tools/gcc-2.7.2-cdk/cc1
 # Jump tables here are 8-aligned relative to an object start at 4 mod 8,
 # so gcc's own .align 3 is kept.
-MENU_OBJS := menu_801D3174 menu_801EAABC menu_801EEC00
-$(BUILD)/src/ov_result/result_801EA000.o: FIXALIGN := cat
-$(BUILD)/src/game/unk_80040928.o: FIXALIGN := cat
+MENU_OBJS := menu draw page_main shadow page_status page_items page_elements page_equipment \
+             page_key_items page_settings page_card card_screen card
+$(BUILD)/src/ov_result/result.o: FIXALIGN := cat
+$(BUILD)/src/game/resource.o: FIXALIGN := cat
 $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
-# Here every jump table but the second (func_80031AC0) keeps the .align 3.
-$(BUILD)/src/game/unk_8002FE30.o: FIXALIGN := awk '/^\t\.align\t3$$/ && ++n == 2 {print "\t.align\t2"; next} 1'
+# The same goes for these. (Where the offset changes from one jump table to the
+# next, another object begins: that is how most of these files were told apart.)
+ALIGN8_OBJS := ov_battle/display ov_battle/text ov_battle/ai ov_field/area \
+               ov_field/event_more ov_field/window ov_field/menu_lists ov_shop/smith \
+               ov_shop/draw actor/model actor/script game/debug_print
+$(ALIGN8_OBJS:%=$(BUILD)/src/%.o): FIXALIGN := cat
 # The menu starts with three objects compiled like the PsyQ library.
-MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,lib_801D2804 lib_801D2DB4 lib_801D2EE4)
+MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,krom2tim card_write card_format)
 $(MENU_LIB): CC1 := tools/gcc-2.7.2-lib/cc1
 $(MENU_LIB): CFLAGS := $(LIB_CFLAGS:-msoft-float=-mhard-float) -mmips-as
 $(MENU_LIB): FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py
 $(MENU_LIB): ASFLAGS := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -O1 -G0
 # its .rodata (one string) was padded to 16 bytes too
-$(BUILD)/src/ov_menu/lib_801D2804.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | sed -e '$$a\\t.rdata\n\t.space\t12'
+$(BUILD)/src/ov_menu/krom2tim.o: FIXALIGN := $(PYTHON) tools/aspsx_delay_slots.py | sed -e '$$a\\t.rdata\n\t.space\t12'
 # maspsx misses one mult hazard nop here (mflo, unrelated load, mult).
-$(BUILD)/src/ov_eff_46black/46black_801C5E04.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
-# maspsx drops the load-delay nop before a %lo(sym)(reg) access (func_800ADE24).
-$(BUILD)/src/ov_field/field_800A39B4.o: FIXALIGN := $(PYTHON) tools/aspsx_lo_nop.py
-# lib/unk_80029AA4 sits among the PsyQ libs but is game code built with the
-# game's gcc 2.8.1 (lui/%lo pairs share the base register, no ASPSX fill,
-# no divide-by-zero checks).
-$(BUILD)/src/lib/unk_80029AA4.o: CC1 := tools/gcc-2.8.1-psx/cc1
-$(BUILD)/src/lib/unk_8004B230.o: CC1 := tools/gcc-2.8.1-psx/cc1
-$(BUILD)/src/lib/unk_80029AA4.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
-$(BUILD)/src/lib/unk_8004B230.o: CFLAGS := -quiet -O2 -G0 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
-# (the .rodata of unk_80029AA4 starts at 4 mod 8, so both of its jump tables
+$(BUILD)/src/ov_eff_46black/46black.o: FIXALIGN := $(PYTHON) tools/aspsx_mflo_nop.py
+# maspsx drops the load-delay nop before a %lo(sym)(reg) access (wavesDraw).
+$(BUILD)/src/ov_field/screen_effects.o: FIXALIGN := $(PYTHON) tools/aspsx_lo_nop.py
+# (the .rodata of timeline.c starts at 4 mod 8, so both of its jump tables
 # have one word of padding in front)
-$(BUILD)/src/lib/unk_80029AA4.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2\n\t.word\t0/'
-$(BUILD)/src/lib/unk_8004B230.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
-$(BUILD)/src/lib/unk_80029AA4.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
-$(BUILD)/src/lib/unk_8004B230.o: MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
+$(BUILD)/src/game/timeline.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2\n\t.word\t0/'
 # libsn/_fixusdf (__fixunsdfsi) is C, but its object was assembled without
 # ASPSX delay-slot filling (the jr slot stays a nop).
 $(BUILD)/src/lib/libsn/_fixusdf.o: FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2/'
@@ -189,9 +184,8 @@ awk 'NR==FNR { own[$$1]; next } !($$1 in own)' $(1) $(2) > $(2).tmp && mv $(2).t
 endef
 
 # splat writes .align 3 on jump tables that happen to sit on an 8-byte boundary.
-# They only need word alignment, and since the battle overlay was split into
-# three objects (the third one's rodata starts at 0x800A38AC) the stricter
-# alignment would add padding.
+# They only need word alignment, and since the battle overlay is
+# made of several objects the stricter alignment would add padding.
 ov_battle_POSTSPLIT = sed -i 's/^\.align 3$$/.align 2/' asm/ov_battle/nonmatchings/*/*.s && \
 	$(call OWN_NAMES,symbol_addrs_ov_battle.txt,linker_scripts/ov_battle_undefined_funcs_auto.txt)
 
@@ -199,6 +193,8 @@ define OVERLAY_RULES
 $(1)_S   := $$(shell find asm/$(1) -name '*.s' -not -path '*/nonmatchings/*' 2>/dev/null)
 $(1)_C   := $$(shell find src/$(1) -name '*.c' 2>/dev/null)
 $(1)_O   := $$($(1)_S:%.s=$(BUILD)/%.o) $$($(1)_C:%.c=$(BUILD)/%.o)
+# No per-file dependency tracking: rebuild them all when a header changes
+$$($(1)_C:%.c=$(BUILD)/%.o): $$(wildcard include/*.h src/$(1)/*.h)
 $(1)_LDFLAGS := -EL -nostdlib --no-check-sections -T undefined_funcs.txt \
                 -T linker_scripts/$(1)_undefined_funcs_auto.txt \
                 -T linker_scripts/$(1)_undefined_syms_auto.txt \
@@ -220,9 +216,6 @@ split-$(1):
 	$$($(1)_POSTSPLIT)
 endef
 $(foreach ov,$(OVERLAYS),$(eval $(call OVERLAY_RULES,$(ov))))
-# The battle sources share headers next to them (written when the file was split)
-$(ov_battle_C:%.c=$(BUILD)/%.o): $(wildcard src/ov_battle/*.h)
-
 .PHONY: all verify split check clean progress $(OVERLAYS:%=check-%) $(OVERLAYS:%=split-%)
 .DELETE_ON_ERROR:
 
@@ -249,7 +242,7 @@ $(BUILD)/%.o: %.c
 	$(CPP) $(CPPFLAGS) $< | $(CC1) $(CFLAGS) | $(FIXALIGN) | $(MASPSX) | $(AS) $(ASFLAGS) -o $@
 
 # No per-file dependency tracking: rebuild every C object when a header changes
-$(C_FILES:%.c=$(BUILD)/%.o): $(wildcard include/*.h)
+$(C_FILES:%.c=$(BUILD)/%.o): $(wildcard include/*.h src/actor/*.h src/game/*.h)
 $(filter $(BUILD)/src/lib/%,$(C_FILES:%.c=$(BUILD)/%.o)): $(wildcard src/lib/*/*.h)
 
 $(BUILD)/%.o: %.bin

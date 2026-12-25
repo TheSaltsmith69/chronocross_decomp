@@ -52,3 +52,15 @@ ov_battle fighterDrawFT3  # GTE code by hand: 14 trapping add/addi/sub, which gc
 ov_battle fighterDrawFT3Far  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
 ov_battle fighterDrawFT4  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
 ov_battle fighterDrawFT4Far  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main toolsAlloc  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsMouse  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsSetPoint  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsSetArea  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsAddCommands  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsRemoveCommands  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsFileLoaded  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsFileLoadedAs  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsNewName  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main toolsNotify  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main errorStop  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
+main errorPrint  # gate into the developers' tools, by hand: tests a flag and jumps out of the program (or back to its start)
