@@ -1523,7 +1523,7 @@ void programStart(void) {
     t->w8 = memAlloc(n, 1, 6);
     fileLoad(t->w0 * 3 + 2, t->w8, 0);
     D_801CBA0C = 0;
-    func_80029C68(D_801CB988);
+    toolsAddCommands(D_801CB988);
 }
 
 void programFrame(void) {
@@ -1570,5 +1570,5 @@ void programFrame(void) {
 
 void programEnd(void) {
     D_800D9B1C = D_800A125C;
-    func_80029C94(D_801CB988);
+    toolsRemoveCommands(D_801CB988);
 }

@@ -132,7 +132,7 @@ void programStart(void) {
     q = p->actor;
     D_801C67CC = q->pos;
     D_801C67DC = q->rot;
-    func_80029C68(D_801C6718);
+    toolsAddCommands(D_801C6718);
     effectScriptStart();
 }
 
@@ -213,7 +213,7 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6718);
 
 s32 D_801C6790 RODATA = 0;
 
-void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
+void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); toolsRemoveCommands(D_801C6718); }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
 

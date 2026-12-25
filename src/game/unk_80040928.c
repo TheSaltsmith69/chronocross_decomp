@@ -204,7 +204,7 @@ void resourceUnuse(Resource *r) {
         }
     }
     if (p == 0) {
-        func_80029DD8("unlinkResouce\n");
+        errorPrint("unlinkResouce\n");
     } else {
         r->flags &= 0x7FFFFFFF;
         r->flags &= ~0x3F00;
@@ -277,7 +277,7 @@ void resourceUse(Resource *r) {
             if (!((r->flags >> 7) & 1)) {
                 Resource *copy;
 
-                copy = func_80029B50(sizeOf(r));
+                copy = toolsAlloc(sizeOf(r));
                 memcpy(copy, r, sizeOf(r));
                 copy->flags = copyType(r->flags & 0x3F) | (copy->flags & ~0x3F);
                 linkAs(copy, r->flags);
@@ -594,7 +594,7 @@ void fileDropUsedData(ResourceFile *file) {
             if (D_8006B3F4 != 0 && (type = bits(first).type) == RES_TIM) {
                 tim = resourceData(first);
                 size = timSize(tim) + sizeof(Resource);
-                copy = func_80029B50(size);
+                copy = toolsAlloc(size);
                 memcpy(copy, p, size);
                 old = D_8006B490;
                 D_8006B490 = copy;
@@ -688,7 +688,7 @@ void fileClose(Resource *r) {
         f = prev->next;
     }
     if (f == 0) {
-        func_80029DD8("closeresource\n");
+        errorPrint("closeresource\n");
         return;
     }
     n = file->count;
@@ -1136,9 +1136,9 @@ void shapesRelocate(ShapeFile *shapes) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80042AE0);
+INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", programPlace);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80042AE8);
+INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", programRestart);
 
 /* Use another stack. */
 void stackSet(void *sp) {
@@ -1154,7 +1154,7 @@ void instructionCacheFill(void) {
 void printfStub(void) {
 }
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80043B30);
+INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", particleTask);
 
-INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", func_80043F0C);
+INCLUDE_ASM("asm/nonmatchings/game/unk_80040928", tasksRun);
 

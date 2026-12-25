@@ -411,12 +411,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    func_80026404(&m0, &v);
+    TransMatrix(&m0, &v);
     RotMatrix(rot, &m1);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    func_80026404(&m2, &v);
+    TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
     CompMatrix(D_8007ED6C, &out, &out);

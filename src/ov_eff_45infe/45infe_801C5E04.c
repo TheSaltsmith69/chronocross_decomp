@@ -113,7 +113,7 @@ void programStart(void) {
     D_801C6A2C.vx >>= 12;
     D_801C6A2C.vy >>= 12;
     D_801C6A2C.vz >>= 12;
-    func_80029C68(D_801C69B4);
+    toolsAddCommands(D_801C69B4);
     effectScriptStart();
 }
 
@@ -143,7 +143,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C69B4);
+    toolsRemoveCommands(D_801C69B4);
 }
 
 /* Moves a vertex while the model is skinned. */

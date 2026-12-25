@@ -538,7 +538,7 @@ void particleCrushTarget(Ob *o) {
 }
 
 void particleCopyColor(u8 *arg0) {
-    func_80043B30((Particle *)arg0);
+    particleTask((Particle *)arg0);
     *(u16 *)(arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x68);
     *(u16 *)(arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x6A);
     *(u16 *)(arg0 + 0x6C) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x6C);
@@ -549,7 +549,7 @@ void programStart(void) {
     Op2 *o;
     u32 f;
 
-    func_80029C68(D_801C7D68);
+    toolsAddCommands(D_801C7D68);
     effectScriptStart();
     groundPaintByName(0x69727573, 0, 0);
     groundPaintByName(0x32727573, 0, 0);
@@ -776,7 +776,7 @@ void programEnd(void) {
     BattleChar *ac;
     Actor *k;
 
-    func_80029C94(D_801C7D68);
+    toolsRemoveCommands(D_801C7D68);
     D_801C7DE0->h12 &= 0xFFFE;
     taskEndAllOf(particleCopyColor);
     charPlace(&a, 3, 0);

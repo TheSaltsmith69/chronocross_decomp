@@ -269,7 +269,7 @@ void programStart(void) {
     workClear();
     holesClear();
     D_801C888C = 0;
-    func_80029C68(D_801C7F78);
+    toolsAddCommands(D_801C7F78);
     effectScriptStart();
 }
 
@@ -306,7 +306,7 @@ void programEnd(void) {
     D_801C8010 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    func_80029C94(D_801C7F78);
+    toolsRemoveCommands(D_801C7F78);
 }
 
 void colorCopy(s32 arg0, u8 *arg1, u8 *arg2) {

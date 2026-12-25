@@ -683,7 +683,7 @@ void colorDarken(s32, u8 *, u8 *, u8 *);
 void actorPlainOn(void);
 void actorPlainOff(void);
 s32 buttonForAction(s32, s32 action); /* the button for it */
-void func_80029D70(s32);
+void toolsNotify(s32);
 void taskMemoryMake(s32, s32);
 void taskMemoryFree(void);
 void genStop(Resource *);
@@ -705,9 +705,9 @@ void settingsReset(void);        /* back to a new game's settings */
 void controllerSetVibration(s32 on); /* set D_8006B43D */
 s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
 void filesCancel(void);
-s32 func_80018D44(s32 port);     /* _card_info */
-s32 func_80018D54(s32 port);     /* _card_load */
-s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
+s32 _card_info(s32 port);
+s32 _card_load(s32 port);
+s32 biosFontGet(s32 sjis);     /* find a letter in the BIOS font, or -1 */
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 s32 formatText(char *dst, const char *fmt, ...);      /* sprintf */
@@ -777,14 +777,14 @@ void areaBitsClear(void);
 s32 songChangeStep(s32);
 s32 songChangeVolume(s32 song, s32, s32, s32 volume);
 void lightOff(s32);
-s32 func_80028614(s32);          /* PCclose */
-void func_80029CEC(void *, s32, s16);
+s32 PCclose(s32);
+void toolsFileLoaded(void *, s32, s16);
 u8 timelineIsRunning(s32 name);
 void dbgSetNarrow(u8);
 void cameraScriptEndByName(s32);
 void cameraSetLens(s32);
 void SetSprt16(void *p);         /* start a SPRT_16 */
-s32 func_80026C64(s32 sxy0, s32 sxy1, s32 sxy2);   /* NormalClip */
+s32 NormalClip(s32 sxy0, s32 sxy1, s32 sxy2);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void timLoad(s32 *tim);
@@ -794,7 +794,7 @@ void effectsReset(void);
 void memSetKind(s32);
 void *memMoveUp(void *, s32);
 s32 memLargest(void);            /* free memory */
-void func_8003F63C(void);
+void softReset(void);
 void instructionCacheClear(void);
 void discSetMode(s32 mode);      /* CdlSetmode */
 s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how);
@@ -1040,7 +1040,7 @@ extern volatile s32 D_8008E3DC;   /* D_8008E3A8.part */
 extern volatile s32 D_800E1E5C;   /* 1: filmVblank does not start the disc again */
 extern s32 D_800E1E60[];          /* filmVblank in the list of what every vertical blank calls */
 extern MovieDecoder D_800E65F8;
-extern void *D_800E6640;          /* the table for func_800A4154 */
+extern void *D_800E6640;          /* the table for DecDCTvlc */
 extern s32 D_800E6644;            /* 1: the picture has 24 bits for each dot */
 extern s32 D_800E6648, D_800E664C;   /* size of the picture */
 extern s32 D_800E6650;            /* the directory that was open before */
@@ -1631,8 +1631,8 @@ Particle *particleMakeAll(ParticleGen *);    /* make a particle */
 s32 songNeedsPieces(s32 song);
 void battleSongLoad(s32);
 s32 songChange(s32 song, s32, s32);
-void func_80029C10(DVECTOR);
-void func_80029C3C(RECT *);
+void toolsSetPoint(DVECTOR);
+void toolsSetArea(RECT *);
 void genSetMatrix(Resource *, MATRIX *);
 void songKeep();                 /* remember where the song is, */
 void soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume);
@@ -1815,10 +1815,10 @@ s32 elementsTakeRange(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s
 void listEmptyLast(s16 *list);
 void fieldActorDraw(Actor *, u32 *ot);
 void fieldModelDraw(Actor *, u32 *ot);
-void func_800DF768(Actor *, void *data, s32 count, u32 *ot);
-void func_800DFA74(Actor *, void *data, s32 count, u32 *ot);
-void func_800DFDA8(Actor *, void *data, s32 count, u32 *ot);
-void func_800E0148(Actor *, void *data, s32 count, u32 *ot);
+void fieldModelDrawFT3(Actor *, void *data, s32 count, u32 *ot);
+void fieldModelDrawFT3Far(Actor *, void *data, s32 count, u32 *ot);
+void fieldModelDrawFT4(Actor *, void *data, s32 count, u32 *ot);
+void fieldModelDrawFT4Far(Actor *, void *data, s32 count, u32 *ot);
 void fieldResetCheck(void);
 void lineListDown(void);
 void lineListUp(void);

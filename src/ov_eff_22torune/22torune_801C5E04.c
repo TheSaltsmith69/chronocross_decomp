@@ -166,7 +166,7 @@ void command100(Tk *p) {
             t[2] = m->pos.vz << 4;
         }
     }
-    func_80043B30((Particle *)p);
+    particleTask((Particle *)p);
 }
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
@@ -448,7 +448,7 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C72C0);
+    toolsAddCommands(D_801C72C0);
     effectScriptStart();
 }
 
@@ -457,7 +457,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C72C0);
+    toolsRemoveCommands(D_801C72C0);
 }
 
 /* Target n - 13 (as charPlace counts them), or the first one. Never used. */

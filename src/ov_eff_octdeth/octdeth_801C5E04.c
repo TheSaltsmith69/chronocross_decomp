@@ -1397,7 +1397,7 @@ void command182(EffectMsg *arg0)
 }
 
 void programStart(void) {
-    func_80029C68(D_801CB598);
+    toolsAddCommands(D_801CB598);
     effectScriptStart();
 }
 
@@ -1486,5 +1486,5 @@ void programEnd(void) {
     D_801CB738 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    func_80029C94(D_801CB598);
+    toolsRemoveCommands(D_801CB598);
 }

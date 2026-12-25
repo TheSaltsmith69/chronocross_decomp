@@ -53,7 +53,7 @@ extern u8 D_801C6A68;
 extern s32 D_801C6A6C;
 extern s32 D_801C6A70;
 s32 VSync(s32);
-void *func_80029B50(s32);
+void *toolsAlloc(s32);
 s32 timelineIsRunning(s32);
 void flashMask0(s32, s32, s32, s32, s32);
 void cameraScriptStartRes(Ob *);
@@ -204,7 +204,7 @@ void groundFileShrink(Nh *a) {
             if (D_8006B3F4 != 0 && (k2 = l->u.a.k) == 4) {
                 o = resourceData((Resource *)l);
                 len = hsz_h62A8(o) + 0xC;
-                q = func_80029B50(len);
+                q = toolsAlloc(len);
                 memcpy(q, p, len);
                 resourceAdd((Resource *)q, (Resource *)a);
             }
@@ -275,7 +275,7 @@ void programStart(void) {
     u8 b;
     s32 unused[2];
 
-    func_80029C68(D_801C69C8);
+    toolsAddCommands(D_801C69C8);
     effectScriptStart();
     semaphoreUp();
     D_8006B43E = 0;
@@ -320,7 +320,7 @@ void programEnd(void) {
     Actor *k;
     s32 i;
 
-    func_80029C94(D_801C69C8);
+    toolsRemoveCommands(D_801C69C8);
     DrawSync(0);
     VSync(2);
     memFree(D_801C6A40);

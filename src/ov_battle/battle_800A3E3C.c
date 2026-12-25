@@ -1205,9 +1205,9 @@ void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A8798);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", fighterDrawLitGT3);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A8D98);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", fighterDrawLitGT4);
 
 /* Take a number out of the list and end its task. */
 void numberRemove(ShownValue *n) {
@@ -1391,7 +1391,7 @@ void digitSecondPart(Particle *a) {
             taskDraw(p);
         }
     }
-    func_80043B30(a);
+    particleTask(a);
 }
 
 /* Particle: wait, then the first part of a digit; at its end the second one ("dam1") takes over. */
@@ -1423,7 +1423,7 @@ void digitFirstPart(Particle *a) {
             taskDraw(p);
         }
     }
-    func_80043B30(a);
+    particleTask(a);
 }
 
 /* The decoration of the background off: all generators "bti0" stop (command EFC_BG_DECORE_OFF). */

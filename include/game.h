@@ -136,8 +136,8 @@ extern CVECTOR D_8007EDEC;       /* color of the flash behind, ... */
 extern CVECTOR D_8007EDF0;       /* ... in front */
 extern s16 D_8007EE80;           /* the first of the four files of the effect */
 void lightOff(s32 light);        /* turn it off */
-void *func_80029B50(s32 size);
-s32 func_80029D44(s32 type, s32); /* a new name */
+void *toolsAlloc(s32 size);
+s32 toolsNewName(s32 type, s32); /* a new name */
 void timelineRunLast(void);      /* run the script that was started last */
 Resource *effectGenCopyFor(Resource *, s32 caster, s32 target); /* start a generator for them */
 s32 curveTime(s32 t, s32 curve);              /* 0 to 0x1000, not at the same speed all the time */
@@ -213,7 +213,7 @@ void resourceUse(Resource *);    /* it is loaded: give it to the part of the pro
 Resource *resourceWrap(u32 type, u32 name, void *data);    /* make a resource */
 void resourceUnwrap(Resource *); /* free it */
 
-extern void *func_80042AE0;      /* where programs 1 to 7 are loaded: a word in the code */
+extern void *programPlace;      /* where programs 1 to 7 are loaded: a word in the code */
 extern s32 D_80042AE4;
 extern u8 D_8006401C;            /* 0xFF: battles go on with the song of the field */
 extern s32 D_80064004;
@@ -245,10 +245,10 @@ void programsAddBattle(void);
 void programAdd(char *name, void *run, u32 number);
 void memcardStart(void);
 void memcardKeepPad(void);
-s32 func_80028614(s32 fd);       /* PCclose */
-void func_80029C3C(RECT *);
-void func_80029D9C(void);        /* stop with an error */
-void func_80029DD8(char *fmt, ...);          /* print an error, stop */
+s32 PCclose(s32 fd);
+void toolsSetArea(RECT *);
+void errorStop(void);        /* stop with an error */
+void errorPrint(char *fmt, ...);          /* print an error, stop */
 void controllersInit(void);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);

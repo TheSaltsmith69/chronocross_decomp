@@ -98,7 +98,7 @@ lib/libcard/a80,lib,80018DC4,1,0,16,0
 lib/libcard/a92,lib,80018DD4,1,0,16,0
 lib/libcard/a93,lib,80018DE4,1,0,16,0
 lib/libcard/card,lib,80018DF4,1,1,64,64
-lib/libcard/patch,lib,80018E34,6,0,544,0
+lib/libcard/patch,lib,80018E34,7,0,544,0
 lib/libcard/init,lib,80019054,3,3,256,256
 lib/libcard/end,lib,80019154,1,0,128,0
 game/unk_800191D4,game,800191D4,18,18,5340,5340
@@ -205,7 +205,7 @@ lib/libspu/spu,lib,80028934,14,14,2880,2880
 lib/libspu/s_dcb,lib,80029474,1,1,48,48
 lib/libspu/s_sr,lib,800294A4,1,1,208,208
 lib/libspu/s_m_util,lib,80029574,2,2,272,272
-lib/unk_80029AA4,lib,80029684,23,19,6068,5120
+lib/unk_80029AA4,lib,80029684,31,19,6068,5120
 lib/libsn/creat,lib,8002AE38,2,1,224,192
 lib/libsn/snwrite,lib,8002AF18,1,0,24,0
 lib/libgte/mtx_00a,lib,8002AF30,1,0,320,0

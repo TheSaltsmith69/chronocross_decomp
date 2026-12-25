@@ -20,4 +20,4 @@ INCLUDE_ASM("asm/nonmatchings/lib/libgte/smp_00", OuterProduct12);
 
 INCLUDE_ASM("asm/nonmatchings/lib/libgte/smp_00", OuterProduct0);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgte/smp_00", func_80026B88);
+INCLUDE_ASM("asm/nonmatchings/lib/libgte/smp_00", Lzc);

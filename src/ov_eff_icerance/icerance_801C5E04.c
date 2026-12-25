@@ -45,7 +45,7 @@ void particleFlyBack(Particle *m) {
 void programStart(void) {
     u32 fp;
     u16 *r;
-    func_80029C68(D_801C5FD8);
+    toolsAddCommands(D_801C5FD8);
     effectScriptStart();
     fp = (u32)particleFlyBack;
     r = particleFindCommand(((ParticleGen *)resourceData(resourceFind(0xA, 0x31)))->script, 0x48);
@@ -59,5 +59,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C5FD8);
+    toolsRemoveCommands(D_801C5FD8);
 }

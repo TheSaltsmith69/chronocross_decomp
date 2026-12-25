@@ -87,14 +87,14 @@ void particleAimAtCaster(Particle *a0) {
         a0->h5E = -ratan2(v.vz, v.vx);
         a0->h54 = d;
     }
-    func_80043B30(a0);
+    particleTask(a0);
 }
 
 void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    func_80029C68(D_801C6334);
+    toolsAddCommands(D_801C6334);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -202,6 +202,6 @@ void screenNegativeTask(s16 *a0) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6334);
+    toolsRemoveCommands(D_801C6334);
     trailsFree();
 }

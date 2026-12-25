@@ -120,7 +120,7 @@ void programStart(void) {
         fileDropAfterDraw(D_801C68C4);
         fileMakeAll(D_801C68C4);
     }
-    func_80029C68(D_801C68D0);
+    toolsAddCommands(D_801C68D0);
     effectScriptStart();
 }
 
@@ -245,7 +245,7 @@ void suckInTask(Wk *wk) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C68D0);
+    toolsRemoveCommands(D_801C68D0);
     if (D_801C68C4 != 0) {
         fileClose(D_801C68C4);
         memFree(D_801C68C4);

@@ -368,7 +368,7 @@ extern u16 D_8006EBBE;           /* place in the world */
 extern char D_800719B0[][16];    /* names of the characters */
 extern u8 *D_800723E0;           /* small font */
 s32 buttonForAction(s32, s32 action);
-void func_80029D70(s32, s32, void *);
+void toolsNotify(s32, s32, void *);
 u8 timelineIsRunning(s32);
 void flashMask1(s32, s32, s32, s32, s32);
 void flashMask0(s32, s32, s32, s32, s32);
@@ -408,8 +408,8 @@ extern s32 D_800A32F0;           /* how dark a shadow is */
 extern s32 D_800A32F4;           /* name of the camera script that was started last */
 extern CVECTOR D_800A32FC;       /* background color of the light, kept; cd: it is */
 s32 ratan2(s32 y, s32 x);
-void func_80029D9C(void);                    /* stop with an error */
-void func_80029DD8(char *fmt, ...);          /* print an error, stop */
+void errorStop(void);                    /* stop with an error */
+void errorPrint(char *fmt, ...);          /* print an error, stop */
 void timelineStartNow(void *data, s32 name); /* start a generator */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
@@ -468,7 +468,7 @@ extern s32 D_800A32E0;
 extern u8 D_803507C0;            /* outside a console's 2 MB: only a development machine has memory there */
 void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
 void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
-void func_80029CEC(Resource *, s32, s32 file);
+void toolsFileLoaded(Resource *, s32, s32 file);
 char *fileNameOnPc(s32 file);                /* its name on the PC */
 void resourceSetName(Resource *, u32 name);  /* give it another name */
 s16 *boneListParents(Actor *, s16 bone, s16 *n); /* the bones from the root to this one */
@@ -513,10 +513,10 @@ extern FileLoad D_800D9B58[];
 extern s32 D_800D9BD8;           /* file of the attack */
 extern BattleCharFunc D_800D9C74;   /* keeps D_8006B1F8 */
 extern u8 D_800DDAA8;
-void func_800B66C4(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
-void func_800B6940(Actor *, void *data, s32 count, u32 *ot);
-void func_800B6BE4(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
-void func_800B6EDC(Actor *, void *data, s32 count, u32 *ot);
+void fighterDrawFT3(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
+void fighterDrawFT3Far(Actor *, void *data, s32 count, u32 *ot);
+void fighterDrawFT4(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
+void fighterDrawFT4Far(Actor *, void *data, s32 count, u32 *ot);
 
 extern u8 D_800D8C55, D_800D8C56, D_800D8C57, D_800D8C58;   /* steps of an order */
 extern u8 D_800D9048;

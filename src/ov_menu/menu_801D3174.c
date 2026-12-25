@@ -59,8 +59,8 @@ void menuMain(s32 mode) {
     D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
     D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
     D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
-    func_80026784(0x140, 0xF0);
-    func_800267A4(0x200);
+    SetGeomOffset(0x140, 0xF0);
+    SetGeomScreen(0x200);
     D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
     D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
     D_8007EE88[0].draw.r0 = 0x48;
@@ -912,7 +912,7 @@ s32 menuUploadText(u8 *s, s32 pos) {
                 menuExtraLetter((u8)(n & 7), buf, code - 0x83BF);
                 break;
             default:
-                g = func_800225A4(code);
+                g = biosFontGet(code);
                 menuMakeGlyph((u8)(n & 7), buf, (u16 *)g);
                 break;
             }
@@ -2232,7 +2232,7 @@ void menuDrawModel(s32 x, s32 y, s32 size, Model *model, u32 *ot) {
     sc.vz = sc.vz * size >> 12;
     RotMatrix(&rot, &m);
     ScaleMatrix(&m, &sc);
-    func_80026404(&m, &t);
+    TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     modelSetFlags(model, 2);
@@ -2265,7 +2265,7 @@ void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, M
     sc.vz = sc.vz * size >> 12;
     RotMatrix(&rot, &m);
     ScaleMatrix(&m, &sc);
-    func_80026404(&m, &t);
+    TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     if (anim) {
@@ -3653,7 +3653,7 @@ void statusPageInit(void) {
     D_801F4100.frames = 0;
     D_801F4100.delay = 0;
     actorPlainOn();
-    func_80029D70(1);
+    toolsNotify(1);
     D_801F42F8 = D_8006B1FC;
     memClear(&D_801F42C8, 0x30);
     D_801F42C8.actor = D_801F4298;
@@ -3923,7 +3923,7 @@ s32 statusPage(s32 arg) {
         D_801F3190 = 1;
         D_801F4100.firstPage = 0;
         actorPlainOff();
-        func_80029D70(1);
+        toolsNotify(1);
         menuPictureOff();
         return 1;
     }

@@ -390,12 +390,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    func_80026404(&m0, &v);
+    TransMatrix(&m0, &v);
     RotMatrix(rot, &m1);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    func_80026404(&m2, &v);
+    TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
     CompMatrix(D_8007ED6C, &out, &out);
@@ -559,7 +559,7 @@ void programStart(void) {
     D_801C89F0 = 0;
     D_801C8B98 = 0;
     rippleCenterSet();
-    func_80029C68(D_801C8988);
+    toolsAddCommands(D_801C8988);
     effectScriptStart();
 }
 
@@ -949,7 +949,7 @@ void rippleDrawGrid(s32 a, u32 *ot) {
 
     w = 10;
     h = 7;
-    m.t[2] = func_80026734();
+    m.t[2] = ReadGeomScreen();
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     for (i = 0; i < 32; i++) {

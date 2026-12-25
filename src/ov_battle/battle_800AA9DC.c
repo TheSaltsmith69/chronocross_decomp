@@ -557,7 +557,7 @@ s32 MoveT(Actor *a) {
     stopOvalMove(a, name);
     c = lookupTarget(id);
     if (!c) {
-        func_80029D9C();
+        errorStop();
     }
     other = c->actor;
     dirAndDistToTouch(a, other, &v, &dist, 0xF);
@@ -590,7 +590,7 @@ s32 MoveS(Actor *a) {
     stopOvalMove(a, name);
     c = lookupTarget(id);
     if (!c) {
-        func_80029D9C();
+        errorStop();
     }
     other = c->actor;
     dirAndDistToTouch(a, other, &v, &dist, 0xF);
@@ -732,7 +732,7 @@ s32 kz_OvalMoveS(Actor *a) {
     stopRotation(a, "OvalMoveS");
     getCasterOrTarget(o, arg);
     if (o == 0) {
-        func_80029DD8(NOT_FOUND, "kz_OvalMoveS()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_OvalMoveS()", D_800A0F00[arg[1]]);
     }
     other = o->actor;
     switch (arg[3]) {
@@ -777,7 +777,7 @@ s32 kz_GetStandPos(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetStandPos()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_GetStandPos()", D_800A0F00[2]);
     }
     d[0] = c->pos.vx;
     d[1] = c->pos.vz;
@@ -796,7 +796,7 @@ s32 kz_GetPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[4]);
@@ -841,7 +841,7 @@ s32 kz_GetApproachPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetApproachPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetApproachPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
@@ -863,7 +863,7 @@ s32 kz_GetApproachPos2(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetApproachPos2()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetApproachPos2()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
@@ -883,7 +883,7 @@ s32 kz_GetELPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetELPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetELPos()", D_800A0F00[arg[1]]);
     }
     r = scriptVar(a, arg[4]);
     actorGetPointPos(c->actor, arg[3], &v);
@@ -905,7 +905,7 @@ s32 kz_GetRaitoPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetRaitoPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetRaitoPos()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[4]);
@@ -945,7 +945,7 @@ s32 kz_GetLenPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetLenPos()", D_800A0F00[arg[2]]);
+        errorPrint(NOT_FOUND, "kz_GetLenPos()", D_800A0F00[arg[2]]);
     }
     other = c->actor;
     angle = scriptVar(a, arg[3]);
@@ -982,7 +982,7 @@ s32 kz_GetKabuShockPos(Actor *a) {
         break;
     }
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_GetKabuShockPos()", D_800A0F00[kind]);
+        errorPrint(NOT_FOUND, "kz_GetKabuShockPos()", D_800A0F00[kind]);
     }
     actorGetPointPos(c->actor, arg[3], &v);
     v.vx <<= 12;
@@ -1476,7 +1476,7 @@ s32 PitchDown(Actor *a) {
         break;
     }
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "PitchDown()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "PitchDown()", D_800A0F00[arg[1]]);
     }
     {
         Actor *other = c->actor;
@@ -1620,7 +1620,7 @@ s32 Look(Actor *a) {
     stopRotation(a, name);
     c = lookupTarget(id);
     if (!c) {
-        func_80029D9C();
+        errorStop();
     }
     lookStart(a, &c->actor->pos, time);
     return 3;
@@ -1655,7 +1655,7 @@ s32 kz_RetMoveT(Actor *a) {
     if (t == 0) {
         t = 1;
         /* "the frame parameter of RetMoveT is 0." */
-        func_80029DD8("kz_RetMoveT()\n  RetMoveT\202\314Freme\203p\203\211\203\201\201[\203^\202\252\202O\202\360\216w\222\350\202\263\202\352\202\304\202\242\202\334\202\267\201B\n");
+        errorPrint("kz_RetMoveT()\n  RetMoveT\202\314Freme\203p\203\211\203\201\201[\203^\202\252\202O\202\360\216w\222\350\202\263\202\352\202\304\202\242\202\334\202\267\201B\n");
     }
     name = "RetMoveT";
     stopMove(a, name);
@@ -1663,7 +1663,7 @@ s32 kz_RetMoveT(Actor *a) {
     stopOvalMove(a, name);
     c = findBattleChar(a);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_RetMoveT()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_RetMoveT()", D_800A0F00[2]);
     }
     s = c->pos;
     v.vx = s.vx << 12;
@@ -1709,7 +1709,7 @@ s32 kz_FaceLockOn(Actor *a) {
         break;
     }
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_FaceLockOn()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_FaceLockOn()", D_800A0F00[arg[1]]);
     }
     actorGetPointPos(c->actor, (s16)bone, &a->look);
     p = 0;
@@ -1752,7 +1752,7 @@ s32 Kz_GeAttackData(Actor *a) {
     s16 *kind, *hand;
 
     if (p == 0) {
-        func_80029DD8(IS_NULL, "Kz_GeAttackData()", "GET_ACTION");
+        errorPrint(IS_NULL, "Kz_GeAttackData()", "GET_ACTION");
         return 3;
     }
     kind = scriptVar(a, arg[1]);
@@ -1774,7 +1774,7 @@ s32 Kz_GetHokanFrame(Actor *a) {
 
     n = q;
     if (n == 0) {
-        func_80029DD8(IS_NULL, "Kz_GetHokanFrame()", "GET_ACTION");
+        errorPrint(IS_NULL, "Kz_GetHokanFrame()", "GET_ACTION");
         return 2;
     }
     e = &h[4 + (((D_800A32CC ^ 1) + (D_800A32D8 + 1) * 2) * 8 + q->which * 2 + D_800A32CC) * 2];
@@ -1795,7 +1795,7 @@ s32 kz_GetCommon(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetCommon()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetCommon()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h12;
     return 3;
@@ -1806,7 +1806,7 @@ s32 kz_GetHitType(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetHitType()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetHitType()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h10;
     return 3;
@@ -1817,7 +1817,7 @@ s32 kz_GetDeath(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetDeath()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetDeath()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((Dead *)&c->w14)->dead;
     return 3;
@@ -1828,7 +1828,7 @@ s32 kz_GetStatusL(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetStatusL()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetStatusL()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[0];
     return 3;
@@ -1839,7 +1839,7 @@ s32 kz_GetStatusH(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetStatusH()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetStatusH()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[1];
     return 3;
@@ -1850,7 +1850,7 @@ s32 kz_GetBtStatus0(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetBtStatus0()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus0()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h20;
     return 3;
@@ -1861,7 +1861,7 @@ s32 kz_GetBtStatus1(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetBtStatus1()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus1()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h22;
     return 3;
@@ -1872,7 +1872,7 @@ s32 kz_GetBtStatus2(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetBtStatus2()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus2()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h24;
     return 3;
@@ -1883,7 +1883,7 @@ s32 kz_GetBtStatus3(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetBtStatus3()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus3()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h26;
     return 3;
@@ -1895,7 +1895,7 @@ s32 kz_GetAttrib(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetAttrib()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetAttrib()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->b1B;
     return 3;
@@ -1907,7 +1907,7 @@ s32 kz_GetMonBit(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetMonBit()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetMonBit()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h18 >> 15;
     return 3;
@@ -1918,7 +1918,7 @@ s32 kz_GetOption(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetOption()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetOption()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h28;
     return 3;
@@ -1929,7 +1929,7 @@ s32 kz_Erase(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_Erase()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_Erase()", D_800A0F00[2]);
     }
     c->w14 &= ~2;
     return 2;
@@ -1953,7 +1953,7 @@ s32 kz_GetModelNum(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (!c) {
-        func_80029DD8("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", D_800A0F00[2], a);
+        errorPrint("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", D_800A0F00[2], a);
     }
     *scriptVar(a, arg[1]) = c->h18 & 0x7FFF;
     return 2;
@@ -1964,7 +1964,7 @@ s32 kz_GetPnum(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetPnum()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_GetPnum()", D_800A0F00[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 4) & 7;
     return 2;
@@ -1994,7 +1994,7 @@ s32 kz_GetNumberTarget(Actor *a) {
     *count = n;
     *index = me;
     if (me == -1) {
-        func_80029DD8(NOT_FOUND, "kz_GetNumberTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_GetNumberTarget()", D_800A0F00[1]);
     }
     return 3;
 }
@@ -2005,7 +2005,7 @@ s32 kz_CheckEquipGrandorion(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_CheckEquipGrandorion()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipGrandorion()", D_800A0F00[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 13) & 1;
     return 2;
@@ -2017,7 +2017,7 @@ s32 kz_CheckEquipBraveShield(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveShield()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipBraveShield()", D_800A0F00[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 14) & 1;
     return 2;
@@ -2029,7 +2029,7 @@ s32 kz_CheckEquipBraveGoods(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveGoods()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipBraveGoods()", D_800A0F00[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 15) & 1;
     return 2;
@@ -2040,7 +2040,7 @@ s32 kz_GetBeta(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_GetBeta()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBeta()", D_800A0F00[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h2A;
     return 3;
@@ -2214,7 +2214,7 @@ s32 kz_CallDamage(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, 1);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_CallDamage()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamage()", D_800A0F00[1]);
     }
     numberShowTarget(c);
     return 1;
@@ -2228,7 +2228,7 @@ s32 kz_CallDamageTarget(void) {
 
     c = lookupTarget(arg[1]);
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_CallDamageTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamageTarget()", D_800A0F00[1]);
     }
     numberShowTarget(c);
     return 2;
@@ -2239,7 +2239,7 @@ s32 kz_ChgEye(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_ChgEye()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_ChgEye()", D_800A0F00[2]);
     }
     if ((c->w14 >> 12) & 1) {
         actorSetEyes(a, a->args[1]);
@@ -2252,7 +2252,7 @@ s32 kz_BlinkOn(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
     }
     if ((c->w14 >> 12) & 1) {
         actorSetFlags(a, ACTOR_BLINKS);
@@ -2652,7 +2652,7 @@ s32 kz_SoftFadeRGB(Actor *a) {
         actorSetDraw(a, actorDrawFading);
         o = findBattleChar(a);
         if (!o) {
-            func_80029DD8(NOT_FOUND, "kz_SoftFadeRGB()", D_800A0F00[arg[2]]);
+            errorPrint(NOT_FOUND, "kz_SoftFadeRGB()", D_800A0F00[arg[2]]);
         }
         v = 0x3D40;
         if (!((o->w14 >> 10) & 1)) {
@@ -2697,7 +2697,7 @@ s32 kz_LightPosEL(Actor *a) {
         c = findTarget(a);
     }
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_LightPosEL()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_LightPosEL()", D_800A0F00[arg[1]]);
     }
     {
         u16 k = arg[2];
@@ -2735,7 +2735,7 @@ void Kz_procLight(LightTask *t) {
             actorTaskEnd(t);
             D_800A32D0[t->light]--;
             if (D_800A32D0[t->light] < 0) {
-                func_80029DD8(NO_NEW_LIGHT);
+                errorPrint(NO_NEW_LIGHT);
             }
             i = 0;
             while ((p = lookupCaster(i)) != 0) {
@@ -2752,7 +2752,7 @@ void Kz_procLight(LightTask *t) {
         ((void (*)())actorTaskEnd)(); /* t is still in the right register */
         D_800A32D0[t->light]--;
         if (D_800A32D0[t->light] < 0) {
-            func_80029DD8(NO_NEW_LIGHT);
+            errorPrint(NO_NEW_LIGHT);
         }
     }
 }
@@ -2874,7 +2874,7 @@ s32 kz_DisElemMotion(Actor *a) {
     s32 i = a->args[1];
 
     if (i >= a->nbones) {
-        func_80029DD8(NO_BONE, "kz_DisElemMotion()");
+        errorPrint(NO_BONE, "kz_DisElemMotion()");
     }
     a->bones[i].info->flags.b.own = 1;
     return 2;
@@ -2885,7 +2885,7 @@ s32 kz_EnaElemMotion(Actor *a) {
     s32 i = a->args[1];
 
     if (i >= a->nbones) {
-        func_80029DD8(NO_BONE, "kz_EnaElemMotion()");
+        errorPrint(NO_BONE, "kz_EnaElemMotion()");
     }
     a->bones[i].info->flags.b.own = 0;
     return 2;
@@ -3097,7 +3097,7 @@ s32 scriptTakeCaster(Actor *a) {
     BattleChar *c = lookupCaster(a->args[1]);
 
     if (c == 0) {
-        func_80029DD8(NO_CASTER);
+        errorPrint(NO_CASTER);
     }
     c->actor->w10C = a;
     return 2;
@@ -3108,7 +3108,7 @@ s32 scriptTakeTarget(Actor *a) {
     BattleChar *c = lookupTarget(a->args[1]);
 
     if (c == 0) {
-        func_80029DD8(NO_TARGET);
+        errorPrint(NO_TARGET);
     }
     c->actor->w10C = a;
     return 2;
@@ -3146,7 +3146,7 @@ s32 scriptGetCasterVar(Actor *a) {
     s32 d, s;
 
     if (c == 0) {
-        func_80029DD8(NO_CASTER2);
+        errorPrint(NO_CASTER2);
     }
     d = arg[3];
     s = arg[2];
@@ -3161,7 +3161,7 @@ s32 scriptGetTargetVar(Actor *a) {
     s32 d, s;
 
     if (c == 0) {
-        func_80029DD8(NO_TARGET2);
+        errorPrint(NO_TARGET2);
     }
     d = arg[3];
     s = arg[2];
@@ -3176,7 +3176,7 @@ s32 scriptSetCasterVar(Actor *a) {
     s32 d, s;
 
     if (c == 0) {
-        func_80029DD8(NO_CASTER2);
+        errorPrint(NO_CASTER2);
     }
     d = arg[2];
     s = arg[3];
@@ -3191,7 +3191,7 @@ s32 scriptSetTargetVar(Actor *a) {
     s32 d, s;
 
     if (c == 0) {
-        func_80029DD8(NO_TARGET2);
+        errorPrint(NO_TARGET2);
     }
     d = arg[2];
     s = arg[3];
@@ -3210,11 +3210,11 @@ s32 kz_CallDamTarget(Actor *a) {
     }
     caster = findCaster(a);
     if (!caster) {
-        func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[0]);
+        errorPrint(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[0]);
     }
     c = lookupTarget(a->args[1]);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[1]);
     }
     if (a != c->actor) {
         scriptStart(c->actor, caster->hC, 7);
@@ -3234,7 +3234,7 @@ s32 kz_CallDamTargetAll(Actor *a) {
     }
     caster = findCaster(a);
     if (!caster) {
-        func_80029DD8(NOT_FOUND, "kz_CallDamTargetAll()", D_800A0F00[0]);
+        errorPrint(NOT_FOUND, "kz_CallDamTargetAll()", D_800A0F00[0]);
     }
     for (i = 0; (c = lookupTarget(i)) != 0; i++) {
         if (a != c->actor) {
@@ -3321,7 +3321,7 @@ s32 kz_LinkEid(Actor *a) {
     }
     getCasterOrTarget(c, arg);
     if (c == 0) {
-        func_80029DD8(NOT_FOUND, "kz_LinkEid()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_LinkEid()", D_800A0F00[arg[1]]);
     }
     other = c->actor;
     actorGetPointPos(other, arg[4], &v);
@@ -3371,7 +3371,7 @@ s32 kz_TimRectTo(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        func_80029DD8(NOT_FOUND, "kz_TimRectTo()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_TimRectTo()", D_800A0F00[arg[1]]);
     }
     actorGetTexturePos(c->actor, &r[0], &r[1]);
     D_800D9B30.vx = ((u8 *)arg)[6] + r[0];

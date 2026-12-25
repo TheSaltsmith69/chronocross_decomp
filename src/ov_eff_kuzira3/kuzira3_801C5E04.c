@@ -98,7 +98,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C6694);
+    toolsAddCommands(D_801C6694);
     effectScriptStart();
 }
 
@@ -202,5 +202,5 @@ void whirlTask(Ob *t) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6694);
+    toolsRemoveCommands(D_801C6694);
 }

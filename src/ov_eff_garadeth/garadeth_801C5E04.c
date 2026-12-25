@@ -169,7 +169,7 @@ void programStart(void) {
     r.y++;
     LoadImage(&r, D_801C77F8);
     DrawSync(0);
-    func_80029C68(D_801C7774);
+    toolsAddCommands(D_801C7774);
     effectScriptStart();
 }
 
@@ -223,7 +223,7 @@ void programEnd(void) {
     D_801C77EC = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    func_80029C94(D_801C7774);
+    toolsRemoveCommands(D_801C7774);
 }
 
 /* Vertex colour for the effect: full brightness unless effect 0x180 hides vertices above the

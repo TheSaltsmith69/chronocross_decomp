@@ -127,7 +127,7 @@ ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end
     s32 j;
 
     if (end < o + 1) {
-        func_80029DD8(D_8008E4A0);
+        errorPrint(D_8008E4A0);
     }
     INIT_MODEL(o, f, i);
     return o + 1;
@@ -435,12 +435,12 @@ void modelCalcVertNormals(Model *m) {
     s32 k;
 
     if (faces == NULL) {
-        func_80029DD8((char *)D_8008E61C);
+        errorPrint((char *)D_8008E61C);
         return;
     }
     normals = m->normals;
     if (normals == NULL) {
-        func_80029DD8((char *)D_8008E640);
+        errorPrint((char *)D_8008E640);
         return;
     }
     k = m->nverts;
@@ -581,7 +581,7 @@ void modelMakeVertNormals(Model *m, s32 top) {
     if (m->normals == NULL) {
         m->normals = memAlloc(m->nverts * sizeof(SVECTOR), top, 4);
         if (m->normals == NULL) {
-            func_80029DD8("Kz_modelGetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the corners' normals" */
+            errorPrint("Kz_modelGetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the corners' normals" */
         } else {
             modelCalcVertNormals(m);
         }
@@ -592,7 +592,7 @@ void modelMakeVertNormals(Model *m, s32 top) {
 SVECTOR *modelMakeVertNormalsAt(Model *m, SVECTOR *mem, SVECTOR *end) {
     if (m->normals == NULL) {
         if (end < mem + m->nverts) {
-            func_80029DD8("Kz_modelSetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n", mem, end);    /* "they don't fit" */
+            errorPrint("Kz_modelSetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n", mem, end);    /* "they don't fit" */
         } else {
             m->normals = mem;
             modelCalcVertNormals(m);
@@ -616,7 +616,7 @@ void Kz_modelCalcNormalPolygon(Model *m) {
     s32 n;
 
     if (m->faceNormals == NULL) {
-        func_80029DD8("Kz_modelCalcNormalPolygon()\n  \226\100\220\374\203\146\201\133\203\136\227\314\210\346\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\n");    /* "there is no memory for the normals" */
+        errorPrint("Kz_modelCalcNormalPolygon()\n  \226\100\220\374\203\146\201\133\203\136\227\314\210\346\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\n");    /* "there is no memory for the normals" */
         return;
     }
     out = m->faceNormals;
@@ -711,7 +711,7 @@ void Kz_modelGetNormalPolygon(Model *m, s32 top) {
     if (m->faceNormals == NULL) {
         m->faceNormals = memAlloc(m->nfaces * sizeof(SVECTOR), top, 4);
         if (m->faceNormals == NULL) {
-            func_80029DD8("Kz_modelGetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the polygons' normals" */
+            errorPrint("Kz_modelGetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the polygons' normals" */
         } else {
             Kz_modelCalcNormalPolygon(m);
         }
@@ -722,7 +722,7 @@ void Kz_modelGetNormalPolygon(Model *m, s32 top) {
 SVECTOR *Kz_modelSetNormalPolygon(Model *m, SVECTOR *mem, SVECTOR *end) {
     if (m->faceNormals == NULL) {
         if (end < mem + m->nfaces) {
-            func_80029DD8("Kz_modelSetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83" "f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81" "B\n", mem, end);    /* "they don't fit" */
+            errorPrint("Kz_modelSetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83" "f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81" "B\n", mem, end);    /* "they don't fit" */
         } else {
             m->faceNormals = mem;
             Kz_modelCalcNormalPolygon(m);
@@ -736,14 +736,14 @@ void modelDraw(Model *m, u32 *ot) {
     ((ModelObject *)m)->draw(m, ot);
 }
 
-void func_8009107C(Model *, PrimList *, u32 *ot);
-void func_80091590(Model *, PrimList *, u32 *ot);
-void func_80091B40(Model *, PrimList *, u32 *ot);
-void func_800920D4(Model *, PrimList *, u32 *ot);
-void func_800912F4(Model *, PrimList *, u32 *ot);
-void func_8009185C(Model *, PrimList *, u32 *ot);
-void func_80091DF0(Model *, PrimList *, u32 *ot);
-void func_80092404(Model *, PrimList *, u32 *ot);
+void modelDrawNormalF3(Model *, PrimList *, u32 *ot);
+void modelDrawNormalG3(Model *, PrimList *, u32 *ot);
+void modelDrawNormalF4(Model *, PrimList *, u32 *ot);
+void modelDrawNormalG4(Model *, PrimList *, u32 *ot);
+void modelDrawNormalFT3(Model *, PrimList *, u32 *ot);
+void modelDrawNormalGT3(Model *, PrimList *, u32 *ot);
+void modelDrawNormalFT4(Model *, PrimList *, u32 *ot);
+void modelDrawNormalGT4(Model *, PrimList *, u32 *ot);
 /* Those without a texture need a DR_TPAGE as well. */
 void modelDrawNormal(Model *m, u32 *ot) {
     PrimList *e;
@@ -761,65 +761,65 @@ void modelDrawNormal(Model *m, u32 *ot) {
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
             if (D_1F800014 + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_8009107C(m, e, ot);
+                modelDrawNormalF3(m, e, ot);
             }
             break;
         case 0x30:
             if (D_1F800014 + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80091590(m, e, ot);
+                modelDrawNormalG3(m, e, ot);
             }
             break;
         case 0x28:
             if (D_1F800014 + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80091B40(m, e, ot);
+                modelDrawNormalF4(m, e, ot);
             }
             break;
         case 0x38:
             if (D_1F800014 + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_800920D4(m, e, ot);
+                modelDrawNormalG4(m, e, ot);
             }
             break;
         case 0x24:
-            func_800912F4(m, e, ot);
+            modelDrawNormalFT3(m, e, ot);
             break;
         case 0x34:
-            func_8009185C(m, e, ot);
+            modelDrawNormalGT3(m, e, ot);
             break;
         case 0x2c:
-            func_80091DF0(m, e, ot);
+            modelDrawNormalFT4(m, e, ot);
             break;
         case 0x3c:
-            func_80092404(m, e, ot);
+            modelDrawNormalGT4(m, e, ot);
             break;
         }
         e++;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009107C);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalF3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800912F4);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalFT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80091590);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalG3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009185C);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalGT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80091B40);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalF4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80091DF0);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalFT4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_800920D4);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalG4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092404);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawNormalGT4);
 
-void func_80092964(Model *, PrimList *, u32 *ot);
-void func_80093470(Model *, PrimList *, u32 *ot);
-void func_80092E9C(Model *, PrimList *, u32 *ot);
-void func_80093A24(Model *, PrimList *, u32 *ot);
-void func_80092BE4(Model *, PrimList *, u32 *ot);
-void func_80093170(Model *, PrimList *, u32 *ot);
-void func_80093728(Model *, PrimList *, u32 *ot);
-void func_80093DA0(Model *, PrimList *, u32 *ot);
+void modelDrawFogF3(Model *, PrimList *, u32 *ot);
+void modelDrawFogF4(Model *, PrimList *, u32 *ot);
+void modelDrawFogG3(Model *, PrimList *, u32 *ot);
+void modelDrawFogG4(Model *, PrimList *, u32 *ot);
+void modelDrawFogFT3(Model *, PrimList *, u32 *ot);
+void modelDrawFogGT3(Model *, PrimList *, u32 *ot);
+void modelDrawFogFT4(Model *, PrimList *, u32 *ot);
+void modelDrawFogGT4(Model *, PrimList *, u32 *ot);
 /* The same with fog, for modelSetDraw. */
 void modelDrawFog(Model *m, u32 *ot) {
     PrimList *e;
@@ -837,56 +837,56 @@ void modelDrawFog(Model *m, u32 *ot) {
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
             if (D_1F800014 + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80092964(m, e, ot);
+                modelDrawFogF3(m, e, ot);
             }
             break;
         case 0x28:
             if (D_1F800014 + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80093470(m, e, ot);
+                modelDrawFogF4(m, e, ot);
             }
             break;
         case 0x30:
             if (D_1F800014 + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80092E9C(m, e, ot);
+                modelDrawFogG3(m, e, ot);
             }
             break;
         case 0x38:
             if (D_1F800014 + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < D_1F80000C) {
-                func_80093A24(m, e, ot);
+                modelDrawFogG4(m, e, ot);
             }
             break;
         case 0x24:
-            func_80092BE4(m, e, ot);
+            modelDrawFogFT3(m, e, ot);
             break;
         case 0x34:
-            func_80093170(m, e, ot);
+            modelDrawFogGT3(m, e, ot);
             break;
         case 0x2c:
-            func_80093728(m, e, ot);
+            modelDrawFogFT4(m, e, ot);
             break;
         case 0x3c:
-            func_80093DA0(m, e, ot);
+            modelDrawFogGT4(m, e, ot);
             break;
         }
         e++;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092964);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogF3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092BE4);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogFT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80092E9C);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogG3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093170);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogGT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093470);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogF4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093728);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogFT4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093A24);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogG4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80093DA0);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogGT4);
 
 
 /* A part with one texture. The corners are sorted by the bones they move with. */
@@ -2667,8 +2667,8 @@ extern SVECTOR D_800A1218;              /* place of the eye */
 extern s32 D_800A1278;                  /* number of the first face, for its normal */
 extern s16 D_800A1288[];                /* variables that all scripts share */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
-void func_80099004(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
-void func_80099060(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
+void vertsTransform(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
+void vertsMix(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
 void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot);
 void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot);
 s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
@@ -2799,7 +2799,7 @@ void actorTransformVerts(Actor *a, SVECTOR **out) {
             bone >>= 16;
             gte_SetRotMatrix(&bones[bone].world);
             gte_SetTransMatrix(&bones[bone].world);
-            func_80099004(from, to, k, sizeof(SVECTOR));
+            vertsTransform(from, to, k, sizeof(SVECTOR));
             from += k;
             to += k;
         }
@@ -2816,22 +2816,22 @@ void actorTransformVerts(Actor *a, SVECTOR **out) {
             while (k > 16) {
                 gte_SetRotMatrix(&bones[bone2].world);
                 gte_SetTransMatrix(&bones[bone2].world);
-                func_80099004(from, b1, 16, 2 * sizeof(SVECTOR));
+                vertsTransform(from, b1, 16, 2 * sizeof(SVECTOR));
                 gte_SetRotMatrix(&bones[bone].world);
                 gte_SetTransMatrix(&bones[bone].world);
-                func_80099004(from + 1, b0, 16, 2 * sizeof(SVECTOR));
-                func_80099060(b0, b1, part, part2, to, 16);
+                vertsTransform(from + 1, b0, 16, 2 * sizeof(SVECTOR));
+                vertsMix(b0, b1, part, part2, to, 16);
                 from += 32;
                 k -= 16;
                 to += 16;
             }
             gte_SetRotMatrix(&bones[bone2].world);
             gte_SetTransMatrix(&bones[bone2].world);
-            func_80099004(from, b1, k, 2 * sizeof(SVECTOR));
+            vertsTransform(from, b1, k, 2 * sizeof(SVECTOR));
             gte_SetRotMatrix(&bones[bone].world);
             gte_SetTransMatrix(&bones[bone].world);
-            func_80099004(from + 1, b0, k, 2 * sizeof(SVECTOR));
-            func_80099060(b0, b1, part, part2, to, k);
+            vertsTransform(from + 1, b0, k, 2 * sizeof(SVECTOR));
+            vertsMix(b0, b1, part, part2, to, k);
             from += k * 2;
             to += k;
         }
@@ -2839,10 +2839,10 @@ void actorTransformVerts(Actor *a, SVECTOR **out) {
 }
 
 /* Move n corners by the matrix that is in the GTE. */
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099004);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", vertsTransform);
 
 /* Mix two lists of corners. */
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_80099060);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", vertsMix);
 
 /* The file of the weapon for a hand. */
 void actorSetWeapon(Actor *a, void *file, s32 hand) {
@@ -4356,7 +4356,7 @@ void *actorTaskStart(Actor *a, void *func) {
 
     if (t == (ActorTask *)&D_800A32B8) {
         /* "There is no free memory." */
-        func_80029DD8("Kz_porcCreate()\n  \x8B\xF3\x82\xA2\x82\xC4\x82\xE9\x83\x81\x83\x82\x83\x8A\x82\xAA\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");
+        errorPrint("Kz_porcCreate()\n  \x8B\xF3\x82\xA2\x82\xC4\x82\xE9\x83\x81\x83\x82\x83\x8A\x82\xAA\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");
         return NULL;
     }
     listRemove(t);
@@ -4505,10 +4505,10 @@ void actorDrawNormal(Actor *a, u32 *ot) {
         D_800A1228 = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3); \
     }
 
-void func_8009D0EC(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3, ... */
-void func_8009D35C(Actor *, void *data, s32 count, u32 *ot);    /* ... MESH_FARTHEST */
-void func_8009D5F0(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4, ... */
-void func_8009D8DC(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawMeshFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3, ... */
+void actorDrawMeshFT3Far(Actor *, void *data, s32 count, u32 *ot);    /* ... MESH_FARTHEST */
+void actorDrawMeshFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4, ... */
+void actorDrawMeshFT4Far(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMeshes(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
@@ -4535,9 +4535,9 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                         actorDrawFT3(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009D35C(a, data, count, ot);
+                            actorDrawMeshFT3Far(a, data, count, ot);
                         } else {
-                            func_8009D0EC(a, data, count, ot);
+                            actorDrawMeshFT3(a, data, count, ot);
                         }
                     }
                     break;
@@ -4547,9 +4547,9 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                         actorDrawFT4(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009D8DC(a, data, count, ot);
+                            actorDrawMeshFT4Far(a, data, count, ot);
                         } else {
-                            func_8009D5F0(a, data, count, ot);
+                            actorDrawMeshFT4(a, data, count, ot);
                         }
                     }
                     break;
@@ -4559,13 +4559,13 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D0EC);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMeshFT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D35C);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMeshFT3Far);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D5F0);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMeshFT4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D8DC);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMeshFT4Far);
 
 /* The corners on the screen, the box, then all meshes. */
 #define DRAW_ACTOR(a, ot, meshes) \
@@ -4586,10 +4586,10 @@ void actorDrawMirrored(Actor *a, u32 *ot) {
     DRAW_ACTOR(a, ot, actorDrawMeshesMirrored)
 }
 
-void func_8009DF94(Actor *, void *data, s32 count, u32 *ot);
-void func_8009E204(Actor *, void *data, s32 count, u32 *ot);
-void func_8009E498(Actor *, void *data, s32 count, u32 *ot);
-void func_8009E784(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawMirroredFT3(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawMirroredFT3Far(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawMirroredFT4(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawMirroredFT4Far(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 pad;
@@ -4612,18 +4612,18 @@ void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
                 case 0x24:
                     if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009E204(a, data, count, ot);
+                            actorDrawMirroredFT3Far(a, data, count, ot);
                         } else {
-                            func_8009DF94(a, data, count, ot);
+                            actorDrawMirroredFT3(a, data, count, ot);
                         }
                     }
                     break;
                 case 0x2C:
                     if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009E784(a, data, count, ot);
+                            actorDrawMirroredFT4Far(a, data, count, ot);
                         } else {
-                            func_8009E498(a, data, count, ot);
+                            actorDrawMirroredFT4(a, data, count, ot);
                         }
                     }
                     break;
@@ -4633,13 +4633,13 @@ void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009DF94);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMirroredFT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E204);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMirroredFT3Far);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E498);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMirroredFT4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009E784);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMirroredFT4Far);
 
 /* Actor.draw while a character fades: every face twice, with the colors of clut added to the background and those of whiteClut
  * subtracted from it. */
@@ -4647,10 +4647,10 @@ void actorDrawFading(Actor *a, u32 *ot) {
     DRAW_ACTOR(a, ot, actorDrawMeshesFading)
 }
 
-void func_8009EDF8(Actor *, void *data, s32 count, u32 *ot);
-void func_8009F0D0(Actor *, void *data, s32 count, u32 *ot);
-void func_8009F3D0(Actor *, void *data, s32 count, u32 *ot);
-void func_8009F72C(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFadingFT3(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFadingFT3Far(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFadingFT4(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFadingFT4Far(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMeshesFading(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
@@ -4673,18 +4673,18 @@ void actorDrawMeshesFading(Actor *a, u32 *ot) {
                 case 0x24:
                     if (D_1F800014 + count * (sizeof(POLY_FT3) * 2) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009F0D0(a, data, count, ot);
+                            actorDrawFadingFT3Far(a, data, count, ot);
                         } else {
-                            func_8009EDF8(a, data, count, ot);
+                            actorDrawFadingFT3(a, data, count, ot);
                         }
                     }
                     break;
                 case 0x2C:
                     if (D_1F800014 + count * (sizeof(POLY_FT4) * 2) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
-                            func_8009F72C(a, data, count, ot);
+                            actorDrawFadingFT4Far(a, data, count, ot);
                         } else {
-                            func_8009F3D0(a, data, count, ot);
+                            actorDrawFadingFT4(a, data, count, ot);
                         }
                     }
                     break;
@@ -4694,13 +4694,13 @@ void actorDrawMeshesFading(Actor *a, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009EDF8);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawFadingFT3);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F0D0);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawFadingFT3Far);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F3D0);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawFadingFT4);
 
-INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009F72C);
+INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawFadingFT4Far);
 
 void drawLitF3(Model *, PrimList *, u32 *ot);
 void drawLitFT3(Model *, PrimList *, u32 *ot);

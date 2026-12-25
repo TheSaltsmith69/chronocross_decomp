@@ -515,7 +515,7 @@ void particleHitGround(Ob *p) {
             D_801C8578 = 1;
         }
     }
-    func_80043B30((Particle *)p);
+    particleTask((Particle *)p);
 }
 
 /* The particle, and a small wave in the ground below it. */
@@ -528,7 +528,7 @@ void particlePushGround(Particle *a0) {
             D_801C85C4[D_801C857C][x][z].w = 0x80;
         }
     }
-    func_80043B30(a0);
+    particleTask(a0);
 }
 
 void programFrame(void) {

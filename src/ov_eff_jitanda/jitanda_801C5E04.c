@@ -485,7 +485,7 @@ void programStart(void) {
             }
         }
     }
-    func_80029C68(D_801C8550);
+    toolsAddCommands(D_801C8550);
     effectScriptStart();
     D_801C85AC = lookupCaster(0);
     D_801C85AC->hC = 0x80;
@@ -549,7 +549,7 @@ void programEnd(void) {
         q->pos.vy = 0;
         actorSetFlags(q, ACTOR_SHADOW);
     }
-    func_80029C94(D_801C8550);
+    toolsRemoveCommands(D_801C8550);
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one

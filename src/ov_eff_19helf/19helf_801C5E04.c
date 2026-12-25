@@ -148,7 +148,7 @@ void squeezeInTask(Tk *t) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C637C);
+    toolsAddCommands(D_801C637C);
     effectScriptStart();
 }
 
@@ -156,5 +156,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C637C);
+    toolsRemoveCommands(D_801C637C);
 }

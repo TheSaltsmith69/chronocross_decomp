@@ -180,7 +180,7 @@ void programStart(void) {
     D_801C7C10.vx = s->pos.vx >> 12;
     D_801C7C10.vy = s->pos.vy >> 12;
     D_801C7C10.vz = s->pos.vz >> 12;
-    func_80029C68(D_801C7B8C);
+    toolsAddCommands(D_801C7B8C);
     effectScriptStart();
     q = lookupCaster(0);
     D_801C7BFC = q;
@@ -232,7 +232,7 @@ void programFrame(void) {
 
 void programEnd(void) {
     actorClearFlags(D_801C7BF8, ACTOR_HIDDEN);
-    func_80029C94(D_801C7B8C);
+    toolsRemoveCommands(D_801C7B8C);
 }
 
 void vertexColor(SVECTOR *arg0, CVECTOR *arg1)

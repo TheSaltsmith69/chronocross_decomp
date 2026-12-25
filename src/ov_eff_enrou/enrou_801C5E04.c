@@ -54,7 +54,7 @@ void programStart(void) {
     Resource *res;
     Resource *copy;
 
-    func_80029C68(D_801C61D8);
+    toolsAddCommands(D_801C61D8);
     effectScriptStart();
     res = resourceFind(0x25, 0x65726874);
     if (res != 0) {
@@ -68,7 +68,7 @@ void programStart(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C61D8);
+    toolsRemoveCommands(D_801C61D8);
     if (D_801C61D4 != 0) {
         fileClose(D_801C61D4);
         memFree(D_801C61D4);
@@ -88,7 +88,7 @@ void genParticlesEnd(void *gen) {
 retry:
     t = (Task *)(D_1F800008 + 1);
     while (t->next != 0) {
-        if (t->used && t->func == func_80043B30) {
+        if (t->used && t->func == particleTask) {
             p = (Particle *)t->data;
             if (p->gen == gen && p->life != 0) {
                 p->life = 1;
@@ -115,7 +115,7 @@ void genParticlesEndFree(void *gen) {
     t = (Task *)(base + 1);
     if (t->next != 0) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */
-        void *func = func_80043B30;
+        void *func = particleTask;
         s16 one = 1;
         s32 flag = 0x40000;   /* PF_CHILD_FREE */
         u32 start = (u32)base;

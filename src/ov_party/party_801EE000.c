@@ -627,7 +627,7 @@ void partyMenuListRun(u32 *ot) {
         }
     }
     addPrim(ot, &D_801F513C[D_800E3A44]);
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
     if (D_8007E6C0[D_801F519C] != 0xFF) {
         POLY_FT4 *p = D_801F345C;
         POLY_FT4 *q = &p[D_800E3A44];
@@ -666,8 +666,8 @@ void partyMenuDrawWindow(u32 *ot, s32 who) {
     s32 p, flag;
     s32 i;
 
-    func_80026784(0x140, 0x78);
-    func_800267A4(0x80);
+    SetGeomOffset(0x140, 0x78);
+    SetGeomScreen(0x80);
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
@@ -1022,8 +1022,8 @@ void partyMenuRun(void) {
     areaTexturesLoad();
     ResetSpad();
     packetBuffersMake(0x1C000, 0);
-    func_80026784(0xA0, 0x78);
-    func_800267A4(0x80);
+    SetGeomOffset(0xA0, 0x78);
+    SetGeomScreen(0x80);
     fieldFrameBegin();
     screenBuffersInit();
     D_800E3C6C = sv;

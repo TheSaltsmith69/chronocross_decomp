@@ -66,7 +66,7 @@ void programStart(void) {
     Actor *s;
     s32 i;
     BattleChar *p;
-    func_80029C68(D_801C6284);
+    toolsAddCommands(D_801C6284);
     trailsAlloc(1);
     trailsClear();
     r = resourceFind(0x14, 0x30746361);
@@ -178,6 +178,6 @@ void screenNegativeTask(s16 *a0) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6284);
+    toolsRemoveCommands(D_801C6284);
     trailsFree();
 }

@@ -544,13 +544,13 @@ void actorSkin();
 void lightsApply(SVECTOR *, s32);
 s32 rsin(s32 angle);
 s32 rcos(s32 angle);
-MATRIX *func_80026404(MATRIX *m, VECTOR *v);
-s32 func_80026734(void);
-void func_80026784(s32 x, s32 y);  /* screen centre */
-void func_800267A4(s32 h);         /* projection distance */
+MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
+s32 ReadGeomScreen(void);
+void SetGeomOffset(s32 x, s32 y);  /* screen centre */
+void SetGeomScreen(s32 h);         /* projection distance */
 s32 ratan2(s32 y, s32 x);                      /* angle */
-void func_80029C68(void *script);
-void func_80029C94(void *script);
+void toolsAddCommands(void *script);
+void toolsRemoveCommands(void *script);
 void timelineEnd(Resource *);
 struct SchedulerTask *timelineStart2(void *, s32 name);  /* start a scheduler (a script) */
 void timelineStartByName(s32);
@@ -629,7 +629,7 @@ void fileMakeAll(Resource *);
 Resource *fileFindResource(u32 type, u32 name, u32 owner);
 Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner);
 void shapeDraw(s16 x, s16 y, void *shapes, s32 n, void *ot, s32 blend, s32 color);
-void func_80043B30(Particle *);
+void particleTask(Particle *);
 s32 fileSize(s32 file);                        /* size of a file */
 s32 filesLoading(void);                        /* files that are still loading */
 s32 filesWait(s32);                            /* 0: wait until all are there */

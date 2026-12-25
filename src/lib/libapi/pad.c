@@ -18,13 +18,13 @@ s32 _remove_ChgclrPAD_b2() asm("_remove_ChgclrPAD");
 s32 EnterCriticalSection_b2() asm("EnterCriticalSection");
 s32 ExitCriticalSection_b2() asm("ExitCriticalSection");
 s32 padHandlerInstall_b2() asm("padHandlerInstall");
-s32 func_8002304C_b2() asm("func_8002304C");
+s32 _patch_pad_b2() asm("_patch_pad");
 extern s32 D_800641E8_b2 asm("D_800641E8");
 
 void PAD_init(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     _remove_ChgclrPAD_b2();
     EnterCriticalSection_b2();
-    func_8002304C_b2();
+    _patch_pad_b2();
     ExitCriticalSection_b2();
     ChangeClearPAD_b2(0);
     padHandlerInstall_b2();
@@ -38,13 +38,13 @@ s32 _remove_ChgclrPAD_b3() asm("_remove_ChgclrPAD");
 s32 EnterCriticalSection_b3() asm("EnterCriticalSection");
 s32 ExitCriticalSection_b3() asm("ExitCriticalSection");
 s32 padHandlerInstall_b3() asm("padHandlerInstall");
-s32 func_8002304C_b3() asm("func_8002304C");
+s32 _patch_pad_b3() asm("_patch_pad");
 extern s32 D_800641E8_b3 asm("D_800641E8");
 
 void InitPAD(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     _remove_ChgclrPAD_b3();
     EnterCriticalSection_b3();
-    func_8002304C_b3();
+    _patch_pad_b3();
     ExitCriticalSection_b3();
     ChangeClearPAD_b3(0);
     padHandlerInstall_b3();
@@ -54,10 +54,10 @@ void InitPAD(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 s32 ChangeClearPAD_b4(s32) asm("ChangeClearPAD");
 s32 EnablePAD_b4() asm("EnablePAD");
-s32 func_80022FF4_b4() asm("func_80022FF4");
+s32 StartPAD2_b4() asm("StartPAD2");
 
 s32 StartPAD(void) {
-    func_80022FF4_b4();
+    StartPAD2_b4();
     ChangeClearPAD_b4(0);
     EnablePAD_b4();
     return 1;
@@ -65,12 +65,12 @@ s32 StartPAD(void) {
 
 s32 DisablePAD_b5() asm("DisablePAD");
 s32 padHandlerRemove_b5() asm("padHandlerRemove");
-s32 func_80023004_b5() asm("func_80023004");
+s32 StopPAD2_b5() asm("StopPAD2");
 extern s32 D_800641E8_b5 asm("D_800641E8");
 
 void StopPAD(void) {
     DisablePAD_b5();
-    func_80023004_b5();
+    StopPAD2_b5();
     padHandlerRemove_b5();
     D_800641E8_b5 = 0;
 }

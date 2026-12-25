@@ -92,8 +92,8 @@ void battleRun(void) {
     fileSetDirectory(6);
     n = fileSize(FILE_BATTLE) + 3;
     n = n & ~3;
-    memSetStart((u8 *)func_80042AE0 + n);
-    memmove(func_80042AE0, D_8006EA88, n);
+    memSetStart((u8 *)programPlace + n);
+    memmove(programPlace, D_8006EA88, n);
     memFree(D_8006EA88);
     /* some battles need more memory for packets, ... */
     k = 0x1020;
@@ -418,7 +418,7 @@ void programAdd(char *name, void *run, u32 number) {
     Program *p;
 
     if (number >= 16) {
-        func_80029D9C();
+        errorStop();
     }
     p = &D_80072418[number];
     p->name = name;
@@ -467,17 +467,17 @@ next:   /* FAKE: with a real loop the compiler takes constants out of it */
             size = fileSize(file);
             size += 3;
             size &= ~3;
-            memSetStart((u8 *)func_80042AE0 + size);
+            memSetStart((u8 *)programPlace + size);
             if (D_8006B3F6 != 0) {
                 s32 fd;
 
                 strcpy(name, fileNameOnPc(RUNNING));
                 fd = PCopen(name, 0, 0);
-                PCread(fd, func_80042AE0, func_8033C948(fd));
-                func_80028614(fd);
+                PCread(fd, programPlace, func_8033C948(fd));
+                PCclose(fd);
             } else {
                 size = RUNNING;
-                fileLoad(size, func_80042AE0, 0);
+                fileLoad(size, programPlace, 0);
                 filesWait(0);
             }
         }
@@ -513,7 +513,7 @@ void machineInit(void) {
     memcardStart();
     controllersInit();
     screen = (RECT){ 0, 0, 320, 220 };
-    func_80029C3C(&screen);
+    toolsSetArea(&screen);
     memcardKeepPad();
     memInit((void *)0x80120000, 0xDF000);
 }
@@ -547,7 +547,7 @@ void filesInit(void) {
             fd = PCopen("C:\\work\\cdrom.fnd", 0, 0);
         }
         PCread(fd, FILE_NAMES, func_8033C948(fd));
-        func_80028614(fd);
+        PCclose(fd);
     } else {
         memNameNext("fat");
         disc.fat = memAlloc(0x60E0, 1, 1);

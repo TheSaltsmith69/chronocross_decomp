@@ -33,7 +33,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C5F40);
+    toolsAddCommands(D_801C5F40);
     effectScriptStart();
     lookupTarget(0)->actor->h146 = 0;
 }
@@ -42,5 +42,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C5F40);
+    toolsRemoveCommands(D_801C5F40);
 }

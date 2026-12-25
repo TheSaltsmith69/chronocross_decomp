@@ -437,12 +437,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    func_80026404(&m0, &v);
+    TransMatrix(&m0, &v);
     RotMatrix(rot, &m1);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    func_80026404(&m2, &v);
+    TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
     CompMatrix(D_8007ED6C, &out, &out);
@@ -613,7 +613,7 @@ void programStart(void) {
     }
     D_801C7B84 = lookupCaster(0);
     D_801C7B58 = D_801C7B84->actor;
-    func_80029C68(D_801C7AD0);
+    toolsAddCommands(D_801C7AD0);
     effectScriptStart();
     D_801C7B44 = 0;
     D_801C7B84 = lookupCaster(0);
@@ -624,5 +624,5 @@ void programStart(void) {
 void programFrame(void) { SVECTOR v; v = D_801C7AC8; D_801C7B38 += D_1F800010; if (D_801C7B44 == 0x100) { D_801C7B40 += D_1F800010; if (D_801C7D48 < D_801C7B40) { D_801C7B44 = 0; } } }
 
 void programEnd(void) {
-    func_80029C94(D_801C7AD0);
+    toolsRemoveCommands(D_801C7AD0);
 }

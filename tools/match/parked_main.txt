@@ -13,7 +13,7 @@ func_8004D494
 func_800413F8
 func_800395D4
 func_80039038
-func_80043B30
+particleTask
 func_8004E0D0
 func_8003CD38
 main
@@ -58,7 +58,7 @@ func_800540E8
 func_80049FD0
 func_8004D01C
 func_8003CC2C
-func_80043F0C
+tasksRun
 func_8004BF8C
 func_8003D92C
 func_8003C630

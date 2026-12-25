@@ -549,14 +549,14 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 
 void particleCopyColor(Particle *arg0) {
     if (!(particleIsLastFrame(arg0) & 0xFF)) {
-        func_80043B30(arg0);
+        particleTask(arg0);
         *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x68);
         *(u16 *)((u8 *)arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x6A);
         *(u16 *)((u8 *)arg0 + 0x6C) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x6C);
         *(s32 *)((u8 *)arg0 + 0x74) = (s32) *(s32 *)((u8 *)D_801C7FF8 + 0x74);
         return;
     }
-    func_80043B30(arg0);
+    particleTask(arg0);
 }
 
 /* Give the model called arg0 the look of the battle ground. */
@@ -579,7 +579,7 @@ void programStart(void) {
     Mo *m;
 
     D_8006B43E = 0;
-    func_80029C68(D_801C7F18);
+    toolsAddCommands(D_801C7F18);
     effectScriptStart();
     groundPaintByName(0x72616E61, 0, 0);
     D_801C7FFC = resourceData(resourceFind(0xE, 0x72616E61));
@@ -704,7 +704,7 @@ void whirlTask(Wk *o) {
 void programFrame(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(D_8007ED6C); SetTransMatrix(D_8007ED6C); groundDrawWithHole((Ground *)D_801C7F10, D_8007EE0C, (s16 *)&v); } }
 
 void programEnd(void) {
-    func_80029C94(D_801C7F18);
+    toolsRemoveCommands(D_801C7F18);
     if (D_801C7F10 != NULL) {
         D_801C7F10->h12 = (u16) (D_801C7F10->h12 & 0xFFFE);
     }

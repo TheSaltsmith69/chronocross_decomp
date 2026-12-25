@@ -7,7 +7,7 @@ extern char D_800565D8_hraph[] asm("D_800565D8");
 extern s32 func_80043B28_hraph() asm("printfStub");
 extern void gpuMemset_hraph(void *, s32, s32) asm("gpuMemset");
 extern s32 ResetCallback_hraph() asm("ResetCallback");
-extern s32 func_800228F4_hraph(u32) asm("func_800228F4");
+extern s32 GPU_cw_hraph(u32) asm("GPU_cw");
 extern s32 _reset_hraph(s32) asm("_reset");
 extern Ge_hraph D_80063DE0_hraph asm("D_80063DE0");
 extern s32 D_80063E60_hraph[] asm("D_80063E60");
@@ -23,7 +23,7 @@ s32 ResetGraph(s32 mode) {
     case 5:
         gpuMemset_hraph(&D_80063DE0_hraph, 0, 0x80);
         ResetCallback_hraph();
-        func_800228F4_hraph((u32)D_80063DD8_hraph & 0xFFFFFF);
+        GPU_cw_hraph((u32)D_80063DD8_hraph & 0xFFFFFF);
         D_80063DE0_hraph.type = _reset_hraph(mode);
         D_80063DE0_hraph.q = 1;
         D_80063DE0_hraph.w = D_80063E60_hraph[D_80063DE0_hraph.type];

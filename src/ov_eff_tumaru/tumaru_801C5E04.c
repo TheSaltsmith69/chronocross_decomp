@@ -1357,7 +1357,7 @@ void programStart(void) {
     Actor *k;
     s32 i;
 
-    func_80029C68(D_801CB0AC);
+    toolsAddCommands(D_801CB0AC);
     effectScriptStart();
     e = resourceFind(0x14, 0x30746361);
     if (e != 0) {
@@ -1387,5 +1387,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801CB0AC);
+    toolsRemoveCommands(D_801CB0AC);
 }

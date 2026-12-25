@@ -751,7 +751,7 @@ void programStart(void) {
     D_801C9430.vx = v[0];
     D_801C9430.vy = 0;
     D_801C9430.vz = v[2];
-    func_80029C68(D_801C9390);
+    toolsAddCommands(D_801C9390);
     effectScriptStart();
     q = lookupCaster(0);
     D_801C9418 = q;
@@ -805,7 +805,7 @@ void programEnd(void) {
     if (D_801C93EC != 0) {
         piecesFree(D_801C93EC);
     }
-    func_80029C94(D_801C9390);
+    toolsRemoveCommands(D_801C9390);
 }
 
 /* Shade a vertex by its distance from the centre. */

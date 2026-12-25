@@ -247,7 +247,7 @@ void dissolveTask(Fade *arg0) {
 void programStart(void) {
     Resource *temp_v0;
 
-    func_80029C68(D_801C7E28);
+    toolsAddCommands(D_801C7E28);
     effectScriptStart();
     temp_v0 = resourceFind(0xA, 0x3065696B);
     if (temp_v0 != 0) {
@@ -260,7 +260,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C7E28);
+    toolsRemoveCommands(D_801C7E28);
 }
 
 #define gte_ldv3_t(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
@@ -312,7 +312,7 @@ void dissolveDraw(Ob *o, s32 near, s32 range) {
     d.vy = o->x88 >> 12;
     d.vz = o->x8C >> 12;
     RotMatrix((SVECTOR *)&o->hA4, &m);
-    func_80026404(&m, &d);
+    TransMatrix(&m, &d);
     CompMatrix(D_8007ED6C, &m, &m);
     c.vx = d.vx;
     c.vy = d.vy;

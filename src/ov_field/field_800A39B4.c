@@ -6,7 +6,7 @@ typedef struct { u8 b[0x3D0]; } StoryFlagsPart;    /* ... and what of it is copi
 
 typedef struct { u8 b[8]; } StoryFlagsHead;
 
-/* Two corners in one register each, for func_80026C64 and gte_ldsxy3. */
+/* Two corners in one register each, for NormalClip and gte_ldsxy3. */
 #define PACK_XZ(x, z) (((x) << 16) + (z))
 #define CORNER(p) (((p).z << 16) + (p).x)
 
@@ -32,13 +32,13 @@ void flashTask(void *task);
 extern u8 D_800567D0[];
 extern NextMode D_8006CE2C;
 /* the library in libpress.c */
-void DecDCTvlcBuild(void *table);                /* DecDCTvlcBuild */
-void DecDCTReset(s32 mode);                      /* DecDCTReset */
-void DecDCTin(void *codes, s32 mode);            /* DecDCTin */
-void DecDCTout(void *dots, s32 size);            /* DecDCTout */
-void DecDCToutCallback(void (*done)(void));      /* DecDCToutCallback */
-void func_800A4124(s32 size);                    /* DecDCTvlcSize2 */
-s32 func_800A4154(void *picture, void *codes, void *table);   /* DecDCTvlc2 */
+void DecDCTvlcBuild(void *table);
+void DecDCTReset(s32 mode);
+void DecDCTin(void *codes, s32 mode);
+void DecDCTout(void *dots, s32 size);
+void DecDCToutCallback(void (*done)(void));
+void DecDCTvlcSize(s32 size);                    /* DecDCTvlcSize2 */
+s32 DecDCTvlc(void *picture, void *codes, void *table);   /* DecDCTvlc2 */
 extern volatile u32 D_1F801098;                  /* control of the DMA from the MDEC */
 extern s32 D_80072398;
 extern SoundData *D_8007240C;
@@ -88,7 +88,7 @@ void pcFileReadTo(char *name, void *dst, s32 size) {
 
     fd = PCopen(name, 0, 0);
     PCread(fd, dst, size);
-    func_80028614(fd);
+    PCclose(fd);
 }
 
 /* Load the file tables of disc n; returns 0 if fine, 2 for a wrong disc type, 3 for the other disc. */
@@ -264,7 +264,7 @@ void ailmentsSpeedPrepare(void) {
 /* Soft reset when L1, L2, R1, R2, Select and Start are held. */
 void fieldResetCheck(void) {
     if ((D_8007E9F0 & 0x90F) == 0x90F) {
-        func_8003F63C();
+        softReset();
     }
 }
 
@@ -347,8 +347,8 @@ void screenBuffersInit(void) {
 void fieldGraphicsInit(void) {
     ResetGraph(1);
     InitGeom();
-    func_80026784(0xA0, 0x78);
-    func_800267A4(0x80);
+    SetGeomOffset(0xA0, 0x78);
+    SetGeomScreen(0x80);
     screenBuffersInit();
     SetFarColor(0xFF, 0xFF, 0xFF);
     SetFogNear(0xBB8, 0x500);
@@ -604,7 +604,7 @@ void areaSetUp(void) {
     src = D_8007E6B0;
     memcpy(c, src, fileSize(D_8007E6E8 * 3 + 0x84));
     memFree(D_8007E6B0);
-    func_80029CEC(D_800E560C, 5, D_8007E6E8 * 3 + 0x84);
+    toolsFileLoaded(D_800E560C, 5, D_8007E6E8 * 3 + 0x84);
     fileOpen(D_800E560C);
     fileUseAll(D_800E560C);
     fileDropAfterDraw(D_800E560C);
@@ -764,7 +764,7 @@ void areaSetUp(void) {
     bgMake(b);
     memFree(b);
     cameraSetLens(D_800E2508.distance);
-    func_800267A4(D_800E2508.distance);
+    SetGeomScreen(D_800E2508.distance);
     variableSet(6, D_8007E6E8);
     if (D_8006B456 == 0 && D_8006B3F7 != 0) {
         variableSet(0x34, 1);
@@ -1209,7 +1209,7 @@ void fixedToShorts(s16 *to, s32 *from) {
 /* Start a frame: controllers, screen buffer and empty drawing lists. */
 void fieldFrameBegin(void) {
     SetSpadStack(0x1F8003FC);
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
     if (D_800E3A12 == 0) {
         fieldButtonsRead();
     }
@@ -1863,8 +1863,8 @@ s32 fieldMenuOpen(void) {
             vramClear(0, 0, 0x200, 0x1E0);
             vramClear(0x200, 0, 0x40, 0xE0);
             drawAndVblankWait();
-            func_80026784(0xA0, 0x78);
-            func_800267A4(D_800E2508.distance);
+            SetGeomOffset(0xA0, 0x78);
+            SetGeomScreen(D_800E2508.distance);
             cameraSetLens(D_800E2508.distance);
             vramMove(0, 0x1E0, 0x200, 0x20, 0, 0xE0);
             vramLoad(0x200, 0xE0, 0x40, 0x20, b);
@@ -2383,7 +2383,7 @@ void fieldMain(void) {
     DrawSyncCallback(frameTimeStart);
     fieldInit();
     if (D_8006B3F4) {
-        func_80029D70(2);
+        toolsNotify(2);
     }
     for (;;) {
         screenCopySetUp(1, 0, 0x140, 0, 0, 0, 1);
@@ -3657,11 +3657,11 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
         a = PACK_XZ(vt[tris[last].v[0]].vx, vt[tris[last].v[0]].vz);
         b = PACK_XZ(vt[tris[last].v[1]].vx, vt[tris[last].v[1]].vz);
         c = PACK_XZ(vt[tris[last].v[2]].vx, vt[tris[last].v[2]].vz);
-        side = (u32)func_80026C64(a, b, to) >> 31;
-        if (func_80026C64(b, c, to) < 0) {
+        side = (u32)NormalClip(a, b, to) >> 31;
+        if (NormalClip(b, c, to) < 0) {
             side |= 2;
         }
-        if (func_80026C64(c, a, to) < 0) {
+        if (NormalClip(c, a, to) < 0) {
             side |= 4;
         }
         switch (side) {
@@ -3675,7 +3675,7 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             tri = tris[tri].next[1];
             break;
         case 3:
-            if (func_80026C64(b, to, from) < 0) {
+            if (NormalClip(b, to, from) < 0) {
                 tri = tris[tri].next[0];
                 side = 1;
             } else {
@@ -3687,7 +3687,7 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             tri = tris[tri].next[2];
             break;
         case 5:
-            if (func_80026C64(a, to, from) < 0) {
+            if (NormalClip(a, to, from) < 0) {
                 tri = tris[tri].next[2];
                 side = 4;
             } else {
@@ -3696,7 +3696,7 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
             }
             break;
         case 6:
-            if (func_80026C64(c, to, from) < 0) {
+            if (NormalClip(c, to, from) < 0) {
                 tri = tris[tri].next[1];
                 side = 2;
             } else {
@@ -5742,7 +5742,7 @@ void evPictureOffset(void) {
 
     p.vx = scriptArg(1);
     p.vy = scriptArg(3);
-    func_80029C10(p);
+    toolsSetPoint(p);
     D_1F800004->pc += 5;
 }
 
@@ -7462,10 +7462,10 @@ void evDbgScreenWindow(void) {
         r.y = D_800E39F0[1];
         r.w = D_800E39F0[2];
         r.h = D_800E39F0[3];
-        func_80029C3C(&r);
+        toolsSetArea(&r);
         v.vx = D_800E39F0[0];
         v.vy = D_800E39F0[1];
-        func_80029C10(v);
+        toolsSetPoint(v);
     }
     D_1F800004->pc += 9;
 }
@@ -8659,16 +8659,16 @@ void evMoreCommands(void) {
 
 /* 0: the point is inside the four corners, -1: it is not. */
 s32 pointInCorners(s32 a, s32 b, s32 c, s32 d, s32 point) {
-    if (func_80026C64(a, b, point) < 0) {
+    if (NormalClip(a, b, point) < 0) {
         return -1;
     }
-    if (func_80026C64(b, c, point) < 0) {
+    if (NormalClip(b, c, point) < 0) {
         return -1;
     }
-    if (func_80026C64(c, d, point) < 0) {
+    if (NormalClip(c, d, point) < 0) {
         return -1;
     }
-    if (func_80026C64(d, a, point) >= 0) {
+    if (NormalClip(d, a, point) >= 0) {
         return 0;
     }
     return -1;
@@ -14427,7 +14427,7 @@ void keyItemListRun(u32 *ot, s32 buffer) {
             }
         }
     }
-    func_800267A4(0x80);
+    SetGeomScreen(0x80);
     if (D_800E64F4 > 0) {
         D_800E64F4 -= D_800E650C;
         if (D_800E650C >= 2) {
@@ -14625,7 +14625,7 @@ void keyItemListRun(u32 *ot, s32 buffer) {
     DrawSync(0);
     VSync(0);
     vramLoad((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
 }
 
 /* Set the part of the texture for a polygon; if it is seen from behind it needs a pixel less. (`u + h` should be `v + h`: a mistake of the original.) */
@@ -14674,7 +14674,7 @@ void windowsRun(u32 *ot, s32 buffer) {
 
     s->redFrom = s->redTo = 0;
     D_800E3A50.bits.bit.windowAsks = 0;
-    func_800267A4(0x80);
+    SetGeomScreen(0x80);
     for (i = 0; i < D_1F800010; i++) {
         D_800E64EC++;
         if (D_800E64EC >= 32) {
@@ -15475,7 +15475,7 @@ void windowsRun(u32 *ot, s32 buffer) {
         next:;
         }
     }
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
     D_1F800010 = num;
 }
 
@@ -16205,7 +16205,7 @@ void movieCameraUse(void) {
 
     map->camera = D_800E6708;
     map->distance = h;
-    func_800267A4(h);
+    SetGeomScreen(h);
     cameraSetLens(map->distance);
 }
 
@@ -16526,7 +16526,7 @@ void movieRun(void) {
                 fieldButtonsClear();
                 drawAndVblankWait();
                 movieEffectEnd();
-                func_8003F63C();
+                softReset();
             }
         }
         drawAndVblankWait();
@@ -16607,7 +16607,7 @@ void movieRun(void) {
     fileSetDirectory(5);
     D_800E2508.camera = save;
     D_800E2508.distance = old;
-    func_800267A4(old);
+    SetGeomScreen(old);
     cameraSetLens(D_800E2508.distance);
 }
 
@@ -17087,7 +17087,7 @@ void screenCopyDraw(u32 *ot, s32 n) {
     D_800E65D0[D_800E3A44][1] = D_800E39E4[1];
     SetDrawOffset(&D_800E4940[n].offset2[D_800E3A44], D_800E65D0[D_800E3A44]);
     addPrim(ot, &D_800E4940[n].offset2[D_800E3A44]);
-    func_800267A4(0x200);
+    SetGeomScreen(0x200);
     RotMatrix_gte(&D_800E4940[n].rot, &m);
     m.t[0] = D_800E4940[n].x;
     m.t[1] = D_800E4940[n].y;
@@ -17107,7 +17107,7 @@ void screenCopyDraw(u32 *ot, s32 n) {
     D_800E65D8[D_800E3A44][1] = 0;
     SetDrawOffset(&D_800E4940[n].offset[D_800E3A44], D_800E65D8[D_800E3A44]);
     addPrim(ot, &D_800E4940[n].offset[D_800E3A44]);
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
 }
 
 /* The same as screenCopyDraw for the other two. */
@@ -17123,7 +17123,7 @@ void screenCopy2Draw(u32 *ot, s32 n) {
     D_800E65E0[D_800E3A44][1] = D_800E39E4[1];
     SetDrawOffset(&D_800E41E0[n].offset2[D_800E3A44], D_800E65E0[D_800E3A44]);
     addPrim(ot, &D_800E41E0[n].offset2[D_800E3A44]);
-    func_800267A4(0x200);
+    SetGeomScreen(0x200);
     RotMatrix_gte(&D_800E41E0[n].rot, &m);
     m.t[0] = D_800E41E0[n].x;
     m.t[1] = D_800E41E0[n].y;
@@ -17143,7 +17143,7 @@ void screenCopy2Draw(u32 *ot, s32 n) {
     D_800E65E8[D_800E3A44][1] = 0;
     SetDrawOffset(&D_800E41E0[n].offset[D_800E3A44], D_800E65E8[D_800E3A44]);
     addPrim(ot, &D_800E41E0[n].offset[D_800E3A44]);
-    func_800267A4(D_8006B230);
+    SetGeomScreen(D_8006B230);
 }
 
 /* These four do nothing, and nobody calls them. */
@@ -17619,7 +17619,7 @@ void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mod
         VSync(0);
         vblankCallAdd(D_800E1E60);
         DecDCToutCallback(filmStripDone);
-        func_800A4124(0);
+        DecDCTvlcSize(0);
         while (filmPicturesReady() == 0) {
         }
         D_800E6730 = 0;
@@ -17628,7 +17628,7 @@ void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mod
         PClseek(D_8006B4CC, first * 10 * 2048, 0);
         D_800E6770.reading = 1;
         DecDCToutCallback(filmStripDone);
-        func_800A4124(0);
+        DecDCTvlcSize(0);
         VSync(0);
         D_800E6730 = 0;
         if (D_800E665C + D_800E6770.frame == 1) {
@@ -17648,7 +17648,7 @@ void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mod
 again:
     while ((D_800E667C = (s32)filmPictureNext(D_800E6744, &D_800E6740)) == 0) {
     }
-    if (func_800A4154((void *)D_800E667C, D_800E65F8.codes[D_800E65F8.codesNow], D_800E6640) == -1) {
+    if (DecDCTvlc((void *)D_800E667C, D_800E65F8.codes[D_800E65F8.codesNow], D_800E6640) == -1) {
         filmPictureUsed2();
         goto again;
     }
@@ -17682,7 +17682,7 @@ top:
             goto out;
         }
     }
-    if (func_800A4154((void *)D_800E667C, D_800E65F8.codes[1 - D_800E65F8.codesNow], D_800E6640) == -1) {
+    if (DecDCTvlc((void *)D_800E667C, D_800E65F8.codes[1 - D_800E65F8.codesNow], D_800E6640) == -1) {
         filmPictureUsed2();
         goto top;
     }
@@ -17824,7 +17824,7 @@ void filmStop(void) {
     if (D_800E66BC == 0) {
         filmDiscStop();
     } else {
-        func_80028614(D_8006B4CC);
+        PCclose(D_8006B4CC);
     }
 }
 
@@ -18794,9 +18794,9 @@ void dbgPadDraw(s32 x, s32 y, void *parts) {
     }
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DE330);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldDrawLitGT3);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DEA18);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldDrawLitGT4);
 
 /* Draw a character of the field. */
 void fieldActorDraw(Actor *actor, u32 *ot) {
@@ -18868,9 +18868,9 @@ void fieldModelDraw(Actor *actor, u32 *ot) {
                         actorDrawFT3(actor, (void *)data, count, ot);
                     } else if (D_1F800014 + count * 32 < D_1F80000C) {
                         if (c.cd & 0x10) {
-                            func_800DFA74(actor, (void *)data, count, ot);
+                            fieldModelDrawFT3Far(actor, (void *)data, count, ot);
                         } else {
-                            func_800DF768(actor, (void *)data, count, ot);
+                            fieldModelDrawFT3(actor, (void *)data, count, ot);
                         }
                     }
                     break;
@@ -18880,9 +18880,9 @@ void fieldModelDraw(Actor *actor, u32 *ot) {
                         actorDrawFT4(actor, (void *)data, count, ot);
                     } else if (D_1F800014 + count * 40 < D_1F80000C) {
                         if (c.cd & 0x10) {
-                            func_800E0148(actor, (void *)data, count, ot);
+                            fieldModelDrawFT4Far(actor, (void *)data, count, ot);
                         } else {
-                            func_800DFDA8(actor, (void *)data, count, ot);
+                            fieldModelDrawFT4(actor, (void *)data, count, ot);
                         }
                     }
                     break;
@@ -18892,10 +18892,10 @@ void fieldModelDraw(Actor *actor, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DF768);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldModelDrawFT3);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DFA74);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldModelDrawFT3Far);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DFDA8);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldModelDrawFT4);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800E0148);
+INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", fieldModelDrawFT4Far);

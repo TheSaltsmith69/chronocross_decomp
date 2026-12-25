@@ -52,7 +52,7 @@ void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
-    func_80029C68(D_801C66B8);
+    toolsAddCommands(D_801C66B8);
     temp_v0 = resourceFind(0x25, 0x706D6F63);
     if (temp_v0 != 0) {
         temp_v0_2 = unpackNew(resourceData(temp_v0), 0);
@@ -205,5 +205,5 @@ void programEnd(void) {
         memFree(D_801C66B4);
         D_801C66B4 = 0;
     }
-    func_80029C94(D_801C66B8);
+    toolsRemoveCommands(D_801C66B8);
 }

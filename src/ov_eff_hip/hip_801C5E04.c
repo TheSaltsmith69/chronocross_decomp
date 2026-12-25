@@ -65,7 +65,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    func_80029C68(D_801C6224);
+    toolsAddCommands(D_801C6224);
     trailsAlloc(1);
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
@@ -172,6 +172,6 @@ void screenNegativeTask(s16 *a0) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6224);
+    toolsRemoveCommands(D_801C6224);
     trailsFree();
 }

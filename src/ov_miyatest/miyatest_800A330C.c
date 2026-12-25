@@ -181,7 +181,7 @@ void miyatestBlurScreen(void) {
 void miyatestScreenInit(void) {
     DrawBuffer *p, *q;
 
-    func_80026784(0xA0, 0x70);
+    SetGeomOffset(0xA0, 0x70);
     cameraSetLens(0x200);
     SetDefDispEnv(&D_8007EE88[0].disp, 0x140, 0, 0x140, 0xE0);
     q = &D_8007EE88[1];

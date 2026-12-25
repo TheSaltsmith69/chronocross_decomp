@@ -64,7 +64,7 @@ s32 programMain(s32 k, EffectMsg *e) {
 
 void programStart(void) {
     s32 i;
-    func_80029C68(D_801C6104);
+    toolsAddCommands(D_801C6104);
     effectScriptStart();
     i = 0;
     while ((D_801C6178 = lookupCaster(i)) != 0) {
@@ -78,5 +78,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6104);
+    toolsRemoveCommands(D_801C6104);
 }

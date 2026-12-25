@@ -122,7 +122,7 @@ void programStart(void) {
     actorSetWeapon(u, resourceData(resourceFind(2, 0x69726179)), 0);
     actorMakeWeapons(u, 0);
     D_801C6E3C = u;
-    func_80029C68(D_801C64F4);
+    toolsAddCommands(D_801C64F4);
     effectScriptStart();
 }
 
@@ -130,7 +130,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C64F4);
+    toolsRemoveCommands(D_801C64F4);
     actorFreeWeapons(D_801C6E3C);
     setTargetFinder(D_801C6E44);
     setCasterFinder(D_801C6E40);

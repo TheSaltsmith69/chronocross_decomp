@@ -77,8 +77,8 @@ extern Actor *D_800723CC, *D_800723D4, *D_800723DC;  /* ... and the monsters' ac
 extern Actor *D_800723E8, *D_800723EC, *D_800723F0;
 extern u8 D_80072404;                /* the battle ground */
 extern MATRIX *D_800A1258;
-s32 func_80028614(s32 fd);           /* PCclose */
-void *func_80029B50(s32 size);
+s32 PCclose(s32 fd);
+void *toolsAlloc(s32 size);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void dbgSetNarrow(s32);
@@ -194,8 +194,8 @@ void enctSetBuffer(DrawBuffer *p) {
 void enctScreenInit(void) {
     D_1F800000 = 5;
     InitGeom();
-    func_80026784(160, 112);
-    func_800267A4(0x200);
+    SetGeomOffset(160, 112);
+    SetGeomScreen(0x200);
     SetDefDispEnv(&D_8007EE88[0].disp, 320, 0, 320, 224);
     SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 320, 224);
     SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 320, 224);
@@ -244,7 +244,7 @@ void enctLoadFonts(void) {
     D_800DDF38 = memAlloc(fileSize(15), 0, 3);
     fileLoad(15, D_800DDF38, 0);
     enctDrawWhileLoading();
-    func_80029CEC(D_800DDF38, 6, 15);
+    toolsFileLoaded(D_800DDF38, 6, 15);
     fileOpen(D_800DDF38);
     fileUseAll(D_800DDF38);
     fileDropAfterDraw(D_800DDF38);
@@ -296,7 +296,7 @@ void enctLoadGround(void) {
     D_800DDEE8 = memAlloc(fileSize(D_80072404 + 18), 0, 3);
     fileLoad(D_80072404 + 18, D_800DDEE8, 0);
     enctDrawWhileLoading();
-    func_80029CEC(D_800DDEE8, 6, D_80072404 + 18);
+    toolsFileLoaded(D_800DDEE8, 6, D_80072404 + 18);
     fileOpen(D_800DDEE8);
     fileUseAll(D_800DDEE8);
     fileDropAfterDraw(D_800DDEE8);
@@ -1810,7 +1810,7 @@ void enctBegin(void) {
     enctDisplayMemory();
     enctClearFighters();
     RotMatrix(&D_8006EB60.rot, &D_8006EB60.m);
-    func_80026404(&D_8006EB60.m, &D_8006EB60.pos);
+    TransMatrix(&D_8006EB60.m, &D_8006EB60.pos);
     cameraUse(&D_8006EB60.m);
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
@@ -1857,10 +1857,10 @@ s32 enctOpening(void) {
 
         fd = PCopen((char *)D_801F304C, 0, 0);
         n = PClseek(fd, 0, 2);
-        q = func_80029B50(n);
+        q = toolsAlloc(n);
         PClseek(fd, 0, 0);
         PCread(fd, q, n);
-        func_80028614(fd);
+        PCclose(fd);
         D_800D8694 = q;
         fileOpen(q);
         fileUseAll(q);

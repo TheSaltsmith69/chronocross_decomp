@@ -43,7 +43,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C655C);
+    toolsAddCommands(D_801C655C);
     effectScriptStart();
 }
 
@@ -168,5 +168,5 @@ void suckInTask(Wk *wk) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C655C);
+    toolsRemoveCommands(D_801C655C);
 }

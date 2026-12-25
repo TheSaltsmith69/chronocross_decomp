@@ -132,7 +132,7 @@ void reelStopTask(Sl *t) {
 void programStart(void) {
     s32 i;
     Sl *p;
-    func_80029C68(D_801C6578);
+    toolsAddCommands(D_801C6578);
     semaphoreUp();
     timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
@@ -174,7 +174,7 @@ void programFrame(void) {
 void programEnd(void) {
     s16 temp_s0;
 
-    func_80029C94(D_801C6578);
+    toolsRemoveCommands(D_801C6578);
     taskEndAllOf(reelSpinTask);
     taskEndAllOf(reelStopTask);
     temp_s0 = *(u8 *)(D_801C65C0) | (*((u8 *)(D_801C65C0) + 1) * 8) | (*((u8 *)(D_801C65C0) + 2) << 6);

@@ -102,7 +102,7 @@ void particleDrawSwaying(Particle *arg0) {
 void programStart(void) {
     D_801C634C = 0;
     D_801C6394 = 0;
-    func_80029C68(D_801C6304);
+    toolsAddCommands(D_801C6304);
     effectScriptStart();
 }
 
@@ -141,5 +141,5 @@ void command181() {
 void programFrame(void) { D_801C6300 += D_1F800010; }
 
 void programEnd(void) {
-    func_80029C94(D_801C6304);
+    toolsRemoveCommands(D_801C6304);
 }

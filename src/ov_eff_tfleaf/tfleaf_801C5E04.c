@@ -60,7 +60,7 @@ void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
-    func_80029C68(D_801C6648);
+    toolsAddCommands(D_801C6648);
     effectScriptStart();
     temp_v0 = resourceFind(0x25, 0x65726874);
     if (temp_v0 != 0) {
@@ -74,7 +74,7 @@ void programStart(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6648);
+    toolsRemoveCommands(D_801C6648);
     if (D_801C6644 != 0) {
         fileClose(D_801C6644);
         memFree(D_801C6644);

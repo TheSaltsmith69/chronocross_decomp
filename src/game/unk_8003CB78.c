@@ -160,7 +160,7 @@ void *memTake(s32 size, s32 top) {
             b = b->next;
             if (b == D_8007EE48) {
                 memLargest();
-                func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
+                errorPrint(NO_MEMORY, D_8006B430, D_8006B434, size);
                 showError()
                 return 0;
             }
@@ -170,7 +170,7 @@ void *memTake(s32 size, s32 top) {
     previous:
         if (b->prev == 0) {
             memLargest();
-            func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
+            errorPrint(NO_MEMORY, D_8006B430, D_8006B434, size);
             showError()
             return 0;
         }
@@ -250,7 +250,7 @@ Resource *memAllocAt(s32 size, void *address) {
             }
             memLargest();
             /* "no memory at all" ("zettai", which is also in "absolute address"); FAKE: want is used again */
-            func_80029DD8("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)D_8006B430), (want = (MemBlock *)D_8006B434), size);
+            errorPrint("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)D_8006B430), (want = (MemBlock *)D_8006B434), size);
             showError()
             return 0;
         }
@@ -314,14 +314,14 @@ void memShrink(void *p, s32 size) {
         func_8033B4B4();
         findBlock(p, found)
         if (!found) {
-            func_80029DD8("MCB\202\315\221\266\215\335\202\265\202\334\202\271\202\361\n%x\n", p);    /* "no such MCB" */
+            errorPrint("MCB\202\315\221\266\215\335\202\265\202\334\202\271\202\361\n%x\n", p);    /* "no such MCB" */
             return;
         }
     }
     next = blockOf(p)->next;
     block = blockOf(p);
     if ((u8 *)next - (u8 *)p < size) {
-        func_80029DD8("\202\305\202\251\202\242\203T\203C\203Y\202\311resize\n");    /* "resize to a big size" */
+        errorPrint("\202\305\202\251\202\242\203T\203C\203Y\202\311resize\n");    /* "resize to a big size" */
         return;
     }
     rest = (MemBlock *)((u8 *)block + (size + sizeof(MemBlock)));
@@ -358,7 +358,7 @@ void memFree(void *p) {
         func_8033B4B4();
         findBlock(p, found)
         if (!found) {
-            func_80029DD8("free error\n%x\n", p);
+            errorPrint("free error\n%x\n", p);
             return;
         }
     } else if (!isBlock(p)) {
@@ -531,7 +531,7 @@ void memSetStart(void *start) {
     u32 link;
 
     if (D_8006B3F4 != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
-        func_80029DD8((char *)D_800635F4);
+        errorPrint((char *)D_800635F4);
         VSync(60);
         func_803395E8();
         VSync(60);

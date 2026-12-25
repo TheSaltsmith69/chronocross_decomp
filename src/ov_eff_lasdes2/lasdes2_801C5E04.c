@@ -222,7 +222,7 @@ void SetTile(Tl *);
 void songChangeInPieces(s32);
 void effectLasdes2End(void);
 s32 songChangeInPiecesStep(void);
-void func_800267A4(s32);
+void SetGeomScreen(s32);
 s32 curveTime(s32, s32);
 void pathAt(s32, u16, SVECTOR *);
 void dbgSetOt(u32 *);
@@ -585,7 +585,7 @@ void programStart(void) {
     while ((ac = lookupChar(i++)) != 0) {
         ac->actor->flags |= 1;
     }
-    func_80029C68(D_801CA6B4);
+    toolsAddCommands(D_801CA6B4);
     effectScriptStart();
     e = resourceFind(0xA, 0x3065696B);
     if (e != 0) {
@@ -849,7 +849,7 @@ void secondCameraUpdate(Sc *s) {
     v.vz += s->m.t[2];
     cameraMovePoint(&D_8006B21C, &v, c->hA);
     pathAt(s->w10, t, &v);
-    func_800267A4(v.vx);
+    SetGeomScreen(v.vx);
     D_8006B22C = v.vy;
     if (!c->f4 && c->bC != 0) {
         if (D_8006B214.vy > 0) {
@@ -1093,7 +1093,7 @@ loop_1:
         temp_v1->flags = (u16) (temp_v1->flags & 0xFFFE);
         goto loop_1;
     }
-    func_80029C94(D_801CA6B4);
+    toolsRemoveCommands(D_801CA6B4);
     if (D_801CA8E4 != 0) {
         memFree(D_801CA8E4);
         D_801CA8E4 = 0;

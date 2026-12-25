@@ -126,7 +126,6 @@ typedef struct {
     u32 w[10];
 } G3;
 
-void D_80043B30(void);
 extern u8 D_8006B3EE;
 extern s32 D_800A1204;
 extern s32 D_800A125C;
@@ -333,7 +332,7 @@ void programStart(void) {
     RECT rect;
     Resource *res;
 
-    func_80029C68(D_801C8DFC);
+    toolsAddCommands(D_801C8DFC);
     effectScriptStart();
     res = resourceFind(10, 0x3065696B);
     if (res != 0) {
@@ -402,7 +401,7 @@ void paletteFadeTask(S632C *obj) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C8DFC);
+    toolsRemoveCommands(D_801C8DFC);
 }
 
 #define gte_ldv3_t(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
@@ -1131,7 +1130,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         s32 size;
                         Lo *e2;
                         size = ((u16 *)e)[-6] * 4 + (s32)D_1F800008 - (s32)e;
-                        e2 = taskAlloc(size + sizeof(Sh), D_80043B30);
+                        e2 = taskAlloc(size + sizeof(Sh), particleTask);
                         if (e2 == 0) {
                             taskFree(e);
                             break;

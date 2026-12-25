@@ -100,7 +100,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    func_80029C68(D_801C673C);
+    toolsAddCommands(D_801C673C);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -198,6 +198,6 @@ void whirlTask(Wk *a0) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C673C);
+    toolsRemoveCommands(D_801C673C);
     trailsFree();
 }

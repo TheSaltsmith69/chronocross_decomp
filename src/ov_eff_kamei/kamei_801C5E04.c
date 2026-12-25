@@ -161,7 +161,7 @@ void programStart(void) {
         DrawSync(0);
     }
     actorTextureSet(0x95, 0x3BC0);
-    func_80029C68(D_801C68DC);
+    toolsAddCommands(D_801C68DC);
     effectScriptStart();
 }
 
@@ -289,7 +289,7 @@ void programEnd(void) {
     actorSetMeshFlags(temp_s1, 3, 1);
     actorTextureReset();
     temp_s1->loop = 1;
-    func_80029C94(D_801C68DC);
+    toolsRemoveCommands(D_801C68DC);
     D_8006B43E = 1;
 }
 

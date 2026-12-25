@@ -30,8 +30,8 @@ void shopMain(s32 mode) {
     D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
     D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
     D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
-    func_80026784(0x140, 0xF0);
-    func_800267A4(0x200);
+    SetGeomOffset(0x140, 0xF0);
+    SetGeomScreen(0x200);
     D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
     D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
     D_8007EE88[0].draw.r0 = 0x48;
@@ -103,8 +103,8 @@ void traderMain(s32 mode) {
     D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
     D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
     D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
-    func_80026784(0x140, 0xF0);
-    func_800267A4(0x200);
+    SetGeomOffset(0x140, 0xF0);
+    SetGeomScreen(0x200);
     D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
     D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
     D_8007EE88[0].draw.r0 = 0x48;
@@ -176,8 +176,8 @@ void smithMain(s32 mode) {
     D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
     D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
     D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
-    func_80026784(0x140, 0xF0);
-    func_800267A4(0x200);
+    SetGeomOffset(0x140, 0xF0);
+    SetGeomScreen(0x200);
     D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
     D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
     D_8007EE88[0].draw.r0 = 0x48;
@@ -3777,7 +3777,7 @@ s32 shopUploadText(u8 *s, s32 pos) {
                 shopExtraLetter(n & 7, (u8 *)buf, code - 0x83BF);
                 break;
             default:
-                g = func_800225A4(code);
+                g = biosFontGet(code);
                 shopMakeGlyph((u8)(n & 7), buf, (u16 *)g);
                 break;
             }
@@ -4392,7 +4392,7 @@ void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
     sc.vz = (sc.vz * size) >> 12;
     RotMatrix(&rot, &m);
     ScaleMatrix(&m, &sc);
-    func_80026404(&m, &t);
+    TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     modelSetFlags(D_801DFE88, 2);
@@ -4425,7 +4425,7 @@ void shopDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     sc.vz = (sc.vz * size) >> 12;
     RotMatrix(&rot, &m);
     ScaleMatrix(&m, &sc);
-    func_80026404(&m, &t);
+    TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     if (anim) {

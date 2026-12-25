@@ -626,7 +626,7 @@ void programStart(void) {
     D_801C7FD0 = 0;
     D_801C7FCC = 0;
     D_801C7FD8 = resourceData(resourceFind(0x13, 0));
-    func_80029C68(D_801C7DF4);
+    toolsAddCommands(D_801C7DF4);
     effectScriptStart();
 }
 
@@ -669,5 +669,5 @@ void programFrame(void) {
 void programEnd(void) {
     piecesFree(D_801C7FD4);
     D_801C7FD8->h12 = 0;
-    func_80029C94(D_801C7DF4);
+    toolsRemoveCommands(D_801C7DF4);
 }

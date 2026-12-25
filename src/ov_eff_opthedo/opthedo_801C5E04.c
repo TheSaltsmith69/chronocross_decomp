@@ -134,7 +134,7 @@ void stepOutTask(Ev *e) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C631C);
+    toolsAddCommands(D_801C631C);
     effectScriptStart();
 }
 
@@ -147,7 +147,7 @@ void programEnd(void) {
     BattleChar *p;
     Actor *q;
     s32 i;
-    func_80029C94(D_801C631C);
+    toolsRemoveCommands(D_801C631C);
     charPlace((MATRIX *)&a, 3, 0);
     charPlace((MATRIX *)&b, 4, 0);
     v.vx = 0;

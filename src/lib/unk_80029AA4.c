@@ -283,18 +283,43 @@ void numberToText(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
 void sprintfStub(void) {
 }
 
-/* The next four and those that begin inside them (func_80029C68, func_80029D44, ...) are gates to the developers' tools: with
- * D_8006B3F4 set they jump to 0x8031A7C8 and above, which only a development machine with more memory has. In the game they
- * return at once, or (func_80029B50, func_80029D9C, func_80029DD8) stop with an error. */
-INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029B50);
+/* Gates to the developers' tools: with D_8006B3F4 set they jump to 0x8031A7C8 and above, which only a development machine
+ * with more memory has. In the game they return at once; toolsAlloc, errorStop and errorPrint start the game again. Each
+ * file holds the gates up to the next one that the game calls. */
+/* Memory for the tools. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsAlloc);
 
-INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029C3C);
+/* A mouse in the second port, at every vertical blank. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsMouse);
+
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsSetPoint);
+
+/* The part of the screen that they use? */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsSetArea);
+
+/* The commands of an effect with their names and parameters ("NEGAPOSI", "TARGET_CRASH", ...), for the effect editor. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsAddCommands);
+
+/* The effect ends. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsRemoveCommands);
+
+/* This file has been loaded: its directory and number. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsFileLoaded);
+
+/* The same with the name of a file on the PC. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsFileLoadedAs);
+
+/* A new name for a resource of this type. */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsNewName);
+
+/* 1 to 3: what the program does now? */
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", toolsNotify);
 
 /* Stop with an error. */
-INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029D9C);
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", errorStop);
 
 /* Print an error, stop. */
-INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029DD8);
+INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", errorPrint);
 
 /* End all scripts. */
 void timelinesEndAll(void) {
@@ -381,7 +406,7 @@ SchedulerTask *timelineStart(Script *script, s32 name) {
 
     t = taskAllocMust(sizeof(SchedulerTask), timelineFrame);
     if (t == NULL) {
-        func_80029D9C();
+        errorStop();
     }
     t->data = script;
     t->time = 0;
@@ -446,7 +471,7 @@ void timelineRemove(SchedulerTask *t) {
         cur = cur->next;
     }
     if (cur == NULL) {
-        func_80029DD8("SchedulerTask unlink\n");
+        errorPrint("SchedulerTask unlink\n");
     }
 }
 

@@ -110,15 +110,15 @@ void blurDraw(void) {
     r = env.clip;
     w = r.w;
     h = r.h;
-    func_80026784(D_8007EE60 + D_8006B470.vx, D_8007EE64 + D_8006B470.vy);
-    oldH = func_80026734();
+    SetGeomOffset(D_8007EE60 + D_8006B470.vx, D_8007EE64 + D_8006B470.vy);
+    oldH = ReadGeomScreen();
     tileW = 0x50;
-    func_800267A4(0x400);
+    SetGeomScreen(0x400);
     RotMatrixZYX(&D_8006B45C, &m);
     t.vx = D_8006B464.vx;
     t.vy = D_8006B464.vy;
     t.vz = D_8006B464.vz + 0x1000;
-    func_80026404(&m, &t);
+    TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     tileH = h;
@@ -159,8 +159,8 @@ void blurDraw(void) {
             }
         }
         /* bug: when there is no room for the packets these are not set back */
-        func_800267A4(oldH);
-        func_80026784(D_8007EE60, D_8007EE64);
+        SetGeomScreen(oldH);
+        SetGeomOffset(D_8007EE60, D_8007EE64);
     }
 }
 
@@ -539,7 +539,7 @@ typedef struct {
     u8 rest[0x20];
 } PadPort;
 extern PadPort D_8007EAA8[2];
-void func_80029B8C(PadPort *);
+void toolsMouse(PadPort *);
 extern u8 D_8006B458;                 /* collect the buttons, too */
 extern u16 D_8007EE08;                /* ... here */
 
@@ -554,7 +554,7 @@ void vblankCallback(void) {
             t->func(t);
         }
         if (D_8006B3F4 != 0 && D_8007EAA8[1].status == 0 && (D_8007EAA8[1].kind >> 4) == 1) {
-            func_80029B8C(&D_8007EAA8[1]);
+            toolsMouse(&D_8007EAA8[1]);
         }
     }
     if (D_8006B458 != 0) {
@@ -618,7 +618,7 @@ void cameraScriptEndAll(void);
 void timelinesEndAll(void);
 void clearFinders(void);
 void StopCARD(void);
-void func_80042AE8(void);             /* start the main program again */
+void programRestart(void);             /* start the main program again */
 
 static inline void setUp(void) {
     D_8007E9E8[0].motors = 0;
@@ -670,7 +670,7 @@ void L8003F63C(void) {
         StopCARD();
         ResetCallback();
         SetDispMask(0);
-        func_80042AE8();
+        programRestart();
     }
 }
 

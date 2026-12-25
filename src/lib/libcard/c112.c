@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libcard/c112", func_80018D34);
+INCLUDE_ASM("asm/nonmatchings/lib/libcard/c112", _bu_init);

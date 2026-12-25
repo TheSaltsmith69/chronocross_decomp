@@ -1334,7 +1334,7 @@ void programStart(void) {
     Actor *k;
     s32 i;
 
-    func_80029C68(D_801CB1E8);
+    toolsAddCommands(D_801CB1E8);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -1385,6 +1385,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801CB1E8);
+    toolsRemoveCommands(D_801CB1E8);
     trailsFree();
 }

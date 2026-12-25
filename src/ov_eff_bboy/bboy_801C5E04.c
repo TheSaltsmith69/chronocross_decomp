@@ -73,7 +73,7 @@ void programStart(void) {
     u32 f;
     u16 *p;
 
-    func_80029C68(D_801C6090);
+    toolsAddCommands(D_801C6090);
     effectScriptStart();
     f = (u32)particleCarryActor;
     p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x79617762)))->script, 0x48);
@@ -87,5 +87,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6090);
+    toolsRemoveCommands(D_801C6090);
 }

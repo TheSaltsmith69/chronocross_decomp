@@ -89,7 +89,7 @@ void programStart(void) {
     Actor *q = p->actor;
     D_801C68B4 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
-    func_80029C68(D_801C686C);
+    toolsAddCommands(D_801C686C);
     effectScriptStart();
 }
 
@@ -141,7 +141,7 @@ void programEnd(void) {
     D_801C68B4 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    func_80029C94(D_801C686C);
+    toolsRemoveCommands(D_801C686C);
 }
 
 /* Moves a vertex while the model is skinned. */

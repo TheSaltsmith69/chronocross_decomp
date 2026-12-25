@@ -54,7 +54,7 @@ void programStart(void) {
     buf = memAlloc(fileSize(8), 1, 1);
     D_801C61C4 = buf;
     fileLoad(8, buf, 0);
-    func_80029C68(D_801C61C8);
+    toolsAddCommands(D_801C61C8);
     timelineStartByName(0x74696E69);
 }
 
@@ -76,7 +76,7 @@ void genParticlesEnd(void *gen) {
 retry:
     t = (Task *)(D_1F800008 + 1);
     while (t->next != 0) {
-        if (t->used && t->func == func_80043B30) {
+        if (t->used && t->func == particleTask) {
             p = (Particle *)t->data;
             if (p->gen == gen && p->life != 0) {
                 p->life = 1;
@@ -103,7 +103,7 @@ void genParticlesEndFree(void *gen) {
     t = (Task *)(base + 1);
     if (t->next != 0) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */
-        void *func = func_80043B30;
+        void *func = particleTask;
         s16 one = 1;
         s32 flag = 0x40000;   /* PF_CHILD_FREE */
         u32 start = (u32)base;
@@ -122,5 +122,5 @@ void genParticlesEndFree(void *gen) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C61C8);
+    toolsRemoveCommands(D_801C61C8);
 }

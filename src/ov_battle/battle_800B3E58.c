@@ -189,7 +189,7 @@ TrailNode *Kz_afImgProcCreate(Actor *a, s32 i, void *draw) {
         r->draw = draw;
         r->actor = a;
     } else {
-        func_80029DD8((char *)D_800A38B8);
+        errorPrint((char *)D_800A38B8);
         r = 0;
     }
     return r;
@@ -686,10 +686,10 @@ void Kz_ActionRead(void) {
             fileSetDirectory(0xF);
             c = lookupCaster(0);
             if (c == 0) {
-                func_80029DD8("Kz_ActionRead()\n  " CASTER_IS_NULL);
+                errorPrint("Kz_ActionRead()\n  " CASTER_IS_NULL);
             }
             if (D_800A32D4 != 0) {
-                func_80029DD8("Kz_ActionRead()\n  " STILL_LOADED);
+                errorPrint("Kz_ActionRead()\n  " STILL_LOADED);
             }
             i = 1;
             file = (c->h18 & 0x7FFF) + 2;
@@ -716,7 +716,7 @@ void Kz_ActionRead(void) {
         case 7:
             break;
         default:
-            func_80029DD8("Kz_ActionRead()\n  " BAD_ACTION);
+            errorPrint("Kz_ActionRead()\n  " BAD_ACTION);
             break;
         }
         D_800D9B58[i].file = 0;
@@ -773,11 +773,11 @@ void Kz_resourceOpenExec(Resource *p) {
     BattleChar *c;
     Resource *r;
 
-    func_80029CEC(p, 0xF, (s16)D_800D9BD8);
+    toolsFileLoaded(p, 0xF, (s16)D_800D9BD8);
     openResource(p);
     c = lookupCaster(0);
     if (c == 0) {
-        func_80029DD8("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
+        errorPrint("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
     }
     if ((c->w14 >> 11) & 1) {
         r = resourceFind(0x25, ((lowestBit(c->b2F) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
@@ -811,16 +811,16 @@ void Kz_ActionStart(void) {
     case 1:
         c = lookupCaster(0);
         if (c == 0)
-            func_80029DD8("Kz_ActionStart()\n  " CASTER_IS_NULL);
+            errorPrint("Kz_ActionStart()\n  " CASTER_IS_NULL);
         a = c->actor;
         s = D_800A32D4;
         if (s == 0)
-            func_80029DD8("Kz_ActionStart()\n  " NOT_LOADED);
+            errorPrint("Kz_ActionStart()\n  " NOT_LOADED);
         if ((s->flags & 0x3F) == 0) {
             Kz_resourceOpenExec(s);
             p = fileFindResource(0x19, 0x307461, s->flags & 0x3F); /* "at0" */
             if (p == 0)
-                func_80029DD8("Kz_ActionStart()\n  " NO_MOTION);
+                errorPrint("Kz_ActionStart()\n  " NO_MOTION);
             w = (s32)resourceData(p);
             a->motions = (void *)w;
             actorSetMoreMotions(a, (void *)w);
@@ -862,7 +862,7 @@ void Kz_ActionStart(void) {
         }
         p = fileFindResource(0x1A, 0x6B7461, s->flags & 0x3F); /* "atk" */
         if (p == 0)
-            func_80029DD8("Kz_ActionStart()\n  " NO_SEQUENCE);
+            errorPrint("Kz_ActionStart()\n  " NO_SEQUENCE);
         seq = resourceData(p);
         scriptSetMore(a, seq);
         n = 0;
@@ -888,7 +888,7 @@ void Kz_ActionStart(void) {
     case 7:
         break;
     default:
-        func_80029DD8("Kz_ActionStart()\n  " BAD_ACTION);
+        errorPrint("Kz_ActionStart()\n  " BAD_ACTION);
         break;
     }
 }
@@ -1031,9 +1031,9 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                         actorDrawFT3(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
                         if (c.cd & 0x10) {
-                            func_800B6940(a, data, count, ot);
+                            fighterDrawFT3Far(a, data, count, ot);
                         } else {
-                            func_800B66C4(a, data, count, ot);
+                            fighterDrawFT3(a, data, count, ot);
                         }
                     }
                     break;
@@ -1043,9 +1043,9 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                         actorDrawFT4(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
                         if (c.cd & 0x10) {
-                            func_800B6EDC(a, data, count, ot);
+                            fighterDrawFT4Far(a, data, count, ot);
                         } else {
-                            func_800B6BE4(a, data, count, ot);
+                            fighterDrawFT4(a, data, count, ot);
                         }
                     }
                     break;
@@ -1055,13 +1055,13 @@ void fighterDrawParts(Actor *a, u32 *ot) {
     }
 }
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B66C4);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", fighterDrawFT3);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B6940);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", fighterDrawFT3Far);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B6BE4);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", fighterDrawFT4);
 
-INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B6EDC);
+INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", fighterDrawFT4Far);
 /* 1: every fighter that takes part waits for its turn. */
 s32 nobodyHasTurn(void) {
     s32 r = 1;
@@ -3349,14 +3349,14 @@ void menuParty(void) {
             k = d->fighter;
             D_800DA728[k].b11 = 0;
             D_800DABD8[d->fighter] = 0;
-            func_80029D70(1, k, d);
+            toolsNotify(1, k, d);
             D_800DAA50 = 0;
         } else {
             d->running = 1;
             k = d->fighter;
             D_800DA728[k].b11 = 1;
             D_800DABD8[d->fighter] = 1;
-            func_80029D70(3, k, d);
+            toolsNotify(3, k, d);
             D_800DAA50 = 1;
         }
     }
@@ -4793,7 +4793,7 @@ void displayFontDraw(s16 x, s16 y, s32 font, s32 n, s32 semi, s32 color, u8 smal
                             D_800DA9B0 += sizeof(POLY_FT4);
                         }
                         if (p == 0) {
-                            func_80029D9C();
+                            errorStop();
                         }
                         *(s32 *)&p->r0 = color;
                         *(u32 *)&p->u0 = *(u32 *)&e->u;
@@ -5904,7 +5904,7 @@ s32 battleGoesOn(void) {
 void battleMain(void) {
     u8 go = 1;
 
-    ((void (*)(s32))func_80029D70)(3);
+    ((void (*)(s32))toolsNotify)(3);
     D_800D8F88 = 1;
     vblankCallAdd(D_800D92F4);
     actionSetEndFunc(actionOverAll);

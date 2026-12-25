@@ -100,7 +100,7 @@ void programStart(void) {
     D_801C625C[0] = *bc;
     setTargetFinder(replacedTarget);
     setCasterFinder(replacedCaster);
-    func_80029C68(D_801C6214);
+    toolsAddCommands(D_801C6214);
     effectScriptStart();
 }
 
@@ -108,7 +108,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6214);
+    toolsRemoveCommands(D_801C6214);
     setTargetFinder(D_801C6860);
     setCasterFinder(D_801C685C);
 }

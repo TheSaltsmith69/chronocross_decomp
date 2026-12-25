@@ -393,12 +393,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    func_80026404(&m0, &v);
+    TransMatrix(&m0, &v);
     RotMatrix(rot, &m1);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    func_80026404(&m2, &v);
+    TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
     CompMatrix(D_8007ED6C, &out, &out);
@@ -419,7 +419,7 @@ void programStart(void) {
     BattleChar *temp_v0;
 
     D_801C7A5C = 0;
-    func_80029C68(D_801C7A2C);
+    toolsAddCommands(D_801C7A2C);
     effectScriptStart();
     D_801C7A68 = 0;
     temp_v0 = lookupCaster(0);
@@ -455,7 +455,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C7A2C);
+    toolsRemoveCommands(D_801C7A2C);
 }
 
 /* Moves a vertex while the model is skinned. */

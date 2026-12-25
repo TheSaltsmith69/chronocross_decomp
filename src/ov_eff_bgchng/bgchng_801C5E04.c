@@ -70,7 +70,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
 
 void programStart(void) {
     D_8006B43E = 0;
-    func_80029C68(D_801C6158);
+    toolsAddCommands(D_801C6158);
     effectScriptStart();
 }
 
@@ -78,6 +78,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6158);
+    toolsRemoveCommands(D_801C6158);
     D_8006B43E = 1;
 }

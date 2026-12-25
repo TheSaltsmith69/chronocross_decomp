@@ -90,7 +90,7 @@ void command180(EffectMsg *arg0) {
 void programStart(void) {
     BattleChar *temp_v0;
 
-    func_80029C68(D_801C6398);
+    toolsAddCommands(D_801C6398);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -104,7 +104,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6398);
+    toolsRemoveCommands(D_801C6398);
     trailsFree();
 }
 

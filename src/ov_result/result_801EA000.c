@@ -21,7 +21,7 @@ typedef struct {
 typedef struct { u8 pad0[10]; u8 icon, bB; } ItemInfo;
 
 /* the main EXE */
-extern u8 *D_80042AE0;
+extern u8 *programPlace;
 extern u8 D_8005783C[];                       /* archive of texts */
 extern u8 D_8006401D;
 extern Resource *D_8006EB18, *D_8006EB1C;
@@ -843,12 +843,12 @@ void resultLoadTables(void) {
     s32 n;
     s32 unused[2];
 
-    memSetStart(D_80042AE0);
+    memSetStart(programPlace);
     if (D_8006EBC0 != 0) {
         fileSetDirectory(8);
         n = fileSize(2) + 3;
         n &= ~3;
-        memSetStart(D_80042AE0 + n);
+        memSetStart(programPlace + n);
     }
     packetBuffersMake(0x9C40, 0);
     taskMemoryMake(0x100, 0);
@@ -891,7 +891,7 @@ void resultLoadTables(void) {
 void resultLoadNext(void) {
     if (D_8006EBC0 != 0) {
         fileSetDirectory(8);
-        fileLoad(2, D_80042AE0, 0);
+        fileLoad(2, programPlace, 0);
         do {
         } while (filesLoading() != 0);
         D_801F27E1 += 1;

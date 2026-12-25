@@ -112,7 +112,7 @@ void programStart(void) {
     BattleChar *ac;
     s32 i;
 
-    func_80029C68(D_801C6508);
+    toolsAddCommands(D_801C6508);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -249,6 +249,6 @@ void screenNegativeTask(s16 *a0) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6508);
+    toolsRemoveCommands(D_801C6508);
     trailsFree();
 }

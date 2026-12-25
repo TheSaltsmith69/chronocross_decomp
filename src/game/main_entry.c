@@ -42,7 +42,7 @@ int main(void) {
             PClseek(fd, 0, 0);
             PCread(fd, (void *)0x80300000, size);
             do { do { do { /* FAKE: the loops */
-                func_80028614(fd);
+                PCclose(fd);
             } while (0); } while (0); } while (0);
         }
     }
@@ -67,9 +67,9 @@ int main(void) {
         fd = PCopen("c:/work/cdrom/prog/title.prg", 0, 0);
         size = PClseek(fd, 0, 2);
         PClseek(fd, 0, 0);
-        memSetStart((u8 *)func_80042AE0 + size);
-        PCread(fd, func_80042AE0, size);
-        func_80028614(fd);
+        memSetStart((u8 *)programPlace + size);
+        PCread(fd, programPlace, size);
+        PCclose(fd);
         e = &D_80072418[D_8006CE2C.now];
         instructionCacheClear();
         initActors();

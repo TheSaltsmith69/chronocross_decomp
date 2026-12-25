@@ -223,7 +223,7 @@ void suckInTask(Tk2 *t) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C66AC);
+    toolsAddCommands(D_801C66AC);
     effectScriptStart();
     D_801C66DC.x = 0;
     D_801C66DC.y = -0x6C0;
@@ -234,5 +234,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C66AC);
+    toolsRemoveCommands(D_801C66AC);
 }

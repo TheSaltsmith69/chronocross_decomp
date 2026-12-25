@@ -278,7 +278,7 @@ void programStart(void) {
     memNameNext(D_801C7D98);
     t->w8 = memAlloc(n, 1, 6);
     fileLoad(t->w0 + 2, t->w8, 0);
-    func_80029C68(D_801C7DA4);
+    toolsAddCommands(D_801C7DA4);
     i = 0;
     D_801C7DEC = 0;
     D_801C7E50 = lookupCaster(0);
@@ -733,5 +733,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C7DA4);
+    toolsRemoveCommands(D_801C7DA4);
 }

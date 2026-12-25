@@ -737,7 +737,7 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
     }
     if (D_8006B3F4 != 0 && !(func_803401EC(s->who) && func_803401EC(s->who2))) {
         /* "Ain't got the target or caster this position is relative to" */
-        func_80029DD8("\221\212\221\316\222l\202\360\216w\222\350\202\265\202\304\202\242\202\351\ntarget\ncaster\n\202\252\202\313\202\245");
+        errorPrint("\221\212\221\316\222l\202\360\216w\222\350\202\265\202\304\202\242\202\351\ntarget\ncaster\n\202\252\202\313\202\245");
         return 0;
     }
     actor = charPlaceBetween(&m, s->who, s->part, s->who2, s->part2, 0);
@@ -872,7 +872,7 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     pathMeasure(lens);
     n = eye->count - 1;
     if (eye->count == at->count && lens->count != eye->count) {
-        func_80029D9C();
+        errorStop();
     }
     switch (timing) {
     case 1:
@@ -978,7 +978,7 @@ void cameraLook(void) {
     v.vx = x; \
     v.vy = y; \
     v.vz = z; \
-    func_80026404(m, &v);
+    TransMatrix(m, &v);
 
 extern MATRIX D_8007ED28;             /* not used afterwards */
 extern SVECTOR D_8007EC28[];
@@ -1350,7 +1350,7 @@ void actorAttachPoint(Actor *actor, s32 n, SVECTOR *pos, MATRIX *m) {
     v.vx = pos->vx;
     v.vy = pos->vy;
     v.vz = pos->vz;
-    func_80026404(m, &v);
+    TransMatrix(m, &v);
 }
 
 /* Build a look-at matrix from eye, target and up vectors. */
@@ -1457,7 +1457,7 @@ void cameraScriptUnlink(CameraTask *o) {
         p = p->next;
     }
     if (p == 0) {
-        func_80029DD8(D_800632FC);
+        errorPrint(D_800632FC);
     }
 }
 
@@ -1536,7 +1536,7 @@ void cameraUse(void *m) {
     if (D_8006B234 != 0) {
         D_8006B230 = D_8006B234;
         fogSetNearFar(D_8007EDE8, D_8007EDE2, D_8006B230);
-        func_800267A4(D_8006B230);
+        SetGeomScreen(D_8006B230);
         D_8006B234 = 0;
     }
 }
@@ -1696,7 +1696,7 @@ extern char D_80063444[];             /* "ym effect work" */
     if (b->mask == 0x80) { \
         b->byte = *b->src++; \
         if (b->byte == -1) { \
-            func_80029DD8(D_80063428); \
+            errorPrint(D_80063428); \
         } \
         b->count++; \
     }
@@ -2027,7 +2027,7 @@ Particle *particleMakeAll(ParticleGen *gen) {
                         n->v68.v[1] = o->v68.v[1];
                         n->v68.v[2] = o->v68.v[2];
                     }
-                    func_80043B30(n);
+                    particleTask(n);
                 }
             }
             D_8006B254 = 0;
@@ -2146,17 +2146,17 @@ Particle *particleMake(ParticleGen *a) {
     }
     ex = (a->flags >> 9) & 1;
     if (ex) {
-        o = taskAlloc(sizeof(ParticleEx), func_80043B30);
+        o = taskAlloc(sizeof(ParticleEx), particleTask);
         x = large;
         x->path = 0;
     } else {
         ex = (a->flags >> 1) & 1;
         if (ex) {
-            o = taskAlloc(0xD8, func_80043B30);
+            o = taskAlloc(0xD8, particleTask);
             x = large;
             x->path = 0;
         } else {
-            o = taskAlloc(sizeof(Particle), func_80043B30);
+            o = taskAlloc(sizeof(Particle), particleTask);
         }
     }
     if (o == 0) {
@@ -2502,7 +2502,7 @@ Particle *particleMake(ParticleGen *a) {
                 }
             again:
                 q = 0;
-                while ((q = taskFindNext(q, func_80043B30)) != 0) {
+                while ((q = taskFindNext(q, particleTask)) != 0) {
                     if (q != o && q->res == o->res && q->h7A == c) {
                         particleEnd(q);
                         goto again;
@@ -2909,7 +2909,7 @@ Particle *particleMake(ParticleGen *a) {
     restart:
         b = (Task *)(D_1F800008 + 1);
         while (b->next != 0) {
-            if (b->used && b->func == (void *)func_80043B30) {
+            if (b->used && b->func == (void *)particleTask) {
                 z = (s32)b->data;
 
                 if (((Particle *)z)->gen == a && (Particle *)z != o) {
@@ -2939,7 +2939,7 @@ extern u16 D_80086FB0;                /* how many lines of the screen the genera
 extern DR_TPAGE *D_8006B420[];        /* one for each way to blend */
 extern ParticleGen *D_803DEFCC;       /* tool for tests: the generator that is in its editor */
 void packetAddCopy(void *ot, DR_TPAGE *);     /* add a copy of the packet */
-void func_80043F0C(void);             /* run the tasks */
+void tasksRun(void);             /* run the tasks */
 
 /* Cover the screen with a color. */
 static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {
@@ -3053,7 +3053,7 @@ void updateParticles(void) {
     D_80086FB0 = VSync(1) - D_80086FB0;
     D_8007E870 = D_800A123C;
     if (D_1F800008 != 0) {
-        func_80043F0C();
+        tasksRun();
         for (t = (Task *)(D_1F800008 + 1); t->next != 0; t = next) {
             next = taskAt(t->next);
             if (t->used) {
@@ -3303,7 +3303,7 @@ void particleReborn(Particle *o) {
             }
             frames = D_1F800010;
             D_1F800010 = 0;
-            func_80043B30(n);
+            particleTask(n);
             D_1F800010 = frames;
             if (o < n) {
                 taskSetFunc(n, particleFirstFrame); /* its turn comes in this frame, too: skip that */
@@ -3336,7 +3336,7 @@ void particleMoveSync(Particle *o) {
             for (i = 0; i <= gen->more; i++) {
                 n = particleMakeAll(gen);
                 if (n != 0) {
-                    func_80043B30(n);
+                    particleTask(n);
                 }
             }
             gen->wait = gen->interval;
@@ -4463,7 +4463,7 @@ void genEndByName(s32 name) {
             t = (Task *)(D_1F800008 + 1);
             if (t->next != 0) {
                 do {
-                    if (t->used && t->func == func_80043B30) {
+                    if (t->used && t->func == particleTask) {
                         Particle *o = (Particle *)t->data;
 
                         if (o->gen == g) {
@@ -4548,7 +4548,7 @@ void *genMakeParticle(ParticleGen *g) {
     Particle *o = particleMakeAll(g);
 
     if (o == 0) {
-        func_80029D9C();
+        errorStop();
     }
     return o;
 }
@@ -4705,7 +4705,7 @@ outer:
         while (t->next != 0) {
             if (t->used) {
                 o = (Particle *)t->data;
-                if (t->func == (void *)func_80043B30 && o->life != 0) {
+                if (t->func == (void *)particleTask && o->life != 0) {
                     particleEnd(o);
                     goto outer;
                 }
@@ -4744,7 +4744,7 @@ again: \
         return; \
     } \
     do { \
-        if (t->used && t->func == func_80043B30) { \
+        if (t->used && t->func == particleTask) { \
             Particle *o = (Particle *)t->data; \
             if (o->gen == g) { \
                 found \
@@ -4907,7 +4907,7 @@ Particle *genNextParticle(Particle *prev, Resource *r) {
         t = taskAt(next);
     }
     while (t->next != 0) {
-        if (t->used && t->func == (void *)func_80043B30) {
+        if (t->used && t->func == (void *)particleTask) {
             o = (Particle *)t->data;
             if (o->gen == g) {
                 return o;
@@ -5029,7 +5029,7 @@ void particlesForgetGen(Resource *r) {
 
     if (memory != 0) {
         for (t = (Task *)(memory + 1); t->next != 0; t = taskAt(t->next)) {
-            if (t->used && t->func == (void *)func_80043B30) {
+            if (t->used && t->func == (void *)particleTask) {
                 Particle *o = (Particle *)t->data;
 
                 if (o->after == r) {
@@ -5102,7 +5102,7 @@ void genTask(ParticleGen *g) {
 
 /* Let a new particle pass one frame. */
 void particleFirstFrame(void *task) {
-    taskSetFunc(task, func_80043B30);
+    taskSetFunc(task, particleTask);
 }
 
 /* PF_FORWARD: turn it to where it flies. */

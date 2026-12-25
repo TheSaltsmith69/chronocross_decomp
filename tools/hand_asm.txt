@@ -3,52 +3,52 @@
 # "game C" figure. Module "main" is the EXE.
 # module function  # reason
 
-main func_800225A4  # BIOS call stub (jump to 0xB0 with the call number in t1)
-main func_80042AE0  # start-up fragment: lb from a fixed address, no return
-main func_80042AE8  # start-up fragment: loads ra by hand and returns through it
-main func_80043B30  # compiler output edited by hand: at 80043E0C the "+0xFF" of a signed /256 sits in the bgez delay slot, so it is always added; GTE wait slots filled by hand
-main func_80043F0C  # 0x24 stack frame (not 8-aligned) and lui before the prologue; gcc emits neither
-main func_8009107C  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_800912F4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80091590  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_8009185C  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80091B40  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80091DF0  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_800920D4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80092404  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80092964  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80092BE4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80092E9C  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80093170  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80093470  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80093728  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80093A24  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80093DA0  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
-main func_80099004  # GTE code by hand: 2 trapping add/addi/sub, which gcc never emits
-main func_80099060  # GTE code by hand: 4 trapping add/addi/sub, which gcc never emits
-main func_8009D0EC  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-main func_8009D35C  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-main func_8009D5F0  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
-main func_8009D8DC  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
-main func_8009DF94  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-main func_8009E204  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-main func_8009E498  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
-main func_8009E784  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
-main func_8009EDF8  # GTE code by hand: 15 trapping add/addi/sub, which gcc never emits
-main func_8009F0D0  # GTE code by hand: 15 trapping add/addi/sub, which gcc never emits
-main func_8009F3D0  # GTE code by hand: 19 trapping add/addi/sub, which gcc never emits
-main func_8009F72C  # GTE code by hand: 19 trapping add/addi/sub, which gcc never emits
-ov_field func_800A4124  # libpress (PsyQ library) hand assembly
-ov_field func_800A4154  # libpress (PsyQ library) hand assembly: MDEC bitstream decoder
-ov_field func_800DE330  # GTE code by hand: 50 trapping add/addi/sub, which gcc never emits
-ov_field func_800DEA18  # GTE code by hand: 60 trapping add/addi/sub, which gcc never emits
-ov_field func_800DF768  # GTE code by hand: 17 trapping add/addi/sub, which gcc never emits
-ov_field func_800DFA74  # GTE code by hand: 17 trapping add/addi/sub, which gcc never emits
-ov_field func_800DFDA8  # GTE code by hand: 22 trapping add/addi/sub, which gcc never emits
-ov_field func_800E0148  # GTE code by hand: 22 trapping add/addi/sub, which gcc never emits
-ov_battle func_800A8798  # GTE code by hand: 44 trapping add/addi/sub, which gcc never emits
-ov_battle func_800A8D98  # GTE code by hand: 54 trapping add/addi/sub, which gcc never emits
-ov_battle func_800B66C4  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-ov_battle func_800B6940  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
-ov_battle func_800B6BE4  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
-ov_battle func_800B6EDC  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main biosFontGet  # BIOS call stub (jump to 0xB0 with the call number in t1)
+main programPlace  # start-up fragment: lb from a fixed address, no return
+main programRestart  # start-up fragment: loads ra by hand and returns through it
+main particleTask  # compiler output edited by hand: at 80043E0C the "+0xFF" of a signed /256 sits in the bgez delay slot, so it is always added; GTE wait slots filled by hand
+main tasksRun  # 0x24 stack frame (not 8-aligned) and lui before the prologue; gcc emits neither
+main modelDrawNormalF3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalFT3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalG3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalGT3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalF4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalFT4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalG4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawNormalGT4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogF3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogFT3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogG3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogGT3  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogF4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogFT4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogG4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main modelDrawFogGT4  # GTE code by hand: 3 trapping add/addi/sub, which gcc never emits
+main vertsTransform  # GTE code by hand: 2 trapping add/addi/sub, which gcc never emits
+main vertsMix  # GTE code by hand: 4 trapping add/addi/sub, which gcc never emits
+main actorDrawMeshFT3  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+main actorDrawMeshFT3Far  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+main actorDrawMeshFT4  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main actorDrawMeshFT4Far  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main actorDrawMirroredFT3  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+main actorDrawMirroredFT3Far  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+main actorDrawMirroredFT4  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main actorDrawMirroredFT4Far  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+main actorDrawFadingFT3  # GTE code by hand: 15 trapping add/addi/sub, which gcc never emits
+main actorDrawFadingFT3Far  # GTE code by hand: 15 trapping add/addi/sub, which gcc never emits
+main actorDrawFadingFT4  # GTE code by hand: 19 trapping add/addi/sub, which gcc never emits
+main actorDrawFadingFT4Far  # GTE code by hand: 19 trapping add/addi/sub, which gcc never emits
+ov_field DecDCTvlcSize  # libpress (PsyQ library) hand assembly
+ov_field DecDCTvlc  # libpress (PsyQ library) hand assembly: MDEC bitstream decoder
+ov_field fieldDrawLitGT3  # GTE code by hand: 50 trapping add/addi/sub, which gcc never emits
+ov_field fieldDrawLitGT4  # GTE code by hand: 60 trapping add/addi/sub, which gcc never emits
+ov_field fieldModelDrawFT3  # GTE code by hand: 17 trapping add/addi/sub, which gcc never emits
+ov_field fieldModelDrawFT3Far  # GTE code by hand: 17 trapping add/addi/sub, which gcc never emits
+ov_field fieldModelDrawFT4  # GTE code by hand: 22 trapping add/addi/sub, which gcc never emits
+ov_field fieldModelDrawFT4Far  # GTE code by hand: 22 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawLitGT3  # GTE code by hand: 44 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawLitGT4  # GTE code by hand: 54 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawFT3  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawFT3Far  # GTE code by hand: 14 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawFT4  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits
+ov_battle fighterDrawFT4Far  # GTE code by hand: 18 trapping add/addi/sub, which gcc never emits

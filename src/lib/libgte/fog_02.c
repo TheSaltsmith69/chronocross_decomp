@@ -22,4 +22,4 @@ void SetFogNearFar(s32 a, s32 b, s32 h) {
 }
 __asm__(".word 0, 0, 0");
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgte/fog_02", func_80025694);
+INCLUDE_ASM("asm/nonmatchings/lib/libgte/fog_02", libgteId);

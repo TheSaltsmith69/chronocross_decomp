@@ -107,7 +107,7 @@ void command183() {
 void programStart(void) {
     D_801C6670 = 0;
     gensPlaceAtTarget();
-    func_80029C68(D_801C65F8);
+    toolsAddCommands(D_801C65F8);
     effectScriptStart();
 }
 
@@ -115,7 +115,7 @@ void programStart(void) {
 void particleRise(Particle *a0) {
     D_801C6684 = lookupTarget(0);
     a0->y -= (D_801C6688 * D_1F800010) << 16;
-    func_80043B30(a0);
+    particleTask(a0);
 }
 
 void gensPlaceAtTarget(void) {
@@ -213,5 +213,5 @@ void programEnd(void) {
     temp_a1 = temp_v0->actor;
     D_801C6684 = temp_v0;
     temp_a1->pos.vy = 0;
-    func_80029C94(D_801C65F8);
+    toolsRemoveCommands(D_801C65F8);
 }

@@ -183,7 +183,7 @@ void programStart(void) {
     for (i = 0x13; i >= 0; i--) {
         D_801CC97C[i] = 0;
     }
-    func_80029C68(D_801C793C);
+    toolsAddCommands(D_801C793C);
     effectScriptStart();
     q = lookupCaster(0);
     D_801C79E8 = q;
@@ -615,5 +615,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C793C);
+    toolsRemoveCommands(D_801C793C);
 }

@@ -58,7 +58,7 @@ extern DR_TWIN D_8007E900;
 extern s32 D_800A120C;
 void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
 
-void func_80018D34(void);
+void _bu_init(void);
 void StartCARD(void);
 void battleProgram(void);
 void battleTestProgram(void);
@@ -69,10 +69,10 @@ void modelMakeVertNormals(Model *, s32); /* compute the normals of the corners *
 void Kz_modelGetNormalPolygon(Model *, s32); /* of the faces */
 
 /* the same for ov_field and ov_battle: draw FT3 and FT4 of a character, in assembly */
-void func_800DE330(s32 count, void *prims, u32 *ot);
-void func_800DEA18(s32 count, void *prims, u32 *ot);
-void func_800A8798(s32 count, void *prims, u32 *ot);
-void func_800A8D98(s32 count, void *prims, u32 *ot);
+void fieldDrawLitGT3(s32 count, void *prims, u32 *ot);
+void fieldDrawLitGT4(s32 count, void *prims, u32 *ot);
+void fighterDrawLitGT3(s32 count, void *prims, u32 *ot);
+void fighterDrawLitGT4(s32 count, void *prims, u32 *ot);
 
 void areaBitsClear(void);
 s32 songChangeStart(s32 song, s32, s32);
@@ -666,7 +666,7 @@ void programsAddBattle(void) {
 void memcardStart(void) {
     InitCARD(0);
     StartCARD();
-    func_80018D34();
+    _bu_init();
     ChangeClearPAD(0);
 }
 
@@ -2132,9 +2132,9 @@ void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
         size = n * sizeof(POLY_GT3);
         if (D_1F800014 + k * size <= D_1F80000C) {
             if (D_8006B479 == 0 || D_8006B479 == 2) {
-                func_800DE330(count, prims, ot);
+                fieldDrawLitGT3(count, prims, ot);
             } else {
-                func_800A8798(count, prims, ot);
+                fighterDrawLitGT3(count, prims, ot);
             }
         }
     }
@@ -2160,9 +2160,9 @@ void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
         size = n * sizeof(POLY_GT4);
         if (D_1F800014 + k * size <= D_1F80000C) {
             if (D_8006B479 == 0 || D_8006B479 == 2) {
-                func_800DEA18(count, prims, ot);
+                fieldDrawLitGT4(count, prims, ot);
             } else {
-                func_800A8D98(count, prims, ot);
+                fighterDrawLitGT4(count, prims, ot);
             }
         }
     }
@@ -2565,7 +2565,7 @@ void sticksSwap(Controller *c) {
 }
 
 /* A call to the BIOS (B0, 0x51: Krom2RawAdd). */
-INCLUDE_ASM("asm/nonmatchings/game/main", func_800225A4);
+INCLUDE_ASM("asm/nonmatchings/game/main", biosFontGet);
 
 /* The inverse of a matrix, without its translation. */
 void matrixInverse(MATRIX *in, MATRIX *out) {

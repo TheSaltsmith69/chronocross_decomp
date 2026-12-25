@@ -790,3 +790,16 @@ newGamePlusStart = 0x801EE0B0; // type:func
 monsterMenuRun = 0x801F07BC; // type:func
 standInMenuRun = 0x801F0A84; // type:func
 partyMenuRun = 0x801F0CD8; // type:func
+
+// a label of the EXE
+softReset = 0x8003F63C; // type:func
+
+// hand-written assembly
+DecDCTvlcSize = 0x800A4124; // type:func
+DecDCTvlc = 0x800A4154; // type:func
+fieldDrawLitGT3 = 0x800DE330; // type:func
+fieldDrawLitGT4 = 0x800DEA18; // type:func
+fieldModelDrawFT3 = 0x800DF768; // type:func
+fieldModelDrawFT3Far = 0x800DFA74; // type:func
+fieldModelDrawFT4 = 0x800DFDA8; // type:func
+fieldModelDrawFT4Far = 0x800E0148; // type:func

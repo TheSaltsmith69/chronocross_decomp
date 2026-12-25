@@ -266,7 +266,7 @@ s32 fileSize(s32 file) {
         fd = PCopen(fileNameOnPc(file), 0, 0);
         if (fd != -1) {
             size = PClseek(fd, 0, 2);
-            func_80028614(fd);
+            PCclose(fd);
         }
     }
     if (size == 0) {
@@ -538,7 +538,7 @@ void filesCancel(void) {
         D_800878F0 = 0;
         if (D_8006B4CC != -1) {
             for (i = 0; i < 4; i++) {
-                ret = func_80028614(D_8006B4CC);
+                ret = PCclose(D_8006B4CC);
                 if (ret == 0) {
                     break;
                 }
@@ -592,7 +592,7 @@ void pcFileLoad(s32 file) {
         }
         i = 0;
         while (i < 4) {
-            ret = func_80028614(fd);
+            ret = PCclose(fd);
             if (ret == 0) {
                 break;
             }
@@ -1095,7 +1095,7 @@ u8 *sectorNext(void) {
             if (D_800878F4 <= 0) {
                 D_800878F4 = 0;
                 for (i = 0; i < 4; i++) {
-                    ret = func_80028614(D_8006B4CC);
+                    ret = PCclose(D_8006B4CC);
                     if (ret == 0) {
                         break;
                     }
@@ -1389,7 +1389,7 @@ void *pcFileRead(char *name, s32 *sizeOut) {
         }
         ret = 1;
         for (i = 0; i < 4; i++) {
-            ret = func_80028614(fd);
+            ret = PCclose(fd);
             if (ret == 0) {
                 break;
             }
@@ -1461,7 +1461,7 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
         }
         {
             for (i = 0; i < 4; i++) {
-                i = func_80028614(D_8006B4CC);    /* bug: -1 starts the loop again, for ever */
+                i = PCclose(D_8006B4CC);    /* bug: -1 starts the loop again, for ever */
                 if (i == 0) {
                     break;
                 }

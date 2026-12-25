@@ -40,7 +40,7 @@ void programStart(void) {
     Actor *k;
     BattleChar *ac;
 
-    func_80029C68(D_801C62E8);
+    toolsAddCommands(D_801C62E8);
     trailsAlloc(1);
     trailsClear();
     e = resourceFind(0x14, 0x30746361);
@@ -164,5 +164,5 @@ void programEnd(void) {
         p->e[i].b = &p->e[i];
         p->e[i].c = 0;
     }
-    func_80029C94(D_801C62E8);
+    toolsRemoveCommands(D_801C62E8);
 }

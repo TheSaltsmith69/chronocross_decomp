@@ -2,4 +2,4 @@
 
 INCLUDE_ASM("asm/nonmatchings/lib/libgte/patchgte", _patch_gte);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libgte/patchgte", func_800278B0);
+INCLUDE_ASM("asm/nonmatchings/lib/libgte/patchgte", gtePatchCode);

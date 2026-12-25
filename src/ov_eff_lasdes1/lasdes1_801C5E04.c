@@ -309,7 +309,7 @@ void programStart(void) {
     s32 i, n;
     u32 f;
 
-    func_80029C68(D_801C8018);
+    toolsAddCommands(D_801C8018);
     effectScriptStart();
     D_801C8008 = lookupTarget(0)->actor;
     actorCountVerts(D_801C8008, &D_801C800C);
@@ -372,7 +372,7 @@ void programEnd(void) {
     if (D_801C8004 != 0) {
         memFree(D_801C8004);
     }
-    func_80029C94(D_801C8018);
+    toolsRemoveCommands(D_801C8018);
     D_801C8008->flags = (u16) (D_801C8008->flags & 0xFFFE);
 }
 

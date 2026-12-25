@@ -11,12 +11,12 @@ extern void bzero_h2EE4(void *, s32) asm("bzero");
 extern s32 cardWriteChecked_h2EE4(s32, s32, u8 *) asm("cardWriteChecked");
 extern void _new_card_h2EE4(void) asm("_new_card");
 extern s32 _card_read_h2EE4(s32, s32, u8 *) asm("_card_read");
-extern s32 func_80018DD4_h2EE4(s32) asm("func_80018DD4");
-extern s32 func_80018D54_h2EE4(s32) asm("func_80018D54");
+extern s32 _card_status_h2EE4(s32) asm("_card_status");
+extern s32 _card_load_h2EE4(s32) asm("_card_load");
 static __inline__ s32 rd_h2EE4(s32 ch, s32 sec, u8 *buf) {
     _new_card_h2EE4();
     if (_card_read_h2EE4(ch, sec, buf) == 1) {
-        while (!(func_80018DD4_h2EE4(ch >> 4) & 1)) {
+        while (!(_card_status_h2EE4(ch >> 4) & 1)) {
         }
         return 1;
     }
@@ -60,10 +60,10 @@ s32 _card_format_h2EE4(s32 ch) {
         return 0;
     }
     _new_card_h2EE4();
-    if (func_80018D54_h2EE4(ch) != 1) {
+    if (_card_load_h2EE4(ch) != 1) {
         return 0;
     }
-    while (!(func_80018DD4_h2EE4(ch >> 4) & 1)) {
+    while (!(_card_status_h2EE4(ch >> 4) & 1)) {
     }
     return 1;
 }

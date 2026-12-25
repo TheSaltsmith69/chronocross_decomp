@@ -77,7 +77,7 @@ void programStart(void) {
     D_801C6A6C = 0;
     D_801C6A70 = 0;
     D_801C6A74 = 0;
-    func_80029C68(D_801C6A0C);
+    toolsAddCommands(D_801C6A0C);
     effectScriptStart();
 }
 
@@ -160,7 +160,7 @@ void programEnd(void) {
     t = D_1F800010;
     q->h2A = 0x40;
     actorSetMotionSpeed(q, (s16)(t * 64));
-    func_80029C94(D_801C6A0C);
+    toolsRemoveCommands(D_801C6A0C);
 }
 
 /* Moves a vertex while the model is skinned. */

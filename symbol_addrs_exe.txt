@@ -46,3 +46,9 @@ __divdf3 = 0x801EA7A0; // type:func
 __gtdf2 = 0x801EAAD0; // type:func
 _dbl_shift = 0x801EABB0; // type:func
 _mainasu = 0x801EAD30; // type:func
+
+// hand-written assembly
+fieldDrawLitGT3 = 0x800DE330; // type:func
+fieldDrawLitGT4 = 0x800DEA18; // type:func
+fighterDrawLitGT3 = 0x800A8798; // type:func
+fighterDrawLitGT4 = 0x800A8D98; // type:func

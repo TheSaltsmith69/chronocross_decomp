@@ -808,7 +808,7 @@ void monsterModelsDraw(void) {
     r.vx = 0x1000;
     r.vy = ((rsin(D_801F1010) << 7) >> 12) + 0x1000;
     r.vz = 0x1000;
-    func_80026784(0xA0, 0x70);
+    SetGeomOffset(0xA0, 0x70);
     a.vx = 0;
     a.vy = 0;
     a.vz = 0;
@@ -820,7 +820,7 @@ void monsterModelsDraw(void) {
     c.vz = 0;
     cameraLookAt(&D_801F1BD4, &b, &a, &c);
     D_800A1274 = &D_801F1BD4;
-    func_800267A4(0x100);
+    SetGeomScreen(0x100);
     SetRotMatrix(&D_801F1BD4);
     SetTransMatrix(&D_801F1BD4);
     D_1F800010 = 4;
@@ -832,7 +832,7 @@ void monsterModelsDraw(void) {
             sc.vz = D_801F0C94[0][(D_801F1834[i] * 2) | 1];
             D_801F1004 = 0;
             ScaleMatrix(&m, &sc);
-            func_80026784(i * 0x60 + 0x40, 0x70);
+            SetGeomOffset(i * 0x60 + 0x40, 0x70);
             actorSetMotionSpeed(D_801F1B74[i], (z = D_1F800010, z << 5));
             s.vx = 0;
             s.vy = 0;
@@ -853,7 +853,7 @@ void monsterModelsDraw(void) {
             actorDraw(D_801F1B74[i], &D_80086FB4->ot[2]);
         }
     }
-    func_80026784(0xA0, 0x78);
+    SetGeomOffset(0xA0, 0x78);
 }
 
 #define SetSpad(addr) __asm__ volatile("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(addr) : "$8", "memory")

@@ -6,7 +6,7 @@
 InitGeom  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SquareRoot0  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 InvSquareRoot  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_800258B4  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+vectorNormalCalc  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 MatrixNormal  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 LoadAverage12  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 LoadAverage0  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
@@ -43,11 +43,11 @@ SetMAC123  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SetData32  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SetDQA  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SetDQB  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_80026734  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+ReadGeomScreen  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SetBackColor  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 SetFarColor  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_80026784  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_800267A4  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+SetGeomOffset  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+SetGeomScreen  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 LocalLight  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 DpqColor  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 NormalColor  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
@@ -70,12 +70,12 @@ AverageZ3  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 AverageZ4  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 OuterProduct12  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 OuterProduct0  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_80026B88  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+Lzc  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotTransPers  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotTransPers3  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotTrans  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_80026C64  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
-func_80026C78  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+NormalClip  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
+normalClipCalc  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotTransPers4  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 ColorMatCol  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotMatrixZYX_gte  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
@@ -91,23 +91,23 @@ SquareSL0  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 RotAverageNclip4  # libgte: GTE (cop2) instructions, needs inline asm / GTE macros
 start  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 exit  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D34  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D44  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D54  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D64  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_bu_init  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_card_info  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_card_load  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_card_auto  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 InitCARD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D84  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018D94  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+StartCARD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+StopCARD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 _card_write  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 _card_read  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 _new_card  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018DD4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018DE4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018EA4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80018EE8  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_card_status  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_card_wait  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+cardIrqCode  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+cardPatchJumps  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 InitHeap  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 FlushCache  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_800228F4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+GPU_cw  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 DeliverEvent  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 OpenEvent  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 CloseEvent  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
@@ -127,26 +127,26 @@ SysDeqIntRP  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't 
 ChangeClearRCnt  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 firstfile2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 InitPAD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80022FF4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80023004  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+StartPAD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+StopPAD2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 PAD_init2  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 EnablePAD  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 DisablePAD  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_80025694  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+libgteId  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 VectorNormalS  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_800281B4  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
-func_800281BC  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+libetcId  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
+_96_remove  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 ReturnFromException  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 ResetEntryInt  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 HookEntryInt  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 DisableEvent  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 WaitEvent  # PsyQ hand-written asm (BIOS call stub / startup code): m2c can't draft it
 setjmp  # PsyQ hand-written asm: saves $ra/$sp/$fp/$gp/$s0-$s7 into the jmp_buf, not expressible in C
-func_800107F0  # longjmp, PsyQ hand-written asm: restores $ra/$sp/$fp/$gp/$s0-$s7 from the jmp_buf
-func_80099004  # blob_8008EBEC: GTE (cop2) mvmva loop, needs inline asm / GTE macros
-func_80099060  # blob_8008EBEC: GTE (cop2) gpf/gpl loop, needs inline asm / GTE macros
-func_80042AE0  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
-func_80042AE8  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
+longjmp  # longjmp, PsyQ hand-written asm: restores $ra/$sp/$fp/$gp/$s0-$s7 from the jmp_buf
+vertsTransform  # blob_8008EBEC: GTE (cop2) mvmva loop, needs inline asm / GTE macros
+vertsMix  # blob_8008EBEC: GTE (cop2) gpf/gpl loop, needs inline asm / GTE macros
+programPlace  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
+programRestart  # LLM 'match' is pure inline asm + fake static data, not real C (rejected 2026-12-11)
 func_800DC5B0  # false score from broken refill job (base.c held whole field file); fails trycc alone
 PadInfoAct  # needs hand work; m2c draft does not compile: default label not within a switch statement
 func_80015EB4  # needs hand work; m2c draft does not compile: too few arguments to function
@@ -154,18 +154,18 @@ _padInitSioMode  # needs hand work; m2c draft does not compile: too few argument
 func_800177C8  # needs hand work; m2c draft does not compile: too few arguments to function
 func_80017DE8  # needs hand work; m2c draft does not compile: too few arguments to function
 func_800181D0  # needs hand work; m2c draft does not compile: too many arguments to function `func_800181D0'
-func_80018E34  # needs hand work; m2c draft does not compile: parse error before `)'
-func_80018FA4  # needs hand work; m2c draft does not compile: parse error before `)'
-func_80019154  # needs hand work; m2c draft does not compile: parse error before `)'
+_patch_card_info  # needs hand work; m2c draft does not compile: parse error before `)'
+_patch_card2  # needs hand work; m2c draft does not compile: parse error before `)'
+_ExitCard  # needs hand work; m2c draft does not compile: parse error before `)'
 func_8001A14C  # needs hand work; m2c draft does not compile: aggregate value used where an integer was expected
 func_8001B8B0  # needs hand work; m2c draft does not compile: duplicate case value
-func_800225A4  # needs hand work; m2c could not draft it
-func_8002304C  # needs hand work; m2c draft does not compile: parse error before `)'
+biosFontGet  # needs hand work; m2c could not draft it
+_patch_pad  # needs hand work; m2c draft does not compile: parse error before `)'
 _remove_ChgclrPAD  # needs hand work; m2c draft does not compile: parse error before `)'
 _patch_gte  # needs hand work; m2c draft does not compile: parse error before `)'
-func_80029B50  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
-func_80029D9C  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
-func_80029DD8  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+toolsAlloc  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+errorStop  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
+errorPrint  # needs hand work; m2c draft calls a .L label inside another function (tail jump); needs asm or hand-written C
 func_8002CEB4  # needs hand work; m2c draft does not compile: too few arguments to function `func_8003C630'
 func_8002E238  # needs hand work; m2c draft does not compile: called object is not a function
 func_8002FE30  # needs hand work; m2c draft does not compile: case label not within a switch statement
@@ -197,67 +197,67 @@ func_801C5E04@ov_eff_lasdes2  # needs hand work; m2c draft does not compile: too
 func_800284F0  # m2c draft compiles but scores only 0.0930 (below 0.3); needs a hand rewrite
 func_8003EE10  # GTE (cop2): 11 GTE instructions (lwc2 6, swc2 3, rtpt 1, cfc2 1); m2c can't draft it, needs GTE macros / inline asm
 func_80040780  # m2c draft compiles but scores only 0.2653 (below 0.3); needs a hand rewrite
-func_80043B30  # hand-edited compiler output (the +0xFF of a signed /256 sits in the bgez delay slot at 80043E0C, GTE wait slots filled by hand); keep INCLUDE_ASM (2026-12-24)
-func_8009107C  # GTE (cop2): 21 GTE instructions (lwc2 9, swc2 4, mfc2 2, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_800912F4  # GTE (cop2): 24 GTE instructions (lwc2 9, mfc2 5, swc2 4, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_80091590  # GTE (cop2): 31 GTE instructions (lwc2 15, swc2 6, mtc2 4, mfc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009185C  # GTE (cop2): 34 GTE instructions (lwc2 15, swc2 6, mfc2 5, mtc2 4); m2c can't draft it, needs GTE macros / inline asm
-func_80091B40  # GTE (cop2): 26 GTE instructions (lwc2 11, swc2 5, cfc2 2, mfc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_80091DF0  # GTE (cop2): 29 GTE instructions (lwc2 11, mfc2 5, swc2 5, cfc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_800920D4  # GTE (cop2): 41 GTE instructions (lwc2 20, swc2 8, mtc2 5, cfc2 2); m2c can't draft it, needs GTE macros / inline asm
-func_80092404  # GTE (cop2): 44 GTE instructions (lwc2 20, swc2 8, mfc2 5, mtc2 5); m2c can't draft it, needs GTE macros / inline asm
-func_80092964  # GTE (cop2): 24 GTE instructions (lwc2 6, mtc2 6, swc2 4, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
-func_80092BE4  # GTE (cop2): 29 GTE instructions (lwc2 9, mfc2 7, mtc2 4, swc2 4); m2c can't draft it, needs GTE macros / inline asm
-func_80092E9C  # GTE (cop2): 34 GTE instructions (mtc2 14, lwc2 6, swc2 6, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
-func_80093170  # GTE (cop2): 37 GTE instructions (lwc2 15, mfc2 6, swc2 6, mtc2 5); m2c can't draft it, needs GTE macros / inline asm
-func_80093470  # GTE (cop2): 29 GTE instructions (lwc2 8, mtc2 6, swc2 5, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
-func_80093728  # GTE (cop2): 34 GTE instructions (lwc2 11, mfc2 7, swc2 5, mtc2 4); m2c can't draft it, needs GTE macros / inline asm
-func_80093A24  # GTE (cop2): 48 GTE instructions (lwc2 20, swc2 8, mtc2 7, mfc2 5); m2c can't draft it, needs GTE macros / inline asm
-func_80093DA0  # GTE (cop2): 50 GTE instructions (lwc2 20, swc2 8, mfc2 7, mtc2 7); m2c can't draft it, needs GTE macros / inline asm
-func_8009D0EC  # GTE (cop2): 15 GTE instructions (mtc2 6, swc2 3, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009D35C  # GTE (cop2): 16 GTE instructions (mtc2 6, mfc2 4, swc2 3, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009D5F0  # GTE (cop2): 23 GTE instructions (mtc2 6, swc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009D8DC  # GTE (cop2): 25 GTE instructions (mtc2 6, mfc2 6, swc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009DF94  # GTE (cop2): 15 GTE instructions (mtc2 6, swc2 3, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009E204  # GTE (cop2): 16 GTE instructions (mtc2 6, mfc2 4, swc2 3, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009E498  # GTE (cop2): 23 GTE instructions (mtc2 6, swc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009E784  # GTE (cop2): 25 GTE instructions (mtc2 6, mfc2 6, swc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009EDF8  # GTE (cop2): 18 GTE instructions (mtc2 6, swc2 6, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009F0D0  # GTE (cop2): 20 GTE instructions (mtc2 6, swc2 6, mfc2 4, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
-func_8009F3D0  # GTE (cop2): 26 GTE instructions (swc2 9, mtc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_8009F72C  # GTE (cop2): 28 GTE instructions (swc2 9, mtc2 6, mfc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
-func_800DE330  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800DEA18  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800DF768  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800DFA74  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800DFDA8  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800E0148  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800A8798  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800A8D98  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800B66C4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800B6940  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800B6BE4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
-func_800B6EDC  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+particleTask  # hand-edited compiler output (the +0xFF of a signed /256 sits in the bgez delay slot at 80043E0C, GTE wait slots filled by hand); keep INCLUDE_ASM (2026-12-24)
+modelDrawNormalF3  # GTE (cop2): 21 GTE instructions (lwc2 9, swc2 4, mfc2 2, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalFT3  # GTE (cop2): 24 GTE instructions (lwc2 9, mfc2 5, swc2 4, mtc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalG3  # GTE (cop2): 31 GTE instructions (lwc2 15, swc2 6, mtc2 4, mfc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalGT3  # GTE (cop2): 34 GTE instructions (lwc2 15, swc2 6, mfc2 5, mtc2 4); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalF4  # GTE (cop2): 26 GTE instructions (lwc2 11, swc2 5, cfc2 2, mfc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalFT4  # GTE (cop2): 29 GTE instructions (lwc2 11, mfc2 5, swc2 5, cfc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalG4  # GTE (cop2): 41 GTE instructions (lwc2 20, swc2 8, mtc2 5, cfc2 2); m2c can't draft it, needs GTE macros / inline asm
+modelDrawNormalGT4  # GTE (cop2): 44 GTE instructions (lwc2 20, swc2 8, mfc2 5, mtc2 5); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogF3  # GTE (cop2): 24 GTE instructions (lwc2 6, mtc2 6, swc2 4, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogFT3  # GTE (cop2): 29 GTE instructions (lwc2 9, mfc2 7, mtc2 4, swc2 4); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogG3  # GTE (cop2): 34 GTE instructions (mtc2 14, lwc2 6, swc2 6, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogGT3  # GTE (cop2): 37 GTE instructions (lwc2 15, mfc2 6, swc2 6, mtc2 5); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogF4  # GTE (cop2): 29 GTE instructions (lwc2 8, mtc2 6, swc2 5, mfc2 3); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogFT4  # GTE (cop2): 34 GTE instructions (lwc2 11, mfc2 7, swc2 5, mtc2 4); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogG4  # GTE (cop2): 48 GTE instructions (lwc2 20, swc2 8, mtc2 7, mfc2 5); m2c can't draft it, needs GTE macros / inline asm
+modelDrawFogGT4  # GTE (cop2): 50 GTE instructions (lwc2 20, swc2 8, mfc2 7, mtc2 7); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMeshFT3  # GTE (cop2): 15 GTE instructions (mtc2 6, swc2 3, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMeshFT3Far  # GTE (cop2): 16 GTE instructions (mtc2 6, mfc2 4, swc2 3, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMeshFT4  # GTE (cop2): 23 GTE instructions (mtc2 6, swc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMeshFT4Far  # GTE (cop2): 25 GTE instructions (mtc2 6, mfc2 6, swc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMirroredFT3  # GTE (cop2): 15 GTE instructions (mtc2 6, swc2 3, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMirroredFT3Far  # GTE (cop2): 16 GTE instructions (mtc2 6, mfc2 4, swc2 3, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMirroredFT4  # GTE (cop2): 23 GTE instructions (mtc2 6, swc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+actorDrawMirroredFT4Far  # GTE (cop2): 25 GTE instructions (mtc2 6, mfc2 6, swc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+actorDrawFadingFT3  # GTE (cop2): 18 GTE instructions (mtc2 6, swc2 6, mfc2 2, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawFadingFT3Far  # GTE (cop2): 20 GTE instructions (mtc2 6, swc2 6, mfc2 4, rtpt 1); m2c can't draft it, needs GTE macros / inline asm
+actorDrawFadingFT4  # GTE (cop2): 26 GTE instructions (swc2 9, mtc2 6, mfc2 3, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+actorDrawFadingFT4Far  # GTE (cop2): 28 GTE instructions (swc2 9, mtc2 6, mfc2 6, nclip 2); m2c can't draft it, needs GTE macros / inline asm
+fieldDrawLitGT3  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fieldDrawLitGT4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fieldModelDrawFT3  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fieldModelDrawFT3Far  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fieldModelDrawFT4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fieldModelDrawFT4Far  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawLitGT3  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawLitGT4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawFT3  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawFT3Far  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawFT4  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
+fighterDrawFT4Far  # hand-written asm: trapping add/addi/sub, which gcc never emits (GTE drawing code); keep INCLUDE_ASM (2026-12-23)
 func_800C0B7C  # m2c draft compiles but scores only 0.2707 (below 0.3); needs a hand rewrite
 func_80022974  # handwritten BIOS syscall stub (a0 = 2; syscall); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
-func_80028614  # handwritten SN debug stub (move a1, a0; break 0x104); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
+PCclose  # handwritten SN debug stub (move a1, a0; break 0x104); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 PCopen  # handwritten SN PC file-server stub (move a2,a1; move a1,a0; break 0x103); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 PClseek  # handwritten SN PC file-server stub (break 0x107); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
 _SN_read  # handwritten SN PC file-server stub (break 0x105); the only C match is inline asm, keep INCLUDE_ASM (2026-12-20)
-func_80029D9C  # handwritten asm (hard-coded j 0x8033CDA8, lui/addu $at addressing, j into func_8003F63C); keep INCLUDE_ASM (2026-12-20)
+errorStop  # handwritten asm (hard-coded j 0x8033CDA8, lui/addu $at addressing, j into func_8003F63C); keep INCLUDE_ASM (2026-12-20)
 PCcreat  # handwritten SN PC file-server stub (move a1,a0; move a2,zero; break 0x102); keep INCLUDE_ASM (2026-12-20)
 _SN_write  # handwritten SN PC file-server stub (break 0x106); keep INCLUDE_ASM (2026-12-20)
-func_800A4124  # libpress hand asm (spimdisasm-flagged handwritten addi); keep INCLUDE_ASM (2026-12-20)
-func_80018E78  # libcard patch code: reads $v1/$t0 it never sets, busy-wait loop; hand asm, keep INCLUDE_ASM (2026-12-20)
-func_800278B0  # libgte exception patch: $k0 saves, mfc0 (handwritten); keep INCLUDE_ASM (2026-12-20)
-func_80026404  # libgte hand asm (lw/sw t0-t2 copy, no frame, trailing nops); keep INCLUDE_ASM (2026-12-20)
-VectorNormal  # libgte hand asm (saves ra in a3, jal func_800258B4 with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
-VectorNormalSS  # libgte hand asm (saves ra in a3, jal func_800258B4 with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
-func_80043F0C  # hand asm: 0x24 stack frame (not 8-aligned, gcc never emits it), lui before the prologue; keep INCLUDE_ASM (2026-12-20)
+DecDCTvlcSize  # libpress hand asm (spimdisasm-flagged handwritten addi); keep INCLUDE_ASM (2026-12-20)
+cardDelayCode  # libcard patch code: reads $v1/$t0 it never sets, busy-wait loop; hand asm, keep INCLUDE_ASM (2026-12-20)
+gtePatchCode  # libgte exception patch: $k0 saves, mfc0 (handwritten); keep INCLUDE_ASM (2026-12-20)
+TransMatrix  # libgte hand asm (lw/sw t0-t2 copy, no frame, trailing nops); keep INCLUDE_ASM (2026-12-20)
+VectorNormal  # libgte hand asm (saves ra in a3, jal vectorNormalCalc with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
+VectorNormalSS  # libgte hand asm (saves ra in a3, jal vectorNormalCalc with values in t0-t2); keep INCLUDE_ASM (2026-12-20)
+tasksRun  # hand asm: 0x24 stack frame (not 8-aligned, gcc never emits it), lui before the prologue; keep INCLUDE_ASM (2026-12-20)
 TransposeMatrix  # libgte hand asm (t1-t3 straight from t1, sw then sh over the same word); the only C match pins every register, keep INCLUDE_ASM (2026-12-23)
 _copy_memcard_patch  # libcard hand asm (src/end in t2/t1, nop left in the load delay slot); the only C match pins every register and writes the nop, keep INCLUDE_ASM (2026-12-23)
-func_800A4154  # hand-written asm in libpress (MDEC bitstream decoder): values kept in t registers, $at used as a scratch register
-func_80029C3C  # hand-written asm: eight debug tail-jump stubs (hard-coded j, lui/addu $at addressing); keep INCLUDE_ASM (2026-12-23)
+DecDCTvlc  # hand-written asm in libpress (MDEC bitstream decoder): values kept in t registers, $at used as a scratch register
+toolsSetArea  # hand-written asm: eight debug tail-jump stubs (hard-coded j, lui/addu $at addressing); keep INCLUDE_ASM (2026-12-23)
 RotMatrixX  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
 RotMatrixY  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this
 RotMatrixZYX  # libgte: hand-written asm (multu on signed values, loads placed by hand between multu and mflo, sign extension by andi/sll/sra); gcc never emits this

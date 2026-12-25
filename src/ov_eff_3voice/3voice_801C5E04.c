@@ -40,7 +40,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    func_80029C68(D_801C5FEC);
+    toolsAddCommands(D_801C5FEC);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -58,6 +58,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C5FEC);
+    toolsRemoveCommands(D_801C5FEC);
     trailsFree();
 }

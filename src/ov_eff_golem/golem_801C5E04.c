@@ -69,7 +69,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C6184);
+    toolsAddCommands(D_801C6184);
     effectScriptStart();
 }
 
@@ -115,5 +115,5 @@ void flattenTask(ScaleFade *fade) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C6184);
+    toolsRemoveCommands(D_801C6184);
 }

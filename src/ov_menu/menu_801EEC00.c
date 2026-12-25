@@ -141,7 +141,7 @@ s32 cardExist(s32 a) {
 
     cardEventsForget();
 
-    r = func_80018D44(a);
+    r = _card_info(a);
     if (r != 0) {
         do { D_801F3CA8 = 1; } while (0);
     }
@@ -155,7 +155,7 @@ s32 cardAccept(s32 a) {
     if (D_801F3CA8 != 0) return 0;
     k = 2;
     cardEventsForget();
-    do { r = func_80018D54(a); } while (0);
+    do { r = _card_load(a); } while (0);
     if (r != 0) {
         do { D_801F3CA8 = k; } while (0);
     }

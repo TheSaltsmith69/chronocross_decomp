@@ -33,7 +33,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C5F44);
+    toolsAddCommands(D_801C5F44);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -43,6 +43,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C5F44);
+    toolsRemoveCommands(D_801C5F44);
     trailsFree();
 }

@@ -67,7 +67,7 @@ extern s32 HookEntryInt_h7C88(s32 *) asm("HookEntryInt");
 extern void trapIntr_h7C88(void) asm("trapIntr");
 extern s32 startIntrVSync_h7C88(void) asm("startIntrVSync");
 extern s32 startIntrDMA_h7C88(void) asm("startIntrDMA");
-extern void func_800281BC_h7C88() asm("func_800281BC");
+extern void _96_remove_h7C88() asm("_96_remove");
 extern void ExitCriticalSection_h7C88(void) asm("ExitCriticalSection");
 extern s32 *D_8006ACF8_h7C88 asm("D_8006ACF8");
 void *startIntr(void) {
@@ -85,7 +85,7 @@ void *startIntr(void) {
     D_80069C70_h7C88.on = 1;
     D_8006ACF8_h7C88[5] = startIntrVSync_h7C88();
     D_8006ACF8_h7C88[1] = startIntrDMA_h7C88();
-    func_800281BC_h7C88(D_8006ACF8_h7C88);
+    _96_remove_h7C88(D_8006ACF8_h7C88);
     ExitCriticalSection_h7C88();
     return (void *)&D_80069C70_h7C88;
 }
@@ -224,6 +224,6 @@ void intrMemClear(s32 *p, s32 n) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_800281B4);
+INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", libetcId);
 
-INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", func_800281BC);
+INCLUDE_ASM("asm/nonmatchings/lib/libetc/intr", _96_remove);

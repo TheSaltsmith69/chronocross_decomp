@@ -261,6 +261,6 @@ s32 MDEC_timeout(const char *name) {
 asm("nop");
 
 /* The last two are hand-written assembly (DecDCTvlcSize, DecDCTvlc). */
-INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", func_800A4124);
+INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", DecDCTvlcSize);
 
-INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", func_800A4154);
+INCLUDE_ASM("asm/ov_field/nonmatchings/libpress", DecDCTvlc);

@@ -223,7 +223,7 @@ void programStart(void) {
     for (i = 0x13; i >= 0; i--) {
         D_801CCAEC[i] = 0;
     }
-    func_80029C68(D_801C7ABC);
+    toolsAddCommands(D_801C7ABC);
     effectScriptStart();
     q = lookupCaster(0);
     D_801C7B68 = q;
@@ -610,7 +610,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C7ABC);
+    toolsRemoveCommands(D_801C7ABC);
 }
 
 void particlesSetDrawOwn(void) {

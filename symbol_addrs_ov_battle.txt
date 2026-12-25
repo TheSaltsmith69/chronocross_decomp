@@ -772,3 +772,11 @@ battleEmpty = 0x800D4C9C; // type:func
 aiNopUnused1 = 0x800D5648; // type:func
 aiNopUnused2 = 0x800D7A38; // type:func
 moveStepStart = 0x800D7C38; // type:func
+
+// hand-written assembly
+fighterDrawLitGT3 = 0x800A8798; // type:func
+fighterDrawLitGT4 = 0x800A8D98; // type:func
+fighterDrawFT3 = 0x800B66C4; // type:func
+fighterDrawFT3Far = 0x800B6940; // type:func
+fighterDrawFT4 = 0x800B6BE4; // type:func
+fighterDrawFT4Far = 0x800B6EDC; // type:func

@@ -263,12 +263,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     v.vx = -pos->vx;
     v.vy = -pos->vy;
     v.vz = -pos->vz;
-    func_80026404(&m0, &v);
+    TransMatrix(&m0, &v);
     RotMatrix(rot, &m1);
     v.vx = pos->vx + ofs->vx;
     v.vy = pos->vy + ofs->vy;
     v.vz = pos->vz + ofs->vz;
-    func_80026404(&m2, &v);
+    TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
     CompMatrix(D_8007ED6C, &out, &out);
@@ -598,7 +598,7 @@ void programStart(void) {
     D_801C8BA8 = 0;
     D_801C8BAC = 0;
     timelineStartByName(0x74696E69);
-    func_80029C68(D_801C8ADC);
+    toolsAddCommands(D_801C8ADC);
     semaphoreUp();
 }
 
@@ -684,7 +684,7 @@ void particlePinToActor(Particle *o) {
     o->x = (m->t[0] + v.vx) << 16;
     o->y = (m->t[1] + v.vy) << 16;
     o->z = (m->t[2] + v.vz) << 16;
-    func_80043B30(o);
+    particleTask(o);
 }
 
 void programFrame() {
@@ -826,7 +826,7 @@ void programEnd(void)
     var_s0 += 1;
   }
   while (var_s1 < 3);
-  func_80029C94(D_801C8ADC);
+  toolsRemoveCommands(D_801C8ADC);
 }
 
 /* Draw the packet list by primitive type. */

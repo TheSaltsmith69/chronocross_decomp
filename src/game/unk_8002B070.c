@@ -166,12 +166,12 @@ s32 curveTime(s32 t, s32 curve) {
 
 /* Make a light for the effect editor. */
 Resource *lightMakeForEditor(void) {
-    Resource *p = func_80029B50(0x20);
+    Resource *p = toolsAlloc(0x20);
 
     memClear(p, 0x20);
     resourceInit(p);
     p->flags = (p->flags & ~0x3F) | RES_LIGHT;
-    p->name = func_80029D44(RES_LIGHT, 0);
+    p->name = toolsNewName(RES_LIGHT, 0);
     resourceAdd(p, D_803DE7B4);
     resourceUse(p);
     return p;
@@ -184,7 +184,7 @@ const char D_80062B04[] = "\x96\xB3\x8C\xF8\x82\xC8\x83\x5A\x83\x7D\x83\x74\x83\
 void actionStart(void) {
     if (D_8006AF34 != 0) {
         /* "ActionStart must not be called during an action" */
-        func_80029DD8("Action\x92\x86\x82\xC9" "ActionStart\x82\xA9\x82\xAF\x82\xBF\x82\xE1\x82\xA2\x82\xAF\x82\xDC\x82\xB9\x82\xF1");
+        errorPrint("Action\x92\x86\x82\xC9" "ActionStart\x82\xA9\x82\xAF\x82\xBF\x82\xE1\x82\xA2\x82\xAF\x82\xDC\x82\xB9\x82\xF1");
         return;
     }
     D_8006AF38 = 1;
@@ -226,7 +226,7 @@ void semaphoreDown(void) {
     if (n == 0) {
         D_8006AF2C = 1;
     } else if (n < 0) {
-        func_80029DD8((char *)D_80062B04);
+        errorPrint((char *)D_80062B04);
     }
 }
 
@@ -546,7 +546,7 @@ loop:
         case 3:
             if (D_8006B3F5 == 0) {
                 if (D_8006AF4C != NULL) {
-                    func_80029CEC(D_8006AF4C, 0xB, (s16)(n + 2));
+                    toolsFileLoaded(D_8006AF4C, 0xB, (s16)(n + 2));
                 }
             }
             fileLoad(n + 3, EFFECT_PROGRAM, 0);
@@ -1864,7 +1864,7 @@ s32 pathRemoveDoubles(Path *l) {
             q++;
         }
         if (l->count < count) {
-            func_80029D9C();
+            errorStop();
         }
         memcpy(l->points, buf, count * sizeof(PathPoint));
         memFree(buf);

@@ -314,7 +314,7 @@ void programStart(void) {
         actorSetFlags(D_801C8E9C->actor, ACTOR_HIDDEN);
         i++;
     }
-    func_80029C68(D_801C8DCC);
+    toolsAddCommands(D_801C8DCC);
     effectScriptStart();
 }
 
@@ -389,7 +389,7 @@ void programEnd(void) {
         }
         i++;
     }
-    func_80029C94(D_801C8DCC);
+    toolsRemoveCommands(D_801C8DCC);
 }
 
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {

@@ -65,7 +65,7 @@ BattleChar *replacedTarget(s32 index) {
 }
 
 void programStart(void) {
-    func_80029C68(D_801C618C);
+    toolsAddCommands(D_801C618C);
     D_801C6184 = 0;
     D_801C67D8 = D_8006B1F8;
     D_801C67D4 = D_8006B1FC;
@@ -87,7 +87,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    func_80029C94(D_801C618C);
+    toolsRemoveCommands(D_801C618C);
     setTargetFinder(D_801C67D8);
     setCasterFinder(D_801C67D4);
 }

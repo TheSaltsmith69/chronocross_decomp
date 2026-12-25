@@ -14,9 +14,9 @@ D_1F800010 = 0x1F800010;
 D_1F800014 = 0x1F800014;
 /* hardware register: DMA channel 1 (movie decoder output) control */
 D_1F801098 = 0x1F801098;
-/* Main EXE function that splat calls D_80043B30 in the overlays that only take its address.
+/* Main EXE function that splat calls particleTask in the overlays that only take its address.
  * PROVIDE: used only where nothing else defines the name. */
-PROVIDE(func_80043B30 = 0x80043B30);
+PROVIDE(particleTask = 0x80043B30);
 
 func_8031A7C8 = 0x8031A7C8;
 func_8031A8F4 = 0x8031A8F4;

@@ -220,7 +220,7 @@ void programStart(void) {
     D_801C7C14 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
     workClear();
-    func_80029C68(D_801C7B94);
+    toolsAddCommands(D_801C7B94);
     effectScriptStart();
 }
 
@@ -330,7 +330,7 @@ void programEnd(void) {
     D_801C7C14 = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    func_80029C94(D_801C7B94);
+    toolsRemoveCommands(D_801C7B94);
 }
 
 void vertexColor(SVECTOR *a, CVECTOR *o, CVECTOR *c) {
