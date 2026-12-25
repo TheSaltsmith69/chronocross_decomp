@@ -32,7 +32,7 @@ void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SLOT_ENABLE sets the flag, EFC_SLOT_EXIT releases
  * the "dr@0".."dr@2" and "dra0".."dra2" resources; others go to the default handler. */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -55,10 +55,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -69,7 +69,7 @@ void reelStep(Sl *s, s32 z) {
     DR_MOVE *nw;
     s16 y;
     s32 unused[2];
-    RECT a, b;
+    RECT rect, b;
     DR_MOVE *p;
     s32 c;
     s16 k = s->line / 64;
@@ -77,12 +77,12 @@ void reelStep(Sl *s, s32 z) {
     k %= 21;
     c = s->order[k];
     gReelResults[s->number] = c;
-    a = gReelPictures[c];
-    a.h = 1;
-    a.y += s->line % 64;
+    rect = gReelPictures[c];
+    rect.h = 1;
+    rect.y += s->line % 64;
     p = (DR_MOVE *)gPacket;
     gPacket = (u8 *)p + 0x18;
-    SetDrawMove(p, &a, s->window.x, s->window.y + 0xBF);
+    SetDrawMove(p, &rect, s->window.x, s->window.y + 0xBF);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, p);
     b = s->window;
     nw = (DR_MOVE *)gPacket;
@@ -132,6 +132,7 @@ void reelStopTask(Sl *t) {
     }
 }
 
+/* Start: start the three reels, one more thing to wait for: until the player has stopped them all. */
 void programStart(void) {
     s32 i;
     Sl *p;
@@ -154,6 +155,7 @@ void programStart(void) {
     }
 }
 
+/* Every frame: a press of the button stops the next reel. After the third the script goes on. */
 void programFrame(void) {
     Sl *p;
     if (gSlotOn == 0) {
@@ -174,12 +176,13 @@ void programFrame(void) {
     }
 }
 
+/* End: stop the reels; the three signs become the damage of the caster, three bits each. */
 void programEnd(void) {
-    s16 temp_s0;
+    s16 signs;
 
     toolsRemoveCommands(gEffectCommands);
     taskEndAllOf(reelSpinTask);
     taskEndAllOf(reelStopTask);
-    temp_s0 = *(u8 *)(gReelResults) | (*((u8 *)(gReelResults) + 1) * 8) | (*((u8 *)(gReelResults) + 2) << 6);
-    lookupCaster(0)->damage = temp_s0;
+    signs = *(u8 *)(gReelResults) | (*((u8 *)(gReelResults) + 1) * 8) | (*((u8 *)(gReelResults) + 2) << 6);
+    lookupCaster(0)->damage = signs;
 }

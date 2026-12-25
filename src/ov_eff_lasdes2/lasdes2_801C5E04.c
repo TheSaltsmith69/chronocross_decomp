@@ -220,10 +220,10 @@ void charsDrawOnScreen(void);
 void secondCameraUpdate(Sc *);
 void programFrame(void);
 
-void songChangeTask(s32 arg0);
+void songChangeTask(s32 task);
 void coverColorTask(Tk *t);
-u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void commandOverFlashMask(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+u8 *coverColorFade(s32 r, s32 g, s32 b, s32 blend, s32 frames);
+void commandOverFlashMask(s32 r, s32 g, s32 b, s32 blend, s32 frames);
 void paletteFadeTask(s16 *obj);
 void secondCameraFadeInTask(S6818 *a0);
 void secondCameraFadeOutTask(S6898 *a0);
@@ -231,14 +231,15 @@ void mainCameraFadeOutTask(S6898 *a0);
 void dissolveTask(Tk2 *t);
 void programStart(void);
 void charsUpdate(void);
-s32 pathCountPoints(Cm *arg0);
+s32 pathCountPoints(Cm *path);
 void secondCameraLookAt(void);
 void pictureKeep(void);
 void pictureMix(void);
 void programEnd(void);
 void particleDrawTwice(Obj *obj);
-void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
+void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
 
@@ -384,9 +385,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void songChangeTask(s32 arg0) {
+/* Task: change the song piece by piece until it is done. */
+void songChangeTask(s32 task) {
     if (songChangeInPiecesStep() != 0) {
-        taskFree((void *)arg0);
+        taskFree((void *)task);
     }
 }
 
@@ -410,35 +412,37 @@ void coverColorTask(Tk *t) {
 }
 
 /* Start a fade of the color that covers the screen. */
-u8 *coverColorFade(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    u8 *p = taskAllocMust(0x10, coverColorTask);
-    *(u16 *)(p + 4) = 0;
-    p[0xC] = arg0;
-    p[0xD] = arg1;
-    p[0xE] = arg2;
-    *(u16 *)(p + 6) = arg4;
+u8 *coverColorFade(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
+    u8 *fade = taskAllocMust(0x10, coverColorTask);
+    *(u16 *)(fade + 4) = 0;
+    fade[0xC] = r;
+    fade[0xD] = g;
+    fade[0xE] = b;
+    *(u16 *)(fade + 6) = frames;
 }
 
-void commandOverFlashMask(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    Tk *p = NULL;
+/* Command OVER_FLASH_MASK: fade the color that covers the screen to another one. A fade that this command started
+ * before ends; nothing happens if the color is already there. */
+void commandOverFlashMask(s32 r, s32 g, s32 b, s32 blend, s32 frames) {
+    Tk *fade = NULL;
 again:
-    while ((p = taskFindNext(p, coverColorTask)) != NULL) {
-        if (p->flags & 1) {
-            taskFree(p);
+    while ((fade = taskFindNext(fade, coverColorTask)) != NULL) {
+        if (fade->flags & 1) {
+            taskFree(fade);
             goto again;
         }
     }
-    if (gCoverColor.r == arg0 && gCoverColor.g == arg1 && gCoverColor.b == arg2 &&
-        (gCoverBlend == arg3 || arg3 == -1)) {
+    if (gCoverColor.r == r && gCoverColor.g == g && gCoverColor.b == b &&
+        (gCoverBlend == blend || blend == -1)) {
         return;
     }
-    p = (Tk *)coverColorFade(arg0, arg1, arg2, arg3, arg4);
-    p->flags |= 1;
-    *(CVECTOR *)((u8 *)p + 8) = gCoverColor;
-    if (arg3 != -1) {
-        gCoverBlend = arg3;
+    fade = (Tk *)coverColorFade(r, g, b, blend, frames);
+    fade->flags |= 1;
+    *(CVECTOR *)((u8 *)fade + 8) = gCoverColor;
+    if (blend != -1) {
+        gCoverBlend = blend;
     }
-    coverColorTask(p);
+    coverColorTask(fade);
 }
 
 #define gte_lddp_t(r0) __asm__ volatile ("addu $12, %0, $0; mtc2 $12, $8" : : "r"(r0) : "$12")
@@ -528,19 +532,19 @@ void mainCameraFadeOutTask(S6898 *a0) {
 
 /* Dissolve a model over time. */
 void dissolveTask(Tk2 *t) {
-    Actor *k = t->target->actor;
+    Actor *actor = t->target->actor;
     s32 n;
 
-    k->flags |= 0x800;
+    actor->flags |= 0x800;
     t->time += gFrames;
     if (t->duration < t->time) {
         taskFree(t);
     } else {
         n = t->travel * t->time / t->duration;
-        actorUpdateMotion(k);
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
-        dissolveDraw(k, n + t->range, t->range, t->yofs, t->rate, t->odds, t->dz, t->dx);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        dissolveDraw(actor, n + t->range, t->range, t->yofs, t->rate, t->odds, t->dz, t->dx);
     }
     if (gDissolveGen != 0) {
         gDissolveGen->time += gFrames;
@@ -550,32 +554,33 @@ void dissolveTask(Tk2 *t) {
     }
 }
 
+/* Start: hide everybody, keep the palette that the end puts back and get memory for the mixed pictures. No pause. */
 void programStart(void) {
-    RECT r;
+    RECT rect;
     RECT unused;
     s32 i = 0;
-    Resource *e;
-    BattleChar *ac;
+    Resource *res;
+    BattleChar *who;
 
-    while ((ac = lookupChar(i++)) != 0) {
-        ac->actor->flags |= 1;
+    while ((who = lookupChar(i++)) != 0) {
+        who->actor->flags |= 1;
     }
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    e = resourceFind(0xA, 0x3065696B);
-    if (e != 0) {
-        gDissolveGen = resourceData(e);
+    res = resourceFind(0xA, 0x3065696B);
+    if (res != 0) {
+        gDissolveGen = resourceData(res);
     }
-    e = resourceFind(0xA, 0x3165696B);
-    if (e != 0) {
-        gDissolveGen2 = resourceData(e);
+    res = resourceFind(0xA, 0x3165696B);
+    if (res != 0) {
+        gDissolveGen2 = resourceData(res);
     }
     lookupTarget(0)->actor->signal = 8;
-    r.x = 0;
-    r.y = 0xEF;
-    r.w = 0x100;
-    r.h = 1;
-    StoreImage(&r, gPaletteBefore);
+    rect.x = 0;
+    rect.y = 0xEF;
+    rect.w = 0x100;
+    rect.h = 1;
+    StoreImage(&rect, gPaletteBefore);
     gMixBuffers = memAlloc(0x8120, 1, 1);
     gTimeShifterBefore = gTimeShifterNow;
     gPauseAllowed = 0;
@@ -584,33 +589,33 @@ void programStart(void) {
 
 /* Motions and matrices of all characters. */
 void charsUpdate(void) {
-    BattleChar *ac;
-    Actor *k;
+    BattleChar *who;
+    Actor *actor;
     s32 i;
 
     i = 0;
-    while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
-            actorUpdateMotion(ac->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (!(who->actor->flags & 0x800) && ((who->flags >> 1) & 1)) {
+            actorUpdateMotion(who->actor);
         }
     }
     i = 0;
-    while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
-            actorBoneMatrices(ac->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (!(who->actor->flags & 0x800) && ((who->flags >> 1) & 1)) {
+            actorBoneMatrices(who->actor);
         }
     }
     i = 0;
-    while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
-            actorWorldMatrices(ac->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (!(who->actor->flags & 0x800) && ((who->flags >> 1) & 1)) {
+            actorWorldMatrices(who->actor);
         }
     }
-    k = gActorMadeLast;
-    if (k != 0) {
-        scriptRun(k);
+    actor = gActorMadeLast;
+    if (actor != 0) {
+        scriptRun(actor);
         actorSetMotionSpeed(gActorMadeLast, (u16)gFrames * (u16)gActorMadeLast->scriptSpeed);
-        if (!(k->flags & 1)) {
+        if (!(actor->flags & 1)) {
             actorUpdateMotion(gActorMadeLast);
             actorBoneMatrices(gActorMadeLast);
             actorWorldMatrices(gActorMadeLast);
@@ -637,22 +642,22 @@ void charsDrawOnScreen(void) {
     s32 flg;
     s32 i, j, k;
     s16 cnt;
-    BattleChar *e;
-    Actor *o;
+    BattleChar *who;
+    Actor *actor;
 
     i = 0;
     cnt = 0;
-    while ((e = lookupChar(i++)) != 0) {
-        if (!((e->flags >> 1) & 1)) continue;
-        o = e->actor;
-        if (o->flags & 0x800) continue;
-        gNoRotation.t[0] = o->bones->local.t[0];
+    while ((who = lookupChar(i++)) != 0) {
+        if (!((who->flags >> 1) & 1)) continue;
+        actor = who->actor;
+        if (actor->flags & 0x800) continue;
+        gNoRotation.t[0] = actor->bones->local.t[0];
         gNoRotation.t[1] = 0;
-        gNoRotation.t[2] = o->bones->local.t[2];
-        RotMatrix(&o->rot, &m);
-        m.t[0] = o->pos.vx >> 12;
-        m.t[1] = o->pos.vy >> 12;
-        m.t[2] = o->pos.vz >> 12;
+        gNoRotation.t[2] = actor->bones->local.t[2];
+        RotMatrix(&actor->rot, &m);
+        m.t[0] = actor->pos.vx >> 12;
+        m.t[1] = actor->pos.vy >> 12;
+        m.t[2] = actor->pos.vz >> 12;
         CompMatrix(&m, &gNoRotation, &m);
         CompMatrix(gActorCamera, &m, &m);
         SetRotMatrix(&m);
@@ -660,48 +665,48 @@ void charsDrawOnScreen(void) {
         for (j = 0; j != 4; j++) {
             switch (j) {
             case 0:
-                v[0].vx = o->max.vx;
+                v[0].vx = actor->max.vx;
                 v[0].vy = 0;
-                v[0].vz = o->min.vz;
-                v[1].vx = o->min.vx;
+                v[0].vz = actor->min.vz;
+                v[1].vx = actor->min.vx;
                 v[1].vy = 0;
-                v[1].vz = o->min.vz;
-                v[2].vx = o->max.vx;
+                v[1].vz = actor->min.vz;
+                v[2].vx = actor->max.vx;
                 v[2].vy = 0;
-                v[2].vz = o->max.vz;
+                v[2].vz = actor->max.vz;
                 break;
             case 1:
-                v[0].vx = o->min.vx;
+                v[0].vx = actor->min.vx;
                 v[0].vy = 0;
-                v[0].vz = o->max.vz;
-                v[1].vx = o->max.vx;
-                v[1].vy = o->min.vy;
-                v[1].vz = o->max.vz;
-                v[2].vx = o->min.vx;
-                v[2].vy = o->min.vy;
-                v[2].vz = o->max.vz;
+                v[0].vz = actor->max.vz;
+                v[1].vx = actor->max.vx;
+                v[1].vy = actor->min.vy;
+                v[1].vz = actor->max.vz;
+                v[2].vx = actor->min.vx;
+                v[2].vy = actor->min.vy;
+                v[2].vz = actor->max.vz;
                 break;
             case 2:
-                v[0].vx = o->max.vx;
-                v[0].vy = o->min.vy;
-                v[0].vz = o->min.vz;
-                v[1].vx = o->min.vx;
-                v[1].vy = o->min.vy;
-                v[1].vz = o->min.vz;
+                v[0].vx = actor->max.vx;
+                v[0].vy = actor->min.vy;
+                v[0].vz = actor->min.vz;
+                v[1].vx = actor->min.vx;
+                v[1].vy = actor->min.vy;
+                v[1].vz = actor->min.vz;
                 v[2].vx = 0;
-                v[2].vy = o->min.vy / 2;
+                v[2].vy = actor->min.vy / 2;
                 v[2].vz = 0;
                 break;
             case 3:
-                v[0].vx = o->max.vx;
-                v[0].vy = o->min.vy / 2;
+                v[0].vx = actor->max.vx;
+                v[0].vy = actor->min.vy / 2;
                 v[0].vz = 0;
-                v[1].vx = o->min.vx;
-                v[1].vy = o->min.vy / 2;
+                v[1].vx = actor->min.vx;
+                v[1].vy = actor->min.vy / 2;
                 v[1].vz = 0;
                 v[2].vx = 0;
-                v[2].vy = o->min.vy / 2;
-                v[2].vz = o->min.vz;
+                v[2].vy = actor->min.vy / 2;
+                v[2].vz = actor->min.vz;
                 break;
             }
             gte_ldv3_t(&v[0], &v[1], &v[2]);
@@ -711,7 +716,7 @@ void charsDrawOnScreen(void) {
             if (flg & 0x40000000) continue;
             for (k = 0; k != 3; k++) {
                 if ((sxy[k].x > -0x20 && sxy[k].x < 0x160) && (sxy[k].y > -0x20 && sxy[k].y < 0x100)) {
-                    list[cnt++] = o;
+                    list[cnt++] = actor;
                     goto next;
                 }
             }
@@ -722,10 +727,10 @@ void charsDrawOnScreen(void) {
         actorDrawWeapons(list[i], (s32)gOt);
     }
     for (i = 0; i != cnt; i++) {
-        o = list[i];
-        o->flags &= 0xFFFE;
-        actorDraw(o, gOt);
-        o->flags |= 1;
+        actor = list[i];
+        actor->flags &= 0xFFFE;
+        actorDraw(actor, gOt);
+        actor->flags |= 1;
     }
     if (gActorMadeLast != 0) {
         actorDraw(gActorMadeLast, gOt);
@@ -733,25 +738,25 @@ void charsDrawOnScreen(void) {
 }
 
 /* The number of points in a camera path. */
-s32 pathCountPoints(Cm *arg0) {
-    s32 var_v0;
-    s32 var_v1;
+s32 pathCountPoints(Cm *path) {
+    s32 point;
+    s32 n;
 
-    var_v0 = arg0->count;
-    if (var_v0 <= 0) {
-        var_v1 = 0;
-        if (var_v0 != 0) {
+    point = path->count;
+    if (point <= 0) {
+        n = 0;
+        if (point != 0) {
             do {
-                var_v0 = *(s32 *)var_v0; /* m2c-fix */
-                var_v1 += 1;
-            } while (var_v0 != 0);
+                point = *(s32 *)point; /* m2c-fix */
+                n += 1;
+            } while (point != 0);
         }
-        var_v0 = var_v1;
+        point = n;
     }
-    return var_v0;
+    return point;
 }
 
-/* Rebuild the view matrix with the camera rolled by gCameraRoll_h72DC. */
+/* Rebuild the view matrix with the camera rolled by gCameraRoll. */
 void secondCameraLookAt(void) {
     SVECTOR up;
     SVECTOR r;
@@ -780,7 +785,7 @@ void secondCameraUpdate(Sc *s) {
     VECTOR d, e;
     SVECTOR q;
     s32 tmp[2];
-    Actor *o;
+    Actor *actor;
     s32 t, a;
 
     if (s->eye == 0) {
@@ -791,11 +796,11 @@ void secondCameraUpdate(Sc *s) {
         }
     }
     if (c->follow) {
-        o = charPlaceBetween(&s->m, c->who, c->part, c->who2, c->part2, 0);
-        if (c->sized && o != 0) {
-            d.vx = o->effectSize;
-            d.vy = o->effectSize;
-            d.vz = o->effectSize;
+        actor = charPlaceBetween(&s->m, c->who, c->part, c->who2, c->part2, 0);
+        if (c->sized && actor != 0) {
+            d.vx = actor->effectSize;
+            d.vy = actor->effectSize;
+            d.vz = actor->effectSize;
             ScaleMatrix(&s->m, &d);
         }
     }
@@ -869,7 +874,7 @@ void secondCameraUpdate(Sc *s) {
 
 /* Copy the shown frame aside, then clear the screen to black. */
 void pictureKeep(void) {
-    RECT r;
+    RECT rect;
     DISPENV d;
     Dr *p;
     DR_MOVE *q;
@@ -882,10 +887,10 @@ void pictureKeep(void) {
     p->c[1] = 0;
     AddPrim(gOt, p);
     GetDispEnv(&d);
-    r = d.disp;
+    rect = d.disp;
     q = (DR_MOVE *)gPacket;
     gPacket += 0x18;
-    SetDrawMove(q, &r, 0x1C0, 0x100);
+    SetDrawMove(q, &rect, 0x1C0, 0x100);
     AddPrim(gOt, q);
     p = (Dr *)gPacket;
     gPacket += 0xC;
@@ -906,15 +911,15 @@ void pictureKeep(void) {
 
 /* Draw the picture that was kept over this one, gSecondCameraFade bright. */
 void pictureMix(void) {
-    RECT r;
+    RECT rect;
     s32 pad[10];
     s32 n, w, h, m;
     s32 i, j;
 
-    r.x = 0x1C0;
-    r.y = 0x100;
-    r.w = 0x140;
-    r.h = 0xE0;
+    rect.x = 0x1C0;
+    rect.y = 0x100;
+    rect.w = 0x140;
+    rect.h = 0xE0;
     w = 0x140;
     h = 0xE0;
     m = 0xE0;
@@ -931,18 +936,18 @@ void pictureMix(void) {
             y = j * m;
             SetPolyFT4(p);
             SetShadeTex(p, 0);
-p->r0 = *(u8 *)&gSecondCameraFade;
-p->g0 = *(u8 *)&gSecondCameraFade;
-p->b0 = *(u8 *)&gSecondCameraFade;
-p->code |= 2;
-            p->u0 = (r.x + x) & 0x3F;
-            p->v0 = r.y + y;
-            p->u1 = ((r.x + x) & 0x3F) + n;
-            p->v1 = r.y + y;
-            p->u2 = (r.x + x) & 0x3F;
-            p->v2 = r.y + y + m;
-            p->u3 = ((r.x + x) & 0x3F) + n;
-            p->v3 = r.y + y + m;
+            p->r0 = *(u8 *)&gSecondCameraFade;
+            p->g0 = *(u8 *)&gSecondCameraFade;
+            p->b0 = *(u8 *)&gSecondCameraFade;
+            p->code |= 2;
+            p->u0 = (rect.x + x) & 0x3F;
+            p->v0 = rect.y + y;
+            p->u1 = ((rect.x + x) & 0x3F) + n;
+            p->v1 = rect.y + y;
+            p->u2 = (rect.x + x) & 0x3F;
+            p->v2 = rect.y + y + m;
+            p->u3 = ((rect.x + x) & 0x3F) + n;
+            p->v3 = rect.y + y + m;
             p->x0 = x;
             p->y0 = y;
             p->x1 = x + n;
@@ -951,7 +956,7 @@ p->code |= 2;
             p->y2 = y + m;
             p->x3 = x + n;
             p->y3 = y + m;
-            p->tpage = (u16)GetTPage(2, 1, r.x + x, r.y);
+            p->tpage = (u16)GetTPage(2, 1, rect.x + x, rect.y);
             AddPrim(gOt, p);
         }
     }
@@ -1002,6 +1007,7 @@ p->code |= 2;
     gOt = gOtBefore; \
     gOtFront = gOtFrontBefore
 
+/* Every frame: draw everybody, twice if the second camera is running: once for its picture and once for the screen. */
 void programFrame(void) {
     s32 save = gFrames;
     Sc *a = gSecondCamera;
@@ -1052,21 +1058,22 @@ found:
     }
 }
 
+/* End: show everybody again and give back the memory; pausing is allowed again. */
 void programEnd(void) {
-    s32 temp_a0;
-    s32 var_s0;
-    Actor *temp_v1;
-    BattleChar *temp_v0;
+    s32 number;
+    s32 i;
+    Actor *actor;
+    BattleChar *who;
 
-    var_s0 = 0;
-loop_1:
-    temp_a0 = var_s0;
-    var_s0 += 1;
-    temp_v0 = lookupChar(temp_a0);
-    if (temp_v0 != NULL) {
-        temp_v1 = temp_v0->actor;
-        temp_v1->flags = (u16) (temp_v1->flags & 0xFFFE);
-        goto loop_1;
+    i = 0;
+nextChar:
+    number = i;
+    i += 1;
+    who = lookupChar(number);
+    if (who != NULL) {
+        actor = who->actor;
+        actor->flags = (u16) (actor->flags & 0xFFFE);
+        goto nextChar;
     }
     toolsRemoveCommands(gEffectCommands);
     if (gMixBuffers != 0) {
@@ -1196,7 +1203,7 @@ void particleDrawTwice(Obj *obj) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx) {
+void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
     VECTOR d, c, d2;
@@ -1222,11 +1229,11 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     T4 *q4;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
-    o->flags |= 1;
-    actorTransformVerts(o, &gVertBuffer);
-    d.vx = o->pos.vx >> 12;
-    d.vy = o->pos.vy >> 12;
-    d.vz = o->pos.vz >> 12;
+    actor->flags |= 1;
+    actorTransformVerts(actor, &gVertBuffer);
+    d.vx = actor->pos.vx >> 12;
+    d.vy = actor->pos.vy >> 12;
+    d.vz = actor->pos.vz >> 12;
     c.vx = d.vx;
     c.vy = d.vy;
     c.vz = d.vz;
@@ -1236,18 +1243,18 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
-    num = *o->model->meshes;
-    cr = o->color.r;
-    cg = o->color.g;
-    cb = o->color.b;
+    num = *actor->model->meshes;
+    cr = actor->color.r;
+    cg = actor->color.g;
+    cb = actor->color.b;
     i = 0;
     if (num > 0) {
         do {
-            semi = o->colors[i].cd & 2;
-            tp = o->tpage;
-            tp |= (o->colors[i].cd & 0xC) << 3;
-            cl = o->clut;
-            actorMeshPrims(o, i, &hdr);
+            semi = actor->colors[i].cd & 2;
+            tp = actor->tpage;
+            tp |= (actor->colors[i].cd & 0xC) << 3;
+            cl = actor->clut;
+            actorMeshPrims(actor, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;
@@ -1256,7 +1263,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                 case 0x24: /* textured triangles */
                     p++;
                     q3 = (T3 *)*p++;
-                    if (!(o->colors[i].cd & 1)) {
+                    if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
                             pk = (void *)gPacket;
                             gPacket += 0x28;
@@ -1413,7 +1420,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                 case 0x20: /* flat triangles */
                     p++;
                     q4 = (T4 *)*p++;
-                    if (!(o->colors[i].cd & 1)) {
+                    if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
                             pf = (void *)gPacket;
                             gPacket += 0x14;
@@ -1468,7 +1475,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                 case 0x28: /* flat quads */
                     p++;
                     q4 = (T4 *)*p++;
-                    if (!(o->colors[i].cd & 1)) {
+                    if (!(actor->colors[i].cd & 1)) {
                         while (--n != -1) {
                             if (q4->i0 >= 0) {
                                 v0 = &gVertBuffer[q4->i0 / 8];
@@ -1541,7 +1548,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         T5 *q5;
                         p++;
                         q5 = (T5 *)*p++;
-                        if (!(o->colors[i].cd & 1)) {
+                        if (!(actor->colors[i].cd & 1)) {
                             while (--n != -1) {
                                 if (q5->i0 >= 0) {
                                     v0 = &gVertBuffer[(q5->i0 >> 1) / 8];

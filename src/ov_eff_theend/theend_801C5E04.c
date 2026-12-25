@@ -162,24 +162,24 @@ void piecesDraw(H *, s32, s32, s32);
 void piecesFromFT3(SVECTOR *, u16, En *);
 void piecesFromGT3(SVECTOR *, u16, En2 *);
 
-void piecesFree(H *arg0);
+void piecesFree(H *pieces);
 s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
 void pieceDrawTri(H *a, Sh *s, s32 *ot);
 void pieceDrawQuad(H *a, Sh2 *s, s32 *ot);
 Tr *pieceNext(void);
-H *piecesFromGround(Ground *arg0, s32 arg1);
-void piecesFromGroundParts(u8 *p);
+H *piecesFromGround(Ground *ground, s32 top);
+void piecesFromGroundParts(u8 *ground);
 void piecesFromCells(En3 *a, void *b);
-void commandSetPos(EffectMsg *arg0);
-void commandDestruct(EffectMsg *a);
-void commandReturn(EffectMsg *e);
+void commandSetPos(EffectMsg *msg);
+void commandDestruct(EffectMsg *msg);
+void commandReturn(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: modes 0/1 and EFC_SET_POS-EFC_RETURN run hooks, 2 runs a hook then the default handler, others go to
  * the default handler. The hook modes return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -187,31 +187,32 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_RETURN:
-        commandReturn(arg1);
+        commandReturn(msg);
         break;
     case EFC_SET_POS:
-        commandSetPos(arg1);
+        commandSetPos(msg);
         break;
     case EFC_DESTRUCT:
-        commandDestruct(arg1);
+        commandDestruct(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void piecesFree(H *arg0) {
-    memFree(arg0->t);
-    memFree(arg0);
+/* Give back the memory of the pieces. */
+void piecesFree(H *pieces) {
+    memFree(pieces->t);
+    memFree(pieces);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
@@ -243,6 +244,7 @@ s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
     p->vz += c->vz;
 }
 
+/* Move, turn and draw the pieces, each once its wait is over. */
 void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
     SVec3 d, c;
     Tr *t = h->t;
@@ -315,6 +317,7 @@ next:
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw a piece with three corners. */
 void pieceDrawTri(H *a, Sh *s, s32 *ot) {
     s32 flg, otz, dp;
     Pk *p = (Pk *)gPacket;
@@ -343,6 +346,7 @@ void pieceDrawTri(H *a, Sh *s, s32 *ot) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
+/* Draw a piece with four corners. */
 void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
     s32 flg, otz;
     Pk2 *p = (Pk2 *)gPacket;
@@ -373,6 +377,7 @@ void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
     }
 }
 
+/* The next free piece of the list. */
 Tr *pieceNext(void) {
     Tr *r = gPieceNext;
     gPieceCount++;
@@ -380,10 +385,45 @@ Tr *pieceNext(void) {
     return r;
 }
 
-H *piecesFromGround(Ground *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); gPieceCount = 0; gPiecesMade = p; gPieceNext = p->t; piecesFromGroundParts((u8 *)arg0); p->n = gPieceCount; return p; }
+/* Make a list of loose pieces out of the ground. */
+H *piecesFromGround(Ground *ground, s32 top) {
+    H *pieces = memAlloc(0x10, top, 6);
+    pieces->t = memAlloc(0xBB80, top, 6);
+    gPieceCount = 0;
+    gPiecesMade = pieces;
+    gPieceNext = pieces->t;
+    piecesFromGroundParts((u8 *)ground);
+    pieces->n = gPieceCount;
+    return pieces;
+}
 
-void piecesFromGroundParts(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { gPieceTranslucent = f & 2; gPieceBlend = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; gPieceDepth = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&gPieceColor = *(s32 *)c; piecesFromFT3(x, y, z); } piecesFromGT3((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); piecesFromCells((En3 *)*(s32 *)(p + 8), buf); } }
+/* The three kinds of polygons of the ground: plain triangles, shaded triangles and the grid of cells. */
+void piecesFromGroundParts(u8 *ground) {
+    u8 buf[8];
+    u8 c[4];
+    u16 f;
+    memset(buf, 0, 8);
+    f = *(u16 *)(ground + 0x12);
+    if (!(f & 1)) {
+        gPieceTranslucent = f & 2;
+        gPieceBlend = 0;
+        c[0] = ground[0x14];
+        c[1] = ground[0x15];
+        c[2] = ground[0x16];
+        gPieceDepth = 100;
+        {
+            SVECTOR *x = (SVECTOR *)*(s32 *)ground;
+            s32 y = *(u16 *)(ground + 0x10);
+            En *z = (En *)*(s32 *)(ground + 4);
+            *(s32 *)&gPieceColor = *(s32 *)c;
+            piecesFromFT3(x, y, z);
+        }
+        piecesFromGT3((SVECTOR *)*(s32 *)ground, *(u16 *)(ground + 0x1E), (En2 *)*(s32 *)(ground + 0x20));
+        piecesFromCells((En3 *)*(s32 *)(ground + 8), buf);
+    }
+}
 
+/* Make pieces out of plain textured triangles. They fly to the center; the farther along, the longer they wait. */
 void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
     CVECTOR c;
     SVECTOR m;
@@ -436,6 +476,7 @@ void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
     } while (i != 0);
 }
 
+/* The same for shaded textured triangles. */
 void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
     CVECTOR c, c1, c2;
     SVECTOR m;
@@ -490,6 +531,7 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
     } while (i != 0);
 }
 
+/* The same for the cells of the grid, two triangles each. */
 void piecesFromCells(En3 *a, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
@@ -574,20 +616,22 @@ void piecesFromCells(En3 *a, void *b) {
     }
 }
 
-void commandSetPos(EffectMsg *arg0) {
-    gCenterPoint.vx = (u16) arg0->u[4];
-    gCenterPoint.vy = (u16) arg0->u[5];
-    gCenterPoint.vz = (u16) arg0->u[6];
+/* Command SET_POS: set the point to which everything flies. */
+void commandSetPos(EffectMsg *msg) {
+    gCenterPoint.vx = (u16) msg->u[4];
+    gCenterPoint.vy = (u16) msg->u[5];
+    gCenterPoint.vz = (u16) msg->u[6];
 }
 
-void commandDestruct(EffectMsg *a) {
+/* Command DESTRUCT: break the ground into pieces; they and the targets fly to the center, each after its own wait. */
+void commandDestruct(EffectMsg *msg) {
     s32 i;
 
     i = 0;
     gCommandNow = 0x181;
     gCommandTime = 0;
-    gCommandFrames = a->h[2];
-    gFlyFrames = a->h[2];
+    gCommandFrames = msg->h[2];
+    gFlyFrames = msg->h[2];
     gPieces = piecesFromGround(gGround, 0);
     while ((gWho = lookupTarget(i)) != 0) {
         gTargetActors[i] = gWho->actor;
@@ -600,7 +644,7 @@ void commandDestruct(EffectMsg *a) {
 }
 
 /* Start: put every model at its place on the end screen. */
-void commandReturn(EffectMsg *e) {
+void commandReturn(EffectMsg *msg) {
     s32 i = 0;
 
     while ((gWho = lookupTarget(i)) != 0) {
@@ -612,9 +656,10 @@ void commandReturn(EffectMsg *e) {
     gCommandNow = 0x182;
     gCommandTime = 0;
     gGround->flags = 0;
-    gCommandFrames = e->h[2];
+    gCommandFrames = msg->h[2];
 }
 
+/* Start: remember the places of the targets, give each a turn by chance, add the commands and start the script. */
 void programStart(void) {
     s32 i;
 
@@ -635,9 +680,10 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: draw the pieces of the ground and let the targets fly to the center after them. */
 void programFrame(void) {
     s32 i;
-    BattleChar *c;
+    BattleChar *target;
 
     if (gCommandNow == 0x181) {
         i = 0;
@@ -648,12 +694,12 @@ void programFrame(void) {
         piecesDraw(gPieces, i, i, (s32)gOt);
         gGround->flags = 1;
         for (;; i++) {
-            c = lookupTarget(i);
-            gWho = c;
-            if (c == 0) {
+            target = lookupTarget(i);
+            gWho = target;
+            if (target == 0) {
                 break;
             }
-            gTargetActors[i] = c->actor;
+            gTargetActors[i] = target->actor;
             if (gTargetWaits[i] < gCommandTime) {
                 if (gCommandTime < gCommandFrames + gTargetWaits[i]) {
                     gTargetActors[i]->pos.vx += gTargetSpeeds[i].vx * gFrames << 12;
@@ -671,6 +717,7 @@ void programFrame(void) {
     }
 }
 
+/* End: give back the memory of the pieces; the ground is drawn as usual again. */
 void programEnd(void) {
     piecesFree(gPieces);
     gGround->flags = 0;

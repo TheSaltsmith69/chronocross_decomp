@@ -127,17 +127,17 @@ void drawQuads(u8 *, u8 *, s16, Pr2 *);
 void commandDeth(EffectMsg *arg);
 void commandFree();
 void commandErase();
-void commandLiner(EffectMsg *a0);
+void commandLiner(EffectMsg *msg);
 void holesMove(void);
 void holesClear(void);
 void workClear(void);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void colorCopy(s32 arg0, u8 *arg1, u8 *arg2);
+void colorCopy(s32 unusedArg, u8 *to, u8 *from);
 s32 vertexGone(SVECTOR *a0);
-void actorDrawShaded(Actor *arg0, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void actorDrawShaded(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
@@ -148,7 +148,7 @@ void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_DETH/EFC_FREE/EFC_ERASE/EFC_LINER run the effects,
  * others go to the default handler. Modes 0, EFC_DETH, EFC_FREE, EFC_ERASE, EFC_LINER, 1 return `ret` unset (the
  * original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -156,26 +156,26 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_DETH:
-        commandDeth(arg1);
+        commandDeth(msg);
         break;
     case EFC_FREE:
-        commandFree(arg1);
+        commandFree(msg);
         break;
     case EFC_ERASE:
-        commandErase(arg1);
+        commandErase(msg);
         break;
     case EFC_LINER:
-        commandLiner(arg1);
+        commandLiner(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -191,25 +191,27 @@ void commandDeth(EffectMsg *arg) {
     gCommandFrames = v;
 }
 
-void commandFree()
-{
-  volatile unsigned int new_var;
- ; do { } while (0);
+/* Command FREE: does nothing. */
+void commandFree() {
+    volatile unsigned int unused;
+    ; do { } while (0);
 }
 
+/* Command ERASE: the whole body is gone. */
 void commandErase() {
     gAllGone = 1;
 }
 
-void commandLiner(EffectMsg *a0) {
+/* Command LINER: a hole moves over the body from one point of the caster to another. Five at once at most. */
+void commandLiner(EffectMsg *msg) {
     s32 i;
     for (i = 0; i < 5; i++) {
         if (gHoles[i].duration == 0) {
-            gHoles[i].duration = a0->h[2];
+            gHoles[i].duration = msg->h[2];
             gHoles[i].time = 0;
-            gHoles[i].fromPoint = a0->h[4];
-            gHoles[i].toPoint = a0->h[5];
-            gHoles[i].radius2 = a0->h[6] * a0->h[6];
+            gHoles[i].fromPoint = msg->h[4];
+            gHoles[i].toPoint = msg->h[5];
+            gHoles[i].radius2 = msg->h[6] * msg->h[6];
             return;
         }
     }
@@ -219,16 +221,16 @@ void commandLiner(EffectMsg *a0) {
 void holesMove(void) {
     VECTOR a, b, d;
     s32 i;
-    Actor *k;
+    Actor *actor;
 
     gWho = lookupCaster(0);
-    k = gWho->actor;
+    actor = gWho->actor;
     for (i = 0; i < 5; i++) {
         S5F54 *p = &gHoles[i];
 
         if (p->duration != 0) {
-            actorGetPointPos(k, p->fromPoint, &a);
-            actorGetPointPos(k, p->toPoint, &b);
+            actorGetPointPos(actor, p->fromPoint, &a);
+            actorGetPointPos(actor, p->toPoint, &b);
             d.vx = (b.vx - a.vx) * p->time / p->duration;
             d.vy = (b.vy - a.vy) * p->time / p->duration;
             d.vz = (b.vz - a.vz) * p->time / p->duration;
@@ -243,20 +245,18 @@ void holesMove(void) {
     }
 }
 
-void holesClear(void)
-{
-  s32 var_v1;
-  u8 *var_v0;
-  var_v1 = 4;
-  var_v0 = (u8 *)gHoles;
-  var_v0 = var_v0 + 0x80;
-  do
-  {
-    *((s32 *) (var_v0 + 4)) = 0;
-    var_v1 -= 1;
-    var_v0 -= 0x20;
-  }
-  while (var_v1 >= 0);
+/* No hole in the body. */
+void holesClear(void) {
+    s32 i;
+    u8 *hole;
+    i = 4;
+    hole = (u8 *)gHoles;
+    hole = hole + 0x80;
+    do {
+        *((s32 *) (hole + 4)) = 0;
+        i -= 1;
+        hole -= 0x20;
+    } while (i >= 0);
 }
 
 /* Clear the 2000-byte work buffer, walking it from the end. */
@@ -271,11 +271,12 @@ void workClear(void) {
     } while (i >= 0);
 }
 
+/* Start: show the caster, no holes in it yet; add the commands and start the script. */
 void programStart(void) {
-    BattleChar *p = lookupCaster(0);
-    Actor *q = p->actor;
-    gWho = p;
-    actorClearFlags(q, ACTOR_HIDDEN);
+    BattleChar *caster = lookupCaster(0);
+    Actor *actor = caster->actor;
+    gWho = caster;
+    actorClearFlags(actor, ACTOR_HIDDEN);
     workClear();
     holesClear();
     gAllGone = 0;
@@ -283,48 +284,51 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: move the holes and draw the caster in place of the usual drawing. */
 void programFrame(void) {
-    BattleChar *p;
-    Actor *q;
+    BattleChar *caster;
+    Actor *actor;
     s32 i;
     s32 pad[2];
     gEffectTime += gFrames;
     holesMove();
-    p = lookupCaster(0);
-    q = p->actor;
-    gWho = p;
-    actorClearFlags(q, ACTOR_HIDDEN);
+    caster = lookupCaster(0);
+    actor = caster->actor;
+    gWho = caster;
+    actorClearFlags(actor, ACTOR_HIDDEN);
     gParentMatrix = 0;
     gActorCamera = gCameraMatrix;
-    actorUpdateMotion(q);
-    actorBoneMatrices(q);
-    actorWorldMatrices(q);
-    actorDrawShaded(q, gOt);
-    actorSetFlags(q, ACTOR_HIDDEN);
+    actorUpdateMotion(actor);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorDrawShaded(actor, gOt);
+    actorSetFlags(actor, ACTOR_HIDDEN);
     i = 5;
     do {
         i--;
     } while (i >= 0);
 }
 
+/* End: the caster goes back to motion 1, which loops. */
 void programEnd(void) {
-    Actor *temp_s0;
-    BattleChar *temp_v0;
+    Actor *actor;
+    BattleChar *caster;
 
-    temp_v0 = lookupCaster(0);
-    temp_s0 = temp_v0->actor;
-    gWho = temp_v0;
-    actorStartMotion(temp_s0, 1, 1);
-    temp_s0->loop = 1;
+    caster = lookupCaster(0);
+    actor = caster->actor;
+    gWho = caster;
+    actorStartMotion(actor, 1, 1);
+    actor->loop = 1;
     toolsRemoveCommands(gEffectCommands);
 }
 
-void colorCopy(s32 arg0, u8 *arg1, u8 *arg2) {
+/* Copy a color without its fourth byte. The first argument is not used. */
+void colorCopy(s32 unusedArg, u8 *to, u8 *from) {
     u8 unused[4];
 
-    arg1[0] = arg2[0];
-    arg1[1] = arg2[1];
-    arg1[2] = arg2[2];
+    to[0] = from[0];
+    to[1] = from[1];
+    to[2] = from[2];
 }
 
 /* Has the hole in the model reached this vertex? */
@@ -347,49 +351,52 @@ s32 vertexGone(SVECTOR *a0) {
     return 0;
 }
 
-void actorDrawShaded(Actor *arg0, u32 *arg1) {
-    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    actorSkin(arg0, gVertBuffer, gDepthBuffer);
+/* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
+void actorDrawShaded(Actor *actor, u32 *ot) {
+    actorGetBox(actor, &actor->min, &actor->max);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    drawParts(arg0, arg1);
+    drawParts(actor, ot);
 }
 
-void drawParts(Actor *obj, u32 *arg1) {
+/* Draw each part of the actor: its color, texture page and flags, then its lists of triangles and quads. Notes which
+ * part is the second one. */
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gMeshOt = (s32 *)arg1;
+    gMeshOt = (s32 *)ot;
     gPolyNumber = 0;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage;
-        if (!(obj->flags & 2)) {
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage;
+        if (!(actor->flags & 2)) {
             gMeshTPage &= 0xFF9F;
             cd = gMeshColor.cd;
             gMeshTPage |= (cd & 0xC) << 3;
         }
         gMeshColor.cd &= 0xF2;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
         if (i == 1) {
@@ -397,17 +404,17 @@ void drawParts(Actor *obj, u32 *arg1) {
         } else {
             gPartIsSecond = 0;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris((u8 *)m0, (u8 *)m1, p->a, (Pr *)p->b);
+                    drawTris((u8 *)verts, (u8 *)normals, p->a, (Pr *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads((u8 *)m0, (u8 *)m1, p->a, (Pr2 *)p->b);
+                    drawQuads((u8 *)verts, (u8 *)normals, p->a, (Pr2 *)p->b);
                     break;
                 }
             }
@@ -416,6 +423,7 @@ void drawParts(Actor *obj, u32 *arg1) {
     }
 }
 
+/* Draw `count` triangles. A vertex offset below zero means one of the last 32 vertices. */
 void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
@@ -509,6 +517,7 @@ void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured triangle in one color (gMeshColor). */
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
@@ -554,6 +563,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     AddPrim(gMeshOt + otz + 1, p);
 }
 
+/* Draw `count` quads. A vertex offset below zero means one of the last 32 vertices. */
 void drawQuads(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
@@ -661,6 +671,7 @@ void drawQuads(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured quad in one color (gMeshColor). */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     s32 sxy[8];
     s32 sz[4];
@@ -750,6 +761,7 @@ void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
+/* Task: a polygon that came off the body flies up, turns and is gone after 60 frames. */
 void pieceTask(E *e) {
     s32 un[6]; /* FAKE: unused, only sizes the stack frame */
     SVECTOR m;
@@ -845,6 +857,7 @@ void pieceTask(E *e) {
     }
 }
 
+/* Make a triangle that flies off the body. */
 void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
     Tk *t = taskAlloc(0x3C, pieceTask);
 
@@ -866,6 +879,7 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
     }
 }
 
+/* Make a quad that flies off the body. */
 void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
     Tk2 *t = taskAlloc(0x3C, pieceTask);
 

@@ -39,14 +39,17 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

@@ -58,56 +58,58 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: add the commands, start the script and give the target the signal 8. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     lookupTarget(0)->actor->signal = 8;
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
 /* The ghost rises. Never happens: see soulFadeTask. */
 void soulRiseTask(Tk2 *t) {
-    Actor *k = t->target->actor;
+    Actor *actor = t->target->actor;
     u16 sv, c, n;
 
     t->time += gFrames;
     if (t->duration < t->time) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
-        k->pos.vy = 0;
+        actor->pos.vy = 0;
     } else {
-        sv = k->clut;
-        k->pos.vy -= 0x4000;
-        actorUpdateMotion(k);
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
-        k->flags &= ~1;
-        actorSetFlags(k, ACTOR_TRANSLUCENT);
-        n = k->tpage;
-        actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, gOt);
+        sv = actor->clut;
+        actor->pos.vy -= 0x4000;
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actor->flags &= ~1;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        n = actor->tpage;
+        actorSetTexture(actor, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(actor, gOt);
         c = 0x3D40;
         if (!((t->target->flags >> 10) & 1)) {
             c = 0x3CC0;
         }
-        k->whiteClut = c;
-        k->clut = c;
-        actorSetFlags(k, ACTOR_TRANSLUCENT);
-        n = k->tpage;
-        actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, gOt);
-        actorClearFlags(k, ACTOR_TRANSLUCENT);
-        k->clut = sv;
-        k->flags |= 1;
+        actor->whiteClut = c;
+        actor->clut = c;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        n = actor->tpage;
+        actorSetTexture(actor, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(actor, gOt);
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
+        actor->clut = sv;
+        actor->flags |= 1;
     }
 }
 
 /* Draw the target as a see-through ghost that gets darker. Then soulRiseTask was to follow, but the task is ended,
  * too, so that never happens. */
 void soulFadeTask(Tk *t) {
-    Actor *k = t->target->actor;
+    Actor *actor = t->target->actor;
     s32 q;
     u16 sv, c, n;
 
@@ -116,41 +118,42 @@ void soulFadeTask(Tk *t) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
     } else {
-        sv = k->clut;
+        sv = actor->clut;
         q = (s16)t->time * 128 / (s16)t->duration;
         q = -q;
         q += 0x80;
-        k->color.r = q;
-        k->color.g = q;
-        k->color.b = q;
-        actorUpdateMotion(k);
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
-        k->flags &= ~1;
-        actorSetFlags(k, ACTOR_TRANSLUCENT);
-        n = k->tpage;
-        actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, gOt);
+        actor->color.r = q;
+        actor->color.g = q;
+        actor->color.b = q;
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actor->flags &= ~1;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        n = actor->tpage;
+        actorSetTexture(actor, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(actor, gOt);
         c = 0x3D40;
         if (!((t->target->flags >> 10) & 1)) {
             c = 0x3CC0;
         }
-        k->whiteClut = c;
-        k->clut = c;
-        actorSetFlags(k, ACTOR_TRANSLUCENT);
-        n = k->tpage;
-        actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, gOt);
-        actorClearFlags(k, ACTOR_TRANSLUCENT);
-        k->clut = sv;
-        k->flags |= 1;
+        actor->whiteClut = c;
+        actor->clut = c;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        n = actor->tpage;
+        actorSetTexture(actor, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
+        actorDraw(actor, gOt);
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
+        actor->clut = sv;
+        actor->flags |= 1;
     }
 }
 
+/* End: clear flag 2 of the target. */
 void programEnd(void) {
-    BattleChar *temp_v0;
+    BattleChar *target;
 
-    temp_v0 = lookupTarget(0);
-    temp_v0->flags = (s32) (temp_v0->flags & ~2);
+    target = lookupTarget(0);
+    target->flags = (s32) (target->flags & ~2);
     toolsRemoveCommands(gEffectCommands);
 }

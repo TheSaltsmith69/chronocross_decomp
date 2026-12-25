@@ -71,6 +71,7 @@ BattleChar *replacedTarget(s32 index) {
     return &gNewTargets[index];
 }
 
+/* Start: the caster is now who stands nearest to place 0x19 and the targets are kept. */
 void programStart(void) {
     SVECTOR v;
     s32 unused[6];
@@ -111,9 +112,11 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: the targets and casters are the real ones again. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     setTargetFinder(gOldTargetFinder);

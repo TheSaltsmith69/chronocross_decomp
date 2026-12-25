@@ -53,6 +53,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: take the last of the party out of the memory, load the sounds there and start the timeline "init". */
 void programStart(void) {
     void *buf;
 
@@ -65,6 +66,7 @@ void programStart(void) {
     timelineStartByName(0x74696E69);
 }
 
+/* Every frame: once the sounds are loaded, give them to the sound driver and start the script. */
 void programFrame(void) {
     if ((gSoundFile != 0) && (filesLoading() == 0)) {
         instrumentsLoad(gSoundFile, 1);
@@ -77,20 +79,20 @@ void programFrame(void) {
 /* Remove the particles of the particle generator `gen` that have a life time. */
 void genParticlesEnd(void *gen) {
     Task *t;
-    Particle *p;
+    Particle *particle;
 
     genSetOff(gen, 1);
 retry:
     t = (Task *)(gTaskMemory + 1);
     while (t->next != 0) {
         if (t->used && t->func == particleTask) {
-            p = (Particle *)t->data;
-            if (p->gen == gen && p->life != 0) {
-                p->life = 1;
+            particle = (Particle *)t->data;
+            if (particle->gen == gen && particle->life != 0) {
+                particle->life = 1;
                 t->data[0] = 0;
-                p->y = 0;
-                p->z = 0;
-                particleEnd(p);
+                particle->y = 0;
+                particle->z = 0;
+                particleEnd(particle);
                 goto retry;
             }
         }
@@ -102,7 +104,7 @@ retry:
  * says (PF_CHILD_FREE). */
 void genParticlesEndFree(void *gen) {
     Task *t;
-    Particle *p;
+    Particle *particle;
     u32 *base;
 
     genSetOff(gen, 1);
@@ -117,10 +119,10 @@ void genParticlesEndFree(void *gen) {
 
         do {
             if (t->used) {
-                p = (Particle *)t->data;
-                if (t->func == func && p->gen == gen && p->life != 0) {
-                    p->life = one;
-                    p->flags |= flag;
+                particle = (Particle *)t->data;
+                if (t->func == func && particle->gen == gen && particle->life != 0) {
+                    particle->life = one;
+                    particle->flags |= flag;
                 }
             }
             t = (Task *)(t->next * 4 + start);
@@ -128,6 +130,7 @@ void genParticlesEndFree(void *gen) {
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

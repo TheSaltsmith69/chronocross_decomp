@@ -60,7 +60,7 @@ extern s32 gPaintMode;
 extern BattleChar *gWho; /* the character being worked on */
 extern s32 gCommandFrames; /* and how many it takes */
 
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -68,22 +68,22 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Mesh_cent *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void commandWave(EffectMsg *a0);
+void commandWave(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1);
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
-void actorDrawSkinned(Actor *arg0, u32 *arg1);
+void skinMoveVertex(SVECTOR *from, SVECTOR *to);
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
+void actorDrawSkinned(Actor *actor, u32 *ot);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_WAVE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_WAVE return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case EFC_WAVE:
-        commandWave(arg1);
+        commandWave(msg);
         break;
     case 0:
         programStart();
@@ -93,10 +93,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -104,33 +104,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->h;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->h;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ground + 8));
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         }
     }
@@ -412,68 +412,72 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void commandWave(EffectMsg *a0) {
+/* Command WAVE: a wave runs through the body of the target. */
+void commandWave(EffectMsg *msg) {
     gCommandNow = 0x100;
     gCommandTime = 0;
-    gWaveShift = a0->h[7];
-    gWaveWidth = a0->h[6];
-    gUnusedWaveWidthSpeed = a0->h[8];
-    gCommandFrames = a0->h[2];
+    gWaveShift = msg->h[7];
+    gWaveWidth = msg->h[6];
+    gUnusedWaveWidthSpeed = msg->h[8];
+    gCommandFrames = msg->h[2];
 }
 
+/* Start: add the commands, start the script, let the caster play its script 0x80 and one more thing to wait for. */
 void programStart(void) {
-    BattleChar *temp_v0;
+    BattleChar *caster;
 
     gEffectTime = 0;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     gCommandNow = 0;
-    temp_v0 = lookupCaster(0);
-    gWho = temp_v0;
-    temp_v0->motion = 0x80;
-    scriptStart(temp_v0->actor, 0x80, temp_v0->partner);
+    caster = lookupCaster(0);
+    gWho = caster;
+    caster->motion = 0x80;
+    scriptStart(caster->actor, 0x80, caster->partner);
     semaphoreUp();
 }
 
+/* Every frame: draw the target with the wave that runs through it, until its time is over. */
 void programFrame(void) {
-    Actor *k;
+    Actor *actor;
 
     gWho = lookupTarget(0);
     gEffectTime += gFrames;
-    k = gWho->actor;
+    actor = gWho->actor;
     if (gCommandNow == 0x100) {
         gCommandTime += gFrames;
         gWaveAngle += gFrames << 6;
-        actorUpdateMotion(k);
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
-        actorDrawSkinned(k, gOt);
-        actorUpdateMotion(k);
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
-        actorSetFlags(k, ACTOR_HIDDEN);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actorDrawSkinned(actor, gOt);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actorSetFlags(actor, ACTOR_HIDDEN);
         if (gCommandTime > gCommandFrames) {
             gCommandNow = 0;
         }
     } else {
-        actorClearFlags(k, ACTOR_HIDDEN);
+        actorClearFlags(actor, ACTOR_HIDDEN);
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
 
 /* Moves a vertex while the model is skinned. */
-void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1) {
-    s32 temp_s3;
-    s32 temp_s4;
+void skinMoveVertex(SVECTOR *from, SVECTOR *to) {
+    s32 angle;
+    s32 shift;
 
-    arg1->vx = (u16) (u16)arg0->vx;
-    temp_s4 = gWaveShift;
-    temp_s3 = gWaveAngle;
-    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (rsin(temp_s3 + (arg0->vy << temp_s4)) * gWaveWidth) >> 0xC));
-    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (rcos(temp_s3 + (arg0->vy << temp_s4)) * gWaveWidth) >> 0xC));
+    to->vx = (u16) (u16)from->vx;
+    shift = gWaveShift;
+    angle = gWaveAngle;
+    to->vy = (s16) ((u16) from->vy + ((s32) (rsin(angle + (from->vy << shift)) * gWaveWidth) >> 0xC));
+    to->vz = (s16) ((u16)from->vz + ((s32) (rcos(angle + (from->vy << shift)) * gWaveWidth) >> 0xC));
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
@@ -487,7 +491,7 @@ void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
     CVECTOR cv;
     SVECTOR sv, va, vb;
@@ -500,9 +504,9 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     SVECTOR *v;
     Bone *bones;
 
-    tbl = obj->model->meshes;
+    tbl = actor->model->meshes;
     n = *tbl++;
-    bones = obj->bones;
+    bones = actor->bones;
     while (--n != -1) {
         e = (s32 *)*tbl++;
         nrm = (CVECTOR *)e[2];
@@ -585,16 +589,17 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     }
 }
 
-void actorDrawSkinned(Actor *arg0, u32 *arg1) {
-    SVECTOR *temp_s0;
-    s32 temp_s2;
+/* Draw an actor with the vertices moved by this effect's own actorSkinWeighted. */
+void actorDrawSkinned(Actor *actor, u32 *ot) {
+    SVECTOR *verts;
+    s32 normals;
 
-    temp_s0 = gVertBuffer;
-    temp_s2 = (s32)gDepthBuffer;
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
+    verts = gVertBuffer;
+    normals = (s32)gDepthBuffer;
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorSkinWeighted(actor, verts, (CVECTOR *)normals);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(arg0, arg1);
+    actorDrawMeshes(actor, ot);
 }

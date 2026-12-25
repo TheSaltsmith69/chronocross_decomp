@@ -39,15 +39,18 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: add the commands, start the script and give the target the signal 8. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     lookupTarget(0)->actor->signal = 8;
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

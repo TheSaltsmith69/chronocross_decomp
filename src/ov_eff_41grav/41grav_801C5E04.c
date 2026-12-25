@@ -20,8 +20,8 @@ extern s32 gPullStrength;
 extern VECTOR gTargetPlaceBefore;
 extern SVECTOR gTargetTurnBefore;
 
-void commandPush(EffectMsg *a0);
-void commandOhhh(EffectMsg *arg0);
+void commandPush(EffectMsg *msg);
+void commandOhhh(EffectMsg *msg);
 void commandDrop();
 void commandDead();
 void programStart(void);
@@ -31,7 +31,7 @@ void programEnd(void);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_PUSH/EFC_OHHH/EFC_DROP/EFC_DEAD run the effects,
  * others go to the default handler. Modes 0, EFC_PUSH, EFC_OHHH, EFC_DROP, EFC_DEAD, 1 return `ret` unset (the
  * original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -39,33 +39,34 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_PUSH:
-        commandPush(arg1);
+        commandPush(msg);
         break;
     case EFC_OHHH:
-        commandOhhh(arg1);
+        commandOhhh(msg);
         break;
     case EFC_DROP:
-        commandDrop(arg1);
+        commandDrop(msg);
         break;
     case EFC_DEAD:
-        commandDead(arg1);
+        commandDead(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandPush(EffectMsg *a0) {
-    s32 n = a0->h[4];
+/* Command PUSH: the target is pushed away from the caster. */
+void commandPush(EffectMsg *msg) {
+    s32 n = msg->h[4];
     BattleChar *p, *p2;
     Actor *q, *r;
     p = lookupTarget(0);
@@ -84,40 +85,43 @@ void commandPush(EffectMsg *a0) {
     actorStartMotion(q, 5, 1);
 }
 
-void commandOhhh(EffectMsg *arg0) {
-    Actor *temp_s0;
-    BattleChar *temp_v0;
+/* Command OHHH: the target loses its shadow and is pulled to the camera. */
+void commandOhhh(EffectMsg *msg) {
+    Actor *actor;
+    BattleChar *target;
 
-    temp_v0 = lookupTarget(0);
-    temp_s0 = temp_v0->actor;
-    gWho = temp_v0;
-    actorClearFlags(temp_s0, ACTOR_SHADOW);
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    actorClearFlags(actor, ACTOR_SHADOW);
     gCommandNow = 0x181;
-    gPullStrength = (s32) arg0->h[4];
-    actorStartMotion(temp_s0, 6, 0xA);
+    gPullStrength = (s32) msg->h[4];
+    actorStartMotion(actor, 6, 0xA);
 }
 
+/* Command DROP: the target is pulled to the camera while it tumbles. */
 void commandDrop() {
-    BattleChar *p = lookupTarget(0);
-    Actor *q;
-    gWho = p;
-    q = p->actor;
+    BattleChar *target = lookupTarget(0);
+    Actor *actor;
+    gWho = target;
+    actor = target->actor;
     gCommandNow = 0x182;
-    actorStartMotion(q, 8, 0xA);
+    actorStartMotion(actor, 8, 0xA);
 }
 
+/* Command DEAD: put the target high above its old place, from where it falls. */
 void commandDead() {
-    BattleChar *p = lookupTarget(0);
-    Actor *q = p->actor;
-    gWho = p;
-    actorClearFlags(q, ACTOR_HIDDEN);
-    actorSetFlags(q, ACTOR_SHADOW);
-    q->pos.vy = 0xFF000000;
-    q->pos.vx = gTargetPlaceBefore.vx;
+    BattleChar *target = lookupTarget(0);
+    Actor *actor = target->actor;
+    gWho = target;
+    actorClearFlags(actor, ACTOR_HIDDEN);
+    actorSetFlags(actor, ACTOR_SHADOW);
+    actor->pos.vy = 0xFF000000;
+    actor->pos.vx = gTargetPlaceBefore.vx;
     gPullStrength = 0x190;
     gCommandNow = 0x183;
-    q->pos.vz = gTargetPlaceBefore.vz;
-    q->rot = gTargetTurnBefore;
+    actor->pos.vz = gTargetPlaceBefore.vz;
+    actor->rot = gTargetTurnBefore;
 }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNameDead);
@@ -134,86 +138,89 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gTypesPush);
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNamePush);
 
+/* Start: remember the place and turn of the target, add the commands and start the script. */
 void programStart(void) {
-    BattleChar *p;
-    Actor *q;
+    BattleChar *target;
+    Actor *actor;
     gUnused6790 = 0;
-    p = lookupTarget(0);
-    gWho = p;
-    q = p->actor;
-    gTargetPlaceBefore = q->pos;
-    gTargetTurnBefore = q->rot;
+    target = lookupTarget(0);
+    gWho = target;
+    actor = target->actor;
+    gTargetPlaceBefore = actor->pos;
+    gTargetTurnBefore = actor->rot;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Every frame: move the target as the command says: pushed away, pulled to the camera, tumbling, or falling until it
+ * lands. */
 void programFrame(void) {
-    BattleChar *p = lookupTarget(0);
+    BattleChar *target = lookupTarget(0);
     s32 t = gCommandNow;
-    Actor *q;
-    Resource *n;
+    Actor *actor;
+    Resource *res;
     void *d;
 
-    gWho = p;
-    q = p->actor;
+    gWho = target;
+    actor = target->actor;
     t -= 0x180;
     switch (t + 0x180) {
     case EFC_PUSH:
-        q->pos.vx += gTargetSpeed.vx * gFrames;
-        q->pos.vy += gTargetSpeed.vy * gFrames;
-        q->pos.vz += gTargetSpeed.vz * gFrames;
+        actor->pos.vx += gTargetSpeed.vx * gFrames;
+        actor->pos.vy += gTargetSpeed.vy * gFrames;
+        actor->pos.vz += gTargetSpeed.vz * gFrames;
         break;
     case EFC_OHHH:
-        gTargetSpeed.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
-        gTargetSpeed.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
-        gTargetSpeed.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
+        gTargetSpeed.vx = ((gCameraPos.vx << 12) - actor->pos.vx) >> 12;
+        gTargetSpeed.vy = ((gCameraPos.vy << 12) - actor->pos.vy) >> 12;
+        gTargetSpeed.vz = ((gCameraPos.vz << 12) - actor->pos.vz) >> 12;
         VectorNormal(&gTargetSpeed, &gTargetSpeed);
         gTargetSpeed.vx *= gPullStrength;
         gTargetSpeed.vy *= gPullStrength;
         gTargetSpeed.vz *= gPullStrength;
-        q->pos.vx += gTargetSpeed.vx * gFrames;
-        q->pos.vy += gTargetSpeed.vy * gFrames;
-        q->pos.vz += gTargetSpeed.vz * gFrames;
-        q->rot.vx += gFrames * 10;
-        q->rot.vy += gFrames * 30;
-        q->rot.vz += gFrames * 40;
+        actor->pos.vx += gTargetSpeed.vx * gFrames;
+        actor->pos.vy += gTargetSpeed.vy * gFrames;
+        actor->pos.vz += gTargetSpeed.vz * gFrames;
+        actor->rot.vx += gFrames * 10;
+        actor->rot.vy += gFrames * 30;
+        actor->rot.vz += gFrames * 40;
         break;
     case EFC_DROP:
-        gTargetSpeed.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
-        gTargetSpeed.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
-        gTargetSpeed.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
+        gTargetSpeed.vx = ((gCameraPos.vx << 12) - actor->pos.vx) >> 12;
+        gTargetSpeed.vy = ((gCameraPos.vy << 12) - actor->pos.vy) >> 12;
+        gTargetSpeed.vz = ((gCameraPos.vz << 12) - actor->pos.vz) >> 12;
         VectorNormal(&gTargetSpeed, &gTargetSpeed);
         gTargetSpeed.vx *= gPullStrength;
         gTargetSpeed.vy *= gPullStrength;
         gTargetSpeed.vz *= gPullStrength;
-        q->pos.vx += gTargetSpeed.vx * gFrames;
-        q->pos.vy += gTargetSpeed.vy * gFrames;
-        q->pos.vz += gTargetSpeed.vz * gFrames;
-        q->rot.vx += gFrames * 50;
-        q->rot.vy += gFrames * 100;
-        q->rot.vz += gFrames * 140;
-        if (q->pos.vy < -10000) {
-            q->pos.vy = -10000;
+        actor->pos.vx += gTargetSpeed.vx * gFrames;
+        actor->pos.vy += gTargetSpeed.vy * gFrames;
+        actor->pos.vz += gTargetSpeed.vz * gFrames;
+        actor->rot.vx += gFrames * 50;
+        actor->rot.vy += gFrames * 100;
+        actor->rot.vz += gFrames * 140;
+        if (actor->pos.vy < -10000) {
+            actor->pos.vy = -10000;
         }
         break;
     case EFC_DEAD:
-        q->pos.vx = gTargetPlaceBefore.vx;
-        q->pos.vz = gTargetPlaceBefore.vz;
-        q->pos.vy += (gPullStrength * gFrames) << 12;
+        actor->pos.vx = gTargetPlaceBefore.vx;
+        actor->pos.vz = gTargetPlaceBefore.vz;
+        actor->pos.vy += (gPullStrength * gFrames) << 12;
         gPullStrength += 30;
-        if (q->pos.vy > 0) {
-            q->pos.vy = 0;
+        if (actor->pos.vy > 0) {
+            actor->pos.vy = 0;
             gCommandNow = LANDED;
-            n = 0;
-            while ((n = resourceFindNext(n, 0x1A, 0x64616564)) != 0) {
-                d = resourceData(n);
+            res = 0;
+            while ((res = resourceFindNext(res, 0x1A, 0x64616564)) != 0) {
+                d = resourceData(res);
             }
-            scriptSetMore(q, d);
-            scriptStart(q, 0x80, 7);
+            scriptSetMore(actor, d);
+            scriptStart(actor, 0x80, 7);
         }
-        actorBoneMatrices(q);
-        actorWorldMatrices(q);
-        actorGetBox(q, &q->min, &q->max);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actorGetBox(actor, &actor->min, &actor->max);
         break;
     case LANDED:
         break;
@@ -224,7 +231,16 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gEffectCommands
 
 s32 gUnused6790 RODATA = 0;
 
-void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; gWho = o; *(VECTOR *)((u8 *)p + 0x84) = gTargetPlaceBefore; *(SVECTOR *)((u8 *)p + 0xA4) = gTargetTurnBefore; actorClearFlags(p, ACTOR_HIDDEN); toolsRemoveCommands(gEffectCommands); }
+/* End: put the target back in its place and show it. */
+void programEnd(void) {
+    BattleChar *target = lookupTarget(0);
+    Actor *actor = target->actor;
+    gWho = target;
+    *(VECTOR *)((u8 *)actor + 0x84) = gTargetPlaceBefore;
+    *(SVECTOR *)((u8 *)actor + 0xA4) = gTargetTurnBefore;
+    actorClearFlags(actor, ACTOR_HIDDEN);
+    toolsRemoveCommands(gEffectCommands);
+}
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gCommandNow);
 

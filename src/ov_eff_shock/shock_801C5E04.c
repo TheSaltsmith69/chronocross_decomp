@@ -74,8 +74,9 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: add the commands, get memory for the trails and let all casters play the script "main", if there is one. */
 void programStart(void) {
-    BattleChar *c;
+    BattleChar *caster;
     s32 i;
 
     toolsAddCommands(gEffectCommands);
@@ -83,34 +84,35 @@ void programStart(void) {
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = lookupCaster(i)) != 0) {
-            c->motion = 0x80;
-            scriptStart(c->actor, 0x80, c->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
 /* Remove the particles of the particle generator `gen` that have a life time. */
 void genParticlesEnd(void *gen) {
     Task *t;
-    Particle *p;
+    Particle *particle;
 
     genSetOff(gen, 1);
 retry:
     t = (Task *)(gTaskMemory + 1);
     while (t->next != 0) {
         if (t->used && t->func == particleTask) {
-            p = (Particle *)t->data;
-            if (p->gen == gen && p->life != 0) {
-                p->life = 1;
+            particle = (Particle *)t->data;
+            if (particle->gen == gen && particle->life != 0) {
+                particle->life = 1;
                 t->data[0] = 0;
-                p->y = 0;
-                p->z = 0;
-                particleEnd(p);
+                particle->y = 0;
+                particle->z = 0;
+                particleEnd(particle);
                 goto retry;
             }
         }
@@ -122,7 +124,7 @@ retry:
  * says (PF_CHILD_FREE). */
 void genParticlesEndFree(void *gen) {
     Task *t;
-    Particle *p;
+    Particle *particle;
     u32 *base;
 
     genSetOff(gen, 1);
@@ -137,10 +139,10 @@ void genParticlesEndFree(void *gen) {
 
         do {
             if (t->used) {
-                p = (Particle *)t->data;
-                if (t->func == func && p->gen == gen && p->life != 0) {
-                    p->life = one;
-                    p->flags |= flag;
+                particle = (Particle *)t->data;
+                if (t->func == func && particle->gen == gen && particle->life != 0) {
+                    particle->life = one;
+                    particle->flags |= flag;
                 }
             }
             t = (Task *)(t->next * 4 + start);
@@ -148,6 +150,7 @@ void genParticlesEndFree(void *gen) {
     }
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

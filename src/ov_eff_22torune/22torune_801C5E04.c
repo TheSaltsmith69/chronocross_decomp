@@ -65,13 +65,13 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 
 void commandJump(Tk *p);
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell_t4 *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri_t4 *tri, Cell_t4 *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
+void groundPaintByName(s32 name, s32 x, s32 z);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -118,22 +118,24 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Task of a particle that carries a target: the target gets its place, turn and size. On its last frame the target
+ * lands, turned as it stood, plays its script 0x80, and the particles "hit1" and "hit2" are made. */
 void commandJump(Tk *p) {
     MATRIX a, b;
     SVECTOR c, d;
-    Resource *e;
-    BattleChar *q = p->target;
-    Actor *m = q->actor;
+    Resource *res;
+    BattleChar *who = p->target;
+    Actor *actor = who->actor;
 
-    m->pos.vx = p->x >> 4;
-    m->pos.vy = p->y >> 4;
-    m->pos.vz = p->z >> 4;
-    m->rot.vx = p->rot.vx;
-    m->rot.vy = p->rot.vy;
-    m->rot.vz = p->rot.vz;
-    m->scale.vx = p->scale.vx;
-    m->scale.vy = p->scale.vy;
-    m->scale.vz = p->scale.vz;
+    actor->pos.vx = p->x >> 4;
+    actor->pos.vy = p->y >> 4;
+    actor->pos.vz = p->z >> 4;
+    actor->rot.vx = p->rot.vx;
+    actor->rot.vy = p->rot.vy;
+    actor->rot.vz = p->rot.vz;
+    actor->scale.vx = p->scale.vx;
+    actor->scale.vy = p->scale.vy;
+    actor->scale.vz = p->scale.vz;
     if ((u8)particleIsLastFrame((Particle *)p) != 0) {
         charPlace(&b, 3, 0);
         charPlace(&a, 4, 0);
@@ -143,28 +145,28 @@ void commandJump(Tk *p) {
         d.vx = a.t[0];
         d.vy = a.t[1];
         d.vz = a.t[2];
-        m = q->actor;
-        m->rot.vy = -ratan2(c.vz - (m->pos.vz >> 12), c.vx - (m->pos.vx >> 12)) - 0x400;
-        m->rot.vx = 0;
-        m->rot.vz = 0;
-        m->scale.vx = 0x1000;
-        m->scale.vy = 0x1000;
-        m->scale.vz = 0x1000;
-        m->pos.vy = 0;
-        scriptStart(q->actor, q->motion = 0x80, 7);
-        e = resourceFind(0xA, 0x31746968);
-        if (e != 0) {
-            s32 *t = genMakeParticle(resourceData(e));
-            t[0] = m->pos.vx << 4;
-            t[1] = m->pos.vy << 4;
-            t[2] = m->pos.vz << 4;
+        actor = who->actor;
+        actor->rot.vy = -ratan2(c.vz - (actor->pos.vz >> 12), c.vx - (actor->pos.vx >> 12)) - 0x400;
+        actor->rot.vx = 0;
+        actor->rot.vz = 0;
+        actor->scale.vx = 0x1000;
+        actor->scale.vy = 0x1000;
+        actor->scale.vz = 0x1000;
+        actor->pos.vy = 0;
+        scriptStart(who->actor, who->motion = 0x80, 7);
+        res = resourceFind(0xA, 0x31746968);
+        if (res != 0) {
+            s32 *t = genMakeParticle(resourceData(res));
+            t[0] = actor->pos.vx << 4;
+            t[1] = actor->pos.vy << 4;
+            t[2] = actor->pos.vz << 4;
         }
-        e = resourceFind(0xA, 0x32746968);
-        if (e != 0) {
-            s32 *t = genMakeParticle(resourceData(e));
-            t[0] = m->pos.vx << 4;
-            t[1] = m->pos.vy << 4;
-            t[2] = m->pos.vz << 4;
+        res = resourceFind(0xA, 0x32746968);
+        if (res != 0) {
+            s32 *t = genMakeParticle(resourceData(res));
+            t[0] = actor->pos.vx << 4;
+            t[1] = actor->pos.vy << 4;
+            t[2] = actor->pos.vz << 4;
         }
     }
     particleTask((Particle *)p);
@@ -172,33 +174,33 @@ void commandJump(Tk *p) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->h;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->h;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri_t4 *)c->data, (Cell_t4 *)*(s32 *)(ctx + 8));
+            groundPaintFT3(verts, c->arg, (Tri_t4 *)c->data, (Cell_t4 *)*(s32 *)(ground + 8));
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         }
     }
@@ -434,36 +436,39 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-/* Give the model called arg0 the look of the battle ground. */
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
-    Resource *temp_s0;
-    Obj *temp_s0_2;
-    Resource *temp_v0;
+/* Give the model called name the look of the battle ground. */
+void groundPaintByName(s32 name, s32 x, s32 z) {
+    Resource *ground;
+    Obj *model;
+    Resource *res;
 
-    temp_s0 = resourceFind(0x13, 0);
-    temp_v0 = resourceFind(0xE, arg0);
-    if (temp_v0 != 0) {
-        temp_s0_2 = resourceData(temp_v0);
-        groundPaintModel(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
+    ground = resourceFind(0x13, 0);
+    res = resourceFind(0xE, name);
+    if (res != 0) {
+        model = resourceData(res);
+        groundPaintModel(model, resourceData(ground), 2, x, z);
     }
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
     u8 unused[16];
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
 
 /* Target n - 13 (as charPlace counts them), or the first one. Never used. */
 BattleChar *targetOrFirst(s32 a0) {
-    BattleChar *r;
+    BattleChar *target;
     if (a0 != 13) {
         if (a0 >= 14) {
             if (a0 < 22) {
@@ -474,9 +479,9 @@ BattleChar *targetOrFirst(s32 a0) {
     }
     a0 = 0;
 call:
-    r = lookupTarget(a0);
-    if (r == 0) {
-        r = lookupTarget(0);
+    target = lookupTarget(a0);
+    if (target == 0) {
+        target = lookupTarget(0);
     }
-    return r;
+    return target;
 }

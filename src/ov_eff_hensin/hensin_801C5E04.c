@@ -154,10 +154,10 @@ void newFormLoad(s32);
 void programFrame(void);
 
 void halfMatrixSet(s32 n, MATRIX *src);
-void halfHiddenSet(s32 arg0, s32 arg1);
-void splitHeightSet(s32 arg0);
-void splitActorDraw(Actor *obj, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void halfHiddenSet(s32 half, s32 hidden);
+void splitHeightSet(s32 height);
+void splitActorDraw(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2);
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
@@ -165,7 +165,7 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
 s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y, SVECTOR *outp, s8 *outc, u16 *outuv);
 s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
 s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
-void sparkParts(Actor *obj, s32 arg1);
+void sparkParts(Actor *actor, s32 backwards);
 void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p);
 void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
 s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
@@ -185,7 +185,7 @@ void programEnd(void);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE/EFC_APPEAR/EFC_FREE/EFC_CHANGE run the
  * effects, others go to the default handler. Modes 0, EFC_ERASE, EFC_APPEAR, EFC_FREE, EFC_CHANGE, 1 return `ret`
  * unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -193,26 +193,26 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_ERASE:
-        commandErase(arg1);
+        commandErase(msg);
         break;
     case EFC_APPEAR:
-        commandAppear(arg1);
+        commandAppear(msg);
         break;
     case EFC_FREE:
-        commandFree(arg1);
+        commandFree(msg);
         break;
     case EFC_CHANGE:
-        commandChange(arg1);
+        commandChange(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -224,20 +224,19 @@ void halfMatrixSet(s32 n, MATRIX *src) {
 }
 
 /* Hide (1) or show (0) the half n of the cut model. */
-void halfHiddenSet(s32 arg0, s32 arg1)
-{
-  *(arg0 + (gHalfHidden)) = arg1;
-  arg0 = (arg0 * 2) * 2;
+void halfHiddenSet(s32 half, s32 hidden) {
+    *(half + (gHalfHidden)) = hidden;
+    half = (half * 2) * 2;
 }
 
 /* The height at which the model is cut in two. */
-void splitHeightSet(s32 arg0) {
-    gSplitHeight = arg0;
+void splitHeightSet(s32 height) {
+    gSplitHeight = height;
 }
 
 /* Per-frame update of the effect object: refresh its model and matrices, load the camera
  * matrix into the GTE, draw, and publish the object's position (in whole units). */
-void splitActorDraw(Actor *obj, u32 *arg1) {
+void splitActorDraw(Actor *actor, u32 *ot) {
     SVECTOR a;
     SVECTOR b;
     VECTOR c;
@@ -247,68 +246,68 @@ void splitActorDraw(Actor *obj, u32 *arg1) {
     memset(&b, 0, sizeof(b));
     c = gSplitNoPlace;
     memset(&d, 0, sizeof(d));
-    actorBoneMatrices(obj);
-    actorWorldMatrices(obj);
-    actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
-    shadowDraw(obj, arg1);
-    actorSkin(obj, gVertBuffer, gDepthBuffer);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorGetBox(actor, &actor->min, &actor->max);
+    shadowDraw(actor, ot);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    drawParts(obj, arg1);
-    gSplitPlace.vx = obj->pos.vx >> 12;
-    gSplitPlace.vy = obj->pos.vy >> 12;
-    gSplitPlace.vz = obj->pos.vz >> 12;
+    drawParts(actor, ot);
+    gSplitPlace.vx = actor->pos.vx >> 12;
+    gSplitPlace.vy = actor->pos.vy >> 12;
+    gSplitPlace.vz = actor->pos.vz >> 12;
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void drawParts(Actor *obj, u32 *arg1) {
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gMeshOt = arg1;
+    gMeshOt = ot;
     gPartNumber = 0;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage & 0xFF9F;
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x100) {
+        if (actor->flags & 0x100) {
             gMeshColor.cd |= 1;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -756,26 +755,29 @@ s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
     return 1;
 }
 
-#define CNT_h76B4_h7710 gHalfCounts[gCutSide]
+/* How many corners the half that is being filled has. */
+#define HALF_COUNT gHalfCounts[gCutSide]
 
-#define EDGE_h76B4_h7710(pa, pb, ca, cb, uva, uvb) \
+/* One edge of a polygon, from pa to pb: put corner pa into the half being filled; if the edge crosses the split
+ * height, the crossing point ends this half and begins the other one. */
+#define SPLIT_EDGE(pa, pb, ca, cb, uva, uvb) \
     gEdgeUvA = uva; \
-    gCutVerts[gCutSide][CNT_h76B4_h7710] = pa; \
+    gCutVerts[gCutSide][HALF_COUNT] = pa; \
     gEdgeUvB = uvb; \
-    gHalfColors[gCutSide][CNT_h76B4_h7710] = ca; \
-    gHalfUvs[gCutSide][CNT_h76B4_h7710] = uva; \
-    CNT_h76B4_h7710++; \
+    gHalfColors[gCutSide][HALF_COUNT] = ca; \
+    gHalfUvs[gCutSide][HALF_COUNT] = uva; \
+    HALF_COUNT++; \
     if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h76B4_h7710] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h76B4_h7710] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h76B4_h7710] = gEdgeUvs[gCutCount]; \
-        CNT_h76B4_h7710++; \
+        gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
+        HALF_COUNT++; \
         gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h76B4_h7710] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h76B4_h7710] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h76B4_h7710] = gEdgeUvs[gCutCount]; \
+        gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
-        CNT_h76B4_h7710++; \
+        HALF_COUNT++; \
     }
 
 /* Draw a triangle that may straddle the split height, each part with its own matrix. */
@@ -805,9 +807,9 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
         }
         return 2;
     }
-    EDGE_h76B4_h7710(v0, v1, c0, c1, uv01, uv01 >> 16);
-    EDGE_h76B4_h7710(v1, v2, c1, c2, uv01 >> 16, uv2);
-    EDGE_h76B4_h7710(v2, v0, c2, c0, uv2, uv01);
+    SPLIT_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
+    SPLIT_EDGE(v1, v2, c1, c2, uv01 >> 16, uv2);
+    SPLIT_EDGE(v2, v0, c2, c0, uv2, uv01);
     for (i = 0; i < 2; i++) {
         side = 0;
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
@@ -828,28 +830,6 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
         }
     }
 }
-
-#define CNT_h809C gHalfCounts[gCutSide]
-
-#define EDGE_h809C(pa, pb, ca, cb, uva, uvb) \
-    gEdgeUvA = uva; \
-    gCutVerts[gCutSide][CNT_h809C] = pa; \
-    gEdgeUvB = uvb; \
-    gHalfColors[gCutSide][CNT_h809C] = ca; \
-    gHalfUvs[gCutSide][CNT_h809C] = uva; \
-    CNT_h809C++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h809C] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h809C] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h809C] = gEdgeUvs[gCutCount]; \
-        CNT_h809C++; \
-        gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h809C] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h809C] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h809C] = gEdgeUvs[gCutCount]; \
-        gCutCount++; \
-        CNT_h809C++; \
-    }
 
 /* Draw a quad that may straddle the split height, each part with its own matrix. */
 s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
@@ -878,10 +858,10 @@ s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
         }
         return 2;
     }
-    EDGE_h809C(v0, v1, c0, c1, uv01, uv01 >> 16);
-    EDGE_h809C(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
-    EDGE_h809C(v3, v2, c3, c2, uv23 >> 16, uv23);
-    EDGE_h809C(v2, v0, c2, c0, uv23, uv01);
+    SPLIT_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
+    SPLIT_EDGE(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
+    SPLIT_EDGE(v3, v2, c3, c2, uv23 >> 16, uv23);
+    SPLIT_EDGE(v2, v0, c2, c0, uv23, uv01);
     for (i = 0; i < 2; i++) {
         side = 0;
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
@@ -916,54 +896,54 @@ s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void sparkParts(Actor *obj, s32 arg1) {
+void sparkParts(Actor *actor, s32 backwards) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gSparkArg = arg1;
+    gSparkArg = backwards;
     gPartNumber = 0;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage & 0xFF9F;
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshColor.cd = cd & 0xF2;
         gMeshTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x100) {
+        if (actor->flags & 0x100) {
             gMeshColor.cd |= 1;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    sparkTris(m0, m1, p->a, (Prim3 *)p->b);
+                    sparkTris(verts, normals, p->a, (Prim3 *)p->b);
                     break;
                 case 0x2C:
-                    sparkQuads(m0, m1, p->a, (Prim4 *)p->b);
+                    sparkQuads(verts, normals, p->a, (Prim4 *)p->b);
                     break;
                 }
             }
@@ -1153,25 +1133,24 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
     }
 }
 
-#define CNT_h96F0_h974C gHalfCounts[gCutSide]
-
-#define EDGE_h96F0_h974C(pa, pb, ca, cb, uva, uvb) \
+/* The same for the sparks, which do not need the color of a corner. */
+#define SPARK_EDGE(pa, pb, ca, cb, uva, uvb) \
     gEdgeUvA = uva; \
-    gCutVerts[gCutSide][CNT_h96F0_h974C] = pa; \
+    gCutVerts[gCutSide][HALF_COUNT] = pa; \
     gEdgeUvB = uvb; \
-    gHalfUvs[gCutSide][CNT_h96F0_h974C] = uva; \
-    CNT_h96F0_h974C++; \
+    gHalfUvs[gCutSide][HALF_COUNT] = uva; \
+    HALF_COUNT++; \
     if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h96F0_h974C] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h96F0_h974C] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h96F0_h974C] = gEdgeUvs[gCutCount]; \
-        CNT_h96F0_h974C++; \
+        gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
+        HALF_COUNT++; \
         gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h96F0_h974C] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][CNT_h96F0_h974C] = &gEdgeColors[gCutCount]; \
-        gHalfUvs[gCutSide][CNT_h96F0_h974C] = gEdgeUvs[gCutCount]; \
+        gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
-        CNT_h96F0_h974C++; \
+        HALF_COUNT++; \
     }
 
 /* Triangle version of sparkQuad: split at height gSplitHeight into the polygons above and below. */
@@ -1189,34 +1168,11 @@ s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CV
     if (y < v0->vy && y < v1->vy && y < v2->vy) {
         return 2;
     }
-    EDGE_h96F0_h974C(v0, v1, c0, c1, uv01, uv01 >> 16);
-    EDGE_h96F0_h974C(v1, v2, c1, c2, uv01 >> 16, uv2);
-    EDGE_h96F0_h974C(v2, v0, c2, c0, uv2, uv01);
+    SPARK_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
+    SPARK_EDGE(v1, v2, c1, c2, uv01 >> 16, uv2);
+    SPARK_EDGE(v2, v0, c2, c0, uv2, uv01);
     return sparkMake();
 }
-
-#define CNT_h9E2C gHalfCounts[gCutSide]
-
-#define EDGE_h9E2C(pa, pb, ca, cb, uva, uvb)                                                        \
-    gEdgeUvA = uva;                                                                    \
-    gCutVerts[gCutSide][CNT_h9E2C] = pa;                                                 \
-    gEdgeUvB = uvb;                                                                    \
-    gHalfUvs[gCutSide][CNT_h9E2C] = uva;                                                \
-    CNT_h9E2C++;                                                                                  \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y,                 \
-                         &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount],         \
-                         &gEdgeUvs[gCutCount])) {                                     \
-        gCutVerts[gCutSide][CNT_h9E2C] = &gEdgePoints[gCutCount];                  \
-        gHalfColors[gCutSide][CNT_h9E2C] = &gEdgeColors[gCutCount];                  \
-        gHalfUvs[gCutSide][CNT_h9E2C] = gEdgeUvs[gCutCount];                   \
-        CNT_h9E2C++;                                                                              \
-        gCutSide = (gCutSide + 1) & 1;                                               \
-        gCutVerts[gCutSide][CNT_h9E2C] = &gEdgePoints[gCutCount];                  \
-        gHalfColors[gCutSide][CNT_h9E2C] = &gEdgeColors[gCutCount];                  \
-        gHalfUvs[gCutSide][CNT_h9E2C] = gEdgeUvs[gCutCount];                   \
-        gCutCount++;                                                                       \
-        CNT_h9E2C++;                                                                              \
-    }
 
 /* Splits quad v0 v1 v3 v2 at height gSplitHeight into the polygons above and below it (two vertex
    lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line,
@@ -1236,10 +1192,10 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
     if (y < v0->vy && y < v1->vy && y < v2->vy && y < v3->vy) {
         return 2;
     }
-    EDGE_h9E2C(v0, v1, c0, c1, uv01, uv01 >> 16);
-    EDGE_h9E2C(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
-    EDGE_h9E2C(v3, v2, c3, c2, uv23 >> 16, uv23);
-    EDGE_h9E2C(v2, v0, c2, c0, uv23, uv01);
+    SPARK_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
+    SPARK_EDGE(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
+    SPARK_EDGE(v3, v2, c3, c2, uv23 >> 16, uv23);
+    SPARK_EDGE(v2, v0, c2, c0, uv23, uv01);
     return sparkMake();
 }
 
@@ -1370,50 +1326,47 @@ s32 sparkMake(void) {
 }
 
 /* Load the new form at once. Never used, newFormLoadTask does it in the background. */
-void newFormLoad(s32 n)
-{
-  Actor **new_var;
-  s32 v[4];
-  s32 k;
-  Bf *b;
-  fileSetDirectory(0xE);
-  k = n << 1;
-  k += n;
-  k += 2;
-  b = memAlloc(fileSize(k), 1, 6);
-  fileLoad(k, b, 0);
-  filesWait(0);
-  if (n >= 0x40)
-  {
-    imagesLoad(b, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
-  }
-  else
-  {
-    imagesLoad((Bf *) (b->first + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
-  }
-  memFree(b);
-  k = n << 1;
-  k += n;
-  k += 3;
-  gNewFormFile = memAlloc(fileSize(k), 1, 6);
-  fileLoad(k, gNewFormFile, 0);
-  filesWait(0);
-  actorFileToPointers(gNewFormFile);
-  new_var = &gNewForm.q;
-  actorSetTexture(gNewForm.q = actorCreate(gNewFormFile, 1), 1, 0, 0x1C0, 0x100);
-  actorSetClut(*new_var, 0x100, 0xEA);
-  actorSetMotionSpeed(*new_var, 0x40);
-  actorMoveUvDown(*new_var);
-  actorClearFlags(*new_var, ACTOR_SHADOW);
-  actorStartMotion(gNewForm.q, 0xD, 0);
-  actorBoneMatrices(gNewForm.q);
-  actorWorldMatrices(gNewForm.q);
-  actorUpdateMotion(gNewForm.q);
-  actorGetPointPos(*new_var, 0xE, (VECTOR *)(gNewForm.q->pos = (*(Mp *)gCasterActors).q->pos, gNewForm.q->rot = (*(Mp *)gCasterActors).q->rot, v));
-  gNewFormLoaded = 1;
-  gNewFormHeight = -v[1];
+void newFormLoad(s32 number) {
+    Actor **form;
+    s32 v[4];
+    s32 file;
+    Bf *data;
+    fileSetDirectory(0xE);
+    file = number << 1;
+    file += number;
+    file += 2;
+    data = memAlloc(fileSize(file), 1, 6);
+    fileLoad(file, data, 0);
+    filesWait(0);
+    if (number >= 0x40) {
+        imagesLoad(data, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    } else {
+        imagesLoad((Bf *) (data->first + ((s32) data)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    }
+    memFree(data);
+    file = number << 1;
+    file += number;
+    file += 3;
+    gNewFormFile = memAlloc(fileSize(file), 1, 6);
+    fileLoad(file, gNewFormFile, 0);
+    filesWait(0);
+    actorFileToPointers(gNewFormFile);
+    form = &gNewForm.q;
+    actorSetTexture(gNewForm.q = actorCreate(gNewFormFile, 1), 1, 0, 0x1C0, 0x100);
+    actorSetClut(*form, 0x100, 0xEA);
+    actorSetMotionSpeed(*form, 0x40);
+    actorMoveUvDown(*form);
+    actorClearFlags(*form, ACTOR_SHADOW);
+    actorStartMotion(gNewForm.q, 0xD, 0);
+    actorBoneMatrices(gNewForm.q);
+    actorWorldMatrices(gNewForm.q);
+    actorUpdateMotion(gNewForm.q);
+    actorGetPointPos(*form, 0xE, (VECTOR *)(gNewForm.q->pos = (*(Mp *)gCasterActors).q->pos, gNewForm.q->rot = (*(Mp *)gCasterActors).q->rot, v));
+    gNewFormLoaded = 1;
+    gNewFormHeight = -v[1];
 }
 
+/* Give back the memory of the new form. */
 void newFormFree(void) {
     if (gNewFormLoaded != 0) {
         actorFree(gNewForm.q);
@@ -1442,10 +1395,12 @@ void commandAppear(EffectMsg *arg) {
     gCommandFrames = v;
 }
 
+/* Command FREE: somebody else is to take the place of the caster. */
 void commandFree() {
     fighterReplace();
 }
 
+/* Command CHANGE: drop the new form and load the fighter that takes the place of the caster. */
 void commandChange() {
     newFormFree();
     actorClearFlags((Actor *)gCasterActors[0], ACTOR_HIDDEN);
@@ -1453,6 +1408,8 @@ void commandChange() {
     gCommandNow = 0;
 }
 
+/* Task: load the new form in the background: first its pictures, then the actor, which gets the place of the caster.
+ * Then start the script of the effect. */
 void newFormLoadTask(Hn *p) {
     VECTOR v;
     s32 n;
@@ -1496,17 +1453,18 @@ void newFormLoadTask(Hn *p) {
     }
 }
 
+/* Start: find the ground and the caster and its height, and begin to load the new form. */
 void programStart(void) {
     VECTOR v;
-    Resource *e;
+    Resource *res;
     Hn *t;
     s32 i, n;
     s32 unused[2];
 
     gSplitAt = 0;
-    e = 0;
-    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        gGround = resourceData(e);
+    res = 0;
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
         gGround->flags = 0;
     }
     for (i = 0; i < 1; i++) {
@@ -1532,6 +1490,8 @@ void programStart(void) {
     toolsAddCommands(gEffectCommands);
 }
 
+/* Every frame: the old form vanishes, then the new one appears, each cut at a height that moves, with sparks at the
+ * cut. */
 void programFrame(void) {
     B32 m = gIdentity;
     s32 t;
@@ -1574,6 +1534,7 @@ void programFrame(void) {
     }
 }
 
+/* End: remember the largest number of vertices and take the commands away. */
 void programEnd(void) {
     gOldMostVerts = gMostVerts;
     toolsRemoveCommands(gEffectCommands);

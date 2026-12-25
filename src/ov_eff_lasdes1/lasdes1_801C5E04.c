@@ -56,14 +56,14 @@ extern u8 gEffectCommands[];
 extern SVECTOR gWobbleSpeed;
 extern SVECTOR gWobbleAngles;
 
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
 void wobbleChangeTask(Tk *t);
 void particleLightVerts(Ob *o);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void actorDrawWobbling(Actor *o);
+void actorDrawWobbling(Actor *actor);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -105,16 +105,16 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -177,12 +177,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -220,6 +220,7 @@ void wobbleChangeTask(Tk *t) {
     }
 }
 
+/* Draw function of the light: brighten the vertices of the target near its edge. */
 void particleLightVerts(Ob *o) {
     u8 unused[0x20];
     SVECTOR v;
@@ -259,9 +260,11 @@ void particleLightVerts(Ob *o) {
     }
 }
 
+/* Start: get memory for the vertices of the target and their colors, hide it, because this effect draws it itself, and
+ * let the particles called "---" light it up. */
 void programStart(void) {
     CVECTOR *p;
-    Resource *e;
+    Resource *res;
     Op *o;
     s32 i, n;
     u32 f;
@@ -283,11 +286,11 @@ void programStart(void) {
         p++;
     }
     f = (u32)particleLightVerts;
-    e = 0;
+    res = 0;
     n = gEffectFile->flags & 0x3F;
-    while ((e = fileFindNextResource(e, 0xA, 0, n)) != 0) {
-        if ((e->name & 0xFFFFFF) == 0x2D2D2D) {
-            o = particleFindCommand(((ParticleGen *)resourceData(e))->script, 0x48);
+    while ((res = fileFindNextResource(res, 0xA, 0, n)) != 0) {
+        if ((res->name & 0xFFFFFF) == 0x2D2D2D) {
+            o = particleFindCommand(((ParticleGen *)resourceData(res))->script, 0x48);
             if (o != 0) {
                 o->funcLow = f;
                 o->funcHigh = f >> 16;
@@ -296,6 +299,8 @@ void programStart(void) {
     }
 }
 
+/* Every frame: draw the target with its wobbling, lit vertices in place of the usual drawing, then reset their colors.
+ * */
 void programFrame(void) {
     s32 x, y, z, i;
     u32 *p;
@@ -322,6 +327,7 @@ void programFrame(void) {
     }
 }
 
+/* End: give back the memory and show the target again. */
 void programEnd(void) {
     if (gVertColors != 0) {
         memFree(gVertColors);
@@ -360,7 +366,7 @@ void programEnd(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model from the vertex list gWobbleVerts, which can wobble, with the vertex colours from gVertColors. */
-void actorDrawWobbling(Actor *o) {
+void actorDrawWobbling(Actor *actor) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
     VECTOR d, c, w, d2;
@@ -387,7 +393,7 @@ void actorDrawWobbling(Actor *o) {
     gVertBuffer = gWobbleVerts;
     gVertsDrawn = gWobbleVerts;
     gVertsOut = gWobbleVerts;
-    actorTransformVerts(o, &gVertBuffer);
+    actorTransformVerts(actor, &gVertBuffer);
     gte_lddp_t(gWobbleSize);
     if ((gWobbleSpeed.vx | gWobbleSpeed.vy | gWobbleSpeed.vz) != 0) {
         t = gVertBuffer;
@@ -406,13 +412,13 @@ void actorDrawWobbling(Actor *o) {
     }
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    num = *o->model->meshes;
-    tp = o->tpage;
-    cl = o->clut;
+    num = *actor->model->meshes;
+    tp = actor->tpage;
+    cl = actor->clut;
     i = 0;
     if (num > 0) {
         do {
-            actorMeshPrims(o, i, &hdr);
+            actorMeshPrims(actor, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;
@@ -503,7 +509,7 @@ void actorDrawWobbling(Actor *o) {
                                     gPacket += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->whiteClut;
+                                    pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                 }
@@ -758,7 +764,7 @@ void actorDrawWobbling(Actor *o) {
                                     gPacket += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->whiteClut;
+                                    pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                 }

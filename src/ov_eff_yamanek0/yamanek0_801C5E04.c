@@ -27,12 +27,14 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: start the script. */
 void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: copy the screen aside to 0x1C0, 0x100, with the mask bit set. */
 void programFrame(void) {
-    RECT r;
+    RECT rect;
     DISPENV env;
     DR_MOVE *m;
     DR_STP *p, *q;
@@ -44,9 +46,9 @@ void programFrame(void) {
     AddPrim(gOt + 2, p);
     GetDispEnv(&env);
     m = (DR_MOVE *)gPacket;
-    r = env.disp;
+    rect = env.disp;
     gPacket = (u8 *)(m + 1);
-    SetDrawMove(m, &r, 0x1C0, 0x100);
+    SetDrawMove(m, &rect, 0x1C0, 0x100);
     AddPrim(gOt + 2, m);
     q = (DR_STP *)gPacket;
     gPacket = (u8 *)(q + 1);
@@ -56,5 +58,6 @@ void programFrame(void) {
     AddPrim(gOt + 2, q);
 }
 
+/* Nothing to clean up. */
 void programEnd(void) {
 }

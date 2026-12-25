@@ -21,17 +21,17 @@ extern s16 gTurn;
 extern BattleChar *gWho; /* the character being worked on */
 
 void programStart(void);
-void genTurnDirection(Resource *e);
-void genTurnRotation(Resource *a0);
-void particlePointSet(Resource *arg0, SVECTOR *arg1);
-void genAttachToCaster(Resource *arg0);
+void genTurnDirection(Resource *res);
+void genTurnRotation(Resource *gen);
+void particlePointSet(Resource *gen, SVECTOR *point);
+void genAttachToCaster(Resource *gen);
 void gensPrepare(void);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -43,15 +43,16 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
+/* Start: for a caster on the enemy side turn the particles around; start the script. */
 void programStart(void) {
     gFramesNow = 0;
     gWho = lookupCaster(0);
@@ -62,10 +63,10 @@ void programStart(void) {
     effectScriptStart();
 }
 
-/* Turn vector 8 of the model by angle gTurn_h5EF4. */
-void genTurnDirection(Resource *e) {
+/* Turn vector 8 of the model by angle gTurn. */
+void genTurnDirection(Resource *res) {
     SVECTOR a, b;
-    Q *q = particleFindCommand(((ParticleGen *)resourceData(e))->script, 8);
+    Q *q = particleFindCommand(((ParticleGen *)resourceData(res))->script, 8);
 
     a.vx = q->x;
     a.vy = q->y;
@@ -78,18 +79,19 @@ void genTurnDirection(Resource *e) {
     q->z = b.vz;
 }
 
-void genTurnRotation(Resource *a0) {
+/* If the particles have a turn of their own (command 0x19), turn it around too for a caster on the other side. */
+void genTurnRotation(Resource *gen) {
     H6000 v;
     U6000 u;
     u8 *d;
-    u8 *s = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)resourceData(a0))->script, 6) + 2);
+    u8 *s = (u8 *)((u16 *)particleFindCommand(((ParticleGen *)resourceData(gen))->script, 6) + 2);
     d = (u8 *)&u;
     d[0] = s[0];
     d[1] = s[1];
     d[2] = s[2];
     d[3] = s[3];
     if (u.f) {
-        u16 *q = particleFindCommand(((ParticleGen *)resourceData(a0))->script, 0x19);
+        u16 *q = particleFindCommand(((ParticleGen *)resourceData(gen))->script, 0x19);
         v.x = q[1];
         v.y = q[2];
         v.z = q[3];
@@ -100,44 +102,47 @@ void genTurnRotation(Resource *a0) {
     }
 }
 
-void particlePointSet(Resource *arg0, SVECTOR *arg1)
-{
-  u8 *temp_v0;
-  temp_v0 = particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0xA);
-  *((u16 *) (temp_v0 + 2)) = (u16) ((u16)arg1->vx);
-  *((u16 *) (temp_v0 + 4)) = (u16) ((u16)arg1->vy);
-  *((u16 *) (temp_v0 + 6)) = (u16) ((u16)arg1->vz);
+/* Change the point in command 0xA of the script of a particle generator. */
+void particlePointSet(Resource *gen, SVECTOR *point) {
+    u8 *command;
+    command = particleFindCommand((u8 *)*((s32 *) ((resourceData(gen)) + 0x14)), 0xA);
+    *((u16 *) (command + 2)) = (u16) ((u16)point->vx);
+    *((u16 *) (command + 4)) = (u16) ((u16)point->vy);
+    *((u16 *) (command + 6)) = (u16) ((u16)point->vz);
 }
 
-/* The particle generator arg0 moves with the caster. */
-void genAttachToCaster(Resource *arg0) {
-    *(s8 *)((particleFindCommand((u8 *)*(s32 *)((resourceData(arg0)) + 0x14), 0x39)) + 2) = 0;
+/* The particle generator gen moves with the caster. */
+void genAttachToCaster(Resource *gen) {
+    *(s8 *)((particleFindCommand((u8 *)*(s32 *)((resourceData(gen)) + 0x14), 0x39)) + 2) = 0;
 }
 
+/* Get all particles of the effect ready: attach them to the caster and turn them the way it looks. */
 void gensPrepare(void) {
-    Resource *e = 0;
+    Resource *res = 0;
     SVECTOR r;
 
     memset(&r, 0, 8);
-    while ((e = fileFindNextResource(e, 0xA, 0, gEffectFile->flags & 0x3F)) != 0) {
-        genAttachToCaster(e);
-        genTurnDirection(e);
-        genTurnRotation(e);
+    while ((res = fileFindNextResource(res, 0xA, 0, gEffectFile->flags & 0x3F)) != 0) {
+        genAttachToCaster(res);
+        genTurnDirection(res);
+        genTurnRotation(res);
     }
-    e = 0;
-    while ((e = fileFindNextResource(e, 0xC, 0, gEffectFile->flags & 0x3F)) != 0) {
-        ((Oi *)resourceData(e))->who = 0xC;
+    res = 0;
+    while ((res = fileFindNextResource(res, 0xC, 0, gEffectFile->flags & 0x3F)) != 0) {
+        ((Oi *)resourceData(res))->who = 0xC;
     }
-    e = resourceFind(0xA, 0x74656774);
+    res = resourceFind(0xA, 0x74656774);
     if (gTurn != 0) {
         r.vx = -1;
     } else {
         r.vx = 1;
     }
-    particlePointSet(e, &r);
+    particlePointSet(res, &r);
 }
 
+/* Every frame: note how many frames went by. */
 void programFrame(void) { gFramesNow = gFrames; }
 
+/* Nothing to clean up. */
 void programEnd(void) {
 }

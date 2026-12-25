@@ -15,6 +15,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 k, EffectMsg *e) {
     s32 r;
 
@@ -70,6 +71,7 @@ s32 programMain(s32 k, EffectMsg *e) {
     return r;
 }
 
+/* Start: add the commands and start the script; the casters play their script 0x80. */
 void programStart(void) {
     s32 i;
     toolsAddCommands(gEffectCommands);
@@ -82,9 +84,11 @@ void programStart(void) {
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

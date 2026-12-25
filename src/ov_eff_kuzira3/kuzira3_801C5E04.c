@@ -29,6 +29,7 @@ void programFrame(void);
 void whirlTask(Ob *t);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 msg, EffectMsg *a) {
     EffectMsg *m = a;
     s32 res;
@@ -104,11 +105,13 @@ s32 programMain(s32 msg, EffectMsg *a) {
     return res;
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
@@ -117,14 +120,14 @@ void returnTask(Ob *o) {
     SVECTOR r, t, u;
     MATRIX m4, m3;
     SVECTOR p, q;
-    BattleChar *k;
-    Actor *m;
+    BattleChar *who;
+    Actor *actor;
     s16 s;
     SVECTOR *a, *b;
 
     if (gFrames != 0) {
-        k = o->target;
-        m = k->actor;
+        who = o->target;
+        actor = who->actor;
         charPlace(&m3, 3, 0);
         charPlace(&m4, 4, 0);
         p.vx = m3.t[0];
@@ -133,7 +136,7 @@ void returnTask(Ob *o) {
         q.vx = m4.t[0];
         q.vy = m4.t[1];
         q.vz = m4.t[2];
-        u.vy = -ratan2(p.vz - (m->pos.vz >> 12), p.vx - (m->pos.vx >> 12)) - 0x400;
+        u.vy = -ratan2(p.vz - (actor->pos.vz >> 12), p.vx - (actor->pos.vx >> 12)) - 0x400;
         u.vx = 0;
         u.vz = 0;
         if (o->duration != 0) {
@@ -144,11 +147,11 @@ void returnTask(Ob *o) {
                 r.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
                 r.vz = a->vz + (b->vz - a->vz) * o->time / o->duration;
             }
-            r.vx = m->pos.vx >> 12;
-            r.vy = m->pos.vy >> 12;
-            r.vz = m->pos.vz >> 12;
+            r.vx = actor->pos.vx >> 12;
+            r.vy = actor->pos.vy >> 12;
+            r.vz = actor->pos.vz >> 12;
             {
-                b = &k->pos;
+                b = &who->pos;
                 a = &r;
                 t.vx = a->vx + (b->vx - a->vx) * o->time / o->duration;
                 t.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
@@ -160,31 +163,31 @@ void returnTask(Ob *o) {
         if (o->duration < o->time) {
             s = 0x1000;
             r = u;
-            t = k->pos;
+            t = who->pos;
             taskFree(o);
         }
-        m->pos.vx = t.vx << 12;
-        m->pos.vy = t.vy << 12;
-        m->pos.vz = t.vz << 12;
-        m->rot.vx = r.vx;
-        m->rot.vy = r.vy;
-        m->rot.vz = r.vz;
-        m->scale.vx = m->scale.vy = m->scale.vz = s;
+        actor->pos.vx = t.vx << 12;
+        actor->pos.vy = t.vy << 12;
+        actor->pos.vz = t.vz << 12;
+        actor->rot.vx = r.vx;
+        actor->rot.vy = r.vy;
+        actor->rot.vz = r.vz;
+        actor->scale.vx = actor->scale.vy = actor->scale.vz = s;
     }
 }
 
 /* Whirl a character through the air: move and turn it each frame. */
 void whirlTask(Ob *t) {
-    Actor *k;
+    Actor *actor;
     s32 s, i;
 
     if (gFrames != 0) {
-        k = t->target->actor;
+        actor = t->target->actor;
         if (t->frames != 0) {
-            actorUpdateMotion(k);
-            actorBoneMatrices(k);
-            actorWorldMatrices(k);
-            actorClearFlags(k, ACTOR_HIDDEN);
+            actorUpdateMotion(actor);
+            actorBoneMatrices(actor);
+            actorWorldMatrices(actor);
+            actorClearFlags(actor, ACTOR_HIDDEN);
         }
         t->frames++;
         if (t->duration != 0) {
@@ -195,19 +198,20 @@ void whirlTask(Ob *t) {
             s = 0x1000;
             taskFree(t);
         }
-        k->scale.vx = k->scale.vy = k->scale.vz = s;
+        actor->scale.vx = actor->scale.vy = actor->scale.vz = s;
         for (i = 0; i != gFrames; i++) {
-            k->pos.vy -= t->riseSpeed;
+            actor->pos.vy -= t->riseSpeed;
             t->riseSpeed += t->riseAccel;
-            k->pos.vx += t->speedX;
-            k->pos.vz += t->speedZ;
-            k->rot.vx += t->turn.vx;
-            k->rot.vy += t->turn.vy;
-            k->rot.vz += t->turn.vz;
+            actor->pos.vx += t->speedX;
+            actor->pos.vz += t->speedZ;
+            actor->rot.vx += t->turn.vx;
+            actor->rot.vy += t->turn.vy;
+            actor->rot.vz += t->turn.vz;
         }
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

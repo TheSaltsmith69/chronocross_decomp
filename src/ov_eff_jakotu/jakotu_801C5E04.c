@@ -72,8 +72,8 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *a, CVECTOR *c);
-void actorDrawShaded(Actor *arg0, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void actorDrawShaded(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
@@ -81,7 +81,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
 
 /* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -93,15 +93,16 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
+/* Start: the color spreads from point 9 of the caster; start the scripts. */
 void programStart(void) {
     VECTOR v;
 
@@ -120,9 +121,10 @@ void programStart(void) {
     scriptStart(gWho->actor, 0x80, gWho->partner);
 }
 
+/* Every frame: draw the caster with the color that spreads over it, and scroll the texture at 0x1C0, 0x100. */
 void programFrame(void) {
     Mt m = gIdentity;
-    RECT r;
+    RECT rect;
     s32 n, t;
     s32 h;
     void *p;
@@ -155,28 +157,29 @@ void programFrame(void) {
     n = gFrames;
     if (n != 0) {
         p = memAlloc(n << 9, 1, (h = n << 1, 6));
-        r.x = 0x1C0;
-        r.y = 0x100;
-        r.w = 0x80;
-        r.h = h;
-        StoreImage(&r, p);
+        rect.x = 0x1C0;
+        rect.y = 0x100;
+        rect.w = 0x80;
+        rect.h = h;
+        StoreImage(&rect, p);
         DrawSync(0);
-        r.x = 0x1C0;
-        r.y = h + 0x100;
-        r.w = 0x80;
-        r.h = 0x100 - h;
-        MoveImage(&r, 0x1C0, 0x100);
+        rect.x = 0x1C0;
+        rect.y = h + 0x100;
+        rect.w = 0x80;
+        rect.h = 0x100 - h;
+        MoveImage(&rect, 0x1C0, 0x100);
         DrawSync(0);
-        r.x = 0x1C0;
-        r.y = 0x200 - h;
-        r.w = 0x80;
-        r.h = h;
-        LoadImage(&r, p);
+        rect.x = 0x1C0;
+        rect.y = 0x200 - h;
+        rect.w = 0x80;
+        rect.h = h;
+        LoadImage(&rect, p);
         DrawSync(0);
         memFree(p);
     }
 }
 
+/* End: show the caster. */
 void programEnd(void) {
     actorClearFlags(gCasterActor, ACTOR_HIDDEN);
 }
@@ -213,63 +216,64 @@ void vertexColor(SVECTOR *a, CVECTOR *c) {
     c->b = n;
 }
 
-void actorDrawShaded(Actor *arg0, u32 *arg1) {
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    shadowDraw(arg0, arg1);
-    actorSkin(arg0, gVertBuffer, gDepthBuffer);
+/* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
+void actorDrawShaded(Actor *actor, u32 *ot) {
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorGetBox(actor, &actor->min, &actor->max);
+    shadowDraw(actor, ot);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    drawParts(arg0, arg1);
+    drawParts(actor, ot);
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void drawParts(Actor *obj, u32 *arg1) {
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gMeshOt = (s32 *)arg1;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    gMeshOt = (s32 *)ot;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage & 0xFF9F;
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshColor.cd = (cd & 0xF2) | 4;
         gMeshTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -376,6 +380,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
@@ -551,6 +556,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     Xy sxy[4];
     s32 sz[4];

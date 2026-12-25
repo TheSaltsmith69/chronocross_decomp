@@ -17,25 +17,25 @@ typedef struct {
 extern u8 gEffectCommands[];
 extern SVECTOR gSuckInPoint; /* where the character is pulled to */
 
-void suckInPointSet(u8 *arg0);
+void suckInPointSet(u8 *particle);
 void programStart(void);
 void programFrame(void);
-void suckIn(s32 arg0, EffectMsg *arg1);
+void suckIn(s32 mode, EffectMsg *msg);
 void suckInTask(Wk *wk);
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case EFC_NEGAPOSI:
-        screenNegative(mode, arg1);
+        screenNegative(mode, msg);
         break;
     case EFC_BAKYUMU:
-        suckIn(mode, arg1);
+        suckIn(mode, msg);
         break;
     case 0:
         programStart();
@@ -45,32 +45,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* Particle callback: the point that the character is sucked into. */
-void suckInPointSet(u8 *arg0) {
+void suckInPointSet(u8 *particle) {
     s32 t;
 
-    t = *(s16 *)(arg0 + 2);
+    t = *(s16 *)(particle + 2);
     gSuckInPoint.vx = t;
-    t = *(s16 *)(arg0 + 6);
+    t = *(s16 *)(particle + 6);
     gSuckInPoint.vy = t;
-    t = *(s16 *)(arg0 + 0xA);
+    t = *(s16 *)(particle + 0xA);
     gSuckInPoint.vz = t;
 }
 
+/* Start: add the commands, start the scripts and let the particles "spot" say where the target is sucked in. */
 void programStart(void) {
     s32 i;
     u32 f;
     u16 *p;
-    BattleChar *a;
+    BattleChar *caster;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
@@ -78,9 +79,9 @@ void programStart(void) {
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((a = lookupCaster(i)) != 0) {
-            a->motion = 0x80;
-            scriptStart(a->actor, 0x80, a->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
@@ -92,20 +93,21 @@ void programStart(void) {
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
-void suckIn(s32 arg0, EffectMsg *arg1)
-{
-  Wk *temp_v0;
-  Actor *temp_v0_2;
-  temp_v0 = taskAllocMust(0x14, suckInTask);
-  temp_v0->t = 0;
-  temp_v0->dur = (u16) (arg1->u[2]);
-  temp_v0_2 = lookupTarget(0)->actor;
-  temp_v0->obj = temp_v0_2;
-  temp_v0->amp = (s16) (-((s16) (*((u16 *) ((u8 *)temp_v0_2 + 0x1C2)))));
-  temp_v0->k = (u16) (arg1->u[4]);
+/* Command BAKYUMU (vacuum): the target is sucked in. */
+void suckIn(s32 mode, EffectMsg *msg) {
+    Wk *task;
+    Actor *actor;
+    task = taskAllocMust(0x14, suckInTask);
+    task->t = 0;
+    task->dur = (u16) (msg->u[2]);
+    actor = lookupTarget(0)->actor;
+    task->obj = actor;
+    task->amp = (s16) (-((s16) (*((u16 *) ((u8 *)actor + 0x1C2)))));
+    task->k = (u16) (msg->u[4]);
 }
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
@@ -114,7 +116,7 @@ void suckInTask(Wk *wk) {
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
-    Actor *obj = wk->obj;
+    Actor *actor = wk->obj;
     SVECTOR *v;
     s32 i, r, amp, a, w, ang, half, c;
 
@@ -124,11 +126,11 @@ void suckInTask(Wk *wk) {
         s32 i;
         SVECTOR *v;
 
-        actorBoneMatrices(obj);
-        actorWorldMatrices(obj);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(obj, &n0);
+        actorCountVerts(actor, &n0);
         v = gVertBuffer;
         for (i = 0; i != n0; i++, v++) {
             d0.vx = v->vx - gSuckInPoint.vx;
@@ -148,45 +150,45 @@ void suckInTask(Wk *wk) {
     }
     wk->t += gFrames;
     if (wk->t > wk->dur) {
-        obj->pos.vx = gSuckInPoint.vx << 12;
-        obj->pos.vy = gSuckInPoint.vy << 12;
-        obj->pos.vz = gSuckInPoint.vz << 12;
+        actor->pos.vx = gSuckInPoint.vx << 12;
+        actor->pos.vy = gSuckInPoint.vy << 12;
+        actor->pos.vz = gSuckInPoint.vz << 12;
         taskFree(wk);
         return;
     }
-    actorSetMotionSpeed(obj, gFrames << 6);
-    actorUpdateMotion(obj);
-    actorBoneMatrices(obj);
-    actorWorldMatrices(obj);
+    actorSetMotionSpeed(actor, gFrames << 6);
+    actorUpdateMotion(actor);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
-    actorGetPointPos(obj, 9, &vec);
+    actorGetPointPos(actor, 9, &vec);
     sv.vx = vec.vx;
     sv.vy = vec.vy;
     sv.vz = vec.vz;
     lightsApply(&sv, 0);
-    if (obj->flags & 0x160) {
-        actorSkin(obj, gVertsOut, gDepthsOut);
+    if (actor->flags & 0x160) {
+        actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
         s16 f;
-        s32 cnt = actorFileCountMeshes(obj->model);
+        s32 cnt = actorFileCountMeshes(actor->model);
 
         f = 0;
 
         for (a = 0; a < cnt; a++) {
-            f |= (&obj->colors[0].cd)[a * 4];
+            f |= (&actor->colors[0].cd)[a * 4];
         }
         if (f & 0x60) {
-            actorSkin(obj, gVertsOut, gDepthsOut);
+            actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
-            actorTransformVerts(obj, &gVertsOut);
+            actorTransformVerts(actor, &gVertsOut);
         }
     }
-    actorGetBox(obj, &obj->min, &obj->max);
-    actorCountVerts(obj, &n1);
+    actorGetBox(actor, &actor->min, &actor->max);
+    actorCountVerts(actor, &n1);
     amp = wk->amp;
     v = gVertBuffer;
-    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->pos.vy >> 12) + amp / 2;
+    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
     k = wk->k;
     for (i = 0; i != n1; i++, v++) {
         d.vx = v->vx - gSuckInPoint.vx;
@@ -195,7 +197,7 @@ void suckInTask(Wk *wk) {
         Square0(&d, &sq);
         SquareRoot0(sq.vx + sq.vy + sq.vz);
         if (v->vy < lim) {
-            a = (v->vy + amp + (obj->pos.vy >> 12)) * wk->dur / (amp + amp / 2);
+            a = (v->vy + amp + (actor->pos.vy >> 12)) * wk->dur / (amp + amp / 2);
             w = wk->t - a;
             c = wk->dur - a;
             w = (w << 10) / c;
@@ -207,20 +209,20 @@ void suckInTask(Wk *wk) {
     }
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(obj, gOt);
-    obj->flags |= 1;
+    actorDrawMeshes(actor, gOt);
+    actor->flags |= 1;
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -283,12 +285,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -301,6 +303,7 @@ void screenNegativeTask(s16 *a0) {
     }
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

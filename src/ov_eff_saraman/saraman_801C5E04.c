@@ -183,21 +183,21 @@ void programStart(void);
 
 void meshCenter(Mesh_cent *mesh, VECTOR *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void commandPosition(EffectMsg *e);
-void commandWaveOn(EffectMsg *arg0);
+void commandPosition(EffectMsg *msg);
+void commandWaveOn(EffectMsg *msg);
 void commandWaveOff();
 void commandSaramanHide();
 void commandMotionRead();
-void particlePinToActor(Particle *o);
+void particlePinToActor(Particle *particle);
 void programFrame();
 void programEnd(void);
-void meshDraw(Model *a, s32 b);
+void meshDraw(Model *model, s32 b);
 void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot);
 void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot);
 void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot);
@@ -288,33 +288,33 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = (Cmd *)obj->prims;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->depth;
-    gPaintZ = arg4;
-    work = obj->verts;
-    n = *(s32 *)c;
+    c = (Cmd *)model->prims;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->depth;
+    gPaintZ = z;
+    verts = model->verts;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         }
     }
@@ -550,20 +550,22 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
+/* Start: take the last of the party out of the memory, find Saraman, the ground and its 18 pieces, and load the
+ * sounds. */
 void programStart(void) {
     s32 pad[6];
-    Resource *p;
+    Resource *res;
     s32 i, c, d, h;
 
     gEffectTime = 0;
     partyTakeAway(1);
-    p = 0;
-    while ((p = resourceFindNext(p, 0x13, 0)) != 0) {
-        gGround = resourceData(p);
+    res = 0;
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
         gGround->flags = 0;
     }
-    while ((p = resourceFindNext(p, 0x14, 0x61726173)) != 0) {
-        gSaraman = resourceData(p);
+    while ((res = resourceFindNext(res, 0x14, 0x61726173)) != 0) {
+        gSaraman = resourceData(res);
         gSaraman->pos.vx = 0;
         gSaraman->pos.vy = 0;
         gSaraman->pos.vz = 0;
@@ -612,19 +614,20 @@ void programStart(void) {
     semaphoreUp();
 }
 
-void commandPosition(EffectMsg *e) {
+/* Command POSITION: choose the cells of the ground where Saraman comes out, and get its 18 pieces ready. */
+void commandPosition(EffectMsg *msg) {
     VECTOR v;
     s32 i = 0;
     s32 x, z;
 
-    x = e->h[4] * 1024;
+    x = msg->h[4] * 1024;
     gHoleRect[0] = x - 0x800;
-    z = e->h[5] * 1024;
+    z = msg->h[5] * 1024;
     gHoleRect[2] = x + 0x800;
     gHoleRect[1] = z + 0x800;
     gHoleRect[3] = z - 0x800;
-    gGroundX = e->h[4] * 1024;
-    gGroundZ = e->h[5] * 1024;
+    gGroundX = msg->h[4] * 1024;
+    gGroundZ = msg->h[5] * 1024;
     v.vy = 0;
     v.vx = gGroundX;
     v.vz = gGroundZ;
@@ -646,37 +649,40 @@ void commandPosition(EffectMsg *e) {
     }
 }
 
-void commandWaveOn(EffectMsg *arg0) {
+/* Command WAVE_ON: show the pieces of the ground. The rest is kept, but never used. */
+void commandWaveOn(EffectMsg *msg) {
     u8 unused[16];
 
     gPiecesShown = 1;
     gUnusedWaveOn = 1;
-    gUnusedWaveX = arg0->h[4];
-    gUnusedWaveY = arg0->h[5];
-    gUnusedWaveZ = arg0->h[6];
-    gUnusedWaveFrames = arg0->h[7];
+    gUnusedWaveX = msg->h[4];
+    gUnusedWaveY = msg->h[5];
+    gUnusedWaveZ = msg->h[6];
+    gUnusedWaveFrames = msg->h[7];
 }
 
+/* Command WAVE_OFF: without effect. */
 void commandWaveOff() {
     gUnusedWaveOn = 0;
 }
 
+/* Command SARAMAN_HIDE: hide Saraman and the pieces of the ground. */
 void commandSaramanHide() {
     actorSetFlags(gSaraman, ACTOR_HIDDEN);
     gPiecesShown = 0;
 }
 
-void commandMotionRead()
-{
-  s32 temp_v0;
-  temp_v0 = (s32)memAlloc(fileSize(gMotionsLoaded + 0x2D), 0, 6);
-  gMotionFiles[gMotionsLoaded] = (u8 *)temp_v0;
-  fileLoad(gMotionsLoaded + 0x2D, (void *)temp_v0, 0);
-  gMotionLoads = 1;
+/* Command MOTION_READ: load the next of the three motion files. */
+void commandMotionRead() {
+    s32 data;
+    data = (s32)memAlloc(fileSize(gMotionsLoaded + 0x2D), 0, 6);
+    gMotionFiles[gMotionsLoaded] = (u8 *)data;
+    fileLoad(gMotionsLoaded + 0x2D, (void *)data, 0);
+    gMotionLoads = 1;
 }
 
 /* Pin the object to bone 1, 500 units above it, facing along the bone. Never used. */
-void particlePinToActor(Particle *o) {
+void particlePinToActor(Particle *particle) {
     VECTOR v;
     SVECTOR s;
     VECTOR c = gPinPlace;
@@ -688,15 +694,17 @@ void particlePinToActor(Particle *o) {
     s = *p;
     s.vy -= 0x1F4;
     ApplyMatrix(m, &s, &v);
-    o->rotY = -ratan2(m->m[2][2], m->m[2][0]) + 0x800;
-    o->flags |= 0x200000;
-    o->flags |= 0x400000;
-    o->x = (m->t[0] + v.vx) << 16;
-    o->y = (m->t[1] + v.vy) << 16;
-    o->z = (m->t[2] + v.vz) << 16;
-    particleTask(o);
+    particle->rotY = -ratan2(m->m[2][2], m->m[2][0]) + 0x800;
+    particle->flags |= 0x200000;
+    particle->flags |= 0x400000;
+    particle->x = (m->t[0] + v.vx) << 16;
+    particle->y = (m->t[1] + v.vy) << 16;
+    particle->z = (m->t[2] + v.vz) << 16;
+    particleTask(particle);
 }
 
+/* Every frame: load the sounds and motions one after another, let Saraman play them, and draw Saraman and the pieces
+ * of the ground that fly up. The sound pauses if a motion is late. */
 void programFrame() {
     MATRIX m0 = gIdentity;
     MATRIX m1 = gIdentity;
@@ -817,32 +825,29 @@ void programFrame() {
     }
 }
 
-void programEnd(void)
-{
-  s32 temp_a0;
-  s32 var_s1;
-  s32 *var_s0;
-  var_s1 = 0;
-  gGround->flags = 0;
-  var_s0 = (s32 *)gMotionFiles;
-  do
-  {
-    temp_a0 = *var_s0;
-    if (temp_a0 != 0)
-    {
-      memFree((void *)temp_a0);
-    }
-    var_s1 += 1;
-    var_s0 += 1;
-  }
-  while (var_s1 < 3);
-  toolsRemoveCommands(gEffectCommands);
+/* End: the ground is drawn as usual again; give back the memory of the motions. */
+void programEnd(void) {
+    s32 file;
+    s32 i;
+    s32 *files;
+    i = 0;
+    gGround->flags = 0;
+    files = (s32 *)gMotionFiles;
+    do {
+        file = *files;
+        if (file != 0) {
+            memFree((void *)file);
+        }
+        i += 1;
+        files += 1;
+    } while (i < 3);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Draw the packet list by primitive type. */
-void meshDraw(Model *a, s32 b) {
-    Pk *s = (Pk *)a->prims;
-    SVECTOR *t = a->verts;
+void meshDraw(Model *model, s32 b) {
+    Pk *s = (Pk *)model->prims;
+    SVECTOR *t = model->verts;
     s32 n = *(s32 *)s;
     s32 unused[2];
 
@@ -877,6 +882,7 @@ void meshDraw(Model *a, s32 b) {
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw the plain textured triangles of a model, with fog. */
 void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
@@ -907,6 +913,7 @@ void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
     gPacket = (u8 *)p;
 }
 
+/* Draw the plain textured quads of a model, with fog. */
 void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
@@ -948,6 +955,7 @@ void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
 
 #define gte_stopz(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw the shaded textured triangles of a model, with fog. */
 void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz;
@@ -989,6 +997,7 @@ void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
     gPacket = (u8 *)p;
 }
 
+/* Draw the shaded textured quads of a model, with fog. */
 void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz, dp3;

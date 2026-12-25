@@ -102,7 +102,7 @@ void groundPieceTask(Ob *);
 void groundShardTask(Ob2 *);
 void programStart(void);
 
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -110,19 +110,19 @@ void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void meshCenter(Model *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
-void commandCrack(EffectMsg *e);
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
+void commandCrack(EffectMsg *msg);
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_CRACK runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_CRACK return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case EFC_CRACK:
-        commandCrack(arg1);
+        commandCrack(msg);
         break;
     case 0:
         programStart();
@@ -132,10 +132,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -143,33 +143,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = (Cmd *)obj->prims;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->depth;
-    gPaintZ = arg4;
-    work = obj->verts;
-    n = *(s32 *)c;
+    c = (Cmd *)model->prims;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->depth;
+    gPaintZ = z;
+    verts = model->verts;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         }
     }
@@ -451,6 +451,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
+/* Task: a piece of ground waits, slides out, and in the end breaks into five shards. */
 void groundPieceTask(Ob *p) {
     SVECTOR r;
     VECTOR v;
@@ -488,22 +489,23 @@ void groundPieceTask(Ob *p) {
     if (p->time > p->duration) {
         for (i = 0; i < 5; i++) {
             SVECTOR q = gShardSpeed;
-            Model *m;
+            Model *model;
             s32 k = ((i + '0') << 24) + 0x3062;
             gFoundResource = resourceFind(0xE, ((p->number + '0') << 16) + k);
             q.vx = 0x18 - rand() % 48;
             q.vy = 0xF - rand() % 30;
             q.vz = 0x1E - rand() % 60;
             if (gFoundResource != 0) {
-                m = resourceData(gFoundResource);
-                groundPaintModel(m, gGround, 2, p->pos.vx >> 4, 0);
-                groundPieceStart(1, m, &q, &p->pos, 0, 0x78, rand() % 16, p->number);
+                model = resourceData(gFoundResource);
+                groundPaintModel(model, gGround, 2, p->pos.vx >> 4, 0);
+                groundPieceStart(1, model, &q, &p->pos, 0, 0x78, rand() % 16, p->number);
             }
         }
         taskFree(p);
     }
 }
 
+/* Task: a shard flies up and turns, falls, then fades away. */
 void groundShardTask(Ob2 *o) {
     SVECTOR r = {0};
     VECTOR t = gPieceCenter;
@@ -548,7 +550,8 @@ void groundShardTask(Ob2 *o) {
     if (o->duration < o->time) taskFree(o);
 }
 
-void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
+/* Start the task of a piece of ground that breaks out: how long it waits and lasts, its speed and place. */
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
     Tk *t;
 
     if (u == 0) {
@@ -561,8 +564,8 @@ void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 
         t->wait = d;
         t->duration = e;
         t->slideEnd = f;
-        t->model = a;
-        meshCenter(a, (s32 *)t->center);
+        t->model = model;
+        meshCenter(model, (s32 *)t->center);
         t->speed = *r;
         t->pos = *p;
         t->rotX = 0;
@@ -576,28 +579,29 @@ void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 
     }
 }
 
-void commandCrack(EffectMsg *e) {
+/* Command CRACK: the ground breaks in a row of eight pieces, each with its own wait. */
+void commandCrack(EffectMsg *msg) {
     SVECTOR r = gCrackSpeed;
     VECTOR v;
     s32 i;
 
     memset(&v, 0, 16);
     gCommandTime = 0;
-    gCommandFrames = e->h[2];
+    gCommandFrames = msg->h[2];
     for (i = 0; i < 8; i++) {
-        Resource *t;
+        Resource *res;
         s32 k;
         if (i == 0) {
             k = 0x65736162;
         } else {
             k = ((i + '0') << 24) + 0x736162;
         }
-        t = resourceFind(0xE, k);
-         if (t != 0) {
-            Model *m = resourceData(t);
-            gCrackModel = m;
-            m->depth = 0x50;
-            groundPaintModel(m, gGround, 2, v.vx >> 4, 0);
+        res = resourceFind(0xE, k);
+         if (res != 0) {
+            Model *model = resourceData(res);
+            gCrackModel = model;
+            model->depth = 0x50;
+            groundPaintModel(model, gGround, 2, v.vx >> 4, 0);
             groundPieceStart(0, gCrackModel, &r, &v, gPieceWaits[i], gCommandFrames, gPieceSlideEnds[i], i);
             v.vx -= 0x2000;
         }
@@ -605,11 +609,12 @@ void commandCrack(EffectMsg *e) {
     gCommandNow = 0x100;
 }
 
+/* Start: find the ground and copy the model "base" and the five models of the shards seven times each. */
 void programStart(void) {
     SVECTOR v = gPieceColorStart;
     VECTOR z;
     Nd *p, *q;
-    BattleChar *k;
+    BattleChar *caster;
     s32 i, j, u;
     u32 sz, t;
 
@@ -651,10 +656,10 @@ void programStart(void) {
         for (i = 0; i < 7; i++) {
             q = memAlloc(sz, 1, 6);
             memcpy(q, p, sz);
-q->next = 0;
-q->name = ((i + 0x31) << 16) + u;
-q->flags = q->flags & 0x7FFFFFFF;
-q->flags = q->flags & ~0x80;
+            q->next = 0;
+            q->name = ((i + 0x31) << 16) + u;
+            q->flags = q->flags & 0x7FFFFFFF;
+            q->flags = q->flags & ~0x80;
             modelFileToPointers(&q->data);
             resourceAdd((Resource *)q, 0);
             resourceMake(q);
@@ -666,14 +671,15 @@ q->flags = q->flags & ~0x80;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     gCommandNow = 0;
-    gWho = k = lookupCaster(0);
-    k->motion = 0x80;
-    scriptStart(k->actor, 0x80, k->partner);
+    gWho = caster = lookupCaster(0);
+    caster->motion = 0x80;
+    scriptStart(caster->actor, 0x80, caster->partner);
     semaphoreUp();
 }
 
+/* Every frame: while the command runs, draw the ground with a hole. */
 void programFrame(void) {
-    RECT r = gHoleRect;
+    RECT rect = gHoleRect;
 
     gEffectTime += gFrames;
     if (gCommandNow == 0x100) {
@@ -681,7 +687,7 @@ void programFrame(void) {
         gGround->flags = 1;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
+        groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&rect);
         if (gCommandTime > gCommandFrames) {
             gCommandNow = 0;
         }
@@ -690,6 +696,7 @@ void programFrame(void) {
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

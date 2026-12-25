@@ -71,6 +71,7 @@ BattleChar *replacedTarget(s32 index) {
     return &gNewTargets[index];
 }
 
+/* Start: from now on the targets are the casters and the casters the targets. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     gNewCasterCount = 0;
@@ -90,9 +91,11 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: the targets and casters are the real ones again. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     setTargetFinder(gOldTargetFinder);

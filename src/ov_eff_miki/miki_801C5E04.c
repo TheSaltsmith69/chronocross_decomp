@@ -39,7 +39,7 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern BattleChar *gWho; /* the character being worked on */
 
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -51,7 +51,7 @@ void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -63,10 +63,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -74,33 +74,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->h;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->h;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ground + 8));
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         }
     }
@@ -336,18 +336,32 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
+/* Start: start the script and let the caster play its script 0x80. */
 void programStart(void) {
-    BattleChar *temp_v0;
+    BattleChar *caster;
 
     gUnused6F70 = 0;
     effectScriptStart();
-    temp_v0 = lookupCaster(0);
-    gWho = temp_v0;
-    temp_v0->motion = 0x80;
-    scriptStart(temp_v0->actor, 0x80, temp_v0->partner);
+    caster = lookupCaster(0);
+    gWho = caster;
+    caster->motion = 0x80;
+    scriptStart(caster->actor, 0x80, caster->partner);
 }
 
-void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; gUnused6F70 += gFrames; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(gOt + 50, p); }
+/* Every frame: copy the screen aside to 0x1C0, 0x100. */
+void programFrame(void) {
+    RECT rect;
+    DISPENV env;
+    DR_MOVE *p;
+    gUnused6F70 += gFrames;
+    GetDispEnv(&env);
+    rect = env.disp;
+    p = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)p + 0x18;
+    SetDrawMove(p, &rect, 0x1C0, 0x100);
+    AddPrim(gOt + 50, p);
+}
 
+/* Nothing to clean up. */
 void programEnd(void) {
 }

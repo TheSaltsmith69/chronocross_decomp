@@ -22,6 +22,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 m, EffectMsg *e) {
     EffectMsg *ev = e;
     s32 r;
@@ -105,7 +106,7 @@ s32 programMain(s32 m, EffectMsg *e) {
 /* The way back: from the middle to its place, back to its width. */
 void squeezeOutTask(Tk *t) {
     SVECTOR r;
-    Actor *k = t->target->actor;
+    Actor *actor = t->target->actor;
     s32 s;
     SVECTOR *a = &t->from;
     SVECTOR *b = &t->to;
@@ -122,16 +123,16 @@ void squeezeOutTask(Tk *t) {
         s = 0x1000;
         taskFree(t);
     }
-    k->scale.vx = s;
-    k->pos.vx = r.vx << 12;
-    k->pos.vy = r.vy << 12;
-    k->pos.vz = r.vz << 12;
+    actor->scale.vx = s;
+    actor->pos.vx = r.vx << 12;
+    actor->pos.vy = r.vy << 12;
+    actor->pos.vz = r.vz << 12;
 }
 
 /* Pull a character to the middle while it gets thinner, down to nothing. */
 void squeezeInTask(Tk *t) {
     SVECTOR r;
-    Actor *k = t->target->actor;
+    Actor *actor = t->target->actor;
     SVECTOR *a = &t->from;
     SVECTOR *b = &t->to;
     s32 s;
@@ -148,20 +149,23 @@ void squeezeInTask(Tk *t) {
         s = 0;
         taskFree(t);
     }
-    k->scale.vx = s;
-    k->pos.vx = r.vx << 12;
-    k->pos.vy = r.vy << 12;
-    k->pos.vz = r.vz << 12;
+    actor->scale.vx = s;
+    actor->pos.vx = r.vx << 12;
+    actor->pos.vy = r.vy << 12;
+    actor->pos.vz = r.vz << 12;
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

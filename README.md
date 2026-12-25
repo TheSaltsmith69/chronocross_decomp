@@ -47,9 +47,9 @@ its own:
 | `ov_name` (name entry, runs on top of the field engine) | #37 | `0x801D2800` | `c6e6e0dfb7083938b5196b0f5cf1f58806d8e213` |
 | `ov_shop` (Element shop and smith, on top of the field engine) | #225 | `0x801D2800` | `53aefadb0fa980d295fc75c0db1cd85d6cdfd68e` |
 | `ov_party` (party swap screen, on top of the field engine) | #2053 | `0x801EE000` | `b956e8b3eae311ddd1b083797b6a6d406f6480a1` |
-| `ov_monmenu` (dev name `monmenu.prg`, on top of the field engine) | #2054 | `0x801EE000` | `39abc84252a02379bb3c1b54a1cc8b60fd9cfa2a` |
+| `ov_monmenu` (dev name `monmenu.prg`, the screen for choosing three monsters, on top of the field engine) | #2054 | `0x801EE000` | `39abc84252a02379bb3c1b54a1cc8b60fd9cfa2a` |
 | `ov_party2` (dev name `memmenu2.prg`, second party screen) | #2057 | `0x801EE000` | `dfc5af5060135012e2a01709f8548aae63cdc7a2` |
-| `ov_playinit` (dev name `playinit.prg`, run once by the field, likely at a new game) | #2056 | `0x801EE000` | `2b5dd06535be420ba6f9d4c149188a6180388403` |
+| `ov_playinit` (dev name `playinit.prg`, takes over the finished game at the start of a New Game+) | #2056 | `0x801EE000` | `2b5dd06535be420ba6f9d4c149188a6180388403` |
 | `ov_miyatest` (dev name `miyatest.prg`, a graphics test the retail game never loads) | #4 | `0x800A3308` | `ac1fca5eb994544bed6aa801e80bd09ef3463157` |
 
 ```bash
@@ -107,18 +107,23 @@ Override with `make CC_VERSION=2.8.0`.
 First quest: `progress/traces/boot_to_title.csv`, everything the main EXE runs
 from power-on to the title screen (opening movie skipped with START).
 
-## Contributing a function
+## Contributing
 
-1. Find it in `src/<file>.c` as `INCLUDE_ASM(...)`.
-2. Replace that line with equivalent C.
-3. `make` must still print `OK`.
+Every function that was compiled from C is matching C, and all functions and nearly all variables have
+names. What helps now is making the code easier to read: names of locals and parameters,
+comments, and the lines marked `/* FAKE: ... */`, which are only there to match.
 
-If a draft is close but not identical, see `docs/matching_tips.md`.
+1. Change the C file. Names and comments should say only what the code or the data shows.
+2. `make` must still print `OK`; `make verify` checks every file.
+
+`docs/matching_tips.md` has what is known about how the compiler turns C into code.
 
 ## Layout
 
 - `slus_010.41.yaml` – splat config describing how the EXE is split
 - `ov_*.yaml` – splat configs for the overlays (disc files #3, #5, #39, #7, #8, #37, #225, #2053, #2054, #2057, #2056, #4)
+- `src/` – the C code: `game/` and `lib/` (the EXE), `ov_*/` (overlays), `ov_eff_*/` (battle effect programs)
+- `include/` – the shared headers; `engine.h` is the one for everybody
 - `effects/` – splat configs for the battle effect programs (`effects.tsv` lists them)
 - `symbol_addrs.txt` – known function/data names, `symbol_addrs_blob.txt` – those of `src/blob_8008EBEC.c` (only for `slus_010.41.yaml`), `symbol_addrs_exe.txt` – overlay functions the EXE calls
 - `undefined_funcs.txt` – hand-maintained external symbols
@@ -127,8 +132,8 @@ If a draft is close but not identical, see `docs/matching_tips.md`.
 ## Status
 
 - The EXE, all overlays and all effect programs rebuild byte-for-byte.
-- 4,446 of 4,666 functions are matching C (96.83% of the code bytes; `progress/history.csv` has the current numbers).
-- All 4,059 game functions that were compiled from C are done (the "game C" line of
+- 4,449 of 4,678 functions are matching C (96.83% of the code bytes; `progress/history.csv` has the current numbers).
+- All 4,061 game functions that were compiled from C are done (the "game C" line of
   `tools/progress.py`).
-- The other 220 stay assembly: 171 functions in the PsyQ library files (`src/lib`) and 49
+- The other 229 stay assembly: 180 functions in the PsyQ library files (`src/lib`) and 49
   hand-written ones, listed with reasons in `tools/hand_asm.txt`.

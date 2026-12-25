@@ -137,7 +137,7 @@ extern s16 gRippleColumn;
 extern Ht gGroundHeights[][0x15][0x15];
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -147,7 +147,7 @@ void commandRipple(EffectMsg *a);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void wavyGroundDraw(Model *obj, u32 *arg1);
+void wavyGroundDraw(Model *model, u32 *ot);
 void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot);
 void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot);
 void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot);
@@ -155,7 +155,7 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RIPPLE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_RIPPLE return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -163,17 +163,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_RIPPLE:
-        commandRipple(arg1);
+        commandRipple(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -181,33 +181,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = (Cmd *)obj->prims;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->depth;
-    gPaintZ = arg4;
-    work = obj->verts;
-    n = *(s32 *)c;
+    c = (Cmd *)model->prims;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->depth;
+    gPaintZ = z;
+    verts = model->verts;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         }
     }
@@ -460,27 +460,29 @@ void commandRipple(EffectMsg *a) {
     }
 }
 
+/* Start: the wave of the ground begins where the caster stands; find the ground and the model that makes waves, all at
+ * height 0, and start the scripts. */
 void programStart(void) {
-    Resource *e;
+    Resource *res;
     s32 i, j, k;
-    Actor *m;
+    Actor *actor;
 
     gScriptSharedVars = 0;
     for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
         actorClearFlags(gWho->actor, ACTOR_SHADOW);
     }
-    m = (gWho = lookupCaster(0))->actor;
+    actor = (gWho = lookupCaster(0))->actor;
     gEffectTime = 0;
-    gRippleRow = ((m->pos.vx >> 12) + 0x1400) >> 9;
-    gRippleColumn = ((m->pos.vz >> 12) + 0x1400) >> 9;
-    e = 0;
-    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        gGround = resourceData(e);
+    gRippleRow = ((actor->pos.vx >> 12) + 0x1400) >> 9;
+    gRippleColumn = ((actor->pos.vz >> 12) + 0x1400) >> 9;
+    res = 0;
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
         gGround->flags = 1;
         gGround->depth = 100;
     }
-    while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
-        gWavyGround = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x316C646D)) != 0) {
+        gWavyGround = resourceData(res);
         gWavyGround->depth = 100;
         groundPaintModel(gWavyGround, gGround, 1, 0, 0);
     }
@@ -498,6 +500,7 @@ void programStart(void) {
     scriptStart(gWho->actor, 0x80, gWho->partner);
 }
 
+/* Every frame: move the waves of the ground on and draw it; the targets go up and down with it. */
 void programFrame(void) {
     SVECTOR v = gHoleRect;
     s32 i, j;
@@ -530,67 +533,68 @@ void programFrame(void) {
     wavyGroundDraw(gWavyGround, gOt);
     if (gScriptSharedVars == 0) {
         for (i = 0;; i++) {
-            BattleChar *a = lookupTarget(i);
-            Actor *m;
+            BattleChar *target = lookupTarget(i);
+            Actor *actor;
             s32 x, z;
-            gWho = a;
-            if (a == 0) {
+            gWho = target;
+            if (target == 0) {
                 break;
             }
-            m = a->actor;
-            x = ((m->pos.vx >> 12) + 0x1400) >> 9;
-            z = ((m->pos.vz >> 12) + 0x1400) >> 9;
-            m->pos.vy = gGroundHeights[gGridNew][x][z].w << 12;
+            actor = target->actor;
+            x = ((actor->pos.vx >> 12) + 0x1400) >> 9;
+            z = ((actor->pos.vz >> 12) + 0x1400) >> 9;
+            actor->pos.vy = gGroundHeights[gGridNew][x][z].w << 12;
         }
     }
 }
 
+/* End: the ground is drawn as usual again; the targets stand on it and have shadows. */
 void programEnd(void) {
     s32 i = 0;
-    Actor *q;
+    Actor *actor;
     gGround->flags = 0;
     while ((gWho = lookupTarget(i)) != 0) {
         i++;
-        q = gWho->actor;
-        q->pos.vy = 0;
-        actorSetFlags(q, ACTOR_SHADOW);
+        actor = gWho->actor;
+        actor->pos.vy = 0;
+        actorSetFlags(actor, ACTOR_SHADOW);
     }
     toolsRemoveCommands(gEffectCommands);
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
  * pair of handlers or the other depending on gFogOn. */
-void wavyGroundDraw(Model *obj, u32 *arg1) {
+void wavyGroundDraw(Model *model, u32 *ot) {
     Cmd_p *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = (Cmd_p *)obj->prims;
-    work = obj->verts;
+    c = (Cmd_p *)model->prims;
+    verts = model->verts;
     if (gFogOn != 0) {
-        n = *(s32 *)c;
+        count = *(s32 *)c;
         c = (Cmd_p *)((s32 *)c + 1);
-        for (; n != 0; c++, n--) {
+        for (; count != 0; c++, count--) {
             switch (c->type) {
             case 0x34:
-                wavyGroundDrawFogGT3(work, c->arg, (Face *)c->data, arg1);
+                wavyGroundDrawFogGT3(verts, c->arg, (Face *)c->data, ot);
                 break;
             case 0x3C:
-                wavyGroundDrawFogGT4(work, c->arg, (Face4 *)c->data, arg1);
+                wavyGroundDrawFogGT4(verts, c->arg, (Face4 *)c->data, ot);
                 break;
             }
         }
     } else {
-        n = *(s32 *)c;
+        count = *(s32 *)c;
         c = (Cmd_p *)((s32 *)c + 1);
-        for (; n != 0; c++, n--) {
+        for (; count != 0; c++, count--) {
             switch (c->type) {
             case 0x34:
-                wavyGroundDrawGT3(work, c->arg, (Face *)c->data, arg1);
+                wavyGroundDrawGT3(verts, c->arg, (Face *)c->data, ot);
                 break;
             case 0x3C:
-                wavyGroundDrawGT4(work, c->arg, (Face4_2 *)c->data, arg1);
+                wavyGroundDrawGT4(verts, c->arg, (Face4_2 *)c->data, ot);
                 break;
             }
         }
@@ -607,7 +611,8 @@ void wavyGroundDraw(Model *obj, u32 *arg1) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
-#define HT_h75CC(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
+/* Move a corner of the ground to the height of the wave there. */
+#define SET_GROUND_HEIGHT(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
 void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
@@ -622,9 +627,9 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
         v0 = verts[f->i0];
         v1 = verts[f->i1];
         v2 = verts[f->i2];
-        HT_h75CC(v0);
-        HT_h75CC(v1);
-        HT_h75CC(v2);
+        SET_GROUND_HEIGHT(v0);
+        SET_GROUND_HEIGHT(v1);
+        SET_GROUND_HEIGHT(v2);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stdp(&d[0]);
@@ -664,8 +669,6 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     gPacket = (u8 *)p;
 }
 
-#define HT_h7924(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
-
 #define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
 
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
@@ -683,10 +686,10 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot) {
         v1 = verts[f->i1];
         v2 = verts[f->i2];
         v3 = verts[f->i3];
-        HT_h7924(v0);
-        HT_h7924(v1);
-        HT_h7924(v2);
-        HT_h7924(v3);
+        SET_GROUND_HEIGHT(v0);
+        SET_GROUND_HEIGHT(v1);
+        SET_GROUND_HEIGHT(v2);
+        SET_GROUND_HEIGHT(v3);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&flag);
@@ -718,37 +721,35 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if ((otz >> (14 - gDepthShift)) == 0) {
-                gte_ldv0(&v3);
-                gte_rtps();
-                gte_stdp(&d3);
-                gte_stsxy(&p->x3);
-                *&p->uv0 = *&f->uv0;
-                *&p->uv1 = *&f->uv1;
-                *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
-                DpqColor(&f->c0, d0, &p->c0);
-                DpqColor(&f->c1, d1, &p->c1);
-                DpqColor(&f->c2, d2, &p->c2);
-                DpqColor(&f->c3, d3, &p->c3);
-                ((u8 *)p)[3] = 12;
-                p->c0.cd = 0x3C;
-                q = &ot[otz];
-                AddPrim(q + 200, p);
-                p++;
-a = &u1; /* two unused stack slots, as in the original */
- b = a;
- a = b;
- a = &u2;
- b = a;
- a = b;
+            gte_ldv0(&v3);
+            gte_rtps();
+            gte_stdp(&d3);
+            gte_stsxy(&p->x3);
+            *&p->uv0 = *&f->uv0;
+            *&p->uv1 = *&f->uv1;
+            *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
+            DpqColor(&f->c0, d0, &p->c0);
+            DpqColor(&f->c1, d1, &p->c1);
+            DpqColor(&f->c2, d2, &p->c2);
+            DpqColor(&f->c3, d3, &p->c3);
+            ((u8 *)p)[3] = 12;
+            p->c0.cd = 0x3C;
+            q = &ot[otz];
+            AddPrim(q + 200, p);
+            p++;
+            a = &u1; /* two unused stack slots, as in the original */
+            b = a;
+            a = b;
+            a = &u2;
+            b = a;
+            a = b;
         }
-next:
+    next:
         n--;
         f++;
     }
     gPacket = (u8 *)p;
 }
-
-#define HT_h7D90(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
 void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
@@ -763,9 +764,9 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
         v0 = verts[f->i0];
         v1 = verts[f->i1];
         v2 = verts[f->i2];
-        HT_h7D90(v0);
-        HT_h7D90(v1);
-        HT_h7D90(v2);
+        SET_GROUND_HEIGHT(v0);
+        SET_GROUND_HEIGHT(v1);
+        SET_GROUND_HEIGHT(v2);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stdp(&d[0]);
@@ -805,8 +806,6 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     gPacket = (u8 *)p;
 }
 
-#define HT_h80D4(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
-
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
 void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
@@ -821,10 +820,10 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot) {
         v1 = verts[f->i1];
         v2 = verts[f->i2];
         v3 = verts[f->i3];
-        HT_h80D4(v0);
-        HT_h80D4(v1);
-        HT_h80D4(v2);
-        HT_h80D4(v3);
+        SET_GROUND_HEIGHT(v0);
+        SET_GROUND_HEIGHT(v1);
+        SET_GROUND_HEIGHT(v2);
+        SET_GROUND_HEIGHT(v3);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&d[0]);

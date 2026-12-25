@@ -76,14 +76,15 @@ Hd2 *modelCreate(Hd2 *, s32, s32);
 void modelFree(Hd2 *);
 s32 groundMake(Hd2 *, s32);
 
-static __inline__ s32 hsz_h62A8(Hd2 *o);
+static __inline__ s32 timSize(Hd2 *o);
 void groundFileShrink(Nh *a);
-void resourceLoadNow(Resource *a);
-void groundFileLoadNow(Hd *arg0);
+void resourceLoadNow(Resource *res);
+void groundFileLoadNow(Hd *file);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 a, EffectMsg *b) {
     s32 ret;
     s32 n, m;
@@ -182,7 +183,8 @@ s32 programMain(s32 a, EffectMsg *b) {
     return ret;
 }
 
-static __inline__ s32 hsz_h62A8(Hd2 *o) { if (o->flags & 8) { return ((Hd2 *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
+/* The size of a TIM picture, with its palette if it has one. */
+static __inline__ s32 timSize(Hd2 *o) { if (o->flags & 8) { return ((Hd2 *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
 
 /* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
 void groundFileShrink(Nh *a) {
@@ -210,7 +212,7 @@ void groundFileShrink(Nh *a) {
             l = p;
             if (gDevMachine != 0 && (k2 = l->u.a.k) == 4) {
                 o = resourceData((Resource *)l);
-                len = hsz_h62A8(o) + 0xC;
+                len = timSize(o) + 0xC;
                 q = toolsAlloc(len);
                 memcpy(q, p, len);
                 resourceAdd((Resource *)q, (Resource *)a);
@@ -226,16 +228,17 @@ void groundFileShrink(Nh *a) {
     }
 }
 
-void resourceLoadNow(Resource *a) {
-    switch (a->flags & 0x3F) {
+/* Send the pictures and sounds of a resource to their memory. */
+void resourceLoadNow(Resource *res) {
+    switch (res->flags & 0x3F) {
     case 4:
-        timLoad(resourceData(a));
+        timLoad(resourceData(res));
         break;
     case 5:
-        instrumentsLoad(resourceData(a), 1);
+        instrumentsLoad(resourceData(res), 1);
         break;
     case 8:
-        imagesLoad(resourceData(a), 0, 0, 0, 0, 0, 0);
+        imagesLoad(resourceData(res), 0, 0, 0, 0, 0, 0);
         break;
     case 0:
     case 1:
@@ -263,20 +266,21 @@ s32 gGroundsShown RODATA = 0;
 s16 gGroundNumbers[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 0};
 
 /* Load the pictures and sounds of the file at once. */
-void groundFileLoadNow(Hd *arg0) {
-    u8 *var_s0;
+void groundFileLoadNow(Hd *file) {
+    u8 *res;
 
-    var_s0 = (u8 *)gResources;
-    if (var_s0 != NULL) {
+    res = (u8 *)gResources;
+    if (res != NULL) {
         do {
-            if ((((u32) *(u32 *)(var_s0 + 8) >> 8) & 0x3F) == (*(s32 *)((u8 *)arg0 + 8) & 0x3F)) {
-                resourceLoadNow((Resource *)var_s0);
+            if ((((u32) *(u32 *)(res + 8) >> 8) & 0x3F) == (*(s32 *)((u8 *)file + 8) & 0x3F)) {
+                resourceLoadNow((Resource *)res);
             }
-            var_s0 = *(u8 **)var_s0;
-        } while (var_s0 != NULL);
+            res = *(u8 **)res;
+        } while (res != NULL);
     }
 }
 
+/* Start: take the largest free block of memory for the packets of the drawing and remember the usual one. */
 void programStart(void) {
     s32 n, f, q;
     u8 b;
@@ -316,15 +320,18 @@ void programStart(void) {
     packetBufferUse(q);
 }
 
+/* Every frame: once the timeline has ended and the other packet buffer is in use, the script may go on. */
 void programFrame(void) {
     if (!(timelineIsRunning(0) & 0xFF) && (gSemaphore == 1) && (gPacketBufferNow != gPacketNumberBefore)) {
         semaphoreDown();
     }
 }
 
+/* End: give back the big block of memory, use the old packet memory again and show everybody who is not hidden for
+ * another reason. */
 void programEnd(void) {
-    BattleChar *ac;
-    Actor *k;
+    BattleChar *who;
+    Actor *actor;
     s32 i;
 
     toolsRemoveCommands(gEffectCommands);
@@ -345,10 +352,10 @@ void programEnd(void) {
     VSync(2);
     gFramesStop = 0;
     i = 0;
-    while ((ac = lookupChar(i++)) != 0) {
-        k = ac->actor;
-        if (!((ac->flags >> 8) & 1)) {
-            actorClearFlags(k, ACTOR_HIDDEN);
+    while ((who = lookupChar(i++)) != 0) {
+        actor = who->actor;
+        if (!((who->flags >> 8) & 1)) {
+            actorClearFlags(actor, ACTOR_HIDDEN);
         }
     }
     flashMask0(0, 0, 0, 2, 0x3C);

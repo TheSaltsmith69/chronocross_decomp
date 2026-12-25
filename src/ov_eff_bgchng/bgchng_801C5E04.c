@@ -16,6 +16,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 msg, EffectMsg *a) {
     s32 res;
     Resource *q;
@@ -76,15 +77,18 @@ s32 programMain(s32 msg, EffectMsg *a) {
     return res;
 }
 
+/* Start: no pause while the battle ground is changed; add the commands and start the script. */
 void programStart(void) {
     gPauseAllowed = 0;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away; pausing is allowed again. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     gPauseAllowed = 1;

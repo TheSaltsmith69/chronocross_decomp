@@ -8,7 +8,7 @@ enum {
 
 extern u8 gEffectCommands[];
 
-void particleFlyBack(Particle *m);
+void particleFlyBack(Particle *particle);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -37,17 +37,18 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* A particle that flies against its speed. */
-void particleFlyBack(Particle *m) {
-    s32 a = (m->vx << gGteShift) * gFrames;
-    s32 b = (m->vy << gGteShift) * gFrames;
-    s32 c = (m->vz << gGteShift) * gFrames;
+void particleFlyBack(Particle *particle) {
+    s32 a = (particle->vx << gGteShift) * gFrames;
+    s32 b = (particle->vy << gGteShift) * gFrames;
+    s32 c = (particle->vz << gGteShift) * gFrames;
 
-    m->x -= a;
-    m->y -= b;
-    m->z -= c;
-    particleDrawModel(m);
+    particle->x -= a;
+    particle->y -= b;
+    particle->z -= c;
+    particleDrawModel(particle);
 }
 
+/* Start: add the commands, start the script and let the particles "1" fly back. */
 void programStart(void) {
     u32 fp;
     u16 *r;
@@ -61,9 +62,11 @@ void programStart(void) {
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

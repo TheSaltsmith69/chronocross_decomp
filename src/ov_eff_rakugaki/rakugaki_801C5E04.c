@@ -90,17 +90,17 @@ extern u16 gMeshTPageAdd;
 extern u16 gMeshClutAdd;
 extern s32 *gMeshOt;
 
-void commandRakugaki(EffectMsg *a0);
-void commandPaint(EffectMsg *a0);
+void commandRakugaki(EffectMsg *msg);
+void commandPaint(EffectMsg *msg);
 void programStart(void);
 void tileCopy(s32 x, s32 y, u16 id);
 void programFrame(void);
 void programEnd(void);
-void vertexColor(SVECTOR *arg0, CVECTOR *arg1);
+void vertexColor(SVECTOR *vert, CVECTOR *color);
 void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in);
 void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi);
-void actorDrawShaded(Actor *arg0, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void actorDrawShaded(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
@@ -108,7 +108,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RAKUGAKI/EFC_PAINT run the effects, others go to the
  * default handler. Modes 0, EFC_RAKUGAKI, EFC_PAINT, 1 return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -116,32 +116,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_RAKUGAKI:
-        commandRakugaki(arg1);
+        commandRakugaki(msg);
         break;
     case EFC_PAINT:
-        commandPaint(arg1);
+        commandPaint(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandRakugaki(EffectMsg *a0) {
+/* Command RAKUGAKI (scribble): shuffle the order of the 256 tiles. */
+void commandRakugaki(EffectMsg *msg) {
     s32 i;
     s32 a, b;
     u16 t;
     gCommandNow = EFC_RAKUGAKI;
     gCommandTime = 0;
-    gCommandFrames = a0->h[2];
+    gCommandFrames = msg->h[2];
     for (i = 0xFF; i >= 0; i--) {
         gTileOrder[i] = i;
     }
@@ -154,27 +155,29 @@ void commandRakugaki(EffectMsg *a0) {
     }
 }
 
-void commandPaint(EffectMsg *a0) {
+/* Command PAINT: the drawing gets its colors from the top of the target down to the ground. */
+void commandPaint(EffectMsg *msg) {
     s32 v[4];
-    BattleChar *p;
-    Actor *q;
+    BattleChar *target;
+    Actor *actor;
     gCommandNow = EFC_PAINT;
     gCommandTime = 0;
-    gCommandFrames = a0->h[2];
-    p = lookupTarget(0);
-    q = p->actor;
-    gWho = p;
-    actorBoneMatrices(q);
-    actorWorldMatrices(q);
-    actorGetPointPos(q, 0xE, (VECTOR *)v);
+    gCommandFrames = msg->h[2];
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorGetPointPos(actor, 0xE, (VECTOR *)v);
     gPaintFrom = v[1];
     gPaintSpeed = (-v[1] << 12) / gCommandFrames;
 }
 
+/* Start: remember the target and its place, add the commands and start the scripts. */
 void programStart(void) {
     s32 v[4];
     BattleChar *p;
-    Actor *s;
+    Actor *actor;
     BattleChar *q;
     gUnused7BD4 = 0;
     p = lookupTarget(0);
@@ -183,10 +186,10 @@ void programStart(void) {
     actorBoneMatrices(gWhoActor);
     actorWorldMatrices(gWhoActor);
     actorGetPointPos(gWhoActor, 9, (VECTOR *)v);
-    s = gWhoActor;
-    gWhoPlace.vx = s->pos.vx >> 12;
-    gWhoPlace.vy = s->pos.vy >> 12;
-    gWhoPlace.vz = s->pos.vz >> 12;
+    actor = gWhoActor;
+    gWhoPlace.vx = actor->pos.vx >> 12;
+    gWhoPlace.vy = actor->pos.vy >> 12;
+    gWhoPlace.vz = actor->pos.vz >> 12;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     q = lookupCaster(0);
@@ -196,8 +199,24 @@ void programStart(void) {
 }
 
 /* Copy tile `id` (4x8) of a picture. */
-void tileCopy(s32 x, s32 y, u16 id) { RECT r; DR_MOVE *p; s32 u, v; v = (id / 16) * 8; u = (id % 16) * 4; r.y = v + y; r.x = u + x; r.w = 4; r.h = 8; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, u | 0x2C0, v + 0x100); AddPrim(gOt + 10, p); }
+void tileCopy(s32 x, s32 y, u16 id) {
+    RECT rect;
+    DR_MOVE *p;
+    s32 u, v;
+    v = (id / 16) * 8;
+    u = (id % 16) * 4;
+    rect.y = v + y;
+    rect.x = u + x;
+    rect.w = 4;
+    rect.h = 8;
+    p = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)p + 0x18;
+    SetDrawMove(p, &rect, u | 0x2C0, v + 0x100);
+    AddPrim(gOt + 10, p);
+}
 
+/* Every frame: the target does not move. RAKUGAKI: copy one more tile of the drawing per frame and draw the target
+ * with it. PAINT: draw the target with its colors down to the height reached so far. */
 void programFrame(void) {
     M8 m = gIdentity;
     s32 i;
@@ -237,33 +256,38 @@ void programFrame(void) {
     }
 }
 
+/* End: show the target. */
 void programEnd(void) {
     actorClearFlags(gWhoActor, ACTOR_HIDDEN);
     toolsRemoveCommands(gEffectCommands);
 }
 
-void vertexColor(SVECTOR *arg0, CVECTOR *arg1)
-{
-    u8 __repair_frame[8];
-  u8 var_a2;
-  var_a2 = 0;
-  if (gCommandNow == EFC_PAINT)
-  {
-    if ((arg0->vy) < gPaintHeight)
-    {
-      var_a2 = 0xFF;
+/* Color of a vertex: while PAINT runs, bright above the height reached so far and black below it. */
+void vertexColor(SVECTOR *vert, CVECTOR *color) {
+    u8 unused[8];
+    u8 level;
+    level = 0;
+    if (gCommandNow == EFC_PAINT) {
+        if ((vert->vy) < gPaintHeight) {
+            level = 0xFF;
+        }
+    } else {
+        level = 0x80;
     }
-  }
-  else
-  {
-    var_a2 = 0x80;
-  }
-  arg1->r = var_a2;
-  arg1->g = var_a2;
-  arg1->b = var_a2;
+    color->r = level;
+    color->g = level;
+    color->b = level;
 }
 
-void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in) { SVECTOR v; v.vx = in->vx; v.vy = in->vy; v.vz = in->vz; *ox = (v.vz - gBoxLow.vz) * 127 / gBoxSize.vz; *oy = (v.vy - gBoxLow.vy) * 127 / gBoxSize.vy; }
+/* Where a vertex lies in the box around the actor, from 0 to 127: that is its place in the drawing. */
+void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in) {
+    SVECTOR v;
+    v.vx = in->vx;
+    v.vy = in->vy;
+    v.vz = in->vz;
+    *ox = (v.vz - gBoxLow.vz) * 127 / gBoxSize.vz;
+    *oy = (v.vy - gBoxLow.vy) * 127 / gBoxSize.vy;
+}
 
 /* The box around all vertices. */
 void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
@@ -335,74 +359,75 @@ void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
     }
 }
 
-void actorDrawShaded(Actor *arg0, u32 *arg1) {
-    SVECTOR *temp_s1;
+/* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
+void actorDrawShaded(Actor *actor, u32 *ot) {
+    SVECTOR *verts;
 
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    shadowDraw(arg0, arg1);
-    temp_s1 = gVertBuffer;
-    actorSkin(arg0, temp_s1, gDepthBuffer);
-    vertsBox((Oj **)arg0, temp_s1, (SVECTOR *)(s32) &*(s32 *)&gBoxLow, (SVECTOR *)(s32) &gBoxHigh);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorGetBox(actor, &actor->min, &actor->max);
+    shadowDraw(actor, ot);
+    verts = gVertBuffer;
+    actorSkin(actor, verts, gDepthBuffer);
+    vertsBox((Oj **)actor, verts, (SVECTOR *)(s32) &*(s32 *)&gBoxLow, (SVECTOR *)(s32) &gBoxHigh);
     gBoxSize.vx = (s16) (*(u16 *)(u8 *)(&gBoxHigh) - (u16)gBoxLow.vx);
     gBoxSize.vy = (s16) (*(u16 *)((u8 *)(&gBoxHigh) + 2) - (u16)gBoxLow.vy);
     gBoxSize.vz = (s16) (*(u16 *)((u8 *)(&gBoxHigh) + 4) - (u16)gBoxLow.vz);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    drawParts(arg0, arg1);
+    drawParts(actor, ot);
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void drawParts(Actor *obj, u32 *arg1) {
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gMeshOt = (s32 *)arg1;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    gMeshOt = (s32 *)ot;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage & 0xFF9F;
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshColor.cd = cd & 0xF2;
         gMeshColor.cd |= 4;
         gMeshTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x100) {
+        if (actor->flags & 0x100) {
             gMeshColor.cd |= 1;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -509,6 +534,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
@@ -682,6 +708,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     Xy sxy[4];
     s32 sz[4];

@@ -106,22 +106,23 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern Particle *gRing;
 
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
-void particleCrushTarget(Particle *o);
-void particleCopyColor(u8 *arg0);
+void groundPaintByName(s32 name, s32 x, s32 z);
+void particleCrushTarget(Particle *particle);
+void particleCopyColor(u8 *particle);
 void programStart(void);
 void programFrame(void);
-void screenNegativeWipe(s32 arg0, u8 *arg1);
+void screenNegativeWipe(s32 mode, u8 *msg);
 void screenNegativeWipeTask(Ev *e);
 void riseAgainTask(Tk *t);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 msg, EffectMsg *a) {
     EffectMsg *m = a;
     s32 res;
@@ -208,33 +209,33 @@ s32 programMain(s32 msg, EffectMsg *a) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->h;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->h;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ground + 8));
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         }
     }
@@ -470,46 +471,46 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-/* Give the model called arg0 the look of the battle ground. */
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
-    Resource *temp_s0;
-    Obj *temp_s0_2;
-    Resource *temp_v0;
+/* Give the model called name the look of the battle ground. */
+void groundPaintByName(s32 name, s32 x, s32 z) {
+    Resource *ground;
+    Obj *model;
+    Resource *res;
 
-    temp_s0 = resourceFind(0x13, 0);
-    temp_v0 = resourceFind(0xE, arg0);
-    if (temp_v0 != 0) {
-        temp_s0_2 = resourceData(temp_v0);
-        groundPaintModel(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
+    ground = resourceFind(0x13, 0);
+    res = resourceFind(0xE, name);
+    if (res != 0) {
+        model = resourceData(res);
+        groundPaintModel(model, resourceData(ground), 2, x, z);
     }
 }
 
 /* The particle presses its target flat, and dents the ground around it. */
-void particleCrushTarget(Particle *o) {
+void particleCrushTarget(Particle *particle) {
     u8 buf[0x20];
     SVECTOR v;
     VECTOR a, b;
     Op *p;
-    Actor *k;
+    Actor *actor;
     Ms *m;
     SVECTOR *s;
     s32 i, d;
     u16 r;
 
-    p = particleFindCommand(o->gen->script, 0x39);
+    p = particleFindCommand(particle->gen->script, 0x39);
     if (p != 0) {
-        k = charPlace((MATRIX *)buf, p->who, p->part);
-        if (k != 0) {
-            k->flags &= ~0x200;
-            k->pos.vx = o->x >> 4;
-            k->pos.vy = o->y >> 4;
-            k->pos.vz = o->z >> 4;
-            k->scale.vy = o->scaleY;
+        actor = charPlace((MATRIX *)buf, p->who, p->part);
+        if (actor != 0) {
+            actor->flags &= ~0x200;
+            actor->pos.vx = particle->x >> 4;
+            actor->pos.vy = particle->y >> 4;
+            actor->pos.vz = particle->z >> 4;
+            actor->scale.vy = particle->scaleY;
         }
-        v.vx = o->x >> 16;
-        v.vy = o->y >> 16;
-        v.vz = o->z >> 16;
-        r = *(s16 *)((u8 *)k + 0x1F6) / 6;
+        v.vx = particle->x >> 16;
+        v.vy = particle->y >> 16;
+        v.vz = particle->z >> 16;
+        r = *(s16 *)((u8 *)actor + 0x1F6) / 6;
         m = gMortarModel;
         if (r > 0x800) {
             r = 0x800;
@@ -530,14 +531,17 @@ void particleCrushTarget(Particle *o) {
     }
 }
 
-void particleCopyColor(u8 *arg0) {
-    particleTask((Particle *)arg0);
-    *(u16 *)(arg0 + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
-    *(u16 *)(arg0 + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
-    *(u16 *)(arg0 + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
-    *(s32 *)(arg0 + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
+/* Task of a particle that always has the color of the particle "ring". */
+void particleCopyColor(u8 *particle) {
+    particleTask((Particle *)particle);
+    *(u16 *)(particle + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
+    *(u16 *)(particle + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
+    *(u16 *)(particle + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
+    *(s32 *)(particle + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
 }
 
+/* Start: get the ground and the mortar ready, attach the functions of this effect to its particles and add the
+ * commands. */
 void programStart(void) {
     Op2 *o;
     u32 f;
@@ -560,8 +564,9 @@ void programStart(void) {
     }
 }
 
+/* Every frame: draw the ground with a hole; the mortar gets brighter with its height. */
 void programFrame(void) {
-    RECT r = gHoleRect;
+    RECT rect = gHoleRect;
     Ms *m;
     G3 *d, *s;
     SVECTOR *v;
@@ -569,7 +574,7 @@ void programFrame(void) {
 
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
+    groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&rect);
     m = gMortarModel;
     d = m->faces;
     s = gMortarModel2->faces;
@@ -626,18 +631,18 @@ void programFrame(void) {
 }
 
 /* Never used: starts screenNegativeWipeTask. */
-void screenNegativeWipe(s32 arg0, u8 *arg1) {
-    Ev *temp_v0;
+void screenNegativeWipe(s32 mode, u8 *msg) {
+    Ev *wipe;
 
-    temp_v0 = taskAllocMust(4, screenNegativeWipeTask);
-    temp_v0->left = (u16) *(u16 *)(arg1 + 4);
-    temp_v0->duration = (u16) *(u16 *)(arg1 + 4);
+    wipe = taskAllocMust(4, screenNegativeWipeTask);
+    wipe->left = (u16) *(u16 *)(msg + 4);
+    wipe->duration = (u16) *(u16 *)(msg + 4);
 }
 
 /* As screenNegativeTask, but the negative grows down from the top of the screen. */
 void screenNegativeWipeTask(Ev *e) {
     DISPENV d;
-    RECT r;
+    RECT rect;
     u32 *ot = gOt;
     s32 i, m;
 
@@ -699,12 +704,12 @@ void screenNegativeWipeTask(Ev *e) {
         t->code0 = 0xE6000000;
         t->code1 = 0;
         AddPrim(ot, t);
-        r = d.disp;
-        r.w = 0x40;
-        r.x += i << 6;
+        rect = d.disp;
+        rect.w = 0x40;
+        rect.x += i << 6;
         s = (DR_MOVE *)gPacket;
         gPacket = (u8 *)(s + 1);
-        SetDrawMove(s, &r, 0x1C0, d.disp.h);
+        SetDrawMove(s, &rect, 0x1C0, d.disp.h);
         AddPrim(ot, s);
         t = (Dm *)gPacket;
         gPacket = (u8 *)(t + 1);
@@ -719,24 +724,24 @@ void screenNegativeWipeTask(Ev *e) {
 void riseAgainTask(Tk *t) {
     SVECTOR u, v;
     s32 unused[8];
-    Actor *k;
+    Actor *actor;
     s16 r;
     s32 i;
-    BattleChar *w;
+    BattleChar *who;
     Ms *m;
     SVECTOR *p;
 
     if (gFrames != 0) {
-        w = t->target;
-        k = w->actor;
+        who = t->target;
+        actor = who->actor;
         if (t->duration != 0) {
             r = t->scaleFrom + (t->scaleTo - t->scaleFrom) * t->time / t->duration;
         }
-        v.vx = k->pos.vx >> 12;
-        v.vy = k->pos.vy >> 12;
-        v.vz = k->pos.vz >> 12;
+        v.vx = actor->pos.vx >> 12;
+        v.vy = actor->pos.vy >> 12;
+        v.vz = actor->pos.vz >> 12;
         {
-            SVECTOR *a = &v, *b = &w->pos;
+            SVECTOR *a = &v, *b = &who->pos;
 
             u.vx = a->vx + (b->vx - a->vx) * t->time / t->duration;
             u.vy = a->vy + (b->vy - a->vy) * t->time / t->duration;
@@ -744,14 +749,14 @@ void riseAgainTask(Tk *t) {
         }
         t->time += gFrames;
         if (t->duration < t->time) {
-            u = w->pos;
+            u = who->pos;
             r = t->scaleTo;
             taskFree(t);
         }
-        k->scale.vy = r;
-        k->pos.vx = u.vx << 12;
-        k->pos.vy = u.vy << 12;
-        k->pos.vz = u.vz << 12;
+        actor->scale.vy = r;
+        actor->pos.vx = u.vx << 12;
+        actor->pos.vy = u.vy << 12;
+        actor->pos.vz = u.vz << 12;
         m = gMortarModel;
         for (i = 0; i != m->nverts; i++) {
             p = &m->verts[i];
@@ -760,14 +765,15 @@ void riseAgainTask(Tk *t) {
     }
 }
 
+/* End: the ground is drawn as usual again; the targets get their size, place and shadow back. */
 void programEnd(void) {
     MATRIX b;
     MATRIX a;
     SVECTOR s;
     SVECTOR v;
     s32 i;
-    BattleChar *ac;
-    Actor *k;
+    BattleChar *target;
+    Actor *actor;
 
     toolsRemoveCommands(gEffectCommands);
     gGround->flags &= 0xFFFE;
@@ -781,12 +787,12 @@ void programEnd(void) {
     v.vy = b.t[1];
     v.vz = b.t[2];
     i = 0;
-    while ((ac = lookupTarget(i++)) != 0) {
-        k = ac->actor;
-        k->scale.vy = 0x1000;
-        k->pos.vx = ac->pos.vx << 12;
-        k->pos.vy = ac->pos.vy << 12;
-        k->pos.vz = ac->pos.vz << 12;
-        k->flags |= 0x200;
+    while ((target = lookupTarget(i++)) != 0) {
+        actor = target->actor;
+        actor->scale.vy = 0x1000;
+        actor->pos.vx = target->pos.vx << 12;
+        actor->pos.vy = target->pos.vy << 12;
+        actor->pos.vz = target->pos.vz << 12;
+        actor->flags |= 0x200;
     }
 }

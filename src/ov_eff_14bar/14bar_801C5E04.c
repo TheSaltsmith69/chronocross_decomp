@@ -17,17 +17,17 @@ extern s32 gUnusedWaveZ;
 extern s32 gUnusedWaveFrames;
 extern s32 gWaveOn;
 
-void modelDrawSwaying(Model *g, u32 *b);
-void particleDrawSwaying(Particle *arg0);
+void modelDrawSwaying(Model *model, u32 *b);
+void particleDrawSwaying(Particle *particle);
 void programStart(void);
-void commandWaveOn(EffectMsg *a0);
+void commandWaveOn(EffectMsg *msg);
 void commandWaveOff();
 void programFrame(void);
 void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_WAVE_ON/EFC_WAVE_OFF run the effects, others go to the
  * default handler. Modes 0, EFC_WAVE_ON, EFC_WAVE_OFF, 1 return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -35,31 +35,31 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_WAVE_ON:
-        commandWaveOn(arg1);
+        commandWaveOn(msg);
         break;
     case EFC_WAVE_OFF:
-        commandWaveOff(arg1);
+        commandWaveOff(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* Draw g with its vertices swaying. */
-void modelDrawSwaying(Model *g, u32 *b) {
+void modelDrawSwaying(Model *model, u32 *b) {
     SVECTOR *d = gVertBuffer;
-    SVECTOR *v = g->verts;
+    SVECTOR *v = model->verts;
     SVECTOR *s = v;
-    s32 n = g->nverts;
+    s32 n = model->nverts;
     s32 unused[2];
 
     while (n != 0) {
@@ -70,36 +70,37 @@ void modelDrawSwaying(Model *g, u32 *b) {
         d++;
         n--;
     }
-    g->verts = gVertBuffer;
-    modelDrawNormal(g, b);
-    g->verts = v;
+    model->verts = gVertBuffer;
+    modelDrawNormal(model, b);
+    model->verts = v;
 }
 
 /* Sync the object's sprite with it: depth, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
-void particleDrawSwaying(Particle *arg0) {
+void particleDrawSwaying(Particle *particle) {
     Particle *obj;
-    u8 busy;
-    Model *spr;
+    u8 hidden;
+    Model *model;
 
-    busy = particleSetGte(arg0);
-    obj = arg0;
-    spr = resourceData(obj->res);
-    if (busy == 0) {
-        *(u16 *)((u8 *)spr + 0x26) = obj->depth;
+    hidden = particleSetGte(particle);
+    obj = particle;
+    model = resourceData(obj->res);
+    if (hidden == 0) {
+        *(u16 *)((u8 *)model + 0x26) = obj->depth;
         if (obj->flags & 7) {
-            *(u16 *)((u8 *)spr + 0x1A) |= 2;
-            *(u16 *)((u8 *)spr + 0x20) |= 0x62;
-            *(u16 *)((u8 *)spr + 0x20) |= ((*((u8 *)obj + 0x88) & 7) - 1) << 5;
+            *(u16 *)((u8 *)model + 0x1A) |= 2;
+            *(u16 *)((u8 *)model + 0x20) |= 0x62;
+            *(u16 *)((u8 *)model + 0x20) |= ((*((u8 *)obj + 0x88) & 7) - 1) << 5;
         } else {
-            *(u16 *)((u8 *)spr + 0x1A) &= ~2;
-            *(u16 *)((u8 *)spr + 0x20) &= ~2;
+            *(u16 *)((u8 *)model + 0x1A) &= ~2;
+            *(u16 *)((u8 *)model + 0x20) &= ~2;
         }
-        *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)((u8 *)obj + 0x74);
-        modelDrawSwaying(spr, gOt);
+        *(s32 *)((u8 *)model + 0x1C) = *(s32 *)((u8 *)obj + 0x74);
+        modelDrawSwaying(model, gOt);
     }
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     gUnused634C = 0;
     gWaveOn = 0;
@@ -107,40 +108,44 @@ void programStart(void) {
     effectScriptStart();
 }
 
-void commandWaveOn(EffectMsg *a0) {
+/* Command WAVE_ON: the particles "near" sway. */
+void commandWaveOn(EffectMsg *msg) {
     s32 pad[4];
-    Resource *i;
-    Particle *p;
+    Resource *res;
+    Particle *particle;
     gWaveOn = 1;
-    gUnusedWaveX = a0->h[4];
-    gUnusedWaveY = a0->h[5];
-    gUnusedWaveZ = a0->h[6];
-    gUnusedWaveFrames = a0->h[7];
-    i = 0;
-    while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
-        p = 0;
-        while ((p = genNextParticle(p, i)) != 0) {
-            if ((p->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(p, particleDrawSwaying);
+    gUnusedWaveX = msg->h[4];
+    gUnusedWaveY = msg->h[5];
+    gUnusedWaveZ = msg->h[6];
+    gUnusedWaveFrames = msg->h[7];
+    res = 0;
+    while ((res = resourceFindNext(res, 0xA, 0x7261656E)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetDraw(particle, particleDrawSwaying);
             }
         }
     }
 }
 
+/* Command WAVE_OFF: the particles "near" are drawn as usual again. */
 void commandWaveOff() {
-    Resource *i = 0;
-    Particle *p;
+    Resource *res = 0;
+    Particle *particle;
     gWaveOn = 0;
-    while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
-        p = genNextParticle(0, i);
-        if (p != 0 && (p->res->flags & 0x3F) == 0xE) {
-            taskSetDraw(p, particleDrawModel);
+    while ((res = resourceFindNext(res, 0xA, 0x7261656E)) != 0) {
+        particle = genNextParticle(0, res);
+        if (particle != 0 && (particle->res->flags & 0x3F) == 0xE) {
+            taskSetDraw(particle, particleDrawModel);
         }
     }
 }
 
+/* Every frame: the time of the swaying goes on. */
 void programFrame(void) { gWaveTime += gFrames; }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

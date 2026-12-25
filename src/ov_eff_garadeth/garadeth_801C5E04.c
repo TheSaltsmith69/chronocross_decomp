@@ -80,15 +80,15 @@ extern u16 gMeshTPageAdd;
 extern u16 gMeshClutAdd;
 extern s32 *gMeshOt;
 
-void commandErase(EffectMsg *a0);
-void commandHmode(EffectMsg *arg0);
-void commandWmode(EffectMsg *arg0);
+void commandErase(EffectMsg *msg);
+void commandHmode(EffectMsg *msg);
+void commandWmode(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *pos, CVECTOR *out, CVECTOR *in);
-void actorDrawShaded(Actor *arg0, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void actorDrawShaded(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
@@ -97,7 +97,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE/EFC_HMODE/EFC_WMODE run the effects, others
  * go to the default handler. Modes 0, EFC_ERASE, EFC_HMODE, EFC_WMODE, 1 return `ret` unset (the original returns
  * $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -105,78 +105,83 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_ERASE:
-        commandErase(arg1);
+        commandErase(msg);
         break;
     case EFC_HMODE:
-        commandHmode(arg1);
+        commandHmode(msg);
         break;
     case EFC_WMODE:
-        commandWmode(arg1);
+        commandWmode(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandErase(EffectMsg *a0) {
-    BattleChar *p;
-    Actor *q;
+/* Command ERASE: the caster is drawn half transparent and fades away. */
+void commandErase(EffectMsg *msg) {
+    BattleChar *caster;
+    Actor *actor;
 
     gCommandNow = 0x180;
     gCommandTime = 0;
-    gCommandFrames = a0->h[2];
-    p = lookupCaster(0);
-    q = p->actor;
-    gWho = p;
-    actorSetFlags(q, ACTOR_TRANSLUCENT);
+    gCommandFrames = msg->h[2];
+    caster = lookupCaster(0);
+    actor = caster->actor;
+    gWho = caster;
+    actorSetFlags(actor, ACTOR_TRANSLUCENT);
     gEraseMode = 0;
 }
 
-void commandHmode(EffectMsg *arg0) {
+/* Command HMODE: erase by height; the limit begins at 0 and moves with the given speed. */
+void commandHmode(EffectMsg *msg) {
     gEraseHeight = 0;
     gEraseMode = 1;
-    gEraseHeightSpeed = (s32) arg0->h[4];
+    gEraseHeightSpeed = (s32) msg->h[4];
 }
 
-void commandWmode(EffectMsg *arg0) {
+/* Command WMODE: erase by width; the limit begins at 0 and moves with the given speed. */
+void commandWmode(EffectMsg *msg) {
     gEraseWidth = 0;
     gEraseMode = 2;
-    gEraseWidthSpeed = (s32) arg0->h[4];
+    gEraseWidthSpeed = (s32) msg->h[4];
 }
 
+/* Start: remember the place of the caster and load an all-white palette, twice; add the commands and start the script.
+ * */
 void programStart(void) {
-    RECT r;
-    Actor *k;
+    RECT rect;
+    Actor *actor;
     u16 w;
     s32 i;
 
     gWho = lookupCaster(0);
-    k = gWho->actor;
-    gWhoPlace.vx = k->pos.vx >> 12;
-    gWhoPlace.vy = k->pos.vy >> 12;
-    gWhoPlace.vz = k->pos.vz >> 12;
-    actorClearFlags(k, 0x40);
+    actor = gWho->actor;
+    gWhoPlace.vx = actor->pos.vx >> 12;
+    gWhoPlace.vy = actor->pos.vy >> 12;
+    gWhoPlace.vz = actor->pos.vz >> 12;
+    actorClearFlags(actor, 0x40);
     w = 0xFFFF;
     for (i = 0xFF; i >= 0; i--) {
         gPlainPalette[i] = w;
     }
-    r.x = 0x100;
-    r.y = 0xEC;
-    r.w = 0x100;
-    r.h = 1;
-    LoadImage(&r, gPlainPalette);
+    rect.x = 0x100;
+    rect.y = 0xEC;
+    rect.w = 0x100;
+    rect.h = 1;
+    LoadImage(&rect, gPlainPalette);
     DrawSync(0);
-    r.y++;
-    LoadImage(&r, gPlainPalette);
+    rect.y++;
+    LoadImage(&rect, gPlainPalette);
     DrawSync(0);
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
@@ -185,20 +190,20 @@ void programStart(void) {
 /* Per-frame update: advances the timer, moves the actor along the active axis and draws it twice,
    the second time with the effect CLUT. */
 void programFrame(void) {
-    BattleChar *h;
-    Actor *obj;
+    BattleChar *caster;
+    Actor *actor;
     u16 clut;
     u8 unused[8];
 
     gEffectTime += gFrames;
-    h = lookupCaster(0);
-    gWho = h;
-    obj = h->actor;
+    caster = lookupCaster(0);
+    gWho = caster;
+    actor = caster->actor;
     if (gCommandNow == 0x180) {
         gCommandTime += gFrames;
         if (gCommandFrames < gCommandTime) {
             gCommandNow = 0;
-            actorClearFlags(obj, ACTOR_TRANSLUCENT);
+            actorClearFlags(actor, ACTOR_TRANSLUCENT);
             return;
         }
         if (gEraseMode == 1) {
@@ -206,32 +211,33 @@ void programFrame(void) {
         } else if (gEraseMode == 2) {
             gEraseWidth += gEraseWidthSpeed * gFrames;
         }
-        actorClearFlags(obj, ACTOR_HIDDEN);
+        actorClearFlags(actor, ACTOR_HIDDEN);
         gParentMatrix = 0;
         gActorCamera = gCameraMatrix;
-        actorUpdateMotion(obj);
-        actorBoneMatrices(obj);
-        actorWorldMatrices(obj);
-        actorSetBlend(obj, 1);
-        actorDrawShaded(obj, gOt);
-        clut = obj->clut;
-        obj->clut = 0x3B10;
-        actorSetBlend(obj, 2);
-        actorDrawShaded(obj, gOt);
-        obj->clut = clut;
-        actorSetFlags(obj, ACTOR_HIDDEN);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actorSetBlend(actor, 1);
+        actorDrawShaded(actor, gOt);
+        clut = actor->clut;
+        actor->clut = 0x3B10;
+        actorSetBlend(actor, 2);
+        actorDrawShaded(actor, gOt);
+        actor->clut = clut;
+        actorSetFlags(actor, ACTOR_HIDDEN);
     }
 }
 
+/* End: the caster goes back to motion 1, which loops. */
 void programEnd(void) {
-    Actor *temp_s0;
-    BattleChar *temp_v0;
+    Actor *actor;
+    BattleChar *caster;
 
-    temp_v0 = lookupCaster(0);
-    temp_s0 = temp_v0->actor;
-    gWho = temp_v0;
-    actorStartMotion(temp_s0, 1, 1);
-    temp_s0->loop = 1;
+    caster = lookupCaster(0);
+    actor = caster->actor;
+    gWho = caster;
+    actorStartMotion(actor, 1, 1);
+    actor->loop = 1;
     toolsRemoveCommands(gEffectCommands);
 }
 
@@ -260,63 +266,63 @@ void vertexColor(SVECTOR *pos, CVECTOR *out, CVECTOR *in) {
     out->b = (scale * in->b) >> 7;
 }
 
-void actorDrawShaded(Actor *arg0, u32 *arg1)
-{
-  actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-  shadowDraw(arg0, arg1);
-  actorSkin(arg0, gVertBuffer, gDepthBuffer);
-  SetRotMatrix(gActorCamera);
-  SetTransMatrix(gActorCamera);
-  drawParts(arg0, arg1);
+/* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
+void actorDrawShaded(Actor *actor, u32 *ot) {
+    actorGetBox(actor, &actor->min, &actor->max);
+    shadowDraw(actor, ot);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
+    drawParts(actor, ot);
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void drawParts(Actor *obj, u32 *arg1) {
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
 
-    gMeshOt = (s32 *)arg1;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    gMeshOt = (s32 *)ot;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage;
-        if (!(obj->flags & 2)) {
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage;
+        if (!(actor->flags & 2)) {
             gMeshTPage &= 0xFF9F;
             gMeshTPage |= (gMeshColor.cd & 0xC) << 3;
         }
         gMeshColor.cd &= 0xF2;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(verts, normals, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(verts, normals, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -423,6 +429,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
@@ -599,6 +606,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     Xy sxy[4];
     s32 sz[4];

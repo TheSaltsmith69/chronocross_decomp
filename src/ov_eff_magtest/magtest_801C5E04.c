@@ -27,15 +27,18 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: start the script. */
 void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: only asks for the display area. */
 void programFrame(void) {
     DISPENV env;
 
     GetDispEnv(&env);
 }
 
+/* Nothing to clean up. */
 void programEnd(void) {
 }

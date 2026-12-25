@@ -20,7 +20,7 @@ extern SVECTOR gSuckInPoint; /* where the character is pulled to */
 void programStart(void);
 void programEnd(void);
 void programFrame(void);
-void suckIn(s32 a0, EffectMsg *a1);
+void suckIn(s32 a0, EffectMsg *msg);
 void suckInTask(Wk *wk);
 
 /* Effect message handler. */
@@ -56,23 +56,25 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: add the commands, unpack and open the file inside the effect's file and start the script. */
 void programStart(void) {
-    Resource *temp_v0;
-    Resource *temp_v0_2;
+    Resource *res;
+    Resource *file;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    temp_v0 = resourceFind(0x25, 0x65726874);
-    if (temp_v0 != 0) {
-        temp_v0_2 = unpackNew(resourceData(temp_v0), 0);
-        gOpenFile = temp_v0_2;
-        fileOpen(temp_v0_2);
+    res = resourceFind(0x25, 0x65726874);
+    if (res != 0) {
+        file = unpackNew(resourceData(res), 0);
+        gOpenFile = file;
+        fileOpen(file);
         fileUseAll(gOpenFile);
         fileDropAfterDraw(gOpenFile);
         fileMakeAll(gOpenFile);
     }
 }
 
+/* End: take the commands away and close the unpacked file. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     if (gOpenFile != 0) {
@@ -82,19 +84,21 @@ void programEnd(void) {
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
-void suckIn(s32 a0, EffectMsg *a1) {
-    Resource *r = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
+/* Command SUSPEND: the actor of the effect is sucked in and its timeline "trap" starts. */
+void suckIn(s32 a0, EffectMsg *msg) {
+    Resource *res = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
     Wk *p = taskAllocMust(0x14, suckInTask);
     p->t = 0;
-    p->dur = a1->h[2];
-    p->obj = resourceData(r);
-    p->amp = a1->h[4];
-    p->k = a1->h[5];
-    r = resourceFind(0xA, 0x32666C77);
-    genKill(r);
+    p->dur = msg->h[2];
+    p->obj = resourceData(res);
+    p->amp = msg->h[4];
+    p->k = msg->h[5];
+    res = resourceFind(0xA, 0x32666C77);
+    genKill(res);
     timelineStartByName(0x70617274);
 }
 
@@ -104,7 +108,7 @@ void suckInTask(Wk *wk) {
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
-    Actor *obj = wk->obj;
+    Actor *actor = wk->obj;
     SVECTOR *v;
     s32 i, r, amp, a, w, ang, half, c;
 
@@ -114,11 +118,11 @@ void suckInTask(Wk *wk) {
         s32 i;
         SVECTOR *v;
 
-        actorBoneMatrices(obj);
-        actorWorldMatrices(obj);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(obj, &n0);
+        actorCountVerts(actor, &n0);
         v = gVertBuffer;
         for (i = 0; i != n0; i++, v++) {
             d0.vx = v->vx - gSuckInPoint.vx;
@@ -138,45 +142,45 @@ void suckInTask(Wk *wk) {
     }
     wk->t += gFrames;
     if (wk->t > wk->dur) {
-        obj->pos.vx = gSuckInPoint.vx << 12;
-        obj->pos.vy = gSuckInPoint.vy << 12;
-        obj->pos.vz = gSuckInPoint.vz << 12;
+        actor->pos.vx = gSuckInPoint.vx << 12;
+        actor->pos.vy = gSuckInPoint.vy << 12;
+        actor->pos.vz = gSuckInPoint.vz << 12;
         taskFree(wk);
         return;
     }
-    actorSetMotionSpeed(obj, gFrames << 2);
-    actorUpdateMotion(obj);
-    actorBoneMatrices(obj);
-    actorWorldMatrices(obj);
+    actorSetMotionSpeed(actor, gFrames << 2);
+    actorUpdateMotion(actor);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
-    actorGetPointPos(obj, 9, &vec);
+    actorGetPointPos(actor, 9, &vec);
     sv.vx = vec.vx;
     sv.vy = vec.vy;
     sv.vz = vec.vz;
     lightsApply(&sv, 0);
-    if (obj->flags & 0x160) {
-        actorSkin(obj, gVertsOut, gDepthsOut);
+    if (actor->flags & 0x160) {
+        actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
         s16 f;
-        s32 cnt = actorFileCountMeshes(obj->model);
+        s32 cnt = actorFileCountMeshes(actor->model);
 
         f = 0;
 
         for (a = 0; a < cnt; a++) {
-            f |= (&obj->colors[0].cd)[a * 4];
+            f |= (&actor->colors[0].cd)[a * 4];
         }
         if (f & 0x60) {
-            actorSkin(obj, gVertsOut, gDepthsOut);
+            actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
-            actorTransformVerts(obj, &gVertsOut);
+            actorTransformVerts(actor, &gVertsOut);
         }
     }
-    actorGetBox(obj, &obj->min, &obj->max);
-    actorCountVerts(obj, &n1);
+    actorGetBox(actor, &actor->min, &actor->max);
+    actorCountVerts(actor, &n1);
     amp = wk->amp;
     v = gVertBuffer;
-    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->pos.vy >> 12) + amp / 2;
+    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
     k = wk->k;
     for (i = 0; i != n1; i++, v++) {
         d.vx = v->vx - gSuckInPoint.vx;
@@ -185,7 +189,7 @@ void suckInTask(Wk *wk) {
         Square0(&d, &sq);
         SquareRoot0(sq.vx + sq.vy + sq.vz);
         if (v->vy < lim) {
-            a = (v->vy + amp + (obj->pos.vy >> 12)) * wk->dur / (amp + amp / 2);
+            a = (v->vy + amp + (actor->pos.vy >> 12)) * wk->dur / (amp + amp / 2);
             w = wk->t - a;
             c = wk->dur - a;
             w = (w << 10) / c;
@@ -197,6 +201,6 @@ void suckInTask(Wk *wk) {
     }
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(obj, gOt);
-    obj->flags |= 1;
+    actorDrawMeshes(actor, gOt);
+    actor->flags |= 1;
 }

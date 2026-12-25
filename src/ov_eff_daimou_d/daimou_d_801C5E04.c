@@ -17,18 +17,18 @@ extern u16 gPalette[];
 extern s32 gSinkSpeed;
 extern s32 gEraseRate;
 
-void commandErase(EffectMsg *e);
+void commandErase(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm);
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
-void colorCopy(s32 arg0, u8 *arg1, u8 *arg2);
-void actorDrawSkinned(Actor *arg0, u32 *arg1);
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
+void colorCopy(s32 unusedArg, u8 *to, u8 *from);
+void actorDrawSkinned(Actor *actor, u32 *ot);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_ERASE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_ERASE return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -36,41 +36,41 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_ERASE:
-        commandErase(arg1);
+        commandErase(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
 /* Start: keep the arguments and make an all-white copy of the palette. */
-void commandErase(EffectMsg *e) {
-    RECT r;
+void commandErase(EffectMsg *msg) {
+    RECT rect;
     u16 *p;
     s32 i;
     u32 c;
 
     gCommandNow = 0x180;
     gCommandTime = 0;
-    gCommandFrames = e->h[2];
-    gSinkSpeed = e->h[4];
-    gEraseRate = e->h[5];
+    gCommandFrames = msg->h[2];
+    gSinkSpeed = msg->h[4];
+    gEraseRate = msg->h[5];
     gWho = lookupCaster(0);
     c = gWho->actor->clut;
-    r.x = (c & 0x3F) << 4;
-    r.y = c >> 6;
-    r.w = 0x100;
-    r.h = 1;
-    StoreImage(&r, gPalette);
+    rect.x = (c & 0x3F) << 4;
+    rect.y = c >> 6;
+    rect.w = 0x100;
+    rect.h = 1;
+    StoreImage(&rect, gPalette);
     DrawSync(0);
     p = gPalette;
     for (i = 0; i < 0x100; i++) {
@@ -79,74 +79,77 @@ void commandErase(EffectMsg *e) {
         }
         p++;
     }
-    r.x = 0x100;
-    r.y = 0xEC;
-    r.w = 0x100;
-    r.h = 1;
-    LoadImage(&r, gPalette);
+    rect.x = 0x100;
+    rect.y = 0xEC;
+    rect.w = 0x100;
+    rect.h = 1;
+    LoadImage(&rect, gPalette);
     DrawSync(0);
-    r.y++;
-    LoadImage(&r, gPalette);
+    rect.y++;
+    LoadImage(&rect, gPalette);
     DrawSync(0);
 }
 
+/* Start: show the caster, add the commands and start the script. */
 void programStart(void) {
-    BattleChar *p = lookupCaster(0);
-    Actor *q = p->actor;
-    gWho = p;
-    actorClearFlags(q, ACTOR_HIDDEN);
+    BattleChar *caster = lookupCaster(0);
+    Actor *actor = caster->actor;
+    gWho = caster;
+    actorClearFlags(actor, ACTOR_HIDDEN);
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Every frame: the caster sinks and fades away. */
 void programFrame(void) {
-    Actor *k;
+    Actor *actor;
     u16 t;
     s32 unused[2];
 
     gEffectTime += gFrames;
     gWho = lookupCaster(0);
-    k = gWho->actor;
+    actor = gWho->actor;
     if (gCommandNow == 0x180) {
         gCommandTime += gFrames;
         if (gCommandTime > gCommandFrames) {
             gCommandNow = 0;
-            actorClearFlags(k, ACTOR_TRANSLUCENT);
-            k->pos.vy = 0;
+            actorClearFlags(actor, ACTOR_TRANSLUCENT);
+            actor->pos.vy = 0;
         } else {
-            k->pos.vy += gSinkSpeed * gFrames << 12;
-            actorClearFlags(k, ACTOR_HIDDEN);
+            actor->pos.vy += gSinkSpeed * gFrames << 12;
+            actorClearFlags(actor, ACTOR_HIDDEN);
             gParentMatrix = 0;
             gActorCamera = gCameraMatrix;
-            actorUpdateMotion(k);
-            actorBoneMatrices(k);
-            actorWorldMatrices(k);
-            actorSetFlags(k, ACTOR_TRANSLUCENT);
+            actorUpdateMotion(actor);
+            actorBoneMatrices(actor);
+            actorWorldMatrices(actor);
+            actorSetFlags(actor, ACTOR_TRANSLUCENT);
             if (gEraseRate == 0) {
-                actorSetBlend(k, 1);
+                actorSetBlend(actor, 1);
             }
-            actorDrawSkinned(k, gOt);
+            actorDrawSkinned(actor, gOt);
             if (gEraseRate == 0) {
-                actorSetBlend(k, 2);
-                t = k->clut;
-                k->clut = 0x3B10;
-                actorDrawSkinned(k, gOt);
-                k->clut = t;
+                actorSetBlend(actor, 2);
+                t = actor->clut;
+                actor->clut = 0x3B10;
+                actorDrawSkinned(actor, gOt);
+                actor->clut = t;
             }
-            actorSetFlags(k, ACTOR_HIDDEN);
+            actorSetFlags(actor, ACTOR_HIDDEN);
         }
     }
 }
 
+/* End: the caster goes back to motion 1, which loops. */
 void programEnd(void) {
-    Actor *temp_s0;
-    BattleChar *temp_v0;
+    Actor *actor;
+    BattleChar *caster;
 
-    temp_v0 = lookupCaster(0);
-    temp_s0 = temp_v0->actor;
-    gWho = temp_v0;
-    actorStartMotion(temp_s0, 1, 1);
-    temp_s0->loop = 1;
+    caster = lookupCaster(0);
+    actor = caster->actor;
+    gWho = caster;
+    actorStartMotion(actor, 1, 1);
+    actor->loop = 1;
     toolsRemoveCommands(gEffectCommands);
 }
 
@@ -182,7 +185,7 @@ void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
     CVECTOR cv;
     SVECTOR sv, va, vb;
@@ -195,9 +198,9 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     SVECTOR *v;
     Bone *bones;
 
-    tbl = obj->model->meshes;
+    tbl = actor->model->meshes;
     n = *tbl++;
-    bones = obj->bones;
+    bones = actor->bones;
     while (--n != -1) {
         e = (s32 *)*tbl++;
         nrm = (CVECTOR *)e[2];
@@ -283,18 +286,20 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     }
 }
 
-void colorCopy(s32 arg0, u8 *arg1, u8 *arg2) {
+/* Copy a color without its fourth byte. The first argument is not used. */
+void colorCopy(s32 unusedArg, u8 *to, u8 *from) {
     u8 unused[4];
 
-    arg1[0] = arg2[0];
-    arg1[1] = arg2[1];
-    arg1[2] = arg2[2];
+    to[0] = from[0];
+    to[1] = from[1];
+    to[2] = from[2];
 }
 
-void actorDrawSkinned(Actor *arg0, u32 *arg1) {
-    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    actorSkinWeighted(arg0, gVertBuffer, (CVECTOR *)gDepthBuffer);
+/* Draw an actor with the vertices moved by this effect's own actorSkinWeighted. */
+void actorDrawSkinned(Actor *actor, u32 *ot) {
+    actorGetBox(actor, &actor->min, &actor->max);
+    actorSkinWeighted(actor, gVertBuffer, (CVECTOR *)gDepthBuffer);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(arg0, arg1);
+    actorDrawMeshes(actor, ot);
 }

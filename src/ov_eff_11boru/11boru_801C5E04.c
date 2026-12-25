@@ -69,7 +69,7 @@ extern s32 gUnused8990[];
 extern Mesh_cent *gTargetMotions;
 void programStart(void);
 
-void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Mesh_cent *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -83,7 +83,7 @@ void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -95,10 +95,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -106,33 +106,33 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->cells. */
-void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Mesh_cent *model, Ground *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->depth;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->depth;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         }
     }
@@ -414,19 +414,20 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
+/* Find the pieces of the ground that break out and give them the look of the battle ground. */
 void groundPiecesMake(void) {
-    Resource *e;
+    Resource *res;
     s32 i;
 
-    e = 0;
-    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        gGround = resourceData(e);
+    res = 0;
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
         gGround->flags = 1;
         gGround->depth = 0x64;
     }
     for (i = 0; i < 10; i++) {
-        while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
-            gPieces[i] = resourceData(e);
+        while ((res = resourceFindNext(res, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
+            gPieces[i] = resourceData(res);
             gPieces[i]->depth = 0x64;
             groundPaintModel(gPieces[i], gGround, 1, gEffectPos.vx, gEffectPos.vz);
             meshCenter(gPieces[i], &gPieceCenters[i]);
@@ -440,79 +441,81 @@ void groundPiecesMake(void) {
             gPieceRises[i] = 0;
         }
     }
-    while ((e = resourceFindNext(e, 0xE, 0x756B6177)) != 0) {
-        gRim = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x756B6177)) != 0) {
+        gRim = resourceData(res);
         gRim->depth = 0x64;
         groundPaintModel(gRim, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x65686168)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x65686168)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x30306D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x30306D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x31306D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x31306D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x61306D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x61306D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x62306D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x62306D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x61316D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x61316D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0xE, 0x62316D68)) != 0) {
-        gFoundPiece = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x62316D68)) != 0) {
+        gFoundPiece = resourceData(res);
         groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     for (i = 0; i < 10; i++) {
-        while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
-            gPieces1[i] = resourceData(e);
+        while ((res = resourceFindNext(res, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
+            gPieces1[i] = resourceData(res);
             gPieces1[i]->depth = 0x64;
             groundPaintModel(gPieces1[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
             meshCenter(gPieces1[i], &gPieceCenters1[i]);
         }
     }
-    while ((e = resourceFindNext(e, 0xE, 0x316B6177)) != 0) {
-        gRim1 = resourceData(e);
+    while ((res = resourceFindNext(res, 0xE, 0x316B6177)) != 0) {
+        gRim1 = resourceData(res);
         gRim1->depth = 0x64;
         groundPaintModel(gRim1, gGround, 2, gEffectPos.vx, gEffectPos.vz);
     }
-    while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
-        gTargetMotions = resourceData(e);
+    while ((res = resourceFindNext(res, 0x1A, 0x64616564)) != 0) {
+        gTargetMotions = resourceData(res);
     }
 }
 
+/* Start: remember the targets and their places, put the middle of the effect between them, on the grid, and get the
+ * pieces of the ground and the particles ready. */
 void programStart(void) {
     SVECTOR a, c;
     SVECTOR v[10];
     s32 i;
-    Actor *m;
-    BattleChar *q;
+    Actor *actor;
+    BattleChar *target;
 
     gStepTime = 0;
     gStep = 0;
     *(volatile s32 *)&gTargetCount = 0;
     i = 0;
     while ((gWho = lookupTarget(i)) != 0) {
-        q = lookupTarget(i);
-        m = q->actor;
-        gWho = q;
-        gTargetActors[*(volatile s32 *)&gTargetCount] = m;
+        target = lookupTarget(i);
+        actor = target->actor;
+        gWho = target;
+        gTargetActors[*(volatile s32 *)&gTargetCount] = actor;
         (*(volatile s32 *)&gTargetCount)++;
-        v[i].vx = m->pos.vx >> 12;
-        v[i].vy = m->pos.vy >> 12;
-        v[i].vz = m->pos.vz >> 12;
-        gTargetPlaces[i] = m->pos;
-        gTargetTurns[i] = m->rot;
+        v[i].vx = actor->pos.vx >> 12;
+        v[i].vy = actor->pos.vy >> 12;
+        v[i].vz = actor->pos.vz >> 12;
+        gTargetPlaces[i] = actor->pos;
+        gTargetTurns[i] = actor->rot;
         gTargetSpeeds[i].vx = (gEffectPos.vx - v[i].vx) >> 8;
         gTargetSpeeds[i].vz = (gEffectPos.vz - v[i].vz) >> 8;
         gUnused8990[i] = 0;
@@ -550,11 +553,13 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: first the crack opens, then the pieces and the targets fly off, then the targets fall down and land in
+ * their places. */
 void programFrame(void) {
     Rc r = gHoleRect;
     s32 i, t, n;
-    BattleChar *q;
-    Actor *m;
+    BattleChar *target;
+    Actor *actor;
 
     r.x0 = gEffectPos.vx - 0x800;
     r.y0 = gEffectPos.vz + 0x800;
@@ -599,10 +604,10 @@ void programFrame(void) {
             gStepTime = 0;
             gStep++;
             for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
-                q = lookupTarget(i);
-                m = q->actor;
-                gWho = q;
-                actorStartMotion(m, 6, 0);
+                target = lookupTarget(i);
+                actor = target->actor;
+                gWho = target;
+                actorStartMotion(actor, 6, 0);
             }
         }
         break;
@@ -660,10 +665,10 @@ void programFrame(void) {
             gStepTime = 0;
             gStep++;
             for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
-                q = lookupTarget(i);
-                m = q->actor;
-                gWho = q;
-                actorStartMotion(m, 8, 0);
+                target = lookupTarget(i);
+                actor = target->actor;
+                gWho = target;
+                actorStartMotion(actor, 8, 0);
             }
         }
         break;
@@ -692,6 +697,7 @@ void programFrame(void) {
     }
 }
 
+/* End: put the targets back in their places. */
 void programEnd(void) {
     s32 i;
     for (i = 0; i < gTargetCount; i++) {

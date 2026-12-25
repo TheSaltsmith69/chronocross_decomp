@@ -26,6 +26,7 @@ void programEnd(void);
 
 #define SQ(x) (x * x)
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 msg, EffectMsg *a) {
     EffectMsg *m = a;
     s32 res;
@@ -104,8 +105,10 @@ s32 programMain(s32 msg, EffectMsg *a) {
     return res;
 }
 
+/* Start: add the commands, get memory for the trails, start the script and let all casters play the script "main", if
+ * there is one. */
 void programStart(void) {
-    BattleChar *c;
+    BattleChar *caster;
     s32 i;
 
     toolsAddCommands(gEffectCommands);
@@ -114,14 +117,15 @@ void programStart(void) {
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = lookupCaster(i)) != 0) {
-            c->motion = 0x80;
-            scriptStart(c->actor, 0x80, c->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
@@ -130,13 +134,13 @@ void returnTask(Wk *wk) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
-    Actor *obj;
-    BattleChar *lk;
+    Actor *actor;
+    BattleChar *who;
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        lk = wk->target;
-        obj = lk->actor;
+        who = wk->target;
+        actor = who->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
         a.vx = m0.t[0];
@@ -145,7 +149,7 @@ void returnTask(Wk *wk) {
         b.vx = m1.t[0];
         b.vy = m1.t[1];
         b.vz = m1.t[2];
-        rot.vy = -ratan2(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
+        rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (wk->duration != 0) {
@@ -154,11 +158,11 @@ void returnTask(Wk *wk) {
         cur.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
         cur.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
         cur.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
-        cur.vx = obj->pos.vx >> 12;
-        cur.vy = obj->pos.vy >> 12;
-        cur.vz = obj->pos.vz >> 12;
+        cur.vx = actor->pos.vx >> 12;
+        cur.vy = actor->pos.vy >> 12;
+        cur.vz = actor->pos.vz >> 12;
         q = &cur;
-        r = &lk->pos;
+        r = &who->pos;
         pos.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
         pos.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
         pos.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
@@ -166,25 +170,25 @@ void returnTask(Wk *wk) {
         wk->time += gFrames;
         if (wk->time > wk->duration) {
             cur = rot;
-            pos = lk->pos;
+            pos = who->pos;
             taskFree(wk);
         }
-        obj->pos.vx = pos.vx << 12;
-        obj->pos.vy = pos.vy << 12;
-        obj->pos.vz = pos.vz << 12;
-        obj->rot.vx = cur.vx;
-        obj->rot.vy = cur.vy;
-        obj->rot.vz = cur.vz;
+        actor->pos.vx = pos.vx << 12;
+        actor->pos.vy = pos.vy << 12;
+        actor->pos.vz = pos.vz << 12;
+        actor->rot.vx = cur.vx;
+        actor->rot.vy = cur.vy;
+        actor->rot.vz = cur.vz;
     }
 }
 
 /* Whirl a character through the air: move and turn it each frame. */
 void whirlTask(Wk *a0) {
-    Actor *o;
+    Actor *actor;
     s32 i;
 
     if (gFrames != 0) {
-        o = a0->target->actor;
+        actor = a0->target->actor;
         a0->time += gFrames;
         if (a0->duration < a0->time) {
             taskFree(a0);
@@ -192,19 +196,20 @@ void whirlTask(Wk *a0) {
         for (i = 0; i != gFrames; i++) {
             a0->angle += a0->angleSpeed >> 4;
             a0->angleSpeed += a0->angleAccel;
-            o->pos.vy -= a0->riseSpeed;
+            actor->pos.vy -= a0->riseSpeed;
             a0->riseSpeed += a0->riseAccel;
-            o->rot.vx += a0->rot.vx;
-            o->rot.vy += a0->rot.vy;
-            o->rot.vz += a0->rot.vz;
+            actor->rot.vx += a0->rot.vx;
+            actor->rot.vy += a0->rot.vy;
+            actor->rot.vz += a0->rot.vz;
         }
-        o->pos.vx = a0->radius * rcos(a0->angle);
-        o->pos.vx += a0->x << 12;
-        o->pos.vz = a0->radius * rsin(a0->angle);
-        o->pos.vz += a0->z << 12;
+        actor->pos.vx = a0->radius * rcos(a0->angle);
+        actor->pos.vx += a0->x << 12;
+        actor->pos.vz = a0->radius * rsin(a0->angle);
+        actor->pos.vz += a0->z << 12;
     }
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

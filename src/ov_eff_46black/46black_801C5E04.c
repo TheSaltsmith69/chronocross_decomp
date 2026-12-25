@@ -155,17 +155,17 @@ void modelDrawFog(Model *, s32);
 s32 fighterDrawParts(s32, s32);
 void programFrame(void);
 
-void commandTargetStart(EffectMsg *a);
-void commandBgStart(EffectMsg *a0);
+void commandTargetStart(EffectMsg *msg);
+void commandBgStart(EffectMsg *msg);
 void commandEfEnd();
-void particleDrawSwirling(u8 *arg0);
+void particleDrawSwirling(u8 *particle);
 void programStart(void);
 void programEnd(void);
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
-void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no);
-void actorDrawSkinned(Actor *arg0, u32 *arg1);
-void modelDrawSwirling(Model *o, u32 *a);
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no);
+void actorDrawSkinned(Actor *actor, u32 *ot);
+void modelDrawSwirling(Model *model, u32 *a);
 void swirlGroundDraw(Dw *p, s32 ot);
 void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
 void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
@@ -177,7 +177,7 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_TARGET_START/EFC_BG_START/EFC_EF_END run the
  * effects, others go to the default handler. Modes 0, EFC_TARGET_START, EFC_BG_START, EFC_EF_END, 1 return `ret` unset
  * (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -185,72 +185,75 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_TARGET_START:
-        commandTargetStart(arg1);
+        commandTargetStart(msg);
         break;
     case EFC_BG_START:
-        commandBgStart(arg1);
+        commandBgStart(msg);
         break;
     case EFC_EF_END:
-        commandEfEnd(arg1);
+        commandEfEnd(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandTargetStart(EffectMsg *a) {
+/* Command TARGET_START: the targets begin to swirl into the middle. */
+void commandTargetStart(EffectMsg *msg) {
     s32 i;
 
     gTargetSwirls = 1;
     gTargetTime = 0x28;
-    gTargetRoll = a->h[4];
-    gTargetWait = a->h[5];
-    gTargetFrames = a->h[6];
+    gTargetRoll = msg->h[4];
+    gTargetWait = msg->h[5];
+    gTargetFrames = msg->h[6];
     i = 0;
     while ((gWho = lookupTarget(i)) != 0) {
-        BattleChar *p = lookupTarget(i);
-        Actor *m = p->actor;
+        BattleChar *target = lookupTarget(i);
+        Actor *actor = target->actor;
 
         i++;
-        gWho = p;
-        actorStartMotion(m, 5, 0x1E);
+        gWho = target;
+        actorStartMotion(actor, 5, 0x1E);
     }
 }
 
-void commandBgStart(EffectMsg *a0) {
+/* Command BG_START: the ground begins to swirl into the middle. */
+void commandBgStart(EffectMsg *msg) {
     gGroundSwirls = 1;
     gGroundTime = 0;
-    gGroundRoll = a0->h[4];
-    gGroundWait = a0->h[5];
-    gGroundFrames = a0->h[6];
+    gGroundRoll = msg->h[4];
+    gGroundWait = msg->h[5];
+    gGroundFrames = msg->h[6];
 }
 
+/* Command EF_END: nothing swirls any more; the particles "near" and "far" are drawn as usual again. */
 void commandEfEnd() {
-    Resource *e = 0;
+    Resource *res = 0;
     Particle *o, *q;
 
     gTargetSwirls = 0;
     gGroundSwirls = 0;
     gTargetTime = 0;
     gGroundTime = 0;
-    while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
-        o = genNextParticle(0, e);
+    while ((res = resourceFindNext(res, 0xA, 0x7261656E)) != 0) {
+        o = genNextParticle(0, res);
         if (o != 0 && (o->res->flags & 0x3F) == 0xE) {
             taskSetDraw(o, particleDrawModel);
         }
     }
-    while ((e = resourceFindNext(e, 0xA, 0x726166)) != 0) {
+    while ((res = resourceFindNext(res, 0xA, 0x726166)) != 0) {
         q = 0;
-        while ((q = genNextParticle(q, e)) != 0) {
+        while ((q = genNextParticle(q, res)) != 0) {
             if ((q->res->flags & 0x3F) == 0xE) {
                 taskSetDraw(q, particleDrawModel);
             }
@@ -260,54 +263,56 @@ void commandEfEnd() {
 
 /* Sync the object's sprite with it: angle, semi-transparency mode (low 3 bits of the flags at
  * +0x88, 0 = opaque) and position, then submit it. Skipped while particleSetGte is busy. */
-void particleDrawSwirling(u8 *arg0) {
+void particleDrawSwirling(u8 *particle) {
     u8 *obj;
-    u8 busy;
-    Model *spr;
+    u8 hidden;
+    Model *model;
 
-    busy = particleSetGte((Particle *)arg0);
-    obj = arg0;
-    spr = resourceData((Resource *)*(s32 *)(obj + 0x1C));
-    if (busy == 0) {
-        *(u16 *)((u8 *)spr + 0x26) = *(u16 *)(obj + 0x7E);
+    hidden = particleSetGte((Particle *)particle);
+    obj = particle;
+    model = resourceData((Resource *)*(s32 *)(obj + 0x1C));
+    if (hidden == 0) {
+        *(u16 *)((u8 *)model + 0x26) = *(u16 *)(obj + 0x7E);
         if (*(s32 *)(obj + 0x88) & 7) {
-            *(u16 *)((u8 *)spr + 0x1A) |= 2;
-            *(u16 *)((u8 *)spr + 0x20) |= 0x62;
-            *(u16 *)((u8 *)spr + 0x20) |= ((*(obj + 0x88) & 7) - 1) << 5;
+            *(u16 *)((u8 *)model + 0x1A) |= 2;
+            *(u16 *)((u8 *)model + 0x20) |= 0x62;
+            *(u16 *)((u8 *)model + 0x20) |= ((*(obj + 0x88) & 7) - 1) << 5;
         } else {
-            *(u16 *)((u8 *)spr + 0x1A) &= ~2;
-            *(u16 *)((u8 *)spr + 0x20) &= ~2;
+            *(u16 *)((u8 *)model + 0x1A) &= ~2;
+            *(u16 *)((u8 *)model + 0x20) &= ~2;
         }
-        *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)(obj + 0x74);
-        modelDrawSwirling(spr, gOt);
+        *(s32 *)((u8 *)model + 0x1C) = *(s32 *)(obj + 0x74);
+        modelDrawSwirling(model, gOt);
     }
 }
 
+/* Start: find the ground, let the particles "near" and "far" swirl and hide the targets, which this effect draws
+ * itself. */
 void programStart(void) {
-    Resource *e;
-    Particle *t;
+    Resource *res;
+    Particle *particle;
     s32 i;
 
     gEffectTime = 0;
-    e = 0;
-    while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        gGround = resourceData(e);
+    res = 0;
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
         gGround->flags = 1;
         gGround->depth = 0x64;
     }
-    while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
-        t = 0;
-        while ((t = genNextParticle(t, e)) != 0) {
-            if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(t, particleDrawSwirling);
+    while ((res = resourceFindNext(res, 0xA, 0x7261656E)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetDraw(particle, particleDrawSwirling);
             }
         }
     }
-    while ((e = resourceFindNext(e, 0xA, 0x726166)) != 0) {
-        t = 0;
-        while ((t = genNextParticle(t, e)) != 0) {
-            if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetDraw(t, particleDrawSwirling);
+    while ((res = resourceFindNext(res, 0xA, 0x726166)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetDraw(particle, particleDrawSwirling);
             }
         }
     }
@@ -321,6 +326,7 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: draw the ground and one side, all of it swirling, in place of the usual drawing. */
 void programFrame(void) {
     s32 i;
     s32 o;
@@ -382,6 +388,7 @@ void programFrame(void) {
     }
 }
 
+/* End: the ground is drawn as usual again and everybody who was not hidden before is shown. */
 void programEnd(void) {
     s32 i = 0;
     S65B8 *p;
@@ -395,6 +402,8 @@ void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
 
+/* Move a vertex of a target on its way into the middle: after a wait that grows with the distance it goes in and up to
+ * 200 above the ground, turning around the middle. */
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     SVECTOR d;
     VECTOR e;
@@ -422,6 +431,8 @@ void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     }
 }
 
+/* Move a vertex of the ground on its way into the middle: after a wait that grows with the distance it goes in and up
+ * to 200 above the ground, turning around the middle. */
 void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     SVECTOR d;
     VECTOR e;
@@ -459,15 +470,16 @@ void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
 
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
-void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no) {
+/* Skin a model's vertices and normals like the program does; swirlVertex then moves every vertex. */
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
     SVECTOR pad;
     CVECTOR c;
     SVECTOR v, a, b;
     s32 pad2[4];
     MATRIX m0, m1;
-    s32 *q = md->model->meshes;
+    s32 *q = actor->model->meshes;
     s32 n = *q++;
-    Bone *bn = md->bones;
+    Bone *bn = actor->bones;
     s32 *s, *e;
     CVECTOR *nrm;
     SVECTOR *vt;
@@ -552,26 +564,28 @@ void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no) {
     }
 }
 
-void actorDrawSkinned(Actor *arg0, u32 *arg1) {
-    SVECTOR *temp_s0;
-    s32 temp_s1;
+/* Draw an actor with the vertices moved by this effect's own actorSkinWeighted. */
+void actorDrawSkinned(Actor *actor, u32 *ot) {
+    SVECTOR *verts;
+    s32 normals;
 
-    temp_s0 = gVertBuffer;
-    temp_s1 = (s32)gDepthBuffer;
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s1);
+    verts = gVertBuffer;
+    normals = (s32)gDepthBuffer;
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorSkinWeighted(actor, verts, (CVECTOR *)normals);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
     if (gFogOn == 0) {
-        actorDrawMeshes(arg0, arg1);
+        actorDrawMeshes(actor, ot);
         return;
     }
-    fighterDrawParts((s32)arg0, (s32)arg1);
+    fighterDrawParts((s32)actor, (s32)ot);
 }
 
-void modelDrawSwirling(Model *o, u32 *a) {
-    SVECTOR *old = o->verts;
+/* Draw a model whose vertices swirl into the middle. */
+void modelDrawSwirling(Model *model, u32 *a) {
+    SVECTOR *old = model->verts;
     SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
     MATRIX m0, m1;
@@ -594,7 +608,7 @@ void modelDrawSwirling(Model *o, u32 *a) {
     SetTransMatrix(&m0);
     d = buf;
     s = old;
-    for (n = o->nverts; n != 0; n--) {
+    for (n = model->nverts; n != 0; n--) {
         gte_ldv0(s);
         gte_rt();
         gte_stlv_sv(&v);
@@ -602,18 +616,19 @@ void modelDrawSwirling(Model *o, u32 *a) {
         s++;
         d++;
     }
-    o->verts = buf;
+    model->verts = buf;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     if (gFogOn == 0) {
-        modelDrawNormal((Model *)o, a);
+        modelDrawNormal((Model *)model, a);
     } else {
-        modelDrawFog(o, (s32)a);
+        modelDrawFog(model, (s32)a);
     }
-    o->verts = old;
+    model->verts = old;
     memFree(buf);
 }
 
+/* Draw the ground while it swirls, with or without fog. */
 void swirlGroundDraw(Dw *p, s32 ot) {
     SVECTOR z;
     CVECTOR c;
@@ -649,6 +664,7 @@ void swirlGroundDraw(Dw *p, s32 ot) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw the plain textured triangles of the ground. */
 void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     s32 *a;
     CVECTOR c;
@@ -704,6 +720,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw the shaded textured triangles of the ground with fog. */
 void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
@@ -765,6 +782,7 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     gPacket = (u8 *)p;
 }
 
+/* Draw the plain textured triangles of the ground with fog. */
 void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     CVECTOR c;
     SVECTOR v0, v1, v2;
@@ -822,6 +840,7 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     gPacket = (u8 *)p;
 }
 
+/* Draw the shaded textured triangles of the ground. */
 void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
@@ -884,6 +903,7 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
 
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
 
+/* Draw the cells of the ground, without those in the rectangle r. */
 void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -975,6 +995,7 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     }
 }
 
+/* Draw the cells of the ground with fog, without those in the rectangle r. */
 void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;

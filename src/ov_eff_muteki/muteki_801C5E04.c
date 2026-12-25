@@ -28,16 +28,16 @@ extern u8 gEffectCommands[];
 extern BattleChar *gWho; /* the character being worked on */
 
 void lensGlareTask(S5EB4 *a0);
-void commandFlare(EffectMsg *arg0);
+void commandFlare(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-static __inline__ void *al_h60C0(s32 n);
+static __inline__ void *packetAlloc(s32 n);
 void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FLARE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_FLARE return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -45,17 +45,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_FLARE:
-        commandFlare(arg1);
+        commandFlare(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -63,11 +63,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* A lens reflection ("renz") that moves across the screen. */
 void lensGlareTask(S5EB4 *a0) {
-    Resource *r;
+    Resource *res;
     a0->time += gFrames;
-    r = resourceFind(0x15, 0x7A6E6572);
-    if (r != 0) {
-        lensGlareDraw(resourceData(r), a0->x, a0->y, gOt, a0->color);
+    res = resourceFind(0x15, 0x7A6E6572);
+    if (res != 0) {
+        lensGlareDraw(resourceData(res), a0->x, a0->y, gOt, a0->color);
     }
     a0->x += a0->speedX * (u16)gFrames;
     a0->y += a0->speedY * (u16)gFrames;
@@ -76,45 +76,50 @@ void lensGlareTask(S5EB4 *a0) {
     }
 }
 
-void commandFlare(EffectMsg *arg0) {
-    u8 *temp_v0;
+/* Command FLARE: start the flare of light on the lens. */
+void commandFlare(EffectMsg *msg) {
+    u8 *glare;
 
-    temp_v0 = taskAlloc(0x14, lensGlareTask);
-    if (temp_v0 != NULL) {
-        *(s32 *)(temp_v0 + 8) = 0;
-        *(u16 *)temp_v0 = (u16) arg0->u[4];
-        *(u16 *)(temp_v0 + 2) = (u16) arg0->u[5];
-        *(u16 *)(temp_v0 + 4) = (u16) arg0->u[6];
-        *(u16 *)(temp_v0 + 6) = (u16) arg0->u[7];
-        *(temp_v0 + 0x10) = (u8) arg0->b[16];
-        *(temp_v0 + 0x11) = (u8) arg0->b[18];
-        *(temp_v0 + 0x12) = (u8) arg0->b[20];
-        *(s32 *)(temp_v0 + 0xC) = (s32) arg0->h[2];
+    glare = taskAlloc(0x14, lensGlareTask);
+    if (glare != NULL) {
+        *(s32 *)(glare + 8) = 0;
+        *(u16 *)glare = (u16) msg->u[4];
+        *(u16 *)(glare + 2) = (u16) msg->u[5];
+        *(u16 *)(glare + 4) = (u16) msg->u[6];
+        *(u16 *)(glare + 6) = (u16) msg->u[7];
+        *(glare + 0x10) = (u8) msg->b[16];
+        *(glare + 0x11) = (u8) msg->b[18];
+        *(glare + 0x12) = (u8) msg->b[20];
+        *(s32 *)(glare + 0xC) = (s32) msg->h[2];
     }
 }
 
+/* Start: add the commands, get memory for the trails, start the script and let the caster play its script 0x80. */
 void programStart(void) {
-    BattleChar *temp_v0;
+    BattleChar *caster;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
-    temp_v0 = lookupCaster(0);
-    gWho = temp_v0;
-    temp_v0->motion = 0x80;
-    scriptStart(temp_v0->actor, 0x80, temp_v0->partner);
+    caster = lookupCaster(0);
+    gWho = caster;
+    caster->motion = 0x80;
+    scriptStart(caster->actor, 0x80, caster->partner);
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }
 
-static __inline__ void *al_h60C0(s32 n) {
+/* Take n bytes of the packet memory. */
+static __inline__ void *packetAlloc(s32 n) {
     u8 *r = gPacket;
     gPacket = r + n;
     return r;
@@ -183,7 +188,7 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
             p->y3 = 0xE0;
             SetSemiTrans(p, 1);
             AddPrim(ot, p);
-            q = al_h60C0(sizeof(Dm));
+            q = packetAlloc(sizeof(Dm));
             q->len = 1;
             q->code = 0xE1000220;
             AddPrim(ot, q);

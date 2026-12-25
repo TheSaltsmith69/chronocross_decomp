@@ -18,12 +18,12 @@ extern s32 gUnusedHopTime;
 extern BattleChar *gWho; /* the character being worked on */
 extern s32 gRiseSpeed;
 
-void commandHop(EffectMsg *a0);
-void commandSlowry(EffectMsg *a0);
-void commandDrop(EffectMsg *arg0);
+void commandHop(EffectMsg *msg);
+void commandSlowry(EffectMsg *msg);
+void commandDrop(EffectMsg *msg);
 void commandDead();
 void programStart(void);
-void particleRise(Particle *a0);
+void particleRise(Particle *particle);
 void gensPlaceAtTarget(void);
 void particlesSetRise(void);
 void programFrame(void);
@@ -32,7 +32,7 @@ void programEnd(void);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_HOP/EFC_SLOWRY/EFC_DROP/EFC_DEAD run the effects,
  * others go to the default handler. Modes 0, EFC_HOP, EFC_SLOWRY, EFC_DROP, EFC_DEAD, 1 return `ret` unset (the
  * original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -40,80 +40,85 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_HOP:
-        commandHop(arg1);
+        commandHop(msg);
         break;
     case EFC_SLOWRY:
-        commandSlowry(arg1);
+        commandSlowry(msg);
         break;
     case EFC_DROP:
-        commandDrop(arg1);
+        commandDrop(msg);
         break;
     case EFC_DEAD:
-        commandDead(arg1);
+        commandDead(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandHop(EffectMsg *a0) {
+/* Command HOP: the target jumps. */
+void commandHop(EffectMsg *msg) {
     VECTOR a, b;
-    BattleChar *p;
-    Actor *q;
+    BattleChar *target;
+    Actor *actor;
     s32 u;
-    gRiseSpeed = a0->h[4];
-    p = lookupTarget(0);
-    q = p->actor;
-    gWho = p;
-    actorStartMotion(q, 7, 0x1E);
-    a.vx = q->pos.vx;
-    a.vy = q->pos.vy;
-    a.vz = q->pos.vz;
-    b.vx = q->pos.vx;
-    b.vy = q->pos.vy + (u << 12);
-    b.vz = q->pos.vz;
+    gRiseSpeed = msg->h[4];
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    actorStartMotion(actor, 7, 0x1E);
+    a.vx = actor->pos.vx;
+    a.vy = actor->pos.vy;
+    a.vz = actor->pos.vz;
+    b.vx = actor->pos.vx;
+    b.vy = actor->pos.vy + (u << 12);
+    b.vz = actor->pos.vz;
     gCommandNow = EFC_HOP;
 }
 
-void commandSlowry(EffectMsg *a0) {
-    BattleChar *p;
-    Actor *q;
+/* Command SLOWRY: the target floats down slowly from high above. */
+void commandSlowry(EffectMsg *msg) {
+    BattleChar *target;
+    Actor *actor;
     gCommandNow = EFC_SLOWRY;
-    gRiseSpeed = -a0->h[4];
-    p = lookupTarget(0);
-    q = p->actor;
-    gWho = p;
-    q->pos.vy = 0xFC471000;
-    actorStartMotion(q, 8, 1);
+    gRiseSpeed = -msg->h[4];
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    actor->pos.vy = 0xFC471000;
+    actorStartMotion(actor, 8, 1);
 }
 
-void commandDrop(EffectMsg *arg0) {
+/* Command DROP: the target falls. */
+void commandDrop(EffectMsg *msg) {
     gCommandNow = EFC_DROP;
-    gRiseSpeed = (s32) -arg0->h[4];
+    gRiseSpeed = (s32) -msg->h[4];
 }
 
+/* Command DEAD: let the target play the script "dead". */
 void commandDead() {
-    Resource *i = 0;
-    BattleChar *p = lookupTarget((s32)i);
-    Actor *q = p->actor;
+    Resource *res = 0;
+    BattleChar *target = lookupTarget((s32)res);
+    Actor *actor = target->actor;
     void *r;
-    gWho = p;
-    while ((i = resourceFindNext(i, 0x1A, 0x64616564)) != 0) {
-        r = resourceData(i);
+    gWho = target;
+    while ((res = resourceFindNext(res, 0x1A, 0x64616564)) != 0) {
+        r = resourceData(res);
     }
-    scriptSetMore(q, r);
-    scriptStart(q, 0x80, 7);
+    scriptSetMore(actor, r);
+    scriptStart(actor, 0x80, 7);
 }
 
+/* Start: put the particles where the target stands, add the commands and start the script. */
 void programStart(void) {
     gUnused6670 = 0;
     gensPlaceAtTarget();
@@ -122,20 +127,21 @@ void programStart(void) {
 }
 
 /* A particle that rises as fast as gRiseSpeed says. */
-void particleRise(Particle *a0) {
+void particleRise(Particle *particle) {
     gWho = lookupTarget(0);
-    a0->y -= (gRiseSpeed * gFrames) << 16;
-    particleTask(a0);
+    particle->y -= (gRiseSpeed * gFrames) << 16;
+    particleTask(particle);
 }
 
+/* Put the particles of the effect where the target stands, two of them higher. */
 void gensPlaceAtTarget(void) {
     SVECTOR v;
-    BattleChar *p = lookupTarget(0);
-    Actor *q = p->actor;
-    gWho = p;
-    v.vx = q->pos.vx >> 12;
-    v.vy = q->pos.vy >> 12;
-    v.vz = q->pos.vz >> 12;
+    BattleChar *target = lookupTarget(0);
+    Actor *actor = target->actor;
+    gWho = target;
+    v.vx = actor->pos.vx >> 12;
+    v.vy = actor->pos.vy >> 12;
+    v.vz = actor->pos.vz >> 12;
     genSetPos(resourceFind(0xA, 0x2D7A616B), &v);
     genSetPos(resourceFind(0xA, 0x2D313061), &v);
     genSetPos(resourceFind(0xA, 0x2D6D696A), &v);
@@ -147,61 +153,63 @@ void gensPlaceAtTarget(void) {
 
 /* Let the particles of three generators rise. Never used. */
 void particlesSetRise(void) {
-    Resource *e;
-    Particle *t;
+    Resource *res;
+    Particle *particle;
 
-    e = 0;
-    while ((e = resourceFindNext(e, 0xA, 0x2D3333)) != 0) {
-        t = 0;
-        while ((t = genNextParticle(t, e)) != 0) {
-            if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, particleRise);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xA, 0x2D3333)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetFunc(particle, particleRise);
             }
         }
     }
-    e = 0;
-    while ((e = resourceFindNext(e, 0xA, 0x2D3535)) != 0) {
-        t = 0;
-        while ((t = genNextParticle(t, e)) != 0) {
-            if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, particleRise);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xA, 0x2D3535)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetFunc(particle, particleRise);
             }
         }
     }
-    e = 0;
-    while ((e = resourceFindNext(e, 0xA, 0x2D3939)) != 0) {
-        t = 0;
-        while ((t = genNextParticle(t, e)) != 0) {
-            if ((t->res->flags & 0x3F) == 0xE) {
-                taskSetFunc(t, particleRise);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xA, 0x2D3939)) != 0) {
+        particle = 0;
+        while ((particle = genNextParticle(particle, res)) != 0) {
+            if ((particle->res->flags & 0x3F) == 0xE) {
+                taskSetFunc(particle, particleRise);
             }
         }
     }
 }
 
+/* Every frame: move the target up or down, until it is on the ground. Development machines also print its speed and
+ * place. */
 void programFrame(void) {
-    Actor *k;
+    Actor *actor;
 
     gWho = lookupTarget(0);
-    k = gWho->actor;
+    actor = gWho->actor;
     switch (gCommandNow) {
     case EFC_HOP:
         gUnusedHopTime += gFrames;
-        k->pos.vy -= gRiseSpeed * gFrames << 12;
-        if (k->pos.vy > 0) {
-            k->pos.vy = 0;
+        actor->pos.vy -= gRiseSpeed * gFrames << 12;
+        if (actor->pos.vy > 0) {
+            actor->pos.vy = 0;
             gRiseSpeed = 0;
         } else {
             gRiseSpeed -= gFrames * 5;
         }
         break;
     case EFC_SLOWRY:
-        k->pos.vy -= gRiseSpeed * gFrames << 12;
+        actor->pos.vy -= gRiseSpeed * gFrames << 12;
         break;
     case EFC_DROP:
-        k->pos.vy -= gRiseSpeed * gFrames << 12;
-        if (k->pos.vy > 0) {
-            k->pos.vy = 0;
+        actor->pos.vy -= gRiseSpeed * gFrames << 12;
+        if (actor->pos.vy > 0) {
+            actor->pos.vy = 0;
             gRiseSpeed = 0;
         } else {
             gRiseSpeed -= gFrames * 10;
@@ -210,18 +218,19 @@ void programFrame(void) {
     }
     if (gDevMachine != 0) {
         dbgPrintf(gDbgNumberFormat, gRiseSpeed);
-        dbgPrintf(gDbgNumberFormat, k->pos.vy >> 12);
-        dbgPrintf(gDbgPlaceFormat, k->pos.vx >> 12, k->pos.vy >> 12, k->pos.vz >> 12);
+        dbgPrintf(gDbgNumberFormat, actor->pos.vy >> 12);
+        dbgPrintf(gDbgPlaceFormat, actor->pos.vx >> 12, actor->pos.vy >> 12, actor->pos.vz >> 12);
     }
 }
 
+/* End: the target stands on the ground. */
 void programEnd(void) {
-    Actor *temp_a1;
-    BattleChar *temp_v0;
+    Actor *actor;
+    BattleChar *target;
 
-    temp_v0 = lookupTarget(0);
-    temp_a1 = temp_v0->actor;
-    gWho = temp_v0;
-    temp_a1->pos.vy = 0;
+    target = lookupTarget(0);
+    actor = target->actor;
+    gWho = target;
+    actor->pos.vy = 0;
     toolsRemoveCommands(gEffectCommands);
 }

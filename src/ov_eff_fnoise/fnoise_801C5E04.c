@@ -173,24 +173,24 @@ s32 memShrink(s32, s32);
 void piecesDraw(Ob *, u16, u16, s32);
 void pieceMakeQuad(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *, s8 *, s8 *, s8 *, s8 *, u32, u32);
 
-void piecesFree(Ob *arg0);
+void piecesFree(Ob *pieces);
 void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
 void pieceDrawTri(Ob *o, Sh *s, s32 *ot);
 void pieceDrawQuad(Ob *o, Sh2 *s, s32 *ot);
 s32 pieceNext(void);
-s32 piecesFromActor(Actor *arg0, s32 arg1);
-void piecesFromParts(Actor *obj, s32 arg1);
+s32 piecesFromActor(Actor *actor, s32 top);
+void piecesFromParts(Actor *actor, s32 unusedArg);
 void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
 void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CVECTOR *f, u32 uv, u16 t);
 void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
 void commandFreez();
-void commandPExplode(EffectMsg *arg0);
+void commandPExplode(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void vertexColor(SVECTOR *v, CVECTOR *c);
-void actorDrawShaded(Actor *arg0, u32 *arg1);
-void drawParts(Actor *obj, u32 *arg1);
+void actorDrawShaded(Actor *actor, u32 *ot);
+void drawParts(Actor *actor, u32 *ot);
 void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p);
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
 void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
@@ -198,7 +198,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FREEZ/EFC_P_EXPLODE run the effects, others go to the
  * default handler. Modes 0, EFC_FREEZ, EFC_P_EXPLODE, 1 return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -206,28 +206,29 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_FREEZ:
-        commandFreez(arg1);
+        commandFreez(msg);
         break;
     case EFC_P_EXPLODE:
-        commandPExplode(arg1);
+        commandPExplode(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void piecesFree(Ob *arg0) {
-    memFree(arg0->t);
-    memFree(arg0);
+/* Give back the memory of the pieces. */
+void piecesFree(Ob *pieces) {
+    memFree(pieces->t);
+    memFree(pieces);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
@@ -259,6 +260,7 @@ void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
     p->vz += c->vz;
 }
 
+/* Move, turn and draw the pieces: speed is the part of their speed that they fly with (4096 = all). */
 void piecesDraw(Ob *h, u16 a, u16 g, s32 a3) {
     SVec3 d, c;
     Tr *t = h->t;
@@ -323,6 +325,7 @@ void piecesDraw(Ob *h, u16 a, u16 g, s32 a3) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
+/* Draw a piece with three corners. */
 void pieceDrawTri(Ob *o, Sh *s, s32 *ot) {
     s32 flg, otz;
     Pk *p;
@@ -355,6 +358,7 @@ void pieceDrawTri(Ob *o, Sh *s, s32 *ot) {
     }
 }
 
+/* Draw a piece with four corners. */
 void pieceDrawQuad(Ob *o, Sh2 *s, s32 *ot) {
     s32 flg, otz;
     Pk2 *p;
@@ -391,6 +395,7 @@ void pieceDrawQuad(Ob *o, Sh2 *s, s32 *ot) {
     }
 }
 
+/* The next free piece of the list. */
 s32 pieceNext(void) {
     s32 r = gPieceNext;
     gPieceCount++;
@@ -398,80 +403,79 @@ s32 pieceNext(void) {
     return r;
 }
 
-s32 piecesFromActor(Actor *arg0, s32 arg1)
-{
-  s32 temp_s1;
-  s32 new_var2;
-  int new_var;
-  temp_s1 = (s32)memAlloc(0x10, arg1, 6);
-  *((s32 *) (temp_s1 + 4)) = (s32)memAlloc(0x1D4C0, arg1, 6);
-  actorBoneMatrices(arg0);
-  actorWorldMatrices(arg0);
-  new_var = 4;
-  actorSkin(arg0, gVertBuffer, gDepthBuffer);
-  SetRotMatrix(gActorCamera);
-  SetTransMatrix(gActorCamera);
-  gPieceNext = *((s32 *) (temp_s1 + 4));
-  gPieceCount = 0;
-  gPiecesMade = temp_s1;
-  if (1)
-  {
-    ((void (*)())piecesFromParts)(arg0);
-    new_var2 = gPieceCount;
-    *((s32 *) temp_s1) = (s32) gPieceCount;
-    memShrink(*((s32 *) (temp_s1 + new_var)), new_var2 * 0x30);
-  }
-  return temp_s1;
+/* Make a list of loose pieces out of all polygons of an actor. */
+s32 piecesFromActor(Actor *actor, s32 top) {
+    s32 pieces;
+    s32 n;
+    int listOffset;
+    pieces = (s32)memAlloc(0x10, top, 6);
+    *((s32 *) (pieces + 4)) = (s32)memAlloc(0x1D4C0, top, 6);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    listOffset = 4;
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
+    gPieceNext = *((s32 *) (pieces + 4));
+    gPieceCount = 0;
+    gPiecesMade = pieces;
+    if (1) {
+        ((void (*)())piecesFromParts)(actor);
+        n = gPieceCount;
+        *((s32 *) pieces) = (s32) gPieceCount;
+        memShrink(*((s32 *) (pieces + listOffset)), n * 0x30);
+    }
+    return pieces;
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void piecesFromParts(Actor *obj, s32 arg1) {
+void piecesFromParts(Actor *actor, s32 unusedArg) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gPieceColor = obj->colors[i];
-        gPieceColor.r = gPieceColor.r * obj->color.r / 128;
-        gPieceColor.g = gPieceColor.g * obj->color.g / 128;
-        gPieceColor.b = gPieceColor.b * obj->color.b / 128;
-        *(s16 *)gPieceClut = obj->clut;
-        *(s16 *)gPieceTPage = obj->tpage & 0xFF9F;
+        gPieceColor = actor->colors[i];
+        gPieceColor.r = gPieceColor.r * actor->color.r / 128;
+        gPieceColor.g = gPieceColor.g * actor->color.g / 128;
+        gPieceColor.b = gPieceColor.b * actor->color.b / 128;
+        *(s16 *)gPieceClut = actor->clut;
+        *(s16 *)gPieceTPage = actor->tpage & 0xFF9F;
         cd = gPieceColor.cd;
         gPieceColor.cd = cd & 0xF2;
         *(s16 *)gPieceTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gPieceColor.cd |= 2;
         }
-        if (obj->flags & 0x100) {
+        if (actor->flags & 0x100) {
             gPieceColor.cd |= 1;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gPieceColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gPieceColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gPieceColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gPieceColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    piecesFromTris(m0, m1, p->a, (Prim *)p->b);
+                    piecesFromTris(verts, normals, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    piecesFromQuads(m0, m1, p->a, (Prim2 *)p->b);
+                    piecesFromQuads(verts, normals, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -564,10 +568,7 @@ void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
     }
 }
 
-#define gPieceClut_h7000 gPieceClut[0]
-
-#define gPieceTPage_h7000 gPieceTPage[0]
-
+/* Make a piece with three corners. */
 void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CVECTOR *f, u32 uv, u16 t) {
     Tr2 *p = (Tr2 *)pieceNext();
 
@@ -575,12 +576,12 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CV
     p->v[1] = *b;
     p->v[2] = *c;
     p->ncorners = 3;
-    p->uv01[0].w = (uv & 0xFFFF) | ((gPieceClut_h7000 + ((s16)gPieceClutAdd << 6)) << 16);
-{
-s32 v = (gPieceTPage_h7000 + (s16)*(u16 *)gPieceTPageAdd) << 16;
-p->uv2.h = t;
-p->uv01[1].w = (uv >> 16) | v;
-}
+    p->uv01[0].w = (uv & 0xFFFF) | ((gPieceClut[0] + ((s16)gPieceClutAdd << 6)) << 16);
+    {
+        s32 v = (gPieceTPage[0] + (s16)*(u16 *)gPieceTPageAdd) << 16;
+        p->uv2.h = t;
+        p->uv01[1].w = (uv >> 16) | v;
+    }
     if (gPieceColor.cd & 0x60) {
         p->uv01[0].b.u = (s8)d->r - 0x80;
         p->uv01[0].b.v = (s8)d->g - 0x80;
@@ -695,6 +696,7 @@ void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
     }
 }
 
+/* Make a piece with four corners. */
 void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, s8 *e, s8 *f, s8 *g, s8 *h, u32 m, u32 n) {
     s32 pad[4];
     Pt *p;
@@ -730,14 +732,16 @@ void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, s8 *e, s8 *f,
     p->axis = rand() % 3;
 }
 
+/* Command FREEZ: the target begins to freeze. */
 void commandFreez() {
     gCommandNow = 0x180;
 }
 
-void commandPExplode(EffectMsg *arg0) {
+/* Command P_EXPLODE: break the frozen target into pieces. */
+void commandPExplode(EffectMsg *msg) {
     gCommandNow = 0x181;
-    gPieceSpeed = arg0->u[4];
-    gPieceGravity = arg0->u[5];
+    gPieceSpeed = msg->u[4];
+    gPieceGravity = msg->u[5];
     actorUpdateMotion(gWhoActor);
     actorSetFlags(gWhoActor, 0x20);
     gPieces = (Ob *)piecesFromActor(gWhoActor, 1);
@@ -745,6 +749,7 @@ void commandPExplode(EffectMsg *arg0) {
     *(s32 *)((u8 *)gPieces + 8) = 0x646464;
 }
 
+/* Start: the freezing begins at point 9 of the target; add the commands and start the scripts. */
 void programStart(void) {
     s32 v[4];
     BattleChar *p, *q;
@@ -767,6 +772,7 @@ void programStart(void) {
     semaphoreUp();
 }
 
+/* Every frame: draw the target, which freezes from one point on, or its pieces once it has burst. */
 void programFrame(void) {
     Mt m = gIdentity;
     s32 t;
@@ -807,6 +813,7 @@ void programFrame(void) {
     gUnused93F4 += gFrames;
 }
 
+/* End: show the target again and give back the memory of the pieces. */
 void programEnd(void) {
     actorClearFlags(gWhoActor, ACTOR_HIDDEN);
     if (gPieces != 0) {
@@ -834,67 +841,68 @@ void vertexColor(SVECTOR *v, CVECTOR *c) {
     c->b = k;
 }
 
-void actorDrawShaded(Actor *arg0, u32 *arg1) {
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    shadowDraw(arg0, arg1);
-    actorSkin(arg0, gVertBuffer, gDepthBuffer);
+/* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
+void actorDrawShaded(Actor *actor, u32 *ot) {
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorGetBox(actor, &actor->min, &actor->max);
+    shadowDraw(actor, ot);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    drawParts(arg0, arg1);
+    drawParts(actor, ot);
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void drawParts(Actor *obj, u32 *arg1) {
+void drawParts(Actor *actor, u32 *ot) {
     struct { s16 type; s16 a; s32 b; } *p;
-    SVECTOR *m0, *m1;
+    SVECTOR *verts, *normals;
     s32 nparts;
     s32 i, j, n;
     u8 cd;
 
-    gMeshOt = (s32 *)arg1;
-    m0 = gVertBuffer;
-    nparts = *obj->model->meshes;
-    m1 = gDepthBuffer;
+    gMeshOt = (s32 *)ot;
+    verts = gVertBuffer;
+    nparts = *actor->model->meshes;
+    normals = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        gMeshColor = obj->colors[i];
-        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
-        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
-        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        gMeshClut = obj->clut;
-        gMeshTPage = obj->tpage & 0xFF9F;
+        gMeshColor = actor->colors[i];
+        gMeshColor.r = gMeshColor.r * actor->color.r / 128;
+        gMeshColor.g = gMeshColor.g * actor->color.g / 128;
+        gMeshColor.b = gMeshColor.b * actor->color.b / 128;
+        gMeshClut = actor->clut;
+        gMeshTPage = actor->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshColor.cd = cd & 0xF2;
         gMeshColor.cd |= 4;
         gMeshTPage |= (cd & 0xC) << 3;
-        if (obj->flags & 2) {
+        if (actor->flags & 2) {
             gMeshColor.cd |= 2;
         }
-        if (obj->flags & 0x100) {
+        if (actor->flags & 0x100) {
             gMeshColor.cd |= 1;
         }
-        if (obj->flags & 0x20) {
+        if (actor->flags & 0x20) {
             gMeshColor.cd |= 0x20;
         }
-        if (obj->flags & 0x40) {
+        if (actor->flags & 0x40) {
             gMeshColor.cd |= 0x40;
         }
-        if (obj->flags & 0x80) {
+        if (actor->flags & 0x80) {
             gMeshColor.cd |= 0x80;
         }
-        actorMeshPrims(obj, i, &p);
+        actorMeshPrims(actor, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
             if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    drawTris(m0, m1, p->a, (Prim3 *)p->b);
+                    drawTris(verts, normals, p->a, (Prim3 *)p->b);
                     break;
                 case 0x2C:
-                    drawQuads(m0, m1, p->a, (Prim4 *)p->b);
+                    drawQuads(verts, normals, p->a, (Prim4 *)p->b);
                     break;
                 }
             }
@@ -993,6 +1001,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
 
 #define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
@@ -1169,6 +1178,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
+/* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     Xy sxy[4];
     s32 sz[4];

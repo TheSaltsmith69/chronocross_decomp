@@ -25,6 +25,7 @@ BattleChar *replacedTarget(s32 index);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 m, EffectMsg *e) {
     s32 r, i;
 
@@ -88,15 +89,17 @@ BattleChar *replacedTarget(s32 index) {
     return &gNewTargets[index];
 }
 
+/* Start: open the file "comp". From now on the only target is the caster, as many times as there are targets on the
+ * other side (at least once). The actor "ee97" gets the weapon "yari" (spear). */
 void programStart(void) {
     BattleChar *m, *p;
-    Resource *t;
-    Actor *u;
+    Resource *res;
+    Actor *actor;
 
     m = lookupCaster(0);
-    t = resourceFind(0x25, 0x706D6F63);
-    if (t) {
-        gOpenFile = unpackNew(resourceData(t), 0);
+    res = resourceFind(0x25, 0x706D6F63);
+    if (res) {
+        gOpenFile = unpackNew(resourceData(res), 0);
         fileOpen(gOpenFile);
         fileUseAll(gOpenFile);
         fileDropAfterDraw(gOpenFile);
@@ -125,17 +128,19 @@ void programStart(void) {
     }
     setTargetFinder(replacedTarget);
     setCasterFinder(replacedCaster);
-    u = resourceData(resourceFind(0x14, 0x37396565));
-    actorSetWeapon(u, resourceData(resourceFind(2, 0x69726179)), 0);
-    actorMakeWeapons(u, 0);
-    gNewActor = u;
+    actor = resourceData(resourceFind(0x14, 0x37396565));
+    actorSetWeapon(actor, resourceData(resourceFind(2, 0x69726179)), 0);
+    actorMakeWeapons(actor, 0);
+    gNewActor = actor;
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: the targets and casters are the real ones again; give back the weapon and the unpacked file. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     actorFreeWeapons(gNewActor);

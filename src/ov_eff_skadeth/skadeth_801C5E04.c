@@ -43,14 +43,14 @@ extern s32 gDissolveGen; /* particles for where the character dissolves */
 extern u8 gEffectCommands[];
 VECTOR *particleMakeAll(s32);
 
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
 void dissolveTask(S61E8 *a0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void dissolveDraw(Actor *o, s32 near, s32 range);
-void commandTransGenerater(Actor *o, s32 name);
+void dissolveDraw(Actor *actor, s32 near, s32 range);
+void commandTransGenerater(Actor *actor, s32 name);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *a) {
@@ -91,16 +91,16 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -163,12 +163,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -183,35 +183,38 @@ void screenNegativeTask(s16 *a0) {
 
 /* Dissolve a model over time. */
 void dissolveTask(S61E8 *a0) {
-    Actor *q = a0->target->actor;
+    Actor *actor = a0->target->actor;
     s32 s;
     a0->time += gFrames;
     if ((s16)a0->duration < (s16)a0->time) {
-        q->flags &= 0xFFFE;
+        actor->flags &= 0xFFFE;
         taskFree(a0);
     } else {
         s = (s16)a0->travel * (s16)a0->time / (s16)a0->duration;
-        actorUpdateMotion(q);
-        actorBoneMatrices(q);
-        actorWorldMatrices(q);
-        dissolveDraw(q, s + (s16)a0->range, (s16)a0->range);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        dissolveDraw(actor, s + (s16)a0->range, (s16)a0->range);
     }
 }
 
+/* Start: add the commands, start the script and look up the particles "kie0" for the dissolving. */
 void programStart(void) {
-    Resource *temp_v0;
+    Resource *res;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    temp_v0 = resourceFind(0xA, 0x3065696B);
-    if (temp_v0 != 0) {
-        gDissolveGen = (s32)resourceData(temp_v0);
+    res = resourceFind(0xA, 0x3065696B);
+    if (res != 0) {
+        gDissolveGen = (s32)resourceData(res);
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
@@ -235,7 +238,7 @@ void programEnd(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void dissolveDraw(Actor *o, s32 near, s32 range) {
+void dissolveDraw(Actor *actor, s32 near, s32 range) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;
@@ -258,8 +261,8 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
     T5 *q5;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
-    o->flags |= 1;
-    actorTransformVerts(o, &gVertBuffer);
+    actor->flags |= 1;
+    actorTransformVerts(actor, &gVertBuffer);
     charPlace(&m, 1, 0xB);
     c.vx = m.t[0];
     c.vy = m.t[1];
@@ -269,15 +272,15 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
-    num = *o->model->meshes;
-    tp = o->tpage;
-    cl = o->clut;
+    num = *actor->model->meshes;
+    tp = actor->tpage;
+    cl = actor->clut;
     i = 0;
     if (num <= 0) {
         goto end;
     }
     do { /* FAKE: only steers register allocation */
-        actorMeshPrims(o, i, &hdr);
+        actorMeshPrims(actor, i, &hdr);
         p = hdr + 1;
         for (j = 0; j < *hdr; j++) {
             n = *p >> 16;
@@ -747,7 +750,7 @@ end:
 }
 
 /* Put a particle at the middle of every visible textured polygon of a model. Nothing is drawn. */
-void commandTransGenerater(Actor *o, s32 name) {
+void commandTransGenerater(Actor *actor, s32 name) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;
@@ -770,18 +773,18 @@ void commandTransGenerater(Actor *o, s32 name) {
 
     h = (s32)resourceData(resourceFind(0xA, name));
     pts = memAlloc(gMostVerts * 8, 1, 1);
-    o->flags |= 1;
-    actorTransformVerts(o, &gVertBuffer);
+    actor->flags |= 1;
+    actorTransformVerts(actor, &gVertBuffer);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
-    num = *o->model->meshes;
+    num = *actor->model->meshes;
     i = 0;
     if (num > 0) {
         do {
-            actorMeshPrims(o, i, &hdr);
+            actorMeshPrims(actor, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;

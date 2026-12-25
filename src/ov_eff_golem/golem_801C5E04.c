@@ -75,21 +75,23 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
 /* The same as flattenTask. */
 void flattenTask2(ScaleFade *fade) {
     s16 dt = gFrames;
-    Actor *q;
+    Actor *actor;
     s16 s;
     if (dt != 0) {
-        q = fade->target->actor;
+        actor = fade->target->actor;
         if (fade->duration != 0) {
             s = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
@@ -98,17 +100,17 @@ void flattenTask2(ScaleFade *fade) {
             s = fade->to;
             taskFree(fade);
         }
-        q->scale.vy = s;
+        actor->scale.vy = s;
     }
 }
 
 /* Change the height of a character over time. */
 void flattenTask(ScaleFade *fade) {
     s16 dt = gFrames;
-    Actor *q;
+    Actor *actor;
     s16 s;
     if (dt != 0) {
-        q = fade->target->actor;
+        actor = fade->target->actor;
         if (fade->duration != 0) {
             s = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
@@ -117,10 +119,11 @@ void flattenTask(ScaleFade *fade) {
             s = fade->to;
             taskFree(fade);
         }
-        q->scale.vy = s;
+        actor->scale.vy = s;
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

@@ -85,74 +85,77 @@ s32 programMain(s32 mode, EffectMsg *a) {
 void stepOutTask(Ev *e) {
     SVECTOR v;
     MATRIX m;
-    Actor *o = e->target->actor;
+    Actor *actor = e->target->actor;
     s32 k;
     u16 h;
 
     v.vx = 0;
     v.vy = 0;
     v.vz = e->speed;
-    RotMatrix(&o->rot, &m);
+    RotMatrix(&actor->rot, &m);
     ApplyMatrixSV(&m, &v, &v);
-    o->pos.vx += (v.vx << 8) * gFrames;
-    o->pos.vz += (v.vz << 8) * gFrames;
+    actor->pos.vx += (v.vx << 8) * gFrames;
+    actor->pos.vz += (v.vz << 8) * gFrames;
     e->time += gFrames;
     if ((s16)e->time > (s16)e->duration) {
-        scriptStart(o, 3, 0);
-        o->flags &= 0xFFFE;
+        scriptStart(actor, 3, 0);
+        actor->flags &= 0xFFFE;
         taskFree(e);
     } else {
         s32 t = ((s16)e->time << 7) / (s16)e->duration;
-        h = o->clut;
-        o->color.r = t;
-        o->color.g = t;
-        o->color.b = t;
-        actorUpdateMotion(o);
-        actorBoneMatrices(o);
-        actorWorldMatrices(o);
-        o->flags &= 0xFFFE;
-        actorSetFlags(o, ACTOR_TRANSLUCENT);
-        o->clut = h;
+        h = actor->clut;
+        actor->color.r = t;
+        actor->color.g = t;
+        actor->color.b = t;
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actor->flags &= 0xFFFE;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        actor->clut = h;
         {
-            u16 g = o->tpage;
-            actorSetTexture(o, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
+            u16 g = actor->tpage;
+            actorSetTexture(actor, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        actorDraw(o, gOt);
+        actorDraw(actor, gOt);
         k = 0x3D40;
         if (!((e->target->flags >> 10) & 1)) {
             k = 0x3CC0;
         }
-        o->whiteClut = k;
-        o->clut = k;
-        actorSetFlags(o, ACTOR_TRANSLUCENT);
+        actor->whiteClut = k;
+        actor->clut = k;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
         {
-            u16 g = o->tpage;
-            actorSetTexture(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
+            u16 g = actor->tpage;
+            actorSetTexture(actor, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        actorDraw(o, gOt);
+        actorDraw(actor, gOt);
         {
-            u16 g = o->tpage;
-            actorSetTexture(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
+            u16 g = actor->tpage;
+            actorSetTexture(actor, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        actorClearFlags(o, ACTOR_TRANSLUCENT);
-        o->clut = h;
-        o->flags |= 1;
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
+        actor->clut = h;
+        actor->flags |= 1;
     }
 }
 
+/* Start: add the commands and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: put the targets back in their places. */
 void programEnd(void) {
     M6200 b, a;
     SVECTOR v, w;
-    BattleChar *p;
-    Actor *q;
+    BattleChar *target;
+    Actor *actor;
     s32 i;
     toolsRemoveCommands(gEffectCommands);
     charPlace((MATRIX *)&a, 3, 0);
@@ -164,11 +167,11 @@ void programEnd(void) {
     w.vy = b.m[6];
     w.vz = b.m[7];
     i = 0;
-    while ((p = lookupTarget(i++)) != 0) {
-        q = p->actor;
-        q->rot.vy = 0xC00;
-        q->pos.vx = p->pos.vx << 12;
-        q->pos.vy = p->pos.vy << 12;
-        q->pos.vz = p->pos.vz << 12;
+    while ((target = lookupTarget(i++)) != 0) {
+        actor = target->actor;
+        actor->rot.vy = 0xC00;
+        actor->pos.vx = target->pos.vx << 12;
+        actor->pos.vy = target->pos.vy << 12;
+        actor->pos.vz = target->pos.vz << 12;
     }
 }

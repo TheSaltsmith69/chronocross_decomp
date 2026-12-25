@@ -86,20 +86,21 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 
 void particleMixTask(s16 *a0);
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void particleCopyColor(Particle *arg0);
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
+void particleCopyColor(Particle *particle);
+void groundPaintByName(s32 name, s32 x, s32 z);
 void programStart(void);
 void returnTask(Wk *wk);
 void whirlTask(Wk *o);
 void programFrame(void);
 void programEnd(void);
 
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     s32 unused[8];
@@ -273,6 +274,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Task: turn the shape of the floor slowly into the one with the hole. */
 void particleMixTask(s16 *a0) {
     s32 s;
     if (a0[1] != 0) {
@@ -293,33 +295,33 @@ void particleMixTask(s16 *a0) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *model, u8 *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    gPaintDepth = obj->h;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    gPaintDepth = model->h;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ground + 8));
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ground + 8));
             break;
         }
     }
@@ -555,36 +557,38 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-void particleCopyColor(Particle *arg0) {
-    if (!(particleIsLastFrame(arg0) & 0xFF)) {
-        particleTask(arg0);
-        *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
-        *(u16 *)((u8 *)arg0 + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
-        *(u16 *)((u8 *)arg0 + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
-        *(s32 *)((u8 *)arg0 + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
+/* Task of a particle that always has the color of the particle "ring", until its last frame. */
+void particleCopyColor(Particle *particle) {
+    if (!(particleIsLastFrame(particle) & 0xFF)) {
+        particleTask(particle);
+        *(u16 *)((u8 *)particle + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
+        *(u16 *)((u8 *)particle + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
+        *(u16 *)((u8 *)particle + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
+        *(s32 *)((u8 *)particle + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
         return;
     }
-    particleTask(arg0);
+    particleTask(particle);
 }
 
-/* Give the model called arg0 the look of the battle ground. */
-void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
-    Resource *temp_s0;
-    Obj *temp_s0_2;
-    Resource *temp_v0;
+/* Give the model called name the look of the battle ground. */
+void groundPaintByName(s32 name, s32 x, s32 z) {
+    Resource *ground;
+    Obj *model;
+    Resource *res;
 
-    temp_s0 = resourceFind(0x13, 0);
-    temp_v0 = resourceFind(0xE, arg0);
-    if (temp_v0 != 0) {
-        temp_s0_2 = resourceData(temp_v0);
-        groundPaintModel(temp_s0_2, resourceData(temp_s0), 2, arg1, arg2);
+    ground = resourceFind(0x13, 0);
+    res = resourceFind(0xE, name);
+    if (res != 0) {
+        model = resourceData(res);
+        groundPaintModel(model, resourceData(ground), 2, x, z);
     }
 }
 
+/* Start: make the floor with the hole ("ana2") round, find the ground and the particles "yuka" and "ring". No pause. */
 void programStart(void) {
     s32 unused[8];
     s32 i, e, r;
-    Model *m;
+    Model *model;
 
     gPauseAllowed = 0;
     toolsAddCommands(gEffectCommands);
@@ -593,10 +597,10 @@ void programStart(void) {
     gHoleModel = resourceData(resourceFind(0xE, 0x72616E61));
     e = (s32)resourceFind(0xE, 0x32616E61);
     gHoleResource2 = e;
-    m = resourceData((Resource *)e);
-    gHoleModel2 = m;
-    for (i = 0; i != m->nverts; i++) {
-        SVECTOR *v = &m->verts[i];
+    model = resourceData((Resource *)e);
+    gHoleModel2 = model;
+    for (i = 0; i != model->nverts; i++) {
+        SVECTOR *v = &model->verts[i];
         r = ratan2(v->vz, v->vx);
         if (SquareRoot0(v->vz * v->vz + v->vx * v->vx) < 0x1000) {
             s32 t, u;
@@ -626,13 +630,13 @@ void returnTask(Wk *wk) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
-    Actor *obj;
-    BattleChar *lk;
+    Actor *actor;
+    BattleChar *who;
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        lk = wk->o;
-        obj = lk->actor;
+        who = wk->o;
+        actor = who->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
         a.vx = m0.t[0];
@@ -641,7 +645,7 @@ void returnTask(Wk *wk) {
         b.vx = m1.t[0];
         b.vy = m1.t[1];
         b.vz = m1.t[2];
-        rot.vy = -ratan2(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
+        rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (wk->dur != 0) {
@@ -650,11 +654,11 @@ void returnTask(Wk *wk) {
         cur.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
         cur.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
         cur.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
-        cur.vx = obj->pos.vx >> 12;
-        cur.vy = obj->pos.vy >> 12;
-        cur.vz = obj->pos.vz >> 12;
+        cur.vx = actor->pos.vx >> 12;
+        cur.vy = actor->pos.vy >> 12;
+        cur.vz = actor->pos.vz >> 12;
         q = &cur;
-        r = &lk->pos;
+        r = &who->pos;
         pos.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
         pos.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
         pos.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
@@ -662,14 +666,14 @@ void returnTask(Wk *wk) {
         wk->t += gFrames;
         if (wk->t > wk->dur) {
             cur = rot;
-            pos = lk->pos;
+            pos = who->pos;
             taskFree(wk);
         }
-        obj->pos.vx = pos.vx << 12;
-        obj->pos.vy = pos.vy << 12;
-        obj->pos.vz = pos.vz << 12;
-        obj->rot.vy = cur.vy;
-        obj->rot.vx = obj->rot.vz = 0;
+        actor->pos.vx = pos.vx << 12;
+        actor->pos.vy = pos.vy << 12;
+        actor->pos.vz = pos.vz << 12;
+        actor->rot.vy = cur.vy;
+        actor->rot.vx = actor->rot.vz = 0;
     }
 }
 
@@ -677,13 +681,13 @@ void returnTask(Wk *wk) {
  * each elapsed tick, then place it on the circle around (cx, cz).
  * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
 void whirlTask(Wk *o) {
-    Actor *m;
+    Actor *actor;
     s32 r;
     s32 i;
     s16 n;
 
     if (gFrames != 0) {
-        m = o->o->actor;
+        actor = o->o->actor;
         if (o->dur != 0) {
             r = o->radius - o->radius * o->t / o->dur;
         }
@@ -696,21 +700,31 @@ void whirlTask(Wk *o) {
         for (i = 0; i != n; i++) {
             o->ang += o->vel >> 4;
             o->vel += o->acc;
-            m->pos.vy -= o->riseSpeed << 6;
+            actor->pos.vy -= o->riseSpeed << 6;
             o->riseSpeed += o->riseAccel;
-            m->rot.vx += o->rot.vx;
-            m->rot.vy += o->rot.vy;
-            m->rot.vz += o->rot.vz;
+            actor->rot.vx += o->rot.vx;
+            actor->rot.vy += o->rot.vy;
+            actor->rot.vz += o->rot.vz;
         }
-        m->pos.vx = r * rcos(o->ang);
-        m->pos.vx += o->cx << 12;
-        m->pos.vz = r * rsin(o->ang);
-        m->pos.vz += o->cz << 12;
+        actor->pos.vx = r * rcos(o->ang);
+        actor->pos.vx += o->cx << 12;
+        actor->pos.vz = r * rsin(o->ang);
+        actor->pos.vz += o->cz << 12;
     }
 }
 
-void programFrame(void) { SVECTOR v; if (gGround != NULL) { v = gHoleRect; SetRotMatrix(gCameraMatrix); SetTransMatrix(gCameraMatrix); groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&v); } }
+/* Every frame: draw the ground with a hole. */
+void programFrame(void) {
+    SVECTOR v;
+    if (gGround != NULL) {
+        v = gHoleRect;
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
+        groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&v);
+    }
+}
 
+/* End: the ground is drawn as usual again; pausing is allowed again. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     if (gGround != NULL) {

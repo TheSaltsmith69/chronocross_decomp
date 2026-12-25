@@ -71,7 +71,7 @@ void modelSetFlags(Model *, s32);
 void commandNextStep(void);
 void groundPiecesMake(void);
 
-void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Mesh_cent *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -85,12 +85,12 @@ void programEnd(void);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_NEXT_STEP runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_NEXT_STEP return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case EFC_NEXT_STEP:
-        ((void (*)())commandNextStep)((s32)arg1);
+        ((void (*)())commandNextStep)((s32)msg);
         break;
     case 0:
         programStart();
@@ -100,10 +100,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -117,33 +117,33 @@ INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gNameNextStep);
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->cells. */
-void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Mesh_cent *model, Ground *ground, s32 mode, s32 x, s32 z) {
     Cmd *c;
-    SVECTOR *work;
-    s32 n;
+    SVECTOR *verts;
+    s32 count;
     u8 unused[8];
 
-    c = obj->list;
-    gPaintX = arg3;
-    gPaintMode = arg2;
-    *(u16 *)&gPaintDepth = obj->depth;
-    gPaintZ = arg4;
-    work = obj->work;
-    n = *(s32 *)c;
+    c = model->list;
+    gPaintX = x;
+    gPaintMode = mode;
+    *(u16 *)&gPaintDepth = model->depth;
+    gPaintZ = z;
+    verts = model->work;
+    count = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
+            groundPaintFT3(verts, c->arg, (Tri *)c->data, (Cell *)ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
+            groundPaintFT4(verts, c->arg, (Quad *)c->data, (u8 *)ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT3(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
+            groundPaintGT4(verts, c->arg, (u8 *)c->data, (u8 *)ground->cells);
             break;
         }
     }
@@ -425,10 +425,12 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
+/* Command NEXT_STEP: the next step of the pieces of the ground: shake, rise, sink, fly to the target, fall on it,
+ * break. Sets the speeds for it. */
 void commandNextStep(void) {
     s32 a;
     MATRIX *m;
-    BattleChar *q;
+    BattleChar *target;
     s32 i, t, r;
 
     t = gStep;
@@ -444,10 +446,10 @@ void commandNextStep(void) {
         gHandSpeed.vy = 0xA000;
         break;
     case 3:
-        q = lookupTarget(0);
-        gWho = q;
-        if (q != 0) {
-            actorGetPoint(q->actor, 0, &a, &m);
+        target = lookupTarget(0);
+        gWho = target;
+        if (target != 0) {
+            actorGetPoint(target->actor, 0, &a, &m);
             gHandGoal.vx = m->t[0] - 0x200;
             gHandGoal.vy = m->t[1] - 0x400;
             gHandGoal.vz = m->t[2] + 0x200;
@@ -492,90 +494,83 @@ void commandNextStep(void) {
 
 const s32 jtbl_801C8588_pad = 0;
 
-void groundPiecesMake(void)
-{
-  Resource *p = 0;
-  Actor *m;
-  BattleChar *q;
-  s32 o;
-  s32 i;
-  q = lookupCaster(0);
-  gWho = q;
-  if (q)
-  {
-    s32 a;
-    s32 x;
-    s32 z;
-    s32 k;
-    s32 t;
-    s32 u;
-    m = q->actor;
-    a = m->rot.vy;
-    k = rsin(a);
-    t = k;
-    u = rcos(a);
-    k = -0x320;
-    x = ((u + t) * k) >> 12;
-    z = ((rcos(a) - rsin(a)) * k) >> 12;
-    gEffectPos.vx = x + (m->pos.vx >> 12);
-    gEffectPos.vy = m->pos.vy >> 12;
-    gEffectPos.vz = z + (m->pos.vz >> 12);
-    gEffectPos.vx = (gEffectPos.vx >> 10) << 10;
-    gEffectPos.vz = (gEffectPos.vz >> 10) << 10;
-    gEffectPos.vx = 0;
-    gEffectPos.vy = 0;
-    gEffectPos.vx = 0x400;
-    gHolePlace = gEffectPos;
-  }
-  while ((p = resourceFindNext(p, 0x13, 0)) != 0)
-  {
-    gGround = resourceData(p);
-    gGround->flags = 1;
-    gGround->depth = 0x64;
-  }
-
-  for (i = 0; i < 4; i++)
-  {
-    while ((p = resourceFindNext(p, 0xE, ((i + 0x31) << 8) + 0x757A0038)) != 0)
-    {
-      gPieces[i] = resourceData(p);
-      groundPaintModel(gPieces[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
-      meshCenter(gPieces[i], &gPieceCenters[i]);
+/* Find the pieces of the ground that break out and give them the look of the battle ground. */
+void groundPiecesMake(void) {
+    Resource *res = 0;
+    Actor *actor;
+    BattleChar *caster;
+    s32 o;
+    s32 i;
+    caster = lookupCaster(0);
+    gWho = caster;
+    if (caster) {
+        s32 a;
+        s32 x;
+        s32 z;
+        s32 k;
+        s32 t;
+        s32 u;
+        actor = caster->actor;
+        a = actor->rot.vy;
+        k = rsin(a);
+        t = k;
+        u = rcos(a);
+        k = -0x320;
+        x = ((u + t) * k) >> 12;
+        z = ((rcos(a) - rsin(a)) * k) >> 12;
+        gEffectPos.vx = x + (actor->pos.vx >> 12);
+        gEffectPos.vy = actor->pos.vy >> 12;
+        gEffectPos.vz = z + (actor->pos.vz >> 12);
+        gEffectPos.vx = (gEffectPos.vx >> 10) << 10;
+        gEffectPos.vz = (gEffectPos.vz >> 10) << 10;
+        gEffectPos.vx = 0;
+        gEffectPos.vy = 0;
+        gEffectPos.vx = 0x400;
+        gHolePlace = gEffectPos;
+    }
+    while ((res = resourceFindNext(res, 0x13, 0)) != 0) {
+        gGround = resourceData(res);
+        gGround->flags = 1;
+        gGround->depth = 0x64;
     }
 
-  }
+    for (i = 0; i < 4; i++) {
+        while ((res = resourceFindNext(res, 0xE, ((i + 0x31) << 8) + 0x757A0038)) != 0) {
+            gPieces[i] = resourceData(res);
+            groundPaintModel(gPieces[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
+            meshCenter(gPieces[i], &gPieceCenters[i]);
+        }
 
-  while ((p = resourceFindNext(p, 0xE, 0x757A3538)) != 0)
-  {
-    gRim = resourceData(p);
-    groundPaintModel(gRim, gGround, 2, gEffectPos.vx, gEffectPos.vz);
-  }
+    }
 
-  while ((p = resourceFindNext(p, 0xE, 0x33686168)) != 0)
-  {
-    gHoleModel = resourceData(p);
-    groundPaintModel(gHoleModel, gGround, 1, gEffectPos.vx, gEffectPos.vz);
-  }
+    while ((res = resourceFindNext(res, 0xE, 0x757A3538)) != 0) {
+        gRim = resourceData(res);
+        groundPaintModel(gRim, gGround, 2, gEffectPos.vx, gEffectPos.vz);
+    }
 
-  p = resourceFind(0xA, 0x30303531);
-  if (p)
-  {
-    genSetPos(p, &gEffectPos);
-  }
-  p = resourceFind(0xA, 0x30303631);
-  if (p)
-  {
-    genSetPos(p, &gEffectPos);
-  }
-  gHandCenter.vx = -0x200;
-  gHandCenter.vy = 0x400;
-  gHandCenter.vz = 0x200;
-  gHoleRect.vx = gEffectPos.vx - 0x400;
-  gHoleRect.vz = gEffectPos.vx;
-  gHoleRect.vy = gEffectPos.vz + 0x400;
-  gHoleRect.pad = gEffectPos.vz;
+    while ((res = resourceFindNext(res, 0xE, 0x33686168)) != 0) {
+        gHoleModel = resourceData(res);
+        groundPaintModel(gHoleModel, gGround, 1, gEffectPos.vx, gEffectPos.vz);
+    }
+
+    res = resourceFind(0xA, 0x30303531);
+    if (res) {
+        genSetPos(res, &gEffectPos);
+    }
+    res = resourceFind(0xA, 0x30303631);
+    if (res) {
+        genSetPos(res, &gEffectPos);
+    }
+    gHandCenter.vx = -0x200;
+    gHandCenter.vy = 0x400;
+    gHandCenter.vz = 0x200;
+    gHoleRect.vx = gEffectPos.vx - 0x400;
+    gHoleRect.vz = gEffectPos.vx;
+    gHoleRect.vy = gEffectPos.vz + 0x400;
+    gHoleRect.pad = gEffectPos.vz;
 }
 
+/* Start: get the pieces of the ground ready, add the commands and start the script. */
 void programStart(void) {
     gStepTime = 0;
     gStep = 0;
@@ -588,10 +583,11 @@ void programStart(void) {
     effectScriptStart();
 }
 
-#define ROT0_h797C { a.vx = 0; a.vy = 0; a.vz = 0; }
+#define NO_TURN { a.vx = 0; a.vy = 0; a.vz = 0; }
 
-#define POS_h797C(v) { p.vx = (v).vx; p.vy = (v).vy; p.vz = (v).vz; }
+#define SET_PLACE(v) { p.vx = (v).vx; p.vy = (v).vy; p.vz = (v).vz; }
 
+/* Every frame: move and draw the pieces of the ground as the step says, and the ground with a hole. */
 void programFrame(void) {
     SVECTOR a;
     VECTOR p;
@@ -607,14 +603,14 @@ void programFrame(void) {
     switch (gStep) {
     case 0:
         for (i = 0; i < 4; i++) {
-            ROT0_h797C
-            POS_h797C(gEffectPos)
+            NO_TURN
+            SET_PLACE(gEffectPos)
             modelRotateAbout(&p, &a, &p);
             ((Model *)gPieces[i])->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gEffectPos)
+        NO_TURN
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x64;
         break;
@@ -622,14 +618,14 @@ void programFrame(void) {
         a.vx = rand() % 40;
         a.vy = rand() % 40;
         a.vz = rand() % 40;
-        POS_h797C(gEffectPos)
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Model *)gPieces[i])->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gEffectPos)
+        NO_TURN
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x64;
         break;
@@ -638,15 +634,15 @@ void programFrame(void) {
             gHandSpeed.vy += gHandBrake * gFrames;
         }
         gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
-        ROT0_h797C
-        POS_h797C(gEffectPos)
+        NO_TURN
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Model *)gPieces[i])->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gHolePlace)
+        NO_TURN
+        SET_PLACE(gHolePlace)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
@@ -657,15 +653,15 @@ void programFrame(void) {
             gHandSpeed.vy = -gHandSpeed.vy;
         }
         gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
-        ROT0_h797C
-        POS_h797C(gEffectPos)
+        NO_TURN
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Model *)gPieces[i])->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gHolePlace)
+        NO_TURN
+        SET_PLACE(gHolePlace)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
@@ -685,8 +681,8 @@ void programFrame(void) {
             ((Model *)gPieces[i])->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gHolePlace)
+        NO_TURN
+        SET_PLACE(gHolePlace)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
@@ -700,14 +696,14 @@ void programFrame(void) {
         a.vx = gHandTurnSpeed.vx * gStepTime;
         a.vy = gHandTurnSpeed.vy * gStepTime;
         a.vz = gHandTurnSpeed.vz * gStepTime;
-        POS_h797C(gEffectPos)
+        SET_PLACE(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
             ((Model *)gPieces[i])->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gHolePlace)
+        NO_TURN
+        SET_PLACE(gHolePlace)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
@@ -730,13 +726,13 @@ void programFrame(void) {
             a.vx = gPieceTurnSpeeds[i].vx * gStepTime;
             a.vy = gPieceTurnSpeeds[i].vy * gStepTime;
             a.vz = gPieceTurnSpeeds[i].vz * gStepTime;
-            POS_h797C(gPiecePlaces[i])
+            SET_PLACE(gPiecePlaces[i])
             modelRotateAbout(&gPieceCenters[i], &a, &p);
             ((Model *)gPieces[i])->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
-        ROT0_h797C
-        POS_h797C(gHolePlace)
+        NO_TURN
+        SET_PLACE(gHolePlace)
         modelRotateAbout(&p, &a, &p);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
@@ -810,6 +806,7 @@ INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieceCenters);
 
 INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandCenter);
 
+/* End: the battle ground is drawn as usual again. */
 void programEnd(void) {
     gGround->flags = 0;
 }

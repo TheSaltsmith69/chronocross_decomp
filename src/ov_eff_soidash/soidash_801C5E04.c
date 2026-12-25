@@ -49,8 +49,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
+/* Start: add the commands, get memory for the trails, start the script and let all casters play the script "main", if
+ * there is one. */
 void programStart(void) {
-    BattleChar *c;
+    BattleChar *caster;
     s32 i;
 
     toolsAddCommands(gEffectCommands);
@@ -59,17 +61,19 @@ void programStart(void) {
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = lookupCaster(i)) != 0) {
-            c->motion = 0x80;
-            scriptStart(c->actor, 0x80, c->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

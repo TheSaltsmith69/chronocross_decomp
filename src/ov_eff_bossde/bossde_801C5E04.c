@@ -32,32 +32,32 @@ extern s32 gMostVerts;
 extern s32 gDissolveGen; /* particles for where the character dissolves */
 extern u8 gEffectCommands[];
 
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
-void dissolveTask(Fade *arg0);
+void dissolveTask(Fade *fade);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void dissolveDraw(Actor *o, s32 near, s32 range);
+void dissolveDraw(Actor *actor, s32 near, s32 range);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *h;
     Fade *t;
 
     switch (mode) {
     case EFC_NEGAPOSI:
-        screenNegative(mode, arg1);
+        screenNegative(mode, msg);
         break;
     case EFC_TARGET_DISAPPER:
         h = lookupTarget(0);
         t = taskAllocMust(0xC, dissolveTask);
         t->t = 0;
-        t->end = arg1->u[2];
+        t->end = msg->u[2];
         t->model = (void **)h;
-        t->scale = arg1->u[4];
-        t->base = arg1->u[5];
+        t->scale = msg->u[4];
+        t->base = msg->u[5];
         break;
     case 0:
         programStart();
@@ -67,25 +67,25 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -148,12 +148,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -167,38 +167,42 @@ void screenNegativeTask(s16 *a0) {
 }
 
 /* Advances the timer; until it runs out, redraws the model with a value interpolated from base. */
-void dissolveTask(Fade *arg0) {
+void dissolveTask(Fade *fade) {
     void *model;
     s32 v;
 
-    model = *arg0->model;
-    arg0->t += gFrames;
-    if (arg0->end < arg0->t) {
-        taskFree(arg0);
+    model = *fade->model;
+    fade->t += gFrames;
+    if (fade->end < fade->t) {
+        taskFree(fade);
         return;
     }
-    v = arg0->scale * arg0->t / arg0->end;
+    v = fade->scale * fade->t / fade->end;
     actorUpdateMotion(model);
     actorBoneMatrices(model);
     actorWorldMatrices(model);
-    dissolveDraw(model, v + arg0->base, arg0->base);
+    dissolveDraw(model, v + fade->base, fade->base);
 }
 
+/* Start: add the commands, start the script, look up the particles "kie0" for the dissolving and give the target the
+ * signal 8. */
 void programStart(void) {
-    Resource *temp_v0;
+    Resource *res;
 
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    temp_v0 = resourceFind(0xA, 0x3065696B);
-    if (temp_v0 != 0) {
-        gDissolveGen = (s32)resourceData(temp_v0);
+    res = resourceFind(0xA, 0x3065696B);
+    if (res != 0) {
+        gDissolveGen = (s32)resourceData(res);
     }
     lookupTarget(0)->actor->signal = 8;
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
@@ -222,7 +226,7 @@ void programEnd(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void dissolveDraw(Actor *o, s32 near, s32 range) {
+void dissolveDraw(Actor *actor, s32 near, s32 range) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;
@@ -246,30 +250,30 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
     T5 *q5;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
-    o->flags |= 1;
-    actorTransformVerts((Actor *)o, &gVertBuffer);
-    d.vx = o->pos.vx >> 12;
-    d.vy = o->pos.vy >> 12;
-    d.vz = o->pos.vz >> 12;
-    RotMatrix((SVECTOR *)&o->rot, &m);
+    actor->flags |= 1;
+    actorTransformVerts((Actor *)actor, &gVertBuffer);
+    d.vx = actor->pos.vx >> 12;
+    d.vy = actor->pos.vy >> 12;
+    d.vz = actor->pos.vz >> 12;
+    RotMatrix((SVECTOR *)&actor->rot, &m);
     TransMatrix(&m, &d);
     CompMatrix(gCameraMatrix, &m, &m);
     c.vx = d.vx;
     c.vy = d.vy;
     c.vz = d.vz;
-    c.vy += o->top / 2;
+    c.vy += actor->top / 2;
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
-    num = *o->model->meshes;
-    tp = o->tpage;
-    cl = o->clut;
+    num = *actor->model->meshes;
+    tp = actor->tpage;
+    cl = actor->clut;
     i = 0;
     if (num > 0) {
         do { /* FAKE: only steers register allocation */
-            actorMeshPrims((Actor *)o, i, &hdr);
+            actorMeshPrims((Actor *)actor, i, &hdr);
             p = hdr + 1;
             for (j = 0; j < *hdr; j++) {
                 n = *p >> 16;
@@ -396,7 +400,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
                                     gPacket += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->whiteClut;
+                                    pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {
@@ -704,7 +708,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
                                     gPacket += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->whiteClut;
+                                    pk2->clut = actor->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {

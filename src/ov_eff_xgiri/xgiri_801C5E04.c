@@ -14,10 +14,10 @@ typedef struct {
 
 extern u8 gEffectCommands[];
 
-void particleAimAtCaster(Particle *a0);
+void particleAimAtCaster(Particle *particle);
 void programStart(void);
 void programFrame(void);
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
 void programEnd(void);
 
@@ -55,24 +55,26 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 /* Point the particle at a caster and stretch it to reach. Never used. */
-void particleAimAtCaster(Particle *a0) {
+void particleAimAtCaster(Particle *particle) {
     VECTOR v, w;
     S5EFC *q;
     s32 d;
-    if (lookupCaster(a0->number) != 0) {
-        v.vx = (q->v.vx >> 12) - (a0->x >> 16);
-        v.vy = (q->v.vy >> 12) - (a0->y >> 16);
-        v.vz = (q->v.vz >> 12) - (a0->z >> 16);
+    if (lookupCaster(particle->number) != 0) {
+        v.vx = (q->v.vx >> 12) - (particle->x >> 16);
+        v.vy = (q->v.vy >> 12) - (particle->y >> 16);
+        v.vz = (q->v.vz >> 12) - (particle->z >> 16);
         Square0(&v, &w);
         d = SquareRoot0(w.vx + w.vz);
-        a0->rotY = -ratan2(v.vz, v.vx);
-        a0->scaleZ = d;
+        particle->rotY = -ratan2(v.vz, v.vx);
+        particle->scaleZ = d;
     }
-    particleTask(a0);
+    particleTask(particle);
 }
 
+/* Start: add the commands, get memory for the trails, start the script and let all casters play the script "main", if
+ * there is one. */
 void programStart(void) {
-    BattleChar *c;
+    BattleChar *caster;
     s32 i;
 
     toolsAddCommands(gEffectCommands);
@@ -81,27 +83,28 @@ void programStart(void) {
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
-        while ((c = lookupCaster(i)) != 0) {
-            c->motion = 0x80;
-            scriptStart(c->actor, 0x80, c->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -164,12 +167,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -182,6 +185,7 @@ void screenNegativeTask(s16 *a0) {
     }
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

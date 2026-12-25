@@ -8,7 +8,7 @@ enum {
 
 extern u8 gEffectCommands[];
 
-void particleCarryActor(Particle *a0);
+void particleCarryActor(Particle *particle);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -59,22 +59,23 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 /* The particle carries a character with it. */
-void particleCarryActor(Particle *a0) {
+void particleCarryActor(Particle *particle) {
     MATRIX m;
-    Actor *q;
-    u8 *p = particleFindCommand(a0->gen->script, 0x39);
+    Actor *actor;
+    u8 *p = particleFindCommand(particle->gen->script, 0x39);
 
     if (p != 0) {
-        q = charPlace(&m, p[2], p[3]);
-        if (q != 0) {
-            actorClearFlags(q, ACTOR_HIDDEN);
-            q->pos.vx = a0->x >> 4;
-            q->pos.vy = a0->y >> 4;
-            q->pos.vz = a0->z >> 4;
+        actor = charPlace(&m, p[2], p[3]);
+        if (actor != 0) {
+            actorClearFlags(actor, ACTOR_HIDDEN);
+            actor->pos.vx = particle->x >> 4;
+            actor->pos.vy = particle->y >> 4;
+            actor->pos.vz = particle->z >> 4;
         }
     }
 }
 
+/* Start: add the commands, start the script and let the particles "bway" carry an actor. */
 void programStart(void) {
     u32 f;
     u16 *p;
@@ -89,9 +90,11 @@ void programStart(void) {
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }

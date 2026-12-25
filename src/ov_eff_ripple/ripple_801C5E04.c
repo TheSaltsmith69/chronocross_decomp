@@ -37,7 +37,7 @@ extern Model *gRing;             /* ring */
 extern s32 gWaterHeights[2][33][33];     /* water heights */
 extern s32 gRippleRow, gRippleColumn;
 
-void groundPaintModel(Model *obj, Ground *ground, s32 mode, s32 x, s32 z);
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
 void groundPaintVertex(s32 cx, s32 cz, SVECTOR *v, GroundCell *cell, u8 *uv, CVECTOR *c);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
@@ -49,7 +49,7 @@ void commandNextStep(s32 arg);
 void rippleCenterSet(void);
 void programStart(void);
 void commandRipple(void *arg);
-void commandRippleOff(s32 arg);
+void commandRippleOff(s32 unusedArg);
 void programFrame(void);
 void programEnd(void);
 void rippleStep(void);
@@ -59,7 +59,7 @@ void rippleDrawGrid(s32 a, u32 *ot);
 
 /* Effect entry: modes 0/1 and EFC_RIPPLE-EFC_NEXT_STEP run hooks, 2 runs a hook then the default handler, others go to
  * the default handler. The hook modes return `ret` unset (the original returns $s1). */
-s32 programMain(s32 mode, void *arg1) {
+s32 programMain(s32 mode, void *msg) {
     s32 ret;
 
     switch (mode) {
@@ -67,23 +67,23 @@ s32 programMain(s32 mode, void *arg1) {
         programStart();
         break;
     case EFC_NEXT_STEP:
-        commandNextStep((s32)arg1);
+        commandNextStep((s32)msg);
         break;
     case EFC_RIPPLE:
-        commandRipple(arg1);
+        commandRipple(msg);
         break;
     case EFC_RIPPLE_OFF:
-        commandRippleOff((s32)arg1);
+        commandRippleOff((s32)msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -105,21 +105,21 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", gNameRipple);
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C
  * get the ground's texture under them from their handlers. */
-void groundPaintModel(Model *obj, Ground *ground, s32 mode, s32 x, s32 z) {
+void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
     PrimList *c;
     SVECTOR *verts;
-    s32 n;
+    s32 count;
     u8 unused[8];
 
-    c = (PrimList *)obj->prims;
+    c = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
-    gPaintDepth = obj->depth;
+    gPaintDepth = model->depth;
     gPaintZ = z;
-    verts = obj->verts;
-    n = *(s32 *)c;
+    verts = model->verts;
+    count = *(s32 *)c;
     c = (PrimList *)((s32 *)c + 1);
-    for (; n != 0; c++, n--) {
+    for (; count != 0; c++, count--) {
         switch (c->type) {
         case 0x24:
             groundPaintFT3(verts, c->count, c->data, ground->cells);
@@ -410,6 +410,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
+/* Let model pb use the polygons of model pa: only its vertices are its own. */
 void modelCopyPrims(Model *pa, Model *pb) {
     s32 unused[2];
     s32 *a = pa->prims;
@@ -434,6 +435,8 @@ void modelCopyPrims(Model *pa, Model *pb) {
     }
 }
 
+/* Command NEXT_STEP: the next step of the hand: shake, rise, sink, fly to the target, fall on it. Sets the speeds for
+ * it. */
 void commandNextStep(s32 arg) {
     s32 k, r;
     s32 pr;
@@ -459,17 +462,17 @@ void commandNextStep(s32 arg) {
             gHandGoal.vx = m->t[0] - 0x200;
             gHandGoal.vy = m->t[1] - 0x400;
             gHandGoal.vz = m->t[2] + 0x200;
-gHandSpeed.vx = -((gEffectPos.vx - m->t[0] - 0x200) << 12) / 40;
-gHandPull.vx = gHandSpeed.vx;
-gHandSpeed.vz = -((gEffectPos.vz - m->t[2] + 0x200) << 12) / 40;
-gHandPull.vz = gHandSpeed.vz;
-gHandPull.vy = 0x39;
-gHandPull.vx >>= 3;
-gHandTurnSpeed.vx = 0;
-gHandTurnSpeed.vy = 0;
-gHandTurnSpeed.vz = 0x19;
-gHandPull.vz >>= 3;
-gHandSpeed.vy = 0xB00;
+            gHandSpeed.vx = -((gEffectPos.vx - m->t[0] - 0x200) << 12) / 40;
+            gHandPull.vx = gHandSpeed.vx;
+            gHandSpeed.vz = -((gEffectPos.vz - m->t[2] + 0x200) << 12) / 40;
+            gHandPull.vz = gHandSpeed.vz;
+            gHandPull.vy = 0x39;
+            gHandPull.vx >>= 3;
+            gHandTurnSpeed.vx = 0;
+            gHandTurnSpeed.vy = 0;
+            gHandTurnSpeed.vz = 0x19;
+            gHandPull.vz >>= 3;
+            gHandSpeed.vy = 0xB00;
             gEffectPos.vy += (rsin(gHandSpeed.vy) * 1500) >> 12;
         }
         break;
@@ -487,12 +490,13 @@ gHandSpeed.vy = 0xB00;
 
 const s32 jtbl_801C8934_pad = 0;
 
+/* Put the effect and the water in the middle of the ground. */
 void rippleCenterSet(void) {
-    BattleChar *p = lookupCaster(0);
+    BattleChar *caster = lookupCaster(0);
     s32 a;
-    gWho = p;
-    if (p != 0) {
-        a = p->actor->rot.vy;
+    gWho = caster;
+    if (caster != 0) {
+        a = caster->actor->rot.vy;
         rsin(a);
         rcos(a);
         rcos(a);
@@ -506,9 +510,11 @@ void rippleCenterSet(void) {
     gHandCenter.vz = 0;
 }
 
+/* Start: find the ground, the ring and the three shapes of the hand, with the look of the battle ground, and flat
+ * water. */
 void programStart(void) {
     s32 i, j, k;
-    Model *t;
+    Model *model;
     Ground *u;
 
     gFoundResource = resourceFind(0x13, 0);
@@ -533,21 +539,21 @@ void programStart(void) {
         groundPaintModel(gFoundModel, gGround, 2, gEffectPos.vx, gEffectPos.vz);
         gFoundResource = resourceFind(0xE, 0x316E6168); /* "han1" */
         if (gFoundResource != 0) {
-            t = resourceData(gFoundResource);
-            modelCopyPrims(gFoundModel, t);
-            gHandPoses[0] = t;
+            model = resourceData(gFoundResource);
+            modelCopyPrims(gFoundModel, model);
+            gHandPoses[0] = model;
         }
         gFoundResource = resourceFind(0xE, 0x673268); /* "h2g" */
         if (gFoundResource != 0) {
-            t = resourceData(gFoundResource);
-            modelCopyPrims(gFoundModel, t);
-            gHandPoses[1] = t;
+            model = resourceData(gFoundResource);
+            modelCopyPrims(gFoundModel, model);
+            gHandPoses[1] = model;
         }
         gFoundResource = resourceFind(0xE, 0x303067); /* "g00" */
         if (gFoundResource != 0) {
-            t = resourceData(gFoundResource);
-            modelCopyPrims(gFoundModel, t);
-            gHandPoses[2] = t;
+            model = resourceData(gFoundResource);
+            modelCopyPrims(gFoundModel, model);
+            gHandPoses[2] = model;
         }
     }
     gStepTime = 0;
@@ -571,6 +577,8 @@ void programStart(void) {
 }
 
 typedef struct { u8 pad0[8]; s16 size, height; } RippleArg;
+
+/* Command RIPPLE: raise a square of the water to begin a wave. */
 void commandRipple(void *arg) {
     s32 i, j, x, y;
     RippleArg *a = arg;
@@ -591,44 +599,41 @@ void commandRipple(void *arg) {
     gWaterOn = 1;
 }
 
-void commandRippleOff(s32 arg)
-{
-  s32 var_a0;
-  s32 var_a1;
-  s32 var_a2;
-  s32 var_a3;
-  s32 var_t0;
-  s32 var_v1;
-  s32 *temp;
-  var_t0 = 0;
-  do
-  {
-    var_a2 = 0;
-    var_a1 = 0;
-    loop_2:
-    var_a0 = 0;
-    var_v1 = var_a1;
-    loop_3:
-    temp = (void *)((var_v1 + (var_t0 * 0x1104))); temp = (void *)((char *)temp + (s32)(gWaterHeights));
-    *temp = 0;
-    var_a0 += 1;
-    var_v1 += 4;
-    if (var_a0 < 0x21)
-    {
-      goto loop_3;
-    }
-    var_a2 += 1;
-    var_a1 += 0x84;
-    if (var_a2 < 0x21)
-    {
-      goto loop_2;
-    }
-    var_t0 += 1;
-  }
-  while (var_t0 < 2);
-  gWaterOn = 0;
+/* Command RIPPLE_OFF: smooth the water and stop drawing it. */
+void commandRippleOff(s32 unusedArg) {
+    s32 x;
+    s32 rowOffset;
+    s32 y;
+    s32 unused;
+    s32 grid;
+    s32 offset;
+    s32 *cell;
+    grid = 0;
+    do {
+        y = 0;
+        rowOffset = 0;
+    nextRow:
+        x = 0;
+        offset = rowOffset;
+    nextCell:
+        cell = (void *)((offset + (grid * 0x1104))); cell = (void *)((char *)cell + (s32)(gWaterHeights));
+        *cell = 0;
+        x += 1;
+        offset += 4;
+        if (x < 0x21) {
+            goto nextCell;
+        }
+        y += 1;
+        rowOffset += 0x84;
+        if (y < 0x21) {
+            goto nextRow;
+        }
+        grid += 1;
+    } while (grid < 2);
+    gWaterOn = 0;
 }
 
+/* Every frame: move and draw the hand as the step says, the ring, the ground with a hole and the water. */
 void programFrame(void) {
     SVECTOR rot;
     VECTOR v;
@@ -850,6 +855,7 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", gWaterPlace);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", gHandCenter);
 
+/* End: the battle ground is drawn as usual again. */
 void programEnd(void) {
     gGround->flags = 0;
 }
@@ -878,14 +884,14 @@ void rippleStep(void) {
         if (gFrames != 0) {
             for (y = 1; y < 32; y++) {
                 for (x = 1; x < 32; x++) {
-v = gWaterHeights[gGridNew][y - 1][x];
-v += gWaterHeights[gGridNew][y + 1][x];
-v += gWaterHeights[gGridNew][y][x - 1];
-v += gWaterHeights[gGridNew][y][x + 1];
-v >>= 1;
-v -= gWaterHeights[gGridOld][y][x];
-v -= v >> 3;
-gWaterHeights[gGridOld][y][x] = v;
+                    v = gWaterHeights[gGridNew][y - 1][x];
+                    v += gWaterHeights[gGridNew][y + 1][x];
+                    v += gWaterHeights[gGridNew][y][x - 1];
+                    v += gWaterHeights[gGridNew][y][x + 1];
+                    v >>= 1;
+                    v -= gWaterHeights[gGridOld][y][x];
+                    v -= v >> 3;
+                    gWaterHeights[gGridOld][y][x] = v;
                 }
             }
             if (gGridNew == 0) {
@@ -901,16 +907,17 @@ gWaterHeights[gGridOld][y][x] = v;
     }
 }
 
+/* Copy the picture of the last frame aside; the water shows it. */
 void pictureKeep(u32 *ot) {
-    RECT r;
+    RECT rect;
     DISPENV env;
     DR_MOVE *p;
     DR_STP *q;
     GetDispEnv(&env);
     p = (DR_MOVE *)gPacket;
-    r = env.disp;
+    rect = env.disp;
     gPacket = (u8 *)(p + 1);
-    SetDrawMove(p, &r, 0x1C0, 0x100);
+    SetDrawMove(p, &rect, 0x1C0, 0x100);
     AddPrim(ot, p);
     q = (DR_STP *)gPacket;
     gPacket = (u8 *)(q + 1);

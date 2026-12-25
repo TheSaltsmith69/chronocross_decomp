@@ -16,10 +16,10 @@ typedef struct {
 
 extern u8 gEffectCommands[];
 
-void colorFadeTask(F2CD70 *arg0);
+void colorFadeTask(F2CD70 *fade);
 void programStart(void);
 void programFrame(void);
-void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *a0);
 void programEnd(void);
 
@@ -66,31 +66,34 @@ s32 programMain(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void colorFadeTask(F2CD70 *arg0) {
+/* Task: fade the color of an actor to another one. */
+void colorFadeTask(F2CD70 *fade) {
     CVECTOR c;
-    Actor *o;
+    Actor *actor;
     if (gFrames != 0) {
-        o = arg0->target->actor;
-        if ((s16)arg0->duration != 0) {
-            c.r = arg0->from.r + (arg0->to.r - arg0->from.r) * (s16)arg0->time / (s16)arg0->duration;
-            c.g = arg0->from.g + (arg0->to.g - arg0->from.g) * (s16)arg0->time / (s16)arg0->duration;
-            c.b = arg0->from.b + (arg0->to.b - arg0->from.b) * (s16)arg0->time / (s16)arg0->duration;
+        actor = fade->target->actor;
+        if ((s16)fade->duration != 0) {
+            c.r = fade->from.r + (fade->to.r - fade->from.r) * (s16)fade->time / (s16)fade->duration;
+            c.g = fade->from.g + (fade->to.g - fade->from.g) * (s16)fade->time / (s16)fade->duration;
+            c.b = fade->from.b + (fade->to.b - fade->from.b) * (s16)fade->time / (s16)fade->duration;
         }
-        arg0->time += gFrames;
-        if ((s16)arg0->duration < (s16)arg0->time) {
-            c = arg0->to;
-            taskFree(arg0);
+        fade->time += gFrames;
+        if ((s16)fade->duration < (s16)fade->time) {
+            c = fade->to;
+            taskFree(fade);
         }
-        o->color.r = c.r;
-        o->color.g = c.g;
-        o->color.b = c.b;
+        actor->color.r = c.r;
+        actor->color.g = c.g;
+        actor->color.b = c.b;
     }
 }
 
+/* Start: get memory for the trails; "act0" or "act1", by a flag of the caster, stands for the caster; start the
+ * scripts. */
 void programStart(void) {
-    Resource *e;
-    Actor *k;
-    BattleChar *ac;
+    Resource *res;
+    Actor *actor;
+    BattleChar *caster;
     s32 i;
 
     toolsAddCommands(gEffectCommands);
@@ -99,31 +102,31 @@ void programStart(void) {
     trailsClear();
     resourceFind(0x1A, 0x627573);
     if (!((lookupCaster(0)->flags >> 13) & 1)) {
-        e = resourceFind(0x14, 0x30746361);
-        if (e != 0) {
-            k = resourceData(e);
-            actorSetTexture(k, 1, 0, 0x1C0, 0x100);
-            actorSetClut(k, 0x100, 0xE2);
-            scriptStart(k, 0, 0);
-            gActorMadeLast = k;
-            otherCasterSet(k, 0);
+        res = resourceFind(0x14, 0x30746361);
+        if (res != 0) {
+            actor = resourceData(res);
+            actorSetTexture(actor, 1, 0, 0x1C0, 0x100);
+            actorSetClut(actor, 0x100, 0xE2);
+            scriptStart(actor, 0, 0);
+            gActorMadeLast = actor;
+            otherCasterSet(actor, 0);
         }
     } else {
-        e = resourceFind(0x14, 0x31746361);
-        if (e != 0) {
-            k = resourceData(e);
-            actorSetTexture(k, 1, 0, 0x200, 0x100);
-            actorSetClut(k, 0x100, 0xE3);
-            scriptStart(k, 0, 0);
-            gActorMadeLast = k;
-            otherCasterSet(k, 0);
+        res = resourceFind(0x14, 0x31746361);
+        if (res != 0) {
+            actor = resourceData(res);
+            actorSetTexture(actor, 1, 0, 0x200, 0x100);
+            actorSetClut(actor, 0x100, 0xE3);
+            scriptStart(actor, 0, 0);
+            gActorMadeLast = actor;
+            otherCasterSet(actor, 0);
         }
     }
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((ac = lookupCaster(i)) != 0) {
-            ac->motion = 0x80;
-            scriptStart(ac->actor, 0x80, ac->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
@@ -139,16 +142,16 @@ void programFrame(void) {
     }
 }
 
-void screenNegative(s32 arg0, EffectMsg *arg1)
-{
-  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
+/* Command NEGAPOSI: show the screen in negative for some frames. */
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(u16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
 /* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -211,12 +214,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += 0x18;
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -229,6 +232,7 @@ void screenNegativeTask(s16 *a0) {
     }
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

@@ -19,20 +19,20 @@ extern s32 gSinkSpeed;
 extern s32 gCommandFrames; /* and how many it takes */
 extern s32 gCommandTime; /* its frames so far */
 
-void commandSetPos(EffectMsg *a);
-void commandGoHell(EffectMsg *a0);
+void commandSetPos(EffectMsg *msg);
+void commandGoHell(EffectMsg *msg);
 void commandDead();
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void skinMoveVertex(SVECTOR *a, SVECTOR *b);
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
-void actorDrawSkinned(Actor *arg0, u32 *arg1);
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
+void actorDrawSkinned(Actor *actor, u32 *ot);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_SET_POS/EFC_GO_HELL/EFC_DEAD run the effects,
  * others go to the default handler. Modes 0, EFC_SET_POS, EFC_GO_HELL, EFC_DEAD, 1 return `ret` unset (the original
  * returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
@@ -40,62 +40,65 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         programStart();
         break;
     case EFC_SET_POS:
-        commandSetPos(arg1);
+        commandSetPos(msg);
         break;
     case EFC_GO_HELL:
-        commandGoHell(arg1);
+        commandGoHell(msg);
         break;
     case EFC_DEAD:
-        commandDead(arg1);
+        commandDead(msg);
         break;
     case 1:
         programFrame();
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
 }
 
-void commandSetPos(EffectMsg *a) {
+/* Command SET_POS: set the height of the point. */
+void commandSetPos(EffectMsg *msg) {
     gWho = lookupTarget(0);
     gCommandNow = EFC_SET_POS;
     gCommandTime = 0;
-    gPointHeight = a->h[4];
-    gCommandFrames = a->h[2];
+    gPointHeight = msg->h[4];
+    gCommandFrames = msg->h[2];
 }
 
-void commandGoHell(EffectMsg *a0) {
+/* Command GO_HELL: hide everybody but the target, which is pulled into a point. */
+void commandGoHell(EffectMsg *msg) {
     s32 i = 0;
-    Actor *q;
+    Actor *actor;
     while ((gWho = lookupChar(i)) != 0) {
-        q = gWho->actor;
+        actor = gWho->actor;
         if (gWho != lookupTarget(0)) {
-            actorSetFlags(q, ACTOR_HIDDEN);
+            actorSetFlags(actor, ACTOR_HIDDEN);
         }
         i++;
     }
     gCommandNow = EFC_GO_HELL;
     gCommandTime = 0;
-    gSinkSpeed = -a0->h[4];
-    gCommandFrames = a0->h[2];
+    gSinkSpeed = -msg->h[4];
+    gCommandFrames = msg->h[2];
 }
 
+/* Command DEAD: show everybody again; the target stands on the ground and plays the script "dead". */
 void commandDead() {
-    Resource *e = 0;
+    Resource *res = 0;
     s32 i = 0;
     void *x;
     Actor *k;
 
     while ((gWho = lookupChar(i)) != 0) {
-        BattleChar *c = gWho;
-        u32 f = (c->flags >> 8) & 1;
-        Actor *m = c->actor;
+        BattleChar *who = gWho;
+        u32 f = (who->flags >> 8) & 1;
+        Actor *m = who->actor;
 
         if (!f) {
             actorClearFlags(m, ACTOR_HIDDEN);
@@ -106,18 +109,19 @@ void commandDead() {
     k = gWho->actor;
     actorClearFlags(k, ACTOR_HIDDEN);
     k->pos.vy = 0;
-    while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
-        x = resourceData(e);
+    while ((res = resourceFindNext(res, 0x1A, 0x64616564)) != 0) {
+        x = resourceData(res);
     }
     scriptSetMore(k, x);
     scriptStart(k, 0x80, 7);
     gCommandNow = EFC_DEAD;
 }
 
+/* Start: the target is pulled into the point where it stands; add the commands and start the script. */
 void programStart(void) {
-    BattleChar *p = lookupTarget(0);
-    gWho = p;
-    gShrinkPoint = p->actor->pos;
+    BattleChar *target = lookupTarget(0);
+    gWho = target;
+    gShrinkPoint = target->actor->pos;
     gUnused6A14 = 0;
     gShrinkPoint.vx >>= 12;
     gShrinkPoint.vy >>= 12;
@@ -126,31 +130,33 @@ void programStart(void) {
     effectScriptStart();
 }
 
+/* Every frame: draw the target, pulled into the point, in place of the usual drawing. */
 void programFrame(void) {
-    BattleChar *p = lookupTarget(0);
-    Actor *q = p->actor;
+    BattleChar *target = lookupTarget(0);
+    Actor *actor = target->actor;
     s32 t;
-    gWho = p;
-    actorClearFlags(q, ACTOR_HIDDEN);
+    gWho = target;
+    actorClearFlags(actor, ACTOR_HIDDEN);
     switch (gCommandNow) {
     case EFC_GO_HELL:
         t = 0;
     case EFC_SET_POS:
         gCommandTime += gFrames;
-        actorClearFlags(q, ACTOR_HIDDEN);
+        actorClearFlags(actor, ACTOR_HIDDEN);
         gActorCamera = gCameraMatrix;
         t = gFrames;
-        actorSetMotionSpeed(q, (s16)(t * 64));
-        actorUpdateMotion(q);
+        actorSetMotionSpeed(actor, (s16)(t * 64));
+        actorUpdateMotion(actor);
         gParentMatrix = 0;
-        actorDrawSkinned(q, gOt);
-        actorSetFlags(q, ACTOR_HIDDEN);
+        actorDrawSkinned(actor, gOt);
+        actorSetFlags(actor, ACTOR_HIDDEN);
         break;
     case EFC_DEAD:
         break;
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
@@ -188,7 +194,7 @@ void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
     CVECTOR cv;
     SVECTOR sv, va, vb;
@@ -201,9 +207,9 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     SVECTOR *v;
     Bone *bones;
 
-    tbl = obj->model->meshes;
+    tbl = actor->model->meshes;
     n = *tbl++;
-    bones = obj->bones;
+    bones = actor->bones;
     while (--n != -1) {
         e = (s32 *)*tbl++;
         nrm = (CVECTOR *)e[2];
@@ -286,16 +292,17 @@ void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     }
 }
 
-void actorDrawSkinned(Actor *arg0, u32 *arg1) {
-    SVECTOR *temp_s0;
-    s32 temp_s2;
+/* Draw an actor with the vertices moved by this effect's own actorSkinWeighted. */
+void actorDrawSkinned(Actor *actor, u32 *ot) {
+    SVECTOR *verts;
+    s32 normals;
 
-    temp_s0 = gVertBuffer;
-    temp_s2 = (s32)gDepthBuffer;
-    actorBoneMatrices(arg0);
-    actorWorldMatrices(arg0);
-    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
+    verts = gVertBuffer;
+    normals = (s32)gDepthBuffer;
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
+    actorSkinWeighted(actor, verts, (CVECTOR *)normals);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(arg0, arg1);
+    actorDrawMeshes(actor, ot);
 }

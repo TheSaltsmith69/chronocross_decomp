@@ -39,6 +39,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: add the commands, get memory for the trails and start the script. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
@@ -46,9 +47,11 @@ void programStart(void) {
     trailsClear();
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away and give back the memory of the trails. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     trailsFree();

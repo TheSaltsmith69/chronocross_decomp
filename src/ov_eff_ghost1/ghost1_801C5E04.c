@@ -40,36 +40,39 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
+/* Start: get memory for the trails and the actor "act0" ready; the casters play the script "main". */
 void programStart(void) {
-    Resource *e;
+    Resource *res;
     s32 i;
-    Actor *k;
-    BattleChar *ac;
+    Actor *actor;
+    BattleChar *caster;
 
     toolsAddCommands(gEffectCommands);
     trailsAlloc(1);
     trailsClear();
-    e = resourceFind(0x14, 0x30746361);
-    if (e != 0) {
-        k = resourceData(e);
-        actorSetTexture(k, 1, 0, 0x1C0, 0x100);
-        actorSetClut(k, 0x100, 0xE2);
-        actorSetMotionSpeed(k, gFrames * k->scriptSpeed);
-        scriptStart(k, 0, 0);
+    res = resourceFind(0x14, 0x30746361);
+    if (res != 0) {
+        actor = resourceData(res);
+        actorSetTexture(actor, 1, 0, 0x1C0, 0x100);
+        actorSetClut(actor, 0x100, 0xE2);
+        actorSetMotionSpeed(actor, gFrames * actor->scriptSpeed);
+        scriptStart(actor, 0, 0);
     }
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
-        while ((ac = lookupCaster(i)) != 0) {
-            ac->motion = 0x80;
-            scriptStart(ac->actor, 0x80, ac->partner);
+        while ((caster = lookupCaster(i)) != 0) {
+            caster->motion = 0x80;
+            scriptStart(caster->actor, 0x80, caster->partner);
             i++;
         }
     }
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* Command NEGAPOSI: show the screen in negative for some frames. */
 void screenNegative(s32 mode, EffectMsg *msg) {
     *(s16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
@@ -78,7 +81,7 @@ void screenNegative(s32 mode, EffectMsg *msg) {
  * white rectangle and subtract the copy. */
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
-    RECT rc;
+    RECT rect;
     POLY_FT4 *p;
     POLY_F4 *f;
     DR_MOVE *m;
@@ -141,12 +144,12 @@ void screenNegativeTask(s16 *a0) {
             s->code[1] = 0;
             AddPrim(ot, s);
         }
-        rc = env.disp;
-        rc.w = 64;
-        rc.x += i * 64;
+        rect = env.disp;
+        rect.w = 64;
+        rect.x += i * 64;
         m = (DR_MOVE *)gPacket;
         gPacket += sizeof(DR_MOVE);
-        SetDrawMove(m, &rc, 0x1C0, 0x100);
+        SetDrawMove(m, &rect, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
             DR_STP *s = (DR_STP *)gPacket;
@@ -161,6 +164,8 @@ void screenNegativeTask(s16 *a0) {
 
 typedef struct { void *a, *b; s32 c; } E6270;
 typedef struct { u8 pad[0x148]; E6270 e[8]; } S6270;
+
+/* End: give back the memory of the trails and unlink the eight entries of the actor made last. */
 void programEnd(void) {
     S6270 *p = (S6270 *)gActorMadeLast;
     s32 i;

@@ -117,21 +117,21 @@ void modelResetDraw(Mo *);
 void particleDrawOwn(Tk *);
 
 void chainStart(EffectMsg *eff);
-void commandLineControl(EffectMsg *a);
+void commandLineControl(EffectMsg *msg);
 void programStart(void);
-void chainClear(u8 *arg0);
+void chainClear(u8 *parts);
 s32 chainLengthPrev(Node *nodes, s32 n);
-s32 chainLengthNext(Node *arg0, s32 arg1);
-s32 chainTooLong(Node *arg0, s32 arg1, s32 arg2);
+s32 chainLengthNext(Node *parts, s32 i);
+s32 chainTooLong(Node *parts, s32 limit, s32 i);
 s32 chainPullToPrev(Node *nodes, s32 len, s32 i);
 s32 chainPullToNext(Node *nodes, s32 len, s32 i);
-void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
-void chainStepShort(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
-void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin);
-void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
+void chainStep(Node *parts, s32 gap, s32 gravity, SVECTOR *origin);
+void chainStepShort(Node *parts, s32 gap, s32 gravity, SVECTOR *origin);
+void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
+void chainStepBack(Node *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v);
 void chainDraw(Node *a, s32 *ot);
-void chainPlace(s32 arg0, MATRIX *arg1);
+void chainPlace(s32 slot, MATRIX *place);
 void chainLaunch(s32 slot);
 s32 chainAttack(s32 a);
 void programFrame(void);
@@ -141,15 +141,15 @@ void particlesSetDrawOwn(void);
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_LINE_CREATE/EFC_LINE_CONTROL run the effects,
  * others go to the default handler. Modes 0, 1, EFC_LINE_CREATE and EFC_LINE_CONTROL return `ret` unset (the original
  * returns $s1). */
-s32 programMain(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case EFC_LINE_CREATE:
-        chainStart(arg1);
+        chainStart(msg);
         break;
     case EFC_LINE_CONTROL:
-        commandLineControl(arg1);
+        commandLineControl(msg);
         break;
     case 0:
         programStart();
@@ -159,10 +159,10 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         break;
     case 2:
         programEnd();
-        ret = effectCommand(2, arg1);
+        ret = effectCommand(2, msg);
         break;
     default:
-        ret = effectCommand(mode, arg1);
+        ret = effectCommand(mode, msg);
         break;
     }
     return ret;
@@ -174,14 +174,14 @@ void chainStart(EffectMsg *eff) {
     MATRIX m;
     s32 slot;
     Actor *cam;
-    BattleChar *p;
+    BattleChar *caster;
     s32 i;
 
     slot = eff->h[4];
     gChainCounts[slot] = eff->h[5];
-    p = lookupCaster(0);
-    cam = p->actor;
-    gWho = p;
+    caster = lookupCaster(0);
+    cam = caster->actor;
+    gWho = caster;
     actorBoneMatrices(cam);
     actorWorldMatrices(cam);
     actorGetPointPos(cam, gChains[slot].point, (VECTOR *)&m);
@@ -197,20 +197,24 @@ void chainStart(EffectMsg *eff) {
     }
 }
 
-void commandLineControl(EffectMsg *a) {
-    s32 t = a->h[4];
+/* Command LINE_CONTROL: change the chains of one group: gap between the points, gravity, the point of the caster where
+ * they hang and how they move. */
+void commandLineControl(EffectMsg *msg) {
+    s32 t = msg->h[4];
     s32 i;
 
     for (i = 0; i < gChainCounts[t]; i++) {
         Part *p = &gChains[t * 6 + i];
 
-        p->gap = a->h[6];
-        p->gravity = a->h[5] - rand() % 20;
-        p->point = a->h[8];
-        p->how = a->h[7];
+        p->gap = msg->h[6];
+        p->gravity = msg->h[5] - rand() % 20;
+        p->point = msg->h[8];
+        p->how = msg->h[7];
     }
 }
 
+/* Start: remember the caster and the targets, no chains yet; start the scripts and give the particles their own draw
+ * function. */
 void programStart(void) {
     s32 i;
     BattleChar *p, *q;
@@ -237,22 +241,19 @@ void programStart(void) {
 }
 
 /* Set all 60 points of the chain and their speeds to 0. */
-void chainClear(u8 *arg0)
-{
-  s32 var_v1;
-  u8 *var_a0;
-  var_v1 = 0;
-  do
-  {
-    *((s16 *) ((arg0) + var_v1 * 0x10)) = 0;
-    *((s16 *) (((arg0) + var_v1 * 0x10) + 2)) = 0;
-    *((s16 *) (((arg0) + var_v1 * 0x10) + 4)) = 0;
-    *((s16 *) (((arg0) + var_v1 * 0x10) + 8)) = 0;
-    *((s16 *) (((arg0) + var_v1 * 0x10) + 0xA)) = 0;
-    *((s16 *) (((arg0) + var_v1 * 0x10) + 0xC)) = 0;
-    var_v1 += 1;
-  }
-  while (var_v1 < 0x3C);
+void chainClear(u8 *parts) {
+    s32 i;
+    u8 *unused;
+    i = 0;
+    do {
+        *((s16 *) ((parts) + i * 0x10)) = 0;
+        *((s16 *) (((parts) + i * 0x10) + 2)) = 0;
+        *((s16 *) (((parts) + i * 0x10) + 4)) = 0;
+        *((s16 *) (((parts) + i * 0x10) + 8)) = 0;
+        *((s16 *) (((parts) + i * 0x10) + 0xA)) = 0;
+        *((s16 *) (((parts) + i * 0x10) + 0xC)) = 0;
+        i += 1;
+    } while (i < 0x3C);
 }
 
 /* Squared length of the segment from node N-1 to node N; -1 for the first node. */
@@ -269,24 +270,24 @@ s32 chainLengthPrev(Node *nodes, s32 n) {
 }
 
 /* Squared length of the link between point n and point n + 1. */
-s32 chainLengthNext(Node *arg0, s32 arg1) {
-    s16 v[4];
-    u8 *a;
+s32 chainLengthNext(Node *parts, s32 i) {
+    s16 d[4];
+    u8 *part;
 
-    a = (u8 *)(arg1 * 16 + (s32)arg0);
-    arg0 = (Node *)(a + 0x10);
-    v[0] = (u16)arg0->p.vx - *(u16 *)a;
-    v[1] = (u16)arg0->p.vy - *(u16 *)(a + 2);
-    v[2] = (u16)arg0->p.vz - *(u16 *)(a + 4);
-    return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    part = (u8 *)(i * 16 + (s32)parts);
+    parts = (Node *)(part + 0x10);
+    d[0] = (u16)parts->p.vx - *(u16 *)part;
+    d[1] = (u16)parts->p.vy - *(u16 *)(part + 2);
+    d[2] = (u16)parts->p.vz - *(u16 *)(part + 4);
+    return d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
 }
 
-/* Is the link before point arg2 at least arg1 long (squared)? */
-s32 chainTooLong(Node *arg0, s32 arg1, s32 arg2) {
-    if (arg2 == 0) {
+/* Is the link before point i at least limit long (squared)? */
+s32 chainTooLong(Node *parts, s32 limit, s32 i) {
+    if (i == 0) {
         return -1;
     }
-    return chainLengthPrev(arg0, arg2) >= arg1;
+    return chainLengthPrev(parts, i) >= limit;
 }
 
 /* Pulls node i to exactly `len` away from node i - 1, along the line between them; -1 for the
@@ -336,7 +337,7 @@ s32 chainPullToNext(Node *nodes, s32 len, s32 i) {
 }
 
 /* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
-void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
+void chainStep(Node *parts, s32 gap, s32 gravity, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -345,16 +346,16 @@ void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     d.vz = gChainTarget.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3C; i++) {
-        parts[i].p.vy += grav * gFrames;
+        parts[i].p.vy += gravity * gFrames;
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
-        chainPullToPrev(parts, arg1, i);
+        chainPullToPrev(parts, gap, i);
     }
 }
 
 /* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
-void chainStepShort(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
+void chainStepShort(Node *parts, s32 gap, s32 gravity, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -363,16 +364,16 @@ void chainStepShort(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     d.vz = gChainTarget.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3B; i++) {
-        parts[i].p.vy += grav * gFrames;
+        parts[i].p.vy += gravity * gFrames;
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
-        chainPullToPrev(parts, arg1, i);
+        chainPullToPrev(parts, gap, i);
     }
 }
 
 /* Particle trail: particles 58..1 follow the one before them, then the head moves to ORIGIN. */
-void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
+void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -380,14 +381,14 @@ void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
     d.vy = gChainTarget.vy - origin->vy;
     d.vz = gChainTarget.vz - origin->vz;
     for (i = 0x3A; i > 0; i--) {
-        chainPullToNext((Node *)parts, arg1, i);
+        chainPullToNext((Node *)parts, gap, i);
     }
     *parts = *origin;
 }
 
 /* Particle step, tail first: each particle moves by its velocity plus gravity, then the head
    snaps to ORIGIN. */
-void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
+void chainStepBack(Node *parts, s32 gap, s32 gravity, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -395,11 +396,11 @@ void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     d.vy = gChainTarget.vy - origin->vy;
     d.vz = gChainTarget.vz - origin->vz;
     for (i = 0x3A; i >= 0; i--) {
-        parts[i].p.vy += grav * gFrames;
+        parts[i].p.vy += gravity * gFrames;
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
-        chainPullToNext(parts, arg1, i);
+        chainPullToNext(parts, gap, i);
     }
     parts[0x3B].p = *origin;
 }
@@ -475,26 +476,26 @@ void chainDraw(Node *a, s32 *ot) {
 }
 
 /* Put all 60 points of a chain at one place. */
-void chainPlace(s32 arg0, MATRIX *arg1) {
+void chainPlace(s32 slot, MATRIX *place) {
     s32 i;
     Part *base;
-    s32 o;
-    u8 *e;
+    s32 offset;
+    u8 *part;
 
     i = 0;
     base = gChains;
-    o = arg0 * 0x3F8;
+    offset = slot * 0x3F8;
     do {
-        e = (u8 *)o + (s32)base;
-        *(u16 *)(e + 0x38) = arg1->m[0][0];
-        *(u16 *)(e + 0x3A) = arg1->m[0][2];
-        *(u16 *)(e + 0x3C) = arg1->m[1][1];
-        o += 0x10;
+        part = (u8 *)offset + (s32)base;
+        *(u16 *)(part + 0x38) = place->m[0][0];
+        *(u16 *)(part + 0x3A) = place->m[0][2];
+        *(u16 *)(part + 0x3C) = place->m[1][1];
+        offset += 0x10;
         i++;
     } while (i < 0x3C);
 }
 
-/* Launch beam `slot`: start at joint 7 of model gCasterActor_h6DA4, aim at joint 16 of the
+/* Launch beam `slot`: start at joint 7 of model gCasterActor, aim at joint 16 of the
  * slot's model over 700 steps, fill its trail with the start point and set its life. */
 void chainLaunch(s32 slot) {
     SVECTOR to;
@@ -575,6 +576,7 @@ s32 chainAttack(s32 a) {
     return r;
 }
 
+/* Every frame: move and draw the chains that hang from the caster. */
 void programFrame(void) {
     SVECTOR p;
     s32 unused[4];
@@ -613,26 +615,29 @@ void programFrame(void) {
     }
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
 
+/* Give 13 particle generators the draw function above. */
 void particlesSetDrawOwn(void) {
-    Resource *r = 0;
+    Resource *res = 0;
     T750C t = gDrawOwnGens;
     s32 i;
     u16 *p;
     u32 fp;
     for (i = 0; i < 13; i++) {
-        while ((r = resourceFindNext(r, 0xA, t.t[i])) != 0) {
+        while ((res = resourceFindNext(res, 0xA, t.t[i])) != 0) {
             fp = (u32)particleDrawOwn;
-            p = particleFindCommand(((ParticleGen *)resourceData(r))->script, 0x48);
+            p = particleFindCommand(((ParticleGen *)resourceData(res))->script, 0x48);
             p[2] = fp;
             p[3] = fp >> 16;
         }
     }
 }
 
+/* Draw function for a particle's model: this effect's own copy of the program's. */
 void particleDrawOwn(Tk *a0) {
     Tk *s;
     MATRIX mt;

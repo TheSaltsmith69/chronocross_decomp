@@ -26,8 +26,8 @@ extern S3 gSuckInPoint; /* where the character is pulled to */
 void fighterDrawParts(Actor *, s32);
 void suckInTask(Tk2 *);
 
-void vertsRipple(Actor *arg0);
-void actorDrawRippling(Actor *k, u32 *ot);
+void vertsRipple(Actor *actor);
+void actorDrawRippling(Actor *actor, u32 *ot);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -69,33 +69,29 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 /* A sideways ripple through the vertices; only actorDrawRippling uses it. */
-void vertsRipple(Actor *arg0)
-{
-  s32 sp10;
-  s32 temp_v0;
-  s16 *var_s0;
-  SVECTOR *var_s1;
-  s32 var_s2;
-  actorCountVerts(arg0, (s32 *)(s32) (&sp10));
-  var_s1 = gVertBuffer;
-  var_s2 = 0;
-  if (sp10 != 0)
-  {
-    do
-    {
-      var_s2 += 1;
-      var_s0 = (void *) (2 + ((s32) var_s1));
-      temp_v0 = var_s1->vx;
-      *var_s0 = ((u16) (*var_s0)) + (rsin((temp_v0 * 0x10) + (gLastFrameTime * 8)) >> 6);
-      var_s1 = (void *) (8 + ((s32) var_s1));
-      var_s0 += 8;
+void vertsRipple(Actor *actor) {
+    s32 count;
+    s32 x;
+    s16 *y;
+    SVECTOR *vert;
+    s32 i;
+    actorCountVerts(actor, (s32 *)(s32) (&count));
+    vert = gVertBuffer;
+    i = 0;
+    if (count != 0) {
+        do {
+            i += 1;
+            y = (void *) (2 + ((s32) vert));
+            x = vert->vx;
+            *y = ((u16) (*y)) + (rsin((x * 0x10) + (gLastFrameTime * 8)) >> 6);
+            vert = (void *) (8 + ((s32) vert));
+            y += 8;
+        } while (i != count);
     }
-    while (var_s2 != sp10);
-  }
 }
 
 /* Draw a character with rippling vertices. Never used. */
-void actorDrawRippling(Actor *k, u32 *ot) {
+void actorDrawRippling(Actor *actor, u32 *ot) {
     VECTOR v;
     SVECTOR s;
     s32 i, n;
@@ -103,32 +99,32 @@ void actorDrawRippling(Actor *k, u32 *ot) {
 
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
-    if (!(k->flags & 1)) {
-        actorGetPointPos(k, 9, &v);
+    if (!(actor->flags & 1)) {
+        actorGetPointPos(actor, 9, &v);
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
         lightsApply(&s, 0);
-        if (k->flags & 0x160) {
-            actorSkin(k, gVertsOut, gDepthsOut);
+        if (actor->flags & 0x160) {
+            actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
-            n = actorFileCountMeshes(k->model);
+            n = actorFileCountMeshes(actor->model);
             for (i = 0, f = 0; i < n; i++) {
-                f |= ((u8 *)k)[i * 4 + 0x37];
+                f |= ((u8 *)actor)[i * 4 + 0x37];
             }
             if (f & 0x60) {
-                actorSkin(k, gVertsOut, gDepthsOut);
+                actorSkin(actor, gVertsOut, gDepthsOut);
             } else {
-                actorTransformVerts(k, &gVertsOut);
+                actorTransformVerts(actor, &gVertsOut);
             }
         }
-        actorGetBox(k, (SVECTOR *)((u8 *)k + 0x1E4), (SVECTOR *)((u8 *)k + 0x1EC));
-        vertsRipple(k);
+        actorGetBox(actor, (SVECTOR *)((u8 *)actor + 0x1E4), (SVECTOR *)((u8 *)actor + 0x1EC));
+        vertsRipple(actor);
         SetRotMatrix(gActorCamera);
         SetTransMatrix(gActorCamera);
-        actorDrawMeshes(k, ot);
-        if (k->flags & 0x200) {
-            shadowDraw(k, ot);
+        actorDrawMeshes(actor, ot);
+        if (actor->flags & 0x200) {
+            shadowDraw(actor, ot);
         }
     }
 }
@@ -142,16 +138,16 @@ void suckInTask(Tk2 *t) {
     s32 i, j, m, thr, d, e, lo, hi, cnt, ang;
     u8 f;
     SVECTOR *p, *p2;
-    Actor *k = t->actor;
+    Actor *actor = t->actor;
 
     if (t->time == 0) {
         lo = 0x7FFF;
         hi = 0;
-        actorBoneMatrices(k);
-        actorWorldMatrices(k);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorCountVerts(k, &n);
+        actorCountVerts(actor, &n);
         p = gVertBuffer;
         for (i = 0; i != n; i++, p++) {
             a.vx = p->vx - gSuckInPoint.x;
@@ -174,32 +170,32 @@ void suckInTask(Tk2 *t) {
         taskFree(t);
         return;
     }
-    actorUpdateMotion(k);
-    actorBoneMatrices(k);
-    actorWorldMatrices(k);
+    actorUpdateMotion(actor);
+    actorBoneMatrices(actor);
+    actorWorldMatrices(actor);
     gVertsOut = gVertsDrawn = gVertBuffer;
     gDepthsOut = gDepthsDrawn = gDepthBuffer;
-    actorGetPointPos(k, 9, &v);
+    actorGetPointPos(actor, 9, &v);
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
     lightsApply(&s, 0);
-    if (k->flags & 0x160) {
-        actorSkin(k, gVertsOut, gDepthsOut);
+    if (actor->flags & 0x160) {
+        actorSkin(actor, gVertsOut, gDepthsOut);
     } else {
-        cnt = actorFileCountMeshes(k->model);
+        cnt = actorFileCountMeshes(actor->model);
         for (f = 0, m = 0; m < cnt; m++) {
-            f |= ((u8 *)k)[m * 4 + 0x37];
+            f |= ((u8 *)actor)[m * 4 + 0x37];
         }
         if (f & 0x60) {
-            actorSkin(k, gVertsOut, gDepthsOut);
+            actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
-            actorTransformVerts(k, &gVertsOut);
+            actorTransformVerts(actor, &gVertsOut);
         }
     }
-    actorGetBox(k, &k->min, &k->max);
+    actorGetBox(actor, &actor->min, &actor->max);
     thr = t->near + (t->far - t->near) * t->time / t->duration;
-    actorCountVerts(k, &n2);
+    actorCountVerts(actor, &n2);
     p2 = gVertBuffer;
     for (j = 0; j != n2; j++, p2++) {
         a2.vx = p2->vx - gSuckInPoint.x;
@@ -224,10 +220,11 @@ void suckInTask(Tk2 *t) {
     }
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    fighterDrawParts(k, (s32)gOt);
-    k->flags |= 1;
+    fighterDrawParts(actor, (s32)gOt);
+    actor->flags |= 1;
 }
 
+/* Start: add the commands and start the script; the targets are sucked in 1728 above the ground. */
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
@@ -236,9 +233,11 @@ void programStart(void) {
     gSuckInPoint.z = 0;
 }
 
+/* Nothing to do every frame. */
 void programFrame(void) {
 }
 
+/* End: take the commands away. */
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
 }
