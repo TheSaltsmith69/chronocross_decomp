@@ -5,3 +5,6 @@ shopMain = 0x801D2804; // type:func
 traderMain = 0x801D2C1C; // type:func
 smithMain = 0x801D3034; // type:func
 nameEntry = 0x801D2900; // type:func
+
+// ---- ov_menu ----
+menuMain = 0x801D3174; // type:func

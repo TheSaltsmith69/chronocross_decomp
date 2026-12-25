@@ -6,7 +6,7 @@ extern s32 _card_read_h2DB4(s32, s32, u8 *) asm("_card_read");
 extern s32 func_80018DD4_h2DB4(s32) asm("func_80018DD4");
 extern void bzero_h2DB4(void *, s32) asm("bzero");
 /* Write one memory card frame and read it back until it matches. */
-s32 func_801D2DB4(s32 ch, s32 sec, u8 *buf) {
+s32 cardWriteChecked(s32 ch, s32 sec, u8 *buf) {
     u8 tmp[0x80];
     s32 n;
     u8 *t;

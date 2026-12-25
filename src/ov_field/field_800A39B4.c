@@ -52,7 +52,7 @@ void shopMain(s32);
 void nameEntry(s32);
 void traderMain(s32);
 void smithMain(s32);
-void func_801D3174(s32);
+void menuMain(s32);
 void func_801EE0B0(void);
 void func_801F07BC(void);
 void func_801F0A84(void);
@@ -17913,7 +17913,7 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
     case 4:
     case 0x30:
         SetDispMask(0);
-        func_801D3174(mode);
+        menuMain(mode);
         break;
     case 0x10:
         nameEntry(D_800E21E8);

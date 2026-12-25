@@ -32,7 +32,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - A result only wants the argument register (`a1`) when it is its own variable at each use. One `t` reused in
   three blocks conflicts with something in one of them and gets `v1` everywhere.
 - A loop index shared with a later loop is heavier than two separate ones (func_801EEF50@ov_monmenu).
-- A copied struct in the wrong register pair: try `__builtin_memcpy(&dst, f(), n)` (func_801F0058@ov_menu).
+- A copied struct in the wrong register pair: try `__builtin_memcpy(&dst, f(), n)` (saveWrite@ov_menu).
 
 ## Wrong order of loads, stores or constants
 
@@ -125,7 +125,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   `extern` matches in the tester and then fails to link (801D8844).
 - gcc shares equal string literals within a file, but an original built from several objects has a copy in
   each. If `.rodata` comes out short, write the later one as `"TEXT\0"` where the padding allows it and mark
-  it FAKE (func_801F0058@ov_menu). The object's `.rodata` size in `build/ov_*.map` shows the shortfall.
+  it FAKE (saveWrite@ov_menu). The object's `.rodata` size in `build/ov_*.map` shows the shortfall.
 - A nonzero byte after a string in the original is a separate `const u8` placed after the function.
 
 ## Not worth another attempt as plain C
@@ -230,7 +230,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - **Constants that stop being hoisted late in a long loop.** Each move out of a loop lowers gcc's limit by 3, so the
   last constants may stay inside and take saved registers. Look at the `not desirable` lines in the `-dL` dump. Either
   compute loop values before the loop, or keep a constant in one function-level variable: `s32 tp = 0xAE, cl = 0x7F50;`
-  used for every sprite took func_801E8110@ov_menu from 73 different instructions to 7.
+  used for every sprite took settingsDrawWindow@ov_menu from 73 different instructions to 7.
 - One pointer variable for all packets of a function and one variable per packet give very different registers. Try
   both, and every split in between, before touching single statements (func_801E8110).
 - The step of a counter can be in the middle of the body: `q->x0 = x + m * 64; m++; q->x1 = x + m * 64;` gives
@@ -239,8 +239,8 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   are equal the later one in the source wins the later place. For an argument copy, `register T *r __asm__("$4") = q;`
   (marked FAKE) moves it up.
 - `y = i * 24 + K` in its own variable per loop, not shared between loops, keeps the steps apart. The order in
-  `for (...; p++, y += 0x18, i++)` is the order of the additions (func_801DCC20@ov_menu).
-- Block-local variables per use (`s32 no`, `s32 id` in each block) instead of one shared `id` (func_801E75D8@ov_menu).
+  `for (...; p++, y += 0x18, i++)` is the order of the additions (statusDraw@ov_menu).
+- Block-local variables per use (`s32 no`, `s32 id` in each block) instead of one shared `id` (keyItemPage@ov_menu).
   One pointer shared by two loops keeps the same register (growthWorkOut@ov_result).
 - `({ T *t = BASE; t + i; })[0].f`, `(BASE + i)->f` and `BASE[i].f` differ in the operand order of the address add
   (menuGrid@ov_battle).
@@ -250,14 +250,14 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Bodies written once per branch and merged later by gcc make a loop longer, so fewer constants leave it
   (func_80040928, gridPrepare).
 - Three neighbours as separate scalars (`asm("D_801F4054+2")` for the middle one) give a `lui` per access instead of a
-  shared base (func_801D3174@ov_menu).
+  shared base (menuMain@ov_menu).
 - Real `double` operators: alias them with `.set __floatsidf, func_...`, and convert each int into its own `double`
   first. `double min = 0.0;` as a variable for clamps.
 - A loop that starts with `if (x) break;` gets rotated; `goto found;` prevents that.
 - `switch ((EnumType)ev)` with duplicated bodies tests ==1, ==0, ==2, ==3 without `slti`.
 - Unaligned block copies are assignments of `struct { u8 b[N]; }`. Local arrays with initialisers give `lwl/lwr` copies.
 - `a = b = c = 0` stores the last target first and loads the addresses from first to last.
-- Stack switches in inline asm: one `__asm__` per instruction, with `"memory"` on the last ones (func_801DD30C@ov_menu).
+- Stack switches in inline asm: one `__asm__` per instruction, with `"memory"` on the last ones (statusPage@ov_menu).
 - A string that is in the function's own `.rodata` in the asm file must be a literal in the C. An `extern` matches in
   the tester and then fails to link (func_801DD30C).
 
@@ -271,15 +271,15 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - **Close calls in register order: read the numbers, do not guess.** gcc allocates by
   `floor(log2(refs)) * refs / live length`, and refs count more inside loops. Wrapping a loop body in a
   `do { } while (0)` macro raises the refs of everything in it without adding code; that turned 24 different
-  instructions into 0 (func_801F1188@ov_menu).
+  instructions into 0 (saveUnpack@ov_menu).
 - An extra `andi x,0xff` on one branch: `(u8)j` of an `s32` that can hold more than a byte. gcc drops the mask when every
   value stored in `j` is known to fit.
 - A clearing loop with its own pointer: `for (i = 6, z = (u8 *)&D + i; i >= 0; i--, z--) z[0x8F] = 0;` gives
   `addu v0,v0,a0; sb zero,143(v0)`.
 - `v = 999; if (x < 1000) v = x; x = v;` (a temporary) and `x = x < 1000 ? x : 999;` give different clamps. A colour chosen
-  by a condition: `col = a < b ? X : Y;` against a default plus `if` (func_801D6F90@ov_menu).
+  by a condition: `col = a < b ? X : Y;` against a default plus `if` (menuDrawMember@ov_menu).
 - gcc shares equal string literals within a file. If a later function has its own copy in the original, give it
-  `static const char str_X[] = "...";` (func_801D9700@ov_menu). It is a sign of an original file boundary.
+  `static const char str_X[] = "...";` (mainPageDrawCharacters@ov_menu). It is a sign of an original file boundary.
 - Range test: `a > 0x400 && a <= 0xC00` keeps `sltiu s2,v0`.
 - Write the struct pointer expression out in full instead of keeping a local (func_800C7D18@ov_field).
 - `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (func_800AB694@ov_field); `(D + 1)->s = D->s` against
@@ -291,7 +291,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (ordersStep@ov_battle).
 - `m = x & MASK; f = m == 0;` with `m` reused stops the `srl/xori` form (finishAction@ov_battle).
 - `if (f(0)) g(1); else g(0);` for a call that looks merged; `goto` into a shared tail; one variable per `case`
-  (func_801E9D38@ov_menu).
+  (settingsPage@ov_menu).
 - Setter macros through a pointer (`SRECT(p, ...)`) give `s1 = s2 + 0x14` bases; `(P->arr + j)->f` and `P->arr[j].f` differ
   in the operand order of the add; `u = v = 0` stores `v` first (func_801EE254).
 - `n = i * sizeof(T); p = (T *)(n + (s32)base);` fixes the operand order of the address add (func_800D8378@ov_field).
@@ -303,7 +303,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Rank variants by register-blind difference while the frame size or the length is wrong. The plain count is dominated by
   shifted lines.
 - `x = p[1]; ... x += (s32)p;` in two statements gives an in-place `addu`. A `move sN,v0` that looks like the delay slot of
-  the next call is the previous call's return value (func_801DC2E8@ov_menu).
+  the next call is the previous call's return value (statusPageInit@ov_menu).
 - Spilled locals get their stack slots in declaration order. Read the slots in the original, then order the declarations
   (func_800ADE24@ov_field, enctLoadMonster@ov_enct).
 - `(p - 1)->x` and `p[-1].x` differ, and so do `(x + 1) | 0`-style rewrites of an index. Write an index the same way
@@ -312,7 +312,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (func_800D6F08@ov_field).
 - `D = c = alloc(n); src = D2; memcpy(c, src, n);` places the `lui` of D right. `D2 = (u += 0x84); D2 += k * 64;` stores twice
   (func_800A5C00 and func_800A8ED0@ov_field).
-- `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (func_801F0608@ov_menu).
+- `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (savePack@ov_menu).
 - `do { x = ...; } while (0)` round a single statement raises the priority of its variables and can swap two s-registers.
   `a + (w = expr)` stops constant folding across the plus (enctLoadMember@ov_enct).
 - `f(p->x = D = v)` and the two stores followed by `f(p->x)` give a `move a0,v1`; storing and passing the variable itself lets
@@ -372,7 +372,7 @@ Other things that worked:
 
 - A global declared as a one-member struct instead of a scalar no longer moves above stores through pointers (func_801C7000@ov_eff_fnoise,
   fighterLoadElements@ov_battle).
-- An unsigned local gives `srl`, a signed one `sra`, for the same byte field with a signed comparison (func_801E0518@ov_menu).
+- An unsigned local gives `srl`, a signed one `sra`, for the same byte field with a signed comparison (elemFitsLevel@ov_menu).
 - `(T *)(i * sizeof(T) + (s32)base)` against `base + i` decides the operand order of the `addu` (func_800BDFE4@ov_field).
 - Two digits in an inline helper: `s32 a = (u8)(n / 10); s32 c = (u8)(n % 10); return a | (...)` masks the quotient early; `+` does not
   (fighterLoadPlace@ov_battle).
@@ -415,10 +415,10 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - An address of a local that is hoisted out of a loop: use `((u8 *)&col)[1]` directly, no pointer variable.
 - Dead zeros: `i = 0; tu = (i >> 4) << 7; for (; i < n; i++)` (shopDrawTilesSel@ov_shop).
 - Menu text: `static __inline__ char *msg(s32 n) { return func_801D68A8(D_800E6968, n); }` stops the address of D_800E6968 from
-  moving out of the loop (func_801E9544, func_801E91A8@ov_menu).
-- Separate variables per branch (`h`, `h2`) change the counter order (func_801E9390, func_801E9718@ov_menu).
+  moving out of the loop (buttonsDrawBattle@ov_menu, buttonsDrawField@ov_menu).
+- Separate variables per branch (`h`, `h2`) change the counter order (func_801E9390, buttonsDrawBattleMore@ov_menu).
 - An address rebuilt with `lui`/`addiu` at each use inside a loop was hoisted by a real outer loop, so use `do { } while (1)`, not `goto`
-  (func_801E0B28@ov_menu).
+  (elemFillFind@ov_menu).
 - Strings and tables used only by the replaced asm disappear with it: define them in the C, or the link fails with an undefined reference.
 
 ## Round 16

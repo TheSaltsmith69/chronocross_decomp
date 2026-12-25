@@ -10,7 +10,7 @@ typedef struct {
     u8 type, blocks;
     u8 title[0x20];           /* Shift-JIS */
     u8 info[0x20];            /* 0x24, for the list of files: name of character 0, party, time,
-                               * money, h30AC, place, New Game+ (bits, see func_801F0058) */
+                               * money, h30AC, place, New Game+ (bits, see saveWrite) */
     u8 info20[0xC];
     u16 h50;                  /* 0x50 */
     u8 id[4];                 /* "CRD0" */
@@ -20,7 +20,7 @@ typedef struct {
     u8 image[0x80];           /* 0x100, from resource "bwNN" */
 } CardHeader;
 
-/* The game's own part: what does not fit in whole bytes is packed in bits (func_801F0608). */
+/* The game's own part: what does not fit in whole bytes is packed in bits (savePack). */
 typedef struct {
     s32 w0, w4;               /* SaveData w2710, w2714 */
     u16 h8[0x200];            /* h2310 */
@@ -44,7 +44,7 @@ typedef struct {
 
 typedef struct { u8 b[0x80]; } CardSector;
 
-/* Results of a card operation (func_801EEC58). */
+/* Results of a card operation (cardSync). */
 typedef enum { CARD_OK, CARD_TIMEOUT, CARD_ERROR, CARD_NEW, CARD_UNFORMATTED } CardResult;
 
 extern s32 D_801F3C94;            /* 1: loaded, 2: wrong checksum */
@@ -307,219 +307,219 @@ extern u32 D_801F445C;
 extern s32 D_801F4460;
 extern void *D_801F4468;
 
-void func_801D3A74(void);         /* the menu */
-void func_801D3A18(void);
-void func_801D39C0(void);
-void func_801D3F7C(void);
-void func_801D4460(void);         /* the start screen */
-void func_801D4BE4(void);         /* a place to save */
-void func_801D4EC8(s32 col, u16 *dst, s32 blk);
-void func_801D4F1C(s32 col, u16 *buf, u16 *src);
-void func_801D51A4(void);
-s32 func_801D5210(u8 *s, s32 pos);
-s32 func_801D5440(u8 *s);         /* width of a name */
-void func_801D54F8(void);
-void func_801D562C(s32 x, s32 y, FontLetter *g, void *ot, s32 cy, s32 col);
-s32 func_801D59AC(const u8 *s);         /* width of a text */
-void func_801D5F58(s32 x, s32 y, s32 n, s32 tile, u32 col);
-void func_801D6130(u8 *dst, u8 *src);
-void func_801D6328(s32 x, s32 y, u8 *s, s32 col, void *ot);
-void func_801D64B8(s32 x, s32 y, u8 *s, s32 unused, s32 col);
-void func_801D6618(s32 a);
-u8 *func_801D6860(s32 a, s32 b);
-void func_801D6A70(s32 x, s32 y, s32 lit, void *ot);
-void func_801D6B6C(s32 x, s32 y, s32 lit, void *ot);
-void func_801D6C98(u32 *p, void *ot, s32 col, s32 a3);
-void func_801D6D60(s32 i, s32 x, s32 y, void *ot, u32 c);
-void func_801D6F44(s32 x, s32 y, s16 angle, void *ot);
-void func_801D6F90(s32 x, s32 y, s32 n, s32 type, void *ot);
-void func_801D79D0(s32 n, void *ot, s32 fl, s32 page);
-void func_801D836C(s32 x, s32 y, s32 n, void *ot);
-void func_801D85A8(void);
-void func_801D8B14(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb);
-s32 func_801D8E54(s32 character);
-void func_801D9080(s32 x, s32 y, void *ot);
-void func_801D958C(s32 a0);
-s32 func_801D9620(void);
-void func_801D9630(s32 load);
-void func_801D96D0(void);
-void func_801D6740(void);
-void func_801D79C4(s32 item);
-void func_801D8600(u32 *ot);
-void func_801D8784(u32 *ot);
-void func_801D8930(s32 x, s32 y, s32 size, Model *model, u32 *ot);
-void func_801D8D48(s32 c, u32 *ot);
-void func_801D8E98(void);
-s32 func_801D8F28(void);
-void func_801D9430(void);
-void func_801DDC00(void);
-void func_801EA648(void);
-void func_801EAA28(void);
-s32 func_801D2EE4(s32 port);      /* format a card */
-s32 func_801D57C4(u8 *s, s32 x, s32 y, u32 col);   /* draw a name */
-s32 func_801D5C04(const u8 *s, s32 x, s32 y, u32 col);   /* draw a text */
-void func_801D61CC(s32 x, s32 y, u8 *s, void *ot, s32 col);   /* draw numbers */
-void func_801D6300(s32 x, s32 y, u8 *s, void *ot);
-void func_801D6490(s32 x, s32 y, u8 *s, void *ot);
-u8 *func_801D68A8(void *messages, s32 n);
-void func_801D68BC(s32 x, s32 y, void *parts, s32 n, void *ot, s32, s32 col);   /* draw a window part */
-void func_801D6974(s32 x, s32 y, s32, void *ot);   /* draw the cursor */
-void func_801D8044(s32 sel, void *ot, s32, s32 kind);
-void func_801D9220(s32 sound);
-void func_801D9248(s32 sound, s32);
-void func_801D926C(s32 x, s32 y, s32 n, void *ot, s32 col);   /* draw the icon of file n */
-void func_801EAA90(void);
-void func_801EAAB0(void);
-void func_801EAABC(s32 page);
-void func_801EB080(s32 x, s32 y, s32 n, void *ot);
-s32 func_801EB1B8(s32 block);
-s32 func_801EB224(void);
-void func_801EB36C(s32 x, s32 y, s32 sel, void *ot);
-void func_801EB530(s32 x, s32 y, void *ot);
-void func_801EB7C0(s32 x, s32 y, s32 block, void *ot);
-void func_801EBD44(s32 a, s32 b, s32 c);
-s32 func_801EBE98(void);
-void func_801EBF68(s32 x, s32 y, void *ot);
-void func_801EC158(void);
-s32 func_801EC2D0(s32 buffer);
-void func_801EF26C(s32 op, s32 ev);
-void func_801EFA44(void);
-void func_801EFAF4(void);
-void func_801EFB3C(void);
-void func_801EFBB0(void);
-void func_801EFE24(void);
-void func_801EFF3C(s32 file);
-void func_801F0058(s32 num, s32 exists);
-s32 func_801D8E10(s32 character);
-void func_801D937C(s32 num, void *icon, void *clut);
-void func_801E02F4(s32 character);
+void menuLoop(void);              /* the menu */
+void menuPictureOff(void);
+void menuPictureOn(void);
+void menuEmpty(void);
+void startScreen(void);           /* the start screen */
+void menuSavePoint(void);         /* a place to save */
+void menuExtraLetter(s32 col, u16 *dst, s32 blk);
+void menuMakeGlyph(s32 col, u16 *buf, u16 *src);
+void menuLoadPalette(void);
+s32 menuUploadText(u8 *s, s32 pos);
+s32 menuNameWidth(u8 *s);         /* width of a name */
+void menuGreyPalette(void);
+void menuDrawLetter(s32 x, s32 y, FontLetter *g, void *ot, s32 cy, s32 col);
+s32 menuTextWidth(const u8 *s);         /* width of a text */
+void menuDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col);
+void menuTextToSjis(u8 *dst, u8 *src);
+void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot);
+void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col);
+void menuPortraitKeep(s32 a);
+u8 *menuArchiveText(s32 a, s32 b);
+void menuDrawCursorLeft(s32 x, s32 y, s32 lit, void *ot);
+void menuDrawCursorFaint(s32 x, s32 y, s32 lit, void *ot);
+void menuDrawParts(u32 *p, void *ot, s32 col, s32 a3);
+void menuDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c);
+void menuDrawNeedle(s32 x, s32 y, s16 angle, void *ot);
+void menuDrawMember(s32 x, s32 y, s32 n, s32 type, void *ot);
+void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page);
+void menuDrawSmallGrid(s32 x, s32 y, s32 n, void *ot);
+void menuClearOffsets(void);
+void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb);
+s32 menuPortraitOf(s32 character);
+void menuDrawLineFrame(s32 x, s32 y, void *ot);
+void menuLoadFirstPortrait(s32 a0);
+s32 menuFirstMember(void);
+void menuFirstMemberBack(s32 load);
+void mainPageOpenCharacters(void);
+void menuPortraitRestore(void);
+void menuSetLine(s32 item);
+void menuDrawBackground(u32 *ot);
+void menuDrawBackgroundWide(u32 *ot);
+void menuDrawModel(s32 x, s32 y, s32 size, Model *model, u32 *ot);
+void menuDarken(s32 c, u32 *ot);
+void menuPortraitsLoad(void);
+s32 menuPortraitsLoaded(void);
+void mainPageInit(void);
+void itemRestoreVram(void);
+void cardPageInit(void);
+void cardPageRestoreVram(void);
+s32 _card_format(s32 port);       /* format a card */
+s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col);    /* draw a name */
+s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col);    /* draw a text */
+void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col);  /* draw numbers */
+void menuDrawDigitsWhite(s32 x, s32 y, u8 *s, void *ot);
+void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot);
+u8 *menuMessage(void *messages, s32 n);
+void menuDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32, s32 col);    /* draw a window part */
+void menuDrawCursor(s32 x, s32 y, s32, void *ot);  /* draw the cursor */
+void cardDrawColumn(s32 sel, void *ot, s32, s32 kind);
+void menuPlaySound(s32 sound);
+void menuPlaySoundVolume(s32 sound, s32);
+void cardDrawFileIcon(s32 x, s32 y, s32 n, void *ot, s32 col); /* draw the icon of file n */
+void cardButtonsOn(void);
+void cardButtonsOff(void);
+void cardSetMessages(s32 page);
+void cardDrawBlockFrame(s32 x, s32 y, s32 n, void *ot);
+s32 cardBlockIsOurs(s32 block);
+s32 cardFreeNumber(void);
+void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot);
+void cardDrawProgress(s32 x, s32 y, void *ot);
+void cardDrawSummary(s32 x, s32 y, s32 block, void *ot);
+void cardLoadPortraits(s32 a, s32 b, s32 c);
+s32 cardUploadPortraits(void);
+void cardDrawPortraits(s32 x, s32 y, void *ot);
+void cardMoveCursor(void);
+s32 cardPage(s32 buffer);
+void cardHandle(s32 op, s32 ev);
+void cardStop(void);
+void cardCheck(void);
+void cardReadTable(void);
+void cardListFiles(void);
+void cardReadHeader(void);
+void saveLoad(s32 file);
+void saveWrite(s32 num, s32 exists);
+s32 menuCharacterOf(s32 character);
+void cardReadFileIcon(s32 num, void *icon, void *clut);
+void elemLockPlaces(s32 character);
 typedef struct { u8 pad0[6]; s16 v2; s32 v01; } ActorFT3;    /* offsets of the vertices; < 0: one of the last faces' */
 typedef struct { u8 pad0[8]; s32 v01, v23; } ActorFT4;
-void func_801EF820(void);
-void func_801D9700(s32 a, s32 b);
-s32 func_801D9A1C(void);
-void func_801DB088(Actor *a, u32 *ot);
-void func_801DB154(Actor *o, s16 *p);
-void func_801DB34C(Actor *a, u32 *ot);
-void func_801DB470(u8 *v, s16 n, ActorFT3 *f, void *ot);
-void func_801DB6C0(u8 *v, s16 n, ActorFT4 *f, void *ot);
-void func_801DB9B0(Actor *o, s32 n, u32 *ot);
-void func_801DBBD0(Model *a, u32 *ot);
-void func_801DBCB4(SVECTOR *v, u16 n, ModelGT3 *f, void *ot);
-void func_801DBEE4(SVECTOR *v, u16 n, ModelGT4 *f, void *ot);
-BattleChar *func_801DC170();
-void func_801DC17C(void);
-void func_801DC270(void);
-void func_801DC2E8(void);
-void func_801DCC20(void);
-s32 func_801DD30C(s32 arg);
-void func_801DDB6C(void);
-void func_801DDC68(void);
-void func_801DDDBC(void);
-void func_801DDDFC(s32 a, s32 b);
-s32 func_801DE0E8(void);
-void func_801DF710(void);
-s32 func_801DF7DC(s32 c);
-void func_801DF874(void);
-void func_801DFB2C(void);
-s32 func_801DFBDC(void);
-s32 func_801DFC38(void);
-s32 func_801DFD00(void);
-s32 func_801DFD58(s32 a0);
-s32 func_801DFD9C(s32 a0);
-s32 func_801DFDDC(s32 arg0);
-s32 func_801DFE08(s32 arg0);
-void func_801DFE34(s32 a);
-void func_801DFFE0(s32 x, s32 y, s32 level, void *parts, u32 *ot);
-s32 func_801E03B0(s32 c);
-s32 func_801E044C(s32 a0, s32 a1);
-s32 func_801E0518(s32 i, s32 n);
-s32 func_801E057C(s16 c, s16 id);
-s32 func_801E0630(s16 a, s16 b);
-void func_801E08D8(s16 a, s16 b);
-void func_801E0A54(void);
-s16 func_801E0B28(s16 a, s16 b, s16 c);
-s32 func_801E0D34(s16 a, s16 lv, s16 f);
-void func_801E0F34(s32 a);
-void func_801E1088(s32 a);
-void func_801E1254(u8 *s);
-void func_801E12DC(void);
-void func_801E134C(void);
-void func_801E1368(void);
-s32 func_801E13B4(s32 a0, s32 a1);
-void func_801E1470(s32 a0, s32 a1);
-void func_801E150C(void);
-void func_801E1DC8(void);
-void func_801E2F24(void);
-s32 func_801E2F58(void);
-void func_801E5318(void);
-void func_801E53E8(void);
-void func_801E554C(void);
-void func_801E559C(void);
-void func_801E55E8(void);
-void func_801E5630(s32 arg0, s32 arg1);
-void func_801E5644(void);
-void func_801E56C0(void);
-void func_801E5730(void);
-void func_801E5794(s32 a0);
-void func_801E5888(s32 a);
-s32 func_801E59BC(void);
-void func_801E7318(void);
-s32 func_801E73F4(s32 a0);
-void func_801E742C(void);
-void func_801E7534(s32 x, s32 y, void *ot, s32 col);
-s32 func_801E75D8(void);
-void func_801E7D00(s32 a0);
-s32 func_801E7DD0(void);
-s32 func_801E7DF8(void);
-s32 func_801E7E08(s32 a0);
-void func_801E7E78(s32 a0);
-void func_801E7EF0(s32 a0, s32 a1, s32 a2);
-void func_801E7F84(s32 a0, s32 a1, s32 a2);
-void func_801E7FF8(s32 arg0);
-void func_801E804C(void);
-void func_801E8110(s32 x, s32 y, s32 w, s32 h);
-void func_801E8878(s32 x, s32 y);
-void func_801E89A4(s32 x);
-void func_801E8AD0(s32 x, s32 y, void *ot);
-void func_801E8B50(s32 a, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2);
-void func_801E8C84(s32 x, s32 y);
-void func_801E904C(s32 n, s32 x, s32 y);
-void func_801E91A8(s32 x, s32 y);
-void func_801E9390(s32 x, s32 y, s32 c);
-void func_801E9544(s32 x, s32 y);
-void func_801E9718(s32 x, s32 y, s32 c);
-void func_801E98CC(s32 arg0, s32 arg1);
-void func_801E99F4(s32 a);
-void func_801E9AE8(s32 a0);
-void func_801E9B80(void);
-void func_801E9BEC(void);
-s32 func_801E9D38(void);
+void cardStart(void);
+void mainPageDrawCharacters(s32 a, s32 b);
+s32 mainPage(void);
+void shadowOfCharacter(Actor *a, u32 *ot);
+void shadowFlatten(Actor *o, s16 *p);
+void shadowDrawActor(Actor *a, u32 *ot);
+void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot);
+void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot);
+void shadowOfWeapon(Actor *o, s32 n, u32 *ot);
+void shadowDrawModel(Model *a, u32 *ot);
+void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot);
+void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot);
+BattleChar *statusCharacter();
+void statusBeginLoad(void);
+void statusRemoveEffects(void);
+void statusPageInit(void);
+void statusDraw(void);
+s32 statusPage(s32 arg);
+void itemBeginLoad(void);
+void itemPageInit(void);
+void itemOpenCharacters(void);
+void itemDrawCharacters(s32 a, s32 b);
+s32 itemPage(void);
+void elemBeginLoad(void);
+s32 elemLowestLevel(s32 c);
+void elemPageInit(void);
+void elemLeave(void);
+s32 elemUnderCursor(void);
+s32 elemInHand(void);
+s32 elemCountUnderCursor(void);
+s32 elemOnLine(s32 a0);
+s32 elemCountOnLine(s32 a0);
+s32 elemLevelsUp(s32 arg0);
+s32 elemLevel(s32 arg0);
+void elemTakeAll(s32 a);
+void elemDrawSmallGrid(s32 x, s32 y, s32 level, void *parts, u32 *ot);
+s32 elemHighestLevel(s32 c);
+s32 elemCanUse(s32 a0, s32 a1);
+s32 elemFitsLevel(s32 i, s32 n);
+s32 elemCountInGrid(s16 c, s16 id);
+s32 elemFillValue(s16 a, s16 b);
+void elemFillSort(s16 a, s16 b);
+void elemFillMakeLists(void);
+s16 elemFillFind(s16 a, s16 b, s16 c);
+s32 elemFillLevel(s16 a, s16 lv, s16 f);
+void elemFillCharacter(s32 a);
+void elemFillParty(s32 a);
+void elemRazzlyName(u8 *s);
+void elemShowList(void);
+void elemShowListLater(void);
+void elemShowListCount(void);
+s32 elemNextLevel(s32 a0, s32 a1);
+void elemGoToLevel(s32 a0, s32 a1);
+void elemDrawLevel(void);
+void elemDraw(void);
+void elemDrawColumn(void);
+s32 elemPage(void);
+void equipBeginLoad(void);
+void equipPageInit(void);
+void equipDrawLeft(void);
+void equipDrawRight(void);
+void equipDrawAll(void);
+void equipDrawHalfLater(s32 arg0, s32 arg1);
+void equipDrawHalfCount(void);
+void equipDrawLeftEnd(void);
+void equipDrawRightEnd(void);
+void equipGlennSwords(s32 a0);
+void equipAddEffects(s32 a);
+s32 equipPage(void);
+void keyItemMakeList(void);
+s32 keyItemOnLine(s32 a0);
+void keyItemPageInit(void);
+void keyItemDrawPicture(s32 x, s32 y, void *ot, s32 col);
+s32 keyItemPage(void);
+void settingsJapanese(s32 a0);
+s32 settingsHasMotors(void);
+s32 settingsHasSticks(void);
+s32 settingsGet(s32 a0);
+void settingsToggle(s32 a0);
+void buttonsSet(s32 a0, s32 a1, s32 a2);
+void buttonsSwap(s32 a0, s32 a1, s32 a2);
+void buttonsDefault(s32 arg0);
+void settingsPageInit(void);
+void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h);
+void settingsDrawLoading(s32 x, s32 y);
+void settingsDrawPreview(s32 x);
+void settingsDrawBar(s32 x, s32 y, void *ot);
+void settingsDrawLine(s32 a, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2);
+void settingsDrawList(s32 x, s32 y);
+void buttonsDrawHead(s32 n, s32 x, s32 y);
+void buttonsDrawField(s32 x, s32 y);
+void buttonsDrawFieldMore(s32 x, s32 y, s32 c);
+void buttonsDrawBattle(s32 x, s32 y);
+void buttonsDrawBattleMore(s32 x, s32 y, s32 c);
+void buttonsDrawHelp(s32 arg0, s32 arg1);
+void buttonsDrawPage(s32 a);
+void settingsFrameLoad(s32 a0);
+void settingsFrameLoaded(void);
+void settingsFrameChange(void);
+s32 settingsPage(void);
 /* a stream of bits */
-void func_801EE910(void *p);      /* start */
-void func_801EE930(void *p);      /* end */
-s32 func_801EE950(s32 n);         /* read n bits */
-void func_801EE9EC(s32 v, s32 n); /* write n bits */
-void func_801EEA68();
-void func_801EEA78();
-void func_801EEA88();
-void func_801EEA98();
-s32 func_801EEAA8(void);          /* event that arrived */
-void func_801EEAE8(void);         /* forget old events */
-s32 func_801EEB68(void);          /* wait for the card */
-void func_801EEC00(void);
-s32 func_801EEC58(s32 a, s32 *op, s32 *result);
-s32 func_801EEE38(s32 port);
-s32 func_801EEE98(s32 port);
-s32 func_801EEEF8(s32 port, char *name, DIRENTRY *d, s32 *n);
-s32 func_801EEFD4(s32 port, char *name, void *buf, s32 offset, s32 size);
-s32 func_801EF0CC(s32 port, char *name, void *buf, s32 offset, s32 size);
-void func_801EF1C4(void);
-s32 func_801EF1FC(s32 port, char *name, s32 blocks);
-s32 func_801F057C(void *p, s32 n);
-void func_801F05AC(void);
-s32 func_801F0608(void);
-void func_801F1188(void);
-void func_801F1B44(void);
+void bitsBegin(void *p);          /* start */
+void bitsEnd(void *p);            /* end */
+s32 bitsRead(s32 n);              /* read n bits */
+void bitsWrite(s32 v, s32 n); /* write n bits */
+void cardEventDone();
+void cardEventError();
+void cardEventNew();
+void cardEventTimeout();
+s32 cardEventGet(void);           /* event that arrived */
+void cardEventsForget(void);      /* forget old events */
+s32 cardEventWait(void);          /* wait for the card */
+void cardEventsClear(void);
+s32 cardSync(s32 a, s32 *op, s32 *result);
+s32 cardExist(s32 port);
+s32 cardAccept(s32 port);
+s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *n);
+s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size);
+s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size);
+void cardClose(void);
+s32 cardCreateFile(s32 port, char *name, s32 blocks);
+s32 saveSum(void *p, s32 n);
+void saveSeal(void);
+s32 savePack(void);
+void saveUnpack(void);
+void saveFree(void);
 
 #endif
