@@ -1064,7 +1064,7 @@ s32 func_800B7210(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             u8 ask = 1;
 
             if (i < 3 && D_800DDB30->b839 == 0) {
@@ -1125,12 +1125,12 @@ void func_800B738C(void) {
             if (which == 2) {
                 if (f[D_800DAF20.fighter].items[0].b1 & 0x80) {
                     func_800BB320(0x90, 1, f[D_800DAF20.fighter].b434, 0);
-                    func_800C8A5C(func_800BC54C(D_800DAF20.fighter), D_800DAF20.hF8);
+                    func_800C8A5C(fighterBit(D_800DAF20.fighter), D_800DAF20.hF8);
                 }
             } else {
                 func_800C87C0();
                 func_800BB320(0x80, 1, f[D_800DAF20.fighter].b434, 0);
-                func_800C8A5C(func_800BC54C(D_800DAF20.fighter), func_800BC54C(D_800DAF20.target));
+                func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
             }
             D_800DAF20.h120 = D_800DB078[D_800DAF20.fighter].items[0].b2;
             cost = (D_800DDEF8[0].which + 1) * 10;
@@ -1170,7 +1170,7 @@ void func_800B738C(void) {
             if (D_800DB078[D_800DAF20.fighter].s.defends != 0) {
                 func_800B72D8(D_800DAF20.fighter, 0);
             }
-            func_800D1E88();
+            doAction();
             charBits(D_800DAF20.fighter).f3 = D_8006EB5C;
             D_800DDB30->vars[0x2E] = 1;
             func_8002B34C();
@@ -1225,7 +1225,7 @@ void func_800B7898(void) {
             func_800C8190();
             D_800DAF20.b112 = 5;
             func_800C8800(0);
-            func_800C8A5C(func_800BC54C(i), D_800DDB30->orders[i][0].targets);
+            func_800C8A5C(fighterBit(i), D_800DDB30->orders[i][0].targets);
             func_800C8144();
             switch (D_800DDB30->orders[i][0].stage) {
             case 2:
@@ -1340,13 +1340,13 @@ void func_800B7898(void) {
                         if (D_800DAF20.targets[j] == n || D_800DB078[n].s.stamina == 0) {
                             D_800DAF20.broken = 0;
                             D_800DAF20.h14C[0] = 0;
-                            func_800D06A8(1);
+                            comboChances(1);
                         }
                     }
                     if (D_800DB078[i].s.defends != 0) {
                         func_800B72D8(i, 1);
                     }
-                    func_800D1E88();
+                    doAction();
                     charBits(i).f3 = D_8006EB5C;
                     D_800DDB30->vars[0x2E] = 1;
                     func_8002B34C();
@@ -1422,14 +1422,14 @@ void func_800B8070(void) {
 
     m = 0xFF;
     for (i = 3; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             if (D_800DB078[i].s.wait != 0 && m >= D_800DB078[i].s.wait && D_800DB078[i].s.h5C == 0) {
                 m = (u8)D_800DB078[i].s.wait;
             }
         }
     }
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             D_800DB078[i].s.wait -= (u8)m;
             if (D_800DB078[i].s.wait < 0) {
                 D_800DB078[i].s.wait = 0;
@@ -1437,7 +1437,7 @@ void func_800B8070(void) {
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_800C82AC(i)) {
+        if (fighterIsAlive(i)) {
             D_800DB078[i].s.stamina += m * (D_800DB078[i].c.staminaRecovery + D_800DDBD0[i].h2);
             if (D_800DB078[i].s.stamina > 70) {
                 D_800DB078[i].s.stamina = 70;
@@ -1454,7 +1454,7 @@ void func_800B81EC(void) {
         s32 i;
 
         for (i = 0; i < 3; i++) {
-            if (func_800C82AC(i) && !(D_800DB078[i].s.w44 & 0x20304000) && D_800DB078[i].s.stamina >= 10) {
+            if (fighterIsAlive(i) && !(D_800DB078[i].s.w44 & 0x20304000) && D_800DB078[i].s.stamina >= 10) {
                 none = 0;
                 break;
             }
@@ -1488,7 +1488,7 @@ void func_800B82CC(void) {
     }
     for (i = 0, n = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if (func_800BC594(p->c.h30[i], j) != 0) {
+            if (hasFighterBit(p->c.h30[i], j) != 0) {
                 if ((D_800DB078[k].gridState[i * 10 + j] = (u8)((p->c.h40[n] & 0x4000) >> 8)) != 0) {
                     p->grid[i * 10 + j] = 0;
                     D_800DB078[k].gridSave[i * 10 + j] = 0xFFFF;
@@ -1980,8 +1980,8 @@ void func_800B98A8(void) {
     } else {
         charBits(id).eyes = 1;
     }
-    func_800D0508();
-    func_800D058C(id);
+    statusCombineAll();
+    lockElementsByStatus(id);
 }
 
 /* Step 4: name and elements. */
@@ -2257,7 +2257,7 @@ void func_800BA780(void) {
     func_800BCC84();
     if (D_8006EB5C == 1) {
         for (i = 0; i < 9; i++) {
-            if (func_800BC594(D_800DDF40, i)) {
+            if (hasFighterBit(D_800DDF40, i)) {
                 D_800DB078[i].s.actor->flags |= 2;
             }
         }
@@ -2296,7 +2296,7 @@ s32 func_800BA89C(u8 from, u8 dir, u8 kind) {
 
         *f = 0;
         if (dead) {
-            if (func_800BC594(D_800DDF40, i) != 0 && ((FIGHTERS[i].s.w44 & 0x80) || FIGHTERS[i].c.hB8 == 0)) {
+            if (hasFighterBit(D_800DDF40, i) != 0 && ((FIGHTERS[i].s.w44 & 0x80) || FIGHTERS[i].c.hB8 == 0)) {
                 SVECTOR *q = (SVECTOR *)((u8 *)v + k);
 
                 w = &D_800DB1E4[i];
@@ -2304,7 +2304,7 @@ s32 func_800BA89C(u8 from, u8 dir, u8 kind) {
                 q->vx += D_8007ED6C->t[0];
                 *f = 1;
             }
-        } else if (func_800C82AC(i) != 0 && FIGHTERS[i].s.h60 == 0 && func_800BC594(D_800DDEF8[18].kind /* FAKE: is D_800DDF40; one struct once? */, i) != 0) {
+        } else if (fighterIsAlive(i) != 0 && FIGHTERS[i].s.h60 == 0 && hasFighterBit(D_800DDEF8[18].kind /* FAKE: is D_800DDF40; one struct once? */, i) != 0) {
             SVECTOR *q = (SVECTOR *)((u8 *)v + k);
 
             w = &D_800DB1E4[i];
@@ -2402,14 +2402,14 @@ u8 func_800BAC48(u8 from, u8 dir, u8 kind) {
         n = 0;
         for (i = lo; i < hi; i++) {
             if (kind & 1) {
-                if (func_800BC594(D_800DDF40, i) != 0) {
+                if (hasFighterBit(D_800DDF40, i) != 0) {
                     if ((D_800DB078[i].s.w44 & 0x80) || D_800DB078[i].c.hB8 == 0) {
                         ids[n] = i;
                         n++;
                     }
                 }
             } else {
-                if (func_800C82AC(i) != 0 && D_800DB078[i].s.h60 == 0 && func_800BC594(D_800DDF40, i) != 0) {
+                if (fighterIsAlive(i) != 0 && D_800DB078[i].s.h60 == 0 && hasFighterBit(D_800DDF40, i) != 0) {
                     ids[n] = i;
                     n++;
                 }
@@ -2501,13 +2501,13 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
                 k = func_800BAC48(k, 0, f);
                 if (f & 1) {
                     m = 0;
-                    if (func_800BC594(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
-                        m = func_800BC54C(k);
+                    if (hasFighterBit(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
+                        m = fighterBit(k);
                         break;
                     }
-                } else if (func_800C82AC(k) != 0 && D_800DB078[k].s.h60 == 0) {
-                    if (func_800BC594(D_800DDF40, k) != 0) {
-                        m = func_800BC54C(k);
+                } else if (fighterIsAlive(k) != 0 && D_800DB078[k].s.h60 == 0) {
+                    if (hasFighterBit(D_800DDF40, k) != 0) {
+                        m = fighterBit(k);
                     }
                     break;
                 }
@@ -2518,13 +2518,13 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
                 k = func_800BAC48(k, 1, f);
                 if (f & 1) {
                     m = 0;
-                    if (func_800BC594(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
-                        m = func_800BC54C(k);
+                    if (hasFighterBit(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
+                        m = fighterBit(k);
                         break;
                     }
-                } else if (func_800C82AC(k) != 0 && D_800DB078[k].s.h60 == 0) {
-                    if (func_800BC594(D_800DDF40, k) != 0) {
-                        m = func_800BC54C(k);
+                } else if (fighterIsAlive(k) != 0 && D_800DB078[k].s.h60 == 0) {
+                    if (hasFighterBit(D_800DDF40, k) != 0) {
+                        m = fighterBit(k);
                     }
                     break;
                 }
@@ -2537,7 +2537,7 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
     D_800DAF20.hF8 = m;
     D_800DAF20.bFB = f & 0xF0;
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(m, i) != 0) {
+        if (hasFighterBit(m, i) != 0) {
             D_800DAF20.bFB++;
         }
     }
@@ -2566,15 +2566,15 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
     } else if (kind & 4) {
         lo = 0;
         hi = 0;
-        m = func_800BC54C(D_800DAF20.fighter);
+        m = fighterBit(D_800DAF20.fighter);
         k = D_800DAF20.fighter;
     } else if (kind & 0x40) {
         lo = 0;
         hi = 3;
         m = 0;
         for (i = 0; i < 3; i++) {
-            if (func_800BC594(D_800DDF40, i) != 0 && func_800C82AC(i) != 0) {
-                m |= func_800BC54C(i);
+            if (hasFighterBit(D_800DDF40, i) != 0 && fighterIsAlive(i) != 0) {
+                m |= fighterBit(i);
             }
         }
         k = -1;
@@ -2591,19 +2591,19 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
         m = 0;
         m2 = 0;
         for (i = 0; i < 3; i++) {
-            if (func_800BC594(D_800DDF40, i) != 0 && ((D_800DB078[i].s.w44 & 0x80) || D_800DB078[i].c.hB8 == 0)) {
-                m |= func_800BC54C(i);
+            if (hasFighterBit(D_800DDF40, i) != 0 && ((D_800DB078[i].s.w44 & 0x80) || D_800DB078[i].c.hB8 == 0)) {
+                m |= fighterBit(i);
             }
         }
         if (m == 0) {
             k = D_800DAF20.fighter;
             none = 1;
-            m = func_800BC54C(k);
+            m = fighterBit(k);
         } else {
             for (i = 0; i < 3; i++) {
-                if (func_800BC594(m, i) != 0) {
+                if (hasFighterBit(m, i) != 0) {
                     k = i;
-                    m2 |= func_800BC54C(i);
+                    m2 |= fighterBit(i);
                     break;
                 }
             }
@@ -2617,9 +2617,9 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
             if (k >= hi) {
                 k = lo;
             }
-            if (func_800C82AC(k) != 0 && D_800DB078[k].s.h60 == 0) {
-                if (func_800BC594(D_800DDF40, k) != 0 && !(kind & 0x10)) {
-                    m = func_800BC54C(k);
+            if (fighterIsAlive(k) != 0 && D_800DB078[k].s.h60 == 0) {
+                if (hasFighterBit(D_800DDF40, k) != 0 && !(kind & 0x10)) {
+                    m = fighterBit(k);
                 }
                 break;
             }
@@ -2637,7 +2637,7 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
     D_800DAF20.hF8 = m;
     D_800DAF20.bFB = kind & 0xF0;
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(m, i) != 0) {
+        if (hasFighterBit(m, i) != 0) {
             D_800DAF20.bFB++;
         }
     }
@@ -2839,7 +2839,7 @@ s16 func_800BBF74(void) {
     if (D_8006EB5C != 1 || D_800DAF20.b112 == 2) {
         PushMatrix();
         for (i = 0; i < 9; i++) {
-            if (func_800BC594(D_800DAF20.hF8, i)) {
+            if (hasFighterBit(D_800DAF20.hF8, i)) {
                 RotMatrixZYX_gte(&r, &m);
                 getMark(D_800DB078[i].s.actor, 0xE, &mark, &bone);
                 m.t[0] = D_800DB078[i].s.actor->pos.vx >> 12;
@@ -2948,28 +2948,28 @@ void func_800BC4F8(s16 x, s16 y, s32 n, s32 color) {
 }
 
 /* Bits of fighters. */
-u16 func_800BC54C(u8 i) {
+u16 fighterBit(u8 i) {
     return D_800D8D3C[i];
 }
 
-u16 func_800BC56C(u8 i) {
+u16 fighterBitsWithout(u8 i) {
     return ~D_800D8D3C[i];
 }
 
-u16 func_800BC594(u16 m, u8 i) {
+u16 hasFighterBit(u16 m, u8 i) {
     return D_800D8D3C[i] & m;
 }
 
 /* Bits of a status. */
-u32 func_800BC5B4(u8 i) {
+u32 statusBit(u8 i) {
     return D_800D8D5C[i];
 }
 
-u32 func_800BC5D4(u8 i) {
+u32 statusBitsWithout(u8 i) {
     return ~D_800D8D5C[i];
 }
 
-u32 func_800BC5F4(u32 m, u8 i) {
+u32 hasStatusBit(u32 m, u8 i) {
     return m & D_800D8D5C[i];
 }
 
@@ -3170,7 +3170,7 @@ void func_800BCC84(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             D_800DB078[i].s.actor->flags &= 0xFFFD;
             if (D_800DB078[i].c.hB8 != 0 && !(D_800DB078[i].s.w44 & 0x80) && D_800DB078[i].s.h5C == 0) {
                 D_800DB078[i].s.actor->flags &= 0xFFFC;
@@ -3349,7 +3349,7 @@ void func_800BD414(void) {
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_800BC594(D_800DDF40, i))
+        if (hasFighterBit(D_800DDF40, i))
             func_800BD2BC(i);
     }
 }
@@ -3708,8 +3708,8 @@ void func_800BE51C(u32 status, s32 side) {
         i = 0;
         n = 7;
         for (k = i; i < 32; i++) {
-            if (func_800BC5F4(mask, i)) {
-                if (func_800BC5F4(status, i)) {
+            if (hasStatusBit(mask, i)) {
+                if (hasStatusBit(status, i)) {
                     func_800BC4A0(D_800D8F90[(u8)side * 2 + k / 9], D_800D8F98[k], n);
                     k++;
                 }
@@ -5823,12 +5823,12 @@ s32 func_800C421C(void) {
         a = 1;
         b = 1;
         for (i = 0; i < 3; i++) {
-            if (func_800BC594(D_800DDF40, i) != 0 && (D_800DB078[i].s.w44 & (STATUS_FROZEN | STATUS_DOWN)) == 0) {
+            if (hasFighterBit(D_800DDF40, i) != 0 && (D_800DB078[i].s.w44 & (STATUS_FROZEN | STATUS_DOWN)) == 0) {
                 a = 0;
             }
         }
         for (i = 3; i < 9; i++) {
-            if (func_800BC594(D_800DDF40, i) != 0) {
+            if (hasFighterBit(D_800DDF40, i) != 0) {
                 if (D_800DB078[i].s.h5E != 0) {
                     b = 0;
                 } else if (D_800DB078[i].s.h5C == 0) {
@@ -5931,7 +5931,7 @@ void func_800C4500(void) {
         }
         func_800C3E60();
     } while ((u8)func_800C421C() != 0);
-    func_800CE0E4();
+    keepStolen();
     func_800BCC84();
     func_800C3F5C();
     while (func_80044DD4() != 0) {
@@ -5942,7 +5942,7 @@ void func_800C4500(void) {
     }
 }
 /* No critical hit: who acts and the target. */
-void func_800C476C(void) {
+void hitNoCritical(void) {
     BattleChar *t = D_800DDD38;
     s32 a = D_800DDC28.target;
     s32 b = D_800DDC28.who;
@@ -5952,7 +5952,7 @@ void func_800C476C(void) {
 }
 
 /* Both miss. (h10: 0: damage, 1: nothing, 2: misses, 3: heals, 0xFF: not known yet) */
-void func_800C47C8(void) {
+void hitMissesBoth(void) {
     BattleChar *t = D_800DDD38;
     s32 a = D_800DDC28.target;
     s32 b = D_800DDC28.who;
@@ -5961,24 +5961,26 @@ void func_800C47C8(void) {
     t[b].h10 = 2;
 }
 
-void func_800C4810(void) {
+/* Only the target does. */
+void hitMissesTarget(void) {
     D_800DDD38[D_800DDC28.target].h10 = 2;
 }
 
 /* The same if the element did not work. */
-void func_800C483C(void) {
+void hitMissesBothIfFailed(void) {
     if (!D_800DDC28.works) {
-        func_800C47C8();
+        hitMissesBoth();
     }
 }
 
-void func_800C4868(void) {
+void hitMissesTargetIfFailed(void) {
     if (!D_800DDC28.works) {
-        func_800C4810();
+        hitMissesTarget();
     }
 }
 
-void func_800C4894(void) {
+/* Nothing happens to the target. */
+void hitDoesNothing(void) {
     BattleChar *t = D_800DDD38;
     BattleChar *e;
 
@@ -5986,21 +5988,23 @@ void func_800C4894(void) {
     e = &t[D_800DDC28.who];
     if (e->h10 == 0xFF) {
         e->h10 = 1;
-        func_800C476C();
+        hitNoCritical();
     }
 }
 
-void func_800C4908(void) {
+/* It heals. */
+void hitHeals(void) {
     BattleChar *t = D_800DDD38;
     s32 a = D_800DDC28.target;
     s32 b = D_800DDC28.who;
 
     t[a].h10 = 3;
     t[b].h10 = 3;
-    func_800C476C();
+    hitNoCritical();
 }
 
-void func_800C4968(void) {
+/* It does damage. */
+void hitDamages(void) {
     BattleChar *t = D_800DDD38;
     s32 a = D_800DDC28.target;
     s32 b = D_800DDC28.who;
@@ -6009,8 +6013,8 @@ void func_800C4968(void) {
     t[b].h10 = 0;
 }
 
-/* Changes of the damage by both sides. */
-void func_800C49AC(void) {
+/* Accessories: who acts does 125 percent, the target takes 75. */
+void hitEquipmentBonus(void) {
     FighterBonus *t = D_800DDBD0;
     BattleHit *c = &D_800DDC28;
 
@@ -6021,7 +6025,7 @@ void func_800C49AC(void) {
 }
 
 /* Does an attack hit? Every hit of the combo before raises the chance; somebody who sleeps is always hit and wakes up. */
-void func_800C4A68(void) {
+void hitRollAttack(void) {
     s32 i, n;
     Battle *g = &D_800DAF20;
     s32 k;
@@ -6050,7 +6054,7 @@ void func_800C4A68(void) {
     if (D_800DDC28.toStatus[0] & STATUS_SLEEP) {
         D_800DDC28.chance = 100;
         D_800DB078[D_800DDC28.target].b3E0[D_800D8C0C[0xE]] = 0;
-        D_800DDC28.toChar->wA8 &= func_800BC5D4(0xE);
+        D_800DDC28.toChar->wA8 &= statusBitsWithout(0xE);
     }
     if ((u16)func_80019690(0, 1000) > D_800DDC28.chance * 10) {
         D_800DDC28.miss = 1;
@@ -6059,13 +6063,13 @@ void func_800C4A68(void) {
         D_800DDD38[D_800DDC28.target].h10 = 2;
         if (D_800DDD38[D_800DDC28.who].h10 == 0xFF) {
             D_800DDD38[D_800DDC28.who].h10 = 2;
-            func_800C476C();
+            hitNoCritical();
         }
     }
 }
 
 /* Does an element work? */
-u8 func_800C4D08(void) {
+u8 hitRollElement(void) {
     D_800DDC28.works = 0;
     if ((u16)func_80019690(1, 0x63) <= D_800DDC28.element->hA) {
         D_800DDC28.works = 1;
@@ -6073,7 +6077,8 @@ u8 func_800C4D08(void) {
     return D_800DDC28.works;
 }
 
-void func_800C4D68(void) {
+/* Does the target resist the weapon, or is the weapon made for it? */
+void hitWeaponKind(void) {
     BattleHit *d = &D_800DDC28;
 
     if (d->w58 & d->byStatus[1]) {
@@ -6084,7 +6089,8 @@ void func_800C4D68(void) {
     }
 }
 
-void func_800C4DB0(void) {
+/* The same for an element. */
+void hitElementKind(void) {
     u32 m = D_800DDC28.toStatus[1] & 0xE007FFFF;
 
     if (D_800DDC28.element->w1C & m) {
@@ -6093,7 +6099,7 @@ void func_800C4DB0(void) {
 }
 
 /* How well the colors of attack, target and field go together. */
-void func_800C4DE8(s32 a) {
+void hitColors(s32 a) {
     s32 i;
     s32 k;
 
@@ -6143,7 +6149,7 @@ void func_800C4DE8(s32 a) {
 }
 
 /* The last step: damage, nothing or healing; a: of an element. */
-void func_800C50AC(u8 a) {
+void hitFinish(u8 a) {
     u8 m = 0;
     u8 c = 0;
 
@@ -6173,7 +6179,7 @@ void func_800C50AC(u8 a) {
     }
     if (m != 0) {
         D_800DDC28.damage = -1;
-        func_800C47C8();
+        hitMissesBoth();
         if (D_800DAF20.kind != 1) {
             D_800DDC28.miss = 1;
         }
@@ -6181,26 +6187,26 @@ void func_800C50AC(u8 a) {
         if (D_800DDC28.color == D_800D940C[D_800DDC28.toColor]) {
             D_800DDC28.damage = D_800DDC28.damage * 300 / 200;
         }
-        func_800C49AC();
+        hitEquipmentBonus();
         if (D_800DDC28.damage != 0) {
             if (c != 0) {
-                func_800C4908();
+                hitHeals();
             } else {
-                func_800C4968();
+                hitDamages();
             }
             if (D_800DDC28.byStatus[1] & 0x40000) {
                 D_800DDD38[D_800DDC28.who].h10 = 3;
                 D_800DDD38[D_800DDC28.who].h2A = D_800DDC28.damage;
             }
         } else {
-            func_800C4894();
+            hitDoesNothing();
         }
     }
     D_800DDD38[D_800DDC28.target].h2A = D_800DDC28.damage;
 }
 
 /* The same for damage that is fixed. */
-void func_800C52F8(void) {
+void hitFinishFixed(void) {
     BattleHit *d = &D_800DDC28;
     u8 f1 = 0;
     u8 f2 = 0;
@@ -6213,28 +6219,28 @@ void func_800C52F8(void) {
         f2 = 1;
     if (f1) {
         d->damage = -1;
-        func_800C47C8();
+        hitMissesBoth();
         if (D_800DAF20.kind != 1)
             d->miss = 1;
     } else {
-        func_800C49AC();
+        hitEquipmentBonus();
         if (d->damage != 0) {
             if (f2)
-                func_800C4908();
+                hitHeals();
             else
-                func_800C4968();
+                hitDamages();
             if (D_800DDC28.byStatus[1] & 0x40000) {
                 D_800DDD38[D_800DDC28.who].h10 = 3;
                 D_800DDD38[D_800DDC28.who].h2A = D_800DDC28.damage;
             }
         } else {
-            func_800C4894();
+            hitDoesNothing();
         }
     }
 }
 
 /* Damage of an attack: critical hits, luck. */
-void func_800C542C(void) {
+void hitAttackDamage(void) {
     s32 lo = 0;
     s32 hi = 0xF;
     u8 c;
@@ -6265,17 +6271,17 @@ void func_800C542C(void) {
             D_800DDC28.percent = (u8)c;
         }
     } else {
-        func_800C476C();
+        hitNoCritical();
         D_800DDC28.percent = 0;
     }
     if (D_800DDC28.target < 3 && D_800DAF20.b131[D_800DDC28.target] != 0) {
         D_800DDC28.h7C /= 2;
     }
-    func_800C50AC(0);
+    hitFinish(0);
 }
 
 /* Damage of an element. */
-void func_800C5658(void) {
+void hitElementDamage(void) {
     u8 v;
     s32 x, y, z, f, g;
 
@@ -6292,7 +6298,7 @@ void func_800C5658(void) {
         D_800DDD38[f].w14 |= 4;
         D_800DDD38[g].w14 |= 4;
     } else {
-        func_800C476C();
+        hitNoCritical();
     }
     if (D_800DB078[D_800DDC28.target].stats.h1C[5] < 100) {
         D_800DDC28.h7C = D_800DDC28.h7C * 120 / 100;
@@ -6315,12 +6321,13 @@ void func_800C5658(void) {
     }
 }
 
-void func_800C5964(void) {
-    func_800C5658();
-    func_800C50AC(1);
+void hitElementDamageFinish(void) {
+    hitElementDamage();
+    hitFinish(1);
 }
 
-void func_800C598C(void) {
+/* The last step of healing; for some targets it is damage. */
+void hitFinishHeal(void) {
     BattleHit *d = &D_800DDC28;
     u16 t = d->h74;
     s16 a;
@@ -6335,27 +6342,27 @@ void func_800C598C(void) {
     if (b >= 1000)
         d->damage = 999;
     D_800DDD38[d->target].h2A = d->damage;
-    func_800C49AC();
+    hitEquipmentBonus();
     if (d->damage != 0) {
         if (d->toStatus[1] & 0x02000000) {
             D_800DDD38[d->target].h10 = 0;
         } else {
-            func_800C4908();
+            hitHeals();
         }
     } else {
-        func_800C4894();
+        hitDoesNothing();
     }
 }
 
 /* Damage whose HP go to who acts. */
-void func_800C5ACC(void) {
-    func_800C5658();
+void hitDrain(void) {
+    hitElementDamage();
     D_800DDC28.damage = D_800DDC28.h7C * (D_800DDC28.percent + 100) / 100;
     if (D_800DDC28.damage < 0) {
         D_800DDC28.damage = 0;
     }
     if (D_800DDC28.toStatus[1] & 0x10000) {
-        func_800C47C8();
+        hitMissesBoth();
         D_800DDC28.damage = -1;
         if (D_800DAF20.kind != 1) {
             D_800DDC28.miss = 1;
@@ -6364,12 +6371,12 @@ void func_800C5ACC(void) {
         if (D_800DDC28.color == D_800D940C[D_800DDC28.toColor]) {
             D_800DDC28.damage = D_800DDC28.damage * 300 / 200;
         }
-        func_800C49AC();
+        hitEquipmentBonus();
         if (D_800DDC28.damage != 0) {
             D_800DDD38[D_800DDC28.who].h10 = 3;
             D_800DDD38[D_800DDC28.target].h10 = 0;
         } else {
-            func_800C4894();
+            hitDoesNothing();
         }
     }
     if (D_800DDC28.element->hE != 0) {
@@ -6380,25 +6387,26 @@ void func_800C5ACC(void) {
     D_800DDD38[D_800DDC28.target].h2A = D_800DDC28.damage;
 }
 
-void func_800C5CC4(void) {
+/* The same for a fixed number. */
+void hitFinishFixedHeal(void) {
     BattleHit *c = &D_800DDC28;
 
     c->damage = c->h74;
-    func_800C49AC();
+    hitEquipmentBonus();
     D_800DDD38[c->target].h2A = c->damage;
     if (c->damage) {
         if (c->toStatus[1] & 0x2000000) {
-            func_800C4968();
+            hitDamages();
         } else {
-            func_800C4908();
+            hitHeals();
         }
     } else {
-        func_800C4894();
+        hitDoesNothing();
     }
 }
 
 /* Strength of an attack: a sum of random numbers for each side. */
-void func_800C5D64(void) {
+void hitAttackStrength(void) {
     s32 i;
     s32 a;
     s32 b;
@@ -6433,7 +6441,7 @@ void func_800C5D64(void) {
 }
 
 /* Strength of an element. */
-void func_800C5F0C(void) {
+void hitElementStrength(void) {
     s32 i, s, t, r;
 
     for (i = 0, s = 0; i <= D_800DDC28.nmagic + D_800DDC28.magic; i++) {
@@ -6465,7 +6473,7 @@ void func_800C5F0C(void) {
 }
 
 /* How much is healed. */
-void func_800C61A4(s16 a0) {
+void hitHealStrength(s16 a0) {
     s32 i, sum;
 
     sum = i = 0;
@@ -6477,16 +6485,16 @@ void func_800C61A4(s16 a0) {
         D_800DDC28.h74 = 1;
 }
 
-void func_800C6284(void) {
-    func_800C61A4(D_800DDC28.element->hA);
+void hitHealStrengthA(void) {
+    hitHealStrength(D_800DDC28.element->hA);
 }
 
-void func_800C62B0(void) {
-    func_800C61A4(D_800DDC28.element->hC);
+void hitHealStrengthC(void) {
+    hitHealStrength(D_800DDC28.element->hC);
 }
 
 /* Strength of an element that uses the attack of the weapon. */
-void func_800C62DC(s16 a) {
+void hitTechStrengthOf(s16 a) {
     s32 i, s, t, v;
 
     i = 0;
@@ -6510,20 +6518,22 @@ void func_800C62DC(s16 a) {
     D_800DDC28.h78 = D_800DDC28.h76 = D_800DDC28.h74;
 }
 
-void func_800C6494(void) {
-    func_800C62DC(D_800DDC28.element->h8);
+void hitTechStrength(void) {
+    hitTechStrengthOf(D_800DDC28.element->h8);
 }
 
-void func_800C64C0(void) {
+/* Items heal a fixed number. */
+void hitFixedHealStrength(void) {
     D_800DDC28.h74 = (u16)D_800DDC28.element->hA;
 }
 
-void func_800C64DC(s16 a0) {
-    func_800C62DC((s16)((u16)D_800DDC28.element->h8 + D_8007104E * a0));
+/* PiggyBoink: stronger by a number of the saved game. */
+void hitPiggyBoinkStrength(s16 a0) {
+    hitTechStrengthOf((s16)((u16)D_800DDC28.element->h8 + D_8007104E * a0));
 }
 
 /* Give back stamina, at most 7.0. */
-void func_800C6528(s16 a0) {
+void hitGiveStamina(s16 a0) {
     Fighter *t = D_800DB078;
     BattleHit *c = &D_800DDC28;
 
@@ -6533,7 +6543,7 @@ void func_800C6528(s16 a0) {
 }
 
 /* Used elements of the target can be used again, each with a chance of a0 percent. */
-void func_800C65B8(s16 a0) {
+void hitRecoverElements(s16 a0) {
     s32 i;
 
     for (i = 0; i < 80; i++) {
@@ -6547,16 +6557,16 @@ void func_800C65B8(s16 a0) {
 }
 
 /* The target gets status a0 of word a1, if it is not immune and does not have it. */
-void func_800C6670(u8 a0, u8 a1) {
+void statusAdd(u8 a0, u8 a1) {
     u32 m;
     s32 j;
     BattleHit *d;
     u8 k;
 
-    m = func_800BC5B4(a0);
+    m = statusBit(a0);
     d = &D_800DDC28;
     j = a1;
-    if (!(m & d->toStatus[j]) && !(d->immune[j] & func_800BC5B4(a0))) {
+    if (!(m & d->toStatus[j]) && !(d->immune[j] & statusBit(a0))) {
         charStatus(d->toChar)[j + 2] |= m;
         if (m & D_800D8C4C[j]) {
             k = D_800D8C0C[a0 + (j << 5)];
@@ -6571,8 +6581,8 @@ void func_800C6670(u8 a0, u8 a1) {
 }
 
 /* Take a status away again; c: from who acts. */
-void func_800C67F8(u8 a, u8 b, u8 c) {
-    u32 m = func_800BC5B4(a);
+void statusRemove(u8 a, u8 b, u8 c) {
+    u32 m = statusBit(a);
 
     if (c != 0) {
         charStatus(D_800DDC28.byChar)[b + 2] &= ~m;
@@ -6589,7 +6599,7 @@ void func_800C67F8(u8 a, u8 b, u8 c) {
 }
 
 /* Try to give the target status a and b (31 to 29 of b: ...); 1: one of them worked. */
-u8 func_800C692C(s32 a, s32 b) {
+u8 statusTry(s32 a, s32 b) {
     s32 v[2];
     u8 r = 0;
     u8 f = 0;
@@ -6628,11 +6638,11 @@ u8 func_800C692C(s32 a, s32 b) {
     h = D_800DDC28.element->hA;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 0x20; i++) {
-            if (func_800BC5F4(v[j], (u8)i) != 0) {
-                if (!(D_800DDC28.immune[j] & func_800BC5B4((u8)i))) {
+            if (hasStatusBit(v[j], (u8)i) != 0) {
+                if (!(D_800DDC28.immune[j] & statusBit((u8)i))) {
                     u8 ok;
 
-                    if (func_800BC5F4(D_800DDC28.weak[j], (u8)i) != 0) {
+                    if (hasStatusBit(D_800DDC28.weak[j], (u8)i) != 0) {
                         p = h << 1;
                     } else {
                         p = h;
@@ -6640,13 +6650,13 @@ u8 func_800C692C(s32 a, s32 b) {
                     ok = 1;
                     if (f) {
                         if (j == 1 && (i < 6 || i > 0x1C)) {
-                            func_800C6670((u8)i, 1);
+                            statusAdd((u8)i, 1);
                             ok = 0;
                         }
                     }
                     if (ok) {
                         if (p >= (u16)func_80019690(1, 0x63)) {
-                            func_800C6670((u8)i, (u8)j);
+                            statusAdd((u8)i, (u8)j);
                             r = 1;
                         }
                     }
@@ -6660,23 +6670,24 @@ u8 func_800C692C(s32 a, s32 b) {
 void func_800C6B9C(void) {
 }
 
-u8 func_800C6BA4(void) {
-    return func_800C692C(D_800DDC28.element->cures, D_800DDC28.element->w1C & 0xE007FFFF);
+/* The status of the element. */
+u8 statusTryElement(void) {
+    return statusTry(D_800DDC28.element->cures, D_800DDC28.element->w1C & 0xE007FFFF);
 }
 
 /* All of them for sure. */
-void func_800C6BDC(u32 a0, u8 a1) {
+void statusAddAll(u32 a0, u8 a1) {
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        if (func_800BC5F4(a0, i)) {
-            func_800C6670(i, a1);
+        if (hasStatusBit(a0, i)) {
+            statusAdd(i, a1);
         }
     }
 }
 
 /* Take all of them away. */
-void func_800C6C4C(s32 a0, u32 a1, s32 a2) {
+void statusRemoveAll(s32 a0, u32 a1, s32 a2) {
     u32 m[2];
     s32 i, j;
 
@@ -6684,27 +6695,30 @@ void func_800C6C4C(s32 a0, u32 a1, s32 a2) {
     m[1] = a1;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 0x20; i++) {
-            if (func_800BC5F4(m[j], i)) {
-                func_800C67F8(i, j, a2);
+            if (hasStatusBit(m[j], i)) {
+                statusRemove(i, j, a2);
             }
         }
     }
 }
 
-void func_800C6CE4(void) {
-    func_800C6C4C(D_800DDC28.element->cures, D_800DDC28.element->w1C & 0xE007FFFF, 0);
+/* The element takes its status away. */
+void statusCureElement(void) {
+    statusRemoveAll(D_800DDC28.element->cures, D_800DDC28.element->w1C & 0xE007FFFF, 0);
 }
 
-u8 func_800C6D20(void) {
-    return ((u8 (*)())func_800C692C)() /* its own arguments go through */;
+/* statusTry again. */
+u8 statusTryThrough(void) {
+    return ((u8 (*)())statusTry)() /* its own arguments go through */;
 }
 
-void func_800C6D40(s32 a0) {
+/* Who is hit wakes up and is no longer confused, unless the hit does just that. */
+void statusWakeUp(s32 a0) {
     if (!(a0 & 0x4000)) {
-        func_800C67F8(0xE, 0, 0);
+        statusRemove(0xE, 0, 0);
     }
     if (!(a0 & 0x100000)) {
-        func_800C67F8(0x14, 0, 0);
+        statusRemove(0x14, 0, 0);
     }
 }
 
@@ -6891,7 +6905,7 @@ s32 func_800C7300(void) {
                 c->b30 = 0;
                 if (c->w48 & 0x3F) {
                     for (j = 0; j < 6; j++) {
-                        if (func_800BC5F4(c->w48, j)) {
+                        if (hasStatusBit(c->w48, j)) {
                             c->b4D = D_800D942C[j];
                             break;
                         }
@@ -7103,10 +7117,10 @@ void func_800C81B0(void) {
 }
 
 /* Is fighter a0 there and alive? */
-u8 func_800C82AC(u8 a0) {
+u8 fighterIsAlive(u8 a0) {
     u8 r = 0;
 
-    if (func_800BC594(D_800DDF40, a0) != 0) {
+    if (hasFighterBit(D_800DDF40, a0) != 0) {
         if (!(D_800DB078[a0].s.w44 & STATUS_DOWN)) {
             r = D_800DB078[a0].c.hB8 != 0;
         }
@@ -7294,13 +7308,13 @@ void func_800C8A5C(u16 a0, u16 a1) {
     n = i;
     m = i;
     for (; i < 9; i++) {
-        if (func_800BC594(a0, i)) {
+        if (hasFighterBit(a0, i)) {
             ((Casters *)((u8 *)&D_800DAF20 + n))->bEC = i;
             D_800DDB60[D_800DDAA9] = i;
             n++;
             D_800DDAA9++;
         }
-        if (func_800BC594(a1, i) && func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(a1, i) && hasFighterBit(D_800DDF40, i)) {
             ((Casters *)((u8 *)&D_800DAF20 + m))->targets[0] = i;
             m++;
         }
@@ -7814,12 +7828,12 @@ void func_800CA270(void) {
             D_800DAF20.b103++;
             D_800DA728[D_800DAF20.fighter].b11 = 1;
             D_800DABD8[D_800DAF20.fighter] = 1;
-            func_800C8A5C(func_800BC54C(D_800DAF20.fighter), func_800BC54C(D_800DAF20.target));
+            func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
             D_800DA61C.kind = 1;
             D_800DDD38[D_800DAF20.fighter].hC = 0x80;
             D_800DA61C.which = 0;
             if (D_800DAF20.broken - 1 != D_800DAF20.fighter) {
-                func_800D06A8(D_800DDFA0);
+                comboChances(D_800DDFA0);
             }
             func_800C8748();
             D_800DB078[D_800DAF20.fighter].b434 = D_800DAF20.target;
@@ -7916,7 +7930,7 @@ void func_800CA670(void) {
                     D_8006EB5C = 0;
                     func_800C87C0();
                     func_800BB320(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
-                    func_800C8A5C(func_800BC54C(D_800DAF20.fighter), func_800BC54C(D_800DAF20.target));
+                    func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
                     if (D_800DB078[D_800DAF20.target].c.hB8 == 0 || (D_800DB078[D_800DAF20.target].c.wB0 & STATUS_DOWN)) {
                         D_800DAF20.b103 = 1;
                         ok = 0;
@@ -8163,12 +8177,12 @@ void func_800CAC98(void) {
     D_800DAF20.b135[0] = D_800DAF20.b135[1] = D_800DAF20.b135[2] = 1;
     while (i < 3) {
         i++;
-        if (func_800BC594(D_800DB078[D_800DAF20.fighter].gridState[D_800DAF20.hE4 * 10 + D_800DAF20.h106], i)) {
+        if (hasFighterBit(D_800DB078[D_800DAF20.fighter].gridState[D_800DAF20.hE4 * 10 + D_800DAF20.h106], i)) {
             cnt++;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_800BC594(D_800DB078[D_800DAF20.fighter].gridState[D_800DAF20.hE4 * 10 + D_800DAF20.h106], i + 1)) {
+        if (hasFighterBit(D_800DB078[D_800DAF20.fighter].gridState[D_800DAF20.hE4 * 10 + D_800DAF20.h106], i + 1)) {
             switch (cnt) {
             case 1:
                 D_800DAF20.b135[i] = 2;
@@ -8275,7 +8289,7 @@ void func_800CB780(void) {
         D_800DAF20.b112 = 5;
         if (D_800DDFAC == 0xEE) {
             c = 0;
-            t = func_800BC54C(D_800DAF20.target);
+            t = fighterBit(D_800DAF20.target);
         }
         if (c != 0) {
             Element *q = &D_800DDEF0[D_800DA790[D_800DAF20.fighter][D_800DDBA8]];
@@ -8287,10 +8301,10 @@ void func_800CB780(void) {
             if (f & 0x10) {
                 t = D_800DAF20.hF8;
             } else {
-                t = func_800BC54C(D_800DAF20.target);
+                t = fighterBit(D_800DAF20.target);
             }
         }
-        func_800C8A5C(func_800BC54C(D_800DAF20.fighter), t);
+        func_800C8A5C(fighterBit(D_800DAF20.fighter), t);
         D_800DAF20.ncommands++;
         D_800DDEF8[D_800DAF20.ncommands].kind = 1;
         if (D_800DAE58.b0 != 0 && D_800DAE58.b3 == 2 && D_800DAE58.element != 0) {
@@ -8326,7 +8340,7 @@ void func_800CBA30(void) {
 
     func_800C99D8();
     for (i = 0; i < 9; i++) {
-        if (func_800C82AC(i)) {
+        if (fighterIsAlive(i)) {
             D_800DB078[i].s.actor->rot.vy = D_800DB078[i].s.homeAngle << 6;
         }
     }
@@ -8349,9 +8363,9 @@ void func_800CBAE0(void) {
     u8 n = 0;
 
     D_800DAF20.h14C[0] = 0;
-    func_800D06A8(1);
+    comboChances(1);
     D_800DDEF8[0].kind = 2;
-    if (func_800D0BD8() != 0) {
+    if (finishAction() != 0) {
         D_800DDD38[D_800DAF20.fighter].w14 |= 0x200;
     } else {
         charBits(D_800DAF20.fighter).w20 = D_800DB078[D_800DAF20.fighter].c.wA8 | D_800DB078[D_800DAF20.fighter].c.wB0;
@@ -8361,7 +8375,7 @@ void func_800CBAE0(void) {
     D_800DAF20.b103 += 4;
     D_800DAF20.b131[D_800DAF20.fighter] = 1;
     for (i = 0; i < 3; i++) {
-        if (func_800C82AC(i) == 0) {
+        if (fighterIsAlive(i) == 0) {
             n++;
         } else if (D_800DB078[i].s.w44 & (CANNOT_ACT & ~STATUS_DOWN)) {
             n++;
@@ -8388,7 +8402,7 @@ void func_800CBD34(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (func_800C82AC(i))
+        if (fighterIsAlive(i))
             scriptStart(D_800DB078[i].s.actor, 7, 0);
     }
     func_8003F940(0x637365, 0x800000, 0x80, 0x7F);
@@ -8509,9 +8523,9 @@ u8 func_800CC0F0(void) {
     one = 1;
     D_800DAF20.running = one;
     D_800DDB30->vars[0x2E] = 0;
-    func_800D0508();
+    statusCombineAll();
     do {
-        func_800D058C(i);
+        lockElementsByStatus(i);
         i += 1;
     } while (i < 3);
     D_800DABDE = 0;
@@ -8710,7 +8724,7 @@ void func_800CC6B8(void) {
         i = 0;
         D_800D9488 = 0;
         for (; i < 0x100; i++) {
-            if (func_800BC594(D_800DDB30->vars[i / 16 + 0x30], i % 16) != 0) {
+            if (hasFighterBit(D_800DDB30->vars[i / 16 + 0x30], i % 16) != 0) {
                 do { /* FAKE: only steers register allocation */
                     do { /* FAKE: only steers register allocation */
                         s2[0] = 9;
@@ -8770,7 +8784,7 @@ void func_800CC9F4(void) {
             D_800DDFB8[i] = 0xFF;
         }
         func_800CC6B8();
-        D_800DAF20.hF8 = func_800BC54C(D_800DAF20.fighter);
+        D_800DAF20.hF8 = fighterBit(D_800DAF20.fighter);
         D_800D9486 = 0;
         D_800D9484 = 0;
         D_800D9482 = 0;
@@ -8901,7 +8915,7 @@ void func_800CD058(u8 a, void *x) {
     if (r != 0 && !(D_800DB078[a].c.bA6 & 0x80)) {
         u32 b = D_800DB078[a].c.b2B;
 
-        D_800DDB30->vars[(b >> 4) + 0x30] |= func_800BC54C(b & 0xF);
+        D_800DDB30->vars[(b >> 4) + 0x30] |= fighterBit(b & 0xF);
     }
 }
 
@@ -8909,7 +8923,7 @@ void func_800CD160(void) {
 }
 
 /* Level of the grid that fighter a1 has after a0 more. */
-s16 func_800CD168(s16 a0, u8 a1) {
+s16 gridLevelAfter(s16 a0, u8 a1) {
     Fighter *t = D_800DB078;
     Fighter *e = &t[a1];
     s16 v = e->s.h2 + a0;
@@ -8923,63 +8937,68 @@ s16 func_800CD168(s16 a0, u8 a1) {
     return v;
 }
 
-/* The effects of the elements. element->hE often chooses a variant. */
+/* The effects of the elements, table D_800D948C; the names are ours, many after the only element that uses them.
+ * element->hE often chooses a variant. No element has effect 8, B, 10 to 1C, 1F, 22, 24, 25 or 29. */
 
-void func_800CD1E0(void) {
+/* 0: damage, perhaps with a status: AquaBeam, Fireball, ... hE 0x8000: a status or damage, not both. */
+void effectDamage(void) {
     u8 r = 1;
-    u8 v = func_800C6BA4();
+    u8 v = statusTryElement();
     Element *p = D_800DDC28.element;
 
     if (p->hE & 0x8000)
         r = (v == 0);
     if (((u16)p->hE & 0x4000) && (D_800DDC28.toStatus[1] & 0x2000000)) {
-        func_800C4968();
+        hitDamages();
         r = 0;
-        func_800C6BDC(0x80, 0);
+        statusAddAll(0x80, 0);
     }
     if (r) {
-        func_800C4DB0();
-        func_800C4DE8(1);
-        func_800C5F0C();
-        func_800C5964();
+        hitElementKind();
+        hitColors(1);
+        hitElementStrength();
+        hitElementDamageFinish();
         func_800C6D9C();
     }
 }
 
-void func_800CD29C(void) {
+/* 1: a status, or (hE 1) cure it: AntiRed, HiRes, Purify, Medicine, ... */
+void effectStatus(void) {
     BattleChar *t = D_800DDD38;
     BattleHit *c = &D_800DDC28;
 
     t[c->target].h10 = 0;
     if (!((u16)D_800DDC28.element->hE & 1)) {
-        c->works = func_800C6BA4();
+        c->works = statusTryElement();
     } else {
-        func_800C6CE4();
+        statusCureElement();
     }
-    func_800C4868();
+    hitMissesTargetIfFailed();
 }
 
-void func_800CD31C(void) {
+/* 2: HellSoul, HellBound: if it fails, one of two other status is tried. */
+void effectHellSoul(void) {
     BattleHit *c;
-    u8 v = func_800C6BA4();
+    u8 v = statusTryElement();
 
     c = &D_800DDC28;
     c->works = v;
     if (!v) {
-        c->works = ((u8 (*)(u32, s32))func_800C6D20)((u16)func_80019690(0, 1) ? 0x40000 : 0x20000, 0);
+        c->works = ((u8 (*)(u32, s32))statusTryThrough)((u16)func_80019690(0, 1) ? 0x40000 : 0x20000, 0);
     }
     D_800DDD38[D_800DDC28.target].h10 = 0;
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-void func_800CD3A4(void) {
+/* 3: Cure, Heal, ... */
+void effectHeal(void) {
     if (D_800DDC28.element->hE == 0) {
-        func_800C6284();
-        func_800C598C();
-        func_800C6CE4();
-        func_800C6528(D_800DDC28.element->h8);
+        hitHealStrengthA();
+        hitFinishHeal();
+        statusCureElement();
+        hitGiveStamina(D_800DDC28.element->h8);
     }
-    func_800C65B8(D_800DDC28.element->hC);
+    hitRecoverElements(D_800DDC28.element->hC);
 }
 
 static __inline__ s32 levelWentUp(u16 t) {
@@ -8988,8 +9007,8 @@ static __inline__ s32 levelWentUp(u16 t) {
     return 0;
 }
 
-/* Get up again; an element on another level gives more or less HP. */
-void func_800CD418(void) {
+/* 4: Revive, FullRevival: get up again; an element on another level gives more or less HP. */
+void effectRevive(void) {
     s16 v;
     u16 t;
     s32 h;
@@ -9032,7 +9051,8 @@ void func_800CD418(void) {
     }
 }
 
-void func_800CD75C(void) {
+/* 5: the traps: one waits for the element hE. */
+void effectTrap(void) {
     u16 i = 0;
 
     if (D_800DDC28.who >= 3) {
@@ -9047,8 +9067,8 @@ void func_800CD75C(void) {
     }
 }
 
-/* Change the field: all of it, or for some time. */
-void func_800CD7E4(void) {
+/* 6: change the field: all of it (BlueField, ...), or for some time (Magnify, Diminish). */
+void effectField(void) {
     s32 i;
     s16 v;
 
@@ -9075,8 +9095,8 @@ void func_800CD7E4(void) {
     }
 }
 
-/* Change the percents of attack, defense and so on. */
-void func_800CD8B4(void) {
+/* 7: change the percents of attack, defense and so on: Strengthen, Nimble, ... hE: only with the Hero's Medal (Medalsome). */
+void effectStats(void) {
     u8 f = 1;
     u32 m;
     s32 i;
@@ -9089,71 +9109,71 @@ void func_800CD8B4(void) {
     if (D_800DDC28.element->hE != 0)
         f = ((BattleCharBits *)&t[c->target])->f15;
     if (f) {
-        if ((c->works = func_800C6BA4())) {
+        if ((c->works = statusTryElement())) {
             q = (u16 *)(c->toStats->h1C);
             for (i = 0; i < 6; i++, q++) {
-                if (func_800BC5F4(m, i))
+                if (hasStatusBit(m, i))
                     *q = (u16)D_800DDC28.element->h8;
             }
         } else {
-            func_800C47C8();
+            hitMissesBoth();
         }
     }
     if (D_800DDC28.element->hC != 0) {
-        func_800C62B0();
-        func_800C598C();
+        hitHealStrengthC();
+        hitFinishHeal();
     }
 }
 
-/* Less most HP. */
-void func_800CD9FC(void) {
-    if (((s32 (*)())func_800C4D08)() != 0) {
+/* 8: less most HP; no element does it. */
+void effectLessMaxHp(void) {
+    if (((s32 (*)())hitRollElement)() != 0) {
         D_800DDC28.toChar->h16 = D_800DDC28.toChar->h16 * D_800DDC28.element->h8 / 100;
         if (D_800DDC28.toChar->h16 <= D_800DDC28.toChar->hB8) {
             D_800DDC28.toChar->hB8 = D_800DDC28.toChar->h16;
         }
     }
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-/* Another level of the grid. */
-void func_800CDA94(void) {
-    if (((s32 (*)(void))func_800C4D08)()) {
+/* 9: StepDown, another level of the grid. BUG?: for the target, but worked out from the level of who acts. */
+void effectStepDown(void) {
+    if (((s32 (*)(void))hitRollElement)()) {
         FighterStates *s = &D_800DB1E4[D_800DDC28.target];
 
-        s->s.h2 = func_800CD168(D_800DDC28.element->h8, D_800DAF20.fighter);
+        s->s.h2 = gridLevelAfter(D_800DDC28.element->h8, D_800DAF20.fighter);
     }
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-/* Any bad status. */
-void func_800CDB04(void) {
-    if (((s32 (*)(void))func_800C4D08)()) {
+/* 0xA: Mix&Match, OwlEyes: any bad status. */
+void effectRandomStatus(void) {
+    if (((s32 (*)(void))hitRollElement)()) {
         BattleHit *c = &D_800DDC28;
         u8 k;
 
         do {
             k = (u16)func_80019690(0, 0x1F);
-        } while (!func_800BC5F4(0x8E8EA939, k));
-        c->works = ((u8 (*)(u32, s32))func_800C6D20)(func_800BC5B4(k), 0);
+        } while (!hasStatusBit(0x8E8EA939, k));
+        c->works = ((u8 (*)(u32, s32))statusTryThrough)(statusBit(k), 0);
     }
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-/* No stamina. */
-void func_800CDB80(void) {
-    if (((s32 (*)(void))func_800C4D08)()) {
+/* 0xB: no stamina; no element does it. */
+void effectNoStamina(void) {
+    if (((s32 (*)(void))hitRollElement)()) {
         FighterStates *s = &D_800DB1E4[D_800DDC28.target];
 
         if (s->s.stamina >= 0) {
             s->s.stamina = 0;
         }
     }
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-/* The elements of the levels below can be used again. */
-void func_800CDBEC(void) {
+/* 0xC: Recharge: the elements of the levels below can be used again. */
+void effectRecharge(void) {
     s32 i, j;
 
     if (D_800DAF20.hE4 >= 2) {
@@ -9164,57 +9184,60 @@ void func_800CDBEC(void) {
         }
     } else {
         D_800DDC28.works = 0;
-        func_800C47C8();
+        hitMissesBoth();
     }
 }
 
-/* Gives its own status to the target. */
-void func_800CDCA0(void) {
-    if (((s32 (*)(void))func_800C4D08)()) {
+/* 0xD: Revenge: gives its own status to the target. */
+void effectRevenge(void) {
+    if (((s32 (*)(void))hitRollElement)()) {
         u32 s = D_800DDC28.byChar->wB0 & 0xAA9EED39;
 
-        ((u8 (*)(u32, s32))func_800C6D20)(s, 0);
-        func_800C6C4C(s, 0, 1);
+        ((u8 (*)(u32, s32))statusTryThrough)(s, 0);
+        statusRemoveAll(s, 0, 1);
     }
-    func_800C483C();
+    hitMissesBothIfFailed();
 }
 
-void func_800CDD00(void) {
+/* 0xE: Saints: damage for the monsters, healing for the party. */
+void effectSaints(void) {
     s32 c = D_800DDC28.target >= 3;
 
     if (c) {
-        func_800CD1E0();
+        effectDamage();
     } else {
-        func_800CD3A4();
+        effectHeal();
     }
     D_800DDD38[D_800DDC28.who].h10 = 3;
 }
 
-void func_800CDD6C(void) {
-    if (!((s32 (*)(void))func_800C6BA4)()) {
-        func_800C4DB0();
-        func_800C4DE8(1);
-        func_800C5F0C();
-        func_800C5964();
+/* 0xF: BlackHole: a status, or else damage. */
+void effectBlackHole(void) {
+    if (!((s32 (*)(void))statusTryElement)()) {
+        hitElementKind();
+        hitColors(1);
+        hitElementStrength();
+        hitElementDamageFinish();
     } else {
-        func_800C4968();
+        hitDamages();
     }
 }
 
-void func_800CDDC4(void) {
-    func_800C4A68();
+/* 0x10 to 0x1C: the attack of a weapon. */
+void effectAttack(void) {
+    hitRollAttack();
     if (!D_800DDC94) {
-        func_800C4D68();
-        func_800C4DE8(0);
-        func_800C5D64();
-        func_800C542C();
+        hitWeaponKind();
+        hitColors(0);
+        hitAttackStrength();
+        hitAttackDamage();
         func_800C6B9C();
-        func_800C6D40(0);
+        statusWakeUp(0);
     }
 }
 
-/* Several hits, from everybody in b83. */
-void func_800CDE28(void) {
+/* 0x1D: the techs of the party: several hits, from everybody in b83. */
+void effectTech(void) {
     s32 i;
     u8 n;
     u8 f;
@@ -9233,28 +9256,28 @@ void func_800CDE28(void) {
         }
         D_800DDC28.who = n;
         D_800DAF20.h120 = D_800DB078[n].items[0].b2;
-        func_800CFA98(0);
+        hitGather(0);
         D_800DDC28.power = D_800DDC28.element->h8;
         D_800DDC28.b73 = 0;
-        func_800C4D68();
-        func_800C4DE8(0);
-        func_800C5D64();
+        hitWeaponKind();
+        hitColors(0);
+        hitAttackStrength();
         if (D_800DDC28.h74 < D_800DDC28.element->hC) {
             D_800DDC28.h74 = D_800DDC28.element->hC;
         }
-        func_800C542C();
+        hitAttackDamage();
         func_800C6B9C();
         D_800DDFCA += D_800DDC28.damage;
-        func_800C6D40(D_800DDC28.element->cures);
+        statusWakeUp(D_800DDC28.element->cures);
     }
     D_800DDD38[D_800DDC28.target].h2A = D_800DDC28.damage = D_800DDFCA;
-    func_800C52F8();
+    hitFinishFixed();
     D_800DDC28.who = D_800DDFC8;
     D_800DAF20.h120 = D_800DDFC9;
 }
 
 /* One more a2 in the list a0, at most 99. */
-void func_800CE01C(u16 *a0, u8 *a1, u8 a2, s16 a3) {
+void itemListAdd(u16 *a0, u8 *a1, u8 a2, s16 a3) {
     s32 i;
     u8 f = 1;
 
@@ -9278,23 +9301,24 @@ void func_800CE01C(u16 *a0, u8 *a1, u8 a2, s16 a3) {
 }
 
 /* Keep what has been stolen. */
-void func_800CE0E4(void) {
+void keepStolen(void) {
     s32 i;
 
     if (D_800DA9B8.b96 && !D_8006EBC1 && D_800DA9B8.b97) {
         i = 0;
         do {
             if (D_800DAC18[i] & 0x8000)
-                func_800CE01C(D_8006EBC8.h2B98, D_8006EBC8.b2D18, *(u8 *)&D_800DAC18[i], 0xC0);
+                itemListAdd(D_8006EBC8.h2B98, D_8006EBC8.b2D18, *(u8 *)&D_800DAC18[i], 0xC0);
             else
-                func_800CE01C(D_8006EBC8.h2718, D_8006EBC8.b2A18, *(u8 *)&D_800DAC18[i], 0x180);
+                itemListAdd(D_8006EBC8.h2718, D_8006EBC8.b2A18, *(u8 *)&D_800DAC18[i], 0x180);
             i++;
         } while (i < D_800DA9B8.b97);
     }
 }
 
-/* Steal; twice the chance from the other sex, and 10 (20) percent of the time it is the rare thing. */
-void func_800CE1C0(void) {
+/* 0x1E: Pilfer, Pillage, Snatch, DoubleTake; twice the chance from the other sex, and 10 (20) percent of the time it is the rare
+ * thing. */
+void effectSteal(void) {
     u8 r1 = 0;
     u8 r2 = 0;
     s16 th = 0xA;
@@ -9370,20 +9394,21 @@ void func_800CE1C0(void) {
     D_800DDD32++;
 }
 
-void func_800CE5EC(void) {
+void effectNop1F(void) {
 }
 
-void func_800CE5F4(void) {
-    func_800C4DB0();
-    func_800C4DE8(1);
-    func_800C6494();
-    func_800C5964();
-    D_800DDC28.works = func_800C6BA4();
-    func_800C6D40(0);
+/* 0x20: techs of monsters: a hit and a status. */
+void effectMonsterTech(void) {
+    hitElementKind();
+    hitColors(1);
+    hitTechStrength();
+    hitElementDamageFinish();
+    D_800DDC28.works = statusTryElement();
+    statusWakeUp(0);
 }
 
-/* Percent of the HP. */
-void func_800CE644(void) {
+/* 0x21: percent of the HP of the target, or of who acts. */
+void effectHpPercent(void) {
     Element *p = D_800DDC28.element;
     s32 i;
 
@@ -9394,37 +9419,38 @@ void func_800CE644(void) {
         i = D_800DB078[D_800DDC28.who].c.hB8 * p->h8 / 100;
     }
     D_800DDC28.h7C = i;
-    func_800C50AC(1);
-    D_800DDC28.works = func_800C6BA4();
+    hitFinish(1);
+    D_800DDC28.works = statusTryElement();
 }
 
-void func_800CE6FC(void) {
+void effectNop22(void) {
 }
 
-void func_800CE704(void) {
-    func_800C4DB0();
-    func_800C4DE8(1);
-    func_800C5F0C();
-    func_800C5ACC();
+/* 0x23: MysteryMenu, SlurpSlurp, SuckBlood: who acts gets 1 / hE of the damage. */
+void effectDrain(void) {
+    hitElementKind();
+    hitColors(1);
+    hitElementStrength();
+    hitDrain();
 }
 
-/* A status by the color of the target. */
-void func_800CE73C(void) {
+/* 0x24: a status by the color of the target; no element does it. */
+void effectStatusByColor(void) {
     if ((u16)func_80019690(0, 0x63) < D_800DDC28.element->hA) {
-        func_800C6BDC(D_800D957C[D_800D8AB0[D_800DDC28.toChar->element >> 2] - 1], 0);
+        statusAddAll(D_800D957C[D_800D8AB0[D_800DDC28.toChar->element >> 2] - 1], 0);
     } else {
         D_800DDC28.works = 0;
     }
 }
 
-/* Damage, and three colors for the field. */
-void func_800CE7C8(void) {
+/* 0x25: damage, and three colors for the field; no element does it. */
+void effectDamageAndField(void) {
     s32 i;
 
-    func_800C4DB0();
-    func_800C4DE8(1);
-    func_800C5F0C();
-    func_800C5964();
+    hitElementKind();
+    hitColors(1);
+    hitElementStrength();
+    hitElementDamageFinish();
     D_800DAF20.bE7 = 1;
     D_800DAF20.bE6 = 13;
     D_800DAF20.bE8 = 2;
@@ -9435,11 +9461,12 @@ void func_800CE7C8(void) {
     }
 }
 
-void func_800CE878(void) {
+/* 0x26: Slots, a tech of a monster: nothing. */
+void effectSlots(void) {
 }
 
-/* The attack of any monster that has been beaten. */
-void func_800CE880(void) {
+/* 0x27: BigCatch: the attack of any monster that has been beaten. */
+void effectBigCatch(void) {
     u8 f = 0;
     s16 v;
     s32 n;
@@ -9471,10 +9498,10 @@ void func_800CE880(void) {
             v = 10;
         }
         D_800DDC28.power = v * 100;
-        func_800C4DB0();
-        func_800C4DE8(1);
-        func_800C5F0C();
-        func_800C5964();
+        hitElementKind();
+        hitColors(1);
+        hitElementStrength();
+        hitElementDamageFinish();
         {
             s32 a = D_800DDC28.target, b = D_800DDC28.who;
 
@@ -9483,14 +9510,15 @@ void func_800CE880(void) {
         }
     } else {
         D_800DDC28.works = 0;
-        func_800C47C8();
+        hitMissesBoth();
     }
 }
 
-void func_800CEA5C(void) {
+/* 0x28: SuicideBomb, ToxicBurst: both lose half the HP that the target has. */
+void effectSuicideBomb(void) {
     BattleHit *c;
 
-    func_800CD1E0();
+    effectDamage();
     c = &D_800DDC28;
     if (!(c->toStatus[1] & 0x10000)) {
         BattleChar *t = D_800DDD38;
@@ -9502,12 +9530,13 @@ void func_800CEA5C(void) {
     }
 }
 
-void func_800CEB04(void) {
+/* 0x29: no element does it. */
+void effect29(void) {
     D_800DDD38[D_800DDC28.who].h12 = D_800DDB30->vars[0x2D];
 }
 
-/* The target takes the color of the field. */
-void func_800CEB38(void) {
+/* 0x2A: VaryInnate: a fighter takes the color of the field. */
+void effectVaryInnate(void) {
     u8 a[6];
     u8 r = 0xFF;
     s32 i;
@@ -9535,25 +9564,27 @@ void func_800CEB38(void) {
             }
         }
     }
-    t = ((s32 (*)(u8))func_800BC54C)(r);
+    t = ((s32 (*)(u8))fighterBit)(r);
     n = D_800DAF20.bEC;
     D_800DB078[n].c.element = (D_800DB078[n].c.element & 3) | (t << 2);
     D_800DDD38[n].b1B = D_800DB078[n].c.element;
 }
 
-void func_800CECB4(void) {
-    func_800C64C0();
-    func_800C5CC4();
+/* 0x2B: Tablet, Capsule, Nostrum. */
+void effectTablet(void) {
+    hitFixedHealStrength();
+    hitFinishFixedHeal();
 }
 
-void func_800CECDC(void) {
-    func_800C4968();
+/* 0x2C: element 335, without a name. */
+void effect2C(void) {
+    hitDamages();
     D_800DAF20.bEC = 0;
     D_800DAF20.bED = 4;
 }
 
 /* All techs of Pip get color a0. */
-void func_800CED10(u8 a0) {
+void pipSetTechColors(u8 a0) {
     s32 i;
 
     for (i = 0; i < 0x12; i++) {
@@ -9561,8 +9592,8 @@ void func_800CED10(u8 a0) {
     }
 }
 
-/* Color that has been used most. */
-void func_800CED70(void) {
+/* Pip takes the color that has been used most. */
+void pipTakeMostUsedColor(void) {
     s32 m = 0;
     s32 i;
     s32 k;
@@ -9576,23 +9607,23 @@ void func_800CED70(void) {
             k = i;
         }
     }
-    colorFighters[D_800DDC96].color = ((s32 (*)())func_800BC54C)((u8)k);
+    colorFighters[D_800DDC96].color = ((s32 (*)())fighterBit)((u8)k);
 }
 
 /* Another tech on level a of the grid. */
-void func_800CEE10(s16 a) {
+void pipSetTech(s16 a) {
     D_800DA790[D_800DDC28.who][a * 10 + 7] = (D_800DA790[D_800DDC28.who][a * 10 + 7] & 0xFE00) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3 - (1 - a / 2)];
     D_800DB078[D_800DDC28.who].grid[a * 10 + 7] = (D_800DB078[D_800DDC28.who].grid[a * 10 + 7] & 0xFE00) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3 - (1 - a / 2)];
     D_800DB078[D_800DDC28.who].gridState[a * 10 + 7] &= 0xFFFE;
 }
 
-/* Pip takes another form: element->h8 is the character, from 0x2B on. */
-void func_800CEF34(void) {
+/* 0x2D: Pip takes another form: element->h8 is the character, from 0x2B on. */
+void effectPipForm(void) {
     s32 i;
     u8 a, b;
     s16 *q;
 
-    func_800CED70();
+    pipTakeMostUsedColor();
     for (i = 0; i < 6; i++) {
         D_800DDB30->vars[i + 2] = 0;
     }
@@ -9606,14 +9637,14 @@ void func_800CEF34(void) {
     D_8006EBC8.chars[D_800DA612[D_800DDC28.who]].b3 = D_800DB078[D_800DDC28.who].c.b3 = D_800D95D0[D_800DDC28.element->h8 - 0x2B];
     D_8006EBB0[D_800DDC28.who] = D_800DDC28.element->h8;
     if (D_800DA790[D_800DDC28.who][2 * 10 + 7] != 0) {
-        func_800CEE10(2);
+        pipSetTech(2);
     }
     q = (s16 *)&D_8006EBC8.chars[D_800DA612[D_800DDC28.who]].h40[D_800DAD08[D_800DDC28.who][2 * 10 + 7]];
     *q = (*q & 0xC000) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3];
     q = (s16 *)&D_800DB078[D_800DDC28.who].c.h40[D_800DAD08[D_800DDC28.who][2 * 10 + 7]];
     *q = (*q & 0xC000) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3];
     if (D_800DA790[D_800DDC28.who][4 * 10 + 7] != 0) {
-        func_800CEE10(4);
+        pipSetTech(4);
     }
     q = (s16 *)&D_8006EBC8.chars[D_800DA612[D_800DDC28.who]].h40[D_800DAD08[D_800DDC28.who][4 * 10 + 7]];
     *q = (*q & 0xC000) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3 + 1];
@@ -9621,7 +9652,7 @@ void func_800CEF34(void) {
     *q = (*q & 0xC000) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3 + 1];
     if (D_800DDC28.element->h8 >= 0x2E) {
         if (D_800DA790[D_800DDC28.who][6 * 10 + 7] != 0) {
-            func_800CEE10(6);
+            pipSetTech(6);
         }
         q = (s16 *)&D_8006EBC8.chars[D_800DA612[D_800DDC28.who]].h40[D_800DAD08[D_800DDC28.who][6 * 10 + 7]];
         *q = (*q & 0xC000) | D_800D95AC[(D_800DDC28.element->h8 - 0x2B) * 3 + 2];
@@ -9631,12 +9662,12 @@ void func_800CEF34(void) {
     if (D_800DAF20.fighter == D_800DDC28.who) {
         D_800DDFD1 = 1;
     }
-    func_800CED10(D_800DB078[D_800DDC28.who].c.element);
+    pipSetTechColors(D_800DB078[D_800DDC28.who].c.element);
     softFadeStop(D_800DB078[D_800DDC28.who].s.actor);
 }
 
-/* D_80076698.h176 of 16 times twice the damage. */
-void func_800CF4C0(void) {
+/* 0x2E: PiggyBoink: D_80076698.h176 of 16 times twice as strong. */
+void effectPiggyBoink(void) {
     s32 r = 1;
 
     struct Unk76698 *g = &D_80076698;
@@ -9645,22 +9676,22 @@ void func_800CF4C0(void) {
         g->h176 = 0;
     }
     battleCharBytes[D_800DDC28.who].b16 = battleCharBytes[D_800DDC28.target].b16 = r - 1;
-    func_800C4DB0();
-    func_800C4DE8(1);
-    func_800C64DC(r);
-    func_800C5964();
-    func_800C6D40(0);
+    hitElementKind();
+    hitColors(1);
+    hitPiggyBoinkStrength(r);
+    hitElementDamageFinish();
+    statusWakeUp(0);
 }
 
-/* The whole field in any color. */
-void func_800CF57C(void) {
+/* 0x2F: WetPaint: the whole field in any color. */
+void effectWetPaint(void) {
     u8 ok = 1;
     s32 m;
     s32 i;
     u8 *p;
 
     do {
-        m = ((s32 (*)(u8))func_800BC54C)((u16)func_80019690(0, 5));
+        m = ((s32 (*)(u8))fighterBit)((u16)func_80019690(0, 5));
         for (i = 0; i < 3; i++) {
             if (!((D_800DB078[i].c.element >> 2) & (s16)m)) {
                 ok = 0;
@@ -9679,7 +9710,7 @@ void func_800CF57C(void) {
 }
 
 /* Damage: the digits of the HP of the target in another order. */
-void func_800CF67C(void) {
+void effectHpShuffle(void) {
     s16 a[3];
     s32 i;
     s16 v;
@@ -9700,7 +9731,8 @@ void func_800CF67C(void) {
     D_800DB078[D_800DDC28.who].c.hB8 = v * 2;
 }
 
-void func_800CF8C0(void) {
+/* 0x31: ChronoCross: all stamina back, in the last battle (0x1D8) the elements, too. */
+void effectChronoCross(void) {
     s32 i;
 
     D_800DB078[D_800DDC28.target].s.stamina = 70;
@@ -9713,26 +9745,28 @@ void func_800CF8C0(void) {
     }
 }
 
-void func_800CF97C(void) {
+/* 0x32: 38 elements, nearly all without a name: always misses and ends the combo. */
+void effectFails(void) {
     D_800DDC28.miss = 1;
     D_800DAF20.broken = 0;
     D_800DAF20.h14C[0] = 0;
-    func_800D06A8(1);
+    comboChances(1);
     D_800DDC28.works = 0;
-    func_800C47C8();
+    hitMissesBoth();
 }
 
-void func_800CF9C8(void) {
+/* 0x33: SlapOfCyrus: misses without the Hero's Medal. */
+void effectSlapOfCyrus(void) {
     if ((D_800DDD38[D_800DDC28.who].w14 >> 15) & 1) {
-        func_800CDE28();
+        effectTech();
     } else {
         D_800DDC28.works = 0;
-        func_800C47C8();
+        hitMissesBoth();
     }
 }
 
 /* Start with an empty BattleHit. */
-void func_800CFA34(void) {
+void hitClear(void) {
     s32 i;
     u16 v = 0xFFFF;
 
@@ -9746,7 +9780,7 @@ void func_800CFA34(void) {
 }
 /* What a hit needs of the target (a: 1) or of who acts (a: 0): attack, defense, ... with equipment, status and colors.
  * A percentage is always rounded up. */
-void func_800CFA98(u8 a) {
+void hitGather(u8 a) {
     s32 i, c, n, d;
     s16 v;
     s16 k;
@@ -9928,11 +9962,11 @@ void func_800CFA98(u8 a) {
 }
 
 /* Status of those who take part: from the equipment and in this battle. */
-void func_800D0508(void) {
+void statusCombineAll(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             D_800DB078[i].s.w44 = D_800DB078[i].c.wA8 | D_800DB078[i].c.wB0;
             D_800DB078[i].s.w48 = D_800DB078[i].c.wAC | D_800DB078[i].c.wB4;
         }
@@ -9940,7 +9974,7 @@ void func_800D0508(void) {
 }
 
 /* Lock the elements of the colors that a status of c forbids. */
-s32 func_800D058C(s32 c) {
+s32 lockElementsByStatus(s32 c) {
     u8 a = c;
     s32 i, j;
     u8 color;
@@ -9967,7 +10001,7 @@ s32 func_800D058C(s32 c) {
 }
 
 /* Chances of the three attacks: attack 1 to 3 raise them in a combo, a: a new one begins. */
-void func_800D06A8(u8 a) {
+void comboChances(u8 a) {
     s16 e[3];
     s32 i, j;
     u8 k = D_800DDC94;
@@ -10010,7 +10044,7 @@ void func_800D06A8(u8 a) {
 }
 
 /* Less 1 + the row of element a0 in the grid of a1. */
-s16 func_800D09A0(u16 a0, u8 a1) {
+s16 gridLevelCost(u16 a0, u8 a1) {
     s32 i;
     s32 r;
 
@@ -10024,7 +10058,7 @@ s16 func_800D09A0(u16 a0, u8 a1) {
 }
 
 /* Fighter a0 is down. */
-void func_800D0A14(u8 a0) {
+void fighterFalls(u8 a0) {
     Fighter *base = D_800DB078;
     Fighter *e = &base[a0];
 
@@ -10042,8 +10076,8 @@ void func_800D0A14(u8 a0) {
     }
 }
 
-/* n less to wait for the monsters... of those who take part. */
-void func_800D0B1C(s16 n) {
+/* n less to wait for those of the party who take part. The loop over the monsters does nothing. */
+void partyWaitLess(s16 n) {
     s32 i;
 
     for (i = 3; i < 9; i++) {
@@ -10052,7 +10086,7 @@ void func_800D0B1C(s16 n) {
         }
     }
     for (i = 0; i < 3; i++) {
-        if (func_800BC594(D_800DDF40, i) != 0) {
+        if (hasFighterBit(D_800DDF40, i) != 0) {
             D_800DB1E4[i].s.wait -= n;
             if (D_800DB1E4[i].s.wait < 0) {
                 D_800DB1E4[i].s.wait = 0;
@@ -10074,7 +10108,7 @@ extern StatusFighter statusFighters[] asm("D_800DB078");
 #define fighterStatus(i, k) (statusFighters[i].s.status[k])
 
 /* After an action: stamina, damage by poison and healing, level of the grid, and status runs out. 0: somebody is down. */
-u8 func_800D0BD8(void) {
+u8 finishAction(void) {
     s32 w[2];
     s16 step;
     u8 ret;
@@ -10192,15 +10226,15 @@ u8 func_800D0BD8(void) {
         if (flag) {
             for (i = 0; i < 3; i++) {
                 if (D_800DDC28.b83[i] != 0xFF) {
-                    statusFighters[D_800DDC28.b83[i]].f.s.h2 = func_800CD168(func_800D09A0(D_800DAF20.element, D_800DDC28.b83[i]), D_800DDC28.b83[i]);
+                    statusFighters[D_800DDC28.b83[i]].f.s.h2 = gridLevelAfter(gridLevelCost(D_800DAF20.element, D_800DDC28.b83[i]), D_800DDC28.b83[i]);
                 }
             }
         } else {
-            p->h2 = func_800CD168(n, D_800DAF20.fighter);
+            p->h2 = gridLevelAfter(n, D_800DAF20.fighter);
         }
     }
     for (i = 0; i < 3; i++) {
-        if (i != D_800DAF20.fighter && i != D_800DDC28.b83[0] && i != D_800DDC28.b83[1] && i != D_800DDC28.b83[2] && func_800C82AC(i)) {
+        if (i != D_800DAF20.fighter && i != D_800DDC28.b83[0] && i != D_800DDC28.b83[1] && i != D_800DDC28.b83[2] && fighterIsAlive(i)) {
             p = &statusFighters[i].f.s;
             {
                 s16 e;
@@ -10217,7 +10251,7 @@ u8 func_800D0BD8(void) {
         }
     }
     for (i = 3; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             p = &statusFighters[i].f.s;
             p->wait -= step;
             if (p->wait < 0) {
@@ -10225,14 +10259,14 @@ u8 func_800D0BD8(void) {
             }
         }
     }
-    func_800D0B1C(step);
+    partyWaitLess(step);
     w[0] = 0x20;
     w[1] = 0x12;
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             for (j = 0; j < 2; j++) {
                 for (k = 0; k < w[j]; k++) {
-                    u32 m = func_800BC5B4(k);
+                    u32 m = statusBit(k);
 
                     if ((m & D_800D8C4C[j]) && (m & fighterStatus(i, j + 2))) {
                         s16 v = statusFighters[i].f.b3E0[D_800D8C0C[j * 32 + k]];
@@ -10242,7 +10276,7 @@ u8 func_800D0BD8(void) {
                             statusFighters[i].f.b3E0[D_800D8C0C[j * 32 + k]] = v;
                         } else {
                             statusFighters[i].f.b3E0[D_800D8C0C[j * 32 + k]] = 0;
-                            fighterStatus(i, j + 2) &= func_800BC5D4(k);
+                            fighterStatus(i, j + 2) &= statusBitsWithout(k);
                             if (j != 0) {
                                 s16 *q = statusFighters[i].f.stats.h1C;
 
@@ -10256,11 +10290,11 @@ u8 func_800D0BD8(void) {
             }
         }
     }
-    func_800D0508();
+    statusCombineAll();
     for (i = 0; i < 2; i++) {
-        if (func_800BC594(D_800DA9B8.b80, i)) {
+        if (hasFighterBit(D_800DA9B8.b80, i)) {
             if (--D_800DA9B8.h7C[i] <= 0) {
-                D_800DA9B8.b80 &= func_800BC54C(i);
+                D_800DA9B8.b80 &= fighterBit(i);
             }
         }
     }
@@ -10268,7 +10302,7 @@ u8 func_800D0BD8(void) {
 }
 
 /* Take away or add what has been worked out. */
-void func_800D14EC(void) {
+void applyHits(void) {
     u8 k = 0;
     s32 i;
 
@@ -10284,10 +10318,10 @@ void func_800D14EC(void) {
         return;
     }
     for (i = 0; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i) != 0) {
+        if (hasFighterBit(D_800DDF40, i) != 0) {
             if (D_800DB078[i].s.w44 & 0x80) {
                 D_800DB078[i].c.hB8 = 0;
-                func_800D0A14(i);
+                fighterFalls(i);
             } else if (D_800DDD38[i].h2A != 0xFFFF) {
                 if (k == 1) {
                     D_800DDD38[i].h2A /= 2;
@@ -10302,7 +10336,7 @@ void func_800D14EC(void) {
                     if (D_800DB078[i].c.hB8 <= 0) {
                         if (D_800DDC28.who != i) {
                             D_800DB078[i].c.hB8 = 0;
-                            func_800D0A14(i);
+                            fighterFalls(i);
                         } else {
                             D_800DB078[i].c.hB8 = 1;
                         }
@@ -10323,7 +10357,7 @@ typedef struct {
 } ElementList; /* Character.h40 */
 
 /* Has a trap caught the element? Then it changes sides. */
-u8 func_800D1728(void) {
+u8 trapCatches(void) {
     u8 r = 0;
     u8 f = 1;
     u16 h = D_800DAF20.element;
@@ -10358,9 +10392,9 @@ u8 func_800D1728(void) {
                 }
             }
             (&D_800DA9B8)->b82 = 3;
-            func_800CE01C(D_8006EBC8.h2B98, D_8006EBC8.b2D18, h, 0xC0);
+            itemListAdd(D_8006EBC8.h2B98, D_8006EBC8.b2D18, h, 0xC0);
             if (D_800DDC28.element->flags & 0x40)
-                D_800DDB30->vars[1] &= func_800BC56C(D_800D8AB0[D_800DAF20.b81] - 1);
+                D_800DDB30->vars[1] &= fighterBitsWithout(D_800D8AB0[D_800DAF20.b81] - 1);
         }
     } else {
         k = D_800DAF20.targets[0] - 3;
@@ -10380,14 +10414,14 @@ u8 func_800D1728(void) {
             *q &= 0xC000;
             r = 1;
             if (D_800DB078[D_800DAF20.fighter].c.portrait < 0x40 && (D_800DDC28.element->flags & 0x40))
-                D_800DDB30->vars[1] |= func_800BC54C(D_800D8AB0[D_800DAF20.b81] - 1);
+                D_800DDB30->vars[1] |= fighterBit(D_800D8AB0[D_800DAF20.b81] - 1);
         }
     }
     return r;
 }
 
 /* The partners of an element of several characters; it is used up for all of them. */
-void func_800D1AB0(u16 a) {
+void findTechPartners(u16 a) {
     s32 i, j, k;
     u8 c;
 
@@ -10411,7 +10445,7 @@ void func_800D1AB0(u16 a) {
 }
 
 /* The same for monsters. */
-void func_800D1C18(void) {
+void findMonsterPartners(void) {
     s32 i;
 
     for (i = 0; i < D_800DDC28.element->b17; i++) {
@@ -10430,7 +10464,7 @@ void func_800D1C18(void) {
 }
 
 /* Count the colors that are used while Pip is in the party. */
-void func_800D1D20(u8 a0) {
+void pipCountColor(u8 a0) {
     u16 k = D_800D8AB0[a0] - 1;
     u8 f = 0;
 
@@ -10453,7 +10487,7 @@ void func_800D1D20(u8 a0) {
 }
 
 /* No damage if the color is not the one that the monsters let through. */
-void func_800D1DD0(void) {
+void hitOnlyColor(void) {
     u8 r = 1;
 
     if (D_800DDC28.who < 3 && D_800DDC28.target >= 3 && D_800DAE55 != 0) {
@@ -10468,7 +10502,7 @@ void func_800D1DD0(void) {
 }
 
 /* Do one action: find out what it is, who takes part, and what it does to every target. */
-void func_800D1E88(void) {
+void doAction(void) {
     s32 e = 0;
     u8 d = 0;
     u8 r = 0;
@@ -10478,7 +10512,7 @@ void func_800D1E88(void) {
     if (D_800DAF20.h13E) {
         D_800DAF20.h13E = 0;
     }
-    func_800CFA34();
+    hitClear();
     D_800DDB30->vars[0x2F] = 0;
     switch (D_800DAF20.kind) {
     case 0:
@@ -10522,7 +10556,7 @@ void func_800D1E88(void) {
             if (D_800DDC28.element->flags & 0x40) {
                 D_800DDB30->vars[0x2F] = D_800DAF20.b81;
             }
-            D_800DDC28.b82 = func_800D1728();
+            D_800DDC28.b82 = trapCatches();
             if (D_800DDB30->b838) {
                 D_800DDC28.b82 = 1;
                 D_800DDB30->b838 = 0;
@@ -10541,16 +10575,16 @@ void func_800D1E88(void) {
                 }
             }
         }
-        func_800D1D20(D_800DAF20.b81);
+        pipCountColor(D_800DAF20.b81);
         if (D_800DAF20.bEC < 3) {
             if (D_800DDC28.element->b14[0] != 0xFF) {
-                func_800D1AB0(id);
+                findTechPartners(id);
             }
             if (D_800DA612[D_800DAF20.bEC] >= 0x2B && D_800DA612[D_800DAF20.bEC] < 0x31) {
-                func_800D1D20(D_800DAF20.b81);
+                pipCountColor(D_800DAF20.b81);
             }
         } else if (D_800DDC28.element->b17 != 0xFF) {
-            func_800D1C18();
+            findMonsterPartners();
         }
         if (D_800DDC28.element->b13) {
             d = D_800DDC28.element->b13;
@@ -10588,22 +10622,22 @@ void func_800D1E88(void) {
         D_800DDD38[D_800DAF20.bEC].hE = e + 0xBE;
     }
     D_800DDC28.who = D_800DAF20.bEC;
-    func_800CFA98(0);
+    hitGather(0);
     for (D_800DDC28.n = 0; D_800DAF20.targets[D_800DDC28.n] != 0xFF; D_800DDC28.n++) {
         D_800DDC28.target = D_800DAF20.targets[D_800DDC28.n];
-        func_800CFA98(1);
+        hitGather(1);
         if (D_800DDC28.b82 == 0) {
             D_800DDC28.works = 1;
             D_800D948C[D_800DAF20.h120].f();
-            func_800D1DD0();
+            hitOnlyColor();
             r |= D_800DDC28.works;
-            func_800D0508();
+            statusCombineAll();
         }
-        func_800D058C(D_800DAF20.targets[D_800DDC28.n]);
+        lockElementsByStatus(D_800DAF20.targets[D_800DDC28.n]);
         func_800CD160();
     }
-    func_800D14EC();
-    func_800D0508();
+    applyHits();
+    statusCombineAll();
     if (D_800D9428) {
         if (D_800DB078[D_800DDC28.target].c.hB8) {
             D_800DABD4 = &D_800DA648[D_800DDD32 & 0xF];
@@ -10619,14 +10653,14 @@ void func_800D1E88(void) {
     }
     if (D_800DAF20.bEC < 3) {
         if (!(D_800DB078[D_800DAF20.bEC].s.w44 & STATUS_CONFUSED)) {
-            func_800D06A8(0);
+            comboChances(0);
         }
-        func_800D0BD8();
+        finishAction();
         if (D_800DB078[D_800DAF20.target].c.hB8 == 0 || (D_800DB078[D_800DAF20.target].c.wB0 & 0x80)) {
             D_800DAF20.ncommands = -2;
         }
     } else {
-        func_800D0B1C(3);
+        partyWaitLess(3);
     }
     if (D_800DAF20.b122 == 0 && D_800DAF20.targets[0] >= 3 && D_800DAF20.bEC < 3) {
         D_800DAF20.b122 = 1;
@@ -10793,11 +10827,11 @@ u8 aiCompare(s16 a, s16 b, s32 op) {
             r = 1;
         break;
     case 9:
-        if (func_800BC594(a, b))
+        if (hasFighterBit(a, b))
             r = 1;
         break;
     case 10:
-        if (!func_800BC594(a, b))
+        if (!hasFighterBit(a, b))
             r = 1;
         break;
     }
@@ -10890,7 +10924,7 @@ s32 aiSetFighter(s32 me, u8 *op) {
 
     aiGetArgs(op, 1, 0, 1);
     k = (u8)D_800DDB30->args[0] + 0x20;
-    if (func_800BC594(D_800DDF40, k)) {
+    if (hasFighterBit(D_800DDF40, k)) {
         D_800DDB30->scripts[me]->fighter = k;
         return 3;
     }
@@ -10944,7 +10978,7 @@ u8 aiSetBit(s32 me, u8 *op) {
     u16 v;
 
     aiGetArgs(op, 2, op[5], 0);
-    v = func_800BC54C((u8)D_800DDB30->args[1]);
+    v = fighterBit((u8)D_800DDB30->args[1]);
     D_800DDB30->vars[varOf(op)] |= v;
     return D_800D9624[op[0]];
 }
@@ -10954,7 +10988,7 @@ u8 aiClearBit(s32 me, u8 *op) {
     u16 v;
 
     aiGetArgs(op, 2, op[5], 0);
-    v = func_800BC56C((u8)D_800DDB30->args[1]);
+    v = fighterBitsWithout((u8)D_800DDB30->args[1]);
     D_800DDB30->vars[varOf(op)] &= v;
     return D_800D9624[op[0]];
 }
@@ -11119,7 +11153,7 @@ void aiStopParty(void) {
         d->h106 = 0;
         d->ncommands = -2;
         d->b12F = d->b134;
-        if (func_800BC594(D_800DDF40, d->target)) {
+        if (hasFighterBit(D_800DDF40, d->target)) {
             d->resumes = 1;
             d->broken = d->fighter + 1;
             d->brokenTarget = d->target;
@@ -11222,7 +11256,7 @@ u8 aiOrder(s32 me, u8 *op) {
         }
         D_800DDB30->orders[n][k].which = D_800DDB30->args[1];
         if (m == 0) {
-            m = func_800BC54C(0);
+            m = fighterBit(0);
         }
         D_800DDB30->orders[n][k].targets = m;
         D_800DDB30->orders[n][k].b6 = 1;
@@ -11241,7 +11275,7 @@ u8 aiOrder(s32 me, u8 *op) {
         D_800DDB30->orders[n][k].kind = D_800DDB30->args[0];
         D_800DDB30->orders[n][k].which = D_800DDB30->args[1];
         if (m == 0) {
-            m = func_800BC54C(n);
+            m = fighterBit(n);
         }
         D_800DDB30->orders[n][k].targets = m;
         D_800DDB30->orders[n][k].b6 = 1;
@@ -11375,7 +11409,7 @@ u8 randomTarget(u8 a, u8 b, u8 c) {
     }
     do {
         n = func_80019690(lo, hi);
-        if (func_800C82AC(n) && D_800DB078[n].s.h60 == 0 && n != ex) {
+        if (fighterIsAlive(n) && D_800DB078[n].s.h60 == 0 && n != ex) {
             goto end;
         }
         t = m[n] = 1;
@@ -11401,8 +11435,8 @@ u16 allOfSide(u8 a0) {
         n = 3;
     }
     for (i = s; i < n; i++) {
-        if (func_800C82AC((u8)i)) {
-            r |= func_800BC54C((u8)i);
+        if (fighterIsAlive((u8)i)) {
+            r |= fighterBit((u8)i);
         }
     }
     return r;
@@ -11421,8 +11455,8 @@ u16 firstDown(u8 a0) {
         n = 9;
     }
     for (i = s; i < n; i++) {
-        if (func_800BC594(D_800DDBC4, i) && (D_800DB078[i].s.w44 & 0x80)) {
-            r = func_800BC54C(i);
+        if (hasFighterBit(D_800DDBC4, i) && (D_800DB078[i].s.w44 & 0x80)) {
+            r = fighterBit(i);
             break;
         }
     }
@@ -11435,8 +11469,8 @@ u16 targetCharacter(s32 a0) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (func_800C82AC(i) && D_800DB078[i].s.h60 == 0 && D_800DA612[i] == a0) {
-            r = func_800BC54C(i);
+        if (fighterIsAlive(i) && D_800DB078[i].s.h60 == 0 && D_800DA612[i] == a0) {
+            r = fighterBit(i);
         }
     }
     return r;
@@ -11452,12 +11486,12 @@ u16 randomOfOtherTeam(u8 k) {
         s32 n = (u16)func_80019690(0, 9);
         u8 m = n;
 
-        if (func_800BC594(D_800DDBC4, m) && func_800C82AC(m)) {
+        if (hasFighterBit(D_800DDBC4, m) && fighterIsAlive(m)) {
             BattleScript *p = D_800DDB30->scripts[n + 1];
 
             if (a != p->team) {
                 n = p->fighter;
-                r = func_800BC54C(n);
+                r = fighterBit(n);
                 break;
             }
         }
@@ -11474,12 +11508,12 @@ u16 randomOfTeam(u8 a) {
         s32 n = (u16)func_80019690(0, 9);
         s32 m = n & 0xFF;
 
-        if (func_800BC594(D_800DDBC4, m) && func_800C82AC(m)) {
+        if (hasFighterBit(D_800DDBC4, m) && fighterIsAlive(m)) {
             BattleScript *p = D_800DDB30->scripts[n + 1];
 
             if (a == p->team) {
                 n = p->fighter;
-                r = func_800BC54C(n);
+                r = fighterBit(n);
                 break;
             }
         }
@@ -11500,7 +11534,7 @@ u16 chooseTargets(u8 a, u8 b) {
     switch (a) {
     case 0:
     case 16:
-        r = func_800BC54C(randomTarget(a >> 4, 0, 0));
+        r = fighterBit(randomTarget(a >> 4, 0, 0));
         break;
     case 1:
         r = allOfSide(0);
@@ -11510,7 +11544,7 @@ u16 chooseTargets(u8 a, u8 b) {
         break;
     case 24:
     case 25:
-        r = func_800BC54C(randomTarget(0, b + 1, a - 0x18));
+        r = fighterBit(randomTarget(0, b + 1, a - 0x18));
         break;
     case 26:
         r = targetCharacter(t);
@@ -11535,9 +11569,9 @@ u16 chooseTargets(u8 a, u8 b) {
         break;
     case 37:
         if (!(D_800DB078[b].s.w44 & STATUS_CONFUSED)) {
-            r = func_800BC54C(randomTarget(0, 0, 0));
+            r = fighterBit(randomTarget(0, 0, 0));
         } else {
-            r = func_800BC54C(randomTarget(0, b + 1, 0));
+            r = fighterBit(randomTarget(0, b + 1, 0));
         }
         break;
     }
@@ -11603,7 +11637,7 @@ s32 noMonsterReady(void) {
     s32 i;
 
     for (i = 3; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             if (D_800DB078[i].s.wait == 0) {
                 r = 0;
                 break;
@@ -11629,14 +11663,14 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
     if (q->fighter >= 3) {
         q->b189 = 0;
         D_800DDB30->b684[D_800DDFD8] = 0xFF;
-        D_800DDF40 &= func_800BC56C(D_800DDB30->scripts[me]->fighter);
-        D_8006EBB4 |= func_800BC54C(D_800DDB30->scripts[me]->fighter);
+        D_800DDF40 &= fighterBitsWithout(D_800DDB30->scripts[me]->fighter);
+        D_8006EBB4 |= fighterBit(D_800DDB30->scripts[me]->fighter);
         if (D_800DDB30->vars[0x2F] != 0) {
             for (i = 0; i < 6; i++) {
                 m |= D_800723F8[i];
             }
-            if (!(u16)(m & func_800BC54C(D_800DDB30->scripts[me]->fighter))) {
-                D_800723F8[D_800D8AB0[D_800DDB30->vars[0x2F]] - 1] |= func_800BC54C(D_800DDB30->scripts[me]->fighter);
+            if (!(u16)(m & fighterBit(D_800DDB30->scripts[me]->fighter))) {
+                D_800723F8[D_800D8AB0[D_800DDB30->vars[0x2F]] - 1] |= fighterBit(D_800DDB30->scripts[me]->fighter);
             }
         }
         if ((u8)noMonsterReady() != 0) {
@@ -11679,7 +11713,7 @@ u8 aiHide(s32 me, u8 *op) {
     if (op[1] != 0) {
         v = 1;
     } else {
-        D_800DA616 |= func_800BC54C(D_800DDB30->scripts[me]->fighter);
+        D_800DA616 |= fighterBit(D_800DDB30->scripts[me]->fighter);
     }
     D_800DB078[D_800DDB30->scripts[me]->fighter].s.h60 = v;
     D_800DB078[D_800DDB30->scripts[me]->fighter].s.h5C = v;
@@ -11696,7 +11730,7 @@ s32 aiHideOther(s32 me, u8 *op) {
         if (op[1] != 0) {
             f = 1;
         } else {
-            D_800DA616 |= func_800BC54C(D_800DDB30->scripts[me]->fighter);
+            D_800DA616 |= fighterBit(D_800DDB30->scripts[me]->fighter);
         }
         D_800DB078[D_800DDB30->scripts[op[2]]->fighter].s.h60 = f;
         D_800DB078[D_800DDB30->scripts[op[2]]->fighter].s.h5C = f;
@@ -11769,7 +11803,7 @@ u8 aiCountFieldColor(s32 me, u8 *op) {
     u16 v;
 
     aiGetArgs(op, 2, 0, 1);
-    v = countFieldColor(func_800BC54C((u8)D_800DDB30->args[1]));
+    v = countFieldColor(fighterBit((u8)D_800DDB30->args[1]));
     D_800DDB30->vars[varOf(op)] = v;
     return D_800D9624[op[0]];
 }
@@ -12044,8 +12078,8 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
     if (!(a & 0x10)) {
         do {
             n = func_80019690((u16)lo, (u16)hi);
-            if (func_800C82AC(n) && c != n && func_800BC594(D_800DDF40, n) && D_800DB078[n].s.h60 == 0) {
-                r = func_800BC54C(n);
+            if (fighterIsAlive(n) && c != n && hasFighterBit(D_800DDF40, n) && D_800DB078[n].s.h60 == 0) {
+                r = fighterBit(n);
                 goto end;
             }
             m[n] = 1;
@@ -12063,8 +12097,8 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
             hi = 9;
         }
         for (i = lo; i < hi; i++) {
-            if (func_800C82AC(i)) {
-                r |= func_800BC54C(i);
+            if (fighterIsAlive(i)) {
+                r |= fighterBit(i);
             }
         }
     }
@@ -12094,14 +12128,14 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
         m[i] = 0;
     for (i = 0; i < n * 0xA; i++) {
         if (!(p->gridState[i] & 0x81) && !(p->gridState[i] & 0x10))
-            m[i / 10] |= func_800BC54C(i % 10);
+            m[i / 10] |= fighterBit(i % 10);
     }
     if (n != 0) {
         while (1) {
             k = func_80019690(0, (u16)(n * 0xA - 1)) & 0xFFFF;
             i = k;
             r = i / 10;
-            if (func_800BC594(m[r], i % 10)) {
+            if (hasFighterBit(m[r], i % 10)) {
                 h = D_800DA790[c][k];
                 id = D_800DA790[c][k];
                 q = &D_800DDEF0[h];
@@ -12113,7 +12147,7 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
                         goto done;
                     }
                 }
-                m[i / 10] &= func_800BC56C(i % 10);
+                m[i / 10] &= fighterBitsWithout(i % 10);
             }
             if (!(m[0] | m[1] | m[2] | m[3] | m[4] | m[5] | m[6] | m[7])) {
                 id = 0;
@@ -12155,7 +12189,7 @@ u8 aiCountMonsters(s32 unused, u8 *op) {
     s32 cnt = 0;
 
     for (; i < 9; i++) {
-        if (func_800C82AC(i) != 0 && D_800DB078[i].s.h5C == 0) {
+        if (fighterIsAlive(i) != 0 && D_800DB078[i].s.h5C == 0) {
             cnt++;
         }
     }
@@ -12169,7 +12203,7 @@ u8 aiCountParty(s32 unused, u8 *op) {
     s32 cnt = i;
 
     for (; i < 3; i++) {
-        if (func_800C82AC(i) != 0 && D_800DB078[i].s.h5C == 0) {
+        if (fighterIsAlive(i) != 0 && D_800DB078[i].s.h5C == 0) {
             cnt++;
         }
     }
@@ -12220,10 +12254,10 @@ u8 aiBlockTarget(s32 me, u8 *op) {
     aiGetArgs(op, 2, 0, 2);
     i = aiArgFighter(me);
     if (op[1]) {
-        D_800DA616 &= func_800BC56C(i);
+        D_800DA616 &= fighterBitsWithout(i);
         f = 1;
     } else {
-        D_800DA616 |= func_800BC54C(i);
+        D_800DA616 |= fighterBit(i);
     }
     D_800DB078[i].s.h60 = f;
     return D_800D9624[op[0]];
@@ -12738,7 +12772,7 @@ void aiStoreFieldColors(void) {
     for (i = 0; i < 3; i++) {
         if (D_800DA970[i * 4] != 0x21) {
             for (j = 0; j < 8; j++) {
-                if (func_800BC594(D_800DA970[i * 4], j)) {
+                if (hasFighterBit(D_800DA970[i * 4], j)) {
                     D_800DDB30->vars[i + 0x1C] = j;
                 }
             }
@@ -12810,7 +12844,7 @@ void aiStartTurns(void) {
             if (D_800DAF20.b11A != 0xFF) {
                 goto end;
             }
-            if ((u8)func_800C82AC((u8)c) != 0) {
+            if ((u8)fighterIsAlive((u8)c) != 0) {
                 r = 1;
                 for (i = 0; i < 0x20; i++) {
                     if (D_800DDB30->scripts[i]->fighter == c) {
@@ -12865,7 +12899,7 @@ void aiStartDown(void) {
     BattleScript *u;
 
     for (i = 3; i < 9; i++) {
-        if (func_800BC594(D_800DDF40, i)) {
+        if (hasFighterBit(D_800DDF40, i)) {
             for (j = 0; j < 0x20; j++) {
                 if (D_800DDB30->scripts[j]->fighter == i) {
                     break;
@@ -12911,7 +12945,7 @@ void aiStartHit(void) {
             }
             if (D_800DDB30->scripts[i]->b18A == 0)
                 if (D_800DDB30->scripts[i]->b189 == 0) {
-                    if (func_800C82AC(D_800DDFE8[0]) != 0) {
+                    if (fighterIsAlive(D_800DDFE8[0]) != 0) {
                         k = aiFindFreePart(D_800DDB30->scripts[i]);
                         t = D_800DDB30->scripts[i];
                         t->started = 4;

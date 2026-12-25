@@ -55,7 +55,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Try every order of a run of plain field stores by script; it settled 800B9248 and 801CB134.
 - `bit = D_x = 1;` stores first and copies after; `D_x = bit = 1;` does the reverse (8004E0D0).
 - `*q = (*q & 0xC000) | x` through an `s16 *` keeps -0x4000 in a register (`and`); through a `u16 *` it is
-  `andi 0xc000` (func_800CEF34@ov_battle).
+  `andi 0xc000` (effectPipForm@ov_battle).
 - Two loads before two stores (`lbu; lbu; sb; sb`): read both into locals first.
 - The place of a constant in a sum matters: `0x7762 + (a << 16) + (b << 24)` differs from adding it last.
 - A spilled loop constant keeps its `li; slt` form when it is a local set before the loop (`mx = 12;`), with
@@ -265,9 +265,9 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 
 - **Do two halves of a function use different registers for the same thing? They are different variables.** Block-local
   copies in the first half (`Cb *r, *p; Sb *q;`) and function-level ones in the second fixed all of the second half at
-  once (func_800CFA98@ov_battle). An `if (a) { ...; return; }` leaves a second `jr ra` in the middle.
+  once (hitGather@ov_battle). An `if (a) { ...; return; }` leaves a second `jr ra` in the middle.
 - **The reverse: a register that is the counter everywhere is one shared `i`**, also where it holds an index
-  (`i = D.bEC;` in func_800D1E88@ov_battle).
+  (`i = D.bEC;` in doAction@ov_battle).
 - **Close calls in register order: read the numbers, do not guess.** gcc allocates by
   `floor(log2(refs)) * refs / live length`, and refs count more inside loops. Wrapping a loop body in a
   `do { } while (0)` macro raises the refs of everything in it without adding code; that turned 24 different
@@ -289,7 +289,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - A constant that is loaded before the loop counter: put it in a variable before the loop (`n = 0xFFFF;`).
 - A store or load through a plain pointer (`*(u16 *)((u8 *)p + 0xA6)`) keeps its order against scalar globals
   (func_800B7898@ov_battle).
-- `m = x & MASK; f = m == 0;` with `m` reused stops the `srl/xori` form (func_800D0BD8@ov_battle).
+- `m = x & MASK; f = m == 0;` with `m` reused stops the `srl/xori` form (finishAction@ov_battle).
 - `if (f(0)) g(1); else g(0);` for a call that looks merged; `goto` into a shared tail; one variable per `case`
   (func_801E9D38@ov_menu).
 - Setter macros through a pointer (`SRECT(p, ...)`) give `s1 = s2 + 0x14` bases; `(P->arr + j)->f` and `P->arr[j].f` differ
@@ -437,7 +437,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - Finish one sum, including its division, before starting the next: `x = (sum >> 2) / 1024;` in one statement
   (func_800A82C4, func_800A852C@ov_battle).
 - A retry loop whose result is used after it: `while (1) { D = f(); n = D; if (test on D) { use n; break; } }` puts the table
-  addresses in front of the loop (func_800CE880@ov_battle).
+  addresses in front of the loop (effectBigCatch@ov_battle).
 
 ## Round 17
 

@@ -2,3 +2,6 @@
 
 // ---- in ov_battle ----
 countFieldColor = 0x800D54A4; // type:func
+fighterBit = 0x800BC54C; // type:func
+hasFighterBit = 0x800BC594; // type:func
+pipSetTechColors = 0x800CED10; // type:func

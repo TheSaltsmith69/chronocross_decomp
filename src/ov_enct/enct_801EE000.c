@@ -634,10 +634,10 @@ void func_801EEE64(u8 n, u8 who) {
     } else if (p->c.h16 >= 1000) {
         p->c.h16 = p->c.hB8 = 999;
     }
-    D_800DDBC4 = D_800DDF40 |= func_800BC54C(n);
+    D_800DDBC4 = D_800DDF40 |= fighterBit(n);
     func_8003D504(image);
     if (p->c.portrait >= 0x2B && p->c.portrait < 0x31) {   /* Pip */
-        func_800CED10(p->c.element);
+        pipSetTechColors(p->c.element);
     }
     D_800DAF20.fighter = n;
     D_800DAF20.b112 = 0;
@@ -1002,9 +1002,9 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         none = form->angle[n] * 8;   /* FAKE: another variable for it */
         s->b4C = kind;
         s->angle = s->homeAngle = none;
-        s->h60 = D_800DA616 & func_800BC54C(n);
-        s->h5C = D_800DA616 & func_800BC54C(n);
-        s->h5E = D_800DA600 & func_800BC54C(n);
+        s->h60 = D_800DA616 & fighterBit(n);
+        s->h5C = D_800DA616 & fighterBit(n);
+        s->h5E = D_800DA600 & fighterBit(n);
         if (!(p->c.h14 & 0xC000)) {   /* male or female by chance */
             u32 r = (u16)func_80019690(1, 2);
 
@@ -1026,7 +1026,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         func_800324F0(s->actor, 11, &D_800DB078[n].s.vC, &m1);
         D_800DDD38[n].h18 |= 0x8000;
         D_800DDD38[n].w14 &= ~0x1000;
-        D_800DDBC4 = D_800DDF40 |= func_800BC54C(n);
+        D_800DDBC4 = D_800DDF40 |= fighterBit(n);
         if (p->c.h14 & 0x4000) {   /* males have 5 percent more HP, ... */
             p->c.hB8 = p->c.h16 = p->c.h16 * 105 / 100;
         }
@@ -1250,7 +1250,7 @@ void func_801F117C(u8 n) {
     }
     for (i = 0, cnt = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if (func_800BC594(p->c.h30[i], j) != 0) {
+            if (hasFighterBit(p->c.h30[i], j) != 0) {
                 do {   /* FAKE: the loop, also twice below */
                     if ((D_8006EB5D & 1) && i != 0 && j != 8) {
                         p->c.h40[cnt] &= 0x3FFF;
