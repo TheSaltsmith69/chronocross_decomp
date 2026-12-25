@@ -574,13 +574,12 @@ s32 trackLookAhead(SoundTrack *track) {
             code++;
             continue;
         case 0xCA:
-            if (track->flags & TRACK_STOPPING) {
-                goto def;
+            if (!(track->flags & TRACK_STOPPING)) {
+                code = track->loops[depth];
+                continue;
             }
-            code = track->loops[depth];
-            continue;
+            /* fallthrough */
         default:
-        def:
             NOT_LEGATO(track);
             return 0xA0;
         }

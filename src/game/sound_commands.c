@@ -415,16 +415,10 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
             track--;
             bit = 0x400000;
             i = 11;
-            while (1) {
-                if (!(taken & (bit | (bit << 1)))) {
-                    break;
-                }
+            while (i != 0 && (taken & (bit | (bit << 1)))) {
                 i--;
                 track--;
                 bit >>= 1;
-                if (i == 0) {
-                    goto none;
-                }
             }
         } else {
             i = 12;
@@ -435,7 +429,6 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
             }
         }
         if (i == 0) {
-        none:
             soundsEnd(0, STOP_OLDEST);
             if (taken == (gSound.playing | gSound.paused | gSoundStream.hwVoices)) {
                 return;

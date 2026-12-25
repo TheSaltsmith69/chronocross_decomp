@@ -336,10 +336,8 @@ void evZoneCall(void) {
 /* Command 58: ... and the height of the zone is between feet and head. */
 void evZoneHeightCall(void) {
     u8 *pc = (u8 *)(gScriptObject->pc + (s32)gScriptCode);
-    FieldObject *objects = gMapObjects;
-    FieldObject *leader = (FieldObject *)(gField.leader * sizeof(FieldObject) + (u32)objects); /* FAKE: &gMapObjects[gField.leader] */
 
-    if (leader->y.h.hi > gZones[pc[1]].v[0].y && leader->y.h.hi - leader->height < gZones[pc[1]].v[0].y) {
+    if (gMapObjects[gField.leader].y.h.hi > gZones[pc[1]].v[0].y && gMapObjects[gField.leader].y.h.hi - gMapObjects[gField.leader].height < gZones[pc[1]].v[0].y) {
         evZoneCall();
     } else {
         gScriptObject->pc += 4;

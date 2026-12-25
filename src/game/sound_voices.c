@@ -614,17 +614,16 @@ void voicesStartNotes(SoundTrack *track, u32 mask, u32 fixed, u32 *out_) {
                         if (v == NVOICES) {
                             gSong->flags |= 2;
                             v = voiceSteal(important);
-                            if (v == NVOICES) {
-                                track->voice.hw = v;
-                                gSong->flags |= 1;
-                                goto start;
-                            }
                         }
-                        *out |= 1 << v;
-                        track->voice.hw = v;
-                        gVoices[v].envelope = 0x7FFF;
+                        if (v == NVOICES) {
+                            track->voice.hw = v;
+                            gSong->flags |= 1;
+                        } else {
+                            *out |= 1 << v;
+                            track->voice.hw = v;
+                            gVoices[v].envelope = 0x7FFF;
+                        }
                     }
-                start:
                     if (track->voice.hw < NVOICES) {
                         voiceWriteAll(track->voice.hw, &track->voice, track->voice.scale);
                         gVoiceSongs[track->voice.hw] = gSong;

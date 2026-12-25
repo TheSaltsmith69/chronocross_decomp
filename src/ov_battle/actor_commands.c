@@ -2159,15 +2159,16 @@ s32 scriptPartBlinkOff(Actor *actor) {
 s32 scriptShowWeapon(Actor *actor) {
     s32 i = actor->args[1];
 
-    if (i < 2) {
-        if (i >= 0) {
-            actor->held[i].hidden = 0;
-            goto end;
-        }
+    switch (i) {
+    case 0:
+    case 1:
+        actor->held[i].hidden = 0;
+        break;
+    default:
+        actor->held[1].hidden = 0;
+        actor->held[0].hidden = 0;
+        break;
     }
-    actor->held[1].hidden = 0;
-    actor->held[0].hidden = 0;
-end:
     return 2;
 }
 
@@ -2175,15 +2176,16 @@ end:
 s32 scriptHideWeapon(Actor *actor) {
     s32 i = actor->args[1];
 
-    if (i < 2) {
-        if (i >= 0) {
-            actor->held[i].hidden = 1;
-            goto end;
-        }
+    switch (i) {
+    case 0:
+    case 1:
+        actor->held[i].hidden = 1;
+        break;
+    default:
+        actor->held[1].hidden = 1;
+        actor->held[0].hidden = 1;
+        break;
     }
-    actor->held[1].hidden = 1;
-    actor->held[0].hidden = 1;
-end:
     return 2;
 }
 

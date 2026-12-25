@@ -585,7 +585,7 @@ void drawHighlightsGT4(Model *model, ModelGT4 *prim, u32 *ot) {
     verts = model->verts;
     normals = model->faceNormals;
     if ((u8 *)(poly + n) < gPacketEnd) {
-        while (--n != -1) {
+        for (; --n != -1; prim++, face++) {
             index1 = *(u32 *)&prim->i[0];
             index3 = *(u32 *)&prim->i[2];
             index0 = index1 & 0xFFFF;
@@ -596,26 +596,26 @@ void drawHighlightsGT4(Model *model, ModelGT4 *prim, u32 *ot) {
             gte_rtpt();
             gte_stflg(&t);
             if (t & 0x80000000) {
-                goto next;
+                continue;
             }
             gte_nclip();
             gte_stopz(&opz);
             if (opz <= 0) {
-                goto next;
+                continue;
             }
             gte_stsxy3(&xy0, &xy1, &xy2);
             gte_ldv0(&verts[index3]);
             gte_rtps();
             gte_stflg(&t);
             if (t & 0x80000000) {
-                goto next;
+                continue;
             }
             gte_stsxy(&xy3);
             gte_avsz4();
             t = xy0 & xy1 & xy2 & xy3;
             t |= t >> 16;
             if (t & 0x8000) {
-                goto next;
+                continue;
             }
             gte_stotz(&otz);
             otz = (otz >> shift) + add;
@@ -656,9 +656,6 @@ void drawHighlightsGT4(Model *model, ModelGT4 *prim, u32 *ot) {
             *(u16 *)&poly->u3 = ((u16 *)&xy0)[1];
             gte_AddPrim(&ot[otz], poly, 0x0C00);
             poly++;
-        next:
-            prim++;
-            face++;
         }
         gPacket = (u8 *)poly;
     }
@@ -703,10 +700,11 @@ s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) 
             if (shine >= 0x100) {
                 shine = 0xFF;
             }
-            goto end;
+        } else {
+            shine = 0;
         }
+    } else {
+        shine = 0;
     }
-    shine = 0;
-end:
     return shine;
 }

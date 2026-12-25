@@ -117,27 +117,17 @@ retry:
 void genParticlesEndFree(void *gen) {
     Task *task;
     Particle *particle;
-    u32 *base;
 
     genSetOff(gen, 1);
-    base = gTaskMemory;
-    task = (Task *)(base + 1);
-    if (task->next != 0) {
-        /* FAKE: values kept in variables, set in this order, to get the original registers */
-        void *func = particleTask;
-        s16 one = 1;
-        s32 flag = 0x40000;   /* PF_CHILD_FREE */
-        u32 start = (u32)base;
-
-        do {
-            if (task->used) {
-                particle = (Particle *)task->data;
-                if (task->func == func && particle->gen == gen && particle->life != 0) {
-                    particle->life = one;
-                    particle->flags |= flag;
-                }
+    task = (Task *)(gTaskMemory + 1);
+    while (task->next != 0) {
+        if (task->used && task->func == particleTask) {
+            particle = (Particle *)task->data;
+            if (particle->gen == gen && particle->life != 0) {
+                particle->life = 1;
+                particle->flags |= 0x40000;   /* PF_CHILD_FREE */
             }
-            task = (Task *)(task->next * 4 + start);
-        } while (task->next != 0);
+        }
+        task = (Task *)(task->next * 4 + (s32)gTaskMemory);
     }
 }

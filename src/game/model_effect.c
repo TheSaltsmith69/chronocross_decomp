@@ -225,14 +225,14 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
     if (!(flags & DRAW_ALL)) { \
         if (flags & DRAW_BACKS) { \
             if (z > 0) { \
-                goto next; \
+                continue; \
             } \
         } else if (z <= 0) { \
-            goto next; \
+            continue; \
         } \
     } \
     if (flag < 0) { \
-        goto next; \
+        continue; \
     }
 
 /* Its place in the ordering table. */
@@ -296,16 +296,16 @@ void modelDrawFT3(u16 n, ModelFT3 *face, u32 *ot, u8 moveU, u8 moveV, RECT *wind
     blend <<= 5;
     poly = (POLY_FT3 *)gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++) {
         v = gModelVerts;
         PROJECT(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_stsxy3_ft3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0) {
-                goto next;
+                continue;
             }
             if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0) {
-                goto next;
+                continue;
             }
         }
         *(u32 *)&poly->u1 = *(u32 *)face->uv1;
@@ -362,10 +362,6 @@ void modelDrawFT3(u16 n, ModelFT3 *face, u32 *ot, u8 moveU, u8 moveV, RECT *wind
             AddPrim(ot + z, poly);
             poly++;
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
     }
     gPacket = (u8 *)poly;
 }
@@ -402,15 +398,15 @@ void modelDrawFT4(u16 n, ModelFT4 *face, u32 *ot, u8 moveU, u8 moveV, RECT *wind
     blend <<= 5;
     poly = (POLY_FT4 *)gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++) {
         PROJECT(&gModelVerts[face->i[0]], &gModelVerts[face->i[1]], &gModelVerts[face->i[2]]);
         gte_stsxy3_ft3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3) {   /* a mistake: x3 is still from an old packet, y3 is not looked at */
-                goto next;
+                continue;
             }
             if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->x3) {
-                goto next;
+                continue;
             }
         }
         *(u32 *)&poly->u1 = *(u32 *)face->uv1;
@@ -472,12 +468,8 @@ void modelDrawFT4(u16 n, ModelFT4 *face, u32 *ot, u8 moveU, u8 moveV, RECT *wind
             AddPrim(ot + z, poly);
             poly++;
         }
-    next:
-        i--;
-        UNUSED_SLOT();
-        gModelFace++;
-        face++;
     }
+    UNUSED_SLOT();
     gPacket = (u8 *)poly;
 }
 
@@ -520,16 +512,16 @@ void modelDrawGT3(u16 n, ModelGT3 *face, ModelGT3 *mixFace, u32 *ot, u8 moveU, u
     }
     poly = (POLY_GT3 *)gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         v = gModelVerts;
         PROJECT(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_stsxy3_gt3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0) {
-                goto next;
+                continue;
             }
             if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0) {
-                goto next;
+                continue;
             }
         }
         *(u32 *)&poly->u1 = *(u32 *)face->uv1;
@@ -601,11 +593,6 @@ void modelDrawGT3(u16 n, ModelGT3 *face, ModelGT3 *mixFace, u32 *ot, u8 moveU, u
             AddPrim(ot + z, poly);
             poly++;
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
-        mixFace++;
     }
     gPacket = (u8 *)poly;
 }
@@ -650,16 +637,16 @@ void modelDrawGT4(u16 n, ModelGT4 *face, ModelGT4 *mixFace, u32 *ot, u8 moveU, u
     }
     poly = (POLY_GT4 *)gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         v = gModelVerts;
         PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         gte_stsxy3_gt3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3) {   /* the same mistake */
-                goto next;
+                continue;
             }
             if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->x3) {
-                goto next;
+                continue;
             }
         }
         *(u32 *)&poly->u1 = *(u32 *)face->uv1;
@@ -741,11 +728,6 @@ void modelDrawGT4(u16 n, ModelGT4 *face, ModelGT4 *mixFace, u32 *ot, u8 moveU, u
             AddPrim(ot + z, poly);
             poly++;
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
-        mixFace++;
     }
     UNUSED_SLOT();
     gPacket = (u8 *)poly;
@@ -792,7 +774,7 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     }
     p = gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++) {
         v = gModelVerts;
         PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
@@ -850,10 +832,6 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             ADD_BLEND_MODE();
 #undef P
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
     }
     gPacket = p;
 }
@@ -888,7 +866,7 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     }
     p = gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++) {
         v = gModelVerts;
         PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
@@ -950,10 +928,6 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             ADD_BLEND_MODE();
 #undef P
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
     }
     gPacket = p;
 }
@@ -1078,7 +1052,7 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
     }
     p = gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         UNUSED_SLOT();
         v = gModelVerts;
         PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
@@ -1159,11 +1133,6 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
             ADD_BLEND_MODE();
 #undef P
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
-        mixFace++;
     }
     gPacket = p;
 }
@@ -1205,7 +1174,7 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
     }
     p = gPacket;
     i = n;
-    while (i != 0) {
+    for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         UNUSED_SLOT();
         v = gModelVerts;
         PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
@@ -1298,11 +1267,6 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
             ADD_BLEND_MODE();
 #undef P
         }
-    next:
-        i--;
-        gModelFace++;
-        face++;
-        mixFace++;
     }
     gPacket = p;
 }

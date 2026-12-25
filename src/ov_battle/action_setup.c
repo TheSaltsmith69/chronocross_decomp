@@ -270,15 +270,11 @@ void actionBegin(void) {
     s32 bit;
 
     register s32 sp asm("$29");
-    gActionBit = 0;
-    bit = 1;
-    do {
+    for (gActionBit = 0, bit = 1; gActionBit < 5; gActionBit++, bit <<= 1) {
         if (who->color & bit) {
-            goto found; /* FAKE: a break here would rotate the loop */
+            break;
         }
-        bit <<= 1;
-    } while (++gActionBit < 5);
-found:
+    }
     if (sp < 0) { /* not in the scratchpad yet */
         SetStack(0x1F800380);
         actionPrepare();

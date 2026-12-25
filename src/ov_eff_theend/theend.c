@@ -218,11 +218,11 @@ void piecesDraw(Pieces *h, s32 unusedSpeed, s32 unusedGravity, s32 ot) {
     Piece *t = h->t;
     u32 i;
 
-    for (i = 0; i < h->n; i++) {
+    for (i = 0; i < h->n; t++, i++) {
         t->time += gFrames;
         if (t->time > t->wait) {
             if (t->flyFrames + t->wait < t->time) {
-                goto next;
+                continue;
             }
             step.vx = gFrames * ((s16)t->vel.x >> 4);
             step.vy = gFrames * ((s16)t->vel.y >> 4);
@@ -270,8 +270,6 @@ void piecesDraw(Pieces *h, s32 unusedSpeed, s32 unusedGravity, s32 ot) {
         } else {
             pieceDrawQuad(h, (PieceCorners *)t, (s32 *)ot);
         }
-next:
-        t++;
     }
 }
 

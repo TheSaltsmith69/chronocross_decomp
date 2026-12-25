@@ -484,7 +484,6 @@ void comboDraw(void) {
     s32 i;
     s32 off;
     s32 n;
-    u8 *entry;
     u8 done;
 
     n = gBattle.ncombo;
@@ -502,19 +501,16 @@ void comboDraw(void) {
             gComboBlinkAgain = 1;
         }
     }
-    if (n != 0) {
-        do {
-            entry = &((u8 *)&gBattle)[i]; /* FAKE: entry[0x128] is b128[i] */
-            done = i < gBattle.comboDone;
-            if (entry[0x128] < 3) {
-                y = 0xC4 - off;
-                comboDrawShape(0xC, y, entry[0x128], 0, done);
-                comboDrawShape(0xC, y, entry[0x128], 1, done);
-                off += 0xC + entry[0x128] * 8;
-            }
-            n--;
-            i++;
-        } while (n != 0);
+    while (n != 0) {
+        done = i < gBattle.comboDone;
+        if (gBattle.comboAttacks[i] < 3) {
+            y = 0xC4 - off;
+            comboDrawShape(0xC, y, gBattle.comboAttacks[i], 0, done);
+            comboDrawShape(0xC, y, gBattle.comboAttacks[i], 1, done);
+            off += 0xC + gBattle.comboAttacks[i] * 8;
+        }
+        n--;
+        i++;
     }
 }
 

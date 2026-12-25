@@ -133,10 +133,10 @@ extern MATRIX gHalfMatrices[];
 extern s32 gHalfHidden[2]; /* which half is not drawn */
 extern SVECTOR gSplitPlace;
 extern SVECTOR gEdgePoints[4]; /* new corners on the cut */
-extern CVECTOR gEdgeColors[4];
+extern CVECTOR gEdgeNormals[4];
 extern u16 gEdgeUvs[8];
 extern SVECTOR *gCutVerts[2][5];
-extern CVECTOR *gHalfColors[2][5]; /* and their colors, */
+extern CVECTOR *gHalfNormals[2][5]; /* and their normals, */
 extern u16 gHalfUvs[2][5]; /* places in the texture */
 extern u16 gEdgeUvA;
 extern Actor *gCasterActors[];
@@ -759,17 +759,17 @@ s32 edgeCut(SVECTOR *end0, SVECTOR *end1, s8 *normal0, s8 *normal1, u16 uv0, u16
     gEdgeUvA = uva; \
     gCutVerts[gCutSide][HALF_COUNT] = pa; \
     gEdgeUvB = uvb; \
-    gHalfColors[gCutSide][HALF_COUNT] = ca; \
+    gHalfNormals[gCutSide][HALF_COUNT] = ca; \
     gHalfUvs[gCutSide][HALF_COUNT] = uva; \
     HALF_COUNT++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeNormals[gCutCount], &gEdgeUvs[gCutCount])) { \
         gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfNormals[gCutSide][HALF_COUNT] = &gEdgeNormals[gCutCount]; \
         gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         HALF_COUNT++; \
         gCutSide = (gCutSide + 1) & 1; \
         gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfNormals[gCutSide][HALF_COUNT] = &gEdgeNormals[gCutCount]; \
         gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
         HALF_COUNT++; \
@@ -816,11 +816,11 @@ s32 splitDrawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal
             if (gHalfCounts[i] == 3) {
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
                 uvs = gHalfUvs[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfNormals[i][0], gHalfNormals[i][1], gHalfNormals[i][2], uv0, uvs);
             } else {
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
                 uv1 = gHalfUvs[i][3] | (gHalfUvs[i][2] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][3], gHalfColors[i][2], uv0, uv1);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfNormals[i][0], gHalfNormals[i][1], gHalfNormals[i][3], gHalfNormals[i][2], uv0, uv1);
             }
         }
     }
@@ -869,20 +869,20 @@ s32 splitDrawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3
             case 3:
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
                 uvs = gHalfUvs[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfNormals[i][0], gHalfNormals[i][1], gHalfNormals[i][2], uv0, uvs);
                 break;
             case 4:
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
                 uv1 = gHalfUvs[i][3] | (gHalfUvs[i][2] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][3], gHalfColors[i][2], uv0, uv1);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfNormals[i][0], gHalfNormals[i][1], gHalfNormals[i][3], gHalfNormals[i][2], uv0, uv1);
                 break;
             case 5:
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
                 uvs = gHalfUvs[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfNormals[i][0], gHalfNormals[i][1], gHalfNormals[i][2], uv0, uvs);
                 uv0 = gHalfUvs[i][0] | (gHalfUvs[i][2] << 16);
                 uv1 = gHalfUvs[i][4] | (gHalfUvs[i][3] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][2], gCutVerts[i][4], gCutVerts[i][3], gHalfColors[i][0], gHalfColors[i][2], gHalfColors[i][4], gHalfColors[i][3], uv0, uv1);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][2], gCutVerts[i][4], gCutVerts[i][3], gHalfNormals[i][0], gHalfNormals[i][2], gHalfNormals[i][4], gHalfNormals[i][3], uv0, uv1);
                 break;
             }
         }
@@ -1134,14 +1134,14 @@ void sparkQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
     gEdgeUvB = uvb; \
     gHalfUvs[gCutSide][HALF_COUNT] = uva; \
     HALF_COUNT++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeNormals[gCutCount], &gEdgeUvs[gCutCount])) { \
         gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfNormals[gCutSide][HALF_COUNT] = &gEdgeNormals[gCutCount]; \
         gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         HALF_COUNT++; \
         gCutSide = (gCutSide + 1) & 1; \
         gCutVerts[gCutSide][HALF_COUNT] = &gEdgePoints[gCutCount]; \
-        gHalfColors[gCutSide][HALF_COUNT] = &gEdgeColors[gCutCount]; \
+        gHalfNormals[gCutSide][HALF_COUNT] = &gEdgeNormals[gCutCount]; \
         gHalfUvs[gCutSide][HALF_COUNT] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
         HALF_COUNT++; \

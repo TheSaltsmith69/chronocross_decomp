@@ -729,15 +729,17 @@ u8 randomTarget(u8 monsters, u8 except, u8 onlyMonsters) {
     do {
         n = randomRange(lo, hi);
         if (fighterIsAlive(n) && gFighters[n].s.noTarget == 0 && n != excluded) {
-            goto end;
+            break;
         }
         t = tried[n] = 1;
         for (i = 0; i < 9; i++) {
             t &= tried[i];
         }
-    } while (!t);
-    n = 0;
-end:
+        if (t) {
+            n = 0;
+            break;
+        }
+    } while (1);
     return n;
 }
 
@@ -1402,14 +1404,17 @@ u16 randomElementTargets(u8 targets, u8 party, u8 me) {
             n = randomRange((u16)lo, (u16)hi);
             if (fighterIsAlive(n) && me != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.noTarget == 0) {
                 r = fighterBit(n);
-                goto end;
+                break;
             }
             tried[n] = 1;
             for (i = 0, t = 1; i < 9; i++) {
                 t &= tried[i];
             }
-        } while (!t);
-        r = 0xFFFF;
+            if (t) {
+                r = 0xFFFF;
+                break;
+            }
+        } while (1);
     } else {
         if (party) {
             lo = 0;
@@ -1424,7 +1429,6 @@ u16 randomElementTargets(u8 targets, u8 party, u8 me) {
             }
         }
     }
-end:
     return r;
 }
 

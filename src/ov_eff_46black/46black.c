@@ -874,81 +874,84 @@ void swirlGroundDrawCells(Cell *cells, s32 *ot, SVECTOR *r) {
     PolyGT4 *poly = (PolyGT4 *)gPacket;
     Cell *cell;
 
-    y = 0x1400;
-    while (y > -0x1400) {
-    x = -0x1400;
-    
-    do {
-        if (x >= r->vx && x < r->vz && y <= r->vy && y > r->pad) goto skip;
-        v0.vx = x;
-        v0.vz = y;
-        v1.vx = x + 0x400;
-        v1.vz = y;
-        v2.vx = x;
-        v2.vz = y - 0x400;
-        v3.vx = x + 0x400;
-        v3.vz = y - 0x400;
-        v0.vy = 0;
-        v1.vy = 0;
-        v2.vy = 0;
-        v3.vy = 0;
-        swirlGroundVertex(&v0, &v0, gGroundTime);
-        swirlGroundVertex(&v1, &v1, gGroundTime);
-        swirlGroundVertex(&v2, &v2, gGroundTime);
-        swirlGroundVertex(&v3, &v3, gGroundTime);
-        gte_ldv3(&v0, &v1, &v2);
-        gte_rtpt();
-        gte_stflg(&flg);
-        if (flg < 0) goto skip;
-        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-        gte_ldv0(&v3);
-        gte_rtps();
-        gte_stsxy(&poly->x3);
-        if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3 < 0) goto skip;
-        if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->y3 < 0) goto skip;
-        gte_avsz3();
-        gte_stotz(&otz);
-        otz >>= gDepthShift;
-        if (otz >> (0xE - gDepthShift)) goto skip;
-        cell = &cells[i];
-        *(s32 *)&poly->uv0 = *(s32 *)&cell->uv0;
-        *(s32 *)&poly->uv1 = *(s32 *)&cell->uv1;
-        poly->uv2 = cell->uv2;
-        poly->uv3 = cell->uv3;
-        c0.r = (((col >> 16) & 0xFF) * cell->c0.r) >> 7;
-        c0.g = (((col >> 8) & 0xFF) * cell->c0.g) >> 7;
-        c0.b = ((col & 0xFF) * cell->c0.b) >> 7;
-        c1.r = (((col >> 16) & 0xFF) * cell->c1.r) >> 7;
-        c1.g = (((col >> 8) & 0xFF) * cell->c1.g) >> 7;
-        c1.b = ((col & 0xFF) * cell->c1.b) >> 7;
-        c2.r = (((col >> 16) & 0xFF) * cell->c2.r) >> 7;
-        c2.g = (((col >> 8) & 0xFF) * cell->c2.g) >> 7;
-        c2.b = ((col & 0xFF) * cell->c2.b) >> 7;
-        c3.r = (((col >> 16) & 0xFF) * cell->c3.r) >> 7;
-        c3.g = (((col >> 8) & 0xFF) * cell->c3.g) >> 7;
-        c3.b = ((col & 0xFF) * cell->c3.b) >> 7;
-        poly->c0 = c0;
-        poly->c1 = c1;
-        poly->c2 = c2;
-        poly->c3 = c3;
-        poly->len = 0xC;
-        poly->c0.cd = 0x3C;
-        AddPrim(ot + otz + ofs, poly);
-        if (semi) {
-            SetSemiTrans(poly, 1);
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, i++) {
+            if (x >= r->vx && x < r->vz && y <= r->vy && y > r->pad) {
+                continue;
+            }
+            v0.vx = x;
+            v0.vz = y;
+            v1.vx = x + 0x400;
+            v1.vz = y;
+            v2.vx = x;
+            v2.vz = y - 0x400;
+            v3.vx = x + 0x400;
+            v3.vz = y - 0x400;
+            v0.vy = 0;
+            v1.vy = 0;
+            v2.vy = 0;
+            v3.vy = 0;
+            swirlGroundVertex(&v0, &v0, gGroundTime);
+            swirlGroundVertex(&v1, &v1, gGroundTime);
+            swirlGroundVertex(&v2, &v2, gGroundTime);
+            swirlGroundVertex(&v3, &v3, gGroundTime);
+            gte_ldv3(&v0, &v1, &v2);
+            gte_rtpt();
+            gte_stflg(&flg);
+            if (flg < 0) {
+                continue;
+            }
+            gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+            gte_ldv0(&v3);
+            gte_rtps();
+            gte_stsxy(&poly->x3);
+            if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3 < 0) {
+                continue;
+            }
+            if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->y3 < 0) {
+                continue;
+            }
+            gte_avsz3();
+            gte_stotz(&otz);
+            otz >>= gDepthShift;
+            if (otz >> (0xE - gDepthShift)) {
+                continue;
+            }
+            cell = &cells[i];
+            *(s32 *)&poly->uv0 = *(s32 *)&cell->uv0;
+            *(s32 *)&poly->uv1 = *(s32 *)&cell->uv1;
+            poly->uv2 = cell->uv2;
+            poly->uv3 = cell->uv3;
+            c0.r = (((col >> 16) & 0xFF) * cell->c0.r) >> 7;
+            c0.g = (((col >> 8) & 0xFF) * cell->c0.g) >> 7;
+            c0.b = ((col & 0xFF) * cell->c0.b) >> 7;
+            c1.r = (((col >> 16) & 0xFF) * cell->c1.r) >> 7;
+            c1.g = (((col >> 8) & 0xFF) * cell->c1.g) >> 7;
+            c1.b = ((col & 0xFF) * cell->c1.b) >> 7;
+            c2.r = (((col >> 16) & 0xFF) * cell->c2.r) >> 7;
+            c2.g = (((col >> 8) & 0xFF) * cell->c2.g) >> 7;
+            c2.b = ((col & 0xFF) * cell->c2.b) >> 7;
+            c3.r = (((col >> 16) & 0xFF) * cell->c3.r) >> 7;
+            c3.g = (((col >> 8) & 0xFF) * cell->c3.g) >> 7;
+            c3.b = ((col & 0xFF) * cell->c3.b) >> 7;
+            poly->c0 = c0;
+            poly->c1 = c1;
+            poly->c2 = c2;
+            poly->c3 = c3;
+            poly->len = 0xC;
+            poly->c0.cd = 0x3C;
+            AddPrim(ot + otz + ofs, poly);
+            if (semi) {
+                SetSemiTrans(poly, 1);
+            }
+            poly->tpage &= 0xFF9F; poly->tpage |= abr;
+            poly++;
         }
-        poly->tpage &= 0xFF9F; poly->tpage |= abr;
-        poly++;
-    skip:
-    x += 0x400;
-    i++;
-    } while (x < 0x1400);
-    y -= 0x400;
     }
     {
-    u8 **packet = &gPacket;
-    __asm__ (""); /* FAKE: keeps the address load apart from the store */
-    *packet = (u8 *)poly;
+        u8 **packet = &gPacket;
+        __asm__(""); /* FAKE: keeps the address load apart from the store */
+        *packet = (u8 *)poly;
     }
 }
 
@@ -970,97 +973,106 @@ void swirlGroundDrawFogCells(Cell *cells, s32 *ot, SVECTOR *r) {
     v2.vy = 0;
     v3.vy = 0;
 
-    y = 0x1400;
-    while (y > -0x1400) {
-    x = -0x1400;
-    
-    do {
-        if (x >= r->vx && x < r->vz && y <= r->vy && y > r->pad) goto skip;
-        v0.vx = x;
-        v0.vz = y;
-        v1.vx = x + 0x400;
-        v1.vz = y;
-        v2.vx = x;
-        v2.vz = y - 0x400;
-        v3.vx = x + 0x400;
-        v3.vz = y - 0x400;
-        v0.vy = 0;
-        v1.vy = 0;
-        v2.vy = 0;
-        v3.vy = 0;
-        swirlGroundVertex(&v0, &v0, gGroundTime);
-        swirlGroundVertex(&v1, &v1, gGroundTime);
-        swirlGroundVertex(&v2, &v2, gGroundTime);
-        swirlGroundVertex(&v3, &v3, gGroundTime);
-        gte_ldv0(&v0);
-        gte_rtps();
-        gte_stflg(&flg);
-        if (flg & 0x80000000) goto skip;
-        gte_stdp(&dp0);
-        gte_ldv0(&v1);
-        gte_rtps();
-        gte_stflg(&flg);
-        if (flg & 0x80000000) goto skip;
-        gte_stdp(&dp1);
-        gte_ldv0(&v2);
-        gte_rtps();
-        gte_stflg(&flg);
-        if (flg & 0x80000000) goto skip;
-        gte_stdp(&dp2);
-        gte_nclip();
-        gte_stopz(&otz);
-        if (otz <= 0) goto skip;
-        gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-        gte_ldv0(&v3);
-        gte_rtps();
-        gte_stdp(&dp3);
-        gte_stsxy(&poly->x3);
-        if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3 < 0) goto skip;
-        if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->y3 < 0) goto skip;
-        gte_avsz3();
-        gte_stotz(&otz);
-        otz >>= gDepthShift;
-        if (otz >> (0xE - gDepthShift)) goto skip;
-        cell = &cells[i];
-        c0.r = (((col >> 16) & 0xFF) * cell->c0.r) >> 7;
-        c0.g = (((col >> 8) & 0xFF) * cell->c0.g) >> 7;
-        c0.b = ((col & 0xFF) * cell->c0.b) >> 7;
-        c1.r = (((col >> 16) & 0xFF) * cell->c1.r) >> 7;
-        c1.g = (((col >> 8) & 0xFF) * cell->c1.g) >> 7;
-        c1.b = ((col & 0xFF) * cell->c1.b) >> 7;
-        c2.r = (((col >> 16) & 0xFF) * cell->c2.r) >> 7;
-        c2.g = (((col >> 8) & 0xFF) * cell->c2.g) >> 7;
-        c2.b = ((col & 0xFF) * cell->c2.b) >> 7;
-        c3.r = (((col >> 16) & 0xFF) * cell->c3.r) >> 7;
-        c3.g = (((col >> 8) & 0xFF) * cell->c3.g) >> 7;
-        c3.b = ((col & 0xFF) * cell->c3.b) >> 7;
-        DpqColor(&c0, dp0, &poly->c0);
-        DpqColor(&c1, dp1, &poly->c1);
-        DpqColor(&c2, dp2, &poly->c2);
-        DpqColor(&c3, dp3, &poly->c3);
-        *(s32 *)&poly->uv0 = *(s32 *)&cell->uv0;
-        *(s32 *)&poly->uv1 = *(s32 *)&cell->uv1;
-        poly->uv2 = cell->uv2;
-        poly->uv3 = cell->uv3;
-        poly->tpage = cell->tpage;
-        poly->clut = cell->clut;
-        poly->len = 0xC;
-        poly->c0.cd = 0x3C;
-        AddPrim(ot + otz + ofs, poly);
-        if (semi) {
-            SetSemiTrans(poly, 1);
+    for (y = 0x1400; y > -0x1400; y -= 0x400) {
+        for (x = -0x1400; x < 0x1400; x += 0x400, i++) {
+            if (x >= r->vx && x < r->vz && y <= r->vy && y > r->pad) {
+                continue;
+            }
+            v0.vx = x;
+            v0.vz = y;
+            v1.vx = x + 0x400;
+            v1.vz = y;
+            v2.vx = x;
+            v2.vz = y - 0x400;
+            v3.vx = x + 0x400;
+            v3.vz = y - 0x400;
+            v0.vy = 0;
+            v1.vy = 0;
+            v2.vy = 0;
+            v3.vy = 0;
+            swirlGroundVertex(&v0, &v0, gGroundTime);
+            swirlGroundVertex(&v1, &v1, gGroundTime);
+            swirlGroundVertex(&v2, &v2, gGroundTime);
+            swirlGroundVertex(&v3, &v3, gGroundTime);
+            gte_ldv0(&v0);
+            gte_rtps();
+            gte_stflg(&flg);
+            if (flg & 0x80000000) {
+                continue;
+            }
+            gte_stdp(&dp0);
+            gte_ldv0(&v1);
+            gte_rtps();
+            gte_stflg(&flg);
+            if (flg & 0x80000000) {
+                continue;
+            }
+            gte_stdp(&dp1);
+            gte_ldv0(&v2);
+            gte_rtps();
+            gte_stflg(&flg);
+            if (flg & 0x80000000) {
+                continue;
+            }
+            gte_stdp(&dp2);
+            gte_nclip();
+            gte_stopz(&otz);
+            if (otz <= 0) {
+                continue;
+            }
+            gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
+            gte_ldv0(&v3);
+            gte_rtps();
+            gte_stdp(&dp3);
+            gte_stsxy(&poly->x3);
+            if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3 < 0) {
+                continue;
+            }
+            if (poly->y0 < 0 && poly->y1 < 0 && poly->y2 < 0 && poly->y3 < 0) {
+                continue;
+            }
+            gte_avsz3();
+            gte_stotz(&otz);
+            otz >>= gDepthShift;
+            if (otz >> (0xE - gDepthShift)) {
+                continue;
+            }
+            cell = &cells[i];
+            c0.r = (((col >> 16) & 0xFF) * cell->c0.r) >> 7;
+            c0.g = (((col >> 8) & 0xFF) * cell->c0.g) >> 7;
+            c0.b = ((col & 0xFF) * cell->c0.b) >> 7;
+            c1.r = (((col >> 16) & 0xFF) * cell->c1.r) >> 7;
+            c1.g = (((col >> 8) & 0xFF) * cell->c1.g) >> 7;
+            c1.b = ((col & 0xFF) * cell->c1.b) >> 7;
+            c2.r = (((col >> 16) & 0xFF) * cell->c2.r) >> 7;
+            c2.g = (((col >> 8) & 0xFF) * cell->c2.g) >> 7;
+            c2.b = ((col & 0xFF) * cell->c2.b) >> 7;
+            c3.r = (((col >> 16) & 0xFF) * cell->c3.r) >> 7;
+            c3.g = (((col >> 8) & 0xFF) * cell->c3.g) >> 7;
+            c3.b = ((col & 0xFF) * cell->c3.b) >> 7;
+            DpqColor(&c0, dp0, &poly->c0);
+            DpqColor(&c1, dp1, &poly->c1);
+            DpqColor(&c2, dp2, &poly->c2);
+            DpqColor(&c3, dp3, &poly->c3);
+            *(s32 *)&poly->uv0 = *(s32 *)&cell->uv0;
+            *(s32 *)&poly->uv1 = *(s32 *)&cell->uv1;
+            poly->uv2 = cell->uv2;
+            poly->uv3 = cell->uv3;
+            poly->tpage = cell->tpage;
+            poly->clut = cell->clut;
+            poly->len = 0xC;
+            poly->c0.cd = 0x3C;
+            AddPrim(ot + otz + ofs, poly);
+            if (semi) {
+                SetSemiTrans(poly, 1);
+            }
+            poly->tpage &= 0xFF9F; poly->tpage |= abr;
+            poly++;
         }
-        poly->tpage &= 0xFF9F; poly->tpage |= abr;
-        poly++;
-    skip:
-    x += 0x400;
-    i++;
-    } while (x < 0x1400);
-    y -= 0x400;
     }
     {
-    u8 **packet = &gPacket;
-    { s32 fk; __asm__ ("" : : "g"(fk)); } /* FAKE: keeps the address load apart from the store */
-    *packet = (u8 *)poly;
+        u8 **packet = &gPacket;
+        __asm__(""); /* FAKE: keeps the address load apart from the store */
+        *packet = (u8 *)poly;
     }
 }

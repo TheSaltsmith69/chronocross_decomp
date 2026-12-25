@@ -666,8 +666,7 @@ void discMessageShow(s32 message) {
             vramMove(0x3A7, 0xD8, 3, 0x10, 0x3A8, 0xC8);
         }
     }
-    poly = &gDiscMessage[1];
-    *poly = poly[-1]; /* FAKE: `gDiscMessage[1] = gDiscMessage[0]` */
+    *(gDiscMessage + 1) = *gDiscMessage;
 }
 
 /* Free everything that belongs to the area. */
@@ -1587,12 +1586,8 @@ s32 fieldMenuOpen(void) {
 void discScreenDraw(s32 brightness, s32 noMessage) {
     screenBufferSwap();
     ClearOTagR(gDiscOt[gBufferIndex], 2);
-    gDiscTiles[0].r0 = brightness;
-    gDiscTiles[0].g0 = brightness;
-    gDiscTiles[0].b0 = brightness;
-    (gDiscTiles + 1)->r0 = brightness; /* FAKE: written like this the address gets a register */
-    (gDiscTiles + 1)->g0 = brightness;
-    (gDiscTiles + 1)->b0 = brightness;
+    setRGB0(&gDiscTiles[0], brightness, brightness, brightness);
+    setRGB0(&gDiscTiles[1], brightness, brightness, brightness);
     if (!noMessage) {
         addPrim(gDiscOt[gBufferIndex], &gDiscMessage[gBufferIndex]);
     }

@@ -233,10 +233,8 @@ s32 keyItemPage(void) {
             gMenu.item = 3;
             return gMenuLeavesPage = 1;
         }
-        goto count;
     }
     if (gMenu.delay) {
-    count:
         gMenu.delay--;
     }
     return 0;

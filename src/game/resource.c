@@ -1009,78 +1009,76 @@ void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) 
             shape = (Shape *)(shapes->offsets[n] + (s32)shapes);
             count = shape->count;
             part = shape->parts;
-            if (1) { /* FAKE */
-                for (; i != count; i++, part++) {
-                    if ((part->tpage >> 11) & 1) {
-                        SPRT *sprite = (SPRT *)gPacket;
+            for (; i != count; i++, part++) {
+                if ((part->tpage >> 11) & 1) {
+                    SPRT *sprite = (SPRT *)gPacket;
 
-                        gPacket += sizeof(SPRT);
-                        *(s32 *)&sprite->r0 = color;
-                        setlen(sprite, 4);
-                        sprite->code = 0x64;
-                        if (blend) {
-                            sprite->code = 0x66;
-                        }
-                        sprite->x0 = x + part->x;
-                        sprite->y0 = y + part->y;
-                        sprite->w = part->w;
-                        sprite->h = part->h;
-                        sprite->u0 = part->u;
-                        sprite->v0 = part->v;
-                        sprite->clut = part->clut;
-                        AddPrim(ot, sprite);
-                        if ((part->tpage >> 11) & 1) {
-                            DR_TPAGE *tpage = (DR_TPAGE *)gPacket;
-
-                            gPacket += sizeof(DR_TPAGE);
-                            SetDrawTPage(tpage, 0, 0, (part->tpage & 0xFF) | (abr << 5));
-                            AddPrim(ot, tpage);
-                        }
-                    } else {
-                        POLY_FT4 *poly = (POLY_FT4 *)gPacket;
-
-                        gPacket += sizeof(POLY_FT4);
-                        *(s32 *)&poly->r0 = color;
-                        *(u32 *)&poly->u0 = *(u32 *)&part->u;
-                        size = *(u32 *)&part->w;
-                        uv = *(u16 *)&part->u;
-                        size &= 0xFFFF00FF;
-                        size |= abr << 21;
-                        uv += size;
-                        *(u32 *)&poly->u1 = uv;
-                        poly->u2 = part->u;
-                        poly->v2 = part->v + part->h;
-                        poly->u3 = part->u + part->w;
-                        poly->v3 = part->v + part->h;
-                        setlen(poly, 9);
-                        poly->code = 0x2C;
-                        if (blend) {
-                            poly->code = 0x2E;
-                        }
-                        if ((part->tpage >> 9) & 1) {
-                            poly->x1 = poly->x3 = x + part->x;
-                            poly->x0 = poly->x2 = x + part->x + part->w;
-                            poly->u1--;
-                            poly->u3--;
-                            poly->u0--;
-                            poly->u2--;
-                        } else {
-                            poly->x0 = poly->x2 = x + part->x;
-                            poly->x1 = poly->x3 = x + part->x + part->w;
-                        }
-                        if ((part->tpage >> 10) & 1) {
-                            poly->y2 = poly->y3 = y + part->y;
-                            poly->y0 = poly->y1 = y + part->y + part->h;
-                            poly->v2--;
-                            poly->v3--;
-                            poly->v0--;
-                            poly->v1--;
-                        } else {
-                            poly->y0 = poly->y1 = y + part->y;
-                            poly->y2 = poly->y3 = y + part->y + part->h;
-                        }
-                        AddPrim(ot, poly);
+                    gPacket += sizeof(SPRT);
+                    *(s32 *)&sprite->r0 = color;
+                    setlen(sprite, 4);
+                    sprite->code = 0x64;
+                    if (blend) {
+                        sprite->code = 0x66;
                     }
+                    sprite->x0 = x + part->x;
+                    sprite->y0 = y + part->y;
+                    sprite->w = part->w;
+                    sprite->h = part->h;
+                    sprite->u0 = part->u;
+                    sprite->v0 = part->v;
+                    sprite->clut = part->clut;
+                    AddPrim(ot, sprite);
+                    if ((part->tpage >> 11) & 1) {
+                        DR_TPAGE *tpage = (DR_TPAGE *)gPacket;
+
+                        gPacket += sizeof(DR_TPAGE);
+                        SetDrawTPage(tpage, 0, 0, (part->tpage & 0xFF) | (abr << 5));
+                        AddPrim(ot, tpage);
+                    }
+                } else {
+                    POLY_FT4 *poly = (POLY_FT4 *)gPacket;
+
+                    gPacket += sizeof(POLY_FT4);
+                    *(s32 *)&poly->r0 = color;
+                    *(u32 *)&poly->u0 = *(u32 *)&part->u;
+                    size = *(u32 *)&part->w;
+                    uv = *(u16 *)&part->u;
+                    size &= 0xFFFF00FF;
+                    size |= abr << 21;
+                    uv += size;
+                    *(u32 *)&poly->u1 = uv;
+                    poly->u2 = part->u;
+                    poly->v2 = part->v + part->h;
+                    poly->u3 = part->u + part->w;
+                    poly->v3 = part->v + part->h;
+                    setlen(poly, 9);
+                    poly->code = 0x2C;
+                    if (blend) {
+                        poly->code = 0x2E;
+                    }
+                    if ((part->tpage >> 9) & 1) {
+                        poly->x1 = poly->x3 = x + part->x;
+                        poly->x0 = poly->x2 = x + part->x + part->w;
+                        poly->u1--;
+                        poly->u3--;
+                        poly->u0--;
+                        poly->u2--;
+                    } else {
+                        poly->x0 = poly->x2 = x + part->x;
+                        poly->x1 = poly->x3 = x + part->x + part->w;
+                    }
+                    if ((part->tpage >> 10) & 1) {
+                        poly->y2 = poly->y3 = y + part->y;
+                        poly->y0 = poly->y1 = y + part->y + part->h;
+                        poly->v2--;
+                        poly->v3--;
+                        poly->v0--;
+                        poly->v1--;
+                    } else {
+                        poly->y0 = poly->y1 = y + part->y;
+                        poly->y2 = poly->y3 = y + part->y + part->h;
+                    }
+                    AddPrim(ot, poly);
                 }
             }
         }

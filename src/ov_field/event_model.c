@@ -40,7 +40,6 @@ void partyModelLoad(s32 character, s32 slot) {
 /* Command D9: Give a character another model (clothes, for example). The second part waits for it. */
 void evCharModel(void) {
     s32 portrait, character, slot;
-    Character *entry;
 
     if (busyAny() == -1) {
         gScriptWaits = 1;
@@ -49,16 +48,11 @@ void evCharModel(void) {
     portrait = scriptArg(3);
     character = scriptCharNumber(scriptArg(1));
     if (character != 0xFF) {
-        {
-            Character *base = gSave.chars; /* FAKE: `entry = &gSave.chars[character]` */
-
-            entry = base + character;
-        }
-        if (entry->portrait != portrait) {
+        if (gSave.chars[character].portrait != portrait) {
             slot = charPartyPlace(character);
             if (slot != -1) {
                 if (gPartyModelLoading == 0) {
-                    entry->portrait = portrait;
+                    gSave.chars[character].portrait = portrait;
                     DrawSync(0);
                     gPartyModelLoading = 1;
                     partyModelLoad(character, slot);
@@ -69,7 +63,7 @@ void evCharModel(void) {
                 }
                 return;
             }
-            entry->portrait = portrait;
+            gSave.chars[character].portrait = portrait;
         }
     }
     gScriptObject->pc += 6;
