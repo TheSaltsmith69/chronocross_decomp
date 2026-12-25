@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6674, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_GURUGURU = 0x100,          /* s kaiten_vec, s kaiten_gra, s gravity, s velocity, s rot_x, s rot_y, s rot_z */
@@ -15,7 +15,7 @@ typedef struct {
     BattleChar *w2C;
 } Wk;
 
-extern u8 D_801C6674[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -103,7 +103,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C6674);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -191,5 +191,5 @@ void whirlTask(Wk *a0) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6674);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,0 +1,7 @@
+// variables of this effect only
+gDissolveGen = 0x801C8C38;
+gDissolveGen2 = 0x801C8C3C;
+gEffectCommands = 0x801C8C40;
+gHiddenPacket = 0x801C8CB8;
+gPaletteBefore = 0x801C8D38;
+gPaletteNow = 0x801C8F38;

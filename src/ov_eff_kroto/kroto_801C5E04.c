@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8958, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_CRASH = 0x100,   /* s lenge, s col_lenge, s takasa, c hahen, c random */
@@ -140,9 +140,9 @@ typedef struct {
 extern u8 gOtShift;
 extern s32 gDepthShift;
 extern s32 gMostVerts;
-extern Q *D_801C8950;
-extern Q *D_801C8954;
-extern u8 D_801C8958[];
+extern Q *gDissolveGen; /* particles for where the character dissolves */
+extern Q *gDissolveGen2;
+extern u8 gEffectCommands[];
 void SetPolyFT3(void *);
 void actorAttachPoint(Actor *, s32, SVECTOR *, MATRIX *);
 Lo *particleMakeAll(s32);
@@ -313,11 +313,11 @@ void dissolveTask(Tk *t) {
         actorWorldMatrices(k);
         dissolveDraw(k, b + t->h6, t->h6, t->h8, t->hA, t->h10);
     }
-    if (D_801C8950 != 0) {
-        D_801C8950->h8 += gFrames;
+    if (gDissolveGen != 0) {
+        gDissolveGen->h8 += gFrames;
     }
-    if (D_801C8954 != 0) {
-        D_801C8954->h8 += gFrames;
+    if (gDissolveGen2 != 0) {
+        gDissolveGen2->h8 += gFrames;
     }
 }
 
@@ -325,15 +325,15 @@ void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
-    toolsAddCommands(D_801C8958);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     temp_v0 = resourceFind(0xA, 0x3065696B);
     if (temp_v0 != 0) {
-        D_801C8950 = resourceData(temp_v0);
+        gDissolveGen = resourceData(temp_v0);
     }
     temp_v0_2 = resourceFind(0xA, 0x3165696B);
     if (temp_v0_2 != 0) {
-        D_801C8954 = resourceData(temp_v0_2);
+        gDissolveGen2 = resourceData(temp_v0_2);
     }
     lookupTarget(0)->actor->h146 = 8;
 }
@@ -342,7 +342,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C8958);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 #define gte_ldv3_t(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
@@ -1003,14 +1003,14 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
             i++;
         } while (i < num);
     }
-    if (gFrames != 0 && D_801C8950 != 0) {
+    if (gFrames != 0 && gDissolveGen != 0) {
         for (l = 0; l != rate * gFrames; l++) {
             s32 n;
             n = rand() % cnt;
             if (cnt != 0) {
                 s = &pts[n];
                 if (s->used == 0) {
-                    e = particleMakeAll((s32)D_801C8950);
+                    e = particleMakeAll((s32)gDissolveGen);
                     if (e != 0) {
                         s32 size;
                         Lo *e2;
@@ -1075,7 +1075,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;
                         taskSetDraw(e, particleDrawTwice);
-                        if (D_801C8954 != 0 && rand() % (odds + 1) == 0 && (e = particleMakeAll((s32)D_801C8954)) != 0) {
+                        if (gDissolveGen2 != 0 && rand() % (odds + 1) == 0 && (e = particleMakeAll((s32)gDissolveGen2)) != 0) {
                             e->x = d2.vx << 16;
                             e->y = d2.vy << 16;
                             e->z = d2.vz << 16;

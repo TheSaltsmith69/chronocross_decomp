@@ -1,0 +1,16 @@
+// variables of this effect only
+gIdentity = 0x801C79D0;
+gEffectCommands = 0x801C7A2C;
+gEffectTime = 0x801C7A5C;
+gCommandTime = 0x801C7A64;
+gCommandNow = 0x801C7A68;
+gWaveAngle = 0x801C7A6C;
+gWaveWidth = 0x801C7A74;
+gUnusedWaveWidthSpeed = 0x801C7A78;
+gWaveShift = 0x801C7A7C;
+gPaintDepth = 0x801C7A80;
+gPaintX = 0x801C7A84;
+gPaintZ = 0x801C7A88;
+gPaintMode = 0x801C7A8C;
+gWho = 0x801C7ABC;
+gCommandFrames = 0x801C7C80;

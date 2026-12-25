@@ -1,0 +1,10 @@
+// variables of this effect only
+gEffectCommands = 0x801C686C;
+gEffectTime = 0x801C689C;
+gCommandNow = 0x801C68A0;
+gCommandTime = 0x801C68A4;
+gCommandFrames = 0x801C68A8;
+gWho = 0x801C68B4;
+gPalette = 0x801C68C0;
+gSinkSpeed = 0x801C6ACC;
+gEraseRate = 0x801C6AD4;

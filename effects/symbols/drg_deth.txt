@@ -1,0 +1,18 @@
+// variables of this effect only
+gEffectCommands = 0x801C7F78;
+gEffectTime = 0x801C7FF0;
+gCommandNow = 0x801C7FF4;
+gCommandTime = 0x801C7FF8;
+gCommandFrames = 0x801C7FFC;
+gPartIsSecond = 0x801C8004;
+gWho = 0x801C8010;
+gHoles = 0x801C801C;
+gPolyIsGone = 0x801C80BC;
+gAllGone = 0x801C888C;
+gMeshTPage = 0x801C8898;
+gMeshClut = 0x801C889A;
+gMeshColor = 0x801C889C;
+gMeshTPageAdd = 0x801C88A0;
+gMeshClutAdd = 0x801C88A2;
+gMeshOt = 0x801C88A4;
+gPolyNumber = 0x801C88AC;

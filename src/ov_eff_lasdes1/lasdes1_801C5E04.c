@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8018, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_NEGAPOSI = 0x100,
@@ -96,15 +96,15 @@ typedef struct {
 } G3;
 
 extern s32 gDepthShift;
-extern CVECTOR *D_801C8000;
+extern CVECTOR *gVertColors;
 extern SVECTOR *gWobbleVerts;
-extern Actor *D_801C8008;
-extern s32 D_801C800C;
-extern s32 D_801C8010;
-extern s32 D_801C8014;
-extern u8 D_801C8018[];
-extern SVECTOR D_801C8060;
-extern SVECTOR D_801C8068;
+extern Actor *gTargetActor;
+extern s32 gVertCount;
+extern s32 gWobbleSize;
+extern s32 gWobbleShift;
+extern u8 gEffectCommands[];
+extern SVECTOR gWobbleSpeed;
+extern SVECTOR gWobbleAngles;
 
 void screenNegative(s32 arg0, EffectMsg *arg1);
 void screenNegativeTask(s16 *a0);
@@ -126,11 +126,11 @@ s32 programMain(s32 mode, EffectMsg *a) {
         t = taskAllocMust(0x18, wobbleChangeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
-        t->h14 = *(u16 *)&D_801C8010;
+        t->h14 = *(u16 *)&gWobbleSize;
         t->h16 = a->u[7];
-        t->a.vx = D_801C8060.vx;
-        t->a.vy = D_801C8060.vy;
-        t->a.vz = D_801C8060.vz;
+        t->a.vx = gWobbleSpeed.vx;
+        t->a.vy = gWobbleSpeed.vy;
+        t->a.vz = gWobbleSpeed.vz;
         t->b.vx = a->u[4];
         t->b.vy = a->u[5];
         t->b.vz = a->u[6];
@@ -263,10 +263,10 @@ void wobbleChangeTask(Tk *t) {
             s = (s16)t->h16;
             taskFree(t);
         }
-        D_801C8010 = s;
-        D_801C8060.vx = v.vx;
-        D_801C8060.vy = v.vy;
-        D_801C8060.vz = v.vz;
+        gWobbleSize = s;
+        gWobbleSpeed.vx = v.vx;
+        gWobbleSpeed.vy = v.vy;
+        gWobbleSpeed.vz = v.vz;
     }
 }
 
@@ -284,7 +284,7 @@ void particleLightVerts(Ob *o) {
     v.vz = o->w8 >> 16;
     r = (s16)(o->h50 / 6);
     q = -0x80;
-    for (i = 0; i != D_801C800C; i++) {
+    for (i = 0; i != gVertCount; i++) {
         s = &gWobbleVerts[i];
         a.vx = s->vx - v.vx;
         a.vz = s->vz - v.vz;
@@ -296,11 +296,11 @@ void particleLightVerts(Ob *o) {
             d = d * q;
             d /= r;
             c = d + 0x80;
-            if (c < D_801C8000[i].r) {
-                D_801C8000[i].r = (o->h68 >> 4) * c / 128;
-                D_801C8000[i].g = (o->h6A >> 4) * c / 128;
+            if (c < gVertColors[i].r) {
+                gVertColors[i].r = (o->h68 >> 4) * c / 128;
+                gVertColors[i].g = (o->h6A >> 4) * c / 128;
                 d = (o->h6C >> 4) * c;
-                D_801C8000[i].b = d / 128;
+                gVertColors[i].b = d / 128;
             }
         }
     }
@@ -316,16 +316,16 @@ void programStart(void) {
     s32 i, n;
     u32 f;
 
-    toolsAddCommands(D_801C8018);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    D_801C8008 = lookupTarget(0)->actor;
-    actorCountVerts(D_801C8008, &D_801C800C);
-    D_801C8000 = memAlloc((D_801C800C + 0x14) * 4, 1, 1);
-    gWobbleVerts = memAlloc((D_801C800C + 0x14) * 8, 1, 1);
+    gTargetActor = lookupTarget(0)->actor;
+    actorCountVerts(gTargetActor, &gVertCount);
+    gVertColors = memAlloc((gVertCount + 0x14) * 4, 1, 1);
+    gWobbleVerts = memAlloc((gVertCount + 0x14) * 8, 1, 1);
     i = 0;
-    p = D_801C8000;
-    D_801C8008->flags |= 1;
-    for (; i != D_801C800C;) {
+    p = gVertColors;
+    gTargetActor->flags |= 1;
+    for (; i != gVertCount;) {
         i++;
         p->r = 0x80;
         p->g = 0x80;
@@ -351,36 +351,36 @@ void programFrame(void) {
     u32 *p;
     u32 c;
 
-    D_801C8008->flags &= 0xFFFE;
-    actorSetMotionSpeed(D_801C8008, (u16)gFrames * (u16)D_801C8008->h2A);
-    actorUpdateMotion(D_801C8008);
-    actorBoneMatrices(D_801C8008);
-    actorWorldMatrices(D_801C8008);
-    actorDrawWobbling(D_801C8008);
-    D_801C8008->flags |= 1;
-    x = (u16)D_801C8060.vx * (u16)gFrames;
-    y = (u16)D_801C8060.vy * (u16)gFrames;
-    z = (u16)D_801C8060.vz * (u16)gFrames;
-    D_801C8068.vx += x;
-    D_801C8068.vy += y;
-    D_801C8068.vz += z;
-    p = (u32 *)D_801C8000;
-    c = D_801C8008->color.r + (D_801C8008->color.g << 8) + (D_801C8008->color.b << 16);
-    for (i = 0; i != D_801C800C; ) {
+    gTargetActor->flags &= 0xFFFE;
+    actorSetMotionSpeed(gTargetActor, (u16)gFrames * (u16)gTargetActor->h2A);
+    actorUpdateMotion(gTargetActor);
+    actorBoneMatrices(gTargetActor);
+    actorWorldMatrices(gTargetActor);
+    actorDrawWobbling(gTargetActor);
+    gTargetActor->flags |= 1;
+    x = (u16)gWobbleSpeed.vx * (u16)gFrames;
+    y = (u16)gWobbleSpeed.vy * (u16)gFrames;
+    z = (u16)gWobbleSpeed.vz * (u16)gFrames;
+    gWobbleAngles.vx += x;
+    gWobbleAngles.vy += y;
+    gWobbleAngles.vz += z;
+    p = (u32 *)gVertColors;
+    c = gTargetActor->color.r + (gTargetActor->color.g << 8) + (gTargetActor->color.b << 16);
+    for (i = 0; i != gVertCount; ) {
         i++;
         *p++ = c;
     }
 }
 
 void programEnd(void) {
-    if (D_801C8000 != 0) {
-        memFree(D_801C8000);
+    if (gVertColors != 0) {
+        memFree(gVertColors);
     }
     if (gWobbleVerts != 0) {
         memFree(gWobbleVerts);
     }
-    toolsRemoveCommands(D_801C8018);
-    D_801C8008->flags = (u16) (D_801C8008->flags & 0xFFFE);
+    toolsRemoveCommands(gEffectCommands);
+    gTargetActor->flags = (u16) (gTargetActor->flags & 0xFFFE);
 }
 
 #define gte_lddp_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mtc2 $12, $8" : : : "$12", "$13", "$14", "$15"); }
@@ -409,7 +409,7 @@ void programEnd(void) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
-/* Draw a model from the vertex list gWobbleVerts, which can wobble, with the vertex colours from D_801C8000. */
+/* Draw a model from the vertex list gWobbleVerts, which can wobble, with the vertex colours from gVertColors. */
 void actorDrawWobbling(Actor *o) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
@@ -438,13 +438,13 @@ void actorDrawWobbling(Actor *o) {
     gVertsDrawn = gWobbleVerts;
     gVertsOut = gWobbleVerts;
     actorTransformVerts(o, &gVertBuffer);
-    gte_lddp_t(D_801C8010);
-    if ((D_801C8060.vx | D_801C8060.vy | D_801C8060.vz) != 0) {
+    gte_lddp_t(gWobbleSize);
+    if ((gWobbleSpeed.vx | gWobbleSpeed.vy | gWobbleSpeed.vz) != 0) {
         t = gVertBuffer;
-        for (k = 0; k != D_801C800C; k++) {
-            w.vx = rsin(D_801C8068.vx + (t->vx << D_801C8014));
-            w.vy = rsin(D_801C8068.vy + (t->vz << D_801C8014));
-            w.vz = rsin(D_801C8068.vz + (t->vx << D_801C8014));
+        for (k = 0; k != gVertCount; k++) {
+            w.vx = rsin(gWobbleAngles.vx + (t->vx << gWobbleShift));
+            w.vy = rsin(gWobbleAngles.vy + (t->vz << gWobbleShift));
+            w.vz = rsin(gWobbleAngles.vz + (t->vx << gWobbleShift));
             gte_ldlvl_t(&w);
             gte_gpf12();
             gte_stlvl_t(&w);
@@ -520,15 +520,15 @@ void actorDrawWobbling(Actor *o) {
                             gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            pk->r0 = D_801C8000[v0->pad].r;
-                            pk->g0 = D_801C8000[v0->pad].g;
-                            pk->b0 = D_801C8000[v0->pad].b;
-                            pk->r1 = D_801C8000[v1->pad].r;
-                            pk->g1 = D_801C8000[v1->pad].g;
-                            pk->b1 = D_801C8000[v1->pad].b;
-                            pk->r2 = D_801C8000[v2->pad].r;
-                            pk->g2 = D_801C8000[v2->pad].g;
-                            pk->b2 = D_801C8000[v2->pad].b;
+                            pk->r0 = gVertColors[v0->pad].r;
+                            pk->g0 = gVertColors[v0->pad].g;
+                            pk->b0 = gVertColors[v0->pad].b;
+                            pk->r1 = gVertColors[v1->pad].r;
+                            pk->g1 = gVertColors[v1->pad].g;
+                            pk->b1 = gVertColors[v1->pad].b;
+                            pk->r2 = gVertColors[v2->pad].r;
+                            pk->g2 = gVertColors[v2->pad].g;
+                            pk->b2 = gVertColors[v2->pad].b;
                             pk->u0 = q3->u0;
                             pk->u1 = q3->u1;
                             pk->u2 = q3->u2;
@@ -770,18 +770,18 @@ void actorDrawWobbling(Actor *o) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            pk->r0 = D_801C8000[v0->pad].r;
-                            pk->g0 = D_801C8000[v0->pad].g;
-                            pk->b0 = D_801C8000[v0->pad].b;
-                            pk->r1 = D_801C8000[v1->pad].r;
-                            pk->g1 = D_801C8000[v1->pad].g;
-                            pk->b1 = D_801C8000[v1->pad].b;
-                            pk->r2 = D_801C8000[v2->pad].r;
-                            pk->g2 = D_801C8000[v2->pad].g;
-                            pk->b2 = D_801C8000[v2->pad].b;
-                            pk->r3 = D_801C8000[v3->pad].r;
-                            pk->g3 = D_801C8000[v3->pad].g;
-                            pk->b3 = D_801C8000[v3->pad].b;
+                            pk->r0 = gVertColors[v0->pad].r;
+                            pk->g0 = gVertColors[v0->pad].g;
+                            pk->b0 = gVertColors[v0->pad].b;
+                            pk->r1 = gVertColors[v1->pad].r;
+                            pk->g1 = gVertColors[v1->pad].g;
+                            pk->b1 = gVertColors[v1->pad].b;
+                            pk->r2 = gVertColors[v2->pad].r;
+                            pk->g2 = gVertColors[v2->pad].g;
+                            pk->b2 = gVertColors[v2->pad].b;
+                            pk->r3 = gVertColors[v3->pad].r;
+                            pk->g3 = gVertColors[v3->pad].g;
+                            pk->b3 = gVertColors[v3->pad].b;
                             pk->u0 = q5->u0;
                             pk->u1 = q5->u1;
                             pk->u2 = q5->u2;

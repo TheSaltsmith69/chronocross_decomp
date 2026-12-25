@@ -1,0 +1,10 @@
+// variables of this effect only
+gOpenFile = 0x801C68C4;
+gNewCasterCount = 0x801C68C8;
+gNewTargetCount = 0x801C68CC;
+gEffectCommands = 0x801C68D0;
+gSuckInPoint = 0x801C6900;
+gNewCasters = 0x801C6910;
+gNewTargets = 0x801C6C10;
+gOldCasterFinder = 0x801C6F10;
+gOldTargetFinder = 0x801C6F14;

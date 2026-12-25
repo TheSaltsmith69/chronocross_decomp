@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6004, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CASTER_SHADOW_OFF = 0x100,
     EFC_CASTER_SHADOW_ON = 0x101,
 };
 
-extern u8 D_801C6004[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -53,7 +53,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    toolsAddCommands(D_801C6004);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -71,6 +71,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6004);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }

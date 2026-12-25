@@ -1,0 +1,14 @@
+// variables of this effect only
+gHoleRect = 0x801C8568;
+gEffectTime = 0x801C8570;
+gHasHit = 0x801C8578;
+gGridNew = 0x801C857C;
+gGridOld = 0x801C8580;
+gPaintDepth = 0x801C8584;
+gPaintX = 0x801C8588;
+gPaintZ = 0x801C858C;
+gPaintMode = 0x801C8590;
+gGround = 0x801C85A0;
+gWavyGround = 0x801C85A4;
+gFoundResource = 0x801C85A8;
+gGroundHeights = 0x801C85C4;

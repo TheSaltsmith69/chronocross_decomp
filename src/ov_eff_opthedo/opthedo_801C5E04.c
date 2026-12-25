@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C631C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CASTER_MOTION = 0x100,     /* s motion_num */
@@ -21,7 +21,7 @@ typedef struct {
 } M6200;
 
 extern Gl *gTimelineNow;
-extern u8 D_801C631C[];
+extern u8 gEffectCommands[];
 
 void stepOutTask(Ev *e);
 void programStart(void);
@@ -141,7 +141,7 @@ void stepOutTask(Ev *e) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C631C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -154,7 +154,7 @@ void programEnd(void) {
     BattleChar *p;
     Actor *q;
     s32 i;
-    toolsRemoveCommands(D_801C631C);
+    toolsRemoveCommands(gEffectCommands);
     charPlace((MATRIX *)&a, 3, 0);
     charPlace((MATRIX *)&b, 4, 0);
     v.vx = 0;

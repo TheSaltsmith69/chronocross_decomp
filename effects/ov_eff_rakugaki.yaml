@@ -34,6 +34,7 @@ options:
   symbol_addrs_path:
     - symbol_addrs.txt
     - symbol_addrs_effects.txt
+    - effects/symbols/rakugaki.txt
 
   undefined_funcs_auto_path: linker_scripts/ov_eff_rakugaki_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_eff_rakugaki_undefined_syms_auto.txt

@@ -47,36 +47,36 @@ typedef struct {
     CVECTOR c1C;
 } Mo;
 
-extern MATRIX D_801C85A8;
-extern Rc D_801C85C8;
-extern s32 D_801C85D0;
-extern s32 D_801C85D8;
-extern s32 D_801C85DC;
-extern u16 D_801C85E0;
-extern s32 D_801C85E4;
-extern s32 D_801C85E8;
-extern s32 D_801C85EC;
-extern Actor *D_801C85F0[];
-extern BattleChar *D_801C8608;
-extern Mesh_cent *D_801C860C;
-extern Mesh_cent *D_801C8610;
-extern Mesh_cent *D_801C8620[];
-extern Mesh_cent *D_801C8650[];
-extern Mesh_cent *D_801C8678;
-extern Mesh_cent *D_801C867C;
-extern VECTOR D_801C8680[];
-extern VECTOR D_801C8720[];
-extern SVECTOR D_801C87C0[];
-extern SVECTOR D_801C8810[];
-extern s32 D_801C8860[];
-extern s32 D_801C8890[];
+extern MATRIX gIdentity;
+extern Rc gHoleRect; /* part of the ground that is left out */
+extern s32 gStepTime; /* frames in this step */
+extern s32 gTargetCount;
+extern s32 gStep;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern Actor *gTargetActors[];
+extern BattleChar *gWho; /* the character being worked on */
+extern Mesh_cent *gGround;
+extern Mesh_cent *gFoundPiece;
+extern Mesh_cent *gPieces[];
+extern Mesh_cent *gPieces1[];
+extern Mesh_cent *gRim;
+extern Mesh_cent *gRim1;
+extern VECTOR gPieceCenters[];
+extern VECTOR gPieceCenters1[];
+extern SVECTOR gPieceTurns[];
+extern SVECTOR gPieceTurnSpeeds[];
+extern s32 gPieceRises[];
+extern s32 gPieceSpeeds[];
 extern SVECTOR gEffectPos;
-extern Resource *D_801C88C0;
-extern VECTOR D_801C88D0[];
-extern SVECTOR D_801C8930[];
-extern SVECTOR D_801C8960[];
-extern s32 D_801C8990[];
-extern Mesh_cent *D_801C89C0;
+extern Resource *gFoundResource;
+extern VECTOR gTargetPlaces[];
+extern SVECTOR gTargetTurns[];
+extern SVECTOR gTargetSpeeds[];
+extern s32 gUnused8990[];
+extern Mesh_cent *gTargetMotions;
 void programStart(void);
 
 void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -123,10 +123,10 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     u8 unused[8];
 
     c = obj->list;
-    D_801C85E4 = arg3;
-    D_801C85EC = arg2;
-    D_801C85E0 = obj->h;
-    D_801C85E8 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -154,7 +154,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C85EC;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -207,8 +207,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C85E4;
-    s32 oz = D_801C85E8;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -253,8 +253,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C85E4;
-    oz = D_801C85E8;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -291,8 +291,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C85E4;
-    s32 oz = D_801C85E8;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -340,8 +340,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C85E4;
-    oz = D_801C85E8;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -403,9 +403,9 @@ void meshCenter(Mesh_cent *mesh, VECTOR *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = D_801C85A8;
-    MATRIX m1 = D_801C85A8;
-    MATRIX m2 = D_801C85A8;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
+    MATRIX m2 = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
@@ -430,74 +430,74 @@ void groundPiecesMake(void) {
 
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        D_801C860C = resourceData(e);
-        D_801C860C->h12 = 1;
-        D_801C860C->h1C = 0x64;
+        gGround = resourceData(e);
+        gGround->h12 = 1;
+        gGround->h1C = 0x64;
     }
     for (i = 0; i < 10; i++) {
         while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
-            D_801C8620[i] = resourceData(e);
-            D_801C8620[i]->h = 0x64;
-            groundPaintModel(D_801C8620[i], D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
-            meshCenter(D_801C8620[i], &D_801C8680[i]);
-            D_801C87C0[i].vx = rand() % 200 - 100;
-            D_801C87C0[i].vy = rand() % 200 - 100;
-            D_801C87C0[i].vz = rand() % 200 - 100;
-            D_801C8810[i].vx = rand() % 100 - 50;
-            D_801C8810[i].vy = rand() % 100 - 50;
-            D_801C8810[i].vz = rand() % 100 - 50;
-            D_801C8890[i] = -rand() % 100 - 50;
-            D_801C8860[i] = 0;
+            gPieces[i] = resourceData(e);
+            gPieces[i]->h = 0x64;
+            groundPaintModel(gPieces[i], gGround, 1, gEffectPos.vx, gEffectPos.vz);
+            meshCenter(gPieces[i], &gPieceCenters[i]);
+            gPieceTurns[i].vx = rand() % 200 - 100;
+            gPieceTurns[i].vy = rand() % 200 - 100;
+            gPieceTurns[i].vz = rand() % 200 - 100;
+            gPieceTurnSpeeds[i].vx = rand() % 100 - 50;
+            gPieceTurnSpeeds[i].vy = rand() % 100 - 50;
+            gPieceTurnSpeeds[i].vz = rand() % 100 - 50;
+            gPieceSpeeds[i] = -rand() % 100 - 50;
+            gPieceRises[i] = 0;
         }
     }
     while ((e = resourceFindNext(e, 0xE, 0x756B6177)) != 0) {
-        D_801C8678 = resourceData(e);
-        D_801C8678->h = 0x64;
-        groundPaintModel(D_801C8678, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gRim = resourceData(e);
+        gRim->h = 0x64;
+        groundPaintModel(gRim, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x65686168)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x30306D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x31306D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x61306D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x62306D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x61316D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x62316D68)) != 0) {
-        D_801C8610 = resourceData(e);
-        groundPaintModel(D_801C8610, D_801C860C, 1, gEffectPos.vx, gEffectPos.vz);
+        gFoundPiece = resourceData(e);
+        groundPaintModel(gFoundPiece, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     for (i = 0; i < 10; i++) {
         while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
-            D_801C8650[i] = resourceData(e);
-            D_801C8650[i]->h = 0x64;
-            groundPaintModel(D_801C8650[i], D_801C860C, 2, gEffectPos.vx, gEffectPos.vz);
-            meshCenter(D_801C8650[i], &D_801C8720[i]);
+            gPieces1[i] = resourceData(e);
+            gPieces1[i]->h = 0x64;
+            groundPaintModel(gPieces1[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
+            meshCenter(gPieces1[i], &gPieceCenters1[i]);
         }
     }
     while ((e = resourceFindNext(e, 0xE, 0x316B6177)) != 0) {
-        D_801C867C = resourceData(e);
-        D_801C867C->h = 0x64;
-        groundPaintModel(D_801C867C, D_801C860C, 2, gEffectPos.vx, gEffectPos.vz);
+        gRim1 = resourceData(e);
+        gRim1->h = 0x64;
+        groundPaintModel(gRim1, gGround, 2, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
-        D_801C89C0 = resourceData(e);
+        gTargetMotions = resourceData(e);
     }
 }
 
@@ -508,24 +508,24 @@ void programStart(void) {
     Actor *m;
     BattleChar *q;
 
-    D_801C85D0 = 0;
-    D_801C85DC = 0;
-    *(volatile s32 *)&D_801C85D8 = 0;
+    gStepTime = 0;
+    gStep = 0;
+    *(volatile s32 *)&gTargetCount = 0;
     i = 0;
-    while ((D_801C8608 = lookupTarget(i)) != 0) {
+    while ((gWho = lookupTarget(i)) != 0) {
         q = lookupTarget(i);
         m = q->actor;
-        D_801C8608 = q;
-        D_801C85F0[*(volatile s32 *)&D_801C85D8] = m;
-        (*(volatile s32 *)&D_801C85D8)++;
+        gWho = q;
+        gTargetActors[*(volatile s32 *)&gTargetCount] = m;
+        (*(volatile s32 *)&gTargetCount)++;
         v[i].vx = m->pos.vx >> 12;
         v[i].vy = m->pos.vy >> 12;
         v[i].vz = m->pos.vz >> 12;
-        D_801C88D0[i] = m->pos;
-        D_801C8930[i] = m->rot;
-        D_801C8960[i].vx = (gEffectPos.vx - v[i].vx) >> 8;
-        D_801C8960[i].vz = (gEffectPos.vz - v[i].vz) >> 8;
-        D_801C8990[i] = 0;
+        gTargetPlaces[i] = m->pos;
+        gTargetTurns[i] = m->rot;
+        gTargetSpeeds[i].vx = (gEffectPos.vx - v[i].vx) >> 8;
+        gTargetSpeeds[i].vz = (gEffectPos.vz - v[i].vz) >> 8;
+        gUnused8990[i] = 0;
         i++;
     }
     if (i) {
@@ -539,29 +539,29 @@ void programStart(void) {
         gEffectPos.vz = 0;
     }
     groundPiecesMake();
-    D_801C88C0 = resourceFind(0xA, 0x31);
-    genSetPos(D_801C88C0, &gEffectPos);
-    D_801C88C0 = resourceFind(0xA, 0x32);
-    genSetPos(D_801C88C0, &gEffectPos);
-    D_801C88C0 = resourceFind(0xA, 0x33);
-    genSetPos(D_801C88C0, &gEffectPos);
-    D_801C88C0 = resourceFind(0xA, 0x34);
-    genSetPos(D_801C88C0, &gEffectPos);
-    D_801C88C0 = resourceFind(0xA, 0x35);
-    genSetPos(D_801C88C0, &gEffectPos);
-    D_801C88C0 = resourceFind(0xA, 0x36);
-    genSetPos(D_801C88C0, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x31);
+    genSetPos(gFoundResource, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x32);
+    genSetPos(gFoundResource, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x33);
+    genSetPos(gFoundResource, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x34);
+    genSetPos(gFoundResource, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x35);
+    genSetPos(gFoundResource, &gEffectPos);
+    gFoundResource = resourceFind(0xA, 0x36);
+    genSetPos(gFoundResource, &gEffectPos);
     a = gEffectPos;
     a.vy = -0x1388;
-    D_801C88C0 = resourceFind(0xA, 0x37);
-    genSetPos(D_801C88C0, &a);
-    D_801C88C0 = resourceFind(0xA, 0x38);
-    genSetPos(D_801C88C0, &a);
+    gFoundResource = resourceFind(0xA, 0x37);
+    genSetPos(gFoundResource, &a);
+    gFoundResource = resourceFind(0xA, 0x38);
+    genSetPos(gFoundResource, &a);
     effectScriptStart();
 }
 
 void programFrame(void) {
-    Rc r = D_801C85C8;
+    Rc r = gHoleRect;
     s32 i, t, n;
     BattleChar *q;
     Actor *m;
@@ -570,29 +570,29 @@ void programFrame(void) {
     r.y0 = gEffectPos.vz + 0x800;
     r.x1 = gEffectPos.vx + 0x800;
     r.y1 = gEffectPos.vz - 0x800;
-    D_801C85D0 += gFrames;
-    t = D_801C85D0 * 16;
+    gStepTime += gFrames;
+    t = gStepTime * 16;
     for (i = 0; i < 10; i++) {
-        ((Mo *)D_801C8620[i])->c1C = ((Mo *)D_801C860C)->c14;
-        ((Mo *)D_801C8650[i])->c1C = ((Mo *)D_801C860C)->c14;
-        ((Mo *)D_801C8678)->c1C = ((Mo *)D_801C860C)->c14;
-        ((Mo *)D_801C867C)->c1C = ((Mo *)D_801C860C)->c14;
+        ((Mo *)gPieces[i])->c1C = ((Mo *)gGround)->c14;
+        ((Mo *)gPieces1[i])->c1C = ((Mo *)gGround)->c14;
+        ((Mo *)gRim)->c1C = ((Mo *)gGround)->c14;
+        ((Mo *)gRim1)->c1C = ((Mo *)gGround)->c14;
     }
-    switch (D_801C85DC) {
+    switch (gStep) {
     case 0: {
         SVECTOR c, a;
         VECTOR p;
 
         memset(&c, 0, sizeof(c));
         for (i = 0; i < 10; i++) {
-            a.vx = D_801C87C0[i].vx * t >> 11;
-            a.vy = D_801C87C0[i].vy * t >> 11;
-            a.vz = D_801C87C0[i].vz * t >> 11;
+            a.vx = gPieceTurns[i].vx * t >> 11;
+            a.vy = gPieceTurns[i].vy * t >> 11;
+            a.vz = gPieceTurns[i].vz * t >> 11;
             p.vx = gEffectPos.vx;
             p.vy = gEffectPos.vy;
             p.vz = gEffectPos.vz;
-            modelRotateAbout(&D_801C8680[i], &a, &p);
-            modelDrawFlags(0x102, (Model *)((Mo **)D_801C8620)[i], (Model *)((Mo **)D_801C8650)[i], t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
+            modelRotateAbout(&gPieceCenters[i], &a, &p);
+            modelDrawFlags(0x102, (Model *)((Mo **)gPieces)[i], (Model *)((Mo **)gPieces1)[i], t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
         }
         a.vx = 0;
         a.vy = 0;
@@ -601,17 +601,17 @@ void programFrame(void) {
         p.vy = gEffectPos.vy;
         p.vz = gEffectPos.vz;
         modelRotateAbout(&p, &a, &p);
-        modelDrawFlags(0x102, (Model *)D_801C8678, (Model *)D_801C867C, t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
+        modelDrawFlags(0x102, (Model *)gRim, (Model *)gRim1, t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        groundDrawWithHole((Ground *)D_801C860C, gOt, (s16 *)&r);
+        groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
         if (t >= 0x800) {
-            D_801C85D0 = 0;
-            D_801C85DC++;
-            for (i = 0; (D_801C8608 = lookupTarget(i)) != 0; i++) {
+            gStepTime = 0;
+            gStep++;
+            for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
                 q = lookupTarget(i);
                 m = q->actor;
-                D_801C8608 = q;
+                gWho = q;
                 actorStartMotion(m, 6, 0);
             }
         }
@@ -622,24 +622,24 @@ void programFrame(void) {
         VECTOR p;
 
         for (i = 0; i < 10; i++) {
-            D_801C87C0[i].vx += D_801C8810[i].vx * gFrames;
-            D_801C87C0[i].vy += D_801C8810[i].vy * gFrames;
-            D_801C87C0[i].vz += D_801C8810[i].vz * gFrames;
-            a = D_801C87C0[i];
-            D_801C8860[i] += D_801C8890[i] * gFrames;
+            gPieceTurns[i].vx += gPieceTurnSpeeds[i].vx * gFrames;
+            gPieceTurns[i].vy += gPieceTurnSpeeds[i].vy * gFrames;
+            gPieceTurns[i].vz += gPieceTurnSpeeds[i].vz * gFrames;
+            a = gPieceTurns[i];
+            gPieceRises[i] += gPieceSpeeds[i] * gFrames;
             p.vx = gEffectPos.vx;
-            p.vy = D_801C8860[i];
+            p.vy = gPieceRises[i];
             p.vz = gEffectPos.vz;
-            modelRotateAbout(&D_801C8680[i], &a, &p);
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            modelRotateAbout(&gPieceCenters[i], &a, &p);
+            modelDraw((Model *)((Mo **)gPieces1)[i], gOt);
         }
-        for (i = 0; i < D_801C85D8; i++) {
-            D_801C85F0[i]->pos.vy += (D_801C8890[i] << 12) * gFrames;
-            D_801C85F0[i]->pos.vx += D_801C8960[i].vx * gFrames;
-            D_801C85F0[i]->pos.vz += D_801C8960[i].vz * gFrames;
-            D_801C85F0[i]->rot.vx += D_801C8810[i].vx * gFrames;
-            D_801C85F0[i]->rot.vy += D_801C8810[i].vy * gFrames;
-            D_801C85F0[i]->rot.vz += D_801C8810[i].vz * gFrames;
+        for (i = 0; i < gTargetCount; i++) {
+            gTargetActors[i]->pos.vy += (gPieceSpeeds[i] << 12) * gFrames;
+            gTargetActors[i]->pos.vx += gTargetSpeeds[i].vx * gFrames;
+            gTargetActors[i]->pos.vz += gTargetSpeeds[i].vz * gFrames;
+            gTargetActors[i]->rot.vx += gPieceTurnSpeeds[i].vx * gFrames;
+            gTargetActors[i]->rot.vy += gPieceTurnSpeeds[i].vy * gFrames;
+            gTargetActors[i]->rot.vz += gPieceTurnSpeeds[i].vz * gFrames;
         }
         a.vx = 0;
         a.vy = 0;
@@ -648,53 +648,53 @@ void programFrame(void) {
         p.vy = gEffectPos.vy;
         p.vz = gEffectPos.vz;
         modelRotateAbout(&p, &a, &p);
-        modelDraw((Model *)D_801C867C, gOt);
+        modelDraw((Model *)gRim1, gOt);
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        groundDrawWithHole((Ground *)D_801C860C, gOt, (s16 *)&r);
+        groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
         if (t >= 0x800) {
-            D_801C85D0 = 0;
-            D_801C85DC++;
+            gStepTime = 0;
+            gStep++;
         }
         break;
     }
     case 2:
-        for (i = 0; i < D_801C85D8; i++) {
-            D_801C85F0[i]->pos.vy = i * 0x320000 - 0x20D0000;
-            D_801C85F0[i]->pos.vx = D_801C88D0[i].vx;
-            D_801C85F0[i]->pos.vz = D_801C88D0[i].vz;
-            D_801C85F0[i]->rot = D_801C8930[i];
+        for (i = 0; i < gTargetCount; i++) {
+            gTargetActors[i]->pos.vy = i * 0x320000 - 0x20D0000;
+            gTargetActors[i]->pos.vx = gTargetPlaces[i].vx;
+            gTargetActors[i]->pos.vz = gTargetPlaces[i].vz;
+            gTargetActors[i]->rot = gTargetTurns[i];
         }
-        D_801C860C->h12 = 0;
+        gGround->h12 = 0;
         if (t >= 0x7E8) {
-            D_801C85D0 = 0;
-            D_801C85DC++;
-            for (i = 0; (D_801C8608 = lookupTarget(i)) != 0; i++) {
+            gStepTime = 0;
+            gStep++;
+            for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
                 q = lookupTarget(i);
                 m = q->actor;
-                D_801C8608 = q;
+                gWho = q;
                 actorStartMotion(m, 8, 0);
             }
         }
         break;
     case 3:
-        for (i = 0; i < D_801C85D8; i++) {
-            if (D_801C85F0[i]->pos.vy < 0) {
-                D_801C85F0[i]->pos.vy += (D_801C85D0 * 25 << 12) * gFrames;
-                if (D_801C85F0[i]->pos.vy >= 0) {
+        for (i = 0; i < gTargetCount; i++) {
+            if (gTargetActors[i]->pos.vy < 0) {
+                gTargetActors[i]->pos.vy += (gStepTime * 25 << 12) * gFrames;
+                if (gTargetActors[i]->pos.vy >= 0) {
                     SVECTOR s;
                     VECTOR pad;
 
-                    D_801C85F0[i]->pos.vy = 0;
-                    D_801C88C0 = resourceFind(0xA, ((i + 0x30) << 24) + 0x30306B);
-                    s.vx = D_801C88D0[i].vx >> 12;
-                    s.vy = D_801C88D0[i].vy >> 12;
-                    s.vz = D_801C88D0[i].vz >> 12;
-                    genSetPos(D_801C88C0, &s);
-                    genStart(D_801C88C0);
-                    D_801C85F0[i]->loop = 0;
-                    scriptSetMore(D_801C85F0[i], D_801C89C0);
-                    scriptStart(D_801C85F0[i], 0x80, 7);
+                    gTargetActors[i]->pos.vy = 0;
+                    gFoundResource = resourceFind(0xA, ((i + 0x30) << 24) + 0x30306B);
+                    s.vx = gTargetPlaces[i].vx >> 12;
+                    s.vy = gTargetPlaces[i].vy >> 12;
+                    s.vz = gTargetPlaces[i].vz >> 12;
+                    genSetPos(gFoundResource, &s);
+                    genStart(gFoundResource);
+                    gTargetActors[i]->loop = 0;
+                    scriptSetMore(gTargetActors[i], gTargetMotions);
+                    scriptStart(gTargetActors[i], 0x80, 7);
                 }
             }
         }
@@ -704,8 +704,8 @@ void programFrame(void) {
 
 void programEnd(void) {
     s32 i;
-    for (i = 0; i < D_801C85D8; i++) {
-        D_801C85F0[i]->pos = D_801C88D0[i];
-        D_801C85F0[i]->rot = D_801C8930[i];
+    for (i = 0; i < gTargetCount; i++) {
+        gTargetActors[i]->pos = gTargetPlaces[i];
+        gTargetActors[i]->rot = gTargetTurns[i];
     }
 }

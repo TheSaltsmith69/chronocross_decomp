@@ -1,0 +1,9 @@
+// variables of this effect only
+gWaveTime = 0x801C6300;
+gEffectCommands = 0x801C6304;
+gUnused634C = 0x801C634C;
+gUnusedWaveX = 0x801C6354;
+gUnusedWaveY = 0x801C6358;
+gUnusedWaveZ = 0x801C635C;
+gUnusedWaveFrames = 0x801C6360;
+gWaveOn = 0x801C6394;

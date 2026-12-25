@@ -1,0 +1,8 @@
+// variables of this effect only
+gVanishFrames = 0x801C8DF0;
+gDissolveGen = 0x801C8DF4;
+gDissolveGen2 = 0x801C8DF8;
+gEffectCommands = 0x801C8DFC;
+gHiddenPacket = 0x801C8EBC;
+gPaletteBefore = 0x801C8F3C;
+gPaletteNow = 0x801C913C;

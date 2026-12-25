@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8DCC, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_START = 0x180,   /* s ROLL, s WAIT, s FRAME, s DUMMY */
@@ -133,27 +133,27 @@ typedef struct {
 extern u8 gFogOn;
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
-extern u8 D_801C8DA4[];
-extern MATRIX D_801C8DAC;
-extern u8 D_801C8DCC[];
-extern s32 D_801C8E2C;
-extern s32 D_801C8E38;
-extern s32 D_801C8E3C;
-extern s32 D_801C8E40;
-extern s32 D_801C8E44;
-extern s32 D_801C8E48;
-extern s32 D_801C8E4C;
-extern s32 D_801C8E50;
-extern s32 D_801C8E54;
-extern s32 D_801C8E58;
-extern s32 D_801C8E5C;
-extern s32 D_801C8E60;
-extern BattleChar *D_801C8E9C;
-extern Dw *D_801C8EA4;
-extern s16 D_801C8EAC;
-extern s16 D_801C8EAE;
-extern s16 D_801C8EB0;
-extern s32 D_801C8EB4;
+extern u8 gDbgTimeFormat[];
+extern MATRIX gIdentity;
+extern u8 gEffectCommands[];
+extern s32 gEffectTime;
+extern s32 gDbgTime;
+extern s32 gTargetTime;
+extern s32 gGroundTime;
+extern s32 gTargetSwirls;
+extern s32 gGroundSwirls;
+extern s32 gTargetRoll;
+extern s32 gTargetWait;
+extern s32 gTargetFrames;
+extern s32 gGroundRoll;
+extern s32 gGroundWait;
+extern s32 gGroundFrames;
+extern BattleChar *gWho; /* the character being worked on */
+extern Dw *gGround;
+extern s16 gSwirlDepth;
+extern s16 gSwirlTranslucent;
+extern s16 gSwirlBlend;
+extern s32 gSwirlColor;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void ReadRotMatrix(MATRIX *);
 void matrixInverse(MATRIX *, MATRIX *);
@@ -216,38 +216,38 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 void commandTargetStart(EffectMsg *a) {
     s32 i;
 
-    D_801C8E44 = 1;
-    D_801C8E3C = 0x28;
-    D_801C8E4C = a->h[4];
-    D_801C8E50 = a->h[5];
-    D_801C8E54 = a->h[6];
+    gTargetSwirls = 1;
+    gTargetTime = 0x28;
+    gTargetRoll = a->h[4];
+    gTargetWait = a->h[5];
+    gTargetFrames = a->h[6];
     i = 0;
-    while ((D_801C8E9C = lookupTarget(i)) != 0) {
+    while ((gWho = lookupTarget(i)) != 0) {
         BattleChar *p = lookupTarget(i);
         Actor *m = p->actor;
 
         i++;
-        D_801C8E9C = p;
+        gWho = p;
         actorStartMotion(m, 5, 0x1E);
     }
 }
 
 void commandBgStart(EffectMsg *a0) {
-    D_801C8E48 = 1;
-    D_801C8E40 = 0;
-    D_801C8E58 = a0->h[4];
-    D_801C8E5C = a0->h[5];
-    D_801C8E60 = a0->h[6];
+    gGroundSwirls = 1;
+    gGroundTime = 0;
+    gGroundRoll = a0->h[4];
+    gGroundWait = a0->h[5];
+    gGroundFrames = a0->h[6];
 }
 
 void commandEfEnd() {
     Resource *e = 0;
     Particle *o, *q;
 
-    D_801C8E44 = 0;
-    D_801C8E48 = 0;
-    D_801C8E3C = 0;
-    D_801C8E40 = 0;
+    gTargetSwirls = 0;
+    gGroundSwirls = 0;
+    gTargetTime = 0;
+    gGroundTime = 0;
     while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
         o = genNextParticle(0, e);
         if (o != 0 && (o->res->flags & 0x3F) == 0xE) {
@@ -294,12 +294,12 @@ void programStart(void) {
     Particle *t;
     s32 i;
 
-    D_801C8E2C = 0;
+    gEffectTime = 0;
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        D_801C8EA4 = resourceData(e);
-        D_801C8EA4->h12 = 1;
-        D_801C8EA4->h1C = 0x64;
+        gGround = resourceData(e);
+        gGround->h12 = 1;
+        gGround->h1C = 0x64;
     }
     while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
         t = 0;
@@ -318,12 +318,12 @@ void programStart(void) {
         }
     }
     i = 0;
-    while ((D_801C8E9C = lookupTarget(i)) != 0) {
-        D_801C8E9C = lookupTarget(i);
-        actorSetFlags(D_801C8E9C->actor, ACTOR_HIDDEN);
+    while ((gWho = lookupTarget(i)) != 0) {
+        gWho = lookupTarget(i);
+        actorSetFlags(gWho->actor, ACTOR_HIDDEN);
         i++;
     }
-    toolsAddCommands(D_801C8DCC);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -332,23 +332,23 @@ void programFrame(void) {
     s32 o;
     s32 dt;
 
-    D_801C8E2C += dt = gFrames;
-    if (D_801C8E44 != 0) {
-        D_801C8E3C += dt;
+    gEffectTime += dt = gFrames;
+    if (gTargetSwirls != 0) {
+        gTargetTime += dt;
     }
-    if (D_801C8E48 != 0) {
-        D_801C8E40 += dt;
+    if (gGroundSwirls != 0) {
+        gGroundTime += dt;
     }
-    D_801C8E38 += dt;
+    gDbgTime += dt;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    swirlGroundDraw(D_801C8EA4, (s32)gOt + 0x640);
-    D_801C8E9C = lookupTarget(0);
-    if (D_801C8E9C->h18 & 0x8000) {
+    swirlGroundDraw(gGround, (s32)gOt + 0x640);
+    gWho = lookupTarget(0);
+    if (gWho->h18 & 0x8000) {
         i = 0;
         for (;;) {
             o = (s32)lookupTarget(i);
-            D_801C8E9C = (BattleChar *)o;
+            gWho = (BattleChar *)o;
             if (o == 0) {
                 break;
             }
@@ -366,7 +366,7 @@ void programFrame(void) {
         i = 0;
         for (;;) {
             o = (s32)lookupChar(i);
-            D_801C8E9C = (BattleChar *)o;
+            gWho = (BattleChar *)o;
             if (o == 0) {
                 break;
             }
@@ -384,21 +384,21 @@ void programFrame(void) {
         }
     }
     if (gDevMachine != 0) {
-        dbgPrintf(D_801C8DA4, D_801C8E38);
+        dbgPrintf(gDbgTimeFormat, gDbgTime);
     }
 }
 
 void programEnd(void) {
     s32 i = 0;
     S65B8 *p;
-    D_801C8EA4->h12 = 0;
-    while ((p = (S65B8 *)(D_801C8E9C = lookupChar(i))) != 0) {
+    gGround->h12 = 0;
+    while ((p = (S65B8 *)(gWho = lookupChar(i))) != 0) {
         if (p->b == 0) {
             actorClearFlags(p->x0, ACTOR_HIDDEN);
         }
         i++;
     }
-    toolsRemoveCommands(D_801C8DCC);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
@@ -410,17 +410,17 @@ void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     d.vx = -v->vx;
     d.vy = -0xC8 - v->vy;
     d.vz = -v->vz;
-    k = t - (n >> D_801C8E50);
+    k = t - (n >> gTargetWait);
     if (k < 0) {
         k = 0;
     }
-    if (k <= D_801C8E54) {
-        e.vx = v->vx + d.vx / D_801C8E54 * k;
-        e.vy = v->vy + d.vy / D_801C8E54 * k;
-        e.vz = v->vz + d.vz / D_801C8E54 * k;
-        o->vx = (e.vz * rsin(k << D_801C8E4C) >> 12) + (e.vx * rcos(k << D_801C8E4C) >> 12);
+    if (k <= gTargetFrames) {
+        e.vx = v->vx + d.vx / gTargetFrames * k;
+        e.vy = v->vy + d.vy / gTargetFrames * k;
+        e.vz = v->vz + d.vz / gTargetFrames * k;
+        o->vx = (e.vz * rsin(k << gTargetRoll) >> 12) + (e.vx * rcos(k << gTargetRoll) >> 12);
         o->vy = e.vy;
-        o->vz = (e.vz * rcos(k << D_801C8E4C) >> 12) - (e.vx * rsin(k << D_801C8E4C) >> 12);
+        o->vz = (e.vz * rcos(k << gTargetRoll) >> 12) - (e.vx * rsin(k << gTargetRoll) >> 12);
     } else {
         o->vx = 0;
         o->vy = -0xC8;
@@ -437,17 +437,17 @@ void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     d.vx = -v->vx;
     d.vy = -0xC8 - v->vy;
     d.vz = -v->vz;
-    k = t - (n >> D_801C8E5C);
+    k = t - (n >> gGroundWait);
     if (k < 0) {
         k = 0;
     }
-    if (k <= D_801C8E60) {
-        e.vx = v->vx + d.vx / D_801C8E60 * k;
-        e.vy = v->vy + d.vy / D_801C8E60 * k;
-        e.vz = v->vz + d.vz / D_801C8E60 * k;
-        o->vx = (e.vz * rsin(k << D_801C8E58) >> 12) + (e.vx * rcos(k << D_801C8E58) >> 12);
+    if (k <= gGroundFrames) {
+        e.vx = v->vx + d.vx / gGroundFrames * k;
+        e.vy = v->vy + d.vy / gGroundFrames * k;
+        e.vz = v->vz + d.vz / gGroundFrames * k;
+        o->vx = (e.vz * rsin(k << gGroundRoll) >> 12) + (e.vx * rcos(k << gGroundRoll) >> 12);
         o->vy = e.vy;
-        o->vz = (e.vz * rcos(k << D_801C8E58) >> 12) - (e.vx * rsin(k << D_801C8E58) >> 12);
+        o->vz = (e.vz * rcos(k << gGroundRoll) >> 12) - (e.vx * rsin(k << gGroundRoll) >> 12);
     } else {
         o->vx = 0;
         o->vy = -0xC8;
@@ -509,7 +509,7 @@ void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no) {
             gte_rt();
             vt++;
             gte_stlv_sv(out);
-            swirlVertex(out, out, D_801C8E3C);
+            swirlVertex(out, out, gTargetTime);
             out++;
             } while (--k != 0);
         }
@@ -551,7 +551,7 @@ void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no) {
             vt++;
             gte_stlv_sv(&b);
             LoadAverageShort12(&a, &b, h2, h1, out);
-            swirlVertex(out, out, D_801C8E3C);
+            swirlVertex(out, out, gTargetTime);
             out++;
             } while (--k2 != 0);
         }
@@ -581,7 +581,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
     SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
     MATRIX m0, m1;
-    MATRIX m2 = D_801C8DAC;
+    MATRIX m2 = gIdentity;
     SVECTOR v, pad2;
     SVECTOR *s, *d;
     s32 n;
@@ -604,7 +604,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
         gte_ldv0(s);
         gte_rt();
         gte_stlv_sv(&v);
-        swirlGroundVertex(d, &v, D_801C8E40);
+        swirlGroundVertex(d, &v, gGroundTime);
         s++;
         d++;
     }
@@ -625,13 +625,13 @@ void swirlGroundDraw(Dw *p, s32 ot) {
     CVECTOR c;
 
     memset(&z, 0, 8);
-    D_801C8EB0 = 0;
-    D_801C8EAE = p->h12 & 2;
+    gSwirlBlend = 0;
+    gSwirlTranslucent = p->h12 & 2;
     c.r = p->b16;
     c.g = p->b15;
     c.b = p->b14;
-    D_801C8EAC = 0x64;
-    D_801C8EB4 = *(s32 *)&c;
+    gSwirlDepth = 0x64;
+    gSwirlColor = *(s32 *)&c;
     if (gFogOn == 0) {
         swirlGroundDrawFT3(p->w0, p->h10, p->w4, (s32 *)ot);
         swirlGroundDrawCells(p->w8, (s32 *)ot, &z);
@@ -662,19 +662,19 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     s32 pad[12];
     s32 flg, otz, dp;
     Pk *p = (Pk *)gPacket;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     s32 n = cnt;
 
     for (; n != 0; n--, f++) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -717,19 +717,19 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     u32 t;
     s32 flg, otz, dp;
     Pk2 *p = (Pk2 *)gPacket;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     s32 n = cnt;
 
     for (; n != 0; n--, f++) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -778,10 +778,10 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
 
     s32 flg, otz, dp;
     Pk3 *p = (Pk3 *)gPacket;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     s32 n = cnt;
     s32 y;
 
@@ -789,9 +789,9 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -835,19 +835,19 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     u32 t;
     s32 flg, otz, dp;
     Pk4 *p = (Pk4 *)gPacket;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     s32 n = cnt;
 
     for (; n != 0; n--, f++) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -896,10 +896,10 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     s32 flg, otz;
     s32 x, y;
     s32 i = 0;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     Pk5 *p = (Pk5 *)gPacket;
     Fc3 *f;
 
@@ -921,10 +921,10 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
         v1.vy = 0;
         v2.vy = 0;
         v3.vy = 0;
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
-        swirlGroundVertex(&v3, &v3, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
+        swirlGroundVertex(&v3, &v3, gGroundTime);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -987,10 +987,10 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     s32 flg, dp0, dp1, dp2, otz, dp3;
     s32 x, y;
     s32 i = 0;
-    s16 ofs = (u16)D_801C8EAC;
-    u16 semi = (u16)D_801C8EAE;
-    u16 abr = (u16)D_801C8EB0;
-    u32 col = D_801C8EB4;
+    s16 ofs = (u16)gSwirlDepth;
+    u16 semi = (u16)gSwirlTranslucent;
+    u16 abr = (u16)gSwirlBlend;
+    u32 col = gSwirlColor;
     Pk6 *p = (Pk6 *)gPacket;
     Fc3 *f;
     v0.vy = 0;
@@ -1016,10 +1016,10 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
         v1.vy = 0;
         v2.vy = 0;
         v3.vy = 0;
-        swirlGroundVertex(&v0, &v0, D_801C8E40);
-        swirlGroundVertex(&v1, &v1, D_801C8E40);
-        swirlGroundVertex(&v2, &v2, D_801C8E40);
-        swirlGroundVertex(&v3, &v3, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, gGroundTime);
+        swirlGroundVertex(&v1, &v1, gGroundTime);
+        swirlGroundVertex(&v2, &v2, gGroundTime);
+        swirlGroundVertex(&v3, &v3, gGroundTime);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&flg);

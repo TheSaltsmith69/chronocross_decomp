@@ -1,0 +1,3 @@
+// variables of this effect only
+gEffectCommands = 0x801C66AC;
+gSuckInPoint = 0x801C66DC;

@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7DF4, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_SET_POS = 0x180,    /* s XPOS, s YPOS, s ZPOS, s DUMMY */
@@ -134,29 +134,29 @@ typedef struct {
 } En3;
 
 extern s32 gDepthShift;
-extern u8 D_801C7DF4[];
-extern s32 D_801C7E54;
-extern s32 D_801C7E58;
-extern SVECTOR D_801C7E5C;
-extern s32 D_801C7E64;
-extern s32 D_801C7E68;
-extern H *D_801C7E6C;
-extern Tr *D_801C7E70;
-extern s16 D_801C7E84;
-extern s16 D_801C7E86;
-extern s16 D_801C7E88;
-extern C4_t D_801C7E8C;
-extern Actor *D_801C7E9C[];
-extern VECTOR D_801C7EBC[];
-extern SVECTOR D_801C7F1C[];
-extern SVECTOR D_801C7F4C[];
-extern SVECTOR D_801C7F7C[];
-extern s32 D_801C7FAC[];
-extern BattleChar *D_801C7FC4;
-extern s32 D_801C7FCC;
-extern s32 D_801C7FD0;
-extern H *D_801C7FD4;
-extern H *D_801C7FD8;
+extern u8 gEffectCommands[];
+extern s32 gUnused7E54;
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern SVECTOR gCenterPoint;
+extern s32 gFlyFrames;
+extern s32 gPieceCount;
+extern H *gPiecesMade;
+extern Tr *gPieceNext; /* free place for the next piece */
+extern s16 gPieceDepth;
+extern s16 gPieceTranslucent;
+extern s16 gPieceBlend;
+extern C4_t gPieceColor;
+extern Actor *gTargetActors[];
+extern VECTOR gTargetPlaces[];
+extern SVECTOR gTargetTurns[];
+extern SVECTOR gTargetTurnSpeeds[];
+extern SVECTOR gTargetSpeeds[];
+extern s32 gTargetWaits[];
+extern BattleChar *gWho; /* the character being worked on */
+extern s32 gCommandFrames; /* and how many it takes */
+extern s32 gCommandTime; /* its frames so far */
+extern H *gPieces;
+extern H *gGround;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void VectorNormalSS(SVECTOR *, SVECTOR *);
 void colorMul(CVECTOR *, s32 *, En *);
@@ -376,22 +376,22 @@ void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
 }
 
 Tr *pieceNext(void) {
-    Tr *r = D_801C7E70;
-    D_801C7E68++;
-    D_801C7E70 = (Tr *)((s32)r + 0x50);
+    Tr *r = gPieceNext;
+    gPieceCount++;
+    gPieceNext = (Tr *)((s32)r + 0x50);
     return r;
 }
 
-H *piecesFromGround(H *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); D_801C7E68 = 0; D_801C7E6C = p; D_801C7E70 = p->t; piecesFromGroundParts((u8 *)arg0); p->n = D_801C7E68; return p; }
+H *piecesFromGround(H *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); gPieceCount = 0; gPiecesMade = p; gPieceNext = p->t; piecesFromGroundParts((u8 *)arg0); p->n = gPieceCount; return p; }
 
-void piecesFromGroundParts(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { D_801C7E86 = f & 2; D_801C7E88 = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; D_801C7E84 = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&D_801C7E8C = *(s32 *)c; piecesFromFT3(x, y, z); } piecesFromGT3((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); piecesFromCells((En3 *)*(s32 *)(p + 8), buf); } }
+void piecesFromGroundParts(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { gPieceTranslucent = f & 2; gPieceBlend = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; gPieceDepth = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&gPieceColor = *(s32 *)c; piecesFromFT3(x, y, z); } piecesFromGT3((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); piecesFromCells((En3 *)*(s32 *)(p + 8), buf); } }
 
 void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
     CVECTOR c;
     SVECTOR m;
     SVECTOR v[3];
     s32 un[12];
-    s32 col = *(s32 *)&D_801C7E8C;
+    s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
     Pt *p;
     s32 x1, x3;
@@ -417,9 +417,9 @@ void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
         m.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
         m.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
         m.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
-        p->d.vx = (D_801C7E5C.vx - m.vx) / D_801C7E64 * 16;
-        p->d.vy = (D_801C7E5C.vy - m.vy) / D_801C7E64 * 16;
-        p->d.vz = (D_801C7E5C.vz - m.vz) / D_801C7E64 * 16;
+        p->d.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
+        p->d.vy = (gCenterPoint.vy - m.vy) / gFlyFrames * 16;
+        p->d.vz = (gCenterPoint.vz - m.vz) / gFlyFrames * 16;
         VectorNormalSS(&p->d, &p->n);
         p->n.vx >>= 8;
         p->n.vy >>= 8;
@@ -427,7 +427,7 @@ void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
         t = 0x1C49 - m.vx;
         z = m.vz >> 2;
         x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
-        x2 = D_801C7E64;
+        x2 = gFlyFrames;
         p->h3C = x1;
         p->h3E = x2;
         x3 = rand();
@@ -443,7 +443,7 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
     SVECTOR m;
     SVECTOR v[3];
     s32 un[12];
-    s32 col = *(s32 *)&D_801C7E8C;
+    s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
     Pt2 *p;
     s32 x1, x3;
@@ -471,9 +471,9 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
         m.vx = (v[0].vx + v[1].vx + v[2].vx) / 3;
         m.vy = (v[0].vy + v[1].vy + v[2].vy) / 3;
         m.vz = (v[0].vz + v[1].vz + v[2].vz) / 3;
-        p->d.vx = (D_801C7E5C.vx - m.vx) / D_801C7E64 * 16;
-        p->d.vy = (D_801C7E5C.vy - m.vy) / D_801C7E64 * 16;
-        p->d.vz = (D_801C7E5C.vz - m.vz) / D_801C7E64 * 16;
+        p->d.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
+        p->d.vy = (gCenterPoint.vy - m.vy) / gFlyFrames * 16;
+        p->d.vz = (gCenterPoint.vz - m.vz) / gFlyFrames * 16;
         VectorNormalSS(&p->d, &p->n);
         p->n.vx >>= 8;
         p->n.vy >>= 8;
@@ -481,7 +481,7 @@ void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
         t = 0x1C49 - m.vx;
         z = m.vz >> 2;
         x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
-        x2 = D_801C7E64;
+        x2 = gFlyFrames;
         p->h3C = x1;
         p->h3E = x2;
         x3 = rand();
@@ -496,7 +496,7 @@ void piecesFromCells(En3 *a, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
     SVECTOR m;
-    s32 col = *(s32 *)&D_801C7E8C;
+    s32 col = *(s32 *)&gPieceColor;
     s32 x, z, j, n, t, zz, s, k, r;
     En3 *e;
     SVECTOR *dd;
@@ -506,7 +506,7 @@ void piecesFromCells(En3 *a, void *b) {
     v[1].vy = 0;
     v[2].vy = 0;
     v[3].vy = 0;
-    dd = &D_801C7E5C;
+    dd = &gCenterPoint;
     k = 0x1C49;
     n = 0;
     for (z = 0x1400; z >= -0x13FF; z -= 0x400) {
@@ -555,9 +555,9 @@ void piecesFromCells(En3 *a, void *b) {
                 m.vx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) >> 2;
                 m.vy = (v[0].vy + v[1].vy + v[2].vy + v[3].vy) >> 2;
                 m.vz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) >> 2;
-                p->d.vx = (D_801C7E5C.vx - m.vx) / D_801C7E64 * 16;
-                p->d.vy = (dd->vy - m.vy) / D_801C7E64 * 16;
-                p->d.vz = (dd->vz - m.vz) / D_801C7E64 * 16;
+                p->d.vx = (gCenterPoint.vx - m.vx) / gFlyFrames * 16;
+                p->d.vy = (dd->vy - m.vy) / gFlyFrames * 16;
+                p->d.vz = (dd->vz - m.vz) / gFlyFrames * 16;
                 VectorNormalSS(&p->d, &p->n);
                 p->n.vx >>= 8;
                 p->n.vy >>= 8;
@@ -567,7 +567,7 @@ void piecesFromCells(En3 *a, void *b) {
                 } else {
                     p->h3C = s;
                 }
-                p->h3E = D_801C7E64;
+                p->h3E = gFlyFrames;
                 r = rand();
                 p->v[1].pad = 0;
                 p->v[2].pad = r % 3;
@@ -577,26 +577,26 @@ void piecesFromCells(En3 *a, void *b) {
 }
 
 void commandSetPos(EffectMsg *arg0) {
-    D_801C7E5C.vx = (u16) arg0->u[4];
-    D_801C7E5C.vy = (u16) arg0->u[5];
-    D_801C7E5C.vz = (u16) arg0->u[6];
+    gCenterPoint.vx = (u16) arg0->u[4];
+    gCenterPoint.vy = (u16) arg0->u[5];
+    gCenterPoint.vz = (u16) arg0->u[6];
 }
 
 void commandDestruct(EffectMsg *a) {
     s32 i;
 
     i = 0;
-    D_801C7E58 = 0x181;
-    D_801C7FD0 = 0;
-    D_801C7FCC = a->h[2];
-    D_801C7E64 = a->h[2];
-    D_801C7FD4 = piecesFromGround(D_801C7FD8, 0);
-    while ((D_801C7FC4 = lookupTarget(i)) != 0) {
-        D_801C7E9C[i] = D_801C7FC4->actor;
-        D_801C7FAC[i] = (0x1C49 - (D_801C7E9C[i]->pos.vx >> 12)) >> 6;
-        D_801C7F7C[i].vx = (D_801C7E5C.vx - (D_801C7EBC[i].vx >> 12)) / D_801C7E64;
-        D_801C7F7C[i].vy = (D_801C7E5C.vy - (D_801C7EBC[i].vy >> 12)) / D_801C7E64;
-        D_801C7F7C[i].vz = (D_801C7E5C.vz - (D_801C7EBC[i].vz >> 12)) / D_801C7E64;
+    gCommandNow = 0x181;
+    gCommandTime = 0;
+    gCommandFrames = a->h[2];
+    gFlyFrames = a->h[2];
+    gPieces = piecesFromGround(gGround, 0);
+    while ((gWho = lookupTarget(i)) != 0) {
+        gTargetActors[i] = gWho->actor;
+        gTargetWaits[i] = (0x1C49 - (gTargetActors[i]->pos.vx >> 12)) >> 6;
+        gTargetSpeeds[i].vx = (gCenterPoint.vx - (gTargetPlaces[i].vx >> 12)) / gFlyFrames;
+        gTargetSpeeds[i].vy = (gCenterPoint.vy - (gTargetPlaces[i].vy >> 12)) / gFlyFrames;
+        gTargetSpeeds[i].vz = (gCenterPoint.vz - (gTargetPlaces[i].vz >> 12)) / gFlyFrames;
         i++;
     }
 }
@@ -605,35 +605,35 @@ void commandDestruct(EffectMsg *a) {
 void commandReturn(EffectMsg *e) {
     s32 i = 0;
 
-    while ((D_801C7FC4 = lookupTarget(i)) != 0) {
-        D_801C7E9C[i] = D_801C7FC4->actor;
-        D_801C7E9C[i]->pos = D_801C7EBC[i];
-        D_801C7E9C[i]->rot = D_801C7F1C[i];
+    while ((gWho = lookupTarget(i)) != 0) {
+        gTargetActors[i] = gWho->actor;
+        gTargetActors[i]->pos = gTargetPlaces[i];
+        gTargetActors[i]->rot = gTargetTurns[i];
         i++;
     }
-    D_801C7E58 = 0x182;
-    D_801C7FD0 = 0;
-    D_801C7FD8->h12 = 0;
-    D_801C7FCC = e->h[2];
+    gCommandNow = 0x182;
+    gCommandTime = 0;
+    gGround->h12 = 0;
+    gCommandFrames = e->h[2];
 }
 
 void programStart(void) {
     s32 i;
 
-    for (i = 0; (D_801C7FC4 = lookupTarget(i)) != 0; i++) {
-        D_801C7E9C[i] = D_801C7FC4->actor;
-        D_801C7EBC[i] = D_801C7E9C[i]->pos;
-        D_801C7F1C[i] = D_801C7E9C[i]->rot;
-        D_801C7F4C[i].vx = rand() % 40;
-        D_801C7F4C[i].vy = rand() % 40;
-        D_801C7F4C[i].vz = rand() % 40;
+    for (i = 0; (gWho = lookupTarget(i)) != 0; i++) {
+        gTargetActors[i] = gWho->actor;
+        gTargetPlaces[i] = gTargetActors[i]->pos;
+        gTargetTurns[i] = gTargetActors[i]->rot;
+        gTargetTurnSpeeds[i].vx = rand() % 40;
+        gTargetTurnSpeeds[i].vy = rand() % 40;
+        gTargetTurnSpeeds[i].vz = rand() % 40;
     }
-    D_801C7E54 = 0;
-    D_801C7E58 = 0;
-    D_801C7FD0 = 0;
-    D_801C7FCC = 0;
-    D_801C7FD8 = resourceData(resourceFind(0x13, 0));
-    toolsAddCommands(D_801C7DF4);
+    gUnused7E54 = 0;
+    gCommandNow = 0;
+    gCommandTime = 0;
+    gCommandFrames = 0;
+    gGround = resourceData(resourceFind(0x13, 0));
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -641,40 +641,40 @@ void programFrame(void) {
     s32 i;
     BattleChar *c;
 
-    if (D_801C7E58 == 0x181) {
+    if (gCommandNow == 0x181) {
         i = 0;
-        D_801C7FD0 += gFrames;
+        gCommandTime += gFrames;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        D_801C7FD4->w8 = 0x808080;
-        piecesDraw(D_801C7FD4, i, i, (s32)gOt);
-        D_801C7FD8->h12 = 1;
+        gPieces->w8 = 0x808080;
+        piecesDraw(gPieces, i, i, (s32)gOt);
+        gGround->h12 = 1;
         for (;; i++) {
             c = lookupTarget(i);
-            D_801C7FC4 = c;
+            gWho = c;
             if (c == 0) {
                 break;
             }
-            D_801C7E9C[i] = c->actor;
-            if (D_801C7FAC[i] < D_801C7FD0) {
-                if (D_801C7FD0 < D_801C7FCC + D_801C7FAC[i]) {
-                    D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * gFrames << 12;
-                    D_801C7E9C[i]->pos.vy += D_801C7F7C[i].vy * gFrames << 12;
-                    D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * gFrames << 12;
-                    D_801C7E9C[i]->rot.vx += D_801C7F4C[i].vx * gFrames;
-                    D_801C7E9C[i]->rot.vy += D_801C7F4C[i].vy * gFrames;
-                    D_801C7E9C[i]->rot.vz += D_801C7F4C[i].vz * gFrames;
+            gTargetActors[i] = c->actor;
+            if (gTargetWaits[i] < gCommandTime) {
+                if (gCommandTime < gCommandFrames + gTargetWaits[i]) {
+                    gTargetActors[i]->pos.vx += gTargetSpeeds[i].vx * gFrames << 12;
+                    gTargetActors[i]->pos.vy += gTargetSpeeds[i].vy * gFrames << 12;
+                    gTargetActors[i]->pos.vz += gTargetSpeeds[i].vz * gFrames << 12;
+                    gTargetActors[i]->rot.vx += gTargetTurnSpeeds[i].vx * gFrames;
+                    gTargetActors[i]->rot.vy += gTargetTurnSpeeds[i].vy * gFrames;
+                    gTargetActors[i]->rot.vz += gTargetTurnSpeeds[i].vz * gFrames;
                 }
-            } else if (D_801C7FAC[i] < D_801C7FD0 - 0x32) {
-                D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * gFrames << 10;
-                D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * gFrames << 10;
+            } else if (gTargetWaits[i] < gCommandTime - 0x32) {
+                gTargetActors[i]->pos.vx += gTargetSpeeds[i].vx * gFrames << 10;
+                gTargetActors[i]->pos.vz += gTargetSpeeds[i].vz * gFrames << 10;
             }
         }
     }
 }
 
 void programEnd(void) {
-    piecesFree(D_801C7FD4);
-    D_801C7FD8->h12 = 0;
-    toolsRemoveCommands(D_801C7DF4);
+    piecesFree(gPieces);
+    gGround->h12 = 0;
+    toolsRemoveCommands(gEffectCommands);
 }

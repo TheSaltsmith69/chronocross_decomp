@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C69B4, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_SET_POS = 0x180,   /* s POS, s DMY */
@@ -9,15 +9,15 @@ enum {
 };
 
 extern s32 gParentMatrix;
-extern u8 D_801C69B4[];
-extern s32 D_801C6A14;
-extern s32 D_801C6A18;
-extern s32 D_801C6A1C;
-extern VECTOR D_801C6A2C;
-extern BattleChar *D_801C6A40;
-extern s32 D_801C6A44;
-extern s32 D_801C6A48;
-extern s32 D_801C6A4C;
+extern u8 gEffectCommands[];
+extern s32 gUnused6A14;
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern s32 gPointHeight;
+extern VECTOR gShrinkPoint;
+extern BattleChar *gWho; /* the character being worked on */
+extern s32 gSinkSpeed;
+extern s32 gCommandFrames; /* and how many it takes */
+extern s32 gCommandTime; /* its frames so far */
 
 void commandSetPos(EffectMsg *a);
 void commandGoHell(EffectMsg *a0);
@@ -63,27 +63,27 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 void commandSetPos(EffectMsg *a) {
-    D_801C6A40 = lookupTarget(0);
-    D_801C6A18 = EFC_SET_POS;
-    D_801C6A4C = 0;
-    D_801C6A1C = a->h[4];
-    D_801C6A48 = a->h[2];
+    gWho = lookupTarget(0);
+    gCommandNow = EFC_SET_POS;
+    gCommandTime = 0;
+    gPointHeight = a->h[4];
+    gCommandFrames = a->h[2];
 }
 
 void commandGoHell(EffectMsg *a0) {
     s32 i = 0;
     Actor *q;
-    while ((D_801C6A40 = lookupChar(i)) != 0) {
-        q = D_801C6A40->actor;
-        if (D_801C6A40 != lookupTarget(0)) {
+    while ((gWho = lookupChar(i)) != 0) {
+        q = gWho->actor;
+        if (gWho != lookupTarget(0)) {
             actorSetFlags(q, ACTOR_HIDDEN);
         }
         i++;
     }
-    D_801C6A18 = EFC_GO_HELL;
-    D_801C6A4C = 0;
-    D_801C6A44 = -a0->h[4];
-    D_801C6A48 = a0->h[2];
+    gCommandNow = EFC_GO_HELL;
+    gCommandTime = 0;
+    gSinkSpeed = -a0->h[4];
+    gCommandFrames = a0->h[2];
 }
 
 void commandDead() {
@@ -92,8 +92,8 @@ void commandDead() {
     void *x;
     Actor *k;
 
-    while ((D_801C6A40 = lookupChar(i)) != 0) {
-        BattleChar *c = D_801C6A40;
+    while ((gWho = lookupChar(i)) != 0) {
+        BattleChar *c = gWho;
         u32 f = (c->w14 >> 8) & 1;
         Actor *m = c->actor;
 
@@ -102,8 +102,8 @@ void commandDead() {
         }
         i++;
     }
-    D_801C6A40 = lookupTarget(0);
-    k = D_801C6A40->actor;
+    gWho = lookupTarget(0);
+    k = gWho->actor;
     actorClearFlags(k, ACTOR_HIDDEN);
     k->pos.vy = 0;
     while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
@@ -111,18 +111,18 @@ void commandDead() {
     }
     scriptSetMore(k, x);
     scriptStart(k, 0x80, 7);
-    D_801C6A18 = EFC_DEAD;
+    gCommandNow = EFC_DEAD;
 }
 
 void programStart(void) {
     BattleChar *p = lookupTarget(0);
-    D_801C6A40 = p;
-    D_801C6A2C = p->actor->pos;
-    D_801C6A14 = 0;
-    D_801C6A2C.vx >>= 12;
-    D_801C6A2C.vy >>= 12;
-    D_801C6A2C.vz >>= 12;
-    toolsAddCommands(D_801C69B4);
+    gWho = p;
+    gShrinkPoint = p->actor->pos;
+    gUnused6A14 = 0;
+    gShrinkPoint.vx >>= 12;
+    gShrinkPoint.vy >>= 12;
+    gShrinkPoint.vz >>= 12;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -130,13 +130,13 @@ void programFrame(void) {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     s32 t;
-    D_801C6A40 = p;
+    gWho = p;
     actorClearFlags(q, ACTOR_HIDDEN);
-    switch (D_801C6A18) {
+    switch (gCommandNow) {
     case EFC_GO_HELL:
         t = 0;
     case EFC_SET_POS:
-        D_801C6A4C += gFrames;
+        gCommandTime += gFrames;
         actorClearFlags(q, ACTOR_HIDDEN);
         gActorCamera = gCameraMatrix;
         t = gFrames;
@@ -152,7 +152,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C69B4);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Moves a vertex while the model is skinned. */
@@ -161,19 +161,19 @@ void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
     s32 r;
 
     d.vx = d.vy = d.vz = 0;
-    if (D_801C6A18 == EFC_GO_HELL) {
-        if (D_801C6A4C > -(b->vy >> 3)) {
-            r = D_801C6A4C + (b->vy >> 3);
-            if (r > D_801C6A48) {
-                r = D_801C6A48;
+    if (gCommandNow == EFC_GO_HELL) {
+        if (gCommandTime > -(b->vy >> 3)) {
+            r = gCommandTime + (b->vy >> 3);
+            if (r > gCommandFrames) {
+                r = gCommandFrames;
             }
-            d.vx = (b->vx - D_801C6A2C.vx) * r / D_801C6A48;
-            d.vy = (b->vy + D_801C6A1C - D_801C6A2C.vy) * r / D_801C6A48;
-            d.vz = (b->vz - D_801C6A2C.vz) * r / D_801C6A48;
+            d.vx = (b->vx - gShrinkPoint.vx) * r / gCommandFrames;
+            d.vy = (b->vy + gPointHeight - gShrinkPoint.vy) * r / gCommandFrames;
+            d.vz = (b->vz - gShrinkPoint.vz) * r / gCommandFrames;
         }
     }
     b->vx = a->vx - d.vx;
-    b->vy = D_801C6A1C + (a->vy - d.vy);
+    b->vy = gPointHeight + (a->vy - d.vy);
     b->vz = a->vz - d.vz;
 }
 

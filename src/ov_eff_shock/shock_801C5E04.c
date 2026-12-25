@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6234, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_ZETUEN_KILL_GENERATER = 0x100,   /* g target */
     EFC_CASTER_IGAI_OFF = 0x101,
 };
 
-extern u8 D_801C6234[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -78,7 +78,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    toolsAddCommands(D_801C6234);
+    toolsAddCommands(gEffectCommands);
     trailsAlloc(1);
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
@@ -149,6 +149,6 @@ void genParticlesEndFree(void *gen) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6234);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }

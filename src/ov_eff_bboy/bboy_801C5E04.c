@@ -1,12 +1,12 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6090, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_RESET_TARGET_POS = 0x100,
 };
 
-extern u8 D_801C6090[];
+extern u8 gEffectCommands[];
 
 void particleCarryActor(Particle *a0);
 void programStart(void);
@@ -79,7 +79,7 @@ void programStart(void) {
     u32 f;
     u16 *p;
 
-    toolsAddCommands(D_801C6090);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     f = (u32)particleCarryActor;
     p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x79617762)))->script, 0x48);
@@ -93,5 +93,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6090);
+    toolsRemoveCommands(gEffectCommands);
 }

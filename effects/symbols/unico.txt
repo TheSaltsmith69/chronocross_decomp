@@ -1,0 +1,8 @@
+// variables of this effect only
+gNewCasterCount = 0x801C620C;
+gNewTargetCount = 0x801C6210;
+gEffectCommands = 0x801C6214;
+gNewCasters = 0x801C625C;
+gNewTargets = 0x801C655C;
+gOldCasterFinder = 0x801C685C;
+gOldTargetFinder = 0x801C6860;

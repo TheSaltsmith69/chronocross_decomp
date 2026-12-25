@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C61D8, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_ZETUEN_KILL_GENERATER = 0x100,   /* g target */
 };
 
-extern Resource *D_801C61D4;
-extern u8 D_801C61D8[];
+extern Resource *gOpenFile;
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programEnd(void);
@@ -22,10 +22,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
 
     switch (mode) {
     case 0x6A:
-        if (D_801C61D4 != 0) {
-            fileClose(D_801C61D4);
-            memFree(D_801C61D4);
-            D_801C61D4 = 0;
+        if (gOpenFile != 0) {
+            fileClose(gOpenFile);
+            memFree(gOpenFile);
+            gOpenFile = 0;
         }
         ret = effectCommand(0x6A, a);
         break;
@@ -60,25 +60,25 @@ void programStart(void) {
     Resource *res;
     Resource *copy;
 
-    toolsAddCommands(D_801C61D8);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     res = resourceFind(0x25, 0x65726874);
     if (res != 0) {
         copy = unpackNew(resourceData(res), 0);
-        D_801C61D4 = copy;
+        gOpenFile = copy;
         fileOpen(copy);
-        fileUseAll(D_801C61D4);
-        fileDropAfterDraw(D_801C61D4);
-        fileMakeAll(D_801C61D4);
+        fileUseAll(gOpenFile);
+        fileDropAfterDraw(gOpenFile);
+        fileMakeAll(gOpenFile);
     }
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C61D8);
-    if (D_801C61D4 != 0) {
-        fileClose(D_801C61D4);
-        memFree(D_801C61D4);
-        D_801C61D4 = 0;
+    toolsRemoveCommands(gEffectCommands);
+    if (gOpenFile != 0) {
+        fileClose(gOpenFile);
+        memFree(gOpenFile);
+        gOpenFile = 0;
     }
 }
 

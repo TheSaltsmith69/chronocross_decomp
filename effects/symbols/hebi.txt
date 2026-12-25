@@ -1,0 +1,3 @@
+// variables of this effect only
+gSoundFile = 0x801C61C4;
+gEffectCommands = 0x801C61C8;

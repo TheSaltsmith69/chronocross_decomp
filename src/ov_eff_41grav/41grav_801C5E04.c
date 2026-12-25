@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6718, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_PUSH = 0x180,   /* s VELOCITY, s DMY */
@@ -11,14 +11,14 @@ enum {
 };
 
 extern SVECTOR gCameraPos;
-extern u8 D_801C6718[];
-extern s32 D_801C6790;
-extern s32 D_801C6794;
-extern BattleChar *D_801C67A0;
-extern VECTOR D_801C67AC;
-extern s32 D_801C67BC;
-extern VECTOR D_801C67CC;
-extern SVECTOR D_801C67DC;
+extern u8 gEffectCommands[];
+extern s32 gUnused6790;
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern BattleChar *gWho; /* the character being worked on */
+extern VECTOR gTargetSpeed;
+extern s32 gPullStrength;
+extern VECTOR gTargetPlaceBefore;
+extern SVECTOR gTargetTurnBefore;
 
 void commandPush(EffectMsg *a0);
 void commandOhhh(EffectMsg *arg0);
@@ -70,17 +70,17 @@ void commandPush(EffectMsg *a0) {
     Actor *q, *r;
     p = lookupTarget(0);
     q = p->actor;
-    D_801C67A0 = p;
+    gWho = p;
     p2 = lookupCaster(0);
     r = p2->actor;
-    D_801C67A0 = p2;
-    D_801C67AC.vx = q->pos.vx - r->pos.vx;
-    D_801C67AC.vy = q->pos.vy - r->pos.vy;
-    D_801C67AC.vz = q->pos.vz - r->pos.vz;
-    D_801C67AC.vx = (D_801C67AC.vx * n) >> 12;
-    D_801C67AC.vy = (D_801C67AC.vy * n) >> 12;
-    D_801C67AC.vz = (D_801C67AC.vz * n) >> 12;
-    D_801C6794 = 0x180;
+    gWho = p2;
+    gTargetSpeed.vx = q->pos.vx - r->pos.vx;
+    gTargetSpeed.vy = q->pos.vy - r->pos.vy;
+    gTargetSpeed.vz = q->pos.vz - r->pos.vz;
+    gTargetSpeed.vx = (gTargetSpeed.vx * n) >> 12;
+    gTargetSpeed.vy = (gTargetSpeed.vy * n) >> 12;
+    gTargetSpeed.vz = (gTargetSpeed.vz * n) >> 12;
+    gCommandNow = 0x180;
     actorStartMotion(q, 5, 1);
 }
 
@@ -90,105 +90,105 @@ void commandOhhh(EffectMsg *arg0) {
 
     temp_v0 = lookupTarget(0);
     temp_s0 = temp_v0->actor;
-    D_801C67A0 = temp_v0;
+    gWho = temp_v0;
     actorClearFlags(temp_s0, ACTOR_SHADOW);
-    D_801C6794 = 0x181;
-    D_801C67BC = (s32) arg0->h[4];
+    gCommandNow = 0x181;
+    gPullStrength = (s32) arg0->h[4];
     actorStartMotion(temp_s0, 6, 0xA);
 }
 
 void commandDrop() {
     BattleChar *p = lookupTarget(0);
     Actor *q;
-    D_801C67A0 = p;
+    gWho = p;
     q = p->actor;
-    D_801C6794 = 0x182;
+    gCommandNow = 0x182;
     actorStartMotion(q, 8, 0xA);
 }
 
 void commandDead() {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
-    D_801C67A0 = p;
+    gWho = p;
     actorClearFlags(q, ACTOR_HIDDEN);
     actorSetFlags(q, ACTOR_SHADOW);
     q->pos.vy = 0xFF000000;
-    q->pos.vx = D_801C67CC.vx;
-    D_801C67BC = 0x190;
-    D_801C6794 = 0x183;
-    q->pos.vz = D_801C67CC.vz;
-    q->rot = D_801C67DC;
+    q->pos.vx = gTargetPlaceBefore.vx;
+    gPullStrength = 0x190;
+    gCommandNow = 0x183;
+    q->pos.vz = gTargetPlaceBefore.vz;
+    q->rot = gTargetTurnBefore;
 }
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66CC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNameDead);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66D4);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNameDrop);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66DC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNameOhhh);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66E4);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNoDefaults);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66E8);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gLabelsPush);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66F8);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gTypesPush);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66FC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gNamePush);
 
 void programStart(void) {
     BattleChar *p;
     Actor *q;
-    D_801C6790 = 0;
+    gUnused6790 = 0;
     p = lookupTarget(0);
-    D_801C67A0 = p;
+    gWho = p;
     q = p->actor;
-    D_801C67CC = q->pos;
-    D_801C67DC = q->rot;
-    toolsAddCommands(D_801C6718);
+    gTargetPlaceBefore = q->pos;
+    gTargetTurnBefore = q->rot;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
 void programFrame(void) {
     BattleChar *p = lookupTarget(0);
-    s32 t = D_801C6794;
+    s32 t = gCommandNow;
     Actor *q;
     Resource *n;
     void *d;
 
-    D_801C67A0 = p;
+    gWho = p;
     q = p->actor;
     t -= 0x180;
     switch (t + 0x180) {
     case EFC_PUSH:
-        q->pos.vx += D_801C67AC.vx * gFrames;
-        q->pos.vy += D_801C67AC.vy * gFrames;
-        q->pos.vz += D_801C67AC.vz * gFrames;
+        q->pos.vx += gTargetSpeed.vx * gFrames;
+        q->pos.vy += gTargetSpeed.vy * gFrames;
+        q->pos.vz += gTargetSpeed.vz * gFrames;
         break;
     case EFC_OHHH:
-        D_801C67AC.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
-        D_801C67AC.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
-        D_801C67AC.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
-        VectorNormal(&D_801C67AC, &D_801C67AC);
-        D_801C67AC.vx *= D_801C67BC;
-        D_801C67AC.vy *= D_801C67BC;
-        D_801C67AC.vz *= D_801C67BC;
-        q->pos.vx += D_801C67AC.vx * gFrames;
-        q->pos.vy += D_801C67AC.vy * gFrames;
-        q->pos.vz += D_801C67AC.vz * gFrames;
+        gTargetSpeed.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
+        gTargetSpeed.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
+        gTargetSpeed.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
+        VectorNormal(&gTargetSpeed, &gTargetSpeed);
+        gTargetSpeed.vx *= gPullStrength;
+        gTargetSpeed.vy *= gPullStrength;
+        gTargetSpeed.vz *= gPullStrength;
+        q->pos.vx += gTargetSpeed.vx * gFrames;
+        q->pos.vy += gTargetSpeed.vy * gFrames;
+        q->pos.vz += gTargetSpeed.vz * gFrames;
         q->rot.vx += gFrames * 10;
         q->rot.vy += gFrames * 30;
         q->rot.vz += gFrames * 40;
         break;
     case EFC_DROP:
-        D_801C67AC.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
-        D_801C67AC.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
-        D_801C67AC.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
-        VectorNormal(&D_801C67AC, &D_801C67AC);
-        D_801C67AC.vx *= D_801C67BC;
-        D_801C67AC.vy *= D_801C67BC;
-        D_801C67AC.vz *= D_801C67BC;
-        q->pos.vx += D_801C67AC.vx * gFrames;
-        q->pos.vy += D_801C67AC.vy * gFrames;
-        q->pos.vz += D_801C67AC.vz * gFrames;
+        gTargetSpeed.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
+        gTargetSpeed.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
+        gTargetSpeed.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
+        VectorNormal(&gTargetSpeed, &gTargetSpeed);
+        gTargetSpeed.vx *= gPullStrength;
+        gTargetSpeed.vy *= gPullStrength;
+        gTargetSpeed.vz *= gPullStrength;
+        q->pos.vx += gTargetSpeed.vx * gFrames;
+        q->pos.vy += gTargetSpeed.vy * gFrames;
+        q->pos.vz += gTargetSpeed.vz * gFrames;
         q->rot.vx += gFrames * 50;
         q->rot.vy += gFrames * 100;
         q->rot.vz += gFrames * 140;
@@ -197,13 +197,13 @@ void programFrame(void) {
         }
         break;
     case EFC_DEAD:
-        q->pos.vx = D_801C67CC.vx;
-        q->pos.vz = D_801C67CC.vz;
-        q->pos.vy += (D_801C67BC * gFrames) << 12;
-        D_801C67BC += 30;
+        q->pos.vx = gTargetPlaceBefore.vx;
+        q->pos.vz = gTargetPlaceBefore.vz;
+        q->pos.vy += (gPullStrength * gFrames) << 12;
+        gPullStrength += 30;
         if (q->pos.vy > 0) {
             q->pos.vy = 0;
-            D_801C6794 = LANDED;
+            gCommandNow = LANDED;
             n = 0;
             while ((n = resourceFindNext(n, 0x1A, 0x64616564)) != 0) {
                 d = resourceData(n);
@@ -220,20 +220,20 @@ void programFrame(void) {
     }
 }
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6718);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gEffectCommands);
 
-s32 D_801C6790 RODATA = 0;
+s32 gUnused6790 RODATA = 0;
 
-void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); toolsRemoveCommands(D_801C6718); }
+void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; gWho = o; *(VECTOR *)((u8 *)p + 0x84) = gTargetPlaceBefore; *(SVECTOR *)((u8 *)p + 0xA4) = gTargetTurnBefore; actorClearFlags(p, ACTOR_HIDDEN); toolsRemoveCommands(gEffectCommands); }
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gCommandNow);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C67A0);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gWho);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C67AC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gTargetSpeed);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C67BC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gPullStrength);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C67CC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gTargetPlaceBefore);
 
-INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C67DC);
+INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", gTargetTurnBefore);

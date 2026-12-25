@@ -1,0 +1,15 @@
+// variables of this effect only
+gIdentity = 0x801C76F8;
+gStepTime = 0x801C7718;
+gStep = 0x801C7724;
+gEffectTime = 0x801C7728;
+gCasterActor = 0x801C772C;
+gWho = 0x801C7730;
+gMeshTPage = 0x801C773C;
+gMeshClut = 0x801C773E;
+gColorRadius = 0x801C7740;
+gColorCenter = 0x801C7744;
+gMeshColor = 0x801C774C;
+gMeshTPageAdd = 0x801C7750;
+gMeshClutAdd = 0x801C7752;
+gMeshOt = 0x801C7754;

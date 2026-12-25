@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C61C0, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CASTER_COLOR = 0x100,    /* c red, c green, c blue */
     EFC_CASTER_COLOR2 = 0x101,   /* c red, c green, c blue */
 };
 
-extern u8 D_801C61C0[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -75,7 +75,7 @@ void programStart(void) {
     BattleChar *c;
     s32 i;
 
-    toolsAddCommands(D_801C61C0);
+    toolsAddCommands(gEffectCommands);
     trailsAlloc(1);
     trailsClear();
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
@@ -114,6 +114,6 @@ void colorFadeTask(ColorFade *fade) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C61C0);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }

@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8ADC, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_POSITION = 0x180,       /* s xpos, s zpos */
@@ -136,42 +136,42 @@ void ApplyMatrix(MATRIX *, SVECTOR *, VECTOR *);
 extern u8 gFogOn;
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
-extern MATRIX D_801C8A48;
-extern VECTOR D_801C8ACC;
-extern u8 D_801C8ADC[];
-extern s32 D_801C8B6C;
-extern s32 D_801C8B70;
-extern s32 D_801C8B78;
-extern s32 D_801C8B80;
-extern s32 D_801C8B84;
-extern s32 D_801C8B88;
-extern s32 D_801C8B8C;
-extern s32 D_801C8B90;
-extern s32 D_801C8B94[];
-extern s32 D_801C8BA8;
-extern s32 D_801C8BAC;
-extern s32 D_801C8BB0;
-extern u16 D_801C8BB8;
-extern s32 D_801C8BBC;
-extern s32 D_801C8BC0;
-extern s32 D_801C8BC4;
-extern s16 D_801C8BC8[];
-extern s32 D_801C8BD0;
-extern s32 D_801C8BD4;
-extern s32 D_801C8BD8;
-extern s32 D_801C8BDC;
-extern Actor *D_801C8BE8;
-extern BattleChar *D_801C8BF0;
-extern Ground *D_801C8BF4;
-extern Resource *D_801C8BF8;
-extern Model *D_801C8BFC;
-extern Model *D_801C8C18[];
-extern VECTOR D_801C8C68[];
-extern SVECTOR D_801C8DA8[];
-extern s32 D_801C8E48[];
-extern VECTOR D_801C8E98[];
-extern u8 *D_801C8FD8[];
-extern u8 *D_801C8FE8;
+extern MATRIX gIdentity;
+extern VECTOR gPinPlace;
+extern u8 gEffectCommands[];
+extern s32 gGroundX;
+extern s32 gGroundZ;
+extern s32 gEffectTime;
+extern s32 gPiecesShown;
+extern s32 gUnusedWaveOn; /* only set */
+extern s32 gMotionLoads;
+extern s32 gMotionNow;
+extern s32 gMotionsLoaded;
+extern s32 gMotionReady[];
+extern s32 gSoundWaits;
+extern s32 gSaramanShown;
+extern s32 gSoundsGiven;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern s16 gHoleRect[]; /* part of the ground that is left out */
+extern s32 gUnusedWaveX; /* X, Y, Z, TIME of the command; nothing reads them */
+extern s32 gUnusedWaveY;
+extern s32 gUnusedWaveZ;
+extern s32 gUnusedWaveFrames;
+extern Actor *gSaraman;
+extern BattleChar *gWho; /* the character being worked on */
+extern Ground *gGround;
+extern Resource *gFoundResource;
+extern Model *gBaseModel;
+extern Model *gPieces[];
+extern VECTOR gPieceCenters[];
+extern SVECTOR gPieceTurns[];
+extern s32 gPieceDistances[];
+extern VECTOR gPieceSpeeds[];
+extern u8 *gMotionFiles[];
+extern u8 *gSoundFile;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void soundPause(s32);
 void soundResume(s32);
@@ -265,9 +265,9 @@ void meshCenter(Mesh_cent *mesh, VECTOR *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = D_801C8A48;
-    MATRIX m1 = D_801C8A48;
-    MATRIX m2 = D_801C8A48;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
+    MATRIX m2 = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
@@ -295,10 +295,10 @@ void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = (Cmd *)obj->prims;
-    D_801C8BBC = arg3;
-    D_801C8BC4 = arg2;
-    D_801C8BB8 = obj->h26;
-    D_801C8BC0 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h26;
+    gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -326,7 +326,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C8BC4;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -379,8 +379,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C8BBC;
-    s32 oz = D_801C8BC0;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -425,8 +425,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C8BBC;
-    oz = D_801C8BC0;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -463,8 +463,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C8BBC;
-    s32 oz = D_801C8BC0;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -512,8 +512,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C8BBC;
-    oz = D_801C8BC0;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -555,60 +555,60 @@ void programStart(void) {
     Resource *p;
     s32 i, c, d, h;
 
-    D_801C8B78 = 0;
+    gEffectTime = 0;
     partyTakeAway(1);
     p = 0;
     while ((p = resourceFindNext(p, 0x13, 0)) != 0) {
-        D_801C8BF4 = resourceData(p);
-        D_801C8BF4->flags = 0;
+        gGround = resourceData(p);
+        gGround->flags = 0;
     }
     while ((p = resourceFindNext(p, 0x14, 0x61726173)) != 0) {
-        D_801C8BE8 = resourceData(p);
-        D_801C8BE8->pos.vx = 0;
-        D_801C8BE8->pos.vy = 0;
-        D_801C8BE8->pos.vz = 0;
-        D_801C8BE8->rot.vx = 0;
-        D_801C8BE8->rot.vy = 0;
-        D_801C8BE8->rot.vz = 0;
-        actorStartMotion(D_801C8BE8, 0, 0);
-        actorSetTexture(D_801C8BE8, 1, 0, 0x1C0, 0x100);
-        actorSetClut(D_801C8BE8, 0x100, 0xEE);
-        actorMoveUvDown(D_801C8BE8);
-        D_801C8B8C = 0;
-        D_801C8BE8->loop = 0;
+        gSaraman = resourceData(p);
+        gSaraman->pos.vx = 0;
+        gSaraman->pos.vy = 0;
+        gSaraman->pos.vz = 0;
+        gSaraman->rot.vx = 0;
+        gSaraman->rot.vy = 0;
+        gSaraman->rot.vz = 0;
+        actorStartMotion(gSaraman, 0, 0);
+        actorSetTexture(gSaraman, 1, 0, 0x1C0, 0x100);
+        actorSetClut(gSaraman, 0x100, 0xEE);
+        actorMoveUvDown(gSaraman);
+        gMotionNow = 0;
+        gSaraman->loop = 0;
     }
-    while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, 0x65736162)) != 0) {
-        D_801C8BFC = resourceData(D_801C8BF8);
-        D_801C8BFC->flags = 0;
+    while ((gFoundResource = resourceFindNext(gFoundResource, 0xE, 0x65736162)) != 0) {
+        gBaseModel = resourceData(gFoundResource);
+        gBaseModel->flags = 0;
     }
     for (i = 0; i < 0x12; i++) {
         c = i / 10;
         h = (c + 0x30) << 8;
         d = ((i - c * 10 + 0x30) << 16) + 0x6D;
-        while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, h + d)) != 0) {
-            D_801C8C18[i] = resourceData(D_801C8BF8);
+        while ((gFoundResource = resourceFindNext(gFoundResource, 0xE, h + d)) != 0) {
+            gPieces[i] = resourceData(gFoundResource);
         }
     }
     for (i = 0; i < 4; i++) {
-        while ((D_801C8BF8 = resourceFindNext(D_801C8BF8, 0xE, ((i + 0x30) << 24) + 0x686168)) != 0) {
-            groundPaintModel(resourceData(D_801C8BF8), D_801C8BF4, 1, D_801C8B6C, D_801C8B70);
+        while ((gFoundResource = resourceFindNext(gFoundResource, 0xE, ((i + 0x30) << 24) + 0x686168)) != 0) {
+            groundPaintModel(resourceData(gFoundResource), gGround, 1, gGroundX, gGroundZ);
         }
     }
-    for (i = 3; i >= 0; i--) D_801C8FD8[i] = 0;
+    for (i = 3; i >= 0; i--) gMotionFiles[i] = 0;
     i = 0;
-    while ((D_801C8BF0 = lookupChar(i)) != 0) {
-        actorClearFlags(D_801C8BF0->actor, ACTOR_BLINKS);
+    while ((gWho = lookupChar(i)) != 0) {
+        actorClearFlags(gWho->actor, ACTOR_BLINKS);
         i++;
     }
     fileSetDirectory(0xB);
-    D_801C8FE8 = memAlloc(fileSize(0x2C), 0, 6);
-    fileLoad(0x2C, D_801C8FE8, 0);
-    D_801C8BB0 = 0;
-    actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
-    D_801C8BA8 = 0;
-    D_801C8BAC = 0;
+    gSoundFile = memAlloc(fileSize(0x2C), 0, 6);
+    fileLoad(0x2C, gSoundFile, 0);
+    gSoundsGiven = 0;
+    actorSetFlags(gSaraman, ACTOR_HIDDEN);
+    gSoundWaits = 0;
+    gSaramanShown = 0;
     timelineStartByName(0x74696E69);
-    toolsAddCommands(D_801C8ADC);
+    toolsAddCommands(gEffectCommands);
     semaphoreUp();
 }
 
@@ -618,73 +618,73 @@ void commandPosition(EffectMsg *e) {
     s32 x, z;
 
     x = e->h[4] * 1024;
-    D_801C8BC8[0] = x - 0x800;
+    gHoleRect[0] = x - 0x800;
     z = e->h[5] * 1024;
-    D_801C8BC8[2] = x + 0x800;
-    D_801C8BC8[1] = z + 0x800;
-    D_801C8BC8[3] = z - 0x800;
-    D_801C8B6C = e->h[4] * 1024;
-    D_801C8B70 = e->h[5] * 1024;
+    gHoleRect[2] = x + 0x800;
+    gHoleRect[1] = z + 0x800;
+    gHoleRect[3] = z - 0x800;
+    gGroundX = e->h[4] * 1024;
+    gGroundZ = e->h[5] * 1024;
     v.vy = 0;
-    v.vx = D_801C8B6C;
-    v.vz = D_801C8B70;
+    v.vx = gGroundX;
+    v.vz = gGroundZ;
     do {
-        meshCenter((Mesh_cent *)D_801C8C18[i], &D_801C8C68[i]);
-        D_801C8C18[i]->h26 = 0;
-        D_801C8DA8[i].vx = 0;
-        D_801C8DA8[i].vy = 0;
-        D_801C8DA8[i].vz = 0;
-        D_801C8E48[i] = SquareRoot0(D_801C8C68[i].vx * D_801C8C68[i].vx + D_801C8C68[i].vy * D_801C8C68[i].vy + D_801C8C68[i].vz * D_801C8C68[i].vz) >> 4;
-        D_801C8E98[i].vx = -(D_801C8C68[i].vx >> 2);
-        D_801C8E98[i].vy = rand() % 20 + 10;
-        D_801C8E98[i].vz = -(D_801C8C68[i].vz >> 2);
+        meshCenter((Mesh_cent *)gPieces[i], &gPieceCenters[i]);
+        gPieces[i]->h26 = 0;
+        gPieceTurns[i].vx = 0;
+        gPieceTurns[i].vy = 0;
+        gPieceTurns[i].vz = 0;
+        gPieceDistances[i] = SquareRoot0(gPieceCenters[i].vx * gPieceCenters[i].vx + gPieceCenters[i].vy * gPieceCenters[i].vy + gPieceCenters[i].vz * gPieceCenters[i].vz) >> 4;
+        gPieceSpeeds[i].vx = -(gPieceCenters[i].vx >> 2);
+        gPieceSpeeds[i].vy = rand() % 20 + 10;
+        gPieceSpeeds[i].vz = -(gPieceCenters[i].vz >> 2);
         i++;
     } while (i < 18);
-    groundPaintModel(D_801C8BFC, D_801C8BF4, 1, D_801C8B6C, D_801C8B70);
+    groundPaintModel(gBaseModel, gGround, 1, gGroundX, gGroundZ);
     for (i = 0; i < 18; i++) {
-        groundPaintModel(D_801C8C18[i], D_801C8BF4, 1, D_801C8B6C, D_801C8B70);
+        groundPaintModel(gPieces[i], gGround, 1, gGroundX, gGroundZ);
     }
 }
 
 void commandWaveOn(EffectMsg *arg0) {
     u8 unused[16];
 
-    D_801C8B80 = 1;
-    D_801C8B84 = 1;
-    D_801C8BD0 = arg0->h[4];
-    D_801C8BD4 = arg0->h[5];
-    D_801C8BD8 = arg0->h[6];
-    D_801C8BDC = arg0->h[7];
+    gPiecesShown = 1;
+    gUnusedWaveOn = 1;
+    gUnusedWaveX = arg0->h[4];
+    gUnusedWaveY = arg0->h[5];
+    gUnusedWaveZ = arg0->h[6];
+    gUnusedWaveFrames = arg0->h[7];
 }
 
 void commandWaveOff() {
-    D_801C8B84 = 0;
+    gUnusedWaveOn = 0;
 }
 
 void commandSaramanHide() {
-    actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
-    D_801C8B80 = 0;
+    actorSetFlags(gSaraman, ACTOR_HIDDEN);
+    gPiecesShown = 0;
 }
 
 void commandMotionRead()
 {
   s32 temp_v0;
-  temp_v0 = (s32)memAlloc(fileSize(D_801C8B90 + 0x2D), 0, 6);
-  D_801C8FD8[D_801C8B90] = (u8 *)temp_v0;
-  fileLoad(D_801C8B90 + 0x2D, (void *)temp_v0, 0);
-  D_801C8B88 = 1;
+  temp_v0 = (s32)memAlloc(fileSize(gMotionsLoaded + 0x2D), 0, 6);
+  gMotionFiles[gMotionsLoaded] = (u8 *)temp_v0;
+  fileLoad(gMotionsLoaded + 0x2D, (void *)temp_v0, 0);
+  gMotionLoads = 1;
 }
 
 /* Pin the object to bone 1, 500 units above it, facing along the bone. Never used. */
 void particlePinToActor(Particle *o) {
     VECTOR v;
     SVECTOR s;
-    VECTOR c = D_801C8ACC;
+    VECTOR c = gPinPlace;
     VECTOR unused;
     SVECTOR *p;
     MATRIX *m;
 
-    actorGetPoint(D_801C8BE8, 1, (s32 *)&p, &m);
+    actorGetPoint(gSaraman, 1, (s32 *)&p, &m);
     s = *p;
     s.vy -= 0x1F4;
     ApplyMatrix(m, &s, &v);
@@ -698,122 +698,122 @@ void particlePinToActor(Particle *o) {
 }
 
 void programFrame() {
-    MATRIX m0 = D_801C8A48;
-    MATRIX m1 = D_801C8A48;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
     MATRIX m2;
     SVECTOR r;
     VECTOR a, b, c;
     s32 i;
 
-    D_801C8B78 += gFrames;
-    if (D_801C8BB0 == 0 && filesWait(1) == 0 && D_801C8B78 > 0x50) {
-        D_801C8BB0 = 1;
-        instrumentsLoad(D_801C8FE8, 1);
-        memFree(D_801C8FE8);
+    gEffectTime += gFrames;
+    if (gSoundsGiven == 0 && filesWait(1) == 0 && gEffectTime > 0x50) {
+        gSoundsGiven = 1;
+        instrumentsLoad(gSoundFile, 1);
+        memFree(gSoundFile);
         commandMotionRead(0);
     }
-    if (D_801C8B88 != 0 && filesWait(1) == 0) {
-        if (D_801C8B90 == 0) {
+    if (gMotionLoads != 0 && filesWait(1) == 0) {
+        if (gMotionsLoaded == 0) {
             effectScriptStart();
             semaphoreDown();
-            actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
-            D_801C8BAC = 1;
-            D_801C8B80 = 1;
+            actorClearFlags(gSaraman, ACTOR_HIDDEN);
+            gSaramanShown = 1;
+            gPiecesShown = 1;
         }
-        D_801C8B88 = 0;
-        D_801C8B94[D_801C8B90] = 1;
-        D_801C8B90++;
+        gMotionLoads = 0;
+        gMotionReady[gMotionsLoaded] = 1;
+        gMotionsLoaded++;
     }
-    if (waitScriptMotion(D_801C8BE8, 0) != 0 && D_801C8BAC != 0) {
-        if (D_801C8B8C < 3) {
-            if (D_801C8B94[D_801C8B8C] == 0) {
+    if (waitScriptMotion(gSaraman, 0) != 0 && gSaramanShown != 0) {
+        if (gMotionNow < 3) {
+            if (gMotionReady[gMotionNow] == 0) {
                 soundPause(2);
                 gFrames = 0;
-                D_801C8BA8 = 1;
+                gSoundWaits = 1;
             } else {
-                if (D_801C8BA8 != 0) {
+                if (gSoundWaits != 0) {
                     soundResume(2);
-                    D_801C8BA8 = 0;
+                    gSoundWaits = 0;
                 }
-                actorClearMoreMotions(D_801C8BE8);
-                actorSetMoreMotions(D_801C8BE8, D_801C8FD8[D_801C8B8C]);
-                actorStartMotion(D_801C8BE8, 0x80, 1);
-                if (D_801C8B8C == 0) {
-                    actorUpdateMotion(D_801C8BE8);
+                actorClearMoreMotions(gSaraman);
+                actorSetMoreMotions(gSaraman, gMotionFiles[gMotionNow]);
+                actorStartMotion(gSaraman, 0x80, 1);
+                if (gMotionNow == 0) {
+                    actorUpdateMotion(gSaraman);
                 }
-                actorClearFlags(D_801C8BE8, ACTOR_HIDDEN);
-                if (D_801C8B8C > 0) {
-                    memFree(D_801C8FD8[D_801C8B8C - 1]);
-                    D_801C8FD8[D_801C8B8C - 1] = 0;
+                actorClearFlags(gSaraman, ACTOR_HIDDEN);
+                if (gMotionNow > 0) {
+                    memFree(gMotionFiles[gMotionNow - 1]);
+                    gMotionFiles[gMotionNow - 1] = 0;
                 }
-                D_801C8B8C++;
+                gMotionNow++;
             }
-        } else if (D_801C8FD8[2] != 0) {
-            actorClearMoreMotions(D_801C8BE8);
-            actorStartMotion(D_801C8BE8, 0, 0);
+        } else if (gMotionFiles[2] != 0) {
+            actorClearMoreMotions(gSaraman);
+            actorStartMotion(gSaraman, 0, 0);
             for (i = 0; i < 0x573C; i++) {
-                D_801C8FD8[2][i] = 1;
+                gMotionFiles[2][i] = 1;
             }
-            actorUpdateMotion(D_801C8BE8);
-            memFree(D_801C8FD8[2]);
-            D_801C8FD8[2] = 0;
+            actorUpdateMotion(gSaraman);
+            memFree(gMotionFiles[2]);
+            gMotionFiles[2] = 0;
             partyLoadAgain();
         }
     }
-    D_801C8BE8->pos.vx = D_801C8B6C << 12;
-    D_801C8BE8->pos.vz = D_801C8B70 << 12;
-    D_801C8BE8->rot.vy = 0x400;
+    gSaraman->pos.vx = gGroundX << 12;
+    gSaraman->pos.vz = gGroundZ << 12;
+    gSaraman->rot.vy = 0x400;
     gActorCamera = gCameraMatrix;
-    actorSetMotionSpeed(D_801C8BE8, (gFrames << 22) >> 16);
-    actorUpdateMotion(D_801C8BE8);
+    actorSetMotionSpeed(gSaraman, (gFrames << 22) >> 16);
+    actorUpdateMotion(gSaraman);
     gParentMatrix = 0;
-    actorClearFlags(D_801C8BE8, ACTOR_SHADOW);
-    actorBoneMatrices(D_801C8BE8);
-    actorWorldMatrices(D_801C8BE8);
+    actorClearFlags(gSaraman, ACTOR_SHADOW);
+    actorBoneMatrices(gSaraman);
+    actorWorldMatrices(gSaraman);
     if (gFogOn != 0) {
-        fighterDraw(D_801C8BE8, (u8 *)gOt);
+        fighterDraw(gSaraman, (u8 *)gOt);
     } else {
-        actorDraw(D_801C8BE8, gOt);
+        actorDraw(gSaraman, gOt);
     }
-    if (D_801C8B80 == 1) {
+    if (gPiecesShown == 1) {
         memset(&r, 0, sizeof(r));
         memset(&a, 0, sizeof(a));
-        b.vx = D_801C8B6C;
+        b.vx = gGroundX;
         b.vy = 0;
-        b.vz = D_801C8B70;
-        D_801C8BF4->flags = 1;
-        D_801C8BF4->h1C = 0x64;
+        b.vz = gGroundZ;
+        gGround->flags = 1;
+        gGround->h1C = 0x64;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        groundDrawWithHole(D_801C8BF4, gOt, D_801C8BC8);
-        D_801C8BF4->flags = 1;
-        D_801C8BFC->h26 = 0x64;
+        groundDrawWithHole(gGround, gOt, gHoleRect);
+        gGround->flags = 1;
+        gBaseModel->h26 = 0x64;
         modelRotateAbout(&a, &r, &b);
         if (gFogOn != 0) {
-            meshDraw(D_801C8BFC, (s32)((u8 *)gOt + 0xC8));
+            meshDraw(gBaseModel, (s32)((u8 *)gOt + 0xC8));
         } else {
-            modelDraw(D_801C8BFC, (u32 *)((u8 *)gOt + 0xC8));
+            modelDraw(gBaseModel, (u32 *)((u8 *)gOt + 0xC8));
         }
         for (i = 0; i < 0x12; i++) {
             c = b;
-            if (D_801C8B78 > D_801C8E48[i]) {
-                c.vy += D_801C8E98[i].vy * (D_801C8B78 - D_801C8E48[i]);
-                D_801C8DA8[i].vx += 0x1E;
-                D_801C8DA8[i].vy += 0x50;
-                D_801C8DA8[i].vz += 0x46;
-                D_801C8C18[i]->h26 = 0x64;
+            if (gEffectTime > gPieceDistances[i]) {
+                c.vy += gPieceSpeeds[i].vy * (gEffectTime - gPieceDistances[i]);
+                gPieceTurns[i].vx += 0x1E;
+                gPieceTurns[i].vy += 0x50;
+                gPieceTurns[i].vz += 0x46;
+                gPieces[i]->h26 = 0x64;
             }
-            modelRotateAbout(&D_801C8C68[i], &D_801C8DA8[i], &c);
+            modelRotateAbout(&gPieceCenters[i], &gPieceTurns[i], &c);
             if (m2.t[1] < 0x708) {
                 if (gFogOn != 0) {
-                    meshDraw(D_801C8C18[i], (s32)((u8 *)gOt + 0xC8));
+                    meshDraw(gPieces[i], (s32)((u8 *)gOt + 0xC8));
                 } else {
-                    modelDraw(D_801C8C18[i], (u32 *)((u8 *)gOt + 0xC8));
+                    modelDraw(gPieces[i], (u32 *)((u8 *)gOt + 0xC8));
                 }
             }
         }
     } else {
-        D_801C8BF4->flags = 0;
+        gGround->flags = 0;
     }
 }
 
@@ -823,8 +823,8 @@ void programEnd(void)
   s32 var_s1;
   s32 *var_s0;
   var_s1 = 0;
-  D_801C8BF4->flags = 0;
-  var_s0 = (s32 *)D_801C8FD8;
+  gGround->flags = 0;
+  var_s0 = (s32 *)gMotionFiles;
   do
   {
     temp_a0 = *var_s0;
@@ -836,7 +836,7 @@ void programEnd(void)
     var_s0 += 1;
   }
   while (var_s1 < 3);
-  toolsRemoveCommands(D_801C8ADC);
+  toolsRemoveCommands(gEffectCommands);
 }
 
 /* Draw the packet list by primitive type. */

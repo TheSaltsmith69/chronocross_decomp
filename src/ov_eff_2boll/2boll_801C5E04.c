@@ -123,19 +123,19 @@ typedef struct {
 
 extern u8 gFogOn;
 extern s32 gDepthShift;
-extern SVECTOR D_801C8568;
-extern s32 D_801C8570;
-extern s32 D_801C8578;
-extern s32 D_801C857C;
-extern s32 D_801C8580;
-extern u16 D_801C8584;
-extern s32 D_801C8588;
-extern s32 D_801C858C;
-extern s32 D_801C8590;
-extern Obj *D_801C85A0;
-extern Obj *D_801C85A4;
-extern Resource *D_801C85A8;
-extern Ht D_801C85C4[][0x15][0x15];
+extern SVECTOR gHoleRect; /* part of the ground that is left out */
+extern s32 gEffectTime;
+extern s32 gHasHit;
+extern s32 gGridNew; /* which of the two grids is the newest */
+extern s32 gGridOld; /* and the one before (drawn) */
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern Obj *gGround;
+extern Obj *gWavyGround;
+extern Resource *gFoundResource;
+extern Ht gGroundHeights[][0x15][0x15];
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 
 void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -187,10 +187,10 @@ void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C8588 = arg3;
-    D_801C8590 = arg2;
-    D_801C8584 = obj->h;
-    D_801C858C = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -218,7 +218,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C8590;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -271,8 +271,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C8588;
-    s32 oz = D_801C858C;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -317,8 +317,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C8588;
-    oz = D_801C858C;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -355,8 +355,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C8588;
-    s32 oz = D_801C858C;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -404,8 +404,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C8588;
-    oz = D_801C858C;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -446,27 +446,27 @@ void programStart(void) {
     Resource *e;
     s32 i, j, k;
 
-    D_801C8570 = 0;
+    gEffectTime = 0;
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
-        D_801C85A0 = resourceData(e);
-        D_801C85A0->h12 = 1;
-        D_801C85A0->h1C = 0x64;
+        gGround = resourceData(e);
+        gGround->h12 = 1;
+        gGround->h1C = 0x64;
     }
     while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
-        D_801C85A4 = resourceData(e);
-        D_801C85A4->h = 0x64;
-        groundPaintModel(D_801C85A4, D_801C85A0, 1, 0, 0);
+        gWavyGround = resourceData(e);
+        gWavyGround->h = 0x64;
+        groundPaintModel(gWavyGround, gGround, 1, 0, 0);
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 21; j++) {
             for (k = 0; k < 21; k++) {
-                D_801C85C4[i][j][k].w = 0;
+                gGroundHeights[i][j][k].w = 0;
             }
         }
     }
     effectScriptStart();
-    D_801C8578 = 0;
+    gHasHit = 0;
 }
 
 /* The particle, and a big wave in the ground when it lands. */
@@ -479,9 +479,9 @@ void particleHitGround(Ob *p) {
         s32 x = (q->h2 + 0x1400) >> 9;
         s32 z = (q->hA + 0x1400) >> 9;
         if (x > 0 && x < 20 && z > 0 && z < 20) {
-            D_801C85C4[D_801C857C][x][z].w = 0x800;
+            gGroundHeights[gGridNew][x][z].w = 0x800;
         }
-        if (D_801C8578 == 0) {
+        if (gHasHit == 0) {
             e = resourceFind(0xA, '6');
             {
                 s32 a = q->h2, b;
@@ -512,7 +512,7 @@ void particleHitGround(Ob *p) {
             }
             genSetPos(e, &v);
             genStart(e);
-            D_801C8578 = 1;
+            gHasHit = 1;
         }
     }
     particleTask((Particle *)p);
@@ -525,55 +525,55 @@ void particlePushGround(Particle *a0) {
         x = (((s16 *)a0)[1] + 0x1400) >> 9;
         z = (((s16 *)a0)[5] + 0x1400) >> 9;
         if (x > 0 && x < 20 && z > 0 && z < 20) {
-            D_801C85C4[D_801C857C][x][z].w = 0x80;
+            gGroundHeights[gGridNew][x][z].w = 0x80;
         }
     }
     particleTask(a0);
 }
 
 void programFrame(void) {
-    SVECTOR v = D_801C8568;
+    SVECTOR v = gHoleRect;
     s32 i, j;
     Particle *r = 0;
 
-    D_801C8570 += gFrames;
-    D_801C85A8 = resourceFind(0xA, 0x32);
-    while ((r = genNextParticle(r, D_801C85A8)) != 0) {
+    gEffectTime += gFrames;
+    gFoundResource = resourceFind(0xA, 0x32);
+    while ((r = genNextParticle(r, gFoundResource)) != 0) {
         taskSetFunc(r, particleHitGround);
     }
-    D_801C85A8 = resourceFind(0xA, 0x33);
-    while ((r = genNextParticle(r, D_801C85A8)) != 0) {
+    gFoundResource = resourceFind(0xA, 0x33);
+    while ((r = genNextParticle(r, gFoundResource)) != 0) {
         taskSetFunc(r, particlePushGround);
     }
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    groundDrawWithHole((Ground *)D_801C85A0, gOt, (s16 *)&v);
+    groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&v);
     if (gFrames != 0) {
         for (i = 1; i < 20; i++) {
             for (j = 1; j < 20; j++) {
-                s32 t = D_801C85C4[D_801C857C][i - 1][j].w;
-                t += D_801C85C4[D_801C857C][i + 1][j].w;
-                t += D_801C85C4[D_801C857C][i][j - 1].w;
-                t += D_801C85C4[D_801C857C][i][j + 1].w;
+                s32 t = gGroundHeights[gGridNew][i - 1][j].w;
+                t += gGroundHeights[gGridNew][i + 1][j].w;
+                t += gGroundHeights[gGridNew][i][j - 1].w;
+                t += gGroundHeights[gGridNew][i][j + 1].w;
                 t >>= 1;
-                t -= D_801C85C4[D_801C8580][i][j].w;
+                t -= gGroundHeights[gGridOld][i][j].w;
                 t -= t >> 2;
-                D_801C85C4[D_801C8580][i][j].w = t;
+                gGroundHeights[gGridOld][i][j].w = t;
             }
         }
-        if (D_801C857C == 0) {
-            D_801C8580 = 0;
-            D_801C857C = 1;
+        if (gGridNew == 0) {
+            gGridOld = 0;
+            gGridNew = 1;
         } else {
-            D_801C857C = 0;
-            D_801C8580 = 1;
+            gGridNew = 0;
+            gGridOld = 1;
         }
     }
-    wavyGroundDraw(D_801C85A4, gOt);
+    wavyGroundDraw(gWavyGround, gOt);
 }
 
 void programEnd(void) {
-    D_801C85A0->h12 = 0;
+    gGround->h12 = 0;
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
@@ -625,7 +625,7 @@ void wavyGroundDraw(Obj *obj, u32 *arg1) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
-#define HT_h75CC_h7608(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
+#define HT_h75CC_h7608(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
 void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
@@ -682,7 +682,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     gPacket = (u8 *)p;
 }
 
-#define HT_h7960(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
+#define HT_h7960(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 #define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
 
@@ -766,7 +766,7 @@ next:
     gPacket = (u8 *)p;
 }
 
-#define HT_h7D90_h7DCC(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
+#define HT_h7D90_h7DCC(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
 void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
@@ -823,7 +823,7 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     gPacket = (u8 *)p;
 }
 
-#define HT_h80D4_h8110(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
+#define HT_h80D4_h8110(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
 void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot) {

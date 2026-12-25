@@ -1,0 +1,4 @@
+// variables of this effect only
+gOpenFile = 0x801C6644;
+gEffectCommands = 0x801C6648;
+gSuckInPoint = 0x801C6678;

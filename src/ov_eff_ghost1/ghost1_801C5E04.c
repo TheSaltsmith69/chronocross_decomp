@@ -1,12 +1,12 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C62E8, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_NEGAPOSI = 0x100,
 };
 
-extern u8 D_801C62E8[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -46,7 +46,7 @@ void programStart(void) {
     Actor *k;
     BattleChar *ac;
 
-    toolsAddCommands(D_801C62E8);
+    toolsAddCommands(gEffectCommands);
     trailsAlloc(1);
     trailsClear();
     e = resourceFind(0x14, 0x30746361);
@@ -170,5 +170,5 @@ void programEnd(void) {
         p->e[i].b = &p->e[i];
         p->e[i].c = 0;
     }
-    toolsRemoveCommands(D_801C62E8);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6184, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_PETANKO = 0x100,
     EFC_PETANKO_RETURN = 0x101,
 };
 
-extern u8 D_801C6184[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -76,7 +76,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C6184);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -122,5 +122,5 @@ void flattenTask(ScaleFade *fade) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6184);
+    toolsRemoveCommands(gEffectCommands);
 }

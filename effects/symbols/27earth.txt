@@ -1,0 +1,4 @@
+// variables of this effect only
+gFramesNow = 0x801C627C;
+gTurn = 0x801C6284;
+gWho = 0x801C62AC;

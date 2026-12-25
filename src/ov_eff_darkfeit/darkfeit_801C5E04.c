@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C8C40, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_CRASH = 0x100,           /* s lenge, s col_lenge, s takasa, c hahen, c random */
@@ -148,12 +148,12 @@ typedef struct {
 extern u8 gOtShift;
 extern s32 gDepthShift;
 extern s32 gMostVerts;
-extern s32 D_801C8C38;
-extern s32 D_801C8C3C;
-extern u8 D_801C8C40[];
-extern u8 D_801C8CB8[];
-extern u8 D_801C8D38[];
-extern u16 D_801C8F38[];
+extern s32 gDissolveGen; /* particles for where the character dissolves */
+extern s32 gDissolveGen2;
+extern u8 gEffectCommands[];
+extern u8 gHiddenPacket[]; /* packets for polygons that are not drawn go here */
+extern u8 gPaletteBefore[];
+extern u16 gPaletteNow[];
 void SetPolyFT3(void *);
 Lo *particleMakeAll(s32);
 
@@ -186,7 +186,7 @@ s32 programMain(s32 m, Ev *e) {
         c.w = 0x100;
         c.x = 0;
         c.h = 1;
-        LoadImage(&c, D_801C8D38);
+        LoadImage(&c, gPaletteBefore);
         break;
     case EFC_TARGET_CRASH: {
         BattleChar *a = lookupTarget(0);
@@ -339,22 +339,22 @@ void programStart(void) {
     RECT rect;
     Resource *res;
 
-    toolsAddCommands(D_801C8C40);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     res = resourceFind(10, 0x3065696B);
     if (res != 0) {
-        D_801C8C38 = (s32)resourceData(res);
+        gDissolveGen = (s32)resourceData(res);
     }
     res = resourceFind(10, 0x3165696B);
     if (res != 0) {
-        D_801C8C3C = (s32)resourceData(res);
+        gDissolveGen2 = (s32)resourceData(res);
     }
     lookupTarget(0)->actor->h146 = 8;
     rect.x = 0;
     rect.y = 0xEF;
     rect.w = 0x100;
     rect.h = 1;
-    StoreImage(&rect, D_801C8D38);
+    StoreImage(&rect, gPaletteBefore);
 }
 
 void programFrame(void) {
@@ -385,8 +385,8 @@ void paletteFadeTask(s16 *obj) {
     } else {
         level = 0x100 - (t << 8) / obj[1];
     }
-    src = (u16 *)D_801C8D38;
-    dst = D_801C8F38;
+    src = (u16 *)gPaletteBefore;
+    dst = gPaletteNow;
     gte_lddp_d3(level << 4);
     i = 0;
     do {
@@ -404,11 +404,11 @@ void paletteFadeTask(s16 *obj) {
     rect.y = 0xEF;
     rect.w = 0x100;
     rect.h = 1;
-    LoadImage(&rect, D_801C8F38);
+    LoadImage(&rect, gPaletteNow);
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C8C40);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 #define gte_ldv3_t(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
@@ -602,7 +602,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         gPacket += 0x28;
                         if (gPacketEnd < gPacket) {
                             gPacket = (void *)pk;
-                            pk = (void *)&D_801C8CB8;
+                            pk = (void *)&gHiddenPacket;
                         }
                         SetPolyGT3(pk);
                         if (q3->i0 >= 0) {
@@ -712,7 +712,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                             pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
                             if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0) {
                                 if (pk->r0 == 0x80 && pk->r1 == 0x80 && pk->r2 == 0x80) {
-                                    if (pk != (void *)&D_801C8CB8) {
+                                    if (pk != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk);
                                     }
                                 } else {
@@ -721,15 +721,15 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                                     gPacket += 0x34;
                                     if (gPacketEnd < gPacket) {
                                         gPacket = (void *)pk2;
-                                        pk2 = (void *)&D_801C8CB8;
+                                        pk2 = (void *)&gHiddenPacket;
                                     }
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
-                                    if (pk != (void *)&D_801C8CB8) {
+                                    if (pk != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk);
                                     }
-                                    if (pk2 != (void *)&D_801C8CB8) {
+                                    if (pk2 != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk2);
                                     }
                                     if (pk->r0 < 0x40) {
@@ -771,7 +771,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         gPacket += 0x14;
                         if (gPacketEnd < gPacket) {
                             gPacket = (void *)pf;
-                            pf = (void *)&D_801C8CB8;
+                            pf = (void *)&gHiddenPacket;
                         }
                         SetPolyF3(pf);
                         SetSemiTrans(pf, 0);
@@ -815,7 +815,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                             gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            if (pf != (void *)&D_801C8CB8) {
+                            if (pf != (void *)&gHiddenPacket) {
                                 AddPrim(&gOt[otz], pf);
                             }
                         }
@@ -859,7 +859,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         gPacket += 0x18;
                         if (gPacketEnd < gPacket) {
                             gPacket = (void *)pf;
-                            pf = (void *)&D_801C8CB8;
+                            pf = (void *)&gHiddenPacket;
                         }
                         SetPolyF4(pf);
                         SetSemiTrans(pf, 0);
@@ -891,7 +891,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
                             otz >>= gDepthShift;
-                            if (pf != (void *)&D_801C8CB8) {
+                            if (pf != (void *)&gHiddenPacket) {
                                 AddPrim(&gOt[otz], pf);
                             }
                         }
@@ -935,7 +935,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         gPacket += 0x34;
                         if (gPacketEnd < gPacket) {
                             gPacket = (void *)pk;
-                            pk = (void *)&D_801C8CB8;
+                            pk = (void *)&gHiddenPacket;
                         }
                         SetPolyGT4(pk);
                         gte_ldv3_t(v0, v1, v2);
@@ -1052,7 +1052,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                             pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
                             if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0 || pk->r3 != 0) {
                                 if (pk->r0 == 0x80 && pk->r1 == 0x80 && pk->r2 == 0x80 && pk->r3 == 0x80) {
-                                    if (pk != (void *)&D_801C8CB8) {
+                                    if (pk != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk);
                                     }
                                 } else {
@@ -1061,15 +1061,15 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                                     gPacket += 0x34;
                                     if (gPacketEnd < gPacket) {
                                         gPacket = (void *)pk2;
-                                        pk2 = (void *)&D_801C8CB8;
+                                        pk2 = (void *)&gHiddenPacket;
                                     }
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
-                                    if (pk != (void *)&D_801C8CB8) {
+                                    if (pk != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk);
                                     }
-                                    if (pk2 != (void *)&D_801C8CB8) {
+                                    if (pk2 != (void *)&gHiddenPacket) {
                                         AddPrim(&gOt[otz], pk2);
                                     }
                                     if (pk->r0 < 0x40) {
@@ -1113,14 +1113,14 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
             i++;
         } while (i < num);
     }
-    if (gFrames != 0 && D_801C8C38 != 0) {
+    if (gFrames != 0 && gDissolveGen != 0) {
         for (l = 0; l != rate * gFrames; l++) {
             s32 n;
             n = rand() % cnt;
             if (cnt != 0) {
                 s = &pts[n];
                 if (s->used == 0) {
-                    e = particleMakeAll(D_801C8C38);
+                    e = particleMakeAll(gDissolveGen);
                     if (e != 0) {
                         s32 size;
                         Lo *e2;
@@ -1185,8 +1185,8 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;
                         taskSetDraw(e, particleDrawTwice);
-                        if (D_801C8C3C != 0 && rand() % (odds + 1) == 0) {
-                            e = particleMakeAll(D_801C8C3C);
+                        if (gDissolveGen2 != 0 && rand() % (odds + 1) == 0) {
+                            e = particleMakeAll(gDissolveGen2);
                             if (e != 0) {
                                 e->x = d2.vx << 16;
                                 e->y = d2.vy << 16;

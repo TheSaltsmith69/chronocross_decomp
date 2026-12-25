@@ -1,0 +1,15 @@
+// variables of this effect only
+gEffectCommands = 0x801C793C;
+gEffectTime = 0x801C7984;
+gChainGap = 0x801C798C;
+gUnusedChainEnd = 0x801C79AC;
+gCasterActor = 0x801C79BC;
+gTargetActors = 0x801C79CC;
+gTargetCount = 0x801C79E4;
+gWho = 0x801C79E8;
+gShootTime = 0x801C7A0C;
+gShootFrames = 0x801C7A10;
+gChains = 0x801C7A1C;
+gChainCounts = 0x801CC97C;
+gChainTarget = 0x801CC9CC;
+gShootSpeed = 0x801CC9DC;

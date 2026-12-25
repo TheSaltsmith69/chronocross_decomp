@@ -1,0 +1,24 @@
+// variables of this effect only
+gEffectCommands = 0x801C7B94;
+gEffectTime = 0x801C7BF4;
+gCommandNow = 0x801C7BF8;
+gCommandTime = 0x801C7BFC;
+gCommandFrames = 0x801C7C00;
+gPartIsSecond = 0x801C7C08;
+gPartDrop = 0x801C7C0C;
+gWho = 0x801C7C14;
+gPlainPalette = 0x801C7C20;
+gPaletteBefore = 0x801C7E20;
+gPaletteNow = 0x801C7E28;
+gUnused7E30 = 0x801C7E30;
+gUnused7E38 = 0x801C7E38;
+gHolePlaces = 0x801C7E40;
+gPaletteX = 0x801C7E70;
+gPaletteY = 0x801C7E74;
+gMeshTPage = 0x801C7E78;
+gMeshClut = 0x801C7E7A;
+gMeshColor = 0x801C7E7C;
+gMeshTPageAdd = 0x801C7E80;
+gMeshClutAdd = 0x801C7E82;
+gMeshOt = 0x801C7E84;
+gVertIsGone = 0x801C7E90;

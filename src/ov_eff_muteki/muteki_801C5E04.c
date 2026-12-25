@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6398, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_FLARE = 0x180,   /* s X POS, s Y POS, s X VELOCITY, s Y VELOCITY, s COLOR[R], s COLOR[G], s COLOR[B], s DUMMY */
@@ -24,8 +24,8 @@ typedef struct {
     u32 w4;
 } Dm;
 
-extern u8 D_801C6398[];
-extern BattleChar *D_801C63D8;
+extern u8 gEffectCommands[];
+extern BattleChar *gWho; /* the character being worked on */
 
 void lensGlareTask(S5EB4 *a0);
 void commandFlare(EffectMsg *arg0);
@@ -96,12 +96,12 @@ void commandFlare(EffectMsg *arg0) {
 void programStart(void) {
     BattleChar *temp_v0;
 
-    toolsAddCommands(D_801C6398);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
     temp_v0 = lookupCaster(0);
-    D_801C63D8 = temp_v0;
+    gWho = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
@@ -110,7 +110,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6398);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }
 

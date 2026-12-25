@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C880C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_CRASH = 0x100,   /* s lenge, s col_lenge, s takasa, s hahen */
@@ -135,8 +135,8 @@ typedef struct {
 extern u8 gOtShift;
 extern s32 gDepthShift;
 extern s32 gMostVerts;
-extern s32 D_801C8808;
-extern u8 D_801C880C[];
+extern s32 gDissolveGen; /* particles for where the character dissolves */
+extern u8 gEffectCommands[];
 void SetPolyFT3(void *);
 Lo *particleMakeAll(s32);
 
@@ -307,11 +307,11 @@ void dissolveTask(S6230 *a0) {
 void programStart(void) {
     Resource *temp_v0;
 
-    toolsAddCommands(D_801C880C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     temp_v0 = resourceFind(0xA, 0x3065696B);
     if (temp_v0 != 0) {
-        D_801C8808 = (s32)resourceData(temp_v0);
+        gDissolveGen = (s32)resourceData(temp_v0);
     }
     lookupTarget(0)->actor->h146 = 8;
 }
@@ -320,7 +320,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C880C);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 #define gte_ldv3_t(r0, r1, r2) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $13, %0, $0" : : "r"(r1) : "$12", "$13", "$14", "$15"); __asm__ volatile ("addu $14, %0, $0" : : "r"(r2) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12); lwc2 $2, 0($13); lwc2 $3, 4($13); lwc2 $4, 0($14); lwc2 $5, 4($14)" : : : "$12", "$13", "$14", "$15"); }
@@ -977,14 +977,14 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
             i++;
         } while (i < num);
     }
-    if (gFrames != 0 && D_801C8808 != 0) {
+    if (gFrames != 0 && gDissolveGen != 0) {
         for (l = 0; l != rate * gFrames; l++) {
             s32 n;
             n = rand() % cnt;
             if (cnt != 0) {
                 s = &pts[n];
                 if (s->used == 0) {
-                    e = particleMakeAll(D_801C8808);
+                    e = particleMakeAll(gDissolveGen);
                     if (e != 0) {
                         s32 size;
                         Lo *e2;

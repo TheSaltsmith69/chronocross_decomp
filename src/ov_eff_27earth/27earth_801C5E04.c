@@ -16,9 +16,9 @@ typedef struct {
     u8 bC;
 } Oi;
 
-extern s32 D_801C627C;
-extern s16 D_801C6284;
-extern BattleChar *D_801C62AC;
+extern s32 gFramesNow;
+extern s16 gTurn;
+extern BattleChar *gWho; /* the character being worked on */
 
 void programStart(void);
 void genTurnDirection(Resource *e);
@@ -53,16 +53,16 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 void programStart(void) {
-    D_801C627C = 0;
-    D_801C62AC = lookupCaster(0);
-    if (D_801C62AC->h18 & 0x8000) {
-        D_801C6284 = 0x800;
+    gFramesNow = 0;
+    gWho = lookupCaster(0);
+    if (gWho->h18 & 0x8000) {
+        gTurn = 0x800;
     }
     gensPrepare();
     effectScriptStart();
 }
 
-/* Turn vector 8 of the model by angle D_801C6284_h5EF4. */
+/* Turn vector 8 of the model by angle gTurn_h5EF4. */
 void genTurnDirection(Resource *e) {
     SVECTOR a, b;
     Q *q = particleFindCommand(((ParticleGen *)resourceData(e))->script, 8);
@@ -70,8 +70,8 @@ void genTurnDirection(Resource *e) {
     a.vx = q->h2;
     a.vy = q->h4;
     a.vz = q->h6;
-    b.vx = (a.vz * rsin(D_801C6284) + a.vx * rcos(D_801C6284)) >> 12;
-    b.vz = (a.vz * rcos(D_801C6284) - a.vx * rsin(D_801C6284)) >> 12;
+    b.vx = (a.vz * rsin(gTurn) + a.vx * rcos(gTurn)) >> 12;
+    b.vz = (a.vz * rcos(gTurn) - a.vx * rsin(gTurn)) >> 12;
     b.vy = a.vy;
     q->h2 = b.vx;
     q->h4 = b.vy;
@@ -93,7 +93,7 @@ void genTurnRotation(Resource *a0) {
         v.x = q[1];
         v.y = q[2];
         v.z = q[3];
-        v.y += D_801C6284;
+        v.y += gTurn;
         q[1] = v.x;
         q[2] = v.y;
         q[3] = v.z;
@@ -129,7 +129,7 @@ void gensPrepare(void) {
         ((Oi *)resourceData(e))->bC = 0xC;
     }
     e = resourceFind(0xA, 0x74656774);
-    if (D_801C6284 != 0) {
+    if (gTurn != 0) {
         r.vx = -1;
     } else {
         r.vx = 1;
@@ -137,7 +137,7 @@ void gensPrepare(void) {
     particlePointSet(e, &r);
 }
 
-void programFrame(void) { D_801C627C = gFrames; }
+void programFrame(void) { gFramesNow = gFrames; }
 
 void programEnd(void) {
 }

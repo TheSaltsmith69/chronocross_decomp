@@ -1,12 +1,12 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C5FD8, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_RESET_TARGET_POS = 0x100,    /* the program has no code for it */
 };
 
-extern u8 D_801C5FD8[];
+extern u8 gEffectCommands[];
 
 void particleFlyBack(Particle *m);
 void programStart(void);
@@ -51,7 +51,7 @@ void particleFlyBack(Particle *m) {
 void programStart(void) {
     u32 fp;
     u16 *r;
-    toolsAddCommands(D_801C5FD8);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     fp = (u32)particleFlyBack;
     r = particleFindCommand(((ParticleGen *)resourceData(resourceFind(0xA, 0x31)))->script, 0x48);
@@ -65,5 +65,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C5FD8);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,0 +1,16 @@
+// variables of this effect only
+gHoleRect = 0x801C8548;
+gEffectCommands = 0x801C8550;
+gEffectTime = 0x801C8580;
+gGridNew = 0x801C858C;
+gGridOld = 0x801C8590;
+gPaintDepth = 0x801C8594;
+gPaintX = 0x801C8598;
+gPaintZ = 0x801C859C;
+gPaintMode = 0x801C85A0;
+gWho = 0x801C85AC;
+gGround = 0x801C85B0;
+gWavyGround = 0x801C85B4;
+gRippleRow = 0x801C85D4;
+gRippleColumn = 0x801C85D6;
+gGroundHeights = 0x801C85E4;

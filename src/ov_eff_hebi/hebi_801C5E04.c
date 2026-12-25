@@ -1,14 +1,14 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C61C8, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_ZETUEN_KILL_GENERATER = 0x100,   /* g target */
     EFC_RELOAD_ALL = 0x101,
 };
 
-extern void *D_801C61C4;
-extern u8 D_801C61C8[];
+extern void *gSoundFile;
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -59,18 +59,18 @@ void programStart(void) {
     partyTakeAway(1);
     fileSetDirectory(0xB);
     buf = memAlloc(fileSize(8), 1, 1);
-    D_801C61C4 = buf;
+    gSoundFile = buf;
     fileLoad(8, buf, 0);
-    toolsAddCommands(D_801C61C8);
+    toolsAddCommands(gEffectCommands);
     timelineStartByName(0x74696E69);
 }
 
 void programFrame(void) {
-    if ((D_801C61C4 != 0) && (filesLoading() == 0)) {
-        instrumentsLoad(D_801C61C4, 1);
+    if ((gSoundFile != 0) && (filesLoading() == 0)) {
+        instrumentsLoad(gSoundFile, 1);
         effectScriptStart();
-        memFree(D_801C61C4);
-        D_801C61C4 = 0;
+        memFree(gSoundFile);
+        gSoundFile = 0;
     }
 }
 
@@ -129,5 +129,5 @@ void genParticlesEndFree(void *gen) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C61C8);
+    toolsRemoveCommands(gEffectCommands);
 }

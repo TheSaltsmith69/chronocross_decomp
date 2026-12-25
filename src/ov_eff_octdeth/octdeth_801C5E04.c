@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CB598, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_DETH = 0x180,    /* s VELOCITY, s DMY */
@@ -88,46 +88,46 @@ typedef struct {
 
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
-extern u16 D_801CB226 asm("D_801CB730+2");
-extern u16 D_801CB366 asm("D_801CB730+2");
-extern SVECTOR D_801CB520;
-extern VECTOR D_801CB528;
-extern s32 D_801CB578;
-extern s32 D_801CB57C;
-extern s32 D_801CB580;
-extern s32 D_801CB584[2];
+extern u16 gEdgeUvB asm("gEdgeUvA+2");
+extern u16 gEdgeUvB asm("gEdgeUvA+2");
+extern SVECTOR gSplitNoTurn;
+extern VECTOR gSplitNoPlace;
+extern s32 gPartNumber;
+extern s32 gPolyNumber;
+extern s32 gSplitHeight; /* height of the cut */
+extern s32 gHalfCounts[2]; /* corners of a polygon above and below the cut */
 extern s32 gCutSide;
 extern s32 gCutCount;
-extern s32 D_801CB594;
-extern u8 D_801CB598[];
-extern s32 D_801CB5F8;
-extern s32 D_801CB5FC;
-extern s32 D_801CB600;
-extern s32 D_801CB604;
-extern u16 D_801CB60C;
-extern u16 D_801CB60E;
+extern s32 gSparkArg;
+extern u8 gEffectCommands[];
+extern s32 gEffectTime;
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern s32 gCommandTime; /* its frames so far */
+extern s32 gCommandFrames; /* and how many it takes */
+extern u16 gMeshTPage;
+extern u16 gMeshClut;
 extern CVECTOR gMeshColor;
-extern u16 D_801CB614;
-extern u16 D_801CB616;
-extern u32 *D_801CB618;
-extern MATRIX D_801CB62C[];
-extern s32 D_801CB66C[2];
-extern SVECTOR D_801CB674;
-extern SVECTOR D_801CB67C[4];
-extern CVECTOR D_801CB69C[4];
-extern u16 D_801CB6AC[8];
+extern u16 gMeshTPageAdd;
+extern u16 gMeshClutAdd;
+extern u32 *gMeshOt;
+extern MATRIX gHalfMatrices[];
+extern s32 gHalfHidden[2]; /* which half is not drawn */
+extern SVECTOR gSplitPlace;
+extern SVECTOR gEdgePoints[4]; /* new corners on the cut */
+extern CVECTOR gEdgeColors[4];
+extern u16 gEdgeUvs[8];
 extern SVECTOR *gCutVerts[2][5];
-extern CVECTOR *D_801CB6EC[2][5];
-extern u16 D_801CB71C[2][5];
-extern u16 D_801CB730;
-extern BattleChar *D_801CB738;
-extern u16 *D_801CB73C[];
-extern u16 *D_801CB744[];
-extern s32 D_801CB74C;
-extern s32 D_801CB750;
-extern s32 D_801CB754;
-extern s32 D_801CB758;
-extern s32 D_801CB75C;
+extern CVECTOR *gHalfColors[2][5]; /* and their colors, */
+extern u16 gHalfUvs[2][5]; /* places in the texture */
+extern u16 gEdgeUvA;
+extern BattleChar *gWho; /* the character being worked on */
+extern u16 *gPaletteBefore[];
+extern u16 *gPaletteNow[];
+extern s32 gSplitStart;
+extern s32 gSplitAt;
+extern s32 gSplitSpeed;
+extern s32 gPaletteX;
+extern s32 gPaletteY;
 void programFrame(void);
 
 void halfMatrixSet(s32 n, MATRIX *src);
@@ -190,19 +190,19 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Store a 32-byte record in slot N. */
 void halfMatrixSet(s32 n, MATRIX *src) {
-    D_801CB62C[n] = *src;
+    gHalfMatrices[n] = *src;
 }
 
 /* Hide (1) or show (0) the half n of the cut model. */
 void halfHiddenSet(s32 arg0, s32 arg1)
 {
-  *(arg0 + (D_801CB66C)) = arg1;
+  *(arg0 + (gHalfHidden)) = arg1;
   arg0 = (arg0 * 2) * 2;
 }
 
 /* The height at which the model is cut in two. */
 void splitHeightSet(s32 arg0) {
-    D_801CB580 = arg0;
+    gSplitHeight = arg0;
 }
 
 /* Per-frame update of the effect object: refresh its model and matrices, load the camera
@@ -213,9 +213,9 @@ void splitActorDraw(Actor *obj, u32 *arg1) {
     VECTOR c;
     VECTOR d;
 
-    a = D_801CB520;
+    a = gSplitNoTurn;
     memset(&b, 0, sizeof(b));
-    c = D_801CB528;
+    c = gSplitNoPlace;
     memset(&d, 0, sizeof(d));
     actorBoneMatrices(obj);
     actorWorldMatrices(obj);
@@ -225,9 +225,9 @@ void splitActorDraw(Actor *obj, u32 *arg1) {
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
     drawParts(obj, arg1);
-    D_801CB674.vx = obj->pos.vx >> 12;
-    D_801CB674.vy = obj->pos.vy >> 12;
-    D_801CB674.vz = obj->pos.vz >> 12;
+    gSplitPlace.vx = obj->pos.vx >> 12;
+    gSplitPlace.vy = obj->pos.vy >> 12;
+    gSplitPlace.vz = obj->pos.vz >> 12;
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
@@ -239,8 +239,8 @@ void drawParts(Actor *obj, u32 *arg1) {
     s32 i, j, n;
     u8 cd;
 
-    D_801CB618 = arg1;
-    D_801CB578 = 0;
+    gMeshOt = arg1;
+    gPartNumber = 0;
     m0 = gVertBuffer;
     nparts = *obj->model->meshes;
     m1 = gDepthBuffer;
@@ -249,10 +249,10 @@ void drawParts(Actor *obj, u32 *arg1) {
         gMeshColor.r = gMeshColor.r * obj->color.r / 128;
         gMeshColor.g = gMeshColor.g * obj->color.g / 128;
         gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        D_801CB60E = obj->clut;
-        D_801CB60C = obj->tpage & 0xFF9F;
+        gMeshClut = obj->clut;
+        gMeshTPage = obj->tpage & 0xFF9F;
         cd = gMeshColor.cd;
-        D_801CB60C |= (cd & 0xC) << 3;
+        gMeshTPage |= (cd & 0xC) << 3;
         if (obj->flags & 2) {
             gMeshColor.cd |= 2;
         }
@@ -306,7 +306,7 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 
     pos = 0;
     n = count;
-    D_801CB57C = 0;
+    gPolyNumber = 0;
     b = p[0].b;
     a = p[0].a;
     i2 = a >> 16;
@@ -316,10 +316,10 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
     i0 = (s16)b >> 1;
     i1 = (s16)(b >> 16) >> 1;
     while (n != 0) {
-        D_801CB616 = f0;
-        D_801CB614 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         cur = tex;
-        D_801CB57C++;
+        gPolyNumber++;
         if (i0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + (i0)) & 0xF8));
         } else {
@@ -434,8 +434,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     } else {
         SetSemiTrans(p, 0);
     }
-    *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
-    *(u32 *)&p->u1 = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
+    *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&p->u1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&p->u2 = uv2;
     if (gMeshColor.cd & 0x60) {
         p->u0 = ((s8)n0->r >> 1) + 0x40;
@@ -450,7 +450,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         }
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
-            AddPrim(&D_801CB618[otz], p);
+            AddPrim(&gMeshOt[otz], p);
             p = (Gt3 *)gPacket;
             gPacket = (u8 *)(p + 1);
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
@@ -464,12 +464,12 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
             } else {
                 SetSemiTrans(p, 0);
             }
-            *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
-            *(u32 *)&p->u1 = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
+            *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&p->u1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
             *(u16 *)&p->u2 = uv2;
         }
     }
-    AddPrim(&D_801CB618[otz], p);
+    AddPrim(&gMeshOt[otz], p);
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
@@ -499,8 +499,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
         j1 = i1;
         j2 = i2;
         j3 = i3;
-        D_801CB616 = f0;
-        D_801CB614 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         if (j0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + j0) & 0xF8));
         } else {
@@ -637,8 +637,8 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
         } else {
             SetSemiTrans(prim, 0);
         }
-    *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
-    tp = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
+    *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    tp = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
     *(u16 *)((u8 *)prim + 0x24) = uv23;
     *(u32 *)((u8 *)prim + 0x18) = tp;
@@ -657,7 +657,7 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
         }
         if (gMeshColor.cd & 0x40) {
             SetSemiTrans(prim, 1);
-            AddPrim(D_801CB618 + otz, prim);
+            AddPrim(gMeshOt + otz, prim);
             prim = (PolyGT4 *)gPacket;
             gPacket = (u8 *)(prim + 1);
             *(s32 *)((u8 *)prim + 0x8) = sxy[0];
@@ -675,14 +675,14 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
         } else {
             SetSemiTrans(prim, 0);
         }
-            *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
-            tp = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
+            *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            tp = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
             *(u16 *)((u8 *)prim + 0x30) = uv23 >> 16;
             *(u16 *)((u8 *)prim + 0x24) = uv23;
             *(u32 *)((u8 *)prim + 0x18) = tp;
         }
     }
-    AddPrim(D_801CB618 + otz, prim);
+    AddPrim(gMeshOt + otz, prim);
 }
 
 /* Clips edge p0-p1 at height y: if the edge crosses y, interpolates the point, its colour and its
@@ -726,24 +726,24 @@ s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
     return 1;
 }
 
-#define CNT_h76B4_h76F8 D_801CB584[gCutSide]
+#define CNT_h76B4_h76F8 gHalfCounts[gCutSide]
 
 #define EDGE_h76B4_h76F8(pa, pb, ca, cb, uva, uvb) \
-    D_801CB730 = uva; \
+    gEdgeUvA = uva; \
     gCutVerts[gCutSide][CNT_h76B4_h76F8] = pa; \
-    D_801CB366 = uvb; \
-    D_801CB6EC[gCutSide][CNT_h76B4_h76F8] = ca; \
-    D_801CB71C[gCutSide][CNT_h76B4_h76F8] = uva; \
+    gEdgeUvB = uvb; \
+    gHalfColors[gCutSide][CNT_h76B4_h76F8] = ca; \
+    gHalfUvs[gCutSide][CNT_h76B4_h76F8] = uva; \
     CNT_h76B4_h76F8++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[gCutCount], (s8 *)&D_801CB69C[gCutCount], &D_801CB6AC[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h76B4_h76F8] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h76B4_h76F8] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h76B4_h76F8] = D_801CB6AC[gCutCount]; \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
+        gCutVerts[gCutSide][CNT_h76B4_h76F8] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h76B4_h76F8] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h76B4_h76F8] = gEdgeUvs[gCutCount]; \
         CNT_h76B4_h76F8++; \
         gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h76B4_h76F8] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h76B4_h76F8] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h76B4_h76F8] = D_801CB6AC[gCutCount]; \
+        gCutVerts[gCutSide][CNT_h76B4_h76F8] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h76B4_h76F8] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h76B4_h76F8] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
         CNT_h76B4_h76F8++; \
     }
@@ -755,22 +755,22 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
     u16 uvs;
 
     gCutSide = 0;
-    D_801CB584[1] = 0;
-    y = D_801CB580;
-    D_801CB584[0] = 0;
+    gHalfCounts[1] = 0;
+    y = gSplitHeight;
+    gHalfCounts[0] = 0;
     gCutCount = 0;
     if (y >= v0->vy && y >= v1->vy && y >= v2->vy) {
-        SetRotMatrix(&D_801CB62C[0]);
-        SetTransMatrix(&D_801CB62C[0]);
-        if (D_801CB66C[0] == 0) {
+        SetRotMatrix(&gHalfMatrices[0]);
+        SetTransMatrix(&gHalfMatrices[0]);
+        if (gHalfHidden[0] == 0) {
             drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
         }
         return 1;
     }
     if (y < v0->vy && y < v1->vy && y < v2->vy) {
-        SetRotMatrix(&D_801CB62C[1]);
-        SetTransMatrix(&D_801CB62C[1]);
-        if (D_801CB66C[1] == 0) {
+        SetRotMatrix(&gHalfMatrices[1]);
+        SetTransMatrix(&gHalfMatrices[1]);
+        if (gHalfHidden[1] == 0) {
             drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
         }
         return 2;
@@ -783,40 +783,40 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
             side = 1;
         }
-        if (D_801CB66C[side] == 0) {
-            SetRotMatrix(&D_801CB62C[side]);
-            SetTransMatrix(&D_801CB62C[side]);
-            if (D_801CB584[i] == 3) {
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
-                uvs = D_801CB71C[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
+        if (gHalfHidden[side] == 0) {
+            SetRotMatrix(&gHalfMatrices[side]);
+            SetTransMatrix(&gHalfMatrices[side]);
+            if (gHalfCounts[i] == 3) {
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
+                uvs = gHalfUvs[i][2];
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
             } else {
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
-                uv1 = D_801CB71C[i][3] | (D_801CB71C[i][2] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
+                uv1 = gHalfUvs[i][3] | (gHalfUvs[i][2] << 16);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][3], gHalfColors[i][2], uv0, uv1);
             }
         }
     }
 }
 
-#define CNT_h8084 D_801CB584[gCutSide]
+#define CNT_h8084 gHalfCounts[gCutSide]
 
 #define EDGE_h8084(pa, pb, ca, cb, uva, uvb) \
-    D_801CB730 = uva; \
+    gEdgeUvA = uva; \
     gCutVerts[gCutSide][CNT_h8084] = pa; \
-    D_801CB366 = uvb; \
-    D_801CB6EC[gCutSide][CNT_h8084] = ca; \
-    D_801CB71C[gCutSide][CNT_h8084] = uva; \
+    gEdgeUvB = uvb; \
+    gHalfColors[gCutSide][CNT_h8084] = ca; \
+    gHalfUvs[gCutSide][CNT_h8084] = uva; \
     CNT_h8084++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[gCutCount], (s8 *)&D_801CB69C[gCutCount], &D_801CB6AC[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h8084] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h8084] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h8084] = D_801CB6AC[gCutCount]; \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
+        gCutVerts[gCutSide][CNT_h8084] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h8084] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h8084] = gEdgeUvs[gCutCount]; \
         CNT_h8084++; \
         gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h8084] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h8084] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h8084] = D_801CB6AC[gCutCount]; \
+        gCutVerts[gCutSide][CNT_h8084] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h8084] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h8084] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
         CNT_h8084++; \
     }
@@ -828,22 +828,22 @@ s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
     u16 uvs;
 
     gCutSide = 0;
-    D_801CB584[1] = 0;
-    y = D_801CB580;
-    D_801CB584[0] = 0;
+    gHalfCounts[1] = 0;
+    y = gSplitHeight;
+    gHalfCounts[0] = 0;
     gCutCount = 0;
     if (y >= v0->vy && y >= v1->vy && y >= v2->vy && y >= v3->vy) {
-        SetRotMatrix(&D_801CB62C[0]);
-        SetTransMatrix(&D_801CB62C[0]);
-        if (D_801CB66C[0] == 0) {
+        SetRotMatrix(&gHalfMatrices[0]);
+        SetTransMatrix(&gHalfMatrices[0]);
+        if (gHalfHidden[0] == 0) {
             drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
         }
         return 1;
     }
     if (y < v0->vy && y < v1->vy && y < v2->vy && y < v3->vy) {
-        SetRotMatrix(&D_801CB62C[1]);
-        SetTransMatrix(&D_801CB62C[1]);
-        if (D_801CB66C[1] == 0) {
+        SetRotMatrix(&gHalfMatrices[1]);
+        SetTransMatrix(&gHalfMatrices[1]);
+        if (gHalfHidden[1] == 0) {
             drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
         }
         return 2;
@@ -857,27 +857,27 @@ s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
             side = 1;
         }
-        if (D_801CB66C[side] == 0) {
-            SetRotMatrix(&D_801CB62C[side]);
-            SetTransMatrix(&D_801CB62C[side]);
-            switch (D_801CB584[i]) {
+        if (gHalfHidden[side] == 0) {
+            SetRotMatrix(&gHalfMatrices[side]);
+            SetTransMatrix(&gHalfMatrices[side]);
+            switch (gHalfCounts[i]) {
             case 3:
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
-                uvs = D_801CB71C[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
+                uvs = gHalfUvs[i][2];
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
                 break;
             case 4:
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
-                uv1 = D_801CB71C[i][3] | (D_801CB71C[i][2] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
+                uv1 = gHalfUvs[i][3] | (gHalfUvs[i][2] << 16);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][3], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][3], gHalfColors[i][2], uv0, uv1);
                 break;
             case 5:
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
-                uvs = D_801CB71C[i][2];
-                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
-                uv0 = D_801CB71C[i][0] | (D_801CB71C[i][2] << 16);
-                uv1 = D_801CB71C[i][4] | (D_801CB71C[i][3] << 16);
-                drawQuad(gCutVerts[i][0], gCutVerts[i][2], gCutVerts[i][4], gCutVerts[i][3], D_801CB6EC[i][0], D_801CB6EC[i][2], D_801CB6EC[i][4], D_801CB6EC[i][3], uv0, uv1);
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][1] << 16);
+                uvs = gHalfUvs[i][2];
+                drawTri(gCutVerts[i][0], gCutVerts[i][1], gCutVerts[i][2], gHalfColors[i][0], gHalfColors[i][1], gHalfColors[i][2], uv0, uvs);
+                uv0 = gHalfUvs[i][0] | (gHalfUvs[i][2] << 16);
+                uv1 = gHalfUvs[i][4] | (gHalfUvs[i][3] << 16);
+                drawQuad(gCutVerts[i][0], gCutVerts[i][2], gCutVerts[i][4], gCutVerts[i][3], gHalfColors[i][0], gHalfColors[i][2], gHalfColors[i][4], gHalfColors[i][3], uv0, uv1);
                 break;
             }
         }
@@ -893,8 +893,8 @@ void sparkParts(Actor *obj, s32 arg1) {
     s32 i, j, n;
     u8 cd;
 
-    D_801CB594 = arg1;
-    D_801CB578 = 0;
+    gSparkArg = arg1;
+    gPartNumber = 0;
     m0 = gVertBuffer;
     nparts = *obj->model->meshes;
     m1 = gDepthBuffer;
@@ -903,11 +903,11 @@ void sparkParts(Actor *obj, s32 arg1) {
         gMeshColor.r = gMeshColor.r * obj->color.r / 128;
         gMeshColor.g = gMeshColor.g * obj->color.g / 128;
         gMeshColor.b = gMeshColor.b * obj->color.b / 128;
-        D_801CB60E = obj->clut;
-        D_801CB60C = obj->tpage & 0xFF9F;
+        gMeshClut = obj->clut;
+        gMeshTPage = obj->tpage & 0xFF9F;
         cd = gMeshColor.cd;
         gMeshColor.cd = cd & 0xF2;
-        D_801CB60C |= (cd & 0xC) << 3;
+        gMeshTPage |= (cd & 0xC) << 3;
         if (obj->flags & 2) {
             gMeshColor.cd |= 2;
         }
@@ -961,7 +961,7 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
 
     pos = 0;
     n = count;
-    D_801CB57C = 0;
+    gPolyNumber = 0;
     b = p[0].b;
     a = p[0].a;
     i2 = a >> 16;
@@ -971,10 +971,10 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
     i0 = (s16)b >> 1;
     i1 = (s16)(b >> 16) >> 1;
     while (n != 0) {
-        D_801CB616 = f0;
-        D_801CB614 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         cur = tex;
-        D_801CB57C++;
+        gPolyNumber++;
         if (i0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + (i0)) & 0xF8));
         } else {
@@ -1055,8 +1055,8 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
         j1 = i1;
         j2 = i2;
         j3 = i3;
-        D_801CB616 = f0;
-        D_801CB614 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         if (j0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + j0) & 0xF8));
         } else {
@@ -1123,35 +1123,35 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
     }
 }
 
-#define CNT_h96F0_h9734 D_801CB584[gCutSide]
+#define CNT_h96F0_h9734 gHalfCounts[gCutSide]
 
 #define EDGE_h96F0_h9734(pa, pb, ca, cb, uva, uvb) \
-    D_801CB730 = uva; \
+    gEdgeUvA = uva; \
     gCutVerts[gCutSide][CNT_h96F0_h9734] = pa; \
-    D_801CB366 = uvb; \
-    D_801CB71C[gCutSide][CNT_h96F0_h9734] = uva; \
+    gEdgeUvB = uvb; \
+    gHalfUvs[gCutSide][CNT_h96F0_h9734] = uva; \
     CNT_h96F0_h9734++; \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[gCutCount], (s8 *)&D_801CB69C[gCutCount], &D_801CB6AC[gCutCount])) { \
-        gCutVerts[gCutSide][CNT_h96F0_h9734] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h96F0_h9734] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h96F0_h9734] = D_801CB6AC[gCutCount]; \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y, &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount], &gEdgeUvs[gCutCount])) { \
+        gCutVerts[gCutSide][CNT_h96F0_h9734] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h96F0_h9734] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h96F0_h9734] = gEdgeUvs[gCutCount]; \
         CNT_h96F0_h9734++; \
         gCutSide = (gCutSide + 1) & 1; \
-        gCutVerts[gCutSide][CNT_h96F0_h9734] = &D_801CB67C[gCutCount]; \
-        D_801CB6EC[gCutSide][CNT_h96F0_h9734] = &D_801CB69C[gCutCount]; \
-        D_801CB71C[gCutSide][CNT_h96F0_h9734] = D_801CB6AC[gCutCount]; \
+        gCutVerts[gCutSide][CNT_h96F0_h9734] = &gEdgePoints[gCutCount]; \
+        gHalfColors[gCutSide][CNT_h96F0_h9734] = &gEdgeColors[gCutCount]; \
+        gHalfUvs[gCutSide][CNT_h96F0_h9734] = gEdgeUvs[gCutCount]; \
         gCutCount++; \
         CNT_h96F0_h9734++; \
     }
 
-/* Triangle version of sparkQuad: split at height D_801CB580 into the polygons above and below. */
+/* Triangle version of sparkQuad: split at height gSplitHeight into the polygons above and below. */
 s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
     s32 y;
 
     gCutSide = 0;
-    D_801CB584[1] = 0;
-    y = D_801CB580;
-    D_801CB584[0] = 0;
+    gHalfCounts[1] = 0;
+    y = gSplitHeight;
+    gHalfCounts[0] = 0;
     gCutCount = 0;
     if (y >= v0->vy && y >= v1->vy && y >= v2->vy) {
         return 1;
@@ -1165,30 +1165,30 @@ s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CV
     return sparkMake();
 }
 
-#define CNT_h9E14 D_801CB584[gCutSide]
+#define CNT_h9E14 gHalfCounts[gCutSide]
 
 #define EDGE_h9E14(pa, pb, ca, cb, uva, uvb)                                                        \
-    D_801CB730 = uva;                                                                    \
+    gEdgeUvA = uva;                                                                    \
     gCutVerts[gCutSide][CNT_h9E14] = pa;                                                 \
-    D_801CB226 = uvb;                                                                    \
-    D_801CB71C[gCutSide][CNT_h9E14] = uva;                                                \
+    gEdgeUvB = uvb;                                                                    \
+    gHalfUvs[gCutSide][CNT_h9E14] = uva;                                                \
     CNT_h9E14++;                                                                                  \
-    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB226, y,                 \
-                         &D_801CB67C[gCutCount], (s8 *)&D_801CB69C[gCutCount],         \
-                         &D_801CB6AC[gCutCount])) {                                     \
-        gCutVerts[gCutSide][CNT_h9E14] = &D_801CB67C[gCutCount];                  \
-        D_801CB6EC[gCutSide][CNT_h9E14] = &D_801CB69C[gCutCount];                  \
-        D_801CB71C[gCutSide][CNT_h9E14] = D_801CB6AC[gCutCount];                   \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, gEdgeUvA, gEdgeUvB, y,                 \
+                         &gEdgePoints[gCutCount], (s8 *)&gEdgeColors[gCutCount],         \
+                         &gEdgeUvs[gCutCount])) {                                     \
+        gCutVerts[gCutSide][CNT_h9E14] = &gEdgePoints[gCutCount];                  \
+        gHalfColors[gCutSide][CNT_h9E14] = &gEdgeColors[gCutCount];                  \
+        gHalfUvs[gCutSide][CNT_h9E14] = gEdgeUvs[gCutCount];                   \
         CNT_h9E14++;                                                                              \
         gCutSide = (gCutSide + 1) & 1;                                               \
-        gCutVerts[gCutSide][CNT_h9E14] = &D_801CB67C[gCutCount];                  \
-        D_801CB6EC[gCutSide][CNT_h9E14] = &D_801CB69C[gCutCount];                  \
-        D_801CB71C[gCutSide][CNT_h9E14] = D_801CB6AC[gCutCount];                   \
+        gCutVerts[gCutSide][CNT_h9E14] = &gEdgePoints[gCutCount];                  \
+        gHalfColors[gCutSide][CNT_h9E14] = &gEdgeColors[gCutCount];                  \
+        gHalfUvs[gCutSide][CNT_h9E14] = gEdgeUvs[gCutCount];                   \
         gCutCount++;                                                                       \
         CNT_h9E14++;                                                                              \
     }
 
-/* Splits quad v0 v1 v3 v2 at height D_801CB580 into the polygons above and below it (two vertex
+/* Splits quad v0 v1 v3 v2 at height gSplitHeight into the polygons above and below it (two vertex
    lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line,
    2 if wholly below. */
 s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1,
@@ -1196,9 +1196,9 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
     s32 y;
 
     gCutSide = 0;
-    D_801CB584[1] = 0;
-    y = D_801CB580;
-    D_801CB584[0] = 0;
+    gHalfCounts[1] = 0;
+    y = gSplitHeight;
+    gHalfCounts[0] = 0;
     gCutCount = 0;
     if (y >= v0->vy && y >= v1->vy && y >= v2->vy && y >= v3->vy) {
         return 1;
@@ -1258,7 +1258,7 @@ void sparkTask(Spark *sp) {
     s32 col;
     PolyFT3 *prim;
 
-    if (D_801CB594 != 0) {
+    if (gSparkArg != 0) {
         if (--sp->t < 0) {
             taskFree(sp);
         }
@@ -1319,16 +1319,16 @@ s32 sparkMake(void) {
         s = taskAlloc(0x30, sparkTask);
         if (s != NULL) {
             s->timer = 0;
-            s->pos = D_801CB67C[0];
-            s->pos2 = D_801CB67C[1];
-            s->uv.a = (*(Pair_o6 *)D_801CB6AC).a;
-            s->uv.b = (*(Pair_o6 *)D_801CB6AC).b;
-            s->attr = (D_801CB60C & 0xFF9F) | 0x20;
-            s->clut = D_801CB60E;
+            s->pos = gEdgePoints[0];
+            s->pos2 = gEdgePoints[1];
+            s->uv.a = (*(Pair_o6 *)gEdgeUvs).a;
+            s->uv.b = (*(Pair_o6 *)gEdgeUvs).b;
+            s->attr = (gMeshTPage & 0xFF9F) | 0x20;
+            s->clut = gMeshClut;
             s->dx = (rand() % 3 - 1) * 3;
             s->dy = -1;
             s->dz = (rand() % 3 - 1) * 3;
-            if (D_801CB594 != 0) {
+            if (gSparkArg != 0) {
                 s->timer = 10;
                 s->delay = 0;
             } else {
@@ -1349,26 +1349,26 @@ void commandDeth(EffectMsg *arg0) {
     s32 t;
 
     t = arg0->h[2];
-    D_801CB5FC = EFC_DETH;
-    D_801CB600 = 0;
-    D_801CB604 = t;
+    gCommandNow = EFC_DETH;
+    gCommandTime = 0;
+    gCommandFrames = t;
     h = lookupCaster(0);
     obj = h->actor;
-    D_801CB738 = h;
+    gWho = h;
     obj->loop = 0;
     actorStartMotion(obj, 0x80, 0x1E);
     actorClearFlags(obj, ACTOR_HIDDEN);
     clut = obj->clut;
     rect.w = 0x100;
-    D_801CB758 = (clut & 0x3F) << 4;
-    D_801CB75C = clut >> 6;
-    rect.x = D_801CB758;
-    rect.y = D_801CB75C;
+    gPaletteX = (clut & 0x3F) << 4;
+    gPaletteY = clut >> 6;
+    rect.x = gPaletteX;
+    rect.y = gPaletteY;
     rect.h = 1;
     for (i = 0; i < 2; i++) {
-        D_801CB73C[i] = memAlloc(0x200, 0, 6);
-        D_801CB744[i] = memAlloc(0x200, 0, 6);
-        StoreImage(&rect, D_801CB73C[i]);
+        gPaletteBefore[i] = memAlloc(0x200, 0, 6);
+        gPaletteNow[i] = memAlloc(0x200, 0, 6);
+        StoreImage(&rect, gPaletteBefore[i]);
         DrawSync(0);
         rect.y++;
     }
@@ -1380,32 +1380,32 @@ void commandFree() {
 
     rect.w = 0x100;
     rect.h = 1;
-    rect.x = *(u16 *)&D_801CB758;
-    rect.y = *(u16 *)&D_801CB75C;
-    LoadImage(&rect, D_801CB73C[0]);
+    rect.x = *(u16 *)&gPaletteX;
+    rect.y = *(u16 *)&gPaletteY;
+    LoadImage(&rect, gPaletteBefore[0]);
     DrawSync(0);
     rect.y++;
-    LoadImage(&rect, D_801CB73C[1]);
+    LoadImage(&rect, gPaletteBefore[1]);
     DrawSync(0);
-    memFree(D_801CB73C[0]);
-    memFree(D_801CB73C[1]);
-    memFree(D_801CB744[0]);
-    memFree(D_801CB744[1]);
+    memFree(gPaletteBefore[0]);
+    memFree(gPaletteBefore[1]);
+    memFree(gPaletteNow[0]);
+    memFree(gPaletteNow[1]);
 }
 
 void commandErase(EffectMsg *arg0)
 {
   s32 temp_a1;
   temp_a1 = arg0->h[2];
-  D_801CB5FC = EFC_ERASE;
-  D_801CB600 = 0;
-  D_801CB74C = -0x5DC;
-  D_801CB604 = (s32) temp_a1;
-  D_801CB754 = 0x5DC / ((s32) (temp_a1 - 0xF));
+  gCommandNow = EFC_ERASE;
+  gCommandTime = 0;
+  gSplitStart = -0x5DC;
+  gCommandFrames = (s32) temp_a1;
+  gSplitSpeed = 0x5DC / ((s32) (temp_a1 - 0xF));
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801CB598);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -1418,45 +1418,45 @@ void programFrame(void) {
     s32 dt;
     s32 t, n;
 
-    D_801CB5F8 += gFrames;
-    D_801CB738 = lookupCaster(0);
-    m = D_801CB738->actor;
-    switch (D_801CB5FC) {
+    gEffectTime += gFrames;
+    gWho = lookupCaster(0);
+    m = gWho->actor;
+    switch (gCommandNow) {
     case EFC_DETH:
-        D_801CB600 += gFrames;
-        if (D_801CB604 < D_801CB600) {
-            D_801CB5FC = 0;
+        gCommandTime += gFrames;
+        if (gCommandFrames < gCommandTime) {
+            gCommandNow = 0;
             break;
         }
-        t = (D_801CB600 << 12) / D_801CB604;
+        t = (gCommandTime << 12) / gCommandFrames;
         n = 0x1000 - t;
         rc.w = 0x100;
-        rc.x = D_801CB758;
-        rc.y = D_801CB75C;
+        rc.x = gPaletteX;
+        rc.y = gPaletteY;
         rc.h = 1;
         for (j = 0; j < 2; j++) {
             for (k = 0; k < 0x100; k++) {
-                u8 r = (D_801CB73C[j][k] >> 10) & 0x1F;
-                u8 g = (D_801CB73C[j][k] >> 5) & 0x1F;
-                u8 b = D_801CB73C[j][k] & 0x1F;
+                u8 r = (gPaletteBefore[j][k] >> 10) & 0x1F;
+                u8 g = (gPaletteBefore[j][k] >> 5) & 0x1F;
+                u8 b = gPaletteBefore[j][k] & 0x1F;
                 u16 s = (s32)(r + g + b) / 3;
 
                 { u8 r2 = (s * t + r * n) >> 12; u8 g2 = (s * t + g * n) >> 12; u8 b2 = (s * t + b * n) >> 12;
-                D_801CB744[j][k] = (r2 << 10) | (g2 << 5) | b2; }
+                gPaletteNow[j][k] = (r2 << 10) | (g2 << 5) | b2; }
 
             }
-            LoadImage(&rc, D_801CB744[j]);
+            LoadImage(&rc, gPaletteNow[j]);
             DrawSync(0);
             rc.y++;
         }
         break;
     case EFC_ERASE:
-        D_801CB600 += gFrames;
-        if (D_801CB604 < D_801CB600) {
-            D_801CB5FC = 0;
+        gCommandTime += gFrames;
+        if (gCommandFrames < gCommandTime) {
+            gCommandNow = 0;
             break;
         }
-        D_801CB750 = D_801CB74C + D_801CB754 * D_801CB600;
+        gSplitAt = gSplitStart + gSplitSpeed * gCommandTime;
         halfMatrixSet(0, gCameraMatrix);
         halfMatrixSet(1, gCameraMatrix);
         halfHiddenSet(0, 1);
@@ -1467,12 +1467,12 @@ void programFrame(void) {
         actorSetMotionSpeed(m, dt << 6);
         actorUpdateMotion(m);
         gParentMatrix = 0;
-        splitHeightSet(D_801CB750);
+        splitHeightSet(gSplitAt);
         splitActorDraw(m, gOt);
         actorSetFlags(m, ACTOR_HIDDEN);
         v.vx = (m->pos.vx >> 12) + 0x190;
         v.vz = m->pos.vz >> 12;
-        v.vy = D_801CB750;
+        v.vy = gSplitAt;
         p = resourceFind(0xA, 0x616B6968);
         if (p) genSetPos(p, &v);
         p = resourceFind(0xA, 0x616E6F6B);
@@ -1491,8 +1491,8 @@ void programEnd(void) {
 
     temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
-    D_801CB738 = temp_v0;
+    gWho = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    toolsRemoveCommands(D_801CB598);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6A0C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_UP = 0x180,     /* s velocity, s dummy */
@@ -8,17 +8,17 @@ enum {
     EFC_SEQ = 0x182,
 };
 
-extern u8 D_801C6A0C[];
-extern s32 D_801C6A6C;
-extern s32 D_801C6A70;
-extern s32 D_801C6A74;
-extern s32 D_801C6A78;
-extern s32 D_801C6A7C;
-extern s32 D_801C6A80;
-extern s32 D_801C6A84;
-extern s32 D_801C6A88;
-extern BattleChar *D_801C6A94;
-extern s32 D_801C6AA0;
+extern u8 gEffectCommands[];
+extern s32 gCommandTime; /* its frames so far */
+extern s32 gWaveAngle;
+extern s32 gFadeTime;
+extern s32 gWaveWidth;
+extern s32 gWaveWidthSpeed;
+extern s32 gWaveShift;
+extern s32 gCommandFrames; /* and how many it takes */
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern BattleChar *gWho; /* the character being worked on */
+extern s32 gRiseSpeed;
 void programFrame(void);
 
 void commandUp(EffectMsg *arg0);
@@ -63,29 +63,29 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 void commandUp(EffectMsg *arg0) {
-    D_801C6A88 = EFC_UP;
-    D_801C6AA0 = (s32) arg0->h[4];
-    D_801C6A84 = (s32) arg0->h[2];
+    gCommandNow = EFC_UP;
+    gRiseSpeed = (s32) arg0->h[4];
+    gCommandFrames = (s32) arg0->h[2];
 }
 
 void commandDead(EffectMsg *arg0) {
-    D_801C6A88 = EFC_DEAD;
-    D_801C6A80 = (s32) arg0->h[7];
-    D_801C6A78 = (s32) arg0->h[6];
-    D_801C6A7C = (s32) arg0->h[8];
-    D_801C6A84 = (s32) arg0->h[2];
+    gCommandNow = EFC_DEAD;
+    gWaveShift = (s32) arg0->h[7];
+    gWaveWidth = (s32) arg0->h[6];
+    gWaveWidthSpeed = (s32) arg0->h[8];
+    gCommandFrames = (s32) arg0->h[2];
 }
 
 void commandSeq(EffectMsg *arg0) {
-    D_801C6A88 = EFC_SEQ;
-    D_801C6A84 = (s32) arg0->h[2];
+    gCommandNow = EFC_SEQ;
+    gCommandFrames = (s32) arg0->h[2];
 }
 
 void programStart(void) {
-    D_801C6A6C = 0;
-    D_801C6A70 = 0;
-    D_801C6A74 = 0;
-    toolsAddCommands(D_801C6A0C);
+    gCommandTime = 0;
+    gWaveAngle = 0;
+    gFadeTime = 0;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -99,14 +99,14 @@ void programFrame(void) {
 
     q = lookupTarget(0);
     m = q->actor;
-    D_801C6A94 = q;
+    gWho = q;
     actorClearFlags(m, ACTOR_HIDDEN);
-    switch (D_801C6A88) {
+    switch (gCommandNow) {
     case EFC_UP:
         t = m->pos;
-        if (D_801C6A6C < D_801C6A84) D_801C6A6C += gFrames;
+        if (gCommandTime < gCommandFrames) gCommandTime += gFrames;
         m->h2A = 0;
-        m->pos.vy += (D_801C6AA0 * D_801C6A6C) << 7;
+        m->pos.vy += (gRiseSpeed * gCommandTime) << 7;
         actorUpdateMotion(m);
         actorBoneMatrices(m);
         actorWorldMatrices(m);
@@ -122,24 +122,24 @@ void programFrame(void) {
     case EFC_DEAD:
         t = m->pos;
         c = m->color;
-        n = D_801C6A74 + (dt = gFrames);
-        if (n >= D_801C6A84) {
+        n = gFadeTime + (dt = gFrames);
+        if (n >= gCommandFrames) {
             m->h2A = 0x40;
             actorSetMotionSpeed(m, dt << 6);
-            D_801C6A88 = 0;
+            gCommandNow = 0;
             k.r = 0;
             k.g = 0;
             k.b = 0;
         } else {
-            r = D_801C6A84 - n;
-            k.r = ((c.r * r) << 7) / D_801C6A84 >> 7;
-            k.g = ((c.g * r) << 7) / D_801C6A84 >> 7;
-            k.b = ((c.b * r) << 7) / D_801C6A84 >> 7;
-            D_801C6A74 = n;
-            D_801C6A70 += dt << 7;
-            D_801C6A78 += D_801C6A7C * dt;
+            r = gCommandFrames - n;
+            k.r = ((c.r * r) << 7) / gCommandFrames >> 7;
+            k.g = ((c.g * r) << 7) / gCommandFrames >> 7;
+            k.b = ((c.b * r) << 7) / gCommandFrames >> 7;
+            gFadeTime = n;
+            gWaveAngle += dt << 7;
+            gWaveWidth += gWaveWidthSpeed * dt;
             m->h2A = 0;
-            m->pos.vy = m->pos.vy + ((D_801C6AA0 * D_801C6A6C) << 7) - n * 0x5000;
+            m->pos.vy = m->pos.vy + ((gRiseSpeed * gCommandTime) << 7) - n * 0x5000;
             actorUpdateMotion(m);
             actorBoneMatrices(m);
             actorWorldMatrices(m);
@@ -164,18 +164,18 @@ void programEnd(void) {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     s32 t;
-    D_801C6A94 = p;
+    gWho = p;
     t = gFrames;
     q->h2A = 0x40;
     actorSetMotionSpeed(q, (s16)(t * 64));
-    toolsRemoveCommands(D_801C6A0C);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Moves a vertex while the model is skinned. */
 void skinMoveVertex(SVECTOR *a0, SVECTOR *a1) {
-    s32 s = D_801C6A80;
-    s32 *q = &D_801C6A70;
-    s32 *r = &D_801C6A78;
+    s32 s = gWaveShift;
+    s32 *q = &gWaveAngle;
+    s32 *r = &gWaveWidth;
     a1->vx = a0->vx + ((rsin(*q + (a0->vy << s)) * *r) >> 12);
     a1->vy = a0->vy;
     a1->vz = a0->vz;

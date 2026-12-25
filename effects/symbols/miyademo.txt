@@ -1,0 +1,23 @@
+// variables of this effect only
+gNameBgPrdOpen = 0x801C6978;
+gNoDefaults = 0x801C6984;
+gLabelsBgPrdRead = 0x801C6988;
+gTypesBgPrdRead = 0x801C6994;
+gNameBgPrdRead = 0x801C6998;
+gSmallGround = 0x801C69A4;
+gGroundLoads = 0x801C69AC;
+gGroundsShown = 0x801C69B0;
+gGroundNumbers = 0x801C69B4;
+gEffectCommands = 0x801C69C8;
+gGroundBlock = 0x801C6A10;
+gCameraScripts = 0x801C6A20;
+gBigPacketBuffer = 0x801C6A40;
+gPacketBuffersBefore = 0x801C6A48;
+gPacketBefore = 0x801C6A50;
+gPacketEndBefore = 0x801C6A54;
+gPacketStartBefore = 0x801C6A58;
+gPacketSizeBefore = 0x801C6A5C;
+gPacketsKept = 0x801C6A60;
+gTimeShifterBefore = 0x801C6A68;
+gPacketNumberBefore = 0x801C6A6C;
+gGroundNext = 0x801C6A70;

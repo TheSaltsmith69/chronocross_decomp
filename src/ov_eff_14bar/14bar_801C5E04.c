@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6304, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_WAVE_ON = 0x180,    /* s X, s Y, s Z, s TIME */
@@ -14,14 +14,14 @@ typedef struct {
     u16 h14;
 } Gs;
 
-extern s32 D_801C6300;
-extern u8 D_801C6304[];
-extern s32 D_801C634C;
-extern s32 D_801C6354;
-extern s32 D_801C6358;
-extern s32 D_801C635C;
-extern s32 D_801C6360;
-extern s32 D_801C6394;
+extern s32 gWaveTime;
+extern u8 gEffectCommands[];
+extern s32 gUnused634C;
+extern s32 gUnusedWaveX; /* X, Y, Z, TIME of the command; nothing reads them */
+extern s32 gUnusedWaveY;
+extern s32 gUnusedWaveZ;
+extern s32 gUnusedWaveFrames;
+extern s32 gWaveOn;
 
 void modelDrawSwaying(Gs *g, u32 *b);
 void particleDrawSwaying(Particle *arg0);
@@ -70,8 +70,8 @@ void modelDrawSwaying(Gs *g, u32 *b) {
 
     while (n != 0) {
         d->vx = s->vx;
-        d->vy = s->vy + (rcos(s->vz + (D_801C6300 << 4)) * 100 >> 12);
-        d->vz = s->vz + (rcos(s->vy + (D_801C6300 << 6)) * 200 >> 12);
+        d->vy = s->vy + (rcos(s->vz + (gWaveTime << 4)) * 100 >> 12);
+        d->vz = s->vz + (rcos(s->vy + (gWaveTime << 6)) * 200 >> 12);
         s++;
         d++;
         n--;
@@ -107,9 +107,9 @@ void particleDrawSwaying(Particle *arg0) {
 }
 
 void programStart(void) {
-    D_801C634C = 0;
-    D_801C6394 = 0;
-    toolsAddCommands(D_801C6304);
+    gUnused634C = 0;
+    gWaveOn = 0;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -117,11 +117,11 @@ void commandWaveOn(EffectMsg *a0) {
     s32 pad[4];
     Resource *i;
     Particle *p;
-    D_801C6394 = 1;
-    D_801C6354 = a0->h[4];
-    D_801C6358 = a0->h[5];
-    D_801C635C = a0->h[6];
-    D_801C6360 = a0->h[7];
+    gWaveOn = 1;
+    gUnusedWaveX = a0->h[4];
+    gUnusedWaveY = a0->h[5];
+    gUnusedWaveZ = a0->h[6];
+    gUnusedWaveFrames = a0->h[7];
     i = 0;
     while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
         p = 0;
@@ -136,7 +136,7 @@ void commandWaveOn(EffectMsg *a0) {
 void commandWaveOff() {
     Resource *i = 0;
     Particle *p;
-    D_801C6394 = 0;
+    gWaveOn = 0;
     while ((i = resourceFindNext(i, 0xA, 0x7261656E)) != 0) {
         p = genNextParticle(0, i);
         if (p != 0 && (p->res->flags & 0x3F) == 0xE) {
@@ -145,8 +145,8 @@ void commandWaveOff() {
     }
 }
 
-void programFrame(void) { D_801C6300 += gFrames; }
+void programFrame(void) { gWaveTime += gFrames; }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6304);
+    toolsRemoveCommands(gEffectCommands);
 }

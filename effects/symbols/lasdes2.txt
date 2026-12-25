@@ -1,0 +1,18 @@
+// variables of this effect only
+gDbgCameraFormat = 0x801CA4E4;
+gSecondCamera = 0x801CA668;
+gMainCameraFade = 0x801CA66C;
+gSecondCameraFade = 0x801CA670;
+gPictureRects = 0x801CA674;
+gDissolveGen = 0x801CA6AC;
+gDissolveGen2 = 0x801CA6B0;
+gEffectCommands = 0x801CA6B4;
+gMixBuffer = 0x801CA84C;
+gOtBefore = 0x801CA850;
+gOtFrontBefore = 0x801CA854;
+gCoverColor = 0x801CA8DC;
+gCoverBlend = 0x801CA8E0;
+gMixBuffers = 0x801CA8E4;
+gTimeShifterBefore = 0x801CA8E8;
+gPaletteBefore = 0x801CA8EC;
+gPaletteNow = 0x801CAAEC;

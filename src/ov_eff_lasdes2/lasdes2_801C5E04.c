@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801CA6B4, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_CRASH = 0x100,           /* s lenge, s col_lenge, s takasa, c hahen, c random, s zengo, s sayuu */
@@ -219,23 +219,23 @@ extern u32 *gOtFront;
 extern s32 gDepthShift;
 extern s32 gMostVerts;
 void fighterDraw(Actor *a, u32 *ot);
-extern u8 D_801CA4E4[];
-extern Sc *D_801CA668;
-extern u8 D_801CA66C;
-extern s32 D_801CA670;
-extern RECT D_801CA674[];
-extern Ac *D_801CA6AC;
-extern Ac *D_801CA6B0;
-extern u8 D_801CA6B4[];
-extern Db *D_801CA84C;
-extern u32 *D_801CA850;
-extern u32 *D_801CA854;
-extern CVECTOR D_801CA8DC;
-extern u8 D_801CA8E0;
-extern Db *D_801CA8E4;
-extern u8 D_801CA8E8;
-extern u8 D_801CA8EC[];
-extern u16 D_801CAAEC[];
+extern u8 gDbgCameraFormat[];
+extern Sc *gSecondCamera;
+extern u8 gMainCameraFade;
+extern s32 gSecondCameraFade;
+extern RECT gPictureRects[];
+extern Ac *gDissolveGen; /* particles for where the character dissolves */
+extern Ac *gDissolveGen2;
+extern u8 gEffectCommands[];
+extern Db *gMixBuffer;
+extern u32 *gOtBefore;
+extern u32 *gOtFrontBefore;
+extern CVECTOR gCoverColor;
+extern u8 gCoverBlend;
+extern Db *gMixBuffers;
+extern u8 gTimeShifterBefore;
+extern u8 gPaletteBefore[];
+extern u16 gPaletteNow[];
 void DrawOTag(u32 *);
 void ScaleMatrix(MATRIX *, VECTOR *);
 void SetPolyFT3(void *);
@@ -299,7 +299,7 @@ s32 programMain(s32 mode, Arg *a) {
         commandOverFlashMask(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
         break;
     case EFC_EYE_CON: {
-            RECT r = D_801CA674[a->u.h8];
+            RECT r = gPictureRects[a->u.h8];
             DR_MOVE *p = (DR_MOVE *)gPacket;
             gPacket = (u8 *)p + 0x18;
             SetDrawMove(p, &r, 0x3C4, 0x32);
@@ -321,7 +321,7 @@ s32 programMain(s32 mode, Arg *a) {
             r.y = 0xEF;
             r.w = 0x100;
             r.h = 1;
-            LoadImage(&r, D_801CA8EC);
+            LoadImage(&r, gPaletteBefore);
             break;
         }
     case EFC_SHOW_ENVELOP:
@@ -360,32 +360,32 @@ s32 programMain(s32 mode, Arg *a) {
                     t = taskAllocMust(8, secondCameraFadeInTask);
                     t->h0 = 0;
                     t->h2 = a->h4;
-                    D_801CA670 = 0;
+                    gSecondCameraFade = 0;
                     t->u.w4 = m;
-                    *(s32 *)&D_801CA66C = 0;
+                    *(s32 *)&gMainCameraFade = 0;
                 }
             }
             break;
         }
     case EFC_MUSIC_LOAD:
-        if (D_801CA8E4 != 0) {
-            memFree(D_801CA8E4);
-            D_801CA8E4 = 0;
+        if (gMixBuffers != 0) {
+            memFree(gMixBuffers);
+            gMixBuffers = 0;
         }
         songChangeInPieces(0x3B);
         taskAllocMust(0x20, songChangeTask);
         break;
     case EFC_MUSIC_STOP:
-        if (D_801CA8E4 != 0) {
-            memFree(D_801CA8E4);
-            D_801CA8E4 = 0;
+        if (gMixBuffers != 0) {
+            memFree(gMixBuffers);
+            gMixBuffers = 0;
         }
         songChangeInPieces(a->u.h8);
         while (songChangeInPiecesStep() == 0);
     case EFC_MUSIC_START:
         effectLasdes2End();
-        if (D_801CA8E4 == 0) {
-            D_801CA8E4 = memAlloc(0x8120, 1, 1);
+        if (gMixBuffers == 0) {
+            gMixBuffers = memAlloc(0x8120, 1, 1);
         }
         break;
     case EFC_TARGET_CRASH: {
@@ -451,7 +451,7 @@ void coverColorTask(Tk *t) {
             c = t->b;
             taskFree(t);
         }
-        D_801CA8DC = c;
+        gCoverColor = c;
     }
 }
 
@@ -474,15 +474,15 @@ again:
             goto again;
         }
     }
-    if (D_801CA8DC.r == arg0 && D_801CA8DC.g == arg1 && D_801CA8DC.b == arg2 &&
-        (D_801CA8E0 == arg3 || arg3 == -1)) {
+    if (gCoverColor.r == arg0 && gCoverColor.g == arg1 && gCoverColor.b == arg2 &&
+        (gCoverBlend == arg3 || arg3 == -1)) {
         return;
     }
     p = (Tk *)coverColorFade(arg0, arg1, arg2, arg3, arg4);
     p->w0 |= 1;
-    *(CVECTOR *)((u8 *)p + 8) = D_801CA8DC;
+    *(CVECTOR *)((u8 *)p + 8) = gCoverColor;
     if (arg3 != -1) {
-        D_801CA8E0 = arg3;
+        gCoverBlend = arg3;
     }
     coverColorTask(p);
 }
@@ -512,8 +512,8 @@ void paletteFadeTask(s16 *obj) {
     } else {
         level = 0x100 - (t << 8) / obj[1];
     }
-    src = (u16 *)D_801CA8EC;
-    dst = D_801CAAEC;
+    src = (u16 *)gPaletteBefore;
+    dst = gPaletteNow;
     gte_lddp_t(level << 4);
     i = 0;
     do {
@@ -531,18 +531,18 @@ void paletteFadeTask(s16 *obj) {
     rect.y = 0xEF;
     rect.w = 0x100;
     rect.h = 1;
-    LoadImage(&rect, D_801CAAEC);
+    LoadImage(&rect, gPaletteNow);
 }
 
 /* Mix in the picture of a second camera script. */
 void secondCameraFadeInTask(S6818 *a0) {
-    D_801CA668 = a0->x4;
+    gSecondCamera = a0->x4;
     a0->t += gFrames;
     if (a0->t > a0->max) {
-        D_801CA670 = 0x80;
+        gSecondCameraFade = 0x80;
         taskFree(a0);
     } else {
-        D_801CA670 = (a0->t << 7) / a0->max;
+        gSecondCameraFade = (a0->t << 7) / a0->max;
     }
 }
 
@@ -550,11 +550,11 @@ void secondCameraFadeInTask(S6818 *a0) {
 void secondCameraFadeOutTask(S6898 *a0) {
     a0->h0 += gFrames;
     if (a0->h0 > (s16)a0->h2) {
-        D_801CA670 = 0;
+        gSecondCameraFade = 0;
         taskFree(a0);
-        cameraScriptEndByName(D_801CA668->w18);
+        cameraScriptEndByName(gSecondCamera->w18);
     } else {
-        D_801CA670 = 0x80 - (a0->h0 << 7) / (s16)a0->h2;
+        gSecondCameraFade = 0x80 - (a0->h0 << 7) / (s16)a0->h2;
     }
 }
 
@@ -562,13 +562,13 @@ void secondCameraFadeOutTask(S6898 *a0) {
 void mainCameraFadeOutTask(S6898 *a0) {
     a0->h0 += gFrames;
     if (a0->h0 > (s16)a0->h2) {
-        *(s32 *)&D_801CA66C = 0xFF;
+        *(s32 *)&gMainCameraFade = 0xFF;
         taskFree(a0);
-        if (D_801CA668 != 0 && gCameraTasks != D_801CA668) {
+        if (gSecondCamera != 0 && gCameraTasks != gSecondCamera) {
             cameraScriptEndByName(gCameraTasks->w18);
         }
     } else {
-        *(s32 *)&D_801CA66C = (a0->h0 * 255) / (s16)a0->h2;
+        *(s32 *)&gMainCameraFade = (a0->h0 * 255) / (s16)a0->h2;
     }
 }
 
@@ -588,11 +588,11 @@ void dissolveTask(Tk2 *t) {
         actorWorldMatrices(k);
         dissolveDraw(k, n + t->h6, t->h6, t->h8, t->hA, t->h10, t->h12, t->h14);
     }
-    if (D_801CA6AC != 0) {
-        D_801CA6AC->h8 += gFrames;
+    if (gDissolveGen != 0) {
+        gDissolveGen->h8 += gFrames;
     }
-    if (D_801CA6B0 != 0) {
-        D_801CA6B0->h8 += gFrames;
+    if (gDissolveGen2 != 0) {
+        gDissolveGen2->h8 += gFrames;
     }
 }
 
@@ -606,24 +606,24 @@ void programStart(void) {
     while ((ac = lookupChar(i++)) != 0) {
         ac->actor->flags |= 1;
     }
-    toolsAddCommands(D_801CA6B4);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     e = resourceFind(0xA, 0x3065696B);
     if (e != 0) {
-        D_801CA6AC = resourceData(e);
+        gDissolveGen = resourceData(e);
     }
     e = resourceFind(0xA, 0x3165696B);
     if (e != 0) {
-        D_801CA6B0 = resourceData(e);
+        gDissolveGen2 = resourceData(e);
     }
     lookupTarget(0)->actor->h146 = 8;
     r.x = 0;
     r.y = 0xEF;
     r.w = 0x100;
     r.h = 1;
-    StoreImage(&r, D_801CA8EC);
-    D_801CA8E4 = memAlloc(0x8120, 1, 1);
-    D_801CA8E8 = gTimeShifterNow;
+    StoreImage(&r, gPaletteBefore);
+    gMixBuffers = memAlloc(0x8120, 1, 1);
+    gTimeShifterBefore = gTimeShifterNow;
     gPauseAllowed = 0;
     gTimeShifterNow = 0;
 }
@@ -895,7 +895,7 @@ void secondCameraUpdate(Sc *s) {
     if (gDevKeysShown != 0 && gDevMachine != 0) {
         memClear(tmp, 8);
         tmp[0] = s->w18;
-        dbgPrintf(D_801CA4E4, tmp);
+        dbgPrintf(gDbgCameraFormat, tmp);
     }
     if (gAttackLoaded == 0) {
         if (s->w8 != 0) {
@@ -950,7 +950,7 @@ void pictureKeep(void) {
     AddPrim(gOtFront + 3, t);
 }
 
-/* Draw the picture that was kept over this one, D_801CA670 bright. */
+/* Draw the picture that was kept over this one, gSecondCameraFade bright. */
 void pictureMix(void) {
     RECT r;
     s32 pad[10];
@@ -977,9 +977,9 @@ void pictureMix(void) {
             y = j * m;
             SetPolyFT4(p);
             SetShadeTex(p, 0);
-p->r0 = *(u8 *)&D_801CA670;
-p->g0 = *(u8 *)&D_801CA670;
-p->b0 = *(u8 *)&D_801CA670;
+p->r0 = *(u8 *)&gSecondCameraFade;
+p->g0 = *(u8 *)&gSecondCameraFade;
+p->b0 = *(u8 *)&gSecondCameraFade;
 p->code |= 2;
             p->u0 = (r.x + x) & 0x3F;
             p->v0 = r.y + y;
@@ -1005,11 +1005,11 @@ p->code |= 2;
 
 #define BEGIN_FRAME \
     gFrames = 0; \
-    D_801CA850 = gOt; \
-    D_801CA854 = gOtFront; \
-    D_801CA84C = &D_801CA8E4[gTestBuffer]; \
-    gOtFront = gOt = D_801CA84C->ot; \
-    dbgSetOt(&D_801CA84C->ot[2]); \
+    gOtBefore = gOt; \
+    gOtFrontBefore = gOtFront; \
+    gMixBuffer = &gMixBuffers[gTestBuffer]; \
+    gOtFront = gOt = gMixBuffer->ot; \
+    dbgSetOt(&gMixBuffer->ot[2]); \
     ClearOTagR(gOt, 0x1000)
 
 #define RUN_FRAME \
@@ -1029,7 +1029,7 @@ p->code |= 2;
     gPacket = (u8 *)(t + 1); \
     SetTile(t); \
     SetSemiTrans(t, 1); \
-    t->r = t->g = t->b = D_801CA66C; \
+    t->r = t->g = t->b = gMainCameraFade; \
     t->x = 0; \
     t->y = 0; \
     t->w = 0x140; \
@@ -1038,19 +1038,19 @@ p->code |= 2;
     packetAddCopy(gOt + 2, gPictureTPage); \
     pictureMix(); \
     ot = gOt; \
-    if (*(u32 *)&D_801CA8DC & 0xFFFFFF) { \
-        screenCover((u32 *)&D_801CA8DC, D_801CA8E0, ot); \
+    if (*(u32 *)&gCoverColor & 0xFFFFFF) { \
+        screenCover((u32 *)&gCoverColor, gCoverBlend, ot); \
     } \
     DrawOTag(gOt + 0xFFF)
 
 #define END_FRAME \
     gFrames = save; \
-    gOt = D_801CA850; \
-    gOtFront = D_801CA854
+    gOt = gOtBefore; \
+    gOtFront = gOtFrontBefore
 
 void programFrame(void) {
     s32 save = gFrames;
-    Sc *a = D_801CA668;
+    Sc *a = gSecondCamera;
     Sc *p, *x;
     u32 *ot;
     Ev *e, *nx;
@@ -1067,7 +1067,7 @@ void programFrame(void) {
                 p = p->next;
             }
         }
-        D_801CA668 = 0;
+        gSecondCamera = 0;
         BEGIN_FRAME;
         RUN_FRAME;
         END_FRAME;
@@ -1080,7 +1080,7 @@ found:
         updateActors();
         RUN_FRAME;
         END_FRAME;
-        secondCameraUpdate(D_801CA668);
+        secondCameraUpdate(gSecondCamera);
         updateActors();
         charsUpdate();
         charsDrawOnScreen();
@@ -1091,8 +1091,8 @@ found:
         charsDrawOnScreen();
         {
         u32 *o2 = gOt;
-        if (*(u32 *)&D_801CA8DC & 0xFFFFFF) {
-            screenCover((u32 *)&D_801CA8DC, D_801CA8E0, o2);
+        if (*(u32 *)&gCoverColor & 0xFFFFFF) {
+            screenCover((u32 *)&gCoverColor, gCoverBlend, o2);
         }
         }
     }
@@ -1114,13 +1114,13 @@ loop_1:
         temp_v1->flags = (u16) (temp_v1->flags & 0xFFFE);
         goto loop_1;
     }
-    toolsRemoveCommands(D_801CA6B4);
-    if (D_801CA8E4 != 0) {
-        memFree(D_801CA8E4);
-        D_801CA8E4 = 0;
+    toolsRemoveCommands(gEffectCommands);
+    if (gMixBuffers != 0) {
+        memFree(gMixBuffers);
+        gMixBuffers = 0;
     }
     gPauseAllowed = 1;
-    gTimeShifterNow = D_801CA8E8;
+    gTimeShifterNow = gTimeShifterBefore;
 }
 
 #define gte_ldv0_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12)" : : : "$12", "$13", "$14", "$15"); }
@@ -1788,21 +1788,21 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
             i++;
         } while (i < num);
     }
-    if (D_801CA6AC != 0) {
+    if (gDissolveGen != 0) {
         for (l = 0; l != rate * gFrames; l++) {
             k = rand() % cnt;
             if (cnt != 0) {
                 VECTOR *e;
                 t = &pts[k];
-                e = particleMakeAll((s32)D_801CA6AC);
+                e = particleMakeAll((s32)gDissolveGen);
                 if (e != 0) {
                     e->vx = t->vx << 16;
                     e->vy = t->vy << 16;
                     e->vz = t->vz << 16;
                 }
-                if (D_801CA6B0 != 0) {
+                if (gDissolveGen2 != 0) {
                     if (rand() % (odds + 1) == 0) {
-                        e = particleMakeAll((s32)D_801CA6B0);
+                        e = particleMakeAll((s32)gDissolveGen2);
                         if (e != 0) {
                             e->vx = t->vx << 16;
                             e->vy = t->vy << 16;

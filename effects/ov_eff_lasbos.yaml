@@ -35,6 +35,7 @@ options:
   symbol_addrs_path:
     - symbol_addrs.txt
     - symbol_addrs_effects.txt
+    - effects/symbols/lasbos.txt
 
   undefined_funcs_auto_path: linker_scripts/ov_eff_lasbos_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_eff_lasbos_undefined_syms_auto.txt

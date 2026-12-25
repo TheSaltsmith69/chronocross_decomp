@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7AD0, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CRACK = 0x100,   /* s dummy, s dummy, s dummy, s dummy */
@@ -78,26 +78,26 @@ typedef struct {
     s16 h1C;
 } Hd;
 
-extern MATRIX D_801C7A6C;
-extern SVECTOR D_801C7AB8;
-extern SVECTOR D_801C7AC0;
-extern SVECTOR D_801C7AC8;
-extern u8 D_801C7AD0[];
-extern SVECTOR D_801C7B00[];
-extern s32 D_801C7B38;
-extern s32 D_801C7B40;
-extern s32 D_801C7B44;
-extern u16 D_801C7B48;
-extern s32 D_801C7B4C;
-extern s32 D_801C7B50;
-extern s32 D_801C7B54;
-extern Actor *D_801C7B58;
-extern BattleChar *D_801C7B84;
-extern Hd *D_801C7B88;
-extern Model *D_801C7D28;
-extern Resource *D_801C7D2C;
-extern s32 D_801C7D48;
-extern C3 D_801C7D4C;
+extern MATRIX gIdentity;
+extern SVECTOR gCrackSpeed;
+extern SVECTOR gPieceColorStart;
+extern SVECTOR gUnusedHoleRect;
+extern u8 gEffectCommands[];
+extern SVECTOR gPiecePlaces[];
+extern s32 gEffectTime;
+extern s32 gCommandTime; /* its frames so far */
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern Actor *gCasterActor;
+extern BattleChar *gWho; /* the character being worked on */
+extern Hd *gGround;
+extern Model *gCrackModel;
+extern Resource *gFoundResource;
+extern s32 gCommandFrames; /* and how many it takes */
+extern C3 gPieceColor;
 void resourceMake(Nh *);
 void modelFileToPointers(void *);
 void modelFileToOffsets(Hd *);
@@ -155,10 +155,10 @@ void groundPaintModel(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = (Cmd *)obj->prims;
-    D_801C7B4C = arg3;
-    D_801C7B54 = arg2;
-    D_801C7B48 = obj->h26;
-    D_801C7B50 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h26;
+    gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -186,7 +186,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C7B54;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -239,8 +239,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C7B4C;
-    s32 oz = D_801C7B50;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -285,8 +285,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C7B4C;
-    oz = D_801C7B50;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -323,8 +323,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C7B4C;
-    s32 oz = D_801C7B50;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -372,8 +372,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C7B4C;
-    oz = D_801C7B50;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -435,9 +435,9 @@ void meshCenter(Mesh_cent *mesh, s32 *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = D_801C7A6C;
-    MATRIX m1 = D_801C7A6C;
-    MATRIX m2 = D_801C7A6C;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
+    MATRIX m2 = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
@@ -469,28 +469,28 @@ void groundPieceTask(Ob *p) {
         v.vy = p->w1C >> 4;
         v.vz = p->w20 >> 4;
         if (p->w48 == 0) {
-            D_801C7D2C = resourceFind(0xA, 0x6B6F6D73);
-            if (D_801C7D2C != 0) {
+            gFoundResource = resourceFind(0xA, 0x6B6F6D73);
+            if (gFoundResource != 0) {
                 a.vx = v.vx;
                 a.vy = v.vy;
                 a.vz = v.vz;
-                genSetPos(D_801C7D2C, &a);
-                genMakeParticle(resourceData(D_801C7D2C));
+                genSetPos(gFoundResource, &a);
+                genMakeParticle(resourceData(gFoundResource));
                 p->w48 = 1;
             }
-            D_801C7D2C = resourceFind(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
-            if (D_801C7D2C != 0) {
+            gFoundResource = resourceFind(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
+            if (gFoundResource != 0) {
                 b.vx = v.vx;
                 b.vy = v.vy;
                 b.vz = v.vz;
-                genSetPos(D_801C7D2C, &b);
-                genMakeParticle(resourceData(D_801C7D2C));
+                genSetPos(gFoundResource, &b);
+                genMakeParticle(resourceData(gFoundResource));
                 p->w48 = 1;
             }
         }
         modelRotateAbout((VECTOR *)p->p8, &r, &v);
         p->w38->h26 = 0x32;
-        modelSetColor(p->w38, (u8 *)&D_801C7D4C);
+        modelSetColor(p->w38, (u8 *)&gPieceColor);
         modelDraw(p->w38, gOt);
     }
     if (p->h0 > p->h4) {
@@ -534,20 +534,20 @@ void groundCellPos(s32 arg0, s32 arg1, VECTOR *arg2) {
 }
 
 void commandCrack(EffectMsg *e) {
-    SVECTOR a = D_801C7AB8;
+    SVECTOR a = gCrackSpeed;
     VECTOR b;
     VECTOR c;
     s32 x0, y0, x1, y1;
     s32 d, n, dir, x, z, st, i;
 
     memset(&b, 0, 16);
-    D_801C7B84 = lookupTarget(0);
-    groundCellAt(D_801C7B84->actor->pos.vx >> 12, D_801C7B84->actor->pos.vz >> 12, &x0, &y0);
-    D_801C7B84 = lookupCaster(0);
-    actorGetPointPos(D_801C7B84->actor, 8, &c);
+    gWho = lookupTarget(0);
+    groundCellAt(gWho->actor->pos.vx >> 12, gWho->actor->pos.vz >> 12, &x0, &y0);
+    gWho = lookupCaster(0);
+    actorGetPointPos(gWho->actor, 8, &c);
     groundCellAt(c.vx, c.vz, &x1, &y1);
-    D_801C7B40 = 0;
-    D_801C7D48 = e->h[2];
+    gCommandTime = 0;
+    gCommandFrames = e->h[2];
     d = x0 - x1;
     n = d;
     if (n < 0) {
@@ -563,41 +563,41 @@ void commandCrack(EffectMsg *e) {
     for (i = 0; i < n + 1; i++) {
         Resource *k = resourceFind(0xE, ((i + 0x30) << 16) + 0x30003062);
         if (k != 0) {
-            D_801C7D28 = resourceData(k);
-            D_801C7D28->h26 = 0x50;
+            gCrackModel = resourceData(k);
+            gCrackModel->h26 = 0x50;
             groundCellPos(x, z >> 12, &b);
-            groundPaintModel(D_801C7D28, D_801C7B88, 2, b.vx, b.vz);
+            groundPaintModel(gCrackModel, gGround, 2, b.vx, b.vz);
             b.vx <<= 4;
             b.vz <<= 4;
-            groundPieceStart(0, (s32)D_801C7D28, &a, &b, i * 4, D_801C7D48, 0, i);
+            groundPieceStart(0, (s32)gCrackModel, &a, &b, i * 4, gCommandFrames, 0, i);
         }
         x += dir;
         z += st;
     }
-    D_801C7B44 = 0x100;
+    gCommandNow = 0x100;
 }
 
 void programStart(void) {
-    SVECTOR v = D_801C7AC0;
+    SVECTOR v = gPieceColorStart;
     U4 c;
     U4 *e;
     Nh *r, *d;
     s32 i, n, j;
 
-    D_801C7B38 = 0;
+    gEffectTime = 0;
     r = 0;
     while ((r = (Nh *)resourceFindNext((Resource *)r, 0x13, 0)) != 0) {
-        D_801C7B88 = resourceData((Resource *)r);
-        D_801C7B88->h12 = 0;
-        D_801C7B88->h1C = 100;
+        gGround = resourceData((Resource *)r);
+        gGround->h12 = 0;
+        gGround->h1C = 100;
     }
     e = particleFindCommand((u8 *)((Hd *)resourceData(resourceFind(0xA, 0x676E6972)))->w14, 0x20);
     c.x = e->y;
     c.y = e->z;
     c.z = e->w;
-    D_801C7D4C.r = c.x >> 4;
-    D_801C7D4C.g = c.y >> 4;
-    D_801C7D4C.b = c.z >> 4;
+    gPieceColor.r = c.x >> 4;
+    gPieceColor.g = c.y >> 4;
+    gPieceColor.b = c.z >> 4;
     for (i = 0; i < 30; i++) {
         r = (Nh *)resourceFind(2, ((rand() % 3 + 0x30) << 24) | 0x303062);
         n = r->sz * 4;
@@ -615,20 +615,20 @@ void programStart(void) {
         modelFileToPointers(resourceData((Resource *)r));
     }
     for (j = 0; j < 6; j++) {
-        groundPaintModel(resourceData(resourceFind(0xE, ((j + 0x30) << 24) + 0x303068)), D_801C7B88, 2, D_801C7B00[j].vx, D_801C7B00[j].vz);
+        groundPaintModel(resourceData(resourceFind(0xE, ((j + 0x30) << 24) + 0x303068)), gGround, 2, gPiecePlaces[j].vx, gPiecePlaces[j].vz);
     }
-    D_801C7B84 = lookupCaster(0);
-    D_801C7B58 = D_801C7B84->actor;
-    toolsAddCommands(D_801C7AD0);
+    gWho = lookupCaster(0);
+    gCasterActor = gWho->actor;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    D_801C7B44 = 0;
-    D_801C7B84 = lookupCaster(0);
-    D_801C7B84->hC = 0x80;
-    scriptStart(D_801C7B84->actor, 0x80, D_801C7B84->b1A);
+    gCommandNow = 0;
+    gWho = lookupCaster(0);
+    gWho->hC = 0x80;
+    scriptStart(gWho->actor, 0x80, gWho->b1A);
 }
 
-void programFrame(void) { SVECTOR v; v = D_801C7AC8; D_801C7B38 += gFrames; if (D_801C7B44 == 0x100) { D_801C7B40 += gFrames; if (D_801C7D48 < D_801C7B40) { D_801C7B44 = 0; } } }
+void programFrame(void) { SVECTOR v; v = gUnusedHoleRect; gEffectTime += gFrames; if (gCommandNow == 0x100) { gCommandTime += gFrames; if (gCommandFrames < gCommandTime) { gCommandNow = 0; } } }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C7AD0);
+    toolsRemoveCommands(gEffectCommands);
 }

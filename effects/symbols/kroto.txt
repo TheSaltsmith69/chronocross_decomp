@@ -1,0 +1,4 @@
+// variables of this effect only
+gDissolveGen = 0x801C8950;
+gDissolveGen2 = 0x801C8954;
+gEffectCommands = 0x801C8958;

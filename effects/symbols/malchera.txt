@@ -1,2 +1,15 @@
 // variables of this effect only
 gChains = 0x801C7B8C;
+gDrawOwnGens = 0x801C7A88;
+gEffectCommands = 0x801C7ABC;
+gEffectTime = 0x801C7B04;
+gChainGap = 0x801C7B0C;
+gUnused7B10 = 0x801C7B10;
+gChainDrag = 0x801C7B14;
+gUnusedChainEnd = 0x801C7B2C;
+gCasterActor = 0x801C7B3C;
+gTargetActors = 0x801C7B4C;
+gTargetCount = 0x801C7B64;
+gWho = 0x801C7B68;
+gChainCounts = 0x801CCAEC;
+gChainTarget = 0x801CCB3C;

@@ -1,0 +1,15 @@
+// variables of this effect only
+gHoleRect = 0x801C7E14;
+gGround = 0x801C7F10;
+gPictureBuffer = 0x801C7F14;
+gEffectCommands = 0x801C7F18;
+gGroundBlock = 0x801C7FF0;
+gMixTask = 0x801C7FF4;
+gRing = 0x801C7FF8;
+gHoleModel = 0x801C7FFC;
+gHoleModel2 = 0x801C8000;
+gHoleResource2 = 0x801C8008;
+gPaintDepth = 0x801C800C;
+gPaintX = 0x801C8010;
+gPaintZ = 0x801C8014;
+gPaintMode = 0x801C8018;

@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C637C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TUBUSHI = 0x100,
@@ -14,7 +14,7 @@ typedef struct {
     BattleChar *w14;
 } Tk;
 
-extern u8 D_801C637C[];
+extern u8 gEffectCommands[];
 
 void squeezeOutTask(Tk *t);
 void squeezeInTask(Tk *t);
@@ -155,7 +155,7 @@ void squeezeInTask(Tk *t) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C637C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -163,5 +163,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C637C);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,21 +1,21 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C686C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_ERASE = 0x180,   /* s Y_VEL, s RATE */
 };
 
 extern s32 gParentMatrix;
-extern u8 D_801C686C[];
-extern s32 D_801C689C;
-extern s32 D_801C68A0;
-extern s32 D_801C68A4;
-extern s32 D_801C68A8;
-extern BattleChar *D_801C68B4;
-extern u16 D_801C68C0[];
-extern s32 D_801C6ACC;
-extern s32 D_801C6AD4;
+extern u8 gEffectCommands[];
+extern s32 gEffectTime;
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern s32 gCommandTime; /* its frames so far */
+extern s32 gCommandFrames; /* and how many it takes */
+extern BattleChar *gWho; /* the character being worked on */
+extern u16 gPalette[];
+extern s32 gSinkSpeed;
+extern s32 gEraseRate;
 
 void commandErase(EffectMsg *e);
 void programStart(void);
@@ -59,20 +59,20 @@ void commandErase(EffectMsg *e) {
     s32 i;
     u32 c;
 
-    D_801C68A0 = 0x180;
-    D_801C68A4 = 0;
-    D_801C68A8 = e->h[2];
-    D_801C6ACC = e->h[4];
-    D_801C6AD4 = e->h[5];
-    D_801C68B4 = lookupCaster(0);
-    c = D_801C68B4->actor->clut;
+    gCommandNow = 0x180;
+    gCommandTime = 0;
+    gCommandFrames = e->h[2];
+    gSinkSpeed = e->h[4];
+    gEraseRate = e->h[5];
+    gWho = lookupCaster(0);
+    c = gWho->actor->clut;
     r.x = (c & 0x3F) << 4;
     r.y = c >> 6;
     r.w = 0x100;
     r.h = 1;
-    StoreImage(&r, D_801C68C0);
+    StoreImage(&r, gPalette);
     DrawSync(0);
-    p = D_801C68C0;
+    p = gPalette;
     for (i = 0; i < 0x100; i++) {
         if (*p != 0) {
             *p = 0xFFFF;
@@ -83,19 +83,19 @@ void commandErase(EffectMsg *e) {
     r.y = 0xEC;
     r.w = 0x100;
     r.h = 1;
-    LoadImage(&r, D_801C68C0);
+    LoadImage(&r, gPalette);
     DrawSync(0);
     r.y++;
-    LoadImage(&r, D_801C68C0);
+    LoadImage(&r, gPalette);
     DrawSync(0);
 }
 
 void programStart(void) {
     BattleChar *p = lookupCaster(0);
     Actor *q = p->actor;
-    D_801C68B4 = p;
+    gWho = p;
     actorClearFlags(q, ACTOR_HIDDEN);
-    toolsAddCommands(D_801C686C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -104,17 +104,17 @@ void programFrame(void) {
     u16 t;
     s32 unused[2];
 
-    D_801C689C += gFrames;
-    D_801C68B4 = lookupCaster(0);
-    k = D_801C68B4->actor;
-    if (D_801C68A0 == 0x180) {
-        D_801C68A4 += gFrames;
-        if (D_801C68A4 > D_801C68A8) {
-            D_801C68A0 = 0;
+    gEffectTime += gFrames;
+    gWho = lookupCaster(0);
+    k = gWho->actor;
+    if (gCommandNow == 0x180) {
+        gCommandTime += gFrames;
+        if (gCommandTime > gCommandFrames) {
+            gCommandNow = 0;
             actorClearFlags(k, ACTOR_TRANSLUCENT);
             k->pos.vy = 0;
         } else {
-            k->pos.vy += D_801C6ACC * gFrames << 12;
+            k->pos.vy += gSinkSpeed * gFrames << 12;
             actorClearFlags(k, ACTOR_HIDDEN);
             gParentMatrix = 0;
             gActorCamera = gCameraMatrix;
@@ -122,11 +122,11 @@ void programFrame(void) {
             actorBoneMatrices(k);
             actorWorldMatrices(k);
             actorSetFlags(k, ACTOR_TRANSLUCENT);
-            if (D_801C6AD4 == 0) {
+            if (gEraseRate == 0) {
                 actorSetBlend(k, 1);
             }
             actorDrawSkinned(k, gOt);
-            if (D_801C6AD4 == 0) {
+            if (gEraseRate == 0) {
                 actorSetBlend(k, 2);
                 t = k->clut;
                 k->clut = 0x3B10;
@@ -144,10 +144,10 @@ void programEnd(void) {
 
     temp_v0 = lookupCaster(0);
     temp_s0 = temp_v0->actor;
-    D_801C68B4 = temp_v0;
+    gWho = temp_v0;
     actorStartMotion(temp_s0, 1, 1);
     temp_s0->loop = 1;
-    toolsRemoveCommands(D_801C686C);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Moves a vertex while the model is skinned. */
@@ -157,7 +157,7 @@ void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm) {
     s32 d;
 
     unused.vx = unused.vy = unused.vz = 0;
-    if (D_801C68A0 == 0x180) {
+    if (gCommandNow == 0x180) {
 {
         nw = in->vy;
         d = nw;

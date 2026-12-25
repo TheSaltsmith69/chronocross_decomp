@@ -1,0 +1,22 @@
+// variables of this effect only
+gDbgTimeFormat = 0x801C8DA4;
+gIdentity = 0x801C8DAC;
+gEffectCommands = 0x801C8DCC;
+gEffectTime = 0x801C8E2C;
+gDbgTime = 0x801C8E38;
+gTargetTime = 0x801C8E3C;
+gGroundTime = 0x801C8E40;
+gTargetSwirls = 0x801C8E44;
+gGroundSwirls = 0x801C8E48;
+gTargetRoll = 0x801C8E4C;
+gTargetWait = 0x801C8E50;
+gTargetFrames = 0x801C8E54;
+gGroundRoll = 0x801C8E58;
+gGroundWait = 0x801C8E5C;
+gGroundFrames = 0x801C8E60;
+gWho = 0x801C8E9C;
+gGround = 0x801C8EA4;
+gSwirlDepth = 0x801C8EAC;
+gSwirlTranslucent = 0x801C8EAE;
+gSwirlBlend = 0x801C8EB0;
+gSwirlColor = 0x801C8EB4;

@@ -1,0 +1,12 @@
+// variables of this effect only
+gEffectCommands = 0x801C6A0C;
+gCommandTime = 0x801C6A6C;
+gWaveAngle = 0x801C6A70;
+gFadeTime = 0x801C6A74;
+gWaveWidth = 0x801C6A78;
+gWaveWidthSpeed = 0x801C6A7C;
+gWaveShift = 0x801C6A80;
+gCommandFrames = 0x801C6A84;
+gCommandNow = 0x801C6A88;
+gWho = 0x801C6A94;
+gRiseSpeed = 0x801C6AA0;

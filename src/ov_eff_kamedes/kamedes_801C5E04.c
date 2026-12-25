@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C62B4, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_KAMEGESI = 0x100,
@@ -22,7 +22,7 @@ typedef struct {
     Ac *w4;
 } Tk2;
 
-extern u8 D_801C62B4[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -66,7 +66,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C62B4);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     lookupTarget(0)->actor->h146 = 8;
 }
@@ -159,5 +159,5 @@ void programEnd(void) {
 
     temp_v0 = lookupTarget(0);
     temp_v0->w14 = (s32) (temp_v0->w14 & ~2);
-    toolsRemoveCommands(D_801C62B4);
+    toolsRemoveCommands(gEffectCommands);
 }

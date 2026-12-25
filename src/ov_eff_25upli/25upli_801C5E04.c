@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C85BC, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_NEXT_STEP = 0x180,
@@ -50,33 +50,33 @@ typedef struct {
     s16 h26;
 } Mo;
 
-extern MATRIX D_801C8558;
-extern u8 D_801C85BC[];
-extern s32 D_801C85EC;
-extern s32 D_801C85F4;
-extern SVECTOR D_801C85F8;
-extern s32 D_801C8600;
-extern s32 D_801C8604;
-extern s32 D_801C8608;
-extern s32 D_801C860C;
-extern BattleChar *D_801C8628;
-extern Mesh_cent *D_801C862C;
+extern MATRIX gIdentity;
+extern u8 gEffectCommands[];
+extern s32 gStepTime; /* frames in this step */
+extern s32 gStep;
+extern SVECTOR gHoleRect; /* part of the ground that is left out */
+extern s32 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern BattleChar *gWho; /* the character being worked on */
+extern Mesh_cent *gGround;
 extern SVECTOR gEffectPos;
-extern SVECTOR D_801C8638;
-extern Mesh_cent *D_801C8640;
-extern Mesh_cent *D_801C8650[];
-extern VECTOR D_801C8660[];
-extern VECTOR D_801C86A0;
-extern VECTOR D_801C86B0;
-extern VECTOR D_801C86C0;
-extern VECTOR D_801C86D0;
-extern VECTOR D_801C86E0;
-extern SVECTOR D_801C86F0[];
-extern SVECTOR D_801C8710[];
-extern VECTOR D_801C8730[];
-extern SVECTOR D_801C8770[];
-extern s32 D_801C8790;
-extern Mesh_cent *D_801C8794;
+extern SVECTOR gHolePlace;
+extern Mesh_cent *gHoleModel;
+extern Mesh_cent *gPieces[];
+extern VECTOR gPieceCenters[];
+extern VECTOR gHandCenter;
+extern VECTOR gHandGoal;
+extern VECTOR gHandSpeed;
+extern VECTOR gHandPull;
+extern VECTOR gHandTurnSpeed;
+extern SVECTOR gPiecePlaces[];
+extern SVECTOR gUnusedPieceTurns[];
+extern VECTOR gPieceSpeeds[];
+extern SVECTOR gPieceTurnSpeeds[];
+extern s32 gHandBrake;
+extern Mesh_cent *gRim;
 void modelSetFlags(Mo *, s32);
 void commandNextStep(void);
 void groundPiecesMake(void);
@@ -119,11 +119,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8558);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gIdentity);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8578);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gNoDefaults);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C857C);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gNameNextStep);
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
@@ -134,10 +134,10 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     u8 unused[8];
 
     c = obj->list;
-    D_801C8604 = arg3;
-    D_801C860C = arg2;
-    *(u16 *)&D_801C8600 = obj->h;
-    D_801C8608 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    *(u16 *)&gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -165,7 +165,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C860C;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -218,8 +218,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C8604;
-    s32 oz = D_801C8608;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -264,8 +264,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C8604;
-    oz = D_801C8608;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -302,8 +302,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C8604;
-    s32 oz = D_801C8608;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -351,8 +351,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C8604;
-    oz = D_801C8608;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -414,9 +414,9 @@ void meshCenter(Mesh_cent *mesh, VECTOR *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = D_801C8558;
-    MATRIX m1 = D_801C8558;
-    MATRIX m2 = D_801C8558;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
+    MATRIX m2 = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
@@ -441,63 +441,63 @@ void commandNextStep(void) {
     BattleChar *q;
     s32 i, t, r;
 
-    t = D_801C85F4;
-    D_801C85F4 = t + 1;
+    t = gStep;
+    gStep = t + 1;
     switch (t) {
     case 1:
-        D_801C86C0.vx = D_801C86C0.vz = 0;
-        D_801C86C0.vy = 0xFFF38000;
-        D_801C8790 = 0x7000;
+        gHandSpeed.vx = gHandSpeed.vz = 0;
+        gHandSpeed.vy = 0xFFF38000;
+        gHandBrake = 0x7000;
         break;
     case 2:
-        D_801C86C0.vx = D_801C86C0.vz = 0;
-        D_801C86C0.vy = 0xA000;
+        gHandSpeed.vx = gHandSpeed.vz = 0;
+        gHandSpeed.vy = 0xA000;
         break;
     case 3:
         q = lookupTarget(0);
-        D_801C8628 = q;
+        gWho = q;
         if (q != 0) {
             actorGetPoint(q->actor, 0, &a, &m);
-            D_801C86B0.vx = m->t[0] - 0x200;
-            D_801C86B0.vy = m->t[1] - 0x400;
-            D_801C86B0.vz = m->t[2] + 0x200;
-            D_801C86D0.vx = D_801C86C0.vx = -((gEffectPos.vx - m->t[0] - 0x200) << 12) / 40;
-            D_801C86D0.vz = D_801C86C0.vz = -((gEffectPos.vz - m->t[2] + 0x200) << 12) / 40;
-            D_801C86D0.vy = 0x39;
-            D_801C86D0.vx >>= 3;
-            D_801C86E0.vx = 0;
-            D_801C86E0.vy = 0;
-            D_801C86E0.vz = 0;
-            D_801C86C0.vy = 0xB00;
-            D_801C86D0.vz >>= 3;
-            gEffectPos.vy += (rsin(D_801C86C0.vy) * 1500) >> 12;
+            gHandGoal.vx = m->t[0] - 0x200;
+            gHandGoal.vy = m->t[1] - 0x400;
+            gHandGoal.vz = m->t[2] + 0x200;
+            gHandPull.vx = gHandSpeed.vx = -((gEffectPos.vx - m->t[0] - 0x200) << 12) / 40;
+            gHandPull.vz = gHandSpeed.vz = -((gEffectPos.vz - m->t[2] + 0x200) << 12) / 40;
+            gHandPull.vy = 0x39;
+            gHandPull.vx >>= 3;
+            gHandTurnSpeed.vx = 0;
+            gHandTurnSpeed.vy = 0;
+            gHandTurnSpeed.vz = 0;
+            gHandSpeed.vy = 0xB00;
+            gHandPull.vz >>= 3;
+            gEffectPos.vy += (rsin(gHandSpeed.vy) * 1500) >> 12;
         }
         break;
     case 4:
-        r = rsin(D_801C86C0.vy);
-        D_801C86C0.vy = 0x190000;
-        D_801C86D0.vy = 0x258;
+        r = rsin(gHandSpeed.vy);
+        gHandSpeed.vy = 0x190000;
+        gHandPull.vy = 0x258;
         gEffectPos.vy += -(r * 1500) >> 12;
         break;
     case 5:
         for (i = 0; i < 4; i++) {
-            D_801C86F0[i] = gEffectPos;
-            D_801C8710[i].vx = 0;
-            D_801C8710[i].vy = 0;
-            D_801C8710[i].vz = 0;
-            D_801C8730[i].vy = 0;
-            D_801C8730[i].vx = (D_801C8660[i].vx + 0x200) << 7;
-            D_801C8730[i].vz = (D_801C8660[i].vz - 0x200) << 7;
-            D_801C8770[i].vx = rand() % 20 - 10;
-            D_801C8770[i].vy = rand() % 30 - 15;
-            D_801C8770[i].vz = rand() % 30 - 15;
+            gPiecePlaces[i] = gEffectPos;
+            gUnusedPieceTurns[i].vx = 0;
+            gUnusedPieceTurns[i].vy = 0;
+            gUnusedPieceTurns[i].vz = 0;
+            gPieceSpeeds[i].vy = 0;
+            gPieceSpeeds[i].vx = (gPieceCenters[i].vx + 0x200) << 7;
+            gPieceSpeeds[i].vz = (gPieceCenters[i].vz - 0x200) << 7;
+            gPieceTurnSpeeds[i].vx = rand() % 20 - 10;
+            gPieceTurnSpeeds[i].vy = rand() % 30 - 15;
+            gPieceTurnSpeeds[i].vz = rand() % 30 - 15;
         }
         genStart(resourceFind(0xA, 0x6D656B68));
         genStart(resourceFind(0xA, 0x6B617262));
         genStart(resourceFind(0xA, 0x7467696C));
         break;
     }
-    D_801C85EC = 0;
+    gStepTime = 0;
 }
 
 const s32 jtbl_801C8588_pad = 0;
@@ -510,7 +510,7 @@ void groundPiecesMake(void)
   s32 o;
   s32 i;
   q = lookupCaster(0);
-  D_801C8628 = q;
+  gWho = q;
   if (q)
   {
     s32 a;
@@ -535,36 +535,36 @@ void groundPiecesMake(void)
     gEffectPos.vx = 0;
     gEffectPos.vy = 0;
     gEffectPos.vx = 0x400;
-    D_801C8638 = gEffectPos;
+    gHolePlace = gEffectPos;
   }
   while ((p = resourceFindNext(p, 0x13, 0)) != 0)
   {
-    D_801C862C = resourceData(p);
-    D_801C862C->h12 = 1;
-    D_801C862C->h1C = 0x64;
+    gGround = resourceData(p);
+    gGround->h12 = 1;
+    gGround->h1C = 0x64;
   }
 
   for (i = 0; i < 4; i++)
   {
     while ((p = resourceFindNext(p, 0xE, ((i + 0x31) << 8) + 0x757A0038)) != 0)
     {
-      D_801C8650[i] = resourceData(p);
-      groundPaintModel(D_801C8650[i], D_801C862C, 2, gEffectPos.vx, gEffectPos.vz);
-      meshCenter(D_801C8650[i], &D_801C8660[i]);
+      gPieces[i] = resourceData(p);
+      groundPaintModel(gPieces[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
+      meshCenter(gPieces[i], &gPieceCenters[i]);
     }
 
   }
 
   while ((p = resourceFindNext(p, 0xE, 0x757A3538)) != 0)
   {
-    D_801C8794 = resourceData(p);
-    groundPaintModel(D_801C8794, D_801C862C, 2, gEffectPos.vx, gEffectPos.vz);
+    gRim = resourceData(p);
+    groundPaintModel(gRim, gGround, 2, gEffectPos.vx, gEffectPos.vz);
   }
 
   while ((p = resourceFindNext(p, 0xE, 0x33686168)) != 0)
   {
-    D_801C8640 = resourceData(p);
-    groundPaintModel(D_801C8640, D_801C862C, 1, gEffectPos.vx, gEffectPos.vz);
+    gHoleModel = resourceData(p);
+    groundPaintModel(gHoleModel, gGround, 1, gEffectPos.vx, gEffectPos.vz);
   }
 
   p = resourceFind(0xA, 0x30303531);
@@ -577,24 +577,24 @@ void groundPiecesMake(void)
   {
     genSetPos(p, &gEffectPos);
   }
-  D_801C86A0.vx = -0x200;
-  D_801C86A0.vy = 0x400;
-  D_801C86A0.vz = 0x200;
-  D_801C85F8.vx = gEffectPos.vx - 0x400;
-  D_801C85F8.vz = gEffectPos.vx;
-  D_801C85F8.vy = gEffectPos.vz + 0x400;
-  D_801C85F8.pad = gEffectPos.vz;
+  gHandCenter.vx = -0x200;
+  gHandCenter.vy = 0x400;
+  gHandCenter.vz = 0x200;
+  gHoleRect.vx = gEffectPos.vx - 0x400;
+  gHoleRect.vz = gEffectPos.vx;
+  gHoleRect.vy = gEffectPos.vz + 0x400;
+  gHoleRect.pad = gEffectPos.vz;
 }
 
 void programStart(void) {
-    D_801C85EC = 0;
-    D_801C85F4 = 0;
-    D_801C8790 = 0;
+    gStepTime = 0;
+    gStep = 0;
+    gHandBrake = 0;
     gEffectPos.vx = 0;
     gEffectPos.vy = 0;
     gEffectPos.vz = 0;
     groundPiecesMake();
-    toolsAddCommands(D_801C85BC);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -609,147 +609,147 @@ void programFrame(void) {
     s32 i;
     Resource *q;
 
-    D_801C85EC += gFrames;
+    gStepTime += gFrames;
     for (i = 0; i < 4; i++) {
-        ((Mo *)D_801C8650[i])->c1C = ((Mo *)D_801C862C)->c14;
+        ((Mo *)gPieces[i])->c1C = ((Mo *)gGround)->c14;
     }
-    ((Mo *)D_801C8794)->c1C = ((Mo *)D_801C862C)->c14;
-    switch (D_801C85F4) {
+    ((Mo *)gRim)->c1C = ((Mo *)gGround)->c14;
+    switch (gStep) {
     case 0:
         for (i = 0; i < 4; i++) {
             ROT0_h797C
             POS_h797C(gEffectPos)
             modelRotateAbout(&p, &a, &p);
-            ((Mo *)D_801C8650[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0x64;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gEffectPos)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x64;
+        gRim->h = 0x64;
         break;
     case 1:
         a.vx = rand() % 40;
         a.vy = rand() % 40;
         a.vz = rand() % 40;
         POS_h797C(gEffectPos)
-        modelRotateAbout(&D_801C86A0, &a, &p);
+        modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)D_801C8650[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0x64;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gEffectPos)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x64;
+        gRim->h = 0x64;
         break;
     case 2:
-        if (D_801C86C0.vy < 0) {
-            D_801C86C0.vy += D_801C8790 * gFrames;
+        if (gHandSpeed.vy < 0) {
+            gHandSpeed.vy += gHandBrake * gFrames;
         }
-        gEffectPos.vy += D_801C86C0.vy * gFrames >> 12;
+        gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
         ROT0_h797C
         POS_h797C(gEffectPos)
-        modelRotateAbout(&D_801C86A0, &a, &p);
+        modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)D_801C8650[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0x64;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
-        POS_h797C(D_801C8638)
+        POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x8C;
-        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
+        gRim->h = 0x8C;
+        modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
-        if (D_801C85EC >= 0x29) {
-            D_801C85EC = 0;
-            D_801C86C0.vy = -D_801C86C0.vy;
+        if (gStepTime >= 0x29) {
+            gStepTime = 0;
+            gHandSpeed.vy = -gHandSpeed.vy;
         }
-        gEffectPos.vy += D_801C86C0.vy * gFrames >> 12;
+        gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
         ROT0_h797C
         POS_h797C(gEffectPos)
-        modelRotateAbout(&D_801C86A0, &a, &p);
+        modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)D_801C8650[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
-        POS_h797C(D_801C8638)
+        POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x8C;
-        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
+        gRim->h = 0x8C;
+        modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
-        gEffectPos.vx += D_801C86C0.vx * gFrames >> 12;
-        gEffectPos.vz += D_801C86C0.vz * gFrames >> 12;
-        D_801C86C0.vy += D_801C86D0.vy * gFrames;
-        a.vx = D_801C86E0.vx * D_801C85EC;
-        a.vy = D_801C86E0.vy * D_801C85EC;
-        a.vz = D_801C86E0.vz * D_801C85EC;
+        gEffectPos.vx += gHandSpeed.vx * gFrames >> 12;
+        gEffectPos.vz += gHandSpeed.vz * gFrames >> 12;
+        gHandSpeed.vy += gHandPull.vy * gFrames;
+        a.vx = gHandTurnSpeed.vx * gStepTime;
+        a.vy = gHandTurnSpeed.vy * gStepTime;
+        a.vz = gHandTurnSpeed.vz * gStepTime;
         p.vx = gEffectPos.vx;
-        p.vy = gEffectPos.vy + (-(rsin(D_801C86C0.vy) * 1500) >> 12);
+        p.vy = gEffectPos.vy + (-(rsin(gHandSpeed.vy) * 1500) >> 12);
         p.vz = gEffectPos.vz;
-        modelRotateAbout(&D_801C86A0, &a, &p);
+        modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)D_801C8650[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
-        POS_h797C(D_801C8638)
+        POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x8C;
-        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
+        gRim->h = 0x8C;
+        modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
-        gEffectPos.vy += D_801C86C0.vy * gFrames >> 12;
-        if (gEffectPos.vy > D_801C86B0.vy) {
+        gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
+        if (gEffectPos.vy > gHandGoal.vy) {
             ((void (*)())commandNextStep)(0);
         }
-        D_801C86C0.vy += D_801C86D0.vy * gFrames;
-        a.vx = D_801C86E0.vx * D_801C85EC;
-        a.vy = D_801C86E0.vy * D_801C85EC;
-        a.vz = D_801C86E0.vz * D_801C85EC;
+        gHandSpeed.vy += gHandPull.vy * gFrames;
+        a.vx = gHandTurnSpeed.vx * gStepTime;
+        a.vy = gHandTurnSpeed.vy * gStepTime;
+        a.vz = gHandTurnSpeed.vz * gStepTime;
         POS_h797C(gEffectPos)
-        modelRotateAbout(&D_801C86A0, &a, &p);
+        modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)D_801C8650[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            ((Mo *)gPieces[i])->h26 = 0;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
-        POS_h797C(D_801C8638)
+        POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x8C;
-        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
+        gRim->h = 0x8C;
+        modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 6:
         for (i = 0; i < 4; i++) {
-            D_801C86F0[i].vx += D_801C8730[i].vx * gFrames >> 12;
-            D_801C86F0[i].vy += D_801C8730[i].vy * gFrames >> 12;
-            D_801C86F0[i].vz += D_801C8730[i].vz * gFrames >> 12;
-            if (D_801C86F0[i].vy > 0) {
+            gPiecePlaces[i].vx += gPieceSpeeds[i].vx * gFrames >> 12;
+            gPiecePlaces[i].vy += gPieceSpeeds[i].vy * gFrames >> 12;
+            gPiecePlaces[i].vz += gPieceSpeeds[i].vz * gFrames >> 12;
+            if (gPiecePlaces[i].vy > 0) {
                 q = resourceFind(0xA, 0x306D656B);
                 if (q) {
-                    D_801C86F0[i].vy = 0;
-                    genSetPos(q, &D_801C86F0[i]);
+                    gPiecePlaces[i].vy = 0;
+                    genSetPos(q, &gPiecePlaces[i]);
                     genMakeParticle(resourceData(q));
                 }
-                modelSetFlags((Mo *)((Mo **)D_801C8650)[i], 1);
+                modelSetFlags((Mo *)((Mo **)gPieces)[i], 1);
             }
-            D_801C8730[i].vy += gFrames * 0x3000;
-            a.vx = D_801C8770[i].vx * D_801C85EC;
-            a.vy = D_801C8770[i].vy * D_801C85EC;
-            a.vz = D_801C8770[i].vz * D_801C85EC;
-            POS_h797C(D_801C86F0[i])
-            modelRotateAbout(&D_801C8660[i], &a, &p);
-            ((Mo *)D_801C8650[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)D_801C8650)[i], gOt);
+            gPieceSpeeds[i].vy += gFrames * 0x3000;
+            a.vx = gPieceTurnSpeeds[i].vx * gStepTime;
+            a.vy = gPieceTurnSpeeds[i].vy * gStepTime;
+            a.vz = gPieceTurnSpeeds[i].vz * gStepTime;
+            POS_h797C(gPiecePlaces[i])
+            modelRotateAbout(&gPieceCenters[i], &a, &p);
+            ((Mo *)gPieces[i])->h26 = 0;
+            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
         }
         ROT0_h797C
-        POS_h797C(D_801C8638)
+        POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        D_801C8794->h = 0x8C;
-        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
+        gRim->h = 0x8C;
+        modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     }
     v.vx = gEffectPos.vx - 0x200;
@@ -785,65 +785,65 @@ void programFrame(void) {
     }
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    groundDrawWithHole((Ground *)D_801C862C, gOt, (s16 *)&D_801C85F8);
+    groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&gHoleRect);
 }
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C85BC);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gEffectCommands);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C85EC);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gStepTime);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C85F4);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gStep);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C85F8);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHoleRect);
 
-s32 D_801C8600 RODATA = 0;
+s32 gPaintDepth RODATA = 0;
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8604);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPaintX);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8608);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPaintZ);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C860C);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPaintMode);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8628);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gWho);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C862C);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gGround);
 
 INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gEffectPos);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8638);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHolePlace);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8640);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHoleModel);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8650);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieces);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8660);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieceCenters);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86A0);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandCenter);
 
 void programEnd(void) {
-    D_801C862C->h12 = 0;
+    gGround->h12 = 0;
 }
 
-VECTOR D_801C86B0 RODATA = {0};
+VECTOR gHandGoal RODATA = {0};
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86C0);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandSpeed);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86C4);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandSpeedY);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86D0);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandPull);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86D4);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandPullY);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86E0);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandTurnSpeed);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C86F0);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPiecePlaces);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8710);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gUnusedPieceTurns);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8730);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieceSpeeds);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8770);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieceTurnSpeeds);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8790);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandBrake);
 
-INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C8794);
+INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gRim);

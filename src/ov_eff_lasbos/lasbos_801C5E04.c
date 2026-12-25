@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7F18, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_BG_CTD_READ = 0x100,              /* s file number */
@@ -76,20 +76,20 @@ typedef struct {
     u16 idx[4];
 } Quad;
 
-extern SVECTOR D_801C7E14;
-extern Mo *D_801C7F10;
-extern s32 D_801C7F14;
-extern u8 D_801C7F18[];
-extern Nd *D_801C7FF0;
-extern Tk *D_801C7FF4;
-extern Particle *D_801C7FF8;
-extern Mo *D_801C7FFC;
-extern Mo *D_801C8000;
-extern s32 D_801C8008;
-extern u16 D_801C800C;
-extern s32 D_801C8010;
-extern s32 D_801C8014;
-extern s32 D_801C8018;
+extern SVECTOR gHoleRect; /* part of the ground that is left out */
+extern Mo *gGround;
+extern s32 gPictureBuffer;
+extern u8 gEffectCommands[];
+extern Nd *gGroundBlock;
+extern Tk *gMixTask;
+extern Particle *gRing;
+extern Mo *gHoleModel;
+extern Mo *gHoleModel2;
+extern s32 gHoleResource2;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
 
 void particleMixTask(s16 *a0);
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -174,21 +174,21 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     }
     case EFC_RING_CLOSE_HIDE:
-        if (D_801C7F10 != 0) {
-            D_801C7F10 = 0;
+        if (gGround != 0) {
+            gGround = 0;
         }
         taskEndAllOf(particleCopyColor);
-        if (D_801C7FF4 != 0) {
-            taskFree(D_801C7FF4);
-            D_801C7FF4 = 0;
+        if (gMixTask != 0) {
+            taskFree(gMixTask);
+            gMixTask = 0;
         }
         break;
     case EFC_RING_CLOSE_DEBUG:
-        if (D_801C7FF4 != 0) {
-            D_801C7FF4->x98 = D_801C8008;
-            D_801C7FF4->x9E = 0;
-            D_801C7FF4->x9C = 0;
-            D_801C7FF4->x94 |= 2;
+        if (gMixTask != 0) {
+            gMixTask->x98 = gHoleResource2;
+            gMixTask->x9E = 0;
+            gMixTask->x9C = 0;
+            gMixTask->x94 |= 2;
         } else {
             Resource *e = resourceFind(0xA, 0x616B7579);
             Tk *t;
@@ -196,12 +196,12 @@ s32 programMain(s32 mode, EffectMsg *a) {
             genKill(e);
             t = genMakeParticle(resourceData(e));
             taskSetFunc(t, particleCopyColor);
-            D_801C7FF4 = t;
-            D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
+            gMixTask = t;
+            gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
         }
         {
             Mo *m = resourceData(resourceFind(0x13, 0));
-            D_801C7F10 = m;
+            gGround = m;
             m->h12 |= 1;
         }
         groundPaintByName(0x72616E61, 0, 0);
@@ -213,25 +213,25 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     }
     case EFC_BG_CTD_READ:
-        D_801C7F14 = (s32)sectorBufferAlloc(0x20, 0);
+        gPictureBuffer = (s32)sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
-        imagesLoadFile(a->h[4] * 3 + 2, (SectorBuffer *)D_801C7F14, 0, 0, 0, 0, 0, 0, 0);
+        imagesLoadFile(a->h[4] * 3 + 2, (SectorBuffer *)gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ: {
-        Mo *m = D_801C7F10;
+        Mo *m = gGround;
         if (m != 0) {
-            D_801C7F10 = 0;
+            gGround = 0;
             m->h12 &= 0xFFFE;
         }
         taskEndAllOf(particleCopyColor);
-        if (D_801C7FF4 != 0) {
-            taskFree(D_801C7FF4);
-            D_801C7FF4 = 0;
+        if (gMixTask != 0) {
+            taskFree(gMixTask);
+            gMixTask = 0;
         }
         fileClose(gGroundFile);
         memFree(gGroundFile);
-        D_801C7FF0 = (Nd *)((u8 *)gGroundFile - 8);
-        D_801C7FF0 = D_801C7FF0->next;
+        gGroundBlock = (Nd *)((u8 *)gGroundFile - 8);
+        gGroundBlock = gGroundBlock->next;
         fileSetDirectory(0xB);
         memAllocAt(fileSize(a->h[4] * 3 + 3), gGroundFile);
         fileLoad(a->h[4] * 3 + 3, gGroundFile, 0);
@@ -245,7 +245,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
         fileMakeAll(gGroundFile);
-        h = (Hd *)((((D_801C7FF0->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        h = (Hd *)((((gGroundBlock->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n = memSize(h);
         if (n >= 0x11) {
             h = (Hd *)memAllocAt(n, h);
@@ -257,8 +257,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
             resourceAdd((Resource *)h, 0);
             h->f8 = ((Hd *)gGroundFile)->f0;
         }
-        if (D_801C7F14 != 0) {
-            memFree((void *)D_801C7F14);
+        if (gPictureBuffer != 0) {
+            memFree((void *)gPictureBuffer);
         }
         break;
     }
@@ -289,11 +289,11 @@ void particleMixTask(s16 *a0) {
         s = 0x1000;
         taskFree(a0);
     }
-    if (D_801C7FF4 != 0) {
-        D_801C7FF4->x98 = D_801C8008;
-        D_801C7FF4->x9E = 0;
-        D_801C7FF4->x9C = s;
-        D_801C7FF4->x94 |= 2;
+    if (gMixTask != 0) {
+        gMixTask->x98 = gHoleResource2;
+        gMixTask->x9E = 0;
+        gMixTask->x9C = s;
+        gMixTask->x94 |= 2;
     }
 }
 
@@ -306,10 +306,10 @@ void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C8010 = arg3;
-    D_801C8018 = arg2;
-    D_801C800C = obj->h;
-    D_801C8014 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -337,7 +337,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C8018;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -390,8 +390,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C8010;
-    s32 oz = D_801C8014;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -436,8 +436,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C8010;
-    oz = D_801C8014;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -474,8 +474,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C8010;
-    s32 oz = D_801C8014;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -523,8 +523,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C8010;
-    oz = D_801C8014;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -564,10 +564,10 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 void particleCopyColor(Particle *arg0) {
     if (!(particleIsLastFrame(arg0) & 0xFF)) {
         particleTask(arg0);
-        *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x68);
-        *(u16 *)((u8 *)arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x6A);
-        *(u16 *)((u8 *)arg0 + 0x6C) = (u16) *(u16 *)((u8 *)D_801C7FF8 + 0x6C);
-        *(s32 *)((u8 *)arg0 + 0x74) = (s32) *(s32 *)((u8 *)D_801C7FF8 + 0x74);
+        *(u16 *)((u8 *)arg0 + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
+        *(u16 *)((u8 *)arg0 + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
+        *(u16 *)((u8 *)arg0 + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
+        *(s32 *)((u8 *)arg0 + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
         return;
     }
     particleTask(arg0);
@@ -593,14 +593,14 @@ void programStart(void) {
     Mo *m;
 
     gPauseAllowed = 0;
-    toolsAddCommands(D_801C7F18);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     groundPaintByName(0x72616E61, 0, 0);
-    D_801C7FFC = resourceData(resourceFind(0xE, 0x72616E61));
+    gHoleModel = resourceData(resourceFind(0xE, 0x72616E61));
     e = (s32)resourceFind(0xE, 0x32616E61);
-    D_801C8008 = e;
+    gHoleResource2 = e;
     m = resourceData((Resource *)e);
-    D_801C8000 = m;
+    gHoleModel2 = m;
     for (i = 0; i != m->h14; i++) {
         SVECTOR *v = &m->w4[i];
         r = ratan2(v->vz, v->vx);
@@ -614,17 +614,17 @@ void programStart(void) {
     }
     {
         Mo *q = resourceData(resourceFind(0x13, 0));
-        D_801C7F10 = q;
+        gGround = q;
         q->h12 |= 1;
     }
-    if (D_801C7FF4 == 0) {
+    if (gMixTask == 0) {
         e = (s32)resourceFind(0xA, 0x616B7579);
         genKill((Resource *)e);
         e = (s32)genMakeParticle(resourceData((Resource *)e));
         taskSetFunc((void *)e, particleCopyColor);
-        D_801C7FF4 = (Tk *)e;
+        gMixTask = (Tk *)e;
     }
-    D_801C7FF8 = genNextParticle(0, resourceFind(0xA, 0x676E6972));
+    gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
@@ -715,12 +715,12 @@ void whirlTask(Wk *o) {
     }
 }
 
-void programFrame(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(gCameraMatrix); SetTransMatrix(gCameraMatrix); groundDrawWithHole((Ground *)D_801C7F10, gOt, (s16 *)&v); } }
+void programFrame(void) { SVECTOR v; if (gGround != NULL) { v = gHoleRect; SetRotMatrix(gCameraMatrix); SetTransMatrix(gCameraMatrix); groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&v); } }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C7F18);
-    if (D_801C7F10 != NULL) {
-        D_801C7F10->h12 = (u16) (D_801C7F10->h12 & 0xFFFE);
+    toolsRemoveCommands(gEffectCommands);
+    if (gGround != NULL) {
+        gGround->h12 = (u16) (gGround->h12 & 0xFFFE);
     }
     taskEndAllOf(particleCopyColor);
     gPauseAllowed = 1;

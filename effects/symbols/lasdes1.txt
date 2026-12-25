@@ -1,2 +1,10 @@
 // variables of this effect only
 gWobbleVerts = 0x801C8004;
+gVertColors = 0x801C8000;
+gTargetActor = 0x801C8008;
+gVertCount = 0x801C800C;
+gWobbleSize = 0x801C8010;
+gWobbleShift = 0x801C8014;
+gEffectCommands = 0x801C8018;
+gWobbleSpeed = 0x801C8060;
+gWobbleAngles = 0x801C8068;

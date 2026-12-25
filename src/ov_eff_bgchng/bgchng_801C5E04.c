@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6158, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_BG_CTD_READ = 0x100,   /* s file number */
@@ -8,9 +8,9 @@ enum {
     EFC_BG_PRD_OPEN = 0x102,   /* s file number */
 };
 
-extern SectorBuffer *D_801C6154;
-extern u8 D_801C6158[];
-extern s32 *D_801C61B8;
+extern SectorBuffer *gPictureBuffer;
+extern u8 gEffectCommands[];
+extern s32 *gGroundBlock;
 
 void programStart(void);
 void programFrame(void);
@@ -25,16 +25,16 @@ s32 programMain(s32 msg, EffectMsg *a) {
 
     switch (msg) {
     case EFC_BG_CTD_READ:
-        D_801C6154 = sectorBufferAlloc(0x20, 0);
+        gPictureBuffer = sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
-        imagesLoadFile(a->h[4] * 3 + 2, D_801C6154, 0, 0, 0, 0, 0, 0, 0);
+        imagesLoadFile(a->h[4] * 3 + 2, gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ:
         fileClose(gGroundFile);
         memFree(gGroundFile);
         p = (s32 *)gGroundFile;
-        D_801C61B8 = p - 2;
-        D_801C61B8 = (s32 *)p[-2];
+        gGroundBlock = p - 2;
+        gGroundBlock = (s32 *)p[-2];
         fileSetDirectory(0xB);
         memAllocAt(fileSize(a->h[4] * 3 + 3), gGroundFile);
         fileLoad(a->h[4] * 3 + 3, gGroundFile, 0);
@@ -44,7 +44,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
         fileMakeAll(gGroundFile);
-        q = (Resource *)((((D_801C61B8[1] & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        q = (Resource *)((((gGroundBlock[1] & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n = memSize(q);
         if (n > 0x10) {
             c = memAllocAt(n, q);
@@ -55,8 +55,8 @@ s32 programMain(s32 msg, EffectMsg *a) {
             resourceAdd(c, 0);
             c->flags = (c->flags & ~0x3F00) | ((gGroundFile->flags & 0x3F) << 8);
         }
-        if (D_801C6154 != 0) {
-            memFree(D_801C6154);
+        if (gPictureBuffer != 0) {
+            memFree(gPictureBuffer);
         }
         break;
     case 0:
@@ -78,7 +78,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
 
 void programStart(void) {
     gPauseAllowed = 0;
-    toolsAddCommands(D_801C6158);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -86,6 +86,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6158);
+    toolsRemoveCommands(gEffectCommands);
     gPauseAllowed = 1;
 }

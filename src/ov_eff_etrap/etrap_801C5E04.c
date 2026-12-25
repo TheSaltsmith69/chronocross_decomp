@@ -1,19 +1,19 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C618C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_LUSTER = 0x100,   /* s sin-x, s sin-v */
     EFC_ENVMAP = 0x101,
 };
 
-extern s32 D_801C6184;
-extern s32 D_801C6188;
-extern u8 D_801C618C[];
-extern BattleChar D_801C61D4[];
-extern BattleChar D_801C64D4[];
-extern BattleCharFunc D_801C67D4;
-extern BattleCharFunc D_801C67D8;
+extern s32 gNewCasterCount;
+extern s32 gNewTargetCount;
+extern u8 gEffectCommands[];
+extern BattleChar gNewCasters[]; /* copies of the characters: caster and targets are other ones here */
+extern BattleChar gNewTargets[];
+extern BattleCharFunc gOldCasterFinder; /* to put it back at the end */
+extern BattleCharFunc gOldTargetFinder;
 
 BattleChar *replacedCaster(s32 index);
 BattleChar *replacedTarget(s32 index);
@@ -53,10 +53,10 @@ BattleChar *replacedCaster(s32 index) {
     if (index < 0) {
         return otherCaster();
     }
-    if (index >= D_801C6184) {
+    if (index >= gNewCasterCount) {
         return 0;
     }
-    return &D_801C61D4[index];
+    return &gNewCasters[index];
 }
 
 /* Used in place of the usual target finder while the effect runs. */
@@ -65,25 +65,25 @@ BattleChar *replacedTarget(s32 index) {
     if (index < 0) {
         return otherTarget();
     }
-    if (index >= D_801C6188) {
+    if (index >= gNewTargetCount) {
         return 0;
     }
-    return &D_801C64D4[index];
+    return &gNewTargets[index];
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C618C);
-    D_801C6184 = 0;
-    D_801C67D8 = gTargetFinder;
-    D_801C67D4 = gCasterFinder;
-    while (lookupTarget(D_801C6184) != 0) {
-        D_801C61D4[D_801C6184] = *lookupTarget(D_801C6184);
-        D_801C6184++;
+    toolsAddCommands(gEffectCommands);
+    gNewCasterCount = 0;
+    gOldTargetFinder = gTargetFinder;
+    gOldCasterFinder = gCasterFinder;
+    while (lookupTarget(gNewCasterCount) != 0) {
+        gNewCasters[gNewCasterCount] = *lookupTarget(gNewCasterCount);
+        gNewCasterCount++;
     }
-    D_801C6188 = 0;
-    while (lookupCaster(D_801C6188) != 0) {
-        D_801C64D4[D_801C6188] = *lookupCaster(D_801C6188);
-        D_801C6188++;
+    gNewTargetCount = 0;
+    while (lookupCaster(gNewTargetCount) != 0) {
+        gNewTargets[gNewTargetCount] = *lookupCaster(gNewTargetCount);
+        gNewTargetCount++;
     }
     setTargetFinder(replacedTarget);
     setCasterFinder(replacedCaster);
@@ -94,7 +94,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C618C);
-    setTargetFinder(D_801C67D8);
-    setCasterFinder(D_801C67D4);
+    toolsRemoveCommands(gEffectCommands);
+    setTargetFinder(gOldTargetFinder);
+    setCasterFinder(gOldCasterFinder);
 }

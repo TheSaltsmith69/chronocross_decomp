@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C68DC, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CTD_READ = 0x100,
@@ -12,18 +12,18 @@ enum {
 
 extern u8 gFogOn;
 extern MATRIX *gReflectMatrix;
-extern s32 D_801C68D8;
-extern u8 D_801C68DC[];
-extern s32 D_801C696C;
-extern u32 D_801C6970;
-extern s32 D_801C6974;
-extern s32 D_801C6978;
-extern Model *D_801C697C;
-extern Model *D_801C6980;
-extern Model *D_801C6984;
-extern BattleChar *D_801C698C;
-extern Actor *D_801C6990;
-extern s32 D_801C6994;
+extern s32 gPictureBuffer;
+extern u8 gEffectCommands[];
+extern s32 gStepTime; /* frames in this step */
+extern u32 gStep;
+extern s32 gMonsterLoaded;
+extern s32 gTextureShift;
+extern Model *gBody0;
+extern Model *gBody1;
+extern Model *gBody2;
+extern BattleChar *gWho; /* the character being worked on */
+extern Actor *gMonsterActor;
+extern s32 gMonsterFile;
 void RotMatrixXZY(SVECTOR *, MATRIX *);
 void actorTextureSet(s32, s32);
 void actorTextureReset();
@@ -44,9 +44,9 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
     switch (mode) {
     case EFC_CTD_READ:
-        D_801C68D8 = (s32)sectorBufferAlloc(0x20, 0);
+        gPictureBuffer = (s32)sectorBufferAlloc(0x20, 0);
         fileSetDirectory(0xB);
-        imagesLoadFile(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
+        imagesLoadFile(0x53, (SectorBuffer *)gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_PRD_READ:
         fileClose(gGroundFile);
@@ -91,50 +91,50 @@ void commandMonRead(s32 arg0) {
     fileSetDirectory(0xE);
     temp_s0 = (arg0 * 3) + 0xC3;
     temp_v0 = (s32)memAlloc(fileSize(temp_s0), 1, 6);
-    D_801C6994 = temp_v0;
+    gMonsterFile = temp_v0;
     fileLoad(temp_s0, (void *)temp_v0, 0);
-    D_801C6974 = 1;
+    gMonsterLoaded = 1;
 }
 
 void commandMonInit() {
     Actor *temp_v0;
 
-    actorFileToPointers((void *)D_801C6994);
-    temp_v0 = actorCreate((void *)D_801C6994, 0);
-    D_801C6990 = temp_v0;
+    actorFileToPointers((void *)gMonsterFile);
+    temp_v0 = actorCreate((void *)gMonsterFile, 0);
+    gMonsterActor = temp_v0;
     actorSetTexture(temp_v0, 1, 0, 0x200, 0x100);
-    actorSetClut(D_801C6990, 0x100, 0xEC);
-    actorSetMotionSpeed(D_801C6990, 0x40);
-    actorMoveUvDown(D_801C6990);
-    actorClearFlags(D_801C6990, ACTOR_SHADOW);
-    actorStartMotion(D_801C6990, 0xD, 0);
-    actorBoneMatrices(D_801C6990);
-    actorWorldMatrices(D_801C6990);
-    actorUpdateMotion(D_801C6990);
-    D_801C6974 = 1;
-    D_801C6990->h2A = 0x40;
+    actorSetClut(gMonsterActor, 0x100, 0xEC);
+    actorSetMotionSpeed(gMonsterActor, 0x40);
+    actorMoveUvDown(gMonsterActor);
+    actorClearFlags(gMonsterActor, ACTOR_SHADOW);
+    actorStartMotion(gMonsterActor, 0xD, 0);
+    actorBoneMatrices(gMonsterActor);
+    actorWorldMatrices(gMonsterActor);
+    actorUpdateMotion(gMonsterActor);
+    gMonsterLoaded = 1;
+    gMonsterActor->h2A = 0x40;
 }
 
 /* Never used. */
 void newFormFree(void) {
-    if (D_801C6974 != 0) {
-        actorFree(D_801C6990);
-        memFree((void *)D_801C6994);
+    if (gMonsterLoaded != 0) {
+        actorFree(gMonsterActor);
+        memFree((void *)gMonsterFile);
     }
-    D_801C6974 = 0;
+    gMonsterLoaded = 0;
 }
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C687C);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNameMonInit);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6888);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNameMonRead);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6894);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNamePrdOpen);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68A0);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNamePrdRead);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68AC);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNoDefaults);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68B0);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gNameCtdRead);
 
 void programStart(void) {
     BattleChar *ac;
@@ -144,11 +144,11 @@ void programStart(void) {
     gPauseAllowed = 0;
     ac = lookupCaster(0);
     k = ac->actor;
-    D_801C698C = ac;
-    D_801C696C = 0;
-    D_801C697C = resourceData(resourceFind(0xE, 0x30646F62));
-    D_801C6980 = resourceData(resourceFind(0xE, 0x31646F62));
-    D_801C6984 = resourceData(resourceFind(0xE, 0x32646F62));
+    gWho = ac;
+    gStepTime = 0;
+    gBody0 = resourceData(resourceFind(0xE, 0x30646F62));
+    gBody1 = resourceData(resourceFind(0xE, 0x31646F62));
+    gBody2 = resourceData(resourceFind(0xE, 0x32646F62));
     t = resourceData(resourceFind(0x19, 0x30307865));
     actorClearMoreMotions(k);
     actorStartMotion(k, 1, 1);
@@ -171,7 +171,7 @@ void programStart(void) {
         DrawSync(0);
     }
     actorTextureSet(0x95, 0x3BC0);
-    toolsAddCommands(D_801C68DC);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -186,18 +186,18 @@ void programFrame(void) {
     s32 s;
     void *t;
 
-    D_801C696C += gFrames;
-    s = D_801C696C << 5;
-    D_801C698C = lookupCaster(0);
-    k = D_801C698C->actor;
+    gStepTime += gFrames;
+    s = gStepTime << 5;
+    gWho = lookupCaster(0);
+    k = gWho->actor;
     v.vx = k->pos.vx >> 12;
     v.vy = k->pos.vy >> 12;
     v.vz = k->pos.vz >> 12;
-    switch (D_801C6970) {
+    switch (gStep) {
     case 0:
         if (waitScriptMotion(k, 0) != 0) {
-            D_801C6970 = 1;
-            D_801C696C = 0;
+            gStep = 1;
+            gStepTime = 0;
         }
         break;
     case 1:
@@ -213,11 +213,11 @@ void programFrame(void) {
         SetTransMatrix(&m2);
         if (s > 0x1000) {
             s = 0x1000;
-            D_801C696C = 0;
-            D_801C6970 = 2;
+            gStepTime = 0;
+            gStep = 2;
         }
         lightsApplyTurned(&v, gReflectMatrix, 1);
-        modelDrawFlags(0xE, D_801C697C, D_801C6980, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, gBody0, gBody1, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 2:
         r = k->rot;
@@ -231,53 +231,53 @@ void programFrame(void) {
         SetTransMatrix(&m2);
         if (s > 0x1000) {
             s = 0x1000;
-            D_801C696C = 0;
-            D_801C6970 = 3;
-            D_801C698C = lookupChar(1);
-            D_801C6990 = D_801C698C->actor;
+            gStepTime = 0;
+            gStep = 3;
+            gWho = lookupChar(1);
+            gMonsterActor = gWho->actor;
             t = resourceData(resourceFind(0x19, 0x31307865));
-            actorClearMoreMotions(D_801C6990);
-            actorSetMoreMotions(D_801C6990, t);
-            actorStartMotion(D_801C6990, 0x80, 1);
-            actorUpdateMotion(D_801C6990);
+            actorClearMoreMotions(gMonsterActor);
+            actorSetMoreMotions(gMonsterActor, t);
+            actorStartMotion(gMonsterActor, 0x80, 1);
+            actorUpdateMotion(gMonsterActor);
         }
         lightsApplyTurned(&v, gReflectMatrix, 1);
-        modelDrawFlags(0xE, D_801C6980, D_801C6984, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, gBody1, gBody2, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 3:
         actorTextureReset();
         gFogOn = 0;
         actorSetFlags(k, ACTOR_HIDDEN);
-        actorClearFlags(D_801C6990, ACTOR_HIDDEN);
-        D_801C6990->pos = k->pos;
-        D_801C6990->rot = k->rot;
-        D_801C6990->loop = 0;
-        if (waitScriptMotion(D_801C6990, 0) != 0) {
-            actorClearMoreMotions(D_801C6990);
-            actorStartMotion(D_801C6990, 1, 0x1E);
-            actorUpdateMotion(D_801C6990);
-            D_801C6970 = 4;
-            D_801C696C = 0;
+        actorClearFlags(gMonsterActor, ACTOR_HIDDEN);
+        gMonsterActor->pos = k->pos;
+        gMonsterActor->rot = k->rot;
+        gMonsterActor->loop = 0;
+        if (waitScriptMotion(gMonsterActor, 0) != 0) {
+            actorClearMoreMotions(gMonsterActor);
+            actorStartMotion(gMonsterActor, 1, 0x1E);
+            actorUpdateMotion(gMonsterActor);
+            gStep = 4;
+            gStepTime = 0;
         }
         break;
     case 4:
-        D_801C6990->loop = 1;
+        gMonsterActor->loop = 1;
         break;
     }
     if (gFrames != 0) {
-        D_801C6978 = (D_801C6978 + 1) & 0x3F;
-        rc.x = D_801C6978 + 0x240;
+        gTextureShift = (gTextureShift + 1) & 0x3F;
+        rc.x = gTextureShift + 0x240;
         rc.y = 0x180;
-        rc.w = 0x40 - D_801C6978;
+        rc.w = 0x40 - gTextureShift;
         rc.h = 0x80;
         MoveImage(&rc, 0x140, 0x180);
         DrawSync(0);
-        if (D_801C6978 != 0) {
+        if (gTextureShift != 0) {
             rc.x = 0x240;
             rc.y = 0x180;
-            rc.w = D_801C6978;
+            rc.w = gTextureShift;
             rc.h = 0x80;
-            MoveImage(&rc, 0x180 - D_801C6978, 0x180);
+            MoveImage(&rc, 0x180 - gTextureShift, 0x180);
             DrawSync(0);
         }
     }
@@ -287,42 +287,42 @@ void programEnd(void) {
     Actor *temp_s1;
     BattleChar *temp_v0;
 
-    if (D_801C68D8 != 0) {
-        memFree((void *)D_801C68D8);
+    if (gPictureBuffer != 0) {
+        memFree((void *)gPictureBuffer);
     }
     temp_v0 = lookupCaster(0);
     temp_s1 = temp_v0->actor;
-    D_801C698C = temp_v0;
+    gWho = temp_v0;
     actorClearMoreMotions(temp_s1);
     actorStartMotion(temp_s1, 1, 0x14);
     actorUpdateMotion(temp_s1);
     actorSetMeshFlags(temp_s1, 3, 1);
     actorTextureReset();
     temp_s1->loop = 1;
-    toolsRemoveCommands(D_801C68DC);
+    toolsRemoveCommands(gEffectCommands);
     gPauseAllowed = 1;
 }
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68D8);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gPictureBuffer);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68DC);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gEffectCommands);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C696C);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gStepTime);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6970);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gStep);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6974);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gMonsterLoaded);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6978);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gTextureShift);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C697C);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gBody0);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6980);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gBody1);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6984);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gBody2);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C698C);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gWho);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6990);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gMonsterActor);
 
-INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C6994);
+INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", gMonsterFile);

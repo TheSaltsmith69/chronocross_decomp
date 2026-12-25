@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6104, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_MIME = 0x100,
@@ -8,8 +8,8 @@ enum {
     EFC_HIDE_ENV = 0x102,
 };
 
-extern u8 D_801C6104[];
-extern BattleChar *D_801C6178;
+extern u8 gEffectCommands[];
+extern BattleChar *gWho; /* the character being worked on */
 
 void programStart(void);
 void programFrame(void);
@@ -72,13 +72,13 @@ s32 programMain(s32 k, EffectMsg *e) {
 
 void programStart(void) {
     s32 i;
-    toolsAddCommands(D_801C6104);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     i = 0;
-    while ((D_801C6178 = lookupCaster(i)) != 0) {
+    while ((gWho = lookupCaster(i)) != 0) {
         i++;
-        D_801C6178->hC = 0x80;
-        scriptStart(D_801C6178->actor, 0x80, D_801C6178->b1A);
+        gWho->hC = 0x80;
+        scriptStart(gWho->actor, 0x80, gWho->b1A);
     }
 }
 
@@ -86,5 +86,5 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6104);
+    toolsRemoveCommands(gEffectCommands);
 }

@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C68D0, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_SUSPEND = 0x100,   /* s takasa, s houbutu */
@@ -13,15 +13,15 @@ typedef struct {
     s16 amp, k;
 } Wk;
 
-extern Resource *D_801C68C4;
-extern s32 D_801C68C8;
-extern s32 D_801C68CC;
-extern u8 D_801C68D0[];
-extern SVECTOR D_801C6900;
-extern BattleChar D_801C6910[];
-extern BattleChar D_801C6C10[];
-extern BattleChar *(*D_801C6F10)(s32);
-extern BattleChar *(*D_801C6F14)(s32);
+extern Resource *gOpenFile;
+extern s32 gNewCasterCount;
+extern s32 gNewTargetCount;
+extern u8 gEffectCommands[];
+extern SVECTOR gSuckInPoint; /* where the character is pulled to */
+extern BattleChar gNewCasters[]; /* copies of the characters: caster and targets are other ones here */
+extern BattleChar gNewTargets[];
+extern BattleChar *(*gOldCasterFinder)(s32);
+extern BattleChar *(*gOldTargetFinder)(s32);
 
 BattleChar *replacedCaster(s32 index);
 BattleChar *replacedTarget(s32 index);
@@ -63,10 +63,10 @@ BattleChar *replacedCaster(s32 index) {
     if (index < 0) {
         return otherCaster();
     }
-    if (index >= D_801C68C8) {
+    if (index >= gNewCasterCount) {
         return 0;
     }
-    return &D_801C6910[index];
+    return &gNewCasters[index];
 }
 
 /* Used in place of the usual target finder while the effect runs. */
@@ -75,10 +75,10 @@ BattleChar *replacedTarget(s32 index) {
     if (index < 0) {
         return otherTarget();
     }
-    if (index >= D_801C68CC) {
+    if (index >= gNewTargetCount) {
         return 0;
     }
-    return &D_801C6C10[index];
+    return &gNewTargets[index];
 }
 
 void programStart(void) {
@@ -92,15 +92,15 @@ void programStart(void) {
 
     best = 0x7FFF;
     charPlace(&e, 0x19, 0);
-    D_801C68CC = 0;
+    gNewTargetCount = 0;
     p.vx = e.t[0];
     p.vy = e.t[1];
     p.vz = e.t[2];
-    D_801C6F14 = gTargetFinder;
-    D_801C6F10 = gCasterFinder;
-    while (lookupTarget(D_801C68CC) != 0) {
-        D_801C6C10[D_801C68CC] = *lookupTarget(D_801C68CC);
-        D_801C68CC++;
+    gOldTargetFinder = gTargetFinder;
+    gOldCasterFinder = gCasterFinder;
+    while (lookupTarget(gNewTargetCount) != 0) {
+        gNewTargets[gNewTargetCount] = *lookupTarget(gNewTargetCount);
+        gNewTargetCount++;
     }
     i = 0;
     while ((o = lookupChar(i++)) != 0) {
@@ -114,19 +114,19 @@ void programStart(void) {
             near = o;
         }
     }
-    D_801C68C8 = 1;
-    D_801C6910[0] = *near;
+    gNewCasterCount = 1;
+    gNewCasters[0] = *near;
     setTargetFinder(replacedTarget);
     setCasterFinder(replacedCaster);
     h = resourceFind(0x25, 0x706D6F63);
     if (h != 0) {
-        D_801C68C4 = unpackNew(resourceData(h), 0);
-        fileOpen(D_801C68C4);
-        fileUseAll(D_801C68C4);
-        fileDropAfterDraw(D_801C68C4);
-        fileMakeAll(D_801C68C4);
+        gOpenFile = unpackNew(resourceData(h), 0);
+        fileOpen(gOpenFile);
+        fileUseAll(gOpenFile);
+        fileDropAfterDraw(gOpenFile);
+        fileMakeAll(gOpenFile);
     }
-    toolsAddCommands(D_801C68D0);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -147,7 +147,7 @@ void suckIn(s32 arg0, EffectMsg *arg1)
   timelineStartByName(0x70617274);
 }
 
-/* Suck a character into the point D_801C6900: a wave runs along the body and pulls the vertices it has passed. */
+/* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
 void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
@@ -170,9 +170,9 @@ void suckInTask(Wk *wk) {
         actorCountVerts(obj, &n0);
         v = gVertBuffer;
         for (i = 0; i != n0; i++, v++) {
-            d0.vx = v->vx - D_801C6900.vx;
-            d0.vy = v->vy - D_801C6900.vy;
-            d0.vz = v->vz - D_801C6900.vz;
+            d0.vx = v->vx - gSuckInPoint.vx;
+            d0.vy = v->vy - gSuckInPoint.vy;
+            d0.vz = v->vz - gSuckInPoint.vz;
             Square0(&d0, &sq0);
             r = SquareRoot0(sq0.vx + sq0.vy + sq0.vz);
             if (r < min) {
@@ -187,9 +187,9 @@ void suckInTask(Wk *wk) {
     }
     wk->t += gFrames;
     if (wk->t > wk->dur) {
-        obj->pos.vx = D_801C6900.vx << 12;
-        obj->pos.vy = D_801C6900.vy << 12;
-        obj->pos.vz = D_801C6900.vz << 12;
+        obj->pos.vx = gSuckInPoint.vx << 12;
+        obj->pos.vy = gSuckInPoint.vy << 12;
+        obj->pos.vz = gSuckInPoint.vz << 12;
         taskFree(wk);
         return;
     }
@@ -228,9 +228,9 @@ void suckInTask(Wk *wk) {
     lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->pos.vy >> 12) + amp / 2;
     k = wk->k;
     for (i = 0; i != n1; i++, v++) {
-        d.vx = v->vx - D_801C6900.vx;
-        d.vy = v->vy - D_801C6900.vy;
-        d.vz = v->vz - D_801C6900.vz;
+        d.vx = v->vx - gSuckInPoint.vx;
+        d.vy = v->vy - gSuckInPoint.vy;
+        d.vz = v->vz - gSuckInPoint.vz;
         Square0(&d, &sq);
         SquareRoot0(sq.vx + sq.vy + sq.vz);
         if (v->vy < lim) {
@@ -251,12 +251,12 @@ void suckInTask(Wk *wk) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C68D0);
-    if (D_801C68C4 != 0) {
-        fileClose(D_801C68C4);
-        memFree(D_801C68C4);
-        D_801C68C4 = 0;
+    toolsRemoveCommands(gEffectCommands);
+    if (gOpenFile != 0) {
+        fileClose(gOpenFile);
+        memFree(gOpenFile);
+        gOpenFile = 0;
     }
-    setTargetFinder(D_801C6F14);
-    setCasterFinder(D_801C6F10);
+    setTargetFinder(gOldTargetFinder);
+    setCasterFinder(gOldCasterFinder);
 }

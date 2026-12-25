@@ -1,0 +1,4 @@
+// variables of this effect only
+gPictureBuffer = 0x801C6154;
+gEffectCommands = 0x801C6158;
+gGroundBlock = 0x801C61B8;

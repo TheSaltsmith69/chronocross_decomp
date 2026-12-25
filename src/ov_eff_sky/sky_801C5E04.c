@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6508, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_NEGAPOSI = 0x100,
@@ -40,7 +40,7 @@ typedef struct {
     u32 code[2];
 } Stp;
 
-extern u8 D_801C6508[];
+extern u8 gEffectCommands[];
 
 void colorFadeTask(F2CD70 *arg0);
 void programStart(void);
@@ -119,7 +119,7 @@ void programStart(void) {
     BattleChar *ac;
     s32 i;
 
-    toolsAddCommands(D_801C6508);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -256,6 +256,6 @@ void screenNegativeTask(s16 *a0) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C6508);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }

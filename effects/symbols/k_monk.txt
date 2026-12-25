@@ -1,0 +1,3 @@
+// variables of this effect only
+gEffectCommands = 0x801C6104;
+gWho = 0x801C6178;

@@ -32,12 +32,12 @@ typedef struct {
     u16 idx[4];
 } Quad;
 
-extern s32 D_801C6F70;
-extern u16 D_801C6F78;
-extern s32 D_801C6F7C;
-extern s32 D_801C6F80;
-extern s32 D_801C6F84;
-extern BattleChar *D_801C6F90;
+extern s32 gUnused6F70;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern BattleChar *gWho; /* the character being worked on */
 
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
@@ -81,10 +81,10 @@ void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C6F7C = arg3;
-    D_801C6F84 = arg2;
-    D_801C6F78 = obj->h;
-    D_801C6F80 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -112,7 +112,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C6F84;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -165,8 +165,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C6F7C;
-    s32 oz = D_801C6F80;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -211,8 +211,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C6F7C;
-    oz = D_801C6F80;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -249,8 +249,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C6F7C;
-    s32 oz = D_801C6F80;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -298,8 +298,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C6F7C;
-    oz = D_801C6F80;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -339,15 +339,15 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 void programStart(void) {
     BattleChar *temp_v0;
 
-    D_801C6F70 = 0;
+    gUnused6F70 = 0;
     effectScriptStart();
     temp_v0 = lookupCaster(0);
-    D_801C6F90 = temp_v0;
+    gWho = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
 
-void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += gFrames; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(gOt + 50, p); }
+void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; gUnused6F70 += gFrames; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(gOt + 50, p); }
 
 void programEnd(void) {
 }

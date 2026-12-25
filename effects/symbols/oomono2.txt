@@ -1,2 +1,17 @@
 // variables of this effect only
 gChains = 0x801C7E84;
+gActorMemName = 0x801C7D8C;
+gMotionMemName = 0x801C7D98;
+gEffectCommands = 0x801C7DA4;
+gEffectTime = 0x801C7DEC;
+gChainGap = 0x801C7DF4;
+gUnusedChainEnd = 0x801C7E14;
+gCasterActor = 0x801C7E24;
+gTargetActors = 0x801C7E34;
+gTargetCount = 0x801C7E4C;
+gWho = 0x801C7E50;
+gShootTime = 0x801C7E74;
+gShootFrames = 0x801C7E78;
+gChainCounts = 0x801CCDE4;
+gChainTarget = 0x801CCE34;
+gShootSpeed = 0x801CCE44;

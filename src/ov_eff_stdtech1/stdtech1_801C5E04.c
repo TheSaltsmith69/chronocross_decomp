@@ -1,13 +1,13 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C5F44, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_LUSTER = 0x100,   /* s sin-x, s sin-v */
     EFC_ENVMAP = 0x101,
 };
 
-extern u8 D_801C5F44[];
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -40,7 +40,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C5F44);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     trailsAlloc(1);
     trailsClear();
@@ -50,6 +50,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C5F44);
+    toolsRemoveCommands(gEffectCommands);
     trailsFree();
 }

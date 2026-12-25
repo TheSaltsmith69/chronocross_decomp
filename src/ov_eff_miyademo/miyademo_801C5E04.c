@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C69C8, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_BG_PRD_READ = 0x100,   /* s file number */
@@ -42,23 +42,23 @@ extern u8 *gPacketBuffers[2];
 extern s32 gPacketBufferNow;
 extern s32 gPacketsBefore[2];
 extern u8 *gPacketStart;
-extern Hd *D_801C69A4;
-extern s32 D_801C69AC;
-extern s32 D_801C69B0;
-extern s16 D_801C69B4[];
-extern u8 D_801C69C8[];
-extern Nd *D_801C6A10;
-extern Ob *D_801C6A20[];
-extern u8 *D_801C6A40;
-extern Hd *D_801C6A48;
-extern s32 D_801C6A50;
-extern s32 D_801C6A54;
-extern s32 D_801C6A58;
-extern s32 D_801C6A5C;
-extern s32 D_801C6A60[2];
-extern u8 D_801C6A68;
-extern s32 D_801C6A6C;
-extern s32 D_801C6A70;
+extern Hd *gSmallGround; /* the ground without what the demo doesn't need */
+extern s32 gGroundLoads;
+extern s32 gGroundsShown;
+extern s16 gGroundNumbers[];
+extern u8 gEffectCommands[];
+extern Nd *gGroundBlock;
+extern Ob *gCameraScripts[];
+extern u8 *gBigPacketBuffer; /* all the memory that is free */
+extern Hd *gPacketBuffersBefore;
+extern s32 gPacketBefore;
+extern s32 gPacketEndBefore;
+extern s32 gPacketStartBefore;
+extern s32 gPacketSizeBefore;
+extern s32 gPacketsKept[2];
+extern u8 gTimeShifterBefore;
+extern s32 gPacketNumberBefore;
+extern s32 gGroundNext;
 s32 VSync(s32);
 void *toolsAlloc(s32);
 s32 timelineIsRunning(s32);
@@ -95,44 +95,44 @@ s32 programMain(s32 a, EffectMsg *b) {
     switch (a) {
     case EFC_BG_PRD_READ:
         fileSetDirectory(6);
-        fileLoad(D_801C69B4[D_801C6A70++ % 9] + 0x12, D_801C6A48, 0);
-        *(u8 *)&D_801C69AC = 1;
+        fileLoad(gGroundNumbers[gGroundNext++ % 9] + 0x12, gPacketBuffersBefore, 0);
+        *(u8 *)&gGroundLoads = 1;
         break;
     case EFC_BG_PRD_OPEN:
-        if (*(u8 *)&D_801C69AC == 0) {
+        if (*(u8 *)&gGroundLoads == 0) {
             break;
         }
-        *(u8 *)&D_801C69AC = 0;
+        *(u8 *)&gGroundLoads = 0;
         filesWait(0);
         fileClose(gGroundFile);
         memFree(gGroundFile);
-        D_801C6A10 = (Nd *)((u8 *)gGroundFile - 8);
-        D_801C6A10 = D_801C6A10->next;
-        n = memSize(D_801C6A48);
-        memFree(D_801C6A48);
-        memAllocAt(n, D_801C6A48);
-        fileOpen((Resource *)D_801C6A48);
-        groundFileLoadNow(D_801C6A48);
-        groundFileShrink((Nh *)D_801C6A48);
-        fileClose((Resource *)D_801C6A48);
-        m = memSize(D_801C6A48);
+        gGroundBlock = (Nd *)((u8 *)gGroundFile - 8);
+        gGroundBlock = gGroundBlock->next;
+        n = memSize(gPacketBuffersBefore);
+        memFree(gPacketBuffersBefore);
+        memAllocAt(n, gPacketBuffersBefore);
+        fileOpen((Resource *)gPacketBuffersBefore);
+        groundFileLoadNow(gPacketBuffersBefore);
+        groundFileShrink((Nh *)gPacketBuffersBefore);
+        fileClose((Resource *)gPacketBuffersBefore);
+        m = memSize(gPacketBuffersBefore);
         memAllocAt(m, gGroundFile);
-        memcpy(gGroundFile, D_801C6A48, m);
-        memFree(D_801C6A48);
-        memAllocAt(n, D_801C6A48);
+        memcpy(gGroundFile, gPacketBuffersBefore, m);
+        memFree(gPacketBuffersBefore);
+        memAllocAt(n, gPacketBuffersBefore);
         fileOpen(gGroundFile);
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
-        if (D_801C69A4 != 0) {
-            modelFileToPointers((s32)resourceData((Resource *)D_801C69A4));
-            o = modelCreate(resourceData((Resource *)D_801C69A4), 0, 1);
-            h1 = resourceWrap(0x13, D_801C69A4->w4, groundMake(o, 0));
+        if (gSmallGround != 0) {
+            modelFileToPointers((s32)resourceData((Resource *)gSmallGround));
+            o = modelCreate(resourceData((Resource *)gSmallGround), 0, 1);
+            h1 = resourceWrap(0x13, gSmallGround->w4, groundMake(o, 0));
             h1->f8 = ((Hd *)gGroundFile)->f0;
             modelFree(o);
-            memFree(D_801C69A4);
+            memFree(gSmallGround);
         }
         fileMakeAll(gGroundFile);
-        if (D_801C69B0 < 5) {
+        if (gGroundsShown < 5) {
             q = (Ob *)fileFindResource(0x16, 0, ((Hd *)gGroundFile)->f0);
             if (q != 0) {
                 soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
@@ -141,18 +141,18 @@ s32 programMain(s32 a, EffectMsg *b) {
             cnt = 0;
             while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)gGroundFile)->f0)) != 0) {
                 if (q->b4 == 0x69) {
-                    D_801C6A20[cnt] = q;
+                    gCameraScripts[cnt] = q;
                     cnt++;
                 }
             }
             if (cnt != 0) {
-                cameraScriptStartRes(D_801C6A20[rand() % cnt]);
+                cameraScriptStartRes(gCameraScripts[rand() % cnt]);
             }
         }
-        if (D_801C69B0++ < 5) {
+        if (gGroundsShown++ < 5) {
             timelineStartByName(0x6179696D);
         }
-        h = (Hd *)((((D_801C6A10->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        h = (Hd *)((((gGroundBlock->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n2 = memSize(h);
         if ((u32)n2 >= 0x11) {
             h = (Hd *)memAllocAt(n2, h);
@@ -202,7 +202,7 @@ void groundFileShrink(Nh *a) {
     for (i = n; i != 0; i--) {
         p = (Nh *)(*op-- + (s32)a);
         if (p->u.a.k == 0x12) {
-            r = (Nh *)(D_801C69A4 = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
+            r = (Nh *)(gSmallGround = memAlloc(p->u.a.sz * 4 + 0xC, 1, 1));
             memcpy(r, p, p->u.a.sz * 4 + 0xC);
         }
         if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
@@ -244,23 +244,23 @@ void resourceLoadNow(Resource *a) {
     }
 }
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6978);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gNameBgPrdOpen);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6984);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gNoDefaults);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6988);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gLabelsBgPrdRead);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6994);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gTypesBgPrdRead);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6998);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gNameBgPrdRead);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C69A4);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gSmallGround);
 
-s32 D_801C69AC RODATA = 0;
+s32 gGroundLoads RODATA = 0;
 
-s32 D_801C69B0 RODATA = 0;
+s32 gGroundsShown RODATA = 0;
 
-s16 D_801C69B4[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 0};
+s16 gGroundNumbers[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 0};
 
 /* Load the pictures and sounds of the file at once. */
 void groundFileLoadNow(Hd *arg0) {
@@ -282,14 +282,14 @@ void programStart(void) {
     u8 b;
     s32 unused[2];
 
-    toolsAddCommands(D_801C69C8);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     semaphoreUp();
     gPauseAllowed = 0;
-    D_801C6A70 = rand();
+    gGroundNext = rand();
     gFramesStop = 1;
     n = memLargest() & ~7;
-    D_801C6A40 = memAlloc(n, 1, 1);
+    gBigPacketBuffer = memAlloc(n, 1, 1);
     DrawSync(0);
     VSync(0);
     n >>= 1;
@@ -298,26 +298,26 @@ void programStart(void) {
     f = *(volatile s32 *)&gPacketBufferSize;
     q = gPacketBufferNow;
     *(volatile s32 *)&gPacketBufferSize = n;
-    D_801C6A50 = (s32)gPacket;
-    D_801C6A54 = (s32)gPacketEnd;
-    ((s32 *)&D_801C6A48)[0] = (s32)gPacketBuffers[0];
-    ((s32 *)&D_801C6A48)[1] = (s32)gPacketBuffers[1];
-    D_801C6A60[0] = gPacketsBefore[0];
-    D_801C6A60[1] = gPacketsBefore[1];
-    D_801C6A58 = (s32)gPacketStart;
-    D_801C6A5C = f;
-    D_801C6A68 = b;
-    D_801C6A6C = q;
-    gPacketBuffers[0] = D_801C6A40;
-    gPacketBuffers[1] = D_801C6A40 + n;
-    gPacket = D_801C6A40;
-    gPacketStart = D_801C6A40;
-    gPacketEnd = D_801C6A40 + n - gPacketReserve - 0x800;
+    gPacketBefore = (s32)gPacket;
+    gPacketEndBefore = (s32)gPacketEnd;
+    ((s32 *)&gPacketBuffersBefore)[0] = (s32)gPacketBuffers[0];
+    ((s32 *)&gPacketBuffersBefore)[1] = (s32)gPacketBuffers[1];
+    gPacketsKept[0] = gPacketsBefore[0];
+    gPacketsKept[1] = gPacketsBefore[1];
+    gPacketStartBefore = (s32)gPacketStart;
+    gPacketSizeBefore = f;
+    gTimeShifterBefore = b;
+    gPacketNumberBefore = q;
+    gPacketBuffers[0] = gBigPacketBuffer;
+    gPacketBuffers[1] = gBigPacketBuffer + n;
+    gPacket = gBigPacketBuffer;
+    gPacketStart = gBigPacketBuffer;
+    gPacketEnd = gBigPacketBuffer + n - gPacketReserve - 0x800;
     packetBufferUse(q);
 }
 
 void programFrame(void) {
-    if (!(timelineIsRunning(0) & 0xFF) && (gSemaphore == 1) && (gPacketBufferNow != D_801C6A6C)) {
+    if (!(timelineIsRunning(0) & 0xFF) && (gSemaphore == 1) && (gPacketBufferNow != gPacketNumberBefore)) {
         semaphoreDown();
     }
 }
@@ -327,19 +327,19 @@ void programEnd(void) {
     Actor *k;
     s32 i;
 
-    toolsRemoveCommands(D_801C69C8);
+    toolsRemoveCommands(gEffectCommands);
     DrawSync(0);
     VSync(2);
-    memFree(D_801C6A40);
-    gPacket = (u8 *)D_801C6A50;
-    gPacketEnd = (u8 *)D_801C6A54;
-    gPacketBuffers[0] = ((u8 * *)&D_801C6A48)[0];
-    gPacketBuffers[1] = ((u8 * *)&D_801C6A48)[1];
-    gPacketsBefore[0] = D_801C6A60[0];
-    gPacketsBefore[1] = D_801C6A60[1];
-    gPacketStart = (u8 *)D_801C6A58;
-    gPacketBufferSize = D_801C6A5C;
-    gTimeShifterNow = D_801C6A68;
+    memFree(gBigPacketBuffer);
+    gPacket = (u8 *)gPacketBefore;
+    gPacketEnd = (u8 *)gPacketEndBefore;
+    gPacketBuffers[0] = ((u8 * *)&gPacketBuffersBefore)[0];
+    gPacketBuffers[1] = ((u8 * *)&gPacketBuffersBefore)[1];
+    gPacketsBefore[0] = gPacketsKept[0];
+    gPacketsBefore[1] = gPacketsKept[1];
+    gPacketStart = (u8 *)gPacketStartBefore;
+    gPacketBufferSize = gPacketSizeBefore;
+    gTimeShifterNow = gTimeShifterBefore;
     packetBufferUse(gPacketBufferNow);
     DrawSync(0);
     VSync(2);
@@ -355,28 +355,28 @@ void programEnd(void) {
     gPauseAllowed = 1;
 }
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C69C8);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gEffectCommands);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A10);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gGroundBlock);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A20);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gCameraScripts);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A40);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gBigPacketBuffer);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A48);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketBuffersBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A50);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A54);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketEndBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A58);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketStartBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A5C);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketSizeBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A60);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketsKept);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A68);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gTimeShifterBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A6C);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gPacketNumberBefore);
 
-INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C6A70);
+INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", gGroundNext);

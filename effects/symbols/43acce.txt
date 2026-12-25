@@ -1,0 +1,9 @@
+// variables of this effect only
+gDbgNumberFormat = 0x801C65E0;
+gDbgPlaceFormat = 0x801C65E4;
+gEffectCommands = 0x801C65F8;
+gUnused6670 = 0x801C6670;
+gCommandNow = 0x801C6678;
+gUnusedHopTime = 0x801C667C;
+gWho = 0x801C6684;
+gRiseSpeed = 0x801C6688;

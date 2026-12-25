@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C66AC, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_TARGET_BAKYUMU = 0x100,   /* s lenge */
@@ -21,8 +21,8 @@ typedef struct {
 } Tk2;
 
 extern s32 gLastFrameTime;
-extern u8 D_801C66AC[];
-extern S3 D_801C66DC;
+extern u8 gEffectCommands[];
+extern S3 gSuckInPoint; /* where the character is pulled to */
 void fighterDrawParts(Actor *, s32);
 void suckInTask(Tk2 *);
 
@@ -133,7 +133,7 @@ void actorDrawRippling(Actor *k, u32 *ot) {
     }
 }
 
-/* Suck a character into the point D_801C66DC, the nearest vertices first. */
+/* Suck a character into the point gSuckInPoint, the nearest vertices first. */
 void suckInTask(Tk2 *t) {
     VECTOR b, a, v;
     SVECTOR s;
@@ -154,9 +154,9 @@ void suckInTask(Tk2 *t) {
         actorCountVerts(k, &n);
         p = gVertBuffer;
         for (i = 0; i != n; i++, p++) {
-            a.vx = p->vx - D_801C66DC.x;
-            a.vy = p->vy - D_801C66DC.y;
-            a.vz = p->vz - D_801C66DC.z;
+            a.vx = p->vx - gSuckInPoint.x;
+            a.vy = p->vy - gSuckInPoint.y;
+            a.vz = p->vz - gSuckInPoint.z;
             Square0(&a, &b);
             d = SquareRoot0(b.vx + b.vy + b.vz);
             if (d < lo) {
@@ -202,9 +202,9 @@ void suckInTask(Tk2 *t) {
     actorCountVerts(k, &n2);
     p2 = gVertBuffer;
     for (j = 0; j != n2; j++, p2++) {
-        a2.vx = p2->vx - D_801C66DC.x;
-        a2.vy = p2->vy - D_801C66DC.y;
-        a2.vz = p2->vz - D_801C66DC.z;
+        a2.vx = p2->vx - gSuckInPoint.x;
+        a2.vy = p2->vy - gSuckInPoint.y;
+        a2.vz = p2->vz - gSuckInPoint.z;
         Square0(&a2, &b2);
         e = SquareRoot0(b2.vx + b2.vy + b2.vz);
         if (e < thr) {
@@ -229,16 +229,16 @@ void suckInTask(Tk2 *t) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C66AC);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    D_801C66DC.x = 0;
-    D_801C66DC.y = -0x6C0;
-    D_801C66DC.z = 0;
+    gSuckInPoint.x = 0;
+    gSuckInPoint.y = -0x6C0;
+    gSuckInPoint.z = 0;
 }
 
 void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C66AC);
+    toolsRemoveCommands(gEffectCommands);
 }

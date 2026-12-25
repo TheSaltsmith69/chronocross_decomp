@@ -1,0 +1,19 @@
+// variables of this effect only
+gNameMonInit = 0x801C687C;
+gNameMonRead = 0x801C6888;
+gNamePrdOpen = 0x801C6894;
+gNamePrdRead = 0x801C68A0;
+gNoDefaults = 0x801C68AC;
+gNameCtdRead = 0x801C68B0;
+gPictureBuffer = 0x801C68D8;
+gEffectCommands = 0x801C68DC;
+gStepTime = 0x801C696C;
+gStep = 0x801C6970;
+gMonsterLoaded = 0x801C6974;
+gTextureShift = 0x801C6978;
+gBody0 = 0x801C697C;
+gBody1 = 0x801C6980;
+gBody2 = 0x801C6984;
+gWho = 0x801C698C;
+gMonsterActor = 0x801C6990;
+gMonsterFile = 0x801C6994;

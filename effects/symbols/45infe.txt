@@ -1,0 +1,10 @@
+// variables of this effect only
+gEffectCommands = 0x801C69B4;
+gUnused6A14 = 0x801C6A14;
+gCommandNow = 0x801C6A18;
+gPointHeight = 0x801C6A1C;
+gShrinkPoint = 0x801C6A2C;
+gWho = 0x801C6A40;
+gSinkSpeed = 0x801C6A44;
+gCommandFrames = 0x801C6A48;
+gCommandTime = 0x801C6A4C;

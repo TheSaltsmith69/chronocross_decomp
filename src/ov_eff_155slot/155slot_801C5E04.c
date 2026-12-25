@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C6578, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_SLOT_ENABLE = 0x100,   /* s slot-speed */
@@ -19,13 +19,13 @@ typedef struct {
     s32 x10;
 } S6368;
 
-extern s32 D_801C64E4;
-extern u8 D_801C64E8;
-extern RECT D_801C64EC[];
-extern s32 D_801C656C[];
-extern u8 D_801C6578[];
-extern u8 D_801C65C0[];
-extern s32 D_801C65C4;
+extern s32 gReelSpeed;
+extern u8 gSlotOn;
+extern RECT gReelPictures[];
+extern s32 gReelOrders[];
+extern u8 gEffectCommands[];
+extern u8 gReelResults[]; /* the picture at which each reel has stopped */
+extern s32 gReelsStopped; /* 3: all */
 
 void reelStep(Sl *s, s32 z);
 void reelSpinTask(Sl *a0);
@@ -49,7 +49,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         genEndByName(0x32617264);
         break;
     case EFC_SLOT_ENABLE:
-        D_801C64E8 = 1;
+        gSlotOn = 1;
         break;
     case 0:
         programStart();
@@ -80,8 +80,8 @@ void reelStep(Sl *s, s32 z) {
 
     k %= 21;
     c = s->wC[k];
-    D_801C65C0[s->x10] = c;
-    a = D_801C64EC[c];
+    gReelResults[s->x10] = c;
+    a = gReelPictures[c];
     a.h = 1;
     a.y += s->x2 % 64;
     p = (DR_MOVE *)gPacket;
@@ -139,39 +139,39 @@ void reelStopTask(Sl *t) {
 void programStart(void) {
     s32 i;
     Sl *p;
-    toolsAddCommands(D_801C6578);
+    toolsAddCommands(gEffectCommands);
     semaphoreUp();
     timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
         p = taskAllocMust(0x1C, reelSpinTask);
         p->x2 = 0;
         p->x0 = 0;
-        p->wC = (u8 *)D_801C656C[i];
+        p->wC = (u8 *)gReelOrders[i];
         p->r.x = 0x1C0 + i * 0x20;
         p->x10 = i;
         p->r.y = 0x100;
         p->r.w = 0x20;
         p->x8 = 0;
         p->r.h = 0xC0;
-        p->x4 = D_801C64E4;
+        p->x4 = gReelSpeed;
         reelSpinTask(p);
     }
 }
 
 void programFrame(void) {
     S6368 *p;
-    if (D_801C64E8 == 0) {
+    if (gSlotOn == 0) {
         return;
     }
     p = 0;
-    if (D_801C65C4 < 3 && (gPadPressed & 0x20)) {
+    if (gReelsStopped < 3 && (gPadPressed & 0x20)) {
         while ((p = taskFindNext(p, reelSpinTask)) != 0) {
-            if (p->x10 == D_801C65C4) {
+            if (p->x10 == gReelsStopped) {
                 taskSetFunc(p, reelStopTask);
-                D_801C65C4++;
+                gReelsStopped++;
             }
         }
-        if (D_801C65C4 == 3) {
+        if (gReelsStopped == 3) {
             effectScriptStart();
             semaphoreDown();
         }
@@ -181,9 +181,9 @@ void programFrame(void) {
 void programEnd(void) {
     s16 temp_s0;
 
-    toolsRemoveCommands(D_801C6578);
+    toolsRemoveCommands(gEffectCommands);
     taskEndAllOf(reelSpinTask);
     taskEndAllOf(reelStopTask);
-    temp_s0 = *(u8 *)(D_801C65C0) | (*((u8 *)(D_801C65C0) + 1) * 8) | (*((u8 *)(D_801C65C0) + 2) << 6);
+    temp_s0 = *(u8 *)(gReelResults) | (*((u8 *)(gReelResults) + 1) * 8) | (*((u8 *)(gReelResults) + 2) << 6);
     lookupCaster(0)->h2A = temp_s0;
 }

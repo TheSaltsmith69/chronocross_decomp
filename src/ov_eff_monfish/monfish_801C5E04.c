@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C793C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_CREATE = 0x180,   /* s TASKNO, s LINENUM, s PASTEELEM, s DUMMY */
@@ -35,20 +35,20 @@ typedef struct {
 } Sp;
 
 extern s32 gDepthShift;
-extern u8 D_801C793C[];
-extern s32 D_801C7984;
-extern s32 D_801C798C;
-extern VECTOR D_801C79AC;
-extern Actor *D_801C79BC;
-extern s32 D_801C79CC[];
-extern s32 D_801C79E4;
-extern BattleChar *D_801C79E8;
-extern s32 D_801C7A0C;
-extern s32 D_801C7A10;
-extern Part D_801C7A1C[];
-extern s32 D_801CC97C[];
-extern SVECTOR D_801CC9CC;
-extern VECTOR D_801CC9DC;
+extern u8 gEffectCommands[];
+extern s32 gEffectTime;
+extern s32 gChainGap; /* distance between two points of a chain */
+extern VECTOR gUnusedChainEnd; /* only set */
+extern Actor *gCasterActor;
+extern s32 gTargetActors[];
+extern s32 gTargetCount;
+extern BattleChar *gWho; /* the character being worked on */
+extern s32 gShootTime;
+extern s32 gShootFrames;
+extern Part gChains[];
+extern s32 gChainCounts[]; /* chains of each task */
+extern SVECTOR gChainTarget; /* always 0 */
+extern VECTOR gShootSpeed;
 s32 RotTransPers(VECTOR *, s32 *, s32 *, s32 *);
 void chainShoot(Node *, s32, s32, SVECTOR *);
 
@@ -111,15 +111,15 @@ void chainStart(EffectMsg *eff) {
     s32 i;
 
     slot = eff->h[4];
-    D_801CC97C[slot] = eff->h[5];
+    gChainCounts[slot] = eff->h[5];
     p = lookupCaster(0);
     cam = p->actor;
-    D_801C79E8 = p;
+    gWho = p;
     actorBoneMatrices(cam);
     actorWorldMatrices(cam);
-    actorGetPointPos(cam, D_801C7A1C[slot].w0, (VECTOR *)&m);
-    for (i = 0; i < D_801CC97C[slot]; i++) {
-        Part *pt = &D_801C7A1C[slot * 6 + i];
+    actorGetPointPos(cam, gChains[slot].w0, (VECTOR *)&m);
+    for (i = 0; i < gChainCounts[slot]; i++) {
+        Part *pt = &gChains[slot * 6 + i];
         pt->f4 = 0;
         pt->w8 = eff->h[2];
         pt->wC = 0;
@@ -138,62 +138,62 @@ void commandCtrl(EffectMsg *a) {
     s32 k, i, n;
 
     n = a->h[4];
-    for (i = 0; i < D_801CC97C[n]; i++) {
+    for (i = 0; i < gChainCounts[n]; i++) {
         k = n * 6 + i;
         if (a->h[6] > 0) {
-            D_801C7A1C[k].wC = a->h[6];
+            gChains[k].wC = a->h[6];
         }
-        D_801C7A1C[k].w10 = a->h[5] - rand() % 20;
-        D_801C7A1C[k].w0 = a->h[8];
+        gChains[k].w10 = a->h[5] - rand() % 20;
+        gChains[k].w0 = a->h[8];
 do {
 do {
 do {
-        D_801C7A1C[k].w14 = a->h[7];
+        gChains[k].w14 = a->h[7];
 } while (0);
 } while (0);
 } while (0);
     }
-    D_801C7A0C = 0;
-    D_801C7A10 = *(s16 *)&a->u[2];
+    gShootTime = 0;
+    gShootFrames = *(s16 *)&a->u[2];
     if (a->h[7] == 1) {
-        D_801C79E8 = lookupTarget(0);
-        actorGetPointPos(D_801C79E8->actor, 0x10, &v);
-        s = D_801C7A1C[0].trail[0].p;
-        D_801CC9DC.vx = v.vx - s.vx;
-        D_801CC9DC.vy = v.vy - s.vy;
-        D_801CC9DC.vz = v.vz - s.vz;
-        D_801CC9DC.vx /= D_801C7A10;
-        D_801CC9DC.vy /= D_801C7A10;
-        D_801CC9DC.vz /= D_801C7A10;
-        D_801C79E8 = lookupCaster(0);
-        actorGetPointPos(D_801C79E8->actor, a->h[8], &w);
+        gWho = lookupTarget(0);
+        actorGetPointPos(gWho->actor, 0x10, &v);
+        s = gChains[0].trail[0].p;
+        gShootSpeed.vx = v.vx - s.vx;
+        gShootSpeed.vy = v.vy - s.vy;
+        gShootSpeed.vz = v.vz - s.vz;
+        gShootSpeed.vx /= gShootFrames;
+        gShootSpeed.vy /= gShootFrames;
+        gShootSpeed.vz /= gShootFrames;
+        gWho = lookupCaster(0);
+        actorGetPointPos(gWho->actor, a->h[8], &w);
         d.vx = v.vx - w.vx;
         d.vy = v.vy - w.vy;
         d.vz = v.vz - w.vz;
-        D_801C7A1C[0].wC = (SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz) + 400) / 60;
+        gChains[0].wC = (SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz) + 400) / 60;
     }
 }
 
 void programStart(void) {
     s32 i;
     BattleChar *p, *q;
-    D_801C7984 = 0;
+    gEffectTime = 0;
     p = lookupCaster(0);
-    D_801C79E8 = p;
-    D_801C79BC = p->actor;
+    gWho = p;
+    gCasterActor = p->actor;
     i = 0;
-    while ((D_801C79E8 = lookupTarget(i)) != 0) {
-        D_801C79CC[i] = (s32)D_801C79E8->actor;
+    while ((gWho = lookupTarget(i)) != 0) {
+        gTargetActors[i] = (s32)gWho->actor;
         i++;
     }
-    D_801C79E4 = i;
+    gTargetCount = i;
     for (i = 0x13; i >= 0; i--) {
-        D_801CC97C[i] = 0;
+        gChainCounts[i] = 0;
     }
-    toolsAddCommands(D_801C793C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     q = lookupCaster(0);
-    D_801C79E8 = q;
+    gWho = q;
     q->hC = 0x80;
     scriptStart(q->actor, 0x80, q->b1A);
 }
@@ -302,9 +302,9 @@ void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
-    d.vx = D_801CC9CC.vx - origin->vx;
-    d.vy = D_801CC9CC.vy - origin->vy;
-    d.vz = D_801CC9CC.vz - origin->vz;
+    d.vx = gChainTarget.vx - origin->vx;
+    d.vy = gChainTarget.vy - origin->vy;
+    d.vz = gChainTarget.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3C; i++) {
         parts[i].p.vy += grav * gFrames;
@@ -320,9 +320,9 @@ void chainStepShort(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
-    d.vx = D_801CC9CC.vx - origin->vx;
-    d.vy = D_801CC9CC.vy - origin->vy;
-    d.vz = D_801CC9CC.vz - origin->vz;
+    d.vx = gChainTarget.vx - origin->vx;
+    d.vy = gChainTarget.vy - origin->vy;
+    d.vz = gChainTarget.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3B; i++) {
         parts[i].p.vy += grav * gFrames;
@@ -338,9 +338,9 @@ void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
-    d.vx = D_801CC9CC.vx - origin->vx;
-    d.vy = D_801CC9CC.vy - origin->vy;
-    d.vz = D_801CC9CC.vz - origin->vz;
+    d.vx = gChainTarget.vx - origin->vx;
+    d.vy = gChainTarget.vy - origin->vy;
+    d.vz = gChainTarget.vz - origin->vz;
     for (i = 0x3A; i > 0; i--) {
         chainPullToNext((Node *)parts, arg1, i);
     }
@@ -358,9 +358,9 @@ void chainSwing(Node *pts, s32 arg1, s32 gravity, SVECTOR *anchor) {
     s32 dx, dy, vy, dz;
     u16 g;
 
-    d.vx = D_801CC9CC.vx - anchor->vx;
-    d.vy = D_801CC9CC.vy - anchor->vy;
-    d.vz = D_801CC9CC.vz - anchor->vz;
+    d.vx = gChainTarget.vx - anchor->vx;
+    d.vy = gChainTarget.vy - anchor->vy;
+    d.vz = gChainTarget.vz - anchor->vz;
     for (i = 58; i >= 0; i--) {
         p = &pts[i];
         old = p->p;
@@ -395,9 +395,9 @@ void chainSwing2(Node *pts, s32 arg1, s32 gravity, SVECTOR *anchor) {
     s32 dx, dy, vy, dz;
     u16 g;
 
-    d.vx = D_801CC9CC.vx - anchor->vx;
-    d.vy = D_801CC9CC.vy - anchor->vy;
-    d.vz = D_801CC9CC.vz - anchor->vz;
+    d.vx = gChainTarget.vx - anchor->vx;
+    d.vy = gChainTarget.vy - anchor->vy;
+    d.vz = gChainTarget.vz - anchor->vz;
     for (i = 58; i >= 0; i--) {
         p = &pts[i];
         old = p->p;
@@ -429,14 +429,14 @@ void chainShoot(Node *e, s32 a, s32 g, SVECTOR *t) {
     Actor *w;
 
     e[0x3B].p = *t;
-    if (D_801C7A0C < D_801C7A10) {
-        e[0].p.vy += D_801CC9DC.vy * gFrames;
-        e[0].p.vx += D_801CC9DC.vx * gFrames;
-        e[0].p.vz += D_801CC9DC.vz * gFrames;
+    if (gShootTime < gShootFrames) {
+        e[0].p.vy += gShootSpeed.vy * gFrames;
+        e[0].p.vx += gShootSpeed.vx * gFrames;
+        e[0].p.vz += gShootSpeed.vz * gFrames;
     } else {
         q = lookupTarget(0);
         w = q->actor;
-        D_801C79E8 = q;
+        gWho = q;
         actorGetPointPos(w, 0x10, &v);
         e[0].p.vx = v.vx;
         e[0].p.vy = v.vy;
@@ -529,7 +529,7 @@ void chainPlace(s32 arg0, MATRIX *arg1) {
     u8 *e;
 
     i = 0;
-    base = D_801C7A1C;
+    base = gChains;
     o = arg0 * 0x3F8;
     do {
         e = (u8 *)o + (s32)base;
@@ -544,7 +544,7 @@ void chainPlace(s32 arg0, MATRIX *arg1) {
     } while (i < 0x3C);
 }
 
-/* Launch beam `slot`: start at joint 7 of model D_801C79BC_h73F8, aim at joint 16 of the
+/* Launch beam `slot`: start at joint 7 of model gCasterActor_h73F8, aim at joint 16 of the
  * slot's model over 700 steps, fill its trail with the start point and set its life. */
 void chainLaunch(s32 slot) {
     SVECTOR to;
@@ -555,33 +555,33 @@ void chainLaunch(s32 slot) {
     s32 dist;
     s32 i;
 
-    actorBoneMatrices((Actor *)D_801C79CC[slot]);
-    actorWorldMatrices((Actor *)D_801C79CC[slot]);
-    actorGetPointPos((Actor *)D_801C79CC[slot], 16, &v);
+    actorBoneMatrices((Actor *)gTargetActors[slot]);
+    actorWorldMatrices((Actor *)gTargetActors[slot]);
+    actorGetPointPos((Actor *)gTargetActors[slot], 16, &v);
     to.vx = v.vx;
     to.vy = v.vy;
     to.vz = v.vz;
-    actorBoneMatrices(D_801C79BC);
-    actorWorldMatrices(D_801C79BC);
-    actorGetPointPos(D_801C79BC, 7, &v);
+    actorBoneMatrices(gCasterActor);
+    actorWorldMatrices(gCasterActor);
+    actorGetPointPos(gCasterActor, 7, &v);
     from.vx = v.vx;
     from.vy = v.vy;
     from.vz = v.vz;
-    D_801C7A1C[slot].vx = ((to.vx - from.vx) << 12) / 700;
-    D_801C7A1C[slot].vy = ((to.vy - from.vy) << 12) / 700;
-    D_801C7A1C[slot].vz = ((to.vz - from.vz) << 12) / 700;
-    D_801C7A1C[slot].pos = from;
+    gChains[slot].vx = ((to.vx - from.vx) << 12) / 700;
+    gChains[slot].vy = ((to.vy - from.vy) << 12) / 700;
+    gChains[slot].vz = ((to.vz - from.vz) << 12) / 700;
+    gChains[slot].pos = from;
     dx = to.vx - from.vx;
     dy = to.vy - from.vy;
     dz = to.vz - from.vz;
     dist = SquareRoot0(dx * dx + dy * dy + dz * dz);
-    D_801C798C = dist / 120;
+    gChainGap = dist / 120;
     for (i = 0; i < 60; i++) {
-        D_801C7A1C[slot].trail[i].p = from;
+        gChains[slot].trail[i].p = from;
     }
-    D_801C7A1C[slot].f4 = 0;
-    D_801C7A1C[slot].active = 1;
-    D_801C7A1C[slot].life = (dist - 100) / 10000;
+    gChains[slot].f4 = 0;
+    gChains[slot].active = 1;
+    gChains[slot].life = (dist - 100) / 10000;
 }
 
 void programFrame(void) {
@@ -590,37 +590,37 @@ void programFrame(void) {
     VECTOR v;
     s32 i, j, k;
 
-    D_801C7984 += gFrames;
+    gEffectTime += gFrames;
     for (i = 0; i < 2; i++) {
-        for (j = 0; j < D_801CC97C[i]; j++) {
+        for (j = 0; j < gChainCounts[i]; j++) {
             k = i * 6 + j;
-            D_801C7A1C[k].f4 += gFrames;
-            if (D_801C7A1C[k].w8 < D_801C7A1C[k].f4) {
-                D_801CC97C[i] = 0;
+            gChains[k].f4 += gFrames;
+            if (gChains[k].w8 < gChains[k].f4) {
+                gChainCounts[i] = 0;
             }
-            actorBoneMatrices(D_801C79BC);
-            actorWorldMatrices(D_801C79BC);
-            actorGetPointPos(D_801C79BC, D_801C7A1C[k].w0, &v);
+            actorBoneMatrices(gCasterActor);
+            actorWorldMatrices(gCasterActor);
+            actorGetPointPos(gCasterActor, gChains[k].w0, &v);
             s.vx = v.vx;
             s.vy = v.vy;
             s.vz = v.vz;
-            switch (D_801C7A1C[k].w14) {
+            switch (gChains[k].w14) {
             case 0:
-                chainSwing(D_801C7A1C[k].trail, D_801C7A1C[k].wC, D_801C7A1C[k].w10, &s);
+                chainSwing(gChains[k].trail, gChains[k].wC, gChains[k].w10, &s);
                 break;
             case 1:
-                D_801C7A0C += gFrames;
-                chainShoot(D_801C7A1C[k].trail, D_801C7A1C[k].wC, D_801C7A1C[k].w10, &s);
+                gShootTime += gFrames;
+                chainShoot(gChains[k].trail, gChains[k].wC, gChains[k].w10, &s);
                 break;
             }
-            chainDraw((VECTOR *)D_801C7A1C[k].trail, (s32 *)gOt);
+            chainDraw((VECTOR *)gChains[k].trail, (s32 *)gOt);
         }
     }
     if (gFrames != 0) {
-        D_801C79AC = v;
+        gUnusedChainEnd = v;
     }
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C793C);
+    toolsRemoveCommands(gEffectCommands);
 }

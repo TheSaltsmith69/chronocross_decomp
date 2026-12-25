@@ -1,0 +1,8 @@
+// variables of this effect only
+gReelSpeed = 0x801C64E4;
+gSlotOn = 0x801C64E8;
+gReelPictures = 0x801C64EC;
+gReelOrders = 0x801C656C;
+gEffectCommands = 0x801C6578;
+gReelResults = 0x801C65C0;
+gReelsStopped = 0x801C65C4;

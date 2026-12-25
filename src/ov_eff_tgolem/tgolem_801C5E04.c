@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C655C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_SUSPEND = 0x100,   /* s takasa, s houbutu */
@@ -13,8 +13,8 @@ typedef struct {
     s16 amp, k;
 } Wk;
 
-extern SVECTOR D_801C6554;
-extern u8 D_801C655C[];
+extern SVECTOR gSuckInPoint; /* where the character is pulled to */
+extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
@@ -49,7 +49,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C655C);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -70,7 +70,7 @@ void suckIn(s32 arg0, EffectMsg *arg1)
   timelineStartByName(0x70617274);
 }
 
-/* Suck a character into the point D_801C6554: a wave runs along the body and pulls the vertices it has passed. */
+/* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
 void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
@@ -93,9 +93,9 @@ void suckInTask(Wk *wk) {
         actorCountVerts(obj, &n0);
         v = gVertBuffer;
         for (i = 0; i != n0; i++, v++) {
-            d0.vx = v->vx - D_801C6554.vx;
-            d0.vy = v->vy - D_801C6554.vy;
-            d0.vz = v->vz - D_801C6554.vz;
+            d0.vx = v->vx - gSuckInPoint.vx;
+            d0.vy = v->vy - gSuckInPoint.vy;
+            d0.vz = v->vz - gSuckInPoint.vz;
             Square0(&d0, &sq0);
             r = SquareRoot0(sq0.vx + sq0.vy + sq0.vz);
             if (r < min) {
@@ -110,9 +110,9 @@ void suckInTask(Wk *wk) {
     }
     wk->t += gFrames;
     if (wk->t > wk->dur) {
-        obj->pos.vx = D_801C6554.vx << 12;
-        obj->pos.vy = D_801C6554.vy << 12;
-        obj->pos.vz = D_801C6554.vz << 12;
+        obj->pos.vx = gSuckInPoint.vx << 12;
+        obj->pos.vy = gSuckInPoint.vy << 12;
+        obj->pos.vz = gSuckInPoint.vz << 12;
         taskFree(wk);
         return;
     }
@@ -151,9 +151,9 @@ void suckInTask(Wk *wk) {
     lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->pos.vy >> 12) + amp / 2;
     k = wk->k;
     for (i = 0; i != n1; i++, v++) {
-        d.vx = v->vx - D_801C6554.vx;
-        d.vy = v->vy - D_801C6554.vy;
-        d.vz = v->vz - D_801C6554.vz;
+        d.vx = v->vx - gSuckInPoint.vx;
+        d.vy = v->vy - gSuckInPoint.vy;
+        d.vz = v->vz - gSuckInPoint.vz;
         Square0(&d, &sq);
         SquareRoot0(sq.vx + sq.vy + sq.vz);
         if (v->vy < lim) {
@@ -174,5 +174,5 @@ void suckInTask(Wk *wk) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C655C);
+    toolsRemoveCommands(gEffectCommands);
 }

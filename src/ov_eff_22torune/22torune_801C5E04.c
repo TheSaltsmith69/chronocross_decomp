@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C72C0, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_JUMP = 0x100,   /* generater: g */
@@ -63,11 +63,11 @@ typedef struct {
 
 void taskDrawNothing(void);
 extern Gl *gTimelineNow;
-extern u8 D_801C72C0[];
-extern u16 D_801C72F0;
-extern s32 D_801C72F4;
-extern s32 D_801C72F8;
-extern s32 D_801C72FC;
+extern u8 gEffectCommands[];
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
 
 void commandJump(Tk *p);
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
@@ -184,10 +184,10 @@ void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C72F4 = arg3;
-    D_801C72FC = arg2;
-    D_801C72F0 = obj->h;
-    D_801C72F8 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -215,7 +215,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell_t4 *a3, u8 *a4, u8 *a5)
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C72FC;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -268,8 +268,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell_t4 *a3, u8 *a4, u8 *a5)
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri_t4 *tri, Cell_t4 *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C72F4;
-    s32 oz = D_801C72F8;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell_t4 *cell;
     s32 n;
@@ -314,8 +314,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell_t4 *cell;
     s32 n;
 
-    ox = D_801C72F4;
-    oz = D_801C72F8;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -352,8 +352,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C72F4;
-    s32 oz = D_801C72F8;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -401,8 +401,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell_t4 *cell;
 
-    ox = D_801C72F4;
-    oz = D_801C72F8;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -454,7 +454,7 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void programStart(void) {
-    toolsAddCommands(D_801C72C0);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
 }
 
@@ -463,7 +463,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C72C0);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Target n - 13 (as charPlace counts them), or the first one. Never used. */

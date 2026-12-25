@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7A2C, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_WAVE = 0x100,   /* s SX, s SY, s WIDTH, s WaveShift, s WidthVelocity, s DMY */
@@ -44,21 +44,21 @@ typedef struct {
     u16 count;
 } Mesh_cent;
 
-extern MATRIX D_801C79D0;
-extern u8 D_801C7A2C[];
-extern s32 D_801C7A5C;
-extern s32 D_801C7A64;
-extern s32 D_801C7A68;
-extern s32 D_801C7A6C;
-extern s32 D_801C7A74;
-extern s32 D_801C7A78;
-extern s32 D_801C7A7C;
-extern u16 D_801C7A80;
-extern s32 D_801C7A84;
-extern s32 D_801C7A88;
-extern s32 D_801C7A8C;
-extern BattleChar *D_801C7ABC;
-extern s32 D_801C7C80;
+extern MATRIX gIdentity;
+extern u8 gEffectCommands[];
+extern s32 gEffectTime;
+extern s32 gCommandTime; /* its frames so far */
+extern s32 gCommandNow; /* the command that is running, 0: none */
+extern s32 gWaveAngle;
+extern s32 gWaveWidth;
+extern s32 gUnusedWaveWidthSpeed; /* WidthVelocity of the command; nothing reads it */
+extern s32 gWaveShift;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern BattleChar *gWho; /* the character being worked on */
+extern s32 gCommandFrames; /* and how many it takes */
 
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
@@ -111,10 +111,10 @@ void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C7A84 = arg3;
-    D_801C7A8C = arg2;
-    D_801C7A80 = obj->h;
-    D_801C7A88 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -142,7 +142,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C7A8C;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -195,8 +195,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C7A84;
-    s32 oz = D_801C7A88;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -241,8 +241,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C7A84;
-    oz = D_801C7A88;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -279,8 +279,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C7A84;
-    s32 oz = D_801C7A88;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -328,8 +328,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C7A84;
-    oz = D_801C7A88;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -391,9 +391,9 @@ void meshCenter(Mesh_cent *mesh, s32 *out) {
    apply the camera matrix and load the result into the GTE. */
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
-    MATRIX m0 = D_801C79D0;
-    MATRIX m1 = D_801C79D0;
-    MATRIX m2 = D_801C79D0;
+    MATRIX m0 = gIdentity;
+    MATRIX m1 = gIdentity;
+    MATRIX m2 = gIdentity;
     MATRIX out;
 
     v.vx = -pos->vx;
@@ -413,23 +413,23 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 }
 
 void commandWave(EffectMsg *a0) {
-    D_801C7A68 = 0x100;
-    D_801C7A64 = 0;
-    D_801C7A7C = a0->h[7];
-    D_801C7A74 = a0->h[6];
-    D_801C7A78 = a0->h[8];
-    D_801C7C80 = a0->h[2];
+    gCommandNow = 0x100;
+    gCommandTime = 0;
+    gWaveShift = a0->h[7];
+    gWaveWidth = a0->h[6];
+    gUnusedWaveWidthSpeed = a0->h[8];
+    gCommandFrames = a0->h[2];
 }
 
 void programStart(void) {
     BattleChar *temp_v0;
 
-    D_801C7A5C = 0;
-    toolsAddCommands(D_801C7A2C);
+    gEffectTime = 0;
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    D_801C7A68 = 0;
+    gCommandNow = 0;
     temp_v0 = lookupCaster(0);
-    D_801C7ABC = temp_v0;
+    gWho = temp_v0;
     temp_v0->hC = 0x80;
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
     semaphoreUp();
@@ -438,12 +438,12 @@ void programStart(void) {
 void programFrame(void) {
     Actor *k;
 
-    D_801C7ABC = lookupTarget(0);
-    D_801C7A5C += gFrames;
-    k = D_801C7ABC->actor;
-    if (D_801C7A68 == 0x100) {
-        D_801C7A64 += gFrames;
-        D_801C7A6C += gFrames << 6;
+    gWho = lookupTarget(0);
+    gEffectTime += gFrames;
+    k = gWho->actor;
+    if (gCommandNow == 0x100) {
+        gCommandTime += gFrames;
+        gWaveAngle += gFrames << 6;
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
@@ -452,8 +452,8 @@ void programFrame(void) {
         actorBoneMatrices(k);
         actorWorldMatrices(k);
         actorSetFlags(k, ACTOR_HIDDEN);
-        if (D_801C7A64 > D_801C7C80) {
-            D_801C7A68 = 0;
+        if (gCommandTime > gCommandFrames) {
+            gCommandNow = 0;
         }
     } else {
         actorClearFlags(k, ACTOR_HIDDEN);
@@ -461,7 +461,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    toolsRemoveCommands(D_801C7A2C);
+    toolsRemoveCommands(gEffectCommands);
 }
 
 /* Moves a vertex while the model is skinned. */
@@ -470,10 +470,10 @@ void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1) {
     s32 temp_s4;
 
     arg1->vx = (u16) (u16)arg0->vx;
-    temp_s4 = D_801C7A7C;
-    temp_s3 = D_801C7A6C;
-    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (rsin(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
-    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (rcos(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
+    temp_s4 = gWaveShift;
+    temp_s3 = gWaveAngle;
+    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (rsin(temp_s3 + (arg0->vy << temp_s4)) * gWaveWidth) >> 0xC));
+    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (rcos(temp_s3 + (arg0->vy << temp_s4)) * gWaveWidth) >> 0xC));
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")

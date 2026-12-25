@@ -1,2 +1,20 @@
 // variables of this effect only
 gMeshColor = 0x801C7A6C;
+gEffectCommands = 0x801C77A4;
+gEffectTime = 0x801C7804;
+gCommandNow = 0x801C7808;
+gCommandTime = 0x801C780C;
+gCommandFrames = 0x801C7810;
+gWho = 0x801C781C;
+gPlainPalette = 0x801C7828;
+gEraseHeight = 0x801C7A3C;
+gEraseWidth = 0x801C7A40;
+gEraseHeightSpeed = 0x801C7A44;
+gEraseWidthSpeed = 0x801C7A48;
+gEraseMode = 0x801C7A4C;
+gWhoPlaceZ = 0x801C7A60;
+gMeshTPage = 0x801C7A68;
+gMeshClut = 0x801C7A6A;
+gMeshTPageAdd = 0x801C7A70;
+gMeshClutAdd = 0x801C7A72;
+gMeshOt = 0x801C7A74;

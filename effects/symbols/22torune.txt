@@ -1,0 +1,6 @@
+// variables of this effect only
+gEffectCommands = 0x801C72C0;
+gPaintDepth = 0x801C72F0;
+gPaintX = 0x801C72F4;
+gPaintZ = 0x801C72F8;
+gPaintMode = 0x801C72FC;

@@ -1,0 +1,25 @@
+// variables of this effect only
+gIdentity = 0x801C7B6C;
+gEffectCommands = 0x801C7B8C;
+gUnused7BD4 = 0x801C7BD4;
+gCommandNow = 0x801C7BE4;
+gCommandTime = 0x801C7BE8;
+gTilesCopied = 0x801C7BEC;
+gEffectTime = 0x801C7BF0;
+gWhoActor = 0x801C7BF8;
+gWho = 0x801C7BFC;
+gMeshTPage = 0x801C7C08;
+gMeshClut = 0x801C7C0A;
+gPaintHeight = 0x801C7C0C;
+gWhoPlace = 0x801C7C10;
+gBoxLow = 0x801C7C18;
+gBoxHigh = 0x801C7C20;
+gBoxSize = 0x801C7C28;
+gCommandFrames = 0x801C7C30;
+gPaintFrom = 0x801C7C34;
+gPaintSpeed = 0x801C7C38;
+gTileOrder = 0x801C7C48;
+gMeshColor = 0x801C7E48;
+gMeshTPageAdd = 0x801C7E4C;
+gMeshClutAdd = 0x801C7E4E;
+gMeshOt = 0x801C7E50;

@@ -1,2 +1,15 @@
 // variables of this effect only
 gChains = 0x801C7A08;
+gEffectCommands = 0x801C78CC;
+gEffectTime = 0x801C7914;
+gCurrentStep = 0x801C7940;
+gCurrentTime = 0x801C7958;
+gUnusedChainEnd = 0x801C7988;
+gCasterActor = 0x801C7998;
+gTargetActors = 0x801C79A8;
+gTargetCount = 0x801C79C0;
+gWho = 0x801C79C4;
+gChainPull = 0x801C79E8;
+gChainFrames = 0x801C79F8;
+gChainCounts = 0x801CC9B8;
+gChainTarget = 0x801CCA08;

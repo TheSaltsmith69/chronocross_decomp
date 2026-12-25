@@ -53,20 +53,20 @@ typedef struct {
 } Pk2;
 
 extern s32 gDepthShift;
-extern Mt D_801C76F8;
-extern s32 D_801C7718;
-extern s32 D_801C7724;
-extern s32 D_801C7728;
-extern Actor *D_801C772C;
-extern BattleChar *D_801C7730;
-extern u16 D_801C773C;
-extern u16 D_801C773E;
-extern s32 D_801C7740;
-extern SVECTOR D_801C7744;
-extern CVECTOR D_801C774C;
-extern u16 D_801C7750;
-extern u16 D_801C7752;
-extern s32 *D_801C7754;
+extern Mt gIdentity;
+extern s32 gStepTime; /* frames in this step */
+extern s32 gStep;
+extern s32 gEffectTime;
+extern Actor *gCasterActor;
+extern BattleChar *gWho; /* the character being worked on */
+extern u16 gMeshTPage;
+extern u16 gMeshClut;
+extern s32 gColorRadius;
+extern SVECTOR gColorCenter;
+extern CVECTOR gMeshColor;
+extern u16 gMeshTPageAdd;
+extern u16 gMeshClutAdd;
+extern s32 *gMeshOt;
 
 void programStart(void);
 void programFrame(void);
@@ -105,53 +105,53 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 void programStart(void) {
     VECTOR v;
 
-    D_801C7718 = 0;
-    D_801C7730 = lookupCaster(0);
-    D_801C772C = D_801C7730->actor;
-    actorBoneMatrices(D_801C772C);
-    actorWorldMatrices(D_801C772C);
-    actorGetPointPos(D_801C772C, 9, &v);
-    D_801C7744.vx = v.vx;
-    D_801C7744.vy = v.vy;
-    D_801C7744.vz = v.vz;
+    gStepTime = 0;
+    gWho = lookupCaster(0);
+    gCasterActor = gWho->actor;
+    actorBoneMatrices(gCasterActor);
+    actorWorldMatrices(gCasterActor);
+    actorGetPointPos(gCasterActor, 9, &v);
+    gColorCenter.vx = v.vx;
+    gColorCenter.vy = v.vy;
+    gColorCenter.vz = v.vz;
     effectScriptStart();
-    D_801C7730 = lookupCaster(0);
-    D_801C7730->hC = 0x80;
-    scriptStart(D_801C7730->actor, 0x80, D_801C7730->b1A);
+    gWho = lookupCaster(0);
+    gWho->hC = 0x80;
+    scriptStart(gWho->actor, 0x80, gWho->b1A);
 }
 
 void programFrame(void) {
-    Mt m = D_801C76F8;
+    Mt m = gIdentity;
     RECT r;
     s32 n, t;
     s32 h;
     void *p;
 
-    D_801C7728 += gFrames;
-    if (D_801C7728 > 600) {
-        D_801C7718 += gFrames;
-        if (D_801C7724 == 0) {
-            D_801C7740 = (D_801C7718 << 3) * 6000 >> 12;
-            if (D_801C7740 > 880) {
-                D_801C7724 = 1;
-                D_801C7718 = 0;
+    gEffectTime += gFrames;
+    if (gEffectTime > 600) {
+        gStepTime += gFrames;
+        if (gStep == 0) {
+            gColorRadius = (gStepTime << 3) * 6000 >> 12;
+            if (gColorRadius > 880) {
+                gStep = 1;
+                gStepTime = 0;
             }
-        } else if (D_801C7724 == 2) {
-            D_801C7740 = (D_801C7718 << 3) * 11000 >> 12;
-        } else if (D_801C7718 > 50) {
-            D_801C7724 = 2;
-            D_801C7718 = 0;
+        } else if (gStep == 2) {
+            gColorRadius = (gStepTime << 3) * 11000 >> 12;
+        } else if (gStepTime > 50) {
+            gStep = 2;
+            gStepTime = 0;
         }
     }
-    actorClearFlags(D_801C772C, ACTOR_HIDDEN);
+    actorClearFlags(gCasterActor, ACTOR_HIDDEN);
     gActorCamera = gCameraMatrix;
     t = gFrames;
-    actorSetMotionSpeed(D_801C772C, (s16)(t << 6));
-    actorUpdateMotion(D_801C772C);
-    actorSetFlags(D_801C772C, 0x40);
-    actorDrawShaded(D_801C772C, gOt);
-    actorClearFlags(D_801C772C, 0x40);
-    actorSetFlags(D_801C772C, ACTOR_HIDDEN);
+    actorSetMotionSpeed(gCasterActor, (s16)(t << 6));
+    actorUpdateMotion(gCasterActor);
+    actorSetFlags(gCasterActor, 0x40);
+    actorDrawShaded(gCasterActor, gOt);
+    actorClearFlags(gCasterActor, 0x40);
+    actorSetFlags(gCasterActor, ACTOR_HIDDEN);
     n = gFrames;
     if (n != 0) {
         p = memAlloc(n << 9, 1, (h = n << 1, 6));
@@ -178,7 +178,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    actorClearFlags(D_801C772C, ACTOR_HIDDEN);
+    actorClearFlags(gCasterActor, ACTOR_HIDDEN);
 }
 
 /* Grey level for a point from its distance to the ring centre. */
@@ -187,22 +187,22 @@ void vertexColor(SVECTOR *a, CVECTOR *c) {
     s32 r;
     s32 n = 0;
 
-    d.vy = D_801C7744.vy - a->vy;
-    d.vz = D_801C7744.vz - a->vz;
+    d.vy = gColorCenter.vy - a->vy;
+    d.vz = gColorCenter.vz - a->vz;
     r = SquareRoot0(d.vy * d.vy + d.vz * d.vz);
-    switch (D_801C7724) {
+    switch (gStep) {
     case 0:
     case 1:
-        if (r < D_801C7740 / 2) {
+        if (r < gColorRadius / 2) {
             n = 0xC8;
         } else {
-            n = r < D_801C7740 ? 0x80 : 0;
+            n = r < gColorRadius ? 0x80 : 0;
         }
         break;
     case 2:
-        if (r >= D_801C7740 / 2) {
+        if (r >= gColorRadius / 2) {
             n = 0xC8;
-            if (r < D_801C7740) {
+            if (r < gColorRadius) {
                 n = 0x80;
             }
         }
@@ -233,37 +233,37 @@ void drawParts(Actor *obj, u32 *arg1) {
     s32 i, j, n;
     u8 cd;
 
-    D_801C7754 = (s32 *)arg1;
+    gMeshOt = (s32 *)arg1;
     m0 = gVertBuffer;
     nparts = *obj->model->meshes;
     m1 = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
-        D_801C774C = obj->colors[i];
-        D_801C774C.r = D_801C774C.r * obj->color.r / 128;
-        D_801C774C.g = D_801C774C.g * obj->color.g / 128;
-        D_801C774C.b = D_801C774C.b * obj->color.b / 128;
-        D_801C773E = obj->clut;
-        D_801C773C = obj->tpage & 0xFF9F;
-        cd = D_801C774C.cd;
-        D_801C774C.cd = (cd & 0xF2) | 4;
-        D_801C773C |= (cd & 0xC) << 3;
+        gMeshColor = obj->colors[i];
+        gMeshColor.r = gMeshColor.r * obj->color.r / 128;
+        gMeshColor.g = gMeshColor.g * obj->color.g / 128;
+        gMeshColor.b = gMeshColor.b * obj->color.b / 128;
+        gMeshClut = obj->clut;
+        gMeshTPage = obj->tpage & 0xFF9F;
+        cd = gMeshColor.cd;
+        gMeshColor.cd = (cd & 0xF2) | 4;
+        gMeshTPage |= (cd & 0xC) << 3;
         if (obj->flags & 2) {
-            D_801C774C.cd |= 2;
+            gMeshColor.cd |= 2;
         }
         if (obj->flags & 0x20) {
-            D_801C774C.cd |= 0x20;
+            gMeshColor.cd |= 0x20;
         }
         if (obj->flags & 0x40) {
-            D_801C774C.cd |= 0x40;
+            gMeshColor.cd |= 0x40;
         }
         if (obj->flags & 0x80) {
-            D_801C774C.cd |= 0x80;
+            gMeshColor.cd |= 0x80;
         }
         actorMeshPrims(obj, i, &p);
         n = *(s32 *)p;
         p = (void *)((s32 *)p + 1);
         for (j = 0; j < n; j++) {
-            if (!(D_801C774C.cd & 1)) {
+            if (!(gMeshColor.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
                     drawTris(m0, m1, p->a, (Prim *)p->b);
@@ -306,8 +306,8 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
     i0 = (s16)b >> 1;
     i1 = (s16)(b >> 16) >> 1;
     while (n != 0) {
-        D_801C7752 = f0;
-        D_801C7750 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         cur = tex;
         if (i0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + (i0)) & 0xF8));
@@ -391,7 +391,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     if (flg < 0) return;
     gte_stopz(&otz);
     gte_stsxy3(&p->x0, &p->x1, &p->x2);
-    if (D_801C774C.cd & 0x10) {
+    if (gMeshColor.cd & 0x10) {
         gte_stsz3c(sz);
         otz = sz[0];
         if (sz[1] < otz) {
@@ -411,47 +411,47 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     vertexColor(c, &p->c2);
     p->len = 9;
     p->c0.cd = 0x34;
-    if (D_801C774C.cd & 2) {
+    if (gMeshColor.cd & 2) {
         SetSemiTrans(p, 1);
     } else {
         SetSemiTrans(p, 0);
     }
-    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C773E + ((s16)D_801C7752 << 6)) << 16);
-    *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C773C + (s16)D_801C7750) << 16);
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&p->uv2 = uv2;
-    if (D_801C774C.cd & 0x60) {
+    if (gMeshColor.cd & 0x60) {
         p->uv0.u = (s8)n0->r - 0x80;
         p->uv0.v = (s8)n0->g - 0x80;
         p->uv1.u = (s8)n1->r - 0x80;
         p->uv1.v = (s8)n1->g - 0x80;
         p->uv2.u = (s8)n2->r - 0x80;
         p->uv2.v = (s8)n2->g - 0x80;
-        if (!(D_801C774C.cd & 0x80)) {
-            p->uv1.c = ((D_801C774C.cd & 0xC) << 3) | 0x97;
+        if (!(gMeshColor.cd & 0x80)) {
+            p->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
             p->uv0.c = 0x3AD0;
         }
-        if (D_801C774C.cd & 0x40) {
+        if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
-            AddPrim(&D_801C7754[otz], p);
+            AddPrim(&gMeshOt[otz], p);
             p = (Pk *)gPacket;
             gPacket = (u8 *)(p + 1);
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
-            p->c0 = D_801C774C;
-            p->c1 = D_801C774C;
-            p->c2 = D_801C774C;
+            p->c0 = gMeshColor;
+            p->c1 = gMeshColor;
+            p->c2 = gMeshColor;
             p->len = 9;
             p->c0.cd = 0x34;
-            if (D_801C774C.cd & 2) {
+            if (gMeshColor.cd & 2) {
                 SetSemiTrans(p, 1);
             } else {
                 SetSemiTrans(p, 0);
             }
-            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C773E + ((s16)D_801C7752 << 6)) << 16);
-            *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C773C + (s16)D_801C7750) << 16);
+            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
             *(u16 *)&p->uv2 = uv2;
         }
     }
-    AddPrim(&D_801C7754[otz], p);
+    AddPrim(&gMeshOt[otz], p);
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
@@ -481,8 +481,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
         j1 = i1;
         j2 = i2;
         j3 = i3;
-        D_801C7752 = f0;
-        D_801C7750 = f1;
+        gMeshClutAdd = f0;
+        gMeshTPageAdd = f1;
         if (j0 < 0) {
             v0 = *(SVECTOR *)((u8 *)cache + ((pos + j0) & 0xF8));
         } else {
@@ -577,7 +577,7 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     *(s32 *)&p->x1 = *(s32 *)&sxy[1];
     *(s32 *)&p->x2 = *(s32 *)&sxy[2];
     gte_stsxy(&p->x3);
-    if (D_801C774C.cd & 0x10) {
+    if (gMeshColor.cd & 0x10) {
         gte_stsz3c(sz);
         otz = sz[0];
         if (sz[1] < otz) {
@@ -599,16 +599,16 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     vertexColor(d, &p->c3);
     p->len = 0xC;
     p->c0.cd = 0x3C;
-    if (D_801C774C.cd & 2) {
+    if (gMeshColor.cd & 2) {
         SetSemiTrans(p, 1);
     } else {
         SetSemiTrans(p, 0);
     }
-    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C773E + ((s16)D_801C7752 << 6)) << 16);
-    *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C773C + (s16)D_801C7750) << 16);
+    *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&p->uv2 = uv2;
     *(u16 *)&p->uv3 = uv2 >> 16;
-    if (D_801C774C.cd & 0x60) {
+    if (gMeshColor.cd & 0x60) {
         p->uv0.u = (s8)n0->r - 0x80;
         p->uv0.v = (s8)n0->g - 0x80;
         p->uv1.u = (s8)n1->r - 0x80;
@@ -617,35 +617,35 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
         p->uv2.v = (s8)n2->g - 0x80;
         p->uv3.u = (s8)n3->r - 0x80;
         p->uv3.v = (s8)n3->g - 0x80;
-        if (!(D_801C774C.cd & 0x80)) {
-            p->uv1.c = ((D_801C774C.cd & 0xC) << 3) | 0x97;
+        if (!(gMeshColor.cd & 0x80)) {
+            p->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
             p->uv0.c = 0x3AD0;
         }
-        if (D_801C774C.cd & 0x40) {
+        if (gMeshColor.cd & 0x40) {
             SetSemiTrans(p, 1);
-            AddPrim(&D_801C7754[otz], p);
+            AddPrim(&gMeshOt[otz], p);
             p = (Pk2 *)gPacket;
             gPacket = (u8 *)(p + 1);
             *(s32 *)&p->x0 = *(s32 *)&sxy[0];
             *(s32 *)&p->x1 = *(s32 *)&sxy[1];
             *(s32 *)&p->x2 = *(s32 *)&sxy[2];
             gte_stsxy(&p->x3);
-            p->c0 = D_801C774C;
-            p->c1 = D_801C774C;
-            p->c2 = D_801C774C;
-            p->c3 = D_801C774C;
+            p->c0 = gMeshColor;
+            p->c1 = gMeshColor;
+            p->c2 = gMeshColor;
+            p->c3 = gMeshColor;
             p->len = 0xC;
             p->c0.cd = 0x3C;
-            if (D_801C774C.cd & 2) {
+            if (gMeshColor.cd & 2) {
                 SetSemiTrans(p, 1);
             } else {
                 SetSemiTrans(p, 0);
             }
-            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C773E + ((s16)D_801C7752 << 6)) << 16);
-            *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C773C + (s16)D_801C7750) << 16);
+            *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&p->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
             *(u16 *)&p->uv2 = uv2;
             *(u16 *)&p->uv3 = uv2 >> 16;
         }
     }
-    AddPrim(&D_801C7754[otz], p);
+    AddPrim(&gMeshOt[otz], p);
 }

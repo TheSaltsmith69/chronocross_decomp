@@ -1,0 +1,16 @@
+// variables of this effect only
+gNameDead = 0x801C66CC;
+gNameDrop = 0x801C66D4;
+gNameOhhh = 0x801C66DC;
+gNoDefaults = 0x801C66E4;
+gLabelsPush = 0x801C66E8;
+gTypesPush = 0x801C66F8;
+gNamePush = 0x801C66FC;
+gEffectCommands = 0x801C6718;
+gUnused6790 = 0x801C6790;
+gCommandNow = 0x801C6794;
+gWho = 0x801C67A0;
+gTargetSpeed = 0x801C67AC;
+gPullStrength = 0x801C67BC;
+gTargetPlaceBefore = 0x801C67CC;
+gTargetTurnBefore = 0x801C67DC;

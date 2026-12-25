@@ -1,0 +1,7 @@
+// variables of this effect only
+gUnused6F70 = 0x801C6F70;
+gPaintDepth = 0x801C6F78;
+gPaintX = 0x801C6F7C;
+gPaintZ = 0x801C6F80;
+gPaintMode = 0x801C6F84;
+gWho = 0x801C6F90;

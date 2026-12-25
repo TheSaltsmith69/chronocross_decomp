@@ -1,6 +1,6 @@
 #include "effect.h"
 
-/* The commands of this effect, with the names and parameters that the developers' effect editor shows (D_801C7D68, see
+/* The commands of this effect, with the names and parameters that the developers' effect editor shows (gEffectCommands, see
  * docs/effect_commands.md). */
 enum {
     EFC_ANA = 0x100,
@@ -111,16 +111,16 @@ typedef struct {
     s16 h0, h2;
 } Ev;
 
-extern RECT D_801C7D34;
-extern u8 D_801C7D68[];
-extern Tg *D_801C7DE0;
-extern Ms *D_801C7DE4;
-extern Tg *D_801C7DE8;
-extern u16 D_801C7DEC;
-extern s32 D_801C7DF0;
-extern s32 D_801C7DF4;
-extern s32 D_801C7DF8;
-extern Particle *D_801C7DFC;
+extern RECT gHoleRect; /* part of the ground that is left out */
+extern u8 gEffectCommands[];
+extern Tg *gGround;
+extern Ms *gMortarModel; /* "suri": the ground bowl */
+extern Tg *gMortarModel2;
+extern u16 gPaintDepth;
+extern s32 gPaintX;
+extern s32 gPaintZ;
+extern s32 gPaintMode;
+extern Particle *gRing;
 
 void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
@@ -231,10 +231,10 @@ void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     u8 unused[8];
 
     c = obj->list;
-    D_801C7DF0 = arg3;
-    D_801C7DF8 = arg2;
-    D_801C7DEC = obj->h;
-    D_801C7DF4 = arg4;
+    gPaintX = arg3;
+    gPaintMode = arg2;
+    gPaintDepth = obj->h;
+    gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
     c = (Cmd *)((s32 *)c + 1);
@@ -262,7 +262,7 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 dx, dy, x, z, uv;
     u8 u, v;
     u16 v2;
-    s32 mode = D_801C7DF8;
+    s32 mode = gPaintMode;
 
     a0 <<= 10;
     a1 <<= 10;
@@ -315,8 +315,8 @@ void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
-    s32 ox = D_801C7DF0;
-    s32 oz = D_801C7DF4;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     s32 cx, cz;
     Cell *cell;
     s32 n;
@@ -361,8 +361,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     Cell *cell;
     s32 n;
 
-    ox = D_801C7DF0;
-    oz = D_801C7DF4;
+    ox = gPaintX;
+    oz = gPaintZ;
     for (n = count; n != 0; n--, q++) {
         v[0] = verts[q->idx[0]];
         v[1] = verts[q->idx[1]];
@@ -399,8 +399,8 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
  * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
-    s32 ox = D_801C7DF0;
-    s32 oz = D_801C7DF4;
+    s32 ox = gPaintX;
+    s32 oz = gPaintZ;
     SVECTOR v[3];
     u8 unused[48];
     s32 cx, cz;
@@ -448,8 +448,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     s32 cx, cz;
     Cell *cell;
 
-    ox = D_801C7DF0;
-    oz = D_801C7DF4;
+    ox = gPaintX;
+    oz = gPaintZ;
     n = count;
     while (n != 0) {
         v0 = verts[*(u16 *)(quad + 0x1C)];
@@ -526,7 +526,7 @@ void particleCrushTarget(Ob *o) {
         v.vy = o->w4 >> 16;
         v.vz = o->w8 >> 16;
         r = *(s16 *)((u8 *)k + 0x1F6) / 6;
-        m = D_801C7DE4;
+        m = gMortarModel;
         if (r > 0x800) {
             r = 0x800;
         }
@@ -548,26 +548,26 @@ void particleCrushTarget(Ob *o) {
 
 void particleCopyColor(u8 *arg0) {
     particleTask((Particle *)arg0);
-    *(u16 *)(arg0 + 0x68) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x68);
-    *(u16 *)(arg0 + 0x6A) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x6A);
-    *(u16 *)(arg0 + 0x6C) = (u16) *(u16 *)((u8 *)D_801C7DFC + 0x6C);
-    *(s32 *)(arg0 + 0x74) = (s32) *(s32 *)((u8 *)D_801C7DFC + 0x74);
+    *(u16 *)(arg0 + 0x68) = (u16) *(u16 *)((u8 *)gRing + 0x68);
+    *(u16 *)(arg0 + 0x6A) = (u16) *(u16 *)((u8 *)gRing + 0x6A);
+    *(u16 *)(arg0 + 0x6C) = (u16) *(u16 *)((u8 *)gRing + 0x6C);
+    *(s32 *)(arg0 + 0x74) = (s32) *(s32 *)((u8 *)gRing + 0x74);
 }
 
 void programStart(void) {
     Op2 *o;
     u32 f;
 
-    toolsAddCommands(D_801C7D68);
+    toolsAddCommands(gEffectCommands);
     effectScriptStart();
     groundPaintByName(0x69727573, 0, 0);
     groundPaintByName(0x32727573, 0, 0);
-    D_801C7DE4 = resourceData(resourceFind(0xE, 0x69727573));
-    D_801C7DE8 = resourceData(resourceFind(0xE, 0x32727573));
-    D_801C7DE0 = resourceData(resourceFind(0x13, 0));
-    D_801C7DE0->h12 |= 1;
+    gMortarModel = resourceData(resourceFind(0xE, 0x69727573));
+    gMortarModel2 = resourceData(resourceFind(0xE, 0x32727573));
+    gGround = resourceData(resourceFind(0x13, 0));
+    gGround->h12 |= 1;
     taskSetFunc(genMakeParticle(resourceData(resourceFind(0xA, 0x616B7579))), particleCopyColor);
-    D_801C7DFC = genNextParticle(0, resourceFind(0xA, 0x676E6972));
+    gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
     f = (u32)particleCrushTarget;
     o = particleFindCommand((u8 *)((Tg *)resourceData(resourceFind(0xA, 0x656C6F68)))->w14, 0x48);
     if (o != 0) {
@@ -577,7 +577,7 @@ void programStart(void) {
 }
 
 void programFrame(void) {
-    RECT r = D_801C7D34;
+    RECT r = gHoleRect;
     Ms *m;
     G3 *d, *s;
     SVECTOR *v;
@@ -585,10 +585,10 @@ void programFrame(void) {
 
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    groundDrawWithHole((Ground *)D_801C7DE0, gOt, (s16 *)&r);
-    m = D_801C7DE4;
+    groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
+    m = gMortarModel;
     d = m->wC;
-    s = *(G3 **)((u8 *)D_801C7DE8 + 0xC);
+    s = *(G3 **)((u8 *)gMortarModel2 + 0xC);
     for (i = 0; i != m->h16; i++, d++, s++) {
         v = &m->w4[d->i0];
         x = s->r0 - (v->vy >> 2);
@@ -768,7 +768,7 @@ void riseAgainTask(Tk *t) {
         k->pos.vx = u.vx << 12;
         k->pos.vy = u.vy << 12;
         k->pos.vz = u.vz << 12;
-        m = D_801C7DE4;
+        m = gMortarModel;
         for (i = 0; i != m->h14; i++) {
             p = &m->w4[i];
             p->vy = p->vy * 0x6E / 128;
@@ -785,8 +785,8 @@ void programEnd(void) {
     BattleChar *ac;
     Actor *k;
 
-    toolsRemoveCommands(D_801C7D68);
-    D_801C7DE0->h12 &= 0xFFFE;
+    toolsRemoveCommands(gEffectCommands);
+    gGround->h12 &= 0xFFFE;
     taskEndAllOf(particleCopyColor);
     charPlace(&a, 3, 0);
     charPlace(&b, 4, 0);

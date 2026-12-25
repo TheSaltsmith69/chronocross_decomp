@@ -1,0 +1,21 @@
+// variables of this effect only
+gIdentity = 0x801C7A6C;
+gCrackSpeed = 0x801C7AB8;
+gPieceColorStart = 0x801C7AC0;
+gUnusedHoleRect = 0x801C7AC8;
+gEffectCommands = 0x801C7AD0;
+gPiecePlaces = 0x801C7B00;
+gEffectTime = 0x801C7B38;
+gCommandTime = 0x801C7B40;
+gCommandNow = 0x801C7B44;
+gPaintDepth = 0x801C7B48;
+gPaintX = 0x801C7B4C;
+gPaintZ = 0x801C7B50;
+gPaintMode = 0x801C7B54;
+gCasterActor = 0x801C7B58;
+gWho = 0x801C7B84;
+gGround = 0x801C7B88;
+gCrackModel = 0x801C7D28;
+gFoundResource = 0x801C7D2C;
+gCommandFrames = 0x801C7D48;
+gPieceColor = 0x801C7D4C;
