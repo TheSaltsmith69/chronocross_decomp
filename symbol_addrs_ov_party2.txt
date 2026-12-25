@@ -1,1 +1,18 @@
 // ov_party2 (disc file #2057, loaded at 0x801EE000) symbols.
+
+// ---- ov_field ----
+fadeCopyFree = 0x800A4DE4; // type:func
+fadeCopyBegin = 0x800A4E0C; // type:func
+fadeCopyStep = 0x800A4F44; // type:func
+screenSetClip = 0x800A5150; // type:func
+screenBuffersInit = 0x800A5188; // type:func
+clutClearStp = 0x800A5490; // type:func
+imageClutLoad = 0x800A54D4; // type:func
+areaThirdFileLoad = 0x800A550C; // type:func
+areaThirdFileReady = 0x800A5578; // type:func
+fieldButtonsRead = 0x800A71F0; // type:func
+screenBufferSwap = 0x800A748C; // type:func
+fieldFrameBegin = 0x800A74F0; // type:func
+areaTexturesLoad = 0x800AB060; // type:func
+fadeInFromBlack = 0x800AD3C0; // type:func
+fadeOutToBlack = 0x800AD420; // type:func

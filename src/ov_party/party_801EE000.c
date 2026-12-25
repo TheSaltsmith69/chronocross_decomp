@@ -79,7 +79,7 @@ void func_801EE078(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
 
     func_800D6C94(x, y, 0x20, 0x40, (u8 *)image + 0x220);
     clut = (u16 *)((u8 *)image + 0x14);
-    func_800A5490(clut, 0x100);
+    clutClearStp(clut, 0x100);
     func_800D6C94(clutX, clutY, 0x100, 1, clut);
 }
 
@@ -316,7 +316,7 @@ void func_801EED54(void) {
     s32 i, n, j;
     void *a, *b, *c;
 
-    func_800A4E0C();
+    fadeCopyBegin();
     for (n = 0; n < 0x2C; n++) {
         ids[n] = 0xFF;
         D_801F510C[n] = 0xFF;
@@ -345,7 +345,7 @@ void func_801EED54(void) {
     D_801F232C[i].dst = 0;
     fileListLoad(D_801F232C, 0);
     while (filesLoading()) {
-        func_800A4F44();
+        fadeCopyStep();
     }
     filesWait(0);
     for (i = 0; i < D_801F5138; i++) {
@@ -395,22 +395,22 @@ void func_801EED54(void) {
     D_801F232C[3].dst = 0;
     fileListLoad(D_801F232C, 0);
     while (filesLoading()) {
-        func_800A4F44();
+        fadeCopyStep();
     }
-    func_800A54D4(a, 0x3C0, 0, 0x3C0, 0xF2);
-    func_800A54D4(b, 0x280, 0, 0x280, 0xFF);
-    func_800A54D4(c, 0x380, 0, 0x280, 0x7F);
+    imageClutLoad(a, 0x3C0, 0, 0x3C0, 0xF2);
+    imageClutLoad(b, 0x280, 0, 0x280, 0xFF);
+    imageClutLoad(c, 0x380, 0, 0x280, 0x7F);
     memFree(a);
     memFree(b);
     memFree(c);
-    while (func_800A4F44() == -1) {
+    while (fadeCopyStep() == -1) {
     }
-    func_800A4F44();
+    fadeCopyStep();
     func_800D6900();
     SetDispMask(0);
     func_800D6BD4(0, 0, 0x280, 0xE0);
     func_800D6BD4(0, 0x100, 0x280, 0xE0);
-    func_800A4DE4();
+    fadeCopyFree();
 }
 
 /* Is this character in the party? */
@@ -837,7 +837,7 @@ void func_801F0CD8(void) {
     SetDefDrawEnv(&D_8007EE88[1].draw, 0, 0x100, 0x280, 0xE0);
     SetDefDispEnv(&D_8007EE88[0].disp, 0, 0x100, 0x280, 0xE0);
     SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x280, 0xE0);
-    func_800A5150();
+    screenSetClip();
     setRECT(&D_801F517C[0], 0x146, 0x1A, 0x114, 0xAC);
     setRECT(&D_801F517C[1], 0x146, 0x11A, 0x114, 0xAC);
     SetDrawArea(&D_801F513C[0], &D_801F517C[0]);
@@ -870,10 +870,10 @@ void func_801F0CD8(void) {
     D_8006B3E8 = 3;
     D_801F222C = D_8007E6C0[0];
     while (1) {
-        func_800A748C();
+        screenBufferSwap();
         ClearOTagR(D_80086FB4->ot2, 8);
         controllersRead();
-        func_800A71F0();
+        fieldButtonsRead();
         switch (st) {
         case 0:
             br -= 0x20;
@@ -981,7 +981,7 @@ void func_801F0CD8(void) {
         filesWait(0);
         *(ModelData *)D_800E5598[D_800E647C].model = *(ModelData *)D_8007E6D8[D_800E647C];
         memFree(D_8007E6D8[D_800E647C]);
-        func_800A54D4(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
+        imageClutLoad(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
         memFree(D_8007E778[D_800E647C]);
         func_800C08AC(D_800E647C);
         D_800E5464 = 0;
@@ -989,9 +989,9 @@ void func_801F0CD8(void) {
         func_800B6C28();
     }
     br = 0;
-    func_800A550C(D_8007E6E8);
+    areaThirdFileLoad(D_8007E6E8);
     for (; br < 0x41; br++) {
-        func_800A748C();
+        screenBufferSwap();
         ClearOTagR(D_80086FB4->ot2, 8);
         setRGB0(&D_801F34FC[D_800E3A44], 8, 8, 8);
         addPrim(D_80086FB4->ot2, &D_801F34FC[D_800E3A44]);
@@ -1008,17 +1008,17 @@ void func_801F0CD8(void) {
     func_800D6BD4(0, 0x100, 0x280, 0xE0);
     D_8006B3E8 = 0;
     D_800E4120 = 0;
-    while (func_800A5578() == -1) {
+    while (areaThirdFileReady() == -1) {
     }
     SetSpad(0x1F8003FC);
-    func_800AB060();
+    areaTexturesLoad();
     ResetSpad();
     packetBuffersMake(0x1C000, 0);
     func_80026784(0xA0, 0x78);
     func_800267A4(0x80);
-    func_800A74F0();
-    func_800A5188();
+    fieldFrameBegin();
+    screenBuffersInit();
     D_800E3C6C = sv;
-    func_800AD420(0);
-    func_800AD3C0(0x20);
+    fadeOutToBlack(0);
+    fadeInFromBlack(0x20);
 }

@@ -1,1 +1,9 @@
 // ov_monmenu (disc file #2054, loaded at 0x801EE000) symbols.
+
+// ---- ov_field ----
+fieldResetCheck = 0x800A4DB0; // type:func
+screenBuffersInit = 0x800A5188; // type:func
+cameraLookAt = 0x800A52B0; // type:func
+fieldButtonsRead = 0x800A71F0; // type:func
+fieldFrameBegin = 0x800A74F0; // type:func
+bgDraw = 0x800ACACC; // type:func

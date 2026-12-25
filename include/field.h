@@ -855,7 +855,7 @@ extern u8 D_800E25A8, D_800E25A9;
 extern s32 D_800E39B8;
 extern u16 D_800E39BC;
 extern u8 D_800E39C0[0x20];
-/* What the script or a button asked for, func_800A8ED0 does it: D_800E39E0 the menu, D_800E3A00 choose monsters (ov_monmenu), D_800E3A1A save after the end,
+/* What the script or a button asked for, fieldMenuOpen does it: D_800E39E0 the menu, D_800E3A00 choose monsters (ov_monmenu), D_800E3A1A save after the end,
  * D_800E41A4 the start screen, D_800E41D2 the start of a New Game+, D_800E41D3 give a name, D_800E41D8 the menu (button), D_800E41D9 the element shop,
  * D_800E5049 the trader, D_800E5460 the smith, D_800E61F0 choose the party. */
 extern u8 D_800E39E0, D_800E39E2, D_800E39E8;
@@ -1105,79 +1105,79 @@ extern s32 D_800E6490;
 extern s32 D_800E64EC;
 extern Font *D_800E6908;
 
-void func_800A5C00(void);
-void func_800A66A0(s32 kind);
-void func_800A67EC(void);
-void func_800A6F74(void);
-void func_800A7164(void);
-void func_800A71AC(void);
-void func_800A735C(MATRIX *m);
-void func_800A73D8(MATRIX *to, MATRIX *from);
-void func_800A73FC(MATRIX *to, MATRIX *from);
-void func_800A7468(void);
-void func_800A8A30(s32 file);
-s32 func_800A565C(s32 area);
-void func_800A570C(void);
-void func_800A58B4(void);
-void func_800A8EA0(void);
-s32 func_800A9CB0(void);
-void func_800AA1C4(void);
-void func_800AA3C8(void);
-void func_800AA45C(void);
-void func_800AA49C(void);
-s32 func_800AA620(void);
-void func_800AA830(void);
-void func_800AAFE0(void);
-void func_800AB15C(void);
-void func_800AB328(s32 object, s32 volume, s32 frames);
-void func_800AB3B0(s32 object, s32 sound, s32 x, s32 z, s32 y, s32 volume, s32 once);
-void func_800AB4E8(void);
-void *func_800AB584(s32 n);
-void func_800AB5A8(s32 sound, s32 voices, s32 pan, s32 volume);
-void func_800AB694(void);
-s32 func_800ABDFC(s32 object, s32 *x, s32 *y, s32 dy);   /* where it is on the screen */
-void func_800ABEF0(void);
-void func_800AC01C(s32);
-void func_800AC48C(void);
-void func_800AC58C(Tile *, u32 *, s32);
-void func_800AC794(s32 *);
-void func_800ACA6C(void);
-void func_800ACF60(s32);
-void func_800AD03C(void);
-void func_800AD2C0(s32 i, s32 frames, s32 r, s32 g, s32 b, s32 abr);
-void func_800AD480(s32 frames);
-void func_800AD4E0(s32 frames);
-void func_800AD53C(Shadow *);
-void func_800AD664(s32);
-void func_800ADB44(void);
-void func_800ADC54(void);
-void func_800ADD68(s32, s32, s32, s32, s32, s32, s32 frames);
-void func_800ADE24(u32 *ot);
-void func_800AE748(void);
-void func_800AE7B8(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *point, VECTOR *normal);
-void func_800AE8FC(s32 triangle, s32 *out);
-s32 func_800AEA18(s32 x, s32 z, SVECTOR *point, VECTOR *normal, s32 n, s32 mode);
-s32 func_800AEEE0(FieldObject *, Vec3 *pos, Vec3 *move, SVECTOR *wall);
-s32 func_800AF46C(s32 x, s32 y, s32 z);   /* length of a vector */
-s32 func_800AF4B4(s32 x, s32 y);
-s32 func_800AF4F4(s32 x);
-s32 func_800AF528(s16 angle, SVECTOR *wall, VECTOR *move);
-s32 func_800AFB84(void);
-void func_800B02B0(void);
-void func_800B0728(void);
-void func_800B0968(u32 *ot);
-void func_800B0FD4(SVECTOR *);   /* all 0 */
-void func_800B35F8(u32 *ot);
-void func_800B3864(void);
-void func_800B4360(void);
-void func_800B49A0(s32 object);
-void func_800B5084(void);
-void func_800B5440(void);
-void func_800B58C8(s32 area);
-void func_800B0FE4(VECTOR *);   /* all 0 */
-s32 func_800B5B34(s32 variable);   /* of the scripts */
-void func_800B5B98(s32 variable, s32 value);
-s32 func_800B5C1C(s32 n);   /* argument of a script command */
+void areaSetUp(void);
+void fightersClear(s32 kind);
+void fieldStateClear(void);
+void areaFree(void);
+void fieldButtonsClear(void);
+void areaPrepare(void);
+void matrixUnit(MATRIX *m);
+void matrixCopyMove(MATRIX *to, MATRIX *from);
+void matrixCopyTurn(MATRIX *to, MATRIX *from);
+void frameTimeStart(void);
+void menuProgramLoad(s32 file);
+s32 areaLoadAhead(s32 area);
+void partyModelsLoad(void);
+void partyModelsFree(void);
+void newGamePlusInit(void);
+s32 areaRun(void);
+void areaChangeFrame(void);
+void partyRestore(void);
+void areaThirdFileUnpack(void);
+void areaShow(void);
+s32 areaLeave(void);
+void fieldInit(void);
+void areaMemoryMake(void);
+void fieldFilesUnpack(void);
+void placeSoundVolume(s32 object, s32 volume, s32 frames);
+void placeSoundAdd(s32 object, s32 sound, s32 x, s32 z, s32 y, s32 volume, s32 once);
+void placeSoundsClear(void);
+void *areaSoundGet(s32 n);
+void fieldSoundPlay(s32 sound, s32 voices, s32 pan, s32 volume);
+void placeSoundsStep(void);
+s32 objectToScreen(s32 object, s32 *x, s32 *y, s32 dy);  /* where it is on the screen */
+void drawOffsetSet(void);
+void scrollStep(s32);
+void bgTilesJoin(void);
+void bgTileMake(Tile *, u32 *, s32);
+void bgMake(s32 *);
+void bgFree(void);
+void screenFadeInit(s32);
+void screenFadesDraw(void);
+void screenFadeStart(s32 i, s32 frames, s32 r, s32 g, s32 b, s32 abr);
+void fadeInFromWhite(s32 frames);
+void fadeOutToWhite(s32 frames);
+void shadowMake(Shadow *);
+void wavesStart(s32);
+void bgStpOn(void);
+void bgStpOff(void);
+void wavesChange(s32, s32, s32, s32, s32, s32, s32 frames);
+void wavesDraw(u32 *ot);
+void wavesStop(void);
+void planeHeight(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *point, VECTOR *normal);
+void triangleCenter(s32 triangle, s32 *out);
+s32 floorFind(s32 x, s32 z, SVECTOR *point, VECTOR *normal, s32 n, s32 mode);
+s32 floorWalk(FieldObject *, Vec3 *pos, Vec3 *move, SVECTOR *wall);
+s32 length3(s32 x, s32 y, s32 z);         /* length of a vector */
+s32 length2(s32 x, s32 y);
+s32 length1(s32 x);
+s32 wallSlide(s16 angle, SVECTOR *wall, VECTOR *move);
+s32 playerIsBusy(void);
+void objectsAlloc(void);
+void objectsFree(void);
+void shadowsDraw(u32 *ot);
+void svectorClear(SVECTOR *);    /* all 0 */
+void objectsFrame(u32 *ot);
+void objectsMove(void);
+void objectsTurn(void);
+void leaderTouch(s32 object);
+void objectsPrepare(void);
+void leaderChange(void);
+void areaBitsSelect(s32 area);
+void vectorClear(VECTOR *);     /* all 0 */
+s32 variableGet(s32 variable);     /* of the scripts */
+void variableSet(s32 variable, s32 value);
+s32 scriptArg(s32 n);       /* argument of a script command */
 s32 func_800BD8D0(void);
 s32 func_800BD950(void);
 s32 func_800BDC54(void);
@@ -1214,43 +1214,43 @@ void func_800D9890(u32 *ot, s32 n);   /* draw D_800E4940[n] */
 void func_800D9D08(u32 *ot, s32 n);   /* ... D_800E41E0[n] */
 s32 func_800DBF90(u32 mode, void *, void *);   /* the menu */
 
-s32 func_800AF694(FieldObject *, s32 angle, s32 object);   /* try to move it; -1: cannot */
-void func_800AFAF8(s32 x, s32 y, s32 z, s32 angle, Resource *kind);
-void func_800AFBD0(s32 object, s32 keep);
-void func_800B035C(s32 object, s32 width, s32 length, s32 angle);
-s32 func_800B051C(s32 x, s32 z, s32 y, VECTOR *normal);
-s32 func_800B054C(s32 x, s32 z, s32 n);
-s32 func_800B057C(s32 object, s32 n);
-void func_800B06E0(s32 object, s32 n);
-s32 func_800B0888(s32 from, s32 to, s32 frames, s16 *speed);
-s32 func_800B08D0(s32 from, s32 to, s32 step);   /* for angles */
-s32 func_800B0928(s32 from, s32 to, s32 step);
-void func_800B0F1C(s16 x0, s16 x1, s32 y0, s32 y1);
-void func_800B0FF4(void);
-void func_800B16B0(void);
-void func_800B176C(void);
-void func_800B1834(void);
-void func_800B18F0(void);
-void func_800B19B8(void);
-void func_800B1E7C(void);
-void func_800B2690(void);
-s32 func_800B2864(s32 kind, s32 who, s32 n);
-void func_800B28E0(s32 step, s32 ground, s32 object);
-void func_800B2B3C(u32 *ot);
-void func_800B323C(void);
-void func_800B3310(void);
-void func_800B33CC(void);
-s32 func_800B36A8(s32 object);
-void func_800B569C(s32 object, s32 n);
-s16 func_800B589C(s32 pc);
-void func_800B59EC(s32 n);
-s32 func_800B5A0C(s32 n);
-void func_800B5A34(s32 n);
-s32 func_800B5AD0(s32 object, s32 entry);
-s32 func_800B5AF4(s32 variable);
-s16 func_800B5BB4(s32 n);
-u16 func_800B5BEC(s32 n);
-s32 func_800B5C54(s32 n, s32 flags, s32 mask);
+s32 objectTryMove(FieldObject *, s32 angle, s32 object);   /* try to move it; -1: cannot */
+void groundParticleMake(s32 x, s32 y, s32 z, s32 angle, Resource *kind);
+void objectReset(s32 object, s32 keep);
+void objectBoxCorners(s32 object, s32 width, s32 length, s32 angle);
+s32 floorHeightAbove(s32 x, s32 z, s32 y, VECTOR *normal);
+s32 floorHeight(s32 x, s32 z, s32 n);
+s32 objectFindFloor(s32 object, s32 n);
+void objectToFloor(s32 object, s32 n);
+s32 objectTurnSpeed(s32 from, s32 to, s32 frames, s16 *speed);
+s32 turnStep(s32 from, s32 to, s32 step);        /* for angles */
+s32 numberStep(s32 from, s32 to, s32 step);
+void dbgObjectFrame(s16 x0, s16 x1, s32 y0, s32 y1);
+void objectsCheckVisible(void);
+void objectsBones(void);
+void objectsHeldBones(void);
+void objectsWorldBones(void);
+void objectsHeldWorldBones(void);
+void objectsPutInHands(void);
+void objectsPlace(void);
+void objectsMotionSpeed(void);
+s32 stepSoundNumber(s32 kind, s32 who, s32 n);
+void stepSoundPlay(s32 step, s32 ground, s32 object);
+void objectsDraw(u32 *ot);
+void objectsBlendMotions(void);
+void objectsAdvanceMotions(void);
+void objectsUpdateMotions(void);
+s32 objectHitsBox(s32 object);
+void trailAdd(s32 object, s32 n);
+s16 scriptReadShort(s32 pc);
+void areaBitSet(s32 n);
+s32 areaBitIsSet(s32 n);
+void leaderToEntrance(s32 n);
+s32 scriptGetEntry(s32 object, s32 entry);
+s32 variableIsUnsigned(s32 variable);
+s16 scriptArgS16(s32 n);
+u16 scriptArgU16(s32 n);
+s32 scriptArgFlag(s32 n, s32 flags, s32 mask);
 s32 func_800B74B0(FieldObject *, s32 motion);
 void func_800C0C98(s32, s32);
 s32 func_800CF2E8(void);
@@ -1757,7 +1757,7 @@ s32 soundGetVoices(void);        /* the voices of the sounds that play */
 void streamFade(s32 frames, s32 volume);     /* of a movie */
 void soundAllFadeOut(s32 frames); /* all sounds get quiet */
 void soundAllFadeIn(s32 frames);  /* and as loud as before */
-s32 func_800A77C4(void);
+s32 fieldFrame(void);
 void func_800D67B0(void);
 void func_800D67DC(void);
 void func_800D686C(void);
@@ -1819,7 +1819,7 @@ void func_800DF768(Actor *, void *data, s32 count, u32 *ot);
 void func_800DFA74(Actor *, void *data, s32 count, u32 *ot);
 void func_800DFDA8(Actor *, void *data, s32 count, u32 *ot);
 void func_800E0148(Actor *, void *data, s32 count, u32 *ot);
-void func_800A4DB0(void);
+void fieldResetCheck(void);
 void func_800DC4FC(void);
 void func_800DC5B0(void);
 s32 func_800DC63C(void);         /* what changed in the list, see ListLines */
@@ -1836,23 +1836,23 @@ s32 func_800DDA88(s32 kind, s32 side, s32 character, EquipmentUse *, Equipment *
 s32 func_800DDD44(s32 item);        /* take one away */
 s32 func_800DDDA8(s32 item);        /* put one back */
 void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts);   /* arrow of a list */
-void func_800A4DE4(void);
-void func_800A4E0C(void);
-s32 func_800A4F44(void);
-void func_800A5150(void);
-void func_800A5188(void);
-void func_800A52B0(MATRIX *m, SVECTOR *from, SVECTOR *at, SVECTOR *up);  /* camera */
-void func_800A5490(u16 *clut, s32 n);
-void func_800A54D4(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
-void func_800A550C(s32);
-s32 func_800A5578(void);
-void func_800A71F0(void);
-void func_800A748C(void);
-void func_800A74F0(void);
-void func_800AB060(void);
-void func_800ACACC(u32 *ot);
-void func_800AD3C0(s32);
-void func_800AD420(s32);
+void fadeCopyFree(void);
+void fadeCopyBegin(void);
+s32 fadeCopyStep(void);
+void screenSetClip(void);
+void screenBuffersInit(void);
+void cameraLookAt(MATRIX *m, SVECTOR *from, SVECTOR *at, SVECTOR *up);   /* camera */
+void clutClearStp(u16 *clut, s32 n);
+void imageClutLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
+void areaThirdFileLoad(s32);
+s32 areaThirdFileReady(void);
+void fieldButtonsRead(void);
+void screenBufferSwap(void);
+void fieldFrameBegin(void);
+void areaTexturesLoad(void);
+void bgDraw(u32 *ot);
+void fadeInFromBlack(s32);
+void fadeOutToBlack(s32);
 void func_800B6C28(void);
 void func_800BB3EC(s32, s32 count, s32);
 void func_800BB58C(s32 item, s32 count);

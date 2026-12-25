@@ -173,7 +173,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   mark the line `/* FAKE: unused stack slot */` so it can be found and replaced later.
 - addPrim in C: use a bitfield struct, `typedef struct { u32 addr : 24, len : 8; } Tag;`, then
   `((Tag *)p)->addr = ((Tag *)o)->addr; ((Tag *)o)->addr = (u32)p;`. The masks come out in the right
-  registers and get hoisted out of loops (modelDrawFT4, func_800B0968@field).
+  registers and get hoisted out of loops (modelDrawFT4, shadowsDraw@field).
 - If a store to a packet must not let loads of address-taken locals move over it, write it through a cast
   to a different type than the field: `*(u16 *)&p->uv2 = ...` for a `s16` field. If the original does move
   them, use the plain field.
@@ -186,22 +186,22 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (actorUpdateMotion).
 - `case 2:` and `case 3:` compared one by one, not as a range: the body was written twice and gcc merged it.
 - The same end code written in both branches gets merged as well, but it doubles the register weight of
-  the variables in it (func_800AEA18@field).
+  the variables in it (floorFind@field).
 - Three neighbours of a table entry: `k = f + i;` and then `tab[k]`, `tab[k + 1]`, `tab[k + 2]`; without
   `k` gcc makes a second pointer (shadowDraw@battle).
 - When two variables only swap registers, dump `-dl -dg` and compare refs and length in `.lreg`. Equal
   priority means one instruction more or less in the life of either one decides it.
 - A long function that uses `table[i].field` everywhere: write the full expression each time and let gcc reload it.
-  Use a local pointer only where the listing keeps the address in a saved register (func_800B1E7C@field).
+  Use a local pointer only where the listing keeps the address in a saved register (objectsPlace@field).
 - Which locals share a variable decides the registers. If the length is right and only registers differ, group the
   values by the register the original gives them and try every way of splitting each group into variables;
-  150 variants took 20 seconds and one matched (func_800B3864@field).
+  150 variants took 20 seconds and one matched (objectsMove@field).
 - An index that must not become a second loop pointer: build it in a variable that is also set elsewhere in the
   loop (`i = j + 1; k = i * 3;` with `i` reused later). gcc only strength-reduces variables with one setting
   (shadowDrawSideBig@battle).
 - Two neighbours per step, `pt[n]` and `pt[n + 1]` with `n += 2`, differ from `pt[i * 2 - 1]` and `pt[i * 2]`.
 - `x == 1` on a one-bit value keeps the compare with 1 only when `x` is a bitfield; `(w >> 9) & 1` drops it
-  (func_800B0FF4@field).
+  (objectsCheckVisible@field).
 - An unmasked `lbu`/`lhu` of one byte of a flags word plus `andi 1` or `srl 7` is a bitfield at bit 7, 16 or 24.
 - A function whose prototype is already in the file with other types: declare
   `extern void f_b(...) asm("f");` and define `f_b`.
@@ -282,7 +282,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   `static const char str_X[] = "...";` (mainPageDrawCharacters@ov_menu). It is a sign of an original file boundary.
 - Range test: `a > 0x400 && a <= 0xC00` keeps `sltiu s2,v0`.
 - Write the struct pointer expression out in full instead of keeping a local (func_800C7D18@ov_field).
-- `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (func_800AB694@ov_field); `(D + 1)->s = D->s` against
+- `(ARRAY + 1)[j]` against `ARRAY[j + 1]` keeps a second base (placeSoundsStep@ov_field); `(D + 1)->s = D->s` against
   `D[1].s = D[0].s` makes the copy use the array base (func_801EE254@ov_monmenu).
 - A signed and an unsigned load of the same halfword are not shared; compute into a temporary after the store
   (trackNextNote@game).
@@ -305,13 +305,13 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `x = p[1]; ... x += (s32)p;` in two statements gives an in-place `addu`. A `move sN,v0` that looks like the delay slot of
   the next call is the previous call's return value (statusPageInit@ov_menu).
 - Spilled locals get their stack slots in declaration order. Read the slots in the original, then order the declarations
-  (func_800ADE24@ov_field, enctLoadMonster@ov_enct).
+  (wavesDraw@ov_field, enctLoadMonster@ov_enct).
 - `(p - 1)->x` and `p[-1].x` differ, and so do `(x + 1) | 0`-style rewrites of an index. Write an index the same way
   everywhere, so cse can fold it.
 - Rectangle setup: write it in full in both arms of the `if`. The constants are reloaded and the tails merge
   (func_800D6F08@ov_field).
 - `D = c = alloc(n); src = D2; memcpy(c, src, n);` places the `lui` of D right. `D2 = (u += 0x84); D2 += k * 64;` stores twice
-  (func_800A5C00 and func_800A8ED0@ov_field).
+  (areaSetUp and fieldMenuOpen@ov_field).
 - `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (savePack@ov_menu).
 - `do { x = ...; } while (0)` round a single statement raises the priority of its variables and can swap two s-registers.
   `a + (w = expr)` stops constant folding across the plus (enctLoadMember@ov_enct).
@@ -323,7 +323,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (`((s16 *)D)[slot * 8 | 4]`), not `D[slot * 2 + 1]` (enctLoadMonster@ov_enct).
 - `a->b2D = T[i]; id = a->b2D;` against `id = T[i]; a->b2D = id;` changes which register the value is loaded in.
 - A zero word after a jump table in the original asm belongs to the file. Add `const s32 jtbl_X_pad = 0;`, otherwise everything
-  after it is 8 bytes early (func_800A8ED0@ov_field).
+  after it is 8 bytes early (fieldMenuOpen@ov_field).
 - Scheduler: a variable that is set once and used later is moved down as far as possible; one that is set more than once is not.
 
 ### PsyQ library code (`src/lib`)
@@ -502,7 +502,7 @@ Order and registers:
   test the theory with a few `asm volatile ("");` lines before trying anything else (func_800DB300).
 - `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (func_800DB300).
 - Copy tricks with `s16`: an `s16` copy of an already masked value blocks cse, and combine later turns the extension into a plain `move`
-  (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (healFindElements@ov_result).
+  (wallSlide). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (healFindElements@ov_result).
 - `do { } while (0)` round a run of statements is a scheduler barrier (songContinueKept); round one pointer load it keeps that load in place.
 - Global read as struct member instead of scalar changes load order (songContinueKept, func_801C61EC@ov_eff_41grav).
 - `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
@@ -543,7 +543,7 @@ Expressions:
 - Write the common expression in place; `y &= ~m;` as its own statement (soundUpdateSpu).
 - `*(u8 *)(D[j] + (s32)D)` sets the operand order of the `addu`.
 - A type mismatch between a call's return and the global it is stored in takes the address early, so the `lui` can leave the loop
-  (func_800A9CB0@ov_field).
+  (areaRun@ov_field).
 - Return width: `PadInfoAct` declared `s32` removes an `andi 0xff` (pauseRun).
 
 Loops:

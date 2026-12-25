@@ -25,7 +25,7 @@ typedef struct {
 extern u8 D_8006CE20[];          /* "title"; the compiler has put short strings of this file elsewhere */
 extern u8 D_800A343C[];          /* the programs */
 extern u8 D_800A3AA8[];
-extern u8 D_800AAA20[];
+extern u8 fieldMain[];
 extern s32 D_80064190;           /* DRAW_* */
 extern s32 D_80064194;           /* number of the polygon in its model */
 extern s32 D_80064198;
@@ -166,8 +166,8 @@ s32 songChangeVictoryStep(void) {
 
 /* The field; the second one goes back to it (its name has a slip of the pen). */
 void programsAddField(void) {
-    programAdd("FIELD", D_800AAA20, PROGRAM_FIELD);
-    programAdd("FILED", D_800AAA20, PROGRAM_FIELD_AGAIN);
+    programAdd("FIELD", fieldMain, PROGRAM_FIELD);
+    programAdd("FILED", fieldMain, PROGRAM_FIELD_AGAIN);
 }
 
 /* Start to load the area D_8007E6E8, if that has not been done ahead. */

@@ -708,7 +708,7 @@ void func_801EF514(void) {
     ContinueDraw(ot, ret);
     if (PadChkVsync()) {
         controllersRead();
-        func_800A71F0();
+        fieldButtonsRead();
     }
     func_801EEF50();
 }
@@ -806,7 +806,7 @@ void func_801F04CC(void) {
     c.vx = 0;
     c.vy = 0x1000;
     c.vz = 0;
-    func_800A52B0(&D_801F1BD4, &b, &a, &c);
+    cameraLookAt(&D_801F1BD4, &b, &a, &c);
     D_800A1274 = &D_801F1BD4;
     func_800267A4(0x100);
     SetRotMatrix(&D_801F1BD4);
@@ -857,7 +857,7 @@ void func_801F07BC(void) {
     packetBuffersMake(0x14000, 0);
     D_801F1014 = 0;
     D_801F1B5C = 0;
-    func_800A5188();
+    screenBuffersInit();
     D_801F1B58 = 0;
     D_801F1B60 = 0;
     x = D_800E39E4[0];
@@ -882,14 +882,14 @@ void func_801F07BC(void) {
     D_800E3A12 = 1;
     allocVertexBuffer(0x1000, 0);
     do {
-        func_800A74F0();
-        func_800A4DB0();
+        fieldFrameBegin();
+        fieldResetCheck();
         addPrim(&D_80086FB4->ot[0xFFE], &D_801F18D4[D_800E3A44].twin);
         addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].sprite);
         addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].mode);
         SetSpad(0x1F8003FC);
         func_801F04CC();
-        func_800ACACC(D_80086FB4->ot);
+        bgDraw(D_80086FB4->ot);
         ResetSpad();
         DrawSync(0);
         while (VSync(-1) < t + 1) {

@@ -29,3 +29,6 @@ enctLoadAll = 0x801F2D90; // type:func
 enctOpening = 0x801F2E44; // type:func
 enctCopyScreen = 0x801F2F34; // type:func
 resultMain = 0x801F23F0; // type:func
+
+// ---- ov_field ----
+fieldMain = 0x800AAA20; // type:func
