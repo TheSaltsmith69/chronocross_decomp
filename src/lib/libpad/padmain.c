@@ -4,7 +4,7 @@ extern s32 D_80063FBC_heCom asm("D_80063FBC");
 extern s32 D_80063FB8_heCom asm("D_80063FB8");
 extern s32 D_80063FA0_heCom asm("D_80063FA0");
 extern s32 D_8006E7E0_heCom[] asm("D_8006E7E0");
-extern void (*D_80063F6C_heCom)(u8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_heCom)(u8 *) asm("_padFuncClrInfo");
 extern u8 *D_80063F9C_heCom asm("D_80063F9C");
 s32 PadEnableCom(s32 m) {
     s32 old = (D_80063FBC_heCom << 1) | (D_80063FB8_heCom == 0);
@@ -16,7 +16,7 @@ s32 PadEnableCom(s32 m) {
         if (m & 1) {
             D_80063FB8_heCom = 0;
             if (D_8006E7E0_heCom[0] >= 0x96) {
-                D_80063F6C_heCom(D_80063F9C_heCom);
+                _padFuncClrInfo_heCom(D_80063F9C_heCom);
             }
             D_8006E7E0_heCom[0] = 0;
         } else {
@@ -25,7 +25,7 @@ s32 PadEnableCom(s32 m) {
         if (m & 2) {
             D_80063FBC_heCom = 1;
             if (D_8006E7E0_heCom[1] >= 0x96) {
-                D_80063F6C_heCom(D_80063F9C_heCom + 0xF0);
+                _padFuncClrInfo_heCom(D_80063F9C_heCom + 0xF0);
             }
             D_8006E7E0_heCom[1] = 0;
         } else {
@@ -73,7 +73,7 @@ s32 _padVblankCheck(void) {
 typedef struct { u8 p[0xA]; volatile u16 hA, hC, hE; } Sio_h6400;
 typedef void (*Fp_h6400)(s32);
 typedef struct { u8 b[0xF0]; } Pd_h6400;
-extern volatile Sio_h6400 *D_80063FCC_h6400 asm("D_80063FCC");
+extern volatile Sio_h6400 *padSioRegs_h6400 asm("padSioRegs");
 extern s32 D_80063FB8_h6400 asm("D_80063FB8");
 extern s32 D_80063FD0_h6400 asm("D_80063FD0");
 extern s32 D_8006E7E0_h6400 asm("D_8006E7E0");
@@ -82,14 +82,14 @@ extern s32 D_80063FBC_h6400 asm("D_80063FBC");
 extern s32 D_80063FA0_h6400 asm("D_80063FA0");
 extern Pd_h6400 *D_80063F9C_h6400 asm("D_80063F9C");
 extern s32 D_80063FAC_h6400 asm("D_80063FAC");
-extern s32 D_80063FA8_h6400 asm("D_80063FA8");
+extern s32 _padSioChan_h6400 asm("_padSioChan");
 extern s32 _padInitSioMode_h6400(Pd_h6400 *) asm("_padInitSioMode");
 extern Fp_h6400 D_80063F68_h6400 asm("D_80063F68");
 extern s32 D_80063FB0_h6400 asm("D_80063FB0");
 extern void _padRunStep_h6400(Pd_h6400 *) asm("_padRunStep");
 s32 _padVblank(void) {
-    if (D_80063FCC_h6400->hA & 2) {
-        D_80063FCC_h6400->hA = 0;
+    if (padSioRegs_h6400->hA & 2) {
+        padSioRegs_h6400->hA = 0;
     } else {
         D_80063FD0_h6400 = 1;
         if (D_80063FB8_h6400 != 0) {
@@ -108,15 +108,15 @@ s32 _padVblank(void) {
         }
         if (D_80063FA0_h6400 != 0 && D_80063FB8_h6400 <= D_80063FBC_h6400) {
             D_80063FAC_h6400 = 0;
-            D_80063FA8_h6400 = D_80063FB8_h6400;
+            _padSioChan_h6400 = D_80063FB8_h6400;
             if (_padInitSioMode_h6400(&D_80063F9C_h6400[D_80063FB8_h6400]) == 0) {
                 D_80063F68_h6400(0xFFFF);
             }
             D_80063FB0_h6400 = 0;
-            while (D_80063FA8_h6400 <= D_80063FBC_h6400) {
-                _padRunStep_h6400(&D_80063F9C_h6400[D_80063FA8_h6400]);
+            while (_padSioChan_h6400 <= D_80063FBC_h6400) {
+                _padRunStep_h6400(&D_80063F9C_h6400[_padSioChan_h6400]);
             }
-            D_80063FCC_h6400->hE = 0x88;
+            padSioRegs_h6400->hE = 0x88;
         }
     }
     return 0;
@@ -139,7 +139,7 @@ extern s32 ChangeClearRCnt_h65A4(s32, s32) asm("ChangeClearRCnt");
 extern s32 D_8006E7D0_h65A4[] asm("D_8006E7D0");
 extern volatile s32 *D_80063FC8_h65A4 asm("D_80063FC8");
 extern Two_h65A4 D_8006E7E0_h65A4 asm("D_8006E7E0");
-extern void (*D_80063F6C_h65A4)(u8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h65A4)(u8 *) asm("_padFuncClrInfo");
 extern u8 *D_80063F9C_h65A4 asm("D_80063F9C");
 void _padStartCom(void) {
     volatile s32 *r;
@@ -152,8 +152,8 @@ void _padStartCom(void) {
     r[1] |= 1;
     ChangeClearRCnt_h65A4(3, 0);
     ExitCriticalSection_h65A4();
-    D_80063F6C_h65A4(D_80063F9C_h65A4);
-    D_80063F6C_h65A4(D_80063F9C_h65A4 + 0xF0);
+    _padFuncClrInfo_h65A4(D_80063F9C_h65A4);
+    _padFuncClrInfo_h65A4(D_80063F9C_h65A4 + 0xF0);
     D_8006E7E0_h65A4.a = D_8006E7E0_h65A4.b = 0;
     D_80063FA0_h65A4 = 1;
 }
@@ -175,10 +175,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_hMode;
 typedef struct Pd_hMode { u16 *w0; Act_hMode *w4; u8 *w8; struct Pd_hMode *wC; u8 p10[0x27]; u8 b37; s32 w38; volatile u8 *w3C; u8 *w40; volatile u8 b44, b45; u8 b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_hMode;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_hMode;
 typedef struct { volatile s32 s, m; } Irq_hMode;
-extern Sio_hMode *D_80063FCC_hMode asm("D_80063FCC");
+extern Sio_hMode *padSioRegs_hMode asm("padSioRegs");
 extern Irq_hMode *D_80063FC8_hMode asm("D_80063FC8");
 extern s32 D_80063FAC_hMode asm("D_80063FAC");
-extern s32 D_80063FA8_hMode asm("D_80063FA8");
+extern s32 _padSioChan_hMode asm("_padSioChan");
 extern s32 D_80063FC0_hMode[] asm("D_80063FC0");
 extern Pd_hMode *D_80063F9C_hMode asm("D_80063F9C");
 extern s32 D_80063F30_hMode asm("D_80063F30");
@@ -188,7 +188,7 @@ extern u32 D_8006EA60_hMode asm("D_8006EA60");
 extern u32 D_8006EA64_hMode asm("D_8006EA64");
 extern u8 *D_8006E7C0_hMode asm("D_8006E7C0");
 extern s32 (*D_80063F68_hMode)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_hMode)(Pd_hMode *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_hMode)(Pd_hMode *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_hMode)(Pd_hMode *, s32) asm("D_80063F70");
 extern void (*D_80063F74_hMode)(Pd_hMode *) asm("D_80063F74");
 extern void (*D_80063F88_hMode)(Pd_hMode *) asm("D_80063F88");
@@ -205,61 +205,61 @@ s32 _padInitSioMode(Pd_hMode *p) {
     volatile u8 *q;
     s32 t;
 
-    D_80063FCC_hMode->hA = 0x40;
-    D_80063FCC_hMode->hA = 0;
-    D_80063FCC_hMode->h8 = 0xD;
-    D_80063FCC_hMode->hE = 0x88;
+    padSioRegs_hMode->hA = 0x40;
+    padSioRegs_hMode->hA = 0;
+    padSioRegs_hMode->h8 = 0xD;
+    padSioRegs_hMode->hE = 0x88;
     setRC2wait_hMode(p->bE8 == 8 ? 0x50 : 0x91);
-    D_80063FCC_hMode->hA = D_80063FA8_hMode ? 0x3003 : 0x1003;
-    if (D_80063FC0_hMode[D_80063FA8_hMode] >= 0) {
-        while (D_80063FC0_hMode[D_80063FA8_hMode] > 0) {
-            D_80063FC0_hMode[D_80063FA8_hMode]--;
-            D_80063F88_hMode(p->wC + D_80063FC0_hMode[D_80063FA8_hMode]);
+    padSioRegs_hMode->hA = _padSioChan_hMode ? 0x3003 : 0x1003;
+    if (D_80063FC0_hMode[_padSioChan_hMode] >= 0) {
+        while (D_80063FC0_hMode[_padSioChan_hMode] > 0) {
+            D_80063FC0_hMode[_padSioChan_hMode]--;
+            D_80063F88_hMode(p->wC + D_80063FC0_hMode[_padSioChan_hMode]);
         }
-        if (D_80063FC0_hMode[D_80063FA8_hMode] == 0) {
-            D_80063FC0_hMode[D_80063FA8_hMode] = -1;
+        if (D_80063FC0_hMode[_padSioChan_hMode] == 0) {
+            D_80063FC0_hMode[_padSioChan_hMode] = -1;
             D_80063F88_hMode(p);
             D_80063F8C_hMode(p);
         }
     }
-    if (D_80063FCC_hMode->h4 & 0x200) {
-        D_80063FCC_hMode->hA |= 0x10;
-        if (D_80063FCC_hMode->h4 & 0x200) {
+    if (padSioRegs_hMode->h4 & 0x200) {
+        padSioRegs_hMode->hA |= 0x10;
+        if (padSioRegs_hMode->h4 & 0x200) {
             while (!chkRC2wait_hMode()) {
             }
-            D_80063FCC_hMode->b0 = 1;
+            padSioRegs_hMode->b0 = 1;
             setRC2wait_hMode(0x7D0);
             if (_padWaitAck_hMode() == 0) {
                 return 0;
             }
             _padWaitRXready_hMode();
-            t = D_80063FCC_hMode->b0;
+            t = padSioRegs_hMode->b0;
             setRC2wait_hMode(0x1AE);
             while (!(D_80063FC8_hMode->s & 0x80)) {
                 if (chkRC2wait_hMode()) {
                     return 0;
                 }
             }
-            D_80063FCC_hMode->b0 = 0x42;
+            padSioRegs_hMode->b0 = 0x42;
             setRC2wait_hMode(0x3C);
             if (_padWaitAck_hMode() == 0) {
                 return 0;
             }
             _padWaitRXready_hMode();
-            t = D_80063FCC_hMode->b0;
+            t = padSioRegs_hMode->b0;
             setRC2wait_hMode(0x1AE);
             while (!(D_80063FC8_hMode->s & 0x80)) {
                 if (chkRC2wait_hMode()) {
                     return 0;
                 }
             }
-            D_80063FCC_hMode->b0 = 1;
+            padSioRegs_hMode->b0 = 1;
             setRC2wait_hMode(0x3C);
             if (_padWaitAck_hMode() == 0) {
                 return 0;
             }
             _padWaitRXready_hMode();
-            t = D_80063FCC_hMode->b0;
+            t = padSioRegs_hMode->b0;
             return 0;
         }
         D_80063FC8_hMode->s = ~0x80;
@@ -300,10 +300,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_h6AD8;
 typedef struct Pd_h6AD8 { u16 *w0; Act_h6AD8 *w4; u8 *w8; struct Pd_h6AD8 *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h6AD8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h6AD8;
 typedef struct { volatile s32 s, m; } Irq_h6AD8;
-extern Sio_h6AD8 *D_80063FCC_h6AD8 asm("D_80063FCC");
+extern Sio_h6AD8 *padSioRegs_h6AD8 asm("padSioRegs");
 extern Irq_h6AD8 *D_80063FC8_h6AD8 asm("D_80063FC8");
 extern s32 D_80063FAC_h6AD8 asm("D_80063FAC");
-extern s32 D_80063FA8_h6AD8 asm("D_80063FA8");
+extern s32 _padSioChan_h6AD8 asm("_padSioChan");
 extern s32 D_80063FC0_h6AD8[] asm("D_80063FC0");
 extern Pd_h6AD8 *D_80063F9C_h6AD8 asm("D_80063F9C");
 extern s32 D_80063F30_h6AD8 asm("D_80063F30");
@@ -313,7 +313,7 @@ extern u32 D_8006EA60_h6AD8 asm("D_8006EA60");
 extern u32 D_8006EA64_h6AD8 asm("D_8006EA64");
 extern u8 *D_8006E7C0_h6AD8 asm("D_8006E7C0");
 extern s32 (*D_80063F68_h6AD8)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_h6AD8)(Pd_h6AD8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h6AD8)(Pd_h6AD8 *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_h6AD8)(Pd_h6AD8 *, s32) asm("D_80063F70");
 extern void (*D_80063F74_h6AD8)(Pd_h6AD8 *) asm("D_80063F74");
 extern void (*D_80063F88_h6AD8)(Pd_h6AD8 *) asm("D_80063F88");
@@ -336,36 +336,36 @@ s32 _padExchangeData(Pd_h6AD8 *p, s32 c) {
     s32 baud;
 
     if (c < 0) {
-        d = D_80063FCC_h6AD8->b0;
+        d = padSioRegs_h6AD8->b0;
         p->b44 = 0xFF;
         p->b45 = 1;
         *p->w40 = ~c;
-        if (!(D_80063FCC_h6AD8->h4 & 1)) {
-            do { } while (!(D_80063FCC_h6AD8->h4 & 1));
+        if (!(padSioRegs_h6AD8->h4 & 1)) {
+            do { } while (!(padSioRegs_h6AD8->h4 & 1));
         }
         while (!chkRC2wait_h6AD8()) {
         }
-        D_80063FCC_h6AD8->b0 = ~c;
+        padSioRegs_h6AD8->b0 = ~c;
     } else {
     baud = 0x88;
     if (hi_h6AD8(*p->w3C) == 8 && p->b44 > 8) {
         baud = 0x22;
     }
     rcset_h6AD8(0x1AE);
-    if (!(D_80063FCC_h6AD8->h4 & 2)) {
-            do { } while (!(D_80063FCC_h6AD8->h4 & 2));
+    if (!(padSioRegs_h6AD8->h4 & 2)) {
+            do { } while (!(padSioRegs_h6AD8->h4 & 2));
     }
-    d = D_80063FCC_h6AD8->b0;
-    D_80063FCC_h6AD8->hE = baud;
+    d = padSioRegs_h6AD8->b0;
+    padSioRegs_h6AD8->hE = baud;
     while (!(D_80063FC8_h6AD8->s & 0x80)) {
         if (chkRC2wait_h6AD8()) {
             return -0x14;
         }
     }
-    D_80063FCC_h6AD8->b0 = c;
+    padSioRegs_h6AD8->b0 = c;
     if (baud == 0x22) {
         D_80063FC8_h6AD8->s = ~0x80;
-        D_80063FCC_h6AD8->hA |= 0x10;
+        padSioRegs_h6AD8->hA |= 0x10;
     }
     p->b45++;
     p->w3C[p->b44] = d;
@@ -379,10 +379,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_h6CE8;
 typedef struct Pd_h6CE8 { u16 *w0; Act_h6CE8 *w4; u8 *w8; struct Pd_h6CE8 *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h6CE8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h6CE8;
 typedef struct { volatile s32 s, m; } Irq_h6CE8;
-extern Sio_h6CE8 *D_80063FCC_h6CE8 asm("D_80063FCC");
+extern Sio_h6CE8 *padSioRegs_h6CE8 asm("padSioRegs");
 extern Irq_h6CE8 *D_80063FC8_h6CE8 asm("D_80063FC8");
 extern s32 D_80063FAC_h6CE8 asm("D_80063FAC");
-extern s32 D_80063FA8_h6CE8 asm("D_80063FA8");
+extern s32 _padSioChan_h6CE8 asm("_padSioChan");
 extern s32 D_80063FC0_h6CE8[] asm("D_80063FC0");
 extern Pd_h6CE8 *D_80063F9C_h6CE8 asm("D_80063F9C");
 extern s32 D_80063F30_h6CE8 asm("D_80063F30");
@@ -392,7 +392,7 @@ extern u32 D_8006EA60_h6CE8 asm("D_8006EA60");
 extern u32 D_8006EA64_h6CE8 asm("D_8006EA64");
 extern u8 *D_8006E7C0_h6CE8 asm("D_8006E7C0");
 extern s32 (*D_80063F68_h6CE8)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_h6CE8)(Pd_h6CE8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h6CE8)(Pd_h6CE8 *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_h6CE8)(Pd_h6CE8 *, s32) asm("D_80063F70");
 extern void (*D_80063F74_h6CE8)(Pd_h6CE8 *) asm("D_80063F74");
 extern void (*D_80063F88_h6CE8)(Pd_h6CE8 *) asm("D_80063F88");
@@ -418,16 +418,16 @@ s32 _padExchangeHead(Pd_h6CE8 *p, s32 c) {
     if (hi_h6CE8(*p->w3C) == 8 && p->b44 > 8) {
         baud = 0x22;
     }
-    while (!(D_80063FCC_h6CE8->h4 & 2)) {
+    while (!(padSioRegs_h6CE8->h4 & 2)) {
     }
     setRC2wait_h6CE8(0x190);
-    d = D_80063FCC_h6CE8->b0;
+    d = padSioRegs_h6CE8->b0;
     if (p->b44 != 0) {
-        D_80063FCC_h6CE8->hE = baud;
+        padSioRegs_h6CE8->hE = baud;
     } else if (d >> 4 != 8) {
-        D_80063FCC_h6CE8->hE = baud;
+        padSioRegs_h6CE8->hE = baud;
     } else {
-        D_80063FCC_h6CE8->hE = 0x22;
+        padSioRegs_h6CE8->hE = 0x22;
     }
     while (!(D_80063FC8_h6CE8->s & 0x80)) {
         RCCHK_h6CE8(return -2);
@@ -437,10 +437,10 @@ s32 _padExchangeHead(Pd_h6CE8 *p, s32 c) {
         while (!chkRC2wait_h6CE8()) {
         }
     }
-    D_80063FCC_h6CE8->b0 = c;
+    padSioRegs_h6CE8->b0 = c;
     if (D_80063FAC_h6CE8 == 3 && d == 0x80) {
         D_80063FC8_h6CE8->s = ~0x80;
-        D_80063FCC_h6CE8->hA |= 0x10;
+        padSioRegs_h6CE8->hA |= 0x10;
     }
     p->b45++;
     if (p->b44 != 0xFF) {
@@ -455,10 +455,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_h6F60;
 typedef struct Pd_h6F60 { u16 *w0; Act_h6F60 *w4; u8 *w8; struct Pd_h6F60 *wC; u8 p10[0x27]; u8 b37; s32 w38; volatile u8 *w3C; u8 *w40; volatile u8 b44, b45; u8 b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h6F60;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h6F60;
 typedef struct { volatile s32 s, m; } Irq_h6F60;
-extern Sio_h6F60 *D_80063FCC_h6F60 asm("D_80063FCC");
+extern Sio_h6F60 *padSioRegs_h6F60 asm("padSioRegs");
 extern Irq_h6F60 *D_80063FC8_h6F60 asm("D_80063FC8");
 extern s32 D_80063FAC_h6F60 asm("D_80063FAC");
-extern s32 D_80063FA8_h6F60 asm("D_80063FA8");
+extern s32 _padSioChan_h6F60 asm("_padSioChan");
 extern s32 D_80063FC0_h6F60[] asm("D_80063FC0");
 extern Pd_h6F60 *D_80063F9C_h6F60 asm("D_80063F9C");
 extern s32 D_80063F30_h6F60 asm("D_80063F30");
@@ -468,7 +468,7 @@ extern u32 D_8006EA60_h6F60 asm("D_8006EA60");
 extern u32 D_8006EA64_h6F60 asm("D_8006EA64");
 extern u8 *D_8006E7C0_h6F60 asm("D_8006E7C0");
 extern s32 (*D_80063F68_h6F60)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_h6F60)(Pd_h6F60 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h6F60)(Pd_h6F60 *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_h6F60)(Pd_h6F60 *, s32) asm("D_80063F70");
 extern void (*D_80063F74_h6F60)(Pd_h6F60 *) asm("D_80063F74");
 extern void (*D_80063F88_h6F60)(Pd_h6F60 *) asm("D_80063F88");
@@ -482,19 +482,19 @@ extern s32 _padExchangeHead_h6F60(Pd_h6F60 *, s32) asm("_padExchangeHead");
 extern s32 _padExchangeData_h6F60(Pd_h6F60 *, s32) asm("_padExchangeData");
 s32 _padWaitAck(void) {
     D_80063FC8_h6F60->s = ~0x80;
-    if (D_80063FCC_h6F60->h4 & 0x80) {
+    if (padSioRegs_h6F60->h4 & 0x80) {
         do {
             if (chkRC2wait_h6F60()) {
                 return 0;
             }
-        } while (D_80063FCC_h6F60->h4 & 0x80);
+        } while (padSioRegs_h6F60->h4 & 0x80);
     }
-    D_80063FCC_h6F60->hA |= 0x10;
+    padSioRegs_h6F60->hA |= 0x10;
     return 1;
 }
 
-extern volatile u16 *D_80063FCC;
+extern volatile u16 *padSioRegs;
 void _padWaitRXready(void) {
-    while (!(D_80063FCC[2] & 2)) {
+    while (!(padSioRegs[2] & 2)) {
     }
 }

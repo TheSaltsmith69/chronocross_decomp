@@ -54,7 +54,7 @@ typedef struct {
     s32 w1EC;
 } Mo;
 
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern u8 D_801C7D8C[];
 extern u8 D_801C7D98[];
 extern u8 D_801C7DA4[];
@@ -67,7 +67,7 @@ extern s32 D_801C7E4C;
 extern BattleChar *D_801C7E50;
 extern s32 D_801C7E74;
 extern s32 D_801C7E78;
-extern Part D_801C7E84[];
+extern Part gChains[];
 extern s32 D_801CCDE4[];
 extern SVECTOR D_801CCE34;
 extern VECTOR D_801CCE44;
@@ -142,9 +142,9 @@ void chainStart(EffectMsg *eff) {
     D_801C7E50 = p;
     actorBoneMatrices(cam);
     actorWorldMatrices(cam);
-    actorGetPointPos(cam, D_801C7E84[slot].w0, (VECTOR *)&m);
+    actorGetPointPos(cam, gChains[slot].w0, (VECTOR *)&m);
     for (i = 0; i < D_801CCDE4[slot]; i++) {
-        Part *pt = &D_801C7E84[slot * 6 + i];
+        Part *pt = &gChains[slot * 6 + i];
         pt->f4 = 0;
         pt->w8 = eff->h[2];
         pt->wC = 0;
@@ -170,16 +170,16 @@ void commandCtrl(EffectMsg *e)
     {
       if (e)
       {
-        D_801C7E84[n].wC = e->h[6];
+        gChains[n].wC = e->h[6];
       }
       else
       {
-        D_801C7E84[n].wC = e->h[6];
+        gChains[n].wC = e->h[6];
       }
     }
-    D_801C7E84[n].w10 = e->h[5] - (rand() % 20);
-    D_801C7E84[n].w0 = e->h[8];
-    D_801C7E84[n].w14 = e->h[7];
+    gChains[n].w10 = e->h[5] - (rand() % 20);
+    gChains[n].w0 = e->h[8];
+    gChains[n].w14 = e->h[7];
   }
 
   D_801C7E74 = 0;
@@ -188,7 +188,7 @@ void commandCtrl(EffectMsg *e)
   {
     D_801C7E50 = lookupCaster(-1);
     actorGetPointPos(D_801C7E50->actor, 0x10, &a);
-    b = D_801C7E84[0].trail[0].p;
+    b = gChains[0].trail[0].p;
     D_801CCE44.vx = a.vx - b.vx;
     D_801CCE44.vy = a.vy - b.vy;
     D_801CCE44.vz = a.vz - b.vz;
@@ -409,7 +409,7 @@ void chainStep(Pt *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     d.vz = D_801CCE34.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3C; i++) {
-        parts[i].p.vy += grav * D_1F800010;
+        parts[i].p.vy += grav * gFrames;
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
@@ -427,7 +427,7 @@ void chainStepShort(Pt *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     d.vz = D_801CCE34.vz - origin->vz;
     parts->p = *origin;
     for (i = 1; i < 0x3B; i++) {
-        parts[i].p.vy += grav * D_1F800010;
+        parts[i].p.vy += grav * gFrames;
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
@@ -466,8 +466,8 @@ void chainSwing(Pt *pts, s32 arg1, s32 gravity, SVECTOR *anchor) {
     for (i = 58; i >= 0; i--) {
         p = &pts[i];
         old = p->p;
-        dy = gravity * D_1F800010;
-        g = D_1F800010;
+        dy = gravity * gFrames;
+        g = gFrames;
         dx = (u16)p->v.vx * g;
         dz = (u16)p->v.vz * g;
         vy = (u16)p->v.vy * g;
@@ -476,7 +476,7 @@ void chainSwing(Pt *pts, s32 arg1, s32 gravity, SVECTOR *anchor) {
         p->p.vz += dz;
         p->p.vy += vy;
         chainPullToNext(pts, arg1, i);
-        dt = D_1F800010;
+        dt = gFrames;
         if (dt != 0) {
             p->v.vx = (p->p.vx - old.vx) / dt >> 1;
             p->v.vy = (p->p.vy - old.vy) / dt >> 1;
@@ -497,26 +497,26 @@ void chainDrop(Pt *a, s32 b, s32 c, SVECTOR *d) {
     for (i = 0x3A; i >= 0; i--) {
         o = a[i].p;
         if (i == 0) {
-            a->p.vy += c * D_1F800010 * 10;
+            a->p.vy += c * gFrames * 10;
         } else {
-            a[i].p.vy += c * D_1F800010;
+            a[i].p.vy += c * gFrames;
         }
-        a[i].p.vx += a[i].v.vx * D_1F800010;
-        a[i].p.vy += a[i].v.vy * D_1F800010;
-        a[i].p.vz += a[i].v.vz * D_1F800010;
+        a[i].p.vx += a[i].v.vx * gFrames;
+        a[i].p.vy += a[i].v.vy * gFrames;
+        a[i].p.vz += a[i].v.vz * gFrames;
         if (a[i].p.vy >= 0) {
             a[i].p.vy = 0;
         }
         chainPullToNext(a, b, i);
-        if (D_1F800010 != 0) {
+        if (gFrames != 0) {
             if (i != 0) {
-                a[i].v.vx = (a[i].p.vx - o.vx) / D_1F800010 >> 1;
-                a[i].v.vy = (a[i].p.vy - o.vy) / D_1F800010 >> 1;
-                a[i].v.vz = (a[i].p.vz - o.vz) / D_1F800010 >> 1;
+                a[i].v.vx = (a[i].p.vx - o.vx) / gFrames >> 1;
+                a[i].v.vy = (a[i].p.vy - o.vy) / gFrames >> 1;
+                a[i].v.vz = (a[i].p.vz - o.vz) / gFrames >> 1;
             } else {
-                a->v.vx = (a->p.vx - o.vx) / D_1F800010 * 3 >> 2;
-                a->v.vy = (a->p.vy - o.vy) / D_1F800010 * 3 >> 2;
-                a->v.vz = (a->p.vz - o.vz) / D_1F800010 * 3 >> 2;
+                a->v.vx = (a->p.vx - o.vx) / gFrames * 3 >> 2;
+                a->v.vy = (a->p.vy - o.vy) / gFrames * 3 >> 2;
+                a->v.vz = (a->p.vz - o.vz) / gFrames * 3 >> 2;
             }
         }
     }
@@ -533,9 +533,9 @@ void chainShoot(Pt *a, s32 b, s32 c, SVECTOR *d) {
 
     a[0x3B].p = *d;
     if (D_801C7E74 < D_801C7E78) {
-        a->p.vy += D_801CCE44.vy * D_1F800010;
-        a->p.vx += D_801CCE44.vx * D_1F800010;
-        a->p.vz += D_801CCE44.vz * D_1F800010;
+        a->p.vy += D_801CCE44.vy * gFrames;
+        a->p.vx += D_801CCE44.vx * gFrames;
+        a->p.vz += D_801CCE44.vz * gFrames;
     } else {
         D_801C7E50 = lookupCaster(-1);
         actorGetPointPos(D_801C7E50->actor, 0x10, &q);
@@ -545,28 +545,28 @@ void chainShoot(Pt *a, s32 b, s32 c, SVECTOR *d) {
     }
     for (i = 1; i < 0x3A; i++) {
         o = a[i].p;
-        a[i].p.vy += c * D_1F800010;
-        a[i].p.vx += a[i].v.vx * D_1F800010;
-        a[i].p.vz += a[i].v.vz * D_1F800010;
-        a[i].p.vy += a[i].v.vy * D_1F800010;
+        a[i].p.vy += c * gFrames;
+        a[i].p.vx += a[i].v.vx * gFrames;
+        a[i].p.vz += a[i].v.vz * gFrames;
+        a[i].p.vy += a[i].v.vy * gFrames;
         chainPullToPrev(a, b, i);
-        if (D_1F800010 != 0) {
-            a[i].v.vx = (a[i].p.vx - o.vx) / D_1F800010 >> 1;
-            a[i].v.vy = (a[i].p.vy - o.vy) / D_1F800010 >> 1;
-            a[i].v.vz = (a[i].p.vz - o.vz) / D_1F800010 >> 1;
+        if (gFrames != 0) {
+            a[i].v.vx = (a[i].p.vx - o.vx) / gFrames >> 1;
+            a[i].v.vy = (a[i].p.vy - o.vy) / gFrames >> 1;
+            a[i].v.vz = (a[i].p.vz - o.vz) / gFrames >> 1;
         }
     }
     for (i = 0x3A; i > 0; i--) {
         o = a[i].p;
-        a[i].p.vy += c * D_1F800010;
-        a[i].p.vx += a[i].v.vx * D_1F800010;
-        a[i].p.vz += a[i].v.vz * D_1F800010;
-        a[i].p.vy += a[i].v.vy * D_1F800010;
+        a[i].p.vy += c * gFrames;
+        a[i].p.vx += a[i].v.vx * gFrames;
+        a[i].p.vz += a[i].v.vz * gFrames;
+        a[i].p.vy += a[i].v.vy * gFrames;
         chainPullToNext(a, b, i);
     }
 }
 
-#define D_1F800014 (sp->w14)
+#define gPacket (sp->w14)
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(Pt *a, s32 *ot) {
@@ -580,8 +580,8 @@ void chainDraw(Pt *a, s32 *ot) {
     cnt = 0;
     dir = 1;
     v = (rand() % 10) * 10 + 0x300;
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     mx = 12;
     i = 0;
     sp = (Sp *)0x1F800000;
@@ -600,10 +600,10 @@ void chainDraw(Pt *a, s32 *ot) {
             }
             cnt = 0;
         }
-        l = (Ln *)D_1F800014;
-        D_1F800014 = (u8 *)(l + 1);
+        l = (Ln *)gPacket;
+        gPacket = (u8 *)(l + 1);
         z = (u32)(RotTransPers(&a[i], &l->xy0, &p, &flag) + RotTransPers(&a[i + 1], &l->xy1, &p, &flag)) >> 1;
-        z >>= D_800A1204;
+        z >>= gDepthShift;
         l->len = 4;
         l->code = 0x50;
         l->r0 = old >> 4;
@@ -614,8 +614,8 @@ void chainDraw(Pt *a, s32 *ot) {
         l->b1 = v >> 4;
         SetSemiTrans(l, 3);
         AddPrim(&ot[z], l);
-        d = (Dm *)D_1F800014;
-        D_1F800014 = (u8 *)(d + 1);
+        d = (Dm *)gPacket;
+        gPacket = (u8 *)(d + 1);
         d->len = 1;
         d->c = 0xE1000220;
         AddPrim(&ot[z], d);
@@ -630,7 +630,7 @@ void chainPlace(s32 arg0, MATRIX *arg1) {
     u8 *e;
 
     i = 0;
-    base = D_801C7E84;
+    base = gChains;
     o = arg0 * 0x3F8;
     do {
         e = (u8 *)o + (s32)base;
@@ -668,21 +668,21 @@ void chainLaunch(s32 slot) {
     from.vx = v.vx;
     from.vy = v.vy;
     from.vz = v.vz;
-    D_801C7E84[slot].vx = ((to.vx - from.vx) << 12) / 700;
-    D_801C7E84[slot].vy = ((to.vy - from.vy) << 12) / 700;
-    D_801C7E84[slot].vz = ((to.vz - from.vz) << 12) / 700;
-    D_801C7E84[slot].pos = from;
+    gChains[slot].vx = ((to.vx - from.vx) << 12) / 700;
+    gChains[slot].vy = ((to.vy - from.vy) << 12) / 700;
+    gChains[slot].vz = ((to.vz - from.vz) << 12) / 700;
+    gChains[slot].pos = from;
     dx = to.vx - from.vx;
     dy = to.vy - from.vy;
     dz = to.vz - from.vz;
     dist = SquareRoot0(dx * dx + dy * dy + dz * dz);
     D_801C7DF4 = dist / 120;
     for (i = 0; i < 60; i++) {
-        D_801C7E84[slot].trail[i].p = from;
+        gChains[slot].trail[i].p = from;
     }
-    D_801C7E84[slot].f4 = 0;
-    D_801C7E84[slot].active = 1;
-    D_801C7E84[slot].life = (dist - 100) / 10000;
+    gChains[slot].f4 = 0;
+    gChains[slot].active = 1;
+    gChains[slot].life = (dist - 100) / 10000;
 }
 
 void programFrame(void) {
@@ -693,7 +693,7 @@ void programFrame(void) {
     BattleChar *r;
     s32 i, j;
 
-    D_801C7DEC += D_1F800010;
+    D_801C7DEC += gFrames;
     r = lookupCaster(-1);
     D_801C7E50 = r;
     if (r != 0) {
@@ -712,29 +712,29 @@ void programFrame(void) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_801CCDE4[i]; j++) {
             s32 k = i * 6 + j;
-            D_801C7E84[k].f4 += D_1F800010;
-            if (D_801C7E84[k].f4 > D_801C7E84[k].w8) {
+            gChains[k].f4 += gFrames;
+            if (gChains[k].f4 > gChains[k].w8) {
                 D_801CCDE4[i] = 0;
             }
             actorBoneMatrices(D_801C7E24);
             actorWorldMatrices(D_801C7E24);
-            actorGetPointPos(D_801C7E24, D_801C7E84[k].w0, &q);
+            actorGetPointPos(D_801C7E24, gChains[k].w0, &q);
             v.vx = q.vx;
             v.vy = q.vy;
             v.vz = q.vz;
-            switch (D_801C7E84[k].w14) {
+            switch (gChains[k].w14) {
             case 0:
-                chainSwing(D_801C7E84[k].trail, D_801C7E84[k].wC, D_801C7E84[k].w10, &v);
+                chainSwing(gChains[k].trail, gChains[k].wC, gChains[k].w10, &v);
                 break;
             case 1:
-                D_801C7E74 += D_1F800010;
-                chainShoot(D_801C7E84[k].trail, D_801C7E84[k].wC, D_801C7E84[k].w10, &v);
+                D_801C7E74 += gFrames;
+                chainShoot(gChains[k].trail, gChains[k].wC, gChains[k].w10, &v);
                 break;
             }
-            chainDraw(D_801C7E84[k].trail, (s32 *)D_8007EE0C);
+            chainDraw(gChains[k].trail, (s32 *)gOt);
         }
     }
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         D_801C7E14 = q;
     }
 }

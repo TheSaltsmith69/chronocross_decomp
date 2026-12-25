@@ -1,0 +1,2 @@
+// variables of this effect only
+gEffectPos = 0x801C8A88;

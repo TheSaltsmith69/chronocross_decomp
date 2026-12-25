@@ -15,10 +15,10 @@ void _padInitMtapSeq(void) {
 typedef struct { u8 b0, m, n, len, b4; } Act_h7B78;
 typedef struct Pd_h7B78 { u16 *w0; Act_h7B78 *w4; u8 *w8; struct Pd_h7B78 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h7B78;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h7B78;
-extern void (*D_80063F6C_h7B78)(Pd_h7B78 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h7B78)(Pd_h7B78 *) asm("_padFuncClrInfo");
 extern void _padCmdParaMode_h7B78(Pd_h7B78 *, s32) asm("_padCmdParaMode");
 extern void _padSendAtLoadInfo_h7B78(Pd_h7B78 *) asm("_padSendAtLoadInfo");
-extern s32 D_80063FA8_h7B78 asm("D_80063FA8");
+extern s32 _padSioChan_h7B78 asm("_padSioChan");
 extern s32 D_80344520_h7B78[] asm("D_80344520");
 s32 _padSendSeqMtap(Pd_h7B78 *p) {
     s32 i;
@@ -26,7 +26,7 @@ s32 _padSendSeqMtap(Pd_h7B78 *p) {
 
     if (p->wC == 0) {
         if (p->b38 != 0) {
-            if (D_80344520_h7B78[D_80063FA8_h7B78] != 0 && p->b38 != 0x43) {
+            if (D_80344520_h7B78[_padSioChan_h7B78] != 0 && p->b38 != 0x43) {
                 p->b37 = p->b38;
                 p->b38 = 0;
             }
@@ -42,7 +42,7 @@ s32 _padSendSeqMtap(Pd_h7B78 *p) {
     if (*p->w3C == 0xF3 && (p->bE8 == 0 || (p->b46 == 0xFF && p->b49 != 2))) {
         _padCmdParaMode_h7B78(p, 0);
     } else if (*p->w3C == 0xF3 && p->b49 == 2 && p->bE8 != 8) {
-        D_80063F6C_h7B78(p);
+        _padFuncClrInfo_h7B78(p);
     } else {
         switch (p->b46) {
         case 0:
@@ -86,7 +86,7 @@ s32 _padSendSeqMtap(Pd_h7B78 *p) {
 typedef struct { u8 b0, m, n, len, b4; } Act_h7DE8;
 typedef struct Pd_h7DE8 { u16 *w0; Act_h7DE8 *w4; u8 *w8; struct Pd_h7DE8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h7DE8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h7DE8;
-extern void (*D_80063F6C_h7DE8)(Pd_h7DE8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h7DE8)(Pd_h7DE8 *) asm("_padFuncClrInfo");
 extern void _padFailMtap_h7DE8(Pd_h7DE8 *, s32) asm("_padFailMtap");
 extern s32 _padRecvAtLoadInfo_h7DE8(Pd_h7DE8 *) asm("_padRecvAtLoadInfo");
 void _padRecvSeqMtap(Pd_h7DE8 *p) {
@@ -99,7 +99,7 @@ void _padRecvSeqMtap(Pd_h7DE8 *p) {
         p->w30[1] = 0;
         p->bE8 = 0;
         p->b35 = 0;
-        D_80063F6C_h7DE8(p);
+        _padFuncClrInfo_h7DE8(p);
         return;
     }
     if (p != p->w10) {
@@ -141,7 +141,7 @@ void _padRecvSeqMtap(Pd_h7DE8 *p) {
         }
     }
     if ((p->w3C[1] == 0 && (p->b46 != 1 || p->w14 != 0) && p->b50 == 0) || p->bE8 != old) {
-        D_80063F6C_h7DE8(p);
+        _padFuncClrInfo_h7DE8(p);
     }
     if (p->wC != 0 || p->b37 == 0) {
         p->b4A = 0;
@@ -150,7 +150,7 @@ void _padRecvSeqMtap(Pd_h7DE8 *p) {
         return;
     }
     if (p->b46 > 1 && p->b46 < 0xFE && *p->w3C != 0xF3) {
-        D_80063F6C_h7DE8(p);
+        _padFuncClrInfo_h7DE8(p);
         return;
     }
     if (p->bE8 == 8) {
@@ -199,7 +199,7 @@ void _padRecvSeqMtap(Pd_h7DE8 *p) {
 typedef struct { u8 b0, m, n, len, b4; } Act_h81D0;
 typedef struct Pd_h81D0 { u16 *w0; Act_h81D0 *w4; u8 *w8; struct Pd_h81D0 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h81D0;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h81D0;
-extern void (*D_80063F6C_h81D0)(Pd_h81D0 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h81D0)(Pd_h81D0 *) asm("_padFuncClrInfo");
 static __inline__ s32 any_h81D0(Pd_h81D0 *q) {
     if (q++->b38 != 0 || q++->b38 != 0 || q++->b38 != 0 || q++->b38 != 0) {
         return 1;
@@ -258,7 +258,7 @@ void _padFailMtap(Pd_h81D0 *p, s32 m) {
                     p->b4A++;
                     return;
                 }
-                D_80063F6C_h81D0(p);
+                _padFuncClrInfo_h81D0(p);
             }
             p->b49 = 2;
             if (p->bE8 != 8) {
@@ -282,7 +282,7 @@ void _padFailMtap(Pd_h81D0 *p, s32 m) {
         p->w30[1] = 0;
         p->bE8 = 0;
         p->b35 = 0;
-        D_80063F6C_h81D0(p);
+        _padFuncClrInfo_h81D0(p);
     }
     if (id != 8) {
         if (p->bE8 == 8) {

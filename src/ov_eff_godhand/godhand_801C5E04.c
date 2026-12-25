@@ -407,7 +407,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
-    CompMatrix(D_8007ED6C, &out, &out);
+    CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
 }
@@ -439,15 +439,15 @@ void programFrame(void) {
     Actor *k;
 
     D_801C7ABC = lookupTarget(0);
-    D_801C7A5C += D_1F800010;
+    D_801C7A5C += gFrames;
     k = D_801C7ABC->actor;
     if (D_801C7A68 == 0x100) {
-        D_801C7A64 += D_1F800010;
-        D_801C7A6C += D_1F800010 << 6;
+        D_801C7A64 += gFrames;
+        D_801C7A6C += gFrames << 6;
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
-        actorDrawSkinned(k, D_8007EE0C);
+        actorDrawSkinned(k, gOt);
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
@@ -589,12 +589,12 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s2;
 
-    temp_s0 = D_800A123C;
-    temp_s2 = (s32)D_800A1240;
+    temp_s0 = gVertBuffer;
+    temp_s2 = (s32)gDepthBuffer;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     actorDrawMeshes(arg0, arg1);
 }

@@ -102,8 +102,8 @@ typedef struct {
     u16 h24;
 } Ar;
 
-extern s32 D_800A1204;
-extern s32 D_800A1258;
+extern s32 gDepthShift;
+extern s32 gParentMatrix;
 extern u8 D_801C7F78[];
 extern s32 D_801C7FF0;
 extern s32 D_801C7FF4;
@@ -235,7 +235,7 @@ void holesMove(void) {
             p->x = a.vx + d.vx;
             p->y = a.vy + d.vy;
             p->z = a.vz + d.vz;
-            p->w0 += D_1F800010;
+            p->w0 += gFrames;
             if (p->w4 < p->w0) {
                 p->w4 = 0;
             }
@@ -288,18 +288,18 @@ void programFrame(void) {
     Actor *q;
     s32 i;
     s32 pad[2];
-    D_801C7FF0 += D_1F800010;
+    D_801C7FF0 += gFrames;
     holesMove();
     p = lookupCaster(0);
     q = p->actor;
     D_801C8010 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
-    D_800A1258 = 0;
-    D_800A1274 = D_8007ED6C;
+    gParentMatrix = 0;
+    gActorCamera = gCameraMatrix;
     actorUpdateMotion(q);
     actorBoneMatrices(q);
     actorWorldMatrices(q);
-    actorDrawShaded(q, D_8007EE0C);
+    actorDrawShaded(q, gOt);
     actorSetFlags(q, ACTOR_HIDDEN);
     i = 5;
     do {
@@ -349,9 +349,9 @@ s32 vertexGone(SVECTOR *a0) {
 
 void actorDrawShaded(Actor *arg0, u32 *arg1) {
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    actorSkin(arg0, D_800A123C, D_800A1240);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    actorSkin(arg0, gVertBuffer, gDepthBuffer);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     drawParts(arg0, arg1);
 }
 
@@ -364,9 +364,9 @@ void drawParts(Actor *obj, u32 *arg1) {
 
     D_801C88A4 = (s32 *)arg1;
     D_801C88AC = 0;
-    m0 = D_800A123C;
+    m0 = gVertBuffer;
     nparts = *obj->model->meshes;
-    m1 = D_800A1240;
+    m1 = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
         D_801C889C = obj->colors[i];
         D_801C889C.r = D_801C889C.r * obj->color.r / 128;
@@ -512,9 +512,9 @@ void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
-    Pk *p = (Pk *)D_1F800014;
+    Pk *p = (Pk *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
     gte_rtpt();
     gte_stflg(&flg);
@@ -535,7 +535,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         gte_avsz3();
         gte_stotz(&otz);
     }
-    otz >>= D_800A1204;
+    otz >>= gDepthShift;
     p->c0 = D_801C889C;
     p->len = 7;
     p->c0.cd = 0x24;
@@ -665,9 +665,9 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     s32 sxy[8];
     s32 sz[4];
     s32 flg, otz;
-    Pk2 *p = (Pk2 *)D_1F800014;
+    Pk2 *p = (Pk2 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
     gte_rtpt();
     gte_stflg(&flg);
@@ -694,8 +694,8 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
         gte_avsz3();
         gte_stotz(&otz);
     }
-    otz >>= D_800A1204;
-    if (otz >> (0xE - D_800A1204)) return;
+    otz >>= gDepthShift;
+    if (otz >> (0xE - gDepthShift)) return;
     p->c0 = D_801C889C;
     p->len = 9;
     p->c0.cd = 0x2C;
@@ -760,7 +760,7 @@ void pieceTask(E *e) {
     u8 col;
     P *p;
 
-    dt = D_1F800010;
+    dt = gFrames;
     col = 0x80;
     e->t += dt;
     if (e->t > e->T) {
@@ -784,23 +784,23 @@ void pieceTask(E *e) {
         rotatePoint(&e->v[2], &m, s, 2);
         rotatePoint(&e->v[3], &m, s, 2);
     }
-    e->v[0].vx += e->d.vx * D_1F800010;
-    e->v[0].vy += e->d.vy * D_1F800010;
-    e->v[0].vz += e->d.vz * D_1F800010;
-    e->v[1].vx += e->d.vx * D_1F800010;
-    e->v[1].vy += e->d.vy * D_1F800010;
-    e->v[1].vz += e->d.vz * D_1F800010;
-    e->v[2].vx += e->d.vx * D_1F800010;
-    e->v[2].vy += e->d.vy * D_1F800010;
-    e->v[2].vz += e->d.vz * D_1F800010;
-    e->v[3].vx += e->d.vx * D_1F800010;
-    e->v[3].vy += e->d.vy * D_1F800010;
-    e->v[3].vz += e->d.vz * D_1F800010;
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    e->v[0].vx += e->d.vx * gFrames;
+    e->v[0].vy += e->d.vy * gFrames;
+    e->v[0].vz += e->d.vz * gFrames;
+    e->v[1].vx += e->d.vx * gFrames;
+    e->v[1].vy += e->d.vy * gFrames;
+    e->v[1].vz += e->d.vz * gFrames;
+    e->v[2].vx += e->d.vx * gFrames;
+    e->v[2].vy += e->d.vy * gFrames;
+    e->v[2].vz += e->d.vz * gFrames;
+    e->v[3].vx += e->d.vx * gFrames;
+    e->v[3].vy += e->d.vy * gFrames;
+    e->v[3].vz += e->d.vz * gFrames;
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     if (e->v[0].pad == 3) {
-        p = (P *)D_1F800014;
-        D_1F800014 += 0x20;
+        p = (P *)gPacket;
+        gPacket += 0x20;
         gte_ldv3(&e->v[0], &e->v[1], &e->v[2]);
         gte_rtpt();
         gte_stsxy3_g3(p);
@@ -811,16 +811,16 @@ void pieceTask(E *e) {
         *(u16 *)&p->uv0 = e->uv0;
         *(u16 *)&p->uv1 = e->uv1;
         *(u16 *)&p->uv2 = e->uv2;
-        z3 >>= D_800A1204;
+        z3 >>= gDepthShift;
         p->len = 7;
         p->code = 0x24;
         p->r = col;
         p->g = col;
         p->b = col;
-        AddPrim(D_8007EE0C + z3, p);
+        AddPrim(gOt + z3, p);
     } else {
-        p = (P *)D_1F800014;
-        D_1F800014 += 0x28;
+        p = (P *)gPacket;
+        gPacket += 0x28;
         gte_ldv3(&e->v[0], &e->v[1], &e->v[2]);
         gte_rtpt();
         gte_stsxy3_g3(p);
@@ -835,13 +835,13 @@ void pieceTask(E *e) {
         *(u16 *)&p->uv1 = e->uv1;
         *(u16 *)&p->uv2 = e->uv2;
         *(u16 *)&p->uv3 = e->uv3;
-        z4 >>= D_800A1204;
+        z4 >>= gDepthShift;
         p->len = 9;
         p->code = 0x2C;
         p->r = col;
         p->g = col;
         p->b = col;
-        AddPrim(D_8007EE0C + z4, p);
+        AddPrim(gOt + z4, p);
     }
 }
 

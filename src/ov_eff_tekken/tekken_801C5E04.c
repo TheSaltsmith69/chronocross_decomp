@@ -451,7 +451,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
-    CompMatrix(D_8007ED6C, &out, &out);
+    CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
 }
@@ -463,7 +463,7 @@ void groundPieceTask(Ob *p) {
 
     memset(&r, 0, 8);
     memset(&v, 0, 16);
-    p->h0 += D_1F800010;
+    p->h0 += gFrames;
     if (p->h2 < p->h0) {
         v.vx = p->w18 >> 4;
         v.vy = p->w1C >> 4;
@@ -491,7 +491,7 @@ void groundPieceTask(Ob *p) {
         modelRotateAbout((VECTOR *)p->p8, &r, &v);
         p->w38->h26 = 0x32;
         modelSetColor(p->w38, (u8 *)&D_801C7D4C);
-        modelDraw(p->w38, D_8007EE0C);
+        modelDraw(p->w38, gOt);
     }
     if (p->h0 > p->h4) {
         taskFree(p);
@@ -627,7 +627,7 @@ void programStart(void) {
     scriptStart(D_801C7B84->actor, 0x80, D_801C7B84->b1A);
 }
 
-void programFrame(void) { SVECTOR v; v = D_801C7AC8; D_801C7B38 += D_1F800010; if (D_801C7B44 == 0x100) { D_801C7B40 += D_1F800010; if (D_801C7D48 < D_801C7B40) { D_801C7B44 = 0; } } }
+void programFrame(void) { SVECTOR v; v = D_801C7AC8; D_801C7B38 += gFrames; if (D_801C7B44 == 0x100) { D_801C7B40 += gFrames; if (D_801C7D48 < D_801C7B40) { D_801C7B44 = 0; } } }
 
 void programEnd(void) {
     toolsRemoveCommands(D_801C7AD0);

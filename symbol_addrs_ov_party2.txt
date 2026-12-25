@@ -49,3 +49,12 @@ standInListRun = 0x801EF3A8; // type:func
 standInDrawWindow = 0x801F00DC; // type:func
 standInWindowMake = 0x801F03B0; // type:func
 standInMenuRun = 0x801F0A84; // type:func
+
+// variables
+gBufferIndex = 0x800E3A44;
+gWindowPieces = 0x800E1DC4;
+gCharSlots = 0x800E5598;
+gPressed = 0x800E5758;
+gLoadingSlot = 0x800E647C;
+gPartyWindows = 0x801F3388;
+gPartySlot = 0x801F4FE8;

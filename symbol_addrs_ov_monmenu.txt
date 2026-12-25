@@ -31,3 +31,12 @@ monsterModelLoad = 0x801F029C; // type:func
 monsterModelLoadChanged = 0x801F03F4; // type:func
 monsterModelsDraw = 0x801F04CC; // type:func
 monsterMenuRun = 0x801F07BC; // type:func
+
+// variables
+gActorCamera = 0x800A1274;
+gParentMatrix = 0x800A1258;
+gField = 0x800E3A50;
+gBufferIndex = 0x800E3A44;
+gLayerScroll = 0x800E39E4;
+gPressed = 0x800E5758;
+gNameList = 0x801F1018;

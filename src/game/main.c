@@ -121,9 +121,9 @@ void effectLasdes2End(void) {
     soundResume(1);
     D_8006B43E = 1;
     D_800724D9 = 0;
-    D_8007E6E8 = 0x216;
+    gArea = 0x216;
     D_8006417C = 0;
-    D_8006EBC8.h2310[1] = 0;
+    gSave.h2310[1] = 0;
     D_8007E7AA = 0;
 }
 
@@ -170,22 +170,22 @@ void programsAddField(void) {
     programAdd("FILED", fieldMain, PROGRAM_FIELD_AGAIN);
 }
 
-/* Start to load the area D_8007E6E8, if that has not been done ahead. */
+/* Start to load the area gArea, if that has not been done ahead. */
 void areaLoad(void) {
     if (D_8007E7B8 == 0) {
         fileSetDirectory(5);
         D_8007E6A0 = -1;
-        D_8007E6A8 = D_8007E6E8;
-        D_800724E8 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 2), 1, 2);
-        D_8007E698 = memAlloc(fileSize(FILE_AREA(D_8007E6E8)), 1, 2);
-        D_8007E6B0 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 1), 1, 2);
+        D_8007E6A8 = gArea;
+        D_800724E8 = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
+        D_8007E698 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
+        D_8007E6B0 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
         D_8007E6F0[1].dst = D_8007E6B0;
         D_8007E6F0[3].file = 0;
         D_8007E6F0[3].dst = 0;
-        D_8007E6F0[0].file = FILE_AREA(D_8007E6E8);
+        D_8007E6F0[0].file = FILE_AREA(gArea);
         D_8007E6F0[0].dst = D_8007E698;
-        D_8007E6F0[1].file = FILE_AREA(D_8007E6E8) + 1;
-        D_8007E6F0[2].file = FILE_AREA(D_8007E6E8) + 2;
+        D_8007E6F0[1].file = FILE_AREA(gArea) + 1;
+        D_8007E6F0[2].file = FILE_AREA(gArea) + 2;
         D_8007E6F0[2].dst = D_800724E8;
         fileListLoad(D_8007E6F0, 0);
         D_8007E7B8 = 1;
@@ -213,15 +213,15 @@ void areaLoadCommon(void) {
         ClearImage(&r, 0, 0, 0);
         DrawSync(0);
     }
-    if (D_8006B3F4 == 0 && D_800724D8 == 0) {
+    if (gDevMachine == 0 && D_800724D8 == 0) {
         D_800724D8 = 1;
-        D_8007E6E8 = 8;
+        gArea = 8;
         for (i = 0; i < 3; i++) {
-            D_8006EBC8.b2DE4[i] = D_8007E6C0[i] = D_800724F0[i] = 0xFF;
+            gSave.b2DE4[i] = gParty[i] = gPartyObjects[i] = 0xFF;
         }
     }
     for (i = 0; i < 3; i++) {
-        D_8007E6C0[i] = D_8006EBC8.b2DE4[i];
+        gParty[i] = gSave.b2DE4[i];
     }
     fileSetDirectory(5);
     D_8007E7D8[0].file = FILE_FIELD;
@@ -229,13 +229,13 @@ void areaLoadCommon(void) {
     D_8007E7D8[1].file = FILE_WINDOW(D_8007E7A4);
     D_8007E7D8[1].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
     for (i = 0; i < 3; i++) {
-        if (D_8007E6C0[i] == 0xFF) {
+        if (gParty[i] == 0xFF) {
             break;
         }
-        D_8007E7D8[2 + i * 2].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait);
+        D_8007E7D8[2 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
         D_8007E7D8[2 + i * 2].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
-        size = fileSize(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
-        D_8007E7D8[3 + i * 2].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1;
+        size = fileSize(FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1);
+        D_8007E7D8[3 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
         D_8007E7D8[3 + i * 2].dst = D_8007E778[i] = memAlloc(size, 1, 2);
     }
     D_8007E7D8[2 + i * 2].dst = 0;
@@ -275,40 +275,40 @@ void areaLoadAfterBattle(void) {
 
     fileSetDirectory(5);
     if (D_8006EBC1 == 1 && !(D_8007E7AA & 2)) {
-        D_8007E6E8 = 9;
+        gArea = 9;
         D_8006417C = 0;
-        D_8006EBC8.h2310[1] = 0;
+        gSave.h2310[1] = 0;
         D_8007E7AA = 0;
     }
     D_8007E6A0 = -1;
-    D_8007E6A8 = D_8007E6E8;
-    D_800724E8 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 2), 1, 2);
-    D_8007E698 = memAlloc(fileSize(FILE_AREA(D_8007E6E8)), 1, 2);
-    D_8007E6B0 = memAlloc(fileSize(FILE_AREA(D_8007E6E8) + 1), 1, 2);
-    D_8007E6F0[0].file = FILE_AREA(D_8007E6E8);
+    D_8007E6A8 = gArea;
+    D_800724E8 = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
+    D_8007E698 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
+    D_8007E6B0 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
+    D_8007E6F0[0].file = FILE_AREA(gArea);
     D_8007E6F0[0].dst = D_8007E698;
-    D_8007E6F0[1].file = FILE_AREA(D_8007E6E8) + 1;
+    D_8007E6F0[1].file = FILE_AREA(gArea) + 1;
     D_8007E6F0[1].dst = D_8007E6B0;
-    D_8007E6F0[2].file = FILE_AREA(D_8007E6E8) + 2;
+    D_8007E6F0[2].file = FILE_AREA(gArea) + 2;
     D_8007E6F0[2].dst = D_800724E8;
     D_8007E6F0[3].file = FILE_FIELD;
     D_8007E6F0[3].dst = D_80072578 = memAlloc(fileSize(FILE_FIELD), 1, 2);
     D_8007E6F0[4].file = FILE_WINDOW(D_8007E7A4);
     D_8007E6F0[4].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
     for (i = 0; i < 3; i++) {
-        D_8007E6C0[i] = D_8006EBC8.b2DE4[i];
+        gParty[i] = gSave.b2DE4[i];
     }
     for (i = 0; i < 3; i++) {
-        if (D_8007E6C0[i] == 0xFF) {
+        if (gParty[i] == 0xFF) {
             break;
         }
-        if ((D_8007E7AA & 4) && D_8006EBC8.b2DE4[i] != 0xC && D_8006EBC8.b2DE4[i] != 0x1B) {
-            D_8006EBC8.chars[D_8007E6C0[i]].portrait = 0x3B;
+        if ((D_8007E7AA & 4) && gSave.b2DE4[i] != 0xC && gSave.b2DE4[i] != 0x1B) {
+            gSave.chars[gParty[i]].portrait = 0x3B;
         }
-        D_8007E6F0[i * 2 + 5].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait);
+        D_8007E6F0[i * 2 + 5].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
         D_8007E6F0[i * 2 + 5].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
-        n = fileSize(FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1);
-        D_8007E6F0[i * 2 + 6].file = FILE_CHAR(D_8006EBC8.chars[D_8007E6C0[i]].portrait) + 1;
+        n = fileSize(FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1);
+        D_8007E6F0[i * 2 + 6].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
         D_8007E6F0[i * 2 + 6].dst = D_8007E778[i] = memAlloc(n, 1, 2);
     }
     D_8007E6F0[i * 2 + 5].dst = 0;
@@ -339,19 +339,19 @@ void areaBitsClear(void) {
 /* The party of a new game: only the first character. */
 void newGameParty(void) {
     areaBitsClear();
-    D_8006EBC8.b2DE4[1] = 0xFF;
-    D_8006EBC8.b2DE4[2] = 0xFF;
-    D_8006EBC8.w2710[1] = 0;
-    D_8006EBC8.w2710[0] = 0;
-    D_8006EBC8.b2DE4[0] = 0;
-    D_8006EBC8.recruited[0] = 1;
-    D_8006EBC8.recruited[1] = 0;
-    D_8006EBC8.w3794[0] = 1;
-    D_8006EBC8.w3794[1] = 0;
-    D_8006EBC8.gone[1] = 0;
-    D_8006EBC8.gone[0] = 0;
-    D_8006EBC8.w37BC[0] = 0;
-    D_8006EBC8.w37BC[1] = 0;
+    gSave.b2DE4[1] = 0xFF;
+    gSave.b2DE4[2] = 0xFF;
+    gSave.w2710[1] = 0;
+    gSave.w2710[0] = 0;
+    gSave.b2DE4[0] = 0;
+    gSave.recruited[0] = 1;
+    gSave.recruited[1] = 0;
+    gSave.w3794[0] = 1;
+    gSave.w3794[1] = 0;
+    gSave.gone[1] = 0;
+    gSave.gone[0] = 0;
+    gSave.w37BC[0] = 0;
+    gSave.w37BC[1] = 0;
 }
 
 /* The story of a new game. */
@@ -359,14 +359,14 @@ void newGameStory(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_800724F0[i] = 0xFF;
-        D_8007E6C0[i] = 0xFF;
+        gPartyObjects[i] = 0xFF;
+        gParty[i] = 0xFF;
     }
     newGameParty();
-    D_8006EBC8.h37C4 = 0x203;
+    gSave.h37C4 = 0x203;
     D_8007E69C = 0;
     for (i = 0x1E7; i >= 0; i--) {
-        D_8006EBC8.h2310[i] = 0;
+        gSave.h2310[i] = 0;
     }
     D_8007E7B4 = rand() & 0x1FF;
 }
@@ -380,7 +380,7 @@ void newGameInit(void) {
     D_8007E7B0 = 1;
     D_8007E6A8 = -1;
     D_8006417C = 0;
-    D_8007E6E8 = 0;
+    gArea = 0;
     D_800724D8 = 0;
     D_8007E7A8 = 0;
     D_8007E7B8 = 0;
@@ -392,9 +392,9 @@ void newGameInit(void) {
     D_8007E6CC = 0;
     D_8007E7A4 = 0;
     D_80076690 = 0;
-    D_8006EBC8.w37C8[1] = 0;
-    D_8006EBC8.w37C8[0] = 0;
-    D_8006EBC8.h2310[0x21] = D_8006B47A - 1;
+    gSave.w37C8[1] = 0;
+    gSave.w37C8[0] = 0;
+    gSave.h2310[0x21] = D_8006B47A - 1;
     D_800724D9 = 0;
     D_800724E5 = 0;
     D_8007E7B9 = 0;
@@ -449,7 +449,7 @@ s32 songSoundsGive(void) {
 }
 
 /* The volume that the song has now. */
-#define SONG_VOLUME (*(s16 *)(D_8008BE50 + 0x56))
+#define SONG_VOLUME (*(s16 *)(gSong + 0x56))
 
 /* Go on with changing the song (D_8007E784 is the step), once per frame; 0: done.
  * With D_8007257C the sounds go to the sound processor piece by piece while they are loaded. */
@@ -474,7 +474,7 @@ s32 songChangeStep(s32 a) {
             }
             return -1;
         case 1:
-            D_80076690 -= D_1F800010;
+            D_80076690 -= gFrames;
             if (D_80076690 < 0) {
                 songStop(D_80076684);
                 D_8007E784++;
@@ -558,7 +558,7 @@ s32 songChangeStep(s32 a) {
             }
             return -1;
         case 3:
-            D_80076690 -= D_1F800010;
+            D_80076690 -= gFrames;
             if (D_80076690 < 0) {
                 songStop(D_80076684);
                 instrumentsLoad(D_8007668C, 0);
@@ -645,7 +645,7 @@ s32 songChangeStart(s32 song, s32 arg1, s32 arg2) {
 /* 0: this character has joined, -1: not. */
 s32 charHasJoined(s32 character) {
     if (character < 44) {
-        SaveData *save = &D_8006EBC8;
+        SaveData *save = &gSave;
         s32 *w = &save->recruited[character >> 5];
         s32 m = 1 << (character & 0x1F);
 
@@ -729,7 +729,7 @@ void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags) {
 
     a = D_8007E874;
     b = D_8007E878;
-    dst = D_800A123C;
+    dst = gVertBuffer;
     D_8007E874 = dst;
     partA = 0x1000 - t;
     partB = t;
@@ -739,7 +739,7 @@ void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags) {
         b++;
         dst++;
     }
-    dst = D_800A1240;
+    dst = gDepthBuffer;
     if (flags & (DRAW_REFLECT | DRAW_LIGHT)) {
         a = D_8007E884;
         b = D_8007E830;
@@ -887,7 +887,7 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
 #define FIND_DEPTH() \
     gte_avsz3(); \
     gte_stotz(&z); \
-    z = (z >> D_800A1204) + depth; \
+    z = (z >> gDepthShift) + depth; \
     if (z < 0) { \
         z = 0; \
     } \
@@ -938,11 +938,11 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * (sizeof(POLY_FT3) + 2 * sizeof(DR_TWIN)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_FT3) + 2 * sizeof(DR_TWIN)) > gPacketEnd) {
         return;
     }
     blend <<= 5;
-    p = (POLY_FT3 *)D_1F800014;
+    p = (POLY_FT3 *)gPacket;
     i = n;
     while (i != 0) {
         v = D_8007E874;
@@ -1015,7 +1015,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         D_80064194++;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* FT4 */
@@ -1044,11 +1044,11 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * (sizeof(POLY_FT4) + 2 * sizeof(DR_TWIN)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_FT4) + 2 * sizeof(DR_TWIN)) > gPacketEnd) {
         return;
     }
     blend <<= 5;
-    p = (POLY_FT4 *)D_1F800014;
+    p = (POLY_FT4 *)gPacket;
     i = n;
     while (i != 0) {
         PROJECT(&D_8007E874[f->i[0]], &D_8007E874[f->i[1]], &D_8007E874[f->i[2]]);
@@ -1126,7 +1126,7 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         D_80064194++;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* GT3 */
@@ -1163,10 +1163,10 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         semi = 0;
     }
     blend <<= 5;
-    if (D_1F800014 + n * (sizeof(POLY_GT3) + 2 * sizeof(DR_TWIN)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_GT3) + 2 * sizeof(DR_TWIN)) > gPacketEnd) {
         return;
     }
-    p = (POLY_GT3 *)D_1F800014;
+    p = (POLY_GT3 *)gPacket;
     i = n;
     while (i != 0) {
         v = D_8007E874;
@@ -1255,7 +1255,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         f++;
         g++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* GT4 */
@@ -1293,10 +1293,10 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         semi = 0;
     }
     blend <<= 5;
-    if (D_1F800014 + n * (sizeof(POLY_GT4) + 2 * sizeof(DR_TWIN)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_GT4) + 2 * sizeof(DR_TWIN)) > gPacketEnd) {
         return;
     }
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     i = n;
     while (i != 0) {
         v = D_8007E874;
@@ -1396,7 +1396,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         g++;
     }
     UNUSED_SLOT();
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* What follows a polygon without a texture: the packet that says how to blend it. */
@@ -1435,10 +1435,10 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * sizeof(POLY_FT3) > D_1F80000C) {
+    if (gPacket + n * sizeof(POLY_FT3) > gPacketEnd) {
         return;
     }
-    p = D_1F800014;
+    p = gPacket;
     i = n;
     while (i != 0) {
         v = D_8007E874;
@@ -1503,7 +1503,7 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         D_80064194++;
         f++;
     }
-    D_1F800014 = p;
+    gPacket = p;
 }
 
 /* F4 */
@@ -1531,10 +1531,10 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * sizeof(POLY_FT4) > D_1F80000C) {
+    if (gPacket + n * sizeof(POLY_FT4) > gPacketEnd) {
         return;
     }
-    p = D_1F800014;
+    p = gPacket;
     i = n;
     while (i != 0) {
         v = D_8007E874;
@@ -1603,7 +1603,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         D_80064194++;
         f++;
     }
-    D_1F800014 = p;
+    gPacket = p;
 }
 
 /* The color that fog changes for polygons without a texture. */
@@ -1628,7 +1628,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
     } else {
         semi = 0;
     }
-    p = (LINE_G4 *)D_1F800014;
+    p = (LINE_G4 *)gPacket;
     i = n;
     if (i != 0) {
         first = ends;
@@ -1658,7 +1658,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             }
             if (m >= 2) {
                 z = (RotTransPers(&D_8007E874[ends[0]], (s32 *)&p->x0, &dp, &flag) + RotTransPers(&D_8007E874[ends[1]], (s32 *)&p->x1, &dp, &flag)) >> 1;
-                z >>= D_800A1204;
+                z >>= gDepthShift;
                 colorMul(&c, (CVECTOR *)&color, &white);
                 z += depth;
                 p->r0 = c.r;
@@ -1687,7 +1687,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             D_80064194++;
         } while (i != 0);
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* G3; with DRAW_REFLECT it becomes a GT3. */
@@ -1721,10 +1721,10 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) > gPacketEnd) {
         return;
     }
-    p = D_1F800014;
+    p = gPacket;
     i = n;
     while (i != 0) {
         UNUSED_SLOT();
@@ -1813,7 +1813,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
         f++;
         g++;
     }
-    D_1F800014 = p;
+    gPacket = p;
 }
 
 /* G4 */
@@ -1848,10 +1848,10 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
     } else {
         semi = 0;
     }
-    if (D_1F800014 + n * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) > D_1F80000C) {
+    if (gPacket + n * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) > gPacketEnd) {
         return;
     }
-    p = D_1F800014;
+    p = gPacket;
     i = n;
     while (i != 0) {
         UNUSED_SLOT();
@@ -1952,7 +1952,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         f++;
         g++;
     }
-    D_1F800014 = p;
+    gPacket = p;
 }
 
 /* Lens flare: count images on the line from a light through the middle of the screen, and light all
@@ -1965,8 +1965,8 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
     DR_TPAGE *q;
 
     n = images[1];
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     RotTransPers(pos, &sxy, &dp, &flag);
     y = sxy >> 16;
     x = sxy & 0xFFFF;
@@ -1978,8 +1978,8 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
         stepY = (dy << 12) / n;
         y <<= 12;
         for (i = 0; i < n; i++) {
-            SetRotMatrix(D_8007ED6C);
-            SetTransMatrix(D_8007ED6C);
+            SetRotMatrix(gCameraMatrix);
+            SetTransMatrix(gCameraMatrix);
             shapeDraw((s16)(x >> 12), (s16)(y >> 12), images, i + 1, ot + 1, 2, 0x808080);
             x += stepX;
             y += stepY;
@@ -1989,10 +1989,10 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
             d = dx * dx + dy * dy;
             max = 320 * 320 + 224 * 224;
             {
-                u8 *next = D_1F800014;
+                u8 *next = gPacket;
 
                 p = (POLY_F4 *)next;
-                D_1F800014 = next + sizeof(POLY_F4);
+                gPacket = next + sizeof(POLY_F4);
             }
             b = color >> 16;
             g = (color >> 8) & 0xFF;
@@ -2015,8 +2015,8 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
             setXY4(p, 0, 0, 320, 0, 0, 224, 320, 224);
             SetSemiTrans(p, 1);
             AddPrim(ot, p);
-            q = (DR_TPAGE *)D_1F800014;
-            D_1F800014 = (u8 *)(q + 1);
+            q = (DR_TPAGE *)gPacket;
+            gPacket = (u8 *)(q + 1);
             setDrawTPage(q, 0, 1, getTPage(0, 1, 0, 0));
             AddPrim(ot, q);
         }
@@ -2053,11 +2053,11 @@ void actorDrawTimed(Actor *actor, u32 *ot) {
     actorBoneMatrices(actor);
     actorWorldMatrices(actor);
     t = VSync(1);
-    actorSkin(actor, D_800A123C, D_800A1240);
+    actorSkin(actor, gVertBuffer, gDepthBuffer);
     t = VSync(1) - t;
     u = VSync(1);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     actorDrawParts(actor, ot);
     u = VSync(1) - u;
     dbgPrintf("vertex tras = %d\n", t);
@@ -2130,7 +2130,7 @@ void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
 
         k = count;
         size = n * sizeof(POLY_GT3);
-        if (D_1F800014 + k * size <= D_1F80000C) {
+        if (gPacket + k * size <= gPacketEnd) {
             if (D_8006B479 == 0 || D_8006B479 == 2) {
                 fieldDrawLitGT3(count, prims, ot);
             } else {
@@ -2158,7 +2158,7 @@ void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
 
         k = count;
         size = n * sizeof(POLY_GT4);
-        if (D_1F800014 + k * size <= D_1F80000C) {
+        if (gPacket + k * size <= gPacketEnd) {
             if (D_8006B479 == 0 || D_8006B479 == 2) {
                 fieldDrawLitGT4(count, prims, ot);
             } else {

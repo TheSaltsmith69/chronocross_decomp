@@ -33,10 +33,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_hInfo;
 typedef struct Pd_hInfo { u16 *w0; Act_hInfo *w4; u8 *w8; struct Pd_hInfo *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; volatile u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_hInfo;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_hInfo;
 typedef struct { volatile s32 s, m; } Irq_hInfo;
-extern Sio_hInfo *D_80063FCC_hInfo asm("D_80063FCC");
+extern Sio_hInfo *padSioRegs_hInfo asm("padSioRegs");
 extern Irq_hInfo *D_80063FC8_hInfo asm("D_80063FC8");
 extern s32 D_80063FAC_hInfo asm("D_80063FAC");
-extern s32 D_80063FA8_hInfo asm("D_80063FA8");
+extern s32 _padSioChan_hInfo asm("_padSioChan");
 extern s32 D_80063FC0_hInfo[] asm("D_80063FC0");
 extern Pd_hInfo *D_80063F9C_hInfo asm("D_80063F9C");
 extern s32 D_80063F30_hInfo asm("D_80063F30");
@@ -46,7 +46,7 @@ extern u32 D_8006EA60_hInfo asm("D_8006EA60");
 extern u32 D_8006EA64_hInfo asm("D_8006EA64");
 extern u8 *D_8006E7C0_hInfo asm("D_8006E7C0");
 extern s32 (*D_80063F68_hInfo)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_hInfo)(Pd_hInfo *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_hInfo)(Pd_hInfo *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_hInfo)(Pd_hInfo *, s32) asm("D_80063F70");
 extern void (*D_80063F74_hInfo)(Pd_hInfo *) asm("D_80063F74");
 extern void (*D_80063F88_hInfo)(Pd_hInfo *) asm("D_80063F88");
@@ -116,7 +116,7 @@ s32 _padRecvAtLoadInfo(Pd_hInfo *p) {
             goto zero;
         }
         if (_padGetActSize_hInfo(p) > 0x80) {
-            D_80063F6C_hInfo(p);
+            _padFuncClrInfo_hInfo(p);
             p->b46 = 0xFE;
             p->b49 = 2;
             goto zero;
@@ -193,10 +193,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_h5028;
 typedef struct Pd_h5028 { u16 *w0; Act_h5028 *w4; u8 *w8; struct Pd_h5028 *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; volatile u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h5028;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h5028;
 typedef struct { volatile s32 s, m; } Irq_h5028;
-extern Sio_h5028 *D_80063FCC_h5028 asm("D_80063FCC");
+extern Sio_h5028 *padSioRegs_h5028 asm("padSioRegs");
 extern Irq_h5028 *D_80063FC8_h5028 asm("D_80063FC8");
 extern s32 D_80063FAC_h5028 asm("D_80063FAC");
-extern s32 D_80063FA8_h5028 asm("D_80063FA8");
+extern s32 _padSioChan_h5028 asm("_padSioChan");
 extern s32 D_80063FC0_h5028[] asm("D_80063FC0");
 extern Pd_h5028 *D_80063F9C_h5028 asm("D_80063F9C");
 extern s32 D_80063F30_h5028 asm("D_80063F30");
@@ -206,7 +206,7 @@ extern u32 D_8006EA60_h5028 asm("D_8006EA60");
 extern u32 D_8006EA64_h5028 asm("D_8006EA64");
 extern u8 *D_8006E7C0_h5028 asm("D_8006E7C0");
 extern s32 (*D_80063F68_h5028)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_h5028)(Pd_h5028 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h5028)(Pd_h5028 *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_h5028)(Pd_h5028 *, s32) asm("D_80063F70");
 extern void (*D_80063F74_h5028)(Pd_h5028 *) asm("D_80063F74");
 extern void (*D_80063F88_h5028)(Pd_h5028 *) asm("D_80063F88");
@@ -421,7 +421,7 @@ void _padSendMainMode(u8 *arg0)
 
 }
 
-extern void (*D_80063F6C_p)(void) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_p)(void) asm("_padFuncClrInfo");
 s32 _padRecvMainMode(u8 *p) {
     if (p[0x53] != 0) {
         if (p[0x46] == 2) {
@@ -429,7 +429,7 @@ s32 _padRecvMainMode(u8 *p) {
         }
         p[0x46] = 0xFE;
     } else {
-        D_80063F6C_p();
+        _padFuncClrInfo_p();
     }
     return 0;
 }

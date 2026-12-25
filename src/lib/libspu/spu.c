@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_hinit;
-extern volatile Spu_hinit *D_8006AE10_hinit asm("D_8006AE10");
+extern volatile Spu_hinit *_spu_RXX_hinit asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_hinit asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_hinit asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_hinit asm("D_8006AE1C");
@@ -47,14 +47,14 @@ s32 _spu_init(s32 mode) {
     D_8006AE2C_hinit = 0;
     D_8006AE30_hinit = 0;
     D_8006AE28_hinit = 0;
-    D_8006AE10_hinit->h180 = 0;
-    D_8006AE10_hinit->h182 = 0;
-    D_8006AE10_hinit->h1AA = 0;
+    _spu_RXX_hinit->h180 = 0;
+    _spu_RXX_hinit->h182 = 0;
+    _spu_RXX_hinit->h1AA = 0;
     _spu_Fw1ts_hinit();
-    D_8006AE10_hinit->h180 = 0;
-    D_8006AE10_hinit->h182 = 0;
+    _spu_RXX_hinit->h180 = 0;
+    _spu_RXX_hinit->h182 = 0;
     i = 0;
-    while (D_8006AE10_hinit->h1AE & 0x7FF) {
+    while (_spu_RXX_hinit->h1AE & 0x7FF) {
         if (++i > 0xF00) {
             func_80043B28_hinit(D_8006283C_hinit, D_8006284C_hinit);
             break;
@@ -64,57 +64,57 @@ s32 _spu_init(s32 mode) {
     D_8006AE38_hinit = 3;
     D_8006AE3C_hinit = 8;
     D_8006AE40_hinit = 7;
-    D_8006AE10_hinit->h1AC = 4;
-    D_8006AE10_hinit->h184 = 0;
-    D_8006AE10_hinit->h186 = 0;
-    D_8006AE10_hinit->h18C = 0xFFFF;
-    D_8006AE10_hinit->h18E = 0xFFFF;
-    D_8006AE10_hinit->h198 = 0;
-    D_8006AE10_hinit->h19A = 0;
+    _spu_RXX_hinit->h1AC = 4;
+    _spu_RXX_hinit->h184 = 0;
+    _spu_RXX_hinit->h186 = 0;
+    _spu_RXX_hinit->h18C = 0xFFFF;
+    _spu_RXX_hinit->h18E = 0xFFFF;
+    _spu_RXX_hinit->h198 = 0;
+    _spu_RXX_hinit->h19A = 0;
     for (j = 0; j < 10; j++) {
         D_8007E9C8_hinit[j] = 0;
     }
     if (mode == 0) {
         D_8006AE28_hinit = 0x200;
-        D_8006AE10_hinit->h190 = 0;
-        D_8006AE10_hinit->h192 = 0;
-        D_8006AE10_hinit->h194 = 0;
-        D_8006AE10_hinit->h196 = 0;
-        D_8006AE10_hinit->h1B0 = 0;
-        D_8006AE10_hinit->h1B2 = 0;
-        D_8006AE10_hinit->h1B4 = 0;
-        D_8006AE10_hinit->h1B6 = 0;
+        _spu_RXX_hinit->h190 = 0;
+        _spu_RXX_hinit->h192 = 0;
+        _spu_RXX_hinit->h194 = 0;
+        _spu_RXX_hinit->h196 = 0;
+        _spu_RXX_hinit->h1B0 = 0;
+        _spu_RXX_hinit->h1B2 = 0;
+        _spu_RXX_hinit->h1B4 = 0;
+        _spu_RXX_hinit->h1B6 = 0;
         _spu_writeByIO_hinit(D_8006AE50_hinit, 16);
         for (j = 0; j < 24; j++) {
-            D_8006AE10_hinit->v[j][0] = 0;
-            D_8006AE10_hinit->v[j][1] = 0;
-            D_8006AE10_hinit->v[j][2] = 0x3FFF;
-            D_8006AE10_hinit->v[j][3] = 0x200;
-            D_8006AE10_hinit->v[j][4] = 0;
-            D_8006AE10_hinit->v[j][5] = 0;
+            _spu_RXX_hinit->v[j][0] = 0;
+            _spu_RXX_hinit->v[j][1] = 0;
+            _spu_RXX_hinit->v[j][2] = 0x3FFF;
+            _spu_RXX_hinit->v[j][3] = 0x200;
+            _spu_RXX_hinit->v[j][4] = 0;
+            _spu_RXX_hinit->v[j][5] = 0;
         }
-        D_8006AE10_hinit->h188 = 0xFFFF;
-        D_8006AE10_hinit->h18A = 0xFF;
+        _spu_RXX_hinit->h188 = 0xFFFF;
+        _spu_RXX_hinit->h18A = 0xFF;
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
-        D_8006AE10_hinit->h18C = 0xFFFF;
-        D_8006AE10_hinit->h18E = 0xFF;
+        _spu_RXX_hinit->h18C = 0xFFFF;
+        _spu_RXX_hinit->h18E = 0xFF;
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
         _spu_Fw1ts_hinit();
     }
     D_8006AE44_hinit = 1;
-    D_8006AE10_hinit->h1AA = 0xC000;
+    _spu_RXX_hinit->h1AA = 0xC000;
     D_8006AE48_hinit = 0;
     D_8006AE4C_hinit = 0;
     return 0;
 }
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_h8BB4;
-extern volatile Spu_h8BB4 *D_8006AE10_h8BB4 asm("D_8006AE10");
+extern volatile Spu_h8BB4 *_spu_RXX_h8BB4 asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_h8BB4 asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_h8BB4 asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_h8BB4 asm("D_8006AE1C");
@@ -156,22 +156,22 @@ void _spu_writeByIO(u16 *p0, u32 n) {
     s32 j, k;
     u16 c;
     u16 *p = p0;
-    u16 st = D_8006AE10_h8BB4->h1AE & 0x7FF;
+    u16 st = _spu_RXX_h8BB4->h1AE & 0x7FF;
 
-    D_8006AE10_h8BB4->h1A6 = D_8006AE28_h8BB4;
+    _spu_RXX_h8BB4->h1A6 = D_8006AE28_h8BB4;
     _spu_Fw1ts_h8BB4();
     while (n) {
         k = n > 64 ? 64 : n;
         for (j = 0; j < k; j += 2) {
-            D_8006AE10_h8BB4->h1A8 = *p++;
+            _spu_RXX_h8BB4->h1A8 = *p++;
         }
-        c = D_8006AE10_h8BB4->h1AA;
+        c = _spu_RXX_h8BB4->h1AA;
         c &= ~0x30;
         c |= 0x10;
-        D_8006AE10_h8BB4->h1AA = c;
+        _spu_RXX_h8BB4->h1AA = c;
         _spu_Fw1ts_h8BB4();
         i = 0;
-        while (D_8006AE10_h8BB4->h1AE & 0x400) {
+        while (_spu_RXX_h8BB4->h1AE & 0x400) {
             if (++i > 0xF00) {
                 printfStub_h8BB4(D_8006283C_h8BB4, D_8006285C_h8BB4);
                 break;
@@ -181,11 +181,11 @@ void _spu_writeByIO(u16 *p0, u32 n) {
         _spu_Fw1ts_h8BB4();
         n -= k;
     }
-    c = D_8006AE10_h8BB4->h1AA;
+    c = _spu_RXX_h8BB4->h1AA;
     c &= ~0x30;
-    D_8006AE10_h8BB4->h1AA = c;
+    _spu_RXX_h8BB4->h1AA = c;
     i = 0;
-    while ((D_8006AE10_h8BB4->h1AE & 0x7FF) != st) {
+    while ((_spu_RXX_h8BB4->h1AE & 0x7FF) != st) {
         if (++i > 0xF00) {
             printfStub_h8BB4(D_8006283C_h8BB4, D_80062870_h8BB4);
             break;
@@ -196,7 +196,7 @@ void _spu_writeByIO(u16 *p0, u32 n) {
 typedef struct { u16 h[0x100]; } Spr_hiDMA;
 extern s32 D_8006AE60_hiDMA asm("D_8006AE60");
 extern void _spu_Fw1ts_hiDMA(void) asm("_spu_Fw1ts");
-extern volatile Spr_hiDMA *D_8006AE10_hiDMA asm("D_8006AE10");
+extern volatile Spr_hiDMA *_spu_RXX_hiDMA asm("_spu_RXX");
 extern void (*volatile D_8006AE48_hiDMA)(void) asm("D_8006AE48");
 extern void DeliverEvent_hiDMA(u32, u32) asm("DeliverEvent");
 void _spu_FiDMA(void) {
@@ -204,9 +204,9 @@ void _spu_FiDMA(void) {
     if (D_8006AE60_hiDMA == 0) {
         _spu_Fw1ts_hiDMA();
     }
-    D_8006AE10_hiDMA->h[0xD5] &= ~0x30;
+    _spu_RXX_hiDMA->h[0xD5] &= ~0x30;
     i = 0;
-    while (D_8006AE10_hiDMA->h[0xD5] & 0x30) {
+    while (_spu_RXX_hiDMA->h[0xD5] & 0x30) {
         if (++i > 0xF00) {
             break;
         }
@@ -219,7 +219,7 @@ void _spu_FiDMA(void) {
 }
 
 typedef struct { u8 p[0x1A6]; u16 h1A6, h1A8, h1AA; } Sp_h_Fr_;
-extern volatile Sp_h_Fr_ *D_8006AE10_h_Fr_ asm("D_8006AE10");
+extern volatile Sp_h_Fr_ *_spu_RXX_h_Fr_ asm("_spu_RXX");
 extern void _spu_Fw1ts_h_Fr_(void) asm("_spu_Fw1ts");
 extern void _spu_FsetDelayR_h_Fr_(void) asm("_spu_FsetDelayR");
 extern volatile u32 *D_8006AE14_h_Fr_ asm("D_8006AE14");
@@ -227,9 +227,9 @@ extern volatile u32 *D_8006AE18_h_Fr_ asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_h_Fr_ asm("D_8006AE1C");
 extern s32 D_8006AE60_h_Fr_ asm("D_8006AE60");
 void _spu_Fr_(u32 a, u16 b, u32 n) {
-    D_8006AE10_h_Fr_->h1A6 = b;
+    _spu_RXX_h_Fr_->h1A6 = b;
     _spu_Fw1ts_h_Fr_();
-    D_8006AE10_h_Fr_->h1AA |= 0x30;
+    _spu_RXX_h_Fr_->h1AA |= 0x30;
     _spu_Fw1ts_h_Fr_();
     _spu_FsetDelayR_h_Fr_();
     *D_8006AE14_h_Fr_ = a;
@@ -239,7 +239,7 @@ void _spu_Fr_(u32 a, u16 b, u32 n) {
 }
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_hpu_t;
-extern volatile Spu_hpu_t *D_8006AE10_hpu_t asm("D_8006AE10");
+extern volatile Spu_hpu_t *_spu_RXX_hpu_t asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_hpu_t asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_hpu_t asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_hpu_t asm("D_8006AE1C");
@@ -288,32 +288,32 @@ s32 _spu_t(s32 mode, ...) {
     case 2:
         a = (ap += 4, *(u32 *)(ap - 4));
         D_8006AE28_hpu_t = a >> D_8006AE38_hpu_t;
-        D_8006AE10_hpu_t->h1A6 = D_8006AE28_hpu_t;
+        _spu_RXX_hpu_t->h1A6 = D_8006AE28_hpu_t;
         break;
     case 1:
         D_8006AE60_hpu_t = 0;
         i = 0;
-        while (D_8006AE10_hpu_t->h1A6 != D_8006AE28_hpu_t) {
+        while (_spu_RXX_hpu_t->h1A6 != D_8006AE28_hpu_t) {
             if (++i > 0xF00) {
                 return -2;
             }
         }
-        D_8006AE10_hpu_t->h1AA = (D_8006AE10_hpu_t->h1AA & ~0x30) | 0x20;
+        _spu_RXX_hpu_t->h1AA = (_spu_RXX_hpu_t->h1AA & ~0x30) | 0x20;
         break;
     case 0:
         D_8006AE60_hpu_t = 1;
         i = 0;
-        while (D_8006AE10_hpu_t->h1A6 != D_8006AE28_hpu_t) {
+        while (_spu_RXX_hpu_t->h1A6 != D_8006AE28_hpu_t) {
             if (++i > 0xF00) {
                 return -2;
             }
         }
-        D_8006AE10_hpu_t->h1AA |= 0x30;
+        _spu_RXX_hpu_t->h1AA |= 0x30;
         break;
     case 3:
         ck = D_8006AE60_hpu_t == 1 ? 0x30 : 0x20;
         i = 0;
-        while ((D_8006AE10_hpu_t->h1AA & 0x30) != (u16)ck) {
+        while ((_spu_RXX_hpu_t->h1AA & 0x30) != (u16)ck) {
             if (++i > 0xF00) {
                 return -2;
             }
@@ -365,18 +365,18 @@ s32 _spu_Fr(void *addr, s32 size) {
     return size;
 }
 
-extern u16 *D_8006AE10_n asm("D_8006AE10");
+extern u16 *_spu_RXX_n asm("_spu_RXX");
 extern s32 D_8006AE38;
 void _spu_FsetRXX(s32 reg, u32 val, s32 mode) {
     if (mode == 0) {
-        D_8006AE10_n[reg] = val;
+        _spu_RXX_n[reg] = val;
     } else {
-        D_8006AE10_n[reg] = val >> D_8006AE38;
+        _spu_RXX_n[reg] = val >> D_8006AE38;
     }
 }
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_hRXXa;
-extern volatile Spu_hRXXa *D_8006AE10_hRXXa asm("D_8006AE10");
+extern volatile Spu_hRXXa *_spu_RXX_hRXXa asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_hRXXa asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_hRXXa asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_hRXXa asm("D_8006AE1C");
@@ -430,15 +430,15 @@ s32 _spu_FsetRXXa(s32 reg, u32 val) {
     case -2:
         return val;
     default:
-        ((volatile u16 *)D_8006AE10_hRXXa)[reg] = s;
+        ((volatile u16 *)_spu_RXX_hRXXa)[reg] = s;
         return val;
     }
 }
 
-extern u16 *D_8006AE10_n asm("D_8006AE10");
+extern u16 *_spu_RXX_n asm("_spu_RXX");
 extern s32 D_8006AE38;
 s32 _spu_FgetRXXa(s32 reg, s32 mode) {
-    u16 v = D_8006AE10_n[reg];
+    u16 v = _spu_RXX_n[reg];
     if (mode == -1) {
         return v;
     }

@@ -62,7 +62,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Draw g with its vertices swaying. */
 void modelDrawSwaying(Gs *g, u32 *b) {
-    SVECTOR *d = D_800A123C;
+    SVECTOR *d = gVertBuffer;
     SVECTOR *v = g->w4;
     SVECTOR *s = v;
     s32 n = g->h14;
@@ -76,7 +76,7 @@ void modelDrawSwaying(Gs *g, u32 *b) {
         d++;
         n--;
     }
-    g->w4 = D_800A123C;
+    g->w4 = gVertBuffer;
     modelDrawNormal((Model *)g, b);
     g->w4 = v;
 }
@@ -102,7 +102,7 @@ void particleDrawSwaying(Particle *arg0) {
             *(u16 *)((u8 *)spr + 0x20) &= ~2;
         }
         *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)((u8 *)obj + 0x74);
-        modelDrawSwaying(spr, D_8007EE0C);
+        modelDrawSwaying(spr, gOt);
     }
 }
 
@@ -145,7 +145,7 @@ void commandWaveOff() {
     }
 }
 
-void programFrame(void) { D_801C6300 += D_1F800010; }
+void programFrame(void) { D_801C6300 += gFrames; }
 
 void programEnd(void) {
     toolsRemoveCommands(D_801C6304);

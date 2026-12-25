@@ -47,27 +47,27 @@ void newGamePlusStart(void) {
 
     if (D_800E39E1 != 0) {
         for (i = 0; i < 44; i++) {
-            portrait = D_8006EBC8.chars[i].portrait;
-            element = D_8006EBC8.chars[i].element;
-            h20 = D_8006EBC8.chars[i].h20;
-            h22 = D_8006EBC8.chars[i].h22;
+            portrait = gSave.chars[i].portrait;
+            element = gSave.chars[i].element;
+            h20 = gSave.chars[i].h20;
+            h22 = gSave.chars[i].h22;
             for (j = 0; j < 3; j++) {
-                h24[j] = D_8006EBC8.chars[i].h24[j];
+                h24[j] = gSave.chars[i].h24[j];
             }
             for (j = 0; j < 0x30; j++) {
-                h40[j] = D_8006EBC8.chars[i].h40[j];
+                h40[j] = gSave.chars[i].h40[j];
             }
-            D_8006EBC8.chars[i] = *(i + D_800E4184->chars);
-            D_8006EBC8.chars[i].wB0 &= ~0xFF;
-            D_8006EBC8.chars[i].portrait = portrait;
-            D_8006EBC8.chars[i].element = element;
-            D_8006EBC8.chars[i].h20 = h20;
-            D_8006EBC8.chars[i].h22 = h22;
+            gSave.chars[i] = *(i + D_800E4184->chars);
+            gSave.chars[i].wB0 &= ~0xFF;
+            gSave.chars[i].portrait = portrait;
+            gSave.chars[i].element = element;
+            gSave.chars[i].h20 = h20;
+            gSave.chars[i].h22 = h22;
             for (j = 0; j < 3; j++) {
-                D_8006EBC8.chars[i].h24[j] = h24[j];
+                gSave.chars[i].h24[j] = h24[j];
             }
             for (j = 0; j < 0x30; j++) {
-                D_8006EBC8.chars[i].h40[j] = h40[j];
+                gSave.chars[i].h40[j] = h40[j];
             }
         }
         for (i = 0; i < 0x180; i++) {
@@ -76,33 +76,33 @@ void newGamePlusStart(void) {
         for (i = 0; i < 0xC0; i++) {
             elementsGive(newGamePlusElement(i), D_800E4184->b2D18[i], 0);
         }
-        D_8006EBC8.w37C8[0] = D_800E4184->w37C8[0] | D_800E4184->recruited[0] | D_800E4184->w37BC[0];
-        D_8006EBC8.w37C8[1] = D_800E4184->w37C8[1] | D_800E4184->recruited[1] | D_800E4184->w37BC[1];
-        D_8006EBC8.money += D_800E4184->money;
-        if (D_8006EBC8.money > 9999999) {
-            D_8006EBC8.money = 9999999;
+        gSave.w37C8[0] = D_800E4184->w37C8[0] | D_800E4184->recruited[0] | D_800E4184->w37BC[0];
+        gSave.w37C8[1] = D_800E4184->w37C8[1] | D_800E4184->recruited[1] | D_800E4184->w37BC[1];
+        gSave.money += D_800E4184->money;
+        if (gSave.money > 9999999) {
+            gSave.money = 9999999;
         }
         for (i = 0; i < 0x2C; i++) {
             if (i != 4 && i != 5 && i != 8 && i != 9 && i != 7 && i != 0x10 && i != 0x11 && i != 0x16 && i != 0x2A &&
-                !((D_8006EBC8.recruited[i >> 5] | D_8006EBC8.w37BC[i >> 5]) & (1 << (i & 0x1F)))) {
-                q = &D_8006EBC8.names[i];
+                !((gSave.recruited[i >> 5] | gSave.w37BC[i >> 5]) & (1 << (i & 0x1F)))) {
+                q = &gSave.names[i];
                 *q = *(i + D_800E4184->names);
             }
         }
         for (i = 0; i < 0x160; i++) {
-            D_8006EBC8.h30B4[i] = D_800E4184->h30B4[i];
+            gSave.h30B4[i] = D_800E4184->h30B4[i];
         }
-        D_8006EBC8.h30AC = D_800E4184->h30AC;
-        D_8006EBC8.h30AE = D_800E4184->h30AE;
+        gSave.h30AC = D_800E4184->h30AC;
+        gSave.h30AE = D_800E4184->h30AE;
         gridOpenStarPlaces(1);
-        D_8006EBC8.h37C4 |= D_800E4184->h37C4;
+        gSave.h37C4 |= D_800E4184->h37C4;
         for (i = 0; i < 0x10; i++) {
-            D_8006EBC8.h2310[i + 0x1F0] |= D_800E4184->h2310[i + 0x1F0];
+            gSave.h2310[i + 0x1F0] |= D_800E4184->h2310[i + 0x1F0];
         }
         D_800E581E = 2;
-        D_8006EBC8.h2310[0x3F] = 2;
+        gSave.h2310[0x3F] = 2;
         memFree(D_800E4184);
-        D_8006EBC8.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */
+        gSave.w2710[1] |= 0x30000000; /* Relief Charm, Time Shifter */
     }
     D_800E39E1 = 0;
 }

@@ -225,7 +225,7 @@ extern u8 D_8006B457;            /* the Time Shifter can be used */
 extern u8 D_8006B47A;            /* the disc that is in the drive */
 extern u8 D_8006EB5C;
 extern u8 D_8006EB5D;
-extern u16 D_8006EBBE;           /* the kind of battle */
+extern u16 gEncounter;           /* the kind of battle */
 extern u8 D_8006EBC0;            /* in a battle that the field has started */
 extern u8 D_80072410;
 extern void *D_80072398;         /* sounds of the battle song */
@@ -277,7 +277,7 @@ s32 func_8033C948(s32 fd);       /* size of the file */
 
 extern u8 D_8006B3EE;            /* depth is shifted by this for the ordering table */
 extern s8 D_8006B3EF;            /* the developers' key display is on */
-extern MATRIX *D_800A1258;
+extern MATRIX *gParentMatrix;
 s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed); /* bring a nearer to b; how far it went */
 void dbgTextReset(void);
 void dbgSetNarrow(u8 narrow);    /* letters for dbgPrintf: 6 pixels instead of 8 */

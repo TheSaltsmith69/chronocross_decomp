@@ -122,7 +122,7 @@ typedef struct {
 } Face4_2;
 
 extern u8 D_8006B30C;
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern SVECTOR D_801C8568;
 extern s32 D_801C8570;
 extern s32 D_801C8578;
@@ -536,7 +536,7 @@ void programFrame(void) {
     s32 i, j;
     Particle *r = 0;
 
-    D_801C8570 += D_1F800010;
+    D_801C8570 += gFrames;
     D_801C85A8 = resourceFind(0xA, 0x32);
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
         taskSetFunc(r, particleHitGround);
@@ -545,10 +545,10 @@ void programFrame(void) {
     while ((r = genNextParticle(r, D_801C85A8)) != 0) {
         taskSetFunc(r, particlePushGround);
     }
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
-    groundDrawWithHole((Ground *)D_801C85A0, D_8007EE0C, (s16 *)&v);
-    if (D_1F800010 != 0) {
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
+    groundDrawWithHole((Ground *)D_801C85A0, gOt, (s16 *)&v);
+    if (gFrames != 0) {
         for (i = 1; i < 20; i++) {
             for (j = 1; j < 20; j++) {
                 s32 t = D_801C85C4[D_801C857C][i - 1][j].w;
@@ -569,7 +569,7 @@ void programFrame(void) {
             D_801C8580 = 1;
         }
     }
-    wavyGroundDraw(D_801C85A4, D_8007EE0C);
+    wavyGroundDraw(D_801C85A4, gOt);
 }
 
 void programEnd(void) {
@@ -633,7 +633,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     SVECTOR v0, v1, v2;
     s32 unused2[12];
     s32 d[6];
-    Gt3 *p = (Gt3 *)D_1F800014;
+    Gt3 *p = (Gt3 *)gPacket;
     s32 n = count;
 
     while (n != 0) {
@@ -659,8 +659,8 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
             gte_avsz3();
             ((u8 *)p)[3] = 7;
             gte_stotz(&d[3]);
-            d[3] >>= D_800A1204;
-            if ((d[3] >> (14 - D_800A1204)) == 0) {
+            d[3] >>= gDepthShift;
+            if ((d[3] >> (14 - gDepthShift)) == 0) {
                 u32 *q;
 
                 *&p->uv0 = *&f->uv0;
@@ -679,7 +679,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
         n--;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define HT_h7960(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
@@ -692,7 +692,7 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot) {
     s32 unused2[12];
     s32 flag, d0, d1, d2, otz, d3, u1, u2;
     s32 *a, *b;
-    Gt4 *p = (Gt4 *)D_1F800014;
+    Gt4 *p = (Gt4 *)gPacket;
     u32 *q;
     s32 n = count;
 
@@ -734,8 +734,8 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, Face4 *f, u32 *ot) {
         *&p->uv3 = *&f->uv3;
         ((u8 *)p)[3] = 9;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if ((otz >> (14 - D_800A1204)) == 0) {
+        otz >>= gDepthShift;
+        if ((otz >> (14 - gDepthShift)) == 0) {
                 gte_ldv0(&v3);
                 gte_rtps();
                 gte_stdp(&d3);
@@ -763,7 +763,7 @@ next:
         n--;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define HT_h7D90_h7DCC(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
@@ -774,7 +774,7 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
     SVECTOR v0, v1, v2;
     s32 unused2[12];
     s32 d[6];
-    Gt3_2 *p = (Gt3_2 *)D_1F800014;
+    Gt3_2 *p = (Gt3_2 *)gPacket;
     s32 n = count;
 
     while (n != 0) {
@@ -800,8 +800,8 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
             gte_avsz3();
             ((u8 *)p)[3] = 7;
             gte_stotz(&d[3]);
-            d[3] >>= D_800A1204;
-            if ((d[3] >> (14 - D_800A1204)) == 0) {
+            d[3] >>= gDepthShift;
+            if ((d[3] >> (14 - gDepthShift)) == 0) {
                 u32 *q;
 
                 *&p->uv0 = *&f->uv0;
@@ -820,7 +820,7 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, Face *f, u32 *ot) {
         n--;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define HT_h80D4_h8110(v) v.vy = D_801C85C4[D_801C8580][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
@@ -830,7 +830,7 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
     s32 d[8];
-    Gt4_2 *p = (Gt4_2 *)D_1F800014;
+    Gt4_2 *p = (Gt4_2 *)gPacket;
     u32 *q;
     s32 n = count;
 
@@ -872,8 +872,8 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, Face4_2 *f, u32 *ot) {
         *&p->uv3 = *&f->uv3;
         ((u8 *)p)[3] = 9;
         gte_stotz(&d[4]);
-        d[4] >>= D_800A1204;
-        if ((d[4] >> (14 - D_800A1204)) == 0) {
+        d[4] >>= gDepthShift;
+        if ((d[4] >> (14 - gDepthShift)) == 0) {
                 gte_ldv0(&v3);
                 gte_rtps();
                 gte_stdp(&d[5]);
@@ -895,5 +895,5 @@ next:
         n--;
         f++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }

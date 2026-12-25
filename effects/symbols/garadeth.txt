@@ -1,0 +1,2 @@
+// variables of this effect only
+gMeshColor = 0x801C7A3C;

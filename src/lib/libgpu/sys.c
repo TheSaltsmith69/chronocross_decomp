@@ -9,7 +9,7 @@ extern void gpuMemset_hraph(void *, s32, s32) asm("gpuMemset");
 extern s32 ResetCallback_hraph() asm("ResetCallback");
 extern s32 GPU_cw_hraph(u32) asm("GPU_cw");
 extern s32 _reset_hraph(s32) asm("_reset");
-extern Ge_hraph D_80063DE0_hraph asm("D_80063DE0");
+extern Ge_hraph GEnv_hraph asm("GEnv");
 extern s32 D_80063E60_hraph[] asm("D_80063E60");
 extern s32 D_80063E6C_hraph[] asm("D_80063E6C");
 extern s32 D_80063D98_hraph[] asm("D_80063D98");
@@ -19,20 +19,20 @@ s32 ResetGraph(s32 mode) {
     switch (mode & 7) {
     case 3:
     case 0:
-        func_80043B28_hraph(D_800565B8_hraph, D_80063D98_hraph, &D_80063DE0_hraph);
+        func_80043B28_hraph(D_800565B8_hraph, D_80063D98_hraph, &GEnv_hraph);
     case 5:
-        gpuMemset_hraph(&D_80063DE0_hraph, 0, 0x80);
+        gpuMemset_hraph(&GEnv_hraph, 0, 0x80);
         ResetCallback_hraph();
         GPU_cw_hraph((u32)D_80063DD8_hraph & 0xFFFFFF);
-        D_80063DE0_hraph.type = _reset_hraph(mode);
-        D_80063DE0_hraph.q = 1;
-        D_80063DE0_hraph.w = D_80063E60_hraph[D_80063DE0_hraph.type];
-        D_80063DE0_hraph.h = D_80063E6C_hraph[D_80063DE0_hraph.type];
-        gpuMemset_hraph(D_80063DE0_hraph.e, -1, 0x5C);
-        gpuMemset_hraph(D_80063DE0_hraph.d, -1, 0x14);
-        return D_80063DE0_hraph.type;
+        GEnv_hraph.type = _reset_hraph(mode);
+        GEnv_hraph.q = 1;
+        GEnv_hraph.w = D_80063E60_hraph[GEnv_hraph.type];
+        GEnv_hraph.h = D_80063E6C_hraph[GEnv_hraph.type];
+        gpuMemset_hraph(GEnv_hraph.e, -1, 0x5C);
+        gpuMemset_hraph(GEnv_hraph.d, -1, 0x14);
+        return GEnv_hraph.type;
     default:
-        if (D_80063DE0_hraph.level >= 2) {
+        if (GEnv_hraph.level >= 2) {
             D_80063DDC_hraph(D_800565D8_hraph, mode);
         }
         return D_80063DD8_hraph->f[13](1);
@@ -57,20 +57,20 @@ u8 SetGraphDebug(u8 arg0) {
 
 typedef struct { u8 b0, b1, b2; } Gp_hueue;
 typedef struct { void *p[13]; void (*f34)(s32); } Gf_hueue;
-extern Gp_hueue D_80063DE0_hueue asm("D_80063DE0");
+extern Gp_hueue GEnv_hueue asm("GEnv");
 extern char D_80056618_hueue[] asm("D_80056618");
 extern void (*D_80063DDC_hueue)(char *, s32) asm("D_80063DDC");
 extern Gf_hueue *D_80063DD8_hueue asm("D_80063DD8");
 extern void DMACallback_hueue(s32, s32) asm("DMACallback");
 s32 SetGraphQueue(s32 mode) {
-    s32 old = D_80063DE0_hueue.b1;
+    s32 old = GEnv_hueue.b1;
 
-    if (D_80063DE0_hueue.b2 >= 2) {
+    if (GEnv_hueue.b2 >= 2) {
         D_80063DDC_hueue(D_80056618_hueue, mode);
     }
-    if (mode != D_80063DE0_hueue.b1) {
+    if (mode != GEnv_hueue.b1) {
         D_80063DD8_hueue->f34(1);
-        D_80063DE0_hueue.b1 = mode;
+        GEnv_hueue.b1 = mode;
         DMACallback_hueue(2, 0);
     }
     return old;
@@ -82,17 +82,17 @@ s32 GetGraphDebug(void) {
 }
 
 extern s32 (*D_80063DDC)(s32 *, s32);
-typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_b;
-extern GEnv_b D_80063DE0_b asm("D_80063DE0");
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnvT_b;
+extern GEnvT_b GEnv_b asm("GEnv");
 extern char D_8005662C_b[] asm("D_8005662C");
 extern s32 (*D_80063DDC_b)() asm("D_80063DDC");
 s32 (*DrawSyncCallback(s32 (*func)()))() {
     s32 (*old)();
-    if (D_80063DE0_b.level >= 2) {
+    if (GEnv_b.level >= 2) {
         D_80063DDC_b(D_8005662C_b, func);
     }
-    old = D_80063DE0_b.sync;
-    D_80063DE0_b.sync = func;
+    old = GEnv_b.sync;
+    GEnv_b.sync = func;
     return old;
 }
 
@@ -102,18 +102,18 @@ extern u8 D_80063DE2_b0;
 extern u8 D_80063DE2_b0;
 
 typedef struct { u8 ver, x, lvl, y; } GENV_m;
-extern volatile GENV_m D_80063DE0_m asm("D_80063DE2-2");
+extern volatile GENV_m GEnv_m asm("D_80063DE2-2");
 extern s32 (*D_80063DDC_g)(char *, ...) asm("D_80063DDC");
 typedef struct { void *f[16]; } GPUFN_dm;
 extern GPUFN_dm *D_80063DD8_dm asm("D_80063DD8");
 extern char D_80056648[];
 void gpuMemset(u8 *, s32, s32);
 void SetDispMask(s32 mask) {
-    if (D_80063DE0_m.lvl >= 2) {
+    if (GEnv_m.lvl >= 2) {
         D_80063DDC_g(D_80056648, mask);
     }
     if (mask == 0) {
-        gpuMemset((u8 *)&D_80063DE0_m + 0x6C, -1, 0x14);
+        gpuMemset((u8 *)&GEnv_m + 0x6C, -1, 0x14);
     }
     ((void (*)(u32))D_80063DD8_dm->f[4])(mask ? 0x03000000 : 0x03000001);
 }
@@ -130,18 +130,18 @@ s32 DrawSync(s32 mode) {
     return ((s32 (*)(s32))D_80063DD8_D->f[15])(mode);
 }
 
-typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h2018;
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnvT_h2018;
 typedef struct { s32 (*f[16])(); } GFn_h2018;
 typedef struct { s16 x, y, w, h; } Rct4_h2018;
-extern GEnv_h2018 D_80063DE0_h2018 asm("D_80063DE0");
+extern GEnvT_h2018 GEnv_h2018 asm("GEnv");
 extern char D_80056670_h2018[] asm("D_80056670");
 extern char D_80056690_h2018[] asm("D_80056690");
 extern char D_8005667C_h2018[] asm("D_8005667C");
 extern s32 (*D_80063DDC_h2018)() asm("D_80063DDC");
 void checkRECT(char *s, Rct4_h2018 *r) {
-    switch (D_80063DE0_h2018.level) {
+    switch (GEnv_h2018.level) {
     case 1:
-        if (r->w > D_80063DE0_h2018.w || r->w + r->x > D_80063DE0_h2018.w || r->y > D_80063DE0_h2018.h || r->y + r->h > D_80063DE0_h2018.h || r->w <= 0 || r->x < 0 || r->y < 0 || r->h <= 0) {
+        if (r->w > GEnv_h2018.w || r->w + r->x > GEnv_h2018.w || r->y > GEnv_h2018.h || r->y + r->h > GEnv_h2018.h || r->w <= 0 || r->x < 0 || r->y < 0 || r->h <= 0) {
             D_80063DDC_h2018(D_80056670_h2018, s);
             D_80063DDC_h2018(D_8005667C_h2018, r->x, r->y, r->w, r->h);
         }
@@ -191,7 +191,7 @@ s32 StoreImage(void *rect, u32 *p) {
     return ((s32 (*)(void *, void *, s32, u32 *))D_80063DD8_S->f[2])(D_80063DD8_S->f[7], rect, 8, p);
 }
 
-typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_hmage;
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnvT_hmage;
 typedef struct { s32 (*f[16])(); } GFn_hmage;
 typedef struct { s16 x, y, w, h; } Rct4_hmage;
 extern char D_800566C4_hmage[] asm("D_800566C4");
@@ -272,7 +272,7 @@ void DrawOTag(u32 *ot) {
 }
 
 typedef struct { u8 ver, x, lvl, y; } GENV_p;
-extern volatile GENV_p D_80063DE0_p asm("D_80063DE2-2");
+extern volatile GENV_p GEnv_p asm("D_80063DE2-2");
 extern s32 (*D_80063DDC_g)(char *, ...) asm("D_80063DDC");
 typedef struct { void *f[16]; } GPUFN_pd;
 extern GPUFN_pd *D_80063DD8_pd asm("D_80063DD8");
@@ -281,19 +281,19 @@ void SetDrawEnv2_p(void *, void *) asm("SetDrawEnv2");
 void *memcpy(void *, void *, s32);
 u8 *PutDrawEnv(u8 *env) {
     GPUFN_pd *g;
-    if (D_80063DE0_p.lvl >= 2) {
+    if (GEnv_p.lvl >= 2) {
         D_80063DDC_g(D_80056714, env);
     }
     SetDrawEnv2_p(env + 0x1C, env);
     g = D_80063DD8_pd;
     *(u32 *)(env + 0x1C) |= 0xFFFFFF;
     ((void (*)(void *, void *, s32, s32))g->f[2])(g->f[6], env + 0x1C, 0x40, 0);
-    memcpy((u8 *)&D_80063DE0_p + 0x10, env, 0x5C);
+    memcpy((u8 *)&GEnv_p + 0x10, env, 0x5C);
     return env;
 }
 
 typedef struct { u8 ver, x, lvl, y; } GENV_o;
-extern volatile GENV_o D_80063DE0_o asm("D_80063DE2-2");
+extern volatile GENV_o GEnv_o asm("D_80063DE2-2");
 extern s32 (*D_80063DDC_g)(char *, ...) asm("D_80063DDC");
 typedef struct { void *f[16]; } GPUFN_od;
 extern GPUFN_od *D_80063DD8_od asm("D_80063DD8");
@@ -302,14 +302,14 @@ void SetDrawEnv2_o(void *, void *) asm("SetDrawEnv2");
 void *memcpy(void *, void *, s32);
 void DrawOTagEnv(u32 *ot, u8 *env) {
     GPUFN_od *g;
-    if (D_80063DE0_o.lvl >= 2) {
+    if (GEnv_o.lvl >= 2) {
         D_80063DDC_g(D_8005672C, ot, env);
     }
     SetDrawEnv2_o(env + 0x1C, env);
     g = D_80063DD8_od;
     *(u32 *)(env + 0x1C) = (*(u32 *)(env + 0x1C) & 0xFF000000) | ((u32)ot & 0xFFFFFF);
     ((void (*)(void *, void *, s32, s32))g->f[2])(g->f[6], env + 0x1C, 0x40, 0);
-    memcpy((u8 *)&D_80063DE0_o + 0x10, env, 0x5C);
+    memcpy((u8 *)&GEnv_o + 0x10, env, 0x5C);
 }
 
 extern u8 D_80063DF0[];
@@ -325,7 +325,7 @@ typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); u8 dr
 typedef struct { s32 w0, w4, w8, wC; s32 (*ctl)(u32); } Gt_hpEnv;
 typedef struct { u16 a, b; } Hr_hpEnv;
 #define CLP_hpEnv(x, lo, hi) ((x) < (lo) ? (lo) : (x) > (hi) ? (hi) : (x))
-extern volatile Ge_hpEnv D_80063DE0_hpEnv asm("D_80063DE0");
+extern volatile Ge_hpEnv GEnv_hpEnv asm("GEnv");
 extern u8 D_80063DE3_hpEnv asm("D_80063DE3");
 extern Gt_hpEnv *D_80063DD8_hpEnv asm("D_80063DD8");
 extern void (*D_80063DDC_hpEnv)() asm("D_80063DDC");
@@ -340,11 +340,11 @@ Dsp_hpEnv *PutDispEnv(Dsp_hpEnv *env) {
     s32 t;
     s32 y0, y1, x0, x1, i, h, w;
 
-    if (D_80063DE0_hpEnv.level > 1) {
+    if (GEnv_hpEnv.level > 1) {
         D_80063DDC_hpEnv(D_80056748_hpEnv, env);
     }
     D_80063DD8_hpEnv->ctl(((env->disp.y & 0x3FF) << 10) | ({ s32 t = (env->disp.x & 0x3FF) | 0x05000000; t; }));
-    if (D_80063DE0_hpEnv.isinter != *(s32 *)&env->isinter || (p = &D_80063DE0_hpEnv.disp, p->x != env->disp.x || p->y != env->disp.y || p->w != env->disp.w || p->h != env->disp.h)) {
+    if (GEnv_hpEnv.isinter != *(s32 *)&env->isinter || (p = &GEnv_hpEnv.disp, p->x != env->disp.x || p->y != env->disp.y || p->w != env->disp.w || p->h != env->disp.h)) {
         env->pad0 = GetVideoMode_hpEnv();
         if (env->pad0 == 1) {
             mode |= 8;
@@ -375,7 +375,7 @@ Dsp_hpEnv *PutDispEnv(Dsp_hpEnv *env) {
         D_80063DD8_hpEnv->ctl(mode);
         env->pad0 = 8;
     }
-    if ((p = &D_80063DE0_hpEnv.screen, p->x != env->screen.x || p->y != env->screen.y || p->w != env->screen.w || p->h != env->screen.h) || env->pad0 == 8) {
+    if ((p = &GEnv_hpEnv.screen, p->x != env->screen.x || p->y != env->screen.y || p->w != env->screen.w || p->h != env->screen.h) || env->pad0 == 8) {
         env->pad0 = GetVideoMode_hpEnv();
         h = env->screen.y;
         y0 = env->pad0 ? h + 0x13 : h + 0x10;
@@ -398,7 +398,7 @@ Dsp_hpEnv *PutDispEnv(Dsp_hpEnv *env) {
         D_80063DD8_hpEnv->ctl(((x1 & 0xFFF) << 12) | ({ s32 t = (x0 & 0xFFF) | 0x06000000; t; }));
         D_80063DD8_hpEnv->ctl(((y1 & 0x3FF) << 10) | ({ s32 t = (y0 & 0x3FF) | 0x07000000; t; }));
     }
-    memcpy_hpEnv((void *)&D_80063DE0_hpEnv.disp, env, sizeof(Dsp_hpEnv));
+    memcpy_hpEnv((void *)&GEnv_hpEnv.disp, env, sizeof(Dsp_hpEnv));
     return env;
 }
 
@@ -433,7 +433,7 @@ void SetDrawOffset(u8 *p, s16 *ofs) {
 typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_hwEnv;
 typedef struct { s16 x, y, w, h; } Rc4_hwEnv;
 typedef struct { Rc4_hwEnv clip; s16 ofs[2]; Rc4_hwEnv tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_hwEnv;
-extern Ge_hwEnv D_80063DE0_hwEnv asm("D_80063DE0");
+extern Ge_hwEnv GEnv_hwEnv asm("GEnv");
 extern u32 get_cs_hwEnv(s32, s32) asm("get_cs");
 extern u32 get_ce_hwEnv(s32, s32) asm("get_ce");
 extern u32 get_ofs_hwEnv(s32, s32) asm("get_ofs");
@@ -455,8 +455,8 @@ void SetDrawEnv(u32 *p0, Den_hwEnv *e) {
         r.y = e->clip.y;
         r.w = e->clip.w;
         r.h = e->clip.h;
-        r.w = r.w < 0 ? 0 : r.w > D_80063DE0_hwEnv.w - 1 ? D_80063DE0_hwEnv.w - 1 : r.w;
-        r.h = r.h < 0 ? 0 : r.h > D_80063DE0_hwEnv.h - 1 ? D_80063DE0_hwEnv.h - 1 : r.h;
+        r.w = r.w < 0 ? 0 : r.w > GEnv_hwEnv.w - 1 ? GEnv_hwEnv.w - 1 : r.w;
+        r.h = r.h < 0 ? 0 : r.h > GEnv_hwEnv.h - 1 ? GEnv_hwEnv.h - 1 : r.h;
         r.x -= e->ofs[0];
         r.y -= e->ofs[1];
         p[n++] = 0x60000000 | (e->b0 << 16) | (e->g0 << 8) | e->r0;
@@ -469,7 +469,7 @@ void SetDrawEnv(u32 *p0, Den_hwEnv *e) {
 typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_h2FF4;
 typedef struct { s16 x, y, w, h; } Rc4_h2FF4;
 typedef struct { Rc4_h2FF4 clip; s16 ofs[2]; Rc4_h2FF4 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h2FF4;
-extern Ge_h2FF4 D_80063DE0_h2FF4 asm("D_80063DE0");
+extern Ge_h2FF4 GEnv_h2FF4 asm("GEnv");
 extern u32 get_cs_h2FF4(s32, s32) asm("get_cs");
 extern u32 get_ce_h2FF4(s32, s32) asm("get_ce");
 extern u32 get_ofs_h2FF4(s32, s32) asm("get_ofs");
@@ -491,8 +491,8 @@ void SetDrawEnv2(u32 *p0, Den_h2FF4 *e) {
         r.y = e->clip.y;
         r.w = e->clip.w;
         r.h = e->clip.h;
-        r.w = r.w < 0 ? 0 : r.w > D_80063DE0_h2FF4.w - 1 ? D_80063DE0_h2FF4.w - 1 : r.w;
-        r.h = r.h < 0 ? 0 : r.h > D_80063DE0_h2FF4.h - 1 ? D_80063DE0_h2FF4.h - 1 : r.h;
+        r.w = r.w < 0 ? 0 : r.w > GEnv_h2FF4.w - 1 ? GEnv_h2FF4.w - 1 : r.w;
+        r.h = r.h < 0 ? 0 : r.h > GEnv_h2FF4.h - 1 ? GEnv_h2FF4.h - 1 : r.h;
         if ((r.x & 0x3F) || (r.w & 0x3F)) {
             r.x -= e->ofs[0];
             r.y -= e->ofs[1];
@@ -513,23 +513,23 @@ u32 get_mode(s32 dfe, s32 dtd, s32 tpage) {
     return (dtd ? 0xe1000200 : 0xe1000000) | (dfe ? 0x400 : 0) | (tpage & 0x9ff);
 }
 
-typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h3284;
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnvT_h3284;
 typedef struct { s32 (*f[16])(); } GFn_h3284;
 typedef struct { s16 x, y, w, h; } Rct4_h3284;
-extern GEnv_h3284 D_80063DE0_h3284 asm("D_80063DE0");
+extern GEnvT_h3284 GEnv_h3284 asm("GEnv");
 u32 get_cs(s16 x, s16 y) {
-    x = x < 0 ? 0 : x > D_80063DE0_h3284.w - 1 ? D_80063DE0_h3284.w - 1 : x;
-    y = y < 0 ? 0 : y > D_80063DE0_h3284.h - 1 ? D_80063DE0_h3284.h - 1 : y;
+    x = x < 0 ? 0 : x > GEnv_h3284.w - 1 ? GEnv_h3284.w - 1 : x;
+    y = y < 0 ? 0 : y > GEnv_h3284.h - 1 ? GEnv_h3284.h - 1 : y;
     return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
 
-typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnv_h331C;
+typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } GEnvT_h331C;
 typedef struct { s32 (*f[16])(); } GFn_h331C;
 typedef struct { s16 x, y, w, h; } Rct4_h331C;
-extern GEnv_h331C D_80063DE0_h331C asm("D_80063DE0");
+extern GEnvT_h331C GEnv_h331C asm("GEnv");
 u32 get_ce(s16 x, s16 y) {
-    x = x < 0 ? 0 : x > D_80063DE0_h331C.w - 1 ? D_80063DE0_h331C.w - 1 : x;
-    y = y < 0 ? 0 : y > D_80063DE0_h331C.h - 1 ? D_80063DE0_h331C.h - 1 : y;
+    x = x < 0 ? 0 : x > GEnv_h331C.w - 1 ? GEnv_h331C.w - 1 : x;
+    y = y < 0 ? 0 : y > GEnv_h331C.h - 1 ? GEnv_h331C.h - 1 : y;
     return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
 
@@ -550,9 +550,9 @@ u32 get_tw(RECT_gt *tw) {
     return 0;
 }
 
-extern volatile u32 *D_80063EE8;
+extern volatile u32 *gpuStatusReg;
 u32 _status(void) {
-    return *D_80063EE8;
+    return *gpuStatusReg;
 }
 
 extern volatile u32 *D_80063F04_t asm("D_80063F04");
@@ -586,9 +586,9 @@ s32 _otc(u32 *a, s32 n0) {
 typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_h3548;
 typedef struct { s16 x, y, w, h; } Rc4_h3548;
 typedef struct { Rc4_h3548 clip; s16 ofs[2]; Rc4_h3548 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h3548;
-extern Ge_h3548 D_80063DE0_h3548 asm("D_80063DE0");
+extern Ge_h3548 GEnv_h3548 asm("GEnv");
 extern volatile u32 *D_80063EE4_h3548 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_h3548 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h3548 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h3548 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_h3548 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_h3548 asm("D_80063EF4");
@@ -599,15 +599,15 @@ extern u32 D_8006CE98_h3548[] asm("D_8006CE98");
 extern u32 _param_h3548(u32) asm("_param");
 extern void _cwc_h3548(u32 *) asm("_cwc");
 s32 _clr(Rc4_h3548 *r, u32 c) {
-    r->w = r->w < 0 ? 0 : r->w > D_80063DE0_h3548.w - 1 ? D_80063DE0_h3548.w - 1 : r->w;
-    r->h = r->h < 0 ? 0 : r->h > D_80063DE0_h3548.h - 1 ? D_80063DE0_h3548.h - 1 : r->h;
+    r->w = r->w < 0 ? 0 : r->w > GEnv_h3548.w - 1 ? GEnv_h3548.w - 1 : r->w;
+    r->h = r->h < 0 ? 0 : r->h > GEnv_h3548.h - 1 ? GEnv_h3548.h - 1 : r->h;
     if ((r->x & 0x3F) || (r->w & 0x3F)) {
         D_8006CE70_h3548[0] = ((u32)D_8006CE98_h3548 & 0xFFFFFF) | 0x08000000;
         D_8006CE70_h3548[1] = 0xE3000000;
         D_8006CE70_h3548[2] = 0xE4FFFFFF;
         D_8006CE70_h3548[3] = 0xE5000000;
         D_8006CE70_h3548[4] = 0xE6000000;
-        D_8006CE70_h3548[5] = 0xE1000000 | (*D_80063EE8_h3548 & 0x7FF) | ((c >> 31) << 10);
+        D_8006CE70_h3548[5] = 0xE1000000 | (*gpuStatusReg_h3548 & 0x7FF) | ((c >> 31) << 10);
         D_8006CE70_h3548[6] = 0x60000000 | (c & 0xFFFFFF);
         D_8006CE70_h3548[7] = *(u32 *)&r->x;
         D_8006CE70_h3548[8] = *(u32 *)&r->w;
@@ -618,7 +618,7 @@ s32 _clr(Rc4_h3548 *r, u32 c) {
     } else {
         D_8006CE70_h3548[0] = 0x05FFFFFF;
         D_8006CE70_h3548[1] = 0xE6000000;
-        D_8006CE70_h3548[2] = 0xE1000000 | (*D_80063EE8_h3548 & 0x7FF) | ((c >> 31) << 10);
+        D_8006CE70_h3548[2] = 0xE1000000 | (*gpuStatusReg_h3548 & 0x7FF) | ((c >> 31) << 10);
         D_8006CE70_h3548[3] = 0x02000000 | (c & 0xFFFFFF);
         D_8006CE70_h3548[4] = *(u32 *)&r->x;
         D_8006CE70_h3548[5] = *(u32 *)&r->w;
@@ -630,9 +630,9 @@ s32 _clr(Rc4_h3548 *r, u32 c) {
 typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_h3778;
 typedef struct { s16 x, y, w, h; } Rc4_h3778;
 typedef struct { Rc4_h3778 clip; s16 ofs[2]; Rc4_h3778 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h3778;
-extern Ge_h3778 D_80063DE0_h3778 asm("D_80063DE0");
+extern Ge_h3778 GEnv_h3778 asm("GEnv");
 extern volatile u32 *D_80063EE4_h3778 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_h3778 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h3778 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h3778 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_h3778 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_h3778 asm("D_80063EF4");
@@ -642,8 +642,8 @@ s32 _dws(Rc4_h3778 *r, u32 *p) {
     s32 n, dma, m;
     s32 f = 0;
     gpuSetAlarm_h3778();
-    r->w = r->w < 0 ? 0 : r->w > D_80063DE0_h3778.w ? D_80063DE0_h3778.w : r->w;
-    r->h = r->h < 0 ? 0 : r->h > D_80063DE0_h3778.h ? D_80063DE0_h3778.h : r->h;
+    r->w = r->w < 0 ? 0 : r->w > GEnv_h3778.w ? GEnv_h3778.w : r->w;
+    r->h = r->h < 0 ? 0 : r->h > GEnv_h3778.h ? GEnv_h3778.h : r->h;
     m = (r->w * r->h + 1) / 2;
     if (m <= 0) {
         return -1;
@@ -654,12 +654,12 @@ s32 _dws(Rc4_h3778 *r, u32 *p) {
         n = m - t * 16;
         dma = t;
     }
-    while (!(*D_80063EE8_h3778 & 0x04000000)) {
+    while (!(*gpuStatusReg_h3778 & 0x04000000)) {
         if (gpuGetAlarm_h3778()) {
             return -1;
         }
     }
-    *D_80063EE8_h3778 = 0x04000000;
+    *gpuStatusReg_h3778 = 0x04000000;
     *D_80063EE4_h3778 = 0x01000000;
     *D_80063EE4_h3778 = f ? 0xB0000000 : 0xA0000000;
     *D_80063EE4_h3778 = *(u32 *)&r->x;
@@ -668,7 +668,7 @@ s32 _dws(Rc4_h3778 *r, u32 *p) {
         *D_80063EE4_h3778 = *p++;
     }
     if (dma) {
-        *D_80063EE8_h3778 = 0x04000002;
+        *gpuStatusReg_h3778 = 0x04000002;
         *D_80063EEC_h3778 = (u32)p;
         *D_80063EF0_h3778 = (dma << 16) | 0x10;
         *D_80063EF4_h3778 = 0x01000201;
@@ -679,9 +679,9 @@ s32 _dws(Rc4_h3778 *r, u32 *p) {
 typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_h39B4;
 typedef struct { s16 x, y, w, h; } Rc4_h39B4;
 typedef struct { Rc4_h39B4 clip; s16 ofs[2]; Rc4_h39B4 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h39B4;
-extern Ge_h39B4 D_80063DE0_h39B4 asm("D_80063DE0");
+extern Ge_h39B4 GEnv_h39B4 asm("GEnv");
 extern volatile u32 *D_80063EE4_h39B4 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_h39B4 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h39B4 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h39B4 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_h39B4 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_h39B4 asm("D_80063EF4");
@@ -691,8 +691,8 @@ s32 _drs(Rc4_h39B4 *r, u32 *p) {
     s32 n, dma, m;
 
     gpuSetAlarm_h39B4();
-    r->w = r->w < 0 ? 0 : r->w > D_80063DE0_h39B4.w ? D_80063DE0_h39B4.w : r->w;
-    r->h = r->h < 0 ? 0 : r->h > D_80063DE0_h39B4.h ? D_80063DE0_h39B4.h : r->h;
+    r->w = r->w < 0 ? 0 : r->w > GEnv_h39B4.w ? GEnv_h39B4.w : r->w;
+    r->h = r->h < 0 ? 0 : r->h > GEnv_h39B4.h ? GEnv_h39B4.h : r->h;
     m = (r->w * r->h + 1) / 2;
     if (m <= 0) {
         return -1;
@@ -703,17 +703,17 @@ s32 _drs(Rc4_h39B4 *r, u32 *p) {
         n = m - t * 16;
         dma = t;
     }
-    while (!(*D_80063EE8_h39B4 & 0x04000000)) {
+    while (!(*gpuStatusReg_h39B4 & 0x04000000)) {
         if (gpuGetAlarm_h39B4()) {
             return -1;
         }
     }
-    *D_80063EE8_h39B4 = 0x04000000;
+    *gpuStatusReg_h39B4 = 0x04000000;
     *D_80063EE4_h39B4 = 0x01000000;
     *D_80063EE4_h39B4 = 0xC0000000;
     *D_80063EE4_h39B4 = *(u32 *)&r->x;
     *D_80063EE4_h39B4 = *(u32 *)&r->w;
-    while (!(*D_80063EE8_h39B4 & 0x08000000)) {
+    while (!(*gpuStatusReg_h39B4 & 0x08000000)) {
         if (gpuGetAlarm_h39B4()) {
             return -1;
         }
@@ -722,7 +722,7 @@ s32 _drs(Rc4_h39B4 *r, u32 *p) {
         *p++ = *D_80063EE4_h39B4;
     }
     if (dma) {
-        *D_80063EE8_h39B4 = 0x04000003;
+        *gpuStatusReg_h39B4 = 0x04000003;
         *D_80063EEC_h39B4 = (u32)p;
         *D_80063EF0_h39B4 = (dma << 16) | 0x10;
         *D_80063EF4_h39B4 = 0x01000200;
@@ -732,7 +732,7 @@ s32 _drs(Rc4_h39B4 *r, u32 *p) {
 
 extern u8 D_8006CEB8[];
 void _ctl(u32 x) {
-    *D_80063EE8 = x;
+    *gpuStatusReg = x;
     D_8006CEB8[x >> 24] = x;
 }
 
@@ -748,7 +748,7 @@ s32 _cwb(s32 *src, s32 n) {
 
     p = src;
     i = n - 1;
-    *D_80063EE8 = 0x04000000;
+    *gpuStatusReg = 0x04000000;
     if (n != 0) {
         do {
             v = *p;
@@ -760,21 +760,21 @@ s32 _cwb(s32 *src, s32 n) {
     return 0;
 }
 
-extern volatile u32 *D_80063EE8_r asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_r asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_r asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_r asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_r asm("D_80063EF4");
 void _cwc(u32 x) {
-    *D_80063EE8_r = 0x04000002;
+    *gpuStatusReg_r = 0x04000002;
     *D_80063EEC_r = x;
     *D_80063EF0_r = 0;
     *D_80063EF4_r = 0x01000401;
 }
 
-extern volatile u32 *D_80063EE8_f asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_f asm("gpuStatusReg");
 extern volatile u32 *D_80063EE4;
 u32 _param(u32 x) {
-    *D_80063EE8_f = x | 0x10000000;
+    *gpuStatusReg_f = x | 0x10000000;
     return *D_80063EE4 & 0xFFFFFF;
 }
 
@@ -787,9 +787,9 @@ typedef struct { u8 type, q, level, rev; s16 w, h; volatile s32 res; s32 (*sync)
 typedef struct { s16 x, y, w, h; } Rc4_h3D48;
 typedef struct { Rc4_h3D48 clip; s16 ofs[2]; Rc4_h3D48 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h3D48;
 typedef struct { s32 (*func)(); u32 arg1, arg2, data[21]; } Qi_h3D48;
-extern Ge_h3D48 D_80063DE0_h3D48 asm("D_80063DE0");
+extern Ge_h3D48 GEnv_h3D48 asm("GEnv");
 extern volatile u32 *D_80063EE4_h3D48 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_h3D48 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h3D48 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h3D48 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_h3D48 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_h3D48 asm("D_80063EF4");
@@ -814,9 +814,9 @@ s32 _addque2_h3D48(s32 (*f)(), u32 *p, s32 n, u32 arg) {
         _exeque_h3D48();
     }
     D_80063F10_h3D48 = SetIntrMask_h3D48(0);
-    D_80063DE0_h3D48.res = 1;
-    if (D_80063DE0_h3D48.q == 0 || (D_80063F08_h3D48 == D_80063F0C_h3D48 && !(*D_80063EF4_h3D48 & 0x01000000) && D_80063DE0_h3D48.sync == 0)) {
-        while (!(*D_80063EE8_h3D48 & 0x04000000)) {
+    GEnv_h3D48.res = 1;
+    if (GEnv_h3D48.q == 0 || (D_80063F08_h3D48 == D_80063F0C_h3D48 && !(*D_80063EF4_h3D48 & 0x01000000) && GEnv_h3D48.sync == 0)) {
+        while (!(*gpuStatusReg_h3D48 & 0x04000000)) {
         }
         f(p, arg);
         SetIntrMask_h3D48(D_80063F10_h3D48);
@@ -843,9 +843,9 @@ typedef struct { u8 type, q, level, rev; s16 w, h; volatile s32 res; s32 (*sync)
 typedef struct { s16 x, y, w, h; } Rc4_h3FF8;
 typedef struct { Rc4_h3FF8 clip; s16 ofs[2]; Rc4_h3FF8 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_h3FF8;
 typedef struct { s32 (*func)(); u32 arg1, arg2, data[21]; } Qi_h3FF8;
-extern Ge_h3FF8 D_80063DE0_h3FF8 asm("D_80063DE0");
+extern Ge_h3FF8 GEnv_h3FF8 asm("GEnv");
 extern volatile u32 *D_80063EE4_h3FF8 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_h3FF8 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h3FF8 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h3FF8 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_h3FF8 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_h3FF8 asm("D_80063EF4");
@@ -865,23 +865,23 @@ s32 _exeque_h3FF8(void) {
     }
     D_80063F14_h3FF8 = SetIntrMask_h3FF8(0);
     while (D_80063F08_h3FF8 != D_80063F0C_h3FF8 && !(*D_80063EF4_h3FF8 & 0x01000000)) {
-        if (((D_80063F0C_h3FF8 + 1) & 0x3F) == D_80063F08_h3FF8 && D_80063DE0_h3FF8.sync == 0) {
+        if (((D_80063F0C_h3FF8 + 1) & 0x3F) == D_80063F08_h3FF8 && GEnv_h3FF8.sync == 0) {
             DMACallback_h3FF8(2, 0);
         }
-        while (!(*D_80063EE8_h3FF8 & 0x04000000)) {
+        while (!(*gpuStatusReg_h3FF8 & 0x04000000)) {
         }
         D_8006CFC0_h3FF8[D_80063F0C_h3FF8].func(D_8006CFC0_h3FF8[D_80063F0C_h3FF8].arg1, D_8006CFC0_h3FF8[D_80063F0C_h3FF8].arg2);
         D_80063F0C_h3FF8 = (D_80063F0C_h3FF8 + 1) & 0x3F;
     }
     SetIntrMask_h3FF8(D_80063F14_h3FF8);
-    if (D_80063F08_h3FF8 == D_80063F0C_h3FF8 && !(*D_80063EF4_h3FF8 & 0x01000000) && D_80063DE0_h3FF8.res && D_80063DE0_h3FF8.sync) {
-        D_80063DE0_h3FF8.res = 0;
-        D_80063DE0_h3FF8.sync();
+    if (D_80063F08_h3FF8 == D_80063F0C_h3FF8 && !(*D_80063EF4_h3FF8 & 0x01000000) && GEnv_h3FF8.res && GEnv_h3FF8.sync) {
+        GEnv_h3FF8.res = 0;
+        GEnv_h3FF8.sync();
     }
     return (D_80063F08_h3FF8 - D_80063F0C_h3FF8) & 0x3F;
 }
 
-extern volatile u32 *D_80063EE8_h4258 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h4258 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h4258 asm("D_80063EEC");
 extern volatile u32 *D_80063EF4_h4258 asm("D_80063EF4");
 extern volatile u32 *D_80063F04_h4258 asm("D_80063F04");
@@ -909,7 +909,7 @@ s32 _reset(s32 mode) {
     case 5:
         *D_80063EF4_h4258 = 0x401;
         *D_80063F04_h4258 |= 0x800;
-        *D_80063EE8_h4258 = 0;
+        *gpuStatusReg_h4258 = 0;
         gpuMemset_h4258(D_8006CEB8_h4258, 0, 0x100);
         gpuMemset_h4258(D_8006CFC0_h4258, 0, 0x1800);
         break;
@@ -917,8 +917,8 @@ s32 _reset(s32 mode) {
     case 3:
         *D_80063EF4_h4258 = 0x401;
         *D_80063F04_h4258 |= 0x800;
-        *D_80063EE8_h4258 = 0x02000000;
-        *D_80063EE8_h4258 = 0x01000000;
+        *gpuStatusReg_h4258 = 0x02000000;
+        *gpuStatusReg_h4258 = 0x01000000;
         break;
     }
     SetIntrMask_h4258(D_80063F18_h4258);
@@ -928,7 +928,7 @@ s32 _reset(s32 mode) {
     return _version_h4258(mode);
 }
 
-extern volatile u32 *D_80063EE8_h43A8 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h43A8 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h43A8 asm("D_80063EEC");
 extern volatile u32 *D_80063EF4_h43A8 asm("D_80063EF4");
 extern volatile u32 *D_80063F04_h43A8 asm("D_80063F04");
@@ -958,7 +958,7 @@ s32 _sync(s32 mode) {
                 return -1;
             }
         }
-        while ((*D_80063EF4_h43A8 & 0x01000000) || !(*D_80063EE8_h43A8 & 0x04000000)) {
+        while ((*D_80063EF4_h43A8 & 0x01000000) || !(*gpuStatusReg_h43A8 & 0x04000000)) {
             if (gpuGetAlarm_h43A8()) {
                 return -1;
             }
@@ -969,7 +969,7 @@ s32 _sync(s32 mode) {
     if (n) {
         _exeque_h43A8();
     }
-    if ((*D_80063EF4_h43A8 & 0x01000000) || !(*D_80063EE8_h43A8 & 0x04000000)) {
+    if ((*D_80063EF4_h43A8 & 0x01000000) || !(*gpuStatusReg_h43A8 & 0x04000000)) {
         return n ? n : 1;
     }
     return n;
@@ -983,7 +983,7 @@ void gpuSetAlarm(void) {
     D_80063F20 = 0;
 }
 
-extern volatile u32 *D_80063EE8_h4518 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_h4518 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_h4518 asm("D_80063EEC");
 extern volatile u32 *D_80063EF4_h4518 asm("D_80063EF4");
 extern volatile u32 *D_80063F04_h4518 asm("D_80063F04");
@@ -1005,33 +1005,33 @@ extern char D_80056760_h4518[] asm("D_80056760");
 extern s32 printfStub_h4518() asm("printfStub");
 s32 gpuGetAlarm(void) {
     if (VSync_h4518(-1) > D_80063F1C_h4518 || D_80063F20_h4518++ > 0xF0000) {
-        *D_80063EE8_h4518;
-        printfStub_h4518(D_80056760_h4518, (D_80063F08_h4518 - D_80063F0C_h4518) & 0x3F, *D_80063EE8_h4518, *D_80063EF4_h4518, *D_80063EEC_h4518);
+        *gpuStatusReg_h4518;
+        printfStub_h4518(D_80056760_h4518, (D_80063F08_h4518 - D_80063F0C_h4518) & 0x3F, *gpuStatusReg_h4518, *D_80063EF4_h4518, *D_80063EEC_h4518);
         D_80063F18_h4518 = SetIntrMask_h4518(0);
         D_80063F08_h4518 = D_80063F0C_h4518 = 0;
         *D_80063EF4_h4518 = 0x401;
         *D_80063F04_h4518 |= 0x800;
-        *D_80063EE8_h4518 = 0x02000000;
-        *D_80063EE8_h4518 = 0x01000000;
+        *gpuStatusReg_h4518 = 0x02000000;
+        *gpuStatusReg_h4518 = 0x01000000;
         SetIntrMask_h4518(D_80063F18_h4518);
         return -1;
     }
     return 0;
 }
 
-extern volatile u32 *D_80063EE8_q asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_q asm("gpuStatusReg");
 extern volatile u32 *D_80063EE4_q asm("D_80063EE4");
 s32 _version(s32 mode) {
-    *D_80063EE8_q = 0x10000007;
+    *gpuStatusReg_q = 0x10000007;
     if ((*D_80063EE4_q & 0xFFFFFF) != 2) {
-        *D_80063EE4_q = (*D_80063EE8_q & 0x3FFF) | 0xE1001000;
+        *D_80063EE4_q = (*gpuStatusReg_q & 0x3FFF) | 0xE1001000;
         *D_80063EE4_q;
         return 0;
     }
     if (!(mode & 8)) {
         return 1;
     }
-    *D_80063EE8_q = 0x09000001;
+    *gpuStatusReg_q = 0x09000001;
     return 2;
 }
 
@@ -1039,7 +1039,7 @@ typedef struct { void *f[16]; } GPUFN_L2;
 extern GPUFN_L2 *D_80063DD8_L2 asm("D_80063DD8");
 extern char D_80056794[];
 extern volatile u32 *D_80063EF4_l asm("D_80063EF4");
-extern volatile u32 *D_80063EE8_l asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_l asm("gpuStatusReg");
 extern s32 D_80063F1C_l asm("D_80063F1C");
 extern s32 D_80063F20_l asm("D_80063F20");
 void checkRECT_L2(char *, void *) asm("checkRECT");
@@ -1051,7 +1051,7 @@ s32 LoadImage2(void *r, u32 *p) {
     checkRECT_L2(D_80056794, r);
     D_80063F1C_l = VSync_l(-1) + 0xF0;
     D_80063F20_l = 0;
-    while ((*D_80063EF4_l & 0x01000000) || !(*D_80063EE8_l & 0x04000000)) {
+    while ((*D_80063EF4_l & 0x01000000) || !(*gpuStatusReg_l & 0x04000000)) {
         if (gpuGetAlarm()) {
             return -1;
         }
@@ -1065,7 +1065,7 @@ typedef struct { void *f[16]; } GPUFN_S2;
 extern GPUFN_S2 *D_80063DD8_S2 asm("D_80063DD8");
 extern char D_800566B8[];
 extern volatile u32 *D_80063EF4_l asm("D_80063EF4");
-extern volatile u32 *D_80063EE8_l asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_l asm("gpuStatusReg");
 extern s32 D_80063F1C_l asm("D_80063F1C");
 extern s32 D_80063F20_l asm("D_80063F20");
 void checkRECT_S2(char *, void *) asm("checkRECT");
@@ -1077,7 +1077,7 @@ s32 StoreImage2(void *r, u32 *p) {
     checkRECT_S2(D_800566B8, r);
     D_80063F1C_l = VSync_l(-1) + 0xF0;
     D_80063F20_l = 0;
-    while ((*D_80063EF4_l & 0x01000000) || !(*D_80063EE8_l & 0x04000000)) {
+    while ((*D_80063EF4_l & 0x01000000) || !(*gpuStatusReg_l & 0x04000000)) {
         if (gpuGetAlarm()) {
             return -1;
         }
@@ -1091,9 +1091,9 @@ typedef struct { u8 type, q, level, rev; s16 w, h; s32 res; s32 (*sync)(); } Ge_
 typedef struct { s16 x, y, w, h; } Rc4_hage2;
 typedef struct { Rc4_hage2 clip; s16 ofs[2]; Rc4_hage2 tw; u16 tpage; u8 dtd, dfe, isbg, r0, g0, b0; } Den_hage2;
 typedef struct { s32 (*f[16])(); } Fn_hage2;
-extern Ge_hage2 D_80063DE0_hage2 asm("D_80063DE0");
+extern Ge_hage2 GEnv_hage2 asm("GEnv");
 extern volatile u32 *D_80063EE4_hage2 asm("D_80063EE4");
-extern volatile u32 *D_80063EE8_hage2 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_hage2 asm("gpuStatusReg");
 extern volatile u32 *D_80063EEC_hage2 asm("D_80063EEC");
 extern volatile u32 *D_80063EF0_hage2 asm("D_80063EF0");
 extern volatile u32 *D_80063EF4_hage2 asm("D_80063EF4");
@@ -1112,7 +1112,7 @@ s32 MoveImage2(Rc4_hage2 *r, s32 x, s32 y) {
     checkRECT_hage2(D_800566C4_hage2, r);
     D_80063F1C_hage2 = VSync_hage2(-1) + 0xF0;
     D_80063F20_hage2 = 0;
-    while ((*D_80063EF4_hage2 & 0x01000000) || !(*D_80063EE8_hage2 & 0x04000000)) {
+    while ((*D_80063EF4_hage2 & 0x01000000) || !(*gpuStatusReg_hage2 & 0x04000000)) {
         if (gpuGetAlarm_hage2()) {
             return -1;
         }
@@ -1137,7 +1137,7 @@ extern s32 VSync_hTag2(s32) asm("VSync");
 extern s32 D_80063F1C_hTag2 asm("D_80063F1C");
 extern s32 D_80063F20_hTag2 asm("D_80063F20");
 extern volatile u32 *D_80063EF4_hTag2 asm("D_80063EF4");
-extern volatile u32 *D_80063EE8_hTag2 asm("D_80063EE8");
+extern volatile u32 *gpuStatusReg_hTag2 asm("gpuStatusReg");
 extern s32 gpuGetAlarm_hTag2(void) asm("gpuGetAlarm");
 extern void DMACallback_hTag2(s32, void *) asm("DMACallback");
 extern void _GPU_ResetCallback_hTag2() asm("_GPU_ResetCallback");
@@ -1148,7 +1148,7 @@ s32 DrawOTag2(u32 *p) {
     }
     D_80063F1C_hTag2 = VSync_hTag2(-1) + 0xF0;
     D_80063F20_hTag2 = 0;
-    while ((*D_80063EF4_hTag2 & 0x01000000) || !(*D_80063EE8_hTag2 & 0x04000000)) {
+    while ((*D_80063EF4_hTag2 & 0x01000000) || !(*gpuStatusReg_hTag2 & 0x04000000)) {
         if (gpuGetAlarm_hTag2() != 0) {
             return -1;
         }

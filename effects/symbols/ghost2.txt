@@ -1,0 +1,5 @@
+// variables of this effect only
+gCutSide = 0x801CB1DC;
+gCutCount = 0x801CB1E0;
+gMeshColor = 0x801CB244;
+gCutVerts = 0x801CB2F0;

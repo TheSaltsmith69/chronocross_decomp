@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern volatile u16 *D_8006AE10;
+extern volatile u16 *_spu_RXX;
 void SpuGetVoiceEnvelope(s32 voice, u16 *env) {
-    *env = D_8006AE10[voice * 8 + 6];
+    *env = _spu_RXX[voice * 8 + 6];
 }

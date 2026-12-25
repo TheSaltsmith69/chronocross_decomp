@@ -137,7 +137,7 @@ void gensPrepare(void) {
     particlePointSet(e, &r);
 }
 
-void programFrame(void) { D_801C627C = D_1F800010; }
+void programFrame(void) { D_801C627C = gFrames; }
 
 void programEnd(void) {
 }

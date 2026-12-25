@@ -32,9 +32,9 @@ typedef struct { s32 sector, size; } FatEntry;
 #define SECTOR 0x800
 #define DATA_OFFSET 0x24    /* of a SectorBuffer, after the entries */
 
-extern CdCmdList D_80087830;          /* commands */
+extern CdCmdList gCdCommands;          /* commands */
 extern CdCmdList D_800878A0;          /* those after an error */
-extern CdCmdList *D_80087978;         /* the list that is running */
+extern CdCmdList *gCdList;         /* the list that is running */
 extern void *D_8008781C;              /* callback that is switched off now */
 extern s32 D_8008793C;                /* 1: commands are running */
 extern s32 D_80087908, D_80087948;    /* 1: try again after so many calls of filesLoading */
@@ -51,7 +51,7 @@ extern s32 D_80087878, D_8008787C;    /* the directory, its first file */
 
 /* What is loading. */
 extern s32 D_800878F0;                /* files that are left */
-extern s32 D_800878F4;                /* bytes of this one that are left */
+extern s32 gCdBytesLeft;                /* bytes of this one that are left */
 extern s32 D_80087930;                /* its number */
 extern s32 D_80087904;                /* the next sector, ... */
 extern u8 D_80087920[4];              /* ... as minute, second, sector */
@@ -129,7 +129,7 @@ void discInit(DiscSetup *disc) {
     D_80087884 = 0x10;
     D_8008793C = 0;
     D_800878F0 = 0;
-    D_800878F4 = 0;
+    gCdBytesLeft = 0;
     D_80087828 = 0;
     D_8006B4CC = -1;
     D_80087898 = 0;
@@ -158,11 +158,11 @@ void discStop(void) {
             buf[i] = 0;
         }
         buf[0] = CdlModeSpeed | CdlModeSize1;
-        cdListBegin(&D_80087830, 1);
-        cdListAdd(&D_80087830, CdlPause, 0, 0);
-        cdListAdd(&D_80087830, CdlSetmode, buf, 0);
-        cdListAdd(&D_80087830, CdlPause, 0, 0);
-        cdListSend(&D_80087830);
+        cdListBegin(&gCdCommands, 1);
+        cdListAdd(&gCdCommands, CdlPause, 0, 0);
+        cdListAdd(&gCdCommands, CdlSetmode, buf, 0);
+        cdListAdd(&gCdCommands, CdlPause, 0, 0);
+        cdListSend(&gCdCommands);
         filesWait(0);
         VSync(3);
         CdDataCallback(0);
@@ -170,7 +170,7 @@ void discStop(void) {
         CdReadyCallback(0);
     }
     D_800878F0 = 0;
-    D_800878F4 = 0;
+    gCdBytesLeft = 0;
     D_8008793C = 0;
 }
 
@@ -186,11 +186,11 @@ void discStopSlow(void) {
             buf[i] = 0;
         }
         buf[0] = CdlModeSpeed;
-        cdListBegin(&D_80087830, 1);
-        cdListAdd(&D_80087830, CdlStop, 0, 0);
-        cdListAdd(&D_80087830, CdlSetmode, buf, 0);
-        cdListAdd(&D_80087830, CdlStop, 0, 0);
-        cdListSend(&D_80087830);
+        cdListBegin(&gCdCommands, 1);
+        cdListAdd(&gCdCommands, CdlStop, 0, 0);
+        cdListAdd(&gCdCommands, CdlSetmode, buf, 0);
+        cdListAdd(&gCdCommands, CdlStop, 0, 0);
+        cdListSend(&gCdCommands);
         filesWait(0);
         VSync(3);
         CdDataCallback(0);
@@ -199,7 +199,7 @@ void discStopSlow(void) {
         VSync(3);
     }
     D_800878F0 = 0;
-    D_800878F4 = 0;
+    gCdBytesLeft = 0;
     D_8008793C = 0;
 }
 
@@ -304,39 +304,39 @@ void discSetMode(s32 mode) {
     }
     buf[0] = mode;
     filesWait(0);
-    cdListBegin(&D_80087830, 1);
-    cdListAdd(&D_80087830, CdlSetmode, buf, 0);
-    cdListAdd(&D_80087830, CdlPause, 0, 0);
-    cdListSend(&D_80087830);
+    cdListBegin(&gCdCommands, 1);
+    cdListAdd(&gCdCommands, CdlSetmode, buf, 0);
+    cdListAdd(&gCdCommands, CdlPause, 0, 0);
+    cdListSend(&gCdCommands);
 }
 
 /* Move there when everything is loaded; 0: only pause. */
 void discSeek(s32 sector) {
     u8 pos[4];
     filesWait(0);
-    cdListBegin(&D_80087830, 1);
+    cdListBegin(&gCdCommands, 1);
     if (sector != 0) {
         CdIntToPos(sector, pos);
-        cdListAdd(&D_80087830, CdlSetloc, pos, 0);
-        cdListAdd(&D_80087830, CdlSeekL, 0, CMD_RESTART);
+        cdListAdd(&gCdCommands, CdlSetloc, pos, 0);
+        cdListAdd(&gCdCommands, CdlSeekL, 0, CMD_RESTART);
     } else {
-        cdListAdd(&D_80087830, CdlPause, 0, 0);
+        cdListAdd(&gCdCommands, CdlPause, 0, 0);
     }
-    cdListSend(&D_80087830);
+    cdListSend(&gCdCommands);
 }
 
 /* The same without waiting. */
 void discSeekNoWait(s32 sector) {
     u8 pos[4];
-    cdListBegin(&D_80087830, 1);
+    cdListBegin(&gCdCommands, 1);
     if (sector != 0) {
         CdIntToPos(sector, pos);
-        cdListAdd(&D_80087830, CdlSetloc, pos, 0);
-        cdListAdd(&D_80087830, CdlSeekL, 0, CMD_RESTART);
+        cdListAdd(&gCdCommands, CdlSetloc, pos, 0);
+        cdListAdd(&gCdCommands, CdlSeekL, 0, CMD_RESTART);
     } else {
-        cdListAdd(&D_80087830, CdlPause, 0, 0);
+        cdListAdd(&gCdCommands, CdlPause, 0, 0);
     }
-    cdListSend(&D_80087830);
+    cdListSend(&gCdCommands);
 }
 
 /* 1: files come from the disc. */
@@ -415,7 +415,7 @@ s32 cdListAdd(CdCmdList *list, u8 cmd, u8 *param, u8 flags) {
 /* ... and send them. */
 s32 cdListSend(CdCmdList *list) {
     CdSyncCallback(cdCommandDone);
-    D_80087978 = list;
+    gCdList = list;
     return cdListNext(list);
 }
 
@@ -440,33 +440,33 @@ s32 cdListNext(CdCmdList *list) {
  * motor. Then it goes on with the list. filesLoading starts it. */
 void cdListRetry(s32 what) {
     D_80087908 = 1;
-    if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_RESTART) {
-        D_80087978->next = 0;
-    } else if (D_80087978->next != 0) {
-        D_80087978->next--;
+    if (gCdList->cmds[gCdList->next - 1].flags & CMD_RESTART) {
+        gCdList->next = 0;
+    } else if (gCdList->next != 0) {
+        gCdList->next--;
     }
     if (what != 0) {
-        D_800878A0.parent = D_80087978;
-        D_80087978 = &D_800878A0;
-        cdListBegin(D_80087978, 0);
+        D_800878A0.parent = gCdList;
+        gCdList = &D_800878A0;
+        cdListBegin(gCdList, 0);
         switch (what) {
         case 1:
-            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
-            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(gCdList, CdlNop, 0, CMD_LID);
+            cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
             break;
         case 2:
             D_8008781C = (void *)CdReadyCallback(0);
-            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
-            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
-            cdListAdd(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+            cdListAdd(gCdList, CdlNop, 0, CMD_LID);
+            cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(gCdList, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
             break;
         case 3:
             D_8008781C = (void *)CdReadyCallback(0);
-            cdListAdd(D_80087978, CdlNop, 0, CMD_LID);
-            cdListAdd(D_80087978, CdlGetTN, 0, CMD_RESTART);
-            cdListAdd(D_80087978, CdlPause, 0, CMD_RESTART);
-            cdListAdd(D_80087978, CdlStop, 0, CMD_RESTART);
-            cdListAdd(D_80087978, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+            cdListAdd(gCdList, CdlNop, 0, CMD_LID);
+            cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
+            cdListAdd(gCdList, CdlPause, 0, CMD_RESTART);
+            cdListAdd(gCdList, CdlStop, 0, CMD_RESTART);
+            cdListAdd(gCdList, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
             break;
         }
     }
@@ -475,7 +475,7 @@ void cdListRetry(s32 what) {
 /* Try again after an error. */
 void cdListGoOn(s32 arg0) {
     D_80087908 = 0;
-    cdListNext(D_80087978);
+    cdListNext(gCdList);
 }
 
 /* A command is done (callback). */
@@ -485,27 +485,27 @@ void cdCommandDone(u8 status, u8 *result) {
     if (status != CdlComplete) {
         err = 1;
     }
-    if ((*result & CdlStatShellOpen) && (D_80087978->cmds[D_80087978->next - 1].flags & CMD_LID)) {
+    if ((*result & CdlStatShellOpen) && (gCdList->cmds[gCdList->next - 1].flags & CMD_LID)) {
         err = 1;
     }
     if (err) {
         D_8006B4B8++;
-        if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_READY_OFF) {
+        if (gCdList->cmds[gCdList->next - 1].flags & CMD_READY_OFF) {
             D_8008781C = (void *)CdReadyCallback(0);
         }
-        cdListRetry(D_80087978->onError);
+        cdListRetry(gCdList->onError);
     } else {
         D_8006B4BC++;
-        if (D_80087978->cmds[D_80087978->next - 1].flags & CMD_READY_ON) {
+        if (gCdList->cmds[gCdList->next - 1].flags & CMD_READY_ON) {
             CdReadyCallback(D_8008781C);
         }
-        if (cdListNext(D_80087978) != 0) {
-            if (D_80087978->onError != 0) {
+        if (cdListNext(gCdList) != 0) {
+            if (gCdList->onError != 0) {
                 CdSyncCallback(0);
                 D_8008793C = 0;
             } else {
-                D_80087978 = D_80087978->parent;
-                cdListNext(D_80087978);
+                gCdList = gCdList->parent;
+                cdListNext(gCdList);
             }
         }
     }
@@ -534,7 +534,7 @@ void filesCancel(void) {
     s32 ret;
     D_80087928 = 1;
     if (D_80087958 != 0) {
-        D_800878F4 = 0;
+        gCdBytesLeft = 0;
         D_800878F0 = 0;
         if (D_8006B4CC != -1) {
             for (i = 0; i < 4; i++) {
@@ -583,7 +583,7 @@ void pcFileLoad(s32 file) {
         }
         if (D_8008792C != 0) {
             for (i = 0; i < 4; i++) {
-                ret = PCread(fd, D_8008792C, D_800878F4);
+                ret = PCread(fd, D_8008792C, gCdBytesLeft);
                 if (ret != 0) {
                     break;
                 }
@@ -599,7 +599,7 @@ void pcFileLoad(s32 file) {
             pcErrorBar(i, 0, 0, 0xFF);
             i++;
         }
-        D_800878F4 = 0;
+        gCdBytesLeft = 0;
         D_800878F0--;
     }
 }
@@ -620,11 +620,11 @@ void fileLoadPrepare(s32 sector, s32 size, void *dst, FileLoad *list) {
         D_80087930 = D_800878FC[D_800878EC].file;
         D_8008792C = D_800878FC[D_800878EC].dst;
         D_80087904 = fileSector(D_80087930);
-        D_800878F4 = fileSize(D_80087930);
+        gCdBytesLeft = fileSize(D_80087930);
     } else {
         D_8008792C = dst;
         D_80087904 = sector;
-        D_800878F4 = size;
+        gCdBytesLeft = size;
     }
     CdIntToPos(D_80087904, D_80087920);
     D_80087944 = 0;
@@ -672,10 +672,10 @@ s32 fileLoadStart(s32 file, void *dst, s32 how) {
         }
         CdDataCallback(cdSectorArrived);
         CdReadyCallback(cdSectorToBuffer);
-        cdListBegin(&D_80087830, 2);
-        cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
-        cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
-        cdListSend(&D_80087830);
+        cdListBegin(&gCdCommands, 2);
+        cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+        cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
+        cdListSend(&gCdCommands);
         return 0;
     }
     if (how & 0x200) {
@@ -701,10 +701,10 @@ s32 fileLoadStart(s32 file, void *dst, s32 how) {
     }
     CdDataCallback(0);
     CdReadyCallback(cdSectorToFile);
-    cdListBegin(&D_80087830, 2);
-    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
-    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    cdListSend(&D_80087830);
+    cdListBegin(&gCdCommands, 2);
+    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&gCdCommands);
     return 0;
 }
 
@@ -766,17 +766,17 @@ s32 fileListLoad(FileLoad *list, s32 how) {
         for (i = 0; i < n; i++) {
             pos = D_800878FC[i].file;
             D_8008792C = D_800878FC[i].dst;
-            D_800878F4 = fileSize(pos);
+            gCdBytesLeft = fileSize(pos);
             pcFileLoad(pos);
         }
         return 0;
     }
     CdDataCallback(cdListSectorArrived);
     CdReadyCallback(cdSectorToList);
-    cdListBegin(&D_80087830, 2);
-    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
-    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    cdListSend(&D_80087830);
+    cdListBegin(&gCdCommands, 2);
+    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&gCdCommands);
     return 0;
 }
 
@@ -787,13 +787,13 @@ void cdSectorToFile(u8 status, u8 *result) {
         if (D_80087928 != 0) {
             goto done;
         }
-        if (D_800878F4 >= SECTOR) {
+        if (gCdBytesLeft >= SECTOR) {
             CdGetSector(D_80087810, 3);
             CdGetSector(D_8008792C, SECTOR / 4);
-        } else if (D_800878F4 > 0) {
+        } else if (gCdBytesLeft > 0) {
             CdGetSector(D_80087810, 3);
-            CdGetSector(D_8008792C, (D_800878F4 + 3) / 4);
-            CdGetSector(D_80087010, SECTOR / 4 - (D_800878F4 + 3) / 4);
+            CdGetSector(D_8008792C, (gCdBytesLeft + 3) / 4);
+            CdGetSector(D_80087010, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
         }
         if (CdPosToInt((u8 *)D_80087810) != D_80087904) {
             D_8006B4C8++;
@@ -801,12 +801,12 @@ void cdSectorToFile(u8 status, u8 *result) {
         }
         D_8006B4C4++;
         D_8008792C += SECTOR;
-        D_800878F4 -= SECTOR;
+        gCdBytesLeft -= SECTOR;
         D_80087904++;
-        if (D_800878F4 <= 0) {
+        if (gCdBytesLeft <= 0) {
         done:
             CdReadyCallback(0);
-            D_800878F4 = 0;
+            gCdBytesLeft = 0;
             discSeekNoWait(0);
             D_800878F0 = 0;
             return;
@@ -814,12 +814,12 @@ void cdSectorToFile(u8 status, u8 *result) {
     } else {
     retry:
         D_80087944++;
-        D_80087978->next = 1;
+        gCdList->next = 1;
         CdIntToPos(D_80087904, D_80087920);
-        D_80087978->cmds[0].param = *(s32 *)D_80087920;
+        gCdList->cmds[0].param = *(s32 *)D_80087920;
         CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            cdListRetry(D_80087978->onError);
+            cdListRetry(gCdList->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
@@ -838,12 +838,12 @@ void cdSectorToBuffer(u8 status, u8 *result) {
         if (D_80087928 != 0) {
             CdReadyCallback(0);
             CdDataCallback(0);
-            D_800878F4 = 0;
+            gCdBytesLeft = 0;
             discSeekNoWait(0);
             D_800878F0 = 0;
             return;
         }
-        if (D_800878F4 > 0) {
+        if (gCdBytesLeft > 0) {
             for (i = 0; i < (u32)D_80087940; i++) {
                 ent = D_80087880[D_800878EC];
                 idx = D_800878EC;
@@ -862,7 +862,7 @@ void cdSectorToBuffer(u8 status, u8 *result) {
                     CdGetSector(D_80087010, SECTOR / 4);
                     goto retry;
                 }
-                D_800878F4 -= SECTOR;
+                gCdBytesLeft -= SECTOR;
                 ent[SECTOR_NUMBER] = D_80087938;
                 ent[SECTOR_STATE] = 1;
                 D_80087938++;
@@ -873,21 +873,21 @@ void cdSectorToBuffer(u8 status, u8 *result) {
                 goto retry;
             }
         }
-        if (D_800878F4 <= 0) {
+        if (gCdBytesLeft <= 0) {
             CdReadyCallback(0);
-            D_800878F4 = 0;
+            gCdBytesLeft = 0;
             discSeekNoWait(0);
             return;
         }
     } else {
         D_80087944++;
     retry:
-        D_80087978->next = 1;
+        gCdList->next = 1;
         CdIntToPos(D_80087904, D_80087920);
-        D_80087978->cmds[0].param = *(s32 *)D_80087920;
+        gCdList->cmds[0].param = *(s32 *)D_80087920;
         CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            cdListRetry(D_80087978->onError);
+            cdListRetry(gCdList->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
@@ -905,20 +905,20 @@ void cdSectorToList(u8 status, u8 *result) {
         if (D_80087928 != 0) {
             CdReadyCallback(0);
             CdDataCallback(0);
-            D_800878F4 = 0;
+            gCdBytesLeft = 0;
             discSeekNoWait(0);
             D_8008791C = 0;
             D_800878F0 = 0;
             return;
         }
         if (D_80087910 == 0) {
-            if (D_800878F4 >= SECTOR) {
+            if (gCdBytesLeft >= SECTOR) {
                 CdGetSector(D_80087810, 3);
                 CdGetSector(D_8008792C, SECTOR / 4);
-            } else if (D_800878F4 > 0) {
+            } else if (gCdBytesLeft > 0) {
                 CdGetSector(D_80087810, 3);
-                CdGetSector(D_8008792C, (D_800878F4 + 3) / 4);
-                CdGetSector(D_80087010, SECTOR / 4 - (D_800878F4 + 3) / 4);
+                CdGetSector(D_8008792C, (gCdBytesLeft + 3) / 4);
+                CdGetSector(D_80087010, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
             }
             if (CdPosToInt((u8 *)D_80087810) != D_80087904) {
                 D_8006B4C8++;
@@ -927,18 +927,18 @@ void cdSectorToList(u8 status, u8 *result) {
         }
         D_8006B4C4++;
         D_8008792C += SECTOR;
-        D_800878F4 -= SECTOR;
+        gCdBytesLeft -= SECTOR;
         D_80087904++;
-        if (D_800878F4 <= 0) {
+        if (gCdBytesLeft <= 0) {
             D_800878EC++;
             pos = D_800878FC[D_800878EC].file;
             D_8008792C = D_800878FC[D_800878EC].dst;
             if (pos >= 0 && D_8008792C != 0) {
                 start = discFileSector(D_800878F8 + pos);
-                D_800878F4 = discFileSize(D_800878F8 + pos);
+                gCdBytesLeft = discFileSize(D_800878F8 + pos);
                 if (start > D_80087904 && D_80087904 + D_80087884 >= start) {
                     D_80087910 = 1;
-                    D_800878F4 = (D_80087904 - start) * SECTOR;
+                    gCdBytesLeft = (D_80087904 - start) * SECTOR;
                     D_800878EC--;
                 } else if (start == D_80087904) {
                     D_80087910 = 0;
@@ -949,15 +949,15 @@ void cdSectorToList(u8 status, u8 *result) {
                     CdIntToPos(D_80087904, D_80087920);
                     D_8008781C = (void *)CdReadyCallback(0);
                     CdSyncCallback(cdCommandDone);
-                    cdListBegin(&D_80087830, 2);
-                    cdListAdd(&D_80087830, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
-                    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
-                    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
-                    cdListSend(&D_80087830);
+                    cdListBegin(&gCdCommands, 2);
+                    cdListAdd(&gCdCommands, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
+                    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+                    cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
+                    cdListSend(&gCdCommands);
                     D_8008791C--;
                 }
             } else {
-                D_800878F4 = 0;
+                gCdBytesLeft = 0;
                 CdReadyCallback(0);
                 discSeekNoWait(0);
                 D_8008791C = 0;
@@ -967,12 +967,12 @@ void cdSectorToList(u8 status, u8 *result) {
     } else {
     retry:
         D_80087944++;
-        D_80087978->next = 1;
+        gCdList->next = 1;
         CdIntToPos(D_80087904, D_80087920);
-        D_80087978->cmds[0].param = *(s32 *)D_80087920;
+        gCdList->cmds[0].param = *(s32 *)D_80087920;
         CdSyncCallback(cdCommandDone);
         if (D_80087944 < 4) {
-            cdListRetry(D_80087978->onError);
+            cdListRetry(gCdList->onError);
         } else {
             D_80087948 = 0x1E;
             D_80087944 = 0;
@@ -998,7 +998,7 @@ void cdSectorArrived(u8 status, s32 result) {
     }
     D_80087900++;
     p[SECTOR_STATE] = 3;
-    if (D_800878F4 <= 0 && D_800878F0 < 2) {
+    if (gCdBytesLeft <= 0 && D_800878F0 < 2) {
         CdDataCallback(0);
         D_800878F0 = 0;
     }
@@ -1091,9 +1091,9 @@ u8 *sectorNext(void) {
                 }
                 pcErrorBar(i, 0, 0xFF, 0);
             }
-            D_800878F4 -= SECTOR;
-            if (D_800878F4 <= 0) {
-                D_800878F4 = 0;
+            gCdBytesLeft -= SECTOR;
+            if (gCdBytesLeft <= 0) {
+                gCdBytesLeft = 0;
                 for (i = 0; i < 4; i++) {
                     ret = PCclose(D_8006B4CC);
                     if (ret == 0) {
@@ -1254,7 +1254,7 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
                 if (D_800878E8 & 8) {
                     PClseek(D_8006B4CC, 0x118, 1);
                 }
-                D_800878F4 -= SECTOR;
+                gCdBytesLeft -= SECTOR;
                 D_800878EC = i;
                 D_80087924++;
             }
@@ -1277,7 +1277,7 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
             if (D_800878E8 & 8) {
                 PClseek(D_8006B4CC, 0x118, 1);
             }
-            D_800878F4 -= SECTOR;
+            gCdBytesLeft -= SECTOR;
             D_80087924++;
             if (D_80087924 >= D_80087936) {
                 D_80087924 = 0;
@@ -1472,15 +1472,15 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
             return -6;
         }
         D_800878F0 = 0;
-        D_800878F4 = 0;
+        gCdBytesLeft = 0;
         return 0;
     }
     CdDataCallback(imagesSectorArrived);
     CdReadyCallback(cdSectorToBuffer);
-    cdListBegin(&D_80087830, 2);
-    cdListAdd(&D_80087830, CdlSetloc, D_80087920, 0);
-    cdListAdd(&D_80087830, CdlReadN, 0, CMD_RESTART);
-    cdListSend(&D_80087830);
+    cdListBegin(&gCdCommands, 2);
+    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
+    cdListSend(&gCdCommands);
     return 0;
 }
 
@@ -1585,7 +1585,7 @@ void imagesSectorFromPc(u8 status, u8 *result) {
     u16 *ent;
     s32 idx;
     s32 ret;
-    if (D_800878F4 > 0) {
+    if (gCdBytesLeft > 0) {
         for (i = 0; i < (u32)D_80087940; i++) {
             ent = D_80087880[D_800878EC];
             idx = D_800878EC;
@@ -1598,7 +1598,7 @@ void imagesSectorFromPc(u8 status, u8 *result) {
             }
         }
         if (ent[SECTOR_STATE] == 0) {
-            D_800878F4 -= SECTOR;
+            gCdBytesLeft -= SECTOR;
             ent[SECTOR_NUMBER] = D_80087938;
             ent[SECTOR_STATE] = 1;
             D_80087938++;
@@ -1613,8 +1613,8 @@ void imagesSectorFromPc(u8 status, u8 *result) {
             D_80087904++;
         }
     }
-    if (D_800878F4 <= 0) {
-        D_800878F4 = 0;
+    if (gCdBytesLeft <= 0) {
+        gCdBytesLeft = 0;
         return;
     }
 }

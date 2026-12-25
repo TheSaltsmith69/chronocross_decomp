@@ -61,7 +61,7 @@ extern u8 D_8006AF2C;                 /* the semaphore has just become free */
 extern s32 D_8006AF34;                /* the semaphore: for how many things the battle waits */
 extern u8 D_8006AF38;                 /* an action is just starting */
 extern void (*D_8006AF3C)(void);      /* called at the end of an action; actionFinish */
-extern s32 D_8006AF40;                /* which of D_8007E9E8 gets the second port */
+extern s32 D_8006AF40;                /* which of gControllers gets the second port */
 extern u8 D_8006AF44[];               /* which motor gets which byte */
 extern void *D_8006AF58;              /* sounds of the effect */
 extern u8 D_8006AF5C;
@@ -275,7 +275,7 @@ void actionCheckEnd(void) {
 void controllersInit(void) {
     s32 i;
 
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         func_803153EC(&D_8007EAA8[0], &D_8007EAA8[1]);
     } else {
         PadInitDirect((u8 *)&D_8007EAA8[0], (u8 *)&D_8007EAA8[1]);
@@ -283,14 +283,14 @@ void controllersInit(void) {
     D_8006B3E8 = 0;
     D_8007EAA8[0].status = 0xFF;
     D_8007EAA8[1].status = 0xFF;
-    D_8007E9E8[0].motors = 0;
-    D_8007E9E8[1].motors = 0;
-    PadSetAct(0, D_8007E9E8[0].motorNow, 2);
+    gControllers[0].motors = 0;
+    gControllers[1].motors = 0;
+    PadSetAct(0, gControllers[0].motorNow, 2);
     PadStartCom();
     PadSetActAlign(0, D_8006AF44);
     D_8007EE08[0] = 0;
     D_8007EE08[1] = 0;
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         for (i = 0; i < 16; i++) {
             D_803D2A68[i].w0 = -1;
             D_803D2A68[i].w4 = 0;
@@ -311,7 +311,7 @@ void controllersRead(void) {
     D_8007EAF4++;
     if (D_8006B3F7 == 0) {
         if (D_803486F8 == 0) {
-            if (D_8007E9E8[D_8006AF40].pressed & 1) {
+            if (gControllers[D_8006AF40].pressed & 1) {
                 D_80350714 = D_80350714 == 0;
             }
         }
@@ -331,13 +331,13 @@ void controllersRead(void) {
                 if (i == 1) {
                     k = D_8006AF40;
                 }
-                controllerRead(tap, &D_8007E9E8[k], i);
+                controllerRead(tap, &gControllers[k], i);
             }
             break;
         }
-        controllerRead((PadData *)&D_8007EAA8[i], &D_8007E9E8[k], i << 4);
+        controllerRead((PadData *)&D_8007EAA8[i], &gControllers[k], i << 4);
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         D_803D2A5C = (D_803D2A5C + 1) & 0xF;
         D_803D2A68[D_803D2A5C].wC = 0;
     }
@@ -446,7 +446,7 @@ void controllerRumble(Controller *c, s32 small, s32 big) {
     s32 a = c->motorNext[0];
     s32 b = c->motorNext[1];
 
-    if (D_8006B43D != 0 && D_1F800010 != 0) {
+    if (D_8006B43D != 0 && gFrames != 0) {
         a += small;
         if (a != 0) {
             a = 1;
@@ -673,7 +673,7 @@ void effectClearCommandFunc(void) {
 /* Task: the color of a flash over the whole screen. */
 void flashTask(FlashFade *t) {
     CVECTOR c;
-    s16 dt = D_1F800010;
+    s16 dt = gFrames;
 
     if (dt != 0) {
         if (t->duration != 0) {
@@ -698,13 +698,13 @@ void flashTask(FlashFade *t) {
 void lightTask(LightFade *t) {
     CVECTOR c;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         if (t->duration != 0) {
             c.r = FADE(t, t->from.r, t->to.r);
             c.g = FADE(t, t->from.g, t->to.g);
             c.b = FADE(t, t->from.b, t->to.b);
         }
-        t->time += D_1F800010;
+        t->time += gFrames;
         if (t->duration < t->time) {
             c = t->to;
             taskFree(t);
@@ -718,7 +718,7 @@ void fogTask(FogFade *f) {
     CVECTOR c;
     s32 near, far;
     s32 u, t, w, w2, p, q;
-    s16 d = D_1F800010;
+    s16 d = gFrames;
 
     if (d != 0) {
         if (f->duration != 0) {
@@ -757,7 +757,7 @@ void blurTask(BlurFade *t) {
     CVECTOR c;
     SVECTOR move, rot;
     DVECTOR middle;
-    s16 dt = D_1F800010;
+    s16 dt = gFrames;
 
     if (dt != 0) {
         if (t->duration != 0) {
@@ -858,11 +858,11 @@ void bgRoofOn(void) {
 void groundDepthTask(NumberFade *t) {
     s16 v;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         if (t->duration != 0) {
             v = FADE(t, t->from, t->to);
         }
-        t->time += D_1F800010;
+        t->time += gFrames;
         if (t->duration < t->time) {
             v = t->to;
             taskFree(t);
@@ -894,14 +894,14 @@ void charColorTask(ColorFade *t) {
     CVECTOR c;
     Actor *a;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         a = t->target->actor;
         if (t->duration != 0) {
             c.r = FADE(t, t->from.r, t->to.r);
             c.g = FADE(t, t->from.g, t->to.g);
             c.b = FADE(t, t->from.b, t->to.b);
         }
-        t->time += D_1F800010;
+        t->time += gFrames;
         if (t->duration < t->time) {
             c = t->to;
             taskFree(t);

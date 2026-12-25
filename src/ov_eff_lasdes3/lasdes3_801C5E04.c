@@ -139,7 +139,7 @@ typedef struct {
 } G3;
 
 extern u8 D_8006B3EE;
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern s32 D_800A125C;
 extern s32 D_801C8DF0;
 extern s32 D_801C8DF4;
@@ -249,16 +249,16 @@ void screenNegativeTask(s16 *a0) {
     u32 *ot;
     s32 i;
 
-    ot = D_8007EE0C;
+    ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= D_1F800010;
+    a0[0] -= gFrames;
     if (a0[0] < 0) {
         taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)D_1F800014;
-        D_1F800014 += sizeof(FT4);
+        p = (FT4 *)gPacket;
+        gPacket += sizeof(FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -282,8 +282,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)D_1F800014;
-        D_1F800014 += sizeof(F4);
+        f = (F4 *)gPacket;
+        gPacket += sizeof(F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -298,8 +298,8 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
@@ -308,13 +308,13 @@ void screenNegativeTask(s16 *a0) {
         rc = env.disp;
         rc.w = 64;
         rc.x += i * 64;
-        m = (DR_MOVE *)D_1F800014;
-        D_1F800014 += 0x18;
+        m = (DR_MOVE *)gPacket;
+        gPacket += 0x18;
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
@@ -327,7 +327,7 @@ void screenNegativeTask(s16 *a0) {
 void dissolveTask(S632C *a0) {
     Actor *q = a0->wC->actor;
     s32 s;
-    a0->h0 += D_1F800010;
+    a0->h0 += gFrames;
     if (a0->h2 < a0->h0) {
         taskFree(a0);
     } else {
@@ -383,7 +383,7 @@ void paletteFadeTask(S632C *obj) {
     u16 *dst;
     s32 i;
 
-    t = obj->h0 += D_1F800010;
+    t = obj->h0 += gFrames;
     if (obj->h2 < t) {
         level = 0;
         taskFree(obj);
@@ -441,10 +441,10 @@ void particleDrawTwice(Obj *obj) {
     if (def->quad) {
         Ft4 *p, *q;
 
-        p = (Ft4 *)D_1F800014;
-        D_1F800014 += sizeof(Ft4);
-        if (D_1F80000C < D_1F800014) {
-            D_1F800014 = (u8 *)p;
+        p = (Ft4 *)gPacket;
+        gPacket += sizeof(Ft4);
+        if (gPacketEnd < gPacket) {
+            gPacket = (u8 *)p;
             return;
         }
         p->col = obj->col;
@@ -469,7 +469,7 @@ void particleDrawTwice(Obj *obj) {
         gte_stsxy_t(&p->x3);
         gte_stflg_t(&flag);
         if (flag < 0) {
-            D_1F800014 -= sizeof(Ft4);
+            gPacket -= sizeof(Ft4);
             return;
         }
         p->tpage = (p->tpage & 0xFF9F) | 0x20;
@@ -479,25 +479,25 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&D_8007EE0C[otz])->addr;
-        ((Tag *)&D_8007EE0C[otz])->addr = (u32)p;
-        q = (Ft4 *)D_1F800014;
-        D_1F800014 += sizeof(Ft4);
-        if (D_1F80000C < D_1F800014) {
-            D_1F800014 = (u8 *)q;
+        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
+        ((Tag *)&gOt[otz])->addr = (u32)p;
+        q = (Ft4 *)gPacket;
+        gPacket += sizeof(Ft4);
+        if (gPacketEnd < gPacket) {
+            gPacket = (u8 *)q;
             return;
         }
         *q = *p;
         q->tpage = (q->tpage & 0xFF9F) | 0x40;
         q->clut = def->clut2;
-        AddPrim(&D_8007EE0C[otz], q);
+        AddPrim(&gOt[otz], q);
     } else {
         Ft3 *p, *q;
 
-        p = (Ft3 *)D_1F800014;
-        D_1F800014 += sizeof(Ft3);
-        if (D_1F80000C < D_1F800014) {
-            D_1F800014 = (u8 *)p;
+        p = (Ft3 *)gPacket;
+        gPacket += sizeof(Ft3);
+        if (gPacketEnd < gPacket) {
+            gPacket = (u8 *)p;
             return;
         }
         p->col = obj->col;
@@ -518,7 +518,7 @@ void particleDrawTwice(Obj *obj) {
         gte_stsxy3_t(&p->x0, &p->x1, &p->x2);
         gte_stflg_t(&flag);
         if (flag < 0) {
-            D_1F800014 -= sizeof(Ft3);
+            gPacket -= sizeof(Ft3);
             return;
         }
         gte_stszotz_t(&otz);
@@ -527,18 +527,18 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&D_8007EE0C[otz])->addr;
-        ((Tag *)&D_8007EE0C[otz])->addr = (u32)p;
-        q = (Ft3 *)D_1F800014;
-        D_1F800014 += sizeof(Ft3);
-        if (D_1F80000C < D_1F800014) {
-            D_1F800014 = (u8 *)q;
+        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
+        ((Tag *)&gOt[otz])->addr = (u32)p;
+        q = (Ft3 *)gPacket;
+        gPacket += sizeof(Ft3);
+        if (gPacketEnd < gPacket) {
+            gPacket = (u8 *)q;
             return;
         }
         *q = *p;
         q->tpage = (q->tpage & 0xFF9F) | 0x40;
         q->clut = def->clut2;
-        AddPrim(&D_8007EE0C[otz], q);
+        AddPrim(&gOt[otz], q);
     }
 }
 
@@ -577,7 +577,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
 
     pts = memAlloc(D_800A125C * 16, 1, 1);
     o->flags |= 1;
-    actorTransformVerts(o, &D_800A123C);
+    actorTransformVerts(o, &gVertBuffer);
     d.vx = o->pos.vx >> 12;
     d.vy = o->pos.vy >> 12;
     d.vz = o->pos.vz >> 12;
@@ -590,8 +590,8 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     c.vy += yofs;
     c.vx += dx;
     c.vz += dz;
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     cnt = 0;
     num = *o->model->meshes;
     i = 0;
@@ -611,29 +611,29 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                     p++;
                     q3 = (T3 *)*p++;
                     while (n-- > 0) {
-                        pk = (void *)D_1F800014;
-                        D_1F800014 += 0x28;
-                        if (D_1F80000C < D_1F800014) {
-                            D_1F800014 = (void *)pk;
+                        pk = (void *)gPacket;
+                        gPacket += 0x28;
+                        if (gPacketEnd < gPacket) {
+                            gPacket = (void *)pk;
                             pk = (void *)&D_801C8EBC;
                         }
                         SetPolyGT3(pk);
                         if (q3->i0 >= 0) {
-                            v0 = &D_800A123C[(q3->i0 >> 1) / 8];
+                            v0 = &gVertBuffer[(q3->i0 >> 1) / 8];
                         } else {
                             v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q3->i1 >= 0) {
-                            v1 = &D_800A123C[(q3->i1 >> 1) / 8];
+                            v1 = &gVertBuffer[(q3->i1 >> 1) / 8];
                         } else {
                             v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q3->i2 >= 0) {
-                            v2 = &D_800A123C[q3->i2 / 8];
+                            v2 = &gVertBuffer[q3->i2 / 8];
                         } else {
                             v2 = &buf[(r + q3->i2 / 8) & 0x1F];
                         }
@@ -656,7 +656,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         if (opz > 0 && flg >= 0) {
                             gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             d.vx = v0->vx - c.vx;
                             d.vy = v0->vy - c.vy;
                             d.vz = v0->vz - c.vz;
@@ -729,24 +729,24 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                                         SetSemiTrans(pk, 1);
                                     }
                                     if (pk != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk);
+                                        AddPrim(&gOt[otz], pk);
                                     }
                                 } else {
                                     SetSemiTrans(pk, 1);
-                                    pk2 = (void *)D_1F800014;
-                                    D_1F800014 += 0x34;
-                                    if (D_1F80000C < D_1F800014) {
-                                        D_1F800014 = (void *)pk2;
+                                    pk2 = (void *)gPacket;
+                                    gPacket += 0x34;
+                                    if (gPacketEnd < gPacket) {
+                                        gPacket = (void *)pk2;
                                         pk2 = (void *)&D_801C8EBC;
                                     }
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
                                     if (pk != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk);
+                                        AddPrim(&gOt[otz], pk);
                                     }
                                     if (pk2 != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk2);
+                                        AddPrim(&gOt[otz], pk2);
                                     }
                                     if (pk->r0 < 0x40) {
                                         do { /* FAKE: the loop depth decides two registers */
@@ -783,31 +783,31 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                     p++;
                     q4 = (T4 *)*p++;
                     while (n-- > 0) {
-                        pf = (void *)D_1F800014;
-                        D_1F800014 += 0x14;
-                        if (D_1F80000C < D_1F800014) {
-                            D_1F800014 = (void *)pf;
+                        pf = (void *)gPacket;
+                        gPacket += 0x14;
+                        if (gPacketEnd < gPacket) {
+                            gPacket = (void *)pf;
                             pf = (void *)&D_801C8EBC;
                         }
                         SetPolyF3(pf);
                         SetSemiTrans(pf, 0);
                         SetShadeTex(pf, 1);
                         if (q4->i0 >= 0) {
-                            v0 = &D_800A123C[q4->i0 / 8];
+                            v0 = &gVertBuffer[q4->i0 / 8];
                         } else {
                             v0 = &buf[(r + (q4->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i1 >= 0) {
-                            v1 = &D_800A123C[q4->i1 / 8];
+                            v1 = &gVertBuffer[q4->i1 / 8];
                         } else {
                             v1 = &buf[(r + (q4->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i2 >= 0) {
-                            v2 = &D_800A123C[q4->i2 / 8];
+                            v2 = &gVertBuffer[q4->i2 / 8];
                         } else {
                             v2 = &buf[(r + q4->i2 / 8) & 0x1F];
                         }
@@ -830,9 +830,9 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         if (opz > 0 && flg >= 0) {
                             gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             if (pf != (void *)&D_801C8EBC) {
-                                AddPrim(&D_8007EE0C[otz], pf);
+                                AddPrim(&gOt[otz], pf);
                             }
                         }
                         q4++;
@@ -843,37 +843,37 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                     q4 = (T4 *)*p++;
                     while (n-- > 0) {
                         if (q4->i0 >= 0) {
-                            v0 = &D_800A123C[q4->i0 / 8];
+                            v0 = &gVertBuffer[q4->i0 / 8];
                         } else {
                             v0 = &buf[(r + q4->i0 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i1 >= 0) {
-                            v1 = &D_800A123C[q4->i1 / 8];
+                            v1 = &gVertBuffer[q4->i1 / 8];
                         } else {
                             v1 = &buf[(r + q4->i1 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i2 >= 0) {
-                            v2 = &D_800A123C[q4->i2 / 8];
+                            v2 = &gVertBuffer[q4->i2 / 8];
                         } else {
                             v2 = &buf[(r + q4->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i3 >= 0) {
-                            v3 = &D_800A123C[q4->i3 / 8];
+                            v3 = &gVertBuffer[q4->i3 / 8];
                         } else {
                             v3 = &buf[(r + q4->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pf = (void *)D_1F800014;
-                        D_1F800014 += 0x18;
-                        if (D_1F80000C < D_1F800014) {
-                            D_1F800014 = (void *)pf;
+                        pf = (void *)gPacket;
+                        gPacket += 0x18;
+                        if (gPacketEnd < gPacket) {
+                            gPacket = (void *)pf;
                             pf = (void *)&D_801C8EBC;
                         }
                         SetPolyF4(pf);
@@ -905,9 +905,9 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         if ((opz > 0 || opz2 <= 0) && flg >= 0) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             if (pf != (void *)&D_801C8EBC) {
-                                AddPrim(&D_8007EE0C[otz], pf);
+                                AddPrim(&gOt[otz], pf);
                             }
                         }
                         q4++;
@@ -918,37 +918,37 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                     q5 = (T5 *)*p++;
                     while (n-- > 0) {
                         if (q5->i0 >= 0) {
-                            v0 = &D_800A123C[(q5->i0 >> 1) / 8];
+                            v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
                         } else {
                             v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i1 >= 0) {
-                            v1 = &D_800A123C[(q5->i1 >> 1) / 8];
+                            v1 = &gVertBuffer[(q5->i1 >> 1) / 8];
                         } else {
                             v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i2 >= 0) {
-                            v2 = &D_800A123C[q5->i2 / 8];
+                            v2 = &gVertBuffer[q5->i2 / 8];
                         } else {
                             v2 = &buf[(r + q5->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i3 >= 0) {
-                            v3 = &D_800A123C[q5->i3 / 8];
+                            v3 = &gVertBuffer[q5->i3 / 8];
                         } else {
                             v3 = &buf[(r + q5->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pk = (void *)D_1F800014;
-                        D_1F800014 += 0x34;
-                        if (D_1F80000C < D_1F800014) {
-                            D_1F800014 = (void *)pk;
+                        pk = (void *)gPacket;
+                        gPacket += 0x34;
+                        if (gPacketEnd < gPacket) {
+                            gPacket = (void *)pk;
                             pk = (void *)&D_801C8EBC;
                         }
                         SetPolyGT4(pk);
@@ -978,7 +978,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         if ((opz > 0 || opz2 <= 0) && flg >= 0) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             d2.vx = v0->vx - c.vx;
                             d2.vy = v0->vy - c.vy;
                             d2.vz = v0->vz - c.vz;
@@ -1070,24 +1070,24 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                                         SetSemiTrans(pk, 1);
                                     }
                                     if (pk != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk);
+                                        AddPrim(&gOt[otz], pk);
                                     }
                                 } else {
                                     SetSemiTrans(pk, 1);
-                                    pk2 = (void *)D_1F800014;
-                                    D_1F800014 += 0x34;
-                                    if (D_1F80000C < D_1F800014) {
-                                        D_1F800014 = (void *)pk2;
+                                    pk2 = (void *)gPacket;
+                                    gPacket += 0x34;
+                                    if (gPacketEnd < gPacket) {
+                                        gPacket = (void *)pk2;
                                         pk2 = (void *)&D_801C8EBC;
                                     }
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
                                     if (pk != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk);
+                                        AddPrim(&gOt[otz], pk);
                                     }
                                     if (pk2 != (void *)&D_801C8EBC) {
-                                        AddPrim(&D_8007EE0C[otz], pk2);
+                                        AddPrim(&gOt[otz], pk2);
                                     }
                                     if (pk->r0 < 0x40) {
                                         do { /* FAKE: the loop depth decides two registers */
@@ -1130,8 +1130,8 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
             i++;
         } while (i < num);
     }
-    if (D_1F800010 != 0 && D_801C8DF4 != 0) {
-        for (l = 0; l != rate * D_1F800010; l++) {
+    if (gFrames != 0 && D_801C8DF4 != 0) {
+        for (l = 0; l != rate * gFrames; l++) {
             s32 n;
             n = rand() % cnt;
             if (cnt != 0) {
@@ -1141,7 +1141,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                     if (e != 0) {
                         s32 size;
                         Lo *e2;
-                        size = ((u16 *)e)[-6] * 4 + (s32)D_1F800008 - (s32)e;
+                        size = ((u16 *)e)[-6] * 4 + (s32)gTaskMemory - (s32)e;
                         e2 = taskAlloc(size + sizeof(Sh), particleTask);
                         if (e2 == 0) {
                             taskFree(e);

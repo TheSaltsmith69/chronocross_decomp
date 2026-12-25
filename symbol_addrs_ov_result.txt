@@ -87,3 +87,12 @@ _dbl_shift = 0x801EABB0; // type:func
 _dbl_shift_us = 0x801EAC70; // type:func
 _mainasu = 0x801EAD30; // type:func
 __negdf2 = 0x801EADA0; // type:func
+
+// variables
+gFighters = 0x800DB078;
+gBattleScripts = 0x800DDB30;
+gFighterLoad = 0x800DA980;
+gGroundFile = 0x800DDEE8;
+gBattleParty = 0x800DA612;
+gGains = 0x801F4FE8;
+gResultButtons = 0x801F2998;

@@ -76,7 +76,7 @@ extern Fighter *D_800723C8, *D_800723D0, *D_800723D8, *D_800723E4;
 extern Actor *D_800723CC, *D_800723D4, *D_800723DC;  /* ... and the monsters' actors */
 extern Actor *D_800723E8, *D_800723EC, *D_800723F0;
 extern u8 D_80072404;                /* the battle ground */
-extern MATRIX *D_800A1258;
+extern MATRIX *gParentMatrix;
 s32 PCclose(s32 fd);
 void *toolsAlloc(s32 size);
 void dbgFontLoad(s32 x, s32 y);
@@ -141,8 +141,8 @@ void enctChooseEncounter(void);
 void enctDrawForEver(void) {
     while (1) {
         frameBegin();
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         frameEnd();
     }
 }
@@ -151,8 +151,8 @@ void enctDrawForEver(void) {
 void enctDrawWhileLoading(void) {
     while (filesLoading()) {
         frameBegin();
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         frameEnd();
     }
 }
@@ -160,16 +160,16 @@ void enctDrawWhileLoading(void) {
 /* One frame. */
 void enctFrame(void) {
     frameBegin();
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     frameEnd();
 }
 
 /* Start a frame: what takes long is done between this ... */
 void enctFrameBegin(void) {
     frameBegin();
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
 }
 
 /* ... and this, the end of the frame. */
@@ -196,12 +196,12 @@ void enctScreenInit(void) {
     InitGeom();
     SetGeomOffset(160, 112);
     SetGeomScreen(0x200);
-    SetDefDispEnv(&D_8007EE88[0].disp, 320, 0, 320, 224);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 320, 224);
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 320, 224);
-    SetDefDrawEnv(&D_8007EE88[1].draw, 320, 0, 320, 224);
-    enctSetBuffer(&D_8007EE88[0]);
-    enctSetBuffer(&D_8007EE88[1]);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 320, 0, 320, 224);
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 320, 224);
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 320, 224);
+    SetDefDrawEnv(&gDrawBuffers[1].draw, 320, 0, 320, 224);
+    enctSetBuffer(&gDrawBuffers[0]);
+    enctSetBuffer(&gDrawBuffers[1]);
     D_8006EB60.rot.vz = 0;
     D_8006EB60.rot.vy = 0;
     D_8006EB60.rot.vx = 0;
@@ -210,17 +210,17 @@ void enctScreenInit(void) {
     D_8006EB60.pos.vz = 0x1400;
     fileSetDirectory(6);
     initActors();
-    D_800A1204 = 2;
+    gDepthShift = 2;
     D_8006B3EE = 2;
-    D_800A1274 = &D_8006EB60.m;
-    D_800A1258 = 0;
+    gActorCamera = &D_8006EB60.m;
+    gParentMatrix = 0;
     D_1F800000 = 5;
     frameBegin();
     frameEnd();
     frameBegin();
     frameEnd();
     SetDispMask(1);
-    D_800DA618[0] = 0;
+    gBattleButtons[0] = 0;
     D_800DA6F1 = 1;
 }
 
@@ -293,19 +293,19 @@ void enctLoadGround(void) {
     DrawSync(0);
     fileSetDirectory(6);
     memNameNext(D_80355D18);
-    D_800DDEE8 = memAlloc(fileSize(D_80072404 + 18), 0, 3);
-    fileLoad(D_80072404 + 18, D_800DDEE8, 0);
+    gGroundFile = memAlloc(fileSize(D_80072404 + 18), 0, 3);
+    fileLoad(D_80072404 + 18, gGroundFile, 0);
     enctDrawWhileLoading();
-    toolsFileLoaded(D_800DDEE8, 6, D_80072404 + 18);
-    fileOpen(D_800DDEE8);
-    fileUseAll(D_800DDEE8);
-    fileDropAfterDraw(D_800DDEE8);
-    fileMakeAll(D_800DDEE8);
+    toolsFileLoaded(gGroundFile, 6, D_80072404 + 18);
+    fileOpen(gGroundFile);
+    fileUseAll(gGroundFile);
+    fileDropAfterDraw(gGroundFile);
+    fileMakeAll(gGroundFile);
     boss = 0;
     D_8006B43E = 1;
     if (D_8006EBC0 != 0) {
-        boss = D_8006EBBE >= 0x200;
-    } else if (D_8006EBBE >= 0x200) {
+        boss = gEncounter >= 0x200;
+    } else if (gEncounter >= 0x200) {
         boss = 1;
     }
     if (boss != 0) {
@@ -350,9 +350,9 @@ void enctEquipmentAdd(u8 n) {
     s16 evade = 0;
     s32 fa = 0;
     s32 fb = 0;
-    Fighter *p = &D_800DB078[n];
+    Fighter *p = &gFighters[n];
     Character *c = &p->c;
-    FighterStats *st = &D_800DB078[n].stats;
+    FighterStats *st = &gFighters[n].stats;
     s32 i = 0;
     s32 m;
     s16 v;
@@ -424,27 +424,27 @@ typedef struct {
 
 /* Enter a fighter into the list that the effects use. */
 void enctFighterEnter(u8 n) {
-    Fighter *p = &D_800DB078[n];
-    FighterState *s = &D_800DB078[n].s;
+    Fighter *p = &gFighters[n];
+    FighterState *s = &gFighters[n].s;
     u8 t;
 
-    (&D_800DDD38[n])->actor = s->actor;
-    (&D_800DDD38[n])->pos.vx = s->actor->pos.vx >> 12;
-    (&D_800DDD38[n])->pos.vy = s->actor->pos.vy >> 12;
-    (&D_800DDD38[n])->pos.vz = s->actor->pos.vz >> 12;
-    (&D_800DDD38[n])->h18 = p->c.portrait;
-    (&D_800DDD38[n])->b1B = p->c.element;
-    (&D_800DDD38[n])->h28 = p->c.h14;
-    (&D_800DDD38[n])->h2C = p->c.h20;
-    ((NewCharBits *)&D_800DDD38[n])->number = D_801F4E78;
-    ((NewCharBits *)&D_800DDD38[n])->f1 = 1;
+    (&gBattleChars[n])->actor = s->actor;
+    (&gBattleChars[n])->pos.vx = s->actor->pos.vx >> 12;
+    (&gBattleChars[n])->pos.vy = s->actor->pos.vy >> 12;
+    (&gBattleChars[n])->pos.vz = s->actor->pos.vz >> 12;
+    (&gBattleChars[n])->h18 = p->c.portrait;
+    (&gBattleChars[n])->b1B = p->c.element;
+    (&gBattleChars[n])->h28 = p->c.h14;
+    (&gBattleChars[n])->h2C = p->c.h20;
+    ((NewCharBits *)&gBattleChars[n])->number = D_801F4E78;
+    ((NewCharBits *)&gBattleChars[n])->f1 = 1;
     D_800DA718[D_800DA6F0] = n;
     D_800DA6F0++;
     t = p->items[0].kind;
     p->b435 = 3;
     p->b434 = 3;
     p->b437 = 0;
-    (&D_800DDD38[n])->b2E = t;
+    (&gBattleChars[n])->b2E = t;
 }
 
 /* Copy the data of a fighter's five pieces of equipment. */
@@ -459,14 +459,14 @@ void enctEquipmentLookUp(u8 n) {
     i = 0;
     enctFrameBegin();
     all = D_801F4EA4;
-    p = &D_800DB078[n];
+    p = &gFighters[n];
     which[0] = p->c.h20;
     which[1] = p->c.h22;
     which[2] = p->c.h24[0];
     w = which;   /* FAKE: it has to be here */
     which[3] = p->c.h24[1];
     which[4] = p->c.h24[2];
-    for (to = &D_800DB078[n].items[i]; i < 5; i++) {
+    for (to = &gFighters[n].items[i]; i < 5; i++) {
         memmove(to++, &all[w[i]], sizeof(Equipment));
     }
     enctEquipmentAdd(n);
@@ -497,33 +497,33 @@ void enctLoadMember(u8 n, u8 who) {
 
     D_801F4EB5 = 0;
     D_801F4E78 = 0;
-    s = &D_800DB078[n].s;
-    p = &D_800DB078[n];
+    s = &gFighters[n].s;
+    p = &gFighters[n];
     cnt = 0;
     form = &D_800DA6F8;
     fileSetDirectory(14);
     if (D_8006EB5D & 1) {
         enctSetMonster(n, D_8007239C[n]);
     } else {
-        enctSetCharacter(n, D_800DA612[n]);
+        enctSetCharacter(n, gBattleParty[n]);
     }
     id = p->c.portrait * 3;
     image = memAlloc(fileSize(id + 2), 1, 3);
-    D_800DDCD0[0].file = id + 2;
-    D_800DDCD0[0].dst = image;
+    gFileLoads[0].file = id + 2;
+    gFileLoads[0].dst = image;
     size = fileSize(id + 3);
-    D_800DDCD0[1].file = id + 3;
-    D_800DDCD0[1].dst = s->model;
+    gFileLoads[1].file = id + 3;
+    gFileLoads[1].dst = s->model;
     i = 2;
     if (p->c.h20 != 0) {
         weapon = memAlloc(fileSize(id + 4), 1, 3);
         i = 3;
-        D_800DDCD0[2].file = id + 4;
-        D_800DDCD0[2].dst = weapon;
+        gFileLoads[2].file = id + 4;
+        gFileLoads[2].dst = weapon;
     }
-    D_800DDCD0[i].file = 0;
-    D_800DDCD0[i].dst = 0;
-    fileListLoad(D_800DDCD0, 0x80);
+    gFileLoads[i].file = 0;
+    gFileLoads[i].dst = 0;
+    fileListLoad(gFileLoads, 0x80);
     enctDrawWhileLoading();
     if (D_8006EB5D & 1) {
         imagesLoad(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
@@ -542,7 +542,7 @@ void enctLoadMember(u8 n, u8 who) {
     enctEquipmentLookUp(n);
     if (p->c.h20 != 0) {   /* the file has a texture and a model for each kind of weapon */
         archiveToPointers(weapon);
-        kind = D_800DB078[n].items[0].kind * 2 | 1;
+        kind = gFighters[n].items[0].kind * 2 | 1;
         o = (s32 *)(kind * 4 + (s32)weapon);
         q = (void *)o[0];
         timLoadAt(q, n * 16 + 384, 511, 384, n * 85 + 256);
@@ -587,7 +587,7 @@ void enctLoadMember(u8 n, u8 who) {
     enctFrameEnd();
     enctFrameBegin();
     if (p->c.h20 != 0) {
-        if (D_800DB078[n].items[0].kind == 5) {
+        if (gFighters[n].items[0].kind == 5) {
             s->actor->flags |= 0x1000;
         }
         actorSetWeapon(s->actor, s->weapon, 0);
@@ -596,7 +596,7 @@ void enctLoadMember(u8 n, u8 who) {
         modelSetClut(held, n * 16 + 384, 511);
         held->uvAdd = n * 85 * 256;
         modelApplyUvAdd(held);
-        c = D_800DA612[n];
+        c = gBattleParty[n];
         /* its name: the number of the character, two digits (FAKE: w) */
         resourceWrapIn(D_800DA6D8[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
         s->weaponDrawn = 1;
@@ -617,8 +617,8 @@ void enctLoadMember(u8 n, u8 who) {
     enctFrameEnd();
     enctFrameBegin();
     enctFighterEnter(n);
-    if (D_800DB078[n].c.h16 / 4 >= D_800DB078[n].c.hB8) {
-        D_800DDD38[n].w14 |= 0x80000000;   /* few HP */
+    if (gFighters[n].c.h16 / 4 >= gFighters[n].c.hB8) {
+        gBattleChars[n].w14 |= 0x80000000;   /* few HP */
     }
     charBits(n).f10 = D_801F4EB5;
     actorStartMotion(s->actor, 1, 0);
@@ -628,26 +628,26 @@ void enctLoadMember(u8 n, u8 who) {
     actorWorldMatrices(s->actor);
     actorGetBox(s->actor, &s->actor->min, &s->actor->max);
     actorUpdateMatrices(s->actor);
-    actorAttachPoint(s->actor, 11, &D_800DB078[n].s.vC, &m1);
+    actorAttachPoint(s->actor, 11, &gFighters[n].s.vC, &m1);
     if (!(D_8006EB5D & 1)) {
-        D_800DDD38[n].w14 |= 0x1000;
+        gBattleChars[n].w14 |= 0x1000;
     } else if (p->c.h16 >= 1000) {
         p->c.h16 = p->c.hB8 = 999;
     }
-    D_800DDBC4 = D_800DDF40 |= fighterBit(n);
+    D_800DDBC4 = gTakingPart |= fighterBit(n);
     memFree(image);
     if (p->c.portrait >= 0x2B && p->c.portrait < 0x31) {   /* Pip */
         pipSetTechColors(p->c.element);
     }
-    D_800DAF20.fighter = n;
-    D_800DAF20.b112 = 0;
+    gBattle.fighter = n;
+    gBattle.b112 = 0;
     if (p->c.h20 == 0x26) {
-        D_800DDD38[n].w14 |= 0x2000;
+        gBattleChars[n].w14 |= 0x2000;
     }
     for (i = 0; i < 3; i++) {
         if (p->c.h24[i] == 0xC1) {
             cnt++;
-            D_800DDD38[n].w14 |= 0x4000;
+            gBattleChars[n].w14 |= 0x4000;
         }
     }
     if (p->c.h20 == 0x3D) {
@@ -657,12 +657,12 @@ void enctLoadMember(u8 n, u8 who) {
             }
         }
         if (cnt == 2) {
-            D_800DDD38[n].w14 |= 0x8000;
+            gBattleChars[n].w14 |= 0x8000;
         }
     }
     for (i = 0; i < 3; i++) {   /* accessories that open rows of the grid */
-        if (D_800DB078[n].items[i + 2].h8 & 0x10) {
-            s->h2 += D_800DB078[n].items[i + 2].b4;
+        if (gFighters[n].items[i + 2].h8 & 0x10) {
+            s->h2 += gFighters[n].items[i + 2].b4;
         }
     }
     if (s->h2 >= s->h50) {
@@ -679,7 +679,7 @@ void enctMonsterMemory(void) {
     s32 i, j, n, k;
     MonsterData *e;
 
-    if (D_8006EBBE != ENCOUNTER_SERGE) {
+    if (gEncounter != ENCOUNTER_SERGE) {
         D_800DAE00 = 0;
         fileSetDirectory(14);
         for (i = 0; i < 3; i++) {
@@ -704,14 +704,14 @@ void enctMonsterMemory(void) {
             for (i = 0, j = 0; i < 3; i++) {
                 if (files[i]) {
                     weapons[j] = memAlloc(fileSize(files[i] + FILE_WEAPON), 1, 3);
-                    D_800DDCD0[j].file = files[i] + FILE_WEAPON;
-                    D_800DDCD0[j].dst = weapons[j];
+                    gFileLoads[j].file = files[i] + FILE_WEAPON;
+                    gFileLoads[j].dst = weapons[j];
                     j++;
                 }
             }
-            D_800DDCD0[j].file = 0;
-            D_800DDCD0[j].dst = 0;
-            fileListLoad(D_800DDCD0, 0x80);
+            gFileLoads[j].file = 0;
+            gFileLoads[j].dst = 0;
+            fileListLoad(gFileLoads, 0x80);
             enctDrawWhileLoading();
             n = 0;
             for (i = 0; i < 3; i++) {
@@ -785,12 +785,12 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     setStats = 1;
     wait = 1;
     first = D_800DAC30[0];
-    s = &D_800DB078[n].s;
-    p = &D_800DB078[n];
+    s = &gFighters[n].s;
+    p = &gFighters[n];
     s->model = D_800DAC30[slot];
     base = first + D_800DAE00;
     enctSetMonster(n, id);
-    if (D_8006EBBE == ENCOUNTER_SERGE) {   /* the party of ENCOUNTER_LYNX: Serge, Kid and a third one */
+    if (gEncounter == ENCOUNTER_SERGE) {   /* the party of ENCOUNTER_LYNX: Serge, Kid and a third one */
         switch (n - 3) {
         case 0:
             none = 1;
@@ -808,7 +808,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
                 p->c.portrait = 0;
                 p->c.h20 = 0x22;
             }
-            p->c.h14 = D_8006EBC8.chars[id].h14;
+            p->c.h14 = gSave.chars[id].h14;
             break;
         case 1:
             none = 1;
@@ -825,20 +825,20 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
                 id = p->c.portrait = 1;
                 p->c.h20 = 0x29;
             }
-            p->c.h14 = D_8006EBC8.chars[id].h14;
+            p->c.h14 = gSave.chars[id].h14;
             break;
         case 2:
             for (i = 0; i < 3; i++) {
-                if (D_80072406[i] == D_8006EBC8.h2310[0xE4]) {
+                if (D_80072406[i] == gSave.h2310[0xE4]) {
                     p->c.h20 = D_800723A0[i];
                     id = p->c.portrait = D_80072406[i];
                     if (id == 43) {   /* Pip: the form it has now */
-                        id = p->c.portrait = D_8006EBC8.chars[43].portrait;
-                        p->c.element = D_8006EBC8.chars[43].element;
-                        p->c.h14 = D_8006EBC8.chars[43].h14;
+                        id = p->c.portrait = gSave.chars[43].portrait;
+                        p->c.element = gSave.chars[43].element;
+                        p->c.h14 = gSave.chars[43].h14;
                     } else {
-                        p->c.element = D_8006EBC8.chars[id].element;
-                        p->c.h14 = D_8006EBC8.chars[id].h14;
+                        p->c.element = gSave.chars[id].element;
+                        p->c.h14 = gSave.chars[id].h14;
                     }
                     break;
                 }
@@ -853,27 +853,27 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         fileSetDirectory(14);
         num = id * 3;
         image = memAlloc(fileSize(num + 2), 1, 3);
-        D_800DDCD0[0].file = num + 2;
-        D_800DDCD0[0].dst = image;
+        gFileLoads[0].file = num + 2;
+        gFileLoads[0].dst = image;
         size = fileSize(num + 3);
-        D_800DDCD0[1].file = num + 3;
-        D_800DDCD0[1].dst = s->model;
+        gFileLoads[1].file = num + 3;
+        gFileLoads[1].dst = s->model;
         i = 2;
         if (p->c.h20 != 0 && p->c.b2F != 0) {
             weapon = memAlloc(fileSize(num + 4), 1, 3);
             i = 3;
-            D_800DDCD0[2].file = num + 4;
-            D_800DDCD0[2].dst = weapon;
+            gFileLoads[2].file = num + 4;
+            gFileLoads[2].dst = weapon;
         }
-        D_800DDCD0[i].file = 0;
-        D_800DDCD0[i].dst = 0;
-        fileListLoad(D_800DDCD0, 0x80);
+        gFileLoads[i].file = 0;
+        gFileLoads[i].dst = 0;
+        fileListLoad(gFileLoads, 0x80);
         enctDrawWhileLoading();
         if (D_800DAA52 != 0 && (u16)enctTextureSize(image, 1) == 256) { /* a high one needs a column of its own */
             D_800DAA52 = 0;
             D_800DAA51++;
         }
-        if (D_8006EBBE == ENCOUNTER_SERGE) {
+        if (gEncounter == ENCOUNTER_SERGE) {
             archiveToPointers(image);
             q = ((void **)image)[1];
             imagesLoad(q, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
@@ -901,7 +901,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             wait = 0;
             setStats = 0;
             archiveToPointers(weapon);
-            kind = D_800DB078[n].items[0].kind * 2 | 1;
+            kind = gFighters[n].items[0].kind * 2 | 1;
             o = (s32 *)(kind * 4 + (s32)weapon);
             q = (void *)o[0];
             timLoadAt(q, 0, slot * 2 + 247, 416, slot * 85 + 256);
@@ -930,7 +930,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         if (wait) {
             enctFrame();
         }
-        if (D_8006EBBE == ENCOUNTER_SERGE) {
+        if (gEncounter == ENCOUNTER_SERGE) {
             memFree(file);
         } else {
             memFree(image);
@@ -985,7 +985,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
                 ((Model *)D_800DAC30[slot + 1])->uvAdd = slot * 85 * 256 + 128;
                 modelApplyUvAdd((Model *)D_800DAC30[slot + 1]);
             }
-            if (D_8006EBBE == ENCOUNTER_SERGE) {
+            if (gEncounter == ENCOUNTER_SERGE) {
                 modelFileVertsSize(s->weapon, &D_801F4EC0[slot]);
             }
             D_800DAC30[slot + 1] += 0xB8;
@@ -1023,10 +1023,10 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         actorWorldMatrices(s->actor);
         actorGetBox(s->actor, &s->actor->min, &s->actor->max);
         actorUpdateMatrices(s->actor);
-        actorAttachPoint(s->actor, 11, &D_800DB078[n].s.vC, &m1);
-        D_800DDD38[n].h18 |= 0x8000;
-        D_800DDD38[n].w14 &= ~0x1000;
-        D_800DDBC4 = D_800DDF40 |= fighterBit(n);
+        actorAttachPoint(s->actor, 11, &gFighters[n].s.vC, &m1);
+        gBattleChars[n].h18 |= 0x8000;
+        gBattleChars[n].w14 &= ~0x1000;
+        D_800DDBC4 = gTakingPart |= fighterBit(n);
         if (p->c.h14 & 0x4000) {   /* males have 5 percent more HP, ... */
             p->c.hB8 = p->c.h16 = p->c.h16 * 105 / 100;
         }
@@ -1036,7 +1036,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             }
         }
         D_801F4E78++;
-        D_800DAF20.b11A = n;
+        gBattle.b11A = n;
         enctFrameEnd();
     }
     return ret;
@@ -1056,7 +1056,7 @@ void enctLoadMonsters(void) {
     D_800DAA52 = 0;
     D_800DAA51 = 0;
     cnt[0] = cnt[1] = cnt[2] = 0;
-    D_800DAF20.h126 = 3;
+    gBattle.h126 = 3;
     for (; i < 3; i++) {
         cnt[i] = 0;
         if (D_800DA78C[i] != 0xFF) {
@@ -1064,14 +1064,14 @@ void enctLoadMonsters(void) {
             load = 1;
             j = D_800DAAEE[i];
             while (--j != -1) {
-                if ((u8)enctLoadMonster(D_800DAF20.h126, D_800DA78C[i], i, load, &total) == 0) {
+                if ((u8)enctLoadMonster(gBattle.h126, D_800DA78C[i], i, load, &total) == 0) {
                     i = 3;
                     break;
                 }
-                D_800DAF20.h126++;
+                gBattle.h126++;
                 cnt[i]++;
                 load = 0;
-                if (D_800DAF20.h126 >= 9) {
+                if (gBattle.h126 >= 9) {
                     i = 3;
                     break;
                 }
@@ -1096,46 +1096,46 @@ void enctLoadTables(void) {
     void *p1, *p2, *p3, *p4, *p5, *p6, *p7, *p8;
 
     fileSetDirectory(6);
-    D_800DDF40 = 0;
+    gTakingPart = 0;
     D_800DA6F0 = 0;
     p1 = memAlloc(fileSize(FILE_EQUIPMENT), 1, 3);
     D_801F4EA4 = p1;
-    D_800DDCD0[0].file = FILE_EQUIPMENT;
-    D_800DDCD0[0].dst = p1;
+    gFileLoads[0].file = FILE_EQUIPMENT;
+    gFileLoads[0].dst = p1;
     p2 = memAlloc(fileSize(FILE_MONSTERS), 1, 3);
     D_801F4EA0 = p2;
-    D_800DDCD0[1].file = FILE_MONSTERS;
-    D_800DDCD0[1].dst = p2;
+    gFileLoads[1].file = FILE_MONSTERS;
+    gFileLoads[1].dst = p2;
     p3 = memAlloc(fileSize(FILE_FORMATIONS), 1, 3);
     D_801F4EAC = p3;
-    D_800DDCD0[2].file = FILE_FORMATIONS;
-    D_800DDCD0[2].dst = p3;
+    gFileLoads[2].file = FILE_FORMATIONS;
+    gFileLoads[2].dst = p3;
     p4 = memAlloc(fileSize(FILE_GROUPS), 1, 3);
     D_801F4EA8 = p4;
-    D_800DDCD0[3].file = FILE_GROUPS;
-    D_800DDCD0[3].dst = p4;
+    gFileLoads[3].file = FILE_GROUPS;
+    gFileLoads[3].dst = p4;
     p5 = memAlloc(fileSize(FILE_FIELDS), 1, 3);
     D_801F4EB0 = p5;
-    D_800DDCD0[4].file = FILE_FIELDS;
-    D_800DDCD0[4].dst = p5;
+    gFileLoads[4].file = FILE_FIELDS;
+    gFileLoads[4].dst = p5;
     memNameNext(D_80355DA4);
     p6 = memAlloc(fileSize(FILE_TEXTS), 0, 3);
     D_800DA6D0 = p6;
-    D_800DDCD0[5].file = FILE_TEXTS;
-    D_800DDCD0[5].dst = p6;
+    gFileLoads[5].file = FILE_TEXTS;
+    gFileLoads[5].dst = p6;
     memNameNext(D_80355DB4);
     p7 = memAlloc(fileSize(0x8D), 0, 3);
     D_8006EBB8 = (s32)p7;
-    D_800DDCD0[6].file = 0x8D;
-    D_800DDCD0[6].dst = p7;
+    gFileLoads[6].file = 0x8D;
+    gFileLoads[6].dst = p7;
     memNameNext(D_80355D3C);
     p8 = memAlloc(fileSize(FILE_ELEMENTS), 0, 3);
     D_800DDEF0 = p8;
-    D_800DDCD0[7].file = FILE_ELEMENTS;
-    D_800DDCD0[7].dst = p8;
-    D_800DDCD0[8].file = 0;
-    D_800DDCD0[8].dst = 0;
-    fileListLoad(D_800DDCD0, 0x80);
+    gFileLoads[7].file = FILE_ELEMENTS;
+    gFileLoads[7].dst = p8;
+    gFileLoads[8].file = 0;
+    gFileLoads[8].dst = 0;
+    fileListLoad(gFileLoads, 0x80);
     enctDrawWhileLoading();
     D_800DAE00 = 0;
 }
@@ -1152,7 +1152,7 @@ void enctLoadParty(void) {
         for (j = 0; j < 80; j++) {
             D_800DAD08[0][i * 80 + j] = 0xFF;
         }
-        if (D_8006EBBE == ENCOUNTER_SERGE && i != 0) {
+        if (gEncounter == ENCOUNTER_SERGE && i != 0) {
             f = 0;
         }
         if (f) {
@@ -1163,30 +1163,30 @@ void enctLoadParty(void) {
     f = 1;
     for (i = 0; i < 3; i++) {
         memNameNext(D_80355D44);
-        if (D_8006EBBE == ENCOUNTER_SERGE && i != 0) {
+        if (gEncounter == ENCOUNTER_SERGE && i != 0) {
             f = 0;
         }
         if (f) {
-            D_800DA980.models[i] = D_800DB078[i].s.model = memAlloc(0x12000, 0, 3);
+            gFighterLoad.models[i] = gFighters[i].s.model = memAlloc(0x12000, 0, 3);
             switch (i) {
             case 0:
-                D_8006EBA0 = D_800DA980.models[i];
+                D_8006EBA0 = gFighterLoad.models[i];
                 break;
             case 1:
-                D_8006EBA4 = D_800DA980.models[i];
+                D_8006EBA4 = gFighterLoad.models[i];
                 break;
             case 2:
-                D_8006EBA8 = D_800DA980.models[i];
+                D_8006EBA8 = gFighterLoad.models[i];
                 break;
             }
         }
-        v = D_800DA612[i];
+        v = gBattleParty[i];
         if (D_8006B456 == 0 && D_800DAE58.party[i] != 0xFF) {
             v = D_800DAE58.party[i];
         }
         who[i] = v;
         place[i] = i;
-        usual[i] = D_800DA612[i];
+        usual[i] = gBattleParty[i];
     }
     for (i = 0; i < 2; i++) {
         for (j = i + 1; j < 3; j++) {
@@ -1205,7 +1205,7 @@ void enctLoadParty(void) {
             }
         }
     }
-    D_800DAF20.h124 = -1;
+    gBattle.h124 = -1;
     for (i = 0; i < 3; i++) {
         if (i == 1 && D_800DAE58.b84 == 0) {
             if (D_8006EBC0 == 0 || D_8006B455 != 0) {
@@ -1226,12 +1226,12 @@ void enctLoadParty(void) {
         }
         if (usual[i] != 0xFF) {
             enctLoadMember(place[i], usual[i]);
-            D_800DAF20.h124++;
+            gBattle.h124++;
         }
     }
     for (i = 0; i < 3; i++) {
-        D_800DB078[i].s.h64 = D_800D8AF8[D_800DAF20.h124][i];
-        D_800DB078[i].s.h66 = D_800D8B0A;
+        gFighters[i].s.h64 = D_800D8AF8[gBattle.h124][i];
+        gFighters[i].s.h66 = D_800D8B0A;
     }
 }
 
@@ -1239,14 +1239,14 @@ void enctLoadParty(void) {
 void enctFillGrid(u8 n) {
     s32 i, j, cnt;
     u16 k;
-    Fighter *p = &D_800DB078[n];
+    Fighter *p = &gFighters[n];
     Element *e = D_800DDEF0;
 
     p->s.h50 = -1;
     e->color = 0;
     for (i = 0; i < 80; i++) {
         p->grid[i] = 0;
-        D_800DB078[n].gridSave[i] = 0xFFFF;
+        gFighters[n].gridSave[i] = 0xFFFF;
     }
     for (i = 0, cnt = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
@@ -1256,19 +1256,19 @@ void enctFillGrid(u8 n) {
                         p->c.h40[cnt] &= 0x3FFF;
                     }
                 } while (0);
-                D_800DB078[n].gridState[i * 10 + j] = (p->c.h40[cnt] & 0x4000) >> 8;
+                gFighters[n].gridState[i * 10 + j] = (p->c.h40[cnt] & 0x4000) >> 8;
                 do {
                     if (n < 3) {
                         D_800DAD08[0][n * 80 + i * 10 + j] = cnt;
                     }
                 } while (0);
-                if (D_800DB078[n].gridState[i * 10 + j] & 0x40) {
+                if (gFighters[n].gridState[i * 10 + j] & 0x40) {
                     p->grid[i * 10 + j] = 0;
-                    D_800DB078[n].gridSave[i * 10 + j] = 0xFFFF;
+                    gFighters[n].gridSave[i * 10 + j] = 0xFFFF;
                 } else {
                     p->grid[i * 10 + j] = p->c.h40[cnt] & 0x7FFF;
                     if (p->grid[i * 10 + j] != 0) {
-                        D_800DB078[n].s.h50 = i;
+                        gFighters[n].s.h50 = i;
                     }
                     /* the techs of Pip depend on its form */
                     if (p->grid[i * 10 + j] >= 0x11F && p->grid[i * 10 + j] <= 0x124) {
@@ -1281,7 +1281,7 @@ void enctFillGrid(u8 n) {
                     if (p->grid[i * 10 + j] == 0x7E) {
                         D_801F4EB4 = 1;
                     }
-                    D_800DB078[n].gridSave[i * 10 + j] = D_800DA612[n] * 48 + cnt;
+                    gFighters[n].gridSave[i * 10 + j] = gBattleParty[n] * 48 + cnt;
                     /* levels above or below its own */
                     if (e[p->grid[i * 10 + j]].level - 1 != i) {
                         if (i < e[p->grid[i * 10 + j]].level - 1) {
@@ -1290,15 +1290,15 @@ void enctFillGrid(u8 n) {
                             k = ((i - (e[p->grid[i * 10 + j]].level - 1)) << 8) | 0x8000;
                         }
                         do {
-                            D_800DB078[n].gridState[i * 10 + j] |= k;
+                            gFighters[n].gridState[i * 10 + j] |= k;
                         } while (0);
                     }
                     if (e[p->grid[i * 10 + j]].level == 0) {
-                        D_800DB078[n].gridState[i * 10 + j] &= 0xFF;
+                        gFighters[n].gridState[i * 10 + j] &= 0xFF;
                     }
                 }
                 cnt++;
-                D_800DB078[n].gridState[i * 10 + j] |= e[p->grid[i * 10 + j]].flags & 0x30;
+                gFighters[n].gridState[i * 10 + j] |= e[p->grid[i * 10 + j]].flags & 0x30;
             }
         }
     }
@@ -1306,7 +1306,7 @@ void enctFillGrid(u8 n) {
 
 /* The same, and no row can be used yet. */
 void enctFillGridClosed(u8 n) {
-    D_800DB078[n].s.h2 = -1;
+    gFighters[n].s.h2 = -1;
     enctFillGrid(n);
 }
 
@@ -1316,7 +1316,7 @@ void enctSetMonster(u8 n, u8 monster) {
     MonsterData *q;
 
     enctFrameBegin();
-    p = &D_800DB078[n];
+    p = &gFighters[n];
     q = D_801F4EA0;
     q += monster;
     D_801F4ED0 = q;
@@ -1324,9 +1324,9 @@ void enctSetMonster(u8 n, u8 monster) {
     enctFrameEnd();
     enctFrameBegin();
     memmove(p, q, sizeof(MonsterData));
-    if (D_8006EBC8.h2310[0x3F] == 0) {
+    if (gSave.h2310[0x3F] == 0) {
         p->c.hB8 = p->c.h16;
-    } else if (D_8006EBBE != ENCOUNTER_SERGE) {   /* New Game+: twice the HP */
+    } else if (gEncounter != ENCOUNTER_SERGE) {   /* New Game+: twice the HP */
         s32 t = p->c.h16 * 2;
 
         p->c.h16 = t;
@@ -1339,11 +1339,11 @@ void enctSetMonster(u8 n, u8 monster) {
     enctFillGridClosed(n);
     if ((D_8006EB5D & 1) && n < 3) {
         fighterSetName(n, monster, 1, 0);
-        D_800DB078[n].c.wA8 |= 0x400400;
-        D_800DB078[n].s.b2D = 1;
+        gFighters[n].c.wA8 |= 0x400400;
+        gFighters[n].s.b2D = 1;
         p->c.b2E = 8;
-        D_800DB078[n].s.wait = 8;
-        if (D_8006B3F4 != 0) {
+        gFighters[n].s.wait = 8;
+        if (gDevMachine != 0) {
             if (D_800DAE58.b8E[n] != 0xFF) {
                 if (D_800DAE58.b8E[n] == 0xFE) {
                     func_80342CA4(n, 0, 1);
@@ -1354,7 +1354,7 @@ void enctSetMonster(u8 n, u8 monster) {
         }
     } else {
         p->c.b2E += (u16)randomRange(0, p->c.b2E >> 2);
-        D_800DB078[n].s.wait = (u16)randomRange(D_8006EBBE >= 0x180, p->c.b2E);
+        gFighters[n].s.wait = (u16)randomRange(gEncounter >= 0x180, p->c.b2E);
         p->c.wA8 |= 0x400;
     }
     enctFrameEnd();
@@ -1365,11 +1365,11 @@ void enctSetCharacter(u8 n, u8 who) {
     Fighter *p;
 
     enctFrameBegin();
-    p = &D_800DB078[n];
+    p = &gFighters[n];
     bzero(p, 0x16C);
     enctFrameEnd();
     enctFrameBegin();
-    memmove(p, &D_8006EBC8.chars[who], sizeof(Character));
+    memmove(p, &gSave.chars[who], sizeof(Character));
     if (D_8006B456 == 0) {
         if (D_800DAE58.party[n] != 0xFF) {
             p->c.portrait = D_800DAE58.party[n];
@@ -1380,11 +1380,11 @@ void enctSetCharacter(u8 n, u8 who) {
         }
     }
     fighterSetName(n, who, 0, 0);
-    D_800DB078[n].s.b2D = 1;
-    D_800DB078[n].s.w58 = D_800DB078[n].c.wA8 |= 0x400400;
+    gFighters[n].s.b2D = 1;
+    gFighters[n].s.w58 = gFighters[n].c.wA8 |= 0x400400;
     p->c.b2E = 8;
-    D_800DB078[n].s.wait = 8;
-    if (D_8006B3F4 != 0) {
+    gFighters[n].s.wait = 8;
+    if (gDevMachine != 0) {
         if (D_800DAE58.b8E[n] != 0xFF) {
             if (D_800DAE58.b8E[n] == 0xFE) {
                 func_80342CA4(n, 0, 1);
@@ -1453,75 +1453,75 @@ void enctLoadScripts(void) {
 
     fileSetDirectory(6);
     memNameNext(D_80355D64);
-    D_800DDF44 = memAlloc(fileSize(D_8006EBBE + FILE_ENCOUNTER), 0, 3);
-    fileLoad(D_8006EBBE + FILE_ENCOUNTER, D_800DDF44, 0);
+    D_800DDF44 = memAlloc(fileSize(gEncounter + FILE_ENCOUNTER), 0, 3);
+    fileLoad(gEncounter + FILE_ENCOUNTER, D_800DDF44, 0);
     memNameNext(D_80355D70);
-    D_800DDB30 = memAlloc(sizeof(BattleScripts), 0, 3);
-    bzero(D_800DDB30, sizeof(BattleScripts));
+    gBattleScripts = memAlloc(sizeof(BattleScripts), 0, 3);
+    bzero(gBattleScripts, sizeof(BattleScripts));
     enctDrawWhileLoading();
     archiveToPointers((u32 *)D_800DDF44);
     D_800DDB5C = D_800DDF44->scripts;
     D_800DAAE0 = D_800DDF44->texts;
-    D_800DDB30->code = (u8 *)D_800DDB5C->parts[D_800DDB5C->n];
+    gBattleScripts->code = (u8 *)D_800DDB5C->parts[D_800DDB5C->n];
     for (i = 0; i < 9; i++) {
         for (j = 0; j < 5; j++) {
-            D_800DDB30->orders[i][j].b6 = 0;
+            gBattleScripts->orders[i][j].b6 = 0;
         }
-        D_800DDB30->norders[i] = -1;
+        gBattleScripts->norders[i] = -1;
     }
     for (i = 0; i < D_800DDB5C->n; i++) {
         enctFrameBegin();
         memNameNext(D_80355D7C);
-        D_800DDB30->scripts[i] = memAlloc(sizeof(BattleScript), 0, 3);
-        bzero(D_800DDB30->scripts[i], sizeof(BattleScript));
+        gBattleScripts->scripts[i] = memAlloc(sizeof(BattleScript), 0, 3);
+        bzero(gBattleScripts->scripts[i], sizeof(BattleScript));
         for (j = 0; j < 0x20; j++) {
-            D_800DDB30->scripts[i]->pc[j] = 0xFFFF;
-            D_800DDB30->scripts[i]->priority[j] = 0xFF;
-            D_800DDB30->scripts[i]->part[j] = 0xFF;
+            gBattleScripts->scripts[i]->pc[j] = 0xFFFF;
+            gBattleScripts->scripts[i]->priority[j] = 0xFF;
+            gBattleScripts->scripts[i]->part[j] = 0xFF;
         }
-        D_800DDB30->scripts[i]->wait = 0;
-        D_800DDB30->scripts[i]->waits = 0;
-        D_800DDB30->scripts[i]->depth = 0;
-        D_800DDB30->b684[i] = i;
-        D_800DDB30->scripts[i]->pc[0] = D_800DDB5C->parts[i][0];
-        D_800DDB30->scripts[i]->priority[0] = 0;
-        D_800DDB30->scripts[i]->part[0] = 0;
-        D_800DDB30->scripts[i]->fighter = 0xFF;
-        D_800DDB30->scripts[i]->moves = 0;
-        D_800DDB30->scripts[i]->b1A0 = 8;
-        e = D_800DDB30->scripts[i];
+        gBattleScripts->scripts[i]->wait = 0;
+        gBattleScripts->scripts[i]->waits = 0;
+        gBattleScripts->scripts[i]->depth = 0;
+        gBattleScripts->b684[i] = i;
+        gBattleScripts->scripts[i]->pc[0] = D_800DDB5C->parts[i][0];
+        gBattleScripts->scripts[i]->priority[0] = 0;
+        gBattleScripts->scripts[i]->part[0] = 0;
+        gBattleScripts->scripts[i]->fighter = 0xFF;
+        gBattleScripts->scripts[i]->moves = 0;
+        gBattleScripts->scripts[i]->b1A0 = 8;
+        e = gBattleScripts->scripts[i];
         e->b18A = 0;
         e->b189 = 0;
         e->inTurn = 0;
         e->b1A3 = 0;
-        D_800DDB30->scripts[i]->team = 0xFF;
+        gBattleScripts->scripts[i]->team = 0xFF;
         enctFrameEnd();
     }
     for (; i < 0x20; i++) {
-        D_800DDB30->b684[i] = 0xFF;
+        gBattleScripts->b684[i] = 0xFF;
     }
-    D_800DDB30->b82E = 0;
+    gBattleScripts->b82E = 0;
     for (i = 0; i < 3; i++) {
-        D_800DDB30->vars[i + 0x1F] = D_800DB078[i].s.b4C = D_800DA612[i];
+        gBattleScripts->vars[i + 0x1F] = gFighters[i].s.b4C = gBattleParty[i];
     }
     for (i = 3; i < 9; i++) {
-        D_800DDB30->vars[i + 0x1F] = D_800DB078[i].s.b4C;
+        gBattleScripts->vars[i + 0x1F] = gFighters[i].s.b4C;
     }
     for (i = 0; i < 4; i++) {
-        D_800DDB30->vars[i * 3 + 0x10] = 0xFF;
-        D_800DDB30->vars[i * 3 + 0x11] = 0xFFFF;
-        D_800DDB30->vars[i * 3 + 0x12] = 0;
+        gBattleScripts->vars[i * 3 + 0x10] = 0xFF;
+        gBattleScripts->vars[i * 3 + 0x11] = 0xFFFF;
+        gBattleScripts->vars[i * 3 + 0x12] = 0;
     }
-    D_800DAF20.b11A = 0xFF;
+    gBattle.b11A = 0xFF;
     for (i = 0; i < 8; i++) {   /* what is kept from one battle to the next, ... */
-        D_800DDB30->vars[i] = D_8006EBC8.h2310[i + 0x1E8];
+        gBattleScripts->vars[i] = gSave.h2310[i + 0x1E8];
     }
     for (i = 0; i < 0x10; i++) {
-        D_800DDB30->vars[i + 0x30] = D_8006EBC8.h2310[i + 0x1F0];
+        gBattleScripts->vars[i + 0x30] = gSave.h2310[i + 0x1F0];
     }
-    D_800DDB30->b831 = 1;
-    D_800DDB30->vars[0x2E] = 1;
-    D_800DDB30->b839 = 0;
+    gBattleScripts->b831 = 1;
+    gBattleScripts->vars[0x2E] = 1;
+    gBattleScripts->b839 = 0;
     D_800DDF4B = 0;
     D_800DDD30 = 0;
 }
@@ -1543,7 +1543,7 @@ void enctChooseEncounter(void) {
     u8 x;
 
     if (D_8006EBC0 != 0) {
-        if (D_8006EBBE < 0x200) {
+        if (gEncounter < 0x200) {
             s32 r = randomRange(0, 0x9F5);
 
             for (i = 0; i < 8; i++) {
@@ -1553,19 +1553,19 @@ void enctChooseEncounter(void) {
                 }
             }
             D_801F4ECC = 7 - r;
-            D_8006EBBE = D_801F4EA8[D_8006EBBE * 8 + D_801F4ECC];
+            gEncounter = D_801F4EA8[gEncounter * 8 + D_801F4ECC];
         } else {
-            D_8006EBBE -= 0x200;
+            gEncounter -= 0x200;
         }
     } else {
-        if (D_8006EBBE < 0x200) {
-            D_8006EBBE = D_801F4EA8[D_8006EBBE * 8 + D_801F4ECC];
+        if (gEncounter < 0x200) {
+            gEncounter = D_801F4EA8[gEncounter * 8 + D_801F4ECC];
         } else {
-            D_8006EBBE -= 0x200;
+            gEncounter -= 0x200;
         }
     }
     all = D_801F4EAC;
-    D_801F4EAC = all + D_8006EBBE;
+    D_801F4EAC = all + gEncounter;
     memmove(&D_800DA6F8, D_801F4EAC, sizeof(Formation));
     for (i = 0; i < 3; i++) {
         D_800DA78C[i] = 0xFF;
@@ -1590,7 +1590,7 @@ void enctChooseEncounter(void) {
     D_800DA616 = D_801F4EAC->b1B * 8;
     D_800DA600 = D_801F4EAC->b10 * 8;
     D_8006EB5D = D_801F4EAC->flags & 1;
-    if (D_8006EBBE == 0x1D8) {
+    if (gEncounter == 0x1D8) {
         D_8006EB5D |= 2;
     }
     for (i = 0; i < 3; i++) {
@@ -1601,16 +1601,16 @@ void enctChooseEncounter(void) {
     memFree(D_801F4EB0);
     memFree(all);
     memFree(D_801F4EA8);
-    if (D_8006EBBE == ENCOUNTER_SERGE) {   /* the first one fights alone */
-        D_800DA612[2] = 0xFF;
-        D_800DA612[1] = 0xFF;
+    if (gEncounter == ENCOUNTER_SERGE) {   /* the first one fights alone */
+        gBattleParty[2] = 0xFF;
+        gBattleParty[1] = 0xFF;
     }
 }
 
 /* Clear the fighters. */
 void enctClearFighters(void) {
     s32 i;
-    Battle *p = &D_800DAF20;
+    Battle *p = &gBattle;
 
     bzero(p, sizeof(Battle));
     p->fighter = 0xFF;
@@ -1621,8 +1621,8 @@ void enctClearFighters(void) {
         D_800DA728[i].b13 = 0;
     }
     for (i = 0; i < 9; i++) {
-        bzero(&D_800DB078[i], sizeof(Fighter));
-        D_800DB078[i].s.b4C = 0xFF;
+        bzero(&gFighters[i], sizeof(Fighter));
+        gFighters[i].s.b4C = 0xFF;
         D_800DA718[i] = 0xFF;
     }
     D_800DA718[9] = 0xFF;
@@ -1639,56 +1639,56 @@ void enctSetVariables(void) {
     s32 a;
     u8 unused[8];   /* FAKE: for the size of the stack */
 
-    D_800DA980.slot = 0xFF;
+    gFighterLoad.slot = 0xFF;
     D_800DABD8[7] = 1;
     D_800DABD8[6] = 1;
-    D_800DAF20.b13B = 1;
-    D_800DA980.done = 1;
-    D_800DAF20.bE6 = 5;
+    gBattle.b13B = 1;
+    gFighterLoad.done = 1;
+    gBattle.bE6 = 5;
     D_800DDBCE = 0;
-    D_800DAF20.bEA = 0;
-    D_800DAF20.bE9 = 0;
+    gBattle.bEA = 0;
+    gBattle.bE9 = 0;
     D_8006EBBC = 0;
-    D_800DA980.b2C = 0;
-    D_800DA980.b2B = 0;
-    D_800DA980.kept = 0;
-    D_800DA980.running = 0;
-    D_800DAF20.bE8 = 0;
-    D_800DAF20.bE7 = 0;
-    D_800DAF20.ncommands = -1;
-    D_800DAF20.b11A = 0xFF;
-    D_800DAF20.idle = 0xFF;
+    gFighterLoad.b2C = 0;
+    gFighterLoad.b2B = 0;
+    gFighterLoad.kept = 0;
+    gFighterLoad.running = 0;
+    gBattle.bE8 = 0;
+    gBattle.bE7 = 0;
+    gBattle.ncommands = -1;
+    gBattle.b11A = 0xFF;
+    gBattle.idle = 0xFF;
     turnBegin(0);
     countFieldColor(0x40);
-    bzero(&D_800DA9B8, sizeof(FieldState));
+    bzero(&gElementField, sizeof(FieldState));
     if (D_801F4EB4) {
-        D_800DA9B8.b83 = 1;
+        gElementField.b83 = 1;
         for (i = 0; i < 6; i++) {
-            D_800DA9B8.b84[i] = 0;
+            gElementField.b84[i] = 0;
         }
     }
     for (j = 0; j < 3 * 12; j++) {
         D_800DDB38[0][j] = 0;
     }
-    D_800DAF20.b155 = 0xFF;
+    gBattle.b155 = 0xFF;
     for (i = 0; i < 3; i++) {
-        D_800DAF20.h14C[i] = 0;
-        D_800DAF20.b152[i] = 0xFF;
-        memmove(D_800DA790[i], D_800DB078[i].grid, 8 * 10 * sizeof(u16));
-        D_8006EBB0[i] = D_800DB078[i].c.portrait;
-        if (D_800DA612[i] == 13) {
+        gBattle.h14C[i] = 0;
+        gBattle.b152[i] = 0xFF;
+        memmove(gStartGrids[i], gFighters[i].grid, 8 * 10 * sizeof(u16));
+        D_8006EBB0[i] = gFighters[i].c.portrait;
+        if (gBattleParty[i] == 13) {
             /* Razzly: the names of the three combined elements begin with the first three letters of
              * its own name, so that they change with it; then comes an ending */
             D_800DDB38[0][0] = 0x81;
             D_800DDB38[0][12] = 0x81;
             D_800DDB38[0][24] = 0x81;
             for (n = 0, j = 0, k = 1; n < 3;) {
-                D_800DDB38[0][k] = D_8006EBC8.names[D_800DA612[i]].b[j];
-                D_800DDB38[0][k + 12] = D_8006EBC8.names[D_800DA612[i]].b[j];
-                D_800DDB38[0][k + 24] = D_8006EBC8.names[D_800DA612[i]].b[j];
+                D_800DDB38[0][k] = gSave.names[gBattleParty[i]].b[j];
+                D_800DDB38[0][k + 12] = gSave.names[gBattleParty[i]].b[j];
+                D_800DDB38[0][k + 24] = gSave.names[gBattleParty[i]].b[j];
                 j++;
                 k++, n++;
-                if (D_8006EBC8.names[D_800DA612[i]].b[j] < 0x20) {
+                if (gSave.names[gBattleParty[i]].b[j] < 0x20) {
                     break;
                 }
             }
@@ -1704,10 +1704,10 @@ void enctSetVariables(void) {
         }
     }
     D_800DA616 = ~D_800DA616;
-    if (D_8006EBBE == ENCOUNTER_LYNX) {   /* keep the party for ENCOUNTER_SERGE */
+    if (gEncounter == ENCOUNTER_LYNX) {   /* keep the party for ENCOUNTER_SERGE */
         for (i = 0; i < 3; i++) {
-            D_80072406[i] = D_800DA612[i];
-            D_800723A0[i] = D_800DB078[i].c.h20;
+            D_80072406[i] = gBattleParty[i];
+            D_800723A0[i] = gFighters[i].c.h20;
         }
         for (i = 0; i < 2; i++) {
             for (j = i + 1; j < 3; j++) {
@@ -1739,16 +1739,16 @@ void enctSetVariables(void) {
         D_800723F8[i] = 0;
     }
     D_800DAC48 = 0;
-    D_800723A4 = &D_800DB078[0];
-    D_800723A8 = &D_800DB078[1];
-    D_800723AC = &D_800DB078[2];
-    D_800723B0 = &D_800DB078[3];
-    D_800723B8 = &D_800DB078[4];
-    D_800723C0 = &D_800DB078[5];
-    D_800723C8 = &D_800DB078[6];
-    D_800723D0 = &D_800DB078[7];
-    D_800723D8 = &D_800DB078[8];
-    D_800723E4 = &D_800DB078[9];
+    D_800723A4 = &gFighters[0];
+    D_800723A8 = &gFighters[1];
+    D_800723AC = &gFighters[2];
+    D_800723B0 = &gFighters[3];
+    D_800723B8 = &gFighters[4];
+    D_800723C0 = &gFighters[5];
+    D_800723C8 = &gFighters[6];
+    D_800723D0 = &gFighters[7];
+    D_800723D8 = &gFighters[8];
+    D_800723E4 = &gFighters[9];
 }
 
 /* Free the tables that only this program needs. */
@@ -1769,7 +1769,7 @@ void enctBegin(void) {
     bzero(&D_800DAE58, sizeof(BattleTest));
     D_800DAE58.party[0] = D_800DAE58.party[1] = D_800DAE58.party[2] = D_800DAE58.monsters[0] = D_800DAE58.monsters[1] = D_800DAE58.monsters[2] = D_800DAE58.b8E[0] = D_800DAE58.b8E[1] = D_800DAE58.b8E[2] = 0xFF;
     if (D_8006EBC0 == 0) {
-        if (D_8006B3F4 != 0) {
+        if (gDevMachine != 0) {
             func_80342A20();
         }
     } else {
@@ -1780,31 +1780,31 @@ void enctBegin(void) {
     D_8006EB5D = 0;
     D_8006EBC1 = 0;
     D_801F4EB4 = 0;
-    D_800DAF20.fighter = 0xFF;
+    gBattle.fighter = 0xFF;
     for (i = 0; i < 3; i++) {
-        if (D_8006EBC8.b2DE4[i] > 0x40) {
-            D_800DA612[i] = 0xFF;
+        if (gSave.b2DE4[i] > 0x40) {
+            gBattleParty[i] = 0xFF;
         } else {
-            D_800DA612[i] = D_8006EBC8.b2DE4[i];
+            gBattleParty[i] = gSave.b2DE4[i];
         }
     }
     /* somebody fights in place of Serge */
-    if (D_8006EBBE != 0x200 + ENCOUNTER_SERGE && D_8006EBC8.b2DE4[3] != 0xFF) {
+    if (gEncounter != 0x200 + ENCOUNTER_SERGE && gSave.b2DE4[3] != 0xFF) {
         for (i = 0; i < 3; i++) {
-            if (D_8006EBC8.b2DE4[3] == D_800DA612[i]) {
+            if (gSave.b2DE4[3] == gBattleParty[i]) {
                 absent = 0;
                 break;
             }
         }
         if (absent) {
             for (i = 0; i < 3; i++) {
-                if (D_800DA612[i] == 0) {
-                    D_800DA612[i] = D_8006EBC8.b2DE4[3];
+                if (gBattleParty[i] == 0) {
+                    gBattleParty[i] = gSave.b2DE4[3];
                 }
             }
         }
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         func_803414B0();
     }
     enctDisplayMemory();
@@ -1812,8 +1812,8 @@ void enctBegin(void) {
     RotMatrix(&D_8006EB60.rot, &D_8006EB60.m);
     TransMatrix(&D_8006EB60.m, &D_8006EB60.pos);
     cameraUse(&D_8006EB60.m);
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
 }
 
 /* Second step: load everything while the ground is already drawn. */
@@ -1840,10 +1840,10 @@ void enctLoadAll(void) {
 
 const char D_801F304C[40] = "c:\\work\\cdrom\\battle\\effects\\enct.prd\0e\3";
 
-/* Play the effect with which a battle starts. With D_8006B3F4 it comes from the PC of a developer. */
+/* Play the effect with which a battle starts. With gDevMachine it comes from the PC of a developer. */
 s32 enctOpening(void) {
     D_8006B3E0 = 1;
-    if (D_8006B3F4 == 0) {
+    if (gDevMachine == 0) {
         void **d = (void **)&D_800D8694;
         void *p = D_801F3074;
 

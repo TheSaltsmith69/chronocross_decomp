@@ -583,9 +583,9 @@ void programFrame(void) {
     SVECTOR *v;
     s32 i, x;
 
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
-    groundDrawWithHole((Ground *)D_801C7DE0, D_8007EE0C, (s16 *)&r);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
+    groundDrawWithHole((Ground *)D_801C7DE0, gOt, (s16 *)&r);
     m = D_801C7DE4;
     d = m->wC;
     s = *(G3 **)((u8 *)D_801C7DE8 + 0xC);
@@ -654,11 +654,11 @@ void screenNegativeWipe(s32 arg0, u8 *arg1) {
 void screenNegativeWipeTask(Ev *e) {
     DISPENV d;
     RECT r;
-    u32 *ot = D_8007EE0C;
+    u32 *ot = gOt;
     s32 i, m;
 
     GetDispEnv(&d);
-    e->h0 -= D_1F800010;
+    e->h0 -= gFrames;
     if (e->h0 < 0) {
         taskFree(e);
         return;
@@ -669,8 +669,8 @@ void screenNegativeWipeTask(Ev *e) {
         Fl *q;
         Dm *t;
         DR_MOVE *s;
-        p = (F4 *)D_1F800014;
-        D_1F800014 = (u8 *)(p + 1);
+        p = (F4 *)gPacket;
+        gPacket = (u8 *)(p + 1);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -694,8 +694,8 @@ void screenNegativeWipeTask(Ev *e) {
         p->y3 = m;
         p->tpage = (u16)GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        q = (Fl *)D_1F800014;
-        D_1F800014 = (u8 *)(q + 1);
+        q = (Fl *)gPacket;
+        gPacket = (u8 *)(q + 1);
         SetPolyF4(q);
         q->r0 = 0xFF;
         q->g0 = 0xFF;
@@ -709,8 +709,8 @@ void screenNegativeWipeTask(Ev *e) {
         q->x3 = (i + 1) << 6;
         q->y3 = m;
         AddPrim(ot, q);
-        t = (Dm *)D_1F800014;
-        D_1F800014 = (u8 *)(t + 1);
+        t = (Dm *)gPacket;
+        gPacket = (u8 *)(t + 1);
         t->len = 2;
         t->w4 = 0xE6000000;
         t->w8 = 0;
@@ -718,12 +718,12 @@ void screenNegativeWipeTask(Ev *e) {
         r = d.disp;
         r.w = 0x40;
         r.x += i << 6;
-        s = (DR_MOVE *)D_1F800014;
-        D_1F800014 = (u8 *)(s + 1);
+        s = (DR_MOVE *)gPacket;
+        gPacket = (u8 *)(s + 1);
         SetDrawMove(s, &r, 0x1C0, d.disp.h);
         AddPrim(ot, s);
-        t = (Dm *)D_1F800014;
-        D_1F800014 = (u8 *)(t + 1);
+        t = (Dm *)gPacket;
+        gPacket = (u8 *)(t + 1);
         t->len = 2;
         t->w4 = 0xE6000001;
         t->w8 = 0;
@@ -742,7 +742,7 @@ void riseAgainTask(Tk *t) {
     Ms *m;
     SVECTOR *p;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         w = t->w10;
         k = w->actor;
         if (t->h2 != 0) {
@@ -758,7 +758,7 @@ void riseAgainTask(Tk *t) {
             u.vy = a->vy + (b->vy - a->vy) * t->h0 / t->h2;
             u.vz = a->vz + (b->vz - a->vz) * t->h0 / t->h2;
         }
-        t->h0 += D_1F800010;
+        t->h0 += gFrames;
         if (t->h2 < t->h0) {
             u = w->pos;
             r = t->h6;

@@ -147,3 +147,9 @@ equipmentTakeOne = 0x800DDD44; // type:func
 equipmentAddOne = 0x800DDDA8; // type:func
 listArrowDraw = 0x800DDE50; // type:func
 dbgPadDraw = 0x800DDF50; // type:func
+
+// variables
+gMenuTexts = 0x800E6968;
+gMenuFont = 0x800E6908;
+gShopWindowParts = 0x801DFE30;
+gShopBrightness = 0x801DFDFC;

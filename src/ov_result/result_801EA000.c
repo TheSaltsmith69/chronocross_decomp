@@ -27,8 +27,8 @@ extern u8 D_8006401D;
 extern Resource *D_8006EB18, *D_8006EB1C;
 extern void *D_8006EBA0, *D_8006EBA4, *D_8006EBA8, *D_8006EBAC;
 extern u8 D_8006EBC0;
-extern u32 D_80071C70;                        /* D_8006EBC8.w30A8 */
-extern s16 D_80071C74;                        /* D_8006EBC8.h30AC, the stars */
+extern u32 D_80071C70;                        /* gSave.w30A8 */
+extern s16 D_80071C74;                        /* gSave.h30AC, the stars */
 extern Actor *D_800723CC, *D_800723D4, *D_800723DC, *D_800723E8, *D_800723EC, *D_800723F0;
 double sqrt(double);
 double __adddf3(double, double);
@@ -76,13 +76,13 @@ extern s16 D_801F289A;
 extern u8 D_801F289C, D_801F289D asm("D_801F289C + 1");
 extern s32 D_801F28A0, D_801F28A4;
 extern u8 D_801F28A8[3][8 * 10];
-extern u8 D_801F2998[2];                      /* what was pressed, 5: OK */
+extern u8 gResultButtons[2];                      /* what was pressed, 5: OK */
 extern s32 D_801F299C;                        /* which frame buffer */
 extern Fighter D_801F29A8[9];                 /* the fighters at the end of the battle */
 extern FileLoad D_801F4FA8[];
 extern u8 D_801F4FD0[];                       /* the characters of the party, 0xFF: none */
 extern u8 D_801F4FD8[9];                      /* digits, 0xFF: not shown */
-extern s16 D_801F4FE8[3 * 7];                 /* what each one gains: HP and six stats */
+extern s16 gGains[3 * 7];                 /* what each one gains: HP and six stats */
 extern u8 D_801F5014[];                       /* who has gained something, in turn */
 extern u8 D_801F5018[], D_801F501C[];
 extern GrowthStep *D_801F5020;
@@ -194,12 +194,12 @@ void resultFontSelect(u8 ofs) {
 
 /* Draw sprite arg2 of the font that is set. */
 void resultFontDraw(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, D_80086FB4->ot, arg3, arg4);
+    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, gDrawBuffer->ot, arg3, arg4);
 }
 
 /* The same with the usual color. */
 void resultFontDrawPlain(s16 arg0, s16 arg1, s32 arg2) {
-    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, D_80086FB4->ot, 0, 0x80808080);
+    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, gDrawBuffer->ot, 0, 0x80808080);
 }
 
 /* Is bit n set? */
@@ -243,10 +243,10 @@ void resultSound(u16 a0) {
     u8 r = 1;
 
     if (!(D_8006EB5D & 1) && D_801F2726 != 0) {
-        if (D_8006EBBE == 0x1D8) {
+        if (gEncounter == 0x1D8) {
             r = D_8006EBC1 == 2;
         }
-        if (D_8006EBBE == 0x1DD) {
+        if (gEncounter == 0x1DD) {
             r = 0;
         }
         if (r) {
@@ -260,40 +260,40 @@ void resultReadButtons(s32 unused) {
     s32 i;
     s32 pad = D_8007E9EA;
 
-    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || D_8006EBBE == 0x1DD) {
-        D_801F2998[0] = 5;
+    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || gEncounter == 0x1DD) {
+        gResultButtons[0] = 5;
         return;
     }
     if (PadChkVsync() != 0) {
         for (i = 0; i < 2; i++) {
-            D_801F2998[i] = 0;
+            gResultButtons[i] = 0;
             if (pad & PAD_UP) {
-                D_801F2998[i] = 4;
+                gResultButtons[i] = 4;
             } else if (pad & PAD_DOWN) {
-                D_801F2998[i] = 2;
+                gResultButtons[i] = 2;
             } else if (pad & PAD_OK) {
-                D_801F2998[i] = 5;
+                gResultButtons[i] = 5;
             } else if (pad & PAD_CANCEL) {
-                D_801F2998[i] = 6;
+                gResultButtons[i] = 6;
             } else if (pad & 0x10) {
-                D_801F2998[i] = 8;
+                gResultButtons[i] = 8;
             } else if (pad & 0x80) {
-                D_801F2998[i] = 7;
+                gResultButtons[i] = 7;
             } else if (pad & 0x800) {
-                D_801F2998[i] = 0xF;
+                gResultButtons[i] = 0xF;
             } else if (pad & 0x100) {
-                D_801F2998[i] = 0x10;
+                gResultButtons[i] = 0x10;
             } else if (pad & 0x200) {
-                if (D_8006B3F4 != 0) {
-                    D_801F2998[i] = 0xE;
+                if (gDevMachine != 0) {
+                    gResultButtons[i] = 0xE;
                 } else {
-                    D_801F2998[i] = 5;
+                    gResultButtons[i] = 5;
                 }
             } else if (pad & 0x400) {
-                if (D_8006B3F4 != 0) {
-                    D_801F2998[i] = 0xD;
+                if (gDevMachine != 0) {
+                    gResultButtons[i] = 0xD;
                 } else {
-                    D_801F2998[i] = 6;
+                    gResultButtons[i] = 6;
                 }
             }
         }
@@ -301,20 +301,20 @@ void resultReadButtons(s32 unused) {
         u8 *p;
 
         i = 1;
-        p = D_801F2998 + i;
+        p = gResultButtons + i;
         for (; i >= 0; i--) {
             *p-- = 0;
         }
     }
-    if (D_801F27D8 == D_801F2998[0]) {
+    if (D_801F27D8 == gResultButtons[0]) {
         if (--D_801F27E0 == 0) {
             D_801F27E0 = 0x10;
             D_801F27D8 = 0;
         } else {
-            D_801F2998[0] = 0;
+            gResultButtons[0] = 0;
         }
     } else {
-        D_801F27D8 = D_801F2998[0];
+        D_801F27D8 = gResultButtons[0];
         D_801F27E0 = 0x10;
     }
 }
@@ -396,7 +396,7 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
         if (D_801F29A8[a].c.portrait == 0x31 || D_801F29A8[a].c.portrait == 0x33) {
             s = resultArchiveText(1, 0x31);
         }
-        if (D_8006EBBE == 0x186 && D_801F4FD0[a] == 1) {
+        if (gEncounter == 0x186 && D_801F4FD0[a] == 1) {
             for (j = 0; j < 12; j++) {
                 buf[j] = D_8006400C[j];
             }
@@ -508,8 +508,8 @@ u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
         break;
     }
     for (i = 0, w = 0; i < n; i++, s++) {
-        p = (SPRT *)D_1F800014;
-        D_1F800014 += sizeof(SPRT);
+        p = (SPRT *)gPacket;
+        gPacket += sizeof(SPRT);
         setSprt(p);
         setRGB0(p, 0x80, 0x80, 0x80);
         p->x0 = x + w;
@@ -519,22 +519,22 @@ u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
         p->u0 = i / 4 * 16 + t / 20 * 0x80;
         p->v0 = t % 20 * 12;
         p->clut = GetClut(i % 4 * 16 + 0x100, 0xFF);
-        AddPrim(D_80086FB4->ot, p);
-        q = (SPRT *)D_1F800014;
-        D_1F800014 += sizeof(SPRT);
+        AddPrim(gDrawBuffer->ot, p);
+        q = (SPRT *)gPacket;
+        gPacket += sizeof(SPRT);
         memmove(q, p, sizeof(SPRT));
         q->x0 = x + w + 1;
         q->y0 = y + 1;
         q->clut = GetClut(i % 4 * 16 + 0x140, 0xFF);
-        AddPrim(D_80086FB4->ot, q);
+        AddPrim(gDrawBuffer->ot, q);
         if (*s != 0) {
             w += D_80072580[*s - 0x20];
         }
     }
-    d = (DR_TPAGE *)D_1F800014;
-    D_1F800014 += sizeof(DR_TPAGE);
+    d = (DR_TPAGE *)gPacket;
+    gPacket += sizeof(DR_TPAGE);
     setDrawTPage(d, 0, 0, GetTPage(0, 0, b * 64 + 0x200, 0x100));
-    AddPrim(D_80086FB4->ot, d);
+    AddPrim(gDrawBuffer->ot, d);
     return w;
 }
 
@@ -579,17 +579,17 @@ void resultMakeTexts(void) {
 
 /* Start a frame. */
 void resultFrameBegin(void) {
-    D_80086FB4 = (D_80086FB4 == &D_8007EE88[0]) ? &D_8007EE88[1] : &D_8007EE88[0];
-    ClearOTagR(D_80086FB4->ot, 0x1000);
-    ClearOTagR(D_80086FB4->ot2, 8);
+    gDrawBuffer = (gDrawBuffer == &gDrawBuffers[0]) ? &gDrawBuffers[1] : &gDrawBuffers[0];
+    ClearOTagR(gDrawBuffer->ot, 0x1000);
+    ClearOTagR(gDrawBuffer->ot2, 8);
     D_801F299C = D_801F299C == 0;
     packetBufferUse(D_801F299C);
     cameraUse(D_8006EB78);
-    D_8007EE0C = D_80086FB4->ot;
-    D_8007EDFC = D_80086FB4->ot;
-    dbgSetOt(&D_80086FB4->ot[2]);
-    D_8007EDFC = D_80086FB4->ot2;
-    dbgSetOt(&D_80086FB4->ot2[2]);
+    gOt = gDrawBuffer->ot;
+    D_8007EDFC = gDrawBuffer->ot;
+    dbgSetOt(&gDrawBuffer->ot[2]);
+    D_8007EDFC = gDrawBuffer->ot2;
+    dbgSetOt(&gDrawBuffer->ot2[2]);
     frameUpdate();
     resultReadButtons(0);
 }
@@ -605,10 +605,10 @@ void resultFrameEnd(void) {
     D_8007EDF8 = temp_s0;
     D_8007EDFA = temp_v0;
     VSync(0);
-    PutDispEnv(&D_80086FB4->disp);
-    PutDrawEnv(&D_80086FB4->draw);
-    DrawOTag(&D_80086FB4->ot[0xFFF]);
-    DrawOTag(&D_80086FB4->ot2[7]);
+    PutDispEnv(&gDrawBuffer->disp);
+    PutDrawEnv(&gDrawBuffer->draw);
+    DrawOTag(&gDrawBuffer->ot[0xFFF]);
+    DrawOTag(&gDrawBuffer->ot2[7]);
 }
 
 /* Paint a red area, 128 x 256, and wait until the button for yes is pressed. Nothing here calls it. */
@@ -617,13 +617,13 @@ void resultWaitForYes(void) {
 
     setRECT(&r, 0, 0, 0x80, 0x100);
     ClearImage(&r, 0xFF, 0, 0);
-    D_801F2998[0] = 0;
+    gResultButtons[0] = 0;
     do {
         resultFrameBegin();
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         resultFrameEnd();
-    } while (D_801F2998[0] != 5);
+    } while (gResultButtons[0] != 5);
 }
 
 /* Keep what is needed of the battle and free the rest. */
@@ -634,31 +634,31 @@ s32 resultKeepBattle(void) {
 
     if (!((*(struct { u8 v; } *)&D_8006EB5D).v & 1)) {
         for (i = 0; i < 8; i++) {
-            D_8006EBC8.h2310[i + 0x1E8] = D_800DDB30->vars[i];
+            gSave.h2310[i + 0x1E8] = gBattleScripts->vars[i];
         }
         for (i = 0; i < 16; i++) {
-            D_8006EBC8.h2310[i + 0x1F0] = D_800DDB30->vars[i + 0x30];
+            gSave.h2310[i + 0x1F0] = gBattleScripts->vars[i + 0x30];
         }
     }
-    if (D_800DA612[0] != 0xFF) {
+    if (gBattleParty[0] != 0xFF) {
         actorFreeResources(D_800723B4);
     }
-    if (D_800DB078[0].s.weaponDrawn) {
+    if (gFighters[0].s.weaponDrawn) {
         resourceUnuse(D_800DA6D8[0]);
     }
     memFree((void *)D_800DA6D8[0]);
-    if (D_8006EBBE != 0x1DD) {
-        if (D_800DA612[1] != 0xFF) {
+    if (gEncounter != 0x1DD) {
+        if (gBattleParty[1] != 0xFF) {
             actorFreeResources(D_800723BC);
         }
-        if (D_800DB078[1].s.weaponDrawn) {
+        if (gFighters[1].s.weaponDrawn) {
             resourceUnuse(D_800DA6D8[1]);
         }
         memFree((void *)D_800DA6D8[1]);
-        if (D_800DA612[2] != 0xFF) {
+        if (gBattleParty[2] != 0xFF) {
             actorFreeResources(D_800723C4);
         }
-        if (D_800DB078[2].s.weaponDrawn) {
+        if (gFighters[2].s.weaponDrawn) {
             resourceUnuse(D_800DA6D8[2]);
         }
         memFree((void *)D_800DA6D8[2]);
@@ -666,29 +666,29 @@ s32 resultKeepBattle(void) {
         memFree(D_8006EBA8);
     }
     memFree(D_8006EBA0);
-    if (D_800DA980.kept) {
-        D_801F5E98 = D_800DB078[D_800DA980.keptSlot].c.hB8;
+    if (gFighterLoad.kept) {
+        D_801F5E98 = gFighters[gFighterLoad.keptSlot].c.hB8;
         if (D_801F5E98 >= 0) {
             n = 0; /* FAKE: overwritten below, only steers register allocation */
         }
         do { /* FAKE: only steers register allocation */
-            n = D_800DA980.keptSlot;
+            n = gFighterLoad.keptSlot;
         } while (0);
-        memmove(&D_800DB078[n], &D_800DB078[9], sizeof(Fighter));
-        n = D_800DA980.keptSlot;
-        D_800DB078[n].c.hB8 = D_801F5E98;
+        memmove(&gFighters[n], &gFighters[9], sizeof(Fighter));
+        n = gFighterLoad.keptSlot;
+        gFighters[n].c.hB8 = D_801F5E98;
     }
     for (D_801F5E98 = 0; D_801F5E98 < 9; D_801F5E98++) {
-        memmove(&D_801F29A8[D_801F5E98], &D_800DB078[D_801F5E98], sizeof(Fighter));
+        memmove(&D_801F29A8[D_801F5E98], &gFighters[D_801F5E98], sizeof(Fighter));
     }
     memmove(D_801F28A8, D_800DAD08, 0xF0);
     for (i = 0; i < 3; i++) {
-        D_801F4FD0[i] = D_800DA612[i];
+        D_801F4FD0[i] = gBattleParty[i];
         D_801F5018[i] = 0;
         D_801F501C[i] = 0;
         D_801F5014[i] = 0xFF;
         for (j = 0; j < 7; j++) {
-            D_801F4FE8[i * 7 + j] = 0;
+            gGains[i * 7 + j] = 0;
         }
         for (j = 0; j < 0x30; j++) {
             D_801F5568[i * 0x30 + j] = D_801F57C8[i * 0x30 + j] = D_801F5A28[i * 0x30 + j] = D_801F5B58[i * 0x30 + j] = D_801F5C88[i * 0x30 + j] = 0;
@@ -709,12 +709,12 @@ s32 resultKeepBattle(void) {
     memFree(D_800DAA58[1].buffers[0]);
     memFree(D_800DAA58[1].buffers[1]);
     for (i = 0; i < D_800DDB5C->n; i++) {
-        memFree(D_800DDB30->scripts[i]);
+        memFree(gBattleScripts->scripts[i]);
     }
-    memFree(D_800DDB30);
+    memFree(gBattleScripts);
     memFree(D_800DDF44);
     for (i = 0; i < 3; i++) {
-        if (D_800DA612[i] != 0xFF) {
+        if (gBattleParty[i] != 0xFF) {
             D_800DA718[i] = i;
         }
     }
@@ -723,8 +723,8 @@ s32 resultKeepBattle(void) {
     while (i) {
         i--;
         frameBegin();
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         frameEnd();
     }
     for (i = 3; i < 9; i++) {
@@ -762,8 +762,8 @@ s32 resultKeepBattle(void) {
     memFree(D_800DDF38);
     memFree(D_800DDEF0);
     memFree((void *)D_800DA6F4);
-    fileClose(D_800DDEE8);
-    memFree(D_800DDEE8);
+    fileClose(gGroundFile);
+    memFree(gGroundFile);
     memFree((void *)D_8006EBB8);
     freeVertexBuffer();
     taskMemoryFree();
@@ -773,8 +773,8 @@ s32 resultKeepBattle(void) {
 /* The battle goes on drawing. */
 #define FRAME()               \
     frameBegin();          \
-    SetRotMatrix(D_8007ED6C); \
-    SetTransMatrix(D_8007ED6C)
+    SetRotMatrix(gCameraMatrix); \
+    SetTransMatrix(gCameraMatrix)
 /* Load the portraits while the battle can still be seen, then end it. */
 void resultLeaveBattle(void) {
     void *h[3];
@@ -788,7 +788,7 @@ void resultLeaveBattle(void) {
     frameEnd();
     id[0] = id[1] = id[2] = 0;
     for (i = 0; i < 3; i++) {
-        if (D_800DA612[i] != 0xFF) {
+        if (gBattleParty[i] != 0xFF) {
             id[i] = D_8006EBB0[i];
         }
     }
@@ -929,9 +929,9 @@ void resultDrawBackground(void) {
         ya = i << 5;
         xb = 0x20;
         for (; j < 10; j++) {
-            POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+            POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-            D_1F800014 = (u8 *)(p + 1);
+            gPacket = (u8 *)(p + 1);
             setPolyFT4(p);
             setRGB0(p, 0x80, 0x80, 0x80);
             p->clut = GetClut(0x1D0, 0xF1);
@@ -952,7 +952,7 @@ void resultDrawBackground(void) {
             p->x2 = j << 5;
             p->y2 = (i + 1) << 5;
             p->y3 = (i + 1) << 5;
-            AddPrim(D_80086FB4->ot, p);
+            AddPrim(gDrawBuffer->ot, p);
             xb += 0x20;
         }
     }
@@ -967,8 +967,8 @@ void resultDrawPortraits(void) {
         if (D_801F4FD0[i] != 0xFF) {
             s32 h = 0xE0;
 
-            p = (POLY_FT4 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (POLY_FT4 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             setPolyFT4(p);
             setRGB0(p, 0x80, 0x80, 0x80);
             SetSemiTrans(p, 1);
@@ -990,7 +990,7 @@ void resultDrawPortraits(void) {
             p->v2 = h;
             p->u3 = i * 32 + 0x20;
             p->v3 = h;
-            AddPrim(D_80086FB4->ot, p);
+            AddPrim(gDrawBuffer->ot, p);
         }
     }
 }
@@ -1016,7 +1016,7 @@ void resultDrawParty(void) {
         if (D_801F5018[k]) {
             resultFontSelect(0x2C);
             for (i = 0; i < 7; i++) {
-                if (D_801F4FE8[k * 7 + i]) {
+                if (gGains[k * 7 + i]) {
                     resultFontDraw(D_801F27E2 + ({ D_801F2818[i] - 8; }), k * 0x3C + ({ D_801F2828[i] + 0x20; }), 1, 4, 0x808080);
                 }
             }
@@ -1116,9 +1116,9 @@ void resultDrawGains(void) {
             resultDrawText(0xB4, 0x42, i, 2, (u8)i);
             y = 0;
             for (j = 0; j < 7; j++) {
-                if (D_801F4FE8[i * 7 + j] != 0) {
+                if (gGains[i * 7 + j] != 0) {
                     resultDrawText(0xC0, y * 14 + 0x52, j + 0xB, 0, 0);
-                    resultSplitDigits(D_801F4FE8[i * 7 + j]);
+                    resultSplitDigits(gGains[i * 7 + j]);
                     x = 0;
                     for (k = 0; k < 3; k++) {
                         if (D_801F4FD8[k + 6] != 0xFF) {
@@ -1189,12 +1189,12 @@ void resultDrawStar(void) {
     resultDrawText(0xB4, 0x42, 0x1A, 0, 0);
     resultDrawText(0xD8, 0x52, 0x1B, 0, 0);
     resultDrawText(0x100, 0x52, 0x1C, 0, 0);
-    resultSplitDigits(D_8006EBC8.h30AE);
+    resultSplitDigits(gSave.h30AE);
     if (D_801F4FD8[7] != 0xFF) {
         resultDrawText(0xE8, 0x52, D_801F4FD8[7] + 1, 0, 0);
     }
     resultDrawText(0xF4, 0x52, D_801F4FD8[8] + 1, 0, 0);
-    resultSplitDigits(D_8006EBC8.h30AC);
+    resultSplitDigits(gSave.h30AC);
     i = 0;
     if (D_801F4FD8[7] != 0xFF) {
         resultDrawText(0x108, 0x52, D_801F4FD8[7] + 1, 0, 0);
@@ -1202,7 +1202,7 @@ void resultDrawStar(void) {
     }
     resultDrawText(i * 12 + 0x108, 0x52, D_801F4FD8[8] + 1, 0, 0);
     x = ((s32 (*)(s16, s16, u8, s32, s32))resultDrawText)(0xAC, 0x82, 0, 2, 0);
-    if (D_8006EBC8.b2DE4[1] != 0xFF) {
+    if (gSave.b2DE4[1] != 0xFF) {
         resultDrawText(x + 0xAC, 0x82, 0x1D, 0, 0);
     } else {
         resultDrawText(x + 0xAC, 0x82, 0x24, 0, 0);
@@ -1339,7 +1339,7 @@ void resultMoveWindows(void) {
     }
 }
 
-/* FAKE: D_1F800014, seen from the start of the scratchpad */
+/* FAKE: gPacket, seen from the start of the scratchpad */
 #define SCRATCH_PRIM (((struct { u8 pad[0x14]; u8 *prim; } *)0x1F800000)->prim)
 /* The screen gets darker behind a sign, probably "PAUSE". Nothing sets D_801F2727, so it is never seen. */
 void resultDrawPause(void) {
@@ -1363,11 +1363,11 @@ void resultDrawPause(void) {
     p->g0 = 0x50;
     p->b0 = 0x50;
     SetSemiTrans(p, 1);
-    AddPrim(D_80086FB4->ot, p);
+    AddPrim(gDrawBuffer->ot, p);
     t = (DR_TPAGE *)SCRATCH_PRIM;
     SCRATCH_PRIM = (u8 *)(t + 1);
     SetDrawTPage(t, 0, 0, 0x40);
-    AddPrim(D_80086FB4->ot, t);
+    AddPrim(gDrawBuffer->ot, t);
 }
 
 /* What the monsters leave. In a battle without a star, one that went down by an element leaves an element of that color.
@@ -1416,7 +1416,7 @@ void resultDrops(void) {
                 }
                 if (it != 0) {
                     if ((it & 0x8000) && it == 0x25) {
-                        D_8006EBC8.h2310[0x1E9] &= 0xFFDF;
+                        gSave.h2310[0x1E9] &= 0xFFDF;
                     }
                     D_801F5048[n] = it & 0x7FFF;
                     D_801F5058[n] = it & 0x8000;
@@ -1531,10 +1531,10 @@ void gridOpenPlaces(u8 a) {
     s32 i, j, k;
     u32 v;
     u8 r;
-    Character *c = &D_8006EBC8.chars[a];
-    u16 *q = &D_8006EBC8.h30B4[a * 8];
+    Character *c = &gSave.chars[a];
+    u16 *q = &gSave.h30B4[a * 8];
 
-    for (i = 0; i < D_8006EBC8.h30AC; i++) {
+    for (i = 0; i < gSave.h30AC; i++) {
         v = D_801F5024[i * 8 + c->b3];
         if (v != 0xFF) {
             r = v / 10;
@@ -1568,11 +1568,11 @@ void gridRebuildAll(void) {
 
     for (i = 0; i < 3; i++) {
         if (D_801F4FD0[i] != 0xFF) {
-            c = &D_8006EBC8.chars[D_801F4FD0[i]];
-            q = &D_8006EBC8.h30B4[D_801F4FD0[i] * 8];
+            c = &gSave.chars[D_801F4FD0[i]];
+            q = &gSave.h30B4[D_801F4FD0[i] * 8];
             e = &D_801F29A8[i];
             memmove(D_801F5DB8[i].learned, q, 0x10);
-            for (j = 0; j < D_8006EBC8.h30AC + 1; j++) {
+            for (j = 0; j < gSave.h30AC + 1; j++) {
                 v = D_801F5024[j * 8 + c->b3];
                 if (v != 0xFF) {
                     if ((c->h30[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
@@ -1606,9 +1606,9 @@ void gridRebuildAll(void) {
     }
     for (i = 0; i < 0x2C; i++) {
         if (D_801F4FD0[0] != i && D_801F4FD0[1] != i && D_801F4FD0[2] != i) {
-            c = &D_8006EBC8.chars[i];
-            q = &D_8006EBC8.h30B4[i * 8];
-            for (j = 0; j < D_8006EBC8.h30AC + 1; j++) {
+            c = &gSave.chars[i];
+            q = &gSave.h30B4[i * 8];
+            for (j = 0; j < gSave.h30AC + 1; j++) {
                 v = D_801F5024[j * 8 + c->b3];
                 if (v != 0xFF) {
                     if ((c->h30[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
@@ -1654,7 +1654,7 @@ u32 growthRandom(s32 a) {
 /* After a new star: whoever was not in the battle gets the growth of this star now (the others have it),
  * then the growth for the next star is chosen, for everybody. So it is known, and saved, one star ahead. */
 void growthNextStar(s32 id) {
-    Character *p = &D_8006EBC8.chars[id];
+    Character *p = &gSave.chars[id];
     MostStats *q = &D_801F5038[id];
 
     if (D_801F4FD0[0] != id && D_801F4FD0[1] != id && D_801F4FD0[2] != id) {
@@ -1790,26 +1790,26 @@ void growthLimit(s32 a) {
     Fighter *p = &D_801F29A8[a];
     MostStats *e = &D_801F5038[D_801F4FD0[a]];
 
-    if (D_801F4FE8[a * 7] != 0 && e->hp < p->c.h16 + D_801F4FE8[a * 7]) {
-        D_801F4FE8[a * 7] = e->hp - (u16)p->c.h16;
+    if (gGains[a * 7] != 0 && e->hp < p->c.h16 + gGains[a * 7]) {
+        gGains[a * 7] = e->hp - (u16)p->c.h16;
     }
-    if (D_801F4FE8[a * 7 + 1] != 0 && e->b2 < p->c.b18 + D_801F4FE8[a * 7 + 1]) {
-        D_801F4FE8[a * 7 + 1] = e->b2 - p->c.b18;
+    if (gGains[a * 7 + 1] != 0 && e->b2 < p->c.b18 + gGains[a * 7 + 1]) {
+        gGains[a * 7 + 1] = e->b2 - p->c.b18;
     }
-    if (D_801F4FE8[a * 7 + 2] != 0 && e->b3 < p->c.b19 + D_801F4FE8[a * 7 + 2]) {
-        D_801F4FE8[a * 7 + 2] = e->b3 - p->c.b19;
+    if (gGains[a * 7 + 2] != 0 && e->b3 < p->c.b19 + gGains[a * 7 + 2]) {
+        gGains[a * 7 + 2] = e->b3 - p->c.b19;
     }
-    if (D_801F4FE8[a * 7 + 3] != 0 && e->b4 < p->c.b1A + D_801F4FE8[a * 7 + 3]) {
-        D_801F4FE8[a * 7 + 3] = e->b4 - p->c.b1A;
+    if (gGains[a * 7 + 3] != 0 && e->b4 < p->c.b1A + gGains[a * 7 + 3]) {
+        gGains[a * 7 + 3] = e->b4 - p->c.b1A;
     }
-    if (D_801F4FE8[a * 7 + 4] != 0 && e->b5 < p->c.b1B + D_801F4FE8[a * 7 + 4]) {
-        D_801F4FE8[a * 7 + 4] = e->b5 - p->c.b1B;
+    if (gGains[a * 7 + 4] != 0 && e->b5 < p->c.b1B + gGains[a * 7 + 4]) {
+        gGains[a * 7 + 4] = e->b5 - p->c.b1B;
     }
-    if (D_801F4FE8[a * 7 + 5] != 0 && e->b6 < p->c.b1C + D_801F4FE8[a * 7 + 5]) {
-        D_801F4FE8[a * 7 + 5] = e->b6 - p->c.b1C;
+    if (gGains[a * 7 + 5] != 0 && e->b6 < p->c.b1C + gGains[a * 7 + 5]) {
+        gGains[a * 7 + 5] = e->b6 - p->c.b1C;
     }
-    if (D_801F4FE8[a * 7 + 6] != 0 && e->b7 < p->c.b1D + D_801F4FE8[a * 7 + 6]) {
-        D_801F4FE8[a * 7 + 6] = e->b7 - p->c.b1D;
+    if (gGains[a * 7 + 6] != 0 && e->b7 < p->c.b1D + gGains[a * 7 + 6]) {
+        gGains[a * 7 + 6] = e->b7 - p->c.b1D;
     }
 }
 
@@ -1861,41 +1861,41 @@ void growthWorkOut(void) {
                     }
                 }
             }
-            D_8006EBC8.w30A8 += gain;
-            if (D_8006EBC8.w30A8 > D_801F5EA0) {
-                D_8006EBC8.w30A8 = D_801F5EA0;
+            gSave.w30A8 += gain;
+            if (gSave.w30A8 > D_801F5EA0) {
+                gSave.w30A8 = D_801F5EA0;
             }
             for (i = 0; i < 3; i++) {
                 if (D_801F4FD0[i] != 0xFF) {
                     p = &D_801F29A8[i];
                     if (!(p->c.wB0 & 0x80)) {
-                        D_801F4FE8[i * 7] = growthOfBattle(p->c.hBC, D_801F5DB8[i].d[0], p->c.h16);
-                        if (D_801F4FE8[i * 7] < 0) {
-                            D_801F4FE8[i * 7] = 0;
+                        gGains[i * 7] = growthOfBattle(p->c.hBC, D_801F5DB8[i].d[0], p->c.h16);
+                        if (gGains[i * 7] < 0) {
+                            gGains[i * 7] = 0;
                         }
-                        D_801F4FE8[i * 7 + 1] = growthOfBattle(p->c.bC0, D_801F5DB8[i].d[1], p->c.b18);
-                        if (D_801F4FE8[i * 7 + 1] < 0) {
-                            D_801F4FE8[i * 7 + 1] = 0;
+                        gGains[i * 7 + 1] = growthOfBattle(p->c.bC0, D_801F5DB8[i].d[1], p->c.b18);
+                        if (gGains[i * 7 + 1] < 0) {
+                            gGains[i * 7 + 1] = 0;
                         }
-                        D_801F4FE8[i * 7 + 2] = growthOfBattle(p->c.bC4, D_801F5DB8[i].d[3], p->c.b19);
-                        if (D_801F4FE8[i * 7 + 2] < 0) {
-                            D_801F4FE8[i * 7 + 2] = 0;
+                        gGains[i * 7 + 2] = growthOfBattle(p->c.bC4, D_801F5DB8[i].d[3], p->c.b19);
+                        if (gGains[i * 7 + 2] < 0) {
+                            gGains[i * 7 + 2] = 0;
                         }
-                        D_801F4FE8[i * 7 + 3] = growthOfBattle(p->c.bC2, D_801F5DB8[i].d[2], p->c.b1A);
-                        if (D_801F4FE8[i * 7 + 3] < 0) {
-                            D_801F4FE8[i * 7 + 3] = 0;
+                        gGains[i * 7 + 3] = growthOfBattle(p->c.bC2, D_801F5DB8[i].d[2], p->c.b1A);
+                        if (gGains[i * 7 + 3] < 0) {
+                            gGains[i * 7 + 3] = 0;
                         }
-                        D_801F4FE8[i * 7 + 4] = growthOfBattle(p->c.bC6, D_801F5DB8[i].d[4], p->c.b1B);
-                        if (D_801F4FE8[i * 7 + 4] < 0) {
-                            D_801F4FE8[i * 7 + 4] = 0;
+                        gGains[i * 7 + 4] = growthOfBattle(p->c.bC6, D_801F5DB8[i].d[4], p->c.b1B);
+                        if (gGains[i * 7 + 4] < 0) {
+                            gGains[i * 7 + 4] = 0;
                         }
-                        D_801F4FE8[i * 7 + 5] = growthOfBattle(p->c.bC8, D_801F5DB8[i].d[5], p->c.b1C);
-                        if (D_801F4FE8[i * 7 + 5] < 0) {
-                            D_801F4FE8[i * 7 + 5] = 0;
+                        gGains[i * 7 + 5] = growthOfBattle(p->c.bC8, D_801F5DB8[i].d[5], p->c.b1C);
+                        if (gGains[i * 7 + 5] < 0) {
+                            gGains[i * 7 + 5] = 0;
                         }
-                        D_801F4FE8[i * 7 + 6] = growthOfBattle(p->c.bCA, D_801F5DB8[i].d[6], p->c.b1D);
-                        if (D_801F4FE8[i * 7 + 6] < 0) {
-                            D_801F4FE8[i * 7 + 6] = 0;
+                        gGains[i * 7 + 6] = growthOfBattle(p->c.bCA, D_801F5DB8[i].d[6], p->c.b1D);
+                        if (gGains[i * 7 + 6] < 0) {
+                            gGains[i * 7 + 6] = 0;
                         }
                         growthLimit(i);
                     }
@@ -1908,20 +1908,20 @@ void growthWorkOut(void) {
         D_801F2728 = 1;
         for (i = 0; i < 3; i++) {
             if (D_801F4FD0[i] != 0xFF && !(D_801F29A8[i].c.wB0 & 0x80)) {
-                D_801F4FE8[i * 7] = D_801F29A8[i].c.hBE;
-                D_801F4FE8[i * 7 + 1] = D_801F29A8[i].c.bC1;
-                D_801F4FE8[i * 7 + 2] = D_801F29A8[i].c.bC5;
-                D_801F4FE8[i * 7 + 3] = D_801F29A8[i].c.bC3;
-                D_801F4FE8[i * 7 + 4] = D_801F29A8[i].c.bC7;
-                D_801F4FE8[i * 7 + 5] = D_801F29A8[i].c.bC9;
-                D_801F4FE8[i * 7 + 6] = D_801F29A8[i].c.bCB;
+                gGains[i * 7] = D_801F29A8[i].c.hBE;
+                gGains[i * 7 + 1] = D_801F29A8[i].c.bC1;
+                gGains[i * 7 + 2] = D_801F29A8[i].c.bC5;
+                gGains[i * 7 + 3] = D_801F29A8[i].c.bC3;
+                gGains[i * 7 + 4] = D_801F29A8[i].c.bC7;
+                gGains[i * 7 + 5] = D_801F29A8[i].c.bC9;
+                gGains[i * 7 + 6] = D_801F29A8[i].c.bCB;
                 growthLimit(i);
             }
         }
-        D_8006EBC8.w30A8 = 0;
-        D_8006EBC8.h30AC++;
-        D_8006EBC8.h30AE++;
-        if (D_8006EBC8.h30AC < 99) {
+        gSave.w30A8 = 0;
+        gSave.h30AC++;
+        gSave.h30AE++;
+        if (gSave.h30AC < 99) {
             gridRebuildAll();
         } else {
             D_801F2728 = 2;
@@ -1930,7 +1930,7 @@ void growthWorkOut(void) {
     for (n = i = 0; i < 3; i++) {
         sum = 0;
         for (j = 0; j < 7; j++) {
-            sum |= D_801F4FE8[i * 7 + j];
+            sum |= gGains[i * 7 + j];
         }
         if (sum) {
             D_801F5014[n++] = i;
@@ -2073,15 +2073,15 @@ u16 healStockLine(u16 a0) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] == a0) {
+        if (gSave.h2B98[i] == a0) {
             r = 0;
             break;
         }
     }
     if (r) {
         for (i = 0; i < 0xC0; i++) {
-            if (D_8006EBC8.h2B98[i] == 0) {
-                D_8006EBC8.h2B98[i] = a0;
+            if (gSave.h2B98[i] == 0) {
+                gSave.h2B98[i] = a0;
                 break;
             }
         }
@@ -2123,14 +2123,14 @@ s32 healFindElements(void) {
                                         if ((m & 1) == 0) {
                                             s32 z = healStockLine(h);
 
-                                            D_8006EBC8.b2D18[z] += D_8006EBC8.b3374[m >> 1] & 7;
-                                            D_8006EBC8.b3374[(u16)(m >> 1)] &= 0xF0;
+                                            gSave.b2D18[z] += gSave.b3374[m >> 1] & 7;
+                                            gSave.b3374[(u16)(m >> 1)] &= 0xF0;
                                         } else {
                                             s32 z = healStockLine(h);
                                             s32 q = m >> 1;
 
-                                            D_8006EBC8.b2D18[z] += (D_8006EBC8.b3374[q] & 0x70) >> 4;
-                                            D_8006EBC8.b3374[(u16)q] &= 0xF;
+                                            gSave.b2D18[z] += (gSave.b3374[q] & 0x70) >> 4;
+                                            gSave.b3374[(u16)q] &= 0xF;
                                         }
                                     }
                                 }
@@ -2141,8 +2141,8 @@ s32 healFindElements(void) {
             }
         }
         for (i = 0; i < 0xC0; i++) {
-            if (D_8006EBC8.h2B98[i] != 0 && D_8006EBC8.b2D18[i] != 0) {
-                s32 h = D_8006EBC8.h2B98[i];
+            if (gSave.h2B98[i] != 0 && gSave.b2D18[i] != 0) {
+                s32 h = gSave.h2B98[i];
                 ElementUse *e = &D_801F5030[h];
 
                 if (e->bB & 0x40) {
@@ -2238,13 +2238,13 @@ void healParty(u8 a) {
         if ((r == 0) && (a == 0)) {
             for (i = 0; i < D_801F2725; i++) {
                 if (D_801F57C8[i] != 0) {
-                    n = D_8006EBC8.b2D18[D_801F58F8[i]];
+                    n = gSave.b2D18[D_801F58F8[i]];
                     m = n;
                     while (n != 0) {
                         healUseElement(D_801F57C8[i]);
                         n--;
-                        if ((--D_8006EBC8.b2D18[D_801F58F8[i]]) == 0) {
-                            D_8006EBC8.h2B98[D_801F58F8[i]] = 0;
+                        if ((--gSave.b2D18[D_801F58F8[i]]) == 0) {
+                            gSave.h2B98[D_801F58F8[i]] = 0;
                         }
                         if (healNobodyHurt()) {
                             break;
@@ -2264,27 +2264,27 @@ void healParty(u8 a) {
 void growthAdd(u8 a) {
     Fighter *p = &D_801F29A8[a];
 
-    p->c.h16 += D_801F4FE8[a * 7];
+    p->c.h16 += gGains[a * 7];
     if (p->c.h16 >= 1000) {
         p->c.h16 = 999;
     }
-    p->c.hB8 += D_801F4FE8[a * 7];
+    p->c.hB8 += gGains[a * 7];
     if (p->c.hB8 >= 1000) {
         p->c.hB8 = 999;
     }
-    p->c.b18 += D_801F4FE8[a * 7 + 1];
-    p->c.b19 += D_801F4FE8[a * 7 + 2];
-    p->c.b1A += D_801F4FE8[a * 7 + 3];
-    p->c.b1B += D_801F4FE8[a * 7 + 4];
-    p->c.b1C += D_801F4FE8[a * 7 + 5];
-    p->c.b1D += D_801F4FE8[a * 7 + 6];
+    p->c.b18 += gGains[a * 7 + 1];
+    p->c.b19 += gGains[a * 7 + 2];
+    p->c.b1A += gGains[a * 7 + 3];
+    p->c.b1B += gGains[a * 7 + 4];
+    p->c.b1C += gGains[a * 7 + 5];
+    p->c.b1D += gGains[a * 7 + 6];
 }
 
 /* 30 frames without buttons. */
 static __inline__ void waitFrames(void) {
     while (--D_801F289A != 0) {
         frameUpdate();
-        D_801F2998[0] = 0;
+        gResultButtons[0] = 0;
         DrawSync(0);
         VSync(0);
     }
@@ -2299,12 +2299,12 @@ void growthShowNext(void) {
                 growthAdd(D_801F5014[0]);
             }
             D_801F2718 = 0;
-            D_801F2998[0] = 0;
+            gResultButtons[0] = 0;
             waitFrames();
         }
-        if (D_801F2998[0] == 5) {
-            controllerClear(D_8007E9E8);
-            D_801F2998[0] = 0;
+        if (gResultButtons[0] == 5) {
+            controllerClear(gControllers);
+            gResultButtons[0] = 0;
             D_801F5014[0] = D_801F5014[1];
             D_801F5014[1] = D_801F5014[2];
             D_801F5014[2] = 0xFF;
@@ -2323,11 +2323,11 @@ void growthShowNext(void) {
         if (D_801F5014[0] != 0xFF) {
             D_801F5018[D_801F5014[0]] = 1;
             D_801F501C[D_801F5014[0]] = 1;
-            D_801F2998[0] = 0;
+            gResultButtons[0] = 0;
         }
-    } else if (D_801F2998[0] == 5) {
-        controllerClear(D_8007E9E8);
-        D_801F2998[0] = 0;
+    } else if (gResultButtons[0] == 5) {
+        controllerClear(gControllers);
+        gResultButtons[0] = 0;
         D_801F2728 = 0;
     }
 }
@@ -2340,7 +2340,7 @@ void resultPageGrowth(void) {
     }
     if (D_801F2718 == 1) {
         resultWorkOut();
-        D_801F2998[0] = 0;
+        gResultButtons[0] = 0;
         D_801F2718 = 2;
         return;
     }
@@ -2369,7 +2369,7 @@ s32 resultFadeOut(void) {
 
 /* The buttons in the menu for healing. */
 void healMenu(void) {
-    switch (D_801F2998[0]) {
+    switch (gResultButtons[0]) {
     case 2:
         D_801F2722++;
         if (D_801F2722 >= 3) {
@@ -2385,24 +2385,24 @@ void healMenu(void) {
         resultSound(1);
         break;
     case 5:
-        controllerClear(D_8007E9E8);
-        D_801F2998[0] = 0;
+        controllerClear(gControllers);
+        gResultButtons[0] = 0;
         if (D_801F2722 != 2) {
-            if (D_8006EBC8.w30B0 & 1) {
-                D_8006EBC8.h2310[0x1E8] = D_801F2722;
+            if (gSave.w30B0 & 1) {
+                gSave.h2310[0x1E8] = D_801F2722;
             }
             resultNameHealElements();
             healParty(D_801F272C[D_801F2722]);
             resultSound(8);
             D_801F27E7 = 4;
-            D_801F2998[0] = 0;
+            gResultButtons[0] = 0;
         } else {
             resultSound(8);
             D_801F27E7 = 5;
-            D_801F2998[0] = 0;
+            gResultButtons[0] = 0;
             while (--D_801F289A != 0) {
                 frameUpdate();
-                D_801F2998[0] = 0;
+                gResultButtons[0] = 0;
                 DrawSync(0);
                 VSync(0);
             }
@@ -2412,7 +2412,7 @@ void healMenu(void) {
     case 6:
         resultSound(6);
         D_801F27E7 = 5;
-        D_801F2998[0] = 0;
+        gResultButtons[0] = 0;
         break;
     }
 }
@@ -2444,8 +2444,8 @@ u8 resultPages(void) {
     case 2:
         if (new_var) {
             k = healFindElements();
-            if (D_8006EBC8.w30B0 & 1) {
-                D_801F2722 = D_8006EBC8.h2310[0x1E8];
+            if (gSave.w30B0 & 1) {
+                D_801F2722 = gSave.h2310[0x1E8];
             }
         }
         D_801F27E7 = (k * 2) + 3;
@@ -2456,9 +2456,9 @@ u8 resultPages(void) {
     case 4:
         if (D_8006EB5D & 3) {
             D_801F27E7 = 6;
-        } else if (D_801F2998[0] == 5) {
-            controllerClear(D_8007E9E8);
-            D_801F2998[0] = 0;
+        } else if (gResultButtons[0] == 5) {
+            controllerClear(gControllers);
+            gResultButtons[0] = 0;
             resultSound(8);
             D_801F27E7 = 5;
         }
@@ -2468,14 +2468,14 @@ u8 resultPages(void) {
             D_801F27E7 = 6;
         } else {
             D_801F27E6 = 6;
-            if (D_801F2998[0] == 5) {
-                controllerClear(D_8007E9E8);
-                D_801F2998[0] = 0;
+            if (gResultButtons[0] == 5) {
+                controllerClear(gControllers);
+                gResultButtons[0] = 0;
                 D_801F27E7 = 6;
                 resultSound(8);
                 while ((--D_801F289A) != 0) {
                     frameUpdate();
-                    D_801F2998[0] = 0;
+                    gResultButtons[0] = 0;
                     DrawSync(0);
                     VSync(0);
                 }
@@ -2484,7 +2484,7 @@ u8 resultPages(void) {
         }
         break;
     case 6:
-        D_801F2998[0] = 0;
+        gResultButtons[0] = 0;
         D_801F272A = 1;
         r = resultFadeOut();
         break;
@@ -2526,13 +2526,13 @@ u8 itemTake(u16 id, s16 n) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] == id) {
-            s16 c = D_8006EBC8.b2D18[i];
+        if (gSave.h2B98[i] == id) {
+            s16 c = gSave.b2D18[i];
 
             r = c;
             if (r - n <= 0) {
-                D_8006EBC8.b2D18[i] = 0;
-                D_8006EBC8.h2B98[i] = 0;
+                gSave.b2D18[i] = 0;
+                gSave.h2B98[i] = 0;
                 /* FAKE: leaves no code; the nesting raises the weight of r, so it gets its register first */
                 do {
                     do {
@@ -2554,7 +2554,7 @@ u8 itemTake(u16 id, s16 n) {
                 } while (0);
             } else {
                 r = n;
-                D_8006EBC8.b2D18[i] = c - n;
+                gSave.b2D18[i] = c - n;
             }
         }
     }
@@ -2575,14 +2575,14 @@ s32 resultSave(void) {
 
     DrawSync(0);
     VSync(0);
-    for (i = 0, g = &D_8006EBC8; i < 3; i++) {
+    for (i = 0, g = &gSave; i < 3; i++) {
         row = &D_801F29A8[i];
         o = i * sizeof(Fighter);
         if ((D_8006EB5D & 1) == 0 && D_801F4FD0[i] != 0xFF) {
             ok[i] = 1;
             row->c.wB4 = 0;
             row->c.wB0 &= 0x39;
-            if (D_8006EBBE == 0x1D8 && D_8006EBC1 != 2) {
+            if (gEncounter == 0x1D8 && D_8006EBC1 != 2) {
                 row->c.wB0 = 0;
                 e = row;
             } else {
@@ -2638,18 +2638,18 @@ s32 resultSave(void) {
             growthNextStar(i);
         }
     }
-    D_8006EBC8.money += D_801F2714;
-    if (D_8006EBC8.money > 9999999) {
-        D_8006EBC8.money = 9999999;
+    gSave.money += D_801F2714;
+    if (gSave.money > 9999999) {
+        gSave.money = 9999999;
     }
     for (i = 0; i < 6; i++) {
         if (D_801F5058[i] & 0x8000) {
             f = 1;
             for (j = 0; j < 0xC0; j++) {
-                if (D_801F5048[i] != 0 && D_801F5048[i] == D_8006EBC8.h2B98[j]) {
-                    D_8006EBC8.b2D18[j]++;
-                    if (D_8006EBC8.b2D18[j] >= 100) {
-                        D_8006EBC8.b2D18[j] = 99;
+                if (D_801F5048[i] != 0 && D_801F5048[i] == gSave.h2B98[j]) {
+                    gSave.b2D18[j]++;
+                    if (gSave.b2D18[j] >= 100) {
+                        gSave.b2D18[j] = 99;
                     }
                     f = 0;
                     break;
@@ -2657,9 +2657,9 @@ s32 resultSave(void) {
             }
             if (f) {
                 for (j = 0; j < 0xC0; j++) {
-                    if (D_801F5048[i] != 0 && D_8006EBC8.h2B98[j] == 0) {
-                        D_8006EBC8.h2B98[j] = D_801F5048[i];
-                        D_8006EBC8.b2D18[j] = 1;
+                    if (D_801F5048[i] != 0 && gSave.h2B98[j] == 0) {
+                        gSave.h2B98[j] = D_801F5048[i];
+                        gSave.b2D18[j] = 1;
                         break;
                     }
                 }
@@ -2667,10 +2667,10 @@ s32 resultSave(void) {
         } else {
             f = 1;
             for (j = 0; j < 0x180; j++) {
-                if (D_801F5048[i] != 0 && D_801F5048[i] == D_8006EBC8.h2718[j]) {
-                    D_8006EBC8.b2A18[j]++;
-                    if (D_8006EBC8.b2A18[j] >= 100) {
-                        D_8006EBC8.b2A18[j] = 99;
+                if (D_801F5048[i] != 0 && D_801F5048[i] == gSave.h2718[j]) {
+                    gSave.b2A18[j]++;
+                    if (gSave.b2A18[j] >= 100) {
+                        gSave.b2A18[j] = 99;
                     }
                     f = 0;
                     break;
@@ -2678,9 +2678,9 @@ s32 resultSave(void) {
             }
             if (f) {
                 for (j = 0; j < 0x180; j++) {
-                    if (D_801F5048[i] != 0 && D_8006EBC8.h2718[j] == 0) {
-                        D_8006EBC8.h2718[j] = D_801F5048[i];
-                        D_8006EBC8.b2A18[j] = 1;
+                    if (D_801F5048[i] != 0 && gSave.h2718[j] == 0) {
+                        gSave.h2718[j] = D_801F5048[i];
+                        gSave.b2A18[j] = 1;
                         break;
                     }
                 }
@@ -2688,14 +2688,14 @@ s32 resultSave(void) {
         }
     }
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] == 0) {
-            D_8006EBC8.b2D18[i] = 0;
+        if (gSave.h2B98[i] == 0) {
+            gSave.b2D18[i] = 0;
         }
-        if (D_8006EBC8.b2D18[i] == 0) {
-            D_8006EBC8.h2B98[i] = 0;
+        if (gSave.b2D18[i] == 0) {
+            gSave.h2B98[i] = 0;
         }
-        if (D_8006EBC8.b2D18[i] >= 100) {
-            D_8006EBC8.b2D18[i] = 99;
+        if (gSave.b2D18[i] >= 100) {
+            gSave.b2D18[i] = 99;
         }
     }
     DrawSync(0);
@@ -2724,13 +2724,13 @@ void resultMain(void) {
     ClearImage(&r, 0, 0, 0);
     D_801F5EA4 = D_8006B3E8;
     D_8006B3E8 = 0x3F;
-    ((struct { u8 pad[0xC]; s32 wC; } *)D_8007E9E8)->wC = 0;
-    controllerClear(D_8007E9E8);
+    ((struct { u8 pad[0xC]; s32 wC; } *)gControllers)->wC = 0;
+    controllerClear(gControllers);
     resultLeaveBattle();
     D_8006B43E = 0;
     resultLoadTables();
-    D_801F2998[0] = 0;
-    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || D_8006EBBE == 0x1DD) {
+    gResultButtons[0] = 0;
+    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || gEncounter == 0x1DD) {
         D_801F2726 = 0;
         SetDispMask(0);
     }
@@ -2748,8 +2748,8 @@ void resultMain(void) {
     D_801F272A = 0;
     while (k) {
         resultFrameBegin();
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         resultNextLoaded();
         k = resultFrame();
         resultFrameEnd();

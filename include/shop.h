@@ -21,7 +21,7 @@ typedef struct {
 
 /* all three */
 extern volatile s32 D_801DFD04;   /* no drawing while textures are uploaded */
-extern s32 D_801DFDFC;            /* brightness, 0x80: full */
+extern s32 gShopBrightness;            /* brightness, 0x80: full */
 extern s16 D_801DFE00;            /* red of the cursor */
 extern s16 D_801DFE02;            /* and its direction */
 extern s32 D_801DFE04;            /* line the needle points to */
@@ -29,7 +29,7 @@ extern s32 D_801DFE08;            /* its angle */
 extern s32 D_801DFE0C;            /* steps done on the way to the next line */
 extern s32 D_801DFE14, D_801DFE18, D_801DFE1C;   /* the same for the second column */
 extern u8 D_801DFE24[];           /* Shift-JIS for each letter of the game */
-extern void *D_801DFE30[8];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll */
+extern void *gShopWindowParts[8];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll */
 extern s32 *D_801DFE80;           /* "gaij", extra letters */
 extern Model *D_801DFE88;         /* "deco" */
 extern Model *D_801DFE8C;         /* "hari", the needle */

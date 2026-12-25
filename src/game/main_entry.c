@@ -8,7 +8,7 @@
 
 __asm__(".extern D_8006CE2C, 4"); /* gives the assembler its size, so it uses $gp */
 
-extern Pad D_8007E9E8;            /* the controller, ... */
+extern Pad gControllers;            /* the controller, ... */
 extern u8 D_8007EAA8[];           /* ... and what the library writes, 0x24 bytes each */
 
 #define TEST_MEMORY     ((u32 *)0x80200000)   /* past the 2 MB of a console */
@@ -58,7 +58,7 @@ int main(void) {
     } else {
         D_8006CE2C.now = PROGRAM_FIELD;
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         Program *e;
         s32 fd;
         s32 size;
@@ -81,7 +81,7 @@ int main(void) {
     }
     mainInit();
     newGameInit();
-    if ((D_8007E9E8.held & PAD_CANCEL) && D_8006B3F7 == 0 && D_8006B3F4 == 0) {
+    if ((gControllers.held & PAD_CANCEL) && D_8006B3F7 == 0 && gDevMachine == 0) {
         PadStopCom();
         PadInitDirect(D_8007EAA8, D_8007EAA8 + 0x24);
         PadStartCom();

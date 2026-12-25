@@ -15,7 +15,7 @@ typedef struct { u8 p[0xC]; s32 wC; u8 p1[0x27]; u8 b37; } Pd_h5C6C;
 typedef void (*F_63F98_h5C6C)(void);
 typedef void (*F_63F94_h5C6C)(void);
 typedef void (*F_63F80_h5C6C)(s32);
-extern s32 D_80063FA8_h5C6C asm("D_80063FA8");
+extern s32 _padSioChan_h5C6C asm("_padSioChan");
 extern s32 D_80063FB8_h5C6C asm("D_80063FB8");
 extern s32 D_80063FA4_h5C6C asm("D_80063FA4");
 extern F_63F98_h5C6C D_80063F98_h5C6C asm("D_80063F98");
@@ -24,7 +24,7 @@ extern s32 D_80063F38_h5C6C asm("D_80063F38");
 extern F_63F80_h5C6C D_80063F80_h5C6C asm("D_80063F80");
 extern s32 _padExchangeHead_h5C6C(Pd_h5C6C *, s32) asm("_padExchangeHead");
 s32 _padStepCommand(Pd_h5C6C *p) {
-    if (D_80063FA8_h5C6C == D_80063FB8_h5C6C && D_80063FA4_h5C6C != 0) {
+    if (_padSioChan_h5C6C == D_80063FB8_h5C6C && D_80063FA4_h5C6C != 0) {
         D_80063F98_h5C6C();
         D_80063F94_h5C6C();
     }
@@ -83,10 +83,10 @@ typedef struct { u8 len; u8 *ptr; } Aln_h5EB4;
 typedef struct Pd_h5EB4 { u16 *w0; Act_h5EB4 *w4; u8 *w8; struct Pd_h5EB4 *wC; u8 p10[0x27]; u8 b37; s32 w38; u8 *w3C; u8 *w40; volatile u8 b44; u8 b45, b46, b47, b48, b49, b4A[6]; u8 b50; u8 p51[0x12]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h5EB4;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h5EB4;
 typedef struct { volatile s32 s, m; } Irq_h5EB4;
-extern Sio_h5EB4 *D_80063FCC_h5EB4 asm("D_80063FCC");
+extern Sio_h5EB4 *padSioRegs_h5EB4 asm("padSioRegs");
 extern Irq_h5EB4 *D_80063FC8_h5EB4 asm("D_80063FC8");
 extern s32 D_80063FAC_h5EB4 asm("D_80063FAC");
-extern s32 D_80063FA8_h5EB4 asm("D_80063FA8");
+extern s32 _padSioChan_h5EB4 asm("_padSioChan");
 extern s32 D_80063FC0_h5EB4[] asm("D_80063FC0");
 extern Pd_h5EB4 *D_80063F9C_h5EB4 asm("D_80063F9C");
 extern s32 D_80063F30_h5EB4 asm("D_80063F30");
@@ -96,7 +96,7 @@ extern u32 D_8006EA60_h5EB4 asm("D_8006EA60");
 extern u32 D_8006EA64_h5EB4 asm("D_8006EA64");
 extern u8 *D_8006E7C0_h5EB4 asm("D_8006E7C0");
 extern s32 (*D_80063F68_h5EB4)(s32) asm("D_80063F68");
-extern void (*D_80063F6C_h5EB4)(Pd_h5EB4 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h5EB4)(Pd_h5EB4 *) asm("_padFuncClrInfo");
 extern s32 (*D_80063F70_h5EB4)(Pd_h5EB4 *, s32) asm("D_80063F70");
 extern void (*D_80063F74_h5EB4)(Pd_h5EB4 *) asm("D_80063F74");
 extern void (*D_80063F88_h5EB4)(Pd_h5EB4 *) asm("D_80063F88");
@@ -135,7 +135,7 @@ s32 _padStepData(Pd_h5EB4 *p) {
             }
         }
     }
-    n = D_80063FA8_h5EB4 == 0;
+    n = _padSioChan_h5EB4 == 0;
     q = 0;
     while (D_80063F30_h5EB4 >= 2 && D_80063FC0_h5EB4[n] >= 0) {
         if (D_80063FC0_h5EB4[n] > 0) {

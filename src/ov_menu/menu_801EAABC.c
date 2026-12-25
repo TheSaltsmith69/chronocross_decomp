@@ -144,11 +144,11 @@ void cardSetMessages(s32 page) {
         D_801F3C78 = 0;
         break;
     }
-    D_8007EE88->draw.clip.x = 0;
-    D_8007EE88->draw.clip.y = 0;
-    D_8007EE88->draw.clip.w = 0x280;
-    D_8007EE88->draw.clip.h = 0x1C0;
-    d = &D_8007EE88[1];
+    gDrawBuffers->draw.clip.x = 0;
+    gDrawBuffers->draw.clip.y = 0;
+    gDrawBuffers->draw.clip.w = 0x280;
+    gDrawBuffers->draw.clip.h = 0x1C0;
+    d = &gDrawBuffers[1];
     d->draw.clip.x = 0;
     d->draw.clip.y = 0;
     d->draw.clip.w = 0x280;
@@ -166,8 +166,8 @@ void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
         x = bx + (n - 8) * 34 + 8;
         y = by + 0x30;
     }
-    p = (LINE_F4 *)D_1F800014;
-    D_1F800014 = (u8 *)(p + 1);
+    p = (LINE_F4 *)gPacket;
+    gPacket = (u8 *)(p + 1);
     setLineF4(p);
     p->x0 = x - 1;
     p->y0 = y - 1;
@@ -179,8 +179,8 @@ void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
     p->y3 = y + 0x20;
     setRGB0(p, 0xFF, 0xFF, 0xFF);
     AddPrim(ot, p);
-    q = (LINE_F2 *)D_1F800014;
-    D_1F800014 = (u8 *)(q + 1);
+    q = (LINE_F2 *)gPacket;
+    gPacket = (u8 *)(q + 1);
     setLineF2(q);
     q->x0 = x - 1;
     q->y0 = y + 0x20;
@@ -192,7 +192,7 @@ void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
 
 /* Does this block hold a saved game of ours? */
 s32 cardBlockIsOurs(s32 block) {
-    return strstr(D_801F46D0[D_801F4B98[block][D_801F3CB0]][D_801F3CB0].name, "USCHRO") != 0;
+    return strstr(D_801F46D0[D_801F4B98[block][gCard]][gCard].name, "USCHRO") != 0;
 }
 
 /* First save slot number (0-14) not used by a file on the card, or -1. */
@@ -203,9 +203,9 @@ s32 cardFreeNumber(void) {
     for (i = 0xE; i >= 0; i--) {
         use[i] = 0;
     }
-    for (i = 0; i < D_801F46C8[D_801F3CB0]; i++) {
+    for (i = 0; i < D_801F46C8[gCard]; i++) {
         if (cardBlockIsOurs(i) != 0) {
-            use[strtoul(&D_801F46D0[D_801F4B98[i][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0)] = 1;
+            use[strtoul(&D_801F46D0[D_801F4B98[i][gCard]][gCard].name[18], &gMenu.end, 0)] = 1;
         }
     }
     for (i = 0; i < 0xF; i++) {
@@ -220,7 +220,7 @@ s32 cardFreeNumber(void) {
 void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
     s32 i, c, dy, col;
 
-    for (i = 0; i < D_801F46C8[D_801F3CB0]; i++) {
+    for (i = 0; i < D_801F46C8[gCard]; i++) {
         c = i;
         dy = 0;
         col = 0x404040;
@@ -238,7 +238,7 @@ void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot) {
         } else {
             s32 e = dy + 0xE;
 
-            cardDrawFileIcon(x + c * 34 + 8, y + e, strtoul(D_801F46D0[D_801F4B98[i][D_801F3CB0]][D_801F3CB0].name + 18, &D_801F4100.end, 0) + 1, ot, col);
+            cardDrawFileIcon(x + c * 34 + 8, y + e, strtoul(D_801F46D0[D_801F4B98[i][gCard]][gCard].name + 18, &gMenu.end, 0) + 1, ot, col);
         }
     }
     cardDrawBlockFrame(x, y, sel, ot);
@@ -250,13 +250,13 @@ void cardDrawProgress(s32 x, s32 y, void *ot) {
     POLY_G4 *q;
     s32 i;
 
-    menuDrawPart(x, y, D_801F4000[0], 0x51, ot, 0, 0x808080);
+    menuDrawPart(x, y, gMenuWindowParts[0], 0x51, ot, 0, 0x808080);
     for (i = 0; i < 2; i++) {
         do { /* FAKE: only steers register allocation */
-            q = (POLY_G4 *)D_1F800014;
+            q = (POLY_G4 *)gPacket;
         } while (0);
         p[i] = q;
-        D_1F800014 = (u8 *)(q + 1);
+        gPacket = (u8 *)(q + 1);
         setlen(p[i], 8);
         do { /* FAKE: only steers register allocation */
             p[i]->code = 0x38;
@@ -311,7 +311,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
 
     nm[12] = 0;
     nm[13] = 0;
-    bitsBegin(D_801F44E4[D_801F4B98[block][D_801F3CB0]].info);
+    bitsBegin(D_801F44E4[D_801F4B98[block][gCard]].info);
     for (i = 0; i < 12; i++) {
         nm[i] = bitsRead(8);
     }
@@ -323,7 +323,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     a = bitsRead(8);
     b = bitsRead(0x10);
     D_801F44BC = bitsRead(2);
-    bitsEnd(D_801F44E4[D_801F4B98[block][D_801F3CB0]].info);
+    bitsEnd(D_801F44E4[D_801F4B98[block][gCard]].info);
     if (D_801F44BC != 0 && D_801F31A4 == 2) {
         return;
     }
@@ -337,13 +337,13 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
             break;
         }
     }
-    cardDrawPortraits(x + 4, y + 0xC, D_8007EE0C + 4);
+    cardDrawPortraits(x + 4, y + 0xC, gOt + 4);
     formatText(buf, "%2d", a & 0xFF);
     if (D_801F44BC & 1) {
-        menuDrawPart(x + 0x130, y + 0x14, D_801F4000[0], 6, ot, 0, 0x108080);
+        menuDrawPart(x + 0x130, y + 0x14, gMenuWindowParts[0], 6, ot, 0, 0x108080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x108080);
     } else {
-        menuDrawPart(x + 0x130, y + 0x14, D_801F4000[0], 6, ot, 0, 0x808080);
+        menuDrawPart(x + 0x130, y + 0x14, gMenuWindowParts[0], 6, ot, 0, 0x808080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x808080);
     }
     sec = tm / 60;
@@ -351,7 +351,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     sec = sec % 60;
     hr = min / 60;
     min = min % 60;
-    menuDrawPart(x + 0x161, y + 0xE, D_801F4000[0], 0x24, ot, 0, 0x808080);
+    menuDrawPart(x + 0x161, y + 0xE, gMenuWindowParts[0], 0x24, ot, 0, 0x808080);
     formatText(buf, "%03d:%02d:%02d", hr, min, sec);
     menuDrawSmallDigitsWhite(x + 0x181, y + 0xE, buf, ot);
     formatText(buf, "%9d", mon);
@@ -386,7 +386,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
         }
     }
     menuDrawSmallDigitsWhite(x + 0x168, y + 0x1C, buf, ot);
-    menuDrawPart(x + 0x1C0, y + 0x1C, D_801F4000[0], 0x21, ot, 0, 0x808080);
+    menuDrawPart(x + 0x1C0, y + 0x1C, gMenuWindowParts[0], 0x21, ot, 0, 0x808080);
     if (D_801F3C7C >= 2) {
         j = 0;
         do {
@@ -453,8 +453,8 @@ void cardDrawPortraits(s32 x, s32 y, void *ot) {
 
     if (cardUploadPortraits() == 0) {
         for (i = 0; i < D_801F4478; i++) {
-            p[i] = t = (POLY_FT4 *)D_1F800014;
-            D_1F800014 = (u8 *)(t + 1);
+            p[i] = t = (POLY_FT4 *)gPacket;
+            gPacket = (u8 *)(t + 1);
             p[i]->x0 = x + i * 64;
             p[i]->y0 = y;
             p[i]->x1 = x + i * 64 + 64;
@@ -487,38 +487,38 @@ void cardDrawPortraits(s32 x, s32 y, void *ot) {
 void cardMoveCursor(void) {
     if (D_8007E9EE & PAD_LEFT) {
         menuPlaySound(1);
-        D_801F3C68--;
-        if (D_801F3C68 < 0) {
-            D_801F3C68 = 0xE;
+        gCardBlock--;
+        if (gCardBlock < 0) {
+            gCardBlock = 0xE;
         }
         D_801F3C7C = 0;
         D_801F3C88 = 1;
     }
     if (D_8007E9EE & PAD_RIGHT) {
         menuPlaySound(1);
-        D_801F3C68++;
-        if (D_801F3C68 >= 0xF) {
-            D_801F3C68 = 0;
+        gCardBlock++;
+        if (gCardBlock >= 0xF) {
+            gCardBlock = 0;
         }
         D_801F3C7C = 0;
         D_801F3C88 = 1;
     }
     if (D_8007E9EE & PAD_DOWN) {
         menuPlaySound(1);
-        if (D_801F3C68 < 7) {
-            D_801F3C68 += 8;
-        } else if (D_801F3C68 >= 8) {
-            D_801F3C68 -= 8;
+        if (gCardBlock < 7) {
+            gCardBlock += 8;
+        } else if (gCardBlock >= 8) {
+            gCardBlock -= 8;
         }
         D_801F3C7C = 0;
         D_801F3C88 = 1;
     }
     if (D_8007E9EE & PAD_UP) {
         menuPlaySound(1);
-        if (D_801F3C68 < 7) {
-            D_801F3C68 += 8;
-        } else if (D_801F3C68 >= 8) {
-            D_801F3C68 -= 8;
+        if (gCardBlock < 7) {
+            gCardBlock += 8;
+        } else if (gCardBlock >= 8) {
+            gCardBlock -= 8;
         }
         D_801F3C7C = 0;
         D_801F3C88 = 1;
@@ -536,7 +536,7 @@ s32 cardPage(s32 buffer) {
     s32 e0[2], e1[2], e2[2], e3[2], e4[2], e5[2], e6[2], e7[2], e8[2], e9[2], e10[2];
     s32 x0, y0, x1, y1, x2, y2, x3, y3;
     s32 i, j, k, n, f, g;
-    Menu *m = &D_801F4100;
+    Menu *m = &gMenu;
 
     D_801F4470 = 0;
     y1 = 0x140;
@@ -558,77 +558,77 @@ s32 cardPage(s32 buffer) {
     case PAGE_START:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            D_801F4100.item--;
+            gMenu.item--;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            D_801F4100.item++;
+            gMenu.item++;
         }
         if (pressedAlone(PAD_OK)) {
-            if (D_800E21F8 == 0 || D_801F4100.item != 0) {
+            if (D_800E21F8 == 0 || gMenu.item != 0) {
                 if (textQueueAllDone() != 0) {
                     menuPlaySound(8);
-                    D_801F4100.page++;
-                    cardSetMessages(D_801F4100.page);
+                    gMenu.page++;
+                    cardSetMessages(gMenu.page);
                 }
             } else {
                 menuPlaySound(24);
             }
         }
-        if (D_801F4100.item < 0) {
-            D_801F4100.item = 1;
-        } else if (D_801F4100.item >= 2) {
-            D_801F4100.item = 0;
+        if (gMenu.item < 0) {
+            gMenu.item = 1;
+        } else if (gMenu.item >= 2) {
+            gMenu.item = 0;
         }
-        menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, D_801F4100.item + 0x26), x0 + 8, y0 + 12, 0x808080);
+        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), x0 + 8, y0 + 12, 0x808080);
         break;
     case PAGE_SLOT:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            D_801F3CB0--;
-            D_801F4100.delay = 2;
+            gCard--;
+            gMenu.delay = 2;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            D_801F3CB0++;
-            D_801F4100.delay = 2;
+            gCard++;
+            gMenu.delay = 2;
         }
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
-            D_801F4100.page++;
-            D_801F3CBC[D_801F3CB0] = 0;
+            gMenu.page++;
+            gCardStates[gCard] = 0;
             D_801F3CC4 = 0;
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
             D_801F3C9C = 0;
             D_801F4688 = 0;
             D_801F3C78 = 0;
         }
-        if (D_801F3CB0 < 0) {
-            D_801F3CB0 = 1;
-        } else if (D_801F3CB0 >= 2) {
-            D_801F3CB0 = 0;
+        if (gCard < 0) {
+            gCard = 1;
+        } else if (gCard >= 2) {
+            gCard = 0;
         }
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x40, y1 + (dy = D_801F3CB0 * 18 + 0x1E), 1, D_8007EE0C + 4);
+            menuDrawCursor(x1 + 0x40, y1 + (dy = gCard * 18 + 0x1E), 1, gOt + 4);
         }
         if (D_801F31A4 == 0) {
-            menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-            menuDrawText(menuMessage(D_800E6968, D_801F4100.item + 0x26), x0 + 8, y0 + 12, 0x808080);
+            menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), x0 + 8, y0 + 12, 0x808080);
         }
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, 0x28), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x28), x1 + 8, y1 + 12, 0x808080);
         break;
     case PAGE_CHECK:
-        if ((D_801F3CBC[D_801F3CB0] & 0x20) && D_801F4688 == 0xFF) {
+        if ((gCardStates[gCard] & 0x20) && D_801F4688 == 0xFF) {
             menuPlaySound(8);
-            D_801F4100.page = (D_801F4100.item + 1) << 4;
-            if (D_801F4100.page == PAGE_SAVE) {
+            gMenu.page = (gMenu.item + 1) << 4;
+            if (gMenu.page == PAGE_SAVE) {
                 f = 0;
-                if (D_801F46C8[D_801F3CB0] == 15) {
-                    for (i = 0; i < D_801F46C8[D_801F3CB0]; i++) {
+                if (D_801F46C8[gCard] == 15) {
+                    for (i = 0; i < D_801F46C8[gCard]; i++) {
                         if (cardBlockIsOurs(i) != 0) {
                             f = 1;
                         }
@@ -637,50 +637,50 @@ s32 cardPage(s32 buffer) {
                     f = 1;
                 }
                 if (f == 0) {
-                    D_801F4100.page = PAGE_FULL;
+                    gMenu.page = PAGE_FULL;
                 }
             } else {
-                for (k = 0, g = 0; k < D_801F46C8[D_801F3CB0]; k++) {
+                for (k = 0, g = 0; k < D_801F46C8[gCard]; k++) {
                     if (cardBlockIsOurs(k) != 0) {
                         g = 1;
                     }
                 }
                 if (g == 0) {
-                    D_801F4100.page = PAGE_NO_DATA;
+                    gMenu.page = PAGE_NO_DATA;
                 }
             }
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
             D_801F3C7C = 0;
             D_801F3C88 = 1;
             D_801F3C9C = 0;
             D_801F4688 = 0;
             D_801F3C78 = 0;
         } else {
-            cardDrawProgress(x0 + 0x80, y0 - 0x20, D_8007EE0C + 4);
-            if ((D_801F3CBC[D_801F3CB0] & 0x10) || (D_801F3CBC[D_801F3CB0] & 8)) {
-                if (D_801F3CBC[D_801F3CB0] & 8) {
-                    D_801F46C8[D_801F3CB0] = 15;
+            cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
+            if ((gCardStates[gCard] & 0x10) || (gCardStates[gCard] & 8)) {
+                if (gCardStates[gCard] & 8) {
+                    D_801F46C8[gCard] = 15;
                 }
-                D_801F3C9C += (16 - D_801F46C8[D_801F3CB0]) * 1500;
+                D_801F3C9C += (16 - D_801F46C8[gCard]) * 1500;
                 if (D_801F3C9C > 0xFF00) {
                     D_801F3C9C = 0xFF00;
                 }
                 D_801F4688 = D_801F3C9C >> 8;
             }
             D_801F3C78++;
-            menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x29), x0 + 8, y0 + 12, 0x808080);
-            menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-            menuDrawText(menuMessage(D_800E6968, 0x2B), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x29), x0 + 8, y0 + 12, 0x808080);
+            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
         }
         break;
     case PAGE_SAVE:
-        menuDrawPart(x2, y2, D_801F4000[0], D_801F3CB0 + 0x52, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawPart(x3, y3, D_801F4000[0], 0x54, D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
         if (textQueueAllDone() != 0) {
             {
-                DrawBuffer *r0 = &D_8007EE88[0];
-                DrawBuffer *r1 = &D_8007EE88[1];
+                DrawBuffer *r0 = &gDrawBuffers[0];
+                DrawBuffer *r1 = &gDrawBuffers[1];
 
                 r0->draw.clip.x = 0;
                 r0->draw.clip.y = 0;
@@ -692,52 +692,52 @@ s32 cardPage(s32 buffer) {
                 r1->draw.clip.h = y1 - 4;
             }
         } else {
-            menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-            menuDrawText(menuMessage(D_800E6968, 0x2C), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2C), x1 + 8, y1 + 12, 0x808080);
         }
-        cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
+        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
         cardMoveCursor();
-        if (D_801F3C68 < D_801F46C8[D_801F3CB0]) {
-            if (cardBlockIsOurs(D_801F3C68) != 0) {
-                cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-                formatText(buf, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
-                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf, D_8007EE0C + 4);
+        if (gCardBlock < D_801F46C8[gCard]) {
+            if (cardBlockIsOurs(gCardBlock) != 0) {
+                cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+                formatText(buf, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf, gOt + 4);
             } else {
-                menuDrawText(menuMessage(D_800E6968, 0x2D), x3 + 8, y3 + 12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
             }
             if (pressedAlone(PAD_OK)) {
-                if (cardBlockIsOurs(D_801F3C68) != 0) {
+                if (cardBlockIsOurs(gCardBlock) != 0) {
                     menuPlaySound(8);
-                    D_801F4100.page = PAGE_OVERWRITE;
-                    D_801F4100.w30[0] = 1;
-                    cardSetMessages(D_801F4100.page);
+                    gMenu.page = PAGE_OVERWRITE;
+                    gMenu.w30[0] = 1;
+                    cardSetMessages(gMenu.page);
                 } else {
                     menuPlaySound(24);
                 }
             }
         } else {
-            menuDrawText(menuMessage(D_800E6968, 0x2E), x3 + 8, y3 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2E), x3 + 8, y3 + 12, 0x808080);
             if (pressedAlone(PAD_OK)) {
                 menuPlaySound(8);
-                if (D_801F3CBC[D_801F3CB0] & 8) {
-                    D_801F4100.page = PAGE_FORMAT;
-                    D_801F4100.w30[0] = 1;
+                if (gCardStates[gCard] & 8) {
+                    gMenu.page = PAGE_FORMAT;
+                    gMenu.w30[0] = 1;
                 } else {
-                    D_801F4100.page++;
+                    gMenu.page++;
                     D_801F3C6C = 1;
                 }
-                cardSetMessages(D_801F4100.page);
+                cardSetMessages(gMenu.page);
             }
         }
         break;
     case PAGE_SAVING:
-        menuDrawPart(x2, y2, D_801F4000[0], D_801F3CB0 + 0x52, D_8007EE0C + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
-        menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x2F), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, 0x2B), x1 + 8, y1 + 12, 0x808080);
-        i = D_801F3C68;
+        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
+        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x2F), x0 + 8, y0 + 12, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
+        i = gCardBlock;
         n = 0;
         if (i >= 8) {
             i -= 8;
@@ -746,9 +746,9 @@ s32 cardPage(s32 buffer) {
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            cardDrawFileIcon(x2 + i * 34 + 8, y2 + (dy = n + 14), cardFreeNumber() + 1, D_8007EE0C + 4, 0x808080);
+            cardDrawFileIcon(x2 + i * 34 + 8, y2 + (dy = n + 14), cardFreeNumber() + 1, gOt + 4, 0x808080);
         }
-        cardDrawProgress(x0 + 0x80, y0 - 0x20, D_8007EE0C + 4);
+        cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
         if (D_801F3C78 >= 51) {
             D_801F3C9C += 0x400;
             if (D_801F3C9C > 0xFF00) {
@@ -757,88 +757,88 @@ s32 cardPage(s32 buffer) {
             D_801F4688 = D_801F3C9C >> 8;
         }
         D_801F3C78++;
-        if (D_8006B3F4 | D_8006B456) {
+        if (gDevMachine | D_8006B456) {
             formatText(buf, "%4d", D_801F3C74);
-            menuDrawDigitsWhite(x3, y3 - 0x20, buf, D_8007EE0C + 5);
+            menuDrawDigitsWhite(x3, y3 - 0x20, buf, gOt + 5);
         }
         if (D_801F3C6C == 0) {
             if (D_801F3CAC != 0) {
                 cardButtonsOn();
-                D_801F4100.page = PAGE_SAVE_FAILED;
+                gMenu.page = PAGE_SAVE_FAILED;
                 D_801F3C78 = 0;
-                cardSetMessages(D_801F4100.page);
+                cardSetMessages(gMenu.page);
                 D_801F3CAC = 0;
                 saveFree();
             } else if (D_801F3CA4 == 0 && D_801F4688 >= 0xFF) {
                 cardSync(0, &e0[0], &e0[1]);
                 D_801F3CA4 = 0;
                 D_801F4688 = 0;
-                D_801F3CBC[0] = D_801F3CBC[1] = 0;
+                gCardStates[0] = gCardStates[1] = 0;
                 D_801F4688 = 0;
-                D_801F4100.page = D_801F3C8C;
+                gMenu.page = D_801F3C8C;
                 menuPlaySoundVolume(0x19, 0x20);
                 menuPlaySoundVolume(0x76, 0x40);
                 D_800E21F0 = 1;
                 saveFree();
                 cardButtonsOn();
-                cardSetMessages(D_801F4100.page);
+                cardSetMessages(gMenu.page);
             }
         }
         break;
     case PAGE_OVERWRITE:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            D_801F4100.w30[0]--;
+            gMenu.w30[0]--;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            D_801F4100.w30[0]++;
+            gMenu.w30[0]++;
         }
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
-            if (D_801F4100.w30[0] == 0) {
+            if (gMenu.w30[0] == 0) {
                 D_801F3C6C = 2;
-                D_801F4100.page = PAGE_SAVING;
+                gMenu.page = PAGE_SAVING;
                 D_801F3C78 = 0;
             } else {
-                D_801F4100.page = PAGE_SAVE;
+                gMenu.page = PAGE_SAVE;
                 D_801F3C7C = 0;
                 D_801F3C88 = 1;
                 D_801F3C9C = 0;
                 D_801F4688 = 0;
                 D_801F3C78 = 0;
             }
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
         }
-        if (D_801F4100.w30[0] < 0) {
-            D_801F4100.w30[0] = 1;
-        } else if (D_801F4100.w30[0] >= 2) {
-            D_801F4100.w30[0] = 0;
+        if (gMenu.w30[0] < 0) {
+            gMenu.w30[0] = 1;
+        } else if (gMenu.w30[0] >= 2) {
+            gMenu.w30[0] = 0;
         }
-        menuDrawPart(x2, y2, D_801F4000[0], D_801F3CB0 + 0x52, D_8007EE0C + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
-        menuDrawPart(x3, y3, D_801F4000[0], 0x54, D_8007EE0C + 4, 0, 0x808080);
-        cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-        formatText(buf2, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
-        menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf2, D_8007EE0C + 4);
+        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
+        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
+        cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+        formatText(buf2, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+        menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf2, gOt + 4);
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = D_801F4100.w30[0] * 22 + 0x20), 1, D_8007EE0C + 4);
+            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.w30[0] * 22 + 0x20), 1, gOt + 4);
         }
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, 0x31), x1 + 8, y1 + 12, 0x808080);
-        menuDrawPart(x1 + 0x108, y1 + 0x10, D_801F4000[0], 0x57, D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x31), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(x1 + 0x108, y1 + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
         menuDrawText("YES", x1 + 0x126, y1 + 0x20, 0x808080);
         menuDrawText("NO", x1 + 0x126, y1 + 0x36, 0x808080);
         break;
     case PAGE_LOAD:
-        menuDrawPart(x2, y2, D_801F4000[0], D_801F3CB0 + 0x52, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawPart(x3, y3, D_801F4000[0], 0x54, D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
         if (textQueueAllDone() != 0) {
             {
-                DrawBuffer *r0 = &D_8007EE88[0];
-                DrawBuffer *r1 = &D_8007EE88[1];
+                DrawBuffer *r0 = &gDrawBuffers[0];
+                DrawBuffer *r1 = &gDrawBuffers[1];
 
                 r0->draw.clip.x = 0;
                 r0->draw.clip.y = 0;
@@ -850,29 +850,29 @@ s32 cardPage(s32 buffer) {
                 r1->draw.clip.h = y1 - 4;
             }
         } else {
-            menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-            menuDrawText(menuMessage(D_800E6968, 0x2C), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2C), x1 + 8, y1 + 12, 0x808080);
         }
-        cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
+        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
         cardMoveCursor();
-        if (D_801F3C68 < D_801F46C8[D_801F3CB0]) {
-            if (cardBlockIsOurs(D_801F3C68) != 0) {
-                cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-                formatText(buf3, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
-                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf3, D_8007EE0C + 4);
+        if (gCardBlock < D_801F46C8[gCard]) {
+            if (cardBlockIsOurs(gCardBlock) != 0) {
+                cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+                formatText(buf3, "%2d", strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
+                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf3, gOt + 4);
                 if ((D_801F44BC & 1) && D_801F31A4 == 2) {
-                    menuDrawText(menuMessage(D_800E6968, 0x85), x3 + 8, y3 + 12, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x85), x3 + 8, y3 + 12, 0x808080);
                 } else if ((D_801F44BC & 2) && D_801F31A4 == 2) {
-                    menuDrawText(menuMessage(D_800E6968, 0x84), x3 + 8, y3 + 12, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x84), x3 + 8, y3 + 12, 0x808080);
                 }
             } else {
-                menuDrawText(menuMessage(D_800E6968, 0x2D), x3 + 8, y3 + 12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
             }
             if (pressedAlone(PAD_OK)) {
-                if (cardBlockIsOurs(D_801F3C68) != 0 && (D_801F44BC == 0 || D_801F31A4 != 2)) {
+                if (cardBlockIsOurs(gCardBlock) != 0 && (D_801F44BC == 0 || D_801F31A4 != 2)) {
                     menuPlaySound(8);
-                    D_801F4100.page++;
-                    cardSetMessages(D_801F4100.page);
+                    gMenu.page++;
+                    cardSetMessages(gMenu.page);
                     D_801F3C70 = 1;
                     D_801F3C90 = 0;
                 } else {
@@ -883,17 +883,17 @@ s32 cardPage(s32 buffer) {
             if (pressedAlone(PAD_OK)) {
                 menuPlaySound(24);
             }
-            menuDrawText(menuMessage(D_800E6968, 0x32), x3 + 8, y3 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x32), x3 + 8, y3 + 12, 0x808080);
         }
         break;
     case PAGE_LOADING:
-        menuDrawPart(x2, y2, D_801F4000[0], D_801F3CB0 + 0x52, D_8007EE0C + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
-        menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x33), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, 0x2B), x1 + 8, y1 + 12, 0x808080);
-        cardDrawProgress(x0 + 0x80, y0 - 0x20, D_8007EE0C + 4);
+        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
+        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x33), x0 + 8, y0 + 12, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
+        cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
         if (D_801F3C78 >= 51) {
             D_801F3C9C += 0x438;
             if (D_801F3C9C > 0xFF00) {
@@ -908,88 +908,88 @@ s32 cardPage(s32 buffer) {
             D_801F3C90 = 1;
         }
         if (D_801F3C70 == 0 && D_801F3CA4 == 0 && D_801F3C94 == 1 && D_801F4688 >= 0xFF) {
-            D_801F4100.page = D_801F3C8C;
-            cardSetMessages(D_801F4100.page);
+            gMenu.page = D_801F3C8C;
+            cardSetMessages(gMenu.page);
             D_801F319C = 1;
             D_801F3188 = 0;
             for (j = 0; j < 3; j++) {
-                if (D_8006EBC8.b2DE4[j] < 0x2C) {
+                if (gSave.b2DE4[j] < 0x2C) {
                     D_801F3188++;
                 }
             }
         }
         if (D_801F3C70 == 0 && D_801F3CA4 == 0 && D_801F3C94 != 1) {
             if (D_801F3C94 == 0) {
-                D_801F4100.page = PAGE_LOAD_FAILED;
+                gMenu.page = PAGE_LOAD_FAILED;
             } else {
-                D_801F4100.page = PAGE_DAMAGED;
+                gMenu.page = PAGE_DAMAGED;
             }
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
         }
         break;
     case PAGE_FORMAT:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            D_801F4100.w30[0]--;
+            gMenu.w30[0]--;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            D_801F4100.w30[0]++;
+            gMenu.w30[0]++;
         }
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
-            if (D_801F4100.w30[0] == 0) {
-                D_801F4100.page = PAGE_FORMATTING;
+            if (gMenu.w30[0] == 0) {
+                gMenu.page = PAGE_FORMATTING;
                 D_801F3C78 = 0;
                 D_801F3C98 = 0;
             } else {
-                D_801F3CBC[0] = D_801F3CBC[1] = 0;
+                gCardStates[0] = gCardStates[1] = 0;
                 D_801F4688 = 0;
-                D_801F4100.page = D_801F3C8C;
+                gMenu.page = D_801F3C8C;
             }
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
         }
-        if (D_801F4100.w30[0] < 0) {
-            D_801F4100.w30[0] = 1;
-        } else if (D_801F4100.w30[0] >= 2) {
-            D_801F4100.w30[0] = 0;
+        if (gMenu.w30[0] < 0) {
+            gMenu.w30[0] = 1;
+        } else if (gMenu.w30[0] >= 2) {
+            gMenu.w30[0] = 0;
         }
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = D_801F4100.w30[0] * 22 + 0x20), 1, D_8007EE0C + 4);
+            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.w30[0] * 22 + 0x20), 1, gOt + 4);
         }
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x35), x1 + 8, y1 + 12, 0x808080);
-        menuDrawPart(x1 + 0x108, y1 + 0x10, D_801F4000[0], 0x57, D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x35), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(x1 + 0x108, y1 + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
         menuDrawText("YES", x1 + 0x126, y1 + 0x20, 0x808080);
         menuDrawText("NO", x1 + 0x126, y1 + 0x36, 0x808080);
         break;
     case PAGE_FORMATTING:
     case PAGE_FORMATTED:
-        if ((D_801F3CBC[D_801F3CB0] & 4) && (D_801F3CBC[D_801F3CB0] & 0x10)) {
+        if ((gCardStates[gCard] & 4) && (gCardStates[gCard] & 0x10)) {
             cardSync(0, &e1[0], &e1[1]);
             D_801F3CA4 = 0;
-            D_801F4100.page = PAGE_SAVING;
+            gMenu.page = PAGE_SAVING;
             D_801F3C6C = 1;
-            cardSetMessages(D_801F4100.page);
+            cardSetMessages(gMenu.page);
         }
-        menuDrawPart(x0, y0, D_801F4000[0], 0x55, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x37), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        menuDrawText(menuMessage(D_800E6968, 0x2B), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x37), x0 + 8, y0 + 12, 0x808080);
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
         if (textQueueAllDone() != 0 && D_801F3C98 == 0) {
             cardSync(0, &e2[0], &e2[1]);
             D_801F3CA4 = 0;
-            if (_card_format(D_801F3CB0 << 4) != 0) {
+            if (_card_format(gCard << 4) != 0) {
                 D_801F3CC4 = 0;
-                D_801F3CBC[D_801F3CB0] = 0;
+                gCardStates[gCard] = 0;
                 D_801F3C98 = 1;
-                D_801F4100.page++;
+                gMenu.page++;
             } else {
-                D_801F4100.page = PAGE_FORMAT_FAILED;
+                gMenu.page = PAGE_FORMAT_FAILED;
                 D_801F3C78 = 0;
-                cardSetMessages(D_801F4100.page);
+                cardSetMessages(gMenu.page);
             }
         }
         break;
@@ -1003,40 +1003,40 @@ s32 cardPage(s32 buffer) {
         if (pressedAlone(PAD_OK) || D_801F3C78 >= 181) {
             cardSync(0, &e3[0], &e3[1]);
             D_801F3CA4 = 0;
-            D_801F4100.delay = 10;
-            D_801F3CBC[0] = D_801F3CBC[1] = 0;
+            gMenu.delay = 10;
+            gCardStates[0] = gCardStates[1] = 0;
             D_801F4688 = 0;
-            D_801F3C68 = 0;
+            gCardBlock = 0;
             D_801F3C6C = 0;
             D_801F3C70 = 0;
             D_801F3C74 = 0;
             D_801F3CA8 = 0;
-            D_801F4100.page = D_801F3C8C;
-            cardSetMessages(D_801F4100.page);
+            gMenu.page = D_801F3C8C;
+            cardSetMessages(gMenu.page);
         }
         D_801F3C78++;
-        menuDrawPart(x1, y1, D_801F4000[0], 0x56, D_8007EE0C + 4, 0, 0x808080);
-        switch (D_801F4100.page) {
+        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        switch (gMenu.page) {
         case PAGE_NO_CARD:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x39), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x39), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_SAVE_FAILED:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x3B), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3B), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_LOAD_FAILED:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x3D), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3D), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_DAMAGED:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x3F), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3F), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_NO_DATA:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x41), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x41), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_FORMAT_FAILED:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x43), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x43), x1 + 8, y1 + 12, 0x808080);
             break;
         case PAGE_FULL:
-            menuDrawText(menuMessage(D_800E6968, D_801F3CB0 + 0x45), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x45), x1 + 8, y1 + 12, 0x808080);
             break;
         }
         break;
@@ -1044,16 +1044,16 @@ s32 cardPage(s32 buffer) {
     if (D_801F4470 != 0) {
         D_801F4470--;
     }
-    if (D_801F4100.page == PAGE_START) {
+    if (gMenu.page == PAGE_START) {
         columnActive();
     } else {
         columnInactive();
     }
     if (D_801F31A4 == 0) {
-        cardDrawColumn(D_801F4100.item, D_8007EE0C + 5, 1, 0);
+        cardDrawColumn(gMenu.item, gOt + 5, 1, 0);
     } else if (D_801F31A4 < 3) {
-        menuDrawPart(0x40, 0x50, D_801F44B4, 1, D_8007EE0C + 20, 0, 0x808080);
-        menuDrawPart(0, 0xE2, D_801F44B4, 2, D_8007EE0C + 20, 0, 0x808080);
+        menuDrawPart(0x40, 0x50, D_801F44B4, 1, gOt + 20, 0, 0x808080);
+        menuDrawPart(0, 0xE2, D_801F44B4, 2, gOt + 20, 0, 0x808080);
     }
     if (D_801F3C6C != 0 && D_801F3CA4 == 0 && D_801F3C78 >= 16) {
         cardSync(0, &e4[0], &e4[1]);
@@ -1062,42 +1062,42 @@ s32 cardPage(s32 buffer) {
         D_801F3CAC = 0;
         D_801F3C74 = savePack();
         if (D_801F3C6C == 2) {
-            saveWrite(strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0), (s32)&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0]);
+            saveWrite(strtoul(&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0), (s32)&D_801F46D0[D_801F4B98[gCardBlock][gCard]][gCard]);
         } else {
             saveWrite(cardFreeNumber(), 0);
         }
         D_801F3C6C = 0;
     }
     if (D_801F3C70 != 0 && D_801F3CA4 == 0) {
-        D_801F3CBC[D_801F3CB0] |= 0x14;
+        gCardStates[gCard] |= 0x14;
         D_801F3C70 = 0;
-        saveLoad(D_801F4B98[D_801F3C68][D_801F3CB0]);
+        saveLoad(D_801F4B98[gCardBlock][gCard]);
     }
-    switch (D_801F4100.page) {
+    switch (gMenu.page) {
     case PAGE_CHECK:
     case PAGE_FORMATTED:
-        if (D_801F4100.page == PAGE_CHECK && D_801F3C78 < 5) {
+        if (gMenu.page == PAGE_CHECK && D_801F3C78 < 5) {
             break;
         }
         cardReadHeader();
         cardReadTable();
         cardListFiles();
-        if (D_801F3CBC[D_801F3CB0] == 0) {
+        if (gCardStates[gCard] == 0) {
             cardCheck();
         }
         if (D_801F3CC4 >= 11) {
-            D_801F4100.page = PAGE_NO_CARD;
-            cardSetMessages(D_801F4100.page);
+            gMenu.page = PAGE_NO_CARD;
+            cardSetMessages(gMenu.page);
             cardSync(0, &e5[0], &e5[1]);
             D_801F3CA4 = 0;
         }
-        if (D_801F3CBC[D_801F3CB0] & 8) {
-            if (D_801F4100.item == 0) {
-                D_801F3CBC[D_801F3CB0] |= 0x20;
-                D_801F46C8[D_801F3CB0] = 0;
+        if (gCardStates[gCard] & 8) {
+            if (gMenu.item == 0) {
+                gCardStates[gCard] |= 0x20;
+                D_801F46C8[gCard] = 0;
             } else {
-                D_801F4100.page = PAGE_NO_DATA;
-                cardSetMessages(D_801F4100.page);
+                gMenu.page = PAGE_NO_DATA;
+                cardSetMessages(gMenu.page);
             }
         }
         break;
@@ -1107,9 +1107,9 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMAT:
     case PAGE_FORMATTING:
         cardCheck();
-        if ((!(D_801F3CBC[D_801F3CB0] & 0x10) || D_801F3CBC[D_801F3CB0] == 0) && D_801F3CC4 >= 11) {
-            D_801F4100.page = PAGE_NO_CARD;
-            cardSetMessages(D_801F4100.page);
+        if ((!(gCardStates[gCard] & 0x10) || gCardStates[gCard] == 0) && D_801F3CC4 >= 11) {
+            gMenu.page = PAGE_NO_CARD;
+            cardSetMessages(gMenu.page);
             cardSync(0, &e6[0], &e6[1]);
             D_801F3CA4 = 0;
         }
@@ -1120,8 +1120,8 @@ s32 cardPage(s32 buffer) {
         D_801F3CA0++;
     }
     if (D_801F319C != 0) {
-        D_801F4100.item = 2;
-        D_801F3CBC[0] = D_801F3CBC[1] = 0;
+        gMenu.item = 2;
+        gCardStates[0] = gCardStates[1] = 0;
         D_801F4688 = 0;
         if (D_801F31A4 == 0) {
             memFree(D_801F44B8);
@@ -1132,23 +1132,23 @@ s32 cardPage(s32 buffer) {
         memFree(D_801F44E4);
         cardSync(0, &e8[0], &e8[1]);
         cardStop();
-        D_801F4100.firstPage = 0;
+        gMenu.firstPage = 0;
         D_801F3190 = 1;
         if (D_801F31A4 == 1) {
             startModeSet(1);
         } else {
             startModeSet(3);
         }
-        D_800641B8 = D_801F3C68;
-        D_800641BC = D_801F3CB0;
+        D_800641B8 = gCardBlock;
+        D_800641BC = gCard;
         return -1;
     }
-    if (pressedAlone(PAD_CANCEL) && D_801F4100.delay == 0) {
-        switch (D_801F4100.page) {
+    if (pressedAlone(PAD_CANCEL) && gMenu.delay == 0) {
+        switch (gMenu.page) {
         case PAGE_START:
             menuPlaySound(6);
-            D_801F4100.item = 2;
-            D_801F3CBC[0] = D_801F3CBC[1] = 0;
+            gMenu.item = 2;
+            gCardStates[0] = gCardStates[1] = 0;
             D_801F4688 = 0;
             memFree(D_801F4480[0]);
             memFree(D_801F4480[1]);
@@ -1156,18 +1156,18 @@ s32 cardPage(s32 buffer) {
             memFree(D_801F44E4);
             cardSync(0, &e9[0], &e9[1]);
             cardStop();
-            D_801F4100.item = 5;
+            gMenu.item = 5;
             D_801F3190 = 1;
-            D_800641B8 = D_801F3C68;
-            D_800641BC = D_801F3CB0;
+            D_800641B8 = gCardBlock;
+            D_800641BC = gCard;
             return 1;
         case PAGE_SLOT:
             menuPlaySound(6);
-            D_801F3CBC[0] = D_801F3CBC[1] = 0;
+            gCardStates[0] = gCardStates[1] = 0;
             D_801F4688 = 0;
             if (D_801F31A4 == 0) {
-                D_801F4100.page = D_801F3C8C;
-                cardSetMessages(D_801F4100.page);
+                gMenu.page = D_801F3C8C;
+                cardSetMessages(gMenu.page);
                 break;
             }
             memFree(D_801F4480[0]);
@@ -1176,22 +1176,22 @@ s32 cardPage(s32 buffer) {
             memFree(D_801F44E4);
             cardSync(0, &e10[0], &e10[1]);
             cardStop();
-            D_800641B8 = D_801F3C68;
-            D_800641BC = D_801F3CB0;
+            D_800641B8 = gCardBlock;
+            D_800641BC = gCard;
             return 1;
         case PAGE_SAVE:
         case PAGE_LOAD:
             menuPlaySound(6);
-            D_801F3CBC[0] = D_801F3CBC[1] = 0;
+            gCardStates[0] = gCardStates[1] = 0;
             D_801F4688 = 0;
-            D_801F4100.page = D_801F3C8C;
-            cardSetMessages(D_801F4100.page);
+            gMenu.page = D_801F3C8C;
+            cardSetMessages(gMenu.page);
             break;
         }
     }
     textQueueStep();
-    if (D_801F4100.delay != 0) {
-        D_801F4100.delay--;
+    if (gMenu.delay != 0) {
+        gMenu.delay--;
     }
     return 0;
 }

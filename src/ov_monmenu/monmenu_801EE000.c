@@ -48,7 +48,7 @@ extern s32 D_801F1004;
 extern s32 D_801F1008[];
 extern s32 D_801F1010;            /* angle */
 extern s32 D_801F1014;
-extern NameList *D_801F1018;
+extern NameList *gNameList;
 extern u16 D_801F1024[];          /* monsters in the list, 0xFFFF: none, 0x8000: taken */
 extern u8 D_801F1134[];           /* width of each name */
 extern u8 D_801F11C4[];           /* width of each letter */
@@ -165,14 +165,14 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     monsterCursorMake();
     D_801F17F4[0] = memAlloc(0x5000, 0, 2);
     D_801F17F4[1] = memAlloc(0x5000, 0, 2);
-    D_801F1018 = memAlloc(0x79D8, 0, 2);
+    gNameList = memAlloc(0x79D8, 0, 2);
     n = 0xFFFF;
     for (i = 0x83; i >= 0; i--) {
         D_801F1024[i] = n;
     }
     i = n = b = 0;
     for (; i < 16; i++) {
-        k = D_8006EBC8.h2310[i + 0x1F0];
+        k = gSave.h2310[i + 0x1F0];
         for (j = 15; j >= 0; j--) {
             if (k & 1) {
                 D_801F1024[n] = b;
@@ -206,54 +206,54 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
             D_801F1024[D_8007E790[i]] |= 0x8000;
         }
     }
-    D_801F1018->penX = x;
-    D_801F1018->penY = y;
-    D_801F1018->x = x;
-    D_801F1018->y = y;
-    D_801F1018->w = w;
-    D_801F1018->h = h;
-    D_801F1018->count = 0;
-    D_801F1018->vramLeft = 0x280;
-    D_801F1018->vramX = 0x280;
-    D_801F1018->vramY = 0;
-    D_801F1018->column = 0;
-    D_801F1018->tw0.x = 0;
-    D_801F1018->tw0.y = 0;
-    D_801F1018->tw0.w = 0xFF;
-    D_801F1018->tw0.h = 0xFF;
-    D_801F1018->tw1.x = 0;
-    D_801F1018->tw1.y = 0;
-    D_801F1018->tw1.w = 0xFF;
-    D_801F1018->tw1.h = 0xFF;
-    SetDrawMode(&D_801F1018->mode0, 0, 0, GetTPage(0, 0, 0x280, 0), &D_801F1018->tw0);
-    SetDrawMode(&D_801F1018->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &D_801F1018->tw1);
-    D_801F1018->clip[0].x = x;
-    D_801F1018->clip[0].y = y;
-    D_801F1018->clip[0].w = w * 12;
-    D_801F1018->clip[0].h = h * 13;
-    D_801F1018->clip[1].x = x + 0x140;
-    D_801F1018->clip[1].y = y;
-    D_801F1018->clip[1].w = w * 12;
-    D_801F1018->clip[1].h = h * 13;
-    D_801F1018->screen[0].x = 0;
-    D_801F1018->screen[0].y = 0;
-    D_801F1018->screen[0].w = 0x140;
-    D_801F1018->screen[0].h = 0xE0;
-    D_801F1018->screen[1].x = 0x140;
-    D_801F1018->screen[1].y = 0;
-    D_801F1018->screen[1].w = 0x140;
-    D_801F1018->screen[1].h = 0xE0;
-    rectClip(&D_801F1018->clip[0], &D_801F1018->screen[0]);
-    rectClip(&D_801F1018->clip[1], &D_801F1018->screen[1]);
-    SetTile(&D_801F1018->tiles[0]);
-    D_801F1018->tiles[0].r0 = 0;
-    D_801F1018->tiles[0].g0 = 0;
-    D_801F1018->tiles[0].b0 = 0;
-    D_801F1018->tiles[0].x0 = D_801F1018->clip[0].x;
-    D_801F1018->tiles[0].y0 = D_801F1018->clip[0].y;
-    D_801F1018->tiles[0].w = D_801F1018->clip[0].w;
-    D_801F1018->tiles[0].h = D_801F1018->clip[0].h;
-    D_801F1018->tiles[1] = D_801F1018->tiles[0];
+    gNameList->penX = x;
+    gNameList->penY = y;
+    gNameList->x = x;
+    gNameList->y = y;
+    gNameList->w = w;
+    gNameList->h = h;
+    gNameList->count = 0;
+    gNameList->vramLeft = 0x280;
+    gNameList->vramX = 0x280;
+    gNameList->vramY = 0;
+    gNameList->column = 0;
+    gNameList->tw0.x = 0;
+    gNameList->tw0.y = 0;
+    gNameList->tw0.w = 0xFF;
+    gNameList->tw0.h = 0xFF;
+    gNameList->tw1.x = 0;
+    gNameList->tw1.y = 0;
+    gNameList->tw1.w = 0xFF;
+    gNameList->tw1.h = 0xFF;
+    SetDrawMode(&gNameList->mode0, 0, 0, GetTPage(0, 0, 0x280, 0), &gNameList->tw0);
+    SetDrawMode(&gNameList->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &gNameList->tw1);
+    gNameList->clip[0].x = x;
+    gNameList->clip[0].y = y;
+    gNameList->clip[0].w = w * 12;
+    gNameList->clip[0].h = h * 13;
+    gNameList->clip[1].x = x + 0x140;
+    gNameList->clip[1].y = y;
+    gNameList->clip[1].w = w * 12;
+    gNameList->clip[1].h = h * 13;
+    gNameList->screen[0].x = 0;
+    gNameList->screen[0].y = 0;
+    gNameList->screen[0].w = 0x140;
+    gNameList->screen[0].h = 0xE0;
+    gNameList->screen[1].x = 0x140;
+    gNameList->screen[1].y = 0;
+    gNameList->screen[1].w = 0x140;
+    gNameList->screen[1].h = 0xE0;
+    rectClip(&gNameList->clip[0], &gNameList->screen[0]);
+    rectClip(&gNameList->clip[1], &gNameList->screen[1]);
+    SetTile(&gNameList->tiles[0]);
+    gNameList->tiles[0].r0 = 0;
+    gNameList->tiles[0].g0 = 0;
+    gNameList->tiles[0].b0 = 0;
+    gNameList->tiles[0].x0 = gNameList->clip[0].x;
+    gNameList->tiles[0].y0 = gNameList->clip[0].y;
+    gNameList->tiles[0].w = gNameList->clip[0].w;
+    gNameList->tiles[0].h = gNameList->clip[0].h;
+    gNameList->tiles[1] = gNameList->tiles[0];
     SetTile(&D_801F1894[0]);
     D_801F1894[0].r0 = 0xFF;
     D_801F1894[0].g0 = 0xFF;
@@ -264,17 +264,17 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     D_801F1894[0].h = 0xE0;
     SetSemiTrans(&D_801F1894[0], 1);
     D_801F1894[1] = D_801F1894[0];
-    SetDrawMode(&D_801F1018->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &D_801F1018->tw1);
+    SetDrawMode(&gNameList->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &gNameList->tw1);
     SetDrawMode(&D_801F18B4[0], 0, 0, GetTPage(2, 0, 0, 0), 0);
     SetDrawMode(&D_801F18B4[1], 0, 0, GetTPage(2, 0, 0, 0), 0);
     D_801F18CC = 0;
     D_801F18D0 = 0xF8;
     for (j = 0; j < 0x60C; j++) {
-        SetSprt(&D_801F1018->letters[j]);
-        (D_801F1018->letters + j)->r0 = 0x80;
-        (D_801F1018->letters + j)->g0 = 0x80;
-        (D_801F1018->letters + j)->b0 = 0x80;
-        D_801F1018->letters[j].w = D_801F1018->letters[j].h = 11;
+        SetSprt(&gNameList->letters[j]);
+        (gNameList->letters + j)->r0 = 0x80;
+        (gNameList->letters + j)->g0 = 0x80;
+        (gNameList->letters + j)->b0 = 0x80;
+        gNameList->letters[j].w = gNameList->letters[j].h = 11;
     }
     SetSprt(&D_801F18D4[0].sprite);
     setRGB0(&D_801F18D4[0].sprite, 0x80, 0x80, 0x80);
@@ -299,11 +299,11 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     SetTexWindow(&D_801F18D4[1].twin, &D_801F18D4[1].twEnd);
     SetSprt(&D_801F1964[0].sprite);
     setRGB0(&D_801F1964[0].sprite, 0x80, 0x80, 0x80);
-    D_801F1964[0].sprite.x0 = D_801F1018->clip[0].x;
-    D_801F1964[0].sprite.y0 = D_801F1018->clip[0].y;
+    D_801F1964[0].sprite.x0 = gNameList->clip[0].x;
+    D_801F1964[0].sprite.y0 = gNameList->clip[0].y;
     D_801F1964[0].sprite.u0 = D_801F1964[0].sprite.v0 = 0;
-    D_801F1964[0].sprite.w = D_801F1018->clip[0].w;
-    D_801F1964[0].sprite.h = D_801F1018->clip[0].h;
+    D_801F1964[0].sprite.w = gNameList->clip[0].w;
+    D_801F1964[0].sprite.h = gNameList->clip[0].h;
     D_801F1964[0].sprite.clut = GetClut(0x380, 0xC0);
     {
         Background *p = &D_801F1964[1];
@@ -330,42 +330,42 @@ s32 monsterNameMake(void) {
 
     for (i = 0; i < 12; i++) {
         n = 0;
-        if (!(D_801F1018->column & 3)) {
+        if (!(gNameList->column & 3)) {
             for (j = 0; j < 0x60; j++) {
-                D_801F1018->image[j] = 0;
+                gNameList->image[j] = 0;
             }
         }
-        if (*D_801F1018->text < 0x20) {
+        if (*gNameList->text < 0x20) {
             g = D_8007E6D0;
         } else {
-            s32 k = *D_801F1018->text - 0x20;
+            s32 k = *gNameList->text - 0x20;
             t = D_80072580;
             g = &D_8007E6D0[k];
             n = t[k];
-            D_801F1018->text++;
+            gNameList->text++;
             sum += n;
         }
-        glyphToPicture(D_801F1018->image, g, D_801F1018->column & 3);
-        r.x = D_801F1018->vramX;
-        r.y = D_801F1018->vramY;
+        glyphToPicture(gNameList->image, g, gNameList->column & 3);
+        r.x = gNameList->vramX;
+        r.y = gNameList->vramY;
         r.w = 4;
         r.h = 12;
-        LoadImage(&r, D_801F1018->image);
-        D_801F1018->letters[D_801F1018->count].u0 = D_801F1018->vramX * 4;
-        D_801F1018->letters[D_801F1018->count].v0 = D_801F1018->vramY;
-        D_801F1018->letters[D_801F1018->count].clut = GetClut(((D_801F1018->column & 3) << 4) | 0x380, 0xF8);
-        D_801F1018->letters[D_801F1018->count].x0 = D_801F1018->penX;
-        D_801F1018->letters[D_801F1018->count].y0 = D_801F1018->penY;
-        D_801F1018->penX += n;
-        if (!(++D_801F1018->column & 3)) {
-            D_801F1018->vramX += 3;
+        LoadImage(&r, gNameList->image);
+        gNameList->letters[gNameList->count].u0 = gNameList->vramX * 4;
+        gNameList->letters[gNameList->count].v0 = gNameList->vramY;
+        gNameList->letters[gNameList->count].clut = GetClut(((gNameList->column & 3) << 4) | 0x380, 0xF8);
+        gNameList->letters[gNameList->count].x0 = gNameList->penX;
+        gNameList->letters[gNameList->count].y0 = gNameList->penY;
+        gNameList->penX += n;
+        if (!(++gNameList->column & 3)) {
+            gNameList->vramX += 3;
         }
-        if (D_801F1018->vramX > D_801F1018->vramLeft + 0x3B) {
-            D_801F1018->vramX = D_801F1018->vramLeft;
-            D_801F1018->vramY += 12;
+        if (gNameList->vramX > gNameList->vramLeft + 0x3B) {
+            gNameList->vramX = gNameList->vramLeft;
+            gNameList->vramY += 12;
         }
-        D_801F11C4[D_801F1018->count] = n;
-        D_801F1018->count++;
+        D_801F11C4[gNameList->count] = n;
+        gNameList->count++;
     }
     return sum;
 }
@@ -376,16 +376,16 @@ void monsterNamesMake(void) {
 
     monsterListSetUp(0x10, 0x80, 0x18, 6);
     for (i = 0; i < 42; i++) {
-        D_801F1018->penX = 0x1C;
-        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3]);
+        gNameList->penX = 0x1C;
+        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3]);
         D_801F1134[i * 3] = monsterNameMake();
-        D_801F1018->penX = 0x7C;
-        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 1]);
+        gNameList->penX = 0x7C;
+        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 1]);
         D_801F1134[i * 3 + 1] = monsterNameMake();
-        D_801F1018->penX = 0xDC;
-        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 2]);
+        gNameList->penX = 0xDC;
+        gNameList->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 2]);
         D_801F1134[i * 3 + 2] = monsterNameMake();
-        D_801F1018->penY += 13;
+        gNameList->penY += 13;
     }
 }
 
@@ -413,7 +413,7 @@ void monsterMenuControl(void) {
     }
     if (D_801F1B40 == 0) {
         D_801F1004 = 0;
-        if (D_800E5758 & 0x8000) {
+        if (gPressed & 0x8000) {
             menuSoundPlay(1);
             if (D_801F1B44 == 0) {
                 D_801F1B44 = 2;
@@ -421,7 +421,7 @@ void monsterMenuControl(void) {
                 D_801F1B44--;
             }
         }
-        if (D_800E5758 & 0x2000) {
+        if (gPressed & 0x2000) {
             menuSoundPlay(1);
             if (D_801F1B44 != 2) {
                 D_801F1B44++;
@@ -446,7 +446,7 @@ void monsterMenuControl(void) {
         for (i = 0; i < 2; i++) {
             switch (D_801F1B3C) {
             case 0:
-                if ((D_800E5758 & 0x8000) && i == 0) {
+                if ((gPressed & 0x8000) && i == 0) {
                     if (D_801F1B48 != 0) {
                         menuSoundPlay(1);
                         D_801F1B48--;
@@ -460,7 +460,7 @@ void monsterMenuControl(void) {
                         D_801F1B4C--;
                     }
                 }
-                if ((D_800E5758 & 0x2000) && i == 0) {
+                if ((gPressed & 0x2000) && i == 0) {
                     if (D_801F1B48 != 2) {
                         menuSoundPlay(1);
                         D_801F1B48++;
@@ -474,7 +474,7 @@ void monsterMenuControl(void) {
                         D_801F1B4C++;
                     }
                 }
-                if (D_800E5758 & 0x4000) {
+                if (gPressed & 0x4000) {
                 down:
                     if (D_801F1B4C == 5) {
                         if (D_801F1B54 < 0x24) {
@@ -484,13 +484,13 @@ void monsterMenuControl(void) {
                         }
                     } else {
                         menuSoundPlay(1);
-                        D_800E5758 = 0;
+                        gPressed = 0;
                         if (i == 0) {
                             D_801F1B4C++;
                         }
                     }
                 }
-                if (D_800E5758 & 0x1000) {
+                if (gPressed & 0x1000) {
                 up:
                     if (D_801F1B4C == 0) {
                         if (D_801F1B54 != 0) {
@@ -502,7 +502,7 @@ void monsterMenuControl(void) {
                         }
                     } else {
                         menuSoundPlay(1);
-                        D_800E5758 = 0;
+                        gPressed = 0;
                         if (i == 0) {
                             D_801F1B4C--;
                         }
@@ -580,9 +580,9 @@ void monsterMenuVblank(void) {
     }
     while (IsIdleGPU(1) == 1);
     if (D_800E579A) {
-        PutDrawEnv(&D_80086FB4->draw);
-        PutDispEnv(&D_80086FB4->disp);
-        D_801F1BF4 = D_800E3A44;
+        PutDrawEnv(&gDrawBuffer->draw);
+        PutDispEnv(&gDrawBuffer->disp);
+        D_801F1BF4 = gBufferIndex;
         D_800E579A = 0;
         SetDispMask(D_801F1B5C);
     }
@@ -607,7 +607,7 @@ void monsterMenuVblank(void) {
     SetDrawOffset(&D_801F1A54[D_801F1800], (u16 *)&D_801F1B2C[D_801F1800]);
     y = 100;
     if (D_801F1B40) {
-        monsterDrawCursor(D_801F1018->x + D_801F1B48 * 96, D_801F1018->y + D_801F1B4C * 13 - 2, ot, D_801F1800, D_800E64EC >> 3);
+        monsterDrawCursor(gNameList->x + D_801F1B48 * 96, gNameList->y + D_801F1B4C * 13 - 2, ot, D_801F1800, D_800E64EC >> 3);
     } else {
         s32 x2 = D_801F1B44 * 96 + 0x10;
 
@@ -621,8 +621,8 @@ void monsterMenuVblank(void) {
         if (D_801F1824[i] != 0xFF) {
             s32 nn;
             nn = D_801F1824[i] * 12;
-            *(NameRow *)a = *(NameRow *)&D_801F1018->letters[D_801F1824[i] * 12];
-            *(NameRow *)b = *(NameRow *)&D_801F1018->letters[D_801F1824[i] * 12];
+            *(NameRow *)a = *(NameRow *)&gNameList->letters[D_801F1824[i] * 12];
+            *(NameRow *)b = *(NameRow *)&gNameList->letters[D_801F1824[i] * 12];
             t = 0x2A - (D_801F1134[D_801F1824[i]] >> 1);
             u = t + 1;
             for (j = 0; j < 12; j++) {
@@ -651,12 +651,12 @@ void monsterMenuVblank(void) {
         }
     }
     c = monsterPacketAlloc(0xC);
-    SetDrawArea(c, &D_801F1018->screen[buf]);
+    SetDrawArea(c, &gNameList->screen[buf]);
     addPrim(ot, c);
     a = monsterPacketAlloc(0x13B0);
     b = monsterPacketAlloc(0x13B0);
-    *(NamePage *)a = *(NamePage *)&D_801F1018->letters[D_801F1B54 * 3 * 12];
-    *(NamePage *)b = *(NamePage *)&D_801F1018->letters[D_801F1B54 * 3 * 12];
+    *(NamePage *)a = *(NamePage *)&gNameList->letters[D_801F1B54 * 3 * 12];
+    *(NamePage *)b = *(NamePage *)&gNameList->letters[D_801F1B54 * 3 * 12];
     for (k = 0; k < 21; k++) {
         for (i = 0; i < 12; i++) {
             a->y0 -= D_801F1B54 * 13 + D_801F1B50;
@@ -686,13 +686,13 @@ void monsterMenuVblank(void) {
         b++;
     }
     d = monsterPacketAlloc(0xC);
-    *d = D_801F1018->mode0;
+    *d = gNameList->mode0;
     addPrim(ot, d);
     c = monsterPacketAlloc(0xC);
-    SetDrawArea(c, &D_801F1018->clip[buf]);
+    SetDrawArea(c, &gNameList->clip[buf]);
     addPrim(ot, c);
     a = monsterPacketAlloc(0xC);
-    *(DR_MODE *)a = D_801F1018->mode1;
+    *(DR_MODE *)a = gNameList->mode1;
     addPrim(ot, a);
     {
         DR_TWIN *d = monsterPacketAlloc(0xC);
@@ -819,11 +819,11 @@ void monsterModelsDraw(void) {
     c.vy = 0x1000;
     c.vz = 0;
     cameraLookAt(&D_801F1BD4, &b, &a, &c);
-    D_800A1274 = &D_801F1BD4;
+    gActorCamera = &D_801F1BD4;
     SetGeomScreen(0x100);
     SetRotMatrix(&D_801F1BD4);
     SetTransMatrix(&D_801F1BD4);
-    D_1F800010 = 4;
+    gFrames = 4;
     for (i = 0; i < 3; i++) {
         if (D_801F1B68[i] == 1) {
             RotMatrix_gte(&r, &m);
@@ -833,7 +833,7 @@ void monsterModelsDraw(void) {
             D_801F1004 = 0;
             ScaleMatrix(&m, &sc);
             SetGeomOffset(i * 0x60 + 0x40, 0x70);
-            actorSetMotionSpeed(D_801F1B74[i], (z = D_1F800010, z << 5));
+            actorSetMotionSpeed(D_801F1B74[i], (z = gFrames, z << 5));
             s.vx = 0;
             s.vy = 0;
             s.vz = 0;
@@ -842,15 +842,15 @@ void monsterModelsDraw(void) {
             t.vz = 0;
             actorSetPos(D_801F1B74[i], &t);
             actorSetRot(D_801F1B74[i], &s);
-            D_800A1258 = &m;
+            gParentMatrix = &m;
             scriptRun(D_801F1B74[i]);
             actorUpdateMotion(D_801F1B74[i]);
             actorBoneMatrices(D_801F1B74[i]);
             actorWorldMatrices(D_801F1B74[i]);
-            gte_SetRotMatrix(D_800A1274);
-            gte_SetTransMatrix(D_800A1274);
+            gte_SetRotMatrix(gActorCamera);
+            gte_SetTransMatrix(gActorCamera);
             actorSetDraw(D_801F1B74[i], actorDrawNormal);
-            actorDraw(D_801F1B74[i], &D_80086FB4->ot[2]);
+            actorDraw(D_801F1B74[i], &gDrawBuffer->ot[2]);
         }
     }
     SetGeomOffset(0xA0, 0x78);
@@ -873,13 +873,13 @@ void monsterMenuRun(void) {
     screenBuffersInit();
     D_801F1B58 = 0;
     D_801F1B60 = 0;
-    x = D_800E39E4[0];
-    y = D_800E39E4[1];
-    D_800E3A50.flags[0] |= 1;
-    D_800E3A50.flags[0] &= ~2;
-    D_800E39E4[0] = 0;
-    D_800E39E4[1] = 0;
-    D_801F1BF4 = D_800E3A44;
+    x = gLayerScroll[0];
+    y = gLayerScroll[1];
+    gField.flags[0] |= 1;
+    gField.flags[0] &= ~2;
+    gLayerScroll[0] = 0;
+    gLayerScroll[1] = 0;
+    D_801F1BF4 = gBufferIndex;
     for (i = 0; i < 3; i++) {
         D_801F1834[i] = 0;
         D_801F1B64[i] = 0;
@@ -897,12 +897,12 @@ void monsterMenuRun(void) {
     do {
         fieldFrameBegin();
         fieldResetCheck();
-        addPrim(&D_80086FB4->ot[0xFFE], &D_801F18D4[D_800E3A44].twin);
-        addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].sprite);
-        addPrim(&D_80086FB4->ot[0xFFF], &D_801F18D4[D_800E3A44].mode);
+        addPrim(&gDrawBuffer->ot[0xFFE], &D_801F18D4[gBufferIndex].twin);
+        addPrim(&gDrawBuffer->ot[0xFFF], &D_801F18D4[gBufferIndex].sprite);
+        addPrim(&gDrawBuffer->ot[0xFFF], &D_801F18D4[gBufferIndex].mode);
         SetSpad(0x1F8003FC);
         monsterModelsDraw();
-        bgDraw(D_80086FB4->ot);
+        bgDraw(gDrawBuffer->ot);
         ResetSpad();
         DrawSync(0);
         while (VSync(-1) < t + 1) {
@@ -911,9 +911,9 @@ void monsterMenuRun(void) {
         VSync(0);
         D_801F1B5C = 1;
         t = VSync(-1);
-        ClearImage(&D_80086FB4->draw.clip, 0, 0, 0);
-        DrawOTag(&D_80086FB4->ot[0xFFF]);
-        DrawOTag(&D_80086FB4->ot2[7]);
+        ClearImage(&gDrawBuffer->draw.clip, 0, 0, 0);
+        DrawOTag(&gDrawBuffer->ot[0xFFF]);
+        DrawOTag(&gDrawBuffer->ot2[7]);
         monsterModelLoadChanged();
     } while (D_801F1B58 != 1 || D_801F1B60 != 0 || D_801F1B68[0] != 1 || D_801F1B68[1] != 1 || D_801F1B68[2] != 1);
     D_800E579A = 1;
@@ -932,19 +932,19 @@ void monsterMenuRun(void) {
     ClearImage(&r, 0, 0, 0);
     memFree(D_801F17F4[0]);
     memFree(D_801F17F4[1]);
-    memFree(D_801F1018);
+    memFree(gNameList);
     for (i = 0; i < 3; i++) {
         if (D_801F1B64[i] != 0) {
             actorFree(D_801F1B74[i]);
         }
         memFree(D_801F1B84[i]);
     }
-    D_800E39E4[0] = x;
+    gLayerScroll[0] = x;
     D_8006B3E8 = 0;
     D_8006B3E4 = 0x14;
-    D_800E39E4[1] = y;
-    D_800E3A50.flags[0] &= ~1;
-    D_800E3A50.flags[0] |= 2;
+    gLayerScroll[1] = y;
+    gField.flags[0] &= ~1;
+    gField.flags[0] |= 2;
     drawAndVblankWait();
     packetBuffersFree();
     packetBuffersMake(0x1C000, 0);

@@ -97,10 +97,10 @@ void battleRun(void) {
     memFree(D_8006EA88);
     /* some battles need more memory for packets, ... */
     k = 0x1020;
-    if (D_8006EBBE == 0x3CE) {
+    if (gEncounter == 0x3CE) {
         k = 0x11A0;
     }
-    if (D_8006EBBE == 0x4F) {
+    if (gEncounter == 0x4F) {
         k = 0x11A0;
     }
     n = k * 40;
@@ -108,13 +108,13 @@ void battleRun(void) {
     D_80064004 = 0;
     /* ... some for tasks */
     k = 0xC000;
-    if (D_8006EBBE == 0x3D8) {
+    if (gEncounter == 0x3D8) {
         k = 0x13000;
     }
-    if (D_8006EBBE == 0x2F1) {
+    if (gEncounter == 0x2F1) {
         k = 0x13000;
     }
-    if (D_8006EBBE == 0x359) {
+    if (gEncounter == 0x359) {
         k = 0x13000;
     }
     taskMemoryMake(k, 0);
@@ -224,9 +224,9 @@ void gridOpenStarPlaces(u8 load) {
         filesWait(0);
     }
     for (i = 0; i < 44; i++) {
-        c = &D_8006EBC8.chars[i];
-        open = &D_8006EBC8.h30B4[i * 8];
-        for (j = 0; j < D_8006EBC8.h30AC; j++) {
+        c = &gSave.chars[i];
+        open = &gSave.h30B4[i * 8];
+        for (j = 0; j < gSave.h30AC; j++) {
             v = D_8006EB50[c->b3 + j * 8];
             if (v != 0xFF) {
                 open[(u8)(v / 10)] |= 1 << (v % 10);
@@ -250,7 +250,7 @@ void gridOpenStarPlaces(u8 load) {
     }
     if (!load) {
         for (i = 0; i < 44 * 24; i++) {
-            D_8006EBC8.b3374[i] = 0x55;
+            gSave.b3374[i] = 0x55;
         }
     } else {
         memFree(D_8006EB50);
@@ -266,18 +266,18 @@ void saveDataInit(u8 names) {
     NewCharacter *src = D_8006EB48;
 
     for (i = 0; i < 44; i++, src++) {
-        c = &D_8006EBC8.chars[i];
+        c = &gSave.chars[i];
         bzero(c, sizeof(Character));
         memmove(c, src, sizeof(NewCharacter));
         c->b2F = 1;
         c->hB8 = c->h16;
         if (names) {
             for (j = 0; j < 16; j++) {
-                D_8006EBC8.names[i].b[j] = 0;
+                gSave.names[i].b[j] = 0;
             }
             s = textGet(1, i);
             for (j = 0; j < 12; j++) {
-                D_8006EBC8.names[i].b[j] = *s;
+                gSave.names[i].b[j] = *s;
                 if (*s == 0) {
                     break;
                 }
@@ -285,41 +285,41 @@ void saveDataInit(u8 names) {
             }
         }
         for (j = 0; j < 8; j++) {
-            D_8006EBC8.h30B4[i * 8 + j] = D_80064020[j];
+            gSave.h30B4[i * 8 + j] = D_80064020[j];
         }
     }
     memFree(D_8006EB48);
     for (i = 0; i < 0x180; i++) {
-        D_8006EBC8.b2A18[i] = 0;
-        D_8006EBC8.h2718[i] = 0;
+        gSave.b2A18[i] = 0;
+        gSave.h2718[i] = 0;
     }
     for (i = 0; i < 0xC0; i++) {
-        D_8006EBC8.b2D18[i] = 0;
-        D_8006EBC8.h2B98[i] = 0;
+        gSave.b2D18[i] = 0;
+        gSave.h2B98[i] = 0;
     }
     for (i = 0; i < 44 * 24; i++) {
-        D_8006EBC8.b3374[i] = 0;
+        gSave.b3374[i] = 0;
     }
     e = D_8006EB54;
-    D_8006EBC8.money = 100;
+    gSave.money = 100;
     D_8006EBC0 = 0;
     D_8006EB5D = 0;
     D_80072410 = 0;
-    D_8006EBC8.w30A8 = 0;
+    gSave.w30A8 = 0;
     D_8006EB5C = 0;
     for (i = 0; i < 0x18; i++) {
-        D_8006EBC8.b37A4[i] = 0;
+        gSave.b37A4[i] = 0;
     }
     for (i = 0; i < 0xC0; i++) {
         if (e->heals & 0x40) {
-            D_8006EBC8.b37A4[i / 8] |= 1 << (i % 8);
+            gSave.b37A4[i / 8] |= 1 << (i % 8);
         }
         e++;
     }
     for (i = 0; i < 0x18; i++) {
-        D_8006EBC8.h2310[i + 0x1E8] = D_80064130[i];
+        gSave.h2310[i + 0x1E8] = D_80064130[i];
     }
-    D_8006EBC8.h2310[0x1E9] = 0x3F;
+    gSave.h2310[0x1E9] = 0x3F;
 }
 
 /* How much a stat grows with the next star: by chance up to twice the part that would bring it to
@@ -343,9 +343,9 @@ void statsChooseGrowth(void) {
     Character *c;
     MostStats *most;
 
-    D_8006EB58 = 101 - D_8006EBC8.h30AC;
+    D_8006EB58 = 101 - gSave.h30AC;
     for (i = 0; i < 44; i++) {
-        c = &D_8006EBC8.chars[i];
+        c = &gSave.chars[i];
         most = &D_8006EB4C[i];
         c->hBC = c->h16;
         c->bC0 = c->b18;
@@ -389,10 +389,10 @@ void startTablesLoad(u16 file) {
 void saveDataInitAtStart(void) {
     startTablesLoad(FILE_START);
     saveDataInit(1);
-    D_8006EBC8.w30B0 = 2;
-    D_8006EBC8.h30AE = 20;
-    D_8006EBC8.h30AC = 20;
-    D_8006EBC8.b2DE4[3] = 0xFF;
+    gSave.w30B0 = 2;
+    gSave.h30AE = 20;
+    gSave.h30AC = 20;
+    gSave.b2DE4[3] = 0xFF;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
     memFree(D_8006EB4C);
@@ -404,8 +404,8 @@ void saveDataInitAtStart(void) {
 void saveDataInitNewGame(void) {
     startTablesLoad(FILE_NEW_GAME);
     saveDataInit(0);
-    D_8006EBC8.h30AE = 0;
-    D_8006EBC8.h30AC = 0;
+    gSave.h30AE = 0;
+    gSave.h30AC = 0;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
     memFree(D_8006EB4C);

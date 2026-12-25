@@ -11,7 +11,7 @@ extern s32 D_8006AE80_hType[] asm("D_8006AE80");
 extern Rv_hType D_8006C96C_hType[] asm("D_8006C96C");
 extern s32 D_8006ADAC_hType asm("D_8006ADAC");
 extern Ra_hType D_8006ADB4_hType asm("D_8006ADB4");
-extern volatile Spu_hType *D_8006AE10_hType asm("D_8006AE10");
+extern volatile Spu_hType *_spu_RXX_hType asm("_spu_RXX");
 s32 SpuSetReverbModeType(s32 mode) {
     Rv_hType a;
     s32 clr, on, t;
@@ -48,13 +48,13 @@ s32 SpuSetReverbModeType(s32 mode) {
         D_8006ADB4_hType.delay = 0;
         break;
     }
-    t = (D_8006AE10_hType->h1AA >> 7) & 1;
+    t = (_spu_RXX_hType->h1AA >> 7) & 1;
     on = t;
     if (t) {
-        D_8006AE10_hType->h1AA &= 0xFF7F;
+        _spu_RXX_hType->h1AA &= 0xFF7F;
     }
-    D_8006AE10_hType->h184 = 0;
-    D_8006AE10_hType->h186 = 0;
+    _spu_RXX_hType->h184 = 0;
+    _spu_RXX_hType->h186 = 0;
     D_8006ADB4_hType.l = 0;
     D_8006ADB4_hType.r = 0;
     _spu_setReverbAttr_hType(&a);
@@ -63,7 +63,7 @@ s32 SpuSetReverbModeType(s32 mode) {
     }
     _spu_FsetRXX_hType(0xD1, D_8006ADAC_hType, 0);
     if (on) {
-        D_8006AE10_hType->h1AA |= 0x80;
+        _spu_RXX_hType->h1AA |= 0x80;
     }
     return 0;
 }

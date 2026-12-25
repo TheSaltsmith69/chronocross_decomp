@@ -152,10 +152,10 @@ void suckInTask(Wk *wk) {
 
         actorBoneMatrices(obj);
         actorWorldMatrices(obj);
-        D_800A1270 = D_800A126C = D_800A123C;
-        D_800A122C = D_800A1224 = D_800A1240;
+        gVertsOut = gVertsDrawn = gVertBuffer;
+        gDepthsOut = gDepthsDrawn = gDepthBuffer;
         actorCountVerts(obj, &n0);
-        v = D_800A123C;
+        v = gVertBuffer;
         for (i = 0; i != n0; i++, v++) {
             d0.vx = v->vx - D_801C6914.vx;
             d0.vy = v->vy - D_801C6914.vy;
@@ -172,7 +172,7 @@ void suckInTask(Wk *wk) {
         wk->near = min;
         wk->far = max + (max - min) / 16;
     }
-    wk->t += D_1F800010;
+    wk->t += gFrames;
     if (wk->t > wk->dur) {
         obj->pos.vx = D_801C6914.vx << 12;
         obj->pos.vy = D_801C6914.vy << 12;
@@ -180,19 +180,19 @@ void suckInTask(Wk *wk) {
         taskFree(wk);
         return;
     }
-    actorSetMotionSpeed(obj, D_1F800010 << 6);
+    actorSetMotionSpeed(obj, gFrames << 6);
     actorUpdateMotion(obj);
     actorBoneMatrices(obj);
     actorWorldMatrices(obj);
-    D_800A1270 = D_800A126C = D_800A123C;
-    D_800A122C = D_800A1224 = D_800A1240;
+    gVertsOut = gVertsDrawn = gVertBuffer;
+    gDepthsOut = gDepthsDrawn = gDepthBuffer;
     actorGetPointPos(obj, 9, &vec);
     sv.vx = vec.vx;
     sv.vy = vec.vy;
     sv.vz = vec.vz;
     lightsApply(&sv, 0);
     if (obj->flags & 0x160) {
-        actorSkin(obj, D_800A1270, D_800A122C);
+        actorSkin(obj, gVertsOut, gDepthsOut);
     } else {
         s16 f;
         s32 cnt = actorFileCountMeshes(obj->model);
@@ -203,15 +203,15 @@ void suckInTask(Wk *wk) {
             f |= (&obj->colors[0].cd)[a * 4];
         }
         if (f & 0x60) {
-            actorSkin(obj, D_800A1270, D_800A122C);
+            actorSkin(obj, gVertsOut, gDepthsOut);
         } else {
-            actorTransformVerts(obj, &D_800A1270);
+            actorTransformVerts(obj, &gVertsOut);
         }
     }
     actorGetBox(obj, &obj->min, &obj->max);
     actorCountVerts(obj, &n1);
     amp = wk->amp;
-    v = D_800A123C;
+    v = gVertBuffer;
     lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (obj->pos.vy >> 12) + amp / 2;
     k = wk->k;
     for (i = 0; i != n1; i++, v++) {
@@ -231,9 +231,9 @@ void suckInTask(Wk *wk) {
             v->vz += d.vz * rcos(ang) / 4096;
         }
     }
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
-    actorDrawMeshes(obj, D_8007EE0C);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
+    actorDrawMeshes(obj, gOt);
     obj->flags |= 1;
 }
 
@@ -253,16 +253,16 @@ void screenNegativeTask(s16 *a0) {
     u32 *ot;
     s32 i;
 
-    ot = D_8007EE0C;
+    ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= D_1F800010;
+    a0[0] -= gFrames;
     if (a0[0] < 0) {
         taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)D_1F800014;
-        D_1F800014 += sizeof(FT4);
+        p = (FT4 *)gPacket;
+        gPacket += sizeof(FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -286,8 +286,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)D_1F800014;
-        D_1F800014 += sizeof(F4);
+        f = (F4 *)gPacket;
+        gPacket += sizeof(F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -302,8 +302,8 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
@@ -312,13 +312,13 @@ void screenNegativeTask(s16 *a0) {
         rc = env.disp;
         rc.w = 64;
         rc.x += i * 64;
-        m = (DR_MOVE *)D_1F800014;
-        D_1F800014 += 0x18;
+        m = (DR_MOVE *)gPacket;
+        gPacket += 0x18;
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;

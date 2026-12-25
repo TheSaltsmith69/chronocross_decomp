@@ -49,17 +49,17 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
         imagesLoadFile(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_PRD_READ:
-        fileClose(D_800DDEE8);
-        memFree(D_800DDEE8);
+        fileClose(gGroundFile);
+        memFree(gGroundFile);
         fileSetDirectory(0xB);
-        memAllocAt(fileSize(0x54), D_800DDEE8);
-        fileLoad(0x54, D_800DDEE8, 0);
+        memAllocAt(fileSize(0x54), gGroundFile);
+        fileLoad(0x54, gGroundFile, 0);
         break;
     case EFC_PRD_OPEN:
-        fileOpen(D_800DDEE8);
-        fileUseAll(D_800DDEE8);
-        fileDropAfterDraw(D_800DDEE8);
-        fileMakeAll(D_800DDEE8);
+        fileOpen(gGroundFile);
+        fileUseAll(gGroundFile);
+        fileDropAfterDraw(gGroundFile);
+        fileMakeAll(gGroundFile);
         break;
     case EFC_MON_READ:
         commandMonRead(0x5B);
@@ -186,7 +186,7 @@ void programFrame(void) {
     s32 s;
     void *t;
 
-    D_801C696C += D_1F800010;
+    D_801C696C += gFrames;
     s = D_801C696C << 5;
     D_801C698C = lookupCaster(0);
     k = D_801C698C->actor;
@@ -208,7 +208,7 @@ void programFrame(void) {
         m1.t[1] = k->pos.vy >> 12;
         m1.t[2] = k->pos.vz >> 12;
         D_8007E86C = &m1;
-        CompMatrix(D_8007ED6C, &m1, &m2);
+        CompMatrix(gCameraMatrix, &m1, &m2);
         SetRotMatrix(&m2);
         SetTransMatrix(&m2);
         if (s > 0x1000) {
@@ -217,7 +217,7 @@ void programFrame(void) {
             D_801C6970 = 2;
         }
         lightsApplyTurned(&v, D_8007E86C, 1);
-        modelDrawFlags(0xE, D_801C697C, D_801C6980, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, D_801C697C, D_801C6980, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 2:
         r = k->rot;
@@ -226,7 +226,7 @@ void programFrame(void) {
         m1.t[1] = k->pos.vy >> 12;
         m1.t[2] = k->pos.vz >> 12;
         D_8007E86C = &m1;
-        CompMatrix(D_8007ED6C, &m1, &m2);
+        CompMatrix(gCameraMatrix, &m1, &m2);
         SetRotMatrix(&m2);
         SetTransMatrix(&m2);
         if (s > 0x1000) {
@@ -242,7 +242,7 @@ void programFrame(void) {
             actorUpdateMotion(D_801C6990);
         }
         lightsApplyTurned(&v, D_8007E86C, 1);
-        modelDrawFlags(0xE, D_801C6980, D_801C6984, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
+        modelDrawFlags(0xE, D_801C6980, D_801C6984, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 3:
         actorTextureReset();
@@ -264,7 +264,7 @@ void programFrame(void) {
         D_801C6990->loop = 1;
         break;
     }
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         D_801C6978 = (D_801C6978 + 1) & 0x3F;
         rc.x = D_801C6978 + 0x240;
         rc.y = 0x180;

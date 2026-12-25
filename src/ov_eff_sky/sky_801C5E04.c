@@ -95,14 +95,14 @@ s32 programMain(s32 mode, EffectMsg *a) {
 void colorFadeTask(F2CD70 *arg0) {
     CVECTOR c;
     Actor *o;
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         o = arg0->wC->actor;
         if ((s16)arg0->h2 != 0) {
             c.r = arg0->from.r + (arg0->to.r - arg0->from.r) * (s16)arg0->h0 / (s16)arg0->h2;
             c.g = arg0->from.g + (arg0->to.g - arg0->from.g) * (s16)arg0->h0 / (s16)arg0->h2;
             c.b = arg0->from.b + (arg0->to.b - arg0->from.b) * (s16)arg0->h0 / (s16)arg0->h2;
         }
-        arg0->h0 += D_1F800010;
+        arg0->h0 += gFrames;
         if ((s16)arg0->h2 < (s16)arg0->h0) {
             c = arg0->to;
             taskFree(arg0);
@@ -181,16 +181,16 @@ void screenNegativeTask(s16 *a0) {
     u32 *ot;
     s32 i;
 
-    ot = D_8007EE0C;
+    ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= D_1F800010;
+    a0[0] -= gFrames;
     if (a0[0] < 0) {
         taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)D_1F800014;
-        D_1F800014 += sizeof(FT4);
+        p = (FT4 *)gPacket;
+        gPacket += sizeof(FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -214,8 +214,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)D_1F800014;
-        D_1F800014 += sizeof(F4);
+        f = (F4 *)gPacket;
+        gPacket += sizeof(F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -230,8 +230,8 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
@@ -240,13 +240,13 @@ void screenNegativeTask(s16 *a0) {
         rc = env.disp;
         rc.w = 64;
         rc.x += i * 64;
-        m = (DR_MOVE *)D_1F800014;
-        D_1F800014 += 0x18;
+        m = (DR_MOVE *)gPacket;
+        gPacket += 0x18;
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;

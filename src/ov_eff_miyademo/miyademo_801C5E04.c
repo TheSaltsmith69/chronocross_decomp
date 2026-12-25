@@ -104,9 +104,9 @@ s32 programMain(s32 a, EffectMsg *b) {
         }
         *(u8 *)&D_801C69AC = 0;
         filesWait(0);
-        fileClose(D_800DDEE8);
-        memFree(D_800DDEE8);
-        D_801C6A10 = (Nd *)((u8 *)D_800DDEE8 - 8);
+        fileClose(gGroundFile);
+        memFree(gGroundFile);
+        D_801C6A10 = (Nd *)((u8 *)gGroundFile - 8);
         D_801C6A10 = D_801C6A10->next;
         n = memSize(D_801C6A48);
         memFree(D_801C6A48);
@@ -116,30 +116,30 @@ s32 programMain(s32 a, EffectMsg *b) {
         groundFileShrink((Nh *)D_801C6A48);
         fileClose((Resource *)D_801C6A48);
         m = memSize(D_801C6A48);
-        memAllocAt(m, D_800DDEE8);
-        memcpy(D_800DDEE8, D_801C6A48, m);
+        memAllocAt(m, gGroundFile);
+        memcpy(gGroundFile, D_801C6A48, m);
         memFree(D_801C6A48);
         memAllocAt(n, D_801C6A48);
-        fileOpen(D_800DDEE8);
-        fileUseAll(D_800DDEE8);
-        fileDropAfterDraw(D_800DDEE8);
+        fileOpen(gGroundFile);
+        fileUseAll(gGroundFile);
+        fileDropAfterDraw(gGroundFile);
         if (D_801C69A4 != 0) {
             modelFileToPointers((s32)resourceData((Resource *)D_801C69A4));
             o = modelCreate(resourceData((Resource *)D_801C69A4), 0, 1);
             h1 = resourceWrap(0x13, D_801C69A4->w4, groundMake(o, 0));
-            h1->f8 = ((Hd *)D_800DDEE8)->f0;
+            h1->f8 = ((Hd *)gGroundFile)->f0;
             modelFree(o);
             memFree(D_801C69A4);
         }
-        fileMakeAll(D_800DDEE8);
+        fileMakeAll(gGroundFile);
         if (D_801C69B0 < 5) {
-            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)D_800DDEE8)->f0);
+            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)gGroundFile)->f0);
             if (q != 0) {
                 soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
             }
             q = 0;
             cnt = 0;
-            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)D_800DDEE8)->f0)) != 0) {
+            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)gGroundFile)->f0)) != 0) {
                 if (q->b4 == 0x69) {
                     D_801C6A20[cnt] = q;
                     cnt++;
@@ -162,7 +162,7 @@ s32 programMain(s32 a, EffectMsg *b) {
             h->f0 = 7;
             h->f7 = 1;
             resourceAdd((Resource *)h, 0);
-            h->f8 = ((Hd *)D_800DDEE8)->f0;
+            h->f8 = ((Hd *)gGroundFile)->f0;
         }
         break;
     case 0:
@@ -208,7 +208,7 @@ void groundFileShrink(Nh *a) {
         if (p->u.a.k == 4 || p->u.a.k == 0x12 || p->u.a.k == 5) {
             resourceUnuse(p);
             l = p;
-            if (D_8006B3F4 != 0 && (k2 = l->u.a.k) == 4) {
+            if (gDevMachine != 0 && (k2 = l->u.a.k) == 4) {
                 o = resourceData((Resource *)l);
                 len = hsz_h62A8(o) + 0xC;
                 q = toolsAlloc(len);
@@ -298,8 +298,8 @@ void programStart(void) {
     f = *(volatile s32 *)&D_8007EE1C;
     q = D_8007EE28;
     *(volatile s32 *)&D_8007EE1C = n;
-    D_801C6A50 = (s32)D_1F800014;
-    D_801C6A54 = (s32)D_1F80000C;
+    D_801C6A50 = (s32)gPacket;
+    D_801C6A54 = (s32)gPacketEnd;
     ((s32 *)&D_801C6A48)[0] = (s32)D_8007EE20[0];
     ((s32 *)&D_801C6A48)[1] = (s32)D_8007EE20[1];
     D_801C6A60[0] = D_8007EE30[0];
@@ -310,9 +310,9 @@ void programStart(void) {
     D_801C6A6C = q;
     D_8007EE20[0] = D_801C6A40;
     D_8007EE20[1] = D_801C6A40 + n;
-    D_1F800014 = D_801C6A40;
+    gPacket = D_801C6A40;
     D_8007EE38 = D_801C6A40;
-    D_1F80000C = D_801C6A40 + n - D_8006B3FC - 0x800;
+    gPacketEnd = D_801C6A40 + n - D_8006B3FC - 0x800;
     packetBufferUse(q);
 }
 
@@ -331,8 +331,8 @@ void programEnd(void) {
     DrawSync(0);
     VSync(2);
     memFree(D_801C6A40);
-    D_1F800014 = (u8 *)D_801C6A50;
-    D_1F80000C = (u8 *)D_801C6A54;
+    gPacket = (u8 *)D_801C6A50;
+    gPacketEnd = (u8 *)D_801C6A54;
     D_8007EE20[0] = ((u8 * *)&D_801C6A48)[0];
     D_8007EE20[1] = ((u8 * *)&D_801C6A48)[1];
     D_8007EE30[0] = D_801C6A60[0];

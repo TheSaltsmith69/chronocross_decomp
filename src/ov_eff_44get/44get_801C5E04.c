@@ -104,7 +104,7 @@ void programFrame(void) {
     switch (D_801C6A88) {
     case EFC_UP:
         t = m->pos;
-        if (D_801C6A6C < D_801C6A84) D_801C6A6C += D_1F800010;
+        if (D_801C6A6C < D_801C6A84) D_801C6A6C += gFrames;
         m->h2A = 0;
         m->pos.vy += (D_801C6AA0 * D_801C6A6C) << 7;
         actorUpdateMotion(m);
@@ -112,7 +112,7 @@ void programFrame(void) {
         actorWorldMatrices(m);
         actorSetFlags(m, ACTOR_TRANSLUCENT);
         actorSetBlend(m, 1);
-        actorDraw(m, D_8007EE0C);
+        actorDraw(m, gOt);
         actorClearFlags(m, ACTOR_TRANSLUCENT);
         m->pos = t;
         actorUpdateMotion(m);
@@ -122,7 +122,7 @@ void programFrame(void) {
     case EFC_DEAD:
         t = m->pos;
         c = m->color;
-        n = D_801C6A74 + (dt = D_1F800010);
+        n = D_801C6A74 + (dt = gFrames);
         if (n >= D_801C6A84) {
             m->h2A = 0x40;
             actorSetMotionSpeed(m, dt << 6);
@@ -146,7 +146,7 @@ void programFrame(void) {
             actorSetColor(m, *(s32 *)&k);
             actorSetFlags(m, ACTOR_TRANSLUCENT);
             actorSetBlend(m, 1);
-            actorDrawSkinned(m, D_8007EE0C);
+            actorDrawSkinned(m, gOt);
             actorClearFlags(m, ACTOR_TRANSLUCENT);
             actorSetColor(m, *(s32 *)&c);
             m->pos = t;
@@ -165,7 +165,7 @@ void programEnd(void) {
     Actor *q = p->actor;
     s32 t;
     D_801C6A94 = p;
-    t = D_1F800010;
+    t = gFrames;
     q->h2A = 0x40;
     actorSetMotionSpeed(q, (s16)(t * 64));
     toolsRemoveCommands(D_801C6A0C);
@@ -294,12 +294,12 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s2;
 
-    temp_s0 = D_800A123C;
-    temp_s2 = (s32)D_800A1240;
+    temp_s0 = gVertBuffer;
+    temp_s2 = (s32)gDepthBuffer;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     actorDrawMeshes(arg0, arg1);
 }

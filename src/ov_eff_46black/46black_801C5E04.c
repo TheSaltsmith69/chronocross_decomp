@@ -131,8 +131,8 @@ typedef struct {
 } Pk6;
 
 extern u8 D_8006B30C;
-extern s32 D_800A1204;
-extern s32 D_800A1258;
+extern s32 gDepthShift;
+extern s32 gParentMatrix;
 extern u8 D_801C8DA4[];
 extern MATRIX D_801C8DAC;
 extern u8 D_801C8DCC[];
@@ -285,7 +285,7 @@ void particleDrawSwirling(u8 *arg0) {
             *(u16 *)((u8 *)spr + 0x20) &= ~2;
         }
         *(s32 *)((u8 *)spr + 0x1C) = *(s32 *)(obj + 0x74);
-        modelDrawSwirling(spr, D_8007EE0C);
+        modelDrawSwirling(spr, gOt);
     }
 }
 
@@ -332,7 +332,7 @@ void programFrame(void) {
     s32 o;
     s32 dt;
 
-    D_801C8E2C += dt = D_1F800010;
+    D_801C8E2C += dt = gFrames;
     if (D_801C8E44 != 0) {
         D_801C8E3C += dt;
     }
@@ -340,9 +340,9 @@ void programFrame(void) {
         D_801C8E40 += dt;
     }
     D_801C8E38 += dt;
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
-    swirlGroundDraw(D_801C8EA4, (s32)D_8007EE0C + 0x640);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
+    swirlGroundDraw(D_801C8EA4, (s32)gOt + 0x640);
     D_801C8E9C = lookupTarget(0);
     if (D_801C8E9C->h18 & 0x8000) {
         i = 0;
@@ -355,11 +355,11 @@ void programFrame(void) {
         o = *(s32 *)o;
         actorClearFlags((Actor *)o, ACTOR_HIDDEN);
             i++;
-        D_800A1274 = D_8007ED6C;
-        actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
+        gActorCamera = gCameraMatrix;
+        actorSetMotionSpeed((Actor *)o, (gFrames << 22) >> 16);
         actorUpdateMotion((Actor *)o);
-        D_800A1258 = 0;
-        actorDrawSkinned((Actor *)o, D_8007EE0C);
+        gParentMatrix = 0;
+        actorDrawSkinned((Actor *)o, gOt);
         actorSetFlags((Actor *)o, ACTOR_HIDDEN);
         }
     } else {
@@ -373,17 +373,17 @@ void programFrame(void) {
             if (!(((BattleChar *)o)->h18 & 0x8000) && !((((BattleChar *)o)->w14 >> 8) & 1)) {
         o = *(s32 *)o;
         actorClearFlags((Actor *)o, ACTOR_HIDDEN);
-        D_800A1274 = D_8007ED6C;
-        actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
+        gActorCamera = gCameraMatrix;
+        actorSetMotionSpeed((Actor *)o, (gFrames << 22) >> 16);
         actorUpdateMotion((Actor *)o);
-        D_800A1258 = 0;
-        actorDrawSkinned((Actor *)o, D_8007EE0C);
+        gParentMatrix = 0;
+        actorDrawSkinned((Actor *)o, gOt);
         actorSetFlags((Actor *)o, ACTOR_HIDDEN);
             }
             i++;
         }
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         dbgPrintf(D_801C8DA4, D_801C8E38);
     }
 }
@@ -562,13 +562,13 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s1;
 
-    temp_s0 = D_800A123C;
-    temp_s1 = (s32)D_800A1240;
+    temp_s0 = gVertBuffer;
+    temp_s1 = (s32)gDepthBuffer;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s1);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     if (D_8006B30C == 0) {
         actorDrawMeshes(arg0, arg1);
         return;
@@ -587,13 +587,13 @@ void modelDrawSwirling(Md *o, u32 *a) {
     s32 n;
 
     ReadRotMatrix(&m0);
-    matrixInverse(D_8007ED6C, &m1);
+    matrixInverse(gCameraMatrix, &m1);
     m1.t[0] = 0;
     m1.t[1] = 0;
     m1.t[2] = 0;
-    m2.t[0] = -D_8007ED6C->t[0];
-    m2.t[1] = -D_8007ED6C->t[1];
-    m2.t[2] = -D_8007ED6C->t[2];
+    m2.t[0] = -gCameraMatrix->t[0];
+    m2.t[1] = -gCameraMatrix->t[1];
+    m2.t[2] = -gCameraMatrix->t[2];
     CompMatrix(&m1, &m2, &m1);
     CompMatrix(&m1, &m0, &m0);
     SetRotMatrix(&m0);
@@ -609,8 +609,8 @@ void modelDrawSwirling(Md *o, u32 *a) {
         d++;
     }
     o->w4 = buf;
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     if (D_8006B30C == 0) {
         modelDrawNormal((Model *)o, a);
     } else {
@@ -661,7 +661,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     SVECTOR v0, v1, v2;
     s32 pad[12];
     s32 flg, otz, dp;
-    Pk *p = (Pk *)D_1F800014;
+    Pk *p = (Pk *)gPacket;
     s16 ofs = (u16)D_801C8EAC;
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
@@ -686,8 +686,8 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         gte_avsz3();
         ((u8 *)p)[3] = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         *(s32 *)&p->uv0 = f->uv0;
         *(s32 *)&p->uv1 = f->uv1;
         p->uv2 = f->uv2;
@@ -705,7 +705,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         (ot + otz)[ofs] = (u32)p & 0xFFFFFF;
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
@@ -716,7 +716,7 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     s32 pad[12];
     u32 t;
     s32 flg, otz, dp;
-    Pk2 *p = (Pk2 *)D_1F800014;
+    Pk2 *p = (Pk2 *)gPacket;
     s16 ofs = (u16)D_801C8EAC;
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
@@ -741,8 +741,8 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         gte_avsz3();
         p->len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         *(s32 *)&p->uv0 = f->uv0;
         *(s32 *)&p->uv1 = f->uv1;
         *(u16 *)&p->uv2 = f->uv2;
@@ -768,7 +768,7 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
@@ -777,7 +777,7 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
     s32 pad[12];
 
     s32 flg, otz, dp;
-    Pk3 *p = (Pk3 *)D_1F800014;
+    Pk3 *p = (Pk3 *)gPacket;
     s16 ofs = (u16)D_801C8EAC;
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
@@ -804,8 +804,8 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         gte_avsz3();
         p->len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         c.r = (((col >> 16) & 0xFF) * f->c.r) >> 7;
         c.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
         c.b = ((col & 0xFF) * f->c.b) >> 7;
@@ -825,7 +825,7 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
@@ -834,7 +834,7 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
     s32 pad[12];
     u32 t;
     s32 flg, otz, dp;
-    Pk4 *p = (Pk4 *)D_1F800014;
+    Pk4 *p = (Pk4 *)gPacket;
     s16 ofs = (u16)D_801C8EAC;
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
@@ -859,8 +859,8 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         gte_avsz3();
         p->len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         *(s32 *)&p->uv0 = f->uv0;
         *(s32 *)&p->uv1 = f->uv1;
         *(u16 *)&p->uv2 = f->uv2;
@@ -885,7 +885,7 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
@@ -900,7 +900,7 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
     u32 col = D_801C8EB4;
-    Pk5 *p = (Pk5 *)D_1F800014;
+    Pk5 *p = (Pk5 *)gPacket;
     Fc3 *f;
 
     y = 0x1400;
@@ -937,8 +937,8 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
         if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) goto skip;
         gte_avsz3();
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) goto skip;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) goto skip;
         f = &fc[i];
         *(s32 *)&p->uv0 = *(s32 *)&f->uv0;
         *(s32 *)&p->uv1 = *(s32 *)&f->uv1;
@@ -975,7 +975,7 @@ void swirlGroundDrawCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     y -= 0x400;
     }
     {
-    u8 **pp = &D_1F800014;
+    u8 **pp = &gPacket;
     __asm__ (""); /* FAKE: keeps the address load apart from the store */
     *pp = (u8 *)p;
     }
@@ -991,7 +991,7 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     u16 semi = (u16)D_801C8EAE;
     u16 abr = (u16)D_801C8EB0;
     u32 col = D_801C8EB4;
-    Pk6 *p = (Pk6 *)D_1F800014;
+    Pk6 *p = (Pk6 *)gPacket;
     Fc3 *f;
     v0.vy = 0;
     v1.vy = 0;
@@ -1047,8 +1047,8 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
         if (p->y0 < 0 && p->y1 < 0 && p->y2 < 0 && p->y3 < 0) goto skip;
         gte_avsz3();
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) goto skip;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) goto skip;
         f = &fc[i];
         c0.r = (((col >> 16) & 0xFF) * f->c0.r) >> 7;
         c0.g = (((col >> 8) & 0xFF) * f->c0.g) >> 7;
@@ -1087,7 +1087,7 @@ void swirlGroundDrawFogCells(Fc3 *fc, s32 *ot, SVECTOR *r) {
     y -= 0x400;
     }
     {
-    u8 **pp = &D_1F800014;
+    u8 **pp = &gPacket;
     { s32 fk; __asm__ ("" : : "g"(fk)); } /* FAKE: keeps the address load apart from the store */
     *pp = (u8 *)p;
     }

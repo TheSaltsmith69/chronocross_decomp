@@ -60,14 +60,14 @@ void pauseRun(void) {
         D_8006B394 = 1;
         soundPause(0);
         DrawSync(0);
-        D_8007E9E8[0].pressed = D_8007E9E8[0].held = 0xFFFF;
+        gControllers[0].pressed = gControllers[0].held = 0xFFFF;
         VSync(0);
         r.x = 0;
         r.y = 0x100;
         r.w = 0x140;
         r.h = 0xE0;
-        oldPacket = D_1F800014;
-        oldEnd = D_1F80000C;
+        oldPacket = gPacket;
+        oldEnd = gPacketEnd;
         oldStart = D_8007EE38;
         oldBuffers[0] = D_8007EE20[0];
         oldBuffers[1] = D_8007EE20[1];
@@ -77,7 +77,7 @@ void pauseRun(void) {
         StoreImage(&r, image);
         GetDrawEnv(&oldDraw);
         GetDispEnv(&oldDisp);
-        D_1F800014 = D_8007EE20[0];
+        gPacket = D_8007EE20[0];
         pushStack(0x1F8003FC);
         pauseMakeGrey();
         popStack();
@@ -107,8 +107,8 @@ void pauseRun(void) {
             ClearOTagR(ot, 0x20);
             i = 1 - i;
             controllersRead();
-            D_8007EE38 = D_1F800014 = D_8007EE20[i];
-            D_1F80000C = D_8007EE38 + 0x2000;
+            D_8007EE38 = gPacket = D_8007EE20[i];
+            gPacketEnd = D_8007EE38 + 0x2000;
             if (D_8006B3F7 == 0) {
                 pollhost();
             }
@@ -116,28 +116,28 @@ void pauseRun(void) {
             pauseDrawPicture(ot);
             D_8007EC18 = ot;
             /* L1 L2 R1 R2 select start */
-            if ((D_8007E9E8[0].raw & 0x90F) == 0x90F) {
+            if ((gControllers[0].raw & 0x90F) == 0x90F) {
                 L8003F63C();
             }
             if (D_8006B3F9 == 0) {
                 dbgPrintf("\n%s\n", D_800622E8);
                 dbgPrintf("debug %B\n", D_8006B456);
                 dbgSetNarrow(1);
-                if (D_8007E9E8[0].pressed & 0x10) {
+                if (gControllers[0].pressed & 0x10) {
                     if (D_8006B456 = (D_8006B456 == 0)) {
                         D_8006B457 = D_8006B456;
                     }
                 }
                 dbgPrintf("disp key %B\n\0\0\0" /* FAKE: padding, last string of the object */, D_8006B3EF);
-                if (D_8007E9E8[0].pressed & 0x20) {
+                if (gControllers[0].pressed & 0x20) {
                     D_8006B3EF = D_8006B3EF == 0;
                 }
             }
-            if (D_8006B3F7 == 0 && (D_8007E9E8[0].pressed & 0x100)) {
+            if (D_8006B3F7 == 0 && (gControllers[0].pressed & 0x100)) {
                 func_80336E48();
                 func_803395E8();
             }
-            if (D_8007E9E8[0].pressed & (PAD_LEFT | PAD_RIGHT)) {
+            if (gControllers[0].pressed & (PAD_LEFT | PAD_RIGHT)) {
                 controllerSetVibration(D_8006B43D == 0);
                 if (PadInfoAct(0, -1, 1) == 0) {
                     D_8006B43D = 0;
@@ -147,7 +147,7 @@ void pauseRun(void) {
                 }
             }
             if (rumble != 0) {
-                controllerRumble(&D_8007E9E8[0], 0, rumble);
+                controllerRumble(&gControllers[0], 0, rumble);
                 rumble -= 10;
                 if (rumble < 0) {
                     rumble = 0;
@@ -165,13 +165,13 @@ void pauseRun(void) {
                         drawText(x, y + 4, 3)
                     }
                 }
-                if (D_8006B479 == 0 && D_8006EBC8.h2310[0] >= 0x34 && D_8007E788 != 0) {
+                if (D_8006B479 == 0 && gSave.h2310[0] >= 0x34 && D_8007E788 != 0) {
                     if (D_800724E4 != 0) {
                         drawText(x, y + 0x18, 4)
                     } else {
                         drawText(x, y + 0x18, 5)
                     }
-                    if (D_8007E9E8[0].pressed & (PAD_UP | PAD_DOWN)) {
+                    if (gControllers[0].pressed & (PAD_UP | PAD_DOWN)) {
                         D_800724E4 = D_800724E4 == 0;
                     }
                 }
@@ -179,7 +179,7 @@ void pauseRun(void) {
             DrawSync(0);
             VSync(0);
             PutDispEnv(&b->disp);
-            if (D_8007E9E8[0].pressed & PAD_START) {
+            if (gControllers[0].pressed & PAD_START) {
                 break;
             }
             PutDrawEnv(&b->draw);
@@ -191,7 +191,7 @@ void pauseRun(void) {
             ot = b->ot;
             ClearOTagR(ot, 0x20);
             i = 1 - i;
-            D_8007EE38 = D_1F800014 = D_8007EE20[i];
+            D_8007EE38 = gPacket = D_8007EE20[i];
             pauseDrawPicture(ot);
             DrawSync(0);
             VSync(0);
@@ -202,8 +202,8 @@ void pauseRun(void) {
             }
         }
         DrawSync(0);
-        D_1F800014 = oldPacket;
-        D_1F80000C = oldEnd;
+        gPacket = oldPacket;
+        gPacketEnd = oldEnd;
         D_8007EE38 = oldStart;
         r.x = 0;
         r.y = 0x100;
@@ -215,7 +215,7 @@ void pauseRun(void) {
         DrawSync(0);
         D_8006B394 = 0;
         soundResume(0);
-        D_8007EC18 = D_8007EE0C;
+        D_8007EC18 = gOt;
         D_8007EE10 = VSync(-1);
         VSync(0);
         controllersRead();
@@ -244,9 +244,9 @@ void pauseDrawPicture(u32 *ot) {
     for (i = 0; i < w / tileW; i++) {
         for (j = 0; j < h / tileH; j++) {
             s32 x, y;
-            POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+            POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-            D_1F800014 = (u8 *)(p + 1);
+            gPacket = (u8 *)(p + 1);
             x = i * tileW;
             y = j * tileH;
             SetPolyFT4(p);
@@ -280,7 +280,7 @@ void pauseDrawPicture(u32 *ot) {
 void pauseMakeGrey(void) {
     DISPENV env;
     RECT r;
-    u16 *p, *even = (u16 *)D_1F800014, *odd = (u16 *)((u8 *)even + 0x8000);
+    u16 *p, *even = (u16 *)gPacket, *odd = (u16 *)((u8 *)even + 0x8000);
     s32 i, n;
 
     GetDispEnv(&env);

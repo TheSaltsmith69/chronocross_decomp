@@ -17,3 +17,15 @@ groundMake = 0x800A80B8; // type:func
 otherTarget = 0x800A9E24; // type:func
 otherCaster = 0x800A9E48; // type:func
 otherCasterSet = 0x800A9EE0; // type:func
+
+// variables
+gVertBuffer = 0x800A123C;
+gDepthBuffer = 0x800A1240;
+gVertsOut = 0x800A1270;
+gDepthsOut = 0x800A122C;
+gVertsDrawn = 0x800A126C;
+gDepthsDrawn = 0x800A1224;
+gDepthShift = 0x800A1204;
+gActorCamera = 0x800A1274;
+gParentMatrix = 0x800A1258;
+gGroundFile = 0x800DDEE8;

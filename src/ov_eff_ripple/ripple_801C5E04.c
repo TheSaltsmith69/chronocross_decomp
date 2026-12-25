@@ -27,7 +27,7 @@ extern Ground *D_801C8A34;
 extern Model *D_801C8A38;
 extern void *D_801C8A3C;
 extern s16 D_801C8A40[];
-extern SVECTOR D_801C8A88, D_801C8A90;
+extern SVECTOR gEffectPos, D_801C8A90;
 extern VECTOR D_801C8A98, D_801C8AA8;
 extern VECTOR D_801C8AB8, D_801C8AC8; /* velocity and acceleration of the hand */
 extern VECTOR D_801C8AD8;             /* its rotation speed */
@@ -405,7 +405,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
-    CompMatrix(D_8007ED6C, &out, &out);
+    CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
 }
@@ -459,9 +459,9 @@ void commandNextStep(s32 arg) {
             D_801C8AA8.vx = m->t[0] - 0x200;
             D_801C8AA8.vy = m->t[1] - 0x400;
             D_801C8AA8.vz = m->t[2] + 0x200;
-D_801C8AB8.vx = -((D_801C8A88.vx - m->t[0] - 0x200) << 12) / 40;
+D_801C8AB8.vx = -((gEffectPos.vx - m->t[0] - 0x200) << 12) / 40;
 D_801C8AC8.vx = D_801C8AB8.vx;
-D_801C8AB8.vz = -((D_801C8A88.vz - m->t[2] + 0x200) << 12) / 40;
+D_801C8AB8.vz = -((gEffectPos.vz - m->t[2] + 0x200) << 12) / 40;
 D_801C8AC8.vz = D_801C8AB8.vz;
 D_801C8AC8.vy = 0x39;
 D_801C8AC8.vx >>= 3;
@@ -470,14 +470,14 @@ D_801C8AD8.vy = 0;
 D_801C8AD8.vz = 0x19;
 D_801C8AC8.vz >>= 3;
 D_801C8AB8.vy = 0xB00;
-            D_801C8A88.vy += (rsin(D_801C8AB8.vy) * 1500) >> 12;
+            gEffectPos.vy += (rsin(D_801C8AB8.vy) * 1500) >> 12;
         }
         break;
     case 4:
         r = rsin(D_801C8AB8.vy);
         D_801C8AB8.vy = 0x190000;
         D_801C8AC8.vy = 0x258;
-        D_801C8A88.vy += -(r * 1500) >> 12;
+        gEffectPos.vy += -(r * 1500) >> 12;
         break;
     case 5:
         break;
@@ -497,9 +497,9 @@ void rippleCenterSet(void) {
         rcos(a);
         rcos(a);
         rsin(a);
-        D_801C8A88.vx = 0;
-        D_801C8A88.vy = 0;
-        D_801C8A90 = D_801C8A88;
+        gEffectPos.vx = 0;
+        gEffectPos.vy = 0;
+        D_801C8A90 = gEffectPos;
     }
     D_801C8A98.vx = 0;
     D_801C8A98.vy = -0x800;
@@ -518,19 +518,19 @@ void programStart(void) {
         u->flags = 1;
         u->h1C = 0x64;
     }
-    D_801C8A88.vx = 0;
-    D_801C8A88.vy = 0;
-    D_801C8A88.vz = 0;
+    gEffectPos.vx = 0;
+    gEffectPos.vy = 0;
+    gEffectPos.vz = 0;
     D_801C8A3C = resourceFind(0xE, 0x676E6972); /* "ring" */
     if (D_801C8A3C != 0) {
         D_801C8A38 = resourceData(D_801C8A3C);
-        groundPaintModel(D_801C8A38, D_801C8A34, 2, D_801C8A88.vx, D_801C8A88.vz);
+        groundPaintModel(D_801C8A38, D_801C8A34, 2, gEffectPos.vx, gEffectPos.vz);
         D_801C8B9C = D_801C8A38;
     }
     D_801C8A3C = resourceFind(0xE, 0x646E6168); /* "hand" */
     if (D_801C8A3C != 0) {
         D_801C8A38 = resourceData(D_801C8A3C);
-        groundPaintModel(D_801C8A38, D_801C8A34, 2, D_801C8A88.vx, D_801C8A88.vz);
+        groundPaintModel(D_801C8A38, D_801C8A34, 2, gEffectPos.vx, gEffectPos.vz);
         D_801C8A3C = resourceFind(0xE, 0x316E6168); /* "han1" */
         if (D_801C8A3C != 0) {
             t = resourceData(D_801C8A3C);
@@ -551,10 +551,10 @@ void programStart(void) {
         }
     }
     D_801C89E8 = 0;
-    D_801C8A40[0] = D_801C8A88.vx - 0x800;
-    D_801C8A40[2] = D_801C8A88.vx + 0x800;
-    D_801C8A40[1] = D_801C8A88.vz + 0x800;
-    D_801C8A40[3] = D_801C8A88.vz - 0x800;
+    D_801C8A40[0] = gEffectPos.vx - 0x800;
+    D_801C8A40[2] = gEffectPos.vx + 0x800;
+    D_801C8A40[1] = gEffectPos.vz + 0x800;
+    D_801C8A40[3] = gEffectPos.vz - 0x800;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 33; j++) {
             for (k = 0; k < 33; k++) {
@@ -633,8 +633,8 @@ void programFrame(void) {
     SVECTOR rot;
     VECTOR v;
 
-    D_801C89E8 += D_1F800010;
-    D_801C89F4 += D_1F800010;
+    D_801C89E8 += gFrames;
+    D_801C89F4 += gFrames;
     D_801C8B9C->color = D_801C8A34->color;
     D_801C8B88[0]->color = D_801C8A34->color;
     D_801C8B88[1]->color = D_801C8A34->color;
@@ -644,56 +644,56 @@ void programFrame(void) {
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        modelDraw(D_801C8B88[0], D_8007EE0C);
+        modelDraw(D_801C8B88[0], gOt);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x64;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 1:
         rot.vx = rand() % 40;
         rot.vy = rand() % 40;
         rot.vz = rand() % 40;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        modelDraw(D_801C8B88[0], D_8007EE0C);
+        modelDraw(D_801C8B88[0], gOt);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x64;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 2:
         if (D_801C8AB8.vy < 0) {
-            D_801C8AB8.vy += D_801C8B98 * D_1F800010;
+            D_801C8AB8.vy += D_801C8B98 * gFrames;
         }
-        D_801C8A88.vy += (D_801C8AB8.vy * D_1F800010) >> 12;
+        gEffectPos.vy += (D_801C8AB8.vy * gFrames) >> 12;
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy + 0x400;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy + 0x400;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        modelDrawFlags(0x22, D_801C8B88[0], D_801C8B88[1], D_801C89F4 * 85, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x22, D_801C8B88[0], D_801C8B88[1], D_801C89F4 * 85, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -702,23 +702,23 @@ void programFrame(void) {
         v.vz = D_801C8A90.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
         if (D_801C89E8 > 40) {
             D_801C89E8 = 0;
             D_801C8AB8.vy = -D_801C8AB8.vy;
         }
-        D_801C8A88.vy += (D_801C8AB8.vy * D_1F800010) >> 12;
+        gEffectPos.vy += (D_801C8AB8.vy * gFrames) >> 12;
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy + 0x400;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy + 0x400;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[1]->h26 = 0;
-        modelDrawFlags(0x22, D_801C8B88[1], D_801C8B88[2], D_801C89F4 * 80, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x22, D_801C8B88[1], D_801C8B88[2], D_801C89F4 * 80, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -727,21 +727,21 @@ void programFrame(void) {
         v.vz = D_801C8A90.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
-        D_801C8A88.vx += (D_801C8AB8.vx * D_1F800010) >> 12;
-        D_801C8A88.vz += (D_801C8AB8.vz * D_1F800010) >> 12;
-        D_801C8AB8.vy += D_801C8AC8.vy * D_1F800010;
+        gEffectPos.vx += (D_801C8AB8.vx * gFrames) >> 12;
+        gEffectPos.vz += (D_801C8AB8.vz * gFrames) >> 12;
+        D_801C8AB8.vy += D_801C8AC8.vy * gFrames;
         rot.vx = D_801C8AD8.vx * D_801C89E8;
         rot.vy = D_801C8AD8.vy * D_801C89E8;
         rot.vz = D_801C8AD8.vz * D_801C89E8;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy + (-(rsin(D_801C8AB8.vy) * 1500) >> 12) + 0x400;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy + (-(rsin(D_801C8AB8.vy) * 1500) >> 12) + 0x400;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -750,22 +750,22 @@ void programFrame(void) {
         v.vz = D_801C8A90.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
-        D_801C8A88.vy += (D_801C8AB8.vy * D_1F800010) >> 12;
-        if (D_801C8A88.vy > 0) {
+        gEffectPos.vy += (D_801C8AB8.vy * gFrames) >> 12;
+        if (gEffectPos.vy > 0) {
             commandNextStep(0);
         }
         rot.vx = D_801C8AD8.vx * D_801C89E8;
         rot.vy = D_801C8AD8.vy * D_801C89E8;
         rot.vz = 0x400;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy + 0x400;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy + 0x400;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -774,18 +774,18 @@ void programFrame(void) {
         v.vz = D_801C8A90.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
     case 6:
-        D_801C8A88.vy = 0x400;
+        gEffectPos.vy = 0x400;
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0x400;
-        v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy;
-        v.vz = D_801C8A88.vz;
+        v.vx = gEffectPos.vx;
+        v.vy = gEffectPos.vy;
+        v.vz = gEffectPos.vz;
         modelRotateAbout(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -794,12 +794,12 @@ void programFrame(void) {
         v.vz = D_801C8A90.vz;
         modelRotateAbout(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     }
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
-    groundDrawWithHole(D_801C8A34, D_8007EE0C, D_801C8A40);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
+    groundDrawWithHole(D_801C8A34, gOt, D_801C8A40);
     rippleStep();
 }
 
@@ -844,7 +844,7 @@ INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A3C);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A40);
 
-INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A88);
+INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", gEffectPos);
 
 INCLUDE_RODATA("asm/ov_eff_ripple/nonmatchings/ripple_801C5E04", D_801C8A90);
 
@@ -875,7 +875,7 @@ void rippleStep(void) {
     s32 *p;
 
     if (D_801C8A14 != 0) {
-        if (D_1F800010 != 0) {
+        if (gFrames != 0) {
             for (y = 1; y < 32; y++) {
                 for (x = 1; x < 32; x++) {
 v = D_801C8BB8[D_801C89FC][y - 1][x];
@@ -896,8 +896,8 @@ D_801C8BB8[D_801C8A00][y][x] = v;
                 D_801C8A00 = 1;
             }
         }
-        rippleDraw(D_8007EE0C + 0x6E);
-        pictureKeep(D_8007EE0C + 0x69);
+        rippleDraw(gOt + 0x6E);
+        pictureKeep(gOt + 0x69);
     }
 }
 
@@ -907,13 +907,13 @@ void pictureKeep(u32 *ot) {
     DR_MOVE *p;
     DR_STP *q;
     GetDispEnv(&env);
-    p = (DR_MOVE *)D_1F800014;
+    p = (DR_MOVE *)gPacket;
     r = env.disp;
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     SetDrawMove(p, &r, 0x1C0, 0x100);
     AddPrim(ot, p);
-    q = (DR_STP *)D_1F800014;
-    D_1F800014 = (u8 *)(q + 1);
+    q = (DR_STP *)gPacket;
+    gPacket = (u8 *)(q + 1);
     setlen(q, 2);
     q->code[0] = 0xE6000001;
     q->code[1] = 0;
@@ -985,8 +985,8 @@ void rippleDrawGrid(s32 a, u32 *ot) {
             col = j + 1;
             row = i + 1;
             v[3].vz = D_801C8BB8[D_801C8A00][col][row];
-            p = (POLY_GT4 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (POLY_GT4 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             gte_ldv3(&v[0], &v[1], &v[2]);
             gte_rtpt();
             gte_stsxy3_gt3(p);

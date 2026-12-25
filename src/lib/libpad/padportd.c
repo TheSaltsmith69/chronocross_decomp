@@ -13,7 +13,7 @@ extern void _padInfoToPortDir_hrect(void) asm("_padInfoToPortDir");
 extern void _padPortToInfoDir_hrect(void) asm("_padPortToInfoDir");
 extern void _padClearCmdDir_hrect(void) asm("_padClearCmdDir");
 extern void *D_80063F68_hrect asm("D_80063F68");
-extern void *D_80063F6C_hrect asm("D_80063F6C");
+extern void *_padFuncClrInfo_hrect asm("_padFuncClrInfo");
 extern void *D_80063F70_hrect asm("D_80063F70");
 extern void *D_80063F74_hrect asm("D_80063F74");
 extern void *D_80063F78_hrect asm("D_80063F78");
@@ -32,7 +32,7 @@ void PadInitDirect(u8 *a, u8 *b) {
     _padInitDirSeq_hrect();
     p = D_8006E880_hrect;
     D_80063F68_hrect = _padNextPortDir_hrect;
-    D_80063F6C_hrect = _padClearInfoDir_hrect;
+    _padFuncClrInfo_hrect = _padClearInfoDir_hrect;
     D_80063F70_hrect = _padGetTxdDir_hrect;
     D_80063F74_hrect = _padCurrLimitDir_hrect;
     D_80063F78_hrect = _padInfoToPortDir_hrect;
@@ -98,7 +98,7 @@ typedef struct Pd_h71EC { u16 *w0; Act_h71EC *w4; u8 *w8; struct Pd_h71EC *wC, *
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h71EC;
 extern Pd_h71EC D_8006E880_h71EC[] asm("D_8006E880");
 extern s32 D_80063FC0_h71EC[] asm("D_80063FC0");
-extern s32 D_80063FA8_h71EC asm("D_80063FA8");
+extern s32 _padSioChan_h71EC asm("_padSioChan");
 extern s32 D_80063FAC_h71EC asm("D_80063FAC");
 extern s32 D_80063FBC_h71EC asm("D_80063FBC");
 extern Sio_h71EC *D_80063FE0_h71EC asm("D_80063FE0");
@@ -110,10 +110,10 @@ void _padNextPortDir(s32 r) {
     Pd_h71EC *q;
 
     do {
-        q = &D_8006E880_h71EC[D_80063FA8_h71EC];
+        q = &D_8006E880_h71EC[_padSioChan_h71EC];
         if (r != -9) {
             if (r == 0) {
-                D_80063FC0_h71EC[D_80063FA8_h71EC] = 0;
+                D_80063FC0_h71EC[_padSioChan_h71EC] = 0;
             } else {
                 _padFailDir_h71EC(q, r);
                 _padClearCmdDir_h71EC(q);
@@ -121,8 +121,8 @@ void _padNextPortDir(s32 r) {
         }
         D_80063FAC_h71EC = 0;
         D_80063FE0_h71EC->hA = 0;
-        D_80063FA8_h71EC++;
-        t = D_80063FBC_h71EC < D_80063FA8_h71EC ? 1 : _padInitSioMode_h71EC(&D_8006E880_h71EC[D_80063FA8_h71EC]);
+        _padSioChan_h71EC++;
+        t = D_80063FBC_h71EC < _padSioChan_h71EC ? 1 : _padInitSioMode_h71EC(&D_8006E880_h71EC[_padSioChan_h71EC]);
         r = 0xFFFF;
     } while (t == 0);
 }

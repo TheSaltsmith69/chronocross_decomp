@@ -64,13 +64,13 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 /* A lens reflection ("renz") that moves across the screen. */
 void lensGlareTask(S5EB4 *a0) {
     Resource *r;
-    a0->x8 += D_1F800010;
+    a0->x8 += gFrames;
     r = resourceFind(0x15, 0x7A6E6572);
     if (r != 0) {
-        lensGlareDraw(resourceData(r), a0->x0, a0->x2, D_8007EE0C, a0->x10);
+        lensGlareDraw(resourceData(r), a0->x0, a0->x2, gOt, a0->x10);
     }
-    a0->x0 += a0->x4 * (u16)D_1F800010;
-    a0->x2 += a0->x6 * (u16)D_1F800010;
+    a0->x0 += a0->x4 * (u16)gFrames;
+    a0->x2 += a0->x6 * (u16)gFrames;
     if (a0->xC < a0->x8) {
         taskFree(a0);
     }
@@ -115,8 +115,8 @@ void programEnd(void) {
 }
 
 static __inline__ void *al_h60C0(s32 n) {
-    u8 *r = D_1F800014;
-    D_1F800014 = r + n;
+    u8 *r = gPacket;
+    gPacket = r + n;
     return r;
 }
 
@@ -134,8 +134,8 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
         sy = (dy << 12) / n;
         y <<= 12;
         for (i = 0; i < n; i++) {
-            SetRotMatrix(D_8007ED6C);
-            SetTransMatrix(D_8007ED6C);
+            SetRotMatrix(gCameraMatrix);
+            SetTransMatrix(gCameraMatrix);
             shapeDraw((s16)(x >> 12), (s16)(y >> 12), e, i + 1, ot + 1, 2, 0x808080);
             x += sx;
             y += sy;
@@ -149,9 +149,9 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
             s32 m;
 
             z = 0x25400;
-            m0 = (F4 *)D_1F800014;
+            m0 = (F4 *)gPacket;
             p = m0;
-            D_1F800014 = (u8 *)m0 + 24;
+            gPacket = (u8 *)m0 + 24;
             b = c >> 16;
             g = (c >> 8) & 0xFF;
             r = c & 0xFF;

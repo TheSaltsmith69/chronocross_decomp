@@ -8,7 +8,7 @@ enum {
     EFC_DEAD = 0x182,
 };
 
-extern s32 D_800A1258;
+extern s32 gParentMatrix;
 extern u8 D_801C69B4[];
 extern s32 D_801C6A14;
 extern s32 D_801C6A18;
@@ -136,14 +136,14 @@ void programFrame(void) {
     case EFC_GO_HELL:
         t = 0;
     case EFC_SET_POS:
-        D_801C6A4C += D_1F800010;
+        D_801C6A4C += gFrames;
         actorClearFlags(q, ACTOR_HIDDEN);
-        D_800A1274 = D_8007ED6C;
-        t = D_1F800010;
+        gActorCamera = gCameraMatrix;
+        t = gFrames;
         actorSetMotionSpeed(q, (s16)(t * 64));
         actorUpdateMotion(q);
-        D_800A1258 = 0;
-        actorDrawSkinned(q, D_8007EE0C);
+        gParentMatrix = 0;
+        actorDrawSkinned(q, gOt);
         actorSetFlags(q, ACTOR_HIDDEN);
         break;
     case EFC_DEAD:
@@ -290,12 +290,12 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s2;
 
-    temp_s0 = D_800A123C;
-    temp_s2 = (s32)D_800A1240;
+    temp_s0 = gVertBuffer;
+    temp_s2 = (s32)gDepthBuffer;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     actorDrawMeshes(arg0, arg1);
 }

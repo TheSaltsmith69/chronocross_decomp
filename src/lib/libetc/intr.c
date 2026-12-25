@@ -57,7 +57,7 @@ s32 SetIntrMask(s32 mask) {
 }
 
 typedef struct { u16 on; u16 in; void (*cb[11])(void); u16 en; u16 mask; u32 dpcr; s32 jb[12]; s32 stack[1024]; } Ie_h7C88;
-extern Ie_h7C88 D_80069C70_h7C88 asm("D_80069C70");
+extern Ie_h7C88 intrEnv_h7C88 asm("intrEnv");
 extern volatile u16 *D_8006ACFC_h7C88 asm("D_8006ACFC");
 extern volatile u16 *D_8006AD00_h7C88 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h7C88 asm("D_8006AD04");
@@ -71,27 +71,27 @@ extern void _96_remove_h7C88() asm("_96_remove");
 extern void ExitCriticalSection_h7C88(void) asm("ExitCriticalSection");
 extern s32 *D_8006ACF8_h7C88 asm("D_8006ACF8");
 void *startIntr(void) {
-    if (D_80069C70_h7C88.on != 0) {
+    if (intrEnv_h7C88.on != 0) {
         return 0;
     }
     *D_8006ACFC_h7C88 = *D_8006AD00_h7C88 = 0;
     *D_8006AD04_h7C88 = 0x33333333;
-    intrMemClear_h7C88((s32 *)&D_80069C70_h7C88, sizeof(D_80069C70_h7C88) / 4);
-    if (setjmp(D_80069C70_h7C88.jb) != 0) {
+    intrMemClear_h7C88((s32 *)&intrEnv_h7C88, sizeof(intrEnv_h7C88) / 4);
+    if (setjmp(intrEnv_h7C88.jb) != 0) {
         trapIntr_h7C88();
     }
-    D_80069C70_h7C88.jb[1] = (s32)&D_80069C70_h7C88.stack[1004];
-    HookEntryInt_h7C88(D_80069C70_h7C88.jb);
-    D_80069C70_h7C88.on = 1;
+    intrEnv_h7C88.jb[1] = (s32)&intrEnv_h7C88.stack[1004];
+    HookEntryInt_h7C88(intrEnv_h7C88.jb);
+    intrEnv_h7C88.on = 1;
     D_8006ACF8_h7C88[5] = startIntrVSync_h7C88();
     D_8006ACF8_h7C88[1] = startIntrDMA_h7C88();
     _96_remove_h7C88(D_8006ACF8_h7C88);
     ExitCriticalSection_h7C88();
-    return (void *)&D_80069C70_h7C88;
+    return (void *)&intrEnv_h7C88;
 }
 
 typedef struct { u16 on, in; void (*cb[11])(); u16 mask; } Ie_h7D60;
-extern Ie_h7D60 D_80069C70_h7D60 asm("D_80069C70");
+extern Ie_h7D60 intrEnv_h7D60 asm("intrEnv");
 extern volatile u16 *D_8006ACFC_h7D60 asm("D_8006ACFC");
 extern volatile u16 *D_8006AD00_h7D60 asm("D_8006AD00");
 extern s32 D_8006AD08_h7D60 asm("D_8006AD08");
@@ -104,17 +104,17 @@ extern void ChangeClearRCnt_h7D60(s32, s32) asm("ChangeClearRCnt");
 void trapIntr(void) {
     s32 i;
     u16 m;
-    if (!D_80069C70_h7D60.on) {
+    if (!intrEnv_h7D60.on) {
         printfStub_h7D60(D_800627D0_h7D60, *D_8006ACFC_h7D60);
         ReturnFromException_h7D60();
     }
-    D_80069C70_h7D60.in = 1;
-    while ((m = D_80069C70_h7D60.mask & *D_8006ACFC_h7D60 & *D_8006AD00_h7D60) != 0) {
+    intrEnv_h7D60.in = 1;
+    while ((m = intrEnv_h7D60.mask & *D_8006ACFC_h7D60 & *D_8006AD00_h7D60) != 0) {
         for (i = 0; m && i < 11; ++i, m >>= 1) {
             if (m & 1) {
                 *D_8006ACFC_h7D60 = ~(1 << i);
-                if (D_80069C70_h7D60.cb[i]) {
-                    D_80069C70_h7D60.cb[i]();
+                if (intrEnv_h7D60.cb[i]) {
+                    intrEnv_h7D60.cb[i]();
                 }
             }
         }
@@ -128,12 +128,12 @@ void trapIntr(void) {
     } else {
         D_8006AD08_h7D60 = 0;
     }
-    D_80069C70_h7D60.in = 0;
+    intrEnv_h7D60.in = 0;
     ReturnFromException_h7D60();
 }
 
 typedef struct { u16 on, in; void (*volatile cb[11])(); u16 mask; } Ie_h7F30;
-extern Ie_h7F30 D_80069C70_h7F30 asm("D_80069C70");
+extern Ie_h7F30 intrEnv_h7F30 asm("intrEnv");
 extern volatile u16 *D_8006ACFC_h7F30 asm("D_8006ACFC");
 extern volatile u16 *D_8006AD00_h7F30 asm("D_8006AD00");
 extern s32 D_8006AD08_h7F30 asm("D_8006AD08");
@@ -144,19 +144,19 @@ extern void ReturnFromException_h7F30() asm("ReturnFromException");
 extern void ChangeClearPAD_h7F30(s32) asm("ChangeClearPAD");
 extern void ChangeClearRCnt_h7F30(s32, s32) asm("ChangeClearRCnt");
 void *setIntr(s32 irq, void (*cb)()) {
-    void (*old)() = D_80069C70_h7F30.cb[irq];
+    void (*old)() = intrEnv_h7F30.cb[irq];
     s32 m;
-    if (cb != old && D_80069C70_h7F30.on) {
+    if (cb != old && intrEnv_h7F30.on) {
         m = *D_8006AD00_h7F30;
         *D_8006AD00_h7F30 = 0;
         if (cb) {
-            D_80069C70_h7F30.cb[irq] = cb;
+            intrEnv_h7F30.cb[irq] = cb;
             m |= 1 << irq;
-            D_80069C70_h7F30.mask |= 1 << irq;
+            intrEnv_h7F30.mask |= 1 << irq;
         } else {
-            D_80069C70_h7F30.cb[irq] = 0;
+            intrEnv_h7F30.cb[irq] = 0;
             m &= ~(1 << irq);
-            D_80069C70_h7F30.mask &= ~(1 << irq);
+            intrEnv_h7F30.mask &= ~(1 << irq);
         }
         if (irq == 0) {
             ChangeClearPAD_h7F30(cb == 0);
@@ -177,45 +177,45 @@ void *setIntr(s32 irq, void (*cb)()) {
 }
 
 typedef struct { u16 on; u16 in; void (*cb[11])(void); u16 en; u16 mask; u32 dpcr; s32 jb[12]; s32 stack[1024]; } Ie_h8078;
-extern Ie_h8078 D_80069C70_h8078 asm("D_80069C70");
+extern Ie_h8078 intrEnv_h8078 asm("intrEnv");
 extern void ResetEntryInt_h8078(void) asm("ResetEntryInt");
 extern volatile u16 *D_8006AD00_h8078 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h8078 asm("D_8006AD04");
 extern volatile u16 *D_8006ACFC_h8078 asm("D_8006ACFC");
 extern void EnterCriticalSection_h8078(void) asm("EnterCriticalSection");
 void *stopIntr(void) {
-    if (D_80069C70_h8078.on == 0) {
+    if (intrEnv_h8078.on == 0) {
         return 0;
     }
     EnterCriticalSection_h8078();
-    D_80069C70_h8078.mask = *D_8006AD00_h8078;
-    D_80069C70_h8078.dpcr = *D_8006AD04_h8078;
+    intrEnv_h8078.mask = *D_8006AD00_h8078;
+    intrEnv_h8078.dpcr = *D_8006AD04_h8078;
     *D_8006ACFC_h8078 = *D_8006AD00_h8078 = 0;
     *D_8006AD04_h8078 &= 0x77777777;
     ResetEntryInt_h8078();
     {
-        Ie_h8078 *p = &D_80069C70_h8078;
+        Ie_h8078 *p = &intrEnv_h8078;
         p->on = 0;
         return (void *)p;
     }
 }
 
 typedef struct { u16 on; u16 in; void (*cb[11])(void); u16 en; u16 mask; u32 dpcr; s32 jb[12]; s32 stack[1024]; } Ie_h8118;
-extern Ie_h8118 D_80069C70_h8118 asm("D_80069C70");
+extern Ie_h8118 intrEnv_h8118 asm("intrEnv");
 extern s32 HookEntryInt_h8118(s32 *) asm("HookEntryInt");
 extern volatile u16 *D_8006AD00_h8118 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h8118 asm("D_8006AD04");
 extern void ExitCriticalSection_h8118(void) asm("ExitCriticalSection");
 void *restartIntr(void) {
-    if (D_80069C70_h8118.on != 0) {
+    if (intrEnv_h8118.on != 0) {
         return 0;
     }
-    HookEntryInt_h8118((s32 *)D_80069C70_h8118.jb);
-    D_80069C70_h8118.on = 1;
-    *D_8006AD00_h8118 = D_80069C70_h8118.mask;
-    *D_8006AD04_h8118 = D_80069C70_h8118.dpcr;
+    HookEntryInt_h8118((s32 *)intrEnv_h8118.jb);
+    intrEnv_h8118.on = 1;
+    *D_8006AD00_h8118 = intrEnv_h8118.mask;
+    *D_8006AD04_h8118 = intrEnv_h8118.dpcr;
     ExitCriticalSection_h8118();
-    return (void *)&D_80069C70_h8118;
+    return (void *)&intrEnv_h8118;
 }
 
 void intrMemClear(s32 *p, s32 n) {

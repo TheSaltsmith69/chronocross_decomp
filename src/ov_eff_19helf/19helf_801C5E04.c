@@ -114,7 +114,7 @@ void squeezeOutTask(Tk *t) {
     r.vx = a->vx + (b->vx - a->vx) * (s16)t->h0 / (s16)t->h2;
     r.vy = a->vy + (b->vy - a->vy) * (s16)t->h0 / (s16)t->h2;
     r.vz = a->vz + (b->vz - a->vz) * (s16)t->h0 / (s16)t->h2;
-    t->h0 += D_1F800010;
+    t->h0 += gFrames;
     if ((s16)t->h2 < (s16)t->h0) {
         r.vx = t->b.vx;
         r.vy = t->b.vy;
@@ -140,7 +140,7 @@ void squeezeInTask(Tk *t) {
     r.vy = a->vy + (b->vy - a->vy) * (s16)t->h0 / (s16)t->h2;
     r.vz = a->vz + (b->vz - a->vz) * (s16)t->h0 / (s16)t->h2;
     s = 0x1000 - ((s16)t->h0 << 12) / (s16)t->h2;
-    t->h0 += D_1F800010;
+    t->h0 += gFrames;
     if ((s16)t->h2 < (s16)t->h0) {
         r.vx = t->b.vx;
         r.vy = t->b.vy;

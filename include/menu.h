@@ -51,15 +51,15 @@ extern s32 D_801F3C94;            /* 1: loaded, 2: wrong checksum */
 extern s32 D_801F3CA4;            /* what the card is busy with, 0: nothing */
 extern s32 D_801F3CA8;            /* 1: asked for the card, 2: its file table, 3: read, 4: write */
 extern s32 D_801F3CAC;            /* what went wrong */
-extern s32 D_801F3CB0;            /* card, 0 or 1 */
+extern s32 gCard;            /* card, 0 or 1 */
 extern s32 D_801F3CB4;
 extern s32 D_801F3CB8;            /* tries left */
-extern s32 D_801F3CBC[2];         /* state of each card: 1: there, 4: file table read, 8: not
+extern s32 gCardStates[2];         /* state of each card: 1: there, 4: file table read, 8: not
                                    * formatted, 0x10: files listed, 0x20: headers read */
 extern s32 D_801F3CC4;            /* failures in a row */
 extern s32 D_801F3CC8;            /* writing: 1: data, 2: the last part */
 extern s32 D_801F3CCC;            /* a saved game is being loaded */
-extern CardData *D_801F3CD0;      /* while loading, the whole CardFile */
+extern CardData *gCardData;      /* while loading, the whole CardFile */
 extern char D_801F3CD4[][5];      /* numbers for the titles, Shift-JIS */
 extern s32 D_801F3D30;
 extern u16 D_801F4054, D_801F4056 asm("D_801F4054+2"), D_801F4058;   /* real portraits of the party while others are shown */
@@ -127,10 +127,10 @@ typedef struct {
 
 #define pressedAlone(b) ((PAD.pressed & (b)) && (PAD.held & (0xFFFF ^ (b))) == 0)
 
-extern Menu D_801F4100;
+extern Menu gMenu;
 extern s32 D_801F3180;            /* the portraits are loaded */
 extern s32 D_801F31A0;            /* how many are, while loading */
-extern s32 D_801F40D4;            /* brightness of the menu, 0x80: full */
+extern s32 gMenuBrightness;            /* brightness of the menu, 0x80: full */
 extern s32 D_801F40B8[4], D_801F40C8[4];
 extern s32 D_801F40D8[4], D_801F40E8[4];   /* offset of each portrait */
 extern s16 D_801F40FC, D_801F40FE;
@@ -159,13 +159,13 @@ extern s32 D_801F319C;            /* a game was loaded */
 extern volatile s32 D_801F3184;   /* no drawing while textures are uploaded */
 extern s32 D_801F31A4;            /* 0: the menu, 1: New Game or Continue, 2: New Game+ or Continue+,
                                    * 3: a place to save */
-extern void *D_801F4000[9];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll, nije */
+extern void *gMenuWindowParts[9];       /* window parts: main, gree, whit, kuro, red, yell, blue, roll, nije */
 extern s32 *D_801F4050;           /* "stbl", names of the story's parts for the list of files */
 
 /* the memory card screen */
 extern u8 D_801F3D20[8];          /* 0xFF << n */
 extern u8 D_801F3D28[8];          /* 0xFF >> (8 - n) */
-extern s32 D_801F3C68;            /* block the cursor is on */
+extern s32 gCardBlock;            /* block the cursor is on */
 extern s32 D_801F3C6C;            /* to be saved: 1: new file, 2: over an old one */
 extern s32 D_801F3C70;            /* to be loaded */
 extern s32 D_801F3C74;            /* size of the packed data */
@@ -261,7 +261,7 @@ extern SVECTOR *D_801F3FFC;
 extern s32 D_801F40F8;
 extern s32 D_801F4288;
 extern s32 *D_801F4290;
-extern Actor *D_801F4298;
+extern Actor *gMenuActor; /* the character that the menu shows */
 extern s32 D_801F429C;
 extern s32 D_801F42A0;
 extern s32 D_801F42A4;
@@ -275,7 +275,7 @@ extern BattleChar D_801F42C8;
 extern BattleCharFunc D_801F42F8;
 extern FileLoad D_801F4308[4];
 extern u8 *D_801F4328[8];
-extern Element *D_801F4350;
+extern Element *gElements; /* table of all elements */
 extern ElementUse *D_801F4354;
 extern s16 *D_801F4358;
 extern void *D_801F435C;

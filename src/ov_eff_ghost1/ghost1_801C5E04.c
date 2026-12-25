@@ -54,7 +54,7 @@ void programStart(void) {
         k = resourceData(e);
         actorSetTexture(k, 1, 0, 0x1C0, 0x100);
         actorSetClut(k, 0x100, 0xE2);
-        actorSetMotionSpeed(k, D_1F800010 * k->h2A);
+        actorSetMotionSpeed(k, gFrames * k->h2A);
         scriptStart(k, 0, 0);
     }
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
@@ -85,16 +85,16 @@ void screenNegativeTask(s16 *a0) {
     u32 *ot;
     s32 i;
 
-    ot = D_8007EE0C;
+    ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= D_1F800010;
+    a0[0] -= gFrames;
     if (a0[0] < 0) {
         taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (POLY_FT4 *)D_1F800014;
-        D_1F800014 += sizeof(POLY_FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -118,8 +118,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (POLY_F4 *)D_1F800014;
-        D_1F800014 += sizeof(POLY_F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -134,8 +134,8 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            DR_STP *s = (DR_STP *)D_1F800014;
-            D_1F800014 += sizeof(DR_STP);
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
             s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
@@ -144,13 +144,13 @@ void screenNegativeTask(s16 *a0) {
         rc = env.disp;
         rc.w = 64;
         rc.x += i * 64;
-        m = (DR_MOVE *)D_1F800014;
-        D_1F800014 += sizeof(DR_MOVE);
+        m = (DR_MOVE *)gPacket;
+        gPacket += sizeof(DR_MOVE);
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            DR_STP *s = (DR_STP *)D_1F800014;
-            D_1F800014 += sizeof(DR_STP);
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
             s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;

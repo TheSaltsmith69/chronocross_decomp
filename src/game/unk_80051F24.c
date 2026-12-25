@@ -126,22 +126,22 @@ void soundUpdateFades(void) {
         D_8008BF00.w += D_8008BE68;
         masterVolumeWrite();
     }
-    if (D_8008E3A8.hwVoices != 0 && D_8008E3A8.volumeTime != 0) {
-        D_8008E3A8.volumeTime--;
-        v = D_8008E3A8.volume;
-        nv = v + D_8008E3A8.volumeStep;
+    if (gSoundStream.hwVoices != 0 && gSoundStream.volumeTime != 0) {
+        gSoundStream.volumeTime--;
+        v = gSoundStream.volume;
+        nv = v + gSoundStream.volumeStep;
         if ((nv & 0xFF00) != (v & 0xFF00)) {
-            if (D_8008E398.mode & 2) {
+            if (gSoundState.mode & 2) {
                 l = (v * D_8006B808) >> 16;
-                voiceSetVolume(D_8008E3A8.hwVoice, l, l, 0);
-                voiceSetVolume(D_8008E3A8.hwVoice + 1, l, l, 0);
+                voiceSetVolume(gSoundStream.hwVoice, l, l, 0);
+                voiceSetVolume(gSoundStream.hwVoice + 1, l, l, 0);
             } else {
                 l = nv >> 1;
-                voiceSetVolume(D_8008E3A8.hwVoice, l, 0, 0);
-                voiceSetVolume(D_8008E3A8.hwVoice + 1, 0, l, 0);
+                voiceSetVolume(gSoundStream.hwVoice, l, 0, 0);
+                voiceSetVolume(gSoundStream.hwVoice + 1, 0, l, 0);
             }
         }
-        D_8008E3A8.volume = (u16)nv;
+        gSoundStream.volume = (u16)nv;
     }
     if (D_8008ADCA != 0) {
         D_8008ADCA--;
@@ -157,44 +157,44 @@ void soundUpdateFades(void) {
         }
         D_8008E390 = nv;
     }
-    if (D_8008BE50->tracks != 0) {
-        if (D_8008BE50->volumeTime != 0) {
-            D_8008BE50->volumeTime--;
-            nv = D_8008BE50->volume.w + D_8008BE50->volumeStep;
-            if ((nv & 0x7F0000) != (D_8008BE50->volume.w & 0x7F0000)) {
-                songVolumeChanged(D_8008BE50, D_80087980);
+    if (gSong->tracks != 0) {
+        if (gSong->volumeTime != 0) {
+            gSong->volumeTime--;
+            nv = gSong->volume.w + gSong->volumeStep;
+            if ((nv & 0x7F0000) != (gSong->volume.w & 0x7F0000)) {
+                songVolumeChanged(gSong, D_80087980);
             }
-            D_8008BE50->volume.w = nv;
+            gSong->volume.w = nv;
         }
-        if (D_8008BE50->panTime != 0) {
-            D_8008BE50->panTime--;
-            nv = D_8008BE50->pan.w + D_8008BE50->panStep;
-            if ((nv & 0x7F0000) != (D_8008BE50->pan.w & 0x7F0000)) {
-                songVolumeChanged(D_8008BE50, D_80087980);
+        if (gSong->panTime != 0) {
+            gSong->panTime--;
+            nv = gSong->pan.w + gSong->panStep;
+            if ((nv & 0x7F0000) != (gSong->pan.w & 0x7F0000)) {
+                songVolumeChanged(gSong, D_80087980);
             }
-            D_8008BE50->pan.w = nv;
-        }
-    }
-    if (D_8008ABF8 != NULL && D_8008ABF8->tracks != 0) {
-        if (D_8008ABF8->volumeTime != 0) {
-            D_8008ABF8->volumeTime--;
-            nv = D_8008ABF8->volume.w + D_8008ABF8->volumeStep;
-            if ((nv & 0x7F0000) != (D_8008ABF8->volume.w & 0x7F0000)) {
-                songVolumeChanged(D_8008ABF8, D_8008ABF4);
-            }
-            D_8008ABF8->volume.w = nv;
-        }
-        if (D_8008ABF8->panTime != 0) {
-            D_8008ABF8->volumeTime--; /* bug: panTime is meant */
-            nv = D_8008ABF8->pan.w + D_8008ABF8->panStep;
-            if ((nv & 0x7F0000) != (D_8008ABF8->pan.w & 0x7F0000)) {
-                songVolumeChanged(D_8008ABF8, D_8008ABF4);
-            }
-            D_8008ABF8->pan.w = nv;
+            gSong->pan.w = nv;
         }
     }
-    if (D_8008BEB0.playing != 0) {
-        m = D_8008BEB0.playing;
+    if (gOldSong != NULL && gOldSong->tracks != 0) {
+        if (gOldSong->volumeTime != 0) {
+            gOldSong->volumeTime--;
+            nv = gOldSong->volume.w + gOldSong->volumeStep;
+            if ((nv & 0x7F0000) != (gOldSong->volume.w & 0x7F0000)) {
+                songVolumeChanged(gOldSong, D_8008ABF4);
+            }
+            gOldSong->volume.w = nv;
+        }
+        if (gOldSong->panTime != 0) {
+            gOldSong->volumeTime--; /* bug: panTime is meant */
+            nv = gOldSong->pan.w + gOldSong->panStep;
+            if ((nv & 0x7F0000) != (gOldSong->pan.w & 0x7F0000)) {
+                songVolumeChanged(gOldSong, D_8008ABF4);
+            }
+            gOldSong->pan.w = nv;
+        }
+    }
+    if (gSound.playing != 0) {
+        m = gSound.playing;
         p = D_80089E40;
         bit = FIRST_SOUND;
         do {
@@ -206,9 +206,9 @@ void soundUpdateFades(void) {
                         p->voice.changed |= VOICE_VOLUME;
                     }
                     p->fade = nv;
-                    if ((D_8008E398.flags & 0x10000) && p->fadeTime == 0 && m == bit) {
+                    if ((gSoundState.flags & 0x10000) && p->fadeTime == 0 && m == bit) {
                         cmdPauseSounds(&D_8008BEE0);
-                        D_8008E398.flags &= ~0x10000;
+                        gSoundState.flags &= ~0x10000;
                     }
                 }
                 if (p->panMoveTime != 0) {
@@ -238,7 +238,7 @@ void soundUpdateFades(void) {
 /* One tick of a song: it goes on by its tempo and does the commands and notes that are due. old: the song that fades out.
  * With D_8008BE18 set it runs on at once until so many bars are over. */
 s32 songTick(SoundTrack *tracks, s32 old) {
-    u32 t = (u32)D_8008BE50->tempo >> 16;
+    u32 t = (u32)gSong->tempo >> 16;
     u32 c = D_8008E396;
     u32 v;
     s32 k;
@@ -252,14 +252,14 @@ s32 songTick(SoundTrack *tracks, s32 old) {
             t = (t * c) >> 8;
         }
     }
-    v = D_8008BE50->time + t;
-    D_8008BE50->time = v;
+    v = gSong->time + t;
+    gSong->time = v;
     if ((v & 0xFFFF0000) || (D_8008E404 & 4)) {
-        D_8008BE50->time = v & 0xFFFF;
+        gSong->time = v & 0xFFFF;
         do {
             p = tracks;
             bit = 1;
-            k = D_8008BE50->tracks;
+            k = gSong->tracks;
             do {
                 if (k & bit) {
                     p->length--;
@@ -267,7 +267,7 @@ s32 songTick(SoundTrack *tracks, s32 old) {
                     if (p->length == 0) {
                         trackNextNote(p, bit);
                     } else if (p->gate == 0) {
-                        D_8008BE50->noteOff |= bit;
+                        gSong->noteOff |= bit;
                     }
                     trackUpdateFades(p, bit, 0);
                     k &= ~bit;
@@ -275,30 +275,30 @@ s32 songTick(SoundTrack *tracks, s32 old) {
                 p++;
                 bit <<= 1;
             } while (k != 0);
-            if (D_8008BE50->tempoTime != 0) {
-                D_8008BE50->tempoTime--;
-                D_8008BE50->tempo += D_8008BE50->tempoStep;
+            if (gSong->tempoTime != 0) {
+                gSong->tempoTime--;
+                gSong->tempo += gSong->tempoStep;
             }
-            if (D_8008BE50->reverbDepthTime != 0) {
-                D_8008BE50->reverbDepthTime--;
-                D_8008BE50->reverbDepth += D_8008BE50->reverbDepthStep;
+            if (gSong->reverbDepthTime != 0) {
+                gSong->reverbDepthTime--;
+                gSong->reverbDepth += gSong->reverbDepthStep;
                 {
-                    s32 x = D_8008E398.changed;
+                    s32 x = gSoundState.changed;
                     if (old == 0) {
-                        D_8008E398.changed = x | 0x80;
+                        gSoundState.changed = x | 0x80;
                     }
                 }
             }
-            if (D_8008BE50->ticks != 0) {
-                if (++D_8008BE50->tick == D_8008BE50->ticks) {
-                    D_8008BE50->tick = 0;
-                    if (++D_8008BE50->beat == D_8008BE50->beats) {
-                        if (D_8008E398.changed) { /* FAKE: both the same */
-                            D_8008BE50->beat = 0;
-                            D_8008BE50->bar++;
+            if (gSong->ticks != 0) {
+                if (++gSong->tick == gSong->ticks) {
+                    gSong->tick = 0;
+                    if (++gSong->beat == gSong->beats) {
+                        if (gSoundState.changed) { /* FAKE: both the same */
+                            gSong->beat = 0;
+                            gSong->bar++;
                         } else {
-                            D_8008BE50->beat = 0;
-                            D_8008BE50->bar++;
+                            gSong->beat = 0;
+                            gSong->bar++;
                         }
                         if (old != 0) {
                             break;
@@ -311,7 +311,7 @@ s32 songTick(SoundTrack *tracks, s32 old) {
             }
         } while (old == 0 && D_8008BE18 != 0);
     }
-    return D_8008BE50->tracks;
+    return gSong->tracks;
 }
 
 /* The old song fades out; at the end it stops. */
@@ -361,57 +361,57 @@ s32 soundTick(void) {
         n--;
         D_80089E38++;
         D_8006B4E8++;
-        if ((D_8008BE50->noteOff | D_8008BEB0.noteOff) || (D_8008ABF8 && D_8008ABF8->noteOff)) {
+        if ((gSong->noteOff | gSound.noteOff) || (gOldSong && gOldSong->noteOff)) {
             voicesEndNotes();
         }
-        if (D_8008ABF8) {
-            if (D_8008ABF8->tracks == 0) {
-                D_8008ABF8 = 0;
-            } else if ((D_8008BE50->tracks | D_8008BE50->paused) == 0) {
-                soundCopy(D_8008ABF8, D_8008BE50, sizeof(Song));
+        if (gOldSong) {
+            if (gOldSong->tracks == 0) {
+                gOldSong = 0;
+            } else if ((gSong->tracks | gSong->paused) == 0) {
+                soundCopy(gOldSong, gSong, sizeof(Song));
                 soundCopy(D_8008ABF4, D_80087980, sizeof(D_80087980));
-                q = D_8008ABF8;
-                D_8008ABF8 = 0;
+                q = gOldSong;
+                gOldSong = 0;
                 q->number = 0;
                 q->tracks = 0;
             }
         }
-        if ((D_8008E398.changed | D_8008BE50->notes | D_8008BEB0.notes) || (D_8008ABF8 && D_8008ABF8->notes)) {
+        if ((gSoundState.changed | gSong->notes | gSound.notes) || (gOldSong && gOldSong->notes)) {
             soundUpdateSpu();
         }
-        if (D_8008BE50->tracks) {
+        if (gSong->tracks) {
             songTick(D_80087980, 0);
         }
-        if (D_8008ABF8) {
-            if (D_8008ABF8->tracks) {
-                D_8008BE50 = D_8008ABF8;
+        if (gOldSong) {
+            if (gOldSong->tracks) {
+                gSong = gOldSong;
                 songTick(D_8008ABF4, 1);
-                D_8008BE50 = &D_8008ACC0;
+                gSong = &D_8008ACC0;
             }
-            if ((D_8008E398.mode & 0x100) && !(D_8006B4E8 & 3)) {
-                songOldFade(D_8008ABF8, D_8008ABF4);
-                if (D_8008ABF8->tracks == 0) {
-                    D_8008E398.mode &= ~0x100;
+            if ((gSoundState.mode & 0x100) && !(D_8006B4E8 & 3)) {
+                songOldFade(gOldSong, D_8008ABF4);
+                if (gOldSong->tracks == 0) {
+                    gSoundState.mode &= ~0x100;
                 }
             }
         }
-        if (D_8008BEB0.playing) {
-            step = D_8008BEB0.tempo >> 16;
-            switch (D_8008BEB0.speed) {
+        if (gSound.playing) {
+            step = gSound.tempo >> 16;
+            switch (gSound.speed) {
             case 1:
-                step = D_8008BEB0.tempo >> 18;
+                step = gSound.tempo >> 18;
                 break;
             case 2:
-                step = D_8008BEB0.tempo >> 17;
+                step = gSound.tempo >> 17;
                 break;
             case 4:
             case 8:
                 step <<= 1;
                 break;
             }
-            left = D_8008BEB0.playing;
-            if (((D_8008BEB0.time += step) & 0xFFFF0000) || (D_8008E404 & 4)) {
-                D_8008BEB0.time &= 0xFFFF;
+            left = gSound.playing;
+            if (((gSound.time += step) & 0xFFFF0000) || (D_8008E404 & 4)) {
+                gSound.time &= 0xFFFF;
                 bit = FIRST_SOUND;
                 v = D_80089E40;
                 do {
@@ -423,8 +423,8 @@ s32 soundTick(void) {
                             if (v->length == 0) {
                                 trackNextNote(v, bit);
                             } else if (v->gate == 0) {
-                                D_8008BEB0.noteOff |= bit;
-                                D_8008BEB0.notes &= ~bit;
+                                gSound.noteOff |= bit;
+                                gSound.notes &= ~bit;
                             }
                             trackUpdateFades(v, bit, 1);
                         }
@@ -434,10 +434,10 @@ s32 soundTick(void) {
                     bit <<= 1;
                 } while (left);
             }
-            if (D_8008BEB0.speed & 8) {
-                left = D_8008BEB0.playing;
-                if (((D_8008BEB0.time += step) & 0xFFFF0000) || (D_8008E404 & 4)) {
-                    D_8008BEB0.time &= 0xFFFF;
+            if (gSound.speed & 8) {
+                left = gSound.playing;
+                if (((gSound.time += step) & 0xFFFF0000) || (D_8008E404 & 4)) {
+                    gSound.time &= 0xFFFF;
                     bit = FIRST_SOUND;
                     v = D_80089E40;
                     do {
@@ -449,8 +449,8 @@ s32 soundTick(void) {
                                 if (v->length == 0) {
                                     trackNextNote(v, bit);
                                 } else if (v->gate == 0) {
-                                    D_8008BEB0.noteOff |= bit;
-                                    D_8008BEB0.notes &= ~bit;
+                                    gSound.noteOff |= bit;
+                                    gSound.notes &= ~bit;
                                 }
                                 trackUpdateFades(v, bit, 1);
                             }
@@ -541,7 +541,7 @@ s32 trackLookAhead(SoundTrack *ch) {
                 goto rel;
             case 7:
                 p++;
-                if (*p++ > D_8008BE50->value) {
+                if (*p++ > gSong->value) {
                     goto skip;
                 }
             rel:
@@ -689,15 +689,15 @@ s32 instrumentPitch(Instrument *t, s32 note, u32 vel, s32 *out) {
 
 /* A note of a track with drums; returns its pitch. */
 s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
-    Drum *p = (Drum *)D_8008BE50->drums;
+    Drum *p = (Drum *)gSong->drums;
     Instrument *t;
     u32 f;
     s32 r;
 
-    D_8008BE50->noteOn |= m;
+    gSong->noteOn |= m;
     p += n;
-    if (D_8008BE50->notes & m) {
-        D_8008BE50->noteOff |= m;
+    if (gSong->notes & m) {
+        gSong->noteOff |= m;
     }
     t = &D_8008ADD0[v->instrument = p->instrument];
     f = v->flags;
@@ -735,11 +735,11 @@ s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
     v->voice.scale = p->volume;
     v->pan = ((p->pan & 0x7F) + 0x40) << 8;
     if (p->pan & 0x80) {
-        D_8008BE50->reverb |= m;
+        gSong->reverb |= m;
     } else {
-        D_8008BE50->reverb &= ~m;
+        gSong->reverb &= ~m;
     }
-    D_8008E398.changed |= 0x100;
+    gSoundState.changed |= 0x100;
     return r;
 }
 
@@ -764,7 +764,7 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
                     op = 0xA0;
                 } else if (op == 0xCA && (ch->flags & TRACK_STOPPING)) {
                     op = 0xA0;
-                    D_8008BEB0.noteOff |= mask;
+                    gSound.noteOff |= mask;
                 }
                 D_8006CC1C[op - 0xA0](ch, mask);
             }
@@ -773,7 +773,7 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
     } while (op > 0xA0);
     if (op == 0xA0) {
         if (ch->isSound == 0) {
-            D_8008BE50->noteOff |= mask;
+            gSong->noteOff |= mask;
         }
         return;
     }
@@ -801,9 +801,9 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
     ch->voice.changed |= 0x4000;
     if (op >= 0x8F) {
         if (ch->isSound == 0) {
-            D_8008BE50->notes &= ~mask;
+            gSong->notes &= ~mask;
             if (ch->voice.hw < NVOICES) {
-                D_8008BE50->noteOff |= mask;
+                gSong->noteOff |= mask;
             }
         }
         ch->glide = 0;
@@ -823,9 +823,9 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
                     if (ch->flags & TRACK_ZONES) {
                         trackFindZone(ch, op);
                     }
-                    D_8008BE50->noteOn |= mask;
-                    if ((D_8008BE50->notes & mask) && ch->voice.hw < NVOICES) {
-                        D_8008BE50->noteOff |= mask;
+                    gSong->noteOn |= mask;
+                    if ((gSong->notes & mask) && ch->voice.hw < NVOICES) {
+                        gSong->noteOff |= mask;
                     }
                     if (ch->noteVolumeTime != 0) {
                         ch->volumeTime = ch->noteVolumeTime;
@@ -833,7 +833,7 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
                         ch->volumeStep = ch->noteVolumeStep;
                     }
                 } else {
-                    D_8008BEB0.noteOn |= mask;
+                    gSound.noteOn |= mask;
                 }
                 ch->slideTime = 0;
             }
@@ -861,9 +861,9 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
         }
         ch->pitch = r;
         if (ch->isSound == 0) {
-            D_8008BE50->notes |= mask;
+            gSong->notes |= mask;
         } else {
-            D_8008BEB0.notes |= mask;
+            gSound.notes |= mask;
         }
         ch->voice.changed |= 0x13;
         op = ch->flags;
@@ -940,13 +940,13 @@ void trackSetInstrument(SoundTrack *track, s32 instrument) {
 /* A sound is over. */
 void soundTrackEnd(SoundTrack *track, u32 bit) {
     u32 m = ~bit;
-    D_8008BEB0.playing &= m;
-    D_8008BEB0.paused &= m;
-    D_8008BEB0.noise &= m;
-    D_8008BEB0.reverb &= m;
-    D_8008BEB0.pitchMod &= m;
-    D_8008BEB0.noteOn &= m;
-    D_8008BEB0.notes &= m;
+    gSound.playing &= m;
+    gSound.paused &= m;
+    gSound.noise &= m;
+    gSound.reverb &= m;
+    gSound.pitchMod &= m;
+    gSound.noteOn &= m;
+    gSound.notes &= m;
     track->voices = 0;
     track->tag = 0;
 }
@@ -955,13 +955,13 @@ void soundTrackEnd(SoundTrack *track, u32 bit) {
 void seqEnd(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
         bit = ~bit;
-        if ((D_8008BE50->tracks &= bit) == 0) {
+        if ((gSong->tracks &= bit) == 0) {
             D_8008BE18 = 0;
-            D_8008BE50->number = 0;
-            D_8008BE50->flags = 0;
+            gSong->number = 0;
+            gSong->flags = 0;
         }
         {
-            Song *b = D_8008BE50;
+            Song *b = gSong;
             b->notes &= bit;
             b->important &= bit;
             b->fixed &= bit;
@@ -973,12 +973,12 @@ void seqEnd(SoundTrack *track, u32 bit) {
         soundTrackEnd(track, bit);
     }
     track->flags = 0;
-    D_8008E398.changed |= 0x110;
+    gSoundState.changed |= 0x110;
 }
 
 /* FE 00: tempo */
 void seqTempo(SoundTrack *track) {
-    Song *ch = D_8008BE50;
+    Song *ch = gSong;
     ch->tempo = track->next[0] << 16;
     ch->tempo |= track->next[1] << 24;
     track->next += 2;
@@ -987,7 +987,7 @@ void seqTempo(SoundTrack *track) {
 
 /* FE 01: change the tempo: frames, to */
 void seqTempoFade(SoundTrack *track) {
-    Song *b = D_8008BE50;
+    Song *b = gSong;
     u8 *p;
     s32 v;
     s32 t;
@@ -999,14 +999,14 @@ void seqTempoFade(SoundTrack *track) {
     p = track->next;
     t = (p[0] << 16) | (p[1] << 24);
     track->next = p + 2;
-    old = D_8008BE50->tempo & 0xFFFF0000;
-    D_8008BE50->tempoStep = (t - old) / D_8008BE50->tempoTime;
-    D_8008BE50->tempo = old;
+    old = gSong->tempo & 0xFFFF0000;
+    gSong->tempoStep = (t - old) / gSong->tempoTime;
+    gSong->tempo = old;
 }
 
 /* FE 02: depth of the reverb */
 void seqReverbDepth(SoundTrack *track) {
-    Song *cur = D_8008BE50;
+    Song *cur = gSong;
     u8 *p = track->next;
     s32 hi = (s8)p[1];
     s32 lo = p[0];
@@ -1015,13 +1015,13 @@ void seqReverbDepth(SoundTrack *track) {
     hi <<= 20;
     lo <<= 12;
     hi |= lo;
-    D_8008E398.changed |= 0x80;
+    gSoundState.changed |= 0x80;
     cur->reverbDepth = hi;
 }
 
 /* FE 03: change the depth of the reverb: frames, to */
 void seqReverbDepthFade(SoundTrack *track) {
-    Song *b = D_8008BE50;
+    Song *b = gSong;
     u8 *p;
     s32 t;
     s32 old;
@@ -1032,9 +1032,9 @@ void seqReverbDepthFade(SoundTrack *track) {
     p = track->next;
     t = ((s8)p[1] << 20) | (p[0] << 12);
     track->next = p + 2;
-    old = D_8008BE50->reverbDepth & ~0xFFF;
-    D_8008BE50->reverbDepthStep = (t - old) / D_8008BE50->reverbDepthTime;
-    D_8008BE50->reverbDepth = old;
+    old = gSong->reverbDepth & ~0xFFF;
+    gSong->reverbDepthStep = (t - old) / gSong->reverbDepthTime;
+    gSong->reverbDepth = old;
 }
 
 /* FE 06: go to: offset */
@@ -1045,7 +1045,7 @@ void seqGoto(SoundTrack *track) {
 
 /* FE 07: go to, if the number is not above Song.value: number, offset */
 void seqGotoIfValue(SoundTrack *track) {
-    Song *cur = D_8008BE50;
+    Song *cur = gSong;
     u8 *p = track->next;
     s32 v = *p++;
     track->next = p;
@@ -1195,7 +1195,7 @@ void seqInstrumentSilent(SoundTrack *track) {
 /* FE 14: instrument with zones */
 void seqInstrumentZones(SoundTrack *ch) {
     u8 idx = *ch->next++;
-    u16 *tbl = (u16 *)D_8008BE50->zones;
+    u16 *tbl = (u16 *)gSong->zones;
     if (tbl != NULL) {
         if (tbl[idx] > 0x8000) {
             ch->flags &= ~TRACK_ZONES;
@@ -1479,63 +1479,63 @@ void seqPanWaveOff(SoundTrack *track) {
 /* C4: noise, ... */
 void seqNoiseOn(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
-        D_8008BE50->noise |= bit;
+        gSong->noise |= bit;
     } else {
-        D_8008BEB0.noise |= bit;
+        gSound.noise |= bit;
     }
-    D_8008E398.changed |= 0x110;
+    gSoundState.changed |= 0x110;
 }
 
 /* C5: ... off */
 void seqNoiseOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
-        D_8008BE50->noise &= ~bit;
+        gSong->noise &= ~bit;
     } else {
-        D_8008BEB0.noise &= ~bit;
+        gSound.noise &= ~bit;
     }
-    D_8008E398.changed |= 0x110;
+    gSoundState.changed |= 0x110;
     track->noiseTime = 0;
 }
 
 /* C6: the voice before changes the pitch (by the SPU), ... */
 void seqPitchModOn(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
-        D_8008BE50->pitchMod |= bit;
+        gSong->pitchMod |= bit;
     } else if (track->flags & TRACK_SECOND) {
-        D_8008BEB0.pitchMod |= bit;
+        gSound.pitchMod |= bit;
     }
-    D_8008E398.changed |= 0x100;
+    gSoundState.changed |= 0x100;
 }
 
 /* C7: ... off */
 void seqPitchModOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
-        D_8008BE50->pitchMod &= ~bit;
+        gSong->pitchMod &= ~bit;
     } else {
-        D_8008BEB0.pitchMod &= ~bit;
+        gSound.pitchMod &= ~bit;
     }
-    D_8008E398.changed |= 0x100;
+    gSoundState.changed |= 0x100;
     track->pitchModTime = 0;
 }
 
 /* C2: reverb, ... */
 void seqReverbOn(SoundTrack *ch, s32 bit) {
     if ((u16)ch->isSound == 0) {
-        D_8008BE50->reverb |= bit;
+        gSong->reverb |= bit;
     } else {
-        D_8008BEB0.reverb |= bit;
+        gSound.reverb |= bit;
     }
-    D_8008E398.changed |= 0x100;
+    gSoundState.changed |= 0x100;
 }
 
 /* C3: ... off */
 void seqReverbOff(SoundTrack *track, u32 bit) {
     if (track->isSound == 0) {
-        D_8008BE50->reverb &= ~bit;
+        gSong->reverb &= ~bit;
     } else {
-        D_8008BEB0.reverb &= ~bit;
+        gSound.reverb &= ~bit;
     }
-    D_8008E398.changed |= 0x100;
+    gSoundState.changed |= 0x100;
 }
 
 /* CC: legato: notes do not start again, ... */
@@ -1563,17 +1563,17 @@ void seqNoiseClock(SoundTrack *track) {
     u32 v = *track->next++;
     if (track->isSound == 0) {
         if (v & 0xC0) {
-            Song *b = D_8008BE50;
+            Song *b = gSong;
             b->noiseClock = (b->noiseClock + (v & 0x3F)) & 0x3F;
         } else {
-            D_8008BE50->noiseClock = v;
+            gSong->noiseClock = v;
         }
     } else if (v & 0xC0) {
-        D_8008BEB0.noiseClock = (D_8008BEB0.noiseClock + (v & 0x3F)) & 0x3F;
+        gSound.noiseClock = (gSound.noiseClock + (v & 0x3F)) & 0x3F;
     } else {
-        D_8008BEB0.noiseClock = v;
+        gSound.noiseClock = v;
     }
-    D_8008E398.changed |= 0x10;
+    gSoundState.changed |= 0x10;
 }
 
 /* AD: attack rate */
@@ -1657,12 +1657,12 @@ void seqReleaseMode(SoundTrack *track) {
 
 /* FE 10: voices before this one are only for important tracks, ... */
 void seqVoicesReserve(SoundTrack *track) {
-    D_8008BE50->firstVoice = *track->next++;
+    gSong->firstVoice = *track->next++;
 }
 
 /* FE 11: ... for all */
 void seqVoicesReserveOff(void) {
-    D_8008BE50->firstVoice = 0;
+    gSong->firstVoice = 0;
 }
 
 /* C8: a loop begins */
@@ -1750,7 +1750,7 @@ void seqFixedLength(SoundTrack *track) {
 
 /* FE 04: drums, ... */
 void seqDrumsOn(SoundTrack *track) {
-    if (D_8008BE50->drums != 0) {
+    if (gSong->drums != 0) {
         track->flags = (track->flags & ~TRACK_INSTRUMENT) | 8;
     }
 }
@@ -1763,7 +1763,7 @@ void seqDrumsOff(SoundTrack *track) {
 
 /* FE 15: ticks of a beat, beats of a bar */
 void seqTimeSignature(SoundTrack *track) {
-    Song *ch = D_8008BE50;
+    Song *ch = gSong;
     ch->ticks = *track->next++;
     ch->beats = *track->next++;
     ch->tick = 0;
@@ -1772,7 +1772,7 @@ void seqTimeSignature(SoundTrack *track) {
 
 /* FE 16: number of the bar */
 void seqBar(SoundTrack *track) {
-    Song *ch = D_8008BE50;
+    Song *ch = gSong;
     ch->bar = *track->next++;
     ch->bar |= *track->next++ << 8;
 }
@@ -1868,12 +1868,12 @@ void seqSkipByte(SoundTrack *track) {
 
 /* FE 1D: an important track: it gets its voice first, ... */
 void seqImportantOn(s32 track, s32 bit) {
-    D_8008BE50->important |= bit;
+    gSong->important |= bit;
 }
 
 /* FE 1E: ... not any more */
 void seqImportantOff(s32 track, s32 bit) {
-    D_8008BE50->important &= ~bit;
+    gSong->important &= ~bit;
 }
 
 /* E1: random pitch for each note: how much */
@@ -1888,7 +1888,7 @@ void seqRandomPitchOff(SoundTrack *track) {
 
 /* FE 13: its note is not kept by SND_SONG_KEEP */
 void seqDoNotKeep(s32 track, s32 bit) {
-    D_8008BE50->cut |= bit;
+    gSong->cut |= bit;
 }
 
 /* E3, E7-FE, FE 0C-0D, FE 17-18, FE 1F, FF: without a function: they end the track */
@@ -1899,16 +1899,16 @@ void seqUnused(SoundTrack *track, u32 bit) {
 /* Stop the stream. */
 void streamEnd(void) {
     s32 m;
-    if (D_8008E3A8.hwVoices != 0) {
+    if (gSoundStream.hwVoices != 0) {
         SpuSetIRQ(0);
         SpuSetIRQCallback(0);
-        spuKeyOff(D_8008E3A8.hwVoices);
-        voiceSetLoop(D_8008E3A8.hwVoice, SILENCE_LOOP);
-        voiceSetLoop(D_8008E3A8.hwVoice + 1, SILENCE_LOOP);
-        m = D_8008E3A8.hwVoices;
-        D_8008E3A8.hwVoices = 0;
-        D_8008BEB0.reverb &= ~m;
-        D_8008E398.changed |= 0x100;
+        spuKeyOff(gSoundStream.hwVoices);
+        voiceSetLoop(gSoundStream.hwVoice, SILENCE_LOOP);
+        voiceSetLoop(gSoundStream.hwVoice + 1, SILENCE_LOOP);
+        m = gSoundStream.hwVoices;
+        gSoundStream.hwVoices = 0;
+        gSound.reverb &= ~m;
+        gSoundState.changed |= 0x100;
     }
 }
 
@@ -1919,7 +1919,7 @@ s32 streamFindVoices(void) {
     u32 bits;
     do {
         mask = 0xC00000;
-        bits = D_8008BEB0.playing | D_8008BEB0.paused;
+        bits = gSound.playing | gSound.paused;
         for (i = 11; i != 0; i--, mask >>= 1) {
             if (!(bits & mask)) {
                 break;
@@ -1929,7 +1929,7 @@ s32 streamFindVoices(void) {
             return i + 11;
         }
         soundsEnd(0, STOP_OLDEST);
-    } while (bits != (D_8008BEB0.playing | D_8008BEB0.paused));
+    } while (bits != (gSound.playing | gSound.paused));
     return -1;
 }
 
@@ -1938,25 +1938,25 @@ void streamVoiceSet(s32 voice, s32 mode, s32 a2, s32 a3) {
     s16 l;
     s16 r;
     s16 h;
-    if (D_8008E398.mode & 2) {
-        l = r = (D_8008E3A8.volume * D_8006B708[0x80]) >> 16;
+    if (gSoundState.mode & 2) {
+        l = r = (gSoundStream.volume * D_8006B708[0x80]) >> 16;
     } else if (mode == 1) {
-        l = D_8008E3A8.volume >> 1;
+        l = gSoundStream.volume >> 1;
         r = 0;
     } else if (mode == 2) {
         l = 0;
-        r = D_8008E3A8.volume >> 1;
+        r = gSoundStream.volume >> 1;
     } else if (mode == 3) {
-        h = D_8008E3A8.volume >> 1;
+        h = gSoundStream.volume >> 1;
         l = r = (h >> 1) + (h >> 2);
     } else {
-        u32 p = D_8008E3A8.pan;
-        l = (D_8008E3A8.volume * D_8006B708[p]) >> 16;
+        u32 p = gSoundStream.pan;
+        l = (gSoundStream.volume * D_8006B708[p]) >> 16;
         p ^= 0xFF;
-        r = (D_8008E3A8.volume * D_8006B708[p]) >> 16;
+        r = (gSoundStream.volume * D_8006B708[p]) >> 16;
     }
     voiceSetVolume(voice, l, r, 0);
-    voiceSetPitch(voice, D_8008E3A8.pitch);
+    voiceSetPitch(voice, gSoundStream.pitch);
     voiceSetStart(voice, a2);
     voiceSetLoop(voice, a3);
     voiceSetAttack(voice, 0, 1);
@@ -1974,11 +1974,11 @@ void cmdStreamStop(void) {
 /* SND_STREAM_VOLUME */
 void cmdStreamVolume(s32 *arg0) {
     s32 v = *arg0;
-    D_8008E3A8.volumeTime = 0;
-    D_8008E3A8.volume = v;
-    if (D_8008E3A8.hwVoices != 0) {
-        voiceSetVolume(D_8008E3A8.hwVoice, (s16)(v >> 1), 0, 0);
-        voiceSetVolume(D_8008E3A8.hwVoice + 1, 0, (s16)(D_8008E3A8.volume >> 1), 0);
+    gSoundStream.volumeTime = 0;
+    gSoundStream.volume = v;
+    if (gSoundStream.hwVoices != 0) {
+        voiceSetVolume(gSoundStream.hwVoice, (s16)(v >> 1), 0, 0);
+        voiceSetVolume(gSoundStream.hwVoice + 1, 0, (s16)(gSoundStream.volume >> 1), 0);
     }
 }
 
@@ -1990,15 +1990,15 @@ void cmdStreamFade(s32 *arg0) {
     } else {
         d = arg0[0];
     }
-    D_8008E3A8.volumeStep = (s16)((s16)(arg0[1] - D_8008E3A8.volume) / d);
-    D_8008E3A8.volumeTime = d;
+    gSoundStream.volumeStep = (s16)((s16)(arg0[1] - gSoundStream.volume) / d);
+    gSoundStream.volumeTime = d;
 }
 
 /* The next part of the buffer: it is a ring. */
 u32 streamNextPart(u32 *arg0) {
-    D_8008E3A8.played++;
+    gSoundStream.played++;
     (*arg0)++;
-    if (D_8008E3A8.nparts - 1 < *arg0) {
+    if (gSoundStream.nparts - 1 < *arg0) {
         *arg0 = 0;
     }
     return *arg0;
@@ -2015,88 +2015,88 @@ void streamBegin(void) {
     if (v != -1) {
         SpuSetIRQ(0);
         SpuSetIRQCallback(0);
-        h = (StreamPart *)(D_8008E3A8.buffer + 0x80);
-        if (h->fadeIn != 0 && D_8008E3A8.volumeTime == 0) {
-            vol = D_8008E3A8.volume;
-            D_8008E3A8.volume = 0;
+        h = (StreamPart *)(gSoundStream.buffer + 0x80);
+        if (h->fadeIn != 0 && gSoundStream.volumeTime == 0) {
+            vol = gSoundStream.volume;
+            gSoundStream.volume = 0;
             streamFade(h->fadeIn, vol >> 8);
         }
-        D_8008E3A8.read = D_8008E3A8.buffer;
-        D_8008E3A8.total = h->total;
-        D_8008E3A8.done = h->done;
-        D_8008E3A8.hwVoice = v;
-        D_8008E3A8.hwVoices = (1 << v) | (1 << (v + 1));
-        D_8008E3A8.readPart = 0;
+        gSoundStream.read = gSoundStream.buffer;
+        gSoundStream.total = h->total;
+        gSoundStream.done = h->done;
+        gSoundStream.hwVoice = v;
+        gSoundStream.hwVoices = (1 << v) | (1 << (v + 1));
+        gSoundStream.readPart = 0;
         voiceSetLoop(v, SILENCE_LOOP);
         voiceSetLoop(v + 1, SILENCE_LOOP);
-        spuKeyOff(D_8008E3A8.hwVoices);
-        D_8008E3A8.flags = h->flags;
-        D_8008E3A8.pitch = h->pitch;
+        spuKeyOff(gSoundStream.hwVoices);
+        gSoundStream.flags = h->flags;
+        gSoundStream.pitch = h->pitch;
         SpuSetTransferMode(0);
         SpuSetTransferStartAddr(0xF100);
         D_8008BE20 = 1;
         SpuSetTransferCallback(streamFirstLoaded);
-        SpuWrite(D_8008E3A8.read + 0xD0, 0x2000);
-        streamNextPart((u32 *)&D_8008E3A8.readPart);
-        streamNextPart((u32 *)&D_8008E3A8.readPart);
-        D_8008BEB0.reverb &= ~D_8008E3A8.hwVoices;
-        D_8008BEB0.pitchMod &= ~D_8008E3A8.hwVoices;
-        D_8008BEB0.noise &= ~D_8008E3A8.hwVoices;
-        D_8008E398.changed |= 0x100;
+        SpuWrite(gSoundStream.read + 0xD0, 0x2000);
+        streamNextPart((u32 *)&gSoundStream.readPart);
+        streamNextPart((u32 *)&gSoundStream.readPart);
+        gSound.reverb &= ~gSoundStream.hwVoices;
+        gSound.pitchMod &= ~gSoundStream.hwVoices;
+        gSound.noise &= ~gSoundStream.hwVoices;
+        gSoundState.changed |= 0x100;
     }
 }
 
 /* Start the voices and wait for the second buffer. */
 void streamVoicesStart(s32 arg0, s32 addr, void (*cb)()) {
-    if (D_8008E3A8.hwVoices != 0) {
+    if (gSoundStream.hwVoices != 0) {
         SpuSetTransferCallback(0);
         D_8008BE20 = 0;
-        if (D_8008E3A8.total > 0xE60) {
-            D_8008E3A8.read += arg0;
+        if (gSoundStream.total > 0xE60) {
+            gSoundStream.read += arg0;
             SpuSetIRQCallback(cb);
         } else {
             SpuSetIRQCallback(streamEnd);
             addr = SILENCE_LOOP;
         }
         SpuSetIRQAddr(addr + 8);
-        spuKeyOn(D_8008E3A8.hwVoices);
+        spuKeyOn(gSoundStream.hwVoices);
         SpuSetIRQ(1);
     }
 }
 
 /* The first two parts are in the SPU. */
 void streamFirstLoaded(void) {
-    streamVoiceSet(D_8008E3A8.hwVoice, 1, 0xF100, 0x10100);
-    streamVoiceSet(D_8008E3A8.hwVoice + 1, 2, 0xF900, 0x10900);
+    streamVoiceSet(gSoundStream.hwVoice, 1, 0xF100, 0x10100);
+    streamVoiceSet(gSoundStream.hwVoice + 1, 2, 0xF900, 0x10900);
     streamVoicesStart(0x2000, 0x10100, streamFillFirst);
 }
 
 /* Fill one of the two buffers, the voices go on there. The last part: they go on in the silence. */
 s32 streamFill(s32 addr, s32 addr2, s32 size, void (*cb)()) {
     StreamPart *h;
-    if (D_8008E3A8.hwVoices != 0) {
-        h = (StreamPart *)(D_8008E3A8.read + 0x80);
+    if (gSoundStream.hwVoices != 0) {
+        h = (StreamPart *)(gSoundStream.read + 0x80);
         if (h->magic == 0x4F414B41 /* "AKAO" */) {
             SpuSetIRQ(0);
             SpuSetTransferStartAddr(addr);
             soundTransferBegin();
-            streamNextPart((u32 *)&D_8008E3A8.readPart);
-            SpuWrite(D_8008E3A8.read + 0xD0, size - 0xD0);
-            D_8008E3A8.frame = h->frame;
-            D_8008E3A8.done = h->done;
+            streamNextPart((u32 *)&gSoundStream.readPart);
+            SpuWrite(gSoundStream.read + 0xD0, size - 0xD0);
+            gSoundStream.frame = h->frame;
+            gSoundStream.done = h->done;
             if ((u32)h->total > (u32)h->done) {
                 SpuSetIRQCallback(cb);
-                D_8008E3A8.read += size;
-                if (D_8008E3A8.readPart == 0) {
-                    D_8008E3A8.read = D_8008E3A8.buffer;
+                gSoundStream.read += size;
+                if (gSoundStream.readPart == 0) {
+                    gSoundStream.read = gSoundStream.buffer;
                 }
             } else {
                 SpuSetIRQCallback(streamEnd);
                 addr2 = SILENCE_LOOP;
                 addr = addr2;
             }
-            voiceSetLoop(D_8008E3A8.hwVoice, addr);
-            voiceSetLoop(D_8008E3A8.hwVoice + 1, addr2);
+            voiceSetLoop(gSoundStream.hwVoice, addr);
+            voiceSetLoop(gSoundStream.hwVoice + 1, addr2);
             SpuSetIRQAddr(addr + 8);
             SpuSetIRQ(1);
         }
@@ -2117,13 +2117,13 @@ void streamFillSecond(void) {
 /* SND_STREAM_START */
 void cmdStreamStart(s32 *a0) {
     streamEnd();
-    D_8008E3A8.readPart = -1;
-    D_8008E3A8.frame = 0;
-    D_8008E3A8.loaded = 0;
-    D_8008E3A8.played = 0;
-    D_8008E3A8.part = 0;
-    D_8008E3A8.flags = 0x1000000;
-    D_8008E3A8.nparts = (u32)D_8008BEE0[1] >> 12;
-    D_8008E3A8.buffer = (u8 *)a0[0];
-    D_8008E3A8.size = a0[1];
+    gSoundStream.readPart = -1;
+    gSoundStream.frame = 0;
+    gSoundStream.loaded = 0;
+    gSoundStream.played = 0;
+    gSoundStream.part = 0;
+    gSoundStream.flags = 0x1000000;
+    gSoundStream.nparts = (u32)D_8008BEE0[1] >> 12;
+    gSoundStream.buffer = (u8 *)a0[0];
+    gSoundStream.size = a0[1];
 }

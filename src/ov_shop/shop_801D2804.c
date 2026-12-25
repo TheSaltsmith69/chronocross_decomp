@@ -21,22 +21,22 @@ void shopMain(s32 mode) {
 
     D_800E21EC = mode;
     D_8006B43E = 0;
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &D_8007EE88[1].draw;
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
+    d1 = &gDrawBuffers[1].draw;
     SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x200, 0x1C0);
-    D_8007EE88[1].disp.screen.w = D_8007EE88[0].disp.screen.w = 0x100;
-    D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
-    D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
-    D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
+    gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
+    gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
+    gDrawBuffers[1].disp.screen.y = gDrawBuffers[0].disp.screen.y = 0xA;
+    gDrawBuffers[1].disp.screen.x = gDrawBuffers[0].disp.screen.x = 0;
     SetGeomOffset(0x140, 0xF0);
     SetGeomScreen(0x200);
-    D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
-    D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
-    D_8007EE88[0].draw.r0 = 0x48;
-    D_8007EE88[0].draw.g0 = 0x40;
-    D_8007EE88[0].draw.b0 = 0x38;
+    gDrawBuffers[0].draw.isbg = gDrawBuffers[1].draw.isbg = 0;
+    gDrawBuffers[0].draw.dfe = gDrawBuffers[1].draw.dfe = 0;
+    gDrawBuffers[0].draw.r0 = 0x48;
+    gDrawBuffers[0].draw.g0 = 0x40;
+    gDrawBuffers[0].draw.b0 = 0x38;
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
@@ -49,28 +49,28 @@ void shopMain(s32 mode) {
         D_801DFE8C = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = resourceData(p);
+        gShopWindowParts[0] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = resourceData(p);
+        gShopWindowParts[1] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = resourceData(p);
+        gShopWindowParts[2] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = resourceData(p);
+        gShopWindowParts[3] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = resourceData(p);
+        gShopWindowParts[4] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = resourceData(p);
+        gShopWindowParts[5] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = resourceData(p);
+        gShopWindowParts[6] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = resourceData(p);
+        gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
         D_801DFE90 = resourceData(p);
@@ -79,9 +79,9 @@ void shopMain(s32 mode) {
         D_801DFE80 = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = resourceData(p);
+        gMenuFont = resourceData(p);
     }
-    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
+    gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     shopLoadTables(mode);
     shopLoop(mode);
     D_8006B43E = 1;
@@ -94,22 +94,22 @@ void traderMain(s32 mode) {
 
     D_800E21EC = mode;
     D_8006B43E = 0;
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &D_8007EE88[1].draw;
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
+    d1 = &gDrawBuffers[1].draw;
     SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x200, 0x1C0);
-    D_8007EE88[1].disp.screen.w = D_8007EE88[0].disp.screen.w = 0x100;
-    D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
-    D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
-    D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
+    gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
+    gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
+    gDrawBuffers[1].disp.screen.y = gDrawBuffers[0].disp.screen.y = 0xA;
+    gDrawBuffers[1].disp.screen.x = gDrawBuffers[0].disp.screen.x = 0;
     SetGeomOffset(0x140, 0xF0);
     SetGeomScreen(0x200);
-    D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
-    D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
-    D_8007EE88[0].draw.r0 = 0x48;
-    D_8007EE88[0].draw.g0 = 0x40;
-    D_8007EE88[0].draw.b0 = 0x38;
+    gDrawBuffers[0].draw.isbg = gDrawBuffers[1].draw.isbg = 0;
+    gDrawBuffers[0].draw.dfe = gDrawBuffers[1].draw.dfe = 0;
+    gDrawBuffers[0].draw.r0 = 0x48;
+    gDrawBuffers[0].draw.g0 = 0x40;
+    gDrawBuffers[0].draw.b0 = 0x38;
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
@@ -122,28 +122,28 @@ void traderMain(s32 mode) {
         D_801DFE8C = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = resourceData(p);
+        gShopWindowParts[0] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = resourceData(p);
+        gShopWindowParts[1] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = resourceData(p);
+        gShopWindowParts[2] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = resourceData(p);
+        gShopWindowParts[3] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = resourceData(p);
+        gShopWindowParts[4] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = resourceData(p);
+        gShopWindowParts[5] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = resourceData(p);
+        gShopWindowParts[6] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = resourceData(p);
+        gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
         D_801DFE90 = resourceData(p);
@@ -152,9 +152,9 @@ void traderMain(s32 mode) {
         D_801DFE80 = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = resourceData(p);
+        gMenuFont = resourceData(p);
     }
-    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
+    gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     traderLoadTables(mode);
     traderLoop(mode);
     D_8006B43E = 1;
@@ -167,22 +167,22 @@ void smithMain(s32 mode) {
 
     D_800E21EC = mode;
     D_8006B43E = 0;
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0, 0, 0x200, 0x1C0);
-    d1 = &D_8007EE88[1].draw;
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
+    d1 = &gDrawBuffers[1].draw;
     SetDefDrawEnv(d1, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x200, 0x1C0);
-    D_8007EE88[1].disp.screen.w = D_8007EE88[0].disp.screen.w = 0x100;
-    D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
-    D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
-    D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
+    gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
+    gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
+    gDrawBuffers[1].disp.screen.y = gDrawBuffers[0].disp.screen.y = 0xA;
+    gDrawBuffers[1].disp.screen.x = gDrawBuffers[0].disp.screen.x = 0;
     SetGeomOffset(0x140, 0xF0);
     SetGeomScreen(0x200);
-    D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
-    D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
-    D_8007EE88[0].draw.r0 = 0x48;
-    D_8007EE88[0].draw.g0 = 0x40;
-    D_8007EE88[0].draw.b0 = 0x38;
+    gDrawBuffers[0].draw.isbg = gDrawBuffers[1].draw.isbg = 0;
+    gDrawBuffers[0].draw.dfe = gDrawBuffers[1].draw.dfe = 0;
+    gDrawBuffers[0].draw.r0 = 0x48;
+    gDrawBuffers[0].draw.g0 = 0x40;
+    gDrawBuffers[0].draw.b0 = 0x38;
     d1->r0 = 0x48;
     d1->g0 = 0x40;
     d1->b0 = 0x38;
@@ -195,28 +195,28 @@ void smithMain(s32 mode) {
         D_801DFE8C = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        D_801DFE30[0] = resourceData(p);
+        gShopWindowParts[0] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        D_801DFE30[1] = resourceData(p);
+        gShopWindowParts[1] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        D_801DFE30[2] = resourceData(p);
+        gShopWindowParts[2] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        D_801DFE30[3] = resourceData(p);
+        gShopWindowParts[3] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        D_801DFE30[4] = resourceData(p);
+        gShopWindowParts[4] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        D_801DFE30[5] = resourceData(p);
+        gShopWindowParts[5] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        D_801DFE30[6] = resourceData(p);
+        gShopWindowParts[6] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        D_801DFE30[7] = resourceData(p);
+        gShopWindowParts[7] = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
         D_801DFE90 = resourceData(p);
@@ -225,9 +225,9 @@ void smithMain(s32 mode) {
         D_801DFE80 = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        D_800E6908 = resourceData(p);
+        gMenuFont = resourceData(p);
     }
-    D_800E6968 = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
+    gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     smithLoadTables(mode);
     smithLoop(mode);
     D_8006B43E = 1;
@@ -253,10 +253,10 @@ void shopShowPicture(void) {
         D_801DFD0C = 0;
         return;
     }
-    if (D_801DFE98 == &D_8007EE88[0]) {
-        DrawOTag(&D_8007EE88[1].ot[0xFF]);
+    if (D_801DFE98 == &gDrawBuffers[0]) {
+        DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
-        DrawOTag(&D_8007EE88[0].ot[0xFF]);
+        DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
     D_801DFD18 = VSync(1);
 }
@@ -279,9 +279,9 @@ void shopLoop(s32 mode) {
     cb = shopShowPicture;
     D_801DFD08 = 0;
     shopLoadPalette();
-    ClearOTagR(D_8007EE88[0].ot, 0x1008);
-    ClearOTagR(D_8007EE88[1].ot, 0x1008);
-    D_801DFE98 = &D_8007EE88[0];
+    ClearOTagR(gDrawBuffers[0].ot, 0x1008);
+    ClearOTagR(gDrawBuffers[1].ot, 0x1008);
+    D_801DFE98 = &gDrawBuffers[0];
     DrawSync(0);
     D_801DFD04 = 0;
     old = (s32)DrawSyncCallback(shopDrawDone);
@@ -293,23 +293,23 @@ void shopLoop(s32 mode) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801DFE98 = &D_8007EE88[i];
+        D_801DFE98 = &gDrawBuffers[i];
         ClearOTagR(D_801DFE98->ot, 0x100);
         packetBufferUse(i);
-        D_8007EE0C = D_801DFE98->ot;
+        gOt = D_801DFE98->ot;
         D_8007EDFC = D_801DFE98->ot;
         dbgSetOt(D_801DFE98->ot + 2);
         cameraUse(&m);
         frameUpdate();
-        shopDrawBackground(D_8007EE0C + 0xFF);
+        shopDrawBackground(gOt + 0xFF);
         if (k != 6) {
-            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
         if (shopFrame(0) != 0) {
             break;
         }
-        dbgPadDraw(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
+        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
         D_801DFD0C = 1;
         while (D_801DFD0C != 0) {
@@ -351,8 +351,8 @@ s32 shopCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = D_8006EBC8.chars[ch].h30;
-    u16 *list = D_8006EBC8.chars[ch].h40;
+    u16 *mask = gSave.chars[ch].h30;
+    u16 *list = gSave.chars[ch].h40;
 
     if (item == 0) {
         return 0;
@@ -397,8 +397,8 @@ s32 shopCountFree(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] == id) {
-            r = D_8006EBC8.b2D18[i];
+        if (gSave.h2B98[i] == id) {
+            r = gSave.b2D18[i];
         }
     }
     return r;
@@ -463,8 +463,8 @@ s32 shopSumUsed(void) {
 void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
     s32 n = 0;
     s32 i, j, c;
-    u16 *p = D_8006EBC8.chars[a].h30;
-    u16 *q = D_8006EBC8.chars[a].h40;
+    u16 *p = gSave.chars[a].h30;
+    u16 *q = gSave.chars[a].h40;
 
     if (item != 0) {
         for (i = 0; i < 8; i++) {
@@ -536,8 +536,8 @@ s32 shopMakeSellList(s16 *o) {
         o[i] = m;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] != 0) {
-            k = D_8006EBC8.h2B98[i];
+        if (gSave.h2B98[i] != 0) {
+            k = gSave.h2B98[i];
             if (!(D_801DFFC0[k].heals & 0x20)) {
                 o[D_801DFFC4] = k;
                 D_801DFFC4++;
@@ -547,8 +547,8 @@ s32 shopMakeSellList(s16 *o) {
     for (i = 0; i < 0x2C; i++) {
         n = 0;
         if (charIsAvailable(i)) {
-            u16 *a = D_8006EBC8.chars[i].h30;
-            u16 *h = D_8006EBC8.chars[i].h40;
+            u16 *a = gSave.chars[i].h30;
+            u16 *h = gSave.chars[i].h40;
 
             for (j = 0; j < 8; j++) {
                 for (b = 0; b < 11; b++) {
@@ -619,8 +619,8 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
         ((u8 *)&u)[1] = s2[1];
         ((u8 *)&u)[2] = s2[2];
     }
-    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, D_8007EE0C + 4);
-    shopDrawPart(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
+    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, gOt + 4);
+    shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
 }
 
 const u8 D_801DF448[] = "%4d";
@@ -632,16 +632,16 @@ void shopDrawInfo(void) {
     s32 id, i, k, x, y;
     u8 *s;
 
-    shopDrawPart(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x95), 0x12E, 0x9E, 0x808080);
+    shopDrawPart(0x126, 0x46, gShopWindowParts[0], 0x85, gOt + 5, 0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x95), 0x12E, 0x9E, 0x808080);
     y = 0x4E;
     x = 0x12A;
-    shopDrawText(shopMessage(D_800E6968, 0x96), 0x12E, 0xB0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x96), 0x12E, 0xB0, 0x808080);
     shopChosen();
     formatText(a, D_801DF448, D_801DFFCC);
-    shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, D_8007EE0C + 5);
+    shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, gOt + 5);
     formatText(a, D_801DF448, D_801DFFC8);
-    shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, D_8007EE0C + 5);
+    shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, gOt + 5);
     id = shopChosen();
     if (id > 0) {
         shopDrawName(shopArchiveText(2, id * 3 + 1), x, 0x72, 0x808080);
@@ -657,37 +657,37 @@ void shopDrawInfo(void) {
             if ((f & 0xFC) == 0xFC) {
                 k = 7;
             }
-            shopDrawText(shopMessage(D_800E6968, 0xA4), x, y + 0x12, 0x808080);
-            shopDrawText(shopMessage(D_800E6968, k + 0xA5), x + shopTextWidth(shopMessage(D_800E6968, 0xA4)), y + 0x12, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xA4), x, y + 0x12, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, k + 0xA5), x + shopTextWidth(shopMessage(gMenuTexts, 0xA4)), y + 0x12, 0x808080);
         } else if (D_801DFFBC[id].flags & 0x10) {
-            shopDrawText(shopMessage(D_800E6968, 0xA3), 0x12A, 0x60, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xA3), 0x12A, 0x60, 0x808080);
         }
         shopDrawText("Lv", x, y, 0x808080);
         formatText(b, "%1d", D_801DFFBC[id].level);
-        shopDrawFontDigits(x + 0x20, y, b, D_8007EE0C + 5, 0x808080);
-        shopDrawPart(x + 0x34, y - 2, D_801DFE90, 1, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawPart(x + 0x34, y + 4, D_801DFE90, 2, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawFontDigits(x + 0x20, y, b, gOt + 5, 0x808080);
+        shopDrawPart(x + 0x34, y - 2, D_801DFE90, 1, gOt + 5, 0, 0x808080);
+        shopDrawPart(x + 0x34, y + 4, D_801DFE90, 2, gOt + 5, 0, 0x808080);
         formatText(b, "%1d", D_801DFFBC[id].range & 0xF);
-        shopDrawFontDigits(x + 0x3C, y, b, D_8007EE0C + 5, 0x808080);
+        shopDrawFontDigits(x + 0x3C, y, b, gOt + 5, 0x808080);
         x = 0x17A;
         if (D_801DFFBC[id].target & 4) {
-            s = shopMessage(D_800E6968, 0xA1);
+            s = shopMessage(gMenuTexts, 0xA1);
         } else if ((D_801DFFBC[id].target & 0xC0) == 0xC0) {
             if (D_801DFFBC[id].target & 0x10) {
-                s = shopMessage(D_800E6968, 0x9F);
+                s = shopMessage(gMenuTexts, 0x9F);
             } else {
-                s = shopMessage(D_800E6968, 0xA0);
+                s = shopMessage(gMenuTexts, 0xA0);
             }
         } else if (D_801DFFBC[id].target & 0x80) {
             if (D_801DFFBC[id].target & 0x10) {
-                s = shopMessage(D_800E6968, 0x9B);
+                s = shopMessage(gMenuTexts, 0x9B);
             } else {
-                s = shopMessage(D_800E6968, 0x9D);
+                s = shopMessage(gMenuTexts, 0x9D);
             }
         } else if (D_801DFFBC[id].target & 0x10) {
-            s = shopMessage(D_800E6968, 0x9C);
+            s = shopMessage(gMenuTexts, 0x9C);
         } else {
-            s = shopMessage(D_800E6968, 0x9E);
+            s = shopMessage(gMenuTexts, 0x9E);
         }
         shopDrawText(s, x, y, 0x808080);
     }
@@ -705,12 +705,12 @@ s32 shopDrawList(s32 sel, s32 md) {
     u8 *q;
     s32 x2, y2, z, m;
 
-    shopDrawPart(x, y, D_801DFE30[0], 0x84, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(x, y, gShopWindowParts[0], 0x84, gOt + 5, 0, 0x808080);
     shopDrawInfo();
     if (D_801DFEAC + 0xB < D_801DFFC4)
-        listArrowDraw(0x11D, 0x133, 0, 1, D_801DFE30[7]);
+        listArrowDraw(0x11D, 0x133, 0, 1, gShopWindowParts[7]);
     if (D_801DFEAC > 0)
-        listArrowDraw(0x11D, 0x32, 1, 0, D_801DFE30[7]);
+        listArrowDraw(0x11D, 0x32, 1, 0, gShopWindowParts[7]);
     if (D_801E0088 == 0) {
         for (i = 0; i < 0xB; i++) {
             x2 = x + 0x30;
@@ -729,14 +729,14 @@ s32 shopDrawList(s32 sel, s32 md) {
                     formatText(s, "%5d", D_801DFFC0[n].price);
                 else
                     formatText(s, "%5d", D_801DFFC0[n].price / 4);
-                shopDrawDigitsWhite(x2 + 0x98, y2, s, D_8007EE0C + 5);
+                shopDrawDigitsWhite(x2 + 0x98, y2, s, gOt + 5);
                 m = D_801DFFBC[n].color;
                 for (j = 2; j < 8; j++) {
                     if ((m >> j) & 1)
                         k = j - 2;
                 }
                 z = i * 0x18 + 0xF;
-                shopDrawPart(x + 0x16, y + z, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, 0x707070);
+                shopDrawPart(x + 0x16, y + z, gShopWindowParts[k + 1], 3, gOt + 5, 0, 0x707070);
             }
         }
     }
@@ -758,11 +758,11 @@ void shopDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
 }
 
 /* Buying: 0: choose an element, 1: how many. */
@@ -771,8 +771,8 @@ void shopBuy(void) {
 
     switch (D_801DFEA4) {
     case 0:
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
-        shopDrawText(shopMessage(D_800E6968, 1), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 1), D_801DFD20, D_801DFD24, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
             shopSound(1);
             D_801DFEA8 = 11;
@@ -812,7 +812,7 @@ void shopBuy(void) {
             D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
         }
         if ((PAD.pressed & PAD_OK) && D_801DFEA8 >= 13) {
-            if (shopPrice(1) > D_8006EBC8.money) {
+            if (shopPrice(1) > gSave.money) {
                 shopSound(0x18);
             } else {
                 shopSound(8);
@@ -828,16 +828,16 @@ void shopBuy(void) {
         break;
     case 1:
         shopDrawList(D_801DFD28, 0);
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
-        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, gOt + 4);
+        shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
         formatText(buf, D_801DF458, D_801DFD34);
-        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
         shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD34));
-        shopDrawText(shopMessage(D_800E6968, 3), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 3), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            D_8006EBC8.money -= shopPrice(D_801DFD34);
+            gSave.money -= shopPrice(D_801DFD34);
             while (--D_801DFD34 != -1) {
                 elementAddOne(shopChosen());
             }
@@ -874,7 +874,7 @@ void shopBuy(void) {
         if (shopCountFree(shopChosen()) + D_801DFD34 >= 100) {
             D_801DFD34 = 99 - shopCountFree(shopChosen());
         }
-        while (D_8006EBC8.money < shopPrice(D_801DFD34)) {
+        while (gSave.money < shopPrice(D_801DFD34)) {
             D_801DFD34--;
         }
         break;
@@ -898,8 +898,8 @@ void shopSell(void) {
 
     switch (D_801DFEA4) {
     case 0:
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
-        shopDrawText(shopMessage(D_800E6968, 2), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 2), D_801DFD20, D_801DFD24, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
             D_801DFD28--;
             D_801DFEA8 = 11;
@@ -954,16 +954,16 @@ void shopSell(void) {
     case 1:
         D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
         shopDrawList(D_801DFD28, 1);
-        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
-        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, gOt + 4);
+        shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
         formatText(buf, D_801DF458, D_801DFD38);
-        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
         shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD38) / 4);
-        shopDrawText(shopMessage(D_800E6968, 4), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 4), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            D_8006EBC8.money += shopPrice(D_801DFD38) / 4;
+            gSave.money += shopPrice(D_801DFD38) / 4;
             while (--D_801DFD38 != -1) {
                 elementTakeOne(shopChosen());
             }
@@ -1022,14 +1022,14 @@ void shopSell(void) {
         D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
         shopSumUsed();
         shopDrawInfo();
-        shopDrawPart(x0, y0, D_801DFE30[0], 0x87, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawPart(x1, y1, D_801DFE30[0], 0x8C, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x98), x1 + 0x18, y1 + 0xC, 0x808080);
-        shopDrawPart(x2, y2, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x97), x2 + 8, y2 + 0x20, 0x808080);
+        shopDrawPart(x0, y0, gShopWindowParts[0], 0x87, gOt + 5, 0, 0x808080);
+        shopDrawPart(x1, y1, gShopWindowParts[0], 0x8C, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x98), x1 + 0x18, y1 + 0xC, 0x808080);
+        shopDrawPart(x2, y2, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x97), x2 + 8, y2 + 0x20, 0x808080);
         formatText(buf2, D_801DF448, D_801DFD38 + D_801DFD3C);
-        shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, D_8007EE0C + 5);
+        shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, gOt + 5);
         shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(D_801DFD38 + D_801DFD3C) / 4);
         for (i = 0; i < 44; i++) {
             col = 0x808080;
@@ -1044,24 +1044,24 @@ void shopSell(void) {
                     col = 0x4E77;
                     shopDrawTimes(x + 0x60, y, D_801DFFD8[i], 0x808080);
                 }
-                if (i == 0 && (D_8006EBC8.chars[0].element & 0x10)) {
+                if (i == 0 && (gSave.chars[0].element & 0x10)) {
                     shopDrawText("Lynx", x, y, col);
                 } else {
-                    shopDrawName(D_8006EBC8.names[i].b, x, y, col);
+                    shopDrawName(gSave.names[i].b, x, y, col);
                 }
             }
         }
         if (D_801DFEA4 == 3) {
             if (D_801DFD30 == 0) {
                 if (D_801DFD2C < 22) {
-                    shopDrawCursor(x0 - 4, y0 + D_801DFD2C * 16 + 0xD, 1, D_8007EE0C + 4);
+                    shopDrawCursor(x0 - 4, y0 + D_801DFD2C * 16 + 0xD, 1, gOt + 4);
                 } else {
-                    shopDrawCursor(x0 + 0x7C, y0 + (D_801DFD2C - 22) * 16 + 0xD, 1, D_8007EE0C + 4);
+                    shopDrawCursor(x0 + 0x7C, y0 + (D_801DFD2C - 22) * 16 + 0xD, 1, gOt + 4);
                 }
             } else {
-                shopDrawCursor(x1 + 2, y1 + 0xD, 1, D_8007EE0C + 4);
+                shopDrawCursor(x1 + 2, y1 + 0xD, 1, gOt + 4);
             }
-            shopDrawText(shopMessage(D_800E6968, 6), D_801DFD20, D_801DFD24, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 6), D_801DFD20, D_801DFD24, 0x808080);
             if (D_801DFD30 == 0) {
                 if ((PAD.repeat & PAD_OK) && charIsAvailable(D_801DFD2C) && D_801DFFD8[D_801DFD2C] > 0) {
                     D_801DFFD8[D_801DFD2C]--;
@@ -1095,7 +1095,7 @@ void shopSell(void) {
                 if (PAD.pressed & PAD_OK) {
                     shopTakeFromAll();
                     D_801DFD38 += D_801DFD3C;
-                    D_8006EBC8.money += shopPrice(D_801DFD38) / 4;
+                    gSave.money += shopPrice(D_801DFD38) / 4;
                     while (--D_801DFD38 != -1) {
                         elementTakeOne(shopChosen());
                     }
@@ -1121,7 +1121,7 @@ void shopSell(void) {
                 }
             }
         } else {
-            shopDrawText(shopMessage(D_800E6968, 5), D_801DFD20, D_801DFD24, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 5), D_801DFD20, D_801DFD24, 0x808080);
             if (++D_801DFD40 > 120) {
                 D_801DFEA4++;
             }
@@ -1150,9 +1150,9 @@ s32 shopFrame(s32 a) {
         shopSell();
         break;
     case 0:
-        shopDrawPart(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawPart(0x114, 0x84, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
         shopDrawText(ttl, (0xB8 - shopTextWidth(ttl)) / 2 + 0x114, 0x92, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.repeat & PAD_UP) {
             if (--D_801DFD08 < 0) {
                 D_801DFD08 = 1;
@@ -1216,7 +1216,7 @@ s32 shopFrame(s32 a) {
     } else {
         k = 5;
     }
-    shopDrawColumn(D_801DFD08, D_8007EE0C + 6, k);
+    shopDrawColumn(D_801DFD08, gOt + 6, k);
     return 0;
 }
 
@@ -1240,10 +1240,10 @@ void traderShowPicture(void) {
         D_801DFD48 = 0;
         return;
     }
-    if (D_801E0098 == &D_8007EE88[0]) {
-        DrawOTag(&D_8007EE88[1].ot[0xFF]);
+    if (D_801E0098 == &gDrawBuffers[0]) {
+        DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
-        DrawOTag(&D_8007EE88[0].ot[0xFF]);
+        DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
     D_801DFD54 = VSync(1);
 }
@@ -1271,9 +1271,9 @@ void traderLoop(s32 mode) {
     cb = traderShowPicture;
     D_801DFD44 = 0;
     shopLoadPalette();
-    ClearOTagR(D_8007EE88[0].ot, 0x1008);
-    ClearOTagR(D_8007EE88[1].ot, 0x1008);
-    D_801E0098 = &D_8007EE88[0];
+    ClearOTagR(gDrawBuffers[0].ot, 0x1008);
+    ClearOTagR(gDrawBuffers[1].ot, 0x1008);
+    D_801E0098 = &gDrawBuffers[0];
     DrawSync(0);
     D_801DFD04 = 0;
     old = (s32)DrawSyncCallback(traderDrawDone);
@@ -1285,23 +1285,23 @@ void traderLoop(s32 mode) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801E0098 = &D_8007EE88[i];
+        D_801E0098 = &gDrawBuffers[i];
         ClearOTagR(D_801E0098->ot, 0x100);
         packetBufferUse(i);
-        D_8007EE0C = D_801E0098->ot;
+        gOt = D_801E0098->ot;
         D_8007EDFC = D_801E0098->ot;
         dbgSetOt(D_801E0098->ot + 2);
         cameraUse(&m);
         frameUpdate();
-        shopDrawBackground(D_8007EE0C + 0xFF);
+        shopDrawBackground(gOt + 0xFF);
         if (k != 6) {
-            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
         if (traderFrame(0) != 0) {
             break;
         }
-        dbgPadDraw(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
+        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
         D_801DFD48 = 1;
         while (D_801DFD48 != 0) {
@@ -1346,8 +1346,8 @@ s32 traderCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = D_8006EBC8.chars[ch].h30;
-    u16 *list = D_8006EBC8.chars[ch].h40;
+    u16 *mask = gSave.chars[ch].h30;
+    u16 *list = gSave.chars[ch].h40;
 
     if (item == 0) {
         return 0;
@@ -1392,8 +1392,8 @@ s32 traderCountFree(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] == id) {
-            r = D_8006EBC8.b2D18[i];
+        if (gSave.h2B98[i] == id) {
+            r = gSave.b2D18[i];
         }
     }
     return r;
@@ -1405,8 +1405,8 @@ s32 traderCountItem(s32 id) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (D_8006EBC8.h2718[i] == id) {
-            r = D_8006EBC8.b2A18[i];
+        if (gSave.h2718[i] == id) {
+            r = gSave.b2A18[i];
         }
     }
     return r;
@@ -1533,8 +1533,8 @@ void traderMakeElementList(s16 *a0) {
     for (i = 0xBF; i >= 0; i--)
         a0[i] = m;
     for (i = 0; i < 0xC0; i++) {
-        if (D_8006EBC8.h2B98[i] != 0) {
-            s32 v = D_8006EBC8.h2B98[i];
+        if (gSave.h2B98[i] != 0) {
+            s32 v = gSave.h2B98[i];
 
             if (!(D_801E01CC[v].heals & 0x20)) {
                 a0[D_801E01D0] = v;
@@ -1578,11 +1578,11 @@ void traderDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits. */
@@ -1591,11 +1591,11 @@ void traderDrawNumber(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 2, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
 }
 
 /* The window about the chosen item: how many there are, what the trader wants for it, what it is. */
@@ -1610,26 +1610,26 @@ void traderDrawInfo(void) {
     y1 = 0x46;
     x2 = 0x146;
     y2 = 0xC8;
-    shopDrawPart(0x12C, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawPart(0x146, 0xC8, D_801DFE30[0], 0x91, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x88), 0x134, 0xA6, 0x808080);
+    shopDrawPart(0x12C, 0x46, gShopWindowParts[0], 0x85, gOt + 5, 0, 0x808080);
+    shopDrawPart(0x146, 0xC8, gShopWindowParts[0], 0x91, gOt + 5, 0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x88), 0x134, 0xA6, 0x808080);
     formatText(num, "%9d", traderCountItem(traderChosenItem()));
-    shopDrawFontDigits(0x17C, 0xA7, num, D_8007EE0C + 5, 0x808080);
+    shopDrawFontDigits(0x17C, 0xA7, num, gOt + 5, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
     r = traderColorNumber(p->color);
     if (r != 0) {
-        shopDrawText(shopMessage(D_800E6968, r + 0xAA), 0x14E, 0xD2, 0x808080);
-        a = shopMessage(D_800E6968, 0x89);
-        shopDrawText(a, shopTextWidth(shopMessage(D_800E6968, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, r + 0xAA), 0x14E, 0xD2, 0x808080);
+        a = shopMessage(gMenuTexts, 0x89);
+        shopDrawText(a, shopTextWidth(shopMessage(gMenuTexts, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
     } else {
-        shopDrawText(shopMessage(D_800E6968, 0x8A), 0x14E, 0xD2, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x8A), 0x14E, 0xD2, 0x808080);
     }
-    shopDrawText(shopMessage(D_800E6968, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
     formatText(num2, D_801DF498, p->levels);
-    shopDrawFontDigits(x2, y2 + 0x1C, num2, D_8007EE0C + 5, 0x808080);
+    shopDrawFontDigits(x2, y2 + 0x1C, num2, gOt + 5, 0x808080);
     k = traderChosenItem() * 3;
     shopDrawName(shopMessage(D_801E009C, k), x1 + 8, y1 + 0x18, 0x808080);
     shopDrawName(shopMessage(D_801E009C, k + 1), x1 + 8, y1 + 0x28, 0x808080);
@@ -1646,12 +1646,12 @@ s32 traderDrawElements(s32 sel, s32 a) {
     u16 x2 = 0x5A;
     u16 y0 = 0x20;
 
-    shopDrawPart(x, 0x20, D_801DFE30[0], 0x93, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(x, 0x20, gShopWindowParts[0], 0x93, gOt + 5, 0, 0x808080);
     if (D_801E00B0 + 0xB < D_801E01D0) {
-        listArrowDraw(0x128, 0x133, 0, 1, D_801DFE30[7]);
+        listArrowDraw(0x128, 0x133, 0, 1, gShopWindowParts[7]);
     }
     if (D_801E00B0 > 0) {
-        listArrowDraw(0x128, 0x32, 1, 0, D_801DFE30[7]);
+        listArrowDraw(0x128, 0x32, 1, 0, gShopWindowParts[7]);
     }
     for (i = 0; i < 0xB; i++) {
         y = y0 + i * 0x18;
@@ -1668,9 +1668,9 @@ s32 traderDrawElements(s32 sel, s32 a) {
             } else {
                 col = 0x404040;
             }
-            shopDrawPart(x + 0x1E, t, D_801DFE30[0], 0x92, D_8007EE0C + 5, 0, col);
+            shopDrawPart(x + 0x1E, t, gShopWindowParts[0], 0x92, gOt + 5, 0, col);
             formatText(buf, D_801DF49C, D_801E01C8[id].level);
-            shopDrawSmallDigits(x + 0x2E, t, buf, col, D_8007EE0C + 5);
+            shopDrawSmallDigits(x + 0x2E, t, buf, col, gOt + 5);
             traderDrawTimes(x2 + 0x9C, t, traderCountFree(id) - D_801E01BC[D_801E00B0 + i], col);
             if (D_801E01BC[D_801E00B0 + i] != 0) {
                 traderDrawNumber(x2 + 0xB4, t, D_801E01BC[D_801E00B0 + i], 0x7A6AA5);
@@ -1681,7 +1681,7 @@ s32 traderDrawElements(s32 sel, s32 a) {
                     k = j - 2;
                 }
             }
-            shopDrawPart(x + 0x36, y0 + k2 + 4, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, col);
+            shopDrawPart(x + 0x36, y0 + k2 + 4, gShopWindowParts[k + 1], 3, gOt + 5, 0, col);
         }
     }
     if (D_801E00AC < 0xB) {
@@ -1714,8 +1714,8 @@ s32 traderDrawItems(s32 sel, s32 a) {
 
     x = 0x14;
     k = x + 0x20;
-    shopDrawPart(x, 0x20, D_801DFE30[0], 0x90, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x87), 0x24, 0x2C, 0x808080);
+    shopDrawPart(x, 0x20, gShopWindowParts[0], 0x90, gOt + 5, 0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x87), 0x24, 0x2C, 0x808080);
     i = 0;
     col = 0x808080;
     for (; i < 0x10; i++) {
@@ -1734,10 +1734,10 @@ s32 traderDrawItems(s32 sel, s32 a) {
         shopDrawText(D_801DF4A0, x + 0x7C, t, 0x808080);
         r = traderColorNumber(TRADE(i)[0].color);
         if (r != 0) {
-            shopDrawPart(x + 0x80, t, D_801DFE30[0], 0x5A, D_8007EE0C + 5, 0, D_801DFD58[r - 1]);
+            shopDrawPart(x + 0x80, t, gShopWindowParts[0], 0x5A, gOt + 5, 0, D_801DFD58[r - 1]);
         }
         formatText(num, D_801DF49C, TRADE(i)[0].levels);
-        shopDrawFontDigits(x + 0x90, t, num, D_8007EE0C + 5, col);
+        shopDrawFontDigits(x + 0x90, t, num, gOt + 5, col);
     }
     if (D_801E00AC < 0x10) {
         s[0] = 0;
@@ -1763,16 +1763,16 @@ void traderGive(void) {
     traderDrawInfo();
     n = traderSumLevels(D_801E01BC);
     if (n < TRADE(D_801DFD7C)[0].levels) {
-        shopDrawText(shopMessage(D_800E6968, 0x8C), 0x53, 0x14E, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x8C), 0x53, 0x14E, 0x808080);
         formatText(buf, D_801DF498, TRADE(D_801DFD7C)[0].levels - n);
-        shopDrawFontDigits(0x26, 0x14E, buf, D_8007EE0C + 5, 0x808080);
+        shopDrawFontDigits(0x26, 0x14E, buf, gOt + 5, 0x808080);
     } else {
-        shopDrawText(shopMessage(D_800E6968, 0x8D), 0x26, 0x14E, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x8D), 0x26, 0x14E, 0x808080);
     }
     switch (D_801E00A8) {
     case 0:
-        shopDrawCursor(x, y + D_801DFD80 * 24 + 0x18, 1, D_8007EE0C + 4);
-        shopDrawText(shopMessage(D_800E6968, 0xA), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawCursor(x, y + D_801DFD80 * 24 + 0x18, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 0xA), D_801DFD74, D_801DFD78, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0xB) {
             shopSound(1);
             D_801E00AC = 0xB;
@@ -1831,8 +1831,8 @@ void traderGive(void) {
         break;
     case 1:
         D_801DFD98++;
-        shopDrawCursor(D_801DFD74, D_801DFD78 + ({ s32 t = D_801E01B8 * 16; t + 0x16; }) /* FAKE: load order */, 1, D_8007EE0C + 4);
-        shopDrawText(shopMessage(D_800E6968, 0xB), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawCursor(D_801DFD74, D_801DFD78 + ({ s32 t = D_801E01B8 * 16; t + 0x16; }) /* FAKE: load order */, 1, gOt + 4);
+        shopDrawText(shopMessage(gMenuTexts, 0xB), D_801DFD74, D_801DFD78, 0x808080);
         if (PAD.repeat & (PAD_UP | PAD_DOWN)) {
             shopSound(1);
             D_801E01B8 = (D_801E01B8 + 1) & 1;
@@ -1861,8 +1861,8 @@ void traderGive(void) {
 void traderChoose(void) {
     traderDrawItems(D_801DFD7C, 0);
     traderDrawInfo();
-    shopDrawText(shopMessage(D_800E6968, 9), D_801DFD74, D_801DFD78, 0x808080);
-    shopDrawCursor(0x1E, D_801DFD7C * 18 + 0x46, 1, D_8007EE0C + 4);
+    shopDrawText(shopMessage(gMenuTexts, 9), D_801DFD74, D_801DFD78, 0x808080);
+    shopDrawCursor(0x1E, D_801DFD7C * 18 + 0x46, 1, gOt + 4);
     if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0x10) {
         D_801DFD7C--;
         if (D_801DFD7C < 0) {
@@ -1908,10 +1908,10 @@ s32 traderFrame(s32 a) {
         traderChoose();
         break;
     case 0:
-        shopDrawPart(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        s = shopMessage(D_800E6968, 0x99);
-        shopDrawText(s, (0xB8 - shopTextWidth(shopMessage(D_800E6968, 0x92))) / 2 + 0x114, 0x92, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 8), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawPart(0x114, 0x84, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
+        s = shopMessage(gMenuTexts, 0x99);
+        shopDrawText(s, (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2 + 0x114, 0x92, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 8), D_801DFD74, D_801DFD78, 0x808080);
         if (PAD.pressed & PAD_OK) {
             shopSound(8);
             traderMakeItemList(D_801E00A4, D_801E01C4);
@@ -1934,7 +1934,7 @@ s32 traderFrame(s32 a) {
         }
         break;
     }
-    shopDrawColumn(D_801DFD44, D_8007EE0C + 6, 4);
+    shopDrawColumn(D_801DFD44, gOt + 6, 4);
     return 0;
 }
 
@@ -1958,10 +1958,10 @@ void smithShowPicture(void) {
         D_801DFDA0 = 0;
         return;
     }
-    if (D_801E0298 == &D_8007EE88[0]) {
-        DrawOTag(&D_8007EE88[1].ot[0xFF]);
+    if (D_801E0298 == &gDrawBuffers[0]) {
+        DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
-        DrawOTag(&D_8007EE88[0].ot[0xFF]);
+        DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
     D_801DFDAC = VSync(1);
 }
@@ -1999,9 +1999,9 @@ void smithLoop(s32 mode) {
     cb = smithShowPicture;
     D_801DFD9C = 0;
     shopLoadPalette();
-    ClearOTagR(D_8007EE88[0].ot, 0x1008);
-    ClearOTagR(D_8007EE88[1].ot, 0x1008);
-    D_801E0298 = &D_8007EE88[0];
+    ClearOTagR(gDrawBuffers[0].ot, 0x1008);
+    ClearOTagR(gDrawBuffers[1].ot, 0x1008);
+    D_801E0298 = &gDrawBuffers[0];
     DrawSync(0);
     D_801DFD04 = 0;
     old = (s32)DrawSyncCallback(smithDrawDone);
@@ -2012,22 +2012,22 @@ void smithLoop(s32 mode) {
         if (n >= 3)
             SetDispMask(1);
         i = n & 1;
-        D_801E0298 = &D_8007EE88[i];
+        D_801E0298 = &gDrawBuffers[i];
         ClearOTagR(D_801E0298->ot, 0x100);
         packetBufferUse(i);
-        D_8007EE0C = D_801E0298->ot;
+        gOt = D_801E0298->ot;
         D_8007EDFC = D_801E0298->ot;
         dbgSetOt(&D_801E0298->ot[2]);
         cameraUse(&m);
         frameUpdate();
-        shopDrawBackground(D_8007EE0C + 0xFF);
+        shopDrawBackground(gOt + 0xFF);
         if (md != 6) {
-            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
         if (smithFrame(0))
             break;
-        dbgPadDraw(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
+        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, gShopWindowParts[0]);
         dbgTextReset();
         D_801DFDA0 = 1;
         while (D_801DFDA0)
@@ -2227,27 +2227,27 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
         ((u8 *)&u)[1] = s2[1];
         ((u8 *)&u)[2] = s2[2];
     }
-    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, D_8007EE0C + 4);
-    shopDrawPart(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
+    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, gOt + 4);
+    shopDrawPart(x + 0x58, y, gShopWindowParts[0], 0x21, gOt + 4, 0, 0x808080);
 }
 
 /* How many of a character's five equipment slots hold this item. */
 s32 smithCountOnCharacter(s32 who, s32 id) {
     s32 n = 0;
 
-    if (D_8006EBC8.chars[who].h20 == id) {
+    if (gSave.chars[who].h20 == id) {
         n++;
     }
-    if (D_8006EBC8.chars[who].h22 == id) {
+    if (gSave.chars[who].h22 == id) {
         n++;
     }
-    if (D_8006EBC8.chars[who].h24[0] == id) {
+    if (gSave.chars[who].h24[0] == id) {
         n++;
     }
-    if (D_8006EBC8.chars[who].h24[1] == id) {
+    if (gSave.chars[who].h24[1] == id) {
         n++;
     }
-    if (D_8006EBC8.chars[who].h24[2] == id) {
+    if (gSave.chars[who].h24[2] == id) {
         n++;
     }
     return n;
@@ -2272,8 +2272,8 @@ s32 smithCountFree(s32 a0) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (D_8006EBC8.h2718[i] == a0) {
-            r = D_8006EBC8.b2A18[i];
+        if (gSave.h2718[i] == a0) {
+            r = gSave.b2A18[i];
             break;
         }
     }
@@ -2361,17 +2361,17 @@ s32 smithMakeItemList(s16 *o, s32 m) {
         o[i] = e;
     }
     for (i = 0; i < 0x180; i++) {
-        if (D_8006EBC8.h2718[i] != 0 && (D_801E02B8[D_8006EBC8.h2718[i]].kind & 0xF) == m) {
+        if (gSave.h2718[i] != 0 && (D_801E02B8[gSave.h2718[i]].kind & 0xF) == m) {
             if (D_801DFDC8 == 0x20) {
-                if (D_801E02B8[D_8006EBC8.h2718[i]].flags & 0x20) {
+                if (D_801E02B8[gSave.h2718[i]].flags & 0x20) {
                     continue;
                 }
             } else if (D_801DFDC8 == 0x30) {
-                if (D_801E02B8[D_8006EBC8.h2718[i]].flags & 0x80) {
+                if (D_801E02B8[gSave.h2718[i]].flags & 0x80) {
                     continue;
                 }
             }
-            o[D_801E0460] = D_8006EBC8.h2718[i];
+            o[D_801E0460] = gSave.h2718[i];
             D_801E0460++;
         }
     }
@@ -2379,17 +2379,17 @@ s32 smithMakeItemList(s16 *o, s32 m) {
         if (charIsAvailable(i) != 0) {
             switch (m) {
             case 0:
-                v[0] = D_8006EBC8.chars[i].h20;
+                v[0] = gSave.chars[i].h20;
                 n = 1;
                 break;
             case 1:
-                v[0] = D_8006EBC8.chars[i].h22;
+                v[0] = gSave.chars[i].h22;
                 n = 1;
                 break;
             case 2:
-                v[0] = D_8006EBC8.chars[i].h24[0];
-                v[1] = D_8006EBC8.chars[i].h24[1];
-                v[2] = D_8006EBC8.chars[i].h24[2];
+                v[0] = gSave.chars[i].h24[0];
+                v[1] = gSave.chars[i].h24[1];
+                v[2] = gSave.chars[i].h24[2];
                 n = 3;
                 break;
             }
@@ -2419,11 +2419,11 @@ void smithDrawTimes(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits; not used. */
@@ -2432,11 +2432,11 @@ void smithDrawNumber(s32 x, s32 y, s32 n, s32 col) {
 
     tens = n / 10;
     ones = n - tens * 10;
-    shopDrawPart(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 2, gOt + 5, 0, col);
     if (tens != 0) {
-        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, gOt + 5, 0, col);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, gOt + 5, 0, col);
 }
 
 /* Draw "needed / there"; needed = -1: a sign. */
@@ -2445,13 +2445,13 @@ void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
 
     if (a != -1) {
         formatText(buf, D_801DF790, a);
-        shopDrawSmallDigits(x, y + 2, buf, c, D_8007EE0C + 5);
+        shopDrawSmallDigits(x, y + 2, buf, c, gOt + 5);
     } else {
-        shopDrawPart(x + 2, y, D_801DFE30[0], 0x9E, D_8007EE0C + 5, 0, c);
+        shopDrawPart(x + 2, y, gShopWindowParts[0], 0x9E, gOt + 5, 0, c);
     }
-    shopDrawPart(x + 0x10, y, D_801DFE30[0], 0x13, D_8007EE0C + 5, 0, c);
+    shopDrawPart(x + 0x10, y, gShopWindowParts[0], 0x13, gOt + 5, 0, c);
     formatText(buf, D_801DF790, b);
-    shopDrawSmallDigits(x + 0x18, y + 2, buf, c, D_8007EE0C + 5);
+    shopDrawSmallDigits(x + 0x18, y + 2, buf, c, gOt + 5);
 }
 
 /* The list of items to forge or take apart. */
@@ -2460,19 +2460,19 @@ void smithDrawList(s32 a0) {
     u8 s[0x38];
     s32 i, x, y, r, t;
 
-    shopDrawPart(0x14, 0x20, D_801DFE30[0], a0 + 0x9A, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x8E), 0x1E, 0x144, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x8F), 0x1E, 0x154, 0x808080);
+    shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0x9A, gOt + 5, 0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x1E, 0x144, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x8F), 0x1E, 0x154, 0x808080);
     formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
-    shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, D_8007EE0C + 5);
+    shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, gOt + 5);
     x = 0x14;
     formatText(buf, D_801DF790, smithCountFree(smithChosen()));
-    shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, D_8007EE0C + 5);
+    shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, gOt + 5);
     if (D_801E0350 + 0xB < D_801E0460) {
-        listArrowDraw(0xD2, 0x12E, 0, 1, D_801DFE30[7]);
+        listArrowDraw(0xD2, 0x12E, 0, 1, gShopWindowParts[7]);
     }
     if (D_801E0350 > 0) {
-        listArrowDraw(0xD2, 0x32, 1, 0, D_801DFE30[7]);
+        listArrowDraw(0xD2, 0x32, 1, 0, gShopWindowParts[7]);
     }
     i = 0;
     y = 0x20;
@@ -2508,13 +2508,13 @@ void smithDrawMaterials(s32 f) {
     s32 by = 0x20;
 
     if (D_801DFDC8 == 0x10) {
-        shopDrawPart(0xDC, 0x20, D_801DFE30[0], 0x9D, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x91), 0x174, 0x1C, 0x808080);
+        shopDrawPart(0xDC, 0x20, gShopWindowParts[0], 0x9D, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x91), 0x174, 0x1C, 0x808080);
         smithDrawMoney(0x174, 0xD8, smithForgePrice());
-        shopDrawText(shopMessage(D_800E6968, 0x90), 0x154, 0xD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x90), 0x154, 0xD4, 0x808080);
     } else {
-        shopDrawPart(0xDC, 0x20, D_801DFE30[0], 0x9F, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x93), 0x134, 0x1C, 0x808080);
+        shopDrawPart(0xDC, 0x20, gShopWindowParts[0], 0x9F, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x93), 0x134, 0x1C, 0x808080);
     }
     for (i = 0, n = 0; i < 0x20; i++) {
         u8 *q = D_801E02B4;
@@ -2543,17 +2543,17 @@ void smithDrawMaterials(s32 f) {
 
 /* Weapon of a character. */
 s32 smithWeaponOf(s32 c) {
-    return D_8006EBC8.chars[c].h20;
+    return gSave.chars[c].h20;
 }
 
 /* Armor of a character. */
 s32 smithArmorOf(s32 c) {
-    return D_8006EBC8.chars[c].h22;
+    return gSave.chars[c].h22;
 }
 
 /* Accessory n of a character. */
 s32 smithAccessoryOf(s32 c, s32 n) {
-    return D_8006EBC8.chars[c].h24[n];
+    return gSave.chars[c].h24[n];
 }
 
 static __inline__ s32 bit(s32 id, s32 n) {
@@ -2568,14 +2568,14 @@ static __inline__ s32 bit(s32 id, s32 n) {
 void smithDrawCharacters(s32 x, s32 y) {
     s32 i, j, n, m, k, id, col, a;
 
-    shopDrawPart(x, y, D_801DFE30[0], 0xAD, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(x, y, gShopWindowParts[0], 0xAD, gOt + 5, 0, 0x808080);
     n = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 11; j++, n++) {
             s32 sx = x + j * 24;
 
             col = 0x707070;
-            k = D_8006EBC8.chars[n].portrait + 1;
+            k = gSave.chars[n].portrait + 1;
             id = smithChosen();
             if (charIsAvailable(n) != 0) {
                 if (bit(id, n) == 0) {
@@ -2584,7 +2584,7 @@ void smithDrawCharacters(s32 x, s32 y) {
             } else {
                 col = 0;
             }
-            shopDrawPart(sx, y + i * 24, D_801E02A4, k, D_8007EE0C + 5, 0, col);
+            shopDrawPart(sx, y + i * 24, D_801E02A4, k, gOt + 5, 0, col);
             k = 0;
             id = smithChosen();
             if (id != 0 && col == 0x707070) {
@@ -2618,7 +2618,7 @@ void smithDrawCharacters(s32 x, s32 y) {
                     break;
                 }
                 if (k != 0) {
-                    shopDrawPart(sx, y + i * 24, D_801E02A4, k + 0x33, D_8007EE0C + 4, 0, 0x808080);
+                    shopDrawPart(sx, y + i * 24, D_801E02A4, k + 0x33, gOt + 4, 0, 0x808080);
                 }
             }
         }
@@ -2647,7 +2647,7 @@ s32 smithCheckForge(void) {
             ok = 0;
     }
     if (ok)
-        return (D_8006EBC8.money < smithForgePrice()) * 2;
+        return (gSave.money < smithForgePrice()) * 2;
     return 1;
 }
 
@@ -2667,7 +2667,7 @@ s32 smithDoForge(void) {
     }
     equipmentAddOne(smithChosen());
     smithCountMaterials();
-    D_8006EBC8.money -= smithForgePrice();
+    gSave.money -= smithForgePrice();
     return 1;
 }
 
@@ -2687,11 +2687,11 @@ void smithForge(void) {
     y = 0x20;
     switch (D_801E0348) {
     case 0:
-        s = shopMessage(D_800E6968, D_801DFDCC + 0x11);
+        s = shopMessage(gMenuTexts, D_801DFDCC + 0x11);
         shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawCharacters(0xE6, 0x13A);
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
         if (PAD.repeat & PAD_UP) {
             if (D_801E034C == 0xB) {
                 shopSound(1);
@@ -2751,11 +2751,11 @@ void smithForge(void) {
         }
         break;
     case 1:
-        s = shopMessage(D_800E6968, 0x14);
+        s = shopMessage(gMenuTexts, 0x14);
         shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
-        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 0, gOt + 4);
+        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, gOt + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
             D_801E0458 = (D_801E0458 + 1) & 1;
         }
@@ -2775,26 +2775,26 @@ void smithForge(void) {
     case 2:
     case 3:
         if (D_801E0348 == 2) {
-            s = shopMessage(D_800E6968, D_801DFDCC + 0x15);
+            s = shopMessage(gMenuTexts, D_801DFDCC + 0x15);
             shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         } else {
-            s = shopMessage(D_800E6968, 0x18);
+            s = shopMessage(gMenuTexts, 0x18);
             shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         }
         smithDrawMaterials(1);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
-        D_801DFDF4 -= D_1F800010;
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
+        D_801DFDF4 -= gFrames;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
             smithSayJapanese(0x10);
         }
         break;
     case 4:
-        s = shopMessage(D_800E6968, 0x19);
+        s = shopMessage(gMenuTexts, 0x19);
         shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(0);
-        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
-        D_801DFDF4 -= D_1F800010;
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
+        D_801DFDF4 -= gFrames;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
             smithSayJapanese(0x10);
@@ -2824,7 +2824,7 @@ s32 smithDoTakeApart(void) {
             x = n + smithCountFree(i) - 0x63;
             if (x > 0) {
                 x = x * D_801E02B8[i].price * 10;
-                D_8006EBC8.money += x / 4;
+                gSave.money += x / 4;
                 D_801DFDF8 = 1;
             }
             for (j = 0; j < n; j++) {
@@ -2851,9 +2851,9 @@ void smithTakeApart(void) {
     y = 0x20;
     switch (D_801E0348) {
     case 0:
-        shopDrawText(shopMessage(D_800E6968, D_801DFDCC + 0x1A), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, D_801DFDCC + 0x1A), D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
         if ((PAD.repeat & PAD_UP) && D_801E034C == 11) {
             shopSound(1);
             D_801E034C = 11;
@@ -2911,10 +2911,10 @@ void smithTakeApart(void) {
         }
         break;
     case 1:
-        shopDrawText(shopMessage(D_800E6968, 0x1D), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x1D), D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
-        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 0, gOt + 4);
+        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, gOt + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
             D_801E0458 = (D_801E0458 + 1) & 1;
         }
@@ -2937,30 +2937,30 @@ void smithTakeApart(void) {
     case 2:
     case 3:
         if (D_801E0348 == 2) {
-            s = shopMessage(D_800E6968, 0x1E);
+            s = shopMessage(gMenuTexts, 0x1E);
         } else {
-            s = shopMessage(D_800E6968, 0x18);
+            s = shopMessage(gMenuTexts, 0x18);
         }
         shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(1);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
-        D_801DFDF4 -= D_1F800010;
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
+        D_801DFDF4 -= gFrames;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
             smithSayJapanese(0x20);
         }
         break;
     case 4:
-        shopDrawText(shopMessage(D_800E6968, 0x1F), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x1F), D_801DFDD0, D_801DFDD4, 0x808080);
         smithDrawMaterials(0);
-        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
-        D_801DFDF4 -= D_1F800010;
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, gOt + 4);
+        D_801DFDF4 -= gFrames;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
             smithSayJapanese(0x20);
         }
         if (D_801DFDF8) {
-            shopDrawText(shopMessage(D_800E6968, 0x20), D_801DFDD0, D_801DFDD4 + 0x40, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0x20), D_801DFDD0, D_801DFDD4 + 0x40, 0x808080);
         }
         break;
     }
@@ -2981,13 +2981,13 @@ s32 smithDrawSellList(s32 a0) {
     s32 i, x, y, r, t;
     u8 *fmt;
 
-    shopDrawPart(0x14, 0x20, D_801DFE30[0], a0 + 0xA0, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(0x14, 0x20, gShopWindowParts[0], a0 + 0xA0, gOt + 5, 0, 0x808080);
     x = 0x14;
     if (D_801E0350 + 0xB < D_801E0460) {
-        listArrowDraw(0x11C, 0x138, 0, 1, D_801DFE30[7]);
+        listArrowDraw(0x11C, 0x138, 0, 1, gShopWindowParts[7]);
     }
     if (D_801E0350 > 0) {
-        listArrowDraw(0x11C, 0x32, 1, 0, D_801DFE30[7]);
+        listArrowDraw(0x11C, 0x32, 1, 0, gShopWindowParts[7]);
     }
     for (i = 0, fmt = "%6d", y = 0x20; i < 0xB; i++, y += 0x18) {
         t = y + 0x10;
@@ -2998,7 +2998,7 @@ s32 smithDrawSellList(s32 a0) {
         if (r > 0) {
             shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
             formatText(buf, fmt, (D_801E02B8[r].price * 10) / 4);
-            shopDrawDigitsWhite(x + 0xB0, y + 0x12, buf, D_8007EE0C + 4);
+            shopDrawDigitsWhite(x + 0xB0, y + 0x12, buf, gOt + 4);
         }
     }
     if (textQueueAllDone() != 0) {
@@ -3022,13 +3022,13 @@ void smithDrawInfo(void) {
     u8 buf[0x10];
     s32 n;
 
-    shopDrawPart(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x8E), 0x12E, 0x9D, 0x808080);
-    shopDrawText(shopMessage(D_800E6968, 0x8F), 0x12E, 0xAF, 0x808080);
+    shopDrawPart(0x126, 0x46, gShopWindowParts[0], 0x85, gOt + 5, 0, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x12E, 0x9D, 0x808080);
+    shopDrawText(shopMessage(gMenuTexts, 0x8F), 0x12E, 0xAF, 0x808080);
     formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
-    shopDrawSmallDigits(0x1AE, 0xA1, buf, 0x808080, D_8007EE0C + 5);
+    shopDrawSmallDigits(0x1AE, 0xA1, buf, 0x808080, gOt + 5);
     formatText(buf, D_801DF790, smithCountFree(smithChosen()));
-    shopDrawSmallDigits(0x1AE, 0xB3, buf, 0x808080, D_8007EE0C + 5);
+    shopDrawSmallDigits(0x1AE, 0xB3, buf, 0x808080, gOt + 5);
     n = smithChosen() * 3;
     shopDrawName(shopMessage(D_801E029C, n), 0x12E, 0x5E, 0x808080);
     shopDrawName(shopMessage(D_801E029C, n + 1), 0x12E, 0x6E, 0x808080);
@@ -3047,8 +3047,8 @@ void smithSell(void) {
     D_801DFD04 = 0;
     switch (D_801E0348) {
     case 0:
-        shopDrawText(shopMessage(D_800E6968, D_801DFDCC + 0x21), D_801DFDD0, D_801DFDD4, 0x808080);
-        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(gMenuTexts, D_801DFDCC + 0x21), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 1, gOt + 4);
         if ((PAD.repeat & PAD_UP) && D_801E034C >= 11) {
             shopSound(1);
             D_801E034C = 11;
@@ -3100,17 +3100,17 @@ void smithSell(void) {
         }
         break;
     case 1:
-        shopDrawText(shopMessage(D_800E6968, 0x24), D_801DFDD0, D_801DFDD4, 0x808080);
-        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 0, D_8007EE0C + 4);
-        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x24), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 0, gOt + 4);
+        shopDrawPart(0x156, 0xC8, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x97), 0x15E, 0xE8, 0x808080);
         formatText(buf, D_801DF790, D_801DFDEC);
-        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, gOt + 5);
         smithDrawMoney(0x16E, 0xED, smithPrice(D_801DFDEC) / 4);
         if (PAD.pressed & PAD_OK) {
             shopSound(5);
-            D_8006EBC8.money += smithPrice(D_801DFDEC) / 4;
+            gSave.money += smithPrice(D_801DFDEC) / 4;
             while (--D_801DFDEC != -1) {
                 equipmentTakeOne(smithChosen());
             }
@@ -3150,8 +3150,8 @@ void smithSell(void) {
         }
         break;
     case 2:
-        shopDrawText(shopMessage(D_800E6968, 0x25), D_801DFDD0, D_801DFDD4, 0x808080);
-        D_801DFDF4 -= D_1F800010;
+        shopDrawText(shopMessage(gMenuTexts, 0x25), D_801DFDD0, D_801DFDD4, 0x808080);
+        D_801DFDF4 -= gFrames;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
             smithSayJapanese(0x30);
@@ -3176,27 +3176,27 @@ s32 smithFrame(s32 a) {
         smithForge();
     draw:
         columnInactive();
-        smithDrawColumn(D_801DFDCC, 1, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFDCC, 1, gOt + 6, 5);
         break;
     case 1:
     case 2:
     case 3:
-        shopDrawPart(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x92), x + (0xB8 - shopTextWidth(shopMessage(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
+        shopDrawPart(x, y, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x92), x + (0xB8 - shopTextWidth(shopMessage(gMenuTexts, 0x92))) / 2, y + 0xE, 0x808080);
         textQueueStepNoWait();
         switch (D_801DFDC8) {
         case 1:
-            shopDrawText(shopMessage(D_800E6968, 0xE), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xE), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         case 2:
-            shopDrawText(shopMessage(D_800E6968, 0xF), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0xF), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         case 3:
-            shopDrawText(shopMessage(D_800E6968, 0x10), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(gMenuTexts, 0x10), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         }
         columnActive();
-        smithDrawColumn(D_801DFDCC, 1, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFDCC, 1, gOt + 6, 5);
         if (PAD.repeat & PAD_UP) {
             shopSound(1);
             if (--D_801DFDCC < 0) {
@@ -3234,12 +3234,12 @@ s32 smithFrame(s32 a) {
         }
         break;
     case 0:
-        shopDrawPart(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        shopDrawText(shopMessage(D_800E6968, 0x92), x + (0xB8 - shopNameWidth(shopMessage(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
+        shopDrawPart(x, y, gShopWindowParts[0], 0x77, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x92), x + (0xB8 - shopNameWidth(shopMessage(gMenuTexts, 0x92))) / 2, y + 0xE, 0x808080);
         textQueueStepNoWait();
-        shopDrawText(shopMessage(D_800E6968, 0xD), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0xD), D_801DFDD0, D_801DFDD4, 0x808080);
         columnActive();
-        smithDrawColumn(D_801DFD9C, 0, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFD9C, 0, gOt + 6, 5);
         if (PAD.repeat & PAD_UP) {
             shopSound(1);
             if (--D_801DFD9C < 0) {
@@ -3272,7 +3272,7 @@ s32 smithFrame(s32 a) {
         }
         break;
     }
-    shopDrawColumn(D_801DFD9C, D_8007EE0C + 6, 4);
+    shopDrawColumn(D_801DFD9C, gOt + 6, 4);
     return 0;
 }
 
@@ -3384,9 +3384,9 @@ s32 shopNameWidth(u8 *s) {
         do {
             if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
                 if (c == 0xDB) {
-                    g = (FontLetter *)(D_800E6908->letters[3] + (s32)D_800E6908);
+                    g = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
                 } else {
-                    g = (FontLetter *)(D_800E6908->letters[*s - 0x21] + (s32)D_800E6908);
+                    g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
                 }
                 if (g->h0 != 0) {
                     w += g->x + g->w + 1;
@@ -3409,7 +3409,7 @@ void shopGreyPalette(void) {
     u16 clut, *src, *dst, *s, *d;
     s32 i, r, g, b;
 
-    clut = ((FontLetter *)(D_800E6908->letters[0] + (u32)D_800E6908))->clut;
+    clut = ((FontLetter *)(gMenuFont->letters[0] + (u32)gMenuFont))->clut;
     rect.x = (clut & 0x3F) * 16;
     rect.y = clut >> 6;
     src = memAlloc(0x20, 1, 6);
@@ -3444,9 +3444,9 @@ void shopGreyPalette(void) {
 /* Draw a letter. */
 void shopDrawLetter(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
     u32 cl = e->clut;
-    POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+    POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     setXY4(p, e->x + x, e->y + y, e->w + (e->x + x), e->y + y, e->x + x, e->h + (e->y + y), e->w + (e->x + x), e->h + (e->y + y));
     setUV4(p, e->u, e->v, e->u + e->w, e->v, e->u, e->v + e->h, e->u + e->w, e->v + e->h);
     *(s32 *)&p->r0 = col;
@@ -3468,19 +3468,19 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
         col = 0x808080;
         flag = 1;
     }
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     while (*s != 0) {
         if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
             if (*s == 0xDB) {
-                g = (FontLetter *)(D_800E6908->letters[3] + (u32)D_800E6908);
+                g = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
             } else {
-                g = (FontLetter *)(D_800E6908->letters[*s - 0x21] + (u32)D_800E6908);
+                g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
             }
             if (g->h0 != 0) {
-                shopDrawLetter(x + w, y, g, D_8007EE0C + 4, flag, col);
+                shopDrawLetter(x + w, y, g, gOt + 4, flag, col);
                 t = w + 1;
                 w = t + (g->x + g->w);
             } else {
@@ -3597,7 +3597,7 @@ s32 shopTextWidth(const u8 *str) {
                     }
                 }
                 if (g >= 0) {
-                    p = (FontLetter *)(D_800E6908->letters[g - 1] + (u32)D_800E6908);
+                    p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
                     if (p->h0 != 0) {
                         t = w + 1;
                         w = t + (p->x + p->w);
@@ -3624,10 +3624,10 @@ s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
     s32 h = 0;
     s32 g, t;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     while (*s != 0) {
         if (*s == 0x20) {
             s++;
@@ -3727,9 +3727,9 @@ s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
                 }
             }
             if (g >= 0) {
-                p = (FontLetter *)(D_800E6908->letters[g - 1] + (u32)D_800E6908);
+                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
                 if (p->h0 != 0) {
-                    shopDrawLetter(x + w, y + h, p, D_8007EE0C + 4, 0, col);
+                    shopDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);
                 } else {
@@ -3814,17 +3814,17 @@ void shopDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     s32 w = 16;
     s32 h = 16;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     tu = (tile >> 4) << 7;
     tile &= 0xF;
     page = (tu >> 8) << 6;
     tu &= 0xFF;
     for (i = 0; i < n; i++) {
-        p = (SPRT_16 *)D_1F800014;
-        D_1F800014 = (u8 *)(p + 1);
+        p = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(p + 1);
         setlen(p, 3);
         p->code = 0x7C;
         p->x0 = x + i * 16;
@@ -3833,13 +3833,13 @@ void shopDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
         p->v0 = tile * h;
         p->clut = 0x3231;
         setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(D_8007EE0C + 5, p);
+        AddPrim(gOt + 5, p);
     }
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* Draw n letters of the first one, number sel in another color; not used. */
@@ -3861,11 +3861,11 @@ void shopDrawTilesSel(s32 x, s32 y, s32 n, s32 sel) {
         if (i == sel) {
             col = 0x4E77;
         }
-        *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
-        ((u8 *)&col)[1] = (((u8 *)&col)[1] * D_801DFDFC) / 128;
-        ((u8 *)&col)[2] = (((u8 *)&col)[2] * D_801DFDFC) / 128;
-        p = (SPRT_16 *)D_1F800014;
-        D_1F800014 = (u8 *)(p + 1);
+        *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
+        ((u8 *)&col)[1] = (((u8 *)&col)[1] * gShopBrightness) / 128;
+        ((u8 *)&col)[2] = (((u8 *)&col)[2] * gShopBrightness) / 128;
+        p = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(p + 1);
         setlen(p, 3);
         p->code = 0x7C;
         p->x0 = x + i * 16;
@@ -3874,13 +3874,13 @@ void shopDrawTilesSel(s32 x, s32 y, s32 n, s32 sel) {
         p->v0 = tu * h;
         p->clut = 0x3231;
         setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(D_8007EE0C + 5, p);
+        AddPrim(gOt + 5, p);
     }
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* Draw one letter of it; not used. */
@@ -3891,16 +3891,16 @@ void shopDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     s32 tu;
     u32 page;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     tu = (tile >> 4) << 7;
     tile &= 0xF;
     page = (tu >> 8) << 6;
     tu &= 0xFF;
-    p = (SPRT_16 *)D_1F800014;
-    D_1F800014 = (u8 *)(p + 1);
+    p = (SPRT_16 *)gPacket;
+    gPacket = (u8 *)(p + 1);
     setlen(p, 3);
     p->code = 0x7C;
     p->x0 = x;
@@ -3909,12 +3909,12 @@ void shopDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     p->v0 = tile * 16;
     p->clut = 0x3231;
     setRGB0(p, col, col >> 8, col >> 16);
-    AddPrim(D_8007EE0C + 5, p);
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    AddPrim(gOt + 5, p);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* From the game's own letters to Shift-JIS; not used. */
@@ -3944,17 +3944,17 @@ void shopDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
     u8 *c;
     s32 d;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     for (; *s != 0; s++, x += 12) {
         if (*s >= '0' && *s <= '9') {
             d = 0;
             if (*s != '0') {
                 d = *s - '0';
             }
-            shapeDraw(x, y, D_801DFE30[0], d + 9, ot, 0, col);
+            shapeDraw(x, y, gShopWindowParts[0], d + 9, ot, 0, col);
         }
     }
 }
@@ -3969,10 +3969,10 @@ void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
     u8 *p;
     s32 c, glyph;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     p = (u8 *)&col;
-    p[1] = (p[1] * D_801DFDFC) / 128;
-    p[2] = (p[2] * D_801DFDFC) / 128;
+    p[1] = (p[1] * gShopBrightness) / 128;
+    p[2] = (p[2] * gShopBrightness) / 128;
     c = *s;
     if (c != 0) {
         do {
@@ -3986,7 +3986,7 @@ void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else {
                     glyph = *s - '0';
                 }
-                shapeDraw(x, y, D_801DFE30[0], glyph + 0x15, ot, 0, col);
+                shapeDraw(x, y, gShopWindowParts[0], glyph + 0x15, ot, 0, col);
             }
             s++;
             c = *s;
@@ -4007,14 +4007,14 @@ void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
     CVECTOR *p;
     s32 t;
 
-    *(u8 *)&c = (*(u8 *)&c * D_801DFDFC) / 128;
+    *(u8 *)&c = (*(u8 *)&c * gShopBrightness) / 128;
     p = (CVECTOR *)&c;
-    p->g = (p->g * D_801DFDFC) / 128;
-    p->b = (p->b * D_801DFDFC) / 128;
+    p->g = (p->g * gShopBrightness) / 128;
+    p->b = (p->b * gShopBrightness) / 128;
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
-            g = (FontLetter *)(D_800E6908->letters[*s - 0x29] + (s32)D_800E6908);
-            shopDrawLetter(x + n + 4, y, g, D_8007EE0C + 5, 0, c);
+            g = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
+            shopDrawLetter(x + n + 4, y, g, gOt + 5, 0, c);
             t = n + 2;
             n = t + (g->x + g->w);
         } else {
@@ -4030,7 +4030,7 @@ u8 *shopArchiveText(s32 a, s32 b) {
     u8 *t;
 
     if (a == 1) {
-        return D_8006EBC8.names[0].b + b * 16;
+        return gSave.names[0].b + b * 16;
     }
     t = base + ((s32 *)base)[a + 1];
     return t + ((u16 *)t)[b];
@@ -4045,18 +4045,18 @@ u8 *shopMessage(void *messages, s32 n) {
 void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
     u8 *c;
 
-    *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
+    *(u8 *)&col = (*(u8 *)&col * gShopBrightness) / 128;
     c = (u8 *)&col;
-    c[1] = (c[1] * D_801DFDFC) / 128;
-    c[2] = (c[2] * D_801DFDFC) / 128;
+    c[1] = (c[1] * gShopBrightness) / 128;
+    c[2] = (c[2] * gShopBrightness) / 128;
     shapeDraw(x, y, parts, n, ot, a5, col);
 }
 
 /* Draw the cursor; lit: it glows. */
 void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
-    POLY_F3 *p = (POLY_F3 *)D_1F800014;
+    POLY_F3 *p = (POLY_F3 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     setPolyF3(p);
     p->x0 = x;
     p->y0 = y;
@@ -4094,19 +4094,19 @@ void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
     s32 k = i;
     u8 r, g, b;
 
-    ((CVECTOR *)&c)->r = (((CVECTOR *)&c)->r * D_801DFDFC) / 128;
+    ((CVECTOR *)&c)->r = (((CVECTOR *)&c)->r * gShopBrightness) / 128;
     q = (CVECTOR *)&c;
-    q->g = (q->g * D_801DFDFC) / 128;
-    q->b = (q->b * D_801DFDFC) / 128;
+    q->g = (q->g * gShopBrightness) / 128;
+    q->b = (q->b * gShopBrightness) / 128;
     if (i >= 3) {
         k = i - 3;
         i = 1;
     }
     x += D_801E0538[i];
     y += D_801E0548[i];
-    p = (SPRT *)D_1F800014;
+    p = (SPRT *)gPacket;
     o = p + 1;
-    D_1F800014 = (u8 *)(p + 2);
+    gPacket = (u8 *)(p + 2);
     setSprt(p);
     setSprt(o);
     p->x0 = x;
@@ -4130,8 +4130,8 @@ void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
     o->clut = (k + 0x1C0) << 6;
     AddPrim(ot, p);
     AddPrim(ot, o);
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
     AddPrim(ot, m);
@@ -4149,7 +4149,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     u8 b1[8];
     u8 b2[8];
     u8 b3[8];
-    s32 sv = D_801DFDFC;
+    s32 sv = gShopBrightness;
     s32 i, y, base, cnt, col, sec, min, hr, lo, mid, hi;
 
     if (fl & 1) {
@@ -4167,40 +4167,40 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (D_800E21F4 == 0) {
-            D_801DFDFC = 0x40;
+            gShopBrightness = 0x40;
         }
         base = 0x89;
         cnt = 2;
-        shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], 0x88, pri, 0, 0x808080);
-        shopDrawNeedle(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
+        shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], 0x88, pri, 0, 0x808080);
+        shopDrawNeedle(0x1BE, 0x16F, (s16)y, gOt + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
             if (i == a) {
                 col = 0x4E77;
             }
-            shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
+            shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);
         }
-        D_801DFDFC = sv;
+        gShopBrightness = sv;
     }
     if (fl & 4) {
-        shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
+        shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
+        formatText(buf, D_801DFCAC, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
-        shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
+        shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
+        formatText(buf, D_801DFCAC, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;
         min = min % 60;
-        shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
+        shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
         formatText(buf, D_801DFCB0, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        formatText(buf, D_801DFCC0, D_8006EBC8.money);
-        lo = D_8006EBC8.money % 1000;
-        mid = (D_8006EBC8.money / 1000) % 1000;
-        hi = (D_8006EBC8.money / 1000 / 1000) % 1000;
+        formatText(buf, D_801DFCC0, gSave.money);
+        lo = gSave.money % 1000;
+        mid = (gSave.money / 1000) % 1000;
+        hi = (gSave.money / 1000 / 1000) % 1000;
         *(NumText *)buf = D_801DFCC4;
         if (mid == 0 && hi == 0) {
             formatText(b1, D_801DFCD0, lo);
@@ -4229,7 +4229,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
             }
         }
         shopDrawSmallDigitsWhite(0x7C, 0x190, buf, pri);
-        shopDrawPart(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
+        shopDrawPart(0xD4, 0x190, gShopWindowParts[0], 0x21, pri, 0, 0x808080);
     }
 }
 
@@ -4240,7 +4240,7 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     u8 b1[8];
     u8 b2[8];
     u8 b3[8];
-    s32 sv = D_801DFDFC;
+    s32 sv = gShopBrightness;
     s32 i, y, col, base, cnt, hr, min, sec, lo, mid, hi, n;
 
     if (fl & 1) {
@@ -4259,43 +4259,43 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (D_800E21F4 == 0) {
-            D_801DFDFC = 0x40;
+            gShopBrightness = 0x40;
         }
         base = 0x97;
         cnt = 3;
         if (b == 0) {
             base = 0x94;
         }
-        shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], 0x8B, pri, 0, 0x808080);
-        shopDrawNeedle(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
+        shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], 0x8B, pri, 0, 0x808080);
+        shopDrawNeedle(0x1BE, 0x16F, (s16)y, gOt + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
             if (i == a) {
                 col = 0x4E77;
             }
-            shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
+            shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);
         }
-        D_801DFDFC = sv;
+        gShopBrightness = sv;
     }
     if (fl & 4) {
-        shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
+        shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
+        formatText(buf, D_801DFCAC, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
-        shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
+        shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
+        formatText(buf, D_801DFCAC, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;
         min = min % 60;
-        shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
+        shopDrawPart(0x74, 0x17E, gShopWindowParts[0], 0x24, pri, 0, 0x808080);
         formatText(buf, D_801DFCB0, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        formatText(buf, D_801DFCC0, D_8006EBC8.money);
-        lo = D_8006EBC8.money % 1000;
-        mid = (D_8006EBC8.money / 1000) % 1000;
-        hi = (D_8006EBC8.money / 1000 / 1000) % 1000;
+        formatText(buf, D_801DFCC0, gSave.money);
+        lo = gSave.money % 1000;
+        mid = (gSave.money / 1000) % 1000;
+        hi = (gSave.money / 1000 / 1000) % 1000;
         *(NumText *)buf = D_801DFCC4;
         if (mid == 0 && hi == 0) {
             formatText(b1, D_801DFCD0, lo);
@@ -4324,7 +4324,7 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
             }
         }
         shopDrawSmallDigitsWhite(0x7C, 0x190, buf, pri);
-        shopDrawPart(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
+        shopDrawPart(0xD4, 0x190, gShopWindowParts[0], 0x21, pri, 0, 0x808080);
     }
 }
 
@@ -4336,13 +4336,13 @@ void shopDrawBackground(void *ot) {
     DR_TPAGE *t;
 
     col = 0x808080;
-    ((u8 *)&col)[0] = (((u8 *)&col)[0] * D_801DFDFC) / 128;
-    ((u8 *)&col)[1] = (((u8 *)&col)[1] * D_801DFDFC) / 128;
-    ((u8 *)&col)[2] = (((u8 *)&col)[2] * D_801DFDFC) / 128;
+    ((u8 *)&col)[0] = (((u8 *)&col)[0] * gShopBrightness) / 128;
+    ((u8 *)&col)[1] = (((u8 *)&col)[1] * gShopBrightness) / 128;
+    ((u8 *)&col)[2] = (((u8 *)&col)[2] * gShopBrightness) / 128;
     for (j = 0; j < 7; j++) {
         for (i = 0; i < 8; i++) {
-            p = (SPRT *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (SPRT *)gPacket;
+            gPacket = (u8 *)(p + 1);
             p->y0 = j << 6;
             p->x0 = i << 6;
             p->u0 = 0;
@@ -4355,8 +4355,8 @@ void shopDrawBackground(void *ot) {
             AddPrim(ot, p);
         }
     }
-    t = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(t + 1);
+    t = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(t + 1);
     setlen(t, 1);
     t->code[0] = 0xE100020E;
     AddPrim(ot, t);
@@ -4398,9 +4398,9 @@ void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
     modelSetFlags(D_801DFE88, 2);
     modelSetBlend(D_801DFE88, 3);
     modelSetDepth(D_801DFE88, 0xFE00);
-    col.r = (col.r * D_801DFDFC) / 128;
-    col.g = (col.g * D_801DFDFC) / 128;
-    col.b = (col.b * D_801DFDFC) / 128;
+    col.r = (col.r * gShopBrightness) / 128;
+    col.g = (col.g * gShopBrightness) / 128;
+    col.b = (col.b * gShopBrightness) / 128;
     modelSetColor(D_801DFE88, &col);
     modelDraw(D_801DFE88, ot);
 }
@@ -4433,11 +4433,11 @@ void shopDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     }
     modelSetBlend(model, anim - 1);
     modelSetDepth(model, 0xFE00);
-    col.r = (col.r * D_801DFDFC) / 128;
-    col.g = (col.g * D_801DFDFC) / 128;
-    col.b = (col.b * D_801DFDFC) / 128;
+    col.r = (col.r * gShopBrightness) / 128;
+    col.g = (col.g * gShopBrightness) / 128;
+    col.b = (col.b * gShopBrightness) / 128;
     modelSetColor(model, &col);
-    modelDraw(model, D_8007EE0C + 5);
+    modelDraw(model, gOt + 5);
 }
 
 const s32 D_801DFpadF0F8 = 0;

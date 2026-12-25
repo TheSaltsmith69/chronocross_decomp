@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_hArea;
-extern volatile Spu_hArea *D_8006AE10_hArea asm("D_8006AE10");
+extern volatile Spu_hArea *_spu_RXX_hArea asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_hArea asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_hArea asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_hArea asm("D_8006AE1C");

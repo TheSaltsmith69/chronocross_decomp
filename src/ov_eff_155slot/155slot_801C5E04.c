@@ -84,18 +84,18 @@ void reelStep(Sl *s, s32 z) {
     a = D_801C64EC[c];
     a.h = 1;
     a.y += s->x2 % 64;
-    p = (DR_MOVE *)D_1F800014;
-    D_1F800014 = (u8 *)p + 0x18;
+    p = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)p + 0x18;
     SetDrawMove(p, &a, s->r.x, s->r.y + 0xBF);
-    AddPrim((u8 *)D_8007EE0C - (z * 4 - 0x4000) - 0x400, p);
+    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, p);
     b = s->r;
-    nw = (DR_MOVE *)D_1F800014;
-    D_1F800014 = (u8 *)nw + 0x18;
+    nw = (DR_MOVE *)gPacket;
+    gPacket = (u8 *)nw + 0x18;
     b.h--;
     y = b.y + 1;
     b.y = y;
     SetDrawMove(nw, &b, b.x, y - 1);
-    AddPrim((u8 *)D_8007EE0C - (z * 4 - 0x4000) - 0x400, nw);
+    AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, nw);
     s->x2++;
 }
 
@@ -105,7 +105,7 @@ void reelSpinTask(Sl *a0) {
     u32 v = a0->x8;
     u16 o = v >> 16;
     a0->x0++;
-    v += a0->x4 * D_1F800010;
+    v += a0->x4 * gFrames;
     a0->x8 = v;
     for (k = 0; o != (u32)a0->x8 >> 16; o++, k++) {
         reelStep(a0, k);
@@ -118,12 +118,12 @@ void reelStopTask(Sl *t) {
     u32 n;
 
     t->x0++;
-    t->x4 -= D_1F800010 * 0x600;
+    t->x4 -= gFrames * 0x600;
     if ((u32)t->x4 <= 0xFFFF) {
         t->x4 = 0x10000;
     }
     i = (u32)t->x8 >> 16;
-    t->x8 += t->x4 * D_1F800010;
+    t->x8 += t->x4 * gFrames;
     n = 0;
     while (i != ((u32)t->x8 >> 16)) {
         reelStep(t, n);
@@ -131,7 +131,7 @@ void reelStopTask(Sl *t) {
         n++;
     }
     n = (s16)(t->x2 % 64);
-    if ((n > 0x40 - D_1F800010 || n < D_1F800010) && t->x4 == 0x10000) {
+    if ((n > 0x40 - gFrames || n < gFrames) && t->x4 == 0x10000) {
         taskFree(t);
     }
 }

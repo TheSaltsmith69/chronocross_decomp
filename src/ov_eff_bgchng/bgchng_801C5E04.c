@@ -30,20 +30,20 @@ s32 programMain(s32 msg, EffectMsg *a) {
         imagesLoadFile(a->h[4] * 3 + 2, D_801C6154, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ:
-        fileClose(D_800DDEE8);
-        memFree(D_800DDEE8);
-        p = (s32 *)D_800DDEE8;
+        fileClose(gGroundFile);
+        memFree(gGroundFile);
+        p = (s32 *)gGroundFile;
         D_801C61B8 = p - 2;
         D_801C61B8 = (s32 *)p[-2];
         fileSetDirectory(0xB);
-        memAllocAt(fileSize(a->h[4] * 3 + 3), D_800DDEE8);
-        fileLoad(a->h[4] * 3 + 3, D_800DDEE8, 0);
+        memAllocAt(fileSize(a->h[4] * 3 + 3), gGroundFile);
+        fileLoad(a->h[4] * 3 + 3, gGroundFile, 0);
         break;
     case EFC_BG_PRD_OPEN:
-        fileOpen(D_800DDEE8);
-        fileUseAll(D_800DDEE8);
-        fileDropAfterDraw(D_800DDEE8);
-        fileMakeAll(D_800DDEE8);
+        fileOpen(gGroundFile);
+        fileUseAll(gGroundFile);
+        fileDropAfterDraw(gGroundFile);
+        fileMakeAll(gGroundFile);
         q = (Resource *)((((D_801C61B8[1] & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n = memSize(q);
         if (n > 0x10) {
@@ -53,7 +53,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
             c->name = 0x6C6C6966; /* "fill" */
             c->flags = (c->flags & ~0x3F) | 7 | 0x80;
             resourceAdd(c, 0);
-            c->flags = (c->flags & ~0x3F00) | ((D_800DDEE8->flags & 0x3F) << 8);
+            c->flags = (c->flags & ~0x3F00) | ((gGroundFile->flags & 0x3F) << 8);
         }
         if (D_801C6154 != 0) {
             memFree(D_801C6154);

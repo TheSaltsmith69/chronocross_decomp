@@ -43,7 +43,7 @@ void func_803395E8(void);             /* show the error */
 void func_8033C9A8(MemBlock *);       /* a new block */
 void func_8033CB60(MemBlock *);       /* one that is gone */
 void func_8033CAA0(void);             /* the list has changed */
-#define WATCHED (D_8006B3F4 != 0 && D_8006B3EC != 0)
+#define WATCHED (gDevMachine != 0 && D_8006B3EC != 0)
 
 void redScreenShow(void);             /* red screen */
 void *memTake(s32 size, s32 top);
@@ -68,10 +68,10 @@ void packetBuffersMake(s32 size, s32 top) {
     D_8007EE20[1] = p + size;
     D_8007EE40[0] = D_805F5F78;
     D_8007EE40[1] = D_806097F8;
-    D_1F800014 = p;
+    gPacket = p;
     D_8007EE38 = p;
     D_8006B3FC = 0;
-    D_1F80000C = p + D_8007EE1C;
+    gPacketEnd = p + D_8007EE1C;
 }
 
 /* Start a frame with buffer i. */
@@ -79,13 +79,13 @@ void packetBufferUse(s32 i) {
     u8 *p;
 
     D_8007EE30[1] = D_8007EE38;
-    D_8007EE30[0] = D_1F800014;
+    D_8007EE30[0] = gPacket;
     p = D_8007EE20[i];
     D_8007EE28[0] = i;
     D_8007EE18 = D_8007EE40[i];
-    D_1F800014 = p;
+    gPacket = p;
     D_8007EE38 = p;
-    D_1F80000C = p + D_8007EE1C - D_8006B3FC - 0x400;
+    gPacketEnd = p + D_8007EE1C - D_8006B3FC - 0x400;
 }
 
 /* Give them back. */
@@ -93,16 +93,16 @@ void packetBuffersFree(void) {
     memFree(D_8007EE20[0]);
     D_8007EE20[0] = 0;
     D_8007EE20[1] = 0;
-    D_1F80000C = 0;
-    D_1F800014 = 0;
+    gPacketEnd = 0;
+    gPacket = 0;
 }
 
 /* Add a copy of the packet. */
 void packetAddCopy(void *ot, DR_TPAGE *packet) {
-    DR_TPAGE *p = (DR_TPAGE *)D_1F800014;
+    DR_TPAGE *p = (DR_TPAGE *)gPacket;
 
     *p = *packet;
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     AddPrim(ot, p);
 }
 
@@ -237,7 +237,7 @@ Resource *memAllocAt(s32 size, void *address) {
     b = D_8007EE48;
     while (1) {
         if (b->prev == 0) {
-            if (D_8006B3F4 == 0) {
+            if (gDevMachine == 0) {
                 RECT r;    /* players see a cyan screen */
 
                 r.x = 0;
@@ -530,7 +530,7 @@ void memSetStart(void *start) {
     MemBlock *next;
     u32 link;
 
-    if (D_8006B3F4 != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
+    if (gDevMachine != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
         errorPrint((char *)D_800635F4);
         VSync(60);
         func_803395E8();
@@ -546,7 +546,7 @@ void memSetStart(void *start) {
     b->prev = 0;
     b->next = next;
     b->kind = 0;
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         func_8033CAA0();
     }
 }
@@ -566,11 +566,11 @@ void memFree2(void *p) {
     memFree(p);
 }
 
-extern u8 *D_8006AE10;                /* registers of the sound processor */
+extern u8 *_spu_RXX;                /* registers of the sound processor */
 
 /* Is its reverb on? */
 s32 spuReverbIsOn(void) {
     s32 mask = 0x80;
 
-    return (*(u16 *)(D_8006AE10 + 0x1AA) & mask) != 0;
+    return (*(u16 *)(_spu_RXX + 0x1AA) & mask) != 0;
 }

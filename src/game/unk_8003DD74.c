@@ -49,9 +49,9 @@ void blurMaskPicture(void) {
     w = r.w;
     h = r.h;
     tileH = h;
-    if (D_1F800014 + sizeof(POLY_FT4) * w / tileW * h / tileH < D_1F80000C) {
-        stp = (DR_STP *)D_1F800014;
-        D_1F800014 = (u8 *)(stp + 1);
+    if (gPacket + sizeof(POLY_FT4) * w / tileW * h / tileH < gPacketEnd) {
+        stp = (DR_STP *)gPacket;
+        gPacket = (u8 *)(stp + 1);
         setlen(stp, 2);
         stp->code[0] = 0xE6000000;
         stp->code[1] = 0;
@@ -60,9 +60,9 @@ void blurMaskPicture(void) {
             for (j = 0; j < h / tileH; j++) {
                 s32 x = i * tileW;
                 s32 y = j * tileH;
-                POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+                POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-                D_1F800014 = (u8 *)(p + 1);
+                gPacket = (u8 *)(p + 1);
                 SetPolyFT4(p);
                 SetShadeTex(p, 1);
                 p->code |= 2;
@@ -86,8 +86,8 @@ void blurMaskPicture(void) {
                 AddPrim(D_8007EDFC, p);
             }
         }
-        stp = (DR_STP *)D_1F800014;
-        D_1F800014 = (u8 *)(stp + 1);
+        stp = (DR_STP *)gPacket;
+        gPacket = (u8 *)(stp + 1);
         setlen(stp, 2);
         stp->code[0] = 0xE6000001;
         stp->code[1] = 0;
@@ -122,11 +122,11 @@ void blurDraw(void) {
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     tileH = h;
-    if (D_1F800014 + w * sizeof(POLY_FT4) / tileW * h / tileH < D_1F80000C) {
+    if (gPacket + w * sizeof(POLY_FT4) / tileW * h / tileH < gPacketEnd) {
         for (i = 0; i < w / tileW; i++) {
             for (j = 0; j < h / tileH; j++) {
-                p = (POLY_FT4 *)D_1F800014;
-                D_1F800014 += sizeof(POLY_FT4);
+                p = (POLY_FT4 *)gPacket;
+                gPacket += sizeof(POLY_FT4);
                 SetPolyFT4(p);
                 SetShadeTex(p, 0);
                 p->code |= 2;
@@ -169,14 +169,14 @@ void blurDraw(void) {
     s32 k = 1, all = n, d, rest; \
     MUSIC \
 top: \
-    d = D_1F800010 - all; \
+    d = gFrames - all; \
     if (d > 0) { \
         k++; \
         all = n * k; \
         goto top; \
     } \
     rest = -d; \
-    D_1F800010 = k; \
+    gFrames = k; \
     if (rest != 0) { \
         if (rest == 1) { \
             rest = 0; \
@@ -211,10 +211,10 @@ void frameUpdate(void) {
         controllersRead();
     }
     /* L1 L2 R1 R2 select start */
-    if ((D_8007E9E8[0].raw & 0x90F) == 0x90F && D_8006B43F != 0 && D_8006B43E != 0) {
+    if ((gControllers[0].raw & 0x90F) == 0x90F && D_8006B43F != 0 && D_8006B43E != 0) {
         L8003F63C();
     }
-    if (D_8006B43E != 0 && D_8006B3F4 == 0 && (D_8007E9E8[0].pressed & PAD_START)) {
+    if (D_8006B43E != 0 && gDevMachine == 0 && (gControllers[0].pressed & PAD_START)) {
         pauseRun();
     }
     if (D_8006B474 != 0) {
@@ -227,37 +227,37 @@ void frameUpdate(void) {
     }
     actionCheckEnd();
     if (D_8006B484 != 0) {
-        D_1F800010 = 0;
-    } else if (D_1F800010 >= 0) {
-        D_1F800010 = VSync(-1) - D_8007EE10;
-        if (D_1F800010 < 0) {
-            D_1F800010 = 0;
+        gFrames = 0;
+    } else if (gFrames >= 0) {
+        gFrames = VSync(-1) - D_8007EE10;
+        if (gFrames < 0) {
+            gFrames = 0;
         }
-        if (D_1F800010 > 10) {
-            D_1F800010 = 10;
+        if (gFrames > 10) {
+            gFrames = 10;
         }
         if (D_8006B47B >= 2) {
             slowMotion(D_8006B47B);
         } else if (D_8006B47C != 0) {
-            d = D_1F800010 - D_8006B47C;
+            d = gFrames - D_8006B47C;
             if (d <= 0) {
-                D_1F800010 = 1;
+                gFrames = 1;
                 D_8006B47D = -d + 1;
             } else {
-                D_1F800010 = d + 1;
+                gFrames = d + 1;
                 D_8006B47D = 0;
             }
         }
     } else {
-        D_1F800010 = 1;
+        gFrames = 1;
     }
     if (D_8006B457 != 0 && D_8006B479 == 1) {
         /* Time Shifter: R2 fast, L2 slow */
         if (D_8006B440 != 0) {
-            if (D_8007E9E8[0].held & 2) {
-                D_1F800010 *= 2;
+            if (gControllers[0].held & 2) {
+                gFrames *= 2;
                 soundSetSpeed(1);
-            } else if (D_8007E9E8[0].held & 1) {
+            } else if (gControllers[0].held & 1) {
                 slowGame(2);
             } else {
                 soundSetSpeed(0);
@@ -272,7 +272,7 @@ void frameUpdate(void) {
     if (D_8006B456 != 0 && filesLoading() != 0) {
         dbgPrintf("cd read");
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         if (D_8006B3EF != 0) {
             s16 lines = D_8007EDFA < D_8007EDF8 ? D_8007EDF8 : D_8007EDFA;
 
@@ -284,7 +284,7 @@ void frameUpdate(void) {
     if (D_8006B3F7 == 0) {
         pollhost();
         if (D_80350714 != 0 && D_80350710 != 0) {
-            D_1F800010 = D_80350710;
+            gFrames = D_80350710;
         }
     }
     if (D_8006B485 == 0) {
@@ -309,20 +309,20 @@ void frameUpdate(void) {
         popStack();
     }
     if (D_8006B3EF != 0 && D_8006B479 != 2) {
-        dbgPrintf("\n\n\nstart =%B\n", D_8007E9E8[0].held & 0x800);
-        dbgPrintf("select=%B\n", D_8007E9E8[0].held & 0x100);
-        dbgPrintf("RR=%B\n", D_8007E9E8[0].held & 0x20);
-        dbgPrintf("RL=%B\n", D_8007E9E8[0].held & 0x80);
-        dbgPrintf("RU=%B\n", D_8007E9E8[0].held & 0x10);
-        dbgPrintf("RD=%B\n", D_8007E9E8[0].held & 0x40);
-        dbgPrintf("R1=%B\n", D_8007E9E8[0].held & 0x8);
-        dbgPrintf("L1=%B\n", D_8007E9E8[0].held & 0x4);
-        dbgPrintf("R2=%B\n", D_8007E9E8[0].held & 0x2);
-        dbgPrintf("L2=%B\n", D_8007E9E8[0].held & 0x1);
-        dbgPrintf("LR=%B\n", D_8007E9E8[0].held & 0x2000);
-        dbgPrintf("LL=%B\n", D_8007E9E8[0].held & 0x8000);
-        dbgPrintf("LU=%B\n", D_8007E9E8[0].held & 0x1000);
-        dbgPrintf("LD=%B\n", D_8007E9E8[0].held & 0x4000);
+        dbgPrintf("\n\n\nstart =%B\n", gControllers[0].held & 0x800);
+        dbgPrintf("select=%B\n", gControllers[0].held & 0x100);
+        dbgPrintf("RR=%B\n", gControllers[0].held & 0x20);
+        dbgPrintf("RL=%B\n", gControllers[0].held & 0x80);
+        dbgPrintf("RU=%B\n", gControllers[0].held & 0x10);
+        dbgPrintf("RD=%B\n", gControllers[0].held & 0x40);
+        dbgPrintf("R1=%B\n", gControllers[0].held & 0x8);
+        dbgPrintf("L1=%B\n", gControllers[0].held & 0x4);
+        dbgPrintf("R2=%B\n", gControllers[0].held & 0x2);
+        dbgPrintf("L2=%B\n", gControllers[0].held & 0x1);
+        dbgPrintf("LR=%B\n", gControllers[0].held & 0x2000);
+        dbgPrintf("LL=%B\n", gControllers[0].held & 0x8000);
+        dbgPrintf("LU=%B\n", gControllers[0].held & 0x1000);
+        dbgPrintf("LD=%B\n", gControllers[0].held & 0x4000);
         for (i = 0; i != 8; i++) {
             count[i] = 0;
         }
@@ -388,7 +388,7 @@ void fightersMove(void) {
     a = D_8006B480;
     if (a != 0) {
         scriptRun(a);
-        actorSetMotionSpeed(D_8006B480, D_1F800010 * D_8006B480->h2A);
+        actorSetMotionSpeed(D_8006B480, gFrames * D_8006B480->h2A);
         if (!(a->flags & 1)) {
             actorUpdateMotion(D_8006B480);
             actorBoneMatrices(D_8006B480);
@@ -439,7 +439,7 @@ void fightersDraw(void) {
         m.t[1] = a->pos.vy >> 12;
         m.t[2] = a->pos.vz >> 12;
         CompMatrix(&m, &D_8006B3C0, &m);
-        CompMatrix(D_800A1274, &m, &m);
+        CompMatrix(gActorCamera, &m, &m);
         do { do { /* FAKE: the loops decide registers */
             SetRotMatrix(&m);
             SetTransMatrix(&m);
@@ -482,14 +482,14 @@ void fightersDraw(void) {
     next:;
     }
     for (i = 0; i != count; i++) {
-        actorDrawWeapons(list[i], D_8007EE0C);
+        actorDrawWeapons(list[i], gOt);
     }
     for (i = 0; i != count; i++) {
         a = list[i];
-        actorDraw(a, D_8007EE0C);
+        actorDraw(a, gOt);
     }
     if (D_8006B480 != 0) {
-        actorDraw(D_8006B480, D_8007EE0C);
+        actorDraw(D_8006B480, gOt);
     }
 }
 
@@ -504,7 +504,7 @@ void shakeStep(void) {
     DISPENV env;
     s32 t;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         if (D_80086FA8 != 0) {
             D_80086FA8--;
             D_80086FBC.vy += D_80086FB8.vy;
@@ -553,13 +553,13 @@ void vblankCallback(void) {
         for (t = D_8006B48C; t != 0; t = t->next) {
             t->func(t);
         }
-        if (D_8006B3F4 != 0 && D_8007EAA8[1].status == 0 && (D_8007EAA8[1].kind >> 4) == 1) {
+        if (gDevMachine != 0 && D_8007EAA8[1].status == 0 && (D_8007EAA8[1].kind >> 4) == 1) {
             toolsMouse(&D_8007EAA8[1]);
         }
     }
     if (D_8006B458 != 0) {
         if (PadGetState(0) < 2) {
-            D_8007E9E8[0].motors = 0;
+            gControllers[0].motors = 0;
             D_8007EE08 = 0;
         } else {
             D_8007EE08 |= ~((D_8007EAA8[0].buttons >> 8) | ((D_8007EAA8[0].buttons & 0xFF) << 8));
@@ -571,7 +571,7 @@ void vblankCallback(void) {
     ClearImage(&r, 0xFF, 0, 0); \
     DrawSync(0); \
     while (1) { \
-        if (D_8007E9E8[0].pressed & PAD_START) { \
+        if (gControllers[0].pressed & PAD_START) { \
             break; \
         } \
         if (D_8006B3F7 == 0) { \
@@ -621,7 +621,7 @@ void StopCARD(void);
 void programRestart(void);             /* start the main program again */
 
 static inline void setUp(void) {
-    D_8007E9E8[0].motors = 0;
+    gControllers[0].motors = 0;
     D_8006B480 = 0;
     D_8006B455 = 0;
     D_8006B47E = 0;
@@ -631,7 +631,7 @@ static inline void setUp(void) {
     vblankCallsClear();
     particlesClear();
     resourcesInit();
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         func_80336CD8();
         func_803356C8();
     }
@@ -644,7 +644,7 @@ static inline void setUp(void) {
 
 /* Soft reset: stop everything and set the game up again. */
 void L8003F63C(void) {
-    controllerClear(&D_8007E9E8[0]);
+    controllerClear(&gControllers[0]);
     VSyncCallback(0);
     DrawSyncCallback(0);
     ExitCriticalSection();

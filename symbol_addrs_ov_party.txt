@@ -47,3 +47,11 @@ partyMenuListRun = 0x801EF3A4; // type:func
 partyMenuDrawWindow = 0x801F0330; // type:func
 partyMenuWindowMake = 0x801F0604; // type:func
 partyMenuRun = 0x801F0CD8; // type:func
+
+// variables
+gBufferIndex = 0x800E3A44;
+gWindowPieces = 0x800E1DC4;
+gCharSlots = 0x800E5598;
+gPressed = 0x800E5758;
+gLoadingSlot = 0x800E647C;
+gPartyWindows = 0x801F353C;

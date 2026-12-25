@@ -94,9 +94,9 @@ void stepOutTask(Ev *e) {
     v.vz = e->h8;
     RotMatrix(&o->rot, &m);
     ApplyMatrixSV(&m, &v, &v);
-    o->pos.vx += (v.vx << 8) * D_1F800010;
-    o->pos.vz += (v.vz << 8) * D_1F800010;
-    e->h0 += D_1F800010;
+    o->pos.vx += (v.vx << 8) * gFrames;
+    o->pos.vz += (v.vz << 8) * gFrames;
+    e->h0 += gFrames;
     if ((s16)e->h0 > (s16)e->h2) {
         scriptStart(o, 3, 0);
         o->flags &= 0xFFFE;
@@ -117,7 +117,7 @@ void stepOutTask(Ev *e) {
             u16 g = o->tpage;
             actorSetTexture(o, 1, 1, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        actorDraw(o, D_8007EE0C);
+        actorDraw(o, gOt);
         k = 0x3D40;
         if (!((e->w4->w14 >> 10) & 1)) {
             k = 0x3CC0;
@@ -129,7 +129,7 @@ void stepOutTask(Ev *e) {
             u16 g = o->tpage;
             actorSetTexture(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        actorDraw(o, D_8007EE0C);
+        actorDraw(o, gOt);
         {
             u16 g = o->tpage;
             actorSetTexture(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);

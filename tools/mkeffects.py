@@ -58,7 +58,7 @@ options:
   # Main-EXE symbols, so calls into main get the same names.
   symbol_addrs_path:
     - symbol_addrs.txt
-    - symbol_addrs_effects.txt
+    - symbol_addrs_effects.txt{own}
 
   undefined_funcs_auto_path: linker_scripts/ov_eff_{base}_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_eff_{base}_undefined_syms_auto.txt
@@ -137,6 +137,7 @@ def gen():
         also = [a for a in p["also"].split(",") if a]
         alias = f"\n# The same bytes are also files {', '.join('#' + a for a in also)}." if also else ""
         (ROOT / "effects" / f"ov_eff_{base}.yaml").write_text(TEMPLATE.format(
+            own=f"\n    - effects/symbols/{base}.txt" if (ROOT / "effects" / "symbols" / f"{base}.txt").exists() else "",
             BASE=base.upper(), base=base, where=where, hdr=struct.unpack_from("<I", b)[0],
             alias=alias, sha1=hashlib.sha1(b).hexdigest(), file=rel(p), order=order,
             subs="\n".join(subs), size=len(b)))

@@ -124,7 +124,7 @@ void programStart(void) {
 /* A particle that rises as fast as D_801C6688 says. */
 void particleRise(Particle *a0) {
     D_801C6684 = lookupTarget(0);
-    a0->y -= (D_801C6688 * D_1F800010) << 16;
+    a0->y -= (D_801C6688 * gFrames) << 16;
     particleTask(a0);
 }
 
@@ -186,29 +186,29 @@ void programFrame(void) {
     k = D_801C6684->actor;
     switch (D_801C6678) {
     case EFC_HOP:
-        D_801C667C += D_1F800010;
-        k->pos.vy -= D_801C6688 * D_1F800010 << 12;
+        D_801C667C += gFrames;
+        k->pos.vy -= D_801C6688 * gFrames << 12;
         if (k->pos.vy > 0) {
             k->pos.vy = 0;
             D_801C6688 = 0;
         } else {
-            D_801C6688 -= D_1F800010 * 5;
+            D_801C6688 -= gFrames * 5;
         }
         break;
     case EFC_SLOWRY:
-        k->pos.vy -= D_801C6688 * D_1F800010 << 12;
+        k->pos.vy -= D_801C6688 * gFrames << 12;
         break;
     case EFC_DROP:
-        k->pos.vy -= D_801C6688 * D_1F800010 << 12;
+        k->pos.vy -= D_801C6688 * gFrames << 12;
         if (k->pos.vy > 0) {
             k->pos.vy = 0;
             D_801C6688 = 0;
         } else {
-            D_801C6688 -= D_1F800010 * 10;
+            D_801C6688 -= gFrames * 10;
         }
         break;
     }
-    if (D_8006B3F4 != 0) {
+    if (gDevMachine != 0) {
         dbgPrintf(D_801C65E0, D_801C6688);
         dbgPrintf(D_801C65E0, k->pos.vy >> 12);
         dbgPrintf(D_801C65E4, k->pos.vx >> 12, k->pos.vy >> 12, k->pos.vz >> 12);

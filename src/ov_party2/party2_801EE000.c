@@ -9,7 +9,7 @@ typedef struct {
 } Background;
 typedef struct { s32 w[0x2200]; } ModelData;
 
-extern u8 D_800719AF;             /* D_8006EBC8.b2DE4[3] */
+extern u8 D_800719AF;             /* gSave.b2DE4[3] */
 extern s32 D_801F2078;            /* character under the cursor, 0xFF: none */
 extern s32 D_801F207C;            /* scroll position in pixels */
 extern s16 D_801F2080[];          /* layout of the sprites, 11 values each */
@@ -27,7 +27,7 @@ extern POLY_FT4 D_801F32A8[2];
 extern POLY_FT4 D_801F32F8[2];
 extern TILE D_801F3348[2];        /* fade */
 extern DR_MODE D_801F3368[2];
-extern Window D_801F3388[];
+extern Window gPartyWindows[];
 extern u8 D_801F4C28[][0x60];     /* images of the letters */
 extern Background D_801F4EC8[2] asm("D_801F4ED4-12");
 extern s32 D_801F4F50;            /* 1: choosing, -1: leave */
@@ -37,7 +37,7 @@ extern DR_AREA D_801F4F88[2];
 extern DR_AREA D_801F4FA8[2];
 extern RECT D_801F4FC8[2];
 extern RECT D_801F4FD8[2];
-extern s32 D_801F4FE8;            /* party slot */
+extern s32 gPartySlot;            /* party slot */
 extern s32 D_801F4FEC;            /* cursor column */
 extern s32 D_801F4FF0;            /* cursor row on the screen */
 extern s32 D_801F4FF4;            /* first row on the screen */
@@ -61,7 +61,7 @@ void standInWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h);
 s32 standInHasToStay(s32 arg0) {
     s32 mask;
 
-    if (!(D_8006EBC8.w3794[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.w3794[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
         return 0;
     }
     return -1;
@@ -71,7 +71,7 @@ s32 standInHasToStay(s32 arg0) {
 s32 standInIsGone(s32 arg0) {
     s32 mask;
 
-    if (!(D_8006EBC8.gone[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.gone[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
         return 0;
     }
     return -1;
@@ -102,7 +102,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     }
     if (type < 2) {
         for (i = 0; i < 3; i++) {
-            p = &D_801F23A8[type][D_800E3A44][i];
+            p = &D_801F23A8[type][gBufferIndex][i];
             SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
@@ -129,7 +129,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
         }
     } else {
         for (i = 0; i < 2; i++) {
-            p = &D_801F23A8[type][D_800E3A44][i];
+            p = &D_801F23A8[type][gBufferIndex][i];
             SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
@@ -166,7 +166,7 @@ void standInNameMake(s32 a) {
 
     i = 0;
     if (a < 0x2C) {
-        if (D_8006EBC8.chars[a].portrait == 0x31) {
+        if (gSave.chars[a].portrait == 0x31) {
             s = fieldTextGet(1, 0x31);
         } else {
             s = fieldTextGet(1, a);
@@ -292,28 +292,28 @@ void standInDrawCursor(s32 a0, u32 *ot, s32 x, s32 y) {
     s32 x0 = x - 3;
     s32 y0 = y - 2;
 
-    SetLineF3(D_801F31E8[a0][0] + D_800E3A44);
-    SetLineF3(D_801F31E8[a0][1] + D_800E3A44);
-    (D_801F31E8[a0][0] + D_800E3A44)->r0 = 0x40;
-    (D_801F31E8[a0][0] + D_800E3A44)->g0 = 0x40;
-    (D_801F31E8[a0][0] + D_800E3A44)->b0 = 0x40;
-    (D_801F31E8[a0][1] + D_800E3A44)->r0 = 0xFF;
-    (D_801F31E8[a0][1] + D_800E3A44)->g0 = 0xFF;
-    (D_801F31E8[a0][1] + D_800E3A44)->b0 = 0xFF;
-    D_801F31E8[a0][0][D_800E3A44].x0 = x + 0x41;
-    (D_801F31E8[a0][0] + D_800E3A44)->y0 = y0;
-    (D_801F31E8[a0][0] + D_800E3A44)->x1 = x + 0x41;
-    (D_801F31E8[a0][0] + D_800E3A44)->y1 = y + 0x20;
-    (D_801F31E8[a0][0] + D_800E3A44)->x2 = x0;
-    (D_801F31E8[a0][0] + D_800E3A44)->y2 = y + 0x20;
-    D_801F31E8[a0][1][D_800E3A44].x0 = x + 0x41;
-    D_801F31E8[a0][1][D_800E3A44].y0 = y0;
-    D_801F31E8[a0][1][D_800E3A44].x1 = x0;
-    D_801F31E8[a0][1][D_800E3A44].y1 = y0;
-    D_801F31E8[a0][1][D_800E3A44].x2 = x0;
-    D_801F31E8[a0][1][D_800E3A44].y2 = y + 0x20;
-    addPrim(ot, D_801F31E8[a0][0] + D_800E3A44);
-    addPrim(ot, D_801F31E8[a0][1] + D_800E3A44);
+    SetLineF3(D_801F31E8[a0][0] + gBufferIndex);
+    SetLineF3(D_801F31E8[a0][1] + gBufferIndex);
+    (D_801F31E8[a0][0] + gBufferIndex)->r0 = 0x40;
+    (D_801F31E8[a0][0] + gBufferIndex)->g0 = 0x40;
+    (D_801F31E8[a0][0] + gBufferIndex)->b0 = 0x40;
+    (D_801F31E8[a0][1] + gBufferIndex)->r0 = 0xFF;
+    (D_801F31E8[a0][1] + gBufferIndex)->g0 = 0xFF;
+    (D_801F31E8[a0][1] + gBufferIndex)->b0 = 0xFF;
+    D_801F31E8[a0][0][gBufferIndex].x0 = x + 0x41;
+    (D_801F31E8[a0][0] + gBufferIndex)->y0 = y0;
+    (D_801F31E8[a0][0] + gBufferIndex)->x1 = x + 0x41;
+    (D_801F31E8[a0][0] + gBufferIndex)->y1 = y + 0x20;
+    (D_801F31E8[a0][0] + gBufferIndex)->x2 = x0;
+    (D_801F31E8[a0][0] + gBufferIndex)->y2 = y + 0x20;
+    D_801F31E8[a0][1][gBufferIndex].x0 = x + 0x41;
+    D_801F31E8[a0][1][gBufferIndex].y0 = y0;
+    D_801F31E8[a0][1][gBufferIndex].x1 = x0;
+    D_801F31E8[a0][1][gBufferIndex].y1 = y0;
+    D_801F31E8[a0][1][gBufferIndex].x2 = x0;
+    D_801F31E8[a0][1][gBufferIndex].y2 = y + 0x20;
+    addPrim(ot, D_801F31E8[a0][0] + gBufferIndex);
+    addPrim(ot, D_801F31E8[a0][1] + gBufferIndex);
 }
 
 /* Load the portraits of every recruited character plus the three screen images, and set up their quads. */
@@ -331,9 +331,9 @@ void standInPicturesLoad(void) {
     for (i = 0; i < 0x2C; i++) {
         s32 m;
 
-        if ((D_8006EBC8.recruited[i >> 5] & (m = 1 << (i & 0x1F))) && !(D_8006EBC8.gone[i >> 5] & m)) {
+        if ((gSave.recruited[i >> 5] & (m = 1 << (i & 0x1F))) && !(gSave.gone[i >> 5] & m)) {
             D_801F4F58[n] = i;
-            ids[n] = D_8006EBC8.chars[i].portrait;
+            ids[n] = gSave.chars[i].portrait;
             if (ids[n] == 0xFF) {
                 ids[n] = 0;
             }
@@ -424,7 +424,7 @@ s32 standInIsChosen(s32 arg0) {
     s32 i;
 
     for (i = 3; i < 4; i++) {
-        if (D_8006EBC8.b2DE4[i] == arg0) {
+        if (gSave.b2DE4[i] == arg0) {
             return -1;
         }
     }
@@ -453,7 +453,7 @@ void standInListRun(u32 *ot) {
     }
     if (D_801F4F50 != 0) {
         if (D_801F4FF8 == 0) {
-            if (D_800E5758 & 0x2000) {
+            if (gPressed & 0x2000) {
                 menuSoundPlay(1);
                 if (D_801F4FEC == 3) {
                     D_801F4FEC = 0;
@@ -461,7 +461,7 @@ void standInListRun(u32 *ot) {
                     D_801F4FEC++;
                 }
             }
-            if (D_800E5758 & 0x8000) {
+            if (gPressed & 0x8000) {
                 menuSoundPlay(1);
                 if (D_801F4FEC == 0) {
                     D_801F4FEC = 3;
@@ -469,7 +469,7 @@ void standInListRun(u32 *ot) {
                     D_801F4FEC--;
                 }
             }
-            if (D_800E5758 & 0x1000) {
+            if (gPressed & 0x1000) {
                 menuSoundPlay(1);
                 if (D_801F4FF0 != 0) {
                     D_801F4FF0--;
@@ -479,7 +479,7 @@ void standInListRun(u32 *ot) {
                     D_801F4FFC = 0x11;
                 }
             }
-            if (D_800E5758 & 0x4000) {
+            if (gPressed & 0x4000) {
                 menuSoundPlay(1);
                 if (D_801F4FF0 != 4) {
                     D_801F4FF0++;
@@ -490,7 +490,7 @@ void standInListRun(u32 *ot) {
                 }
             }
             D_801F2078 = D_801F4F58[D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4];
-            if (D_800E5758 & 0x20) {
+            if (gPressed & 0x20) {
                 if (D_801F2078 != 0xFF) {
                     if (standInIsChosen(D_801F2078) == 0) {
                         menuSoundPlay(8);
@@ -502,7 +502,7 @@ void standInListRun(u32 *ot) {
                     menuSoundPlay(0x18);
                 }
             }
-            if (D_800E5758 & 0x40) {
+            if (gPressed & 0x40) {
                 menuSoundPlay(6);
                 D_801F4F50 = -1;
             }
@@ -523,7 +523,7 @@ void standInListRun(u32 *ot) {
             D_801F4FFC--;
         }
     }
-    addPrim(ot, &D_801F4FA8[D_800E3A44]);
+    addPrim(ot, &D_801F4FA8[gBufferIndex]);
     if (D_801F4F50 == 1) {
         n = D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4;
         k = D_801F4F58[n];
@@ -532,13 +532,13 @@ void standInListRun(u32 *ot) {
                 standInNameMake(k);
             }
             if (standInIsChosen(k) == 0 || D_800719AF == k) {
-                D_801F32F8[D_800E3A44] = D_801F2398[D_800E3A44][n];
+                D_801F32F8[gBufferIndex] = D_801F2398[gBufferIndex][n];
                 {
                     POLY_FT4 *q = D_801F32F8;
 
-                    setXYWH(&q[D_800E3A44], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + D_801F207C + 0x1B, 0x40, 0x20);
-                    setRGB0(&q[D_800E3A44], 0x80, 0x80, 0x80);
-                    addPrim(ot, &q[D_800E3A44]);
+                    setXYWH(&q[gBufferIndex], (n & 3) * 68 + 0x14A, (n >> 2) * 34 + D_801F207C + 0x1B, 0x40, 0x20);
+                    setRGB0(&q[gBufferIndex], 0x80, 0x80, 0x80);
+                    addPrim(ot, &q[gBufferIndex]);
                 }
             }
         }
@@ -547,43 +547,43 @@ void standInListRun(u32 *ot) {
         standInNameMake(D_800719AF);
     }
     for (i = 0; i < D_801F4F84; i++) {
-        setXYWH(&D_801F2398[D_800E3A44][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + D_801F207C + 0x1C, 0x40, 0x20);
+        setXYWH(&D_801F2398[gBufferIndex][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + D_801F207C + 0x1C, 0x40, 0x20);
         if (i == D_801F4FF0 * 4 + D_801F4FEC + D_801F4FF4 * 4 && D_801F4F50 == 1) {
-            setRGB0(&D_801F2398[D_800E3A44][i], 0x40, 0, 0);
+            setRGB0(&D_801F2398[gBufferIndex][i], 0x40, 0, 0);
         } else {
-            setRGB0(&D_801F2398[D_800E3A44][i], 0x40, 0x40, 0x40);
+            setRGB0(&D_801F2398[gBufferIndex][i], 0x40, 0x40, 0x40);
         }
         if (i >> 2 >= D_801F4FF4 - 1 && i >> 2 <= D_801F4FF4 + 5) {
-            addPrim(ot, &D_801F2398[D_800E3A44][i]);
+            addPrim(ot, &D_801F2398[gBufferIndex][i]);
         }
     }
-    addPrim(ot, &D_801F4F88[D_800E3A44]);
+    addPrim(ot, &D_801F4F88[gBufferIndex]);
     SetGeomScreen(D_8006B230);
-    if (D_8006EBC8.b2DE4[3] != 0xFF) {
+    if (gSave.b2DE4[3] != 0xFF) {
         POLY_FT4 *p = D_801F32A8;
-        POLY_FT4 *q = &p[D_800E3A44];
+        POLY_FT4 *q = &p[gBufferIndex];
 
-        *q = D_801F2398[D_800E3A44][standInListPlace(D_8006EBC8.b2DE4[3])];
+        *q = D_801F2398[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
         {
             POLY_FT4 *q = D_801F32A8;
 
-            setXYWH(&q[D_800E3A44], D_801F4FE8 * 68 + 0x3E, 0xA4, 0x40, 0x20);
-            setRGB0(&q[D_800E3A44], 0x80, 0x80, 0x80);
-            addPrim(ot, &q[D_800E3A44]);
+            setXYWH(&q[gBufferIndex], gPartySlot * 68 + 0x3E, 0xA4, 0x40, 0x20);
+            setRGB0(&q[gBufferIndex], 0x80, 0x80, 0x80);
+            addPrim(ot, &q[gBufferIndex]);
         }
     }
-    standInDrawCursor(0, ot, D_801F4FE8 * 68 + 0x40, 0xA5);
-    *D_801F23A0[D_800E3A44] = *D_801F2398[D_800E3A44];
-    setRGB0(D_801F23A0[D_800E3A44], 0x80, 0x80, 0x80);
-    setXYWH(D_801F23A0[D_800E3A44], 0x40, 0xA5, 0x40, 0x20);
-    addPrim(ot, D_801F23A0[D_800E3A44]);
-    if (D_8006EBC8.b2DE4[3] != 0xFF) {
-        POLY_FT4 *p = D_801F23A0[D_800E3A44];
+    standInDrawCursor(0, ot, gPartySlot * 68 + 0x40, 0xA5);
+    *D_801F23A0[gBufferIndex] = *D_801F2398[gBufferIndex];
+    setRGB0(D_801F23A0[gBufferIndex], 0x80, 0x80, 0x80);
+    setXYWH(D_801F23A0[gBufferIndex], 0x40, 0xA5, 0x40, 0x20);
+    addPrim(ot, D_801F23A0[gBufferIndex]);
+    if (gSave.b2DE4[3] != 0xFF) {
+        POLY_FT4 *p = D_801F23A0[gBufferIndex];
 
-        p[2] = D_801F2398[D_800E3A44][standInListPlace(D_8006EBC8.b2DE4[3])];
-        setRGB0(&D_801F23A0[D_800E3A44][2], 0, 0, 0);
-        setXYWH(&D_801F23A0[D_800E3A44][2], 0xC8, 0xA5, 0x40, 0x20);
-        addPrim(ot, &D_801F23A0[D_800E3A44][2]);
+        p[2] = D_801F2398[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
+        setRGB0(&D_801F23A0[gBufferIndex][2], 0, 0, 0);
+        setXYWH(&D_801F23A0[gBufferIndex][2], 0xC8, 0xA5, 0x40, 0x20);
+        addPrim(ot, &D_801F23A0[gBufferIndex][2]);
     }
 }
 
@@ -601,8 +601,8 @@ void standInDrawWindow(u32 *ot, s32 who) {
     rot.vy = 0;
     rot.vz = 0;
     RotMatrix_gte(&rot, &m);
-    m.t[0] = D_801F3388[who].x - 0x140;
-    m.t[1] = D_801F3388[who].y - 0x78;
+    m.t[0] = gPartyWindows[who].x - 0x140;
+    m.t[1] = gPartyWindows[who].y - 0x78;
     m.t[2] = 0x80;
     sc.vx = 0x2000;
     sc.vy = 0x1000;
@@ -610,13 +610,13 @@ void standInDrawWindow(u32 *ot, s32 who) {
     ScaleMatrix(&m, &sc);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    addPrim(ot, &D_801F3388[who].twinEnd[D_800E3A44]);
+    addPrim(ot, &gPartyWindows[who].twinEnd[gBufferIndex]);
     for (i = 0; i < 10; i++) {
-        RotTransPers4(&D_801F3388[who].v[i][0], &D_801F3388[who].v[i][1], &D_801F3388[who].v[i][2], &D_801F3388[who].v[i][3],
-                        (s32 *)&D_801F3388[who].quad[D_800E3A44][i].x0, (s32 *)&D_801F3388[who].quad[D_800E3A44][i].x1,
-                        (s32 *)&D_801F3388[who].quad[D_800E3A44][i].x2, (s32 *)&D_801F3388[who].quad[D_800E3A44][i].x3, &p, &flag);
-        addPrim(ot, &D_801F3388[who].quad[D_800E3A44][i]);
-        addPrim(ot, &D_801F3388[who].twin[D_800E3A44][i]);
+        RotTransPers4(&gPartyWindows[who].v[i][0], &gPartyWindows[who].v[i][1], &gPartyWindows[who].v[i][2], &gPartyWindows[who].v[i][3],
+                        (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x0, (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x1,
+                        (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x2, (s32 *)&gPartyWindows[who].quad[gBufferIndex][i].x3, &p, &flag);
+        addPrim(ot, &gPartyWindows[who].quad[gBufferIndex][i]);
+        addPrim(ot, &gPartyWindows[who].twin[gBufferIndex][i]);
     }
 }
 
@@ -625,122 +625,122 @@ void standInWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
     s32 q, q2;
     s32 i, px, py, du, dv, dw, dh;
 
-    D_801F3388[who].x = x;
-    D_801F3388[who].y = y;
-    D_801F3388[who].w = w;
-    D_801F3388[who].h = h;
+    gPartyWindows[who].x = x;
+    gPartyWindows[who].y = y;
+    gPartyWindows[who].w = w;
+    gPartyWindows[who].h = h;
     for (i = 0; i < 10; i++) {
-        (D_801F3388[who].tw[0] + i)->x = D_800E1DC4[i * 7];
-        (D_801F3388[who].tw[0] + i)->y = D_800E1DC4[i * 7 + 1];
-        (D_801F3388[who].tw[0] + i)->w = D_800E1DC4[i * 7 + 2];
-        (D_801F3388[who].tw[0] + i)->h = D_800E1DC4[i * 7 + 3];
-        SetPolyFT4(D_801F3388[who].quad[0] + i);
+        (gPartyWindows[who].tw[0] + i)->x = gWindowPieces[i * 7];
+        (gPartyWindows[who].tw[0] + i)->y = gWindowPieces[i * 7 + 1];
+        (gPartyWindows[who].tw[0] + i)->w = gWindowPieces[i * 7 + 2];
+        (gPartyWindows[who].tw[0] + i)->h = gWindowPieces[i * 7 + 3];
+        SetPolyFT4(gPartyWindows[who].quad[0] + i);
         du = 0;
         dh = 0;
         dw = 0;
-        (D_801F3388[who].quad[0] + i)->r0 = 0x80;
-        (D_801F3388[who].quad[0] + i)->g0 = 0x80;
-        (D_801F3388[who].quad[0] + i)->b0 = 0x80;
-        D_801F3388[who].quad[0][i].clut = GetClut(0x280, 0x7F);
-        D_801F3388[who].quad[0][i].tpage = GetTPage(1, 1, 0x380, 0);
+        (gPartyWindows[who].quad[0] + i)->r0 = 0x80;
+        (gPartyWindows[who].quad[0] + i)->g0 = 0x80;
+        (gPartyWindows[who].quad[0] + i)->b0 = 0x80;
+        gPartyWindows[who].quad[0][i].clut = GetClut(0x280, 0x7F);
+        gPartyWindows[who].quad[0][i].tpage = GetTPage(1, 1, 0x380, 0);
         px = 0;
         py = -4;
         dv = 0;
-        switch (D_800E1DC4[i * 7 + 6]) {
+        switch (gWindowPieces[i * 7 + 6]) {
         case 0:
-            (D_801F3388[who].tw[0] + i)->x = 0;
-            (D_801F3388[who].tw[0] + i)->y = 0;
-            (D_801F3388[who].tw[0] + i)->w = 0xFF;
-            (D_801F3388[who].tw[0] + i)->h = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->x = 0;
+            (gPartyWindows[who].tw[0] + i)->y = 0;
+            (gPartyWindows[who].tw[0] + i)->w = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 1:
             du--;
             px = w;
-            (D_801F3388[who].tw[0] + i)->x = 0;
-            (D_801F3388[who].tw[0] + i)->y = 0;
-            (D_801F3388[who].tw[0] + i)->w = 0xFF;
-            (D_801F3388[who].tw[0] + i)->h = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->x = 0;
+            (gPartyWindows[who].tw[0] + i)->y = 0;
+            (gPartyWindows[who].tw[0] + i)->w = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 2:
             py = h + 4;
-            (D_801F3388[who].tw[0] + i)->x = 0;
-            (D_801F3388[who].tw[0] + i)->y = 0;
-            (D_801F3388[who].tw[0] + i)->w = 0xFF;
-            (D_801F3388[who].tw[0] + i)->h = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->x = 0;
+            (gPartyWindows[who].tw[0] + i)->y = 0;
+            (gPartyWindows[who].tw[0] + i)->w = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 3:
             du--;
             px = w;
             py = h + 4;
-            (D_801F3388[who].tw[0] + i)->x = 0;
-            (D_801F3388[who].tw[0] + i)->y = 0;
-            (D_801F3388[who].tw[0] + i)->w = 0xFF;
-            (D_801F3388[who].tw[0] + i)->h = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->x = 0;
+            (gPartyWindows[who].tw[0] + i)->y = 0;
+            (gPartyWindows[who].tw[0] + i)->w = 0xFF;
+            (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 4:
             px += 0x10;
-            dw = w - D_800E1DC4[i * 7 + 2] - 0x20;
+            dw = w - gWindowPieces[i * 7 + 2] - 0x20;
             break;
         case 5:
             px += 0x10;
             py = h + 4;
-            dw = w - D_800E1DC4[i * 7 + 2] - 0x20;
+            dw = w - gWindowPieces[i * 7 + 2] - 0x20;
             break;
         case 6:
             py += 0x10;
-            dh = h - D_800E1DC4[i * 7 + 3] - 0x18;
+            dh = h - gWindowPieces[i * 7 + 3] - 0x18;
             break;
         case 7:
             py += 0x10;
             du--;
             px = w;
-            dh = h - D_800E1DC4[i * 7 + 3] - 0x18;
+            dh = h - gWindowPieces[i * 7 + 3] - 0x18;
             break;
         case 8:
             px -= 4;
             py -= 4;
-            dw = (w + 8) / 2 - D_800E1DC4[i * 7 + 2];
-            dh = h - D_800E1DC4[i * 7 + 3] + 0x10;
+            dw = (w + 8) / 2 - gWindowPieces[i * 7 + 2];
+            dh = h - gWindowPieces[i * 7 + 3] + 0x10;
             break;
         case 9:
             py -= 4;
             px = (w + 8) / 2 - 4;
             du = (w + 8) / 2;
-            dw = du - D_800E1DC4[i * 7 + 2];
-            dh = h - D_800E1DC4[i * 7 + 3] + 0x10;
+            dw = du - gWindowPieces[i * 7 + 2];
+            dh = h - gWindowPieces[i * 7 + 3] + 0x10;
             break;
         default:
             px = 0;
             py = 0;
             break;
         }
-        rectCorners(D_801F3388[who].v[i], px + (D_800E1DC4[i * 7] - D_800E1DC4[i * 7 + 4]) - w / 2, py + (D_800E1DC4[i * 7 + 1] - D_800E1DC4[i * 7 + 5]) - h / 2, D_800E1DC4[i * 7 + 2] + dw, D_800E1DC4[i * 7 + 3] + dh);
-        (D_801F3388[who].quad[0] + i)->u0 = D_800E1DC4[i * 7] + du;
-        (D_801F3388[who].quad[0] + i)->v0 = D_800E1DC4[i * 7 + 1] + dv;
-        (D_801F3388[who].quad[0] + i)->u1 = D_800E1DC4[i * 7] + D_800E1DC4[i * 7 + 2] + dw + du;
-        (D_801F3388[who].quad[0] + i)->v1 = D_800E1DC4[i * 7 + 1] + dv;
-        (D_801F3388[who].quad[0] + i)->u2 = D_800E1DC4[i * 7] + du;
-        (D_801F3388[who].quad[0] + i)->v2 = D_800E1DC4[i * 7 + 1] + D_800E1DC4[i * 7 + 3] + dh + dv;
-        (D_801F3388[who].quad[0] + i)->u3 = D_800E1DC4[i * 7] + D_800E1DC4[i * 7 + 2] + dw + du;
-        (D_801F3388[who].quad[0] + i)->v3 = D_800E1DC4[i * 7 + 1] + D_800E1DC4[i * 7 + 3] + dh + dv;
-        *(D_801F3388[who].tw[1] + i) = *(D_801F3388[who].tw[0] + i);
-        *(D_801F3388[who].quad[1] + i) = *(D_801F3388[who].quad[0] + i);
-        q = (D_801F3388[who].quad[1] + i)->u3;
+        rectCorners(gPartyWindows[who].v[i], px + (gWindowPieces[i * 7] - gWindowPieces[i * 7 + 4]) - w / 2, py + (gWindowPieces[i * 7 + 1] - gWindowPieces[i * 7 + 5]) - h / 2, gWindowPieces[i * 7 + 2] + dw, gWindowPieces[i * 7 + 3] + dh);
+        (gPartyWindows[who].quad[0] + i)->u0 = gWindowPieces[i * 7] + du;
+        (gPartyWindows[who].quad[0] + i)->v0 = gWindowPieces[i * 7 + 1] + dv;
+        (gPartyWindows[who].quad[0] + i)->u1 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + dw + du;
+        (gPartyWindows[who].quad[0] + i)->v1 = gWindowPieces[i * 7 + 1] + dv;
+        (gPartyWindows[who].quad[0] + i)->u2 = gWindowPieces[i * 7] + du;
+        (gPartyWindows[who].quad[0] + i)->v2 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + dh + dv;
+        (gPartyWindows[who].quad[0] + i)->u3 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + dw + du;
+        (gPartyWindows[who].quad[0] + i)->v3 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + dh + dv;
+        *(gPartyWindows[who].tw[1] + i) = *(gPartyWindows[who].tw[0] + i);
+        *(gPartyWindows[who].quad[1] + i) = *(gPartyWindows[who].quad[0] + i);
+        q = (gPartyWindows[who].quad[1] + i)->u3;
         q2 = q; /* q is unused; the original was compiled with a dead reference here */
         q = q2;
-        SetTexWindow(&D_801F3388[who].twin[0][i], D_801F3388[who].tw[0] + i);
-        SetTexWindow(&D_801F3388[who].twin[1][i], D_801F3388[who].tw[1] + i);
+        SetTexWindow(&gPartyWindows[who].twin[0][i], gPartyWindows[who].tw[0] + i);
+        SetTexWindow(&gPartyWindows[who].twin[1][i], gPartyWindows[who].tw[1] + i);
     }
-    (D_801F3388[who].twEnd + 0)->x = 0;
-    (D_801F3388[who].twEnd + 0)->y = 0;
-    (D_801F3388[who].twEnd + 0)->w = 0xFF;
-    (D_801F3388[who].twEnd + 0)->h = 0xFF;
-    (D_801F3388[who].twEnd + 1)->x = 0;
-    (D_801F3388[who].twEnd + 1)->y = 0;
-    (D_801F3388[who].twEnd + 1)->w = 0xFF;
-    (D_801F3388[who].twEnd + 1)->h = 0xFF;
-    SetTexWindow(&D_801F3388[who].twinEnd[0], D_801F3388[who].twEnd + 0);
-    SetTexWindow(&D_801F3388[who].twinEnd[1], D_801F3388[who].twEnd + 1);
+    (gPartyWindows[who].twEnd + 0)->x = 0;
+    (gPartyWindows[who].twEnd + 0)->y = 0;
+    (gPartyWindows[who].twEnd + 0)->w = 0xFF;
+    (gPartyWindows[who].twEnd + 0)->h = 0xFF;
+    (gPartyWindows[who].twEnd + 1)->x = 0;
+    (gPartyWindows[who].twEnd + 1)->y = 0;
+    (gPartyWindows[who].twEnd + 1)->w = 0xFF;
+    (gPartyWindows[who].twEnd + 1)->h = 0xFF;
+    SetTexWindow(&gPartyWindows[who].twinEnd[0], gPartyWindows[who].twEnd + 0);
+    SetTexWindow(&gPartyWindows[who].twinEnd[1], gPartyWindows[who].twEnd + 1);
 }
 
 #define SetSpad(addr) __asm__ volatile("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(addr) : "$8", "memory")
@@ -755,13 +755,13 @@ void standInMenuRun(void) {
     s32 st, sv, n, br, bits, x, x2;
 
     for (i = 0; i < 3; i++) {
-        save[i] = D_800724F0[i];
+        save[i] = gPartyObjects[i];
     }
     sv = D_800E3C6C;
     DrawSync(0);
     packetBuffersFree();
     for (i = 0; i < 3; i++) {
-        if (D_8007E6C0[i] != 0xFF) {
+        if (gParty[i] != 0xFF) {
             partyActorsFree(i);
             partyModelUnready(i);
         }
@@ -770,10 +770,10 @@ void standInMenuRun(void) {
     vramStore(0x380, 0, 0x80, 0x100, hp);
     standInPicturesLoad();
     D_800E4120 = 1;
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x280, 0xE0);
-    SetDefDrawEnv(&D_8007EE88[1].draw, 0, 0x100, 0x280, 0xE0);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0, 0x100, 0x280, 0xE0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x280, 0xE0);
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x280, 0xE0);
+    SetDefDrawEnv(&gDrawBuffers[1].draw, 0, 0x100, 0x280, 0xE0);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0x100, 0x280, 0xE0);
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x280, 0xE0);
     screenSetClip();
     setRECT(&D_801F4FC8[0], 0x146, 0x1A, 0x114, 0xAC);
     setRECT(&D_801F4FC8[1], 0x146, 0x11A, 0x114, 0xAC);
@@ -802,22 +802,22 @@ void standInMenuRun(void) {
     D_801F4FF4 = 0;
     D_801F207C = 0;
     D_8006B3E8 = 3;
-    D_801F4FE8 = 2;
+    gPartySlot = 2;
     D_801F4F50 = 1;
     st = 0;
     n = 0;
-    if (charHasJoined(D_8006EBC8.b2DE4[3]) != 0) {
-        D_8006EBC8.b2DE4[3] = 0xFF;
+    if (charHasJoined(gSave.b2DE4[3]) != 0) {
+        gSave.b2DE4[3] = 0xFF;
     }
-    if (D_8006EBC8.b2DE4[3] != 0xFF) {
-        D_801F2078 = D_8006EBC8.b2DE4[3];
+    if (gSave.b2DE4[3] != 0xFF) {
+        D_801F2078 = gSave.b2DE4[3];
     } else {
         D_801F2078 = 0;
     }
     handSetClut(0x280, 0x7F);
     while (1) {
         screenBufferSwap();
-        ClearOTagR(D_80086FB4->ot2, 8);
+        ClearOTagR(gDrawBuffer->ot2, 8);
         controllersRead();
         fieldButtonsRead();
         switch (st) {
@@ -826,9 +826,9 @@ void standInMenuRun(void) {
             if (br == 0) {
                 st = 1;
             }
-            setRGB0(&D_801F3348[D_800E3A44], br, br, br);
-            addPrim(D_80086FB4->ot2, &D_801F3348[D_800E3A44]);
-            addPrim(D_80086FB4->ot2, &D_801F3368[D_800E3A44]);
+            setRGB0(&D_801F3348[gBufferIndex], br, br, br);
+            addPrim(gDrawBuffer->ot2, &D_801F3348[gBufferIndex]);
+            addPrim(gDrawBuffer->ot2, &D_801F3368[gBufferIndex]);
             break;
         case 2:
             if (br == 0) {
@@ -836,71 +836,71 @@ void standInMenuRun(void) {
             }
             break;
         }
-        addPrim(D_80086FB4->ot2, &D_801F2B28[D_800E3A44][6 - D_801F4F50]);
-        addPrim(D_80086FB4->ot2, &D_801F2B28[D_800E3A44][0]);
-        addPrim(D_80086FB4->ot2, &D_801F2B28[D_800E3A44][2]);
-        addPrim(D_80086FB4->ot2, &D_801F2B28[D_800E3A44][3]);
+        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][6 - D_801F4F50]);
+        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][0]);
+        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][2]);
+        addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][3]);
         if (D_801F2078 != 0xFF) {
-            bits = D_8006EBC8.chars[D_801F2078].element >> 2;
+            bits = gSave.chars[D_801F2078].element >> 2;
             for (i = 0; i < 6; i++) {
                 if (bits & 1) {
                     break;
                 }
                 bits >>= 1;
             }
-            setRGB0(&D_801F2B28[D_800E3A44][4], D_801F2160[i * 3], D_801F2160[i * 3 + 1], D_801F2160[i * 3 + 2]);
-            addPrim(D_80086FB4->ot2, &D_801F2B28[D_800E3A44][4]);
+            setRGB0(&D_801F2B28[gBufferIndex][4], D_801F2160[i * 3], D_801F2160[i * 3 + 1], D_801F2160[i * 3 + 2]);
+            addPrim(gDrawBuffer->ot2, &D_801F2B28[gBufferIndex][4]);
             x = 0x42;
             for (i = 0; i < 6; i++) {
-                setXYWH(&D_801F2C48[D_800E3A44][0][i], x, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[D_800E3A44][0][i], i * 12, 0xF3, 0xB, 0xB);
-                addPrim(D_80086FB4->ot2, &D_801F2C48[D_800E3A44][0][i]);
-                setXYWH(&D_801F2C48[D_800E3A44][1][i], x + 1, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[D_800E3A44][1][i], i * 12, 0xF3, 0xB, 0xB);
-                addPrim(D_80086FB4->ot2, &D_801F2C48[D_800E3A44][1][i]);
-                setXYWH(&D_801F2C48[D_800E3A44][2][i], x + 3, 0x1D, 0x16, 0xB);
-                setUVWH(&D_801F2C48[D_800E3A44][2][i], i * 12, 0xF3, 0xB, 0xB);
-                setRGB0(&D_801F2C48[D_800E3A44][2][i], 0x40, 0x40, 0x40);
-                addPrim(D_80086FB4->ot2, &D_801F2C48[D_800E3A44][2][i]);
+                setXYWH(&D_801F2C48[gBufferIndex][0][i], x, 0x1D, 0x16, 0xB);
+                setUVWH(&D_801F2C48[gBufferIndex][0][i], i * 12, 0xF3, 0xB, 0xB);
+                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][0][i]);
+                setXYWH(&D_801F2C48[gBufferIndex][1][i], x + 1, 0x1D, 0x16, 0xB);
+                setUVWH(&D_801F2C48[gBufferIndex][1][i], i * 12, 0xF3, 0xB, 0xB);
+                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][1][i]);
+                setXYWH(&D_801F2C48[gBufferIndex][2][i], x + 3, 0x1D, 0x16, 0xB);
+                setUVWH(&D_801F2C48[gBufferIndex][2][i], i * 12, 0xF3, 0xB, 0xB);
+                setRGB0(&D_801F2C48[gBufferIndex][2][i], 0x40, 0x40, 0x40);
+                addPrim(gDrawBuffer->ot2, &D_801F2C48[gBufferIndex][2][i]);
                 x2 = x + 2;
                 x = x2 + D_801F5008[i] * 2;
             }
         }
-        addPrim(&D_80086FB4->ot2[4], &D_801F4EC8[D_800E3A44].sprite);
-        addPrim(&D_80086FB4->ot2[4], &D_801F4EC8[D_800E3A44].mode);
-        standInDrawWindow(&D_80086FB4->ot2[1], 0);
-        standInDrawWindow(&D_80086FB4->ot2[1], 1);
-        standInDrawWindow(&D_80086FB4->ot2[1], 2);
+        addPrim(&gDrawBuffer->ot2[4], &D_801F4EC8[gBufferIndex].sprite);
+        addPrim(&gDrawBuffer->ot2[4], &D_801F4EC8[gBufferIndex].mode);
+        standInDrawWindow(&gDrawBuffer->ot2[1], 0);
+        standInDrawWindow(&gDrawBuffer->ot2[1], 1);
+        standInDrawWindow(&gDrawBuffer->ot2[1], 2);
         if (D_801F2078 == 0xFF) {
-            standInDrawNumber(0, 0, 114, 46, D_80086FB4->ot2);
-            standInDrawNumber(0, 1, 186, 46, D_80086FB4->ot2);
-            standInDrawNumber(0, 2, 130, 57, D_80086FB4->ot2);
-            standInDrawNumber(0, 3, 230, 57, D_80086FB4->ot2);
-            standInDrawNumber(0, 4, 130, 69, D_80086FB4->ot2);
-            standInDrawNumber(0, 5, 230, 69, D_80086FB4->ot2);
-            standInDrawNumber(0, 6, 130, 81, D_80086FB4->ot2);
-            standInDrawNumber(0, 7, 230, 81, D_80086FB4->ot2);
+            standInDrawNumber(0, 0, 114, 46, gDrawBuffer->ot2);
+            standInDrawNumber(0, 1, 186, 46, gDrawBuffer->ot2);
+            standInDrawNumber(0, 2, 130, 57, gDrawBuffer->ot2);
+            standInDrawNumber(0, 3, 230, 57, gDrawBuffer->ot2);
+            standInDrawNumber(0, 4, 130, 69, gDrawBuffer->ot2);
+            standInDrawNumber(0, 5, 230, 69, gDrawBuffer->ot2);
+            standInDrawNumber(0, 6, 130, 81, gDrawBuffer->ot2);
+            standInDrawNumber(0, 7, 230, 81, gDrawBuffer->ot2);
         } else {
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].hB8, 0, 114, 46, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].h16, 1, 186, 46, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b18, 2, 130, 57, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b1A, 3, 230, 57, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b19, 4, 130, 69, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b1B, 5, 230, 69, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b1C, 6, 130, 81, D_80086FB4->ot2);
-            standInDrawNumber(D_8006EBC8.chars[D_801F2078].b1D, 7, 230, 81, D_80086FB4->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].hB8, 0, 114, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].h16, 1, 186, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b18, 2, 130, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b1A, 3, 230, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b19, 4, 130, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b1B, 5, 230, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b1C, 6, 130, 81, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[D_801F2078].b1D, 7, 230, 81, gDrawBuffer->ot2);
         }
-        standInListRun(D_80086FB4->ot2);
-        handDraw((n & 0x1F) + 0x84, 0xAD, D_80086FB4->ot2, D_800E3A44, ~(n >> 3) & 3, 0);
+        standInListRun(gDrawBuffer->ot2);
+        handDraw((n & 0x1F) + 0x84, 0xAD, gDrawBuffer->ot2, gBufferIndex, ~(n >> 3) & 3, 0);
         drawAndVblankWait();
-        PutDrawEnv(&D_80086FB4->draw);
+        PutDrawEnv(&gDrawBuffer->draw);
         n++;
-        PutDispEnv(&D_80086FB4->disp);
+        PutDispEnv(&gDrawBuffer->disp);
         SetDispMask(1);
         if (D_801F4F50 == -1) {
             break;
         }
-        DrawOTag(&D_80086FB4->ot2[7]);
+        DrawOTag(&gDrawBuffer->ot2[7]);
     }
     drawAndVblankWait();
     memFree(D_801F2398[0]);
@@ -913,40 +913,40 @@ void standInMenuRun(void) {
     fileSetDirectory(5);
     for (i = 0, j = 0; i < 3; i++) {
         tmp[i] = 0xFF;
-        if (D_8007E6C0[i] != 0xFF) {
-            tmp[j++] = D_8007E6C0[i];
+        if (gParty[i] != 0xFF) {
+            tmp[j++] = gParty[i];
         }
     }
     for (i = 0; i < 3; i++) {
-        D_8007E6C0[i] = tmp[i];
+        gParty[i] = tmp[i];
     }
     for (i = 0; i < 3; i++) {
-        if (D_8007E6C0[i] == 0xFF) {
+        if (gParty[i] == 0xFF) {
             break;
         }
-        partyModelLoad(D_8007E6C0[i], i);
+        partyModelLoad(gParty[i], i);
         filesWait(0);
-        *(ModelData *)D_800E5598[D_800E647C].model = *(ModelData *)D_8007E6D8[D_800E647C];
-        memFree(D_8007E6D8[D_800E647C]);
-        imageClutLoad(D_8007E778[D_800E647C], D_800E5598[D_800E647C].x, D_800E5598[D_800E647C].y, D_800E5598[D_800E647C].clutX, D_800E5598[D_800E647C].clutY);
-        memFree(D_8007E778[D_800E647C]);
-        partyModelReady(D_800E647C);
+        *(ModelData *)gCharSlots[gLoadingSlot].model = *(ModelData *)D_8007E6D8[gLoadingSlot];
+        memFree(D_8007E6D8[gLoadingSlot]);
+        imageClutLoad(D_8007E778[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
+        memFree(D_8007E778[gLoadingSlot]);
+        partyModelReady(gLoadingSlot);
         D_800E5464 = 0;
         partyObjectStart(D_800E6490);
         partyPlaceBeside();
     }
     br = 0;
-    areaThirdFileLoad(D_8007E6E8);
+    areaThirdFileLoad(gArea);
     for (; br < 0x41; br++) {
         screenBufferSwap();
-        ClearOTagR(D_80086FB4->ot2, 8);
-        setRGB0(&D_801F3348[D_800E3A44], 8, 8, 8);
-        addPrim(D_80086FB4->ot2, &D_801F3348[D_800E3A44]);
-        addPrim(D_80086FB4->ot2, &D_801F3368[D_800E3A44]);
+        ClearOTagR(gDrawBuffer->ot2, 8);
+        setRGB0(&D_801F3348[gBufferIndex], 8, 8, 8);
+        addPrim(gDrawBuffer->ot2, &D_801F3348[gBufferIndex]);
+        addPrim(gDrawBuffer->ot2, &D_801F3368[gBufferIndex]);
         drawAndVblankWait();
-        PutDrawEnv(&D_80086FB4->draw);
-        PutDispEnv(&D_80086FB4->disp);
-        DrawOTag(&D_80086FB4->ot2[7]);
+        PutDrawEnv(&gDrawBuffer->draw);
+        PutDispEnv(&gDrawBuffer->disp);
+        DrawOTag(&gDrawBuffer->ot2[7]);
     }
     drawAndVblankWait();
 

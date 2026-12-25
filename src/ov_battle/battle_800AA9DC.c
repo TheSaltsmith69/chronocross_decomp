@@ -28,7 +28,7 @@ typedef struct { ACTOR_TASK; Actor *other; s16 bone, otherBone, time, h1A, h1C, 
 typedef struct { u32 dead : 1; } Dead; /* of BattleChar.w14 */
 typedef struct { POLY_G3 g; DR_TPAGE mode; } ShadowG3;
 typedef struct { POLY_G4 g; DR_TPAGE mode; } ShadowG4;
-extern struct { s16 n; } FRAMES asm("D_1F800010"); /* FAKE: as a struct the loads stay in another order */
+extern struct { s16 n; } FRAMES asm("gFrames"); /* FAKE: as a struct the loads stay in another order */
 
 /* Weights of the three points of a curve, for t = 0, 1/4 ... 1 */
 #define curveWeights(w) { \
@@ -135,13 +135,13 @@ void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     SVECTOR a, b;
     s32 w[16];
     s32 flg, z0, z1, z2;
-    ShadowG3 *p = (ShadowG3 *)D_1F800014;
-    s32 sh = D_800A1204;
+    ShadowG3 *p = (ShadowG3 *)gPacket;
+    s32 sh = gDepthShift;
     s32 lim = (1 << (0xE - sh)) - 1;
     s32 i, j, t, c, z, s, m;
     u32 *o;
 
-    if ((u8 *)(p + 4) < D_1F80000C) {
+    if ((u8 *)(p + 4) < gPacketEnd) {
         /* fainter when it jumps */
         i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
         if (i < 0) {
@@ -190,7 +190,7 @@ void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
             addPrim(o, &p->mode);
             p++;
         }
-        D_1F800014 = (u8 *)p;
+        gPacket = (u8 *)p;
     }
 }
 
@@ -201,14 +201,14 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     SVECTOR a, b, da, db;
     s32 w[16];
     s32 flg, sxy, flg2, z;
-    ShadowG3 *p = (ShadowG3 *)D_1F800014;
-    s32 sh = D_800A1204;
+    ShadowG3 *p = (ShadowG3 *)gPacket;
+    s32 sh = gDepthShift;
     s32 lim = (1 << (0xE - sh)) - 1;
     s32 i, j, t, c, s, r, k, n;
     DR_TPAGE *d;
     ShadowG4 *g;
 
-    if ((u8 *)p + 0x2A0 < D_1F80000C) {
+    if ((u8 *)p + 0x2A0 < gPacketEnd) {
         i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
         if (i < 0) {
             c = D_800A32F0 - -i * D_800A32F0 / 1024;
@@ -302,7 +302,7 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
             addPrim(&ot[z], d);
             p++;
         }
-        D_1F800014 = (u8 *)p;
+        gPacket = (u8 *)p;
     }
 }
 
@@ -374,7 +374,7 @@ void shadowDraw(Actor *o, u32 *ot) {
     m0.t[1] = 0;
     m0.t[2] = o->pos.vz >> 12;
     CompMatrix(&m0, &m1, &m0);
-    CompMatrix(D_800A1274, &m0, &m0);
+    CompMatrix(gActorCamera, &m0, &m0);
     SetRotMatrix(&m0);
     SetTransMatrix(&m0);
     max = 0;
@@ -496,7 +496,7 @@ MoveTask *moveToStart(Actor *a, VECTOR *to, s32 time) {
 
 void moveTask(MoveTask *t) {
     s32 n = t->time;
-    s32 d = D_1F800010;
+    s32 d = gFrames;
     Actor *a = t->actor;
 
     if (d < n) {
@@ -681,8 +681,8 @@ void ovalTask(OvalTask *n) {
     s32 d;
 
     t = n->time;
-    if (n->time > D_1F800010) {
-        t = D_1F800010;
+    if (n->time > gFrames) {
+        t = gFrames;
     }
     d = n->speed * t;
     n->angle += d;
@@ -698,7 +698,7 @@ void ovalTask(OvalTask *n) {
     a->rot.vy = -ratan2(v.vx, -v.vz);
     a->pos = w;
     *n->out = n->angle;
-    n->time -= D_1F800010;
+    n->time -= gFrames;
     if (n->time <= 0) {
         actorTaskEnd(n);
         a->speed.vz = 0;
@@ -732,7 +732,7 @@ s32 kz_OvalMoveS(Actor *a) {
     stopRotation(a, "OvalMoveS");
     getCasterOrTarget(o, arg);
     if (o == 0) {
-        errorPrint(NOT_FOUND, "kz_OvalMoveS()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_OvalMoveS()", gWhoNames[arg[1]]);
     }
     other = o->actor;
     switch (arg[3]) {
@@ -777,7 +777,7 @@ s32 kz_GetStandPos(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetStandPos()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_GetStandPos()", gWhoNames[2]);
     }
     d[0] = c->pos.vx;
     d[1] = c->pos.vz;
@@ -796,7 +796,7 @@ s32 kz_GetPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetPos()", gWhoNames[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[4]);
@@ -841,7 +841,7 @@ s32 kz_GetApproachPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetApproachPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetApproachPos()", gWhoNames[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
@@ -863,7 +863,7 @@ s32 kz_GetApproachPos2(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetApproachPos2()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetApproachPos2()", gWhoNames[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[3]);
@@ -883,7 +883,7 @@ s32 kz_GetELPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetELPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetELPos()", gWhoNames[arg[1]]);
     }
     r = scriptVar(a, arg[4]);
     actorGetPointPos(c->actor, arg[3], &v);
@@ -905,7 +905,7 @@ s32 kz_GetRaitoPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetRaitoPos()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetRaitoPos()", gWhoNames[arg[1]]);
     }
     other = c->actor;
     r = scriptVar(a, arg[4]);
@@ -945,7 +945,7 @@ s32 kz_GetLenPos(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetLenPos()", D_800A0F00[arg[2]]);
+        errorPrint(NOT_FOUND, "kz_GetLenPos()", gWhoNames[arg[2]]);
     }
     other = c->actor;
     angle = scriptVar(a, arg[3]);
@@ -982,7 +982,7 @@ s32 kz_GetKabuShockPos(Actor *a) {
         break;
     }
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_GetKabuShockPos()", D_800A0F00[kind]);
+        errorPrint(NOT_FOUND, "kz_GetKabuShockPos()", gWhoNames[kind]);
     }
     actorGetPointPos(c->actor, arg[3], &v);
     v.vx <<= 12;
@@ -1011,8 +1011,8 @@ void hopTask(HopTask *task) {
     HopTask *t = task;
     s32 i;
 
-    if (D_1F800010 < n) {
-        n = D_1F800010;
+    if (gFrames < n) {
+        n = gFrames;
     }
     if (n > 0) {
         a->pos.vx += a->speed.vx * n;
@@ -1027,7 +1027,7 @@ void hopTask(HopTask *task) {
             a->speed.vy += t->gravity;
         } while (--i != 0);
     }
-    if ((t->time -= D_1F800010) <= 0) {
+    if ((t->time -= gFrames) <= 0) {
         a->pos.vx = t->x << 12;
         a->pos.vy = t->y << 12;
         a->pos.vz = t->z << 12;
@@ -1226,7 +1226,7 @@ s32 scriptSetRot(Actor *a) {
 
 void rotTask(RotTask *t) {
     s32 n = t->time;
-    s32 d = D_1F800010;
+    s32 d = gFrames;
     Actor *a = t->actor;
 
     if (d < n) {
@@ -1294,12 +1294,12 @@ void boneRotTask(BoneRotTask *task) {
     s32 bone;
 
     if (task->time == 0) {
-        n = D_1F800010;
+        n = gFrames;
     } else {
         s16 m = task->time;
 
-        if (D_1F800010 < task->time) {
-            m = D_1F800010;
+        if (gFrames < task->time) {
+            m = gFrames;
         }
         n = m;
     }
@@ -1400,12 +1400,12 @@ void pitchTask(PitchTask *n) {
     Actor *a = n->actor;
     s16 t = n->time;
 
-    if (D_1F800010 < n->time) {
-        t = D_1F800010;
+    if (gFrames < n->time) {
+        t = gFrames;
     }
     d = n->speed * t;
     a->bones->rot.vz += d;
-    n->time -= D_1F800010;
+    n->time -= gFrames;
     if (n->time <= 0) {
         a->bones->rot.vz = n->to;
         if (n->unlock != 0) {
@@ -1476,7 +1476,7 @@ s32 PitchDown(Actor *a) {
         break;
     }
     if (c == 0) {
-        errorPrint(NOT_FOUND, "PitchDown()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "PitchDown()", gWhoNames[arg[1]]);
     }
     {
         Actor *other = c->actor;
@@ -1663,7 +1663,7 @@ s32 kz_RetMoveT(Actor *a) {
     stopOvalMove(a, name);
     c = findBattleChar(a);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_RetMoveT()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_RetMoveT()", gWhoNames[2]);
     }
     s = c->pos;
     v.vx = s.vx << 12;
@@ -1709,7 +1709,7 @@ s32 kz_FaceLockOn(Actor *a) {
         break;
     }
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_FaceLockOn()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_FaceLockOn()", gWhoNames[arg[1]]);
     }
     actorGetPointPos(c->actor, (s16)bone, &a->look);
     p = 0;
@@ -1795,7 +1795,7 @@ s32 kz_GetCommon(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetCommon()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetCommon()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h12;
     return 3;
@@ -1806,7 +1806,7 @@ s32 kz_GetHitType(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetHitType()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetHitType()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h10;
     return 3;
@@ -1817,7 +1817,7 @@ s32 kz_GetDeath(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetDeath()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetDeath()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((Dead *)&c->w14)->dead;
     return 3;
@@ -1828,7 +1828,7 @@ s32 kz_GetStatusL(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetStatusL()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetStatusL()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[0];
     return 3;
@@ -1839,7 +1839,7 @@ s32 kz_GetStatusH(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetStatusH()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetStatusH()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = ((u16 *)&c->w14)[1];
     return 3;
@@ -1850,7 +1850,7 @@ s32 kz_GetBtStatus0(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetBtStatus0()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus0()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h20;
     return 3;
@@ -1861,7 +1861,7 @@ s32 kz_GetBtStatus1(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetBtStatus1()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus1()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h22;
     return 3;
@@ -1872,7 +1872,7 @@ s32 kz_GetBtStatus2(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetBtStatus2()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus2()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h24;
     return 3;
@@ -1883,7 +1883,7 @@ s32 kz_GetBtStatus3(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetBtStatus3()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBtStatus3()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h26;
     return 3;
@@ -1895,7 +1895,7 @@ s32 kz_GetAttrib(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetAttrib()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetAttrib()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->b1B;
     return 3;
@@ -1907,7 +1907,7 @@ s32 kz_GetMonBit(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetMonBit()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetMonBit()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h18 >> 15;
     return 3;
@@ -1918,7 +1918,7 @@ s32 kz_GetOption(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetOption()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetOption()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h28;
     return 3;
@@ -1929,7 +1929,7 @@ s32 kz_Erase(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_Erase()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_Erase()", gWhoNames[2]);
     }
     c->w14 &= ~2;
     return 2;
@@ -1953,7 +1953,7 @@ s32 kz_GetModelNum(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (!c) {
-        errorPrint("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", D_800A0F00[2], a);
+        errorPrint("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", gWhoNames[2], a);
     }
     *scriptVar(a, arg[1]) = c->h18 & 0x7FFF;
     return 2;
@@ -1964,7 +1964,7 @@ s32 kz_GetPnum(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetPnum()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_GetPnum()", gWhoNames[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 4) & 7;
     return 2;
@@ -1994,7 +1994,7 @@ s32 kz_GetNumberTarget(Actor *a) {
     *count = n;
     *index = me;
     if (me == -1) {
-        errorPrint(NOT_FOUND, "kz_GetNumberTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_GetNumberTarget()", gWhoNames[1]);
     }
     return 3;
 }
@@ -2005,7 +2005,7 @@ s32 kz_CheckEquipGrandorion(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_CheckEquipGrandorion()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipGrandorion()", gWhoNames[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 13) & 1;
     return 2;
@@ -2017,7 +2017,7 @@ s32 kz_CheckEquipBraveShield(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_CheckEquipBraveShield()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipBraveShield()", gWhoNames[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 14) & 1;
     return 2;
@@ -2029,7 +2029,7 @@ s32 kz_CheckEquipBraveGoods(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_CheckEquipBraveGoods()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_CheckEquipBraveGoods()", gWhoNames[2]);
     }
     *scriptVar(a, arg[1]) = (c->w14 >> 15) & 1;
     return 2;
@@ -2040,7 +2040,7 @@ s32 kz_GetBeta(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_GetBeta()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_GetBeta()", gWhoNames[arg[1]]);
     }
     *scriptVar(a, arg[2]) = c->h2A;
     return 3;
@@ -2075,7 +2075,7 @@ void partBlinkStep(BlinkTask *task, s32 again) {
 }
 
 void partBlinkTask(BlinkTask *t) {
-    s16 v = t->time - D_1F800010;
+    s16 v = t->time - gFrames;
 
     t->time = v;
     if (v < 0) {
@@ -2214,7 +2214,7 @@ s32 kz_CallDamage(Actor *a) {
     BattleChar *c = findBattleCharFirst(a, 1);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_CallDamage()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamage()", gWhoNames[1]);
     }
     numberShowTarget(c);
     return 1;
@@ -2228,7 +2228,7 @@ s32 kz_CallDamageTarget(void) {
 
     c = lookupTarget(arg[1]);
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_CallDamageTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamageTarget()", gWhoNames[1]);
     }
     numberShowTarget(c);
     return 2;
@@ -2239,7 +2239,7 @@ s32 kz_ChgEye(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_ChgEye()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_ChgEye()", gWhoNames[2]);
     }
     if ((c->w14 >> 12) & 1) {
         actorSetEyes(a, a->args[1]);
@@ -2252,7 +2252,7 @@ s32 kz_BlinkOn(Actor *a) {
     BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
+        errorPrint(NOT_FOUND, "kz_BlinkOn()", gWhoNames[2]);
     }
     if ((c->w14 >> 12) & 1) {
         actorSetFlags(a, ACTOR_BLINKS);
@@ -2364,9 +2364,9 @@ void screenColorTask(ColorTask *task) {
     c.r = (u16)q->r >> 4;
     c.g = (u16)q->g >> 4;
     c.b = (u16)q->b >> 4;
-    p = (POLY_F4 *)D_1F800014;
-    if ((u32)p + 0x20 < (u32)D_1F80000C) {
-        D_1F800014 = (u8 *)(p + 1);
+    p = (POLY_F4 *)gPacket;
+    if ((u32)p + 0x20 < (u32)gPacketEnd) {
+        gPacket = (u8 *)(p + 1);
         p->x0 = 0;
         p->y0 = 0;
         p->x1 = 0x140;
@@ -2378,14 +2378,14 @@ void screenColorTask(ColorTask *task) {
         *(u32 *)&p->r0 = *(u32 *)&c;
         p->tag.len = 5;
         p->code = 0x28;
-        addPrim(D_8007EE0C, p);
+        addPrim(gOt, p);
         if (q->n != 0) {
             p->code |= 2;
-            m = (DR_TPAGE *)D_1F800014;
-            D_1F800014 = (u8 *)(m + 1);
+            m = (DR_TPAGE *)gPacket;
+            gPacket = (u8 *)(m + 1);
             m->tag.len = 1;
             m->code[0] = (((q->n - 1) << 5) & 0x9FF) | 0xE1000200;
-            addPrim(D_8007EE0C, m);
+            addPrim(gOt, m);
         }
     }
 }
@@ -2421,7 +2421,7 @@ void actorColorTask(ColorTask *task) {
     ColorTask *q = task;
     Actor *a = task->actor;
     s32 x, y, z;
-    s16 t = ((s32)task->time > (s32)D_1F800010) ? D_1F800010 : (s32)task->time;
+    s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
     stepColor(task, q, t);
     c.r = (u16)q->r >> 4;
@@ -2429,7 +2429,7 @@ void actorColorTask(ColorTask *task) {
     c.b = (u16)q->b >> 4;
     c.cd = 0;
     *(u32 *)&a->color = *(u32 *)&c;
-    q->time -= D_1F800010;
+    q->time -= gFrames;
     if (q->time <= 0) {
         *(u32 *)&a->color = *(u32 *)&q->to;
         actorTaskEnd(task);
@@ -2505,13 +2505,13 @@ void meshColorTask(ColorTask *task) {
     ColorTask *q = task;
     Actor *a = task->actor;
     s32 x, y, z;
-    s16 t = ((s32)task->time > (s32)D_1F800010) ? D_1F800010 : (s32)task->time;
+    s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
     stepColor(task, q, t);
     a->colors[q->n].r = (u16)q->r >> 4;
     a->colors[q->n].g = (u16)q->g >> 4;
     a->colors[q->n].b = (u16)q->b >> 4;
-    q->time -= D_1F800010;
+    q->time -= gFrames;
     if (q->time <= 0) {
         copyRGB(a->colors[q->n], q->to);
         actorTaskEnd(task);
@@ -2586,7 +2586,7 @@ void softFadeTask(ColorTask *task) {
     ColorTask *q = task;
     Actor *a = task->actor;
     s32 x, y, z;
-    s16 t = ((s32)task->time > (s32)D_1F800010) ? D_1F800010 : (s32)task->time;
+    s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
     stepColor(task, q, t);
     c.r = (u16)q->r >> 4;
@@ -2594,7 +2594,7 @@ void softFadeTask(ColorTask *task) {
     c.b = (u16)q->b >> 4;
     c.cd = 0;
     *(u32 *)&a->color = *(u32 *)&c;
-    q->time -= D_1F800010;
+    q->time -= gFrames;
     if (q->time <= 0) {
         *(u32 *)&a->color = *(u32 *)&q->to;
         actorClearFlags(a, ACTOR_TRANSLUCENT);
@@ -2652,7 +2652,7 @@ s32 kz_SoftFadeRGB(Actor *a) {
         actorSetDraw(a, actorDrawFading);
         o = findBattleChar(a);
         if (!o) {
-            errorPrint(NOT_FOUND, "kz_SoftFadeRGB()", D_800A0F00[arg[2]]);
+            errorPrint(NOT_FOUND, "kz_SoftFadeRGB()", gWhoNames[arg[2]]);
         }
         v = 0x3D40;
         if (!((o->w14 >> 10) & 1)) {
@@ -2697,7 +2697,7 @@ s32 kz_LightPosEL(Actor *a) {
         c = findTarget(a);
     }
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_LightPosEL()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_LightPosEL()", gWhoNames[arg[1]]);
     }
     {
         u16 k = arg[2];
@@ -2726,11 +2726,11 @@ void Kz_procLight(LightTask *t) {
     BattleChar *p;
 
     if (D_800A32D0[t->light] == 1) {
-        D_8007E8A8[t->light].w14 += t->speed * D_1F800010;
+        D_8007E8A8[t->light].w14 += t->speed * gFrames;
         if (D_8007E8A8[t->light].w14 < 0) {
             D_8007E8A8[t->light].w14 = 0;
         }
-        t->time -= D_1F800010;
+        t->time -= gFrames;
         if (t->time <= 0) {
             actorTaskEnd(t);
             D_800A32D0[t->light]--;
@@ -2894,7 +2894,7 @@ s32 kz_EnaElemMotion(Actor *a) {
 /* Change the size of the character. */
 void scaleTask(ScaleTask *t) {
     s32 n = t->time;
-    s32 dt = D_1F800010;
+    s32 dt = gFrames;
     Actor *a = t->actor;
 
     if (dt < n) {
@@ -2957,7 +2957,7 @@ s32 scriptScale(Actor *a) {
 /* Change the size of one bone. */
 void boneScaleTask(ScaleTask *t) {
     s32 n = t->time;
-    s32 d = D_1F800010;
+    s32 d = gFrames;
     Actor *a = t->actor;
     s32 k = t->bone;
 
@@ -3049,8 +3049,8 @@ s32 scriptSoundAt(Actor *a) {
     v.vx += m->t[0];
     v.vy += m->t[1];
     v.vz += m->t[2];
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     z = RotTransPers(&v, &sx, &p, &fl);
     sx = (s16)sx - 0xA0;
     if (sx < -0xA0) {
@@ -3210,11 +3210,11 @@ s32 kz_CallDamTarget(Actor *a) {
     }
     caster = findCaster(a);
     if (!caster) {
-        errorPrint(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[0]);
+        errorPrint(NOT_FOUND, "kz_CallDamTarget()", gWhoNames[0]);
     }
     c = lookupTarget(a->args[1]);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[1]);
+        errorPrint(NOT_FOUND, "kz_CallDamTarget()", gWhoNames[1]);
     }
     if (a != c->actor) {
         scriptStart(c->actor, caster->hC, 7);
@@ -3234,7 +3234,7 @@ s32 kz_CallDamTargetAll(Actor *a) {
     }
     caster = findCaster(a);
     if (!caster) {
-        errorPrint(NOT_FOUND, "kz_CallDamTargetAll()", D_800A0F00[0]);
+        errorPrint(NOT_FOUND, "kz_CallDamTargetAll()", gWhoNames[0]);
     }
     for (i = 0; (c = lookupTarget(i)) != 0; i++) {
         if (a != c->actor) {
@@ -3249,14 +3249,14 @@ void rumbleTask(RumbleTask *t) {
     s16 d;
     s32 m;
 
-    controllerRumble(&D_8007E9E8[t->pad], 0, t->force);
+    controllerRumble(&gControllers[t->pad], 0, t->force);
     d = t->time;
-    if (t->time > D_1F800010) {
-        d = D_1F800010;
+    if (t->time > gFrames) {
+        d = gFrames;
     }
     m = t->speed * d;
     t->force += m;
-    t->time -= D_1F800010;
+    t->time -= gFrames;
     if (t->time <= 0) {
         actorTaskEnd(t);
     }
@@ -3292,7 +3292,7 @@ void linkTask(LinkTask *t) {
     t->other->pos.vy = (b.vy - t->dy) << 12;
     t->other->pos.vz = (b.vz - t->dz) << 12;
     if (t->time != 0) {
-        t->time -= D_1F800010;
+        t->time -= gFrames;
         if (t->time <= 0) {
             actorTaskEnd(t);
         }
@@ -3321,7 +3321,7 @@ s32 kz_LinkEid(Actor *a) {
     }
     getCasterOrTarget(c, arg);
     if (c == 0) {
-        errorPrint(NOT_FOUND, "kz_LinkEid()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_LinkEid()", gWhoNames[arg[1]]);
     }
     other = c->actor;
     actorGetPointPos(other, arg[4], &v);
@@ -3371,7 +3371,7 @@ s32 kz_TimRectTo(Actor *a) {
 
     getCasterOrTarget(c, arg);
     if (!c) {
-        errorPrint(NOT_FOUND, "kz_TimRectTo()", D_800A0F00[arg[1]]);
+        errorPrint(NOT_FOUND, "kz_TimRectTo()", gWhoNames[arg[1]]);
     }
     actorGetTexturePos(c->actor, &r[0], &r[1]);
     D_800D9B30.vx = ((u8 *)arg)[6] + r[0];

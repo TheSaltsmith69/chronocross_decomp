@@ -446,7 +446,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
-    CompMatrix(D_8007ED6C, &out, &out);
+    CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
 }
@@ -458,10 +458,10 @@ void groundPieceTask(Ob *p) {
 
     memset(&r, 0, 8);
     v = D_801C800C;
-    p->h0 += D_1F800010;
+    p->h0 += gFrames;
     if (p->h2 < p->h0) {
         if (p->h0 < p->h6) {
-            d = (s16)(u16)D_1F800010;
+            d = (s16)(u16)gFrames;
             p->v18.vx += p->h30 * d;
             p->v18.vy += p->h32 * d;
             p->v18.vz += p->h34 * d;
@@ -484,7 +484,7 @@ void groundPieceTask(Ob *p) {
         v.vz = p->v18.vz >> 4;
     }
     modelRotateAbout((VECTOR *)p->p8, &r, &v);
-    modelDraw(p->w38, D_8007EE0C);
+    modelDraw(p->w38, gOt);
     if (p->h0 > p->h4) {
         for (i = 0; i < 5; i++) {
             SVECTOR q = D_801C801C;
@@ -517,20 +517,20 @@ void groundShardTask(Ob2 *o) {
     if (o->h0 >= o->h2) {
         if (o->h0 < o->h6 + 0x28) {
             if (o->h0 < o->h6) {
-                o->r28.vx += o->s30.vx * D_1F800010;
-                o->r28.vy += o->s30.vy * D_1F800010;
-                o->r28.vz += o->s30.vz * D_1F800010;
-                o->w1C -= D_1F800010 * 200;
+                o->r28.vx += o->s30.vx * gFrames;
+                o->r28.vy += o->s30.vy * gFrames;
+                o->r28.vz += o->s30.vz * gFrames;
+                o->w1C -= gFrames * 200;
             } else {
-                o->w1C += D_1F800010 * 100;
+                o->w1C += gFrames * 100;
             }
-            modelDraw(o->w38, D_8007EE0C);
+            modelDraw(o->w38, gOt);
         } else {
-            if (o->h40[0] > 0) o->h40[0] -= D_1F800010 * 13;
+            if (o->h40[0] > 0) o->h40[0] -= gFrames * 13;
             else o->h40[0] = 0;
-            if (o->h40[1] > 0) o->h40[1] -= D_1F800010 * 13;
+            if (o->h40[1] > 0) o->h40[1] -= gFrames * 13;
             else o->h40[1] = 0;
-            if (o->h40[2] > 0) o->h40[2] -= D_1F800010 * 13;
+            if (o->h40[2] > 0) o->h40[2] -= gFrames * 13;
             else o->h40[2] = 0;
             c[0] = (u16)o->h40[0] >> 4;
             c[1] = (u16)o->h40[1] >> 4;
@@ -538,13 +538,13 @@ void groundShardTask(Ob2 *o) {
             modelSetColor((s32)o->w38, c);
             modelSetFlags((s32)o->w38, 2);
             modelSetBlend((s32)o->w38, 1);
-            modelDraw(o->w38, D_8007EE0C);
+            modelDraw(o->w38, gOt);
             modelSetColor((s32)o->w38, c);
             modelSetBlend((s32)o->w38, 2);
-            modelDraw(o->w38, D_8007EE0C);
+            modelDraw(o->w38, gOt);
         }
     }
-    o->h0 += D_1F800010;
+    o->h0 += gFrames;
     if (o->h4 < o->h0) taskFree(o);
 }
 
@@ -675,13 +675,13 @@ q->w8 = q->w8 & ~0x80;
 void programFrame(void) {
     RECT r = D_801C8034;
 
-    D_801C80AC += D_1F800010;
+    D_801C80AC += gFrames;
     if (D_801C80B8 == 0x100) {
-        D_801C80B4 += D_1F800010;
+        D_801C80B4 += gFrames;
         D_801C80FC->h12 = 1;
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
-        groundDrawWithHole((Ground *)D_801C80FC, D_8007EE0C, (s16 *)&r);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
+        groundDrawWithHole((Ground *)D_801C80FC, gOt, (s16 *)&r);
         if (D_801C80B4 > D_801C82BC) {
             D_801C80B8 = 0;
         }

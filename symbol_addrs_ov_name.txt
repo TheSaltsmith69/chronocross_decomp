@@ -45,3 +45,6 @@ nameSoundVolume = 0x801D5E58; // type:func
 // ---- ov_field ----
 timToVram = 0x800DC7EC; // type:func
 dbgPadDraw = 0x800DDF50; // type:func
+
+// variables
+gMenuFont = 0x800E6908;

@@ -91,7 +91,7 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     CVECTOR o[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
-    POLY_FT3 *p = (POLY_FT3 *)D_1F800014;
+    POLY_FT3 *p = (POLY_FT3 *)gPacket;
     s32 i;
     s16 d, h1, h2;
 
@@ -116,8 +116,8 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         gte_avsz3();
         p->tag.len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) {
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) {
             continue;
         }
         copyUV3(p, f);
@@ -136,7 +136,7 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         }
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* Draw the shaded triangles that are not in the grid. */
@@ -144,7 +144,7 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     CVECTOR o0[2], o1[2], o2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
-    POLY_GT3 *p = (POLY_GT3 *)D_1F800014;
+    POLY_GT3 *p = (POLY_GT3 *)gPacket;
     s32 i;
     s16 d;
     u16 h1, h2;
@@ -169,8 +169,8 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         gte_avsz3();
         p->tag.len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) {
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) {
             continue;
         }
         copyUV3(p, f);
@@ -186,7 +186,7 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         setABR(p, h2);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* As groundDrawShaded, with fog. */
@@ -194,7 +194,7 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     CVECTOR o0[2], o1[2], o2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, dp;
-    POLY_GT3 *p = (POLY_GT3 *)D_1F800014;
+    POLY_GT3 *p = (POLY_GT3 *)gPacket;
     s32 i;
     s16 d;
     u16 h1, h2;
@@ -220,8 +220,8 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         gte_avsz3();
         p->tag.len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) {
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) {
             continue;
         }
         copyUV3(p, f);
@@ -240,7 +240,7 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         setABR(p, h2);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* As groundDrawFlat, with fog: each corner has its own then. */
@@ -248,7 +248,7 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     CVECTOR o0[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, dp;
-    POLY_GT3 *p = (POLY_GT3 *)D_1F800014;
+    POLY_GT3 *p = (POLY_GT3 *)gPacket;
     s32 i;
     s16 d;
     u16 h1, h2;
@@ -274,8 +274,8 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         gte_avsz3();
         p->tag.len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) {
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) {
             continue;
         }
         colorMul(&o0[0], (CVECTOR *)&col, &f->c);
@@ -292,7 +292,7 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         setABR(p, h2);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 /* Draw the cells of the grid, but not those inside box (left, front, right, back). Cells close to the camera
@@ -314,7 +314,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
     POLY_GT4 *p;
 
     n = 0;
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     col = D_800D9AB0;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -361,8 +361,8 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                     z = sz[3];
                 }
                 z >>= 2;
-                z >>= D_800A1204;
-                if (z >> (0xE - D_800A1204)) {
+                z >>= gDepthShift;
+                if (z >> (0xE - gDepthShift)) {
                     continue;
                 }
                 if (z < 0) {
@@ -538,7 +538,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&D_1F800014;
+        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
         *pp = p;
@@ -562,7 +562,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
     POLY_GT4 *p;
 
     n = 0;
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     col = D_800D9AB0;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -617,8 +617,8 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                     z = sz[3];
                 }
                 z >>= 2;
-                z >>= D_800A1204;
-                if (z >> (0xE - D_800A1204)) {
+                z >>= gDepthShift;
+                if (z >> (0xE - gDepthShift)) {
                     continue;
                 }
                 if (z < 0) {
@@ -805,7 +805,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&D_1F800014;
+        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
         *pp = p;
@@ -832,7 +832,7 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
     POLY_GT4 *p;
 
     n = 0;
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     col = D_800D9AB0;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -909,8 +909,8 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
                     }
                     gte_avsz3();
                     gte_stotz(&z);
-                    z >>= D_800A1204;
-                    if (z >> (0xE - D_800A1204)) {
+                    z >>= gDepthShift;
+                    if (z >> (0xE - gDepthShift)) {
                         continue;
                     }
                     setUV4(p, ua[i], va[i], ub[i], vb[i], ua[i + 1], va[i + 1], ub[i + 1], vb[i + 1]);
@@ -932,7 +932,7 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&D_1F800014;
+        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
         *pp = p;
@@ -959,7 +959,7 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
     POLY_GT4 *p;
 
     n = 0;
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     col = D_800D9AB0;
     v[0].vy = 0;
     v[1].vy = 0;
@@ -1051,8 +1051,8 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
                     }
                     gte_avsz3();
                     gte_stotz(&z);
-                    z >>= D_800A1204;
-                    if (z >> (0xE - D_800A1204)) {
+                    z >>= gDepthShift;
+                    if (z >> (0xE - gDepthShift)) {
                         continue;
                     }
                     setUV4(p, ua[i], va[i], ub[i], vb[i], ua[i + 1], va[i + 1], ub[i + 1], vb[i + 1]);
@@ -1074,7 +1074,7 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
         }
     }
     {
-        POLY_GT4 **pp = (POLY_GT4 **)&D_1F800014;
+        POLY_GT4 **pp = (POLY_GT4 **)&gPacket;
 
         UNUSED_SLOT();
         *pp = p;
@@ -1229,7 +1229,7 @@ void numberRemove(ShownValue *n) {
 
 /* Task: keep the place of a number for a while. */
 void numberTask(ShownValue *p) {
-    p->time -= D_1F800010;
+    p->time -= gFrames;
     if (p->time < 0) {
         numberRemove(p);
     }
@@ -1247,10 +1247,10 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     s32 wait = 0, unused;
 
     actorAttachPoint(c->actor, 0xB, v, &m);
-    ApplyMatrix(D_8007ED6C, v, &w);
-    w.vx += D_8007ED6C->t[0];
-    w.vy += D_8007ED6C->t[1];
-    w.vz += D_8007ED6C->t[2];
+    ApplyMatrix(gCameraMatrix, v, &w);
+    w.vx += gCameraMatrix->t[0];
+    w.vy += gCameraMatrix->t[1];
+    w.vz += gCameraMatrix->t[2];
     h = D_8006B230;
     if (__builtin_abs(w.vz) < h >> 2) {
         w.vz = h >> 2;
@@ -1399,7 +1399,7 @@ void digitFirstPart(Particle *a) {
     s16 wait = a->ground;    /* it does not bounce, so the field is free */
 
     if (wait > 0) {
-        wait -= D_1F800010;
+        wait -= gFrames;
         if (wait < 0) {
             wait = 0;
         }
@@ -1543,9 +1543,9 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
         D_8006B21C.vx = q.vx;
         D_8006B21C.vy = q.vy;
         D_8006B21C.vz = q.vz;
-        D_8006B214.vx = p.vx;
-        D_8006B214.vy = p.vy;
-        D_8006B214.vz = p.vz;
+        gCameraPos.vx = p.vx;
+        gCameraPos.vy = p.vy;
+        gCameraPos.vz = p.vz;
         cameraLook();
     }
 }
@@ -1732,7 +1732,7 @@ void actionRestore(void) {
     Actor *o;
     Model *m;
 
-    if (D_8006B3F4 == 0 || D_803483BC == 0) {
+    if (gDevMachine == 0 || D_803483BC == 0) {
         effectEnd();
     }
     c = lookupCaster(0);

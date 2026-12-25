@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct { u16 v[24][8]; u16 h180, h182, h184, h186, h188, h18A, h18C, h18E, h190, h192, h194, h196, h198, h19A, h19C, h19E, h1A0, h1A2, h1A4, h1A6, h1A8, h1AA, h1AC, h1AE, h1B0, h1B2, h1B4, h1B6, h1B8, h1BA; } Spu_htIRQ;
-extern volatile Spu_htIRQ *D_8006AE10_htIRQ asm("D_8006AE10");
+extern volatile Spu_htIRQ *_spu_RXX_htIRQ asm("_spu_RXX");
 extern volatile u32 *D_8006AE14_htIRQ asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_htIRQ asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_htIRQ asm("D_8006AE1C");
@@ -43,9 +43,9 @@ s32 SpuSetIRQ(s32 on) {
     u32 i;
 
     if (on == 0 || on == 3) {
-        D_8006AE10_htIRQ->h1AA &= ~0x40;
+        _spu_RXX_htIRQ->h1AA &= ~0x40;
         i = 0;
-        while (D_8006AE10_htIRQ->h1AA & 0x40) {
+        while (_spu_RXX_htIRQ->h1AA & 0x40) {
             if (++i > 0xF00) {
                 func_80043B28_htIRQ(D_80063B70_htIRQ, D_80063B80_htIRQ);
                 return -1;
@@ -53,9 +53,9 @@ s32 SpuSetIRQ(s32 on) {
         }
     }
     if (on == 1 || on == 3) {
-        D_8006AE10_htIRQ->h1AA |= 0x40;
+        _spu_RXX_htIRQ->h1AA |= 0x40;
         i = 0;
-        while (!(D_8006AE10_htIRQ->h1AA & 0x40)) {
+        while (!(_spu_RXX_htIRQ->h1AA & 0x40)) {
             if (++i > 0xF00) {
                 func_80043B28_htIRQ(D_80063B70_htIRQ, D_80063B90_htIRQ);
                 return -1;

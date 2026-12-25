@@ -63,7 +63,7 @@ s32 songKeep(void) {
 extern u16 D_8008ADB6;      /* D_8008AD48.number */
 /* Forget it. */
 s32 songForget(void) {
-    if (D_8008ABF8 == 0) {
+    if (gOldSong == 0) {
         D_8008ADB6 = 0;
     }
     return 0;
@@ -132,7 +132,7 @@ u32 soundGetVoices(void) {
     u32 r;
     u32 bit;
     SoundTrack *p;
-    m = D_8008BEB0.playing;
+    m = gSound.playing;
     if (!m) {
         return 0;
     }
@@ -155,7 +155,7 @@ s32 soundIsPlaying(u32 voices) {
     u32 m;
     u32 bit;
     SoundTrack *p;
-    if (voices == 0 || (m = D_8008BEB0.playing) == 0) {
+    if (voices == 0 || (m = gSound.playing) == 0) {
         return 0;
     }
     p = D_80089E40;
@@ -172,20 +172,20 @@ s32 soundIsPlaying(u32 voices) {
 
 /* Speed of the sounds: -2: a quarter, -1: half, 1: twice, 2: four times. */
 s32 soundSetSpeed(s32 speed) {
-    u32 v = D_8008BEB0.speed & ~0xF;
-    D_8008BEB0.speed = v;
+    u32 v = gSound.speed & ~0xF;
+    gSound.speed = v;
     switch (speed) {
     case -2:
-        D_8008BEB0.speed = v | 1;
+        gSound.speed = v | 1;
         break;
     case -1:
-        D_8008BEB0.speed = v | 2;
+        gSound.speed = v | 2;
         break;
     case 1:
-        D_8008BEB0.speed = v | 4;
+        gSound.speed = v | 4;
         break;
     case 2:
-        D_8008BEB0.speed = v | 8;
+        gSound.speed = v | 8;
         break;
     default:
         speed = 0;
@@ -488,7 +488,7 @@ extern s32 D_8008E46C;           /* D_8008E468.spuAddr */
 extern InstrumentFile D_8008BE70;    /* its start */
 s32 instrumentsPartsBegin(void) {
     D_8008E46C = 0;
-    D_8008E398.flags |= 1;
+    gSoundState.flags |= 1;
     return 0;
 }
 
@@ -496,7 +496,7 @@ s32 instrumentsPartsBegin(void) {
 s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
     u32 n;
     u32 m;
-    if (D_8008E398.flags & 1) {
+    if (gSoundState.flags & 1) {
         if (D_8008E468.spuAddr == 0) {
             if (soundFileCheck(src) == 0) {
                 soundCopy(src, &D_8008BE70, sizeof(InstrumentFile));
@@ -555,7 +555,7 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
             goto ret;
         }
     done:
-        D_8008E398.flags &= ~1;
+        gSoundState.flags &= ~1;
     }
 ret:
     return D_8008E468.size;
@@ -569,7 +569,7 @@ s32 instrumentsLoad2(void *file, s32 unused, s32 wait) {
 extern u8 D_8008ABF0[4];         /* CdlATV: left to left, left to right, right to right, right to left */
 /* Volume of the sound of the drive; in mono both sides get both channels, with 0.71 of it. */
 s32 cdSetVolume(u32 volume) {
-    if (D_8008E398.mode & 2) {
+    if (gSoundState.mode & 2) {
         u8 *p = D_8008ABF0;
         u8 v = (volume * 0xB570) >> 17;
         p[3] = v;
@@ -630,12 +630,12 @@ s32 streamStart(void *buffer, s32 size) {
 
 /* ... one more part is there: it is heard from the second one on. Returns the part that is being played. */
 s32 streamPartLoaded(void) {
-    D_8008E3A8.loaded++;
-    D_8008E3A8.part++;
-    if (D_8008E3A8.nparts - 1 < D_8008E3A8.part) {
-        D_8008E3A8.part = 0;
+    gSoundStream.loaded++;
+    gSoundStream.part++;
+    if (gSoundStream.nparts - 1 < gSoundStream.part) {
+        gSoundStream.part = 0;
     }
-    if ((D_8008E3A8.flags & 0x1000000) && D_8008E3A8.part >= 2) {
+    if ((gSoundStream.flags & 0x1000000) && gSoundStream.part >= 2) {
         streamBegin();
     }
     return D_8008E3DC;

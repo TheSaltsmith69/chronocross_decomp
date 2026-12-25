@@ -95,9 +95,9 @@ typedef struct {
     u32 w[10];
 } G3;
 
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern CVECTOR *D_801C8000;
-extern SVECTOR *D_801C8004;
+extern SVECTOR *gWobbleVerts;
 extern Actor *D_801C8008;
 extern s32 D_801C800C;
 extern s32 D_801C8010;
@@ -171,16 +171,16 @@ void screenNegativeTask(s16 *a0) {
     u32 *ot;
     s32 i;
 
-    ot = D_8007EE0C;
+    ot = gOt;
     GetDispEnv(&env);
-    a0[0] -= D_1F800010;
+    a0[0] -= gFrames;
     if (a0[0] < 0) {
         taskFree(a0);
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)D_1F800014;
-        D_1F800014 += sizeof(FT4);
+        p = (FT4 *)gPacket;
+        gPacket += sizeof(FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -204,8 +204,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)D_1F800014;
-        D_1F800014 += sizeof(F4);
+        f = (F4 *)gPacket;
+        gPacket += sizeof(F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -220,8 +220,8 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
@@ -230,13 +230,13 @@ void screenNegativeTask(s16 *a0) {
         rc = env.disp;
         rc.w = 64;
         rc.x += i * 64;
-        m = (DR_MOVE *)D_1F800014;
-        D_1F800014 += 0x18;
+        m = (DR_MOVE *)gPacket;
+        gPacket += 0x18;
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)D_1F800014;
-            D_1F800014 += sizeof(Stp);
+            Stp *s = (Stp *)gPacket;
+            gPacket += sizeof(Stp);
             s->len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
@@ -250,14 +250,14 @@ void wobbleChangeTask(Tk *t) {
     SVECTOR v;
     s32 s;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         if ((s16)t->h2 != 0) {
             v.vx = t->a.vx + (t->b.vx - t->a.vx) * (s16)t->h0 / (s16)t->h2;
             v.vy = t->a.vy + (t->b.vy - t->a.vy) * (s16)t->h0 / (s16)t->h2;
             v.vz = t->a.vz + (t->b.vz - t->a.vz) * (s16)t->h0 / (s16)t->h2;
             s = (s16)t->h14 + ((s16)t->h16 - (s16)t->h14) * (s16)t->h0 / (s16)t->h2;
         }
-        t->h0 += D_1F800010;
+        t->h0 += gFrames;
         if ((s16)t->h2 < (s16)t->h0) {
             v = t->b;
             s = (s16)t->h16;
@@ -285,7 +285,7 @@ void particleLightVerts(Ob *o) {
     r = (s16)(o->h50 / 6);
     q = -0x80;
     for (i = 0; i != D_801C800C; i++) {
-        s = &D_801C8004[i];
+        s = &gWobbleVerts[i];
         a.vx = s->vx - v.vx;
         a.vz = s->vz - v.vz;
         a.vy = s->vy - v.vy;
@@ -321,7 +321,7 @@ void programStart(void) {
     D_801C8008 = lookupTarget(0)->actor;
     actorCountVerts(D_801C8008, &D_801C800C);
     D_801C8000 = memAlloc((D_801C800C + 0x14) * 4, 1, 1);
-    D_801C8004 = memAlloc((D_801C800C + 0x14) * 8, 1, 1);
+    gWobbleVerts = memAlloc((D_801C800C + 0x14) * 8, 1, 1);
     i = 0;
     p = D_801C8000;
     D_801C8008->flags |= 1;
@@ -352,15 +352,15 @@ void programFrame(void) {
     u32 c;
 
     D_801C8008->flags &= 0xFFFE;
-    actorSetMotionSpeed(D_801C8008, (u16)D_1F800010 * (u16)D_801C8008->h2A);
+    actorSetMotionSpeed(D_801C8008, (u16)gFrames * (u16)D_801C8008->h2A);
     actorUpdateMotion(D_801C8008);
     actorBoneMatrices(D_801C8008);
     actorWorldMatrices(D_801C8008);
     actorDrawWobbling(D_801C8008);
     D_801C8008->flags |= 1;
-    x = (u16)D_801C8060.vx * (u16)D_1F800010;
-    y = (u16)D_801C8060.vy * (u16)D_1F800010;
-    z = (u16)D_801C8060.vz * (u16)D_1F800010;
+    x = (u16)D_801C8060.vx * (u16)gFrames;
+    y = (u16)D_801C8060.vy * (u16)gFrames;
+    z = (u16)D_801C8060.vz * (u16)gFrames;
     D_801C8068.vx += x;
     D_801C8068.vy += y;
     D_801C8068.vz += z;
@@ -376,8 +376,8 @@ void programEnd(void) {
     if (D_801C8000 != 0) {
         memFree(D_801C8000);
     }
-    if (D_801C8004 != 0) {
-        memFree(D_801C8004);
+    if (gWobbleVerts != 0) {
+        memFree(gWobbleVerts);
     }
     toolsRemoveCommands(D_801C8018);
     D_801C8008->flags = (u16) (D_801C8008->flags & 0xFFFE);
@@ -409,7 +409,7 @@ void programEnd(void) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
-/* Draw a model from the vertex list D_801C8004, which can wobble, with the vertex colours from D_801C8000. */
+/* Draw a model from the vertex list gWobbleVerts, which can wobble, with the vertex colours from D_801C8000. */
 void actorDrawWobbling(Actor *o) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
@@ -431,16 +431,16 @@ void actorDrawWobbling(Actor *o) {
     T4 *q4;
     T5 *q5;
 
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
-    old = D_800A123C;
-    D_800A123C = D_801C8004;
-    D_800A126C = D_801C8004;
-    D_800A1270 = D_801C8004;
-    actorTransformVerts(o, &D_800A123C);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
+    old = gVertBuffer;
+    gVertBuffer = gWobbleVerts;
+    gVertsDrawn = gWobbleVerts;
+    gVertsOut = gWobbleVerts;
+    actorTransformVerts(o, &gVertBuffer);
     gte_lddp_t(D_801C8010);
     if ((D_801C8060.vx | D_801C8060.vy | D_801C8060.vz) != 0) {
-        t = D_800A123C;
+        t = gVertBuffer;
         for (k = 0; k != D_801C800C; k++) {
             w.vx = rsin(D_801C8068.vx + (t->vx << D_801C8014));
             w.vy = rsin(D_801C8068.vy + (t->vz << D_801C8014));
@@ -454,8 +454,8 @@ void actorDrawWobbling(Actor *o) {
             t++;
         }
     }
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     num = *o->model->meshes;
     tp = o->tpage;
     cl = o->clut;
@@ -472,28 +472,28 @@ void actorDrawWobbling(Actor *o) {
                     p++;
                     q3 = (T3 *)*p++;
                     while (--n != -1) {
-                        pk = (void *)D_1F800014;
-                        D_1F800014 += 0x28;
+                        pk = (void *)gPacket;
+                        gPacket += 0x28;
                         SetPolyGT3(pk);
                         if (q3->i0 >= 0) {
-                            v0 = &D_801C8004[(q3->i0 >> 1) / 8];
-                            D_801C8004[(q3->i0 >> 1) / 8].pad = (q3->i0 >> 1) / 8;
+                            v0 = &gWobbleVerts[(q3->i0 >> 1) / 8];
+                            gWobbleVerts[(q3->i0 >> 1) / 8].pad = (q3->i0 >> 1) / 8;
                         } else {
                             v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q3->i1 >= 0) {
-                            v1 = &D_801C8004[(q3->i1 >> 1) / 8];
-                            D_801C8004[(q3->i1 >> 1) / 8].pad = (q3->i1 >> 1) / 8;
+                            v1 = &gWobbleVerts[(q3->i1 >> 1) / 8];
+                            gWobbleVerts[(q3->i1 >> 1) / 8].pad = (q3->i1 >> 1) / 8;
                         } else {
                             v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q3->i2 >= 0) {
-                            v2 = &D_801C8004[q3->i2 / 8];
-                            D_801C8004[q3->i2 / 8].pad = q3->i2 / 8;
+                            v2 = &gWobbleVerts[q3->i2 / 8];
+                            gWobbleVerts[q3->i2 / 8].pad = q3->i2 / 8;
                         } else {
                             v2 = &buf[(r + q3->i2 / 8) & 0x1F];
                         }
@@ -519,7 +519,7 @@ void actorDrawWobbling(Actor *o) {
                         if (opz > 0 && flg >= 0) {
                             gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             pk->r0 = D_801C8000[v0->pad].r;
                             pk->g0 = D_801C8000[v0->pad].g;
                             pk->b0 = D_801C8000[v0->pad].b;
@@ -546,16 +546,16 @@ void actorDrawWobbling(Actor *o) {
                             pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
                             if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0) {
                                 if (pk->r0 == 0x80) {
-                                    AddPrim(&D_8007EE0C[otz], pk);
+                                    AddPrim(&gOt[otz], pk);
                                 } else {
                                     SetSemiTrans(pk, 1);
-                                    pk2 = (void *)D_1F800014;
-                                    D_1F800014 += 0x34;
+                                    pk2 = (void *)gPacket;
+                                    gPacket += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
-                                    AddPrim(&D_8007EE0C[otz], pk);
-                                    AddPrim(&D_8007EE0C[otz], pk2);
+                                    AddPrim(&gOt[otz], pk);
+                                    AddPrim(&gOt[otz], pk2);
                                 }
                             }
                         }
@@ -566,30 +566,30 @@ void actorDrawWobbling(Actor *o) {
                     p++;
                     q4 = (T4 *)*p++;
                     while (--n != -1) {
-                        pf = (void *)D_1F800014;
-                        D_1F800014 += 0x14;
+                        pf = (void *)gPacket;
+                        gPacket += 0x14;
                         SetPolyF3(pf);
                         SetSemiTrans(pf, 0);
                         SetShadeTex(pf, 1);
                         if (q4->i0 >= 0) {
-                            v0 = &D_801C8004[q4->i0 / 8];
-                            D_801C8004[q4->i0 / 8].pad = q4->i0 / 8;
+                            v0 = &gWobbleVerts[q4->i0 / 8];
+                            gWobbleVerts[q4->i0 / 8].pad = q4->i0 / 8;
                         } else {
                             v0 = &buf[(r + q4->i0 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i1 >= 0) {
-                            v1 = &D_801C8004[q4->i1 / 8];
-                            D_801C8004[q4->i1 / 8].pad = q4->i1 / 8;
+                            v1 = &gWobbleVerts[q4->i1 / 8];
+                            gWobbleVerts[q4->i1 / 8].pad = q4->i1 / 8;
                         } else {
                             v1 = &buf[(r + q4->i1 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i2 >= 0) {
-                            v2 = &D_801C8004[q4->i2 / 8];
-                            D_801C8004[q4->i2 / 8].pad = q4->i2 / 8;
+                            v2 = &gWobbleVerts[q4->i2 / 8];
+                            gWobbleVerts[q4->i2 / 8].pad = q4->i2 / 8;
                         } else {
                             v2 = &buf[(r + q4->i2 / 8) & 0x1F];
                         }
@@ -615,8 +615,8 @@ void actorDrawWobbling(Actor *o) {
                         if (opz > 0 && flg >= 0) {
                             gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
-                            AddPrim(&D_8007EE0C[otz], pf);
+                            otz >>= gDepthShift;
+                            AddPrim(&gOt[otz], pf);
                         }
                         q4++;
                     }
@@ -627,39 +627,39 @@ void actorDrawWobbling(Actor *o) {
                     q4 = (T4 *)*p++;
                     while (--n != -1) {
                         if (q4->i0 >= 0) {
-                            v0 = &D_801C8004[q4->i0 / 8];
-                            D_801C8004[q4->i0 / 8].pad = q4->i0 / 8;
+                            v0 = &gWobbleVerts[q4->i0 / 8];
+                            gWobbleVerts[q4->i0 / 8].pad = q4->i0 / 8;
                         } else {
                             v0 = &buf[(r + q4->i0 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i1 >= 0) {
-                            v1 = &D_801C8004[q4->i1 / 8];
-                            D_801C8004[q4->i1 / 8].pad = q4->i1 / 8;
+                            v1 = &gWobbleVerts[q4->i1 / 8];
+                            gWobbleVerts[q4->i1 / 8].pad = q4->i1 / 8;
                         } else {
                             v1 = &buf[(r + q4->i1 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i2 >= 0) {
-                            v2 = &D_801C8004[q4->i2 / 8];
-                            D_801C8004[q4->i2 / 8].pad = q4->i2 / 8;
+                            v2 = &gWobbleVerts[q4->i2 / 8];
+                            gWobbleVerts[q4->i2 / 8].pad = q4->i2 / 8;
                         } else {
                             v2 = &buf[(r + q4->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q4->i3 >= 0) {
-                            v3 = &D_801C8004[q4->i3 / 8];
-                            D_801C8004[q4->i3 / 8].pad = q4->i3 / 8;
+                            v3 = &gWobbleVerts[q4->i3 / 8];
+                            gWobbleVerts[q4->i3 / 8].pad = q4->i3 / 8;
                         } else {
                             v3 = &buf[(r + q4->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pf = (void *)D_1F800014;
-                        D_1F800014 += 0x18;
+                        pf = (void *)gPacket;
+                        gPacket += 0x18;
                         SetPolyF4(pf);
                         SetSemiTrans(pf, 0);
                         SetShadeTex(pf, 1);
@@ -693,8 +693,8 @@ void actorDrawWobbling(Actor *o) {
                         if ((opz > 0 || opz2 <= 0) && flg >= 0) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
-                            AddPrim(&D_8007EE0C[otz], pf);
+                            otz >>= gDepthShift;
+                            AddPrim(&gOt[otz], pf);
                         }
                         q4++;
                     }
@@ -705,39 +705,39 @@ void actorDrawWobbling(Actor *o) {
                     q5 = (T5 *)*p++;
                     while (--n != -1) {
                         if (q5->i0 >= 0) {
-                            v0 = &D_801C8004[(q5->i0 >> 1) / 8];
-                            D_801C8004[(q5->i0 >> 1) / 8].pad = (q5->i0 >> 1) / 8;
+                            v0 = &gWobbleVerts[(q5->i0 >> 1) / 8];
+                            gWobbleVerts[(q5->i0 >> 1) / 8].pad = (q5->i0 >> 1) / 8;
                         } else {
                             v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i1 >= 0) {
-                            v1 = &D_801C8004[(q5->i1 >> 1) / 8];
-                            D_801C8004[(q5->i1 >> 1) / 8].pad = (q5->i1 >> 1) / 8;
+                            v1 = &gWobbleVerts[(q5->i1 >> 1) / 8];
+                            gWobbleVerts[(q5->i1 >> 1) / 8].pad = (q5->i1 >> 1) / 8;
                         } else {
                             v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i2 >= 0) {
-                            v2 = &D_801C8004[q5->i2 / 8];
-                            D_801C8004[q5->i2 / 8].pad = q5->i2 / 8;
+                            v2 = &gWobbleVerts[q5->i2 / 8];
+                            gWobbleVerts[q5->i2 / 8].pad = q5->i2 / 8;
                         } else {
                             v2 = &buf[(r + q5->i2 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
                         if (q5->i3 >= 0) {
-                            v3 = &D_801C8004[q5->i3 / 8];
-                            D_801C8004[q5->i3 / 8].pad = q5->i3 / 8;
+                            v3 = &gWobbleVerts[q5->i3 / 8];
+                            gWobbleVerts[q5->i3 / 8].pad = q5->i3 / 8;
                         } else {
                             v3 = &buf[(r + q5->i3 / 8) & 0x1F];
                         }
                         r++;
                         r &= 0x1F;
-                        pk = (void *)D_1F800014;
-                        D_1F800014 += 0x34;
+                        pk = (void *)gPacket;
+                        gPacket += 0x34;
                         SetPolyGT4(pk);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
@@ -769,7 +769,7 @@ void actorDrawWobbling(Actor *o) {
                         if ((opz > 0 || opz2 <= 0) && flg >= 0) {
                             gte_avsz4();
                             gte_stszotz_t(&otz);
-                            otz >>= D_800A1204;
+                            otz >>= gDepthShift;
                             pk->r0 = D_801C8000[v0->pad].r;
                             pk->g0 = D_801C8000[v0->pad].g;
                             pk->b0 = D_801C8000[v0->pad].b;
@@ -801,16 +801,16 @@ void actorDrawWobbling(Actor *o) {
                             pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
                             if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0 || pk->r3 != 0) {
                                 if (pk->r0 == 0x80) {
-                                    AddPrim(&D_8007EE0C[otz], pk);
+                                    AddPrim(&gOt[otz], pk);
                                 } else {
                                     SetSemiTrans(pk, 1);
-                                    pk2 = (void *)D_1F800014;
-                                    D_1F800014 += 0x34;
+                                    pk2 = (void *)gPacket;
+                                    gPacket += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
                                     pk2->clut = o->whiteClut;
-                                    AddPrim(&D_8007EE0C[otz], pk);
-                                    AddPrim(&D_8007EE0C[otz], pk2);
+                                    AddPrim(&gOt[otz], pk);
+                                    AddPrim(&gOt[otz], pk2);
                                 }
                             }
                         }
@@ -822,5 +822,5 @@ void actorDrawWobbling(Actor *o) {
             i++;
         } while (i < num);
     }
-    D_800A123C = old;
+    gVertBuffer = old;
 }

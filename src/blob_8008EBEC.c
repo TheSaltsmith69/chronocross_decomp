@@ -760,22 +760,22 @@ void modelDrawNormal(Model *m, u32 *ot) {
         k = (s32)*(u32 *)e >> 16;
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
-            if (D_1F800014 + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawNormalF3(m, e, ot);
             }
             break;
         case 0x30:
-            if (D_1F800014 + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawNormalG3(m, e, ot);
             }
             break;
         case 0x28:
-            if (D_1F800014 + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawNormalF4(m, e, ot);
             }
             break;
         case 0x38:
-            if (D_1F800014 + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawNormalG4(m, e, ot);
             }
             break;
@@ -836,22 +836,22 @@ void modelDrawFog(Model *m, u32 *ot) {
         k = (s32)*(u32 *)e >> 16;
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
-            if (D_1F800014 + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawFogF3(m, e, ot);
             }
             break;
         case 0x28:
-            if (D_1F800014 + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawFogF4(m, e, ot);
             }
             break;
         case 0x30:
-            if (D_1F800014 + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawFogG3(m, e, ot);
             }
             break;
         case 0x38:
-            if (D_1F800014 + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < D_1F80000C) {
+            if (gPacket + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < gPacketEnd) {
                 modelDrawFogG4(m, e, ot);
             }
             break;
@@ -1027,8 +1027,8 @@ void actorBoneMatrices(Actor *a) {
     } else {                                    \
         RotMatrixZYX(&a->rot, &m);              \
     }                                           \
-    if (D_800A1258 != NULL) {                   \
-        MulMatrix2(D_800A1258, &m);             \
+    if (gParentMatrix != NULL) {                   \
+        MulMatrix2(gParentMatrix, &m);             \
     }                                           \
     s.vx = a->scale.vx;                         \
     s.vy = a->scale.vy;                         \
@@ -2180,7 +2180,7 @@ void actorUpdateMotion(Actor *a) {
         } while (--n);
         switch ((a->flags & ACTOR_BLEND_HOW) >> 13) {
         case 1:                         /* fast, then slower: a quarter of what is left */
-            for (dt = D_1F800010; dt != 0; dt--) {
+            for (dt = gFrames; dt != 0; dt--) {
                 i = 0x1000 - w;
                 if (i < 4) {
                     w = 0x1000;
@@ -2190,13 +2190,13 @@ void actorUpdateMotion(Actor *a) {
             }
             break;
         case 0:                         /* the others are all the same */
-            w += 0x1000 / a->blendTime * D_1F800010;
+            w += 0x1000 / a->blendTime * gFrames;
             break;
         case 2:
-            w += 0x1000 / a->blendTime * D_1F800010;
+            w += 0x1000 / a->blendTime * gFrames;
             break;
         case 3:
-            w += 0x1000 / a->blendTime * D_1F800010;
+            w += 0x1000 / a->blendTime * gFrames;
             break;
         }
         if (w > 0x1000) {
@@ -2575,7 +2575,7 @@ void headLookMove(Actor *a, Bone *unused, s32 bone) {
     if (hi > 0x200) {
         hi = 0x200;
     }
-    n = D_1F800010;
+    n = gFrames;
     u = a->headDir;
     d = v;
     for (; n != 0; n--) {
@@ -2628,18 +2628,18 @@ void actorEmpty1(void) {
 /* Memory for the corners of the character that is drawn: their places on the screen, then their depths. n: of the biggest one. */
 void allocVertexBuffer(s32 n, s32 top) {
     memNameNext("VERTEX BUF");
-    D_800A1270 = D_800A123C = memAlloc(n * sizeof(SVECTOR) + n * 4, top, 4);
-    D_800A126C = D_800A123C;
-    D_800A1224 = D_800A122C = D_800A1240 = (SVECTOR *)((u8 *)D_800A123C + n * 8);
+    gVertsOut = gVertBuffer = memAlloc(n * sizeof(SVECTOR) + n * 4, top, 4);
+    gVertsDrawn = gVertBuffer;
+    gDepthsDrawn = gDepthsOut = gDepthBuffer = (SVECTOR *)((u8 *)gVertBuffer + n * 8);
 }
 
 /* Free it. */
 void freeVertexBuffer(void) {
-    if (D_800A123C != NULL) {
-        memFree(D_800A123C);
-        D_800A1270 = NULL;
-        D_800A123C = NULL;
-        D_800A126C = NULL;
+    if (gVertBuffer != NULL) {
+        memFree(gVertBuffer);
+        gVertsOut = NULL;
+        gVertBuffer = NULL;
+        gVertsDrawn = NULL;
     }
 }
 
@@ -2679,7 +2679,7 @@ void modelDrawLit(Model *m, u32 *ot);
 /* Close and open the eyes now and then. */
 void actorBlink(Actor *a) {
     if (a->flags & ACTOR_BLINKS) {
-        a->blinkTime -= D_1F800010;
+        a->blinkTime -= gFrames;
         if (a->blinkTime <= 0) {
             s32 n;
 
@@ -2744,17 +2744,17 @@ void actorSetEyes(Actor *a, s32 n) {
         from = D_800A0E50[i].r[n];
         from2 = D_800A0E50[i].r[n];
         from2.x += 0x10;
-        p = (DR_MOVE *)D_1F800014;
-        if ((u8 *)(p + 2) < D_1F80000C) {
-            D_1F800014 = (u8 *)(p + 2);
+        p = (DR_MOVE *)gPacket;
+        if ((u8 *)(p + 2) < gPacketEnd) {
+            gPacket = (u8 *)(p + 2);
             SetDrawMove(p, &from, left.x, left.y);
             SetDrawMove(p + 1, &from2, right.x, right.y);
             z = 10 - e->drawn;      /* later ones are drawn first, so that the last one wins */
             if (z < 0) {
                 z = 0;
             }
-            addPrim(D_8007EE0C + z, p);
-            addPrim(D_8007EE0C + z, p + 1);
+            addPrim(gOt + z, p);
+            addPrim(gOt + z, p + 1);
         }
         e->eyes = n;
         e->drawn++;
@@ -2929,7 +2929,7 @@ void actorMakeWeapons(Actor *a, s32 top) {
         actorStartColorLights(a);
     }
 }
-/* For D_800A0F00. */
+/* For gWhoNames. */
 const char D_8008EA5C[] = "GET_ACTOR";
 const char D_8008EA68[] = "GET_TARGET";
 const char D_8008EA74[] = "GET_CASTER";
@@ -2990,7 +2990,7 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
                 SetColorMatrix(&D_800A11E0);
                 SetBackColor(0xC0, 0xC0, 0xC0);
             }
-            CompMatrix(D_800A1274, &m, &own);
+            CompMatrix(gActorCamera, &m, &own);
             SetRotMatrix(&own);
             SetTransMatrix(&own);
             flags = model->flags;
@@ -3108,11 +3108,11 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     u32 i0, i1, i2;
     POLY_GT3 *p;
 
-    p = (POLY_GT3 *)D_1F800014;
+    p = (POLY_GT3 *)gPacket;
     light = D_800A1210;
     eye = D_800A1218;
     add = m->h26;
-    shift = D_800A1204;
+    shift = gDepthShift;
     face = D_800A1278;
     last = (1 << (14 - shift)) - 1;
     translucent = m->flags & MODEL_TRANSLUCENT;
@@ -3122,7 +3122,7 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     f = ((PrimList *)f)->data;
     verts = m->verts;
     normals = m->faceNormals;
-    if ((u8 *)(p + n) < D_1F80000C) {
+    if ((u8 *)(p + n) < gPacketEnd) {
         while (--n != -1) {
             i1 = *(u32 *)&f->i0;
             i2 = *(u32 *)f->uv2;
@@ -3186,7 +3186,7 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
             } while (0);
             face++;
         }
-        D_1F800014 = (u8 *)p;
+        gPacket = (u8 *)p;
     }
 }
 
@@ -3200,11 +3200,11 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     u32 i0, i1, i2, i3;
     POLY_GT4 *p;
 
-    p = (POLY_GT4 *)D_1F800014;
+    p = (POLY_GT4 *)gPacket;
     light = D_800A1210;
     eye = D_800A1218;
     add = m->h26;
-    shift = D_800A1204;
+    shift = gDepthShift;
     face = D_800A1278;
     last = (1 << (14 - shift)) - 1;
     translucent = m->flags & MODEL_TRANSLUCENT;
@@ -3214,7 +3214,7 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     f = ((PrimList *)f)->data;
     verts = m->verts;
     normals = m->faceNormals;
-    if ((u8 *)(p + n) < D_1F80000C) {
+    if ((u8 *)(p + n) < gPacketEnd) {
         while (--n != -1) {
             i1 = *(u32 *)&f->i[0];
             i3 = *(u32 *)&f->i[2];
@@ -3290,7 +3290,7 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
             f++;
             face++;
         }
-        D_1F800014 = (u8 *)p;
+        gPacket = (u8 *)p;
     }
 }
 
@@ -3516,7 +3516,7 @@ extern s16 *D_800A1280[];               /* the last SWITCH command; nothing read
 extern s32 D_800A32C4;
 extern s32 D_800A32F8;                  /* see unk_80040928.c */
 
-#define FRAMES (*(s16 *)0x1F800010)     /* D_1F800010 */
+#define FRAMES (*(s16 *)0x1F800010)     /* gFrames */
 void actorTaskInit(void);               /* no tasks */
 void actorTaskRunAll(void);             /* run them */
 
@@ -3996,7 +3996,7 @@ void particleTaskRun(GenTask *t) {
         particleTaskPlace(t, (SVECTOR *)v, m);
     }
     if (t->time != 0) {
-        t->time -= D_1F800010;
+        t->time -= gFrames;
         if (t->time <= 0) {
             actorTaskEnd(t);
         }
@@ -4043,7 +4043,7 @@ s32 scriptStartParticles(Actor *a) {
         bones = boneListParents(a, bone, &n);
         boneListPose(a, n, bones, time);
         boneListMatrices(a, n, bones);
-        boneListWorldMatrices(a, n, bones, -D_1F800010);
+        boneListWorldMatrices(a, n, bones, -gFrames);
         m = &a->bones[bones[0]].world;
         v = (s32)&points[arg->point.h];
     }
@@ -4223,7 +4223,7 @@ void initActors(void) {
     D_800A32F0 = 0xFF;
     D_800A125C = 0x200;
     D_800A32F8 = 0;
-    D_800A1258 = NULL;
+    gParentMatrix = NULL;
     D_800A1210.vx = 0;
     D_800A1210.vy = 0x1000;
     D_800A1210.vz = 0;
@@ -4241,14 +4241,14 @@ void updateActors(void) {
     s32 i;
     BattleChar *c;
 
-    D_800A1218 = D_8006B214;
-    p = (DR_STP *)D_1F800014;
-    if ((u8 *)(p + 1) < D_1F80000C) {
-        D_1F800014 = (u8 *)(p + 1);
+    D_800A1218 = gCameraPos;
+    p = (DR_STP *)gPacket;
+    if ((u8 *)(p + 1) < gPacketEnd) {
+        gPacket = (u8 *)(p + 1);
         setlen(p, 2);
         p->code[0] = 0xE6000000;
         p->code[1] = 0;
-        addPrim(D_8007EE0C, p);
+        addPrim(gOt, p);
     }
     if (D_8006B479 == 1) {
         updateBlinks();
@@ -4260,10 +4260,10 @@ void updateActors(void) {
 
         if (a != NULL) {
             /* half between two key frames, and the game is slow: go on only to the next key frame */
-            if (*(u8 *)&a->time == 0x80 && D_1F800010 == 4) {
+            if (*(u8 *)&a->time == 0x80 && gFrames == 4) {
                 actorSetMotionSpeed(a, a->h2A * 2);
             } else {
-                actorSetMotionSpeed(a, D_1F800010 * a->h2A);
+                actorSetMotionSpeed(a, gFrames * a->h2A);
             }
             scriptRun(a);
         }
@@ -4459,8 +4459,8 @@ void actorDrawNormal(Actor *a, u32 *ot) {
     s32 i, n;
     u8 f;
 
-    D_800A1270 = D_800A126C = D_800A123C;
-    D_800A122C = D_800A1224 = D_800A1240;
+    gVertsOut = gVertsDrawn = gVertBuffer;
+    gDepthsOut = gDepthsDrawn = gDepthBuffer;
     if (!(a->flags & ACTOR_HIDDEN)) {
         if (a->flags & LIGHTING) {
             actorGetPointPos(a, 9, &v);
@@ -4470,21 +4470,21 @@ void actorDrawNormal(Actor *a, u32 *ot) {
             lightsApply(&s, 0);
         }
         if (a->flags & LIGHTING) {
-            actorSkin(a, D_800A1270, D_800A122C);
+            actorSkin(a, gVertsOut, gDepthsOut);
         } else {
             n = actorFileCountMeshes(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
             if (f & MESH_LIGHTING) {
-                actorSkin(a, D_800A1270, D_800A122C);
+                actorSkin(a, gVertsOut, gDepthsOut);
             } else {
-                actorTransformVerts(a, &D_800A1270);
+                actorTransformVerts(a, &gVertsOut);
             }
         }
         actorGetBox(a, &a->min, &a->max);
-        gte_SetRotMatrix(D_800A1274);
-        gte_SetTransMatrix(D_800A1274);
+        gte_SetRotMatrix(gActorCamera);
+        gte_SetTransMatrix(gActorCamera);
         actorDrawMeshes(a, ot);
         if (a->flags & ACTOR_SHADOW) {
             shadowDraw(a, ot);
@@ -4533,7 +4533,7 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
                         D_800A1244.cd = c.cd;
                         actorDrawFT3(a, data, count, ot);
-                    } else if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
+                    } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawMeshFT3Far(a, data, count, ot);
                         } else {
@@ -4545,7 +4545,7 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
                         D_800A1244.cd = c.cd;
                         actorDrawFT4(a, data, count, ot);
-                    } else if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
+                    } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawMeshFT4Far(a, data, count, ot);
                         } else {
@@ -4570,11 +4570,11 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", actorDrawMeshFT4Far);
 /* The corners on the screen, the box, then all meshes. */
 #define DRAW_ACTOR(a, ot, meshes) \
     if (!(a->flags & ACTOR_HIDDEN)) { \
-        D_800A1270 = D_800A126C = D_800A123C; \
-        actorTransformVerts(a, &D_800A1270); \
+        gVertsOut = gVertsDrawn = gVertBuffer; \
+        actorTransformVerts(a, &gVertsOut); \
         actorGetBox(a, &a->min, &a->max); \
-        gte_SetRotMatrix(D_800A1274); \
-        gte_SetTransMatrix(D_800A1274); \
+        gte_SetRotMatrix(gActorCamera); \
+        gte_SetTransMatrix(gActorCamera); \
         meshes(a, ot); \
         if (a->flags & ACTOR_SHADOW) { \
             shadowDraw(a, ot); \
@@ -4610,7 +4610,7 @@ void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
 
                 switch (type & 0xFFFF) {
                 case 0x24:
-                    if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
+                    if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawMirroredFT3Far(a, data, count, ot);
                         } else {
@@ -4619,7 +4619,7 @@ void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
                     }
                     break;
                 case 0x2C:
-                    if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
+                    if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawMirroredFT4Far(a, data, count, ot);
                         } else {
@@ -4671,7 +4671,7 @@ void actorDrawMeshesFading(Actor *a, u32 *ot) {
 
                 switch (type & 0xFFFF) {
                 case 0x24:
-                    if (D_1F800014 + count * (sizeof(POLY_FT3) * 2) < D_1F80000C) {
+                    if (gPacket + count * (sizeof(POLY_FT3) * 2) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawFadingFT3Far(a, data, count, ot);
                         } else {
@@ -4680,7 +4680,7 @@ void actorDrawMeshesFading(Actor *a, u32 *ot) {
                     }
                     break;
                 case 0x2C:
-                    if (D_1F800014 + count * (sizeof(POLY_FT4) * 2) < D_1F80000C) {
+                    if (gPacket + count * (sizeof(POLY_FT4) * 2) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
                             actorDrawFadingFT4Far(a, data, count, ot);
                         } else {
@@ -4726,32 +4726,32 @@ void modelDrawLit(Model *m, u32 *ot) {
         k = *(u32 *)e >> 16;
         switch (*(u32 *)e & 0x3C) {
         case 0x20:
-            if (D_1F800014 + k * sizeof(POLY_F3) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_F3) < gPacketEnd) {
                 drawLitF3(m, e, ot);
             }
             break;
         case 0x28:
-            if (D_1F800014 + k * sizeof(POLY_F4) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_F4) < gPacketEnd) {
                 drawLitF4(m, e, ot);
             }
             break;
         case 0x24:
-            if (D_1F800014 + k * sizeof(POLY_FT3) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_FT3) < gPacketEnd) {
                 drawLitFT3(m, e, ot);
             }
             break;
         case 0x2C:
-            if (D_1F800014 + k * sizeof(POLY_FT4) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_FT4) < gPacketEnd) {
                 drawLitFT4(m, e, ot);
             }
             break;
         case 0x34:
-            if (D_1F800014 + k * sizeof(POLY_GT3) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_GT3) < gPacketEnd) {
                 drawLitGT3(m, e, ot);
             }
             break;
         case 0x3C:
-            if (D_1F800014 + k * sizeof(POLY_GT4) < D_1F80000C) {
+            if (gPacket + k * sizeof(POLY_GT4) < gPacketEnd) {
                 drawLitGT4(m, e, ot);
             }
             break;
@@ -4766,11 +4766,11 @@ void modelDrawLit(Model *m, u32 *ot) {
     n.vy = -(normal).vy; \
     n.vz = -(normal).vz;
 #define NEW_PACKET(p, type) \
-    p = (type *)D_1F800014; \
-    D_1F800014 = (u8 *)(p + 1);
+    p = (type *)gPacket; \
+    gPacket = (u8 *)(p + 1);
 #define ADD_PACKET(ot, p, length) \
     gte_stotz(&otz); \
-    otz >>= D_800A1204; \
+    otz >>= gDepthShift; \
     gte_AddPrim(&ot[otz], p, length);
 #define LIGHT_CORNER(n, color, out) \
     gte_ldv0(&n); \

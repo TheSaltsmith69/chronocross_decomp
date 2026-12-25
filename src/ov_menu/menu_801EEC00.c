@@ -50,7 +50,7 @@ loop:
             case 3:
                 cardEventsClear();
                 k = 3;
-                _card_clear(D_801F3CB0 << 4);
+                _card_clear(gCard << 4);
                 cardEventWait();
                 break;
             }
@@ -281,39 +281,39 @@ void cardHandle(s32 op, s32 ev) {
         switch ((CardResult)ev) {
         case CARD_OK:
             D_801F44E0 = 0;
-            D_801F3CBC[D_801F3CB0] |= 1;
+            gCardStates[gCard] |= 1;
             D_801F3CC4 = 0;
             break;
         case CARD_TIMEOUT:
-            D_801F3CBC[D_801F3CB0] = 0;
+            gCardStates[gCard] = 0;
             D_801F3CC4++;
             break;
         case CARD_ERROR:
-            D_801F3CBC[D_801F3CB0] = 0;
+            gCardStates[gCard] = 0;
             D_801F3CC4++;
             break;
         case CARD_NEW:
-            D_801F3CBC[D_801F3CB0] = 1;
+            gCardStates[gCard] = 1;
             break;
         }
         break;
     case 2:
         switch ((CardResult)ev) {
         case CARD_OK:
-            D_801F3CBC[D_801F3CB0] |= 2;
-            if (D_801F3CBC[D_801F3CB0] & 2) {
-                D_801F3CBC[D_801F3CB0] |= 4;
+            gCardStates[gCard] |= 2;
+            if (gCardStates[gCard] & 2) {
+                gCardStates[gCard] |= 4;
             }
             D_801F44E0 = 0;
             break;
         case CARD_TIMEOUT:
-            D_801F3CBC[D_801F3CB0] = 0;
+            gCardStates[gCard] = 0;
             break;
         case CARD_ERROR:
-            D_801F3CBC[D_801F3CB0] = 0;
+            gCardStates[gCard] = 0;
             break;
         case CARD_UNFORMATTED:
-            D_801F3CBC[D_801F3CB0] |= 8;
+            gCardStates[gCard] |= 8;
             break;
         }
         D_801F3CA4 = 0;
@@ -335,14 +335,14 @@ void cardHandle(s32 op, s32 ev) {
             }
         }
         if (D_801F3CB8 != 0 && D_801F3CCC != 0) {
-            cardReadFile(D_801F3CB0 << 4, D_801F46A0, D_801F3CD0, 0, 0x2000);
+            cardReadFile(gCard << 4, D_801F46A0, gCardData, 0, 0x2000);
             D_801F3CB8--;
         } else {
             saveFree();
             D_801F44E0 = 0;
             D_801F3CCC = 0;
             D_801F3CA4 = 0;
-            D_801F3CBC[D_801F3CB0] = 0;
+            gCardStates[gCard] = 0;
         }
         break;
     case 4:
@@ -355,7 +355,7 @@ void cardHandle(s32 op, s32 ev) {
                 } else {
                     D_801F44CC = 0x80;
                 }
-                cardWriteFile(D_801F3CB0 << 4, D_801F46A0, &((s32 *)D_801F3CD0)[D_801F4B90 / 4], D_801F4B90 + 0x180, D_801F44CC);
+                cardWriteFile(gCard << 4, D_801F46A0, &((s32 *)gCardData)[D_801F4B90 / 4], D_801F4B90 + 0x180, D_801F44CC);
                 D_801F4B94 = D_801F4B90;
                 D_801F4B90 += D_801F44CC;
                 if (D_801F4B90 > 0x1E00) {
@@ -366,7 +366,7 @@ void cardHandle(s32 op, s32 ev) {
             } else {
                 D_801F3CA4 = 0;
                 D_801F3CAC = 0;
-                D_801F3CBC[D_801F3CB0] = 0;
+                gCardStates[gCard] = 0;
                 saveFree();
                 D_801F3CC8 = 0;
             }
@@ -376,11 +376,11 @@ void cardHandle(s32 op, s32 ev) {
                 D_801F3CB8--;
                 if (D_801F3CC8 > 0) {
                     for (i = 9; i != -1; i--) {
-                        if (cardWriteFile(D_801F3CB0 << 4, D_801F46A0, &((s32 *)D_801F3CD0)[D_801F4B94 / 4], D_801F4B94 + 0x180, D_801F44CC) == 0) break;
+                        if (cardWriteFile(gCard << 4, D_801F46A0, &((s32 *)gCardData)[D_801F4B94 / 4], D_801F4B94 + 0x180, D_801F44CC) == 0) break;
                     }
                 } else {
                     for (i = 9; i != -1; i--) {
-                        if (cardWriteFile(D_801F3CB0 << 4, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) break;
+                        if (cardWriteFile(gCard << 4, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) break;
                     }
                 }
                 if (i != 0) break;
@@ -404,11 +404,11 @@ void cardStart(void) {
     for (i = 14; i >= 0; i--) {
         D_801F46D0[i][0].name[0] = 0;
     }
-    D_801F3CBC[1] = 0;
+    gCardStates[1] = 0;
     D_801F3CA4 = 0;
-    D_801F3CB0 = 0;
+    gCard = 0;
     D_801F44E0 = 0;
-    D_801F3CBC[0] = 0;
+    gCardStates[0] = 0;
     D_801F3D30 = 0;
     EnterCriticalSection();
     D_801F468C = OpenEvent(SwCARD, EvSpIOE, EvMdINTR, cardEventDone);
@@ -448,14 +448,14 @@ void cardStop(void) {
 
 /* Ask whether the card is there. */
 void cardCheck(void) {
-    if ((D_801F3CA4 == 0) && (cardExist(D_801F3CB0 * 0x10) != 0)) {
+    if ((D_801F3CA4 == 0) && (cardExist(gCard * 0x10) != 0)) {
         D_801F3CA4 = 7;
     }
 }
 
 /* Read the file table of a card that is there. */
 void cardReadTable(void) {
-    if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 1) && !(D_801F3CBC[D_801F3CB0] & 4) && cardAccept(D_801F3CB0 << 4)) {
+    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 1) && !(gCardStates[gCard] & 4) && cardAccept(gCard << 4)) {
         D_801F3CA4 = 1;
     }
 }
@@ -468,29 +468,29 @@ void cardListFiles(void) {
     s32 i = 0;
     s32 j;
 
-    if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 4) && !(D_801F3CBC[D_801F3CB0] & 0x10)) {
-        D_801F4680[D_801F3CB0] = 0;
-        cardGetFiles(D_801F3CB0 << 4, D_801F3110, b, &n);
-        D_801F4680[D_801F3CB0] = n;
-        for (; i < D_801F4680[D_801F3CB0]; i++) {
-            D_801F46D0[i][D_801F3CB0] = b[i];
+    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 4) && !(gCardStates[gCard] & 0x10)) {
+        D_801F4680[gCard] = 0;
+        cardGetFiles(gCard << 4, D_801F3110, b, &n);
+        D_801F4680[gCard] = n;
+        for (; i < D_801F4680[gCard]; i++) {
+            D_801F46D0[i][gCard] = b[i];
         }
-        formatText(s, "%2d", D_801F4680[D_801F3CB0]);
-        D_801F46C8[D_801F3CB0] = 0;
-        for (i = 0; i < D_801F4680[D_801F3CB0]; i++) {
-            s32 m = D_801F46D0[i][D_801F3CB0].size / 8192;
+        formatText(s, "%2d", D_801F4680[gCard]);
+        D_801F46C8[gCard] = 0;
+        for (i = 0; i < D_801F4680[gCard]; i++) {
+            s32 m = D_801F46D0[i][gCard].size / 8192;
             for (j = 0; j < m; j++) {
-                D_801F4B98[D_801F46C8[D_801F3CB0]][D_801F3CB0] = i;
-                D_801F46C8[D_801F3CB0]++;
+                D_801F4B98[D_801F46C8[gCard]][gCard] = i;
+                D_801F46C8[gCard]++;
             }
         }
-        D_801F3CBC[D_801F3CB0] |= 0x10;
+        gCardStates[gCard] |= 0x10;
     }
 }
 
 /* Read the header of the next file. */
 void cardReadHeader(void) {
-    s32 v = D_801F3CBC[D_801F3CB0];
+    s32 v = gCardStates[gCard];
 
     if (!(v & 0x20) && D_801F3CA4 == 0 && (v & 0x10)) {
 loop:
@@ -498,10 +498,10 @@ loop:
             if (D_801F44E0 >= 0xF) {
                 D_801F44E0 = 0;
                 D_801F3CA4 = 0;
-                D_801F3CBC[D_801F3CB0] |= 0x20;
+                gCardStates[gCard] |= 0x20;
                 return;
             }
-            if (cardReadFile(D_801F3CB0 << 4, D_801F46D0[D_801F44E0][D_801F3CB0].name, &D_801F44E8, 0, 0x80) != 0) {
+            if (cardReadFile(gCard << 4, D_801F46D0[D_801F44E0][gCard].name, &D_801F44E8, 0, 0x80) != 0) {
                 D_801F44E0++;
                 goto loop;
             }
@@ -513,12 +513,12 @@ loop:
 /* Load file a. */
 void saveLoad(s32 a) {
     D_801F3C94 = 0;
-    if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 0x10)) {
-        D_801F3CD0 = memAlloc(0x2000, 0, 6);
+    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 0x10)) {
+        gCardData = memAlloc(0x2000, 0, 6);
         D_801F3CB8 = 3;
         D_801F3CCC = 1;
-        strcpy(D_801F46A0, D_801F46D0[a][D_801F3CB0].name);
-        cardReadFile(D_801F3CB0 << 4, D_801F46D0[a][D_801F3CB0].name, D_801F3CD0, 0, 0x2000);
+        strcpy(D_801F46A0, D_801F46D0[a][gCard].name);
+        cardReadFile(gCard << 4, D_801F46D0[a][gCard].name, gCardData, 0, 0x2000);
         D_801F3CA4 = 6;
     }
 }
@@ -531,7 +531,7 @@ void saveWrite(s32 a, s32 b) {
     s32 r;
     Resource *res;
 
-    if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 0x10)) {
+    if (D_801F3CA4 == 0 && (gCardStates[gCard] & 0x10)) {
         strcpy(D_801F46A0, "BASLUSP01041");
         strcat(D_801F46A0, "USCHRO\0"); /* FAKE: the \0 keeps gcc from sharing cardBlockIsOurs's "USCHRO" */
         formatText(buf, "%02d", a);
@@ -556,22 +556,22 @@ void saveWrite(s32 a, s32 b) {
         }
         bitsBegin(D_801F44E8.info);
         for (i = 0; i < 12; i++) {
-            bitsWrite(D_8006EBC8.names[0].b[i], 8);
+            bitsWrite(gSave.names[0].b[i], 8);
         }
         for (i = 0; i < 3; i++) {
-            bitsWrite(D_8006EBC8.b2DE4[i] != 0xFF ? menuCharacterOf(D_8006EBC8.b2DE4[i]) : 0xFF, 8);
+            bitsWrite(gSave.b2DE4[i] != 0xFF ? menuCharacterOf(gSave.b2DE4[i]) : 0xFF, 8);
         }
         bitsWrite(D_8006B488, 0x20);
-        bitsWrite(D_8006EBC8.money, 0x20);
-        bitsWrite((s16)D_8006EBC8.h30AC < 100 ? (s16)D_8006EBC8.h30AC : 99, 8);
-        bitsWrite(D_8006EBC8.h2310[0], 0x10);
-        bitsWrite(D_8006EBC8.h2310[0x3F], 2);
+        bitsWrite(gSave.money, 0x20);
+        bitsWrite((s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99, 8);
+        bitsWrite(gSave.h2310[0], 0x10);
+        bitsWrite(gSave.h2310[0x3F], 2);
         bitsEnd(D_801F44E8.info);
         cardReadFileIcon(a, D_801F44E8.icon, D_801F44E8.clut);
         if (b == 0) {
             i = 3;
             do {
-                r = cardCreateFile(D_801F3CB0 * 16, D_801F46A0, 1);
+                r = cardCreateFile(gCard * 16, D_801F46A0, 1);
                 if (r == 0) {
                     break;
                 }
@@ -585,7 +585,7 @@ void saveWrite(s32 a, s32 b) {
                 } else if (r != 0) {
                     D_801F3CAC = 10;
                     D_801F3CA4 = 0;
-                    D_801F3CBC[0] = 0;
+                    gCardStates[0] = 0;
                     saveFree();
                     return;
                 }
@@ -593,10 +593,10 @@ void saveWrite(s32 a, s32 b) {
         }
         saveSeal();
         D_801F4B90 = 0;
-        if (cardWriteFile(D_801F3CB0 * 16, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) {
+        if (cardWriteFile(gCard * 16, D_801F46A0, &D_801F44E8, 0, 0x180) != 0) {
             D_801F3CAC = 3;
             D_801F3CA4 = 0;
-            D_801F3CBC[0] = 0;
+            gCardStates[0] = 0;
             saveFree();
         } else {
             D_801F3CA4 = 3;
@@ -626,7 +626,7 @@ s32 saveSum(void *p, s32 n) {
 
 /* Put the checksum and the version into the data. */
 void saveSeal(void) {
-    CardData *p = D_801F3CD0;
+    CardData *p = gCardData;
     s32 sum;
 
     sum = saveSum(p, 0x1E78);
@@ -635,7 +635,7 @@ void saveSeal(void) {
     p->version = 0x106;
 }
 
-/* Pack the save data into D_801F3CD0; returns the size. */
+/* Pack the save data into gCardData; returns the size. */
 s32 savePack(void) {
     s32 i;
     s32 j;
@@ -644,44 +644,44 @@ s32 savePack(void) {
     u8 *p;
 
     if (D_8006B43D != 0) {
-        D_8006EBC8.w30B0 |= 0x400;
+        gSave.w30B0 |= 0x400;
     } else {
-        D_8006EBC8.w30B0 &= ~0x400;
+        gSave.w30B0 &= ~0x400;
     }
-    D_801F3CD0 = memAlloc(0x1E80, 0, 6);
-    if (D_8006EBC8.h2310[0xB8] != 0) {
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[0]].portrait = D_801F4054;
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[1]].portrait = D_801F4056;
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[2]].portrait = D_801F4058;
+    gCardData = memAlloc(0x1E80, 0, 6);
+    if (gSave.h2310[0xB8] != 0) {
+        gSave.chars[gSave.b2DE4[0]].portrait = D_801F4054;
+        gSave.chars[gSave.b2DE4[1]].portrait = D_801F4056;
+        gSave.chars[gSave.b2DE4[2]].portrait = D_801F4058;
     }
-    D_801F3CD0->w0 = D_8006EBC8.w2710[0];
-    D_801F3CD0->w4 = D_8006EBC8.w2710[1];
+    gCardData->w0 = gSave.w2710[0];
+    gCardData->w4 = gSave.w2710[1];
     for (i = 0; i < 0x200; i++) {
-        D_801F3CD0->h8[i] = D_8006EBC8.h2310[i];
+        gCardData->h8[i] = gSave.h2310[i];
     }
-    D_801F3CD0->time = D_8006B488;
-    D_801F3CD0->money = D_8006EBC8.money;
-    D_801F3CD0->recruited[0] = D_8006EBC8.recruited[0];
-    D_801F3CD0->recruited[1] = D_8006EBC8.recruited[1];
-    D_801F3CD0->w418 = D_8006EBC8.w30A8;
+    gCardData->time = D_8006B488;
+    gCardData->money = gSave.money;
+    gCardData->recruited[0] = gSave.recruited[0];
+    gCardData->recruited[1] = gSave.recruited[1];
+    gCardData->w418 = gSave.w30A8;
     for (i = 0; i < 4; i++) {
-        D_801F3CD0->b41C[i] = D_8006EBC8.b2DE4[i];
+        gCardData->b41C[i] = gSave.b2DE4[i];
     }
-    D_801F3CD0->w420 = D_8006EBC8.w30B0;
-    D_801F3CD0->b424 = D_8006EBC8.h30AC;
-    D_801F3CD0->b425 = D_8006EBC8.h30AE;
-    bitsBegin(D_801F3CD0->bits);
+    gCardData->w420 = gSave.w30B0;
+    gCardData->b424 = gSave.h30AC;
+    gCardData->b425 = gSave.h30AE;
+    bitsBegin(gCardData->bits);
     for (i = 0; i < 0x180; i++) {
-        bitsWrite(D_8006EBC8.h2718[i], 9);
+        bitsWrite(gSave.h2718[i], 9);
     }
     for (i = 0; i < 0x180; i++) {
-        bitsWrite(D_8006EBC8.b2A18[i], 7);
+        bitsWrite(gSave.b2A18[i], 7);
     }
     for (i = 0; i < 0xc0; i++) {
-        bitsWrite(D_8006EBC8.h2B98[i], 9);
+        bitsWrite(gSave.h2B98[i], 9);
     }
     for (i = 0; i < 0xc0; i++) {
-        bitsWrite(D_8006EBC8.b2D18[i], 7);
+        bitsWrite(gSave.b2D18[i], 7);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
@@ -689,107 +689,107 @@ s32 savePack(void) {
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].wB0 & 0xFF, 8);
+        bitsWrite(gSave.chars[i].wB0 & 0xFF, 8);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b2, 8);
+        bitsWrite(gSave.chars[i].b2, 8);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
-            bitsWrite(D_8006EBC8.chars[i].h40[j], 9);
+            bitsWrite(gSave.chars[i].h40[j], 9);
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b18, 7);
+        bitsWrite(gSave.chars[i].b18, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC0, 7);
+        bitsWrite(gSave.chars[i].bC0, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC1, 7);
+        bitsWrite(gSave.chars[i].bC1, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b1A, 7);
+        bitsWrite(gSave.chars[i].b1A, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC2, 7);
+        bitsWrite(gSave.chars[i].bC2, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC3, 7);
+        bitsWrite(gSave.chars[i].bC3, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b19, 7);
+        bitsWrite(gSave.chars[i].b19, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC4, 7);
+        bitsWrite(gSave.chars[i].bC4, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC5, 7);
+        bitsWrite(gSave.chars[i].bC5, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b1B, 7);
+        bitsWrite(gSave.chars[i].b1B, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC6, 7);
+        bitsWrite(gSave.chars[i].bC6, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC7, 7);
+        bitsWrite(gSave.chars[i].bC7, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b1C, 7);
+        bitsWrite(gSave.chars[i].b1C, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC8, 7);
+        bitsWrite(gSave.chars[i].bC8, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bC9, 7);
+        bitsWrite(gSave.chars[i].bC9, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].b1D, 7);
+        bitsWrite(gSave.chars[i].b1D, 7);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
-            bitsWrite(D_8006EBC8.h30B4[i * 8 + j], 10);
+            bitsWrite(gSave.h30B4[i * 8 + j], 10);
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].hB8, 10);
+        bitsWrite(gSave.chars[i].hB8, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h16, 10);
+        bitsWrite(gSave.chars[i].h16, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].hBC, 10);
+        bitsWrite(gSave.chars[i].hBC, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h20, 9);
+        bitsWrite(gSave.chars[i].h20, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h22, 9);
+        bitsWrite(gSave.chars[i].h22, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h24[0], 9);
+        bitsWrite(gSave.chars[i].h24[0], 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h24[1], 9);
+        bitsWrite(gSave.chars[i].h24[1], 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].h24[2], 9);
+        bitsWrite(gSave.chars[i].h24[2], 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].portrait, 9);
+        bitsWrite(gSave.chars[i].portrait, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].hBE, 10);
+        bitsWrite(gSave.chars[i].hBE, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bCA, 7);
+        bitsWrite(gSave.chars[i].bCA, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].bCB, 7);
+        bitsWrite(gSave.chars[i].bCB, 7);
     }
     for (i = 0; i < 0x2C; i++) {
-        p = D_8006EBC8.names[i].b;
+        p = gSave.names[i].b;
         for (j = 0; j < 6; j++) {
             v = *p++;
             if (v >= 0xF8) {
@@ -799,33 +799,33 @@ s32 savePack(void) {
             bitsWrite(v, 11);
         }
     }
-    bitsWrite(D_8006EBC8.w3794[0], 0x20);
-    bitsWrite(D_8006EBC8.w3794[1], 0x20);
-    bitsWrite(D_8006EBC8.gone[0], 0x20);
-    bitsWrite(D_8006EBC8.gone[1], 0x20);
+    bitsWrite(gSave.w3794[0], 0x20);
+    bitsWrite(gSave.w3794[1], 0x20);
+    bitsWrite(gSave.gone[0], 0x20);
+    bitsWrite(gSave.gone[1], 0x20);
     bitsWrite(D_800641A4, 0x20);
     bitsWrite(D_800641A8, 0x20);
     bitsWrite(D_800641AC, 0x20);
     bitsWrite(D_800641B0, 0x20);
-    bitsWrite(D_8006EBC8.w37BC[0], 0x20);
-    bitsWrite(D_8006EBC8.w37BC[1], 0x20);
+    bitsWrite(gSave.w37BC[0], 0x20);
+    bitsWrite(gSave.w37BC[1], 0x20);
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(D_8006EBC8.chars[i].wA8 & 0xFF, 8);
+        bitsWrite(gSave.chars[i].wA8 & 0xFF, 8);
     }
-    bitsWrite(D_8006EBC8.h37C4, 0x10);
-    bitsWrite(D_8006EBC8.chars[0].element, 0x8);
-    bitsWrite(D_8006EBC8.chars[43].element, 0x8);
-    bitsWrite(D_8006EBC8.w37C8[0], 0x20);
-    bitsWrite(D_8006EBC8.w37C8[1], 0x20);
+    bitsWrite(gSave.h37C4, 0x10);
+    bitsWrite(gSave.chars[0].element, 0x8);
+    bitsWrite(gSave.chars[43].element, 0x8);
+    bitsWrite(gSave.w37C8[0], 0x20);
+    bitsWrite(gSave.w37C8[1], 0x20);
     size = ((D_801F44C8 + 4) >> 3) + 0x5A7;
-    bitsEnd(D_801F3CD0->bits);
-    if (D_8006EBC8.h2310[0xB8] != 0) {
-        D_801F4054 = D_8006EBC8.chars[D_8006EBC8.b2DE4[0]].portrait;
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[0]].portrait = D_8006EBC8.h2310[0xB8];
-        D_801F4056 = D_8006EBC8.chars[D_8006EBC8.b2DE4[1]].portrait;
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[1]].portrait = D_8006EBC8.h2310[0xB9];
-        D_801F4058 = D_8006EBC8.chars[D_8006EBC8.b2DE4[2]].portrait;
-        D_8006EBC8.chars[D_8006EBC8.b2DE4[2]].portrait = D_8006EBC8.h2310[0xBA];
+    bitsEnd(gCardData->bits);
+    if (gSave.h2310[0xB8] != 0) {
+        D_801F4054 = gSave.chars[gSave.b2DE4[0]].portrait;
+        gSave.chars[gSave.b2DE4[0]].portrait = gSave.h2310[0xB8];
+        D_801F4056 = gSave.chars[gSave.b2DE4[1]].portrait;
+        gSave.chars[gSave.b2DE4[1]].portrait = gSave.h2310[0xB9];
+        D_801F4058 = gSave.chars[gSave.b2DE4[2]].portrait;
+        gSave.chars[gSave.b2DE4[2]].portrait = gSave.h2310[0xBA];
     }
     return size;
 }
@@ -841,7 +841,7 @@ void saveSetGrids(void) {
     filesWait(0);
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
-            D_8006EBC8.chars[i].h30[j] = h[i].h30[j];
+            gSave.chars[i].h30[j] = h[i].h30[j];
         }
     }
     memFree(h);
@@ -851,13 +851,13 @@ void saveSetGrids(void) {
 void saveUnpack(void) {
     s32 i, j, sum;
     u32 v;
-    CardFile *base = (CardFile *)D_801F3CD0;
+    CardFile *base = (CardFile *)gCardData;
     CardData *p;
     s32 ver;
     u8 *s;
 
     p = &base->data;
-    D_801F3CD0 = p;
+    gCardData = p;
     ver = *(s32 *)((u8 *)p + 0x1E78); /* p->version, which gives other code */
     sum = saveSum(p, 0x1E78);
     if (ver >= 0x103) {
@@ -865,39 +865,39 @@ void saveUnpack(void) {
     }
     if (sum != p->checksum) {
         D_801F3C94 = 2;
-        D_801F3CD0 = (CardData *)base;
+        gCardData = (CardData *)base;
         return;
     }
     D_801F3C94 = 1;
     saveSetGrids();
-    D_8006EBC8.w2710[0] = D_801F3CD0->w0;
-    D_8006EBC8.w2710[1] = D_801F3CD0->w4;
+    gSave.w2710[0] = gCardData->w0;
+    gSave.w2710[1] = gCardData->w4;
     for (i = 0; i < 0x200; i++) {
-        D_8006EBC8.h2310[i] = D_801F3CD0->h8[i];
+        gSave.h2310[i] = gCardData->h8[i];
     }
-    D_8006B488 = D_801F3CD0->time;
-    D_8006EBC8.money = D_801F3CD0->money;
-    D_8006EBC8.recruited[0] = D_801F3CD0->recruited[0];
-    D_8006EBC8.recruited[1] = D_801F3CD0->recruited[1];
-    D_8006EBC8.w30A8 = D_801F3CD0->w418;
+    D_8006B488 = gCardData->time;
+    gSave.money = gCardData->money;
+    gSave.recruited[0] = gCardData->recruited[0];
+    gSave.recruited[1] = gCardData->recruited[1];
+    gSave.w30A8 = gCardData->w418;
     for (i = 0; i < 4; i++) {
-        D_8006EBC8.b2DE4[i] = D_801F3CD0->b41C[i];
+        gSave.b2DE4[i] = gCardData->b41C[i];
     }
-    D_8006EBC8.w30B0 = D_801F3CD0->w420;
-    D_8006EBC8.h30AC = D_801F3CD0->b424;
-    D_8006EBC8.h30AE = D_801F3CD0->b425;
-    bitsBegin(D_801F3CD0->bits);
+    gSave.w30B0 = gCardData->w420;
+    gSave.h30AC = gCardData->b424;
+    gSave.h30AE = gCardData->b425;
+    bitsBegin(gCardData->bits);
     for (i = 0; i < 0x180; i++) {
-        D_8006EBC8.h2718[i] = bitsRead(9);
+        gSave.h2718[i] = bitsRead(9);
     }
     for (i = 0; i < 0x180; i++) {
-        D_8006EBC8.b2A18[i] = bitsRead(7);
+        gSave.b2A18[i] = bitsRead(7);
     }
     for (i = 0; i < 0xC0; i++) {
-        D_8006EBC8.h2B98[i] = bitsRead(9);
+        gSave.h2B98[i] = bitsRead(9);
     }
     for (i = 0; i < 0xC0; i++) {
-        D_8006EBC8.b2D18[i] = bitsRead(7);
+        gSave.b2D18[i] = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {
@@ -905,107 +905,107 @@ void saveUnpack(void) {
         }
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].wB0 = bitsRead(8) & 0xFF;
+        gSave.chars[i].wB0 = bitsRead(8) & 0xFF;
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b2 = bitsRead(8);
+        gSave.chars[i].b2 = bitsRead(8);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {
-            D_8006EBC8.chars[i].h40[j] = bitsRead(9);
+            gSave.chars[i].h40[j] = bitsRead(9);
         }
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b18 = bitsRead(7);
+        gSave.chars[i].b18 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC0 = bitsRead(7);
+        gSave.chars[i].bC0 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC1 = bitsRead(7);
+        gSave.chars[i].bC1 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b1A = bitsRead(7);
+        gSave.chars[i].b1A = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC2 = bitsRead(7);
+        gSave.chars[i].bC2 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC3 = bitsRead(7);
+        gSave.chars[i].bC3 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b19 = bitsRead(7);
+        gSave.chars[i].b19 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC4 = bitsRead(7);
+        gSave.chars[i].bC4 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC5 = bitsRead(7);
+        gSave.chars[i].bC5 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b1B = bitsRead(7);
+        gSave.chars[i].b1B = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC6 = bitsRead(7);
+        gSave.chars[i].bC6 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC7 = bitsRead(7);
+        gSave.chars[i].bC7 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b1C = bitsRead(7);
+        gSave.chars[i].b1C = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC8 = bitsRead(7);
+        gSave.chars[i].bC8 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bC9 = bitsRead(7);
+        gSave.chars[i].bC9 = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].b1D = bitsRead(7);
+        gSave.chars[i].b1D = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 8; j++) {
-            D_8006EBC8.h30B4[i * 8 + j] = bitsRead(10);
+            gSave.h30B4[i * 8 + j] = bitsRead(10);
         }
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].hB8 = bitsRead(10);
+        gSave.chars[i].hB8 = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h16 = bitsRead(10);
+        gSave.chars[i].h16 = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].hBC = bitsRead(10);
+        gSave.chars[i].hBC = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h20 = bitsRead(9);
+        gSave.chars[i].h20 = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h22 = bitsRead(9);
+        gSave.chars[i].h22 = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h24[0] = bitsRead(9);
+        gSave.chars[i].h24[0] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h24[1] = bitsRead(9);
+        gSave.chars[i].h24[1] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].h24[2] = bitsRead(9);
+        gSave.chars[i].h24[2] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].portrait = bitsRead(9);
+        gSave.chars[i].portrait = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].hBE = bitsRead(10);
+        gSave.chars[i].hBE = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bCA = bitsRead(7);
+        gSave.chars[i].bCA = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        D_8006EBC8.chars[i].bCB = bitsRead(7);
+        gSave.chars[i].bCB = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        s = D_8006EBC8.names[i].b;
+        s = gSave.names[i].b;
         for (j = 0; j < 6; j++) {
             v = bitsRead(11);
             do {
@@ -1020,51 +1020,51 @@ void saveUnpack(void) {
     for (i = 0; i < 44; i++) {
         elemLockPlaces(i);
     }
-    D_8006EBC8.w3794[0] = bitsRead(0x20);
-    D_8006EBC8.w3794[1] = bitsRead(0x20);
-    D_8006EBC8.gone[0] = bitsRead(0x20);
-    D_8006EBC8.gone[1] = bitsRead(0x20);
+    gSave.w3794[0] = bitsRead(0x20);
+    gSave.w3794[1] = bitsRead(0x20);
+    gSave.gone[0] = bitsRead(0x20);
+    gSave.gone[1] = bitsRead(0x20);
     D_800641A4 = bitsRead(0x20);
     D_800641A8 = bitsRead(0x20);
     D_800641AC = bitsRead(0x20);
     D_800641B0 = bitsRead(0x20);
     if (ver >= 0x101) {
-        D_8006EBC8.w37BC[0] = bitsRead(0x20);
-        D_8006EBC8.w37BC[1] = bitsRead(0x20);
+        gSave.w37BC[0] = bitsRead(0x20);
+        gSave.w37BC[1] = bitsRead(0x20);
     }
     if (ver >= 0x102) {
         for (i = 0; i < 44; i++) {
-            D_8006EBC8.chars[i].wA8 = bitsRead(8) & 0xFF;
+            gSave.chars[i].wA8 = bitsRead(8) & 0xFF;
         }
     }
     if (ver >= 0x104) {
-        D_8006EBC8.h37C4 = bitsRead(0x10);
+        gSave.h37C4 = bitsRead(0x10);
     } else {
-        D_8006EBC8.h37C4 = 0xFF;
+        gSave.h37C4 = 0xFF;
     }
     if (ver >= 0x105) {
-        D_8006EBC8.chars[0].element = bitsRead(8);
-        D_8006EBC8.chars[43].element = bitsRead(8);
+        gSave.chars[0].element = bitsRead(8);
+        gSave.chars[43].element = bitsRead(8);
     } else {
-        D_8006EBC8.chars[0].element = 8;
-        D_8006EBC8.chars[43].element = 8;
+        gSave.chars[0].element = 8;
+        gSave.chars[43].element = 8;
     }
     if (ver >= 0x106) {
-        D_8006EBC8.w37C8[0] = bitsRead(0x20);
-        D_8006EBC8.w37C8[1] = bitsRead(0x20);
+        gSave.w37C8[0] = bitsRead(0x20);
+        gSave.w37C8[1] = bitsRead(0x20);
     } else {
-        D_8006EBC8.w37C8[0] = D_8006EBC8.w37C8[1] = 0;
+        gSave.w37C8[0] = gSave.w37C8[1] = 0;
     }
-    bitsEnd(D_801F3CD0->bits);
-    D_8007E7A4 = D_8006EBC8.h2310[0x22];
+    bitsEnd(gCardData->bits);
+    D_8007E7A4 = gSave.h2310[0x22];
     settingsUse(1);
-    D_801F3CD0 = (CardData *)base;
+    gCardData = (CardData *)base;
 }
 
 /* Free the buffer of the saved game. */
 void saveFree(void) {
-    if (D_801F3CD0) {
-        memFree(D_801F3CD0);
-        D_801F3CD0 = 0;
+    if (gCardData) {
+        memFree(gCardData);
+        gCardData = 0;
     }
 }

@@ -133,7 +133,7 @@ typedef struct {
     CVECTOR c[4];
 } En3;
 
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern u8 D_801C7DF4[];
 extern s32 D_801C7E54;
 extern s32 D_801C7E58;
@@ -251,17 +251,17 @@ void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
     u32 i;
 
     for (i = 0; i < h->n; i++) {
-        t->h1E += D_1F800010;
+        t->h1E += gFrames;
         if (t->h1E > t->h3C) {
             if (t->h3E + t->h3C < t->h1E) {
                 goto next;
             }
-            d.vx = D_1F800010 * ((s16)t->vel.x >> 4);
-            d.vy = D_1F800010 * ((s16)t->vel.y >> 4);
-            d.vz = D_1F800010 * ((s16)t->vel.z >> 4);
-            t->vel.x += t->acc.vx * D_1F800010;
-            t->vel.y += t->acc.vy * D_1F800010;
-            t->vel.z += t->acc.vz * D_1F800010;
+            d.vx = gFrames * ((s16)t->vel.x >> 4);
+            d.vy = gFrames * ((s16)t->vel.y >> 4);
+            d.vz = gFrames * ((s16)t->vel.z >> 4);
+            t->vel.x += t->acc.vx * gFrames;
+            t->vel.y += t->acc.vy * gFrames;
+            t->vel.z += t->acc.vz * gFrames;
             t->v0.vx += d.vx;
             t->v0.vy += d.vy;
             t->v0.vz += d.vz;
@@ -278,9 +278,9 @@ void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
                 c.vx /= 3;
                 c.vy /= 3;
                 c.vz /= 3;
-                rotatePoint(&t->v0, &c, D_1F800010 * 50, t->h26);
-                rotatePoint(&t->v1, &c, D_1F800010 * 50, t->h26);
-                rotatePoint(&t->v2, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v0, &c, gFrames * 50, t->h26);
+                rotatePoint(&t->v1, &c, gFrames * 50, t->h26);
+                rotatePoint(&t->v2, &c, gFrames * 50, t->h26);
             } else {
                 t->v3.vx += d.vx;
                 t->v3.vy += d.vy;
@@ -291,10 +291,10 @@ void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
                 c.vx >>= 2;
                 c.vy >>= 2;
                 c.vz >>= 2;
-                rotatePoint(&t->v0, &c, D_1F800010 * 50, t->h26);
-                rotatePoint(&t->v1, &c, D_1F800010 * 50, t->h26);
-                rotatePoint(&t->v2, &c, D_1F800010 * 50, t->h26);
-                rotatePoint(&t->v3, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v0, &c, gFrames * 50, t->h26);
+                rotatePoint(&t->v1, &c, gFrames * 50, t->h26);
+                rotatePoint(&t->v2, &c, gFrames * 50, t->h26);
+                rotatePoint(&t->v3, &c, gFrames * 50, t->h26);
             }
         }
         if (t->h46 == 3) {
@@ -319,9 +319,9 @@ next:
 
 void pieceDrawTri(H *a, Sh *s, s32 *ot) {
     s32 flg, otz, dp;
-    Pk *p = (Pk *)D_1F800014;
+    Pk *p = (Pk *)gPacket;
 
-    D_1F800014 += 0x28;
+    gPacket += 0x28;
     gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
@@ -329,7 +329,7 @@ void pieceDrawTri(H *a, Sh *s, s32 *ot) {
         gte_stsxy3(&p->x0, &p->x1, &p->x2);
         gte_avsz3();
         gte_stotz(&otz);
-        do { otz >>= D_800A1204; } while (0);
+        do { otz >>= gDepthShift; } while (0);
         p->uv0 = s->uv0;
         p->uv1 = s->uv1;
         p->uv2 = s->uv2;
@@ -347,9 +347,9 @@ void pieceDrawTri(H *a, Sh *s, s32 *ot) {
 
 void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
     s32 flg, otz;
-    Pk2 *p = (Pk2 *)D_1F800014;
+    Pk2 *p = (Pk2 *)gPacket;
 
-    D_1F800014 += 0x34;
+    gPacket += 0x34;
     gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
@@ -360,7 +360,7 @@ void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
         gte_stsxy(&p->x3);
         gte_avsz4();
         gte_stotz(&otz);
-        do { otz >>= D_800A1204; } while (0);
+        do { otz >>= gDepthShift; } while (0);
         p->uv0 = s->uv0;
         p->uv1 = s->uv1;
         p->uv2 = s->uv2;
@@ -643,11 +643,11 @@ void programFrame(void) {
 
     if (D_801C7E58 == 0x181) {
         i = 0;
-        D_801C7FD0 += D_1F800010;
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
+        D_801C7FD0 += gFrames;
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
         D_801C7FD4->w8 = 0x808080;
-        piecesDraw(D_801C7FD4, i, i, (s32)D_8007EE0C);
+        piecesDraw(D_801C7FD4, i, i, (s32)gOt);
         D_801C7FD8->h12 = 1;
         for (;; i++) {
             c = lookupTarget(i);
@@ -658,16 +658,16 @@ void programFrame(void) {
             D_801C7E9C[i] = c->actor;
             if (D_801C7FAC[i] < D_801C7FD0) {
                 if (D_801C7FD0 < D_801C7FCC + D_801C7FAC[i]) {
-                    D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * D_1F800010 << 12;
-                    D_801C7E9C[i]->pos.vy += D_801C7F7C[i].vy * D_1F800010 << 12;
-                    D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * D_1F800010 << 12;
-                    D_801C7E9C[i]->rot.vx += D_801C7F4C[i].vx * D_1F800010;
-                    D_801C7E9C[i]->rot.vy += D_801C7F4C[i].vy * D_1F800010;
-                    D_801C7E9C[i]->rot.vz += D_801C7F4C[i].vz * D_1F800010;
+                    D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * gFrames << 12;
+                    D_801C7E9C[i]->pos.vy += D_801C7F7C[i].vy * gFrames << 12;
+                    D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * gFrames << 12;
+                    D_801C7E9C[i]->rot.vx += D_801C7F4C[i].vx * gFrames;
+                    D_801C7E9C[i]->rot.vy += D_801C7F4C[i].vy * gFrames;
+                    D_801C7E9C[i]->rot.vz += D_801C7F4C[i].vz * gFrames;
                 }
             } else if (D_801C7FAC[i] < D_801C7FD0 - 0x32) {
-                D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * D_1F800010 << 10;
-                D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * D_1F800010 << 10;
+                D_801C7E9C[i]->pos.vx += D_801C7F7C[i].vx * gFrames << 10;
+                D_801C7E9C[i]->pos.vz += D_801C7F7C[i].vz * gFrames << 10;
             }
         }
     }

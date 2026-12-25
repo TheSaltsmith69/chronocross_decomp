@@ -347,7 +347,7 @@ void programStart(void) {
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
 
-void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += D_1F800010; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(D_8007EE0C + 50, p); }
+void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += gFrames; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(gOt + 50, p); }
 
 void programEnd(void) {
 }

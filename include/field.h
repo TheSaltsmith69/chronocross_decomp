@@ -131,7 +131,7 @@ typedef struct {
     s16 h26A;
     u8 answer;        /* 0x26C, line that the player has chosen */
     u8 b26D;
-    u8 model;         /* 0x26E, which of D_800E5050 */
+    u8 model;         /* 0x26E, which of gAreaModels */
     u8 ncalls;        /* 0x26F */
     union {
         u32 w;
@@ -340,7 +340,7 @@ typedef struct {
     BattleChar party[6], monsters[6], others[6]; /* 0x304, for the effects */
     u8 partyObject[6], monsterObject[6], otherObject[6]; /* 0x664, 0xFF: none */
     u8 pad676[2];
-    Vec3 scale;       /* 0x678, of the picture D_800E4940[1] */
+    Vec3 scale;       /* 0x678, of the picture gScreenCopies2[1] */
     u8 pad684[4];
     SVECTOR rot;      /* 0x688, of the same */
     s32 w690;         /* where it is in the ordering table */
@@ -365,7 +365,7 @@ typedef struct {
                 leanNow : 1,       /* 7: all objects, at once with the floor */
                 noBorders : 1,     /* 8: the picture may leave the area */
                 scrollsAtOnce : 1, /* 9: not slowly */
-                showsCopy : 1,     /* 10: D_800E4940[1] is drawn */
+                showsCopy : 1,     /* 10: gScreenCopies2[1] is drawn */
                 noSwitch : 1,      /* 11: Select does not change the leader */
                 noMenu : 1,        /* 12 */
                 b13 : 1,
@@ -633,7 +633,7 @@ typedef CharSlot AreaModel;
 typedef struct { s32 w[0x2200]; } CharModel; /* room for a character's model */
 
 typedef struct { Controller first, unused, second; } Controllers;
-#define CONTROLLERS (*(Controllers *)&D_8007E9E8)
+#define CONTROLLERS (*(Controllers *)&gControllers)
 
 /* The stack in the scratchpad (faster memory) and back. */
 #define SetSpadStack(addr) __asm__ volatile("move $8, %0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\tmove $29, $8" : : "r"(addr) : "$8", "memory")
@@ -654,17 +654,17 @@ typedef struct {
 } FontLetter;
 
 /* main EXE; not in engine.h because some effects declare them with a type of their own */
-extern MATRIX *D_800A1258;
+extern MATRIX *gParentMatrix; /* if set, characters move and turn with it */
 void SetTile(void *p);         /* start a TILE */
 void SetLineF2(void *p);       /* start a LINE_F2 */
 void actorSetDraw(Actor *, void *);
-extern void *D_800E6968;         /* messages of the menus, "mess" */
+extern void *gMenuTexts;         /* messages of the menus, "mess" */
 extern s32 D_800E21EC;           /* number of the shop */
 extern s32 D_800E21F0;
 extern s32 D_800E21F4;
 extern s32 D_800E21F8;           /* saving is not allowed here */
 extern s32 D_800641B8, D_800641BC;   /* place in the list of files and card, for next time */
-extern s32 D_800A1204;           /* how far a depth is shifted right for its place in the ordering table */
+extern s32 gDepthShift;           /* how far a depth is shifted right for its place in the ordering table */
 extern s32 D_80071C78;           /* settings, 1: remember the cursor */
 extern s32 D_800641B4;           /* item of the menu, for next time */
 extern u32 D_800641A4, D_800641A8, D_800641AC, D_800641B0;   /* actions of the buttons, 4 bits each */
@@ -697,8 +697,8 @@ void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */
-extern u32 D_8007E9E8;           /* buttons */
-#define PAD (*(Pad *)&D_8007E9E8)
+extern u32 gControllers;           /* buttons */
+#define PAD (*(Pad *)&gControllers)
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
 void startModeSet(s32);          /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void settingsReset(void);        /* back to a new game's settings */
@@ -760,7 +760,7 @@ extern u8 D_8007E7B0;
 extern s32 D_8007E7B4;
 extern u8 D_8007E7B8, D_8007E7B9;
 extern void *D_8007E6B4;
-extern s32 D_800878F4;           /* how much of the file is still missing */
+extern s32 gCdBytesLeft;           /* how much of the file is still missing */
 extern u16 D_8007E9F0;
 extern u16 D_8007EDF8, D_8007EDFA;
 extern u16 D_8007EE04;
@@ -812,28 +812,28 @@ void initActors(void);
 
 /* field program */
 extern u8 D_800E157C[][2];       /* the face for a speaker: if it looks to the right, to the left */
-extern s16 D_800E1DC4[];         /* window pieces, 7 values each */
-extern s16 *D_800E39E4;
+extern s16 gWindowPieces[];         /* window pieces, 7 values each */
+extern s16 *gLayerScroll; /* x, y of each layer of the background */
 extern u8 D_800E39E1;          /* a New Game+ is starting */
 extern u8 D_800E3A12;
-extern s32 D_800E3A44;         /* index of the frame buffer being filled */
-extern FieldState D_800E3A50;
+extern s32 gBufferIndex;         /* index of the frame buffer being filled */
+extern FieldState gField;
 extern s16 D_800E3C6C;
 extern s16 D_800E581E;
 extern u8 D_800E4120;          /* a party screen is open */
 extern SaveData *D_800E4184;   /* the finished game a New Game+ starts from */
 extern u8 D_800E5464;
-extern CharSlot D_800E5598[];
+extern CharSlot gCharSlots[];
 extern s32 D_800E14C4, D_800E14C8; /* scrolling by hand, for the developers */
 extern u8 D_800E14E8[];        /* icons of the ailments, 4 values each: u, v, width, height */
 extern u16 D_800E14F8[];       /* place in the VRAM for the texture of each party member: x, y */
-extern u8 *D_800E14B8;         /* the code of the scripts */
+extern u8 *gScriptCode;         /* the code of the scripts */
 extern Zone *D_800E14BC;       /* places of the area */
 extern s16 D_800E14C0;         /* 320 */
 extern u8 D_800E14E4;          /* the developers scroll by hand */
 extern void *D_800E1504, *D_800E1508, *D_800E150C, *D_800E1510;
 extern void *D_800E21E4;
-extern u16 D_800E1514[30];   /* parts of the screen for D_800E3A50.waveCopy */
+extern u16 D_800E1514[30];   /* parts of the screen for gField.waveCopy */
 extern u8 D_800E2200[];        /* answer of the drive */
 extern u32 D_800E2218[2][4];
 extern void *D_800E2238;       /* picture that fades out */
@@ -847,9 +847,9 @@ extern POLY_FT4 D_800E2388[4][2]; /* icons of the ailments */
 extern u8 D_800E24C8[4];       /* those that are shown */
 extern s32 D_800E24D8[3];
 extern SoundSource D_800E24E8;
-extern FieldMap D_800E2508;
-extern MATRIX D_800E253C;      /* in D_800E2508 */
-extern FieldObject *D_800E257C;
+extern FieldMap gFieldMap;
+extern MATRIX D_800E253C;      /* in gFieldMap */
+extern FieldObject *gMapObjects; /* the objects of gFieldMap */
 extern u16 *D_800E2588;
 extern u8 D_800E25A8, D_800E25A9;
 extern s32 D_800E39B8;
@@ -871,22 +871,22 @@ extern TILE D_800E3A20[2];
 extern u8 D_800E3A40;
 extern AreaScript *D_800E3A48;
 extern SoundList *D_800E3A4C;
-extern s16 D_800E3A62, D_800E3A66; /* in D_800E3A50 */
+extern s16 D_800E3A62, D_800E3A66; /* in gField */
 extern s32 D_800E3C10;         /* there too */
-extern s16 D_800E3C0E;         /* in D_800E3A50 */
+extern s16 D_800E3C0E;         /* in gField */
 extern u16 D_800E3C70, D_800E3C72;
 extern s32 D_800E3D48;
 extern s16 D_800E3D4C, D_800E3D50;
 extern volatile u32 D_800E40F4;
 extern u32 D_800E411C;
-extern POLY_FT4 D_800E4128[2]; /* message while the disc is changed */
+extern POLY_FT4 gDiscMessage[2]; /* message while the disc is changed */
 extern u16 D_800E417E, D_800E4180;   /* buttons held: of the first controller, the second */
 extern u8 D_800E4182, D_800E4183;
 extern u8 D_800E418D;
 extern u8 D_800E41A4;
 extern Resource *D_800E41A8;
 extern s16 D_800E41AC;
-extern s32 D_800E41B0;         /* how many in D_800E5638 */
+extern s32 D_800E41B0;         /* how many in gSoundSources */
 extern u8 D_800E41B4;
 extern s16 D_800E41C0[3];      /* place of the leader */
 extern u8 D_800E41CC[];
@@ -895,7 +895,7 @@ extern s8 D_800E41D4;
 extern s16 D_800E41D6;
 extern u8 D_800E41D8, D_800E41D9;
 extern volatile s32 D_800E41DC;
-extern ScreenCopy D_800E41E0[2];
+extern ScreenCopy gScreenCopies[2];
 extern FileLoad D_800E48E8[4];
 extern s32 D_800E4908;
 extern s32 D_800E490C;
@@ -904,9 +904,9 @@ extern u8 D_800E4914[];
 extern u8 D_800E491A;
 extern u8 D_800E491C[];
 extern DR_MODE D_800E4928[2];
-extern ScreenCopy D_800E4940[2];
+extern ScreenCopy gScreenCopies2[2];
 extern u8 D_800E5048, D_800E5049;
-extern AreaModel D_800E5050[];
+extern AreaModel gAreaModels[];
 extern s32 D_800E5450;
 extern void *D_800E5454;
 extern u8 D_800E5458, D_800E5460;
@@ -914,7 +914,7 @@ extern s16 D_800E5462;
 extern s32 D_800E5468;
 extern u8 D_800E546C;
 extern BattleChar D_800E5470[6];
-extern s16 D_800E5590;         /* how many models in D_800E5050 */
+extern s16 D_800E5590;         /* how many models in gAreaModels */
 extern DVECTOR *D_800E55C8;
 extern u8 D_800E5608;
 extern void *D_800E560C;
@@ -922,7 +922,7 @@ extern s32 D_800E5610, D_800E5614;
 extern u8 D_800E5618;
 extern u16 D_800E5622;         /* the second controller: just pressed */
 extern u8 D_800E5630;
-extern SoundSource D_800E5638[9];
+extern SoundSource gSoundSources[9];
 extern u8 D_800E575A;
 extern u16 D_800E575C;
 extern s16 D_800E5794;
@@ -944,35 +944,35 @@ extern s32 D_800E14D0, D_800E14D4;   /* objects that the leader runs into, -1: n
 extern s32 D_800E14D8, D_800E14DC, D_800E14E0;
 extern s32 D_800E1554[], D_800E156C[];   /* ways to draw a model; bones of the feet */
 extern u16 D_800E1550;
-extern TrailPoint D_800E25B0[2][128];
+extern TrailPoint gTrails[2][128];
 extern s16 D_800E4118;           /* volume of the steps, 0x80 is normal */
 extern Resource *D_800E63D0, *D_800E63D4, *D_800E63D8; /* particles: ripples, ripples at the feet, dust */
 extern s32 D_800E63DC, D_800E63E0;
 extern TilePair D_800E63E8;
-extern s32 D_800E6474;           /* the object whose script runs */
+extern s32 gScriptObjectIndex;           /* the object whose script runs */
 extern AreaBits D_80072500[3];
 extern s32 D_80072504;           /* in it */
-extern FieldObject *D_1F800004;  /* the object whose script runs */
-extern s32 D_800E6480;           /* 1: the script waits until the next frame */
+extern FieldObject *gScriptObject;  /* the object whose script runs */
+extern s32 gScriptWaits;           /* 1: the script waits until the next frame */
 extern s32 D_800E6470;           /* how many commands it can run in this one */
 extern s32 D_800E6488, D_800E648C;   /* x, z of the leader when the party is called together */
 extern s16 D_800E25A6;           /* how many in D_800E55C8 */
-extern s16 D_800E3A60, D_800E3D4E;   /* in D_800E3A50 */
+extern s16 D_800E3A60, D_800E3D4E;   /* in gField */
 extern void *D_800E5FA0;
-extern u16 D_8006EBBE;           /* the kind of battle */
+extern u16 gEncounter;           /* the kind of battle */
 extern s32 D_800719A8;
 extern u8 D_80072404;
 extern s32 D_80072570, D_80072574;
-extern s32 D_8007E6C4, D_8007E6C8;   /* the second and third of D_8007E6C0 */
-extern u8 *D_8008BE50;
+extern s32 D_8007E6C4, D_8007E6C8;   /* the second and third of gParty */
+extern u8 *gSong;
 extern s32 D_800E14CC;           /* the zone that the leader is in, -1: none */
 extern s32 D_800E1E6C[], D_800E20AC[];   /* the movies of disc 1 and 2, 6 values each (MovieInfo) */
 extern u8 (*D_800E256C)[4];      /* bytes that the scripts keep */
-extern s32 D_800E3CB4;           /* in D_800E3A50 */
+extern s32 D_800E3CB4;           /* in gField */
 extern s16 D_800E3CCA;           /* there too */
 extern u8 D_800E41C8;
 extern FileLoad D_800E55D0[3];   /* a character's model and texture that are being loaded */
-extern Movie D_800E5760;
+extern Movie gMovie;
 extern s32 D_800E6478;
 extern s32 D_800E6484;           /* 1: somebody new gets their object while the area goes on */
 extern s32 D_800E66EC;           /* a movie of kind 4 */
@@ -980,7 +980,7 @@ extern s32 D_800E6738;
 extern s32 D_800E6760;           /* 2: a movie of kind 3 or 4, else 1 */
 extern u16 D_800E167C[16];       /* directions of the buttons */
 extern s32 D_800E169C[];         /* place of the letters of each window in the VRAM */
-extern FieldWindow *D_800E4190[5];
+extern FieldWindow *gWindows[5];
 extern s32 D_800E3A1C, D_800E561C;   /* how far the stick is moved */
 extern s32 D_800E640C, D_800E6410;   /* first and last line that can be chosen */
 extern s16 D_800E5628[4];        /* the faces that are loaded, -1: none */
@@ -993,9 +993,9 @@ extern s32 D_800E6468;           /* the next place there */
 extern s32 D_800E6728;           /* the frame that the movie is at */
 extern s32 D_800E6408;           /* for the angle by which somebody with the flu goes astray */
 extern s32 D_8007E6AC;           /* what the buttons do: 1: runs without the button, 2: the stick runs */
-extern s32 D_800724F4, D_800724F8;   /* the second and third of D_800724F0 */
-extern Vec3 D_800E40C8;          /* D_800E3A50.scale */
-extern SVECTOR D_800E40D8, D_800E40F8;   /* D_800E3A50.rot, .ear */
+extern s32 D_800724F4, D_800724F8;   /* the second and third of gPartyObjects */
+extern Vec3 D_800E40C8;          /* gField.scale */
+extern SVECTOR D_800E40D8, D_800E40F8;   /* gField.rot, .ear */
 extern s32 D_800E21E8;            /* who gets a name */
 extern u8 D_800724E5;
 extern u8 D_800E16B0[];
@@ -1010,7 +1010,7 @@ extern u8 D_800E1D10[][8];        /* numbers as text */
 extern u8 D_800E1D8C[];           /* for each model: the row of its words */
 extern s32 D_800E1D6C[8];         /* 10000000 ... 1 */
 extern u8 D_800E1D50[][3];        /* the colors of the text */
-extern u8 D_800E64F8[0x14];       /* a name that is changed */
+extern u8 gNameEdited[0x14];       /* a name that is changed */
 extern FieldText *D_800E41B8;     /* the texts of the area */
 extern u8 D_800E1CD0[0x40];       /* the key items in the order of the list */
 extern u8 D_800E64A8[0x40];       /* those that are there, 0xFF: no more */
@@ -1035,18 +1035,18 @@ extern volatile s32 D_800E66F8;   /* 1: a new picture is ready to be shown */
 extern MATRIX D_800E6708;         /* the camera of the movie */
 extern s32 D_800E6804;            /* its projection distance */
 /* the film player */
-extern SoundStream D_8008E3A8;
-extern volatile s32 D_8008E3DC;   /* D_8008E3A8.part */
+extern SoundStream gSoundStream;
+extern volatile s32 D_8008E3DC;   /* gSoundStream.part */
 extern volatile s32 D_800E1E5C;   /* 1: filmVblank does not start the disc again */
 extern s32 D_800E1E60[];          /* filmVblank in the list of what every vertical blank calls */
-extern MovieDecoder D_800E65F8;
+extern MovieDecoder gMovieDecoder;
 extern void *D_800E6640;          /* the table for DecDCTvlc */
 extern s32 D_800E6644;            /* 1: the picture has 24 bits for each dot */
 extern s32 D_800E6648, D_800E664C;   /* size of the picture */
 extern s32 D_800E6650;            /* the directory that was open before */
 extern s32 D_800E665C;
 extern s32 D_800E6660;            /* 1: another place was asked for, */
-extern s32 D_800E6664;            /* 1: it is in D_800E65F8.newRect */
+extern s32 D_800E6664;            /* 1: it is in gMovieDecoder.newRect */
 extern s32 D_800E6668, D_800E666C, D_800E6670, D_800E6674;   /* x and y for both frame buffers, */
 extern s32 D_800E6678;            /* 1: 24 bits for each dot */
 extern u32 D_800E667C;            /* address of the picture that is being decoded */
@@ -1078,7 +1078,7 @@ extern volatile u8 D_800E6758;    /* 1: the disc has a sector, but the MDEC was 
 extern volatile s32 D_800E675C;   /* 1: the picture is being decoded */
 extern volatile s32 D_800E6764;   /* parts of the sound that have been read */
 extern volatile u8 D_800E6768[8]; /* 1: there is a part of the sound */
-extern MovieStream D_800E6770;
+extern MovieStream gMovieStream;
 extern u8 D_800E6790;
 extern u8 *D_800E6794;            /* 8 parts of the sound */
 extern MovieBuffer D_800E6798[8];
@@ -1091,19 +1091,19 @@ extern s32 D_8006B4CC;            /* file on the PC */
 extern Fixed D_800E6810[];        /* for the arrows of a list: how far they have moved, << 16 */
 extern s32 D_800E6838;            /* frames until the first text */
 extern TextQueue D_800E6840;
-extern ListLines D_800E6910;
+extern ListLines gListLines;
 /* drawing */
 extern s8 D_8006B3EF;             /* 1: show the buttons that are held */
 extern CVECTOR D_800A1244;        /* color of what is drawn; cd: 2: semitransparent, */
 extern CVECTOR D_800A1250;        /* under water, */
 extern u16 D_800A1228;            /* texture page */
 extern u16 D_800E5620;         /* buttons just pressed, without repeat */
-extern u16 D_800E5758;         /* buttons just pressed */
+extern u16 gPressed;         /* buttons just pressed */
 extern volatile u8 D_800E579A; /* a new picture is ready */
-extern s32 D_800E647C;
+extern s32 gLoadingSlot; /* place in the party whose model is being loaded */
 extern s32 D_800E6490;
 extern s32 D_800E64EC;
-extern Font *D_800E6908;
+extern Font *gMenuFont; /* font of the menus */
 
 void areaSetUp(void);
 void fightersClear(s32 kind);
@@ -1208,10 +1208,10 @@ void cameraFreePaths(void);
 void screenCopyColor(u8 color, s32 n);
 void drawAndShowNow(void);
 void screenCopyFadeStart(s32 abe, s32 blend, s32 frames);
-void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* set up D_800E4940[n]: where the picture is in the VRAM, for both frame buffers */
-void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* ... D_800E41E0[n] */
-void screenCopyDraw(u32 *ot, s32 n);  /* draw D_800E4940[n] */
-void screenCopy2Draw(u32 *ot, s32 n); /* ... D_800E41E0[n] */
+void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* set up gScreenCopies2[n]: where the picture is in the VRAM, for both frame buffers */
+void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* ... gScreenCopies[n] */
+void screenCopyDraw(u32 *ot, s32 n);  /* draw gScreenCopies2[n] */
+void screenCopy2Draw(u32 *ot, s32 n); /* ... gScreenCopies[n] */
 s32 menuProgramRun(u32 mode, void *, void *);  /* the menu */
 
 s32 objectTryMove(FieldObject *, s32 angle, s32 object);   /* try to move it; -1: cannot */

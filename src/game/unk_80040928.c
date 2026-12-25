@@ -263,7 +263,7 @@ void resourceUse(Resource *r) {
         return;
     }
     resourceMarkUsed(r);
-    if (D_8006B3F4) {
+    if (gDevMachine) {
         switch (typeOf(r)) {
         case RES_FILE:
         case RES_MODEL_DATA:
@@ -347,14 +347,14 @@ void resourceUse(Resource *r) {
         break;
     }
     case RES_PATH:
-        if (D_8006B3F4) {
+        if (gDevMachine) {
             func_8031E298(resourceData(r));
         } else {
             pathFromFile(resourceData(r));
         }
         break;
     case RES_SCRIPT:
-        if (D_8006B3F4) {
+        if (gDevMachine) {
             func_803207E8(resourceData(r));
         } else {
             timelineInit(resourceData(r));
@@ -368,14 +368,14 @@ void resourceUse(Resource *r) {
         break;
     }
     case RES_CAMERA:
-        if (D_8006B3F4) {
+        if (gDevMachine) {
             func_80340544(resourceData(r));
         } else {
             cameraFromFile(resourceData(r));
         }
         break;
     case RES_GENERATOR:
-        if (D_8006B3F4) {
+        if (gDevMachine) {
             func_8033362C(resourceData(r));
         } else {
             genFromFile(resourceData(r));
@@ -591,7 +591,7 @@ void fileDropUsedData(ResourceFile *file) {
         if (bits(p).type == RES_TIM || bits(p).type == RES_GROUND_DATA || bits(p).type == RES_WAVE) {
             resourceUnuse(p);
             first = p;
-            if (D_8006B3F4 != 0 && (type = bits(first).type) == RES_TIM) {
+            if (gDevMachine != 0 && (type = bits(first).type) == RES_TIM) {
                 tim = resourceData(first);
                 size = timSize(tim) + sizeof(Resource);
                 copy = toolsAlloc(size);
@@ -1008,9 +1008,9 @@ void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) 
             if (1) { /* FAKE */
                 for (; i != count; i++, part++) {
                     if ((part->tpage >> 11) & 1) {
-                        SPRT *s = (SPRT *)D_1F800014;
+                        SPRT *s = (SPRT *)gPacket;
 
-                        D_1F800014 += sizeof(SPRT);
+                        gPacket += sizeof(SPRT);
                         *(s32 *)&s->r0 = color;
                         setlen(s, 4);
                         s->code = 0x64;
@@ -1026,16 +1026,16 @@ void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color) 
                         s->clut = part->clut;
                         AddPrim(ot, s);
                         if ((part->tpage >> 11) & 1) {
-                            DR_TPAGE *d = (DR_TPAGE *)D_1F800014;
+                            DR_TPAGE *d = (DR_TPAGE *)gPacket;
 
-                            D_1F800014 += sizeof(DR_TPAGE);
+                            gPacket += sizeof(DR_TPAGE);
                             SetDrawTPage(d, 0, 0, (part->tpage & 0xFF) | (abr << 5));
                             AddPrim(ot, d);
                         }
                     } else {
-                        POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+                        POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-                        D_1F800014 += sizeof(POLY_FT4);
+                        gPacket += sizeof(POLY_FT4);
                         *(s32 *)&p->r0 = color;
                         *(u32 *)&p->u0 = *(u32 *)&part->u;
                         size = *(u32 *)&part->w;

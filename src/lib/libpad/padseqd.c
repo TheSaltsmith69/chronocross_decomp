@@ -15,7 +15,7 @@ void _padInitDirSeq(void) {
 typedef struct { u8 b0, m, n, len, b4; } Act_h76B8;
 typedef struct Pd_h76B8 { u16 *w0; Act_h76B8 *w4; u8 *w8; struct Pd_h76B8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h76B8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h76B8;
-extern void (*D_80063F6C_h76B8)(Pd_h76B8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h76B8)(Pd_h76B8 *) asm("_padFuncClrInfo");
 extern void _padCmdParaMode_h76B8(Pd_h76B8 *, s32) asm("_padCmdParaMode");
 extern void _padSendAtLoadInfo_h76B8(Pd_h76B8 *) asm("_padSendAtLoadInfo");
 s32 _padSendSeqDir(Pd_h76B8 *p) {
@@ -28,7 +28,7 @@ s32 _padSendSeqDir(Pd_h76B8 *p) {
             return 0;
         }
         if (p->b49 == 2) {
-            D_80063F6C_h76B8(p);
+            _padFuncClrInfo_h76B8(p);
         }
     }
     switch (p->b46) {
@@ -56,7 +56,7 @@ s32 _padSendSeqDir(Pd_h76B8 *p) {
 typedef struct { u8 b0, m, n, len, b4; } Act_h77C8;
 typedef struct Pd_h77C8 { u16 *w0; Act_h77C8 *w4; u8 *w8; struct Pd_h77C8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h77C8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h77C8;
-extern void (*D_80063F6C_h77C8)() asm("D_80063F6C");
+extern void (*_padFuncClrInfo_h77C8)() asm("_padFuncClrInfo");
 extern s32 _padRecvAtLoadInfo_h77C8(Pd_h77C8 *) asm("_padRecvAtLoadInfo");
 void _padRecvSeqDir(Pd_h77C8 *p) {
     s32 old, i, r;
@@ -68,7 +68,7 @@ void _padRecvSeqDir(Pd_h77C8 *p) {
         p->w30[1] = 0;
         p->bE8 = 0;
         p->b35 = 0;
-        D_80063F6C_h77C8();
+        _padFuncClrInfo_h77C8();
         return;
     }
     old = p->bE8;
@@ -84,7 +84,7 @@ void _padRecvSeqDir(Pd_h77C8 *p) {
         }
     }
     if ((p->w3C[1] == 0 && (p->b46 != 1 || p->w14 != 0) && p->b50 == 0) || p->bE8 != old) {
-        D_80063F6C_h77C8(p);
+        _padFuncClrInfo_h77C8(p);
     }
     p->b4A = 0;
     if (p->b46 == 0xFF) {
@@ -94,7 +94,7 @@ void _padRecvSeqDir(Pd_h77C8 *p) {
         return;
     }
     if (p->b46 > 1 && p->b46 < 0xFE && *p->w3C != 0xF3) {
-        D_80063F6C_h77C8(p);
+        _padFuncClrInfo_h77C8(p);
         return;
     }
     switch (p->b46) {
@@ -119,7 +119,7 @@ void _padRecvSeqDir(Pd_h77C8 *p) {
     }
 }
 
-extern void (*D_80063F6C_s)(u8 *) asm("D_80063F6C");
+extern void (*_padFuncClrInfo_s)(u8 *) asm("_padFuncClrInfo");
 void _padFailDir(u8 *p) {
     (*(s32 *)(p + 0x4C))++;
     if (p[0x46] != 0) {
@@ -137,7 +137,7 @@ void _padFailDir(u8 *p) {
             return;
         }
         if (p[0x49] != 0) {
-            D_80063F6C_s(p);
+            _padFuncClrInfo_s(p);
         }
     }
     if (**(u8 **)(p + 0x3C) != 0xF3) {

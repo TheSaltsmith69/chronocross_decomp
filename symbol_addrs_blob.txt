@@ -297,3 +297,15 @@ actorDrawFadingFT3 = 0x8009EDF8; // type:func segment:blob_8008E488
 actorDrawFadingFT3Far = 0x8009F0D0; // type:func segment:blob_8008E488
 actorDrawFadingFT4 = 0x8009F3D0; // type:func segment:blob_8008E488
 actorDrawFadingFT4Far = 0x8009F72C; // type:func segment:blob_8008E488
+
+// variables
+gVertBuffer = 0x800A123C; // segment:blob_8008E488
+gDepthBuffer = 0x800A1240; // segment:blob_8008E488
+gVertsOut = 0x800A1270; // segment:blob_8008E488
+gDepthsOut = 0x800A122C; // segment:blob_8008E488
+gVertsDrawn = 0x800A126C; // segment:blob_8008E488
+gDepthsDrawn = 0x800A1224; // segment:blob_8008E488
+gDepthShift = 0x800A1204; // segment:blob_8008E488
+gActorCamera = 0x800A1274; // segment:blob_8008E488
+gParentMatrix = 0x800A1258; // segment:blob_8008E488
+gWhoNames = 0x800A0F00; // segment:blob_8008E488

@@ -77,7 +77,7 @@ void vertsRipple(Actor *arg0)
   SVECTOR *var_s1;
   s32 var_s2;
   actorCountVerts(arg0, (s32 *)(s32) (&sp10));
-  var_s1 = D_800A123C;
+  var_s1 = gVertBuffer;
   var_s2 = 0;
   if (sp10 != 0)
   {
@@ -101,8 +101,8 @@ void actorDrawRippling(Actor *k, u32 *ot) {
     s32 i, n;
     u8 f;
 
-    D_800A1270 = D_800A126C = D_800A123C;
-    D_800A122C = D_800A1224 = D_800A1240;
+    gVertsOut = gVertsDrawn = gVertBuffer;
+    gDepthsOut = gDepthsDrawn = gDepthBuffer;
     if (!(k->flags & 1)) {
         actorGetPointPos(k, 9, &v);
         s.vx = v.vx;
@@ -110,22 +110,22 @@ void actorDrawRippling(Actor *k, u32 *ot) {
         s.vz = v.vz;
         lightsApply(&s, 0);
         if (k->flags & 0x160) {
-            actorSkin(k, D_800A1270, D_800A122C);
+            actorSkin(k, gVertsOut, gDepthsOut);
         } else {
             n = actorFileCountMeshes(k->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= ((u8 *)k)[i * 4 + 0x37];
             }
             if (f & 0x60) {
-                actorSkin(k, D_800A1270, D_800A122C);
+                actorSkin(k, gVertsOut, gDepthsOut);
             } else {
-                actorTransformVerts(k, &D_800A1270);
+                actorTransformVerts(k, &gVertsOut);
             }
         }
         actorGetBox(k, (SVECTOR *)((u8 *)k + 0x1E4), (SVECTOR *)((u8 *)k + 0x1EC));
         vertsRipple(k);
-        SetRotMatrix(D_800A1274);
-        SetTransMatrix(D_800A1274);
+        SetRotMatrix(gActorCamera);
+        SetTransMatrix(gActorCamera);
         actorDrawMeshes(k, ot);
         if (k->flags & 0x200) {
             shadowDraw(k, ot);
@@ -149,10 +149,10 @@ void suckInTask(Tk2 *t) {
         hi = 0;
         actorBoneMatrices(k);
         actorWorldMatrices(k);
-        D_800A1270 = D_800A126C = D_800A123C;
-        D_800A122C = D_800A1224 = D_800A1240;
+        gVertsOut = gVertsDrawn = gVertBuffer;
+        gDepthsOut = gDepthsDrawn = gDepthBuffer;
         actorCountVerts(k, &n);
-        p = D_800A123C;
+        p = gVertBuffer;
         for (i = 0; i != n; i++, p++) {
             a.vx = p->vx - D_801C66DC.x;
             a.vy = p->vy - D_801C66DC.y;
@@ -169,7 +169,7 @@ void suckInTask(Tk2 *t) {
         t->wC = lo;
         t->w8 = hi + (hi - lo) / 16;
     }
-    t->h0 += D_1F800010;
+    t->h0 += gFrames;
     if (t->h2 < t->h0) {
         taskFree(t);
         return;
@@ -177,30 +177,30 @@ void suckInTask(Tk2 *t) {
     actorUpdateMotion(k);
     actorBoneMatrices(k);
     actorWorldMatrices(k);
-    D_800A1270 = D_800A126C = D_800A123C;
-    D_800A122C = D_800A1224 = D_800A1240;
+    gVertsOut = gVertsDrawn = gVertBuffer;
+    gDepthsOut = gDepthsDrawn = gDepthBuffer;
     actorGetPointPos(k, 9, &v);
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
     lightsApply(&s, 0);
     if (k->flags & 0x160) {
-        actorSkin(k, D_800A1270, D_800A122C);
+        actorSkin(k, gVertsOut, gDepthsOut);
     } else {
         cnt = actorFileCountMeshes(k->model);
         for (f = 0, m = 0; m < cnt; m++) {
             f |= ((u8 *)k)[m * 4 + 0x37];
         }
         if (f & 0x60) {
-            actorSkin(k, D_800A1270, D_800A122C);
+            actorSkin(k, gVertsOut, gDepthsOut);
         } else {
-            actorTransformVerts(k, &D_800A1270);
+            actorTransformVerts(k, &gVertsOut);
         }
     }
     actorGetBox(k, &k->min, &k->max);
     thr = t->wC + (t->w8 - t->wC) * t->h0 / t->h2;
     actorCountVerts(k, &n2);
-    p2 = D_800A123C;
+    p2 = gVertBuffer;
     for (j = 0; j != n2; j++, p2++) {
         a2.vx = p2->vx - D_801C66DC.x;
         a2.vy = p2->vy - D_801C66DC.y;
@@ -222,9 +222,9 @@ void suckInTask(Tk2 *t) {
             p2->vz += a2.vz * rcos(ang) / 4096;
         }
     }
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
-    fighterDrawParts(k, (s32)D_8007EE0C);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
+    fighterDrawParts(k, (s32)gOt);
     k->flags |= 1;
 }
 

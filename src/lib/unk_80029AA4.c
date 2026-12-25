@@ -45,7 +45,7 @@ extern u8 D_8006B47C;                   /* a frame takes at least so many vertic
 extern u8 D_8006B238;                   /* the files of an attack are in memory */
 extern s32 D_8007EC1C;                  /* color of the text of dbgPrintf */
 extern SchedulerTask *D_8007E9E0;       /* the script that was started last */
-extern Controller D_8007E9E8[];
+extern Controller gControllers[];
 extern u8 D_80043A20[];                 /* top of the big stack */
 /* Of the developers' tools, not on the disc. */
 extern s32 D_80347F34;
@@ -283,7 +283,7 @@ void numberToText(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
 void sprintfStub(void) {
 }
 
-/* Gates to the developers' tools: with D_8006B3F4 set they jump to 0x8031A7C8 and above, which only a development machine
+/* Gates to the developers' tools: with gDevMachine set they jump to 0x8031A7C8 and above, which only a development machine
  * with more memory has. In the game they return at once; toolsAlloc, errorStop and errorPrint start the game again. Each
  * file holds the gates up to the next one that the game calls. */
 /* Memory for the tools. */
@@ -484,7 +484,7 @@ static inline ScriptCommand *nextCommand(ScriptCommand *c) {
 /* Try this command again in the next frame. */
 #define TRY_AGAIN(t)            \
     t->wait = 1;                \
-    t->time -= D_1F800010;      \
+    t->time -= gFrames;      \
     goto out
 
 /* A frame of a script: the commands that are due. */
@@ -495,10 +495,10 @@ void timelineFrame(SchedulerTask *t) {
     ScriptCommand *c = t->command;
 
     D_8006AEE8 = t;
-    t->wait -= D_1F800010;
+    t->wait -= gFrames;
     script = t->data;
-    t->time += D_1F800010;
-    if (D_8006B3F4 != 0 && t->data == D_803DEFD0) {
+    t->time += gFrames;
+    if (gDevMachine != 0 && t->data == D_803DEFD0) {
         DVECTOR old, pos;
 
         old = dbgGetPos();
@@ -519,7 +519,7 @@ void timelineFrame(SchedulerTask *t) {
             Script *s = t->data;
 
             if (t->name == NAME_LOOP) {
-                if (D_8006B3F4 != 0 && s == D_803DEFD0) {
+                if (gDevMachine != 0 && s == D_803DEFD0) {
                     goto end;
                 }
                 t->command = t->first;
@@ -546,10 +546,10 @@ end:
                 return;
             }
         }
-        controllerRumble(D_8007E9E8, 0, t->rumble >> 7);
+        controllerRumble(gControllers, 0, t->rumble >> 7);
         if (t->rumbleTime != 0) {
-            t->rumble += t->rumbleSpeed * D_1F800010;
-            t->rumbleTime -= D_1F800010;
+            t->rumble += t->rumbleSpeed * gFrames;
+            t->rumbleTime -= gFrames;
             if (t->rumbleTime < 0) {
                 t->rumble += t->rumbleSpeed * t->rumbleTime;
                 t->rumbleTime = 0;
@@ -560,8 +560,8 @@ end:
             }
         }
         if (t->smallMotor != 0) {
-            controllerRumble(D_8007E9E8, 1, 0);
-            t->smallMotor -= D_1F800010;
+            controllerRumble(gControllers, 1, 0);
+            t->smallMotor -= gFrames;
             if (t->smallMotor < 0) {
                 t->smallMotor = 0;
             }

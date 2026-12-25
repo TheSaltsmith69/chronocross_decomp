@@ -26,7 +26,7 @@ void miyatestEmpty1(void) {
     p->g0 = 0x60; \
     p->b0 = 0x60; \
     RotTransPers3(&a, &b, &a, (s32 *)&p->x0, (s32 *)&p->x1, &xy2, &dp, &flag); \
-    AddPrim(&D_8007EE0C[FAR_END], p);
+    AddPrim(&gOt[FAR_END], p);
 
 /* The floor: 32 lines each way, in 8 pieces. The last edge on two sides is missing. */
 void miyatestDrawFloor(void) {
@@ -38,13 +38,13 @@ void miyatestDrawFloor(void) {
     s16 z = EDGE;
     s16 x = EDGE;
 
-    SetRotMatrix(D_8007ED6C);
-    SetTransMatrix(D_8007ED6C);
+    SetRotMatrix(gCameraMatrix);
+    SetTransMatrix(gCameraMatrix);
     for (i = 0; i != 32; i++) {
         for (j = 0; j != 8; j++) {
             a.vz = z + j * GRID;
-            p = (LINE_F2 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (LINE_F2 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             a.vx = x + i * (GRID / 4);
             a.vy = y;
             b.vx = x + i * (GRID / 4);
@@ -56,8 +56,8 @@ void miyatestDrawFloor(void) {
     for (i = 0; i != 32; i++) {
         for (j = 0; j != 8; j++) {
             a.vx = x + j * GRID;
-            p = (LINE_F2 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (LINE_F2 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             a.vy = y;
             a.vz = z + i * (GRID / 4);
             b.vx = x + (j + 1) * GRID;
@@ -79,22 +79,22 @@ void miyatestEmpty2(void) {
 /* One frame. */
 void miyatestFrame(void) {
     s32 n;
-    DrawBuffer *old = D_80086FB4;
-    DrawBuffer *buffer = D_8007EE88;
+    DrawBuffer *old = gDrawBuffer;
+    DrawBuffer *buffer = gDrawBuffers;
 
     if (old == buffer) {
         buffer++;
     }
-    D_80086FB4 = buffer;
-    D_8007EDFC = D_8007EE0C = buffer->ot;
+    gDrawBuffer = buffer;
+    D_8007EDFC = gOt = buffer->ot;
     dbgSetOt(&buffer->ot[2]);
-    D_8007EDFC = D_80086FB4->ot2;
-    dbgSetOt(&D_80086FB4->ot2[2]);
-    ClearOTagR(D_8007EE0C, 0x1000);
+    D_8007EDFC = gDrawBuffer->ot2;
+    dbgSetOt(&gDrawBuffer->ot2[2]);
+    ClearOTagR(gOt, 0x1000);
     ClearOTagR(D_8007EDFC, 8);
     D_8006B43C = 1 - D_8006B43C;
     packetBufferUse(D_8006B43C);
-    cameraUse(D_8007ED6C);
+    cameraUse(gCameraMatrix);
     frameUpdate();
     pushStack(FAST_STACK);
     miyatestDraw();
@@ -111,10 +111,10 @@ void miyatestFrame(void) {
     } else {
         VSync(n + 1);
     }
-    PutDispEnv(&D_80086FB4->disp);
-    PutDrawEnv(&D_80086FB4->draw);
-    DrawOTag(&D_80086FB4->ot[0xFFF]);
-    DrawOTag(&D_80086FB4->ot2[7]);
+    PutDispEnv(&gDrawBuffer->disp);
+    PutDrawEnv(&gDrawBuffer->draw);
+    DrawOTag(&gDrawBuffer->ot[0xFFF]);
+    DrawOTag(&gDrawBuffer->ot2[7]);
 }
 
 /* Draw the picture on the screen over the new one, half transparent. Nothing calls it. The game has something like it in
@@ -132,11 +132,11 @@ void miyatestBlurScreen(void) {
     h = r.h;
     for (i = 0; i < w / size; i++) {
         for (j = 0; j < h / size; j++) {
-            POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+            POLY_FT4 *p = (POLY_FT4 *)gPacket;
             s32 x = i * size;
             s32 y = j * size;
 
-            D_1F800014 = (u8 *)(p + 1);
+            gPacket = (u8 *)(p + 1);
             SetPolyFT4(p);
             SetShadeTex(p, 0);
             p->r0 = 0x80;
@@ -160,7 +160,7 @@ void miyatestBlurScreen(void) {
             p->x3 = x + size;
             p->y3 = y + size;
             p->tpage = GetTPage(2, 3, r.x + x, r.y);
-            AddPrim(D_8007EE0C, p);
+            AddPrim(gOt, p);
         }
     }
 }
@@ -183,12 +183,12 @@ void miyatestScreenInit(void) {
 
     SetGeomOffset(0xA0, 0x70);
     cameraSetLens(0x200);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0x140, 0, 0x140, 0xE0);
-    q = &D_8007EE88[1];
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0x140, 0, 0x140, 0xE0);
+    q = &gDrawBuffers[1];
     SetDefDrawEnv(&q->draw, 0x140, 0, 0x140, 0xE0);
-    p = &D_8007EE88[0];
+    p = &gDrawBuffers[0];
     SetDefDrawEnv(&p->draw, 0, 0, 0x140, 0xE0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x140, 0xE0);
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x140, 0xE0);
     SET_BUFFER(p)
     SET_BUFFER(q)
 }

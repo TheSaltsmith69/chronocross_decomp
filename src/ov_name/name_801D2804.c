@@ -96,22 +96,22 @@ void nameEntry(s32 a) {
     DrawBuffer *q;
 
     D_8006B43E = 0;
-    SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[0].disp, 0, 0, 0x200, 0x1C0);
-    q = &D_8007EE88[1];
+    SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
+    SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
+    q = &gDrawBuffers[1];
     SetDefDrawEnv(&q->draw, 0, 0, 0x200, 0x1C0);
-    SetDefDispEnv(&D_8007EE88[1].disp, 0, 0, 0x200, 0x1C0);
-    D_8007EE88[1].disp.screen.w = D_8007EE88[0].disp.screen.w = 0x100;
-    D_8007EE88[1].disp.screen.h = D_8007EE88[0].disp.screen.h = 0xD8;
-    D_8007EE88[1].disp.screen.y = D_8007EE88[0].disp.screen.y = 0xA;
-    D_8007EE88[1].disp.screen.x = D_8007EE88[0].disp.screen.x = 0;
+    SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
+    gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
+    gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
+    gDrawBuffers[1].disp.screen.y = gDrawBuffers[0].disp.screen.y = 0xA;
+    gDrawBuffers[1].disp.screen.x = gDrawBuffers[0].disp.screen.x = 0;
     SetGeomOffset(0x140, 0xF0);
     SetGeomScreen(0x200);
-    D_8007EE88[0].draw.isbg = D_8007EE88[1].draw.isbg = 0;
-    D_8007EE88[0].draw.dfe = D_8007EE88[1].draw.dfe = 0;
-    D_8007EE88[0].draw.r0 = 0x48;
-    D_8007EE88[0].draw.g0 = 0x40;
-    D_8007EE88[0].draw.b0 = 0x38;
+    gDrawBuffers[0].draw.isbg = gDrawBuffers[1].draw.isbg = 0;
+    gDrawBuffers[0].draw.dfe = gDrawBuffers[1].draw.dfe = 0;
+    gDrawBuffers[0].draw.r0 = 0x48;
+    gDrawBuffers[0].draw.g0 = 0x40;
+    gDrawBuffers[0].draw.b0 = 0x38;
     q->draw.r0 = 0x48;
     q->draw.g0 = 0x40;
     q->draw.b0 = 0x38;
@@ -128,7 +128,7 @@ void nameEntry(s32 a) {
         D_801D6418 = resourceData(p);
     }
     while ((p = resourceFindNext(p, 3, 0x6F667375 /* usfo */)) != 0) {
-        D_800E6908 = resourceData(p);
+        gMenuFont = resourceData(p);
     }
     D_801D61B0 = 1;
     nameUploadText("\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64", 0x2D);
@@ -180,10 +180,10 @@ void nameShowPicture(void) {
         D_801D6208 = 0;
         return;
     }
-    if (D_801D63D4 == D_8007EE88) {
-        DrawOTag(&D_8007EE88[1].ot[0xFF]);
+    if (D_801D63D4 == gDrawBuffers) {
+        DrawOTag(&gDrawBuffers[1].ot[0xFF]);
     } else {
-        DrawOTag(&D_8007EE88[0].ot[0xFF]);
+        DrawOTag(&gDrawBuffers[0].ot[0xFF]);
     }
     D_801D6214 = VSync(1);
 }
@@ -206,9 +206,9 @@ void nameLoop(s32 a0) {
     cb[0] = (s32)nameShowPicture;
     D_801D61AC = 0;
     nameLoadPalette();
-    ClearOTagR(D_8007EE88[0].ot, 0x1008);
-    ClearOTagR(D_8007EE88[1].ot, 0x1008);
-    D_801D63D4 = D_8007EE88;
+    ClearOTagR(gDrawBuffers[0].ot, 0x1008);
+    ClearOTagR(gDrawBuffers[1].ot, 0x1008);
+    D_801D63D4 = gDrawBuffers;
     DrawSync(0);
     D_801D61B0 = 0;
     old = DrawSyncCallback(nameDrawDone);
@@ -220,23 +220,23 @@ void nameLoop(s32 a0) {
             SetDispMask(1);
         }
         i = n & 1;
-        D_801D63D4 = &D_8007EE88[i];
+        D_801D63D4 = &gDrawBuffers[i];
         ClearOTagR(D_801D63D4->ot, 0x100);
         packetBufferUse(i);
-        D_8007EE0C = D_801D63D4->ot;
+        gOt = D_801D63D4->ot;
         D_8007EDFC = D_801D63D4->ot;
         dbgSetOt(&D_801D63D4->ot[2]);
         cameraUse(e);
         frameUpdate();
-        nameDrawBackground(D_8007EE0C + 0xFF);
+        nameDrawBackground(gOt + 0xFF);
         if (m != 6) {
-            nameDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            nameDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            nameDrawOrnament(0x48, 0x187, 0x1000, gOt + 9);
+            nameDrawOrnament(0xD9, -0x10, 0xCCC, gOt + 9);
         }
         if (nameFrame(a0) != 0) {
             break;
         }
-        dbgPadDraw(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801D6418);
+        dbgPadDraw(gDrawBuffers[0].draw.clip.x, gDrawBuffers[0].draw.clip.y, D_801D6418);
         dbgTextReset();
         D_801D6208 = 1;
         while (D_801D6208 != 0) {
@@ -260,13 +260,13 @@ s32 nameGet(s32 a) {
     s32 unused[6]; /* FAKE: unused stack slot */
 
     for (i = 0; i < 14; i++) {
-        D_801D6400[i] = D_8006EBC8.names[a].b[i];
+        D_801D6400[i] = gSave.names[a].b[i];
     }
     for (i = 0; i < 6; i++) {
         D_801D63E0[i] = 0;
     }
     n = 0;
-    p = D_8006EBC8.names[a].b;
+    p = gSave.names[a].b;
     while (*p != 0) {
         if (*p < 0xF8) {
             D_801D63E0[n++] = *p++;
@@ -311,7 +311,7 @@ s32 nameStore(s32 a) {
         return 1;
     }
     for (i = 0; i < 0xE; i++) {
-        D_8006EBC8.names[a].b[i] = D_801D6400[i];
+        gSave.names[a].b[i] = D_801D6400[i];
     }
     return 0;
 }
@@ -357,9 +357,9 @@ void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_801D6228; j++) {
-            LINE_F2 *p = (LINE_F2 *)D_1F800014;
+            LINE_F2 *p = (LINE_F2 *)gPacket;
 
-            D_1F800014 = (u8 *)(p + 1);
+            gPacket = (u8 *)(p + 1);
             p->x0 = x + j * 16 + 1;
             p->y0 = y + 0x10;
             p->x1 = x + j * 16 + 0xE;
@@ -463,7 +463,7 @@ s32 nameFrame(s32 a) {
             }
             nameSound(1);
         }
-        nameDrawPart(D_801D6220 % 5 * 0x20 + x0 + D_801D6220 / 5 * 0xA0, D_801D6224 * 0x18 + y0, D_801D6418, 0x78, D_8007EE0C + 5, 0, 0x808080);
+        nameDrawPart(D_801D6220 % 5 * 0x20 + x0 + D_801D6220 / 5 * 0xA0, D_801D6224 * 0x18 + y0, D_801D6418, 0x78, gOt + 5, 0, 0x808080);
         if (D_8007E9EA & 0x20) {
             nameSound(1);
             if (D_801D6224 < 3) {
@@ -503,7 +503,7 @@ s32 nameFrame(s32 a) {
         }
         nameSound(1);
     }
-    if ((D_8007E9E8 & 0x400020) == 0x400000 && D_801D61AC <= 0) {
+    if ((gControllers & 0x400020) == 0x400000 && D_801D61AC <= 0) {
         D_801D63E0[D_801D622C] = 0x20;
         if (--D_801D622C < 0) {
             D_801D622C = 0;
@@ -511,14 +511,14 @@ s32 nameFrame(s32 a) {
         nameMakeText();
         nameSound(1);
     }
-    nameDrawPortrait(2, 0x10, 0, D_8007EE0C + 10, 0x404040);
-    nameDrawPart(0x82, 0x20, D_801D6418, 0x79, D_8007EE0C + 5, 0, 0x808080);
-    nameDrawPart(x1, y1, D_801D6418, 0x76, D_8007EE0C + 5, 0, 0x808080);
-    nameDrawPart(x, y, D_801D6418, 0x77, D_8007EE0C + 5, 0, 0x808080);
+    nameDrawPortrait(2, 0x10, 0, gOt + 10, 0x404040);
+    nameDrawPart(0x82, 0x20, D_801D6418, 0x79, gOt + 5, 0, 0x808080);
+    nameDrawPart(x1, y1, D_801D6418, 0x76, gOt + 5, 0, 0x808080);
+    nameDrawPart(x, y, D_801D6418, 0x77, gOt + 5, 0, 0x808080);
     nameDrawText("Please select a name...", x + 0xC, y + 0x10, 0x808080);
     nameDrawTilesSel(x1 + 0xC, y1 + 0x10, D_801D6230, D_801D622C, 0);
-    nameDrawLines(x1 + 0xC, y1 + 0x10, D_801D622C, D_8007EE0C + 5);
-    nameDrawButtons(D_801D61AC, D_8007EE0C + 4, 1);
+    nameDrawLines(x1 + 0xC, y1 + 0x10, D_801D622C, gOt + 5);
+    nameDrawButtons(D_801D61AC, gOt + 4, 1);
     for (i = 0; i < 10; i++) {
         s32 k;
 
@@ -558,7 +558,7 @@ void nameGreyPalette(void) {
     s32 g;
     s32 b;
 
-    clut = ((FontLetter *)(D_800E6908->letters[0] + (u32)D_800E6908))->clut;
+    clut = ((FontLetter *)(gMenuFont->letters[0] + (u32)gMenuFont))->clut;
     rect.x = (clut & 0x3F) * 16;
     rect.y = clut >> 6;
     src = memAlloc(0x20, 1, 6);
@@ -593,9 +593,9 @@ void nameGreyPalette(void) {
 /* Draw a letter of the font, with the palette cy lines below its own. */
 void nameDrawLetter(s32 x, s32 y, FontLetter *e, u32 *ot, s32 cy, s32 col) {
     u32 cl = e->clut;
-    POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
+    POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     p->x0 = e->x + x;
     p->y0 = e->y + y;
     p->x1 = e->w + (e->x + x);
@@ -720,9 +720,9 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
                 }
             }
             if (g >= 0) {
-                p = (FontLetter *)(D_800E6908->letters[g - 1] + (u32)D_800E6908);
+                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
                 if (p->h0 != 0) {
-                    nameDrawLetter(x + w, y + h, p, D_8007EE0C + 4, 0, col);
+                    nameDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);
                 } else {
@@ -899,8 +899,8 @@ void nameDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     page = (tu >> 8) << 6;
     tu &= 0xFF;
     for (i = 0; i < n; i++) {
-        p = (SPRT_16 *)D_1F800014;
-        D_1F800014 = (u8 *)(p + 1);
+        p = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(p + 1);
         setSprt16(p);
         p->x0 = x + i * 16;
         p->y0 = y;
@@ -908,13 +908,13 @@ void nameDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
         p->v0 = tile * h;
         p->clut = 0x3231;
         setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(D_8007EE0C + 5, p);
+        AddPrim(gOt + 5, p);
     }
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* Draw a row of n letters, number sel in another color. */
@@ -939,8 +939,8 @@ void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
         *(u8 *)&col = *(u8 *)&col * D_801D63B4 / 128;
         *((u8 *)&col + 1) = *((u8 *)&col + 1) * D_801D63B4 / 128;
         *((u8 *)&col + 2) = *((u8 *)&col + 2) * D_801D63B4 / 128;
-        p = (SPRT_16 *)D_1F800014;
-        D_1F800014 = (u8 *)(p + 1);
+        p = (SPRT_16 *)gPacket;
+        gPacket = (u8 *)(p + 1);
         setSprt16(p);
         p->x0 = x + i * 16;
         p->y0 = y;
@@ -948,13 +948,13 @@ void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile) {
         p->v0 = tile * h;
         p->clut = 0x3231;
         setRGB0(p, col, col >> 8, col >> 16);
-        AddPrim(D_8007EE0C + 5, p);
+        AddPrim(gOt + 5, p);
     }
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* Draw one 16x16 character tile, dimmed by the menu fade level. */
@@ -973,8 +973,8 @@ void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     tile &= 0xF;
     page = (tu >> 8) << 6;
     tu &= 0xFF;
-    p = (SPRT_16 *)D_1F800014;
-    D_1F800014 = (u8 *)(p + 1);
+    p = (SPRT_16 *)gPacket;
+    gPacket = (u8 *)(p + 1);
     setSprt16(p);
     p->x0 = x;
     p->y0 = y;
@@ -982,12 +982,12 @@ void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     p->v0 = tile * 16;
     p->clut = 0x3231;
     setRGB0(p, col, col >> 8, col >> 16);
-    AddPrim(D_8007EE0C + 5, p);
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    AddPrim(gOt + 5, p);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = 0xE1000200 | (((page + 0x200) & 0x3FF) >> 6);
-    AddPrim(D_8007EE0C + 5, m);
+    AddPrim(gOt + 5, m);
 }
 
 /* Convert game text to Shift-JIS. */
@@ -1097,8 +1097,8 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
                 n = *s - '5';
                 row = 4;
             }
-            p = (SPRT_16 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (SPRT_16 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             setSprt16(p);
             p->u0 = n * w;
             p->v0 = row * h;
@@ -1112,8 +1112,8 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
         }
         s++;
     }
-    t = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(t + 1);
+    t = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(t + 1);
     setlen(t, 1);
     t->code[0] = 0xE1000208;
     AddPrim(ot, t);
@@ -1125,7 +1125,7 @@ u8 *nameArchiveText(s32 a, s32 b) {
     u8 *t;
 
     if (a == 1) {
-        return D_8006EBC8.names[b].b;
+        return gSave.names[b].b;
     }
     t = base + ((s32 *)base)[a + 1];
     return t + ((u16 *)t)[b];
@@ -1149,9 +1149,9 @@ void nameDrawPart(s32 x, s32 y, void *a2, s32 a3, u32 *ot, s32 a5, s32 col) {
 
 /* An arrow; its red goes up and down while it is active. */
 void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
-    POLY_F3 *p = (POLY_F3 *)D_1F800014;
+    POLY_F3 *p = (POLY_F3 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     setPolyF3(p);
     p->x0 = x;
     p->y0 = y;
@@ -1193,9 +1193,9 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
     }
     x += D_801D6478[i];
     y += D_801D6488[i];
-    p = (SPRT *)D_1F800014;
+    p = (SPRT *)gPacket;
     o = p + 1;
-    D_1F800014 = (u8 *)(p + 2);
+    gPacket = (u8 *)(p + 2);
     setSprt(p);
     setSprt(o);
     p->x0 = x;
@@ -1223,8 +1223,8 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
     o->clut = (k + 0x1C0) << 6;
     AddPrim(ot, p);
     AddPrim(ot, o);
-    m = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(m + 1);
+    m = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(m + 1);
     setlen(m, 1);
     m->code[0] = (((i * 64 + 0x240) & 0x3FF) >> 6) | 0xE1000280;
     AddPrim(ot, m);
@@ -1257,7 +1257,7 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 f) {
         } else {
             y = t[sel];
         }
-        nameDrawNeedle(0x1BE, 0x16F, y, D_8007EE0C + 4);
+        nameDrawNeedle(0x1BE, 0x16F, y, gOt + 4);
         b = 0x73;
         n = 3;
         nameDrawPart(0x1BE, 0x16F, D_801D6418, 0x70, ot, 0, 0x808080);
@@ -1285,8 +1285,8 @@ void nameDrawBackground(u32 *ot) {
     ((u8 *)&col)[2] = ((u8 *)&col)[2] * D_801D63B4 / 128;
     for (j = 0; j < 7; j++) {
         for (i = 0; i < 8; i++) {
-            p = (SPRT *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (SPRT *)gPacket;
+            gPacket = (u8 *)(p + 1);
             p->y0 = j << 6;
             p->x0 = i << 6;
             p->u0 = 0;
@@ -1299,8 +1299,8 @@ void nameDrawBackground(u32 *ot) {
             AddPrim(ot, p);
         }
     }
-    t = (DR_TPAGE *)D_1F800014;
-    D_1F800014 = (u8 *)(t + 1);
+    t = (DR_TPAGE *)gPacket;
+    gPacket = (u8 *)(t + 1);
     setlen(t, 1);
     t->code[0] = 0xE100020E;
     AddPrim(ot, t);
@@ -1367,7 +1367,7 @@ void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     col.g = col.g * D_801D63B4 / 128;
     col.b = col.b * D_801D63B4 / 128;
     modelSetColor(model, &col);
-    modelDraw(model, D_8007EE0C + 5);
+    modelDraw(model, gOt + 5);
 }
 
 /* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with D_801D61B0 set

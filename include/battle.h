@@ -353,7 +353,7 @@ typedef struct {
     u32 w20, w24;     /* status in battle */
     u8 pad28[8];
 } BattleCharBits;
-#define charBits(i) (((BattleCharBits *)D_800DDD38)[i])
+#define charBits(i) (((BattleCharBits *)gBattleChars)[i])
 /* A command of the player that waits. */
 typedef struct { u16 kind, which; } Command;
 
@@ -364,7 +364,7 @@ void drawContinueWindow(u32 *ot, s32);
 extern char D_8006400C[];        /* "Girl" */
 extern s32 D_8006B234;           /* camera: how long it moves */
 extern VECTOR D_8006EB68;        /* result of RotTrans */
-extern u16 D_8006EBBE;           /* place in the world */
+extern u16 gEncounter;           /* place in the world */
 extern char D_800719B0[][16];    /* names of the characters */
 extern u8 *D_800723E0;           /* small font */
 s32 buttonForAction(s32, s32 action);
@@ -393,11 +393,11 @@ void actorFreeResources(Actor *);
 void actorUpdateMatrices(Actor *);
 void actorSaveOpenEyes(Actor *);
 void actorMakeWeaponsAt(Actor *, void *mem, void *end); /* make the models of its weapons in this memory */
-extern Controller D_8007E9E8[];  /* the controllers */
+extern Controller gControllers[];  /* the controllers */
 /* for actorSetDraw, ways to draw a character: mirrored, ... */
 void actorDrawMirrored(Actor *, u32 *ot);
 void actorDrawFading(Actor *, u32 *ot); /* ... while it fades */
-extern char *D_800A0F00[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
+extern char *gWhoNames[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
 extern s32 D_800A32CC;           /* hand of the attack */
 extern s8 D_800A32D0[];          /* for each light, how many tasks change it */
 extern Resource *D_800A32D4;     /* files of the attack */
@@ -432,7 +432,7 @@ void *actorTaskStart(Actor *, void *func);   /* start a task */
 void actorTaskEnd(void *task);               /* end it */
 void *actorTaskNext(void *prev, void *func); /* next task with this function */
 extern Resource *D_8006AF54;     /* model that is being loaded */
-extern SVECTOR D_8006B214;       /* camera: where it is ... */
+extern SVECTOR gCameraPos;       /* camera: where it is ... */
 extern SVECTOR D_8006B21C;       /* ... and what it looks at */
 extern u16 D_8006B22C;           /* its roll */
 extern u8 D_8006B30C;            /* fog is on */
@@ -441,7 +441,7 @@ extern s16 D_8006B476;           /* how many calls use the big stack */
 extern s8 D_8006B47C;            /* a frame takes at least so many vertical blanks, ... */
 extern s8 D_8006B47D;            /* ... for this one so many are left */
 extern u8 D_80043A20[];          /* top of the big stack */
-extern s32 D_800A1204;           /* depth is shifted by this for the ordering table */
+extern s32 gDepthShift;           /* depth is shifted by this for the ordering table */
 extern s32 D_800A125C;
 extern u8 D_803483BC;
 void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
@@ -550,7 +550,7 @@ extern u8 D_800D9CB8[0x10];
 extern u16 *D_800D9CD8[], *D_800D9D18[], *D_800D9D58[], *D_800D9D98[], *D_800D9DA8[], *D_800D9DB8[];   /* text drawn into memory */
 extern u8 D_800DA608[];                      /* digits of a number, 0xFF: nothing */
 extern u16 D_800DA616;                       /* fighters that can be chosen, as bits */
-extern u8 D_800DA618[3];                     /* the button: 1 right, 2 down, 3 left, 4 up, 5 yes, 6 no, ... */
+extern u8 gBattleButtons[3];                     /* the button: 1 right, 2 down, 3 left, 4 up, 5 yes, 6 no, ... */
 extern u8 D_800DA6F1;                        /* buttons work */
 extern HudBox D_800DA728[];
 extern u32 D_800DA6C8[2];                    /* ordering table of the display */
@@ -610,8 +610,8 @@ extern u8 D_800DAEDC;
 extern u8 D_800DDD31;
 extern s32 D_800DDC20;
 extern s32 D_800A32E0;
-extern FieldState D_800DA9B8;
-extern BattleHit D_800DDC28;
+extern FieldState gElementField;
+extern BattleHit gHit;
 extern u8 D_800DAA38;
 extern s16 D_800D8BC8[], D_800D8BD0[];       /* combo: limit of the chance to hit and how it gets there, percent */
 extern u8 D_800D8BD8[];                      /* how long each timer runs */
@@ -642,7 +642,7 @@ extern u16 D_800D8B18, D_800D8B1A;           /* ... name, ... */
 extern u16 D_800D8B20, D_800D8B22;           /* ... level */
 extern s32 D_8006B3FC;
 extern u8 D_800D8A74[];                      /* a sound for each color */
-extern s32 D_80071C78;                       /* D_8006EBC8.w30B0, 1: the menu remembers the line, 2 and 3: goes to the best attack */
+extern s32 D_80071C78;                       /* gSave.w30B0, 1: the menu remembers the line, 2 and 3: goes to the best attack */
 extern s32 D_800DDFA0;
 extern u8 D_800DDFA8;                        /* target of the combo while the element grid is open, ... */
 extern u16 D_800DDFAA;                       /* ... and as bits */
@@ -699,7 +699,7 @@ extern u8 D_8006EAC0;                        /* of the battle: 0x80: brings a st
 extern u8 D_8006EB5D;
 extern u8 D_8006EB78[];
 extern s32 D_8006EB08, D_8006EB0C;
-extern u16 D_8006EBBE;                       /* the kind of battle */
+extern u16 gEncounter;                       /* the kind of battle */
 extern u8 D_8006EBC1;                        /* its end: 0: won, 1: lost, 2: escaped */
 extern u8 D_8007239C[];                      /* the party when it is made of monsters, chosen in ov_monmenu */
 extern s16 D_8007EDF8, D_8007EDFA;
@@ -712,7 +712,7 @@ extern u32 D_800DAEF0;                       /* frames */
 extern char D_800DDB38[][12];                /* names of the three combined elements */
 extern u8 D_800DDD30;
 extern u8 D_800DA5F0;
-extern u8 D_800DA612[3];                     /* the characters of the party, 0xFF: none */
+extern u8 gBattleParty[3];                     /* the characters of the party, 0xFF: none */
 extern BattleAction D_800DA61C;
 extern Resource *D_800DA620;                       /* the font */
 extern Resource *D_800DA6D8[];
@@ -720,13 +720,13 @@ extern s16 D_800DA6EE;
 extern u8 D_800DA6F0;                        /* how many fighters, ... */
 extern u8 D_800DA718[10];                    /* ... and which */
 extern Formation D_800DA6F8;
-extern u16 D_800DA790[3][8 * 10];            /* grids at the start */
-extern FighterLoad D_800DA980;
+extern u16 gStartGrids[3][8 * 10];            /* grids at the start */
+extern FighterLoad gFighterLoad;
 extern u8 D_800DABE0;
-extern Battle D_800DAF20;
-extern Fighter D_800DB078[10];
+extern Battle gBattle;
+extern Fighter gFighters[10];
 extern FighterStates D_800DB1E4[10];
-extern BattleScripts *D_800DDB30;
+extern BattleScripts *gBattleScripts;
 extern u8 D_800DDB60[];                      /* the casters, 0xFF: end */
 extern FighterBonus D_800DDBD0[];
 extern u8 D_800DDFD0;
@@ -736,7 +736,7 @@ extern u8 D_800DA6EC;
 extern u8 D_800DAE55;                        /* only elements of this color do damage to monsters, 0: all */
 extern s32 D_800D95D8[];                     /* status that locks each color */
 /* The scripts. */
-extern u8 D_800D9624[];                      /* length of each command; 0: it goes on by itself */
+extern u8 gCommandLengths[];                      /* length of each command; 0: it goes on by itself */
 extern u16 (*D_800D970C[])(s32 me, u8 *op);  /* the commands: what is added to pc, 0x7FFF: end */
 extern s32 D_800D9AA0;
 extern u32 D_800DDFD8;                       /* script that runs, ... */
@@ -753,11 +753,11 @@ extern u16 D_8006EBB4;                       /* monsters that are down, as bits 
 extern u8 D_8006EBBC;
 extern TextEntry *D_800DAAE0;                /* texts of the scripts */
 extern s16 D_800D8BC0[];                     /* combo: steps for each attack */
-extern FileLoad D_800DDCD0[];
-extern BattleChar D_800DDD38[9];
+extern FileLoad gFileLoads[];
+extern BattleChar gBattleChars[9];
 extern Element *D_800DDEF0;
 extern Command D_800DDEF8[16];          /* commands that wait; kind also has bit 15 */
-extern u16 D_800DDF40;                       /* the fighters that take part, as bits */
+extern u16 gTakingPart;                       /* the fighters that take part, as bits */
 extern s16 D_800DDF48;
 extern char D_80355D44[];                    /* outside a console's memory, as D_803507C0 */
 

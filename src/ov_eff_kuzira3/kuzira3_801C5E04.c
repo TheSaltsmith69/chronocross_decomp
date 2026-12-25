@@ -122,7 +122,7 @@ void returnTask(Ob *o) {
     s16 s;
     SVECTOR *a, *b;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         k = o->w28;
         m = k->actor;
         charPlace(&m3, 3, 0);
@@ -156,7 +156,7 @@ void returnTask(Ob *o) {
             }
             s = o->h26 + (0x1000 - o->h26) * o->h0 / o->h2;
         }
-        o->h0 += D_1F800010;
+        o->h0 += gFrames;
         if (o->h2 < o->h0) {
             s = 0x1000;
             r = u;
@@ -178,7 +178,7 @@ void whirlTask(Ob *t) {
     Actor *k;
     s32 s, i;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         k = t->w28->actor;
         if (t->h2C != 0) {
             actorUpdateMotion(k);
@@ -190,13 +190,13 @@ void whirlTask(Ob *t) {
         if (t->h2 != 0) {
             s = (t->h24 - 0x400) * t->h0 / t->h2 + 0x400;
         }
-        t->h0 += D_1F800010;
+        t->h0 += gFrames;
         if (t->h2 < t->h0) {
             s = 0x1000;
             taskFree(t);
         }
         k->scale.vx = k->scale.vy = k->scale.vz = s;
-        for (i = 0; i != D_1F800010; i++) {
+        for (i = 0; i != gFrames; i++) {
             k->pos.vy -= t->w8;
             t->w8 += t->w4;
             k->pos.vx += t->wC;

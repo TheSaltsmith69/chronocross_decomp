@@ -81,7 +81,7 @@ void genParticlesEnd(void *gen) {
 
     genSetOff(gen, 1);
 retry:
-    t = (Task *)(D_1F800008 + 1);
+    t = (Task *)(gTaskMemory + 1);
     while (t->next != 0) {
         if (t->used && t->func == particleTask) {
             p = (Particle *)t->data;
@@ -94,7 +94,7 @@ retry:
                 goto retry;
             }
         }
-        t = (Task *)(t->next * 4 + (s32)D_1F800008);
+        t = (Task *)(t->next * 4 + (s32)gTaskMemory);
     }
 }
 
@@ -106,7 +106,7 @@ void genParticlesEndFree(void *gen) {
     u32 *base;
 
     genSetOff(gen, 1);
-    base = D_1F800008;
+    base = gTaskMemory;
     t = (Task *)(base + 1);
     if (t->next != 0) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */

@@ -52,7 +52,7 @@ typedef struct {
     Uv2 uv3;
 } Pk2;
 
-extern s32 D_800A1204;
+extern s32 gDepthShift;
 extern Mt D_801C76F8;
 extern s32 D_801C7718;
 extern s32 D_801C7724;
@@ -127,9 +127,9 @@ void programFrame(void) {
     s32 h;
     void *p;
 
-    D_801C7728 += D_1F800010;
+    D_801C7728 += gFrames;
     if (D_801C7728 > 600) {
-        D_801C7718 += D_1F800010;
+        D_801C7718 += gFrames;
         if (D_801C7724 == 0) {
             D_801C7740 = (D_801C7718 << 3) * 6000 >> 12;
             if (D_801C7740 > 880) {
@@ -144,15 +144,15 @@ void programFrame(void) {
         }
     }
     actorClearFlags(D_801C772C, ACTOR_HIDDEN);
-    D_800A1274 = D_8007ED6C;
-    t = D_1F800010;
+    gActorCamera = gCameraMatrix;
+    t = gFrames;
     actorSetMotionSpeed(D_801C772C, (s16)(t << 6));
     actorUpdateMotion(D_801C772C);
     actorSetFlags(D_801C772C, 0x40);
-    actorDrawShaded(D_801C772C, D_8007EE0C);
+    actorDrawShaded(D_801C772C, gOt);
     actorClearFlags(D_801C772C, 0x40);
     actorSetFlags(D_801C772C, ACTOR_HIDDEN);
-    n = D_1F800010;
+    n = gFrames;
     if (n != 0) {
         p = memAlloc(n << 9, 1, (h = n << 1, 6));
         r.x = 0x1C0;
@@ -218,9 +218,9 @@ void actorDrawShaded(Actor *arg0, u32 *arg1) {
     actorWorldMatrices(arg0);
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     shadowDraw(arg0, arg1);
-    actorSkin(arg0, D_800A123C, D_800A1240);
-    SetRotMatrix(D_800A1274);
-    SetTransMatrix(D_800A1274);
+    actorSkin(arg0, gVertBuffer, gDepthBuffer);
+    SetRotMatrix(gActorCamera);
+    SetTransMatrix(gActorCamera);
     drawParts(arg0, arg1);
 }
 
@@ -234,9 +234,9 @@ void drawParts(Actor *obj, u32 *arg1) {
     u8 cd;
 
     D_801C7754 = (s32 *)arg1;
-    m0 = D_800A123C;
+    m0 = gVertBuffer;
     nparts = *obj->model->meshes;
-    m1 = D_800A1240;
+    m1 = gDepthBuffer;
     for (i = 0; i < nparts; i++) {
         D_801C774C = obj->colors[i];
         D_801C774C.r = D_801C774C.r * obj->color.r / 128;
@@ -379,9 +379,9 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
-    Pk *p = (Pk *)D_1F800014;
+    Pk *p = (Pk *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
     gte_rtpt();
     gte_stflg(&flg);
@@ -405,7 +405,7 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         gte_avsz3();
         gte_stotz(&otz);
     }
-    otz >>= D_800A1204;
+    otz >>= gDepthShift;
     vertexColor(a, &p->c0);
     vertexColor(b, &p->c1);
     vertexColor(c, &p->c2);
@@ -433,8 +433,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         if (D_801C774C.cd & 0x40) {
             SetSemiTrans(p, 1);
             AddPrim(&D_801C7754[otz], p);
-            p = (Pk *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (Pk *)gPacket;
+            gPacket = (u8 *)(p + 1);
             gte_stsxy3(&p->x0, &p->x1, &p->x2);
             p->c0 = D_801C774C;
             p->c1 = D_801C774C;
@@ -555,9 +555,9 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     Xy sxy[4];
     s32 sz[4];
     s32 flg, otz;
-    Pk2 *p = (Pk2 *)D_1F800014;
+    Pk2 *p = (Pk2 *)gPacket;
 
-    D_1F800014 = (u8 *)(p + 1);
+    gPacket = (u8 *)(p + 1);
     gte_ldv3(a, b, c);
     gte_rtpt();
     gte_stflg(&flg);
@@ -591,8 +591,8 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
         gte_avsz3();
         gte_stotz(&otz);
     }
-    otz >>= D_800A1204;
-    if (otz >> (0xE - D_800A1204)) return;
+    otz >>= gDepthShift;
+    if (otz >> (0xE - gDepthShift)) return;
     vertexColor(a, &p->c0);
     vertexColor(b, &p->c1);
     vertexColor(c, &p->c2);
@@ -624,8 +624,8 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
         if (D_801C774C.cd & 0x40) {
             SetSemiTrans(p, 1);
             AddPrim(&D_801C7754[otz], p);
-            p = (Pk2 *)D_1F800014;
-            D_1F800014 = (u8 *)(p + 1);
+            p = (Pk2 *)gPacket;
+            gPacket = (u8 *)(p + 1);
             *(s32 *)&p->x0 = *(s32 *)&sxy[0];
             *(s32 *)&p->x1 = *(s32 *)&sxy[1];
             *(s32 *)&p->x2 = *(s32 *)&sxy[2];

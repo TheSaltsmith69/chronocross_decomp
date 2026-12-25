@@ -40,7 +40,7 @@ typedef struct {
     BattleChar *target;
 } ScaleFade;
 
-extern Resource *D_800DDEE8;
+extern Resource *gGroundFile; /* file of the battle ground */
 
 /* battle overlay */
 void groundDrawWithHole(Ground *ground, u32 *ot, s16 *);

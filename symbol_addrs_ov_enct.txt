@@ -50,3 +50,20 @@ enctLoadAll = 0x801F2D90; // type:func
 enctOpening = 0x801F2E44; // type:func
 enctCopyScreen = 0x801F2F34; // type:func
 battleStartEmpty = 0x800C80E8; // type:func
+
+// variables
+gDepthShift = 0x800A1204;
+gActorCamera = 0x800A1274;
+gParentMatrix = 0x800A1258;
+gBattle = 0x800DAF20;
+gFighters = 0x800DB078;
+gBattleScripts = 0x800DDB30;
+gBattleChars = 0x800DDD38;
+gFighterLoad = 0x800DA980;
+gElementField = 0x800DA9B8;
+gFileLoads = 0x800DDCD0;
+gGroundFile = 0x800DDEE8;
+gStartGrids = 0x800DA790;
+gBattleParty = 0x800DA612;
+gTakingPart = 0x800DDF40;
+gBattleButtons = 0x800DA618;

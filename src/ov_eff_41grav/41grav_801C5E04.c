@@ -10,7 +10,7 @@ enum {
     LANDED = 0x184      /* not a command: after DROP, on the ground */
 };
 
-extern SVECTOR D_8006B214;
+extern SVECTOR gCameraPos;
 extern u8 D_801C6718[];
 extern s32 D_801C6790;
 extern s32 D_801C6794;
@@ -159,39 +159,39 @@ void programFrame(void) {
     t -= 0x180;
     switch (t + 0x180) {
     case EFC_PUSH:
-        q->pos.vx += D_801C67AC.vx * D_1F800010;
-        q->pos.vy += D_801C67AC.vy * D_1F800010;
-        q->pos.vz += D_801C67AC.vz * D_1F800010;
+        q->pos.vx += D_801C67AC.vx * gFrames;
+        q->pos.vy += D_801C67AC.vy * gFrames;
+        q->pos.vz += D_801C67AC.vz * gFrames;
         break;
     case EFC_OHHH:
-        D_801C67AC.vx = ((D_8006B214.vx << 12) - q->pos.vx) >> 12;
-        D_801C67AC.vy = ((D_8006B214.vy << 12) - q->pos.vy) >> 12;
-        D_801C67AC.vz = ((D_8006B214.vz << 12) - q->pos.vz) >> 12;
+        D_801C67AC.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
+        D_801C67AC.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
+        D_801C67AC.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
         VectorNormal(&D_801C67AC, &D_801C67AC);
         D_801C67AC.vx *= D_801C67BC;
         D_801C67AC.vy *= D_801C67BC;
         D_801C67AC.vz *= D_801C67BC;
-        q->pos.vx += D_801C67AC.vx * D_1F800010;
-        q->pos.vy += D_801C67AC.vy * D_1F800010;
-        q->pos.vz += D_801C67AC.vz * D_1F800010;
-        q->rot.vx += D_1F800010 * 10;
-        q->rot.vy += D_1F800010 * 30;
-        q->rot.vz += D_1F800010 * 40;
+        q->pos.vx += D_801C67AC.vx * gFrames;
+        q->pos.vy += D_801C67AC.vy * gFrames;
+        q->pos.vz += D_801C67AC.vz * gFrames;
+        q->rot.vx += gFrames * 10;
+        q->rot.vy += gFrames * 30;
+        q->rot.vz += gFrames * 40;
         break;
     case EFC_DROP:
-        D_801C67AC.vx = ((D_8006B214.vx << 12) - q->pos.vx) >> 12;
-        D_801C67AC.vy = ((D_8006B214.vy << 12) - q->pos.vy) >> 12;
-        D_801C67AC.vz = ((D_8006B214.vz << 12) - q->pos.vz) >> 12;
+        D_801C67AC.vx = ((gCameraPos.vx << 12) - q->pos.vx) >> 12;
+        D_801C67AC.vy = ((gCameraPos.vy << 12) - q->pos.vy) >> 12;
+        D_801C67AC.vz = ((gCameraPos.vz << 12) - q->pos.vz) >> 12;
         VectorNormal(&D_801C67AC, &D_801C67AC);
         D_801C67AC.vx *= D_801C67BC;
         D_801C67AC.vy *= D_801C67BC;
         D_801C67AC.vz *= D_801C67BC;
-        q->pos.vx += D_801C67AC.vx * D_1F800010;
-        q->pos.vy += D_801C67AC.vy * D_1F800010;
-        q->pos.vz += D_801C67AC.vz * D_1F800010;
-        q->rot.vx += D_1F800010 * 50;
-        q->rot.vy += D_1F800010 * 100;
-        q->rot.vz += D_1F800010 * 140;
+        q->pos.vx += D_801C67AC.vx * gFrames;
+        q->pos.vy += D_801C67AC.vy * gFrames;
+        q->pos.vz += D_801C67AC.vz * gFrames;
+        q->rot.vx += gFrames * 50;
+        q->rot.vy += gFrames * 100;
+        q->rot.vz += gFrames * 140;
         if (q->pos.vy < -10000) {
             q->pos.vy = -10000;
         }
@@ -199,7 +199,7 @@ void programFrame(void) {
     case EFC_DEAD:
         q->pos.vx = D_801C67CC.vx;
         q->pos.vz = D_801C67CC.vz;
-        q->pos.vy += (D_801C67BC * D_1F800010) << 12;
+        q->pos.vy += (D_801C67BC * gFrames) << 12;
         D_801C67BC += 30;
         if (q->pos.vy > 0) {
             q->pos.vy = 0;

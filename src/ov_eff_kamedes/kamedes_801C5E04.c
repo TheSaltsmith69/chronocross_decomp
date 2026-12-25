@@ -79,7 +79,7 @@ void soulRiseTask(Tk2 *t) {
     Actor *k = t->w4->m;
     u16 sv, c, n;
 
-    t->h0 += D_1F800010;
+    t->h0 += gFrames;
     if (t->h2 < t->h0) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
@@ -94,7 +94,7 @@ void soulRiseTask(Tk2 *t) {
         actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, D_8007EE0C);
+        actorDraw(k, gOt);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
@@ -104,7 +104,7 @@ void soulRiseTask(Tk2 *t) {
         actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, D_8007EE0C);
+        actorDraw(k, gOt);
         actorClearFlags(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;
@@ -118,7 +118,7 @@ void soulFadeTask(Tk *t) {
     s32 q;
     u16 sv, c, n;
 
-    t->h0 += D_1F800010;
+    t->h0 += gFrames;
     if ((s16)t->h2 < (s16)t->h0) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
@@ -137,7 +137,7 @@ void soulFadeTask(Tk *t) {
         actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, D_8007EE0C);
+        actorDraw(k, gOt);
         c = 0x3D40;
         if (!((t->w4->w14 >> 10) & 1)) {
             c = 0x3CC0;
@@ -147,7 +147,7 @@ void soulFadeTask(Tk *t) {
         actorSetFlags(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         actorSetTexture(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
-        actorDraw(k, D_8007EE0C);
+        actorDraw(k, gOt);
         actorClearFlags(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;

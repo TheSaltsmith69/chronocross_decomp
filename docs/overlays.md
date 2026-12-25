@@ -167,3 +167,16 @@ File size is roughly `(next_lba - lba) * 2048`.
    main EXE has.
 3. Dumps from other game states (world map, cutscenes, shops, Disc 2) would
    probably turn up more files that load into slot A or B.
+
+## Names of variables
+
+Global variables have names that begin with `g` (`gSave`, `gBattle`, `gFieldMap`); those of Sony's
+libraries keep Sony's name where it is known (`GEnv`, `_spu_RXX`). Overlays share their addresses, so
+a name belongs to a program:
+
+- `symbol_addrs.txt`: variables of the main EXE that everybody sees. The scratchpad ones (0x1F8000xx:
+  `gScriptObject`, `gPacket`, `gFrames`, ...) are also in `undefined_funcs.txt`, for the linker.
+- `symbol_addrs_blob.txt`: those of the EXE at 0x8008E488..0x800A3300; the list of each overlay repeats the ones it uses.
+- `symbol_addrs_ov_<name>.txt`: one overlay. `symbol_addrs_effects.txt`: what the effects use of the battle.
+- `effects/symbols/<effect>.txt`: variables of one effect. `tools/mkeffects.py` puts the file into the
+  effect's yaml if it is there.

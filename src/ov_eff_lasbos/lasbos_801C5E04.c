@@ -228,23 +228,23 @@ s32 programMain(s32 mode, EffectMsg *a) {
             taskFree(D_801C7FF4);
             D_801C7FF4 = 0;
         }
-        fileClose(D_800DDEE8);
-        memFree(D_800DDEE8);
-        D_801C7FF0 = (Nd *)((u8 *)D_800DDEE8 - 8);
+        fileClose(gGroundFile);
+        memFree(gGroundFile);
+        D_801C7FF0 = (Nd *)((u8 *)gGroundFile - 8);
         D_801C7FF0 = D_801C7FF0->next;
         fileSetDirectory(0xB);
-        memAllocAt(fileSize(a->h[4] * 3 + 3), D_800DDEE8);
-        fileLoad(a->h[4] * 3 + 3, D_800DDEE8, 0);
+        memAllocAt(fileSize(a->h[4] * 3 + 3), gGroundFile);
+        fileLoad(a->h[4] * 3 + 3, gGroundFile, 0);
         break;
     }
     case EFC_BG_PRD_OPEN: {
         Hd *h;
         u32 n;
 
-        fileOpen(D_800DDEE8);
-        fileUseAll(D_800DDEE8);
-        fileDropAfterDraw(D_800DDEE8);
-        fileMakeAll(D_800DDEE8);
+        fileOpen(gGroundFile);
+        fileUseAll(gGroundFile);
+        fileDropAfterDraw(gGroundFile);
+        fileMakeAll(gGroundFile);
         h = (Hd *)((((D_801C7FF0->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n = memSize(h);
         if (n >= 0x11) {
@@ -255,7 +255,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             h->f0 = 7;
             h->f7 = 1;
             resourceAdd((Resource *)h, 0);
-            h->f8 = ((Hd *)D_800DDEE8)->f0;
+            h->f8 = ((Hd *)gGroundFile)->f0;
         }
         if (D_801C7F14 != 0) {
             memFree((void *)D_801C7F14);
@@ -284,7 +284,7 @@ void particleMixTask(s16 *a0) {
     if (a0[1] != 0) {
         s = (a0[0] << 12) / a0[1];
     }
-    a0[0] += D_1F800010;
+    a0[0] += gFrames;
     if (a0[1] < a0[0]) {
         s = 0x1000;
         taskFree(a0);
@@ -636,7 +636,7 @@ void returnTask(Wk *wk) {
     BattleChar *lk;
     SVECTOR *q, *r;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         lk = wk->o;
         obj = lk->actor;
         charPlace(&m0, 3, 0);
@@ -665,7 +665,7 @@ void returnTask(Wk *wk) {
         pos.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
         pos.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
         }
-        wk->t += D_1F800010;
+        wk->t += gFrames;
         if (wk->t > wk->dur) {
             cur = rot;
             pos = lk->pos;
@@ -688,17 +688,17 @@ void whirlTask(Wk *o) {
     s32 i;
     s16 n;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         m = o->o->actor;
         if (o->dur != 0) {
             r = o->w18 - o->w18 * o->t / o->dur;
         }
-        o->t += D_1F800010;
+        o->t += gFrames;
         if (o->dur < o->t) {
             r = 0;
             taskFree(o);
         }
-        n = D_1F800010;
+        n = gFrames;
         for (i = 0; i != n; i++) {
             o->ang += o->vel >> 4;
             o->vel += o->acc;
@@ -715,7 +715,7 @@ void whirlTask(Wk *o) {
     }
 }
 
-void programFrame(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(D_8007ED6C); SetTransMatrix(D_8007ED6C); groundDrawWithHole((Ground *)D_801C7F10, D_8007EE0C, (s16 *)&v); } }
+void programFrame(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(gCameraMatrix); SetTransMatrix(gCameraMatrix); groundDrawWithHole((Ground *)D_801C7F10, gOt, (s16 *)&v); } }
 
 void programEnd(void) {
     toolsRemoveCommands(D_801C7F18);

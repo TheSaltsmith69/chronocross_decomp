@@ -335,7 +335,7 @@ typedef struct {
     PathPoint points[1];
 } Path;
 
-/* Entry in the task memory (D_1F800008); `next` counts words from the start of that memory. */
+/* Entry in the task memory (gTaskMemory); `next` counts words from the start of that memory. */
 typedef struct {
     u32 next : 16, prev : 15, used : 1;
     void *func;
@@ -492,42 +492,42 @@ typedef struct {
 #define PAD_LEFT 0x8000
 
 extern u8 D_1F800000;         /* shift for speeds */
-extern u32 *D_1F800008;       /* task memory */
-extern u8 *D_1F80000C;        /* end of the packet buffer */
-extern s16 D_1F800010;        /* frames since the last update */
-extern u8 *D_1F800014;        /* next free packet */
+extern u32 *gTaskMemory;       /* task memory */
+extern u8 *gPacketEnd;        /* end of the packet buffer */
+extern s16 gFrames;        /* frames since the last update */
+extern u8 *gPacket;        /* next free packet */
 extern Resource *D_8006AF4C;
 extern BattleCharFunc D_8006B1F8;
 extern BattleCharFunc D_8006B1FC;
 extern s16 D_8006B230;
 extern s32 D_8006B3E4;
 extern s32 D_8006B3E8;
-extern u8 D_8006B3F4;
+extern u8 gDevMachine; /* 1: runs on a development machine */
 extern u8 D_8006B43E;
 extern u8 D_8006B479;          /* what runs: 0: the field, 1: a battle, 2: a menu */
 extern s32 D_8006B488;         /* play time in frames */
 extern Actor *D_8006B480;
-extern SaveData D_8006EBC8;
-extern s32 D_800724F0[];
+extern SaveData gSave;
+extern s32 gPartyObjects[]; /* object of each one of the party on the map, 0xFF: none */
 extern u8 D_80072580[];        /* width of each letter */
-extern s32 D_8007E6C0[3];      /* characters in the party, 0xFF: none */
+extern s32 gParty[3];      /* characters in the party, 0xFF: none */
 extern Glyph *D_8007E6D0;      /* the font */
 extern void *D_8007E6D8[];
-extern s32 D_8007E6E8;
+extern s32 gArea; /* area that is loaded */
 extern void *D_8007E778[];
 extern u16 D_8007E9EA;
-extern MATRIX *D_8007ED6C;    /* camera matrix */
-extern u32 *D_8007EE0C;       /* current ordering table */
-extern DrawBuffer D_8007EE88[2];
-extern DrawBuffer *D_80086FB4; /* the one being filled */
+extern MATRIX *gCameraMatrix;    /* camera matrix */
+extern u32 *gOt;       /* current ordering table */
+extern DrawBuffer gDrawBuffers[2]; /* the two pictures: one is shown, one is filled */
+extern DrawBuffer *gDrawBuffer; /* the one being filled */
 void actorDrawNormal(Actor *, u32 *ot);
-extern SVECTOR *D_800A1224;
-extern SVECTOR *D_800A122C;
-extern SVECTOR *D_800A123C;     /* work buffer for vertices */
-extern SVECTOR *D_800A1240;
-extern SVECTOR *D_800A126C;
-extern SVECTOR *D_800A1270;
-extern MATRIX *D_800A1274;
+extern SVECTOR *gDepthsDrawn; /* where the drawing functions read the depths */
+extern SVECTOR *gDepthsOut; /* where the next depths are written */
+extern SVECTOR *gVertBuffer;     /* work buffer for vertices */
+extern SVECTOR *gDepthBuffer; /* depths of the corners, after gVertBuffer in the same memory */
+extern SVECTOR *gVertsDrawn; /* where the drawing functions read the corners */
+extern SVECTOR *gVertsOut; /* where the next corners are written */
+extern MATRIX *gActorCamera; /* matrix that a character is drawn with */
 
 void SetSemiTrans(void *p, s32 abe);
 void SetShadeTex(void *p, s32 tge);

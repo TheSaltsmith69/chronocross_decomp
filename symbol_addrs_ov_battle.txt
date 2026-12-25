@@ -780,3 +780,27 @@ fighterDrawFT3 = 0x800B66C4; // type:func
 fighterDrawFT3Far = 0x800B6940; // type:func
 fighterDrawFT4 = 0x800B6BE4; // type:func
 fighterDrawFT4Far = 0x800B6EDC; // type:func
+
+// variables
+gVertBuffer = 0x800A123C;
+gDepthBuffer = 0x800A1240;
+gVertsOut = 0x800A1270;
+gDepthsOut = 0x800A122C;
+gVertsDrawn = 0x800A126C;
+gDepthsDrawn = 0x800A1224;
+gDepthShift = 0x800A1204;
+gActorCamera = 0x800A1274;
+gWhoNames = 0x800A0F00;
+gBattle = 0x800DAF20;
+gHit = 0x800DDC28;
+gFighters = 0x800DB078;
+gBattleScripts = 0x800DDB30;
+gBattleChars = 0x800DDD38;
+gFighterLoad = 0x800DA980;
+gCommandLengths = 0x800D9624;
+gElementField = 0x800DA9B8;
+gFileLoads = 0x800DDCD0;
+gStartGrids = 0x800DA790;
+gBattleParty = 0x800DA612;
+gTakingPart = 0x800DDF40;
+gBattleButtons = 0x800DA618;

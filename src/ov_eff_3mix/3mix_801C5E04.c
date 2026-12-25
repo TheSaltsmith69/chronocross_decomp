@@ -134,7 +134,7 @@ void returnTask(Wk *wk) {
     BattleChar *lk;
     SVECTOR *q, *r;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         lk = wk->w2C;
         obj = lk->actor;
         charPlace(&m0, 3, 0);
@@ -163,7 +163,7 @@ void returnTask(Wk *wk) {
         pos.vy = q->vy + (r->vy - q->vy) * wk->h0 / wk->h2;
         pos.vz = q->vz + (r->vz - q->vz) * wk->h0 / wk->h2;
         }
-        wk->h0 += D_1F800010;
+        wk->h0 += gFrames;
         if (wk->h0 > wk->h2) {
             cur = rot;
             pos = lk->pos;
@@ -186,17 +186,17 @@ void whirlTask(Wk *o) {
     s32 i;
     s16 n;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         m = o->w2C->actor;
         if (o->h2 != 0) {
             r = o->w18 - o->w18 * o->h0 / o->h2;
         }
-        o->h0 += D_1F800010;
+        o->h0 += gFrames;
         if (o->h2 < o->h0) {
             r = 0;
             taskFree(o);
         }
-        n = D_1F800010;
+        n = gFrames;
         for (i = 0; i != n; i++) {
             o->h8 += o->hA >> 4;
             o->hA += o->hC;

@@ -115,7 +115,7 @@ typedef union {
 
 #define NVOICES 24
 #define NSOUNDS 12
-#define FIRST_SOUND  0x1000      /* bit of D_80089E40[0] in D_8008BEB0 */
+#define FIRST_SOUND  0x1000      /* bit of D_80089E40[0] in gSound */
 /* Voice.changed */
 #define VOICE_VOLUME 3
 #define VOICE_PITCH  0x10
@@ -255,9 +255,9 @@ typedef struct {
     u16 ticks, tick;             /* 0x78, of a beat; 0: do not count */
     u16 bar, h7E;                /* 0x7C */
 } Song;
-extern Song *D_8008BE50;                     /* the one that is being worked on, */
+extern Song *gSong;                     /* the one that is being worked on, */
 extern Song D_8008ACC0;                      /* the new one, */
-extern Song *D_8008ABF8;                     /* the old one while both are playing, ... */
+extern Song *gOldSong;                     /* the old one while both are playing, ... */
 extern Song D_8008AD48;                      /* ... or one that songKeep has kept */
 extern SoundTrack D_80087980[32];            /* tracks of the new one, */
 extern SoundTrack *D_8008ABF4;               /* of the old one */
@@ -290,13 +290,13 @@ typedef struct {
     u16 noiseClock;              /* 0x28 */
     u32 speed;                   /* 0x2C, see soundSetSpeed */
 } SoundState;
-extern SoundState D_8008BEB0;
+extern SoundState gSound;
 
 extern struct {
     s32 flags;                   /* 1: instruments are loading */
     s32 mode;                    /* 1: stereo, 2: mono, 0x100: the old song fades out */
     s32 changed;                 /* 0x10: noise clock, 0x80: depth of the reverb, 0x100: which voices have noise, ... */
-} D_8008E398;
+} gSoundState;
 extern struct { u32 reverb, noise, pitchMod; } D_8008E478;   /* the voices with it */
 typedef struct { s32 w0; s16 envelope, h6; } VoiceState;
 extern VoiceState D_8008AC00[24];            /* the voices of the SPU: how loud they are now, 0x7FFF: do not take it */
@@ -340,8 +340,8 @@ typedef struct {
     s32 w50, w54;
     s32 pitch;                   /* 0x58 */
 } SoundStream;
-extern SoundStream D_8008E3A8;
-extern s32 D_8008E3DC;           /* D_8008E3A8.readPart */
+extern SoundStream gSoundStream;
+extern s32 D_8008E3DC;           /* gSoundStream.readPart */
 
 s32 SpuSetTransferMode(s32);
 s32 SpuSetTransferStartAddr(s32);

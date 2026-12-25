@@ -85,7 +85,7 @@ void programFrame(void) {
 
 /* The same as flattenTask. */
 void flattenTask2(ScaleFade *fade) {
-    s16 dt = D_1F800010;
+    s16 dt = gFrames;
     Actor *q;
     s16 s;
     if (dt != 0) {
@@ -104,7 +104,7 @@ void flattenTask2(ScaleFade *fade) {
 
 /* Change the height of a character over time. */
 void flattenTask(ScaleFade *fade) {
-    s16 dt = D_1F800010;
+    s16 dt = gFrames;
     Actor *q;
     s16 s;
     if (dt != 0) {

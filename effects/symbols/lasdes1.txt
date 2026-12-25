@@ -1,0 +1,2 @@
+// variables of this effect only
+gWobbleVerts = 0x801C8004;

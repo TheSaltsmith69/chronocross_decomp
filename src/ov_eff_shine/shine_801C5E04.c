@@ -95,14 +95,14 @@ void colorFadeTask(ColorFade *fade) {
     CVECTOR c;
     Actor *actor;
 
-    if (D_1F800010 != 0) {
+    if (gFrames != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
             c.r = fade->from.r + (fade->to.r - fade->from.r) * fade->time / fade->duration;
             c.g = fade->from.g + (fade->to.g - fade->from.g) * fade->time / fade->duration;
             c.b = fade->from.b + (fade->to.b - fade->from.b) * fade->time / fade->duration;
         }
-        fade->time += D_1F800010;
+        fade->time += gFrames;
         if (fade->duration < fade->time) {
             c = fade->to;
             taskFree(fade);

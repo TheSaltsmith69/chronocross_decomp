@@ -134,8 +134,8 @@ typedef struct {
 
 void ApplyMatrix(MATRIX *, SVECTOR *, VECTOR *);
 extern u8 D_8006B30C;
-extern s32 D_800A1204;
-extern s32 D_800A1258;
+extern s32 gDepthShift;
+extern s32 gParentMatrix;
 extern MATRIX D_801C8A48;
 extern VECTOR D_801C8ACC;
 extern u8 D_801C8ADC[];
@@ -281,7 +281,7 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     TransMatrix(&m2, &v);
     CompMatrix(&m1, &m0, &out);
     CompMatrix(&m2, &out, &out);
-    CompMatrix(D_8007ED6C, &out, &out);
+    CompMatrix(gCameraMatrix, &out, &out);
     SetRotMatrix(&out);
     SetTransMatrix(&out);
 }
@@ -705,7 +705,7 @@ void programFrame() {
     VECTOR a, b, c;
     s32 i;
 
-    D_801C8B78 += D_1F800010;
+    D_801C8B78 += gFrames;
     if (D_801C8BB0 == 0 && filesWait(1) == 0 && D_801C8B78 > 0x50) {
         D_801C8BB0 = 1;
         instrumentsLoad(D_801C8FE8, 1);
@@ -728,7 +728,7 @@ void programFrame() {
         if (D_801C8B8C < 3) {
             if (D_801C8B94[D_801C8B8C] == 0) {
                 soundPause(2);
-                D_1F800010 = 0;
+                gFrames = 0;
                 D_801C8BA8 = 1;
             } else {
                 if (D_801C8BA8 != 0) {
@@ -763,17 +763,17 @@ void programFrame() {
     D_801C8BE8->pos.vx = D_801C8B6C << 12;
     D_801C8BE8->pos.vz = D_801C8B70 << 12;
     D_801C8BE8->rot.vy = 0x400;
-    D_800A1274 = D_8007ED6C;
-    actorSetMotionSpeed(D_801C8BE8, (D_1F800010 << 22) >> 16);
+    gActorCamera = gCameraMatrix;
+    actorSetMotionSpeed(D_801C8BE8, (gFrames << 22) >> 16);
     actorUpdateMotion(D_801C8BE8);
-    D_800A1258 = 0;
+    gParentMatrix = 0;
     actorClearFlags(D_801C8BE8, ACTOR_SHADOW);
     actorBoneMatrices(D_801C8BE8);
     actorWorldMatrices(D_801C8BE8);
     if (D_8006B30C != 0) {
-        fighterDraw(D_801C8BE8, (u8 *)D_8007EE0C);
+        fighterDraw(D_801C8BE8, (u8 *)gOt);
     } else {
-        actorDraw(D_801C8BE8, D_8007EE0C);
+        actorDraw(D_801C8BE8, gOt);
     }
     if (D_801C8B80 == 1) {
         memset(&r, 0, sizeof(r));
@@ -783,16 +783,16 @@ void programFrame() {
         b.vz = D_801C8B70;
         D_801C8BF4->flags = 1;
         D_801C8BF4->h1C = 0x64;
-        SetRotMatrix(D_8007ED6C);
-        SetTransMatrix(D_8007ED6C);
-        groundDrawWithHole(D_801C8BF4, D_8007EE0C, D_801C8BC8);
+        SetRotMatrix(gCameraMatrix);
+        SetTransMatrix(gCameraMatrix);
+        groundDrawWithHole(D_801C8BF4, gOt, D_801C8BC8);
         D_801C8BF4->flags = 1;
         D_801C8BFC->h26 = 0x64;
         modelRotateAbout(&a, &r, &b);
         if (D_8006B30C != 0) {
-            meshDraw(D_801C8BFC, (s32)((u8 *)D_8007EE0C + 0xC8));
+            meshDraw(D_801C8BFC, (s32)((u8 *)gOt + 0xC8));
         } else {
-            modelDraw(D_801C8BFC, (u32 *)((u8 *)D_8007EE0C + 0xC8));
+            modelDraw(D_801C8BFC, (u32 *)((u8 *)gOt + 0xC8));
         }
         for (i = 0; i < 0x12; i++) {
             c = b;
@@ -806,9 +806,9 @@ void programFrame() {
             modelRotateAbout(&D_801C8C68[i], &D_801C8DA8[i], &c);
             if (m2.t[1] < 0x708) {
                 if (D_8006B30C != 0) {
-                    meshDraw(D_801C8C18[i], (s32)((u8 *)D_8007EE0C + 0xC8));
+                    meshDraw(D_801C8C18[i], (s32)((u8 *)gOt + 0xC8));
                 } else {
-                    modelDraw(D_801C8C18[i], (u32 *)((u8 *)D_8007EE0C + 0xC8));
+                    modelDraw(D_801C8C18[i], (u32 *)((u8 *)gOt + 0xC8));
                 }
             }
         }
@@ -880,7 +880,7 @@ void meshDraw(Model *a, s32 b) {
 void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
-    Pk2 *p = (Pk2 *)D_1F800014;
+    Pk2 *p = (Pk2 *)gPacket;
     s32 i;
 
     for (i = n; i != 0; i--, f++) {
@@ -892,8 +892,8 @@ void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
         gte_avsz3();
         p->len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         p->uv0 = f->uv0;
         p->uv1 = f->uv1;
         p->uv2 = f->uv2;
@@ -904,13 +904,13 @@ void meshDrawFT3(SVECTOR *v, u16 n, Fc *f, s32 *ot) {
         AddPrim(&ot[otz], p);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, dp;
-    Pk3 *p = (Pk3 *)D_1F800014;
+    Pk3 *p = (Pk3 *)gPacket;
     s32 i;
 
     for (i = n; i != 0; i--, f++) {
@@ -926,8 +926,8 @@ void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
         p->uv3 = ((u16 *)&f->uv2)[1];
         p->len = 9;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         gte_ldv0(&v[f->v3]);
         gte_rtps();
         gte_stsxy(&p->x3);
@@ -941,7 +941,7 @@ void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
         AddPrim(&ot[otz], p);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 #define gte_nclip() __asm__ volatile ("nop; nop; nclip")
@@ -951,7 +951,7 @@ void meshDrawFT4(SVECTOR *v, u16 n, Fc2 *f, s32 *ot) {
 void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz;
-    Pk4 *p = (Pk4 *)D_1F800014;
+    Pk4 *p = (Pk4 *)gPacket;
     s32 i;
 
     for (i = n; i != 0; i--, f++) {
@@ -973,8 +973,8 @@ void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
         gte_avsz3();
         p->len = 7;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         *(u32 *)&p->uv0 = f->uv0;
         *(u32 *)&p->uv1 = f->uv1;
         *(u16 *)&p->uv2 = f->uv2;
@@ -986,13 +986,13 @@ void meshDrawGT3(SVECTOR *v, u16 n, Fc3 *f, s32 *ot) {
         AddPrim(&ot[otz], p);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
 
 void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz, dp3;
-    Pk5 *p = (Pk5 *)D_1F800014;
+    Pk5 *p = (Pk5 *)gPacket;
     s32 i, x;
 
     for (i = n; i != 0; i--, f++) {
@@ -1018,8 +1018,8 @@ void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
         p->uv3 = ((u16 *)&f->uv2)[1];
         p->len = 9;
         gte_stotz(&otz);
-        otz >>= D_800A1204;
-        if (otz >> (0xE - D_800A1204)) continue;
+        otz >>= gDepthShift;
+        if (otz >> (0xE - gDepthShift)) continue;
         gte_ldv0(&v[f->v3]);
         gte_rtps();
         gte_stdp(&dp3);
@@ -1037,5 +1037,5 @@ void meshDrawGT4(SVECTOR *v, u16 n, Fc4 *f, s32 *ot) {
         AddPrim(&ot[otz], p);
         p++;
     }
-    D_1F800014 = (u8 *)p;
+    gPacket = (u8 *)p;
 }
