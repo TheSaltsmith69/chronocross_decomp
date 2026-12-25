@@ -4274,7 +4274,7 @@ void updateActors(void) {
         Actor *a = c->actor;
 
         if (a != NULL) {
-            func_800B42B8(a);
+            trailsDraw(a);
         }
         i++;
     }
@@ -4487,7 +4487,7 @@ void actorDrawNormal(Actor *a, u32 *ot) {
         gte_SetTransMatrix(D_800A1274);
         actorDrawMeshes(a, ot);
         if (a->flags & ACTOR_SHADOW) {
-            func_800AB82C(a, ot);
+            shadowDraw(a, ot);
         }
     }
 }
@@ -4577,7 +4577,7 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", func_8009D8DC);
         gte_SetTransMatrix(D_800A1274); \
         meshes(a, ot); \
         if (a->flags & ACTOR_SHADOW) { \
-            func_800AB82C(a, ot); \
+            shadowDraw(a, ot); \
         } \
     }
 

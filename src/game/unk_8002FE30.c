@@ -4823,7 +4823,6 @@ void func_8003BBC8(NewGen *n) {
     }
 }
 
-extern u8 D_800B61EC[];          /* func_800B61EC of ov_battle */
 
 /* Fog for the characters, too. */
 void func_8003BC80(s32 on) {
@@ -4834,12 +4833,12 @@ void func_8003BC80(s32 on) {
     if ((u8)on != 0) {
         i = 0;
         while ((c = func_80030934(i++)) != 0) {
-            actorSetDraw(c->actor, D_800B61EC);
+            actorSetDraw(c->actor, (void *)fighterDraw);
         }
     } else {
         i = 0;
         while ((c = func_80030934(i++)) != 0) {
-            if ((u8 *)c->actor->draw == D_800B61EC) {
+            if ((void *)c->actor->draw == (void *)fighterDraw) {
                 actorResetDraw(c->actor);
             }
         }

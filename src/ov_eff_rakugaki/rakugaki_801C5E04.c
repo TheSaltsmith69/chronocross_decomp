@@ -332,7 +332,7 @@ void func_801C6774(Actor *arg0, u32 *arg1) {
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    func_800AB82C(arg0, arg1);
+    shadowDraw(arg0, arg1);
     temp_s1 = D_800A123C;
     func_80020E94(arg0, temp_s1, D_800A1240);
     func_801C64F8((Oj **)arg0, temp_s1, (SVECTOR *)(s32) &*(s32 *)&D_801C7C18, (SVECTOR *)(s32) &D_801C7C20);

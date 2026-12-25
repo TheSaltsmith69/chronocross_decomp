@@ -1,0 +1,14 @@
+// Functions of ov_battle that the battle effects (effects/ov_eff_*.yaml) call. Not in symbol_addrs.txt:
+// other overlays have other functions at the same addresses.
+
+shadowDraw = 0x800AB82C; // type:func
+trailsAlloc = 0x800B4058; // type:func
+trailsFree = 0x800B409C; // type:func
+trailsClear = 0x800B417C; // type:func
+trailsDraw = 0x800B42B8; // type:func
+fighterDraw = 0x800B61EC; // type:func
+fighterDrawParts = 0x800B63B4; // type:func
+fighterReplace = 0x800BA100; // type:func
+fighterReplaceLoad = 0x800BA14C; // type:func
+partyTakeAway = 0x800BA164; // type:func
+partyLoadAgain = 0x800BA24C; // type:func

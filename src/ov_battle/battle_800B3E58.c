@@ -67,9 +67,9 @@ typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } Tra
 #define NO_MOTION "\215U\214\202\227p\203\202\201[\203V\203\207\203\223\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n"
 #define NO_SEQUENCE "\215U\214\202\227p\203V\201[\203P\203\223\203X\202\252\214\251\202\302\202\251\202\350\202\334\202\271\202\361\201B\n"
 
-void func_800B4A04(TrailTask *t);
-void func_800B4B34(TrailPoint *o);
-s32 func_800B4740(TrailTask *t, s16 time, s16 frames);
+void trailTask(TrailTask *t);
+void trailPointTask(TrailPoint *o);
+s32 trailAddPoints(TrailTask *t, s16 time, s16 frames);
 
 /* the first 0xB0 bytes of a Character */
 typedef struct { u8 b[0xB0]; } MonsterData;
@@ -121,7 +121,7 @@ s32 scriptSwapPictures(Actor *a) {
 }
 
 /* Memory for the trails. */
-void func_800B4058(s32 a0) {
+void trailsAlloc(s32 a0) {
     TrailNode *p;
 
     func_8003DB78("AFIMG BUF");
@@ -130,7 +130,7 @@ void func_800B4058(s32 a0) {
 }
 
 /* Give back the nodes of all casters, then the memory. */
-void func_800B409C(void) {
+void trailsFree(void) {
     s32 i;
     BattleChar *c;
 
@@ -148,7 +148,7 @@ void func_800B409C(void) {
                 while (n != (TrailNode *)&a->trails[k]) {
                     TrailNode *next = n->next;
 
-                    func_800B4280(n);
+                    trailNodeFree(n);
                     n = next;
                 }
             }
@@ -159,7 +159,7 @@ void func_800B409C(void) {
 }
 
 /* Put all nodes into the free list. */
-void func_800B417C(void) {
+void trailsClear(void) {
     s32 unused[12]; /* only the size of the stack frame shows it */
     s32 i = 0;
     TrailNode *p = D_800D86F4;
@@ -195,14 +195,15 @@ TrailNode *Kz_afImgProcCreate(Actor *a, s32 i, void *draw) {
     return r;
 }
 
-void func_800B4280(TrailNode *p) {
+/* Put a node back into the free list. */
+void trailNodeFree(TrailNode *p) {
     listRemove(p);
     listInsert(D_800D9B38.prev, p);
     p->draw = 0;
 }
 
 /* Draw the trails of a character. */
-void func_800B42B8(Actor *a) {
+void trailsDraw(Actor *a) {
     s32 i;
     TrailNode *p, *n;
 
@@ -219,7 +220,7 @@ void func_800B42B8(Actor *a) {
 }
 
 /* Start a trail between two marks of the model, in a list of this hand that is empty. */
-TrailTask *func_800B4354(Actor *a, s32 hand, s16 mark0, s16 mark1) {
+TrailTask *trailStart(Actor *a, s32 hand, s16 mark0, s16 mark1) {
     s32 i;
     TrailTask *t;
 
@@ -229,7 +230,7 @@ TrailTask *func_800B4354(Actor *a, s32 hand, s16 mark0, s16 mark1) {
     }
     if (i >= hand * 4 + 4)
         return 0;
-    t = actorTaskStart(a, func_800B4A04);
+    t = actorTaskStart(a, trailTask);
     t->actor = a;
     t->mark0 = mark0;
     t->mark1 = mark1;
@@ -239,14 +240,16 @@ TrailTask *func_800B4354(Actor *a, s32 hand, s16 mark0, s16 mark1) {
     return t;
 }
 
-void func_800B4434(Actor *a, s32 hand) {
+/* No trail grows at this hand any more. */
+void trailStop(Actor *a, s32 hand) {
     a->trail[hand] = -1;
 }
 
-s32 func_800B4448(Actor *a, s32 hand) {
+/* The command that starts a trail; if it is late, the trail begins that much earlier. */
+s32 trailOn(Actor *a, s32 hand) {
     s16 *arg = a->args;
     s16 n, x;
-    TrailTask *t = func_800B4354(a, hand, arg[1], arg[2]);
+    TrailTask *t = trailStart(a, hand, arg[1], arg[2]);
 
     if (t == 0) {
         return 3;
@@ -254,27 +257,27 @@ s32 func_800B4448(Actor *a, s32 hand) {
         if (a->late < 0) {
             n = a->time + (a->late + D_1F800010) * a->h2A;
             wrapTime(x, n, a);
-            func_800B4740(t, x, -a->late + 1);
+            trailAddPoints(t, x, -a->late + 1);
         } else {
             n = a->time + D_1F800010 * a->h2A;
             wrapTime(x, n, a);
-            func_800B4740(t, x, 1);
+            trailAddPoints(t, x, 1);
         }
     }
     return 3;
 }
 
 /* End the trail of a hand; if the command is late, take back what came after it. */
-s32 func_800B4614(Actor *a, s32 hand) {
+s32 trailOff(Actor *a, s32 hand) {
     s32 i = a->trail[hand];
     s32 n;
 
     if (i != -1) {
-        func_800B4434(a, hand);
+        trailStop(a, hand);
         if (a->late < 0) {
             for (n = -a->late; n != 0; n--) {
                 if (a->trails[i].prev != (TrailNode *)&a->trails[i]) {
-                    func_800B4280(a->trails[i].prev);
+                    trailNodeFree(a->trails[i].prev);
                 }
             }
         }
@@ -284,27 +287,27 @@ s32 func_800B4614(Actor *a, s32 hand) {
 
 /* Trails: start one for hand 0, 1, end it. */
 s32 scriptTrailOn0(Actor *a) {
-    func_800B4448(a, 0);
+    trailOn(a, 0);
     return 3;
 }
 
 s32 scriptTrailOn1(Actor *a) {
-    func_800B4448(a, 1);
+    trailOn(a, 1);
     return 3;
 }
 
 s32 scriptTrailOff0(Actor *a) {
-    func_800B4614(a, 0);
+    trailOff(a, 0);
     return 1;
 }
 
 s32 scriptTrailOff1(Actor *a) {
-    func_800B4614(a, 1);
+    trailOff(a, 1);
     return 1;
 }
 
 /* Work out where the two marks were in the last n frames, beginning with this time in the motion. */
-s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
+s32 trailAddPoints(TrailTask *t, s16 time, s16 frames) {
     SVECTOR v0;
     SVECTOR v1;
     s16 count;
@@ -331,7 +334,7 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
         RotTransSV(m, &v0, &flag);
         getMark(a, mark1, &m, &k);
         RotTransSV(m, &v1, &flag);
-        e = actorTaskStart(a, func_800B4B34);
+        e = actorTaskStart(a, trailPointTask);
         e->actor = a;
         e->a = v0;
         e->b = v1;
@@ -355,7 +358,7 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
 }
 
 /* Go on with a trail. */
-void func_800B4A04(TrailTask *t) {
+void trailTask(TrailTask *t) {
     s32 list = t->list;
     Actor *a = t->actor;
     s16 n, x;
@@ -364,7 +367,7 @@ void func_800B4A04(TrailTask *t) {
         if (D_1F800010 != 0) {
             n = a->time + a->h2A;
             wrapTime(x, n, a);
-            func_800B4740(t, x, D_1F800010 * a->h2A / 64);
+            trailAddPoints(t, x, D_1F800010 * a->h2A / 64);
         }
     } else {
         actorTaskEnd(t);
@@ -372,7 +375,7 @@ void func_800B4A04(TrailTask *t) {
 }
 
 /* With three points known, make two pieces of a smooth strip. */
-void func_800B4B34(TrailPoint *o) {
+void trailPointTask(TrailPoint *o) {
     SVECTOR u[3], v[3];
     Actor *a = o->actor;
     TrailPoint *s, *t;
@@ -392,7 +395,7 @@ void func_800B4B34(TrailPoint *o) {
             v[0] = t->b;
             v[1] = s->b;
             v[2] = o->b;
-            p = Kz_afImgProcCreate(a, o->list, func_800B4E88);
+            p = Kz_afImgProcCreate(a, o->list, trailDrawPiece);
             if (p != 0) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
@@ -401,7 +404,7 @@ void func_800B4B34(TrailPoint *o) {
                 func_8009A8BC(0, v, &p->b);
                 p->a.pad = o->list;
             }
-            p = Kz_afImgProcCreate(a, o->list, func_800B4E88);
+            p = Kz_afImgProcCreate(a, o->list, trailDrawPiece);
             if (p != 0) {
                 p->actor = a;
                 p->colorA = a->trailColorA;
@@ -417,7 +420,7 @@ void func_800B4B34(TrailPoint *o) {
 }
 
 /* Change a color by a signed byte each per frame; 1: all three have reached an end. */
-s32 func_800B4D98(CVECTOR *c, s32 *fade) {
+s32 trailFadeColor(CVECTOR *c, s32 *fade) {
     s16 r, g, b;
     s32 f;
 
@@ -454,7 +457,7 @@ s32 func_800B4D98(CVECTOR *c, s32 *fade) {
 }
 
 /* Draw one piece of a trail, two triangles from the piece before to this one. */
-void func_800B4E88(TrailNode *e) {
+void trailDrawPiece(TrailNode *e) {
     s32 flag, otz;
     Actor *a = e->actor;
     s32 list = e->a.pad;
@@ -466,8 +469,8 @@ void func_800B4E88(TrailNode *e) {
     POLY_G3 *p;
     DR_TPAGE *d;
 
-    done = func_800B4D98(&e->colorA, &a->trailFade);
-    done &= func_800B4D98(&e->colorB, &a->trailFade);
+    done = trailFadeColor(&e->colorA, &a->trailFade);
+    done &= trailFadeColor(&e->colorB, &a->trailFade);
     if (D_1F800014 + 4 * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < D_1F80000C) {
         q = e->prev;
         if (q != (TrailNode *)&a->trails[list]) {
@@ -513,7 +516,7 @@ void func_800B4E88(TrailNode *e) {
         }
     }
     if (done)
-        func_800B4280(e);
+        trailNodeFree(e);
 }
 
 /* Trails: their two colors, how to blend, how they fade. */
@@ -538,7 +541,7 @@ s32 scriptTrailFade(Actor *a) {
 }
 
 /* 1: a character still runs a script. */
-s32 func_800B5474(void) {
+s32 scriptsStillRun(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -552,7 +555,7 @@ s32 func_800B5474(void) {
 }
 
 /* The place in the battle of a model: among all, ... */
-BattleChar *func_800B54D0(Actor *a) {
+BattleChar *findBattleChar(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
@@ -570,7 +573,7 @@ BattleChar *func_800B54D0(Actor *a) {
 }
 
 /* ... among the casters, ... */
-BattleChar *func_800B5550(Actor *a) {
+BattleChar *findCaster(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
@@ -588,7 +591,7 @@ BattleChar *func_800B5550(Actor *a) {
 }
 
 /* ... among the targets, ... */
-BattleChar *func_800B55D0(Actor *a) {
+BattleChar *findTarget(Actor *a) {
     s32 i = 0;
     BattleChar *c;
 
@@ -602,52 +605,52 @@ BattleChar *func_800B55D0(Actor *a) {
 }
 
 /* ... and with one of these first. */
-BattleChar *func_800B5624(Actor *a, s32 first) {
+BattleChar *findBattleCharFirst(Actor *a, s32 first) {
     BattleChar *c;
 
     switch (first) {
     case 0:
-        if ((c = func_800B5550(a)) != 0) {
+        if ((c = findCaster(a)) != 0) {
             return c;
         }
-        if ((c = func_800B55D0(a)) != 0) {
+        if ((c = findTarget(a)) != 0) {
             return c;
         }
-        c = func_800B54D0(a);
+        c = findBattleChar(a);
         break;
     case 1:
     case 2:
-        if ((c = func_800B55D0(a)) != 0) {
+        if ((c = findTarget(a)) != 0) {
             return c;
         }
-        if ((c = func_800B5550(a)) != 0) {
+        if ((c = findCaster(a)) != 0) {
             return c;
         }
-        c = func_800B54D0(a);
+        c = findBattleChar(a);
         break;
     }
     return c;
 }
 
 /* The targets of the last hits are kept, because the scripts may be behind: memory, ... */
-void func_800B56BC(void) {
+void hitTargetsAlloc(void) {
     func_8003DB78("TARGET REF");
     D_800D86FC = func_8003D8F4(4 * 9 * sizeof(BattleChar), 1, 4);
 }
 
 /* ... start, ... */
-void func_800B56FC(void) {
+void hitTargetsStart(void) {
     D_800D9C78 = 0;
     D_800D9C7C = 0;
 }
 
 /* ... the scripts go on to the next hit, ... */
-void func_800B5710(void) {
+void hitTargetsNext(void) {
     D_800D9C78 = (D_800D9C78 + 1) & 3;
 }
 
 /* ... keep the targets of this one, ... */
-void func_800B572C(void) {
+void hitTargetsKeep(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -662,7 +665,7 @@ void func_800B572C(void) {
 }
 
 /* ... end. */
-void func_800B582C(void) {
+void hitTargetsFree(void) {
     if (D_800D86FC) {
         func_8003D504(D_800D86FC);
         D_800D86FC = 0;
@@ -699,9 +702,9 @@ void Kz_ActionRead(void) {
             D_800D9B58[0].dst = p;
             D_800A32D4 = p;
             D_8006B238 = 1;
-            func_800B56BC();
-            func_800B56FC();
-            func_800B572C();
+            hitTargetsAlloc();
+            hitTargetsStart();
+            hitTargetsKeep();
             D_800D9C74 = 0;
             break;
         case 0:
@@ -723,7 +726,7 @@ void Kz_ActionRead(void) {
 }
 
 /* Let the casters begin script 2, ... */
-void func_800B59D0(void) {
+void castersScript2(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -741,7 +744,7 @@ void func_800B59D0(void) {
 }
 
 /* ... and 3. */
-void func_800B5A64(void) {
+void castersScript3(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -754,7 +757,7 @@ void func_800B5A64(void) {
 }
 
 /* The number of the lowest bit that is set. */
-s32 func_800B5AD4(s32 x) {
+s32 lowestBit(s32 x) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
@@ -777,7 +780,7 @@ void Kz_resourceOpenExec(Resource *p) {
         func_80029DD8("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
     }
     if ((c->w14 >> 11) & 1) {
-        r = func_80041F0C(0x25, ((func_800B5AD4(c->b2F) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
+        r = func_80041F0C(0x25, ((lowestBit(c->b2F) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
         if (r != 0) {
             D_800D86F8 = func_80033974(func_80041F6C(r), 1);
             openResource(D_800D86F8);
@@ -850,8 +853,8 @@ void Kz_ActionStart(void) {
                     break;
                 digit--;
             } while (n == 0);
-            func_800B4058(1);
-            func_800B417C();
+            trailsAlloc(1);
+            trailsClear();
         }
         if (D_800D9C74) {
             D_8006B1F8 = D_800D9C74;
@@ -868,10 +871,10 @@ void Kz_ActionStart(void) {
                 scriptSetMore(q->actor, seq);
             n++;
         }
-        func_800B572C();
+        hitTargetsKeep();
         if (D_800D9C74 == 0)
             D_800D9C74 = D_8006B1F8;
-        func_800308F8(func_800B6194);
+        func_800308F8(getHitTarget);
         w = c->hC;
         scriptStart(c->actor, w, 0);
         func_8002B41C();
@@ -891,7 +894,7 @@ void Kz_ActionStart(void) {
 }
 
 /* Let the casters begin script 5. */
-void func_800B600C(void) {
+void castersScript5(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -909,7 +912,7 @@ void func_800B600C(void) {
 }
 
 /* The attack is over: give back its memory. */
-void func_800B6088(void) {
+void attackFree(void) {
     s32 i = 0;
     BattleChar *c;
 
@@ -931,20 +934,21 @@ void func_800B6088(void) {
         func_8003D504(D_800D86F8);
         D_800D86F8 = 0;
     }
-    func_800B409C();
-    func_800B582C();
+    trailsFree();
+    hitTargetsFree();
     if (D_800D9C74) {
         D_8006B1F8 = D_800D9C74;
         D_800D9C74 = 0;
     }
 }
 
-void func_800B6188(void) {
+/* No hit of the attack has been worked out. */
+void attackClear(void) {
     D_800D9C70 = 0;
 }
 
 /* func_800309D0 during an attack: the targets of the hit that the scripts are at. */
-BattleChar *func_800B6194(s32 i) {
+BattleChar *getHitTarget(s32 i) {
     s32 *count = D_800D9B48;
     s32 k = D_800D9C78;
 
@@ -955,7 +959,7 @@ BattleChar *func_800B6194(s32 i) {
 }
 
 /* Draw a character in battle. */
-void func_800B61EC(Actor *a, u32 *ot) {
+void fighterDraw(Actor *a, u32 *ot) {
     VECTOR v;
     SVECTOR s;
     s32 i, n;
@@ -985,15 +989,15 @@ void func_800B61EC(Actor *a, u32 *ot) {
         actorGetBox(a, &a->min, &a->max);
         gte_SetRotMatrix(D_800A1274);
         gte_SetTransMatrix(D_800A1274);
-        func_800B63B4(a, ot);
+        fighterDrawParts(a, ot);
         if (a->flags & 0x200) {
-            func_800AB82C(a, ot);
+            shadowDraw(a, ot);
         }
     }
 }
 
 /* Draw the parts of its model. */
-void func_800B63B4(Actor *a, u32 *ot) {
+void fighterDrawParts(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 pad;
     s32 *q;
@@ -1059,7 +1063,7 @@ INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B6BE4);
 
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800B3E58", func_800B6EDC);
 /* 1: every fighter that takes part waits for its turn. */
-s32 func_800B7210(void) {
+s32 nobodyHasTurn(void) {
     s32 r = 1;
     s32 i;
 
@@ -1082,7 +1086,7 @@ s32 func_800B7210(void) {
 }
 
 /* A fighter no longer defends. */
-void func_800B72D8(s32 n, u8 a1) {
+void defendEnd(s32 n, u8 a1) {
     Fighter *all;
     Fighter *f;
 
@@ -1099,7 +1103,7 @@ void func_800B72D8(s32 n, u8 a1) {
 }
 
 /* Take the next command of the player and start it, if there is stamina for it. */
-void func_800B738C(void) {
+void partyOrderStart(void) {
     s16 cost;
     s32 kind, i;
     Fighter *f;
@@ -1168,7 +1172,7 @@ void func_800B738C(void) {
         if (D_800DB078[D_800DAF20.fighter].s.stamina - cost >= 0) {
             D_800DAF20.idle = 0;
             if (D_800DB078[D_800DAF20.fighter].s.defends != 0) {
-                func_800B72D8(D_800DAF20.fighter, 0);
+                defendEnd(D_800DAF20.fighter, 0);
             }
             doAction();
             charBits(D_800DAF20.fighter).f3 = D_8006EB5C;
@@ -1196,7 +1200,7 @@ void func_800B738C(void) {
 }
 
 /* Go on with the orders, one step a frame. */
-void func_800B7898(void) {
+void ordersStep(void) {
     u8 ok = 1;
     u8 end = 0;
     s32 i, j, v;
@@ -1231,7 +1235,7 @@ void func_800B7898(void) {
             case 2:
             case 3:
                 if (D_800DB078[i].s.defends != 0) {
-                    func_800B72D8(i, 1);
+                    defendEnd(i, 1);
                 }
                 D_800DDB30->b82F = 2;
                 D_800DDD38[i].hC = D_800DDB30->orders[i][0].motion;
@@ -1242,7 +1246,7 @@ void func_800B7898(void) {
                 func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
                 Kz_ActionRead();
                 if (D_800DDB30->orders[i][0].stage == 2) {
-                    func_800B59D0();
+                    castersScript2();
                 }
                 D_800DAF20.b13A = 1;
                 D_800D8C57 = 1;
@@ -1344,7 +1348,7 @@ void func_800B7898(void) {
                         }
                     }
                     if (D_800DB078[i].s.defends != 0) {
-                        func_800B72D8(i, 1);
+                        defendEnd(i, 1);
                     }
                     doAction();
                     charBits(i).f3 = D_8006EB5C;
@@ -1387,7 +1391,7 @@ void func_800B7898(void) {
                 D_800DDB30->norders[i] = -1;
                 D_800DB078[i].s.wait = D_800DB078[i].c.b2E + func_80019690(0, D_800DB078[i].c.b2E >> 2);
                 end = 1;
-                f = func_800B7210();
+                f = nobodyHasTurn();
                 if (f) {
                     D_800DAF20.b112 = 0;
                     D_800DAF20.b118 = 0;
@@ -1416,7 +1420,7 @@ void func_800B7898(void) {
 const s32 jtbl_800A3B40_pad = 0;
 
 /* Let the time pass until the next enemy has its turn; the party gets stamina for it. */
-void func_800B8070(void) {
+void timePass(void) {
     s32 m;
     s32 i;
 
@@ -1447,7 +1451,7 @@ void func_800B8070(void) {
 }
 
 /* Do so when nobody in the party has stamina for even a weak attack. */
-void func_800B81EC(void) {
+void timePassIfTired(void) {
     u8 none = 1;
 
     if (D_800DAF20.idle) {
@@ -1460,18 +1464,19 @@ void func_800B81EC(void) {
             }
         }
         if (none)
-            func_800B8070();
+            timePass();
     }
 }
 
-void func_800B829C(void) {
-    func_800B738C();
-    func_800B7898();
-    func_800B81EC();
+/* The commands of the player, the orders of all, and the time. */
+void ordersRun(void) {
+    partyOrderStart();
+    ordersStep();
+    timePassIfTired();
 }
 
 /* Lay out the element grid of the fighter that has been loaded. */
-void func_800B82CC(void) {
+void gridLayOut(void) {
     s32 i, j, n;
     u16 x;
     u8 k = D_800DA980.slot;
@@ -1522,7 +1527,7 @@ static __inline__ s32 third(s32 a) {
 }
 
 /* Add up what the equipment gives. */
-void func_800B8614(u8 n) {
+void equipmentAdd(u8 n) {
     s16 s4 = 0;
     s16 s5 = 0;
     s16 s6 = 0;
@@ -1587,7 +1592,7 @@ void func_800B8614(u8 n) {
 }
 
 /* Look up the five things a fighter wears. */
-void func_800B89BC(u8 n) {
+void equipmentLookUp(u8 n) {
     u8 worn[5];
     s32 i;
     Fighter *f;
@@ -1608,11 +1613,11 @@ void func_800B89BC(u8 n) {
         memmove(&D_800DB078[n].items[i], &q[r[i]], sizeof(Equipment));
     }
     func_8003D504(table);
-    func_800B8614(n);
+    equipmentAdd(n);
 }
 
 /* Enter a fighter in the engine's list. */
-void func_800B8AC4(u8 n) {
+void fighterEnter(u8 n) {
     Fighter *f = &D_800DB078[n];
     FighterState *s = &D_800DB078[n].s;
 
@@ -1632,7 +1637,7 @@ void func_800B8AC4(u8 n) {
 }
 
 /* Raise a value of a monster by a part of what the party is ahead: 0, 1/16, 1/8 or 1/4. */
-void func_800B8BD8(u8 *p, u8 how) {
+void monsterRaiseValue(u8 *p, u8 how) {
     s16 v = *p;
 
     switch (how) {
@@ -1651,7 +1656,8 @@ void func_800B8BD8(u8 *p, u8 how) {
     *p = v;
 }
 
-void func_800B8C98(u8 n) {
+/* Make a monster stronger when the party is ahead of its level: four of its values. */
+void monsterRaise(u8 n) {
     Fighter *f = &D_800DB078[n];
     s32 v = f->c.bA6 & 0x7F;
 
@@ -1659,15 +1665,15 @@ void func_800B8C98(u8 n) {
         D_800D9C82 = D_8006EBC8.h30AE - v;
         if (D_800D9C82 < 0)
             D_800D9C82 = 0;
-        func_800B8BD8(&D_800DB078[n].c.b18, f->c.bA7 & 3);
-        func_800B8BD8(&D_800DB078[n].c.b19, (f->c.bA7 & 0xC) >> 2);
-        func_800B8BD8(&D_800DB078[n].c.b1C, (f->c.bA7 & 0x30) >> 4);
-        func_800B8BD8(&D_800DB078[n].c.b1D, f->c.bA7 >> 6);
+        monsterRaiseValue(&D_800DB078[n].c.b18, f->c.bA7 & 3);
+        monsterRaiseValue(&D_800DB078[n].c.b19, (f->c.bA7 & 0xC) >> 2);
+        monsterRaiseValue(&D_800DB078[n].c.b1C, (f->c.bA7 & 0x30) >> 4);
+        monsterRaiseValue(&D_800DB078[n].c.b1D, f->c.bA7 >> 6);
     }
 }
 
 /* Take fighters away before others are loaded: the last ones of the party, or one. */
-void func_800B8D74(void) {
+void fightersTakeAway(void) {
     s32 i, j, n;
     void *q;
     FighterState *s;
@@ -1731,7 +1737,7 @@ void func_800B8D74(void) {
 }
 
 /* Loading a fighter, step 0: memory. */
-u8 func_800B918C(void) {
+u8 fighterLoadMemory(void) {
     u32 *p;
 
     if (func_80044DD4())
@@ -1747,7 +1753,7 @@ u8 func_800B918C(void) {
 }
 
 /* Step 1: who it is; load the files of the model. */
-u8 func_800B9248(void) {
+u8 fighterLoadFiles(void) {
     u8 id = D_800DA980.slot;
     Fighter *p;
     FighterState *s;
@@ -1820,7 +1826,7 @@ u8 func_800B9248(void) {
 }
 
 /* Step 2: textures, equipment, weapon. */
-u8 func_800B95A0(void) {
+u8 fighterLoadTextures(void) {
     u8 id = D_800DA980.slot;
     void *t;
     TextureFile *f;
@@ -1849,9 +1855,9 @@ u8 func_800B95A0(void) {
         D_800D9C8C = 1;
     }
     if (D_800DA980.mode != 0) {
-        func_800B89BC(id);
+        equipmentLookUp(id);
         if (D_800DA980.who >= 0x40) {
-            func_800B8C98(id);
+            monsterRaise(id);
         }
         func_8003D504(D_800D9C90);
     }
@@ -1892,7 +1898,7 @@ static __inline__ s32 twoDigits(u8 n) {
 }
 
 /* Step 3: put its model on the ground. */
-void func_800B98A8(void) {
+void fighterLoadPlace(void) {
     MATRIX m;
     u8 id = D_800DA980.slot;
     Formation *form = &D_800DA6F8;
@@ -1955,7 +1961,7 @@ void func_800B98A8(void) {
     s->angle = s->homeAngle = form->angle[id] << 3;
     p->c.b2E = 8;
     s->wait = 8;
-    func_800B8AC4(id);
+    fighterEnter(id);
     charBits(id).f10 = D_800D9C8C;
     actorStartMotion(s->actor, 1, 0);
     actorUpdateMotion(s->actor);
@@ -1985,7 +1991,7 @@ void func_800B98A8(void) {
 }
 
 /* Step 4: name and elements. */
-void func_800B9DA0(void) {
+void fighterLoadElements(void) {
     u8 k = D_800DA980.slot;
     Fighter *p = &D_800DB078[k];
     FighterState *s = &D_800DB078[k].s;
@@ -2005,7 +2011,7 @@ void func_800B9DA0(void) {
         }
         monster = 0;
     }
-    func_800BC940(k, name, monster, 0);
+    fighterSetName(k, name, monster, 0);
     D_800DB078[k].s.h64 = D_800D8AF8[D_800DAF20.h124][k];
     D_800DB078[k].s.h66 = D_800D8B0A;
     if (D_800DA980.mode != 0) {
@@ -2015,7 +2021,7 @@ void func_800B9DA0(void) {
             }
         }
         if (D_800DA980.mode == 1) {
-            func_800B82CC();
+            gridLayOut();
         }
         D_800DA980.b2B = D_800DA980.slot + 1;
     }
@@ -2028,30 +2034,30 @@ void func_800B9DA0(void) {
 }
 
 /* Go on loading. */
-void func_800B9FB4(void) {
+void fighterLoad(void) {
     if (D_800DA980.running != 0) {
         switch (D_800DA980.step) {
         case 0:
-            if (func_800B918C() == 0)
+            if (fighterLoadMemory() == 0)
                 break;
             D_800DA980.step++;
             break;
         case 1:
-            if (func_800B9248() == 0)
+            if (fighterLoadFiles() == 0)
                 break;
             D_800DA980.step++;
             break;
         case 2:
-            if (func_800B95A0() == 0)
+            if (fighterLoadTextures() == 0)
                 break;
             D_800DA980.step++;
             break;
         case 3:
-            func_800B98A8();
+            fighterLoadPlace();
             D_800DA980.step++;
             break;
         case 4:
-            func_800B9DA0();
+            fighterLoadElements();
             if (D_800DA980.mode != 0 || --D_800DA980.count == 0) {
                 D_800DA980.running = 0;
                 D_800DA980.done = 1;
@@ -2068,24 +2074,25 @@ void func_800B9FB4(void) {
 }
 
 /* Somebody else is to take the place of a fighter. */
-void func_800BA100(void) {
+void fighterReplace(void) {
     if (D_800DA980.b2C) {
         D_800DA980.mode = 2;
     } else {
         D_800DA980.mode = 1;
     }
     D_800DA980.done = 0;
-    func_800B8D74();
+    fightersTakeAway();
     func_8002B41C();
 }
 
-void func_800BA14C(void) {
+/* Begin to load the one who takes the place. */
+void fighterReplaceLoad(void) {
     D_800DA980.running = 1;
     D_800DA980.step = 1;
 }
 
 /* Give back the memory of the last n of the party, ... */
-void func_800BA164(u8 n) {
+void partyTakeAway(u8 n) {
     s32 j = 2;
 
     if ((u8)(n - 1) < 3) {
@@ -2105,7 +2112,7 @@ void func_800BA164(u8 n) {
                     d->list[j] = v;
                 j--;
             }
-            func_800B8D74();
+            fightersTakeAway();
             func_8002B41C();
         } else {
             func_8002B41C();
@@ -2115,7 +2122,7 @@ void func_800BA164(u8 n) {
 }
 
 /* ... and load them again. */
-void func_800BA24C(void) {
+void partyLoadAgain(void) {
     if (D_800DA612[2] != 0xFF) {
         FighterLoad *d = &D_800DA980;
         s32 v = d->list[2];
@@ -2132,24 +2139,24 @@ void func_800BA24C(void) {
 }
 
 /* Tell the engine who is in the battle. */
-void func_800BA2C8(void) {
+void battleCharsInit(void) {
     s32 i;
 
     for (i = 0; i < 9; i++)
         bzero(&D_800DDD38[i], sizeof(BattleChar));
-    func_800308E0(func_800BA3B0);
-    func_80030904(func_800BA418);
-    func_800308F8(func_800BA480);
-    func_800308EC(func_800BA4E8);
-    func_80030910(func_800BA4F4);
-    func_80030928(func_800BA418);
+    func_800308E0(getBattleCharOf);
+    func_80030904(getCasterOf);
+    func_800308F8(getTargetOf);
+    func_800308EC(getBattleAction);
+    func_80030910(getBattleActionIfMore);
+    func_80030928(getCasterOf);
     fontSelect(0x14);
     for (i = 0; i < 4; i++)
         D_800D9CA8[i] = func_800429B4(D_800DA620, i + 1);
 }
 
 /* func_80030934: all, ... */
-BattleChar *func_800BA3B0(s32 i) {
+BattleChar *getBattleCharOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
@@ -2163,7 +2170,7 @@ BattleChar *func_800BA3B0(s32 i) {
 }
 
 /* ... func_8003099C: the casters, ... */
-BattleChar *func_800BA418(s32 i) {
+BattleChar *getCasterOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
@@ -2177,7 +2184,7 @@ BattleChar *func_800BA418(s32 i) {
 }
 
 /* ... func_800309D0: the targets, ... */
-BattleChar *func_800BA480(s32 i) {
+BattleChar *getTargetOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
@@ -2191,11 +2198,12 @@ BattleChar *func_800BA480(s32 i) {
 }
 
 /* ... func_80030968: what they do. */
-BattleAction *func_800BA4E8(void) {
+BattleAction *getBattleAction(void) {
     return &D_800DA61C;
 }
 
-BattleAction *func_800BA4F4(void) {
+/* The same, but only while more of it is to come. */
+BattleAction *getBattleActionIfMore(void) {
     if (D_800DAF20.bEC < 3) {
         if (D_800DDF48 < 2) {
             return 0;
@@ -3096,7 +3104,7 @@ char *archiveText(s32 kind, s32 n) {
 
 /* Give a fighter its name; number: 1 for an A after it, 2: B, ... (letters start at 0x32: A to Z, a to z).
  * Character 1 is only called "Girl" (D_8006400C) in place 0x186. */
-void func_800BC940(u8 who, u8 n, u8 monster, u8 number) {
+void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
     u8 *nw;
     u8 b[0x16];
     s32 i, g;
@@ -4029,24 +4037,24 @@ void listNameCopy(u8 n) {
 
 /* Everything for one frame. */
 void battleFrame(void) {
-    func_800C3D98();
+    frameBegin();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     asm("lui $v1,0x1f80\nori $v1,$v1,0x3fc\naddu $t0,$v1,$zero\nsw $sp,0($t0)\naddiu $t0,$t0,-4\naddu $sp,$t0,$zero"); /* FAKE: SetStack(0x1F8003FC) */
     drawPanels();
     menuCamera();
     ResetStack();
-    func_800C3E60();
+    frameEnd();
 }
 
 /* Go on for n tenths of ... */
 void battleFrames(s32 n) {
     D_800DAC28 = (s16)n * 10;
-    func_800C3E60();
+    frameEnd();
     while (D_800DAC28 != 0) {
         battleFrame();
     }
-    func_800C3D98();
+    frameBegin();
     SetStack(0x1F8003FC);
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
@@ -4840,7 +4848,7 @@ void displayStep(void) {
     D_800DAF20.h110 += 2;
     displayMenu();
     boxesDraw();
-    func_800C3B80();
+    windowsMove();
 }
 
 /* Called by the vertical blank: displayDraw on a stack of its own, and never inside itself. */
@@ -4993,7 +5001,7 @@ void displayDrawCutFrameAround(s16 x, s16 y, u16 w, s16 h) {
     }
 }
 /* On every vertical blank: the texts go on by themselves. R2: twice as fast, L2: half as fast. */
-void func_800C1E80(void) {
+void textVblank(void) {
     s32 n = 1;
     s32 i, j;
     Battle *d;
@@ -5003,7 +5011,7 @@ void func_800C1E80(void) {
     d = &D_800DAF20;
     if (d->h140) {
         if (d->h13E == 0 || --d->h13E == 0) {
-            func_800C3188(3, 1);
+            windowClose(3, 1);
             d->h140 = 0;
         }
     }
@@ -5021,7 +5029,7 @@ void func_800C1E80(void) {
 }
 
 /* Start the text of a window; it lies from lo to hi. */
-void func_800C1FC4(s32 i, TextWindow *p, s32 lo, s32 hi) {
+void textStart(s32 i, TextWindow *p, s32 lo, s32 hi) {
     u8 *t;
 
     p->buffer = 1;
@@ -5052,7 +5060,7 @@ void func_800C1FC4(s32 i, TextWindow *p, s32 lo, s32 hi) {
 }
 
 /* Begin to load the text of the next message. */
-void func_800C2044(void) {
+void messageLoad(void) {
     TextWindow *m = D_800DAA58;
     Message *s = &D_800DA648[D_800DDF4C & 0xF];
     TextEntry *x;
@@ -5063,7 +5071,7 @@ void func_800C2044(void) {
         lo = x[0].offset;
         hi = x[1].offset;
         m->text = D_800DA6D0 + lo;
-        func_800C1FC4(0, m, lo, hi);
+        textStart(0, m, lo, hi);
         m->h18 = 0x3C0;
         m->h1A = 0x1EA;
         m->x = 0x20;
@@ -5073,11 +5081,11 @@ void func_800C2044(void) {
 }
 
 /* Open the window for it. */
-void func_800C2114(void) {
+void messageOpen(void) {
     if (D_800DA648[D_800DDF4C & 0xF].b6) {
         Battle *d;
 
-        func_800C303C(3, 0x20, 0x90, 0x100, 10, 0, 0, 0, 0x10);
+        windowOpen(3, 0x20, 0x90, 0x100, 10, 0, 0, 0, 0x10);
         d = &D_800DAF20;
         d->h13E = 0x78;
         d->h140 = 1;
@@ -5087,7 +5095,7 @@ void func_800C2114(void) {
 }
 
 /* A letter of a text, with its shadow, ... */
-void func_800C21D8(s16 x, s16 y, u8 u, u8 v, u8 c) {
+void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     POLY_FT4 *p, *q;
 
     p = (POLY_FT4 *)D_1F800014;
@@ -5134,7 +5142,7 @@ void func_800C21D8(s16 x, s16 y, u8 u, u8 v, u8 c) {
 }
 
 /* ... and a narrow one. */
-void func_800C23D4(s16 x, s16 y, u8 u, u8 v, u8 c) {
+void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     POLY_FT4 *p, *q;
 
     p = (POLY_FT4 *)D_1F800014;
@@ -5182,7 +5190,7 @@ void func_800C23D4(s16 x, s16 y, u8 u, u8 v, u8 c) {
 
 /* Draw both texts as far as they have been typed, following the control codes in them: 0: end, 1: new line,
  * 2: new page, 4 and 6: wait, 7: item or element, 9: monster, 0xE: color, 0x15: who, 0x1A: a variable. */
-void func_800C25D0(void) {
+void textDraw(void) {
     s32 w, x, y, n, col, line;
     TextWindow *t;
     Message *e;
@@ -5219,7 +5227,7 @@ void func_800C25D0(void) {
             if (!go)
                 break;
             if (*s >= 0x20) {
-                func_800C21D8(x, y, u, v, sub);
+                textDrawLetter(x, y, u, v, sub);
                 x += D_80072580[*s - 0x20];
                 if (++sub >= 4) {
                     sub = 0;
@@ -5365,8 +5373,8 @@ void func_800C25D0(void) {
 /* FAKE: alignment word after the jump table */
 const s32 jtbl_800A3BD0_pad = 0;
 
-/* Draw the next four letters of the texts into the video memory; the codes are those of func_800C25D0. */
-void func_800C2BE0(void) {
+/* Draw the next four letters of the texts into the video memory; the codes are those of textDraw. */
+void textToVram(void) {
     RECT r;
     s32 i, n;
     u8 ok;
@@ -5499,7 +5507,7 @@ void func_800C2BE0(void) {
 }
 
 /* Open window i; t: slowly, u: steps for each frame. */
-void func_800C303C(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u) {
+void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u) {
     s32 nw;
     BattleWindow *p = &D_800DAC50[i];
     s32 v;
@@ -5537,7 +5545,7 @@ void func_800C303C(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u)
 }
 
 /* Close it; b: at once. */
-void func_800C3188(s32 a, u8 b) {
+void windowClose(s32 a, u8 b) {
     if (b == 0) {
         D_800DAC50[(u8)a].nsteps = D_800DA5F8;
         D_800DAC50[(u8)a].done = 0;
@@ -5555,7 +5563,7 @@ void func_800C3188(s32 a, u8 b) {
 }
 
 /* A packet for a piece of a window. */
-POLY_FT4 *func_800C3250(void) {
+POLY_FT4 *windowPacket(void) {
     POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
 
     D_1F800014 = (u8 *)(p + 1);
@@ -5571,7 +5579,7 @@ POLY_FT4 *func_800C3250(void) {
 }
 
 /* Repeat a part of the texture. */
-void func_800C32E0(s16 x, s16 y, s16 w, s16 h) {
+void windowTexture(s16 x, s16 y, s16 w, s16 h) {
     RECT r;
     DR_TWIN *p;
 
@@ -5586,7 +5594,7 @@ void func_800C32E0(s16 x, s16 y, s16 w, s16 h) {
 }
 
 #define windowPart(left, top, right, bottom, u, v, u_, v_) \
-    p = func_800C3250();                                   \
+    p = windowPacket();                                   \
     p->x0 = left;                                          \
     p->y0 = top;                                           \
     p->x1 = right;                                         \
@@ -5606,66 +5614,66 @@ void func_800C32E0(s16 x, s16 y, s16 w, s16 h) {
     AddPrim(D_80086FB4->ot2, p)
 
 /* Draw a window: the middle, the sides and the corners. */
-void func_800C333C(u16 x, u16 y, u16 w, u16 h) {
+void windowDraw(u16 x, u16 y, u16 w, u16 h) {
     POLY_FT4 *p;
     RECT r; /* never used */
 
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x, y, x + w / 2, y + h, 0x30, 0, 0x30 + w / 2, h);
-    func_800C32E0(0x30, 0, 0x10, 0x10);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0x30, 0, 0x10, 0x10);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x + w / 2, y, x + w / 2 + w / 2, y + h, 0x30, 0, 0x30 + w / 2, h);
-    func_800C32E0(0x30, 0, 0x10, 0x10);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0x30, 0, 0x10, 0x10);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x, y - 8, x + w / 2, y, 0, 0, w / 2, 8);
-    func_800C32E0(0, 0, 0x10, 8);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 0, 0x10, 8);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x + w / 2, y - 8, x + w / 2 + w / 2, y, 0, 0, w / 2, 8);
-    func_800C32E0(0, 0, 0x10, 8);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 0, 0x10, 8);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x, y + h, x + w / 2, y + h + 8, 0, 8, w / 2, 0x10);
-    func_800C32E0(0, 8, 0x10, 8);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 8, 0x10, 8);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x + w / 2, y + h, x + w / 2 + w / 2, y + h + 8, 0, 8, w / 2, 0x10);
-    func_800C32E0(0, 8, 0x10, 8);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 8, 0x10, 8);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x - 8, y, x, y + h, 0x10, 0, 0x18, h);
-    func_800C32E0(0x10, 0, 8, 0x10);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0x10, 0, 8, 0x10);
+    windowTexture(0, 0, 0x100, 0x100);
     windowPart(x + w, y, x + w + 8, y + h, 0x18, 0, 0x20, h);
-    func_800C32E0(0x18, 0, 8, 0x10);
+    windowTexture(0x18, 0, 8, 0x10);
     windowPart(x - 8, y - 8, x, y, 0x20, 0, 0x28, 8);
     windowPart(x + w, y - 8, x + w + 8, y, 0x28, 0, 0x30, 8);
     windowPart(x - 8, y + h, x, y + h + 8, 0x20, 8, 0x28, 0x10);
     windowPart(x + w, y + h, x + w + 8, y + h + 8, 0x28, 8, 0x30, 0x10);
-    func_800C32E0(0, 0, 0x100, 0x100);
+    windowTexture(0, 0, 0x100, 0x100);
 }
 
 /* The windows of the fighters, ... */
-void func_800C3A48(void) {
+void windowsDrawFighters(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
         if (D_800DAF20.b118 == 0 && D_800DAF20.b103 != 2 && D_800DABD8[i] == 2) {
-            func_800C333C(D_800DAC50[i].x, D_800DAC50[i].y, D_800DAC50[i].w, D_800DAC50[i].h);
+            windowDraw(D_800DAC50[i].x, D_800DAC50[i].y, D_800DAC50[i].w, D_800DAC50[i].h);
         }
     }
 }
 
 /* ... and the texts with theirs. */
-void func_800C3AFC(void) {
+void windowsDrawTexts(void) {
     s32 i;
 
-    func_800C25D0();
+    textDraw();
     for (i = 3; i < 5; i++) {
         if (D_800DABD8[i] == 2) {
-            func_800C333C(D_800DAC50[i].x, D_800DAC50[i].y, D_800DAC50[i].w, D_800DAC50[i].h);
+            windowDraw(D_800DAC50[i].x, D_800DAC50[i].y, D_800DAC50[i].w, D_800DAC50[i].h);
         }
     }
 }
 
 /* Windows open and close. */
-void func_800C3B80(void) {
+void windowsMove(void) {
     s32 i;
     s32 n;
     BattleWindow *p;
@@ -5714,7 +5722,7 @@ void func_800C3B80(void) {
 }
 
 /* Begin a frame: the other buffer, empty lists. */
-void func_800C3D98(void) {
+void frameBegin(void) {
     DrawBuffer *v = D_80086FB4;
     DrawBuffer *b = D_8007EE88;
 
@@ -5734,7 +5742,7 @@ void func_800C3D98(void) {
 }
 
 /* End it: wait, show the last one, draw this one. */
-void func_800C3E60(void) {
+void frameEnd(void) {
     s32 a = VSync(1);
     s32 b;
 
@@ -5754,7 +5762,7 @@ void func_800C3E60(void) {
 }
 
 /* After the battle: stop everything and load the files for the result. */
-void func_800C3F5C(void) {
+void battleEnd(void) {
     s32 n, m;
 
     D_800DA728[0].b11 = D_800DA728[1].b11 = D_800DA728[2].b11 = 0;
@@ -5763,10 +5771,10 @@ void func_800C3F5C(void) {
     n = 14;
     do {
         n--;
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     } while (n != 0);
     VSync(0);
     func_8003F8C4(D_800D92F4);
@@ -5775,10 +5783,10 @@ void func_800C3F5C(void) {
     n = 14;
     do {
         n--;
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     } while (n != 0);
     func_800A9D9C();
     if (D_800DAEDC == 0) {
@@ -5787,10 +5795,10 @@ void func_800C3F5C(void) {
     if (D_8006EBC1 == 0 && D_8006EBBE != 0x1D7 && D_8006EBBE != 0x1D8 && D_8006EBBE != 0x1DD) {
         func_8001AB08(D_8006EAC0 & 0x80);
         while (func_8001AB50() == 0) {
-            func_800C3D98();
+            frameBegin();
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);
-            func_800C3E60();
+            frameEnd();
         }
     }
     func_8004582C(8);
@@ -5816,7 +5824,7 @@ void func_800C3F5C(void) {
 }
 
 /* Is the battle over? 0: yes, D_8006EBC1 says how. */
-s32 func_800C421C(void) {
+s32 battleGoesOn(void) {
     s32 r, i;
     u8 b, a;
     Message *q;
@@ -5893,7 +5901,7 @@ s32 func_800C421C(void) {
 }
 
 /* The battle, from the first frame to the last. */
-void func_800C4500(void) {
+void battleMain(void) {
     u8 go = 1;
 
     ((void (*)(s32))func_80029D70)(3);
@@ -5909,7 +5917,7 @@ void func_800C4500(void) {
         if (go && func_80032A08(0) == 0 && func_8002A040(0) == 0) {
             go = battleBegin();
         }
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
         SetStack(0x1F8003FC);
@@ -5920,13 +5928,13 @@ void func_800C4500(void) {
         ResetStack();
         if (D_800DA9B8.b95 == 0 && D_800D92F1 == 0) {
             aiRunScripts();
-            func_800B829C();
+            ordersRun();
             menuParty();
-            func_800B9FB4();
+            fighterLoad();
         }
-        func_800C2044();
-        func_800C2BE0();
-        func_800C2114();
+        messageLoad();
+        textToVram();
+        messageOpen();
         if (D_800DA9B8.b95 == 0) {
             if (D_800D92F1 == 0) {
                 if (D_800DAF20.running != 0) {
@@ -5938,16 +5946,16 @@ void func_800C4500(void) {
         } else {
             D_800DA9B8.b95--;
         }
-        func_800C3E60();
-    } while ((u8)func_800C421C() != 0);
+        frameEnd();
+    } while ((u8)battleGoesOn() != 0);
     keepStolen();
     targetFadeNobody();
-    func_800C3F5C();
+    battleEnd();
     while (func_80044DD4() != 0) {
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     }
 }
 /* No critical hit: who acts and the target. */
@@ -7042,7 +7050,7 @@ s32 drawPanels(void) {
         on = D_8007EAF8 == 0;
     if (on) {
         monsterListDraw();
-        func_800C3AFC();
+        windowsDrawTexts();
     }
     if (D_800DAF20.b144) {
         on = 1;
@@ -7052,7 +7060,7 @@ s32 drawPanels(void) {
             menuDraw();
             drawUsedElement();
             drawField();
-            func_800C3A48();
+            windowsDrawFighters();
         }
     }
     t = (s32)D_1F800014 - t;
@@ -7063,8 +7071,8 @@ s32 drawPanels(void) {
 /* All windows. */
 void drawWindows(void) {
     monsterListDraw();
-    func_800C3AFC();
-    func_800C3A48();
+    windowsDrawTexts();
+    windowsDrawFighters();
 }
 
 /* Does nothing. */
@@ -7211,7 +7219,7 @@ void cameraScriptStop(void) {
 /* An action is over, and its effects, too. */
 void actionOverAll(void) {
     func_800AA94C();
-    func_800B6188();
+    attackClear();
     actionOver();
     D_800DDB30->vars[0x2E] = 0;
 }
@@ -7222,7 +7230,7 @@ void menuWaitForAction(s32 a0, s32 a1) {
     D_800DAF20.b112 = 5;
     if ((u8)a0)
         func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061);
-    func_800B5A64();
+    castersScript3();
     D_800DDAA8 = 0;
     if (func_80044DD4())
         D_800DDAA8 = 1;
@@ -7231,9 +7239,9 @@ void menuWaitForAction(s32 a0, s32 a1) {
         battleFrames(1);
     while (D_800A32E0)
         battleFrames(1);
-    while (func_800B5474())
+    while (scriptsStillRun())
         battleFrames(1);
-    func_800B6088();
+    attackFree();
     D_800DAF20.b119 = 0;
 }
 
@@ -7244,7 +7252,7 @@ void targetCamera(void) {
     d->b112 = 5;
     func_800329B8((func_80019690(D_8006EB5C * 2, (D_8006EB5C * 2) | 1) << 24) + 0x30727061);
     Kz_ActionRead();
-    func_800B59D0();
+    castersScript2();
     d->b119 = 1;
     fighterTurnTo(d->target, d->fighter);
 }
@@ -7691,7 +7699,7 @@ void menuOpen(void) {
     u32 k;
 
     if (boxOpen(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 4), 0x34, 0x24, 1)) {
-        ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32))func_800C303C)(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 0x28), 0x34, 0x24, (u16)(D_800D8B1C + 3), (u16)(D_800D8B1E - 5), 0, 0x10);
+        ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32))windowOpen)(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 0x28), 0x34, 0x24, (u16)(D_800D8B1C + 3), (u16)(D_800D8B1E - 5), 0, 0x10);
         D_800DAF20.h104 = 0;
         D_800DAF20.h106 = 0;
         D_800DAF20.b103 += 1;
@@ -8404,7 +8412,7 @@ void menuDefend(void) {
         }
     }
     if (n == 3) {
-        func_800B8070();
+        timePass();
     }
     D_800DABDF.v = 1;
     D_800DB01A = 0xFF;
@@ -8482,7 +8490,7 @@ s32 partyNext(s32 k, u8 a) {
         break;
     }
     if (n == 3) {
-        func_800B8070();
+        timePass();
         i = k;
     }
     return i;
@@ -8688,7 +8696,7 @@ void monsterListDraw(void) {
                 s32 bx = i % 2 * 102 + 0x40;
                 s32 y = i / 2 * 16 + 0x38;
 
-                ((void (*)(s32, s32, s32, s32, s32))func_800C23D4)(x + bx, oy + y, sum, v, sub);
+                ((void (*)(s32, s32, s32, s32, s32))textDrawNarrowLetter)(x + bx, oy + y, sum, v, sub);
                 x += D_80072580[*s++ - 0x20];
                 sub++;
                 if (sub >= 4) {
@@ -8770,7 +8778,7 @@ void monsterListMake(void) {
     }
     s2[0] = 0;
     D_800DAA9C.text = D_800DDFB0;
-    func_800C1FC4(1, &D_800DAA9C, 0, n);
+    textStart(1, &D_800DAA9C, 0, n);
     D_800DAA9C.h18 = 0x1C0;
     D_800DAA9C.h1A = 0x100;
     D_800DAA9C.x = 0x20;
@@ -8813,7 +8821,7 @@ void monsterListMenu(void) {
         D_800D9482 = 0;
         D_800DAF20.target = D_800DAF20.fighter;
         D_800D947A++;
-        func_800C303C(4, 0x38, 0x34, 0xD0, 0x60, 0, 0, 3, 8);
+        windowOpen(4, 0x38, 0x34, 0xD0, 0x60, 0, 0, 3, 8);
         break;
     case 1:
         if (func_80044DD4()) {
@@ -8828,13 +8836,13 @@ void monsterListMenu(void) {
             ok = 1;
             __asm__("" : "=r"(ok) : "0"(ok)); /* FAKE: keeps gcc from folding the test of ok */
             if (ok) {
-                func_800C3188(4, 0);
+                windowClose(4, 0);
                 D_800D947A = 2;
             }
             break;
         case 6:
             menuFirstTarget();
-            func_800C3188(4, 0);
+            windowClose(4, 0);
             D_800D8F8C = 0xFF;
             D_800DAF20.b103--;
             elementLookAtCaster();
@@ -11638,7 +11646,7 @@ s32 aiEndTurn(s32 me, u8 *op) {
         return 0;
     }
     D_800DB078[k].s.wait = D_800DB078[k].c.b2E + (u16)func_80019690(0, D_800DB078[k].c.b2E >> 2);
-    if (func_800B7210() != 0) {
+    if (nobodyHasTurn() != 0) {
         if (D_800D95F8 != 0) {
             D_800DAF20.b112 = 0;
         }
@@ -11930,7 +11938,7 @@ u8 aiShowText(s32 me, u8 *op) {
         }
         e = t[1].offset;
         w->text = (u8 *)((u32)q + o);
-        func_800C1FC4(1, w, (u16)o, (u16)e);
+        textStart(1, w, (u16)o, (u16)e);
     }
     m = 0;
     go = 1;
@@ -11966,7 +11974,7 @@ u8 aiShowText(s32 me, u8 *op) {
     } else {
         w->b36 = 0;
     }
-    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))func_800C303C)(4, w->h3C, w->h3E, m, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
+    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))windowOpen)(4, w->h3C, w->h3E, m, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
     r.x = 0x1C0;
     r.y = 0x100;
     r.w = 0x40;
@@ -11996,13 +12004,13 @@ s32 aiWaitText(s32 me, u8 *op) {
             }
             e->loading = 0;
             D_800DA6F1 = t;
-            func_800C3188(4, 0);
+            windowClose(4, 0);
             return D_800D9624[op[0]];
         }
         e->b33 = 0;
         e->loading = 0;
         D_800DA6F1 = t;
-        func_800C3188(4, 0);
+        windowClose(4, 0);
         return D_800D9624[op[0]];
     case 2:
         if (D_800DA618[2] == 5 || D_800DA618[2] == 6) {

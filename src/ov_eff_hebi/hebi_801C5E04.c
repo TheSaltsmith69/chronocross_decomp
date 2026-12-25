@@ -17,7 +17,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x101:
         func_8002C130();
-        func_800BA24C();
+        partyLoadAgain();
         break;
     case 0x100:
         if (a->w[2] != 0) {
@@ -49,7 +49,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 void func_801C5F0C(void) {
     void *buf;
 
-    func_800BA164(1);
+    partyTakeAway(1);
     func_8004582C(0xB);
     buf = func_8003D8F4(func_80044924(8), 1, 1);
     D_801C61C4 = buf;

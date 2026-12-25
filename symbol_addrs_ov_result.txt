@@ -1,1 +1,5 @@
 // ov_result (disc file #8, loaded at 0x801EA000) symbols.
+
+// ---- in ov_battle ----
+frameBegin = 0x800C3D98; // type:func
+frameEnd = 0x800C3E60; // type:func

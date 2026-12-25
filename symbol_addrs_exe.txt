@@ -4,3 +4,8 @@
 // ---- ov_battle ----
 Kz_ActionRead = 0x800B5864; // type:func
 Kz_ActionStart = 0x800B5C9C; // type:func
+shadowDraw = 0x800AB82C; // type:func
+trailsDraw = 0x800B42B8; // type:func
+attackClear = 0x800B6188; // type:func
+fighterDraw = 0x800B61EC; // type:func
+battleMain = 0x800C4500; // type:func

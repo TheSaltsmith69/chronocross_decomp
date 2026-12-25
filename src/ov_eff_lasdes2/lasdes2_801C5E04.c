@@ -197,7 +197,7 @@ extern MATRIX D_8007ED70;
 extern u32 *D_8007EDFC;
 extern s32 D_800A1204;
 extern s32 D_800A125C;
-extern s32 D_800B61EC[];
+void fighterDraw(Actor *a, u32 *ot);
 extern u8 D_801CA4E4[];
 extern Sc *D_801CA668;
 extern u8 D_801CA66C;
@@ -240,7 +240,7 @@ void actorResetDraw(s32);
 void actorDrawWeapons(Actor *, s32);
 void scriptRun(Actor *);
 void updateActors(void);
-void func_800B42B8(Actor *);
+void trailsDraw(Actor *);
 void func_801C6DF8(void);
 void func_801C7408(Sc *);
 void func_801C7C64(void);
@@ -269,7 +269,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
 
     switch (mode) {
     case 0x10E:
-        actorSetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)), D_800B61EC);
+        actorSetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)), (s32 *)fighterDraw);
         break;
     case 0x10F:
         actorResetDraw((s32)func_80041F6C(func_8004227C(0x14, 0, D_8006AF4C->flags & 0x3F)));
@@ -633,7 +633,7 @@ void func_801C6C30(void) {
             actorUpdateMotion(D_8006B480);
             actorBoneMatrices(D_8006B480);
             actorWorldMatrices(D_8006B480);
-            func_800B42B8(D_8006B480);
+            trailsDraw(D_8006B480);
         }
     }
 }

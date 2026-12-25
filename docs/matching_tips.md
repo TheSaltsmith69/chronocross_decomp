@@ -181,14 +181,14 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Address sums keep the order they are written in: `(u32 *)(n * 4 + (otz * 4 + (u32)ot))` and
   `&ot[otz + n]` differ, and `(E *)(i * 0x278 + (u32)base)` swaps the operands of `&base[i]`.
 - Vertices used by several GTE calls: keep pointers to them (`va = &q->b;`) and set each one next to the
-  call or load it sits beside in the listing (func_800B4E88@battle).
+  call or load it sits beside in the listing (trailDrawPiece@battle).
 - `D = cond ? f : g;` loads the high half of D's address before the branch, `if/else` after it
   (actorUpdateMotion).
 - `case 2:` and `case 3:` compared one by one, not as a range: the body was written twice and gcc merged it.
 - The same end code written in both branches gets merged as well, but it doubles the register weight of
   the variables in it (func_800AEA18@field).
 - Three neighbours of a table entry: `k = f + i;` and then `tab[k]`, `tab[k + 1]`, `tab[k + 2]`; without
-  `k` gcc makes a second pointer (func_800AB82C@battle).
+  `k` gcc makes a second pointer (shadowDraw@battle).
 - When two variables only swap registers, dump `-dl -dg` and compare refs and length in `.lreg`. Equal
   priority means one instruction more or less in the life of either one decides it.
 - A long function that uses `table[i].field` everywhere: write the full expression each time and let gcc reload it.
@@ -245,7 +245,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `({ T *t = BASE; t + i; })[0].f`, `(BASE + i)->f` and `BASE[i].f` differ in the operand order of the address add
   (menuGrid@ov_battle).
 - Straight-line drawing code: write every coordinate as a plain expression (`x + w / 2`, `y + h + 8`), without
-  temporaries (func_800C333C@ov_battle).
+  temporaries (windowDraw@ov_battle).
 - An inline helper with a `u16` local and a `u8` result keeps an extra `andi 0xff` on one branch (gridPrepare@ov_battle).
 - Bodies written once per branch and merged later by gcc make a loop longer, so fewer constants leave it
   (func_80040928, gridPrepare).
@@ -288,7 +288,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (func_800536A4@game).
 - A constant that is loaded before the loop counter: put it in a variable before the loop (`n = 0xFFFF;`).
 - A store or load through a plain pointer (`*(u16 *)((u8 *)p + 0xA6)`) keeps its order against scalar globals
-  (func_800B7898@ov_battle).
+  (ordersStep@ov_battle).
 - `m = x & MASK; f = m == 0;` with `m` reused stops the `srl/xori` form (finishAction@ov_battle).
 - `if (f(0)) g(1); else g(0);` for a call that looks merged; `goto` into a shared tail; one variable per `case`
   (func_801E9D38@ov_menu).
@@ -362,7 +362,7 @@ difference with registers masked, then change only things that influence registe
 - **A local gets an argument register when it is also passed in that position somewhere else.** `w` moved from v1 to a1 once the same
   variable held the second argument of an unrelated earlier call (`w = f(p); m->wC = w; g(m, w);`, Kz_ActionStart@ov_battle).
 - Priority is about log2(uses) x uses / life. `do { } while (0)` once, twice or three times round one statement or a short run raises it
-  (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, func_800B738C@ov_battle).
+  (func_800C34E0@ov_field, func_801C6000@ov_eff_monfish, partyOrderStart@ov_battle).
 - Give one use of a variable its own local, or let two separate uses share one local (actorCountCluts, func_801C6204@ov_eff_daimou_d).
 - The type of a short-lived local: `u16 c = *p` instead of `s32 c` moved another constant to v0 (func_80040780).
 - `v -= p->x; v /= t;` keeps the result in the register of `v`; `v = (v - p->x) / t;` makes a temporary (func_8004FB78).
@@ -371,11 +371,11 @@ difference with registers masked, then change only things that influence registe
 Other things that worked:
 
 - A global declared as a one-member struct instead of a scalar no longer moves above stores through pointers (func_801C7000@ov_eff_fnoise,
-  func_800B9DA0@ov_battle).
+  fighterLoadElements@ov_battle).
 - An unsigned local gives `srl`, a signed one `sra`, for the same byte field with a signed comparison (func_801E0518@ov_menu).
 - `(T *)(i * sizeof(T) + (s32)base)` against `base + i` decides the operand order of the `addu` (func_800BDFE4@ov_field).
 - Two digits in an inline helper: `s32 a = (u8)(n / 10); s32 c = (u8)(n % 10); return a | (...)` masks the quotient early; `+` does not
-  (func_800B98A8@ov_battle).
+  (fighterLoadPlace@ov_battle).
 - Identical branches, `if (a) { X } else { X }`, are merged late and stop earlier sharing. Mark such lines `/* FAKE */`.
 - `move a0,zero` before stores to globals that could go first: those globals are `volatile` (SpuQuit).
 - `lui $at,%hi(sym)` in a game file means the function was built with the library compiler (SpuQuit in `src/lib/libspu/s_q.c`),
@@ -463,14 +463,14 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 ## Round 18
 
 - **One variable used for several unrelated values** is the most productive idea so far: the original often reuses `i`, `t` or `f` for a
-  pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (func_800B4D98@ov_battle,
+  pointer, then a mask, then a counter. When two values share a register in the asm, try one variable (trailFadeColor@ov_battle,
   func_8004DEB8, actorStartMotion, func_801C60C0@ov_eff_muteki, func_801C6380@ov_eff_lasdes1: `d = -d; d = d * q; d /= r;`).
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
   (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
   (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (func_801F2E44@ov_enct) and
   `m = &TABLE[i]; s3 = G; m->h2 = v;` (monsterListMake@ov_battle).
-- Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (func_800BC940@ov_battle).
+- Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (fighterSetName@ov_battle).
 - `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
   (func_801C633C@ov_eff_ki_deth). Results go into new `u8` variables instead of back into the inputs.
 - The same code at the end of both branches, with a block-local pointer in each (func_801F2E44); block-scoped locals per `case`
@@ -506,7 +506,7 @@ Order and registers:
 - `do { } while (0)` round a run of statements is a scheduler barrier (func_8004ED9C); round one pointer load it keeps that load in place.
 - Global read as struct member instead of scalar changes load order (func_8004ED9C, func_801C61EC@ov_eff_41grav).
 - `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
-- `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (func_800B82CC@ov_battle).
+- `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (gridLayOut@ov_battle).
 - Reuse a parameter as the result variable to load a stack argument early (`slot = tab[slot]`), and set a constant before the loop
   (`e = 0x4000;`) (func_800DDA88@ov_field).
 - `s32 o = i * 0x438;` with `(Pp *)((u8 *)D + (j * 2 + o))` for one access and `&D[i]` for the others (func_801F0D24).

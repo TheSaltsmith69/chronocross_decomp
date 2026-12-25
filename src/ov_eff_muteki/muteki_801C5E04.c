@@ -91,8 +91,8 @@ void func_801C6028(void) {
 
     func_80029C68(D_801C6398);
     func_8002E5B8();
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     temp_v0 = func_8003099C(0);
     D_801C63D8 = temp_v0;
     temp_v0->hC = 0x80;
@@ -104,7 +104,7 @@ void func_801C608C(void) {
 
 void func_801C6094(void) {
     func_80029C94(D_801C6398);
-    func_800B409C();
+    trailsFree();
 }
 
 static __inline__ void *al_h60C0(s32 n) {

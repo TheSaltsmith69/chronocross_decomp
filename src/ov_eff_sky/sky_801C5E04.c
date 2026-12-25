@@ -114,8 +114,8 @@ void func_801C6088(void) {
 
     func_80029C68(D_801C6508);
     func_8002E5B8();
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     func_80041F0C(0x1A, 0x627573);
     if (!((func_8003099C(0)->w14 >> 13) & 1)) {
         e = func_80041F0C(0x14, 0x30746361);
@@ -248,5 +248,5 @@ void func_801C6250(s16 *a0) {
 
 void func_801C64BC(void) {
     func_80029C94(D_801C6508);
-    func_800B409C();
+    trailsFree();
 }

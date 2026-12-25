@@ -72,8 +72,8 @@ void func_801C5FB0(void) {
     s32 i;
 
     func_80029C68(D_801C6234);
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = func_8003099C(i)) != 0) {
@@ -142,5 +142,5 @@ void func_801C6108(void *gen) {
 
 void func_801C61D0(void) {
     func_80029C94(D_801C6234);
-    func_800B409C();
+    trailsFree();
 }

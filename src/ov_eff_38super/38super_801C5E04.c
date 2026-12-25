@@ -17,7 +17,7 @@ typedef struct {
 extern s32 D_8007EE10;
 extern u8 D_801C66AC[];
 extern S3 D_801C66DC;
-void func_800B63B4(Actor *, s32);
+void fighterDrawParts(Actor *, s32);
 void func_801C6134(Tk2 *);
 
 void func_801C5F04(Actor *arg0);
@@ -120,7 +120,7 @@ void func_801C5F9C(Actor *k, u32 *ot) {
         SetTransMatrix(D_800A1274);
         actorDrawMeshes(k, ot);
         if (k->flags & 0x200) {
-            func_800AB82C(k, ot);
+            shadowDraw(k, ot);
         }
     }
 }
@@ -215,7 +215,7 @@ void func_801C6134(Tk2 *t) {
     }
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_800B63B4(k, (s32)D_8007EE0C);
+    fighterDrawParts(k, (s32)D_8007EE0C);
     k->flags |= 1;
 }
 

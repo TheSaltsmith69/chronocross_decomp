@@ -140,41 +140,41 @@ void func_801F213C(void);
 /* Draw for ever. */
 void func_801EE000(void) {
     while (1) {
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     }
 }
 
 /* Go on drawing until the files are loaded. */
 void func_801EE040(void) {
     while (func_80044DD4()) {
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     }
 }
 
 /* One frame. */
 void func_801EE0A0(void) {
-    func_800C3D98();
+    frameBegin();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_800C3E60();
+    frameEnd();
 }
 
 /* Start a frame: what takes long is done between this ... */
 void func_801EE0E4(void) {
-    func_800C3D98();
+    frameBegin();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
 }
 
 /* ... and this, the end of the frame. */
 void func_801EE120(void) {
-    func_800C3E60();
+    frameEnd();
 }
 
 /* Settings of a frame buffer: it is cleared to black, 216 lines are shown. */
@@ -215,10 +215,10 @@ void func_801EE178(void) {
     D_800A1274 = &D_8006EB60.m;
     D_800A1258 = 0;
     D_1F800000 = 5;
-    func_800C3D98();
-    func_800C3E60();
-    func_800C3D98();
-    func_800C3E60();
+    frameBegin();
+    frameEnd();
+    frameBegin();
+    frameEnd();
     SetDispMask(1);
     D_800DA618[0] = 0;
     D_800DA6F1 = 1;
@@ -1085,7 +1085,7 @@ void func_801F0914(void) {
             if (cnt[i] >= 2) {
                 n++;
             }
-            func_800BC940(k, ids[i], 1, n);
+            fighterSetName(k, ids[i], 1, n);
             k++;
         }
     }
@@ -1338,7 +1338,7 @@ void func_801F15F0(u8 n, u8 monster) {
     }
     func_801F15A8(n);
     if ((D_8006EB5D & 1) && n < 3) {
-        func_800BC940(n, monster, 1, 0);
+        fighterSetName(n, monster, 1, 0);
         D_800DB078[n].c.wA8 |= 0x400400;
         D_800DB078[n].s.b2D = 1;
         p->c.b2E = 8;
@@ -1379,7 +1379,7 @@ void func_801F1864(u8 n, u8 who) {
             }
         }
     }
-    func_800BC940(n, who, 0, 0);
+    fighterSetName(n, who, 0, 0);
     D_800DB078[n].s.b2D = 1;
     D_800DB078[n].s.w58 = D_800DB078[n].c.wA8 |= 0x400400;
     p->c.b2E = 8;
@@ -1822,7 +1822,7 @@ void func_801F2D90(void) {
     func_801F0B08();
     func_801EE0A0();
     func_801F213C();
-    func_800BA2C8();
+    battleCharsInit();
     func_801EE0A0();
     func_801F0914();
     if (!(D_8006EB5D & 1)) {

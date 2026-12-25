@@ -198,7 +198,7 @@ void func_801C5F2C(Actor *obj, u32 *arg1) {
     actorBoneMatrices(obj);
     actorWorldMatrices(obj);
     actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
-    func_800AB82C(obj, arg1);
+    shadowDraw(obj, arg1);
     func_80020E94(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
@@ -1334,8 +1334,8 @@ void func_801CAEA8(void) {
 
     func_80029C68(D_801CB1E8);
     func_8002E5B8();
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     e = func_80041F0C(0x14, 0x30746361);
     if (e != 0) {
         k = func_80041F6C(e);
@@ -1384,5 +1384,5 @@ void func_801CAFCC(void) {
 
 void func_801CB138(void) {
     func_80029C94(D_801CB1E8);
-    func_800B409C();
+    trailsFree();
 }

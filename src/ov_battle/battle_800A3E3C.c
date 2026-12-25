@@ -1675,7 +1675,7 @@ void func_800AA544(void) {
         }
         c = func_8003099C(0)->b2F;
         if (c != 0x3F && c != 0) {
-            func_800B600C();
+            castersScript5();
         }
     }
     if (getAction() != 0 && getAction()->kind == 2) {

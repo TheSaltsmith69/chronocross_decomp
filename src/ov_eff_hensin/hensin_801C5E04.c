@@ -242,7 +242,7 @@ void func_801C5F88(Actor *obj, u32 *arg1) {
     actorBoneMatrices(obj);
     actorWorldMatrices(obj);
     actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
-    func_800AB82C(obj, arg1);
+    shadowDraw(obj, arg1);
     func_80020E94(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
@@ -1434,13 +1434,13 @@ void func_801CB19C(EffectMsg *arg) {
 }
 
 void func_801CB1C0() {
-    func_800BA100();
+    fighterReplace();
 }
 
 void func_801CB1E0() {
     func_801CB128();
     actorClearFlags((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
-    func_800BA14C();
+    fighterReplaceLoad();
     D_801CBA14 = 0;
 }
 

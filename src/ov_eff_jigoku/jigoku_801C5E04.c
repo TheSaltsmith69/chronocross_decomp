@@ -68,8 +68,8 @@ void func_801C5EB0(void) {
     BattleChar *ac;
 
     func_80029C68(D_801C62EC);
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     e = func_80041F0C(0x14, 0x30746361);
     if (e != 0) {
         k = func_80041F6C(e);
@@ -186,5 +186,5 @@ void func_801C6044(s16 *a0) {
 
 void func_801C62B0(void) {
     func_80029C94(D_801C62EC);
-    func_800B409C();
+    trailsFree();
 }

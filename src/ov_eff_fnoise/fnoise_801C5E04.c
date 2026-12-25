@@ -831,7 +831,7 @@ void func_801C7F50(Actor *arg0, u32 *arg1) {
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    func_800AB82C(arg0, arg1);
+    shadowDraw(arg0, arg1);
     func_80020E94(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);

@@ -47,13 +47,13 @@ void func_800A3FA4(Ground *ground, u32 *ot, s16 *);
 BattleChar *func_800A9E24(void);
 BattleChar *func_800A9E48(void);
 void func_800A9EE0(Actor *, s32);
-void func_800AB82C(Actor *, u32 *ot);
-void func_800B4058(s32);
-void func_800B409C(void);
-void func_800B417C(void);
-void func_800BA100(void);
-void func_800BA14C(void);
-void func_800BA164(u8 n);
-void func_800BA24C(void);
+void shadowDraw(Actor *, u32 *ot);
+void trailsAlloc(s32);
+void trailsFree(void);
+void trailsClear(void);
+void fighterReplace(void);
+void fighterReplaceLoad(void);
+void partyTakeAway(u8 n);
+void partyLoadAgain(void);
 
 #endif

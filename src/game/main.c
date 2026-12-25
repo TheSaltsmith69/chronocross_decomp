@@ -56,7 +56,7 @@ extern s32 D_8007E894, D_8007E898;
 extern s32 D_8007E89C, D_8007E8A0, D_8007E8A4;
 extern DR_TWIN D_8007E900;
 extern s32 D_800A120C;
-extern u8 D_800B61EC[];          /* func_800B61EC of ov_battle */
+void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
 
 void func_80018D34(void);
 void func_800190E4(void);
@@ -2092,7 +2092,7 @@ void func_800204C0(Actor *actor, u32 *ot) {
     if (a->flags & 0x80) { \
         D_8007E888.cd |= 0x80; \
     } \
-    if ((u8 *)a->draw == D_800B61EC) { \
+    if ((void *)a->draw == (void *)fighterDraw) { \
         D_8007E888.cd |= 4; \
     } \
     if (D_80064198 != 0) { \

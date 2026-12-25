@@ -67,8 +67,8 @@ void func_801C5EB0(void) {
     s32 i;
     BattleChar *p;
     func_80029C68(D_801C6284);
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
     r = func_80041F0C(0x14, 0x30746361);
     if (r != 0) {
         s = func_80041F6C(r);
@@ -177,5 +177,5 @@ void func_801C5FDC(s16 *a0) {
 
 void func_801C6248(void) {
     func_80029C94(D_801C6284);
-    func_800B409C();
+    trailsFree();
 }

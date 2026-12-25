@@ -168,7 +168,7 @@ void func_8004A518(s32);
 void actorSetMoreMotions(Actor *, u8 *);
 void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
-void func_800B61EC(Actor *, u8 *);
+void fighterDraw(Actor *, u8 *);
 void func_801C7204(void);
 
 void func_801C5F28(Mesh_cent *mesh, VECTOR *out);
@@ -545,7 +545,7 @@ void func_801C7204(void) {
     s32 i, c, d, h;
 
     D_801C8B78 = 0;
-    func_800BA164(1);
+    partyTakeAway(1);
     p = 0;
     while ((p = func_8004208C(p, 0x13, 0)) != 0) {
         D_801C8BF4 = func_80041F6C(p);
@@ -746,7 +746,7 @@ void func_801C798C() {
             actorUpdateMotion(D_801C8BE8);
             func_8003D504(D_801C8FD8[2]);
             D_801C8FD8[2] = 0;
-            func_800BA24C();
+            partyLoadAgain();
         }
     }
     D_801C8BE8->pos.vx = D_801C8B6C << 12;
@@ -760,7 +760,7 @@ void func_801C798C() {
     actorBoneMatrices(D_801C8BE8);
     actorWorldMatrices(D_801C8BE8);
     if (D_8006B30C != 0) {
-        func_800B61EC(D_801C8BE8, (u8 *)D_8007EE0C);
+        fighterDraw(D_801C8BE8, (u8 *)D_8007EE0C);
     } else {
         actorDraw(D_801C8BE8, D_8007EE0C);
     }

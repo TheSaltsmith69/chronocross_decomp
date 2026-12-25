@@ -393,7 +393,7 @@ void func_8003EC44(void) {
             actorUpdateMotion(D_8006B480);
             actorBoneMatrices(D_8006B480);
             actorWorldMatrices(D_8006B480);
-            func_800B42B8(D_8006B480);
+            trailsDraw(D_8006B480);
         }
     }
 }

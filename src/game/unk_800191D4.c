@@ -41,7 +41,7 @@ extern u16 D_8006EBB6;               /* place in D_80064030 */
 
 /* ov_battle, ov_enct, ov_result */
 void func_800AA1CC(void);
-void func_800C4500(void);
+void battleMain(void);
 void func_801EE364(void);
 void func_801F2B40(void);
 void func_801F2D90(void);
@@ -130,7 +130,7 @@ void func_800192E8(void) {
         func_800AA1CC();
     }
     func_8003D504(ENCT_ADDR);
-    func_800C4500();   /* the battle itself */
+    battleMain();      /* the battle itself */
     VSync(0);
     func_8003FA64();
     func_801F23F0();

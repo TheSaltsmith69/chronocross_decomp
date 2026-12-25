@@ -308,7 +308,7 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
 
 /* Draw the shadow of a character: the corners of its box and the point where the shadow of its
  * middle ends, with curves between them. */
-void func_800AB82C(Actor *o, u32 *ot) {
+void shadowDraw(Actor *o, u32 *ot) {
     MATRIX m0, m1;
     SVECTOR s;
     SVECTOR v[5];
@@ -774,7 +774,7 @@ s32 kz_OvalMoveS(Actor *a) {
 /* The place in the battle where it belongs. */
 s32 kz_GetStandPos(Actor *a) {
     s16 *d = scriptVar(a, a->args[1]);
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetStandPos()", D_800A0F00[2]);
@@ -1661,7 +1661,7 @@ s32 kz_RetMoveT(Actor *a) {
     stopMove(a, name);
     reportHop(a, name);
     stopOvalMove(a, name);
-    c = func_800B54D0(a);
+    c = findBattleChar(a);
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_RetMoveT()", D_800A0F00[2]);
     }
@@ -1792,7 +1792,7 @@ s32 scriptNop87(void) {
 /* The next ones put something about the caster (arg[1] = 0) or the target (1) in variable arg[2]. */
 s32 kz_GetCommon(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetCommon()", D_800A0F00[arg[1]]);
@@ -1803,7 +1803,7 @@ s32 kz_GetCommon(Actor *a) {
 
 s32 kz_GetHitType(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetHitType()", D_800A0F00[arg[1]]);
@@ -1814,7 +1814,7 @@ s32 kz_GetHitType(Actor *a) {
 
 s32 kz_GetDeath(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetDeath()", D_800A0F00[arg[1]]);
@@ -1825,7 +1825,7 @@ s32 kz_GetDeath(Actor *a) {
 
 s32 kz_GetStatusL(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetStatusL()", D_800A0F00[arg[1]]);
@@ -1836,7 +1836,7 @@ s32 kz_GetStatusL(Actor *a) {
 
 s32 kz_GetStatusH(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetStatusH()", D_800A0F00[arg[1]]);
@@ -1847,7 +1847,7 @@ s32 kz_GetStatusH(Actor *a) {
 
 s32 kz_GetBtStatus0(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus0()", D_800A0F00[arg[1]]);
@@ -1858,7 +1858,7 @@ s32 kz_GetBtStatus0(Actor *a) {
 
 s32 kz_GetBtStatus1(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus1()", D_800A0F00[arg[1]]);
@@ -1869,7 +1869,7 @@ s32 kz_GetBtStatus1(Actor *a) {
 
 s32 kz_GetBtStatus2(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus2()", D_800A0F00[arg[1]]);
@@ -1880,7 +1880,7 @@ s32 kz_GetBtStatus2(Actor *a) {
 
 s32 kz_GetBtStatus3(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBtStatus3()", D_800A0F00[arg[1]]);
@@ -1892,7 +1892,7 @@ s32 kz_GetBtStatus3(Actor *a) {
 /* Its element */
 s32 kz_GetAttrib(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetAttrib()", D_800A0F00[arg[1]]);
@@ -1904,7 +1904,7 @@ s32 kz_GetAttrib(Actor *a) {
 /* It is a monster */
 s32 kz_GetMonBit(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetMonBit()", D_800A0F00[arg[1]]);
@@ -1915,7 +1915,7 @@ s32 kz_GetMonBit(Actor *a) {
 
 s32 kz_GetOption(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetOption()", D_800A0F00[arg[1]]);
@@ -1926,7 +1926,7 @@ s32 kz_GetOption(Actor *a) {
 
 /* Take it out of the battle. */
 s32 kz_Erase(Actor *a) {
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_Erase()", D_800A0F00[2]);
@@ -1950,7 +1950,7 @@ s32 scriptSetSignal(Actor *a) {
 
 s32 kz_GetModelNum(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (!c) {
         func_80029DD8("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", D_800A0F00[2], a);
@@ -1961,7 +1961,7 @@ s32 kz_GetModelNum(Actor *a) {
 
 s32 kz_GetPnum(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetPnum()", D_800A0F00[2]);
@@ -2002,7 +2002,7 @@ s32 kz_GetNumberTarget(Actor *a) {
 /* It has the Masamune (Grandleon in Japan) ... */
 s32 kz_CheckEquipGrandorion(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipGrandorion()", D_800A0F00[2]);
@@ -2014,7 +2014,7 @@ s32 kz_CheckEquipGrandorion(Actor *a) {
 /* ... the Hero's Shield ... */
 s32 kz_CheckEquipBraveShield(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveShield()", D_800A0F00[2]);
@@ -2026,7 +2026,7 @@ s32 kz_CheckEquipBraveShield(Actor *a) {
 /* ... the Hero's Medal. */
 s32 kz_CheckEquipBraveGoods(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CheckEquipBraveGoods()", D_800A0F00[2]);
@@ -2037,7 +2037,7 @@ s32 kz_CheckEquipBraveGoods(Actor *a) {
 
 s32 kz_GetBeta(Actor *a) {
     s16 *arg = a->args;
-    BattleChar *c = func_800B5624(a, arg[1]);
+    BattleChar *c = findBattleCharFirst(a, arg[1]);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_GetBeta()", D_800A0F00[arg[1]]);
@@ -2211,7 +2211,7 @@ s32 scriptShadowOff(Actor *a) {
 
 /* Show the damage of this one now. */
 s32 kz_CallDamage(Actor *a) {
-    BattleChar *c = func_800B5624(a, 1);
+    BattleChar *c = findBattleCharFirst(a, 1);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CallDamage()", D_800A0F00[1]);
@@ -2236,7 +2236,7 @@ s32 kz_CallDamageTarget(void) {
 
 /* Other eyes. */
 s32 kz_ChgEye(Actor *a) {
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_ChgEye()", D_800A0F00[2]);
@@ -2249,7 +2249,7 @@ s32 kz_ChgEye(Actor *a) {
 
 /* Let the eyes blink. */
 s32 kz_BlinkOn(Actor *a) {
-    BattleChar *c = func_800B54D0(a);
+    BattleChar *c = findBattleChar(a);
 
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
@@ -2650,7 +2650,7 @@ s32 kz_SoftFadeRGB(Actor *a) {
         *(u32 *)&a->color = *(u32 *)&c;
         actorSetFlags(a, ACTOR_TRANSLUCENT);
         actorSetDraw(a, actorDrawFading);
-        o = func_800B54D0(a);
+        o = findBattleChar(a);
         if (!o) {
             func_80029DD8(NOT_FOUND, "kz_SoftFadeRGB()", D_800A0F00[arg[2]]);
         }
@@ -2692,9 +2692,9 @@ s32 kz_LightPosEL(Actor *a) {
     BattleChar *c;
 
     if (arg[1] == 0) {
-        c = func_800B5550(a);
+        c = findCaster(a);
     } else {
-        c = func_800B55D0(a);
+        c = findTarget(a);
     }
     if (!c) {
         func_80029DD8(NOT_FOUND, "kz_LightPosEL()", D_800A0F00[arg[1]]);
@@ -3206,9 +3206,9 @@ s32 kz_CallDamTarget(Actor *a) {
 
     if (!D_800D9C70) {
         D_800D9C70 = 1;
-        func_800B5710();
+        hitTargetsNext();
     }
-    caster = func_800B5550(a);
+    caster = findCaster(a);
     if (!caster) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTarget()", D_800A0F00[0]);
     }
@@ -3230,9 +3230,9 @@ s32 kz_CallDamTargetAll(Actor *a) {
 
     if (!D_800D9C70) {
         D_800D9C70 = 1;
-        func_800B5710();
+        hitTargetsNext();
     }
-    caster = func_800B5550(a);
+    caster = findCaster(a);
     if (!caster) {
         func_80029DD8(NOT_FOUND, "kz_CallDamTargetAll()", D_800A0F00[0]);
     }

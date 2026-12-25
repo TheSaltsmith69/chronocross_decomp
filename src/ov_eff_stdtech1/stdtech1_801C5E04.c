@@ -35,8 +35,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
 void func_801C5EAC(void) {
     func_80029C68(D_801C5F44);
     func_8002E5B8();
-    func_800B4058(1);
-    func_800B417C();
+    trailsAlloc(1);
+    trailsClear();
 }
 
 void func_801C5EE8(void) {
@@ -44,5 +44,5 @@ void func_801C5EE8(void) {
 
 void func_801C5EF0(void) {
     func_80029C94(D_801C5F44);
-    func_800B409C();
+    trailsFree();
 }

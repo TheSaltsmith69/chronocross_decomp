@@ -719,10 +719,10 @@ s32 func_801EC0C4(void) {
     i = 7;
     while (i) {
         i--;
-        func_800C3D98();
+        frameBegin();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800C3E60();
+        frameEnd();
     }
     for (i = 3; i < 9; i++) {
         if (func_801EAF00(D_800DDBC4, i)) {
@@ -752,10 +752,10 @@ s32 func_801EC0C4(void) {
     }
     func_8003D504(D_8006EBAC);
     func_80041C0C(D_800DDF38);
-    func_800C3D98();
-    func_800C3E60();
-    func_800C3D98();
-    func_800C3E60();
+    frameBegin();
+    frameEnd();
+    frameBegin();
+    frameEnd();
     func_8003D504(D_800DDF38);
     func_8003D504(D_800DDEF0);
     func_8003D504((void *)D_800DA6F4);
@@ -769,7 +769,7 @@ s32 func_801EC0C4(void) {
 
 /* The battle goes on drawing. */
 #define FRAME()               \
-    func_800C3D98();          \
+    frameBegin();          \
     SetRotMatrix(D_8007ED6C); \
     SetTransMatrix(D_8007ED6C)
 void func_801EC7E8(void) {
@@ -778,10 +778,10 @@ void func_801EC7E8(void) {
     s32 i;
     u8 r;
 
-    func_800C3D98();
-    func_800C3E60();
-    func_800C3D98();
-    func_800C3E60();
+    frameBegin();
+    frameEnd();
+    frameBegin();
+    frameEnd();
     id[0] = id[1] = id[2] = 0;
     for (i = 0; i < 3; i++) {
         if (D_800DA612[i] != 0xFF) {
@@ -810,10 +810,10 @@ void func_801EC7E8(void) {
             }
             r = 0;
         }
-        func_800C3E60();
+        frameEnd();
     } while (r);
     FRAME();
-    func_800C3E60();
+    frameEnd();
     if ((D_8006EB5D & 3) == 0) {
         for (i = 0; i < 3; i++) {
             func_8003D504(h[i]);
@@ -821,12 +821,12 @@ void func_801EC7E8(void) {
     }
     while (func_8002A040(0) != 0) {
         FRAME();
-        func_800C3E60();
+        frameEnd();
     }
     actorTaskEndAll();
     func_800308A4();
     FRAME();
-    func_800C3E60();
+    frameEnd();
     DrawSync(0);
     VSync(0);
     func_801EC0C4();

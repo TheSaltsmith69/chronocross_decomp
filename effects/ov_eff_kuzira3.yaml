@@ -33,6 +33,7 @@ options:
   # Main-EXE symbols, so calls into main get the same names.
   symbol_addrs_path:
     - symbol_addrs.txt
+    - symbol_addrs_effects.txt
 
   undefined_funcs_auto_path: linker_scripts/ov_eff_kuzira3_undefined_funcs_auto.txt
   undefined_syms_auto_path: linker_scripts/ov_eff_kuzira3_undefined_syms_auto.txt

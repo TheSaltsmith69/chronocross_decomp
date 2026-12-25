@@ -8,3 +8,7 @@ pipSetTechColors = 0x800CED10; // type:func
 archiveToPointers = 0x800BC744; // type:func
 cameraScriptStop = 0x800C85DC; // type:func
 turnBegin = 0x800C8800; // type:func
+battleCharsInit = 0x800BA2C8; // type:func
+fighterSetName = 0x800BC940; // type:func
+frameBegin = 0x800C3D98; // type:func
+frameEnd = 0x800C3E60; // type:func

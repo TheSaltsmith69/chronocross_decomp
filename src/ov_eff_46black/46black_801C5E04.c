@@ -151,7 +151,7 @@ void DpqColor(CVECTOR *, s32, CVECTOR *);
 void ReadRotMatrix(MATRIX *);
 void func_800225BC(MATRIX *, MATRIX *);
 void modelDrawFog(Md *, s32);
-s32 func_800B63B4(s32, s32);
+s32 fighterDrawParts(s32, s32);
 void func_801C6370(void);
 
 void func_801C5EF8(EffectMsg *a);
@@ -565,7 +565,7 @@ void func_801C6F74(Actor *arg0, u32 *arg1) {
         actorDrawMeshes(arg0, arg1);
         return;
     }
-    func_800B63B4((s32)arg0, (s32)arg1);
+    fighterDrawParts((s32)arg0, (s32)arg1);
 }
 
 void func_801C7024(Md *o, u32 *a) {

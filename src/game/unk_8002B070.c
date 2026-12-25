@@ -233,7 +233,7 @@ void func_8002B484(void) {
         func_8002C130();
     } else {
         func_800AA94C();
-        func_800B6188();
+        attackClear();
     }
 }
 
