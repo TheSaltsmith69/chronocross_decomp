@@ -11,7 +11,7 @@ typedef struct {
     s32 a[8];
 } M8;
 typedef struct {
-    s32 w0;
+    s32 count;
     s32 *meshes;
 } Oj;
 typedef struct {

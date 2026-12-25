@@ -12,12 +12,12 @@ typedef struct {
     u8 info[0x20];            /* 0x24, for the list of files: name of character 0, party, time,
                                * money, stars, place, New Game+ (bits, see saveWrite) */
     u8 info20[0xC];
-    u16 h50;                  /* 0x50 */
+    u16 npocketIcons;         /* 0x50, pictures for the PocketStation, see image */
     u8 id[4];                 /* "CRD0" */
     u8 pad56[0xA];
     u16 clut[16];             /* 0x60 */
     u8 icon[0x80];            /* 0x80 */
-    u8 image[0x80];           /* 0x100, from resource "bwNN" */
+    u8 image[0x80];           /* 0x100, black and white, for the PocketStation, from resource "bwNN" */
 } CardHeader;
 
 /* The game's own part: what does not fit in whole bytes is packed in bits (savePack). */
@@ -111,7 +111,7 @@ typedef struct {
     s32 item;                 /* 0x08 */
     s32 lastItem;     /* 0x0C */
     s32 page;                 /* 0x10 */
-    s32 member, mainLineKept, slide, listFrames, levelFrames, top, w2C; /* 0x14, member: the chosen one; slide, ...Frames: frames of moving parts; top: first line that is seen */
+    s32 member, mainLineKept, slide, listFrames, levelFrames, top, unused2C; /* 0x14, member: the chosen one; slide, ...Frames: frames of moving parts; top: first line that is seen */
     s32 line[4];      /* 0x30, cursor on each page */
     s32 last[2];              /* 0x40, lowest line of the cursor on each page */
     s32 count;                /* 0x48, lines in the list */

@@ -8,7 +8,7 @@ enum {
 
 typedef struct {
     u16 time, duration;
-    s32 w4, far, near;
+    s32 amp, far, near;
     Actor *actor;         /* 0x10 */
 } Tk;
 typedef struct {
@@ -16,7 +16,7 @@ typedef struct {
 } S3;
 typedef struct {
     s16 time, duration;
-    s32 w4, far, near;
+    s32 amp, far, near;
     Actor *actor;         /* 0x10 */
 } Tk2;
 
@@ -48,7 +48,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             t->time = 0;
             t->duration = e->u[2];
             t->actor = ac->actor;
-            t->w4 = e->h[4];
+            t->amp = e->h[4];
         }
         break;
     case 0:

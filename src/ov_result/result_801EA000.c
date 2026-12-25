@@ -18,7 +18,7 @@ typedef struct {
     u16 learned[8];   /* 0x38, new places in the grid, a row for each level */
 } Growth;
 
-typedef struct { u8 pad0[10]; u8 icon, bB; } ItemInfo;
+typedef struct { u8 pad0[10]; u8 icon, unusedB; } ItemInfo;
 
 /* the main EXE */
 extern u8 *programPlace;

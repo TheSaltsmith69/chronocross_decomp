@@ -9,7 +9,7 @@ typedef struct {
     u16 weapon;
     u8 pad22[0xB];
     u8 portrait;      /* 0x2D, which model */
-    u8 b2E;
+    u8 turnTime;
     u8 weaponFile;    /* 0x2F, file 0x31A + this, 0: none */
     u8 pad30[0x80];
 } MonsterData;
@@ -1488,12 +1488,12 @@ void enctLoadScripts(void) {
         gBattleScripts->scripts[i]->part[0] = 0;
         gBattleScripts->scripts[i]->fighter = 0xFF;
         gBattleScripts->scripts[i]->moves = 0;
-        gBattleScripts->scripts[i]->b1A0 = 8;
+        gBattleScripts->scripts[i]->unused1A0 = 8;
         e = gBattleScripts->scripts[i];
         e->hitStarted = 0;
         e->downStarted = 0;
         e->inTurn = 0;
-        e->b1A3 = 0;
+        e->unused1A3 = 0;
         gBattleScripts->scripts[i]->team = 0xFF;
         enctFrameEnd();
     }

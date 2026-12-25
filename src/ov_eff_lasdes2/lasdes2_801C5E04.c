@@ -51,7 +51,7 @@ typedef struct Sc {
     struct Sc *next;
     Cm *script;
     s32 eye, at, lens;     /* 0x08 */
-    s16 time, h16;        /* 0x14 */
+    s16 time, pad16;       /* 0x14 */
     s32 name;             /* 0x18 */
     MATRIX m;
 } Sc;

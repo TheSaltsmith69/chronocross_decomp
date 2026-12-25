@@ -2079,7 +2079,7 @@ typedef struct {
     s16 turnMore[3];
     PathData *path;               /* 0xD0, PTC_PPATHLINE */
     s16 motionSpeed;              /* 0xD4 */
-    s16 hD6;
+    s16 padD6;
     MATRIX pathMatrix;            /* 0xD8 */
     s16 pathCurve, pathLife;
 } ParticleEx;

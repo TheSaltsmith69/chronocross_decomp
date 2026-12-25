@@ -10,7 +10,7 @@ enum {
 };
 
 typedef struct {
-    s32 time, duration, radius2, x, y, z, w18;
+    s32 time, duration, radius2, x, y, z, unused18;
     s16 fromPoint, toPoint;   /* 0x1C */
 } S5F54;
 typedef struct {
@@ -97,7 +97,7 @@ typedef struct {
     s32 xy1;              /* 0x10 */
     u16 uv1, tpage;         /* 0x14 */
     s32 xy2;              /* 0x18 */
-    u16 uv2, h1E;         /* 0x1C */
+    u16 uv2, pad1E;        /* 0x1C */
     s32 xy3;              /* 0x20 */
     u16 uv3;              /* 0x24 */
 } Ar;

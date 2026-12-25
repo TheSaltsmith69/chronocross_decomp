@@ -13,10 +13,10 @@ typedef struct {
     s32 *prims;      /* a count, then that many PrimList */
     SVECTOR *verts;
     SVECTOR *normals;     /* of the corners; 0: not computed yet */
-    s32 wC;
+    void *faces;     /* 0x0C, the first primitive of all */
     SVECTOR *faceNormals; /* 0x10 */
     u16 nverts, nfaces;
-    s16 h18;
+    s16 unused18;
     u16 flags;       /* MODEL_... */
     CVECTOR color;   /* for the whole model, 0x80: as it is */
     s16 blend, h22;  /* blend: << 5 */
@@ -188,9 +188,9 @@ typedef struct Actor {
     ActorFile *model;
     s32 *motion, *lastMotion;
     void *motions;    /* 0x0C, more than those of its file */
-    s16 h10;
+    s16 unused10;
     s16 nbones;       /* 0x12 */
-    s16 h14;
+    s16 unused14;
     s16 number;       /* 0x16, of the motion */
     s16 time, length; /* 0x18, in the motion, 0x100 for a key frame */
     s16 lastTime, lastLength; /* 0x1C, the same of the last motion */
@@ -198,7 +198,7 @@ typedef struct Actor {
     s16 loop;         /* 0x22, the motion repeats */
     s16 blendTime;    /* 0x24, frames to get from the last motion to this one, 0: done */
     s16 blend;        /* 0x26, how much of this one is in it, 0x1000: all */
-    s16 h28, scriptSpeed;     /* 0x40 is normal */
+    s16 unused28, scriptSpeed;     /* 0x40 is normal */
     CVECTOR color;    /* 0x2C */
     CVECTOR waterColor; /* what is under water gets it */
     CVECTOR colors[16]; /* 0x34 */
@@ -231,7 +231,7 @@ typedef struct Actor {
     CVECTOR trailColorA, trailColorB; /* 0x1B0 */
     s32 trailFade;    /* 0x1B8, change of the color per frame, a byte each */
     u8 eyes;          /* 0x1BC, which are drawn: 0 open, 2 closed */
-    u8 b1BD, b1BE;
+    u8 unused1BD, unused1BE; /* 1 and 2 */
     u8 eyesDrawn;     /* how often they were changed in this frame */
     s16 blinkTime;    /* 0x1C0 */
     s16 top;          /* 0x1C2, height, below 0 */

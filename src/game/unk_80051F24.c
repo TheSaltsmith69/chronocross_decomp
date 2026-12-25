@@ -16,9 +16,9 @@ typedef struct {
 } Zone;
 /* A part of the stream has this at 0x80, the sound begins at 0xD0. */
 typedef struct {
-    s32 magic, frame, w8, wC, total, w14, flags;
-    u16 pitch, h1E;
-    s32 done, w24, fadeIn;
+    s32 magic, frame, pad8, padC, total, pad14, flags;
+    u16 pitch, pad1E;
+    s32 done, pad24, fadeIn;
 } StreamPart;
 
 extern s16 gPanTable[];

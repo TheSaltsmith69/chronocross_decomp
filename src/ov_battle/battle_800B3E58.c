@@ -8588,7 +8588,7 @@ u8 textCountGlyphs(u8 *s) {
 }
 /* FAKE: the same arrays as gMonsterForms, gFighters and gBattleChars, seen as other types; gcc orders the addresses by it. */
 typedef struct {
-    u8 b0;
+    u8 pad0;
 
     u8 low : 2, color : 6;
     u8 pad2[sizeof(Fighter) - 2];

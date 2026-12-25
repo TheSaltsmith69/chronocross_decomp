@@ -26,7 +26,7 @@ typedef struct {
     s16 colorR, colorG, colorB; /* 0x68 */
 } Ob;
 typedef struct {
-    s16 code, h2;
+    s16 code, pad2;
     u16 funcLow, funcHigh;
 } Op;
 typedef struct {

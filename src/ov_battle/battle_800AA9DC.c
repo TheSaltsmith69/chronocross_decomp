@@ -19,11 +19,11 @@ typedef struct { ACTOR_TASK; s16 time, bone; VECTOR speed, rot; } BoneRotTask;
 typedef struct { ACTOR_TASK; s16 time, unlock, to, speed; } PitchTask;
 typedef struct { ACTOR_TASK; BattleChar *target; s32 bone; } LookTask;
 typedef struct { ACTOR_TASK; s16 on, time, a, b, timeOff, timeOn; } BlinkTask;
-typedef struct { ACTOR_TASK; s16 time, n, r, g, b, h1A, dr, dg, db, h22; CVECTOR to; } ColorTask; /* << 4 */
+typedef struct { ACTOR_TASK; s16 time, n, r, g, b, pad1A, dr, dg, db, pad22; CVECTOR to; } ColorTask; /* << 4 */
 typedef struct { ACTOR_TASK; s16 light, time; s32 speed; } LightTask;
 typedef struct { ACTOR_TASK; s32 time; s16 speed[3], bone; SVECTOR to; } ScaleTask;
 typedef struct { ACTOR_TASK; s16 pad, force, time, speed; } RumbleTask;
-typedef struct { ACTOR_TASK; Actor *other; s16 bone, otherBone, time, h1A, h1C, h1E, dx, dy, dz; } LinkTask;
+typedef struct { ACTOR_TASK; Actor *other; s16 bone, otherBone, time, unused1A, unused1C, unused1E, dx, dy, dz; } LinkTask;
 
 typedef struct { u32 dead : 1; } Dead; /* of BattleChar.flags */
 typedef struct { POLY_G3 g; DR_TPAGE mode; } ShadowG3;
@@ -3330,9 +3330,9 @@ s32 kz_LinkEid(Actor *a) {
     t->other = other;
     t->bone = arg[3];
     t->otherBone = arg[4];
-    t->h1A = arg[5];
-    t->h1C = arg[6];
-    t->h1E = arg[7];
+    t->unused1A = arg[5];
+    t->unused1C = arg[6];
+    t->unused1E = arg[7];
     t->dx = v.vx - (other->pos.vx >> 12);
     t->dy = v.vy - (other->pos.vy >> 12);
     t->dz = v.vz - (other->pos.vz >> 12);

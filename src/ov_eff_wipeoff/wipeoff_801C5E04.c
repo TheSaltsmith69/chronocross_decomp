@@ -59,15 +59,15 @@ typedef struct {
     Model *model;         /* 0x38 */
     s32 number;           /* 0x3C */
     s16 colorR, colorG, colorB, pad46; /* 0x40 */
-    s32 w48;
+    s32 dustMade;         /* 0x48 */
 } Tk;
 typedef struct {
     s32 next;
     u32 name, flags;
     s32 data;             /* 0x0C */
-    s16 h10, h12;
-    s32 w14, w18;
-    s16 h1C;
+    s16 unused10, unused12;
+    s32 unused14, unused18;
+    s16 unused1C;
 } Nd;
 
 extern MATRIX gIdentity;
@@ -572,7 +572,7 @@ void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 
         t->colorG = 0x800;
         t->colorB = 0x800;
         t->number = g;
-        t->w48 = 0;
+        t->dustMade = 0;
     }
 }
 

@@ -62,12 +62,12 @@ typedef struct PadPort {
     u8 info[0x80];          /* 0x63, modes, acts and combs */
     u8 nmodes;              /* 0xE3 */
     u8 mode;                /* 0xE4 */
-    u8 bE5;
+    u8 pE5;
     u16 modeId;             /* 0xE6 */
     u8 type;                /* 0xE8, 3: gun, 4: digital, 5: two sticks, 7: analog, 8: multitap */
     u8 nacts;               /* 0xE9 */
     u8 ncombs;              /* 0xEA */
-    u8 bEB;
+    u8 unusedEB;
     u16 combsSize;          /* 0xEC */
     u16 check;              /* 0xEE, last answer: all is read until it comes twice */
 } PadPort;
@@ -86,12 +86,12 @@ enum {   /* commands */
 
 /* The serial port of the controllers, 0x1F801040. */
 typedef struct {
-    volatile u8 data, b1, b2, b3;
+    volatile u8 data, data1, data2, data3; /* the next bytes that have come */
     volatile u16 status;        /* 1: can send, 2: a byte has come, 0x80: acknowledged, 0x200: interrupt */
-    volatile u16 h6;
+    volatile u16 statusHigh;    /* counts down for the baud rate */
     volatile u16 mode;
     volatile u16 control;       /* 0x10: clear the interrupt, 0x2000: port 2 */
-    volatile u16 hC;
+    volatile u16 pC;
     volatile u16 baud;          /* 0x88: 250 kHz, 0x22: 1 MHz */
 } SioRegs;
 
@@ -105,7 +105,7 @@ typedef struct {
     s32 pad;
 } IntrHandler;
 
-extern SioRegs *padSioRegs, *gPadSioRegs, *gPadTimer;   /* the same three times */
+extern SioRegs *padSioRegs, *gPadSioRegs, *gPadSioRegs2;   /* the same three times */
 extern IrqRegs *gPadIrqRegs;
 extern IntrHandler gPadIntrHandler;
 extern PadPort gPadPorts[], *_padInfoDir;

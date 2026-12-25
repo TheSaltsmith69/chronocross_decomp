@@ -116,7 +116,7 @@ s32 _padStepData(PadPort *p) {
         if (r < 0) {
             return r;
         }
-        if (gPadTimer->baud != 0x22) {
+        if (gPadSioRegs2->baud != 0x22) {
             setRC2wait(0x3C);
             if (_padWaitAck() == 0) {
                 return -3;
@@ -124,7 +124,7 @@ s32 _padStepData(PadPort *p) {
         }
     }
     _padWaitRXready();
-    p->received[(*(volatile u8 *)&p->nreceived)++] = gPadTimer->data;
+    p->received[(*(volatile u8 *)&p->nreceived)++] = gPadSioRegs2->data;
     gPadStepFail(0);
     return 0;
 }

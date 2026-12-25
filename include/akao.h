@@ -68,13 +68,15 @@ typedef struct {
 /* A file with a song; then the commands. */
 typedef struct {
     s32 magic;                   /* "AKAO" */
-    u16 number, h6;
-    u16 reverb, hA;              /* 8, mode as for SpuSetReverbModeType */
-    s32 wC, w10, w14, w18, w1C;
+    u16 number, size;
+    u16 reverb, padA;            /* 8, mode as for SpuSetReverbModeType */
+    s32 padC, w10;
+    s32 instruments;             /* 0x14, number of the InstrumentFile that goes with it */
+    s32 pad18, pad1C;
     u32 tracks;                  /* 0x20, as in Song */
-    u32 important, fixed, w2C;
+    u32 important, fixed, pad2C;
     s32 zones, drums;            /* 0x30, offsets from these fields, 0: none */
-    s32 w38, w3C;
+    s32 pad38, pad3C;
     u16 starts[32];              /* 0x40, offsets from each of these (only for the tracks it has) */
 } SongFile;
 
@@ -86,7 +88,7 @@ typedef struct {
 } Instrument;
 typedef struct {
     s32 magic;                   /* "AKAO" */
-    s32 w4, w8, wC;
+    s32 number, pad8, padC;
     s32 spuAddr, size;           /* of the sounds */
     s32 first, count;            /* the instruments get these numbers */
     s32 pad20[8];

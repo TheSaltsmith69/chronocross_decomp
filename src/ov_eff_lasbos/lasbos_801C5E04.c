@@ -15,9 +15,9 @@ enum {
 };
 
 typedef struct {
-    s16 t, dur, h4, h6, ang, vel, acc, hE;
+    s16 t, dur, scaleFrom, scaleTo, ang, vel, acc, padE;
     s32 riseAccel, riseSpeed, radius; /* 0x10 */
-    s16 cx, cy, cz, h22;
+    s16 cx, cy, cz, pad22;
     SVECTOR rot;
     BattleChar *o;
 } Wk;
@@ -122,8 +122,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
             w->t = 0;
             w->dur = q->h[2];
             w->o = o;
-            w->h4 = 0x1000;
-            w->h6 = 0x200;
+            w->scaleFrom = 0x1000;
+            w->scaleTo = 0x200;
             m = o->actor;
             w->cx = pos.vx;
             w->cy = pos.vy;
@@ -154,8 +154,8 @@ s32 programMain(s32 mode, EffectMsg *a) {
             w->t = 0;
             w->dur = q->h[2];
             w->o = o;
-            w->h4 = 0x200;
-            w->h6 = 0x1000;
+            w->scaleFrom = 0x200;
+            w->scaleTo = 0x1000;
             m = o->actor;
             w->cx = m->pos.vx >> 12;
             w->cy = m->pos.vy >> 12;

@@ -8,7 +8,7 @@ typedef struct {
     s32 count;                          /* below 0: the pointers are still offsets from here */
     u16 nverts, nfaces;
     SVECTOR *verts;
-    s32 wC;
+    void *faces;                        /* the first primitive of all */
     s32 *prims[1];                      /* of each model */
 } ModelFile;
 /* A model as modelCreate makes it. */
@@ -99,11 +99,11 @@ void modelFileToOffsets(void *file) {
 #define INIT_MODEL(o, file, i)                                  \
     o->m.prims = ((s32 **)file)[i + 4];     /* file->prims[i] */ \
     o->m.verts = file->verts;                                   \
-    o->m.wC = file->wC;                                         \
+    o->m.faces = file->faces;                                      \
     *(s32 *)&o->m.nverts = *(s32 *)&file->nverts;               \
     o->m.normals = 0;                                           \
     o->m.faceNormals = 0;                                       \
-    o->m.h18 = o->m.flags = 0;                                  \
+    o->m.unused18 = o->m.flags = 0;                             \
     o->m.uvAdd = o->m.depth = 0;                                  \
     o->m.blend = 0;                                             \
     *(s32 *)&o->m.color = 0x808080;                             \
@@ -905,11 +905,11 @@ typedef struct { KeyVec rot, pos; } KeyBone;
 
 typedef struct {
     s32 uv01, uv2;                      /* the places in the texture, two bytes each */
-    s32 w8;                             /* 1: with the second line of the colors */
+    s32 secondColors;                   /* 1: with the second line of the colors */
 } ActorFT3;
 typedef struct {
     s32 uv01, uv23;
-    s32 w8, wC;
+    s32 secondColors, padC;
 } ActorFT4;
 /* The task of actorMakeWhiteClut. */
 typedef struct {
@@ -1390,13 +1390,13 @@ void actorSetup(ActorFile *file, Actor *a) {
     a->model = file;
     a->motion = a->lastMotion = 0;
     a->motions = 0;
-    a->h10 = 0;
+    a->unused10 = 0;
     a->nbones = actorFileCountBones(file);
     bones = (Bone *)(a + 1);
     a->motionSpeed = 0x100;
     a->loop = 1;
-    a->h14 = a->number = a->time = a->length = a->lastTime = a->lastLength = a->blendTime = a->blend = 0;
-    a->h28 = 0;
+    a->unused14 = a->number = a->time = a->length = a->lastTime = a->lastLength = a->blendTime = a->blend = 0;
+    a->unused28 = 0;
     a->scriptSpeed = 0x40;
     *(s32 *)&a->color = *(s32 *)&a->waterColor = 0x808080;
     a->tpage = a->clut = a->whiteClut = 0;
@@ -1459,8 +1459,8 @@ void actorSetup(ActorFile *file, Actor *a) {
         a->trails[i].draw = NULL;
     }
     a->eyes = 0;
-    a->b1BD = 1;
-    a->b1BE = 2;
+    a->unused1BD = 1;
+    a->unused1BE = 2;
     a->eyesDrawn = 0;
     for (i = 0; i < 2; i++) {
         a->held[i].file = NULL;
@@ -1680,13 +1680,13 @@ void actorCountCluts(Actor *a, s32 *n) {
             switch (id & 0xFFFF) {
             case 0x24:
                 for (; m != 0; m--) {
-                    all |= ((ActorFT3 *)prim)->w8;
+                    all |= ((ActorFT3 *)prim)->secondColors;
                     prim += sizeof(ActorFT3) / 4;
                 }
                 break;
             case 0x2C:
                 for (; m != 0; m--) {
-                    all |= ((ActorFT4 *)prim)->w8;
+                    all |= ((ActorFT4 *)prim)->secondColors;
                     prim += sizeof(ActorFT4) / 4;
                 }
                 break;
@@ -1999,7 +1999,7 @@ void actorStartMotion(Actor *a, s32 number, s32 how) {
     t = (u32 *)(how & 0x1FFF); /* FAKE: in t, only decides the registers */
     a->blendTime = (s32)t;
     a->blend = 0;
-    a->h28 = 0;
+    a->unused28 = 0;
     a->number = number;
     a->time = 0;
     a->motionSpeed = 0;
@@ -2655,7 +2655,7 @@ typedef struct {
     s16 late, depth;
     s16 *calls[4];
     u8 pad24[0x98];
-    u8 eyes, b1BD, b1BE, drawn;
+    u8 eyes, unused1BD, unused1BE, drawn;
 } ActorState;
 #define stateOf(a) ((ActorState *)&(a)->scripts)
 extern Eyes gPartyEyes[];               /* pictures of the eyes of each party member, not of the model */
@@ -3535,7 +3535,7 @@ typedef struct {
 /* The arguments of SET EFFECT. */
 typedef struct {
     s16 code;
-    u8 how, b3;
+    u8 how, pad3;
     union {
         s16 h;
         u8 b;
@@ -4300,7 +4300,7 @@ typedef struct {
 typedef struct {
     ActorTask *next, *prev;             /* the list itself when it is empty */
     void *func;                         /* 0 */
-    s32 wC;
+    s32 unusedC;
 } TaskList;
 
 extern TaskPlace gActorTaskPlaces[128];

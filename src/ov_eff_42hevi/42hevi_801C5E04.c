@@ -49,7 +49,7 @@ typedef struct {
     u16 idx[4];
 } Quad;
 typedef struct {
-    u8 code, b1, who, part;
+    u8 code, pad1, who, part;
 } Op;
 typedef struct {
     u8 r0, g0, b0, c0, r1, g1, b1, c1, r2, g2, b2, c2;
@@ -65,7 +65,7 @@ typedef struct {
     u16 nverts, nfaces;      /* 0x14 */
 } Ms;
 typedef struct {
-    s16 code, h2;
+    s16 code, pad2;
     u16 funcLow, funcHigh;
 } Op2;
 typedef struct {

@@ -24,8 +24,8 @@ typedef struct {
     s16 camera[9], cameraX, cameraY, cameraZ;
     u16 distance;
     s16 maxX, minX, maxY, minY, nobjects, nlayers;
-    s16 h26;
-    struct { u16 h0, h2; } layers[1];
+    s16 pad26;
+    struct { u16 scroll, unused2; } layers[1]; /* 0x28, for layerScroll */
 } AreaHeader;
 
 void flashTask(void *task);
@@ -3973,8 +3973,8 @@ void objectReset(s32 i, s32 keep) {
     gFieldMap.objects[i].climbMotionB = 3;
     gFieldMap.objects[i].pausedMotion = -1;
     gFieldMap.objects[i].state.bit.leanNow = gFieldMap.objects[i].state.bit.noDust = 1;
-    gFieldMap.objects[i].state2.bit.blendHow = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].h248 = gFieldMap.objects[i].h24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
-    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.b20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].b26D = 0;
+    gFieldMap.objects[i].state2.bit.blendHow = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].unused248 = gFieldMap.objects[i].unused24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
+    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.b20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].unused26D = 0;
     gFieldMap.objects[i].model = 0;
     gFieldMap.objects[i].state.bit.strollSide = rand();
     gFieldMap.objects[i].state.bit.steers = gFieldMap.objects[i].state.bit.toTrail = gFieldMap.objects[i].state.bit.onTrail = 0;
@@ -5589,7 +5589,7 @@ void trailAdd(s32 object, s32 n) {
     gTrails[n][gField.trailEnd[n]].triangle = *(u16 *)&gFieldMap.objects[object].triangle;
     gTrails[n][gField.trailEnd[n]].angle = gFieldMap.objects[object].angle;
     gTrails[n][gField.trailEnd[n]].motion = gFieldMap.objects[object].motion;
-    gTrails[n][gField.trailEnd[n]].h12 = 0;
+    gTrails[n][gField.trailEnd[n]].unused12 = 0;
     gField.trailEnd[n] = (gField.trailEnd[n] + 1) & 0x7F;
 }
 
@@ -9320,7 +9320,7 @@ void objectSetPartyModel(FieldObject *object, s32 slot) {
     actorWorldMatrices(object->actor);
     objectSizeFromModel(object->actor, object);
     object->lastMotion = -1;
-    object->b26D = 0;
+    object->unused26D = 0;
     object->state2.w |= 0x100;
     object->flags &= ~0x4000;
     object->character = gParty[slot];
@@ -10657,7 +10657,7 @@ void evModel(void) {
     actorWorldMatrices(gScriptObject->actor);
     objectSizeFromModel(gScriptObject->actor, gScriptObject);
     objectToFloor(gScriptObjectIndex, 0);
-    gScriptObject->b26D = 0;
+    gScriptObject->unused26D = 0;
     gScriptObject->model = n;
     gScriptObject->flags = (gScriptObject->flags & ~0x4000) | 0x200100;
     gScriptObject->pc += 3;
@@ -10699,7 +10699,7 @@ void evMonster(void) {
     gScriptObject->beaten = gMonsterCount;
     gScriptObject->state2.w |= 0x800;
     gScriptObject->state.w |= 0x100000;
-    gScriptObject->b26D = 0;
+    gScriptObject->unused26D = 0;
     gMonsterCount++;
     gScriptObject->pc += 3;
 }
@@ -10710,7 +10710,7 @@ void evIsCharacter(void) {
     s32 i;
 
     if (place != -1) {
-        gScriptObject->b26D = 0;
+        gScriptObject->unused26D = 0;
         if (place == 0) {
             gField.leader = gScriptObjectIndex;
             gScriptObject->flags |= 1;
@@ -17346,9 +17346,9 @@ void filmMemMake(void) {
         p += 0x4000;
         gFilmBuffers[i].sector = 0;
         gFilmBuffers[i].last = 0xFF;
-        gFilmBuffers[i].h2 = 0;
+        gFilmBuffers[i].unused2 = 0;
         gFilmBuffers[i].state = 0;
-        gFilmBuffers[i].h6 = 0;
+        gFilmBuffers[i].unused6 = 0;
     }
 }
 
@@ -17412,7 +17412,7 @@ void filmSetPlaces(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1) {
 void filmPictureUsed(void) {
     gFilmBuffers[gFilmDecodeNext].sector = 0;
     gFilmBuffers[gFilmDecodeNext].last = 0xFF;
-    gFilmBuffers[gFilmDecodeNext].h2 = 0;
+    gFilmBuffers[gFilmDecodeNext].unused2 = 0;
     gFilmBuffers[gFilmDecodeNext].state = 0;
     gFilmDecodeNext ++;
     if ((u32)gFilmDecodeNext >= 8U) {

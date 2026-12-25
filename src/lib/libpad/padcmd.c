@@ -48,7 +48,7 @@ s32 _padRecvAtLoadInfo(PadPort *p) {
         if (p->check != 0) {
             return 0;
         }
-        p->bEB = 0;
+        p->unusedEB = 0;
         break;
     case 3:
         if (p->received[2] != 0) {
@@ -64,7 +64,7 @@ s32 _padRecvAtLoadInfo(PadPort *p) {
             return 0;
         }
         p->check = 0xFFFF;
-        p->bEB = 0;
+        p->unusedEB = 0;
         p->number = 0;
         break;
     case 4:
@@ -94,7 +94,7 @@ s32 _padRecvAtLoadInfo(PadPort *p) {
             return 0;
         }
         p->check = 0;
-        p->bEB = 0;
+        p->unusedEB = 0;
         p->step = 0xFF;
         _padLoadActInfo(p, (s32)p->info);
         p->step = 2;
@@ -163,7 +163,7 @@ s32 _padRecvActInfo(PadPort *p) {
             return 0;
         }
         p->check = 0;
-        p->bEB = 0;
+        p->unusedEB = 0;
         p->number++;
         if (p->number < p->nmodes) {
             return 0;
@@ -188,7 +188,7 @@ s32 _padRecvActInfo(PadPort *p) {
         if (p->check != 0) {
             return 0;
         }
-        p->bEB = 0;
+        p->unusedEB = 0;
         p->number++;
         if (p->number < p->nacts) {
             return 0;
@@ -242,11 +242,11 @@ s32 _padRecvActInfo(PadPort *p) {
         if (p->number >= p->ncombs) {
             p->state = 6;
             p->step = 0xFE;
-            p->bEB = 0;
+            p->unusedEB = 0;
             return 0;
         }
         p->nleft = 0;
-        p->bEB = 0;
+        p->unusedEB = 0;
         return 0;
     }
     return 1;

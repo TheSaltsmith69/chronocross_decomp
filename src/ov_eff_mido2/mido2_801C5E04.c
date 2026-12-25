@@ -8,7 +8,7 @@ enum {
 };
 
 typedef struct {
-    s16 time, duration, h4, h6, angle, angleSpeed, angleAccel, padE;
+    s16 time, duration, scaleFrom, scaleTo, angle, angleSpeed, angleAccel, padE;
     s32 riseAccel, riseSpeed, radius; /* 0x10 */
     s16 x, y, z, pad22; /* 0x1C */
     SVECTOR rot;
@@ -46,9 +46,9 @@ s32 programMain(s32 msg, EffectMsg *a) {
             t = taskAllocMust(0x30, whirlTask);
             t->time = 0;
             t->duration = m->u[2];
-            t->h4 = 0x1000;
+            t->scaleFrom = 0x1000;
             t->target = o;
-            t->h6 = 0x200;
+            t->scaleTo = 0x200;
             q = o->actor;
             t->x = p.vx;
             t->y = p.vy;
@@ -72,9 +72,9 @@ s32 programMain(s32 msg, EffectMsg *a) {
             t2 = taskAllocMust(0x30, returnTask);
             t2->time = 0;
             t2->duration = m->u[2];
-            t2->h4 = 0x200;
+            t2->scaleFrom = 0x200;
             t2->target = o2;
-            t2->h6 = 0x1000;
+            t2->scaleTo = 0x1000;
             q2 = o2->actor;
             t2->x = q2->pos.vx >> 12;
             t2->y = q2->pos.vy >> 12;

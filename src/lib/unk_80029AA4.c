@@ -24,8 +24,8 @@ typedef struct {
 /* RES_SCRIPT */
 typedef struct {
     s32 flags;                          /* 1: once more for each target */
-    u16 h4, h6;
-    s32 w8, wC;
+    u16 unused4, unused6;
+    s32 unused8, unusedC;
     ScriptHead *commands;               /* 0 in a file: they are here: */
     ScriptHead list[1];
 } Script;
@@ -723,10 +723,10 @@ Resource *timelineCopy(Resource *from, s32 arg1) {
     r->flags.ready = 0;
     resourceAdd((Resource *)r, NULL);
     r->script.flags = old->flags;
-    new->h4 = old->h4;
-    new->h6 = old->h6;
-    new->w8 = old->w8;
-    new->wC = old->wC;
+    new->unused4 = old->unused4;
+    new->unused6 = old->unused6;
+    new->unused8 = old->unused8;
+    new->unusedC = old->unusedC;
     new->commands = new->list;
     d = new->list;
     c = old->commands;

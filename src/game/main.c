@@ -15,10 +15,10 @@
 /* Vertices of a model that move with the same bones. */
 typedef struct { s8 vx, vy, vz, pad; } ByteVector;
 typedef struct {
-    s32 prims, w4;
+    s32 prims, verts;
     ByteVector *normals;
     s32 nruns;
-    SVECTOR *verts;
+    SVECTOR *corners;
     s32 runs[1];      /* bone << 16 | how many; then the vertices between two bones */
 } SkinPart;
 
@@ -2248,7 +2248,7 @@ void actorSkin(void) {
         part = (SkinPart *)*p++; \
         normal = part->normals; \
         cnt = part->nruns; \
-        vert = part->verts; \
+        vert = part->corners; \
         q = part->runs; \
         for (cnt--; cnt != -1; cnt--) { \
             k = *q++; \

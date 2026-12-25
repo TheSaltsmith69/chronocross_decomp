@@ -12,7 +12,7 @@ typedef struct {
 } H6000;
 typedef struct {
     u8 pad0[0x8];
-    s32 w8;
+    s32 pad8;
     u8 who;               /* 0x0C */
 } Oi;
 

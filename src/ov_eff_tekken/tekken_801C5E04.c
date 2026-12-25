@@ -38,7 +38,7 @@ typedef struct {
     u16 count;
 } Mesh_cent;
 typedef struct {
-    u16 time, wait, duration, h6;
+    u16 time, wait, duration, slideEnd;
     u8 center[0x10];
     s32 x, y, z;      /* 0x18 */
     u8 pad24[0x14];
@@ -47,7 +47,7 @@ typedef struct {
     s32 dustMade;         /* 0x48 */
 } Ob;
 typedef struct {
-    s16 time, wait, duration, h6;
+    s16 time, wait, duration, slideEnd;
     u8 center[0x10];
     VECTOR pos;           /* 0x18 */
     s16 rotX, rotY, rotZ, pad2E; /* 0x28 */
@@ -499,7 +499,7 @@ void groundPieceStart(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, 
         t->time = 0;
         t->wait = d;
         t->duration = e;
-        t->h6 = f;
+        t->slideEnd = f;
         t->model = a;
         meshCenter((Mesh_cent *)a, (s32 *)t->center);
         t->speed = *r;

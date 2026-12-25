@@ -545,7 +545,7 @@ void saveWrite(s32 a, s32 b) {
         gCardHeader.title[31] = 0;
         memset(gCardHeader.info20, 0, 0xC);
         memset(gCardHeader.pad56, 0, 0xA);
-        gCardHeader.h50 = 1;
+        gCardHeader.npocketIcons = 1;
         gCardHeader.id[0] = 'C';
         gCardHeader.id[1] = 'R';
         gCardHeader.id[2] = 'D';

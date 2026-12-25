@@ -115,7 +115,7 @@ typedef struct {
     s16 climbY;       /* 0x242, height in the last frame, on a ladder */
     s16 surface;      /* 0x244, x, y or z where the second actor begins */
     s16 wait;         /* 0x246 */
-    s16 h248, h24A;
+    s16 unused248, unused24A;
     s16 lastTime;     /* 0x24C */
     s16 turnSpeed;    /* 0x24E */
     s16 beaten;       /* 0x250, switch that is turned on when a battle against it is won */
@@ -130,7 +130,7 @@ typedef struct {
     s16 holder, bone; /* 0x266, the object that holds this one, and where */
     s16 h26A;
     u8 answer;        /* 0x26C, line that the player has chosen */
-    u8 b26D;
+    u8 unused26D;
     u8 model;         /* 0x26E, which of gAreaModels */
     u8 ncalls;        /* 0x26F */
     union {
@@ -222,7 +222,7 @@ typedef struct {
     s16 triangle;
     u16 angle;
     u16 motion;
-    s16 h12;
+    s16 unused12;
 } TrailPoint;
 
 /* 32 switches of an area; those of the last three are remembered. */
@@ -431,9 +431,9 @@ typedef struct {
 /* Place for one picture as it is on the disc. */
 typedef struct {
     volatile u8 sector, last;    /* the sector that has been read, the number of the last one */
-    volatile s16 h2;
+    volatile s16 unused2;
     volatile u16 state; /* 2: complete */
-    volatile s16 h6;
+    volatile s16 unused6;
     MovieHeader *data;
 } MovieBuffer;
 

@@ -22,7 +22,7 @@ extern u8 gElemRemoveTexts[][0x14], gElemFillTexts[][0x14];
 #define SLOT(x) __asm__("" : "=m"(x))   /* FAKE: x gets a place in the stack */
 
 typedef struct { s32 w[8]; } Table8;
-typedef struct { s32 prims, w4, normals, count, corners; s32 data[1]; } VertGroup;
+typedef struct { s32 prims, verts, normals, count, corners; s32 data[1]; } VertGroup;
 extern const Table8 gSettingBits, gButtonTextIds;
 
 /* Set the menu up: screen, fonts, window parts, then the page that was asked for. */
@@ -4026,7 +4026,7 @@ void itemPageInit(void) {
     gMenu.last[1] = gPartyCount - 1;
     gMenu.item = 0;
     gMenu.top = 0;
-    gMenu.w2C = 0;
+    gMenu.unused2C = 0;
     gMenu.listFrames = 0;
     gMenu.page = 0;
     gMenu.line[1] = 0;
@@ -4562,7 +4562,7 @@ void elemPageInit(void) {
     gMenuBrightness = 0x80;
     gMenu.item = 0;
     gMenu.top = 0;
-    gMenu.w2C = 0;
+    gMenu.unused2C = 0;
     gMenu.listFrames = 0;
     gMenu.levelFrames = 0;
     gMenu.line[1] = 0;

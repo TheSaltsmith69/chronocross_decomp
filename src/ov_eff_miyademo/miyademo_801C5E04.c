@@ -24,7 +24,7 @@ typedef struct {
     u8 letter;
 } Ob;
 typedef struct {
-    s32 w0, w4;
+    s32 next, name;
     union { struct { u32 k : 6; u32 n : 8; u32 sz : 17; u32 f31 : 1; } a; struct { u32 k : 6; u32 b : 2; u32 pk : 6; u32 r : 18; } b; } u;
     s32 o[1];
 } Nh;

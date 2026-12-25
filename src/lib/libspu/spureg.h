@@ -34,7 +34,7 @@ typedef struct {
     u16 noise0, noise1;         /* 0x194 */
     u16 reverb0, reverb1;       /* 0x198 */
     u16 ended0, ended1;         /* 0x19C */
-    u16 h1A0;
+    u16 unknown1A0;
     u16 reverbAddr;             /* 0x1A2 */
     u16 irqAddr;                /* 0x1A4 */
     u16 transferAddr;           /* 0x1A6 */
@@ -45,7 +45,7 @@ typedef struct {
     u16 cdVolL, cdVolR;         /* 0x1B0 */
     u16 extVolL, extVolR;       /* 0x1B4 */
     u16 mainVolNowL, mainVolNowR; /* 0x1B8 */
-    u16 h1BC, h1BE;
+    u16 unknown1BC, unknown1BE;
     SpuReverbRegs reverb;       /* 0x1C0 */
 } SpuRegs;
 

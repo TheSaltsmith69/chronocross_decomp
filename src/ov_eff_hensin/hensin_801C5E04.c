@@ -87,7 +87,7 @@ typedef struct {
     s32 timer, delay;
 } Spark2;
 typedef struct {
-    s32 w0, second;
+    s32 count, first;     /* parts; where the first begins */
 } Bf;
 typedef struct {
     Actor *q;
@@ -1389,7 +1389,7 @@ void newFormLoad(s32 n)
   }
   else
   {
-    imagesLoad((Bf *) (b->second + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    imagesLoad((Bf *) (b->first + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
   }
   memFree(b);
   k = n << 1;
@@ -1463,7 +1463,7 @@ void newFormLoadTask(Hn *p) {
             if (p->number >= 0x40) {
                 imagesLoad(p->data, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             } else {
-                imagesLoad((Bf *)(p->data->second + (s32)p->data), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+                imagesLoad((Bf *)(p->data->first + (s32)p->data), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             }
             DrawSync(0);
             memFree(p->data);

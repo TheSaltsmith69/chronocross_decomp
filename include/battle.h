@@ -124,8 +124,8 @@ typedef struct {
     u8 downStarted, hitStarted;    /* 0x189, the parts for being down and for being hit have been started */
     u8 moves;         /* 0x18B, up or down: 0: no, 1: does, 2: done */
     u8 pad18C[0x14];
-    u8 b1A0, b1A1;
-    u8 moved, b1A3, moveHow, stepsLeft, moveDown, team; /* 0x1A2 */
+    u8 unused1A0, b1A1;
+    u8 moved, unused1A3, moveHow, stepsLeft, moveDown, team; /* 0x1A2 */
     s32 moveStep;     /* 0x1A8 */
 } BattleScript;
 /* The file: the parts of a script are 0: start, 1: usual, 2: its turn, 3: it is down, 4: it was hit. */
