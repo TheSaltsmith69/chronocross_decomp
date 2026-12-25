@@ -154,7 +154,7 @@ void *memTake(s32 size, s32 top) {
                         func_8033C9A8(b);
                         func_8033CAA0();
                     }
-                    goto done;
+                    return b + 1;
                 }
             }
             b = b->next;
@@ -201,7 +201,7 @@ void *memTake(s32 size, s32 top) {
                     func_8033C9A8(b);
                     func_8033CAA0();
                 }
-                goto done;
+                return b + 1;
             }
         }
         goto previous;
@@ -210,7 +210,6 @@ void *memTake(s32 size, s32 top) {
         func_8033C9A8(b);
         func_8033CAA0();
     }
-done:
     return b + 1;
 }
 
@@ -339,6 +338,7 @@ void memShrink(void *p, s32 size) {
     memFree(rest + 1);
 }
 
+/* Is this a block of our memory? */
 static inline u8 isBlock(void *p) {
     MemBlock *b;
     u8 found = 0;
@@ -479,6 +479,7 @@ void memInit(void *start, s32 size) {
     }
 }
 
+/* Add up the free memory and find the largest free block. */
 static inline void measure(void) {
     MemBlock *b = gMemFirst;
 

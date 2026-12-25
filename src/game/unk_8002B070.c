@@ -825,14 +825,17 @@ void bgNearOff(void) {
     genOffByName(NAME_NEAR);
 }
 
+/* The far part off. */
 void bgFarOff(void) {
     genOffByName(NAME_FAR);
 }
 
+/* The ring off. */
 void bgRingOff(void) {
     genOffByName(NAME_RING);
 }
 
+/* The roof off. */
 void bgRoofOff(void) {
     genOffByName(NAME_ROOF);
 }
@@ -842,14 +845,17 @@ void bgRingOn(void) {
     genOnByName(NAME_RING);
 }
 
+/* The near part on ... */
 void bgNearOn(void) {
     genOnByName(NAME_NEAR);
 }
 
+/* The far part on. */
 void bgFarOn(void) {
     genOnByName(NAME_FAR);
 }
 
+/* The roof on. */
 void bgRoofOn(void) {
     genOnByName(NAME_ROOF);
 }
@@ -1702,6 +1708,8 @@ void effectScriptStart(void) {
 
 /* Load the files of effect n, three each; an effect that has no program gets those of effect 0. */
 static const char prog[8] = "prog";
+
+/* Begin to load effect n: end the one before, get the memory for its program and load its pictures, if it has any. */
 void effectLoad(s32 n) {
     s32 k, file, first;
     SectorBuffer *p;
@@ -1758,9 +1766,7 @@ void pathMeasure(Path *l) {
     }
     if (m > 0) {
         do { /* FAKE: only steers register allocation */
-            do {
-                sum = 0;
-            } while (0);
+            sum = 0;
         } while (0);
         p = &l->points[0];
         q = &l->points[1];
@@ -1876,6 +1882,7 @@ s32 pathRemoveDoubles(Path *l) {
     return 0;
 }
 
+/* How many points a path has. */
 static inline s32 countNodes(PathData *o) {
     PathNode *p = o->u.nodes;
     s32 n = 0;
@@ -1995,6 +2002,9 @@ void pathFromFile(PathData *p) {
 /* A smooth curve (a B-spline) near some points, eight lines for each; needs room for five points. */
 #define LINE(part, step, from, to) { splinePoint(part, step, &p[k], &to); line(&from, &to, path); }
 #define SEVEN_LINES(part) for (i = 1; i != 8; i++) { if (i & 1) LINE(part, i, a, b) else LINE(part, i, b, a) }
+
+/* Draw a smooth curve through n points as short lines, eight for each piece; line is called for each. With 3 or 4
+ * points the last one is repeated, 2 give one line. */
 void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *path) {
     VECTOR a;
     VECTOR b;

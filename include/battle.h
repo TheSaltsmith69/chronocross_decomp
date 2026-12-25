@@ -376,7 +376,7 @@ void flashMask0(s32, s32, s32, s32, s32);
 u8 cameraScriptRunning(s32);
 void cameraSetLens(s32);
 void shapeDrawResource(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color); /* draw a sprite of a font */
-void soundPlay(u16 sound, s32 volume, s32, s32);
+void soundPlay(u16 sound, s32 voices, s32 pan, s32 volume);
 extern Actor *gPartyActor0;
 extern Actor *gPartyActor1;
 extern Actor *gPartyActor2;

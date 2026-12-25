@@ -291,16 +291,19 @@ s32 scriptTrailOn0(Actor *a) {
     return 3;
 }
 
+/* Script command: trail 1 on. */
 s32 scriptTrailOn1(Actor *a) {
     trailOn(a, 1);
     return 3;
 }
 
+/* Script command: trail 0 off. */
 s32 scriptTrailOff0(Actor *a) {
     trailOff(a, 0);
     return 1;
 }
 
+/* Script command: trail 1 off. */
 s32 scriptTrailOff1(Actor *a) {
     trailOff(a, 1);
     return 1;
@@ -528,11 +531,13 @@ s32 scriptTrailColors(Actor *a) {
     return 5;
 }
 
+/* Script command: how the trail is blended. */
 s32 scriptTrailBlend(Actor *a) {
     a->trailBlend = a->args[1];
     return 2;
 }
 
+/* Script command: how fast the trail fades. */
 s32 scriptTrailFade(Actor *a) {
     s16 *arg = a->args;
 
@@ -1522,6 +1527,7 @@ void gridLayOut(void) {
     memmove(gStartGrids[k], gFighters[k].grid, 0xA0);
 }
 
+/* A third. */
 static __inline__ s32 third(s32 a) {
     return a / 3;
 }
@@ -1890,6 +1896,7 @@ u8 fighterLoadTextures(void) {
     return 1;
 }
 
+/* A number from 0 to 99 as two characters. */
 static __inline__ s32 twoDigits(u8 n) {
     s32 a = (u8)(n / 10);
     s32 c = (u8)(n % 10);
@@ -2376,6 +2383,7 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     return a;
 }
 
+/* The character in place i; 0xFF: none. */
 BattleChar *battleCharAt(u8 i) {
     if (i == 0xFF) {
         return 0;
@@ -2960,10 +2968,12 @@ u16 fighterBit(u8 i) {
     return gFighterBits[i];
 }
 
+/* All fighters but this one, as bits. */
 u16 fighterBitsWithout(u8 i) {
     return ~gFighterBits[i];
 }
 
+/* Is the bit of this fighter set? */
 u16 hasFighterBit(u16 m, u8 i) {
     return gFighterBits[i] & m;
 }
@@ -2973,10 +2983,12 @@ u32 statusBit(u8 i) {
     return gStatusBits[i];
 }
 
+/* All status bits but this one. */
 u32 statusBitsWithout(u8 i) {
     return ~gStatusBits[i];
 }
 
+/* Is this status bit set? */
 u32 hasStatusBit(u32 m, u8 i) {
     return m & gStatusBits[i];
 }
@@ -3586,10 +3598,12 @@ u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 
     return total;
 }
 
+/* The same as smallTextToVram. */
 void smallTextToVram2(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
     smallTextToVram(str, a, b, y, name, c, d, e, f);
 }
 
+/* The same with the memory of the help texts. */
 u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
     smallTextToVram(str, a, b, y, name, c, gHelpMemory1[0], gHelpMemory2[0], gHelpMemory3[0]); /* BUG: no return, but the value is still there */
 }
@@ -4149,6 +4163,7 @@ void listKeepBackground() {
     }
 }
 
+/* Where palette j of group n is: four next to each other, 64 for each group. */
 static __inline__ s32 clutX(s32 j, s32 n) {
     s32 a = j % 4 * 16;
     s32 b = n * 64;
@@ -5990,6 +6005,7 @@ void hitMissesBothIfFailed(void) {
     }
 }
 
+/* If the hit does not work, it misses. */
 void hitMissesTargetIfFailed(void) {
     if (!gHit.works) {
         hitMissesTarget();
@@ -6338,6 +6354,7 @@ void hitElementDamage(void) {
     }
 }
 
+/* The damage of an element, then the end of the hit. */
 void hitElementDamageFinish(void) {
     hitElementDamage();
     hitFinish(1);
@@ -6502,10 +6519,12 @@ void hitHealStrength(s16 a0) {
         gHit.strength = 1;
 }
 
+/* Healing with the strength in Element.chance. */
 void hitHealStrengthA(void) {
     hitHealStrength(gHit.element->chance);
 }
 
+/* Healing with the strength in Element.luck. */
 void hitHealStrengthC(void) {
     hitHealStrength(gHit.element->luck);
 }
@@ -6535,6 +6554,7 @@ void hitTechStrengthOf(s16 a) {
     gHit.reduced = gHit.strengthBefore = gHit.strength;
 }
 
+/* The strength of a tech is Element.power. */
 void hitTechStrength(void) {
     hitTechStrengthOf(gHit.element->power);
 }
@@ -6684,6 +6704,7 @@ u8 statusTry(s32 a, s32 b) {
     return r;
 }
 
+/* Nothing to do at the end of an attack. */
 void hitAttackEnd(void) {
 }
 
@@ -6739,9 +6760,11 @@ void statusWakeUp(s32 a0) {
     }
 }
 
+/* Does nothing. */
 void hitEmpty(void) {
 }
 
+/* Nothing to do at the end of an element. */
 void hitElementEnd(void) {
 }
 
@@ -8756,10 +8779,8 @@ void monsterListMake(void) {
         for (; i < 0x100; i++) {
             if (hasFighterBit(gBattleScripts->vars[i / 16 + 0x30], i % 16) != 0) {
                 do { /* FAKE: only steers register allocation */
-                    do { /* FAKE: only steers register allocation */
-                        s2[0] = 9;
-                        s2[1] = i;
-                    } while (0);
+                    s2[0] = 9;
+                    s2[1] = i;
                 } while (0);
                 s2[2] = 0;
                 s2 += 3;
@@ -8950,6 +8971,7 @@ void monsterListAdd(u8 a, void *x) {
     }
 }
 
+/* Nothing to do at the end of a status. */
 void hitStatusEnd(void) {
 }
 
@@ -9032,6 +9054,7 @@ void effectHeal(void) {
     hitRecoverElements(gHit.element->luck);
 }
 
+/* Bit 15: the level went up. */
 static __inline__ s32 levelWentUp(u16 t) {
     if (t & 0x8000)
         return 1;
@@ -9425,6 +9448,7 @@ void effectSteal(void) {
     gMessageNext++;
 }
 
+/* Effect command without effect. */
 void effectNop1F(void) {
 }
 
@@ -9454,6 +9478,7 @@ void effectHpPercent(void) {
     gHit.works = statusTryElement();
 }
 
+/* Effect command without effect. */
 void effectNop22(void) {
 }
 
@@ -11659,6 +11684,7 @@ s32 aiEndTurn(s32 me, u8 *op) {
     return gCommandLengths[op[0]];
 }
 
+/* Does nothing. */
 void battleEmpty(void) {
 }
 
@@ -11881,10 +11907,12 @@ s32 moveYInSteps(s32 me, u8 *op, u8 c) {
     return r;
 }
 
+/* Command: move up or down in steps. */
 u16 aiMoveY(s32 me, u8 *op) {
     return moveYInSteps(me, op, 0);
 }
 
+/* Command: the same, back. */
 u16 aiMoveYBack(s32 me, u8 *op) {
     return moveYInSteps(me, op, 1);
 }
@@ -12175,7 +12203,7 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
                     if (res != 0xFFFF) {
                         p->gridState[k] |= 1;
                         gBattle.gridRow = r;
-                        goto done;
+                        break;
                     }
                 }
                 m[i / 10] &= fighterBitsWithout(i % 10);
@@ -12186,7 +12214,6 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
             }
         }
     }
-done:
     b = gBattleScripts;
     b->vars[varOf(op)] = id;
     b->vars[varOf(op + 2)] = res;
@@ -12813,6 +12840,7 @@ void aiStoreFieldColors(void) {
     }
 }
 
+/* Called at the start of a step, but does nothing. */
 void moveStepStart(u8 me) {
 }
 

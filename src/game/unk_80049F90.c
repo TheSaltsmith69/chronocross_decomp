@@ -277,6 +277,7 @@ s32 soundVolume(s32 tag, s32 voices, s32 volume) {
     return soundCommand(SND_VOLUME);
 }
 
+/* ... in so many frames, ... */
 s32 soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
@@ -291,12 +292,14 @@ s32 soundAllPan(s32 pan) {
     return soundCommand(SND_ALL_PAN);
 }
 
+/* ... in so many frames, ... */
 s32 soundAllPanFade(s32 frames, s32 pan) {
     arguments[0] = frames;
     arguments[1] = pan & 0xFF;
     return soundCommand(SND_ALL_PAN_FADE);
 }
 
+/* ... for those with these voices or this tag, ... */
 s32 soundPan(s32 tag, s32 voices, s32 pan) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
@@ -304,6 +307,7 @@ s32 soundPan(s32 tag, s32 voices, s32 pan) {
     return soundCommand(SND_PAN);
 }
 
+/* ... in so many frames, ... */
 s32 soundPanFade(s32 tag, s32 voices, s32 frames, s32 pan) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
@@ -318,12 +322,14 @@ s32 soundAllPitch(s32 pitch) {
     return soundCommand(SND_ALL_PITCH);
 }
 
+/* ... in so many frames, ... */
 s32 soundAllPitchFade(s32 frames, s32 pitch) {
     arguments[0] = frames;
     arguments[1] = pitch & 0xFF;
     return soundCommand(SND_ALL_PITCH_FADE);
 }
 
+/* ... for those with these voices or this tag, ... */
 s32 soundPitch(s32 tag, s32 voices, s32 pitch) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
@@ -331,6 +337,7 @@ s32 soundPitch(s32 tag, s32 voices, s32 pitch) {
     return soundCommand(SND_PITCH);
 }
 
+/* ... in so many frames. */
 s32 soundPitchFade(s32 tag, s32 voices, s32 frames, s32 pitch) {
     arguments[0] = tag;
     arguments[1] = voices & 0xFFFFFF;
@@ -346,6 +353,7 @@ s32 songVolume(s32 song, s32 volume) {
     return soundCommand(SND_SONG_SET_VOLUME);
 }
 
+/* ... in so many frames, ... */
 s32 songFade(s32 song, s32 frames, s32 volume) {
     arguments[0] = song;
     arguments[1] = frames;
@@ -353,6 +361,7 @@ s32 songFade(s32 song, s32 frames, s32 volume) {
     return soundCommand(SND_SONG_FADE);
 }
 
+/* ... and from this volume. */
 s32 songFadeFrom(s32 song, s32 frames, s32 from, s32 to) {
     arguments[0] = song;
     arguments[1] = frames;
@@ -361,12 +370,14 @@ s32 songFadeFrom(s32 song, s32 frames, s32 from, s32 to) {
     return soundCommand(SND_SONG_FADE_FROM);
 }
 
+/* Where a song comes from (0x40: the middle), ... */
 s32 songPan(s32 song, s32 pan) {
     arguments[0] = song;
     arguments[1] = pan & 0x7F;
     return soundCommand(SND_SONG_PAN);
 }
 
+/* ... in so many frames. */
 s32 songPanFade(s32 song, s32 frames, s32 pan) {
     arguments[0] = song;
     arguments[1] = frames;
@@ -380,12 +391,14 @@ s32 masterVolume(s32 volume) {
     return soundCommand(SND_MASTER);
 }
 
+/* ... in so many frames, ... */
 s32 masterFade(s32 frames, s32 volume) {
     arguments[0] = frames;
     arguments[1] = volume;
     return soundCommand(SND_MASTER_FADE);
 }
 
+/* ... and from this volume. */
 s32 masterFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from;
@@ -399,12 +412,14 @@ s32 songTempo(s32 tempo) {
     return soundCommand(SND_TEMPO);
 }
 
+/* ... in so many frames, ... */
 s32 songTempoFade(s32 frames, s32 tempo) {
     arguments[0] = frames;
     arguments[1] = tempo & 0xFF;
     return soundCommand(SND_TEMPO_FADE);
 }
 
+/* ... and from this tempo. */
 s32 songTempoFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
@@ -418,12 +433,14 @@ s32 songTranspose(s32 halftones) {
     return soundCommand(SND_TRANSPOSE);
 }
 
+/* ... in so many frames, ... */
 s32 songTransposeFade(s32 frames, s32 halftones) {
     arguments[0] = frames;
     arguments[1] = halftones & 0xFF;
     return soundCommand(SND_TRANSPOSE_FADE);
 }
 
+/* ... and from this one. */
 s32 songTransposeFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
@@ -437,12 +454,14 @@ s32 songSpeed(s32 speed) {
     return soundCommand(SND_SPEED);
 }
 
+/* ... in so many frames, ... */
 s32 songSpeedFade(s32 frames, s32 speed) {
     arguments[0] = frames;
     arguments[1] = speed & 0xFF;
     return soundCommand(SND_SPEED_FADE);
 }
 
+/* ... and from this speed. */
 s32 songSpeedFadeFrom(s32 frames, s32 from, s32 to) {
     arguments[0] = frames;
     arguments[1] = from & 0xFF;
@@ -455,6 +474,7 @@ s32 songStopAll(void) {
     return soundCommand(SND_ALL_STOP_SONGS);
 }
 
+/* Stop all sounds. */
 s32 soundStopAll(void) {
     return soundCommand(SND_ALL_STOP_SOUNDS);
 }
@@ -598,6 +618,7 @@ s32 streamVolume(s32 volume) {
     return soundCommand(SND_STREAM_VOLUME);
 }
 
+/* ... in so many frames. */
 s32 streamFade(s32 frames, s32 volume) {
     arguments[0] = frames;
     arguments[1] = (volume & 0x7F) << 8;
@@ -605,12 +626,12 @@ s32 streamFade(s32 frames, s32 volume) {
 }
 
 /* Put the silence back to its place in the memory of the SPU. */
-s32 spuLoadSilence(s32 arg0) {
+s32 spuLoadSilence(s32 value) {
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
     soundSpuWrite(gSpuSilence, 0x40);
     soundSpuWait();
-    return arg0;
+    return value;
 }
 
 /* ... start it with this buffer (parts of 0x1000 bytes, one after the other, again and again), ... */

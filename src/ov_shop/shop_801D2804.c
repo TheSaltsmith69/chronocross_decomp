@@ -2556,6 +2556,7 @@ s32 smithAccessoryOf(s32 c, s32 n) {
     return gSave.chars[c].accessories[n];
 }
 
+/* Can character n use this one? */
 static __inline__ s32 bit(s32 id, s32 n) {
     if (n < 32) {
         return (gSmithItems[id].users[0] >> n) & 1;
@@ -4078,10 +4079,12 @@ void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
     AddPrim(ot, p);
 }
 
+/* The second byte of a color. */
 static __inline__ u8 ColG(u32 c) {
     return c >> 8;
 }
 
+/* The third byte of a color. */
 static __inline__ u8 ColB(u32 c) {
     return c >> 16;
 }
@@ -4462,7 +4465,7 @@ void shopSound(s32 sound) {
     soundPlay(sound, 0x40, 0x80, 0x7F);
 }
 
-/* Play a sound with this volume; not used. */
-void shopSoundVolume(s32 sound, s32 volume) {
-    soundPlay(sound, volume, 0x80, 0x7F);
+/* Play a sound with these voices; not used. */
+void shopSoundVoices(s32 sound, s32 voices) {
+    soundPlay(sound, voices, 0x80, 0x7F);
 }

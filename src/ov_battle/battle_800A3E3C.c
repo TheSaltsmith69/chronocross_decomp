@@ -1521,10 +1521,8 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     actorAttachPoint(t, 3, &q, &m);
     if (t == o) {
         actorAttachPoint(o, 2, &p, &m);
-        do { /* FAKE */
-            p.vz += (rcos(o->rot.vy + 0x800) * 0x900) / 4096;
-            p.vx += (rsin(o->rot.vy + 0x800) * 0x900) / 4096;
-        } while (0);
+        p.vz += (rcos(o->rot.vy + 0x800) * 0x900) / 4096;
+        p.vx += (rsin(o->rot.vy + 0x800) * 0x900) / 4096;
     } else {
         actorAttachPoint(o, 2, &p, &m);
     }

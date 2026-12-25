@@ -336,6 +336,7 @@ void enctLoadGround(void) {
     }
 }
 
+/* A third. */
 static __inline__ s32 third(s32 a) {
     return a / 3;
 }

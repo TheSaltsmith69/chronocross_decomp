@@ -6403,10 +6403,8 @@ void evPartyPlaces(void) {
         {
             s16 one, q;
 
-            do { /* FAKE: only steers register allocation */
-                one = 1;
-                q = gField.bits.bit.gatherRuns;
-            } while (0);
+            one = 1;
+            q = gField.bits.bit.gatherRuns;
             gField.gather[0].state = one;
             if (q == 1) {
                 gField.gather[2].state = q;
@@ -6447,9 +6445,7 @@ void evPartyPlacesEach(void) {
             if (gPartyObjects[i] != 0xFF) {
                 gField.gather[i].state = 0;
                 floorFind(gField.gather[i].x, gField.gather[i].z, &a, (VECTOR *)&c, gField.gather[i].n, 0);
-                do { /* FAKE: only steers scheduling */
-                    gField.gather[i].y = a.vy;
-                } while (0);
+                gField.gather[i].y = a.vy;
             } else {
                 gField.gather[i].state = 1;
             }
@@ -7559,7 +7555,6 @@ void elementsGive(s32 element, s32 count, s32 atLeastOne) {
             gSave.elements[i] = element;
             if (atLeastOne != 0) {
                 n = (u16)element;
-                do { } while (0); /* FAKE */
                 if (!((gSave.elementsSeen[n >> 3] >> (n & 7)) & 1)) {
                     count = 1;
                 }
@@ -11695,25 +11690,24 @@ s32 objectSay(s32 object, s32 unused) {
                 switch (windowNewestPlace()) {
                 case -1:
                 case 0:
-                    goto below;
+                    break;
                 case 1:
                     goto above;
                 default:
-                    goto below;
+                    break;
                 }
             } else {
                 switch (windowNewestPlace()) {
                 case 0:
-                    goto below;
+                    break;
                 case -1:
                 case 1:
                     goto above;
                 default:
-                    goto below;
+                    break;
                 }
             }
         case 1:
-        below:
             objectToScreen(object, &x2, &y2, 0);
             under = 1;
             t = y2 + 8;
@@ -12012,9 +12006,7 @@ void evSurface(void) {
             {
                 s32 t = (s32)gAreaModels;
 
-                do { /* FAKE: only steers register allocation */
-                    s = s * 16;
-                } while (0);
+                s = s * 16;
                 s = s + t;
             }
             r = (s32)actorCreate(((CharSlot *)s)->model, 0);
@@ -17150,12 +17142,15 @@ void screenCopy2Draw(u32 *ot, s32 n) {
 void filmEmpty1(void) {
 }
 
+/* Does nothing. */
 void filmEmpty2(void) {
 }
 
+/* Does nothing. */
 void filmEmpty3(void) {
 }
 
+/* Does nothing. */
 void filmEmpty4(void) {
 }
 

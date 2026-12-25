@@ -601,35 +601,15 @@ void commandRipple(void *arg) {
 
 /* Command RIPPLE_OFF: smooth the water and stop drawing it. */
 void commandRippleOff(s32 unusedArg) {
-    s32 x;
-    s32 rowOffset;
-    s32 y;
-    s32 unused;
-    s32 grid;
-    s32 offset;
-    s32 *cell;
-    grid = 0;
-    do {
-        y = 0;
-        rowOffset = 0;
-    nextRow:
-        x = 0;
-        offset = rowOffset;
-    nextCell:
-        cell = (void *)((offset + (grid * 0x1104))); cell = (void *)((char *)cell + (s32)(gWaterHeights));
-        *cell = 0;
-        x += 1;
-        offset += 4;
-        if (x < 0x21) {
-            goto nextCell;
+    s32 grid, y, x;
+
+    for (grid = 0; grid < 2; grid++) {
+        for (y = 0; y < 33; y++) {
+            for (x = 0; x < 33; x++) {
+                gWaterHeights[grid][y][x] = 0;
+            }
         }
-        y += 1;
-        rowOffset += 0x84;
-        if (y < 0x21) {
-            goto nextRow;
-        }
-        grid += 1;
-    } while (grid < 2);
+    }
     gWaterOn = 0;
 }
 

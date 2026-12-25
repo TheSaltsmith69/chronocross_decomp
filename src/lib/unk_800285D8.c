@@ -2,6 +2,7 @@
 
 extern s32 gVideoMode;
 
+/* 0: NTSC, 1: PAL. */
 s32 GetVideoMode(void) {
     return gVideoMode;
 }

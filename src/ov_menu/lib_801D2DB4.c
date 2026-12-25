@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern void _new_card_h2DB4() asm("_new_card");
-extern s32 _card_write_h2DB4(s32, s32, u8 *) asm("_card_write");
-extern s32 _card_read_h2DB4(s32, s32, u8 *) asm("_card_read");
-extern s32 _card_status_h2DB4(s32) asm("_card_status");
-extern void bzero_h2DB4(void *, s32) asm("bzero");
+extern void _new_card();
+extern s32 _card_write(s32, s32, u8 *);
+extern s32 _card_read(s32, s32, u8 *);
+extern s32 _card_status(s32);
+extern void bzero(void *, s32);
 /* Write one memory card frame and read it back until it matches. */
 s32 cardWriteChecked(s32 ch, s32 sec, u8 *buf) {
     u8 tmp[0x80];
@@ -29,17 +29,17 @@ s32 cardWriteChecked(s32 ch, s32 sec, u8 *buf) {
         if (n >= 8) {
             return 0;
         }
-        _new_card_h2DB4();
-        if (_card_write_h2DB4(ch, sec, buf) != 1) {
+        _new_card();
+        if (_card_write(ch, sec, buf) != 1) {
             return 0;
         }
-        while (!(_card_status_h2DB4(ch >> 4) & 1)) {
+        while (!(_card_status(ch >> 4) & 1)) {
         }
         t = tmp;
-        bzero_h2DB4(t, 0x80);
-        _new_card_h2DB4();
-        if (_card_read_h2DB4(ch, sec, t) == 1) {
-            while (!(_card_status_h2DB4(ch >> 4) & 1)) {
+        bzero(t, 0x80);
+        _new_card();
+        if (_card_read(ch, sec, t) == 1) {
+            while (!(_card_status(ch >> 4) & 1)) {
             }
         }
         p2 = tmp;

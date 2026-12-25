@@ -50,27 +50,27 @@ void partyMenuNameMake(s32 a);
 void partyMenuSpritesMake(void);
 void partyMenuDrawCursor(s32 a0, u32 *ot, s32 x, s32 y);
 void partyMenuPicturesLoad(void);
-s32 partyMenuIsInParty(s32 arg0);
-s32 partyMenuListPlace(s32 arg0);
+s32 partyMenuIsInParty(s32 character);
+s32 partyMenuListPlace(s32 character);
 void partyMenuListRun(u32 *ot);
 void partyMenuDrawWindow(u32 *ot, s32 who);
 void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h);
 
 /* Is this character one that has to stay in the party? */
-s32 charHasToStay(s32 arg0) {
+s32 charHasToStay(s32 character) {
     s32 mask;
 
-    if (!(gSave.pinned[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.pinned[character >> 5] & (mask = 1 << (character & 0x1F)))) {
         return 0;
     }
     return -1;
 }
 
 /* Has this character left? */
-s32 charIsGone(s32 arg0) {
+s32 charIsGone(s32 character) {
     s32 mask;
 
-    if (!(gSave.gone[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.gone[character >> 5] & (mask = 1 << (character & 0x1F)))) {
         return 0;
     }
     return -1;
@@ -419,11 +419,11 @@ void partyMenuPicturesLoad(void) {
 }
 
 /* Is this character in the party? */
-s32 partyMenuIsInParty(s32 arg0) {
+s32 partyMenuIsInParty(s32 character) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (gParty[i] == arg0) {
+        if (gParty[i] == character) {
             return -1;
         }
     }
@@ -431,11 +431,11 @@ s32 partyMenuIsInParty(s32 arg0) {
 }
 
 /* Its place in the list of characters. */
-s32 partyMenuListPlace(s32 arg0) {
+s32 partyMenuListPlace(s32 character) {
     s32 i;
 
     for (i = 0; i < gPickCount; i++) {
-        if (gPickList[i] == arg0) {
+        if (gPickList[i] == character) {
             return i;
         }
     }

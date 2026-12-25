@@ -1666,6 +1666,7 @@ void menuDrawParts(u32 *p, void *ot, s32 col, s32 a3) {
     }
 }
 
+/* The third byte of a color. */
 static __inline__ u8 ColB(u32 c) { return c >> 16; }
 static __inline__ u8 ColG(u32 c) { return c >> 8; }
 /* Draw the portrait of party member i, 128 x 224 on the screen. */
@@ -1899,8 +1900,8 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
 }
 
 /* The line of the side column the needle points to. */
-void menuSetLine(s32 arg0) {
-    gNeedleLine = arg0;
+void menuSetLine(s32 line) {
+    gNeedleLine = line;
 }
 
 /* Draw the menu's side column (page `page`, line `n`), its title and the status box, as selected by `fl`. */
@@ -2414,13 +2415,13 @@ void menuDrawLineFrame(s32 x, s32 y, void *ot) {
 }
 
 /* Play a sound. */
-void menuPlaySound(s32 arg0) {
-    soundPlay(arg0, 0x40, 0x80, 0x7F);
+void menuPlaySound(s32 sound) {
+    soundPlay(sound, 0x40, 0x80, 0x7F);
 }
 
-/* Play a sound with this volume. */
-void menuPlaySoundVolume(s32 arg0, s32 arg1) {
-    soundPlay(arg0, arg1, 0x80, 0x7F);
+/* Play a sound with these voices. */
+void menuPlaySoundVoices(s32 sound, s32 voices) {
+    soundPlay(sound, voices, 0x80, 0x7F);
 }
 
 /* Draw the icon of file n, 32 x 32. */
@@ -3068,23 +3069,23 @@ s32 mainPage(void) {
 }
 
 /* Draw a character's shadow and that of the weapons. */
-void shadowOfCharacter(Actor *arg0, u32 *arg1) {
-    SVECTOR *sp10;
-    u32 *temp_s0;
+void shadowOfCharacter(Actor *actor, u32 *ot) {
+    SVECTOR *verts;
+    u32 *shadowOt;
 
     ((void (*)(void))actorBoneMatrices)(); /* its argument is missing */
-    actorWorldMatrices(arg0);
-    sp10 = gVertBuffer;
-    actorTransformVerts(arg0, &sp10);
+    actorWorldMatrices(actor);
+    verts = gVertBuffer;
+    actorTransformVerts(actor, &verts);
     SetRotMatrix(gActorCamera);
-    temp_s0 = arg1 + 0x64;
+    shadowOt = ot + 0x64;
     SetTransMatrix(gActorCamera);
-    actorDrawMeshes(arg0, arg1);
-    shadowFlatten(arg0, (s16 *)gVertBuffer);
-    shadowDrawActor(arg0, temp_s0);
-    actorDrawWeapons(arg0, arg1);
-    shadowOfWeapon(arg0, 0, temp_s0);
-    shadowOfWeapon(arg0, 1, temp_s0);
+    actorDrawMeshes(actor, ot);
+    shadowFlatten(actor, (s16 *)gVertBuffer);
+    shadowDrawActor(actor, shadowOt);
+    actorDrawWeapons(actor, ot);
+    shadowOfWeapon(actor, 0, shadowOt);
+    shadowOfWeapon(actor, 1, shadowOt);
 }
 
 /* Flatten the vertices onto the ground, along the light. */
@@ -3984,15 +3985,15 @@ s32 statusPage(s32 arg) {
 
 /* Item page: start to load the two tables about elements. */
 void itemBeginLoad(void) {
-    s32 temp_v0;
+    s32 uses;
 
     fileSetDirectory(9);
     gElements = memAlloc(fileSize(6), 0, 6);
-    temp_v0 = (s32)memAlloc(fileSize(7), 0, 6);
-    gMenuElementUses = (ElementUse *)temp_v0;
+    uses = (s32)memAlloc(fileSize(7), 0, 6);
+    gMenuElementUses = (ElementUse *)uses;
     gElementLoads[0].file = 6;
     gElementLoads[1].file = 7;
-    gElementLoads[1].dst = (void *)temp_v0;
+    gElementLoads[1].dst = (void *)uses;
     gElementLoads[2].dst = 0;
     gElementLoads[0].dst = gElements;
     ((void (*)(FileLoad *, s32, Element *))fileListLoad)(gElementLoads, 0, gElements);
@@ -4245,8 +4246,8 @@ s32 itemPage(void) {
             if (charIsAvailable(who) != 0) {
                 if (gMenuElementUses[item].icon & 0x40) {
                     if (gSave.chars[who].hp < gSave.chars[who].maxHp) {
-                        menuPlaySoundVolume(0x12, 0x40);
-                        menuPlaySoundVolume(0x13, 0x80);
+                        menuPlaySoundVoices(0x12, 0x40);
+                        menuPlaySoundVoices(0x13, 0x80);
                         switch (gMenuElementUses[item].heals & 3) {
                         case 0:
                             gSave.chars[who].hp += 0x32;
@@ -4280,7 +4281,7 @@ s32 itemPage(void) {
                     }
                 } else {
                     if (gSave.chars[who].status & (s32)gElements[item].cures) {
-                        menuPlaySoundVolume(0xBE, 0x40);
+                        menuPlaySoundVoices(0xBE, 0x40);
                         gSave.chars[who].status &= ~(s32)gElements[item].cures;
                         if (--gSave.elementCounts[idx] == 0) {
                             gSave.elements[idx] = 0;
@@ -4661,13 +4662,13 @@ s32 elemCountOnLine(s32 a0) {
 }
 
 /* How many levels up an element can go. */
-s32 elemLevelsUp(s32 arg0) {
-    return gElements[arg0].range & 0xF;
+s32 elemLevelsUp(s32 element) {
+    return gElements[element].range & 0xF;
 }
 
 /* Level of an element, from 0. */
-s32 elemLevel(s32 arg0) {
-    return gElements[arg0].level - 1;
+s32 elemLevel(s32 element) {
+    return gElements[element].level - 1;
 }
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801D3174", gFormat2);
@@ -5248,8 +5249,6 @@ void elemDrawLevel(void) {
         y = gElemGridY + yo + 0x6E;
         y2 = gElemGridY + yo + 0x73;
         r = gridPlaceIndex(gMenu.member, gElemLevel, i);
-        do { /* FAKE: scheduling barrier */
-        } while (0);
         kk = gMenu.page;
         x2 = x + 0x18;
         col = 0x909090;
@@ -5345,6 +5344,7 @@ void elemDrawLevel(void) {
     }
 }
 
+/* Room for a name and the space behind it. */
 static __inline__ s32 wd(s32 w) {
     return w + 0x10;
 }
@@ -6512,10 +6512,10 @@ void equipDrawAll(void) {
     setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x200, 0x1C0);
 }
 
-/* Draw only one half (arg0 1: left, 2: right) after arg1 frames. */
-void equipDrawHalfLater(s32 arg0, s32 arg1) {
-    gEquipHalfWanted = arg0;
-    gEquipHalfDelay = arg1;
+/* Draw only one half (half 1: left, 2: right) after delay frames. */
+void equipDrawHalfLater(s32 half, s32 delay) {
+    gEquipHalfWanted = half;
+    gEquipHalfDelay = delay;
 }
 
 /* ... count them. */
@@ -7427,8 +7427,8 @@ void buttonsSwap(s32 a0, s32 a1, s32 a2) {
 }
 
 /* Default buttons: 0 for the field, 1 for battle. */
-void buttonsDefault(s32 arg0) {
-    switch (arg0) {
+void buttonsDefault(s32 where) {
+    switch (where) {
     case 0:
         gButtonsField = 0x76543201;
         gButtonsBattle = 0x3210;
@@ -7612,6 +7612,7 @@ void settingsDrawLoading(s32 x, s32 y) {
     }
 }
 
+/* Where a text of this width begins if it is in the middle. */
 static __inline__ s32 ctr(s32 w) {
     return (0xB0 - w) / 2 + 0x36;
 }
@@ -7803,6 +7804,7 @@ void buttonsDrawHead(s32 n, s32 x, s32 y) {
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/menu_801D3174", gButtonTextIds);
 
+/* A text of the menu. */
 static __inline__ u8 *msg(s32 n) {
     return menuMessage(gMenuTexts, n);
 }
@@ -7912,15 +7914,15 @@ void buttonsDrawBattleMore(s32 x, s32 y, s32 c) {
 }
 
 /* The window that says which buttons quit and set the defaults. */
-void buttonsDrawHelp(s32 arg0, s32 arg1) {
-    s32 temp_s0, temp_s6;
+void buttonsDrawHelp(s32 x, s32 y) {
+    s32 textX, innerX;
 
-    menuDrawPart(arg0, arg1, gMenuWindowParts[0], 0x50, gOt + 4, 0, 0x808080);
-    temp_s6 = arg0 + 0xC;
-    menuDrawPart(temp_s6, arg1 + 8, gMenuWindowParts[0], 0x48, gOt + 4, 0, 0x808080);
-    menuDrawText(menuMessage(gMenuTexts, 0x7F), temp_s0 = arg0 + 0x18, arg1 + 0x28, 0x808080);
-    menuDrawPart(temp_s6, arg1 + 0x38, gMenuWindowParts[0], 0x49, gOt + 4, 0, 0x808080);
-    menuDrawText(menuMessage(gMenuTexts, 0x80), temp_s0, arg1 + 0x58, 0x808080);
+    menuDrawPart(x, y, gMenuWindowParts[0], 0x50, gOt + 4, 0, 0x808080);
+    innerX = x + 0xC;
+    menuDrawPart(innerX, y + 8, gMenuWindowParts[0], 0x48, gOt + 4, 0, 0x808080);
+    menuDrawText(menuMessage(gMenuTexts, 0x7F), textX = x + 0x18, y + 0x28, 0x808080);
+    menuDrawPart(innerX, y + 0x38, gMenuWindowParts[0], 0x49, gOt + 4, 0, 0x808080);
+    menuDrawText(menuMessage(gMenuTexts, 0x80), textX, y + 0x58, 0x808080);
 }
 
 /* Draw page a of the buttons, with the cursor. */
@@ -8104,7 +8106,7 @@ s32 settingsPage(void) {
                 gButtonsUnmapped = 0;
                 return 1;
             }
-            goto dec;
+            break;
         }
         break;
     case 1:
@@ -8238,7 +8240,6 @@ s32 settingsPage(void) {
         break;
     }
     if (gMenu.delay != 0) {
-    dec:
         gMenu.delay--;
     }
     return 0;

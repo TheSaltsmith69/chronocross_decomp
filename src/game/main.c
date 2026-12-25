@@ -103,8 +103,8 @@ void programsAddTest(void) {
 }
 
 /* What comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+. */
-void startModeSet(s32 arg0) {
-    gStartMode = arg0 + 1;
+void startModeSet(s32 mode) {
+    gStartMode = mode + 1;
 }
 
 /* Change to this song with its sounds loaded in pieces; the setting for that is kept for later. */
@@ -139,12 +139,12 @@ s32 songChangeInPiecesStep(void) {
 }
 
 /* The song when a battle is won; there are two. */
-void songChangeVictory(s32 arg0) {
+void songChangeVictory(s32 second) {
     s32 song;
 
     if (!(gBattleFlags & 0x10)) {
         song = 0x17;
-        if (arg0 == 0) {
+        if (second == 0) {
             song = 0x16;
         }
         songChangeInPieces(song);
@@ -258,14 +258,14 @@ void battleSongLoad(s32 unused) {
 }
 
 /* Something is being loaded (a bit for each kind of thing). */
-void loadingSet(s32 arg0) {
+void loadingSet(s32 what) {
     gPauseAllowed = 0;
-    gLoadingBits |= 1 << arg0;
+    gLoadingBits |= 1 << what;
 }
 
 /* It is done. */
-void loadingClear(s32 arg0) {
-    gLoadingBits &= ~(1 << arg0);
+void loadingClear(s32 what) {
+    gLoadingBits &= ~(1 << what);
 }
 
 /* After a battle: start to load the area and all it needs at once. A lost one leads to area 9 unless the field
@@ -595,19 +595,19 @@ s32 songChangeStep(s32 a) {
 }
 
 /* Change the song; -1: not now, the last change is not over. The two numbers are not used. */
-s32 songChangeVolume(s32 song, s32 arg1, s32 arg2, s32 volume) {
+s32 songChangeVolume(s32 song, s32 unused1, s32 unused2, s32 volume) {
     gSongVolume = volume;
-    return songChangeStart(song, arg1, arg2);
+    return songChangeStart(song, unused1, unused2);
 }
 
 /* At full volume. */
-s32 songChange(s32 song, s32 arg1, s32 arg2) {
+s32 songChange(s32 song, s32 unused1, s32 unused2) {
     gSongVolume = 0x7F;
-    return songChangeStart(song, arg1, arg2);
+    return songChangeStart(song, unused1, unused2);
 }
 
 /* 0xFF: only end the old one. */
-s32 songChangeStart(s32 song, s32 arg1, s32 arg2) {
+s32 songChangeStart(s32 song, s32 unused1, s32 unused2) {
     s32 id;
 
     if (song == 0xFF) {
@@ -2308,15 +2308,15 @@ void actorSkinField(Actor *actor, SVECTOR *dst, ByteVector *normals) {
 }
 
 /* Set a light. (A mistake: without pos it is turned off, but then read from address 0 all the same.) */
-void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
+void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 brightness, s32 falloff) {
     if (i < 3) {
         if (pos == NULL) {
             lightOff(i);
         }
         gLights[i].pos = *pos;
         gLights[i].color = *color;
-        gLights[i].brightness = arg3;
-        gLights[i].falloff = arg4;
+        gLights[i].brightness = brightness;
+        gLights[i].falloff = falloff;
     }
 }
 

@@ -475,6 +475,7 @@ void timelineRemove(SchedulerTask *t) {
     }
 }
 
+/* The next command; some have a jump to it. */
 static inline ScriptCommand *nextCommand(ScriptCommand *c) {
     if (c->jump) {
         return *(ScriptCommand **)((s32)c + ((c->size + 3) & ~3));
@@ -680,6 +681,7 @@ void timelineInit(Script *script) {
     }
 }
 
+/* The same with only the head of a command. */
 static inline ScriptHead *nextHead(ScriptHead *c) {
     if (c->jump) {
         return *(ScriptHead **)((s32)c + (((*(u32 *)c >> 9 & 0x3F) + 3) & ~3));
@@ -706,13 +708,13 @@ s32 timelineSize(Script *script) {
 }
 
 /* Copy a script, all in one piece. */
-Resource *timelineCopy(Resource *from, s32 arg1) {
+Resource *timelineCopy(Resource *from, s32 top) {
     Script *old = resourceData(from);
     Script *new;
     ScriptHead *c, *d;
     ScriptResource *r;
 
-    r = memAlloc(timelineSize(old) + 0x18, arg1, 1);
+    r = memAlloc(timelineSize(old) + 0x18, top, 1);
     resourceInit((Resource *)r);
     new = &r->script;
     r->data = new;
@@ -771,6 +773,8 @@ Resource *effectGenCopyFor(Resource *gen, s32 caster, s32 target) {
 
 /* All commands of a script for this caster and target. */
 #define msg ((EffectMsg *)c)
+
+/* Put the caster and the target into all commands of a script that need them. */
 void timelineSetTargets(void *script, s32 caster, s32 target) {
     ScriptCommand *c = (ScriptCommand *)((Script *)script)->commands;
 

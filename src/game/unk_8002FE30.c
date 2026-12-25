@@ -397,6 +397,7 @@ DVECTOR dbgGetPos(void) {
     return gDbgPos;
 }
 
+/* ... and set it. */
 void dbgSetPos(DVECTOR pos) {
     gDbgPos.vx = pos.vx;
     gDbgPos.vy = pos.vy;
@@ -417,6 +418,7 @@ void dbgSetOt(u32 *ot) {
     gDbgOt = ot;
 }
 
+/* Are the debug letters narrow? */
 u8 dbgIsNarrow(void) {
     return gDbgNarrow;
 }
@@ -515,6 +517,7 @@ BattleChar *lookupChar(s32 index) {
     return 0;
 }
 
+/* The characters of the action that runs. */
 BattleChar *lookupAction(s32 index) {
     if (gActionFinder != 0) {
         return gActionFinder(index);
@@ -544,14 +547,17 @@ BattleChar *lookupTarget(s32 index) {
     find(gTargetFinder, index)
 }
 
+/* Those of the next action. */
 BattleChar *lookupNextAction(s32 index) {
     find(gNextActionFinder, index)
 }
 
+/* The casters, with the other function. */
 BattleChar *lookupCaster2(s32 index) {
     find(gCasterFinder2, index)
 }
 
+/* With the function that nothing sets. */
 BattleChar *lookupUnused(s32 index) {
     find(gUnusedFinder, index)
 }
@@ -580,6 +586,7 @@ void cameraMoveStep(void) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gFontTim);
 
+/* How many keys a camera script has: the number in it, or count the list. */
 static inline s32 countKeys(CameraScript *s) {
     CameraKey *k;
     s32 n;
@@ -596,6 +603,7 @@ static inline s32 countKeys(CameraScript *s) {
     return n;
 }
 
+/* Give back the paths of a camera task. */
 static inline void freePaths(CameraTask *o) {
     if (o->eye != 0) {
         memFree(o->eye);
@@ -611,6 +619,7 @@ static inline void freePaths(CameraTask *o) {
     }
 }
 
+/* Those of all camera tasks from this one on. */
 static inline void freeAllPaths(CameraTask *o) {
     for (; o != 0; o = o->next) {
         freePaths(o);
@@ -703,6 +712,7 @@ void cameraScriptStep(CameraTask *o) {
 
 INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gUnlinkCamText);
 
+/* The last camera task of the list. */
 static inline CameraTask *lastTask(void) {
     CameraTask *o = gCameraTasks;
     CameraTask *last = 0;
@@ -1493,6 +1503,7 @@ void cameraScriptEndByName(s32 name) {
     }
 }
 
+/* Give back the paths of all camera tasks. */
 void cameraFreePaths(void) {
     freeAllPaths(gCameraTasks);
 }
@@ -1701,6 +1712,7 @@ extern char gTaskMemoryName[];             /* "ym effect work" */
         b->count++; \
     }
 
+/* The next bit; not 0 if it is set. */
 static inline s32 readBit(BitReader *b) {
     s32 r;
 
@@ -1713,6 +1725,7 @@ static inline s32 readBit(BitReader *b) {
     return r;
 }
 
+/* The next n bits, the highest one first. */
 static inline u32 readBits(BitReader *b, s32 n) {
     u32 bit = 1 << (n - 1);
     u32 r = 0;
@@ -1762,6 +1775,7 @@ void lzssUnpack(BitReader *b, u8 *dst) {
     }
 }
 
+/* Begin to read bits at src. */
 static inline void startReader(void *src, BitReader *b) {
     b->src = src;
     b->byte = 0;
@@ -1867,6 +1881,7 @@ extern s32 gTaskCount;                /* how many tasks there are */
 #define taskIndex(p) (((u32)(p) - (u32)gTaskMemory) >> 2)
 #define TASK_HEAD 0xC
 
+/* Bytes from a to b. */
 static inline s32 distance(u32 a, u32 b) { return b - a; }
 
 /* Memory comes from the end of a free piece, looking from the back to the front. */
@@ -2966,6 +2981,7 @@ static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {
     packetAddCopy(ot, gBlendTPages[blend]);
 }
 
+/* Make as many particles as the generator does at once. */
 static inline void makeParticles(ParticleGen *g) {
     s32 i;
 
@@ -4241,6 +4257,7 @@ typedef struct { u16 code : 9, size : 6, jump : 1; } CommandHead16;
 
 void genLink(ParticleGen *);
 
+/* The next command of the script of a generator; some have a jump to it. */
 static inline CommandHead16 *nextCommand(CommandHead16 *k) {
     if (k->jump) {
         return *(CommandHead16 **)((s32)k + (((*(u32 *)k >> 9 & 0x3F) + 3) & ~3));
@@ -4248,6 +4265,7 @@ static inline CommandHead16 *nextCommand(CommandHead16 *k) {
     return (CommandHead16 *)((s32)k + k->size);
 }
 
+/* Turn a generator on; with this flag its time starts anew. */
 static inline void turnOn(ParticleGen *g) {
     genLink(g);
     if ((g->flags >> 10) & 1) {
@@ -4256,6 +4274,7 @@ static inline void turnOn(ParticleGen *g) {
     }
 }
 
+/* Turn a generator on or off (off: 1). */
 static inline void turn(ParticleGen *g, u32 off) {
     u32 flags = g->flags;
 
@@ -4325,6 +4344,7 @@ GenResource *genCopy(Resource *from, s32 owner) {
     return r;
 }
 
+/* Where a wave is now. */
 static inline s32 waveNow(ParticleGen *g, Wave *w) {
     s32 v;
 
@@ -4544,6 +4564,7 @@ void genUnlink(ParticleGen *g) {
     }
 }
 
+/* Make a particle; it is an error if there is no memory. */
 void *genMakeParticle(ParticleGen *g) {
     Particle *o = particleMakeAll(g);
 

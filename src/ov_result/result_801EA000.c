@@ -117,14 +117,14 @@ s32 __gtdf2(double, double);
 s32 __gedf2(double, double);
 
 void resultFontSelect(u8 ofs);
-void resultFontDraw(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4);
-void resultFontDrawPlain(s16 arg0, s16 arg1, s32 arg2);
+void resultFontDraw(s16 x, s16 y, s32 sprite, s32 mode, s32 color);
+void resultFontDrawPlain(s16 x, s16 y, s32 sprite);
 u16 resultHasBit(u16 bits, u8 n);
 void resultSplitDigits(u32 a0);
 u32 resultArchiveToPointers(u32 *p);
 void resultSound(u16 a0);
 void resultReadButtons(s32 unused);
-u8 *resultArchiveText(s32 arg0, s32 arg1);
+u8 *resultArchiveText(s32 kind, s32 n);
 void resultSmallLetter(s32 a0, s32 a1, u16 *a2);
 u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4);
 s32 resultTextToVram2(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind);
@@ -192,14 +192,14 @@ void resultFontSelect(u8 ofs) {
     resourceData(h);
 }
 
-/* Draw sprite arg2 of the font that is set. */
-void resultFontDraw(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    shapeDrawResource(arg0, arg1, gResultFont, arg2, gDrawBuffer->ot, arg3, arg4);
+/* Draw this sprite of the font that is set. */
+void resultFontDraw(s16 x, s16 y, s32 sprite, s32 mode, s32 color) {
+    shapeDrawResource(x, y, gResultFont, sprite, gDrawBuffer->ot, mode, color);
 }
 
 /* The same with the usual color. */
-void resultFontDrawPlain(s16 arg0, s16 arg1, s32 arg2) {
-    shapeDrawResource(arg0, arg1, gResultFont, arg2, gDrawBuffer->ot, 0, 0x80808080);
+void resultFontDrawPlain(s16 x, s16 y, s32 sprite) {
+    shapeDrawResource(x, y, gResultFont, sprite, gDrawBuffer->ot, 0, 0x80808080);
 }
 
 /* Is bit n set? */
@@ -320,11 +320,11 @@ void resultReadButtons(s32 unused) {
 }
 
 /* A text from the archive: kind, number. */
-u8 *resultArchiveText(s32 arg0, s32 arg1) {
+u8 *resultArchiveText(s32 kind, s32 n) {
     u8 *base = gTextArchive;
-    u8 *t = base + ((s32 *)base)[arg0 + 1];
+    u8 *t = base + ((s32 *)base)[kind + 1];
 
-    return t + ((u16 *)t)[arg1];
+    return t + ((u16 *)t)[n];
 }
 
 /* One letter of the small font, from bits to 4 bits per dot. */
@@ -596,14 +596,14 @@ void resultFrameBegin(void) {
 
 /* End a frame. */
 void resultFrameEnd(void) {
-    s16 temp_s0;
-    s16 temp_v0;
+    s16 cpuLines;
+    s16 gpuLines;
 
-    temp_s0 = VSync(1);
+    cpuLines = VSync(1);
     DrawSync(0);
-    temp_v0 = VSync(1);
-    gCpuLines = temp_s0;
-    gGpuLines = temp_v0;
+    gpuLines = VSync(1);
+    gCpuLines = cpuLines;
+    gGpuLines = gpuLines;
     VSync(0);
     PutDispEnv(&gDrawBuffer->disp);
     PutDrawEnv(&gDrawBuffer->draw);
@@ -2417,6 +2417,7 @@ void healMenu(void) {
     }
 }
 
+/* Always 1. */
 static __inline__ s32 chk(u8 x) {
     s32 r = 1;
 

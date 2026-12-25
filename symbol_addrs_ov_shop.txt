@@ -122,7 +122,7 @@ shopDrawOrnament = 0x801DEF10; // type:func
 shopDrawModel = 0x801DF0F8; // type:func
 shopLoadPicture = 0x801DF32C; // type:func
 shopSound = 0x801DF3C4; // type:func
-shopSoundVolume = 0x801DF3EC; // type:func
+shopSoundVoices = 0x801DF3EC; // type:func
 
 // ---- ov_field ----
 columnActive = 0x800DC308; // type:func

@@ -183,11 +183,15 @@ top: \
         } \
         VSync(rest); \
     }
+
+/* Wait n frames. */
 static inline void slowMotion(s32 n) {
 #define MUSIC
     waitFrames(n)
 #undef MUSIC
 }
+
+/* Wait n frames, with the sounds at half speed. */
 static inline void slowGame(s32 n) {
 #define MUSIC soundSetSpeed(-1);
     waitFrames(n)
@@ -620,6 +624,7 @@ void clearFinders(void);
 void StopCARD(void);
 void programRestart(void);             /* start the main program again */
 
+/* Clear everything that a program may have left behind. */
 static inline void setUp(void) {
     gControllers[0].motors = 0;
     gActorMadeLast = 0;

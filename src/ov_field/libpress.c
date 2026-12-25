@@ -17,10 +17,13 @@ extern volatile u32 *gMdecData; /* MDEC0 command/data */
 extern volatile u32 *gMdecStatus; /* MDEC1 control/status */
 extern volatile u32 *gDmaControl; /* DPCR */
 
-extern u8 gVlcPacked_h39B4[] asm("gVlcPacked");
+extern u8 gVlcPacked[];
+
+/* Unpack the table for DecDCTvlc2: runs of bytes, new or from before; then each value is XORed with the one four
+ * before it. */
 void DecDCTvlcBuild(u8 *a) {
     s32 o = 0;
-    u8 *s = gVlcPacked_h39B4;
+    u8 *s = gVlcPacked;
     u8 *d = a;
     s32 i, n;
     u8 c;
@@ -235,6 +238,7 @@ s32 MDEC_out_sync(void) {
     return 0;
 }
 
+/* The status register of the MDEC. */
 u32 MDEC_status(void) {
     return *gMdecStatus;
 }

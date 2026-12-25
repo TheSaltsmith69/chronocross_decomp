@@ -252,9 +252,7 @@ void cardDrawProgress(s32 x, s32 y, void *ot) {
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x51, ot, 0, 0x808080);
     for (i = 0; i < 2; i++) {
-        do { /* FAKE: only steers register allocation */
-            q = (POLY_G4 *)gPacket;
-        } while (0);
+        q = (POLY_G4 *)gPacket;
         p[i] = q;
         gPacket = (u8 *)(q + 1);
         setlen(p[i], 8);
@@ -776,8 +774,8 @@ s32 cardPage(s32 buffer) {
                 gCardStates[0] = gCardStates[1] = 0;
                 gCardProgressShown = 0;
                 gMenu.page = gCardPageBack;
-                menuPlaySoundVolume(0x19, 0x20);
-                menuPlaySoundVolume(0x76, 0x40);
+                menuPlaySoundVoices(0x19, 0x20);
+                menuPlaySoundVoices(0x76, 0x40);
                 gMenuResult = 1;
                 saveFree();
                 cardButtonsOn();
@@ -903,8 +901,8 @@ s32 cardPage(s32 buffer) {
         }
         gCardFrames++;
         if (gCardProgressShown >= 0xFF && gCardSoundPlayed == 0) {
-            menuPlaySoundVolume(0x19, 0x20);
-            menuPlaySoundVolume(0x76, 0x40);
+            menuPlaySoundVoices(0x19, 0x20);
+            menuPlaySoundVoices(0x76, 0x40);
             gCardSoundPlayed = 1;
         }
         if (gCardLoads == 0 && gCardBusyWith == 0 && gCardLoadResult == 1 && gCardProgressShown >= 0xFF) {

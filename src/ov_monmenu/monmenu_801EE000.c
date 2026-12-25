@@ -743,9 +743,9 @@ void monsterModelArrived(void) {
 }
 
 /* Is the file of a model small enough? Nothing calls it. */
-s32 monsterModelFits(s32 arg0) {
+s32 monsterModelFits(s32 model) {
     fileSetDirectory(0xE);
-    return fileSize((arg0 * 3) + 0xC3) <= 0xFFFF;
+    return fileSize((model * 3) + 0xC3) <= 0xFFFF;
 }
 
 /* Load the monster that was chosen. */

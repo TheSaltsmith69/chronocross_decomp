@@ -1060,20 +1060,14 @@ found:
 
 /* End: show everybody again and give back the memory; pausing is allowed again. */
 void programEnd(void) {
-    s32 number;
     s32 i;
     Actor *actor;
     BattleChar *who;
 
     i = 0;
-nextChar:
-    number = i;
-    i += 1;
-    who = lookupChar(number);
-    if (who != NULL) {
+    while ((who = lookupChar(i++)) != NULL) {
         actor = who->actor;
         actor->flags = (u16) (actor->flags & 0xFFFE);
-        goto nextChar;
     }
     toolsRemoveCommands(gEffectCommands);
     if (gMixBuffers != 0) {

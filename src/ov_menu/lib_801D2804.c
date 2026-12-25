@@ -26,15 +26,14 @@ s32 GetTimSize(u8 *s) {
     return (m + 0x10) * 4;
 }
 
-extern s32 Krom2Tim_h28B0(u8 *, s32 *, s32, s32, s32, s32, s32, s32) asm("Krom2Tim");
-extern void bzero_h28B0(void *, s32) asm("bzero");
-extern s32 func_803152B4_h28B0(s32) asm("func_803152B4");
-extern u8 *Krom2RawAdd_h28B0(s32) asm("Krom2RawAdd");
-extern s32 func_80314D88_h28B0(s32) asm("func_80314D88");
-extern void bcopy_h28B0(void *, void *, s32) asm("bcopy");
-extern void printfStub_h28B0(char *, ...) asm("printfStub");
+extern void bzero(void *, s32);
+extern s32 func_803152B4(s32);
+extern u8 *Krom2RawAdd(s32);
+extern s32 func_80314D88(s32);
+extern void bcopy(void *, void *, s32);
+extern void printfStub(char *, ...);
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
-s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
+s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
     s32 i, j, m, n, k, sz, more, x, row;
     u16 code;
@@ -42,8 +41,8 @@ s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 
     u16 *q;
 
     n = 0;
-    bzero_h28B0(w.img, 0x2000);
-    bzero_h28B0(w.out, 0x10000);
+    bzero(w.img, 0x2000);
+    bzero(w.out, 0x10000);
     k = 0;
     while (*s != 0 && n < 0x100) {
         if (*s == 10) {
@@ -54,20 +53,20 @@ s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 
                 code = (s[0] << 8) | s[1];
                 s += 2;
             } else {
-                code = func_803152B4_h28B0(*s);
+                code = func_803152B4(*s);
                 if (code == 0) {
-                    goto bad;
+                    return -1;
                 }
                 s++;
             }
             if ((u16)(code - 0x8140) < 0x37F) {
-                g = Krom2RawAdd_h28B0(0x8140);
+                g = Krom2RawAdd(0x8140);
             } else if ((u16)(code - 0x889F) < 0xFD4) {
-                g = Krom2RawAdd_h28B0(0x889F);
+                g = Krom2RawAdd(0x889F);
             } else {
                 goto err;
             }
-            bcopy_h28B0(g + func_80314D88_h28B0(code) * 30, w.img[n], 0x1E);
+            bcopy(g + func_80314D88(code) * 30, w.img[n], 0x1E);
             n++;
         }
     }
@@ -94,7 +93,7 @@ s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 
     } else {
         sz = ((n - 1) / 16 + 1) * 512;
     }
-    bzero_h28B0(buf, (sz + 0x10) * 4);
+    bzero(buf, (sz + 0x10) * 4);
     buf[0] = 0x10;
     buf[1] = 8;
     buf[2] = 0x2C;
@@ -116,8 +115,7 @@ s32 Krom2Tim_h28B0(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 
         }
         return 0;
 err:
-        printfStub_h28B0("bad sjis code 0x%x\n", code);
-bad:
+        printfStub("bad sjis code 0x%x\n", code);
         return -1;
     } else {
         for (j = 0; j < sz * 2; j += 2) {

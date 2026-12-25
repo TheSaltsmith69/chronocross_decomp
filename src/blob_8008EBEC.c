@@ -265,18 +265,22 @@ void modelMoveTexture(Model *m, s32 x, s32 y) {
         prim++;                                                                                                        \
     } while (count != 0)
 
+/* Move the texture page of textured triangles by x, y. */
 void moveTextureFT3(ModelFT3 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelFT3);
 }
 
+/* Move the texture page of shaded textured triangles by x, y. */
 void moveTextureGT3(ModelGT3 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelGT3);
 }
 
+/* Move the texture page of textured quads by x, y. */
 void moveTextureFT4(ModelFT4 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelFT4);
 }
 
+/* Move the texture page of shaded textured quads by x, y. */
 void moveTextureGT4(ModelGT4 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelGT4);
 }
@@ -325,18 +329,22 @@ void modelSetClut(Model *m, s32 x, s32 y) {
         prim++;                                          \
     } while (count != 0)
 
+/* Set the palette of textured triangles. */
 void setClutFT3(ModelFT3 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelFT3);
 }
 
+/* Set the palette of shaded textured triangles. */
 void setClutGT3(ModelGT3 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelGT3);
 }
 
+/* Set the palette of textured quads. */
 void setClutFT4(ModelFT4 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelFT4);
 }
 
+/* Set the palette of shaded textured quads. */
 void setClutGT4(ModelGT4 *prim, s32 count, s32 x, s32 y) {
     SET_CLUT(ModelGT4);
 }
@@ -386,10 +394,12 @@ void modelApplyUvAdd(Model *m) {
         prim++;                      \
     } while (count != 0)
 
+/* Move the texture of textured triangles inside its page by Model.uvAdd. */
 void applyUvAddFT3(Model *m, ModelFT3 *prim, s32 count) {
     MOVE_UV3(ModelFT3);
 }
 
+/* Move the texture of shaded textured triangles inside its page by Model.uvAdd. */
 void applyUvAddGT3(Model *m, ModelGT3 *prim, s32 count) {
     MOVE_UV3(ModelGT3);
 }
@@ -405,10 +415,12 @@ void applyUvAddGT3(Model *m, ModelGT3 *prim, s32 count) {
         prim++;                                    \
     } while (count != 0)
 
+/* Move the texture of textured quads inside its page by Model.uvAdd. */
 void applyUvAddFT4(Model *m, ModelFT4 *prim, s32 count) {
     MOVE_UV4(ModelFT4);
 }
 
+/* Move the texture of shaded textured quads inside its page by Model.uvAdd. */
 void applyUvAddGT4(Model *m, ModelGT4 *prim, s32 count) {
     MOVE_UV4(ModelGT4);
 }
@@ -515,18 +527,22 @@ void modelCalcVertNormals(Model *m) {
     }                                                   \
     gNormalFace = face
 
+/* Add the normals of plain triangles to their corners. */
 void addNormalsF3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelF3, i[0], i[2]);
 }
 
+/* Add the normals of textured triangles to their corners. */
 void addNormalsFT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelFT3, i0, i2);
 }
 
+/* Add the normals of shaded triangles to their corners. */
 void addNormalsG3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelG3, i[0], i[2]);
 }
 
+/* Add the normals of shaded textured triangles to their corners. */
 void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelGT3, i0, i2);
 }
@@ -560,18 +576,22 @@ void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     }                                                   \
     gNormalFace = face
 
+/* Add the normals of plain quads to their corners. */
 void addNormalsF4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelF4);
 }
 
+/* Add the normals of textured quads to their corners. */
 void addNormalsFT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelFT4);
 }
 
+/* Add the normals of shaded quads to their corners. */
 void addNormalsG4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelG4);
 }
 
+/* Add the normals of shaded textured quads to their corners. */
 void addNormalsGT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelGT4);
 }
@@ -674,34 +694,42 @@ void Kz_modelCalcNormalPolygon(Model *m) {
     }                                                                                                       \
     return out
 
+/* Work out the normals of plain triangles; returns where the next ones go. */
 SVECTOR *calcNormalsF3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelF3, i[0], prim->i[2]);
 }
 
+/* Work out the normals of textured triangles; returns where the next ones go. */
 SVECTOR *calcNormalsFT3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelFT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
+/* Work out the normals of shaded triangles; returns where the next ones go. */
 SVECTOR *calcNormalsG3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelG3, i[0], prim->i[2]);
 }
 
+/* Work out the normals of shaded textured triangles; returns where the next ones go. */
 SVECTOR *calcNormalsGT3(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelGT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
+/* Work out the normals of plain quads; returns where the next ones go. */
 SVECTOR *calcNormalsF4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelF4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
+/* Work out the normals of textured quads; returns where the next ones go. */
 SVECTOR *calcNormalsFT4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelFT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
+/* Work out the normals of shaded quads; returns where the next ones go. */
 SVECTOR *calcNormalsG4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelG4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
+/* Work out the normals of shaded textured quads; returns where the next ones go. */
 SVECTOR *calcNormalsGT4(Model *m, PrimList *p, SVECTOR *out) {
     FACE_NORMALS(ModelGT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
@@ -1611,6 +1639,7 @@ void actorFileCountVerts(ActorFile *file, s32 *n) {
     } while (count != 0);
 }
 
+/* How many corners an actor has. */
 void actorCountVerts(Actor *a, s32 *n) {
     actorFileCountVerts(a->model, n);
 }
@@ -1707,6 +1736,7 @@ void whitenColors(u16 *colors, s32 n) {
     }
 }
 
+/* Task: load the palette with its colors made white, one frame later give back the memory. */
 void whiteClutTask(ClutTask *t) {
     if (t->loaded == 0) {
         t->loaded = 1;
@@ -1830,10 +1860,12 @@ void actorFileMoveUvDown(void *file, s32 u, u16 v) {
         b += sizeof(type) / 4;                  \
     } while (--n != 0)
 
+/* Move the texture of textured triangles lower. */
 void moveUvDownFT3(ActorFT3 *prim, s32 n, u16 add) {
     CHANGE_UV(+=, ActorFT3, uv2, add);
 }
 
+/* Move the texture of textured quads lower. */
 void moveUvDownFT4(ActorFT4 *prim, s32 n, u16 add) {
     CHANGE_UV(+=, ActorFT4, uv23, add1);
 }
@@ -1843,10 +1875,12 @@ void actorFileMoveUvUp(void *file, s32 u, u16 v) {
     FOR_TEXTURED(file, moveUvUpFT3, moveUvUpFT4);
 }
 
+/* Move the texture of textured triangles higher. */
 void moveUvUpFT3(ActorFT3 *prim, s32 n, u16 add) {
     CHANGE_UV(-=, ActorFT3, uv2, add);
 }
 
+/* Move the texture of textured quads higher. */
 void moveUvUpFT4(ActorFT4 *prim, s32 n, u16 add) {
     CHANGE_UV(-=, ActorFT4, uv23, add1);
 }
@@ -1858,6 +1892,7 @@ void actorMoveUvDown(Actor *a) {
     actorFileMoveUvDown(a->model, add & 0xFF, add >> 8);
 }
 
+/* ... or higher. */
 void actorMoveUvUp(Actor *a) {
     u16 add = a->uvAdd;
 
@@ -1915,21 +1950,25 @@ void actorSetWhiteClut(Actor *a, u32 x, s32 y) {
     a->whiteClut = getClut(x, y);
 }
 
+/* How far its texture is moved. */
 void actorSetUvAdd(Actor *a, s16 add) {
     a->uvAdd = add;
 }
 
+/* Set the place, ... */
 void actorSetPos(Actor *a, VECTOR *pos) {
     a->pos.vx = pos->vx;
     a->pos.vy = pos->vy;
     a->pos.vz = pos->vz;
 }
 
+/* ... the turn, ... */
 void actorSetRot(Actor *a, SVECTOR *rot) {
     *(s32 *)&a->rot.vx = *(s32 *)&rot->vx;
     *(s32 *)&a->rot.vz = *(s32 *)&rot->vz;
 }
 
+/* ... the size, ... */
 void actorSetScale(Actor *a, SVECTOR *scale) {
     *(s32 *)&a->scale.vx = *(s32 *)&scale->vx;
     *(s32 *)&a->scale.vz = *(s32 *)&scale->vz;
@@ -1960,6 +1999,7 @@ void actorUpdateMatrices(Actor *a) {
     a->top = v.vy;
 }
 
+/* ... and the speed of the motion. */
 void actorSetMotionSpeed(Actor *a, s16 speed) {
     a->motionSpeed = speed;
 }
@@ -2622,6 +2662,7 @@ void headLookMove(Actor *a, Bone *unused, s32 bone) {
     }
 }
 
+/* Does nothing. */
 void actorEmpty1(void) {
 }
 
@@ -3043,9 +3084,11 @@ void colorLightsTask(LightsTask *t) {
     ApplyMatrixSV(&m, &t->lights[2], (SVECTOR *)gModelLight.m[2]);
 }
 
+/* Does nothing. */
 void actorEmpty2(void) {
 }
 
+/* Start the three colored lights around an actor. */
 void actorStartColorLights(Actor *a) {
     LightsTask *t = actorTaskStart(a, colorLightsTask);
 
@@ -3096,6 +3139,7 @@ void modelDrawHighlights(Model *m, u32 *ot) {
     t = c.b + light;                                \
     *(s8 *)&c.b = t < 0x100 ? t : -1
 
+/* Draw shaded textured triangles with highlights. */
 void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2;
     SVECTOR light, eye;
@@ -3190,6 +3234,7 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     }
 }
 
+/* Draw shaded textured quads with highlights. */
 void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2, c3;
     SVECTOR light, eye;
@@ -4509,6 +4554,8 @@ void actorDrawMeshFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3, 
 void actorDrawMeshFT3Far(Actor *, void *data, s32 count, u32 *ot);    /* ... MESH_FARTHEST */
 void actorDrawMeshFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4, ... */
 void actorDrawMeshFT4Far(Actor *, void *data, s32 count, u32 *ot);
+
+/* Draw the meshes of an actor, all that are not hidden, with light if they have any. */
 void actorDrawMeshes(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
@@ -4590,6 +4637,8 @@ void actorDrawMirroredFT3(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMirroredFT3Far(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMirroredFT4(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawMirroredFT4Far(Actor *, void *data, s32 count, u32 *ot);
+
+/* The same for a mirrored one. */
 void actorDrawMeshesMirrored(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 pad;
@@ -4651,6 +4700,8 @@ void actorDrawFadingFT3(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawFadingFT3Far(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawFadingFT4(Actor *, void *data, s32 count, u32 *ot);
 void actorDrawFadingFT4Far(Actor *, void *data, s32 count, u32 *ot);
+
+/* The same for a fading one: each polygon twice. */
 void actorDrawMeshesFading(Actor *a, u32 *ot) {
     CVECTOR c;
     s32 *p;
@@ -4820,6 +4871,7 @@ void modelDrawLit(Model *m, u32 *ot) {
     NEGATE(n2, normals[i2]) \
     NEGATE(n3, normals[i3])
 
+/* Draw plain triangles with light on each corner. */
 void drawLitF3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
@@ -4844,6 +4896,7 @@ void drawLitF3(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
+/* Draw textured triangles with light on each corner. */
 void drawLitFT3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
@@ -4871,6 +4924,7 @@ void drawLitFT3(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
+/* Draw shaded textured triangles with light on each corner. */
 void drawLitGT3(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2;
     s32 flag, opz, otz;
@@ -4896,6 +4950,7 @@ void drawLitGT3(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
+/* Draw plain quads with light on each corner. */
 void drawLitF4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;
@@ -4923,6 +4978,7 @@ void drawLitF4(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
+/* Draw textured quads with light on each corner. */
 void drawLitFT4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;
@@ -4954,6 +5010,7 @@ void drawLitFT4(Model *m, PrimList *list, u32 *ot) {
     }
 }
 
+/* Draw shaded textured quads with light on each corner. */
 void drawLitGT4(Model *m, PrimList *list, u32 *ot) {
     SVECTOR n0, n1, n2, n3;
     u32 flag;

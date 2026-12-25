@@ -267,9 +267,7 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
                 *(u32 *)&g->g.r0 = col[i] | 0x3A000000;
                 *(u32 *)&g->g.r1 = col[i];
                 *(u32 *)&g->g.r2 = *(u32 *)&g->g.r3 = col[i + 1];
-                __asm__(""); /* FAKE: scheduling barrier */
                 *(s32 *)&g->g.x0 = sxy;
-                __asm__(""); /* FAKE: scheduling barrier */
                 gte_AddPrim(&ot[z], g, 0x0800);
                 d = &g->mode;
                 d->tag.len = 1;
@@ -294,7 +292,6 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
             *(u32 *)&p->g.r0 = c | 0x32000000;
             *(u32 *)&p->g.r1 = col[0];
             *(u32 *)&p->g.r2 = col[0];
-            __asm__(""); /* FAKE: scheduling barrier */
             gte_AddPrim(&ot[z], p, 0x0600);
             d = &p->mode;
             d->tag.len = 1;
@@ -417,6 +414,7 @@ s32 scriptMirror(Actor *a) {
     return 2;
 }
 
+/* Script command: the actor is not mirrored any more. */
 s32 scriptMirrorOff(Actor *a) {
     actorResetDraw(a);
     actorClearFlags(a, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
@@ -429,6 +427,7 @@ void debugStopped(char *what, char *by) {
 
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", gDebugStoppedText);
 
+/* Stop the moves of an actor in a straight line. by: who stops them, for the debug message. */
 void stopMove(Actor *a, char *by) {
     ActorTask *t = 0;
 
@@ -454,6 +453,7 @@ void reportHop(Actor *a, char *by) {
     }
 }
 
+/* Stop its moves along an oval. */
 void stopOvalMove(Actor *a, char *by) {
     ActorTask *t = 0;
 
@@ -468,6 +468,7 @@ void stopOvalMove(Actor *a, char *by) {
     }
 }
 
+/* Stop its rotations. */
 void stopRotation(Actor *a, char *by) {
     ActorTask *t = 0;
 
@@ -494,6 +495,7 @@ MoveTask *moveToStart(Actor *a, VECTOR *to, s32 time) {
     return t;
 }
 
+/* Task: move an actor in a straight line; at the end it is exactly at the goal. */
 void moveTask(MoveTask *t) {
     s32 n = t->time;
     s32 d = gFrames;
@@ -1224,6 +1226,7 @@ s32 scriptSetRot(Actor *a) {
     return 2;
 }
 
+/* Task: turn an actor at a steady speed. */
 void rotTask(RotTask *t) {
     s32 n = t->time;
     s32 d = gFrames;
@@ -1415,6 +1418,8 @@ void pitchTask(PitchTask *n) {
     }
 }
 
+/* Tilt the first bone of an actor to an angle in so many frames; without time left, at once. unlock: the bone goes
+ * back to the motion at the end. */
 void pitchStart(Actor *a, s16 time, s16 to, s16 unlock) {
     s32 t = time + a->late;
     PitchTask *q;
@@ -1438,6 +1443,7 @@ void pitchStart(Actor *a, s16 time, s16 to, s16 unlock) {
     }
 }
 
+/* Stop that. */
 void pitchStop(Actor *a) {
     ActorTask *t = 0;
 
@@ -1801,6 +1807,7 @@ s32 kz_GetCommon(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: hitKind. Arguments: which character, variable. */
 s32 kz_GetHitType(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1812,6 +1819,7 @@ s32 kz_GetHitType(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: 1 if it is dead. Arguments: which character, variable. */
 s32 kz_GetDeath(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1823,6 +1831,8 @@ s32 kz_GetDeath(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: the lower half of its flags. Arguments: which character,
+ * variable. */
 s32 kz_GetStatusL(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1834,6 +1844,8 @@ s32 kz_GetStatusL(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: the upper half of its flags. Arguments: which character,
+ * variable. */
 s32 kz_GetStatusH(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1845,6 +1857,8 @@ s32 kz_GetStatusH(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: its status bits, part 0. Arguments: which character,
+ * variable. */
 s32 kz_GetBtStatus0(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1856,6 +1870,8 @@ s32 kz_GetBtStatus0(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: its status bits, part 1. Arguments: which character,
+ * variable. */
 s32 kz_GetBtStatus1(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1867,6 +1883,8 @@ s32 kz_GetBtStatus1(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: its status bits, part 2. Arguments: which character,
+ * variable. */
 s32 kz_GetBtStatus2(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1878,6 +1896,8 @@ s32 kz_GetBtStatus2(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: its status bits, part 3. Arguments: which character,
+ * variable. */
 s32 kz_GetBtStatus3(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1913,6 +1933,7 @@ s32 kz_GetMonBit(Actor *a) {
     return 3;
 }
 
+/* Script command: put a value of a character into a variable: its sex. Arguments: which character, variable. */
 s32 kz_GetOption(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -1943,11 +1964,13 @@ s32 scriptGetSignal(Actor *a) {
     return 2;
 }
 
+/* Script command: give its actor a signal, for others to see. */
 s32 scriptSetSignal(Actor *a) {
     a->signal = a->args[1];
     return 2;
 }
 
+/* Script command: put the model number of its own character into a variable. */
 s32 kz_GetModelNum(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleChar(a);
@@ -1959,6 +1982,7 @@ s32 kz_GetModelNum(Actor *a) {
     return 2;
 }
 
+/* Script command: put bits 4 to 6 of the flags of its own character into a variable. */
 s32 kz_GetPnum(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleChar(a);
@@ -2035,6 +2059,7 @@ s32 kz_CheckEquipBraveGoods(Actor *a) {
     return 2;
 }
 
+/* Script command: put a value of a character into a variable: its damage. Arguments: which character, variable. */
 s32 kz_GetBeta(Actor *a) {
     s16 *arg = a->args;
     BattleChar *c = findBattleCharFirst(a, arg[1]);
@@ -2074,6 +2099,7 @@ void partBlinkStep(BlinkTask *task, s32 again) {
     }
 }
 
+/* Task: blink, the next step whenever its time is over. */
 void partBlinkTask(BlinkTask *t) {
     s16 v = t->time - gFrames;
 
@@ -2199,11 +2225,13 @@ s32 scriptClutPos(Actor *a) {
     return 3;
 }
 
+/* Script command: the actor has a shadow. */
 s32 scriptShadowOn(Actor *a) {
     actorSetFlags(a, ACTOR_SHADOW);
     return 1;
 }
 
+/* Script command: it has none. */
 s32 scriptShadowOff(Actor *a) {
     actorClearFlags(a, ACTOR_SHADOW);
     return 1;
@@ -2260,6 +2288,7 @@ s32 kz_BlinkOn(Actor *a) {
     return 1;
 }
 
+/* Script command: the actor does not blink any more, its eyes are open. */
 s32 scriptBlinkOff(Actor *a) {
     actorClearFlags(a, ACTOR_BLINKS);
     actorSetEyes(a, 0);
@@ -2334,6 +2363,7 @@ s32 scriptGeneratorAlways(Actor *a) {
     return 3;
 }
 
+/* Script command: forget the particle generator that was started last. */
 s32 scriptGeneratorForget(void) {
     gGenStartedLast = 0;
     return 1;
@@ -2827,13 +2857,11 @@ void backColorTask(ColorTask *task) {
         actorTaskEnd(task);
         return;
     }
-    do { /* FAKE: only steers register allocation */
-        t = task;
-        t->r += t->dr * d;
-        t->g += t->dg * d;
-        t->b += t->db * d;
-        SetBackColor(t->r >> 4, t->g >> 4, t->b >> 4);
-    } while (0);
+    t = task;
+    t->r += t->dr * d;
+    t->g += t->dg * d;
+    t->b += t->db * d;
+    SetBackColor(t->r >> 4, t->g >> 4, t->b >> 4);
 }
 
 /* Start it: arg[1] frames, from color arg[2] to arg[4]. */

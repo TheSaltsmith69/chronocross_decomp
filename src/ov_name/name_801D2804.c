@@ -54,8 +54,8 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 f);
 void nameDrawBackground(u32 *ot);
 void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot);
 void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb);
-void nameLoadPortrait(s32 arg0);
-void nameSound(s32 arg0);
+void nameLoadPortrait(s32 character);
+void nameSound(s32 sound);
 s32 func_801D6328(s32, s32, s32, s32, s32);   /* not in this program: that is where the menu has it. The function that calls it is not used. */
 
 /* ASCII to game text. */
@@ -1072,8 +1072,9 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
     }
 }
 
-void nameDrawSmallDigitsWhite(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_801D6328(arg0, arg1, arg2, 0x808080, arg3);
+/* The same in white. Not used; it calls the function at its place in the menu. */
+void nameDrawSmallDigitsWhite(s32 x, s32 y, s32 text, s32 ot) {
+    func_801D6328(x, y, text, 0x808080, ot);
 }
 
 /* Draw digits with the letters in the video memory. */
@@ -1131,9 +1132,9 @@ u8 *nameArchiveText(s32 a, s32 b) {
     return t + ((u16 *)t)[b];
 }
 
-/* Message arg1 of a list. */
-s32 nameMessage(s32 arg0, s32 arg1) {
-    return arg0 + *(u16 *)(arg1 * 2 + arg0);
+/* Message n of a list. */
+s32 nameMessage(s32 list, s32 n) {
+    return list + *(u16 *)(n * 2 + list);
 }
 
 /* Draw with the colour (packed r, g, b bytes) dimmed by the menu fade level (gNameBrightness / 128). */
@@ -1173,6 +1174,7 @@ void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
     AddPrim(ot, p);
 }
 
+/* The second byte of a color. */
 static __inline__ u8 ColG(u32 c) { return c >> 8; }
 static __inline__ u8 ColB(u32 c) { return c >> 16; }
 /* Draw a large portrait (0x80 x 0xE0 pixels) in two halves. */
@@ -1230,9 +1232,9 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
     AddPrim(ot, m);
 }
 
-/* Draw the needle, arg2: its angle. */
-void nameDrawNeedle(s32 arg0, s32 arg1, s16 arg2, u32 *arg3) {
-    nameDrawModel(arg0, arg1, 0x1000, arg2, 0, 0, gNameNeedle, arg3, 0x707070);
+/* Draw the needle at this angle. */
+void nameDrawNeedle(s32 x, s32 y, s16 angle, u32 *ot) {
+    nameDrawModel(x, y, 0x1000, angle, 0, 0, gNameNeedle, ot, 0x707070);
 }
 
 /* The needle turning to the chosen button, and the buttons. */
@@ -1370,14 +1372,14 @@ void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     modelDraw(model, gOt + 5);
 }
 
-/* Allocates a 0x7220-byte buffer, fills it from `arg0 + 0xD`, uploads it (with gNameUploading set
+/* Allocates a 0x7220-byte buffer, fills it from `character + 0xD`, uploads it (with gNameUploading set
  * while the transfer runs), then frees it. */
-void nameLoadPortrait(s32 arg0) {
+void nameLoadPortrait(s32 character) {
     void *buf;
 
     fileSetDirectory(9);
     buf = memAlloc(0x7220, 0, 6);
-    fileLoad(arg0 + 0xD, buf, 0);
+    fileLoad(character + 0xD, buf, 0);
     filesWait(0);
     gNameUploading = 1;
     timToVram(buf, 0, 0x1C2, 0x2C0, 0);
@@ -1387,11 +1389,11 @@ void nameLoadPortrait(s32 arg0) {
 }
 
 /* Play a sound. */
-void nameSound(s32 arg0) {
-    soundPlay(arg0, 0x40, 0x80, 0x7F);
+void nameSound(s32 sound) {
+    soundPlay(sound, 0x40, 0x80, 0x7F);
 }
 
-/* Play a sound with this volume. */
-void nameSoundVolume(s32 arg0, s32 arg1) {
-    soundPlay(arg0, arg1, 0x80, 0x7F);
+/* Play a sound with these voices. */
+void nameSoundVoices(s32 sound, s32 voices) {
+    soundPlay(sound, voices, 0x80, 0x7F);
 }

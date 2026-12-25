@@ -904,20 +904,20 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
 }
 
 /* Step for a value that gets to `to` in so many frames. It is a fraction with `shift` bits. */
-s32 fadeCalcStep(s32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 mask = (1 << arg3) - 1;
-    s32 v = *arg0 & ~mask;
-    arg1 <<= arg3;
-    arg3 = arg1 - v;
-    arg3 /= arg2;
-    *arg0 = v;
-    if (arg1 < v) {
-        *arg0 = v | mask;
-        arg3--;
+s32 fadeCalcStep(s32 *value, s32 to, s32 frames, s32 shift) {
+    s32 mask = (1 << shift) - 1;
+    s32 v = *value & ~mask;
+    to <<= shift;
+    shift = to - v;
+    shift /= frames;
+    *value = v;
+    if (to < v) {
+        *value = v | mask;
+        shift--;
     } else {
-        arg3++;
+        shift++;
     }
-    return arg3;
+    return shift;
 }
 
 /* Instrument for a track; start: where the sample begins. */
@@ -1972,8 +1972,8 @@ void cmdStreamStop(void) {
 }
 
 /* SND_STREAM_VOLUME */
-void cmdStreamVolume(s32 *arg0) {
-    s32 v = *arg0;
+void cmdStreamVolume(s32 *args) {
+    s32 v = *args;
     gSoundStream.volumeTime = 0;
     gSoundStream.volume = v;
     if (gSoundStream.hwVoices != 0) {
@@ -1983,25 +1983,25 @@ void cmdStreamVolume(s32 *arg0) {
 }
 
 /* SND_STREAM_FADE */
-void cmdStreamFade(s32 *arg0) {
+void cmdStreamFade(s32 *args) {
     s16 d;
-    if (arg0[0] == 0) {
+    if (args[0] == 0) {
         d = 1;
     } else {
-        d = arg0[0];
+        d = args[0];
     }
-    gSoundStream.volumeStep = (s16)((s16)(arg0[1] - gSoundStream.volume) / d);
+    gSoundStream.volumeStep = (s16)((s16)(args[1] - gSoundStream.volume) / d);
     gSoundStream.volumeTime = d;
 }
 
 /* The next part of the buffer: it is a ring. */
-u32 streamNextPart(u32 *arg0) {
+u32 streamNextPart(u32 *part) {
     gSoundStream.played++;
-    (*arg0)++;
-    if (gSoundStream.nparts - 1 < *arg0) {
-        *arg0 = 0;
+    (*part)++;
+    if (gSoundStream.nparts - 1 < *part) {
+        *part = 0;
     }
-    return *arg0;
+    return *part;
 }
 
 /* Start the stream. It plays from two buffers in the memory of the SPU at 0xF100 and 0x10100, each with a half for the left and
@@ -2047,12 +2047,12 @@ void streamBegin(void) {
 }
 
 /* Start the voices and wait for the second buffer. */
-void streamVoicesStart(s32 arg0, s32 addr, void (*cb)()) {
+void streamVoicesStart(s32 size, s32 addr, void (*cb)()) {
     if (gSoundStream.hwVoices != 0) {
         SpuSetTransferCallback(0);
         gSpuTransfer = 0;
         if (gSoundStream.total > 0xE60) {
-            gSoundStream.read += arg0;
+            gSoundStream.read += size;
             SpuSetIRQCallback(cb);
         } else {
             SpuSetIRQCallback(streamEnd);

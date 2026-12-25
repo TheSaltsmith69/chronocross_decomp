@@ -40,7 +40,7 @@ nameDrawOrnament = 0x801D597C; // type:func
 nameDrawModel = 0x801D5B64; // type:func
 nameLoadPortrait = 0x801D5D98; // type:func
 nameSound = 0x801D5E30; // type:func
-nameSoundVolume = 0x801D5E58; // type:func
+nameSoundVoices = 0x801D5E58; // type:func
 
 // ---- ov_field ----
 timToVram = 0x800DC7EC; // type:func

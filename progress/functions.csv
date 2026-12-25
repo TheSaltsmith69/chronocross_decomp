@@ -3183,7 +3183,7 @@ menuPortraitsLoad,801D8E98,ov_menu/menu_801D3174,ov_menu,144,1
 menuPortraitsLoaded,801D8F28,ov_menu/menu_801D3174,ov_menu,344,1
 menuDrawLineFrame,801D9080,ov_menu/menu_801D3174,ov_menu,416,1
 menuPlaySound,801D9220,ov_menu/menu_801D3174,ov_menu,40,1
-menuPlaySoundVolume,801D9248,ov_menu/menu_801D3174,ov_menu,36,1
+menuPlaySoundVoices,801D9248,ov_menu/menu_801D3174,ov_menu,36,1
 cardDrawFileIcon,801D926C,ov_menu/menu_801D3174,ov_menu,272,1
 cardReadFileIcon,801D937C,ov_menu/menu_801D3174,ov_menu,180,1
 mainPageInit,801D9430,ov_menu/menu_801D3174,ov_menu,348,1
@@ -3497,7 +3497,7 @@ nameDrawOrnament,801D597C,ov_name/name_801D2804,ov_name,488,1
 nameDrawModel,801D5B64,ov_name/name_801D2804,ov_name,564,1
 nameLoadPortrait,801D5D98,ov_name/name_801D2804,ov_name,152,1
 nameSound,801D5E30,ov_name/name_801D2804,ov_name,40,1
-nameSoundVolume,801D5E58,ov_name/name_801D2804,ov_name,36,1
+nameSoundVoices,801D5E58,ov_name/name_801D2804,ov_name,36,1
 shopMain,801D2804,ov_shop/shop_801D2804,ov_shop,1048,1
 traderMain,801D2C1C,ov_shop/shop_801D2804,ov_shop,1048,1
 smithMain,801D3034,ov_shop/shop_801D2804,ov_shop,1048,1
@@ -3619,7 +3619,7 @@ shopDrawOrnament,801DEF10,ov_shop/shop_801D2804,ov_shop,488,1
 shopDrawModel,801DF0F8,ov_shop/shop_801D2804,ov_shop,564,1
 shopLoadPicture,801DF32C,ov_shop/shop_801D2804,ov_shop,152,1
 shopSound,801DF3C4,ov_shop/shop_801D2804,ov_shop,40,1
-shopSoundVolume,801DF3EC,ov_shop/shop_801D2804,ov_shop,36,1
+shopSoundVoices,801DF3EC,ov_shop/shop_801D2804,ov_shop,36,1
 charHasToStay,801EE000,ov_party/party_801EE000,ov_party,60,1
 charIsGone,801EE03C,ov_party/party_801EE000,ov_party,60,1
 partyMenuPortraitLoad,801EE078,ov_party/party_801EE000,ov_party,124,1

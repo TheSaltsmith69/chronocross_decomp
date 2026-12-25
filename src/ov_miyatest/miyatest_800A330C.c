@@ -15,6 +15,7 @@ extern s8 gTestFrameWait;                   /* vertical blanks to wait for besid
 #define popStack() __asm__ ("addiu $sp, $sp, 4\nlw $sp, 0($sp)" : : : "memory")
 #define FAST_STACK 0x1F8003FC           /* at the end of the fast memory */
 
+/* Does nothing. */
 void miyatestEmpty1(void) {
 }
 
@@ -73,6 +74,7 @@ void miyatestDraw(void) {
     miyatestDrawFloor();
 }
 
+/* Does nothing. */
 void miyatestEmpty2(void) {
 }
 
@@ -193,6 +195,7 @@ void miyatestScreenInit(void) {
     SET_BUFFER(q)
 }
 
+/* Picture on, then frame after frame without end. */
 void miyatestLoop(void) {
     s32 unused[2]; /* FAKE: unused */
 
@@ -233,6 +236,7 @@ void miyatestMain(void) {
     }
 }
 
+/* Before the first frame: nothing to do. */
 void miyatestInit(void) {
     miyatestEmpty2();
 }

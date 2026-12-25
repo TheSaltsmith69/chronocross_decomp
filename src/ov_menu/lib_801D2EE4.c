@@ -1,69 +1,74 @@
 #include "common.h"
 
-typedef struct { s32 state, size; u16 next; u8 name[0x16]; } Ce_h2EE4;
-typedef struct { u8 v[0x20]; } C32_h2EE4;
-typedef struct { u8 v[4]; } C4_h2EE4;
-extern s32 _card_format_h2EE4(s32) asm("_card_format");
-extern u8 gCardFormatFrame_h2EE4[] asm("gCardFormatFrame");
-extern Ce_h2EE4 gCardFormatEntries_h2EE4[] asm("gCardFormatEntries");
-extern s32 gCardFormatBroken_h2EE4[] asm("gCardFormatBroken");
-extern void bzero_h2EE4(void *, s32) asm("bzero");
-extern s32 cardWriteChecked_h2EE4(s32, s32, u8 *) asm("cardWriteChecked");
-extern void _new_card_h2EE4(void) asm("_new_card");
-extern s32 _card_read_h2EE4(s32, s32, u8 *) asm("_card_read");
-extern s32 _card_status_h2EE4(s32) asm("_card_status");
-extern s32 _card_load_h2EE4(s32) asm("_card_load");
-static __inline__ s32 rd_h2EE4(s32 ch, s32 sec, u8 *buf) {
-    _new_card_h2EE4();
-    if (_card_read_h2EE4(ch, sec, buf) == 1) {
-        while (!(_card_status_h2EE4(ch >> 4) & 1)) {
+typedef struct { s32 state, size; u16 next; u8 name[0x16]; } CardEntry;
+typedef struct { u8 v[0x20]; } Bytes32;
+typedef struct { u8 v[4]; } Bytes4;
+extern u8 gCardFormatFrame[];
+extern CardEntry gCardFormatEntries[];
+extern s32 gCardFormatBroken[];
+extern void bzero(void *, s32);
+extern s32 cardWriteChecked(s32, s32, u8 *);
+extern void _new_card(void);
+extern s32 _card_read(s32, s32, u8 *);
+extern s32 _card_status(s32);
+extern s32 _card_load(s32);
+
+/* Read one frame of a memory card and wait for it; 1: it worked. */
+static __inline__ s32 cardReadFrame(s32 ch, s32 sec, u8 *buf) {
+    _new_card();
+    if (_card_read(ch, sec, buf) == 1) {
+        while (!(_card_status(ch >> 4) & 1)) {
         }
         return 1;
     }
     return 0;
 }
-static __inline__ s32 wr_h2EE4(s32 ch, u8 *buf) {
-    bzero_h2EE4(buf, 0x80);
+
+/* Write frame 0, which begins with MC. */
+static __inline__ s32 cardWriteHead(s32 ch, u8 *buf) {
+    bzero(buf, 0x80);
     buf[0] = 'M';
     buf[1] = 'C';
-    return cardWriteChecked_h2EE4(ch, 0, buf);
+    return cardWriteChecked(ch, 0, buf);
 }
-s32 _card_format_h2EE4(s32 ch) {
+
+/* Format a memory card: 15 free directory entries, 20 empty entries for broken frames, then the head. 1: it worked. */
+s32 _card_format(s32 ch) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        Ce_h2EE4 *e;
-        bzero_h2EE4(gCardFormatFrame_h2EE4, 0x80);
-        e = &gCardFormatEntries_h2EE4[i];
-        bzero_h2EE4(e, 0x20);
-        gCardFormatEntries_h2EE4[i].state = 0xA0;
-        gCardFormatEntries_h2EE4[i].size = 0;
-        gCardFormatEntries_h2EE4[i].next = 0xFFFF;
-        *(C32_h2EE4 *)gCardFormatFrame_h2EE4 = *(C32_h2EE4 *)e;
-        if (cardWriteChecked_h2EE4(ch, i + 1, gCardFormatFrame_h2EE4) != 1) {
+        CardEntry *e;
+        bzero(gCardFormatFrame, 0x80);
+        e = &gCardFormatEntries[i];
+        bzero(e, 0x20);
+        gCardFormatEntries[i].state = 0xA0;
+        gCardFormatEntries[i].size = 0;
+        gCardFormatEntries[i].next = 0xFFFF;
+        *(Bytes32 *)gCardFormatFrame = *(Bytes32 *)e;
+        if (cardWriteChecked(ch, i + 1, gCardFormatFrame) != 1) {
             return 0;
         }
     }
     for (i = 0; i < 20; i++) {
-        gCardFormatBroken_h2EE4[i] = -1;
-        bzero_h2EE4(gCardFormatFrame_h2EE4, 0x80);
-        *(C4_h2EE4 *)gCardFormatFrame_h2EE4 = *(C4_h2EE4 *)&gCardFormatBroken_h2EE4[i];
-        if (cardWriteChecked_h2EE4(ch, i + 16, gCardFormatFrame_h2EE4) != 1) {
+        gCardFormatBroken[i] = -1;
+        bzero(gCardFormatFrame, 0x80);
+        *(Bytes4 *)gCardFormatFrame = *(Bytes4 *)&gCardFormatBroken[i];
+        if (cardWriteChecked(ch, i + 16, gCardFormatFrame) != 1) {
             return 0;
         }
     }
-    if (wr_h2EE4(ch, gCardFormatFrame_h2EE4) != 1) {
+    if (cardWriteHead(ch, gCardFormatFrame) != 1) {
         return 0;
     }
-    bzero_h2EE4(gCardFormatFrame_h2EE4, 0x80);
-    if (rd_h2EE4(ch, 0, gCardFormatFrame_h2EE4) != 1) {
+    bzero(gCardFormatFrame, 0x80);
+    if (cardReadFrame(ch, 0, gCardFormatFrame) != 1) {
         return 0;
     }
-    _new_card_h2EE4();
-    if (_card_load_h2EE4(ch) != 1) {
+    _new_card();
+    if (_card_load(ch) != 1) {
         return 0;
     }
-    while (!(_card_status_h2EE4(ch >> 4) & 1)) {
+    while (!(_card_status(ch >> 4) & 1)) {
     }
     return 1;
 }

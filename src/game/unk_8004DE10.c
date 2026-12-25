@@ -130,14 +130,14 @@ void soundTrackInit(SoundTrack *track, u8 *commands) {
 }
 
 /* The voices that these tracks have. */
-u32 voicesOfMask(SoundTrack *arg0, u32 arg1) {
+u32 voicesOfMask(SoundTrack *track, u32 mask) {
     u32 i;
     u32 r;
     i = 0;
     r = 0;
-    for (; i < 32; i++, arg0++) {
-        if (arg1 & (1 << i)) {
-            u32 v = arg0->voice.hw;
+    for (; i < 32; i++, track++) {
+        if (mask & (1 << i)) {
+            u32 v = track->voice.hw;
             if (v < 24) {
                 r |= 1 << v;
             }
@@ -238,23 +238,23 @@ void songStart(SongFile *s, u32 msk) {
 }
 
 /* Stop a song; number: only if it is this one, 0: always. */
-void songEnd(Song *arg0, SoundTrack *arg1, u32 arg2) {
-    if (arg0->tracks != 0 && (arg2 == 0 || arg2 == arg0->number)) {
+void songEnd(Song *song, SoundTrack *track, u32 number) {
+    if (song->tracks != 0 && (number == 0 || number == song->number)) {
         u32 i;
         Song **s;
-        arg0->noteOff = -1;
+        song->noteOff = -1;
         for (i = 32; i != 0; i--) {
-            arg1->length = 3;
-            arg1->gate = 1;
-            arg1->next = gTrackDoesNothing;
-            arg1++;
+            track->length = 3;
+            track->gate = 1;
+            track->next = gTrackDoesNothing;
+            track++;
         }
-        arg0->number = 0;
-        arg0->notes = 0;
-        arg0->noteOn = 0;
+        song->number = 0;
+        song->notes = 0;
+        song->noteOn = 0;
         s = gVoiceSongs;
         for (i = 0; i < 24; i++, s++) {
-            if (*s == arg0) {
+            if (*s == song) {
                 *s = NULL;
                 voiceSetRelease(i, 5, 3);
             }
@@ -379,14 +379,14 @@ void soundTrackStart(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
 }
 
 /* Take a voice away from the song. */
-void voiceTakeFromSong(SoundTrack *arg0, u32 arg1) {
+void voiceTakeFromSong(SoundTrack *track, u32 voice) {
     u32 i;
     Song *cur;
     u32 k;
-    if (arg1 < 24) {
-        for (i = 0, k = 24, cur = gSong; i < 32; i++, arg0++) {
-            if (arg0->voice.hw == arg1) {
-                arg0->voice.hw = k;
+    if (voice < 24) {
+        for (i = 0, k = 24, cur = gSong; i < 32; i++, track++) {
+            if (track->voice.hw == voice) {
+                track->voice.hw = k;
                 cur->notes &= ~(1 << i);
             }
         }
@@ -1476,7 +1476,7 @@ void cmdPauseSounds(void) {
 }
 
 /* SND_RESUME_SOUNDS */
-void cmdResumeSounds(void *arg0) {
+void cmdResumeSounds(void *unused) {
     u32 m;
     u32 bit;
     SoundTrack *p;
@@ -1571,12 +1571,12 @@ void cmdNothing(void) {
 }
 
 /* Change the kind of reverb. */
-void reverbSetMode(s32 arg0) {
+void reverbSetMode(s32 wanted) {
     s32 mode;
     SpuGetReverbModeType(&mode);
-    if (mode != arg0) {
+    if (mode != wanted) {
         SpuSetReverb(0);
-        SpuSetReverbModeType(arg0 | 0x100);
+        SpuSetReverbModeType(wanted | 0x100);
         SpuSetReverb(1);
     }
 }

@@ -473,7 +473,7 @@ void cdListRetry(s32 what) {
 }
 
 /* Try again after an error. */
-void cdListGoOn(s32 arg0) {
+void cdListGoOn(s32 unused) {
     gCdTryAgain = 0;
     cdListNext(gCdList);
 }

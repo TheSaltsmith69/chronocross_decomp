@@ -75,6 +75,7 @@ void func_8033362C(void *);
 void func_80336EEC(void *);
 void func_80340544(void *);
 
+/* Read the head of a file. */
 static inline void readHead(u16 *dst, u16 *src) {
     *dst = *src;
 }
@@ -237,6 +238,7 @@ static inline s32 copyType(u8 type) {
     }
 }
 
+/* Put a resource in the list; it belongs to file, if it has no owner yet. */
 static inline void link(Resource *r, ResourceFile *file) {
     r->next = gResources;
     gResources = r;
@@ -249,6 +251,7 @@ static inline void link(Resource *r, ResourceFile *file) {
     }
 }
 
+/* Put a resource in the list with the owner in flags. */
 static inline void linkAs(Resource *r, u32 flags) {
     Resource *first = gResources;
 
@@ -560,6 +563,7 @@ void resourceMake(Resource *r) {
     r->flags |= 0x80000000;
 }
 
+/* The size of a TIM picture, with its palette if it has one. */
 static inline s32 timSize(TimHeader *tim) {
     if (tim->flags & 8) {    /* with a palette */
         return ((TimHeader *)((s32)tim + tim->size))->size + tim->size + 8;

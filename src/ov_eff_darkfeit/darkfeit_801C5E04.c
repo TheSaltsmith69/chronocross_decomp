@@ -677,29 +677,27 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
                                         AddPrim(&gOt[otz], pk2);
                                     }
                                     if (pk->r0 < 0x40) {
-                                        do { /* FAKE: the loop depth decides two registers */
-                                            Sh *h = &pts[cnt++];
-                                            h->v[0].vx = v0->vx;
-                                            h->v[0].vy = v0->vy;
-                                            h->v[0].vz = v0->vz;
-                                            h->v[1].vx = v1->vx;
-                                            h->v[1].vy = v1->vy;
-                                            h->v[1].vz = v1->vz;
-                                            h->v[2].vx = v2->vx;
-                                            h->v[2].vy = v2->vy;
-                                            h->v[2].vz = v2->vz;
-                                            h->quad = 0;
-                                            h->tpage = pk->tpage;
-                                            h->clut = pk->clut;
-                                            h->clut2 = actor->whiteClut;
-                                            h->u0 = q3->u0;
-                                            h->u1 = q3->u1;
-                                            h->u2 = q3->u2;
-                                            h->v0 = q3->v0;
-                                            h->v1 = q3->v1;
-                                            h->v2 = q3->v2;
-                                            h->used = 0;
-                                        } while (0);
+                                        Sh *h = &pts[cnt++];
+                                        h->v[0].vx = v0->vx;
+                                        h->v[0].vy = v0->vy;
+                                        h->v[0].vz = v0->vz;
+                                        h->v[1].vx = v1->vx;
+                                        h->v[1].vy = v1->vy;
+                                        h->v[1].vz = v1->vz;
+                                        h->v[2].vx = v2->vx;
+                                        h->v[2].vy = v2->vy;
+                                        h->v[2].vz = v2->vz;
+                                        h->quad = 0;
+                                        h->tpage = pk->tpage;
+                                        h->clut = pk->clut;
+                                        h->clut2 = actor->whiteClut;
+                                        h->u0 = q3->u0;
+                                        h->u1 = q3->u1;
+                                        h->u2 = q3->u2;
+                                        h->v0 = q3->v0;
+                                        h->v1 = q3->v1;
+                                        h->v2 = q3->v2;
+                                        h->used = 0;
                                     }
                                 }
                             }
