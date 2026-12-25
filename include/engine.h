@@ -100,6 +100,8 @@ typedef struct {
     s32 vx, vy, vz;
 } Vec3;
 
+struct SchedulerTask;
+
 /* Script message for an effect's entry function: arguments start at offset 4. */
 typedef union {
     s32 w[8];
@@ -247,6 +249,18 @@ typedef struct {
     s32 flags;        /* 0x88 */
 } Particle;
 
+/* A path through some points. */
+typedef struct {
+    s16 x, y, z;
+    u16 t;            /* how much of the path is behind it, 0x1000: all */
+} PathPoint;
+typedef struct {
+    s32 count, length;
+    s32 w8;
+    PathPoint end;    /* 0x0C */
+    PathPoint points[1];
+} Path;
+
 /* Entry in the task memory (D_1F800008); `next` counts words from the start of that memory. */
 typedef struct {
     u32 next : 16, prev : 15, used : 1;
@@ -371,6 +385,20 @@ typedef struct {
 
 typedef struct { u8 b[22]; } Glyph;
 typedef struct { u16 held, pressed, h4, repeat; } Pad;   /* buttons */
+/* All about a controller; starts as a Pad. */
+typedef struct {
+    u16 held, pressed, released, repeat;
+    s16 raw;          /* 0x08, held before the button settings change it */
+    u32 holdTime;     /* 0x0C, frames without a change */
+    s32 time;         /* 0x10, when it was read */
+    u8 analog;        /* 0x14 */
+    u8 motors;        /* its motors can be used */
+    u8 rightX, rightY; /* the sticks, 0x80 is the middle */
+    u8 stickX, stickY;
+    u8 motorNow[2];   /* 0x1A, what the motors do: small (on or off), big (how strong) ... */
+    u8 motorNext[2];  /* ... and will do, collected during the frame */
+    u8 pad1E[2];
+} Controller;
 #define PAD_OK 0x20
 #define PAD_CANCEL 0x40
 #define PAD_UP 0x1000
@@ -439,7 +467,7 @@ s32 func_80027684(s32 y, s32 x);               /* angle */
 void func_80029C68(void *script);
 void func_80029C94(void *script);
 void func_80029F58(Resource *);
-void func_8002A1DC(void *, s32 name);
+struct SchedulerTask *func_8002A1DC(void *, s32 name);   /* start a scheduler (a script) */
 void func_8002A228(s32);
 Resource *func_8002AAAC(Resource *, s32);
 void func_8002AD1C(void *, s32, s32);

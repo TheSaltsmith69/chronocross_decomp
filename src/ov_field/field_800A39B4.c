@@ -10731,7 +10731,7 @@ void func_800C533C(void) {
 void func_800C5370(void) {
     s32 moved = 0;
 
-    if (CONTROLLERS.first.b14 == 1) {
+    if (CONTROLLERS.first.analog == 1) {
         if ((u32)(CONTROLLERS.first.stickY - 0x4C) >= 0x69 || CONTROLLERS.first.stickX < 0x4C || CONTROLLERS.first.stickX >= 0xB5) {
             moved = 1;
         }
@@ -10792,7 +10792,7 @@ void func_800C540C(void) {
                         D_1F800004->w270.w &= ~2;
                     }
                 }
-                if (CONTROLLERS.first.b14 == 1) {
+                if (CONTROLLERS.first.analog == 1) {
                     D_800E3A1C = func_800AF4B4(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F);
                     D_800E561C = D_800E3A1C;
                     if (CONTROLLERS.first.stickY >= 0x4C && CONTROLLERS.first.stickY <= 0xB4 && CONTROLLERS.first.stickX >= 0x4C && CONTROLLERS.first.stickX <= 0xB4) {
@@ -10817,8 +10817,8 @@ void func_800C540C(void) {
                             }
                         }
                     }
-                    if (!(CONTROLLERS.first.b17 >= 0x4C && CONTROLLERS.first.b17 <= 0xB4 && CONTROLLERS.first.b16 >= 0x4C && CONTROLLERS.first.b16 <= 0xB4)) {
-                        D_1F800004->angle = (-func_80027684(0x7F - CONTROLLERS.first.b17, CONTROLLERS.first.b16 - 0x7F) & 0xFFF) | 0x8000;
+                    if (!(CONTROLLERS.first.rightY >= 0x4C && CONTROLLERS.first.rightY <= 0xB4 && CONTROLLERS.first.rightX >= 0x4C && CONTROLLERS.first.rightX <= 0xB4)) {
+                        D_1F800004->angle = (-func_80027684(0x7F - CONTROLLERS.first.rightY, CONTROLLERS.first.rightX - 0x7F) & 0xFFF) | 0x8000;
                     }
                 } else {
                     D_1F800004->hF8 = D_800E167C[(D_800E417E >> 12) ^ 0xF];

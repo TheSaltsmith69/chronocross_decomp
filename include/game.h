@@ -44,6 +44,93 @@ typedef struct {
     DiscLayout layout;
 } DiscSetup;
 
+/* A running script of an effect (what the developers called a scheduler). */
+typedef struct SchedulerTask {
+    struct SchedulerTask *next;
+    void *data;
+    void *command, *first;  /* the next command, 0: it is over; the first one */
+    u32 name;         /* 0x10 */
+    s16 time, h16;
+    s16 wait;         /* 0x18, frames until the next command */
+    s16 target;       /* which target it is for, ... */
+    s16 parentTarget; /* ... and which the script was for that has started it */
+    s16 rumble;       /* 0x1E, strength << 7 of the big motor, ... */
+    s16 rumbleSpeed, rumbleTime;   /* ... its change per frame, for how long */
+    s16 smallMotor;   /* 0x24, how long the small one runs */
+} SchedulerTask;
+
+/* Something that goes along a path (resource type 0x18). */
+typedef struct PathNode {
+    struct PathNode *next;
+    s16 x, y, z;
+} PathNode;
+typedef struct {
+    u8 pad0[0x20];
+    u32 flags;        /* 0x20: path has memory of its own */
+    u8 pad24[8];
+    Path *path;       /* 0x2C */
+    union {
+        PathNode *nodes;   /* in the editor */
+        s32 count;         /* in a file: the path comes after that many points */
+    } u;
+    SVECTOR points[1];
+} PathData;
+
+/* The program of the effect that is loaded. */
+#define EFFECT_PROGRAM ((void *)0x801C5E00)
+#define runEffect(mode, msg) ((s32 (*)(s32, EffectMsg *))0x801C5E04)(mode, msg)
+#define EFFECT_START 0       /* modes; from 0x20 on: codes of commands, battle_effect.h */
+#define EFFECT_FRAME 1
+#define EFFECT_END   2
+
+extern SchedulerTask *D_8006AEE8;  /* the one that is running now */
+extern MATRIX D_8006AEEC;        /* color of the light for particles, ... */
+extern MATRIX D_8006AF0C;        /* ... and where it comes from */
+extern s32 D_8006AF30;           /* how often to give the semaphore back at the end of the frame */
+extern u8 D_8006AF50;            /* start the effect program as soon as it is loaded */
+extern CVECTOR D_8006B308;       /* the light that is everywhere */
+extern u8 D_8006B454;            /* blur: draw the last picture over the new one, ... */
+extern SVECTOR D_8006B45C;       /* ... turned, ... */
+extern SVECTOR D_8006B464;       /* ... moved, ... */
+extern CVECTOR D_8006B46C;       /* ... with this color, ... */
+extern DVECTOR D_8006B470;       /* ... around another middle, ... */
+extern u8 D_8006B478;            /* ... blended in this way */
+extern u8 D_8006B455;            /* a fight with a boss */
+extern s16 D_8006B474;           /* loading an effect: what is next, 0: nothing */
+extern u8 D_8006B47B;            /* slow motion */
+extern u8 D_8007EDE0;            /* how the flash behind the characters is blended, ... */
+extern u8 D_8007EDE1;            /* ... the one in front of them */
+extern s16 D_8007EDE2;           /* fog: where it is thick, ... */
+extern CVECTOR D_8007EDE4;       /* ... color, ... */
+extern s16 D_8007EDE8;           /* ... where it begins */
+extern CVECTOR D_8007EDEC;       /* color of the flash behind, ... */
+extern CVECTOR D_8007EDF0;       /* ... in front */
+extern s16 D_8007EE80;           /* the first of the four files of the effect */
+void func_80021C0C(s32 light);   /* turn it off */
+void *func_80029B50(s32 size);
+s32 func_80029D44(s32 type, s32); /* a new name */
+void func_8002A0A8(void);        /* run the script that was started last */
+Resource *func_8002AC64(Resource *, s32 caster, s32 target);  /* start a generator for them */
+s32 func_8002B1CC(s32 t, s32 curve);          /* 0 to 0x1000, not at the same speed all the time */
+void func_8002B400(void);
+void func_8002B4C8(void);
+void func_8002BC90(void);
+void func_8002BE30(void);
+void func_8002BE64(void);
+void func_8002BFC4(void);
+s32 func_8002E238(s32 command, EffectMsg *msg);
+void func_8002E768(Path *);                   /* measure it */
+void func_8002E948(Path *, u16 t, SVECTOR *out);  /* the place at t */
+void func_8002EE4C(Resource *);
+void func_8002EF9C(VECTOR *a, VECTOR *b, Path *);
+void func_8002F05C(PathData *);
+void func_8002F078(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
+void func_8003C304(s32 r, s32 g, s32 b);           /* set D_8006B308 */
+void func_8003C988(s32 near, s32 far, s32 h);      /* set the fog */
+void func_8003C9C8(s32 r, s32 g, s32 b);           /* its color */
+void func_8003F9D8(s32 x, s32 y, s32 frames);      /* shake the picture */
+void func_80040DD0(Resource *);
+
 extern void *func_80042AE0;      /* where programs 1 to 7 are loaded: a word in the code */
 extern s32 D_80042AE4;
 extern u8 D_8006401C;            /* 0xFF: battles go on with the song of the field */

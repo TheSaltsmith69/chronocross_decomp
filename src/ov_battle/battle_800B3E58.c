@@ -3027,8 +3027,8 @@ u32 func_800BC744(u32 *p) {
 /* Read the buttons. */
 void func_800BC77C(void) {
     s32 i;
-    u32 a = ((Pad *)D_8007E9E8)->repeat;
-    u32 b = ((Pad *)D_8007E9E8)->pressed;
+    u32 a = D_8007E9E8->repeat;
+    u32 b = D_8007E9E8->pressed;
 
     for (i = 0; i < 3; i++) {
         D_800DA618[i] = 0;
@@ -3839,7 +3839,7 @@ void func_800BED70(void) {
 
     D_800DAF20.bEA = 0;
     if (D_800DAF20.running != 0 && D_800DAF20.b118 == 0) {
-        if (((Pad *)D_8007E9E8)->held & 0x100) {
+        if (D_8007E9E8->held & 0x100) {
             ok = D_8007EAF8 == 0;
         }
         if (ok) {
@@ -4092,7 +4092,7 @@ void func_800BF714(void) {
     SetDrawOffset((DR_OFFSET *)D_800DA9B0, (u16 *)&D_800DDD28);
     addHud(DR_OFFSET);
     if (D_800DAA50) {
-        if ((((Pad *)D_8007E9E8)->held & 0x100) && D_8007EAF8)
+        if ((D_8007E9E8->held & 0x100) && D_8007EAF8)
             ok = 0;
         if (ok)
             func_800C1944();
@@ -4990,7 +4990,7 @@ void func_800C1E80(void) {
     s32 i, j;
     Battle *d;
 
-    if (D_800DDEEE && (((Pad *)D_8007E9E8)->held & 2))
+    if (D_800DDEEE && (D_8007E9E8->held & 2))
         n = 2;
     d = &D_800DAF20;
     if (d->h140) {
@@ -5000,7 +5000,7 @@ void func_800C1E80(void) {
         }
     }
     D_800D92D8 = !D_800D92D8;
-    if (!D_800DDEEE || !(((Pad *)D_8007E9E8)->held & 1) || D_800D92D8) {
+    if (!D_800DDEEE || !(D_8007E9E8->held & 1) || D_800D92D8) {
         for (j = 0; j < n; j++) {
             for (i = 0; i < 2; i++) {
                 if (D_800DAA58[i].waits == 1) {
@@ -6804,7 +6804,7 @@ void func_800C71CC(void) {
     if (D_800DA611 && D_8006B440) {
         func_800BC368(0xB0);
         if (D_800DDEEE) {
-            u16 f = ((Pad *)D_8007E9E8)->held;
+            u16 f = D_8007E9E8->held;
 
             if (f & 2) {
                 func_800BC3A0(0xE8, 0x90, 1, 3, 0x80808080);
@@ -6900,7 +6900,7 @@ s32 func_800C7300(void) {
                     c->b30 = 1;
                 }
             }
-            if ((((Pad *)D_8007E9E8)->held & 0x100) && D_8007EAF8)
+            if ((D_8007E9E8->held & 0x100) && D_8007EAF8)
                 on = 0;
             if (on == 0)
                 continue;
@@ -7016,7 +7016,7 @@ s32 func_800C7300(void) {
         D_800DABDF.v = 0;
     }
     on = 1;
-    if (((Pad *)D_8007E9E8)->held & 0x100)
+    if (D_8007E9E8->held & 0x100)
         on = D_8007EAF8 == 0;
     if (on) {
         func_800CC358();
@@ -7024,7 +7024,7 @@ s32 func_800C7300(void) {
     }
     if (D_800DAF20.b144) {
         on = 1;
-        if (((Pad *)D_8007E9E8)->held & 0x100)
+        if (D_8007E9E8->held & 0x100)
             on = D_8007EAF8 == 0;
         if (on) {
             func_800BED70();
@@ -7034,7 +7034,7 @@ s32 func_800C7300(void) {
         }
     }
     t = (s32)D_1F800014 - t;
-    if (!(((Pad *)D_8007E9E8)->held & 0x100))
+    if (!(D_8007E9E8->held & 0x100))
         D_8006B3FC = t;
 }
 
@@ -10661,13 +10661,13 @@ void func_800D27FC(void) {
 
     n = 1;
     if (D_800DDEEE != 0) {
-        if (*(u16 *)D_8007E9E8 & 2) {
+        if (D_8007E9E8->held & 2) {
             n = 2;
         }
     }
     t = D_800D95F4 == 0;
     D_800D95F4 = t;
-    if (D_800DDEEE == 0 || !(*(u16 *)D_8007E9E8 & 1) || t != 0) {
+    if (D_800DDEEE == 0 || !(D_8007E9E8->held & 1) || t != 0) {
         for (i = 0; i < n; i++) {
             if (D_800DAC28 != 0) {
                 D_800DAC28--;

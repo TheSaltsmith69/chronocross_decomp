@@ -3259,7 +3259,7 @@ void func_800B3914(RumbleTask *t) {
     s16 d;
     s32 m;
 
-    func_8002BB1C(D_8007E9E8[t->pad], 0, t->force);
+    func_8002BB1C(&D_8007E9E8[t->pad], 0, t->force);
     d = t->time;
     if (t->time > D_1F800010) {
         d = D_1F800010;

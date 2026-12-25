@@ -2540,11 +2540,11 @@ void func_80022510(Controller *c) {
     }
     if (D_800641C4 == 0 && D_800641C0 == 0 && func_80022238(list, 0) == 1) {
         t = c->stickX;
-        c->stickX = c->b16;
-        c->b16 = t;
+        c->stickX = c->rightX;
+        c->rightX = t;
         t = c->stickY;
-        c->stickY = c->b17;
-        c->b17 = t;
+        c->stickY = c->rightY;
+        c->rightY = t;
     }
 }
 

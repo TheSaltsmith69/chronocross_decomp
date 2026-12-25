@@ -393,7 +393,7 @@ void func_8009561C(Actor *);
 void func_8009630C(Actor *);
 void func_80098864(Actor *);
 void func_80099118(Actor *, Model *, void *);
-extern u8 D_8007E9E8[][0x20];    /* the controllers */
+extern Controller D_8007E9E8[];  /* the controllers */
 extern u8 D_8009DC00[];          /* func_80096178: ways to draw a character */
 extern u8 D_8009EAA8[];
 extern char *D_800A0F00[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
@@ -410,7 +410,7 @@ s32 func_80027684(s32 y, s32 x);
 void func_80029D9C(void);                    /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
 void func_8002A200(void *data, s32 name);    /* start a generator */
-void func_8002BB1C(u8 *pad, s32 small, s32 big);   /* rumble */
+void func_8002BB1C(Controller *, s32 small, s32 big);   /* rumble */
 void func_800329B8(s32 name);                /* start a camera script, by name */
 void func_80032D40(Resource *);              /* the same */
 void func_8004A1DC(void *, s32, s32 pan, s32 volume);
@@ -468,7 +468,7 @@ extern u8 D_803507C0;            /* outside a console's 2 MB: only a development
 void func_800205B0(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
 void func_8002096C(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
 void func_80029CEC(Resource *, s32, s32 file);
-void func_80044A88(s32 file);
+char *func_80044A88(s32 file);               /* its name on the PC */
 void func_80041EAC(Resource *, u32 name);    /* give it another name */
 s16 *func_80094558(Actor *, s32 bone, s16 *n);   /* the bones from the root to this one */
 void func_80094654(Actor *, s32 n, s16 *bones, s32 time);   /* pose at this time */

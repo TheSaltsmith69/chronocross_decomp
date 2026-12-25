@@ -632,15 +632,7 @@ typedef CharSlot AreaModel;
 
 typedef struct { s32 w[0x2200]; } CharModel; /* room for a character's model */
 
-/* What a controller says. */
-typedef struct {
-    u16 held, pressed, h4, repeat;
-    u8 pad8[0xC];
-    u8 b14, b15, b16, b17;
-    u8 stickX, stickY; /* 0x80 is the middle */
-    u8 pad1A[0x26];
-} Controller;
-typedef struct { Controller first, second; } Controllers;
+typedef struct { Controller first, unused, second; } Controllers;
 #define CONTROLLERS (*(Controllers *)&D_8007E9E8)
 
 /* The stack in the scratchpad (faster memory) and back. */
