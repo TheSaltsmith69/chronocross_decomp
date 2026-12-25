@@ -18,7 +18,7 @@ extern volatile u32 *D_800E1478; /* MDEC1 control/status */
 extern volatile u32 *D_800E147C; /* DPCR */
 
 extern u8 D_800E0524_h39B4[] asm("D_800E0524");
-void func_800A39B4(u8 *a) {
+void DecDCTvlcBuild(u8 *a) {
     s32 o = 0;
     u8 *s = D_800E0524_h39B4;
     u8 *d = a;
@@ -55,19 +55,19 @@ void func_800A39B4(u8 *a) {
 asm("nop\nnop\nnop");
 
 void ResetCallback(void);
-void func_800A3D58(s32);
+void MDEC_reset(s32);
 
 /* PsyQ libpress DecDCTReset */
-void func_800A3AA4(s32 mode) {
+void DecDCTReset(s32 mode) {
     if (mode == 0) {
         ResetCallback();
     }
-    func_800A3D58(mode);
+    MDEC_reset(mode);
 }
 
 extern u32 D_800E1338[], D_800E1378[], D_800E13BC[];
 /* PsyQ libpress DecDCTGetEnv */
-u32 *func_800A3AD8(u32 *env) {
+u32 *DecDCTGetEnv(u32 *env) {
     u32 *dest, *src;
     s32 i;
     dest = env;
@@ -87,9 +87,9 @@ u32 *func_800A3AD8(u32 *env) {
 
 extern u32 D_800E1338[], D_800E1378[];
 extern u32 D_800E1334[], D_800E13B8[];
-void func_800A3E48(u32 *, u32);
+void MDEC_in(u32 *, u32);
 /* PsyQ libpress DecDCTPutEnv */
-u32 *func_800A3B64(u32 *env) {
+u32 *DecDCTPutEnv(u32 *env) {
     u32 *dest, *src;
     s32 i;
     dest = D_800E1338;
@@ -100,14 +100,14 @@ u32 *func_800A3B64(u32 *env) {
     src = env + 16;
     for (i = 15; i != -1; i--)
         *dest++ = *src++;
-    func_800A3E48(D_800E1334, 0x20);
-    func_800A3E48(D_800E13B8, 0x20);
+    MDEC_in(D_800E1334, 0x20);
+    MDEC_in(D_800E13B8, 0x20);
     return env;
 }
 
-void func_800A3E48(u32 *, u32);
+void MDEC_in(u32 *, u32);
 /* PsyQ libpress DecDCTin */
-void func_800A3BFC(u32 *buf, s32 mode) {
+void DecDCTin(u32 *buf, s32 mode) {
     if (mode & 1) {
         *buf &= ~0x08000000;
     } else {
@@ -118,61 +118,61 @@ void func_800A3BFC(u32 *buf, s32 mode) {
     } else {
         *buf &= ~0x02000000;
     }
-    func_800A3E48(buf, *(u16 *)buf);
+    MDEC_in(buf, *(u16 *)buf);
 }
 
-void func_800A3ED8(u32 *, u32);
+void MDEC_out(u32 *, u32);
 
 /* PsyQ libpress DecDCTout */
-void func_800A3C78(u32 *buf, u32 size) {
-    func_800A3ED8(buf, size);
+void DecDCTout(u32 *buf, u32 size) {
+    MDEC_out(buf, size);
 }
 
-s32 func_800A3F64(void);
-u32 func_800A408C(void);
+s32 MDEC_in_sync(void);
+u32 MDEC_status(void);
 /* PsyQ libpress DecDCTinSync */
-s32 func_800A3C98(s32 mode) {
+s32 DecDCTinSync(s32 mode) {
     if (mode != 0) {
-        return (func_800A408C() >> 29) & 1;
+        return (MDEC_status() >> 29) & 1;
     }
-    return func_800A3F64();
+    return MDEC_in_sync();
 }
 
-s32 func_800A3FF8(void);
-u32 func_800A408C(void);
+s32 MDEC_out_sync(void);
+u32 MDEC_status(void);
 /* PsyQ libpress DecDCToutSync */
-s32 func_800A3CD4(s32 mode) {
+s32 DecDCToutSync(s32 mode) {
     if (mode != 0) {
-        return (func_800A408C() >> 24) & 1;
+        return (MDEC_status() >> 24) & 1;
     }
-    return func_800A3FF8();
+    return MDEC_out_sync();
 }
 
 void DMACallback(s32, s32);
 
 /* PsyQ libpress DecDCTinCallback */
-void func_800A3D10(s32 func) {
+void DecDCTinCallback(s32 func) {
     DMACallback(0, func);
 }
 
 /* PsyQ libpress DecDCToutCallback */
-void func_800A3D34(s32 func) {
+void DecDCToutCallback(s32 func) {
     DMACallback(1, func);
 }
 
 extern u32 D_800E1334[], D_800E13B8[];
-void func_800A3E48(u32 *, u32);
+void MDEC_in(u32 *, u32);
 s32 printfStub(const char *, ...);
 /* PsyQ libpress MDEC_reset */
-void func_800A3D58(s32 mode) {
+void MDEC_reset(s32 mode) {
     switch (mode) {
     case 0:
         *D_800E1478 = 0x80000000;
         *D_800E144C = 0;
         *D_800E1458 = 0;
         *D_800E1478 = 0x60000000;
-        func_800A3E48(D_800E1334, 0x20);
-        func_800A3E48(D_800E13B8, 0x20);
+        MDEC_in(D_800E1334, 0x20);
+        MDEC_in(D_800E13B8, 0x20);
         break;
     case 1:
         *D_800E1478 = 0x80000000;
@@ -187,10 +187,10 @@ void func_800A3D58(s32 mode) {
     }
 }
 
-s32 func_800A3F64(void);
+s32 MDEC_in_sync(void);
 /* Start a DMA transfer into the MDEC */
-void func_800A3E48(u32 *buf, u32 size) {
-    func_800A3F64();
+void MDEC_in(u32 *buf, u32 size) {
+    MDEC_in_sync();
     *D_800E147C |= 0x88;
     *D_800E1444 = (u32)(buf + 1);
     *D_800E1448 = ((size >> 5) << 16) | 0x20;
@@ -198,10 +198,10 @@ void func_800A3E48(u32 *buf, u32 size) {
     *D_800E144C = 0x01000201;
 }
 
-s32 func_800A3FF8(void);
+s32 MDEC_out_sync(void);
 /* Start a DMA transfer out of the MDEC */
-void func_800A3ED8(u32 *buf, u32 size) {
-    func_800A3FF8();
+void MDEC_out(u32 *buf, u32 size) {
+    MDEC_out_sync();
     *D_800E147C |= 0x88;
     *D_800E1458 = 0;
     *D_800E1450 = (u32)buf;
@@ -209,38 +209,38 @@ void func_800A3ED8(u32 *buf, u32 size) {
     *D_800E1458 = 0x01000200;
 }
 
-s32 func_800A40A4(const char *);
+s32 MDEC_timeout(const char *);
 /* PsyQ libpress MDEC_in_sync */
-s32 func_800A3F64(void) {
+s32 MDEC_in_sync(void) {
     volatile s32 cnt = 0x100000;
     while (*D_800E1478 & 0x20000000) {
         if (--cnt == -1) {
-            func_800A40A4("MDEC_in_sync");
+            MDEC_timeout("MDEC_in_sync");
             return -1;
         }
     }
     return 0;
 }
 
-s32 func_800A40A4(const char *);
+s32 MDEC_timeout(const char *);
 /* PsyQ libpress MDEC_out_sync */
-s32 func_800A3FF8(void) {
+s32 MDEC_out_sync(void) {
     volatile s32 cnt = 0x100000;
     while (*D_800E1458 & 0x01000000) {
         if (--cnt == -1) {
-            func_800A40A4("MDEC_out_sync");
+            MDEC_timeout("MDEC_out_sync");
             return -1;
         }
     }
     return 0;
 }
 
-u32 func_800A408C(void) {
+u32 MDEC_status(void) {
     return *D_800E1478;
 }
 
 /* PsyQ libpress: report a timeout and reset the MDEC */
-s32 func_800A40A4(const char *name) {
+s32 MDEC_timeout(const char *name) {
     printfStub("%s timeout:\n", name);
     /* FAKE: the same reset in both branches; the compiler merges them */
     if (D_800E1478) {

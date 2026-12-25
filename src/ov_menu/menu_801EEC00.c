@@ -685,7 +685,7 @@ s32 savePack(void) {
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
-            bitsWrite(func_800DCA94(i, j), 3);
+            bitsWrite(gridUsesGet(i, j), 3);
         }
     }
     for (i = 0; i < 0x2c; i++) {
@@ -901,7 +901,7 @@ void saveUnpack(void) {
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {
-            func_800DCADC(i, j, bitsRead(3));
+            gridUsesSet(i, j, bitsRead(3));
         }
     }
     for (i = 0; i < 44; i++) {
@@ -1057,7 +1057,7 @@ void saveUnpack(void) {
     }
     bitsEnd(D_801F3CD0->bits);
     D_8007E7A4 = D_8006EBC8.h2310[0x22];
-    func_800DC324(1);
+    settingsUse(1);
     D_801F3CD0 = (CardData *)base;
 }
 

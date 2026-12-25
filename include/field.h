@@ -466,7 +466,7 @@ typedef struct {
     u16 next;           /* 0x54, the line that has to be made */
 } ListLines;
 
-/* Texts to turn into textures (see func_800DC8C8). */
+/* Texts to turn into textures (see textQueueClear). */
 typedef struct {
     s32 done, count;
     u8 h[0x20];
@@ -1025,7 +1025,7 @@ extern s16 D_800E65B8;            /* pixels that it has scrolled */
 extern Resource *D_800E1E50;      /* the effect that belongs to the movie */
 extern s32 D_800E1E54;            /* 1: the picture is not shown yet */
 extern s32 D_800E1E58;            /* 1: the movie has 24 bits for each dot */
-extern s32 D_800E65C0;            /* for func_800D6D04: bytes that are read, */
+extern s32 D_800E65C0;            /* for movieNextColor5: bytes that are read, */
 extern u32 D_800E65C4;            /* the word that is being read, */
 extern u32 *D_800E65C8;           /* the next one, */
 extern u32 *D_800E65CC;           /* where the next dots go */
@@ -1037,8 +1037,8 @@ extern s32 D_800E6804;            /* its projection distance */
 /* the film player */
 extern SoundStream D_8008E3A8;
 extern volatile s32 D_8008E3DC;   /* D_8008E3A8.part */
-extern volatile s32 D_800E1E5C;   /* 1: func_800DA288 does not start the disc again */
-extern s32 D_800E1E60[];          /* func_800DA288 in the list of what every vertical blank calls */
+extern volatile s32 D_800E1E5C;   /* 1: filmVblank does not start the disc again */
+extern s32 D_800E1E60[];          /* filmVblank in the list of what every vertical blank calls */
 extern MovieDecoder D_800E65F8;
 extern void *D_800E6640;          /* the table for func_800A4154 */
 extern s32 D_800E6644;            /* 1: the picture has 24 bits for each dot */
@@ -1067,7 +1067,7 @@ extern volatile s32 D_800E6700;   /* the next line from the disc, */
 extern u8 *D_800E6704;            /* its 0x110 lines of 0xD8 dots, */
 extern volatile s32 D_800E672C;   /* the one at the top, */
 extern volatile s32 D_800E674C;   /* lines that were not shown yet */
-extern volatile s32 D_800E6730;   /* 1: func_800DA288 is running */
+extern volatile s32 D_800E6730;   /* 1: filmVblank is running */
 extern volatile s32 D_800E6734;   /* the next part of the sound from the disc */
 extern MovieHeader *D_800E6740;
 extern s32 D_800E6744;            /* the last frame */
@@ -1188,31 +1188,31 @@ void scriptsStartArea(void);
 void whiteListClear(void);
 void whiteListApply(void);
 void evGameReset(void);
-void func_800CF088(void);
-void func_800CF188(void);
-s32 func_800CF354(void);
-void func_800CF450(void);
-void func_800CFFE0(u32 *ot, s32 buffer);
-void func_800D1208(u32 *ot, s32 buffer);
-void func_800D5BF4(void);
-void func_800D664C(void);
-s32 func_800D69B0(s32);
-void func_800D6C18(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY);   /* move a part of the VRAM */
-void func_800D6F08(void);
-void func_800D78BC(void);
-void func_800D79C0(void);
-void func_800D7C10(void);
-void func_800D81DC(s32);
-void func_800D8378(void);
+void windowWhiteClutMake(void);
+void windowsInit(void);
+s32 windowIsOpen(void);
+void windowsCloseAll(void);
+void keyItemListRun(u32 *ot, s32 buffer);
+void windowsRun(u32 *ot, s32 buffer);
+void windowsNumber(void);
+void keyItemListCheck(void);
+s32 movieBehindField(s32);
+void vramMove(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY);        /* move a part of the VRAM */
+void movieRun(void);
+void fieldSoundsHush(void);
+void fieldSoundsFadeIn(void);
+void fieldStateSave(void);
+void scriptRunAtOnce(s32);
+void fieldStateRestore(void);
 void cameraFreePaths(void);
-void func_800D8E58(u8 color, s32 n);
-void func_800D8EF0(void);
-void func_800D8FB4(s32 abe, s32 blend, s32 frames);
-void func_800D90A8(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n);   /* set up D_800E4940[n]: where the picture is in the VRAM, for both frame buffers */
-void func_800D949C(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n);   /* ... D_800E41E0[n] */
-void func_800D9890(u32 *ot, s32 n);   /* draw D_800E4940[n] */
-void func_800D9D08(u32 *ot, s32 n);   /* ... D_800E41E0[n] */
-s32 func_800DBF90(u32 mode, void *, void *);   /* the menu */
+void screenCopyColor(u8 color, s32 n);
+void drawAndShowNow(void);
+void screenCopyFadeStart(s32 abe, s32 blend, s32 frames);
+void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* set up D_800E4940[n]: where the picture is in the VRAM, for both frame buffers */
+void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n); /* ... D_800E41E0[n] */
+void screenCopyDraw(u32 *ot, s32 n);  /* draw D_800E4940[n] */
+void screenCopy2Draw(u32 *ot, s32 n); /* ... D_800E41E0[n] */
+s32 menuProgramRun(u32 mode, void *, void *);  /* the menu */
 
 s32 objectTryMove(FieldObject *, s32 angle, s32 object);   /* try to move it; -1: cannot */
 void groundParticleMake(s32 x, s32 y, s32 z, s32 angle, Resource *kind);
@@ -1253,7 +1253,7 @@ u16 scriptArgU16(s32 n);
 s32 scriptArgFlag(s32 n, s32 flags, s32 mask);
 s32 objectMotionNumber(FieldObject *, s32 motion);
 void partyExchange(s32, s32);
-s32 func_800CF2E8(void);
+s32 windowWaitsForPlayer(void);
 
 /* script commands and what they use */
 void evPictureOffset(void);
@@ -1406,8 +1406,8 @@ void objectFlyTo(s32 length);
 void objectWalkTo(s32 length);
 void objectWalkToObject(s32 length);
 s32 scriptArgObject(s32 n); /* argument of a script command that means an object; 0xFF: none */
-s32 func_800CFD04(s32 keyItem);   /* is it there */
-void func_800CFD44(s32 keyItem, s32 on);
+s32 keyItemOwned(s32 keyItem);    /* is it there */
+void keyItemSet(s32 keyItem, s32 on);
 /* piece 5: 0: free, -1: busy */
 s32 busyMenu(void);
 s32 busySaveAtEnd(void);
@@ -1612,16 +1612,16 @@ void evVarMovieLeft(void);
 void evShake(void);
 void evVoiceKeep(void);
 void evStepsEar(void);
-s32 func_800CF26C(void);
-void func_800CF390(s32 window);  /* close it */
-s32 func_800CF4DC(s32 object);   /* its window */
-s32 func_800CF53C(s32 object);   /* 0: it has a window, -1: it has none */
-s32 func_800CF59C(s32 object);
-s32 func_800CF624(void);         /* a window that is free, or -1 */
-void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side);   /* open a window */
-s32 func_800D5CC0(s32 text);     /* its columns */
-u16 func_800D65A8(s32 text);     /* its rows */
-s32 func_800D6194(s32 text, s32 speaker, s32 window);   /* its width in dots */
+s32 windowNewestPlace(void);
+void fieldWindowClose(s32 window); /* close it */
+s32 windowOfObject(s32 object);  /* its window */
+s32 objectHasWindow(s32 object); /* 0: it has a window, -1: it has none */
+s32 windowOfObject2(s32 object);
+s32 windowFindFree(void);        /* a window that is free, or -1 */
+void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side); /* open a window */
+s32 textColumns(s32 text);       /* its columns */
+u16 textRows(s32 text);          /* its rows */
+s32 textWidth(s32 text, s32 speaker, s32 window);       /* its width in dots */
 
 /* Of the library, but not in psyq.h: some effects declare them in another way. */
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
@@ -1740,17 +1740,17 @@ void evMojoRename(void);
 void evMore(void);
 void *memTake(s32 size, s32);
 void saveDataInitAtStart(void);
-u8 *func_800CEE8C(s32 n, s32);
-void func_800CF4AC(FieldWindow *);
-u8 *func_800CF834(s32 keyItem);   /* its name as text */
-void func_800CF858(s32 keyItem);
-s32 func_800CFCE8(s32 keyItem);
-s32 func_800CFDB8(s32 n, u8 *list);
-void func_800CFDEC(void);
-void func_800D1164(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h);
-s32 func_800D5CF0(u8 *text, s32 n);   /* bytes that n letters take */
-s32 func_800D5D3C(s32 letter);        /* as a capital */
-s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker);   /* width of a name or word */
+u8 *textOfVariable(s32 n, s32);
+void windowLinesUp(FieldWindow *);
+u8 *keyItemName(s32 keyItem);     /* its name as text */
+void keyItemLettersMake(s32 keyItem);
+s32 keyItemNameNumber(s32 keyItem);
+s32 listHas(s32 n, u8 *list);
+void keyItemListMake(void);
+void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h);
+s32 textBytes(u8 *text, s32 n);       /* bytes that n letters take */
+s32 letterToCapital(s32 letter);      /* as a capital */
+s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker);       /* width of a name or word */
 void func_8002A200(void *program, u32 name);
 void func_8002A300(void *task);
 s32 soundGetVoices(void);        /* the voices of the sounds that play */
@@ -1758,21 +1758,21 @@ void streamFade(s32 frames, s32 volume);     /* of a movie */
 void soundAllFadeOut(s32 frames); /* all sounds get quiet */
 void soundAllFadeIn(s32 frames);  /* and as loud as before */
 s32 fieldFrame(void);
-void func_800D67B0(void);
-void func_800D67DC(void);
-void func_800D686C(void);
-void func_800D6928(void);
-void func_800D6CD0(void);
-u32 func_800D6D04(void);
-void func_800D6D68(void);
-void func_800D794C(void);
-void func_800D7A34(void);
-void func_800D8D3C(s32 x, s32 y, s32 h);
-void func_800DA9BC(void);
-void func_800DAB50(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1);
-void func_800DB300(s32 file, s32 first, u16, u16 last, s32, u16 kind, s32 mode, u16, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume);
-void func_800DB70C(void);
-void func_800DBEE0(void);
+void movieEffectEnd(void);
+void movieEffectStart(void);
+void movieEffectAgain(void);
+void movieCameraUse(void);
+void movieSetKind(void);
+u32 movieNextColor5(void);
+void moviePictureTo16(void);
+void fieldSoundsRestart(void);
+void objectsMotionFilesFree(void);
+void vramStpSet(s32 x, s32 y, s32 h);
+void filmInit(void);
+void filmSetPlaces(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1);
+void filmStart(s32 file, s32 first, u16, u16 last, s32, u16 kind, s32 mode, u16, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume);
+void filmPictureShow(void);
+void filmEnd(void);
 s32 fileSector(s32 file);         /* its first sector */
 char *fileNameOnPc(s32 file);     /* its name on the PC */
 s32 filesFromDisc(void);          /* 1: files come from the disc */
@@ -1785,57 +1785,57 @@ s32 streamStart(void *data, s32 size);
 s32 streamPartLoaded(void);
 s32 *tasksPutAway(s32);
 void tasksBringBack(s32 *);
-void func_800DA198(void);
-void func_800DA1A0(void);
-void func_800DA208(RECT *rect, u8 *dots);
-void func_800DA288(void);
-s32 func_800DA6C4(void);
-void func_800DA6E0(void);
-void func_800DA720(void);
-void func_800DA874(void);
-void func_800DA8BC(void);
-void func_800DAB8C(void);
-void func_800DAC38(void);
-void func_800DAC58(s32 status, u8 *result);
-s32 func_800DB230(void);
-s32 func_800DB9A0(void **data, MovieHeader **header);
-s32 func_800DBB74(void);
-void *func_800DBB94(s32 last, MovieHeader **header);
-void func_800DBE64(void);
-void func_800DC4DC(s32 count, s32 n, s32 place);
-u16 func_800DC64C(s32 n);
-u16 func_800DC668(s32 n);
-s32 func_800DC920(s32 n);
-s32 func_800DC9B0(s32, s32, s32 n);
-s32 func_800DCA10(s32, s32, s32 n);
-s32 func_800DCB3C(s32 member, Element *);
-void func_800DCCE8(u16 *ids, u8 *counts, s32 n);
-void func_800DCD7C(u16 *ids, u8 *counts, s32 n);
-s32 func_800DCE10(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 last, s32 down);
-void func_800DD934(s16 *list);
-void func_800DF244(Actor *, u32 *ot);
-void func_800DF3DC(Actor *, u32 *ot);
+void filmEmpty4(void);
+void filmKeepReading(void);
+void filmScrollDraw(RECT *rect, u8 *dots);
+void filmVblank(void);
+s32 filmPicturesReady(void);
+void filmDiscStop(void);
+void filmStripDone(void);
+void filmMemFree(void);
+void filmMemMake(void);
+void filmPictureUsed(void);
+void filmPictureUsed2(void);
+void filmSectorArrived(s32 status, u8 *result);
+s32 filmReadStart(void);
+s32 filmPictureFind(void **data, MovieHeader **header);
+s32 filmSoundReady(void);
+void *filmPictureNext(s32 last, MovieHeader **header);
+void filmStop(void);
+void lineListSet(s32 count, s32 n, s32 place);
+u16 lineListPlace(s32 n);
+u16 lineListZero(s32 n);
+s32 textQueueIsDone(s32 n);
+s32 textQueueIsDone2(s32, s32, s32 n);
+s32 textQueueIsDone3(s32, s32, s32 n);
+s32 gridRefill(s32 member, Element *);
+void listSortUp(u16 *ids, u8 *counts, s32 n);
+void listSortDown(u16 *ids, u8 *counts, s32 n);
+s32 elementsTakeRange(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 last, s32 down);
+void listEmptyLast(s16 *list);
+void fieldActorDraw(Actor *, u32 *ot);
+void fieldModelDraw(Actor *, u32 *ot);
 void func_800DF768(Actor *, void *data, s32 count, u32 *ot);
 void func_800DFA74(Actor *, void *data, s32 count, u32 *ot);
 void func_800DFDA8(Actor *, void *data, s32 count, u32 *ot);
 void func_800E0148(Actor *, void *data, s32 count, u32 *ot);
 void fieldResetCheck(void);
-void func_800DC4FC(void);
-void func_800DC5B0(void);
-s32 func_800DC63C(void);         /* what changed in the list, see ListLines */
-s32 func_800DC684(u8 *);         /* go on to the next line that has to be made; 0: none */
-s32 func_800DC738(u8 *);
-s32 func_800DCA30(s32 character);   /* in the party or waiting */
-s32 func_800DCF40(s32 mode, s32 character, Element *);   /* sort the elements; how many */
-s32 func_800DD534(s32 kind, s32 character, ElementUse *, Element *, s16 *list);   /* make a list of elements; how many */
-s32 func_800DD68C(s32 element);     /* take one away */
-s32 func_800DD6F0(s32 element);     /* put one back */
-s32 func_800DD798(s32 member, s32 level, s16 *list);   /* the elements of one level of the grid */
-s32 func_800DD878(s32 member, s32 level, s32 n);       /* number of the slot */
-s32 func_800DDA88(s32 kind, s32 side, s32 character, EquipmentUse *, Equipment *, s16 *list, s32 slot);   /* make a list of equipment; how many */
-s32 func_800DDD44(s32 item);        /* take one away */
-s32 func_800DDDA8(s32 item);        /* put one back */
-void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts);   /* arrow of a list */
+void lineListDown(void);
+void lineListUp(void);
+s32 lineListChange(void);        /* what changed in the list, see ListLines */
+s32 lineListNext(u8 *);          /* go on to the next line that has to be made; 0: none */
+s32 lineListNextShop(u8 *);
+s32 charIsAvailable(s32 character); /* in the party or waiting */
+s32 elementsSort(s32 mode, s32 character, Element *);    /* sort the elements; how many */
+s32 elementListMake(s32 kind, s32 character, ElementUse *, Element *, s16 *list); /* make a list of elements; how many */
+s32 elementTakeOne(s32 element);    /* take one away */
+s32 elementAddOne(s32 element);     /* put one back */
+s32 gridLevelList(s32 member, s32 level, s16 *list);   /* the elements of one level of the grid */
+s32 gridPlaceIndex(s32 member, s32 level, s32 n);      /* number of the slot */
+s32 equipmentListMake(s32 kind, s32 side, s32 character, EquipmentUse *, Equipment *, s16 *list, s32 slot); /* make a list of equipment; how many */
+s32 equipmentTakeOne(s32 item);     /* take one away */
+s32 equipmentAddOne(s32 item);      /* put one back */
+void listArrowDraw(s32 x, s32 y, s32 n, s32 down, void *parts);   /* arrow of a list */
 void fadeCopyFree(void);
 void fadeCopyBegin(void);
 s32 fadeCopyStep(void);
@@ -1861,33 +1861,33 @@ void partyObjectStart(s32);
 void partyActorsFree(s32 slot);
 void partyModelReady(s32 slot);
 void partyModelUnready(s32 slot);
-void func_800CEFC4(s32 x, s32 y, u32 *ot, s32 buffer, s32, s32);
-void func_800CF120(s32, s32);
-void func_800CF5FC(s32 sound);
-void func_800CF664(s32 num, u8 *digits);
-u8 *func_800CF764(s32, s32);     /* a name as text */
-void func_800D489C(RECT *, RECT *);
-void func_800D49D0(SVECTOR *v, s32 x, s32 y, s32 w, s32 h);
-void func_800D65C4(void *dst, Glyph *glyph, s32);
-void func_800D6900(void);
-void func_800D6BD4(s32 x, s32 y, s32 w, s32 h);              /* clear part of the VRAM */
-void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p);     /* VRAM to memory */
-void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p);     /* memory to VRAM */
-void func_800DC324(s32);
-void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);   /* upload a texture */
-void func_800DC308(void);
-void func_800DC318(void);
-void func_800DC498(s32 first, u16 count);
-void func_800DC624(void);
+void handDraw(s32 x, s32 y, u32 *ot, s32 buffer, s32, s32);
+void handSetClut(s32, s32);
+void menuSoundPlay(s32 sound);
+void numberToDigits(s32 num, u8 *digits);
+u8 *fieldTextGet(s32, s32);      /* a name as text */
+void rectClip(RECT *, RECT *);
+void rectCorners(SVECTOR *v, s32 x, s32 y, s32 w, s32 h);
+void glyphToPicture(void *dst, Glyph *glyph, s32);
+void drawAndVblankWait(void);
+void vramClear(s32 x, s32 y, s32 w, s32 h);                  /* clear part of the VRAM */
+void vramStore(s32 x, s32 y, s32 w, s32 h, void *p);         /* VRAM to memory */
+void vramLoad(s32 x, s32 y, s32 w, s32 h, void *p);          /* memory to VRAM */
+void settingsUse(s32);
+void timToVram(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);       /* upload a texture */
+void columnActive(void);
+void columnInactive(void);
+void lineListStart(s32 first, u16 count);
+void lineListAllNew(void);
 /* A list of texts to turn into textures, one each frame. Only the Japanese messages of the
  * memory card and of the smith still use it, and the USA version just throws them away. */
-void func_800DC8C8(void);        /* empty it */
-void func_800DC8E8(char *sjis, s32 n);
-s32 func_800DC930(void);         /* 1: all done */
-s32 func_800DC9D0(void);
-s32 func_800DC950(void);         /* do one */
-s32 func_800DCA94(s32 character, s32 n);
-void func_800DCADC(s32 character, s32 n, s32 v);
-void func_800DDF50(s32 x, s32 y, void *parts);
+void textQueueClear(void);       /* empty it */
+void textQueueAdd(char *sjis, s32 n);
+s32 textQueueAllDone(void);      /* 1: all done */
+s32 textQueueStepNoWait(void);
+s32 textQueueStep(void);         /* do one */
+s32 gridUsesGet(s32 character, s32 n);
+void gridUsesSet(s32 character, s32 n, s32 v);
+void dbgPadDraw(s32 x, s32 y, void *parts);
 
 #endif

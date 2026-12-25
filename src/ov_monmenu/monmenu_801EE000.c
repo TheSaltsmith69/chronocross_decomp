@@ -241,8 +241,8 @@ void func_801EE254(s32 x, s32 y, s32 w, s32 h) {
     D_801F1018->screen[1].y = 0;
     D_801F1018->screen[1].w = 0x140;
     D_801F1018->screen[1].h = 0xE0;
-    func_800D489C(&D_801F1018->clip[0], &D_801F1018->screen[0]);
-    func_800D489C(&D_801F1018->clip[1], &D_801F1018->screen[1]);
+    rectClip(&D_801F1018->clip[0], &D_801F1018->screen[0]);
+    rectClip(&D_801F1018->clip[1], &D_801F1018->screen[1]);
     func_80011694(&D_801F1018->tiles[0]);
     D_801F1018->tiles[0].r0 = 0;
     D_801F1018->tiles[0].g0 = 0;
@@ -342,7 +342,7 @@ s32 func_801EEAAC(void) {
             D_801F1018->text++;
             sum += n;
         }
-        func_800D65C4(D_801F1018->image, g, D_801F1018->column & 3);
+        glyphToPicture(D_801F1018->image, g, D_801F1018->column & 3);
         r.x = D_801F1018->vramX;
         r.y = D_801F1018->vramY;
         r.w = 4;
@@ -373,13 +373,13 @@ void func_801EED80(void) {
     func_801EE254(0x10, 0x80, 0x18, 6);
     for (i = 0; i < 42; i++) {
         D_801F1018->penX = 0x1C;
-        D_801F1018->text = func_800CF764(6, (u8)D_801F1024[i * 3]);
+        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3]);
         D_801F1134[i * 3] = func_801EEAAC();
         D_801F1018->penX = 0x7C;
-        D_801F1018->text = func_800CF764(6, (u8)D_801F1024[i * 3 + 1]);
+        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 1]);
         D_801F1134[i * 3 + 1] = func_801EEAAC();
         D_801F1018->penX = 0xDC;
-        D_801F1018->text = func_800CF764(6, (u8)D_801F1024[i * 3 + 2]);
+        D_801F1018->text = fieldTextGet(6, (u8)D_801F1024[i * 3 + 2]);
         D_801F1134[i * 3 + 2] = func_801EEAAC();
         D_801F1018->penY += 13;
     }
@@ -408,7 +408,7 @@ void func_801EEF50(void) {
     if (D_801F1B40 == 0) {
         D_801F1004 = 0;
         if (D_800E5758 & 0x8000) {
-            func_800CF5FC(1);
+            menuSoundPlay(1);
             if (D_801F1B44 == 0) {
                 D_801F1B44 = 2;
             } else {
@@ -416,7 +416,7 @@ void func_801EEF50(void) {
             }
         }
         if (D_800E5758 & 0x2000) {
-            func_800CF5FC(1);
+            menuSoundPlay(1);
             if (D_801F1B44 != 2) {
                 D_801F1B44++;
             } else {
@@ -424,11 +424,11 @@ void func_801EEF50(void) {
             }
         }
         if (D_800E5620 & 0x20) {
-            func_800CF5FC(8);
+            menuSoundPlay(8);
             D_801F1B40 = 1;
         }
         if (D_800E5620 & 0x40) {
-            func_800CF5FC(8);
+            menuSoundPlay(8);
             D_801F1B58 = D_801F18CC = 1;
             for (k = 0; k < 3; k++) {
                 D_8007E790[k + D_800724E5 * 3] = D_801F1824[k];
@@ -442,28 +442,28 @@ void func_801EEF50(void) {
             case 0:
                 if ((D_800E5758 & 0x8000) && i == 0) {
                     if (D_801F1B48 != 0) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48--;
                     } else if (D_801F1B54 != 0) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48 = 2;
                         goto up;
                     } else if (D_801F1B4C != 0) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48 = 2;
                         D_801F1B4C--;
                     }
                 }
                 if ((D_800E5758 & 0x2000) && i == 0) {
                     if (D_801F1B48 != 2) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48++;
                     } else if (D_801F1B54 != 0x24) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48 = 0;
                         goto down;
                     } else if (D_801F1B4C != 5) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_801F1B48 = 0;
                         D_801F1B4C++;
                     }
@@ -472,12 +472,12 @@ void func_801EEF50(void) {
                 down:
                     if (D_801F1B4C == 5) {
                         if (D_801F1B54 < 0x24) {
-                            func_800CF5FC(1);
+                            menuSoundPlay(1);
                             D_801F1B3C = 1;
                             goto one;
                         }
                     } else {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_800E5758 = 0;
                         if (i == 0) {
                             D_801F1B4C++;
@@ -488,14 +488,14 @@ void func_801EEF50(void) {
                 up:
                     if (D_801F1B4C == 0) {
                         if (D_801F1B54 != 0) {
-                            func_800CF5FC(1);
+                            menuSoundPlay(1);
                             D_801F1B54--;
                             D_801F1B50 = 0xC;
                             D_801F1B3C = 2;
                             goto two;
                         }
                     } else {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_800E5758 = 0;
                         if (i == 0) {
                             D_801F1B4C--;
@@ -529,16 +529,16 @@ void func_801EEF50(void) {
         if (D_801F1B3C == 0) {
             if (D_800E5620 & 0x20) {
                 if ((D_801F1024[D_801F1B48 + D_801F1B4C * 3 + D_801F1B54 * 3] & 0x8000) == 0) {
-                    func_800CF5FC(8);
+                    menuSoundPlay(8);
                     D_801F1024[D_801F1824[D_801F1B44]] &= 0xFF;
                     D_801F1824[D_801F1B44] = D_801F1B48 + (D_801F1B54 + D_801F1B4C) * 3;
                     D_801F1024[D_801F1824[D_801F1B44]] |= 0x8000;
                 } else {
-                    func_800CF5FC(0x18);
+                    menuSoundPlay(0x18);
                 }
             }
             if (D_800E5620 & 0x40) {
-                func_800CF5FC(8);
+                menuSoundPlay(8);
                 D_801F1B40 = 0;
             }
         }
@@ -932,7 +932,7 @@ void func_801F07BC(void) {
     D_800E39E4[1] = y;
     D_800E3A50.flags[0] &= ~1;
     D_800E3A50.flags[0] |= 2;
-    func_800D6900();
+    drawAndVblankWait();
     packetBuffersFree();
     packetBuffersMake(0x1C000, 0);
 }

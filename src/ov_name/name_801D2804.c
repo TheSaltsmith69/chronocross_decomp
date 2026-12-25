@@ -236,7 +236,7 @@ void nameLoop(s32 a0) {
         if (nameFrame(a0) != 0) {
             break;
         }
-        func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801D6418);
+        dbgPadDraw(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801D6418);
         dbgTextReset();
         D_801D6208 = 1;
         while (D_801D6208 != 0) {
@@ -1380,7 +1380,7 @@ void nameLoadPortrait(s32 arg0) {
     fileLoad(arg0 + 0xD, buf, 0);
     filesWait(0);
     D_801D61B0 = 1;
-    func_800DC7EC(buf, 0, 0x1C2, 0x2C0, 0);
+    timToVram(buf, 0, 0x1C2, 0x2C0, 0);
     DrawSync(0);
     D_801D61B0 = 0;
     memFree(buf);

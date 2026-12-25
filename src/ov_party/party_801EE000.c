@@ -77,10 +77,10 @@ s32 func_801EE03C(s32 arg0) {
 void func_801EE078(void *image, s32 x, s32 y, s32 clutX, s32 clutY) {
     u16 *clut;
 
-    func_800D6C94(x, y, 0x20, 0x40, (u8 *)image + 0x220);
+    vramLoad(x, y, 0x20, 0x40, (u8 *)image + 0x220);
     clut = (u16 *)((u8 *)image + 0x14);
     clutClearStp(clut, 0x100);
-    func_800D6C94(clutX, clutY, 0x100, 1, clut);
+    vramLoad(clutX, clutY, 0x100, 1, clut);
 }
 
 /* Draw a level (types 0-1: three large digits) or a small two-digit number, blanking leading zeros. */
@@ -89,7 +89,7 @@ void func_801EE0F4(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     s32 i;
     POLY_FT4 *p;
 
-    func_800CF664(num, d);
+    numberToDigits(num, d);
     for (i = 0; i < 5; i++) {
         if (d[i] != 0) {
             break;
@@ -162,9 +162,9 @@ void func_801EE460(s32 a) {
     i = 0;
     if (a < 0x2C) {
         if (D_8006EBC8.chars[a].portrait == 0x31) {
-            s = func_800CF764(1, 0x31);
+            s = fieldTextGet(1, 0x31);
         } else {
-            s = func_800CF764(1, a);
+            s = fieldTextGet(1, a);
         }
         for (i = 0; i < 6; i++) {
         Glyph *g;
@@ -178,7 +178,7 @@ void func_801EE460(s32 a) {
         for (j = 0; j < 0x60; j++) {
             D_801F4DDC[i][j] = 0;
         }
-        func_800D65C4(D_801F4DDC[i], g, 0);
+        glyphToPicture(D_801F4DDC[i], g, 0);
         r.x = i * 3 + 0x3C0;
         r.y = 0xF3;
         r.w = 4;
@@ -406,10 +406,10 @@ void func_801EED54(void) {
     while (fadeCopyStep() == -1) {
     }
     fadeCopyStep();
-    func_800D6900();
+    drawAndVblankWait();
     SetDispMask(0);
-    func_800D6BD4(0, 0, 0x280, 0xE0);
-    func_800D6BD4(0, 0x100, 0x280, 0xE0);
+    vramClear(0, 0, 0x280, 0xE0);
+    vramClear(0, 0x100, 0x280, 0xE0);
     fadeCopyFree();
 }
 
@@ -445,7 +445,7 @@ void func_801EF3A4(u32 *ot) {
     }
     if (D_801F5104 == 0) {
         if (D_800E5758 & 0x8000) {
-            func_800CF5FC(1);
+            menuSoundPlay(1);
             if (D_801F519C == 0) {
                 D_801F519C = 2;
             } else {
@@ -453,7 +453,7 @@ void func_801EF3A4(u32 *ot) {
             }
         }
         if (D_800E5758 & 0x2000) {
-            func_800CF5FC(1);
+            menuSoundPlay(1);
             if (D_801F519C == 2) {
                 D_801F519C = 0;
             } else {
@@ -464,15 +464,15 @@ void func_801EF3A4(u32 *ot) {
             if (D_8007E6C0[D_801F519C] == 0xFF || func_801EE000(D_8007E6C0[D_801F519C]) == 0) {
                 D_801F5104 = 1;
                 D_801F51AC = 0;
-                func_800CF5FC(8);
+                menuSoundPlay(8);
             } else {
-                func_800CF5FC(0x18);
+                menuSoundPlay(0x18);
             }
         }
         if (D_800E5758 & 0x40) {
             if (D_8007E6C0[0] != 0xFF && D_8007E6C0[1] != 0xFF && D_8007E6C0[2] != 0xFF) {
             ok:
-                func_800CF5FC(6);
+                menuSoundPlay(6);
                 D_801F5104 = -1;
             } else {
                 s32 c = 0, d = 0;
@@ -497,14 +497,14 @@ void func_801EF3A4(u32 *ot) {
                 if (c == d) {
                     goto ok;
                 }
-                func_800CF5FC(0x18);
+                menuSoundPlay(0x18);
             }
         }
         D_801F222C = D_8007E6C0[D_801F519C];
     } else {
         if (D_801F51AC == 0) {
             if (D_800E5758 & 0x2000) {
-                func_800CF5FC(1);
+                menuSoundPlay(1);
                 if (D_801F51A0 == 3) {
                     D_801F51A0 = 0;
                 } else {
@@ -512,7 +512,7 @@ void func_801EF3A4(u32 *ot) {
                 }
             }
             if (D_800E5758 & 0x8000) {
-                func_800CF5FC(1);
+                menuSoundPlay(1);
                 if (D_801F51A0 == 0) {
                     D_801F51A0 = 3;
                 } else {
@@ -520,7 +520,7 @@ void func_801EF3A4(u32 *ot) {
                 }
             }
             if (D_800E5758 & 0x1000) {
-                func_800CF5FC(1);
+                menuSoundPlay(1);
                 if (D_801F51A4 != 0) {
                     D_801F51A4--;
                 } else if (D_801F51A8 != 0) {
@@ -530,7 +530,7 @@ void func_801EF3A4(u32 *ot) {
                 }
             }
             if (D_800E5758 & 0x4000) {
-                func_800CF5FC(1);
+                menuSoundPlay(1);
                 if (D_801F51A4 != 4) {
                     D_801F51A4++;
                 } else if (D_801F51A8 != 6) {
@@ -543,10 +543,10 @@ void func_801EF3A4(u32 *ot) {
             if (D_800E5758 & 0x20) {
                 if (k != 0xFF) {
                     if (func_801EF31C(k) == 0) {
-                        func_800CF5FC(8);
+                        menuSoundPlay(8);
                         D_8007E6C0[D_801F519C] = D_801F222C;
                     } else if (D_801F222C == D_8007E6C0[D_801F519C]) {
-                        func_800CF5FC(0x18);
+                        menuSoundPlay(0x18);
                     } else {
                         for (i = 0; i < 3; i++) {
                             if (D_8007E6C0[i] == D_801F222C) {
@@ -558,14 +558,14 @@ void func_801EF3A4(u32 *ot) {
                                 break;
                             }
                         }
-                        func_800CF5FC(8);
+                        menuSoundPlay(8);
                     }
                 } else {
-                    func_800CF5FC(0x18);
+                    menuSoundPlay(0x18);
                 }
             }
             if (D_800E5758 & 0x40) {
-                func_800CF5FC(6);
+                menuSoundPlay(6);
                 D_801F5104 = 0;
             }
         } else {
@@ -777,7 +777,7 @@ void func_801F0604(s32 who, s32 x, s32 y, s32 w, s32 h) {
             py = 0;
             break;
         }
-        func_800D49D0(D_801F353C[who].v[i], px + (D_800E1DC4[i * 7] - D_800E1DC4[i * 7 + 4]) - w / 2, py + (D_800E1DC4[i * 7 + 1] - D_800E1DC4[i * 7 + 5]) - h / 2, D_800E1DC4[i * 7 + 2] + dw, D_800E1DC4[i * 7 + 3] + dh);
+        rectCorners(D_801F353C[who].v[i], px + (D_800E1DC4[i * 7] - D_800E1DC4[i * 7 + 4]) - w / 2, py + (D_800E1DC4[i * 7 + 1] - D_800E1DC4[i * 7 + 5]) - h / 2, D_800E1DC4[i * 7 + 2] + dw, D_800E1DC4[i * 7 + 3] + dh);
         (D_801F353C[who].quad[0] + i)->u0 = D_800E1DC4[i * 7] + du;
         (D_801F353C[who].quad[0] + i)->v0 = D_800E1DC4[i * 7 + 1] + dv;
         (D_801F353C[who].quad[0] + i)->u1 = D_800E1DC4[i * 7] + D_800E1DC4[i * 7 + 2] + dw + du;
@@ -830,7 +830,7 @@ void func_801F0CD8(void) {
         }
     }
     hp = memAlloc(0x10000, 0, 2);
-    func_800D6C58(0x380, 0, 0x80, 0x100, hp);
+    vramStore(0x380, 0, 0x80, 0x100, hp);
     func_801EED54();
     D_800E4120 = 1;
     SetDefDrawEnv(&D_8007EE88[0].draw, 0, 0, 0x280, 0xE0);
@@ -946,7 +946,7 @@ void func_801F0CD8(void) {
             func_801EE0F4(D_8006EBC8.chars[D_801F222C].b1D, 7, 230, 81, D_80086FB4->ot2);
         }
         func_801EF3A4(D_80086FB4->ot2);
-        func_800D6900();
+        drawAndVblankWait();
         PutDrawEnv(&D_80086FB4->draw);
         PutDispEnv(&D_80086FB4->disp);
         SetDispMask(1);
@@ -955,13 +955,13 @@ void func_801F0CD8(void) {
         }
         DrawOTag(&D_80086FB4->ot2[7]);
     }
-    func_800D6900();
+    drawAndVblankWait();
     memFree(D_801F254C[0]);
     memFree(D_801F254C[1]);
     memFree(D_801F2554[0]);
     memFree(D_801F2554[1]);
 
-    func_800D6C94(0x380, 0, 0x80, 0x100, hp);
+    vramLoad(0x380, 0, 0x80, 0x100, hp);
     memFree(hp);
     fileSetDirectory(5);
     for (i = 0, j = 0; i < 3; i++) {
@@ -996,16 +996,16 @@ void func_801F0CD8(void) {
         setRGB0(&D_801F34FC[D_800E3A44], 8, 8, 8);
         addPrim(D_80086FB4->ot2, &D_801F34FC[D_800E3A44]);
         addPrim(D_80086FB4->ot2, &D_801F351C[D_800E3A44]);
-        func_800D6900();
+        drawAndVblankWait();
         PutDrawEnv(&D_80086FB4->draw);
         PutDispEnv(&D_80086FB4->disp);
         DrawOTag(&D_80086FB4->ot2[7]);
     }
-    func_800D6900();
+    drawAndVblankWait();
 
     SetDispMask(0);
-    func_800D6BD4(0, 0, 0x280, 0xE0);
-    func_800D6BD4(0, 0x100, 0x280, 0xE0);
+    vramClear(0, 0, 0x280, 0xE0);
+    vramClear(0, 0x100, 0x280, 0xE0);
     D_8006B3E8 = 0;
     D_800E4120 = 0;
     while (areaThirdFileReady() == -1) {

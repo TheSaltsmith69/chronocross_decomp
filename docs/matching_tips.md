@@ -209,16 +209,16 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Argument loads that come before the `lbu` of the argument itself, with the pointer step last (`li a0,1; lbu a1,0(s0);
   move a2; move a3; addu s0,s0,a0`, or the step in the delay slot of the `jal`): the step is its own statement *after*
   the call, `w += f(1, *s, i, d); s++;`. gcc's scheduler lifts it over the call. `f(1, *s++, i, d)` loads the byte
-  first (func_800D5DA8, func_800D6194@field).
+  first (wordWidth, textWidth@field).
 - To see why two instructions are in the wrong order, run cc1 with `-dS -dR` on the function alone and read the
   `ready list` lines in `.sched`/`.sched2`: equal priorities mean source order decides.
 - A register that still holds a parameter at a shared call (`jal` reached with a0 not set) means the call was written
   with the parameter itself in both branches (`f(a, 0x31)` / `f(a, 0)`), not with the constant it was compared to.
 - The address of a global computed twice in a row (`lui s0 ... lui v0; addiu s0,v0`): the assignment `s = D;` comes
-  after the `if/else`, not at the end of each branch (func_800D5DA8@field).
+  after the `if/else`, not at the end of each branch (wordWidth@field).
 - `(k << 6) + (i * 4 + 0x200)` is regrouped by gcc; a cast around the inner sum, `(s16)(i * 4 + 0x200)` or
   `(s32)((u32)(i * 4) + 0x200u)`, or `(i + 0x80) * 4` changes the grouping (resultTextToVram@result).
-- A flags halfword that is loaded again after a store to another halfword: declare it `volatile` (func_800DBF90@field).
+- A flags halfword that is loaded again after a store to another halfword: declare it `volatile` (menuProgramRun@field).
 - `extern s16 D_1F800010` gives `lui v0; lh a0,16(v0)`; `*(s16 *)0x1F800010` uses one register for both.
 - `D = x ? a : b` with both constants loaded in the same register: write the store in both arms (listMove@battle).
 - Two jump tables in one function with a zero word between them: `__asm__(".section .rodata\n.word 0\n.section .text");`
@@ -294,7 +294,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   (settingsPage@ov_menu).
 - Setter macros through a pointer (`SRECT(p, ...)`) give `s1 = s2 + 0x14` bases; `(P->arr + j)->f` and `P->arr[j].f` differ
   in the operand order of the add; `u = v = 0` stores `v` first (func_801EE254).
-- `n = i * sizeof(T); p = (T *)(n + (s32)base);` fixes the operand order of the address add (func_800D8378@ov_field).
+- `n = i * sizeof(T); p = (T *)(n + (s32)base);` fixes the operand order of the address add (fieldStateRestore@ov_field).
 - Effects made of nearly equal cases: write every case out in full. gcc merges the tails by itself
   (func_801C7984@ov_eff_ripple). A case without `break` keeps its own copy.
 
@@ -309,7 +309,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `(p - 1)->x` and `p[-1].x` differ, and so do `(x + 1) | 0`-style rewrites of an index. Write an index the same way
   everywhere, so cse can fold it.
 - Rectangle setup: write it in full in both arms of the `if`. The constants are reloaded and the tails merge
-  (func_800D6F08@ov_field).
+  (movieRun@ov_field).
 - `D = c = alloc(n); src = D2; memcpy(c, src, n);` places the `lui` of D right. `D2 = (u += 0x84); D2 += k * 64;` stores twice
   (areaSetUp and fieldMenuOpen@ov_field).
 - `extern u16 D_b asm("D_a+2")`: separate scalars instead of an array stop gcc from sharing the base (savePack@ov_menu).
@@ -445,7 +445,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   part where the branches meet, write that part twice, once in each branch, with plain `D_1F800004`. gcc shares the upper half of the
   address along each path and merges the two copies afterwards (evSurface@ov_field).
 - **A copy that disappears (`move v1,a1` missing before the loop test):** use the helper variable outside the loop too, so it is live
-  in more than one block: `j = D.n - 1; ... i = j; while (i > 0) { ...; j = i - 1; i = j; }` (func_800DC5B0@ov_field).
+  in more than one block: `j = D.n - 1; ... i = j; while (i > 0) { ...; j = i - 1; i = j; }` (lineListUp@ov_field).
 - `do { } while (0)` also stops the scheduler moving loads across it. Wrap only the one statement before the load.
 - A load can move up past a store only if the store goes to a struct member through a pointer and the loaded global is a plain extern.
   `*(u32 *)((u8 *)h + 4) = x` blocks it, `((T *)h)->w = x` does not (memTake, near miss).
@@ -468,7 +468,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - **Parameter in the wrong saved register:** gcc 2.8.1 can count a parameter's live length twice, so it is allocated late. Copying it first
   (`T *p = arg;`) halves the length and moves it forward (particleDrawActor: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
-  (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (enctOpening@ov_enct) and
+  (filmPictureShow@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (enctOpening@ov_enct) and
   `m = &TABLE[i]; s3 = G; m->h2 = v;` (monsterListMake@ov_battle).
 - Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (fighterSetName@ov_battle).
 - `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
@@ -497,10 +497,10 @@ Loops and hoisting (gcc's loop pass; `loopcnt.sh` lists what it moved):
 
 Order and registers:
 - Signed/unsigned mismatch between a call's return type and the variable (`u32 D = (s32) f()`) makes gcc take the address of the variable
-  *before* the arguments. Same types: after them (func_800DB300@ov_field).
+  *before* the arguments. Same types: after them (filmStart@ov_field).
 - A local-alloc register is stolen when `uses / length` of another variable is higher, even by a hair. `ra2.sh` shows both numbers;
-  test the theory with a few `asm volatile ("");` lines before trying anything else (func_800DB300).
-- `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (func_800DB300).
+  test the theory with a few `asm volatile ("");` lines before trying anything else (filmStart).
+- `s16 v = vol;` in front of the branch plus `vol` itself in the other arm gives `move s2,s8` in the delay slot (filmStart).
 - Copy tricks with `s16`: an `s16` copy of an already masked value blocks cse, and combine later turns the extension into a plain `move`
   (wallSlide). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (healFindElements@ov_result).
 - `do { } while (0)` round a run of statements is a scheduler barrier (songContinueKept); round one pointer load it keeps that load in place.
@@ -508,15 +508,15 @@ Order and registers:
 - `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
 - `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (gridLayOut@ov_battle).
 - Reuse a parameter as the result variable to load a stack argument early (`slot = tab[slot]`), and set a constant before the loop
-  (`e = 0x4000;`) (func_800DDA88@ov_field).
+  (`e = 0x4000;`) (equipmentListMake@ov_field).
 - `s32 o = i * 0x438;` with `(Pp *)((u8 *)D + (j * 2 + o))` for one access and `&D[i]` for the others (func_801F0D24).
 - `v[i].x > o.x` and `o.x < v[i].x` load in different orders.
 
 Control flow:
-- `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, targetNextOnScreen).
+- `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, equipmentListMake, targetNextOnScreen).
 - Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (lensFlareDraw);
   digit loop and duplicated cases (dbgPrintf).
-- Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, func_800DB300).
+- Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, filmStart).
 
 Build:
 - A jump table at 4 mod 8 needs only the first `.align 3` of the file kept: see the `FIXALIGN` line for `unk_8002FE30.o` in the Makefile.

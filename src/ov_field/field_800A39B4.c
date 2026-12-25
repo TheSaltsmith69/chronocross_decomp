@@ -32,11 +32,11 @@ void flashTask(void *task);
 extern u8 D_800567D0[];
 extern NextMode D_8006CE2C;
 /* the library in libpress.c */
-void func_800A39B4(void *table);                 /* DecDCTvlcBuild */
-void func_800A3AA4(s32 mode);                    /* DecDCTReset */
-void func_800A3BFC(void *codes, s32 mode);       /* DecDCTin */
-void func_800A3C78(void *dots, s32 size);        /* DecDCTout */
-void func_800A3D34(void (*done)(void));          /* DecDCToutCallback */
+void DecDCTvlcBuild(void *table);                /* DecDCTvlcBuild */
+void DecDCTReset(s32 mode);                      /* DecDCTReset */
+void DecDCTin(void *codes, s32 mode);            /* DecDCTin */
+void DecDCTout(void *dots, s32 size);            /* DecDCTout */
+void DecDCToutCallback(void (*done)(void));      /* DecDCToutCallback */
 void func_800A4124(s32 size);                    /* DecDCTvlcSize2 */
 s32 func_800A4154(void *picture, void *codes, void *table);   /* DecDCTvlc2 */
 extern volatile u32 D_1F801098;                  /* control of the DMA from the MDEC */
@@ -58,8 +58,8 @@ void func_801F07BC(void);
 void func_801F0A84(void);
 void func_801F0CD8(void);
 /* parts of the developers' tools, not on the disc */
-s32 func_8031A4DC(void **data, MovieHeader **header);   /* func_800DB9A0 and ... */
-void func_8031A5D8(void);                              /* func_800DA1A0 for a movie on the PC */
+s32 func_8031A4DC(void **data, MovieHeader **header);   /* filmPictureFind and ... */
+void func_8031A5D8(void);                              /* filmKeepReading for a movie on the PC */
 void func_80315DE8(void);
 void func_80317888(char *name);
 void func_80317904(s32 r, s32 g, s32 b, s32 abr, s32 frames);
@@ -278,7 +278,7 @@ void fadeCopyBegin(void) {
     void *p; /* FAKE: not used again */
 
     D_800E2238 = p = memAlloc(0x28000, 1, 2);
-    func_800D6C58(D_800E3A44 * 320, 0, 320, 0xE0, D_800E2238);
+    vramStore(D_800E3A44 * 320, 0, 320, 0xE0, D_800E2238);
     func_80011694(&D_800E2248[0]);
     D_800E2248[0].r0 = 0;
     D_800E2248[0].g0 = 0;
@@ -300,7 +300,7 @@ s32 fadeCopyStep(void) {
     ClearOTagR(D_80086FB4->ot2, 8);
     addPrim(D_80086FB4->ot2, &D_800E2248[D_800E3A44]);
     addPrim(D_80086FB4->ot2, &D_800E2268[D_800E3A44]);
-    func_800D6900();
+    drawAndVblankWait();
     D_8007EE88[D_800E3A44].draw.ofs[0] = D_800E3A44 * 320;
     D_8007EE88[D_800E3A44].draw.ofs[1] = 0;
     PutDrawEnv(&D_80086FB4->draw);
@@ -314,7 +314,7 @@ s32 fadeCopyStep(void) {
     D_800E2248[D_800E3A44].r0 += 12;
     D_800E2248[D_800E3A44].g0 += 12;
     D_800E2248[D_800E3A44].b0 += 12;
-    func_800D6C94(D_800E3A44 * 320, 0, 320, 224, D_800E2238);
+    vramLoad(D_800E3A44 * 320, 0, 320, 224, D_800E2238);
     DrawOTag(&D_80086FB4->ot2[7]);
     return -1;
 }
@@ -655,7 +655,7 @@ void areaSetUp(void) {
         }
     }
     part++;
-    func_800D6C94(0, 0xE0, 0x100, 0x10, START);
+    vramLoad(0, 0xE0, 0x100, 0x10, START);
     part++;
     D_800E41AC = unpackedSize(START) / 24;
     D_800E14BC = (Zone *)unpackNew(START, 0);
@@ -756,7 +756,7 @@ void areaSetUp(void) {
         func_80315DE8();
     }
     objectsAlloc();
-    func_800CF188();
+    windowsInit();
     memFree(D_8007E698);
     b = memAlloc(len, 1, 2);
     memcpy(b, a, len);
@@ -1035,9 +1035,9 @@ void discMessageShow(s32 k) {
         D_800E4128[0].u3 = 0xFF;
         D_800E4128[0].v3 = 0xD8;
         if (k == 0) {
-            func_800D6C18(0x3A3, 0xD8, 3, 0x10, 0x3A8, 0xC8);
+            vramMove(0x3A3, 0xD8, 3, 0x10, 0x3A8, 0xC8);
         } else {
-            func_800D6C18(0x3A7, 0xD8, 3, 0x10, 0x3A8, 0xC8);
+            vramMove(0x3A7, 0xD8, 3, 0x10, 0x3A8, 0xC8);
         }
     }
     q = &D_800E4128[1];
@@ -1060,7 +1060,7 @@ void areaFree(void) {
     fileClose(D_800E560C);
     effectsReset();
     taskMemoryFree();
-    func_800D6900();
+    drawAndVblankWait();
     packetBuffersFree();
     D_8007E7AC = (D_800E40F4 ^ 0xFF00) | (m = (u32)D_800E490C | 0xFF00FF);
     if (D_800E575A == 1) {
@@ -1081,7 +1081,7 @@ void areaFree(void) {
     memFree(D_800E41B8);
     memFree(D_800E560C);
     memFree(D_800E2508.grounds);
-    func_800CF450();
+    windowsCloseAll();
 }
 
 /* Forget all buttons. */
@@ -1103,7 +1103,7 @@ void areaPrepare(void) {
     D_800E3A44 = 0;
     fieldButtonsClear();
     areaSetUp();
-    func_800D8378();
+    fieldStateRestore();
 }
 
 /* Read the controllers. The confirm and cancel buttons also count as the ones used in the menus. */
@@ -1283,7 +1283,7 @@ s32 menuAllowed(void) {
     if (D_800E3A08 != 0) {
         return -1;
     }
-    if (func_800CF354() != 0) {
+    if (windowIsOpen() != 0) {
         return -1;
     }
     if (playerIsBusy() == 0) {
@@ -1338,10 +1338,10 @@ s32 fieldFrame(void) {
             D_800E39E4[1] = D_800E3A50.minY;
         }
     }
-    if (D_8007E69C == 0 && D_800E3A0A == 0 && !((D_800E411C >> 13) & 1) && D_800E3A08 != 0 && playerIsBusy() == 0 && busyAny() == 0 && func_800CF354() == 0) {
+    if (D_8007E69C == 0 && D_800E3A0A == 0 && !((D_800E411C >> 13) & 1) && D_800E3A08 != 0 && playerIsBusy() == 0 && busyAny() == 0 && windowIsOpen() == 0) {
         controllersRead();
         fieldResetCheck();
-        func_800CFFE0(&D_80086FB4->ot2[4], D_800E3A44);
+        keyItemListRun(&D_80086FB4->ot2[4], D_800E3A44);
         D_8007EE88[D_800E3A44 & 1].draw.ofs[0] = (D_800E3A44 & 1) * 0x140;
         D_8007EE88[D_800E3A44 & 1].draw.ofs[1] = 0;
         PutDrawEnv(&D_80086FB4->draw);
@@ -1414,7 +1414,7 @@ s32 fieldFrame(void) {
         scriptsRunAll();
         objectsMove();
         leaderTouch(D_800E3A50.leader);
-        func_800D664C();
+        keyItemListCheck();
         screenFadeStep(0);
         screenFadeStep(1);
         variableSet(0x12, D_800E2508.objects[D_800E3A50.leader].x.h.hi);
@@ -1537,8 +1537,8 @@ s32 fieldFrame(void) {
         areaChangeFrame();
         screenFadesDraw();
         ResetSpadStack();
-        func_800D5BF4();
-        func_800D1208(&D_80086FB4->ot2[4], D_800E3A44);
+        windowsNumber();
+        windowsRun(&D_80086FB4->ot2[4], D_800E3A44);
         if (D_8006B3F4 != 0) {
             func_80317888("MESSAGE ");
         }
@@ -1553,7 +1553,7 @@ s32 fieldFrame(void) {
                 D_800E41E0[1].x = (u32)func_80025044(D_800E2284 << 6) >> 10;
                 D_800E41E0[1].y = (u32)func_80025114(D_800E2284 * 57) >> 10;
                 D_800E41E0[1].stp = 1;
-                func_800D9D08(D_80086FB4->ot, 1);
+                screenCopy2Draw(D_80086FB4->ot, 1);
             }
         }
         if (((D_800E3A50.bits.w >> 10) & 1) && D_800E41D4 == 0) {
@@ -1569,7 +1569,7 @@ s32 fieldFrame(void) {
             d2->vx = s2->vx;
             d2->vy = s2->vy;
             d2->vz = s2->vz;
-            func_800D9890(&D_80086FB4->ot[D_800E3A50.w690], 1);
+            screenCopyDraw(&D_80086FB4->ot[D_800E3A50.w690], 1);
         }
         placeSoundsStep();
         if (D_8006B3F4 != 0) {
@@ -1592,7 +1592,7 @@ s32 fieldFrame(void) {
         VSync(0);
         D_8007EE88[D_800E3A44].draw.ofs[0] = D_800E39E4[0] + (D_800E3A44 & 1) * 0x140;
         D_8007EE88[D_800E3A44].draw.ofs[1] = D_800E39E4[1];
-        func_800D69B0(3);
+        movieBehindField(3);
         PutDrawEnv(&D_80086FB4->draw);
         PutDispEnv(&D_80086FB4->disp);
     }
@@ -1604,7 +1604,7 @@ s32 fieldFrame(void) {
         ClearImage(&D_80086FB4->draw.clip, 0, 0, 0);
     }
     ResetSpadStack();
-    func_800D69B0(0);
+    movieBehindField(0);
     SetSpadStack(0x1F8003FC);
     if (D_800E673C == 0 || D_800E41B4 == 0) {
         DrawOTag(&D_80086FB4->ot[0xFFF]);
@@ -1718,7 +1718,7 @@ void smallProgramLoad(s32 n) {
 
 /* Free that small program. */
 void smallProgramFree(void) {
-    func_800D6900();
+    drawAndVblankWait();
     memFree(D_800E3A14);
     instructionCacheClear();
 }
@@ -1774,7 +1774,7 @@ s32 fieldMenuOpen(void) {
             smallProgramFree();
             facesClear();
             if (D_800E3A00 == 0) {
-                func_800D81DC(3);
+                scriptRunAtOnce(3);
             }
             loadingClear(3);
             return -1;
@@ -1784,7 +1784,7 @@ s32 fieldMenuOpen(void) {
                 fieldEffectsStop();
             }
             loadingSet(3);
-            func_800D6900();
+            drawAndVblankWait();
             ResetGraph(1);
             packetBuffersFree();
             soundSetSpeed(0);
@@ -1795,25 +1795,25 @@ s32 fieldMenuOpen(void) {
                 fadeCopyStep();
             }
             DrawSyncCallback(0);
-            func_800D6900();
+            drawAndVblankWait();
             SetDispMask(0);
             filesWait(0);
             fadeCopyFree();
-            func_800D78BC();
+            fieldSoundsHush();
             for (i = 0; i < 3; i++) {
                 D_8006EBC8.b2DE4[i] = D_8007E6C0[i];
             }
             a = memAlloc(0x38000, 0, 2);
             b = memAlloc(0x1000, 0, 2);
             if (D_800E41A4 != 0 || D_800E41D2 != 0) {
-                func_800D6900();
-                func_800D6C58(0x280, 0, 0x180, 0x100, a);
+                drawAndVblankWait();
+                vramStore(0x280, 0, 0x180, 0x100, a);
             } else {
-                func_800D6C58(0, 0x100, 0x1C0, 0x100, a);
+                vramStore(0, 0x100, 0x1C0, 0x100, a);
             }
-            func_800D6C58(0x1C0, 0x100, 0x40, 0x100, D_80076698);
-            func_800D6C58(0x200, 0xE0, 0x40, 0x20, b);
-            func_800D6C18(0, 0xE0, 0x200, 0x20, 0, 0x1E0);
+            vramStore(0x1C0, 0x100, 0x40, 0x100, D_80076698);
+            vramStore(0x200, 0xE0, 0x40, 0x20, b);
+            vramMove(0, 0xE0, 0x200, 0x20, 0, 0x1E0);
             D_8007252C = 0;
             old = D_8007E7A4;
             fileSetDirectory(9);
@@ -1822,7 +1822,7 @@ s32 fieldMenuOpen(void) {
             memcpy(dst, src, fileSize(5));
             memFree(D_800E150C);
             if (D_800E41A4 != 0 || D_800E41D2 != 0) {
-                func_800D6BD4(0x200, 0, 0x80, 0x1E0);
+                vramClear(0x200, 0, 0x80, 0x1E0);
                 if (D_800E41D2 != 0) {
                     mode = 0x30;
                 } else {
@@ -1850,34 +1850,34 @@ s32 fieldMenuOpen(void) {
             for (i = 0; i < 3; i++) {
                 D_800E24D8[i] = D_8006EBC8.chars[D_8007E6C0[i]].portrait;
             }
-            func_800D6900();
-            func_800D6BD4(0, 0, 0x200, 0x1E0);
-            variableSet(0x4C, func_800DBF90(mode, D_800E1508, D_800E1510));
-            func_800D6900();
+            drawAndVblankWait();
+            vramClear(0, 0, 0x200, 0x1E0);
+            variableSet(0x4C, menuProgramRun(mode, D_800E1508, D_800E1510));
+            drawAndVblankWait();
             ResetGraph(1);
             SetDispMask(0);
             DrawSyncCallback(frameTimeStart);
-            func_800D79C0();
+            fieldSoundsFadeIn();
             memFree(D_800E1504);
             screenBuffersInit();
-            func_800D6BD4(0, 0, 0x200, 0x1E0);
-            func_800D6BD4(0x200, 0, 0x40, 0xE0);
-            func_800D6900();
+            vramClear(0, 0, 0x200, 0x1E0);
+            vramClear(0x200, 0, 0x40, 0xE0);
+            drawAndVblankWait();
             func_80026784(0xA0, 0x78);
             func_800267A4(D_800E2508.distance);
             cameraSetLens(D_800E2508.distance);
-            func_800D6C18(0, 0x1E0, 0x200, 0x20, 0, 0xE0);
-            func_800D6C94(0x200, 0xE0, 0x40, 0x20, b);
-            func_800D6C94(0x1C0, 0x100, 0x40, 0x100, D_80076698);
+            vramMove(0, 0x1E0, 0x200, 0x20, 0, 0xE0);
+            vramLoad(0x200, 0xE0, 0x40, 0x20, b);
+            vramLoad(0x1C0, 0x100, 0x40, 0x100, D_80076698);
             if (D_800E41A4 != 0 || D_800E41D2 != 0) {
-                func_800D6C94(0x280, 0, 0x180, 0x100, a);
+                vramLoad(0x280, 0, 0x180, 0x100, a);
             } else {
-                func_800D6C94(0, 0x100, 0x1C0, 0x100, a);
+                vramLoad(0, 0x100, 0x1C0, 0x100, a);
             }
             memFree(a);
             memFree(b);
             if (old != D_8007E7A4) {
-                func_800CF088();
+                windowWhiteClutMake();
             }
             packetBuffersMake(0x1C000, 0);
             facesClear();
@@ -1886,7 +1886,7 @@ s32 fieldMenuOpen(void) {
             fieldButtonsClear();
             D_800E61F2 = 4;
             D_800E41D4 = 0x18;
-            func_800D6BD4(0, 0, 0x280, 0xE0);
+            vramClear(0, 0, 0x280, 0xE0);
             if (D_8007252C == 2 || D_8007252C == 4) {
                 songForget();
                 if (D_80076684 != 0) {
@@ -1894,8 +1894,8 @@ s32 fieldMenuOpen(void) {
                     D_80076684 = 0;
                 }
                 soundStop(0, 0xFFFFFF);
-                func_800D6900();
-                func_800D6BD4(0, 0x100, 0x380, 0x100);
+                drawAndVblankWait();
+                vramClear(0, 0x100, 0x380, 0x100);
                 *(StoryFlags *)D_800E57A0 = *(StoryFlags *)D_8006EBC8.h2310;
                 D_800E41D8 = 0;
                 D_800E3A1A = 0;
@@ -1918,8 +1918,8 @@ s32 fieldMenuOpen(void) {
                     D_80076684 = 0;
                 }
                 soundStop(0, 0xFFFFFF);
-                func_800D6900();
-                func_800D6BD4(0, 0x100, 0x380, 0x100);
+                drawAndVblankWait();
+                vramClear(0, 0x100, 0x380, 0x100);
                 variableSet(0x42, 0);
                 D_8006EBC8.h2310[0x21] = 0;
                 D_800E41A4 = 0;
@@ -1975,10 +1975,10 @@ void discScreenDraw(s32 brightness, s32 noMessage) {
     }
     addPrim(D_800E2218[D_800E3A44], &D_800E3A20[D_800E3A44]);
     addPrim(D_800E2218[D_800E3A44], &D_800E4928[D_800E3A44]);
-    func_800D6900();
+    drawAndVblankWait();
     PutDrawEnv(&D_80086FB4->draw);
     PutDispEnv(&D_80086FB4->disp);
-    func_800D6C94(D_800E3A44 * 0x140, 0, 0x140, 0xE0, D_800E5454);
+    vramLoad(D_800E3A44 * 0x140, 0, 0x140, 0xE0, D_800E5454);
     DrawOTag(&D_800E2218[D_800E3A44][1]);
 }
 
@@ -1992,11 +1992,11 @@ void discChange(void) {
         return;
     }
     old = D_800E3A44;
-    func_800D6900();
+    drawAndVblankWait();
     screenBuffersInit();
     SetDispMask(1);
     D_800E5454 = memAlloc(0x28000, 0, 2);
-    func_800D6C58(D_800E3A44 * 0x140, 0, 0x140, 0xE0, D_800E5454);
+    vramStore(D_800E3A44 * 0x140, 0, 0x140, 0xE0, D_800E5454);
     discMessageShow(k);
     for (i = 0; i < 0x20; i++) {
         discScreenDraw(i * 4, 0);
@@ -2006,7 +2006,7 @@ void discChange(void) {
             for (i = 0; i < 0x1F; i++) {
                 discScreenDraw((0x1F - i) * 4, 1);
             }
-            func_800D6900();
+            drawAndVblankWait();
             memFree(D_800E5454);
             if (old != D_800E3A44) {
                 screenBufferSwap();
@@ -2068,7 +2068,7 @@ s32 areaRun(void) {
             soundSetSpeed(0);
             loadingSet(5);
             filesWait(0);
-            func_800D6F08();
+            movieRun();
             D_1F800010 = -1;
             D_800E5458 = 0;
             facesClear();
@@ -2108,11 +2108,11 @@ s32 areaRun(void) {
         if (enctEffectDone() != 0) {
             continue;
         }
-        func_800D7C10();
+        fieldStateSave();
         break;
     }
     *(StoryFlagsPart *)D_8006EBC8.h2310 = *(StoryFlagsPart *)D_800E57A0;
-    func_800D6900();
+    drawAndVblankWait();
     areaFree();
     wavesStop();
 }
@@ -2132,19 +2132,19 @@ void areaChangeFrame(void) {
         if (D_800E4940[0].y > 0xF0) {
             D_800724FC = 0x81;
         }
-        func_800D9890(D_80086FB4->ot2, 0);
+        screenCopyDraw(D_80086FB4->ot2, 0);
         break;
     case 5:
         D_800E4940[0].x += D_1F800010 * 12;
         if (D_800E4940[0].x > 0x140) {
             D_800724FC = 0x81;
         }
-        func_800D9890(D_80086FB4->ot2, 0);
+        screenCopyDraw(D_80086FB4->ot2, 0);
         break;
     case 0x81:
         D_800724FC = 0x80;
-        func_800D8E58(0, 0);
-        func_800D9890(D_80086FB4->ot2, 0);
+        screenCopyColor(0, 0);
+        screenCopyDraw(D_80086FB4->ot2, 0);
         break;
     case 1:
     case 3:
@@ -2154,11 +2154,11 @@ void areaChangeFrame(void) {
             D_800E4940[0].color.w = 0;
             D_800724FC = 0x81;
         }
-        ((void (*)(s16, s32))func_800D8E58)(/* FAKE: declared like this here */ D_800E4940[0].color.h.hi, 0);
-        func_800D9890(D_80086FB4->ot2, 0);
+        ((void (*)(s16, s32))screenCopyColor)(/* FAKE: declared like this here */ D_800E4940[0].color.h.hi, 0);
+        screenCopyDraw(D_80086FB4->ot2, 0);
         break;
     case 0x80:
-        func_800D6C94(0x380, 0, 0x40, 0x100, D_80076698);
+        vramLoad(0x380, 0, 0x40, 0x100, D_80076698);
         D_800724FC = 0x82;
         break;
     case -1:
@@ -2225,16 +2225,16 @@ void areaShow(void) {
             if (D_800878F4 < lim) {
                 break;
             }
-            func_800D9890(D_80086FB4->ot2, 0);
-            func_800D8EF0();
+            screenCopyDraw(D_80086FB4->ot2, 0);
+            drawAndShowNow();
         }
         areaChangeFrame();
-        func_800D8EF0();
+        drawAndShowNow();
         while (areaThirdFileReady() == -1) {
             fieldFrameBegin();
             D_1F800010 = 1;
             areaChangeFrame();
-            func_800D8EF0();
+            drawAndShowNow();
         }
         DrawSync(0);
         areaTexturesLoad();
@@ -2267,7 +2267,7 @@ s32 areaLeave(void) {
         if (D_800E3C10) {
             return -1;
         }
-        func_800D6BD4(0, 0, 0x280, 0xE0);
+        vramClear(0, 0, 0x280, 0xE0);
         break;
     case 2:
         fadeOutToWhite(0x40);
@@ -2304,9 +2304,9 @@ s32 areaLeave(void) {
         if (areaLoadAhead(D_8007E6E8)) {
             return -1;
         }
-        func_800D6C58(0x380, 0, 0x40, 0x100, D_80076698);
-        func_800D6C18(0x140, 0, 0x140, 0xE0, 0x280, 0);
-        func_800D8FB4(a, b, c);
+        vramStore(0x380, 0, 0x40, 0x100, D_80076698);
+        vramMove(0x140, 0, 0x140, 0xE0, 0x280, 0);
+        screenCopyFadeStart(a, b, c);
         break;
     default:
         goto fail;
@@ -2362,10 +2362,10 @@ void fieldMain(void) {
     soundStop(0, 0xFFFFFF);
     fileSetDirectory(5);
     D_8006B479 = 0;
-    func_800D6900();
+    drawAndVblankWait();
     if (D_8007E7B0) {
         D_8007E7B0 = 0;
-        func_800A3AA4(0);
+        DecDCTReset(0);
     }
     if (D_8006417C && (D_8007E7AA & 4)) {
         for (i = 0; i < 3; i++) {
@@ -2386,8 +2386,8 @@ void fieldMain(void) {
         func_80029D70(2);
     }
     for (;;) {
-        func_800D90A8(1, 0, 0x140, 0, 0, 0, 1);
-        func_800D949C(1, 0, 0x140, 0, 0, 0, 1);
+        screenCopySetUp(1, 0, 0x140, 0, 0, 0, 1);
+        screenCopy2SetUp(1, 0, 0x140, 0, 0, 0, 1);
         areaRun();
         fieldButtonsRead();
         fieldButtonsClear();
@@ -2396,7 +2396,7 @@ void fieldMain(void) {
                 newGamePlusInit();
                 D_8006EBC8.w2710[1] |= 0x100000;
             }
-            func_800D6900();
+            drawAndVblankWait();
             fileClose(D_800E41A8);
             memFree(D_800E41A8);
             partyModelsFree();
@@ -2445,12 +2445,12 @@ void fieldMain(void) {
             break;
         }
     }
-    func_800D6900();
+    drawAndVblankWait();
     fileClose(D_800E41A8);
     memFree(D_800E41A8);
     partyModelsFree();
     DrawSyncCallback(0);
-    func_800D6900();
+    drawAndVblankWait();
     for (i = 0; i < 3; i++) {
         D_8006EBC8.b2DE4[i] = *(u8 *)&D_8007E6C0[i];
     }
@@ -5354,7 +5354,7 @@ void leaderTouch(s32 n) {
     z = D_800E2508.objects[n].z.h.hi;
     x = D_800E2508.objects[n].x.h.hi;
     xz = (z << 16) + x;
-    t = func_800CF2E8();
+    t = windowWaitsForPlayer();
     st = 0;
     for (i = 1; i < D_800E2508.nobjects; i++) {
         k = 0xFF;
@@ -7495,7 +7495,7 @@ s32 thingOwned(s32 thing) {
         return -1;
     }
     if (thing < 0x440) {
-        if (func_800CFD04(thing - 0x401) != 0) {
+        if (keyItemOwned(thing - 0x401) != 0) {
             return 0;
         }
     }
@@ -7626,7 +7626,7 @@ void thingGive(s32 thing) {
             elementsGive(thing - 0x200, 1, 0);
         }
     } else if (thing < 0x440) {
-        func_800CFD44(thing - 0x400, 1);
+        keyItemSet(thing - 0x400, 1);
     }
 }
 
@@ -7656,7 +7656,7 @@ void thingTake(s32 thing) {
             }
         }
     } else if (thing < 0x440) {
-        func_800CFD44(thing - 0x400, 0);
+        keyItemSet(thing - 0x400, 0);
     }
 }
 
@@ -7727,7 +7727,7 @@ void evVarThingCount(void) {
             r = D_8006EBC8.b2D18[i - 0x200];
         }
     } else if (a < 0x440) {
-        if (func_800CFD04(a - 0x401)) {
+        if (keyItemOwned(a - 0x401)) {
             r = 1;
         }
     }
@@ -8006,7 +8006,7 @@ void evBattle200(void) {
             return;
         }
     }
-    func_800D78BC();
+    fieldSoundsHush();
     soundStop(0, 0xFFFFFE);
     if (D_800E5608 == 0) {
         D_80072574 = songGetPlace();
@@ -8079,7 +8079,7 @@ void evBattle(void) {
             return;
         }
     }
-    func_800D78BC();
+    fieldSoundsHush();
     soundStop(0, 0xFFFFFE);
     if (D_800E5608 == 0) {
         D_80072574 = songGetPlace();
@@ -9449,8 +9449,8 @@ void partyModelMove(s32 a, s32 b) {
     if (D_8007E6C0[b] != 0xFF) {
         partyModelUnready(b);
         *(CharModel *)D_800E5598[a].model = *(CharModel *)D_800E5598[b].model;
-        func_800D6C18(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, D_800E5598[a].x, D_800E5598[a].y);
-        func_800D6C18(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, D_800E5598[a].clutX, D_800E5598[a].clutY);
+        vramMove(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, D_800E5598[a].x, D_800E5598[a].y);
+        vramMove(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, D_800E5598[a].clutX, D_800E5598[a].clutY);
         partyModelReady(a);
     }
 }
@@ -9460,12 +9460,12 @@ void partyModelsExchange(s32 a, s32 b) {
     void *buf;
 
     buf = memAlloc(0x4000, 0, 2);
-    func_800D6C58(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, buf);
-    func_800D6C18(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, D_800E5598[b].x, D_800E5598[b].y);
-    func_800D6C94(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, buf);
-    func_800D6C58(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, buf);
-    func_800D6C18(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, D_800E5598[b].clutX, D_800E5598[b].clutY);
-    func_800D6C94(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, buf);
+    vramStore(D_800E5598[b].x, D_800E5598[b].y, 0x40, 0x80, buf);
+    vramMove(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, D_800E5598[b].x, D_800E5598[b].y);
+    vramLoad(D_800E5598[a].x, D_800E5598[a].y, 0x40, 0x80, buf);
+    vramStore(D_800E5598[b].clutX, D_800E5598[b].clutY, 0x100, 1, buf);
+    vramMove(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, D_800E5598[b].clutX, D_800E5598[b].clutY);
+    vramLoad(D_800E5598[a].clutX, D_800E5598[a].clutY, 0x100, 1, buf);
     memFree(buf);
     buf = memAlloc(0x8800, 0, 2);
     *(CharModel *)buf = *(CharModel *)D_800E5598[b].model;
@@ -10566,11 +10566,11 @@ void evWindowClose(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
-        s32 window = func_800CF4DC(object);
+        s32 window = windowOfObject(object);
 
         if (window != -1) {
             DrawSync(0);
-            func_800CF390(window);
+            fieldWindowClose(window);
         }
     }
     D_1F800004->pc += 2;
@@ -11441,7 +11441,7 @@ void evObjectRunStarted(void) {
 void evSayWait(void) {
     s32 window;
 
-    if (func_800CF53C(D_800E6474) == -1) {
+    if (objectHasWindow(D_800E6474) == -1) {
         D_800E6470 += 0x20;
         variableSet(4, D_1F800004->answer);
         D_800E6480 = 1;
@@ -11449,15 +11449,15 @@ void evSayWait(void) {
         return;
     }
     if (D_1F800004->w38 & 0x8000) {
-        window = func_800CF59C(D_800E6474);
+        window = windowOfObject2(D_800E6474);
         if (window != -1) {
             if (!(D_800E4190[window]->w548.b[3] & 1)) {
                 FieldObject *c;
 
-                window = func_800CF4DC(D_800E6474);
+                window = windowOfObject(D_800E6474);
                 if (window != -1) {
                     DrawSync(0);
-                    func_800CF390(window);
+                    fieldWindowClose(window);
                 }
                 c = D_1F800004;
                 c->scripts[c->slot].priority = 0xF;
@@ -11471,8 +11471,8 @@ void evSayWait(void) {
 
 /* Command E1: The player can choose a line in the window: the first, the last one. */
 void evSayChoice(void) {
-    if (func_800CF53C(D_800E6474) == 0) {
-        s32 window = func_800CF4DC(D_800E6474);
+    if (objectHasWindow(D_800E6474) == 0) {
+        s32 window = windowOfObject(D_800E6474);
 
         D_800E4190[window]->w548.bit.noChoice = 0;
         D_800E4190[window]->w548.bit.choice = D_800E4190[window]->firstChoice = D_800E14B8[D_1F800004->pc + 1] >> 4;
@@ -11575,16 +11575,16 @@ s32 faceFind(s32 *place, s32 object, s32 side) {
         }
         filesWait(0);
         imageClutLoad(D_800E646C, ((D_800E545C & 1) << 5) | 0x300, (D_800E545C >> 1) << 6, 0, D_800E545C + 0xF3);
-        func_800D6C58(0, D_800E545C + 0xF3, 0x100, 1, D_800E646C);
+        vramStore(0, D_800E545C + 0xF3, 0x100, 1, D_800E646C);
         clutSetStp((u32 *)D_800E646C, 0x100);
-        func_800D6C94(0, D_800E545C + 0xF3, 0x100, 1, D_800E646C);
+        vramLoad(0, D_800E545C + 0xF3, 0x100, 1, D_800E646C);
         p = D_800E646C;
         for (i = 0; i < 0x100; i++) {
             if (p[i] & 0x7FFF) {
                 p[i] = 0xFFFF;
             }
         }
-        func_800D6C94(0, D_800E545C + 0xF7, 0x100, 1, D_800E646C);
+        vramLoad(0, D_800E545C + 0xF7, 0x100, 1, D_800E646C);
         memFree(D_800E646C);
         D_800E5628[D_800E545C] = D_800E6414;
         D_800E41C8 = 0;
@@ -11641,15 +11641,15 @@ s32 objectSay(s32 object, s32 unused) {
         return -1;
     }
     D_800E4182 = 0;
-    if (func_800CF53C(D_800E6474) != -1) {
+    if (objectHasWindow(D_800E6474) != -1) {
         return -1;
     }
-    window = func_800CF624();
+    window = windowFindFree();
     if (window != -1) {
         text = scriptArgU16(1);
-        columns = func_800D5CC0(text);
-        rows = ((s32 (*)(s32))func_800D65A8)(text);
-        width = func_800D6194(text, D_800E2508.objects[object].speaker, window);
+        columns = textColumns(text);
+        rows = ((s32 (*)(s32))textRows)(text);
+        width = textWidth(text, D_800E2508.objects[object].speaker, window);
         if ((D_800E2508.objects[object].angle & 0xFFF) < 0x800) {
             D_800E2508.objects[object].w270.w |= 0x10;
         } else {
@@ -11692,7 +11692,7 @@ s32 objectSay(s32 object, s32 unused) {
         switch ((flags >> 2) & 3) {
         case 0:
             if (!(D_800E2508.objects[object].w270.bit.looksDown)) {
-                switch (func_800CF26C()) {
+                switch (windowNewestPlace()) {
                 case -1:
                 case 0:
                     goto below;
@@ -11702,7 +11702,7 @@ s32 objectSay(s32 object, s32 unused) {
                     goto below;
                 }
             } else {
-                switch (func_800CF26C()) {
+                switch (windowNewestPlace()) {
                 case 0:
                     goto below;
                 case -1:
@@ -11760,7 +11760,7 @@ s32 objectSay(s32 object, s32 unused) {
         if (x2 > 0x120 - width) {
             x2 = 0x120 - width;
         }
-        ((void (*)())func_800D4A10)(window, text, x2, y2, columns, rows, 0x280, D_800E169C[window], flags, object, width, x, y, place, face, under, side); /* FAKE: the parameters were not known to be s16 */
+        ((void (*)())fieldWindowOpen)(window, text, x2, y2, columns, rows, 0x280, D_800E169C[window], flags, object, width, x, y, place, face, under, side); /* FAKE: the parameters were not known to be s16 */
         D_1F800004->pc += 4;
         return 0;
     }
@@ -12439,7 +12439,7 @@ void evWindowPictureWait(void) {
         filesWait(0);
         imageClutLoad(D_80072518, 0x380, 0, 0x100, 0xFD);
         memFree(D_80072518);
-        func_800CF088();
+        windowWhiteClutMake();
         D_800E5799 = 0;
         D_1F800004->pc++;
     }
@@ -13499,7 +13499,7 @@ void evKidElements(void) {
 /* Not now (1)? Something is being loaded or a window is open; then the command is tried again. */
 s32 scriptNotNow(void) {
     D_800E6480 = 1;
-    if (busyAny() == -1 || func_800CF354() != 0) {
+    if (busyAny() == -1 || windowIsOpen() != 0) {
         D_1F800004->pc--;
         return 1;
     }
@@ -13925,11 +13925,11 @@ void scriptRunCommands(s32 n) {
 }
 
 /* A variable (0x1A, 0x1C ...) as text. The second argument chooses one of two kinds of digits. */
-u8 *func_800CEE8C(s32 n, s32 b) {
+u8 *textOfVariable(s32 n, s32 b) {
     s32 x = variableGet(n * 2 + 0x1A);
     s32 add, c, i, j;
 
-    func_800CF664(x, D_800E1D10[n + b]);
+    numberToDigits(x, D_800E1D10[n + b]);
     if (b == 0) {
         add = 0xD0;
         c = 0xF6;
@@ -13955,7 +13955,7 @@ u8 *func_800CEE8C(s32 n, s32 b) {
 }
 
 /* Draw the hand of the player (or the arrow). */
-void func_800CEFC4(s32 x, s32 y, u32 *ot, s32 buffer, s32 frame, s32 arrow) {
+void handDraw(s32 x, s32 y, u32 *ot, s32 buffer, s32 frame, s32 arrow) {
     POLY_FT4 *p = &D_800E6510[buffer + arrow];
 
     p->x0 = x;
@@ -13978,22 +13978,22 @@ void func_800CEFC4(s32 x, s32 y, u32 *ot, s32 buffer, s32 frame, s32 arrow) {
 }
 
 /* A copy of the colors of the windows where every color is white, for the light parts. */
-void func_800CF088(void) {
+void windowWhiteClutMake(void) {
     u16 *buf = (u16 *)memAlloc(0x200, 0, 2);
     s32 i;
 
-    func_800D6C58(0x100, 0xFD, 0x100, 1, buf);
+    vramStore(0x100, 0xFD, 0x100, 1, buf);
     for (i = 0; i < 0x100; i++) {
         if (buf[i] != 0) {
             buf[i] = 0xFFFF;
         }
     }
-    func_800D6C94(0x100, 0xFE, 0x100, 1, buf);
+    vramLoad(0x100, 0xFE, 0x100, 1, buf);
     memFree(buf);
 }
 
 /* Other colors for the hand and the arrow. */
-void func_800CF120(s32 x, s32 y) {
+void handSetClut(s32 x, s32 y) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14002,7 +14002,7 @@ void func_800CF120(s32 x, s32 y) {
 }
 
 /* No windows are open. */
-void func_800CF188(void) {
+void windowsInit(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -14011,7 +14011,7 @@ void func_800CF188(void) {
         D_800E39B0[i] = 0;
         D_800E4178[i] = 0;
     }
-    func_800CF088();
+    windowWhiteClutMake();
     for (i = 0; i < 4; i++) {
         func_80011574(&D_800E6510[i]);
         D_800E6510[i].r0 = 0x80;
@@ -14024,7 +14024,7 @@ void func_800CF188(void) {
 }
 
 /* 1: a window is under its speaker, 0: windows are open, but not there, -1: none is open. */
-s32 func_800CF26C(void) {
+s32 windowNewestPlace(void) {
     s32 r = 0;
     s32 i;
 
@@ -14043,7 +14043,7 @@ s32 func_800CF26C(void) {
 }
 
 /* Is there a window that waits for the player? */
-s32 func_800CF2E8(void) {
+s32 windowWaitsForPlayer(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14055,7 +14055,7 @@ s32 func_800CF2E8(void) {
 }
 
 /* Is any window open? */
-s32 func_800CF354(void) {
+s32 windowIsOpen(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14067,7 +14067,7 @@ s32 func_800CF354(void) {
 }
 
 /* Close a window. */
-void func_800CF390(s32 i) {
+void fieldWindowClose(s32 i) {
     memFree(D_800E4190[i]->lineEnds);
     memFree(D_800E4190[i]->letters);
     memFree(D_800E4190[i]->w2C);
@@ -14079,18 +14079,18 @@ void func_800CF390(s32 i) {
 }
 
 /* Close all windows. */
-void func_800CF450(void) {
+void windowsCloseAll(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
         if (D_800E3A04[i] != 0) {
-            func_800CF390(i);
+            fieldWindowClose(i);
         }
     }
 }
 
 /* If the window is full, its lines go up. */
-void func_800CF4AC(FieldWindow *window) {
+void windowLinesUp(FieldWindow *window) {
     if (window->row >= window->rows) {
         window->scroll = 6;
         window->w548.w |= 0x8000;
@@ -14098,7 +14098,7 @@ void func_800CF4AC(FieldWindow *window) {
 }
 
 /* The window that an object has opened, -1: none. */
-s32 func_800CF4DC(s32 object) {
+s32 windowOfObject(s32 object) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14110,7 +14110,7 @@ s32 func_800CF4DC(s32 object) {
 }
 
 /* 0: an object has a window, -1: not. */
-s32 func_800CF53C(s32 object) {
+s32 objectHasWindow(s32 object) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14121,8 +14121,8 @@ s32 func_800CF53C(s32 object) {
     return -1;
 }
 
-/* The same as func_800CF4DC. */
-s32 func_800CF59C(s32 object) {
+/* The same as windowOfObject. */
+s32 windowOfObject2(s32 object) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14134,12 +14134,12 @@ s32 func_800CF59C(s32 object) {
 }
 
 /* Play a sound of the menus. */
-void func_800CF5FC(s32 sound) {
+void menuSoundPlay(s32 sound) {
     soundPlay(sound, 1, 0x80, 0x7F);
 }
 
 /* A window that is free, -1: none. */
-s32 func_800CF624(void) {
+s32 windowFindFree(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -14151,7 +14151,7 @@ s32 func_800CF624(void) {
 }
 
 /* A number as five digits, from out[1] on. */
-void func_800CF664(s32 v, u8 *out) {
+void numberToDigits(s32 v, u8 *out) {
     s32 a, b, c, d;
 
     out[0] = 0;
@@ -14176,7 +14176,7 @@ void func_800CF664(s32 v, u8 *out) {
 
 /* Text n of a group. In group 0 the numbers from 0x200 on are elements (group 4), from 0x400 on key items (group 5).
  * Group 1: the names of the characters as the player has given them. Groups from 7 on: a word as each character says it; n: the model of the character. */
-u8 *func_800CF764(s32 group, s32 n) {
+u8 *fieldTextGet(s32 group, s32 n) {
     u8 *p, *q;
     s32 base;
 
@@ -14210,12 +14210,12 @@ u8 *func_800CF764(s32 group, s32 n) {
 }
 
 /* The name of a key item. */
-u8 *func_800CF834(s32 keyItem) {
-    return func_800CF764(5, keyItem);
+u8 *keyItemName(s32 keyItem) {
+    return fieldTextGet(5, keyItem);
 }
 
 /* Make the 16 letters of a key item for the list. Three key items cannot be used here and are dark. */
-void func_800CF858(s32 keyItem) {
+void keyItemLettersMake(s32 keyItem) {
     RECT r;
     s32 i, j, width, k;
     u32 c;
@@ -14243,7 +14243,7 @@ void func_800CF858(s32 keyItem) {
                 src = (u16 *)D_8007E6D0 + (((c - 0xF7) << 8) + k) * 11;
             }
         }
-        func_800D65C4(D_800E4190[4]->dots, (Glyph *)src, D_800E4190[4]->plane & 3);
+        glyphToPicture(D_800E4190[4]->dots, (Glyph *)src, D_800E4190[4]->plane & 3);
         r.x = D_800E4190[4]->texX;
         r.y = D_800E4190[4]->texY;
         r.w = 4;
@@ -14280,7 +14280,7 @@ void func_800CF858(s32 keyItem) {
 }
 
 /* Number of its name; 0: empty. */
-s32 func_800CFCE8(s32 keyItem) {
+s32 keyItemNameNumber(s32 keyItem) {
     if (keyItem == 0xFF) {
         return 0;
     }
@@ -14288,7 +14288,7 @@ s32 func_800CFCE8(s32 keyItem) {
 }
 
 /* Is a key item there? Number of its name, 0: no. */
-s32 func_800CFD04(s32 keyItem) {
+s32 keyItemOwned(s32 keyItem) {
     if (!(D_8006EBC8.w2710[keyItem >> 5] & (1 << (keyItem & 0x1F)))) {
         return 0;
     }
@@ -14296,7 +14296,7 @@ s32 func_800CFD04(s32 keyItem) {
 }
 
 /* Give or take a key item (counted from 1). */
-void func_800CFD44(s32 keyItem, s32 on) {
+void keyItemSet(s32 keyItem, s32 on) {
     if (on == 0) {
         keyItem--;
         D_8006EBC8.w2710[keyItem >> 5] &= ~(1 << (keyItem & 0x1F));
@@ -14307,7 +14307,7 @@ void func_800CFD44(s32 keyItem, s32 on) {
 }
 
 /* Is n in a list of 64? */
-s32 func_800CFDB8(s32 n, u8 *list) {
+s32 listHas(s32 n, u8 *list) {
     s32 i;
 
     for (i = 0; i < 0x40; i++) {
@@ -14319,7 +14319,7 @@ s32 func_800CFDB8(s32 n, u8 *list) {
 }
 
 /* Make the list of the key items that are there, in their order, and all their letters. */
-void func_800CFDEC(void) {
+void keyItemListMake(void) {
     u8 there[0x40];
     s32 i, j;
 
@@ -14335,17 +14335,17 @@ void func_800CFDEC(void) {
     }
     j = 0;
     for (i = 0; i < 64; i++) {
-        if (func_800CFDB8(D_800E1CD0[i], there) == 1) {
+        if (listHas(D_800E1CD0[i], there) == 1) {
             D_800E64A8[j++] = D_800E1CD0[i];
         }
     }
     for (j = 0; j < 32; j++) {
         D_800E4190[4]->letterX += 0x14;
-        D_800E4190[4]->text = func_800CF834(func_800CFCE8(D_800E64A8[j * 2]));
-        func_800CF858(D_800E64A8[j * 2]);
+        D_800E4190[4]->text = keyItemName(keyItemNameNumber(D_800E64A8[j * 2]));
+        keyItemLettersMake(D_800E64A8[j * 2]);
         D_800E4190[4]->letterX = 0xB2;
-        D_800E4190[4]->text = func_800CF834(func_800CFCE8(D_800E64A8[j * 2 + 1]));
-        func_800CF858(D_800E64A8[j * 2 + 1]);
+        D_800E4190[4]->text = keyItemName(keyItemNameNumber(D_800E64A8[j * 2 + 1]));
+        keyItemLettersMake(D_800E64A8[j * 2 + 1]);
         D_800E4190[4]->letterX = D_800E4190[4]->x;
         D_800E4190[4]->letterY += 0xD;
     }
@@ -14353,7 +14353,7 @@ void func_800CFDEC(void) {
 }
 
 /* The list of the key items that opens in the area: the player shows or uses one (variable 0x2A: its number + 0x401). */
-void func_800CFFE0(u32 *ot, s32 buffer) {
+void keyItemListRun(u32 *ot, s32 buffer) {
     s32 unused[4]; /* FAKE: unused stack slot */
     MATRIX m;
     SVECTOR rot;
@@ -14383,10 +14383,10 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
         D_800E65B4 = 0;
         D_800E64F2 = 0;
         D_800E65B0 = memAlloc(0x28000, 0, 2);
-        func_800D6C58(((buffer + 1) & 1) * 320, 0, 320, 224, D_800E65B0);
-        func_800D6C94((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
+        vramStore(((buffer + 1) & 1) * 320, 0, 320, 224, D_800E65B0);
+        vramLoad((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
         D_800E4910 = 1;
-        func_800CFDEC();
+        keyItemListMake();
         D_800E64F4 = 0x68;
         D_800E650C = 0x13;
     }
@@ -14406,18 +14406,18 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
                     D_800E579B = 1;
                     variableSet(0x2A, *item + 0x401);
                     if ((variableGet(0x2A) != 0x401 && variableGet(0x2A) != 0x43F && variableGet(0x2A) != 0x43D) || D_800E64E8 == 1) {
-                        func_800CF5FC(8);
+                        menuSoundPlay(8);
                         goto done;
                     }
                 }
-                func_800CF5FC(24);
+                menuSoundPlay(24);
             } else {
-                func_800CF5FC(6);
+                menuSoundPlay(6);
             done:
                 D_800E4910 = 0;
                 DrawSync(0);
                 memFree(D_800E65B0);
-                func_800CF390(4);
+                fieldWindowClose(4);
                 fieldButtonsClear();
                 D_800E61F2 = 8;
                 D_1F800010 = -1;
@@ -14434,7 +14434,7 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
             D_800E650C -= 2;
         }
     } else {
-        func_800CEFC4(D_800E4190[4]->x + D_800E65B4 * 120, D_800E4190[4]->y + D_800E65B6 * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
+        handDraw(D_800E4190[4]->x + D_800E65B4 * 120, D_800E4190[4]->y + D_800E65B6 * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
     }
     D_8006B3E8 = 3;
     for (i = 0; i < 2; i++) {
@@ -14442,28 +14442,28 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
         case 0:
             if ((D_800E5758 & 0x8000) && i == 0) {
                 if (D_800E65B4 != 0) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4--;
                 } else if (D_800E64F0 != 0) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4 = 1;
                     goto up;
                 } else if (D_800E65B6 != 0) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4 = 1;
                     D_800E65B6--;
                 }
             }
             if ((D_800E5758 & 0x2000) && i == 0) {
                 if (D_800E65B4 != 1) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4++;
                 } else if (D_800E64F0 != 26) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4 = 0;
                     goto down;
                 } else if (D_800E65B6 != 5) {
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     D_800E65B4 = 0;
                     D_800E65B6++;
                 }
@@ -14472,13 +14472,13 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
             down:
                 if (D_800E65B6 == 5) {
                     if (D_800E64F0 < 26) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_800E64F2 = 1;
                         goto scroll;
                     }
                 } else {
                     D_800E5758 = 0;
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     if (i == 0) {
                         D_800E65B6++;
                     }
@@ -14488,7 +14488,7 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
             up:
                 if (D_800E65B6 == 0) {
                     if (D_800E64F0 != 0) {
-                        func_800CF5FC(1);
+                        menuSoundPlay(1);
                         D_800E64F0--;
                         D_800E65B8 = 12;
                         D_800E64F2 = 2;
@@ -14496,7 +14496,7 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
                     }
                 } else {
                     D_800E5758 = 0;
-                    func_800CF5FC(1);
+                    menuSoundPlay(1);
                     if (i == 0) {
                         D_800E65B6--;
                     }
@@ -14624,12 +14624,12 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
     }
     DrawSync(0);
     VSync(0);
-    func_800D6C94((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
+    vramLoad((buffer & 1) * 320, 0, 320, 224, D_800E65B0);
     func_800267A4(D_8006B230);
 }
 
 /* Set the part of the texture for a polygon; if it is seen from behind it needs a pixel less. (`u + h` should be `v + h`: a mistake of the original.) */
-void func_800D1164(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
+void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
     s32 dx = p->x3 - p->x0;
     s32 dy = p->y3 - p->y0;
 
@@ -14666,7 +14666,7 @@ void func_800D1164(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
 /* Run and draw the windows of the speech, the newest first. In the text a byte below 0x20 is a command, the rest are letters: 0x32 to 0x4B: A to Z, 0x4C to 0x65: a to z.
  * Each letter goes into the VRAM as it appears; the player presses a button to go on, chooses a line or enters a number (variable 0x18).
  * A name may get a y or an i at its end ("Sergey"), if it does not have one yet. */
-void func_800D1208(u32 *ot, s32 buffer) {
+void windowsRun(u32 *ot, s32 buffer) {
     WindowWork *s = (WindowWork *)0x1F800100;
     s32 i, j, num, n, k, id, end, letter;
     s32 dx, dy; /* FAKE: keep the constant with the half size */
@@ -14788,7 +14788,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                                 break;
                             }
                         }
-                        func_800CF390(i);
+                        fieldWindowClose(i);
                         goto next;
                     }
                     if (*D_800E4190[i]->text < 0x20) {
@@ -14838,7 +14838,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                             D_800E4190[i]->letterY += 13;
                             D_800E4190[i]->lineEnds[D_800E4190[i]->row] = D_800E4190[i]->nletters;
                             D_800E4190[i]->row++;
-                            func_800CF4AC(D_800E4190[i]);
+                            windowLinesUp(D_800E4190[i]);
                             break;
                         case 0x02: /* wait for a button, then empty the window */
                             if (D_800E4190[i]->order != 0) {
@@ -14916,7 +14916,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                         case 0x1B: /* name of a button */
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CF764(3, buttonForAction(0, *D_800E4190[i]->text));
+                            s->text = fieldTextGet(3, buttonForAction(0, *D_800E4190[i]->text));
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
                             D_800E4190[i]->nextEnd = D_800E4190[i]->textEnd;
@@ -14927,7 +14927,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                         case 0x19: /* name of the thing in a variable */
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CF764(0, variableGet(*D_800E4190[i]->text * 2 + 0x1A));
+                            s->text = fieldTextGet(0, variableGet(*D_800E4190[i]->text * 2 + 0x1A));
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
                             D_800E4190[i]->nextEnd = D_800E4190[i]->textEnd;
@@ -14938,7 +14938,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                         case 0x07: /* name of a thing */
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CF764(0, D_800E4190[i]->text[0] | (D_800E4190[i]->text[1] << 8));
+                            s->text = fieldTextGet(0, D_800E4190[i]->text[0] | (D_800E4190[i]->text[1] << 8));
                             D_800E4190[i]->text++;
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
@@ -14954,32 +14954,32 @@ void func_800D1208(u32 *ot, s32 buffer) {
                             n--;
                             if (id & 0x80) {
                                 if (n8 == 0x83) {
-                                    s->text = func_800CF764(1, 0xD);
+                                    s->text = fieldTextGet(1, 0xD);
                                     *(CharName *)D_800E64F8 = *(CharName *)s->text;
-                                    D_800E64F8[func_800D5CF0(s->text, 3)] = 0;
+                                    D_800E64F8[textBytes(s->text, 3)] = 0;
                                     s->text = D_800E64F8;
                                 } else {
                                     if (D_8006EBC8.chars[0].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                                        s->text = func_800CF764(1, 0x31);
+                                        s->text = fieldTextGet(1, 0x31);
                                     } else {
-                                        s->text = func_800CF764(1, 0);
+                                        s->text = fieldTextGet(1, 0);
                                     }
                                     *(CharName *)D_800E64F8 = *(CharName *)s->text;
-                                    D_800E64F8[func_800D5CF0(s->text, *D_800E4190[i]->text - 0x80)] = 0;
+                                    D_800E64F8[textBytes(s->text, *D_800E4190[i]->text - 0x80)] = 0;
                                     s->text = D_800E64F8;
                                 }
                             } else if (id < 0x2C) {
                                 if (D_8006EBC8.chars[id].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                                    s->text = func_800CF764(1, 0x31);
+                                    s->text = fieldTextGet(1, 0x31);
                                 } else {
-                                    s->text = func_800CF764(1, id);
+                                    s->text = fieldTextGet(1, id);
                                 }
                             } else {
-                                s->text = func_800CF764(1, 0);
+                                s->text = fieldTextGet(1, 0);
                             }
                             if (D_800E4178[i] != 0) {
                                 *(CharName *)D_800E64F8 = *(CharName *)s->text;
-                                end = func_800D5CF0(s->text, 6);
+                                end = textBytes(s->text, 6);
                                 letter = D_800E64F8[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -15021,16 +15021,16 @@ void func_800D1208(u32 *ot, s32 buffer) {
                             id = variableGet(*D_800E4190[i]->text * 2 + 0x1A);
                             if (id < 0x2C) {
                                 if (D_8006EBC8.chars[id].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                                    s->text = func_800CF764(1, 0x31);
+                                    s->text = fieldTextGet(1, 0x31);
                                 } else {
-                                    s->text = func_800CF764(1, id);
+                                    s->text = fieldTextGet(1, id);
                                 }
                             } else {
-                                s->text = func_800CF764(1, 0);
+                                s->text = fieldTextGet(1, 0);
                             }
                             if (D_800E4178[i] != 0) {
                                 *(CharName *)D_800E64F8 = *(CharName *)s->text;
-                                end = func_800D5CF0(s->text, 6);
+                                end = textBytes(s->text, 6);
                                 letter = D_800E64F8[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -15065,13 +15065,13 @@ void func_800D1208(u32 *ot, s32 buffer) {
                                 id = 0;
                             }
                             if (D_8006EBC8.chars[id].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                                s->text = func_800CF764(1, 0x31);
+                                s->text = fieldTextGet(1, 0x31);
                             } else {
-                                s->text = func_800CF764(1, id);
+                                s->text = fieldTextGet(1, id);
                             }
                             if (D_800E4178[i] != 0) {
                                 *(CharName *)D_800E64F8 = *(CharName *)s->text;
-                                end = func_800D5CF0(s->text, 6);
+                                end = textBytes(s->text, 6);
                                 letter = D_800E64F8[end - 1];
                                 if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                                     if ((u32)(letter - 0x32) < 0x1A) {
@@ -15119,7 +15119,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                             }
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CEE8C(*D_800E4190[i]->text, s->kind);
+                            s->text = textOfVariable(*D_800E4190[i]->text, s->kind);
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
                             D_800E4190[i]->nextEnd = D_800E4190[i]->textEnd;
@@ -15129,7 +15129,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                         case 0x12: /* a word as the speaker says it */
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CF764(*D_800E4190[i]->text + 6, D_800E257C[D_800E4190[i]->speaker].speaker);
+                            s->text = fieldTextGet(*D_800E4190[i]->text + 6, D_800E257C[D_800E4190[i]->speaker].speaker);
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
                             D_800E4190[i]->nextEnd = D_800E4190[i]->textEnd;
@@ -15161,7 +15161,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                             for (k = 0; k < 8; k++) {
                                 D_800E4190[i]->digits[k] = 0;
                             }
-                            func_800CF664(variableGet(0x18), s->digits);
+                            numberToDigits(variableGet(0x18), s->digits);
                             for (k = 0; k < D_800E4190[i]->ndigits; k++) {
                                 D_800E4190[i]->digits[k] = s->digits[k + (6 - D_800E4190[i]->ndigits)];
                                 D_800E4190[i]->text[k + 10] = D_800E4190[i]->digits[k] + 0x28;
@@ -15179,8 +15179,8 @@ void func_800D1208(u32 *ot, s32 buffer) {
                                 }
                             }
                             if (D_800E4188[i] == 1) {
-                                s->width = D_80072580[(u8)(func_800D5D3C(*D_800E4190[i]->text) - 0x20)];
-                                s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (func_800D5D3C(*D_800E4190[i]->text) - 0x20) * 11);
+                                s->width = D_80072580[(u8)(letterToCapital(*D_800E4190[i]->text) - 0x20)];
+                                s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (letterToCapital(*D_800E4190[i]->text) - 0x20) * 11);
                                 D_800E4190[i]->text++;
                             } else {
                                 switch (D_800E39B0[i]) {
@@ -15191,28 +15191,28 @@ void func_800D1208(u32 *ot, s32 buffer) {
                                     D_800E4190[i]->text++;
                                     break;
                                 case 1:
-                                    s->width = D_80072580[(u8)(func_800D5D3C(*D_800E4190[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (func_800D5D3C(*D_800E4190[i]->text) - 0x20) * 11);
+                                    s->width = D_80072580[(u8)(letterToCapital(*D_800E4190[i]->text) - 0x20)];
+                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (letterToCapital(*D_800E4190[i]->text) - 0x20) * 11);
                                     D_800E39B0[i] = 0;
                                     D_800E4190[i]->text++;
                                     break;
                                 case 2:
-                                    s->width = D_80072580[(u8)(func_800D5D3C(*D_800E4190[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (func_800D5D3C(*D_800E4190[i]->text) - 0x20) * 11);
+                                    s->width = D_80072580[(u8)(letterToCapital(*D_800E4190[i]->text) - 0x20)];
+                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (letterToCapital(*D_800E4190[i]->text) - 0x20) * 11);
                                     D_800E4190[i]->text++;
                                     break;
                                 case 3:
                                     if (D_800E257C[D_800E4190[i]->speaker].speaker != 0x23) {
                                         goto plain;
                                     }
-                                    s->width = D_80072580[(u8)(func_800D5D3C(*D_800E4190[i]->text) - 0x20)];
-                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (func_800D5D3C(*D_800E4190[i]->text) - 0x20) * 11);
+                                    s->width = D_80072580[(u8)(letterToCapital(*D_800E4190[i]->text) - 0x20)];
+                                    s->glyph = (Glyph *)((u16 *)D_8007E6D0 + (letterToCapital(*D_800E4190[i]->text) - 0x20) * 11);
                                     D_800E39B0[i] = 0;
                                     D_800E4190[i]->text++;
                                     break;
                                 }
                             }
-                            func_800D65C4(D_800E4190[i]->dots, s->glyph, D_800E4190[i]->plane & 3);
+                            glyphToPicture(D_800E4190[i]->dots, s->glyph, D_800E4190[i]->plane & 3);
                             s->rect.x = D_800E4190[i]->texX;
                             s->rect.y = D_800E4190[i]->texY;
                             s->rect.w = 4;
@@ -15247,7 +15247,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                                     D_800E4190[i]->letterY += 13;
                                     D_800E4190[i]->lineEnds[D_800E4190[i]->row] = D_800E4190[i]->nletters + 1;
                                     D_800E4190[i]->row++;
-                                    func_800CF4AC(D_800E4190[i]);
+                                    windowLinesUp(D_800E4190[i]);
                                 }
                                 D_800E4190[i]->letters[D_800E4190[i]->nletters].r0 = D_800E4190[i]->r;
                                 D_800E4190[i]->letters[D_800E4190[i]->nletters].g0 = D_800E4190[i]->g;
@@ -15268,15 +15268,15 @@ void func_800D1208(u32 *ot, s32 buffer) {
             out:
                 if (!D_800E4190[i]->w548.bit.noChoice && D_800E4190[i]->order == 0 && !D_800E4190[i]->w548.bit.busy) {
                     if (D_800E4190[i]->w548.bit.face == 1 && D_800E4190[i]->w548.bit.side == 0) {
-                        func_800CEFC4(D_800E4190[i]->x + 0x51, D_800E4190[i]->y + D_800E4190[i]->w548.bit.choice * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
+                        handDraw(D_800E4190[i]->x + 0x51, D_800E4190[i]->y + D_800E4190[i]->w548.bit.choice * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
                     } else {
-                        func_800CEFC4(D_800E4190[i]->x + 0x11, D_800E4190[i]->y + D_800E4190[i]->w548.bit.choice * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
+                        handDraw(D_800E4190[i]->x + 0x11, D_800E4190[i]->y + D_800E4190[i]->w548.bit.choice * 13 - 2, ot, buffer, D_800E64EC >> 3, 0);
                     }
                 } else if (s->waits != 0 && !D_800E4190[i]->w548.bit.noFrame) {
                     if (D_800E4190[i]->w548.bit.face == 1 && D_800E4190[i]->w548.bit.side == 0) {
-                        func_800CEFC4(D_800E4190[i]->letterX + 0x40, D_800E4190[i]->letterY + 4, ot, buffer, D_800E64EC >> 3, 2);
+                        handDraw(D_800E4190[i]->letterX + 0x40, D_800E4190[i]->letterY + 4, ot, buffer, D_800E64EC >> 3, 2);
                     } else {
-                        func_800CEFC4(D_800E4190[i]->letterX, D_800E4190[i]->letterY + 4, ot, buffer, D_800E64EC >> 3, 2);
+                        handDraw(D_800E4190[i]->letterX, D_800E4190[i]->letterY + 4, ot, buffer, D_800E64EC >> 3, 2);
                     }
                 }
                 D_800E4190[i]->lineEnds[D_800E4190[i]->row] = D_800E4190[i]->nletters;
@@ -15425,7 +15425,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                     s->corners[3].vy = 0x20;
                     s->corners[3].vz = 0;
                 }
-                func_800D1164(&D_800E4190[i]->facePoly, D_800E4190[i]->faceU, D_800E4190[i]->faceV, 0x40, 0x40);
+                polySetUv(&D_800E4190[i]->facePoly, D_800E4190[i]->faceU, D_800E4190[i]->faceV, 0x40, 0x40);
                 if (D_800E4190[i]->w548.bit.face) {
                     RotTransPers4(&s->corners[0], &s->corners[1], &s->corners[2], &s->corners[3], (s32 *)&D_800E4190[i]->facePoly.x0, (s32 *)&D_800E4190[i]->facePoly.x1, (s32 *)&D_800E4190[i]->facePoly.x2, (s32 *)&D_800E4190[i]->facePoly.x3, &s->p, &s->flag);
                     if (D_800E4190[i]->facePoly.r0 + D_1F800010 * 6 < 0x80) {
@@ -15480,7 +15480,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
 }
 
 /* Cut a rectangle so that it is inside another one. */
-void func_800D489C(RECT *rect, RECT *limit) {
+void rectClip(RECT *rect, RECT *limit) {
     if (rect->x >= limit->x + limit->w) {
         rect->x = limit->x;
         rect->y = limit->y;
@@ -15512,7 +15512,7 @@ void func_800D489C(RECT *rect, RECT *limit) {
 }
 
 /* The corners of a rectangle. */
-void func_800D49D0(SVECTOR *p, s32 x, s32 y, s32 w, s32 h) {
+void rectCorners(SVECTOR *p, s32 x, s32 y, s32 w, s32 h) {
     p[0].vx = *(s16 *)&x;
     p[0].vy = *(s16 *)&y;
     p[0].vz = 0;
@@ -15530,13 +15530,13 @@ void func_800D49D0(SVECTOR *p, s32 x, s32 y, s32 w, s32 h) {
 /* Open a window with a text. Window 4 is the list of the key items.
  * flags: 0x10: no frame, 0x20: it is open at once, 0x100, 0x200: the letters fade in, out, 0x400: it stays when the speaker is off the screen, 0x800, 0x1000: the face is on the right, left.
  * It grows from (fromX, fromY), where the speaker is. The frame has ten parts (table D_800E1DC4): four corners, four sides and two halves of the inside. */
-void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side) {
+void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side) {
     s32 i, j, n, vx, vy, du, dv, px, py, dw, dh;
     RECT rc;
     POLY_FT4 *q;
 
     if (window != 4) {
-        func_800D5BF4();
+        windowsNumber();
         for (i = 0; i < 4; i++) {
             if (D_800E3A04[i] != 0) {
                 D_800E4190[i]->order++;
@@ -15621,8 +15621,8 @@ void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s1
     D_800E4190[window]->screen[1].y = 0;
     D_800E4190[window]->screen[1].w = 0x140;
     D_800E4190[window]->screen[1].h = 0xE0;
-    func_800D489C(&D_800E4190[window]->area[0], &D_800E4190[window]->screen[0]);
-    func_800D489C(&D_800E4190[window]->area[1], &D_800E4190[window]->screen[1]);
+    rectClip(&D_800E4190[window]->area[0], &D_800E4190[window]->screen[0]);
+    rectClip(&D_800E4190[window]->area[1], &D_800E4190[window]->screen[1]);
     if (!(flags & 0x20)) {
         D_800E4190[window]->size = 0;
         vx = (fromX - x) << 16;
@@ -15792,7 +15792,7 @@ void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s1
             break;
         }
         SetTexWindow(&D_800E4190[window]->frame[i].window, &D_800E4190[window]->frame[i].texWindow);
-        func_800D49D0(D_800E4190[window]->frame[i].corners, px + (D_800E1DC4[j] - D_800E1DC4[j + 4]) - width / 2, py + (D_800E1DC4[j + 1] - D_800E1DC4[j + 5]) - (rows * 13) / 2, D_800E1DC4[j + 2] + dw, D_800E1DC4[j + 3] + dh);
+        rectCorners(D_800E4190[window]->frame[i].corners, px + (D_800E1DC4[j] - D_800E1DC4[j + 4]) - width / 2, py + (D_800E1DC4[j + 1] - D_800E1DC4[j + 5]) - (rows * 13) / 2, D_800E1DC4[j + 2] + dw, D_800E1DC4[j + 3] + dh);
         (D_800E4190[window]->frame + i)->poly.u0 = D_800E1DC4[j] + du;
         (D_800E4190[window]->frame + i)->poly.v0 = D_800E1DC4[j + 1] + dv;
         (D_800E4190[window]->frame + i)->poly.u1 = D_800E1DC4[j] + D_800E1DC4[j + 2] + dw + du;
@@ -15805,7 +15805,7 @@ void func_800D4A10(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s1
 }
 
 /* Number the open windows again, the newest is 0. */
-void func_800D5BF4(void) {
+void windowsNumber(void) {
     s16 list[4];
     s32 n = 0;
     s32 k, j;
@@ -15823,7 +15823,7 @@ void func_800D5BF4(void) {
 }
 
 /* Columns of a text, at most 22. */
-s32 func_800D5CC0(s32 text) {
+s32 textColumns(s32 text) {
     s32 columns = D_800E41B8[text].columns;
 
     if (columns >= 0x17) {
@@ -15833,7 +15833,7 @@ s32 func_800D5CC0(s32 text) {
 }
 
 /* Bytes that the first n letters of a text take. A letter from 0xF8 on has two bytes. */
-s32 func_800D5CF0(u8 *text, s32 n) {
+s32 textBytes(u8 *text, s32 n) {
     s32 off = 0;
     s32 i = 0;
 
@@ -15853,7 +15853,7 @@ s32 func_800D5CF0(u8 *text, s32 n) {
 }
 
 /* A letter as a capital. */
-s32 func_800D5D3C(s32 letter) {
+s32 letterToCapital(s32 letter) {
     if ((u32)(letter - 0x4C) < 0x1A) {
         letter -= 0x1A;
     } else {
@@ -15881,11 +15881,11 @@ s32 func_800D5D3C(s32 letter) {
 /* The first n letters of a name. */
 static __inline__ void cutName(u8 *p, s32 n) {
     *(NameText *)D_800E64F8 = *(NameText *)p;
-    D_800E64F8[func_800D5CF0(p, n)] = 0;
+    D_800E64F8[textBytes(p, n)] = 0;
 }
 
-/* Width of a name or word in dots, as the window will show it (see func_800D1208). */
-s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
+/* Width of a name or word in dots, as the window will show it (see windowsRun). */
+s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker) {
     s32 width = 0;
     u8 *s;
     s32 end, letter;
@@ -15893,23 +15893,23 @@ s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
     if (group == 1) {
         if (n & 0x80) {
             if (n == 0x83) {
-                s = func_800CF764(group, 0xD);
+                s = fieldTextGet(group, 0xD);
                 cutName(s, 3);
             } else {
                 if (D_8006EBC8.chars[0].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                    s = func_800CF764(group, 0x31);
+                    s = fieldTextGet(group, 0x31);
                 } else {
-                    s = func_800CF764(group, 0);
+                    s = fieldTextGet(group, 0);
                 }
                 cutName(s, n - 0x80);
             }
             s = D_800E64F8;
         } else {
-            s = func_800CF764(group, n);
+            s = fieldTextGet(group, n);
         }
         if (D_800E4178[window] != 0) {
             *(CharName *)D_800E64F8 = *(CharName *)s;
-            end = func_800D5CF0(s, 6);
+            end = textBytes(s, 6);
             letter = D_800E64F8[end - 1];
             if ((u8)letter != 0x3A && (u8)letter != 0x4A && (u8)letter != 0x54 && (u8)letter != 0x64) {
                 if ((u32)(letter - 0x32) < 0x1A) {
@@ -15931,14 +15931,14 @@ s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
             D_800E4178[window] = 0;
         }
     } else {
-        s = func_800CF764(group, n);
+        s = fieldTextGet(group, n);
     }
     while (1) {
         if (*s < 0x20) {
             switch (*s) {
             case 8:
                 s++;
-                width += func_800D5DA8(1, *s, window, speaker);
+                width += wordWidth(1, *s, window, speaker);
                 s++;
                 break;
             case 4:
@@ -15968,7 +15968,7 @@ s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
                 break;
             case 2:
             kana:
-                width += D_80072580[(func_800D5D3C(*s) - 0x20) & 0xFF];
+                width += D_80072580[(letterToCapital(*s) - 0x20) & 0xFF];
                 s++;
                 break;
             case 3:
@@ -15976,7 +15976,7 @@ s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
                     goto plain;
                 }
             case 1:
-                width += D_80072580[(func_800D5D3C(*s++) - 0x20) & 0xFF];
+                width += D_80072580[(letterToCapital(*s++) - 0x20) & 0xFF];
                 D_800E39B0[window] = 0;
                 break;
             }
@@ -15987,7 +15987,7 @@ s32 func_800D5DA8(s32 group, s32 n, s32 window, s32 speaker) {
 __asm__(".section .rodata\n.word 0\n.section .text"); /* the next jump table is in the file of the game after a word that nothing uses */
 
 /* Width of the longest line of a text in dots. Character 8 speaks in capitals only. */
-s32 func_800D6194(s32 text, s32 speaker, s32 window) {
+s32 textWidth(s32 text, s32 speaker, s32 window) {
     u8 *s, *end;
     s32 max, width, n;
 
@@ -16035,22 +16035,22 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
                 break;
             case 7:
                 s++;
-                width += func_800D5DA8(0, s[0] | (s[1] << 8), window, speaker);
+                width += wordWidth(0, s[0] | (s[1] << 8), window, speaker);
                 s += 2;
                 break;
             case 0x19:
                 s++;
-                width += func_800D5DA8(0, variableGet(*s * 2 + 0x1A), window, speaker);
+                width += wordWidth(0, variableGet(*s * 2 + 0x1A), window, speaker);
                 s++;
                 break;
             case 0x1B:
                 s++;
-                width += func_800D5DA8(3, buttonForAction(0, *s), window, speaker);
+                width += wordWidth(3, buttonForAction(0, *s), window, speaker);
                 s++;
                 break;
             case 8:
                 s++;
-                width += func_800D5DA8(1, *s, window, speaker);
+                width += wordWidth(1, *s, window, speaker);
                 s++;
                 break;
             case 0x15:
@@ -16063,7 +16063,7 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
                 } else {
                     n = 0;
                 }
-                width += func_800D5DA8(1, n, window, speaker);
+                width += wordWidth(1, n, window, speaker);
                 s++;
                 break;
             case 0x18:
@@ -16073,9 +16073,9 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
                     n = 0;
                 }
                 if (D_8006EBC8.chars[n].portrait == 0x31 && D_800E3A50.bits.bit.ownName == 0) {
-                    width += func_800D5DA8(1, 0x31, window, speaker);
+                    width += wordWidth(1, 0x31, window, speaker);
                 } else {
-                    width += func_800D5DA8(1, D_8007E6C0[*s], window, speaker);
+                    width += wordWidth(1, D_8007E6C0[*s], window, speaker);
                 }
                 s++;
                 break;
@@ -16101,13 +16101,13 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
                 break;
             case 0x12:
                 s++;
-                width += func_800D5DA8(*s + 6, speaker, window, speaker);
+                width += wordWidth(*s + 6, speaker, window, speaker);
                 s++;
                 break;
             }
         } else {
             if (D_800E4188[window] == 1) {
-                width += D_80072580[(func_800D5D3C(*s) - 0x20) & 0xFF];
+                width += D_80072580[(letterToCapital(*s) - 0x20) & 0xFF];
             } else {
                 width += D_80072580[(*s - 0x20) & 0xFF];
             }
@@ -16118,12 +16118,12 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
 }
 
 /* Rows of a text. */
-u16 func_800D65A8(s32 text) {
+u16 textRows(s32 text) {
     return D_800E41B8[text].rows;
 }
 
 /* Put a letter of the font (11 x 12, a bit for each dot) into a picture with 4 bits for each dot, in one of its four planes. */
-void func_800D65C4(void *dst, Glyph *glyph, s32 plane) {
+void glyphToPicture(void *dst, Glyph *glyph, s32 plane) {
     u16 *src = (u16 *)glyph;
     s32 hi = 0x10 << plane;
     s32 lo = 1 << plane;
@@ -16147,22 +16147,22 @@ void func_800D65C4(void *dst, Glyph *glyph, s32 plane) {
 }
 
 /* Square opens the list of the key items, if nothing else is going on. */
-void func_800D664C(void) {
-    if (D_800E3A08 == 0 && func_800CF2E8() == 0 && func_800CF354() == 0 && !((D_800E411C >> 1) & 1) && D_800E39E0 == 0 && D_800E3A1A == 0 && D_800E41D8 == 0 && D_800E41D3 == 0
+void keyItemListCheck(void) {
+    if (D_800E3A08 == 0 && windowWaitsForPlayer() == 0 && windowIsOpen() == 0 && !((D_800E411C >> 1) & 1) && D_800E39E0 == 0 && D_800E3A1A == 0 && D_800E41D8 == 0 && D_800E41D3 == 0
         && D_800E41D9 == 0 && D_800E5049 == 0 && D_800E5460 == 0 && D_800E41D2 == 0 && D_800E41A4 == 0 && (D_800E5620 & 0x80)) {
-        func_800D4A10(4, 0, 0x28, 0x78, 0x14, 6, 0x280, 0x4E, 0, 0, 0xF0, 0x28, 0x78, 0xFF, 0, 0, 0);
+        fieldWindowOpen(4, 0, 0x28, 0x78, 0x14, 6, 0x280, 0x4E, 0, 0, 0xF0, 0x28, 0x78, 0xFF, 0, 0, 0);
     }
 }
 
 /* End the effect that belongs to the movie. */
-void func_800D67B0(void) {
+void movieEffectEnd(void) {
     if (D_800E1E50 != 0) {
         func_80029F58(D_800E1E50);
     }
 }
 
 /* Start the effect that belongs to the movie, if there is one ("mo1" or "mo2" and a letter). */
-void func_800D67DC(void) {
+void movieEffectStart(void) {
     s32 name = 0x61326F6D;
     Resource *res;
 
@@ -16179,7 +16179,7 @@ void func_800D67DC(void) {
 }
 
 /* Run the effect again for the picture that comes now. */
-void func_800D686C(void) {
+void movieEffectAgain(void) {
     void *task = 0;
 
     if (D_800E1E50 != 0) {
@@ -16193,13 +16193,13 @@ void func_800D686C(void) {
 }
 
 /* Wait until everything is drawn and for the next frame. */
-void func_800D6900(void) {
+void drawAndVblankWait(void) {
     DrawSync(0);
     VSync(0);
 }
 
 /* Use the camera of the movie. */
-void func_800D6928(void) {
+void movieCameraUse(void) {
     FieldMap *map = &D_800E2508;
     s32 h = D_800E6804;
 
@@ -16211,7 +16211,7 @@ void func_800D6928(void) {
 
 /* A movie that plays while the field goes on.
  * 0: the next picture and its camera, 3: which part of the VRAM is shown; a line of a picture with 24 bits for each dot is 480 wide there and not 320. */
-s32 func_800D69B0(s32 mode) {
+s32 movieBehindField(s32 mode) {
     s32 mode2, w;
     s32 unused[2]; /* FAKE: unused stack slot */
 
@@ -16224,14 +16224,14 @@ s32 func_800D69B0(s32 mode) {
             return;
         }
         if (D_1F800010) {
-            func_800DB70C();
+            filmPictureShow();
         }
-        func_800D6928();
+        movieCameraUse();
         if (D_800E5760.h2E) {
-            func_800DAB50(D_800E5760.h30, 0, 0, 0x140, 0);
+            filmSetPlaces(D_800E5760.h30, 0, 0, 0x140, 0);
             D_800E5760.h2E = 0;
         } else if ((D_800E673C & 1) && !(D_800E6728 < D_800E5760.last - 8)) {
-            func_800DAB50(0, 0, 0, 0x140, 0);
+            filmSetPlaces(0, 0, 0, 0x140, 0);
         }
         break;
     case 3:
@@ -16259,7 +16259,7 @@ s32 func_800D69B0(s32 mode) {
 }
 
 /* Clear a part of the VRAM. */
-void func_800D6BD4(s32 x, s32 y, s32 w, s32 h) {
+void vramClear(s32 x, s32 y, s32 w, s32 h) {
     RECT r;
 
     r.x = x;
@@ -16271,7 +16271,7 @@ void func_800D6BD4(s32 x, s32 y, s32 w, s32 h) {
 }
 
 /* Move a part of the VRAM. */
-void func_800D6C18(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY) {
+void vramMove(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY) {
     RECT r;
 
     r.x = x;
@@ -16283,7 +16283,7 @@ void func_800D6C18(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY) {
 }
 
 /* Copy a part of the VRAM to memory. */
-void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p) {
+void vramStore(s32 x, s32 y, s32 w, s32 h, void *p) {
     RECT r;
 
     r.x = x;
@@ -16295,7 +16295,7 @@ void func_800D6C58(s32 x, s32 y, s32 w, s32 h, void *p) {
 }
 
 /* Copy a part of the VRAM back from memory. */
-void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p) {
+void vramLoad(s32 x, s32 y, s32 w, s32 h, void *p) {
     RECT r;
 
     r.x = x;
@@ -16307,7 +16307,7 @@ void func_800D6C94(s32 x, s32 y, s32 w, s32 h, void *p) {
 }
 
 /* Tell the CD code which kind of movie comes. */
-void func_800D6CD0(void) {
+void movieSetKind(void) {
     if (D_800E5760.kind == 0) {
         fileSetDirectory(2);
     } else {
@@ -16316,7 +16316,7 @@ void func_800D6CD0(void) {
 }
 
 /* The next color of a picture with 24 bits for each dot, as 5 bits. */
-u32 func_800D6D04(void) {
+u32 movieNextColor5(void) {
     s32 n = D_800E65C0;
     u32 v, r;
 
@@ -16334,7 +16334,7 @@ u32 func_800D6D04(void) {
 }
 
 /* Change the last picture of the movie from 24 to 15 bits for each dot, 5 strips of 64 dots. */
-void func_800D6D68(void) {
+void moviePictureTo16(void) {
     RECT r;
     DR_STP stp;
     u32 *film, *dots;
@@ -16356,13 +16356,13 @@ void func_800D6D68(void) {
         D_800E65CC = dots;
         D_800E65C0 = 0;
         for (j = 0; j < 0x1C00; j++) {
-            u32 v = func_800D6D04();
+            u32 v = movieNextColor5();
 
-            v |= func_800D6D04() << 5;
-            v |= func_800D6D04() << 10;
-            v |= func_800D6D04() << 16;
-            v |= func_800D6D04() << 21;
-            v |= func_800D6D04() << 26;
+            v |= movieNextColor5() << 5;
+            v |= movieNextColor5() << 10;
+            v |= movieNextColor5() << 16;
+            v |= movieNextColor5() << 21;
+            v |= movieNextColor5() << 26;
             *D_800E65CC = v;
             D_800E65CC++;
         }
@@ -16379,12 +16379,12 @@ void func_800D6D68(void) {
 
 /* Play the movie D_800E5760. Mode 1: the field goes on behind it (camera and objects), 0: only the movie.
  * flags: 4: D_800E418D stays 0, 8: the area comes slowly out of the last picture, 0x40: the picture is cleared each frame, 0x200: a button ends it after 8 frames. All buttons of the soft reset together start the game again. */
-void func_800D6F08(void) {
+void movieRun(void) {
     RECT r;
     MATRIX save;
     s32 old, ends, left;
 
-    func_800D6900();
+    drawAndVblankWait();
     soundAllFadeOut(0x20);
     ends = 0;
     left = 8;
@@ -16394,7 +16394,7 @@ void func_800D6F08(void) {
     D_800E6708 = D_800E2508.camera;
     D_800E5760.h26 = 0;
     old = D_800E2508.distance;
-    func_800D6CD0();
+    movieSetKind();
     D_800E673C = 1;
     D_800E1E58 = 0;
     if (D_800E5760.h34 != 0) {
@@ -16404,19 +16404,19 @@ void func_800D6F08(void) {
     case 1:
         D_800E673C = 0;
         D_800E5760.h2A = 0;
-        func_800D6900();
-        func_800D6C58(0x380, 0, 0x40, 0x100, D_80076698);
+        drawAndVblankWait();
+        vramStore(0x380, 0, 0x40, 0x100, D_80076698);
         D_800E5760.x0 = 0;
         D_800E5760.y0 = 0;
         D_800E5760.x1 = 0x140;
         D_800E5760.y1 = 0;
-        func_800DA9BC();
-        func_800D6CD0();
+        filmInit();
+        movieSetKind();
         D_800E1E58 = 1;
-        func_800DB300(D_800E5760.file + 2, D_800E5760.first, D_800E5760.w1C, D_800E5760.last, 1, D_800E5760.kind, D_800E5760.h2A, D_800E5760.h26, D_800E5760.x0, D_800E5760.y0, D_800E5760.x1, D_800E5760.y1, D_800E5760.volume);
+        filmStart(D_800E5760.file + 2, D_800E5760.first, D_800E5760.w1C, D_800E5760.last, 1, D_800E5760.kind, D_800E5760.h2A, D_800E5760.h26, D_800E5760.x0, D_800E5760.y0, D_800E5760.x1, D_800E5760.y1, D_800E5760.volume);
         D_800E41B4 = 1;
         D_800E1E54 = 1;
-        func_800D67DC();
+        movieEffectStart();
         if (!(D_800E5760.flags & 0x40)) {
             D_800E3A50.bits.w |= 0x20;
         } else {
@@ -16447,12 +16447,12 @@ void func_800D6F08(void) {
                     fieldFrame();
                     break;
                 }
-                func_800DAB50(0, 0, 0, 0x140, 0);
+                filmSetPlaces(0, 0, 0, 0x140, 0);
             }
         } while (D_800E6728 < D_800E5760.last - 2);
-        func_800D6900();
-        func_800DBEE0();
-        func_800D6900();
+        drawAndVblankWait();
+        filmEnd();
+        drawAndVblankWait();
         if (D_800E1E58 != 0) {
             r.x = 0;
             r.y = 0;
@@ -16464,7 +16464,7 @@ void func_800D6F08(void) {
             r.w = 0x280;
             r.h = 0xE0;
         }
-        func_800D6900();
+        drawAndVblankWait();
         D_800E3A44 = 0;
         screenBufferSwap();
         D_800E14C0 = 0x140;
@@ -16474,14 +16474,14 @@ void func_800D6F08(void) {
         r.w = 0x140;
         r.h = 0xE0;
         MoveImage(&r, 0x140, 0);
-        func_800D6C94(0x380, 0, 0x40, 0x100, D_80076698);
+        vramLoad(0x380, 0, 0x40, 0x100, D_80076698);
         D_800E41B4 = 0;
         D_800E418D = 0;
         D_800E3A50.bits.w &= ~0x20;
         soundAllFadeIn(0x20);
         break;
     case 0:
-        func_800D6C58(0x380, 0, 0x40, 0x100, D_80076698);
+        vramStore(0x380, 0, 0x40, 0x100, D_80076698);
         packetBuffersFree();
         D_800E5760.x0 = 0x140;
         D_800E5760.y0 = 0;
@@ -16489,14 +16489,14 @@ void func_800D6F08(void) {
         D_800E5760.y1 = 0;
         D_800E1E58 = 1;
         D_800E5760.h2A = 1;
-        func_800DA9BC();
+        filmInit();
         D_1F800010 = -1;
-        func_800D67DC();
-        func_800DB300(D_800E5760.file + 2, D_800E5760.first, D_800E5760.w1C, D_800E5760.last, 1, D_800E5760.kind, D_800E5760.h2A, D_800E5760.h26, D_800E5760.x0, D_800E5760.y0, D_800E5760.x1, D_800E5760.y1, D_800E5760.volume);
+        movieEffectStart();
+        filmStart(D_800E5760.file + 2, D_800E5760.first, D_800E5760.w1C, D_800E5760.last, 1, D_800E5760.kind, D_800E5760.h2A, D_800E5760.h26, D_800E5760.x0, D_800E5760.y0, D_800E5760.x1, D_800E5760.y1, D_800E5760.volume);
         while (1) {
-            func_800DB70C();
+            filmPictureShow();
             if (D_800E6760 != 2) {
-                func_800D686C();
+                movieEffectAgain();
             }
             controllersRead();
             fieldButtonsRead();
@@ -16519,24 +16519,24 @@ void func_800D6F08(void) {
             }
             if ((D_8007E9F0 & 0x90F) == 0x90F) {
                 soundAllFadeIn(0);
-                func_800D6900();
+                drawAndVblankWait();
                 soundStop(0, 0xFFFFFF);
-                func_800DBEE0();
+                filmEnd();
                 packetBuffersMake(0x1C000, 0);
                 fieldButtonsClear();
-                func_800D6900();
-                func_800D67B0();
+                drawAndVblankWait();
+                movieEffectEnd();
                 func_8003F63C();
             }
         }
-        func_800D6900();
-        func_800DBEE0();
+        drawAndVblankWait();
+        filmEnd();
         if (D_8007E6E8 == 8) {
             packetBuffersMake(0x20000, 0);
         } else {
             packetBuffersMake(0x1C000, 0);
         }
-        func_800D6900();
+        drawAndVblankWait();
         if (!(D_800E5760.flags & 8)) {
             soundAllFadeIn(0x20);
             r.x = 0;
@@ -16544,9 +16544,9 @@ void func_800D6F08(void) {
             r.w = 0x3C0;
             r.h = 0xE0;
             ClearImage(&r, 0, 0, 0);
-            func_800D6900();
+            drawAndVblankWait();
             screenBuffersInit();
-            func_800D6C94(0x380, 0, 0x40, 0x100, D_80076698);
+            vramLoad(0x380, 0, 0x40, 0x100, D_80076698);
         } else {
             if (D_800E3A44 == 1) {
                 r.x = 0;
@@ -16554,16 +16554,16 @@ void func_800D6F08(void) {
                 r.w = 0x1E0;
                 r.h = 0xE0;
                 MoveImage2(&r, 0x1E0, 0);
-                func_800D6900();
+                drawAndVblankWait();
                 screenBufferSwap();
                 D_8007EE88[D_800E3A44].disp.isrgb24 = D_800E673C & 1;
                 D_8007EE88[D_800E3A44].disp.disp.x = ((D_800E3A44 + 1) & 1) * 480;
                 PutDispEnv(&D_80086FB4->disp);
             }
-            func_800D6D68();
-            func_800D6900();
+            moviePictureTo16();
+            drawAndVblankWait();
             screenBufferSwap();
-            func_800D6900();
+            drawAndVblankWait();
             screenBuffersInit();
             r.x = 0;
             r.y = 0;
@@ -16573,7 +16573,7 @@ void func_800D6F08(void) {
             MoveImage2(&r, 0x280, 0);
             if (D_800E5760.h34 != 0) {
                 soundAllFadeIn(0);
-                func_800D6900();
+                drawAndVblankWait();
                 soundStop(0, 0xFFFFFF);
                 variableSet(8, D_8007E6E8);
                 D_800E39E8 = 1;
@@ -16583,14 +16583,14 @@ void func_800D6F08(void) {
                 while (areaLoadAhead(D_8007E6E8) != 0) {
                 }
                 loadingSet(1);
-                func_800D8FB4(1, 1, 0xA0);
+                screenCopyFadeStart(1, 1, 0xA0);
                 D_800724FC = 1;
                 D_800E3D50 = 0;
                 partyRestore();
             } else {
                 soundAllFadeIn(0x20);
                 loadingSet(1);
-                func_800D8FB4(1, 1, 0x60);
+                screenCopyFadeStart(1, 1, 0x60);
                 D_800724FC = 1;
                 fadeOutToBlack(0);
                 fadeInFromBlack(0x60);
@@ -16601,8 +16601,8 @@ void func_800D6F08(void) {
         soundAllFadeIn(0x20);
         break;
     }
-    func_800D6900();
-    func_800D67B0();
+    drawAndVblankWait();
+    movieEffectEnd();
     fieldButtonsClear();
     fileSetDirectory(5);
     D_800E2508.camera = save;
@@ -16612,7 +16612,7 @@ void func_800D6F08(void) {
 }
 
 /* Forget the sounds that have ended, and let the others become silent in 32 frames. */
-void func_800D78BC(void) {
+void fieldSoundsHush(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -16625,7 +16625,7 @@ void func_800D78BC(void) {
 }
 
 /* Start the sounds again that were kept. */
-void func_800D794C(void) {
+void fieldSoundsRestart(void) {
     s32 i;
 
     soundStop(0, soundGetVoices());
@@ -16637,7 +16637,7 @@ void func_800D794C(void) {
 }
 
 /* The sounds that were kept get their volume back in 30 frames. */
-void func_800D79C0(void) {
+void fieldSoundsFadeIn(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
@@ -16648,7 +16648,7 @@ void func_800D79C0(void) {
 }
 
 /* Give all objects their own motions back and free the motion files. */
-void func_800D7A34(void) {
+void objectsMotionFilesFree(void) {
     s32 i;
 
     for (i = 0; i < D_800E2508.nobjects; i++) {
@@ -16673,7 +16673,7 @@ void func_800D7A34(void) {
 }
 
 /* Save the state of the area before a battle or a menu: variables, bytes of the scripts, layers, trail, state, sounds, objects. */
-void func_800D7C10(void) {
+void fieldStateSave(void) {
     s32 i;
 
     D_800E65F0 = D_80076698;
@@ -16693,7 +16693,7 @@ void func_800D7C10(void) {
     D_800E65F0 += sizeof(D_800E5638);
     __builtin_memcpy(D_800E65F0, &D_800E41B0, 4);
     D_800E65F0 += 4;
-    func_800D7A34();
+    objectsMotionFilesFree();
     for (i = 0; i < D_800E2508.nobjects; i++) {
         s32 at = i * sizeof(FieldObject);
         FieldObject *src = (FieldObject *)(at + (s32)D_800E2508.objects);
@@ -16705,7 +16705,7 @@ void func_800D7C10(void) {
 }
 
 /* Run a script of the area at once and to its end, with the leader as the object; the leader stays as it was. */
-void func_800D81DC(s32 script) {
+void scriptRunAtOnce(s32 script) {
     FieldObject save;
     FieldObject *leader = D_800E257C;
     MotionFile *file = leader->motionFile;
@@ -16728,8 +16728,8 @@ void func_800D81DC(s32 script) {
     D_800E2508.objects->motionFile = file;
 }
 
-/* The opposite of func_800D7C10. The last 24 variables come from the saved game, so that a battle can change them. */
-void func_800D8378(void) {
+/* The opposite of fieldStateSave. The last 24 variables come from the saved game, so that a battle can change them. */
+void fieldStateRestore(void) {
     s32 i, j;
 
     if (D_8006417C) {
@@ -16790,8 +16790,8 @@ void func_800D8378(void) {
         D_800E3D4C = 1;
         variableSet(0x32, D_8006EBC1);
         D_8006417C = 0;
-        func_800D794C();
-        func_800D81DC(2);
+        fieldSoundsRestart();
+        scriptRunAtOnce(2);
         D_8007E774 = D_80072570;
         if (D_80072570 == -1) {
             D_8007E774 = 0xFF;
@@ -16803,7 +16803,7 @@ void func_800D8378(void) {
             songChangeVolume(D_8007E774, 0, 0, D_80072574);
         }
         while (songChangeStep(1)) {
-            func_800D6900();
+            drawAndVblankWait();
         }
         for (i = 0; i < D_800E2508.nruns; i++) {
             u8 r = D_800E3A50.colors[D_800E2508.runLayer[i]].r;
@@ -16824,12 +16824,12 @@ void func_800D8378(void) {
 }
 
 /* Set the bit for semitransparency of each dot in a part of the VRAM, 64 dots wide. */
-void func_800D8D3C(s32 x, s32 y, s32 h) {
+void vramStpSet(s32 x, s32 y, s32 h) {
     u32 *dots = (u32 *)memAlloc(h << 7, 1, 2);
     u32 *p;
     s32 i;
 
-    func_800D6C58(x, y, 0x40, h, dots);
+    vramStore(x, y, 0x40, h, dots);
     p = dots;
     for (i = 0; i < (h << 5); i += 8) {
         p[0] |= 0x80008000;
@@ -16842,12 +16842,12 @@ void func_800D8D3C(s32 x, s32 y, s32 h) {
         p[7] |= 0x80008000;
         p += 8;
     }
-    func_800D6C94(x, y, 0x40, h, dots);
+    vramLoad(x, y, 0x40, h, dots);
     memFree(dots);
 }
 
 /* Color of a copy of the screen. */
-void func_800D8E58(u8 color, s32 n) {
+void screenCopyColor(u8 color, s32 n) {
     s32 i;
     /* FAKE: D_800E4940[n].strips[i] */
     for (i = 0; i < 5; i++) {
@@ -16858,7 +16858,7 @@ void func_800D8E58(u8 color, s32 n) {
 }
 
 /* Draw everything now and show it. */
-void func_800D8EF0(void) {
+void drawAndShowNow(void) {
     DrawSync(0);
     VSync(0);
     if (!((D_800E411C >> 5) & 1)) {
@@ -16872,32 +16872,32 @@ void func_800D8EF0(void) {
 }
 
 /* The last picture goes slowly away over the new one: set it up and draw it twice, for both frame buffers. */
-void func_800D8FB4(s32 abe, s32 blend, s32 frames) {
+void screenCopyFadeStart(s32 abe, s32 blend, s32 frames) {
     s32 i, x;
 
-    func_800D90A8(abe, blend, 0x280, 0, 0x280, 0, 0);
+    screenCopySetUp(abe, blend, 0x280, 0, 0x280, 0, 0);
     frames = 0x800000 / frames;
     D_800E4940[0].color.w = 0x800000;
     D_800E4940[0].step = frames;
     for (i = 0; i < 2; i++) {
         fieldFrameBegin();
-        func_800D9890(D_80086FB4->ot2, 0);
-        func_800D8EF0();
+        screenCopyDraw(D_80086FB4->ot2, 0);
+        drawAndShowNow();
     }
     x = 0x280;
     for (i = 0; i < 5; i++) {
-        func_800D8D3C(x, 0, 0xE0);
+        vramStpSet(x, 0, 0xE0);
         x += 0x40;
     }
     for (i = 0; i < 2; i++) {
         fieldFrameBegin();
-        func_800D9890(D_80086FB4->ot2, 0);
-        func_800D8EF0();
+        screenCopyDraw(D_80086FB4->ot2, 0);
+        drawAndShowNow();
     }
 }
 
 /* Set up a copy of the screen, five strips of 64 dots. */
-void func_800D90A8(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
+void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     s32 i;
     POLY_FT4 *strip, *strip2;
     SVECTOR *corners;
@@ -16985,8 +16985,8 @@ void func_800D90A8(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     }
 }
 
-/* The same as func_800D90A8 for the other two. */
-void func_800D949C(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
+/* The same as screenCopySetUp for the other two. */
+void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
     s32 i;
     POLY_FT4 *strip, *strip2;
     SVECTOR *corners;
@@ -17075,7 +17075,7 @@ void func_800D949C(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) {
 }
 
 /* Draw a copy of the screen. */
-void func_800D9890(u32 *ot, s32 n) {
+void screenCopyDraw(u32 *ot, s32 n) {
     MATRIX m;
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 p, flag, i;
@@ -17110,8 +17110,8 @@ void func_800D9890(u32 *ot, s32 n) {
     func_800267A4(D_8006B230);
 }
 
-/* The same as func_800D9890 for the other two. */
-void func_800D9D08(u32 *ot, s32 n) {
+/* The same as screenCopyDraw for the other two. */
+void screenCopy2Draw(u32 *ot, s32 n) {
     MATRIX m;
     s32 unused[2]; /* FAKE: unused stack slot */
     s32 p, flag, i;
@@ -17146,27 +17146,28 @@ void func_800D9D08(u32 *ot, s32 n) {
     func_800267A4(D_8006B230);
 }
 
-void func_800DA180(void) {
+/* These four do nothing, and nobody calls them. */
+void filmEmpty1(void) {
 }
 
-void func_800DA188(void) {
+void filmEmpty2(void) {
 }
 
-void func_800DA190(void) {
+void filmEmpty3(void) {
 }
 
-void func_800DA198(void) {
+void filmEmpty4(void) {
 }
 
 /* If the disc has stopped and the movie is not at its end, go on reading. */
-void func_800DA1A0(void) {
+void filmKeepReading(void) {
     if (D_800E6770.reading == 0 && CdSync(1, 0) == 2 && D_800E6770.sector < D_800E6770.last) {
-        func_800DB230();
+        filmReadStart();
     }
 }
 
 /* Show lines of the picture that scrolls; the first 60 of the screen stay free. */
-void func_800DA208(RECT *rect, u8 *dots) {
+void filmScrollDraw(RECT *rect, u8 *dots) {
     s32 y, h;
 
     y = rect->y;
@@ -17187,7 +17188,7 @@ void func_800DA208(RECT *rect, u8 *dots) {
 
 /* In every vertical blank while a movie runs: show the new picture, scroll the picture next to it (movies of kind 3 and 4),
  * give the SPU the next part of the sound, and see that the disc is read. */
-void func_800DA288(void) {
+void filmVblank(void) {
     s32 i, right;
 
     if (D_800E6730 == 0) {
@@ -17214,13 +17215,13 @@ void func_800DA288(void) {
                     D_800E66A8.w = 0xD8;
                     D_800E66A8.y = 0x110 - D_800E672C;
                     D_800E66A8.h = D_800E672C;
-                    func_800DA208(&D_800E66A8, D_800E6704);
+                    filmScrollDraw(&D_800E66A8, D_800E6704);
                 }
                 D_800E66B0.x = right * 480;
                 D_800E66B0.y = 0;
                 D_800E66B0.w = 0xD8;
                 D_800E66B0.h = 0x110 - D_800E672C;
-                func_800DA208(&D_800E66B0, D_800E6704 + D_800E672C * (0xD8 * 2));
+                filmScrollDraw(&D_800E66B0, D_800E6704 + D_800E672C * (0xD8 * 2));
             }
             if (D_800E66FC != 0) {
                 if (D_800E674C >= 5) {
@@ -17264,18 +17265,18 @@ void func_800DA288(void) {
         func_8031A5D8();
     } else if (D_800E1E5C == 0) {
         for (i = 0; i < 8; i++) {
-            func_800DA1A0();
+            filmKeepReading();
         }
     }
 }
 
 /* Four pictures are there. */
-s32 func_800DA6C4(void) {
+s32 filmPicturesReady(void) {
     return D_800E6798[4].state == 2;
 }
 
 /* Stop the disc. */
-void func_800DA6E0(void) {
+void filmDiscStop(void) {
     CdSyncCallback(0);
     CdReadyCallback(0);
     CdFlush();
@@ -17283,12 +17284,12 @@ void func_800DA6E0(void) {
 }
 
 /* The MDEC has finished a strip: copy it to the VRAM and take the next one. */
-void func_800DA720(void) {
+void filmStripDone(void) {
     MovieDecoder *decoder;
     RECT r;
 
     if (D_800E66BC == 0 && D_800E6758 != 0) {
-        func_800DAC58(0xFF, 0);
+        filmSectorArrived(0xFF, 0);
         D_800E6758 = 0;
     }
     if (D_800E6760 == 2) {
@@ -17306,12 +17307,12 @@ void func_800DA720(void) {
     if (decoder->slice.x >= decoder->rect[decoder->codesNow].w) {
         D_800E675C = 0;
     } else {
-        func_800A3C78(decoder->strip[decoder->stripNow], (decoder->slice.w * decoder->slice.h) / 2);
+        DecDCTout(decoder->strip[decoder->stripNow], (decoder->slice.w * decoder->slice.h) / 2);
     }
 }
 
 /* Free the memory of the stream. */
-void func_800DA874(void) {
+void filmMemFree(void) {
     memFree(D_800E6754);
     D_800E6754 = 0;
     if (D_800E6794 != 0) {
@@ -17320,7 +17321,7 @@ void func_800DA874(void) {
 }
 
 /* Memory for 8 pictures and 8 parts of the sound. */
-void func_800DA8BC(void) {
+void filmMemMake(void) {
     s32 i;
     u8 *p;
 
@@ -17352,7 +17353,7 @@ void func_800DA8BC(void) {
 }
 
 /* Set up the film player. */
-void func_800DA9BC(void) {
+void filmInit(void) {
     RECT r;
     s32 i, *dots;
 
@@ -17361,10 +17362,10 @@ void func_800DA9BC(void) {
     } else {
         D_800E66BC = 1;
     }
-    func_800A3D34(0);
-    func_800A3AA4(0);
+    DecDCToutCallback(0);
+    DecDCTReset(0);
     D_800E6640 = memAlloc(0x11000, 0, 2);
-    func_800A39B4(D_800E6640);
+    DecDCTvlcBuild(D_800E6640);
     D_800E65F8.codes[0] = memTake(0x14000, 0);
     D_800E65F8.codes[1] = memTake(0x14000, 0);
     D_800E65F8.codesNow = 0;
@@ -17386,7 +17387,7 @@ void func_800DA9BC(void) {
     D_800E6700 = 0;
     D_800E672C = 0;
     D_800E66FC = 1;
-    func_800DA8BC();
+    filmMemMake();
     D_800E6770.dest = 0;
     D_800E6770.mode = 0;
     D_800E6770.reading = 0;
@@ -17398,7 +17399,7 @@ void func_800DA9BC(void) {
 }
 
 /* Set where the pictures go in the VRAM, from the next one on. */
-void func_800DAB50(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1) {
+void filmSetPlaces(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1) {
     D_800E6660 = 1;
     D_800E6678 = mode;
     D_800E6668 = x0;
@@ -17408,7 +17409,7 @@ void func_800DAB50(s32 mode, s32 x0, s32 y0, s32 x1, s32 y1) {
 }
 
 /* The picture has been used; its place is free again. */
-void func_800DAB8C(void) {
+void filmPictureUsed(void) {
     D_800E6798[D_800E6750].sector = 0;
     D_800E6798[D_800E6750].last = 0xFF;
     D_800E6798[D_800E6750].h2 = 0;
@@ -17419,12 +17420,13 @@ void func_800DAB8C(void) {
     }
 }
 
-void func_800DAC38(void) {
-    func_800DAB8C();
+/* The same. */
+void filmPictureUsed2(void) {
+    filmPictureUsed();
 }
 
 /* The disc has read a sector (CdReadyCallback): put it where it belongs. */
-void func_800DAC58(s32 status, u8 *result) {
+void filmSectorArrived(s32 status, u8 *result) {
     u8 loc[0xC];
 
     if (D_1F801098 & 0x1000000) {
@@ -17466,7 +17468,7 @@ void func_800DAC58(s32 status, u8 *result) {
                     }
                     D_800E6764++;
                     if (D_800E6768[D_800E6734] != 0 || D_800E6734 == D_8008E3DC) {
-                        func_800DA6E0();
+                        filmDiscStop();
                         D_800E6770.reading = 0;
                         return;
                     }
@@ -17518,7 +17520,7 @@ void func_800DAC58(s32 status, u8 *result) {
                     }
                     D_800E6770.dest = (u8 *)D_800E6798[D_800E67FC].data;
                     if (D_800E6798[D_800E67FC].state != 0) {
-                        func_800DA6E0();
+                        filmDiscStop();
                         D_800E6770.reading = 0;
                         return;
                     }
@@ -17530,15 +17532,15 @@ void func_800DAC58(s32 status, u8 *result) {
     }
 next:
     if (D_800E6770.reading == 0) {
-        func_800DB230();
+        filmReadStart();
     }
     if (D_800E6770.sector >= D_800E6770.last) {
-        func_800DA6E0();
+        filmDiscStop();
     }
 }
 
 /* Seek to the stream and start reading; returns 1 on success. */
-s32 func_800DB230(void) {
+s32 filmReadStart(void) {
     u8 param[8];
     u8 loc[4];
     s32 mode;
@@ -17558,14 +17560,14 @@ s32 func_800DB230(void) {
     if (CdControl(2, loc, 0) == 0) {
         return 0;
     }
-    CdReadyCallback(func_800DAC58);
+    CdReadyCallback(filmSectorArrived);
     CdControlF(6, 0);
     D_800E6770.reading = 1;
     return 1;
 }
 
 /* Start a movie from the disc, or from the PC of a developer. */
-void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mode, u16 h26, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume) {
+void filmStart(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32 mode, u16 h26, u16 x0, u16 y0, u16 x1, u16 y1, s32 volume) {
     u8 param[8];
     s16 v;
 
@@ -17584,7 +17586,7 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
     D_800E665C = w1C;
     D_800E6744 = last;
     D_800E6748 = first;
-    func_800DAB50(mode, x0, y0, x1, y1);
+    filmSetPlaces(mode, x0, y0, x1, y1);
     D_800E1E5C = 0;
     fileSetDirectory(D_800E6650);
     D_800E6770.mode = 0xA0;
@@ -17606,7 +17608,7 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
         while (CdControlB(0xE, param, 0) == 0) {
         }
         VSync(3);
-        while (func_800DB230() == 0) {
+        while (filmReadStart() == 0) {
         }
         if (D_800E665C + D_800E6770.frame == 1) {
             streamVolume(v);
@@ -17616,16 +17618,16 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
         }
         VSync(0);
         vblankCallAdd(D_800E1E60);
-        func_800A3D34(func_800DA720);
+        DecDCToutCallback(filmStripDone);
         func_800A4124(0);
-        while (func_800DA6C4() == 0) {
+        while (filmPicturesReady() == 0) {
         }
         D_800E6730 = 0;
     } else {
         D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
         PClseek(D_8006B4CC, first * 10 * 2048, 0);
         D_800E6770.reading = 1;
-        func_800A3D34(func_800DA720);
+        DecDCToutCallback(filmStripDone);
         func_800A4124(0);
         VSync(0);
         D_800E6730 = 0;
@@ -17644,17 +17646,17 @@ void func_800DB300(s32 file, s32 first, u16 w1C, u16 last, s32 a5, u16 kind, s32
         vblankCallAdd(D_800E1E60);
     }
 again:
-    while ((D_800E667C = (s32)func_800DBB94(D_800E6744, &D_800E6740)) == 0) {
+    while ((D_800E667C = (s32)filmPictureNext(D_800E6744, &D_800E6740)) == 0) {
     }
     if (func_800A4154((void *)D_800E667C, D_800E65F8.codes[D_800E65F8.codesNow], D_800E6640) == -1) {
-        func_800DAC38();
+        filmPictureUsed2();
         goto again;
     }
-    func_800DAC38();
+    filmPictureUsed2();
 }
 
 /* Show the next picture: decode the one that is prepared and prepare the one after it. */
-void func_800DB70C(void) {
+void filmPictureShow(void) {
     s32 t;
     u32 *d;
 
@@ -17668,33 +17670,33 @@ void func_800DB70C(void) {
     D_800E65F8.slice.x = D_800E65F8.rect[D_800E65F8.codesNow].x;
     D_800E65F8.slice.y = D_800E65F8.rect[D_800E65F8.codesNow].y;
     D_800E675C = 1;
-    func_800A3BFC(D_800E65F8.codes[D_800E65F8.codesNow], D_800E6644);
-    func_800A3C78(D_800E65F8.strip[D_800E65F8.stripNow], (D_800E65F8.slice.w * D_800E65F8.slice.h) / 2);
+    DecDCTin(D_800E65F8.codes[D_800E65F8.codesNow], D_800E6644);
+    DecDCTout(D_800E65F8.strip[D_800E65F8.stripNow], (D_800E65F8.slice.w * D_800E65F8.slice.h) / 2);
 top:
-    while (d = &D_800E667C, (*d = (s32)func_800DBB94(D_800E6744, &D_800E6740)) == 0) {
+    while (d = &D_800E667C, (*d = (s32)filmPictureNext(D_800E6744, &D_800E6740)) == 0) {
         D_800E1E5C = 1;
-        func_800DA1A0();
-        func_800DA1A0();
+        filmKeepReading();
+        filmKeepReading();
         D_800E1E5C = 0;
         if (D_800E6748 >= D_800E6744) {
             goto out;
         }
     }
     if (func_800A4154((void *)D_800E667C, D_800E65F8.codes[1 - D_800E65F8.codesNow], D_800E6640) == -1) {
-        func_800DAC38();
+        filmPictureUsed2();
         goto top;
     }
-    func_800DAC38();
+    filmPictureUsed2();
 out:
     t = VSync(-1) + 60;
     while (D_800E675C != 0) {
         if (t < VSync(-1)) {
-            func_800A3AA4(1);
+            DecDCTReset(1);
             D_800E675C = 0;
             break;
         }
         D_800E1E5C = 1;
-        func_800DA1A0();
+        filmKeepReading();
         D_800E1E5C = 0;
     }
     D_800E65F8.codesNow = 1 - D_800E65F8.codesNow;
@@ -17703,12 +17705,12 @@ out:
 }
 
 /* Find the next picture. 0: here it is, 1: there is none yet. Pictures that come too late for the sound are left out. */
-s32 func_800DB9A0(void **data, MovieHeader **header) {
+s32 filmPictureFind(void **data, MovieHeader **header) {
     MovieHeader *now;
     u32 heard, frame;
 
     D_800E1E5C = 1;
-    func_800DA1A0();
+    filmKeepReading();
     D_800E1E5C = 0;
     if (D_800E6798[D_800E6750].state == 2) {
         *header = D_800E6798[D_800E6750].data;
@@ -17726,7 +17728,7 @@ s32 func_800DB9A0(void **data, MovieHeader **header) {
         if ((s32)(heard - frame) < 3) {
             return 0;
         }
-        func_800DAB8C();
+        filmPictureUsed();
     one:
         return 1;
     }
@@ -17745,12 +17747,12 @@ s32 func_800DB9A0(void **data, MovieHeader **header) {
 }
 
 /* All parts of the sound are full. */
-s32 func_800DBB74(void) {
+s32 filmSoundReady(void) {
     return D_800E6768[D_800E6734] != 0;
 }
 
 /* The next picture, 0: none yet. Sets the places in the VRAM when they or its size change. */
-void *func_800DBB94(s32 last, MovieHeader **header) {
+void *filmPictureNext(s32 last, MovieHeader **header) {
     void *data;
     MovieHeader *now;
     s32 none, x0, x1, width;
@@ -17767,7 +17769,7 @@ void *func_800DBB94(s32 last, MovieHeader **header) {
     if (D_800E66BC) {
         none = func_8031A4DC(&data, &now);
     } else {
-        none = func_800DB9A0(&data, &now);
+        none = filmPictureFind(&data, &now);
     }
     if (none != 0) {
         return 0;
@@ -17812,23 +17814,23 @@ void *func_800DBB94(s32 last, MovieHeader **header) {
 }
 
 /* Stop the movie. */
-void func_800DBE64(void) {
+void filmStop(void) {
     VSync(0);
     vblankCallRemove(D_800E1E60);
     VSync(0);
-    func_800A3D34(0);
-    func_800A3AA4(0);
+    DecDCToutCallback(0);
+    DecDCTReset(0);
     VSync(0);
     if (D_800E66BC == 0) {
-        func_800DA6E0();
+        filmDiscStop();
     } else {
         func_80028614(D_8006B4CC);
     }
 }
 
 /* Stop the movie and free its memory. */
-void func_800DBEE0(void) {
-    func_800DBE64();
+void filmEnd(void) {
+    filmStop();
     DrawSync(0);
     VSync(0);
     streamStop();
@@ -17837,7 +17839,7 @@ void func_800DBEE0(void) {
     memFree(D_800E65F8.strip[0]);
     memFree(D_800E65F8.strip[1]);
     memFree(D_800E6640);
-    func_800DA874();
+    filmMemFree();
     if (D_800E6760 == 2) {
         memFree(D_800E6704);
     }
@@ -17847,7 +17849,7 @@ void func_800DBEE0(void) {
 
 /* Run a menu that is a program of its own: 0 to 4: the menu, 0x10: a name, 0x20 to 0x22: the shops and the smith.
  * file4 and file5: resources with those numbers; both are unpacked and freed here. For developers: held L1 gives items, L2 all pictures for the windows, Cross an element. */
-s32 func_800DBF90(u32 mode, void *file4, void *file5) {
+s32 menuProgramRun(u32 mode, void *file4, void *file5) {
     RECT r;
     s32 i, old;
     s32 *heap;
@@ -17868,7 +17870,7 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
             D_8006EBC8.h37C4 = 0xFFFF;
         }
         if (PAD.held & 0x40) {
-            func_800DD6F0(0x72);
+            elementAddOne(0x72);
         }
     }
     switch (mode) {
@@ -17953,18 +17955,18 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
     return D_800E21F0;
 }
 
-/* Set D_800E21F4. */
-void func_800DC308(void) {
+/* The column of a list that is drawn next is the active one ... */
+void columnActive(void) {
     D_800E21F4 = 1;
 }
 
-/* Clear it. */
-void func_800DC318(void) {
+/* ... or not: then it is half as bright (D_800E21F4). */
+void columnInactive(void) {
     D_800E21F4 = 0;
 }
 
 /* Use the saved settings; load: also the picture for the windows. */
-void func_800DC324(s32 load) {
+void settingsUse(s32 load) {
     s32 settings = D_80071C78;
     void *image;
 
@@ -17998,14 +18000,14 @@ void func_800DC324(s32 load) {
         image = memAlloc(fileSize(D_8007E7A4 + 0x725), 0, 6);
         fileLoad(D_8007E7A4 + 0x725, image, 0);
         filesWait(0);
-        func_800DC7EC(image, 0x100, 0x1FD, 0x380, 0);
+        timToVram(image, 0x100, 0x1FD, 0x380, 0);
         memFree(image);
     }
     D_8006EBC8.h2310[0x22] = D_8007E7A4;
 }
 
 /* Start a list of `count` lines whose textures begin at `first`. */
-void func_800DC498(s32 first, u16 count) {
+void lineListStart(s32 first, u16 count) {
     s32 i;
 
     D_800E6910.count = count;
@@ -18016,14 +18018,14 @@ void func_800DC498(s32 first, u16 count) {
 }
 
 /* Set the texture of one line. */
-void func_800DC4DC(s32 count, s32 n, s32 place) {
+void lineListSet(s32 count, s32 n, s32 place) {
     D_800E6910.count = count;
     D_800E6910.place[n] = place;
     D_800E6910.h2A[n] = 0;
 }
 
 /* The list goes down one line: the first texture is free and gets the new last line. */
-void func_800DC4FC(void) {
+void lineListDown(void) {
     u16 place = D_800E6910.place[0];
     u16 h2A = D_800E6910.h2A[0];
     s32 i;
@@ -18039,7 +18041,7 @@ void func_800DC4FC(void) {
 }
 
 /* The list goes up one line: the last texture gets the new first line. */
-void func_800DC5B0(void) {
+void lineListUp(void) {
     s32 i, j;
     u16 place, h2A;
 
@@ -18060,28 +18062,28 @@ void func_800DC5B0(void) {
 }
 
 /* All lines have to be made again. */
-void func_800DC624(void) {
+void lineListAllNew(void) {
     D_800E6910.change = 3;
     D_800E6910.next = 0;
 }
 
 /* What changed. */
-s32 func_800DC63C(void) {
+s32 lineListChange(void) {
     return D_800E6910.change;
 }
 
 /* The texture of a line. */
-u16 func_800DC64C(s32 n) {
+u16 lineListPlace(s32 n) {
     return D_800E6910.place[n];
 }
 
 /* Always 0. */
-u16 func_800DC668(s32 n) {
+u16 lineListZero(s32 n) {
     return D_800E6910.h2A[n];
 }
 
 /* Go on to the next line that has to be made; 0: that was the last one. */
-s32 func_800DC684(u8 *unused) {
+s32 lineListNext(u8 *unused) {
     s32 change = D_800E6910.change;
 
     switch (change) {
@@ -18099,13 +18101,13 @@ s32 func_800DC684(u8 *unused) {
         }
         break;
     }
-    func_800DC64C(D_800E6910.next);
+    lineListPlace(D_800E6910.next);
     D_800E6910.next++;
     return D_800E6910.change;
 }
 
 /* The same again, for the shops. */
-s32 func_800DC738(u8 *unused) {
+s32 lineListNextShop(u8 *unused) {
     s32 change = D_800E6910.change;
 
     switch (change) {
@@ -18123,13 +18125,13 @@ s32 func_800DC738(u8 *unused) {
         }
         break;
     }
-    func_800DC64C(D_800E6910.next);
+    lineListPlace(D_800E6910.next);
     D_800E6910.next++;
     return D_800E6910.change;
 }
 
 /* Copy a TIM to the VRAM. x and y, and clutX and clutY: another place than the one in the file, if they are not 0. */
-void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y) {
+void timToVram(void *tim, s32 clutX, s32 clutY, s32 x, s32 y) {
     RECT r;
     s32 *p = (s32 *)tim + 2;
 
@@ -18154,14 +18156,14 @@ void func_800DC7EC(void *tim, s32 clutX, s32 clutY, s32 x, s32 y) {
 }
 
 /* Empty the list of texts. */
-void func_800DC8C8(void) {
+void textQueueClear(void) {
     D_800E6840.done = 0;
     D_800E6840.count = 0;
     D_800E6838 = 2;
 }
 
 /* Add a text. */
-void func_800DC8E8(char *text, s32 h) {
+void textQueueAdd(char *text, s32 h) {
     s32 i = D_800E6840.count;
 
     D_800E6840.texts[i] = text;
@@ -18170,17 +18172,17 @@ void func_800DC8E8(char *text, s32 h) {
 }
 
 /* Text n is done. */
-s32 func_800DC920(s32 n) {
+s32 textQueueIsDone(s32 n) {
     return n < D_800E6840.done;
 }
 
 /* All texts are done. */
-s32 func_800DC930(void) {
+s32 textQueueAllDone(void) {
     return D_800E6840.done >= D_800E6840.count;
 }
 
 /* Do one text (this version does nothing with it). */
-s32 func_800DC950(void) {
+s32 textQueueStep(void) {
     if (D_800E6838 != 0) {
         D_800E6838--;
         return 0;
@@ -18194,12 +18196,12 @@ s32 func_800DC950(void) {
 }
 
 /* Text n is done. */
-s32 func_800DC9B0(s32 a, s32 b, s32 n) {
-    return func_800DC920(n) != 0;
+s32 textQueueIsDone2(s32 a, s32 b, s32 n) {
+    return textQueueIsDone(n) != 0;
 }
 
-/* The same as func_800DC950 without the wait at the start. */
-s32 func_800DC9D0(void) {
+/* The same as textQueueStep without the wait at the start. */
+s32 textQueueStepNoWait(void) {
     if (D_800E6840.done >= D_800E6840.count) {
         return 1;
     }
@@ -18209,12 +18211,12 @@ s32 func_800DC9D0(void) {
 }
 
 /* The same. */
-s32 func_800DCA10(s32 a, s32 b, s32 n) {
-    return func_800DC920(n) != 0;
+s32 textQueueIsDone3(s32 a, s32 b, s32 n) {
+    return textQueueIsDone(n) != 0;
 }
 
 /* The character is there: has joined and has not left. */
-s32 func_800DCA30(s32 character) {
+s32 charIsAvailable(s32 character) {
     if (character < 0x20) {
         return ((u32)D_8006EBC8.recruited[0] & ~(u32)D_8006EBC8.gone[0]) & (1 << character);
     }
@@ -18222,7 +18224,7 @@ s32 func_800DCA30(s32 character) {
 }
 
 /* How often element n of the grid can still be used. */
-s32 func_800DCA94(s32 character, s32 n) {
+s32 gridUsesGet(s32 character, s32 n) {
     u8 both = D_8006EBC8.b3374[character * 24 + n / 2];
 
     if (!(n & 1)) {
@@ -18232,7 +18234,7 @@ s32 func_800DCA94(s32 character, s32 n) {
 }
 
 /* Set that. */
-void func_800DCADC(s32 character, s32 n, s32 v) {
+void gridUsesSet(s32 character, s32 n, s32 v) {
     s32 bits;
 
     if (n & 1) {
@@ -18247,7 +18249,7 @@ void func_800DCADC(s32 character, s32 n, s32 v) {
 
 /* Fill up the elements in the grid of a member that are used up when they are used, from those that are left.
  * It cannot work: 0xC000 and 0xC0 should be 0x3FFF, n * member is no place, and full is 10 here but the array has 4 bits for each. */
-s32 func_800DCB3C(s32 member, Element *elements) {
+s32 gridRefill(s32 member, Element *elements) {
     s32 n = 0;
     s32 level, j, character;
     u16 *grid, *open, element;
@@ -18261,7 +18263,7 @@ s32 func_800DCB3C(s32 member, Element *elements) {
                 element = grid[n];
                 if (!(element & 0x4000) && ((u32)elements[element & 0xC000].flags & 0x30) == 0x10) {
                     while (D_8006EBC8.b3374[n * member] < 10) {
-                        if (func_800DD68C(grid[n] & 0xC0) == 0) {
+                        if (elementTakeOne(grid[n] & 0xC0) == 0) {
                             break;
                         }
                     }
@@ -18274,7 +18276,7 @@ s32 func_800DCB3C(s32 member, Element *elements) {
 }
 
 /* Sort by number, empty places at the end. */
-void func_800DCCE8(u16 *ids, u8 *counts, s32 n) {
+void listSortUp(u16 *ids, u8 *counts, s32 n) {
     s32 i, j;
 
     for (i = 0; i < n - 1; i++) {
@@ -18296,7 +18298,7 @@ void func_800DCCE8(u16 *ids, u8 *counts, s32 n) {
 }
 
 /* The other way round. */
-void func_800DCD7C(u16 *ids, u8 *counts, s32 n) {
+void listSortDown(u16 *ids, u8 *counts, s32 n) {
     s32 i, j;
 
     for (i = 0; i < n - 1; i++) {
@@ -18318,7 +18320,7 @@ void func_800DCD7C(u16 *ids, u8 *counts, s32 n) {
 }
 
 /* Take the elements with numbers from `first` to `last` out of the inventory, sorted. Returns how many. */
-s32 func_800DCE10(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 last, s32 down) {
+s32 elementsTakeRange(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 last, s32 down) {
     s32 i, j, n;
 
     for (n = i = 0; i < 0xC0; i++) {
@@ -18333,9 +18335,9 @@ s32 func_800DCE10(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 l
         }
     }
     if (down) {
-        func_800DCD7C(ids2, counts2, n);
+        listSortDown(ids2, counts2, n);
     } else {
-        func_800DCCE8(ids2, counts2, n);
+        listSortUp(ids2, counts2, n);
     }
     for (j = i = 0; i < n; i++) {
         ids[j] = ids2[i];
@@ -18346,7 +18348,7 @@ s32 func_800DCE10(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s32 l
 
 /* Sort the elements in the inventory.
  * 0: first the color of the character, then the others, then the opposite color, 1: ones that are used up first, 2: by kind. */
-s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
+s32 elementsSort(s32 mode, s32 character, Element *elements) {
     s32 n = 0;
     s32 i, m, color, opposite, id;
     u16 *ids, *ids2;
@@ -18400,7 +18402,7 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
                 D_8006EBC8.b2D18[i] = 0;
             }
         }
-        func_800DCCE8(ids2, counts2, m);
+        listSortUp(ids2, counts2, m);
         n = 0;
         for (i = 0; i < m; i++) {
             ids[n] = ids2[i];
@@ -18420,7 +18422,7 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
                 D_8006EBC8.b2D18[i] = 0;
             }
         }
-        func_800DCCE8(D_8006EBC8.h2B98, D_8006EBC8.b2D18, 0xC0);
+        listSortUp(D_8006EBC8.h2B98, D_8006EBC8.b2D18, 0xC0);
         for (i = 0; i < 0xC0; i++) {
             if (D_8006EBC8.h2B98[i] != 0) {
                 ids[n] = D_8006EBC8.h2B98[i];
@@ -18435,19 +18437,19 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
             counts[n] = counts2[i];
             n++;
         }
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 49, 9999, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 49, 9999, 0);
         break;
     case 1:
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 1, 48, 1);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 49, 9999, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 1, 48, 1);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 49, 9999, 0);
         break;
     case 2:
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 128, 128, 0);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 85, 107, 0);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 49, 84, 0);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 1, 48, 1);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 108, 125, 1);
-        n += func_800DCE10(&ids[n], &counts[n], ids2, counts2, 1, 9999, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 128, 128, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 85, 107, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 49, 84, 0);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 1, 48, 1);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 108, 125, 1);
+        n += elementsTakeRange(&ids[n], &counts[n], ids2, counts2, 1, 9999, 0);
         break;
     }
     for (i = 0; i < 0xC0; i++) {
@@ -18462,7 +18464,7 @@ s32 func_800DCF40(s32 mode, s32 character, Element *elements) {
 }
 
 /* List the elements in the inventory. kind 0: only those with bit 0x80, else all, after two empty lines. 0x4000: the character can use it. Returns the length. */
-s32 func_800DD534(s32 kind, s32 character, ElementUse *use, Element *elements, s16 *list) {
+s32 elementListMake(s32 kind, s32 character, ElementUse *use, Element *elements, s16 *list) {
     s32 n = 0;
     s32 mask = 0x80;
     s32 none = -1;
@@ -18500,7 +18502,7 @@ s32 func_800DD534(s32 kind, s32 character, ElementUse *use, Element *elements, s
 }
 
 /* Take one away; 0: there is none. */
-s32 func_800DD68C(s32 id) {
+s32 elementTakeOne(s32 id) {
     s32 found = 0;
     s32 i;
 
@@ -18520,7 +18522,7 @@ s32 func_800DD68C(s32 id) {
 }
 
 /* Add one, up to 99. */
-s32 func_800DD6F0(s32 id) {
+s32 elementAddOne(s32 id) {
     s32 found = 0;
     s32 i;
 
@@ -18547,7 +18549,7 @@ s32 func_800DD6F0(s32 id) {
 }
 
 /* List the elements in one level of the grid of a member, -1: empty place. Returns how many. */
-s32 func_800DD798(s32 member, s32 level, s16 *list) {
+s32 gridLevelList(s32 member, s32 level, s16 *list) {
     s32 n = 0;
     s32 count = 0;
     s32 none = -1;
@@ -18574,7 +18576,7 @@ s32 func_800DD798(s32 member, s32 level, s16 *list) {
 }
 
 /* The number in Character.h40 of a place in the grid. */
-s32 func_800DD878(s32 member, s32 level, s32 at) {
+s32 gridPlaceIndex(s32 member, s32 level, s32 at) {
     u8 *base = (u8 *)&D_8006EBC8 + member;
     u8 *grid, *open;
     u16 *element;
@@ -18606,7 +18608,7 @@ s32 func_800DD878(s32 member, s32 level, s32 at) {
 }
 
 /* Put the lines with items below 0x20 at the end of the list. */
-void func_800DD934(s16 *list) {
+void listEmptyLast(s16 *list) {
     s32 n = 0;
     u16 *sorted = memAlloc(0x300, n, 6);
     s32 i;
@@ -18634,7 +18636,7 @@ void func_800DD934(s16 *list) {
 
 /* List the equipment in the inventory. kind: of equipment, side: which half of EquipmentUse.kind it is in, slot: of the character, for accessories.
  * 0x8000: the character can use it, and has no other accessory that does the same. 0x4000: empty line. */
-s32 func_800DDA88(s32 kind, s32 side, s32 character, EquipmentUse *use, Equipment *equipment, s16 *list, s32 slot) {
+s32 equipmentListMake(s32 kind, s32 side, s32 character, EquipmentUse *use, Equipment *equipment, s16 *list, s32 slot) {
     s32 i, j, n;
     s16 none;
     s32 mask = 0;
@@ -18687,13 +18689,13 @@ s32 func_800DDA88(s32 kind, s32 side, s32 character, EquipmentUse *use, Equipmen
         }
     }
     if (kind == 2) {
-        func_800DD934(list);
+        listEmptyLast(list);
     }
     return n + 1;
 }
 
 /* Take one away; 0: there is none. */
-s32 func_800DDD44(s32 id) {
+s32 equipmentTakeOne(s32 id) {
     s32 found = 0;
     s32 i;
 
@@ -18713,7 +18715,7 @@ s32 func_800DDD44(s32 id) {
 }
 
 /* Add one, up to 99. */
-s32 func_800DDDA8(s32 id) {
+s32 equipmentAddOne(s32 id) {
     s32 found = 0;
     s32 i;
 
@@ -18740,7 +18742,7 @@ s32 func_800DDDA8(s32 id) {
 }
 
 /* Draw an arrow of a list, which moves up or down again and again. */
-void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts) {
+void listArrowDraw(s32 x, s32 y, s32 n, s32 down, void *parts) {
     s32 way = D_800E6810[n].h.hi;
 
     switch (down) {
@@ -18759,7 +18761,7 @@ void func_800DDE50(s32 x, s32 y, s32 n, s32 down, void *parts) {
 }
 
 /* For developers: show the controller and light up the buttons that are held. */
-void func_800DDF50(s32 x, s32 y, void *parts) {
+void dbgPadDraw(s32 x, s32 y, void *parts) {
     s32 buttons[0xE] = { 4, 1, 0x8000, 0x2000, 0x1000, 0x4000, 0x100, 0x800, 0x20, 0x40, 0x80, 0x10, 8, 2 };
     s32 colors[0xE];
     s32 i, left;
@@ -18797,7 +18799,7 @@ INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DE330);
 INCLUDE_ASM("asm/ov_field/nonmatchings/field_800A39B4", func_800DEA18);
 
 /* Draw a character of the field. */
-void func_800DF244(Actor *actor, u32 *ot) {
+void fieldActorDraw(Actor *actor, u32 *ot) {
     VECTOR pos;
     SVECTOR lightPos;
     s32 i, n;
@@ -18826,12 +18828,12 @@ void func_800DF244(Actor *actor, u32 *ot) {
         }
         gte_SetRotMatrix(D_800A1274);
         gte_SetTransMatrix(D_800A1274);
-        func_800DF3DC(actor, ot);
+        fieldModelDraw(actor, ot);
     }
 }
 
 /* Draw the parts of a model: groups of triangles (0x24) and quadrangles (0x2C), with a function for each kind. */
-void func_800DF3DC(Actor *actor, u32 *ot) {
+void fieldModelDraw(Actor *actor, u32 *ot) {
     s32 i, n, kind, data, count;
     CVECTOR c;
     s32 *p;
