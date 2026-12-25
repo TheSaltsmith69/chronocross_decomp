@@ -1,0 +1,62 @@
+This repository has parts with different owners, so the license below does not
+cover all of it.
+
+
+1. The MIT license below covers what was written for this project:
+
+   - tools/ (the scripts tracked in this repository)
+   - docs/, including the banner
+   - README.md
+   - Makefile and effects/effects.mk
+
+
+2. It does not cover the game code:
+
+   - src/ and include/
+   - the files that describe the original programs: names, addresses and
+     split settings (symbol_addrs*.txt, undefined_funcs.txt, reloc_addrs.txt,
+     *.yaml, the rest of effects/, progress/)
+
+   This code was reconstructed from Chrono Cross and the PlayStation libraries
+   it uses. Rights in the original works belong to their owners. This project
+   claims no rights in those works and grants no license for this part.
+   Quotations of the game code in the documentation are not covered either.
+
+
+3. Four files come from splat (https://github.com/ethteck/splat):
+   include/macro.inc, include/labels.inc, include/include_asm.h
+   and include/gte_macros.inc. They are under the same MIT license text as below,
+   with this notice:
+
+   Copyright (c) 2021 Ethan Roseman
+
+
+The programs that tools/setup_tools.sh downloads are not part of this repository
+and have their own licenses.
+
+This is an unofficial project, not affiliated with or endorsed by Square Enix or
+Sony.
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 TheSaltsmith69
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

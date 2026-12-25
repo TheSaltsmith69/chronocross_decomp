@@ -141,6 +141,13 @@ Help with readability is welcome:
 After a change, `make` must still print `OK`. Before you open a pull request, please run
 `make verify`, which checks every file.
 
+## License
+
+The tools, build files and documentation of this project are under the
+[MIT license](LICENSE). It does not cover the reconstructed game code in `src/` and
+`include/`: rights in the original game belong to their owners, and this project grants
+no license for that part. [`LICENSE`](LICENSE) has the details.
+
 ## Thanks
 
 This project stands on the work of others: [splat](https://github.com/ethteck/splat),
