@@ -514,7 +514,7 @@ void objectsCheckVisible(void) {
     SVECTOR v[4];
     SVECTOR angle;
     DVECTOR xy[4];
-    s32 i, x0, x1;
+    s32 i, left, right;
 
     svectorClear(&v[0]);
     svectorClear(&v[1]);
@@ -562,10 +562,10 @@ void objectsCheckVisible(void) {
             if (gDevMachine && gDevFramedObject == i) {
                 ((void (*)(s32, s32, s32, s32))dbgObjectFrame)(/* FAKE: declared like this here */ *(s32 *)&xy[0], *(s32 *)&xy[1], *(s32 *)&xy[2], *(s32 *)&xy[3]);
             }
-            x0 = xy[0].vx;
-            x1 = xy[1].vx;
-            gFieldMap.objects[i].screenX = (x0 + gLayerScroll[0] + (x1 + gLayerScroll[0])) / 2;
-            if (x0 + gLayerScroll[0] > 320 || x1 + gLayerScroll[0] < 0 || xy[2].vy + gLayerScroll[1] < 0 || xy[3].vy + gLayerScroll[1] > 224) {
+            left = xy[0].vx;
+            right = xy[1].vx;
+            gFieldMap.objects[i].screenX = (left + gLayerScroll[0] + (right + gLayerScroll[0])) / 2;
+            if (left + gLayerScroll[0] > 320 || right + gLayerScroll[0] < 0 || xy[2].vy + gLayerScroll[1] < 0 || xy[3].vy + gLayerScroll[1] > 224) {
                 goto hide;
             }
         }

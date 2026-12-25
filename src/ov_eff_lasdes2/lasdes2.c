@@ -974,13 +974,13 @@ void pictureMix(void) {
 #define RUN_FRAME \
     charsUpdate(); \
     if (gTaskMemory != 0) { \
-        e = (TaskHead *)(gTaskMemory + 1); \
-        while (e->next != 0) { \
-            nx = (TaskHead *)(e->next * 4 + (s32)gTaskMemory); \
-            if (e->used) { \
-                e->draw(e->data); \
+        entry = (TaskHead *)(gTaskMemory + 1); \
+        while (entry->next != 0) { \
+            next = (TaskHead *)(entry->next * 4 + (s32)gTaskMemory); \
+            if (entry->used) { \
+                entry->draw(entry->data); \
             } \
-            e = nx; \
+            entry = next; \
         } \
     } \
     charsDrawOnScreen(); \
@@ -1013,7 +1013,7 @@ void programFrame(void) {
     CameraTask *camera = gSecondCamera;
     CameraTask *task, *x;
     u32 *ot;
-    TaskHead *e, *nx;
+    TaskHead *entry, *next;
     TILE *t;
 
     if (camera != 0) {

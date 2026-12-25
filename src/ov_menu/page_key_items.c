@@ -86,28 +86,28 @@ s32 keyItemPage(void) {
     s32 ids[6] = { 13, 29, 14, 30, 15, 31 };
     s32 unused[6]; /* FAKE: unused stack slot */
     u8 name[0x90];
-    s32 x1 = 0x23;
-    s32 y1 = 0x1E;
-    s32 x2 = 0xEE;
-    s32 y2 = 0x13E;
+    s32 listX = 0x23;
+    s32 listY = 0x1E;
+    s32 infoX = 0xEE;
+    s32 infoY = 0x13E;
     s32 i, n, dy, dy2;
 
     if (gMenu.frames) {
         gMenu.frames--;
     }
-    menuDrawPart(x1, y1, gMenuWindowParts[0], 0x3D, gOt + 4, 0, 0x808080);
-    menuDrawPart(x2, y2, gMenuWindowParts[0], 0x3E, gOt + 4, 0, 0x808080);
+    menuDrawPart(listX, listY, gMenuWindowParts[0], 0x3D, gOt + 4, 0, 0x808080);
+    menuDrawPart(infoX, infoY, gMenuWindowParts[0], 0x3E, gOt + 4, 0, 0x808080);
     menuDrawCursor(0x33, gMenu.line[0] * 24 + 0x2E, 1, gOt + 1);
     for (i = 0; i < 15; i++) {
-        s32 no;
+        s32 number;
 
         if (gMenu.top + i >= gMenu.count) {
             break;
         }
-        no = keyItemOnLine(gMenu.top + i);
-        if (no) {
+        number = keyItemOnLine(gMenu.top + i);
+        if (number) {
             dy = i * 24 + 0x10;
-            menuDrawName(menuArchiveText(5, no), x1 + 0x28, y1 + dy, 0x808080);
+            menuDrawName(menuArchiveText(5, number), listX + 0x28, listY + dy, 0x808080);
         }
     }
     if (gMenu.listFrames >= 21) {
@@ -117,12 +117,12 @@ s32 keyItemPage(void) {
         if (id) {
             for (i = 0; i < 3; i++) {
                 dy2 = i * 24 + 0x10;
-                menuDrawName(menuMessage(gKeyItemTexts, id * 3 + i), x2 + 8, y2 + dy2, 0x808080);
+                menuDrawName(menuMessage(gKeyItemTexts, id * 3 + i), infoX + 8, infoY + dy2, 0x808080);
             }
         }
         if (id == 0x3E) {
-            menuDrawPart(x2 + 0x20, y2 + 0x24, gMenuWindowParts[0], buttonForAction(0, 7) + 0x7C, gOt + 5, 0, 0x808080);
-            menuDrawPart(x2 + 0x20, y2 + 0x3C, gMenuWindowParts[0], buttonForAction(0, 6) + 0x7C, gOt + 5, 0, 0x808080);
+            menuDrawPart(infoX + 0x20, infoY + 0x24, gMenuWindowParts[0], buttonForAction(0, 7) + 0x7C, gOt + 5, 0, 0x808080);
+            menuDrawPart(infoX + 0x20, infoY + 0x3C, gMenuWindowParts[0], buttonForAction(0, 6) + 0x7C, gOt + 5, 0, 0x808080);
         }
     }
     if (PAD.repeat & PAD_UP) {

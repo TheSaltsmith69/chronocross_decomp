@@ -301,7 +301,7 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *face, u32 *ot) {
 void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR color0[1], color1[1], color2[1], color3[1];
-    s32 sz[4];
+    s32 depths[4];
     GroundCell cell;
     s32 sxy[9];
     CVECTOR middle[5];
@@ -338,7 +338,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                 if (z <= 0) {
                     continue;
                 }
-                gte_stsz3c(sz);
+                gte_stsz3c(depths);
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&v[3]);
                 gte_rtps();
@@ -349,16 +349,16 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                 if (isAboveScreen(poly)) {
                     continue;
                 }
-                gte_stsz(&sz[3]);
-                z = sz[0];
-                if (z < sz[1]) {
-                    z = sz[1];
+                gte_stsz(&depths[3]);
+                z = depths[0];
+                if (z < depths[1]) {
+                    z = depths[1];
                 }
-                if (z < sz[2]) {
-                    z = sz[2];
+                if (z < depths[2]) {
+                    z = depths[2];
                 }
-                if (z < sz[3]) {
-                    z = sz[3];
+                if (z < depths[3]) {
+                    z = depths[3];
                 }
                 z >>= 2;
                 z >>= gDepthShift;
@@ -549,7 +549,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
 void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR color0[1], color1[1], color2[1], color3[1];
-    s32 sz[4];
+    s32 depths[4];
     GroundCell cell;
     s32 sxy[9];
     CVECTOR g[0x10];
@@ -593,7 +593,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                 if (z <= 0) {
                     continue;
                 }
-                gte_stsz3c(sz);
+                gte_stsz3c(depths);
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&v[3]);
                 gte_rtps();
@@ -605,16 +605,16 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                 if (isAboveScreen(poly)) {
                     continue;
                 }
-                gte_stsz(&sz[3]);
-                z = sz[0];
-                if (z < sz[1]) {
-                    z = sz[1];
+                gte_stsz(&depths[3]);
+                z = depths[0];
+                if (z < depths[1]) {
+                    z = depths[1];
                 }
-                if (z < sz[2]) {
-                    z = sz[2];
+                if (z < depths[2]) {
+                    z = depths[2];
                 }
-                if (z < sz[3]) {
-                    z = sz[3];
+                if (z < depths[3]) {
+                    z = depths[3];
                 }
                 z >>= 2;
                 z >>= gDepthShift;

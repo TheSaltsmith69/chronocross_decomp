@@ -158,38 +158,38 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
 
 /* A character as a particle (resource type 0x14). */
 void particleDrawActor(ParticleEx *arg) {
-    ParticleEx *ex = arg; /* FAKE: the copy only steers register allocation */
+    ParticleEx *large = arg; /* FAKE: the copy only steers register allocation */
     s32 unused[8];
     VECTOR v, squares;
     SVECTOR rot;
     MATRIX matrix;
     s32 count[2];
     s32 flat;
-    Actor *actor = resourceData(ex->p.res);
+    Actor *actor = resourceData(large->p.res);
 
-    if (flag(&ex->p, PF_DRAW)) {
-        *(s32 *)&actor->color = *(s32 *)&ex->p.color;
-        actor->pos.vx = ex->p.x >> 4;
-        actor->pos.vy = ex->p.y >> 4;
-        actor->pos.vz = ex->p.z >> 4;
-        actor->rot.vx = ex->p.rotX;
-        actor->rot.vy = ex->p.rotY;
-        actor->rot.vz = ex->p.rotZ;
-        actor->scale.vx = ex->p.scaleX;
-        actor->scale.vy = ex->p.scaleY;
-        actor->scale.vz = ex->p.scaleZ;
-        if (ex->draw.b.move) {
+    if (flag(&large->p, PF_DRAW)) {
+        *(s32 *)&actor->color = *(s32 *)&large->p.color;
+        actor->pos.vx = large->p.x >> 4;
+        actor->pos.vy = large->p.y >> 4;
+        actor->pos.vz = large->p.z >> 4;
+        actor->rot.vx = large->p.rotX;
+        actor->rot.vy = large->p.rotY;
+        actor->rot.vz = large->p.rotZ;
+        actor->scale.vx = large->p.scaleX;
+        actor->scale.vy = large->p.scaleY;
+        actor->scale.vz = large->p.scaleZ;
+        if (large->draw.b.move) {
             actorCountMotions(actor, count);
-            if (ex->p.number < count[0]) {
-                if (forward(ex)) {
-                    v.vx = ex->p.vx >> 8;
-                    v.vy = ex->p.vy >> 8;
-                    v.vz = ex->p.vz >> 8;
+            if (large->p.number < count[0]) {
+                if (forward(large)) {
+                    v.vx = large->p.vx >> 8;
+                    v.vy = large->p.vy >> 8;
+                    v.vz = large->p.vz >> 8;
                     Square0(&v, &squares);
                     flat = SquareRoot0(squares.vx + squares.vz);
                     rot.vx = 0;
                     rot.vy = -ratan2(v.vz, v.vx);
-                    if (forward(ex) & 2) {
+                    if (forward(large) & 2) {
                         rot.vz = 0;
                     } else {
                         rot.vz = ratan2(v.vy, flat);
@@ -197,7 +197,7 @@ void particleDrawActor(ParticleEx *arg) {
                     RotMatrix(&rot, &matrix);
                     gParentMatrix = &matrix;
                 }
-                actorSetMotionSpeed(actor, gFrames * ex->motionSpeed);
+                actorSetMotionSpeed(actor, gFrames * large->motionSpeed);
                 actorUpdateMotion(actor);
                 actorBoneMatrices(actor);
                 actorWorldMatrices(actor);
@@ -292,11 +292,11 @@ void particleDrawLight(Particle *particle) {
     PopMatrix();
 #define drawModel(e, flags, model, with, t, blend) \
     how = flags; \
-    modelDrawFlags(how, model, with, t, gOt, (s16)((e)->scrollX >> 8), (s16)((e)->scrollY >> 8), (s32)&(e)->window, blend, *(s32 *)&o->p.color);
+    modelDrawFlags(how, model, with, t, gOt, (s16)((e)->scrollX >> 8), (s16)((e)->scrollY >> 8), (s32)&(e)->window, blend, *(s32 *)&large->p.color);
 
 /* A model (0xE). */
 void particleDrawModel(Particle *arg) {
-    ParticleEx *o;
+    ParticleEx *large;
     MATRIX camera;
     SVECTOR rot;
     MATRIX turn;
@@ -309,20 +309,20 @@ void particleDrawModel(Particle *arg) {
     u16 old;
 
     out = particleSetGte(arg);
-    o = (ParticleEx *)arg;
-    model = resourceData(o->p.res);
-    model->depth = o->p.depth;
-    *(s32 *)&model->color = *(s32 *)&o->p.color;
-    if (flag(&o->p, PF_FIXED_DEPTH)) {
+    large = (ParticleEx *)arg;
+    model = resourceData(large->p.res);
+    model->depth = large->p.depth;
+    *(s32 *)&model->color = *(s32 *)&large->p.color;
+    if (flag(&large->p, PF_FIXED_DEPTH)) {
         old = gDepthShift;
         gDepthShift = 0xE;
     }
-    if (flag(&o->p, PF_DRAW)) {
+    if (flag(&large->p, PF_DRAW)) {
         ParticleEx *current;
 
         with = 0;
-        current = o;
-        if (o->draw.w & 0x70000) {
+        current = large;
+        if (large->draw.w & 0x70000) {
             camera = *gCameraMatrix;
             if (current->draw.b.facing) {
                 rot.vx = 0;
@@ -338,7 +338,7 @@ void particleDrawModel(Particle *arg) {
                 camera.m[0][1] = 0;
                 camera.m[2][1] = 0;
             }
-            SetMulMatrix(&camera, &o->p.m);
+            SetMulMatrix(&camera, &large->p.m);
         }
         w = current->draw.w;
         flags[0] = w & 0x1FF;
@@ -353,32 +353,32 @@ void particleDrawModel(Particle *arg) {
         if (out != 0) {
             return;    /* bug: with PF_FIXED_DEPTH gDepthShift stays 0xE */
         }
-        gReflectMatrix = &o->p.m;
+        gReflectMatrix = &large->p.m;
         if (flags[0] & DRAW_LIGHT) {
             setLight(&light)
         }
-        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
+        if (flag(&large->p, PF_FOG) && gFogOn != 0) {
             flags[0] |= DRAW_FOG;
         }
-        drawModel(current, flags[0], model, with, t, o->p.flags & 7)
+        drawModel(current, flags[0], model, with, t, large->p.flags & 7)
     } else {
         if (out != 0) {
             return;
         }
-        if (o->p.flags & 7) {
+        if (large->p.flags & 7) {
             modelSetFlags(model, 2);
-            modelSetBlend(model, (o->p.flags & 7) - 1);
+            modelSetBlend(model, (large->p.flags & 7) - 1);
         } else {
             modelClearFlags(model, 2);
         }
-        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
-            modelSetDraw(resourceData(o->p.res), modelDrawFog);
+        if (flag(&large->p, PF_FOG) && gFogOn != 0) {
+            modelSetDraw(resourceData(large->p.res), modelDrawFog);
         } else {
-            modelResetDraw(resourceData(o->p.res));
+            modelResetDraw(resourceData(large->p.res));
         }
         modelDraw(model, gOt);
     }
-    if (flag(&o->p, PF_FIXED_DEPTH)) {
+    if (flag(&large->p, PF_FIXED_DEPTH)) {
         gDepthShift = (s16)old;
     }
 }
@@ -408,7 +408,7 @@ void particleDrawPictures(Particle *particle) {
 
 /* The same as particleDrawModel for blend modes 5 and 6: drawn twice, once it adds, once it subtracts. */
 void particleDrawModelTwice(ParticleEx *arg) {
-    ParticleEx *o;
+    ParticleEx *large;
     MATRIX light;
     s32 flags[2];
     s32 w, how;
@@ -417,36 +417,36 @@ void particleDrawModelTwice(ParticleEx *arg) {
     s32 t;
 
     out = particleSetGte(&arg->p);
-    o = arg;
-    model = resourceData(o->p.res);
-    model->depth = o->p.depth;
-    *(s32 *)&model->color = *(s32 *)&o->p.color;
-    if (flag(&o->p, PF_DRAW)) {
+    large = arg;
+    model = resourceData(large->p.res);
+    model->depth = large->p.depth;
+    *(s32 *)&model->color = *(s32 *)&large->p.color;
+    if (flag(&large->p, PF_DRAW)) {
         ParticleEx *current;
 
         with = 0;
-        w = o->draw.w;
-        current = o;
+        w = large->draw.w;
+        current = large;
         flags[0] = w & 0x1FF;
         if (w & DRAW_MIX) {
-            with = resourceData(o->mixWith);
+            with = resourceData(large->mixWith);
             if (with == 0) {
                 flags[0] ^= DRAW_MIX;
             }
-            o->mixTime += o->mixSpeed * (u16)gFrames;
-            t = curveTime((s16)o->mixTime, o->draw.b.curve);
+            large->mixTime += large->mixSpeed * (u16)gFrames;
+            t = curveTime((s16)large->mixTime, large->draw.b.curve);
         }
         if (out != 0) {
             return;
         }
-        gReflectMatrix = &o->p.m;
+        gReflectMatrix = &large->p.m;
         if (flags[0] & DRAW_LIGHT) {
             setLight(&light)
         }
-        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
+        if (flag(&large->p, PF_FOG) && gFogOn != 0) {
             flags[0] |= DRAW_FOG;
         }
-        if ((o->p.flags & 7) == 5) {
+        if ((large->p.flags & 7) == 5) {
             drawModel(current, flags[0], model, with, t, 2)
             drawModel(current, flags[0], model, with, t, 3)
         } else {
@@ -459,13 +459,13 @@ void particleDrawModelTwice(ParticleEx *arg) {
         if (out != 0) {
             return;
         }
-        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
-            modelSetDraw(resourceData(o->p.res), modelDrawFog);
+        if (flag(&large->p, PF_FOG) && gFogOn != 0) {
+            modelSetDraw(resourceData(large->p.res), modelDrawFog);
         } else {
-            modelResetDraw(resourceData(o->p.res));
+            modelResetDraw(resourceData(large->p.res));
         }
         modelSetFlags(model, 2);
-        if ((o->p.flags & 7) == 5) {
+        if ((large->p.flags & 7) == 5) {
             modelSetBlend(model, 1);
             modelDraw(model, gOt);
             modelSetBlend(model, 2);

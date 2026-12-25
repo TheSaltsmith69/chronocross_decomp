@@ -697,37 +697,37 @@ u8 aiWriteFighter(s32 me, u8 *op) {
 u8 randomTarget(u8 monsters, u8 except, u8 onlyMonsters) {
     u8 tried[9];
     u8 i, n, t, excluded;
-    u16 lo, hi;
+    u16 first, last;
 
     for (i = 0; i < 9; i++) {
         tried[i] = 0;
     }
     if (except) {
         excluded = except - 1;
-        lo = 3;
+        first = 3;
         if (!onlyMonsters) {
-            lo = 0;
+            first = 0;
         }
-        hi = 8;
+        last = 8;
         tried[excluded] = 1;
     } else {
         excluded = 0xFF;
         if (monsters) {
-            lo = 3;
-            hi = 8;
+            first = 3;
+            last = 8;
             for (i = 0; i < 3; i++) {
                 tried[i] = 1;
             }
         } else {
-            lo = 0;
-            hi = 2;
+            first = 0;
+            last = 2;
             for (i = 3; i < 9; i++) {
                 tried[i] = 1;
             }
         }
     }
     do {
-        n = randomRange(lo, hi);
+        n = randomRange(first, last);
         if (fighterIsAlive(n) && gFighters[n].s.noTarget == 0 && n != excluded) {
             break;
         }
@@ -800,10 +800,10 @@ u16 targetCharacter(s32 character) {
 /* Somebody at random of another team. */
 u16 randomOfOtherTeam(u8 me) {
     u16 r = 0;
-    u8 go = 1;
+    u8 searching = 1;
     u8 team = gBattleScripts->scripts[me + 1]->team;
 
-    while (go) {
+    while (searching) {
         s32 n = (u16)randomRange(0, 9);
         u8 number = n;
 
@@ -823,9 +823,9 @@ u16 randomOfOtherTeam(u8 me) {
 /* Somebody at random of a team. */
 u16 randomOfTeam(u8 team) {
     u16 r = 0;
-    u8 go = 1;
+    u8 searching = 1;
 
-    while (go) {
+    while (searching) {
         s32 n = (u16)randomRange(0, 9);
         s32 number = n & 0xFF;
 
@@ -1214,7 +1214,7 @@ u8 aiShowText(s32 me, u8 *op) {
     s32 start;
     s16 widest, k;
     u8 *letter;
-    u8 go, goesOn;
+    u8 more, goesOn;
 
     if (gWindowStates[4] != 0) {
         return 0;
@@ -1234,18 +1234,18 @@ u8 aiShowText(s32 me, u8 *op) {
         textStart(1, w, (u16)start, (u16)end);
     }
     widest = 0;
-    go = 1;
+    more = 1;
     letter = w->text;
     w->vramX = 0x1C0;
     w->vramY = 0x100;
-    while (go) {
+    while (more) {
         k = 0;
         goesOn = 1;
         while (goesOn) {
             switch (*letter) {
             case 0:
             case 6:
-                go = 0;
+                more = 0;
             case 1:
             case 2:
                 goesOn = 0;
@@ -1379,7 +1379,7 @@ u8 aiLockPlayer(s32 me, u8 *op) {
 u16 randomElementTargets(u8 targets, u8 party, u8 me) {
     u8 tried[9];
     s32 i;
-    s32 lo, hi;
+    s32 low, high;
     u16 r;
     u8 n, t;
     u8 *entry;
@@ -1392,16 +1392,16 @@ u16 randomElementTargets(u8 targets, u8 party, u8 me) {
         entry--;
     } while (i >= 0);
     if (party) {
-        lo = 0;
-        hi = 2;
+        low = 0;
+        high = 2;
     } else {
-        lo = 0;
-        hi = 8;
+        low = 0;
+        high = 8;
     }
     r = 0;
     if (!(targets & 0x10)) {
         do {
-            n = randomRange((u16)lo, (u16)hi);
+            n = randomRange((u16)low, (u16)high);
             if (fighterIsAlive(n) && me != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.noTarget == 0) {
                 r = fighterBit(n);
                 break;
@@ -1417,13 +1417,13 @@ u16 randomElementTargets(u8 targets, u8 party, u8 me) {
         } while (1);
     } else {
         if (party) {
-            lo = 0;
-            hi = 3;
+            low = 0;
+            high = 3;
         } else {
-            lo = 3;
-            hi = 9;
+            low = 3;
+            high = 9;
         }
-        for (i = lo; i < hi; i++) {
+        for (i = low; i < high; i++) {
             if (fighterIsAlive(i)) {
                 r |= fighterBit(i);
             }

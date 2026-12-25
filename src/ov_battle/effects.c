@@ -420,8 +420,8 @@ void keepStolen(void) {
 /* 0x1E: Pilfer, Pillage, Snatch, DoubleTake; twice the chance from the other sex, and 10 (20) percent of the time it is the rare
  * thing. */
 void effectSteal(void) {
-    u8 r1 = 0;
-    u8 r2 = 0;
+    u8 otherSex = 0;
+    u8 failed = 0;
     s16 chance = 0xA;
     u16 v;
     u16 *stealTable, *loot;
@@ -431,7 +431,7 @@ void effectSteal(void) {
     gMessage = &gMessages[gMessageNext & 0xF];
     if (gFighters[gHit.target].s.robbed != 0) {
         gMessage->text = 3;
-        r2 = 1;
+        failed = 1;
     } else {
         if (gBattle.comboBonus[0] == 0) {
             gBattle.stealChance = gFighters[gBattle.fighter].c.accuracy3;
@@ -442,9 +442,9 @@ void effectSteal(void) {
             k = gFighters[gHit.target].c.sex & 0x4000;
         }
         if (k) {
-            r1 = 1;
+            otherSex = 1;
         }
-        if (r1) {
+        if (otherSex) {
             gBattle.stealChance *= 2;
             if (gHit.element->extra != 0) {
                 gBattle.stealChance += gFighters[gBattle.caster2].c.accuracy3;
@@ -454,7 +454,7 @@ void effectSteal(void) {
         stealTable = (u16 *)unpackNew((void *)gStealFile, 1);
         loot = (u16 *)((u16)(gFighters[gHit.target].c.loot * 4) * 2 + (s32)stealTable);
         if ((loot[2] | loot[3]) == 0) {
-            r2 = 1;
+            failed = 1;
             gMessage->text = 3;
         } else if ((u16)randomRange(0, 0x64) < gBattle.stealChance) {
             if ((u8)(u16)randomRange(0, 0x63) < chance) {
@@ -464,12 +464,12 @@ void effectSteal(void) {
             }
             gFighters[gHit.target].s.robbed = 1;
         } else {
-            r2 = 1;
+            failed = 1;
             gMessage->text = 2;
         }
         memFree(stealTable);
     }
-    if (r2) {
+    if (failed) {
         gBattleChars[1].hitKind = 2;
         gBattleChars[0].hitKind = 2;
         gBattleChars[2].hitKind = 2;
@@ -788,7 +788,7 @@ void effectPiggyBoink(void) {
 
 /* 0x2F: WetPaint: the whole field in any color. */
 void effectWetPaint(void) {
-    u8 ok = 1;
+    u8 again = 1;
     s32 colorBit;
     s32 i;
     u8 *fieldColor;
@@ -797,11 +797,11 @@ void effectWetPaint(void) {
         colorBit = ((s32 (*)(u8))fighterBit)((u16)randomRange(0, 5));
         for (i = 0; i < 3; i++) {
             if (!((gFighters[i].c.element >> 2) & (s16)colorBit)) {
-                ok = 0;
+                again = 0;
                 break;
             }
         }
-    } while (ok);
+    } while (again);
     i = 11;
     fieldColor = gFieldColorsNext + i;
     gBattle.fieldReplaced = 1;

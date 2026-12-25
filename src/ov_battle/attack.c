@@ -558,7 +558,7 @@ void partyOrderStart(void) {
 
 /* Go on with the orders, one step a frame. */
 void ordersStep(void) {
-    u8 ok = 1;
+    u8 noneStarted = 1;
     u8 end = 0;
     s32 i, j, v;
 
@@ -608,7 +608,7 @@ void ordersStep(void) {
                 gBattle.orderRuns = 1;
                 gOrderStep3 = 1;
                 gBattleScripts->orders[i][0].stage = 1;
-                ok = 0;
+                noneStarted = 0;
                 if (gBattle.messageTime != 0) {
                     gBattle.messageTime = 0;
                 }
@@ -617,7 +617,7 @@ void ordersStep(void) {
                 gBattleScripts->orders[i][0].stage = 0;
                 break;
             }
-            if (!ok) {
+            if (!noneStarted) {
                 return;
             }
             if (gOrderStep2 == 0) {
@@ -686,14 +686,14 @@ void ordersStep(void) {
                 gOrderStep2 = 2;
                 return;
             } else {
-                u8 go = 1;
+                u8 carryOut = 1;
 
                 if (gOrderStep4 == 0) {
                     if (gBattleScripts->orderDropped != 0 || (gBattle.targets[0] == i && gBattleScripts->orders[i][0].kind == 0)) {
-                        go = 0;
+                        carryOut = 0;
                     }
                 }
-                if (go) {
+                if (carryOut) {
                     gBattle.idle = 0;
                     for (j = 0; gBattle.targets[j] != 0xFF; j++) {
                         s32 n = gBattle.broken - 1;

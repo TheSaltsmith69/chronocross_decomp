@@ -6,7 +6,7 @@ s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *xy0, s32 *xy1, s32
 extern u8 gTestBuffer;                   /* which of the two buffers */
 extern s8 gTestFrameWait;                   /* vertical blanks to wait for besides the first */
 
-#define GRID 0x1000                     /* length of a line; between them it is a quarter */
+#define GRID 0x1000                     /* length of start line; between them it is start quarter */
 #define EDGE (-0x4000)                  /* the floor goes from here to 0x4000 */
 #define FAR_END 0xFFE                   /* place in the ordering table, behind nearly everything */
 
@@ -21,20 +21,20 @@ void miyatestEmpty1(void) {
 
 /* A gray line from a to b on the floor. */
 #define DRAW_LINE() \
-    SetLineF2(p); \
-    SetSemiTrans(p, 0); \
-    p->r0 = 0x60; \
-    p->g0 = 0x60; \
-    p->b0 = 0x60; \
-    RotTransPers3(&a, &b, &a, (s32 *)&p->x0, (s32 *)&p->x1, &xy2, &dp, &flag); \
-    AddPrim(&gOt[FAR_END], p);
+    SetLineF2(line); \
+    SetSemiTrans(line, 0); \
+    line->r0 = 0x60; \
+    line->g0 = 0x60; \
+    line->b0 = 0x60; \
+    RotTransPers3(&start, &end, &start, (s32 *)&line->x0, (s32 *)&line->x1, &xy2, &depthPart, &flag); \
+    AddPrim(&gOt[FAR_END], line);
 
 /* The floor: 32 lines each way, in 8 pieces. The last edge on two sides is missing. */
 void miyatestDrawFloor(void) {
-    SVECTOR a, b;
-    s32 xy2, dp, flag;
+    SVECTOR start, end;
+    s32 xy2, depthPart, flag;
     s32 i, j;
-    LINE_F2 *p;
+    LINE_F2 *line;
     s16 y = 0;
     s16 z = EDGE;
     s16 x = EDGE;
@@ -43,27 +43,27 @@ void miyatestDrawFloor(void) {
     SetTransMatrix(gCameraMatrix);
     for (i = 0; i != 32; i++) {
         for (j = 0; j != 8; j++) {
-            a.vz = z + j * GRID;
-            p = (LINE_F2 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            a.vx = x + i * (GRID / 4);
-            a.vy = y;
-            b.vx = x + i * (GRID / 4);
-            b.vy = y;
-            b.vz = z + (j + 1) * GRID;
+            start.vz = z + j * GRID;
+            line = (LINE_F2 *)gPacket;
+            gPacket = (u8 *)(line + 1);
+            start.vx = x + i * (GRID / 4);
+            start.vy = y;
+            end.vx = x + i * (GRID / 4);
+            end.vy = y;
+            end.vz = z + (j + 1) * GRID;
             DRAW_LINE()
         }
     }
     for (i = 0; i != 32; i++) {
         for (j = 0; j != 8; j++) {
-            a.vx = x + j * GRID;
-            p = (LINE_F2 *)gPacket;
-            gPacket = (u8 *)(p + 1);
-            a.vy = y;
-            a.vz = z + i * (GRID / 4);
-            b.vx = x + (j + 1) * GRID;
-            b.vy = y;
-            b.vz = z + i * (GRID / 4);
+            start.vx = x + j * GRID;
+            line = (LINE_F2 *)gPacket;
+            gPacket = (u8 *)(line + 1);
+            start.vy = y;
+            start.vz = z + i * (GRID / 4);
+            end.vx = x + (j + 1) * GRID;
+            end.vy = y;
+            end.vz = z + i * (GRID / 4);
             DRAW_LINE()
         }
     }

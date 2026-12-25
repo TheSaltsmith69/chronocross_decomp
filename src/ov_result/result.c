@@ -363,7 +363,7 @@ u8 resultTextToVram(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag,
     s32 i, j, n, length, letter;
     s32 w = 0;
     u8 *text;
-    u8 ok, other, k;
+    u8 more, other, k;
     u8 *src;
 
     switch (mode) {
@@ -408,8 +408,8 @@ u8 resultTextToVram(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag,
     other = flag ^ 1;
     for (i = 0; i < n; i++) {
         j = 0;
-        ok = 1;
-        while (ok && j < 4) {
+        more = 1;
+        while (more && j < 4) {
             if (*text >= 0x20) {
                 letter = *text - 0x20;
                 w += gLetterWidths[letter];
@@ -433,7 +433,7 @@ u8 resultTextToVram(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag,
                 }
                 j++;
             } else {
-                ok = 0;
+                more = 0;
             }
         }
         r.w = 4;
@@ -1765,13 +1765,13 @@ double growthOfBattles(s16 growth) {
 /* What a battle without a star brings. atStar: the stat at the last star, most: what the battles can add until the
  * next one, now: the stat now. Half of what is missing, times the square root of points / all points, rounded. */
 u16 growthOfBattle(s16 atStar, double most, s16 now) {
-    double base, current, du, growthPoints, missing, r, x;
+    double base, current, points, growthPoints, missing, r, x;
     base = atStar;
     current = now;
-    du = gSaveGrowthPoints;
+    points = gSaveGrowthPoints;
     growthPoints = gGrowthPoints;
     missing = (base + most) - current;
-    r = missing * sqrt(du / growthPoints) * 0.5;
+    r = missing * sqrt(points / growthPoints) * 0.5;
     x = r;
     if (x >= 1.0) {
         do {
@@ -2563,7 +2563,7 @@ u8 itemTake(u16 id, s16 n) {
 
 /* Write everything to the save data. */
 s32 resultSave(void) {
-    u8 ok[8];
+    u8 alive[8];
     s32 i, j;
     u32 v;
     u32 n;
@@ -2579,7 +2579,7 @@ s32 resultSave(void) {
         row = &gResultFighters[i];
         offset = i * sizeof(Fighter);
         if ((gPartyKind & 1) == 0 && gResultParty[i] != 0xFF) {
-            ok[i] = 1;
+            alive[i] = 1;
             row->c.status2 = 0;
             row->c.status &= 0x39;
             if (gEncounter == 0x1D8 && gBattleResult != 2) {
@@ -2592,7 +2592,7 @@ s32 resultSave(void) {
                 fighter->c.hp = fighter->c.maxHp;
             }
             if (fighter->c.status & 0x80) {
-                ok[i] = 0;
+                alive[i] = 0;
             }
             if (fighter->c.hp == 0) {
                 fighter->c.hp = 1;

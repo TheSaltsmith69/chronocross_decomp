@@ -728,7 +728,7 @@ const u8 gFormatLevel[4] = "%d\0\n"; /* text goes on after the terminator */
 void elemDrawLevel(void) {
     u8 levelText[0x10];
     u8 name[0x70];
-    s32 i, j, kind, x, y, pos, x2, y2, col, id, w, diff, nameX, n, tens, ones, flags, k, lineY, lvl, textColor, r, page;
+    s32 i, j, kind, x, y, pos, textX, textY, col, id, w, diff, nameX, n, tens, ones, flags, k, lineY, lvl, textColor, r, page;
     Menu *menu;
 
     if (gElemDrawsGrid == 0) {
@@ -754,10 +754,10 @@ void elemDrawLevel(void) {
         lineY = i * 24 + 0xF;
         x = gElemGridX + 0xC + gElemSlide;
         y = gElemGridY + lineY + 0x6E;
-        y2 = gElemGridY + lineY + 0x73;
+        textY = gElemGridY + lineY + 0x73;
         r = gridPlaceIndex(gMenu.member, gElemLevel, i);
         page = gMenu.page;
-        x2 = x + 0x18;
+        textX = x + 0x18;
         col = 0x909090;
         pos = r;
         if (i == gMenu.line[page] && gElemGridCursorOff == 0) {
@@ -794,22 +794,22 @@ void elemDrawLevel(void) {
                         k = 2;
                     }
                     w += 0x10;
-                    nameX = x2 + (0x80 - w) / 2;
+                    nameX = textX + (0x80 - w) / 2;
                     nameX += w;
-                    menuDrawPart(nameX - 0x10, y2, gMenuDigits, k, gOt + 5, 0, col);
-                    menuDrawPart(nameX - 8, y2, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
+                    menuDrawPart(nameX - 0x10, textY, gMenuDigits, k, gOt + 5, 0, col);
+                    menuDrawPart(nameX - 8, textY, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
                 }
                 if ((gElements[id].flags & 0x30) == 0x10) {
                     n = gridUsesGet(gSave.party[gMenu.member], pos);
                     tens = n / 10;
                     ones = n - tens * 10;
-                    menuDrawPart(x2 + 0x80, y2, gMenuDigits, 0xA, gOt + 4, 0, col);
+                    menuDrawPart(textX + 0x80, textY, gMenuDigits, 0xA, gOt + 4, 0, col);
                     if (tens) {
-                        menuDrawPart(x2 + 0x88, y2, gMenuDigits, tens + 0xB, gOt + 4, 0, col);
+                        menuDrawPart(textX + 0x88, textY, gMenuDigits, tens + 0xB, gOt + 4, 0, col);
                     }
-                    menuDrawPart(x2 + 0x90, y2, gMenuDigits, ones + 0xB, gOt + 4, 0, col);
+                    menuDrawPart(textX + 0x90, textY, gMenuDigits, ones + 0xB, gOt + 4, 0, col);
                 }
-                menuDrawName(name, x2 + (0x80 - w) / 2, y2, col);
+                menuDrawName(name, textX + (0x80 - w) / 2, textY, col);
             }
             if (gElements[id].flags & 0x200) {
                 flags = gSave.chars[gSave.party[gMenu.member]].element;
@@ -862,7 +862,7 @@ void elemDraw(void) {
     u8 name[0x20];
     u8 num[0x20];
     u8 tmp[0x90];
-    s32 bit, markColor, nameWidth, labelWidth, lvl, color, target, listFrames, i, j, kind, x, y, col, textColor, idx, arrowY, px, py, eid, id, n, colorNumber, flags, k, arrow;
+    s32 bit, markColor, nameWidth, labelWidth, lvl, color, target, listFrames, i, j, kind, x, y, col, textColor, idx, arrowY, textX, textY, eid, id, n, colorNumber, flags, k, arrow;
     u8 *colorName;
 
     if (gElemSideArrow > 0x40000) {
@@ -958,8 +958,8 @@ void elemDraw(void) {
                 }
             }
         }
-        px = gElemInfoX + 8;
-        py = gElemInfoY + 8;
+        textX = gElemInfoX + 8;
+        textY = gElemInfoY + 8;
         if (gMenu.page == 0) {
             eid = elemUnderCursor();
         } else {
@@ -976,31 +976,31 @@ void elemDraw(void) {
                     k = gElemQuestion + 3;
                 }
                 if (gElemQuestion == 1) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x86), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x86), textX, textY, 0x808080);
                 } else if (gElemQuestion == 4) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x4D), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x4D), textX, textY, 0x808080);
                 } else if (gElemQuestion == 2 || gElemQuestion == 3) {
                     if (gSave.party[gMenu.member] == 0 && (gSave.chars[0].element & 0x10)) {
-                        menuDrawText(gLynxName, px + 0x14, py, 0x808080);
-                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuTextWidth(gLynxName)), py, 0x808080);
+                        menuDrawText(gLynxName, textX + 0x14, textY, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4B), textX + wd(menuTextWidth(gLynxName)), textY, 0x808080);
                     } else {
                         u8 *ownName = gSave.names[gSave.party[gMenu.member]].b;
 
-                        menuDrawName(ownName, px + 0x14, py, 0x808080);
-                        menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuNameWidth(ownName)), py, 0x808080);
+                        menuDrawName(ownName, textX + 0x14, textY, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4B), textX + wd(menuNameWidth(ownName)), textY, 0x808080);
                     }
                     if (menuFirstMember() != -1) {
-                        menuDrawText(menuMessage(gMenuTexts, 0x4C), px + 0x14, py + 0x24, 0x404040);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4C), textX + 0x14, textY + 0x24, 0x404040);
                     } else {
-                        menuDrawText(menuMessage(gMenuTexts, 0x4C), px + 0x14, py + 0x24, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0x4C), textX + 0x14, textY + 0x24, 0x808080);
                     }
                 } else {
-                    menuDrawText(menuMessage(gMenuTexts, k + 0x47), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, k + 0x47), textX, textY, 0x808080);
                 }
             }
         } else if (eid > 0) {
-            menuDrawName(menuArchiveText(2, eid * 3 + 1), px, py + 0x24, 0x808080);
-            menuDrawName(menuArchiveText(2, eid * 3 + 2), px, py + 0x36, 0x808080);
+            menuDrawName(menuArchiveText(2, eid * 3 + 1), textX, textY + 0x24, 0x808080);
+            menuDrawName(menuArchiveText(2, eid * 3 + 2), textX, textY + 0x36, 0x808080);
             if (gElements[eid].flags < 0) {
                 color = gElements[eid].color;
                 for (bit = 2; bit < 8; bit++) {
@@ -1011,46 +1011,46 @@ void elemDraw(void) {
                 if ((color & 0xFC) == 0xFC) {
                     colorNumber = 7;
                 }
-                menuDrawText(menuMessage(gMenuTexts, 0xA4), px, py + 0x12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0xA4), textX, textY + 0x12, 0x808080);
                 colorName = menuMessage(gMenuTexts, colorNumber + 0xA5);
                 labelWidth = menuTextWidth(menuMessage(gMenuTexts, 0xA4));
-                menuDrawText(colorName, px + labelWidth, py + 0x12, 0x808080);
+                menuDrawText(colorName, textX + labelWidth, textY + 0x12, 0x808080);
             } else if (gElements[eid].flags & 0x10) {
-                menuDrawText(menuMessage(gMenuTexts, 0xA3), px, py + 0x12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0xA3), textX, textY + 0x12, 0x808080);
             }
             if (eid == 0xEE) {
                 lvl = 5;
             } else {
                 lvl = gElements[eid].level;
             }
-            menuDrawText(gLevelText, px, py, 0x808080);
+            menuDrawText(gLevelText, textX, textY, 0x808080);
             formatText(num, gFormat1, lvl);
-            menuDrawFontDigits(px + 0x20, py, num, (s32)(gOt + 5), 0x808080);
-            menuDrawPart(px + 0x34, py - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
-            menuDrawPart(px + 0x34, py + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
+            menuDrawFontDigits(textX + 0x20, textY, num, (s32)(gOt + 5), 0x808080);
+            menuDrawPart(textX + 0x34, textY - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
+            menuDrawPart(textX + 0x34, textY + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
             formatText(num, gFormat1, gElements[eid].range & 0xF);
-            menuDrawFontDigits(px + 0x3C, py, num, (s32)(gOt + 5), 0x808080);
-            px = gElemInfoX + 0x5C;
+            menuDrawFontDigits(textX + 0x3C, textY, num, (s32)(gOt + 5), 0x808080);
+            textX = gElemInfoX + 0x5C;
             target = gElements[eid].target;
             if (target & 4) {
-                menuDrawText(menuMessage(gMenuTexts, 0xA1), px, py, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0xA1), textX, textY, 0x808080);
             } else if ((target & 0xC0) == 0xC0) {
                 if (target & 0x10) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x9F), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x9F), textX, textY, 0x808080);
                 } else {
-                    menuDrawText(menuMessage(gMenuTexts, 0xA0), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0xA0), textX, textY, 0x808080);
                 }
             } else if (target & 0x80) {
                 if (target & 0x10) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x9B), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x9B), textX, textY, 0x808080);
                 } else {
-                    menuDrawText(menuMessage(gMenuTexts, 0x9D), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x9D), textX, textY, 0x808080);
                 }
             } else {
                 if (target & 0x10) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x9C), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x9C), textX, textY, 0x808080);
                 } else {
-                    menuDrawText(menuMessage(gMenuTexts, 0x9E), px, py, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x9E), textX, textY, 0x808080);
                 }
             }
         }
@@ -1134,7 +1134,7 @@ void elemDrawColumn(void) {
 
 /* Element allocation page: grid and list cursors, page turning, placing, swapping and removing Elements. */
 s32 elemPage(void) {
-    s32 i, j, n, k, place, b, item, id, lo, hi, tmp, cnt;
+    s32 i, j, n, k, place, b, item, id, lowest, highest, tmp, cnt;
     u16 *grid;
 
     gMenu.frames++;
@@ -1202,34 +1202,34 @@ s32 elemPage(void) {
         gElemDrawsList = 1;
         gElemDrawsGrid = 0;
         {
-            DrawBuffer *r0 = &gDrawBuffers[0];
-            DrawBuffer *r1 = &gDrawBuffers[1];
+            DrawBuffer *buffer0 = &gDrawBuffers[0];
+            DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-            r0->draw.clip.x = 0xFA;
-            r0->draw.clip.y = 0;
-            r0->draw.clip.w = 0x106;
-            r0->draw.clip.h = 0x1C0;
-            r1->draw.clip.x = 0xFA;
-            r1->draw.clip.y = 0;
-            r1->draw.clip.w = 0x106;
-            r1->draw.clip.h = 0x1C0;
+            buffer0->draw.clip.x = 0xFA;
+            buffer0->draw.clip.y = 0;
+            buffer0->draw.clip.w = 0x106;
+            buffer0->draw.clip.h = 0x1C0;
+            buffer1->draw.clip.x = 0xFA;
+            buffer1->draw.clip.y = 0;
+            buffer1->draw.clip.w = 0x106;
+            buffer1->draw.clip.h = 0x1C0;
         }
     }
     if (gMenu.frames == 14) {
         gElemDrawsList = 0;
         gElemDrawsGrid = 1;
         {
-            DrawBuffer *r0 = &gDrawBuffers[0];
-            DrawBuffer *r1 = &gDrawBuffers[1];
+            DrawBuffer *buffer0 = &gDrawBuffers[0];
+            DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-            r0->draw.clip.x = 0;
-            r0->draw.clip.y = 0;
-            r0->draw.clip.w = gElemListX;
-            r0->draw.clip.h = 0x1C0;
-            r1->draw.clip.x = 0;
-            r1->draw.clip.y = 0;
-            r1->draw.clip.w = gElemListX;
-            r1->draw.clip.h = 0x1C0;
+            buffer0->draw.clip.x = 0;
+            buffer0->draw.clip.y = 0;
+            buffer0->draw.clip.w = gElemListX;
+            buffer0->draw.clip.h = 0x1C0;
+            buffer1->draw.clip.x = 0;
+            buffer1->draw.clip.y = 0;
+            buffer1->draw.clip.w = gElemListX;
+            buffer1->draw.clip.h = 0x1C0;
         }
     }
     if (gMenu.pageChanges != 0) {
@@ -1243,17 +1243,17 @@ s32 elemPage(void) {
                 gElemDrawsGrid = 0;
                 gElemListCursorOff = 0;
                 {
-                    DrawBuffer *r0 = &gDrawBuffers[0];
-                    DrawBuffer *r1 = &gDrawBuffers[1];
+                    DrawBuffer *buffer0 = &gDrawBuffers[0];
+                    DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                    r0->draw.clip.x = 0xFA;
-                    r0->draw.clip.y = 0;
-                    r0->draw.clip.w = 0x106;
-                    r0->draw.clip.h = 0x1C0;
-                    r1->draw.clip.x = 0xFA;
-                    r1->draw.clip.y = 0;
-                    r1->draw.clip.w = 0x106;
-                    r1->draw.clip.h = 0x1C0;
+                    buffer0->draw.clip.x = 0xFA;
+                    buffer0->draw.clip.y = 0;
+                    buffer0->draw.clip.w = 0x106;
+                    buffer0->draw.clip.h = 0x1C0;
+                    buffer1->draw.clip.x = 0xFA;
+                    buffer1->draw.clip.y = 0;
+                    buffer1->draw.clip.w = 0x106;
+                    buffer1->draw.clip.h = 0x1C0;
                 }
                 if (gMenu.listFrames != 0) {
                     gMenu.listFrames = 11;
@@ -1264,17 +1264,17 @@ s32 elemPage(void) {
                 gElemDrawsGrid = 1;
                 gElemGridCursorOff = 0;
                 {
-                    DrawBuffer *r0 = &gDrawBuffers[0];
-                    DrawBuffer *r1 = &gDrawBuffers[1];
+                    DrawBuffer *buffer0 = &gDrawBuffers[0];
+                    DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                    r0->draw.clip.x = gElemGridX + 3;
-                    r0->draw.clip.y = gElemGridX + 8;
-                    r0->draw.clip.w = 0xDA;
-                    r0->draw.clip.h = 0x185;
-                    r1->draw.clip.x = gElemGridX + 3;
-                    r1->draw.clip.y = gElemGridX + 8;
-                    r1->draw.clip.w = 0xDA;
-                    r1->draw.clip.h = 0x185;
+                    buffer0->draw.clip.x = gElemGridX + 3;
+                    buffer0->draw.clip.y = gElemGridX + 8;
+                    buffer0->draw.clip.w = 0xDA;
+                    buffer0->draw.clip.h = 0x185;
+                    buffer1->draw.clip.x = gElemGridX + 3;
+                    buffer1->draw.clip.y = gElemGridX + 8;
+                    buffer1->draw.clip.w = 0xDA;
+                    buffer1->draw.clip.h = 0x185;
                 }
                 if (gElemGridEntered != 0) {
                     gElemGridEntered = 0;
@@ -1307,33 +1307,33 @@ s32 elemPage(void) {
                 gElemDrawsList = 1;
                 gElemDrawsGrid = 0;
                 {
-                    DrawBuffer *r0 = &gDrawBuffers[0];
-                    DrawBuffer *r1 = &gDrawBuffers[1];
+                    DrawBuffer *buffer0 = &gDrawBuffers[0];
+                    DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                    r0->draw.clip.x = 0xFA;
-                    r0->draw.clip.y = 0;
-                    r0->draw.clip.w = 0x106;
-                    r0->draw.clip.h = 0x1C0;
-                    r1->draw.clip.x = 0xFA;
-                    r1->draw.clip.y = 0;
-                    r1->draw.clip.w = 0x106;
-                    r1->draw.clip.h = 0x1C0;
+                    buffer0->draw.clip.x = 0xFA;
+                    buffer0->draw.clip.y = 0;
+                    buffer0->draw.clip.w = 0x106;
+                    buffer0->draw.clip.h = 0x1C0;
+                    buffer1->draw.clip.x = 0xFA;
+                    buffer1->draw.clip.y = 0;
+                    buffer1->draw.clip.w = 0x106;
+                    buffer1->draw.clip.h = 0x1C0;
                 }
             } else {
                 gElemDrawsList = 0;
                 gElemDrawsGrid = 1;
                 {
-                    DrawBuffer *r0 = &gDrawBuffers[0];
-                    DrawBuffer *r1 = &gDrawBuffers[1];
+                    DrawBuffer *buffer0 = &gDrawBuffers[0];
+                    DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                    r0->draw.clip.x = 0;
-                    r0->draw.clip.y = 0;
-                    r0->draw.clip.w = 0xFA;
-                    r0->draw.clip.h = 0x1C0;
-                    r1->draw.clip.x = 0;
-                    r1->draw.clip.y = 0;
-                    r1->draw.clip.w = 0xFA;
-                    r1->draw.clip.h = 0x1C0;
+                    buffer0->draw.clip.x = 0;
+                    buffer0->draw.clip.y = 0;
+                    buffer0->draw.clip.w = 0xFA;
+                    buffer0->draw.clip.h = 0x1C0;
+                    buffer1->draw.clip.x = 0;
+                    buffer1->draw.clip.y = 0;
+                    buffer1->draw.clip.w = 0xFA;
+                    buffer1->draw.clip.h = 0x1C0;
                 }
             }
             gElemFlipDelay = 1;
@@ -1664,24 +1664,24 @@ s32 elemPage(void) {
                 goto put;
             }
             if (elemUnderCursor() != 0) {
-                hi = elemHighestLevel(gSave.party[gMenu.member]);
-                lo = elemLowestLevel(gSave.party[gMenu.member]);
+                highest = elemHighestLevel(gSave.party[gMenu.member]);
+                lowest = elemLowestLevel(gSave.party[gMenu.member]);
                 id = elemUnderCursor();
                 if (elemCanUse(gSave.party[gMenu.member], id) == 0) {
                     break;
                 }
-                if (hi < elemLevel(id) - elemLevelsUp(id)) {
+                if (highest < elemLevel(id) - elemLevelsUp(id)) {
                     break;
                 }
-                if (elemLevel(id) + elemLevelsUp(id) < lo) {
+                if (elemLevel(id) + elemLevelsUp(id) < lowest) {
                     break;
                 }
                 n = elemLevel(id);
-                if (n > hi) {
-                    n = hi;
+                if (n > highest) {
+                    n = highest;
                 }
-                if (n < lo) {
-                    n = lo;
+                if (n < lowest) {
+                    n = lowest;
                 }
                 gridLevelList(gMenu.member, n, gElemLevelNext);
                 elemGoToLevel(n, 0);

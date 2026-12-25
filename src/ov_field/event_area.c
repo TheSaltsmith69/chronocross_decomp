@@ -472,7 +472,7 @@ void evVarPointDistance2D(void) {
 
 /* Command 5D: Move the picture to x, y in some frames. 0: at once, 0x7FFF: one dot per frame. */
 void evScrollTo(void) {
-    s32 toX, toY, n, x0, y0;
+    s32 toX, toY, n, fromX, fromY;
 
     gField.bits.w |= 1;
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
@@ -485,16 +485,16 @@ void evScrollTo(void) {
             gField.scrollY.w = toY;
             gScriptObject->pc += 11;
         } else {
-            x0 = gLayerScroll[0] << 16;
-            y0 = gLayerScroll[1] << 16;
-            gField.scrollX.w = x0;
-            gField.scrollY.w = y0;
+            fromX = gLayerScroll[0] << 16;
+            fromY = gLayerScroll[1] << 16;
+            gField.scrollX.w = fromX;
+            gField.scrollY.w = fromY;
             if (n == 0x7FFF) {
-                n = length2((toX - x0) >> 16, (toY - y0) >> 16);
+                n = length2((toX - fromX) >> 16, (toY - fromY) >> 16);
             }
             gField.scrollLeft = n;
-            gField.scrollStepX = (toX - x0) / n + 1;
-            gField.scrollStepY = (toY - y0) / n + 1;
+            gField.scrollStepX = (toX - fromX) / n + 1;
+            gField.scrollStepY = (toY - fromY) / n + 1;
             gScriptObject->pc += 9;
         }
     } else if (gField.scrollLeft < 0) {

@@ -178,7 +178,7 @@ s32 faceFind(s32 *place, s32 object, s32 side) {
  * bits 2 and 3: 0: above or below the object as there is room, 1: below, 2: above, 3: in the middle,
  * 0x40: without the face, 0x800, 0x1000: the face for left, for right, 0x400: stays when the object is off the screen. */
 s32 objectSay(s32 object, s32 unused) {
-    s32 place, x, y, px, py, x2, y2, t, text, face, under, angle, flags, side, window, columns, rows, width;
+    s32 place, x, y, leaderX, leaderY, windowX, windowY, t, text, face, under, angle, flags, side, window, columns, rows, width;
 
     face = 0;
     under = 0;
@@ -246,7 +246,7 @@ s32 objectSay(s32 object, s32 unused) {
             }
         }
         objectToScreen(object, &x, &y, -(gFieldMap.objects[object].height / 2));
-        objectToScreen(gField.leader, &px, &py, 0);
+        objectToScreen(gField.leader, &leaderX, &leaderY, 0);
         angle = (gFieldMap.objects[object].angle + gField.speakerTurn + gFieldMap.objects[object].rot.vy) & 0xFFF;
         {
             u32 k = angle - 0x401;
@@ -279,53 +279,53 @@ s32 objectSay(s32 object, s32 unused) {
                 }
             }
         case 1:
-            objectToScreen(object, &x2, &y2, 0);
+            objectToScreen(object, &windowX, &windowY, 0);
             under = 1;
-            t = y2 + 8;
-            y2 = t + gLayerScroll[1];
+            t = windowY + 8;
+            windowY = t + gLayerScroll[1];
             break;
         case 2:
         above:
-            objectToScreen(object, &x2, &y2, -gMapObjects[object].height);
-            y2 += -8 + (gLayerScroll[1] - rows * 13);
+            objectToScreen(object, &windowX, &windowY, -gMapObjects[object].height);
+            windowY += -8 + (gLayerScroll[1] - rows * 13);
             break;
         case 3:
             x = 0xA0 - width / 2;
-            y2 = 0x6C - (rows * 13) / 2;
+            windowY = 0x6C - (rows * 13) / 2;
             break;
         }
-        x2 = x;
+        windowX = x;
         if (gScriptObject->windowX != 0) {
-            x2 = gScriptObject->windowX - width / 2;
+            windowX = gScriptObject->windowX - width / 2;
         }
         if (gScriptObject->windowY != 0) {
-            y2 = gScriptObject->windowY - (rows * 13) / 2;
+            windowY = gScriptObject->windowY - (rows * 13) / 2;
         }
         if (flags & 2) {
-            x2 = 0xA0 - width / 2;
+            windowX = 0xA0 - width / 2;
             if (!((flags >> 2) & 1)) {
-                y2 = 0x41 - (rows * 13) / 2;
+                windowY = 0x41 - (rows * 13) / 2;
             } else {
-                y2 = 0xB7 - (rows * 13) / 2;
+                windowY = 0xB7 - (rows * 13) / 2;
             }
         }
         if (flags & 1) {
-            x = x2;
-            y = y2;
+            x = windowX;
+            y = windowY;
         }
-        if (y2 < 0x14) {
-            y2 = 0x14;
+        if (windowY < 0x14) {
+            windowY = 0x14;
         }
-        if (y2 > 0xC4 - rows * 13) {
-            y2 = 0xC4 - rows * 13;
+        if (windowY > 0xC4 - rows * 13) {
+            windowY = 0xC4 - rows * 13;
         }
-        if (x2 < 0x20) {
-            x2 = 0x20;
+        if (windowX < 0x20) {
+            windowX = 0x20;
         }
-        if (x2 > 0x120 - width) {
-            x2 = 0x120 - width;
+        if (windowX > 0x120 - width) {
+            windowX = 0x120 - width;
         }
-        ((void (*)())fieldWindowOpen)(window, text, x2, y2, columns, rows, 0x280, gWindowLetterPlaces[window], flags, object, width, x, y, place, face, under, side); /* FAKE: the parameters were not known to be s16 */
+        ((void (*)())fieldWindowOpen)(window, text, windowX, windowY, columns, rows, 0x280, gWindowLetterPlaces[window], flags, object, width, x, y, place, face, under, side); /* FAKE: the parameters were not known to be s16 */
         gScriptObject->pc += 4;
         return 0;
     }

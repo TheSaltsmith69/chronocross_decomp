@@ -398,8 +398,8 @@ void piecesFromFT3(SVECTOR *verts, u16 n, FaceFT3 *face) {
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
     PieceTri *tri;
-    s32 x1, x3;
-    u16 x2;
+    s32 wait, number;
+    u16 flyFrames;
 
     i = n;
     if (i != 0) do {
@@ -430,14 +430,14 @@ void piecesFromFT3(SVECTOR *verts, u16 n, FaceFT3 *face) {
         tri->acc.vz >>= 8;
         t = 0x1C49 - middle.vx;
         z = middle.vz >> 2;
-        x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
-        x2 = gFlyFrames;
-        tri->wait = x1;
-        tri->flyFrames = x2;
-        x3 = rand();
+        wait = (u32)(z >= 0 ? t - z : t + z) >> 6;
+        flyFrames = gFlyFrames;
+        tri->wait = wait;
+        tri->flyFrames = flyFrames;
+        number = rand();
         i--;
         tri->v[1].pad = 0;
-        tri->v[2].pad = x3 % 3;
+        tri->v[2].pad = number % 3;
         face++;
     } while (i != 0);
 }
@@ -451,8 +451,8 @@ void piecesFromGT3(SVECTOR *verts, u16 n, FaceGT3 *face) {
     s32 col = *(s32 *)&gPieceColor;
     s32 i, z, t;
     PieceTri *tri;
-    s32 x1, x3;
-    u16 x2;
+    s32 wait, number;
+    u16 flyFrames;
 
     i = n;
     if (i != 0) do {
@@ -485,15 +485,15 @@ void piecesFromGT3(SVECTOR *verts, u16 n, FaceGT3 *face) {
         tri->acc.vz >>= 8;
         t = 0x1C49 - middle.vx;
         z = middle.vz >> 2;
-        x1 = (u32)(z >= 0 ? t - z : t + z) >> 6;
-        x2 = gFlyFrames;
-        tri->wait = x1;
-        tri->flyFrames = x2;
-        x3 = rand();
+        wait = (u32)(z >= 0 ? t - z : t + z) >> 6;
+        flyFrames = gFlyFrames;
+        tri->wait = wait;
+        tri->flyFrames = flyFrames;
+        number = rand();
         i--;
         face++;
         tri->v[1].pad = 0;
-        tri->v[2].pad = x3 % 3;
+        tri->v[2].pad = number % 3;
     } while (i != 0);
 }
 

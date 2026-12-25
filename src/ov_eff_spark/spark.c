@@ -308,10 +308,10 @@ void chainStretch(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *src) {
     v.vz = (u16)gChainTarget.vz - (u16)src->vz;
     *(SVECTOR *)point = *src;
     for (i = 1; i < 0x3B; i++) {
-        s32 dt = gFrames;
-        s32 pullPart = dt * 5;
+        s32 frames = gFrames;
+        s32 pullPart = frames * 5;
 
-        point[i].p.vy += gravity * dt;
+        point[i].p.vy += gravity * frames;
         point[i].p.vx += gChainPull.vx * i * pullPart >> 24;
         point[i].p.vy += gChainPull.vy * i * pullPart >> 24;
         point[i].p.vz += gChainPull.vz * i * pullPart >> 24;
@@ -366,13 +366,13 @@ void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v) {
     }
 }
 
-#define gPacket (sp->script)
+#define gPacket (scratch->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(VECTOR *points, s32 *ot) {
     s32 depthPart, flag;
     s32 dir, cnt, i, maxCount;
-    ParticleGen *sp;
+    ParticleGen *scratch;
     u32 v, old, z;
     LineG2 *line;
     DrawModePacket *packet;
@@ -384,7 +384,7 @@ void chainDraw(VECTOR *points, s32 *ot) {
     SetTransMatrix(gCameraMatrix);
     maxCount = 12;
     i = 0;
-    sp = (ParticleGen *)0x1F800000;
+    scratch = (ParticleGen *)0x1F800000;
     for (; i < 0x3B; i++, cnt++) {
         old = v;
         if (dir) {
@@ -565,7 +565,7 @@ void chainCurrentRun(s32 chain) {
 
 /* Every frame: move and draw the chains that hang from the caster or shoot at the targets. */
 void programFrame(void) {
-    SVECTOR s;
+    SVECTOR start;
     s32 unused[4];
     VECTOR v;
     s32 i, j, k;
@@ -581,15 +581,15 @@ void programFrame(void) {
             actorBoneMatrices(gCasterActor);
             actorWorldMatrices(gCasterActor);
             actorGetPointPos(gCasterActor, gChains[k].point, &v);
-            s.vx = v.vx;
-            s.vy = v.vy;
-            s.vz = v.vz;
+            start.vx = v.vx;
+            start.vy = v.vy;
+            start.vz = v.vz;
             switch (gChains[k].how) {
             case 0:
-                chainStepBack(gChains[k].trail, gChains[k].gap, gChains[k].gravity, &s);
+                chainStepBack(gChains[k].trail, gChains[k].gap, gChains[k].gravity, &start);
                 break;
             case 1:
-                gChains[k].trail[59].p = s;
+                gChains[k].trail[59].p = start;
                 chainAttack(k);
                 break;
             }

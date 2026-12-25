@@ -784,11 +784,11 @@ void comboDrawRestart(void) {
 
 /* In a combo: attack 1 to 3, or the element grid (line 3); the combo waits meanwhile. */
 void menuCombo(void) {
-    u8 n, ok, old;
+    u8 n, attacks, old;
     s16 cost;
 
     n = 0;
-    ok = 1;
+    attacks = 1;
     gComboTried = 1;
     switch (gBattleButtons[0]) {
     case 3:
@@ -846,10 +846,10 @@ void menuCombo(void) {
                     actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
                     if (gFighters[gBattle.target].c.hp == 0 || (gFighters[gBattle.target].c.status & STATUS_DOWN)) {
                         gBattle.menuPage = 1;
-                        ok = 0;
+                        attacks = 0;
                     }
                     gMiddleView = old;
-                    if (ok) {
+                    if (attacks) {
                         gComboUsed |= 1;
                         menuSound((u16)(0x27 - gBattle.line));
                         gBattle.comboBegun = 1;

@@ -1007,15 +1007,15 @@ void seqTempoFade(SoundTrack *track) {
 void seqReverbDepth(SoundTrack *track) {
     Song *cur = gSong;
     u8 *next = track->next;
-    s32 hi = (s8)next[1];
-    s32 lo = next[0];
+    s32 high = (s8)next[1];
+    s32 low = next[0];
     track->next = next + 2;
     cur->reverbDepthTime = 0;
-    hi <<= 20;
-    lo <<= 12;
-    hi |= lo;
+    high <<= 20;
+    low <<= 12;
+    high |= low;
     gSoundState.changed |= 0x80;
-    cur->reverbDepth = hi;
+    cur->reverbDepth = high;
 }
 
 /* FE 03: change the depth of the reverb: frames, to */

@@ -258,35 +258,35 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
     u8 textMid[8];
     u8 textHigh[8];
     NumText u = gSmithBlankNumber;
-    s32 lo, mid, hi;
+    s32 low, mid, high;
     s32 unused[2]; /* FAKE: unused stack slot */
 
-    lo = n % 1000;
+    low = n % 1000;
     n /= 1000;
     mid = n % 1000;
     n /= 1000;
-    hi = n % 1000;
-    if (mid == 0 && hi == 0) {
-        formatText(textLow, gSmithFormat3, lo);
+    high = n % 1000;
+    if (mid == 0 && high == 0) {
+        formatText(textLow, gSmithFormat3, low);
     } else {
-        formatText(textLow, gSmithFormat3Zeros, lo);
+        formatText(textLow, gSmithFormat3Zeros, low);
     }
-    if (hi == 0) {
+    if (high == 0) {
         formatText(textMid, gSmithFormat3, mid);
     } else {
         formatText(textMid, gSmithFormat3Zeros, mid);
     }
-    formatText(textHigh, gSmithFormat3, hi);
+    formatText(textHigh, gSmithFormat3, high);
     u.text[8] = textLow[0];
     u.text[9] = textLow[1];
     u.text[10] = textLow[2];
-    if (mid > 0 || hi > 0) {
+    if (mid > 0 || high > 0) {
         u.text[7] = ',';
         u.text[4] = textMid[0];
         u.text[5] = textMid[1];
         u.text[6] = textMid[2];
     }
-    if (hi > 0) {
+    if (high > 0) {
         u.text[3] = ',';
         u.text[0] = textHigh[0];
         u.text[1] = textHigh[1];
@@ -701,7 +701,7 @@ void smithCountMaterials(void) {
 
 /* Can the chosen item be forged? 0: yes, 1: not enough material, 2: not enough money. */
 s32 smithCheckForge(void) {
-    s32 ok = 1;
+    s32 enough = 1;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
@@ -710,9 +710,9 @@ s32 smithCheckForge(void) {
         s32 v = smithRecipes[i + k];
 
         if (v != 0 && smithCountFree(i) < v)
-            ok = 0;
+            enough = 0;
     }
-    if (ok)
+    if (enough)
         return (gSave.money < smithForgePrice()) * 2;
     return 1;
 }

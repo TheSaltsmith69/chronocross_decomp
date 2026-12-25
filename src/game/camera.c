@@ -446,17 +446,17 @@ CameraTask *cameraScriptStart(CameraScript *script, s32 name) {
 /* Make the paths of a camera script. */
 #define collect(X, Y, Z) \
     if (linked) { \
-        for (p = buf, i = 0, k = keys; i != cnt; i++, p++) { \
-            p->vx = k->X; \
-            p->vy = k->Y; \
-            p->vz = Z; \
+        for (point = buf, i = 0, k = keys; i != cnt; i++, point++) { \
+            point->vx = k->X; \
+            point->vy = k->Y; \
+            point->vz = Z; \
             k = k->next; \
         } \
     } else { \
-        for (p = buf, i = 0, k = keys; i != cnt; i++, p++) { \
-            p->vx = k->X; \
-            p->vy = k->Y; \
-            p->vz = Z; \
+        for (point = buf, i = 0, k = keys; i != cnt; i++, point++) { \
+            point->vx = k->X; \
+            point->vy = k->Y; \
+            point->vz = Z; \
             k++; \
         } \
     }
@@ -464,7 +464,7 @@ CameraTask *cameraScriptStart(CameraScript *script, s32 name) {
 void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOut, s32 timing, s32 count, u8 linked) {
     s32 cnt = count;
     SVECTOR *buf;
-    SVECTOR *p;
+    SVECTOR *point;
     Path *eye;
     Path *path;
     Path *lens;

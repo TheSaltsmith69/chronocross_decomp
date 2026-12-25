@@ -58,7 +58,7 @@ void battleFrames(s32 n) {
 /* Every time the screen is sent to the TV: stop the drawing of the battle, draw the display into the
  * picture that is shown, and let it go on. So the menu runs at full speed when the battle does not. */
 void displayDraw(void) {
-    u8 ok = 1;
+    u8 shown = 1;
     s32 rest, t, u;
     RECT r;
 
@@ -91,8 +91,8 @@ void displayDraw(void) {
     addHud(DR_OFFSET);
     if (gDisplayOn) {
         if ((gControllers->held & 0x100) && gEffectRuns)
-            ok = 0;
-        if (ok)
+            shown = 0;
+        if (shown)
             displayStep();
     }
     SetDrawArea((DR_AREA *)gHudPacket, &gShownArea);

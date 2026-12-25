@@ -67,14 +67,14 @@ void messageLoad(void) {
     TextWindow *window = gTextWindows;
     Message *message = &gMessages[gMessageShown & 0xF];
     TextEntry *x;
-    s32 lo, hi;
+    s32 start, end;
 
     if (message->stage != 0 && message->stage != 2 && message->stage != 3 && window->wait == 0) {
         x = &((TextEntry *)gBattleTexts)[message->text];
-        lo = x[0].offset;
-        hi = x[1].offset;
-        window->text = gBattleTexts + lo;
-        textStart(0, window, lo, hi);
+        start = x[0].offset;
+        end = x[1].offset;
+        window->text = gBattleTexts + start;
+        textStart(0, window, start, end);
         window->vramX = 0x3C0;
         window->vramY = 0x1EA;
         window->x = 0x20;
@@ -198,7 +198,7 @@ void textDraw(void) {
     TextWindow *t;
     Message *message;
     u8 *letter, *back, *nameCode;
-    u8 u, v, sub, b3B, go, ins;
+    u8 u, v, sub, b3B, more, ins;
 
     for (w = 0; w < 2; w++) {
         if (gWindowStates[w + 3] != 2)
@@ -211,7 +211,7 @@ void textDraw(void) {
         x = t->x;
         y = t->y;
         gTextWindow = w;
-        go = 1;
+        more = 1;
         u = t->pageU;
         v = t->pageV;
         sub = t->pagePlane;
@@ -227,7 +227,7 @@ void textDraw(void) {
         col = n - n / 64 * 64;
         line = 0;
         for (; n < t->nloaded; letter++) {
-            if (!go)
+            if (!more)
                 break;
             if (*letter >= 0x20) {
                 textDrawLetter(x, y, u, v, sub);
@@ -256,7 +256,7 @@ void textDraw(void) {
                 case 0:
                     fontSelect(0xAC);
                     fontDrawPlain(x, y - 8, ((gBattleFrame & 0x3F) >> 3) + 1);
-                    go = 0;
+                    more = 0;
                     t->endState = 1;
                     break;
                 case 1:
@@ -309,7 +309,7 @@ void textDraw(void) {
                 case 4:
                     if (line == t->nwaits) {
                         if (t->waits == 0) {
-                            go = 0;
+                            more = 0;
                             t->wait = letter[1];
                             t->waits = 1;
                         } else if (t->waits == 2) {
@@ -318,7 +318,7 @@ void textDraw(void) {
                             t->waits = 0;
                             t->nwaits++;
                         } else {
-                            go = 0;
+                            more = 0;
                         }
                     } else {
                         letter++;
@@ -327,7 +327,7 @@ void textDraw(void) {
                     break;
                 case 6:
                     if (t->waits == 0) {
-                        go = 0;
+                        more = 0;
                         t->wait = letter[1];
                         t->waits = 1;
                         t->noButton = 1;
@@ -338,7 +338,7 @@ void textDraw(void) {
                         t->endState = 1;
                         t->nwaits++;
                     } else {
-                        go = 0;
+                        more = 0;
                     }
                     break;
                 case 2:
@@ -365,7 +365,7 @@ void textDraw(void) {
                         t->firstLetter = n;
                         break;
                     }
-                    go = 0;
+                    more = 0;
                     break;
                 }
             }
@@ -379,7 +379,7 @@ void textDraw(void) {
 void textToVram(void) {
     RECT r;
     s32 i, n;
-    u8 ok;
+    u8 more;
     s16 letter;
     s32 k;
     u8 *text, *nameCode;
@@ -391,7 +391,7 @@ void textToVram(void) {
         message = &gMessages[gMessageShown & 0xF];
         if (t->loading != 0 && (i != 0 || message->stage == 2)) {
             n = 0;
-            ok = 1;
+            more = 1;
             text = t->next;
             t->buffer ^= 1;
             bzero(t->buffer ? t->buffers[1] : t->buffers[0], 0x100);
@@ -399,7 +399,7 @@ void textToVram(void) {
             r.y = t->vramY + (t->nloaded >> 6) * 12;
             r.w = 4;
             r.h = 12;
-            while (ok && n < 4) {
+            while (more && n < 4) {
                 if (*text >= 0x20) {
                     if (*text >= 0xF8) {
                         letter = *text - 0xF7;
@@ -435,7 +435,7 @@ void textToVram(void) {
                     switch (*text) {
                     case 0:
                     case 6:
-                        ok = 0;
+                        more = 0;
                         t->loading = 0;
                         t->nloaded++;
                         t->ntext++;
@@ -499,7 +499,7 @@ void textToVram(void) {
                 } while (0); /* FAKE: extra register weight for text */
                 if (++t->nread >= t->length - 1) {
                     t->loading = 0;
-                    ok = 0;
+                    more = 0;
                 }
             }
             t->next = text;

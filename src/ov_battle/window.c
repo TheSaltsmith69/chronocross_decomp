@@ -91,28 +91,28 @@ void windowTexture(s16 x, s16 y, s16 w, s16 h) {
 }
 
 #define windowPart(left, top, right, bottom, u, v, u_, v_) \
-    p = windowPacket();                                   \
-    p->x0 = left;                                          \
-    p->y0 = top;                                           \
-    p->x1 = right;                                         \
-    p->y1 = top;                                           \
-    p->x2 = left;                                          \
-    p->y2 = bottom;                                        \
-    p->x3 = right;                                         \
-    p->y3 = bottom;                                        \
-    p->u0 = u;                                             \
-    p->v0 = v;                                             \
-    p->u1 = u_;                                            \
-    p->v1 = v;                                             \
-    p->u2 = u;                                             \
-    p->v2 = v_;                                            \
-    p->u3 = u_;                                            \
-    p->v3 = v_;                                            \
-    AddPrim(gDrawBuffer->ot2, p)
+    poly = windowPacket();                                \
+    poly->x0 = left;                                       \
+    poly->y0 = top;                                        \
+    poly->x1 = right;                                      \
+    poly->y1 = top;                                        \
+    poly->x2 = left;                                       \
+    poly->y2 = bottom;                                     \
+    poly->x3 = right;                                      \
+    poly->y3 = bottom;                                     \
+    poly->u0 = u;                                          \
+    poly->v0 = v;                                          \
+    poly->u1 = u_;                                         \
+    poly->v1 = v;                                          \
+    poly->u2 = u;                                          \
+    poly->v2 = v_;                                         \
+    poly->u3 = u_;                                         \
+    poly->v3 = v_;                                         \
+    AddPrim(gDrawBuffer->ot2, poly)
 
 /* Draw a window: the middle, the sides and the corners. */
 void windowDraw(u16 x, u16 y, u16 w, u16 h) {
-    POLY_FT4 *p;
+    POLY_FT4 *poly;
     RECT r; /* never used */
 
     windowTexture(0, 0, 0x100, 0x100);
@@ -398,7 +398,7 @@ s32 battleGoesOn(void) {
 
 /* The battle, from the first frame to the last. */
 void battleMain(void) {
-    u8 go = 1;
+    u8 starting = 1;
 
     ((void (*)(s32))toolsNotify)(3);
     gFlashEndsNext = 1;
@@ -410,8 +410,8 @@ void battleMain(void) {
     gBattle.menuMember = 0;
     gEndFrames = 0;
     do {
-        if (go && cameraScriptRunning(0) == 0 && timelineIsRunning(0) == 0) {
-            go = battleBegin();
+        if (starting && cameraScriptRunning(0) == 0 && timelineIsRunning(0) == 0) {
+            starting = battleBegin();
         }
         frameBegin();
         SetRotMatrix(gCameraMatrix);

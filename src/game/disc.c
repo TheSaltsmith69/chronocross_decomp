@@ -1012,20 +1012,20 @@ void cdListSectorArrived(u8 status, s32 result) {
 /* Use this SectorBuffer, ... */
 SectorBuffer *sectorBufferUse(SectorBuffer *buffer) {
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *sectors;
     gSectorBuffer = buffer;
-    p = gSectorBuffer;
-    n = p->count;
+    sectors = gSectorBuffer;
+    n = sectors->count;
     if (n == 0) {
         return 0;
     }
-    gLoadDst = (u8 *)p + n * 8 + DATA_OFFSET;
-    gSectorEntries = p->entries;
+    gLoadDst = (u8 *)sectors + n * 8 + DATA_OFFSET;
+    gSectorEntries = sectors->entries;
     gSectorCount = n;
     gSectorNumber = 0;
     gSectorArrived = 0;
     gSectorGiven = 0;
-    return p;
+    return sectors;
 }
 
 /* ... all of it is free. */

@@ -515,7 +515,7 @@ void drawTris(u8 *verts, u8 *normals, s16 count, FaceFT3 *faces) {
 
 /* Draw one textured triangle in one color (gMeshColor). */
 void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     PolyFT3 *poly = (PolyFT3 *)gPacket;
 
@@ -527,13 +527,13 @@ void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, C
     gte_stopz(&otz);
     gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -669,7 +669,7 @@ void drawQuads(u8 *verts, u8 *normals, s16 count, FaceFT4 *faces) {
 /* Draw one textured quad in one color (gMeshColor). */
 void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     s32 sxy[8];
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     PolyFT4 *poly = (PolyFT4 *)gPacket;
 
@@ -687,13 +687,13 @@ void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CV
     poly->x2 = sxy[2];
     gte_stsxy(&poly->x3);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -761,20 +761,20 @@ void pieceTask(Piece *piece) {
     s32 unused[6]; /* FAKE: unused, only sizes the stack frame */
     SVECTOR middle;
     s32 unused2[4]; /* FAKE: unused, only sizes the stack frame */
-    s32 z3, depth;
+    s32 otz, depth;
     s16 turnBy;
-    s32 dt;
+    s32 frames;
     u8 col;
     PiecePoly *poly;
 
-    dt = gFrames;
+    frames = gFrames;
     col = 0x80;
-    piece->time += dt;
+    piece->time += frames;
     if (piece->time > piece->duration) {
         taskFree(piece);
         return;
     }
-    turnBy = dt << 7;
+    turnBy = frames << 7;
     if (piece->v[0].pad == 3) {
         middle.vx = (piece->v[0].vx + piece->v[1].vx + piece->v[2].vx) / 3;
         middle.vy = (piece->v[0].vy + piece->v[1].vy + piece->v[2].vy) / 3;
@@ -812,19 +812,19 @@ void pieceTask(Piece *piece) {
         gte_rtpt();
         gte_stsxy3_g3(poly);
         gte_avsz3();
-        gte_stotz(&z3);
+        gte_stotz(&otz);
         *(u16 *)&poly->tp = piece->tpage;
         *(u16 *)&poly->cl = piece->clut;
         *(u16 *)&poly->uv0 = piece->uv0;
         *(u16 *)&poly->uv1 = piece->uv1;
         *(u16 *)&poly->uv2 = piece->uv2;
-        z3 >>= gDepthShift;
+        otz >>= gDepthShift;
         poly->len = 7;
         poly->code = 0x24;
         poly->r = col;
         poly->g = col;
         poly->b = col;
-        AddPrim(gOt + z3, poly);
+        AddPrim(gOt + otz, poly);
     } else {
         poly = (PiecePoly *)gPacket;
         gPacket += 0x28;

@@ -1124,12 +1124,12 @@ void cmdAllPan(SoundArgs *args) {
 /* SND_ALL_PAN_FADE */
 void cmdAllPanFade(SoundArgs *args) {
     s32 bit = FIRST_SOUND;
-    s32 on = gSound.playing;
+    s32 playing = gSound.playing;
     u32 i;
     SoundTrack *track;
 
     for (i = 0, track = gSoundTracks; i < NSOUNDS; i++, track++, bit <<= 1) {
-        if ((on & bit) && !(track->voices & SOUND_SYSTEM)) {
+        if ((playing & bit) && !(track->voices & SOUND_SYSTEM)) {
             s16 k = args->a0 != 0 ? args->a0 : 1;
             s16 t = ((u8)args->a1 << 8) - track->panMove;
 
@@ -1222,12 +1222,12 @@ void cmdAllPitch(SoundArgs *args) {
 /* SND_ALL_PITCH_FADE */
 void cmdAllPitchFade(SoundArgs *args) {
     s32 bit = FIRST_SOUND;
-    s32 on = gSound.playing;
+    s32 playing = gSound.playing;
     u32 i;
     SoundTrack *track = gSoundTracks;
 
     for (i = 0; i < NSOUNDS; i++, track++, bit <<= 1) {
-        if ((on & bit) && !(track->voices & SOUND_SYSTEM)) {
+        if ((playing & bit) && !(track->voices & SOUND_SYSTEM)) {
             s16 k = args->a0 != 0 ? args->a0 : 1;
             s16 t = ((u8)args->a1 << 8) - track->pitchChange;
 

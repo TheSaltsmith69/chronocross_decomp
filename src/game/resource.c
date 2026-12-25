@@ -93,17 +93,17 @@ static inline void readHead(u16 *dst, u16 *src) {
         } \
         break;
 #define forEverybody(what) \
-    for (i = 0; (c = lookupCaster(i)) != 0; i++) { \
+    for (i = 0; (who = lookupCaster(i)) != 0; i++) { \
         what; \
     } \
-    for (i = 0; (c = lookupTarget(i)) != 0; i++) { \
+    for (i = 0; (who = lookupTarget(i)) != 0; i++) { \
         what; \
     }
 
 /* Take a resource out of the list and stop everything that still uses it. */
 void resourceUnuse(Resource *r) {
     Resource *res, *prev, *other;
-    BattleChar *c;
+    BattleChar *who;
     CommandHead commandHead, b;
     s32 i;
 
@@ -115,11 +115,11 @@ void resourceUnuse(Resource *r) {
                 soundStop((s32)resourceData(r), 0);
                 break;
             case RES_MOTIONS:
-                forEverybody(actorClearMoreMotions(c->actor))
+                forEverybody(actorClearMoreMotions(who->actor))
                 break;
             case RES_ACTOR_SCRIPTS:
                 if (gKeepScripts == 0) {
-                    forEverybody(scriptClearMore(c->actor))
+                    forEverybody(scriptClearMore(who->actor))
                 }
                 break;
             case RES_CAMERA:
@@ -316,11 +316,11 @@ void resourceUse(Resource *r) {
     case RES_ACTOR_SCRIPTS: {
         s32 i;
         void *scripts;
-        BattleChar *c;
+        BattleChar *who;
 
         if (gKeepScripts == 0) {
             scripts = resourceData(r);
-            forEverybody(scriptSetMore(c->actor, scripts))
+            forEverybody(scriptSetMore(who->actor, scripts))
         }
         break;
     }
@@ -328,17 +328,17 @@ void resourceUse(Resource *r) {
         s32 i, k;
         void *motions, *own;
         Actor *actor;
-        BattleChar *c;
+        BattleChar *who;
 
         motions = resourceData(r);
         if ((r->name & 0xFFFFFF) != 0x636574) {    /* "tec" */
-            forEverybody(actorSetMoreMotions(c->actor, motions))
+            forEverybody(actorSetMoreMotions(who->actor, motions))
         } else {
             for (k = 0; k < 6; k++) {
                 if (r->name == gTechNames[k]) {
-                    for (i = 0; (c = lookupCaster(i)) != 0; i++) {
-                        if (c->partner == k) {
-                            actor = c->actor;
+                    for (i = 0; (who = lookupCaster(i)) != 0; i++) {
+                        if (who->partner == k) {
+                            actor = who->actor;
                             own = resourceData(r);
                             actor->motions = own;
                             actorSetMoreMotions(actor, own);

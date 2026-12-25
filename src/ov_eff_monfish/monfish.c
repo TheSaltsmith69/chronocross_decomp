@@ -347,7 +347,7 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     SVECTOR old;
     ChainPoint *point;
     s32 i;
-    s16 dt;
+    s16 frames;
     s32 dx, dy, speedY, dz;
     u16 g;
 
@@ -367,11 +367,11 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
         point->p.vz += dz;
         point->p.vy += speedY;
         chainPullToNext(pts, gap, i);
-        dt = gFrames;
-        if (dt != 0) {
-            point->v.vx = (point->p.vx - old.vx) / dt >> 1;
-            point->v.vy = (point->p.vy - old.vy) / dt >> 1;
-            point->v.vz = (point->p.vz - old.vz) / dt >> 1;
+        frames = gFrames;
+        if (frames != 0) {
+            point->v.vx = (point->p.vx - old.vx) / frames >> 1;
+            point->v.vy = (point->p.vy - old.vy) / frames >> 1;
+            point->v.vz = (point->p.vz - old.vz) / frames >> 1;
         }
     }
     pts[59].p = *anchor;
@@ -384,7 +384,7 @@ void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     SVECTOR old;
     ChainPoint *point;
     s32 i;
-    s16 dt;
+    s16 frames;
     s32 dx, dy, speedY, dz;
     u16 g;
 
@@ -404,11 +404,11 @@ void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
         point->p.vz += dz;
         point->p.vy += speedY;
         chainPullToNext(pts, gap, i);
-        dt = gFrames;
-        if (dt != 0) {
-            point->v.vx = (point->p.vx - old.vx) / dt >> 1;
-            point->v.vy = (point->p.vy - old.vy) / dt >> 1;
-            point->v.vz = (point->p.vz - old.vz) / dt >> 1;
+        frames = gFrames;
+        if (frames != 0) {
+            point->v.vx = (point->p.vx - old.vx) / frames >> 1;
+            point->v.vy = (point->p.vy - old.vy) / frames >> 1;
+            point->v.vz = (point->p.vz - old.vz) / frames >> 1;
         }
     }
     pts[59].p = *anchor;
@@ -460,13 +460,13 @@ void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *t) {
     }
 }
 
-#define gPacket (sp->script)
+#define gPacket (scratch->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(VECTOR *points, s32 *ot) {
     s32 depthPart, flag;
     s32 dir, cnt, i, maxCount;
-    ParticleGen *sp;
+    ParticleGen *scratch;
     u32 v, old, z;
     LineG2 *line;
     DrawModePacket *packet;
@@ -478,7 +478,7 @@ void chainDraw(VECTOR *points, s32 *ot) {
     SetTransMatrix(gCameraMatrix);
     maxCount = 12;
     i = 0;
-    sp = (ParticleGen *)0x1F800000;
+    scratch = (ParticleGen *)0x1F800000;
     for (; i < 0x3B; i++, cnt++) {
         old = v;
         if (dir) {

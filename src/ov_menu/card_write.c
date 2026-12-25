@@ -14,8 +14,8 @@ s32 cardWriteChecked(s32 channel, s32 sec, u8 *buf) {
     s32 i;
     u8 x;
     u8 *readBack;
-    s32 i2;
-    u8 x2;
+    s32 left;
+    u8 checksum;
 
     n = 0;
     written = buf;
@@ -43,11 +43,11 @@ s32 cardWriteChecked(s32 channel, s32 sec, u8 *buf) {
             }
         }
         readBack = tmp;
-        x2 = 0;
-        for (i2 = 0x7E; i2 >= 0; i2--) {
-            x2 ^= *readBack++;
+        checksum = 0;
+        for (left = 0x7E; left >= 0; left--) {
+            checksum ^= *readBack++;
         }
-        if (buf[0x7F] == x2) {
+        if (buf[0x7F] == checksum) {
             return 1;
         }
         n++;

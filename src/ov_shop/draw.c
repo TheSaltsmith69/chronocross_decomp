@@ -878,11 +878,11 @@ void shopDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
 void shopDrawColumn(s32 line, void *pri, s32 parts) {
     Angles angles = gShopNeedleAngles;
     u8 buf[0x10];
-    u8 b1[8];
-    u8 b2[8];
-    u8 b3[8];
+    u8 textLow[8];
+    u8 textMid[8];
+    u8 textHigh[8];
     s32 shopBrightness = gShopBrightness;
-    s32 i, y, base, cnt, col, sec, min, hours, lo, mid, hi;
+    s32 i, y, base, cnt, col, sec, min, hours, low, mid, high;
 
     if (parts & 1) {
         if (line != gShopNeedleLine) {
@@ -930,33 +930,33 @@ void shopDrawColumn(s32 line, void *pri, s32 parts) {
         formatText(buf, gFormatPlayTime, hours, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         formatText(buf, gFormatMoney, gSave.money);
-        lo = gSave.money % 1000;
+        low = gSave.money % 1000;
         mid = (gSave.money / 1000) % 1000;
-        hi = (gSave.money / 1000 / 1000) % 1000;
+        high = (gSave.money / 1000 / 1000) % 1000;
         *(NumText *)buf = gShopBlankNumber;
-        if (mid == 0 && hi == 0) {
-            formatText(b1, gShopFormat3, lo);
+        if (mid == 0 && high == 0) {
+            formatText(textLow, gShopFormat3, low);
         } else {
-            formatText(b1, gShopFormat3Zeros, lo);
+            formatText(textLow, gShopFormat3Zeros, low);
         }
-        if (hi == 0) {
-            formatText(b2, gShopFormat3, mid);
+        if (high == 0) {
+            formatText(textMid, gShopFormat3, mid);
         } else {
-            formatText(b2, gShopFormat3Zeros, mid);
+            formatText(textMid, gShopFormat3Zeros, mid);
         }
-        formatText(b3, gShopFormat3, hi);
-        buf[8] = b1[0];
-        buf[9] = b1[1];
-        buf[0xA] = b1[2];
-        if (mid > 0 || hi > 0) {
-            buf[4] = b2[0];
-            buf[5] = b2[1];
-            buf[6] = b2[2];
+        formatText(textHigh, gShopFormat3, high);
+        buf[8] = textLow[0];
+        buf[9] = textLow[1];
+        buf[0xA] = textLow[2];
+        if (mid > 0 || high > 0) {
+            buf[4] = textMid[0];
+            buf[5] = textMid[1];
+            buf[6] = textMid[2];
             buf[7] = ',';
-            if (hi > 0) {
-                buf[0] = b3[0];
-                buf[1] = b3[1];
-                buf[2] = b3[2];
+            if (high > 0) {
+                buf[0] = textHigh[0];
+                buf[1] = textHigh[1];
+                buf[2] = textHigh[2];
                 buf[3] = ',';
             }
         }
@@ -969,11 +969,11 @@ void shopDrawColumn(s32 line, void *pri, s32 parts) {
 void smithDrawColumn(s32 line, s32 page, void *pri, s32 parts) {
     Angles angles = gShopNeedleAngles;
     u8 buf[0x10];
-    u8 b1[8];
-    u8 b2[8];
-    u8 b3[8];
+    u8 textLow[8];
+    u8 textMid[8];
+    u8 textHigh[8];
     s32 shopBrightness = gShopBrightness;
-    s32 i, y, col, base, cnt, hours, min, sec, lo, mid, hi, n;
+    s32 i, y, col, base, cnt, hours, min, sec, low, mid, high, n;
 
     if (parts & 1) {
         if (line != gSmithNeedleLine) {
@@ -1025,33 +1025,33 @@ void smithDrawColumn(s32 line, s32 page, void *pri, s32 parts) {
         formatText(buf, gFormatPlayTime, hours, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         formatText(buf, gFormatMoney, gSave.money);
-        lo = gSave.money % 1000;
+        low = gSave.money % 1000;
         mid = (gSave.money / 1000) % 1000;
-        hi = (gSave.money / 1000 / 1000) % 1000;
+        high = (gSave.money / 1000 / 1000) % 1000;
         *(NumText *)buf = gShopBlankNumber;
-        if (mid == 0 && hi == 0) {
-            formatText(b1, gShopFormat3, lo);
+        if (mid == 0 && high == 0) {
+            formatText(textLow, gShopFormat3, low);
         } else {
-            formatText(b1, gShopFormat3Zeros, lo);
+            formatText(textLow, gShopFormat3Zeros, low);
         }
-        if (hi == 0) {
-            formatText(b2, gShopFormat3, mid);
+        if (high == 0) {
+            formatText(textMid, gShopFormat3, mid);
         } else {
-            formatText(b2, gShopFormat3Zeros, mid);
+            formatText(textMid, gShopFormat3Zeros, mid);
         }
-        formatText(b3, gShopFormat3, hi);
-        buf[8] = b1[0];
-        buf[9] = b1[1];
-        buf[0xA] = b1[2];
-        if (mid > 0 || hi > 0) {
-            buf[4] = b2[0];
-            buf[5] = b2[1];
-            buf[6] = b2[2];
+        formatText(textHigh, gShopFormat3, high);
+        buf[8] = textLow[0];
+        buf[9] = textLow[1];
+        buf[0xA] = textLow[2];
+        if (mid > 0 || high > 0) {
+            buf[4] = textMid[0];
+            buf[5] = textMid[1];
+            buf[6] = textMid[2];
             buf[7] = ',';
-            if (hi > 0) {
-                buf[0] = b3[0];
-                buf[1] = b3[1];
-                buf[2] = b3[2];
+            if (high > 0) {
+                buf[0] = textHigh[0];
+                buf[1] = textHigh[1];
+                buf[2] = textHigh[2];
                 buf[3] = ',';
             }
         }

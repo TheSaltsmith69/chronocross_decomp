@@ -87,15 +87,15 @@ void programFrame(void) {
 
 /* The same as flattenTask. */
 void flattenTask2(ScaleFade *fade) {
-    s16 dt = gFrames;
+    s16 frames = gFrames;
     Actor *actor;
     s16 flatness;
-    if (dt != 0) {
+    if (frames != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
             flatness = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
-        fade->time += dt;
+        fade->time += frames;
         if (fade->duration < fade->time) {
             flatness = fade->to;
             taskFree(fade);
@@ -106,15 +106,15 @@ void flattenTask2(ScaleFade *fade) {
 
 /* Change the height of a character over time. */
 void flattenTask(ScaleFade *fade) {
-    s16 dt = gFrames;
+    s16 frames = gFrames;
     Actor *actor;
     s16 flatness;
-    if (dt != 0) {
+    if (frames != 0) {
         actor = fade->target->actor;
         if (fade->duration != 0) {
             flatness = fade->from + (fade->to - fade->from) * fade->time / fade->duration;
         }
-        fade->time += dt;
+        fade->time += frames;
         if (fade->duration < fade->time) {
             flatness = fade->to;
             taskFree(fade);

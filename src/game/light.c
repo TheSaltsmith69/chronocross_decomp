@@ -27,11 +27,11 @@ void lightOff(s32 light) {
 #define LIGHT_ROW() \
     s32 n, unused, v; \
     \
-    d.vx = gLights[i].pos.vx - pos->vx; \
-    d.vy = gLights[i].pos.vy - pos->vy; \
-    d.vz = gLights[i].pos.vz - pos->vz; \
-    n = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz); \
-    VectorNormalSS(&d, &d); \
+    dir.vx = gLights[i].pos.vx - pos->vx; \
+    dir.vy = gLights[i].pos.vy - pos->vy; \
+    dir.vz = gLights[i].pos.vz - pos->vz; \
+    n = SquareRoot0(dir.vx * dir.vx + dir.vy * dir.vy + dir.vz * dir.vz); \
+    VectorNormalSS(&dir, &dir); \
     if (gProgramKind == 0) { \
         v = gLights[i].brightness - (n * (gLights[i].falloff << 3) >> 12); \
     } else { \
@@ -43,23 +43,23 @@ void lightOff(s32 light) {
     if (v > 0x7FFF) { \
         v = 0x7FFF; \
     } \
-    d.vx = d.vx * v >> 12; \
-    d.vy = d.vy * v >> 12; \
-    d.vz = d.vz * v >> 12; \
+    dir.vx = dir.vx * v >> 12; \
+    dir.vy = dir.vy * v >> 12; \
+    dir.vz = dir.vz * v >> 12; \
     if (reverse != 0) { \
-        light.m[i][0] = -d.vx; \
-        light.m[i][1] = -d.vy; \
-        light.m[i][2] = -d.vz; \
+        light.m[i][0] = -dir.vx; \
+        light.m[i][1] = -dir.vy; \
+        light.m[i][2] = -dir.vz; \
     } else { \
-        light.m[i][0] = d.vx; \
-        light.m[i][1] = d.vy; \
-        light.m[i][2] = d.vz; \
+        light.m[i][0] = dir.vx; \
+        light.m[i][1] = dir.vy; \
+        light.m[i][2] = dir.vz; \
     }
 
 /* Light something at pos with the three lights. */
 void lightsApply(SVECTOR *pos, s32 reverse) {
     MATRIX light, color;
-    SVECTOR d;
+    SVECTOR dir;
     s32 i;
 
     memset(&light, 0, sizeof(MATRIX));
@@ -77,7 +77,7 @@ void lightsApply(SVECTOR *pos, s32 reverse) {
 /* The same for something that matrix turns. (A mistake: the first rows are turned more than once.) */
 void lightsApplyTurned(SVECTOR *pos, MATRIX *matrix, s32 reverse) {
     MATRIX light, color;
-    SVECTOR d;
+    SVECTOR dir;
     s32 i;
 
     memset(&light, 0, sizeof(MATRIX));

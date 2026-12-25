@@ -673,15 +673,15 @@ void effectClearCommandFunc(void) {
 /* Task: the color of a flash over the whole screen. */
 void flashTask(FlashFade *t) {
     CVECTOR color;
-    s16 dt = gFrames;
+    s16 frames = gFrames;
 
-    if (dt != 0) {
+    if (frames != 0) {
         if (t->duration != 0) {
             color.r = FADE(t, t->from.r, t->to.r);
             color.g = FADE(t, t->from.g, t->to.g);
             color.b = FADE(t, t->from.b, t->to.b);
         }
-        t->time += dt;
+        t->time += frames;
         if (t->duration < t->time) {
             color = t->to;
             taskFree(t);
@@ -757,9 +757,9 @@ void blurTask(BlurFade *t) {
     CVECTOR color;
     SVECTOR move, rot;
     DVECTOR middle;
-    s16 dt = gFrames;
+    s16 frames = gFrames;
 
-    if (dt != 0) {
+    if (frames != 0) {
         if (t->duration != 0) {
             color.r = FADE(t, t->from.r, t->to.r);
             color.g = FADE(t, t->from.g, t->to.g);
@@ -773,7 +773,7 @@ void blurTask(BlurFade *t) {
             middle.vx = FADE(t, t->middleFrom.vx, t->middleTo.vx);
             middle.vy = FADE(t, t->middleFrom.vy, t->middleTo.vy);
         }
-        t->time += dt;
+        t->time += frames;
         if (t->time > t->duration) {
             color = t->to;
             rot = t->rotTo;

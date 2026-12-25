@@ -184,7 +184,7 @@ void actorUpdateMotion(Actor *actor) {
     SVECTOR rot, lastRot;
     VECTOR pos, lastPos;
     Bone *bone;
-    s32 n, i, nwords, dt;
+    s32 n, i, nwords, frames;
     s32 *keys, *lastKeys;
     s32 k, lastK;
     s32 time, length, lastTime, lastLength;
@@ -245,7 +245,7 @@ void actorUpdateMotion(Actor *actor) {
         } while (--n);
         switch ((actor->flags & ACTOR_BLEND_HOW) >> 13) {
         case 1:                         /* fast, then slower: a quarter of what is left */
-            for (dt = gFrames; dt != 0; dt--) {
+            for (frames = gFrames; frames != 0; frames--) {
                 i = 0x1000 - w;
                 if (i < 4) {
                     w = 0x1000;
@@ -363,24 +363,24 @@ void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
 void motionBetweenBone(Bone *boneData, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
     SVECTOR rotA, rotB;
     VECTOR posA, posB;
-    KeyVec *a, *b;
+    KeyVec *keyA, *keyB;
     s16 part = (time & 0xFF) << 4;
 
     time >>= 8;
     if (bits[(bone * 2) >> 5] & 1) {
         if (!boneData->info->flags.b.own) {
-            GET_KEYS(a, b, rot)
-            COPY_VECTOR(rotA, a);
-            COPY_VECTOR(rotB, b);
+            GET_KEYS(keyA, keyB, rot)
+            COPY_VECTOR(rotA, keyA);
+            COPY_VECTOR(rotB, keyB);
             rotShortestWay(&rotB, &rotA);
             MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, &boneData->rot);
         }
         n++;
     }
     if (bits[(bone * 2) >> 5] & 2) {
-        GET_KEYS(a, b, pos)
-        COPY_VECTOR(posA, a);
-        COPY_VECTOR(posB, b);
+        GET_KEYS(keyA, keyB, pos)
+        COPY_VECTOR(posA, keyA);
+        COPY_VECTOR(posB, keyB);
         MIX_VECTORS(&posA, 0x1000 - part, &posB, part, &boneData->pos);
     }
 }
@@ -389,29 +389,29 @@ void motionBetweenBone(Bone *boneData, KeyVec **keys, u32 *bits, s32 bone, s32 t
 void motionBetweenPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos) {
     SVECTOR rotA, rotB;
     VECTOR posA, posB;
-    KeyVec *a, *b;
+    KeyVec *keyA, *keyB;
     s16 part = (time & 0xFF) << 4;
 
     time >>= 8;
     if (bits[(bone * 2) >> 5] & 1) {
-        GET_KEYS(a, b, rot)
-        COPY_VECTOR(rotA, a);
-        COPY_VECTOR(rotB, b);
+        GET_KEYS(keyA, keyB, rot)
+        COPY_VECTOR(rotA, keyA);
+        COPY_VECTOR(rotB, keyB);
         rotShortestWay(&rotB, &rotA);
         MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, rot);
         n++;
     } else {
-        a = &((KeyBone *)keys[0])[bone].rot;
-        COPY_VECTOR(*rot, a);
+        keyA = &((KeyBone *)keys[0])[bone].rot;
+        COPY_VECTOR(*rot, keyA);
     }
     if (bits[(bone * 2) >> 5] & 2) {
-        GET_KEYS(a, b, pos)
-        COPY_VECTOR(posA, a);
-        COPY_VECTOR(posB, b);
+        GET_KEYS(keyA, keyB, pos)
+        COPY_VECTOR(posA, keyA);
+        COPY_VECTOR(posB, keyB);
         MIX_VECTORS(&posA, 0x1000 - part, &posB, part, pos);
     } else {
-        a = &((KeyBone *)keys[0])[bone].pos;
-        COPY_VECTOR(*pos, a);
+        keyA = &((KeyBone *)keys[0])[bone].pos;
+        COPY_VECTOR(*pos, keyA);
     }
 }
 
@@ -463,14 +463,14 @@ void actorGetPointPos(Actor *actor, s32 point, VECTOR *pos) {
 
 /* The box around it, as it is now, but not turned: from the places of its bones. */
 void actorGetBox(Actor *actor, SVECTOR *min, SVECTOR *max) {
-    SVECTOR lo, hi, r, v;
+    SVECTOR lowest, highest, r, v;
     VECTOR turned;
     MATRIX matrix;
     s32 unused[16]; /* FAKE: unused */
     s32 i;
 
-    lo.vx = lo.vy = lo.vz = 0x7FFF;
-    hi.vx = hi.vy = hi.vz = -0x8000;
+    lowest.vx = lowest.vy = lowest.vz = 0x7FFF;
+    highest.vx = highest.vy = highest.vz = -0x8000;
     r.vx = -actor->rot.vx;
     r.vy = -actor->rot.vy;
     r.vz = -actor->rot.vz;
@@ -487,27 +487,27 @@ void actorGetBox(Actor *actor, SVECTOR *min, SVECTOR *max) {
         gte_ldv0(&v);
         gte_rt();
         gte_stlvnl(&turned);
-        if (turned.vx < lo.vx) {
-            lo.vx = turned.vx;
+        if (turned.vx < lowest.vx) {
+            lowest.vx = turned.vx;
         }
-        if (turned.vx > hi.vx) {
-            hi.vx = turned.vx;
+        if (turned.vx > highest.vx) {
+            highest.vx = turned.vx;
         }
-        if (turned.vy < lo.vy) {
-            lo.vy = turned.vy;
+        if (turned.vy < lowest.vy) {
+            lowest.vy = turned.vy;
         }
-        if (turned.vy > hi.vy) {
-            hi.vy = turned.vy;
+        if (turned.vy > highest.vy) {
+            highest.vy = turned.vy;
         }
-        if (turned.vz < lo.vz) {
-            lo.vz = turned.vz;
+        if (turned.vz < lowest.vz) {
+            lowest.vz = turned.vz;
         }
-        if (turned.vz > hi.vz) {
-            hi.vz = turned.vz;
+        if (turned.vz > highest.vz) {
+            highest.vz = turned.vz;
         }
     }
-    *min = lo;
-    *max = hi;
+    *min = lowest;
+    *max = highest;
 }
 
 /* The matrix of a bone without a motion: in its parent, ... */
@@ -610,7 +610,7 @@ void headLookMove(Actor *actor, Bone *unused, s32 bone) {
     VECTOR scale, v, u;
     SVECTOR now, goal;
     s32 slow = actor->headSlow;
-    s32 lo, hi, n;
+    s32 lowest, highest, n;
 
     boneRestWorldMatrix(actor, bone, &matrix);
     actorGetPointPos(actor, POINT_HEAD, &u);
@@ -628,17 +628,17 @@ void headLookMove(Actor *actor, Bone *unused, s32 bone) {
     rotToDirection(&v, &goal);
     rotToDirection(&actor->headDir, &now);
     if (goal.vz < now.vz) {
-        lo = goal.vz;
-        hi = now.vz;
+        lowest = goal.vz;
+        highest = now.vz;
     } else {
-        lo = now.vz;
-        hi = goal.vz;
+        lowest = now.vz;
+        highest = goal.vz;
     }
-    if (lo < -0x180) {
-        lo = -0x180;
+    if (lowest < -0x180) {
+        lowest = -0x180;
     }
-    if (hi > 0x200) {
-        hi = 0x200;
+    if (highest > 0x200) {
+        highest = 0x200;
     }
     n = gFrames;
     u = actor->headDir;
@@ -653,10 +653,10 @@ void headLookMove(Actor *actor, Bone *unused, s32 bone) {
         } else if (now.vx < -0x200) {
             now.vx = -0x200;
         }
-        if (now.vz > hi) {
-            now.vz = hi;
-        } else if (now.vz < lo) {
-            now.vz = lo;
+        if (now.vz > highest) {
+            now.vz = highest;
+        } else if (now.vz < lowest) {
+            now.vz = lowest;
         }
         RotMatrix(&now, &r);
         v.vx = 0;

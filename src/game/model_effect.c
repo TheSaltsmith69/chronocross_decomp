@@ -736,10 +736,10 @@ void modelDrawGT4(u16 n, ModelGT4 *face, ModelGT4 *mixFace, u32 *ot, u8 moveU, u
 /* What follows a polygon without a texture: the packet that says how to blend it. */
 #define ADD_BLEND_MODE() \
     if (blend && !(flags & DRAW_REFLECT)) { \
-        d = (DR_TPAGE *)p; \
-        p += sizeof(DR_TPAGE); \
-        setDrawTPage(d, 0, 1, getTPage(0, blend, 0, 0)); \
-        AddPrim(ot + z, d); \
+        mode = (DR_TPAGE *)packet; \
+        packet += sizeof(DR_TPAGE); \
+        setDrawTPage(mode, 0, 1, getTPage(0, blend, 0, 0)); \
+        AddPrim(ot + z, mode); \
     }
 
 extern CVECTOR gPlainColor;
@@ -755,10 +755,10 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     s32 depth;
     SVECTOR *normals;
     u32 flags;
-    u8 *p;
+    u8 *packet;
     SVECTOR *v;
     u32 i;
-    DR_TPAGE *d;
+    DR_TPAGE *mode;
 
     depth = gModelDepth;
     normals = gModelNormals;
@@ -772,7 +772,7 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     if (gPacket + n * sizeof(POLY_FT3) > gPacketEnd) {
         return;
     }
-    p = gPacket;
+    packet = gPacket;
     i = n;
     for (; i != 0; i--, gModelFace++, face++) {
         v = gModelVerts;
@@ -786,8 +786,8 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             colorMulClamp(&mixed, &mixed, &tint);
         }
         if (flags & DRAW_REFLECT) {
-#define P ((POLY_FT3 *)p)
-            gte_stsxy3_ft3(p);
+#define P ((POLY_FT3 *)packet)
+            gte_stsxy3_ft3(packet);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
@@ -806,14 +806,14 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyFT3(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_FT3);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_FT3);
 #undef P
         } else {
-#define P ((POLY_F3 *)p)
-            gte_stsxy3_f3(p);
+#define P ((POLY_F3 *)packet)
+            gte_stsxy3_f3(packet);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
                     ColorMatCol(&gModelFaceNormals[gModelFace], &mixed, (CVECTOR *)&P->r0, 4);
@@ -825,15 +825,15 @@ void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyF3(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_F3);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_F3);
             ADD_BLEND_MODE();
 #undef P
         }
     }
-    gPacket = p;
+    gPacket = packet;
 }
 
 /* F4 */
@@ -847,10 +847,10 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     s32 depth;
     SVECTOR *normals;
     u32 flags;
-    u8 *p;
+    u8 *packet;
     SVECTOR *v;
     u32 i;
-    DR_TPAGE *d;
+    DR_TPAGE *mode;
 
     depth = gModelDepth;
     normals = gModelNormals;
@@ -864,7 +864,7 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     if (gPacket + n * sizeof(POLY_FT4) > gPacketEnd) {
         return;
     }
-    p = gPacket;
+    packet = gPacket;
     i = n;
     for (; i != 0; i--, gModelFace++, face++) {
         v = gModelVerts;
@@ -878,9 +878,9 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             colorMulClamp(&mixed, &mixed, &tint);
         }
         if (flags & DRAW_REFLECT) {
-#define P ((POLY_FT4 *)p)
+#define P ((POLY_FT4 *)packet)
             UNUSED_SLOT();
-            gte_stsxy3_ft3(p);
+            gte_stsxy3_ft3(packet);
             PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
@@ -901,14 +901,14 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyFT4(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_FT4);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_FT4);
 #undef P
         } else {
-#define P ((POLY_F4 *)p)
-            gte_stsxy3_f3(p);
+#define P ((POLY_F4 *)packet)
+            gte_stsxy3_f3(packet);
             PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
@@ -921,15 +921,15 @@ void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyF4(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_F4);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_F4);
             ADD_BLEND_MODE();
 #undef P
         }
     }
-    gPacket = p;
+    gPacket = packet;
 }
 
 /* The color that fog changes for polygons without a texture. */
@@ -1032,9 +1032,9 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
     s32 partG;
     SVECTOR *normals;
     u32 flags;
-    u8 *p;
+    u8 *packet;
     SVECTOR *v;
-    DR_TPAGE *d;
+    DR_TPAGE *mode;
 
     depth = gModelDepth;
     normals = gModelNormals;
@@ -1050,7 +1050,7 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
     if (gPacket + n * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) > gPacketEnd) {
         return;
     }
-    p = gPacket;
+    packet = gPacket;
     i = n;
     for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         UNUSED_SLOT();
@@ -1075,8 +1075,8 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
             colorMulClamp(&c2, &c2, &tint);
         }
         if (flags & DRAW_REFLECT) {
-#define P ((POLY_GT3 *)p)
-            gte_stsxy3_gt3(p);
+#define P ((POLY_GT3 *)packet)
+            gte_stsxy3_gt3(packet);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
@@ -1101,14 +1101,14 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
             }
             setPolyGT3(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_GT3);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_GT3);
 #undef P
         } else {
-#define P ((POLY_G3 *)p)
-            gte_stsxy3_ft3(p);
+#define P ((POLY_G3 *)packet)
+            gte_stsxy3_ft3(packet);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
                     ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0, 4);
@@ -1126,15 +1126,15 @@ void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32
             }
             setPolyG3(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_G3);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_G3);
             ADD_BLEND_MODE();
 #undef P
         }
     }
-    gPacket = p;
+    gPacket = packet;
 }
 
 /* G4 */
@@ -1154,9 +1154,9 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
     s32 partG;
     SVECTOR *normals;
     u32 flags;
-    u8 *p;
+    u8 *packet;
     SVECTOR *v;
-    DR_TPAGE *d;
+    DR_TPAGE *mode;
 
     depth = gModelDepth;
     normals = gModelNormals;
@@ -1172,7 +1172,7 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
     if (gPacket + n * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) > gPacketEnd) {
         return;
     }
-    p = gPacket;
+    packet = gPacket;
     i = n;
     for (; i != 0; i--, gModelFace++, face++, mixFace++) {
         UNUSED_SLOT();
@@ -1200,8 +1200,8 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
             colorMulClamp(&c3, &c3, &tint);
         }
         if (flags & DRAW_REFLECT) {
-#define P ((POLY_GT4 *)p)
-            gte_stsxy3_gt3(p);
+#define P ((POLY_GT4 *)packet)
+            gte_stsxy3_gt3(packet);
             PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
@@ -1231,14 +1231,14 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
             }
             setPolyGT4(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_GT4);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_GT4);
 #undef P
         } else {
-#define P ((POLY_G4 *)p)
-            gte_stsxy3_ft3(p);
+#define P ((POLY_G4 *)packet)
+            gte_stsxy3_ft3(packet);
             PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
@@ -1260,15 +1260,15 @@ void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32
             }
             setPolyG4(P);
             if (semi) {
-                SetSemiTrans(p, 1);
+                SetSemiTrans(packet, 1);
             }
-            AddPrim(ot + z, p);
-            p += sizeof(POLY_G4);
+            AddPrim(ot + z, packet);
+            packet += sizeof(POLY_G4);
             ADD_BLEND_MODE();
 #undef P
         }
     }
-    gPacket = p;
+    gPacket = packet;
 }
 
 /* Lens flare: count images on the line from a light through the middle of the screen, and light all

@@ -254,9 +254,9 @@ void programFrame(void) {
     s32 i, j, part;
     u8 b;
     s32 r, g;
-    u8 r2, g2, b2;
+    u8 newR, newG, newB;
     u16 light;
-    u32 px;
+    u32 pixel;
     u16 *dst;
     s32 v;
 
@@ -278,19 +278,19 @@ void programFrame(void) {
             v = 0x1000 - part;
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < 0x100; j++) {
-                    px = gPaletteBefore[i][j];
+                    pixel = gPaletteBefore[i][j];
                     dst = (u16 *)(j * 2 + (s32)gPaletteNow[i]);
-                    r = px >> 10;
-                    g = px >> 5;
+                    r = pixel >> 10;
+                    g = pixel >> 5;
                     r &= 0x1F;
                     g &= 0x1F;
                     b = *(u8 *)&gPaletteBefore[i][j] & 0x1F;
                     light = (r + g + b) / 3;
-                    r2 = (u32)(light * part + r * v) >> 12;
-                    g2 = (u32)(light * part + g * v) >> 12;
-                    b2 = (u32)(light * part + b * v) >> 12;
-                    if (px != 0) {
-                        *dst = (r2 << 10) | -0x8000 | (g2 << 5) | b2;
+                    newR = (u32)(light * part + r * v) >> 12;
+                    newG = (u32)(light * part + g * v) >> 12;
+                    newB = (u32)(light * part + b * v) >> 12;
+                    if (pixel != 0) {
+                        *dst = (newR << 10) | -0x8000 | (newG << 5) | newB;
                     } else {
                         *dst = 0;
                     }
@@ -552,7 +552,7 @@ void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
 /* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     CVECTOR colors[3];
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     u32 pageBits;
     PolyGT3 *poly = (PolyGT3 *)gPacket;
@@ -565,13 +565,13 @@ void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, C
     gte_stopz(&otz);
     gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -735,7 +735,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
 void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     Point sxy[4];
     CVECTOR colors[4];
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     u32 pageBits;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
@@ -754,13 +754,13 @@ void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CV
     *(s32 *)&poly->x2 = *(s32 *)&sxy[2];
     gte_stsxy(&poly->x3);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {

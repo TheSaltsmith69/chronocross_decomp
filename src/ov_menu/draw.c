@@ -1154,8 +1154,8 @@ void menuDrawColumn(s32 n, void *ot, s32 parts, s32 page) {
         {-0x450, -0x4E0, -0x59A, 0, 0, 0},
         {-0x300, -0x450, 0, 0, 0, 0},
     };
-    u8 buf[16], b1[8], b2[8], b3[8];
-    s32 i, v, color, part, base, cnt, h, minutes, seconds, lo, mid, hi;
+    u8 buf[16], textLow[8], textMid[8], textHigh[8];
+    s32 i, v, color, part, base, cnt, h, minutes, seconds, low, mid, high;
 
     if (parts & 1) {
         if (page != gNeedlePage) {
@@ -1230,34 +1230,34 @@ void menuDrawColumn(s32 n, void *ot, s32 parts, s32 page) {
         formatText(buf, "%03d:%02d:%02d", h, minutes, seconds);
         menuDrawSmallDigitsWhite(0x94, 0x17E, buf, ot);
         formatText(buf, "%9d", gSave.money);
-        lo = gSave.money % 1000;
+        low = gSave.money % 1000;
         mid = gSave.money / 1000 % 1000;
-        hi = gSave.money / 1000 / 1000 % 1000;
+        high = gSave.money / 1000 / 1000 % 1000;
         __builtin_strcpy(buf, "           ");
-        if (mid == 0 && hi == 0) {
-            formatText(b1, "%3d", lo);
+        if (mid == 0 && high == 0) {
+            formatText(textLow, "%3d", low);
         } else {
-            formatText(b1, "%03d", lo);
+            formatText(textLow, "%03d", low);
         }
-        if (hi == 0) {
-            formatText(b2, "%3d", mid);
+        if (high == 0) {
+            formatText(textMid, "%3d", mid);
         } else {
-            formatText(b2, "%03d", mid);
+            formatText(textMid, "%03d", mid);
         }
-        formatText(b3, "%3d", hi);
-        buf[8] = b1[0];
-        buf[9] = b1[1];
-        buf[10] = b1[2];
-        if (mid > 0 || hi > 0) {
-            buf[4] = b2[0];
-            buf[5] = b2[1];
-            buf[6] = b2[2];
+        formatText(textHigh, "%3d", high);
+        buf[8] = textLow[0];
+        buf[9] = textLow[1];
+        buf[10] = textLow[2];
+        if (mid > 0 || high > 0) {
+            buf[4] = textMid[0];
+            buf[5] = textMid[1];
+            buf[6] = textMid[2];
             buf[7] = ',';
         }
-        if (hi > 0) {
-            buf[0] = b3[0];
-            buf[1] = b3[1];
-            buf[2] = b3[2];
+        if (high > 0) {
+            buf[0] = textHigh[0];
+            buf[1] = textHigh[1];
+            buf[2] = textHigh[2];
             buf[3] = ',';
         }
         menuDrawSmallDigitsWhite(0x7C, 0x190, buf, ot);

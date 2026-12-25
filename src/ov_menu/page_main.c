@@ -243,10 +243,10 @@ s32 mainPage(void) {
         break;
     }
     if (gMenu.page != 4) {
-        s32 y0 = 0x2A;
+        s32 listY = 0x2A;
 
         for (i = 0; i < gPartyCount; i++) {
-            menuDrawMember(x + i * 16 + gMemberX[i], i * 0x54 + y0 + gMemberY[i], i, 0, gOt + 5);
+            menuDrawMember(x + i * 16 + gMemberX[i], i * 0x54 + listY + gMemberY[i], i, 0, gOt + 5);
         }
     }
     switch (gMenu.page) {

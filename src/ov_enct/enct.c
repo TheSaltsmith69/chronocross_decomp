@@ -1875,7 +1875,7 @@ s32 enctOpening(void) {
 /* Copy the picture on the screen to (448, 256) for that effect, with the mask bit set, and clear
  * both frame buffers to white. */
 void enctCopyScreen(void) {
-    DR_STP on;
+    DR_STP stp;
     DR_MOVE move;
     RECT r;
     DISPENV env;
@@ -1883,10 +1883,10 @@ void enctCopyScreen(void) {
     RECT all;
 
     gTimeShifterNow = 0;
-    setlen(&on, 2);
-    on.code[0] = 0xE6000001;
-    on.code[1] = 0;
-    DrawPrim(&on);
+    setlen(&stp, 2);
+    stp.code[0] = 0xE6000001;
+    stp.code[1] = 0;
+    DrawPrim(&stp);
     DrawSync(0);
     GetDispEnv(&env);
     r = env.disp;

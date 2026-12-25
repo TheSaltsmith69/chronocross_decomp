@@ -304,8 +304,8 @@ void hitFinishFixed(void) {
 
 /* Damage of an attack: critical hits, luck. */
 void hitAttackDamage(void) {
-    s32 lo = 0;
-    s32 hi = 0xF;
+    s32 from = 0;
+    s32 needed = 0xF;
     u8 weaponLuck;
 
     if (gHit.resisted != 0) {
@@ -313,12 +313,12 @@ void hitAttackDamage(void) {
     }
     gHit.colored = gHit.reduced * gHit.colors / 1000;
     if (gHit.toStatus[0] & 0x100) {
-        lo = 5;
+        from = 5;
     }
     if ((gBattleChars[gHit.who].flags >> 15) & 1) {
-        hi = 7;
+        needed = 7;
     }
-    if ((u16)randomRange(lo, gHit.criticalRange) >= hi) {
+    if ((u16)randomRange(from, gHit.criticalRange) >= needed) {
         gHit.critical = 1;
     }
     if (gHit.critical != 0) {
@@ -707,21 +707,21 @@ u8 statusTry(s32 first, s32 second) {
         for (i = 0; i < 0x20; i++) {
             if (hasStatusBit(v[j], (u8)i) != 0) {
                 if (!(gHit.immune[j] & statusBit((u8)i))) {
-                    u8 ok;
+                    u8 byChance;
 
                     if (hasStatusBit(gHit.weak[j], (u8)i) != 0) {
                         chance = h << 1;
                     } else {
                         chance = h;
                     }
-                    ok = 1;
+                    byChance = 1;
                     if (byItem) {
                         if (j == 1 && (i < 6 || i > 0x1C)) {
                             statusAdd((u8)i, 1);
-                            ok = 0;
+                            byChance = 0;
                         }
                     }
-                    if (ok) {
+                    if (byChance) {
                         if (chance >= (u16)randomRange(1, 0x63)) {
                             statusAdd((u8)i, (u8)j);
                             r = 1;

@@ -415,13 +415,13 @@ void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v) {
     }
 }
 
-#define gPacket (sp->script)
+#define gPacket (scratch->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(ChainPoint *point, s32 *ot) {
     s32 depthPart, flag;
     s32 dir, cnt, i, maxCount;
-    ParticleGen *sp;
+    ParticleGen *scratch;
     u32 v, old, z;
     LineG2 *line;
     DrawModePacket *packet;
@@ -433,7 +433,7 @@ void chainDraw(ChainPoint *point, s32 *ot) {
     SetTransMatrix(gCameraMatrix);
     maxCount = 12;
     i = 0;
-    sp = (ParticleGen *)0x1F800000;
+    scratch = (ParticleGen *)0x1F800000;
     for (; i < 0x3B; i++, cnt++) {
         old = v;
         if (dir) {
@@ -542,9 +542,9 @@ s32 chainAttack(s32 chain) {
         v.vy = gChains[chain].pos.vy + (gChains[chain].vy * t >> 12);
         v.vz = gChains[chain].pos.vz + (gChains[chain].vz * t >> 12);
         if (t < 30) {
-            s32 r2 = rsin(t * 68);
+            s32 sin = rsin(t * 68);
             gUnused7B10 = 5;
-            v.vy -= r2 * 500 >> 12;
+            v.vy -= sin * 500 >> 12;
         }
         chainStepShort(gChains[chain].trail, 0x14, 0, &v);
         r = 0;

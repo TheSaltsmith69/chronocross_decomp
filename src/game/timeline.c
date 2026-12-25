@@ -773,14 +773,14 @@ Resource *effectGenCopyFor(Resource *gen, s32 caster, s32 target) {
 }
 
 /* All commands of a script for this caster and target. */
-#define msg ((EffectMsg *)c)
+#define msg ((EffectMsg *)command)
 
 /* Put the caster and the target into all commands of a script that need them. */
 void timelineSetTargets(void *script, s32 caster, s32 target) {
-    ScriptCommand *c = (ScriptCommand *)((Script *)script)->commands;
+    ScriptCommand *command = (ScriptCommand *)((Script *)script)->commands;
 
-    while (c != NULL) {
-        switch (c->code) {
+    while (command != NULL) {
+        switch (command->code) {
         case COMMAND_LAST:
             return;
         case EFC_TARGET_COLOR:
@@ -809,7 +809,7 @@ void timelineSetTargets(void *script, s32 caster, s32 target) {
             msg->w[2] = (s32)effectGenCopyFor((Resource *)msg->w[2], caster, target);
             break;
         }
-        c = nextCommand(c);
+        command = nextCommand(command);
     }
 }
 #undef msg

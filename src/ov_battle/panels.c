@@ -134,7 +134,7 @@ s32 drawPanels(void) {
     s32 i;
     u8 neg;
     s32 t;
-    u8 on = 1;
+    u8 shown = 1;
     s32 k, j, value, count, base;
     u8 col;
     s16 v, w;
@@ -189,8 +189,8 @@ s32 drawPanels(void) {
                 }
             }
             if ((gControllers->held & 0x100) && gEffectRuns)
-                on = 0;
-            if (on == 0)
+                shown = 0;
+            if (shown == 0)
                 continue;
             fontSelect(0x10);
             splitDigits(gPanelHp[i]);
@@ -303,18 +303,18 @@ s32 drawPanels(void) {
         }
         gStatusRefresh.v = 0;
     }
-    on = 1;
+    shown = 1;
     if (gControllers->held & 0x100)
-        on = gEffectRuns == 0;
-    if (on) {
+        shown = gEffectRuns == 0;
+    if (shown) {
         monsterListDraw();
         windowsDrawTexts();
     }
     if (gBattle.displayOn) {
-        on = 1;
+        shown = 1;
         if (gControllers->held & 0x100)
-            on = gEffectRuns == 0;
-        if (on) {
+            shown = gEffectRuns == 0;
+        if (shown) {
             menuDraw();
             drawUsedElement();
             drawField();

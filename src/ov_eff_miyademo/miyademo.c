@@ -89,7 +89,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     s32 n, message;
     TimHead *targetWho;
-    s32 cnt, n2;
+    s32 cnt, size;
     ResourceHead *h, *head;
     ScriptName *name;
 
@@ -154,9 +154,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             timelineStartByName(0x6179696D);
         }
         h = (ResourceHead *)((((gGroundBlock->prev & 0x1FFFFF) << 2) | 0x80000000) + 8);
-        n2 = memSize(h);
-        if ((u32)n2 >= 0x11) {
-            h = (ResourceHead *)memAllocAt(n2, h);
+        size = memSize(h);
+        if ((u32)size >= 0x11) {
+            h = (ResourceHead *)memAllocAt(size, h);
             memClear(h, 0xC);
             resourceInit((Resource *)h);
             h->name = 0x6C6C6966;
@@ -193,7 +193,7 @@ void groundFileShrink(GroundFileHead *file) {
     GroundFileHead *head, *copy;
     TimHead *tim;
     u8 headKind;
-    s32 i, n, sz, len;
+    s32 i, n, size, len;
     s32 *op;
 
     DrawSync(0);

@@ -120,12 +120,12 @@ void itemDrawCharacters(s32 left, s32 top) {
 s32 itemPage(void) {
     u8 buf[8];
     u8 num[8];
-    s32 i, j, n, barCount, arrow, idx, item, who, x0, y0, x1, y1, px, py, color, target, v1, v2, nextPage;
+    s32 i, j, n, barCount, arrow, idx, item, who, listX, listY, infoX, infoY, textX, textY, color, target, entry, chosen, nextPage;
 
-    x0 = 0xFD;
-    y0 = 0x1B;
-    x1 = 0xFD;
-    y1 = 0x14C;
+    listX = 0xFD;
+    listY = 0x1B;
+    infoX = 0xFD;
+    infoY = 0x14C;
     gMenu.frames++;
     if (gMenu.delay != 0) {
         gMenu.delay--;
@@ -350,12 +350,12 @@ s32 itemPage(void) {
                 itemDrawCharacters(8, 0xA7);
             }
         }
-        menuDrawPart(x0, y0, gMenuWindowParts[0], 0xBA, gOt + 5, 0, 0x808080);
+        menuDrawPart(listX, listY, gMenuWindowParts[0], 0xBA, gOt + 5, 0, 0x808080);
         for (i = 0; i < 11; i++) {
             s32 kind = 0;
             s32 col = 0x909090;
-            s32 x = x0 + 0x30;
-            s32 y = y0 + i * 24 + 0x14;
+            s32 x = listX + 0x30;
+            s32 y = listY + i * 24 + 0x14;
             s32 lineY = i * 24 + 0xF;
 
             if (gMenu.top + i >= gMenu.count) {
@@ -367,9 +367,9 @@ s32 itemPage(void) {
             if (i == gMenu.line[gMenu.page]) {
                 col = 0x7A6AA5;
             }
-            v1 = gMenuElementList[gMenu.top + i];
-            if (v1 != -1) {
-                s32 id = v1 & 0x3FFF;
+            entry = gMenuElementList[gMenu.top + i];
+            if (entry != -1) {
+                s32 id = entry & 0x3FFF;
                 s32 cnt = gSave.elementCounts[id];
                 s32 element = gSave.elements[id];
 
@@ -383,49 +383,49 @@ s32 itemPage(void) {
                             kind = j - 2;
                         }
                     }
-                    menuDrawPart(x0 + 0x16, y0 + lineY, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, 0x707070);
+                    menuDrawPart(listX + 0x16, listY + lineY, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, 0x707070);
                 }
             }
         }
         if (gMenu.frames >= 3) {
-            px = x1 + 8;
-            py = y1 + 8;
+            textX = infoX + 8;
+            textY = infoY + 8;
             if (gMenu.top + gMenu.line[gMenu.page] < gMenu.count) {
-                v2 = gMenuElementList[gMenu.top + gMenu.line[gMenu.page]];
-                if (v2 != -1) {
-                    s32 element = gSave.elements[v2 & 0x3FFF];
+                chosen = gMenuElementList[gMenu.top + gMenu.line[gMenu.page]];
+                if (chosen != -1) {
+                    s32 element = gSave.elements[chosen & 0x3FFF];
 
-                    menuDrawName(menuArchiveText(2, element * 3 + 1), px, py + 0x24, 0x808080);
-                    menuDrawName(menuArchiveText(2, element * 3 + 2), px, py + 0x36, 0x808080);
+                    menuDrawName(menuArchiveText(2, element * 3 + 1), textX, textY + 0x24, 0x808080);
+                    menuDrawName(menuArchiveText(2, element * 3 + 2), textX, textY + 0x36, 0x808080);
                     if (gElements[element].flags & 0x10) {
-                        menuDrawText(menuMessage(gMenuTexts, 0xA3), px, py + 0x12, 0x808080);
+                        menuDrawText(menuMessage(gMenuTexts, 0xA3), textX, textY + 0x12, 0x808080);
                     }
-                    menuDrawText(gLevelText, px, py, 0x808080);
+                    menuDrawText(gLevelText, textX, textY, 0x808080);
                     formatText(num, gFormat1, gElements[element].level);
-                    menuDrawFontDigits(px + 0x20, py, num, (s32)(gOt + 5), 0x808080);
-                    menuDrawPart(px + 0x34, py - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
-                    menuDrawPart(px + 0x34, py + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
+                    menuDrawFontDigits(textX + 0x20, textY, num, (s32)(gOt + 5), 0x808080);
+                    menuDrawPart(textX + 0x34, textY - 2, gMenuDigits, 1, gOt + 5, 0, 0x808080);
+                    menuDrawPart(textX + 0x34, textY + 4, gMenuDigits, 2, gOt + 5, 0, 0x808080);
                     formatText(num, gFormat1, gElements[element].range & 0xF);
-                    menuDrawFontDigits(px + 0x3C, py, num, (s32)(gOt + 5), 0x808080);
-                    px = x1 + 0x5C;
+                    menuDrawFontDigits(textX + 0x3C, textY, num, (s32)(gOt + 5), 0x808080);
+                    textX = infoX + 0x5C;
                     target = gElements[element].target;
                     if ((target & 0xC0) == 0xC0) {
                         if (target & 0x10) {
-                            menuDrawText(menuMessage(gMenuTexts, 0x9F), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0x9F), textX, textY, 0x808080);
                         } else {
-                            menuDrawText(menuMessage(gMenuTexts, 0xA0), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0xA0), textX, textY, 0x808080);
                         }
                     } else if (target & 0x80) {
                         if (target & 0x10) {
-                            menuDrawText(menuMessage(gMenuTexts, 0x9B), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0x9B), textX, textY, 0x808080);
                         } else {
-                            menuDrawText(menuMessage(gMenuTexts, 0x9D), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0x9D), textX, textY, 0x808080);
                         }
                     } else {
                         if (target & 0x10) {
-                            menuDrawText(menuMessage(gMenuTexts, 0x9C), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0x9C), textX, textY, 0x808080);
                         } else {
-                            menuDrawText(menuMessage(gMenuTexts, 0x9E), px, py, 0x808080);
+                            menuDrawText(menuMessage(gMenuTexts, 0x9E), textX, textY, 0x808080);
                         }
                     }
                 }
@@ -438,12 +438,12 @@ s32 itemPage(void) {
             if (gMenu.top > 0) {
                 s32 offset = arrow - 8;
 
-                menuDrawPart(x0 + 0xE8, y0 - offset, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
+                menuDrawPart(listX + 0xE8, listY - offset, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
             }
             if (gMenu.top < barCount - 11) {
                 s32 offset = arrow + 0x11C;
 
-                menuDrawPart(x0 + 0xE8, y0 + offset, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
+                menuDrawPart(listX + 0xE8, listY + offset, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
             }
             if (gItemScrollArrow > 0x40000) {
                 gItemScrollArrow = 0;
@@ -458,8 +458,8 @@ s32 itemPage(void) {
                 gMenu.listFrames++;
             }
         }
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
-        menuDrawCursor(x0 - 2, y0 + gMenu.line[0] * 24 + 0x14, 1, gOt + 4);
+        menuDrawPart(infoX, infoY, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
+        menuDrawCursor(listX - 2, listY + gMenu.line[0] * 24 + 0x14, 1, gOt + 4);
         break;
     case 1:
         for (i = 0; i < gPartyCount; i++) {

@@ -383,7 +383,7 @@ void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
 
 /* Draw one gouraud textured triangle; normals give environment-map coordinates when requested. */
 void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
-    s32 sz[4];
+    s32 depths[4];
     s32 flag;
     s32 otz;
     PolyGT3 *poly;
@@ -404,13 +404,13 @@ void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, C
     gte_stopz(&otz);
     gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (otz < sz[1]) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (otz < depths[1]) {
+            otz = depths[1];
         }
-        if (otz < sz[2]) {
-            otz = sz[2];
+        if (otz < depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -568,7 +568,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
 void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2,
                    CVECTOR *normal3, u32 uv01, u32 uv23) {
     s32 sxy[3];
-    s32 sz[3];
+    s32 depths[3];
     s32 flg;
     s32 otz;
     PolyGT4 *prim;
@@ -603,13 +603,13 @@ void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CV
     prim->xy2 = sxy[2];
     gte_stsxy(&prim->xy3);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -1368,7 +1368,7 @@ void programFrame(void) {
     Actor *actor;
     s32 j, k;
     Resource *res;
-    s32 dt;
+    s32 frames;
     s32 t, n;
 
     gEffectTime += gFrames;
@@ -1416,8 +1416,8 @@ void programFrame(void) {
         halfHiddenSet(1, 0);
         actorClearFlags(actor, ACTOR_HIDDEN);
         gActorCamera = gCameraMatrix;
-        dt = gFrames;
-        actorSetMotionSpeed(actor, dt << 6);
+        frames = gFrames;
+        actorSetMotionSpeed(actor, frames << 6);
         actorUpdateMotion(actor);
         gParentMatrix = 0;
         splitHeightSet(gSplitAt);

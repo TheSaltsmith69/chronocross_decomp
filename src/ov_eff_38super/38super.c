@@ -135,14 +135,14 @@ void suckInTask(SuckIn *suck) {
     SVECTOR place;
     VECTOR squares2, delta2;
     s32 nverts, nverts2;
-    s32 i, j, count, thr, distance, distance2, lo, hi, cnt, ang;
+    s32 i, j, count, thr, distance, distance2, nearest, farthest, cnt, ang;
     u8 codes;
     SVECTOR *vert, *vert2;
     Actor *actor = suck->actor;
 
     if (suck->time == 0) {
-        lo = 0x7FFF;
-        hi = 0;
+        nearest = 0x7FFF;
+        farthest = 0;
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
         gVertsOut = gVertsDrawn = gVertBuffer;
@@ -155,15 +155,15 @@ void suckInTask(SuckIn *suck) {
             delta.vz = vert->vz - gSuckInPoint.z;
             Square0(&delta, &squares);
             distance = SquareRoot0(squares.vx + squares.vy + squares.vz);
-            if (distance < lo) {
-                lo = distance;
+            if (distance < nearest) {
+                nearest = distance;
             }
-            if (hi < distance) {
-                hi = distance;
+            if (farthest < distance) {
+                farthest = distance;
             }
         }
-        suck->near = lo;
-        suck->far = hi + (hi - lo) / 16;
+        suck->near = nearest;
+        suck->far = farthest + (farthest - nearest) / 16;
     }
     suck->time += gFrames;
     if (suck->duration < suck->time) {
@@ -204,15 +204,15 @@ void suckInTask(SuckIn *suck) {
         Square0(&delta2, &squares2);
         distance2 = SquareRoot0(squares2.vx + squares2.vy + squares2.vz);
         if (distance2 < thr) {
-            s32 w = suck->near, h = suck->duration, u, x0;
+            s32 w = suck->near, h = suck->duration, u, phase;
 
             u = distance2 - w;
             u *= h;
             u /= suck->far - w;
-            x0 = suck->time - u;
+            phase = suck->time - u;
             h -= u;
-            x0 <<= 10;
-            ang = x0 / h + 0x400;
+            phase <<= 10;
+            ang = phase / h + 0x400;
             vert2->vx += delta2.vx * rcos(ang) / 4096;
             vert2->vy += delta2.vy * rcos(ang) / 4096;
             vert2->vz += delta2.vz * rcos(ang) / 4096;

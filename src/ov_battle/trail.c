@@ -27,17 +27,17 @@ typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } Tra
 }
 /* The triangle that was just projected, half transparent. */
 #define trailTriangle(ca, cb, cc, abr) { \
-    p = (POLY_G3 *)gPacket; \
-    gPacket = (u8 *)(p + 1); \
-    gte_stsxy3(&p->x0, &p->x1, &p->x2); \
-    *(s32 *)&p->r0 = ca | 0x32000000; \
-    *(s32 *)&p->r1 = cb; \
-    *(s32 *)&p->r2 = cc; \
-    gte_AddPrim(gOt + otz, p, 0x0600); \
-    d = (DR_TPAGE *)gPacket; \
-    gPacket = (u8 *)(d + 1); \
-    setDrawTPage(d, 0, 1, (abr) << 5); \
-    addPrim(gOt + otz, d); \
+    poly = (POLY_G3 *)gPacket; \
+    gPacket = (u8 *)(poly + 1); \
+    gte_stsxy3(&poly->x0, &poly->x1, &poly->x2); \
+    *(s32 *)&poly->r0 = ca | 0x32000000; \
+    *(s32 *)&poly->r1 = cb; \
+    *(s32 *)&poly->r2 = cc; \
+    gte_AddPrim(gOt + otz, poly, 0x0600); \
+    mode = (DR_TPAGE *)gPacket; \
+    gPacket = (u8 *)(mode + 1); \
+    setDrawTPage(mode, 0, 1, (abr) << 5); \
+    addPrim(gOt + otz, mode); \
 }
 
 void trailTask(TrailTask *task);
@@ -433,8 +433,8 @@ void trailDrawPiece(TrailNode *piece) {
     s32 shift, max, colorA0, colorB0, colorA1, colorB1;
     u16 blend;
     SVECTOR *vertB0, *vertA1, *vertB1;
-    POLY_G3 *p;
-    DR_TPAGE *d;
+    POLY_G3 *poly;
+    DR_TPAGE *mode;
 
     done = trailFadeColor(&piece->colorA, &actor->trailFade);
     done &= trailFadeColor(&piece->colorB, &actor->trailFade);

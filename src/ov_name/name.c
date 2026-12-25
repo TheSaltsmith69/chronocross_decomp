@@ -282,8 +282,8 @@ s32 nameGet(s32 character) {
 
 /* Reject the two reserved names, else store the entered name for the character. */
 s32 nameStore(s32 character) {
-    u8 n1[5] = "4]ZYZ";       /* Crono */
-    u8 n2[6] = "4S]ZYZ";      /* Chrono */
+    u8 crono[5] = "4]ZYZ";       /* Crono */
+    u8 chrono[6] = "4S]ZYZ";      /* Chrono */
     u8 unused[0x18]; /* FAKE: unused stack slot */
     s32 i;
     s32 same = 1;
@@ -292,7 +292,7 @@ s32 nameStore(s32 character) {
         return 1;
     }
     for (i = 0; i < 5; i++) {
-        if (gNameText[i] != n1[i]) {
+        if (gNameText[i] != crono[i]) {
             same = 0;
             break;
         }
@@ -302,7 +302,7 @@ s32 nameStore(s32 character) {
     }
     same = 1;
     for (i = 0; i < 6; i++) {
-        if (gNameText[i] != n2[i]) {
+        if (gNameText[i] != chrono[i]) {
             same = 0;
             break;
         }
@@ -394,8 +394,8 @@ void nameClear(void) {
 /* Buttons and drawing for one picture; returns 1 when the name is accepted. */
 s32 nameFrame(s32 character) {
     s32 x = 0x38, y = 0x168;
-    s32 x1 = 0x78, y1 = 0x130;
-    s32 x0 = 0x96, y0 = 0x32;
+    s32 nameX = 0x78, nameY = 0x130;
+    s32 lettersX = 0x96, lettersY = 0x32;
     s32 i, j, n;
 
     if (gNameOnButtons == 1) {
@@ -463,7 +463,7 @@ s32 nameFrame(s32 character) {
             }
             nameSound(1);
         }
-        nameDrawPart(gNameColumn % 5 * 0x20 + x0 + gNameColumn / 5 * 0xA0, gNameRow * 0x18 + y0, gNameTextures, 0x78, gOt + 5, 0, 0x808080);
+        nameDrawPart(gNameColumn % 5 * 0x20 + lettersX + gNameColumn / 5 * 0xA0, gNameRow * 0x18 + lettersY, gNameTextures, 0x78, gOt + 5, 0, 0x808080);
         if (gPadPressed & 0x20) {
             nameSound(1);
             if (gNameRow < 3) {
@@ -513,11 +513,11 @@ s32 nameFrame(s32 character) {
     }
     nameDrawPortrait(2, 0x10, 0, gOt + 10, 0x404040);
     nameDrawPart(0x82, 0x20, gNameTextures, 0x79, gOt + 5, 0, 0x808080);
-    nameDrawPart(x1, y1, gNameTextures, 0x76, gOt + 5, 0, 0x808080);
+    nameDrawPart(nameX, nameY, gNameTextures, 0x76, gOt + 5, 0, 0x808080);
     nameDrawPart(x, y, gNameTextures, 0x77, gOt + 5, 0, 0x808080);
     nameDrawText("Please select a name...", x + 0xC, y + 0x10, 0x808080);
-    nameDrawTilesSel(x1 + 0xC, y1 + 0x10, gNameLetterCount, gNamePlace, 0);
-    nameDrawLines(x1 + 0xC, y1 + 0x10, gNamePlace, gOt + 5);
+    nameDrawTilesSel(nameX + 0xC, nameY + 0x10, gNameLetterCount, gNamePlace, 0);
+    nameDrawLines(nameX + 0xC, nameY + 0x10, gNamePlace, gOt + 5);
     nameDrawButtons(gNameButton, gOt + 4, 1);
     for (i = 0; i < 10; i++) {
         s32 k;
@@ -529,7 +529,7 @@ s32 nameFrame(s32 character) {
             if (j == gNameColumn && i == gNameRow && gNameOnButtons == 0) {
                 color = 0x4E77;
             }
-            nameDrawTile(j * 0x20 + x0, i * 0x18 + y0, j, k, color);
+            nameDrawTile(j * 0x20 + lettersX, i * 0x18 + lettersY, j, k, color);
         }
         k = i + 0x37;
         for (j = 0; j < 5; j++) {
@@ -538,7 +538,7 @@ s32 nameFrame(s32 character) {
             if (j == gNameColumn - 5 && i == gNameRow && gNameOnButtons == 0) {
                 color = 0x4E77;
             }
-            nameDrawTile(j * 0x20 + x0 + 0xA0, i * 0x18 + y0, j, k, color);
+            nameDrawTile(j * 0x20 + lettersX + 0xA0, i * 0x18 + lettersY, j, k, color);
         }
     }
     return 0;

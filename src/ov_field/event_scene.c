@@ -543,7 +543,7 @@ void evSoundsLoad(void) {
 
 /* Command C1: Load motions from a file by number. */
 void evMotionFileLoad(void) {
-    s32 id, k, sz;
+    s32 id, k, size;
     MotionFile *h;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
@@ -555,10 +555,10 @@ void evMotionFileLoad(void) {
         k = scriptArg(3);
         if (!(k & 0x100)) {
             k = (k & 0xFF) + 0x7D6;
-            sz = 0xC000;
+            size = 0xC000;
         } else {
             k = (k & 0xFF) + 0x795;
-            sz = 0x8000;
+            size = 0x8000;
         }
         if (id != 0xFF) {
             if (gFieldMap.objects[id].state.bit.hasMotionFile) {
@@ -575,7 +575,7 @@ void evMotionFileLoad(void) {
             gMotionsLoading = 1;
             filesWait(0);
             fileSetDirectory(5);
-            gFieldMap.objects[id].motionFile = memAlloc(sz, 0, 2);
+            gFieldMap.objects[id].motionFile = memAlloc(size, 0, 2);
             gFieldMap.objects[id].state.bit.hasMotionFile = 1;
             fileLoad(k, gFieldMap.objects[id].motionFile, 0);
             gScriptObject->pc += 5;

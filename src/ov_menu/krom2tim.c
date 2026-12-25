@@ -35,7 +35,7 @@ extern void printfStub(char *, ...);
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
 s32 Krom2Tim(u8 *text, s32 *buf, s32 imageX, s32 imageY, s32 clutX, s32 clutY, s32 nclutRows, s32 nclutColors) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
-    s32 i, j, count, n, k, sz, more, x;
+    s32 i, j, count, n, k, nwords, more, x;
     u16 code;
     u8 *g;
     u16 *dots;
@@ -90,24 +90,24 @@ s32 Krom2Tim(u8 *text, s32 *buf, s32 imageX, s32 imageY, s32 clutX, s32 clutY, s
         }
     }
     if (n < 0x10) {
-        sz = n * 32;
+        nwords = n * 32;
     } else {
-        sz = ((n - 1) / 16 + 1) * 512;
+        nwords = ((n - 1) / 16 + 1) * 512;
     }
-    bzero(buf, (sz + 0x10) * 4);
+    bzero(buf, (nwords + 0x10) * 4);
     buf[0] = 0x10;
     buf[1] = 8;
     buf[2] = 0x2C;
     buf[3] = (clutY << 16) | clutX;
     buf[4] = 0x10010;
     buf[5] = (nclutRows << 16) | nclutColors;
-    buf[13] = (sz + 3) * 4;
+    buf[13] = (nwords + 3) * 4;
     buf[14] = (imageY << 16) | imageX;
     buf[15] = (((n - 1) / 16 + 1) << 20) | (n < 0x11 ? ((n - 1) % 16 + 1) * 4 : 0x40);
     if (n < 0x10) {
         x = 0;
         count = 0;
-        for (j = 0; j < sz; j++, x += 2) {
+        for (j = 0; j < nwords; j++, x += 2) {
             if (x % 64 >= n * 4) {
                 count++;
                 x = count * 64;
@@ -118,7 +118,7 @@ s32 Krom2Tim(u8 *text, s32 *buf, s32 imageX, s32 imageY, s32 clutX, s32 clutY, s
         printfStub("bad sjis code 0x%x\n", code);
         return -1;
     } else {
-        for (j = 0; j < sz * 2; j += 2) {
+        for (j = 0; j < nwords * 2; j += 2) {
             buf[0x10 + j / 2] = w.out[j] | (w.out[1 + j] << 16);
         }
     }

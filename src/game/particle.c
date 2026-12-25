@@ -1144,7 +1144,7 @@ void updateParticles(void) {
 
 /* What only large particles do in every frame. */
 void particleExUpdate(ParticleEx *particle) {
-    ParticleEx *ex = particle; /* FAKE: the copy only steers register allocation */
+    ParticleEx *copy = particle; /* FAKE: the copy only steers register allocation */
     VECTOR v;
     SVECTOR pos;
     MATRIX placeMatrix;
@@ -1162,38 +1162,38 @@ void particleExUpdate(ParticleEx *particle) {
         v.vy |= particle->growPart[1];
         v.vz |= particle->growPart[2];
         for (i = 0; i != gFrames; i++) {
-            v.vx += ex->growMore[0] << 5;
-            v.vy += ex->growMore[1] << 5;
-            v.vz += ex->growMore[2] << 5;
+            v.vx += copy->growMore[0] << 5;
+            v.vy += copy->growMore[1] << 5;
+            v.vz += copy->growMore[2] << 5;
         }
         particle->p.scaleStepX = v.vx >> 16;
         particle->p.scaleStepY = v.vy >> 16;
         particle->p.scaleStepZ = v.vz >> 16;
-        ex->growPart[0] = v.vx;
-        ex->growPart[1] = v.vy;
-        ex->growPart[2] = v.vz;
+        copy->growPart[0] = v.vx;
+        copy->growPart[1] = v.vy;
+        copy->growPart[2] = v.vz;
     }
-    if ((ex->draw.w >> 20) & 1) {
-        v.vx = (particle->p.turnX << 16) | ex->turnPart[0];
-        v.vy = (particle->p.turnY << 16) | ex->turnPart[1];
-        v.vz = (particle->p.turnZ << 16) | ex->turnPart[2];
+    if ((copy->draw.w >> 20) & 1) {
+        v.vx = (particle->p.turnX << 16) | copy->turnPart[0];
+        v.vy = (particle->p.turnY << 16) | copy->turnPart[1];
+        v.vz = (particle->p.turnZ << 16) | copy->turnPart[2];
         for (i = 0; i != gFrames; i++) {
-            v.vx += ex->turnMore[0] << 5;
-            v.vy += ex->turnMore[1] << 5;
-            v.vz += ex->turnMore[2] << 5;
+            v.vx += copy->turnMore[0] << 5;
+            v.vy += copy->turnMore[1] << 5;
+            v.vz += copy->turnMore[2] << 5;
         }
         particle->p.turnX = v.vx >> 16;
         particle->p.turnY = v.vy >> 16;
         particle->p.turnZ = v.vz >> 16;
-        ex->turnPart[0] = v.vx;
-        ex->turnPart[1] = v.vy;
-        ex->turnPart[2] = v.vz;
+        copy->turnPart[0] = v.vx;
+        copy->turnPart[1] = v.vy;
+        copy->turnPart[2] = v.vz;
     }
-    if (ex->draw.w & 1) {
-        ex->scrollX += ex->scrollSpeedX * gFrames;
-        ex->scrollY += ex->scrollSpeedY * gFrames;
+    if (copy->draw.w & 1) {
+        copy->scrollX += copy->scrollSpeedX * gFrames;
+        copy->scrollY += copy->scrollSpeedY * gFrames;
     }
-    path = ex->path;
+    path = copy->path;
     if (path != 0 && particle->pathLife != particle->p.life) {
         pathAt(path->path, curveTime(((particle->pathLife - particle->p.life) << 12) / particle->pathLife, particle->pathCurve), &pos);
         if (path->flags & 1) {

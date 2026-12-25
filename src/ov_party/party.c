@@ -216,7 +216,7 @@ void partyMenuSpritesMake(void) {
     s32 i, n;
     SPRT *back;
     Background *w;
-    RECT *r, *r2;
+    RECT *r, *rect2;
 
     for (i = 0; i < 7; i++) {
         SPRT *first = &gPickSprites[0][i];
@@ -285,19 +285,19 @@ void partyMenuSpritesMake(void) {
     r->w = 0x40;
     r->h = 0x20;
     SetDrawMode(&w->mode, 0, 0, GetTPage(0, 0, 0x280, 0), r);
-    r2 = (RECT *)((u8 *)back + 88); /* &w[1].tw */
+    rect2 = (RECT *)((u8 *)back + 88); /* &w[1].tw */
     w[1].tw.x = 0;
-    r2->y = 0;
-    r2->w = 0x40;
-    r2->h = 0x20;
+    rect2->y = 0;
+    rect2->w = 0x40;
+    rect2->h = 0x20;
     /* w[1].mode */
-    SetDrawMode((DR_MODE *)((u8 *)back + 56), 0, 0, GetTPage(0, 0, 0x280, 0), r2);
+    SetDrawMode((DR_MODE *)((u8 *)back + 56), 0, 0, GetTPage(0, 0, 0x280, 0), rect2);
 }
 
 /* Draw the frame around a portrait: light at the top and left, dark at the bottom and right. */
 void partyMenuDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y) {
-    s32 x0 = x - 3;
-    s32 y0 = y - 2;
+    s32 left = x - 3;
+    s32 top = y - 2;
 
     SetLineF3(gPickCursor[cursor][0] + gBufferIndex);
     SetLineF3(gPickCursor[cursor][1] + gBufferIndex);
@@ -308,16 +308,16 @@ void partyMenuDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y) {
     (gPickCursor[cursor][1] + gBufferIndex)->g0 = 0xFF;
     (gPickCursor[cursor][1] + gBufferIndex)->b0 = 0xFF;
     gPickCursor[cursor][0][gBufferIndex].x0 = x + 0x41;
-    (gPickCursor[cursor][0] + gBufferIndex)->y0 = y0;
+    (gPickCursor[cursor][0] + gBufferIndex)->y0 = top;
     (gPickCursor[cursor][0] + gBufferIndex)->x1 = x + 0x41;
     (gPickCursor[cursor][0] + gBufferIndex)->y1 = y + 0x20;
-    (gPickCursor[cursor][0] + gBufferIndex)->x2 = x0;
+    (gPickCursor[cursor][0] + gBufferIndex)->x2 = left;
     (gPickCursor[cursor][0] + gBufferIndex)->y2 = y + 0x20;
     gPickCursor[cursor][1][gBufferIndex].x0 = x + 0x41;
-    gPickCursor[cursor][1][gBufferIndex].y0 = y0;
-    gPickCursor[cursor][1][gBufferIndex].x1 = x0;
-    gPickCursor[cursor][1][gBufferIndex].y1 = y0;
-    gPickCursor[cursor][1][gBufferIndex].x2 = x0;
+    gPickCursor[cursor][1][gBufferIndex].y0 = top;
+    gPickCursor[cursor][1][gBufferIndex].x1 = left;
+    gPickCursor[cursor][1][gBufferIndex].y1 = top;
+    gPickCursor[cursor][1][gBufferIndex].x2 = left;
     gPickCursor[cursor][1][gBufferIndex].y2 = y + 0x20;
     addPrim(ot, gPickCursor[cursor][0] + gBufferIndex);
     addPrim(ot, gPickCursor[cursor][1] + gBufferIndex);
@@ -486,7 +486,7 @@ void partyMenuListRun(u32 *ot) {
         }
         if (gPressed & 0x40) {
             if (gParty[0] != 0xFF && gParty[1] != 0xFF && gParty[2] != 0xFF) {
-            ok:
+            leave:
                 menuSoundPlay(6);
                 gPickState = -1;
             } else {
@@ -510,7 +510,7 @@ void partyMenuListRun(u32 *ot) {
                     }
                 }
                 if (place == taken) {
-                    goto ok;
+                    goto leave;
                 }
                 menuSoundPlay(0x18);
             }
@@ -702,7 +702,7 @@ void partyMenuDrawWindow(u32 *ot, s32 who) {
 /* Build the ten pieces (corners, edges, middle, fill) of a party window of the given size. */
 void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
     s32 right, rightCopy;
-    s32 i, px, py, du, dv, dw, dh;
+    s32 i, pieceX, pieceY, uAdd, vAdd, growW, growH;
 
     gPartyWindows[who].x = x;
     gPartyWindows[who].y = y;
@@ -714,17 +714,17 @@ void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
         (gPartyWindows[who].tw[0] + i)->w = gWindowPieces[i * 7 + 2];
         (gPartyWindows[who].tw[0] + i)->h = gWindowPieces[i * 7 + 3];
         SetPolyFT4(gPartyWindows[who].quad[0] + i);
-        du = 0;
-        dh = 0;
-        dw = 0;
+        uAdd = 0;
+        growH = 0;
+        growW = 0;
         (gPartyWindows[who].quad[0] + i)->r0 = 0x80;
         (gPartyWindows[who].quad[0] + i)->g0 = 0x80;
         (gPartyWindows[who].quad[0] + i)->b0 = 0x80;
         gPartyWindows[who].quad[0][i].clut = GetClut(0x280, 0x7F);
         gPartyWindows[who].quad[0][i].tpage = GetTPage(1, 1, 0x380, 0);
-        px = 0;
-        py = -4;
-        dv = 0;
+        pieceX = 0;
+        pieceY = -4;
+        vAdd = 0;
         switch (gWindowPieces[i * 7 + 6]) {
         case 0:
             (gPartyWindows[who].tw[0] + i)->x = 0;
@@ -733,75 +733,75 @@ void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
             (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 1:
-            du--;
-            px = w;
+            uAdd--;
+            pieceX = w;
             (gPartyWindows[who].tw[0] + i)->x = 0;
             (gPartyWindows[who].tw[0] + i)->y = 0;
             (gPartyWindows[who].tw[0] + i)->w = 0xFF;
             (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 2:
-            py = h + 4;
+            pieceY = h + 4;
             (gPartyWindows[who].tw[0] + i)->x = 0;
             (gPartyWindows[who].tw[0] + i)->y = 0;
             (gPartyWindows[who].tw[0] + i)->w = 0xFF;
             (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 3:
-            du--;
-            px = w;
-            py = h + 4;
+            uAdd--;
+            pieceX = w;
+            pieceY = h + 4;
             (gPartyWindows[who].tw[0] + i)->x = 0;
             (gPartyWindows[who].tw[0] + i)->y = 0;
             (gPartyWindows[who].tw[0] + i)->w = 0xFF;
             (gPartyWindows[who].tw[0] + i)->h = 0xFF;
             break;
         case 4:
-            px += 0x10;
-            dw = w - gWindowPieces[i * 7 + 2] - 0x20;
+            pieceX += 0x10;
+            growW = w - gWindowPieces[i * 7 + 2] - 0x20;
             break;
         case 5:
-            px += 0x10;
-            py = h + 4;
-            dw = w - gWindowPieces[i * 7 + 2] - 0x20;
+            pieceX += 0x10;
+            pieceY = h + 4;
+            growW = w - gWindowPieces[i * 7 + 2] - 0x20;
             break;
         case 6:
-            py += 0x10;
-            dh = h - gWindowPieces[i * 7 + 3] - 0x18;
+            pieceY += 0x10;
+            growH = h - gWindowPieces[i * 7 + 3] - 0x18;
             break;
         case 7:
-            py += 0x10;
-            du--;
-            px = w;
-            dh = h - gWindowPieces[i * 7 + 3] - 0x18;
+            pieceY += 0x10;
+            uAdd--;
+            pieceX = w;
+            growH = h - gWindowPieces[i * 7 + 3] - 0x18;
             break;
         case 8:
-            px -= 4;
-            py -= 4;
-            dw = (w + 8) / 2 - gWindowPieces[i * 7 + 2];
-            dh = h - gWindowPieces[i * 7 + 3] + 0x10;
+            pieceX -= 4;
+            pieceY -= 4;
+            growW = (w + 8) / 2 - gWindowPieces[i * 7 + 2];
+            growH = h - gWindowPieces[i * 7 + 3] + 0x10;
             break;
         case 9:
-            py -= 4;
-            px = (w + 8) / 2 - 4;
-            du = (w + 8) / 2;
-            dw = du - gWindowPieces[i * 7 + 2];
-            dh = h - gWindowPieces[i * 7 + 3] + 0x10;
+            pieceY -= 4;
+            pieceX = (w + 8) / 2 - 4;
+            uAdd = (w + 8) / 2;
+            growW = uAdd - gWindowPieces[i * 7 + 2];
+            growH = h - gWindowPieces[i * 7 + 3] + 0x10;
             break;
         default:
-            px = 0;
-            py = 0;
+            pieceX = 0;
+            pieceY = 0;
             break;
         }
-        rectCorners(gPartyWindows[who].v[i], px + (gWindowPieces[i * 7] - gWindowPieces[i * 7 + 4]) - w / 2, py + (gWindowPieces[i * 7 + 1] - gWindowPieces[i * 7 + 5]) - h / 2, gWindowPieces[i * 7 + 2] + dw, gWindowPieces[i * 7 + 3] + dh);
-        (gPartyWindows[who].quad[0] + i)->u0 = gWindowPieces[i * 7] + du;
-        (gPartyWindows[who].quad[0] + i)->v0 = gWindowPieces[i * 7 + 1] + dv;
-        (gPartyWindows[who].quad[0] + i)->u1 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + dw + du;
-        (gPartyWindows[who].quad[0] + i)->v1 = gWindowPieces[i * 7 + 1] + dv;
-        (gPartyWindows[who].quad[0] + i)->u2 = gWindowPieces[i * 7] + du;
-        (gPartyWindows[who].quad[0] + i)->v2 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + dh + dv;
-        (gPartyWindows[who].quad[0] + i)->u3 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + dw + du;
-        (gPartyWindows[who].quad[0] + i)->v3 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + dh + dv;
+        rectCorners(gPartyWindows[who].v[i], pieceX + (gWindowPieces[i * 7] - gWindowPieces[i * 7 + 4]) - w / 2, pieceY + (gWindowPieces[i * 7 + 1] - gWindowPieces[i * 7 + 5]) - h / 2, gWindowPieces[i * 7 + 2] + growW, gWindowPieces[i * 7 + 3] + growH);
+        (gPartyWindows[who].quad[0] + i)->u0 = gWindowPieces[i * 7] + uAdd;
+        (gPartyWindows[who].quad[0] + i)->v0 = gWindowPieces[i * 7 + 1] + vAdd;
+        (gPartyWindows[who].quad[0] + i)->u1 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + growW + uAdd;
+        (gPartyWindows[who].quad[0] + i)->v1 = gWindowPieces[i * 7 + 1] + vAdd;
+        (gPartyWindows[who].quad[0] + i)->u2 = gWindowPieces[i * 7] + uAdd;
+        (gPartyWindows[who].quad[0] + i)->v2 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + growH + vAdd;
+        (gPartyWindows[who].quad[0] + i)->u3 = gWindowPieces[i * 7] + gWindowPieces[i * 7 + 2] + growW + uAdd;
+        (gPartyWindows[who].quad[0] + i)->v3 = gWindowPieces[i * 7 + 1] + gWindowPieces[i * 7 + 3] + growH + vAdd;
         *(gPartyWindows[who].tw[1] + i) = *(gPartyWindows[who].tw[0] + i);
         *(gPartyWindows[who].quad[1] + i) = *(gPartyWindows[who].quad[0] + i);
         right = (gPartyWindows[who].quad[1] + i)->u3;
@@ -831,7 +831,7 @@ void partyMenuRun(void) {
     s32 save[3];
     s32 i, j;
     void *savedVram;
-    s32 step, fieldLeader, brightness, bits, x, x2, k;
+    s32 step, fieldLeader, brightness, bits, x, nextX, k;
 
     for (i = 0; i < 3; i++) {
         save[i] = gPartyObjects[i];
@@ -933,8 +933,8 @@ void partyMenuRun(void) {
                 setUVWH(&gPickNameLetters[gBufferIndex][2][i], i * 12, 0xF3, 0xB, 0xB);
                 setRGB0(&gPickNameLetters[gBufferIndex][2][i], 0x40, 0x40, 0x40);
                 addPrim(gDrawBuffer->ot2, &gPickNameLetters[gBufferIndex][2][i]);
-                x2 = x + 2;
-                x = x2 + gPickLetterWidths[i] * 2;
+                nextX = x + 2;
+                x = nextX + gPickLetterWidths[i] * 2;
             }
         }
         addPrim(&gDrawBuffer->ot2[4], &gPickBack[gBufferIndex].sprite);

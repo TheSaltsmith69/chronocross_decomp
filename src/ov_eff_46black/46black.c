@@ -290,16 +290,16 @@ void programStart(void) {
 void programFrame(void) {
     s32 i;
     s32 target;
-    s32 dt;
+    s32 frames;
 
-    gEffectTime += dt = gFrames;
+    gEffectTime += frames = gFrames;
     if (gTargetSwirls != 0) {
-        gTargetTime += dt;
+        gTargetTime += frames;
     }
     if (gGroundSwirls != 0) {
-        gGroundTime += dt;
+        gGroundTime += frames;
     }
-    gDbgTime += dt;
+    gDbgTime += frames;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     swirlGroundDraw(gGround, (s32)(gOt + 400));

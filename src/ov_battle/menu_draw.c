@@ -144,7 +144,7 @@ void splitDigits(u32 n) {
 /* A sound of the menu. */
 void menuSound(s32 sound) {
     Battle *battle = &gBattle;
-    u8 ok = 1;
+    u8 heard = 1;
 
     if (battle->soundsOn == 0) {
         return;
@@ -153,9 +153,9 @@ void menuSound(s32 sound) {
         return;
     }
     if (gBgDecoreOn) {
-        ok = gEncounter != 0x1D8;
+        heard = gEncounter != 0x1D8;
     }
-    if (ok) {
+    if (heard) {
         soundPlay(sound, 0x800000, 0x80, 0x7F);
     }
 }
@@ -249,7 +249,7 @@ void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
     u8 b[0x16];
     s32 i, g;
     u8 *src;
-    u8 go;
+    u8 more;
     u8 k;
     u32 v;
 
@@ -294,15 +294,15 @@ void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
         }
     }
     i = 0;
-    go = 1;
+    more = 1;
     g = 0;
     while (1) {
         if (*(volatile u8 *)&b[i] != 0) { /* FAKE: volatile keeps the second load */
             k = b[i];
         } else {
-            go = 0;
+            more = 0;
         }
-        if (!go)
+        if (!more)
             break;
         i++;
         gFighters[who].nameGlyphs[g] = gLetterGlyphs[k - ' '];
@@ -343,7 +343,7 @@ void menuCamera(void) {
     u8 unused2[40];
     CameraShot *shot;
     FighterStates *states;
-    u8 go;
+    u8 newShot;
     s32 time, viewAngle;
 
     if (cameraScriptRunning(0))
@@ -356,7 +356,7 @@ void menuCamera(void) {
         gFlashEndsNext = 0;
     }
     shot = gMenuCameraShots[gBattle.cameraShot];
-    go = 1;
+    newShot = 1;
     if (gBattle.fighter == 0xFF)
         return;
     if (gBattle.cameraShot == 1 && gBattle.fighter == gBattle.target) {
@@ -381,12 +381,12 @@ void menuCamera(void) {
             gCameraTarget = 0xFF;
         }
         shot = gMenuCameraShots[2];
-        go = 0;
+        newShot = 0;
     } else {
         cameraScriptEndByName(0);
         timelineEnd(0);
     }
-    if (!go)
+    if (!newShot)
         return;
     gMenuCameraMoved = 0;
     if (shot->off)
@@ -645,7 +645,7 @@ void smallLetterToPicture(s32 letter, s32 shift, u16 *dst) {
 u8 smallTextToVram(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2, u16 *picture3, u16 *picture4, u16 *picture5) {
     RECT r;
     s32 x, n, i, j, letter;
-    u8 help, go, total;
+    u8 help, more, total;
     u8 *text;
 
     total = 0;
@@ -660,9 +660,9 @@ u8 smallTextToVram(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *p
     }
     for (i = 0; i < n; i++) {
         j = 0;
-        go = 1;
+        more = 1;
         if (str != 0) {
-            while (go && j < 4) {
+            while (more && j < 4) {
                 if (*text >= ' ') {
                     letter = *text++ - ' ';
                     switch (i) {
@@ -693,7 +693,7 @@ u8 smallTextToVram(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *p
                     }
                     j++;
                 } else {
-                    go = 0;
+                    more = 0;
                 }
             }
         }
@@ -991,14 +991,14 @@ void menuDrawChances(void) {
 
 /* Draw what belongs to the stage of the menu. */
 void menuDraw(void) {
-    u8 ok = 1;
+    u8 shown = 1;
 
     gBattle.cursorOn = 0;
     if (gBattle.running != 0 && gBattle.enemyFirst == 0) {
         if (gControllers->held & 0x100) {
-            ok = gEffectRuns == 0;
+            shown = gEffectRuns == 0;
         }
-        if (ok) {
+        if (shown) {
             switch (gBattle.menuPage) {
             case 1:
                 menuDrawLines(0);

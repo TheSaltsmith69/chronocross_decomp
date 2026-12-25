@@ -574,35 +574,35 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
     u8 textMid[8];
     u8 textHigh[8];
     NumText u = { "           " };
-    s32 lo, mid, hi;
+    s32 low, mid, high;
     s32 unused[2]; /* FAKE: unused stack slot */
 
-    lo = n % 1000;
+    low = n % 1000;
     n /= 1000;
     mid = n % 1000;
     n /= 1000;
-    hi = n % 1000;
-    if (mid == 0 && hi == 0) {
-        formatText(textLow, "%3d", lo);
+    high = n % 1000;
+    if (mid == 0 && high == 0) {
+        formatText(textLow, "%3d", low);
     } else {
-        formatText(textLow, "%03d", lo);
+        formatText(textLow, "%03d", low);
     }
-    if (hi == 0) {
+    if (high == 0) {
         formatText(textMid, "%3d", mid);
     } else {
         formatText(textMid, "%03d", mid);
     }
-    formatText(textHigh, "%3d", hi);
+    formatText(textHigh, "%3d", high);
     u.text[8] = textLow[0];
     u.text[9] = textLow[1];
     u.text[10] = textLow[2];
-    if (mid > 0 || hi > 0) {
+    if (mid > 0 || high > 0) {
         u.text[7] = ',';
         u.text[4] = textMid[0];
         u.text[5] = textMid[1];
         u.text[6] = textMid[2];
     }
-    if (hi > 0) {
+    if (high > 0) {
         u.text[3] = ',';
         u.text[0] = textHigh[0];
         u.text[1] = textHigh[1];
@@ -692,7 +692,7 @@ s32 shopDrawList(s32 sel, s32 mode) {
     s32 y = 0x20;
     s32 i, j, k, textColor, n;
     u8 *name;
-    s32 x2, y2, z, color;
+    s32 textX, textY, z, color;
 
     shopDrawPart(x, y, gShopWindowParts[0], 0x84, gOt + 5, 0, 0x808080);
     shopDrawInfo();
@@ -702,8 +702,8 @@ s32 shopDrawList(s32 sel, s32 mode) {
         listArrowDraw(0x11D, 0x32, 1, 0, gShopWindowParts[7]);
     if (gShopListHidden == 0) {
         for (i = 0; i < 0xB; i++) {
-            x2 = x + 0x30;
-            y2 = y + i * 0x18 + 0x14;
+            textX = x + 0x30;
+            textY = y + i * 0x18 + 0x14;
             k = 0;
             textColor = 0x909090;
             if (gShopListTop + i >= gShopListLength)
@@ -713,12 +713,12 @@ s32 shopDrawList(s32 sel, s32 mode) {
             n = shopListItem(gShopListTop + i);
             if (n > 0) {
                 name = shopArchiveText(4, n);
-                shopDrawName(name, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, textColor);
+                shopDrawName(name, textX + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, textY, textColor);
                 if (mode == 0)
                     formatText(digits, "%5d", gShopElementUses[n].price);
                 else
                     formatText(digits, "%5d", gShopElementUses[n].price / 4);
-                shopDrawDigitsWhite(x2 + 0x98, y2, digits, gOt + 5);
+                shopDrawDigitsWhite(textX + 0x98, textY, digits, gOt + 5);
                 color = gShopElements[n].color;
                 for (j = 2; j < 8; j++) {
                     if ((color >> j) & 1)
@@ -878,12 +878,12 @@ void shopSell(void) {
     u8 buf[8];
     u8 buf2[8];
     s32 i, x, y, col;
-    s32 x0 = 0x14;
-    s32 y0 = 0x10;
-    s32 x1 = 0xC8;
-    s32 y1 = 0x188;
-    s32 x2 = 0x156;
-    s32 y2 = 0xC8;
+    s32 charactersX = 0x14;
+    s32 charactersY = 0x10;
+    s32 buttonX = 0xC8;
+    s32 buttonY = 0x188;
+    s32 countX = 0x156;
+    s32 countY = 0xC8;
 
     switch (gShopStep) {
     case 0:
@@ -1011,23 +1011,23 @@ void shopSell(void) {
         gShopFreeCount = shopCountFree(shopChosen()) - gShopSellCount;
         shopSumUsed();
         shopDrawInfo();
-        shopDrawPart(x0, y0, gShopWindowParts[0], 0x87, gOt + 5, 0, 0x808080);
-        shopDrawPart(x1, y1, gShopWindowParts[0], 0x8C, gOt + 5, 0, 0x808080);
-        shopDrawText(shopMessage(gMenuTexts, 0x98), x1 + 0x18, y1 + 0xC, 0x808080);
-        shopDrawPart(x2, y2, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
-        shopDrawText(shopMessage(gMenuTexts, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
-        shopDrawText(shopMessage(gMenuTexts, 0x97), x2 + 8, y2 + 0x20, 0x808080);
+        shopDrawPart(charactersX, charactersY, gShopWindowParts[0], 0x87, gOt + 5, 0, 0x808080);
+        shopDrawPart(buttonX, buttonY, gShopWindowParts[0], 0x8C, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x98), buttonX + 0x18, buttonY + 0xC, 0x808080);
+        shopDrawPart(countX, countY, gShopWindowParts[0], 0x86, gOt + 5, 0, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x9A), countX + 8, countY + 0xC, 0x808080);
+        shopDrawText(shopMessage(gMenuTexts, 0x97), countX + 8, countY + 0x20, 0x808080);
         formatText(buf2, gFormatPrice, gShopSellCount + gShopSellFromGrids);
-        shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, gOt + 5);
-        shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(gShopSellCount + gShopSellFromGrids) / 4);
+        shopDrawDigitsWhite(countX + 0x30, countY + 0xE, buf2, gOt + 5);
+        shopDrawMoney(countX + 0x18, countY + 0x25, shopPrice(gShopSellCount + gShopSellFromGrids) / 4);
         for (i = 0; i < 44; i++) {
             col = 0x808080;
             if (charIsAvailable(i)) {
-                x = x0 + 0x14;
-                y = y0 + i * 16 + 0xC;
+                x = charactersX + 0x14;
+                y = charactersY + i * 16 + 0xC;
                 if (i >= 22) {
-                    x = x0 + 0x94;
-                    y = y0 + (i - 22) * 16 + 0xC;
+                    x = charactersX + 0x94;
+                    y = charactersY + (i - 22) * 16 + 0xC;
                 }
                 if (gShopUsedBy[i] != 0) {
                     col = 0x4E77;
@@ -1043,12 +1043,12 @@ void shopSell(void) {
         if (gShopStep == 3) {
             if (gShopOnButton == 0) {
                 if (gShopCharacter < 22) {
-                    shopDrawCursor(x0 - 4, y0 + gShopCharacter * 16 + 0xD, 1, gOt + 4);
+                    shopDrawCursor(charactersX - 4, charactersY + gShopCharacter * 16 + 0xD, 1, gOt + 4);
                 } else {
-                    shopDrawCursor(x0 + 0x7C, y0 + (gShopCharacter - 22) * 16 + 0xD, 1, gOt + 4);
+                    shopDrawCursor(charactersX + 0x7C, charactersY + (gShopCharacter - 22) * 16 + 0xD, 1, gOt + 4);
                 }
             } else {
-                shopDrawCursor(x1 + 2, y1 + 0xD, 1, gOt + 4);
+                shopDrawCursor(buttonX + 2, buttonY + 0xD, 1, gOt + 4);
             }
             shopDrawText(shopMessage(gMenuTexts, 6), gShopMessageX, gShopMessageY, 0x808080);
             if (gShopOnButton == 0) {

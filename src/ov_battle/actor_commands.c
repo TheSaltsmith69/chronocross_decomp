@@ -134,7 +134,7 @@ void shadowOnGround(SVECTOR *light, SVECTOR *point, SVECTOR *out) {
 void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve) {
     SVECTOR corner, nextCorner;
     s32 w[16];
-    s32 flg, z0, z1, z2;
+    s32 flg, depth0, depth1, depth2;
     ShadowG3 *shadow = (ShadowG3 *)gPacket;
     s32 depthShift = gDepthShift;
     s32 lim = (1 << (0xE - depthShift)) - 1;
@@ -165,13 +165,13 @@ void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve)
                 continue;
             }
             gte_stsxy3(&shadow->g.x0, &shadow->g.x1, &shadow->g.x2);
-            gte_stsz3(&z0, &z1, &z2);
-            nearest = z1;
-            if (z0 < nearest) {
-                nearest = z0;
+            gte_stsz3(&depth0, &depth1, &depth2);
+            nearest = depth1;
+            if (depth0 < nearest) {
+                nearest = depth0;
             }
-            z0 = nearest;
-            z = z2;
+            depth0 = nearest;
+            z = depth2;
             if (nearest < z) {
                 z = nearest;
             }
@@ -311,27 +311,27 @@ void shadowDraw(Actor *actor, u32 *ot) {
     SVECTOR v[5];
     SVECTOR middle;
     SVECTOR corners[3];
-    SVECTOR lo, hi;
+    SVECTOR lowest, highest;
     s32 i, n, side, max, r, k;
 
-    lo.vx = actor->min.vx - 0x80;
-    lo.vz = actor->min.vz - 0x80;
-    lo.vy = actor->min.vy;
-    hi.vx = actor->max.vx + 0x80;
-    hi.vz = actor->max.vz + 0x80;
-    hi.vy = actor->max.vy;
-    v[1].vx = lo.vx;
-    v[1].vz = hi.vz;
-    v[2].vx = lo.vx;
-    v[2].vz = lo.vz;
-    v[3].vx = hi.vx;
-    v[3].vz = lo.vz;
-    v[4].vx = hi.vx;
-    v[4].vz = hi.vz;
+    lowest.vx = actor->min.vx - 0x80;
+    lowest.vz = actor->min.vz - 0x80;
+    lowest.vy = actor->min.vy;
+    highest.vx = actor->max.vx + 0x80;
+    highest.vz = actor->max.vz + 0x80;
+    highest.vy = actor->max.vy;
+    v[1].vx = lowest.vx;
+    v[1].vz = highest.vz;
+    v[2].vx = lowest.vx;
+    v[2].vz = lowest.vz;
+    v[3].vx = highest.vx;
+    v[3].vz = lowest.vz;
+    v[4].vx = highest.vx;
+    v[4].vz = highest.vz;
     v[1].vy = v[2].vy = v[3].vy = v[4].vy = middle.vy = middle.vx = middle.vz = 0;
     angle.vx = actor->bones->world.t[0];
     angle.vz = actor->bones->world.t[2];
-    angle.vy = lo.vy;
+    angle.vy = lowest.vy;
     shadowOnGround(&gShadowLight, &angle, &v[0]);
     /* from the world to the box */
     v[0].vy = 0;
@@ -350,14 +350,14 @@ void shadowDraw(Actor *actor, u32 *ot) {
     gte_rt();
     gte_stlvsv(&v[0]);
     /* which sides it sticks out of */
-    side = v[0].vx < lo.vx;
-    if (hi.vx < v[0].vx) {
+    side = v[0].vx < lowest.vx;
+    if (highest.vx < v[0].vx) {
         side |= 2;
     }
-    if (v[0].vz < lo.vz) {
+    if (v[0].vz < lowest.vz) {
         side |= 4;
     }
-    if (hi.vz < v[0].vz) {
+    if (highest.vz < v[0].vz) {
         side |= 8;
     }
     side <<= 3;
@@ -719,7 +719,7 @@ s32 kz_OvalMoveS(Actor *actor) {
 
     struct {
         MATRIX m;
-    } m;
+    } place;
     u32 len;
     s16 *arg = actor->args;
     BattleChar *who;
@@ -742,10 +742,10 @@ s32 kz_OvalMoveS(Actor *actor) {
         actorPlaceToTouch(actor, other, &v, 0xF);
         break;
     case 6:
-        charPlace(&m.m, 4, 0);
-        v.vx = m.m.t[0] << 12;
-        v.vy = m.m.t[1] << 12;
-        v.vz = m.m.t[2] << 12;
+        charPlace(&place.m, 4, 0);
+        v.vx = place.m.t[0] << 12;
+        v.vy = place.m.t[1] << 12;
+        v.vz = place.m.t[2] << 12;
         break;
     default:
         actorGetSidePos(other, arg[3], &v);
@@ -2924,16 +2924,16 @@ s32 kz_EnaElemMotion(Actor *actor) {
 /* Change the size of the character. */
 void scaleTask(ScaleTask *task) {
     s32 n = task->time;
-    s32 dt = gFrames;
+    s32 frames = gFrames;
     Actor *actor = task->actor;
 
-    if (dt < n) {
-        n = dt;
+    if (frames < n) {
+        n = frames;
     }
     actor->scale.vx += task->speed[0] * n;
     actor->scale.vy += task->speed[1] * n;
     actor->scale.vz += task->speed[2] * n;
-    task->time -= dt;
+    task->time -= frames;
     if (task->time <= 0) {
         actor->scale = task->to;
         actorTaskEnd(task);

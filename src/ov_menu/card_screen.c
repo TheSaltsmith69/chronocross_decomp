@@ -302,10 +302,10 @@ void cardDrawProgress(s32 x, s32 y, void *ot) {
 void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     u8 buf[16];
     u8 name[16];
-    u8 b1[8], b2[8], b3[8];
+    u8 textLow[8], textMid[8], textHigh[8];
     s32 i, j, level, b, sec, min, hours;
     u32 playTime, mon;
-    s32 lo, mid, hi;
+    s32 low, mid, high;
 
     name[12] = 0;
     name[13] = 0;
@@ -353,33 +353,33 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     formatText(buf, "%03d:%02d:%02d", hours, min, sec);
     menuDrawSmallDigitsWhite(x + 0x181, y + 0xE, buf, ot);
     formatText(buf, "%9d", mon);
-    lo = mon % 1000;
+    low = mon % 1000;
     mid = mon / 1000 % 1000;
-    hi = mon / 1000 / 1000 % 1000;
+    high = mon / 1000 / 1000 % 1000;
     memcpy(buf, "           ", 12);
-    if (mid == 0 && hi == 0) {
-        formatText(b1, "%3d", lo);
+    if (mid == 0 && high == 0) {
+        formatText(textLow, "%3d", low);
     } else {
-        formatText(b1, "%03d", lo);
+        formatText(textLow, "%03d", low);
     }
-    if (hi == 0) {
-        formatText(b2, "%3d", mid);
+    if (high == 0) {
+        formatText(textMid, "%3d", mid);
     } else {
-        formatText(b2, "%03d", mid);
+        formatText(textMid, "%03d", mid);
     }
-    formatText(b3, "%3d", hi);
-    buf[8] = b1[0];
-    buf[9] = b1[1];
-    buf[10] = b1[2];
-    if (mid > 0 || hi > 0) {
-        buf[4] = b2[0];
-        buf[5] = b2[1];
-        buf[6] = b2[2];
+    formatText(textHigh, "%3d", high);
+    buf[8] = textLow[0];
+    buf[9] = textLow[1];
+    buf[10] = textLow[2];
+    if (mid > 0 || high > 0) {
+        buf[4] = textMid[0];
+        buf[5] = textMid[1];
+        buf[6] = textMid[2];
         buf[7] = ',';
-        if (hi > 0) {
-            buf[0] = b3[0];
-            buf[1] = b3[1];
-            buf[2] = b3[2];
+        if (high > 0) {
+            buf[0] = textHigh[0];
+            buf[1] = textHigh[1];
+            buf[2] = textHigh[2];
             buf[3] = ',';
         }
     }
@@ -532,19 +532,19 @@ s32 cardPage(s32 buffer) {
     char buf2[16];
     char buf3[16];
     s32 event0[2], event1[2], event2[2], event3[2], event4[2], event5[2], event6[2], event7[2], event8[2], event9[2], e10[2];
-    s32 x0, y0, x1, y1, x2, y2, x3, y3;
+    s32 helpX, helpY, askX, askY, blocksX, blocksY, summaryX, summaryY;
     s32 i, j, k, n, done, g;
     Menu *menu = &gMenu;
 
     gCardDelay = 0;
-    y1 = 0x140;
-    x0 = 0x58;
-    x1 = 0x8A;
-    y0 = 0x10A;
-    x2 = 0x42;
-    y2 = 0x54;
-    x3 = 0x54;
-    y3 = 0xE6;
+    askY = 0x140;
+    helpX = 0x58;
+    askX = 0x8A;
+    helpY = 0x10A;
+    blocksX = 0x42;
+    blocksY = 0x54;
+    summaryX = 0x54;
+    summaryY = 0xE6;
     if (textQueueAllDone() == 0) {
         menu->delay = 4;
     }
@@ -578,8 +578,8 @@ s32 cardPage(s32 buffer) {
         } else if (gMenu.item >= 2) {
             gMenu.item = 0;
         }
-        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), x0 + 8, y0 + 12, 0x808080);
+        menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), helpX + 8, helpY + 12, 0x808080);
         break;
     case PAGE_SLOT:
         if (PAD.repeat & PAD_UP) {
@@ -610,14 +610,14 @@ s32 cardPage(s32 buffer) {
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x40, y1 + (dy = gCard * 18 + 0x1E), 1, gOt + 4);
+            menuDrawCursor(askX + 0x40, askY + (dy = gCard * 18 + 0x1E), 1, gOt + 4);
         }
         if (gMenuKind == 0) {
-            menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), x0 + 8, y0 + 12, 0x808080);
+            menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gMenu.item + 0x26), helpX + 8, helpY + 12, 0x808080);
         }
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, 0x28), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x28), askX + 8, askY + 12, 0x808080);
         break;
     case PAGE_CHECK:
         if ((gCardStates[gCard] & 0x20) && gCardProgressShown == 0xFF) {
@@ -654,7 +654,7 @@ s32 cardPage(s32 buffer) {
             gCardProgressShown = 0;
             gCardFrames = 0;
         } else {
-            cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
+            cardDrawProgress(helpX + 0x80, helpY - 0x20, gOt + 4);
             if ((gCardStates[gCard] & 0x10) || (gCardStates[gCard] & 8)) {
                 if (gCardStates[gCard] & 8) {
                     gCardBlocksUsed[gCard] = 15;
@@ -666,42 +666,42 @@ s32 cardPage(s32 buffer) {
                 gCardProgressShown = gCardProgress >> 8;
             }
             gCardFrames++;
-            menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x29), x0 + 8, y0 + 12, 0x808080);
-            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x29), helpX + 8, helpY + 12, 0x808080);
+            menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2B), askX + 8, askY + 12, 0x808080);
         }
         break;
     case PAGE_SAVE:
-        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
-        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
+        menuDrawPart(blocksX, blocksY, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        menuDrawPart(summaryX, summaryY, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
         if (textQueueAllDone() != 0) {
             {
-                DrawBuffer *r0 = &gDrawBuffers[0];
-                DrawBuffer *r1 = &gDrawBuffers[1];
+                DrawBuffer *buffer0 = &gDrawBuffers[0];
+                DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                r0->draw.clip.x = 0;
-                r0->draw.clip.y = 0;
-                r0->draw.clip.w = 0x280;
-                r0->draw.clip.h = y1 - 4;
-                r1->draw.clip.x = 0;
-                r1->draw.clip.y = 0;
-                r1->draw.clip.w = 0x280;
-                r1->draw.clip.h = y1 - 4;
+                buffer0->draw.clip.x = 0;
+                buffer0->draw.clip.y = 0;
+                buffer0->draw.clip.w = 0x280;
+                buffer0->draw.clip.h = askY - 4;
+                buffer1->draw.clip.x = 0;
+                buffer1->draw.clip.y = 0;
+                buffer1->draw.clip.w = 0x280;
+                buffer1->draw.clip.h = askY - 4;
             }
         } else {
-            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, 0x2C), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2C), askX + 8, askY + 12, 0x808080);
         }
-        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
+        cardDrawBlocks(blocksX, blocksY, gCardBlock, gOt + 4);
         cardMoveCursor();
         if (gCardBlock < gCardBlocksUsed[gCard]) {
             if (cardBlockIsOurs(gCardBlock) != 0) {
-                cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+                cardDrawSummary(summaryX, summaryY, gCardBlock, gOt + 4);
                 formatText(buf, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
-                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf, gOt + 4);
+                menuDrawSmallDigitsWhite(summaryX + 0x30, summaryY - 2, buf, gOt + 4);
             } else {
-                menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0x2D), summaryX + 8, summaryY + 12, 0x808080);
             }
             if (pressedAlone(PAD_OK)) {
                 if (cardBlockIsOurs(gCardBlock) != 0) {
@@ -714,7 +714,7 @@ s32 cardPage(s32 buffer) {
                 }
             }
         } else {
-            menuDrawText(menuMessage(gMenuTexts, 0x2E), x3 + 8, y3 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2E), summaryX + 8, summaryY + 12, 0x808080);
             if (pressedAlone(PAD_OK)) {
                 menuPlaySound(8);
                 if (gCardStates[gCard] & 8) {
@@ -729,12 +729,12 @@ s32 cardPage(s32 buffer) {
         }
         break;
     case PAGE_SAVING:
-        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
-        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, gCard + 0x2F), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(blocksX, blocksY, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(blocksX, blocksY, gCardBlock, gOt + 4);
+        menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x2F), helpX + 8, helpY + 12, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), askX + 8, askY + 12, 0x808080);
         i = gCardBlock;
         n = 0;
         if (i >= 8) {
@@ -744,9 +744,9 @@ s32 cardPage(s32 buffer) {
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            cardDrawFileIcon(x2 + i * 34 + 8, y2 + (dy = n + 14), cardFreeNumber() + 1, gOt + 4, 0x808080);
+            cardDrawFileIcon(blocksX + i * 34 + 8, blocksY + (dy = n + 14), cardFreeNumber() + 1, gOt + 4, 0x808080);
         }
-        cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
+        cardDrawProgress(helpX + 0x80, helpY - 0x20, gOt + 4);
         if (gCardFrames >= 51) {
             gCardProgress += 0x400;
             if (gCardProgress > 0xFF00) {
@@ -757,7 +757,7 @@ s32 cardPage(s32 buffer) {
         gCardFrames++;
         if (gDevMachine | gDevEndlessElements) {
             formatText(buf, "%4d", gCardPackedSize);
-            menuDrawDigitsWhite(x3, y3 - 0x20, buf, gOt + 5);
+            menuDrawDigitsWhite(summaryX, summaryY - 0x20, buf, gOt + 5);
         }
         if (gCardSaves == 0) {
             if (gCardError != 0) {
@@ -813,58 +813,58 @@ s32 cardPage(s32 buffer) {
         } else if (gMenu.line[0] >= 2) {
             gMenu.line[0] = 0;
         }
-        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
-        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
-        cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+        menuDrawPart(blocksX, blocksY, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(blocksX, blocksY, gCardBlock, gOt + 4);
+        menuDrawPart(summaryX, summaryY, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
+        cardDrawSummary(summaryX, summaryY, gCardBlock, gOt + 4);
         formatText(buf2, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
-        menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf2, gOt + 4);
+        menuDrawSmallDigitsWhite(summaryX + 0x30, summaryY - 2, buf2, gOt + 4);
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
+            menuDrawCursor(askX + 0x10E, askY + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
         }
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, 0x31), x1 + 8, y1 + 12, 0x808080);
-        menuDrawPart(x1 + 0x108, y1 + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
-        menuDrawText("YES", x1 + 0x126, y1 + 0x20, 0x808080);
-        menuDrawText("NO", x1 + 0x126, y1 + 0x36, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x31), askX + 8, askY + 12, 0x808080);
+        menuDrawPart(askX + 0x108, askY + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
+        menuDrawText("YES", askX + 0x126, askY + 0x20, 0x808080);
+        menuDrawText("NO", askX + 0x126, askY + 0x36, 0x808080);
         break;
     case PAGE_LOAD:
-        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
-        menuDrawPart(x3, y3, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
+        menuDrawPart(blocksX, blocksY, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        menuDrawPart(summaryX, summaryY, gMenuWindowParts[0], 0x54, gOt + 4, 0, 0x808080);
         if (textQueueAllDone() != 0) {
             {
-                DrawBuffer *r0 = &gDrawBuffers[0];
-                DrawBuffer *r1 = &gDrawBuffers[1];
+                DrawBuffer *buffer0 = &gDrawBuffers[0];
+                DrawBuffer *buffer1 = &gDrawBuffers[1];
 
-                r0->draw.clip.x = 0;
-                r0->draw.clip.y = 0;
-                r0->draw.clip.w = 0x280;
-                r0->draw.clip.h = y1 - 4;
-                r1->draw.clip.x = 0;
-                r1->draw.clip.y = 0;
-                r1->draw.clip.w = 0x280;
-                r1->draw.clip.h = y1 - 4;
+                buffer0->draw.clip.x = 0;
+                buffer0->draw.clip.y = 0;
+                buffer0->draw.clip.w = 0x280;
+                buffer0->draw.clip.h = askY - 4;
+                buffer1->draw.clip.x = 0;
+                buffer1->draw.clip.y = 0;
+                buffer1->draw.clip.w = 0x280;
+                buffer1->draw.clip.h = askY - 4;
             }
         } else {
-            menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-            menuDrawText(menuMessage(gMenuTexts, 0x2C), x1 + 8, y1 + 12, 0x808080);
+            menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x2C), askX + 8, askY + 12, 0x808080);
         }
-        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
+        cardDrawBlocks(blocksX, blocksY, gCardBlock, gOt + 4);
         cardMoveCursor();
         if (gCardBlock < gCardBlocksUsed[gCard]) {
             if (cardBlockIsOurs(gCardBlock) != 0) {
-                cardDrawSummary(x3, y3, gCardBlock, gOt + 4);
+                cardDrawSummary(summaryX, summaryY, gCardBlock, gOt + 4);
                 formatText(buf3, "%2d", strtoul(&gCardFiles[gCardFileOfBlock[gCardBlock][gCard]][gCard].name[18], &gMenu.end, 0) + 1);
-                menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf3, gOt + 4);
+                menuDrawSmallDigitsWhite(summaryX + 0x30, summaryY - 2, buf3, gOt + 4);
                 if ((gCardPlusState & 1) && gMenuKind == 2) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x85), x3 + 8, y3 + 12, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x85), summaryX + 8, summaryY + 12, 0x808080);
                 } else if ((gCardPlusState & 2) && gMenuKind == 2) {
-                    menuDrawText(menuMessage(gMenuTexts, 0x84), x3 + 8, y3 + 12, 0x808080);
+                    menuDrawText(menuMessage(gMenuTexts, 0x84), summaryX + 8, summaryY + 12, 0x808080);
                 }
             } else {
-                menuDrawText(menuMessage(gMenuTexts, 0x2D), x3 + 8, y3 + 12, 0x808080);
+                menuDrawText(menuMessage(gMenuTexts, 0x2D), summaryX + 8, summaryY + 12, 0x808080);
             }
             if (pressedAlone(PAD_OK)) {
                 if (cardBlockIsOurs(gCardBlock) != 0 && (gCardPlusState == 0 || gMenuKind != 2)) {
@@ -881,17 +881,17 @@ s32 cardPage(s32 buffer) {
             if (pressedAlone(PAD_OK)) {
                 menuPlaySound(24);
             }
-            menuDrawText(menuMessage(gMenuTexts, 0x32), x3 + 8, y3 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, 0x32), summaryX + 8, summaryY + 12, 0x808080);
         }
         break;
     case PAGE_LOADING:
-        menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
-        cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
-        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, gCard + 0x33), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
-        cardDrawProgress(x0 + 0x80, y0 - 0x20, gOt + 4);
+        menuDrawPart(blocksX, blocksY, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
+        cardDrawBlocks(blocksX, blocksY, gCardBlock, gOt + 4);
+        menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x33), helpX + 8, helpY + 12, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), askX + 8, askY + 12, 0x808080);
+        cardDrawProgress(helpX + 0x80, helpY - 0x20, gOt + 4);
         if (gCardFrames >= 51) {
             gCardProgress += 0x438;
             if (gCardProgress > 0xFF00) {
@@ -955,13 +955,13 @@ s32 cardPage(s32 buffer) {
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
+            menuDrawCursor(askX + 0x10E, askY + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
         }
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, gCard + 0x35), x1 + 8, y1 + 12, 0x808080);
-        menuDrawPart(x1 + 0x108, y1 + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
-        menuDrawText("YES", x1 + 0x126, y1 + 0x20, 0x808080);
-        menuDrawText("NO", x1 + 0x126, y1 + 0x36, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x35), askX + 8, askY + 12, 0x808080);
+        menuDrawPart(askX + 0x108, askY + 0x10, gMenuWindowParts[0], 0x57, gOt + 4, 0, 0x808080);
+        menuDrawText("YES", askX + 0x126, askY + 0x20, 0x808080);
+        menuDrawText("NO", askX + 0x126, askY + 0x36, 0x808080);
         break;
     case PAGE_FORMATTING:
     case PAGE_FORMATTED:
@@ -972,10 +972,10 @@ s32 cardPage(s32 buffer) {
             gCardSaves = 1;
             cardSetMessages(gMenu.page);
         }
-        menuDrawPart(x0, y0, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, gCard + 0x37), x0 + 8, y0 + 12, 0x808080);
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
-        menuDrawText(menuMessage(gMenuTexts, 0x2B), x1 + 8, y1 + 12, 0x808080);
+        menuDrawPart(helpX, helpY, gMenuWindowParts[0], 0x55, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, gCard + 0x37), helpX + 8, helpY + 12, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawText(menuMessage(gMenuTexts, 0x2B), askX + 8, askY + 12, 0x808080);
         if (textQueueAllDone() != 0 && gCardFormatStarted == 0) {
             cardSync(0, &event2[0], &event2[1]);
             gCardBusyWith = 0;
@@ -1013,28 +1013,28 @@ s32 cardPage(s32 buffer) {
             cardSetMessages(gMenu.page);
         }
         gCardFrames++;
-        menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
+        menuDrawPart(askX, askY, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         switch (gMenu.page) {
         case PAGE_NO_CARD:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x39), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x39), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_SAVE_FAILED:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3B), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3B), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_LOAD_FAILED:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3D), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3D), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_DAMAGED:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3F), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x3F), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_NO_DATA:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x41), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x41), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_FORMAT_FAILED:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x43), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x43), askX + 8, askY + 12, 0x808080);
             break;
         case PAGE_FULL:
-            menuDrawText(menuMessage(gMenuTexts, gCard + 0x45), x1 + 8, y1 + 12, 0x808080);
+            menuDrawText(menuMessage(gMenuTexts, gCard + 0x45), askX + 8, askY + 12, 0x808080);
             break;
         }
         break;

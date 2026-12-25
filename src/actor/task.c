@@ -592,61 +592,61 @@ void modelDrawLit(Model *model, u32 *ot) {
 
 /* A triangle: its corners, not when it shows its back. */
 #define TRIANGLE(corner01, corner2) \
-    i1 = *(u32 *)&corner01 >> 16; \
-    i0 = *(u32 *)&corner01 & 0xFFFF; \
-    i2 = corner2; \
-    gte_ldv3(&verts[i0], &verts[i1], &verts[i2]); \
+    index1 = *(u32 *)&corner01 >> 16; \
+    index0 = *(u32 *)&corner01 & 0xFFFF; \
+    index2 = corner2; \
+    gte_ldv3(&verts[index0], &verts[index1], &verts[index2]); \
     gte_rtpt(); \
     gte_stflg(&flag); \
     gte_nclip(); \
     gte_stopz(&opz); \
     if (opz <= 0) continue; \
     if (flag < 0) continue; \
-    NEGATE(n0, normals[i0]) \
-    NEGATE(n1, normals[i1]) \
-    NEGATE(n2, normals[i2])
+    NEGATE(normal0, normals[index0]) \
+    NEGATE(normal1, normals[index1]) \
+    NEGATE(normal2, normals[index2])
 
 /* A quadrangle: not when both halves show their back. */
 #define QUADRANGLE() \
-    i1 = *(u32 *)&f->i[0] >> 16; \
-    i1 = *(u32 *)&f->i[0] >> 16; /* FAKE: twice, only decides the registers */ \
-    i0 = *(u32 *)&f->i[0] & 0xFFFF; \
-    i3 = *(u32 *)&f->i[2] >> 16; \
-    i2 = *(u32 *)&f->i[2] & 0xFFFF; \
-    gte_ldv3(&verts[i0], &verts[i1], &verts[i2]); \
+    index1 = *(u32 *)&face->i[0] >> 16; \
+    index1 = *(u32 *)&face->i[0] >> 16; /* FAKE: twice, only decides the registers */ \
+    index0 = *(u32 *)&face->i[0] & 0xFFFF; \
+    index3 = *(u32 *)&face->i[2] >> 16; \
+    index2 = *(u32 *)&face->i[2] & 0xFFFF; \
+    gte_ldv3(&verts[index0], &verts[index1], &verts[index2]); \
     gte_rtpt(); \
     gte_stflg(&flag); \
     gte_nclip(); \
     gte_stopz(&opz); \
     if (flag & 0x80000000) continue; \
     gte_stsxy0(&xy0); \
-    gte_ldv0(&verts[i3]); \
+    gte_ldv0(&verts[index3]); \
     gte_rtps(); \
     gte_stflg(&flag); \
     if (flag & 0x80000000) continue; \
     gte_nclip(); \
     gte_stopz(&opz2); \
     if (opz <= 0 && opz2 >= 0) continue; \
-    NEGATE(n0, normals[i0]) \
-    NEGATE(n1, normals[i1]) \
-    NEGATE(n2, normals[i2]) \
-    NEGATE(n3, normals[i3])
+    NEGATE(normal0, normals[index0]) \
+    NEGATE(normal1, normals[index1]) \
+    NEGATE(normal2, normals[index2]) \
+    NEGATE(normal3, normals[index3])
 
 /* Draw plain triangles with light on each corner. */
 void drawLitF3(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2;
+    SVECTOR normal0, normal1, normal2;
     s32 flag, opz, otz;
     s32 n = list->count;
     ModelF3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2;
+    s32 index0, index1, index2;
     POLY_G3 *poly;
 
     for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         TRIANGLE(face->i[0], face->i[2])
         NEW_PACKET(poly, POLY_G3)
-        gte_ldv3(&n0, &n1, &n2);
+        gte_ldv3(&normal0, &normal1, &normal2);
         gte_ldrgb(&face->c);
         gte_ncct();
         gte_strgb3(&poly->r0, &poly->r1, &poly->r2);
@@ -659,19 +659,19 @@ void drawLitF3(Model *model, PrimList *list, u32 *ot) {
 
 /* Draw textured triangles with light on each corner. */
 void drawLitFT3(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2;
+    SVECTOR normal0, normal1, normal2;
     s32 flag, opz, otz;
     s32 n = list->count;
     ModelFT3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2;
+    s32 index0, index1, index2;
     POLY_GT3 *poly;
 
     for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         TRIANGLE(face->i0, face->i2)
         NEW_PACKET(poly, POLY_GT3)
-        gte_ldv3(&n0, &n1, &n2);
+        gte_ldv3(&normal0, &normal1, &normal2);
         gte_ldrgb(&face->c);
         gte_ncct();
         gte_strgb3(&poly->r0, &poly->r1, &poly->r2);
@@ -687,21 +687,21 @@ void drawLitFT3(Model *model, PrimList *list, u32 *ot) {
 
 /* Draw shaded textured triangles with light on each corner. */
 void drawLitGT3(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2;
+    SVECTOR normal0, normal1, normal2;
     s32 flag, opz, otz;
     s32 n = list->count;
     ModelGT3 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2;
+    s32 index0, index1, index2;
     POLY_GT3 *poly;
 
     for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         TRIANGLE(face->i0, face->i2)
         NEW_PACKET(poly, POLY_GT3)
-        LIGHT_CORNER(n0, face->c[0], poly->r0)
-        LIGHT_CORNER(n1, face->c[1], poly->r1)
-        LIGHT_CORNER(n2, face->c[2], poly->r2)
+        LIGHT_CORNER(normal0, face->c[0], poly->r0)
+        LIGHT_CORNER(normal1, face->c[1], poly->r1)
+        LIGHT_CORNER(normal2, face->c[2], poly->r2)
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         gte_avsz3();
         *(u32 *)&poly->u0 = *(u32 *)face->uv0;
@@ -713,25 +713,25 @@ void drawLitGT3(Model *model, PrimList *list, u32 *ot) {
 
 /* Draw plain quads with light on each corner. */
 void drawLitF4(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2, n3;
+    SVECTOR normal0, normal1, normal2, normal3;
     u32 flag;
     s32 opz, xy0, opz2, otz;
     s32 n = list->count;
-    ModelF4 *f = list->data;
+    ModelF4 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2, i3;
+    s32 index0, index1, index2, index3;
     POLY_G4 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(poly, POLY_G4)
-        gte_ldv3(&n1, &n2, &n3);
-        gte_ldrgb(&f->c);
+        gte_ldv3(&normal1, &normal2, &normal3);
+        gte_ldrgb(&face->c);
         gte_ncct();
         gte_strgb3(&poly->r1, &poly->r2, &poly->r3);
-        LIGHT_CORNER(n0, f->c, poly->r0)
-        poly->code = f->c.cd | 0x38;
+        LIGHT_CORNER(normal0, face->c, poly->r0)
+        poly->code = face->c.cd | 0x38;
         gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
         *(s32 *)&poly->x0 = xy0;
         gte_avsz4();
@@ -741,62 +741,62 @@ void drawLitF4(Model *model, PrimList *list, u32 *ot) {
 
 /* Draw textured quads with light on each corner. */
 void drawLitFT4(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2, n3;
+    SVECTOR normal0, normal1, normal2, normal3;
     u32 flag;
     s32 opz, xy0, opz2, otz;
     s32 n = list->count;
-    ModelFT4 *f = list->data;
+    ModelFT4 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2, i3;
+    s32 index0, index1, index2, index3;
     POLY_GT4 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(poly, POLY_GT4)
-        gte_ldv3(&n1, &n2, &n3);
-        gte_ldrgb(&f->c);
+        gte_ldv3(&normal1, &normal2, &normal3);
+        gte_ldrgb(&face->c);
         gte_ncct();
         gte_strgb3(&poly->r1, &poly->r2, &poly->r3);
-        LIGHT_CORNER(n0, f->c, poly->r0)
+        LIGHT_CORNER(normal0, face->c, poly->r0)
         gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
         gte_avsz4();
-        poly->code = f->c.cd | 0x3C;
+        poly->code = face->c.cd | 0x3C;
         *(s32 *)&poly->x0 = xy0;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
-        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)face->uv3;
         ADD_PACKET(ot, poly, 0xC00)
     }
 }
 
 /* Draw shaded textured quads with light on each corner. */
 void drawLitGT4(Model *model, PrimList *list, u32 *ot) {
-    SVECTOR n0, n1, n2, n3;
+    SVECTOR normal0, normal1, normal2, normal3;
     u32 flag;
     s32 opz, xy0, opz2, otz;
     s32 n = list->count;
-    ModelGT4 *f = list->data;
+    ModelGT4 *face = list->data;
     SVECTOR *verts = model->verts;
     SVECTOR *normals = model->normals;
-    s32 i0, i1, i2, i3;
+    s32 index0, index1, index2, index3;
     POLY_GT4 *poly;
 
-    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
+    for (n = n - 1; n != -1; face++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(poly, POLY_GT4)
-        LIGHT_CORNER(n0, f->c[0], poly->r0)
-        LIGHT_CORNER(n1, f->c[1], poly->r1)
-        LIGHT_CORNER(n2, f->c[2], poly->r2)
-        LIGHT_CORNER(n3, f->c[3], poly->r3)
+        LIGHT_CORNER(normal0, face->c[0], poly->r0)
+        LIGHT_CORNER(normal1, face->c[1], poly->r1)
+        LIGHT_CORNER(normal2, face->c[2], poly->r2)
+        LIGHT_CORNER(normal3, face->c[3], poly->r3)
         gte_stsxy3(&poly->x1, &poly->x2, &poly->x3);
         gte_avsz4();
         *(s32 *)&poly->x0 = xy0;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
-        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)face->uv3;
         ADD_PACKET(ot, poly, 0xC00)
     }
 }

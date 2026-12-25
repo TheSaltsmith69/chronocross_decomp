@@ -99,17 +99,17 @@ s32 variableGet(s32 variable) {
 
 /* Set a variable. */
 void variableSet(s32 variable, s32 value) {
-    s32 i, i2;
+    s32 i, index;
     s16 v;
 
-    i2 = variable >> 1;
+    index = variable >> 1;
     if (v || variable /* FAKE: both ways do the same */) {
         v = (s16)value;
         i = variable >> 1;
         gScriptVars[i] = v;
     } else {
         v = (s16)value;
-        i = i2;
+        i = index;
         gScriptVars[i] = v;
     }
 }

@@ -66,7 +66,7 @@ s32 stepSoundNumber(s32 kind, s32 who, s32 n) {
 
 /* Sound of a step, for the leader and those that are marked. The first argument of length3 is the place itself, not the distance to ear.vx: a mistake of the original. */
 void stepSoundPlay(s32 step, s32 ground, s32 object) {
-    s32 k, v, distance, n, lo, hi;
+    s32 k, v, distance, n, near, far;
 
     if (object == gField.leader || (gMapObjects[object].state.b[3] & 1)) {
         if (step & 0x30) {
@@ -93,15 +93,15 @@ void stepSoundPlay(s32 step, s32 ground, s32 object) {
                 v = 0;
             }
             distance = length3(gMapObjects[object].x.h.hi, gField.ear.vy - gMapObjects[object].y.h.hi, gField.ear.vz - gMapObjects[object].z.h.hi);
-            hi = gField.far;
-            lo = gField.near;
+            far = gField.far;
+            near = gField.near;
             n = 0;
-            if (hi >= distance) {
-                if (distance < lo) {
+            if (far >= distance) {
+                if (distance < near) {
                     n = 0x7F;
                 } else {
-                    s32 r = hi - lo;
-                    s32 beyond = distance - lo;
+                    s32 r = far - near;
+                    s32 beyond = distance - near;
 
                     if (r == 0) {
                         r = 1;
@@ -361,7 +361,7 @@ void objectsMove(void) {
     VECTOR step, squares;
     VECTOR unused[2]; /* FAKE: unused stack slot */
     VECTOR v;
-    s32 op, i, leader, x, z, y, y2, point, n, ground, groundTurn, walkTurn, ang, speed;
+    s32 op, i, leader, x, z, y, topY, point, n, ground, groundTurn, walkTurn, ang, speed;
     u32 flags;
 
     gTouchedBox2 = -1;
@@ -431,7 +431,7 @@ void objectsMove(void) {
     }
     speed = 0;
     y = (gFieldMap.objects[leader].y.w + gFieldMap.objects[leader].move.vy) >> 16;
-    y2 = (y - gFieldMap.objects[leader].height) << 16;
+    topY = (y - gFieldMap.objects[leader].height) << 16;
     x = (gFieldMap.objects[leader].x.w + gFieldMap.objects[leader].move.vx) >> 16;
     z = (gFieldMap.objects[leader].z.w + gFieldMap.objects[leader].move.vz) >> 16;
     point = (z << 16) + x;
@@ -446,7 +446,7 @@ void objectsMove(void) {
         if (!(flags & 0x100)) {
             goto move;
         }
-        if (gFieldMap.objects[i].y.w >= y2 && (gFieldMap.objects[i].y.w >> 16) - gFieldMap.objects[i].height <= y) {
+        if (gFieldMap.objects[i].y.w >= topY && (gFieldMap.objects[i].y.w >> 16) - gFieldMap.objects[i].height <= y) {
             if (!(flags & 0x200)) {
                 step.vx = ((gFieldMap.objects[i].x.w + gFieldMap.objects[i].move.vx) >> 16) - x;
                 step.vz = ((gFieldMap.objects[i].z.w + gFieldMap.objects[i].move.vz) >> 16) - z;
@@ -635,11 +635,11 @@ void objectsTurn(void) {
 
 /* What the leader touches or talks to: starts its script. To talk, the leader must look at it. */
 void leaderTouch(s32 object) {
-    VECTOR delta, squares, r, r2;
-    s32 op, reachX, reachZ, y, y2, x, z, t, point, i, j, k, touch, dist, ang;
+    VECTOR delta, squares, reach, reachSquares;
+    s32 op, reachX, reachZ, y, topY, x, z, t, point, i, j, k, touch, dist, ang;
 
     y = gFieldMap.objects[object].y.h.hi;
-    y2 = y - gFieldMap.objects[object].height;
+    topY = y - gFieldMap.objects[object].height;
     reachX = gFieldMap.objects[object].radius + 0x10;
     reachZ = gFieldMap.objects[object].radius + 0x30;
     z = gFieldMap.objects[object].z.h.hi;
@@ -649,30 +649,30 @@ void leaderTouch(s32 object) {
     touch = 0;
     for (i = 1; i < gFieldMap.nobjects; i++) {
         k = 0xFF;
-        if (!(gFieldMap.objects[i].flags & 0x400012) && gFieldMap.objects[i].y.h.hi >= y2 && gFieldMap.objects[i].y.h.hi - gFieldMap.objects[i].height <= y) {
+        if (!(gFieldMap.objects[i].flags & 0x400012) && gFieldMap.objects[i].y.h.hi >= topY && gFieldMap.objects[i].y.h.hi - gFieldMap.objects[i].height <= y) {
             if (!(gFieldMap.objects[i].flags & 0x200)) {
                 delta.vx = gFieldMap.objects[i].x.h.hi - x;
                 delta.vz = gFieldMap.objects[i].z.h.hi - z;
                 gte_ldlvl(&delta);
                 gte_sqr0();
                 gte_stlvnl(&squares);
-                r.vx = reachX + gFieldMap.objects[i].radius;
-                r.vz = reachZ + gFieldMap.objects[i].radius;
+                reach.vx = reachX + gFieldMap.objects[i].radius;
+                reach.vz = reachZ + gFieldMap.objects[i].radius;
                 dist = squares.vx + squares.vz;
-                gte_ldlvl(&r);
+                gte_ldlvl(&reach);
                 gte_sqr0();
-                gte_stlvnl(&r2);
-                if (dist < r2.vz && gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
+                gte_stlvnl(&reachSquares);
+                if (dist < reachSquares.vz && gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
                     k = 4;
                     touch = 2;
                 } else {
-                    if (dist < r2.vz) {
+                    if (dist < reachSquares.vz) {
                         gTouched1 = i;
                     }
-                    if (dist < r2.vx) {
+                    if (dist < reachSquares.vx) {
                         gTouched2 = i;
                     }
-                    if (dist < r2.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
+                    if (dist < reachSquares.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                         if (t == 0) {
                             ang = -ratan2(delta.vz, delta.vx);
                             ang = ((gFieldMap.objects[object].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
@@ -682,7 +682,7 @@ void leaderTouch(s32 object) {
                                 touch = 3;
                             }
                         }
-                    } else if (dist < r2.vx) {
+                    } else if (dist < reachSquares.vx) {
                         if (!(gFieldMap.objects[i].flags & 4)) {
                             k = 3;
                             touch = 4;

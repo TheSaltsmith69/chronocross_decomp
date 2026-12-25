@@ -43,31 +43,31 @@ void drawOffsetSet(void) {
 
 /* Per frame: let the picture follow the leader (1/12 of the way each time) or what the script wants, within the borders of the area, and shake it. */
 void scrollStep(s32 force) {
-    s32 x, y, px, py, i;
+    s32 x, y, goalX, goalY, i;
 
     if (gDevScrolls == 0) {
         if (gField.followed == 0xFF) {
             if (!gField.bits.bit.scriptScrolls) {
                 if (!gField.bits.bit.leaderHeld || force == 1) {
                     gLeaderDepth = objectToScreen(gField.leader, &x, &y, gField.followDy);
-                    py = 0x78 - y;
-                    px = 0xA0 - x;
+                    goalY = 0x78 - y;
+                    goalX = 0xA0 - x;
                 } else {
-                    py = gLayerScroll[1];
-                    px = gLayerScroll[0];
+                    goalY = gLayerScroll[1];
+                    goalX = gLayerScroll[0];
                 }
             } else {
-                px = gField.scrollX.h.hi;
-                py = gField.scrollY.h.hi;
+                goalX = gField.scrollX.h.hi;
+                goalY = gField.scrollY.h.hi;
             }
         } else {
             objectToScreen(gField.followed, &x, &y, gField.followDy);
-            py = 0x78 - y;
-            px = 0xA0 - x;
+            goalY = 0x78 - y;
+            goalX = 0xA0 - x;
         }
     } else {
-        py = gDevScrollY;
-        px = gDevScrollX;
+        goalY = gDevScrollY;
+        goalX = gDevScrollX;
     }
     if (gField.shakeLeft != 0) {
         gField.shakeLeft--;
@@ -78,32 +78,32 @@ void scrollStep(s32 force) {
         gField.shakeY = gField.shakeToY << 16;
     }
     if (!gField.bits.bit.noBorders) {
-        if (px > gField.maxX) {
-            px = gField.maxX;
+        if (goalX > gField.maxX) {
+            goalX = gField.maxX;
         }
-        if (px < gField.minX) {
-            px = gField.minX;
+        if (goalX < gField.minX) {
+            goalX = gField.minX;
         }
-        if (py > gField.maxY) {
-            py = gField.maxY;
+        if (goalY > gField.maxY) {
+            goalY = gField.maxY;
         }
-        if (py < gField.minY) {
-            py = gField.minY;
+        if (goalY < gField.minY) {
+            goalY = gField.minY;
         }
     }
     if (gFirstFrames != 0) {
         for (i = 0; i < 0x40; i++) {
-            gLayerScroll[1] -= (gLayerScroll[1] - py) / 12;
-            gLayerScroll[0] -= (gLayerScroll[0] - px) / 12;
+            gLayerScroll[1] -= (gLayerScroll[1] - goalY) / 12;
+            gLayerScroll[0] -= (gLayerScroll[0] - goalX) / 12;
         }
         return;
     }
     if (!((gFieldBits >> 9) & 1)) {
-        gLayerScroll[1] -= (gLayerScroll[1] - py) / 12;
-        gLayerScroll[0] -= (gLayerScroll[0] - px) / 12;
+        gLayerScroll[1] -= (gLayerScroll[1] - goalY) / 12;
+        gLayerScroll[0] -= (gLayerScroll[0] - goalX) / 12;
     } else {
-        gLayerScroll[1] = py;
-        gLayerScroll[0] = px;
+        gLayerScroll[1] = goalY;
+        gLayerScroll[0] = goalX;
     }
     if (gField.shakeX != 0) {
         gShake.vx = ((rand() * (gField.shakeX >> 16) + 1) >> 15) - (gField.shakeX >> 16) / 2;

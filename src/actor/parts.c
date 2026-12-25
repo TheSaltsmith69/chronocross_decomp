@@ -140,7 +140,7 @@ void updateBlinks(void) {
 
 /* The corners of a character in the world, to *out: each is moved by its bone, or by two, each to some part. */
 void actorTransformVerts(Actor *actor, SVECTOR **out) {
-    SVECTOR b0[16], b1[16];
+    SVECTOR buffer0[16], buffer1[16];
     s32 n;
     s32 *meshes;
     SVECTOR *to;
@@ -182,22 +182,22 @@ void actorTransformVerts(Actor *actor, SVECTOR **out) {
             while (k > 16) {
                 gte_SetRotMatrix(&bones[bone2].world);
                 gte_SetTransMatrix(&bones[bone2].world);
-                vertsTransform(from, b1, 16, 2 * sizeof(SVECTOR));
+                vertsTransform(from, buffer1, 16, 2 * sizeof(SVECTOR));
                 gte_SetRotMatrix(&bones[bone].world);
                 gte_SetTransMatrix(&bones[bone].world);
-                vertsTransform(from + 1, b0, 16, 2 * sizeof(SVECTOR));
-                vertsMix(b0, b1, part, part2, to, 16);
+                vertsTransform(from + 1, buffer0, 16, 2 * sizeof(SVECTOR));
+                vertsMix(buffer0, buffer1, part, part2, to, 16);
                 from += 32;
                 k -= 16;
                 to += 16;
             }
             gte_SetRotMatrix(&bones[bone2].world);
             gte_SetTransMatrix(&bones[bone2].world);
-            vertsTransform(from, b1, k, 2 * sizeof(SVECTOR));
+            vertsTransform(from, buffer1, k, 2 * sizeof(SVECTOR));
             gte_SetRotMatrix(&bones[bone].world);
             gte_SetTransMatrix(&bones[bone].world);
-            vertsTransform(from + 1, b0, k, 2 * sizeof(SVECTOR));
-            vertsMix(b0, b1, part, part2, to, k);
+            vertsTransform(from + 1, buffer0, k, 2 * sizeof(SVECTOR));
+            vertsMix(buffer0, buffer1, part, part2, to, k);
             from += k * 2;
             to += k;
         }

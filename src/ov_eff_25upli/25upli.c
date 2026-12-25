@@ -118,10 +118,10 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
 void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
-    s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
+    s32 uLeft, vLeft, uRight, vRight, redLeft, greenLeft, blueLeft, redRight, greenRight, blueRight;
     s32 dx, dy, x, z;
     u8 u, v;
-    u16 v2;
+    u16 packed;
     s32 mode = gPaintMode;
 
     cellX <<= 10;
@@ -138,36 +138,36 @@ void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8
     } else {
         dy = (z << 12) >> 10;
     }
-    u0 = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
-    v0 = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
-    u1 = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
-    v1 = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
-    r0 = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
-    g0 = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
-    b0 = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
-    r1 = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
-    g1 = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
-    b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
+    uLeft = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
+    vLeft = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
+    uRight = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
+    vRight = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
+    redLeft = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
+    greenLeft = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
+    blueLeft = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
+    redRight = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
+    greenRight = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
+    blueRight = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        color->r = (((r1 - r0) * dx) >> 12) + r0;
-        color->g = (((g1 - g0) * dx) >> 12) + g0;
-        color->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+        color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+        color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         break;
     case 2:
         if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
-            color->r = (((r1 - r0) * dx) >> 12) + r0;
-            color->g = (((g1 - g0) * dx) >> 12) + g0;
-            color->b = (((b1 - b0) * dx) >> 12) + b0;
+            color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+            color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+            color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         }
         break;
     }
-    u = (((u1 - u0) * dx) >> 12) + u0;
-    v = (((v1 - v0) * dx) >> 12) + v0;
-    v2 = v;
-    v2 <<= 8;
-    v2 |= u;
-    *(u16 *)uv_out = v2;
+    u = (((uRight - uLeft) * dx) >> 12) + uLeft;
+    v = (((vRight - vLeft) * dx) >> 12) + vLeft;
+    packed = v;
+    packed <<= 8;
+    packed |= u;
+    *(u16 *)uv_out = packed;
 }
 
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
@@ -546,14 +546,14 @@ void programStart(void) {
     effectScriptStart();
 }
 
-#define NO_TURN { a.vx = 0; a.vy = 0; a.vz = 0; }
+#define NO_TURN { turn.vx = 0; turn.vy = 0; turn.vz = 0; }
 
-#define SET_PLACE(v) { p.vx = (v).vx; p.vy = (v).vy; p.vz = (v).vz; }
+#define SET_PLACE(v) { pos.vx = (v).vx; pos.vy = (v).vy; pos.vz = (v).vz; }
 
 /* Every frame: move and draw the pieces of the ground as the step says, and the ground with a hole. */
 void programFrame(void) {
-    SVECTOR a;
-    VECTOR p;
+    SVECTOR turn;
+    VECTOR pos;
     SVECTOR v;
     s32 i;
     Resource *res;
@@ -568,28 +568,28 @@ void programFrame(void) {
         for (i = 0; i < 4; i++) {
             NO_TURN
             SET_PLACE(gEffectPos)
-            modelRotateAbout(&p, &a, &p);
+            modelRotateAbout(&pos, &turn, &pos);
             gPieces[i]->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x64;
         break;
     case 1:
-        a.vx = rand() % 40;
-        a.vy = rand() % 40;
-        a.vz = rand() % 40;
+        turn.vx = rand() % 40;
+        turn.vy = rand() % 40;
+        turn.vz = rand() % 40;
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&gHandCenter, &a, &p);
+        modelRotateAbout(&gHandCenter, &turn, &pos);
         for (i = 0; i < 4; i++) {
             gPieces[i]->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x64;
         break;
     case 2:
@@ -599,14 +599,14 @@ void programFrame(void) {
         gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
         NO_TURN
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&gHandCenter, &a, &p);
+        modelRotateAbout(&gHandCenter, &turn, &pos);
         for (i = 0; i < 4; i++) {
             gPieces[i]->depth = 0x64;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gHolePlace)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
@@ -618,14 +618,14 @@ void programFrame(void) {
         gEffectPos.vy += gHandSpeed.vy * gFrames >> 12;
         NO_TURN
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&gHandCenter, &a, &p);
+        modelRotateAbout(&gHandCenter, &turn, &pos);
         for (i = 0; i < 4; i++) {
             gPieces[i]->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gHolePlace)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
@@ -633,20 +633,20 @@ void programFrame(void) {
         gEffectPos.vx += gHandSpeed.vx * gFrames >> 12;
         gEffectPos.vz += gHandSpeed.vz * gFrames >> 12;
         gHandSpeed.vy += gHandPull.vy * gFrames;
-        a.vx = gHandTurnSpeed.vx * gStepTime;
-        a.vy = gHandTurnSpeed.vy * gStepTime;
-        a.vz = gHandTurnSpeed.vz * gStepTime;
-        p.vx = gEffectPos.vx;
-        p.vy = gEffectPos.vy + (-(rsin(gHandSpeed.vy) * 1500) >> 12);
-        p.vz = gEffectPos.vz;
-        modelRotateAbout(&gHandCenter, &a, &p);
+        turn.vx = gHandTurnSpeed.vx * gStepTime;
+        turn.vy = gHandTurnSpeed.vy * gStepTime;
+        turn.vz = gHandTurnSpeed.vz * gStepTime;
+        pos.vx = gEffectPos.vx;
+        pos.vy = gEffectPos.vy + (-(rsin(gHandSpeed.vy) * 1500) >> 12);
+        pos.vz = gEffectPos.vz;
+        modelRotateAbout(&gHandCenter, &turn, &pos);
         for (i = 0; i < 4; i++) {
             gPieces[i]->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gHolePlace)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
@@ -656,18 +656,18 @@ void programFrame(void) {
             ((void (*)())commandNextStep)(0);
         }
         gHandSpeed.vy += gHandPull.vy * gFrames;
-        a.vx = gHandTurnSpeed.vx * gStepTime;
-        a.vy = gHandTurnSpeed.vy * gStepTime;
-        a.vz = gHandTurnSpeed.vz * gStepTime;
+        turn.vx = gHandTurnSpeed.vx * gStepTime;
+        turn.vy = gHandTurnSpeed.vy * gStepTime;
+        turn.vz = gHandTurnSpeed.vz * gStepTime;
         SET_PLACE(gEffectPos)
-        modelRotateAbout(&gHandCenter, &a, &p);
+        modelRotateAbout(&gHandCenter, &turn, &pos);
         for (i = 0; i < 4; i++) {
             gPieces[i]->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gHolePlace)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
@@ -686,17 +686,17 @@ void programFrame(void) {
                 modelSetFlags(((Model **)gPieces)[i], 1);
             }
             gPieceSpeeds[i].vy += gFrames * 0x3000;
-            a.vx = gPieceTurnSpeeds[i].vx * gStepTime;
-            a.vy = gPieceTurnSpeeds[i].vy * gStepTime;
-            a.vz = gPieceTurnSpeeds[i].vz * gStepTime;
+            turn.vx = gPieceTurnSpeeds[i].vx * gStepTime;
+            turn.vy = gPieceTurnSpeeds[i].vy * gStepTime;
+            turn.vz = gPieceTurnSpeeds[i].vz * gStepTime;
             SET_PLACE(gPiecePlaces[i])
-            modelRotateAbout(&gPieceCenters[i], &a, &p);
+            modelRotateAbout(&gPieceCenters[i], &turn, &pos);
             gPieces[i]->depth = 0;
             modelDraw(((Model **)gPieces)[i], gOt);
         }
         NO_TURN
         SET_PLACE(gHolePlace)
-        modelRotateAbout(&p, &a, &p);
+        modelRotateAbout(&pos, &turn, &pos);
         gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;

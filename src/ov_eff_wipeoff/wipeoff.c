@@ -152,10 +152,10 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
 void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
-    s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
+    s32 uLeft, vLeft, uRight, vRight, redLeft, greenLeft, blueLeft, redRight, greenRight, blueRight;
     s32 dx, dy, x, z;
     u8 u, v;
-    u16 v2;
+    u16 packed;
     s32 mode = gPaintMode;
 
     cellX <<= 10;
@@ -172,36 +172,36 @@ void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8
     } else {
         dy = (z << 12) >> 10;
     }
-    u0 = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
-    v0 = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
-    u1 = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
-    v1 = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
-    r0 = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
-    g0 = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
-    b0 = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
-    r1 = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
-    g1 = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
-    b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
+    uLeft = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
+    vLeft = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
+    uRight = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
+    vRight = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
+    redLeft = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
+    greenLeft = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
+    blueLeft = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
+    redRight = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
+    greenRight = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
+    blueRight = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        color->r = (((r1 - r0) * dx) >> 12) + r0;
-        color->g = (((g1 - g0) * dx) >> 12) + g0;
-        color->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+        color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+        color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         break;
     case 2:
         if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
-            color->r = (((r1 - r0) * dx) >> 12) + r0;
-            color->g = (((g1 - g0) * dx) >> 12) + g0;
-            color->b = (((b1 - b0) * dx) >> 12) + b0;
+            color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+            color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+            color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         }
         break;
     }
-    u = (((u1 - u0) * dx) >> 12) + u0;
-    v = (((v1 - v0) * dx) >> 12) + v0;
-    v2 = v;
-    v2 <<= 8;
-    v2 |= u;
-    *(u16 *)uv_out = v2;
+    u = (((uRight - uLeft) * dx) >> 12) + uLeft;
+    v = (((vRight - vLeft) * dx) >> 12) + vLeft;
+    packed = v;
+    packed <<= 8;
+    packed |= u;
+    *(u16 *)uv_out = packed;
 }
 
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
@@ -588,7 +588,7 @@ void programStart(void) {
     GroundFileHead *groundFile, *copy;
     BattleChar *caster;
     s32 i, j, u;
-    u32 sz, t;
+    u32 size, t;
 
     gEffectTime = 0;
     groundFile = 0;
@@ -602,11 +602,11 @@ void programStart(void) {
     {
         u32 n = ((groundFile->flags >> 14) & 0x1FFFF) * 4;
         modelFileToOffsets(resourceData((Resource *)groundFile));
-        sz = n + 0xC;
+        size = n + 0xC;
     }
     for (i = 0; i < 7; i++) {
-        copy = memAlloc(sz, 1, 6);
-        memcpy(copy, groundFile, sz);
+        copy = memAlloc(size, 1, 6);
+        memcpy(copy, groundFile, size);
         t = copy->flags & 0x7FFFFFFF;
         copy->name = ((i + 0x31) << 24) + 0x736162;
         copy->next = 0;
@@ -622,12 +622,12 @@ void programStart(void) {
         {
             u32 n = ((groundFile->flags >> 14) & 0x1FFFF) * 4;
             modelFileToOffsets(resourceData((Resource *)groundFile));
-            sz = n + 0xC;
+            size = n + 0xC;
         }
         u = ((j + 0x30) << 24) + 0x3062;
         for (i = 0; i < 7; i++) {
-            copy = memAlloc(sz, 1, 6);
-            memcpy(copy, groundFile, sz);
+            copy = memAlloc(size, 1, 6);
+            memcpy(copy, groundFile, size);
             copy->next = 0;
             copy->name = ((i + 0x31) << 16) + u;
             copy->flags = copy->flags & 0x7FFFFFFF;

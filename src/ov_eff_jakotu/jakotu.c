@@ -377,7 +377,7 @@ void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
 
 /* Draw one textured triangle; vertexColor gives the colors of its corners. */
 void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     PolyGT3 *poly = (PolyGT3 *)gPacket;
 
@@ -392,13 +392,13 @@ void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, C
     gte_stopz(&otz);
     gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {
@@ -554,7 +554,7 @@ void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
 /* Draw one textured quad; vertexColor gives the colors of its corners. */
 void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     Point sxy[4];
-    s32 sz[4];
+    s32 depths[4];
     s32 flg, otz;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
 
@@ -579,13 +579,13 @@ void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CV
     *(s32 *)&poly->x2 = *(s32 *)&sxy[2];
     gte_stsxy(&poly->x3);
     if (gMeshColor.cd & 0x10) {
-        gte_stsz3c(sz);
-        otz = sz[0];
-        if (sz[1] < otz) {
-            otz = sz[1];
+        gte_stsz3c(depths);
+        otz = depths[0];
+        if (depths[1] < otz) {
+            otz = depths[1];
         }
-        if (otz > sz[2]) {
-            otz = sz[2];
+        if (otz > depths[2]) {
+            otz = depths[2];
         }
         otz >>= 2;
     } else {

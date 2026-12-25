@@ -216,7 +216,7 @@ void monsterListFree(void) {
 /* Sprigg turns into a monster: the list for one frame. */
 void monsterListMenu(void) {
     RECT r;
-    s32 i, ok, form;
+    s32 i, chosen, form;
     BattleAction *action;
 
     switch (gMonsterListStep) {
@@ -252,9 +252,9 @@ void monsterListMenu(void) {
                 menuSound(0x18);
                 break;
             }
-            ok = 1;
-            __asm__("" : "=r"(ok) : "0"(ok)); /* FAKE: keeps gcc from folding the test of ok */
-            if (ok) {
+            chosen = 1;
+            __asm__("" : "=r"(chosen) : "0"(chosen)); /* FAKE: keeps gcc from folding the test of chosen */
+            if (chosen) {
                 windowClose(4, 0);
                 gMonsterListStep = 2;
             }

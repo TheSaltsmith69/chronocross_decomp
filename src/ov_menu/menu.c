@@ -363,10 +363,10 @@ void startDrawPicture(void) {
 void startDrawText(s32 x, s32 y, s32 n) {
     SPRT *sprite;
     DR_TPAGE *t;
-    s32 hi = 0;
+    s32 lowerPage = 0;
 
     if (n >= 8) {
-        hi = 1;
+        lowerPage = 1;
         n -= 8;
     }
     sprite = (SPRT *)gPacket;
@@ -385,7 +385,7 @@ void startDrawText(s32 x, s32 y, s32 n) {
     t = (DR_TPAGE *)gPacket;
     gPacket = (u8 *)(t + 1);
     setlen(t, 1);
-    t->code[0] = 0xE1000000 | 0x200 | (getTPage(0, 0, 0x3C0, hi << 8) & 0x9FF);
+    t->code[0] = 0xE1000000 | 0x200 | (getTPage(0, 0, 0x3C0, lowerPage << 8) & 0x9FF);
     AddPrim(gOt + 9, t);
 }
 
@@ -466,7 +466,7 @@ void startScreen(void) {
     void *call[2]; /* set but not used */
     MATRIX matrix = gMenuNoTurn;
     s32 del = 0;
-    s32 go = 0;
+    s32 continueChosen = 0;
     void *oldFile;
     void *pictures;
     s32 i, k;
@@ -546,7 +546,7 @@ void startScreen(void) {
             if (framesLeft != 0) {
                 framesLeft--;
             }
-            if (go == 0) {
+            if (continueChosen == 0) {
                 startDrawPicture();
                 if (gMenu.page == 0) {
                     startDrawChoices(sel, 0);
@@ -570,7 +570,7 @@ void startScreen(void) {
                         lock = 4;
                         menuPlaySound(8);
                         if (sel == 1) {
-                            go = 1;
+                            continueChosen = 1;
                             del = 3;
                         } else {
                             gMenu.page = 1;
@@ -645,7 +645,7 @@ void startScreen(void) {
                 framesLeft--;
             }
         }
-        if (go != 0) {
+        if (continueChosen != 0) {
             if (del == 0) {
                 fileSetDirectory(9);
                 pictures = memAlloc(fileSize(0xC5), 0, 6);
@@ -663,7 +663,7 @@ void startScreen(void) {
                 menuLoadPalette();
                 cardPageInit();
                 mode = 1;
-                go = 0;
+                continueChosen = 0;
             } else {
                 del--;
             }

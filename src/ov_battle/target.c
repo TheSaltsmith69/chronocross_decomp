@@ -11,12 +11,12 @@ typedef struct { BattleChar *c; s32 angle; } CharAngle;
 /* The next target to the left (dir 0) or right on the screen; kind: 1: dead ones, 4: only itself, 0x40:
  * party, 0x80: enemies. */
 s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
-    u8 ok[48];
+    u8 choosable[48];
     SVECTOR ownPos;
     SVECTOR v[9];
     s32 i;
     s32 k;
-    s32 lo, hi;
+    s32 first, end;
     s16 best;
     u8 chosen = from;
     FighterStates *w;
@@ -29,9 +29,9 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     dead = kind & 1;
     k = 0;
     for (; i < 9; k += 8, i++) {
-        u8 *okEntry = &ok[i];
+        u8 *entry = &choosable[i];
 
-        *okEntry = 0;
+        *entry = 0;
         if (dead) {
             if (hasFighterBit(gTakingPart, i) != 0 && ((FIGHTERS[i].s.status & 0x80) || FIGHTERS[i].c.hp == 0)) {
                 SVECTOR *screenPos = (SVECTOR *)((u8 *)v + k);
@@ -39,7 +39,7 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
                 w = &gFighterStates[i];
                 ApplyMatrixSV(gCameraMatrix, &w->s.middle, screenPos);
                 screenPos->vx += gCameraMatrix->t[0];
-                *okEntry = 1;
+                *entry = 1;
             }
         } else if (fighterIsAlive(i) != 0 && FIGHTERS[i].s.noTarget == 0 && hasFighterBit(gCommands[18].kind /* FAKE: is gTakingPart; one struct once? */, i) != 0) {
             SVECTOR *screenPos = (SVECTOR *)((u8 *)v + k);
@@ -47,34 +47,34 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
             w = &gFighterStates[i];
             ApplyMatrixSV(gCameraMatrix, &w->s.middle, screenPos);
             screenPos->vx += gCameraMatrix->t[0];
-            *okEntry = 1;
+            *entry = 1;
         }
     }
     if ((kind & 0xC0) == 0xC0) {
-        lo = 0;
-        hi = 9;
+        first = 0;
+        end = 9;
     } else if (kind & 4) {
-        lo = hi = 0;
+        first = end = 0;
     } else if (kind & 0x40) {
-        lo = 0;
-        hi = 3;
+        first = 0;
+        end = 3;
     } else {
-        lo = 3;
-        hi = 9;
+        first = 3;
+        end = 9;
     }
-    ok[chosen] = 0;
-    for (i = lo; i < hi; i++) {
-        if (ok[i] != 0) {
-            ok[i] = 0;
+    choosable[chosen] = 0;
+    for (i = first; i < end; i++) {
+        if (choosable[i] != 0) {
+            choosable[i] = 0;
             switch (dir) {
             case 0:
                 if (v[i].vx > ownPos.vx) {
-                    ok[i] = 1;
+                    choosable[i] = 1;
                 }
                 break;
             case 1:
                 if (v[i].vx < ownPos.vx) {
-                    ok[i] = 1;
+                    choosable[i] = 1;
                 }
                 break;
             }
@@ -84,8 +84,8 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     if (dir == 0) {
         best = 0x7FFF;
     }
-    for (i = lo; i < hi; i++) {
-        if (ok[i] != 0) {
+    for (i = first; i < end; i++) {
+        if (choosable[i] != 0) {
             switch (dir) {
             case 0:
                 if (v[i].vx <= best) {
@@ -119,7 +119,7 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     CharAngle arr[32];
     CharAngle cur;
     BattleChar *self, *res, *prev, *who;
-    s32 lo, i, j, k, n, hi;
+    s32 first, i, j, k, n, end;
 
     res = 0;
     if (gMiddleView == 0) {
@@ -127,18 +127,18 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     }
     self = &gBattleChars[from];
     if ((kind & 0xC0) == 0xC0) {
-        lo = 0;
-        hi = 9;
+        first = 0;
+        end = 9;
     } else if (kind & 0x40) {
-        lo = 0;
-        hi = 3;
+        first = 0;
+        end = 3;
     } else {
-        lo = 3;
-        hi = 9;
+        first = 3;
+        end = 9;
     }
     if (!(kind & 4)) {
         n = 0;
-        for (i = lo; i < hi; i++) {
+        for (i = first; i < end; i++) {
             if (kind & 1) {
                 if (hasFighterBit(gTakingPart, i) != 0) {
                     if ((gFighters[i].s.status & 0x80) || gFighters[i].c.hp == 0) {
@@ -287,28 +287,28 @@ void targetMove(u8 from, s32 kind, u8 dir) {
 /* Choose a target to start with: the last one if it can still be chosen (kind as above, 2: the first
  * fighter, 4: itself). 1: nobody is dead. */
 u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
-    s32 i, k, lo, hi;
+    s32 i, k, first, end;
     s32 cnt = 0;
     u16 allowed, alive;
     u8 none = 0;
 
     gBattle.noTarget = 0;
     if ((kind & 0xC0) == 0xC0) {
-        lo = 0;
+        first = 0;
         k = 2;
         allowed = gTakingPart & 0x1FF & gCanBeChosen;
-        hi = 9;
+        end = 9;
         if (kind & 2) {
             k = -1;
         }
     } else if (kind & 4) {
-        lo = 0;
-        hi = 0;
+        first = 0;
+        end = 0;
         allowed = fighterBit(gBattle.fighter);
         k = gBattle.fighter;
     } else if (kind & 0x40) {
-        lo = 0;
-        hi = 3;
+        first = 0;
+        end = 3;
         allowed = 0;
         for (i = 0; i < 3; i++) {
             if (hasFighterBit(gTakingPart, i) != 0 && fighterIsAlive(i) != 0) {
@@ -317,8 +317,8 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
         }
         k = -1;
     } else {
-        lo = 3;
-        hi = 9;
+        first = 3;
+        end = 9;
         allowed = gTakingPart & 0x1F8 & gCanBeChosen;
         k = 2;
         if (last != 0xFF) {
@@ -352,8 +352,8 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     } else if (!(kind & 4)) {
         while (1) {
             k++;
-            if (k >= hi) {
-                k = lo;
+            if (k >= end) {
+                k = first;
             }
             if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                 if (hasFighterBit(gTakingPart, k) != 0 && !(kind & 0x10)) {
@@ -440,7 +440,7 @@ void targetDrawName(void) {
     u16 *str;
     s32 n;
     s32 j;
-    s32 i, x, off, color, shown, x2;
+    s32 i, x, off, color, shown, fineX;
     u8 one;
     Battle *battle;
 
@@ -531,11 +531,11 @@ void targetDrawName(void) {
                 shown++;
             }
             splitDigits(gFighters[gBattle.target].c.maxHp);
-            for (j = 0, shown = 0, x2 = 0x3F0000; j < 6; j++) {
+            for (j = 0, shown = 0, fineX = 0x3F0000; j < 6; j++) {
                 if (gDigits[j + 3] != 0xFF || shown != 0) {
-                    fontDrawColored(x2 >> 16, 0xBB, gDigits[j + 3] + 1, color);
+                    fontDrawColored(fineX >> 16, 0xBB, gDigits[j + 3] + 1, color);
                     shown++;
-                    x2 += 0x80000;
+                    fineX += 0x80000;
                 }
             }
         } else {

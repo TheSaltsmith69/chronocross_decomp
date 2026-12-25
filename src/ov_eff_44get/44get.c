@@ -100,7 +100,7 @@ void programFrame(void) {
     CVECTOR k;
     Actor *actor;
     BattleChar *target;
-    s32 dt, n, r;
+    s32 frames, n, r;
 
     target = lookupTarget(0);
     actor = target->actor;
@@ -127,10 +127,10 @@ void programFrame(void) {
     case EFC_DEAD:
         t = actor->pos;
         color = actor->color;
-        n = gFadeTime + (dt = gFrames);
+        n = gFadeTime + (frames = gFrames);
         if (n >= gCommandFrames) {
             actor->scriptSpeed = 0x40;
-            actorSetMotionSpeed(actor, dt << 6);
+            actorSetMotionSpeed(actor, frames << 6);
             gCommandNow = 0;
             k.r = 0;
             k.g = 0;
@@ -141,8 +141,8 @@ void programFrame(void) {
             k.g = ((color.g * r) << 7) / gCommandFrames >> 7;
             k.b = ((color.b * r) << 7) / gCommandFrames >> 7;
             gFadeTime = n;
-            gWaveAngle += dt << 7;
-            gWaveWidth += gWaveWidthSpeed * dt;
+            gWaveAngle += frames << 7;
+            gWaveWidth += gWaveWidthSpeed * frames;
             actor->scriptSpeed = 0;
             actor->pos.vy = actor->pos.vy + ((gRiseSpeed * gCommandTime) << 7) - n * 0x5000;
             actorUpdateMotion(actor);

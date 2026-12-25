@@ -715,7 +715,7 @@ void songOldVolumeRestore(Song *song, SoundTrack *tracks) {
 /* Once per tick, after the commands of all tracks: everything goes to the SPU. */
 void soundUpdateSpu(void) {
     u32 r;
-    u32 x, y, on, taken, bit, importantOld, importantNew, important;
+    u32 x, y, starting, taken, bit, importantOld, importantNew, important;
     SoundTrack *track;
 
     taken = gSound.playing | gSound.paused | gStreamVoices;
@@ -734,10 +734,10 @@ void soundUpdateSpu(void) {
         importantOld = x & IMPORTANT(gSong);
         START_IMPORTANT(gOldSongTracks, importantOld, y, x);
         gSong = &gSongMain;
-        on = gSong->tracks & gSong->notes & ~(gSong->fixed & (y | taken));
-        taken = on & gSong->fixed & ~(y | taken);
-        importantNew = on & IMPORTANT(gSong);
-        START_IMPORTANT(gSongTracks, importantNew, taken, on);
+        starting = gSong->tracks & gSong->notes & ~(gSong->fixed & (y | taken));
+        taken = starting & gSong->fixed & ~(y | taken);
+        importantNew = starting & IMPORTANT(gSong);
+        START_IMPORTANT(gSongTracks, importantNew, taken, starting);
         do { /* FAKE: only steers register allocation */
             if (x != 0) {
                 gSong = gOldSong;
@@ -747,53 +747,53 @@ void soundUpdateSpu(void) {
                 gSong = &gSongMain;
             }
         } while (0);
-        if (on != 0) {
-            voicesStartNotes(gSongTracks, on, taken, &r);
+        if (starting != 0) {
+            voicesStartNotes(gSongTracks, starting, taken, &r);
             gSong->noteOn = 0;
         }
         if (gSoundState.mode & 0x100) {
             songOldVolumeRestore(gOldSong, gOldSongTracks);
         }
     } else {
-        on = gSong->tracks & gSong->notes & ~(gSong->fixed & taken);
-        taken = on & gSong->fixed & ~taken;
-        important = on & IMPORTANT(gSong);
-        START_IMPORTANT(gSongTracks, important, taken, on);
-        if (on != 0) {
-            voicesStartNotes(gSongTracks, on, taken, &r);
+        starting = gSong->tracks & gSong->notes & ~(gSong->fixed & taken);
+        taken = starting & gSong->fixed & ~taken;
+        important = starting & IMPORTANT(gSong);
+        START_IMPORTANT(gSongTracks, important, taken, starting);
+        if (starting != 0) {
+            voicesStartNotes(gSongTracks, starting, taken, &r);
             gSong->noteOn = 0;
         }
     }
-    on = gSound.playing & gSound.notes;
-    if (on != 0) {
+    starting = gSound.playing & gSound.notes;
+    if (starting != 0) {
         r |= gSound.noteOn;
         bit = 0x1000;
         track = gSoundTracks;
         do {
-            if (on & bit) {
+            if (starting & bit) {
                 soundUpdateVoice(track, bit);
                 do { /* FAKE: only steers register allocation */
                     if (track->voice.changed != 0) {
                         voiceWriteChanged(track->voice.hw, &track->voice, track->flags);
                     }
                 } while (0);
-                on &= ~bit;
+                starting &= ~bit;
             }
             bit <<= 1;
             track++;
-        } while (on != 0);
+        } while (starting != 0);
         gSound.noteOn = 0;
     }
-    on = gSoundState.changed;
-    if (on & 0x80) {
+    starting = gSoundState.changed;
+    if (starting & 0x80) {
         SpuSetReverbModeDepth((gSong->reverbDepth << 4) >> 16, (gSong->reverbDepth << 4) >> 16);
         gSoundState.changed &= ~0x80;
     }
-    if (on & 0x10) {
+    if (starting & 0x10) {
         SpuSetNoiseClock(gSound.playing != 0 ? gSound.noiseClock : gSong->noiseClock);
         gSoundState.changed &= ~0x10;
     }
-    if (on & 0x100) { /* gOldSong can be 0 here: it reads the start of the memory, but voicesOfSongs does not use that. */
+    if (starting & 0x100) { /* gOldSong can be 0 here: it reads the start of the memory, but voicesOfSongs does not use that. */
         voicesOfSongs(&gVoiceEffects.noise, gOldSong->noise, gSong->noise, gSound.noise);
         voicesOfSongs(&gVoiceEffects.reverb, gOldSong->reverb, gSong->reverb, gSound.reverb);
         voicesOfSongs(&gVoiceEffects.pitchMod, gOldSong->pitchMod, gSong->pitchMod, gSound.pitchMod);

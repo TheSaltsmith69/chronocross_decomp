@@ -1610,7 +1610,7 @@ void rectCorners(SVECTOR *corners, s32 x, s32 y, s32 w, s32 h) {
  * flags: 0x10: no frame, 0x20: it is open at once, 0x100, 0x200: the letters fade in, out, 0x400: it stays when the speaker is off the screen, 0x800, 0x1000: the face is on the right, left.
  * It grows from (fromX, fromY), where the speaker is. The frame has ten parts (table gWindowPieces): four corners, four sides and two halves of the inside. */
 void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, s16 texX, s16 texY, u16 flags, s16 speaker, s16 width, s32 fromX, s32 fromY, s32 place, s32 face, s32 under, s32 side) {
-    s32 i, j, n, wayX, wayY, du, dv, px, py, dw, dh;
+    s32 i, j, n, wayX, wayY, uAdd, vAdd, pieceX, pieceY, growW, growH;
     RECT rect;
     POLY_FT4 *poly;
 
@@ -1765,8 +1765,8 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     gWindows[window]->nletters = 0;
     gWindows[window]->plane = 0;
     for (i = 0; i < 10; i++) {
-        dv = 0;
-        du = 0;
+        vAdd = 0;
+        uAdd = 0;
         j = i * 7;
         (gWindows[window]->frame + i)->texWindow.x = gWindowPieces[j];
         (gWindows[window]->frame + i)->texWindow.y = gWindowPieces[j + 1];
@@ -1779,10 +1779,10 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
         gWindows[window]->frame[i].poly.clut = GetClut(0x100, 0xFD);
         gWindows[window]->frame[i].poly.tpage = GetTPage(1, 1, 0x380, 0);
         SetSemiTrans(&(gWindows[window]->frame + i)->poly, 1);
-        px = 0;
-        dh = 0;
-        dw = 0;
-        py = -4;
+        pieceX = 0;
+        growH = 0;
+        growW = 0;
+        pieceY = -4;
         switch (gWindowPieces[j + 6]) {
         case 0:
             (gWindows[window]->frame + i)->texWindow.x = 0;
@@ -1790,7 +1790,7 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
             (gWindows[window]->frame + i)->texWindow.w = 0xFF;
             (gWindows[window]->frame + i)->texWindow.h = 0xFF;
             if (rows == 1) {
-                dh -= 5;
+                growH -= 5;
             }
             break;
         case 1:
@@ -1798,9 +1798,9 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
             (gWindows[window]->frame + i)->texWindow.y = 0;
             (gWindows[window]->frame + i)->texWindow.w = 0xFF;
             (gWindows[window]->frame + i)->texWindow.h = 0xFF;
-            px = width;
+            pieceX = width;
             if (rows == 1) {
-                dh -= 5;
+                growH -= 5;
             }
             break;
         case 2:
@@ -1808,11 +1808,11 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
             (gWindows[window]->frame + i)->texWindow.y = 0;
             (gWindows[window]->frame + i)->texWindow.w = 0xFF;
             (gWindows[window]->frame + i)->texWindow.h = 0xFF;
-            py = rows * 13 + 4;
+            pieceY = rows * 13 + 4;
             if (rows == 1) {
-                py += 6;
-                dh -= 6;
-                dv = 6;
+                pieceY += 6;
+                growH -= 6;
+                vAdd = 6;
             }
             break;
         case 3:
@@ -1820,66 +1820,66 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
             (gWindows[window]->frame + i)->texWindow.y = 0;
             (gWindows[window]->frame + i)->texWindow.w = 0xFF;
             (gWindows[window]->frame + i)->texWindow.h = 0xFF;
-            px = width;
-            py = rows * 13 + 4;
+            pieceX = width;
+            pieceY = rows * 13 + 4;
             if (rows == 1) {
-                py += 6;
-                dh -= 6;
-                dv = 6;
+                pieceY += 6;
+                growH -= 6;
+                vAdd = 6;
             }
             break;
         case 4:
-            px += 0x10;
-            dw = width - gWindowPieces[j + 2] - 0x20;
+            pieceX += 0x10;
+            growW = width - gWindowPieces[j + 2] - 0x20;
             break;
         case 5:
-            px += 0x10;
-            py = rows * 13 + 4;
-            dw = width - gWindowPieces[j + 2] - 0x20;
+            pieceX += 0x10;
+            pieceY = rows * 13 + 4;
+            growW = width - gWindowPieces[j + 2] - 0x20;
             break;
         case 6:
-            py += 0x10;
-            dh = rows * 13 - gWindowPieces[j + 3] - 0x18;
+            pieceY += 0x10;
+            growH = rows * 13 - gWindowPieces[j + 3] - 0x18;
             if (rows == 1) {
-                dh = -0x10;
+                growH = -0x10;
             }
             break;
         case 7:
-            py += 0x10;
-            px = width;
-            dh = rows * 13 - gWindowPieces[j + 3] - 0x18;
+            pieceY += 0x10;
+            pieceX = width;
+            growH = rows * 13 - gWindowPieces[j + 3] - 0x18;
             if (rows == 1) {
-                dh = -0x10;
+                growH = -0x10;
             }
             break;
         case 8:
-            px -= 4;
-            py -= 4;
-            dw = (width + 8) / 2 - gWindowPieces[j + 2];
-            dh = rows * 13 - gWindowPieces[j + 3] + 0x10;
+            pieceX -= 4;
+            pieceY -= 4;
+            growW = (width + 8) / 2 - gWindowPieces[j + 2];
+            growH = rows * 13 - gWindowPieces[j + 3] + 0x10;
             break;
         case 9:
-            py -= 4;
-            px = (width + 8) / 2 - 4;
-            du = (width + 8) / 2;
-            dw = du - gWindowPieces[j + 2];
-            dh = rows * 13 - gWindowPieces[j + 3] + 0x10;
+            pieceY -= 4;
+            pieceX = (width + 8) / 2 - 4;
+            uAdd = (width + 8) / 2;
+            growW = uAdd - gWindowPieces[j + 2];
+            growH = rows * 13 - gWindowPieces[j + 3] + 0x10;
             break;
         default:
-            px = 0;
-            py = 0;
+            pieceX = 0;
+            pieceY = 0;
             break;
         }
         SetTexWindow(&gWindows[window]->frame[i].window, &gWindows[window]->frame[i].texWindow);
-        rectCorners(gWindows[window]->frame[i].corners, px + (gWindowPieces[j] - gWindowPieces[j + 4]) - width / 2, py + (gWindowPieces[j + 1] - gWindowPieces[j + 5]) - (rows * 13) / 2, gWindowPieces[j + 2] + dw, gWindowPieces[j + 3] + dh);
-        (gWindows[window]->frame + i)->poly.u0 = gWindowPieces[j] + du;
-        (gWindows[window]->frame + i)->poly.v0 = gWindowPieces[j + 1] + dv;
-        (gWindows[window]->frame + i)->poly.u1 = gWindowPieces[j] + gWindowPieces[j + 2] + dw + du;
-        (gWindows[window]->frame + i)->poly.v1 = gWindowPieces[j + 1] + dv;
-        (gWindows[window]->frame + i)->poly.u2 = gWindowPieces[j] + du;
-        (gWindows[window]->frame + i)->poly.v2 = gWindowPieces[j + 1] + gWindowPieces[j + 3] + dh + dv;
-        (gWindows[window]->frame + i)->poly.u3 = gWindowPieces[j] + gWindowPieces[j + 2] + dw + du;
-        (gWindows[window]->frame + i)->poly.v3 = gWindowPieces[j + 1] + gWindowPieces[j + 3] + dh + dv;
+        rectCorners(gWindows[window]->frame[i].corners, pieceX + (gWindowPieces[j] - gWindowPieces[j + 4]) - width / 2, pieceY + (gWindowPieces[j + 1] - gWindowPieces[j + 5]) - (rows * 13) / 2, gWindowPieces[j + 2] + growW, gWindowPieces[j + 3] + growH);
+        (gWindows[window]->frame + i)->poly.u0 = gWindowPieces[j] + uAdd;
+        (gWindows[window]->frame + i)->poly.v0 = gWindowPieces[j + 1] + vAdd;
+        (gWindows[window]->frame + i)->poly.u1 = gWindowPieces[j] + gWindowPieces[j + 2] + growW + uAdd;
+        (gWindows[window]->frame + i)->poly.v1 = gWindowPieces[j + 1] + vAdd;
+        (gWindows[window]->frame + i)->poly.u2 = gWindowPieces[j] + uAdd;
+        (gWindows[window]->frame + i)->poly.v2 = gWindowPieces[j + 1] + gWindowPieces[j + 3] + growH + vAdd;
+        (gWindows[window]->frame + i)->poly.u3 = gWindowPieces[j] + gWindowPieces[j + 2] + growW + uAdd;
+        (gWindows[window]->frame + i)->poly.v3 = gWindowPieces[j + 1] + gWindowPieces[j + 3] + growH + vAdd;
     }
 }
 
@@ -2202,8 +2202,8 @@ u16 textRows(s32 text) {
 /* Put a letter of the font (11 x 12, a bit for each dot) into a picture with 4 bits for each dot, in one of its four planes. */
 void glyphToPicture(void *dst, Glyph *glyph, s32 plane) {
     u16 *src = (u16 *)glyph;
-    s32 hi = 0x10 << plane;
-    s32 lo = 1 << plane;
+    s32 highBit = 0x10 << plane;
+    s32 lowBit = 1 << plane;
     s32 i, j;
 
     for (i = 0; i < 12; i++) {
@@ -2212,9 +2212,9 @@ void glyphToPicture(void *dst, Glyph *glyph, s32 plane) {
         for (j = 0; j < 11; j++) {
             if (bits & 0x8000) {
                 if (j & 1) {
-                    ((u8 *)dst)[i * 8 + (j >> 1)] |= hi;
+                    ((u8 *)dst)[i * 8 + (j >> 1)] |= highBit;
                 } else {
-                    ((u8 *)dst)[i * 8 + (j >> 1)] |= lo;
+                    ((u8 *)dst)[i * 8 + (j >> 1)] |= lowBit;
                 }
             }
             bits <<= 1;

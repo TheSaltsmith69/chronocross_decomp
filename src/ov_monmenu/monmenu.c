@@ -609,10 +609,10 @@ void monsterMenuVblank(void) {
     if (gMonsterChoosing) {
         monsterDrawCursor(gNameList->x + gMonsterColumn * 96, gNameList->y + gMonsterRow * 13 - 2, ot, gMonsterBuffer, gHandFrame >> 3);
     } else {
-        s32 x2 = gMonsterSlot * 96 + 0x10;
+        s32 cursorX = gMonsterSlot * 96 + 0x10;
 
-        x2 = x2 - (gMonsterNameWidths[gMonsterChosen[gMonsterSlot]] >> 1) + 0x22;
-        monsterDrawCursor(x2, y - 2, ot, gMonsterBuffer, gHandFrame >> 3);
+        cursorX = cursorX - (gMonsterNameWidths[gMonsterChosen[gMonsterSlot]] >> 1) + 0x22;
+        monsterDrawCursor(cursorX, y - 2, ot, gMonsterBuffer, gHandFrame >> 3);
     }
     for (i = 0; i < 3; i++) {
         x = i * 96 + 0x16;

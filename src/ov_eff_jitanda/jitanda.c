@@ -155,10 +155,10 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
 void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
-    s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
+    s32 uLeft, vLeft, uRight, vRight, redLeft, greenLeft, blueLeft, redRight, greenRight, blueRight;
     s32 dx, dy, x, z;
     u8 u, v;
-    u16 v2;
+    u16 packed;
     s32 mode = gPaintMode;
 
     cellX <<= 10;
@@ -175,36 +175,36 @@ void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8
     } else {
         dy = (z << 12) >> 10;
     }
-    u0 = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
-    v0 = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
-    u1 = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
-    v1 = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
-    r0 = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
-    g0 = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
-    b0 = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
-    r1 = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
-    g1 = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
-    b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
+    uLeft = (((cell->uv2[0] - cell->uv0[0]) * dy) >> 12) + cell->uv0[0];
+    vLeft = (((cell->uv2[1] - cell->uv0[1]) * dy) >> 12) + cell->uv0[1];
+    uRight = (((cell->uv3[0] - cell->uv1[0]) * dy) >> 12) + cell->uv1[0];
+    vRight = (((cell->uv3[1] - cell->uv1[1]) * dy) >> 12) + cell->uv1[1];
+    redLeft = (((cell->c[2].r - cell->c[0].r) * dy) >> 12) + cell->c[0].r;
+    greenLeft = (((cell->c[2].g - cell->c[0].g) * dy) >> 12) + cell->c[0].g;
+    blueLeft = (((cell->c[2].b - cell->c[0].b) * dy) >> 12) + cell->c[0].b;
+    redRight = (((cell->c[3].r - cell->c[1].r) * dy) >> 12) + cell->c[1].r;
+    greenRight = (((cell->c[3].g - cell->c[1].g) * dy) >> 12) + cell->c[1].g;
+    blueRight = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        color->r = (((r1 - r0) * dx) >> 12) + r0;
-        color->g = (((g1 - g0) * dx) >> 12) + g0;
-        color->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+        color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+        color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         break;
     case 2:
         if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
-            color->r = (((r1 - r0) * dx) >> 12) + r0;
-            color->g = (((g1 - g0) * dx) >> 12) + g0;
-            color->b = (((b1 - b0) * dx) >> 12) + b0;
+            color->r = (((redRight - redLeft) * dx) >> 12) + redLeft;
+            color->g = (((greenRight - greenLeft) * dx) >> 12) + greenLeft;
+            color->b = (((blueRight - blueLeft) * dx) >> 12) + blueLeft;
         }
         break;
     }
-    u = (((u1 - u0) * dx) >> 12) + u0;
-    v = (((v1 - v0) * dx) >> 12) + v0;
-    v2 = v;
-    v2 <<= 8;
-    v2 |= u;
-    *(u16 *)uv_out = v2;
+    u = (((uRight - uLeft) * dx) >> 12) + uLeft;
+    v = (((vRight - vLeft) * dx) >> 12) + vLeft;
+    packed = v;
+    packed <<= 8;
+    packed |= u;
+    *(u16 *)uv_out = packed;
 }
 
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
@@ -612,7 +612,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *face, u32 *ot) {
 void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
-    s32 flag, depth0, depth1, depth2, otz, depth3, u1, u2;
+    s32 flag, depth0, depth1, depth2, otz, depth3, unusedSlot1, unusedSlot2;
     s32 *uvWords, *b;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
     u32 *otEntry;
@@ -668,10 +668,10 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot) {
                         otEntry = &ot[otz];
                         AddPrim(otEntry + 200, poly);
                         poly++;
-                        uvWords = &u1; /* two unused stack slots, as in the original */
+                        uvWords = &unusedSlot1; /* two unused stack slots, as in the original */
                         b = uvWords;
                         uvWords = b;
-                        uvWords = &u2;
+                        uvWords = &unusedSlot2;
                         b = uvWords;
                         uvWords = b;
                     }
