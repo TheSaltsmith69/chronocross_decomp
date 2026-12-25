@@ -30,12 +30,6 @@ typedef struct ActorTask {
     ACTOR_TASK;
 } ActorTask;
 
-typedef struct {
-    VECTOR pos;
-    CVECTOR color;
-    s32 w14, w18;
-} Light;
-
 /* An argument of a script command that takes two halfwords. */
 #define longArg(p) ((u16)(p)[0] | ((p)[1] << 16))
 
@@ -400,7 +394,6 @@ void func_8009630C(Actor *);
 void func_80098864(Actor *);
 void func_80099118(Actor *, Model *, void *);
 extern u8 D_8007E9E8[][0x20];    /* the controllers */
-extern Light D_8007E8A8[];
 extern u8 D_8009DC00[];          /* func_80096178: ways to draw a character */
 extern u8 D_8009EAA8[];
 extern char *D_800A0F00[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */

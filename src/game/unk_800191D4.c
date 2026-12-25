@@ -22,7 +22,6 @@
 /* D_8006CE2C.now, but the main loop reads it as a byte. */
 #define RUNNING (*(u8 *)&D_8006CE2C >> 4)
 
-typedef struct { u8 b[0x4000]; } Song;
 typedef struct { s32 n; s32 offsets[1]; } TextArchive;
 
 extern TextArchive D_8005783C;
@@ -39,9 +38,6 @@ extern u8 *D_8006EB50;               /* for each star 8 bytes, one for each kind
 extern ElementUse *D_8006EB54;
 extern u32 D_8006EB58;               /* stars that are left to grow */
 extern u16 D_8006EBB6;               /* place in D_80064030 */
-extern void *D_80072398;             /* sounds of the battle song */
-extern Song *D_8007240C;             /* the battle song, ... */
-extern Song D_80072680;              /* ... where it is played from */
 
 /* ov_battle, ov_enct, ov_result */
 void func_800AA1CC(void);

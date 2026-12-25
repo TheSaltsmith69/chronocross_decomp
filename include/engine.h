@@ -12,18 +12,21 @@
 typedef struct {
     s32 *prims;      /* a count, then that many PrimList */
     SVECTOR *verts;
-    u8 pad8[0xC];
+    SVECTOR *normals;     /* of the corners; 0: not computed yet */
+    s32 wC;
+    SVECTOR *faceNormals; /* 0x10 */
     u16 nverts, h16;
     u8 pad18[2];
     u16 h1A;         /* 1: no shadow (func_801DBBD0) */
     CVECTOR color;
     u8 pad20[4];
-    u16 h24, h26;
+    u16 h24;
+    s16 h26;         /* added to its depth */
 } Model;
 
 /* A run of primitives of one type. */
 typedef struct {
-    u16 type;        /* GPU code: 0x24 FT3, 0x2C FT4, 0x34 GT3, 0x3C GT4 */
+    u16 type;        /* GPU code: 0x20 F3, 0x24 FT3, 0x28 F4, 0x2C FT4, 0x30 G3, 0x34 GT3, 0x38 G4, 0x3C GT4 */
     u16 count;
     void *data;
 } PrimList;
@@ -65,6 +68,32 @@ typedef struct {
     u8 uv2[2], uv3[2];
     u16 i[4];
 } ModelGT4;
+
+typedef struct { CVECTOR c; u16 i[4]; } ModelF3;      /* i[3] unused */
+typedef struct { CVECTOR c; u16 i[4]; } ModelF4;
+typedef struct { CVECTOR c[3]; u16 i[4]; } ModelG3;   /* the same */
+typedef struct { CVECTOR c[4]; u16 i[4]; } ModelG4;
+
+/* How func_8001C4A0 draws a model. */
+#define DRAW_SCROLL    1       /* move the texture, inside a window */
+#define DRAW_MIX       2       /* between two models of the same kind: a, t: how much of b */
+#define DRAW_REFLECT   4       /* its texture is a picture that it reflects, not its own */
+#define DRAW_LIGHT     8
+#define DRAW_BACKS     0x10    /* only what shows its back */
+#define DRAW_ALL       0x20    /* back and front */
+#define DRAW_CLIP      0x40    /* leave out what is off the screen on the left or above */
+#define DRAW_SHINE     0x80    /* with DRAW_LIGHT: like metal */
+#define DRAW_MIXCOLORS 0x100   /* with DRAW_MIX: the colors, too */
+#define DRAW_FOG       0x200
+#define DRAW_LINES     0x400   /* the G4 are lines */
+
+/* A light: at 0x7FFF and nearer it is brightest. */
+typedef struct {
+    VECTOR pos;
+    CVECTOR color;
+    s32 w14, w18;     /* how bright, how much less with the distance */
+} Light;
+extern Light D_8007E8A8[];
 
 /* Three words; the library VECTOR has a fourth. */
 typedef struct {
@@ -362,7 +391,7 @@ extern s32 D_8006B3E4;
 extern s32 D_8006B3E8;
 extern u8 D_8006B3F4;
 extern u8 D_8006B43E;
-extern s8 D_8006B479;
+extern u8 D_8006B479;          /* what runs: 0: the field, 1: a battle, 2: a menu */
 extern s32 D_8006B488;         /* play time in frames */
 extern Actor *D_8006B480;
 extern SaveData D_8006EBC8;

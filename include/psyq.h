@@ -178,6 +178,19 @@ typedef struct {
     s16 x3, y3;
 } POLY_G4;
 
+typedef struct {
+    P_TAG tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, p1;
+    s16 x1, y1;
+    u8 r2, g2, b2, p2;
+    s16 x2, y2;
+    u8 r3, g3, b3, p3;
+    s16 x3, y3;
+    u32 pad;
+} LINE_G4;
+
 #define setaddr(p, a) (((OT_TAG *)(p))->addr = (u32)(a))
 #define getaddr(p) (((OT_TAG *)(p))->addr)
 #define addPrim(ot, p) { setaddr(p, getaddr(ot)); setaddr(ot, p); }
@@ -200,9 +213,13 @@ typedef struct {
 #define setPolyG3(p) (setlen(p, 6), setcode(p, 0x30))
 #define setLineF2(p) (setlen(p, 3), setcode(p, 0x40))
 #define setLineF3(p) (setlen(p, 5), setcode(p, 0x48), (p)->pad = 0x55555555)
+#define setLineG2(p) (setlen(p, 4), setcode(p, 0x50))
 #define setLineF4(p) (setlen(p, 6), setcode(p, 0x4C), (p)->pad = 0x55555555)
 #define setSprt(p) (setlen(p, 4), setcode(p, 0x64))
 #define setSprt16(p) (setlen(p, 3), setcode(p, 0x7C))
+#define setPolyG4(p) (setlen(p, 8), setcode(p, 0x38))
+#define getTexWindow(r) ((r) ? (0xE2000000 | (((r)->y & 0xFF) >> 3) << 15 | (((r)->x & 0xFF) >> 3) << 10 | ((~((r)->h - 1) & 0xFF) >> 3) << 5 | ((~((r)->w - 1) & 0xFF) >> 3)) : 0)
+#define setTexWindow(p, r) { setlen(p, 2); (p)->code[0] = getTexWindow(r); (p)->code[1] = 0; }
 #define setDrawTPage(p, dfe, dtd, tpage) (setlen(p, 1), (p)->code[0] = 0xE1000000 | ((dtd) ? 0x200 : 0) | ((dfe) ? 0x400 : 0) | ((tpage) & 0x9FF))
 
 void AddPrim(void *ot, void *p);
@@ -243,6 +260,8 @@ void ResetCallback(void);
 void PadInitDirect(u8 *a, u8 *b);
 void PadStartCom(void);
 void PadStopCom(void);
+void ChangeClearPAD(s32 on);
+void InitCARD(s32 on);
 void SsUtReverbOff(void);
 void SpuSetReverb(s32 on);
 void *DrawSyncCallback(void *func);
@@ -283,6 +302,13 @@ void ApplyMatrix(MATRIX *m, SVECTOR *v0, VECTOR *v1);
 void ApplyMatrixSV(MATRIX *m, SVECTOR *v0, SVECTOR *v1);
 void RotTransSV(SVECTOR *v0, SVECTOR *v1, s32 *flag);
 s32 VectorNormal(VECTOR *v0, VECTOR *v1);
+void ApplyRotMatrix(SVECTOR *v0, VECTOR *v1);
+void SetLightMatrix(MATRIX *m);
+void SetColorMatrix(MATRIX *m);
+void NormalColorCol(SVECTOR *normal, CVECTOR *in, CVECTOR *out);
+void ColorMatCol(SVECTOR *normal, CVECTOR *in, CVECTOR *out, s32 power);
+void DpqColor(CVECTOR *in, s32 p, CVECTOR *out);
+void DpqColor3(CVECTOR *in0, CVECTOR *in1, CVECTOR *in2, s32 p, CVECTOR *out0, CVECTOR *out1, CVECTOR *out2);
 void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
 s32 DrawSync(s32 mode);
 s32 LoadImage(RECT *rect, void *p);
@@ -389,6 +415,8 @@ u32 strtoul(char *s, char **end, u32 base);
 #define gte_stsz3(r0, r1, r2) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 0(%1); swc2 $19, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
 #define gte_stsxy0(r0) __asm__ volatile ("swc2 $12, 0(%0)" : : "r"(r0) : "memory")
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
+#define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")
+#define gte_stsv(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; sh $12, 0(%0); sh $13, 2(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
 #define gte_rt() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 0, 0")
 #define gte_stlvsv(r0) __asm__ volatile ("mfc2 $12, $25; mfc2 $13, $26; mfc2 $14, $27; andi $12, $12, 0xFFFF; sll $13, $13, 16; or $12, $12, $13; sw $12, 0(%0); sh $14, 4(%0)" : : "r"(r0) : "$12", "$13", "$14", "memory")
 #define gte_SetBackColor(r, g, b) __asm__ volatile ("sll $12, %0, 4; sll $13, %1, 4; sll $14, %2, 4; ctc2 $12, $13; ctc2 $13, $14; ctc2 $14, $15" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")

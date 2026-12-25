@@ -672,7 +672,7 @@ extern s32 D_800E21F0;
 extern s32 D_800E21F4;
 extern s32 D_800E21F8;           /* saving is not allowed here */
 extern s32 D_800641B8, D_800641BC;   /* place in the list of files and card, for next time */
-extern s32 D_800A1204;           /* 1: a menu is starting, 2: it is over */
+extern s32 D_800A1204;           /* how far a depth is shifted right for its place in the ordering table */
 extern s32 D_80071C78;           /* settings, 1: remember the cursor */
 extern s32 D_800641B4;           /* item of the menu, for next time */
 extern u32 D_800641A4, D_800641A8, D_800641AC, D_800641B0;   /* actions of the buttons, 4 bits each */
