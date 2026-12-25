@@ -1376,8 +1376,8 @@ void programStart(void) {
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((gWho = lookupCaster(i)) != 0) {
-            gWho->hC = 0x80;
-            scriptStart(gWho->actor, 0x80, gWho->b1A);
+            gWho->motion = 0x80;
+            scriptStart(gWho->actor, 0x80, gWho->partner);
             i++;
         }
         semaphoreUp();

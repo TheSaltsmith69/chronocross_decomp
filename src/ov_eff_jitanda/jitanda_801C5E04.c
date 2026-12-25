@@ -190,7 +190,7 @@ void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     c = (Cmd *)obj->prims;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h26;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
@@ -477,11 +477,11 @@ void programStart(void) {
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
         gGround = resourceData(e);
         gGround->flags = 1;
-        gGround->h1C = 100;
+        gGround->depth = 100;
     }
     while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
         gWavyGround = resourceData(e);
-        gWavyGround->h26 = 100;
+        gWavyGround->depth = 100;
         groundPaintModel(gWavyGround, gGround, 1, 0, 0);
     }
     for (i = 0; i < 2; i++) {
@@ -494,8 +494,8 @@ void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
     gWho = lookupCaster(0);
-    gWho->hC = 0x80;
-    scriptStart(gWho->actor, 0x80, gWho->b1A);
+    gWho->motion = 0x80;
+    scriptStart(gWho->actor, 0x80, gWho->partner);
 }
 
 void programFrame(void) {

@@ -160,7 +160,7 @@ void programStart(void) {
 
     gWho = lookupCaster(0);
     k = gWho->actor;
-    k->h146 = 8;
+    k->signal = 8;
     c = k->clut;
     r.h = 1;
     r.w = 0x100;

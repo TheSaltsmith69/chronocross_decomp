@@ -54,14 +54,14 @@ void programStart(void) {
         k = resourceData(e);
         actorSetTexture(k, 1, 0, 0x1C0, 0x100);
         actorSetClut(k, 0x100, 0xE2);
-        actorSetMotionSpeed(k, gFrames * k->h2A);
+        actorSetMotionSpeed(k, gFrames * k->scriptSpeed);
         scriptStart(k, 0, 0);
     }
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((ac = lookupCaster(i)) != 0) {
-            ac->hC = 0x80;
-            scriptStart(ac->actor, 0x80, ac->b1A);
+            ac->motion = 0x80;
+            scriptStart(ac->actor, 0x80, ac->partner);
             i++;
         }
     }

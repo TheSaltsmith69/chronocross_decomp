@@ -94,7 +94,7 @@ void commandDead() {
 
     while ((gWho = lookupChar(i)) != 0) {
         BattleChar *c = gWho;
-        u32 f = (c->w14 >> 8) & 1;
+        u32 f = (c->flags >> 8) & 1;
         Actor *m = c->actor;
 
         if (!f) {

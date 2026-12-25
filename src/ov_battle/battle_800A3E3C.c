@@ -1104,7 +1104,7 @@ Ground *groundMake(Model *s, s32 h) {
     o->verts = memAlloc(s->nverts * sizeof(SVECTOR), h, 6);
     memcpy(o->verts, v, s->nverts * sizeof(SVECTOR));
     o->nverts = s->nverts;
-    o->hE = s->nfaces;
+    o->nfaces = s->nfaces;
     o->flags = s->flags;
     o->color = s->color;
     o->cells = memAlloc(100 * sizeof(GroundCell), h, 6);
@@ -1300,7 +1300,7 @@ void numberShow(BattleChar *c) {
     s16 *code;
     Particle *q;
 
-    switch (c->h10) {
+    switch (c->hitKind) {
     case 3:
         res = fileFindResource(10, 0x76696167, gFontFile->flags & 0x3F); /* "gaiv" */
         break;
@@ -1313,15 +1313,15 @@ void numberShow(BattleChar *c) {
     }
     gen = resourceData(res);
     code = particleFindCommand(gen->script, PTC_LIFE);
-    n = (u16)c->h2A;
+    n = (u16)c->damage;
     life = code[1];
     v.vx = 0;
     v.vy = 0;
-    if (c->h10 == 2) {
+    if (c->hitKind == 2) {
         q = particleMakeAll(gen);
         if (q != 0) {
             taskSetFunc(q, digitFirstPart);
-            q->h7A = 0xB; /* the picture behind the ten digits */
+            q->number = 0xB; /* the picture behind the ten digits */
             if (gNumbersStay != 0) {
                 wait = numberFindPlace(c, &v, 3);
             }
@@ -1342,7 +1342,7 @@ void numberShow(BattleChar *c) {
             if (q == 0) {
                 break;
             }
-            q->h7A = n + 1;
+            q->number = n + 1;
             q->x -= x << 16;
             taskSetFunc(q, digitFirstPart);
             q->x += v.vx << 16;
@@ -1379,15 +1379,15 @@ void digitSecondPart(Particle *a) {
             p->x = 0;
             p->y = 0;
             p->z = 0;
-            p->h50 = 0x1000;
-            p->h52 = 0x1000;
-            p->h54 = 0x1000;
+            p->scaleX = 0x1000;
+            p->scaleY = 0x1000;
+            p->scaleZ = 0x1000;
             p->x = a->x;
             p->y = a->y;
             p->z = a->z;
             p->res = a->res;
-            p->h7A = a->h7A;
-            p->v68 = a->v68;
+            p->number = a->number;
+            p->fineColor = a->fineColor;
             taskDraw(p);
         }
     }
@@ -1413,12 +1413,12 @@ void digitFirstPart(Particle *a) {
             p->x = a->x;
             p->y = a->y;
             p->z = 0;
-            p->h50 = 0x1000;
-            p->h52 = 0x1000;
-            p->h54 = 0x1000;
+            p->scaleX = 0x1000;
+            p->scaleY = 0x1000;
+            p->scaleZ = 0x1000;
             p->res = a->res;
-            p->h7A = a->h7A;
-            p->v68 = a->v68;
+            p->number = a->number;
+            p->fineColor = a->fineColor;
             taskSetFunc(p, digitSecondPart);
             taskDraw(p);
         }
@@ -1487,9 +1487,9 @@ void otherTargetSet(Actor *a, s32 enemy) {
     memClear(c, sizeof(BattleChar));
     gOtherTarget.actor = a;
     if (enemy) {
-        c->w14 |= 0x80;
+        c->flags |= 0x80;
     } else {
-        c->w14 &= ~0x80;
+        c->flags &= ~0x80;
     }
 }
 
@@ -1500,9 +1500,9 @@ void otherCasterSet(Actor *a, s32 enemy) {
     memClear(c, sizeof(BattleChar));
     gOtherCaster.actor = a;
     if (enemy) {
-        c->w14 |= 0x80;
+        c->flags |= 0x80;
     } else {
-        c->w14 &= ~0x80;
+        c->flags &= ~0x80;
     }
 }
 
@@ -1618,18 +1618,18 @@ void actionPrepare(void) {
     Resource *t;
 
     p = lookupCaster(0);
-    if (getAction() != 0 && getAction()->kind == 2 && p != 0 && p->hE != 0) {
+    if (getAction() != 0 && getAction()->kind == 2 && p != 0 && p->effect != 0) {
         for (i = 0; (o = lookupChar(i)) != 0; i++) {
             w = o->actor;
             if (w->flags & 1) {
-                o->w14 |= 0x100;
+                o->flags |= 0x100;
             } else {
-                o->w14 &= ~0x100;
+                o->flags &= ~0x100;
             }
             if (w->flags & 0x200) {
-                o->w14 |= 0x1000000;
+                o->flags |= 0x1000000;
             } else {
-                o->w14 &= ~0x1000000;
+                o->flags &= ~0x1000000;
             }
         }
         timelineEnd(0);
@@ -1637,11 +1637,11 @@ void actionPrepare(void) {
         if (gBgDecoreOn == 0) {
             songFade(0, 0x6D, 0xE6);
         }
-        if (p->b2F != 0x3F && p->b2F != 0) {
+        if (p->color != 0x3F && p->color != 0) {
             t = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (t != 0) {
                 gEffectModel = unpackNew(resourceData(t), 1);
-                if (p->h18 > 0x40) {
+                if (p->model > 0x40) {
                     soundPlayByName(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
                     soundPlayByName(0x676E6973, 0x100, 0x80, 0x7F); /* "sing" */
@@ -1676,13 +1676,13 @@ void actionLoadEffect(void) {
             timelineStart2(resourceData(e), e->name);
             i++;
         }
-        c = lookupCaster(0)->b2F;
+        c = lookupCaster(0)->color;
         if (c != 0x3F && c != 0) {
             castersScript5();
         }
     }
     if (getAction() != 0 && getAction()->kind == 2) {
-        effectLoad(lookupCaster(0)->hE - 1);
+        effectLoad(lookupCaster(0)->effect - 1);
         if (gEffectModel == 0) {
             effectStartWhenLoaded();
         }
@@ -1698,7 +1698,7 @@ void actionBegin(void) {
     gActionBit = 0;
     bit = 1;
     do {
-        if (p->b2F & bit) {
+        if (p->color & bit) {
             goto found; /* FAKE: a break here would rotate the loop */
         }
         bit <<= 1;
@@ -1750,7 +1750,7 @@ void actionRestore(void) {
     if (getAction()->kind == 2) {
         while ((c = lookupChar(i)) != 0) {
             o = c->actor;
-            if (((u8 *)&c->w14)[3] & 1) { /* 0x1000000 */
+            if (((u8 *)&c->flags)[3] & 1) { /* 0x1000000 */
                 o->flags |= 0x200;
             } else {
                 o->flags &= ~0x200;
@@ -1758,16 +1758,16 @@ void actionRestore(void) {
             if (o->other != 0) {
                 actorFreeShadowCopy(o);
             }
-            if (!(c->w14 & 1)) {
+            if (!(c->flags & 1)) {
                 scriptStart(o, 1, 0);
             }
             m = o->held[0].model;
             if (m != 0) {
-                m->h26 = 0;
+                m->depth = 0;
             }
             m = o->held[1].model;
             if (m != 0) {
-                m->h26 = 0;
+                m->depth = 0;
             }
             i++;
         }

@@ -114,7 +114,7 @@ void groundPaintModel(Model *obj, Ground *ground, s32 mode, s32 x, s32 z) {
     c = (PrimList *)obj->prims;
     gPaintX = x;
     gPaintMode = mode;
-    gPaintDepth = obj->h26;
+    gPaintDepth = obj->depth;
     gPaintZ = z;
     verts = obj->verts;
     n = *(s32 *)c;
@@ -516,7 +516,7 @@ void programStart(void) {
         u = resourceData(gFoundResource);
         gGround = u;
         u->flags = 1;
-        u->h1C = 0x64;
+        u->depth = 0x64;
     }
     gEffectPos.vx = 0;
     gEffectPos.vy = 0;
@@ -648,7 +648,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
-        gHandPoses[0]->h26 = 0x64;
+        gHandPoses[0]->depth = 0x64;
         modelDraw(gHandPoses[0], gOt);
         rot.vx = 0;
         rot.vy = 0;
@@ -657,7 +657,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x64;
+        gRing->depth = 0x64;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 1:
@@ -668,7 +668,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[0]->h26 = 0x64;
+        gHandPoses[0]->depth = 0x64;
         modelDraw(gHandPoses[0], gOt);
         rot.vx = 0;
         rot.vy = 0;
@@ -677,7 +677,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x64;
+        gRing->depth = 0x64;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 2:
@@ -692,7 +692,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy + 0x400;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[0]->h26 = 0x64;
+        gHandPoses[0]->depth = 0x64;
         modelDrawFlags(0x22, gHandPoses[0], gHandPoses[1], gPoseTime * 85, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
@@ -701,7 +701,7 @@ void programFrame(void) {
         v.vy = gWaterPlace.vy;
         v.vz = gWaterPlace.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x8C;
+        gRing->depth = 0x8C;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
@@ -717,7 +717,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy + 0x400;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[1]->h26 = 0;
+        gHandPoses[1]->depth = 0;
         modelDrawFlags(0x22, gHandPoses[1], gHandPoses[2], gPoseTime * 80, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
@@ -726,7 +726,7 @@ void programFrame(void) {
         v.vy = gWaterPlace.vy;
         v.vz = gWaterPlace.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x8C;
+        gRing->depth = 0x8C;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
@@ -740,7 +740,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy + (-(rsin(gHandSpeed.vy) * 1500) >> 12) + 0x400;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[2]->h26 = 0;
+        gHandPoses[2]->depth = 0;
         modelDrawFlags(0x20, gHandPoses[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
@@ -749,7 +749,7 @@ void programFrame(void) {
         v.vy = gWaterPlace.vy;
         v.vz = gWaterPlace.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x8C;
+        gRing->depth = 0x8C;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
@@ -764,7 +764,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy + 0x400;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[2]->h26 = 0;
+        gHandPoses[2]->depth = 0;
         modelDrawFlags(0x20, gHandPoses[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
@@ -773,7 +773,7 @@ void programFrame(void) {
         v.vy = gWaterPlace.vy;
         v.vz = gWaterPlace.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x8C;
+        gRing->depth = 0x8C;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
     case 6:
         gEffectPos.vy = 0x400;
@@ -784,7 +784,7 @@ void programFrame(void) {
         v.vy = gEffectPos.vy;
         v.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &rot, &v);
-        gHandPoses[2]->h26 = 0;
+        gHandPoses[2]->depth = 0;
         modelDrawFlags(0x20, gHandPoses[2], 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
@@ -793,7 +793,7 @@ void programFrame(void) {
         v.vy = gWaterPlace.vy;
         v.vz = gWaterPlace.vz;
         modelRotateAbout(&v, &rot, &v);
-        gRing->h26 = 0x8C;
+        gRing->depth = 0x8C;
         modelDrawFlags(0x20, gRing, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     }

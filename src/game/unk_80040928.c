@@ -334,7 +334,7 @@ void resourceUse(Resource *r) {
             for (k = 0; k < 6; k++) {
                 if (r->name == gTechNames[k]) {
                     for (i = 0; (c = lookupCaster(i)) != 0; i++) {
-                        if (c->b1A == k) {
+                        if (c->partner == k) {
                             a = c->actor;
                             own = resourceData(r);
                             a->motions = own;

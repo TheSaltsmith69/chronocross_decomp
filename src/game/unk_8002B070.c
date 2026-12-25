@@ -251,7 +251,7 @@ void actionCheckEnd(void) {
         if (getAction()->kind == 1) {
             while ((p = lookupChar(i)) != NULL) {
                 a = p->actor;
-                if ((p->w14 & 1) && a->args != NULL) {
+                if ((p->flags & 1) && a->args != NULL) {
                     return;
                 }
                 i++;
@@ -986,7 +986,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_TARGET_SEQ:
         w = lookupTarget(c->h[5] + t->target);
         if (w != NULL) {
-            w->hC = c->h[4] + 0x80;
+            w->motion = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, 7);
         }
         break;
@@ -1196,15 +1196,15 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_CASTER_ALL_SEQ:
         i = 0;
         while ((w = lookupCaster(i)) != NULL) {
-            w->hC = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
+            w->motion = c->h[4] + 0x80;
+            scriptStart(w->actor, c->h[4] + 0x80, w->partner);
             i++;
         }
         break;
     case EFC_TARGET_ALL_SEQ:
         i = 0;
         while ((w = lookupTarget(i)) != NULL) {
-            w->hC = c->h[4] + 0x80;
+            w->motion = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, 7);
             i++;
         }
@@ -1212,21 +1212,21 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_CASTER_SEQ:
         w = lookupCaster(c->h[5]);
         if (w != NULL) {
-            w->hC = c->h[4] + 0x80;
-            scriptStart(w->actor, c->h[4] + 0x80, w->b1A);
+            w->motion = c->h[4] + 0x80;
+            scriptStart(w->actor, c->h[4] + 0x80, w->partner);
         }
         break;
     case EFC_CASTER_SYS_SEQ:
         w = lookupCaster(c->h[5]);
         if (w != NULL) {
-            w->hC = c->h[4];
-            scriptStart(w->actor, c->h[4], w->b1A);
+            w->motion = c->h[4];
+            scriptStart(w->actor, c->h[4], w->partner);
         }
         break;
     case EFC_TARGET_SYS_SEQ:
         w = lookupTarget(c->h[5]);
         if (w != NULL) {
-            w->hC = c->h[4];
+            w->motion = c->h[4];
             scriptStart(w->actor, c->h[4], 0);
         }
         break;
@@ -1394,7 +1394,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             i = 0;
             while ((a = lookupChar(i++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
+                if (!((a->flags >> 8) & 1)) {
                     actorSetFlags(m, ACTOR_HIDDEN);
                 }
             }
@@ -1407,7 +1407,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             i = 0;
             while ((a = lookupChar(i++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
+                if (!((a->flags >> 8) & 1)) {
                     actorClearFlags(m, ACTOR_HIDDEN);
                 }
             }
@@ -1421,13 +1421,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             k = 0;
             while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
-                    if (lookupCaster(0)->h18 & 0x8000) {
-                        if (!(a->h18 & 0x8000)) {
+                if (!((a->flags >> 8) & 1)) {
+                    if (lookupCaster(0)->model & 0x8000) {
+                        if (!(a->model & 0x8000)) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (a->h18 & 0x8000) {
+                        if (a->model & 0x8000) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     }
@@ -1443,13 +1443,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             k = 0;
             while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
-                    if (lookupCaster(0)->h18 & 0x8000) {
-                        if (!(a->h18 & 0x8000)) {
+                if (!((a->flags >> 8) & 1)) {
+                    if (lookupCaster(0)->model & 0x8000) {
+                        if (!(a->model & 0x8000)) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (a->h18 & 0x8000) {
+                        if (a->model & 0x8000) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     }
@@ -1536,13 +1536,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             k = 0;
             while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
-                    if (lookupCaster(0)->h18 & 0x8000) {
-                        if (a->h18 & 0x8000) {
+                if (!((a->flags >> 8) & 1)) {
+                    if (lookupCaster(0)->model & 0x8000) {
+                        if (a->model & 0x8000) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (!(a->h18 & 0x8000)) {
+                        if (!(a->model & 0x8000)) {
                             actorSetFlags(m, ACTOR_HIDDEN);
                         }
                     }
@@ -1558,13 +1558,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             k = 0;
             while ((a = lookupChar(k++)) != NULL) {
                 m = a->actor;
-                if (!((a->w14 >> 8) & 1)) {
-                    if (lookupCaster(0)->h18 & 0x8000) {
-                        if (a->h18 & 0x8000) {
+                if (!((a->flags >> 8) & 1)) {
+                    if (lookupCaster(0)->model & 0x8000) {
+                        if (a->model & 0x8000) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     } else {
-                        if (!(a->h18 & 0x8000)) {
+                        if (!(a->model & 0x8000)) {
                             actorClearFlags(m, ACTOR_HIDDEN);
                         }
                     }

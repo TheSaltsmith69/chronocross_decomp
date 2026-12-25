@@ -124,7 +124,7 @@ void programStart(void) {
     trailsAlloc(1);
     trailsClear();
     resourceFind(0x1A, 0x627573);
-    if (!((lookupCaster(0)->w14 >> 13) & 1)) {
+    if (!((lookupCaster(0)->flags >> 13) & 1)) {
         e = resourceFind(0x14, 0x30746361);
         if (e != 0) {
             k = resourceData(e);
@@ -148,8 +148,8 @@ void programStart(void) {
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((ac = lookupCaster(i)) != 0) {
-            ac->hC = 0x80;
-            scriptStart(ac->actor, 0x80, ac->b1A);
+            ac->motion = 0x80;
+            scriptStart(ac->actor, 0x80, ac->partner);
             i++;
         }
     }

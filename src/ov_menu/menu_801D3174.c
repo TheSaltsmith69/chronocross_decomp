@@ -32,13 +32,13 @@ void menuMain(s32 mode) {
     DrawBuffer *d;
 
     gDepthShift = 1;
-    if (gSave.h2310[0xB8]) {
-        gRealPortrait0 = gSave.chars[gSave.b2DE4[0]].portrait;
-        gSave.chars[gSave.b2DE4[0]].portrait = gSave.h2310[0xB8];
-        gRealPortrait1 = gSave.chars[gSave.b2DE4[1]].portrait;
-        gSave.chars[gSave.b2DE4[1]].portrait = gSave.h2310[0xB9];
-        gRealPortrait2 = gSave.chars[gSave.b2DE4[2]].portrait;
-        gSave.chars[gSave.b2DE4[2]].portrait = gSave.h2310[0xBA];
+    if (gSave.story[0xB8]) {
+        gRealPortrait0 = gSave.chars[gSave.party[0]].portrait;
+        gSave.chars[gSave.party[0]].portrait = gSave.story[0xB8];
+        gRealPortrait1 = gSave.chars[gSave.party[1]].portrait;
+        gSave.chars[gSave.party[1]].portrait = gSave.story[0xB9];
+        gRealPortrait2 = gSave.chars[gSave.party[2]].portrait;
+        gSave.chars[gSave.party[2]].portrait = gSave.story[0xBA];
     }
     if (mode == 3) {
         gMenuKind = 1;
@@ -130,7 +130,7 @@ void menuMain(s32 mode) {
     default:
         gPartyCount = 0;
         for (i = 0; i < 3; i++) {
-            if (gSave.b2DE4[i] < 0x2C) {
+            if (gSave.party[i] < 0x2C) {
                 gPartyCount++;
             }
         }
@@ -141,10 +141,10 @@ void menuMain(s32 mode) {
     menuEmpty();
     gDepthShift = 2;
     gPauseAllowed = 1;
-    if (gMenuGameLoaded == 0 && gSave.h2310[0xB8]) {
-        gSave.chars[gSave.b2DE4[0]].portrait = gRealPortrait0;
-        gSave.chars[gSave.b2DE4[1]].portrait = gRealPortrait1;
-        gSave.chars[gSave.b2DE4[2]].portrait = gRealPortrait2;
+    if (gMenuGameLoaded == 0 && gSave.story[0xB8]) {
+        gSave.chars[gSave.party[0]].portrait = gRealPortrait0;
+        gSave.chars[gSave.party[1]].portrait = gRealPortrait1;
+        gSave.chars[gSave.party[2]].portrait = gRealPortrait2;
     }
 }
 
@@ -962,7 +962,7 @@ s32 menuNameWidth(u8 *s) {
                 } else {
                     g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
                 }
-                if (g->h0 != 0) {
+                if (g->pieces != 0) {
                     w += g->x + g->w + 1;
                 } else {
                     w += 4;
@@ -1071,7 +1071,7 @@ s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
             } else {
                 g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
             }
-            if (g->h0 != 0) {
+            if (g->pieces != 0) {
                 menuDrawLetter(x + w, y, g, gOt + 4, grey, col);
                 t = w + 1;
                 w = t + (g->x + g->w);
@@ -1193,7 +1193,7 @@ s32 menuTextWidth(const u8 *str) {
             }
             if (g >= 0) {
                 p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->h0 != 0) {
+                if (p->pieces != 0) {
                     t = w + 1;
                     w = t + (p->x + p->w);
                 } else {
@@ -1320,7 +1320,7 @@ s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
             }
             if (g >= 0) {
                 p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->h0 != 0) {
+                if (p->pieces != 0) {
                     menuDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);
@@ -1739,26 +1739,26 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
 
     sum = 0;
     if (type != 0x10) {
-        if (gSave.b2DE4[n] == 0 && (gSave.chars[0].element & 0x10)) {
+        if (gSave.party[n] == 0 && (gSave.chars[0].element & 0x10)) {
             menuDrawText("Lynx", x + 8, y + 8, 0x808080);
         } else {
-            menuDrawName(gSave.names[gSave.b2DE4[n]].b, x + 8, y + 8, 0x808080);
+            menuDrawName(gSave.names[gSave.party[n]].b, x + 8, y + 8, 0x808080);
         }
     }
-    c = &gSave.chars[gSave.b2DE4[n]];
-    if (c->hB8 < c->h16 / 8) {
+    c = &gSave.chars[gSave.party[n]];
+    if (c->hp < c->maxHp / 8) {
         col = 0x4E77;
     } else {
         col = 0x808080;
     }
-    hp = c->hB8;
-    mhp = c->h16;
-    a = c->b18;
-    b = c->b1A;
-    d = c->b1C;
-    e = c->b19;
-    f = c->b1B;
-    g = c->b1D;
+    hp = c->hp;
+    mhp = c->maxHp;
+    a = c->strength;
+    b = c->accuracy;
+    d = c->magic;
+    e = c->resistance;
+    f = c->agility;
+    g = c->magicResistance;
     t = 999;
     if (hp < 1000) {
         t = hp;
@@ -1818,7 +1818,7 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
         formatText(buf, "%2d", g);
         menuDrawSmallDigitsWhite(x + 0x98, y + 0x3F, buf, ot);
     }
-    switch (gSave.chars[gSave.b2DE4[n]].element >> 1) {
+    switch (gSave.chars[gSave.party[n]].element >> 1) {
     case 2:
         col = 0xFF00;
         break;
@@ -1842,46 +1842,46 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
     menuDrawPart(x + 0xA2, y + 0x1F, gMenuWindowParts[0], 0x59, ot, 0, col);
     menuDrawSmallGrid(x + 0x83, y + 6, n, ot);
     for (i = 0; i < 3; i++) {
-        if (gSave.chars[gSave.b2DE4[n]].h24[i] == 0xE2) {          /* Stamina Ring */
+        if (gSave.chars[gSave.party[n]].accessories[i] == 0xE2) {          /* Stamina Ring */
             sum += 1;
-        } else if (gSave.chars[gSave.b2DE4[n]].h24[i] == 0xE3) {   /* Stamina Belt */
+        } else if (gSave.chars[gSave.party[n]].accessories[i] == 0xE3) {   /* Stamina Belt */
             sum += 2;
         }
     }
     switch (type) {
     case 0:
         menuDrawPart(x, y, gMenuWindowParts[0], 7, ot, 0, 0x808080);
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 1) {
+        if (gSave.chars[gSave.party[n]].status & 1) {
             menuDrawPart(x, y, gMenuWindowParts[0], 0xAF, ot, 0, 0x808080);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 0x10) {
+        if (gSave.chars[gSave.party[n]].status & 0x10) {
             menuDrawPart(x, y, gMenuWindowParts[0], 0xB1, ot, 0, 0x808080);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 0x20) {
+        if (gSave.chars[gSave.party[n]].status & 0x20) {
             menuDrawPart(x, y, gMenuWindowParts[0], 0xB0, ot, 0, 0x808080);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 8) {
+        if (gSave.chars[gSave.party[n]].status & 8) {
             menuDrawPart(x, y, gMenuWindowParts[0], 0xAE, ot, 0, 0x808080);
         }
         break;
     case 1:
     case 0x10:
         menuDrawPart(x, y, gMenuWindowParts[0], 0x34, ot, 0, 0x808080);
-        formatText(buf, "%2d", gSave.chars[gSave.b2DE4[n]].staminaRecovery + sum);
+        formatText(buf, "%2d", gSave.chars[gSave.party[n]].staminaRecovery + sum);
         menuDrawSmallDigitsWhite(x + 0x96, y + 0x4F, buf, ot);
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 1) {
+        if (gSave.chars[gSave.party[n]].status & 1) {
             menuDrawPart(x + 0x10, y + 0x66, gMenuWindowParts[0], 0x5B, ot, 0, 0x808080);
             menuDrawPart(x + 0x10, y + 0x66, gMenuWindowParts[0], 0x5A, ot, 0, 0x3F1A);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 0x10) {
+        if (gSave.chars[gSave.party[n]].status & 0x10) {
             menuDrawPart(x + 0x38, y + 0x66, gMenuWindowParts[0], 0x5C, ot, 0, 0x808080);
             menuDrawPart(x + 0x38, y + 0x66, gMenuWindowParts[0], 0x5A, ot, 0, 0x4880);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 0x20) {
+        if (gSave.chars[gSave.party[n]].status & 0x20) {
             menuDrawPart(x + 0x60, y + 0x66, gMenuWindowParts[0], 0x5D, ot, 0, 0x808080);
             menuDrawPart(x + 0x60, y + 0x66, gMenuWindowParts[0], 0x5A, ot, 0, 0x905800);
         }
-        if (gSave.chars[gSave.b2DE4[n]].wB0 & 8) {
+        if (gSave.chars[gSave.party[n]].status & 8) {
             menuDrawPart(x + 0x88, y + 0x66, gMenuWindowParts[0], 0x5E, ot, 0, 0x808080);
             menuDrawPart(x + 0x88, y + 0x66, gMenuWindowParts[0], 0x5A, ot, 0, 0x76);
         }
@@ -1889,7 +1889,7 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
     case 2:
         menuDrawPart(x, y, gMenuWindowParts[0], 0x2F, ot, 0, 0x808080);
         menuDrawPart(x, y, gMenuWindowParts[0], 0x30, ot, 0, 0x808080);
-        formatText(buf, "%2d", gSave.chars[gSave.b2DE4[n]].staminaRecovery + sum);
+        formatText(buf, "%2d", gSave.chars[gSave.party[n]].staminaRecovery + sum);
         menuDrawSmallDigitsWhite(x + 0x96, y + 0x4F, buf, ot);
         break;
     case 3:
@@ -1973,10 +1973,10 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
     }
     if (fl & 4) {
         menuDrawPart(0x1E, 0x186, gMenuWindowParts[0], 6, ot, 0, 0x808080);
-        formatText(buf, "%2d", (s16)gSave.h30AE < 100 ? (s16)gSave.h30AE : 99);
+        formatText(buf, "%2d", (s16)gSave.summonStars < 100 ? (s16)gSave.summonStars : 99);
         menuDrawDigitsWhite(0x2C, 0x188, buf, ot);
         menuDrawPart(0x42, 0x188, gMenuWindowParts[0], 0x13, ot, 0, 0x808080);
-        formatText(buf, "%2d", (s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99);
+        formatText(buf, "%2d", (s16)gSave.stars < 100 ? (s16)gSave.stars : 99);
         menuDrawDigitsWhite(0x4E, 0x188, buf, ot);
         s = (u32)gPlayTime / 60;
         m = s / 60;
@@ -2096,8 +2096,8 @@ void menuDrawSmallGrid(s32 x, s32 y, s32 n, void *ot) {
     ((u8 *)&col)[0] = ((u8 *)&col)[0] * gMenuBrightness / 128;
     ((u8 *)&col)[1] = ((u8 *)&col)[1] * gMenuBrightness / 128;
     ((u8 *)&col)[2] = ((u8 *)&col)[2] * gMenuBrightness / 128;
-    elements = gSave.chars[gSave.b2DE4[n]].h40;
-    slots = gSave.chars[gSave.b2DE4[n]].h30;
+    elements = gSave.chars[gSave.party[n]].grid;
+    slots = gSave.chars[gSave.party[n]].gridOpen;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
             if ((slots[i] >> j) & 1) {
@@ -2332,8 +2332,8 @@ s32 menuPortraitOf(s32 i) {
 void menuPortraitsLoad(void) {
     fileSetDirectory(9);
     gPortraitFile = memAlloc(0x7220, 0, 6);
-    if (menuCharacterOf(gSave.b2DE4[0]) != 0 || gPortraitsLoaded != 0) {
-        fileLoad(menuCharacterOf(gSave.b2DE4[0]) + 0xD, gPortraitFile, 0);
+    if (menuCharacterOf(gSave.party[0]) != 0 || gPortraitsLoaded != 0) {
+        fileLoad(menuCharacterOf(gSave.party[0]) + 0xD, gPortraitFile, 0);
     }
     gPortraitsReady = 0;
 }
@@ -2342,13 +2342,13 @@ void menuPortraitsLoad(void) {
 s32 menuPortraitsLoaded(void) {
     if (gPortraitsReady < gPartyCount) {
         if (filesLoading() == 0) {
-            if (menuCharacterOf(gSave.b2DE4[gPortraitsReady]) != 0 || gPortraitsLoaded != 0) {
+            if (menuCharacterOf(gSave.party[gPortraitsReady]) != 0 || gPortraitsLoaded != 0) {
                 timToVram(gPortraitFile, 0, gPortraitsReady + 0x1C0, gPortraitsReady * 64 + 0x240, 0);
             }
             gPortraitsReady++;
             if (gPortraitsReady < gPartyCount) {
-                if (menuCharacterOf(gSave.b2DE4[gPortraitsReady]) != 0 || gPortraitsLoaded != 0) {
-                    fileLoad(menuCharacterOf(gSave.b2DE4[gPortraitsReady]) + 0xD, gPortraitFile, 0);
+                if (menuCharacterOf(gSave.party[gPortraitsReady]) != 0 || gPortraitsLoaded != 0) {
+                    fileLoad(menuCharacterOf(gSave.party[gPortraitsReady]) + 0xD, gPortraitFile, 0);
                 }
             } else {
                 memFree(gPortraitFile);
@@ -2495,7 +2495,7 @@ void mainPageInit(void) {
     if (gMenu.firstPage == 3) {
         gMenu.item = 6;
     }
-    gMenu.wC = 5;
+    gMenu.lastItem = 5;
     gMenu.firstPage = 0;
     gMenuBrightness = 0x80;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
@@ -2528,7 +2528,7 @@ void menuLoadFirstPortrait(s32 a0) {
     if (gFirstMemberBefore != -1 && a0 != 0) {
         fileSetDirectory(9);
         h = memAlloc(0x7220, 0, 6);
-        fileLoad(menuCharacterOf(gSave.b2DE4[0]) + 0xD, h, 0);
+        fileLoad(menuCharacterOf(gSave.party[0]) + 0xD, h, 0);
         filesWait(0);
         timToVram(h, 0, 0x1C0, 0x240, 0);
         memFree(h);
@@ -2545,12 +2545,12 @@ void menuFirstMemberBack(s32 load) {
     void *h;
 
     if (gFirstMemberBefore != -1) {
-        gSave.b2DE4[0] = gFirstMemberBefore;
+        gSave.party[0] = gFirstMemberBefore;
         gFirstMemberBefore = -1;
         if (load != 0) {
             fileSetDirectory(9);
             h = memAlloc(0x7220, 0, 6);
-            fileLoad(menuCharacterOf(gSave.b2DE4[0]) + 0xD, h, 0);
+            fileLoad(menuCharacterOf(gSave.party[0]) + 0xD, h, 0);
             filesWait(0);
             timToVram(h, 0, 0x1C0, 0x240, 0);
             memFree(h);
@@ -2562,7 +2562,7 @@ void menuFirstMemberBack(s32 load) {
 void mainPageOpenCharacters(void) {
     lineListStart(5, 0x11);
     lineListAllNew();
-    gMenu.w20 = 0;
+    gMenu.listFrames = 0;
 }
 
 static const u8 str_801D9700[] = "Lynx";
@@ -2600,19 +2600,19 @@ void mainPageDrawCharacters(s32 a, s32 b) {
             }
             z = i * 20 + 10;
             menuDrawPart(a + 0x74, b + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
-            formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].hB8);
+            formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].hp);
             menuDrawDigitsWhite(a + 0x90, b + z, buf, gOt);
-            formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].h16);
+            formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].maxHp);
             menuDrawDigitsWhite(a + 0xC0, b + z, buf, gOt);
         }
     }
-    if (gMenu.w20 < 17) {
+    if (gMenu.listFrames < 17) {
         lineListChange();
         lineListChange();
         if (lineListNext(buf) == 0) {
-            gMenu.w20 = 17;
+            gMenu.listFrames = 17;
         } else {
-            gMenu.w20 = gMenu.w20 + 1;
+            gMenu.listFrames = gMenu.listFrames + 1;
         }
     }
 }
@@ -2647,14 +2647,14 @@ s32 mainPage(void) {
     switch (gMenu.page) {
     case 0x10:
     case 0x12:
-        if (gMenu.w1C != 0) {
+        if (gMenu.slide != 0) {
             k = 0;
             for (i = 0; i < gPartyCount; i++) {
-                gMemberX[i] = ((30 - gMenu.w1C) * 256) / 30;
-                if (i != gMenu.w0) {
+                gMemberX[i] = ((30 - gMenu.slide) * 256) / 30;
+                if (i != gMenu.mainMember) {
                     {
                         s32 *p = &dir[k];
-                        s32 a = (30 - gMenu.w1C) * 480;
+                        s32 a = (30 - gMenu.slide) * 480;
                         s32 b = *p;
 
                         gPortraitY[i] = (b * a) / 30;
@@ -2662,13 +2662,13 @@ s32 mainPage(void) {
                     k++;
                 }
             }
-            gPortraitX[gMenu.w0] = (-(gMenu.w0 * 72) * (30 - gMenu.w1C)) / 30;
-            t = gMenu.w1C - 1;
+            gPortraitX[gMenu.mainMember] = (-(gMenu.mainMember * 72) * (30 - gMenu.slide)) / 30;
+            t = gMenu.slide - 1;
             if (t < 0) {
                 t = 0;
             }
             gMenuBrightness = (t * 128) / 30;
-            gMenu.w1C--;
+            gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
             gMenuButtonsOn = 1;
@@ -2678,16 +2678,16 @@ s32 mainPage(void) {
     case 0x11:
     case 0x13:
     case 0x14:
-        if (gMenu.w1C != 0) {
+        if (gMenu.slide != 0) {
             for (i = 0; i < gPartyCount; i++) {
-                gMemberX[i] = ((30 - gMenu.w1C) * 256) / 30;
+                gMemberX[i] = ((30 - gMenu.slide) * 256) / 30;
             }
-            t = gMenu.w1C - 1;
+            t = gMenu.slide - 1;
             if (t < 0) {
                 t = 0;
             }
             gMenuBrightness = (t * 128) / 30;
-            gMenu.w1C--;
+            gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
             gMenuButtonsOn = 1;
@@ -2695,9 +2695,9 @@ s32 mainPage(void) {
         }
         break;
     case 0x20:
-        if (gMenu.w1C != 0) {
-            xa = ((20 - gMenu.w1C) * 250) / 20 - 0xFA;
-            gMenu.w1C--;
+        if (gMenu.slide != 0) {
+            xa = ((20 - gMenu.slide) * 250) / 20 - 0xFA;
+            gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
             gMenuButtonsOn = 1;
@@ -2706,9 +2706,9 @@ s32 mainPage(void) {
         }
         break;
     case 0x21:
-        if (gMenu.w1C != 0) {
-            xb = -((20 - gMenu.w1C) * 250) / 20;
-            gMenu.w1C--;
+        if (gMenu.slide != 0) {
+            xb = -((20 - gMenu.slide) * 250) / 20;
+            gMenu.slide--;
             gMenuButtonsOn = 0;
         } else {
             gMenuButtonsOn = 1;
@@ -2752,7 +2752,7 @@ s32 mainPage(void) {
         for (i = 0; i < gPartyCount; i++) {
             s32 col = 0x404040;
 
-            if (i == gMenu.w0 && gMainPageChosen != 4) {
+            if (i == gMenu.mainMember && gMainPageChosen != 4) {
                 col = 0x808080;
             }
             if (i < gPortraitsReady) {
@@ -2768,7 +2768,7 @@ s32 mainPage(void) {
                 menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
             }
         }
-        menuDrawColumn(gMenu.w4, gOt + 5, 7, 1);
+        menuDrawColumn(gMenu.mainLine, gOt + 5, 7, 1);
         break;
     case 3:
         menuDrawPart(8 - (gMainArrow3 >> 16), 0xE0, gMenuWindowParts[7], 3, gOt + 4, 0, 0x808080);
@@ -2781,14 +2781,14 @@ s32 mainPage(void) {
         for (i = 0; i < gPartyCount; i++) {
             s32 col = 0x404040;
 
-            if (i == gMenu.w0 && gMainPageChosen != 4) {
+            if (i == gMenu.mainMember && gMainPageChosen != 4) {
                 col = 0x808080;
             }
             if (i < gPortraitsReady) {
                 menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, col);
             }
         }
-        menuDrawColumn(gMenu.w4, gOt + 5, 7, 1);
+        menuDrawColumn(gMenu.mainLine, gOt + 5, 7, 1);
         break;
     case 0x13:
         for (i = 0; i < gPartyCount; i++) {
@@ -2847,23 +2847,23 @@ s32 mainPage(void) {
         }
         break;
     }
-    if ((PAD.pressed & PAD_CANCEL) && gPortraitsReady > gPartyCount - 1 && gMenu.w1C == 0 && gMenu.frames == 0) {
+    if ((PAD.pressed & PAD_CANCEL) && gPortraitsReady > gPartyCount - 1 && gMenu.slide == 0 && gMenu.frames == 0) {
         menuPlaySound(6);
         if (gMenu.page == 4) {
             if (gMainAsksTakeOff == 0) {
                 gMainPageChosen = 0;
                 gMenu.page = 0x21;
-                gMenu.w1C = 0x14;
-                gMenu.w0 = 0;
+                gMenu.slide = 0x14;
+                gMenu.mainMember = 0;
             }
         } else if (gMenu.page == 1 || gMenu.page == 2) {
             gMenu.page = 0;
-            gMenu.wC = 5;
+            gMenu.lastItem = 5;
             menuSetLine(gMenu.item);
         } else if (gMenu.page == 3) {
             gMenu.page = 2;
             gMenu.item = 1;
-            gMenu.wC = 2;
+            gMenu.lastItem = 2;
         } else {
             return -1;
         }
@@ -2880,8 +2880,8 @@ s32 mainPage(void) {
                 menuPlaySound(1);
             }
             if (gMenu.item < 0) {
-                gMenu.item = gMenu.wC;
-            } else if (gMenu.item > gMenu.wC) {
+                gMenu.item = gMenu.lastItem;
+            } else if (gMenu.item > gMenu.lastItem) {
                 gMenu.item = 0;
             }
         }
@@ -2889,18 +2889,18 @@ s32 mainPage(void) {
     case 1:
     case 3:
         if (PAD.repeat & PAD_LEFT) {
-            gMenu.w0--;
+            gMenu.mainMember--;
             menuPlaySound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
-            gMenu.w0++;
+            gMenu.mainMember++;
             menuPlaySound(1);
         }
-        if (gMenu.w0 < 0) {
+        if (gMenu.mainMember < 0) {
             if (gMenu.frames == 0) {
                 gMainPageBefore = gMenu.page;
                 gMenu.page = 0x20;
-                gMenu.w1C = 0x14;
+                gMenu.slide = 0x14;
                 {
                     DrawBuffer *q;
 
@@ -2909,30 +2909,30 @@ s32 mainPage(void) {
                     setRECT(&q->draw.clip, 0, 0, 0xFA, 0x1C0);
                 }
             } else {
-                gMenu.w0 = 0;
+                gMenu.mainMember = 0;
             }
         }
-        if (gMenu.w0 > gPartyCount - 1) {
-            gMenu.w0 = 0;
+        if (gMenu.mainMember > gPartyCount - 1) {
+            gMenu.mainMember = 0;
         }
         break;
     case 2:
         if (PAD.repeat & PAD_UP) {
-            gMenu.w4--;
+            gMenu.mainLine--;
             menuPlaySound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            gMenu.w4++;
+            gMenu.mainLine++;
             menuPlaySound(1);
         }
-        if (gMenu.w4 < 0) {
-            gMenu.w4 = 1;
-        } else if (gMenu.w4 >= 2) {
-            gMenu.w4 = 0;
+        if (gMenu.mainLine < 0) {
+            gMenu.mainLine = 1;
+        } else if (gMenu.mainLine >= 2) {
+            gMenu.mainLine = 0;
         }
         break;
     case 4:
-        if ((PAD.pressed & 0x10) && gMenu.w20 >= 0x11 && charIsAvailable(gMainListTop + gMainListLine) != 0 && gMenu.item != 0) {
+        if ((PAD.pressed & 0x10) && gMenu.listFrames >= 0x11 && charIsAvailable(gMainListTop + gMainListLine) != 0 && gMenu.item != 0) {
             menuPlaySound(1);
             gMainAsksTakeOff = 1;
         }
@@ -2942,11 +2942,11 @@ s32 mainPage(void) {
                 menuPlaySound(1);
             }
         } else {
-            if ((PAD.repeat & PAD_UP) && gMenu.w20 >= 0x11) {
+            if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 0x11) {
                 gMainListLine--;
                 menuPlaySound(1);
             }
-            if ((PAD.repeat & PAD_DOWN) && gMenu.w20 >= 0x11) {
+            if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 0x11) {
                 gMainListLine++;
                 menuPlaySound(1);
             }
@@ -2955,7 +2955,7 @@ s32 mainPage(void) {
                 if (gMainListTop < 0) {
                     gMainListTop = 0;
                 } else {
-                    gMenu.w20 = 0;
+                    gMenu.listFrames = 0;
                     lineListUp();
                 }
                 gMainListLine = 0;
@@ -2965,7 +2965,7 @@ s32 mainPage(void) {
                 if (gMainListTop >= 0x1C) {
                     gMainListTop = 0x1B;
                 } else {
-                    gMenu.w20 = 0;
+                    gMenu.listFrames = 0;
                     lineListDown();
                 }
                 gMainListLine = 0x10;
@@ -2975,8 +2975,8 @@ s32 mainPage(void) {
                 if (gMenu.page == 4) {
                     gMainPageChosen = 0;
                     gMenu.page = 0x21;
-                    gMenu.w1C = 0x14;
-                    gMenu.w0 = 0;
+                    gMenu.slide = 0x14;
+                    gMenu.mainMember = 0;
                 }
             }
         }
@@ -2998,36 +2998,36 @@ s32 mainPage(void) {
             case 3:
             case 4:
                 gMenu.page = 0x14;
-                gMenu.w1C = 0x1E;
+                gMenu.slide = 0x1E;
                 break;
             case 5:
                 gMenu.page = 0x13;
-                gMenu.w1C = 0x1E;
+                gMenu.slide = 0x1E;
                 break;
             }
             break;
         case 1:
             gMenu.page = 0x10;
-            gMenu.w1C = 0x1E;
-            gMenu.w14 = gMenu.w0;
+            gMenu.slide = 0x1E;
+            gMenu.member = gMenu.mainMember;
             gPageLoaders[gMenu.item + 1]();
             break;
         case 2:
-            gMenu.w18 = gMenu.w4;
-            if (gMenu.w4 != 0) {
+            gMenu.mainLineKept = gMenu.mainLine;
+            if (gMenu.mainLine != 0) {
                 gMenu.item = 6;
                 gMenu.page = 3;
             } else {
                 gMenu.page = 0x11;
-                gMenu.w1C = 0x1E;
+                gMenu.slide = 0x1E;
                 gPageLoaders[gMenu.item + 1]();
             }
             break;
         case 3:
             gMenu.item = 6;
             gMenu.page = 0x12;
-            gMenu.w1C = 0x1E;
-            gMenu.w14 = gMenu.w0;
+            gMenu.slide = 0x1E;
+            gMenu.member = gMenu.mainMember;
             gPageLoaders[gMenu.item + 1]();
             break;
         case 4:
@@ -3038,23 +3038,23 @@ s32 mainPage(void) {
                         menuPlaySound(1);
                     } else if (gMenu.item == 2) {
                         menuPlaySound(0x48);
-                        equipmentAddOne(gSave.chars[c].h24[0]);
-                        equipmentAddOne(gSave.chars[c].h24[1]);
-                        equipmentAddOne(gSave.chars[c].h24[2]);
-                        gSave.chars[c].h24[0] = 0;
-                        gSave.chars[c].h24[1] = 0;
-                        gSave.chars[c].h24[2] = 0;
+                        equipmentAddOne(gSave.chars[c].accessories[0]);
+                        equipmentAddOne(gSave.chars[c].accessories[1]);
+                        equipmentAddOne(gSave.chars[c].accessories[2]);
+                        gSave.chars[c].accessories[0] = 0;
+                        gSave.chars[c].accessories[1] = 0;
+                        gSave.chars[c].accessories[2] = 0;
                     } else {
                         menuPlaySound(0x17);
                         elemTakeAll(c);
                     }
                     gMainAsksTakeOff = 0;
                 } else {
-                    gMenu.w0 = 0;
-                    gMenu.w14 = 0;
+                    gMenu.mainMember = 0;
+                    gMenu.member = 0;
                     gMenuLeavesPage = 1;
-                    gFirstMemberBefore = gSave.b2DE4[0];
-                    gSave.b2DE4[0] = gMainListTop + gMainListLine;
+                    gFirstMemberBefore = gSave.party[0];
+                    gSave.party[0] = gMainListTop + gMainListLine;
                     gPageLoaders[gMenu.item + 1]();
                     return gMenu.item + 2;
                 }
@@ -3390,7 +3390,7 @@ void shadowDrawModel(Model *a, u32 *b) {
     if (a->flags == 0) {
         s = (PrimList *)a->prims;
         t = (s32)a->verts;
-        gShadowModelH26 = (s16)a->h26;
+        gShadowModelH26 = (s16)a->depth;
         n = *(s32 *)s;
         s = (PrimList *)((s32 *)s + 1);
         while (n != 0) {
@@ -3497,7 +3497,7 @@ void statusBeginLoad(void) {
 
     menuLoadFirstPortrait(0);
     fileSetDirectory(9);
-    a = menuPortraitOf(gSave.b2DE4[gMenu.w14]);
+    a = menuPortraitOf(gSave.party[gMenu.member]);
     b = fileSize(8);
     memNameNext("WAA DATA");
     gMenu.equipment = memAlloc(b, 1, 6);
@@ -3533,9 +3533,9 @@ void statusPageInit(void) {
     filesWait(0);
     ResetGraph(1);
     packetBuffersFree();
-    nn = menuCharacterOf(gSave.b2DE4[gMenu.w14]);
+    nn = menuCharacterOf(gSave.party[gMenu.member]);
     fileSetDirectory(9);
-    kind = gMenu.equipment[gSave.chars[gSave.b2DE4[gMenu.w14]].h20].kind & 0xF;
+    kind = gMenu.equipment[gSave.chars[gSave.party[gMenu.member]].weapon].kind & 0xF;
     memFree(gMenu.equipment);
     txt = gStatusTables[1];
     clut = (u8 *)gStatusTables[2];
@@ -3602,7 +3602,7 @@ void statusPageInit(void) {
     if (kind == 5) {
         actorSetFlags(gMenuActor, ACTOR_COLOR_LIGHTS);
     }
-    if ((gSave.chars[gSave.b2DE4[gMenu.w14]].wB0 & 0x39) || gSave.chars[gSave.b2DE4[gMenu.w14]].hB8 < gSave.chars[gSave.b2DE4[gMenu.w14]].h16 / 8) {
+    if ((gSave.chars[gSave.party[gMenu.member]].status & 0x39) || gSave.chars[gSave.party[gMenu.member]].hp < gSave.chars[gSave.party[gMenu.member]].maxHp / 8) {
         actorStartMotion(gMenuActor, 3, 0);
     } else {
         actorStartMotion(gMenuActor, 0, 0);
@@ -3611,14 +3611,14 @@ void statusPageInit(void) {
     actorBoneMatrices(gMenuActor);
     actorWorldMatrices(gMenuActor);
     actorSetWeapon(gMenuActor, anim, 0);
-    if (menuPortraitOf(gSave.b2DE4[gMenu.w14]) == 0x32) {
+    if (menuPortraitOf(gSave.party[gMenu.member]) == 0x32) {
         actorSetWeapon(gMenuActor, anim, 1);
     }
     actorMakeWeapons(gMenuActor, 0);
     gMenuActor->held[0].model->flags = 0;
     modelMoveTexture(gMenuActor->held[0].model, 0x140, -0x100);
     modelSetClut(gMenuActor->held[0].model, 0x300, 0xFF);
-    if (gSave.b2DE4[gMenu.w14] == 0x19 || gSave.b2DE4[gMenu.w14] == 0x16 || gSave.b2DE4[gMenu.w14] == 0xB || gSave.b2DE4[gMenu.w14] == 0x25) {
+    if (gSave.party[gMenu.member] == 0x19 || gSave.party[gMenu.member] == 0x16 || gSave.party[gMenu.member] == 0xB || gSave.party[gMenu.member] == 0x25) {
         gMenuActor->held[0].model->flags = MODEL_HIDDEN;
     }
     gLightDirection.vx = 1000;
@@ -3657,16 +3657,16 @@ void statusPageInit(void) {
     gStatusFinderBefore = gCasterFinder;
     memClear(&gStatusCaster, 0x30);
     gStatusCaster.actor = gMenuActor;
-    gStatusCaster.w14 &= ~0x80;
+    gStatusCaster.flags &= ~0x80;
     setCasterFinder((BattleCharFunc)statusCharacter);
-    if (!(gSave.chars[gSave.b2DE4[gMenu.w14]].wB0 & 1)) {
+    if (!(gSave.chars[gSave.party[gMenu.member]].status & 1)) {
         genStop(resourceFind(0xA, 0x313064)); /* "d01" */
         genStop(resourceFind(0xA, 0x323064)); /* "d02" */
     }
-    if (!(gSave.chars[gSave.b2DE4[gMenu.w14]].wB0 & 0x20)) {
+    if (!(gSave.chars[gSave.party[gMenu.member]].status & 0x20)) {
         genStop(resourceFind(0xA, 0x657A616B)); /* "kaze" */
     }
-    if (!(gSave.chars[gSave.b2DE4[gMenu.w14]].wB0 & 8)) {
+    if (!(gSave.chars[gSave.party[gMenu.member]].status & 8)) {
         genStop(resourceFind(0xA, 0x656B6179)); /* "yake" */
     }
     actorCountFaces(gMenuActor, &sa);
@@ -3683,10 +3683,10 @@ void statusPageInit(void) {
     if (gStatusDistance > 0x960) {
         gStatusDistance = 0x960;
     }
-    if (gSave.b2DE4[gMenu.w14] == 0x29) {
+    if (gSave.party[gMenu.member] == 0x29) {
         actorSetMeshFlags(gMenuActor, 3, 1);
         for (i = 0; i < 3; i++) {
-            if (gSave.chars[0x29].h24[i] == 0xC1) {
+            if (gSave.chars[0x29].accessories[i] == 0xC1) {
                 actorClearMeshFlags(gMenuActor, 3, 1);
             }
         }
@@ -3703,7 +3703,7 @@ void statusDraw(void) {
     MATRIX m1, m2;
     s32 i, y, dy, *p;
 
-    menuDrawMember(0x2A, 0x2A, gMenu.w14, 1, gOt + 5);
+    menuDrawMember(0x2A, 0x2A, gMenu.member, 1, gOt + 5);
     if (menuFirstMember() == -1) {
         menuDrawPart(0xE1, 0x172, gMenuWindowParts[0], buttonForAction(0, 4) + 0x7C, gOt + 5, 0, 0x808080);
         menuDrawPart(0x1C9, 0x172, gMenuWindowParts[0], buttonForAction(0, 5) + 0x7C, gOt + 5, 0, 0x808080);
@@ -3717,11 +3717,11 @@ void statusDraw(void) {
         menuDrawPart(xs[0], ys[1], gMenuWindowParts[0], 0x31, gOt + 5, 0, 0x808080);
         menuDrawPart(xs[0], ys[2], gMenuWindowParts[0], 0x32, gOt + 5, 0, 0x808080);
         menuDrawPart(xs[0], ys[3], gMenuWindowParts[0], 0x6F, gOt + 5, 0, 0x808080);
-        menuDrawName(menuArchiveText(0, gSave.chars[gSave.b2DE4[gMenu.w14]].h20), xs[0] + 0x28, ys[1] + 0x10, 0x808080);
-        menuDrawName(menuArchiveText(0, gSave.chars[gSave.b2DE4[gMenu.w14]].h22), xs[0] + 0x28, ys[2] + 0x10, 0x808080);
+        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].weapon), xs[0] + 0x28, ys[1] + 0x10, 0x808080);
+        menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].armor), xs[0] + 0x28, ys[2] + 0x10, 0x808080);
         for (i = 0; i < 3; i++) {
             dy = i * 24 + 0x10;
-            menuDrawName(menuArchiveText(0, gSave.chars[gSave.b2DE4[gMenu.w14]].h24[i]), xs[0] + 0x28, ys[3] + dy, 0x808080);
+            menuDrawName(menuArchiveText(0, gSave.chars[gSave.party[gMenu.member]].accessories[i]), xs[0] + 0x28, ys[3] + dy, 0x808080);
         }
     }
     if (gStatusTurns == 0) {
@@ -3860,8 +3860,8 @@ s32 statusPage(s32 arg) {
             if (gStatusMotion >= 3) {
                 gStatusMotion = 0;
             }
-            p = &gSave.chars[gSave.b2DE4[gMenu.w14]];
-            if ((((s32)p->wB0 & 0x39) || p->hB8 < p->h16 / 8) && gStatusMotion == 0) {
+            p = &gSave.chars[gSave.party[gMenu.member]];
+            if ((((s32)p->status & 0x39) || p->hp < p->maxHp / 8) && gStatusMotion == 0) {
                 actorStartMotion(gMenuActor, 3, 0x18);
             } else {
                 actorStartMotion(gMenuActor, gStatusMotion, 0x18);
@@ -3942,9 +3942,9 @@ s32 statusPage(s32 arg) {
         packetBuffersMake(0x4650, 1);
         ClearOTagR(gDrawBuffers[0].ot, 0x1008);
         ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-        gMenu.w14--;
-        if (gMenu.w14 < 0) {
-            gMenu.w14 = gPartyCount - 1;
+        gMenu.member--;
+        if (gMenu.member < 0) {
+            gMenu.member = gPartyCount - 1;
         }
         statusBeginLoad();
         gMenuLeavesPage = 1;
@@ -3966,9 +3966,9 @@ s32 statusPage(s32 arg) {
         packetBuffersMake(0x4650, 1);
         ClearOTagR(gDrawBuffers[0].ot, 0x1008);
         ClearOTagR(gDrawBuffers[1].ot, 0x1008);
-        gMenu.w14++;
-        if (gMenu.w14 >= gPartyCount) {
-            gMenu.w14 = 0;
+        gMenu.member++;
+        if (gMenu.member >= gPartyCount) {
+            gMenu.member = 0;
         }
         statusBeginLoad();
         gMenuLeavesPage = 1;
@@ -4025,16 +4025,16 @@ void itemPageInit(void) {
     gMenu.delay = 2;
     gMenu.last[1] = gPartyCount - 1;
     gMenu.item = 0;
-    gMenu.w28 = 0;
+    gMenu.top = 0;
     gMenu.w2C = 0;
-    gMenu.w20 = 0;
+    gMenu.listFrames = 0;
     gMenu.page = 0;
-    gMenu.w30[1] = 0;
-    gMenu.w30[0] = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
     gMenu.frames = 0;
-    gMenu.w58 = 0;
-    gMenu.w5C = 0;
-    gMenu.count = elementListMake(0, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
+    gMenu.pageChanges = 0;
+    gMenu.nextPage = 0;
+    gMenu.count = elementListMake(0, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
 }
 
 /* Open the list of characters on the item page. */
@@ -4042,7 +4042,7 @@ void itemOpenCharacters(void) {
     lineListStart(0xE0, 0xC);
     lineListAllNew();
     gItemNamesDrawn = 0;
-    gMenu.w30[2] = 0;
+    gMenu.line[2] = 0;
     gItemListTop = 0;
 }
 
@@ -4058,7 +4058,7 @@ void itemDrawCharacters(s32 a, s32 b) {
     s32 i, z, y;
 
     menuDrawPart(a, b, gMenuWindowParts[0], 0x8F, gOt + 5, 0, 0x808080);
-    menuDrawCursor(a - 8, b + gMenu.w30[2] * 20 + 10, 1, gOt + 4);
+    menuDrawCursor(a - 8, b + gMenu.line[2] * 20 + 10, 1, gOt + 4);
     if (gItemListTop + 12 < 0x2C) {
         listArrowDraw(a + 0xE5, b + 0xE3, 0, 1, gMenuWindowParts[7]);
     }
@@ -4078,9 +4078,9 @@ void itemDrawCharacters(s32 a, s32 b) {
             }
             z = i * 20 + 10;
             menuDrawPart(a + 0x74, b + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
-            formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].hB8);
+            formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].hp);
             menuDrawDigitsWhite(a + 0x90, b + z, buf, gOt);
-            formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].h16);
+            formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].maxHp);
             menuDrawDigitsWhite(a + 0xC0, b + z, buf, gOt);
         }
     }
@@ -4118,72 +4118,72 @@ s32 itemPage(void) {
     }
     switch (gMenu.page) {
     case 0:
-        if (gMenu.w58 == 0) {
+        if (gMenu.pageChanges == 0) {
             n = gMenu.count;
             if (n < 11) {
                 n = 11;
             }
-            if ((PAD.repeat & PAD_UP) && gMenu.w20 >= 13) {
-                gMenu.w30[gMenu.page]--;
-                gMenu.w20 = 10;
+            if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]--;
+                gMenu.listFrames = 10;
                 menuPlaySound(1);
             }
-            if ((PAD.repeat & PAD_DOWN) && gMenu.w20 >= 13) {
-                gMenu.w30[gMenu.page]++;
-                gMenu.w20 = 10;
+            if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]++;
+                gMenu.listFrames = 10;
                 menuPlaySound(1);
             }
-            if (gMenu.w30[gMenu.page] < 0) {
-                gMenu.w30[gMenu.page] = 0;
-                if (gMenu.w20 >= 10) {
-                    gMenu.w20 = 0;
-                    gMenu.w28--;
+            if (gMenu.line[gMenu.page] < 0) {
+                gMenu.line[gMenu.page] = 0;
+                if (gMenu.listFrames >= 10) {
+                    gMenu.listFrames = 0;
+                    gMenu.top--;
                 }
-            } else if (gMenu.w30[gMenu.page] > gMenu.last[gMenu.page]) {
-                gMenu.w30[gMenu.page] = gMenu.last[gMenu.page];
-                if (gMenu.w20 >= 10) {
-                    gMenu.w20 = 0;
-                    gMenu.w28++;
+            } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+                gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+                if (gMenu.listFrames >= 10) {
+                    gMenu.listFrames = 0;
+                    gMenu.top++;
                 }
             }
-            if (gMenu.w28 < 0) {
-                gMenu.w28 = 0;
-            } else if (gMenu.w28 > n - 11) {
-                gMenu.w28 = n - 11;
+            if (gMenu.top < 0) {
+                gMenu.top = 0;
+            } else if (gMenu.top > n - 11) {
+                gMenu.top = n - 11;
             }
         }
         break;
     case 1:
         if (PAD.repeat & PAD_UP) {
-            gMenu.w30[gMenu.page]--;
+            gMenu.line[gMenu.page]--;
             menuPlaySound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            gMenu.w30[gMenu.page]++;
+            gMenu.line[gMenu.page]++;
             menuPlaySound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
             gMenu.page = 2;
             itemOpenCharacters();
-            gItemFirstMember = gSave.b2DE4[0];
+            gItemFirstMember = gSave.party[0];
             menuPlaySound(1);
         }
-        if (gMenu.w30[gMenu.page] < 0) {
-            gMenu.w30[gMenu.page] = 0;
-        } else if (gMenu.w30[gMenu.page] > gMenu.last[gMenu.page]) {
-            gMenu.w30[gMenu.page] = gMenu.last[gMenu.page];
+        if (gMenu.line[gMenu.page] < 0) {
+            gMenu.line[gMenu.page] = 0;
+        } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+            gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
         }
         break;
     case 2:
         if (PAD.repeat & PAD_UP) {
-            gMenu.w30[gMenu.page]--;
+            gMenu.line[gMenu.page]--;
             menuPlaySound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
-            gMenu.w30[gMenu.page]++;
+            gMenu.line[gMenu.page]++;
             menuPlaySound(1);
         }
-        if (gMenu.w30[gMenu.page] < 0) {
+        if (gMenu.line[gMenu.page] < 0) {
             gItemListTop--;
             if (gItemListTop < 0) {
                 gItemListTop = 0;
@@ -4191,9 +4191,9 @@ s32 itemPage(void) {
                 gItemNamesDrawn = 0;
                 lineListUp();
             }
-            gMenu.w30[gMenu.page] = 0;
+            gMenu.line[gMenu.page] = 0;
         }
-        if (gMenu.w30[gMenu.page] >= 12) {
+        if (gMenu.line[gMenu.page] >= 12) {
             gItemListTop++;
             if (gItemListTop > 0x20) {
                 gItemListTop = 0x20;
@@ -4201,77 +4201,77 @@ s32 itemPage(void) {
                 gItemNamesDrawn = 0;
                 lineListDown();
             }
-            gMenu.w30[gMenu.page] = 11;
+            gMenu.line[gMenu.page] = 11;
         }
-        gSave.b2DE4[0] = gItemListTop + gMenu.w30[gMenu.page];
+        gSave.party[0] = gItemListTop + gMenu.line[gMenu.page];
         if (PAD.repeat & PAD_RIGHT) {
             gMenu.page = 1;
-            gSave.b2DE4[0] = gItemFirstMember;
+            gSave.party[0] = gItemFirstMember;
             menuPlaySound(1);
         }
         break;
     }
-    if (gMenu.w58 != 0) {
-        if (gMenu.w60 == 0) {
+    if (gMenu.pageChanges != 0) {
+        if (gMenu.pageWait == 0) {
             DrawBuffer *q;
 
             setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
             q = &gDrawBuffers[1];
             setRECT(&q->draw.clip, 0, 0, 0xFA, 0x1C0);
-            a = gMenu.w5C;
-            gMenu.w58 = 0;
-            gMenu.w5C = 0;
+            a = gMenu.nextPage;
+            gMenu.pageChanges = 0;
+            gMenu.nextPage = 0;
             gMenu.page = a;
         } else {
-            gMenu.w60--;
+            gMenu.pageWait--;
         }
     }
-    if ((PAD.pressed & PAD_OK) && gMenu.w58 == 0 && gMenu.frames >= 3 && gMenu.w20 >= 13) {
+    if ((PAD.pressed & PAD_OK) && gMenu.pageChanges == 0 && gMenu.frames >= 3 && gMenu.listFrames >= 13) {
         if (gMenu.page == 0) {
             if (elemUnderCursor() != 0) {
                 menuPlaySound(1);
-                gMenu.w58 = 1;
-                gMenu.w5C = 1;
-                gMenu.w60 = 2;
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 1;
+                gMenu.pageWait = 2;
             }
         } else {
-            idx = (u16)gMenuElementList[gMenu.w28 + gMenu.w30[0]] & 0x3FFF;
-            item = gSave.h2B98[idx];
+            idx = (u16)gMenuElementList[gMenu.top + gMenu.line[0]] & 0x3FFF;
+            item = gSave.elements[idx];
             if (gMenu.page == 1) {
-                who = gSave.b2DE4[gMenu.w30[1]];
+                who = gSave.party[gMenu.line[1]];
             } else {
-                who = gSave.b2DE4[0];
+                who = gSave.party[0];
             }
             if (charIsAvailable(who) != 0) {
-                if (gMenuElementUses[item].bB & 0x40) {
-                    if (gSave.chars[who].hB8 < gSave.chars[who].h16) {
+                if (gMenuElementUses[item].icon & 0x40) {
+                    if (gSave.chars[who].hp < gSave.chars[who].maxHp) {
                         menuPlaySoundVolume(0x12, 0x40);
                         menuPlaySoundVolume(0x13, 0x80);
                         switch (gMenuElementUses[item].heals & 3) {
                         case 0:
-                            gSave.chars[who].hB8 += 0x32;
+                            gSave.chars[who].hp += 0x32;
                             break;
                         case 1:
-                            gSave.chars[who].hB8 += 0x64;
+                            gSave.chars[who].hp += 0x64;
                             break;
                         case 2:
-                            gSave.chars[who].hB8 += 0xC8;
+                            gSave.chars[who].hp += 0xC8;
                             break;
                         }
-                        if (gSave.chars[who].hB8 > gSave.chars[who].h16) {
-                            gSave.chars[who].hB8 = gSave.chars[who].h16;
+                        if (gSave.chars[who].hp > gSave.chars[who].maxHp) {
+                            gSave.chars[who].hp = gSave.chars[who].maxHp;
                         }
-                        if (--gSave.b2D18[idx] == 0) {
-                            gSave.h2B98[idx] = 0;
-                            gMenu.count = elementListMake(0, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
-                            gMenu.w20 = 0;
+                        if (--gSave.elementCounts[idx] == 0) {
+                            gSave.elements[idx] = 0;
+                            gMenu.count = elementListMake(0, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                            gMenu.listFrames = 0;
                             if (gMenu.page == 2) {
-                                gSave.b2DE4[0] = gItemFirstMember;
+                                gSave.party[0] = gItemFirstMember;
                             }
                         } else {
-                            gMenu.w58 = 1;
-                            gMenu.w60 = 5;
-                            gMenu.w5C = gMenu.page;
+                            gMenu.pageChanges = 1;
+                            gMenu.pageWait = 5;
+                            gMenu.nextPage = gMenu.page;
                         }
                         gMenu.frames = 0;
                         gMenu.page = 0;
@@ -4279,20 +4279,20 @@ s32 itemPage(void) {
                         menuPlaySound(0x18);
                     }
                 } else {
-                    if (gSave.chars[who].wB0 & (s32)gElements[item].cures) {
+                    if (gSave.chars[who].status & (s32)gElements[item].cures) {
                         menuPlaySoundVolume(0xBE, 0x40);
-                        gSave.chars[who].wB0 &= ~(s32)gElements[item].cures;
-                        if (--gSave.b2D18[idx] == 0) {
-                            gSave.h2B98[idx] = 0;
-                            gMenu.count = elementListMake(0, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
-                            gMenu.w20 = 0;
+                        gSave.chars[who].status &= ~(s32)gElements[item].cures;
+                        if (--gSave.elementCounts[idx] == 0) {
+                            gSave.elements[idx] = 0;
+                            gMenu.count = elementListMake(0, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                            gMenu.listFrames = 0;
                             if (gMenu.page == 2) {
-                                gSave.b2DE4[0] = gItemFirstMember;
+                                gSave.party[0] = gItemFirstMember;
                             }
                         } else {
-                            gMenu.w58 = 1;
-                            gMenu.w60 = 5;
-                            gMenu.w5C = gMenu.page;
+                            gMenu.pageChanges = 1;
+                            gMenu.pageWait = 5;
+                            gMenu.nextPage = gMenu.page;
                         }
                         gMenu.frames = 0;
                         gMenu.page = 0;
@@ -4308,22 +4308,22 @@ s32 itemPage(void) {
     switch (gMenu.page) {
     case 0:
         if (gMenu.frames < 3) {
-            if (gMenu.w5C != 2) {
+            if (gMenu.nextPage != 2) {
                 for (i = 0; i < gPartyCount; i++) {
                     menuDrawMember(0x2F, i * 0x84 + 0x1B, i, 1, gOt + 5);
                     menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
                 }
-                if (gMenu.w58 != 0) {
-                    menuDrawCursor(0x1E, gMenu.w30[1] * 0x84 + 0x25, 1, gOt + 4);
+                if (gMenu.pageChanges != 0) {
+                    menuDrawCursor(0x1E, gMenu.line[1] * 0x84 + 0x25, 1, gOt + 4);
                 }
             } else {
                 for (i = 0; i < gPartyCount; i++) {
                     menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
                 }
-                if (gMenu.w30[2] + gItemListTop == 0 && (gSave.chars[0].element & 0x10)) {
+                if (gMenu.line[2] + gItemListTop == 0 && (gSave.chars[0].element & 0x10)) {
                     menuDrawText(gLynxName, 0x37, 0x23, 0x808080);
                 } else {
-                    menuDrawName(gSave.names[gMenu.w30[2] + gItemListTop].b, 0x37, 0x23, 0x808080);
+                    menuDrawName(gSave.names[gMenu.line[2] + gItemListTop].b, 0x37, 0x23, 0x808080);
                 }
                 menuDrawMember(0x2F, 0x1B, 0, 0x10, gOt + 5);
                 itemDrawCharacters(8, 0xA7);
@@ -4337,20 +4337,20 @@ s32 itemPage(void) {
             s32 y = y0 + i * 24 + 0x14;
             s32 yo = i * 24 + 0xF;
 
-            if (gMenu.w28 + i >= gMenu.count) {
+            if (gMenu.top + i >= gMenu.count) {
                 break;
             }
             if (gMenu.frames < 3) {
                 break;
             }
-            if (i == gMenu.w30[gMenu.page]) {
+            if (i == gMenu.line[gMenu.page]) {
                 col = 0x7A6AA5;
             }
-            v1 = gMenuElementList[gMenu.w28 + i];
+            v1 = gMenuElementList[gMenu.top + i];
             if (v1 != -1) {
                 s32 id = v1 & 0x3FFF;
-                s32 cnt = gSave.b2D18[id];
-                s32 it = gSave.h2B98[id];
+                s32 cnt = gSave.elementCounts[id];
+                s32 it = gSave.elements[id];
 
                 if (it != 0) {
                     menuDrawName(menuArchiveText(4, it), x + (0x80 - menuNameWidth(menuArchiveText(4, it))) / 2, y, col);
@@ -4369,10 +4369,10 @@ s32 itemPage(void) {
         if (gMenu.frames >= 3) {
             px = x1 + 8;
             py = y1 + 8;
-            if (gMenu.w28 + gMenu.w30[gMenu.page] < gMenu.count) {
-                v2 = gMenuElementList[gMenu.w28 + gMenu.w30[gMenu.page]];
+            if (gMenu.top + gMenu.line[gMenu.page] < gMenu.count) {
+                v2 = gMenuElementList[gMenu.top + gMenu.line[gMenu.page]];
                 if (v2 != -1) {
-                    s32 it = gSave.h2B98[v2 & 0x3FFF];
+                    s32 it = gSave.elements[v2 & 0x3FFF];
 
                     menuDrawName(menuArchiveText(2, it * 3 + 1), px, py + 0x24, 0x808080);
                     menuDrawName(menuArchiveText(2, it * 3 + 2), px, py + 0x36, 0x808080);
@@ -4414,12 +4414,12 @@ s32 itemPage(void) {
                 m = 11;
             }
             d = gItemScrollArrow >> 16;
-            if (gMenu.w28 > 0) {
+            if (gMenu.top > 0) {
                 s32 o = d - 8;
 
                 menuDrawPart(x0 + 0xE8, y0 - o, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
             }
-            if (gMenu.w28 < m - 11) {
+            if (gMenu.top < m - 11) {
                 s32 o = d + 0x11C;
 
                 menuDrawPart(x0 + 0xE8, y0 + o, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
@@ -4431,21 +4431,21 @@ s32 itemPage(void) {
             }
         }
         if (gMenu.frames >= 5) {
-            if (gMenu.w20 < 11) {
-                gMenu.w20++;
-            } else if (gMenu.w20 < 13) {
-                gMenu.w20++;
+            if (gMenu.listFrames < 11) {
+                gMenu.listFrames++;
+            } else if (gMenu.listFrames < 13) {
+                gMenu.listFrames++;
             }
         }
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
-        menuDrawCursor(x0 - 2, y0 + gMenu.w30[0] * 24 + 0x14, 1, gOt + 4);
+        menuDrawCursor(x0 - 2, y0 + gMenu.line[0] * 24 + 0x14, 1, gOt + 4);
         break;
     case 1:
         for (i = 0; i < gPartyCount; i++) {
             menuDrawMember(0x2F, i * 0x84 + 0x1B, i, 1, gOt + 5);
             menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
         }
-        menuDrawCursor(0x1E, gMenu.w30[1] * 0x84 + 0x25, 1, gOt + 4);
+        menuDrawCursor(0x1E, gMenu.line[1] * 0x84 + 0x25, 1, gOt + 4);
         menuDrawPart(0x26 - (gItemUseArrow >> 16), 0xE0, gMenuWindowParts[7], 3, gOt + 4, 0, 0x808080);
         if (gItemUseArrow > 0x40000) {
             gItemUseArrow = 0;
@@ -4457,11 +4457,11 @@ s32 itemPage(void) {
         for (i = 0; i < gPartyCount; i++) {
             menuDrawPortrait(i, i * 72 + 16, 0, gOt + 0xA, 0x404040);
         }
-        if (charIsAvailable(gSave.b2DE4[0]) != 0) {
-            if (gSave.b2DE4[0] == 0 && (gSave.chars[0].element & 0x10)) {
+        if (charIsAvailable(gSave.party[0]) != 0) {
+            if (gSave.party[0] == 0 && (gSave.chars[0].element & 0x10)) {
                 menuDrawText(gLynxName, 0x37, 0x23, 0x808080);
             } else {
-                menuDrawName(gSave.names[gSave.b2DE4[0]].b, 0x37, 0x23, 0x808080);
+                menuDrawName(gSave.names[gSave.party[0]].b, 0x37, 0x23, 0x808080);
             }
             menuDrawMember(0x2F, 0x1B, 0, 0x10, gOt + 5);
         } else {
@@ -4489,7 +4489,7 @@ s32 itemPage(void) {
             return 1;
         }
         if (gMenu.page == 2) {
-            gSave.b2DE4[0] = gItemFirstMember;
+            gSave.party[0] = gItemFirstMember;
         }
         gMenu.page--;
         gMenu.frames = 0;
@@ -4517,8 +4517,8 @@ void elemBeginLoad(void) {
 s32 elemLowestLevel(s32 c) {
     s32 n = 0;
     s32 i, k;
-    u16 *a = gSave.chars[c].h30;
-    u16 *b = &gSave.chars[c].h40[0];
+    u16 *a = gSave.chars[c].gridOpen;
+    u16 *b = &gSave.chars[c].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -4542,7 +4542,7 @@ void elemPageInit(void) {
     menuLoadFirstPortrait(1);
     menuClearOffsets();
     r = 0;
-    menuPortraitKeep(gMenu.w14);
+    menuPortraitKeep(gMenu.member);
     b = gElementVramArea;
     gElemVramKept = memAlloc(0x8000, 1, 6);
     StoreImage2(&b, gElemVramKept);
@@ -4561,17 +4561,17 @@ void elemPageInit(void) {
     gMenu.last[0] = 10;
     gMenuBrightness = 0x80;
     gMenu.item = 0;
-    gMenu.w28 = 0;
+    gMenu.top = 0;
     gMenu.w2C = 0;
-    gMenu.w20 = 0;
-    gMenu.w24 = 0;
-    gMenu.w30[1] = 0;
-    gMenu.w30[0] = 0;
+    gMenu.listFrames = 0;
+    gMenu.levelFrames = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
     gMenu.frames = 0;
-    gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
-    gElemLevel = elemLowestLevel(gSave.b2DE4[gMenu.w14]);
-    gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-    gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
+    gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+    gElemLevel = elemLowestLevel(gSave.party[gMenu.member]);
+    gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+    gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
     gElemDrawsGrid = 1;
     gElemDrawsList = 1;
     gElemSliding = 0;
@@ -4582,7 +4582,7 @@ void elemPageInit(void) {
     gElemGridCursorOff = 0;
     gElemListDelay = 0;
     gElemListWaits = 0;
-    gMenu.w58 = 0;
+    gMenu.pageChanges = 0;
     PAD.held = 0;
     PAD.pressed = 0;
     PAD.repeat = 0;
@@ -4611,36 +4611,36 @@ void elemLeave(void) {
 
 /* Element under the cursor in the stock, 0: none. */
 s32 elemUnderCursor(void) {
-    s32 a0 = gMenuElementList[gMenu.w28 + gMenu.w30[0]];
+    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
 
     if (a0 != -1)
-        return gSave.h2B98[a0 & 0x3FFF];
+        return gSave.elements[a0 & 0x3FFF];
     return 0;
 }
 
 /* Element that is being placed or moved, 0: none. */
 s32 elemInHand(void) {
     if (gElemFromList != 0) {
-        s32 a0 = gMenuElementList[gMenu.w28 + gMenu.w30[0]];
+        s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
 
         if (a0 == -1)
             return 0;
-        return gSave.h2B98[a0 & 0x3FFF];
+        return gSave.elements[a0 & 0x3FFF];
     }
     if (gElemFromGrid != 0) {
         if (gElemSwapping != 0)
             return gElemSwapElement;
-        return gElemLevelNow[gMenu.w30[1]];
+        return gElemLevelNow[gMenu.line[1]];
     }
     return 0;
 }
 
 /* How many there are of the element under the cursor. */
 s32 elemCountUnderCursor(void) {
-    s32 a0 = gMenuElementList[gMenu.w28 + gMenu.w30[0]];
+    s32 a0 = gMenuElementList[gMenu.top + gMenu.line[0]];
 
     if (a0 != -1)
-        return gSave.b2D18[a0 & 0x3FFF];
+        return gSave.elementCounts[a0 & 0x3FFF];
     return 0;
 }
 
@@ -4648,7 +4648,7 @@ s32 elemCountUnderCursor(void) {
 s32 elemOnLine(s32 a0) {
     a0 = gMenuElementList[a0];
     if (a0 != -1)
-        return gSave.h2B98[a0 & 0x3FFF];
+        return gSave.elements[a0 & 0x3FFF];
     return 0;
 }
 
@@ -4656,7 +4656,7 @@ s32 elemOnLine(s32 a0) {
 s32 elemCountOnLine(s32 a0) {
     a0 = gMenuElementList[a0];
     if (a0 != -1)
-        return gSave.b2D18[a0 & 0x3FFF];
+        return gSave.elementCounts[a0 & 0x3FFF];
     return 0;
 }
 
@@ -4685,8 +4685,8 @@ void elemTakeAll(s32 a) {
     s32 t[6] = { 3, 6, 7, 2, 5, 4 };
     s32 i, j, n, id;
     u16 v;
-    u16 *f = gSave.chars[a].h30;
-    u16 *h = gSave.chars[a].h40;
+    u16 *f = gSave.chars[a].gridOpen;
+    u16 *h = gSave.chars[a].grid;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
@@ -4696,7 +4696,7 @@ void elemTakeAll(s32 a) {
                     id = v & 0x3FFF;
                     if (id != 0 && id < 0x80) {
                         h[k] = v & 0xC000;
-                        if (!((gSave.b37A4[id >> 3] >> (id & 7)) & 1)) {
+                        if (!((gSave.elementsSeen[id >> 3] >> (id & 7)) & 1)) {
                             elementAddOne(id);
                         } else {
                             n = 0;
@@ -4722,8 +4722,8 @@ void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
     s32 n = 0;
     s32 u, v, i, j, k, m, f, id, col, w;
 
-    p = gSave.chars[gSave.b2DE4[gMenu.w14]].h30;
-    q = gSave.chars[gSave.b2DE4[gMenu.w14]].h40;
+    p = gSave.chars[gSave.party[gMenu.member]].gridOpen;
+    q = gSave.chars[gSave.party[gMenu.member]].grid;
     u = elemLevel(elemInHand());
     v = elemLevelsUp(elemInHand());
     for (i = 0; i < 8; i++) {
@@ -4741,7 +4741,7 @@ void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
                     }
                     if (id != 0) {
                         if (gElements[id].flags & 0x200) {
-                            m = gSave.chars[gSave.b2DE4[gMenu.w14]].element;
+                            m = gSave.chars[gSave.party[gMenu.member]].element;
                         } else {
                             m = gElements[id].color;
                         }
@@ -4769,11 +4769,11 @@ void elemLockPlaces(s32 c) {
     s32 n = 0;
     s32 i, k;
     s32 z = c * 204;
-    u16 *p = gSave.chars[0].h30;
-    u16 *b = (u16 *)(z + (s32)&gSave.chars[0].h40[0]);
+    u16 *p = gSave.chars[0].gridOpen;
+    u16 *b = (u16 *)(z + (s32)&gSave.chars[0].grid[0]);
     u16 *k0, *a;
 
-    for (i = 0, k0 = &gSave.h30B4[c * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
+    for (i = 0, k0 = &gSave.gridOpen[c * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
         for (k = 0; k < 11; k++) {
             if ((*a >> k) & 1) {
                 if (!((*k0 >> k) & 1)) {
@@ -4790,8 +4790,8 @@ s32 elemHighestLevel(s32 c) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[c].h30[0];
-    u16 *b = &gSave.chars[c].h40[0];
+    u16 *a = &gSave.chars[c].gridOpen[0];
+    u16 *b = &gSave.chars[c].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -4838,8 +4838,8 @@ s32 elemCountInGrid(s16 c, s16 id) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[c].h30[0];
-    u16 *b = &gSave.chars[c].h40[0];
+    u16 *a = &gSave.chars[c].gridOpen[0];
+    u16 *b = &gSave.chars[c].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -5029,8 +5029,8 @@ s32 elemFillLevel(s16 a, s16 lv, s16 f) {
 
     elemLevel(r);
     elemLevelsUp(r);
-    p = gSave.chars[a].h30;
-    q = gSave.chars[a].h40;
+    p = gSave.chars[a].gridOpen;
+    q = gSave.chars[a].grid;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
             if ((p[i] >> j) & 1) {
@@ -5067,7 +5067,7 @@ void elemFillCharacter(s32 a) {
         gElemFillLists[i] = memAlloc(0x100, 0, 6);
         gElemFillCounts[i] = 0;
     }
-    n = gSave.b2DE4[gMenu.w14];
+    n = gSave.party[gMenu.member];
     if (a == 0) {
         elemTakeAll(n);
         gMenu.count = elementListMake(1, n, gMenuElementUses, gElements, gMenuElementList);
@@ -5094,17 +5094,17 @@ void elemFillParty(s32 a) {
         gElemFillCounts[i] = 0;
     }
     for (i = 0; i < 3; i++) {
-        c = gSave.b2DE4[i];
+        c = gSave.party[i];
         if (a == 0 && c != 0xFF) {
             elemTakeAll(c);
         }
     }
-    c = gSave.b2DE4[0];
+    c = gSave.party[0];
     gMenu.count = elementListMake(1, c, gMenuElementUses, gElements, gMenuElementList);
     elemFillMakeLists();
     for (i = 7; i >= 0; i--) {
         for (j = 0; j < 3; j++) {
-            c = gSave.b2DE4[j];
+            c = gSave.party[j];
             if (c != 0xFF) {
                 elemFillLevel(c, i, 0);
             }
@@ -5112,7 +5112,7 @@ void elemFillParty(s32 a) {
     }
     for (i = 7; i >= 0; i--) {
         for (j = 0; j < 3; j++) {
-            c = gSave.b2DE4[j];
+            c = gSave.party[j];
             if (c != 0xFF) {
                 elemFillLevel(c, i, 1);
             }
@@ -5145,14 +5145,14 @@ void elemRazzlyName(u8 *s) {
 
 /* Show the list on the right again: only that part is drawn for some frames. */
 void elemShowList(void) {
-    gMenu.w20 = 0xB;
+    gMenu.listFrames = 0xB;
     gElemDrawsList = 1;
     gElemDrawsGrid = 0;
     setRECT(&gDrawBuffers[0].draw.clip, 0xFA, 0, 0x106, 0x1C0);
     setRECT(&gDrawBuffers[1].draw.clip, 0xFA, 0, 0x106, 0x1C0);
-    gMenu.w58 = 1;
-    gMenu.w5C = 1;
-    gMenu.w60 = 5;
+    gMenu.pageChanges = 1;
+    gMenu.nextPage = 1;
+    gMenu.pageWait = 5;
 }
 
 /* Do elemShowList after three frames. */
@@ -5178,14 +5178,14 @@ s32 elemNextLevel(s32 a0, s32 a1) {
     switch (a1) {
     case 0:
         while (1) {
-            if (gridLevelList(gMenu.w14, a0, gElemLevelNext) != 0)
+            if (gridLevelList(gMenu.member, a0, gElemLevelNext) != 0)
                 return a0;
             if (--a0 < 0)
                 a0 = 7;
         }
     case 1:
         while (1) {
-            if (gridLevelList(gMenu.w14, a0, gElemLevelNext) != 0)
+            if (gridLevelList(gMenu.member, a0, gElemLevelNext) != 0)
                 return a0;
             if (++a0 >= 8)
                 a0 = 0;
@@ -5204,14 +5204,14 @@ void elemGoToLevel(s32 a0, s32 a1) {
         gElemSlideStep = a1;
         menuPlaySound(0xC);
     } else {
-        gridLevelList(gMenu.w14, a0, gElemLevelNow);
+        gridLevelList(gMenu.member, a0, gElemLevelNow);
         menuPlaySound(1);
         gElemGridEntered = 1;
     }
-    gMenu.w58 = 1;
-    gMenu.w5C = 1;
-    gMenu.w60 = 2;
-    gMenu.w24 = 0;
+    gMenu.pageChanges = 1;
+    gMenu.nextPage = 1;
+    gMenu.pageWait = 2;
+    gMenu.levelFrames = 0;
 }
 
 const u8 gFormatLevel[4] = "%d\0\n"; /* text goes on after the terminator */
@@ -5230,11 +5230,11 @@ void elemDrawLevel(void) {
         menuDrawPart(0x14, 0x195, gMenuWindowParts[0], buttonForAction(0, 4) + 0x7C, gOt + 5, 0, 0x808080);
         menuDrawPart(0xC6, 0x195, gMenuWindowParts[0], buttonForAction(0, 5) + 0x7C, gOt + 5, 0, 0x808080);
     }
-    if (gMenu.w14 == 0) {
+    if (gMenu.member == 0) {
         menuDrawPortrait(3, 0x10, 0, gOt + 0xA, 0x404040);
-    } else if (gMenu.w14 >= 0) {
-        if (gMenu.w14 < 3) {
-            menuDrawPortrait(gMenu.w14, 0x10, 0, gOt + 0xA, 0x404040);
+    } else if (gMenu.member >= 0) {
+        if (gMenu.member < 3) {
+            menuDrawPortrait(gMenu.member, 0x10, 0, gOt + 0xA, 0x404040);
         }
     }
     formatText(lv, gFormatLevel, gElemLevel + 1);
@@ -5247,14 +5247,14 @@ void elemDrawLevel(void) {
         x = gElemGridX + 0xC + gElemSlide;
         y = gElemGridY + yo + 0x6E;
         y2 = gElemGridY + yo + 0x73;
-        r = gridPlaceIndex(gMenu.w14, gElemLevel, i);
+        r = gridPlaceIndex(gMenu.member, gElemLevel, i);
         do { /* FAKE: scheduling barrier */
         } while (0);
         kk = gMenu.page;
         x2 = x + 0x18;
         col = 0x909090;
         pos = r;
-        if (i == gMenu.w30[kk] && gElemGridCursorOff == 0) {
+        if (i == gMenu.line[kk] && gElemGridCursorOff == 0) {
             col = 0x7A6AA5;
         }
         id = gElemLevelNow[i];
@@ -5268,10 +5268,10 @@ void elemDrawLevel(void) {
             if (gElemSwapping && elemFitsLevel(id, gElemSwapLevel) == 0) {
                 col = 0x404041;
             }
-            if (gElements[gSave.chars[gSave.b2DE4[gMenu.w14]].h40[pos] & 0x3FFF].flags & 0x200) {
+            if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[pos] & 0x3FFF].flags & 0x200) {
                 col = 0x404041;
             }
-            if (gElemSliding == 0 && gMenu.w24 >= i) {
+            if (gElemSliding == 0 && gMenu.levelFrames >= i) {
                 strcpy(name, menuArchiveText(4, id));
                 if (id >= 0xC7 && id <= 0xC9) {
                     elemRazzlyName(name);
@@ -5294,7 +5294,7 @@ void elemDrawLevel(void) {
                     menuDrawPart(cx - 8, y2, gMenuDigits, (diff >= 0) ? (diff + 2) : (-diff + 2), gOt + 5, 0, col);
                 }
                 if ((gElements[id].flags & 0x30) == 0x10) {
-                    n = gridUsesGet(gSave.b2DE4[gMenu.w14], pos);
+                    n = gridUsesGet(gSave.party[gMenu.member], pos);
                     tens = n / 10;
                     ones = n - tens * 10;
                     menuDrawPart(x2 + 0x80, y2, gMenuDigits, 0xA, gOt + 4, 0, col);
@@ -5306,7 +5306,7 @@ void elemDrawLevel(void) {
                 menuDrawName(name, x2 + (0x80 - w) / 2, y2, col);
             }
             if (gElements[id].flags & 0x200) {
-                flags = gSave.chars[gSave.b2DE4[gMenu.w14]].element;
+                flags = gSave.chars[gSave.party[gMenu.member]].element;
             } else {
                 flags = gElements[id].color;
             }
@@ -5327,20 +5327,20 @@ void elemDrawLevel(void) {
             menuDrawPart(x, y, gMenuWindowParts[kind + 1], 3, gOt + 5, 0, c);
         }
     }
-    if (gMenu.w24 < 11) {
-        gMenu.w24++;
+    if (gMenu.levelFrames < 11) {
+        gMenu.levelFrames++;
     }
     p = &gMenu;
     do { /* FAKE: scheduling barrier */
     } while (0);
     if (p->page && gElemGridCursorOff == 0 && gElemSliding == 0) {
         if (gElemSwapping) {
-            menuDrawCursorLeft(gElemListX - 0x2A, gElemListY + p->w30[1] * 24 + 0x7C, 1, gOt + 4);
+            menuDrawCursorLeft(gElemListX - 0x2A, gElemListY + p->line[1] * 24 + 0x7C, 1, gOt + 4);
             if (gElemLevel == gElemSwapLevel) {
-                menuDrawCursorFaint(gElemListX - 0x30, gElemListY + p->w30[2] * 24 + 0x82, 1, gOt + 4);
+                menuDrawCursorFaint(gElemListX - 0x30, gElemListY + p->line[2] * 24 + 0x82, 1, gOt + 4);
             }
         } else {
-            menuDrawCursorLeft(gElemListX - 0x30, gElemListY + p->w30[1] * 24 + 0x82, 1, gOt + 4);
+            menuDrawCursorLeft(gElemListX - 0x30, gElemListY + p->line[1] * 24 + 0x82, 1, gOt + 4);
         }
     }
 }
@@ -5371,18 +5371,18 @@ void elemDraw(void) {
             y2 = i * 24 + 0x16;
             y = gElemListY + i * 24 + 0x14;
             col = 0x909090;
-            if (gMenu.w28 + i >= gMenu.count) {
+            if (gMenu.top + i >= gMenu.count) {
                 break;
             }
-            if (i == gMenu.w30[0] && gElemListCursorOff == 0) {
+            if (i == gMenu.line[0] && gElemListCursorOff == 0) {
                 col = 0x7A6AA5;
             }
-            if (gMenu.w28 + i < 2) {
+            if (gMenu.top + i < 2) {
                 s32 ya = i * 24 + 0xF;
 
-                idx = gMenu.w28 + i;
+                idx = gMenu.top + i;
                 menuDrawLineFrame(gElemListX + 0x16, gElemListY + ya, gOt + 5);
-                if (gMenu.w28 + i == 0 || gElemAutoSide != 0) {
+                if (gMenu.top + i == 0 || gElemAutoSide != 0) {
                     if (gElemListCursorOff != 0 || gElemFromGrid != 0) {
                         col = 0x404040;
                     }
@@ -5406,21 +5406,21 @@ void elemDraw(void) {
                     }
                 }
             } else {
-                id = elemOnLine(gMenu.w28 + i);
+                id = elemOnLine(gMenu.top + i);
                 if (id > 0) {
-                    if (elemCanUse(gSave.b2DE4[gMenu.w14], id) == 0) {
+                    if (elemCanUse(gSave.party[gMenu.member], id) == 0) {
                         col = 0x404041;
                     }
                     if (gElemFromGrid != 0 && gElemSwapping == 0 && elemFitsLevel(id, gElemLevel) == 0) {
                         col = 0x404041;
                     }
-                    if (elemHighestLevel(gSave.b2DE4[gMenu.w14]) < elemLevel(id) - elemLevelsUp(id)) {
+                    if (elemHighestLevel(gSave.party[gMenu.member]) < elemLevel(id) - elemLevelsUp(id)) {
                         col = 0x404041;
                     }
-                    if (elemLowestLevel(gSave.b2DE4[gMenu.w14]) > elemLevel(id) + elemLevelsUp(id)) {
+                    if (elemLowestLevel(gSave.party[gMenu.member]) > elemLevel(id) + elemLevelsUp(id)) {
                         col = 0x404041;
                     }
-                    formatText(buf, gFormat2, elemCountOnLine(gMenu.w28 + i));
+                    formatText(buf, gFormat2, elemCountOnLine(gMenu.top + i));
                     menuDrawFontDigits(x + 0x98, y, buf, (s32)(gOt + 5), col);
                     strcpy(name, menuArchiveText(4, id));
                     if (id >= 0xC7 && id <= 0xC9) {
@@ -5456,15 +5456,15 @@ void elemDraw(void) {
         if (gMenu.page == 0) {
             eid = elemUnderCursor();
         } else {
-            eid = gElemLevelNow[gMenu.w30[gMenu.page]];
+            eid = gElemLevelNow[gMenu.line[gMenu.page]];
         }
         if (gElemWasPut != 0) {
-            eid = gElemLevelNow[gMenu.w30[1]];
+            eid = gElemLevelNow[gMenu.line[1]];
         }
-        if (gMenu.frames >= 0x1A && gMenu.w58 == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.w28 + gMenu.w30[0] < 2)) {
-            if (gMenu.w20 >= 0xF) {
+        if (gMenu.frames >= 0x1A && gMenu.pageChanges == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.top + gMenu.line[0] < 2)) {
+            if (gMenu.listFrames >= 0xF) {
                 if (gElemQuestion == 0) {
-                    k = gElemAutoSide * 2 + gMenu.w28 + gMenu.w30[0];
+                    k = gElemAutoSide * 2 + gMenu.top + gMenu.line[0];
                 } else {
                     k = gElemQuestion + 3;
                 }
@@ -5473,11 +5473,11 @@ void elemDraw(void) {
                 } else if (gElemQuestion == 4) {
                     menuDrawText(menuMessage(gMenuTexts, 0x4D), px, py, 0x808080);
                 } else if (gElemQuestion == 2 || gElemQuestion == 3) {
-                    if (gSave.b2DE4[gMenu.w14] == 0 && (gSave.chars[0].element & 0x10)) {
+                    if (gSave.party[gMenu.member] == 0 && (gSave.chars[0].element & 0x10)) {
                         menuDrawText(gLynxName, px + 0x14, py, 0x808080);
                         menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuTextWidth(gLynxName)), py, 0x808080);
                     } else {
-                        u8 *nm = gSave.names[gSave.b2DE4[gMenu.w14]].b;
+                        u8 *nm = gSave.names[gSave.party[gMenu.member]].b;
 
                         menuDrawName(nm, px + 0x14, py, 0x808080);
                         menuDrawText(menuMessage(gMenuTexts, 0x4B), px + wd(menuNameWidth(nm)), py, 0x808080);
@@ -5552,13 +5552,13 @@ void elemDraw(void) {
             n = 11;
         }
         d = gElemScrollArrow >> 16;
-        if (gMenu.w28 > 0) {
+        if (gMenu.top > 0) {
             s32 yb = gElemListY;
             s32 o = d - 8;
 
             menuDrawPart(gElemListX + 0xE8, yb - o, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
         }
-        if (gMenu.w28 < n - 11) {
+        if (gMenu.top < n - 11) {
             s32 yb = gElemListY;
             s32 o = d + 0x11C;
 
@@ -5569,51 +5569,51 @@ void elemDraw(void) {
         } else {
             gElemScrollArrow += 0x3000;
         }
-        if (gMenu.w20 < 11) {
-            k2 = gMenu.w20;
+        if (gMenu.listFrames < 11) {
+            k2 = gMenu.listFrames;
             if (lineListChange() == 1) {
                 k2 = 0;
             }
             if (lineListChange() == 2) {
                 k2 = 10;
             }
-            elemOnLine(gMenu.w28 + k2);
+            elemOnLine(gMenu.top + k2);
             if (lineListNext(tmp) == 0) {
-                gMenu.w20 = 11;
+                gMenu.listFrames = 11;
             } else {
-                gMenu.w20++;
+                gMenu.listFrames++;
             }
-        } else if (gMenu.w20 < 0xF) {
-            if (gMenu.w58 != 0 && gMenu.page == 0) {
-            } else if (gMenu.frames >= 0x1A && gMenu.w58 == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.w28 + gMenu.w30[0] < 2)) {
+        } else if (gMenu.listFrames < 0xF) {
+            if (gMenu.pageChanges != 0 && gMenu.page == 0) {
+            } else if (gMenu.frames >= 0x1A && gMenu.pageChanges == 0 && gMenu.page == 0 && (gElemQuestion != 0 || gMenu.top + gMenu.line[0] < 2)) {
             } else if (gMenu.page == 0) {
                 elemUnderCursor();
             }
-            gMenu.w20++;
+            gMenu.listFrames++;
         }
         if (gElemQuestion != 0) {
             switch (gElemQuestion) {
             case 1:
-                menuDrawCursor(gElemInfoX + 0x10, gElemInfoY + gMenu.w30[3] * 18 + 0x1E, 1, gOt + 4);
-                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.w30[0] * 24 + 0x14, 0, gOt + 4);
+                menuDrawCursor(gElemInfoX + 0x10, gElemInfoY + gMenu.line[3] * 18 + 0x1E, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
                 break;
             case 2:
             case 3:
-                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.w30[3] * 36 + 8, 1, gOt + 4);
-                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.w30[0] * 24 + 0x14, 0, gOt + 4);
+                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.line[3] * 36 + 8, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
                 break;
             case 4:
-                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.w30[3] * 18 + 0x1E, 1, gOt + 4);
-                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.w30[0] * 24 + 0x14, 0, gOt + 4);
+                menuDrawCursor(gElemInfoX + 4, gElemInfoY + gMenu.line[3] * 18 + 0x1E, 1, gOt + 4);
+                menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 0, gOt + 4);
                 break;
             }
         } else if ((gMenu.page == 0 && gElemListCursorOff == 0) || gElemFromList != 0) {
-            menuDrawCursor(gElemListX - 2, gElemListY + gMenu.w30[0] * 24 + 0x14, 1, gOt + 4);
+            menuDrawCursor(gElemListX - 2, gElemListY + gMenu.line[0] * 24 + 0x14, 1, gOt + 4);
         }
         menuDrawPart(gElemInfoX, gElemInfoY, gMenuWindowParts[0], 0x36, gOt + 5, 0, 0x808080);
     }
     c2 = 0x808080;
-    if (gMenu.page != 0 || gElemListCursorOff != 0 || gElemSliding != 0 || gMenu.w58 != 0) {
+    if (gMenu.page != 0 || gElemListCursorOff != 0 || gElemSliding != 0 || gMenu.pageChanges != 0) {
         c2 = 0x404040;
     }
     menuDrawPart(gElemListX + 0x84, gElemListY + 0x11C, gMenuWindowParts[0], buttonForAction(0, 3) + 0x7C, gOt + 5, 0, c2);
@@ -5690,7 +5690,7 @@ s32 elemPage(void) {
     }
     if (gMenu.frames == 3 || gMenu.frames == 26) {
         if (gMenu.frames == 26) {
-            gMenu.w20 = 11;
+            gMenu.listFrames = 11;
         }
         gElemDrawsList = 1;
         gElemDrawsGrid = 0;
@@ -5725,10 +5725,10 @@ s32 elemPage(void) {
             r1->draw.clip.h = 0x1C0;
         }
     }
-    if (gMenu.w58 != 0) {
-        if (gMenu.w60 == 0) {
-            gMenu.w58 = 0;
-            gMenu.page = gMenu.w5C;
+    if (gMenu.pageChanges != 0) {
+        if (gMenu.pageWait == 0) {
+            gMenu.pageChanges = 0;
+            gMenu.page = gMenu.nextPage;
             gElemWasPut = 0;
             switch (gMenu.page) {
             case 0:
@@ -5748,8 +5748,8 @@ s32 elemPage(void) {
                     r1->draw.clip.w = 0x106;
                     r1->draw.clip.h = 0x1C0;
                 }
-                if (gMenu.w20 != 0) {
-                    gMenu.w20 = 11;
+                if (gMenu.listFrames != 0) {
+                    gMenu.listFrames = 11;
                 }
                 break;
             case 1:
@@ -5774,24 +5774,24 @@ s32 elemPage(void) {
                     elemShowListLater();
                 }
                 if (gElemSliding != 0) {
-                    while (gElemLevelNext[gMenu.w30[gMenu.page]] < 0) {
-                        gMenu.w30[gMenu.page]++;
-                        if (gMenu.w30[gMenu.page] >= 11) {
-                            gMenu.w30[gMenu.page] = 0;
+                    while (gElemLevelNext[gMenu.line[gMenu.page]] < 0) {
+                        gMenu.line[gMenu.page]++;
+                        if (gMenu.line[gMenu.page] >= 11) {
+                            gMenu.line[gMenu.page] = 0;
                         }
                     }
                 } else {
-                    while (gElemLevelNow[gMenu.w30[gMenu.page]] < 0) {
-                        gMenu.w30[gMenu.page]++;
-                        if (gMenu.w30[gMenu.page] >= 11) {
-                            gMenu.w30[gMenu.page] = 0;
+                    while (gElemLevelNow[gMenu.line[gMenu.page]] < 0) {
+                        gMenu.line[gMenu.page]++;
+                        if (gMenu.line[gMenu.page] >= 11) {
+                            gMenu.line[gMenu.page] = 0;
                         }
                     }
                 }
                 break;
             }
         } else {
-            gMenu.w60--;
+            gMenu.pageWait--;
         }
     }
     if (gElemFlipsSides != 0) {
@@ -5840,25 +5840,25 @@ s32 elemPage(void) {
         case 1:
             if (PAD.repeat & (PAD_UP | PAD_DOWN)) {
                 menuPlaySound(1);
-                gMenu.w30[3] = (gMenu.w30[3] + 1) & 1;
+                gMenu.line[3] = (gMenu.line[3] + 1) & 1;
             }
             if (PAD.pressed & PAD_OK) {
                 gElemQuestion = 0;
-                if (gMenu.w30[3] == 0) {
-                    elemTakeAll(gSave.b2DE4[gMenu.w14]);
+                if (gMenu.line[3] == 0) {
+                    elemTakeAll(gSave.party[gMenu.member]);
                     gElemFromGrid = 0;
                     gElemFromList = 0;
                     lineListAllNew();
-                    gMenu.w20 = 0;
-                    gMenu.w24 = 0;
-                    gMenu.w28 = 0;
-                    gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
-                    gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-                    gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
+                    gMenu.listFrames = 0;
+                    gMenu.levelFrames = 0;
+                    gMenu.top = 0;
+                    gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                    gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                    gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
                     gMenu.frames = 0;
                     menuPlaySound(23);
                 } else {
-                    gMenu.w20 = 11;
+                    gMenu.listFrames = 11;
                 }
                 goto draw;
             }
@@ -5867,43 +5867,43 @@ s32 elemPage(void) {
         case 3:
             if (PAD.repeat & PAD_UP) {
                 menuPlaySound(1);
-                gMenu.w30[3]--;
-                if (gMenu.w30[3] < 0) {
-                    gMenu.w30[3] = 1;
+                gMenu.line[3]--;
+                if (gMenu.line[3] < 0) {
+                    gMenu.line[3] = 1;
                 }
             }
             if (PAD.repeat & PAD_DOWN) {
                 menuPlaySound(1);
-                gMenu.w30[3]++;
-                if (gMenu.w30[3] >= 2) {
-                    gMenu.w30[3] = 0;
+                gMenu.line[3]++;
+                if (gMenu.line[3] >= 2) {
+                    gMenu.line[3] = 0;
                 }
             }
             if (PAD.pressed & PAD_OK) {
-                if (menuFirstMember() != -1 && gMenu.w30[3] == 1) {
+                if (menuFirstMember() != -1 && gMenu.line[3] == 1) {
                     menuPlaySound(24);
                     PAD.pressed = 0;
                 } else {
                     menuPlaySound(1);
-                    if (gMenu.w30[3] == 0 || gMenu.w30[3] == 1) {
-                        if (gMenu.w30[3] == 0) {
+                    if (gMenu.line[3] == 0 || gMenu.line[3] == 1) {
+                        if (gMenu.line[3] == 0) {
                             elemFillCharacter(gElemQuestion - 2);
                         }
-                        if (gMenu.w30[3] == 1) {
+                        if (gMenu.line[3] == 1) {
                             elemFillParty(gElemQuestion - 2);
                         }
                         gElemFromGrid = 0;
                         gElemFromList = 0;
                         lineListAllNew();
-                        gMenu.w20 = 0;
-                        gMenu.w24 = 0;
-                        gMenu.w28 = 0;
-                        gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
-                        gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-                        gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
+                        gMenu.listFrames = 0;
+                        gMenu.levelFrames = 0;
+                        gMenu.top = 0;
+                        gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                        gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                        gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
                         gMenu.frames = 0;
                     } else {
-                        gMenu.w20 = 11;
+                        gMenu.listFrames = 11;
                     }
                     gElemQuestion = 0;
                     goto draw;
@@ -5913,36 +5913,36 @@ s32 elemPage(void) {
         case 4:
             if (PAD.repeat & PAD_UP) {
                 menuPlaySound(1);
-                gMenu.w30[3]--;
-                if (gMenu.w30[3] < 0) {
-                    gMenu.w30[3] = 2;
+                gMenu.line[3]--;
+                if (gMenu.line[3] < 0) {
+                    gMenu.line[3] = 2;
                 }
             }
             if (PAD.repeat & PAD_DOWN) {
                 menuPlaySound(1);
-                gMenu.w30[3]++;
-                if (gMenu.w30[3] >= 3) {
-                    gMenu.w30[3] = 0;
+                gMenu.line[3]++;
+                if (gMenu.line[3] >= 3) {
+                    gMenu.line[3] = 0;
                 }
             }
             if (PAD.pressed & PAD_CANCEL) {
                 menuPlaySound(6);
                 gElemQuestion = 0;
                 PAD.pressed = 0;
-                gMenu.w20 = 11;
+                gMenu.listFrames = 11;
                 goto draw;
             } else if (PAD.pressed & PAD_OK) {
                 menuPlaySound(1);
-                elementsSort(gMenu.w30[3], gSave.b2DE4[gMenu.w14], gElements);
+                elementsSort(gMenu.line[3], gSave.party[gMenu.member], gElements);
                 gElemFromGrid = 0;
                 gElemFromList = 0;
                 lineListAllNew();
-                gMenu.w20 = 0;
-                gMenu.w24 = 0;
-                gMenu.w28 = 0;
-                gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
-                gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-                gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
+                gMenu.listFrames = 0;
+                gMenu.levelFrames = 0;
+                gMenu.top = 0;
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
                 gMenu.frames = 0;
                 gElemQuestion = 0;
                 menuPlaySound(8);
@@ -5950,7 +5950,7 @@ s32 elemPage(void) {
             }
             break;
         }
-        if (gElemQuestion == 0 && gElemSliding == 0 && gMenu.w58 == 0 && gMenu.frames >= 27) {
+        if (gElemQuestion == 0 && gElemSliding == 0 && gMenu.pageChanges == 0 && gMenu.frames >= 27) {
             n = gMenu.count;
             if (n < 11) {
                 gMenu.last[gMenu.page] = n - 1;
@@ -5958,45 +5958,45 @@ s32 elemPage(void) {
             } else {
                 gMenu.last[gMenu.page] = 10;
             }
-            if ((PAD.repeat & PAD_UP) && gMenu.w20 >= 13) {
-                gMenu.w30[gMenu.page]--;
-                gMenu.w20 = 11;
+            if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]--;
+                gMenu.listFrames = 11;
                 menuPlaySound(1);
             }
-            if ((PAD.repeat & PAD_DOWN) && gMenu.w20 >= 13) {
-                gMenu.w30[gMenu.page]++;
-                gMenu.w20 = 11;
+            if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 13) {
+                gMenu.line[gMenu.page]++;
+                gMenu.listFrames = 11;
                 menuPlaySound(1);
             }
-            if (gMenu.w30[gMenu.page] < 0) {
-                gMenu.w30[gMenu.page] = 0;
-                if (gMenu.w20 >= 10) {
-                    gMenu.w28--;
-                    if (gMenu.w28 >= 0) {
-                        gMenu.w20 = 0;
+            if (gMenu.line[gMenu.page] < 0) {
+                gMenu.line[gMenu.page] = 0;
+                if (gMenu.listFrames >= 10) {
+                    gMenu.top--;
+                    if (gMenu.top >= 0) {
+                        gMenu.listFrames = 0;
                         lineListUp();
                     } else {
-                        gMenu.w28 = 0;
+                        gMenu.top = 0;
                     }
                 }
-            } else if (gMenu.w30[gMenu.page] > gMenu.last[gMenu.page]) {
-                gMenu.w30[gMenu.page] = gMenu.last[gMenu.page];
-                if (gMenu.w20 >= 10) {
-                    gMenu.w28++;
-                    if (gMenu.w28 <= n - 11) {
-                        gMenu.w20 = 0;
+            } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+                gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+                if (gMenu.listFrames >= 10) {
+                    gMenu.top++;
+                    if (gMenu.top <= n - 11) {
+                        gMenu.listFrames = 0;
                         lineListDown();
                     } else {
-                        gMenu.w28 = n - 11;
+                        gMenu.top = n - 11;
                     }
                 }
             }
-            if (gMenu.w28 < 0) {
-                gMenu.w28 = 0;
-            } else if (gMenu.w28 > n - 11) {
-                gMenu.w28 = n - 11;
+            if (gMenu.top < 0) {
+                gMenu.top = 0;
+            } else if (gMenu.top > n - 11) {
+                gMenu.top = n - 11;
             }
-            if ((PAD.repeat & PAD_LEFT) && gMenu.w20 >= 13) {
+            if ((PAD.repeat & PAD_LEFT) && gMenu.listFrames >= 13) {
                 if (gElemAutoSide == 0) {
                     if (gElemFromList == 0) {
                         gElemListCursorOff = 1;
@@ -6005,18 +6005,18 @@ s32 elemPage(void) {
                     }
                     if (gElemFromGrid != 0) {
                         gElemSwapElement = elemInHand();
-                        gMenu.w30[2] = gMenu.w30[1];
+                        gMenu.line[2] = gMenu.line[1];
                         gElemSwapping = 1;
                         gElemSwapLevel = gElemLevel;
                     }
                     elemGoToLevel(gElemLevel, 0);
                 } else {
                     gElemAutoSide = 0;
-                    gMenu.w20 = 11;
+                    gMenu.listFrames = 11;
                     menuPlaySound(1);
                 }
             }
-            if ((PAD.repeat & PAD_RIGHT) && gElemFromGrid == 0 && gMenu.w20 >= 13) {
+            if ((PAD.repeat & PAD_RIGHT) && gElemFromGrid == 0 && gMenu.listFrames >= 13) {
                 if (gElemAutoSide != 0) {
                     if (gElemFromList == 0) {
                         gElemListCursorOff = 1;
@@ -6025,7 +6025,7 @@ s32 elemPage(void) {
                     }
                     if (gElemFromGrid != 0) {
                         gElemSwapElement = elemInHand();
-                        gMenu.w30[2] = gMenu.w30[1];
+                        gMenu.line[2] = gMenu.line[1];
                         gElemSwapping = 1;
                         gElemSwapLevel = gElemLevel;
                     }
@@ -6033,45 +6033,45 @@ s32 elemPage(void) {
                     gElemAutoSide = 0;
                 } else {
                     gElemAutoSide = 1;
-                    gMenu.w20 = 11;
+                    gMenu.listFrames = 11;
                     menuPlaySound(1);
                 }
             }
         }
         break;
     case 1:
-        if (gMenu.frames >= 27 && gMenu.w58 == 0) {
-            if ((PAD.repeat & PAD_UP) && gMenu.w24 >= 11) {
+        if (gMenu.frames >= 27 && gMenu.pageChanges == 0) {
+            if ((PAD.repeat & PAD_UP) && gMenu.levelFrames >= 11) {
                 do { /* FAKE: only steers register allocation */
-                    gMenu.w30[gMenu.page]--;
-                    if (gMenu.w30[gMenu.page] < 0) {
-                        gMenu.w30[gMenu.page] = 10;
+                    gMenu.line[gMenu.page]--;
+                    if (gMenu.line[gMenu.page] < 0) {
+                        gMenu.line[gMenu.page] = 10;
                     }
-                } while (gElemLevelNow[gMenu.w30[gMenu.page]] < 0);
+                } while (gElemLevelNow[gMenu.line[gMenu.page]] < 0);
                 menuPlaySound(1);
                 elemShowListLater();
             }
-            if ((PAD.repeat & PAD_DOWN) && gMenu.w24 >= 11) {
+            if ((PAD.repeat & PAD_DOWN) && gMenu.levelFrames >= 11) {
                 do { /* FAKE: only steers register allocation */
-                    gMenu.w30[gMenu.page]++;
-                    if (gMenu.w30[gMenu.page] >= 11) {
-                        gMenu.w30[gMenu.page] = 0;
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
                     }
-                } while (gElemLevelNow[gMenu.w30[gMenu.page]] < 0);
+                } while (gElemLevelNow[gMenu.line[gMenu.page]] < 0);
                 menuPlaySound(1);
                 elemShowListLater();
             }
-            if ((PAD.repeat & PAD_LEFT) && gElemSliding == 0 && gMenu.w24 >= 11) {
+            if ((PAD.repeat & PAD_LEFT) && gElemSliding == 0 && gMenu.levelFrames >= 11) {
                 n = elemNextLevel(gElemLevel - 1, 0);
                 if ((gElemFromList != 0 || gElemFromGrid != 0) && elemFitsLevel(elemInHand(), n) == 0) {
                     break;
                 }
                 if (gElemLevel < n && gElemFromList == 0) {
                     if (gElemSwapping == 0) {
-                        gMenu.w58 = 1;
-                        gMenu.w5C = 0;
-                        gMenu.w60 = 2;
-                        gMenu.w20 = 11;
+                        gMenu.pageChanges = 1;
+                        gMenu.nextPage = 0;
+                        gMenu.pageWait = 2;
+                        gMenu.listFrames = 11;
                         menuPlaySound(1);
                         if (gElemFromGrid == 0) {
                             gElemGridCursorOff = 1;
@@ -6083,31 +6083,31 @@ s32 elemPage(void) {
                 } else {
                     gElemLevel = n;
                 }
-                gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
                 gElemSliding = 1;
                 gElemSlide = 0;
                 gElemSlideStep = 0;
-                gMenu.w24 = 0;
-                gMenu.w30[gMenu.page] = 0;
+                gMenu.levelFrames = 0;
+                gMenu.line[gMenu.page] = 0;
                 do { /* FAKE: only steers register allocation */
-                    gMenu.w30[gMenu.page]++;
-                    if (gMenu.w30[gMenu.page] >= 11) {
-                        gMenu.w30[gMenu.page] = 0;
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
                     }
-                } while (gElemLevelNext[gMenu.w30[gMenu.page]] < 0);
+                } while (gElemLevelNext[gMenu.line[gMenu.page]] < 0);
                 menuPlaySound(12);
             }
-            if ((PAD.repeat & PAD_RIGHT) && gElemSliding == 0 && gMenu.w24 >= 11) {
+            if ((PAD.repeat & PAD_RIGHT) && gElemSliding == 0 && gMenu.levelFrames >= 11) {
                 n = elemNextLevel(gElemLevel + 1, 1);
                 if ((gElemFromList != 0 || gElemFromGrid != 0) && elemFitsLevel(elemInHand(), n) == 0) {
                     break;
                 }
                 if (gElemLevel > n && gElemFromList == 0) {
                     if (gElemSwapping == 0) {
-                        gMenu.w58 = 1;
-                        gMenu.w5C = 0;
-                        gMenu.w60 = 2;
-                        gMenu.w20 = 11;
+                        gMenu.pageChanges = 1;
+                        gMenu.nextPage = 0;
+                        gMenu.pageWait = 2;
+                        gMenu.listFrames = 11;
                         menuPlaySound(1);
                         if (gElemFromGrid == 0) {
                             gElemGridCursorOff = 1;
@@ -6119,18 +6119,18 @@ s32 elemPage(void) {
                 } else {
                     gElemLevel = n;
                 }
-                gridLevelList(gMenu.w14, gElemLevel, gElemLevelNext);
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNext);
                 gElemSliding = 1;
                 gElemSlide = 0;
                 gElemSlideStep = 1;
-                gMenu.w24 = 0;
-                gMenu.w30[gMenu.page] = 0;
+                gMenu.levelFrames = 0;
+                gMenu.line[gMenu.page] = 0;
                 do { /* FAKE: only steers register allocation */
-                    gMenu.w30[gMenu.page]++;
-                    if (gMenu.w30[gMenu.page] >= 11) {
-                        gMenu.w30[gMenu.page] = 0;
+                    gMenu.line[gMenu.page]++;
+                    if (gMenu.line[gMenu.page] >= 11) {
+                        gMenu.line[gMenu.page] = 0;
                     }
-                } while (gElemLevelNext[gMenu.w30[gMenu.page]] < 0);
+                } while (gElemLevelNext[gMenu.line[gMenu.page]] < 0);
                 menuPlaySound(12);
             }
         }
@@ -6139,27 +6139,27 @@ s32 elemPage(void) {
     if ((PAD.pressed & 0x10) && gMenu.page == 0 && (PAD.held & 0xFFEF) == 0 && gMenu.frames >= 27 && gElemQuestion == 0) {
         menuPlaySound(1);
         gElemQuestion = 4;
-        gMenu.w30[3] = 0;
-        gMenu.w20 = 11;
+        gMenu.line[3] = 0;
+        gMenu.listFrames = 11;
     }
-    if ((PAD.pressed & PAD_OK) && gMenu.w58 == 0 && gElemListWaits == 0 && gElemSliding == 0 && gMenu.frames >= 27) {
+    if ((PAD.pressed & PAD_OK) && gMenu.pageChanges == 0 && gElemListWaits == 0 && gElemSliding == 0 && gMenu.frames >= 27) {
         switch (gMenu.page) {
         case 0:
-            if (gMenu.w20 < 11) {
+            if (gMenu.listFrames < 11) {
                 break;
             }
             if (gElemFromGrid != 0) {
-                k = gMenu.w28 + gMenu.w30[0];
+                k = gMenu.top + gMenu.line[0];
                 if (k == 0 || (gElemAutoSide != 0 && k < 2)) {
                     goto deny;
                 }
                 goto put;
             }
             if (elemUnderCursor() != 0) {
-                hi = elemHighestLevel(gSave.b2DE4[gMenu.w14]);
-                lo = elemLowestLevel(gSave.b2DE4[gMenu.w14]);
+                hi = elemHighestLevel(gSave.party[gMenu.member]);
+                lo = elemLowestLevel(gSave.party[gMenu.member]);
                 id = elemUnderCursor();
-                if (elemCanUse(gSave.b2DE4[gMenu.w14], id) == 0) {
+                if (elemCanUse(gSave.party[gMenu.member], id) == 0) {
                     break;
                 }
                 if (hi < elemLevel(id) - elemLevelsUp(id)) {
@@ -6175,52 +6175,52 @@ s32 elemPage(void) {
                 if (n < lo) {
                     n = lo;
                 }
-                gridLevelList(gMenu.w14, n, gElemLevelNext);
+                gridLevelList(gMenu.member, n, gElemLevelNext);
                 elemGoToLevel(n, 0);
                 gElemFromList = 1;
             } else {
-                k = gMenu.w28 + gMenu.w30[0];
+                k = gMenu.top + gMenu.line[0];
                 if (k == 0) {
                     if (gElemAutoSide != 0) {
                         gElemQuestion = 2;
-                        gMenu.w30[3] = 0;
-                        gMenu.w20 = 11;
+                        gMenu.line[3] = 0;
+                        gMenu.listFrames = 11;
                     } else {
                         gElemQuestion = 1;
-                        gMenu.w30[3] = 1;
-                        gMenu.w20 = 11;
+                        gMenu.line[3] = 1;
+                        gMenu.listFrames = 11;
                     }
                 } else if (k == 1 && gElemAutoSide != 0) {
                     gElemQuestion = 3;
-                    gMenu.w30[3] = 0;
-                    gMenu.w20 = 11;
+                    gMenu.line[3] = 0;
+                    gMenu.listFrames = 11;
                 } else {
-                    gMenu.w58 = 1;
-                    gMenu.w5C = 1;
-                    gMenu.w60 = 2;
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 1;
+                    gMenu.pageWait = 2;
                     gElemGridEntered = 1;
                     gElemFromList = 1;
                 }
             }
             break;
         case 1:
-            if (gMenu.w24 < 11) {
+            if (gMenu.levelFrames < 11) {
                 break;
             }
             {
-                s32 e = gridPlaceIndex(gMenu.w14, gElemLevel, gMenu.w30[1]);
+                s32 e = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
 
-                gridPlaceIndex(gMenu.w14, gElemSwapLevel, gMenu.w30[2]);
-                if (gElements[gSave.chars[gSave.b2DE4[gMenu.w14]].h40[e] & 0x3FFF].flags & 0x200) {
+                gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
+                if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[e] & 0x3FFF].flags & 0x200) {
                     goto deny;
                 }
             }
             if (gElemSwapping == 0) {
                 gElemFromGrid = 1;
                 if (gElemFromList == 0) {
-                    gMenu.w58 = 1;
-                    gMenu.w5C = 0;
-                    gMenu.w60 = 2;
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 0;
+                    gMenu.pageWait = 2;
                     break;
                 }
             }
@@ -6230,27 +6230,27 @@ s32 elemPage(void) {
         goto draw;
     put:
         menuPlaySound(23);
-        a = gridPlaceIndex(gMenu.w14, gElemLevel, gMenu.w30[1]);
+        a = gridPlaceIndex(gMenu.member, gElemLevel, gMenu.line[1]);
         if (gElemSwapping != 0) {
-            b = gridPlaceIndex(gMenu.w14, gElemSwapLevel, gMenu.w30[2]);
-            p = gSave.chars[gSave.b2DE4[gMenu.w14]].h40;
+            b = gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
+            p = gSave.chars[gSave.party[gMenu.member]].grid;
             if (elemFitsLevel(p[a] & 0x3FFF, gElemSwapLevel) == 0) {
                 goto deny;
             }
             item = p[a];
-            tmp = gridUsesGet(gSave.b2DE4[gMenu.w14], a);
-            cnt = gridUsesGet(gSave.b2DE4[gMenu.w14], b);
+            tmp = gridUsesGet(gSave.party[gMenu.member], a);
+            cnt = gridUsesGet(gSave.party[gMenu.member], b);
             p[a] = p[b];
-            gridUsesSet(gSave.b2DE4[gMenu.w14], a, cnt);
+            gridUsesSet(gSave.party[gMenu.member], a, cnt);
             p[b] = item;
-            gridUsesSet(gSave.b2DE4[gMenu.w14], b, tmp);
-            gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-            gMenu.w24 = 0;
+            gridUsesSet(gSave.party[gMenu.member], b, tmp);
+            gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+            gMenu.levelFrames = 0;
             gElemSwapping = 0;
             gElemFromGrid = 0;
             gElemFromList = 0;
-        } else if (gMenu.w28 + gMenu.w30[0] == 1) {
-            p = gSave.chars[gSave.b2DE4[gMenu.w14]].h40;
+        } else if (gMenu.top + gMenu.line[0] == 1) {
+            p = gSave.chars[gSave.party[gMenu.member]].grid;
             item = p[a];
             if (gElements[item & 0x3FFF].flags & 0x200) {
                 gElemFromGrid = 0;
@@ -6261,27 +6261,27 @@ s32 elemPage(void) {
             if (!(gElements[item].flags & 0x30)) {
                 elementAddOne(item);
             } else {
-                for (i = 0; i < gridUsesGet(gSave.b2DE4[gMenu.w14], a); i++) {
+                for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
                     elementAddOne(item);
                 }
-                gridUsesSet(gSave.b2DE4[gMenu.w14], a, 0);
+                gridUsesSet(gSave.party[gMenu.member], a, 0);
             }
             gElemFromGrid = 0;
             gElemFromList = 0;
             lineListAllNew();
-            gMenu.w20 = 0;
-            gMenu.w28 = 0;
-            gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-            gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
+            gMenu.listFrames = 0;
+            gMenu.top = 0;
+            gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+            gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
             if (gMenu.page != 0) {
-                gMenu.w58 = 1;
-                gMenu.w5C = 0;
-                gMenu.w60 = 2;
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 0;
+                gMenu.pageWait = 2;
                 gElemGridCursorOff = 1;
             } else {
-                gMenu.w58 = 1;
-                gMenu.w5C = 1;
-                gMenu.w60 = 16;
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 1;
+                gMenu.pageWait = 16;
                 gElemListCursorOff = 1;
             }
         } else {
@@ -6289,8 +6289,8 @@ s32 elemPage(void) {
             if (n == 0) {
                 goto draw;
             }
-            if (gElements[n].level - (gElements[n].range >> 4) <= gElemLevel + 1 && gElements[n].level + (gElements[n].range & 0xF) >= gElemLevel + 1 && elemCanUse(gSave.b2DE4[gMenu.w14], n) != 0) {
-                p = gSave.chars[gSave.b2DE4[gMenu.w14]].h40;
+            if (gElements[n].level - (gElements[n].range >> 4) <= gElemLevel + 1 && gElements[n].level + (gElements[n].range & 0xF) >= gElemLevel + 1 && elemCanUse(gSave.party[gMenu.member], n) != 0) {
+                p = gSave.chars[gSave.party[gMenu.member]].grid;
                 item = p[a];
                 if (gElements[item & 0x3FFF].flags & 0x200) {
                     gElemFromGrid = 0;
@@ -6308,11 +6308,11 @@ s32 elemPage(void) {
                         }
                     } else {
                         if (item != 0) {
-                            for (i = 0; i < gridUsesGet(gSave.b2DE4[gMenu.w14], a); i++) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
                                 elementAddOne(item);
                             }
                         }
-                        gridUsesSet(gSave.b2DE4[gMenu.w14], a, 0);
+                        gridUsesSet(gSave.party[gMenu.member], a, 0);
                     }
                 } else {
                     for (cnt = 0; cnt < 5; cnt++) {
@@ -6324,45 +6324,45 @@ s32 elemPage(void) {
                         if (item != 0) {
                             elementAddOne(item);
                         }
-                        gridUsesSet(gSave.b2DE4[gMenu.w14], a, cnt);
+                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
                     } else {
                         if (item != 0) {
-                            for (i = 0; i < gridUsesGet(gSave.b2DE4[gMenu.w14], a); i++) {
+                            for (i = 0; i < gridUsesGet(gSave.party[gMenu.member], a); i++) {
                                 elementAddOne(item);
                             }
                         }
-                        gridUsesSet(gSave.b2DE4[gMenu.w14], a, cnt);
+                        gridUsesSet(gSave.party[gMenu.member], a, cnt);
                     }
                 }
                 gElemFromGrid = 0;
                 gElemFromList = 0;
-                gridLevelList(gMenu.w14, gElemLevel, gElemLevelNow);
-                gMenu.count = elementListMake(1, gSave.b2DE4[gMenu.w14], gMenuElementUses, gElements, gMenuElementList);
-                if (gMenu.w28 + gMenu.w30[0] > gMenu.count) {
-                    gMenu.w30[0]--;
-                    if (gMenu.w30[0] < 0) {
-                        gMenu.w28--;
-                        gMenu.w30[0] = 0;
+                gridLevelList(gMenu.member, gElemLevel, gElemLevelNow);
+                gMenu.count = elementListMake(1, gSave.party[gMenu.member], gMenuElementUses, gElements, gMenuElementList);
+                if (gMenu.top + gMenu.line[0] > gMenu.count) {
+                    gMenu.line[0]--;
+                    if (gMenu.line[0] < 0) {
+                        gMenu.top--;
+                        gMenu.line[0] = 0;
                     }
-                    if (gMenu.w28 < 0) {
-                        gMenu.w28 = 0;
+                    if (gMenu.top < 0) {
+                        gMenu.top = 0;
                     }
                 }
-                if (gMenu.w28 + 11 > gMenu.count && gMenu.w28 != 0) {
-                    gMenu.w28--;
+                if (gMenu.top + 11 > gMenu.count && gMenu.top != 0) {
+                    gMenu.top--;
                 }
                 lineListAllNew();
-                gMenu.w20 = 0;
+                gMenu.listFrames = 0;
                 if (gMenu.page != 0) {
-                    gMenu.w58 = 1;
-                    gMenu.w5C = 0;
-                    gMenu.w60 = 2;
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 0;
+                    gMenu.pageWait = 2;
                     gElemGridCursorOff = 1;
                     gElemWasPut = 0;
                 } else {
-                    gMenu.w58 = 1;
-                    gMenu.w5C = 1;
-                    gMenu.w60 = 16;
+                    gMenu.pageChanges = 1;
+                    gMenu.nextPage = 1;
+                    gMenu.pageWait = 16;
                     gElemListCursorOff = 1;
                     gElemWasPut = 1;
                 }
@@ -6382,22 +6382,22 @@ draw:
     if ((PAD.pressed & PAD_CANCEL) && gElemSliding == 0) {
         menuPlaySound(6);
         if (gElemFromGrid != 0) {
-            gMenu.w58 = 1;
-            gMenu.w5C = 1;
-            gMenu.w60 = 2;
+            gMenu.pageChanges = 1;
+            gMenu.nextPage = 1;
+            gMenu.pageWait = 2;
             gElemListCursorOff = 1;
             gElemFromGrid = 0;
             gElemSwapping = 0;
             elemShowListLater();
         } else if (gElemFromList != 0 || gMenu.page == 1) {
-            if (gElemFromList != 0 || gMenu.w24 >= 11) {
-                gMenu.w58 = 1;
-                gMenu.w5C = 0;
-                gMenu.w60 = 2;
+            if (gElemFromList != 0 || gMenu.levelFrames >= 11) {
+                gMenu.pageChanges = 1;
+                gMenu.nextPage = 0;
+                gMenu.pageWait = 2;
                 gElemGridCursorOff = 1;
                 gElemSwapping = 0;
                 gElemFromList = 0;
-                gMenu.w20 = 11;
+                gMenu.listFrames = 11;
             }
         } else if (gElemQuestion == 0) {
             elemLeave();
@@ -6407,7 +6407,7 @@ draw:
             return 1;
         } else {
             gElemQuestion = 0;
-            gMenu.w20 = 11;
+            gMenu.listFrames = 11;
         }
     }
     if (menuFirstMember() == -1) {
@@ -6417,9 +6417,9 @@ draw:
             elemBeginLoad();
             gMenu.item = 1;
             gMenuLeavesPage = 1;
-            gMenu.w14--;
-            if (gMenu.w14 < 0) {
-                gMenu.w14 = gPartyCount - 1;
+            gMenu.member--;
+            if (gMenu.member < 0) {
+                gMenu.member = gPartyCount - 1;
             }
             return 8;
         }
@@ -6429,9 +6429,9 @@ draw:
             elemBeginLoad();
             gMenu.item = 1;
             gMenuLeavesPage = 1;
-            gMenu.w14++;
-            if (gMenu.w14 >= gPartyCount) {
-                gMenu.w14 = 0;
+            gMenu.member++;
+            if (gMenu.member >= gPartyCount) {
+                gMenu.member = 0;
             }
             return 8;
         }
@@ -6465,24 +6465,24 @@ void equipPageInit(void) {
     gEquipList = memAlloc(0x300, 0, 6);
     filesWait(0);
     menuClearOffsets();
-    menuPortraitKeep(gMenu.w14);
-    gMenu.w28 = 0;
-    gMenu.w20 = 0;
+    menuPortraitKeep(gMenu.member);
+    gMenu.top = 0;
+    gMenu.listFrames = 0;
     lineListStart(0x10, 0xB);
     lineListAllNew();
     gMenu.last[0] = 4;
     gMenu.last[1] = 0xA;
     gMenu.delay = 2;
     gMenuBrightness = 0x80;
-    gMenu.w20 = 0;
+    gMenu.listFrames = 0;
     gMenu.page = 0;
-    gMenu.w30[1] = 0;
-    gMenu.w30[0] = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
     gMenu.frames = 0;
-    gMenu.count = equipmentListMake(0, 0, gSave.b2DE4[gMenu.w14], gEquipUses, gMenu.equipment, gEquipList, 0);
+    gMenu.count = equipmentListMake(0, 0, gSave.party[gMenu.member], gEquipUses, gMenu.equipment, gEquipList, 0);
     for (i = 0; i < 3; i++) {
-        gMenu.w7C[i + 0xC] = 0;
-        gMenu.w7C[i + 0x1C] = 0;
+        gMenu.texts[i + 0xC] = 0;
+        gMenu.texts[i + 0x1C] = 0;
     }
     equipDrawAll();
     equipDrawHalfLater(2, 2);
@@ -6554,7 +6554,7 @@ void equipDrawLeftEnd(void) {
 
 /* End of equipDrawRight: when the list is complete. */
 void equipDrawRightEnd(void) {
-    if (gEquipDrawsRight != 0 && gMenu.w20 >= 0x11) {
+    if (gEquipDrawsRight != 0 && gMenu.listFrames >= 0x11) {
         gEquipDrawsRight = 0;
         setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
         setRECT(&gDrawBuffers[1].draw.clip, 0, 0, 0x200, 0x1C0);
@@ -6564,12 +6564,12 @@ void equipDrawRightEnd(void) {
 /* Glenn with the second Einlanzer (0x40): he gets another portrait and model, and his own
  * SonicSword and Dive&Drive are swapped with the versions for two swords (and back without it). */
 void equipGlennSwords(s32 a0) {
-    u16 *p = gSave.chars[0x13].h40;
+    u16 *p = gSave.chars[0x13].grid;
     s32 i;
 
     if (a0 != 0x13)
         return;
-    if (gSave.chars[0x13].h20 == 0x40) {
+    if (gSave.chars[0x13].weapon == 0x40) {
         gSave.chars[0x13].portrait = 0x32;
         for (i = 0; i < 0x30; i++) {
             if ((p[i] & 0x3FFF) == 0xDA)
@@ -6595,29 +6595,29 @@ void equipAddEffects(s32 a) {
     u32 n, m;
     s32 h, l;
 
-    n = gSave.chars[a].h20;
-    m = gSave.chars[a].h22;
-    t[0] = gSave.chars[a].h24[0];
-    t[1] = gSave.chars[a].h24[1];
-    t[2] = gSave.chars[a].h24[2];
+    n = gSave.chars[a].weapon;
+    m = gSave.chars[a].armor;
+    t[0] = gSave.chars[a].accessories[0];
+    t[1] = gSave.chars[a].accessories[1];
+    t[2] = gSave.chars[a].accessories[2];
     h = 0;
     l = 0;
     if (n != 0) {
-        h = gMenu.equipment[n].w14;
-        l = gMenu.equipment[n].w18;
+        h = gMenu.equipment[n].status;
+        l = gMenu.equipment[n].status2;
     }
     if (m != 0) {
-        h |= gMenu.equipment[m].w14;
-        l |= gMenu.equipment[m].w18;
+        h |= gMenu.equipment[m].status;
+        l |= gMenu.equipment[m].status2;
     }
     for (i = 0; i < 3; i++) {
         if (t[i] != 0) {
-            h |= gMenu.equipment[t[i]].w14;
-            l |= gMenu.equipment[t[i]].w18;
+            h |= gMenu.equipment[t[i]].status;
+            l |= gMenu.equipment[t[i]].status2;
         }
     }
-    gSave.chars[a].wA8 = (gSave.chars[a].wA8 & 0x400400) | h;
-    gSave.chars[a].wAC = l;
+    gSave.chars[a].itemStatus = (gSave.chars[a].itemStatus & 0x400400) | h;
+    gSave.chars[a].itemStatus2 = l;
 }
 
 /* Equip page: stats before and after, item list, pad input. */
@@ -6637,44 +6637,44 @@ s32 equipPage(void) {
     if (gMenu.delay != 0) {
         gMenu.delay--;
     }
-    a0 = gSave.chars[gSave.b2DE4[gMenu.w14]].h20;
-    b0 = gSave.chars[gSave.b2DE4[gMenu.w14]].h22;
-    old[0] = gSave.chars[gSave.b2DE4[gMenu.w14]].h24[0];
-    old[1] = gSave.chars[gSave.b2DE4[gMenu.w14]].h24[1];
-    old[2] = gSave.chars[gSave.b2DE4[gMenu.w14]].h24[2];
-    os18 = gSave.chars[gSave.b2DE4[gMenu.w14]].b18;
-    os19 = gSave.chars[gSave.b2DE4[gMenu.w14]].b19;
-    os1A = gSave.chars[gSave.b2DE4[gMenu.w14]].b1A;
-    os1B = gSave.chars[gSave.b2DE4[gMenu.w14]].b1B;
-    os1C = gSave.chars[gSave.b2DE4[gMenu.w14]].b1C;
-    os1D = gSave.chars[gSave.b2DE4[gMenu.w14]].b1D;
+    a0 = gSave.chars[gSave.party[gMenu.member]].weapon;
+    b0 = gSave.chars[gSave.party[gMenu.member]].armor;
+    old[0] = gSave.chars[gSave.party[gMenu.member]].accessories[0];
+    old[1] = gSave.chars[gSave.party[gMenu.member]].accessories[1];
+    old[2] = gSave.chars[gSave.party[gMenu.member]].accessories[2];
+    os18 = gSave.chars[gSave.party[gMenu.member]].strength;
+    os19 = gSave.chars[gSave.party[gMenu.member]].resistance;
+    os1A = gSave.chars[gSave.party[gMenu.member]].accuracy;
+    os1B = gSave.chars[gSave.party[gMenu.member]].agility;
+    os1C = gSave.chars[gSave.party[gMenu.member]].magic;
+    os1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
     for (i = 0; i < 3; i++) {
         s32 e = old[i];
         Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
-        s32 f = p->h8;
+        s32 f = p->bonuses;
 
         if (e != 0) {
             if (f & 0x20) {
-                os18 += p->b4;
-                os1C += p->b5;
-                os1A += p->b6 / 3;
+                os18 += p->power;
+                os1C += p->magic;
+                os1A += p->aim / 3;
             } else if (f & 0x40) {
-                os19 += p->b4;
-                os1D += p->b5;
-                os1B += p->b6;
+                os19 += p->power;
+                os1D += p->magic;
+                os1B += p->aim;
             }
         }
     }
-    os18 += gMenu.equipment[a0].b4;
-    os19 += gMenu.equipment[b0].b4;
-    os1C += gMenu.equipment[a0].b5;
-    os1D += gMenu.equipment[b0].b5;
-    os1A = (os1A * 2) / 3 + gMenu.equipment[a0].b6 / 3;
-    os1B += gMenu.equipment[b0].b6;
+    os18 += gMenu.equipment[a0].power;
+    os19 += gMenu.equipment[b0].power;
+    os1C += gMenu.equipment[a0].magic;
+    os1D += gMenu.equipment[b0].magic;
+    os1A = (os1A * 2) / 3 + gMenu.equipment[a0].aim / 3;
+    os1B += gMenu.equipment[b0].aim;
     gEquipShowsChange = 0;
     gEquipCanPut = 0;
-    it = gEquipList[gMenu.w28 + gMenu.w30[1]];
-    item = gSave.h2718[it & 0x3FFF];
+    it = gEquipList[gMenu.top + gMenu.line[1]];
+    item = gSave.items[it & 0x3FFF];
     if (it & 0x8000) {
         gEquipShowsChange = 1;
         gEquipCanPut = 1;
@@ -6686,7 +6686,7 @@ s32 equipPage(void) {
     nw[0] = old[0];
     nw[1] = old[1];
     nw[2] = old[2];
-    switch (gMenu.w30[0]) {
+    switch (gMenu.line[0]) {
     case 0:
         a1 = item;
         break;
@@ -6696,58 +6696,58 @@ s32 equipPage(void) {
     case 2:
     case 3:
     case 4:
-        nw[gMenu.w30[0] - 2] = item;
-        if (item == 0 && old[gMenu.w30[0] - 2] != 0) {
+        nw[gMenu.line[0] - 2] = item;
+        if (item == 0 && old[gMenu.line[0] - 2] != 0) {
             gEquipShowsChange = 1;
             gEquipCanPut = 1;
         }
         break;
     }
-    ns18 = gSave.chars[gSave.b2DE4[gMenu.w14]].b18;
-    ns19 = gSave.chars[gSave.b2DE4[gMenu.w14]].b19;
-    ns1A = gSave.chars[gSave.b2DE4[gMenu.w14]].b1A;
-    ns1B = gSave.chars[gSave.b2DE4[gMenu.w14]].b1B;
-    ns1C = gSave.chars[gSave.b2DE4[gMenu.w14]].b1C;
-    ns1D = gSave.chars[gSave.b2DE4[gMenu.w14]].b1D;
+    ns18 = gSave.chars[gSave.party[gMenu.member]].strength;
+    ns19 = gSave.chars[gSave.party[gMenu.member]].resistance;
+    ns1A = gSave.chars[gSave.party[gMenu.member]].accuracy;
+    ns1B = gSave.chars[gSave.party[gMenu.member]].agility;
+    ns1C = gSave.chars[gSave.party[gMenu.member]].magic;
+    ns1D = gSave.chars[gSave.party[gMenu.member]].magicResistance;
     for (i = 0; i < 3; i++) {
         s32 e = nw[i];
         Equipment *p = (Equipment *)(e * 28 + (s32)gMenu.equipment);
-        s32 f = p->h8;
+        s32 f = p->bonuses;
 
         if (e != 0) {
             if (f & 0x20) {
-                ns18 += p->b4;
-                ns1C += p->b5;
-                ns1A += p->b6 / 3;
+                ns18 += p->power;
+                ns1C += p->magic;
+                ns1A += p->aim / 3;
             } else if (f & 0x40) {
-                ns19 += p->b4;
-                ns1D += p->b5;
-                ns1B += p->b6;
+                ns19 += p->power;
+                ns1D += p->magic;
+                ns1B += p->aim;
             }
         }
     }
-    ns18 += gMenu.equipment[a1].b4;
-    ns19 += gMenu.equipment[b1].b4;
-    ns1C += gMenu.equipment[a1].b5;
-    ns1D += gMenu.equipment[b1].b5;
-    ns1A = (ns1A * 2) / 3 + gMenu.equipment[a1].b6 / 3;
-    ns1B += gMenu.equipment[b1].b6;
-    if ((PAD.repeat & PAD_UP) && gMenu.w20 >= 11) {
-        gMenu.w30[gMenu.page]--;
+    ns18 += gMenu.equipment[a1].power;
+    ns19 += gMenu.equipment[b1].power;
+    ns1C += gMenu.equipment[a1].magic;
+    ns1D += gMenu.equipment[b1].magic;
+    ns1A = (ns1A * 2) / 3 + gMenu.equipment[a1].aim / 3;
+    ns1B += gMenu.equipment[b1].aim;
+    if ((PAD.repeat & PAD_UP) && gMenu.listFrames >= 11) {
+        gMenu.line[gMenu.page]--;
         if (gMenu.page == 0) {
             gEquipListNew = 1;
         } else {
-            gMenu.w20 = 11;
+            gMenu.listFrames = 11;
             equipDrawHalfLater(2, 0);
         }
         menuPlaySound(1);
     }
-    if ((PAD.repeat & PAD_DOWN) && gMenu.w20 >= 11) {
-        gMenu.w30[gMenu.page]++;
+    if ((PAD.repeat & PAD_DOWN) && gMenu.listFrames >= 11) {
+        gMenu.line[gMenu.page]++;
         if (gMenu.page == 0) {
             gEquipListNew = 1;
         } else {
-            gMenu.w20 = 11;
+            gMenu.listFrames = 11;
             equipDrawHalfLater(2, 0);
         }
         menuPlaySound(1);
@@ -6755,7 +6755,7 @@ s32 equipPage(void) {
     if (gEquipListNew != 0) {
         equipDrawAll();
         equipDrawHalfLater(2, 2);
-        gMenu.w20 = 0;
+        gMenu.listFrames = 0;
         lineListAllNew();
     }
     if (gMenu.page != 0) {
@@ -6763,26 +6763,26 @@ s32 equipPage(void) {
         if (n < 11) {
             n = 11;
         }
-        if (gMenu.w30[gMenu.page] < 0) {
-            gMenu.w30[gMenu.page] = 0;
-            if (gMenu.w20 >= 11 && gMenu.w28 > 0) {
-                gMenu.w28--;
-                gMenu.w20 = 0;
+        if (gMenu.line[gMenu.page] < 0) {
+            gMenu.line[gMenu.page] = 0;
+            if (gMenu.listFrames >= 11 && gMenu.top > 0) {
+                gMenu.top--;
+                gMenu.listFrames = 0;
                 lineListUp();
             }
-        } else if (gMenu.w30[gMenu.page] > gMenu.last[gMenu.page]) {
-            gMenu.w30[gMenu.page] = gMenu.last[gMenu.page];
-            if (gMenu.w20 >= 11 && gMenu.w28 < n - 11) {
-                gMenu.w28++;
-                gMenu.w20 = 0;
+        } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+            gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+            if (gMenu.listFrames >= 11 && gMenu.top < n - 11) {
+                gMenu.top++;
+                gMenu.listFrames = 0;
                 lineListDown();
             }
         }
     } else {
-        if (gMenu.w30[gMenu.page] < 0) {
-            gMenu.w30[gMenu.page] = gMenu.last[gMenu.page];
-        } else if (gMenu.w30[gMenu.page] > gMenu.last[gMenu.page]) {
-            gMenu.w30[gMenu.page] = 0;
+        if (gMenu.line[gMenu.page] < 0) {
+            gMenu.line[gMenu.page] = gMenu.last[gMenu.page];
+        } else if (gMenu.line[gMenu.page] > gMenu.last[gMenu.page]) {
+            gMenu.line[gMenu.page] = 0;
         }
     }
     if (gEquipDrawsRight == 0) {
@@ -6866,7 +6866,7 @@ s32 equipPage(void) {
         i = 0;
         y = 0x10;
         p = old;
-        menuDrawMember(px[0], py[0], gMenu.w14, gMenu.page + 2, gOt + 5);
+        menuDrawMember(px[0], py[0], gMenu.member, gMenu.page + 2, gOt + 5);
         menuDrawName(menuArchiveText(0, a0), px[0] + 0x28, py[1] + y, 0x808080);
         menuDrawName(menuArchiveText(0, b0), px[0] + 0x28, py[2] + y, 0x808080);
         for (; i < 3; i++) {
@@ -6874,50 +6874,50 @@ s32 equipPage(void) {
             p++;
             y += 0x18;
         }
-        menuDrawCursor(px[0] + 0xA, py[gMenu.w30[0] + 1] + 0x10, gMenu.page == 0, gOt + 4);
+        menuDrawCursor(px[0] + 0xA, py[gMenu.line[0] + 1] + 0x10, gMenu.page == 0, gOt + 4);
         menuDrawPart(px[0], py[1], gMenuWindowParts[0], 0x31, gOt + 5, 0, 0x808080);
         menuDrawPart(px[0], py[2], gMenuWindowParts[0], 0x32, gOt + 5, 0, 0x808080);
         menuDrawPart(px[0], py[3], gMenuWindowParts[0], 0x33, gOt + 5, 0, 0x808080);
-        switch (gMenu.w14) {
+        switch (gMenu.member) {
         case 0:
             menuDrawPortrait(3, 0x10, 0, gOt + 0xA, 0x404040);
             break;
         case 1:
         case 2:
-            menuDrawPortrait(gMenu.w14, 0x10, 0, gOt + 0xA, 0x404040);
+            menuDrawPortrait(gMenu.member, 0x10, 0, gOt + 0xA, 0x404040);
             break;
         }
     }
     if (gMenu.page == 1) {
-        menuDrawCursor(px[1] + 0x14, gMenu.w30[1] * 24 + 0x2B, 1, gOt + 4);
+        menuDrawCursor(px[1] + 0x14, gMenu.line[1] * 24 + 0x2B, 1, gOt + 4);
     }
-    k = gMenu.w30[0];
+    k = gMenu.line[0];
     if (k >= 3) {
         k = 2;
     }
     if (gEquipListNew != 0) {
-        s32 u = gMenu.w30[0] - 2;
+        s32 u = gMenu.line[0] - 2;
 
-        t = gMenu.count = equipmentListMake(k, 0, gSave.b2DE4[gMenu.w14], gEquipUses, gMenu.equipment, gEquipList, u);
+        t = gMenu.count = equipmentListMake(k, 0, gSave.party[gMenu.member], gEquipUses, gMenu.equipment, gEquipList, u);
         gEquipListNew = 0;
         if (gMenu.page != 0) {
-            if (gMenu.w28 + gMenu.w30[1] > t) {
-                gMenu.w30[1]--;
-                if (gMenu.w30[1] < 0) {
-                    gMenu.w28--;
-                    gMenu.w30[1] = 0;
+            if (gMenu.top + gMenu.line[1] > t) {
+                gMenu.line[1]--;
+                if (gMenu.line[1] < 0) {
+                    gMenu.top--;
+                    gMenu.line[1] = 0;
                 }
-                if (gMenu.w28 < 0) {
-                    gMenu.w28 = 0;
+                if (gMenu.top < 0) {
+                    gMenu.top = 0;
                 }
             }
-        } else if (gMenu.w28 + gMenu.w30[1] > t) {
+        } else if (gMenu.top + gMenu.line[1] > t) {
             if (t < 11) {
-                gMenu.w28 = 0;
-                gMenu.w30[1] = t;
+                gMenu.top = 0;
+                gMenu.line[1] = t;
             } else {
-                gMenu.w30[1] = 10;
-                gMenu.w28 = t - 10;
+                gMenu.line[1] = 10;
+                gMenu.top = t - 10;
             }
         }
     }
@@ -6933,10 +6933,10 @@ s32 equipPage(void) {
         m = 11;
     }
     d = gEquipScrollArrow >> 16;
-    if (gMenu.w28 > 0) {
+    if (gMenu.top > 0) {
         menuDrawPart(px[1] + 0xE8, 0x23 - d, gMenuWindowParts[7], 5, gOt + 4, 0, 0x808080);
     }
-    if (gMenu.w28 + 11 < m) {
+    if (gMenu.top + 11 < m) {
         menuDrawPart(px[1] + 0xE8, d + 0x137, gMenuWindowParts[7], 7, gOt + 4, 0, 0x808080);
     }
     if (gEquipScrollArrow > 0x40000) {
@@ -6949,24 +6949,24 @@ s32 equipPage(void) {
         case 0:
             menuPlaySound(1);
             gMenu.page++;
-            if (gMenu.w20 >= 12) {
-                gMenu.w20 = 11;
+            if (gMenu.listFrames >= 12) {
+                gMenu.listFrames = 11;
             }
             equipDrawHalfLater(2, 0);
             break;
         case 1:
             if (gEquipCanPut != 0) {
-                if (gMenu.w20 >= 17) {
-                    switch (gMenu.w30[0]) {
+                if (gMenu.listFrames >= 17) {
+                    switch (gMenu.line[0]) {
                     case 0:
-                        gSave.chars[gSave.b2DE4[gMenu.w14]].h20 = a1;
-                        equipGlennSwords(gSave.b2DE4[gMenu.w14]);
+                        gSave.chars[gSave.party[gMenu.member]].weapon = a1;
+                        equipGlennSwords(gSave.party[gMenu.member]);
                         equipmentTakeOne(a1);
                         equipmentAddOne(a0);
                         menuPlaySound(0x48);
                         break;
                     case 1:
-                        gSave.chars[gSave.b2DE4[gMenu.w14]].h22 = b1;
+                        gSave.chars[gSave.party[gMenu.member]].armor = b1;
                         equipmentTakeOne(b1);
                         equipmentAddOne(b0);
                         menuPlaySound(0x48);
@@ -6974,12 +6974,12 @@ s32 equipPage(void) {
                     case 2:
                     case 3:
                     case 4:
-                        q = gMenu.w30[0] - 2;
-                        gSave.chars[gSave.b2DE4[gMenu.w14]].h24[q] = nw[q];
+                        q = gMenu.line[0] - 2;
+                        gSave.chars[gSave.party[gMenu.member]].accessories[q] = nw[q];
                         if (nw[q] != 0) {
                             equipmentTakeOne(nw[q]);
                         } else {
-                            gMenu.w68[gMenu.w30[0]] = 0;
+                            gMenu.unusedSlots[gMenu.line[0]] = 0;
                         }
                         if (old[q] != 0) {
                             equipmentAddOne(old[q]);
@@ -6987,11 +6987,11 @@ s32 equipPage(void) {
                         menuPlaySound(0x48);
                         break;
                     }
-                    equipAddEffects(gSave.b2DE4[gMenu.w14]);
+                    equipAddEffects(gSave.party[gMenu.member]);
                     gEquipListNew = 1;
                     gMenu.page--;
                 }
-            } else if (gMenu.w20 >= 17) {
+            } else if (gMenu.listFrames >= 17) {
                 menuPlaySound(0x18);
             }
             break;
@@ -7004,28 +7004,28 @@ s32 equipPage(void) {
 
         for (i = 0; i < 11; i++) {
             col = 0x808080;
-            if (gMenu.w28 + i >= gMenu.count) {
+            if (gMenu.top + i >= gMenu.count) {
                 break;
             }
-            m = gEquipList[gMenu.w28 + i];
+            m = gEquipList[gMenu.top + i];
             if (!(m & 0x4000)) {
                 s32 id = m & 0x7FFF;
 
                 if (!(m & 0x8000)) {
                     col = 0x404040;
                 }
-                menuDrawName(menuArchiveText(0, gSave.h2718[id]), px[1] + 0x34, i * 24 + 0x2B, col);
-                if (gSave.h2718[id] == 0x40) {
+                menuDrawName(menuArchiveText(0, gSave.items[id]), px[1] + 0x34, i * 24 + 0x2B, col);
+                if (gSave.items[id] == 0x40) {
                     formatText(buf3, fmt2, 2);
                 } else {
-                    formatText(buf3, fmt2, gSave.b2A18[id]);
+                    formatText(buf3, fmt2, gSave.itemCounts[id]);
                 }
                 menuDrawFontDigits(px[1] + 0xC4, i * 24 + 0x2B, buf3, (s32)(gOt + 5), col);
             }
         }
         e = 0;
         if (gMenu.page == 0) {
-            switch (gMenu.w30[0]) {
+            switch (gMenu.line[0]) {
             case 0:
                 e = a0;
                 break;
@@ -7035,15 +7035,15 @@ s32 equipPage(void) {
             case 2:
             case 3:
             case 4:
-                e = old[gMenu.w30[0] - 2];
+                e = old[gMenu.line[0] - 2];
                 break;
             }
         } else {
-            e = gEquipList[gMenu.w28 + gMenu.w30[1]];
+            e = gEquipList[gMenu.top + gMenu.line[1]];
             if (e & 0x4000) {
                 e = 0;
             } else {
-                e = gSave.h2718[e & 0x3FFF];
+                e = gSave.items[e & 0x3FFF];
             }
         }
         if (e != 0) {
@@ -7052,21 +7052,21 @@ s32 equipPage(void) {
             menuDrawName(menuMessage(gEquipTexts, e * 3 + 2), 0x120, 0x174, 0x808080);
         }
         if (gEquipDrawsRight != 0) {
-            if (gMenu.w20 < 11) {
+            if (gMenu.listFrames < 11) {
                 lineListChange();
                 lineListChange();
                 tmp[0] = 0;
                 if (lineListNext(tmp) == 0) {
-                    gMenu.w20 = 11;
+                    gMenu.listFrames = 11;
                 } else {
-                    gMenu.w20++;
+                    gMenu.listFrames++;
                 }
-            } else if (gMenu.w20 < 17) {
-                gMenu.w20++;
+            } else if (gMenu.listFrames < 17) {
+                gMenu.listFrames++;
             }
         }
     }
-    if (gMenu.frames == 0 && gMenu.delay == 0 && gMenu.w20 == 17) {
+    if (gMenu.frames == 0 && gMenu.delay == 0 && gMenu.listFrames == 17) {
         if (PAD.pressed & PAD_CANCEL) {
             menuPlaySound(6);
             if (gMenu.page == 0) {
@@ -7080,7 +7080,7 @@ s32 equipPage(void) {
                 return 1;
             }
             gMenu.page = 0;
-            gMenu.w20 = 11;
+            gMenu.listFrames = 11;
             equipDrawHalfLater(2, 2);
         }
         if (menuFirstMember() == -1) {
@@ -7092,9 +7092,9 @@ s32 equipPage(void) {
                 memFree(gEquipTexts);
                 equipBeginLoad();
                 gMenuLeavesPage = 1;
-                gMenu.w14--;
-                if (gMenu.w14 < 0) {
-                    gMenu.w14 = gPartyCount - 1;
+                gMenu.member--;
+                if (gMenu.member < 0) {
+                    gMenu.member = gPartyCount - 1;
                 }
                 return 4;
             }
@@ -7106,9 +7106,9 @@ s32 equipPage(void) {
                 memFree(gEquipTexts);
                 equipBeginLoad();
                 gMenuLeavesPage = 1;
-                gMenu.w14++;
-                if (gMenu.w14 >= gPartyCount) {
-                    gMenu.w14 = 0;
+                gMenu.member++;
+                if (gMenu.member >= gPartyCount) {
+                    gMenu.member = 0;
                 }
                 return 4;
             }
@@ -7134,7 +7134,7 @@ void keyItemMakeList(void) {
             w = 1;
             b = i - 32;
         }
-        if (gSave.w2710[w] & (1 << b)) {
+        if (gSave.keyItems[w] & (1 << b)) {
             gKeyItemLines[gMenu.count] = i + 1;
             gMenu.count++;
         }
@@ -7165,16 +7165,16 @@ void keyItemPageInit(void) {
     filesWait(0);
     menuClearOffsets();
     gMenu.frames = 0;
-    gMenu.w28 = 0;
-    gMenu.w20 = 0;
+    gMenu.top = 0;
+    gMenu.listFrames = 0;
     gKeyItemPictureNew = 1;
     gKeyItemPictureState = 0;
     gKeyItemPicture = 0;
     gMenu.delay = 4;
     keyItemMakeList();
     gMenu.page = 0;
-    gMenu.w30[1] = 0;
-    gMenu.w30[0] = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
     gKeyItemPicture = 0;
     gKeyItemLoadOld = 0;
     gMenuBrightness = 0x80;
@@ -7211,23 +7211,23 @@ s32 keyItemPage(void) {
     }
     menuDrawPart(x1, y1, gMenuWindowParts[0], 0x3D, gOt + 4, 0, 0x808080);
     menuDrawPart(x2, y2, gMenuWindowParts[0], 0x3E, gOt + 4, 0, 0x808080);
-    menuDrawCursor(0x33, gMenu.w30[0] * 24 + 0x2E, 1, gOt + 1);
+    menuDrawCursor(0x33, gMenu.line[0] * 24 + 0x2E, 1, gOt + 1);
     for (i = 0; i < 15; i++) {
         s32 no;
 
-        if (gMenu.w28 + i >= gMenu.count) {
+        if (gMenu.top + i >= gMenu.count) {
             break;
         }
-        no = keyItemOnLine(gMenu.w28 + i);
+        no = keyItemOnLine(gMenu.top + i);
         if (no) {
             dy = i * 24 + 0x10;
             menuDrawName(menuArchiveText(5, no), x1 + 0x28, y1 + dy, 0x808080);
         }
     }
-    if (gMenu.w20 >= 21) {
+    if (gMenu.listFrames >= 21) {
         s32 id;
 
-        id = keyItemOnLine(gMenu.w28 + gMenu.w30[0]);
+        id = keyItemOnLine(gMenu.top + gMenu.line[0]);
         if (id) {
             for (i = 0; i < 3; i++) {
                 dy2 = i * 24 + 0x10;
@@ -7241,32 +7241,32 @@ s32 keyItemPage(void) {
     }
     if (PAD.repeat & PAD_UP) {
         menuPlaySound(1);
-        gMenu.w20 = 15;
+        gMenu.listFrames = 15;
         gKeyItemPictureNew = 1;
-        gMenu.w30[0]--;
-        if (gMenu.w30[0] < 0) {
-            gMenu.w30[0] = 0;
-            gMenu.w28--;
-            if (gMenu.w28 < 0) {
-                gMenu.w28 = 0;
+        gMenu.line[0]--;
+        if (gMenu.line[0] < 0) {
+            gMenu.line[0] = 0;
+            gMenu.top--;
+            if (gMenu.top < 0) {
+                gMenu.top = 0;
             } else {
-                gMenu.w20 = 0;
+                gMenu.listFrames = 0;
                 lineListUp();
             }
         }
     }
     if (PAD.repeat & PAD_DOWN) {
         menuPlaySound(1);
-        gMenu.w20 = 15;
+        gMenu.listFrames = 15;
         gKeyItemPictureNew = 1;
-        gMenu.w30[0]++;
-        if (gMenu.w30[0] >= 15) {
-            gMenu.w30[0] = 14;
-            gMenu.w28++;
-            if (gMenu.w28 > gMenu.count - 15) {
-                gMenu.w28 = gMenu.count - 15;
+        gMenu.line[0]++;
+        if (gMenu.line[0] >= 15) {
+            gMenu.line[0] = 14;
+            gMenu.top++;
+            if (gMenu.top > gMenu.count - 15) {
+                gMenu.top = gMenu.count - 15;
             } else {
-                gMenu.w20 = 0;
+                gMenu.listFrames = 0;
                 lineListDown();
             }
         }
@@ -7274,7 +7274,7 @@ s32 keyItemPage(void) {
     if (gKeyItemPictureNew) {
         s32 id;
 
-        id = keyItemOnLine(gMenu.w28 + gMenu.w30[0]);
+        id = keyItemOnLine(gMenu.top + gMenu.line[0]);
         if (id) {
             if (gKeyItemPictureState == 1) {
                 if (gKeyItemLoadOld) {
@@ -7302,33 +7302,33 @@ s32 keyItemPage(void) {
             }
         }
     }
-    if (gKeyItemPictureNew == 0 && gKeyItemPictureState == 2 && keyItemOnLine(gMenu.w28 + gMenu.w30[0]) && gMenu.frames == 0 && gMenu.w20 >= 21) {
+    if (gKeyItemPictureNew == 0 && gKeyItemPictureState == 2 && keyItemOnLine(gMenu.top + gMenu.line[0]) && gMenu.frames == 0 && gMenu.listFrames >= 21) {
         keyItemDrawPicture(0xEA, 0x24, gOt + 4, 0x808080);
     }
-    if (gKeyItemPictureState == 1 && gKeyItemLoadOld == 0 && filesWait(1) == 0 && gMenu.w20 >= 21) {
+    if (gKeyItemPictureState == 1 && gKeyItemLoadOld == 0 && filesWait(1) == 0 && gMenu.listFrames >= 21) {
         gMenu.frames = 2;
         gKeyItemPictureState = 2;
         if (gKeyItemPictureSize >= 0x33) {
             timToVram(gKeyItemPicture, 0, 0x1C0, 0x240, 0);
         }
     }
-    if (gMenu.w20 < 15) {
-        n = gMenu.w20;
+    if (gMenu.listFrames < 15) {
+        n = gMenu.listFrames;
         if (lineListChange() == 1) {
             n = 0;
         }
         if (lineListChange() == 2) {
             n = 14;
         }
-        keyItemOnLine(gMenu.w28 + n);
+        keyItemOnLine(gMenu.top + n);
         name[0] = 0;
         if (lineListNext(name) == 0) {
-            gMenu.w20 = 15;
+            gMenu.listFrames = 15;
         } else {
-            gMenu.w20++;
+            gMenu.listFrames++;
         }
-    } else if (gMenu.w20 < 21) {
-        gMenu.w20++;
+    } else if (gMenu.listFrames < 21) {
+        gMenu.listFrames++;
     }
     if (PAD.pressed & PAD_CANCEL) {
         if (gMenu.delay == 0) {
@@ -7364,11 +7364,11 @@ void settingsJapanese(s32 a0) {
     switch (a0) {
     case 0:
         for (i = 0; i < 0x1E; i++)
-            gMenu.w7C[i + 5] = menuUploadText(gSettingsJapanese[i], i + 5);
+            gMenu.texts[i + 5] = menuUploadText(gSettingsJapanese[i], i + 5);
         break;
     case 1:
         for (i = 0; i < 0x1D; i++)
-            gMenu.w7C[i + 5] = menuUploadText(gButtonsJapanese[i], i + 5);
+            gMenu.texts[i + 5] = menuUploadText(gButtonsJapanese[i], i + 5);
         break;
     }
 }
@@ -7394,7 +7394,7 @@ s32 settingsGet(s32 a0) {
 void settingsToggle(s32 a0) {
     Table8 t = gSettingBits;
 
-    gSave.w30B0 ^= t.w[a0];
+    gSave.settings ^= t.w[a0];
 }
 
 /* Put a2 on place a1 of a table of buttons (a0: which one). */
@@ -7444,17 +7444,17 @@ void buttonsDefault(s32 arg0) {
 void settingsPageInit(void) {
     menuClearOffsets();
     menuPortraitKeep(0);
-    gMenu.w7C[0x24] = menuUploadText(gFrameNamesJapanese[gWindowFrame], 0x24);
+    gMenu.texts[0x24] = menuUploadText(gFrameNamesJapanese[gWindowFrame], 0x24);
     gMenu.frames = 0;
-    gMenu.w28 = 0;
-    gMenu.w20 = 0;
-    gMenu.w30[0] = 0;
+    gMenu.top = 0;
+    gMenu.listFrames = 0;
+    gMenu.line[0] = 0;
     gMenuBrightness = 0x80;
     gMenu.page = 0;
     if (gVibrationOn)
-        gSave.w30B0 |= 0x400;
+        gSave.settings |= 0x400;
     else
-        gSave.w30B0 &= ~0x400;
+        gSave.settings &= ~0x400;
     gMenu.delay = 4;
 }
 
@@ -7816,7 +7816,7 @@ void buttonsDrawField(s32 x, s32 y) {
     s32 i, p, q;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x41, gOt + 4, 0, 0x808080);
-    if (gSave.w2710[1] & 0x20000000) {
+    if (gSave.keyItems[1] & 0x20000000) {
         b[6] = 0x72;
         b[7] = 0x73;
     }
@@ -7871,7 +7871,7 @@ void buttonsDrawBattle(s32 x, s32 y) {
     s32 i, id, p, q;
 
     menuDrawPart(x, y, gMenuWindowParts[0], 0x41, gOt + 4, 0, 0x808080);
-    if (gSave.w2710[1] & 0x20000000) {
+    if (gSave.keyItems[1] & 0x20000000) {
         b[6] = 0x72;
         b[7] = 0x73;
     }
@@ -7937,14 +7937,14 @@ void buttonsDrawPage(s32 a) {
         buttonsDrawBattleMore(0x20, 0x132, col);
     }
     buttonsDrawHelp(0x178, 0x132);
-    if (gMenu.w30[1] >= 8) {
+    if (gMenu.line[1] >= 8) {
         x = 0x20;
         y = 0x132;
-        n = gMenu.w30[1] - 8;
+        n = gMenu.line[1] - 8;
     } else {
         x = 0x20;
         y = 0x50;
-        n = gMenu.w30[1];
+        n = gMenu.line[1];
     }
     m = n * 24 + 0x14;
     y += m;
@@ -7960,7 +7960,7 @@ void settingsFrameLoad(s32 a0) {
     gFrameFile = (void *)h;
     fileLoad(a0 + 0x725, (void *)h, 0);
     gFrameLoading = 1;
-    gMenu.w7C[0x24] = menuUploadText(gFrameNamesJapanese[a0], 0x24);
+    gMenu.texts[0x24] = menuUploadText(gFrameNamesJapanese[a0], 0x24);
 }
 
 /* If it is loaded: put it in VRAM. */
@@ -8041,58 +8041,58 @@ s32 settingsPage(void) {
         }
         settingsDrawList(x, y);
         {
-            s32 h = gMenu.w30[0] * 24 + 0x10;
+            s32 h = gMenu.line[0] * 24 + 0x10;
 
             menuDrawCursor(x - 8, y + h, 1, gOt + 1);
         }
         if (PAD.pressed & PAD_OK) {
-            if (gMenu.w30[0] == 1 && settingsGet(1)) {
+            if (gMenu.line[0] == 1 && settingsGet(1)) {
                 menuPlaySound(8);
                 gMenu.page = 1;
             }
-            if (gMenu.w30[0] == 4 && settingsGet(4)) {
+            if (gMenu.line[0] == 4 && settingsGet(4)) {
                 menuPlaySound(8);
                 gMenu.page = 2;
                 gButtonsUnmapped = 1;
             }
         }
-        if (gMenu.w30[0] == 6 && !settingsHasMotors()) {
-            gMenu.w30[0]++;
+        if (gMenu.line[0] == 6 && !settingsHasMotors()) {
+            gMenu.line[0]++;
         }
-        if (gMenu.w30[0] == 7 && !settingsHasSticks()) {
-            gMenu.w30[0] = 0;
+        if (gMenu.line[0] == 7 && !settingsHasSticks()) {
+            gMenu.line[0] = 0;
         }
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            gMenu.w30[0]--;
-            if (gMenu.w30[0] < 0) {
-                gMenu.w30[0] = 7;
+            gMenu.line[0]--;
+            if (gMenu.line[0] < 0) {
+                gMenu.line[0] = 7;
             }
-            if (gMenu.w30[0] == 7 && !settingsHasSticks()) {
-                gMenu.w30[0]--;
+            if (gMenu.line[0] == 7 && !settingsHasSticks()) {
+                gMenu.line[0]--;
             }
-            if (gMenu.w30[0] == 6 && !settingsHasMotors()) {
-                gMenu.w30[0]--;
+            if (gMenu.line[0] == 6 && !settingsHasMotors()) {
+                gMenu.line[0]--;
             }
             gMenu.delay = 3;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            gMenu.w30[0]++;
-            if (gMenu.w30[0] == 6 && !settingsHasMotors()) {
-                gMenu.w30[0]++;
+            gMenu.line[0]++;
+            if (gMenu.line[0] == 6 && !settingsHasMotors()) {
+                gMenu.line[0]++;
             }
-            if (gMenu.w30[0] == 7 && !settingsHasSticks()) {
-                gMenu.w30[0]++;
+            if (gMenu.line[0] == 7 && !settingsHasSticks()) {
+                gMenu.line[0]++;
             }
-            if (gMenu.w30[0] >= 8) {
-                gMenu.w30[0] = 0;
+            if (gMenu.line[0] >= 8) {
+                gMenu.line[0] = 0;
             }
             gMenu.delay = 3;
         }
         if (*(s32 *)&PAD & 0xA0000000) {
             menuPlaySound(1);
-            settingsToggle(gMenu.w30[0]);
+            settingsToggle(gMenu.line[0]);
             gMenu.delay = 3;
         }
         if (PAD.pressed & PAD_CANCEL) {
@@ -8129,7 +8129,7 @@ s32 settingsPage(void) {
                 } else {
                     gWindowFrame--;
                 }
-            } while (!((gSave.h37C4 >> gWindowFrame) & 1));
+            } while (!((gSave.windowPictures >> gWindowFrame) & 1));
             settingsFrameLoad(gWindowFrame);
             gFrameChanging = 1;
             gFrameChangeStep = 2;
@@ -8142,7 +8142,7 @@ s32 settingsPage(void) {
                 } else {
                     gWindowFrame++;
                 }
-            } while (!((gSave.h37C4 >> gWindowFrame) & 1));
+            } while (!((gSave.windowPictures >> gWindowFrame) & 1));
             settingsFrameLoad(gWindowFrame);
             gFrameChanging = 1;
             gFrameChangeStep = 0;
@@ -8178,24 +8178,24 @@ s32 settingsPage(void) {
         } else {
             gMenu.last[1] = 7;
         }
-        if (gMenu.w30[1] > gMenu.last[1]) {
-            gMenu.w30[1] = gMenu.last[1];
+        if (gMenu.line[1] > gMenu.last[1]) {
+            gMenu.line[1] = gMenu.last[1];
         }
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            gMenu.w30[1]--;
-            if (gMenu.w30[1] < 0) {
-                gMenu.w30[1] = gMenu.last[1];
+            gMenu.line[1]--;
+            if (gMenu.line[1] < 0) {
+                gMenu.line[1] = gMenu.last[1];
             }
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            gMenu.w30[1]++;
-            if (gMenu.w30[1] > gMenu.last[1]) {
-                gMenu.w30[1] = 0;
+            gMenu.line[1]++;
+            if (gMenu.line[1] > gMenu.last[1]) {
+                gMenu.line[1] = 0;
             }
         }
-        if (gMenu.w30[1] < 8) {
+        if (gMenu.line[1] < 8) {
             k = -1;
             if (PAD.repeat & PAD_OK) {
                 k = 0;
@@ -8225,11 +8225,11 @@ s32 settingsPage(void) {
                 menuPlaySound(1);
                 for (i = 0; buttonForAction((gMenu.page - 2) * 2, i) != k; i++) {
                 }
-                buttonsSwap((gMenu.page - 2) * 2, i, gMenu.w30[1]);
+                buttonsSwap((gMenu.page - 2) * 2, i, gMenu.line[1]);
             }
         } else if (PAD.repeat & PAD_OK) {
             menuPlaySound(1);
-            if (gMenu.w30[1] < 10) {
+            if (gMenu.line[1] < 10) {
                 buttonsSwap((gMenu.page - 2) * 2 | 1, 0, 1);
             } else {
                 buttonsSwap((gMenu.page - 2) * 2 | 1, 2, 3);
@@ -8258,14 +8258,14 @@ void cardPageInit(void) {
     ClearOTagR(gDrawBuffers[1].ot, 0x1008);
     cardStart();
     menuClearOffsets();
-    menuPortraitKeep(gMenu.w14);
+    menuPortraitKeep(gMenu.member);
     gMenu.last[0] = 4;
-    gMenu.w28 = 0;
-    gMenu.w20 = 0;
+    gMenu.top = 0;
+    gMenu.listFrames = 0;
     gMenu.item = 0;
     gMenu.page = 0;
-    gMenu.w30[1] = 0;
-    gMenu.w30[0] = 0;
+    gMenu.line[1] = 0;
+    gMenu.line[0] = 0;
     gMenu.last[1] = 10;
     gMenuBrightness = 0x80;
     if (gMenuKind == 0) {

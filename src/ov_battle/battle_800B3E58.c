@@ -255,11 +255,11 @@ s32 trailOn(Actor *a, s32 hand) {
         return 3;
     } else {
         if (a->late < 0) {
-            n = a->time + (a->late + gFrames) * a->h2A;
+            n = a->time + (a->late + gFrames) * a->scriptSpeed;
             wrapTime(x, n, a);
             trailAddPoints(t, x, -a->late + 1);
         } else {
-            n = a->time + gFrames * a->h2A;
+            n = a->time + gFrames * a->scriptSpeed;
             wrapTime(x, n, a);
             trailAddPoints(t, x, 1);
         }
@@ -365,9 +365,9 @@ void trailTask(TrailTask *t) {
 
     if (a->trail[list / 4] == list) {
         if (gFrames != 0) {
-            n = a->time + a->h2A;
+            n = a->time + a->scriptSpeed;
             wrapTime(x, n, a);
-            trailAddPoints(t, x, gFrames * a->h2A / 64);
+            trailAddPoints(t, x, gFrames * a->scriptSpeed / 64);
         }
     } else {
         actorTaskEnd(t);
@@ -692,7 +692,7 @@ void Kz_ActionRead(void) {
                 errorPrint("Kz_ActionRead()\n  " STILL_LOADED);
             }
             i = 1;
-            file = (c->h18 & 0x7FFF) + 2;
+            file = (c->model & 0x7FFF) + 2;
             gAttackFile = file;
             size = fileSize(file);
             fileNameOnPc(file);
@@ -779,8 +779,8 @@ void Kz_resourceOpenExec(Resource *p) {
     if (c == 0) {
         errorPrint("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
     }
-    if ((c->w14 >> 11) & 1) {
-        r = resourceFind(0x25, ((lowestBit(c->b2F) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
+    if ((c->flags >> 11) & 1) {
+        r = resourceFind(0x25, ((lowestBit(c->color) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
         if (r != 0) {
             gAttackPacked = unpackNew(resourceData(r), 1);
             openResource(gAttackPacked);
@@ -829,7 +829,7 @@ void Kz_ActionStart(void) {
             type2 = 'm' << 8;
             type3 = 'l' << 8;
             p = 0;
-            digit = c->b2E + '0';
+            digit = c->variant + '0';
             while ((p = fileFindNextResource(p, 0xA, 0, s->flags & 0x3F)) != 0) {
                 w = p->name;
                 if ((w & 0xFF) == digit && ((w & 0xFF00) == type1 || (w & 0xFF00) == type2 || (w & 0xFF00) == type3)) {
@@ -875,7 +875,7 @@ void Kz_ActionStart(void) {
         if (gOldTargetFunc == 0)
             gOldTargetFunc = gTargetFinder;
         setTargetFinder(getHitTarget);
-        w = c->hC;
+        w = c->motion;
         scriptStart(c->actor, w, 0);
         semaphoreUp();
         gAttackHand ^= 1;
@@ -1071,8 +1071,8 @@ s32 nobodyHasTurn(void) {
         if (hasFighterBit(gTakingPart, i)) {
             u8 ask = 1;
 
-            if (i < 3 && gBattleScripts->b839 == 0) {
-                u32 t = gFighters[i].s.w44 & STATUS_CONFUSED;
+            if (i < 3 && gBattleScripts->pipForm == 0) {
+                u32 t = gFighters[i].s.status & STATUS_CONFUSED;
 
                 ask = 0 < t;
             }
@@ -1091,12 +1091,12 @@ void defendEnd(s32 n, u8 a1) {
     Fighter *f;
 
     if (a1)
-        gBattle.b112 = 4;
+        gBattle.cameraShot = 4;
     all = gFighters;
     f = &all[n];
-    f->c.wB0 &= 0x9FFFFFFF;
-    f->s.w44 &= 0x9FFFFFFF;
-    charBits(n).w20 &= 0x9FFFFFFF;
+    f->c.status &= 0x9FFFFFFF;
+    f->s.status &= 0x9FFFFFFF;
+    charBits(n).status &= 0x9FFFFFFF;
     scriptStart(f->s.actor, 1, 0);
     battleFrames(1);
     f->s.defends = 0;
@@ -1116,8 +1116,8 @@ void partyOrderStart(void) {
     if (gBattle.ncommands < 0 || gBattle.idle == 0) {
         return;
     }
-    if (gBattle.b118 == 0) {
-        gBattle.b112 = 5;
+    if (gBattle.enemyFirst == 0) {
+        gBattle.cameraShot = 5;
         listMemoryFree();
         kind = gCommands[0].kind & 0x7FFF;
         switch (kind) {
@@ -1127,33 +1127,33 @@ void partyOrderStart(void) {
             gAction.kind = 1;
             gAction.which = which;
             if (which == 2) {
-                if (f[gBattle.fighter].items[0].b1 & 0x80) {
-                    targetChooseFirst(0x90, 1, f[gBattle.fighter].b434, 0);
-                    actionSetFighters(fighterBit(gBattle.fighter), gBattle.hF8);
+                if (f[gBattle.fighter].items[0].weaponKind & 0x80) {
+                    targetChooseFirst(0x90, 1, f[gBattle.fighter].lastTarget, 0);
+                    actionSetFighters(fighterBit(gBattle.fighter), gBattle.targetBits);
                 }
             } else {
                 actionClear();
-                targetChooseFirst(0x80, 1, f[gBattle.fighter].b434, 0);
+                targetChooseFirst(0x80, 1, f[gBattle.fighter].lastTarget, 0);
                 actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
             }
-            gBattle.h120 = gFighters[gBattle.fighter].items[0].b2;
+            gBattle.effect = gFighters[gBattle.fighter].items[0].techEffect;
             cost = (gCommands[0].which + 1) * 10;
-            if (gBattle.h13E != 0) {
-                gBattle.h13E = 0;
+            if (gBattle.messageTime != 0) {
+                gBattle.messageTime = 0;
             }
             break;
         case 1:
             if (gBattle.target >= 3) {
-                f[gBattle.fighter].b434 = gBattle.target;
+                f[gBattle.fighter].lastTarget = gBattle.target;
             }
-            if (gBattle.b6B == gBattle.bE6) {
+            if (gBattle.fieldStep == gBattle.fieldSteps) {
                 fieldColorsReset();
             }
             gBattle.kind = kind;
             gAction.kind = 2;
-            gBattleChars[gBattle.fighter].hC = 5;
+            gBattleChars[gBattle.fighter].motion = 5;
             gBattle.which = 0;
-            gBattle.h120 = gBattle.element = gCommands[0].which;
+            gBattle.effect = gBattle.element = gCommands[0].which;
             if (gBattle.element != 0xEE) {
                 gAction.which = 0;
             }
@@ -1175,13 +1175,13 @@ void partyOrderStart(void) {
                 defendEnd(gBattle.fighter, 0);
             }
             doAction();
-            charBits(gBattle.fighter).f3 = gMiddleView;
+            charBits(gBattle.fighter).middleView = gMiddleView;
             gBattleScripts->vars[0x2E] = 1;
             actionStart();
             gBattleScripts->vars[0x28] = gBattle.fighter;
             gBattleScripts->vars[0x10] = gBattleScripts->vars[gBattle.fighter * 3 + 0x13] = gCommands[0].kind & 0x7FFF;
             gBattleScripts->vars[0x11] = gBattleScripts->vars[gBattle.fighter * 3 + 0x14] = gCommands[0].which;
-            gBattleScripts->vars[0x12] = gBattleScripts->vars[gBattle.fighter * 3 + 0x15] = gBattle.hF8;
+            gBattleScripts->vars[0x12] = gBattleScripts->vars[gBattle.fighter * 3 + 0x15] = gBattle.targetBits;
             if (gCommands[0].kind & 0x7FFF) {
                 gBattleScripts->vars[0x2C] = gHit.element->target & 0x10;
             } else {
@@ -1219,15 +1219,15 @@ void ordersStep(void) {
     for (i = 0; i < 9; i++) {
         v = gBattleScripts->norders[i];
         if (v >= 0) {
-            gBattle.b11A = i;
+            gBattle.scriptTurn = i;
             if (gBattle.idle == 0) {
                 return;
             }
-            if (gBattle.b6B != 0 && gBattle.b6B != gBattle.bE6) {
+            if (gBattle.fieldStep != 0 && gBattle.fieldStep != gBattle.fieldSteps) {
                 return;
             }
             fieldColorsReset();
-            gBattle.b112 = 5;
+            gBattle.cameraShot = 5;
             turnBegin(0);
             actionSetFighters(fighterBit(i), gBattleScripts->orders[i][0].targets);
             listMemoryFree();
@@ -1237,8 +1237,8 @@ void ordersStep(void) {
                 if (gFighters[i].s.defends != 0) {
                     defendEnd(i, 1);
                 }
-                gBattleScripts->b82F = 2;
-                gBattleChars[i].hC = gBattleScripts->orders[i][0].motion;
+                gBattleScripts->orderStep = 2;
+                gBattleChars[i].motion = gBattleScripts->orders[i][0].motion;
                 gAction.kind = 1;
                 cameraScriptStop();
                 fighterTurnTo(i, gBattle.targets[0]);
@@ -1248,12 +1248,12 @@ void ordersStep(void) {
                 if (gBattleScripts->orders[i][0].stage == 2) {
                     castersScript2();
                 }
-                gBattle.b13A = 1;
+                gBattle.orderRuns = 1;
                 gOrderStep3 = 1;
                 gBattleScripts->orders[i][0].stage = 1;
                 ok = 0;
-                if (gBattle.h13E != 0) {
-                    gBattle.h13E = 0;
+                if (gBattle.messageTime != 0) {
+                    gBattle.messageTime = 0;
                 }
                 break;
             case 1:
@@ -1264,7 +1264,7 @@ void ordersStep(void) {
                 return;
             }
             if (gOrderStep2 == 0) {
-                gBattle.bE9 = 0;
+                gBattle.isTech = 0;
                 gBattle.flags = 0;
                 gOrderStep4 = 0;
                 switch (gBattleScripts->orders[i][0].kind) {
@@ -1272,8 +1272,8 @@ void ordersStep(void) {
                     gBattle.kind = 0;
                     gBattle.which = gBattleScripts->orders[i][0].which;
                     gAction.which = gBattle.which;
-                    gBattleChars[i].hE = 0;
-                    gBattle.h120 = gFighters[i].items[0].b2;
+                    gBattleChars[i].effect = 0;
+                    gBattle.effect = gFighters[i].items[0].techEffect;
                     gBattleScripts->vars[0x10] = 0;
                     gBattleScripts->vars[0x11] = gBattle.which;
                     gOrderStep2 = 2;
@@ -1290,20 +1290,20 @@ void ordersStep(void) {
                     gAction.kind = 2;
                     gBattle.which = 0;
                     gAction.which = 0;
-                    gBattleChars[i].hC = 5;
-                    gBattle.h120 = gBattle.element = gBattleScripts->orders[i][0].which;
-                    gBattleScripts->b82F = 1;
+                    gBattleChars[i].motion = 5;
+                    gBattle.effect = gBattle.element = gBattleScripts->orders[i][0].which;
+                    gBattleScripts->orderStep = 1;
                     gOrderStep1 = 1;
                     e = &gBattleElements[gBattle.element];
                     if (gBattle.element == 0x150) {
                         e->color = (e->color & 3) | (gFighters[i].c.element & 0xFC); /* the color of its user */
                     }
-                    gBattle.b81 = e->color >> 2;
+                    gBattle.color = e->color >> 2;
                     gBattle.flags = e->flags;
-                    if (e->b7 == 5) {
-                        gBattle.bE9 = 1;
+                    if (e->effect == 5) {
+                        gBattle.isTech = 1;
                     } else {
-                        gBattle.bE9 = 0;
+                        gBattle.isTech = 0;
                     }
                     elementNameToVram(0);
                     gOrderStep2 = 1;
@@ -1332,7 +1332,7 @@ void ordersStep(void) {
                 u8 go = 1;
 
                 if (gOrderStep4 == 0) {
-                    if (gBattleScripts->b830 != 0 || (gBattle.targets[0] == i && gBattleScripts->orders[i][0].kind == 0)) {
+                    if (gBattleScripts->orderDropped != 0 || (gBattle.targets[0] == i && gBattleScripts->orders[i][0].kind == 0)) {
                         go = 0;
                     }
                 }
@@ -1343,7 +1343,7 @@ void ordersStep(void) {
 
                         if (gBattle.targets[j] == n || gFighters[n].s.stamina == 0) {
                             gBattle.broken = 0;
-                            gBattle.h14C[0] = 0;
+                            gBattle.comboBonus[0] = 0;
                             comboChances(1);
                         }
                     }
@@ -1351,15 +1351,15 @@ void ordersStep(void) {
                         defendEnd(i, 1);
                     }
                     doAction();
-                    charBits(i).f3 = gMiddleView;
+                    charBits(i).middleView = gMiddleView;
                     gBattleScripts->vars[0x2E] = 1;
                     actionStart();
-                    if (gBattle.bE8 != 2) {
-                        if ((gBattle.flags & 0x80) || gBattle.bE9 != 0) {
-                            gBattle.bE8 = 1;
+                    if (gBattle.fieldWait != 2) {
+                        if ((gBattle.flags & 0x80) || gBattle.isTech != 0) {
+                            gBattle.fieldWait = 1;
                         }
                     } else {
-                        gBattle.bE8 = 0;
+                        gBattle.fieldWait = 0;
                     }
                 }
                 if (--gBattleScripts->norders[i] < 0) {
@@ -1378,26 +1378,26 @@ void ordersStep(void) {
             if (gBattle.idle == 0) {
                 return;
             }
-            gBattleScripts->b830 = 0;
-            n = gBattleScripts->b82F;
+            gBattleScripts->orderDropped = 0;
+            n = gBattleScripts->orderStep;
             switch (n) {
             case 2:
                 menuWaitForAction(0, 1);
-                gBattle.b13A = 0;
-                gBattleScripts->b82F = 1;
+                gBattle.orderRuns = 0;
+                gBattleScripts->orderStep = 1;
                 break;
             case 1:
-                gBattleScripts->b82F = 0;
+                gBattleScripts->orderStep = 0;
                 gBattleScripts->norders[i] = -1;
-                gFighters[i].s.wait = gFighters[i].c.b2E + randomRange(0, gFighters[i].c.b2E >> 2);
+                gFighters[i].s.wait = gFighters[i].c.turnTime + randomRange(0, gFighters[i].c.turnTime >> 2);
                 end = 1;
                 f = nobodyHasTurn();
                 if (f) {
-                    gBattle.b112 = 0;
-                    gBattle.b118 = 0;
-                    gBattle.b123 = 0;
+                    gBattle.cameraShot = 0;
+                    gBattle.enemyFirst = 0;
+                    gBattle.partyStopped = 0;
                 } else {
-                    gBattle.b118 = n;
+                    gBattle.enemyFirst = n;
                 }
                 break;
             case 0:
@@ -1406,10 +1406,10 @@ void ordersStep(void) {
             }
             *(u16 *)&gFighters[i].s.actor->rot.vy = gFighters[i].s.homeAngle << 6;
             gUsedElementShown = 0;
-            gBattleScripts->b830 = 0;
+            gBattleScripts->orderDropped = 0;
             if (end) {
                 gBattleScripts->norders[i] = -1;
-                gFighters[i].s.wait = gFighters[i].c.b2E + randomRange(0, gFighters[i].c.b2E >> 2);
+                gFighters[i].s.wait = gFighters[i].c.turnTime + randomRange(0, gFighters[i].c.turnTime >> 2);
             }
             return;
         }
@@ -1427,7 +1427,7 @@ void timePass(void) {
     m = 0xFF;
     for (i = 3; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
-            if (gFighters[i].s.wait != 0 && m >= gFighters[i].s.wait && gFighters[i].s.h5C == 0) {
+            if (gFighters[i].s.wait != 0 && m >= gFighters[i].s.wait && gFighters[i].s.hidden == 0) {
                 m = (u8)gFighters[i].s.wait;
             }
         }
@@ -1442,7 +1442,7 @@ void timePass(void) {
     }
     for (i = 0; i < 3; i++) {
         if (fighterIsAlive(i)) {
-            gFighters[i].s.stamina += m * (gFighters[i].c.staminaRecovery + gFighterBonuses[i].h2);
+            gFighters[i].s.stamina += m * (gFighters[i].c.staminaRecovery + gFighterBonuses[i].staminaRecovery);
             if (gFighters[i].s.stamina > 70) {
                 gFighters[i].s.stamina = 70;
             }
@@ -1458,7 +1458,7 @@ void timePassIfTired(void) {
         s32 i;
 
         for (i = 0; i < 3; i++) {
-            if (fighterIsAlive(i) && !(gFighters[i].s.w44 & 0x20304000) && gFighters[i].s.stamina >= 10) {
+            if (fighterIsAlive(i) && !(gFighters[i].s.status & 0x20304000) && gFighters[i].s.stamina >= 10) {
                 none = 0;
                 break;
             }
@@ -1483,7 +1483,7 @@ void gridLayOut(void) {
     Fighter *p;
     Element *e;
 
-    gFighters[k].s.h50 = -1;
+    gFighters[k].s.topRow = -1;
     e = gBattleElements;
     e->color = 0;
     p = &gFighters[k];
@@ -1493,13 +1493,13 @@ void gridLayOut(void) {
     }
     for (i = 0, n = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if (hasFighterBit(p->c.h30[i], j) != 0) {
-                if ((gFighters[k].gridState[i * 10 + j] = (u8)((p->c.h40[n] & 0x4000) >> 8)) != 0) {
+            if (hasFighterBit(p->c.gridOpen[i], j) != 0) {
+                if ((gFighters[k].gridState[i * 10 + j] = (u8)((p->c.grid[n] & 0x4000) >> 8)) != 0) {
                     p->grid[i * 10 + j] = 0;
                     gFighters[k].gridSave[i * 10 + j] = 0xFFFF;
                 } else {
-                    if ((p->grid[i * 10 + j] = p->c.h40[n] & 0x7FFF) != 0) {
-                        gFighters[k].s.h50 = i;
+                    if ((p->grid[i * 10 + j] = p->c.grid[n] & 0x7FFF) != 0) {
+                        gFighters[k].s.topRow = i;
                     }
                     gFighters[k].gridSave[i * 10 + j] = gBattleParty[k] * 48 + n;
                     if (e[p->grid[i * 10 + j]].level - 1 != i) {
@@ -1544,51 +1544,51 @@ void equipmentAdd(u8 n) {
     s16 v;
 
     for (; i < 3; i++) {
-        if (p->items[i + 2].h8 & 0x20) {
-            s4 += p->items[i + 2].b4;
-            s5 += p->items[i + 2].b5;
-            s6 += p->items[i + 2].b6;
+        if (p->items[i + 2].bonuses & 0x20) {
+            s4 += p->items[i + 2].power;
+            s5 += p->items[i + 2].magic;
+            s6 += p->items[i + 2].aim;
         }
-        if (p->items[i + 2].h8 & 0x40) {
-            t4 += p->items[i + 2].b4;
-            t5 += p->items[i + 2].b5;
-            t6 += p->items[i + 2].b6;
-            fa |= p->items[i + 2].wC;
-            fb |= p->items[i + 2].w10;
+        if (p->items[i + 2].bonuses & 0x40) {
+            t4 += p->items[i + 2].power;
+            t5 += p->items[i + 2].magic;
+            t6 += p->items[i + 2].aim;
+            fa |= p->items[i + 2].immune0;
+            fb |= p->items[i + 2].immune1;
         }
-        st->bE |= p->items[i + 2].h8 & 4;
-        st->bF |= p->items[i + 2].h8 & 8;
-        if (p->items[i + 2].h8 & 0x80) {
-            if (p->items[i + 2].b4 >= 0x50) {
-                gFighterBonuses[n].h0 -= p->items[i + 2].b4 & 0x7F;
+        st->hitsHarder |= p->items[i + 2].bonuses & 4;
+        st->takesLess |= p->items[i + 2].bonuses & 8;
+        if (p->items[i + 2].bonuses & 0x80) {
+            if (p->items[i + 2].power >= 0x50) {
+                gFighterBonuses[n].statusTime -= p->items[i + 2].power & 0x7F;
             } else {
-                gFighterBonuses[n].h0 += p->items[i + 2].b4;
+                gFighterBonuses[n].statusTime += p->items[i + 2].power;
             }
-            gFighterBonuses[n].h2 += p->items[i + 2].b5;
+            gFighterBonuses[n].staminaRecovery += p->items[i + 2].magic;
         }
-        gFighterBonuses[n].h4 |= p->items[i + 2].h8 & 0xD;
+        gFighterBonuses[n].flags |= p->items[i + 2].bonuses & 0xD;
     }
-    gBattleChars[n].b2E = p->items[0].kind;
-    st->h4 = p->items[0].b4 + s4;
-    st->h6 = p->items[1].b4 + t4;
-    v = p->items[0].b6 + s6;
+    gBattleChars[n].variant = p->items[0].kind;
+    st->attack = p->items[0].power + s4;
+    st->defense = p->items[1].power + t4;
+    v = p->items[0].aim + s6;
     if (v >= 100) {
         v = 99;
     }
     m = v * 200 / 300;
-    st->hits[0] = third(c->b1A) + m;
-    st->hits[1] = third(c->bA4) + m;
-    st->hits[2] = third(c->bA5) + m;
-    st->h8 = t6 + (c->b1B + p->items[1].b6);
-    st->hA = p->items[0].b5 + s5 + 1;
-    st->hC = p->items[1].b5 + t5 + 1;
-    st->w10 = c->wC | p->items[1].wC | fa;
-    st->w14 = c->w10 | p->items[1].w10 | fb;
-    c->wA8 |= p->items[0].w14 | p->items[1].w14 | p->items[2].w14 | p->items[3].w14 | p->items[4].w14;
-    c->wAC |= p->items[0].w18 | p->items[1].w18 | p->items[2].w18 | p->items[3].w18 | p->items[4].w18;
-    st->w18 = p->items[1].w10 | fb;
-    st->b3 = p->items[0].b1 & 0x1F;
-    st->h1C[0] = st->h1C[1] = st->h1C[2] = st->h1C[3] = st->h1C[4] = st->h1C[5] = 100;
+    st->hits[0] = third(c->accuracy) + m;
+    st->hits[1] = third(c->accuracy2) + m;
+    st->hits[2] = third(c->accuracy3) + m;
+    st->evade = t6 + (c->agility + p->items[1].aim);
+    st->magic = p->items[0].magic + s5 + 1;
+    st->magicDefense = p->items[1].magic + t5 + 1;
+    st->immune0 = c->immune0 | p->items[1].immune0 | fa;
+    st->immune1 = c->immune1 | p->items[1].immune1 | fb;
+    c->itemStatus |= p->items[0].status | p->items[1].status | p->items[2].status | p->items[3].status | p->items[4].status;
+    c->itemStatus2 |= p->items[0].status2 | p->items[1].status2 | p->items[2].status2 | p->items[3].status2 | p->items[4].status2;
+    st->resists = p->items[1].immune1 | fb;
+    st->weaponKind = p->items[0].weaponKind & 0x1F;
+    st->percent[0] = st->percent[1] = st->percent[2] = st->percent[3] = st->percent[4] = st->percent[5] = 100;
 }
 
 /* Look up the five things a fighter wears. */
@@ -1602,11 +1602,11 @@ void equipmentLookUp(u8 n) {
 
     i = 0;
     f = &gFighters[n];
-    worn[0] = f->c.h20;
-    worn[1] = gFighters[n].c.h22;
-    worn[2] = gFighters[n].c.h24[0];
-    worn[3] = gFighters[n].c.h24[1];
-    worn[4] = gFighters[n].c.h24[2];
+    worn[0] = f->c.weapon;
+    worn[1] = gFighters[n].c.armor;
+    worn[2] = gFighters[n].c.accessories[0];
+    worn[3] = gFighters[n].c.accessories[1];
+    worn[4] = gFighters[n].c.accessories[2];
     q = table;
     r = worn;
     for (; i < 5; i++) {
@@ -1625,15 +1625,15 @@ void fighterEnter(u8 n) {
     gBattleChars[n].pos.vx = s->actor->pos.vx >> 12;
     gBattleChars[n].pos.vy = s->actor->pos.vy >> 12;
     gBattleChars[n].pos.vz = s->actor->pos.vz >> 12;
-    gBattleChars[n].h18 = f->c.portrait;
-    gBattleChars[n].b1B = f->c.element;
-    gBattleChars[n].h28 = f->c.h14;
-    gBattleChars[n].h2C = f->c.h20;
-    gBattleChars[n].w14 = (gBattleChars[n].w14 & ~0x70) | 2;
+    gBattleChars[n].model = f->c.portrait;
+    gBattleChars[n].element = f->c.element;
+    gBattleChars[n].sex = f->c.sex;
+    gBattleChars[n].weapon = f->c.weapon;
+    gBattleChars[n].flags = (gBattleChars[n].flags & ~0x70) | 2;
     gFighterList[gFighterCount] = n;
     gFighterCount++;
-    f->b434 = f->b435 = 3;
-    f->c.wA8 |= 0x400400;
+    f->lastTarget = f->lastTarget2 = 3;
+    f->c.itemStatus |= 0x400400;
 }
 
 /* Raise a value of a monster by a part of what the party is ahead: 0, 1/16, 1/8 or 1/4. */
@@ -1659,16 +1659,16 @@ void monsterRaiseValue(u8 *p, u8 how) {
 /* Make a monster stronger when the party is ahead of its level: four of its values. */
 void monsterRaise(u8 n) {
     Fighter *f = &gFighters[n];
-    s32 v = f->c.bA6 & 0x7F;
+    s32 v = f->c.raiseFrom & 0x7F;
 
-    if (v < (s16)gSave.h30AE) {
-        gMonsterRaise = gSave.h30AE - v;
+    if (v < (s16)gSave.summonStars) {
+        gMonsterRaise = gSave.summonStars - v;
         if (gMonsterRaise < 0)
             gMonsterRaise = 0;
-        monsterRaiseValue(&gFighters[n].c.b18, f->c.bA7 & 3);
-        monsterRaiseValue(&gFighters[n].c.b19, (f->c.bA7 & 0xC) >> 2);
-        monsterRaiseValue(&gFighters[n].c.b1C, (f->c.bA7 & 0x30) >> 4);
-        monsterRaiseValue(&gFighters[n].c.b1D, f->c.bA7 >> 6);
+        monsterRaiseValue(&gFighters[n].c.strength, f->c.raises & 3);
+        monsterRaiseValue(&gFighters[n].c.resistance, (f->c.raises & 0xC) >> 2);
+        monsterRaiseValue(&gFighters[n].c.magic, (f->c.raises & 0x30) >> 4);
+        monsterRaiseValue(&gFighters[n].c.magicResistance, f->c.raises >> 6);
     }
 }
 
@@ -1682,7 +1682,7 @@ void fightersTakeAway(void) {
     if (gFighterLoad.mode == 0) {
         for (i = 2; gLeavingCount != 0; i--) {
             s = &gFighters[i].s;
-            gBattleChars[i].w14 &= ~2;
+            gBattleChars[i].flags &= ~2;
             q = memAlloc(s->weaponSize, 1, 3);
             gFighterLoad.weapons[i] = q;
             memmove(q, s->weapon, s->weaponSize);
@@ -1702,21 +1702,21 @@ void fightersTakeAway(void) {
         }
     } else {
         n = gFighterLoad.slot;
-        gBattleChars[n].w14 &= ~2;
+        gBattleChars[n].flags &= ~2;
         s = &gFighters[n].s;
-        gKeptHp.hp = gFighters[gFighterLoad.slot].c.hB8;
+        gKeptHp.hp = gFighters[gFighterLoad.slot].c.hp;
         if (gFighters[gFighterLoad.slot].c.portrait < 0x40) {
             if (gFighterLoad.mode == 1) {
                 memmove(&gFighters[9], &gFighters[gFighterLoad.slot], sizeof(Fighter));
             }
             gFighterLoad.keptSlot = gFighterLoad.slot;
-            gKeptHp.hp = gFighters[gFighterLoad.slot].c.hB8;
-            gKeptHp.max = gFighters[gFighterLoad.slot].c.h16;
-            gKeptStatus = gFighters[gFighterLoad.slot].c.wB0 & 0x80;
+            gKeptHp.hp = gFighters[gFighterLoad.slot].c.hp;
+            gKeptHp.max = gFighters[gFighterLoad.slot].c.maxHp;
+            gKeptStatus = gFighters[gFighterLoad.slot].c.status & 0x80;
         } else {
             actorFreeResources(gFighters[gFighterLoad.slot].s.actor);
         }
-        if (gFighterLoad.b2A == 0) {
+        if (gFighterLoad.cancelled == 0) {
             gFighterLoad.kept = 1;
         }
         if (s->weaponDrawn != 0) {
@@ -1773,7 +1773,7 @@ u8 fighterLoadFiles(void) {
     case 1:
         archiveToPointers(gFighterTableFile);
         bzero(p, sizeof(Fighter));
-        s->h2 = -1;
+        s->gridRow = -1;
         if (gFighterLoad.who >= 0x40) {
             q = (MonsterData *)unpackNew((void *)gFighterTableFile[2], 1);
             memmove(p, &q[gFighterLoad.who - 0x40], sizeof(MonsterData));
@@ -1786,16 +1786,16 @@ u8 fighterLoadFiles(void) {
         } else {
             memmove(p, &gSave.chars[gFighterLoad.who], sizeof(Character));
         }
-        p->c.hB8 = gKeptHp.hp;
-        p->c.h16 = gKeptHp.max;
-        p->c.wB0 |= gKeptStatus;
+        p->c.hp = gKeptHp.hp;
+        p->c.maxHp = gKeptHp.max;
+        p->c.status |= gKeptStatus;
         break;
     case 2:
         archiveToPointers(gFighterTableFile);
         gFighterLoad.kept = 0;
-        p->c.hB8 = gKeptHp.hp;
-        p->c.h16 = gKeptHp.max;
-        p->c.wB0 |= gKeptStatus;
+        p->c.hp = gKeptHp.hp;
+        p->c.maxHp = gKeptHp.max;
+        p->c.status |= gKeptStatus;
         break;
     }
     s->model = gFighterLoad.models[id];
@@ -1813,7 +1813,7 @@ u8 fighterLoadFiles(void) {
     gFileLoads[1].file = n + 3;
     gFileLoads[1].dst = s->model;
     c = 2;
-    if (p->c.h20 != 0 && p->c.b2F != 0 && gFighterLoad.mode != 0) {
+    if (p->c.weapon != 0 && p->c.hasWeapon != 0 && gFighterLoad.mode != 0) {
         gFighterWeaponFile = memAlloc(fileSize(n + 4), 1, 3);
         c = 3;
         gFileLoads[2].file = n + 4;
@@ -1865,7 +1865,7 @@ u8 fighterLoadTextures(void) {
     memFree(gFighterModelFile);
     q = gFighters;
     p = &q[id];
-    if (p->c.h20 != 0 && p->c.b2F != 0) {
+    if (p->c.weapon != 0 && p->c.hasWeapon != 0) {
         s = &gFighters[id].s;
         f = s->model;
         dst = (s32)f + gFighterLoad.size;
@@ -1915,7 +1915,7 @@ void fighterLoadPlace(void) {
     }
     model = s->model;
     t = model + 0x13000;
-    s->w18 = t;
+    s->actorMemEnd = t;
     t = model + gFighterLoad.size;
     s->actor = t;
     switch (id) {
@@ -1930,17 +1930,17 @@ void fighterLoadPlace(void) {
         break;
     }
     actorFileToPointers(s->model);
-    weapon = actorCreateAt(s->model, s->actor, s->w18);
+    weapon = actorCreateAt(s->model, s->actor, s->actorMemEnd);
     actorSetTexture(s->actor, 1, 0, id * 64 + 0x280, 0);
     if (p->c.portrait < 0x40) {
         actorSaveOpenEyes(s->actor);
     }
     actorSetClut(s->actor, 0, id * 2 + 0xF0);
     actorMoveUvDown(s->actor);
-    if (p->c.h20 != 0 && p->c.b2F != 0) {
+    if (p->c.weapon != 0 && p->c.hasWeapon != 0) {
         actorSetWeapon(s->actor, s->weapon, 0);
         actorSetWeapon(s->actor, s->weapon, 1);
-        actorMakeWeaponsAt(s->actor, weapon, s->w18);
+        actorMakeWeaponsAt(s->actor, weapon, s->actorMemEnd);
         if (gFighterLoad.mode != 0) {
             modelSetClut(weapon, id * 16 + 0x180, 0x1FF);
             weapon->uvAdd = id * 85 * 256;
@@ -1959,10 +1959,10 @@ void fighterLoadPlace(void) {
     s->z = s->actor->pos.vz = gGroundPlacesZ[form->place[id] >> 4];
     s->actor->flags |= 1;
     s->angle = s->homeAngle = form->angle[id] << 3;
-    p->c.b2E = 8;
+    p->c.turnTime = 8;
     s->wait = 8;
     fighterEnter(id);
-    charBits(id).f10 = gNewModelHasEyes;
+    charBits(id).modelEyes = gNewModelHasEyes;
     actorStartMotion(s->actor, 1, 0);
     actorUpdateMotion(s->actor);
     if (gFighterLoad.mode == 0) {
@@ -1975,12 +1975,12 @@ void fighterLoadPlace(void) {
     actorGetBox(s->actor, &s->actor->min, &s->actor->max);
     actorUpdateMatrices(s->actor);
     all = &gFighterStates[id];
-    actorAttachPoint(s->actor, 0xB, &all->s.vC, &m);
+    actorAttachPoint(s->actor, 0xB, &all->s.middle, &m);
     if (gFighterLoad.who >= 0x40) {
-        if (!(p->c.h14 & 0xC000)) {
+        if (!(p->c.sex & 0xC000)) {
             s32 w = (u16)randomRange(1, 2) << 14;
 
-            p->c.h14 |= w;
+            p->c.sex |= w;
         }
         charBits(id).eyes = 0;
     } else {
@@ -2012,25 +2012,25 @@ void fighterLoadElements(void) {
         monster = 0;
     }
     fighterSetName(k, name, monster, 0);
-    gFighters[k].s.h64 = gGridStartRows[gBattle.h124][k];
-    gFighters[k].s.h66 = gGridStartRowMonster;
+    gFighters[k].s.panelX = gPanelsX[gBattle.lastMember][k];
+    gFighters[k].s.panelY = gPanelsY;
     if (gFighterLoad.mode != 0) {
         if (gFighterLoad.who >= 0x40) {
             for (i = 0; i < 0x30; i++) {
-                p->c.h40[i] &= 0x3FFF;
+                p->c.grid[i] &= 0x3FFF;
             }
         }
         if (gFighterLoad.mode == 1) {
             gridLayOut();
         }
-        gFighterLoad.b2B = gFighterLoad.slot + 1;
+        gFighterLoad.arrived = gFighterLoad.slot + 1;
     }
-    s->b2D = 1;
+    s->panelOn = 1;
     gStatusRefresh.v = 1;
-    if (gFighters[gFighterLoad.slot].c.h20 != 0 && gFighters[gFighterLoad.slot].c.b2F != 0 && gFighterLoad.mode != 0) {
+    if (gFighters[gFighterLoad.slot].c.weapon != 0 && gFighters[gFighterLoad.slot].c.hasWeapon != 0 && gFighterLoad.mode != 0) {
         memFree(gFighterWeaponFile);
     }
-    gFighterLoad.b2A = 0;
+    gFighterLoad.cancelled = 0;
 }
 
 /* Go on loading. */
@@ -2075,7 +2075,7 @@ void fighterLoad(void) {
 
 /* Somebody else is to take the place of a fighter. */
 void fighterReplace(void) {
-    if (gFighterLoad.b2C) {
+    if (gFighterLoad.pipModel) {
         gFighterLoad.mode = 2;
     } else {
         gFighterLoad.mode = 1;
@@ -2204,7 +2204,7 @@ BattleAction *getBattleAction(void) {
 
 /* The same, but only while more of it is to come. */
 BattleAction *getBattleActionIfMore(void) {
-    if (gBattle.bEC < 3) {
+    if (gBattle.caster < 3) {
         if (gAttacksWaiting < 2) {
             return 0;
         }
@@ -2230,7 +2230,7 @@ void fighterTurnTo(u8 a, u8 b) {
     e = &gFighterStates[a];
     f = &gFighterStates[b];
     p = e->s.actor;
-    if ((u16)p->h146 != 8) {
+    if ((u16)p->signal != 8) {
         if (a != b) {
             e->s.actor->rot.vy = ratan2(p->pos.vx - f->s.actor->pos.vx, p->pos.vz - f->s.actor->pos.vz);
         } else {
@@ -2240,7 +2240,7 @@ void fighterTurnTo(u8 a, u8 b) {
         e->s.angle = t / 64;
         g = &gFighterStates[b];
         getMark(f->s.actor, 0, &mark, &m);
-        v = &g->s.v4;
+        v = &g->s.lookPoint;
         *v = *mark;
         ApplyMatrixSV(m, v, v);
         v->vx += m->t[0];
@@ -2270,7 +2270,7 @@ void targetFadeOthers(void) {
             }
         }
         gFighters[gBattle.target].s.actor->flags &= 0xFFFD;
-        if (gFighters[gBattle.target].s.h5C == 0) {
+        if (gFighters[gBattle.target].s.hidden == 0) {
             gFighters[gBattle.target].s.actor->flags &= 0xFFFC;
         }
     }
@@ -2294,7 +2294,7 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     s32 dead;
 
     w = &gFighterStates[a];
-    ApplyMatrixSV(gCameraMatrix, &w->s.vC, &o);
+    ApplyMatrixSV(gCameraMatrix, &w->s.middle, &o);
     o.vx += gCameraMatrix->t[0];
     i = 0;
     dead = kind & 1;
@@ -2304,19 +2304,19 @@ s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
 
         *f = 0;
         if (dead) {
-            if (hasFighterBit(gTakingPart, i) != 0 && ((FIGHTERS[i].s.w44 & 0x80) || FIGHTERS[i].c.hB8 == 0)) {
+            if (hasFighterBit(gTakingPart, i) != 0 && ((FIGHTERS[i].s.status & 0x80) || FIGHTERS[i].c.hp == 0)) {
                 SVECTOR *q = (SVECTOR *)((u8 *)v + k);
 
                 w = &gFighterStates[i];
-                ApplyMatrixSV(gCameraMatrix, &w->s.vC, q);
+                ApplyMatrixSV(gCameraMatrix, &w->s.middle, q);
                 q->vx += gCameraMatrix->t[0];
                 *f = 1;
             }
-        } else if (fighterIsAlive(i) != 0 && FIGHTERS[i].s.h60 == 0 && hasFighterBit(gCommands[18].kind /* FAKE: is gTakingPart; one struct once? */, i) != 0) {
+        } else if (fighterIsAlive(i) != 0 && FIGHTERS[i].s.noTarget == 0 && hasFighterBit(gCommands[18].kind /* FAKE: is gTakingPart; one struct once? */, i) != 0) {
             SVECTOR *q = (SVECTOR *)((u8 *)v + k);
 
             w = &gFighterStates[i];
-            ApplyMatrixSV(gCameraMatrix, &w->s.vC, q);
+            ApplyMatrixSV(gCameraMatrix, &w->s.middle, q);
             q->vx += gCameraMatrix->t[0];
             *f = 1;
         }
@@ -2411,13 +2411,13 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
         for (i = lo; i < hi; i++) {
             if (kind & 1) {
                 if (hasFighterBit(gTakingPart, i) != 0) {
-                    if ((gFighters[i].s.w44 & 0x80) || gFighters[i].c.hB8 == 0) {
+                    if ((gFighters[i].s.status & 0x80) || gFighters[i].c.hp == 0) {
                         ids[n] = i;
                         n++;
                     }
                 }
             } else {
-                if (fighterIsAlive(i) != 0 && gFighters[i].s.h60 == 0 && hasFighterBit(gTakingPart, i) != 0) {
+                if (fighterIsAlive(i) != 0 && gFighters[i].s.noTarget == 0 && hasFighterBit(gTakingPart, i) != 0) {
                     ids[n] = i;
                     n++;
                 }
@@ -2509,11 +2509,11 @@ void targetMove(u8 from, s32 kind, u8 dir) {
                 k = targetNextAround(k, 0, f);
                 if (f & 1) {
                     m = 0;
-                    if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.w44 & 0x80) || gFighters[k].c.hB8 == 0)) {
+                    if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.status & 0x80) || gFighters[k].c.hp == 0)) {
                         m = fighterBit(k);
                         break;
                     }
-                } else if (fighterIsAlive(k) != 0 && gFighters[k].s.h60 == 0) {
+                } else if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                     if (hasFighterBit(gTakingPart, k) != 0) {
                         m = fighterBit(k);
                     }
@@ -2526,11 +2526,11 @@ void targetMove(u8 from, s32 kind, u8 dir) {
                 k = targetNextAround(k, 1, f);
                 if (f & 1) {
                     m = 0;
-                    if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.w44 & 0x80) || gFighters[k].c.hB8 == 0)) {
+                    if (hasFighterBit(gTakingPart, k) != 0 && ((gFighters[k].s.status & 0x80) || gFighters[k].c.hp == 0)) {
                         m = fighterBit(k);
                         break;
                     }
-                } else if (fighterIsAlive(k) != 0 && gFighters[k].s.h60 == 0) {
+                } else if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                     if (hasFighterBit(gTakingPart, k) != 0) {
                         m = fighterBit(k);
                     }
@@ -2542,11 +2542,11 @@ void targetMove(u8 from, s32 kind, u8 dir) {
     }
     fighterTurnTo(gBattle.fighter, k);
     gBattle.target = k;
-    gBattle.hF8 = m;
-    gBattle.bFB = f & 0xF0;
+    gBattle.targetBits = m;
+    gBattle.targetKind = f & 0xF0;
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(m, i) != 0) {
-            gBattle.bFB++;
+            gBattle.targetKind++;
         }
     }
     if (!(f & 0x10)) {
@@ -2562,7 +2562,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     u16 m, m2;
     u8 none = 0;
 
-    gBattle.b142 = 0;
+    gBattle.noTarget = 0;
     if ((kind & 0xC0) == 0xC0) {
         lo = 0;
         k = 2;
@@ -2599,7 +2599,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
         m = 0;
         m2 = 0;
         for (i = 0; i < 3; i++) {
-            if (hasFighterBit(gTakingPart, i) != 0 && ((gFighters[i].s.w44 & 0x80) || gFighters[i].c.hB8 == 0)) {
+            if (hasFighterBit(gTakingPart, i) != 0 && ((gFighters[i].s.status & 0x80) || gFighters[i].c.hp == 0)) {
                 m |= fighterBit(i);
             }
         }
@@ -2625,7 +2625,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
             if (k >= hi) {
                 k = lo;
             }
-            if (fighterIsAlive(k) != 0 && gFighters[k].s.h60 == 0) {
+            if (fighterIsAlive(k) != 0 && gFighters[k].s.noTarget == 0) {
                 if (hasFighterBit(gTakingPart, k) != 0 && !(kind & 0x10)) {
                     m = fighterBit(k);
                 }
@@ -2633,7 +2633,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
             }
             cnt++;
             if (cnt >= 10) {
-                gBattle.b142 = 1;
+                gBattle.noTarget = 1;
                 k = 0;
                 m = 1;
                 break;
@@ -2642,11 +2642,11 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     }
     fighterTurnTo(gBattle.fighter, k);
     gBattle.target = k;
-    gBattle.hF8 = m;
-    gBattle.bFB = kind & 0xF0;
+    gBattle.targetBits = m;
+    gBattle.targetKind = kind & 0xF0;
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(m, i) != 0) {
-            gBattle.bFB++;
+            gBattle.targetKind++;
         }
     }
     if (show != 0 && !(kind & 0x10)) {
@@ -2718,11 +2718,11 @@ void targetDrawName(void) {
     q = &gBattle;
     do { /* FAKE: only steers register allocation */
     } while (0);
-    if ((q->bFB & 0xF) == 1) {
+    if ((q->targetKind & 0xF) == 1) {
         for (i = 0; i < 15; i++) {
             name[i] = gFighters[gBattle.target].nameGlyphs[i];
         }
-        if (gBattleScripts->b831 == 0) {
+        if (gBattleScripts->namesLettered == 0) {
             for (i = 0; i < 15; i++) {
                 if (name[i] == 100) {
                     name[i] = 0;
@@ -2735,9 +2735,9 @@ void targetDrawName(void) {
         s = name;
         n = 0;
     } else {
-        if ((q->bFB & 0xC0) == 0xC0) {
+        if ((q->targetKind & 0xC0) == 0xC0) {
             off = 0;
-        } else if (q->bFB & 0x80) {
+        } else if (q->targetKind & 0x80) {
             off = 15;
         } else {
             off = 30;
@@ -2769,38 +2769,38 @@ void targetDrawName(void) {
             goto again;
     } while (0);
     if (one) {
-        if (gFighters[gBattle.target].s.w44 & 0x400) {
+        if (gFighters[gBattle.target].s.status & 0x400) {
             fontSelect(0x10);
             fontDrawPlain(0xA, 0xB3, 0xC);
-            if (!(gFighters[gBattle.target].s.w44 & 0x400000)) {
+            if (!(gFighters[gBattle.target].s.status & 0x400000)) {
                 fontDrawPlain(0x37, 0xBB, 0xB);
             }
             fontSelect(0x7C);
-            fontDrawPlain(0x1E, 0xC5, gFighters[gBattle.target].c.h14 >> 14);
+            fontDrawPlain(0x1E, 0xC5, gFighters[gBattle.target].c.sex >> 14);
             fontDrawPlain(0x30, 0xC6, 3);
             fontDrawPlain(0x48, 0xC5, gColorGlyphs[gColorNumber[gFighters[gBattle.target].c.element >> 2]]);
-            if (gFighters[gBattle.target].s.w48 & 0x3F) {
-                fontDrawPlain(0x50, 0xC5, gColorGlyphs[gColorNumber[gFighters[gBattle.target].s.w48 & 0x3F]]);
+            if (gFighters[gBattle.target].s.status2 & 0x3F) {
+                fontDrawPlain(0x50, 0xC5, gColorGlyphs[gColorNumber[gFighters[gBattle.target].s.status2 & 0x3F]]);
             }
         }
-        if (gFighters[gBattle.target].s.w44 & 0x400000) {
+        if (gFighters[gBattle.target].s.status & 0x400000) {
             c = 0x808080;
-            if (gFighters[gBattle.target].c.h16 / 4 >= gFighters[gBattle.target].c.hB8) {
+            if (gFighters[gBattle.target].c.maxHp / 4 >= gFighters[gBattle.target].c.hp) {
                 c = 0x4080;
             }
-            if (gFighters[gBattle.target].c.h16 / 8 >= gFighters[gBattle.target].c.hB8) {
+            if (gFighters[gBattle.target].c.maxHp / 8 >= gFighters[gBattle.target].c.hp) {
                 c = 0x3080;
             }
             fontSelect(0x10);
             fontDrawColored(0x37, 0xBB, 0xB, c);
-            splitDigits(gFighters[gBattle.target].c.hB8);
+            splitDigits(gFighters[gBattle.target].c.hp);
             for (j = 0, f = 0; j < 6; j++) {
                 if (gDigits[j + 3] != 0 || f != 0 || j == 5) {
                     fontDrawColored(j * 8 + 5, 0xBB, gDigits[j + 3] + 1, c);
                 }
                 f++;
             }
-            splitDigits(gFighters[gBattle.target].c.h16);
+            splitDigits(gFighters[gBattle.target].c.maxHp);
             for (j = 0, f = 0, x2 = 0x3F0000; j < 6; j++) {
                 if (gDigits[j + 3] != 0xFF || f != 0) {
                     fontDrawColored(x2 >> 16, 0xBB, gDigits[j + 3] + 1, c);
@@ -2844,10 +2844,10 @@ s16 targetsShow(void) {
     memset(&r, 0, 8);
     targetDrawName();
     n = -1;
-    if (gMiddleView != 1 || gBattle.b112 == 2) {
+    if (gMiddleView != 1 || gBattle.cameraShot == 2) {
         PushMatrix();
         for (i = 0; i < 9; i++) {
-            if (hasFighterBit(gBattle.hF8, i)) {
+            if (hasFighterBit(gBattle.targetBits, i)) {
                 RotMatrixZYX_gte(&r, &m);
                 getMark(gFighters[i].s.actor, 0xE, &mark, &bone);
                 m.t[0] = gFighters[i].s.actor->pos.vx >> 12;
@@ -3006,7 +3006,7 @@ void menuSound(s32 sound) {
     Battle *d = &gBattle;
     u8 ok = 1;
 
-    if (d->b130 == 0) {
+    if (d->soundsOn == 0) {
         return;
     }
     if (d->running == 0) {
@@ -3181,7 +3181,7 @@ void targetFadeNobody(void) {
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
             gFighters[i].s.actor->flags &= 0xFFFD;
-            if (gFighters[i].c.hB8 != 0 && !(gFighters[i].s.w44 & 0x80) && gFighters[i].s.h5C == 0) {
+            if (gFighters[i].c.hp != 0 && !(gFighters[i].s.status & 0x80) && gFighters[i].s.hidden == 0) {
                 gFighters[i].s.actor->flags &= 0xFFFC;
             }
         }
@@ -3215,14 +3215,14 @@ void menuCamera(void) {
         flashMask1(0, 0, 0, -1, 10);
         gFlashEndsNext = 0;
     }
-    p = gMenuCameraShots[gBattle.b112];
+    p = gMenuCameraShots[gBattle.cameraShot];
     go = 1;
     if (gBattle.fighter == 0xFF)
         return;
-    if (gBattle.b112 == 1 && gBattle.fighter == gBattle.target) {
+    if (gBattle.cameraShot == 1 && gBattle.fighter == gBattle.target) {
         p = gMenuCameraShots[3];
     }
-    if ((gBattle.b112 == 1 || gBattle.b112 == 2) && (gMiddleView == 0 || gBattle.b112 == 2)) {
+    if ((gBattle.cameraShot == 1 || gBattle.cameraShot == 2) && (gMiddleView == 0 || gBattle.cameraShot == 2)) {
         if (gMenuCameraMoved == 0) {
             /* let the script "zen0" say where to, and move there */
             copyXYZ(keepEye, gCameraPos);
@@ -3251,15 +3251,15 @@ void menuCamera(void) {
     gMenuCameraMoved = 0;
     if (p->off)
         return;
-    if (gBattle.b11A == 0xFF && (p->flags & 2))
+    if (gBattle.scriptTurn == 0xFF && (p->flags & 2))
         return;
-    c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.b11A];
-    a = (((c->s.angle + p->angle) & 0x3F) << 6) + gBattle.h110 * p->turn;
+    c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.scriptTurn];
+    a = (((c->s.angle + p->angle) & 0x3F) << 6) + gBattle.cameraTurn * p->turn;
     if (!(p->flags & 1)) {
         gCameraPos.vx = (c->s.actor->pos.vx - rcos(a) * p->distance) >> 12;
         gCameraPos.vy = c->s.actor->top + (c->s.actor->pos.vy >> 12) - 0x100;
         gCameraPos.vz = (c->s.actor->pos.vz + rsin(a) * p->distance) >> 12;
-        c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.b11A];
+        c = &gFighterStates[!(p->flags & 2) ? gBattle.fighter : gBattle.scriptTurn];
     } else {
         c = &gFighterStates[gBattle.target];
     }
@@ -3269,7 +3269,7 @@ void menuCamera(void) {
             gCameraLookAt.vy = (c->s.actor->pos.vy >> 12) + c->s.actor->top * 2 / 3;
             gCameraLookAt.vz = c->s.actor->pos.vz >> 12;
         } else {
-            copyXYZ(gCameraLookAt, c->s.v4);
+            copyXYZ(gCameraLookAt, c->s.lookPoint);
         }
     }
     if (!(p->flags & 1)) {
@@ -3293,26 +3293,26 @@ void menuFighter(u8 n) {
 
     if (gPlayerLocked == 0) {
         d = &gBattle;
-        s = d->b10B;
+        s = d->menuMember;
         if (s == n) {
             if (d->running == 0) {
-                d->bEA = 0;
+                d->cursorOn = 0;
                 return;
             }
             if (gInterruptState == 1) {
                 gInterruptState = 2;
             }
-            if (d->b118 != 0) {
+            if (d->enemyFirst != 0) {
                 /* an enemy comes first */
-                d->b66 = 0xFF;
-                d->h68 = 0xFF;
-                d->b109 = 0;
-                d->b67 = 0;
-                d->b80 = 0;
-                d->h5C = 0x153;
-                d->b58 = 0;
+                d->namedRow = 0xFF;
+                d->helpedColumn = 0xFF;
+                d->inCombo = 0;
+                d->nameStep = 0;
+                d->helpLines = 0;
+                d->listX = 0x153;
+                d->listState = 0;
                 listMemoryFree();
-                d->bEA = 0;
+                d->cursorOn = 0;
                 gMenuWaits = 1;
                 return;
             }
@@ -3323,13 +3323,13 @@ void menuFighter(u8 n) {
             d->fighter = n;
             r = menuButtons(s);
             if (r == 0) {
-                d->b10A = 0;
-                gMenuActions[d->b103 * 4 + d->b108](d->b108);
-                if (d->b10A == 0)
+                d->menuNext = 0;
+                gMenuActions[d->menuPage * 4 + d->choice](d->choice);
+                if (d->menuNext == 0)
                     return;
-                d->b10B = d->b10A - 1;
+                d->menuMember = d->menuNext - 1;
             } else {
-                d->b10B = r - 1;
+                d->menuMember = r - 1;
             }
         }
     }
@@ -3347,14 +3347,14 @@ void menuParty(void) {
         if (d->running) {
             d->running = 0;
             k = d->fighter;
-            gHudBoxes[k].b11 = 0;
+            gHudBoxes[k].on = 0;
             gWindowStates[d->fighter] = 0;
             toolsNotify(1, k, d);
             gDisplayOn = 0;
         } else {
             d->running = 1;
             k = d->fighter;
-            gHudBoxes[k].b11 = 1;
+            gHudBoxes[k].on = 1;
             gWindowStates[d->fighter] = 1;
             toolsNotify(3, k, d);
             gDisplayOn = 1;
@@ -3368,7 +3368,7 @@ void menuParty(void) {
 
 /* The sign for the line of the menu that is chosen. */
 void menuDrawChoice(void) {
-    s32 n = gBattle.b108 + 1;
+    s32 n = gBattle.choice + 1;
 
     fontSelect(0);
     fontDraw(0x12C, 0x16, n, 2, 0x60606060);
@@ -3382,16 +3382,16 @@ void gridRowColors(void) {
     s32 i;
     Battle *d = &gBattle;
 
-    if (d->b5B != 0) {
-        switch (d->b58) {
+    if (d->listReady != 0) {
+        switch (d->listState) {
         case 0:
-            d->b59 = d->bEB;
-            if (d->b59 == 0) {
-                d->h62 = 0;
+            d->listFrom = d->gridFrom;
+            if (d->listFrom == 0) {
+                d->slideStep = 0;
             } else {
-                d->h62 = 0x3C;
+                d->slideStep = 0x3C;
             }
-            d->b58 = 3;
+            d->listState = 3;
         case 3:
             c = 0;
             break;
@@ -3401,9 +3401,9 @@ void gridRowColors(void) {
     }
     if (c) {
         for (i = 0; i < 10; i++) {
-            d->b94[i] = 0;
-            if (gStartGrids[gBattle.fighter][d->hE4 * 10 + i] != 0) {
-                s32 id = gStartGrids[gBattle.fighter][d->hE4 * 10 + i];
+            d->columnFonts[i] = 0;
+            if (gStartGrids[gBattle.fighter][d->gridRow * 10 + i] != 0) {
+                s32 id = gStartGrids[gBattle.fighter][d->gridRow * 10 + i];
 
                 e = &gBattleElements[id];
                 if (id == 0x150) {
@@ -3412,19 +3412,19 @@ void gridRowColors(void) {
                 }
                 f = e->color & 0xFC;
                 if ((e->color & 0xFC) == 0xFC) {
-                    d->b94[i] = gColorNumber[0x21];
+                    d->columnFonts[i] = gColorNumber[0x21];
                 } else {
-                    d->b94[i] = gColorNumber[f >> 2];
+                    d->columnFonts[i] = gColorNumber[f >> 2];
                 }
-                if (gFighters[gBattle.fighter].gridState[d->hE4 * 10 + i] & 0x81) {
-                    d->b94[i] += 7;
+                if (gFighters[gBattle.fighter].gridState[d->gridRow * 10 + i] & 0x81) {
+                    d->columnFonts[i] += 7;
                 }
             }
         }
-        d->b58 = 2;
-        d->b5B = 1;
-        d->b5A = 0;
-        d->b59 = d->bEB;
+        d->listState = 2;
+        d->listReady = 1;
+        d->listChanged = 0;
+        d->listFrom = d->gridFrom;
     }
 }
 
@@ -3437,17 +3437,17 @@ void gridDraw(void) {
     Battle *g = &gBattle;
     s32 b = gBattleFrame & 0x1F;
 
-    if (g->b5A != 0) {
+    if (g->listChanged != 0) {
         gridRowColors();
     }
-    g->b64++;
-    if (g->b64 > 8) {
+    g->rowsShown++;
+    if (g->rowsShown > 8) {
         do { /* FAKE: only steers register allocation */
-            g->b64 = 8;
+            g->rowsShown = 8;
         } while (0);
     }
-    for (i = 0; i < g->b64; i++) {
-        k = i > gFighters[gBattle.fighter].s.h2;
+    for (i = 0; i < g->rowsShown; i++) {
+        k = i > gFighters[gBattle.fighter].s.gridRow;
         for (j = 0; j < 10; j++) {
             if (gStartGrids[gBattle.fighter][i * 10 + j] != 0) {
                 id = gStartGrids[gBattle.fighter][i * 10 + j];
@@ -3459,7 +3459,7 @@ void gridDraw(void) {
                 }
                 c = gElementFonts[t];
                 if (c != 0) {
-                    if (i == g->hE4 && b >= 0x10) {
+                    if (i == g->gridRow && b >= 0x10) {
                         c = 0x50;
                     }
                     fontSelect(c);
@@ -3599,8 +3599,8 @@ void gridRowNames(void) {
     Battle *g = &gBattle;
     s32 i, a, b, t;
 
-    if (g->hE4 != g->b66) {
-        switch (g->b67) {
+    if (g->gridRow != g->namedRow) {
+        switch (g->nameStep) {
         case 0:
             a = 0;
             b = 3;
@@ -3625,20 +3625,20 @@ void gridRowNames(void) {
             bzero(gTextMemory1[i], 0x100);
             bzero(gTextMemory2[i], 0x100);
             bzero(gTextMemory3[i], 0x100);
-            g->b76[i] = g->b6C[i] = smallTextToVram3(gStartGrids[gBattle.fighter][g->hE4 * 10 + i], gTextMemory1[i], gTextMemory2[i], i, 1, gTextMemory3[i]);
-            t = 0x30 - g->b6C[i] / 2;
-            g->b6C[i] = t;
+            g->countX[i] = g->nameX[i] = smallTextToVram3(gStartGrids[gBattle.fighter][g->gridRow * 10 + i], gTextMemory1[i], gTextMemory2[i], i, 1, gTextMemory3[i]);
+            t = 0x30 - g->nameX[i] / 2;
+            g->nameX[i] = t;
             t += 0xC;
-            g->b76[i] += t;
+            g->countX[i] += t;
         }
         for (i = a; i < b; i++) {
             memFree(gTextMemory1[i]);
             memFree(gTextMemory2[i]);
             memFree(gTextMemory3[i]);
         }
-        if (++g->b67 == 4) {
-            g->b67 = 0;
-            g->b66 = g->hE4;
+        if (++g->nameStep == 4) {
+            g->nameStep = 0;
+            g->namedRow = g->gridRow;
             DrawSync(0);
         }
     }
@@ -3652,9 +3652,9 @@ void gridHelp(void) {
     DR_TPAGE *d;
     Battle *q = &gBattle;
 
-    if (q->b58 == 0) {
-        if (q->h68 != q->h106 && q->hE4 == q->b66) {
-            n = q->b80;
+    if (q->listState == 0) {
+        if (q->helpedColumn != q->line && q->gridRow == q->namedRow) {
+            n = q->helpLines;
             gTextMemory1[n + 11] = memAlloc(0x100, 1, 3);
             gTextMemory2[n + 11] = memAlloc(0x100, 0, 3);
             gTextMemory3[n] = memAlloc(0x100, 1, 3);
@@ -3667,7 +3667,7 @@ void gridHelp(void) {
             bzero(gHelpMemory1[n], 0x100);
             bzero(gHelpMemory2[n], 0x100);
             bzero(gHelpMemory3[n], 0x100);
-            smallTextToVram2(gStartGrids[q->fighter][q->hE4 * 10 + q->h106] * 3 + n, gTextMemory1[n + 11], gTextMemory2[n + 11], n, 0, gTextMemory3[n], gHelpMemory1[n], gHelpMemory2[n], gHelpMemory3[n]);
+            smallTextToVram2(gStartGrids[q->fighter][q->gridRow * 10 + q->line] * 3 + n, gTextMemory1[n + 11], gTextMemory2[n + 11], n, 0, gTextMemory3[n], gHelpMemory1[n], gHelpMemory2[n], gHelpMemory3[n]);
             DrawSync(0);
             memFree(gTextMemory1[n + 11]);
             memFree(gTextMemory2[n + 11]);
@@ -3675,14 +3675,14 @@ void gridHelp(void) {
             memFree(gHelpMemory1[n]);
             memFree(gHelpMemory2[n]);
             memFree(gHelpMemory3[n]);
-            q->h68 = 0xFF;
-            q->b80++;
-            if (q->b80 >= 3) {
-                q->h68 = q->h106;
+            q->helpedColumn = 0xFF;
+            q->helpLines++;
+            if (q->helpLines >= 3) {
+                q->helpedColumn = q->line;
             }
         }
-        for (n = 0; n < q->b80; n++) {
-            str = archiveText(2, gStartGrids[gBattle.fighter][q->hE4 * 10 + gBattle.h106] * 3 + n);
+        for (n = 0; n < q->helpLines; n++) {
+            str = archiveText(2, gStartGrids[gBattle.fighter][q->gridRow * 10 + gBattle.line] * 3 + n);
             x = 0;
             for (i = 0; i < 0x18; i++) {
                 p = (SPRT *)gPacket;
@@ -3734,12 +3734,12 @@ void drawStatusSigns(u32 status, s32 side) {
 
 /* Those of who has the turn, ... */
 void drawFighterStatus(void) {
-    drawStatusSigns(gFighters[gBattle.fighter].s.w44 & 0x22166139, 0);
+    drawStatusSigns(gFighters[gBattle.fighter].s.status & 0x22166139, 0);
 }
 
 /* ... and of the target. */
 void drawTargetStatus(void) {
-    drawStatusSigns(gFighters[gBattle.target].s.w44 & 0x22166139, 1);
+    drawStatusSigns(gFighters[gBattle.target].s.status & 0x22166139, 1);
 }
 
 /* The four lines of the menu. 0: attack, element, ..., 1: weak, medium, strong, element. */
@@ -3757,13 +3757,13 @@ void menuDrawLines(u8 menu) {
         if (gFighters[gBattle.fighter].s.stamina == 0) {
             gMenuLineColors[0] = 0x40404040;
         }
-        if (gFighters[gBattle.fighter].s.h2 >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
+        if (gFighters[gBattle.fighter].s.gridRow >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
             gMenuLineColors[1] = 0x80808080;
         } else {
             gMenuLineColors[1] = 0x40404040;
         }
-        if (gFighters[gBattle.fighter].s.h2 >= 0) {
-            for (i = 0; i < (gFighters[gBattle.fighter].s.h2 + 1) * 10; i++) {
+        if (gFighters[gBattle.fighter].s.gridRow >= 0) {
+            for (i = 0; i < (gFighters[gBattle.fighter].s.gridRow + 1) * 10; i++) {
                 if (gStartGrids[gBattle.fighter][i] != 0 && !(gFighters[gBattle.fighter].gridState[i] & 0x40)) {
                     none = 0;
                     break;
@@ -3780,11 +3780,11 @@ void menuDrawLines(u8 menu) {
         break;
     case 1:
         m = -1;
-        if (gFighters[gBattle.fighter].s.w48 & STATUS2_VIGORA) {
+        if (gFighters[gBattle.fighter].s.status2 & STATUS2_VIGORA) {
             m = 0xFFFFFF00;
         }
         h = gFighters[gBattle.fighter].s.stamina;
-        if (gFighters[gBattle.fighter].s.w44 & STATUS_FATIGUE) {
+        if (gFighters[gBattle.fighter].s.status & STATUS_FATIGUE) {
             for (i = 0; i < 3; i++) {
                 if (h < gAttackLevels[i]) {
                     gMenuLineColors[i] = m & 0x40404040;
@@ -3800,13 +3800,13 @@ void menuDrawLines(u8 menu) {
             gMenuLineColors[1] = gStaminaColors[h + 1] & m;
             gMenuLineColors[2] = gStaminaColors[h + 2] & m;
         }
-        if (gFighters[gBattle.fighter].s.h2 >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
+        if (gFighters[gBattle.fighter].s.gridRow >= 0 && gFighters[gBattle.fighter].s.stamina != 0) {
             gMenuLineColors[3] = 0x80808080;
         } else {
             gMenuLineColors[3] = 0x40404040;
         }
-        if (gFighters[gBattle.fighter].s.h2 >= 0) {
-            for (i = 0; i < (gFighters[gBattle.fighter].s.h2 + 1) * 10; i++) {
+        if (gFighters[gBattle.fighter].s.gridRow >= 0) {
+            for (i = 0; i < (gFighters[gBattle.fighter].s.gridRow + 1) * 10; i++) {
                 if (gStartGrids[gBattle.fighter][i] != 0 && !(gFighters[gBattle.fighter].gridState[i] & 0x40)) {
                     none = 0;
                     break;
@@ -3834,7 +3834,7 @@ void menuDrawChances(void) {
 
     fontSelect(4);
     for (i = 0; i < 3; i++) {
-        v = gBattle.h146[i];
+        v = gBattle.chances[i];
         if (v >= 100) {
             v = 99;
         }
@@ -3851,22 +3851,22 @@ void menuDrawChances(void) {
 void menuDraw(void) {
     u8 ok = 1;
 
-    gBattle.bEA = 0;
-    if (gBattle.running != 0 && gBattle.b118 == 0) {
+    gBattle.cursorOn = 0;
+    if (gBattle.running != 0 && gBattle.enemyFirst == 0) {
         if (gControllers->held & 0x100) {
             ok = gEffectRuns == 0;
         }
         if (ok) {
-            switch (gBattle.b103) {
+            switch (gBattle.menuPage) {
             case 1:
                 menuDrawLines(0);
-                gBattle.bEA = 1;
+                gBattle.cursorOn = 1;
                 menuDrawChoice();
                 drawFighterStatus();
-                gBattle.b64 = 0;
+                gBattle.rowsShown = 0;
                 break;
             case 2:
-                switch (gBattle.b108) {
+                switch (gBattle.choice) {
                 case 0:
                     targetsShow();
                     drawTargetStatus();
@@ -3879,11 +3879,11 @@ void menuDraw(void) {
                 }
                 break;
             case 3:
-                switch (gBattle.b108) {
+                switch (gBattle.choice) {
                 case 0:
                     menuDrawLines(1);
                     menuDrawChances();
-                    gBattle.bEA = 1;
+                    gBattle.cursorOn = 1;
                     break;
                 case 1:
                     if (((s32 (*)(void))targetsShow)() == 0) { /* FAKE: declared s32 where it was used */
@@ -3914,14 +3914,14 @@ void elementNameToVram(u8 player) {
     if (player == 0) {
         Element *e = &gBattleElements[d->element];
 
-        if (e->b7 == 5) {
+        if (e->effect == 5) {
             n = 0x1FF;
         }
     }
-    d->b76[0] = d->b6C[0] = smallTextToVram3(n, gTextMemory1[0], gTextMemory2[0], 0, 1, gTextMemory3[0]);
-    w = d->b6C[0];
-    d->b6C[0] = 0x30 - (w >> 1);
-    d->b76[0] = d->b76[0] + 0xC + d->b6C[0];
+    d->countX[0] = d->nameX[0] = smallTextToVram3(n, gTextMemory1[0], gTextMemory2[0], 0, 1, gTextMemory3[0]);
+    w = d->nameX[0];
+    d->nameX[0] = 0x30 - (w >> 1);
+    d->countX[0] = d->countX[0] + 0xC + d->nameX[0];
     DrawSync(0);
     memFree(gTextMemory1[0]);
     memFree(gTextMemory2[0]);
@@ -3946,9 +3946,9 @@ void drawElementName(s32 n, u8 now) {
     g = &gBattle;
     if (gElementNameOfPlayer != 0 && (gFighters[g->fighter].gridState[gGridPlace] & 0x700) && (gFighters[g->fighter].gridState[gGridPlace] & 0xE)) {
         fontSelect(0xA8);
-        fontDrawPlain(g->h5C + g->b76[n] - 6, g->h5E + 4, (gFighters[g->fighter].gridState[gGridPlace] >> 15) + 1);
+        fontDrawPlain(g->listX + g->countX[n] - 6, g->listY + 4, (gFighters[g->fighter].gridState[gGridPlace] >> 15) + 1);
         splitDigits((gFighters[g->fighter].gridState[gGridPlace] & 0x700) >> 8);
-        fontDrawPlain(g->h5C + g->b76[n], g->h5E + 4, gDigits[8] + 2);
+        fontDrawPlain(g->listX + g->countX[n], g->listY + 4, gDigits[8] + 2);
         f[n] = 1;
     }
     if (now == 0) {
@@ -3956,7 +3956,7 @@ void drawElementName(s32 n, u8 now) {
     } else {
         if (gHitWho >= 3) {
             t = &gBattleElements[id];
-            if (t->b7 == 5) {
+            if (t->effect == 5) {
                 id = 0x1FF;
             }
         }
@@ -3969,8 +3969,8 @@ void drawElementName(s32 n, u8 now) {
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
-        p->x0 = g->h5C + x + (g->b6C[n] + 0xC) - f[n] * 6;
-        p->y0 = g->h5E + 2;
+        p->x0 = g->listX + x + (g->nameX[n] + 0xC) - f[n] * 6;
+        p->y0 = g->listY + 2;
         p->w = 0xC;
         p->h = 0xC;
         u = i % 4 * 16;
@@ -3982,8 +3982,8 @@ void drawElementName(s32 n, u8 now) {
         p = (SPRT *)gPacket;
         gPacket = (u8 *)(p + 1);
         memmove(p, o, sizeof(SPRT));
-        p->x0 = g->h5C + x + (g->b6C[n] + 0xD) - f[n] * 6;
-        p->y0 = g->h5E + 3;
+        p->x0 = g->listX + x + (g->nameX[n] + 0xD) - f[n] * 6;
+        p->y0 = g->listY + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDrawBuffer->ot2, p);
         x += gLetterWidths[*str - ' '];
@@ -4001,15 +4001,15 @@ void drawUsedElement(void) {
         Battle *d = &gBattle;
         u8 k;
 
-        d->h5C = 8;
-        d->h5E = 0x16;
-        if (d->b81)
+        d->listX = 8;
+        d->listY = 0x16;
+        if (d->color)
             drawElementName(0, 1);
-        if (d->bE9) {
+        if (d->isTech) {
             fontSelect(0xB4);
             fontDrawPlain(8, 0x16, 1);
         } else {
-            k = d->b81;
+            k = d->color;
             if (k == 0x3F)
                 k = 0x21;
             if (k) {
@@ -4137,10 +4137,10 @@ void listKeepBackground() {
     if (gBackgroundReady != 0) {
         p = &gBattle;
         for (i = 0; i < 10; i++) {
-            if (p->b94[i] != 0) {
-                gBattle.r[i].x = gShownArea.x + gListSlideBackX[p->h62];
+            if (p->columnFonts[i] != 0) {
+                gBattle.r[i].x = gShownArea.x + gListSlideBackX[p->slideStep];
                 gBattle.r[i].y = gShownArea.y + i * 15 + 0x3C;
-                gBattle.r[i].w = gListSlideBackW[p->h62];
+                gBattle.r[i].w = gListSlideBackW[p->slideStep];
                 gBattle.r[i].h = 0x10;
                 MoveImage2(&gBattle.r[i], 0x1C0, i * 16 + 0x100);
             }
@@ -4168,36 +4168,36 @@ void listDrawNames(void) {
     SPRT *p, *q;
     DR_TPAGE *m;
 
-    if (g->b66 != g->hE4)
+    if (g->namedRow != g->gridRow)
         return;
     for (i = 0; i < 10; i++) {
         used[i] = 0;
-        f = gFighters[gBattle.fighter].gridState[g->hE4 * 10 + i];
+        f = gFighters[gBattle.fighter].gridState[g->gridRow * 10 + i];
         if (f & 0x10) {
-            e = gFighters[gBattle.fighter].gridSave[g->hE4 * 10 + i];
+            e = gFighters[gBattle.fighter].gridSave[g->gridRow * 10 + i];
             if (!(e & 1)) {
-                c = gSave.b3374[e >> 1] & 7;
+                c = gSave.gridUses[e >> 1] & 7;
             } else {
-                c = (gSave.b3374[e >> 1] & 0x70) >> 4;
+                c = (gSave.gridUses[e >> 1] & 0x70) >> 4;
             }
-            displayFontDraw(g->h5C + 0x72, i * 15 + 0x3F, gDisplayFonts[0x12], 10, 0, 0x80808080, 0);
-            displayFontDraw(g->h5C + 0x78, i * 15 + 0x3F, gDisplayFonts[0x12], c + 11, 0, 0x80808080, 0);
+            displayFontDraw(g->listX + 0x72, i * 15 + 0x3F, gDisplayFonts[0x12], 10, 0, 0x80808080, 0);
+            displayFontDraw(g->listX + 0x78, i * 15 + 0x3F, gDisplayFonts[0x12], c + 11, 0, 0x80808080, 0);
         }
         k = f & 0x700;
-        if (k && gStartGrids[gBattle.fighter][g->hE4 * 10 + i] && !(f & 0x40) && (f & 0xE)) {
+        if (k && gStartGrids[gBattle.fighter][g->gridRow * 10 + i] && !(f & 0x40) && (f & 0xE)) {
             col = 0x80808080;
             if (f & 0x81) {
                 col = 0x40404040;
             }
-            displayFontDraw(g->h5C + g->b76[i] - 6, i * 15 + 0x40, gDisplayFonts[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
-            displayFontDraw(g->h5C + g->b76[i], i * 15 + 0x40, gDisplayFonts[0x12], (k >> 8) + 2, 0, col, 0);
+            displayFontDraw(g->listX + g->countX[i] - 6, i * 15 + 0x40, gDisplayFonts[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
+            displayFontDraw(g->listX + g->countX[i], i * 15 + 0x40, gDisplayFonts[0x12], (k >> 8) + 2, 0, col, 0);
             used[i] = 1;
         }
     }
     for (i = 0; i < 10; i++) {
         x = 0;
-        sel = ((gFighters[gBattle.fighter].gridState[g->hE4 * 10 + i] & 0xC1) != 0) * 2;
-        s = archiveText(4, gStartGrids[gBattle.fighter][g->hE4 * 10 + i]);
+        sel = ((gFighters[gBattle.fighter].gridState[g->gridRow * 10 + i] & 0xC1) != 0) * 2;
+        s = archiveText(4, gStartGrids[gBattle.fighter][g->gridRow * 10 + i]);
         for (j = 0; j < 12; j++) {
             p = (SPRT *)gListPacket;
             gListPacket += sizeof(SPRT);
@@ -4205,7 +4205,7 @@ void listDrawNames(void) {
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
-            p->x0 = g->h5C + x + (g->b6C[i] + 12) - used[i] * 6;
+            p->x0 = g->listX + x + (g->nameX[i] + 12) - used[i] * 6;
             p->y0 = i * 15 + 0x3E;
             p->w = 12;
             p->h = 12;
@@ -4216,7 +4216,7 @@ void listDrawNames(void) {
             q = (SPRT *)gListPacket;
             gListPacket += sizeof(SPRT);
             memmove(q, p, sizeof(SPRT));
-            q->x0 = g->h5C + x + (g->b6C[i] + 13) - used[i] * 6;
+            q->x0 = g->listX + x + (g->nameX[i] + 13) - used[i] * 6;
             q->y0 = i * 15 + 0x3F;
             q->clut = GetClut(clutX(j, sel + 1), 0xFF);
             AddPrim(gDisplayOt, q);
@@ -4245,13 +4245,13 @@ void listDrawChosen(s32 n) {
     x = 0;
     f[n] = 0;
     g = &gBattle;
-    if ((gFighters[g->fighter].gridState[g->hE4 * 10 + n] & 0x700) && (gFighters[g->fighter].gridState[g->hE4 * 10 + n] & 0xE)) {
+    if ((gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0x700) && (gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0xE)) {
         i = 0x80808080;
-        displayFontDraw(g->h5C + g->b76[n] - 6, g->h5E + 4, gDisplayFonts[0x12], (gFighters[g->fighter].gridState[g->hE4 * 10 + n] >> 15) + 1, 0, i, 0);
-        displayFontDraw(g->h5C + g->b76[n], g->h5E + 4, gDisplayFonts[0x12], ((gFighters[g->fighter].gridState[g->hE4 * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
+        displayFontDraw(g->listX + g->countX[n] - 6, g->listY + 4, gDisplayFonts[0x12], (gFighters[g->fighter].gridState[g->gridRow * 10 + n] >> 15) + 1, 0, i, 0);
+        displayFontDraw(g->listX + g->countX[n], g->listY + 4, gDisplayFonts[0x12], ((gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
         f[n] = 1;
     }
-    str = archiveText(4, gStartGrids[gBattle.fighter][g->hE4 * 10 + n]);
+    str = archiveText(4, gStartGrids[gBattle.fighter][g->gridRow * 10 + n]);
     for (i = 0; i < 12; i++) {
         p = (SPRT *)gListPacket;
         gListPacket = (u8 *)(p + 1);
@@ -4259,8 +4259,8 @@ void listDrawChosen(s32 n) {
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
-        p->x0 = g->h5C + x + (g->b6C[n] + 0xC) - f[n] * 6;
-        p->y0 = g->h5E + 2;
+        p->x0 = g->listX + x + (g->nameX[n] + 0xC) - f[n] * 6;
+        p->y0 = g->listY + 2;
         p->w = 0xC;
         p->h = 0xC;
         u = i % 4 * 16;
@@ -4272,8 +4272,8 @@ void listDrawChosen(s32 n) {
         p = (SPRT *)gListPacket;
         gListPacket = (u8 *)(p + 1);
         memmove(p, o, sizeof(SPRT));
-        p->x0 = g->h5C + x + (g->b6C[n] + 0xD) - f[n] * 6;
-        p->y0 = g->h5E + 3;
+        p->x0 = g->listX + x + (g->nameX[n] + 0xD) - f[n] * 6;
+        p->y0 = g->listY + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDisplayOt, p);
         x += gLetterWidths[*str - ' '];
@@ -4286,7 +4286,7 @@ void listDrawChosen(s32 n) {
 }
 
 extern s16 gBattleLine; /* FAKE: is gBattle.h106 */
-/* The element list; b58: 2, 1: comes in, 0: there, 3: goes, 4: gone. */
+/* The element list; listState: 2, 1: comes in, 0: there, 3: goes, 4: gone. */
 void listMove(void) {
     RECT r;
     s32 i, c;
@@ -4294,37 +4294,37 @@ void listMove(void) {
 
     listKeepBackground(0);
     p = &gBattle;
-    p->b6A = 0;
-    switch (p->b58) {
+    p->chosenStep = 0;
+    switch (p->listState) {
     case 0:
     case 4:
         listDrawNames();
         break;
     case 2:
-        p->b59 = p->bEB;
-        if (p->b59 != 0) {
-            p->h62 = 0x14;
+        p->listFrom = p->gridFrom;
+        if (p->listFrom != 0) {
+            p->slideStep = 0x14;
         } else {
-            p->h62 = 0x28;
+            p->slideStep = 0x28;
         }
-        p->b58 = 1;
+        p->listState = 1;
     case 1:
-        p->h5C = gListSlideX[p->h62];
-        p->h62++;
-        if (gListSlideX[p->h62] == 0) {
-            p->b58 = 0;
+        p->listX = gListSlideX[p->slideStep];
+        p->slideStep++;
+        if (gListSlideX[p->slideStep] == 0) {
+            p->listState = 0;
         }
         break;
     case 3:
-        p->h5C = gListSlideX[p->h62];
-        p->h62++;
-        if (gListSlideX[p->h62] == 0) {
-            p->b58 = 4;
+        p->listX = gListSlideX[p->slideStep];
+        p->slideStep++;
+        if (gListSlideX[p->slideStep] == 0) {
+            p->listState = 4;
         }
         break;
     }
     for (i = 0; i < 10; i++) {
-        if (p->b94[i] != 0) {
+        if (p->columnFonts[i] != 0) {
             r.x = 0x1C0;
             r.y = i * 16 + 0x100;
             r.w = p->r[i].w;
@@ -4339,19 +4339,19 @@ void listMove(void) {
                 }
             }
             MoveImage2(&r, p->r[i].x, p->r[i].y);
-            if (p->b58 == 0 && gBattleLine == i) {
+            if (p->listState == 0 && gBattleLine == i) {
                 if (++gListBlinkFrames >= 4) {
                     gListBlinkFrames = 0;
-                    p->h60++;
+                    p->blinkStep++;
                 }
-                if (p->h60 >= 4) {
-                    p->h60 = 0;
+                if (p->blinkStep >= 4) {
+                    p->blinkStep = 0;
                 }
-                c = gListBlinkSprites[p->h60];
+                c = gListBlinkSprites[p->blinkStep];
             } else {
-                c = gListSlideSprites[p->h62];
+                c = gListSlideSprites[p->slideStep];
             }
-            displayFontDraw(p->h5C, i * 15 + 0x3C, gDisplayFonts[p->b94[i]], c, 0, 0x808080, 0);
+            displayFontDraw(p->listX, i * 15 + 0x3C, gDisplayFonts[p->columnFonts[i]], c, 0, 0x808080, 0);
         }
     }
 }
@@ -4366,44 +4366,44 @@ void listChosenMove(void) {
     u8 k;
     s32 unused[2];
 
-    if (g->b6A != 3) {
+    if (g->chosenStep != 3) {
         listKeepBackground(1);
     }
-    switch (g->b6A) {
+    switch (g->chosenStep) {
     case 0:
-        g->h60++;
-        if (g->h60 >= 13) {
-            g->h60 = 12;
-            g->b6A = 1;
-            g->h5E = g->h106 * 15 + 0x3C;
+        g->blinkStep++;
+        if (g->blinkStep >= 13) {
+            g->blinkStep = 12;
+            g->chosenStep = 1;
+            g->listY = g->line * 15 + 0x3C;
         }
         break;
     case 2:
-        g->b6A = 3;
+        g->chosenStep = 3;
         break;
     case 1:
-        g->h5E -= 0x16;
-        if (g->h5E < 0x16) {
-            g->h5E = 0x16;
-            g->b6A = 2;
+        g->listY -= 0x16;
+        if (g->listY < 0x16) {
+            g->listY = 0x16;
+            g->chosenStep = 2;
         }
         break;
     }
     for (i = 0; i < 10; i++) {
-        if (g->b94[i] != 0) {
-            if (g->b6A == 0) {
-                g->h5E = i * 15 + 0x3C;
+        if (g->columnFonts[i] != 0) {
+            if (g->chosenStep == 0) {
+                g->listY = i * 15 + 0x3C;
             }
-            if (gBattle.h106 == i) {
+            if (gBattle.line == i) {
                 listDrawChosen(i);
                 n = 3;
             } else {
-                n = gListSlideSprites[0x50 + g->h60];
+                n = gListSlideSprites[0x50 + g->blinkStep];
             }
-            displayFontDraw(g->h5C, g->h5E, gDisplayFonts[g->b94[i]], n, 0, 0x808080, 0);
+            displayFontDraw(g->listX, g->listY, gDisplayFonts[g->columnFonts[i]], n, 0, 0x808080, 0);
         }
     }
-    k = gBattle.h106;
+    k = gBattle.line;
     if (gDisplayNameWanted != 0) {
         RECT r;
         RECT *q = &r;
@@ -4415,7 +4415,7 @@ void listChosenMove(void) {
         MoveImage2(q, 0x200, 0xE0);
         gDisplayNameWanted = 0;
     }
-    k = gBattle.h106;
+    k = gBattle.line;
     gListChosen = k;
 }
 
@@ -4425,9 +4425,9 @@ void fieldColorsMove(void) {
     u8 c;
 
     if (!(gBattleFrame & 1)) {
-        if (gBattle.b6B != 0 && gBattle.bE6 - 1 >= gBattle.b6B) {
-            if (gBattle.bE8 == 0) {
-                if (gBattle.bE7 == 0) {
+        if (gBattle.fieldStep != 0 && gBattle.fieldSteps - 1 >= gBattle.fieldStep) {
+            if (gBattle.fieldWait == 0) {
+                if (gBattle.fieldReplaced == 0) {
                     Element *e = &gBattleElements[gBattle.element];
                     s32 t = e->color >> 2;
 
@@ -4449,7 +4449,7 @@ void fieldColorsMove(void) {
                     }
                 }
             }
-            gBattle.b6B++;
+            gBattle.fieldStep++;
         }
     }
 }
@@ -4504,7 +4504,7 @@ void comboDraw(void) {
     u8 *p;
     u8 done;
 
-    n = gBattle.b12F;
+    n = gBattle.ncombo;
     i = 0;
     off = 0;
     if (gComboBlinkAgain != 0) {
@@ -4522,7 +4522,7 @@ void comboDraw(void) {
     if (n != 0) {
         do {
             p = &((u8 *)&gBattle)[i]; /* FAKE: p[0x128] is b128[i] */
-            done = i < gBattle.b134;
+            done = i < gBattle.comboDone;
             if (p[0x128] < 3) {
                 y = 0xC4 - off;
                 comboDrawShape(0xC, y, p[0x128], 0, done);
@@ -4541,32 +4541,32 @@ void menuCursor(u8 first) {
 
     switch (gBattleButtons[0]) {
     case 2:
-        gBattle.h106++;
-        if (gBattle.h106 >= 4) {
-            gBattle.h106 = 0;
+        gBattle.line++;
+        if (gBattle.line >= 4) {
+            gBattle.line = 0;
         }
         menuSound(1);
         gBattleButtons[0] = 0;
         if (first != 0) {
-            gBattle.b108 = gBattle.h106;
+            gBattle.choice = gBattle.line;
         }
         break;
     case 4:
-        gBattle.h106--;
-        if (gBattle.h106 < 0) {
-            gBattle.h106 = 3;
+        gBattle.line--;
+        if (gBattle.line < 0) {
+            gBattle.line = 3;
         }
         menuSound(1);
         gBattleButtons[0] = 0;
         if (first != 0) {
-            gBattle.b108 = gBattle.h106;
+            gBattle.choice = gBattle.line;
         }
         break;
     }
-    if (gBattle.b144 != 0 && gBattle.bEA != 0) {
+    if (gBattle.displayOn != 0 && gBattle.cursorOn != 0) {
         t = (gBattleFrame >> 4) & 1;
         if (filesLoading() == 0) {
-            displayFontDraw(gBattleMenuX + 2, gBattleMenuY - 0x2A + gBattle.h106 * 10, gDisplayFonts[0x11], t + 1, 0, 0x808080, 1);
+            displayFontDraw(gBattleMenuX + 2, gBattleMenuY - 0x2A + gBattle.line * 10, gDisplayFonts[0x11], t + 1, 0, 0x808080, 1);
         }
     }
 }
@@ -4574,32 +4574,32 @@ void menuCursor(u8 first) {
 /* What the display does for each stage of the menu. */
 void displayMenu(void) {
     fieldColorsMove();
-    if (gBattle.running != 0 && gBattle.b118 == 0) {
-        if (gBattle.h10E != 0) {
-            gBattle.h10C += 8;
-            if (gBattle.h10C >= 0x80) {
-                gBattle.h10C = 0x80;
-                gBattle.h10E = 0;
+    if (gBattle.running != 0 && gBattle.enemyFirst == 0) {
+        if (gBattle.pulseUp != 0) {
+            gBattle.pulse += 8;
+            if (gBattle.pulse >= 0x80) {
+                gBattle.pulse = 0x80;
+                gBattle.pulseUp = 0;
             }
         } else {
-            gBattle.h10C -= 8;
-            if (gBattle.h10C <= -0x80) {
-                gBattle.h10C = -0x80;
-                gBattle.h10E = 1;
+            gBattle.pulse -= 8;
+            if (gBattle.pulse <= -0x80) {
+                gBattle.pulse = -0x80;
+                gBattle.pulseUp = 1;
             }
         }
-        switch (gBattle.b103) {
+        switch (gBattle.menuPage) {
         case 1:
             menuCursor(1);
             break;
         case 2:
             gDisplayNameWanted = 1;
-            if (gBattle.b108 == 1 && gListMemoryThere != 0) {
+            if (gBattle.choice == 1 && gListMemoryThere != 0) {
                 listMove();
             }
             break;
         case 3:
-            switch (gBattle.b108) {
+            switch (gBattle.choice) {
             case 0:
                 comboDraw();
                 menuCursor(0);
@@ -4612,12 +4612,12 @@ void displayMenu(void) {
             }
             break;
         case 4:
-            if (gBattle.b108 == 1 && gListMemoryThere != 0) {
+            if (gBattle.choice == 1 && gListMemoryThere != 0) {
                 listChosenMove();
             }
             break;
         case 5:
-            if (gBattle.b108 == 0) {
+            if (gBattle.choice == 0) {
                 comboDraw();
             }
             break;
@@ -4635,17 +4635,17 @@ void boxesDraw(void) {
     for (i = 0; i < 5; i++) {
         HudBox *p = &gHudBoxes[i];
 
-        if (p->b11 != 0) {
-            if (p->b10 != 0 && p->b13 == 1) {
-                k = p->b12;
+        if (p->on != 0) {
+            if (p->grows != 0 && p->state == 1) {
+                k = p->speed;
                 while (--k != 0) {
                     u32 g, h;
 
-                    g = p->h8 + p->hC;
-                    h = p->hA + p->hE;
-                    p->h8 = g;
+                    g = p->nowW + p->stepW;
+                    h = p->nowH + p->stepH;
+                    p->nowW = g;
                     g &= 0xFFFF;
-                    p->hA = h;
+                    p->nowH = h;
                     h &= 0xFFFF;
                     x = g >> 8;
                     y = h >> 8;
@@ -4663,14 +4663,14 @@ void boxesDraw(void) {
                     gWindowStates[1] = 0;
                     gWindowStates[0] = 0;
                 } else {
-                    p->b13 = 2;
+                    p->state = 2;
                 }
             } else {
                 x = p->w;
                 y = p->h;
-                p->b13 = 2;
+                p->state = 2;
             }
-            if (p->b13 != 2) {
+            if (p->state != 2) {
                 s16 x1 = p->x - 6;
                 s32 ty = p->y + 5;
                 s16 y0 = ty;
@@ -4719,7 +4719,7 @@ void boxesDraw(void) {
                 }
             }
         } else {
-            p->b13 = 0;
+            p->state = 0;
         }
     }
 }
@@ -4845,7 +4845,7 @@ void displayFontDraw(s16 x, s16 y, s32 font, s32 n, s32 semi, s32 color, u8 smal
 void displayStep(void) {
     s32 unused[2];
 
-    gBattle.h110 += 2;
+    gBattle.cameraTurn += 2;
     displayMenu();
     boxesDraw();
     windowsMove();
@@ -5009,10 +5009,10 @@ void textVblank(void) {
     if (gSpeedButtonsWork && (gControllers->held & 2))
         n = 2;
     d = &gBattle;
-    if (d->h140) {
-        if (d->h13E == 0 || --d->h13E == 0) {
+    if (d->messageOpen) {
+        if (d->messageTime == 0 || --d->messageTime == 0) {
             windowClose(3, 1);
-            d->h140 = 0;
+            d->messageOpen = 0;
         }
     }
     gTextFrameOdd = !gTextFrameOdd;
@@ -5033,28 +5033,28 @@ void textStart(s32 i, TextWindow *p, s32 lo, s32 hi) {
     u8 *t;
 
     p->buffer = 1;
-    p->b26 = i ^ 1;
+    p->isMessage = i ^ 1;
     p->b = 0x80;
     p->g = 0x80;
     p->r = 0x80;
     t = p->text;
-    p->b3B = 0;
-    p->b3A = 0;
-    p->b39 = 0;
-    p->b38 = 0;
-    p->h40 = 0;
-    p->b35 = 0;
-    p->b33 = 0;
-    p->b32 = 0;
+    p->pageLeft = 0;
+    p->pagePlane = 0;
+    p->pageV = 0;
+    p->pageU = 0;
+    p->ntext = 0;
+    p->firstLetter = 0;
+    p->noButton = 0;
+    p->endState = 0;
     p->waits = 0;
     p->nwaits = 0;
     p->inserted = 0;
-    p->h1E = 0;
+    p->nread = 0;
     p->nloaded = 0;
     p->length = hi - lo;
-    p->b2B = i + 3;
+    p->window = i + 3;
     p->loading = 1;
-    p->b37 = 1;
+    p->on = 1;
     p->next = t;
     p->shown = p->text;
 }
@@ -5072,8 +5072,8 @@ void messageLoad(void) {
         hi = x[1].offset;
         m->text = gBattleTexts + lo;
         textStart(0, m, lo, hi);
-        m->h18 = 0x3C0;
-        m->h1A = 0x1EA;
+        m->vramX = 0x3C0;
+        m->vramY = 0x1EA;
         m->x = 0x20;
         m->y = 0x90;
         s->stage = 2;
@@ -5082,15 +5082,15 @@ void messageLoad(void) {
 
 /* Open the window for it. */
 void messageOpen(void) {
-    if (gMessages[gMessageShown & 0xF].b6) {
+    if (gMessages[gMessageShown & 0xF].ready) {
         Battle *d;
 
         windowOpen(3, 0x20, 0x90, 0x100, 10, 0, 0, 0, 0x10);
         d = &gBattle;
-        d->h13E = 0x78;
-        d->h140 = 1;
+        d->messageTime = 0x78;
+        d->messageOpen = 1;
         gMessages[gMessageShown & 0xF].stage = 3;
-        gMessages[gMessageShown & 0xF].b6 = 0;
+        gMessages[gMessageShown & 0xF].ready = 0;
     }
 }
 
@@ -5202,25 +5202,25 @@ void textDraw(void) {
             continue;
         t = &gTextWindows[w];
         e = &gMessages[gMessageShown & 0xF];
-        if (t->b37 == 0)
+        if (t->on == 0)
             continue;
         s = t->shown;
         x = t->x;
         y = t->y;
         gTextWindow = w;
         go = 1;
-        u = t->b38;
-        v = t->b39;
-        sub = t->b3A;
-        b3B = t->b3B;
+        u = t->pageU;
+        v = t->pageV;
+        sub = t->pagePlane;
+        b3B = t->pageLeft;
         t->r = t->g = t->b = 0x80;
         gLetterPageX = 0x1C0;
         ins = 0;
-        if (t->b26) {
+        if (t->isMessage) {
             v = 0xEA;
             gLetterPageX = 0x3C0;
         }
-        n = t->b35;
+        n = t->firstLetter;
         col = n - n / 64 * 64;
         line = 0;
         for (; n < t->nloaded; s++) {
@@ -5254,7 +5254,7 @@ void textDraw(void) {
                     fontSelect(0xAC);
                     fontDrawPlain(x, y - 8, ((gBattleFrame & 0x3F) >> 3) + 1);
                     go = 0;
-                    t->b32 = 1;
+                    t->endState = 1;
                     break;
                 case 1:
                     x = t->x;
@@ -5327,23 +5327,23 @@ void textDraw(void) {
                         go = 0;
                         t->wait = s[1];
                         t->waits = 1;
-                        t->b33 = 1;
+                        t->noButton = 1;
                     } else if (t->waits == 2) {
                         s++;
                         line++;
                         t->waits = 0;
-                        t->b32 = 1;
+                        t->endState = 1;
                         t->nwaits++;
                     } else {
                         go = 0;
                     }
                     break;
                 case 2:
-                    switch (t->b32) {
+                    switch (t->endState) {
                     case 0:
                         fontSelect(0xAC);
                         fontDrawPlain(x, y - 8, ((gBattleFrame & 0x3F) >> 3) + 1);
-                        t->b32 = 2;
+                        t->endState = 2;
                         break;
                     case 2:
                         fontSelect(0xAC);
@@ -5351,15 +5351,15 @@ void textDraw(void) {
                         break;
                     case 3:
                         s += 2;
-                        t->b32 = 0;
+                        t->endState = 0;
                         t->shown = s;
                         y = t->y;
                         x = t->x;
-                        t->b38 = u;
-                        t->b39 = v;
-                        t->b3A = sub;
-                        t->b3B = b3B;
-                        t->b35 = n;
+                        t->pageU = u;
+                        t->pageV = v;
+                        t->pagePlane = sub;
+                        t->pageLeft = b3B;
+                        t->firstLetter = n;
                         break;
                     }
                     go = 0;
@@ -5393,8 +5393,8 @@ void textToVram(void) {
             s = t->next;
             t->buffer ^= 1;
             bzero(t->buffer ? t->buffers[1] : t->buffers[0], 0x100);
-            r.x = t->h18 + (t->nloaded & 0x3C);
-            r.y = t->h1A + (t->nloaded >> 6) * 12;
+            r.x = t->vramX + (t->nloaded & 0x3C);
+            r.y = t->vramY + (t->nloaded >> 6) * 12;
             r.w = 4;
             r.h = 12;
             while (ok && n < 4) {
@@ -5402,11 +5402,11 @@ void textToVram(void) {
                     if (*s >= 0xF8) {
                         c = *s - 0xF7;
                         s++;
-                        t->h1E++;
+                        t->nread++;
                         if (t->inserted) {
                             t->length++;
                         } else {
-                            t->h40++;
+                            t->ntext++;
                         }
                         k = *s + (c << 8) - 0x20;
                     } else {
@@ -5418,7 +5418,7 @@ void textToVram(void) {
                     if (t->inserted) {
                         t->length++;
                     } else {
-                        t->h40++;
+                        t->ntext++;
                     }
                 } else if (t->inserted) {
                     switch (*s) {
@@ -5426,7 +5426,7 @@ void textToVram(void) {
                     case 1:
                         s = t->back;
                         t->inserted = 0;
-                        t->h42++;
+                        t->nlines++;
                         break;
                     }
                 } else {
@@ -5436,7 +5436,7 @@ void textToVram(void) {
                         ok = 0;
                         t->loading = 0;
                         t->nloaded++;
-                        t->h40++;
+                        t->ntext++;
                         break;
                     case 0x15:
                         do {
@@ -5450,14 +5450,14 @@ void textToVram(void) {
                             s = archiveText(6, q->who - 0x40);
                         }
                         s--;
-                        t->h40 += 2;
+                        t->ntext += 2;
                         break;
                     case 0x1A:
                         s++;
                         t->inserted = 1;
                         t->back = s;
                         s = gBattleTextNumbers[gBattleScripts->vars[*s + 0x1C]];
-                        t->h40++;
+                        t->ntext++;
                         s--;
                         break;
                     case 7:
@@ -5472,7 +5472,7 @@ void textToVram(void) {
                             s = archiveText(0, q->what);
                         }
                         s--;
-                        t->h40 += 2;
+                        t->ntext += 2;
                         break;
                     case 9:
                         s++;
@@ -5482,20 +5482,20 @@ void textToVram(void) {
                         t->back = s;
                         s = archiveText(6, (p[1] << 8) | p[0]);
                         s--;
-                        t->h40 += 2;
+                        t->ntext += 2;
                         break;
                     case 4:
                     case 0xE:
                         s++;
-                        t->h1E++;
-                        t->h40++;
+                        t->nread++;
+                        t->ntext++;
                         break;
                     }
                 }
                 do {
                     s++;
                 } while (0); /* FAKE: extra register weight for s */
-                if (++t->h1E >= t->length - 1) {
+                if (++t->nread >= t->length - 1) {
                     t->loading = 0;
                     ok = 0;
                 }
@@ -5519,8 +5519,8 @@ void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u) {
         p->w = w + 1;
     }
     p->h = h;
-    p->h10 = x;
-    p->h12 = y;
+    p->openX = x;
+    p->openY = y;
     if (t != 0) {
         if (w < h) {
             gWindowSteps = p->nsteps = h >> 1;
@@ -5528,14 +5528,14 @@ void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 a6, s32 a7, u8 t, u8 u) {
             gWindowSteps = p->nsteps = w >> 1;
         }
         if (w >= h) {
-            p->h14 = (v = w << 12) / p->nsteps;
-            p->h16 = h * p->h14 / w;
+            p->stepW = (v = w << 12) / p->nsteps;
+            p->stepH = h * p->stepW / w;
         } else {
-            p->h16 = (h << 12) / p->nsteps;
-            p->h14 = w * p->h14 / h;
+            p->stepH = (h << 12) / p->nsteps;
+            p->stepW = w * p->stepW / h;
         }
-        p->w1C = (nw = 0x10000);
-        p->w18 = 0x10000;
+        p->fineH = (nw = 0x10000);
+        p->fineW = 0x10000;
     }
     p->done = 0;
     p->closes = 0;
@@ -5557,7 +5557,7 @@ void windowClose(s32 a, u8 b) {
     }
     if ((u8)a == 3) {
         gMessages[gMessageShown & 0xF].stage = 0;
-        gMessages[gMessageShown & 0xF].b6 = 0;
+        gMessages[gMessageShown & 0xF].ready = 0;
         gMessageShown++;
     }
 }
@@ -5654,7 +5654,7 @@ void windowsDrawFighters(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (gBattle.b118 == 0 && gBattle.b103 != 2 && gWindowStates[i] == 2) {
+        if (gBattle.enemyFirst == 0 && gBattle.menuPage != 2 && gWindowStates[i] == 2) {
             windowDraw(gBattleWindows[i].x, gBattleWindows[i].y, gBattleWindows[i].w, gBattleWindows[i].h);
         }
     }
@@ -5686,11 +5686,11 @@ void windowsMove(void) {
                 if (p->done == 0) {
                     while (n != 0) {
                         if (p->closes == 0) {
-                            p->w18 += p->h14;
-                            p->w1C += p->h16;
+                            p->fineW += p->stepW;
+                            p->fineH += p->stepH;
                         } else {
-                            p->w18 -= p->h14;
-                            p->w1C -= p->h16;
+                            p->fineW -= p->stepW;
+                            p->fineH -= p->stepH;
                         }
                         p->nsteps--;
                         n--;
@@ -5698,8 +5698,8 @@ void windowsMove(void) {
                             break;
                         }
                     }
-                    p->nowW = p->w18 / 4096;
-                    p->nowH = p->w1C / 4096;
+                    p->nowW = p->fineW / 4096;
+                    p->nowH = p->fineH / 4096;
                     if (p->nsteps == 0) {
                         p->done = 1;
                         if (p->closes == 0) {
@@ -5711,7 +5711,7 @@ void windowsMove(void) {
                         }
                     }
                 }
-                ((void (*)(s32, s32, s32, s32))displayDrawCutFrame)(p->h10 + p->w / 2 - p->nowW / 2, p->h12 + p->h / 2 - p->nowH / 2, p->nowW - 2, p->nowH - 2); /* FAKE: declared without the real types where it was used */
+                ((void (*)(s32, s32, s32, s32))displayDrawCutFrame)(p->openX + p->w / 2 - p->nowW / 2, p->openY + p->h / 2 - p->nowH / 2, p->nowW - 2, p->nowH - 2); /* FAKE: declared without the real types where it was used */
             } else {
                 gWindowStates[i] = 2;
                 p->nowW = p->w;
@@ -5765,7 +5765,7 @@ void frameEnd(void) {
 void battleEnd(void) {
     s32 n, m;
 
-    gHudBoxes[0].b11 = gHudBoxes[1].b11 = gHudBoxes[2].b11 = 0;
+    gHudBoxes[0].on = gHudBoxes[1].on = gHudBoxes[2].on = 0;
     gWindowStates[0] = gWindowStates[1] = gWindowStates[2] = gWindowStates[3] = gWindowStates[4] = 0;
     gBattle.running = 0;
     n = 14;
@@ -5830,8 +5830,8 @@ s32 battleGoesOn(void) {
     Message *q;
 
     r = 1;
-    if (gBattle.b13A != 0) {
-        return gBattle.b13A;
+    if (gBattle.orderRuns != 0) {
+        return gBattle.orderRuns;
     }
     if (gMayEnd == 0) {
         return 1;
@@ -5840,15 +5840,15 @@ s32 battleGoesOn(void) {
         a = 1;
         b = 1;
         for (i = 0; i < 3; i++) {
-            if (hasFighterBit(gTakingPart, i) != 0 && (gFighters[i].s.w44 & (STATUS_FROZEN | STATUS_DOWN)) == 0) {
+            if (hasFighterBit(gTakingPart, i) != 0 && (gFighters[i].s.status & (STATUS_FROZEN | STATUS_DOWN)) == 0) {
                 a = 0;
             }
         }
         for (i = 3; i < 9; i++) {
             if (hasFighterBit(gTakingPart, i) != 0) {
-                if (gFighters[i].s.h5E != 0) {
+                if (gFighters[i].s.staysWhenDown != 0) {
                     b = 0;
-                } else if (gFighters[i].s.h5C == 0) {
+                } else if (gFighters[i].s.hidden == 0) {
                     b = 0;
                 }
             }
@@ -5876,19 +5876,19 @@ s32 battleGoesOn(void) {
                     gBattleResult = 1;
                 } else if (gEndFrames == 0x3C) {
                     if (gMessageNext != gMessageShown) {
-                        gMessages[gMessageShown & 0xF].b6 = 1;
+                        gMessages[gMessageShown & 0xF].ready = 1;
                     }
                 }
             } else if (b != 0) {
                 gBattleResult = 0;
                 r = 0;
-            } else if (gBattle.b114 != 0) {
-                if (gElementField.b95 == 0) {
+            } else if (gBattle.runsAway != 0) {
+                if (gElementField.endWait == 0) {
                     gBattleResult = 2;
                     r = 0;
-                } else if (gElementField.b95 == 0x28) {
+                } else if (gElementField.endWait == 0x28) {
                     if (gMessageNext != gMessageShown) {
-                        gMessages[gMessageShown & 0xF].b6 = 1;
+                        gMessages[gMessageShown & 0xF].ready = 1;
                     }
                 }
             }
@@ -5911,7 +5911,7 @@ void battleMain(void) {
     vblankCallAdd(gBattleVblankCall2);
     vblankCallAdd(gBattleVblankCall3);
     gDisplayOn = 1;
-    gBattle.b10B = 0;
+    gBattle.menuMember = 0;
     gEndFrames = 0;
     do {
         if (go && cameraScriptRunning(0) == 0 && timelineIsRunning(0) == 0) {
@@ -5926,7 +5926,7 @@ void battleMain(void) {
             func_803412F0();
         }
         ResetStack();
-        if (gElementField.b95 == 0 && gEndFrames == 0) {
+        if (gElementField.endWait == 0 && gEndFrames == 0) {
             aiRunScripts();
             ordersRun();
             menuParty();
@@ -5935,7 +5935,7 @@ void battleMain(void) {
         messageLoad();
         textToVram();
         messageOpen();
-        if (gElementField.b95 == 0) {
+        if (gElementField.endWait == 0) {
             if (gEndFrames == 0) {
                 if (gBattle.running != 0) {
                     menuCamera();
@@ -5944,7 +5944,7 @@ void battleMain(void) {
                 gEndFrames--;
             }
         } else {
-            gElementField.b95--;
+            gElementField.endWait--;
         }
         frameEnd();
     } while ((u8)battleGoesOn() != 0);
@@ -5964,23 +5964,23 @@ void hitNoCritical(void) {
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].w14 &= ~4;
-    t[b].w14 &= ~4;
+    t[a].flags &= ~4;
+    t[b].flags &= ~4;
 }
 
-/* Both miss. (h10: 0: damage, 1: nothing, 2: misses, 3: heals, 0xFF: not known yet) */
+/* Both miss. (hitKind: 0: damage, 1: nothing, 2: misses, 3: heals, 0xFF: not known yet) */
 void hitMissesBoth(void) {
     BattleChar *t = gBattleChars;
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].h10 = 2;
-    t[b].h10 = 2;
+    t[a].hitKind = 2;
+    t[b].hitKind = 2;
 }
 
 /* Only the target does. */
 void hitMissesTarget(void) {
-    gBattleChars[gHit.target].h10 = 2;
+    gBattleChars[gHit.target].hitKind = 2;
 }
 
 /* The same if the element did not work. */
@@ -6001,10 +6001,10 @@ void hitDoesNothing(void) {
     BattleChar *t = gBattleChars;
     BattleChar *e;
 
-    t[gHit.target].h10 = 1;
+    t[gHit.target].hitKind = 1;
     e = &t[gHit.who];
-    if (e->h10 == 0xFF) {
-        e->h10 = 1;
+    if (e->hitKind == 0xFF) {
+        e->hitKind = 1;
         hitNoCritical();
     }
 }
@@ -6015,8 +6015,8 @@ void hitHeals(void) {
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].h10 = 3;
-    t[b].h10 = 3;
+    t[a].hitKind = 3;
+    t[b].hitKind = 3;
     hitNoCritical();
 }
 
@@ -6026,8 +6026,8 @@ void hitDamages(void) {
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].h10 = 0;
-    t[b].h10 = 0;
+    t[a].hitKind = 0;
+    t[b].hitKind = 0;
 }
 
 /* Accessories: who acts does 125 percent, the target takes 75. */
@@ -6035,9 +6035,9 @@ void hitEquipmentBonus(void) {
     FighterBonus *t = gFighterBonuses;
     BattleHit *c = &gHit;
 
-    if (t[c->who].h4 & 4)
+    if (t[c->who].flags & 4)
         c->damage = c->damage * 125 / 100;
-    if (t[c->target].h4 & 8)
+    if (t[c->target].flags & 8)
         c->damage = c->damage * 75 / 100;
 }
 
@@ -6047,10 +6047,10 @@ void hitRollAttack(void) {
     Battle *g = &gBattle;
     s32 k;
 
-    gHit.chance = gHit.byStats->hits[k = g->which] * gHit.byStats->h1C[1] / 100;
+    gHit.chance = gHit.byStats->hits[k = g->which] * gHit.byStats->percent[1] / 100;
     n = 0;
     if (gHit.who < 3) {
-        n = gBattle.h14C[0];
+        n = gBattle.comboBonus[0];
     }
     gHit.chance -= gHit.evade;
     if (gHit.chance < 0) {
@@ -6065,21 +6065,21 @@ void hitRollAttack(void) {
     if (gHit.byStatus[1] & 0x1000) {
         gHit.chance = 99;
     }
-    if (gFighters[gBattle.fighter].s.w44 & 0x20000) {
+    if (gFighters[gBattle.fighter].s.status & 0x20000) {
         gHit.chance /= 2;
     }
     if (gHit.toStatus[0] & STATUS_SLEEP) {
         gHit.chance = 100;
-        gFighters[gHit.target].b3E0[gStatusTimers[0xE]] = 0;
-        gHit.toChar->wA8 &= statusBitsWithout(0xE);
+        gFighters[gHit.target].timers[gStatusTimers[0xE]] = 0;
+        gHit.toChar->itemStatus &= statusBitsWithout(0xE);
     }
     if ((u16)randomRange(0, 1000) > gHit.chance * 10) {
         gHit.miss = 1;
     }
     if (gHit.miss != 0) {
-        gBattleChars[gHit.target].h10 = 2;
-        if (gBattleChars[gHit.who].h10 == 0xFF) {
-            gBattleChars[gHit.who].h10 = 2;
+        gBattleChars[gHit.target].hitKind = 2;
+        if (gBattleChars[gHit.who].hitKind == 0xFF) {
+            gBattleChars[gHit.who].hitKind = 2;
             hitNoCritical();
         }
     }
@@ -6088,7 +6088,7 @@ void hitRollAttack(void) {
 /* Does an element work? */
 u8 hitRollElement(void) {
     gHit.works = 0;
-    if ((u16)randomRange(1, 0x63) <= gHit.element->hA) {
+    if ((u16)randomRange(1, 0x63) <= gHit.element->chance) {
         gHit.works = 1;
     }
     return gHit.works;
@@ -6098,10 +6098,10 @@ u8 hitRollElement(void) {
 void hitWeaponKind(void) {
     BattleHit *d = &gHit;
 
-    if (d->w58 & d->byStatus[1]) {
+    if (d->resists & d->byStatus[1]) {
         d->resisted = 1;
     }
-    if (d->w5C & d->toStatus[1]) {
+    if (d->goodAgainst & d->toStatus[1]) {
         d->critical = 1;
     }
 }
@@ -6110,7 +6110,7 @@ void hitWeaponKind(void) {
 void hitElementKind(void) {
     u32 m = gHit.toStatus[1] & 0xE007FFFF;
 
-    if (gHit.element->w1C & m) {
+    if (gHit.element->cures2 & m) {
         gHit.critical = 1;
     }
 }
@@ -6121,7 +6121,7 @@ void hitColors(s32 a) {
     s32 k;
 
     for (i = 0; i < 7; i++) {
-        gColorCounts[i] = gHit.b88[i];
+        gColorCounts[i] = gHit.attackColors[i];
     }
     for (i = 0; i < 6; i++) {
         if (gColorCounts[i] != 0 && gColorCounts[gOppositeColor[i]] != 0) {
@@ -6131,22 +6131,22 @@ void hitColors(s32 a) {
         }
     }
     for (i = 0; i < 7; i++) {
-        if (gHit.b96[i] != 0) {
+        if (gHit.fieldColors[i] != 0) {
             if (gColorCounts[gOppositeColor[i]] != 0) {
                 if (i != 6) {
-                    k = gHit.b96[i] >= gColorCounts[gOppositeColor[i]] ? gColorCounts[gOppositeColor[i]] : gHit.b96[i];
+                    k = gHit.fieldColors[i] >= gColorCounts[gOppositeColor[i]] ? gColorCounts[gOppositeColor[i]] : gHit.fieldColors[i];
                     gColorCounts[gOppositeColor[i]] -= k;
                 }
             } else if (gColorCounts[i] != 0) {
-                gColorCounts[i] += gHit.b96[i];
+                gColorCounts[i] += gHit.fieldColors[i];
             }
-            if (gHit.b8F[i] != 0) {
-                gHit.b8F[i] += gHit.b96[i];
+            if (gHit.targetColors[i] != 0) {
+                gHit.targetColors[i] += gHit.fieldColors[i];
             }
         }
     }
     for (i = 0; i < 6; i++) {
-        gColorCounts[i] -= gHit.b8F[i];
+        gColorCounts[i] -= gHit.targetColors[i];
     }
     if (gColorCounts[gHit.color] < 0) {
         gHit.colors = 500;
@@ -6170,7 +6170,7 @@ void hitFinish(u8 a) {
     u8 m = 0;
     u8 c = 0;
 
-    gHit.damage = gHit.h7C * (gHit.percent + 100) / 100;
+    gHit.damage = gHit.colored * (gHit.percent + 100) / 100;
     if (gHit.damage < 0) {
         gHit.damage = 0;
     }
@@ -6181,8 +6181,8 @@ void hitFinish(u8 a) {
         if (gHit.toStatus[1] & 0x4000) {
             c = 1;
         }
-        if (gHit.b9E != 0) {
-            if (gHit.b9E & gHit.element->color) {
+        if (gHit.absorbs != 0) {
+            if (gHit.absorbs & gHit.element->color) {
                 c = 1;
             }
         }
@@ -6212,14 +6212,14 @@ void hitFinish(u8 a) {
                 hitDamages();
             }
             if (gHit.byStatus[1] & 0x40000) {
-                gBattleChars[gHit.who].h10 = 3;
-                gBattleChars[gHit.who].h2A = gHit.damage;
+                gBattleChars[gHit.who].hitKind = 3;
+                gBattleChars[gHit.who].damage = gHit.damage;
             }
         } else {
             hitDoesNothing();
         }
     }
-    gBattleChars[gHit.target].h2A = gHit.damage;
+    gBattleChars[gHit.target].damage = gHit.damage;
 }
 
 /* The same for damage that is fixed. */
@@ -6247,8 +6247,8 @@ void hitFinishFixed(void) {
             else
                 hitDamages();
             if (gHit.byStatus[1] & 0x40000) {
-                gBattleChars[gHit.who].h10 = 3;
-                gBattleChars[gHit.who].h2A = gHit.damage;
+                gBattleChars[gHit.who].hitKind = 3;
+                gBattleChars[gHit.who].damage = gHit.damage;
             }
         } else {
             hitDoesNothing();
@@ -6263,25 +6263,25 @@ void hitAttackDamage(void) {
     u8 c;
 
     if (gHit.resisted != 0) {
-        gHit.h78 = gHit.h7A = gHit.h78 * 3 / 4;
+        gHit.reduced = gHit.reducedBefore = gHit.reduced * 3 / 4;
     }
-    gHit.h7C = gHit.h78 * gHit.colors / 1000;
+    gHit.colored = gHit.reduced * gHit.colors / 1000;
     if (gHit.toStatus[0] & 0x100) {
         lo = 5;
     }
-    if ((gBattleChars[gHit.who].w14 >> 15) & 1) {
+    if ((gBattleChars[gHit.who].flags >> 15) & 1) {
         hi = 7;
     }
-    if ((u16)randomRange(lo, gHit.b73) >= hi) {
+    if ((u16)randomRange(lo, gHit.criticalRange) >= hi) {
         gHit.critical = 1;
     }
     if (gHit.critical != 0) {
         s32 n = gHit.target;
         s32 m = gHit.who;
 
-        gBattleChars[n].w14 |= 4;
-        gBattleChars[m].w14 |= 4;
-        c = gWeaponLuck[gHit.byStats->b3 * 16 + 15];
+        gBattleChars[n].flags |= 4;
+        gBattleChars[m].flags |= 4;
+        c = gWeaponLuck[gHit.byStats->weaponKind * 16 + 15];
         if ((s8)c < 0) {
             gHit.percent = ~((u8)~c + 1) + 1;
         } else {
@@ -6291,8 +6291,8 @@ void hitAttackDamage(void) {
         hitNoCritical();
         gHit.percent = 0;
     }
-    if (gHit.target < 3 && gBattle.b131[gHit.target] != 0) {
-        gHit.h7C /= 2;
+    if (gHit.target < 3 && gBattle.defending[gHit.target] != 0) {
+        gHit.colored /= 2;
     }
     hitFinish(0);
 }
@@ -6302,38 +6302,38 @@ void hitElementDamage(void) {
     u8 v;
     s32 x, y, z, f, g;
 
-    v = gFighters[gHit.target].items[1].b3;
+    v = gFighters[gHit.target].items[1].color;
     if (gHit.resisted != 0) {
-        gHit.h78 = gHit.h7A = gHit.h78 * 3 / 4;
+        gHit.reduced = gHit.reducedBefore = gHit.reduced * 3 / 4;
     }
-    gHit.h7C = gHit.h78 * gHit.colors / 1000;
+    gHit.colored = gHit.reduced * gHit.colors / 1000;
     gHit.percent = randomRange(0, 5);
     if (gHit.critical != 0) {
         gHit.percent = 0x32;
         f = gHit.target;
         g = gHit.who;
-        gBattleChars[f].w14 |= 4;
-        gBattleChars[g].w14 |= 4;
+        gBattleChars[f].flags |= 4;
+        gBattleChars[g].flags |= 4;
     } else {
         hitNoCritical();
     }
-    if (gFighters[gHit.target].stats.h1C[5] < 100) {
-        gHit.h7C = gHit.h7C * 120 / 100;
-    } else if (gFighters[gHit.target].stats.h1C[5] > 100) {
-        gHit.h7C = gHit.h7C * 80 / 100;
+    if (gFighters[gHit.target].stats.percent[5] < 100) {
+        gHit.colored = gHit.colored * 120 / 100;
+    } else if (gFighters[gHit.target].stats.percent[5] > 100) {
+        gHit.colored = gHit.colored * 80 / 100;
     }
     x = gColorNumber[gHit.toStatus[1] & 0x3F];
     if (x != 0) {
         x--;
         if (gOppositeColor[x] == gColorNumber[gHit.element->color >> 2] - 1) {
-            gHit.h7C = gHit.h7C * 120 / 100;
+            gHit.colored = gHit.colored * 120 / 100;
         } else if (x == gColorNumber[gHit.element->color >> 2] - 1) {
-            gHit.h7C = gHit.h7C * 80 / 100;
+            gHit.colored = gHit.colored * 80 / 100;
         }
     }
     if (v & 2) {
         if (gOppositeColor[v >> 2] == gColorNumber[gHit.element->color >> 2] - 1) {
-            gHit.h7C = gHit.h7C * 150 / 100;
+            gHit.colored = gHit.colored * 150 / 100;
         }
     }
 }
@@ -6346,23 +6346,23 @@ void hitElementDamageFinish(void) {
 /* The last step of healing; for some targets it is damage. */
 void hitFinishHeal(void) {
     BattleHit *d = &gHit;
-    u16 t = d->h74;
+    u16 t = d->strength;
     s16 a;
     s16 b;
 
-    d->h76 = t;
+    d->strengthBefore = t;
     a = ((s16)t * d->power) / 1000;
-    d->h78 = a;
+    d->reduced = a;
     b = (a * d->colors) / 1000;
-    d->h7C = b;
+    d->colored = b;
     d->damage = b;
     if (b >= 1000)
         d->damage = 999;
-    gBattleChars[d->target].h2A = d->damage;
+    gBattleChars[d->target].damage = d->damage;
     hitEquipmentBonus();
     if (d->damage != 0) {
         if (d->toStatus[1] & 0x02000000) {
-            gBattleChars[d->target].h10 = 0;
+            gBattleChars[d->target].hitKind = 0;
         } else {
             hitHeals();
         }
@@ -6374,7 +6374,7 @@ void hitFinishHeal(void) {
 /* Damage whose HP go to who acts. */
 void hitDrain(void) {
     hitElementDamage();
-    gHit.damage = gHit.h7C * (gHit.percent + 100) / 100;
+    gHit.damage = gHit.colored * (gHit.percent + 100) / 100;
     if (gHit.damage < 0) {
         gHit.damage = 0;
     }
@@ -6390,27 +6390,27 @@ void hitDrain(void) {
         }
         hitEquipmentBonus();
         if (gHit.damage != 0) {
-            gBattleChars[gHit.who].h10 = 3;
-            gBattleChars[gHit.target].h10 = 0;
+            gBattleChars[gHit.who].hitKind = 3;
+            gBattleChars[gHit.target].hitKind = 0;
         } else {
             hitDoesNothing();
         }
     }
-    if (gHit.element->hE != 0) {
-        gBattleChars[gHit.who].h2A = gHit.damage / gHit.element->hE;
+    if (gHit.element->extra != 0) {
+        gBattleChars[gHit.who].damage = gHit.damage / gHit.element->extra;
     } else {
-        gBattleChars[gHit.who].h2A = gHit.damage;
+        gBattleChars[gHit.who].damage = gHit.damage;
     }
-    gBattleChars[gHit.target].h2A = gHit.damage;
+    gBattleChars[gHit.target].damage = gHit.damage;
 }
 
 /* The same for a fixed number. */
 void hitFinishFixedHeal(void) {
     BattleHit *c = &gHit;
 
-    c->damage = c->h74;
+    c->damage = c->strength;
     hitEquipmentBonus();
-    gBattleChars[c->target].h2A = c->damage;
+    gBattleChars[c->target].damage = c->damage;
     if (c->damage) {
         if (c->toStatus[1] & 0x2000000) {
             hitDamages();
@@ -6434,7 +6434,7 @@ void hitAttackStrength(void) {
     if (gHit.nattack >= 0) {
         do {
             i++;
-            a += gHit.attack * 100 - gHit.attack * (u16)randomRange(0, gHit.by->items[0].b7);
+            a += gHit.attack * 100 - gHit.attack * (u16)randomRange(0, gHit.by->items[0].luck);
         } while (i <= gHit.nattack);
         i = 0;
     }
@@ -6442,19 +6442,19 @@ void hitAttackStrength(void) {
     if (gHit.ndefense >= 0) {
         do {
             i++;
-            b += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].b7);
+            b += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].luck);
         } while (i <= gHit.ndefense);
     }
-    gHit.h74 = (a - b) * gHit.power / 20000;
+    gHit.strength = (a - b) * gHit.power / 20000;
     t = (gHit.attack - gHit.defense) / 2;
-    if (gHit.h74 < t) {
-        gHit.h74 = t;
+    if (gHit.strength < t) {
+        gHit.strength = t;
     }
-    if (gHit.h74 < 0) {
-        gHit.h74 = randomRange(0, 3);
+    if (gHit.strength < 0) {
+        gHit.strength = randomRange(0, 3);
     }
-    gHit.h76 = gHit.h74;
-    gHit.h78 = gHit.h74;
+    gHit.strengthBefore = gHit.strength;
+    gHit.reduced = gHit.strength;
 }
 
 /* Strength of an element. */
@@ -6462,30 +6462,30 @@ void hitElementStrength(void) {
     s32 i, s, t, r;
 
     for (i = 0, s = 0; i <= gHit.nmagic + gHit.magic; i++) {
-        s32 r = (u16)randomRange(0, (u16)gHit.element->hC);
+        s32 r = (u16)randomRange(0, (u16)gHit.element->luck);
 
-        s += gHit.element->h8 * 100 - gHit.element->h8 * r;
+        s += gHit.element->power * 100 - gHit.element->power * r;
     }
     for (i = 0, t = 0; i <= gHit.nmagicDefense; i++) {
-        s32 r = (u16)randomRange(0, gHit.to->items[1].b7);
+        s32 r = (u16)randomRange(0, gHit.to->items[1].luck);
 
         t += gHit.magicDefense * 100 - gHit.magicDefense * r;
     }
-    gHit.h74 = (s - t) * gHit.power / 400000;
-    r = (gHit.element->h8 - gHit.magicDefense) / 4;
-    if (gHit.h74 < r) {
-        gHit.h74 = r;
+    gHit.strength = (s - t) * gHit.power / 400000;
+    r = (gHit.element->power - gHit.magicDefense) / 4;
+    if (gHit.strength < r) {
+        gHit.strength = r;
     }
-    if (gHit.h74 < 0) {
-        gHit.h74 = (u16)randomRange(0, 3);
+    if (gHit.strength < 0) {
+        gHit.strength = (u16)randomRange(0, 3);
     }
-    gHit.h76 = gHit.h74;
-    gHit.h78 = gHit.h74;
-    if (gFighters[gHit.who].stats.h1C[4] > 100) {
-        gHit.h78 = gHit.h74 * 120 / 100;
+    gHit.strengthBefore = gHit.strength;
+    gHit.reduced = gHit.strength;
+    if (gFighters[gHit.who].stats.percent[4] > 100) {
+        gHit.reduced = gHit.strength * 120 / 100;
     }
-    if (gFighters[gHit.who].stats.h1C[4] < 100) {
-        gHit.h78 = gHit.h78 * 80 / 100;
+    if (gFighters[gHit.who].stats.percent[4] < 100) {
+        gHit.reduced = gHit.reduced * 80 / 100;
     }
 }
 
@@ -6497,17 +6497,17 @@ void hitHealStrength(s16 a0) {
     for (; i <= gHit.nmagic; i++) {
         sum += a0 * 100 - (u16)randomRange(0, (u16)a0);
     }
-    gHit.h74 = sum / 400;
-    if (gHit.h74 < 0)
-        gHit.h74 = 1;
+    gHit.strength = sum / 400;
+    if (gHit.strength < 0)
+        gHit.strength = 1;
 }
 
 void hitHealStrengthA(void) {
-    hitHealStrength(gHit.element->hA);
+    hitHealStrength(gHit.element->chance);
 }
 
 void hitHealStrengthC(void) {
-    hitHealStrength(gHit.element->hC);
+    hitHealStrength(gHit.element->luck);
 }
 
 /* Strength of an element that uses the attack of the weapon. */
@@ -6517,36 +6517,36 @@ void hitTechStrengthOf(s16 a) {
     i = 0;
     s = 0;
     for (; i <= gHit.nattack; i++) {
-        s += a * 100 - a * (u16)randomRange(0, (u16)gHit.element->hC);
+        s += a * 100 - a * (u16)randomRange(0, (u16)gHit.element->luck);
     }
     i = 0;
     t = 0;
     for (; i <= gHit.ndefense; i++) {
-        t += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].b7);
+        t += gHit.defense * 100 - gHit.defense * (u16)randomRange(0, gHit.to->items[1].luck);
     }
-    gHit.h74 = (s - t) * gHit.power / 400000;
+    gHit.strength = (s - t) * gHit.power / 400000;
     v = (gHit.attack - gHit.defense) / 4;
-    if (gHit.h74 < v) {
-        gHit.h74 = v;
+    if (gHit.strength < v) {
+        gHit.strength = v;
     }
-    if (gHit.h74 < 0) {
-        gHit.h74 = 1;
+    if (gHit.strength < 0) {
+        gHit.strength = 1;
     }
-    gHit.h78 = gHit.h76 = gHit.h74;
+    gHit.reduced = gHit.strengthBefore = gHit.strength;
 }
 
 void hitTechStrength(void) {
-    hitTechStrengthOf(gHit.element->h8);
+    hitTechStrengthOf(gHit.element->power);
 }
 
 /* Items heal a fixed number. */
 void hitFixedHealStrength(void) {
-    gHit.h74 = (u16)gHit.element->hA;
+    gHit.strength = (u16)gHit.element->chance;
 }
 
 /* PiggyBoink: stronger by a number of the saved game. */
 void hitPiggyBoinkStrength(s16 a0) {
-    hitTechStrengthOf((s16)((u16)gHit.element->h8 + gSavePiggyBoink * a0));
+    hitTechStrengthOf((s16)((u16)gHit.element->power + gSavePiggyBoink * a0));
 }
 
 /* Give back stamina, at most 7.0. */
@@ -6608,7 +6608,7 @@ void statusRemove(u8 a, u8 b, u8 c) {
     }
     if (m & gTimedStatus[b]) {
         if (c != 0) {
-            gFighters[gHit.who].b3E0[gStatusTimers[a + b * 32]] = 0;
+            gFighters[gHit.who].timers[gStatusTimers[a + b * 32]] = 0;
         } else {
             gHit.toTimers->b[gStatusTimers[a + b * 32]] = 0;
         }
@@ -6630,17 +6630,17 @@ u8 statusTry(s32 a, s32 b) {
     v[1] = b;
     if (m != 0) {
         Character *o = gHit.toChar;
-        u8 g = (u32)(o->h24[0] - 0xF9) < 3;
+        u8 g = (u32)(o->accessories[0] - 0xF9) < 3;
 
-        if ((u32)(o->h24[1] - 0xF9) < 3) {
+        if ((u32)(o->accessories[1] - 0xF9) < 3) {
             g = 1;
         }
-        if ((u32)(o->h24[2] - 0xF9) < 3) {
+        if ((u32)(o->accessories[2] - 0xF9) < 3) {
             g = 1;
         }
         if (g) {
-            if (o->wAC & m) {
-                o->wAC &= 0x1FFFFFC0;
+            if (o->itemStatus2 & m) {
+                o->itemStatus2 &= 0x1FFFFFC0;
             }
             gHit.toStatus[1] &= 0x1FFFFFC0;
             f = 1;
@@ -6650,9 +6650,9 @@ u8 statusTry(s32 a, s32 b) {
         }
     }
     if (v[1] & 0x3F) {
-        gHit.toChar->wB4 &= ~0x3F;
+        gHit.toChar->status2 &= ~0x3F;
     }
-    h = gHit.element->hA;
+    h = gHit.element->chance;
     for (j = 0; j < 2; j++) {
         for (i = 0; i < 0x20; i++) {
             if (hasStatusBit(v[j], (u8)i) != 0) {
@@ -6689,7 +6689,7 @@ void hitAttackEnd(void) {
 
 /* The status of the element. */
 u8 statusTryElement(void) {
-    return statusTry(gHit.element->cures, gHit.element->w1C & 0xE007FFFF);
+    return statusTry(gHit.element->cures, gHit.element->cures2 & 0xE007FFFF);
 }
 
 /* All of them for sure. */
@@ -6721,7 +6721,7 @@ void statusRemoveAll(s32 a0, u32 a1, s32 a2) {
 
 /* The element takes its status away. */
 void statusCureElement(void) {
-    statusRemoveAll(gHit.element->cures, gHit.element->w1C & 0xE007FFFF, 0);
+    statusRemoveAll(gHit.element->cures, gHit.element->cures2 & 0xE007FFFF, 0);
 }
 
 /* statusTry again. */
@@ -6763,16 +6763,16 @@ void drawField(void) {
         }
     }
     fontSelect(0x80);
-    if (gElementField.b82 == 1 || gElementField.b82 == 3 || gElementField.b82 == 4) {
+    if (gElementField.trapState == 1 || gElementField.trapState == 3 || gElementField.trapState == 4) {
         fontDraw(8, 0x18, 2, 2, 0x80808080);
         i = 0xB;
-        if (gElementField.h60[1] != 0) {
+        if (gElementField.traps[1] != 0) {
             i = 0xA;
         }
         fontDraw(8, 0x18, i, 2, 0x80808080);
         i = 9;
-        if (gElementField.h60[0] != 0) {
-            Element *t = &gBattleElements[gElementField.h60[0]];
+        if (gElementField.traps[0] != 0) {
+            Element *t = &gBattleElements[gElementField.traps[0]];
 
             i = gFieldColorPlace[gColorNumber[t->color >> 2]];
         }
@@ -6796,13 +6796,13 @@ void drawField(void) {
     if (same) {
         fontSelect(0x10);
         fontDraw(0x3B, 0x1B, 0x26, 2, 0x80808080);
-        splitDigits(gSave.h30AE);
+        splitDigits(gSave.summonStars);
         if (gDigits[7] != 0xFF) {
             fontDraw(0x45, 0x1C, gDigits[7] + 0xF, 2, 0x80808080);
         }
         fontDraw(0x49, 0x1C, gDigits[8] + 0xF, 2, 0x80808080);
         fontDraw(0x4E, 0x1B, 0x27, 2, 0x80808080);
-        splitDigits(gSave.h30AC);
+        splitDigits(gSave.stars);
         i = 0;
         if (gDigits[7] != 0xFF) {
             fontDraw(0x54, 0x1C, gDigits[7] + 0xF, 2, 0x80808080);
@@ -6819,11 +6819,11 @@ void drawField(void) {
     } else {
         gFieldWholeColor = 0;
     }
-    if (gElementField.b83 != 0) {
+    if (gElementField.showsColors != 0) {
         fontSelect(0xB8);
         for (i = 0; i < 7; i++) {
-            if (gElementField.b8D[i] != 0) {
-                fontDrawPlain(i * 0x10 + 0x68, 0x10, gFieldCountGlyphs[gElementField.b8D[i]]);
+            if (gElementField.shownColors[i] != 0) {
+                fontDrawPlain(i * 0x10 + 0x68, 0x10, gFieldCountGlyphs[gElementField.shownColors[i]]);
             }
         }
     }
@@ -6891,43 +6891,43 @@ s32 drawPanels(void) {
         return;
     if (gBattle.running == 0)
         return;
-    if (gBattle.b144 != 0) {
+    if (gBattle.displayOn != 0) {
         for (i = 0; i < 3; i++) {
             FighterStates *q = gFighterStates;
             s32 *a;
 
             {
-                PanelPos *first = (PanelPos *)&q->s.h64; /* FAKE: own block, gcc then moves `q` out of the loop */
+                PanelPos *first = (PanelPos *)&q->s.panelX; /* FAKE: own block, gcc then moves `q` out of the loop */
 
                 pos = (PanelPos *)(i * sizeof(Fighter) + (s32)first); /* &c->pos */
             }
             a = &gPanelHpColors[i];
             c = &gFighterStates[i].s;
-            if (c->b2D == 0)
+            if (c->panelOn == 0)
                 continue;
             if (gStatusRefresh.v) {
                 countFieldColor(0x40);
-                gPanelHp[i] = gFighters[i].c.hB8;
-                gPanelMostHp[i] = gFighters[i].c.h16;
+                gPanelHp[i] = gFighters[i].c.hp;
+                gPanelMostHp[i] = gFighters[i].c.maxHp;
                 *a = 0x80808080;
-                gBattleChars[i].w14 &= 0x7FFFFFFF;
+                gBattleChars[i].flags &= 0x7FFFFFFF;
                 if (gPanelMostHp[i] / 4 >= gPanelHp[i]) {
                     gPanelHpColors[i] = 0x4080;
-                    gBattleChars[i].w14 |= 0x80000000;
+                    gBattleChars[i].flags |= 0x80000000;
                 }
                 if (gPanelMostHp[i] / 8 >= gPanelHp[i]) {
                     gPanelHpColors[i] = 0x3080;
-                    gBattleChars[i].w14 |= 0x80000000;
+                    gBattleChars[i].flags |= 0x80000000;
                 }
-                c->b30 = 0;
-                if (c->w48 & 0x3F) {
+                c->hasStatusSign = 0;
+                if (c->status2 & 0x3F) {
                     for (j = 0; j < 6; j++) {
-                        if (hasStatusBit(c->w48, j)) {
-                            c->b4D = gStatusSprites[j];
+                        if (hasStatusBit(c->status2, j)) {
+                            c->statusSign = gStatusSprites[j];
                             break;
                         }
                     }
-                    c->b30 = 1;
+                    c->hasStatusSign = 1;
                 }
             }
             if ((gControllers->held & 0x100) && gEffectRuns)
@@ -6988,10 +6988,10 @@ s32 drawPanels(void) {
             PANEL_BAR(pos->x + gPanelStaminaX, pos->y + gPanelStaminaY, 0x34, 4, 0);
             PANEL_BAR(pos->x + gPanelStaminaX + 1, pos->y + gPanelStaminaY + 1, w, 2, gStaminaSprites[(s16)(v / 10) + neg * 8]);
             PANEL_BAR(pos->x + gPanelStaminaX + 1, pos->y + gPanelStaminaY + 1, 0x32, 2, 0);
-            if (c->h2 > c->h50)
-                c->h2 = c->h50;
-            xo = c->h2 + 1;
-            v = c->h2;
+            if (c->gridRow > c->topRow)
+                c->gridRow = c->topRow;
+            xo = c->gridRow + 1;
+            v = c->gridRow;
             splitDigits(xo);
             fontDrawColored(pos->x + gPanelLevelX, pos->y + gPanelLevelY, gDigits[8] + 1, 0x408040);
             fontDrawColored(pos->x + gPanelLevelX - 5, pos->y + gPanelLevelY + 6, 0xD, 0x408040);
@@ -7021,18 +7021,18 @@ s32 drawPanels(void) {
                 }
             }
             col = 1;
-            if (gBattle.b108 == 1 && gBattle.b103 >= 2 && gBattle.b103 < 4 && gBattle.b123 == 0) {
+            if (gBattle.choice == 1 && gBattle.menuPage >= 2 && gBattle.menuPage < 4 && gBattle.partyStopped == 0) {
                 if (gBattle.running && (gBattleFrame & 0x1F) >= 0x10)
-                    col = gBattle.b135[i];
-            } else if (gBattle.running && i == gBattle.fighter && gBattle.b123 == 0 && (gBattleFrame & 0x1F) >= 0x10) {
+                    col = gBattle.panelFrames[i];
+            } else if (gBattle.running && i == gBattle.fighter && gBattle.partyStopped == 0 && (gBattleFrame & 0x1F) >= 0x10) {
                 col = 2;
             }
             fontSelect(0x74);
             ((void (*)(s32, s32, s32, s32, s32))fontDrawInFront)(pos->x, pos->y + 1, col, 3, 0x80808080);
-            if (c->b30)
-                fontDrawPlain(pos->x, pos->y + 1, c->b4D);
+            if (c->hasStatusSign)
+                fontDrawPlain(pos->x, pos->y + 1, c->statusSign);
             if (gStatusRefresh.v)
-                gPanelStatus[i] = c->w44 & 0xBBBFFB39;
+                gPanelStatus[i] = c->status & 0xBBBFFB39;
             if (gPanelStatus[i]) {
                 fontSelect(0x78);
                 for (j = 0, k = 0; j < 6; j++) {
@@ -7052,7 +7052,7 @@ s32 drawPanels(void) {
         monsterListDraw();
         windowsDrawTexts();
     }
-    if (gBattle.b144) {
+    if (gBattle.displayOn) {
         on = 1;
         if (gControllers->held & 0x100)
             on = gEffectRuns == 0;
@@ -7107,10 +7107,10 @@ void listMemoryFree(void) {
 
 /* No new colors for the field are waiting. */
 void fieldColorsReset(void) {
-    gBattle.bE8 = 0;
-    gBattle.bE7 = 0;
-    gBattle.b6B = 0;
-    gBattle.bE6 = 5;
+    gBattle.fieldWait = 0;
+    gBattle.fieldReplaced = 0;
+    gBattle.fieldStep = 0;
+    gBattle.fieldSteps = 5;
 }
 
 /* Put the cursor on the strongest attack that hits with 80 percent or more and that there is stamina for, if the player wants that. */
@@ -7119,15 +7119,15 @@ void menuBestAttack(void) {
         s32 i;
 
         for (i = 2; i >= 0; i--) {
-            if (gBattle.h146[i] >= 80) {
+            if (gBattle.chances[i] >= 80) {
                 s32 k;
 
-                if (gFighters[gBattle.fighter].s.w44 & STATUS_FATIGUE)
+                if (gFighters[gBattle.fighter].s.status & STATUS_FATIGUE)
                     k = (i * 500) / 40;
                 else
                     k = i * 10;
                 if (gFighters[gBattle.fighter].s.stamina >= k + 10) {
-                    gBattle.h106 = i;
+                    gBattle.line = i;
                     return;
                 }
             }
@@ -7140,8 +7140,8 @@ u8 fighterIsAlive(u8 a0) {
     u8 r = 0;
 
     if (hasFighterBit(gTakingPart, a0) != 0) {
-        if (!(gFighters[a0].s.w44 & STATUS_DOWN)) {
-            r = gFighters[a0].c.hB8 != 0;
+        if (!(gFighters[a0].s.status & STATUS_DOWN)) {
+            r = gFighters[a0].c.hp != 0;
         }
     }
     return r;
@@ -7152,59 +7152,59 @@ void actionOver(void) {
     s32 i;
 
     gBattle.idle = 1;
-    gBattle.b13B = 1;
-    if (gBattle.bEC < 3) {
-        if (!(gFighters[gBattle.bEC].s.w44 & STATUS_CONFUSED)) {
-            gBattle.b134++;
+    gBattle.actionEnded = 1;
+    if (gBattle.caster < 3) {
+        if (!(gFighters[gBattle.caster].s.status & STATUS_CONFUSED)) {
+            gBattle.comboDone++;
         }
         gAttacksWaiting--;
     }
     for (i = 8; i >= 0; i--) {
-        gBattleChars[i].b1A = 0;
+        gBattleChars[i].partner = 0;
     }
     if (gMessageNext != gMessageShown) {
-        gMessages[gMessageShown & 0xF].b6 = 1;
+        gMessages[gMessageShown & 0xF].ready = 1;
     }
     if (gOrderStep1 != 0) {
-        gBattle.b6B = 1;
+        gBattle.fieldStep = 1;
         gOrderStep1 = 0;
     }
     gStatusRefresh.v = 1;
-    switch (gElementField.b82) {
+    switch (gElementField.trapState) {
     case 2:
-        gElementField.b82 = 1;
+        gElementField.trapState = 1;
         break;
     case 3:
-        gElementField.h60[0] = 0;
-        gElementField.b82 = 0;
+        gElementField.traps[0] = 0;
+        gElementField.trapState = 0;
         break;
     case 4:
-        gElementField.h60[1] = 0;
-        gElementField.b82 = 0;
+        gElementField.traps[1] = 0;
+        gElementField.trapState = 0;
         break;
     }
-    if (gFighterLoad.b2B != 0) {
-        gFighters[gFighterLoad.b2B - 1].s.actor->flags &= 0xFFFE;
-        gFighterLoad.b2B = 0;
+    if (gFighterLoad.arrived != 0) {
+        gFighters[gFighterLoad.arrived - 1].s.actor->flags &= 0xFFFE;
+        gFighterLoad.arrived = 0;
     }
-    if (gElementField.b83 != 0 && gElementField.b94 != 0) {
+    if (gElementField.showsColors != 0 && gElementField.colorAdded != 0) {
         soundPlay(gColorSounds[gBattleScripts->vars[0x29]], 0x400000, 0x80, 0x7F);
-        gElementField.b94 = 0;
+        gElementField.colorAdded = 0;
         for (i = 0; i < 7; i++) {
-            gElementField.b8D[i] = gElementField.b84[i];
+            gElementField.shownColors[i] = gElementField.colors[i];
         }
     }
-    gBattle.bE9 = 0;
+    gBattle.isTech = 0;
 }
 
 /* Look at who chooses an element. */
 void elementLookAtCaster(void) {
     Battle *d = &gBattle;
 
-    d->b112 = 5;
-    d->bEC = d->fighter;
+    d->cameraShot = 5;
+    d->caster = d->fighter;
     targetLookEnd();
-    if (d->b109 == 0) {
+    if (d->inCombo == 0) {
         gCasters[0] = d->fighter;
         cameraScriptStartByName(0x306D6C65);
     }
@@ -7227,7 +7227,7 @@ void actionOverAll(void) {
 /* Wait for everything that still runs, before a character is changed; a0: with a camera script "aprN". */
 void menuWaitForAction(s32 a0, s32 a1) {
     cameraScriptStop();
-    gBattle.b112 = 5;
+    gBattle.cameraShot = 5;
     if ((u8)a0)
         cameraScriptStartByName((randomRange(gMiddleView * 2, gMiddleView * 2 | 1) << 24) + 0x30727061);
     castersScript3();
@@ -7242,26 +7242,26 @@ void menuWaitForAction(s32 a0, s32 a1) {
     while (scriptsStillRun())
         battleFrames(1);
     attackFree();
-    gBattle.b119 = 0;
+    gBattle.attackReady = 0;
 }
 
 /* The camera for choosing a target. */
 void targetCamera(void) {
     Battle *d = &gBattle;
 
-    d->b112 = 5;
+    d->cameraShot = 5;
     cameraScriptStartByName((randomRange(gMiddleView * 2, (gMiddleView * 2) | 1) << 24) + 0x30727061);
     Kz_ActionRead();
     castersScript2();
-    d->b119 = 1;
+    d->attackReady = 1;
     fighterTurnTo(d->target, d->fighter);
 }
 
 /* Nobody acts, no targets. */
 void actionClear(void) {
-    gBattle.bEE = 0xFF;
-    gBattle.bED = 0xFF;
-    gBattle.bEC = 0xFF;
+    gBattle.caster3 = 0xFF;
+    gBattle.caster2 = 0xFF;
+    gBattle.caster = 0xFF;
     gBattle.targets[8] = 0xFF;
     gBattle.targets[7] = 0xFF;
     gBattle.targets[6] = 0xFF;
@@ -7279,25 +7279,25 @@ void turnBegin(u8 a) {
 
     actionClear();
     gBattle.idle = 1;
-    gBattle.b13B = 0;
+    gBattle.actionEnded = 0;
     gComboStarts = 0;
     if (a != 0) {
         gBattle.ncommands = -1;
         if (gBattle.broken == 0) {
-            if (gBattle.fighter != gBattle.b155) {
+            if (gBattle.fighter != gBattle.lastFighter) {
                 f = 1;
-            } else if (gBattle.b152[gBattle.fighter] != gBattle.target) {
+            } else if (gBattle.lastTargets[gBattle.fighter] != gBattle.target) {
                 f = 1;
             }
         }
         if (f) {
-            gBattle.h146[0] = gFighters[gBattle.fighter].c.b1A - gFighters[gBattle.target].c.b1B * gFighters[gBattle.target].stats.h1C[3] / 100;
-            gBattle.h146[1] = gFighters[gBattle.fighter].c.bA4 - gFighters[gBattle.target].c.b1B * gFighters[gBattle.target].stats.h1C[3] / 100;
-            gBattle.h146[2] = gFighters[gBattle.fighter].c.bA5 - gFighters[gBattle.target].c.b1B * gFighters[gBattle.target].stats.h1C[3] / 100;
-            gBattle.h14C[0] = 0;
-            gBattle.b152[gBattle.fighter] = gBattle.target;
+            gBattle.chances[0] = gFighters[gBattle.fighter].c.accuracy - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
+            gBattle.chances[1] = gFighters[gBattle.fighter].c.accuracy2 - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
+            gBattle.chances[2] = gFighters[gBattle.fighter].c.accuracy3 - gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
+            gBattle.comboBonus[0] = 0;
+            gBattle.lastTargets[gBattle.fighter] = gBattle.target;
             gComboStarts = 1;
-            gBattle.b155 = gBattle.fighter;
+            gBattle.lastFighter = gBattle.fighter;
         } else {
             gComboGoesOn = 1;
         }
@@ -7352,12 +7352,12 @@ u8 gridNext(u8 a0) {
     s32 k;
 
     if (a0) {
-        i = gBattle.h106 + 1;
+        i = gBattle.line + 1;
         for (n = 0; n < 10; n++) {
             if (i >= 10)
                 i = 0;
-            if (gStartGrids[gBattle.fighter][k = gBattle.hE4 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
-                gBattle.h106 = i;
+            if (gStartGrids[gBattle.fighter][k = gBattle.gridRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
+                gBattle.line = i;
                 r = 0;
                 break;
             }
@@ -7366,9 +7366,9 @@ u8 gridNext(u8 a0) {
                 i = 0;
         }
     } else {
-        for (i = gBattle.h106; i < 10; i++) {
-            if (gStartGrids[gBattle.fighter][k = gBattle.hE4 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
-                gBattle.h106 = i;
+        for (i = gBattle.line; i < 10; i++) {
+            if (gStartGrids[gBattle.fighter][k = gBattle.gridRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
+                gBattle.line = i;
                 r = 0;
                 break;
             }
@@ -7385,12 +7385,12 @@ u8 gridPrevious(u8 a0) {
     s32 k;
 
     if (a0) {
-        i = gBattle.h106 - 1;
+        i = gBattle.line - 1;
         for (n = 0; n < 10; n++) {
             if (i < 0)
                 i = 9;
-            if (gStartGrids[gBattle.fighter][k = gBattle.hE4 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
-                gBattle.h106 = i;
+            if (gStartGrids[gBattle.fighter][k = gBattle.gridRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
+                gBattle.line = i;
                 r = 0;
                 break;
             }
@@ -7399,9 +7399,9 @@ u8 gridPrevious(u8 a0) {
                 i = 9;
         }
     } else {
-        for (i = gBattle.h106 - 1; i >= 0; i--) {
-            if (gStartGrids[gBattle.fighter][k = gBattle.hE4 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
-                gBattle.h106 = i;
+        for (i = gBattle.line - 1; i >= 0; i--) {
+            if (gStartGrids[gBattle.fighter][k = gBattle.gridRow * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[k] & 0x40)) {
+                gBattle.line = i;
                 r = 0;
                 break;
             }
@@ -7452,7 +7452,7 @@ s32 gridNearestRow(s32 a0, s32 b0) {
             }
         }
     } else {
-        while (a <= gFighters[gBattle.fighter].s.h2 && r != 0) {
+        while (a <= gFighters[gBattle.fighter].s.gridRow && r != 0) {
             for (i = 0; i < 10; i++) {
                 if (gStartGrids[gBattle.fighter][a * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[a * 10 + i] & 0x40)) {
                     r = 0;
@@ -7460,7 +7460,7 @@ s32 gridNearestRow(s32 a0, s32 b0) {
                 }
             }
             if (r != 0) {
-                if (a + 1 > gFighters[gBattle.fighter].s.h2) {
+                if (a + 1 > gFighters[gBattle.fighter].s.gridRow) {
                     a = o - 1;
                     break;
                 }
@@ -7487,13 +7487,13 @@ s32 gridCanUse(u8 a, u16 b, u8 c) {
             break;
         }
     }
-    if (s->h2 < i / 10) {
+    if (s->gridRow < i / 10) {
         r = 0;
     }
     if (s->stamina < 10) {
         r = 0;
     }
-    if (s->w44 & 0x203000C0) {
+    if (s->status & 0x203000C0) {
         r = 0;
     }
     return r;
@@ -7504,9 +7504,9 @@ static inline u8 get_count(u16 n) {
     u16 r;
 
     if (!(n & 1)) {
-        r = gSave.b3374[n >> 1] & 7;
+        r = gSave.gridUses[n >> 1] & 7;
     } else {
-        r = (gSave.b3374[n >> 1] & 0x70) >> 4;
+        r = (gSave.gridUses[n >> 1] & 0x70) >> 4;
     }
     return r;
 }
@@ -7551,7 +7551,7 @@ void gridPrepare(void) {
             }
             if (it->flags & 0x40) {
                 gFighters[gBattle.fighter].gridState[i] |= 0x80;
-                if (gFieldWholeColor == it->color >> 2 && gSave.h30AE) {
+                if (gFieldWholeColor == it->color >> 2 && gSave.summonStars) {
                     gFighters[gBattle.fighter].gridState[i] &= 0xFF7F;
                 }
             }
@@ -7589,7 +7589,7 @@ void gridPrepare(void) {
                     it = &gBattleElements[gStartGrids[gBattle.fighter][i]];
                 }
             }
-            w = gFighters[gBattle.fighter].s.w44 >> 8;
+            w = gFighters[gBattle.fighter].s.status >> 8;
             if (w & 0x888888) {
                 w >>= (gColorNumber[it->color >> 2] - 1) * 4;
                 if (w & 8) {
@@ -7606,20 +7606,20 @@ void gridOpen(void) {
 
     gridPrepare();
     d = &gBattle;
-    d->b5A = 1;
-    d->bEB = 1;
-    d->hE4 = gridNearestRow(gFighters[d->fighter].s.h2, 1);
-    d->b66 = 0xFF;
-    d->h68 = 0xFF;
-    d->h5C = 0x153;
-    d->b67 = 0;
-    d->b80 = 0;
-    d->b58 = 0;
-    d->h106 = 5;
+    d->listChanged = 1;
+    d->gridFrom = 1;
+    d->gridRow = gridNearestRow(gFighters[d->fighter].s.gridRow, 1);
+    d->namedRow = 0xFF;
+    d->helpedColumn = 0xFF;
+    d->listX = 0x153;
+    d->nameStep = 0;
+    d->helpLines = 0;
+    d->listState = 0;
+    d->line = 5;
     gridNearest(1, 1, 0);
-    d->b135[2] = 1;
-    d->b135[1] = 1;
-    d->b135[0] = 1;
+    d->panelFrames[2] = 1;
+    d->panelFrames[1] = 1;
+    d->panelFrames[0] = 1;
     elementLookAtCaster();
 }
 
@@ -7628,17 +7628,17 @@ u8 menuLeave(u8 a0, u8 a1) {
     s32 k = partyNext(a0, a1);
 
     scriptStart(gFighters[k].s.actor, 1, 0);
-    gBattle.b103 = 0;
-    gBattle.b108 = 0;
-    gHudBoxes[gBattle.fighter].b13 = 0;
-    gHudBoxes[gBattle.fighter].b11 = 0;
+    gBattle.menuPage = 0;
+    gBattle.choice = 0;
+    gHudBoxes[gBattle.fighter].state = 0;
+    gHudBoxes[gBattle.fighter].on = 0;
     gWindowStates[gBattle.fighter] = 0;
-    gBattle.b5B = 0;
-    gBattle.b102 = 0;
-    gBattle.b109 = 0;
-    gBattle.b113 = 0;
-    gBattle.b134 = 0;
-    gBattle.b12F = 0;
+    gBattle.listReady = 0;
+    gBattle.menuChose = 0;
+    gBattle.inCombo = 0;
+    gBattle.comboBegun = 0;
+    gBattle.comboDone = 0;
+    gBattle.ncombo = 0;
     cameraScriptStop();
     gBattle.broken = 0;
     return k;
@@ -7654,13 +7654,13 @@ u8 menuButtons(u8 a0) {
         return 0;
     }
     if (gBattleButtons[0] == 8) {
-        switch (gBattle.b103) {
+        switch (gBattle.menuPage) {
         case 2:
-            if (gBattle.b108 == 0)
+            if (gBattle.choice == 0)
                 t = 1;
             break;
         case 3:
-            if (gBattle.b108 == 1)
+            if (gBattle.choice == 1)
                 t = 1;
             break;
         }
@@ -7670,7 +7670,7 @@ u8 menuButtons(u8 a0) {
             targetFadeOthers();
         }
     }
-    if (gBattle.b102 != 0) {
+    if (gBattle.menuChose != 0) {
         switch (gBattleButtons[0]) {
         case 1:
         case 7:
@@ -7700,19 +7700,19 @@ void menuOpen(void) {
 
     if (boxOpen(gBattle.fighter, (u16)(gBattleMenuX + 4), (u16)(gBattleMenuY - 4), 0x34, 0x24, 1)) {
         ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32))windowOpen)(gBattle.fighter, (u16)(gBattleMenuX + 4), (u16)(gBattleMenuY - 0x28), 0x34, 0x24, (u16)(gBattleMenuX + 3), (u16)(gBattleMenuY - 5), 0, 0x10);
-        gBattle.h104 = 0;
-        gBattle.h106 = 0;
-        gBattle.b103 += 1;
+        gBattle.unused104 = 0;
+        gBattle.line = 0;
+        gBattle.menuPage += 1;
     }
     gStatusRefresh.v = 1;
     if (gSaveSettings & 1) {
-        k = gFighters[gBattle.fighter].b437;
-        gBattle.h106 = k;
-        gBattle.b108 = k;
+        k = gFighters[gBattle.fighter].menuLine;
+        gBattle.line = k;
+        gBattle.choice = k;
         if (k >= 4) {
-            gFighters[gBattle.fighter].b437 = 0;
-            gBattle.h106 = 0;
-            gBattle.b108 = 0;
+            gFighters[gBattle.fighter].menuLine = 0;
+            gBattle.line = 0;
+            gBattle.choice = 0;
         }
     }
 }
@@ -7721,7 +7721,7 @@ void menuOpen(void) {
 void menuFirstTarget(void) {
     gOldCursorMemory = gMiddleView;
     gMiddleView = 0;
-    targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].b434, 1);
+    targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].lastTarget, 1);
     gMiddleView = gOldCursorMemory;
 }
 #define CANNOT_ACT (0x20300000 | STATUS_SLEEP | STATUS_DOWN) /* frozen, asleep, down, ... */
@@ -7733,29 +7733,29 @@ void menuChoose(void) {
     gAttacksWaiting = 0;
     if (gLeaveMenu != 0) {
         gLeaveMenu = 0;
-        gBattle.b10A = menuLeave(gBattle.fighter, 0) + 1;
+        gBattle.menuNext = menuLeave(gBattle.fighter, 0) + 1;
         return;
     }
-    if (gFighters[gBattle.fighter].s.w44 & CANNOT_ACT) {
-        gBattle.b10A = menuLeave(gBattle.fighter, 0) + 1;
+    if (gFighters[gBattle.fighter].s.status & CANNOT_ACT) {
+        gBattle.menuNext = menuLeave(gBattle.fighter, 0) + 1;
         return;
     }
     if (gBattle.broken - 1 == gBattle.fighter) {
         if (gBattle.resumes != 0) {
             gBattleButtons[0] = 5;
         } else {
-            gBattle.b134 = 0;
-            gBattle.b12F = 0;
+            gBattle.comboDone = 0;
+            gBattle.ncombo = 0;
         }
     }
-    if (gBattle.b131[gBattle.fighter] != 0) {
-        gBattleChars[gBattle.fighter].w14 &= ~0x200;
+    if (gBattle.defending[gBattle.fighter] != 0) {
+        gBattleChars[gBattle.fighter].flags &= ~0x200;
         scriptStart(gFighters[gBattle.fighter].s.actor, 1, 0);
     }
-    gBattle.b131[gBattle.fighter] = 0;
-    gBattle.b102 = 1;
-    gBattle.h138 = gFighters[gBattle.fighter].s.stamina + gFighters[gBattle.fighter].b3E0[0x26] * 10;
-    gBattle.b112 = 0;
+    gBattle.defending[gBattle.fighter] = 0;
+    gBattle.menuChose = 1;
+    gBattle.comboStamina = gFighters[gBattle.fighter].s.stamina + gFighters[gBattle.fighter].timers[0x26] * 10;
+    gBattle.cameraShot = 0;
     if (gWindowStates[gBattle.fighter] == 0) {
         gWindowStates[gBattle.fighter] = 2;
     }
@@ -7764,16 +7764,16 @@ void menuChoose(void) {
     } else if (m < 5) {
     } else if (m == 5) {
         menuFirstTarget();
-        if (gBattle.h106 == 1) {
+        if (gBattle.line == 1) {
             listMemoryGet();
-            if (gFighters[gBattle.fighter].s.h2 < 0 || (s16)gridNearestRow(gFighters[gBattle.fighter].s.h2, 1) == -1) {
+            if (gFighters[gBattle.fighter].s.gridRow < 0 || (s16)gridNearestRow(gFighters[gBattle.fighter].s.gridRow, 1) == -1) {
                 menuSound(0x18);
                 listMemoryFree();
                 return;
             }
         }
-        if (gBattle.h106 == 0 || gBattle.h106 == 1) {
-            targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].b434, 1);
+        if (gBattle.line == 0 || gBattle.line == 1) {
+            targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].lastTarget, 1);
             if (gFighters[gBattle.fighter].s.stamina < 10) {
                 menuSound(0x18);
                 listMemoryFree();
@@ -7781,17 +7781,17 @@ void menuChoose(void) {
             }
         }
         cameraScriptStop();
-        gBattle.b102 = 0;
-        gBattle.b108 = gBattle.h106;
+        gBattle.menuChose = 0;
+        gBattle.choice = gBattle.line;
         if (gSaveSettings & 1) {
-            gFighters[gBattle.fighter].b437 = gBattle.h106;
+            gFighters[gBattle.fighter].menuLine = gBattle.line;
         }
-        gBattle.h106 = 0;
-        if (gBattle.b108 == 1) {
+        gBattle.line = 0;
+        if (gBattle.choice == 1) {
             gridOpen();
         }
-        if (gBattle.b142 == 0) {
-            gBattle.b103++;
+        if (gBattle.noTarget == 0) {
+            gBattle.menuPage++;
             if (gBattle.broken - 1 != gBattle.fighter) {
                 menuSound(8);
             }
@@ -7807,16 +7807,16 @@ void menuComboTarget(void) {
     u8 n = 0;
 
     if (gDevEndlessElements != 0) {
-        gFighters[gBattle.fighter].s.h2 = gFighters[gBattle.fighter].s.h50;
+        gFighters[gBattle.fighter].s.gridRow = gFighters[gBattle.fighter].s.topRow;
     }
     if (gFighters[gBattle.fighter].s.stamina >= 10) {
         if (gBattle.broken - 1 == gBattle.fighter && gBattle.resumes != 0) {
             gBattleButtons[0] = 5;
             gBattle.target = gBattle.brokenTarget;
         }
-        gHudBoxes[gBattle.fighter].b11 = 0;
+        gHudBoxes[gBattle.fighter].on = 0;
         gWindowStates[gBattle.fighter] = 0;
-        gBattle.b112 = 1;
+        gBattle.cameraShot = 1;
         switch (gBattleButtons[0]) {
         case 9:
             n++;
@@ -7824,13 +7824,13 @@ void menuComboTarget(void) {
             n++;
         case 6: /* no */
             gCameraTarget = 0xFF;
-            gBattle.b112 = 0;
-            gBattle.b103--;
-            gBattle.h106 = gBattle.b108;
+            gBattle.cameraShot = 0;
+            gBattle.menuPage--;
+            gBattle.line = gBattle.choice;
             if (n != 0) {
-                gBattle.b10A = menuLeave(gBattle.fighter, n - 1) + 1;
+                gBattle.menuNext = menuLeave(gBattle.fighter, n - 1) + 1;
             } else {
-                gHudBoxes[gBattle.fighter].b11 = 1;
+                gHudBoxes[gBattle.fighter].on = 1;
                 gWindowStates[gBattle.fighter] = 1;
             }
             menuSound(6);
@@ -7846,18 +7846,18 @@ void menuComboTarget(void) {
             }
             gCommands[0].kind = 0;
             turnBegin(1);
-            gBattle.b103++;
-            gHudBoxes[gBattle.fighter].b11 = 1;
+            gBattle.menuPage++;
+            gHudBoxes[gBattle.fighter].on = 1;
             gWindowStates[gBattle.fighter] = 1;
             actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
             gAction.kind = 1;
-            gBattleChars[gBattle.fighter].hC = 0x80;
+            gBattleChars[gBattle.fighter].motion = 0x80;
             gAction.which = 0;
             if (gBattle.broken - 1 != gBattle.fighter) {
                 comboChances(gComboStarts);
             }
             targetCamera();
-            gFighters[gBattle.fighter].b434 = gBattle.target;
+            gFighters[gBattle.fighter].lastTarget = gBattle.target;
             gCameraTarget = 0xFF;
             targetFadeNobody();
             break;
@@ -7882,12 +7882,12 @@ void menuComboTarget(void) {
 void comboDrawRestart(void) {
     s32 i, n;
 
-    for (n = i = 0; i < gBattle.b12F; i++) {
-        n += gBattle.b128[i] + 1;
+    for (n = i = 0; i < gBattle.ncombo; i++) {
+        n += gBattle.comboAttacks[i] + 1;
     }
     if (n >= 8) {
-        gBattle.b12F = 0;
-        gBattle.b134 = 0;
+        gBattle.ncombo = 0;
+        gBattle.comboDone = 0;
     }
 }
 
@@ -7908,13 +7908,13 @@ void menuCombo(void) {
         n++;
     case 6: /* no */
         if (gBattle.ncommands < 0 && gBattle.idle) {
-            gBattle.b103 -= 2;
-            gBattle.h106 = gBattle.b108;
+            gBattle.menuPage -= 2;
+            gBattle.line = gBattle.choice;
             menuWaitForAction(1, 0);
-            gBattle.b112 = 0;
+            gBattle.cameraShot = 0;
             gBattle.resumes = 0;
             if (n) {
-                gBattle.b10A = menuLeave(gBattle.fighter, n - 1) + 1;
+                gBattle.menuNext = menuLeave(gBattle.fighter, n - 1) + 1;
                 menuSound(0x16);
             } else {
                 menuSound(6);
@@ -7923,54 +7923,54 @@ void menuCombo(void) {
         break;
     case 5: /* yes */
         if (gAttackScripts == 0 && filesLoading() == 0) {
-            if (gBattle.h106 == 3) {
-                if (gFighters[gBattle.fighter].s.h2 >= 0 && gFighters[gBattle.fighter].s.stamina) {
-                    if ((s16)gridNearestRow(gFighters[gBattle.fighter].s.h2, 1) == -1) {
+            if (gBattle.line == 3) {
+                if (gFighters[gBattle.fighter].s.gridRow >= 0 && gFighters[gBattle.fighter].s.stamina) {
+                    if ((s16)gridNearestRow(gFighters[gBattle.fighter].s.gridRow, 1) == -1) {
                         menuSound(0x18);
                     } else if (gBattle.idle && gBattle.ncommands < 0) {
                         listMemoryGet();
                         menuSound(8);
-                        gBattle.b102 = 0;
-                        gBattle.h106 = 0;
-                        gBattle.b109 = 1;
+                        gBattle.menuChose = 0;
+                        gBattle.line = 0;
+                        gBattle.inCombo = 1;
                         gridOpen();
-                        gBattle.b108 = 1;
-                        gBattle.b103--;
+                        gBattle.choice = 1;
+                        gBattle.menuPage--;
                         gComboTarget = gBattle.target;
-                        gComboTargets = gBattle.hF8;
+                        gComboTargets = gBattle.targetBits;
                     }
                 } else {
                     menuSound(0x18);
                 }
             } else if (gBattle.ncommands < 3 && gBattle.ncommands != -2) {
-                cost = (gBattle.h106 + 1) * 10;
-                if (gFighters[gBattle.fighter].s.w44 & STATUS_FATIGUE) {
+                cost = (gBattle.line + 1) * 10;
+                if (gFighters[gBattle.fighter].s.status & STATUS_FATIGUE) {
                     cost = cost * 500 / 400;
                 }
-                if (gBattle.h138 >= cost) {
+                if (gBattle.comboStamina >= cost) {
                     old = gMiddleView;
                     gMiddleView = 0;
                     actionClear();
-                    targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].b434, 1);
+                    targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].lastTarget, 1);
                     actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
-                    if (gFighters[gBattle.target].c.hB8 == 0 || (gFighters[gBattle.target].c.wB0 & STATUS_DOWN)) {
-                        gBattle.b103 = 1;
+                    if (gFighters[gBattle.target].c.hp == 0 || (gFighters[gBattle.target].c.status & STATUS_DOWN)) {
+                        gBattle.menuPage = 1;
                         ok = 0;
                     }
                     gMiddleView = old;
                     if (ok) {
                         gComboUsed |= 1;
-                        menuSound((u16)(0x27 - gBattle.h106));
-                        gBattle.b113 = 1;
-                        gBattleChars[gBattle.fighter].hE = 0;
+                        menuSound((u16)(0x27 - gBattle.line));
+                        gBattle.comboBegun = 1;
+                        gBattleChars[gBattle.fighter].effect = 0;
                         gBattle.ncommands++;
                         gCommands[gBattle.ncommands].kind = 0;
                         gAttacksWaiting++;
-                        gCommands[gBattle.ncommands].which = gBattle.h106;
+                        gCommands[gBattle.ncommands].which = gBattle.line;
                         comboDrawRestart();
-                        gBattle.b128[gBattle.b12F] = gBattle.h106;
-                        gBattle.b12F++;
-                        gBattle.h138 -= cost;
+                        gBattle.comboAttacks[gBattle.ncombo] = gBattle.line;
+                        gBattle.ncombo++;
+                        gBattle.comboStamina -= cost;
                     }
                 } else {
                     menuSound(0x18);
@@ -7980,7 +7980,7 @@ void menuCombo(void) {
         break;
     }
     if (gFighters[gBattle.fighter].s.stamina < 10) {
-        gBattle.b103 += 2;
+        gBattle.menuPage += 2;
     }
 }
 
@@ -7993,8 +7993,8 @@ void menuComboWait(void) {
         t[d->fighter] = 0;
         if (d->ncommands < 0 && d->idle) {
             menuWaitForAction(0, 1);
-            d->b112 = 0;
-            d->b103++;
+            d->cameraShot = 0;
+            d->menuPage++;
         }
     }
 }
@@ -8002,7 +8002,7 @@ void menuComboWait(void) {
 /* The turn goes to the next one. */
 void menuComboEnd(void) {
     if (!gAttackScripts) {
-        gBattle.b10A = menuLeave(gBattle.fighter, 0) + 1;
+        gBattle.menuNext = menuLeave(gBattle.fighter, 0) + 1;
         menuSound(0x16);
     }
 }
@@ -8012,7 +8012,7 @@ u8 gridRowHasElement(u8 a0) {
     s32 i;
     u8 r = 0;
 
-    if (gFighters[gBattle.fighter].s.h2 >= a0) {
+    if (gFighters[gBattle.fighter].s.gridRow >= a0) {
         for (i = 0; i < 10; i++) {
             if (gStartGrids[gBattle.fighter][a0 * 10 + i] != 0 && !(gFighters[gBattle.fighter].gridState[a0 * 10 + i] & 0x40)) {
                 r = 1;
@@ -8033,45 +8033,45 @@ void menuGrid(void) {
     Battle *p = &gBattle;
 
     n = 0;
-    gHudBoxes[p->fighter].b11 = 0;
+    gHudBoxes[p->fighter].on = 0;
     gWindowStates[p->fighter] = 0;
     switch (gBattleButtons[0]) {
     case 6: /* no */
-        if (p->b58 == 0) {
+        if (p->listState == 0) {
             cameraScriptStop();
-            p->b80 = 0;
+            p->helpLines = 0;
             gridOpen();
-            if (gBattle.b109) {
-                gBattle.b109 = 0;
-                gBattle.b108 = 0;
-                gBattle.h106 = 0;
+            if (gBattle.inCombo) {
+                gBattle.inCombo = 0;
+                gBattle.choice = 0;
+                gBattle.line = 0;
                 gBattle.target = gComboTarget;
-                gBattle.hF8 = gComboTargets;
-                gBattle.b103++;
+                gBattle.targetBits = gComboTargets;
+                gBattle.menuPage++;
                 fighterTurnTo(gBattle.fighter, gComboTarget);
                 cameraScriptStartByName(gCameraScriptName);
             } else {
-                p->b5B = 0;
-                gBattle.b103--;
-                gBattle.h106 = gBattle.b108;
-                gBattle.b112 = 0;
+                p->listReady = 0;
+                gBattle.menuPage--;
+                gBattle.line = gBattle.choice;
+                gBattle.cameraShot = 0;
                 cameraScriptStop();
             }
-            p->b5B = 0;
-            gHudBoxes[gBattle.fighter].b11 = 1;
+            p->listReady = 0;
+            gHudBoxes[gBattle.fighter].on = 1;
             gWindowStates[gBattle.fighter] = 1;
             menuSound(6);
             listMemoryFree();
         }
         break;
     case 5: /* yes */
-        if (p->b58 == 0) {
-            gGridPlace = gBattle.h106 + gBattle.hE4 * 10;
+        if (p->listState == 0) {
+            gGridPlace = gBattle.line + gBattle.gridRow * 10;
             if (!(gFighters[gBattle.fighter].gridState[gGridPlace] & 0x81)) {
                 p->element = gStartGrids[gBattle.fighter][gGridPlace];
-                if (targetChooseFirst(({ Element *t = gBattleElements; t + p->element; })->target, ({ Element *t = gBattleElements; t + p->element; })->flags, gFighters[gBattle.fighter].b434, 1) == 0) {
-                    p->b80 = 0;
-                    gBattle.b103++;
+                if (targetChooseFirst(({ Element *t = gBattleElements; t + p->element; })->target, ({ Element *t = gBattleElements; t + p->element; })->flags, gFighters[gBattle.fighter].lastTarget, 1) == 0) {
+                    p->helpLines = 0;
+                    gBattle.menuPage++;
                     cameraScriptStop();
                     menuSound(0x17);
                 } else {
@@ -8083,22 +8083,22 @@ void menuGrid(void) {
         }
         break;
     case 1:
-        if (p->b58 == 0) {
+        if (p->listState == 0) {
             for (i = 0; i < 8; i++) {
                 tbl[i] = gridRowHasElement(i);
             }
-            if (p->hE4 + 1 >= 8) {
+            if (p->gridRow + 1 >= 8) {
                 for (i = 0; i < 8; i++) {
                     if (tbl[i]) {
-                        p->hE4 = i;
+                        p->gridRow = i;
                         n = 1;
                         break;
                     }
                 }
-            } else if (tbl[p->hE4 + 1] == 0) {
-                for (i = p->hE4 + 1; i < 8; i++) {
+            } else if (tbl[p->gridRow + 1] == 0) {
+                for (i = p->gridRow + 1; i < 8; i++) {
                     if (tbl[i]) {
-                        p->hE4 = i;
+                        p->gridRow = i;
                         n = 1;
                         break;
                     }
@@ -8106,23 +8106,23 @@ void menuGrid(void) {
                 if (n == 0) {
                     for (i = 0; i < 8; i++) {
                         if (tbl[i]) {
-                            p->hE4 = i;
+                            p->gridRow = i;
                             n = 1;
                             break;
                         }
                     }
                 }
             } else {
-                p->hE4++;
+                p->gridRow++;
                 n = 1;
             }
             if (n) {
-                p->h68 = 0xFF;
-                p->h62 = 0;
-                p->bEB = 1;
-                p->b5A = 1;
+                p->helpedColumn = 0xFF;
+                p->slideStep = 0;
+                p->gridFrom = 1;
+                p->listChanged = 1;
                 gridNearest(1, 1, 0);
-                p->b80 = 0;
+                p->helpLines = 0;
                 menuSound(0xC);
             } else {
                 menuSound(0x18);
@@ -8130,22 +8130,22 @@ void menuGrid(void) {
         }
         break;
     case 3:
-        if (p->b58 == 0) {
+        if (p->listState == 0) {
             for (i = 0; i < 8; i++) {
                 tbl[i] = gridRowHasElement(i);
             }
-            if (p->hE4 - 1 < 0) {
+            if (p->gridRow - 1 < 0) {
                 for (i = 7; i >= 0; i--) {
                     if (tbl[i]) {
-                        p->hE4 = i;
+                        p->gridRow = i;
                         n = 1;
                         break;
                     }
                 }
-            } else if (tbl[p->hE4 - 1] == 0) {
-                for (i = p->hE4 - 1; i >= 0; i--) {
+            } else if (tbl[p->gridRow - 1] == 0) {
+                for (i = p->gridRow - 1; i >= 0; i--) {
                     if (tbl[i]) {
-                        p->hE4 = i;
+                        p->gridRow = i;
                         n = 1;
                         break;
                     }
@@ -8153,23 +8153,23 @@ void menuGrid(void) {
                 if (n == 0) {
                     for (i = 7; i >= 0; i--) {
                         if (tbl[i]) {
-                            p->hE4 = i;
+                            p->gridRow = i;
                             n = 1;
                             break;
                         }
                     }
                 }
             } else {
-                p->hE4--;
+                p->gridRow--;
                 n = 1;
             }
             if (n) {
-                p->h68 = 0xFF;
-                p->h62 = 0;
-                p->bEB = 0;
-                p->b5A = 1;
+                p->helpedColumn = 0xFF;
+                p->slideStep = 0;
+                p->gridFrom = 0;
+                p->listChanged = 1;
                 gridNearest(1, 1, 0);
-                p->b80 = 0;
+                p->helpLines = 0;
                 menuSound(0xC);
             } else {
                 menuSound(0x18);
@@ -8177,45 +8177,45 @@ void menuGrid(void) {
         }
         break;
     case 2:
-        if (p->b58 == 0) {
-            old = gBattle.h106;
+        if (p->listState == 0) {
+            old = gBattle.line;
             gridNearest(1, 0, 1);
-            if (old != gBattle.h106) {
-                p->b80 = 0;
+            if (old != gBattle.line) {
+                p->helpLines = 0;
                 menuSound(0xF);
             }
         }
         break;
     case 4:
-        if (p->b58 == 0) {
-            old = gBattle.h106;
+        if (p->listState == 0) {
+            old = gBattle.line;
             gridNearest(0, 0, 1);
-            if (old != gBattle.h106) {
-                p->b80 = 0;
+            if (old != gBattle.line) {
+                p->helpLines = 0;
                 menuSound(0xF);
             }
         }
         break;
     }
     cnt = i = 0;
-    gBattle.b135[0] = gBattle.b135[1] = gBattle.b135[2] = 1;
+    gBattle.panelFrames[0] = gBattle.panelFrames[1] = gBattle.panelFrames[2] = 1;
     while (i < 3) {
         i++;
-        if (hasFighterBit(gFighters[gBattle.fighter].gridState[gBattle.hE4 * 10 + gBattle.h106], i)) {
+        if (hasFighterBit(gFighters[gBattle.fighter].gridState[gBattle.gridRow * 10 + gBattle.line], i)) {
             cnt++;
         }
     }
     for (i = 0; i < 3; i++) {
-        if (hasFighterBit(gFighters[gBattle.fighter].gridState[gBattle.hE4 * 10 + gBattle.h106], i + 1)) {
+        if (hasFighterBit(gFighters[gBattle.fighter].gridState[gBattle.gridRow * 10 + gBattle.line], i + 1)) {
             switch (cnt) {
             case 1:
-                gBattle.b135[i] = 2;
+                gBattle.panelFrames[i] = 2;
                 break;
             case 2:
-                gBattle.b135[i] = 0xA;
+                gBattle.panelFrames[i] = 0xA;
                 break;
             case 3:
-                gBattle.b135[i] = 0xB;
+                gBattle.panelFrames[i] = 0xB;
                 break;
             }
         }
@@ -8231,7 +8231,7 @@ void menuElementTarget(void) {
     s32 w;
     u16 t;
 
-    gChosenElement = gStartGrids[gBattle.fighter][gBattle.hE4 * 0xA + gBattle.h106];
+    gChosenElement = gStartGrids[gBattle.fighter][gBattle.gridRow * 0xA + gBattle.line];
     if (gChosenElement == 0xEE) {
         monsterListMenu();
         return;
@@ -8239,14 +8239,14 @@ void menuElementTarget(void) {
     e = &gBattleElements[gChosenElement];
     v = e->target;
     w = e->flags;
-    gBattle.b112 = (v & 0x10) ? 2 : 1;
+    gBattle.cameraShot = (v & 0x10) ? 2 : 1;
     switch (gBattleButtons[0]) {
     case 6: /* no */
         gCameraTarget = 0xFF;
-        gBattle.b103--;
+        gBattle.menuPage--;
         elementLookAtCaster();
-        gBattle.h68 = 0xFF;
-        gBattle.b112 = 5;
+        gBattle.helpedColumn = 0xFF;
+        gBattle.cameraShot = 5;
         menuSound(6);
         break;
     case 5: /* yes */
@@ -8258,11 +8258,11 @@ void menuElementTarget(void) {
 
                 if (!(g & 1)) {
                     f = 1;
-                    n = gSave.b3374[g >> 1] & 7;
+                    n = gSave.gridUses[g >> 1] & 7;
                     c = (u8)n;
                 } else {
                     f = 0;
-                    n = gSave.b3374[g >> 1] & 0x70;
+                    n = gSave.gridUses[g >> 1] & 0x70;
                     c = n >> 4;
                 }
             }
@@ -8272,9 +8272,9 @@ void menuElementTarget(void) {
                 gFighters[gBattle.fighter].gridState[gGridPlace] |= 1;
             }
             if (f) {
-                gSave.b3374[t >> 1] = (gSave.b3374[t >> 1] & 0x70) | ((gSave.b3374[t >> 1] & 7) - 1);
+                gSave.gridUses[t >> 1] = (gSave.gridUses[t >> 1] & 0x70) | ((gSave.gridUses[t >> 1] & 7) - 1);
             } else {
-                gSave.b3374[t >> 1] = (gSave.b3374[t >> 1] & 7) | ((gSave.b3374[t >> 1] & 0x70) - 0x10);
+                gSave.gridUses[t >> 1] = (gSave.gridUses[t >> 1] & 7) | ((gSave.gridUses[t >> 1] & 0x70) - 0x10);
             }
         } else {
             gFighters[gBattle.fighter].gridState[gGridPlace] |= 1;
@@ -8282,10 +8282,10 @@ void menuElementTarget(void) {
         if (gDevEndlessElements)
             gFighters[gBattle.fighter].gridState[gGridPlace] &= 0xFFFE;
         menuSound(0x28);
-        if (gBattle.b109)
+        if (gBattle.inCombo)
             menuWaitForAction(1, 0);
-        gBattle.b112 = 5;
-        gBattle.b103++;
+        gBattle.cameraShot = 5;
+        gBattle.menuPage++;
         targetFadeNobody();
         break;
     case 1:
@@ -8310,7 +8310,7 @@ void menuElementCast(void) {
 
     if (gAttackScripts == 0) {
         turnBegin(1);
-        gBattle.b112 = 5;
+        gBattle.cameraShot = 5;
         if (gChosenElement == 0xEE) {
             c = 0;
             t = fighterBit(gBattle.target);
@@ -8320,10 +8320,10 @@ void menuElementCast(void) {
             u8 f = q->target;
 
             if (q->flags & 0x40) {
-                gSave.h30AE--;
+                gSave.summonStars--;
             }
             if (f & 0x10) {
-                t = gBattle.hF8;
+                t = gBattle.targetBits;
             } else {
                 t = fighterBit(gBattle.target);
             }
@@ -8331,14 +8331,14 @@ void menuElementCast(void) {
         actionSetFighters(fighterBit(gBattle.fighter), t);
         gBattle.ncommands++;
         gCommands[gBattle.ncommands].kind = 1;
-        if (gBattleTest.b0 != 0 && gBattleTest.b3 == 2 && gBattleTest.element != 0) {
+        if (gBattleTest.on != 0 && gBattleTest.mode == 2 && gBattleTest.element != 0) {
             gCommands[gBattle.ncommands].which = gBattleTest.element;
         } else {
             gCommands[gBattle.ncommands].which = gStartGrids[gBattle.fighter][gGridPlace];
         }
         gBattle.broken = 0;
         gDisplayOn = 0;
-        gBattle.b103++;
+        gBattle.menuPage++;
     }
 }
 
@@ -8349,12 +8349,12 @@ void menuElementWait(void) {
     if (d->ncommands < 0 && d->idle) {
         gDisplayOn = 1;
         gUsedElementShown = 0;
-        if (!d->b6B) {
-            d->b6B = 1;
+        if (!d->fieldStep) {
+            d->fieldStep = 1;
         }
-        if (d->b6B == d->bE6) {
+        if (d->fieldStep == d->fieldSteps) {
             fieldColorsReset();
-            d->b103++;
+            d->menuPage++;
         }
     }
 }
@@ -8371,9 +8371,9 @@ void menuElementEnd(void) {
         }
     }
     t = &gBattle;
-    t->b112 = 5;
+    t->cameraShot = 5;
     if (gMenuElementEnded) {
-        t->b10A = menuLeave(t->fighter, 0) + 1;
+        t->menuNext = menuLeave(t->fighter, 0) + 1;
         menuSound(0x16);
         gMenuElementEnded = 0;
     } else {
@@ -8388,24 +8388,24 @@ void menuDefend(void) {
     s32 i;
     u8 n = 0;
 
-    gBattle.h14C[0] = 0;
+    gBattle.comboBonus[0] = 0;
     comboChances(1);
     gCommands[0].kind = 2;
     if (finishAction() != 0) {
-        gBattleChars[gBattle.fighter].w14 |= 0x200;
+        gBattleChars[gBattle.fighter].flags |= 0x200;
     } else {
-        charBits(gBattle.fighter).w20 = gFighters[gBattle.fighter].c.wA8 | gFighters[gBattle.fighter].c.wB0;
-        charBits(gBattle.fighter).w24 = gFighters[gBattle.fighter].c.wAC | gFighters[gBattle.fighter].c.wB4;
+        charBits(gBattle.fighter).status = gFighters[gBattle.fighter].c.itemStatus | gFighters[gBattle.fighter].c.status;
+        charBits(gBattle.fighter).status2 = gFighters[gBattle.fighter].c.itemStatus2 | gFighters[gBattle.fighter].c.status2;
     }
     scriptStart(gFighters[gBattle.fighter].s.actor, 1, 0);
-    gBattle.b103 += 4;
-    gBattle.b131[gBattle.fighter] = 1;
+    gBattle.menuPage += 4;
+    gBattle.defending[gBattle.fighter] = 1;
     for (i = 0; i < 3; i++) {
         if (fighterIsAlive(i) == 0) {
             n++;
-        } else if (gFighters[i].s.w44 & (CANNOT_ACT & ~STATUS_DOWN)) {
+        } else if (gFighters[i].s.status & (CANNOT_ACT & ~STATUS_DOWN)) {
             n++;
-        } else if (gBattle.b131[i] != 0) {
+        } else if (gBattle.defending[i] != 0) {
             n++;
         } else if (gFighters[i].s.stamina < 10) {
             n++;
@@ -8420,7 +8420,7 @@ void menuDefend(void) {
 
 /* After defending: the turn goes to the next one. */
 void menuDefendEnd(void) {
-    gBattle.b10A = menuLeave(gBattle.fighter, 0) + 1;
+    gBattle.menuNext = menuLeave(gBattle.fighter, 0) + 1;
     menuSound(0x16);
 }
 
@@ -8434,13 +8434,13 @@ void menuRun(void) {
     }
     soundPlayByName(0x637365, 0x800000, 0x80, 0x7F);
     gMayEnd = 1;
-    gBattle.b114 = 1;
-    if (gElementField.b96) {
+    gBattle.runsAway = 1;
+    if (gElementField.hasStolen) {
         gMessage = &gMessages[gMessageNext & 0xF];
         gMessage->text = 5;
         gMessage->stage = 1;
-        gElementField.b95 = 0x50;
-        gElementField.b96 = 0;
+        gElementField.endWait = 0x50;
+        gElementField.hasStolen = 0;
         gMessageNext++;
     }
 }
@@ -8453,7 +8453,7 @@ s32 partyCanAct(u8 a0) {
         Fighter *t = gFighters;
         Fighter *e = &t[a0];
 
-        if (!(e->s.w44 & CANNOT_ACT)) {
+        if (!(e->s.status & CANNOT_ACT)) {
             r = e->s.stamina >= 10;
         }
     }
@@ -8501,7 +8501,7 @@ u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
     HudBox *p = &gHudBoxes[a];
     s32 r = 0;
 
-    switch (p->b13) {
+    switch (p->state) {
     case 0: /* FAKE: the empty loops */
         do {
             do {
@@ -8509,19 +8509,19 @@ u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
                 p->h = e;
                 p->x = b;
                 p->y = c;
-                p->b12 = g;
+                p->speed = g;
                 if (p->w > p->h) {
-                    p->hC = 0x100;
-                    p->hE = (p->h << 8) / p->w;
+                    p->stepW = 0x100;
+                    p->stepH = (p->h << 8) / p->w;
                 } else {
-                    p->hC = (p->w << 8) / p->h;
-                    p->hE = 0x100;
+                    p->stepW = (p->w << 8) / p->h;
+                    p->stepH = 0x100;
                 }
-                p->h8 = 0;
-                p->hA = 0;
-                p->b10 = f;
-                p->b13 = 1;
-                p->b11 = 1;
+                p->nowW = 0;
+                p->nowH = 0;
+                p->grows = f;
+                p->state = 1;
+                p->on = 1;
             } while (0);
         } while (0);
         break;
@@ -8558,7 +8558,7 @@ u8 battleBegin(void) {
         i += 1;
     } while (i < 3);
     gPanelsHideInScenes = 0;
-    gBattle.b130 = 1;
+    gBattle.soundsOn = 1;
     menuSound(0x16);
     return 0;
 }
@@ -8779,12 +8779,12 @@ void monsterListMake(void) {
     s2[0] = 0;
     gTextWindow2.text = gMonsterListText;
     textStart(1, &gTextWindow2, 0, n);
-    gTextWindow2.h18 = 0x1C0;
-    gTextWindow2.h1A = 0x100;
+    gTextWindow2.vramX = 0x1C0;
+    gTextWindow2.vramY = 0x100;
     gTextWindow2.x = 0x20;
-    gTextWindow2.b37 = 0;
+    gTextWindow2.on = 0;
     gTextWindow2.y = 0x90;
-    gTextWindow2.h42 = 0;
+    gTextWindow2.nlines = 0;
 }
 
 /* Give back the memory of the list. */
@@ -8815,7 +8815,7 @@ void monsterListMenu(void) {
             gMonsterListForms[i] = 0xFF;
         }
         monsterListMake();
-        gBattle.hF8 = fighterBit(gBattle.fighter);
+        gBattle.targetBits = fighterBit(gBattle.fighter);
         gMonsterListTop = 0;
         gMonsterListRow = 0;
         gMonsterListColumn = 0;
@@ -8844,9 +8844,9 @@ void monsterListMenu(void) {
             menuFirstTarget();
             windowClose(4, 0);
             gCameraTarget = 0xFF;
-            gBattle.b103--;
+            gBattle.menuPage--;
             elementLookAtCaster();
-            gBattle.h68 = 0xFF;
+            gBattle.helpedColumn = 0xFF;
             menuSound(6);
             gMonsterListStep = 0;
             monsterListFree();
@@ -8856,7 +8856,7 @@ void monsterListMenu(void) {
                 gMonsterListColumn = 0;
                 if (++gMonsterListRow >= 6) {
                     gMonsterListRow = 5;
-                    if (((s16)gTextWindow2.h42 - 11) / 2 >= gMonsterListTop + 1) {
+                    if (((s16)gTextWindow2.nlines - 11) / 2 >= gMonsterListTop + 1) {
                         gMonsterListTop++;
                         if (gMonsterListMostTop < gMonsterListTop) {
                             gMonsterListTop = gMonsterListMostTop;
@@ -8879,7 +8879,7 @@ void monsterListMenu(void) {
         case 2:
             if (++gMonsterListRow >= 6) {
                 gMonsterListRow = 5;
-                if (((s16)gTextWindow2.h42 - 11) / 2 >= gMonsterListTop + 1) {
+                if (((s16)gTextWindow2.nlines - 11) / 2 >= gMonsterListTop + 1) {
                     gMonsterListTop++;
                     if (gMonsterListMostTop < gMonsterListTop) {
                         gMonsterListTop = gMonsterListMostTop;
@@ -8907,7 +8907,7 @@ void monsterListMenu(void) {
             gFighters[gBattle.fighter].gridState[gGridPlace] &= ~1;
         }
         l = &gAction;
-        gFighterLoad.b2C = 0;
+        gFighterLoad.pipModel = 0;
         gFighterLoad.slot = gBattle.fighter;
         c = gMonsterListForms[(gMonsterListRow * 2 + gMonsterListColumn) + gMonsterListTop * 2];
         l->which = c;
@@ -8919,11 +8919,11 @@ void monsterListMenu(void) {
         if (gFighters[gBattle.fighter].c.portrait < 0x40) {
             l->which |= 0x8000;
         }
-        if (gBattle.b109) {
+        if (gBattle.inCombo) {
             menuWaitForAction(1, 0);
-            gBattle.b112 = 5;
+            gBattle.cameraShot = 5;
         }
-        gBattle.b103++;
+        gBattle.menuPage++;
         menuSound(8);
         gMonsterListStep = 0;
         monsterListFree();
@@ -8938,13 +8938,13 @@ void monsterListAdd(u8 a, void *x) {
     u8 r = gFighters[n].c.portrait == 0x1A;
 
     for (; i < 3; i++) {
-        if (gFighters[n].c.h24[i] == 0xFC) {
+        if (gFighters[n].c.accessories[i] == 0xFC) {
             r = 1;
             break;
         }
     }
-    if (r != 0 && !(gFighters[a].c.bA6 & 0x80)) {
-        u32 b = gFighters[a].c.b2B;
+    if (r != 0 && !(gFighters[a].c.raiseFrom & 0x80)) {
+        u32 b = gFighters[a].c.catchNumber;
 
         gBattleScripts->vars[(b >> 4) + 0x30] |= fighterBit(b & 0xF);
     }
@@ -8957,10 +8957,10 @@ void hitStatusEnd(void) {
 s16 gridLevelAfter(s16 a0, u8 a1) {
     Fighter *t = gFighters;
     Fighter *e = &t[a1];
-    s16 v = e->s.h2 + a0;
+    s16 v = e->s.gridRow + a0;
 
-    if (v >= e->s.h50) {
-        v = e->s.h50;
+    if (v >= e->s.topRow) {
+        v = e->s.topRow;
     }
     if (v < -1) {
         v = -1;
@@ -8971,15 +8971,15 @@ s16 gridLevelAfter(s16 a0, u8 a1) {
 /* The effects of the elements, table gElementEffects; the names are ours, many after the only element that uses them.
  * element->hE often chooses a variant. No element has effect 8, B, 10 to 1C, 1F, 22, 24, 25 or 29. */
 
-/* 0: damage, perhaps with a status: AquaBeam, Fireball, ... hE 0x8000: a status or damage, not both. */
+/* 0: damage, perhaps with a status: AquaBeam, Fireball, ... extra 0x8000: a status or damage, not both. */
 void effectDamage(void) {
     u8 r = 1;
     u8 v = statusTryElement();
     Element *p = gHit.element;
 
-    if (p->hE & 0x8000)
+    if (p->extra & 0x8000)
         r = (v == 0);
-    if (((u16)p->hE & 0x4000) && (gHit.toStatus[1] & 0x2000000)) {
+    if (((u16)p->extra & 0x4000) && (gHit.toStatus[1] & 0x2000000)) {
         hitDamages();
         r = 0;
         statusAddAll(0x80, 0);
@@ -8993,13 +8993,13 @@ void effectDamage(void) {
     }
 }
 
-/* 1: a status, or (hE 1) cure it: AntiRed, HiRes, Purify, Medicine, ... */
+/* 1: a status, or (extra 1) cure it: AntiRed, HiRes, Purify, Medicine, ... */
 void effectStatus(void) {
     BattleChar *t = gBattleChars;
     BattleHit *c = &gHit;
 
-    t[c->target].h10 = 0;
-    if (!((u16)gHit.element->hE & 1)) {
+    t[c->target].hitKind = 0;
+    if (!((u16)gHit.element->extra & 1)) {
         c->works = statusTryElement();
     } else {
         statusCureElement();
@@ -9017,19 +9017,19 @@ void effectHellSoul(void) {
     if (!v) {
         c->works = ((u8 (*)(u32, s32))statusTryThrough)((u16)randomRange(0, 1) ? 0x40000 : 0x20000, 0);
     }
-    gBattleChars[gHit.target].h10 = 0;
+    gBattleChars[gHit.target].hitKind = 0;
     hitMissesBothIfFailed();
 }
 
 /* 3: Cure, Heal, ... */
 void effectHeal(void) {
-    if (gHit.element->hE == 0) {
+    if (gHit.element->extra == 0) {
         hitHealStrengthA();
         hitFinishHeal();
         statusCureElement();
-        hitGiveStamina(gHit.element->h8);
+        hitGiveStamina(gHit.element->power);
     }
-    hitRecoverElements(gHit.element->hC);
+    hitRecoverElements(gHit.element->luck);
 }
 
 static __inline__ s32 levelWentUp(u16 t) {
@@ -9045,8 +9045,8 @@ void effectRevive(void) {
     s32 h;
     u32 i;
 
-    gBattleChars[gHit.target].h10 = 0;
-    if (gHit.element->hE == 0) {
+    gBattleChars[gHit.target].hitKind = 0;
+    if (gHit.element->extra == 0) {
         v = 15;
         if (gHit.who < 3) {
             t = gFighters[gBattle.fighter].gridState[gGridPlace];
@@ -9056,43 +9056,43 @@ void effectRevive(void) {
     } else {
         v = 100;
     }
-    gHit.toChar->hB8 = gHit.toChar->h16 * v / 100;
-    gFighters[gHit.target].s.wait = gHit.toChar->b2E + (u16)randomRange(0, gHit.toChar->b2E >> 2);
+    gHit.toChar->hp = gHit.toChar->maxHp * v / 100;
+    gFighters[gHit.target].s.wait = gHit.toChar->turnTime + (u16)randomRange(0, gHit.toChar->turnTime >> 2);
     gFighters[gHit.target].s.stamina = 0x46;
-    gFighters[gHit.target].s.actor->h146 = 1;
+    gFighters[gHit.target].s.actor->signal = 1;
     if (gFighters[gHit.target].c.portrait < 0x40) {
-        gBattleChars[gHit.target].w14 |= 0x1000;
+        gBattleChars[gHit.target].flags |= 0x1000;
     }
-    gBattleChars[gHit.target].w14 &= ~1;
-    gBattleChars[gHit.target].w14 |= 2;
-    gFighters[gHit.target].c.wB0 &= ~0x80;
+    gBattleChars[gHit.target].flags &= ~1;
+    gBattleChars[gHit.target].flags |= 2;
+    gFighters[gHit.target].c.status &= ~0x80;
     if (gHit.who < 3) {
-        gBattleScripts->b830 = 0;
+        gBattleScripts->orderDropped = 0;
     }
     for (i = 0; i < gScriptFile->n; i++) {
         BattleScript *q = gBattleScripts->scripts[i];
 
         if (q->fighter == gHit.target) {
             if (q->fighter < 3) {
-                q->b189 = 0;
+                q->downStarted = 0;
             }
-            gBattleScripts->b684[i] = i;
+            gBattleScripts->running[i] = i;
             break;
         }
     }
 }
 
-/* 5: the traps: one waits for the element hE. */
+/* 5: the traps: one waits for the element extra. */
 void effectTrap(void) {
     u16 i = 0;
 
     if (gHit.who >= 3) {
         i = 1;
-        gBattleChars[gBattle.bEC].hE = 0x18D;
+        gBattleChars[gBattle.caster].effect = 0x18D;
     }
-    if (gElementField.h60[i] != gHit.element->hE) {
-        gElementField.h60[i] = gHit.element->hE;
-        gElementField.b82 = 2;
+    if (gElementField.traps[i] != gHit.element->extra) {
+        gElementField.traps[i] = gHit.element->extra;
+        gElementField.trapState = 2;
     } else {
         gHit.works = 0;
     }
@@ -9104,29 +9104,29 @@ void effectField(void) {
     s16 v;
 
     for (i = 8; i >= 0; i--) {
-        gBattleChars[i].h10 = 0;
+        gBattleChars[i].hitKind = 0;
     }
-    v = gHit.element->hE & 0xFC;
+    v = gHit.element->extra & 0xFC;
     if (v != 0) {
         u8 *p;
 
         v >>= 2;
         i = 0xB;
         p = &gFieldColorsNext[i];
-        gBattle.bE7 = 1;
-        gBattle.bE6 = 0xD;
+        gBattle.fieldReplaced = 1;
+        gBattle.fieldSteps = 0xD;
         for (; i >= 0; i--) {
             *p-- = v;
         }
-    } else if (!(gElementField.b80 & 3)) {
-        gElementField.b80 = gHit.element->hE;
-        gElementField.h7C[(gHit.element->hE & 2) >> 1] = 0x14;
+    } else if (!(gElementField.sealed & 3)) {
+        gElementField.sealed = gHit.element->extra;
+        gElementField.sealTurns[(gHit.element->extra & 2) >> 1] = 0x14;
     } else {
         gHit.works = 0;
     }
 }
 
-/* 7: change the percents of attack, defense and so on: Strengthen, Nimble, ... hE: only with the Hero's Medal (Medalsome). */
+/* 7: change the percents of attack, defense and so on: Strengthen, Nimble, ... extra: only with the Hero's Medal (Medalsome). */
 void effectStats(void) {
     u8 f = 1;
     u32 m;
@@ -9135,22 +9135,22 @@ void effectStats(void) {
     BattleHit *c = &gHit;
     BattleChar *t = gBattleChars;
 
-    m = (gHit.element->w1C & 0xFC0) >> 6;
-    t[c->target].h10 = 0;
-    if (gHit.element->hE != 0)
-        f = ((BattleCharBits *)&t[c->target])->f15;
+    m = (gHit.element->cures2 & 0xFC0) >> 6;
+    t[c->target].hitKind = 0;
+    if (gHit.element->extra != 0)
+        f = ((BattleCharBits *)&t[c->target])->fullSet;
     if (f) {
         if ((c->works = statusTryElement())) {
-            q = (u16 *)(c->toStats->h1C);
+            q = (u16 *)(c->toStats->percent);
             for (i = 0; i < 6; i++, q++) {
                 if (hasStatusBit(m, i))
-                    *q = (u16)gHit.element->h8;
+                    *q = (u16)gHit.element->power;
             }
         } else {
             hitMissesBoth();
         }
     }
-    if (gHit.element->hC != 0) {
+    if (gHit.element->luck != 0) {
         hitHealStrengthC();
         hitFinishHeal();
     }
@@ -9159,9 +9159,9 @@ void effectStats(void) {
 /* 8: less most HP; no element does it. */
 void effectLessMaxHp(void) {
     if (((s32 (*)())hitRollElement)() != 0) {
-        gHit.toChar->h16 = gHit.toChar->h16 * gHit.element->h8 / 100;
-        if (gHit.toChar->h16 <= gHit.toChar->hB8) {
-            gHit.toChar->hB8 = gHit.toChar->h16;
+        gHit.toChar->maxHp = gHit.toChar->maxHp * gHit.element->power / 100;
+        if (gHit.toChar->maxHp <= gHit.toChar->hp) {
+            gHit.toChar->hp = gHit.toChar->maxHp;
         }
     }
     hitMissesBothIfFailed();
@@ -9172,7 +9172,7 @@ void effectStepDown(void) {
     if (((s32 (*)(void))hitRollElement)()) {
         FighterStates *s = &gFighterStates[gHit.target];
 
-        s->s.h2 = gridLevelAfter(gHit.element->h8, gBattle.fighter);
+        s->s.gridRow = gridLevelAfter(gHit.element->power, gBattle.fighter);
     }
     hitMissesBothIfFailed();
 }
@@ -9207,8 +9207,8 @@ void effectNoStamina(void) {
 void effectRecharge(void) {
     s32 i, j;
 
-    if (gBattle.hE4 >= 2) {
-        for (i = 0; i < gBattle.hE4; i++) {
+    if (gBattle.gridRow >= 2) {
+        for (i = 0; i < gBattle.gridRow; i++) {
             for (j = 0; j < 10; j++) {
                 gFighters[gHit.target].gridState[i * 10 + j] &= 0xFFFE;
             }
@@ -9222,7 +9222,7 @@ void effectRecharge(void) {
 /* 0xD: Revenge: gives its own status to the target. */
 void effectRevenge(void) {
     if (((s32 (*)(void))hitRollElement)()) {
-        u32 s = gHit.byChar->wB0 & 0xAA9EED39;
+        u32 s = gHit.byChar->status & 0xAA9EED39;
 
         ((u8 (*)(u32, s32))statusTryThrough)(s, 0);
         statusRemoveAll(s, 0, 1);
@@ -9239,7 +9239,7 @@ void effectSaints(void) {
     } else {
         effectHeal();
     }
-    gBattleChars[gHit.who].h10 = 3;
+    gBattleChars[gHit.who].hitKind = 3;
 }
 
 /* 0xF: BlackHole: a status, or else damage. */
@@ -9267,7 +9267,7 @@ void effectAttack(void) {
     }
 }
 
-/* 0x1D: the techs of the party: several hits, from everybody in b83. */
+/* 0x1D: the techs of the party: several hits, from everybody in gHit.partners. */
 void effectTech(void) {
     s32 i;
     u8 n;
@@ -9275,36 +9275,36 @@ void effectTech(void) {
 
     gTechDamage = 0;
     gTechWho = gHit.who;
-    gTechEffect = gBattle.h120;
+    gTechEffect = gBattle.effect;
     f = 1;
-    if (gHit.b83[0] == 0xFF) {
+    if (gHit.partners[0] == 0xFF) {
         f = 0;
         n = gHit.who;
     }
-    for (i = 0; i < gHit.element->hE; i++) {
+    for (i = 0; i < gHit.element->extra; i++) {
         if (f) {
-            n = gHit.b83[i];
+            n = gHit.partners[i];
         }
         gHit.who = n;
-        gBattle.h120 = gFighters[n].items[0].b2;
+        gBattle.effect = gFighters[n].items[0].techEffect;
         hitGather(0);
-        gHit.power = gHit.element->h8;
-        gHit.b73 = 0;
+        gHit.power = gHit.element->power;
+        gHit.criticalRange = 0;
         hitWeaponKind();
         hitColors(0);
         hitAttackStrength();
-        if (gHit.h74 < gHit.element->hC) {
-            gHit.h74 = gHit.element->hC;
+        if (gHit.strength < gHit.element->luck) {
+            gHit.strength = gHit.element->luck;
         }
         hitAttackDamage();
         hitAttackEnd();
         gTechDamage += gHit.damage;
         statusWakeUp(gHit.element->cures);
     }
-    gBattleChars[gHit.target].h2A = gHit.damage = gTechDamage;
+    gBattleChars[gHit.target].damage = gHit.damage = gTechDamage;
     hitFinishFixed();
     gHit.who = gTechWho;
-    gBattle.h120 = gTechEffect;
+    gBattle.effect = gTechEffect;
 }
 
 /* One more a2 in the list a0, at most 99. */
@@ -9335,15 +9335,15 @@ void itemListAdd(u16 *a0, u8 *a1, u8 a2, s16 a3) {
 void keepStolen(void) {
     s32 i;
 
-    if (gElementField.b96 && !gBattleResult && gElementField.b97) {
+    if (gElementField.hasStolen && !gBattleResult && gElementField.nstolen) {
         i = 0;
         do {
             if (gStolen[i] & 0x8000)
-                itemListAdd(gSave.h2B98, gSave.b2D18, *(u8 *)&gStolen[i], 0xC0);
+                itemListAdd(gSave.elements, gSave.elementCounts, *(u8 *)&gStolen[i], 0xC0);
             else
-                itemListAdd(gSave.h2718, gSave.b2A18, *(u8 *)&gStolen[i], 0x180);
+                itemListAdd(gSave.items, gSave.itemCounts, *(u8 *)&gStolen[i], 0x180);
             i++;
-        } while (i < gElementField.b97);
+        } while (i < gElementField.nstolen);
     }
 }
 
@@ -9359,40 +9359,40 @@ void effectSteal(void) {
     s32 k2;
 
     gMessage = &gMessages[gMessageNext & 0xF];
-    if (gFighters[gHit.target].s.b31 != 0) {
+    if (gFighters[gHit.target].s.robbed != 0) {
         gMessage->text = 3;
         r2 = 1;
     } else {
-        if (gBattle.h14C[0] == 0) {
-            gBattle.b145 = gFighters[gBattle.fighter].c.bA5;
+        if (gBattle.comboBonus[0] == 0) {
+            gBattle.stealChance = gFighters[gBattle.fighter].c.accuracy3;
         }
-        if (gFighters[gHit.who].c.h14 & 0x4000) {
-            k = gFighters[gHit.target].c.h14 & 0x8000;
+        if (gFighters[gHit.who].c.sex & 0x4000) {
+            k = gFighters[gHit.target].c.sex & 0x8000;
         } else {
-            k = gFighters[gHit.target].c.h14 & 0x4000;
+            k = gFighters[gHit.target].c.sex & 0x4000;
         }
         if (k) {
             r1 = 1;
         }
         if (r1) {
-            gBattle.b145 *= 2;
-            if (gHit.element->hE != 0) {
-                gBattle.b145 += gFighters[gBattle.bED].c.bA5;
+            gBattle.stealChance *= 2;
+            if (gHit.element->extra != 0) {
+                gBattle.stealChance += gFighters[gBattle.caster2].c.accuracy3;
                 th *= 2;
             }
         }
         m = (u16 *)unpackNew((void *)gStealFile, 1);
-        p = (u16 *)((u16)(gFighters[gHit.target].c.hA0 * 4) * 2 + (s32)m);
+        p = (u16 *)((u16)(gFighters[gHit.target].c.loot * 4) * 2 + (s32)m);
         if ((p[2] | p[3]) == 0) {
             r2 = 1;
             gMessage->text = 3;
-        } else if ((u16)randomRange(0, 0x64) < gBattle.b145) {
+        } else if ((u16)randomRange(0, 0x64) < gBattle.stealChance) {
             if ((u8)(u16)randomRange(0, 0x63) < th) {
                 v = p[3];
             } else {
                 v = p[2];
             }
-            gFighters[gHit.target].s.b31 = 1;
+            gFighters[gHit.target].s.robbed = 1;
         } else {
             r2 = 1;
             gMessage->text = 2;
@@ -9400,18 +9400,18 @@ void effectSteal(void) {
         memFree(m);
     }
     if (r2) {
-        gBattleChars[1].h10 = 2;
-        gBattleChars[0].h10 = 2;
-        gBattleChars[2].h10 = 2;
-        gBattleChars[gHit.target].h10 = 2;
+        gBattleChars[1].hitKind = 2;
+        gBattleChars[0].hitKind = 2;
+        gBattleChars[2].hitKind = 2;
+        gBattleChars[gHit.target].hitKind = 2;
     } else {
-        gBattleChars[1].h10 = 0;
-        gBattleChars[0].h10 = 0;
-        gBattleChars[2].h10 = 0;
-        gBattleChars[gHit.target].h10 = 0;
-        gStolen[gElementField.b97] = v;
+        gBattleChars[1].hitKind = 0;
+        gBattleChars[0].hitKind = 0;
+        gBattleChars[2].hitKind = 0;
+        gBattleChars[gHit.target].hitKind = 0;
+        gStolen[gElementField.nstolen] = v;
         gMessage->what = k2 = v & 0x7FFF;
-        gElementField.b97++;
+        gElementField.nstolen++;
         if (v & 0x8000) {
             gMessage->what = k2 + 0x200;
             gMessage->text = 1;
@@ -9419,7 +9419,7 @@ void effectSteal(void) {
             gMessage->text = 0;
         }
         gMessage->who = gBattleParty[gBattle.fighter];
-        gElementField.b96 = 1;
+        gElementField.hasStolen = 1;
     }
     gMessage->stage = 1;
     gMessageNext++;
@@ -9444,12 +9444,12 @@ void effectHpPercent(void) {
     s32 i;
 
     gHit.percent = 0;
-    if (p->hE == 0) {
-        i = gFighters[gHit.target].c.hB8 * p->h8 / 100;
+    if (p->extra == 0) {
+        i = gFighters[gHit.target].c.hp * p->power / 100;
     } else {
-        i = gFighters[gHit.who].c.hB8 * p->h8 / 100;
+        i = gFighters[gHit.who].c.hp * p->power / 100;
     }
-    gHit.h7C = i;
+    gHit.colored = i;
     hitFinish(1);
     gHit.works = statusTryElement();
 }
@@ -9457,7 +9457,7 @@ void effectHpPercent(void) {
 void effectNop22(void) {
 }
 
-/* 0x23: MysteryMenu, SlurpSlurp, SuckBlood: who acts gets 1 / hE of the damage. */
+/* 0x23: MysteryMenu, SlurpSlurp, SuckBlood: who acts gets 1 / extra of the damage. */
 void effectDrain(void) {
     hitElementKind();
     hitColors(1);
@@ -9467,7 +9467,7 @@ void effectDrain(void) {
 
 /* 0x24: a status by the color of the target; no element does it. */
 void effectStatusByColor(void) {
-    if ((u16)randomRange(0, 0x63) < gHit.element->hA) {
+    if ((u16)randomRange(0, 0x63) < gHit.element->chance) {
         statusAddAll(gColorStatus[gColorNumber[gHit.toChar->element >> 2] - 1], 0);
     } else {
         gHit.works = 0;
@@ -9482,13 +9482,13 @@ void effectDamageAndField(void) {
     hitColors(1);
     hitElementStrength();
     hitElementDamageFinish();
-    gBattle.bE7 = 1;
-    gBattle.bE6 = 13;
-    gBattle.bE8 = 2;
+    gBattle.fieldReplaced = 1;
+    gBattle.fieldSteps = 13;
+    gBattle.fieldWait = 2;
     for (i = 0; i < 4; i++) {
-        gFieldColorsNext[i + 8] = (u8)gHit.element->hE;
-        gFieldColorsNext[i + 4] = (u8)gHit.element->hC;
-        gFieldColorsNext[i] = (u8)gHit.element->hA;
+        gFieldColorsNext[i + 8] = (u8)gHit.element->extra;
+        gFieldColorsNext[i + 4] = (u8)gHit.element->luck;
+        gFieldColorsNext[i] = (u8)gHit.element->chance;
     }
 }
 
@@ -9536,8 +9536,8 @@ void effectBigCatch(void) {
         {
             s32 a = gHit.target, b = gHit.who;
 
-            gBattleChars[a].h10 = 0;
-            gBattleChars[b].h10 = 0;
+            gBattleChars[a].hitKind = 0;
+            gBattleChars[b].hitKind = 0;
         }
     } else {
         gHit.works = 0;
@@ -9557,13 +9557,13 @@ void effectSuicideBomb(void) {
         s32 a = c->who;
         s32 b = c->target;
 
-        t[b].h2A = t[a].h2A = u[b].c.hB8 / 2;
+        t[b].damage = t[a].damage = u[b].c.hp / 2;
     }
 }
 
 /* 0x29: no element does it. */
 void effect29(void) {
-    gBattleChars[gHit.who].h12 = gBattleScripts->vars[0x2D];
+    gBattleChars[gHit.who].common = gBattleScripts->vars[0x2D];
 }
 
 /* 0x2A: VaryInnate: a fighter takes the color of the field. */
@@ -9596,9 +9596,9 @@ void effectVaryInnate(void) {
         }
     }
     t = ((s32 (*)(u8))fighterBit)(r);
-    n = gBattle.bEC;
+    n = gBattle.caster;
     gFighters[n].c.element = (gFighters[n].c.element & 3) | (t << 2);
-    gBattleChars[n].b1B = gFighters[n].c.element;
+    gBattleChars[n].element = gFighters[n].c.element;
 }
 
 /* 0x2B: Tablet, Capsule, Nostrum. */
@@ -9610,8 +9610,8 @@ void effectTablet(void) {
 /* 0x2C: element 335, without a name. */
 void effect2C(void) {
     hitDamages();
-    gBattle.bEC = 0;
-    gBattle.bED = 4;
+    gBattle.caster = 0;
+    gBattle.caster2 = 4;
 }
 
 /* All techs of Pip get color a0. */
@@ -9643,12 +9643,12 @@ void pipTakeMostUsedColor(void) {
 
 /* Another tech on level a of the grid. */
 void pipSetTech(s16 a) {
-    gStartGrids[gHit.who][a * 10 + 7] = (gStartGrids[gHit.who][a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 - (1 - a / 2)];
-    gFighters[gHit.who].grid[a * 10 + 7] = (gFighters[gHit.who].grid[a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 - (1 - a / 2)];
+    gStartGrids[gHit.who][a * 10 + 7] = (gStartGrids[gHit.who][a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - a / 2)];
+    gFighters[gHit.who].grid[a * 10 + 7] = (gFighters[gHit.who].grid[a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - a / 2)];
     gFighters[gHit.who].gridState[a * 10 + 7] &= 0xFFFE;
 }
 
-/* 0x2D: Pip takes another form: element->h8 is the character, from 0x2B on. */
+/* 0x2D: Pip takes another form: element->power is the character, from 0x2B on. */
 void effectPipForm(void) {
     s32 i;
     u8 a, b;
@@ -9659,36 +9659,36 @@ void effectPipForm(void) {
         gBattleScripts->vars[i + 2] = 0;
     }
     gFighters[gHit.who].s.wait = 0x15;
-    b = gHit.element->h8;
+    b = gHit.element->power;
     gFighterLoad.slot = gHit.who;
-    gFighterLoad.b2C = b;
-    gFighterLoad.who = gAction.which = gHit.element->h8;
+    gFighterLoad.pipModel = b;
+    gFighterLoad.who = gAction.which = gHit.element->power;
     gAction.which |= 0x8000;
-    gBattleScripts->b839 = 0;
-    gSave.chars[gBattleParty[gHit.who]].b3 = gFighters[gHit.who].c.b3 = gPipWeapons[gHit.element->h8 - 0x2B];
-    gPartyFaces[gHit.who] = gHit.element->h8;
+    gBattleScripts->pipForm = 0;
+    gSave.chars[gBattleParty[gHit.who]].gridKind = gFighters[gHit.who].c.gridKind = gPipWeapons[gHit.element->power - 0x2B];
+    gPartyFaces[gHit.who] = gHit.element->power;
     if (gStartGrids[gHit.who][2 * 10 + 7] != 0) {
         pipSetTech(2);
     }
-    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].h40[gGridSource[gHit.who][2 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3];
-    q = (s16 *)&gFighters[gHit.who].c.h40[gGridSource[gHit.who][2 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3];
+    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][2 * 10 + 7]];
+    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
+    q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][2 * 10 + 7]];
+    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3];
     if (gStartGrids[gHit.who][4 * 10 + 7] != 0) {
         pipSetTech(4);
     }
-    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].h40[gGridSource[gHit.who][4 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 + 1];
-    q = (s16 *)&gFighters[gHit.who].c.h40[gGridSource[gHit.who][4 * 10 + 7]];
-    *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 + 1];
-    if (gHit.element->h8 >= 0x2E) {
+    q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][4 * 10 + 7]];
+    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
+    q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][4 * 10 + 7]];
+    *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 1];
+    if (gHit.element->power >= 0x2E) {
         if (gStartGrids[gHit.who][6 * 10 + 7] != 0) {
             pipSetTech(6);
         }
-        q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].h40[gGridSource[gHit.who][6 * 10 + 7]];
-        *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 + 2];
-        q = (s16 *)&gFighters[gHit.who].c.h40[gGridSource[gHit.who][6 * 10 + 7]];
-        *q = (*q & 0xC000) | gPipTechs[(gHit.element->h8 - 0x2B) * 3 + 2];
+        q = (s16 *)&gSave.chars[gBattleParty[gHit.who]].grid[gGridSource[gHit.who][6 * 10 + 7]];
+        *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
+        q = (s16 *)&gFighters[gHit.who].c.grid[gGridSource[gHit.who][6 * 10 + 7]];
+        *q = (*q & 0xC000) | gPipTechs[(gHit.element->power - 0x2B) * 3 + 2];
     }
     if (gBattle.fighter == gHit.who) {
         gLeaveMenu = 1;
@@ -9697,14 +9697,14 @@ void effectPipForm(void) {
     softFadeStop(gFighters[gHit.who].s.actor);
 }
 
-/* 0x2E: PiggyBoink: gVramKept.h176 of 16 times twice as strong. */
+/* 0x2E: PiggyBoink: gVramKept.boinkChance of 16 times twice as strong. */
 void effectPiggyBoink(void) {
     s32 r = 1;
 
     struct Unk76698 *g = &gVramKept;
-    if ((u16)randomRange(0, 15) < g->h176) {
+    if ((u16)randomRange(0, 15) < g->boinkChance) {
         r = 2;
-        g->h176 = 0;
+        g->boinkChance = 0;
     }
     battleCharBytes[gHit.who].b16 = battleCharBytes[gHit.target].b16 = r - 1;
     hitElementKind();
@@ -9732,12 +9732,12 @@ void effectWetPaint(void) {
     } while (ok);
     i = 11;
     p = gFieldColorsNext + i;
-    gBattle.bE7 = 1;
-    gBattle.bE6 = 0xD;
+    gBattle.fieldReplaced = 1;
+    gBattle.fieldSteps = 0xD;
     for (; i >= 0; i--)
         *p-- = m;
     gWetPaint = 1;
-    gBattleChars[gHit.who].h2A = m * 4;
+    gBattleChars[gHit.who].damage = m * 4;
 }
 
 /* Damage: the digits of the HP of the target in another order. */
@@ -9746,9 +9746,9 @@ void effectHpShuffle(void) {
     s32 i;
     s16 v;
 
-    a[2] = (s16)gFighters[gHit.target].c.hB8 / 100;
-    a[1] = (s16)((s16)gFighters[gHit.target].c.hB8 % 100) / 10;
-    a[0] = (s16)gFighters[gHit.target].c.hB8 % 10;
+    a[2] = (s16)gFighters[gHit.target].c.hp / 100;
+    a[1] = (s16)((s16)gFighters[gHit.target].c.hp % 100) / 10;
+    a[0] = (s16)gFighters[gHit.target].c.hp % 10;
     for (i = 0; i < 3; i++) {
         s16 x = (s16)randomRange(0, 2);
         s16 t = a[x];
@@ -9758,8 +9758,8 @@ void effectHpShuffle(void) {
         a[y] = t;
     }
     v = a[0] + (a[2] * 100 + a[1] * 10);
-    gBattleChars[gHit.who].h2A = v;
-    gFighters[gHit.who].c.hB8 = v * 2;
+    gBattleChars[gHit.who].damage = v;
+    gFighters[gHit.who].c.hp = v * 2;
 }
 
 /* 0x31: ChronoCross: all stamina back, in the last battle (0x1D8) the elements, too. */
@@ -9780,7 +9780,7 @@ void effectChronoCross(void) {
 void effectFails(void) {
     gHit.miss = 1;
     gBattle.broken = 0;
-    gBattle.h14C[0] = 0;
+    gBattle.comboBonus[0] = 0;
     comboChances(1);
     gHit.works = 0;
     hitMissesBoth();
@@ -9788,7 +9788,7 @@ void effectFails(void) {
 
 /* 0x33: SlapOfCyrus: misses without the Hero's Medal. */
 void effectSlapOfCyrus(void) {
-    if ((gBattleChars[gHit.who].w14 >> 15) & 1) {
+    if ((gBattleChars[gHit.who].flags >> 15) & 1) {
         effectTech();
     } else {
         gHit.works = 0;
@@ -9802,12 +9802,12 @@ void hitClear(void) {
     u16 v = 0xFFFF;
 
     for (i = 8; i >= 0; i--) {
-        gBattleChars[i].h2A = v;
+        gBattleChars[i].damage = v;
     }
     bzero(&gHit, 0xA4);
-    gHit.b83[2] = 0xFF;
-    gHit.b83[1] = 0xFF;
-    gHit.b83[0] = 0xFF;
+    gHit.partners[2] = 0xFF;
+    gHit.partners[1] = 0xFF;
+    gHit.partners[0] = 0xFF;
 }
 /* What a hit needs of the target (a: 1) or of who acts (a: 0): attack, defense, ... with equipment, status and colors.
  * A percentage is always rounded up. */
@@ -9831,17 +9831,17 @@ void hitGather(u8 a) {
         r = gHit.to = &gFighters[gHit.target];
         p = gHit.toChar = &gFighters[gHit.target].c;
         q = gHit.toStats = &gFighters[gHit.target].stats;
-        gHit.toTimers = (StatusTimers *)gFighters[gHit.target].b3E0;
-        gHit.toStatus[0] = p->wA8 | p->wB0;
-        gHit.toStatus[1] = p->wAC | p->wB4;
-        gHit.ndefense = p->b19 + 1;
-        v = q->h6 * q->h1C[2];
+        gHit.toTimers = (StatusTimers *)gFighters[gHit.target].timers;
+        gHit.toStatus[0] = p->itemStatus | p->status;
+        gHit.toStatus[1] = p->itemStatus2 | p->status2;
+        gHit.ndefense = p->resistance + 1;
+        v = q->defense * q->percent[2];
         gHit.defense = v / 100;
         if ((s16)(v % 100)) {
             gHit.defense++;
         }
-        gHit.nmagicDefense = p->b1D + 1;
-        v = q->hC * q->h1C[5];
+        gHit.nmagicDefense = p->magicResistance + 1;
+        v = q->magicDefense * q->percent[5];
         gHit.magicDefense = v / 100;
         if ((s16)(v % 100)) {
             gHit.magicDefense++;
@@ -9852,12 +9852,12 @@ void hitGather(u8 a) {
                 gHit.magicDefense = gHit.magicDefense * 300 / 400;
             }
         }
-        v = q->h8 * q->h1C[3];
+        v = q->evade * q->percent[3];
         gHit.evade = v / 100;
         if ((s16)(v % 100)) {
             gHit.evade++;
         }
-        if (charBits(gHit.who).f15) {
+        if (charBits(gHit.who).fullSet) {
             gHit.evade = gHit.evade * 125 / 100;
         }
         if (gHit.toStatus[0] & 0x2000000) {
@@ -9866,40 +9866,40 @@ void hitGather(u8 a) {
         if (gHit.toStatus[0] & STATUS_SLEEP) {
             gHit.evade = 0;
         }
-        gHit.b2F = p->element;
-        gHit.immune[0] = q->w10;
-        gHit.immune[1] = q->w14;
-        gHit.weak[0] = p->w4;
-        gHit.weak[1] = p->w8;
+        gHit.targetElement = p->element;
+        gHit.immune[0] = q->immune0;
+        gHit.immune[1] = q->immune1;
+        gHit.weak[0] = p->weak0;
+        gHit.weak[1] = p->weak1;
         c = p->element >> 2;
         gHit.toColor = gColorNumber[c] - 1;
-        gHit.b8F[gHit.toColor] = 1;
-        gHit.b9E = 0;
+        gHit.targetColors[gHit.toColor] = 1;
+        gHit.absorbs = 0;
         if (p->element & 2) {
-            gHit.b9E = p->element & 0xFC;
+            gHit.absorbs = p->element & 0xFC;
         }
-        if (r->items[1].b3 & 2) {
-            gHit.b9E |= r->items[1].b3;
+        if (r->items[1].color & 2) {
+            gHit.absorbs |= r->items[1].color;
         }
-        gHit.w58 = q->w18;
-        gHit.time = p->b1E + (u8)gFighterBonuses[gHit.target].h0;
+        gHit.resists = q->resists;
+        gHit.time = p->statusTime + (u8)gFighterBonuses[gHit.target].statusTime;
         gHit.resisted = gHit.critical = 0;
         gHit.colors = 1000;
         return;
     }
     for (i = 0; i < 7; i++) {
-        gHit.b88[i] = 0;
-        gHit.b96[i] = 0;
+        gHit.attackColors[i] = 0;
+        gHit.fieldColors[i] = 0;
     }
     r = gHit.by = &gFighters[gHit.who];
     p = gHit.byChar = &gFighters[gHit.who].c;
     q = gHit.byStats = &gFighters[gHit.who].stats;
-    gHit.byTimers = (StatusTimers *)gFighters[gHit.who].b3E0;
-    gHit.byStatus[0] = p->wA8 | p->wB0;
-    gHit.byStatus[1] = p->wAC | p->wB4;
-    gHit.nattack = p->b18 + 1;
+    gHit.byTimers = (StatusTimers *)gFighters[gHit.who].timers;
+    gHit.byStatus[0] = p->itemStatus | p->status;
+    gHit.byStatus[1] = p->itemStatus2 | p->status2;
+    gHit.nattack = p->strength + 1;
     k = (gHit.byStatus[1] >> 29) * 10 + 100;
-    v = q->h4 * q->h1C[0];
+    v = q->attack * q->percent[0];
     gHit.attack = v / 100;
     if ((s16)(v % 100)) {
         gHit.attack++;
@@ -9909,11 +9909,11 @@ void hitGather(u8 a) {
     if ((s16)(v % 100)) {
         gHit.attack++;
     }
-    if (charBits(gHit.who).f15) {
+    if (charBits(gHit.who).fullSet) {
         gHit.attack *= 2;
     }
-    gHit.nmagic = p->b1C + 1;
-    v = q->hA * q->h1C[4];
+    gHit.nmagic = p->magic + 1;
+    v = q->magic * q->percent[4];
     gHit.magic = v / 100;
     if ((s16)(v % 100)) {
         gHit.magic++;
@@ -9922,9 +9922,9 @@ void hitGather(u8 a) {
         gHit.attack = gHit.attack * 300 / 400;
         gHit.magic = gHit.magic * 300 / 400;
     }
-    gHit.b2F = p->element;
+    gHit.targetElement = p->element;
     c = p->element >> 2;
-    gHit.b88[gColorNumber[c] - 1] = 1;
+    gHit.attackColors[gColorNumber[c] - 1] = 1;
     if (gBattle.kind == 1) {
         c = gHit.element->color >> 2;
         if (c == 0x3F) {
@@ -9938,17 +9938,17 @@ void hitGather(u8 a) {
     }
     gHit.color = gColorNumber[c] - 1;
     for (i = 0; i < 3; i++) {
-        gHit.b88[gColorNumber[c] - 1]++;
-        gHit.b96[gColorNumber[gFieldColors[i * 4]] - 1]++;
+        gHit.attackColors[gColorNumber[c] - 1]++;
+        gHit.fieldColors[gColorNumber[gFieldColors[i * 4]] - 1]++;
     }
-    gHit.w5C = r->items[0].w10;
+    gHit.goodAgainst = r->items[0].immune1;
     for (i = 0; i < 3; i++) {
-        if (r->items[i + 2].b1 & 0x10) {
-            gHit.w5C |= gHit.by->items[i + 2].w10;
+        if (r->items[i + 2].weaponKind & 0x10) {
+            gHit.goodAgainst |= gHit.by->items[i + 2].immune1;
         }
     }
-    gHit.b9D = p->b1E + (u8)gFighterBonuses[gHit.who].h0;
-    gHit.b73 = 0xE;
+    gHit.casterTime = p->statusTime + (u8)gFighterBonuses[gHit.who].statusTime;
+    gHit.criticalRange = 0xE;
     if (gBattle.kind == 1) {
         gHit.power = 1000;
         if (gHit.who < 3) {
@@ -9972,7 +9972,7 @@ void hitGather(u8 a) {
             break;
         case 2:
             gHit.power = 0x28;
-            gHit.b73 = 0xF;
+            gHit.criticalRange = 0xF;
             break;
         }
     } else {
@@ -9985,11 +9985,11 @@ void hitGather(u8 a) {
             break;
         case 2:
             gHit.power = 0xF;
-            gHit.b73 = 0xF;
+            gHit.criticalRange = 0xF;
             break;
         }
     }
-    gBattleChars[gHit.who].h10 = 0xFF;
+    gBattleChars[gHit.who].hitKind = 0xFF;
 }
 
 /* Status of those who take part: from the equipment and in this battle. */
@@ -9998,8 +9998,8 @@ void statusCombineAll(void) {
 
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
-            gFighters[i].s.w44 = gFighters[i].c.wA8 | gFighters[i].c.wB0;
-            gFighters[i].s.w48 = gFighters[i].c.wAC | gFighters[i].c.wB4;
+            gFighters[i].s.status = gFighters[i].c.itemStatus | gFighters[i].c.status;
+            gFighters[i].s.status2 = gFighters[i].c.itemStatus2 | gFighters[i].c.status2;
         }
     }
 }
@@ -10020,7 +10020,7 @@ s32 lockElementsByStatus(s32 c) {
                 if ((e->color >> 2) != 0x3F) {
                     s32 t = color;
 
-                    if (gFighters[a].s.w44 & gColorLocks[gColorNumber[t]]) {
+                    if (gFighters[a].s.status & gColorLocks[gColorNumber[t]]) {
                         gFighters[a].gridState[i * 10 + j] |= 0x80;
                     } else {
                         gFighters[a].gridState[i * 10 + j] &= 0xFF7F;
@@ -10041,37 +10041,37 @@ void comboChances(u8 a) {
         return;
     }
     if (a != 0) {
-        gBattle.h14C[0] = 0;
+        gBattle.comboBonus[0] = 0;
     } else {
         if (k != 0) {
             return;
         }
-        gBattle.h14C[0] += gComboSteps[gAction.which];
+        gBattle.comboBonus[0] += gComboSteps[gAction.which];
     }
     for (i = 0; i < 3; i++) {
-        e[i] = gFighters[gBattle.fighter].stats.hits[i] * gFighters[gBattle.fighter].stats.h1C[1] / 100;
+        e[i] = gFighters[gBattle.fighter].stats.hits[i] * gFighters[gBattle.fighter].stats.percent[1] / 100;
         if (e[i] >= 100) {
             e[i] = 99;
         }
-        e[i] -= gFighters[gBattle.target].c.b1B * gFighters[gBattle.target].stats.h1C[3] / 100;
+        e[i] -= gFighters[gBattle.target].c.agility * gFighters[gBattle.target].stats.percent[3] / 100;
         if (e[i] < 0) {
             e[i] = 0;
         }
-        for (j = 0; j < gBattle.h14C[0]; j++) {
+        for (j = 0; j < gBattle.comboBonus[0]; j++) {
             e[i] += (gComboLimits[i] - e[i]) * gComboSpeeds[i] / 100;
             if (e[i] >= 100) {
                 e[i] = 99;
             }
         }
-        gBattle.h146[i] = e[i];
-        if (gFighters[gBattle.fighter].s.w48 & 0x1000) {
-            gBattle.h146[i] = 99;
+        gBattle.chances[i] = e[i];
+        if (gFighters[gBattle.fighter].s.status2 & 0x1000) {
+            gBattle.chances[i] = 99;
         }
-        if (gFighters[gBattle.fighter].s.w44 & 0x20000) {
-            gBattle.h146[i] /= 2;
+        if (gFighters[gBattle.fighter].s.status & 0x20000) {
+            gBattle.chances[i] /= 2;
         }
     }
-    gBattle.b145 = gBattle.h146[2];
+    gBattle.stealChance = gBattle.chances[2];
 }
 
 /* Less 1 + the row of element a0 in the grid of a1. */
@@ -10093,17 +10093,17 @@ void fighterFalls(u8 a0) {
     Fighter *base = gFighters;
     Fighter *e = &base[a0];
 
-    if ((u16)e->s.h5E == 0)
-        gBattleChars[a0].w14 |= 1;
-    e->c.wB0 |= 0x80;
+    if ((u16)e->s.staysWhenDown == 0)
+        gBattleChars[a0].flags |= 1;
+    e->c.status |= 0x80;
     if (a0 < 3) {
-        gBattleChars[a0].w14 &= ~0x200;
-        e->c.wB0 &= 0x400480;
-        e->c.wB4 &= 0x1FE00000;
-        gBattle.b131[a0] = 0;
+        gBattleChars[a0].flags &= ~0x200;
+        e->c.status &= 0x400480;
+        e->c.status2 &= 0x1FE00000;
+        gBattle.defending[a0] = 0;
         if (gHit.target == a0)
-            gBattleScripts->b830 = 1;
-        gBattleScripts->b684[a0 + 1] = 0xFF;
+            gBattleScripts->orderDropped = 1;
+        gBattleScripts->running[a0 + 1] = 0xFF;
     }
 }
 
@@ -10156,21 +10156,21 @@ u8 finishAction(void) {
     n = 0;
     b = gHit.miss;
     p = &statusFighters[gBattle.fighter].f.s;
-    m = p->w48 & STATUS2_VIGORA;
+    m = p->status2 & STATUS2_VIGORA;
     f = m == 0;
     switch (gCommands[0].kind & 0x7FFF) {
     case 0:
         n = d = step = gCommands[0].which + 1;
         c = step * 10;
         if (m) {
-            u8 x = statusFighters[gBattle.fighter].f.b3E0[0x26];
+            u8 x = statusFighters[gBattle.fighter].f.timers[0x26];
 
             if (x < step) {
                 c = (step - x) * 10;
                 f = 1;
             }
         }
-        if (p->w44 & STATUS_FATIGUE) {
+        if (p->status & STATUS_FATIGUE) {
             c = c * 500 / 400;
         }
         p->stamina -= c * f;
@@ -10181,20 +10181,20 @@ u8 finishAction(void) {
     case 1:
         step = 1;
         d = 7;
-        n = ~gBattle.hE4;
-        if (gHit.b83[0] != 0xFF) {
+        n = ~gBattle.gridRow;
+        if (gHit.partners[0] != 0xFF) {
             flag = 1;
             for (i = 0; i < 3; i++) {
-                if (gHit.b83[i] != 0xFF) {
+                if (gHit.partners[i] != 0xFF) {
                     {
-                        s32 t = statusFighters[gHit.b83[i]].f.s.w48;
+                        s32 t = statusFighters[gHit.partners[i]].f.s.status2;
 
                         t &= STATUS2_VIGORA;
                         j = t == 0;
                     }
-                    statusFighters[gHit.b83[i]].f.s.stamina -= j * 70;
+                    statusFighters[gHit.partners[i]].f.s.stamina -= j * 70;
                     if (gDevEndlessElements || gDevMachine) {
-                        statusFighters[gHit.b83[i]].f.s.stamina = 0x46;
+                        statusFighters[gHit.partners[i]].f.s.stamina = 0x46;
                     }
                 }
             }
@@ -10219,59 +10219,59 @@ u8 finishAction(void) {
     for (i = 0; i < 9; i++) {
         if ((fighterStatus(i, 0) | fighterStatus(i, 2)) & 1) {
             if (i < 3) {
-                statusFighters[i].f.c.hB8 -= d;
-                if (statusFighters[i].f.c.hB8 <= 0) {
-                    statusFighters[i].f.c.hB8 = 0;
+                statusFighters[i].f.c.hp -= d;
+                if (statusFighters[i].f.c.hp <= 0) {
+                    statusFighters[i].f.c.hp = 0;
                     fighterStatus(i, 2) = (fighterStatus(i, 2) | 0x80) & 0xFFFE;
-                    statusFighters[i].f.s.actor->h146 = 8;
-                    gBattleChars[i].w14 &= ~0x1000;
+                    statusFighters[i].f.s.actor->signal = 8;
+                    gBattleChars[i].flags &= ~0x1000;
                     actorClearFlags(statusFighters[i].f.s.actor, ACTOR_BLINKS);
                     actorSetEyes(statusFighters[i].f.s.actor, 2);
                     if (i != gBattle.fighter) {
                         scriptStart(statusFighters[i].f.s.actor, 1, 0);
                     }
                     statusFighters[i].f.s.stamina = 0;
-                    if (statusFighters[i].f.s.h5E == 0) {
-                        gBattleChars[i].w14 |= 1;
+                    if (statusFighters[i].f.s.staysWhenDown == 0) {
+                        gBattleChars[i].flags |= 1;
                     }
                     fighterStatus(i, 2) |= 0x80;
                     ret = 0;
-                    gBattle.b131[i] = 0;
+                    gBattle.defending[i] = 0;
                 }
             } else {
-                statusFighters[i].f.c.hB8 -= d;
-                if (statusFighters[i].f.c.hB8 == 0) {
-                    statusFighters[i].f.c.hB8 = 1;
+                statusFighters[i].f.c.hp -= d;
+                if (statusFighters[i].f.c.hp == 0) {
+                    statusFighters[i].f.c.hp = 1;
                 }
             }
         }
-        v = statusFighters[i].f.c.hB8;
+        v = statusFighters[i].f.c.hp;
         if (v != 0 && ((fighterStatus(i, 1) | fighterStatus(i, 3)) & 0x80000)) {
-            statusFighters[i].f.c.hB8 = v + d;
-            if (statusFighters[i].f.c.hB8 > statusFighters[i].f.c.h16) {
-                statusFighters[i].f.c.hB8 = statusFighters[i].f.c.h16;
+            statusFighters[i].f.c.hp = v + d;
+            if (statusFighters[i].f.c.hp > statusFighters[i].f.c.maxHp) {
+                statusFighters[i].f.c.hp = statusFighters[i].f.c.maxHp;
             }
         }
     }
     if (b == 0) {
         if (flag) {
             for (i = 0; i < 3; i++) {
-                if (gHit.b83[i] != 0xFF) {
-                    statusFighters[gHit.b83[i]].f.s.h2 = gridLevelAfter(gridLevelCost(gBattle.element, gHit.b83[i]), gHit.b83[i]);
+                if (gHit.partners[i] != 0xFF) {
+                    statusFighters[gHit.partners[i]].f.s.gridRow = gridLevelAfter(gridLevelCost(gBattle.element, gHit.partners[i]), gHit.partners[i]);
                 }
             }
         } else {
-            p->h2 = gridLevelAfter(n, gBattle.fighter);
+            p->gridRow = gridLevelAfter(n, gBattle.fighter);
         }
     }
     for (i = 0; i < 3; i++) {
-        if (i != gBattle.fighter && i != gHit.b83[0] && i != gHit.b83[1] && i != gHit.b83[2] && fighterIsAlive(i)) {
+        if (i != gBattle.fighter && i != gHit.partners[0] && i != gHit.partners[1] && i != gHit.partners[2] && fighterIsAlive(i)) {
             p = &statusFighters[i].f.s;
             {
                 s16 e;
 
-                e = statusFighters[i].f.c.staminaRecovery + gFighterBonuses[i].h2;
-                if (statusFighters[i].f.s.w44 & 0x20) {
+                e = statusFighters[i].f.c.staminaRecovery + gFighterBonuses[i].staminaRecovery;
+                if (statusFighters[i].f.s.status & 0x20) {
                     e = e * 300 / 400;
                 }
                 p->stamina += e * step;
@@ -10300,16 +10300,16 @@ u8 finishAction(void) {
                     u32 m = statusBit(k);
 
                     if ((m & gTimedStatus[j]) && (m & fighterStatus(i, j + 2))) {
-                        s16 v = statusFighters[i].f.b3E0[gStatusTimers[j * 32 + k]];
+                        s16 v = statusFighters[i].f.timers[gStatusTimers[j * 32 + k]];
 
                         v -= step;
                         if (v > 0) {
-                            statusFighters[i].f.b3E0[gStatusTimers[j * 32 + k]] = v;
+                            statusFighters[i].f.timers[gStatusTimers[j * 32 + k]] = v;
                         } else {
-                            statusFighters[i].f.b3E0[gStatusTimers[j * 32 + k]] = 0;
+                            statusFighters[i].f.timers[gStatusTimers[j * 32 + k]] = 0;
                             fighterStatus(i, j + 2) &= statusBitsWithout(k);
                             if (j != 0) {
-                                s16 *q = statusFighters[i].f.stats.h1C;
+                                s16 *q = statusFighters[i].f.stats.percent;
 
                                 if (k >= 6 && k < 12) {
                                     q[k - 6] = 0x64;
@@ -10323,9 +10323,9 @@ u8 finishAction(void) {
     }
     statusCombineAll();
     for (i = 0; i < 2; i++) {
-        if (hasFighterBit(gElementField.b80, i)) {
-            if (--gElementField.h7C[i] <= 0) {
-                gElementField.b80 &= fighterBit(i);
+        if (hasFighterBit(gElementField.sealed, i)) {
+            if (--gElementField.sealTurns[i] <= 0) {
+                gElementField.sealed &= fighterBit(i);
             }
         }
     }
@@ -10350,32 +10350,32 @@ void applyHits(void) {
     }
     for (i = 0; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i) != 0) {
-            if (gFighters[i].s.w44 & 0x80) {
-                gFighters[i].c.hB8 = 0;
+            if (gFighters[i].s.status & 0x80) {
+                gFighters[i].c.hp = 0;
                 fighterFalls(i);
-            } else if (gBattleChars[i].h2A != 0xFFFF) {
+            } else if (gBattleChars[i].damage != 0xFFFF) {
                 if (k == 1) {
-                    gBattleChars[i].h2A /= 2;
+                    gBattleChars[i].damage /= 2;
                 } else if (k == 2) {
-                    gBattleChars[i].h2A /= 4;
+                    gBattleChars[i].damage /= 4;
                 }
-                if (gBattleChars[i].h10 != 3) {
-                    if (gFighters[i].s.w44 & 0x40000) {
+                if (gBattleChars[i].hitKind != 3) {
+                    if (gFighters[i].s.status & 0x40000) {
                         gFighters[i].s.stamina -= 10;
                     }
-                    gFighters[i].c.hB8 -= gBattleChars[i].h2A;
-                    if (gFighters[i].c.hB8 <= 0) {
+                    gFighters[i].c.hp -= gBattleChars[i].damage;
+                    if (gFighters[i].c.hp <= 0) {
                         if (gHit.who != i) {
-                            gFighters[i].c.hB8 = 0;
+                            gFighters[i].c.hp = 0;
                             fighterFalls(i);
                         } else {
-                            gFighters[i].c.hB8 = 1;
+                            gFighters[i].c.hp = 1;
                         }
                     }
                 } else {
-                    gFighters[i].c.hB8 += gBattleChars[i].h2A;
-                    if (gFighters[i].c.hB8 >= gFighters[i].c.h16) {
-                        gFighters[i].c.hB8 = gFighters[i].c.h16;
+                    gFighters[i].c.hp += gBattleChars[i].damage;
+                    if (gFighters[i].c.hp >= gFighters[i].c.maxHp) {
+                        gFighters[i].c.hp = gFighters[i].c.maxHp;
                     }
                 }
             }
@@ -10385,7 +10385,7 @@ void applyHits(void) {
 
 typedef struct {
     u16 h[sizeof(Character) / 2];
-} ElementList; /* Character.h40 */
+} ElementList; /* Character.grid */
 
 /* Has a trap caught the element? Then it changes sides. */
 u8 trapCatches(void) {
@@ -10398,8 +10398,8 @@ u8 trapCatches(void) {
     s32 i;
     u8 k;
 
-    if (gBattle.bEC >= 3) {
-        v = gElementField.h60[0];
+    if (gBattle.caster >= 3) {
+        v = gElementField.traps[0];
         if (v == h) {
             for (i = 0; i < 0x20; i++) {
                 if (gElementField.caught[i] == v) {
@@ -10422,30 +10422,30 @@ u8 trapCatches(void) {
                     }
                 }
             }
-            (&gElementField)->b82 = 3;
-            itemListAdd(gSave.h2B98, gSave.b2D18, h, 0xC0);
+            (&gElementField)->trapState = 3;
+            itemListAdd(gSave.elements, gSave.elementCounts, h, 0xC0);
             if (gHit.element->flags & 0x40)
-                gBattleScripts->vars[1] &= fighterBitsWithout(gColorNumber[gBattle.b81] - 1);
+                gBattleScripts->vars[1] &= fighterBitsWithout(gColorNumber[gBattle.color] - 1);
         }
     } else {
         k = gBattle.targets[0] - 3;
-        if (gElementField.h60[1] == h) {
+        if (gElementField.traps[1] == h) {
             i = k;
-            gElementField.h70[i] = h;
-            gElementField.b64[i] = gBattle.fighter;
-            gElementField.b6A[i] = gGridPlace;
+            gElementField.caughtElement[i] = h;
+            gElementField.catcher[i] = gBattle.fighter;
+            gElementField.caughtPlace[i] = gGridPlace;
             gStartGrids[gBattle.fighter][gGridPlace] = 0;
             gFighters[gBattle.fighter].grid[gGridPlace] = 0;
-            gElementField.b82 = 4;
-            c = &((ElementList *)gSave.chars[0].h40)[gBattleParty[gBattle.fighter]];
+            gElementField.trapState = 4;
+            c = &((ElementList *)gSave.chars[0].grid)[gBattleParty[gBattle.fighter]];
             q = &c->h[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
             *q &= 0xC000;
-            q = gFighters[gBattle.fighter].c.h40;
+            q = gFighters[gBattle.fighter].c.grid;
             q = &q[((u8 *)gGridSource)[gBattle.fighter * 0x50 + gGridPlace]];
             *q &= 0xC000;
             r = 1;
             if (gFighters[gBattle.fighter].c.portrait < 0x40 && (gHit.element->flags & 0x40))
-                gBattleScripts->vars[1] |= fighterBit(gColorNumber[gBattle.b81] - 1);
+                gBattleScripts->vars[1] |= fighterBit(gColorNumber[gBattle.color] - 1);
         }
     }
     return r;
@@ -10458,12 +10458,12 @@ void findTechPartners(u16 a) {
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            c = gHit.element->b14[i];
+            c = gHit.element->users[i];
             if (c != 0xFF && gBattleParty[j] == c) {
-                gCasters[i] = gHit.b83[i] = j;
-                gBattleChars[j].b1A = i;
-                gBattleChars[j].hE = gBattleChars[gBattle.bEC].hE;
-                gBattleChars[j].b2F = gBattleChars[gBattle.bEC].b2F;
+                gCasters[i] = gHit.partners[i] = j;
+                gBattleChars[j].partner = i;
+                gBattleChars[j].effect = gBattleChars[gBattle.caster].effect;
+                gBattleChars[j].color = gBattleChars[gBattle.caster].color;
                 for (k = 0; k < 0x50; k++) {
                     if (gStartGrids[j][k] == a) {
                         gFighters[j].gridState[k] |= 1;
@@ -10479,17 +10479,17 @@ void findTechPartners(u16 a) {
 void findMonsterPartners(void) {
     s32 i;
 
-    for (i = 0; i < gHit.element->b17; i++) {
-        u8 v = gBattleScripts->b832[i];
+    for (i = 0; i < gHit.element->nmonsters; i++) {
+        u8 v = gBattleScripts->partners[i];
 
         if (v != 0xFF) {
             u8 *q = &gCasters[i];
 
-            gHit.b83[i] = v;
+            gHit.partners[i] = v;
             *q = v;
-            gBattleChars[*q].b1A = i;
-            gBattleChars[*q].hE = gBattleChars[gBattle.bEC].hE;
-            gBattleChars[*q].b2F = gBattleChars[gBattle.bEC].b2F;
+            gBattleChars[*q].partner = i;
+            gBattleChars[*q].effect = gBattleChars[gBattle.caster].effect;
+            gBattleChars[*q].color = gBattleChars[gBattle.caster].color;
         }
     }
 }
@@ -10529,7 +10529,7 @@ void hitOnlyColor(void) {
         r = 0;
     }
     if (r)
-        gBattleChars[gHit.target].h2A = 0;
+        gBattleChars[gHit.target].damage = 0;
 }
 
 /* Do one action: find out what it is, who takes part, and what it does to every target. */
@@ -10540,19 +10540,19 @@ void doAction(void) {
     s32 i;
 
     gDefendStarts = 0;
-    if (gBattle.h13E) {
-        gBattle.h13E = 0;
+    if (gBattle.messageTime) {
+        gBattle.messageTime = 0;
     }
     hitClear();
     gBattleScripts->vars[0x2F] = 0;
     switch (gBattle.kind) {
     case 0:
-        i = gBattle.bEC;
-        gBattleChars[i].w14 &= ~0x800;
-        if ((gFighters[i].c.wAC | gFighters[i].c.wB4) & 0x3F) {
-            gBattleChars[i].b2F = (gFighters[i].c.wAC | gFighters[i].c.wB4) & 0x3F;
-            if ((gFighters[i].c.wAC | gFighters[i].c.wB4) & 0xE0000000) {
-                gBattleChars[i].w14 |= 0x800;
+        i = gBattle.caster;
+        gBattleChars[i].flags &= ~0x800;
+        if ((gFighters[i].c.itemStatus2 | gFighters[i].c.status2) & 0x3F) {
+            gBattleChars[i].color = (gFighters[i].c.itemStatus2 | gFighters[i].c.status2) & 0x3F;
+            if ((gFighters[i].c.itemStatus2 | gFighters[i].c.status2) & 0xE0000000) {
+                gBattleChars[i].flags |= 0x800;
             }
         }
         break;
@@ -10561,11 +10561,11 @@ void doAction(void) {
         u8 c;
         s32 j;
 
-        gActionElement = gBattle.h120;
-        gHit.element = &gBattleElements[gBattle.h120];
-        id = gBattle.h120;
+        gActionElement = gBattle.effect;
+        gHit.element = &gBattleElements[gBattle.effect];
+        id = gBattle.effect;
         if (id < 0x12E) {
-            u32 m = (gFighters[gBattle.bEC].c.wA8 | gFighters[gBattle.bEC].c.wB0) >> 8;
+            u32 m = (gFighters[gBattle.caster].c.itemStatus | gFighters[gBattle.caster].c.status) >> 8;
 
             if ((m & 0x888888) && (gHit.element->flags & 0x100)) {
                 c = gColorNumber[gHit.element->color >> 2];
@@ -10575,50 +10575,50 @@ void doAction(void) {
                 }
             }
         }
-        gBattle.h120 = gHit.element->b7;
-        gBattleChars[gBattle.bEC].b2F = gBattle.b81 = gHit.element->color >> 2;
-        gBattleChars[gBattle.bEC].hE = gHit.element->h10;
-        if (gBattle.b81) {
-            if (gBattle.b81 == 0x3F) {
+        gBattle.effect = gHit.element->effect;
+        gBattleChars[gBattle.caster].color = gBattle.color = gHit.element->color >> 2;
+        gBattleChars[gBattle.caster].effect = gHit.element->look;
+        if (gBattle.color) {
+            if (gBattle.color == 0x3F) {
                 gBattleScripts->vars[0x29] = 6;
             } else {
-                gBattleScripts->vars[0x29] = gColorNumber[gBattle.b81] - 1;
+                gBattleScripts->vars[0x29] = gColorNumber[gBattle.color] - 1;
             }
             if (gHit.element->flags & 0x40) {
-                gBattleScripts->vars[0x2F] = gBattle.b81;
+                gBattleScripts->vars[0x2F] = gBattle.color;
             }
-            gHit.b82 = trapCatches();
-            if (gBattleScripts->b838) {
-                gHit.b82 = 1;
-                gBattleScripts->b838 = 0;
-                gElementField.h60[1] = 0;
-                gElementField.b82 = 0;
+            gHit.trapped = trapCatches();
+            if (gBattleScripts->orderTraps) {
+                gHit.trapped = 1;
+                gBattleScripts->orderTraps = 0;
+                gElementField.traps[1] = 0;
+                gElementField.trapState = 0;
             }
-            if (gHit.b82 == 0) {
-                gBattleChars[gBattle.bEC].hE = gHit.element->h10;
+            if (gHit.trapped == 0) {
+                gBattleChars[gBattle.caster].effect = gHit.element->look;
             } else {
                 j = gHit.element->color >> 2;
                 if (gHit.element->flags & 0x40) {
-                    gBattleChars[gBattle.bEC].hE = gColorNumber[j] + 0xCA;
+                    gBattleChars[gBattle.caster].effect = gColorNumber[j] + 0xCA;
                 } else {
                     __asm__("" : "=r"(j) : "0"(j)); /* FAKE */
-                    gBattleChars[gBattle.bEC].hE = gColorNumber[(u8)j] + 0xC4;
+                    gBattleChars[gBattle.caster].effect = gColorNumber[(u8)j] + 0xC4;
                 }
             }
         }
-        pipCountColor(gBattle.b81);
-        if (gBattle.bEC < 3) {
-            if (gHit.element->b14[0] != 0xFF) {
+        pipCountColor(gBattle.color);
+        if (gBattle.caster < 3) {
+            if (gHit.element->users[0] != 0xFF) {
                 findTechPartners(id);
             }
-            if (gBattleParty[gBattle.bEC] >= 0x2B && gBattleParty[gBattle.bEC] < 0x31) {
-                pipCountColor(gBattle.b81);
+            if (gBattleParty[gBattle.caster] >= 0x2B && gBattleParty[gBattle.caster] < 0x31) {
+                pipCountColor(gBattle.color);
             }
-        } else if (gHit.element->b17 != 0xFF) {
+        } else if (gHit.element->nmonsters != 0xFF) {
             findMonsterPartners();
         }
-        if (gHit.element->b13) {
-            d = gHit.element->b13;
+        if (gHit.element->message) {
+            d = gHit.element->message;
         }
         if (!(gHit.element->flags & 0x80)) {
             if (gColorHistoryFull) {
@@ -10629,11 +10629,11 @@ void doAction(void) {
                 }
                 gColorHistoryFull = 0;
             }
-            gElementField.b94 = 1;
-            gElementField.b84[gElementField.n] = gBattleScripts->vars[0x29] + 1;
+            gElementField.colorAdded = 1;
+            gElementField.colors[gElementField.n] = gBattleScripts->vars[0x29] + 1;
             if (gElementField.n == 7) {
                 for (i = 0; i < 7; i++) {
-                    gElementField.b84[i] = gElementField.b84[i + 1];
+                    gElementField.colors[i] = gElementField.colors[i + 1];
                 }
             } else {
                 gElementField.n++;
@@ -10649,17 +10649,17 @@ void doAction(void) {
     }
     }
     if (e) {
-        gBattle.h120 = 0x32;
-        gBattleChars[gBattle.bEC].hE = e + 0xBE;
+        gBattle.effect = 0x32;
+        gBattleChars[gBattle.caster].effect = e + 0xBE;
     }
-    gHit.who = gBattle.bEC;
+    gHit.who = gBattle.caster;
     hitGather(0);
     for (gHit.n = 0; gBattle.targets[gHit.n] != 0xFF; gHit.n++) {
         gHit.target = gBattle.targets[gHit.n];
         hitGather(1);
-        if (gHit.b82 == 0) {
+        if (gHit.trapped == 0) {
             gHit.works = 1;
-            gElementEffects[gBattle.h120].f();
+            gElementEffects[gBattle.effect].f();
             hitOnlyColor();
             r |= gHit.works;
             statusCombineAll();
@@ -10670,7 +10670,7 @@ void doAction(void) {
     applyHits();
     statusCombineAll();
     if (gDefendStarts) {
-        if (gFighters[gHit.target].c.hB8) {
+        if (gFighters[gHit.target].c.hp) {
             gMessage = &gMessages[gMessageNext & 0xF];
             gMessage->text = 6;
             gMessage->stage = 1;
@@ -10682,26 +10682,26 @@ void doAction(void) {
         gMessage->stage = 1;
         gMessageNext++;
     }
-    if (gBattle.bEC < 3) {
-        if (!(gFighters[gBattle.bEC].s.w44 & STATUS_CONFUSED)) {
+    if (gBattle.caster < 3) {
+        if (!(gFighters[gBattle.caster].s.status & STATUS_CONFUSED)) {
             comboChances(0);
         }
         finishAction();
-        if (gFighters[gBattle.target].c.hB8 == 0 || (gFighters[gBattle.target].c.wB0 & 0x80)) {
+        if (gFighters[gBattle.target].c.hp == 0 || (gFighters[gBattle.target].c.status & 0x80)) {
             gBattle.ncommands = -2;
         }
     } else {
         partyWaitLess(3);
     }
-    if (gBattle.b122 == 0 && gBattle.targets[0] >= 3 && gBattle.bEC < 3) {
-        gBattle.b122 = 1;
+    if (gBattle.hitAnswers == 0 && gBattle.targets[0] >= 3 && gBattle.caster < 3) {
+        gBattle.hitAnswers = 1;
     }
     for (i = 0; i < 9; i++) {
-        gBattleChars[i].w14 &= 0x7FFFFFFF;
-        charBits(i).w20 = gFighters[i].s.w44;
-        charBits(i).w24 = gFighters[i].s.w48;
-        if (!(gFighters[i].c.h16 / 4 < gFighters[i].c.hB8)) {
-            gBattleChars[i].w14 |= 0x80000000;
+        gBattleChars[i].flags &= 0x7FFFFFFF;
+        charBits(i).status = gFighters[i].s.status;
+        charBits(i).status2 = gFighters[i].s.status2;
+        if (!(gFighters[i].c.maxHp / 4 < gFighters[i].c.hp)) {
+            gBattleChars[i].flags |= 0x80000000;
         }
     }
     if (gFirstActionDone == 0) {
@@ -10960,7 +10960,7 @@ s32 aiSetFighter(s32 me, u8 *op) {
         return 3;
     }
     gBattleScripts->scripts[me]->fighter = 9;
-    gBattleScripts->b684[gAiScript] = 0xFF;
+    gBattleScripts->running[gAiScript] = 0xFF;
     return 0x7FFF;
 }
 
@@ -11175,15 +11175,15 @@ void aiStopParty(void) {
 
     gAiCommandsLeft = 0x20;
     d = &gBattle;
-    d->b118 = 2;
-    d->b123 = 1;
+    d->enemyFirst = 2;
+    d->partyStopped = 1;
     d->ncommands = -2;
-    if (d->b119 && !gAttackScripts) {
+    if (d->attackReady && !gAttackScripts) {
         menuWaitForAction(0, 1);
-        d->b103 = 1;
-        d->h106 = 0;
+        d->menuPage = 1;
+        d->line = 0;
         d->ncommands = -2;
-        d->b12F = d->b134;
+        d->ncombo = d->comboDone;
         if (hasFighterBit(gTakingPart, d->target)) {
             d->resumes = 1;
             d->broken = d->fighter + 1;
@@ -11196,7 +11196,7 @@ void aiStopParty(void) {
 u8 aiTakeTurn(s32 me, u8 *op) {
     Battle *d = &gBattle;
 
-    if (d->idle == 0 || d->b103 >= 5) {
+    if (d->idle == 0 || d->menuPage >= 5) {
         d->ncommands = -2;
         return 0;
     }
@@ -11211,8 +11211,8 @@ u8 aiPrepareLeave(s32 me, u8 *op) {
     BattleScripts *b;
     BattleScript *e;
 
-    d->b13C = 1;
-    if (d->idle == 0 || d->b103 >= 5) {
+    d->leaving = 1;
+    if (d->idle == 0 || d->menuPage >= 5) {
         d->ncommands = -2;
         return 0;
     }
@@ -11220,19 +11220,19 @@ u8 aiPrepareLeave(s32 me, u8 *op) {
     e = b->scripts[me];
     if (e->fighter >= 3) {
         monsterListAdd(e->fighter, b);
-        if (d->b118 != 2)
-            d->b118 = 1;
-        if (d->b119 != 0 && gAttackScripts == 0) {
+        if (d->enemyFirst != 2)
+            d->enemyFirst = 1;
+        if (d->attackReady != 0 && gAttackScripts == 0) {
             menuWaitForAction(0, 1);
-            d->b103 = 1;
-            d->h106 = 0;
+            d->menuPage = 1;
+            d->line = 0;
             d->broken = 0;
             d->ncommands = -2;
-            d->b12F = d->b134;
+            d->ncombo = d->comboDone;
         }
         gBattle.ncommands = -2;
     } else {
-        b->b830 = 1;
+        b->orderDropped = 1;
     }
     return gCommandLengths[op[0]];
 }
@@ -11241,12 +11241,12 @@ u8 aiPrepareLeave(s32 me, u8 *op) {
 u8 aiHoldTurns(s32 me, u8 *op) {
     Battle *d = &gBattle;
 
-    if (d->idle == 0 || d->b103 >= 5) {
+    if (d->idle == 0 || d->menuPage >= 5) {
         d->ncommands = -2;
         return 0;
     }
     targetFadeNobody();
-    d->b143 = 1;
+    d->turnsHeld = 1;
     d->fighter = 0xFF;
     aiStopParty();
     return gCommandLengths[op[0]];
@@ -11254,10 +11254,10 @@ u8 aiHoldTurns(s32 me, u8 *op) {
 
 /* The turns go on. */
 u8 aiResumeTurns(s32 me, u8 *op) {
-    gBattle.b143 = 0;
-    gBattle.b118 = 0;
-    gBattle.b11A = 0xFF;
-    gBattle.b123 = 0;
+    gBattle.turnsHeld = 0;
+    gBattle.enemyFirst = 0;
+    gBattle.scriptTurn = 0xFF;
+    gBattle.partyStopped = 0;
     return gCommandLengths[op[0]];
 }
 
@@ -11290,7 +11290,7 @@ u8 aiOrder(s32 me, u8 *op) {
             m = fighterBit(0);
         }
         gBattleScripts->orders[n][k].targets = m;
-        gBattleScripts->orders[n][k].b6 = 1;
+        gBattleScripts->orders[n][k].given = 1;
         if (gBattleScripts->args[1] < 3) {
             gBattleScripts->orders[n][k].motion = 0x80;
         } else {
@@ -11309,19 +11309,19 @@ u8 aiOrder(s32 me, u8 *op) {
             m = fighterBit(n);
         }
         gBattleScripts->orders[n][k].targets = m;
-        gBattleScripts->orders[n][k].b6 = 1;
+        gBattleScripts->orders[n][k].given = 1;
         gBattleScripts->norders[n]++;
         if (gBattleScripts->args[0] == 2) {
             for (i = 0; i < 6; i++) {
-                gBattleScripts->b832[i] = gBattleScripts->vars[i + 8];
+                gBattleScripts->partners[i] = gBattleScripts->vars[i + 8];
             }
         }
         if (gBattleScripts->args[0] == 6) {
-            gBattleScripts->b838 = 1;
+            gBattleScripts->orderTraps = 1;
         }
         break;
     case 4:
-        gFighters[n].s.wait = randomRange(0, gFighters[n].c.b2E >> 2) + gFighters[n].c.b2E;
+        gFighters[n].s.wait = randomRange(0, gFighters[n].c.turnTime >> 2) + gFighters[n].c.turnTime;
         gBattleScripts->scripts[me]->inTurn = 0;
         break;
     }
@@ -11440,7 +11440,7 @@ u8 randomTarget(u8 a, u8 b, u8 c) {
     }
     do {
         n = randomRange(lo, hi);
-        if (fighterIsAlive(n) && gFighters[n].s.h60 == 0 && n != ex) {
+        if (fighterIsAlive(n) && gFighters[n].s.noTarget == 0 && n != ex) {
             goto end;
         }
         t = m[n] = 1;
@@ -11486,7 +11486,7 @@ u16 firstDown(u8 a0) {
         n = 9;
     }
     for (i = s; i < n; i++) {
-        if (hasFighterBit(gStartFighters, i) && (gFighters[i].s.w44 & 0x80)) {
+        if (hasFighterBit(gStartFighters, i) && (gFighters[i].s.status & 0x80)) {
             r = fighterBit(i);
             break;
         }
@@ -11500,7 +11500,7 @@ u16 targetCharacter(s32 a0) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        if (fighterIsAlive(i) && gFighters[i].s.h60 == 0 && gBattleParty[i] == a0) {
+        if (fighterIsAlive(i) && gFighters[i].s.noTarget == 0 && gBattleParty[i] == a0) {
             r = fighterBit(i);
         }
     }
@@ -11599,7 +11599,7 @@ u16 chooseTargets(u8 a, u8 b) {
         r = allOfSide(1);
         break;
     case 37:
-        if (!(gFighters[b].s.w44 & STATUS_CONFUSED)) {
+        if (!(gFighters[b].s.status & STATUS_CONFUSED)) {
             r = fighterBit(randomTarget(0, 0, 0));
         } else {
             r = fighterBit(randomTarget(0, b + 1, 0));
@@ -11624,17 +11624,17 @@ u8 aiClearOrders(s32 me, u8 *op) {
     s32 v;
     s32 j;
 
-    gBattleScripts->b830 = 0;
+    gBattleScripts->orderDropped = 0;
     v = gBattleScripts->scripts[me]->fighter;
     gBattleScripts->norders[v] = -1;
     for (j = 0; j < 5; j++) {
-        gBattleScripts->orders[v][j].b6 = 0;
+        gBattleScripts->orders[v][j].given = 0;
     }
     gOrderCount = 0;
-    gBattleScripts->b82F = 0;
+    gBattleScripts->orderStep = 0;
     gBattle.idle = 1;
-    gBattle.b13B = 0;
-    gBattle.b112 = 4;
+    gBattle.actionEnded = 0;
+    gBattle.cameraShot = 4;
     return gCommandLengths[op[0]];
 }
 
@@ -11642,20 +11642,20 @@ u8 aiClearOrders(s32 me, u8 *op) {
 s32 aiEndTurn(s32 me, u8 *op) {
     s32 k = gBattleScripts->scripts[me]->fighter;
 
-    if (gBattle.b118 == 2) {
+    if (gBattle.enemyFirst == 2) {
         return 0;
     }
-    gFighters[k].s.wait = gFighters[k].c.b2E + (u16)randomRange(0, gFighters[k].c.b2E >> 2);
+    gFighters[k].s.wait = gFighters[k].c.turnTime + (u16)randomRange(0, gFighters[k].c.turnTime >> 2);
     if (nobodyHasTurn() != 0) {
         if (gAiTookTurn != 0) {
-            gBattle.b112 = 0;
+            gBattle.cameraShot = 0;
         }
         gAiTookTurn = 0;
-        gBattle.b123 = 0;
-        gBattle.b118 = 0;
+        gBattle.partyStopped = 0;
+        gBattle.enemyFirst = 0;
     }
     gBattleScripts->scripts[me]->inTurn = 0;
-    gBattle.b11A = 0xFF;
+    gBattle.scriptTurn = 0xFF;
     return gCommandLengths[op[0]];
 }
 
@@ -11688,12 +11688,12 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
     if (gAttackScripts != 0) {
         return 0;
     }
-    gBattle.b13C = 0;
+    gBattle.leaving = 0;
     w = gBattleScripts;
     q = w->scripts[me];
     if (q->fighter >= 3) {
-        q->b189 = 0;
-        gBattleScripts->b684[gAiScript] = 0xFF;
+        q->downStarted = 0;
+        gBattleScripts->running[gAiScript] = 0xFF;
         gTakingPart &= fighterBitsWithout(gBattleScripts->scripts[me]->fighter);
         gMonstersBeaten |= fighterBit(gBattleScripts->scripts[me]->fighter);
         if (gBattleScripts->vars[0x2F] != 0) {
@@ -11705,33 +11705,33 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
             }
         }
         if ((u8)noMonsterReady() != 0) {
-            if (gBattle.b118 != 2) {
-                gBattle.b118 = 0;
+            if (gBattle.enemyFirst != 2) {
+                gBattle.enemyFirst = 0;
             }
             gBattle.broken = 0;
             gBattle.resumes = 0;
-            gBattle.b103 = 0;
+            gBattle.menuPage = 0;
         }
         cameraScriptStop();
-        gBattle.b112 = 0;
-        gFighters[gBattleScripts->scripts[me]->fighter].s.h5E = 0;
+        gBattle.cameraShot = 0;
+        gFighters[gBattleScripts->scripts[me]->fighter].s.staysWhenDown = 0;
     } else {
-        if (w->b830 != 0) {
+        if (w->orderDropped != 0) {
             return 0;
         }
-        q->b18A = 0;
-        gBattle.b11A = 0xFF;
+        q->hitStarted = 0;
+        gBattle.scriptTurn = 0xFF;
     }
     return gCommandLengths[op[0]];
 }
 
 /* The end of the answer to a hit. */
 u8 aiEndHitAnswer(s32 me, u8 *op) {
-    if (gBattle.b118 == 2) {
+    if (gBattle.enemyFirst == 2) {
         return 0;
     }
-    gBattleScripts->scripts[me]->b18A = 0;
-    gBattle.b11A = 0xFF;
+    gBattleScripts->scripts[me]->hitStarted = 0;
+    gBattle.scriptTurn = 0xFF;
     return gCommandLengths[op[0]];
 }
 
@@ -11746,8 +11746,8 @@ u8 aiHide(s32 me, u8 *op) {
     } else {
         gCanBeChosen |= fighterBit(gBattleScripts->scripts[me]->fighter);
     }
-    gFighters[gBattleScripts->scripts[me]->fighter].s.h60 = v;
-    gFighters[gBattleScripts->scripts[me]->fighter].s.h5C = v;
+    gFighters[gBattleScripts->scripts[me]->fighter].s.noTarget = v;
+    gFighters[gBattleScripts->scripts[me]->fighter].s.hidden = v;
     gFighters[gBattleScripts->scripts[me]->fighter].s.actor->flags |= v;
     return gCommandLengths[op[0]];
 }
@@ -11763,8 +11763,8 @@ s32 aiHideOther(s32 me, u8 *op) {
         } else {
             gCanBeChosen |= fighterBit(gBattleScripts->scripts[me]->fighter);
         }
-        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.h60 = f;
-        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.h5C = f;
+        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.noTarget = f;
+        gFighters[gBattleScripts->scripts[op[2]]->fighter].s.hidden = f;
         gFighters[gBattleScripts->scripts[op[2]]->fighter].s.actor->flags |= f;
     }
     return gCommandLengths[op[0]];
@@ -11823,7 +11823,7 @@ u16 countFieldColor(u8 a0) {
     for (i = 0; i < 3; i++) {
         if (cnt[i] >= n) {
             n = cnt[i];
-            gElementField.b81 = cnt[i];
+            gElementField.sameColors = cnt[i];
         }
     }
     return n;
@@ -11858,7 +11858,7 @@ s32 moveYInSteps(s32 me, u8 *op, u8 c) {
 
     switch (gBattleScripts->scripts[me]->moves) {
     case 0:
-        gBattleScripts->scripts[me]->b1A4 = c + 1;
+        gBattleScripts->scripts[me]->moveHow = c + 1;
         gBattleScripts->scripts[me]->moves = 1;
         gBattleScripts->scripts[me]->moved = 0;
         gBattleScripts->scripts[me]->stepsLeft = 10;
@@ -11895,7 +11895,7 @@ void aiNop48(void) {
 /* Leave a number for the scripts of the character: scriptGetSignal reads it. */
 u8 aiSetSignal(s32 me, u8 *op) {
     aiGetArgs(op, 1, 0, 1);
-    gFighters[gBattleScripts->scripts[me]->fighter].s.actor->h146 = gBattleScripts->args[0];
+    gFighters[gBattleScripts->scripts[me]->fighter].s.actor->signal = gBattleScripts->args[0];
     return gCommandLengths[op[0]];
 }
 
@@ -11905,10 +11905,10 @@ u8 aiTextPos(s32 me, u8 *op) {
 
     aiGetArgs(op, 2, 0, 1);
     p = gBattleScripts;
-    gTextWindow2.h3C = gTextWindow2.x = p->args[0];
-    gTextWindow2.h3E = p->args[1];
+    gTextWindow2.windowX = gTextWindow2.x = p->args[0];
+    gTextWindow2.windowY = p->args[1];
     gTextWindow2.y = p->args[1] + 1;
-    gTextWindow2.b36 = 1;
+    gTextWindow2.ownPlace = 1;
     return gCommandLengths[op[0]];
 }
 
@@ -11931,7 +11931,7 @@ u8 aiShowText(s32 me, u8 *op) {
         TextEntry *t = (TextEntry *)((u32)q + (s16)id * 8);
         s32 e;
 
-        n = t->h4;
+        n = t->lines;
         o = t->offset;
         if ((s16)n > 4) {
             n = 4;
@@ -11943,8 +11943,8 @@ u8 aiShowText(s32 me, u8 *op) {
     m = 0;
     go = 1;
     s = w->text;
-    w->h18 = 0x1C0;
-    w->h1A = 0x100;
+    w->vramX = 0x1C0;
+    w->vramY = 0x100;
     while (go) {
         k = 0;
         in = 1;
@@ -11967,14 +11967,14 @@ u8 aiShowText(s32 me, u8 *op) {
             m = k;
         }
     }
-    if (w->b36 == 0) {
-        w->x = w->h3C = (0x108 - m) / 2 + 0x20;
-        w->h3E = 0x2C;
+    if (w->ownPlace == 0) {
+        w->x = w->windowX = (0x108 - m) / 2 + 0x20;
+        w->windowY = 0x2C;
         w->y = 0x2E;
     } else {
-        w->b36 = 0;
+        w->ownPlace = 0;
     }
-    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))windowOpen)(4, w->h3C, w->h3E, m, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
+    ((void (*)(s32, u16, u16, u16, s32, s32, s32, s32, s32))windowOpen)(4, w->windowX, w->windowY, m, (n << 4) & 0xFFF0, 0, 0, 3, 8); /* FAKE: declared with u16 */
     r.x = 0x1C0;
     r.y = 0x100;
     r.w = 0x40;
@@ -11988,17 +11988,17 @@ s32 aiWaitText(s32 me, u8 *op) {
     TextWindow *e = &gTextWindow2;
     s32 t;
 
-    if (e->b32 == 0) {
+    if (e->endState == 0) {
         return 0;
     }
     gButtonsWork = 0;
     if (gWindowStates[4] != 2) {
         return 0;
     }
-    t = e->b32;
+    t = e->endState;
     switch (t) {
     case 1:
-        if (e->b33 == 0) {
+        if (e->noButton == 0) {
             if (gBattleButtons[2] != 5 && gBattleButtons[2] != 6) {
                 return 0;
             }
@@ -12007,7 +12007,7 @@ s32 aiWaitText(s32 me, u8 *op) {
             windowClose(4, 0);
             return gCommandLengths[op[0]];
         }
-        e->b33 = 0;
+        e->noButton = 0;
         e->loading = 0;
         gButtonsWork = t;
         windowClose(4, 0);
@@ -12015,7 +12015,7 @@ s32 aiWaitText(s32 me, u8 *op) {
     case 2:
         if (gBattleButtons[2] == 5 || gBattleButtons[2] == 6) {
             gButtonsWork = 1;
-            e->b32 = 3;
+            e->endState = 3;
         }
         return 0;
     case 3:
@@ -12072,7 +12072,7 @@ void aiNopB7(void) {
 
 /* Show the display of the party, or not. */
 u8 aiShowDisplay(s32 me, u8 *op) {
-    gBattle.b144 = op[1];
+    gBattle.displayOn = op[1];
     return gCommandLengths[op[0]];
 }
 
@@ -12109,7 +12109,7 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
     if (!(a & 0x10)) {
         do {
             n = randomRange((u16)lo, (u16)hi);
-            if (fighterIsAlive(n) && c != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.h60 == 0) {
+            if (fighterIsAlive(n) && c != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.noTarget == 0) {
                 r = fighterBit(n);
                 goto end;
             }
@@ -12154,7 +12154,7 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
     if (d)
         n = 7;
     else
-        n = p->s.h2 + 1;
+        n = p->s.gridRow + 1;
     for (i = 7; i >= 0; i--)
         m[i] = 0;
     for (i = 0; i < n * 0xA; i++) {
@@ -12170,11 +12170,11 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
                 h = gStartGrids[c][k];
                 id = gStartGrids[c][k];
                 q = &gBattleElements[h];
-                if (h < 0x7E && q->b14[0] == 0xFF && !(q->flags & 0x44) && !(q->target & 0x41)) {
+                if (h < 0x7E && q->users[0] == 0xFF && !(q->flags & 0x44) && !(q->target & 0x41)) {
                     res = randomElementTargets(q->target, d, t);
                     if (res != 0xFFFF) {
                         p->gridState[k] |= 1;
-                        gBattle.hE4 = r;
+                        gBattle.gridRow = r;
                         goto done;
                     }
                 }
@@ -12210,7 +12210,7 @@ u8 aiIsHidden(s32 me, u8 *op) {
 
     aiGetArgs(op, 2, 0, 1);
     k = aiArgFighter(me);
-    gBattleScripts->vars[varOf(op)] = gFighters[k].s.h5C;
+    gBattleScripts->vars[varOf(op)] = gFighters[k].s.hidden;
     return gCommandLengths[op[0]];
 }
 
@@ -12220,7 +12220,7 @@ u8 aiCountMonsters(s32 unused, u8 *op) {
     s32 cnt = 0;
 
     for (; i < 9; i++) {
-        if (fighterIsAlive(i) != 0 && gFighters[i].s.h5C == 0) {
+        if (fighterIsAlive(i) != 0 && gFighters[i].s.hidden == 0) {
             cnt++;
         }
     }
@@ -12234,7 +12234,7 @@ u8 aiCountParty(s32 unused, u8 *op) {
     s32 cnt = i;
 
     for (; i < 3; i++) {
-        if (fighterIsAlive(i) != 0 && gFighters[i].s.h5C == 0) {
+        if (fighterIsAlive(i) != 0 && gFighters[i].s.hidden == 0) {
             cnt++;
         }
     }
@@ -12290,7 +12290,7 @@ u8 aiBlockTarget(s32 me, u8 *op) {
     } else {
         gCanBeChosen |= fighterBit(i);
     }
-    gFighters[i].s.h60 = f;
+    gFighters[i].s.noTarget = f;
     return gCommandLengths[op[0]];
 }
 
@@ -12300,7 +12300,7 @@ u8 aiCanFall(s32 me, u8 *op) {
 
     aiGetArgs(op, 2, 0, 2);
     z = op[1] == 0;
-    gFighters[aiArgFighter(me)].s.h5E = z;
+    gFighters[aiArgFighter(me)].s.staysWhenDown = z;
     return gCommandLengths[op[0]];
 }
 
@@ -12330,7 +12330,7 @@ u8 aiSetPartyTarget(s32 me, u8 *op) {
 
     aiGetArgs(op, 1, 0, 1);
     for (i = 0; i < 3; i++) {
-        gFighters[i].b434 = gFighters[i].b435 = (u8)gBattleScripts->args[0];
+        gFighters[i].lastTarget = gFighters[i].lastTarget2 = (u8)gBattleScripts->args[0];
     }
     return gCommandLengths[op[0]];
 }
@@ -12343,7 +12343,7 @@ u8 aiNoDrops(s32 me, u8 *op) {
 
 /* Monsters of the same kind have a letter behind their name, or (0) not. */
 u8 aiNameLetters(s32 me, u8 *op) {
-    gBattleScripts->b831 = op[1];
+    gBattleScripts->namesLettered = op[1];
     return gCommandLengths[op[0]];
 }
 
@@ -12372,7 +12372,7 @@ u8 aiHoldWeak(s32 me, u8 *op) {
     } else {
         k = (u8)b->args[0] + 0x20;
     }
-    gBattleChars[k].w14 |= 0x80000000;
+    gBattleChars[k].flags |= 0x80000000;
     return gCommandLengths[op[0]];
 }
 
@@ -12512,7 +12512,7 @@ u8 aiInterrupt(s32 me, u8 *op) {
         return 0;
     }
     d = &gBattle;
-    if (d->idle == 0 || d->b103 >= 5) {
+    if (d->idle == 0 || d->menuPage >= 5) {
         d->ncommands = -2;
         return 0;
     }
@@ -12541,28 +12541,28 @@ u8 aiCheckPip(s32 me, u8 *op) {
         case 0x2B:
             if (x >= y) {
                 if (x >= gPipNeed1) {
-                    n = D_800DDB30_741C.p->b839 = 128;
+                    n = D_800DDB30_741C.p->pipForm = 128;
                 }
             } else if (y >= gPipNeed2) {
-                n = D_800DDB30_741C.p->b839 = 129;
+                n = D_800DDB30_741C.p->pipForm = 129;
             }
             break;
         case 0x2C:
             if (x >= y) {
                 if (x >= gPipNeed3) {
-                    n = D_800DDB30_741C.p->b839 = 130;
+                    n = D_800DDB30_741C.p->pipForm = 130;
                 }
             } else if (y >= gPipNeed4) {
-                n = D_800DDB30_741C.p->b839 = 131;
+                n = D_800DDB30_741C.p->pipForm = 131;
             }
             break;
         case 0x2D:
             if (x >= y) {
                 if (x >= gPipNeed5) {
-                    n = D_800DDB30_741C.p->b839 = 132;
+                    n = D_800DDB30_741C.p->pipForm = 132;
                 }
             } else if (y >= gPipNeed6) {
-                n = D_800DDB30_741C.p->b839 = 133;
+                n = D_800DDB30_741C.p->pipForm = 133;
             }
             break;
         }
@@ -12579,7 +12579,7 @@ u8 aiCheckChronoCross(s32 me, u8 *op) {
 
     aiGetArgs(op, 2, 0, 1);
     for (i = 0; i < 7; i++) {
-        if (gElementField.b84[i] != gChronoCrossOrder[i]) {
+        if (gElementField.colors[i] != gChronoCrossOrder[i]) {
             r = 0;
             break;
         }
@@ -12587,7 +12587,7 @@ u8 aiCheckChronoCross(s32 me, u8 *op) {
     b = gBattleScripts;
     b->vars[varOf(op)] = r;
     if (r)
-        gBattle.b130 = 0;
+        gBattle.soundsOn = 0;
     return gCommandLengths[op[0]];
 }
 
@@ -12602,7 +12602,7 @@ s32 aiNextChronoColor(s32 me, u8 *op) {
 
     aiGetArgs(op, 2, 0, 1);
     for (i = 6; i >= 0; i--) {
-        if (gElementField.b84[i] == 5) {
+        if (gElementField.colors[i] == 5) {
             i++;
             f = 0;
             break;
@@ -12617,9 +12617,9 @@ s32 aiNextChronoColor(s32 me, u8 *op) {
         f = 1;
         k = 1;
         for (n = 0; i < 7; n++, i++, k++) {
-            if (gElementField.b84[i] != gChronoCrossOrder[k]) {
+            if (gElementField.colors[i] != gChronoCrossOrder[k]) {
                 r = 4;
-                if (gElementField.b84[i] == 0) {
+                if (gElementField.colors[i] == 0) {
                     r = gChronoCrossOrder[k] - 1;
                 }
                 f = 0;
@@ -12849,7 +12849,7 @@ void moveYAll(void) {
         BattleScript *e = gBattleScripts->scripts[i];
 
         if (e->moves == 1) {
-            switch (e->b1A4) {
+            switch (e->moveHow) {
             case 0:
                 moveStepStart(i);
                 break;
@@ -12867,12 +12867,12 @@ void aiStartTurns(void) {
     s32 c, i, j;
     u8 f, r;
 
-    if (gBattle.b143 == 0) {
+    if (gBattle.turnsHeld == 0) {
         f = 1;
         j = 0;
-        c = gBattleScripts->b82E;
+        c = gBattleScripts->nextTurn;
         do {
-            if (gBattle.b11A != 0xFF) {
+            if (gBattle.scriptTurn != 0xFF) {
                 goto end;
             }
             if ((u8)fighterIsAlive((u8)c) != 0) {
@@ -12884,9 +12884,9 @@ void aiStartTurns(void) {
                 }
                 if (gFighters[c].s.wait == 0) {
                     if (c < 3) {
-                        if (!(gFighters[c].s.w44 & (STATUS_FROZEN | STATUS_CONFUSED)) && gBattleScripts->b839 == 0) {
+                        if (!(gFighters[c].s.status & (STATUS_FROZEN | STATUS_CONFUSED)) && gBattleScripts->pipForm == 0) {
                             r = 0;
-                            gFighters[c].s.wait = gFighters[c].c.b2E;
+                            gFighters[c].s.wait = gFighters[c].c.turnTime;
                         }
                     }
                     if (r) {
@@ -12903,7 +12903,7 @@ void aiStartTurns(void) {
                             gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][m->started];
                             gBattleScripts->scripts[i]->part[k] = m->started;
                             gBattleScripts->scripts[i]->inTurn = 1;
-                            gBattle.b11A = gBattleScripts->scripts[i]->fighter;
+                            gBattle.scriptTurn = gBattleScripts->scripts[i]->fighter;
                         }
                     }
                 }
@@ -12912,7 +12912,7 @@ void aiStartTurns(void) {
             if (c >= 9) {
                 c = 0;
             }
-            gBattleScripts->b82E = c;
+            gBattleScripts->nextTurn = c;
             j++;
             if (j >= 9) {
                 f = 0;
@@ -12936,15 +12936,15 @@ void aiStartDown(void) {
                     break;
                 }
             }
-            if (gFighters[i].c.hB8 == 0 || (gFighters[i].c.wB0 & STATUS_DOWN)) {
-                if (gBattleScripts->scripts[j]->b189 == 0) {
+            if (gFighters[i].c.hp == 0 || (gFighters[i].c.status & STATUS_DOWN)) {
+                if (gBattleScripts->scripts[j]->downStarted == 0) {
                     r = aiFindFreePart(gBattleScripts->scripts[j]);
                     u = gBattleScripts->scripts[j];
                     u->started = 3;
                     gBattleScripts->scripts[j]->priority[r] = 0;
                     gBattleScripts->scripts[j]->pc[r] = gScriptFile->parts[j][u->started];
                     gBattleScripts->scripts[j]->part[r] = u->started;
-                    gBattleScripts->scripts[j]->b189 = 1;
+                    gBattleScripts->scripts[j]->downStarted = 1;
                 }
             }
         }
@@ -12957,16 +12957,16 @@ void aiStartHit(void) {
     BattleScript *t;
     u8 k;
 
-    if (gBattle.b11A == 0xFF && gBattle.idle != 0) {
-        if (gBattle.b122 == 1) {
+    if (gBattle.scriptTurn == 0xFF && gBattle.idle != 0) {
+        if (gBattle.hitAnswers == 1) {
             for (j = 0; j < 9; j++) {
                 gHitList[j] = gBattle.targets[j];
             }
-            gBattle.b122 = 2;
+            gBattle.hitAnswers = 2;
         }
-        if (gBattle.b122 == 2) {
+        if (gBattle.hitAnswers == 2) {
             if (gHitList[0] == 0xFF) {
-                gBattle.b122 = 0;
+                gBattle.hitAnswers = 0;
                 return;
             }
             for (i = 0; i < 0x20; i++) {
@@ -12974,8 +12974,8 @@ void aiStartHit(void) {
                     break;
                 }
             }
-            if (gBattleScripts->scripts[i]->b18A == 0)
-                if (gBattleScripts->scripts[i]->b189 == 0) {
+            if (gBattleScripts->scripts[i]->hitStarted == 0)
+                if (gBattleScripts->scripts[i]->downStarted == 0) {
                     if (fighterIsAlive(gHitList[0]) != 0) {
                         k = aiFindFreePart(gBattleScripts->scripts[i]);
                         t = gBattleScripts->scripts[i];
@@ -12983,8 +12983,8 @@ void aiStartHit(void) {
                         gBattleScripts->scripts[i]->priority[k] = 1;
                         gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][t->started];
                         gBattleScripts->scripts[i]->part[k] = t->started;
-                        gBattleScripts->scripts[i]->b18A = 1;
-                        gBattle.b11A = gBattleScripts->scripts[i]->fighter;
+                        gBattleScripts->scripts[i]->hitStarted = 1;
+                        gBattle.scriptTurn = gBattleScripts->scripts[i]->fighter;
                     }
                     for (j = 0; j < 8; j++) {
                         gHitList[j] = gHitList[j + 1];
@@ -13011,10 +13011,10 @@ static __inline__ s32 always(s32 x) {
 void aiRunScripts(void) {
     s32 k;
 
-    if (gAiMayGoDown != 0 && gBattle.b103 != 4 && gBattle.running != 0) {
+    if (gAiMayGoDown != 0 && gBattle.menuPage != 4 && gBattle.running != 0) {
         aiStartDown();
         aiStartHit();
-        if (gBattle.b122 == 0 && gBattle.b13C == 0 && gInterruptState == 0) {
+        if (gBattle.hitAnswers == 0 && gBattle.leaving == 0 && gInterruptState == 0) {
             aiStartTurns();
         }
     }
@@ -13022,7 +13022,7 @@ void aiRunScripts(void) {
     if (always(k))
         for (gAiScript = 0; gAiScript < gScriptFile->n; gAiScript++) {
             gAiCommandsLeft = 0x40;
-            k = gBattleScripts->b684[gAiScript];
+            k = gBattleScripts->running[gAiScript];
             if (k != 0xFF) {
                 BattleScript *m = gBattleScripts->scripts[k];
 

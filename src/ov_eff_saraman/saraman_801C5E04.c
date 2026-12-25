@@ -297,7 +297,7 @@ void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     c = (Cmd *)obj->prims;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h26;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
@@ -630,7 +630,7 @@ void commandPosition(EffectMsg *e) {
     v.vz = gGroundZ;
     do {
         meshCenter((Mesh_cent *)gPieces[i], &gPieceCenters[i]);
-        gPieces[i]->h26 = 0;
+        gPieces[i]->depth = 0;
         gPieceTurns[i].vx = 0;
         gPieceTurns[i].vy = 0;
         gPieceTurns[i].vz = 0;
@@ -688,7 +688,7 @@ void particlePinToActor(Particle *o) {
     s = *p;
     s.vy -= 0x1F4;
     ApplyMatrix(m, &s, &v);
-    o->h5E = -ratan2(m->m[2][2], m->m[2][0]) + 0x800;
+    o->rotY = -ratan2(m->m[2][2], m->m[2][0]) + 0x800;
     o->flags |= 0x200000;
     o->flags |= 0x400000;
     o->x = (m->t[0] + v.vx) << 16;
@@ -782,12 +782,12 @@ void programFrame() {
         b.vy = 0;
         b.vz = gGroundZ;
         gGround->flags = 1;
-        gGround->h1C = 0x64;
+        gGround->depth = 0x64;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
         groundDrawWithHole(gGround, gOt, gHoleRect);
         gGround->flags = 1;
-        gBaseModel->h26 = 0x64;
+        gBaseModel->depth = 0x64;
         modelRotateAbout(&a, &r, &b);
         if (gFogOn != 0) {
             meshDraw(gBaseModel, (s32)((u8 *)gOt + 0xC8));
@@ -801,7 +801,7 @@ void programFrame() {
                 gPieceTurns[i].vx += 0x1E;
                 gPieceTurns[i].vy += 0x50;
                 gPieceTurns[i].vz += 0x46;
-                gPieces[i]->h26 = 0x64;
+                gPieces[i]->depth = 0x64;
             }
             modelRotateAbout(&gPieceCenters[i], &gPieceTurns[i], &c);
             if (m2.t[1] < 0x708) {

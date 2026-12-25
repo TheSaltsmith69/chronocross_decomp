@@ -108,7 +108,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         if (ac != 0) {
             k = ac->actor;
             k->loop = a->u[6];
-            k->h2A = a->u[7] + 0x40;
+            k->scriptSpeed = a->u[7] + 0x40;
             actorStartMotion(ac->actor, a->h[4], 0x20);
         }
         }
@@ -265,7 +265,7 @@ void programStart(void) {
     if (temp_v0_2 != 0) {
         gDissolveGen2 = (s32)resourceData(temp_v0_2);
     }
-    lookupTarget(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->signal = 8;
 }
 
 void programFrame(void) {

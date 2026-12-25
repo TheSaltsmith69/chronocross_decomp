@@ -42,7 +42,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    lookupTarget(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->signal = 8;
 }
 
 void programFrame(void) {

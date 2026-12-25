@@ -112,7 +112,7 @@ void commandMonInit() {
     actorWorldMatrices(gMonsterActor);
     actorUpdateMotion(gMonsterActor);
     gMonsterLoaded = 1;
-    gMonsterActor->h2A = 0x40;
+    gMonsterActor->scriptSpeed = 0x40;
 }
 
 /* Never used. */

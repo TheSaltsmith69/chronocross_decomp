@@ -10,7 +10,7 @@ typedef struct {
     u8 type, blocks;
     u8 title[0x20];           /* Shift-JIS */
     u8 info[0x20];            /* 0x24, for the list of files: name of character 0, party, time,
-                               * money, h30AC, place, New Game+ (bits, see saveWrite) */
+                               * money, stars, place, New Game+ (bits, see saveWrite) */
     u8 info20[0xC];
     u16 h50;                  /* 0x50 */
     u8 id[4];                 /* "CRD0" */
@@ -22,15 +22,15 @@ typedef struct {
 
 /* The game's own part: what does not fit in whole bytes is packed in bits (savePack). */
 typedef struct {
-    s32 w0, w4;               /* SaveData w2710, w2714 */
-    u16 h8[0x200];            /* h2310 */
+    s32 keyItems0, keyItems1;               /* 0x00, as in SaveData */
+    u16 story[0x200];            /* 0x08 */
     s32 time;                 /* 0x408, frames */
     s32 money;
     s32 recruited[2];
-    s32 w418;                 /* w30A8 */
-    u8 b41C[4];               /* b2DE4 */
-    s32 w420;                 /* w30B0 */
-    u8 b424, b425;            /* h30AC, h30AE */
+    s32 growthPoints;                 /* 0x418 */
+    u8 party[4];               /* 0x41C */
+    s32 settings;                 /* 0x420 */
+    u8 stars, summonStars;            /* 0x424 */
     u8 pad426[2];
     u8 bits[0x1A50];          /* 0x428 */
     s32 version;              /* 0x1E78 */
@@ -64,7 +64,7 @@ extern char gCardNumbersSjis[][5];      /* numbers for the titles, Shift-JIS */
 extern s32 gCardEventsForgotten;
 extern u16 gRealPortrait0, gRealPortrait1 asm("gRealPortrait0+2"), gRealPortrait2;   /* real portraits of the party while others are shown */
 extern u8 gCardPortraits[3];          /* portraits of the file shown */
-extern s32 gCardPlusState;            /* its h2310[0x3F]: neither 1 nor 2 may be chosen for Continue+ */
+extern s32 gCardPlusState;            /* its story[0x3F]: neither 1 nor 2 may be chosen for Continue+ */
 extern s32 *gBitsStart;           /* the stream of bits: start, */
 extern u8 *gBitsData;            /* data after its length, */
 extern u32 gBitsCount;            /* bits so far */
@@ -107,20 +107,20 @@ typedef enum {
 } CardPage;
 
 typedef struct {
-    s32 w0, w4;
+    s32 mainMember, mainLine; /* 0x00, cursor of the main page */
     s32 item;                 /* 0x08 */
-    s32 wC;
+    s32 lastItem;     /* 0x0C */
     s32 page;                 /* 0x10 */
-    s32 w14, w18, w1C, w20, w24, w28, w2C;
-    s32 w30[4];
+    s32 member, mainLineKept, slide, listFrames, levelFrames, top, w2C; /* 0x14, member: the chosen one; slide, ...Frames: frames of moving parts; top: first line that is seen */
+    s32 line[4];      /* 0x30, cursor on each page */
     s32 last[2];              /* 0x40, lowest line of the cursor on each page */
     s32 count;                /* 0x48, lines in the list */
     s32 frames;               /* 0x4C, a counter */
     s32 delay;                /* 0x50, until buttons work again */
-    s32 w54, w58, w5C, w60;
+    s32 w54, pageChanges, nextPage, pageWait;
     s32 firstPage;            /* 0x64, for the next time the menu opens */
-    s32 w68[5];
-    s32 w7C[0x40];
+    s32 unusedSlots[5]; /* 0x68 */
+    s32 texts[0x40];  /* 0x7C */
     char *end;                /* 0x17C, for strtoul */
     Equipment *equipment;     /* 0x180 */
 } Menu;

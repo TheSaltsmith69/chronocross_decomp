@@ -185,5 +185,5 @@ void programEnd(void) {
     taskEndAllOf(reelSpinTask);
     taskEndAllOf(reelStopTask);
     temp_s0 = *(u8 *)(gReelResults) | (*((u8 *)(gReelResults) + 1) * 8) | (*((u8 *)(gReelResults) + 2) << 6);
-    lookupCaster(0)->h2A = temp_s0;
+    lookupCaster(0)->damage = temp_s0;
 }

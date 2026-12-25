@@ -351,8 +351,8 @@ s32 shopCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = gSave.chars[ch].h30;
-    u16 *list = gSave.chars[ch].h40;
+    u16 *mask = gSave.chars[ch].gridOpen;
+    u16 *list = gSave.chars[ch].grid;
 
     if (item == 0) {
         return 0;
@@ -397,8 +397,8 @@ s32 shopCountFree(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == id) {
-            r = gSave.b2D18[i];
+        if (gSave.elements[i] == id) {
+            r = gSave.elementCounts[i];
         }
     }
     return r;
@@ -463,8 +463,8 @@ s32 shopSumUsed(void) {
 void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
     s32 n = 0;
     s32 i, j, c;
-    u16 *p = gSave.chars[a].h30;
-    u16 *q = gSave.chars[a].h40;
+    u16 *p = gSave.chars[a].gridOpen;
+    u16 *q = gSave.chars[a].grid;
 
     if (item != 0) {
         for (i = 0; i < 8; i++) {
@@ -536,8 +536,8 @@ s32 shopMakeSellList(s16 *o) {
         o[i] = m;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] != 0) {
-            k = gSave.h2B98[i];
+        if (gSave.elements[i] != 0) {
+            k = gSave.elements[i];
             if (!(gShopElementUses[k].heals & 0x20)) {
                 o[gShopListLength] = k;
                 gShopListLength++;
@@ -547,8 +547,8 @@ s32 shopMakeSellList(s16 *o) {
     for (i = 0; i < 0x2C; i++) {
         n = 0;
         if (charIsAvailable(i)) {
-            u16 *a = gSave.chars[i].h30;
-            u16 *h = gSave.chars[i].h40;
+            u16 *a = gSave.chars[i].gridOpen;
+            u16 *h = gSave.chars[i].grid;
 
             for (j = 0; j < 8; j++) {
                 for (b = 0; b < 11; b++) {
@@ -1346,8 +1346,8 @@ s32 traderCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = gSave.chars[ch].h30;
-    u16 *list = gSave.chars[ch].h40;
+    u16 *mask = gSave.chars[ch].gridOpen;
+    u16 *list = gSave.chars[ch].grid;
 
     if (item == 0) {
         return 0;
@@ -1392,8 +1392,8 @@ s32 traderCountFree(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == id) {
-            r = gSave.b2D18[i];
+        if (gSave.elements[i] == id) {
+            r = gSave.elementCounts[i];
         }
     }
     return r;
@@ -1405,8 +1405,8 @@ s32 traderCountItem(s32 id) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] == id) {
-            r = gSave.b2A18[i];
+        if (gSave.items[i] == id) {
+            r = gSave.itemCounts[i];
         }
     }
     return r;
@@ -1533,8 +1533,8 @@ void traderMakeElementList(s16 *a0) {
     for (i = 0xBF; i >= 0; i--)
         a0[i] = m;
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] != 0) {
-            s32 v = gSave.h2B98[i];
+        if (gSave.elements[i] != 0) {
+            s32 v = gSave.elements[i];
 
             if (!(gTraderElementUses[v].heals & 0x20)) {
                 a0[gTraderListLength] = v;
@@ -2235,19 +2235,19 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
 s32 smithCountOnCharacter(s32 who, s32 id) {
     s32 n = 0;
 
-    if (gSave.chars[who].h20 == id) {
+    if (gSave.chars[who].weapon == id) {
         n++;
     }
-    if (gSave.chars[who].h22 == id) {
+    if (gSave.chars[who].armor == id) {
         n++;
     }
-    if (gSave.chars[who].h24[0] == id) {
+    if (gSave.chars[who].accessories[0] == id) {
         n++;
     }
-    if (gSave.chars[who].h24[1] == id) {
+    if (gSave.chars[who].accessories[1] == id) {
         n++;
     }
-    if (gSave.chars[who].h24[2] == id) {
+    if (gSave.chars[who].accessories[2] == id) {
         n++;
     }
     return n;
@@ -2272,8 +2272,8 @@ s32 smithCountFree(s32 a0) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] == a0) {
-            r = gSave.b2A18[i];
+        if (gSave.items[i] == a0) {
+            r = gSave.itemCounts[i];
             break;
         }
     }
@@ -2361,17 +2361,17 @@ s32 smithMakeItemList(s16 *o, s32 m) {
         o[i] = e;
     }
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] != 0 && (gSmithItems[gSave.h2718[i]].kind & 0xF) == m) {
+        if (gSave.items[i] != 0 && (gSmithItems[gSave.items[i]].kind & 0xF) == m) {
             if (gSmithPage == 0x20) {
-                if (gSmithItems[gSave.h2718[i]].flags & 0x20) {
+                if (gSmithItems[gSave.items[i]].flags & 0x20) {
                     continue;
                 }
             } else if (gSmithPage == 0x30) {
-                if (gSmithItems[gSave.h2718[i]].flags & 0x80) {
+                if (gSmithItems[gSave.items[i]].flags & 0x80) {
                     continue;
                 }
             }
-            o[gSmithListLength] = gSave.h2718[i];
+            o[gSmithListLength] = gSave.items[i];
             gSmithListLength++;
         }
     }
@@ -2379,17 +2379,17 @@ s32 smithMakeItemList(s16 *o, s32 m) {
         if (charIsAvailable(i) != 0) {
             switch (m) {
             case 0:
-                v[0] = gSave.chars[i].h20;
+                v[0] = gSave.chars[i].weapon;
                 n = 1;
                 break;
             case 1:
-                v[0] = gSave.chars[i].h22;
+                v[0] = gSave.chars[i].armor;
                 n = 1;
                 break;
             case 2:
-                v[0] = gSave.chars[i].h24[0];
-                v[1] = gSave.chars[i].h24[1];
-                v[2] = gSave.chars[i].h24[2];
+                v[0] = gSave.chars[i].accessories[0];
+                v[1] = gSave.chars[i].accessories[1];
+                v[2] = gSave.chars[i].accessories[2];
                 n = 3;
                 break;
             }
@@ -2543,17 +2543,17 @@ void smithDrawMaterials(s32 f) {
 
 /* Weapon of a character. */
 s32 smithWeaponOf(s32 c) {
-    return gSave.chars[c].h20;
+    return gSave.chars[c].weapon;
 }
 
 /* Armor of a character. */
 s32 smithArmorOf(s32 c) {
-    return gSave.chars[c].h22;
+    return gSave.chars[c].armor;
 }
 
 /* Accessory n of a character. */
 s32 smithAccessoryOf(s32 c, s32 n) {
-    return gSave.chars[c].h24[n];
+    return gSave.chars[c].accessories[n];
 }
 
 static __inline__ s32 bit(s32 id, s32 n) {
@@ -2593,9 +2593,9 @@ void smithDrawCharacters(s32 x, s32 y) {
                     a = (s16)smithWeaponOf(n);
                     if (a == id) {
                         k = 3;
-                    } else if (gSmithEquipment[a].b4 > gSmithEquipment[id].b4) {
+                    } else if (gSmithEquipment[a].power > gSmithEquipment[id].power) {
                         k = 2;
-                    } else if (gSmithEquipment[a].b4 < gSmithEquipment[id].b4) {
+                    } else if (gSmithEquipment[a].power < gSmithEquipment[id].power) {
                         k = 1;
                     }
                     break;
@@ -2603,9 +2603,9 @@ void smithDrawCharacters(s32 x, s32 y) {
                     a = (s16)smithArmorOf(n);
                     if (a == id) {
                         k = 3;
-                    } else if (gSmithEquipment[a].b4 > gSmithEquipment[id].b4) {
+                    } else if (gSmithEquipment[a].power > gSmithEquipment[id].power) {
                         k = 2;
-                    } else if (gSmithEquipment[a].b4 < gSmithEquipment[id].b4) {
+                    } else if (gSmithEquipment[a].power < gSmithEquipment[id].power) {
                         k = 1;
                     }
                     break;
@@ -3388,7 +3388,7 @@ s32 shopNameWidth(u8 *s) {
                 } else {
                     g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
                 }
-                if (g->h0 != 0) {
+                if (g->pieces != 0) {
                     w += g->x + g->w + 1;
                 } else {
                     w += 4;
@@ -3479,7 +3479,7 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
             } else {
                 g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
             }
-            if (g->h0 != 0) {
+            if (g->pieces != 0) {
                 shopDrawLetter(x + w, y, g, gOt + 4, flag, col);
                 t = w + 1;
                 w = t + (g->x + g->w);
@@ -3598,7 +3598,7 @@ s32 shopTextWidth(const u8 *str) {
                 }
                 if (g >= 0) {
                     p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                    if (p->h0 != 0) {
+                    if (p->pieces != 0) {
                         t = w + 1;
                         w = t + (p->x + p->w);
                     } else {
@@ -3728,7 +3728,7 @@ s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
             }
             if (g >= 0) {
                 p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->h0 != 0) {
+                if (p->pieces != 0) {
                     shopDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);
@@ -4184,10 +4184,10 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
-        formatText(buf, gFormatStars, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.summonStars < 100) ? ((s16)gSave.summonStars) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.stars < 100) ? ((s16)gSave.stars) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)gPlayTime / 60;
         min = sec / 60;
@@ -4279,10 +4279,10 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, gShopWindowParts[0], 6, pri, 0, 0x808080);
-        formatText(buf, gFormatStars, ((s16)gSave.h30AE < 100) ? ((s16)gSave.h30AE) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.summonStars < 100) ? ((s16)gSave.summonStars) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
-        formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
+        formatText(buf, gFormatStars, ((s16)gSave.stars < 100) ? ((s16)gSave.stars) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)gPlayTime / 60;
         min = sec / 60;

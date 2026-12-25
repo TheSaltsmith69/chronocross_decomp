@@ -55,7 +55,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 void programStart(void) {
     gFramesNow = 0;
     gWho = lookupCaster(0);
-    if (gWho->h18 & 0x8000) {
+    if (gWho->model & 0x8000) {
         gTurn = 0x800;
     }
     gensPrepare();

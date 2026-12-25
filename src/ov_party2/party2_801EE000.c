@@ -9,7 +9,7 @@ typedef struct {
 } Background;
 typedef struct { s32 w[0x2200]; } ModelData;
 
-extern u8 gSaveStandIn;             /* gSave.b2DE4[3] */
+extern u8 gSaveStandIn;             /* gSave.party[3] */
 extern s32 gPickCharacter;            /* character under the cursor, 0xFF: none */
 extern s32 gPickScrollY;            /* scroll position in pixels */
 extern s16 gPickSpriteLayout[];          /* layout of the sprites, 11 values each */
@@ -61,7 +61,7 @@ void standInWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h);
 s32 standInHasToStay(s32 arg0) {
     s32 mask;
 
-    if (!(gSave.w3794[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.pinned[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
         return 0;
     }
     return -1;
@@ -424,7 +424,7 @@ s32 standInIsChosen(s32 arg0) {
     s32 i;
 
     for (i = 3; i < 4; i++) {
-        if (gSave.b2DE4[i] == arg0) {
+        if (gSave.party[i] == arg0) {
             return -1;
         }
     }
@@ -559,11 +559,11 @@ void standInListRun(u32 *ot) {
     }
     addPrim(ot, &gPickListAreas[gBufferIndex]);
     SetGeomScreen(gCameraLens);
-    if (gSave.b2DE4[3] != 0xFF) {
+    if (gSave.party[3] != 0xFF) {
         POLY_FT4 *p = gPickPortraitInSlot;
         POLY_FT4 *q = &p[gBufferIndex];
 
-        *q = gPickPortraits[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
+        *q = gPickPortraits[gBufferIndex][standInListPlace(gSave.party[3])];
         {
             POLY_FT4 *q = gPickPortraitInSlot;
 
@@ -577,10 +577,10 @@ void standInListRun(u32 *ot) {
     setRGB0(gPickPartyPortraits[gBufferIndex], 0x80, 0x80, 0x80);
     setXYWH(gPickPartyPortraits[gBufferIndex], 0x40, 0xA5, 0x40, 0x20);
     addPrim(ot, gPickPartyPortraits[gBufferIndex]);
-    if (gSave.b2DE4[3] != 0xFF) {
+    if (gSave.party[3] != 0xFF) {
         POLY_FT4 *p = gPickPartyPortraits[gBufferIndex];
 
-        p[2] = gPickPortraits[gBufferIndex][standInListPlace(gSave.b2DE4[3])];
+        p[2] = gPickPortraits[gBufferIndex][standInListPlace(gSave.party[3])];
         setRGB0(&gPickPartyPortraits[gBufferIndex][2], 0, 0, 0);
         setXYWH(&gPickPartyPortraits[gBufferIndex][2], 0xC8, 0xA5, 0x40, 0x20);
         addPrim(ot, &gPickPartyPortraits[gBufferIndex][2]);
@@ -745,7 +745,7 @@ void standInWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
 
 #define SetSpad(addr) __asm__ volatile("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(addr) : "$8", "memory")
 #define ResetSpad() __asm__ volatile("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory")
-/* Choose who fights in place of Serge (b2DE4[3], see enctBegin in ov_enct): set up, main loop, then load the party again and fade out. */
+/* Choose who fights in place of Serge (party[3], see enctBegin in ov_enct): set up, main loop, then load the party again and fade out. */
 void standInMenuRun(void) {
     RECT unused; /* FAKE: unused stack slot */
     s32 tmp[3];
@@ -806,11 +806,11 @@ void standInMenuRun(void) {
     gPickState = 1;
     st = 0;
     n = 0;
-    if (charHasJoined(gSave.b2DE4[3]) != 0) {
-        gSave.b2DE4[3] = 0xFF;
+    if (charHasJoined(gSave.party[3]) != 0) {
+        gSave.party[3] = 0xFF;
     }
-    if (gSave.b2DE4[3] != 0xFF) {
-        gPickCharacter = gSave.b2DE4[3];
+    if (gSave.party[3] != 0xFF) {
+        gPickCharacter = gSave.party[3];
     } else {
         gPickCharacter = 0;
     }
@@ -881,14 +881,14 @@ void standInMenuRun(void) {
             standInDrawNumber(0, 6, 130, 81, gDrawBuffer->ot2);
             standInDrawNumber(0, 7, 230, 81, gDrawBuffer->ot2);
         } else {
-            standInDrawNumber(gSave.chars[gPickCharacter].hB8, 0, 114, 46, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].h16, 1, 186, 46, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b18, 2, 130, 57, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b1A, 3, 230, 57, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b19, 4, 130, 69, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b1B, 5, 230, 69, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b1C, 6, 130, 81, gDrawBuffer->ot2);
-            standInDrawNumber(gSave.chars[gPickCharacter].b1D, 7, 230, 81, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].hp, 0, 114, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].maxHp, 1, 186, 46, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].strength, 2, 130, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].accuracy, 3, 230, 57, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].resistance, 4, 130, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].agility, 5, 230, 69, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].magic, 6, 130, 81, gDrawBuffer->ot2);
+            standInDrawNumber(gSave.chars[gPickCharacter].magicResistance, 7, 230, 81, gDrawBuffer->ot2);
         }
         standInListRun(gDrawBuffer->ot2);
         handDraw((n & 0x1F) + 0x84, 0xAD, gDrawBuffer->ot2, gBufferIndex, ~(n >> 3) & 3, 0);

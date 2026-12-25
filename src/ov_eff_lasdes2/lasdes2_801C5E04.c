@@ -408,7 +408,7 @@ s32 programMain(s32 mode, Arg *a) {
             if (o != 0) {
                 Actor *q = o->actor;
                 q->loop = a->u.h[2];
-                q->h2A = a->u.h[3] + 0x40;
+                q->scriptSpeed = a->u.h[3] + 0x40;
                 actorStartMotion(o->actor, a->u.h8, 0x20);
             }
             break;
@@ -616,7 +616,7 @@ void programStart(void) {
     if (e != 0) {
         gDissolveGen2 = resourceData(e);
     }
-    lookupTarget(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->signal = 8;
     r.x = 0;
     r.y = 0xEF;
     r.w = 0x100;
@@ -636,26 +636,26 @@ void charsUpdate(void) {
 
     i = 0;
     while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
+        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
             actorUpdateMotion(ac->actor);
         }
     }
     i = 0;
     while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
+        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
             actorBoneMatrices(ac->actor);
         }
     }
     i = 0;
     while ((ac = lookupChar(i++)) != 0) {
-        if (!(ac->actor->flags & 0x800) && ((ac->w14 >> 1) & 1)) {
+        if (!(ac->actor->flags & 0x800) && ((ac->flags >> 1) & 1)) {
             actorWorldMatrices(ac->actor);
         }
     }
     k = gActorMadeLast;
     if (k != 0) {
         scriptRun(k);
-        actorSetMotionSpeed(gActorMadeLast, (u16)gFrames * (u16)gActorMadeLast->h2A);
+        actorSetMotionSpeed(gActorMadeLast, (u16)gFrames * (u16)gActorMadeLast->scriptSpeed);
         if (!(k->flags & 1)) {
             actorUpdateMotion(gActorMadeLast);
             actorBoneMatrices(gActorMadeLast);
@@ -689,7 +689,7 @@ void charsDrawOnScreen(void) {
     i = 0;
     cnt = 0;
     while ((e = lookupChar(i++)) != 0) {
-        if (!((e->w14 >> 1) & 1)) continue;
+        if (!((e->flags >> 1) & 1)) continue;
         o = e->actor;
         if (o->flags & 0x800) continue;
         gNoRotation.t[0] = o->bones->local.t[0];

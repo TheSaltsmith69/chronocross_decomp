@@ -104,7 +104,7 @@ void modelFileToOffsets(void *file) {
     o->m.normals = 0;                                           \
     o->m.faceNormals = 0;                                       \
     o->m.h18 = o->m.flags = 0;                                  \
-    o->m.uvAdd = o->m.h26 = 0;                                  \
+    o->m.uvAdd = o->m.depth = 0;                                  \
     o->m.blend = 0;                                             \
     *(s32 *)&o->m.color = 0x808080;                             \
     for (j = 0; j < 6; j++) {                                   \
@@ -168,7 +168,7 @@ void modelSetBlend(Model *m, s32 blend) {
 
 /* Nearer (below 0) or farther than it is. */
 void modelSetDepth(Model *m, s32 depth) {
-    m->h26 = depth;
+    m->depth = depth;
 }
 
 /* What draws it, ... */
@@ -1397,7 +1397,7 @@ void actorSetup(ActorFile *file, Actor *a) {
     a->loop = 1;
     a->h14 = a->number = a->time = a->length = a->lastTime = a->lastLength = a->blendTime = a->blend = 0;
     a->h28 = 0;
-    a->h2A = 0x40;
+    a->scriptSpeed = 0x40;
     *(s32 *)&a->color = *(s32 *)&a->waterColor = 0x808080;
     a->tpage = a->clut = a->whiteClut = 0;
     a->headSlow = 0xE00;
@@ -1436,7 +1436,7 @@ void actorSetup(ActorFile *file, Actor *a) {
     } else {
         a->scripts = 0;
     }
-    a->w10C = NULL;
+    a->takenBy = NULL;
     a->args = NULL;
     a->moreScripts = NULL;
     a->late = 0;
@@ -1448,7 +1448,7 @@ void actorSetup(ActorFile *file, Actor *a) {
         a->vars[i] = 0;
     }
     a->moveTime = 0;
-    a->h146 = 1;
+    a->signal = 1;
     a->trail[0] = a->trail[1] = -1;
     a->trailBlend = 0;
     *(s32 *)&a->trailColorA = *(s32 *)&a->trailColorB = 0x808080;
@@ -3111,7 +3111,7 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     p = (POLY_GT3 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
-    add = m->h26;
+    add = m->depth;
     shift = gDepthShift;
     face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
@@ -3203,7 +3203,7 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     p = (POLY_GT4 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
-    add = m->h26;
+    add = m->depth;
     shift = gDepthShift;
     face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
@@ -3575,7 +3575,7 @@ void scriptStart(Actor *a, s32 file, s32 number) {
     }
     a->args = (s16 *)(base + off);
     a->late = 0;
-    a->w10C = NULL;
+    a->takenBy = NULL;
     a->depth = 0;
 }
 
@@ -3903,7 +3903,7 @@ s32 scriptMotionVar(Actor *a) {
 
 /* 0xC: how fast it is */
 s32 scriptMotionSpeed(Actor *a) {
-    a->h2A = a->args[1];
+    a->scriptSpeed = a->args[1];
     return 2;
 }
 
@@ -4034,7 +4034,7 @@ s32 scriptStartParticles(Actor *a) {
         actorGetPoint(a, arg->point.h, &v, &m);
     } else {
         SVECTOR *points = a->model->places->points;
-        s16 time = a->time + a->late * a->h2A;
+        s16 time = a->time + a->late * a->scriptSpeed;
         s16 bone = points[arg->point.h].pad;
 
         if (time < 0) {
@@ -4261,9 +4261,9 @@ void updateActors(void) {
         if (a != NULL) {
             /* half between two key frames, and the game is slow: go on only to the next key frame */
             if (*(u8 *)&a->time == 0x80 && gFrames == 4) {
-                actorSetMotionSpeed(a, a->h2A * 2);
+                actorSetMotionSpeed(a, a->scriptSpeed * 2);
             } else {
-                actorSetMotionSpeed(a, gFrames * a->h2A);
+                actorSetMotionSpeed(a, gFrames * a->scriptSpeed);
             }
             scriptRun(a);
         }
@@ -4281,7 +4281,7 @@ void updateActors(void) {
     if (gProgramKind == 1) {
         i = 0;
         while ((c = lookupChar(i)) != NULL) {
-            s32 blinks = (c->w14 >> 12) & 1;
+            s32 blinks = (c->flags >> 12) & 1;
             Actor *a = c->actor;
 
             if (blinks && a != NULL) {

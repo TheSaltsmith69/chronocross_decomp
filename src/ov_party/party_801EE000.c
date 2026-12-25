@@ -60,7 +60,7 @@ void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h);
 s32 charHasToStay(s32 arg0) {
     s32 mask;
 
-    if (!(gSave.w3794[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
+    if (!(gSave.pinned[arg0 >> 5] & (mask = 1 << (arg0 & 0x1F)))) {
         return 0;
     }
     return -1;
@@ -944,14 +944,14 @@ void partyMenuRun(void) {
             partyMenuDrawNumber(0, 6, 130, 81, gDrawBuffer->ot2);
             partyMenuDrawNumber(0, 7, 230, 81, gDrawBuffer->ot2);
         } else {
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].hB8, 0, 114, 46, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].h16, 1, 186, 46, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b18, 2, 130, 57, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b1A, 3, 230, 57, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b19, 4, 130, 69, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b1B, 5, 230, 69, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b1C, 6, 130, 81, gDrawBuffer->ot2);
-            partyMenuDrawNumber(gSave.chars[gPickCharacter].b1D, 7, 230, 81, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].hp, 0, 114, 46, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].maxHp, 1, 186, 46, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].strength, 2, 130, 57, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].accuracy, 3, 230, 57, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].resistance, 4, 130, 69, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].agility, 5, 230, 69, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].magic, 6, 130, 81, gDrawBuffer->ot2);
+            partyMenuDrawNumber(gSave.chars[gPickCharacter].magicResistance, 7, 230, 81, gDrawBuffer->ot2);
         }
         partyMenuListRun(gDrawBuffer->ot2);
         drawAndVblankWait();

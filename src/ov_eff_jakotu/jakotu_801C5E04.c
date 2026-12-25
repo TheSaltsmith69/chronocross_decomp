@@ -116,8 +116,8 @@ void programStart(void) {
     gColorCenter.vz = v.vz;
     effectScriptStart();
     gWho = lookupCaster(0);
-    gWho->hC = 0x80;
-    scriptStart(gWho->actor, 0x80, gWho->b1A);
+    gWho->motion = 0x80;
+    scriptStart(gWho->actor, 0x80, gWho->partner);
 }
 
 void programFrame(void) {

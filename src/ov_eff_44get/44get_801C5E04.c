@@ -105,7 +105,7 @@ void programFrame(void) {
     case EFC_UP:
         t = m->pos;
         if (gCommandTime < gCommandFrames) gCommandTime += gFrames;
-        m->h2A = 0;
+        m->scriptSpeed = 0;
         m->pos.vy += (gRiseSpeed * gCommandTime) << 7;
         actorUpdateMotion(m);
         actorBoneMatrices(m);
@@ -124,7 +124,7 @@ void programFrame(void) {
         c = m->color;
         n = gFadeTime + (dt = gFrames);
         if (n >= gCommandFrames) {
-            m->h2A = 0x40;
+            m->scriptSpeed = 0x40;
             actorSetMotionSpeed(m, dt << 6);
             gCommandNow = 0;
             k.r = 0;
@@ -138,7 +138,7 @@ void programFrame(void) {
             gFadeTime = n;
             gWaveAngle += dt << 7;
             gWaveWidth += gWaveWidthSpeed * dt;
-            m->h2A = 0;
+            m->scriptSpeed = 0;
             m->pos.vy = m->pos.vy + ((gRiseSpeed * gCommandTime) << 7) - n * 0x5000;
             actorUpdateMotion(m);
             actorBoneMatrices(m);
@@ -166,7 +166,7 @@ void programEnd(void) {
     s32 t;
     gWho = p;
     t = gFrames;
-    q->h2A = 0x40;
+    q->scriptSpeed = 0x40;
     actorSetMotionSpeed(q, (s16)(t * 64));
     toolsRemoveCommands(gEffectCommands);
 }

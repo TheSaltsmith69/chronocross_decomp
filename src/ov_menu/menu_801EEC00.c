@@ -559,13 +559,13 @@ void saveWrite(s32 a, s32 b) {
             bitsWrite(gSave.names[0].b[i], 8);
         }
         for (i = 0; i < 3; i++) {
-            bitsWrite(gSave.b2DE4[i] != 0xFF ? menuCharacterOf(gSave.b2DE4[i]) : 0xFF, 8);
+            bitsWrite(gSave.party[i] != 0xFF ? menuCharacterOf(gSave.party[i]) : 0xFF, 8);
         }
         bitsWrite(gPlayTime, 0x20);
         bitsWrite(gSave.money, 0x20);
-        bitsWrite((s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99, 8);
-        bitsWrite(gSave.h2310[0], 0x10);
-        bitsWrite(gSave.h2310[0x3F], 2);
+        bitsWrite((s16)gSave.stars < 100 ? (s16)gSave.stars : 99, 8);
+        bitsWrite(gSave.story[0], 0x10);
+        bitsWrite(gSave.story[0x3F], 2);
         bitsEnd(gCardHeader.info);
         cardReadFileIcon(a, gCardHeader.icon, gCardHeader.clut);
         if (b == 0) {
@@ -644,44 +644,44 @@ s32 savePack(void) {
     u8 *p;
 
     if (gVibrationOn != 0) {
-        gSave.w30B0 |= 0x400;
+        gSave.settings |= 0x400;
     } else {
-        gSave.w30B0 &= ~0x400;
+        gSave.settings &= ~0x400;
     }
     gCardData = memAlloc(0x1E80, 0, 6);
-    if (gSave.h2310[0xB8] != 0) {
-        gSave.chars[gSave.b2DE4[0]].portrait = gRealPortrait0;
-        gSave.chars[gSave.b2DE4[1]].portrait = gRealPortrait1;
-        gSave.chars[gSave.b2DE4[2]].portrait = gRealPortrait2;
+    if (gSave.story[0xB8] != 0) {
+        gSave.chars[gSave.party[0]].portrait = gRealPortrait0;
+        gSave.chars[gSave.party[1]].portrait = gRealPortrait1;
+        gSave.chars[gSave.party[2]].portrait = gRealPortrait2;
     }
-    gCardData->w0 = gSave.w2710[0];
-    gCardData->w4 = gSave.w2710[1];
+    gCardData->keyItems0 = gSave.keyItems[0];
+    gCardData->keyItems1 = gSave.keyItems[1];
     for (i = 0; i < 0x200; i++) {
-        gCardData->h8[i] = gSave.h2310[i];
+        gCardData->story[i] = gSave.story[i];
     }
     gCardData->time = gPlayTime;
     gCardData->money = gSave.money;
     gCardData->recruited[0] = gSave.recruited[0];
     gCardData->recruited[1] = gSave.recruited[1];
-    gCardData->w418 = gSave.w30A8;
+    gCardData->growthPoints = gSave.growthPoints;
     for (i = 0; i < 4; i++) {
-        gCardData->b41C[i] = gSave.b2DE4[i];
+        gCardData->party[i] = gSave.party[i];
     }
-    gCardData->w420 = gSave.w30B0;
-    gCardData->b424 = gSave.h30AC;
-    gCardData->b425 = gSave.h30AE;
+    gCardData->settings = gSave.settings;
+    gCardData->stars = gSave.stars;
+    gCardData->summonStars = gSave.summonStars;
     bitsBegin(gCardData->bits);
     for (i = 0; i < 0x180; i++) {
-        bitsWrite(gSave.h2718[i], 9);
+        bitsWrite(gSave.items[i], 9);
     }
     for (i = 0; i < 0x180; i++) {
-        bitsWrite(gSave.b2A18[i], 7);
+        bitsWrite(gSave.itemCounts[i], 7);
     }
     for (i = 0; i < 0xc0; i++) {
-        bitsWrite(gSave.h2B98[i], 9);
+        bitsWrite(gSave.elements[i], 9);
     }
     for (i = 0; i < 0xc0; i++) {
-        bitsWrite(gSave.b2D18[i], 7);
+        bitsWrite(gSave.elementCounts[i], 7);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
@@ -689,104 +689,104 @@ s32 savePack(void) {
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].wB0 & 0xFF, 8);
+        bitsWrite(gSave.chars[i].status & 0xFF, 8);
     }
     for (i = 0; i < 0x2c; i++) {
         bitsWrite(gSave.chars[i].b2, 8);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
-            bitsWrite(gSave.chars[i].h40[j], 9);
+            bitsWrite(gSave.chars[i].grid[j], 9);
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b18, 7);
+        bitsWrite(gSave.chars[i].strength, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC0, 7);
+        bitsWrite(gSave.chars[i].strengthBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC1, 7);
+        bitsWrite(gSave.chars[i].strengthGrowth, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b1A, 7);
+        bitsWrite(gSave.chars[i].accuracy, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC2, 7);
+        bitsWrite(gSave.chars[i].accuracyBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC3, 7);
+        bitsWrite(gSave.chars[i].accuracyGrowth, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b19, 7);
+        bitsWrite(gSave.chars[i].resistance, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC4, 7);
+        bitsWrite(gSave.chars[i].resistanceBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC5, 7);
+        bitsWrite(gSave.chars[i].resistanceGrowth, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b1B, 7);
+        bitsWrite(gSave.chars[i].agility, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC6, 7);
+        bitsWrite(gSave.chars[i].agilityBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC7, 7);
+        bitsWrite(gSave.chars[i].agilityGrowth, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b1C, 7);
+        bitsWrite(gSave.chars[i].magic, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC8, 7);
+        bitsWrite(gSave.chars[i].magicBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bC9, 7);
+        bitsWrite(gSave.chars[i].magicGrowth, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b1D, 7);
+        bitsWrite(gSave.chars[i].magicResistance, 7);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
-            bitsWrite(gSave.h30B4[i * 8 + j], 10);
+            bitsWrite(gSave.gridOpen[i * 8 + j], 10);
         }
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].hB8, 10);
+        bitsWrite(gSave.chars[i].hp, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h16, 10);
+        bitsWrite(gSave.chars[i].maxHp, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].hBC, 10);
+        bitsWrite(gSave.chars[i].hpBefore, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h20, 9);
+        bitsWrite(gSave.chars[i].weapon, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h22, 9);
+        bitsWrite(gSave.chars[i].armor, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h24[0], 9);
+        bitsWrite(gSave.chars[i].accessories[0], 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h24[1], 9);
+        bitsWrite(gSave.chars[i].accessories[1], 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].h24[2], 9);
+        bitsWrite(gSave.chars[i].accessories[2], 9);
     }
     for (i = 0; i < 0x2c; i++) {
         bitsWrite(gSave.chars[i].portrait, 9);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].hBE, 10);
+        bitsWrite(gSave.chars[i].hpGrowth, 10);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bCA, 7);
+        bitsWrite(gSave.chars[i].magicResistanceBefore, 7);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].bCB, 7);
+        bitsWrite(gSave.chars[i].magicResistanceGrowth, 7);
     }
     for (i = 0; i < 0x2C; i++) {
         p = gSave.names[i].b;
@@ -799,38 +799,38 @@ s32 savePack(void) {
             bitsWrite(v, 11);
         }
     }
-    bitsWrite(gSave.w3794[0], 0x20);
-    bitsWrite(gSave.w3794[1], 0x20);
+    bitsWrite(gSave.pinned[0], 0x20);
+    bitsWrite(gSave.pinned[1], 0x20);
     bitsWrite(gSave.gone[0], 0x20);
     bitsWrite(gSave.gone[1], 0x20);
     bitsWrite(gButtonsField, 0x20);
     bitsWrite(gButtonsFieldMore, 0x20);
     bitsWrite(gButtonsBattle, 0x20);
     bitsWrite(gButtonsBattleMore, 0x20);
-    bitsWrite(gSave.w37BC[0], 0x20);
-    bitsWrite(gSave.w37BC[1], 0x20);
+    bitsWrite(gSave.oldFriends[0], 0x20);
+    bitsWrite(gSave.oldFriends[1], 0x20);
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].wA8 & 0xFF, 8);
+        bitsWrite(gSave.chars[i].itemStatus & 0xFF, 8);
     }
-    bitsWrite(gSave.h37C4, 0x10);
+    bitsWrite(gSave.windowPictures, 0x10);
     bitsWrite(gSave.chars[0].element, 0x8);
     bitsWrite(gSave.chars[43].element, 0x8);
-    bitsWrite(gSave.w37C8[0], 0x20);
-    bitsWrite(gSave.w37C8[1], 0x20);
+    bitsWrite(gSave.lastGame[0], 0x20);
+    bitsWrite(gSave.lastGame[1], 0x20);
     size = ((gBitsCount + 4) >> 3) + 0x5A7;
     bitsEnd(gCardData->bits);
-    if (gSave.h2310[0xB8] != 0) {
-        gRealPortrait0 = gSave.chars[gSave.b2DE4[0]].portrait;
-        gSave.chars[gSave.b2DE4[0]].portrait = gSave.h2310[0xB8];
-        gRealPortrait1 = gSave.chars[gSave.b2DE4[1]].portrait;
-        gSave.chars[gSave.b2DE4[1]].portrait = gSave.h2310[0xB9];
-        gRealPortrait2 = gSave.chars[gSave.b2DE4[2]].portrait;
-        gSave.chars[gSave.b2DE4[2]].portrait = gSave.h2310[0xBA];
+    if (gSave.story[0xB8] != 0) {
+        gRealPortrait0 = gSave.chars[gSave.party[0]].portrait;
+        gSave.chars[gSave.party[0]].portrait = gSave.story[0xB8];
+        gRealPortrait1 = gSave.chars[gSave.party[1]].portrait;
+        gSave.chars[gSave.party[1]].portrait = gSave.story[0xB9];
+        gRealPortrait2 = gSave.chars[gSave.party[2]].portrait;
+        gSave.chars[gSave.party[2]].portrait = gSave.story[0xBA];
     }
     return size;
 }
 
-/* Set h30 of every character from file 0x7D. */
+/* Set gridOpen of every character from file 0x7D. */
 void saveSetGrids(void) {
     CharacterBase *h;
     s32 i, j;
@@ -841,7 +841,7 @@ void saveSetGrids(void) {
     filesWait(0);
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
-            gSave.chars[i].h30[j] = h[i].h30[j];
+            gSave.chars[i].gridOpen[j] = h[i].h30[j];
         }
     }
     memFree(h);
@@ -870,34 +870,34 @@ void saveUnpack(void) {
     }
     gCardLoadResult = 1;
     saveSetGrids();
-    gSave.w2710[0] = gCardData->w0;
-    gSave.w2710[1] = gCardData->w4;
+    gSave.keyItems[0] = gCardData->keyItems0;
+    gSave.keyItems[1] = gCardData->keyItems1;
     for (i = 0; i < 0x200; i++) {
-        gSave.h2310[i] = gCardData->h8[i];
+        gSave.story[i] = gCardData->story[i];
     }
     gPlayTime = gCardData->time;
     gSave.money = gCardData->money;
     gSave.recruited[0] = gCardData->recruited[0];
     gSave.recruited[1] = gCardData->recruited[1];
-    gSave.w30A8 = gCardData->w418;
+    gSave.growthPoints = gCardData->growthPoints;
     for (i = 0; i < 4; i++) {
-        gSave.b2DE4[i] = gCardData->b41C[i];
+        gSave.party[i] = gCardData->party[i];
     }
-    gSave.w30B0 = gCardData->w420;
-    gSave.h30AC = gCardData->b424;
-    gSave.h30AE = gCardData->b425;
+    gSave.settings = gCardData->settings;
+    gSave.stars = gCardData->stars;
+    gSave.summonStars = gCardData->summonStars;
     bitsBegin(gCardData->bits);
     for (i = 0; i < 0x180; i++) {
-        gSave.h2718[i] = bitsRead(9);
+        gSave.items[i] = bitsRead(9);
     }
     for (i = 0; i < 0x180; i++) {
-        gSave.b2A18[i] = bitsRead(7);
+        gSave.itemCounts[i] = bitsRead(7);
     }
     for (i = 0; i < 0xC0; i++) {
-        gSave.h2B98[i] = bitsRead(9);
+        gSave.elements[i] = bitsRead(9);
     }
     for (i = 0; i < 0xC0; i++) {
-        gSave.b2D18[i] = bitsRead(7);
+        gSave.elementCounts[i] = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {
@@ -905,104 +905,104 @@ void saveUnpack(void) {
         }
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].wB0 = bitsRead(8) & 0xFF;
+        gSave.chars[i].status = bitsRead(8) & 0xFF;
     }
     for (i = 0; i < 44; i++) {
         gSave.chars[i].b2 = bitsRead(8);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {
-            gSave.chars[i].h40[j] = bitsRead(9);
+            gSave.chars[i].grid[j] = bitsRead(9);
         }
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b18 = bitsRead(7);
+        gSave.chars[i].strength = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC0 = bitsRead(7);
+        gSave.chars[i].strengthBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC1 = bitsRead(7);
+        gSave.chars[i].strengthGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b1A = bitsRead(7);
+        gSave.chars[i].accuracy = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC2 = bitsRead(7);
+        gSave.chars[i].accuracyBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC3 = bitsRead(7);
+        gSave.chars[i].accuracyGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b19 = bitsRead(7);
+        gSave.chars[i].resistance = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC4 = bitsRead(7);
+        gSave.chars[i].resistanceBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC5 = bitsRead(7);
+        gSave.chars[i].resistanceGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b1B = bitsRead(7);
+        gSave.chars[i].agility = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC6 = bitsRead(7);
+        gSave.chars[i].agilityBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC7 = bitsRead(7);
+        gSave.chars[i].agilityGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b1C = bitsRead(7);
+        gSave.chars[i].magic = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC8 = bitsRead(7);
+        gSave.chars[i].magicBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bC9 = bitsRead(7);
+        gSave.chars[i].magicGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b1D = bitsRead(7);
+        gSave.chars[i].magicResistance = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 8; j++) {
-            gSave.h30B4[i * 8 + j] = bitsRead(10);
+            gSave.gridOpen[i * 8 + j] = bitsRead(10);
         }
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].hB8 = bitsRead(10);
+        gSave.chars[i].hp = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h16 = bitsRead(10);
+        gSave.chars[i].maxHp = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].hBC = bitsRead(10);
+        gSave.chars[i].hpBefore = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h20 = bitsRead(9);
+        gSave.chars[i].weapon = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h22 = bitsRead(9);
+        gSave.chars[i].armor = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h24[0] = bitsRead(9);
+        gSave.chars[i].accessories[0] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h24[1] = bitsRead(9);
+        gSave.chars[i].accessories[1] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].h24[2] = bitsRead(9);
+        gSave.chars[i].accessories[2] = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
         gSave.chars[i].portrait = bitsRead(9);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].hBE = bitsRead(10);
+        gSave.chars[i].hpGrowth = bitsRead(10);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bCA = bitsRead(7);
+        gSave.chars[i].magicResistanceBefore = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].bCB = bitsRead(7);
+        gSave.chars[i].magicResistanceGrowth = bitsRead(7);
     }
     for (i = 0; i < 44; i++) {
         s = gSave.names[i].b;
@@ -1020,8 +1020,8 @@ void saveUnpack(void) {
     for (i = 0; i < 44; i++) {
         elemLockPlaces(i);
     }
-    gSave.w3794[0] = bitsRead(0x20);
-    gSave.w3794[1] = bitsRead(0x20);
+    gSave.pinned[0] = bitsRead(0x20);
+    gSave.pinned[1] = bitsRead(0x20);
     gSave.gone[0] = bitsRead(0x20);
     gSave.gone[1] = bitsRead(0x20);
     gButtonsField = bitsRead(0x20);
@@ -1029,18 +1029,18 @@ void saveUnpack(void) {
     gButtonsBattle = bitsRead(0x20);
     gButtonsBattleMore = bitsRead(0x20);
     if (ver >= 0x101) {
-        gSave.w37BC[0] = bitsRead(0x20);
-        gSave.w37BC[1] = bitsRead(0x20);
+        gSave.oldFriends[0] = bitsRead(0x20);
+        gSave.oldFriends[1] = bitsRead(0x20);
     }
     if (ver >= 0x102) {
         for (i = 0; i < 44; i++) {
-            gSave.chars[i].wA8 = bitsRead(8) & 0xFF;
+            gSave.chars[i].itemStatus = bitsRead(8) & 0xFF;
         }
     }
     if (ver >= 0x104) {
-        gSave.h37C4 = bitsRead(0x10);
+        gSave.windowPictures = bitsRead(0x10);
     } else {
-        gSave.h37C4 = 0xFF;
+        gSave.windowPictures = 0xFF;
     }
     if (ver >= 0x105) {
         gSave.chars[0].element = bitsRead(8);
@@ -1050,13 +1050,13 @@ void saveUnpack(void) {
         gSave.chars[43].element = 8;
     }
     if (ver >= 0x106) {
-        gSave.w37C8[0] = bitsRead(0x20);
-        gSave.w37C8[1] = bitsRead(0x20);
+        gSave.lastGame[0] = bitsRead(0x20);
+        gSave.lastGame[1] = bitsRead(0x20);
     } else {
-        gSave.w37C8[0] = gSave.w37C8[1] = 0;
+        gSave.lastGame[0] = gSave.lastGame[1] = 0;
     }
     bitsEnd(gCardData->bits);
-    gWindowFrame = gSave.h2310[0x22];
+    gWindowFrame = gSave.story[0x22];
     settingsUse(1);
     gCardData = (CardData *)base;
 }

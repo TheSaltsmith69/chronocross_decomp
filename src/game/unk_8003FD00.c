@@ -165,7 +165,7 @@ void pauseRun(void) {
                         drawText(x, y + 4, 3)
                     }
                 }
-                if (gProgramKind == 0 && gSave.h2310[0] >= 0x34 && gWorldNameAllowed != 0) {
+                if (gProgramKind == 0 && gSave.story[0] >= 0x34 && gWorldNameAllowed != 0) {
                     if (gShowsWorldName != 0) {
                         drawText(x, y + 0x18, 4)
                     } else {

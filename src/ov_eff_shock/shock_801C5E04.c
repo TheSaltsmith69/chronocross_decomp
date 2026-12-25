@@ -33,15 +33,15 @@ s32 programMain(s32 mode, EffectMsg *a) {
             if (ac->actor == lookupCaster(0)->actor) {
                 continue;
             }
-            if ((ac->w14 >> 8) & 1) {
+            if ((ac->flags >> 8) & 1) {
                 continue;
             }
-            if (lookupCaster(0)->h18 & 0x8000) {
-                if (ac->h18 & 0x8000) {
+            if (lookupCaster(0)->model & 0x8000) {
+                if (ac->model & 0x8000) {
                     actorSetFlags(k, ACTOR_HIDDEN);
                 }
             } else {
-                if (!(ac->h18 & 0x8000)) {
+                if (!(ac->model & 0x8000)) {
                     actorSetFlags(k, ACTOR_HIDDEN);
                 }
             }
@@ -84,8 +84,8 @@ void programStart(void) {
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
-            c->hC = 0x80;
-            scriptStart(c->actor, 0x80, c->b1A);
+            c->motion = 0x80;
+            scriptStart(c->actor, 0x80, c->partner);
             i++;
         }
     }

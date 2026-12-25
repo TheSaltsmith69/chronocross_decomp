@@ -189,8 +189,8 @@ void programStart(void) {
     effectScriptStart();
     q = lookupCaster(0);
     gWho = q;
-    q->hC = 0x80;
-    scriptStart(q->actor, 0x80, q->b1A);
+    q->motion = 0x80;
+    scriptStart(q->actor, 0x80, q->partner);
 }
 
 /* Set all 60 points of the chain and their speeds to 0. */

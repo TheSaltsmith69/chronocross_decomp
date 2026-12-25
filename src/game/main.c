@@ -123,7 +123,7 @@ void effectLasdes2End(void) {
     gSongStartsPaused = 0;
     gArea = 0x216;
     gFieldStateSaved = 0;
-    gSave.h2310[1] = 0;
+    gSave.story[1] = 0;
     gBattleFlags = 0;
 }
 
@@ -217,11 +217,11 @@ void areaLoadCommon(void) {
         gFirstAreaChosen = 1;
         gArea = 8;
         for (i = 0; i < 3; i++) {
-            gSave.b2DE4[i] = gParty[i] = gPartyObjects[i] = 0xFF;
+            gSave.party[i] = gParty[i] = gPartyObjects[i] = 0xFF;
         }
     }
     for (i = 0; i < 3; i++) {
-        gParty[i] = gSave.b2DE4[i];
+        gParty[i] = gSave.party[i];
     }
     fileSetDirectory(5);
     gAreaCommonLoads[0].file = FILE_FIELD;
@@ -277,7 +277,7 @@ void areaLoadAfterBattle(void) {
     if (gBattleResult == 1 && !(gBattleFlags & 2)) {
         gArea = 9;
         gFieldStateSaved = 0;
-        gSave.h2310[1] = 0;
+        gSave.story[1] = 0;
         gBattleFlags = 0;
     }
     gAreaAheadState = -1;
@@ -296,13 +296,13 @@ void areaLoadAfterBattle(void) {
     gAreaLoads[4].file = FILE_WINDOW(gWindowFrame);
     gAreaLoads[4].dst = gWindowPictureFile = memAlloc(fileSize(FILE_WINDOW(gWindowFrame)), 1, 2);
     for (i = 0; i < 3; i++) {
-        gParty[i] = gSave.b2DE4[i];
+        gParty[i] = gSave.party[i];
     }
     for (i = 0; i < 3; i++) {
         if (gParty[i] == 0xFF) {
             break;
         }
-        if ((gBattleFlags & 4) && gSave.b2DE4[i] != 0xC && gSave.b2DE4[i] != 0x1B) {
+        if ((gBattleFlags & 4) && gSave.party[i] != 0xC && gSave.party[i] != 0x1B) {
             gSave.chars[gParty[i]].portrait = 0x3B;
         }
         gAreaLoads[i * 2 + 5].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
@@ -339,19 +339,19 @@ void areaBitsClear(void) {
 /* The party of a new game: only the first character. */
 void newGameParty(void) {
     areaBitsClear();
-    gSave.b2DE4[1] = 0xFF;
-    gSave.b2DE4[2] = 0xFF;
-    gSave.w2710[1] = 0;
-    gSave.w2710[0] = 0;
-    gSave.b2DE4[0] = 0;
+    gSave.party[1] = 0xFF;
+    gSave.party[2] = 0xFF;
+    gSave.keyItems[1] = 0;
+    gSave.keyItems[0] = 0;
+    gSave.party[0] = 0;
     gSave.recruited[0] = 1;
     gSave.recruited[1] = 0;
-    gSave.w3794[0] = 1;
-    gSave.w3794[1] = 0;
+    gSave.pinned[0] = 1;
+    gSave.pinned[1] = 0;
     gSave.gone[1] = 0;
     gSave.gone[0] = 0;
-    gSave.w37BC[0] = 0;
-    gSave.w37BC[1] = 0;
+    gSave.oldFriends[0] = 0;
+    gSave.oldFriends[1] = 0;
 }
 
 /* The story of a new game. */
@@ -363,10 +363,10 @@ void newGameStory(void) {
         gParty[i] = 0xFF;
     }
     newGameParty();
-    gSave.h37C4 = 0x203;
+    gSave.windowPictures = 0x203;
     gFieldInScene = 0;
     for (i = 0x1E7; i >= 0; i--) {
-        gSave.h2310[i] = 0;
+        gSave.story[i] = 0;
     }
     gAilmentRandom = rand() & 0x1FF;
 }
@@ -392,9 +392,9 @@ void newGameInit(void) {
     gPoisonSteps = 0;
     gWindowFrame = 0;
     gSongFadeFrames = 0;
-    gSave.w37C8[1] = 0;
-    gSave.w37C8[0] = 0;
-    gSave.h2310[0x21] = gDiscNumber - 1;
+    gSave.lastGame[1] = 0;
+    gSave.lastGame[0] = 0;
+    gSave.story[0x21] = gDiscNumber - 1;
     gSongStartsPaused = 0;
     gMonsterChoiceRow = 0;
     gSongFadesIn = 0;
@@ -788,7 +788,7 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
     gMixPartB = t;
     gUnusedMixMasked = masked;
     gUnusedMixDv = dv;
-    gModelDepth = a->h26;
+    gModelDepth = a->depth;
     tmp = a->color.r | (a->color.g << 8) | (a->color.b << 16);
     gModelVerts = a->verts;
     gMixVerts = b->verts;
@@ -2315,15 +2315,15 @@ void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
         }
         gLights[i].pos = *pos;
         gLights[i].color = *color;
-        gLights[i].w14 = arg3;
-        gLights[i].w18 = arg4;
+        gLights[i].brightness = arg3;
+        gLights[i].falloff = arg4;
     }
 }
 
 /* Turn one off. */
 void lightOff(s32 i) {
     if (i < 3) {
-        gLights[i].w14 = 0;
+        gLights[i].brightness = 0;
     }
 }
 
@@ -2337,9 +2337,9 @@ void lightOff(s32 i) {
     n = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz); \
     VectorNormalSS(&d, &d); \
     if (gProgramKind == 0) { \
-        v = gLights[i].w14 - (n * (gLights[i].w18 << 3) >> 12); \
+        v = gLights[i].brightness - (n * (gLights[i].falloff << 3) >> 12); \
     } else { \
-        v = gLights[i].w14 - (n * gLights[i].w18 >> 12); \
+        v = gLights[i].brightness - (n * gLights[i].falloff >> 12); \
     } \
     if (v < 0) { \
         v = 0; \

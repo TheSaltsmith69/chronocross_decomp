@@ -347,7 +347,7 @@ void programEnd(void) {
     i = 0;
     while ((ac = lookupChar(i++)) != 0) {
         k = ac->actor;
-        if (!((ac->w14 >> 8) & 1)) {
+        if (!((ac->flags >> 8) & 1)) {
             actorClearFlags(k, ACTOR_HIDDEN);
         }
     }

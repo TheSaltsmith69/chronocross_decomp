@@ -105,8 +105,8 @@ void programStart(void) {
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         i = 0;
         while ((a = lookupCaster(i)) != 0) {
-            a->hC = 0x80;
-            scriptStart(a->actor, 0x80, a->b1A);
+            a->motion = 0x80;
+            scriptStart(a->actor, 0x80, a->partner);
             i++;
         }
     }

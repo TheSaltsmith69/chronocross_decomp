@@ -152,7 +152,7 @@ void groundPaintModel(Model *obj, Nd *ctx, s32 arg2, s32 arg3, s32 arg4) {
     c = (Cmd *)obj->prims;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h26;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
@@ -596,7 +596,7 @@ void commandCrack(EffectMsg *e) {
          if (t != 0) {
             Model *m = resourceData(t);
             gCrackModel = m;
-            m->h26 = 0x50;
+            m->depth = 0x50;
             groundPaintModel(m, gGround, 2, v.vx >> 4, 0);
             groundPieceStart(0, gCrackModel, &r, &v, gPieceWaits[i], gCommandFrames, gPieceSlideEnds[i], i);
             v.vx -= 0x2000;
@@ -667,8 +667,8 @@ q->w8 = q->w8 & ~0x80;
     effectScriptStart();
     gCommandNow = 0;
     gWho = k = lookupCaster(0);
-    k->hC = 0x80;
-    scriptStart(k->actor, 0x80, k->b1A);
+    k->motion = 0x80;
+    scriptStart(k->actor, 0x80, k->partner);
     semaphoreUp();
 }
 

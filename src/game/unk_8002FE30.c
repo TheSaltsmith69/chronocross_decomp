@@ -1077,7 +1077,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         if (q == 0) {
             goto zero;
         }
-        if (!(*(u8 *)&q->w14 >> 7)) {
+        if (!(*(u8 *)&q->flags >> 7)) {
             o = q->actor;
             if (o != 0) {
                 actorAttachPoint(o, part, &c, m);
@@ -2008,9 +2008,9 @@ Particle *particleMakeAll(ParticleGen *gen) {
                     particleEnd(n);
                 } else {
                     if (flag(o, PF_GIVE_ROT)) {
-                        n->h5C = o->h5C;
-                        n->h5E = o->h5E;
-                        n->h60 = o->h60;
+                        n->rotX = o->rotX;
+                        n->rotY = o->rotY;
+                        n->rotZ = o->rotZ;
                     }
                     if (flag(o, PF_GIVE_SPEED)) {
                         n->vx = o->vx;
@@ -2018,14 +2018,14 @@ Particle *particleMakeAll(ParticleGen *gen) {
                         n->vz = o->vz;
                     }
                     if (flag(o, PF_GIVE_SCALE)) {
-                        n->h50 = o->h50;
-                        n->h52 = o->h52;
-                        n->h54 = o->h54;
+                        n->scaleX = o->scaleX;
+                        n->scaleY = o->scaleY;
+                        n->scaleZ = o->scaleZ;
                     }
                     if (flag(o, PF_GIVE_COLOR)) {
-                        n->v68.v[0] = o->v68.v[0];
-                        n->v68.v[1] = o->v68.v[1];
-                        n->v68.v[2] = o->v68.v[2];
+                        n->fineColor.v[0] = o->fineColor.v[0];
+                        n->fineColor.v[1] = o->fineColor.v[1];
+                        n->fineColor.v[2] = o->fineColor.v[2];
                     }
                     particleTask(n);
                 }
@@ -2073,9 +2073,9 @@ typedef struct {
     RECT window;                  /* 0xA0, PTC_LUV_SCROLL */
     s32 scrollX, scrollY;         /* << 8 */
     s32 scrollSpeedX, scrollSpeedY;
-    u16 growPart[3];              /* 0xB8, PTC_SCALE_GRA: more bits for h56, h58, h5A */
+    u16 growPart[3];              /* 0xB8, PTC_SCALE_GRA: more bits for scaleStepX, Y, Z */
     s16 growMore[3];              /* what is added to them */
-    u16 turnPart[3];              /* 0xC4, PTC_ROT_GRA: the same for h62, h64, h66 */
+    u16 turnPart[3];              /* 0xC4, PTC_ROT_GRA: the same for turnX, Y, Z */
     s16 turnMore[3];
     PathData *path;               /* 0xD0, PTC_PPATHLINE */
     s16 motionSpeed;              /* 0xD4 */
@@ -2447,7 +2447,7 @@ Particle *particleMake(ParticleGen *a) {
             if (cnt == 0) {
                 cnt = 1;
             }
-            actorStartMotion(actor, o->b79, cnt);
+            actorStartMotion(actor, o->pictureTime, cnt);
             actorUpdateMotion(actor);
             actorBoneMatrices(actor);
             actorWorldMatrices(actor);
@@ -2473,11 +2473,11 @@ Particle *particleMake(ParticleGen *a) {
             }
             break;
         case PTC_PTN_CHANGE_INTERVAL:
-            o->b79 = o->b78 = byteArg(0);
+            o->pictureTime = o->pictureLeft = byteArg(0);
             break;
         case PTC_GRA_RESOURCE:
             if (pointerArg(1) == 0) setPointerArg(1, k->v[5], (u32)pointerArg(3))
-            o->h7A = k->v[0];
+            o->number = k->v[0];
             if ((o->res = pointerArg(1)) == 0) break;
             taskSetDraw(o, gParticleDrawFuncs[k->v[5]]);
             if ((s32)(o->flags & 7) < 5) {
@@ -2492,7 +2492,7 @@ Particle *particleMake(ParticleGen *a) {
                 j = 0;
                 o->flags |= 1 << PF_CLEAN_UP;
                 for (i = 0; i != 3; i++, j++) {
-                    if (gLights[i].w14 == 0) {
+                    if (gLights[i].brightness == 0) {
                         break;
                     }
                 }
@@ -2503,12 +2503,12 @@ Particle *particleMake(ParticleGen *a) {
             again:
                 q = 0;
                 while ((q = taskFindNext(q, particleTask)) != 0) {
-                    if (q != o && q->res == o->res && q->h7A == c) {
+                    if (q != o && q->res == o->res && q->number == c) {
                         particleEnd(q);
                         goto again;
                     }
                 }
-                o->h7A = c;
+                o->number = c;
                 break;
             }
             case 0x16:
@@ -2516,7 +2516,7 @@ Particle *particleMake(ParticleGen *a) {
                 if (gParticleVoice > 0x100) {
                     gParticleVoice = 1;
                 }
-                o->h7A = gParticleVoice;
+                o->number = gParticleVoice;
                 particleSoundPlace(o, &pan, &volume);
                 soundPlayData(resourceData(o->res), gParticleVoice, pan, volume);
                 break;
@@ -2649,26 +2649,26 @@ Particle *particleMake(ParticleGen *a) {
         case PTC_SCALE:
             if (size != 0) {
                 resize(k->v)
-                o->h50 = s.vx;
-                o->h52 = s.vy;
-                o->h54 = s.vz;
+                o->scaleX = s.vx;
+                o->scaleY = s.vy;
+                o->scaleZ = s.vz;
             } else {
-                o->h50 = k->v[0];
-                o->h52 = k->v[1];
-                o->h54 = k->v[2];
+                o->scaleX = k->v[0];
+                o->scaleY = k->v[1];
+                o->scaleZ = k->v[2];
             }
             break;
         case PTC_ROT:
-            o->h5C = k->v[0];
-            o->h5E = k->v[1];
-            o->h60 = k->v[2];
+            o->rotX = k->v[0];
+            o->rotY = k->v[1];
+            o->rotZ = k->v[2];
             break;
         case PTC_SOUTAI_ROT:
             if (mt == 0) {
                 break;
             }
             MatrixNormal(mt, &m);
-            o->h5E += ratan2(m.m[2][2], m.m[2][0]);
+            o->rotY += ratan2(m.m[2][2], m.m[2][0]);
             break;
         case PTC_SOUTAI_ROT2:
             if (mt != 0) {
@@ -2679,7 +2679,7 @@ Particle *particleMake(ParticleGen *a) {
                 }
                 charPlace(&m, q[2], q[3]);
                 if (q[4] == 0) {
-                    o->h5E += ratan2(m.m[2][2], m.m[2][0]);
+                    o->rotY += ratan2(m.m[2][2], m.m[2][0]);
                 } else {
                     s.vx = m.t[0];
                     s.vy = m.t[1];
@@ -2688,9 +2688,9 @@ Particle *particleMake(ParticleGen *a) {
                     v.vx = m.t[0] - s.vx;
                     v.vy = m.t[1] - s.vy;
                     v.vz = m.t[2] - s.vz;
-                    o->h5E -= ratan2(v.vz, v.vx);
+                    o->rotY -= ratan2(v.vz, v.vx);
                     Square0(&v, &v);
-                    o->h60 += ratan2(m.t[1] - s.vy, SquareRoot0(v.vx + v.vz));
+                    o->rotZ += ratan2(m.t[1] - s.vy, SquareRoot0(v.vx + v.vz));
                 }
                 break;
             }
@@ -2699,13 +2699,13 @@ Particle *particleMake(ParticleGen *a) {
             if (mt == 0) break;
         turn:
             MatrixNormal(mt, &m);
-            o->h5E += ratan2(m.m[2][2], m.m[2][0]);
-            o->h60 -= ratan2(m.m[1][0], m.m[1][1]);
+            o->rotY += ratan2(m.m[2][2], m.m[2][0]);
+            o->rotZ -= ratan2(m.m[1][0], m.m[1][1]);
             break;
         case PTC_RGB:
-            o->v68.v[0] = k->v[0];
-            o->v68.v[1] = k->v[1];
-            o->v68.v[2] = k->v[2];
+            o->fineColor.v[0] = k->v[0];
+            o->fineColor.v[1] = k->v[1];
+            o->fineColor.v[2] = k->v[2];
             break;
         case PTC_OT_OFS:
             o->depth = k->v[0];
@@ -2747,9 +2747,9 @@ Particle *particleMake(ParticleGen *a) {
             s.vy = wave(4) >> 16;
             s.vz = wave(8) >> 16;
             if (size != 0) resize((s16 *)&s)
-            o->h50 += s.vx;
-            o->h52 += s.vy;
-            o->h54 += s.vz;
+            o->scaleX += s.vx;
+            o->scaleY += s.vy;
+            o->scaleZ += s.vz;
             break;
         case PTC_SCALE_RAND:
             s.vx = random(k->v[0]);
@@ -2758,20 +2758,20 @@ Particle *particleMake(ParticleGen *a) {
             if (size != 0) {
                 resize((s16 *)&s)
             }
-            o->h50 += s.vx;
-            o->h52 += s.vy;
-            o->h54 += s.vz;
+            o->scaleX += s.vx;
+            o->scaleY += s.vy;
+            o->scaleZ += s.vz;
             break;
         case PTC_SCALE_VEC:
             if (size != 0) {
                 resize(k->v)
-                o->h56 = s.vx;
-                o->h58 = s.vy;
-                o->h5A = s.vz;
+                o->scaleStepX = s.vx;
+                o->scaleStepY = s.vy;
+                o->scaleStepZ = s.vz;
             } else {
-                o->h56 = k->v[0];
-                o->h58 = k->v[1];
-                o->h5A = k->v[2];
+                o->scaleStepX = k->v[0];
+                o->scaleStepY = k->v[1];
+                o->scaleStepZ = k->v[2];
             }
             break;
         case PTC_SCALE_VEC_SIN:
@@ -2779,9 +2779,9 @@ Particle *particleMake(ParticleGen *a) {
             s.vy = wave(4) >> 16;
             s.vz = wave(8) >> 16;
             if (size != 0) resize((s16 *)&s)
-            o->h56 += s.vx;
-            o->h58 += s.vy;
-            o->h5A += s.vz;
+            o->scaleStepX += s.vx;
+            o->scaleStepY += s.vy;
+            o->scaleStepZ += s.vz;
             break;
         case PTC_SCALE_VEC_RAND:
             s.vx = random(k->v[0]);
@@ -2790,59 +2790,59 @@ Particle *particleMake(ParticleGen *a) {
             if (size != 0) {
                 resize((s16 *)&s)
             }
-            o->h56 += s.vx;
-            o->h58 += s.vy;
-            o->h5A += s.vz;
+            o->scaleStepX += s.vx;
+            o->scaleStepY += s.vy;
+            o->scaleStepZ += s.vz;
             break;
         case PTC_ROT_RAND:
-            addRandom(o->h5C, k->v[0], 16)
-            addRandom(o->h5E, k->v[1], 16)
-            addRandom(o->h60, k->v[2], 16)
+            addRandom(o->rotX, k->v[0], 16)
+            addRandom(o->rotY, k->v[1], 16)
+            addRandom(o->rotZ, k->v[2], 16)
             break;
         case PTC_ROT_VEC:
-            o->h62 = k->v[0];
-            o->h64 = k->v[1];
-            o->h66 = k->v[2];
+            o->turnX = k->v[0];
+            o->turnY = k->v[1];
+            o->turnZ = k->v[2];
             break;
         case PTC_ROT_SIN:
-            o->h5C += wave(0) >> 16;
-            o->h5E += wave(4) >> 16;
-            o->h60 += wave(8) >> 16;
+            o->rotX += wave(0) >> 16;
+            o->rotY += wave(4) >> 16;
+            o->rotZ += wave(8) >> 16;
             break;
         case PTC_ROT_VEC_RAND:
-            addRandom(o->h62, k->v[0], 16)
-            addRandom(o->h64, k->v[1], 16)
-            addRandom(o->h66, k->v[2], 16)
+            addRandom(o->turnX, k->v[0], 16)
+            addRandom(o->turnY, k->v[1], 16)
+            addRandom(o->turnZ, k->v[2], 16)
             break;
         case PTC_ROT_VEC_SIN:
-            o->h62 += wave(0) >> 16;
-            o->h64 += wave(4) >> 16;
-            o->h66 += wave(8) >> 16;
+            o->turnX += wave(0) >> 16;
+            o->turnY += wave(4) >> 16;
+            o->turnZ += wave(8) >> 16;
             break;
         case PTC_RGB_SIN:
-            o->v68.v[0] += wave(0) >> 16;
-            o->v68.v[1] += wave(4) >> 16;
-            o->v68.v[2] += wave(8) >> 16;
+            o->fineColor.v[0] += wave(0) >> 16;
+            o->fineColor.v[1] += wave(4) >> 16;
+            o->fineColor.v[2] += wave(8) >> 16;
             break;
         case PTC_RGB_VEC_SIN:
-            o->h6E += wave(0) >> 16;
-            o->h70 += wave(4) >> 16;
-            o->h72 += wave(8) >> 16;
+            o->colorStepR += wave(0) >> 16;
+            o->colorStepG += wave(4) >> 16;
+            o->colorStepB += wave(8) >> 16;
             break;
         case PTC_RGB_VEC:
-            o->h6E = k->v[0];
-            o->h70 = k->v[1];
-            o->h72 = k->v[2];
+            o->colorStepR = k->v[0];
+            o->colorStepG = k->v[1];
+            o->colorStepB = k->v[2];
             break;
         case PTC_RGB_RAND:
-            addRandom(o->v68.v[0], k->v[0], 16)
-            addRandom(o->v68.v[1], k->v[1], 16)
-            addRandom(o->v68.v[2], k->v[2], 16)
+            addRandom(o->fineColor.v[0], k->v[0], 16)
+            addRandom(o->fineColor.v[1], k->v[1], 16)
+            addRandom(o->fineColor.v[2], k->v[2], 16)
             break;
         case PTC_RGB_VEC_RAND:
-            addRandom(o->h6E, k->v[0], 16)
-            addRandom(o->h70, k->v[1], 16)
-            addRandom(o->h72, k->v[2], 16)
+            addRandom(o->colorStepR, k->v[0], 16)
+            addRandom(o->colorStepG, k->v[1], 16)
+            addRandom(o->colorStepB, k->v[2], 16)
             break;
         case PTC_REVERSE_MOVE:
             {
@@ -2882,24 +2882,24 @@ Particle *particleMake(ParticleGen *a) {
             k = (ParticleCommand *)((u8 *)k + head.size);
         }
     }
-    if (o->h5C != 0 || o->h5E != 0 || o->h60 != 0) {
+    if (o->rotX != 0 || o->rotY != 0 || o->rotZ != 0) {
         if (flag(o, PF_ZYX)) {
-            RotMatrixZYX_gte((SVECTOR *)&o->h5C, &o->m);
+            RotMatrixZYX_gte((SVECTOR *)&o->rotX, &o->m);
         } else {
-            RotMatrix_gte((SVECTOR *)&o->h5C, &o->m);
+            RotMatrix_gte((SVECTOR *)&o->rotX, &o->m);
         }
     } else {
         o->m = gNoRotation;
     }
-    if (o->h50 != 0 || o->h52 != 0 || o->h54 != 0) {
-        v.vx = o->h50;
-        v.vy = o->h52;
-        v.vz = o->h54;
+    if (o->scaleX != 0 || o->scaleY != 0 || o->scaleZ != 0) {
+        v.vx = o->scaleX;
+        v.vy = o->scaleY;
+        v.vz = o->scaleZ;
         ScaleMatrix(&o->m, &v);
     }
-    if (o->h62 != 0 || o->h64 != 0 || o->h66 != 0) turns = 1;
+    if (o->turnX != 0 || o->turnY != 0 || o->turnZ != 0) turns = 1;
     o->flags = (o->flags & 0xFFDFFFFF) | (turns << 21);
-    if (o->h50 != 0x1000 || o->h52 != 0x1000 || o->h54 != 0x1000 || o->h56 != 0 || o->h58 != 0 || o->h5A != 0) {
+    if (o->scaleX != 0x1000 || o->scaleY != 0x1000 || o->scaleZ != 0x1000 || o->scaleStepX != 0 || o->scaleStepY != 0 || o->scaleStepZ != 0) {
         grows = 1;
     }
     o->flags = (o->flags & 0xFFBFFFFF) | (grows << 22);
@@ -2925,9 +2925,9 @@ Particle *particleMake(ParticleGen *a) {
         a->flags |= 1;
         o->after = (Resource *)a;
     }
-    o->color.r = o->v68.v[0] >> 4;
-    o->color.g = o->v68.v[1] >> 4;
-    o->color.b = o->v68.v[2] >> 4;
+    o->color.r = o->fineColor.v[0] >> 4;
+    o->color.g = o->fineColor.v[1] >> 4;
+    o->color.b = o->fineColor.v[2] >> 4;
     return o;
 }
 
@@ -3078,9 +3078,9 @@ void particleExUpdate(ParticleEx *o) {
     s32 shift;
 
     if ((o->draw.w >> 19) & 1) {
-        v.vx = o->p.h56 << 16;
-        v.vy = o->p.h58 << 16;
-        v.vz = o->p.h5A << 16;
+        v.vx = o->p.scaleStepX << 16;
+        v.vy = o->p.scaleStepY << 16;
+        v.vz = o->p.scaleStepZ << 16;
         v.vx |= o->growPart[0];
         v.vy |= o->growPart[1];
         v.vz |= o->growPart[2];
@@ -3089,25 +3089,25 @@ void particleExUpdate(ParticleEx *o) {
             v.vy += e->growMore[1] << 5;
             v.vz += e->growMore[2] << 5;
         }
-        o->p.h56 = v.vx >> 16;
-        o->p.h58 = v.vy >> 16;
-        o->p.h5A = v.vz >> 16;
+        o->p.scaleStepX = v.vx >> 16;
+        o->p.scaleStepY = v.vy >> 16;
+        o->p.scaleStepZ = v.vz >> 16;
         e->growPart[0] = v.vx;
         e->growPart[1] = v.vy;
         e->growPart[2] = v.vz;
     }
     if ((e->draw.w >> 20) & 1) {
-        v.vx = (o->p.h62 << 16) | e->turnPart[0];
-        v.vy = (o->p.h64 << 16) | e->turnPart[1];
-        v.vz = (o->p.h66 << 16) | e->turnPart[2];
+        v.vx = (o->p.turnX << 16) | e->turnPart[0];
+        v.vy = (o->p.turnY << 16) | e->turnPart[1];
+        v.vz = (o->p.turnZ << 16) | e->turnPart[2];
         for (i = 0; i != gFrames; i++) {
             v.vx += e->turnMore[0] << 5;
             v.vy += e->turnMore[1] << 5;
             v.vz += e->turnMore[2] << 5;
         }
-        o->p.h62 = v.vx >> 16;
-        o->p.h64 = v.vy >> 16;
-        o->p.h66 = v.vz >> 16;
+        o->p.turnX = v.vx >> 16;
+        o->p.turnY = v.vy >> 16;
+        o->p.turnZ = v.vz >> 16;
         e->turnPart[0] = v.vx;
         e->turnPart[1] = v.vy;
         e->turnPart[2] = v.vz;
@@ -3180,27 +3180,27 @@ void particleReborn(Particle *o) {
         gFrames = o->life + gFrames;
         if (gFrames > 0) {
             gteLddp(gFrames);
-            gteLdsv(&o->h6E);
+            gteLdsv(&o->colorStepR);
             gteGpf0();
             gteStsv(&s);
-            o->v68.v[0] += s.vx;
-            o->v68.v[1] += s.vy;
-            o->v68.v[2] += s.vz;
-            o->color.b = (o->v68.v[2] & 0xFF0) >> 4;
-            o->color.r = (o->v68.v[0] & 0xFF0) >> 4;
-            o->color.g = (o->v68.v[1] & 0xFF0) >> 4;
-            gteLdsv(&o->h62);
+            o->fineColor.v[0] += s.vx;
+            o->fineColor.v[1] += s.vy;
+            o->fineColor.v[2] += s.vz;
+            o->color.b = (o->fineColor.v[2] & 0xFF0) >> 4;
+            o->color.r = (o->fineColor.v[0] & 0xFF0) >> 4;
+            o->color.g = (o->fineColor.v[1] & 0xFF0) >> 4;
+            gteLdsv(&o->turnX);
             gteGpf0();
             gteStsv(&s);
-            o->h5C += s.vx;
-            o->h5E += s.vy;
-            o->h60 += s.vz;
-            gteLdsv(&o->h56);
+            o->rotX += s.vx;
+            o->rotY += s.vy;
+            o->rotZ += s.vz;
+            gteLdsv(&o->scaleStepX);
             gteGpf0();
             gteStsv(&s);
-            o->h50 += s.vx;
-            o->h52 += s.vy;
-            o->h54 += s.vz;
+            o->scaleX += s.vx;
+            o->scaleY += s.vy;
+            o->scaleZ += s.vz;
             for (i = gFrames; i != 0; i--) {
                 o->x += o->vx << gGteShift;
                 o->y += o->vy << gGteShift;
@@ -3266,14 +3266,14 @@ void particleReborn(Particle *o) {
                 }
             }
             if (flag(o, PF_GIVE_ROT)) {
-                n->h5C = o->h5C;
-                n->h5E = o->h5E;
-                n->h60 = o->h60;
-                if (*(s32 *)&n->h5C != 0 || n->h60 != 0) {
+                n->rotX = o->rotX;
+                n->rotY = o->rotY;
+                n->rotZ = o->rotZ;
+                if (*(s32 *)&n->rotX != 0 || n->rotZ != 0) {
                     if (((u16 *)&n->flags)[1] & 1) {    /* PF_ZYX */
-                        RotMatrixZYX_gte((SVECTOR *)&n->h5C, &n->m);
+                        RotMatrixZYX_gte((SVECTOR *)&n->rotX, &n->m);
                     } else {
-                        RotMatrix_gte((SVECTOR *)&n->h5C, &n->m);
+                        RotMatrix_gte((SVECTOR *)&n->rotX, &n->m);
                     }
                 } else {
                     n->m = gNoRotation;
@@ -3285,17 +3285,17 @@ void particleReborn(Particle *o) {
                 n->vz = o->vz;
             }
             if (flag(o, PF_GIVE_SCALE)) {
-                n->h50 = o->h50;
-                n->h52 = o->h52;
-                n->h54 = o->h54;
+                n->scaleX = o->scaleX;
+                n->scaleY = o->scaleY;
+                n->scaleZ = o->scaleZ;
             }
-            if (*(s32 *)&o->h50 != 0x10001000 || *(s32 *)&o->h54 != 0x1000 || *(s32 *)&o->h58 != 0) {
+            if (*(s32 *)&o->scaleX != 0x10001000 || *(s32 *)&o->scaleZ != 0x1000 || *(s32 *)&o->scaleStepY != 0) {
                 o->flags |= 1 << PF_GROWS;
             }
             if (flag(o, PF_GIVE_COLOR)) {
-                n->v68.v[0] = o->v68.v[0];
-                n->v68.v[1] = o->v68.v[1];
-                n->v68.v[2] = o->v68.v[2];
+                n->fineColor.v[0] = o->fineColor.v[0];
+                n->fineColor.v[1] = o->fineColor.v[1];
+                n->fineColor.v[2] = o->fineColor.v[2];
             }
             if (flag(o, PF_GIVE_SCROLL) && flag(o, PF_DRAW) && flag(n, PF_DRAW)) {
                 ((ParticleEx *)n)->scrollX = ((ParticleEx *)o)->scrollX;
@@ -3368,19 +3368,19 @@ void particleRunAgain(Particle *o) {
     *(u16 *)&gen->time += gFrames;
     f = o->flags;
     if ((f >> PF_GIVE_ROT) & 1) {
-        rot.vx = o->h5C;
-        rot.vy = o->h5E;
-        rot.vz = o->h60;
+        rot.vx = o->rotX;
+        rot.vy = o->rotY;
+        rot.vz = o->rotZ;
     }
     if ((f >> PF_GIVE_SCALE) & 1) {
-        scale.vx = o->h50;
-        scale.vy = o->h52;
-        scale.vz = o->h54;
+        scale.vx = o->scaleX;
+        scale.vy = o->scaleY;
+        scale.vz = o->scaleZ;
     }
     if ((f >> PF_GIVE_COLOR) & 1) {
-        color.vx = o->v68.v[0];
-        color.vy = o->v68.v[1];
-        color.vz = o->v68.v[2];
+        color.vx = o->fineColor.v[0];
+        color.vy = o->fineColor.v[1];
+        color.vz = o->fineColor.v[2];
     }
     if (gDevMachine != 0 && gen == D_803DEFCC) {
         func_8033398C(gen, o);
@@ -3388,19 +3388,19 @@ void particleRunAgain(Particle *o) {
         particleUpdateFromScript(gen, o);
     }
     if ((f >> PF_GIVE_ROT) & 1) {
-        o->h5C = rot.vx;
-        o->h5E = rot.vy;
-        o->h60 = rot.vz;
+        o->rotX = rot.vx;
+        o->rotY = rot.vy;
+        o->rotZ = rot.vz;
     }
     if ((f >> PF_GIVE_SCALE) & 1) {
-        o->h50 = scale.vx;
-        o->h52 = scale.vy;
-        o->h54 = scale.vz;
+        o->scaleX = scale.vx;
+        o->scaleY = scale.vy;
+        o->scaleZ = scale.vz;
     }
     if ((f >> PF_GIVE_COLOR) & 1) {
-        o->v68.v[0] = color.vx;
-        o->v68.v[1] = color.vy;
-        o->v68.v[2] = color.vz;
+        o->fineColor.v[0] = color.vx;
+        o->fineColor.v[1] = color.vy;
+        o->fineColor.v[2] = color.vz;
     }
 }
 
@@ -3560,9 +3560,9 @@ s32 particleSetGte(Particle *arg) {
         }
         if (flag(o, PF_FAR)) {
             if (gCameraLens * 2 < otz) {
-                o->h7A = 1;
+                o->number = 1;
             } else {
-                o->h7A = 2;
+                o->number = 2;
             }
         }
     }
@@ -3736,15 +3736,15 @@ void particleDrawActor(ParticleEx *arg) {
         a->pos.vx = o->p.x >> 4;
         a->pos.vy = o->p.y >> 4;
         a->pos.vz = o->p.z >> 4;
-        a->rot.vx = o->p.h5C;
-        a->rot.vy = o->p.h5E;
-        a->rot.vz = o->p.h60;
-        a->scale.vx = o->p.h50;
-        a->scale.vy = o->p.h52;
-        a->scale.vz = o->p.h54;
+        a->rot.vx = o->p.rotX;
+        a->rot.vy = o->p.rotY;
+        a->rot.vz = o->p.rotZ;
+        a->scale.vx = o->p.scaleX;
+        a->scale.vy = o->p.scaleY;
+        a->scale.vz = o->p.scaleZ;
         if (o->draw.b.move) {
             actorCountMotions(a, count);
-            if (o->p.h7A < count[0]) {
+            if (o->p.number < count[0]) {
                 if (forward(o)) {
                     v.vx = o->p.vx >> 8;
                     v.vy = o->p.vy >> 8;
@@ -3821,7 +3821,7 @@ void particleDrawLensFlare(Particle *o) {
 void lightSet(s32 light, VECTOR *pos, CVECTOR *color, s32, s32);
 void func_8033D084(SVECTOR *);        /* tool for tests: show where the light is */
 
-/* A light (0x11): h50 is how bright it is, h5C how much less with the distance. */
+/* A light (0x11): scaleX is how bright it is, rotX how much less with the distance. */
 void particleDrawLight(Particle *o) {
     SVECTOR unused;
     VECTOR v;
@@ -3837,7 +3837,7 @@ void particleDrawLight(Particle *o) {
     } else {
         setPlace(v, o)
     }
-    lightSet(o->h7A, &v, color, o->h50, o->h5C);
+    lightSet(o->number, &v, color, o->scaleX, o->rotX);
     if (gDevMachine != 0 && D_803DEFCC == o->gen) {
         u.v.vx = v.vx;
         u.v.vy = v.vy;
@@ -3875,7 +3875,7 @@ void particleDrawModel(Particle *arg) {
     out = particleSetGte(arg);
     o = (ParticleEx *)arg;
     model = resourceData(o->p.res);
-    model->h26 = o->p.depth;
+    model->depth = o->p.depth;
     *(s32 *)&model->color = *(s32 *)&o->p.color;
     if (flag(&o->p, PF_FIXED_DEPTH)) {
         old = gDepthShift;
@@ -3954,18 +3954,18 @@ void particleDrawPictures(Particle *o) {
     u8 out = particleSetGte(o);
     s32 n;
 
-    if (o->b79 != 0) {
+    if (o->pictureTime != 0) {
         for (n = gFrames; n != 0; n--) {
-            if (--o->b78 == 0) {
-                o->b78 = o->b79;
-                o->h7A++;
+            if (--o->pictureLeft == 0) {
+                o->pictureLeft = o->pictureTime;
+                o->number++;
             }
         }
     }
     if (!out) {
-        if (!(u8)pictureDraw(gOt, resourceData(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o))) {
-            o->h7A = 1;
-            pictureDraw(gOt, resourceData(o->res), o->h7A, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o));
+        if (!(u8)pictureDraw(gOt, resourceData(o->res), o->number, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o))) {
+            o->number = 1;
+            pictureDraw(gOt, resourceData(o->res), o->number, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o));
         }
     }
 }
@@ -3983,7 +3983,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
     out = particleSetGte(&arg->p);
     o = arg;
     model = resourceData(o->p.res);
-    model->h26 = o->p.depth;
+    model->depth = o->p.depth;
     *(s32 *)&model->color = *(s32 *)&o->p.color;
     if (flag(&o->p, PF_DRAW)) {
         ParticleEx *e;
@@ -4045,17 +4045,17 @@ void particleDrawModelTwice(ParticleEx *arg) {
 
 /* The same for pictures; they stand still. */
 void particleDrawPicturesTwice(Particle *o) {
-#define drawPicture(blend, fog) pictureDraw(gOt, resourceData(o->res), o->h7A, blend, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), fog)
+#define drawPicture(blend, fog) pictureDraw(gOt, resourceData(o->res), o->number, blend, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), fog)
     if ((u8)particleSetGte(o) == 0) {
         if ((o->flags & 7) == 5) {
             if ((u8)drawPicture(2, useFog(o)) == 0) {
-                o->h7A = 1;
+                o->number = 1;
                 drawPicture(2, flag(o, PF_FOG));
             }
             drawPicture(3, flag(o, PF_FOG));
         } else {
             if ((u8)drawPicture(3, useFog(o)) == 0) {
-                o->h7A = 1;
+                o->number = 1;
                 drawPicture(3, flag(o, PF_FOG));
             }
             drawPicture(2, flag(o, PF_FOG));
@@ -4357,19 +4357,19 @@ void particleUpdateFromScript(ParticleGen *g, Particle *o) {
             o->z = k->v[2] << 16;
             break;
         case PTC_SCALE:
-            o->h50 = k->v[0];
-            o->h52 = k->v[1];
-            o->h54 = k->v[2];
+            o->scaleX = k->v[0];
+            o->scaleY = k->v[1];
+            o->scaleZ = k->v[2];
             break;
         case PTC_ROT:
-            o->h5C = k->v[0];
-            o->h5E = k->v[1];
-            o->h60 = k->v[2];
+            o->rotX = k->v[0];
+            o->rotY = k->v[1];
+            o->rotZ = k->v[2];
             break;
         case PTC_RGB:
-            o->v68.v[0] = k->v[0];
-            o->v68.v[1] = k->v[1];
-            o->v68.v[2] = k->v[2];
+            o->fineColor.v[0] = k->v[0];
+            o->fineColor.v[1] = k->v[1];
+            o->fineColor.v[2] = k->v[2];
             break;
         case PTC_POS_SIN:
             d.vx = now(0);
@@ -4380,44 +4380,44 @@ void particleUpdateFromScript(ParticleGen *g, Particle *o) {
             o->z += d.vz;
             break;
         case PTC_SCALE_SIN:
-            o->h50 += now(0) >> 16;
-            o->h52 += now(1) >> 16;
-            o->h54 += now(2) >> 16;
+            o->scaleX += now(0) >> 16;
+            o->scaleY += now(1) >> 16;
+            o->scaleZ += now(2) >> 16;
             break;
         case PTC_SCALE_VEC_SIN:
-            o->h56 += now(0) >> 16;
-            o->h58 += now(1) >> 16;
-            o->h5A += now(2) >> 16;
+            o->scaleStepX += now(0) >> 16;
+            o->scaleStepY += now(1) >> 16;
+            o->scaleStepZ += now(2) >> 16;
             break;
         case PTC_ROT_VEC:
-            o->h62 = k->v[0];
-            o->h64 = k->v[1];
-            o->h66 = k->v[2];
+            o->turnX = k->v[0];
+            o->turnY = k->v[1];
+            o->turnZ = k->v[2];
             break;
         case PTC_ROT_SIN:
-            o->h5C += now(0) >> 16;
-            o->h5E += now(1) >> 16;
-            o->h60 += now(2) >> 16;
+            o->rotX += now(0) >> 16;
+            o->rotY += now(1) >> 16;
+            o->rotZ += now(2) >> 16;
             break;
         case PTC_ROT_VEC_SIN:
-            o->h62 += now(0) >> 16;
-            o->h64 += now(1) >> 16;
-            o->h66 += now(2) >> 16;
+            o->turnX += now(0) >> 16;
+            o->turnY += now(1) >> 16;
+            o->turnZ += now(2) >> 16;
             break;
         case PTC_RGB_SIN:
-            o->v68.v[0] += now(0) >> 16;
-            o->v68.v[1] += now(1) >> 16;
-            o->v68.v[2] += now(2) >> 16;
+            o->fineColor.v[0] += now(0) >> 16;
+            o->fineColor.v[1] += now(1) >> 16;
+            o->fineColor.v[2] += now(2) >> 16;
             break;
         case PTC_RGB_VEC_SIN:
-            o->h6E += now(0) >> 16;
-            o->h70 += now(1) >> 16;
-            o->h72 += now(2) >> 16;
+            o->colorStepR += now(0) >> 16;
+            o->colorStepG += now(1) >> 16;
+            o->colorStepB += now(2) >> 16;
             break;
         case PTC_RGB_VEC:
-            o->h6E = k->v[0];
-            o->h70 = k->v[1];
-            o->h72 = k->v[2];
+            o->colorStepR = k->v[0];
+            o->colorStepG = k->v[1];
+            o->colorStepB = k->v[2];
             break;
         }
         if (((CommandHead *)head)->jump) {
@@ -4426,25 +4426,25 @@ void particleUpdateFromScript(ParticleGen *g, Particle *o) {
             k = (ParticleCommand *)((u8 *)k + ((CommandHead *)head)->size);
         }
     }
-    if (*(s32 *)&o->h5C != 0 || o->h60 != 0) {
+    if (*(s32 *)&o->rotX != 0 || o->rotZ != 0) {
         if (((u16 *)&o->flags)[1] & 1) {    /* PF_ZYX */
-            RotMatrixZYX_gte((SVECTOR *)&o->h5C, &o->m);
+            RotMatrixZYX_gte((SVECTOR *)&o->rotX, &o->m);
         } else {
-            RotMatrix_gte((SVECTOR *)&o->h5C, &o->m);
+            RotMatrix_gte((SVECTOR *)&o->rotX, &o->m);
         }
     } else {
         o->m = gNoRotation;
     }
-    if (*(s32 *)&o->h50 != 0 || o->h54 != 0) {
-        scale.vx = o->h50;
-        scale.vy = o->h52;
-        scale.vz = o->h54;
+    if (*(s32 *)&o->scaleX != 0 || o->scaleZ != 0) {
+        scale.vx = o->scaleX;
+        scale.vy = o->scaleY;
+        scale.vz = o->scaleZ;
         ScaleMatrix(&o->m, &scale);
     }
-    if (o->h62 != 0 || *(s32 *)&o->h64 != 0) {
+    if (o->turnX != 0 || *(s32 *)&o->turnY != 0) {
         o->flags |= 1 << PF_TURNS;
     }
-    if (*(s32 *)&o->h50 != 0x10001000 || *(s32 *)&o->h54 != 0x1000 || *(s32 *)&o->h58 != 0) {
+    if (*(s32 *)&o->scaleX != 0x10001000 || *(s32 *)&o->scaleZ != 0x1000 || *(s32 *)&o->scaleStepY != 0) {
         o->flags |= 1 << PF_GROWS;
     }
 }
@@ -4994,7 +4994,7 @@ void particleEnd(void *task) {
                 actorFree(resourceData(o->res));
                 resourceUnwrap(o->res);
             } else if ((o->res->flags & 0x3F) == 0x11) {
-                lightOff(o->h7A);
+                lightOff(o->number);
             }
         }
         if (gProgramKind == 1) {
@@ -5047,11 +5047,11 @@ void particleSoundTask(Particle *arg) {
     Particle *o = arg;
 
     if (particleIsLastFrame(arg) & 0xFF) {
-        ((s32 (*)(s32))soundStop)(arg->h7A); /* FAKE: the second argument is missing */
+        ((s32 (*)(s32))soundStop)(arg->number); /* FAKE: the second argument is missing */
     }
     particleSoundPlace(o, &pan, &volume);
-    soundVolume(0, o->h7A, volume);
-    soundPan(0, o->h7A, pan);
+    soundVolume(0, o->number, volume);
+    soundPan(0, o->number, pan);
 }
 
 /* The ground (0x13) as a particle. */

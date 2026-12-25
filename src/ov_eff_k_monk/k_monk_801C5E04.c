@@ -77,8 +77,8 @@ void programStart(void) {
     i = 0;
     while ((gWho = lookupCaster(i)) != 0) {
         i++;
-        gWho->hC = 0x80;
-        scriptStart(gWho->actor, 0x80, gWho->b1A);
+        gWho->motion = 0x80;
+        scriptStart(gWho->actor, 0x80, gWho->partner);
     }
 }
 

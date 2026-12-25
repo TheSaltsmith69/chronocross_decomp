@@ -51,7 +51,7 @@ typedef struct SchedulerTask {
     void *data;
     void *command, *first;  /* the next command, 0: it is over; the first one */
     u32 name;         /* 0x10 */
-    s16 time, h16;
+    s16 time, timeKept;
     s16 wait;         /* 0x18, frames until the next command */
     s16 target;       /* which target it is for, ... */
     s16 parentTarget; /* ... and which the script was for that has started it */

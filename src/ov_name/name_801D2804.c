@@ -721,7 +721,7 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
             }
             if (g >= 0) {
                 p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->h0 != 0) {
+                if (p->pieces != 0) {
                     nameDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);

@@ -635,9 +635,9 @@ void areaSetUp(void) {
     gFieldMap.nobjects = PART(AreaHeader)->nobjects;
     gFieldMap.nlayers = PART(AreaHeader)->nlayers;
     i = 0;
-    gFieldMap.w98 = memAlloc(gFieldMap.nlayers * 12, 0, 2);
-    gLayerScroll = (s16 *)gFieldMap.w98;
-    gLayerSpeeds = (DVECTOR *)gFieldMap.w98;
+    gFieldMap.layerScroll = memAlloc(gFieldMap.nlayers * 12, 0, 2);
+    gLayerScroll = (s16 *)gFieldMap.layerScroll;
+    gLayerSpeeds = (DVECTOR *)gFieldMap.layerScroll;
     gField.flags[0] = 0;
     gField.flags[1] = 0;
     gField.w64 = 0;
@@ -649,9 +649,9 @@ void areaSetUp(void) {
         gField.colors[i].r = gField.colors[i].g = gField.colors[i].b = 0x80;
     }
     for (i = 0; i < gFieldMap.nlayers; i++) {
-        gFieldMap.w98[i] = *(u16 *)((u8 *)file + i * 4 + *part + 0x28);
-        if (gFieldMap.w98[i] == 0) {
-            gFieldMap.w98[i]++;
+        gFieldMap.layerScroll[i] = *(u16 *)((u8 *)file + i * 4 + *part + 0x28);
+        if (gFieldMap.layerScroll[i] == 0) {
+            gFieldMap.layerScroll[i]++;
         }
     }
     part++;
@@ -795,32 +795,32 @@ void fightersClear(s32 k) {
         case 0:
             gField.party[i].actor = 0;
             gField.partyObject[i] = 0xFF;
-            gField.party[i].w14 &= ~2;
+            gField.party[i].flags &= ~2;
             break;
         case 1:
             gField.monsters[i].actor = 0;
             gField.monsterObject[i] = 0xFF;
-            gField.monsters[i].w14 &= ~2;
+            gField.monsters[i].flags &= ~2;
             break;
         case 2:
             gField.others[i].actor = 0;
             gField.otherObject[i] = 0xFF;
-            gField.others[i].w14 &= ~2;
+            gField.others[i].flags &= ~2;
             break;
         case 3:
             gPartyChars[i].actor = 0;
             gPartyObjectNumbers[i] = 0xFF;
-            gPartyChars[i].w14 &= ~2;
+            gPartyChars[i].flags &= ~2;
             break;
         case 4:
             gMonsterChars[i].actor = 0;
             gMonsterObjects[i] = 0xFF;
-            gMonsterChars[i].w14 &= ~2;
+            gMonsterChars[i].flags &= ~2;
             break;
         case 5:
             gOtherChars[i].actor = 0;
             gOtherObjects[i] = 0xFF;
-            gOtherChars[i].w14 &= ~2;
+            gOtherChars[i].flags &= ~2;
             break;
         }
     }
@@ -917,7 +917,7 @@ void fieldStateClear(void) {
     gAreaSoundCount = 0;
     gBattleSongLoading = 0;
     gPartyScreenOpen = 0;
-    gField.h6CA = 0;
+    gField.speakerTurn = 0;
     gField.trailPoint[1] = 0;
     gField.trailPoint[0] = 0;
     gField.trailEnd[1] = 0;
@@ -934,8 +934,8 @@ void fieldStateClear(void) {
     gField.shakeX = 0;
     gField.shakeStepY = 0;
     gField.shakeStepX = 0;
-    gField.w690 = 0;
-    gField.w6A4 = 0;
+    gField.copyDepth = 0;
+    gField.voicesKept = 0;
     gSongInPieces = 0;
     gDiscChangeWanted = 0;
     gAreaRunStops = 0;
@@ -1075,7 +1075,7 @@ void areaFree(void) {
     if (gAreaHasSounds != 0) {
         memFree(gAreaSounds);
     }
-    memFree(gFieldMap.w98);
+    memFree(gFieldMap.layerScroll);
     memFree(gZones);
     memFree(gAreaScript);
     memFree(gAreaTexts);
@@ -1408,7 +1408,7 @@ s32 fieldFrame(void) {
         variableSet(0x38, 1);
     }
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        gFieldMap.objects[i].w270.w &= ~0x10000;
+        gFieldMap.objects[i].state.w &= ~0x10000;
     }
     for (i = 0; i < gFrames; i++) {
         scriptsRunAll();
@@ -1432,7 +1432,7 @@ s32 fieldFrame(void) {
                 gAilmentRandom = rand() & 0x1FF;
                 for (j = 0; j < 3; j++) {
                     if (gParty[j] != 0xFF) {
-                        if ((gSave.chars[gParty[j]].wA8 | gSave.chars[gParty[j]].wB0) & 0x20) {
+                        if ((gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status) & 0x20) {
                             variableSet(0x40, 1);
                         }
                     }
@@ -1443,10 +1443,10 @@ s32 fieldFrame(void) {
                 gBurnFrames = 0;
                 for (j = 0; j < 3; j++) {
                     if (gParty[j] != 0xFF) {
-                        if ((gSave.chars[gParty[j]].wA8 | gSave.chars[gParty[j]].wB0) & 1) {
-                            gSave.chars[gParty[j]].hB8 -= 4;
-                            if (gSave.chars[gParty[j]].hB8 <= 0) {
-                                gSave.chars[gParty[j]].hB8 = 1;
+                        if ((gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status) & 1) {
+                            gSave.chars[gParty[j]].hp -= 4;
+                            if (gSave.chars[gParty[j]].hp <= 0) {
+                                gSave.chars[gParty[j]].hp = 1;
                             }
                         }
                     }
@@ -1457,13 +1457,13 @@ s32 fieldFrame(void) {
                 gPoisonPulse = 8;
                 for (j = 0; j < 3; j++) {
                     if (gParty[j] != 0xFF) {
-                        if ((gSave.chars[gParty[j]].wA8 | gSave.chars[gParty[j]].wB0) & 8) {
-                            gSave.chars[gParty[j]].hB8 -= 4;
+                        if ((gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status) & 8) {
+                            gSave.chars[gParty[j]].hp -= 4;
                         } else {
-                            gSave.chars[gParty[j]].hB8 -= 2;
+                            gSave.chars[gParty[j]].hp -= 2;
                         }
-                        if (gSave.chars[gParty[j]].hB8 <= 0) {
-                            gSave.chars[gParty[j]].hB8 = 1;
+                        if (gSave.chars[gParty[j]].hp <= 0) {
+                            gSave.chars[gParty[j]].hp = 1;
                         }
                     }
                 }
@@ -1477,7 +1477,7 @@ s32 fieldFrame(void) {
     }
     for (j = 0; j < 3; j++) {
         if (gParty[j] != 0xFF) {
-            fl = gSave.chars[gParty[j]].wA8 | gSave.chars[gParty[j]].wB0;
+            fl = gSave.chars[gParty[j]].itemStatus | gSave.chars[gParty[j]].status;
             if (fl & 1) {
                 gAilmentsShown[3] = 1;
             }
@@ -1569,7 +1569,7 @@ s32 fieldFrame(void) {
             d2->vx = s2->vx;
             d2->vy = s2->vy;
             d2->vz = s2->vz;
-            screenCopyDraw(&gDrawBuffer->ot[gField.w690], 1);
+            screenCopyDraw(&gDrawBuffer->ot[gField.copyDepth], 1);
         }
         placeSoundsStep();
         if (gDevMachine != 0) {
@@ -1801,7 +1801,7 @@ s32 fieldMenuOpen(void) {
             fadeCopyFree();
             fieldSoundsHush();
             for (i = 0; i < 3; i++) {
-                gSave.b2DE4[i] = gParty[i];
+                gSave.party[i] = gParty[i];
             }
             a = memAlloc(0x38000, 0, 2);
             b = memAlloc(0x1000, 0, 2);
@@ -1896,7 +1896,7 @@ s32 fieldMenuOpen(void) {
                 soundStop(0, 0xFFFFFF);
                 drawAndVblankWait();
                 vramClear(0, 0x100, 0x380, 0x100);
-                *(StoryFlags *)gScriptVars = *(StoryFlags *)gSave.h2310;
+                *(StoryFlags *)gScriptVars = *(StoryFlags *)gSave.story;
                 gMenuByPlayerWanted = 0;
                 gSaveAtEndWanted = 0;
                 gMenuWanted = 0;
@@ -1921,7 +1921,7 @@ s32 fieldMenuOpen(void) {
                 drawAndVblankWait();
                 vramClear(0, 0x100, 0x380, 0x100);
                 variableSet(0x42, 0);
-                gSave.h2310[0x21] = 0;
+                gSave.story[0x21] = 0;
                 gStartScreenWanted = 0;
                 gNewGamePlusWanted = 0;
                 fadeInFromBlack(0x10);
@@ -2048,7 +2048,7 @@ s32 areaRun(void) {
         if (fieldFrame() == 1) {
             continue;
         }
-        *(StoryFlagsPart *)gSave.h2310 = *(StoryFlagsPart *)gScriptVars;
+        *(StoryFlagsPart *)gSave.story = *(StoryFlagsPart *)gScriptVars;
         if (fieldMenuOpen() == 0) {
             discChange();
             break;
@@ -2111,7 +2111,7 @@ s32 areaRun(void) {
         fieldStateSave();
         break;
     }
-    *(StoryFlagsPart *)gSave.h2310 = *(StoryFlagsPart *)gScriptVars;
+    *(StoryFlagsPart *)gSave.story = *(StoryFlagsPart *)gScriptVars;
     drawAndVblankWait();
     areaFree();
     wavesStop();
@@ -2176,7 +2176,7 @@ void partyRestore(void) {
             gPartyObjects[i] = gPartyObjectsBefore[i];
             gParty[i] = gPartyBefore[i];
         }
-        gField.leader = gField.h21E;
+        gField.leader = gField.leaderBefore;
         gField.bits.w &= ~0x40;
     }
 }
@@ -2321,14 +2321,14 @@ fail:
 
 /* Get the field ready: party without doubles, files that are always needed, the first area. */
 void fieldInit(void) {
-    if (gSave.b2DE4[2] == gSave.b2DE4[1]) {
-        gSave.b2DE4[2] = 0xFF;
+    if (gSave.party[2] == gSave.party[1]) {
+        gSave.party[2] = 0xFF;
     }
-    if (gSave.b2DE4[2] == gSave.b2DE4[0]) {
-        gSave.b2DE4[2] = 0xFF;
+    if (gSave.party[2] == gSave.party[0]) {
+        gSave.party[2] = 0xFF;
     }
-    if (gSave.b2DE4[1] == gSave.b2DE4[0]) {
-        gSave.b2DE4[1] = 0xFF;
+    if (gSave.party[1] == gSave.party[0]) {
+        gSave.party[1] = 0xFF;
     }
     fieldGraphicsInit();
     areaLoadCommon();
@@ -2339,7 +2339,7 @@ void fieldInit(void) {
     gScreenLeaveStep = 0;
     gFieldExitEffect = 0;
     gFrames = -1;
-    *(StoryFlags *)gScriptVars = *(StoryFlags *)gSave.h2310;
+    *(StoryFlags *)gScriptVars = *(StoryFlags *)gSave.story;
     dbgFontLoad(0x380, 0xF0);
     dbgTextWindow(0x10, 0x10, 0x140, 0xF0, 0, 0x200);
     areaLoad();
@@ -2369,11 +2369,11 @@ void fieldMain(void) {
     }
     if (gFieldStateSaved && (gBattleFlags & 4)) {
         for (i = 0; i < 3; i++) {
-            if (gSave.b2DE4[i] == 0xFF) {
+            if (gSave.party[i] == 0xFF) {
                 break;
             }
-            if (gSave.b2DE4[i] != 0xC && gSave.b2DE4[i] != 0x1B && (gBattleFlags & 4)) {
-                gSave.chars[gSave.b2DE4[i]].portrait = 0x3B;
+            if (gSave.party[i] != 0xC && gSave.party[i] != 0x1B && (gBattleFlags & 4)) {
+                gSave.chars[gSave.party[i]].portrait = 0x3B;
             }
         }
     }
@@ -2394,7 +2394,7 @@ void fieldMain(void) {
         if (gStartMode == 2 || gStartMode == 4) {
             if (gNewGamePlusStarting) {
                 newGamePlusInit();
-                gSave.w2710[1] |= 0x100000;
+                gSave.keyItems[1] |= 0x100000;
             }
             drawAndVblankWait();
             fileClose(gFieldTools);
@@ -2403,7 +2403,7 @@ void fieldMain(void) {
             areaBitsClear();
             gFieldExitEffect = 0;
             variableSet(2, variableGet(0x3A));
-            *(StoryFlagsHead *)gSave.h2310 = *(StoryFlagsHead *)gScriptVars;
+            *(StoryFlagsHead *)gSave.story = *(StoryFlagsHead *)gScriptVars;
             if (gSongHandle) {
                 songStop(gSongHandle);
                 gSongHandle = 0;
@@ -2452,11 +2452,11 @@ void fieldMain(void) {
     DrawSyncCallback(0);
     drawAndVblankWait();
     for (i = 0; i < 3; i++) {
-        gSave.b2DE4[i] = *(u8 *)&gParty[i];
+        gSave.party[i] = *(u8 *)&gParty[i];
     }
     if (gBattleStarts == 1) {
-        if (charHasJoined(gSave.b2DE4[3])) {
-            gSave.b2DE4[3] = 0xFF;
+        if (charHasJoined(gSave.party[3])) {
+            gSave.party[3] = 0xFF;
         }
         gBattleResult = 0;
         gFieldBattle = 1;
@@ -2616,7 +2616,7 @@ void placeSoundsClear(void) {
     if (gFieldStateSaved == 0) {
         for (i = 0; i < 8; i++) {
             gVoiceSounds[i].sound = 0xFF;
-            gVoiceSounds[i].h6 = 0;
+            gVoiceSounds[i].pitch = 0;
             gVoiceSounds[i].pan = 0;
             gVoiceSounds[i].volume = 0;
         }
@@ -2666,7 +2666,7 @@ void placeSoundsStep(void) {
     for (i = 0; i < gSoundSourceCount; i++) {
         if (gSoundSources[i].object == -1) {
             gSoundSources[i].distance = length3(x - gSoundSources[i].x, y - gSoundSources[i].y, z - gSoundSources[i].z);
-        } else if ((s32)gMapObjects[gSoundSources[i].object].w38 & 0x10) {
+        } else if ((s32)gMapObjects[gSoundSources[i].object].flags & 0x10) {
             if (soundIsPlaying(1 << gSoundSources[i].voice) != 0) {
                 soundStop(0, 1 << gSoundSources[i].voice);
             }
@@ -2838,7 +2838,7 @@ void scrollStep(s32 a0) {
 
     if (gDevScrolls == 0) {
         if (gField.followed == 0xFF) {
-            if (!gField.bits.bit.b0) {
+            if (!gField.bits.bit.scriptScrolls) {
                 if (!gField.bits.bit.leaderHeld || a0 == 1) {
                     gLeaderDepth = objectToScreen(gField.leader, &x, &y, gField.followDy);
                     py = 0x78 - y;
@@ -3049,8 +3049,8 @@ void bgDraw(u32 *ot) {
         b >>= 1;
     }
     for (i = 0; i < gFieldMap.nlayers; i++) {
-        ((DVECTOR *)gLayerScroll)[i].vx = gLayerSpeeds[i].vx + (((DVECTOR *)gLayerScroll)->vx << 12) / gFieldMap.w98[i];
-        ((DVECTOR *)gLayerScroll)[i].vy = gLayerSpeeds[i].vy + (((DVECTOR *)gLayerScroll)->vy << 12) / gFieldMap.w98[i];
+        ((DVECTOR *)gLayerScroll)[i].vx = gLayerSpeeds[i].vx + (((DVECTOR *)gLayerScroll)->vx << 12) / gFieldMap.layerScroll[i];
+        ((DVECTOR *)gLayerScroll)[i].vy = gLayerSpeeds[i].vy + (((DVECTOR *)gLayerScroll)->vy << 12) / gFieldMap.layerScroll[i];
     }
     for (i = 0; i < gFieldMap.nruns; i++) {
         gBgOffsets[gBufferIndex].vx = ((DVECTOR *)gLayerScroll)->vx + gBufferIndex * gBufferWidth + gShake.vx;
@@ -3649,7 +3649,7 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
         return -1;
     }
     cnt = 0;
-    flags = (s32)o->w38 & 0x600000;
+    flags = (s32)o->flags & 0x600000;
     to = PACK_XZ((pos->vx + d->vx) >> 16, (pos->vz + d->vz) >> 16);
     from = PACK_XZ(pos->vx >> 16, pos->vz >> 16);
     do {
@@ -3893,7 +3893,7 @@ s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
     p->move.vz = d.vz;
     p->move.vy = (sv.vy << 16) - p->y.w;
     p->nextTriangle = r;
-    if (!((s32)p->ground & 0x800) && !p->w270.bit.toTrail) {
+    if (!((s32)p->ground & 0x800) && !p->state.bit.toTrail) {
         do {
             p->angle = res;
         } while (0);
@@ -3910,7 +3910,7 @@ void groundParticleMake(s32 x, s32 y, s32 z, s32 angle, Resource *kind) {
             p->x = x << 16;
             p->y = y << 16;
             p->z = z << 16;
-            p->h60 = -angle;
+            p->rotZ = -angle;
         }
     }
 }
@@ -3934,7 +3934,7 @@ void objectReset(s32 i, s32 keep) {
     s32 j;
 
     shadowMake(&gFieldMap.floors[i].shadow);
-    gFieldMap.objects[i].w38 = 0x4000;
+    gFieldMap.objects[i].flags = 0x4000;
     if (!keep) {
         gFieldMap.objects[i].ground = 0;
         triangleCenter(0, (s32 *)&v);
@@ -3947,8 +3947,8 @@ void objectReset(s32 i, s32 keep) {
         gFieldMap.objects[i].normal.vy = 0x1000;
         gFieldMap.objects[i].normal.vz = 0x1000;
         gFieldMap.objects[i].angle = 0;
-        gFieldMap.objects[i].hFC = 0;
-        gFieldMap.objects[i].hF8 = 0x8000;
+        gFieldMap.objects[i].lookAngle = 0;
+        gFieldMap.objects[i].walkAngle = 0x8000;
     }
     matrixUnit(&gFieldMap.objects[i].m);
     matrixUnit(&gFieldMap.floors[i].lean);
@@ -3971,15 +3971,15 @@ void objectReset(s32 i, s32 keep) {
     gFieldMap.objects[i].fallMotion = 0;
     gFieldMap.objects[i].climbMotionA = 5;
     gFieldMap.objects[i].climbMotionB = 3;
-    gFieldMap.objects[i].hE8 = -1;
-    gFieldMap.objects[i].w270.bit.leanNow = gFieldMap.objects[i].w270.bit.noDust = 1;
-    gFieldMap.objects[i].w274.bit.b0 = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].h248 = gFieldMap.objects[i].h24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
-    gFieldMap.objects[i].w270.bit.ownLight = gFieldMap.objects[i].w270.bit.b30 = gFieldMap.objects[i].w270.bit.b27 = gFieldMap.objects[i].w270.bit.hasSteps = gFieldMap.objects[i].w270.bit.holdsLeader = gFieldMap.objects[i].w270.bit.running = gFieldMap.objects[i].w270.bit.strolls = gFieldMap.objects[i].w270.bit.upright = gFieldMap.objects[i].w274.bit.hidden = gFieldMap.objects[i].w274.bit.b10 = gFieldMap.objects[i].w274.bit.everyFrame = gFieldMap.objects[i].w274.bit.newMotion = gFieldMap.objects[i].w270.bit.b7 = gFieldMap.objects[i].w270.bit.actor2Hidden = gFieldMap.objects[i].w270.bit.split = gFieldMap.objects[i].w270.bit.ownModel2 = gFieldMap.objects[i].w270.bit.noRipples = gFieldMap.objects[i].w270.bit.leans = gFieldMap.objects[i].w270.bit.alwaysDrawn = gFieldMap.objects[i].w270.bit.backwards = gFieldMap.objects[i].w270.bit.hasMotionFile = gFieldMap.objects[i].w270.bit.b20 = gFieldMap.objects[i].w270.bit.turns = gFieldMap.objects[i].w270.bit.turnStart = gFieldMap.objects[i].w270.bit.turning = gFieldMap.objects[i].w270.bit.b6 = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].b26D = 0;
+    gFieldMap.objects[i].pausedMotion = -1;
+    gFieldMap.objects[i].state.bit.leanNow = gFieldMap.objects[i].state.bit.noDust = 1;
+    gFieldMap.objects[i].state2.bit.blendHow = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].h248 = gFieldMap.objects[i].h24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
+    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.b20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].b26D = 0;
     gFieldMap.objects[i].model = 0;
-    gFieldMap.objects[i].w270.bit.strollSide = rand();
-    gFieldMap.objects[i].w270.bit.steers = gFieldMap.objects[i].w270.bit.toTrail = gFieldMap.objects[i].w270.bit.onTrail = 0;
-    gFieldMap.objects[i].w270.bit.b19 = 0;
-    gFieldMap.objects[i].w270.bit.pushable = 0;
+    gFieldMap.objects[i].state.bit.strollSide = rand();
+    gFieldMap.objects[i].state.bit.steers = gFieldMap.objects[i].state.bit.toTrail = gFieldMap.objects[i].state.bit.onTrail = 0;
+    gFieldMap.objects[i].state.bit.groundInAir = 0;
+    gFieldMap.objects[i].state.bit.pushable = 0;
     gFieldMap.objects[i].lastMotion = -1;
     gFieldMap.objects[i].height = 0x12C;
     gFieldMap.objects[i].radius = gFieldMap.objects[i].width = gFieldMap.objects[i].length = 0x26;
@@ -4004,7 +4004,7 @@ void objectReset(s32 i, s32 keep) {
     gFieldMap.objects[i].actor2 = 0;
     gFieldMap.objects[i].windowX = gFieldMap.objects[i].windowY = gFieldMap.objects[i].windowColumns = gFieldMap.objects[i].windowRows = gFieldMap.objects[i].windowFlags = gFieldMap.objects[i].holder = 0;
     gFieldMap.objects[i].strollTime = (rand() & 0x1F) + 0x20;
-    objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].hFC);
+    objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
 }
 
 /* Memory for the objects of the area. */
@@ -4097,9 +4097,9 @@ s32 objectFindFloor(s32 object, s32 n) {
     if (gFieldMap.objects[object].triangle == -1) {
         gFieldMap.objects[object].triangle = gFieldMap.objects[object].normal.vx = gFieldMap.objects[object].normal.vz = 0;
         gFieldMap.objects[object].normal.vy = 0x1000;
-        gFieldMap.objects[object].w38 |= 0x40000;
+        gFieldMap.objects[object].flags |= 0x40000;
     } else {
-        gFieldMap.objects[object].w38 &= ~0x40000;
+        gFieldMap.objects[object].flags &= ~0x40000;
     }
     gFieldMap.objects[object].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[object].triangle].ground];
     return point.vy << 16;
@@ -4115,18 +4115,18 @@ void objectsFree(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].w38 & 0x4000)) {
-            if ((gFieldMap.objects[i].w270.w >> 12) & 1) {
+        if (!(gFieldMap.objects[i].flags & 0x4000)) {
+            if ((gFieldMap.objects[i].state.w >> 12) & 1) {
                 actorClearMoreMotions(gFieldMap.objects[i].actor);
             }
             actorFree(gFieldMap.objects[i].actor);
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
-                if ((gFieldMap.objects[i].w270.w >> 12) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
+                if ((gFieldMap.objects[i].state.w >> 12) & 1) {
                     actorClearMoreMotions(gFieldMap.objects[i].actor2);
                 }
                 actorFree(gFieldMap.objects[i].actor2);
             }
-            if ((gFieldMap.objects[i].w270.w >> 12) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 12) & 1) {
                 memFree(gFieldMap.objects[i].motionFile);
             }
         }
@@ -4200,7 +4200,7 @@ void shadowsDraw(u32 *ot) {
     up.vz = 0x1000;
     for (i = 0; i < gFieldMap.nobjects; i++) {
         c = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
-        if (!(c->w38 & 0x10C420)) {
+        if (!(c->flags & 0x10C420)) {
             e = &gFieldMap.objects[i];
             q = &gFieldMap.floors[i];
             if (!(c->ground & 0x6E000)) {
@@ -4333,11 +4333,11 @@ void objectsCheckVisible(void) {
     svectorClear(&v[2]);
     svectorClear(&v[3]);
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        gFieldMap.objects[i].w38 &= 0xFFFF7FFF;
-        if (gFieldMap.objects[i].w38 & 0x4020) {
+        gFieldMap.objects[i].flags &= 0xFFFF7FFF;
+        if (gFieldMap.objects[i].flags & 0x4020) {
             continue;
         }
-        if ((gFieldMap.objects[i].w270.bit.alwaysDrawn != 1 && gFirstFrames == 0) || ((gFieldMap.objects[i].w270.w >> 24) & 1)) {
+        if ((gFieldMap.objects[i].state.bit.alwaysDrawn != 1 && gFirstFrames == 0) || ((gFieldMap.objects[i].state.w >> 24) & 1)) {
             m.t[0] = gFieldMap.objects[i].x.h.hi;
             m.t[1] = gFieldMap.objects[i].y.h.hi + gFieldMap.objects[i].dy;
             m.t[2] = gFieldMap.objects[i].z.h.hi;
@@ -4384,7 +4384,7 @@ void objectsCheckVisible(void) {
         gFieldMap.objects[i].color[0] = numberStep(gFieldMap.objects[i].color[0], gFieldMap.objects[i].light[0], 16);
         gFieldMap.objects[i].color[1] = numberStep(gFieldMap.objects[i].color[1], gFieldMap.objects[i].light[1], 16);
         gFieldMap.objects[i].color[2] = numberStep(gFieldMap.objects[i].color[2], gFieldMap.objects[i].light[2], 16);
-        if ((s32)gFieldMap.objects[i].w270.w < 0) {
+        if ((s32)gFieldMap.objects[i].state.w < 0) {
             gFieldMap.objects[i].light[0] = gFieldMap.objects[i].light[1] = gFieldMap.objects[i].light[2] = 128;
         } else {
             gFieldMap.objects[i].light[0] = gField.light[(s32)gFieldMap.objects[i].ground & 0xF].r;
@@ -4396,8 +4396,8 @@ void objectsCheckVisible(void) {
         gFieldMap.objects[i].actor->color.b = (gFieldMap.objects[i].color[2] * gFieldMap.objects[i].b) / 128;
         continue;
     hide:
-        if (!(gFieldMap.objects[i].w38 & 0x400000) && !(gFieldMap.objects[i].w270.b[3] & 1)) {
-            gFieldMap.objects[i].w38 |= 0x8000;
+        if (!(gFieldMap.objects[i].flags & 0x400000) && !(gFieldMap.objects[i].state.b[3] & 1)) {
+            gFieldMap.objects[i].flags |= 0x8000;
         }
     }
     gVisibleChecks++;
@@ -4408,9 +4408,9 @@ void objectsBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!((s32)gFieldMap.objects[i].w38 & 0x83C020)) {
+        if (!((s32)gFieldMap.objects[i].flags & 0x83C020)) {
             actorBoneMatrices(gFieldMap.objects[i].actor);
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 actorBoneMatrices(gFieldMap.objects[i].actor2);
             }
         }
@@ -4422,12 +4422,12 @@ void objectsHeldBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        s32 f = gFieldMap.objects[i].w38;
+        s32 f = gFieldMap.objects[i].flags;
 
         if (!(f & 0x3C020)) {
             if (f & 0x800000) {
                 actorBoneMatrices(gFieldMap.objects[i].actor);
-                if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+                if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                     actorBoneMatrices(gFieldMap.objects[i].actor2);
                 }
             }
@@ -4440,10 +4440,10 @@ void objectsWorldBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!((s32)gFieldMap.objects[i].w38 & 0x81C020)) {
+        if (!((s32)gFieldMap.objects[i].flags & 0x81C020)) {
             gParentMatrix = (MATRIX *)&gFieldMap.objects[i];
             actorWorldMatrices(gFieldMap.objects[i].actor);
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 actorWorldMatrices(gFieldMap.objects[i].actor2);
             }
         }
@@ -4455,13 +4455,13 @@ void objectsHeldWorldBones(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        s32 f = gFieldMap.objects[i].w38;
+        s32 f = gFieldMap.objects[i].flags;
 
         if (!(f & 0x1C020)) {
             if (f & 0x800000) {
                 gParentMatrix = (MATRIX *)&gFieldMap.objects[i];
                 actorWorldMatrices(gFieldMap.objects[i].actor);
-                if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+                if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                     actorWorldMatrices(gFieldMap.objects[i].actor2);
                 }
             }
@@ -4478,10 +4478,10 @@ void objectsPutInHands(void) {
     s32 i, t0, t1, t2;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (gFieldMap.objects[i].w38 & 0x1C020) {
+        if (gFieldMap.objects[i].flags & 0x1C020) {
             continue;
         }
-        if (!(gFieldMap.objects[i].w38 & 0x800000)) {
+        if (!(gFieldMap.objects[i].flags & 0x800000)) {
             continue;
         }
         RotMatrix_gte(&gFieldMap.objects[i].handRot, &m);
@@ -4519,7 +4519,7 @@ void objectsPutInHands(void) {
         gFieldMap.objects[i].actor->scale.vx = s.vx;
         gFieldMap.objects[i].actor->scale.vy = s.vy;
         gFieldMap.objects[i].actor->scale.vz = s.vz;
-        if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+        if ((gFieldMap.objects[i].state.w >> 11) & 1) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
                 v.vx = (gFieldMap.objects[i].surface - gFieldMap.objects[i].x.h.hi) << 12;
@@ -4554,14 +4554,14 @@ void objectsPlace(void) {
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
         e = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
-        if (e->w38 & 0x81C020) {
+        if (e->flags & 0x81C020) {
             continue;
         }
         m3.t[0] = m3.t[1] = m3.t[2] = 0;
         m.t[0] = m.t[1] = m.t[2] = 0;
         m2.t[0] = m2.t[1] = m2.t[2] = 0;
-        if (!e->w270.bit.upright) {
-            if (e->w270.bit.leans == 1 || BIT_OF(gFieldBits, 7) == 1) {
+        if (!e->state.bit.upright) {
+            if (e->state.bit.leans == 1 || BIT_OF(gFieldBits, 7) == 1) {
                 up.vx = 0;
                 up.vy = 0;
                 up.vz = 0x1000;
@@ -4585,7 +4585,7 @@ void objectsPlace(void) {
                 m3.m[2][1] = up.vy;
                 m3.m[2][2] = up.vz;
                 MatrixNormal(&m3, &m);
-                if (gFirstFrames == 0 && !gFieldMap.objects[i].w270.bit.leanNow) {
+                if (gFirstFrames == 0 && !gFieldMap.objects[i].state.bit.leanNow) {
                     for (j = 0; j < 3; j++) {
                         for (k = 0; k < 3; k++) {
                             m.m[j][k] = numberStep(gFieldMap.floors[i].lean.m[j][k], m.m[j][k], 0xAA);
@@ -4595,7 +4595,7 @@ void objectsPlace(void) {
                 {
                     FieldObject *f = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
 
-                    f->w270.bit.leanNow = 0;
+                    f->state.bit.leanNow = 0;
                     gFieldMap.floors[i].lean = m;
                     for (j = 0; j < 3; j++) {
                         vec[j].vx = m.m[j][0];
@@ -4658,7 +4658,7 @@ void objectsPlace(void) {
                     s.vz = p->vz;
                 }
                 s1.vx = 0;
-                s1.vy = gFieldMap.objects[i].hFC - 0x800;
+                s1.vy = gFieldMap.objects[i].lookAngle - 0x800;
                 s1.vz = 0;
                 RotMatrix_gte(&s1, &m3);
                 MulMatrix(&m, &m3);
@@ -4671,14 +4671,14 @@ void objectsPlace(void) {
                     s.vz = p->vz;
                 }
                 s1.vx = 0;
-                s1.vy = gFieldMap.objects[i].hFC;
+                s1.vy = gFieldMap.objects[i].lookAngle;
                 s1.vz = 0;
                 RotMatrix_gte(&s1, &m);
             }
         } else {
             svectorClear(&s);
             s1.vx = gFieldMap.objects[i].rot.vx;
-            s1.vy = gFieldMap.objects[i].hFC;
+            s1.vy = gFieldMap.objects[i].lookAngle;
             s1.vz = gFieldMap.objects[i].rot.vz;
             RotMatrix_gte(&s1, &m);
         }
@@ -4691,7 +4691,7 @@ void objectsPlace(void) {
         gFieldMap.objects[i].actor->scale.vx = gFieldMap.objects[i].scale.vx;
         gFieldMap.objects[i].actor->scale.vy = gFieldMap.objects[i].scale.vy;
         gFieldMap.objects[i].actor->scale.vz = gFieldMap.objects[i].scale.vz;
-        if (gFieldMap.objects[i].w270.bit.split) {
+        if (gFieldMap.objects[i].state.bit.split) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
                 v.vx = (gFieldMap.objects[i].surface - gFieldMap.objects[i].x.h.hi) << 12;
@@ -4719,21 +4719,21 @@ void objectsMotionSpeed(void) {
     s32 w;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].w38 & 0x1C020)) {
+        if (!(gFieldMap.objects[i].flags & 0x1C020)) {
             if ((s32)gFieldMap.objects[i].ground & 0xC000) {
-                if (gFieldMap.objects[i].h242 == gFieldMap.objects[i].y.h.hi) {
+                if (gFieldMap.objects[i].climbY == gFieldMap.objects[i].y.h.hi) {
                     v = 0;
                 } else {
-                    if (gFieldMap.objects[i].y.h.hi < gFieldMap.objects[i].h242) {
+                    if (gFieldMap.objects[i].y.h.hi < gFieldMap.objects[i].climbY) {
                         v = (gFrames * (gFieldMap.objects[i].motionSpeed << 6)) / 4096;
                     } else {
                         v = -(gFrames * (gFieldMap.objects[i].motionSpeed << 6)) / 4096;
                     }
                 }
                 w = gFieldMap.objects[i].y.h.hi;
-                gFieldMap.objects[i].h242 = w;
+                gFieldMap.objects[i].climbY = w;
             } else {
-                if (!((gFieldMap.objects[i].w270.w >> 10) & 1)) {
+                if (!((gFieldMap.objects[i].state.w >> 10) & 1)) {
                     v = (gFrames * (gFieldMap.objects[i].motionSpeed << 6)) / 4096;
                 } else {
                     v = -(gFrames * (gFieldMap.objects[i].motionSpeed << 6)) / 4096;
@@ -4741,7 +4741,7 @@ void objectsMotionSpeed(void) {
             }
             s = v;
             actorSetMotionSpeed(gFieldMap.objects[i].actor, s);
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 actorSetMotionSpeed(gFieldMap.objects[i].actor2, s);
             }
         }
@@ -4777,7 +4777,7 @@ s32 stepSoundNumber(s32 kind, s32 who, s32 n) {
 void stepSoundPlay(s32 step, s32 ground, s32 object) {
     s32 k, v, d, n, lo, hi;
 
-    if (object == gField.leader || (gMapObjects[object].w270.b[3] & 1)) {
+    if (object == gField.leader || (gMapObjects[object].state.b[3] & 1)) {
         if (step & 0x30) {
             s32 t0 = (s16)gMapObjects[object].stepSounds[((step >> 4) - 1) & 1];
 
@@ -4835,7 +4835,7 @@ void objectsDraw(u32 *ot) {
     s32 i, j, k, a, b, f, m;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (gFieldMap.objects[i].w38 & 0x10C020) {
+        if (gFieldMap.objects[i].flags & 0x10C020) {
             continue;
         }
         if (gFieldMap.objects[i].ground & 0x60000) {
@@ -4847,7 +4847,7 @@ void objectsDraw(u32 *ot) {
             f = 1;
             a = 1;
             b = 1;
-            if (!gFieldMap.objects[i].w270.bit.noRipples) {
+            if (!gFieldMap.objects[i].state.bit.noRipples) {
                 if (gFieldMap.objects[i].motion == gFieldMap.objects[i].runMotion || gFieldMap.objects[i].motion == gFieldMap.objects[i].walkMotion) {
                     m = 3;
                 } else {
@@ -4855,42 +4855,42 @@ void objectsDraw(u32 *ot) {
                 }
                 if (gFieldMap.objects[i].actor->water - gFieldMap.objects[i].y.h.hi < -40) {
                     if (!(gFieldMap.objects[i].ripples & m)) {
-                        groundParticleMake(gFieldMap.objects[i].x.h.hi, gFieldMap.objects[i].actor->water, gFieldMap.objects[i].z.h.hi, gFieldMap.objects[i].hFC, gRipples);
+                        groundParticleMake(gFieldMap.objects[i].x.h.hi, gFieldMap.objects[i].actor->water, gFieldMap.objects[i].z.h.hi, gFieldMap.objects[i].lookAngle, gRipples);
                     }
                 } else {
                     k = gFieldMap.objects[i].actor->vars[1];
                     for (j = 0; j < 4; j++) {
                         if (k & 1) {
                             actorGetPointPos(gFieldMap.objects[i].actor, gFootBones[j], &v);
-                            groundParticleMake(v.vx, gFieldMap.objects[i].y.h.hi, v.vz, gFieldMap.objects[i].hFC, gFootRipples);
+                            groundParticleMake(v.vx, gFieldMap.objects[i].y.h.hi, v.vz, gFieldMap.objects[i].lookAngle, gFootRipples);
                         }
                         k >>= 1;
                     }
                 }
                 gFieldMap.objects[i].ripples++;
             }
-            if (gFieldMap.objects[i].w270.bit.split) {
+            if (gFieldMap.objects[i].state.bit.split) {
                 actorSetFlags(gFieldMap.objects[i].actor2, 8);
             }
         } else {
             gFieldMap.objects[i].actor->waterDepth = 0;
             gFieldMap.objects[i].actor->water = 0;
             f = 0;
-            if (gFieldMap.objects[i].w270.bit.split) {
+            if (gFieldMap.objects[i].state.bit.split) {
                 gFieldMap.objects[i].actor2->waterDepth = 0;
                 gFieldMap.objects[i].actor2->water = 0;
             }
-            if (!gFieldMap.objects[i].w270.bit.noDust) {
+            if (!gFieldMap.objects[i].state.bit.noDust) {
                 k = gFieldMap.objects[i].actor->vars[1];
                 for (j = 0; j < 4; j++) {
                     if (k & 1) {
                         actorGetPointPos(gFieldMap.objects[i].actor, gFootBones[j], &v);
-                        groundParticleMake(v.vx, gFieldMap.objects[i].y.h.hi, v.vz, gFieldMap.objects[i].hFC, gFootDust);
+                        groundParticleMake(v.vx, gFieldMap.objects[i].y.h.hi, v.vz, gFieldMap.objects[i].lookAngle, gFootDust);
                     }
                     k >>= 1;
                 }
             }
-            if (gFieldMap.objects[i].w270.bit.split) {
+            if (gFieldMap.objects[i].state.bit.split) {
                 actorClearFlags(gFieldMap.objects[i].actor2, 8);
                 actorClearFlags(gFieldMap.objects[i].actor2, 4);
                 actorClearFlags(gFieldMap.objects[i].actor2, 16);
@@ -4901,12 +4901,12 @@ void objectsDraw(u32 *ot) {
                 b = 0;
                 a = 0;
             }
-            if (gFieldMap.objects[i].w270.bit.b27) {
+            if (gFieldMap.objects[i].state.bit.drawKind4) {
                 a = 4;
             }
         }
-        if (gFieldMap.objects[i].w270.bit.b30) {
-            switch (gFieldMap.objects[i].w274.bit.b0) {
+        if (gFieldMap.objects[i].state.bit.drawKind5) {
+            switch (gFieldMap.objects[i].state2.bit.blendHow) {
             case 2:
                 actorSetFlags(gFieldMap.objects[i].actor, 0x40);
                 break;
@@ -4920,17 +4920,17 @@ void objectsDraw(u32 *ot) {
             stepSoundPlay(gFieldMap.objects[i].actor->vars[1], f, i);
         }
         gFieldMap.objects[i].actor->vars[1] = 0;
-        if (gFieldMap.objects[i].w274.bit.b10) {
+        if (gFieldMap.objects[i].state2.bit.actorFlag8) {
             actorSetFlags(gFieldMap.objects[i].actor, 0x100);
         }
-        if (gDevView == 1 && (gFieldMap.objects[i].w274.bit.hidden == 1 || (gHeld2 & 0x40))) {
+        if (gDevView == 1 && (gFieldMap.objects[i].state2.bit.hidden == 1 || (gHeld2 & 0x40))) {
             continue;
         }
         gte_SetRotMatrix(gActorCamera);
         gte_SetTransMatrix(gActorCamera);
         actorSetDraw(gFieldMap.objects[i].actor, (void *)gModelDrawKinds[a]);
         actorDraw(gFieldMap.objects[i].actor, ot + gFieldMap.objects[i].depth);
-        if (gFieldMap.objects[i].w270.bit.split && !gFieldMap.objects[i].w270.bit.actor2Hidden) {
+        if (gFieldMap.objects[i].state.bit.split && !gFieldMap.objects[i].state.bit.actor2Hidden) {
             gte_SetRotMatrix(gActorCamera);
             gte_SetTransMatrix(gActorCamera);
             actorSetDraw(gFieldMap.objects[i].actor2, (void *)gModelDrawKinds[b]);
@@ -4944,9 +4944,9 @@ void objectsBlendMotions(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!((s32)gFieldMap.objects[i].w38 & 0x1C020) && gFieldMap.objects[i].actor->scripts != 0) {
+        if (!((s32)gFieldMap.objects[i].flags & 0x1C020) && gFieldMap.objects[i].actor->scripts != 0) {
             gParentMatrix = (MATRIX *)&gFieldMap.objects[i];
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 scriptRun(gFieldMap.objects[i].actor2);
             }
             scriptRun(gFieldMap.objects[i].actor);
@@ -4959,9 +4959,9 @@ void objectsAdvanceMotions(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!((s32)gFieldMap.objects[i].w38 & 0x1C020)) {
+        if (!((s32)gFieldMap.objects[i].flags & 0x1C020)) {
             actorUpdateMotion(gFieldMap.objects[i].actor);
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 actorUpdateMotion(gFieldMap.objects[i].actor2);
             }
         }
@@ -4974,20 +4974,20 @@ void objectsUpdateMotions(void) {
 
     odd = gObjectFrames & 1;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (gFieldMap.objects[i].w38 & 0xC020) {
+        if (gFieldMap.objects[i].flags & 0xC020) {
             continue;
         }
         if ((i & 1) == odd || gFieldMap.objects[i].motion == gFieldMap.objects[i].walkMotion || gFieldMap.objects[i].motion == gFieldMap.objects[i].runMotion || gFieldMap.objects[i].actor->blendTime != 0) {
-            gFieldMap.objects[i].w38 &= ~0x20000;
+            gFieldMap.objects[i].flags &= ~0x20000;
         } else {
-            gFieldMap.objects[i].w38 |= 0x20000;
+            gFieldMap.objects[i].flags |= 0x20000;
         }
-        if (gFieldMap.objects[i].motion == gFieldMap.objects[i].hE8) {
+        if (gFieldMap.objects[i].motion == gFieldMap.objects[i].pausedMotion) {
             gFieldMap.objects[i].actor->loop = 0;
             if (gFieldMap.objects[i].lastTime != gFieldMap.objects[i].actor->time) {
                 gFieldMap.objects[i].lastTime = gFieldMap.objects[i].actor->time;
             } else if (gFieldMap.objects[i].wait) {
-                gFieldMap.objects[i].w38 |= 0x10000;
+                gFieldMap.objects[i].flags |= 0x10000;
                 gFieldMap.objects[i].wait--;
                 goto skip;
             } else {
@@ -4996,10 +4996,10 @@ void objectsUpdateMotions(void) {
                 gFieldMap.objects[i].lastTime = -1;
             }
         }
-        gFieldMap.objects[i].w38 &= ~0x10000;
+        gFieldMap.objects[i].flags &= ~0x10000;
     skip:
-        if ((gFieldMap.objects[i].w274.w >> 9) & 1) {
-            gFieldMap.objects[i].w38 &= ~0x20000;
+        if ((gFieldMap.objects[i].state2.w >> 9) & 1) {
+            gFieldMap.objects[i].flags &= ~0x20000;
         }
     }
 }
@@ -5032,7 +5032,7 @@ s32 objectHitsBox(s32 a) {
     z = (gFieldMap.objects[a].z.w + gFieldMap.objects[a].move.vz) >> 16;
     xy = (z << 16) + x;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].w38 & 0x400050) && i != a && (gFieldMap.objects[i].w38 & 0x200)) {
+        if (!(gFieldMap.objects[i].flags & 0x400050) && i != a && (gFieldMap.objects[i].flags & 0x200)) {
             gte_ldsxy3(gFieldMap.objects[i].corners[0], gFieldMap.objects[i].corners[1], xy);
             gte_nclip();
             gte_stopz(&t);
@@ -5082,12 +5082,12 @@ void objectsMove(void) {
     n = gFieldMap.nobjects;
     for (i = 0; i < n; i++) {
         gFieldMap.objects[i].nextTriangle = gFieldMap.objects[i].triangle;
-        if (gFieldMap.objects[i].w38 & 0x50) {
+        if (gFieldMap.objects[i].flags & 0x50) {
             continue;
         }
         a0 = gFieldMap.objects[i].ground;
-        ang = gFieldMap.objects[i].hF8;
-        if ((a0 & 0x800) && !gFieldMap.objects[i].w270.bit.toTrail && !(i == p && gField.bits.bit.leaderHeld == 1) && (!(gFieldMap.objects[i].w38 & 0x40) || gFieldMap.objects[i].w270.bit.b19)) {
+        ang = gFieldMap.objects[i].walkAngle;
+        if ((a0 & 0x800) && !gFieldMap.objects[i].state.bit.toTrail && !(i == p && gField.bits.bit.leaderHeld == 1) && (!(gFieldMap.objects[i].flags & 0x40) || gFieldMap.objects[i].state.bit.groundInAir)) {
             a1 = a0 & 0x700;
             a1 <<= 1;
             b = a1 & 0xFFF;
@@ -5095,19 +5095,19 @@ void objectsMove(void) {
             gFieldMap.objects[i].move.vx += rcos(b) * s0;
             gFieldMap.objects[i].move.vz -= rsin(b) * s0;
             ang = a1;
-            if (!(gFieldMap.objects[i].hF8 & 0x8000)) {
-                if (!gFieldMap.objects[i].w270.bit.running) {
+            if (!(gFieldMap.objects[i].walkAngle & 0x8000)) {
+                if (!gFieldMap.objects[i].state.bit.running) {
                     s0 = gFieldMap.objects[i].speed;
                 } else {
                     s0 = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
                 }
-                gFieldMap.objects[i].move.vx += rcos(gFieldMap.objects[i].hF8 & 0xFFF) * s0;
-                gFieldMap.objects[i].move.vz -= rsin(gFieldMap.objects[i].hF8 & 0xFFF) * s0;
-                gFieldMap.objects[i].angle = gFieldMap.objects[i].hF8;
+                gFieldMap.objects[i].move.vx += rcos(gFieldMap.objects[i].walkAngle & 0xFFF) * s0;
+                gFieldMap.objects[i].move.vz -= rsin(gFieldMap.objects[i].walkAngle & 0xFFF) * s0;
+                gFieldMap.objects[i].angle = gFieldMap.objects[i].walkAngle;
             }
         } else if (!(ang & 0x8000)) {
             a0 = ang & 0xFFF;
-            if (!gFieldMap.objects[i].w270.bit.running) {
+            if (!gFieldMap.objects[i].state.bit.running) {
                 s0 = gFieldMap.objects[i].speed;
             } else {
                 s0 = gFieldMap.objects[i].speed * 2 + (gFieldMap.objects[i].speed >> 1);
@@ -5133,10 +5133,10 @@ void objectsMove(void) {
             if (objectTryMove(&gFieldMap.objects[i], ang, i)) {
                 vectorClear(&gFieldMap.objects[i].move);
             } else {
-                gFieldMap.objects[i].w270.bit.moved = 1;
+                gFieldMap.objects[i].state.bit.moved = 1;
             }
         }
-        gFieldMap.objects[i].hF8 |= 0x8000;
+        gFieldMap.objects[i].walkAngle |= 0x8000;
     }
     s0 = 0;
     y = (gFieldMap.objects[p].y.w + gFieldMap.objects[p].move.vy) >> 16;
@@ -5148,7 +5148,7 @@ void objectsMove(void) {
         if (i == p) {
             continue;
         }
-        fl = gFieldMap.objects[i].w38;
+        fl = gFieldMap.objects[i].flags;
         if (fl & 0x10) {
             goto move;
         }
@@ -5164,15 +5164,15 @@ void objectsMove(void) {
                 gte_sqr0();
                 gte_stlvnl(&d2);
                 if (d2.vx + d2.vz < d2.vy) {
-                    if (!gFieldMap.objects[i].w270.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
+                    if (!gFieldMap.objects[i].state.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
                         s0++;
                     }
                     gTouched3 = i;
                     goto hit;
                 }
             } else {
-                if (((gFieldMap.objects[i].hFC + 0x400) & 0xFFF) != (gFieldMap.objects[i].angle & 0xFFF) || gFieldMap.objects[i].w270.bit.moved) {
-                    objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].hFC);
+                if (((gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF) != (gFieldMap.objects[i].angle & 0xFFF) || gFieldMap.objects[i].state.bit.moved) {
+                    objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
                 }
                 gte_ldsxy3(gFieldMap.objects[i].corners[0], gFieldMap.objects[i].corners[1], xz);
                 gte_nclip();
@@ -5202,7 +5202,7 @@ void objectsMove(void) {
                     goto move;
                 }
                 gTouchedBox1 = i;
-                if (!gFieldMap.objects[i].w270.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
+                if (!gFieldMap.objects[i].state.bit.pushable || gFieldMap.objects[i].bumped < 0x40) {
                     s0++;
                 }
                 goto hit;
@@ -5216,7 +5216,7 @@ void objectsMove(void) {
         gFieldMap.objects[i].y.w += gFieldMap.objects[i].move.vy;
         if ((fl & 0xC0) != 0x40) {
             gFieldMap.objects[i].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[i].triangle].ground];
-        } else if (gFieldMap.objects[i].w270.bit.b19) {
+        } else if (gFieldMap.objects[i].state.bit.groundInAir) {
             gFieldMap.objects[i].ground = gFieldMap.grounds[gFieldMap.triangles[gFieldMap.objects[i].triangle].ground];
         } else {
             gFieldMap.objects[i].ground = 0;
@@ -5225,8 +5225,8 @@ void objectsMove(void) {
         continue;
     hit:
         gFieldMap.objects[i].bumped++;
-        gFieldMap.objects[i].w38 |= 0x80000;
-        if (gFieldMap.objects[i].w38 & 0x2000) {
+        gFieldMap.objects[i].flags |= 0x80000;
+        if (gFieldMap.objects[i].flags & 0x2000) {
             gFieldMap.objects[i].move.vx = v.vx;
             gFieldMap.objects[i].move.vy = v.vy;
             gFieldMap.objects[i].move.vz = v.vz;
@@ -5253,52 +5253,52 @@ void objectsTurn(void) {
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
         turned = 0;
-        if (!(gFieldMap.objects[i].w38 & 0x10)) {
+        if (!(gFieldMap.objects[i].flags & 0x10)) {
             if (gFieldMap.objects[i].ground & 0xC000) {
                 gFieldMap.objects[i].angle = ratan2(-gFieldMap.objects[i].normal.vz, gFieldMap.objects[i].normal.vx);
             }
-            if ((gFieldMap.objects[i].w38 & 0x200) && (((gFieldMap.objects[i].hFC + 0x400) & 0xFFF) != (gFieldMap.objects[i].angle & 0xFFF) || gFieldMap.objects[i].w270.bit.moved)) {
+            if ((gFieldMap.objects[i].flags & 0x200) && (((gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF) != (gFieldMap.objects[i].angle & 0xFFF) || gFieldMap.objects[i].state.bit.moved)) {
                 turned = 1;
             }
-            if (!(gFieldMap.objects[i].w38 & 0x4000)) {
-                gFieldMap.objects[i].w274.bit.newMotion |= gFieldMap.objects[i].actor->vars[0];
-                if (gFieldMap.objects[i].w270.bit.turns == 1) {
-                    if (gFieldMap.objects[i].w270.bit.turnStart == 1) {
-                        gFieldMap.objects[i].w274.bit.newMotion = 1;
-                        if (!gFieldMap.objects[i].w270.bit.turning) {
+            if (!(gFieldMap.objects[i].flags & 0x4000)) {
+                gFieldMap.objects[i].state2.bit.newMotion |= gFieldMap.objects[i].actor->vars[0];
+                if (gFieldMap.objects[i].state.bit.turns == 1) {
+                    if (gFieldMap.objects[i].state.bit.turnStart == 1) {
+                        gFieldMap.objects[i].state2.bit.newMotion = 1;
+                        if (!gFieldMap.objects[i].state.bit.turning) {
                             gFieldMap.objects[i].oldTurnSpeed = gFieldMap.objects[i].turnSpeed;
                         }
-                        r = objectTurnSpeed(gFieldMap.objects[i].hFC + 0x400, gFieldMap.objects[i].angle, 0x30, &gFieldMap.objects[i].turnSpeed);
+                        r = objectTurnSpeed(gFieldMap.objects[i].lookAngle + 0x400, gFieldMap.objects[i].angle, 0x30, &gFieldMap.objects[i].turnSpeed);
                         if (gFieldMap.objects[i].turnSpeed == 0) {
-                            gFieldMap.objects[i].w270.bit.turnStart = 0;
-                            gFieldMap.objects[i].hFC = gFieldMap.objects[i].angle - 0x400;
+                            gFieldMap.objects[i].state.bit.turnStart = 0;
+                            gFieldMap.objects[i].lookAngle = gFieldMap.objects[i].angle - 0x400;
                             goto back;
                         } else {
                             if (r != -1) {
                                 dir = gFieldMap.objects[i].angle - 0x400;
-                                if (((gFieldMap.objects[i].hFC - dir) & 0xFFF) < 0x800) {
+                                if (((gFieldMap.objects[i].lookAngle - dir) & 0xFFF) < 0x800) {
                                     gFieldMap.objects[i].motion = gFieldMap.objects[i].turnMotionB;
                                 } else {
                                     gFieldMap.objects[i].motion = gFieldMap.objects[i].turnMotionA;
                                 }
-                                gFieldMap.objects[i].w274.bit.newMotion = 1;
+                                gFieldMap.objects[i].state2.bit.newMotion = 1;
                                 gFieldMap.objects[i].lastMotion = -1;
                             }
-                            gFieldMap.objects[i].w270.bit.turnStart = 0;
-                            gFieldMap.objects[i].w270.bit.turning = 1;
+                            gFieldMap.objects[i].state.bit.turnStart = 0;
+                            gFieldMap.objects[i].state.bit.turning = 1;
                         }
-                    } else if (gFieldMap.objects[i].w270.bit.turning == 1) {
-                        if (((gFieldMap.objects[i].hFC + 0x400) & 0xFFF) == (gFieldMap.objects[i].angle & 0xFFF)) {
+                    } else if (gFieldMap.objects[i].state.bit.turning == 1) {
+                        if (((gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF) == (gFieldMap.objects[i].angle & 0xFFF)) {
                         back:
-                            gFieldMap.objects[i].w270.bit.turnStart = 0;
+                            gFieldMap.objects[i].state.bit.turnStart = 0;
                             gFieldMap.objects[i].turnSpeed = gFieldMap.objects[i].oldTurnSpeed;
-                            gFieldMap.objects[i].w270.bit.turning = 0;
+                            gFieldMap.objects[i].state.bit.turning = 0;
                         }
                     }
-                } else if (gFieldMap.objects[i].w270.bit.turning == 1) {
+                } else if (gFieldMap.objects[i].state.bit.turning == 1) {
                     gFieldMap.objects[i].turnSpeed = gFieldMap.objects[i].oldTurnSpeed;
-                    gFieldMap.objects[i].w270.bit.turning = 0;
-                    gFieldMap.objects[i].w270.bit.turnStart = 0;
+                    gFieldMap.objects[i].state.bit.turning = 0;
+                    gFieldMap.objects[i].state.bit.turnStart = 0;
                 }
                 if (gFieldMap.objects[i].ground & 0xC000) {
                     if (gFieldMap.objects[i].ground & 0x8000) {
@@ -5307,7 +5307,7 @@ void objectsTurn(void) {
                         gFieldMap.objects[i].motion = gFieldMap.objects[i].climbMotionA;
                     }
                     if (gFieldMap.objects[i].motion != gFieldMap.objects[i].lastMotion) {
-                        gFieldMap.objects[i].w274.bit.newMotion = 1;
+                        gFieldMap.objects[i].state2.bit.newMotion = 1;
                     }
                 }
                 if (gFieldMap.objects[i].motion != gFieldMap.objects[i].lastMotion && (gFieldMap.objects[i].motion != gFieldMap.objects[i].standMotion || gFieldMap.objects[i].actor->blendTime == 0)) {
@@ -5316,7 +5316,7 @@ void objectsTurn(void) {
                     } else {
                         scriptStart(gFieldMap.objects[i].actor, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0);
                     }
-                    if (gFieldMap.objects[i].w270.bit.split) {
+                    if (gFieldMap.objects[i].state.bit.split) {
                         if (gFieldMap.objects[i].actor2->scripts == 0) {
                             actorStartMotion(gFieldMap.objects[i].actor2, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0x20);
                         } else {
@@ -5326,17 +5326,17 @@ void objectsTurn(void) {
                     gFieldMap.objects[i].lastMotion = gFieldMap.objects[i].motion;
                 }
             } else {
-                gFieldMap.objects[i].w274.bit.newMotion = 1;
+                gFieldMap.objects[i].state2.bit.newMotion = 1;
             }
             if (gFirstFrames == 0) {
                 if (gFieldMap.objects[i].turnSpeed) {
-                    gFieldMap.objects[i].hFC = turnStep(gFieldMap.objects[i].hFC + 0x400, gFieldMap.objects[i].angle, gFieldMap.objects[i].turnSpeed * gFrames) - 0x400;
+                    gFieldMap.objects[i].lookAngle = turnStep(gFieldMap.objects[i].lookAngle + 0x400, gFieldMap.objects[i].angle, gFieldMap.objects[i].turnSpeed * gFrames) - 0x400;
                 }
             } else if (gFieldMap.objects[i].turnSpeed) {
-                gFieldMap.objects[i].hFC = gFieldMap.objects[i].angle - 0x400;
+                gFieldMap.objects[i].lookAngle = gFieldMap.objects[i].angle - 0x400;
             }
             if (turned) {
-                objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].hFC);
+                objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
             }
         }
     }
@@ -5358,8 +5358,8 @@ void leaderTouch(s32 n) {
     st = 0;
     for (i = 1; i < gFieldMap.nobjects; i++) {
         k = 0xFF;
-        if (!(gFieldMap.objects[i].w38 & 0x400012) && gFieldMap.objects[i].y.h.hi >= y2 && gFieldMap.objects[i].y.h.hi - gFieldMap.objects[i].height <= y) {
-            if (!(gFieldMap.objects[i].w38 & 0x200)) {
+        if (!(gFieldMap.objects[i].flags & 0x400012) && gFieldMap.objects[i].y.h.hi >= y2 && gFieldMap.objects[i].y.h.hi - gFieldMap.objects[i].height <= y) {
+            if (!(gFieldMap.objects[i].flags & 0x200)) {
                 d.vx = gFieldMap.objects[i].x.h.hi - x;
                 d.vz = gFieldMap.objects[i].z.h.hi - z;
                 gte_ldlvl(&d);
@@ -5371,7 +5371,7 @@ void leaderTouch(s32 n) {
                 gte_ldlvl(&r);
                 gte_sqr0();
                 gte_stlvnl(&r2);
-                if (dist < r2.vz && gFieldMap.objects[i].w270.bit.b6 == 1 && gKeyItemUsed == 1) {
+                if (dist < r2.vz && gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
                     k = 4;
                     st = 2;
                 } else {
@@ -5381,7 +5381,7 @@ void leaderTouch(s32 n) {
                     if (dist < r2.vx) {
                         gTouched2 = i;
                     }
-                    if (dist < r2.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].w38 & 8)) {
+                    if (dist < r2.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                         if (t == 0) {
                             ang = -ratan2(d.vz, d.vx);
                             ang = ((gFieldMap.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
@@ -5392,7 +5392,7 @@ void leaderTouch(s32 n) {
                             }
                         }
                     } else if (dist < r2.vx) {
-                        if (!(gFieldMap.objects[i].w38 & 4)) {
+                        if (!(gFieldMap.objects[i].flags & 4)) {
                             k = 3;
                             st = 4;
                         }
@@ -5416,12 +5416,12 @@ void leaderTouch(s32 n) {
                             gte_stopz(&op);
                             if (op <= 0) {
                                 gTouchedBox2 = i;
-                                if (gFieldMap.objects[i].w270.bit.b6 == 1 && gKeyItemUsed == 1) {
+                                if (gFieldMap.objects[i].state.bit.takesKeyItem == 1 && gKeyItemUsed == 1) {
                                     k = 4;
                                     st = 2;
-                                } else if ((gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].w38 & 8)) {
+                                } else if ((gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                                     if (t == 0) {
-                                        if (!(gFieldMap.objects[i].w38 & 0x1000)) {
+                                        if (!(gFieldMap.objects[i].flags & 0x1000)) {
                                             gJustPressed = 0;
                                             k = 2;
                                             st = 3;
@@ -5436,7 +5436,7 @@ void leaderTouch(s32 n) {
                                             }
                                         }
                                     }
-                                } else if (!(gFieldMap.objects[i].w38 & 4)) {
+                                } else if (!(gFieldMap.objects[i].flags & 4)) {
                                     k = 3;
                                     st = 4;
                                 }
@@ -5459,7 +5459,7 @@ void leaderTouch(s32 n) {
                         gFieldMap.objects[i].scripts[j].priority = st;
                         gFieldMap.objects[i].scripts[j].entry = k;
                         if (k == 2) {
-                            gFieldMap.objects[i].w270.bit.b7 = 1;
+                            gFieldMap.objects[i].state.bit.usesKeyItem = 1;
                         }
                         break;
                     }
@@ -5493,8 +5493,8 @@ void objectsPrepare(void) {
     }
     gFrames = 1;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!((s32)gFieldMap.objects[i].w38 & 0x4000)) {
-            if (gFieldMap.objects[i].w270.bit.ownLight) {
+        if (!((s32)gFieldMap.objects[i].flags & 0x4000)) {
+            if (gFieldMap.objects[i].state.bit.ownLight) {
                 gFieldMap.objects[i].light[0] = gFieldMap.objects[i].light[1] = gFieldMap.objects[i].light[2] = 0x80;
             } else {
                 gFieldMap.objects[i].light[0] = gField.light[(s32)gFieldMap.objects[i].ground & 0xF].r;
@@ -5509,7 +5509,7 @@ void objectsPrepare(void) {
             gFieldMap.objects[i].actor->color.b = (gFieldMap.objects[i].color[2] * gFieldMap.objects[i].b) / 128;
             gFieldMap.objects[i].actor->lastTime = gFieldMap.objects[i].actor->blendTime = 0;
             gFieldMap.objects[i].actor->time = (((gFieldMap.objects[i].actor->length >> 8) * rand()) >> 15) << 8;
-            if (gFieldMap.objects[i].w270.bit.split) {
+            if (gFieldMap.objects[i].state.bit.split) {
                 gFieldMap.objects[i].actor2->blendTime = gFieldMap.objects[i].actor2->lastTime = 0;
                 gFieldMap.objects[i].actor2->time = gFieldMap.objects[i].actor->time;
             }
@@ -5567,9 +5567,9 @@ void leaderChange(void) {
     objectsPlace();
     objectsAdvanceMotions();
     for (i = 0; i < 3; i++) {
-        if (gPartyObjects[i] != 0xFF && !(gFieldMap.objects[gPartyObjects[i]].w38 & 0x1C020)) {
+        if (gPartyObjects[i] != 0xFF && !(gFieldMap.objects[gPartyObjects[i]].flags & 0x1C020)) {
             actorUpdateMotion(gFieldMap.objects[gPartyObjects[i]].actor);
-            if ((gFieldMap.objects[gPartyObjects[i]].w270.w >> 11) & 1) {
+            if ((gFieldMap.objects[gPartyObjects[i]].state.w >> 11) & 1) {
                 actorUpdateMotion(gFieldMap.objects[gPartyObjects[i]].actor2);
             }
         }
@@ -5661,7 +5661,7 @@ void leaderToEntrance(s32 n) {
         gScriptObject->x.w = scriptReadShort(b | 1) << 16;
         gScriptObject->z.w = scriptReadShort(b | 3) << 16;
         v = scriptReadShort(b | 5) & 0xFFF;
-        gScriptObject->angle = gScriptObject->hFC = v;
+        gScriptObject->angle = gScriptObject->lookAngle = v;
         objectToFloor(gScriptObjectIndex, scriptReadShort(b | 7));
     }
 }
@@ -5789,7 +5789,7 @@ void evVoicePlay(void) {
     gVoiceSounds[ch].sound = sound;
     gVoiceSounds[ch].volume = volume;
     gVoiceSounds[ch].pan = pan;
-    gVoiceSounds[ch].h6 = 0;
+    gVoiceSounds[ch].pitch = 0;
     fieldSoundPlay(sound, 1 << (ch + 8), pan, volume);
 }
 
@@ -5823,16 +5823,16 @@ void evFacePart(void) {
     i = scriptArgObject(1);
     if (i != 0xFF) {
         n = scriptArg(2);
-        if (!(gFieldMap.objects[i].w38 & 0x4000)) {
+        if (!(gFieldMap.objects[i].flags & 0x4000)) {
             if (n == 0) {
                 actorClearFlags(gFieldMap.objects[i].actor, ACTOR_TRANSLUCENT);
-                if (gFieldMap.objects[i].w270.bit.split) {
+                if (gFieldMap.objects[i].state.bit.split) {
                     actorClearFlags(gFieldMap.objects[i].actor2, ACTOR_TRANSLUCENT);
                 }
             } else {
                 actorSetFlags(gFieldMap.objects[i].actor, ACTOR_TRANSLUCENT);
                 n--;
-                if (gFieldMap.objects[i].w270.bit.split) {
+                if (gFieldMap.objects[i].state.bit.split) {
                     actorSetFlags(gFieldMap.objects[i].actor2, ACTOR_TRANSLUCENT);
                 }
                 if (!((gFieldBits >> 6) & 1)) {
@@ -5842,12 +5842,12 @@ void evFacePart(void) {
                 }
                 if (k != -1) {
                     actorSetTexture(gFieldMap.objects[i].actor, 1, n, gCharSlots[k].x, gCharSlots[k].y);
-                    if (gFieldMap.objects[i].w270.bit.split) {
+                    if (gFieldMap.objects[i].state.bit.split) {
                         actorSetTexture(gFieldMap.objects[i].actor2, 1, n, gCharSlots[k].x, gCharSlots[k].y);
                     }
                 } else {
                     actorSetTexture(gFieldMap.objects[i].actor, 1, n, gAreaModels[gFieldMap.objects[i].model].x, gAreaModels[gFieldMap.objects[i].model].y);
-                    if (gFieldMap.objects[i].w270.bit.split) {
+                    if (gFieldMap.objects[i].state.bit.split) {
                         actorSetTexture(gFieldMap.objects[i].actor2, 1, n, gAreaModels[gFieldMap.objects[i].model].x, gAreaModels[gFieldMap.objects[i].model].y);
                     }
                 }
@@ -5859,7 +5859,7 @@ void evFacePart(void) {
 
 /* Command AD: Lean with the floor or not. */
 void evLeanWithFloor(void) {
-    gScriptObject->w270.bit.upright = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.upright = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -5917,7 +5917,7 @@ void evDrawDepth(void) {
 
 /* How far an object goes in a frame; running is 2.5 times as fast. */
 s32 objectGetSpeed(FieldObject *object) {
-    if (!(object->w270.bit.running)) {
+    if (!(object->state.bit.running)) {
         return object->speed;
     }
     return object->speed * 2 + (object->speed >> 1);
@@ -5963,14 +5963,14 @@ void evPartyWalk(void) {
                 dx = gTrails[n][idx].x - a->x.h.hi;
                 dz = gTrails[n][idx].z - (a->z.w >> 16);
                 if (a->scripts[gScriptObject->slot].keepAngle == 0 && a->turnSpeed) {
-                    a->angle = a->hF8 = -ratan2(dz, dx) & 0xFFF;
+                    a->angle = a->walkAngle = -ratan2(dz, dx) & 0xFFF;
                 }
                 a->triangle = gTrails[n][idx].triangle;
                 a->normal.vx = gTrails[n][idx].normalX;
                 a->normal.vy = gTrails[n][idx].normalY;
                 a->normal.vz = gTrails[n][idx].normalZ;
                 a->motion = a->runMotion;
-                a->w274.w |= 0x100;
+                a->state2.w |= 0x100;
                 if (dist < 0x78 || !hit) {
                     gField.gather[i].state = 1;
                 }
@@ -6040,14 +6040,14 @@ void partyPlaceBeside(void) {
         gFieldMap.objects[gPartyObjects[1]].x.w = a.vx;
         gFieldMap.objects[gPartyObjects[1]].y.w = a.vy;
         gFieldMap.objects[gPartyObjects[1]].z.w = a.vz;
-        gFieldMap.objects[gPartyObjects[1]].hFC = r - 0x400;
+        gFieldMap.objects[gPartyObjects[1]].lookAngle = r - 0x400;
         gFieldMap.objects[gPartyObjects[1]].angle = r;
     }
     if (gPartyObjects[2] != 0xFF) {
         gFieldMap.objects[gPartyObjects[2]].x.w = b.vx;
         gFieldMap.objects[gPartyObjects[2]].y.w = b.vy;
         gFieldMap.objects[gPartyObjects[2]].z.w = b.vz;
-        gFieldMap.objects[gPartyObjects[2]].hFC = r - 0x400;
+        gFieldMap.objects[gPartyObjects[2]].lookAngle = r - 0x400;
         gFieldMap.objects[gPartyObjects[2]].angle = r;
     }
     for (i = 0; i < 0x80; i++)
@@ -6096,7 +6096,7 @@ void evPartyGather(void) {
         for (i = 0; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
                 p = &gFieldMap.objects[gPartyObjects[i]];
-                p->w274.w |= 0x100;
+                p->state2.w |= 0x100;
                 spd = p->speed;
                 switch (gField.regroup[i].done) {
                 case 0:
@@ -6145,7 +6145,7 @@ void evPartyGather(void) {
 s32 objectMotionNumber(FieldObject *object, s32 motion) {
     u16 stand;
 
-    if (object->w270.bit.hasMotionFile) {
+    if (object->state.bit.hasMotionFile) {
         return motion;
     }
     if (!(motion & 0x80)) {
@@ -6170,13 +6170,13 @@ void evPartyMotionsLoad(void) {
         }
         n = scriptArgObject(2);
         if (n != 0xFF && (k = objectPartyPlace(n)) != -1) {
-            if (gFieldMap.objects[n].w270.bit.hasMotionFile) {
+            if (gFieldMap.objects[n].state.bit.hasMotionFile) {
                 filesWait(0);
                 gFieldMap.objects[n].motion = gFieldMap.objects[n].standMotion;
-                gFieldMap.objects[n].w274.w |= 0x100;
+                gFieldMap.objects[n].state2.w |= 0x100;
                 actorStartMotion(gFieldMap.objects[n].actor, objectMotionNumber(&gFieldMap.objects[n], gFieldMap.objects[n].standMotion), 0);
                 actorUpdateMotion(gFieldMap.objects[n].actor);
-                if (gFieldMap.objects[n].w270.bit.split) {
+                if (gFieldMap.objects[n].state.bit.split) {
                     actorStartMotion(gFieldMap.objects[n].actor2, objectMotionNumber(&gFieldMap.objects[n], gFieldMap.objects[n].standMotion), 0);
                     actorUpdateMotion(gFieldMap.objects[n].actor2);
                 }
@@ -6187,7 +6187,7 @@ void evPartyMotionsLoad(void) {
             filesWait(0);
             fileSetDirectory(5);
             gFieldMap.objects[n].motionFile = memAlloc(0x8000, 0, 2);
-            gFieldMap.objects[n].w270.bit.hasMotionFile = 1;
+            gFieldMap.objects[n].state.bit.hasMotionFile = 1;
             fileLoad(id, gFieldMap.objects[n].motionFile, 0);
             gScriptObject->pc += 3;
         } else {
@@ -6206,11 +6206,11 @@ void evPartyMotionsLoad(void) {
         n = scriptArgObject(-1);
         f = gFieldMap.objects[n].motionFile;
         actorSetMoreMotions(gFieldMap.objects[n].actor, (void *)((s32)f + f->motions));
-        scriptSetMore(gFieldMap.objects[n].actor, (u8 *)f + f->w8);
-        if (gFieldMap.objects[n].w270.bit.split) {
+        scriptSetMore(gFieldMap.objects[n].actor, (u8 *)f + f->scripts);
+        if (gFieldMap.objects[n].state.bit.split) {
             f = gFieldMap.objects[n].motionFile;
             actorSetMoreMotions(gFieldMap.objects[n].actor2, (void *)((s32)f + f->motions));
-            scriptSetMore(gFieldMap.objects[n].actor2, (u8 *)f + f->w8);
+            scriptSetMore(gFieldMap.objects[n].actor2, (u8 *)f + f->scripts);
         }
         gMotionsLoading = 0;
         gScriptObject->pc += 2;
@@ -6229,17 +6229,17 @@ void evPartyMotionsFree(void) {
     if (n != 0xFF) {
         FieldMap *g = &gFieldMap;
 
-        if (g->objects[n].w270.bit.hasMotionFile) {
+        if (g->objects[n].state.bit.hasMotionFile) {
             if (((u16)g->objects[n].lastMotion & 0x80) || g->objects[n].actor->blendTime != 0) {
                 gScriptWaits = 1;
                 return;
             }
             actorClearMoreMotions(g->objects[n].actor);
-            if (g->objects[n].w270.bit.split) {
+            if (g->objects[n].state.bit.split) {
                 actorClearMoreMotions(g->objects[n].actor2);
             }
             memFree(g->objects[n].motionFile);
-            g->objects[n].w270.bit.hasMotionFile = 0;
+            g->objects[n].state.bit.hasMotionFile = 0;
         }
     }
     gScriptObject->pc += 2;
@@ -6294,12 +6294,12 @@ void evMotionFileLoad(void) {
             sz = 0x8000;
         }
         if (id != 0xFF) {
-            if (gFieldMap.objects[id].w270.bit.hasMotionFile) {
+            if (gFieldMap.objects[id].state.bit.hasMotionFile) {
                 gFieldMap.objects[id].motion = gFieldMap.objects[id].standMotion;
-                gFieldMap.objects[id].w274.w |= 0x100;
+                gFieldMap.objects[id].state2.w |= 0x100;
                 actorStartMotion(gFieldMap.objects[id].actor, objectMotionNumber(&gFieldMap.objects[id], gFieldMap.objects[id].standMotion), 0);
                 actorUpdateMotion(gFieldMap.objects[id].actor);
-                if (gFieldMap.objects[id].w270.bit.split) {
+                if (gFieldMap.objects[id].state.bit.split) {
                     actorStartMotion(gFieldMap.objects[id].actor2, objectMotionNumber(&gFieldMap.objects[id], gFieldMap.objects[id].standMotion), 0);
                     actorUpdateMotion(gFieldMap.objects[id].actor2);
                 }
@@ -6309,7 +6309,7 @@ void evMotionFileLoad(void) {
             filesWait(0);
             fileSetDirectory(5);
             gFieldMap.objects[id].motionFile = memAlloc(sz, 0, 2);
-            gFieldMap.objects[id].w270.bit.hasMotionFile = 1;
+            gFieldMap.objects[id].state.bit.hasMotionFile = 1;
             fileLoad(k, gFieldMap.objects[id].motionFile, 0);
             gScriptObject->pc += 5;
         } else {
@@ -6325,11 +6325,11 @@ void evMotionFileLoad(void) {
         id = scriptArgObject(-3);
         h = gFieldMap.objects[id].motionFile;
         actorSetMoreMotions(gFieldMap.objects[id].actor, (void *)((s32)h + h->motions));
-        scriptSetMore(gFieldMap.objects[id].actor, (u8 *)h + h->w8);
-        if (gFieldMap.objects[id].w270.bit.split) {
+        scriptSetMore(gFieldMap.objects[id].actor, (u8 *)h + h->scripts);
+        if (gFieldMap.objects[id].state.bit.split) {
             h = gFieldMap.objects[id].motionFile;
             actorSetMoreMotions(gFieldMap.objects[id].actor2, (void *)((s32)h + h->motions));
-            scriptSetMore(gFieldMap.objects[id].actor2, (u8 *)h + h->w8);
+            scriptSetMore(gFieldMap.objects[id].actor2, (u8 *)h + h->scripts);
         }
         gMotionsLoading = 0;
         gScriptObject->pc += 2;
@@ -6373,9 +6373,9 @@ void evPartyPlaces(void) {
     s32 i = 0;
     s32 z;
 
-    if (gField.bits.bit.b3 == 0) {
-        gField.bits.bit.b3 = 1;
-        gField.bits.bit.b4 = 1;
+    if (gField.bits.bit.gathers == 0) {
+        gField.bits.bit.gathers = 1;
+        gField.bits.bit.gatherRuns = 1;
         gGatherX = gFieldMap.objects[gField.leader].x.h.hi;
         gGatherZ = gFieldMap.objects[gField.leader].z.h.hi;
         r = scriptArg(6);
@@ -6405,7 +6405,7 @@ void evPartyPlaces(void) {
 
             do { /* FAKE: only steers register allocation */
                 one = 1;
-                q = gField.bits.bit.b4;
+                q = gField.bits.bit.gatherRuns;
             } while (0);
             gField.gather[0].state = one;
             if (q == 1) {
@@ -6426,9 +6426,9 @@ void evPartyPlacesEach(void) {
     s32 i;
     s16 one, q;
 
-    if (gField.bits.bit.b3 == 0) {
-        gField.bits.bit.b3 = 1;
-        gField.bits.bit.b4 = 1;
+    if (gField.bits.bit.gathers == 0) {
+        gField.bits.bit.gathers = 1;
+        gField.bits.bit.gatherRuns = 1;
         gGatherX = gMapObjects[gField.leader].x.h.hi;
         gGatherZ = gMapObjects[gField.leader].z.h.hi;
         gField.gather[0].x = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 0xD], 0x80);
@@ -6456,7 +6456,7 @@ void evPartyPlacesEach(void) {
         }
         p = &gField;
         one = 1;
-        q = p->bits.bit.b4;
+        q = p->bits.bit.gatherRuns;
         p->gather[0].state = one;
         if (q == 1) {
             p->gather[2].state = q;
@@ -6489,16 +6489,16 @@ void evPlaceAt(void) {
     gScriptObject->z.w = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40) << 16;
     v = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
     c = gScriptObject;
-    c->w38 |= 0x40;
+    c->flags |= 0x40;
     c->y.w = v << 16;
     v = c->y.w;
     if (gAreaIsSetUp != 0) {
         objectToFloor(gScriptObjectIndex, 0);
-    } else if (c->w270.bit.b19) {
+    } else if (c->state.bit.groundInAir) {
         objectFindFloor(gScriptObjectIndex, 0);
     }
     gScriptObject->y.w = v;
-    gScriptObject->w270.w |= 0x10000;
+    gScriptObject->state.w |= 0x10000;
     gScriptObject->pc += 8;
 }
 
@@ -6506,9 +6506,9 @@ void evPlaceAt(void) {
 void evPlaceOnFloor(void) {
     gScriptObject->x.w = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) << 16;
     gScriptObject->z.w = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40) << 16;
-    gScriptObject->w38 &= ~0x40;
+    gScriptObject->flags &= ~0x40;
     objectToFloor(gScriptObjectIndex, scriptArg(6));
-    gScriptObject->w270.w |= 0x10000;
+    gScriptObject->state.w |= 0x10000;
     gScriptObject->pc += 8;
 }
 
@@ -6634,16 +6634,16 @@ void evObjectSolid(void) {
 
     switch (gScriptCode[c->pc + 1]) {
     case 0:
-        c->w38 |= 0x200;
+        c->flags |= 0x200;
         break;
     case 1:
-        c->w38 &= ~0x200;
+        c->flags &= ~0x200;
         break;
     case 2:
-        c->w38 |= 0x1200;
+        c->flags |= 0x1200;
         break;
     case 3:
-        c->w38 &= ~0x1200;
+        c->flags &= ~0x1200;
         break;
     }
     gScriptObject->pc += 2;
@@ -6704,7 +6704,7 @@ void evLayerColor(void) {
 
 /* Command 91: Switch bit 5 of the state; nobody has been found that reads it. */
 void evStateBit5(void) {
-    gField.bits.bit.b5 = gScriptCode[gScriptObject->pc + 1];
+    gField.bits.bit.movieEffect = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -6760,7 +6760,7 @@ void evIfInParty(void) {
 /* 0: had joined before the party was broken up (command FE 6F). */
 s32 charWasFriend(s32 character) {
     if (character < 0x2C) {
-        if (gSave.w37BC[character >> 5] & (1 << (character & 0x1F))) {
+        if (gSave.oldFriends[character >> 5] & (1 << (character & 0x1F))) {
             return 0;
         }
     }
@@ -6770,21 +6770,21 @@ s32 charWasFriend(s32 character) {
 /* 0: has joined, now or before the party was broken up. */
 s32 charIsOrWasFriend(s32 character) {
     if (character < 0x2C) {
-        if ((gSave.w37BC[character >> 5] | (u32)gSave.recruited[character >> 5]) & (1 << (character & 0x1F))) {
+        if ((gSave.oldFriends[character >> 5] | (u32)gSave.recruited[character >> 5]) & (1 << (character & 0x1F))) {
             return 0;
         }
     }
     return -1;
 }
 
-/* 0: had joined in the last game (New Game+: w37C8), but not yet in this one. True only once: the bit is cleared. */
+/* 0: had joined in the last game (New Game+: lastGame), but not yet in this one. True only once: the bit is cleared. */
 s32 charFromLastGame(s32 character) {
     if (character < 0x2C) {
-        if ((gSave.w37C8[character >> 5] & ~(u32)gSave.recruited[character >> 5]) & (1 << (character & 0x1F))) {
-            gSave.w37C8[character >> 5] &= ~(1 << (character & 0x1F));
+        if ((gSave.lastGame[character >> 5] & ~(u32)gSave.recruited[character >> 5]) & (1 << (character & 0x1F))) {
+            gSave.lastGame[character >> 5] &= ~(1 << (character & 0x1F));
             return 0;
         }
-        gSave.w37C8[character >> 5] &= ~(1 << (character & 0x1F));
+        gSave.lastGame[character >> 5] &= ~(1 << (character & 0x1F));
     }
     return -1;
 }
@@ -6820,14 +6820,14 @@ void charSetBack(s32 character) {
 /* The player may not take this character out of the party ... */
 void charPin(s32 character) {
     if (character < 0x2C) {
-        gSave.w3794[character >> 5] |= 1 << (character & 0x1F);
+        gSave.pinned[character >> 5] |= 1 << (character & 0x1F);
     }
 }
 
 /* ... may again. */
 void charUnpin(s32 character) {
     if (character < 0x2C) {
-        gSave.w3794[character >> 5] &= ~(1 << (character & 0x1F));
+        gSave.pinned[character >> 5] &= ~(1 << (character & 0x1F));
     }
 }
 
@@ -7092,9 +7092,9 @@ void evNoShadow(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 &= ~0x400;
+        c->flags &= ~0x400;
     } else {
-        c->w38 |= 0x400;
+        c->flags |= 0x400;
     }
     gScriptObject->pc += 2;
 }
@@ -7104,9 +7104,9 @@ void evFlag100(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 |= 0x100;
+        c->flags |= 0x100;
     } else {
-        c->w38 &= ~0x100;
+        c->flags &= ~0x100;
     }
     gScriptObject->pc += 2;
 }
@@ -7324,7 +7324,7 @@ void evLook8(void) {
     f = gAreaIsSetUp;
     c->angle = ((v << 9) & 0xFFF) | 0x8000;
     if (f == 0) {
-        c->w270.w |= 0x4000;
+        c->state.w |= 0x4000;
     }
     gScriptObject->pc += 2;
 }
@@ -7338,7 +7338,7 @@ void evLookAngle(void) {
     p = gScriptObject;
     p->angle = (s16)((v & 0xFFF) | 0x8000);
     if (gAreaIsSetUp == 0) {
-        p->w270.w = (s32)p->w270.w | 0x4000;
+        p->state.w = (s32)p->state.w | 0x4000;
     }
     q = gScriptObject;
     q->pc = q->pc + 3;
@@ -7359,7 +7359,7 @@ void evTurnBy(void) {
         c->angle = ((c->angle - a) & 0xFFF) | 0x8000;
     }
     if (gAreaIsSetUp == 0) {
-        gScriptObject->w270.w |= 0x4000;
+        gScriptObject->state.w |= 0x4000;
     }
     gScriptObject->pc += 4;
 }
@@ -7369,10 +7369,10 @@ void evDraw(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w270.w |= 0x20000000;
-        c->w38 &= ~0x20;
+        c->state.w |= 0x20000000;
+        c->flags &= ~0x20;
     } else {
-        c->w38 |= 0x20;
+        c->flags |= 0x20;
     }
     gScriptObject->pc += 2;
 }
@@ -7383,20 +7383,20 @@ void evObjectExists(void) {
 
     if (id != 0xFF) {
         if (gScriptCode[gScriptObject->pc + 1]) {
-            gFieldMap.objects[id].w38 &= ~0x10;
-            if (!(gFieldMap.objects[id].w38 & 0x4000)) {
+            gFieldMap.objects[id].flags &= ~0x10;
+            if (!(gFieldMap.objects[id].flags & 0x4000)) {
                 gFieldMap.objects[id].motion = gFieldMap.objects[id].standMotion;
-                gFieldMap.objects[id].w274.w |= 0x100;
+                gFieldMap.objects[id].state2.w |= 0x100;
                 gFieldMap.objects[id].lastMotion = 0;
                 actorStartMotion(gFieldMap.objects[id].actor, objectMotionNumber(&gFieldMap.objects[id], gFieldMap.objects[id].standMotion), 8);
                 actorUpdateMotion(gFieldMap.objects[id].actor);
-                if (gFieldMap.objects[id].w270.bit.split) {
+                if (gFieldMap.objects[id].state.bit.split) {
                     actorStartMotion(gFieldMap.objects[id].actor2, objectMotionNumber(&gFieldMap.objects[id], gFieldMap.objects[id].standMotion), 8);
                     actorUpdateMotion(gFieldMap.objects[id].actor2);
                 }
             }
         } else {
-            gMapObjects[id].w38 |= 0x10;
+            gMapObjects[id].flags |= 0x10;
         }
     }
     gScriptObject->pc += 3;
@@ -7407,9 +7407,9 @@ void evTouchable(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 |= 0x2;
+        c->flags |= 0x2;
     } else {
-        c->w38 &= ~0x2;
+        c->flags &= ~0x2;
     }
     gScriptObject->pc += 2;
 }
@@ -7419,9 +7419,9 @@ void evTouchStarts(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 |= 0x4;
+        c->flags |= 0x4;
     } else {
-        c->w38 &= ~0x4;
+        c->flags &= ~0x4;
     }
     gScriptObject->pc += 2;
 }
@@ -7431,9 +7431,9 @@ void evTalkable(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 |= 0x8;
+        c->flags |= 0x8;
     } else {
-        c->w38 &= ~0x8;
+        c->flags &= ~0x8;
     }
     gScriptObject->pc += 2;
 }
@@ -7511,17 +7511,17 @@ s32 thingFindOrMakeLine(s32 thing) {
             return -1;
         }
         for (i = 0; i < 0x180; i++) {
-            if (gSave.h2718[i] == thing && gSave.b2A18[i] != 0) {
+            if (gSave.items[i] == thing && gSave.itemCounts[i] != 0) {
                 return i;
             }
         }
         for (i = 0; i < 0x180; i++) {
-            if (gSave.h2718[i] == 0) {
-                gSave.b2A18[i] = 0;
+            if (gSave.items[i] == 0) {
+                gSave.itemCounts[i] = 0;
                 return i;
             }
-            if (gSave.b2A18[i] == 0) {
-                gSave.h2718[i] = 0;
+            if (gSave.itemCounts[i] == 0) {
+                gSave.items[i] = 0;
                 return i;
             }
         }
@@ -7531,17 +7531,17 @@ s32 thingFindOrMakeLine(s32 thing) {
         return -1;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == thing - 0x200 && gSave.b2D18[i] != 0) {
+        if (gSave.elements[i] == thing - 0x200 && gSave.elementCounts[i] != 0) {
             return i;
         }
     }
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == 0) {
-            gSave.b2D18[i] = 0;
+        if (gSave.elements[i] == 0) {
+            gSave.elementCounts[i] = 0;
             return i;
         }
-        if (gSave.b2D18[i] == 0) {
-            gSave.h2B98[i] = 0;
+        if (gSave.elementCounts[i] == 0) {
+            gSave.elements[i] = 0;
             return i;
         }
     }
@@ -7556,20 +7556,20 @@ void elementsGive(s32 element, s32 count, s32 atLeastOne) {
     if (element != -1) {
         i = thingFindOrMakeLine(element + 0x200);
         if (i != -1) {
-            gSave.h2B98[i] = element;
+            gSave.elements[i] = element;
             if (atLeastOne != 0) {
                 n = (u16)element;
                 do { } while (0); /* FAKE */
-                if (!((gSave.b37A4[n >> 3] >> (n & 7)) & 1)) {
+                if (!((gSave.elementsSeen[n >> 3] >> (n & 7)) & 1)) {
                     count = 1;
                 }
             }
-            gSave.b2D18[i] += count;
-            if (gSave.b2D18[i] >= 99) {
-                gSave.b2D18[i] = 99;
+            gSave.elementCounts[i] += count;
+            if (gSave.elementCounts[i] >= 99) {
+                gSave.elementCounts[i] = 99;
             }
-            if (gSave.b2D18[i] == 0) {
-                gSave.h2B98[i] = 0;
+            if (gSave.elementCounts[i] == 0) {
+                gSave.elements[i] = 0;
             }
         }
     }
@@ -7584,7 +7584,7 @@ s32 thingFindLine(s32 thing) {
             return -1;
         }
         for (i = 0; i < 0x180; i++) {
-            if (gSave.h2718[i] == thing && gSave.b2A18[i] != 0) {
+            if (gSave.items[i] == thing && gSave.itemCounts[i] != 0) {
                 return i;
             }
         }
@@ -7594,7 +7594,7 @@ s32 thingFindLine(s32 thing) {
         return -1;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == thing - 0x200 && gSave.b2D18[i] != 0) {
+        if (gSave.elements[i] == thing - 0x200 && gSave.elementCounts[i] != 0) {
             return i + 0x200;
         }
     }
@@ -7607,9 +7607,9 @@ void itemsGive(s32 item, s32 count) {
         s32 i = thingFindOrMakeLine(item);
 
         if (i != -1) {
-            gSave.h2718[i] = item;
-            if ((u8)(gSave.b2A18[i] += count) >= 100) {
-                gSave.b2A18[i] = 99;
+            gSave.items[i] = item;
+            if ((u8)(gSave.itemCounts[i] += count) >= 100) {
+                gSave.itemCounts[i] = 99;
             }
         }
     }
@@ -7637,22 +7637,22 @@ void thingTake(s32 thing) {
     if (thing < 0x200) {
         i = thingFindLine(thing);
         if (i != -1) {
-            if (gSave.b2A18[i] == 1) {
-                gSave.h2718[i] = 0;
-                gSave.b2A18[i] = 0;
+            if (gSave.itemCounts[i] == 1) {
+                gSave.items[i] = 0;
+                gSave.itemCounts[i] = 0;
             } else {
-                gSave.b2A18[i]--;
+                gSave.itemCounts[i]--;
             }
         }
     } else if (thing < 0x400) {
         i = thingFindLine(thing);
         if (i != -1) {
             i -= 0x200;
-            if (gSave.b2D18[i] == 1) {
-                gSave.h2B98[i] = 0;
-                gSave.b2D18[i] = 0;
+            if (gSave.elementCounts[i] == 1) {
+                gSave.elements[i] = 0;
+                gSave.elementCounts[i] = 0;
             } else {
-                gSave.b2D18[i]--;
+                gSave.elementCounts[i]--;
             }
         }
     } else if (thing < 0x440) {
@@ -7719,12 +7719,12 @@ void evVarThingCount(void) {
     if (a < 0x200) {
         i = thingFindLine(a);
         if (i != -1) {
-            r = gSave.b2A18[i];
+            r = gSave.itemCounts[i];
         }
     } else if (a < 0x400) {
         i = thingFindLine(a);
         if (i != -1) {
-            r = gSave.b2D18[i - 0x200];
+            r = gSave.elementCounts[i - 0x200];
         }
     } else if (a < 0x440) {
         if (keyItemOwned(a - 0x401)) {
@@ -7748,7 +7748,7 @@ void evIfThing(void) {
 void evIfOnScreen(void) {
     s32 v = scriptArgObject(1);
 
-    if (v != 0xFF && !(gMapObjects[v].w38 & 0x8000)) {
+    if (v != 0xFF && !(gMapObjects[v].flags & 0x8000)) {
         gScriptObject->pc += 4;
     } else {
         gScriptObject->pc = scriptArgU16(2);
@@ -7760,7 +7760,7 @@ void evPartySort(void) {
     s32 i, j, t, u;
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
-        if (gField.bits.bit.b6 == 0) {
+        if (gField.bits.bit.partySorted == 0) {
             gScriptObject->pc += 2;
             return;
         }
@@ -7768,15 +7768,15 @@ void evPartySort(void) {
             gPartyObjects[i] = gPartyObjectsBefore[i];
             gParty[i] = gPartyBefore[i];
         }
-        gField.leader = gField.h21E;
-        gField.bits.bit.b6 = 0;
+        gField.leader = gField.leaderBefore;
+        gField.bits.bit.partySorted = 0;
         gScriptObject->pc += 2;
     } else {
-        if (gField.bits.bit.b6 == 1) {
+        if (gField.bits.bit.partySorted == 1) {
             gScriptObject->pc += 4;
             return;
         }
-        gField.bits.bit.b6 = 1;
+        gField.bits.bit.partySorted = 1;
         t = scriptArg(2);
         for (i = 0; i < 3; i++) {
             gPartyObjectsBefore[i] = gPartyObjects[i];
@@ -7794,15 +7794,15 @@ void evPartySort(void) {
                 }
             }
         }
-        gField.h21E = gField.leader;
+        gField.leaderBefore = gField.leader;
         gScriptObject->pc += 4;
     }
     for (i = 0; i < 3; i++) {
         if (gPartyObjects[i] != 0xFF) {
-            gFieldMap.objects[gPartyObjects[i]].w38 &= ~1;
+            gFieldMap.objects[gPartyObjects[i]].flags &= ~1;
             if (gFieldMap.objects[gPartyObjects[i]].character == gParty[0]) {
                 gField.leader = gPartyObjects[i];
-                gFieldMap.objects[gPartyObjects[i]].w38 |= 1;
+                gFieldMap.objects[gPartyObjects[i]].flags |= 1;
             }
         }
     }
@@ -7846,7 +7846,7 @@ void evLayerSpeed(void) {
 
 /* Command AE: 1: the leader can use a key item on it. */
 void evTakesKeyItem(void) {
-    gScriptObject->w270.bit.b6 = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.takesKeyItem = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -7878,7 +7878,7 @@ void evTurnSpeed(void) {
 void evMotionWait(void) {
     s32 v = scriptArgObject(1);
 
-    if (v != 0xFF && !(gMapObjects[v].w38 & 0x4000) && !((gMapObjects[v].w274.w >> 8) & 1)) {
+    if (v != 0xFF && !(gMapObjects[v].flags & 0x4000) && !((gMapObjects[v].state2.w >> 8) & 1)) {
         gScriptWaits = 1;
     } else {
         gScriptObject->pc += 2;
@@ -7901,12 +7901,12 @@ void evMotion(void) {
         gScriptObject->motion = v;
     }
     c = gScriptObject;
-    if (!((s32)c->w38 & 0x4000)) {
+    if (!((s32)c->flags & 0x4000)) {
         s32 n = gCommandsLeft;
 
         c->actor->vars[0] = 0;
         gCommandsLeft = n + 1;
-        c->w274.w &= ~0x100;
+        c->state2.w &= ~0x100;
     }
     gScriptObject->pc += 3;
 }
@@ -7930,9 +7930,9 @@ void evObjectMotion(void) {
             gMapObjects[n].motion = v;
         }
         g = &gFieldMap;
-        if (!(g->objects[n].w38 & 0x4000)) {
+        if (!(g->objects[n].flags & 0x4000)) {
             g->objects[n].actor->vars[0] = 0;
-            g->objects[n].w274.w &= ~0x100;
+            g->objects[n].state2.w &= ~0x100;
         }
         gCommandsLeft++;
     }
@@ -7957,7 +7957,7 @@ void evBattleResult(void) {
     if (gBattleResult < 2) {
         FieldObject *c = gScriptObject;
 
-        c->w38 |= 0x30;
+        c->flags |= 0x30;
         c->pc += 4;
         areaBitSet(c->beaten);
     } else {
@@ -7986,7 +7986,7 @@ void evBattle200(void) {
         gScriptWaits = 1;
         return;
     }
-    gScriptObject->w270.w |= 1;
+    gScriptObject->state.w |= 1;
     gField.bits.w |= 2;
     gBattleFlags = flags = scriptArg(5);
     if (gBattlePrepared == 0) {
@@ -8059,7 +8059,7 @@ void evBattle(void) {
         gScriptWaits = 1;
         return;
     }
-    gScriptObject->w270.w |= 1;
+    gScriptObject->state.w |= 1;
     gField.bits.w |= 2;
     gBattleFlags = flags = scriptArg(5);
     if (gBattlePrepared == 0) {
@@ -8238,8 +8238,8 @@ void objectFlyToObject(s32 length) {
     s32 speed, n, d, dx, dy, dz;
 
     speed = objectGetSpeed(gScriptObject);
-    gScriptObject->w38 |= 0x40;
-    gScriptObject->w270.bit.moved = 1;
+    gScriptObject->flags |= 0x40;
+    gScriptObject->state.bit.moved = 1;
     n = scriptArgObject(2);
     if (n != 0xFF) {
         if (gScriptCode[gScriptObject->pc + 1] != 1) {
@@ -8258,12 +8258,12 @@ void objectFlyToObject(s32 length) {
             gScriptObject->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
         gScriptObject->motion = gScriptObject->walkMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
         if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
-            if (gScriptObject->w270.bit.b19) {
+            gScriptObject->state2.w |= 0x100;
+            if (gScriptObject->state.bit.groundInAir) {
                 objectFindFloor(gScriptObjectIndex, 0);
             }
             gScriptObject->pc += 3;
@@ -8275,13 +8275,13 @@ void objectFlyToObject(s32 length) {
             gScriptObject->x.w += o.vx * speed;
             gScriptObject->y.w += o.vy * speed;
             gScriptObject->z.w += o.vz * speed;
-            if (gScriptObject->w270.bit.b19) {
+            if (gScriptObject->state.bit.groundInAir) {
                 objectFindFloor(gScriptObjectIndex, 0);
             }
             gScriptWaits++;
             if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
                 gScriptObject->motion = gScriptObject->standMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
                 gScriptObject->pc += 3;
             }
         }
@@ -8295,7 +8295,7 @@ void objectFlyToObject(s32 length) {
             gScriptObject->pc += 3;
         }
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     }
 }
 
@@ -8305,8 +8305,8 @@ void objectFlyTo(s32 length) {
     s32 speed, x, y, z, d;
 
     speed = objectGetSpeed(gScriptObject);
-    gScriptObject->w38 |= 0x40;
-    gScriptObject->w270.bit.moved = 1;
+    gScriptObject->flags |= 0x40;
+    gScriptObject->state.bit.moved = 1;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         x = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 8], 0x80);
         z = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x40);
@@ -8328,16 +8328,16 @@ void objectFlyTo(s32 length) {
     }
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
-    gScriptObject->w274.w |= 0x100;
+    gScriptObject->state2.w |= 0x100;
     d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
     if (!(speed < d)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->y.w = gScriptObject->goals[gScriptObject->slot].vy << 16;
         gScriptObject->z.w = gScriptObject->goals[gScriptObject->slot].vz << 16;
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
-        if (gScriptObject->w270.bit.b19) {
+        if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
     } else {
@@ -8348,13 +8348,13 @@ void objectFlyTo(s32 length) {
         gScriptObject->x.w += o.vx * speed;
         gScriptObject->y.w += o.vy * speed;
         gScriptObject->z.w += o.vz * speed;
-        if (gScriptObject->w270.bit.b19) {
+        if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 2;
         }
     }
@@ -8623,7 +8623,7 @@ s32 busyAny(void) {
 void evAreaAfterMovie(void) {
     gMovie.area = scriptArg(1);
     gMovie.entrance = scriptArg(3);
-    gMovie.h34 = 1;
+    gMovie.ownArea = 1;
     gScriptObject->pc += 5;
 }
 
@@ -8632,7 +8632,7 @@ void evAreaChange(void) {
     FieldObject *c;
     s32 v;
 
-    gScriptObject->w270.w |= 1;
+    gScriptObject->state.w |= 1;
     gField.bits.w |= 2;
     if (busyAny() == -1) {
         gScriptWaits = 1;
@@ -9263,12 +9263,12 @@ void partyObjectStart(s32 character) {
                 pc = scriptGetEntry(i, 2);
                 gScriptObject->pc = pc;
                 if (gScriptCode[pc] == 0) {
-                    gScriptObject->w38 |= 8;
+                    gScriptObject->flags |= 8;
                 }
                 pc = scriptGetEntry(i, 3);
                 gScriptObject->pc = pc;
                 if (gScriptCode[pc] == 0) {
-                    gScriptObject->w38 |= 4;
+                    gScriptObject->flags |= 4;
                 }
                 gScriptObject->pc = scriptGetEntry(i, 0);
                 gScriptStops = 0;
@@ -9282,9 +9282,9 @@ void partyObjectStart(s32 character) {
                 gScriptObject->normal.vz = gFieldMap.objects[gField.leader].normal.vz;
                 gScriptObject->ground = gFieldMap.objects[gField.leader].ground;
                 gScriptObject->triangle = gFieldMap.objects[gField.leader].triangle;
-                gScriptObject->hF8 = gFieldMap.objects[gField.leader].hF8;
+                gScriptObject->walkAngle = gFieldMap.objects[gField.leader].walkAngle;
                 gScriptObject->angle = gFieldMap.objects[gField.leader].angle;
-                gScriptObject->hFC = gFieldMap.objects[gField.leader].hFC;
+                gScriptObject->lookAngle = gFieldMap.objects[gField.leader].lookAngle;
                 gJoinsInArea = 0;
                 break;
             }
@@ -9321,12 +9321,12 @@ void objectSetPartyModel(FieldObject *object, s32 slot) {
     objectSizeFromModel(object->actor, object);
     object->lastMotion = -1;
     object->b26D = 0;
-    object->w274.w |= 0x100;
-    object->w38 &= ~0x4000;
+    object->state2.w |= 0x100;
+    object->flags &= ~0x4000;
     object->character = gParty[slot];
     object->speaker = gParty[slot];
-    if (object->w270.bit.split) {
-        if (!((object->w270.w >> 28) & 1)) {
+    if (object->state.bit.split) {
+        if (!((object->state.w >> 28) & 1)) {
             actor = actorMakeFixed(gCharSlots[slot].model, 0);
             object->actor2 = actor;
             actorClearFlags(actor, ACTOR_SHADOW);
@@ -9403,30 +9403,30 @@ void partyActorsFree(s32 slot) {
     if (object == 0xFF) {
         return;
     }
-    if (gFieldMap.objects[object].w38 & 0x4000) {
+    if (gFieldMap.objects[object].flags & 0x4000) {
         return;
     }
     gFieldMap.objects[object].motion = gFieldMap.objects[object].standMotion;
-    gFieldMap.objects[object].w274.w |= 0x100;
-    if (gFieldMap.objects[object].w270.bit.hasMotionFile) {
+    gFieldMap.objects[object].state2.w |= 0x100;
+    if (gFieldMap.objects[object].state.bit.hasMotionFile) {
         actorStartMotion(gFieldMap.objects[object].actor, objectMotionNumber(&gFieldMap.objects[object], gFieldMap.objects[object].standMotion), 0);
         actorUpdateMotion(gFieldMap.objects[object].actor);
         actorClearMoreMotions(gFieldMap.objects[object].actor);
     }
     actorFree(gFieldMap.objects[object].actor);
-    if (gFieldMap.objects[object].w270.bit.split) {
-        if (gFieldMap.objects[object].w270.bit.hasMotionFile) {
+    if (gFieldMap.objects[object].state.bit.split) {
+        if (gFieldMap.objects[object].state.bit.hasMotionFile) {
             actorStartMotion(gFieldMap.objects[object].actor2, objectMotionNumber(&gFieldMap.objects[object], gFieldMap.objects[object].standMotion), 0);
             actorUpdateMotion(gFieldMap.objects[object].actor2);
             actorClearMoreMotions(gFieldMap.objects[object].actor2);
         }
         actorFree(gFieldMap.objects[object].actor2);
     }
-    if (gFieldMap.objects[object].w270.bit.hasMotionFile) {
+    if (gFieldMap.objects[object].state.bit.hasMotionFile) {
         memFree(gFieldMap.objects[object].motionFile);
     }
-    gFieldMap.objects[object].w270.w &= ~0x1000;
-    gFieldMap.objects[object].w38 |= 0x4000;
+    gFieldMap.objects[object].state.w &= ~0x1000;
+    gFieldMap.objects[object].flags |= 0x4000;
 }
 
 /* Make the model at a place ready ... */
@@ -9480,12 +9480,12 @@ void partyExchange(s32 a, s32 b) {
     u16 h;
 
     if (gParty[b] != 0xFF) {
-        h = gSave.h2310[a + 0xB8];
-        gSave.h2310[a + 0xB8] = gSave.h2310[b + 0xB8];
-        gSave.h2310[b + 0xB8] = h;
-        gScriptVars[0xB8] = gSave.h2310[0xB8];
-        gScriptVars[0xB9] = gSave.h2310[0xB9];
-        gScriptVars[0xBA] = gSave.h2310[0xBA];
+        h = gSave.story[a + 0xB8];
+        gSave.story[a + 0xB8] = gSave.story[b + 0xB8];
+        gSave.story[b + 0xB8] = h;
+        gScriptVars[0xB8] = gSave.story[0xB8];
+        gScriptVars[0xB9] = gSave.story[0xB9];
+        gScriptVars[0xBA] = gSave.story[0xBA];
         partyModelUnready(b);
         partyModelUnready(a);
         partyModelsExchange(b, a);
@@ -9494,9 +9494,9 @@ void partyExchange(s32 a, s32 b) {
         t = gFieldMap.objects[gPartyObjects[b]].model2;
         gFieldMap.objects[gPartyObjects[b]].model2 = gFieldMap.objects[gPartyObjects[a]].model2;
         gFieldMap.objects[gPartyObjects[a]].model2 = t;
-        t = gFieldMap.objects[gPartyObjects[b]].w270.bit.ownModel2;
-        gFieldMap.objects[gPartyObjects[b]].w270.bit.ownModel2 = gFieldMap.objects[gPartyObjects[a]].w270.bit.ownModel2;
-        gFieldMap.objects[gPartyObjects[a]].w270.bit.ownModel2 = t;
+        t = gFieldMap.objects[gPartyObjects[b]].state.bit.ownModel2;
+        gFieldMap.objects[gPartyObjects[b]].state.bit.ownModel2 = gFieldMap.objects[gPartyObjects[a]].state.bit.ownModel2;
+        gFieldMap.objects[gPartyObjects[a]].state.bit.ownModel2 = t;
     }
 }
 
@@ -9504,7 +9504,7 @@ void partyExchange(s32 a, s32 b) {
 void partyObjectRemove(s32 slot) {
     if (gPartyObjects[slot] != 0xFF) {
         objectReset(gPartyObjects[slot], 1);
-        gMapObjects[gPartyObjects[slot]].w38 |= 0x10;
+        gMapObjects[gPartyObjects[slot]].flags |= 0x10;
         gPartyObjects[slot] = 0xFF;
     }
 }
@@ -9519,9 +9519,9 @@ void partyObjectPlaceAt(s32 a, s32 b) {
     gFieldMap.objects[gPartyObjects[a]].z.w = gFieldMap.objects[gPartyObjects[b]].z.w;
     gFieldMap.objects[gPartyObjects[a]].ground = gFieldMap.objects[gPartyObjects[b]].ground;
     gFieldMap.objects[gPartyObjects[a]].triangle = gFieldMap.objects[gPartyObjects[b]].triangle;
-    gFieldMap.objects[gPartyObjects[a]].hF8 = gFieldMap.objects[gPartyObjects[b]].hF8;
+    gFieldMap.objects[gPartyObjects[a]].walkAngle = gFieldMap.objects[gPartyObjects[b]].walkAngle;
     gFieldMap.objects[gPartyObjects[a]].angle = gFieldMap.objects[gPartyObjects[b]].angle;
-    gFieldMap.objects[gPartyObjects[a]].hFC = gFieldMap.objects[gPartyObjects[b]].hFC;
+    gFieldMap.objects[gPartyObjects[a]].lookAngle = gFieldMap.objects[gPartyObjects[b]].lookAngle;
 }
 
 /* Command 7D: Take a character out of the party; those behind move up. */
@@ -9646,7 +9646,7 @@ void evIfNearInFront(void) {
             s32 dx = a->x.h.hi - gScriptObject->x.h.hi;
 
             ang = (-ratan2(a->z.h.hi - gScriptObject->z.h.hi, dx) - 0x400) & 0xFFF;
-            ang = (ang - gScriptObject->hFC) & 0xFFF;
+            ang = (ang - gScriptObject->lookAngle) & 0xFFF;
             lim = scriptArg(4);
             if (ang < lim || (-lim & 0xFFF) < ang) {
                 gScriptObject->pc += 8;
@@ -9695,17 +9695,17 @@ void evMoviePlay(void) {
     r = scriptArg(1);
     gMovie.number = n = r & 0xFF;
     k = n * 6;
-    gMovie.h2A = 1;
+    gMovie.place = 1;
     if (gDiscNumber == 1) {
         gMovie.first = gMoviesDisc1[k];
-        gMovie.w1C = gMoviesDisc1[k + 1];
+        gMovie.soundOffset = gMoviesDisc1[k + 1];
         gMovie.last = gMoviesDisc1[k + 2];
         gMovie.kind = gMoviesDisc1[k + 3];
         gMovie.file = gMoviesDisc1[k + 4];
         gMovie.volume = gMoviesDisc1[k + 5];
     } else {
         gMovie.first = gMoviesDisc2[k];
-        gMovie.w1C = gMoviesDisc2[k + 1];
+        gMovie.soundOffset = gMoviesDisc2[k + 1];
         gMovie.last = gMoviesDisc2[k + 2];
         gMovie.kind = gMoviesDisc2[k + 3];
         gMovie.file = gMoviesDisc2[k + 4];
@@ -9723,10 +9723,10 @@ void evMoviePlay(void) {
     }
     gMovie.mode = r >> 8;
     gMovie.flags = 0;
-    gMovie.h2E = 0;
+    gMovie.placeWanted = 0;
     gMovie.stop = 0;
     gMovieWanted = 1;
-    if (gMovie.h34 != 0) {
+    if (gMovie.ownArea != 0) {
         gMovie.flags = 8;
     }
     gScriptObject->pc += 3;
@@ -9744,23 +9744,23 @@ void evMoviePlayFlags(void) {
     gFilmSpeed = 1;
     gMovie.file = gMovie.number = n = scriptArg(1) & 0xFF;
     k = n * 6;
-    gMovie.h2A = 1;
+    gMovie.place = 1;
     if (gDiscNumber == 1) {
         gMovie.first = gMoviesDisc1[k];
-        gMovie.w1C = gMoviesDisc1[k + 1];
+        gMovie.soundOffset = gMoviesDisc1[k + 1];
         gMovie.last = gMoviesDisc1[k + 2];
         gMovie.kind = gMoviesDisc1[k + 3];
         gMovie.file = gMoviesDisc1[k + 4];
         gMovie.volume = gMoviesDisc1[k + 5];
     } else {
         gMovie.first = gMoviesDisc2[k];
-        gMovie.w1C = gMoviesDisc2[k + 1];
+        gMovie.soundOffset = gMoviesDisc2[k + 1];
         gMovie.last = gMoviesDisc2[k + 2];
         gMovie.kind = gMoviesDisc2[k + 3];
         gMovie.file = gMoviesDisc2[k + 4];
         gMovie.volume = gMoviesDisc2[k + 5];
     }
-    gMovie.h2E = 0;
+    gMovie.placeWanted = 0;
     gMovie.stop = 0;
     r = scriptArg(3);
     gMovie.mode = r & 3;
@@ -9776,7 +9776,7 @@ void evMoviePlayFlags(void) {
         gMovie.kind = 0;
         gFilmScrolls = 1;
     }
-    if (gMovie.h34 != 0) {
+    if (gMovie.ownArea != 0) {
         gMovie.flags = r | 8;
     }
     gScriptObject->pc += 5;
@@ -10041,7 +10041,7 @@ void evJumpToFloor(void) {
             gScriptObject->shadowY = floorHeightAbove(((s16 *)&gScriptObject->x.w)[1], ((s16 *)&gScriptObject->z.w)[1], ((s16 *)&gScriptObject->y.w)[1], &gScriptObject->normal);
             if (gScriptObject->fall > 0 && gScriptObject->motion != gScriptObject->fallMotion) {
                 gScriptObject->motion = gScriptObject->fallMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
             }
         } else {
             gScriptObject->x.w = scriptArgFlag(-9, gScriptCode[gScriptObject->pc - 3], 0x80) << 16;
@@ -10059,7 +10059,7 @@ void evJumpToFloor(void) {
 void evJumpTo(void) {
     s32 n, x, y, z, k, g;
 
-    gScriptObject->w38 |= 0x40;
+    gScriptObject->flags |= 0x40;
     switch (gScriptCode[gScriptObject->pc + 1] & 3) {
     case 0:
         n = scriptArgFlag(8, gScriptCode[gScriptObject->pc + 10], 0x10);
@@ -10109,7 +10109,7 @@ void evJumpTo(void) {
             gScriptObject->fall += 0x20000;
             if (gScriptObject->fall > 0 && gScriptObject->motion != gScriptObject->fallMotion) {
                 gScriptObject->motion = gScriptObject->fallMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
             }
         } else {
             gScriptObject->x.w = scriptArgFlag(-9, gScriptCode[gScriptObject->pc - 1], 0x80) << 16;
@@ -10117,7 +10117,7 @@ void evJumpTo(void) {
             gScriptObject->y.w = scriptArgFlag(-5, gScriptCode[gScriptObject->pc - 1], 0x20) << 16;
             gScriptObject->pc += 2;
         }
-        if (gScriptObject->w270.bit.b19) {
+        if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
         gScriptObject->jumpFrame++;
@@ -10157,21 +10157,21 @@ void evWalkAngle(void) {
     }
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
-    gScriptObject->w274.w |= 0x100;
+    gScriptObject->state2.w |= 0x100;
     d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
     } else {
-        if (gScriptObject->w270.bit.steers) {
+        if (gScriptObject->state.bit.steers) {
             x = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
             z = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
             r = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(z, x) & 0xFFF, gScriptObject->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
             gScriptObject->ways[gScriptObject->slot] = r;
-            gScriptObject->hFC = angle + 0x400;
+            gScriptObject->lookAngle = angle + 0x400;
             gScriptObject->move.vx += rcos(k) * speed;
             gScriptObject->move.vz -= rsin(k) * speed;
         } else {
@@ -10185,7 +10185,7 @@ void evWalkAngle(void) {
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 2;
         }
     }
@@ -10202,7 +10202,7 @@ void evFlyAngle(void) {
         n = gScriptObject->scripts[gScriptObject->slot].left = scriptArg(6);
     }
     speed = objectGetSpeed(gScriptObject);
-    gScriptObject->w38 |= 0x40;
+    gScriptObject->flags |= 0x40;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         angle = scriptArg(2);
         x = (((rcos(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + ((s16 *)&gScriptObject->x.w)[1];
@@ -10224,13 +10224,13 @@ void evFlyAngle(void) {
     }
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
-    gScriptObject->w274.w |= 0x100;
+    gScriptObject->state2.w |= 0x100;
     d = length3(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vy - ((s16 *)&gScriptObject->y.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
-        if (gScriptObject->w270.bit.b19) {
+        if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
     } else {
@@ -10241,13 +10241,13 @@ void evFlyAngle(void) {
         gScriptObject->x.w += o.vx * speed;
         gScriptObject->y.w += o.vy * speed;
         gScriptObject->z.w += o.vz * speed;
-        if (gScriptObject->w270.bit.b19) {
+        if (gScriptObject->state.bit.groundInAir) {
             objectFindFloor(gScriptObjectIndex, 0);
         }
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 2;
         }
     }
@@ -10260,7 +10260,7 @@ void objectWalkTo(s32 length) {
     s32 speed, x, z, d, k, angle, r;
 
     speed = objectGetSpeed(gScriptObject);
-    gScriptObject->w270.bit.moved = 1;
+    gScriptObject->state.bit.moved = 1;
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         x = scriptArgFlag(2, gScriptCode[gScriptObject->pc + 6], 0x80);
         z = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 6], 0x40);
@@ -10276,29 +10276,29 @@ void objectWalkTo(s32 length) {
             gScriptObject->angle = (-ratan2(z - ((s16 *)&gScriptObject->z.w)[1], x - ((s16 *)&gScriptObject->x.w)[1]) & 0xFFF) | 0x8000;
         }
         gScriptObject->goalAngles[gScriptObject->slot] = gScriptObject->angle;
-        gScriptObject->ways[gScriptObject->slot] = gScriptObject->hFC + 0x400;
+        gScriptObject->ways[gScriptObject->slot] = gScriptObject->lookAngle + 0x400;
         return;
     }
     gScriptObject->angle = gScriptObject->goalAngles[gScriptObject->slot];
     gScriptObject->motion = gScriptObject->walkMotion;
-    gScriptObject->w274.w |= 0x100;
+    gScriptObject->state2.w |= 0x100;
     d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
     if (!(speed * 2 < d)) {
         gScriptObject->x.w = gScriptObject->goals[gScriptObject->slot].vx << 16;
         gScriptObject->z.w = gScriptObject->goals[gScriptObject->slot].vz << 16;
         vectorClear(&gScriptObject->move);
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         gScriptObject->pc += 2;
     } else {
-        if (gScriptObject->w270.bit.steers) {
+        if (gScriptObject->state.bit.steers) {
             x = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
             z = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
             r = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(z, x) & 0xFFF, gScriptObject->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
             gScriptObject->ways[gScriptObject->slot] = r;
-            gScriptObject->hFC = angle - 0x400;
+            gScriptObject->lookAngle = angle - 0x400;
             gScriptObject->move.vx += rcos(k) * speed;
             gScriptObject->move.vz -= rsin(k) * speed;
         } else {
@@ -10312,7 +10312,7 @@ void objectWalkTo(s32 length) {
         gScriptWaits++;
         if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 2;
         }
     }
@@ -10332,7 +10332,7 @@ void objectWalkToObject(s32 length) {
             return;
         }
         gScriptObject->motion = gScriptObject->walkMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         dx = gMapObjects[n].x.h.hi;
         dz = gMapObjects[n].z.h.hi;
         (gScriptObject->goals + gScriptObject->slot)->vx = dx;
@@ -10346,15 +10346,15 @@ void objectWalkToObject(s32 length) {
         d = length2(gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1], gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1]) << 4;
         if (!(speed * 2 + (gMapObjects[n].radius + gScriptObject->radius * 16) < d)) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             gScriptObject->pc += 3;
         } else {
-            if (gScriptObject->w270.bit.steers) {
+            if (gScriptObject->state.bit.steers) {
                 dx = gScriptObject->goals[gScriptObject->slot].vx - ((s16 *)&gScriptObject->x.w)[1];
                 t = gScriptObject->goals[gScriptObject->slot].vz - ((s16 *)&gScriptObject->z.w)[1];
                 dz = t;
                 t = gScriptObject->ways[gScriptObject->slot] = turnStep(gScriptObject->ways[gScriptObject->slot], -ratan2(dz, dx) & 0xFFF, gScriptObject->steer);
-                gScriptObject->hFC = t;
+                gScriptObject->lookAngle = t;
                 angle = t & 0xFFF;
                 gScriptObject->move.vx += rcos(angle) * speed;
                 gScriptObject->move.vz -= rsin(angle) * speed;
@@ -10369,7 +10369,7 @@ void objectWalkToObject(s32 length) {
             gScriptWaits++;
             if (gScriptObject->scripts[gScriptObject->slot].left == 0) {
                 gScriptObject->motion = gScriptObject->standMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
                 gScriptObject->pc += 3;
             }
         }
@@ -10383,7 +10383,7 @@ void objectWalkToObject(s32 length) {
             gScriptObject->pc += 3;
         }
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     }
 }
 
@@ -10431,7 +10431,7 @@ void evMotionFor(void) {
 
 /* Command 3B: Stand still from now on (for ever). */
 void objectStandStill(void) {
-    gScriptObject->hF8 |= 0x8000;
+    gScriptObject->walkAngle |= 0x8000;
     vectorClear(&gScriptObject->move);
     gScriptWaits = 1;
 }
@@ -10448,10 +10448,10 @@ void evObjectDraw(void) {
 
     if (object != 0xFF) {
         if (gScriptCode[gScriptObject->pc + 1] == 0) {
-            gFieldMap.objects[object].w38 &= ~0x20;
-            gFieldMap.objects[object].w270.w |= 0x20000000;
+            gFieldMap.objects[object].flags &= ~0x20;
+            gFieldMap.objects[object].state.w |= 0x20000000;
         } else {
-            gMapObjects[object].w38 |= 0x20;
+            gMapObjects[object].flags |= 0x20;
         }
     }
     gScriptObject->pc += 3;
@@ -10463,15 +10463,15 @@ void evCarriedBy(void) {
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
         gScriptObject->holder = 0;
-        gScriptObject->w38 &= ~0x800000;
+        gScriptObject->flags &= ~0x800000;
     } else {
         object = scriptArgObject(1);
         if (object != 0xFF) {
-            gMapObjects[object].w270.w |= 0x200;
+            gMapObjects[object].state.w |= 0x200;
             gScriptObject->holder = object;
-            gScriptObject->w270.w |= 0x200;
+            gScriptObject->state.w |= 0x200;
             gScriptObject->bone = scriptArg(2);
-            gScriptObject->w38 |= 0x800000;
+            gScriptObject->flags |= 0x800000;
         }
     }
     gScriptObject->pc += 4;
@@ -10485,7 +10485,7 @@ void evObjectTurnToObject(void) {
     if (object != 0xFF) {
         gFieldMap.objects[object].angle = (-ratan2((gFieldMap.objects[other].z.w - gFieldMap.objects[object].z.w) >> 16, (gFieldMap.objects[other].x.w - gFieldMap.objects[object].x.w) >> 16) & 0xFFF) | 0x8000;
         if (gAreaIsSetUp == 0) {
-            gFieldMap.objects[object].w270.w |= 0x4000;
+            gFieldMap.objects[object].state.w |= 0x4000;
         }
     }
     gScriptObject->pc += 3;
@@ -10498,7 +10498,7 @@ void evObjectTurnTo(void) {
     if (object != 0xFF) {
         gFieldMap.objects[object].angle = (scriptArg(2) & 0xFFF) | 0x8000;
         if (gAreaIsSetUp == 0) {
-            gFieldMap.objects[object].w270.w |= 0x4000;
+            gFieldMap.objects[object].state.w |= 0x4000;
         }
     }
     gScriptObject->pc += 4;
@@ -10509,39 +10509,39 @@ void evStroll(void) {
     s32 step;
 
     if (--gScriptObject->strollTime < 0) {
-        gScriptObject->w270.w = (gScriptObject->w270.w & ~4) | ((rand() & 1) << 2);
+        gScriptObject->state.w = (gScriptObject->state.w & ~4) | ((rand() & 1) << 2);
         gScriptObject->strollTime = (rand() & 0x1F) + 0x20;
     }
-    if (!(gScriptObject->w270.bit.strolls)) {
-        gScriptObject->hF8 = gScriptObject->angle | 0x8000;
+    if (!(gScriptObject->state.bit.strolls)) {
+        gScriptObject->walkAngle = gScriptObject->angle | 0x8000;
         gScriptObject->motion = gScriptObject->standMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
         if (gScriptCode[gScriptObject->pc + 1] != 1) {
             goto end;
         }
     }
     gScriptObject->motion = gScriptObject->walkMotion;
-    gScriptObject->w274.w |= 0x100;
+    gScriptObject->state2.w |= 0x100;
     if (!(rand() & 0xFF)) {
-        gScriptObject->w270.w = (gScriptObject->w270.w & ~8) | ((rand() & 1) << 3);
+        gScriptObject->state.w = (gScriptObject->state.w & ~8) | ((rand() & 1) << 3);
     }
-    if (gScriptObject->w270.bit.strollSide) {
+    if (gScriptObject->state.bit.strollSide) {
         step = 0x80;
     } else {
         step = -0x80;
     }
     if (!(rand() & 0xF)) {
         if (rand() & 7) {
-            gScriptObject->hF8 = (gScriptObject->angle + step) & 0xFFF;
+            gScriptObject->walkAngle = (gScriptObject->angle + step) & 0xFFF;
         } else {
-            gScriptObject->hF8 = (gScriptObject->angle - step) & 0xFFF;
+            gScriptObject->walkAngle = (gScriptObject->angle - step) & 0xFFF;
         }
         gScriptObject->motion = gScriptObject->walkMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     } else {
-        gScriptObject->hF8 = gScriptObject->angle & 0xFFF;
+        gScriptObject->walkAngle = gScriptObject->angle & 0xFFF;
         gScriptObject->motion = gScriptObject->walkMotion;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     }
 end:
     gScriptObject->pc += 2;
@@ -10583,7 +10583,7 @@ void evTurnToObject(void) {
     if (object != 0xFF) {
         gScriptObject->angle = (-ratan2((gMapObjects[object].z.w - gScriptObject->z.w) >> 16, (gMapObjects[object].x.w - gScriptObject->x.w) >> 16) & 0xFFF) | 0x8000;
         if (gAreaIsSetUp == 0) {
-            gScriptObject->w270.w |= 0x4000;
+            gScriptObject->state.w |= 0x4000;
         }
     }
     gScriptObject->pc += 2;
@@ -10608,10 +10608,10 @@ void evControlOn(void) {
     s32 i;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w270.w &= ~1;
+        c->state.w &= ~1;
     } else {
         for (i = 0; i < gFieldMap.nobjects; i++) {
-            gFieldMap.objects[i].w270.w &= ~1;
+            gFieldMap.objects[i].state.w &= ~1;
         }
     }
     gScriptObject->pc += 2;
@@ -10621,7 +10621,7 @@ void evControlOn(void) {
 void evControlOff(void) {
     FieldObject *p = gScriptObject;
 
-    p->w270.w |= 1;
+    p->state.w |= 1;
     gField.bits.w |= 2;
     gCommandsLeft += 0x40;
     p->pc++;
@@ -10645,9 +10645,9 @@ void evModel(void) {
     if (gScriptObject->actor->scripts == 0) {
         gScriptObject->standMotion = 0;
         gScriptObject->motion = 0;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     } else {
-        gScriptObject->w274.w |= 0x800;
+        gScriptObject->state2.w |= 0x800;
     }
     actorSetMotionSpeed(gScriptObject->actor, 0x80);
     actorStartMotion(gScriptObject->actor, objectMotionNumber(gScriptObject, gScriptObject->standMotion), 0);
@@ -10659,7 +10659,7 @@ void evModel(void) {
     objectToFloor(gScriptObjectIndex, 0);
     gScriptObject->b26D = 0;
     gScriptObject->model = n;
-    gScriptObject->w38 = (gScriptObject->w38 & ~0x4000) | 0x200100;
+    gScriptObject->flags = (gScriptObject->flags & ~0x4000) | 0x200100;
     gScriptObject->pc += 3;
 }
 
@@ -10681,7 +10681,7 @@ void evMonster(void) {
     if (gScriptObject->actor->scripts == 0) {
         gScriptObject->standMotion = 0;
         gScriptObject->motion = 0;
-        gScriptObject->w274.w |= 0x100;
+        gScriptObject->state2.w |= 0x100;
     }
     actorSetMotionSpeed(gScriptObject->actor, 0x80);
     actorStartMotion(gScriptObject->actor, objectMotionNumber(gScriptObject, gScriptObject->standMotion), 0);
@@ -10692,13 +10692,13 @@ void evMonster(void) {
     objectSizeFromModel(gScriptObject->actor, gScriptObject);
     objectToFloor(gScriptObjectIndex, 0);
     gScriptObject->model = n;
-    gScriptObject->w38 = (gScriptObject->w38 & ~0x4000) | 0x200100;
+    gScriptObject->flags = (gScriptObject->flags & ~0x4000) | 0x200100;
     if (areaBitIsSet(gMonsterCount)) {
-        gScriptObject->w38 |= 0x200030;
+        gScriptObject->flags |= 0x200030;
     }
     gScriptObject->beaten = gMonsterCount;
-    gScriptObject->w274.w |= 0x800;
-    gScriptObject->w270.w |= 0x100000;
+    gScriptObject->state2.w |= 0x800;
+    gScriptObject->state.w |= 0x100000;
     gScriptObject->b26D = 0;
     gMonsterCount++;
     gScriptObject->pc += 3;
@@ -10713,7 +10713,7 @@ void evIsCharacter(void) {
         gScriptObject->b26D = 0;
         if (place == 0) {
             gField.leader = gScriptObjectIndex;
-            gScriptObject->w38 |= 1;
+            gScriptObject->flags |= 1;
         }
         gScriptObject->character = gScriptObject->speaker = *(u16 *)&gParty[place];
         gPartyObjects[place] = gScriptObjectIndex;
@@ -10728,13 +10728,13 @@ void evIsCharacter(void) {
                 gTrails[place][i].z = gScriptObject->z.w >> 16;
             }
         }
-        gScriptObject->w38 |= 0x400000;
+        gScriptObject->flags |= 0x400000;
     } else {
         gScriptStops = 1;
         gScriptWaits = 1;
-        gScriptObject->w38 |= 0x30;
+        gScriptObject->flags |= 0x30;
     }
-    gScriptObject->w274.w |= 0x800;
+    gScriptObject->state2.w |= 0x800;
     gScriptObject->pc += 3;
 }
 
@@ -10770,7 +10770,7 @@ void evPartyControl(void) {
         s32 id = gParty[i];
 
         if (id != 0xFF) {
-            s32 f = gSave.chars[id].wA8 | (s32)gSave.chars[id].wB0;
+            s32 f = gSave.chars[id].itemStatus | (s32)gSave.chars[id].status;
 
             if (f & 0x10) {
                 sprained++;
@@ -10781,55 +10781,55 @@ void evPartyControl(void) {
         }
     }
     locked = gButtonsOffFrames;
-    if ((gScriptObject->w38 & 1) && (gScriptObject->ground & 0xC800)) {
+    if ((gScriptObject->flags & 1) && (gScriptObject->ground & 0xC800)) {
         locked = 0;
     }
-    if (!(gField.bits.bit.b4) && locked == 0) {
-        if (gScriptObject->w38 & 1) {
+    if (!(gField.bits.bit.gatherRuns) && locked == 0) {
+        if (gScriptObject->flags & 1) {
             if (!(gField.bits.w & 6)) {
                 if ((gHeld & 0x40) && sprained == 0) {
                     if (!(gRunSettings & 1)) {
                         gScriptObject->motion = gScriptObject->runMotion;
-                        gScriptObject->w274.w |= 0x100;
-                        gScriptObject->w270.w |= 2;
+                        gScriptObject->state2.w |= 0x100;
+                        gScriptObject->state.w |= 2;
                     } else {
                         gScriptObject->motion = gScriptObject->walkMotion;
-                        gScriptObject->w274.w |= 0x100;
-                        gScriptObject->w270.w &= ~2;
+                        gScriptObject->state2.w |= 0x100;
+                        gScriptObject->state.w &= ~2;
                     }
                 } else {
                     if ((gRunSettings & 1) && sprained == 0) {
                         gScriptObject->motion = gScriptObject->runMotion;
-                        gScriptObject->w274.w |= 0x100;
-                        gScriptObject->w270.w |= 2;
+                        gScriptObject->state2.w |= 0x100;
+                        gScriptObject->state.w |= 2;
                     } else {
                         gScriptObject->motion = gScriptObject->walkMotion;
-                        gScriptObject->w274.w |= 0x100;
-                        gScriptObject->w270.w &= ~2;
+                        gScriptObject->state2.w |= 0x100;
+                        gScriptObject->state.w &= ~2;
                     }
                 }
                 if (CONTROLLERS.first.analog == 1) {
                     gStickDistance = length2(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F);
                     gStickDistanceNow = gStickDistance;
                     if (CONTROLLERS.first.stickY >= 0x4C && CONTROLLERS.first.stickY <= 0xB4 && CONTROLLERS.first.stickX >= 0x4C && CONTROLLERS.first.stickX <= 0xB4) {
-                        gScriptObject->hF8 = gButtonAngles[(gHeld >> 12) ^ 0xF];
+                        gScriptObject->walkAngle = gButtonAngles[(gHeld >> 12) ^ 0xF];
                         gStickDistance = 0;
                         gStickDistanceNow = 0;
                     } else {
-                        gScriptObject->hF8 = -ratan2(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F) & 0xFFF;
+                        gScriptObject->walkAngle = -ratan2(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F) & 0xFFF;
                         if (gStickDistance >= 0x7D && (gRunSettings & 2)) {
                             if ((gHeld & 0x40) && (gRunSettings & 1)) {
                             walk:
                                 gScriptObject->motion = gScriptObject->walkMotion;
-                                gScriptObject->w274.w |= 0x100;
-                                gScriptObject->w270.w &= ~2;
+                                gScriptObject->state2.w |= 0x100;
+                                gScriptObject->state.w &= ~2;
                             } else {
                                 if (sprained != 0) {
                                     goto walk;
                                 }
                                 gScriptObject->motion = gScriptObject->runMotion;
-                                gScriptObject->w274.w |= 0x100;
-                                gScriptObject->w270.w |= 2;
+                                gScriptObject->state2.w |= 0x100;
+                                gScriptObject->state.w |= 2;
                             }
                         }
                     }
@@ -10837,27 +10837,27 @@ void evPartyControl(void) {
                         gScriptObject->angle = (-ratan2(0x7F - CONTROLLERS.first.rightY, CONTROLLERS.first.rightX - 0x7F) & 0xFFF) | 0x8000;
                     }
                 } else {
-                    gScriptObject->hF8 = gButtonAngles[(gHeld >> 12) ^ 0xF];
+                    gScriptObject->walkAngle = gButtonAngles[(gHeld >> 12) ^ 0xF];
                 }
                 if (gScriptObject->ground & 0xC800) {
                     gScriptObject->motion = gScriptObject->walkMotion;
-                    gScriptObject->w274.w |= 0x100;
-                    gScriptObject->w270.w &= ~2;
+                    gScriptObject->state2.w |= 0x100;
+                    gScriptObject->state.w &= ~2;
                 }
                 if (gField.bits.bit.alwaysRuns) {
                     gScriptObject->motion = gScriptObject->runMotion;
-                    gScriptObject->w274.w |= 0x100;
-                    gScriptObject->w270.w |= 2;
+                    gScriptObject->state2.w |= 0x100;
+                    gScriptObject->state.w |= 2;
                 }
                 if (gAreaChangeWanted == 1) {
-                    gScriptObject->hF8 |= 0x8000;
+                    gScriptObject->walkAngle |= 0x8000;
                 }
-                if (!(gScriptObject->hF8 & 0x8000) && flu != 0) {
-                    gScriptObject->hF8 = (gScriptObject->hF8 + ((rsin(gFluAngle) << 9) >> 12)) & 0xFFF;
+                if (!(gScriptObject->walkAngle & 0x8000) && flu != 0) {
+                    gScriptObject->walkAngle = (gScriptObject->walkAngle + ((rsin(gFluAngle) << 9) >> 12)) & 0xFFF;
                 }
-                if (!(gScriptObject->hF8 & 0x8000) || (gScriptObject->ground & 0x800)) {
+                if (!(gScriptObject->walkAngle & 0x8000) || (gScriptObject->ground & 0x800)) {
                     if (gScriptObject->ground & 0x10000) {
-                        if (!(gScriptObject->w270.bit.running)) {
+                        if (!(gScriptObject->state.bit.running)) {
                             gPoisonSteps += 2;
                         } else {
                             gPoisonSteps += 5;
@@ -10866,21 +10866,21 @@ void evPartyControl(void) {
                         gPoisonSteps = 0;
                     }
                     idleWaitStart();
-                    if (!(gScriptObject->hF8 & 0x8000)) {
-                        gScriptObject->hF8 = (gScriptObject->hF8 + gField.padAngle) & 0xFFF;
+                    if (!(gScriptObject->walkAngle & 0x8000)) {
+                        gScriptObject->walkAngle = (gScriptObject->walkAngle + gField.padAngle) & 0xFFF;
                     } else {
                         gScriptObject->motion = gScriptObject->standMotion;
-                        gScriptObject->w274.w |= 0x100;
+                        gScriptObject->state2.w |= 0x100;
                     }
                     trailAdd(gScriptObjectIndex, 0);
                 }
             } else {
-                gScriptObject->hF8 = gScriptObject->hFC | 0x8000;
+                gScriptObject->walkAngle = gScriptObject->lookAngle | 0x8000;
                 gScriptObject->motion = gScriptObject->standMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
             }
         } else {
-            gScriptObject->w38 |= 0xC0;
+            gScriptObject->flags |= 0xC0;
             x = gScriptObject->x.w >> 16;
             z = gScriptObject->z.w >> 16;
             y = gScriptObject->y.w >> 16;
@@ -10892,19 +10892,19 @@ void evPartyControl(void) {
                 trail = 1;
                 d2 = length3(x - (gFieldMap.objects[gPartyObject1].x.w >> 16), y - (gFieldMap.objects[gPartyObject1].y.w >> 16), z - (gFieldMap.objects[gPartyObject1].z.w >> 16));
             }
-            if (gScriptObject->w270.bit.toTrail == 1) {
+            if (gScriptObject->state.bit.toTrail == 1) {
                 point = gScriptObject->trailPoint;
                 goto found;
-            } else if (gScriptObject->w270.bit.onTrail == 1) {
+            } else if (gScriptObject->state.bit.onTrail == 1) {
                 point = gScriptObject->trailPoint;
                 gScriptObject->x.w = gTrails[trail][point].x << 16;
                 gScriptObject->y.w = gTrails[trail][point].y << 16;
                 gScriptObject->z.w = gTrails[trail][point].z << 16;
-                gScriptObject->angle = gScriptObject->hF8 = gTrails[trail][point].angle;
+                gScriptObject->angle = gScriptObject->walkAngle = gTrails[trail][point].angle;
                 gScriptObject->motion = gTrails[trail][point].motion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
                 if (!(gFieldMap.grounds[gFieldMap.triangles[gTrails[trail][point].triangle].ground] & 0x800) || point == ((gField.trailEnd[trail] - 1) & 0x7F)) {
-                    gScriptObject->w270.w &= ~0x20000;
+                    gScriptObject->state.w &= ~0x20000;
                 } else {
                     gScriptObject->trailPoint = (gScriptObject->trailPoint + 1) & 0x7F;
                 }
@@ -10933,11 +10933,11 @@ void evPartyControl(void) {
                 gScriptObject->x.w += b.vx * speed;
                 gScriptObject->y.w += b.vy * speed;
                 gScriptObject->z.w += b.vz * speed;
-                gScriptObject->angle = gScriptObject->hF8 = -ratan2(z, x) & 0xFFF;
-                gScriptObject->angle = gScriptObject->hF8 = -angle & 0xFFF;
-                gScriptObject->w270.w |= 0x400;
+                gScriptObject->angle = gScriptObject->walkAngle = -ratan2(z, x) & 0xFFF;
+                gScriptObject->angle = gScriptObject->walkAngle = -angle & 0xFFF;
+                gScriptObject->state.w |= 0x400;
                 gScriptObject->motion = gScriptObject->walkMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
                 idleWaitStart();
                 if (trail == 0) {
                     trailAdd(gScriptObjectIndex, 1);
@@ -10967,26 +10967,26 @@ void evPartyControl(void) {
                     speed += gScriptObject->speed >> 1;
                     speed += 0x20;
                     gScriptObject->motion = gScriptObject->runMotion;
-                    gScriptObject->w274.w |= 0x100;
+                    gScriptObject->state2.w |= 0x100;
                 }
                 if (d2 > 0x15E) {
                     speed = gScriptObject->speed * 3;
                     gScriptObject->motion = gScriptObject->runMotion;
-                    gScriptObject->w274.w |= 0x100;
+                    gScriptObject->state2.w |= 0x100;
                 } else if (d2 < 0xFA) {
                     gScriptObject->motion = gScriptObject->walkMotion;
-                    gScriptObject->w274.w |= 0x100;
+                    gScriptObject->state2.w |= 0x100;
                 }
-                if (!(gScriptObject->w270.bit.toTrail)) {
+                if (!(gScriptObject->state.bit.toTrail)) {
                     if (gFieldMap.grounds[gFieldMap.triangles[gTrails[trail][point].triangle].ground] & 0x800) {
                         gScriptObject->trailPoint = point;
-                        gScriptObject->w270.w |= 0x20000;
-                        gScriptObject->w270.w |= 0x40000;
+                        gScriptObject->state.w |= 0x20000;
+                        gScriptObject->state.w |= 0x40000;
                     }
                 } else {
                     d2 = length3(gTrails[trail][point].x - (gScriptObject->x.w >> 16), gTrails[trail][point].y - (gScriptObject->y.w >> 16), gTrails[trail][point].z - (gScriptObject->z.w >> 16));
                     if ((d2 << 4) <= speed * 2) {
-                        gScriptObject->w270.w &= ~0x40000;
+                        gScriptObject->state.w &= ~0x40000;
                     }
                 }
                 a.vx = gTrails[trail][point].x - (gScriptObject->x.w >> 16);
@@ -10996,7 +10996,7 @@ void evPartyControl(void) {
                 gScriptObject->x.w += b.vx * speed;
                 gScriptObject->y.w += b.vy * speed;
                 gScriptObject->z.w += b.vz * speed;
-                gScriptObject->angle = gScriptObject->hF8 = -ratan2(gTrails[trail][point].z - (gScriptObject->z.w >> 16), gTrails[trail][point].x - (gScriptObject->x.w >> 16)) & 0xFFF;
+                gScriptObject->angle = gScriptObject->walkAngle = -ratan2(gTrails[trail][point].z - (gScriptObject->z.w >> 16), gTrails[trail][point].x - (gScriptObject->x.w >> 16)) & 0xFFF;
             done:
                 gScriptObject->triangle = triangle = gTrails[trail][point].triangle;
                 gScriptObject->ground = gFieldMap.grounds[gFieldMap.triangles[triangle].ground];
@@ -11009,22 +11009,22 @@ void evPartyControl(void) {
                 idleWaitStart();
             } else {
                 gScriptObject->motion = gScriptObject->standMotion;
-                gScriptObject->w274.w |= 0x100;
+                gScriptObject->state2.w |= 0x100;
             }
         }
-        if ((gScriptObject->hF8 & 0x8000) && !(gScriptObject->w270.w & 0x60000)) {
+        if ((gScriptObject->walkAngle & 0x8000) && !(gScriptObject->state.w & 0x60000)) {
             gScriptObject->motion = gScriptObject->standMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
         }
     } else {
-        gScriptObject->hF8 = gScriptObject->hFC | 0x8000;
+        gScriptObject->walkAngle = gScriptObject->lookAngle | 0x8000;
     }
-    if (!(gField.bits.w & 6) && !(gScriptObject->w270.w & 0x60000)) {
+    if (!(gField.bits.w & 6) && !(gScriptObject->state.w & 0x60000)) {
         if (gScriptObject->idleWait > 0) {
             gScriptObject->idleWait--;
         } else {
             gScriptObject->motion = gScriptObject->waitMotion;
-            gScriptObject->w274.w |= 0x100;
+            gScriptObject->state2.w |= 0x100;
             if (gScriptObject->idleLeft > 0) {
                 gScriptObject->idleLeft--;
             } else {
@@ -11253,10 +11253,10 @@ s32 evEndAll(void) {
     q = (FieldObject *)(i * sizeof(FieldObject) + (s32)*pp); /* one behind the last: i is 8 here; FAKE: written so that the order stays */
     q->ncalls = 0;
     gScriptWaits = 1;
-    q->w270.w &= ~0x80;
+    q->state.w &= ~0x80;
     c->slot = 0;
     c->pc = 0;
-    c->w270.w &= ~1;
+    c->state.w &= ~1;
 }
 
 /* Argument of a script command that means an object. 0xFF, 0xFE, 0xFD: the first, second, third of the party, 0xFB: itself, from 0x80 on: a character. Returns 0xFF if there is none. */
@@ -11310,7 +11310,7 @@ void evObjectRun(void) {
     }
     if (id != 0xFF) {
         object = &gMapObjects[id];
-        if (object->w38 & 0x10) {
+        if (object->flags & 0x10) {
             gScriptObject->scripts[gScriptObject->slot].callState = 0;
             object->scripts[gScriptObject->scripts[gScriptObject->slot].calledSlot].awaited = 0;
         } else if (objectHasScript(object, gScriptCode[gScriptObject->pc + 2] & 0x1F) != -1) {
@@ -11341,7 +11341,7 @@ void evObjectRunWait(void) {
     }
     if (id != 0xFF) {
         object = &gFieldMap.objects[id];
-        if (object->w38 & 0x10) {
+        if (object->flags & 0x10) {
             gScriptObject->scripts[gScriptObject->slot].callState = 0;
             object->scripts[gScriptObject->scripts[gScriptObject->slot].calledSlot].awaited = 0;
         } else {
@@ -11399,7 +11399,7 @@ void evObjectRunStarted(void) {
     id = scriptArgObject(1);
     if (id != 0xFF) {
         object = &gMapObjects[id];
-        if ((s32)object->w38 & 0x10) {
+        if ((s32)object->flags & 0x10) {
             gScriptObject->scripts[gScriptObject->slot].callState = 0;
             object->scripts[gScriptObject->scripts[gScriptObject->slot].calledSlot].awaited = 0;
         } else {
@@ -11448,10 +11448,10 @@ void evSayWait(void) {
         gScriptObject->pc += 1;
         return;
     }
-    if (gScriptObject->w38 & 0x8000) {
+    if (gScriptObject->flags & 0x8000) {
         window = windowOfObject2(gScriptObjectIndex);
         if (window != -1) {
-            if (!(gWindows[window]->w548.b[3] & 1)) {
+            if (!(gWindows[window]->state.b[3] & 1)) {
                 FieldObject *c;
 
                 window = windowOfObject(gScriptObjectIndex);
@@ -11474,10 +11474,10 @@ void evSayChoice(void) {
     if (objectHasWindow(gScriptObjectIndex) == 0) {
         s32 window = windowOfObject(gScriptObjectIndex);
 
-        gWindows[window]->w548.bit.noChoice = 0;
-        gWindows[window]->w548.bit.choice = gWindows[window]->firstChoice = gScriptCode[gScriptObject->pc + 1] >> 4;
+        gWindows[window]->state.bit.noChoice = 0;
+        gWindows[window]->state.bit.choice = gWindows[window]->firstChoice = gScriptCode[gScriptObject->pc + 1] >> 4;
         gWindows[window]->lastChoice = gScriptCode[gScriptObject->pc + 1] & 0xF;
-        gWindows[window]->w548.bit.asks = 1;
+        gWindows[window]->state.bit.asks = 1;
         gChoiceFirst = gScriptCode[gScriptObject->pc + 1] >> 4;
         gChoiceLast = gScriptCode[gScriptObject->pc + 1] & 0xF;
     }
@@ -11620,7 +11620,7 @@ s32 objectSay(s32 object, s32 unused) {
         return -1;
     }
     gFaceWaits = 1;
-    angle = (gMapObjects[object].angle + gField.h6CA + gMapObjects[object].rot.vy) & 0xFFF;
+    angle = (gMapObjects[object].angle + gField.speakerTurn + gMapObjects[object].rot.vy) & 0xFFF;
     if (((u8 *)gScriptObject->pc + (s32)gScriptCode)[3] == 0) {
         flags = gScriptObject->windowFlags;
     } else {
@@ -11651,9 +11651,9 @@ s32 objectSay(s32 object, s32 unused) {
         rows = ((s32 (*)(s32))textRows)(text);
         width = textWidth(text, gFieldMap.objects[object].speaker, window);
         if ((gFieldMap.objects[object].angle & 0xFFF) < 0x800) {
-            gFieldMap.objects[object].w270.w |= 0x10;
+            gFieldMap.objects[object].state.w |= 0x10;
         } else {
-            gFieldMap.objects[object].w270.w &= ~0x10;
+            gFieldMap.objects[object].state.w &= ~0x10;
         }
         if (((u8 *)gScriptObject->pc + (s32)gScriptCode)[3] == 0) {
             flags = gScriptObject->windowFlags;
@@ -11681,7 +11681,7 @@ s32 objectSay(s32 object, s32 unused) {
         }
         objectToScreen(object, &x, &y, -(gFieldMap.objects[object].height / 2));
         objectToScreen(gField.leader, &px, &py, 0);
-        angle = (gFieldMap.objects[object].angle + gField.h6CA + gFieldMap.objects[object].rot.vy) & 0xFFF;
+        angle = (gFieldMap.objects[object].angle + gField.speakerTurn + gFieldMap.objects[object].rot.vy) & 0xFFF;
         {
             u32 k = angle - 0x401;
 
@@ -11691,7 +11691,7 @@ s32 objectSay(s32 object, s32 unused) {
         y += gLayerScroll[1] - (rows * 13) / 2;
         switch ((flags >> 2) & 3) {
         case 0:
-            if (!(gFieldMap.objects[object].w270.bit.looksDown)) {
+            if (!(gFieldMap.objects[object].state.bit.looksDown)) {
                 switch (windowNewestPlace()) {
                 case -1:
                 case 0:
@@ -11773,8 +11773,8 @@ void leaderHeldCheck(void) {
 
     gField.bits.bit.leaderHeld = 0;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].w38 & 0x10)) {
-            gField.bits.bit.leaderHeld |= gFieldMap.objects[i].w270.bit.holdsLeader;
+        if (!(gFieldMap.objects[i].flags & 0x10)) {
+            gField.bits.bit.leaderHeld |= gFieldMap.objects[i].state.bit.holdsLeader;
         }
     }
 }
@@ -11788,22 +11788,22 @@ void scriptsRunAll(void) {
     leaderHeldCheck();
     for (i = 0; i < gFieldMap.nobjects; i++) {
         if (i == gPartyObjects[0] || i == gPartyObjects[1] || i == gPartyObjects[2]) {
-            gFieldMap.objects[i].w38 &= 0xFFF7FF3F;
+            gFieldMap.objects[i].flags &= 0xFFF7FF3F;
         } else {
-            gFieldMap.objects[i].w38 &= 0xFFF7FF7F;
+            gFieldMap.objects[i].flags &= 0xFFF7FF7F;
         }
         {
             FieldObject *q = (FieldObject *)(i * sizeof(FieldObject) + (s32)gFieldMap.objects); /* FAKE: &gFieldMap.objects[i] */
 
-            q->w270.bit.backwards = 0;
-            q->w270.bit.running = 0;
+            q->state.bit.backwards = 0;
+            q->state.bit.running = 0;
         }
-        gFieldMap.objects[i].w48 = gFieldMap.objects[i].y.w;
+        gFieldMap.objects[i].lastY = gFieldMap.objects[i].y.w;
         gFieldMap.objects[i].shadowY = gFieldMap.objects[i].y.w >> 16;
     }
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].w38 & 0x10)) {
-            if (gField.bits.bit.b3 == 0 || (i != gPartyObjects[0] && i != gPartyObjects[1] && i != gPartyObjects[2])) {
+        if (!(gFieldMap.objects[i].flags & 0x10)) {
+            if (gField.bits.bit.gathers == 0 || (i != gPartyObjects[0] && i != gPartyObjects[1] && i != gPartyObjects[2])) {
                 gScriptObject = &gFieldMap.objects[i];
                 gScriptObjectIndex = i;
                 m = 15;
@@ -11820,8 +11820,8 @@ void scriptsRunAll(void) {
                 }
                 gScriptObject->pc = gScriptObject->scripts[gScriptObject->slot].pc;
                 gScriptStops = 1;
-                if (gScriptObject->w270.bit.b7 == 1 && gScriptObject->scripts[gScriptObject->slot].entry == 2) {
-                    gScriptObject->w270.bit.b7 = 0;
+                if (gScriptObject->state.bit.usesKeyItem == 1 && gScriptObject->scripts[gScriptObject->slot].entry == 2) {
+                    gScriptObject->state.bit.usesKeyItem = 0;
                 }
                 scriptRunCommands(8);
                 gScriptObject->scripts[gScriptObject->slot].pc = gScriptObject->pc;
@@ -11845,11 +11845,11 @@ void scriptsStartArea(void) {
         gScriptObject = &gFieldMap.objects[i];
         gScriptObject->pc = scriptGetEntry(i, 2);
         if (gScriptCode[gScriptObject->pc] == 0 || i == 0) {
-            gScriptObject->w38 |= 8;
+            gScriptObject->flags |= 8;
         }
         gScriptObject->pc = scriptGetEntry(i, 3);
         if (gScriptCode[gScriptObject->pc] == 0 || i == 0) {
-            gScriptObject->w38 |= 4;
+            gScriptObject->flags |= 4;
         }
         gScriptObject->pc = scriptGetEntry(i, 0);
     }
@@ -11860,16 +11860,16 @@ void scriptsStartArea(void) {
         scriptRunCommands(0xFFFF);
         if (gFieldMap.objects[i].motion == -1) {
             gFieldMap.objects[i].motion = gFieldMap.objects[i].standMotion;
-            gFieldMap.objects[i].w274.w |= 0x100;
+            gFieldMap.objects[i].state2.w |= 0x100;
         }
-        gFieldMap.objects[i].hFC = gFieldMap.objects[i].angle - 0x400;
-        objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].hFC);
+        gFieldMap.objects[i].lookAngle = gFieldMap.objects[i].angle - 0x400;
+        objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
     }
     if (gField.leader == 0) {
         for (i = 0; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
                 gField.leader = gPartyObjects[i];
-                gFieldMap.objects[gPartyObjects[i]].w38 |= 1;
+                gFieldMap.objects[gPartyObjects[i]].flags |= 1;
                 break;
             }
         }
@@ -11914,7 +11914,7 @@ void evLeanNow(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w270.w |= 0x20000100;
+        c->state.w |= 0x20000100;
     } else {
         gField.bits.bit.leanNow = 1;
     }
@@ -11923,7 +11923,7 @@ void evLeanNow(void) {
 
 /* Command FE 01: 1: never leave the object out as off the screen. */
 void evAlwaysDrawn(void) {
-    gScriptObject->w270.bit.alwaysDrawn = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.alwaysDrawn = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -11937,13 +11937,13 @@ void evExitEffect(void) {
 void evSurfaceModel(void) {
     s32 model, n;
 
-    if (gScriptObject->w270.bit.split) {
+    if (gScriptObject->state.bit.split) {
         DrawSync(0);
         actorFree(gScriptObject->actor2);
         n = scriptArg(1);
         if (n == 0xFF) {
-            gScriptObject->w270.bit.ownModel2 = 0;
-            if (gScriptObject->w38 & 0x400000) {
+            gScriptObject->state.bit.ownModel2 = 0;
+            if (gScriptObject->flags & 0x400000) {
                 model = objectPartyPlace(gScriptObjectIndex);
                 if (model == -1) {
                     goto end;
@@ -11964,7 +11964,7 @@ void evSurfaceModel(void) {
             actorStartMotion(gScriptObject->actor2, objectMotionNumber(gScriptObject, gScriptObject->standMotion), 0);
         } else {
             gScriptObject->model2 = n;
-            gScriptObject->w270.bit.ownModel2 = 1;
+            gScriptObject->state.bit.ownModel2 = 1;
             gScriptObject->actor2 = actorCreate(gAreaModels[(s16)n].model, 0);
             actorClearFlags(gScriptObject->actor2, ACTOR_SHADOW);
             actorSetTexture(gScriptObject->actor2, 1, 0, gAreaModels[gScriptObject->model2].x, gAreaModels[gScriptObject->model2].y);
@@ -11988,8 +11988,8 @@ void evSurface(void) {
     s32 r;
 
     s = (s32)gScriptObject;
-    if (!((FieldObject *)s)->w270.bit.split) {
-        if (((FieldObject *)s)->w38 & 0x400000) {
+    if (!((FieldObject *)s)->state.bit.split) {
+        if (((FieldObject *)s)->flags & 0x400000) {
             s = objectPartyPlace(gScriptObjectIndex);
             if (s == -1) {
                 goto end;
@@ -12023,7 +12023,7 @@ void evSurface(void) {
             actorSetTexture(gScriptObject->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
             actorSetClut(gScriptObject->actor2, ((CharSlot *)s)->clutX, ((CharSlot *)s)->clutY);
         }
-        gScriptObject->w270.bit.split = 1;
+        gScriptObject->state.bit.split = 1;
         switch (gScriptCode[gScriptObject->pc + 1]) {
         case 0:
             gScriptObject->surfaceAxis = 4;
@@ -12065,9 +12065,9 @@ void evMoveThrough(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 |= 0x2000;
+        c->flags |= 0x2000;
     } else {
-        c->w38 &= ~0x2000;
+        c->flags &= ~0x2000;
     }
     gScriptObject->pc += 2;
 }
@@ -12076,13 +12076,13 @@ void evMoveThrough(void) {
 void evTurnSteps(void) {
     FieldObject *c = gScriptObject;
 
-    c->w270.bit.turns = gScriptCode[c->pc + 1];
-    if (!c->w270.bit.turns) {
-        if (c->w270.bit.turning == 1) {
+    c->state.bit.turns = gScriptCode[c->pc + 1];
+    if (!c->state.bit.turns) {
+        if (c->state.bit.turning == 1) {
             c->turnSpeed = c->oldTurnSpeed;
         }
-        gScriptObject->w270.bit.turning = 0;
-        gScriptObject->w270.bit.turnStart = 0;
+        gScriptObject->state.bit.turning = 0;
+        gScriptObject->state.bit.turnStart = 0;
     }
     gScriptObject->pc += 2;
 }
@@ -12094,13 +12094,13 @@ void evObjectTurnSteps(void) {
     if (object != 0xFF) {
         FieldMap *map = &gFieldMap;
 
-        map->objects[object].w270.bit.turns = gScriptCode[gScriptObject->pc + 1] & 1;
-        if (!map->objects[object].w270.bit.turns) {
-            if (map->objects[object].w270.bit.turning == 1) {
+        map->objects[object].state.bit.turns = gScriptCode[gScriptObject->pc + 1] & 1;
+        if (!map->objects[object].state.bit.turns) {
+            if (map->objects[object].state.bit.turning == 1) {
                 map->objects[object].turnSpeed = map->objects[object].oldTurnSpeed;
             }
-            map->objects[object].w270.bit.turning = 0;
-            map->objects[object].w270.bit.turnStart = 0;
+            map->objects[object].state.bit.turning = 0;
+            map->objects[object].state.bit.turnStart = 0;
         }
     }
     gScriptObject->pc += 3;
@@ -12142,7 +12142,7 @@ void evObjectWhite(void) {
     s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
-        if (!(gFieldMap.objects[object].w38 & 0x4000) && gScriptCode[gScriptObject->pc + 1] != 0) {
+        if (!(gFieldMap.objects[object].flags & 0x4000) && gScriptCode[gScriptObject->pc + 1] != 0) {
             s32 colors = scriptArg(3);
 
             if (gAreaIsSetUp != 0) {
@@ -12151,7 +12151,7 @@ void evObjectWhite(void) {
                 actorMakeWhiteClut(gFieldMap.objects[object].actor, 0, 0x100, colors + 0xF5);
             }
         }
-        gMapObjects[object].w270.w = (gMapObjects[object].w270.w & 0xF7FFFFFF) | ((gScriptCode[gScriptObject->pc + 1] & 1) << 27);
+        gMapObjects[object].state.w = (gMapObjects[object].state.w & 0xF7FFFFFF) | ((gScriptCode[gScriptObject->pc + 1] & 1) << 27);
     }
     if (gScriptCode[gScriptObject->pc + 1] != 0) {
         gScriptObject->pc += 5;
@@ -12201,7 +12201,7 @@ void evBattleWait(void) {
     gCommandsLeft += 0x40;
     if (gBattleStarts == 0) {
         gScriptObject->pc++;
-        gScriptObject->w270.w &= ~1;
+        gScriptObject->state.w &= ~1;
     } else {
         gScriptWaits = 1;
         gScriptObject->pc--;
@@ -12231,7 +12231,7 @@ void evAllObjectsScale(void) {
 void evTurnWait(void) {
     FieldObject *c = gScriptObject;
 
-    if ((c->ground & 0xC000) || ((c->hFC + 0x400) & 0xFFF) == (c->angle & 0xFFF)) {
+    if ((c->ground & 0xC000) || ((c->lookAngle + 0x400) & 0xFFF) == (c->angle & 0xFFF)) {
         c->pc++;
     }
     gScriptWaits = 1;
@@ -12241,7 +12241,7 @@ void evTurnWait(void) {
 void evObjectTurnWait(void) {
     s32 object = scriptArgObject(1);
 
-    if (object == 0xFF || (gMapObjects[object].ground & 0xC000) || ((gMapObjects[object].hFC + 0x400) & 0xFFF) == (gMapObjects[object].angle & 0xFFF)) {
+    if (object == 0xFF || (gMapObjects[object].ground & 0xC000) || ((gMapObjects[object].lookAngle + 0x400) & 0xFFF) == (gMapObjects[object].angle & 0xFFF)) {
         gScriptObject->pc += 2;
     }
     gScriptWaits = 1;
@@ -12249,7 +12249,7 @@ void evObjectTurnWait(void) {
 
 /* Command CA: Look where the walking command that follows leads to, before it starts. */
 void evTurnBeforeWalk(void) {
-    if (!(gScriptObject->w270.bit.turnStart)) {
+    if (!(gScriptObject->state.bit.turnStart)) {
         s32 x = scriptArgFlag(4, gScriptCode[gScriptObject->pc + 8], 0x80);
         s32 z = scriptArgFlag(6, gScriptCode[gScriptObject->pc + 8], 0x40);
 
@@ -12260,7 +12260,7 @@ void evTurnBeforeWalk(void) {
         if (gScriptObject->scripts[gScriptObject->slot].keepAngle == 0 && gScriptObject->turnSpeed != 0) {
             gScriptObject->angle = (-ratan2(z - gScriptObject->z.h.hi, x - gScriptObject->x.h.hi) & 0xFFF) | 0x8000;
         }
-        gScriptObject->w270.w |= 0x6000;
+        gScriptObject->state.w |= 0x6000;
     } else {
         gScriptObject->pc += 1;
     }
@@ -12291,7 +12291,7 @@ void evCopyShow(void) {
 
 /* Command FE 15: ... its place in the ordering table. */
 void evCopyDepth(void) {
-    gField.w690 = scriptArg(1);
+    gField.copyDepth = scriptArg(1);
     gScriptObject->pc += 3;
 }
 
@@ -12318,19 +12318,19 @@ void evNoMenu2(void) {
 
 /* Command FE 80: 1: the list of the key items does not open. */
 void evNoItemWindow(void) {
-    gField.bits.bit.b13 = gScriptCode[gScriptObject->pc + 1];
+    gField.bits.bit.noItemWindow = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
 /* Command FE 81: 1: although a script holds the leader, playerIsBusy says that he is not busy. */
 void evNotBusyWhenHeld(void) {
-    gField.bits.bit.b19 = gScriptCode[gScriptObject->pc + 1];
+    gField.bits.bit.notBusyWhenHeld = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
 /* Command FE 19: 1: the object looks for the floor under it in the air as well. */
 void evGroundInAir(void) {
-    gScriptObject->w270.bit.b19 = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.groundInAir = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -12340,8 +12340,8 @@ void evMoviePlace(void) {
     FieldObject *c = gScriptObject;
     s32 v = gScriptCode[c->pc + 1];
 
-    movie->h2E = 1;
-    movie->h30 = v;
+    movie->placeWanted = 1;
+    movie->newPlace = v;
     c->pc += 2;
 }
 
@@ -12353,13 +12353,13 @@ void evMovieStop(void) {
 
 /* Command FE 2A: 1: no ripples in water. */
 void evNoRipples(void) {
-    gScriptObject->w270.bit.noRipples = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.noRipples = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
 /* Command FE 2C: 1: no dust. */
 void evNoDust(void) {
-    gScriptObject->w270.bit.noDust = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.noDust = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -12384,25 +12384,25 @@ void evSteer(void) {
     s16 v = scriptArg(1);
 
     gScriptObject->steer = v;
-    gScriptObject->w270.w |= 0x2000000;
+    gScriptObject->state.w |= 0x2000000;
     gScriptObject->pc += 3;
 }
 
 /* Command FE 2E: ... not any more. */
 void evSteerEnd(void) {
-    gScriptObject->w270.w &= ~0x02000000;
+    gScriptObject->state.w &= ~0x02000000;
     gScriptObject->pc++;
 }
 
 /* Command FE 25: 1: the leader gets through when it pushes for a while. */
 void evPushable(void) {
-    gScriptObject->w270.bit.pushable = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.pushable = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
 /* Command FE 33: 1: do not draw the part behind the surface. */
 void evSurfacePartHide(void) {
-    gScriptObject->w270.bit.actor2Hidden = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.actor2Hidden = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -12497,7 +12497,7 @@ void evVoicePitch(void) {
     s32 voice = scriptArg(1);
     s32 frames;
 
-    gVoiceSounds[voice].h6 = scriptArg(5);
+    gVoiceSounds[voice].pitch = scriptArg(5);
     frames = scriptArg(3);
     soundPitchFade(0, 1 << (voice + 8), frames, scriptArg(5));
     gScriptObject->pc += 7;
@@ -12525,11 +12525,11 @@ void evShake(void) {
     (*(FieldObject **)0x1F800004)->pc += 7; /* FAKE: gScriptObject */
 }
 
-/* Command FE 29: This voice goes on when the area is left (w6A4 is gFieldVoicesKept). */
+/* Command FE 29: This voice goes on when the area is left (voicesKept is gFieldVoicesKept). */
 void evVoiceKeep(void) {
     s32 v = scriptArg(1);
 
-    gField.w6A4 |= 1 << ((v & 7) + 8);
+    gField.voicesKept |= 1 << ((v & 7) + 8);
     gScriptObject->pc += 3;
 }
 
@@ -12553,8 +12553,8 @@ void evHeadSide(void) {
     VECTOR v;
     s32 angle;
 
-    if (!(gScriptObject->w38 & 0x4000)) {
-        angle = (scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40) + gScriptObject->hFC + 0x400) & 0xFFF;
+    if (!(gScriptObject->flags & 0x4000)) {
+        angle = (scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40) + gScriptObject->lookAngle + 0x400) & 0xFFF;
         v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
         v.vz = -(rsin(angle) << 12) >> 12;
@@ -12562,7 +12562,7 @@ void evHeadSide(void) {
         gScriptObject->actor->look.vy = v.vy;
         gScriptObject->actor->look.vz = v.vz;
         actorStartLook(gScriptObject->actor, (MATRIX *)gScriptObject, gScriptObject->headEase);
-        if (gScriptObject->w270.bit.split) {
+        if (gScriptObject->state.bit.split) {
             switch (gScriptObject->surfaceAxis) {
             case 4:
                 v.vx = gScriptObject->surface - v.vx;
@@ -12589,8 +12589,8 @@ void evObjectHeadSide(void) {
     s32 i, angle;
 
     i = scriptArgObject(6);
-    if (i != 0xFF && !(gFieldMap.objects[i].w38 & 0x4000)) {
-        angle = (scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40) + gFieldMap.objects[i].hFC + 0x400) & 0xFFF;
+    if (i != 0xFF && !(gFieldMap.objects[i].flags & 0x4000)) {
+        angle = (scriptArgFlag(3, gScriptCode[gScriptObject->pc + 5], 0x40) + gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF;
         v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
         v.vz = -(rsin(angle) << 12) >> 12;
@@ -12598,7 +12598,7 @@ void evObjectHeadSide(void) {
         gFieldMap.objects[i].actor->look.vy = v.vy;
         gFieldMap.objects[i].actor->look.vz = v.vz;
         actorStartLook(gFieldMap.objects[i].actor, (MATRIX *)&gFieldMap.objects[i], gFieldMap.objects[i].headEase);
-        if (gFieldMap.objects[i].w270.bit.split) {
+        if (gFieldMap.objects[i].state.bit.split) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
                 v.vx = gFieldMap.objects[i].surface - v.vx;
@@ -12624,8 +12624,8 @@ void evHeadUpDown(void) {
     VECTOR v;
     s32 angle;
 
-    if (!(gScriptObject->w38 & 0x4000)) {
-        angle = (gScriptObject->hFC + 0x400) & 0xFFF;
+    if (!(gScriptObject->flags & 0x4000)) {
+        angle = (gScriptObject->lookAngle + 0x400) & 0xFFF;
         v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 3], 0x80);
         v.vz = -(rsin(angle) << 12) >> 12;
@@ -12633,7 +12633,7 @@ void evHeadUpDown(void) {
         gScriptObject->actor->look.vy = v.vy;
         gScriptObject->actor->look.vz = v.vz;
         actorStartLook(gScriptObject->actor, (MATRIX *)gScriptObject, gScriptObject->headEase);
-        if (gScriptObject->w270.bit.split) {
+        if (gScriptObject->state.bit.split) {
             switch (gScriptObject->surfaceAxis) {
             case 4:
                 v.vx = gScriptObject->surface - v.vx;
@@ -12660,8 +12660,8 @@ void evObjectHeadUpDown(void) {
     s32 i, angle;
 
     i = scriptArgObject(4);
-    if (i != 0xFF && !(gFieldMap.objects[i].w38 & 0x4000)) {
-        angle = (gFieldMap.objects[i].hFC + 0x400) & 0xFFF;
+    if (i != 0xFF && !(gFieldMap.objects[i].flags & 0x4000)) {
+        angle = (gFieldMap.objects[i].lookAngle + 0x400) & 0xFFF;
         v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 3], 0x80);
         v.vz = -(rsin(angle) << 12) >> 12;
@@ -12669,7 +12669,7 @@ void evObjectHeadUpDown(void) {
         gFieldMap.objects[i].actor->look.vy = v.vy;
         gFieldMap.objects[i].actor->look.vz = v.vz;
         actorStartLook(gFieldMap.objects[i].actor, (MATRIX *)&gFieldMap.objects[i], gFieldMap.objects[i].headEase);
-        if (gFieldMap.objects[i].w270.bit.split) {
+        if (gFieldMap.objects[i].state.bit.split) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
                 v.vx = gFieldMap.objects[i].surface - v.vx;
@@ -12696,7 +12696,7 @@ void evObjectLookAtPoint(void) {
     s32 i;
 
     i = scriptArgObject(8);
-    if (i != 0xFF && !(gFieldMap.objects[i].w38 & 0x4000)) {
+    if (i != 0xFF && !(gFieldMap.objects[i].flags & 0x4000)) {
         v.vx = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 7], 0x80);
         v.vy = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
         v.vz = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
@@ -12704,7 +12704,7 @@ void evObjectLookAtPoint(void) {
         gFieldMap.objects[i].actor->look.vy = v.vy;
         gFieldMap.objects[i].actor->look.vz = v.vz;
         actorStartLook(gFieldMap.objects[i].actor, (MATRIX *)&gFieldMap.objects[i], gScriptObject->headEase);
-        if (gFieldMap.objects[i].w270.bit.split) {
+        if (gFieldMap.objects[i].state.bit.split) {
             switch (gFieldMap.objects[i].surfaceAxis) {
             case 4:
                 v.vx = gFieldMap.objects[i].surface - v.vx;
@@ -12729,7 +12729,7 @@ void evObjectLookAtPoint(void) {
 void evLookAtPoint(void) {
     VECTOR v;
 
-    if (!(gScriptObject->w38 & 0x4000)) {
+    if (!(gScriptObject->flags & 0x4000)) {
         v.vx = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 7], 0x80);
         v.vy = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
         v.vz = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40);
@@ -12737,7 +12737,7 @@ void evLookAtPoint(void) {
         gScriptObject->actor->look.vy = v.vy;
         gScriptObject->actor->look.vz = v.vz;
         actorStartLook(gScriptObject->actor, (MATRIX *)gScriptObject, gScriptObject->headEase);
-        if (gScriptObject->w270.bit.split) {
+        if (gScriptObject->state.bit.split) {
             switch (gScriptObject->surfaceAxis) {
             case 4:
                 v.vx = gScriptObject->surface - v.vx;
@@ -12765,13 +12765,13 @@ void evObjectLookAtObject(void) {
 
     object = scriptArgObject(1);
     other = scriptArgObject(2);
-    if (other != 0xFF && object != 0xFF && !(gFieldMap.objects[other].w38 & 0x4000) && !(gFieldMap.objects[object].w38 & 0x4000)) {
+    if (other != 0xFF && object != 0xFF && !(gFieldMap.objects[other].flags & 0x4000) && !(gFieldMap.objects[object].flags & 0x4000)) {
         actorGetPointPos(gFieldMap.objects[object].actor, 1, &v);
         gFieldMap.objects[other].actor->look.vx = v.vx;
         gFieldMap.objects[other].actor->look.vy = v.vy;
         gFieldMap.objects[other].actor->look.vz = v.vz;
         actorStartLook(gFieldMap.objects[other].actor, (MATRIX *)&gFieldMap.objects[other], gFieldMap.objects[other].headEase);
-        if (gFieldMap.objects[other].w270.bit.split) {
+        if (gFieldMap.objects[other].state.bit.split) {
             switch (gFieldMap.objects[other].surfaceAxis) {
             case 4:
                 v.vx = gFieldMap.objects[other].surface - v.vx;
@@ -12797,13 +12797,13 @@ void evLookAtObject(void) {
     VECTOR v;
     s32 object = scriptArgObject(1);
 
-    if (object != 0xFF && !(gScriptObject->w38 & 0x4000) && !(gMapObjects[object].w38 & 0x4000)) {
+    if (object != 0xFF && !(gScriptObject->flags & 0x4000) && !(gMapObjects[object].flags & 0x4000)) {
         actorGetPointPos(gMapObjects[object].actor, 1, &v);
         gScriptObject->actor->look.vx = v.vx;
         gScriptObject->actor->look.vy = v.vy;
         gScriptObject->actor->look.vz = v.vz;
         actorStartLook(gScriptObject->actor, (MATRIX *)gScriptObject, gScriptObject->headEase);
-        if (gScriptObject->w270.bit.split) {
+        if (gScriptObject->state.bit.split) {
             switch (gScriptObject->surfaceAxis) {
             case 4:
                 v.vx = gScriptObject->surface - v.vx;
@@ -12828,9 +12828,9 @@ void evLookAtObject(void) {
 void evLookEnd(void) {
     FieldObject *p = gScriptObject;
 
-    if (!(p->w38 & 0x4000)) {
+    if (!(p->flags & 0x4000)) {
         actorStopLook(p->actor, &p->m);
-        if (gScriptObject->w270.bit.split) {
+        if (gScriptObject->state.bit.split) {
             actorStopLook(gScriptObject->actor2, (MATRIX *)gScriptObject);
         }
     }
@@ -12852,9 +12852,9 @@ void evObjectLookEnd(void) {
     s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
-        if (!(gFieldMap.objects[i].w38 & 0x4000)) {
+        if (!(gFieldMap.objects[i].flags & 0x4000)) {
             actorStopLook(gFieldMap.objects[i].actor, (MATRIX *)&gFieldMap.objects[i]);
-            if (gFieldMap.objects[i].w270.bit.split) {
+            if (gFieldMap.objects[i].state.bit.split) {
                 actorStopLook(gFieldMap.objects[i].actor2, (MATRIX *)&gFieldMap.objects[i]);
             }
         }
@@ -12867,7 +12867,7 @@ void partyMemberHeal(s32 slot) {
     s32 character = gParty[slot];
 
     if (character != 0xFF) {
-        gSave.chars[character].hB8 = gSave.chars[character].h16;
+        gSave.chars[character].hp = gSave.chars[character].maxHp;
     }
 }
 
@@ -12883,10 +12883,10 @@ void evHeal(void) {
 
         for (i = 0; i < 0x20; i++) {
             if (a & 1) {
-                gSave.chars[i].hB8 = gSave.chars[i].h16;
+                gSave.chars[i].hp = gSave.chars[i].maxHp;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
-                gSave.chars[i + 0x20].hB8 = gSave.chars[i + 0x20].h16;
+                gSave.chars[i + 0x20].hp = gSave.chars[i + 0x20].maxHp;
             }
             a >>= 1;
             b >>= 1;
@@ -12909,7 +12909,7 @@ void evHeal(void) {
         break;
     default:
         if (who < 0x2C) {
-            gSave.chars[who].hB8 = gSave.chars[who].h16;
+            gSave.chars[who].hp = gSave.chars[who].maxHp;
         }
         break;
     }
@@ -12921,7 +12921,7 @@ void partyMemberMakeIll(s32 slot, s32 ailments) {
     s32 character = gParty[slot];
 
     if (character != 0xFF) {
-        gSave.chars[character].wB0 |= ailments;
+        gSave.chars[character].status |= ailments;
     }
 }
 
@@ -12930,7 +12930,7 @@ void partyMemberCure(s32 slot, s32 ailments) {
     s32 character = gParty[slot];
 
     if (character != 0xFF) {
-        gSave.chars[character].wB0 &= (ailments ^ 0xFF) | ~0xFF;
+        gSave.chars[character].status &= (ailments ^ 0xFF) | ~0xFF;
     }
 }
 
@@ -12949,10 +12949,10 @@ void evMakeIll(void) {
 
         for (i = 0; i < 0x20; i++) {
             if (a & 1) {
-                gSave.chars[i].wB0 |= ailments;
+                gSave.chars[i].status |= ailments;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
-                gSave.chars[i + 0x20].wB0 |= ailments;
+                gSave.chars[i + 0x20].status |= ailments;
             }
             a >>= 1;
             b >>= 1;
@@ -12975,7 +12975,7 @@ void evMakeIll(void) {
         break;
     default:
         if (who < 0x2C) {
-            gSave.chars[who].wB0 |= ailments;
+            gSave.chars[who].status |= ailments;
         }
         break;
     }
@@ -12997,10 +12997,10 @@ void evCure(void) {
 
         for (i = 0; i < 0x20; i++) {
             if (a & 1) {
-                gSave.chars[i].wB0 &= (ailments ^ 0xFF) | ~0xFF;
+                gSave.chars[i].status &= (ailments ^ 0xFF) | ~0xFF;
             }
             if ((b & 1) && i + 0x20 < 0x2C) {
-                gSave.chars[i + 0x20].wB0 &= (ailments ^ 0xFF) | ~0xFF;
+                gSave.chars[i + 0x20].status &= (ailments ^ 0xFF) | ~0xFF;
             }
             a >>= 1;
             b >>= 1;
@@ -13023,7 +13023,7 @@ void evCure(void) {
         break;
     default:
         if (who < 0x2C) {
-            gSave.chars[who].wB0 &= (ailments ^ 0xFF) | ~0xFF;
+            gSave.chars[who].status &= (ailments ^ 0xFF) | ~0xFF;
         }
         break;
     }
@@ -13035,7 +13035,7 @@ void evVarHp(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
-        variableSet(scriptArgU16(1), gSave.chars[character].hB8);
+        variableSet(scriptArgU16(1), gSave.chars[character].hp);
     } else {
         variableSet(scriptArgU16(1), 0);
     }
@@ -13052,10 +13052,10 @@ void evHpSet(void) {
         if (hp <= 0) {
             hp = 1;
         }
-        if (gSave.chars[character].h16 < hp) {
-            hp = gSave.chars[character].h16;
+        if (gSave.chars[character].maxHp < hp) {
+            hp = gSave.chars[character].maxHp;
         }
-        gSave.chars[character].hB8 = hp;
+        gSave.chars[character].hp = hp;
     }
     gScriptObject->pc += 6;
 }
@@ -13065,12 +13065,12 @@ void evHpAdd(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
-        s32 hp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) + gSave.chars[character].hB8;
+        s32 hp = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) + gSave.chars[character].hp;
 
-        if (gSave.chars[character].h16 < hp) {
-            hp = gSave.chars[character].h16;
+        if (gSave.chars[character].maxHp < hp) {
+            hp = gSave.chars[character].maxHp;
         }
-        gSave.chars[character].hB8 = hp;
+        gSave.chars[character].hp = hp;
     }
     gScriptObject->pc += 6;
 }
@@ -13081,15 +13081,15 @@ void evHpSub(void) {
     s32 hp;
 
     if (character != 0xFF) {
-        if (((s32)gSave.chars[character].wA8 | gSave.chars[character].wB0) & 8) {
-            hp = gSave.chars[character].hB8 - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) * 2;
+        if (((s32)gSave.chars[character].itemStatus | gSave.chars[character].status) & 8) {
+            hp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80) * 2;
         } else {
-            hp = gSave.chars[character].hB8 - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
+            hp = gSave.chars[character].hp - scriptArgFlag(1, gScriptCode[gScriptObject->pc + 5], 0x80);
         }
         if (hp <= 0) {
             hp = 1;
         }
-        gSave.chars[character].hB8 = hp;
+        gSave.chars[character].hp = hp;
     }
     gScriptObject->pc += 6;
 }
@@ -13099,17 +13099,17 @@ void evVarAilments(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
-        variableSet(scriptArgU16(1), (gSave.chars[character].wA8 | (s32)gSave.chars[character].wB0) & 0xFF);
+        variableSet(scriptArgU16(1), (gSave.chars[character].itemStatus | (s32)gSave.chars[character].status) & 0xFF);
     }
     gScriptObject->pc += 5;
 }
 
-/* Command FE 64: Object bit 10 of w274: actorSetFlags(actor, 0x100). */
+/* Command FE 64: Object bit 10 of state2 (actorFlag8): actorSetFlags(actor, 0x100). */
 void evObjectActorFlag(void) {
     s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
-        gMapObjects[object].w274.bit.b10 = gScriptCode[gScriptObject->pc + 1];
+        gMapObjects[object].state2.bit.actorFlag8 = gScriptCode[gScriptObject->pc + 1];
     }
     gScriptObject->pc += 3;
 }
@@ -13160,22 +13160,22 @@ void evGameReset(void) {
         gScriptVars[i + 0x200] = 0;
     }
     gScriptVars[0x1A] = kept;
-    gSave.h2310[0x1A] = kept;
+    gSave.story[0x1A] = kept;
     v = gDiscNumber - 1;
     gScriptVars[0x21] = v;
-    gSave.h2310[0x21] = v;
+    gSave.story[0x21] = v;
     gScriptObject->pc += 1;
 }
 
 /* Command FE 3F: A new game begins. After the end of an old one the things of that one stay. */
 void evGameNew(void) {
-    if (gSave.h2310[0x3F] == 0) {
+    if (gSave.story[0x3F] == 0) {
         saveDataInitNewGame();
         newGameParty();
-        gSave.h37C4 = 0x203;
+        gSave.windowPictures = 0x203;
     } else {
         newGameParty();
-        gSave.w2710[1] |= 0x30000000;
+        gSave.keyItems[1] |= 0x30000000;
     }
     gScriptObject->pc += 1;
 }
@@ -13186,7 +13186,7 @@ void evPartySteps(void) {
 
     for (i = 0; i < 3; i++) {
         if (gPartyObjects[i] != 0xFF) {
-            gFieldMap.objects[gPartyObjects[i]].w270.bit.hasSteps = gScriptCode[gScriptObject->pc + 1];
+            gFieldMap.objects[gPartyObjects[i]].state.bit.hasSteps = gScriptCode[gScriptObject->pc + 1];
         }
     }
     gScriptObject->pc += 2;
@@ -13201,9 +13201,9 @@ void evObjectStepSound(void) {
         sound = scriptArg(3);
         gMapObjects[object].stepSounds[gScriptCode[gScriptObject->pc + 1]] = sound;
         if (sound == 0xFF) {
-            gScriptObject->w270.w &= ~0x1000000;
+            gScriptObject->state.w &= ~0x1000000;
         } else {
-            gScriptObject->w270.w |= 0x1000000;
+            gScriptObject->state.w |= 0x1000000;
         }
     }
     gScriptObject->pc += 5;
@@ -13211,9 +13211,9 @@ void evObjectStepSound(void) {
 
 /* Command FE 40: The steps of the object are heard: like those of which character. Not for the party. */
 void evStepsLike(void) {
-    if (!(gScriptObject->w38 & 0x400000)) {
+    if (!(gScriptObject->flags & 0x400000)) {
         gScriptObject->character = scriptArg(1);
-        gScriptObject->w270.w |= 0x1000000;
+        gScriptObject->state.w |= 0x1000000;
     }
     gScriptObject->pc += 3;
 }
@@ -13242,18 +13242,18 @@ void evPadShake(void) {
 /* How often an element in a grid can be used: write it. */
 void gridUsesWrite(s32 place, s32 character, s32 uses) {
     if (!(place & 1)) {
-        gSave.b3374[(place >> 1) + character * 22] = uses | (gSave.b3374[(place >> 1) + character * 22] & 0xF0);
+        gSave.gridUses[(place >> 1) + character * 22] = uses | (gSave.gridUses[(place >> 1) + character * 22] & 0xF0);
     } else {
-        gSave.b3374[(place >> 1) + character * 22] = (gSave.b3374[(place >> 1) + character * 22] & 0xF) | (uses << 4);
+        gSave.gridUses[(place >> 1) + character * 22] = (gSave.gridUses[(place >> 1) + character * 22] & 0xF) | (uses << 4);
     }
 }
 
 /* ... read it. */
 s32 gridUsesRead(s32 place, s32 character) {
     if (!(place & 1)) {
-        return gSave.b3374[(place >> 1) + character * 22] & 0xF;
+        return gSave.gridUses[(place >> 1) + character * 22] & 0xF;
     }
-    return gSave.b3374[(place >> 1) + character * 22] >> 4;
+    return gSave.gridUses[(place >> 1) + character * 22] >> 4;
 }
 
 /* Take all elements out of a grid, back to the others. */
@@ -13261,11 +13261,11 @@ void gridTakeAllOut(s32 character) {
     s32 i;
 
     for (i = 0; i < 0x30; i++) {
-        if ((gSave.chars[character].h40[i] & 0x1FF) < 0x80) {
+        if ((gSave.chars[character].grid[i] & 0x1FF) < 0x80) {
             u8 uses = gridUsesRead(i, character);
 
-            elementsGive(gSave.chars[character].h40[i] & 0x1FF, uses, 1);
-            gSave.chars[character].h40[i] &= 0xC000;
+            elementsGive(gSave.chars[character].grid[i] & 0x1FF, uses, 1);
+            gSave.chars[character].grid[i] &= 0xC000;
             gridUsesWrite(i, character, 0);
         }
     }
@@ -13282,9 +13282,9 @@ void evPartyBreakUp(void) {
             if ((u32)gSave.recruited[i >> 5] & (1 << (i & 0x1F))) {
                 gridTakeAllOut(i);
                 for (j = 0; j < 3; j++) {
-                    if (gSave.chars[i].h24[j] != 0) {
-                        thingGive(gSave.chars[i].h24[j]);
-                        gSave.chars[i].h24[j] = 0;
+                    if (gSave.chars[i].accessories[j] != 0) {
+                        thingGive(gSave.chars[i].accessories[j]);
+                        gSave.chars[i].accessories[j] = 0;
                     }
                 }
             }
@@ -13293,15 +13293,15 @@ void evPartyBreakUp(void) {
         b = gSave.recruited[1];
         gSave.recruited[0] = 1;
         gSave.recruited[1] = 0;
-        gSave.w3794[1] = 0;
+        gSave.pinned[1] = 0;
         gSave.gone[0] = 0;
         gSave.gone[1] = 0;
-        gSave.w3794[0] = 1;
-        gSave.w37BC[0] = a;
-        gSave.w37BC[1] = b;
+        gSave.pinned[0] = 1;
+        gSave.oldFriends[0] = a;
+        gSave.oldFriends[1] = b;
     } else {
-        gSave.recruited[0] |= gSave.w37BC[0];
-        gSave.recruited[1] |= gSave.w37BC[1];
+        gSave.recruited[0] |= gSave.oldFriends[0];
+        gSave.recruited[1] |= gSave.oldFriends[1];
     }
     gScriptObject->pc += 2;
 }
@@ -13320,20 +13320,20 @@ void evVarSong(void) {
 
 /* Command FE 83: Clear bit 5 of the second of the 24 variables that the scripts of the battles keep. (resultDrops should do it as well when item 0x25 is won, but its test is never true.) */
 void evBattleVarBit5Off(void) {
-    gSave.h2310[0x1E9] &= ~0x20;
+    gSave.story[0x1E9] &= ~0x20;
     gScriptVars[0x1E9] &= ~0x20;
     gScriptObject->pc++;
 }
 
 /* Command FE 82: variable = level stars. */
 void evVarStars(void) {
-    variableSet(scriptArgU16(1), gSave.h30AC);
+    variableSet(scriptArgU16(1), gSave.stars);
     gScriptObject->pc += 3;
 }
 
 /* Command FE 6D: All level stars can be used for summons again. */
 void evSummonStarsBack(void) {
-    gSave.h30AE = gSave.h30AC;
+    gSave.summonStars = gSave.stars;
     gScriptObject->pc++;
 }
 
@@ -13408,10 +13408,10 @@ void evLeader(void) {
 
     if (object != 0xFF) {
         for (i = 0; i < gFieldMap.nobjects; i++) {
-            gFieldMap.objects[i].w38 &= ~1;
+            gFieldMap.objects[i].flags &= ~1;
         }
         gField.leader = object;
-        ((FieldObject *)(object * sizeof(FieldObject) + (s32)gMapObjects))->w38 |= 1; /* FAKE: gMapObjects[object] */
+        ((FieldObject *)(object * sizeof(FieldObject) + (s32)gMapObjects))->flags |= 1; /* FAKE: gMapObjects[object] */
     }
     gScriptObject->pc += 2;
 }
@@ -13421,9 +13421,9 @@ void evInvisible(void) {
     FieldObject *c = gScriptObject;
 
     if (gScriptCode[c->pc + 1] == 0) {
-        c->w38 &= ~0x100000;
+        c->flags &= ~0x100000;
     } else {
-        c->w38 |= 0x100000;
+        c->flags |= 0x100000;
     }
     gScriptObject->pc += 2;
 }
@@ -13453,7 +13453,7 @@ void evPartyFirst(void) {
 
 /* Command FE 6A: Turn the angles that decide if a speaker looks left or right. */
 void evSpeakerSideTurn(void) {
-    gField.h6CA = scriptArg(1);
+    gField.speakerTurn = scriptArg(1);
     gScriptObject->pc += 3;
 }
 
@@ -13465,32 +13465,32 @@ void evKidElements(void) {
 
     if (gScriptCode[gScriptObject->pc + 1] == 0) {
         for (i = 0; i < 0x18; i++) {
-            gSave.h2310[0x1CA + i] = gScriptVars[0x1CA + i] = 0;
-            gSave.h2310[0x19A + i] = gScriptVars[0x19A + i] = 0;
+            gSave.story[0x1CA + i] = gScriptVars[0x1CA + i] = 0;
+            gSave.story[0x19A + i] = gScriptVars[0x19A + i] = 0;
         }
         for (i = 0; i < 0x30; i++) {
-            element = gSave.chars[1].h40[i] & 0x1FF;
+            element = gSave.chars[1].grid[i] & 0x1FF;
             if (element < 0x80) {
                 gScriptVars[0x19A + i] = element;
-                gSave.h2310[0x19A + i] = element;
-                gSave.chars[1].h40[i] &= 0xC000;
+                gSave.story[0x19A + i] = element;
+                gSave.chars[1].grid[i] &= 0xC000;
                 uses = gridUsesRead(i, 1);
                 gridUsesWrite(i, 1, 0);
                 if (!(i & 1)) {
-                    gSave.h2310[0x1CA + (i >> 1)] = gScriptVars[0x1CA + (i >> 1)] |= uses & 0xFF;
+                    gSave.story[0x1CA + (i >> 1)] = gScriptVars[0x1CA + (i >> 1)] |= uses & 0xFF;
                 } else {
-                    gSave.h2310[0x1CA + (i >> 1)] = gScriptVars[0x1CA + (i >> 1)] |= (uses & 0xFF) << 4;
+                    gSave.story[0x1CA + (i >> 1)] = gScriptVars[0x1CA + (i >> 1)] |= (uses & 0xFF) << 4;
                 }
             }
         }
     } else {
         for (i = 0; i < 0x30; i++) {
-            elementsGive(gSave.h2310[0x19A + i], (gSave.h2310[0x1CA + i] >> ((i & 1) << 2)) & 0xF, 1);
-            gSave.h2310[0x19A + i] = 0;
+            elementsGive(gSave.story[0x19A + i], (gSave.story[0x1CA + i] >> ((i & 1) << 2)) & 0xF, 1);
+            gSave.story[0x19A + i] = 0;
             gScriptVars[0x19A + i] = 0;
         }
         for (i = 0; i < 0x18; i++) {
-            gScriptVars[0x1CA + i] = gSave.h2310[0x1CA + i] = 0;
+            gScriptVars[0x1CA + i] = gSave.story[0x1CA + i] = 0;
         }
     }
     gScriptObject->pc += 2;
@@ -13561,26 +13561,26 @@ void evSaveAtEnd(void) {
 
     if (scriptNotNow() == 0) {
         for (i = 0; i < 0x2C; i++) {
-            if (((u32)gSave.recruited[i >> 5] | gSave.w37BC[i >> 5]) & (1 << (i & 0x1F))) {
+            if (((u32)gSave.recruited[i >> 5] | gSave.oldFriends[i >> 5]) & (1 << (i & 0x1F))) {
                 gridTakeAllOut(i);
-                if (gSave.chars[i].h20 != 0) {
-                    thingGive(gSave.chars[i].h20);
-                    gSave.chars[i].h20 = 0;
+                if (gSave.chars[i].weapon != 0) {
+                    thingGive(gSave.chars[i].weapon);
+                    gSave.chars[i].weapon = 0;
                 }
-                if (gSave.chars[i].h22 != 0) {
-                    thingGive(gSave.chars[i].h22);
-                    gSave.chars[i].h22 = 0;
+                if (gSave.chars[i].armor != 0) {
+                    thingGive(gSave.chars[i].armor);
+                    gSave.chars[i].armor = 0;
                 }
                 for (j = 0; j < 3; j++) {
-                    if (gSave.chars[i].h24[j] != 0) {
-                        thingGive(gSave.chars[i].h24[j]);
-                        gSave.chars[i].h24[j] = 0;
+                    if (gSave.chars[i].accessories[j] != 0) {
+                        thingGive(gSave.chars[i].accessories[j]);
+                        gSave.chars[i].accessories[j] = 0;
                     }
                 }
             }
         }
         gScriptVars[0x3F] = 3;
-        gSave.h2310[0x3F] = 3;
+        gSave.story[0x3F] = 3;
         menuProgramLoad(3);
         {
             FieldObject *c = gScriptObject;
@@ -13628,7 +13628,7 @@ void evAlwaysRun(void) {
 
 /* Command FE 5F: 1: never leave out the motions of the object. */
 void evEveryFrame(void) {
-    gScriptObject->w274.bit.everyFrame = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state2.bit.everyFrame = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -13701,9 +13701,9 @@ void evCharStrip(void) {
 
     gridTakeAllOut(character);
     for (i = 0; i < 3; i++) {
-        if (gSave.chars[character].h24[i] != 0) {
-            thingGive(gSave.chars[character].h24[i]);
-            gSave.chars[character].h24[i] = 0;
+        if (gSave.chars[character].accessories[i] != 0) {
+            thingGive(gSave.chars[character].accessories[i]);
+            gSave.chars[character].accessories[i] = 0;
         }
     }
     gScriptObject->pc += 3;
@@ -13713,8 +13713,8 @@ void evCharStrip(void) {
 void evCharWeapon(void) {
     s32 weapon = scriptArg(3);
 
-    itemsGive(gSave.chars[scriptArg(1)].h20, 1);
-    gSave.chars[scriptArg(1)].h20 = weapon;
+    itemsGive(gSave.chars[scriptArg(1)].weapon, 1);
+    gSave.chars[scriptArg(1)].weapon = weapon;
     gScriptObject->pc += 5;
 }
 
@@ -13728,17 +13728,17 @@ void scriptGridPutLast(s32 level) {
     place = 0;
     for (; i < level; i++) {
         if (i == level - 1) {
-            place += bitsCountBoth(gSave.chars[character].h30[i], 0xFF);
+            place += bitsCountBoth(gSave.chars[character].gridOpen[i], 0xFF);
         } else {
-            place += bitsCountBoth(gSave.chars[character].h30[i], 0xFFFF);
+            place += bitsCountBoth(gSave.chars[character].gridOpen[i], 0xFFFF);
         }
     }
     place--;
-    old = gSave.chars[character].h40[place] & 0x1FF;
+    old = gSave.chars[character].grid[place] & 0x1FF;
     if (old != 0 && old < 0x80) {
         elementsGive(old, 1, 1);
     }
-    gSave.chars[character].h40[place] = (scriptArg(3) - 0x200) | (gSave.chars[character].h40[place] & 0xC000);
+    gSave.chars[character].grid[place] = (scriptArg(3) - 0x200) | (gSave.chars[character].grid[place] & 0xC000);
     gScriptObject->pc += 5;
 }
 
@@ -13798,7 +13798,7 @@ void evSergeColor(void) {
 void evIfWindowPicture(void) {
     s32 n = scriptArg(1);
 
-    if ((gSave.h37C4 >> n) & 1) {
+    if ((gSave.windowPictures >> n) & 1) {
         gScriptObject->pc += 5;
     } else {
         gScriptObject->pc = scriptArgU16(3);
@@ -13809,7 +13809,7 @@ void evIfWindowPicture(void) {
 void evWindowPictureFound(void) {
     s32 n = scriptArg(1);
 
-    gSave.h37C4 |= 1 << n;
+    gSave.windowPictures |= 1 << n;
     gScriptObject->pc += 3;
 }
 
@@ -13849,7 +13849,7 @@ void evKidFace(void) {
 
 /* Command FE 5A: 1: the light of the object does not depend on the floor. */
 void evOwnLight(void) {
-    gScriptObject->w270.bit.ownLight = gScriptCode[gScriptObject->pc + 1];
+    gScriptObject->state.bit.ownLight = gScriptCode[gScriptObject->pc + 1];
     gScriptObject->pc += 2;
 }
 
@@ -13859,14 +13859,14 @@ void evDrawMode(void) {
 
     switch (gScriptCode[c->pc + 1]) {
     case 0:
-        c->w270.w &= ~0x40000000;
+        c->state.w &= ~0x40000000;
         break;
     case 1:
-        c->w270.w |= 0x40000000;
+        c->state.w |= 0x40000000;
         break;
     default:
-        gScriptObject->w270.w |= 0x40000000;
-        gScriptObject->w274.b[0] = gScriptCode[gScriptObject->pc + 1];
+        gScriptObject->state.w |= 0x40000000;
+        gScriptObject->state2.b[0] = gScriptCode[gScriptObject->pc + 1];
         break;
     }
     gScriptObject->pc += 2;
@@ -14031,7 +14031,7 @@ s32 windowNewestPlace(void) {
     for (i = 0; i < 4; i++) {
         if (gWindowIsOpen[i] != 0) {
             r = 1;
-            if (gWindows[i]->w548.bit.under == 1) {
+            if (gWindows[i]->state.bit.under == 1) {
                 return r;
             }
         }
@@ -14047,7 +14047,7 @@ s32 windowWaitsForPlayer(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (gWindowIsOpen[i] != 0 && gWindows[i]->w548.bit.waits == 1) {
+        if (gWindowIsOpen[i] != 0 && gWindows[i]->state.bit.waits == 1) {
             return 1;
         }
     }
@@ -14070,7 +14070,7 @@ s32 windowIsOpen(void) {
 void fieldWindowClose(s32 i) {
     memFree(gWindows[i]->lineEnds);
     memFree(gWindows[i]->letters);
-    memFree(gWindows[i]->w2C);
+    memFree(gWindows[i]->zeros);
     memFree(gWindows[i]);
     gWindowIsOpen[i] = 0;
     gAllCapitals[i] = 0;
@@ -14093,7 +14093,7 @@ void windowsCloseAll(void) {
 void windowLinesUp(FieldWindow *window) {
     if (window->row >= window->rows) {
         window->scroll = 6;
-        window->w548.w |= 0x8000;
+        window->state.w |= 0x8000;
     }
 }
 
@@ -14289,7 +14289,7 @@ s32 keyItemNameNumber(s32 keyItem) {
 
 /* Is a key item there? Number of its name, 0: no. */
 s32 keyItemOwned(s32 keyItem) {
-    if (!(gSave.w2710[keyItem >> 5] & (1 << (keyItem & 0x1F)))) {
+    if (!(gSave.keyItems[keyItem >> 5] & (1 << (keyItem & 0x1F)))) {
         return 0;
     }
     return keyItem + 1;
@@ -14299,10 +14299,10 @@ s32 keyItemOwned(s32 keyItem) {
 void keyItemSet(s32 keyItem, s32 on) {
     if (on == 0) {
         keyItem--;
-        gSave.w2710[keyItem >> 5] &= ~(1 << (keyItem & 0x1F));
+        gSave.keyItems[keyItem >> 5] &= ~(1 << (keyItem & 0x1F));
     } else {
         keyItem--;
-        gSave.w2710[keyItem >> 5] |= 1 << (keyItem & 0x1F);
+        gSave.keyItems[keyItem >> 5] |= 1 << (keyItem & 0x1F);
     }
 }
 
@@ -14329,7 +14329,7 @@ void keyItemListMake(void) {
     }
     i = j = 0;
     for (; j < 64; j++) {
-        if (gSave.w2710[j >> 5] & (1 << (j & 0x1F))) {
+        if (gSave.keyItems[j >> 5] & (1 << (j & 0x1F))) {
             there[i++] = j;
         }
     }
@@ -14688,14 +14688,14 @@ void windowsRun(u32 *ot, s32 buffer) {
             if (gWindowIsOpen[i] == 0 || gWindows[i]->order != j) {
                 continue;
             }
-            if (!gWindows[i]->w548.bit.noChoice && gWindows[i]->order == 0) {
+            if (!gWindows[i]->state.bit.noChoice && gWindows[i]->order == 0) {
                 gField.bits.bit.windowAsks = 1;
             }
-            if (gWindows[i]->w548.bit.number == 1 && gWindows[i]->order == 0) {
+            if (gWindows[i]->state.bit.number == 1 && gWindows[i]->order == 0) {
                 gField.bits.bit.windowAsks = 1;
             }
             if (gWindows[i]->size == 0x1000) {
-                if (gWindows[i]->w548.bit.number == 1 && gWindows[i]->order == 0) {
+                if (gWindows[i]->state.bit.number == 1 && gWindows[i]->order == 0) {
                     if (gPressed & 0x1000) {
                         if (gWindows[i]->digits[gWindows[i]->digit] < 9) {
                             gWindows[i]->digits[gWindows[i]->digit]++;
@@ -14731,27 +14731,27 @@ void windowsRun(u32 *ot, s32 buffer) {
                     }
                     variableSet(0x18, s->number);
                 }
-                if (!gWindows[i]->w548.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->w548.bit.busy) {
+                if (!gWindows[i]->state.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->state.bit.busy) {
                     if (gPressed & 0x1000) {
-                        gWindows[i]->w548.bit.choice--;
-                        if (gWindows[i]->w548.bit.choice < gWindows[i]->firstChoice) {
-                            gWindows[i]->w548.bit.choice = gWindows[i]->lastChoice;
+                        gWindows[i]->state.bit.choice--;
+                        if (gWindows[i]->state.bit.choice < gWindows[i]->firstChoice) {
+                            gWindows[i]->state.bit.choice = gWindows[i]->lastChoice;
                         }
                     }
                     if (gPressed & 0x4000) {
-                        gWindows[i]->w548.bit.choice++;
-                        if (gWindows[i]->w548.bit.choice > gWindows[i]->lastChoice) {
-                            gWindows[i]->w548.bit.choice = gWindows[i]->firstChoice;
+                        gWindows[i]->state.bit.choice++;
+                        if (gWindows[i]->state.bit.choice > gWindows[i]->lastChoice) {
+                            gWindows[i]->state.bit.choice = gWindows[i]->firstChoice;
                         }
                     }
                 }
-                if (gWindows[i]->w548.bit.fadesIn) {
+                if (gWindows[i]->state.bit.fadesIn) {
                     if (gWindows[i]->light < 0x80) {
                         gWindows[i]->light += gFrames * 2;
                     }
                 }
                 for (n = 0; n < gFrames; n++) {
-                    if (gWindows[i]->w548.bit.scrolls) {
+                    if (gWindows[i]->state.bit.scrolls) {
                         if (gWindows[i]->scroll != 0) {
                             for (k = 0; k < gWindows[i]->nletters; k++) {
                                 gWindows[i]->letters[k].y0 -= 2;
@@ -14761,28 +14761,28 @@ void windowsRun(u32 *ot, s32 buffer) {
                         }
                         gWindows[i]->nletters -= gWindows[i]->lineEnds[0];
                         memcpy(gWindows[i]->letters, (SPRT *)(gWindows[i]->lineEnds[0] * sizeof(SPRT) + (s32)gWindows[i]->letters), gWindows[i]->nletters * sizeof(SPRT));
-                        memcpy(gWindows[i]->w2C, (u16 *)(gWindows[i]->lineEnds[0] * sizeof(u16) + (s32)gWindows[i]->w2C), gWindows[i]->nletters * sizeof(u16));
+                        memcpy(gWindows[i]->zeros, (u16 *)(gWindows[i]->lineEnds[0] * sizeof(u16) + (s32)gWindows[i]->zeros), gWindows[i]->nletters * sizeof(u16));
                         s->scrolled = gWindows[i]->lineEnds[0];
                         for (k = 0; k < gWindows[i]->rows - 1; k++) {
                             gWindows[i]->lineEnds[k] = gWindows[i]->lineEnds[k + 1] - s->scrolled;
                         }
                         gWindows[i]->row--;
                         gWindows[i]->letterY -= 13;
-                        gWindows[i]->w548.bit.scrolls = 0;
+                        gWindows[i]->state.bit.scrolls = 0;
                         break;
                     }
                     if (gWindows[i]->pause > 0) {
                         if (gWindows[i]->pause != 0xFF) {
                             gWindows[i]->pause -= gFrames;
                         }
-                        if (!gWindows[i]->w548.bit.busy) {
+                        if (!gWindows[i]->state.bit.busy) {
                             goto wait;
                         }
                         break;
                     }
                     if (gWindows[i]->text >= gWindows[i]->textEnd) {
-                        if (gWindows[i]->w548.bit.fades) {
-                            gWindows[i]->w548.bit.fadesIn = 0;
+                        if (gWindows[i]->state.bit.fades) {
+                            gWindows[i]->state.bit.fadesIn = 0;
                             gWindows[i]->light += gFrames * 2;
                             if (gWindows[i]->light < 0x100) {
                                 break;
@@ -14796,37 +14796,37 @@ void windowsRun(u32 *ot, s32 buffer) {
                         case 0x00: /* end of the text: back to the text around it, or wait for a button */
                             n--;
                         wait:
-                            if (gWindows[i]->w548.bit.nest != 0) {
-                                if (gWindows[i]->w548.bit.nest == 1) {
+                            if (gWindows[i]->state.bit.nest != 0) {
+                                if (gWindows[i]->state.bit.nest == 1) {
                                     gWindows[i]->text = gWindows[i]->next;
                                     gWindows[i]->textEnd = gWindows[i]->nextEnd;
-                                    gWindows[i]->w548.bit.nest = 0;
+                                    gWindows[i]->state.bit.nest = 0;
                                     gWordCase[i] = 0;
                                     gNameEndings[i] = 0;
                                 } else {
                                     gWindows[i]->text = gWindows[i]->next2;
                                     gWindows[i]->textEnd = gWindows[i]->nextEnd2;
-                                    gWindows[i]->w548.bit.nest = 1;
+                                    gWindows[i]->state.bit.nest = 1;
                                 }
                                 break;
                             }
                             if (gWindows[i]->order != 0) {
                                 goto out;
                             }
-                            if (gWindows[i]->w548.bit.number) {
+                            if (gWindows[i]->state.bit.number) {
                                 for (k = 0; k < gWindows[i]->ndigits; k++) {
                                     gWindows[i]->letters[gWindows[i]->firstDigit + k].u0 = gWindows[i]->digitTex[gWindows[i]->digits[k]].u;
                                     gWindows[i]->letters[gWindows[i]->firstDigit + k].v0 = gWindows[i]->digitTex[gWindows[i]->digits[k]].v;
                                     gWindows[i]->letters[gWindows[i]->firstDigit + k].clut = gWindows[i]->digitTex[gWindows[i]->digits[k]].clut;
                                 }
                             }
-                            gWindows[i]->w548.bit.busy = 0;
+                            gWindows[i]->state.bit.busy = 0;
                             s->waits = 1;
                             if (!(gJustPressed & 0x20)) {
                                 goto out;
                             }
-                            if (!gWindows[i]->w548.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->w548.bit.busy) {
-                                gMapObjects[gWindows[i]->object].answer = gWindows[i]->w548.bit.choice;
+                            if (!gWindows[i]->state.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->state.bit.busy) {
+                                gMapObjects[gWindows[i]->object].answer = gWindows[i]->state.bit.choice;
                             }
                             gWindows[i]->pause = 0;
                             s->waits = 0;
@@ -14907,15 +14907,15 @@ void windowsRun(u32 *ot, s32 buffer) {
                             gWindows[i]->text = gWindows[i]->textEnd + 1;
                             gWindows[i]->text++;
                             n = 0xFF;
-                            if (!gWindows[i]->w548.bit.noChoice) {
-                                gWindows[i]->w548.bit.busy = 0;
+                            if (!gWindows[i]->state.bit.noChoice) {
+                                gWindows[i]->state.bit.busy = 0;
                             } else {
-                                gWindows[i]->w548.bit.waits = 0;
+                                gWindows[i]->state.bit.waits = 0;
                             }
                             break;
                         case 0x1B: /* name of a button */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             s->text = fieldTextGet(3, buttonForAction(0, *gWindows[i]->text));
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
@@ -14926,7 +14926,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             break;
                         case 0x19: /* name of the thing in a variable */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             s->text = fieldTextGet(0, variableGet(*gWindows[i]->text * 2 + 0x1A));
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
@@ -14937,7 +14937,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             break;
                         case 0x07: /* name of a thing */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             s->text = fieldTextGet(0, gWindows[i]->text[0] | (gWindows[i]->text[1] << 8));
                             gWindows[i]->text++;
                             gWindows[i]->text++;
@@ -15000,23 +15000,23 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 }
                             }
                             gWindows[i]->text++;
-                            if (gWindows[i]->w548.bit.nest == 0) {
+                            if (gWindows[i]->state.bit.nest == 0) {
                                 gWindows[i]->next = gWindows[i]->text;
                                 gWindows[i]->nextEnd = gWindows[i]->textEnd;
-                                gWindows[i]->w548.bit.nest = 1;
+                                gWindows[i]->state.bit.nest = 1;
                                 gWindows[i]->text = s->text;
                                 gWindows[i]->textEnd = s->text + 0x100;
                             } else {
                                 gWindows[i]->next2 = gWindows[i]->text;
                                 gWindows[i]->nextEnd2 = gWindows[i]->textEnd;
-                                gWindows[i]->w548.bit.nest = 2;
+                                gWindows[i]->state.bit.nest = 2;
                                 gWindows[i]->text = s->text;
                                 gWindows[i]->textEnd = s->text + 0x100;
                             }
                             break;
                         case 0x15: /* name of the character in a variable */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             n--;
                             id = variableGet(*gWindows[i]->text * 2 + 0x1A);
                             if (id < 0x2C) {
@@ -15058,7 +15058,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             break;
                         case 0x18: /* name of a party member */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             n--;
                             id = gParty[*gWindows[i]->text];
                             if (id == 0xFF) {
@@ -15118,7 +15118,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 s->kind = 4;
                             }
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             s->text = textOfVariable(*gWindows[i]->text, s->kind);
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
@@ -15128,7 +15128,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             break;
                         case 0x12: /* a word as the speaker says it */
                             gWindows[i]->text++;
-                            gWindows[i]->w548.bit.nest = 1;
+                            gWindows[i]->state.bit.nest = 1;
                             s->text = fieldTextGet(*gWindows[i]->text + 6, gMapObjects[gWindows[i]->speaker].speaker);
                             gWindows[i]->text++;
                             gWindows[i]->next = gWindows[i]->text;
@@ -15157,7 +15157,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                             gWindows[i]->digit = gWindows[i]->ndigits - 1;
                             gWindows[i]->firstDigit = gWindows[i]->nletters;
                             n--;
-                            gWindows[i]->w548.bit.number = 1;
+                            gWindows[i]->state.bit.number = 1;
                             for (k = 0; k < 8; k++) {
                                 gWindows[i]->digits[k] = 0;
                             }
@@ -15231,8 +15231,8 @@ void windowsRun(u32 *ot, s32 buffer) {
                                 gWindows[i]->letters[gWindows[i]->nletters].u0 = gWindows[i]->texX * 4;
                                 gWindows[i]->letters[gWindows[i]->nletters].v0 = gWindows[i]->texY;
                                 gWindows[i]->letters[gWindows[i]->nletters].clut = GetClut(((gWindows[i]->plane & 3) << 4) | 0x380, 0xF8);
-                                gWindows[i]->w2C[gWindows[i]->nletters] = 0;
-                                if (gWindows[i]->w548.bit.face == 1 && gWindows[i]->w548.bit.side == 0) {
+                                gWindows[i]->zeros[gWindows[i]->nletters] = 0;
+                                if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
                                     gWindows[i]->letters[gWindows[i]->nletters].x0 = gWindows[i]->letterX + 0x40;
                                 } else {
                                     gWindows[i]->letters[gWindows[i]->nletters].x0 = gWindows[i]->letterX;
@@ -15266,14 +15266,14 @@ void windowsRun(u32 *ot, s32 buffer) {
                     }
                 }
             out:
-                if (!gWindows[i]->w548.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->w548.bit.busy) {
-                    if (gWindows[i]->w548.bit.face == 1 && gWindows[i]->w548.bit.side == 0) {
-                        handDraw(gWindows[i]->x + 0x51, gWindows[i]->y + gWindows[i]->w548.bit.choice * 13 - 2, ot, buffer, gHandFrame >> 3, 0);
+                if (!gWindows[i]->state.bit.noChoice && gWindows[i]->order == 0 && !gWindows[i]->state.bit.busy) {
+                    if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
+                        handDraw(gWindows[i]->x + 0x51, gWindows[i]->y + gWindows[i]->state.bit.choice * 13 - 2, ot, buffer, gHandFrame >> 3, 0);
                     } else {
-                        handDraw(gWindows[i]->x + 0x11, gWindows[i]->y + gWindows[i]->w548.bit.choice * 13 - 2, ot, buffer, gHandFrame >> 3, 0);
+                        handDraw(gWindows[i]->x + 0x11, gWindows[i]->y + gWindows[i]->state.bit.choice * 13 - 2, ot, buffer, gHandFrame >> 3, 0);
                     }
-                } else if (s->waits != 0 && !gWindows[i]->w548.bit.noFrame) {
-                    if (gWindows[i]->w548.bit.face == 1 && gWindows[i]->w548.bit.side == 0) {
+                } else if (s->waits != 0 && !gWindows[i]->state.bit.noFrame) {
+                    if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
                         handDraw(gWindows[i]->letterX + 0x40, gWindows[i]->letterY + 4, ot, buffer, gHandFrame >> 3, 2);
                     } else {
                         handDraw(gWindows[i]->letterX, gWindows[i]->letterY + 4, ot, buffer, gHandFrame >> 3, 2);
@@ -15292,13 +15292,13 @@ void windowsRun(u32 *ot, s32 buffer) {
                 s->shadow = s->prim + gWindows[i]->nletters * 20;
                 memcpy(s->prim, gWindows[i]->letters, gWindows[i]->nletters * 20);
                 memcpy(s->shadow, gWindows[i]->letters, gWindows[i]->nletters * 20);
-                if (gWindows[i]->w548.bit.asks) {
-                    if (!(gWindows[i]->w548.w & 0x3FE)) {
+                if (gWindows[i]->state.bit.asks) {
+                    if (!(gWindows[i]->state.w & 0x3FE)) {
                         s->redFrom = 0;
                     } else {
-                        s->redFrom = gWindows[i]->lineEnds[gWindows[i]->w548.bit.choice - 1];
+                        s->redFrom = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice - 1];
                     }
-                    s->redTo = gWindows[i]->lineEnds[gWindows[i]->w548.bit.choice];
+                    s->redTo = gWindows[i]->lineEnds[gWindows[i]->state.bit.choice];
                 }
                 if (!(gWindows[i]->light & 0x80)) {
                     s->light = gWindows[i]->light;
@@ -15306,12 +15306,12 @@ void windowsRun(u32 *ot, s32 buffer) {
                     s->light = 0x80 - (gWindows[i]->light & 0x7F);
                 }
                 for (k = 0; k < gWindows[i]->nletters; k++) {
-                    if (gWindows[i]->w548.bit.fades) {
+                    if (gWindows[i]->state.bit.fades) {
                         ((SPRT *)s->prim)->r0 = s->light;
                         ((SPRT *)s->prim)->g0 = s->light;
                         ((SPRT *)s->prim)->b0 = s->light;
                     }
-                    if (((gWindows[i]->w548.bit.noChoice) ? (1) : (!gWindows[i]->w548.bit.busy)) && gWindows[i]->w548.bit.asks && k >= s->redFrom && k < s->redTo && (u32)(s->light - 0x7D) < 7) {
+                    if (((gWindows[i]->state.bit.noChoice) ? (1) : (!gWindows[i]->state.bit.busy)) && gWindows[i]->state.bit.asks && k >= s->redFrom && k < s->redTo && (u32)(s->light - 0x7D) < 7) {
                         ((SPRT *)s->prim)->r0 = 0x80;
                         ((SPRT *)s->prim)->g0 = 0x50;
                         ((SPRT *)s->prim)->b0 = 0x28;
@@ -15328,7 +15328,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                 gPacket += 0xC;
                 *(DR_MODE *)s->prim = gWindows[i]->mode[0];
                 addPrim(ot, s->prim);
-                if (gWindows[i]->w548.bit.shadow) {
+                if (gWindows[i]->state.bit.shadow) {
                     s->light = 0;
                 }
                 for (k = 0; k < gWindows[i]->nletters; k++) {
@@ -15356,7 +15356,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                     gWindows[i]->offY.w += gWindows[i]->stepY;
                 }
             }
-            if (!gWindows[i]->w548.bit.noFrame) {
+            if (!gWindows[i]->state.bit.noFrame) {
                 s->scale.vx = gWindows[i]->size;
                 s->scale.vy = gWindows[i]->size;
                 s->scale.vz = 0x1000;
@@ -15396,7 +15396,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                     *(DR_TWIN *)s->prim = (gWindows[i]->frame + k)->window;
                     addPrim(ot, s->prim);
                 }
-                if (gWindows[i]->w548.bit.face == 1 && gWindows[i]->w548.bit.side == 0) {
+                if (gWindows[i]->state.bit.face == 1 && gWindows[i]->state.bit.side == 0) {
                     s->faceX = -gWindows[i]->width / 2 + 0x1A;
                     s->corners[0].vx = s->faceX + 0x20;
                     s->corners[0].vy = -0x20;
@@ -15426,7 +15426,7 @@ void windowsRun(u32 *ot, s32 buffer) {
                     s->corners[3].vz = 0;
                 }
                 polySetUv(&gWindows[i]->facePoly, gWindows[i]->faceU, gWindows[i]->faceV, 0x40, 0x40);
-                if (gWindows[i]->w548.bit.face) {
+                if (gWindows[i]->state.bit.face) {
                     RotTransPers4(&s->corners[0], &s->corners[1], &s->corners[2], &s->corners[3], (s32 *)&gWindows[i]->facePoly.x0, (s32 *)&gWindows[i]->facePoly.x1, (s32 *)&gWindows[i]->facePoly.x2, (s32 *)&gWindows[i]->facePoly.x3, &s->p, &s->flag);
                     if (gWindows[i]->facePoly.r0 + gFrames * 6 < 0x80) {
                         gWindows[i]->facePoly.r0 += gFrames * 6;
@@ -15547,11 +15547,11 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     gWindows[window] = memAlloc(0x54C, 0, 2);
     if (window != 4) {
         gWindows[window]->letters = memAlloc(columns * ((rows * 5) << 2) * 4, 0, 2);
-        gWindows[window]->w2C = memAlloc(columns * (rows << 1) * 4, 0, 2);
+        gWindows[window]->zeros = memAlloc(columns * (rows << 1) * 4, 0, 2);
         n = columns * rows * 2;
     } else {
         gWindows[4]->letters = memAlloc(0x5280, 0, 2);
-        gWindows[4]->w2C = memAlloc(0x840, 0, 2);
+        gWindows[4]->zeros = memAlloc(0x840, 0, 2);
         n = 0x420;
     }
     gWindows[window]->lineEnds = memAlloc((rows + 2) * 2, 0, 2);
@@ -15564,30 +15564,30 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     gWindows[window]->rows = rows;
     gWindows[window]->texX = gWindows[window]->firstTexX = texX;
     gWindows[window]->texY = texY;
-    gWindows[window]->row = gWindows[window]->loading = gWindows[window]->progress = gWindows[window]->w548.bit.scrolls = gWindows[window]->w548.bit.asks = gWindows[window]->pause = gWindows[window]->w548.bit.number = gWindows[window]->w548.bit.shadow = gWindows[window]->w548.bit.nest = 0;
-    gWindows[window]->w548.bit.under = under;
+    gWindows[window]->row = gWindows[window]->loading = gWindows[window]->progress = gWindows[window]->state.bit.scrolls = gWindows[window]->state.bit.asks = gWindows[window]->pause = gWindows[window]->state.bit.number = gWindows[window]->state.bit.shadow = gWindows[window]->state.bit.nest = 0;
+    gWindows[window]->state.bit.under = under;
     gWindows[window]->redLetter = -1;
     gWindows[window]->speed = 0x80;
     gWindows[window]->speaker = speaker;
     gWindows[window]->object = gScriptObjectIndex;
     gWindows[window]->width = width;
-    gWindows[window]->w548.bit.noChoice = 1;
-    gWindows[window]->w548.bit.busy = 1;
-    gWindows[window]->w548.bit.face = face;
-    gWindows[window]->w548.bit.side = side;
+    gWindows[window]->state.bit.noChoice = 1;
+    gWindows[window]->state.bit.busy = 1;
+    gWindows[window]->state.bit.face = face;
+    gWindows[window]->state.bit.side = side;
     if (flags & 0x1000) {
-        gWindows[window]->w548.bit.side = 0;
+        gWindows[window]->state.bit.side = 0;
     }
     if (flags & 0x800) {
-        gWindows[window]->w548.bit.side = 1;
+        gWindows[window]->state.bit.side = 1;
     }
     gWindows[window]->r = gWindows[window]->g = gWindows[window]->b = 0x80;
-    gWindows[window]->w548.bit.waits = 1;
+    gWindows[window]->state.bit.waits = 1;
     gWindows[window]->order = 0;
     if (!(flags & 0x400)) {
-        gWindows[window]->w548.bit.stays = 0;
+        gWindows[window]->state.bit.stays = 0;
     } else {
-        gWindows[window]->w548.bit.stays = 1;
+        gWindows[window]->state.bit.stays = 1;
     }
     gWindows[window]->texWindow[0].x = 0;
     gWindows[window]->texWindow[0].y = 0;
@@ -15603,7 +15603,7 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     } else {
         SetDrawMode(&gWindows[window]->mode[0], 0, 0, GetTPage(0, 0, texX, 0), &gWindows[window]->texWindow[0]);
         SetDrawMode(&gWindows[window]->mode[1], 0, 0, GetTPage(0, 0, texX, 0), &gWindows[window]->texWindow[1]);
-        gWindows[window]->w548.bit.shadow = 1;
+        gWindows[window]->state.bit.shadow = 1;
     }
     gWindows[window]->area[0].x = x;
     gWindows[window]->area[0].y = y;
@@ -15653,20 +15653,20 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     rc.h = 0xFF;
     SetTexWindow(&gWindows[window]->faceWindow, &rc);
     if (!(flags & 0x100)) {
-        gWindows[window]->w548.bit.fadesIn = 0;
+        gWindows[window]->state.bit.fadesIn = 0;
     } else {
-        gWindows[window]->w548.bit.fadesIn = 1;
+        gWindows[window]->state.bit.fadesIn = 1;
         gWindows[window]->light = 0;
     }
     if (!(flags & 0x200)) {
-        gWindows[window]->w548.bit.fades = 0;
+        gWindows[window]->state.bit.fades = 0;
     } else {
-        gWindows[window]->w548.bit.fades = 1;
+        gWindows[window]->state.bit.fades = 1;
     }
     if (!(flags & 0x10)) {
-        gWindows[window]->w548.bit.noFrame = 0;
+        gWindows[window]->state.bit.noFrame = 0;
     } else {
-        gWindows[window]->w548.bit.noFrame = 1;
+        gWindows[window]->state.bit.noFrame = 1;
     }
     gMapObjects[gScriptObjectIndex].answer = 0xFF;
     for (j = 0; j < n; j++) {
@@ -15674,7 +15674,7 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
         (gWindows[window]->letters + j)->r0 = 0;
         (gWindows[window]->letters + j)->g0 = 0;
         (gWindows[window]->letters + j)->b0 = 0;
-        gWindows[window]->w2C[j] = 0;
+        gWindows[window]->zeros[j] = 0;
         (gWindows[window]->letters + j)->w = (gWindows[window]->letters + j)->h = 0xB;
         if (flags & 0x300) {
             SetSemiTrans(&gWindows[window]->letters[j], 1);
@@ -16227,9 +16227,9 @@ s32 movieBehindField(s32 mode) {
             filmPictureShow();
         }
         movieCameraUse();
-        if (gMovie.h2E) {
-            filmSetPlaces(gMovie.h30, 0, 0, 0x140, 0);
-            gMovie.h2E = 0;
+        if (gMovie.placeWanted) {
+            filmSetPlaces(gMovie.newPlace, 0, 0, 0x140, 0);
+            gMovie.placeWanted = 0;
         } else if ((gFilmShows24Bit & 1) && !(gFilmFrame < gMovie.last - 8)) {
             filmSetPlaces(0, 0, 0, 0x140, 0);
         }
@@ -16392,18 +16392,18 @@ void movieRun(void) {
     gMovieDistance = gFieldMap.distance;
     save = gFieldMap.camera;
     gMovieCamera = gFieldMap.camera;
-    gMovie.h26 = 0;
+    gMovie.unused26 = 0;
     old = gFieldMap.distance;
     movieSetKind();
     gFilmShows24Bit = 1;
     gMovieIs24Bit = 0;
-    if (gMovie.h34 != 0) {
+    if (gMovie.ownArea != 0) {
         gMovie.flags |= 8;
     }
     switch (gMovie.mode) {
     case 1:
         gFilmShows24Bit = 0;
-        gMovie.h2A = 0;
+        gMovie.place = 0;
         drawAndVblankWait();
         vramStore(0x380, 0, 0x40, 0x100, gVramKept);
         gMovie.x0 = 0;
@@ -16413,7 +16413,7 @@ void movieRun(void) {
         filmInit();
         movieSetKind();
         gMovieIs24Bit = 1;
-        filmStart(gMovie.file + 2, gMovie.first, gMovie.w1C, gMovie.last, 1, gMovie.kind, gMovie.h2A, gMovie.h26, gMovie.x0, gMovie.y0, gMovie.x1, gMovie.y1, gMovie.volume);
+        filmStart(gMovie.file + 2, gMovie.first, gMovie.soundOffset, gMovie.last, 1, gMovie.kind, gMovie.place, gMovie.unused26, gMovie.x0, gMovie.y0, gMovie.x1, gMovie.y1, gMovie.volume);
         gMovieRuns = 1;
         gMovieNotShownYet = 1;
         movieEffectStart();
@@ -16488,11 +16488,11 @@ void movieRun(void) {
         gMovie.x1 = 0;
         gMovie.y1 = 0;
         gMovieIs24Bit = 1;
-        gMovie.h2A = 1;
+        gMovie.place = 1;
         filmInit();
         gFrames = -1;
         movieEffectStart();
-        filmStart(gMovie.file + 2, gMovie.first, gMovie.w1C, gMovie.last, 1, gMovie.kind, gMovie.h2A, gMovie.h26, gMovie.x0, gMovie.y0, gMovie.x1, gMovie.y1, gMovie.volume);
+        filmStart(gMovie.file + 2, gMovie.first, gMovie.soundOffset, gMovie.last, 1, gMovie.kind, gMovie.place, gMovie.unused26, gMovie.x0, gMovie.y0, gMovie.x1, gMovie.y1, gMovie.volume);
         while (1) {
             filmPictureShow();
             if (gFilmSpeed != 2) {
@@ -16571,7 +16571,7 @@ void movieRun(void) {
             r.h = 0xE0;
             MoveImage2(&r, 0x140, 0);
             MoveImage2(&r, 0x280, 0);
-            if (gMovie.h34 != 0) {
+            if (gMovie.ownArea != 0) {
                 soundAllFadeIn(0);
                 drawAndVblankWait();
                 soundStop(0, 0xFFFFFF);
@@ -16652,7 +16652,7 @@ void objectsMotionFilesFree(void) {
     s32 i;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if ((gFieldMap.objects[i].w270.w >> 12) & 1) {
+        if ((gFieldMap.objects[i].state.w >> 12) & 1) {
             actorStartMotion(gFieldMap.objects[i].actor, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].standMotion), 0);
             actorUpdateMotion(gFieldMap.objects[i].actor);
             actorClearMoreMotions(gFieldMap.objects[i].actor);
@@ -16660,9 +16660,9 @@ void objectsMotionFilesFree(void) {
                 gFieldMap.objects[i].standMotion = 1;
             }
             gFieldMap.objects[i].motion = gFieldMap.objects[i].standMotion;
-            gFieldMap.objects[i].w274.w |= 0x100;
-            gFieldMap.objects[i].w270.w &= ~0x1000;
-            if ((gFieldMap.objects[i].w270.w >> 11) & 1) {
+            gFieldMap.objects[i].state2.w |= 0x100;
+            gFieldMap.objects[i].state.w &= ~0x1000;
+            if ((gFieldMap.objects[i].state.w >> 11) & 1) {
                 actorStartMotion(gFieldMap.objects[i].actor2, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].standMotion), 0);
                 actorUpdateMotion(gFieldMap.objects[i].actor2);
                 actorClearMoreMotions(gFieldMap.objects[i].actor2);
@@ -16681,7 +16681,7 @@ void fieldStateSave(void) {
     gStatePointer += sizeof(gScriptVars);
     __builtin_memcpy(gStatePointer, gScriptBytes, 0x200);
     gStatePointer += 0x200;
-    memcpy(gStatePointer, gFieldMap.w98, gFieldMap.nlayers * 12);
+    memcpy(gStatePointer, gFieldMap.layerScroll, gFieldMap.nlayers * 12);
     gStatePointer += gFieldMap.nlayers * 12;
     __builtin_memcpy(gStatePointer, gTrails[0], sizeof(gTrails[0]));
     gStatePointer += sizeof(gTrails[0]);
@@ -16711,7 +16711,7 @@ void scriptRunAtOnce(s32 script) {
     MotionFile *file = leader->motionFile;
     Actor *actor = leader->actor;
     Actor *actor2 = leader->actor2;
-    s32 hasFile = leader->w270.bit.hasMotionFile;
+    s32 hasFile = leader->state.bit.hasMotionFile;
 
     save = *leader;
     gScriptStops = 0;
@@ -16724,7 +16724,7 @@ void scriptRunAtOnce(s32 script) {
     *gFieldMap.objects = save;
     gFieldMap.objects->actor = actor;
     gFieldMap.objects->actor2 = actor2;
-    gFieldMap.objects->w270.bit.hasMotionFile = hasFile;
+    gFieldMap.objects->state.bit.hasMotionFile = hasFile;
     gFieldMap.objects->motionFile = file;
 }
 
@@ -16737,11 +16737,11 @@ void fieldStateRestore(void) {
         __builtin_memcpy(gScriptVars, gStatePointer, sizeof(gScriptVars));
         gStatePointer += sizeof(gScriptVars);
         for (i = 0; i < 24; i++) {
-            gScriptVars[i + 0x1E8] = gSave.h2310[i + 0x1E8];
+            gScriptVars[i + 0x1E8] = gSave.story[i + 0x1E8];
         }
         __builtin_memcpy(gScriptBytes, gStatePointer, 0x200);
         gStatePointer += 0x200;
-        memcpy(gFieldMap.w98, gStatePointer, gFieldMap.nlayers * 12);
+        memcpy(gFieldMap.layerScroll, gStatePointer, gFieldMap.nlayers * 12);
         gStatePointer += gFieldMap.nlayers * 12;
         __builtin_memcpy(gTrails[0], gStatePointer, sizeof(gTrails[0]));
         gStatePointer += sizeof(gTrails[0]);
@@ -16759,7 +16759,7 @@ void fieldStateRestore(void) {
         for (i = 0; i < gFieldMap.nobjects; i++) {
             s32 at = i * sizeof(FieldObject);
             FieldObject *object = (FieldObject *)(at + (s32)gFieldMap.objects);
-            u32 hasFile = object->w270.bit.hasMotionFile;
+            u32 hasFile = object->state.bit.hasMotionFile;
             MotionFile *file = object->motionFile;
             Actor *actor = object->actor;
             Actor *actor2 = object->actor2;
@@ -16767,21 +16767,21 @@ void fieldStateRestore(void) {
             __builtin_memcpy(object, gStatePointer, sizeof(FieldObject));
             gFieldMap.objects[i].actor = actor;
             gFieldMap.objects[i].actor2 = actor2;
-            gFieldMap.objects[i].w270.bit.hasMotionFile = hasFile;
+            gFieldMap.objects[i].state.bit.hasMotionFile = hasFile;
             gStatePointer += sizeof(FieldObject);
             gFieldMap.objects[i].motionFile = file;
         }
         for (i = 0; i < gFieldMap.nobjects; i++) {
-            if (!(gFieldMap.objects[i].w38 & 0x4000)) {
-                gFieldMap.objects[i].w274.w |= 0x100;
+            if (!(gFieldMap.objects[i].flags & 0x4000)) {
+                gFieldMap.objects[i].state2.w |= 0x100;
                 if (gFieldMap.objects[i].actor->scripts == 0) {
                     actorStartMotion(gFieldMap.objects[i].actor, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0);
-                    if (gFieldMap.objects[i].w270.bit.split) {
+                    if (gFieldMap.objects[i].state.bit.split) {
                         actorStartMotion(gFieldMap.objects[i].actor2, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0);
                     }
                 } else {
                     scriptStart(gFieldMap.objects[i].actor, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0);
-                    if (gFieldMap.objects[i].w270.bit.split) {
+                    if (gFieldMap.objects[i].state.bit.split) {
                         scriptStart(gFieldMap.objects[i].actor2, objectMotionNumber(&gFieldMap.objects[i], gFieldMap.objects[i].motion), 0);
                     }
                 }
@@ -17862,12 +17862,12 @@ s32 menuProgramRun(u32 mode, void *file4, void *file5) {
     if (gDevMachine | gDevEndlessElements) {
         if (PAD.held & 4) {
             for (i = 0; i < 0x100; i++) {
-                gSave.h2718[i] = i + 1;
-                gSave.b2A18[i] = rand() % 100;
+                gSave.items[i] = i + 1;
+                gSave.itemCounts[i] = rand() % 100;
             }
         }
         if (PAD.held & 1) {
-            gSave.h37C4 = 0xFFFF;
+            gSave.windowPictures = 0xFFFF;
         }
         if (PAD.held & 0x40) {
             elementAddOne(0x72);
@@ -17893,7 +17893,7 @@ s32 menuProgramRun(u32 mode, void *file4, void *file5) {
     fileUseAll(file4);
     fileClose(file4);
     memFree(file4);
-    if (gSave.b2DE4[0] == 0) {
+    if (gSave.party[0] == 0) {
         r.x = 0x2C0;
         r.y = 0;
         r.w = 0x40;
@@ -17904,7 +17904,7 @@ s32 menuProgramRun(u32 mode, void *file4, void *file5) {
         r.w = 0x100;
         r.h = 1;
         MoveImage2(&r, 0, 0x1C0);
-    } else if (gSave.b2DE4[1] == 0) {
+    } else if (gSave.party[1] == 0) {
         r.x = 0x2C0;
         r.y = 0;
         r.w = 0x40;
@@ -17992,7 +17992,7 @@ void settingsUse(s32 load) {
     } else {
         gButtonsStandard = 1;
     }
-    if (!((u32)gSave.w30B0 & 8)) {
+    if (!((u32)gSave.settings & 8)) {
         gWindowFrame = 0;
     }
     if (load) {
@@ -18003,7 +18003,7 @@ void settingsUse(s32 load) {
         timToVram(image, 0x100, 0x1FD, 0x380, 0);
         memFree(image);
     }
-    gSave.h2310[0x22] = gWindowFrame;
+    gSave.story[0x22] = gWindowFrame;
 }
 
 /* Start a list of `count` lines whose textures begin at `first`. */
@@ -18013,7 +18013,7 @@ void lineListStart(s32 first, u16 count) {
     gListLines.count = count;
     for (i = 0; i < gListLines.count; i++) {
         gListLines.place[i] = first + i;
-        gListLines.h2A[i] = 0;
+        gListLines.zeros[i] = 0;
     }
 }
 
@@ -18021,21 +18021,21 @@ void lineListStart(s32 first, u16 count) {
 void lineListSet(s32 count, s32 n, s32 place) {
     gListLines.count = count;
     gListLines.place[n] = place;
-    gListLines.h2A[n] = 0;
+    gListLines.zeros[n] = 0;
 }
 
 /* The list goes down one line: the first texture is free and gets the new last line. */
 void lineListDown(void) {
     u16 place = gListLines.place[0];
-    u16 h2A = gListLines.h2A[0];
+    u16 h2A = gListLines.zeros[0];
     s32 i;
 
     for (i = 0; i < gListLines.count - 1; i++) {
         gListLines.place[i] = gListLines.place[i + 1];
-        gListLines.h2A[i] = gListLines.h2A[i + 1];
+        gListLines.zeros[i] = gListLines.zeros[i + 1];
     }
     gListLines.place[gListLines.count - 1] = place;
-    gListLines.h2A[gListLines.count - 1] = h2A;
+    gListLines.zeros[gListLines.count - 1] = h2A;
     gListLines.change = 2;
     gListLines.next = gListLines.count - 1;
 }
@@ -18047,16 +18047,16 @@ void lineListUp(void) {
 
     j = gListLines.count - 1;
     place = gListLines.place[j];
-    h2A = gListLines.h2A[j];
+    h2A = gListLines.zeros[j];
     i = j;
     while (i > 0) {
         gListLines.place[i] = gListLines.place[i - 1];
-        gListLines.h2A[i] = gListLines.h2A[i - 1];
+        gListLines.zeros[i] = gListLines.zeros[i - 1];
         j = i - 1;
         i = j;
     }
     gListLines.place[0] = place;
-    gListLines.h2A[0] = h2A;
+    gListLines.zeros[0] = h2A;
     gListLines.change = 1;
     gListLines.next = 0;
 }
@@ -18079,7 +18079,7 @@ u16 lineListPlace(s32 n) {
 
 /* Always 0. */
 u16 lineListZero(s32 n) {
-    return gListLines.h2A[n];
+    return gListLines.zeros[n];
 }
 
 /* Go on to the next line that has to be made; 0: that was the last one. */
@@ -18225,7 +18225,7 @@ s32 charIsAvailable(s32 character) {
 
 /* How often element n of the grid can still be used. */
 s32 gridUsesGet(s32 character, s32 n) {
-    u8 both = gSave.b3374[character * 24 + n / 2];
+    u8 both = gSave.gridUses[character * 24 + n / 2];
 
     if (!(n & 1)) {
         return both & 0xF;
@@ -18244,7 +18244,7 @@ void gridUsesSet(s32 character, s32 n, s32 v) {
         bits = v & 0xF;
         v = 0xF0;
     }
-    gSave.b3374[character * 24 + n / 2] = (gSave.b3374[character * 24 + n / 2] & v) | bits;
+    gSave.gridUses[character * 24 + n / 2] = (gSave.gridUses[character * 24 + n / 2] & v) | bits;
 }
 
 /* Fill up the elements in the grid of a member that are used up when they are used, from those that are left.
@@ -18254,15 +18254,15 @@ s32 gridRefill(s32 member, Element *elements) {
     s32 level, j, character;
     u16 *grid, *open, element;
 
-    character = gSave.b2DE4[member];
-    grid = gSave.chars[character].h40;
-    open = gSave.chars[character].h30;
+    character = gSave.party[member];
+    grid = gSave.chars[character].grid;
+    open = gSave.chars[character].gridOpen;
     for (level = 0; level < 8; level++) {
         for (j = 0; j < 11; j++) {
             if ((open[level] >> j) & 1) {
                 element = grid[n];
                 if (!(element & 0x4000) && ((u32)elements[element & 0xC000].flags & 0x30) == 0x10) {
-                    while (gSave.b3374[n * member] < 10) {
+                    while (gSave.gridUses[n * member] < 10) {
                         if (elementTakeOne(grid[n] & 0xC0) == 0) {
                             break;
                         }
@@ -18324,14 +18324,14 @@ s32 elementsTakeRange(u16 *ids, u8 *counts, u16 *ids2, u8 *counts2, s32 first, s
     s32 i, j, n;
 
     for (n = i = 0; i < 0xC0; i++) {
-        s32 id = gSave.h2B98[i];
+        s32 id = gSave.elements[i];
 
         if (id >= first && id <= last) {
             ids2[n] = id;
-            counts2[n] = gSave.b2D18[i];
+            counts2[n] = gSave.elementCounts[i];
             n++;
-            gSave.h2B98[i] = 0;
-            gSave.b2D18[i] = 0;
+            gSave.elements[i] = 0;
+            gSave.elementCounts[i] = 0;
         }
     }
     if (down) {
@@ -18390,16 +18390,16 @@ s32 elementsSort(s32 mode, s32 character, Element *elements) {
     switch (mode) {
     case 0:
         for (i = 0, m = 0; i < 0xC0; i++) {
-            if (gSave.h2B98[i] != 0) {
-                id = gSave.h2B98[i];
+            if (gSave.elements[i] != 0) {
+                id = gSave.elements[i];
                 if (!(elements[id].color & color)) {
                     continue;
                 }
                 ids2[m] = id;
-                counts2[m] = gSave.b2D18[i];
+                counts2[m] = gSave.elementCounts[i];
                 m++;
-                gSave.h2B98[i] = 0;
-                gSave.b2D18[i] = 0;
+                gSave.elements[i] = 0;
+                gSave.elementCounts[i] = 0;
             }
         }
         listSortUp(ids2, counts2, m);
@@ -18410,26 +18410,26 @@ s32 elementsSort(s32 mode, s32 character, Element *elements) {
             n++;
         }
         for (i = 0, m = 0; i < 0xC0; i++) {
-            if (gSave.h2B98[i] != 0) {
-                id = gSave.h2B98[i];
+            if (gSave.elements[i] != 0) {
+                id = gSave.elements[i];
                 if (!(elements[id].color & opposite)) {
                     continue;
                 }
                 ids2[m] = id;
-                counts2[m] = gSave.b2D18[i];
+                counts2[m] = gSave.elementCounts[i];
                 m++;
-                gSave.h2B98[i] = 0;
-                gSave.b2D18[i] = 0;
+                gSave.elements[i] = 0;
+                gSave.elementCounts[i] = 0;
             }
         }
-        listSortUp(gSave.h2B98, gSave.b2D18, 0xC0);
+        listSortUp(gSave.elements, gSave.elementCounts, 0xC0);
         for (i = 0; i < 0xC0; i++) {
-            if (gSave.h2B98[i] != 0) {
-                ids[n] = gSave.h2B98[i];
-                counts[n] = gSave.b2D18[i];
+            if (gSave.elements[i] != 0) {
+                ids[n] = gSave.elements[i];
+                counts[n] = gSave.elementCounts[i];
                 n++;
-                gSave.h2B98[i] = 0;
-                gSave.b2D18[i] = 0;
+                gSave.elements[i] = 0;
+                gSave.elementCounts[i] = 0;
             }
         }
         for (i = 0; i < m; i++) {
@@ -18453,8 +18453,8 @@ s32 elementsSort(s32 mode, s32 character, Element *elements) {
         break;
     }
     for (i = 0; i < 0xC0; i++) {
-        gSave.h2B98[i] = ids[i];
-        gSave.b2D18[i] = counts[i];
+        gSave.elements[i] = ids[i];
+        gSave.elementCounts[i] = counts[i];
     }
     memFree(ids);
     memFree(counts);
@@ -18480,18 +18480,18 @@ s32 elementListMake(s32 kind, s32 character, ElementUse *use, Element *elements,
         list[1] = -1;
     }
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] != 0) {
-            if ((use[gSave.h2B98[i]].bB & mask) || kind) {
+        if (gSave.elements[i] != 0) {
+            if ((use[gSave.elements[i]].icon & mask) || kind) {
                 list[n] = i;
                 if (character < 0x20) {
-                    bit = use[gSave.h2B98[i]].users[0] >> character;
+                    bit = use[gSave.elements[i]].users[0] >> character;
                 } else {
-                    bit = use[gSave.h2B98[i]].users[1] >> (character - 0x20);
+                    bit = use[gSave.elements[i]].users[1] >> (character - 0x20);
                 }
                 if (bit & 1) {
                     list[n] = i | 0x4000;
                 }
-                if (elements[gSave.h2B98[i]].flags < 0 && elements[gSave.h2B98[i]].color != gSave.chars[character].element) {
+                if (elements[gSave.elements[i]].flags < 0 && elements[gSave.elements[i]].color != gSave.chars[character].element) {
                     list[n] = i;
                 }
                 n++;
@@ -18507,12 +18507,12 @@ s32 elementTakeOne(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == id) {
-            if (gSave.b2D18[i] != 0) {
-                gSave.b2D18[i]--;
+        if (gSave.elements[i] == id) {
+            if (gSave.elementCounts[i] != 0) {
+                gSave.elementCounts[i]--;
                 found = 1;
-                if (gSave.b2D18[i] == 0) {
-                    gSave.h2B98[i] = 0;
+                if (gSave.elementCounts[i] == 0) {
+                    gSave.elements[i] = 0;
                 }
                 break;
             }
@@ -18527,9 +18527,9 @@ s32 elementAddOne(s32 id) {
     s32 i;
 
     for (i = 0; i < 0xC0; i++) {
-        if (gSave.h2B98[i] == id) {
-            if (gSave.b2D18[i] < 99) {
-                gSave.b2D18[i]++;
+        if (gSave.elements[i] == id) {
+            if (gSave.elementCounts[i] < 99) {
+                gSave.elementCounts[i]++;
             }
             found = 1;
             break;
@@ -18537,9 +18537,9 @@ s32 elementAddOne(s32 id) {
     }
     if (!found) {
         for (i = 0; i < 0xC0; i++) {
-            if (gSave.h2B98[i] == 0) {
-                gSave.h2B98[i] = id;
-                gSave.b2D18[i] = 1;
+            if (gSave.elements[i] == 0) {
+                gSave.elements[i] = id;
+                gSave.elementCounts[i] = 1;
                 found = 1;
                 break;
             }
@@ -18556,8 +18556,8 @@ s32 gridLevelList(s32 member, s32 level, s16 *list) {
     s32 i, j;
     u16 *open, *grid;
 
-    open = gSave.chars[gSave.b2DE4[member]].h30;
-    grid = gSave.chars[gSave.b2DE4[member]].h40;
+    open = gSave.chars[gSave.party[member]].gridOpen;
+    grid = gSave.chars[gSave.party[member]].grid;
     for (j = 10; j >= 0; j--) {
         list[j] = none;
     }
@@ -18575,7 +18575,7 @@ s32 gridLevelList(s32 member, s32 level, s16 *list) {
     return count;
 }
 
-/* The number in Character.h40 of a place in the grid. */
+/* The number in Character.grid of a place in the grid. */
 s32 gridPlaceIndex(s32 member, s32 level, s32 at) {
     u8 *base = (u8 *)&gSave + member;
     u8 *grid, *open;
@@ -18587,8 +18587,8 @@ s32 gridPlaceIndex(s32 member, s32 level, s32 at) {
     s32 j = 0;
     s32 bits;
 
-    grid = (u8 *)gSave.chars[0].h40 + off;
-    open = (u8 *)gSave.chars[0].h30 + off;
+    grid = (u8 *)gSave.chars[0].grid + off;
+    open = (u8 *)gSave.chars[0].gridOpen + off;
     for (; i < 8; i++) {
         j = 0;
         bits = *(u16 *)open;
@@ -18619,12 +18619,12 @@ void listEmptyLast(s16 *list) {
     }
     n++;
     for (i = 0; i < 0x17F; i++) {
-        if (list[i] != 0x4000 && gSave.h2718[list[i] & 0x3FFF] >= 0x20) {
+        if (list[i] != 0x4000 && gSave.items[list[i] & 0x3FFF] >= 0x20) {
             sorted[n++] = list[i];
         }
     }
     for (i = 0; i < 0x17F; i++) {
-        if (list[i] != 0x4000 && gSave.h2718[list[i] & 0x3FFF] < 0x20) {
+        if (list[i] != 0x4000 && gSave.items[list[i] & 0x3FFF] < 0x20) {
             sorted[n++] = list[i];
         }
     }
@@ -18656,18 +18656,18 @@ s32 equipmentListMake(s32 kind, s32 side, s32 character, EquipmentUse *use, Equi
     for (i = 0x17F; i >= 0; i--) {
         list[i] = none;
     }
-    slot = gSave.chars[character].h24[slot];
+    slot = gSave.chars[character].accessories[slot];
     for (i = 0, n = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] != 0 && ((kind == 2 && gSave.h2718[i] < 0x20) || (use[gSave.h2718[i]].kind & mask) == kind)) {
+        if (gSave.items[i] != 0 && ((kind == 2 && gSave.items[i] < 0x20) || (use[gSave.items[i]].kind & mask) == kind)) {
             list[n] = i;
             if (character < 0x20) {
-                if ((use[gSave.h2718[i]].users[0] >> character) & 1) {
+                if ((use[gSave.items[i]].users[0] >> character) & 1) {
                     s32 can = -0x8000;
 
                     list[n] = i | can;
                 }
             } else {
-                u32 users = use[gSave.h2718[i]].users[1];
+                u32 users = use[gSave.items[i]].users[1];
 
                 if ((users >> (character - 0x20)) & 1) {
                     s32 can = -0x8000;
@@ -18676,10 +18676,10 @@ s32 equipmentListMake(s32 kind, s32 side, s32 character, EquipmentUse *use, Equi
                 }
             }
             if (kind == 2) {
-                equipment[0].hA = 0;
-                if ((equipment[slot].hA & equipment[gSave.h2718[i]].hA) == 0) {
+                equipment[0].group = 0;
+                if ((equipment[slot].group & equipment[gSave.items[i]].group) == 0) {
                     for (j = 0; j < 3; j++) {
-                        if (equipment[gSave.chars[character].h24[j]].hA & equipment[gSave.h2718[i]].hA) {
+                        if (equipment[gSave.chars[character].accessories[j]].group & equipment[gSave.items[i]].group) {
                             list[n] &= 0x7FFF;
                         }
                     }
@@ -18700,12 +18700,12 @@ s32 equipmentTakeOne(s32 id) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] == id) {
-            if (gSave.b2A18[i] != 0) {
-                gSave.b2A18[i]--;
+        if (gSave.items[i] == id) {
+            if (gSave.itemCounts[i] != 0) {
+                gSave.itemCounts[i]--;
                 found = 1;
-                if (gSave.b2A18[i] == 0) {
-                    gSave.h2718[i] = 0;
+                if (gSave.itemCounts[i] == 0) {
+                    gSave.items[i] = 0;
                 }
                 break;
             }
@@ -18720,9 +18720,9 @@ s32 equipmentAddOne(s32 id) {
     s32 i;
 
     for (i = 0; i < 0x180; i++) {
-        if (gSave.h2718[i] == id) {
-            if (gSave.b2A18[i] < 99) {
-                gSave.b2A18[i]++;
+        if (gSave.items[i] == id) {
+            if (gSave.itemCounts[i] < 99) {
+                gSave.itemCounts[i]++;
             }
             found = 1;
             break;
@@ -18730,9 +18730,9 @@ s32 equipmentAddOne(s32 id) {
     }
     if (!found) {
         for (i = 0; i < 0x180; i++) {
-            if (gSave.h2718[i] == 0) {
-                gSave.h2718[i] = id;
-                gSave.b2A18[i] = 1;
+            if (gSave.items[i] == 0) {
+                gSave.items[i] = id;
+                gSave.itemCounts[i] = 1;
                 found = 1;
                 break;
             }

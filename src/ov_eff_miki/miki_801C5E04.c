@@ -343,8 +343,8 @@ void programStart(void) {
     effectScriptStart();
     temp_v0 = lookupCaster(0);
     gWho = temp_v0;
-    temp_v0->hC = 0x80;
-    scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
+    temp_v0->motion = 0x80;
+    scriptStart(temp_v0->actor, 0x80, temp_v0->partner);
 }
 
 void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; gUnused6F70 += gFrames; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)gPacket; gPacket = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(gOt + 50, p); }

@@ -157,7 +157,7 @@ void groundPaintModel(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4) {
     c = (Cmd *)obj->prims;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h26;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->verts;
     n = *(s32 *)c;
@@ -489,7 +489,7 @@ void groundPieceTask(Ob *p) {
             }
         }
         modelRotateAbout((VECTOR *)p->p8, &r, &v);
-        p->w38->h26 = 0x32;
+        p->w38->depth = 0x32;
         modelSetColor(p->w38, (u8 *)&gPieceColor);
         modelDraw(p->w38, gOt);
     }
@@ -564,7 +564,7 @@ void commandCrack(EffectMsg *e) {
         Resource *k = resourceFind(0xE, ((i + 0x30) << 16) + 0x30003062);
         if (k != 0) {
             gCrackModel = resourceData(k);
-            gCrackModel->h26 = 0x50;
+            gCrackModel->depth = 0x50;
             groundCellPos(x, z >> 12, &b);
             groundPaintModel(gCrackModel, gGround, 2, b.vx, b.vz);
             b.vx <<= 4;
@@ -623,8 +623,8 @@ void programStart(void) {
     effectScriptStart();
     gCommandNow = 0;
     gWho = lookupCaster(0);
-    gWho->hC = 0x80;
-    scriptStart(gWho->actor, 0x80, gWho->b1A);
+    gWho->motion = 0x80;
+    scriptStart(gWho->actor, 0x80, gWho->partner);
 }
 
 void programFrame(void) { SVECTOR v; v = gUnusedHoleRect; gEffectTime += gFrames; if (gCommandNow == 0x100) { gCommandTime += gFrames; if (gCommandFrames < gCommandTime) { gCommandNow = 0; } } }

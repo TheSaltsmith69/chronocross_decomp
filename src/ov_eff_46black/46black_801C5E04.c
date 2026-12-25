@@ -344,7 +344,7 @@ void programFrame(void) {
     SetTransMatrix(gCameraMatrix);
     swirlGroundDraw(gGround, (s32)gOt + 0x640);
     gWho = lookupTarget(0);
-    if (gWho->h18 & 0x8000) {
+    if (gWho->model & 0x8000) {
         i = 0;
         for (;;) {
             o = (s32)lookupTarget(i);
@@ -370,7 +370,7 @@ void programFrame(void) {
             if (o == 0) {
                 break;
             }
-            if (!(((BattleChar *)o)->h18 & 0x8000) && !((((BattleChar *)o)->w14 >> 8) & 1)) {
+            if (!(((BattleChar *)o)->model & 0x8000) && !((((BattleChar *)o)->flags >> 8) & 1)) {
         o = *(s32 *)o;
         actorClearFlags((Actor *)o, ACTOR_HIDDEN);
         gActorCamera = gCameraMatrix;

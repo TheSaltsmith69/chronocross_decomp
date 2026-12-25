@@ -85,14 +85,14 @@ void particleAimAtCaster(Particle *a0) {
     VECTOR v, w;
     S5EFC *q;
     s32 d;
-    if (lookupCaster(a0->h7A) != 0) {
+    if (lookupCaster(a0->number) != 0) {
         v.vx = (q->v.vx >> 12) - (a0->x >> 16);
         v.vy = (q->v.vy >> 12) - (a0->y >> 16);
         v.vz = (q->v.vz >> 12) - (a0->z >> 16);
         Square0(&v, &w);
         d = SquareRoot0(w.vx + w.vz);
-        a0->h5E = -ratan2(v.vz, v.vx);
-        a0->h54 = d;
+        a0->rotY = -ratan2(v.vz, v.vx);
+        a0->scaleZ = d;
     }
     particleTask(a0);
 }
@@ -108,8 +108,8 @@ void programStart(void) {
     if (resourceFind(0x1A, 0x6E69616D) != 0) { /* "main" */
         i = 0;
         while ((c = lookupCaster(i)) != 0) {
-            c->hC = 0x80;
-            scriptStart(c->actor, 0x80, c->b1A);
+            c->motion = 0x80;
+            scriptStart(c->actor, 0x80, c->partner);
             i++;
         }
     }

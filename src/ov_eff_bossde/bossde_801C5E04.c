@@ -260,7 +260,7 @@ void programStart(void) {
     if (temp_v0 != 0) {
         gDissolveGen = (s32)resourceData(temp_v0);
     }
-    lookupTarget(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->signal = 8;
 }
 
 void programFrame(void) {

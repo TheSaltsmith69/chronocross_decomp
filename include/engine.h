@@ -21,7 +21,7 @@ typedef struct {
     CVECTOR color;   /* for the whole model, 0x80: as it is */
     s16 blend, h22;  /* blend: << 5 */
     u16 uvAdd;       /* added to the places in its texture, u + (v << 8), see modelApplyUvAdd */
-    s16 h26;         /* added to its depth */
+    s16 depth;         /* 0x26, added to its depth */
 } Model;
 #define MODEL_HIDDEN      1
 #define MODEL_TRANSLUCENT 2
@@ -93,7 +93,7 @@ typedef struct { CVECTOR c[4]; u16 i[4]; } ModelG4;
 typedef struct {
     VECTOR pos;
     CVECTOR color;
-    s32 w14, w18;     /* how bright, how much less with the distance */
+    s32 brightness, falloff;     /* 0x14, how bright, how much less with the distance */
 } Light;
 extern Light gLights[];
 
@@ -198,7 +198,7 @@ typedef struct Actor {
     s16 loop;         /* 0x22, the motion repeats */
     s16 blendTime;    /* 0x24, frames to get from the last motion to this one, 0: done */
     s16 blend;        /* 0x26, how much of this one is in it, 0x1000: all */
-    s16 h28, h2A;     /* h2A: speed, 0x40 is normal */
+    s16 h28, scriptSpeed;     /* 0x40 is normal */
     CVECTOR color;    /* 0x2C */
     CVECTOR waterColor; /* what is under water gets it */
     CVECTOR colors[16]; /* 0x34 */
@@ -217,13 +217,13 @@ typedef struct Actor {
     void *scripts;    /* 0x100, from its file */
     void *moreScripts; /* 0x104, from scriptSetMore */
     s16 *args;        /* 0x108, script command that is running; [0] is its code */
-    struct Actor *w10C; /* the one that has taken this one over */
+    struct Actor *takenBy; /* 0x10C, the one that has taken this one over */
     s16 late;         /* 0x110, below 0: the command starts that many frames too late */
     s16 depth;        /* 0x112, how many calls the script is in */
     s16 *calls[4];    /* 0x114, the commands it goes back to */
     s16 vars[16];     /* 0x124, variables of the script */
     s16 moveTime;     /* 0x144, frames of the last movement a script started */
-    s16 h146;
+    s16 signal;       /* 0x146, scripts tell others something with it */
     TrailList trails[8]; /* 0x148, four for each hand */
     s16 trail[2];     /* 0x1A8, the list each hand uses now, -1: none */
     u16 trailBlend;   /* 0x1AC, 1 + the way to blend */
@@ -261,18 +261,18 @@ typedef struct Actor {
 typedef struct {
     Actor *actor;
     SVECTOR pos;
-    s16 hC, hE;
-    s16 h10, h12;     /* kind of the hit, common */
-    u32 w14;          /* bits: 0 dead, 4 to 6 number, 12 has eyes, 13 to 15 equipment */
-    u16 h18;          /* number of the model, 0x8000: a monster */
-    u8 b1A, b1B;      /* b1B: element */
+    s16 motion, effect; /* 0x0C, effect: number of the effect program + 1, 0: none */
+    s16 hitKind, common;     /* 0x10, kind of the hit, common */
+    u32 flags;          /* 0x14, bits: 0 dead, 4 to 6 number, 12 has eyes, 13 to 15 equipment (15: weapon 0x3D with accessories 0xC0 and 0xC1) */
+    u16 model;          /* 0x18, number of the model, 0x8000: a monster */
+    u8 partner, element;      /* 0x1A */
     u8 pad1C[4];
-    u16 h20, h22, h24, h26; /* status in battle */
-    u16 h28;
-    u16 h2A;          /* damage or healing, 0xFFFF: none */
-    u16 h2C;          /* weapon */
-    u8 b2E;           /* which of the variants of an attack it uses */
-    u8 b2F;
+    u16 status0, status1, status2, status3; /* 0x20, status in battle */
+    u16 sex;          /* 0x28, as in Character */
+    u16 damage;          /* 0x2A, damage or healing, 0xFFFF: none */
+    u16 weapon;          /* 0x2C */
+    u8 variant;           /* 0x2E, which of the variants of an attack it uses */
+    u8 color;         /* 0x2F, of the action, a bit for each; also chooses its files */
 } BattleChar;
 typedef BattleChar *(*BattleCharFunc)(s32 index);
 
@@ -302,15 +302,15 @@ typedef struct {
     s32 ax, ay, az;
     u8 pad2C[4];
     MATRIX m;         /* 0x30 */
-    s16 h50, h52, h54; /* 0x50, scale */
-    s16 h56, h58, h5A; /* what is added to it per frame */
-    s16 h5C, h5E, h60; /* 0x5C, rotation */
-    s16 h62, h64, h66;
-    Short3 v68;       /* 0x68, color << 4 */
-    s16 h6E, h70, h72;
+    s16 scaleX, scaleY, scaleZ; /* 0x50 */
+    s16 scaleStepX, scaleStepY, scaleStepZ; /* 0x56, what is added to it per frame */
+    s16 rotX, rotY, rotZ; /* 0x5C */
+    s16 turnX, turnY, turnZ; /* 0x62, what is added to rot per frame */
+    Short3 fineColor;       /* 0x68, color << 4 */
+    s16 colorStepR, colorStepG, colorStepB; /* 0x6E */
     CVECTOR color;    /* 0x74 */
-    u8 b78, b79;      /* frames until the next picture, for each */
-    s16 h7A;          /* picture, or number of the light or sound */
+    u8 pictureLeft, pictureTime;      /* 0x78, frames until the next picture, for each */
+    s16 number;          /* 0x7A, picture, or number of the light or sound */
     s16 life;         /* 0x7C, frames left, 0: no limit */
     s16 depth;        /* 0x7E, added to its place in the ordering table */
     s16 h80;
@@ -348,18 +348,18 @@ typedef struct {
     u8 target;
     u8 color;         /* bits as in Character.element */
     u8 level;
-    u8 b7;            /* what it does: line of D_800D948C */
-    s16 h8;           /* power, or what it heals */
-    s16 hA;           /* chance that it works, or what it heals */
-    s16 hC;           /* how much of the power is left to luck */
-    s16 hE;           /* how much of the damage the user gets back: 1 / hE */
-    u16 h10;          /* what it looks like */
+    u8 effect;            /* 0x07, what it does: line of gElementEffects */
+    s16 power;           /* 0x08, power, or what it heals */
+    s16 chance;           /* 0x0A, chance that it works, or what it heals */
+    s16 luck;           /* 0x0C, how much of the power is left to luck */
+    s16 extra;           /* 0x0E, depends on the effect: the user gets back 1 / extra of the damage, the element a trap is for, ... */
+    u16 look;          /* 0x10, what it looks like */
     u8 range;         /* 0x12, levels it can go up (low half) and down */
-    u8 b13;           /* message */
-    u8 b14[3];        /* characters that do it together, 0xFF: none */
-    u8 b17;           /* how many monsters do it together, 0xFF: none */
-    u32 cures;        /* 0x18, bits of Character.wB0 */
-    u32 w1C;
+    u8 message;           /* 0x13 */
+    u8 users[3];        /* 0x14, characters that do it together, 0xFF: none */
+    u8 nmonsters;           /* 0x17, how many monsters do it together, 0xFF: none */
+    u32 cures;        /* 0x18, bits of Character.status */
+    u32 cures2;       /* 0x1C, and of status2 */
     u16 partner;      /* 0x20, together with this one it becomes ... */
     u16 partners[2];  /* or with both of these */
     u16 both, all;    /* 0x26, ... these */
@@ -371,7 +371,7 @@ typedef struct {
     u32 users[2];     /* characters that can use it */
     s16 price;        /* 0x08 */
     u8 heals;         /* low 2 bits: 0: 50 HP, 1: 100, 2: 200; 0x20: cannot be sold */
-    u8 bB;            /* 0x40: brings back HP */
+    u8 icon;            /* 0x0B, 0x40: brings back HP */
     u8 value[2];      /* for filling the grid: of the first and the second one */
     u8 bE, bF;
 } ElementUse;
@@ -379,10 +379,10 @@ typedef struct {
 /* A weapon, armor or accessory. */
 typedef struct {
     u8 kind;          /* low half: kind of weapon */
-    u8 b1, b2, b3;
-    u8 b4, b5, b6, b7;
-    u16 h8, hA;
-    s32 wC, w10, w14, w18;
+    u8 weaponKind, techEffect, color; /* 0x01, weaponKind: low 5 bits; techEffect: line of gElementEffects */
+    u8 power, magic, aim, luck; /* 0x04, a weapon: attack, magic, hit; armor: defense, magic defense, evade */
+    u16 bonuses, group; /* 0x08, what an accessory does: 1: HP, 4, 8: see FighterBonus, 0x10: rows of the grid, 0x20: attack, 0x40: defense, 0x80: stamina; only one of a group */
+    s32 immune0, immune1, status, status2; /* 0x0C, status: always on with it */
 } Equipment;
 
 /* A playable character in the save data. The battle works on a copy; enemies have the same. */
@@ -390,57 +390,57 @@ typedef struct {
     u8 b0;
     u8 element;       /* 4: green, 8: white, 0x10: black, 0x20: red, 0x40: yellow, 0x80: blue */
     u8 b2;
-    u8 b3;            /* kind of grid: which place each star opens */
-    s32 w4, w8, wC, w10;
-    u16 h14;          /* 0x4000: male, 0x8000: female */
-    s16 h16;          /* most HP */
-    u8 b18, b19, b1A, b1B, b1C, b1D; /* strength, resistance, accuracy, agility, magic, magic resistance */
-    u8 b1E;
+    u8 gridKind;            /* 0x03, kind of grid: which place each star opens */
+    s32 weak0, weak1, immune0, immune1; /* 0x04, status that comes twice as easily, that never comes */
+    u16 sex;          /* 0x14, 0x4000: male, 0x8000: female */
+    s16 maxHp;          /* 0x16, most HP */
+    u8 strength, resistance, accuracy, agility, magic, magicResistance; /* 0x18 */
+    u8 statusTime;    /* 0x1E */
     u8 staminaRecovery; /* 0x1F, not stamina itself */
-    u16 h20, h22, h24[3]; /* equipment */
-    u8 b2A, b2B, b2C;
+    u16 weapon, armor, accessories[3]; /* 0x20, equipment */
+    u8 b2A, catchNumber, dropChance;
     u8 portrait;      /* 0x2D, which model */
-    u8 b2E, b2F;
-    u16 h30[8];
-    u16 h40[0x30];
-    u16 hA0;          /* what can be stolen from it: line of a table */
-    u16 hA2;          /* money it leaves */
-    u8 bA4, bA5;
-    u8 bA6, bA7;      /* monster: with more stars than bA6 it gets stronger, bA7: how much, 2 bits for each of 4 stats */
-    s32 wA8, wAC;
-    u32 wB0;
-    s32 wB4;
-    s16 hB8;          /* HP */
+    u8 turnTime, hasWeapon; /* 0x2E, until its next turn (enemies) */
+    u16 gridOpen[8];  /* 0x30, a bit for each place that is open */
+    u16 grid[0x30];   /* 0x40, elements in it, 0x4000: a new place */
+    u16 loot;          /* 0xA0, what can be stolen from it: line of a table */
+    u16 money;          /* 0xA2, money it leaves */
+    u8 accuracy2, accuracy3; /* 0xA4, for the second and the third attack */
+    u8 raiseFrom, raises;      /* 0xA6, monster: with more stars than raiseFrom it gets stronger, raises: how much, 2 bits for each of 4 stats */
+    s32 itemStatus, itemStatus2; /* 0xA8, from the equipment, stays */
+    u32 status;       /* 0xB0, STATUS_ in battle.h */
+    s32 status2;      /* 0xB4 */
+    s16 hp;          /* 0xB8, HP */
     s16 hBA;
-    s16 hBC, hBE;     /* HP at the last star, what the next one adds; then the same for ... */
-    u8 bC0, bC1, bC2, bC3, bC4, bC5, bC6, bC7, bC8, bC9, bCA, bCB; /* ... strength, accuracy, resistance, agility, magic, magic resistance */
+    s16 hpBefore, hpGrowth;     /* 0xBC, HP at the last star, what the next one adds; then the same for ... */
+    u8 strengthBefore, strengthGrowth, accuracyBefore, accuracyGrowth, resistanceBefore, resistanceGrowth, agilityBefore, agilityGrowth, magicBefore, magicGrowth, magicResistanceBefore, magicResistanceGrowth; /* 0xC0, ... strength, accuracy, resistance, agility, magic, magic resistance */
 } Character;
 typedef struct { u8 b[16]; } CharName;
 
 typedef struct {
     Character chars[44];
-    u16 h2310[0x200]; /* flags and counters of the story */
-    u32 w2710[2];     /* bits for the key items */
-    u16 h2718[0x180]; /* items ... */
-    u8 b2A18[0x180];  /* ... and how many */
-    u16 h2B98[0xC0];  /* a second list of the same kind */
-    u8 b2D18[0xC0];
+    u16 story[0x200]; /* 0x2310, flags and counters of the story */
+    u32 keyItems[2];     /* 0x2710, bits for the key items */
+    u16 items[0x180]; /* 0x2718, items ... */
+    u8 itemCounts[0x180];  /* 0x2A18, ... and how many */
+    u16 elements[0xC0];  /* 0x2B98, the same for elements */
+    u8 elementCounts[0xC0]; /* 0x2D18 */
     s32 recruited[2]; /* 0x2DD8, a bit for each character */
     s32 money;        /* 0x2DE0 */
-    u8 b2DE4[4];      /* [3]: the chosen party member in ov_party2 */
+    u8 party[4];      /* 0x2DE4, [3]: the chosen party member in ov_party2 */
     CharName names[0x2C]; /* 0x2DE8 */
-    u32 w30A8;        /* points for growing since the last star */
-    s16 h30AC, h30AE; /* level stars: all, those that summons have left */
-    s32 w30B0;
-    u16 h30B4[0x160];
-    u8 b3374[44 * 24]; /* how often an element in a grid can still be used, 4 bits each; 24 bytes for a character */
-    s32 w3794[2];     /* bits for each character, as recruited */
+    u32 growthPoints;        /* 0x30A8, points for growing since the last star */
+    s16 stars, summonStars; /* 0x30AC, level stars: all, those that summons have left */
+    s32 settings;     /* 0x30B0 */
+    u16 gridOpen[0x160]; /* 0x30B4, for each character, as Character.gridOpen */
+    u8 gridUses[44 * 24]; /* 0x3374, how often an element in a grid can still be used, 4 bits each; 24 bytes for a character */
+    s32 pinned[2];     /* 0x3794, bits for each character, as recruited */
     s32 gone[2];      /* 0x379C */
-    u8 b37A4[0x18];   /* a bit for each element */
-    u32 w37BC[2];
-    u16 h37C4;        /* a bit for each picture for the windows that has been found */
+    u8 elementsSeen[0x18];   /* 0x37A4, a bit for each element */
+    u32 oldFriends[2]; /* 0x37BC, characters that have left, as recruited */
+    u16 windowPictures;        /* 0x37C4, a bit for each picture for the windows that has been found */
     u16 h37C6;
-    u32 w37C8[2];
+    u32 lastGame[2];  /* 0x37C8, New Game+: characters of the games before */
 } SaveData;
 
 /* Everything for one of the two frame buffers. */

@@ -356,7 +356,7 @@ void frameUpdate(void) {
     }
 }
 
-#define inUse(c) (!((c)->actor->flags & 1) && (((c)->w14 >> 1) & 1))
+#define inUse(c) (!((c)->actor->flags & 1) && (((c)->flags >> 1) & 1))
 
 void updateActors(void);
 
@@ -388,7 +388,7 @@ void fightersMove(void) {
     a = gActorMadeLast;
     if (a != 0) {
         scriptRun(a);
-        actorSetMotionSpeed(gActorMadeLast, gFrames * gActorMadeLast->h2A);
+        actorSetMotionSpeed(gActorMadeLast, gFrames * gActorMadeLast->scriptSpeed);
         if (!(a->flags & 1)) {
             actorUpdateMotion(gActorMadeLast);
             actorBoneMatrices(gActorMadeLast);
@@ -428,7 +428,7 @@ void fightersDraw(void) {
     i = 0;
     count = 0;
     while ((c = lookupChar(i++)) != 0) {
-        if (!((c->w14 >> 1) & 1)) continue;
+        if (!((c->flags >> 1) & 1)) continue;
         a = c->actor;
         if (a->flags & 1) continue;
         gNoRotation.t[0] = a->bones->local.t[0];

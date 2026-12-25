@@ -46,7 +46,7 @@ typedef struct {
 typedef struct {
     s32 w0;
     s32 motions;
-    s32 w8;
+    s32 scripts;      /* 0x08 */
 } MotionFile;
 
 /* Whatever stands or moves in an area: characters, doors, places that do something. */
@@ -54,9 +54,9 @@ typedef struct {
     MATRIX m;
     SVECTOR rot;      /* 0x20 */
     SVECTOR handPos, handRot; /* 0x28, when another object holds this one */
-    u32 w38;
+    u32 flags;        /* 0x38, 0x10: gone, 0x20: hidden, 0x4000: no model, 0x8000: off the screen, 0x20000: skips this frame */
     Fixed x, y, z;    /* 0x3C */
-    s32 w48;
+    s32 lastY;        /* 0x48 */
     VECTOR move;      /* 0x4C, for this frame */
     VECTOR normal;    /* 0x5C, of the floor */
     VECTOR scale;     /* 0x6C */
@@ -79,14 +79,14 @@ typedef struct {
     s16 standMotion;  /* 0xE0, numbers of motions */
     s16 walkMotion, runMotion;
     s16 fallMotion;   /* 0xE6, second half of a jump */
-    s16 hE8;
+    s16 pausedMotion; /* 0xE8, a motion that waits now and then, -1: none */
     s16 idleMotion;   /* 0xEA, sometimes, when nothing happens */
     s16 turnMotionA, turnMotionB; /* 0xEC, one for each side */
     s16 climbMotionA, climbMotionB;
     s16 motion, lastMotion; /* 0xF4 */
-    u16 hF8;          /* where to go; 0x8000: nowhere */
+    u16 walkAngle;          /* 0xF8, where to go; 0x8000: nowhere */
     u16 angle;        /* 0xFA */
-    u16 hFC;
+    u16 lookAngle;    /* 0xFC, where it looks */
     s16 speaker;      /* 0xFE, whose face and name, -1: none */
     s16 radius, height; /* 0x100 */
     s16 width, length; /* 0x104, of the box */
@@ -112,7 +112,7 @@ typedef struct {
     u8 r, g, b;       /* 0x23C, 0x80 is normal */
     u8 b23F;
     s16 oldTurnSpeed; /* 0x240 */
-    s16 h242;
+    s16 climbY;       /* 0x242, height in the last frame, on a ladder */
     s16 surface;      /* 0x244, x, y or z where the second actor begins */
     s16 wait;         /* 0x246 */
     s16 h248, h24A;
@@ -142,7 +142,7 @@ typedef struct {
                 strolls : 1, strollSide : 1, /* walks about; which way it turns */
                 looksDown : 1,     /* 4: angle < 0x800 */
                 upright : 1,       /* 5: does not lean with the floor */
-                b6 : 1, b7 : 1,
+                takesKeyItem : 1, usesKeyItem : 1,
                 leans : 1,         /* 8: leans with the floor */
                 alwaysDrawn : 1,   /* 9: not left out when it is off the screen */
                 backwards : 1,     /* 10: its motions */
@@ -153,31 +153,31 @@ typedef struct {
                 moved : 1,         /* 16 */
                 onTrail : 1,       /* 17: exactly on the leader's trail (climbs) */
                 toTrail : 1,       /* 18: goes to that point; the floor does not carry it */
-                b19 : 1, b20 : 1,
+                groundInAir : 1, b20 : 1,
                 pushable : 1,      /* 21: the leader gets through after a while */
                 noRipples : 1, noDust : 1,
                 hasSteps : 1,      /* 24: its steps are heard */
                 steers : 1,        /* 25: walks in curves */
                 actor2Hidden : 1,
-                b27 : 1,
+                drawKind4 : 1,
                 ownModel2 : 1,     /* 28: actor2 has another model */
                 leanNow : 1,       /* 29: at once, not slowly */
-                b30 : 1,
+                drawKind5 : 1,
                 ownLight : 1;      /* 31: not that of the floor */
         } bit;
-    } w270;
+    } state;
     union {
         u32 w;
         u8 b[4];
         struct {
-            u32 b0 : 8,
+            u32 blendHow : 8,
                 newMotion : 1,
                 everyFrame : 1,    /* 9: is never left out when the motions are worked out */
-                b10 : 1,
+                actorFlag8 : 1,
                 hidden : 1,
                 b12 : 20;
         } bit;
-    } w274;
+    } state2;
 } FieldObject;
 
 /* A triangle of the floor. */
@@ -248,7 +248,7 @@ typedef struct {
 } SoundSource;
 
 /* The sound that plays on one of the voices 8 to 15. */
-typedef struct { s16 sound, volume, pan, h6; } VoiceSound;
+typedef struct { s16 sound, volume, pan, pitch; } VoiceSound;
 
 /* The sounds of an area. */
 typedef struct {
@@ -274,7 +274,7 @@ typedef struct {
     ObjectFloor *floors; /* for each object */
     u16 *runLayer, *runDepth, *runStart; /* 0x7C, tiles that are drawn together */
     DR_OFFSET *offset[2], *offset2[2]; /* 0x88, for each of them */
-    u16 *w98;         /* one for each layer, never 0 */
+    u16 *layerScroll;         /* 0x98, one for each layer, never 0 */
     u16 nruns;
     s16 nlayers;      /* 0x9E */
 } FieldMap;
@@ -306,7 +306,7 @@ typedef struct {
     CVECTOR colors[64]; /* 0x6C, of the layers */
     Fade fades[2];    /* 0x16C */
     s16 leader;       /* 0x21C, object of the party's leader */
-    u16 h21E;
+    u16 leaderBefore; /* 0x21E, while the party is sorted */
     u16 buttons;      /* 0x220, those that work */
     u16 padAngle;     /* 0x222, turns the directions of the buttons */
     CVECTOR light[16]; /* 0x224, on the different floors */
@@ -343,10 +343,10 @@ typedef struct {
     Vec3 scale;       /* 0x678, of the picture gScreenCopies2[1] */
     u8 pad684[4];
     SVECTOR rot;      /* 0x688, of the same */
-    s32 w690;         /* where it is in the ordering table */
+    s32 copyDepth;         /* 0x690, where it is in the ordering table */
     s32 shakeX, shakeY; /* 0x694, << 16, the picture shakes */
     s32 shakeStepX, shakeStepY;
-    u32 w6A4;
+    u32 voicesKept;   /* 0x6A4, a bit for each: goes on when the area is left */
     SVECTOR ear;      /* 0x6A8, where steps are heard from */
     s32 near, far;    /* 0x6B0, up to there they are loud; from there on silent */
     s16 shakeToX, shakeToY; /* 0x6B8 */
@@ -354,27 +354,27 @@ typedef struct {
     s16 fighter;      /* 0x6BE, the object that a battle starts at, -1: the leader */
     s16 stepKind[4];  /* 0x6C0, for the four kinds of ground */
     s16 stepVolume;   /* 0x6C8 */
-    s16 h6CA;         /* added to the angles of those that speak, to choose the side of the window */
+    s16 speakerTurn;         /* 0x6CA, added to the angles of those that speak, to choose the side of the window */
     union {
         u32 w;
         struct {
-            u32 b0 : 1,
+            u32 scriptScrolls : 1,
                 leaderHeld : 1,    /* 1: the player cannot move the leader */
                 windowAsks : 1,    /* 2: the player chooses or enters something in the newest window */
-                b3 : 1, b4 : 1, b5 : 1, b6 : 1,
+                gathers : 1, gatherRuns : 1, movieEffect : 1, partySorted : 1,
                 leanNow : 1,       /* 7: all objects, at once with the floor */
                 noBorders : 1,     /* 8: the picture may leave the area */
                 scrollsAtOnce : 1, /* 9: not slowly */
                 showsCopy : 1,     /* 10: gScreenCopies2[1] is drawn */
                 noSwitch : 1,      /* 11: Select does not change the leader */
                 noMenu : 1,        /* 12 */
-                b13 : 1,
+                noItemWindow : 1,
                 softReset : 1,     /* 14: is possible */
                 alwaysRuns : 1,    /* 15 */
                 ownName : 1,       /* 16: Serge's name and ... */
                 ownFace : 1,       /* 17: ... face do not change when he looks like model 0x31 */
                 otherFace : 1,     /* 18: Kid has face 0x5B */
-                b19 : 1, b20 : 12;
+                notBusyWhenHeld : 1, b20 : 12;
         } bit;
     } bits;           /* 0x6CC */
 } FieldState;
@@ -386,19 +386,19 @@ typedef struct {
 
 /* A movie that is going to be played. */
 typedef struct {
-    s32 area, entrance; /* where to go after it, if h34 is not 0 */
+    s32 area, entrance; /* where to go after it, if ownArea is not 0 */
     s32 file;
     s32 number;
     s16 x0, y0, x1, y1; /* 0x10, in the VRAM, for both frame buffers */
-    s32 first, w1C, last; /* 0x18, frames */
+    s32 first, soundOffset, last; /* 0x18, frames */
     u16 kind;
-    s16 h26;
+    s16 unused26;     /* 0x26 */
     s16 mode;         /* 0x28, 0: only the movie, 1: the field goes on while it plays */
-    s16 h2A;
+    s16 place;        /* 0x2A, see filmSetPlaces */
     s16 flags;        /* 0x2C, 0x200: buttons end it */
-    s16 h2E, h30;
+    s16 placeWanted, newPlace; /* 0x2E */
     s16 stop;         /* 0x32 */
-    s16 h34;
+    s16 ownArea;      /* 0x34, 1: evAreaAfterMovie has said where to go */
     s16 volume;
 } Movie;
 
@@ -461,7 +461,7 @@ typedef struct {
 typedef struct {
     u16 count;
     u16 place[20];      /* the texture of each line */
-    u16 h2A[20];
+    u16 zeros[20];    /* 0x2A */
     u16 change;         /* 0x52, 0: none, 1: a line came at the top, 2: at the end, 3: all are new */
     u16 next;           /* 0x54, the line that has to be made */
 } ListLines;
@@ -499,7 +499,7 @@ typedef struct {
     DR_MODE mode[2];
     RECT texWindow[2]; /* 0x18 */
     SPRT *letters;    /* 0x28 */
-    s16 *w2C;         /* a 0 for each letter, not used */
+    s16 *zeros;         /* 0x2C, a 0 for each letter, not used */
     RECT area[2];     /* 0x30, on the screen, for both frame buffers */
     RECT screen[2];
     WindowPart frame[10];      /* 0x50 */
@@ -566,7 +566,7 @@ typedef struct {
                 stays : 1,     /* 24: also when the speaker is off the screen */
                 b25 : 7;
         } bit;
-    } w548;
+    } state;
 } FieldWindow;
 
 /* What the function that draws the windows keeps in the scratchpad (0x1F800100). */
@@ -645,7 +645,7 @@ typedef struct {
     u16 letters[1];
 } Font;
 typedef struct {
-    u16 h0, h2;
+    u16 pieces, h2;   /* 0x00, 0: the letter does not exist */
     s16 x, y;
     u8 u, v;
     u16 clut;
@@ -727,7 +727,7 @@ extern u8 gNoTestTools;
 extern u8 gNoTestSettings;
 extern u8 gTimeShifterAllowed;
 extern u8 gDiscNumber;            /* the disc that is in the drive */
-extern s32 gSaveKeyItems2; /* gSave.w2710[1]; 0x20000000: Time Shifter */
+extern s32 gSaveKeyItems2; /* gSave.keyItems[1]; 0x20000000: Time Shifter */
 extern u8 gShowsWorldName;            /* the world map shows which world it is, home or another */
 extern void *gAreaTextureFile; /* third file of an area */
 extern void *gWindowPictureFile;

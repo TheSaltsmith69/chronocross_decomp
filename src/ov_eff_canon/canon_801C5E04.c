@@ -84,8 +84,8 @@ void programStart(void) {
     }
     if (resourceFind(0x1A, 0x6E69616D) != 0) {
         for (i = 0; (p = lookupCaster(i)) != 0; i++) {
-            p->hC = 0x80;
-            scriptStart(p->actor, 0x80, p->b1A);
+            p->motion = 0x80;
+            scriptStart(p->actor, 0x80, p->partner);
         }
     }
 }

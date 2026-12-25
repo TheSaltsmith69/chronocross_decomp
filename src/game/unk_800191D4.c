@@ -225,23 +225,23 @@ void gridOpenStarPlaces(u8 load) {
     }
     for (i = 0; i < 44; i++) {
         c = &gSave.chars[i];
-        open = &gSave.h30B4[i * 8];
-        for (j = 0; j < gSave.h30AC; j++) {
-            v = gStarGridPlaces[c->b3 + j * 8];
+        open = &gSave.gridOpen[i * 8];
+        for (j = 0; j < gSave.stars; j++) {
+            v = gStarGridPlaces[c->gridKind + j * 8];
             if (v != 0xFF) {
                 open[(u8)(v / 10)] |= 1 << (v % 10);
             }
         }
         for (j = 0; j < 0x30; j++) {
-            c->h40[j] |= 0x4000;
+            c->grid[j] |= 0x4000;
         }
         for (j = 0, k = 0; j < 8; j++) {
             for (b = 0; b < 10; b++) {
-                if ((c->h30[j] >> b) & 1) {
+                if ((c->gridOpen[j] >> b) & 1) {
                     if ((open[j] >> b) & 1) {
-                        c->h40[k] &= 0xBFFF;   /* 0x4000: still closed */
+                        c->grid[k] &= 0xBFFF;   /* 0x4000: still closed */
                     } else {
-                        c->h40[k] |= 0x4000;
+                        c->grid[k] |= 0x4000;
                     }
                     k++;
                 }
@@ -250,7 +250,7 @@ void gridOpenStarPlaces(u8 load) {
     }
     if (!load) {
         for (i = 0; i < 44 * 24; i++) {
-            gSave.b3374[i] = 0x55;
+            gSave.gridUses[i] = 0x55;
         }
     } else {
         memFree(gStarGridPlaces);
@@ -269,8 +269,8 @@ void saveDataInit(u8 names) {
         c = &gSave.chars[i];
         bzero(c, sizeof(Character));
         memmove(c, src, sizeof(NewCharacter));
-        c->b2F = 1;
-        c->hB8 = c->h16;
+        c->hasWeapon = 1;
+        c->hp = c->maxHp;
         if (names) {
             for (j = 0; j < 16; j++) {
                 gSave.names[i].b[j] = 0;
@@ -285,41 +285,41 @@ void saveDataInit(u8 names) {
             }
         }
         for (j = 0; j < 8; j++) {
-            gSave.h30B4[i * 8 + j] = gGridPlacesAtStart[j];
+            gSave.gridOpen[i * 8 + j] = gGridPlacesAtStart[j];
         }
     }
     memFree(gNewCharacters);
     for (i = 0; i < 0x180; i++) {
-        gSave.b2A18[i] = 0;
-        gSave.h2718[i] = 0;
+        gSave.itemCounts[i] = 0;
+        gSave.items[i] = 0;
     }
     for (i = 0; i < 0xC0; i++) {
-        gSave.b2D18[i] = 0;
-        gSave.h2B98[i] = 0;
+        gSave.elementCounts[i] = 0;
+        gSave.elements[i] = 0;
     }
     for (i = 0; i < 44 * 24; i++) {
-        gSave.b3374[i] = 0;
+        gSave.gridUses[i] = 0;
     }
     e = gElementUseAtStart;
     gSave.money = 100;
     gFieldBattle = 0;
     gPartyKind = 0;
     gUnused72410 = 0;
-    gSave.w30A8 = 0;
+    gSave.growthPoints = 0;
     gMiddleView = 0;
     for (i = 0; i < 0x18; i++) {
-        gSave.b37A4[i] = 0;
+        gSave.elementsSeen[i] = 0;
     }
     for (i = 0; i < 0xC0; i++) {
         if (e->heals & 0x40) {
-            gSave.b37A4[i / 8] |= 1 << (i % 8);
+            gSave.elementsSeen[i / 8] |= 1 << (i % 8);
         }
         e++;
     }
     for (i = 0; i < 0x18; i++) {
-        gSave.h2310[i + 0x1E8] = gAiVarsAtStart[i];
+        gSave.story[i + 0x1E8] = gAiVarsAtStart[i];
     }
-    gSave.h2310[0x1E9] = 0x3F;
+    gSave.story[0x1E9] = 0x3F;
 }
 
 /* How much a stat grows with the next star: by chance up to twice the part that would bring it to
@@ -343,24 +343,24 @@ void statsChooseGrowth(void) {
     Character *c;
     MostStats *most;
 
-    gStarsToGrow = 101 - gSave.h30AC;
+    gStarsToGrow = 101 - gSave.stars;
     for (i = 0; i < 44; i++) {
         c = &gSave.chars[i];
         most = &gMostStatsAtStart[i];
-        c->hBC = c->h16;
-        c->bC0 = c->b18;
-        c->bC2 = c->b1A;
-        c->bC4 = c->b19;
-        c->bC6 = c->b1B;
-        c->bC8 = c->b1C;
-        c->bCA = c->b1D;
-        c->hBE = statGrowth(most->hp - c->h16) + 2;
-        c->bC1 = statGrowth(most->strength - c->b18);
-        c->bC3 = statGrowth(most->accuracy - c->b1A);
-        c->bC5 = statGrowth(most->resistance - c->b19);
-        c->bC7 = statGrowth(most->agility - c->b1B);
-        c->bC9 = statGrowth(most->magic - c->b1C);
-        c->bCB = statGrowth(most->magicResistance - c->b1D);
+        c->hpBefore = c->maxHp;
+        c->strengthBefore = c->strength;
+        c->accuracyBefore = c->accuracy;
+        c->resistanceBefore = c->resistance;
+        c->agilityBefore = c->agility;
+        c->magicBefore = c->magic;
+        c->magicResistanceBefore = c->magicResistance;
+        c->hpGrowth = statGrowth(most->hp - c->maxHp) + 2;
+        c->strengthGrowth = statGrowth(most->strength - c->strength);
+        c->accuracyGrowth = statGrowth(most->accuracy - c->accuracy);
+        c->resistanceGrowth = statGrowth(most->resistance - c->resistance);
+        c->agilityGrowth = statGrowth(most->agility - c->agility);
+        c->magicGrowth = statGrowth(most->magic - c->magic);
+        c->magicResistanceGrowth = statGrowth(most->magicResistance - c->magicResistance);
     }
 }
 
@@ -389,10 +389,10 @@ void startTablesLoad(u16 file) {
 void saveDataInitAtStart(void) {
     startTablesLoad(FILE_START);
     saveDataInit(1);
-    gSave.w30B0 = 2;
-    gSave.h30AE = 20;
-    gSave.h30AC = 20;
-    gSave.b2DE4[3] = 0xFF;
+    gSave.settings = 2;
+    gSave.summonStars = 20;
+    gSave.stars = 20;
+    gSave.party[3] = 0xFF;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
     memFree(gMostStatsAtStart);
@@ -404,8 +404,8 @@ void saveDataInitAtStart(void) {
 void saveDataInitNewGame(void) {
     startTablesLoad(FILE_NEW_GAME);
     saveDataInit(0);
-    gSave.h30AE = 0;
-    gSave.h30AC = 0;
+    gSave.summonStars = 0;
+    gSave.stars = 0;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
     memFree(gMostStatsAtStart);

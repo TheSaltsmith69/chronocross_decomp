@@ -68,7 +68,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
 void programStart(void) {
     toolsAddCommands(gEffectCommands);
     effectScriptStart();
-    lookupTarget(0)->actor->h146 = 8;
+    lookupTarget(0)->actor->signal = 8;
 }
 
 void programFrame(void) {
@@ -139,7 +139,7 @@ void soulFadeTask(Tk *t) {
         actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(k, gOt);
         c = 0x3D40;
-        if (!((t->w4->w14 >> 10) & 1)) {
+        if (!((t->w4->flags >> 10) & 1)) {
             c = 0x3CC0;
         }
         k->whiteClut = c;
@@ -158,6 +158,6 @@ void programEnd(void) {
     BattleChar *temp_v0;
 
     temp_v0 = lookupTarget(0);
-    temp_v0->w14 = (s32) (temp_v0->w14 & ~2);
+    temp_v0->flags = (s32) (temp_v0->flags & ~2);
     toolsRemoveCommands(gEffectCommands);
 }

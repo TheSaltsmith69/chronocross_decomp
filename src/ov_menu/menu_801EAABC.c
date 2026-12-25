@@ -709,7 +709,7 @@ s32 cardPage(s32 buffer) {
                 if (cardBlockIsOurs(gCardBlock) != 0) {
                     menuPlaySound(8);
                     gMenu.page = PAGE_OVERWRITE;
-                    gMenu.w30[0] = 1;
+                    gMenu.line[0] = 1;
                     cardSetMessages(gMenu.page);
                 } else {
                     menuPlaySound(24);
@@ -721,7 +721,7 @@ s32 cardPage(s32 buffer) {
                 menuPlaySound(8);
                 if (gCardStates[gCard] & 8) {
                     gMenu.page = PAGE_FORMAT;
-                    gMenu.w30[0] = 1;
+                    gMenu.line[0] = 1;
                 } else {
                     gMenu.page++;
                     gCardSaves = 1;
@@ -788,15 +788,15 @@ s32 cardPage(s32 buffer) {
     case PAGE_OVERWRITE:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            gMenu.w30[0]--;
+            gMenu.line[0]--;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            gMenu.w30[0]++;
+            gMenu.line[0]++;
         }
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
-            if (gMenu.w30[0] == 0) {
+            if (gMenu.line[0] == 0) {
                 gCardSaves = 2;
                 gMenu.page = PAGE_SAVING;
                 gCardFrames = 0;
@@ -810,10 +810,10 @@ s32 cardPage(s32 buffer) {
             }
             cardSetMessages(gMenu.page);
         }
-        if (gMenu.w30[0] < 0) {
-            gMenu.w30[0] = 1;
-        } else if (gMenu.w30[0] >= 2) {
-            gMenu.w30[0] = 0;
+        if (gMenu.line[0] < 0) {
+            gMenu.line[0] = 1;
+        } else if (gMenu.line[0] >= 2) {
+            gMenu.line[0] = 0;
         }
         menuDrawPart(x2, y2, gMenuWindowParts[0], gCard + 0x52, gOt + 4, 0, 0x808080);
         cardDrawBlocks(x2, y2, gCardBlock, gOt + 4);
@@ -824,7 +824,7 @@ s32 cardPage(s32 buffer) {
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.w30[0] * 22 + 0x20), 1, gOt + 4);
+            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
         }
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, 0x31), x1 + 8, y1 + 12, 0x808080);
@@ -913,7 +913,7 @@ s32 cardPage(s32 buffer) {
             gMenuGameLoaded = 1;
             gPartyCount = 0;
             for (j = 0; j < 3; j++) {
-                if (gSave.b2DE4[j] < 0x2C) {
+                if (gSave.party[j] < 0x2C) {
                     gPartyCount++;
                 }
             }
@@ -930,15 +930,15 @@ s32 cardPage(s32 buffer) {
     case PAGE_FORMAT:
         if (PAD.repeat & PAD_UP) {
             menuPlaySound(1);
-            gMenu.w30[0]--;
+            gMenu.line[0]--;
         }
         if (PAD.repeat & PAD_DOWN) {
             menuPlaySound(1);
-            gMenu.w30[0]++;
+            gMenu.line[0]++;
         }
         if (pressedAlone(PAD_OK)) {
             menuPlaySound(8);
-            if (gMenu.w30[0] == 0) {
+            if (gMenu.line[0] == 0) {
                 gMenu.page = PAGE_FORMATTING;
                 gCardFrames = 0;
                 gCardFormatStarted = 0;
@@ -949,15 +949,15 @@ s32 cardPage(s32 buffer) {
             }
             cardSetMessages(gMenu.page);
         }
-        if (gMenu.w30[0] < 0) {
-            gMenu.w30[0] = 1;
-        } else if (gMenu.w30[0] >= 2) {
-            gMenu.w30[0] = 0;
+        if (gMenu.line[0] < 0) {
+            gMenu.line[0] = 1;
+        } else if (gMenu.line[0] >= 2) {
+            gMenu.line[0] = 0;
         }
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
 
-            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.w30[0] * 22 + 0x20), 1, gOt + 4);
+            menuDrawCursor(x1 + 0x10E, y1 + (dy = gMenu.line[0] * 22 + 0x20), 1, gOt + 4);
         }
         menuDrawPart(x1, y1, gMenuWindowParts[0], 0x56, gOt + 4, 0, 0x808080);
         menuDrawText(menuMessage(gMenuTexts, gCard + 0x35), x1 + 8, y1 + 12, 0x808080);

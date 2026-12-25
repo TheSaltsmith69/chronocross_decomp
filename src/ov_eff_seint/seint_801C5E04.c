@@ -32,7 +32,7 @@ s32 programMain(s32 m, EffectMsg *e) {
     case EFC_MIKATA_TARGET:
         gNewTargetCount = 0;
         for (i = 0; i != gAllTargetCount; i++) {
-            if (gAllTargets[i].h10 == 3 && !(gAllTargets[i].w14 & 1)) {
+            if (gAllTargets[i].hitKind == 3 && !(gAllTargets[i].flags & 1)) {
                 gNewTargets[gNewTargetCount] = gAllTargets[i];
                 gNewTargetCount++;
             }
@@ -41,7 +41,7 @@ s32 programMain(s32 m, EffectMsg *e) {
     case EFC_TARGET_RESET:
         gNewTargetCount = 0;
         for (i = 0; i != gAllTargetCount; i++) {
-            if (gAllTargets[i].h10 != 3) {
+            if (gAllTargets[i].hitKind != 3) {
                 gNewTargets[gNewTargetCount] = gAllTargets[i];
                 gNewTargetCount++;
             }
@@ -109,12 +109,12 @@ void programStart(void) {
     while ((p = lookupTarget(gAllTargetCount)) != 0) {
         gAllTargets[gAllTargetCount] = *p;
         gAllTargetCount++;
-        if (lookupCaster(0)->h18 & 0x8000) {
-            if (!(p->h18 & 0x8000)) {
+        if (lookupCaster(0)->model & 0x8000) {
+            if (!(p->model & 0x8000)) {
                 gNewTargets[gNewTargetCount] = *m;
                 gNewTargetCount++;
             }
-        } else if (p->h18 & 0x8000) {
+        } else if (p->model & 0x8000) {
             gNewTargets[gNewTargetCount] = *m;
             gNewTargetCount++;
         }

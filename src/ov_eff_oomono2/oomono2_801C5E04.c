@@ -211,7 +211,7 @@ void actorLoadTask(Hn *p) {
 
     if (filesLoading() == 0) {
         if (p->w4 == 0) {
-            if (gWho->h10 != 2) {
+            if (gWho->hitKind != 2) {
                 imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
                 DrawSync(0);
             }
@@ -248,14 +248,14 @@ void actorLoadTask(Hn *p) {
             if (q != 0) {
                 i = 0;
                 while ((o = lookupCaster(i)) != 0) {
-                    o->hC = 0x80;
+                    o->motion = 0x80;
                     scriptSetMore(o->actor, resourceData((Resource *)q));
-                    scriptStart(o->actor, o->hC, o->b1A);
+                    scriptStart(o->actor, o->motion, o->partner);
                     i++;
                 }
                 i = 0;
                 while ((o = lookupTarget(i)) != 0) {
-                    o->hC = 0x80;
+                    o->motion = 0x80;
                     scriptSetMore(o->actor, resourceData((Resource *)q));
                     i++;
                 }
@@ -264,7 +264,7 @@ void actorLoadTask(Hn *p) {
             taskFree(p);
             semaphoreDown();
             gWho = lookupCaster(0);
-            if (gWho->h10 == 2) {
+            if (gWho->hitKind == 2) {
                 timelineStartByName(0x3273696D);
             }
         }
@@ -706,7 +706,7 @@ void programFrame(void) {
         }
     }
     gWho = lookupCaster(0);
-    if (gWho->h10 == 2) {
+    if (gWho->hitKind == 2) {
         o->h7E = 1;
     }
     for (i = 0; i < 2; i++) {

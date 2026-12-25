@@ -119,7 +119,7 @@ void stepOutTask(Ev *e) {
         }
         actorDraw(o, gOt);
         k = 0x3D40;
-        if (!((e->w4->w14 >> 10) & 1)) {
+        if (!((e->w4->flags >> 10) & 1)) {
             k = 0x3CC0;
         }
         o->whiteClut = k;

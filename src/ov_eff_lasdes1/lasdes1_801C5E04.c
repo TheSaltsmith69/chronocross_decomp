@@ -352,7 +352,7 @@ void programFrame(void) {
     u32 c;
 
     gTargetActor->flags &= 0xFFFE;
-    actorSetMotionSpeed(gTargetActor, (u16)gFrames * (u16)gTargetActor->h2A);
+    actorSetMotionSpeed(gTargetActor, (u16)gFrames * (u16)gTargetActor->scriptSpeed);
     actorUpdateMotion(gTargetActor);
     actorBoneMatrices(gTargetActor);
     actorWorldMatrices(gTargetActor);

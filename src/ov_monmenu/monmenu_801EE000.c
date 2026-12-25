@@ -157,7 +157,7 @@ s32 monsterIsFree(s32 a0) {
     return 1;
 }
 
-/* Memory and packets of the list, which monsters are in it (a bit for each in h2310[0x1F0...]), and the first three that are free are chosen. */
+/* Memory and packets of the list, which monsters are in it (a bit for each in story[0x1F0...]), and the first three that are free are chosen. */
 void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     s32 i, j, n, b;
     u32 k;
@@ -172,7 +172,7 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     }
     i = n = b = 0;
     for (; i < 16; i++) {
-        k = gSave.h2310[i + 0x1F0];
+        k = gSave.story[i + 0x1F0];
         for (j = 15; j >= 0; j--) {
             if (k & 1) {
                 gMonsterList[n] = b;

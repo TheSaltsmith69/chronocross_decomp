@@ -102,8 +102,8 @@ void programStart(void) {
     trailsClear();
     temp_v0 = lookupCaster(0);
     gWho = temp_v0;
-    temp_v0->hC = 0x80;
-    scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
+    temp_v0->motion = 0x80;
+    scriptStart(temp_v0->actor, 0x80, temp_v0->partner);
 }
 
 void programFrame(void) {

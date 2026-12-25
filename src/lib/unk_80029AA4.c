@@ -603,13 +603,13 @@ end:
                         t->first = (ScriptCommand *)((s32)c + c->size);
                     }
                     t->target = 0;
-                    t->h16 = t->time;
+                    t->timeKept = t->time;
                     break;
                 case EFC_NEXT_TARGET:
                     if ((script->flags & 1) && lookupTarget(t->target + 1) && (script->flags & 1)) {
                         t->target++;
                         if (lookupTarget(t->target)) {
-                            t->time = t->h16;
+                            t->time = t->timeKept;
                             t->wait = 0;
                             t->command = t->first;
                             return;
