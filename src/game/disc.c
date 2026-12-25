@@ -1032,14 +1032,14 @@ SectorBuffer *sectorBufferUse(SectorBuffer *buffer) {
 s32 sectorBufferClear(void) {
     s32 i;
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
     u16 *ent;
     if (gSectorBuffer == 0) {
         return -1;
     }
-    p = gSectorBuffer;
-    n = p->count;
-    ent = p->entries[0];
+    buffer = gSectorBuffer;
+    n = buffer->count;
+    ent = buffer->entries[0];
     for (i = 0; i < n; i++) {
         ent[i * 4] = 0;
         ent[i * 4 + SECTOR_NUMBER] = 0;
@@ -1055,17 +1055,17 @@ u8 *sectorNext(void) {
     s32 i;
     s32 ret;
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
     u8 *data;
     u16 *ent;
     s32 idx;
     if (gSectorBuffer == 0) {
         return 0;
     }
-    p = gSectorBuffer;
-    n = p->count;
-    data = (u8 *)p + n * 8 + DATA_OFFSET;
-    ent = p->entries[0];
+    buffer = gSectorBuffer;
+    n = buffer->count;
+    data = (u8 *)buffer + n * 8 + DATA_OFFSET;
+    ent = buffer->entries[0];
     if (gDiscPcNames != 0) {
         if (gPcFile != -1 && gFilesLeft > 0) {
             for (i = 0; i < (u32)gSectorCount; i++) {
@@ -1127,7 +1127,7 @@ u8 *sectorNext(void) {
 u16 sectorFree(u8 *piece) {
     u32 idx;
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
     u8 *data;
     u16 *ent;
     u16 ret;
@@ -1137,10 +1137,10 @@ u16 sectorFree(u8 *piece) {
     if (piece == 0) {
         return 0;
     }
-    p = gSectorBuffer;
-    n = p->count;
-    data = (u8 *)p + n * 8 + DATA_OFFSET;
-    ent = p->entries[0];
+    buffer = gSectorBuffer;
+    n = buffer->count;
+    data = (u8 *)buffer + n * 8 + DATA_OFFSET;
+    ent = buffer->entries[0];
     idx = (u32)(piece - data) >> 11;
     ret = ent[idx * 4];
     ent[idx * 4] = 0;
@@ -1195,7 +1195,7 @@ extern s16 gMovieSectors, gMoviePicture;    /* how many it has, its number */
 s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
     s32 i;
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
     u8 *data;
     u16 *ent;
     SectorHeader *hdr;
@@ -1204,10 +1204,10 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
     if (gSectorBuffer == 0) {
         return 1;
     }
-    p = gSectorBuffer;
-    n = p->count;
-    data = (u8 *)p + n * 8 + DATA_OFFSET;
-    ent = p->entries[0];
+    buffer = gSectorBuffer;
+    n = buffer->count;
+    data = (u8 *)buffer + n * 8 + DATA_OFFSET;
+    ent = buffer->entries[0];
     if (gDiscPcNames != 0 && gPcFile != -1 && gFilesLeft > 0) {
         if (gMovieSector == 0) {
             i = 0;
@@ -1310,7 +1310,7 @@ u16 moviePictureFree(u8 *picture) {
     s32 k;
     u32 idx;
     s32 n;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
     u8 *data;
     u16 *ent;
     u16 ret;
@@ -1321,10 +1321,10 @@ u16 moviePictureFree(u8 *picture) {
     if (picture == 0) {
         return 0;
     }
-    p = gSectorBuffer;
-    n = p->count;
-    data = (u8 *)p + n * 8 + DATA_OFFSET;
-    ent = p->entries[0];
+    buffer = gSectorBuffer;
+    n = buffer->count;
+    data = (u8 *)buffer + n * 8 + DATA_OFFSET;
+    ent = buffer->entries[0];
     idx = (u32)(picture - data) >> 11;
     hdr = (SectorHeader *)picture;
     ret = ent[idx * 4];

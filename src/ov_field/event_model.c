@@ -520,14 +520,14 @@ void evIfNearInFront(void) {
     s32 n = scriptArgObject(1);
 
     if (n != 0xFF) {
-        FieldObject *a = &gMapObjects[n];
-        s32 d = length3(gScriptObject->x.h.hi - a->x.h.hi, gScriptObject->y.h.hi - a->y.h.hi, gScriptObject->z.h.hi - a->z.h.hi);
+        FieldObject *object = &gMapObjects[n];
+        s32 d = length3(gScriptObject->x.h.hi - object->x.h.hi, gScriptObject->y.h.hi - object->y.h.hi, gScriptObject->z.h.hi - object->z.h.hi);
 
         if (d < scriptArg(2)) {
             s32 ang, lim;
-            s32 dx = a->x.h.hi - gScriptObject->x.h.hi;
+            s32 dx = object->x.h.hi - gScriptObject->x.h.hi;
 
-            ang = (-ratan2(a->z.h.hi - gScriptObject->z.h.hi, dx) - 0x400) & 0xFFF;
+            ang = (-ratan2(object->z.h.hi - gScriptObject->z.h.hi, dx) - 0x400) & 0xFFF;
             ang = (ang - gScriptObject->lookAngle) & 0xFFF;
             lim = scriptArg(4);
             if (ang < lim || (-lim & 0xFFF) < ang) {

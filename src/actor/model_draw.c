@@ -5,8 +5,8 @@
 /* Drawing models. */
 
 /* Draw a model. */
-void modelDraw(Model *m, u32 *ot) {
-    ((ModelObject *)m)->draw(m, ot);
+void modelDraw(Model *model, u32 *ot) {
+    ((ModelObject *)model)->draw(model, ot);
 }
 
 void modelDrawNormalF3(Model *, PrimList *, u32 *ot);
@@ -18,54 +18,54 @@ void modelDrawNormalGT3(Model *, PrimList *, u32 *ot);
 void modelDrawNormalFT4(Model *, PrimList *, u32 *ot);
 void modelDrawNormalGT4(Model *, PrimList *, u32 *ot);
 /* Those without a texture need a DR_TPAGE as well. */
-void modelDrawNormal(Model *m, u32 *ot) {
-    PrimList *e;
+void modelDrawNormal(Model *model, u32 *ot) {
+    PrimList *prims;
     s32 n;
     s32 k;
 
-    if (m->flags & MODEL_HIDDEN) {
+    if (model->flags & MODEL_HIDDEN) {
         return;
     }
-    e = (PrimList *)m->prims;
-    n = *(s32 *)e;
-    e = (PrimList *)((s32 *)e + 1);
+    prims = (PrimList *)model->prims;
+    n = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
     while (--n != -1) {
-        k = (s32)*(u32 *)e >> 16;
-        switch (*(u32 *)e & 0x3C) {
+        k = (s32)*(u32 *)prims >> 16;
+        switch (*(u32 *)prims & 0x3C) {
         case 0x20:
             if (gPacket + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawNormalF3(m, e, ot);
+                modelDrawNormalF3(model, prims, ot);
             }
             break;
         case 0x30:
             if (gPacket + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawNormalG3(m, e, ot);
+                modelDrawNormalG3(model, prims, ot);
             }
             break;
         case 0x28:
             if (gPacket + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawNormalF4(m, e, ot);
+                modelDrawNormalF4(model, prims, ot);
             }
             break;
         case 0x38:
             if (gPacket + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawNormalG4(m, e, ot);
+                modelDrawNormalG4(model, prims, ot);
             }
             break;
         case 0x24:
-            modelDrawNormalFT3(m, e, ot);
+            modelDrawNormalFT3(model, prims, ot);
             break;
         case 0x34:
-            modelDrawNormalGT3(m, e, ot);
+            modelDrawNormalGT3(model, prims, ot);
             break;
         case 0x2c:
-            modelDrawNormalFT4(m, e, ot);
+            modelDrawNormalFT4(model, prims, ot);
             break;
         case 0x3c:
-            modelDrawNormalGT4(m, e, ot);
+            modelDrawNormalGT4(model, prims, ot);
             break;
         }
-        e++;
+        prims++;
     }
 }
 
@@ -94,54 +94,54 @@ void modelDrawFogGT3(Model *, PrimList *, u32 *ot);
 void modelDrawFogFT4(Model *, PrimList *, u32 *ot);
 void modelDrawFogGT4(Model *, PrimList *, u32 *ot);
 /* The same with fog, for modelSetDraw. */
-void modelDrawFog(Model *m, u32 *ot) {
-    PrimList *e;
+void modelDrawFog(Model *model, u32 *ot) {
+    PrimList *prims;
     s32 n;
     s32 k;
 
-    if (m->flags & MODEL_HIDDEN) {
+    if (model->flags & MODEL_HIDDEN) {
         return;
     }
-    e = (PrimList *)m->prims;
-    n = *(s32 *)e;
-    e = (PrimList *)((s32 *)e + 1);
+    prims = (PrimList *)model->prims;
+    n = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
     while (--n != -1) {
-        k = (s32)*(u32 *)e >> 16;
-        switch (*(u32 *)e & 0x3C) {
+        k = (s32)*(u32 *)prims >> 16;
+        switch (*(u32 *)prims & 0x3C) {
         case 0x20:
             if (gPacket + k * (sizeof(POLY_F3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawFogF3(m, e, ot);
+                modelDrawFogF3(model, prims, ot);
             }
             break;
         case 0x28:
             if (gPacket + k * (sizeof(POLY_F4) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawFogF4(m, e, ot);
+                modelDrawFogF4(model, prims, ot);
             }
             break;
         case 0x30:
             if (gPacket + k * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawFogG3(m, e, ot);
+                modelDrawFogG3(model, prims, ot);
             }
             break;
         case 0x38:
             if (gPacket + k * (sizeof(POLY_G4) + sizeof(DR_TPAGE)) < gPacketEnd) {
-                modelDrawFogG4(m, e, ot);
+                modelDrawFogG4(model, prims, ot);
             }
             break;
         case 0x24:
-            modelDrawFogFT3(m, e, ot);
+            modelDrawFogFT3(model, prims, ot);
             break;
         case 0x34:
-            modelDrawFogGT3(m, e, ot);
+            modelDrawFogGT3(model, prims, ot);
             break;
         case 0x2c:
-            modelDrawFogFT4(m, e, ot);
+            modelDrawFogFT4(model, prims, ot);
             break;
         case 0x3c:
-            modelDrawFogGT4(m, e, ot);
+            modelDrawFogGT4(model, prims, ot);
             break;
         }
-        e++;
+        prims++;
     }
 }
 

@@ -31,7 +31,7 @@ void numberTask(ShownValue *p) {
 
 /* Find a place on the screen for a number of len digits over a character: o is the offset, the return value how long
  * to wait, longer for each number that is in the way. */
-s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
+s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len) {
     SVECTOR v[3];
     VECTOR w;
     MATRIX m;
@@ -40,7 +40,7 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     s16 h;
     s32 wait = 0, unused;
 
-    actorAttachPoint(c->actor, 0xB, v, &m);
+    actorAttachPoint(who->actor, 0xB, v, &m);
     ApplyMatrix(gCameraMatrix, v, &w);
     w.vx += gCameraMatrix->t[0];
     w.vy += gCameraMatrix->t[1];
@@ -83,7 +83,7 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
 }
 
 /* Show the number of a character: HP lost or won, or that it was missed. */
-void numberShow(BattleChar *c) {
+void numberShow(BattleChar *who) {
     u8 digits[8];
     DVECTOR v;
     s32 wait = 0;
@@ -92,9 +92,9 @@ void numberShow(BattleChar *c) {
     s32 n;
     ParticleGen *gen;
     s16 *code;
-    Particle *q;
+    Particle *particle;
 
-    switch (c->hitKind) {
+    switch (who->hitKind) {
     case 3:
         res = fileFindResource(10, 0x76696167, gFontFile->flags & 0x3F); /* "gaiv" */
         break;
@@ -107,41 +107,41 @@ void numberShow(BattleChar *c) {
     }
     gen = resourceData(res);
     code = particleFindCommand(gen->script, PTC_LIFE);
-    n = (u16)c->damage;
+    n = (u16)who->damage;
     life = code[1];
     v.vx = 0;
     v.vy = 0;
-    if (c->hitKind == 2) {
-        q = particleMakeAll(gen);
-        if (q != 0) {
-            taskSetFunc(q, digitFirstPart);
-            q->number = 0xB; /* the picture behind the ten digits */
+    if (who->hitKind == 2) {
+        particle = particleMakeAll(gen);
+        if (particle != 0) {
+            taskSetFunc(particle, digitFirstPart);
+            particle->number = 0xB; /* the picture behind the ten digits */
             if (gNumbersStay != 0) {
-                wait = numberFindPlace(c, &v, 3);
+                wait = numberFindPlace(who, &v, 3);
             }
-            q->x += v.vx << 16;
-            q->y += v.vy << 16;
-            q->ground = wait;
+            particle->x += v.vx << 16;
+            particle->y += v.vy << 16;
+            particle->ground = wait;
         }
     } else if (n != 0xFFFF) {
         numberToText(n, digits, 4, 0, 0);
         if (gNumbersStay != 0) {
-            wait = numberFindPlace(c, &v, digits[0]);
+            wait = numberFindPlace(who, &v, digits[0]);
         }
         x = -(digits[0] * 0xC0);
         i = digits[0];
         for (; i != 0; i--) {
             n = digits[i];
-            q = particleMakeAll(gen);
-            if (q == 0) {
+            particle = particleMakeAll(gen);
+            if (particle == 0) {
                 break;
             }
-            q->number = n + 1;
-            q->x -= x << 16;
-            taskSetFunc(q, digitFirstPart);
-            q->x += v.vx << 16;
-            q->y += v.vy << 16;
-            q->ground = i * 4 + wait;
+            particle->number = n + 1;
+            particle->x -= x << 16;
+            taskSetFunc(particle, digitFirstPart);
+            particle->x += v.vx << 16;
+            particle->y += v.vy << 16;
+            particle->ground = i * 4 + wait;
             x += 0x180;
         }
         code[1] = life; /* nothing has changed it */
@@ -149,19 +149,19 @@ void numberShow(BattleChar *c) {
 }
 
 /* A number over a target. With several targets the numbers stay on the screen and apart. */
-void numberShowTarget(BattleChar *c) {
+void numberShowTarget(BattleChar *who) {
     if (lookupTarget(1)) {
         gNumbersStay = 1;
     } else {
         gNumbersStay = 0;
     }
-    numberShow(c);
+    numberShow(who);
 }
 
 /* A number over the caster. */
-void numberShowCaster(BattleChar *c) {
+void numberShowCaster(BattleChar *who) {
     gNumbersStay = 1;
-    numberShow(c);
+    numberShow(who);
 }
 
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */

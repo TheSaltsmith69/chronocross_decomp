@@ -239,25 +239,25 @@ static inline s32 copyType(u8 type) {
 }
 
 /* Put a resource in the list; it belongs to file, if it has no owner yet. */
-static inline void link(Resource *r, ResourceFile *file) {
-    r->next = gResources;
-    gResources = r;
-    if (ownerOf(r) == 0) {
+static inline void link(Resource *res, ResourceFile *file) {
+    res->next = gResources;
+    gResources = res;
+    if (ownerOf(res) == 0) {
         if (file) {
-            r->flags = (r->flags & ~0x3F00) | (idOf((Resource *)file) << 8);
+            res->flags = (res->flags & ~0x3F00) | (idOf((Resource *)file) << 8);
         } else {
-            r->flags = r->flags & ~0x3F00;
+            res->flags = res->flags & ~0x3F00;
         }
     }
 }
 
 /* Put a resource in the list with the owner in flags. */
-static inline void linkAs(Resource *r, u32 flags) {
+static inline void linkAs(Resource *res, u32 flags) {
     Resource *first = gResources;
 
-    gResources = r;
-    r->next = first;
-    r->flags = (r->flags & ~0x3F00) | (flags & 0x3F00);
+    gResources = res;
+    res->next = first;
+    res->flags = (res->flags & ~0x3F00) | (flags & 0x3F00);
 }
 
 /* It is loaded: give it to the part of the program that needs it. */
@@ -327,7 +327,7 @@ void resourceUse(Resource *r) {
     case RES_MOTIONS: {
         s32 i, k;
         void *motions, *own;
-        Actor *a;
+        Actor *actor;
         BattleChar *c;
 
         motions = resourceData(r);
@@ -338,10 +338,10 @@ void resourceUse(Resource *r) {
                 if (r->name == gTechNames[k]) {
                     for (i = 0; (c = lookupCaster(i)) != 0; i++) {
                         if (c->partner == k) {
-                            a = c->actor;
+                            actor = c->actor;
                             own = resourceData(r);
-                            a->motions = own;
-                            actorSetMoreMotions(a, own);
+                            actor->motions = own;
+                            actorSetMoreMotions(actor, own);
                         }
                     }
                 }
@@ -417,7 +417,7 @@ void resourceUse(Resource *r) {
 void resourceMake(Resource *r) {
     s32 i, n;
     ResourceFile *file;
-    Actor *a;
+    Actor *actor;
     s32 *offset;
 
     switch ((s32)typeOf(r)) {
@@ -478,24 +478,24 @@ void resourceMake(Resource *r) {
                 clutY = ((digit - ('a' - 10)) & 8) << 5;
             }
         }
-        a = actorCreate(resourceData(r), gActorsFromTop);
-        actorSetPos(a, &pos);
-        actorSetTexture(a, 1, 0, (s16)x, (s16)clutX);
-        actorSetClut(a, (s16)clutY, (s16)y);
-        actorClearFlags(a, ACTOR_SHADOW);
-        actorStartMotion(a, 0, 0);
-        actorUpdateMotion(a);
-        actorBoneMatrices(a);
-        actorWorldMatrices(a);
-        actorStartMotion(a, 0, 1);
-        actorUpdateMotion(a);
-        actorBoneMatrices(a);
-        actorWorldMatrices(a);
-        made = resourceWrap(RES_ACTOR, r->name, a);
+        actor = actorCreate(resourceData(r), gActorsFromTop);
+        actorSetPos(actor, &pos);
+        actorSetTexture(actor, 1, 0, (s16)x, (s16)clutX);
+        actorSetClut(actor, (s16)clutY, (s16)y);
+        actorClearFlags(actor, ACTOR_SHADOW);
+        actorStartMotion(actor, 0, 0);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        actorStartMotion(actor, 0, 1);
+        actorUpdateMotion(actor);
+        actorBoneMatrices(actor);
+        actorWorldMatrices(actor);
+        made = resourceWrap(RES_ACTOR, r->name, actor);
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         if (r->name == NAME_ACT0) {
-            gActorMadeLast = a;
-            otherCasterSet(a, 0);
+            gActorMadeLast = actor;
+            otherCasterSet(actor, 0);
         }
         break;
     }
@@ -762,22 +762,22 @@ s32 resourceCopyType(u8 type) {
 }
 
 /* Give it another name. */
-void resourceSetName(Resource *r, u32 name) {
-    r->name = name;
+void resourceSetName(Resource *res, u32 name) {
+    res->name = name;
 }
 
 /* Put it into the list, as one of the file. */
-void resourceAdd(Resource *r, Resource *file) {
+void resourceAdd(Resource *res, Resource *file) {
     Resource *first = gResources;
-    u32 flags = r->flags;
+    u32 flags = res->flags;
 
-    gResources = r;
-    r->next = first;
+    gResources = res;
+    res->next = first;
     if (((flags >> 8) & 0x3F) == 0) {
         if (file != 0) {
-            r->flags = (flags & ~0x3F00) | (idOf(file) << 8);
+            res->flags = (flags & ~0x3F00) | (idOf(file) << 8);
         } else {
-            r->flags = flags & ~0x3F00;
+            res->flags = flags & ~0x3F00;
         }
     }
 }
@@ -795,20 +795,20 @@ Resource *resourceFind(u32 type, u32 name) {
 }
 
 /* Its data. */
-void *resourceData(Resource *r) {
-    if (!(*(u8 *)&r->flags >> 7)) {
-        return r + 1;
+void *resourceData(Resource *res) {
+    if (!(*(u8 *)&res->flags >> 7)) {
+        return res + 1;
     }
-    return *(void **)(r + 1);
+    return *(void **)(res + 1);
 }
 
 /* Start values for a new one. */
-void resourceInit(Resource *r) {
-    r->name = '0';
-    bits(r).size = 3;
-    bits(r).type = RES_BIN;
-    bits(r).inFile = 0;
-    bits(r).pointer = 0;
+void resourceInit(Resource *res) {
+    res->name = '0';
+    bits(res).size = 3;
+    bits(res).type = RES_BIN;
+    bits(res).inFile = 0;
+    bits(res).pointer = 0;
 }
 
 /* As soon as nothing is being sent to the video memory. */
@@ -819,18 +819,18 @@ void fileDropAfterDraw(Resource *file) {
 
 /* Give everything from the file to the parts of the program that need it. */
 void fileUseAll(Resource *file) {
-    Resource *r;
+    Resource *res;
 
-    for (r = gResources; r != 0; r = r->next) {
-        if (ownerOf(r) == idOf(file)) {
-            resourceUse(r);
+    for (res = gResources; res != 0; res = res->next) {
+        if (ownerOf(res) == idOf(file)) {
+            resourceUse(res);
         }
     }
 }
 
 /* The part of the program that needs it has it now: not a second time. */
-void resourceMarkUsed(Resource *r) {
-    r->flags |= 0x80000000;
+void resourceMarkUsed(Resource *res) {
+    res->flags |= 0x80000000;
 }
 
 /* Who gets the resources with a type that is not known here. */
@@ -883,18 +883,18 @@ Resource *resourceWrap(u32 type, u32 name, void *data) {
 }
 
 /* Free one that resourceWrap has made. */
-void resourceUnwrap(Resource *r) {
-    resourceUnuse(r);
-    memFree(r);
+void resourceUnwrap(Resource *res) {
+    resourceUnuse(res);
+    memFree(res);
 }
 
 /* resourceMake for everything from the file. */
 void fileMakeAll(Resource *file) {
-    Resource *r;
+    Resource *res;
 
-    for (r = gResources; r != 0; r = r->next) {
-        if (ownerOf(r) == idOf(file)) {
-            resourceMake(r);
+    for (res = gResources; res != 0; res = res->next) {
+        if (ownerOf(res) == idOf(file)) {
+            resourceMake(res);
         }
     }
 }
@@ -936,60 +936,60 @@ Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner) {
 /* Start with empty lists and the resources that are only a name. */
 void resourcesInit(void) {
     s32 i;
-    Resource *r = gNameResources;
+    Resource *res = gNameResources;
 
     gResources = 0;
     gResourceFiles = 0;
-    for (i = 0; i != 5; i++, r++) {
-        memClear(r, sizeof(Resource));
-        r->flags = (r->flags & ~0x3F) | RES_BUILTIN;
+    for (i = 0; i != 5; i++, res++) {
+        memClear(res, sizeof(Resource));
+        res->flags = (res->flags & ~0x3F) | RES_BUILTIN;
         switch (i) {
         case 0:
-            r->name = 0x656E696C; /* "line" */
+            res->name = 0x656E696C; /* "line" */
             break;
         case 1:
-            r->name = 0x74616C66; /* "flat" */
+            res->name = 0x74616C66; /* "flat" */
             break;
         case 2:
-            r->name = 0x306E7573; /* "sun0" */
+            res->name = 0x306E7573; /* "sun0" */
             break;
         case 3:
-            r->name = 0x7467696C; /* "ligt" */
-            r->flags = (r->flags & ~0x3F) | RES_LIGHT;
+            res->name = 0x7467696C; /* "ligt" */
+            res->flags = (res->flags & ~0x3F) | RES_LIGHT;
             break;
         case 4:
-            r->name = 0x6F726373; /* "scro" */
+            res->name = 0x6F726373; /* "scro" */
             break;
         }
-        resourceAdd(r, 0);
+        resourceAdd(res, 0);
     }
 }
 
 /* Put it into the list, as one of the file with this number. */
-void resourceAddOwned(Resource *r, s32 owner) {
+void resourceAddOwned(Resource *res, s32 owner) {
     Resource *first = gResources;
 
-    gResources = r;
-    r->next = first;
-    bits(r).owner = owner;
+    gResources = res;
+    res->next = first;
+    bits(res).owner = owner;
 }
 
 /* As resourceWrap, in memory that is there already. */
-void resourceWrapIn(Resource *r, u32 type, u32 name, void *data) {
-    memClear(r, sizeof(PointerResource));
-    ((PointerResource *)r)->data = data;
-    bits(r).size = 3;
-    bits(r).type = RES_BIN;
-    bits(r).inFile = 0;
-    bits(r).pointer = 0;
-    r->name = '0';
-    bits(r).type = type;
-    bits(r).pointer = 1;
-    r->name = name;
-    r->next = gResources;
-    gResources = r;
-    if (bits(r).owner == 0) {
-        bits(r).owner = 0;
+void resourceWrapIn(Resource *res, u32 type, u32 name, void *data) {
+    memClear(res, sizeof(PointerResource));
+    ((PointerResource *)res)->data = data;
+    bits(res).size = 3;
+    bits(res).type = RES_BIN;
+    bits(res).inFile = 0;
+    bits(res).pointer = 0;
+    res->name = '0';
+    bits(res).type = type;
+    bits(res).pointer = 1;
+    res->name = name;
+    res->next = gResources;
+    gResources = res;
+    if (bits(res).owner == 0) {
+        bits(res).owner = 0;
     }
 }
 

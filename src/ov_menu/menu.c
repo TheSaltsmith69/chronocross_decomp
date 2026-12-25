@@ -7,9 +7,9 @@ extern s32 gMenuUnused317C; /* only cleared */
 
 /* Set the menu up: screen, fonts, window parts, then the page that was asked for. */
 void menuMain(s32 mode) {
-    Resource *s;
+    Resource *res;
     s32 i;
-    DrawBuffer *d;
+    DrawBuffer *buffer;
 
     gDepthShift = 1;
     if (gSave.story[0xB8]) {
@@ -32,8 +32,8 @@ void menuMain(s32 mode) {
     gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
-    d = &gDrawBuffers[1];
-    SetDefDrawEnv(&d->draw, 0, 0, 0x200, 0x1C0);
+    buffer = &gDrawBuffers[1];
+    SetDefDrawEnv(&buffer->draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
     gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
     gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -46,55 +46,55 @@ void menuMain(s32 mode) {
     gDrawBuffers[0].draw.r0 = 0x48;
     gDrawBuffers[0].draw.g0 = 0x40;
     gDrawBuffers[0].draw.b0 = 0x38;
-    d->draw.r0 = 0x48;
-    d->draw.g0 = 0x40;
-    d->draw.b0 = 0x38;
+    buffer->draw.r0 = 0x48;
+    buffer->draw.g0 = 0x40;
+    buffer->draw.b0 = 0x38;
     packetBuffersMake(0x9C40, 1);
-    s = 0;
-    while ((s = resourceFindNext(s, 14, 0x6F636564))) { /* "deco" */
-        gMenuOrnament = resourceData(s);
+    res = 0;
+    while ((res = resourceFindNext(res, 14, 0x6F636564))) { /* "deco" */
+        gMenuOrnament = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 14, 0x31636564))) { /* "dec1" */
-        gMenuOrnament1 = resourceData(s);
+    while ((res = resourceFindNext(res, 14, 0x31636564))) { /* "dec1" */
+        gMenuOrnament1 = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 14, 0x69726168))) { /* "hari" */
-        gMenuNeedle = resourceData(s);
+    while ((res = resourceFindNext(res, 14, 0x69726168))) { /* "hari" */
+        gMenuNeedle = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6E69616D))) { /* "main" */
-        gMenuWindowParts[0] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6E69616D))) { /* "main" */
+        gMenuWindowParts[0] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x65657267))) { /* "gree" */
-        gMenuWindowParts[1] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x65657267))) { /* "gree" */
+        gMenuWindowParts[1] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x74696877))) { /* "whit" */
-        gMenuWindowParts[2] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x74696877))) { /* "whit" */
+        gMenuWindowParts[2] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6F72756B))) { /* "kuro" */
-        gMenuWindowParts[3] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6F72756B))) { /* "kuro" */
+        gMenuWindowParts[3] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x646572))) { /* "red" */
-        gMenuWindowParts[4] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x646572))) { /* "red" */
+        gMenuWindowParts[4] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6C6C6579))) { /* "yell" */
-        gMenuWindowParts[5] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6579))) { /* "yell" */
+        gMenuWindowParts[5] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x65756C62))) { /* "blue" */
-        gMenuWindowParts[6] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x65756C62))) { /* "blue" */
+        gMenuWindowParts[6] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x656A696E))) { /* "nije" */
-        gMenuWindowParts[8] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x656A696E))) { /* "nije" */
+        gMenuWindowParts[8] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6C6C6F72))) { /* "roll" */
-        gMenuWindowParts[7] = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6F72))) { /* "roll" */
+        gMenuWindowParts[7] = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6E6F6369))) { /* "icon" */
-        gMenuIcons = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6E6F6369))) { /* "icon" */
+        gMenuIcons = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x696A7573))) { /* "suji" */
-        gMenuDigits = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x696A7573))) { /* "suji" */
+        gMenuDigits = resourceData(res);
     }
-    while ((s = resourceFindNext(s, 3, 0x6F667375))) { /* "usfo" */
-        gMenuFont = resourceData(s);
+    while ((res = resourceFindNext(res, 3, 0x6F667375))) { /* "usfo" */
+        gMenuFont = resourceData(res);
     }
     gMenuExtraLetters = resourceData(resourceFind(7, 0x6A696167));     /* "gaij" */
     gStoryNames = resourceData(resourceFind(7, 0x6C627473));     /* "stbl" */

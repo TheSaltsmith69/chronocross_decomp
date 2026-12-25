@@ -46,7 +46,7 @@ static inline void moveImage(DR_MOVE *p, RECT *r, s16 x, s16 y) {
     }
 
 /* Draw something that has no data: its name says what it is. */
-void particleDrawByName(Particle *o) {
+void particleDrawByName(Particle *particle) {
     SVECTOR sun;
     SVECTOR zero;
     union { RECT r; SVECTOR v; } u;
@@ -58,8 +58,8 @@ void particleDrawByName(Particle *o) {
     s32 x, y, w;
     RECT *r;
 
-    out = particleSetGte(o);
-    switch (o->res->name) {
+    out = particleSetGte(particle);
+    switch (particle->res->name) {
     case 0x6F726373: /* "scro": scroll a 64x128 texture up by one line, wrapping around */
         r = &u.r;
         u.r.x = 0;
@@ -84,11 +84,11 @@ void particleDrawByName(Particle *o) {
         moveImage(mv, r, 0, 0xEE);
         break;
     case 0x306E7573: /* "sun0": keep the position of the sun */
-        x = high(o->x);
+        x = high(particle->x);
         sun.vx = x;
-        y = high(o->y);
+        y = high(particle->y);
         sun.vy = y;
-        w = high(o->z);
+        w = high(particle->z);
         gShadowLight.vx = x;
         gShadowLight.vy = y;
         sun.vz = w;
@@ -99,18 +99,18 @@ void particleDrawByName(Particle *o) {
             p = (void *)gPacket;
             gPacket += sizeof(POLY_F4);
             SetPolyF4(p);
-            if (o->flags & 7) {
+            if (particle->flags & 7) {
                 SetSemiTrans(p, 1);
             }
-            p->f.r0 = o->color.r;
-            p->f.g0 = o->color.g;
-            p->f.b0 = o->color.b;
+            p->f.r0 = particle->color.r;
+            p->f.g0 = particle->color.g;
+            p->f.b0 = particle->color.b;
             z = RotTransPers4(gSquareCorners[0], gSquareCorners[1], gSquareCorners[2], gSquareCorners[3], (s32 *)&p->f.x0, (s32 *)&p->f.x1, (s32 *)&p->f.x3, (s32 *)&p->f.x2, &depth, &flg) >> gOtShift;
             if (!(flg & 0x4000)) {
-                if (flag(o, PF_FOG) && gFogOn) {
+                if (flag(particle, PF_FOG) && gFogOn) {
                     DpqColor((CVECTOR *)&p->f.r0, depth, (CVECTOR *)&p->f.r0);
                 }
-                addFlat(o, p)
+                addFlat(particle, p)
             }
         }
         break;
@@ -119,27 +119,27 @@ void particleDrawByName(Particle *o) {
             p = (void *)gPacket;
             gPacket += sizeof(LINE_G2);
             SetLineG2(p);
-            if (o->flags & 7) {
+            if (particle->flags & 7) {
                 SetSemiTrans(p, 1);
             }
-            p->l.r0 = o->color.r;
-            p->l.g0 = o->color.g;
-            p->l.b0 = o->color.b;
+            p->l.r0 = particle->color.r;
+            p->l.g0 = particle->color.g;
+            p->l.b0 = particle->color.b;
             p->l.r1 = 0;
             p->l.g1 = 0;
             p->l.b1 = 0;
             zero.vx = 0;
             zero.vy = 0;
             zero.vz = 0;
-            u.v.vx = -o->vx >> (12 - gGteShift);
-            u.v.vy = -o->vy >> (12 - gGteShift);
-            u.v.vz = -o->vz >> (12 - gGteShift);
+            u.v.vx = -particle->vx >> (12 - gGteShift);
+            u.v.vy = -particle->vy >> (12 - gGteShift);
+            u.v.vz = -particle->vz >> (12 - gGteShift);
             z = RotTransPers3(&zero, &u.v, &zero, (s32 *)&p->l.x0, (s32 *)&p->l.x1, &p2, &dp, &flg2) >> gOtShift;
             if (!(flg2 & 0x4000)) {
-                if (flag(o, PF_FOG) && gFogOn) {
+                if (flag(particle, PF_FOG) && gFogOn) {
                     DpqColor((CVECTOR *)&p->l.r0, dp, (CVECTOR *)&p->l.r0);
                 }
-                addFlat(o, p)
+                addFlat(particle, p)
             }
         }
     }
@@ -165,21 +165,21 @@ void particleDrawActor(ParticleEx *arg) {
     MATRIX m;
     s32 count[2];
     s32 flat;
-    Actor *a = resourceData(o->p.res);
+    Actor *actor = resourceData(o->p.res);
 
     if (flag(&o->p, PF_DRAW)) {
-        *(s32 *)&a->color = *(s32 *)&o->p.color;
-        a->pos.vx = o->p.x >> 4;
-        a->pos.vy = o->p.y >> 4;
-        a->pos.vz = o->p.z >> 4;
-        a->rot.vx = o->p.rotX;
-        a->rot.vy = o->p.rotY;
-        a->rot.vz = o->p.rotZ;
-        a->scale.vx = o->p.scaleX;
-        a->scale.vy = o->p.scaleY;
-        a->scale.vz = o->p.scaleZ;
+        *(s32 *)&actor->color = *(s32 *)&o->p.color;
+        actor->pos.vx = o->p.x >> 4;
+        actor->pos.vy = o->p.y >> 4;
+        actor->pos.vz = o->p.z >> 4;
+        actor->rot.vx = o->p.rotX;
+        actor->rot.vy = o->p.rotY;
+        actor->rot.vz = o->p.rotZ;
+        actor->scale.vx = o->p.scaleX;
+        actor->scale.vy = o->p.scaleY;
+        actor->scale.vz = o->p.scaleZ;
         if (o->draw.b.move) {
-            actorCountMotions(a, count);
+            actorCountMotions(actor, count);
             if (o->p.number < count[0]) {
                 if (forward(o)) {
                     v.vx = o->p.vx >> 8;
@@ -197,15 +197,15 @@ void particleDrawActor(ParticleEx *arg) {
                     RotMatrix(&rot, &m);
                     gParentMatrix = &m;
                 }
-                actorSetMotionSpeed(a, gFrames * o->motionSpeed);
-                actorUpdateMotion(a);
-                actorBoneMatrices(a);
-                actorWorldMatrices(a);
+                actorSetMotionSpeed(actor, gFrames * o->motionSpeed);
+                actorUpdateMotion(actor);
+                actorBoneMatrices(actor);
+                actorWorldMatrices(actor);
                 gParentMatrix = 0;
             }
-            actorDraw(a, gOt);
-            if (a->held[0].file != NULL || a->held[1].file != NULL) {
-                actorDrawWeapons(a, gOt);
+            actorDraw(actor, gOt);
+            if (actor->held[0].file != NULL || actor->held[1].file != NULL) {
+                actorDrawWeapons(actor, gOt);
             }
         }
     }
@@ -224,57 +224,57 @@ void particleDrawActor(ParticleEx *arg) {
 void lensFlareDraw(void *images, SVECTOR *pos, u32 *ot, u32 color);
 
 /* A lens flare (0x15). */
-void particleDrawLensFlare(Particle *o) {
+void particleDrawLensFlare(Particle *particle) {
     SVECTOR v;
     MATRIX m;
-    MATRIX *mp;
+    MATRIX *matrix;
     u8 *k;
     ParticleGen *gen;
-    u32 *color = (u32 *)&o->color;
+    u32 *color = (u32 *)&particle->color;
 
-    if (flag(o, PF_ATTACHED)) {
-        gen = o->gen;
+    if (flag(particle, PF_ATTACHED)) {
+        gen = particle->gen;
         k = particleFindCommand(gen->script, PTC_REF_MATRIX);
         if (k != 0) {
-            mp = (MATRIX *)(((u16 *)k)[2] | (((u16 *)k)[3] << 16));
-            setPlace16(v, o)
-            apply16(mp, v)
+            matrix = (MATRIX *)(((u16 *)k)[2] | (((u16 *)k)[3] << 16));
+            setPlace16(v, particle)
+            apply16(matrix, v)
         } else {
             k = particleFindCommand(gen->script, PTC_HARITUKE);
             if (k != 0) {
                 charPlaceBetween(&m, k[2], k[3], k[4], k[5], 0);
-                mp = &m;
-                setPlace16(v, o)
-                apply16(mp, v)
+                matrix = &m;
+                setPlace16(v, particle)
+                apply16(matrix, v)
             }
         }
     } else {
-        setPlace16(v, o)
+        setPlace16(v, particle)
     }
-    lensFlareDraw(resourceData(o->res), &v, gOt, *color);
+    lensFlareDraw(resourceData(particle->res), &v, gOt, *color);
 }
 
 void lightSet(s32 light, VECTOR *pos, CVECTOR *color, s32, s32);
 void func_8033D084(SVECTOR *);        /* tool for tests: show where the light is */
 
 /* A light (0x11): scaleX is how bright it is, rotX how much less with the distance. */
-void particleDrawLight(Particle *o) {
+void particleDrawLight(Particle *particle) {
     SVECTOR unused;
     VECTOR v;
     MATRIX unused2;
     union { MATRIX m; SVECTOR v; } u;
-    CVECTOR *color = &o->color;
+    CVECTOR *color = &particle->color;
     AttachCommand *k;
 
-    if (flag(o, PF_ATTACHED) && (k = particleFindCommand(o->gen->script, PTC_HARITUKE)) != 0) {
+    if (flag(particle, PF_ATTACHED) && (k = particleFindCommand(particle->gen->script, PTC_HARITUKE)) != 0) {
         charPlaceBetween(&u.m, k->who, k->part, k->who2, k->part2, 0);
-        setPlace(v, o)
+        setPlace(v, particle)
         apply(&u.m, v)
     } else {
-        setPlace(v, o)
+        setPlace(v, particle)
     }
-    lightSet(o->number, &v, color, o->scaleX, o->rotX);
-    if (gDevMachine != 0 && D_803DEFCC == o->gen) {
+    lightSet(particle->number, &v, color, particle->scaleX, particle->rotX);
+    if (gDevMachine != 0 && D_803DEFCC == particle->gen) {
         u.v.vx = v.vx;
         u.v.vy = v.vy;
         u.v.vz = v.vz;
@@ -386,22 +386,22 @@ void particleDrawModel(Particle *arg) {
 #define useFog(o) (flag(o, PF_FOG) && gFogOn)
 
 /* Pictures (3), one after the other. */
-void particleDrawPictures(Particle *o) {
-    u8 out = particleSetGte(o);
+void particleDrawPictures(Particle *particle) {
+    u8 out = particleSetGte(particle);
     s32 n;
 
-    if (o->pictureTime != 0) {
+    if (particle->pictureTime != 0) {
         for (n = gFrames; n != 0; n--) {
-            if (--o->pictureLeft == 0) {
-                o->pictureLeft = o->pictureTime;
-                o->number++;
+            if (--particle->pictureLeft == 0) {
+                particle->pictureLeft = particle->pictureTime;
+                particle->number++;
             }
         }
     }
     if (!out) {
-        if (!(u8)pictureDraw(gOt, resourceData(o->res), o->number, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o))) {
-            o->number = 1;
-            pictureDraw(gOt, resourceData(o->res), o->number, o->flags & 7, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), useFog(o));
+        if (!(u8)pictureDraw(gOt, resourceData(particle->res), particle->number, particle->flags & 7, *(u32 *)&particle->color, particle->depth, flag(particle, PF_FIXED_DEPTH), useFog(particle))) {
+            particle->number = 1;
+            pictureDraw(gOt, resourceData(particle->res), particle->number, particle->flags & 7, *(u32 *)&particle->color, particle->depth, flag(particle, PF_FIXED_DEPTH), useFog(particle));
         }
     }
 }
@@ -480,21 +480,21 @@ void particleDrawModelTwice(ParticleEx *arg) {
 }
 
 /* The same for pictures; they stand still. */
-void particleDrawPicturesTwice(Particle *o) {
-#define drawPicture(blend, fog) pictureDraw(gOt, resourceData(o->res), o->number, blend, *(u32 *)&o->color, o->depth, flag(o, PF_FIXED_DEPTH), fog)
-    if ((u8)particleSetGte(o) == 0) {
-        if ((o->flags & 7) == 5) {
-            if ((u8)drawPicture(2, useFog(o)) == 0) {
-                o->number = 1;
-                drawPicture(2, flag(o, PF_FOG));
+void particleDrawPicturesTwice(Particle *particle) {
+#define drawPicture(blend, fog) pictureDraw(gOt, resourceData(particle->res), particle->number, blend, *(u32 *)&particle->color, particle->depth, flag(particle, PF_FIXED_DEPTH), fog)
+    if ((u8)particleSetGte(particle) == 0) {
+        if ((particle->flags & 7) == 5) {
+            if ((u8)drawPicture(2, useFog(particle)) == 0) {
+                particle->number = 1;
+                drawPicture(2, flag(particle, PF_FOG));
             }
-            drawPicture(3, flag(o, PF_FOG));
+            drawPicture(3, flag(particle, PF_FOG));
         } else {
-            if ((u8)drawPicture(3, useFog(o)) == 0) {
-                o->number = 1;
-                drawPicture(3, flag(o, PF_FOG));
+            if ((u8)drawPicture(3, useFog(particle)) == 0) {
+                particle->number = 1;
+                drawPicture(3, flag(particle, PF_FOG));
             }
-            drawPicture(2, flag(o, PF_FOG));
+            drawPicture(2, flag(particle, PF_FOG));
         }
     }
 }

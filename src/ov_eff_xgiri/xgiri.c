@@ -24,17 +24,17 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    Resource *e;
+    Resource *res;
 
     switch (mode) {
     case EFC_NEGAPOSI:
         screenNegative(mode, msg);
         break;
     case EFC_XLINE:
-        e = resourceFind(0xA, 0x306E6573);
-        if (e != 0) {
-            genMakeParticle(resourceData(e));
-            genMakeParticle(resourceData(e));
+        res = resourceFind(0xA, 0x306E6573);
+        if (res != 0) {
+            genMakeParticle(resourceData(res));
+            genMakeParticle(resourceData(res));
         }
         break;
     case 0:

@@ -62,9 +62,9 @@ Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
 void shakeStop(void);
 SchedulerTask *timelineStart(Script *script, s32 name);
 void timelineStartNow(Script *script, s32 name);
-void timelineAdd(SchedulerTask *t);
-void timelineRemove(SchedulerTask *t);
-void timelineFrame(SchedulerTask *t);
+void timelineAdd(SchedulerTask *timeline);
+void timelineRemove(SchedulerTask *timeline);
+void timelineFrame(SchedulerTask *timeline);
 
 /* A number as text: digits[0]: how many characters, then these. max: digits it can have, less 1; zeros: also those in front;
  * base: the character for 0. */
@@ -323,18 +323,18 @@ INCLUDE_ASM("asm/nonmatchings/game/timeline", errorPrint);
 
 /* End all scripts. */
 void timelinesEndAll(void) {
-    SchedulerTask *t = gTimelines;
+    SchedulerTask *timeline = gTimelines;
 
-    while (t != NULL) {
-        timelineRemove(t);
-        taskFree(t);
-        t = gTimelines;
+    while (timeline != NULL) {
+        timelineRemove(timeline);
+        taskFree(timeline);
+        timeline = gTimelines;
     }
 }
 
 /* End this script (with its copies), or all but those with the name "loop", and what they do to the picture. */
 void timelineEnd(Resource *script) {
-    SchedulerTask *t;
+    SchedulerTask *timeline;
 
     if (script == NULL) {
         shakeStop();
@@ -344,39 +344,39 @@ void timelineEnd(Resource *script) {
         gAttackLoaded = 0;
     }
 restart:
-    for (t = gTimelines; t != NULL; t = t->next) {
+    for (timeline = gTimelines; timeline != NULL; timeline = timeline->next) {
         if (script == NULL) {
-            if (script->name == NAME_LOOP) { /* bug: t->name is meant; this reads from address 4, so "loop" ends as well */
+            if (script->name == NAME_LOOP) { /* bug: timeline->name is meant; this reads from address 4, so "loop" ends as well */
                 continue;
             }
-        } else if (resourceData(script) != t->data && script->name != t->name) {
+        } else if (resourceData(script) != timeline->data && script->name != timeline->name) {
             continue;
         }
-        timelineRemove(t);
-        taskFree(t);
+        timelineRemove(timeline);
+        taskFree(timeline);
         goto restart;
     }
 }
 
 /* Does a script with this name run? 0: any but "loop". */
 s32 timelineIsRunning(s32 name) {
-    SchedulerTask *t = gTimelines;
+    SchedulerTask *timeline = gTimelines;
 
-    if (t == NULL) {
+    if (timeline == NULL) {
         return 0;
     }
     do {
         if (name != 0) {
-            if (t->name == name) {
+            if (timeline->name == name) {
                 return 1;
             }
         } else {
-            if (t->name != NAME_LOOP) {
+            if (timeline->name != NAME_LOOP) {
                 return 1;
             }
         }
-        t = t->next;
-    } while (t != NULL);
+        timeline = timeline->next;
+    } while (timeline != NULL);
     return 0;
 }
 
@@ -438,28 +438,28 @@ void timelineStartNow(Script *script, s32 name) {
 
 /* ... find it by its name. */
 void timelineStartByName(s32 name) {
-    Resource *r = resourceFind(RES_SCRIPT, name);
+    Resource *res = resourceFind(RES_SCRIPT, name);
 
-    if (r != NULL) {
-        timelineStartNow(resourceData(r), name);
+    if (res != NULL) {
+        timelineStartNow(resourceData(res), name);
     }
 }
 
 /* Put it in the list of those that run, ... */
-void timelineAdd(SchedulerTask *t) {
+void timelineAdd(SchedulerTask *timeline) {
     SchedulerTask *old = gTimelines;
 
-    gTimelines = t;
-    t->next = old;
+    gTimelines = timeline;
+    timeline->next = old;
 }
 
 /* ... take it out. */
-void timelineRemove(SchedulerTask *t) {
+void timelineRemove(SchedulerTask *timeline) {
     SchedulerTask *prev = NULL;
     SchedulerTask *cur = gTimelines;
 
     while (cur != NULL) {
-        if (cur == t) {
+        if (cur == timeline) {
             if (prev != NULL) {
                 prev->next = cur->next;
             } else {
@@ -489,136 +489,137 @@ static inline ScriptCommand *nextCommand(ScriptCommand *c) {
     goto out
 
 /* A frame of a script: the commands that are due. */
-void timelineFrame(SchedulerTask *t) {
+void timelineFrame(SchedulerTask *timeline) {
     Script *script;
     s32 over = 0;
     ScriptCommand *q;
-    ScriptCommand *c = t->command;
+    ScriptCommand *c = timeline->command;
 
-    gTimelineNow = t;
-    t->wait -= gFrames;
-    script = t->data;
-    t->time += gFrames;
-    if (gDevMachine != 0 && t->data == D_803DEFD0) {
+    gTimelineNow = timeline;
+    timeline->wait -= gFrames;
+    script = timeline->data;
+    timeline->time += gFrames;
+    if (gDevMachine != 0 && timeline->data == D_803DEFD0) {
         DVECTOR old, pos;
 
         old = dbgGetPos();
-        func_80321164(t->time);
-        D_80347F34 = t->time;
+        func_80321164(timeline->time);
+        D_80347F34 = timeline->time;
         pos.vx = 8;
         pos.vy = 0;
         dbgSetPos(pos);
-        dbgPrintf("vib_l:%x\n", t->rumble >> 7);
+        dbgPrintf("vib_l:%x\n", timeline->rumble >> 7);
         dbgSetPos(old);
     }
     do {
-        if (t->wait < 0) {
-            over = -t->wait;
-            t->wait = 0;
+        if (timeline->wait < 0) {
+            over = -timeline->wait;
+            timeline->wait = 0;
         }
-        if (c == NULL && t->wait == 0) {
-            Script *s = t->data;
+        if (c == NULL && timeline->wait == 0) {
+            Script *s = timeline->data;
 
-            if (t->name == NAME_LOOP) {
+            if (timeline->name == NAME_LOOP) {
                 if (gDevMachine != 0 && s == D_803DEFD0) {
-                    goto end;
+                    timelineRemove(timeline);
+                    taskFree(timeline);
+                    return;
                 }
-                t->command = t->first;
-                t->time = 0;
-                t->wait = 0;
-                c = t->command;
+                timeline->command = timeline->first;
+                timeline->time = 0;
+                timeline->wait = 0;
+                c = timeline->command;
             } else {
                 if (s->flags & 1) {
-                    t->target++;
-                    if (lookupTarget(t->target)) {
-                        t->command = t->first;
-                        t->time = 0;
-                        t->wait = 0;
-                        t->rumbleSpeed = 0;
-                        t->rumble = 0;
-                        t->rumbleTime = 0;
-                        t->smallMotor = 0;
+                    timeline->target++;
+                    if (lookupTarget(timeline->target)) {
+                        timeline->command = timeline->first;
+                        timeline->time = 0;
+                        timeline->wait = 0;
+                        timeline->rumbleSpeed = 0;
+                        timeline->rumble = 0;
+                        timeline->rumbleTime = 0;
+                        timeline->smallMotor = 0;
                         return;
                     }
                 }
-end:
-                timelineRemove(t);
-                taskFree(t);
+                timelineRemove(timeline);
+                taskFree(timeline);
                 return;
             }
         }
-        controllerRumble(gControllers, 0, t->rumble >> 7);
-        if (t->rumbleTime != 0) {
-            t->rumble += t->rumbleSpeed * gFrames;
-            t->rumbleTime -= gFrames;
-            if (t->rumbleTime < 0) {
-                t->rumble += t->rumbleSpeed * t->rumbleTime;
-                t->rumbleTime = 0;
-                t->rumbleSpeed = 0;
+        controllerRumble(gControllers, 0, timeline->rumble >> 7);
+        if (timeline->rumbleTime != 0) {
+            timeline->rumble += timeline->rumbleSpeed * gFrames;
+            timeline->rumbleTime -= gFrames;
+            if (timeline->rumbleTime < 0) {
+                timeline->rumble += timeline->rumbleSpeed * timeline->rumbleTime;
+                timeline->rumbleTime = 0;
+                timeline->rumbleSpeed = 0;
             }
-            if (t->rumble < 0) {
-                t->rumble = 0;
+            if (timeline->rumble < 0) {
+                timeline->rumble = 0;
             }
         }
-        if (t->smallMotor != 0) {
+        if (timeline->smallMotor != 0) {
             controllerRumble(gControllers, 1, 0);
-            t->smallMotor -= gFrames;
-            if (t->smallMotor < 0) {
-                t->smallMotor = 0;
+            timeline->smallMotor -= gFrames;
+            if (timeline->smallMotor < 0) {
+                timeline->smallMotor = 0;
             }
         }
-        gTimelineNow = t;
-        if (t->wait == 0) {
+        gTimelineNow = timeline;
+        if (timeline->wait == 0) {
             while (c != NULL) {
-                t->wait += c->wait;
+                timeline->wait += c->wait;
                 switch (c->code) {
                 default:
-                    gTimelineNow = t;
+                    gTimelineNow = timeline;
                     effectRunCommand(c->code, (EffectMsg *)c);
                     break;
                 case EFC_FRAME_BLOCK:
                     c = nextCommand(c);
-                    TRY_AGAIN(t);
+                    TRY_AGAIN(timeline);
                 case EFC_CDWAIT:
                     if (filesLoading() != 0) {
-                        TRY_AGAIN(t);
+                        TRY_AGAIN(timeline);
                     }
                     break;
                 case EFC_WAIT_MUSIC_LOAD:
                     if (songChangeInPiecesStep() == 0) {
-                        TRY_AGAIN(t);
+                        TRY_AGAIN(timeline);
                     }
                     break;
                 case EFC_WAIT_CASTER_SEQ: {
                     BattleChar *caster = lookupCaster(0);
 
                     if (caster != NULL && caster->actor->args != NULL) {
-                        TRY_AGAIN(t);
+                        TRY_AGAIN(timeline);
                     }
                     break;
                 }
                 case EFC_LOOP_TARGET:   /* from here again for each target */
                     if (c->jump) {
-                        t->first = *(ScriptCommand **)((s32)c + ((c->size + 3) & ~3));
+                        timeline->first = *(ScriptCommand **)((s32)c + ((c->size + 3) & ~3));
                     } else {
-                        t->first = (ScriptCommand *)((s32)c + c->size);
+                        timeline->first = (ScriptCommand *)((s32)c + c->size);
                     }
-                    t->target = 0;
-                    t->timeKept = t->time;
+                    timeline->target = 0;
+                    timeline->timeKept = timeline->time;
                     break;
                 case EFC_NEXT_TARGET:
-                    if ((script->flags & 1) && lookupTarget(t->target + 1) && (script->flags & 1)) {
-                        t->target++;
-                        if (lookupTarget(t->target)) {
-                            t->time = t->timeKept;
-                            t->wait = 0;
-                            t->command = t->first;
+                    if ((script->flags & 1) && lookupTarget(timeline->target + 1) && (script->flags & 1)) {
+                        timeline->target++;
+                        if (lookupTarget(timeline->target)) {
+                            timeline->time = timeline->timeKept;
+                            timeline->wait = 0;
+                            timeline->command = timeline->first;
                             return;
                         }
                     }
                     break;
                 case COMMAND_LAST:
-                    t->command = NULL;
+                    timeline->command = NULL;
                     return;
                 case EFC_GEN: {         /* when there are more at the same time: one of them, at random */
                     s32 n = 0, i;
@@ -633,7 +634,7 @@ end:
                             n++;
                         } else {
                             last = q;
-                            gTimelineNow = t;
+                            gTimelineNow = timeline;
                             effectRunCommand(q->code, (EffectMsg *)q);
                         }
                         if (last->wait != 0) {
@@ -646,7 +647,7 @@ end:
                     while (1) {
                         if (q->code == EFC_GEN) {
                             if (i == 0) {
-                                gTimelineNow = t;
+                                gTimelineNow = timeline;
                                 effectRunCommand(q->code, (EffectMsg *)q);
                                 break;
                             }
@@ -655,7 +656,7 @@ end:
                         q = nextCommand(q);
                     }
                     if (c != last) {
-                        t->wait += last->wait;
+                        timeline->wait += last->wait;
                     }
                     do { do { do { do { c = last; } while (0); } while (0); } while (0); } while (0); /* FAKE: the loops only give last its register first */
                     break;
@@ -663,15 +664,15 @@ end:
                 }
                 q = c; /* FAKE: q must live longer than last */
                 c = nextCommand(q);
-                if (t->wait != 0) {
-                    t->wait -= over;
+                if (timeline->wait != 0) {
+                    timeline->wait -= over;
                     break;
                 }
             }
         }
 out:
-        t->command = c;
-    } while (t->wait < 0);
+        timeline->command = c;
+    } while (timeline->wait < 0);
 }
 
 /* A script from a file: its commands are behind it. */

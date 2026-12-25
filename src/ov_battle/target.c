@@ -386,7 +386,7 @@ u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
 }
 
 /* Draw the marker above a target. */
-void targetDrawMarker(MATRIX *m) {
+void targetDrawMarker(MATRIX *matrix) {
     s32 dp, z, flag;
     s32 k, j;
     s32 col, i;
@@ -400,8 +400,8 @@ void targetDrawMarker(MATRIX *m) {
     ox = oy = 0;
     abr = 3;
     f = (FontSprite *)(gMarkerSprites[(gBattleFrame >> 2) & 3] + 4);
-    SetRotMatrix(m);
-    SetTransMatrix(m);
+    SetRotMatrix(matrix);
+    SetTransMatrix(matrix);
     v = gMarkerCorners;
     for (i = 0; i <= 0; i++) {
         p = (POLY_FT4 *)gPacket;
@@ -442,13 +442,13 @@ void targetDrawName(void) {
     s32 j;
     s32 i, x, off, c, f, x2;
     u8 one;
-    Battle *q;
+    Battle *battle;
 
     one = 0;
-    q = &gBattle;
+    battle = &gBattle;
     do { /* FAKE: only steers register allocation */
     } while (0);
-    if ((q->targetKind & 0xF) == 1) {
+    if ((battle->targetKind & 0xF) == 1) {
         for (i = 0; i < 15; i++) {
             name[i] = gFighters[gBattle.target].nameGlyphs[i];
         }
@@ -465,9 +465,9 @@ void targetDrawName(void) {
         s = name;
         n = 0;
     } else {
-        if ((q->targetKind & 0xC0) == 0xC0) {
+        if ((battle->targetKind & 0xC0) == 0xC0) {
             off = 0;
-        } else if (q->targetKind & 0x80) {
+        } else if (battle->targetKind & 0x80) {
             off = 15;
         } else {
             off = 30;

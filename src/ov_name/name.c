@@ -42,7 +42,7 @@ void nameMakeText(void);
 void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot);
 s32 nameFrame(s32 a);
 void nameGreyPalette(void);
-void nameDrawLetter(s32 x, s32 y, FontLetter *e, u32 *ot, s32 cy, s32 col);
+void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col);
 s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col);
 void nameLoadPalette(void);
 s32 nameUploadText(u8 *s, s32 pos);
@@ -92,14 +92,14 @@ void nameToSjis(u8 *dst, u8 *src) {
 
 /* Let the player enter the name of character a. */
 void nameEntry(s32 a) {
-    Resource *p;
-    DrawBuffer *q;
+    Resource *res;
+    DrawBuffer *buffer;
 
     gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
-    q = &gDrawBuffers[1];
-    SetDefDrawEnv(&q->draw, 0, 0, 0x200, 0x1C0);
+    buffer = &gDrawBuffers[1];
+    SetDefDrawEnv(&buffer->draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[1].disp, 0, 0, 0x200, 0x1C0);
     gDrawBuffers[1].disp.screen.w = gDrawBuffers[0].disp.screen.w = 0x100;
     gDrawBuffers[1].disp.screen.h = gDrawBuffers[0].disp.screen.h = 0xD8;
@@ -112,23 +112,23 @@ void nameEntry(s32 a) {
     gDrawBuffers[0].draw.r0 = 0x48;
     gDrawBuffers[0].draw.g0 = 0x40;
     gDrawBuffers[0].draw.b0 = 0x38;
-    q->draw.r0 = 0x48;
-    q->draw.g0 = 0x40;
-    q->draw.b0 = 0x38;
+    buffer->draw.r0 = 0x48;
+    buffer->draw.g0 = 0x40;
+    buffer->draw.b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
     nameLoadPortrait(a);
-    p = 0;
-    while ((p = resourceFindNext(p, 0xE, 0x6F636564 /* deco */)) != 0) {
-        gNameOrnament = resourceData(p);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xE, 0x6F636564 /* deco */)) != 0) {
+        gNameOrnament = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 0xE, 0x69726168 /* hari */)) != 0) {
-        gNameNeedle = resourceData(p);
+    while ((res = resourceFindNext(res, 0xE, 0x69726168 /* hari */)) != 0) {
+        gNameNeedle = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6E69616D /* main */)) != 0) {
-        gNameTextures = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6E69616D /* main */)) != 0) {
+        gNameTextures = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F667375 /* usfo */)) != 0) {
-        gMenuFont = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F667375 /* usfo */)) != 0) {
+        gMenuFont = resourceData(res);
     }
     gNameUploading = 1;
     nameUploadText("\x82\x60\x82\x61\x82\x62\x82\x63\x82\x64", 0x2D);
@@ -591,23 +591,23 @@ void nameGreyPalette(void) {
 }
 
 /* Draw a letter of the font, with the palette cy lines below its own. */
-void nameDrawLetter(s32 x, s32 y, FontLetter *e, u32 *ot, s32 cy, s32 col) {
-    u32 cl = e->clut;
+void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col) {
+    u32 cl = letter->clut;
     POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
     gPacket = (u8 *)(p + 1);
-    p->x0 = e->x + x;
-    p->y0 = e->y + y;
-    p->x1 = e->w + (e->x + x);
-    p->y1 = e->y + y;
-    p->x2 = e->x + x;
-    p->y2 = e->h + (e->y + y);
-    p->x3 = e->w + (e->x + x);
-    p->y3 = e->h + (e->y + y);
-    setUVWH(p, e->u, e->v, e->w, e->h);
+    p->x0 = letter->x + x;
+    p->y0 = letter->y + y;
+    p->x1 = letter->w + (letter->x + x);
+    p->y1 = letter->y + y;
+    p->x2 = letter->x + x;
+    p->y2 = letter->h + (letter->y + y);
+    p->x3 = letter->w + (letter->x + x);
+    p->y3 = letter->h + (letter->y + y);
+    setUVWH(p, letter->u, letter->v, letter->w, letter->h);
     *(s32 *)&p->r0 = col;
     p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F);
-    p->tpage = e->tpage;
+    p->tpage = letter->tpage;
     setPolyFT4(p);
     AddPrim(ot, p);
 }
@@ -615,7 +615,7 @@ void nameDrawLetter(s32 x, s32 y, FontLetter *e, u32 *ot, s32 cy, s32 col) {
 /* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
 s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
-    FontLetter *p;
+    FontLetter *letter;
     s32 w = 0;
     s32 h = 0;
     s32 g, t;
@@ -720,11 +720,11 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
                 }
             }
             if (g >= 0) {
-                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->pieces != 0) {
-                    nameDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
+                letter = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
+                if (letter->pieces != 0) {
+                    nameDrawLetter(x + w, y + h, letter, gOt + 4, 0, col);
                     t = w + 1;
-                    w = t + (p->x + p->w);
+                    w = t + (letter->x + letter->w);
                 } else {
                     w += 4;
                 }

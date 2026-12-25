@@ -1095,18 +1095,18 @@ void groundFree(Ground *g) {
 }
 
 /* Make a ground out of a model: quads go into the grid, triangles stay as they are. */
-Ground *groundMake(Model *s, s32 h) {
-    s32 *l = s->prims;
-    SVECTOR *v = s->verts;
+Ground *groundMake(Model *model, s32 h) {
+    s32 *l = model->prims;
+    SVECTOR *v = model->verts;
     Ground *o = memAlloc(sizeof(Ground), h, 6);
     s32 n;
 
-    o->verts = memAlloc(s->nverts * sizeof(SVECTOR), h, 6);
-    memcpy(o->verts, v, s->nverts * sizeof(SVECTOR));
-    o->nverts = s->nverts;
-    o->nfaces = s->nfaces;
-    o->flags = s->flags;
-    o->color = s->color;
+    o->verts = memAlloc(model->nverts * sizeof(SVECTOR), h, 6);
+    memcpy(o->verts, v, model->nverts * sizeof(SVECTOR));
+    o->nverts = model->nverts;
+    o->nfaces = model->nfaces;
+    o->flags = model->flags;
+    o->color = model->color;
     o->cells = memAlloc(100 * sizeof(GroundCell), h, 6);
     o->nprims20 = 0;
     o->prims20 = 0;

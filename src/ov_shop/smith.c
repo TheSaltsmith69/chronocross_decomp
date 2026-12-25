@@ -43,7 +43,7 @@ void smithLoop(s32 mode) {
     MATRIX m = m0;
     void *cb;
     s32 n, i, md;
-    Resource *p;
+    Resource *res;
     s32 old;
 
     fileSetDirectory(9);
@@ -58,9 +58,9 @@ void smithLoop(s32 mode) {
     fileDropAfterDraw(gSmithFaceFile);
     n = 0;
     md = 0;
-    p = resourceFind(3, 0x65636166); /* "face" */
-    if (p)
-        gSmithFaces = resourceData(p);
+    res = resourceFind(3, 0x65636166); /* "face" */
+    if (res)
+        gSmithFaces = resourceData(res);
     cb = smithShowPicture;
     gSmithJob = 0;
     shopLoadPalette();
@@ -1232,13 +1232,16 @@ s32 smithFrame(s32 a) {
     switch (gSmithPage) {
     case 0x30:
         smithSell();
-        goto draw;
+        columnInactive();
+        smithDrawColumn(gSmithKind, 1, gOt + 6, 5);
+        break;
     case 0x20:
         smithTakeApart();
-        goto draw;
+        columnInactive();
+        smithDrawColumn(gSmithKind, 1, gOt + 6, 5);
+        break;
     case 0x10:
         smithForge();
-    draw:
         columnInactive();
         smithDrawColumn(gSmithKind, 1, gOt + 6, 5);
         break;

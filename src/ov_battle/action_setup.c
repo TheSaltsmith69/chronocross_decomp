@@ -5,15 +5,15 @@
 
 /* The decoration of the background off: all generators "bti0" stop (command EFC_BG_DECORE_OFF). */
 void bgDecoreOff(void) {
-    Resource *r;
+    Resource *res;
 
     genOffByName(0x30697462);
-    r = 0;
-    while ((r = resourceFindNext(r, 10, 0x30697462)) != 0) {
-        ParticleGen *g = resourceData(r);
+    res = 0;
+    while ((res = resourceFindNext(res, 10, 0x30697462)) != 0) {
+        ParticleGen *gen = resourceData(res);
 
-        if (!(g->flags & 1)) {
-            genSetOff(g, 1);
+        if (!(gen->flags & 1)) {
+            genSetOff(gen, 1);
         }
     }
     gTimeShifterNow = 1;
@@ -22,15 +22,15 @@ void bgDecoreOff(void) {
 
 /* ... on: they go on (EFC_BG_DECORE_ON). */
 void bgDecoreOn(void) {
-    Resource *r;
+    Resource *res;
 
     genOnByName(0x30697462);
-    r = 0;
-    while ((r = resourceFindNext(r, 10, 0x30697462)) != 0) {
-        ParticleGen *g = resourceData(r);
+    res = 0;
+    while ((res = resourceFindNext(res, 10, 0x30697462)) != 0) {
+        ParticleGen *gen = resourceData(res);
 
-        if (g->flags & 1) {
-            genSetOff(g, 0);
+        if (gen->flags & 1) {
+            genSetOff(gen, 0);
         }
     }
     gTimeShifterNow = 0;
@@ -58,28 +58,28 @@ BattleChar *otherCaster(void) {
 }
 
 /* Set that target; enemy: it stands on that side. */
-void otherTargetSet(Actor *a, s32 enemy) {
-    BattleChar *c = &gOtherTarget;
+void otherTargetSet(Actor *actor, s32 enemy) {
+    BattleChar *who = &gOtherTarget;
 
-    memClear(c, sizeof(BattleChar));
-    gOtherTarget.actor = a;
+    memClear(who, sizeof(BattleChar));
+    gOtherTarget.actor = actor;
     if (enemy) {
-        c->flags |= 0x80;
+        who->flags |= 0x80;
     } else {
-        c->flags &= ~0x80;
+        who->flags &= ~0x80;
     }
 }
 
 /* Set that caster. */
-void otherCasterSet(Actor *a, s32 enemy) {
-    BattleChar *c = &gOtherCaster;
+void otherCasterSet(Actor *actor, s32 enemy) {
+    BattleChar *who = &gOtherCaster;
 
-    memClear(c, sizeof(BattleChar));
-    gOtherCaster.actor = a;
+    memClear(who, sizeof(BattleChar));
+    gOtherCaster.actor = actor;
     if (enemy) {
-        c->flags |= 0x80;
+        who->flags |= 0x80;
     } else {
-        c->flags &= ~0x80;
+        who->flags &= ~0x80;
     }
 }
 
@@ -147,8 +147,8 @@ void battleOpeningFree(void) {
 void fightersFaceEachOther(void) {
     MATRIX m4, m3;
     SVECTOR a, b;
-    BattleChar *c;
-    Actor *k;
+    BattleChar *who;
+    Actor *actor;
     s32 i;
 
     charPlace(&m3, 3, 0);
@@ -160,27 +160,27 @@ void fightersFaceEachOther(void) {
     b.vy = m4.t[1];
     b.vz = m4.t[2];
     for (i = 0;; i++) {
-        c = lookupTarget(i);
-        if (c == 0) {
+        who = lookupTarget(i);
+        if (who == 0) {
             break;
         }
-        k = c->actor;
-        if (a.vz == k->pos.vz >> 12 && a.vx == k->pos.vx >> 12) {
-            k->rot.vy = -ratan2(-a.vz, -a.vx) - 0x400;
+        actor = who->actor;
+        if (a.vz == actor->pos.vz >> 12 && a.vx == actor->pos.vx >> 12) {
+            actor->rot.vy = -ratan2(-a.vz, -a.vx) - 0x400;
         } else {
-            k->rot.vy = -ratan2(a.vz - (k->pos.vz >> 12), a.vx - (k->pos.vx >> 12)) - 0x400;
+            actor->rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         }
     }
     for (i = 0;; i++) {
-        c = lookupCaster(i);
-        if (c == 0) {
+        who = lookupCaster(i);
+        if (who == 0) {
             break;
         }
-        k = c->actor;
-        if (b.vz == k->pos.vz >> 12 && b.vx == k->pos.vx >> 12) {
-            k->rot.vy = -ratan2(-b.vz, -b.vx) - 0x400;
+        actor = who->actor;
+        if (b.vz == actor->pos.vz >> 12 && b.vx == actor->pos.vx >> 12) {
+            actor->rot.vy = -ratan2(-b.vz, -b.vx) - 0x400;
         } else {
-            k->rot.vy = -ratan2(b.vz - (k->pos.vz >> 12), b.vx - (k->pos.vx >> 12)) - 0x400;
+            actor->rot.vy = -ratan2(b.vz - (actor->pos.vz >> 12), b.vx - (actor->pos.vx >> 12)) - 0x400;
         }
     }
 }
@@ -188,20 +188,20 @@ void fightersFaceEachOther(void) {
 /* Before an action with an effect: keep each character's flags, start to load what the caster needs. */
 void actionPrepare(void) {
     BattleChar *p, *o;
-    Actor *w;
+    Actor *actor;
     s32 i;
-    Resource *t;
+    Resource *res;
 
     p = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2 && p != 0 && p->effect != 0) {
         for (i = 0; (o = lookupChar(i)) != 0; i++) {
-            w = o->actor;
-            if (w->flags & 1) {
+            actor = o->actor;
+            if (actor->flags & 1) {
                 o->flags |= 0x100;
             } else {
                 o->flags &= ~0x100;
             }
-            if (w->flags & 0x200) {
+            if (actor->flags & 0x200) {
                 o->flags |= 0x1000000;
             } else {
                 o->flags &= ~0x1000000;
@@ -213,9 +213,9 @@ void actionPrepare(void) {
             songFade(0, 0x6D, 0xE6);
         }
         if (p->color != 0x3F && p->color != 0) {
-            t = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
-            if (t != 0) {
-                gEffectModel = unpackNew(resourceData(t), 1);
+            res = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
+            if (res != 0) {
+                gEffectModel = unpackNew(resourceData(res), 1);
                 if (p->model > 0x40) {
                     soundPlayByName(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
@@ -266,14 +266,14 @@ void actionLoadEffect(void) {
 
 /* Both halves, each on a stack that is big enough. */
 void actionBegin(void) {
-    BattleChar *p = lookupCaster(0);
+    BattleChar *who = lookupCaster(0);
     s32 bit;
 
     register s32 sp asm("$29");
     gActionBit = 0;
     bit = 1;
     do {
-        if (p->color & bit) {
+        if (who->color & bit) {
             goto found; /* FAKE: a break here would rotate the loop */
         }
         bit <<= 1;
@@ -303,46 +303,46 @@ found:
 /* After an action: put back what actionPrepare has kept. */
 void actionRestore(void) {
     s32 i;
-    BattleChar *c;
-    Actor *o;
-    Model *m;
+    BattleChar *who;
+    Actor *actor;
+    Model *model;
 
     if (gDevMachine == 0 || gDevKeepsEffect == 0) {
         effectEnd();
     }
-    c = lookupCaster(0);
+    who = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2) {
         gGroundDepthNext = 100;
         gMostVerts = gOldMostVerts;
         if (gBgDecoreOn == 0) {
             songFade(0, 0x60, 0x7F);
         }
-        if (c != 0) {
-            scriptStart(c->actor, 0xB, 0);
+        if (who != 0) {
+            scriptStart(who->actor, 0xB, 0);
         }
     }
     i = 0;
     if (getAction()->kind == 2) {
-        while ((c = lookupChar(i)) != 0) {
-            o = c->actor;
-            if (((u8 *)&c->flags)[3] & 1) { /* 0x1000000 */
-                o->flags |= 0x200;
+        while ((who = lookupChar(i)) != 0) {
+            actor = who->actor;
+            if (((u8 *)&who->flags)[3] & 1) { /* 0x1000000 */
+                actor->flags |= 0x200;
             } else {
-                o->flags &= ~0x200;
+                actor->flags &= ~0x200;
             }
-            if (o->other != 0) {
-                actorFreeShadowCopy(o);
+            if (actor->other != 0) {
+                actorFreeShadowCopy(actor);
             }
-            if (!(c->flags & 1)) {
-                scriptStart(o, 1, 0);
+            if (!(who->flags & 1)) {
+                scriptStart(actor, 1, 0);
             }
-            m = o->held[0].model;
-            if (m != 0) {
-                m->depth = 0;
+            model = actor->held[0].model;
+            if (model != 0) {
+                model->depth = 0;
             }
-            m = o->held[1].model;
-            if (m != 0) {
-                m->depth = 0;
+            model = actor->held[1].model;
+            if (model != 0) {
+                model->depth = 0;
             }
             i++;
         }

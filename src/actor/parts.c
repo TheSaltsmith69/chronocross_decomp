@@ -36,42 +36,42 @@ extern MATRIX *gHighlightMatrix;              /* matrix of the model that has hi
 extern s32 gHighlightFace;                  /* number of the first face, for its normal */
 void vertsTransform(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
 void vertsMix(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
-void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot);
-void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot);
+void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot);
+void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot);
 s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
-void actorStartColorLights(Actor *a);
-void modelDrawHighlights(Model *m, u32 *ot);
+void actorStartColorLights(Actor *actor);
+void modelDrawHighlights(Model *model, u32 *ot);
 
 /* Close and open the eyes now and then. */
-void actorBlink(Actor *a) {
-    if (a->flags & ACTOR_BLINKS) {
-        a->blinkTime -= gFrames;
-        if (a->blinkTime <= 0) {
+void actorBlink(Actor *actor) {
+    if (actor->flags & ACTOR_BLINKS) {
+        actor->blinkTime -= gFrames;
+        if (actor->blinkTime <= 0) {
             s32 n;
 
-            if (a->eyes == 0) {
-                a->blinkTime = 6;
+            if (actor->eyes == 0) {
+                actor->blinkTime = 6;
                 n = 2;
             } else {
-                a->blinkTime = (rand() % 60) * (rand() % 6 + 4);
+                actor->blinkTime = (rand() % 60) * (rand() % 6 + 4);
                 n = 0;
             }
-            actorSetEyes(a, n);
+            actorSetEyes(actor, n);
         }
     }
 }
 
 /* Copy the open eyes of the texture to where the other pictures of the eyes are. */
-void actorSaveOpenEyes(Actor *a) {
+void actorSaveOpenEyes(Actor *actor) {
     RECT left, right, to, to2;
     u16 x, y;
     s32 i;
     u32 uv;
 
-    actorGetTexturePos(a, (s16 *)&x, (s16 *)&y);
+    actorGetTexturePos(actor, (s16 *)&x, (s16 *)&y);
     i = (x >> 6) - 10;
     if (i < 3) {
-        uv = ((u32 **)a->scripts)[1][0x20];
+        uv = ((u32 **)actor->scripts)[1][0x20];
         left.w = right.w = 0x10;
         left.h = right.h = 0x20;
         left.x = x + ((uv & 0xFF) >> 1);
@@ -89,18 +89,18 @@ void actorSaveOpenEyes(Actor *a) {
 }
 
 /* Put other eyes in the texture. */
-void actorSetEyes(Actor *a, s32 n) {
+void actorSetEyes(Actor *actor, s32 n) {
     RECT left, right, from, from2;
     u16 x, y;
     s32 i, z;
     u32 uv;
     DR_MOVE *p;
-    ActorState *e = stateOf(a);
+    ActorState *e = stateOf(actor);
 
     if (e->eyes != n) {
-        actorGetTexturePos(a, (s16 *)&x, (s16 *)&y);
+        actorGetTexturePos(actor, (s16 *)&x, (s16 *)&y);
         i = (x >> 6) - 10;
-        uv = ((u32 **)a->scripts)[1][0x20];
+        uv = ((u32 **)actor->scripts)[1][0x20];
         left.w = right.w = 0x10;
         left.h = right.h = 0x20;
         left.x = x + ((uv & 0xFF) >> 1);
@@ -130,16 +130,16 @@ void actorSetEyes(Actor *a, s32 n) {
 /* Once per frame for all. */
 void updateBlinks(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupChar(i)) != NULL) {
+    while ((who = lookupChar(i)) != NULL) {
         i++;
-        c->actor->eyesDrawn = 0;
+        who->actor->eyesDrawn = 0;
     }
 }
 
 /* The corners of a character in the world, to *out: each is moved by its bone, or by two, each to some part. */
-void actorTransformVerts(Actor *a, SVECTOR **out) {
+void actorTransformVerts(Actor *actor, SVECTOR **out) {
     SVECTOR b0[16], b1[16];
     s32 n;
     s32 *meshes;
@@ -150,10 +150,10 @@ void actorTransformVerts(Actor *a, SVECTOR **out) {
     s32 count, k, bone, bone2;
     s16 part, part2;
 
-    meshes = a->model->meshes;
+    meshes = actor->model->meshes;
     to = *out;
     n = *meshes++;
-    bones = a->bones;
+    bones = actor->bones;
     do {
         mesh = (s32 *)*meshes++;
         count = mesh[3];
@@ -211,8 +211,8 @@ INCLUDE_ASM("asm/nonmatchings/actor/parts", vertsTransform);
 INCLUDE_ASM("asm/nonmatchings/actor/parts", vertsMix);
 
 /* The file of the weapon for a hand. */
-void actorSetWeapon(Actor *a, void *file, s32 hand) {
-    a->held[hand].file = file;
+void actorSetWeapon(Actor *actor, void *file, s32 hand) {
+    actor->held[hand].file = file;
 }
 
 #define PLACE_WEAPON(h, place)      \
@@ -226,73 +226,73 @@ void actorSetWeapon(Actor *a, void *file, s32 hand) {
     h.hidden = 0
 
 /* Make the models of its weapons in the memory from mem to end, ... */
-void actorMakeWeaponsAt(Actor *a, void *mem, void *end) {
-    HandPlace *place = a->model->places->hands;
+void actorMakeWeaponsAt(Actor *actor, void *mem, void *end) {
+    HandPlace *place = actor->model->places->hands;
     void *file;
     s32 i;
 
     for (i = 0; i < 2; i++, place++) {
-        file = a->held[i].file;
+        file = actor->held[i].file;
         if (file != NULL) {
             modelFileToPointers(file);
             modelCreateAt(file, 0, mem, end);
-            a->held[i].model = (Model *)mem;
+            actor->held[i].model = (Model *)mem;
             mem = (ModelObject *)mem + 1;
-            if (a->flags & ACTOR_COLOR_LIGHTS) {
-                modelSetDraw(a->held[i].model, modelDrawLit);
+            if (actor->flags & ACTOR_COLOR_LIGHTS) {
+                modelSetDraw(actor->held[i].model, modelDrawLit);
             } else {
-                modelSetDraw(a->held[i].model, modelDrawHighlights);
+                modelSetDraw(actor->held[i].model, modelDrawHighlights);
             }
         }
-        PLACE_WEAPON(a->held[i], place);
+        PLACE_WEAPON(actor->held[i], place);
     }
     if (file != NULL) {
-        if (a->flags & ACTOR_COLOR_LIGHTS) {
-            Kz_modelGetNormalPolygon(a->held[0].model, 1);
-            modelMakeVertNormalsAt(a->held[0].model, mem, end);
-            memFree(a->held[0].model->faceNormals);
-            a->held[0].model->faceNormals = NULL;
-            a->held[1].model->normals = mem;
+        if (actor->flags & ACTOR_COLOR_LIGHTS) {
+            Kz_modelGetNormalPolygon(actor->held[0].model, 1);
+            modelMakeVertNormalsAt(actor->held[0].model, mem, end);
+            memFree(actor->held[0].model->faceNormals);
+            actor->held[0].model->faceNormals = NULL;
+            actor->held[1].model->normals = mem;
         } else {
-            Kz_modelSetNormalPolygon(a->held[0].model, mem, end);
-            a->held[1].model->faceNormals = mem;
+            Kz_modelSetNormalPolygon(actor->held[0].model, mem, end);
+            actor->held[1].model->faceNormals = mem;
         }
     }
-    if (a->flags & ACTOR_COLOR_LIGHTS) {
-        actorStartColorLights(a);
+    if (actor->flags & ACTOR_COLOR_LIGHTS) {
+        actorStartColorLights(actor);
     }
 }
 
 /* ... in new memory. */
-void actorMakeWeapons(Actor *a, s32 top) {
-    HandPlace *place = a->model->places->hands;
+void actorMakeWeapons(Actor *actor, s32 top) {
+    HandPlace *place = actor->model->places->hands;
     void *file;
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        file = a->held[i].file;
+        file = actor->held[i].file;
         if (file != NULL) {
             modelFileToPointers(file);
             memNameNext("WEPON");
-            a->held[i].model = modelCreate(file, 0, top);
-            if (a->flags & ACTOR_COLOR_LIGHTS) {
+            actor->held[i].model = modelCreate(file, 0, top);
+            if (actor->flags & ACTOR_COLOR_LIGHTS) {
                 memNameNext("WEPON PNORM");
-                Kz_modelGetNormalPolygon(a->held[i].model, (top + 1) & 1);
+                Kz_modelGetNormalPolygon(actor->held[i].model, (top + 1) & 1);
                 memNameNext("WEPON VNORM");
-                modelMakeVertNormals(a->held[i].model, top);
-                memFree(a->held[i].model->faceNormals);
-                a->held[i].model->faceNormals = NULL;
-                modelSetDraw(a->held[i].model, modelDrawLit);
+                modelMakeVertNormals(actor->held[i].model, top);
+                memFree(actor->held[i].model->faceNormals);
+                actor->held[i].model->faceNormals = NULL;
+                modelSetDraw(actor->held[i].model, modelDrawLit);
             } else {
-                Kz_modelGetNormalPolygon(a->held[i].model, top);
-                modelSetDraw(a->held[i].model, modelDrawHighlights);
+                Kz_modelGetNormalPolygon(actor->held[i].model, top);
+                modelSetDraw(actor->held[i].model, modelDrawHighlights);
             }
         }
-        PLACE_WEAPON(a->held[i], place);
+        PLACE_WEAPON(actor->held[i], place);
         place++;
     }
-    if (a->flags & ACTOR_COLOR_LIGHTS) {
-        actorStartColorLights(a);
+    if (actor->flags & ACTOR_COLOR_LIGHTS) {
+        actorStartColorLights(actor);
     }
 }
 /* For gWhoNames. */
@@ -302,19 +302,19 @@ const char gGetCasterText[] = "GET_CASTER";
 const char gFinderTextPad[] = ""; /* aligns the jump table */
 
 /* Free the models of its weapons. */
-void actorFreeWeapons(Actor *a) {
+void actorFreeWeapons(Actor *actor) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        if (a->held[i].model != NULL) {
-            modelFree(a->held[i].model);
-            a->held[i].model = NULL;
+        if (actor->held[i].model != NULL) {
+            modelFree(actor->held[i].model);
+            actor->held[i].model = NULL;
         }
     }
 }
 
 /* Draw its weapons. */
-void actorDrawWeapons(Actor *a, u32 *ot) {
+void actorDrawWeapons(Actor *actor, u32 *ot) {
     MATRIX own, m;
     u8 unused[0x20]; /* FAKE: unused */
     SVECTOR v;
@@ -326,19 +326,19 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
     s32 i, near;
     s32 flags, blend;
 
-    if (*(u32 *)&a->uvAdd & ((ACTOR_HIDDEN | ACTOR_NO_WEAPONS) << 16)) {
+    if (*(u32 *)&actor->uvAdd & ((ACTOR_HIDDEN | ACTOR_NO_WEAPONS) << 16)) {
         return;
     }
-    for (h = a->held, i = 2; i != 0; h++, i--) {
+    for (h = actor->held, i = 2; i != 0; h++, i--) {
         model = h->model;
         if (model != NULL && h->hidden == 0) {
             RotMatrixZYX_gte(&h->rot, &own);
-            actorGetPoint(a, h->bone, (s32 *)&p, &bone);
+            actorGetPoint(actor, h->bone, (s32 *)&p, &bone);
             own.t[0] = p[0] + (h->x >> 12);
             own.t[1] = p[1] + (h->y >> 12);
             own.t[2] = p[2] + (h->z >> 12);
             CompMatrix(bone, &own, &m);
-            if (!(a->flags & ACTOR_COLOR_LIGHTS)) {
+            if (!(actor->flags & ACTOR_COLOR_LIGHTS)) {
                 SetLightMatrix(&m);
                 gHighlightMatrix = &m;
                 v.vx = m.t[0] - gShadowLight.vx;
@@ -361,9 +361,9 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
             SetTransMatrix(&own);
             flags = model->flags;
             blend = (u16)model->blend;
-            if (a->flags & ACTOR_TRANSLUCENT) {
+            if (actor->flags & ACTOR_TRANSLUCENT) {
                 model->flags = flags | MODEL_TRANSLUCENT;
-                model->blend |= a->tpage & 0x60;
+                model->blend |= actor->tpage & 0x60;
             }
             d.vx = __builtin_abs(gEyePlace.vx - own.t[0]);
             d.vy = __builtin_abs(gEyePlace.vy - own.t[1]);
@@ -375,7 +375,7 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
             if (d.vz < 0x1000) {
                 near++;
             }
-            if (a->flags & ACTOR_COLOR_LIGHTS) {
+            if (actor->flags & ACTOR_COLOR_LIGHTS) {
                 modelSetDraw(model, modelDrawLit);
             } else if (near == 3) {
                 modelSetDraw(model, modelDrawHighlights);
@@ -396,17 +396,17 @@ typedef struct {
 } LightsTask;
 
 /* The three colored lights turn. */
-void colorLightsTask(LightsTask *t) {
+void colorLightsTask(LightsTask *task) {
     MATRIX m;
 
-    t->rot.vx += 0x20;
-    t->rot.vz += 0x40;
-    t->rot.vx &= 0xFFF;
-    t->rot.vz &= 0xFFF;
-    RotMatrixZYX_gte(&t->rot, &m);
-    ApplyMatrixSV(&m, &t->lights[0], (SVECTOR *)gModelLight.m[0]);
-    ApplyMatrixSV(&m, &t->lights[1], (SVECTOR *)gModelLight.m[1]);
-    ApplyMatrixSV(&m, &t->lights[2], (SVECTOR *)gModelLight.m[2]);
+    task->rot.vx += 0x20;
+    task->rot.vz += 0x40;
+    task->rot.vx &= 0xFFF;
+    task->rot.vz &= 0xFFF;
+    RotMatrixZYX_gte(&task->rot, &m);
+    ApplyMatrixSV(&m, &task->lights[0], (SVECTOR *)gModelLight.m[0]);
+    ApplyMatrixSV(&m, &task->lights[1], (SVECTOR *)gModelLight.m[1]);
+    ApplyMatrixSV(&m, &task->lights[2], (SVECTOR *)gModelLight.m[2]);
 }
 
 /* Does nothing. */
@@ -414,40 +414,40 @@ void actorEmpty2(void) {
 }
 
 /* Start the three colored lights around an actor. */
-void actorStartColorLights(Actor *a) {
-    LightsTask *t = actorTaskStart(a, colorLightsTask);
+void actorStartColorLights(Actor *actor) {
+    LightsTask *task = actorTaskStart(actor, colorLightsTask);
 
-    t->actor = a;
-    t->rot.vx = t->rot.vy = t->rot.vz = 0;
-    t->lights[0].vx = 0;
-    t->lights[0].vy = 0x1000;
-    t->lights[0].vz = 0;
-    t->lights[1].vx = -0xB50;
-    t->lights[1].vy = -0xB50;
-    t->lights[1].vz = 0;
-    t->lights[2].vx = 0xB50;
-    t->lights[2].vy = -0xB50;
-    t->lights[2].vz = 0;
+    task->actor = actor;
+    task->rot.vx = task->rot.vy = task->rot.vz = 0;
+    task->lights[0].vx = 0;
+    task->lights[0].vy = 0x1000;
+    task->lights[0].vz = 0;
+    task->lights[1].vx = -0xB50;
+    task->lights[1].vy = -0xB50;
+    task->lights[1].vz = 0;
+    task->lights[2].vx = 0xB50;
+    task->lights[2].vy = -0xB50;
+    task->lights[2].vz = 0;
 }
 
 /* Draw a model with highlights (only GT3 and GT4). */
-void modelDrawHighlights(Model *m, u32 *ot) {
+void modelDrawHighlights(Model *model, u32 *ot) {
     u32 *p;
     s32 n;
 
     gHighlightFace = 0;
-    if (!(m->flags & MODEL_HIDDEN)) {
-        p = (u32 *)m->prims;
+    if (!(model->flags & MODEL_HIDDEN)) {
+        p = (u32 *)model->prims;
         n = *p++;
         while (--n != -1) {
             u32 v = *p;
 
             switch (v & 0x3C) {
             case 0x34:
-                drawHighlightsGT3(m, (ModelGT3 *)p, ot);
+                drawHighlightsGT3(model, (ModelGT3 *)p, ot);
                 break;
             case 0x3C:
-                drawHighlightsGT4(m, (ModelGT4 *)p, ot);
+                drawHighlightsGT4(model, (ModelGT4 *)p, ot);
                 break;
             }
             p += 2;
@@ -465,7 +465,7 @@ void modelDrawHighlights(Model *m, u32 *ot) {
     *(s8 *)&c.b = t < 0x100 ? t : -1
 
 /* Draw shaded textured triangles with highlights. */
-void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
+void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, otz;
@@ -480,17 +480,17 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     p = (POLY_GT3 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
-    add = m->depth;
+    add = model->depth;
     shift = gDepthShift;
     face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
-    translucent = m->flags & MODEL_TRANSLUCENT;
-    blend = (u16)m->blend << 16;
-    color = m->color;
+    translucent = model->flags & MODEL_TRANSLUCENT;
+    blend = (u16)model->blend << 16;
+    color = model->color;
     n = ((PrimList *)f)->count;
     f = ((PrimList *)f)->data;
-    verts = m->verts;
-    normals = m->faceNormals;
+    verts = model->verts;
+    normals = model->faceNormals;
     if ((u8 *)(p + n) < gPacketEnd) {
         while (--n != -1) {
             i1 = *(u32 *)&f->i0;
@@ -560,7 +560,7 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
 }
 
 /* Draw shaded textured quads with highlights. */
-void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
+void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2, c3;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, xy3, otz;
@@ -573,17 +573,17 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     p = (POLY_GT4 *)gPacket;
     light = gLightDirection;
     eye = gEyePlace;
-    add = m->depth;
+    add = model->depth;
     shift = gDepthShift;
     face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
-    translucent = m->flags & MODEL_TRANSLUCENT;
-    blend = (u16)m->blend << 16;
-    color = m->color;
+    translucent = model->flags & MODEL_TRANSLUCENT;
+    blend = (u16)model->blend << 16;
+    color = model->color;
     n = ((PrimList *)f)->count;
     f = ((PrimList *)f)->data;
-    verts = m->verts;
-    normals = m->faceNormals;
+    verts = model->verts;
+    normals = model->faceNormals;
     if ((u8 *)(p + n) < gPacketEnd) {
         while (--n != -1) {
             i1 = *(u32 *)&f->i[0];

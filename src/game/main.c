@@ -56,7 +56,7 @@ extern s32 gActorClut, gDrawClut;
 extern s32 gActorTPage, gDrawWater, gDrawTPage;
 extern DR_TWIN gWindowReset;
 extern s32 gNormalShift;
-void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
+void fighterDraw(Actor *actor, u32 *ot);   /* a function of ov_battle */
 
 void _bu_init(void);
 void StartCARD(void);
@@ -2169,7 +2169,7 @@ void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
 
 /* Draw all parts of a character. */
 void actorDrawParts(Actor *actor, u32 *ot) {
-    PrimList *p;
+    PrimList *prims;
     s32 i, j, m;
     s32 n = *actor->model->meshes;
 
@@ -2180,19 +2180,19 @@ void actorDrawParts(Actor *actor, u32 *ot) {
         actor->colors[i].b = 0x80;
         actor->colors[i].cd = (actor->colors[i].cd & 0x10) | 4;
         gModelColor = actor->colors[i];
-        actorMeshPrims(actor, i, &p);
-        m = *(s32 *)p;
-        p = (PrimList *)((s32 *)p + 1);
+        actorMeshPrims(actor, i, &prims);
+        m = *(s32 *)prims;
+        prims = (PrimList *)((s32 *)prims + 1);
         for (j = 0; j < m; j++) {
-            switch ((s16)p->type) {
+            switch ((s16)prims->type) {
             case 0x24:
-                actorDrawFT3(actor, p->data, p->count, ot);
+                actorDrawFT3(actor, prims->data, prims->count, ot);
                 break;
             case 0x2C:
-                actorDrawFT4(actor, p->data, p->count, ot);
+                actorDrawFT4(actor, prims->data, prims->count, ot);
                 break;
             }
-            p++;
+            prims++;
         }
     }
 }
@@ -2377,8 +2377,8 @@ void lightsApply(SVECTOR *p, s32 reverse) {
     SetColorMatrix(&color);
 }
 
-/* The same for something that m turns. (A mistake: the first rows are turned more than once.) */
-void lightsApplyTurned(SVECTOR *p, MATRIX *m, s32 reverse) {
+/* The same for something that matrix turns. (A mistake: the first rows are turned more than once.) */
+void lightsApplyTurned(SVECTOR *p, MATRIX *matrix, s32 reverse) {
     MATRIX light, color;
     SVECTOR d;
     s32 i;
@@ -2388,7 +2388,7 @@ void lightsApplyTurned(SVECTOR *p, MATRIX *m, s32 reverse) {
     for (i = 0; i < 3; i++) {
         LIGHT_ROW();
         PushMatrix();
-        MulMatrix(&light, m);
+        MulMatrix(&light, matrix);
         PopMatrix();
         color.m[0][i] = gLights[i].color.r << 4;
         color.m[1][i] = gLights[i].color.g << 4;
@@ -2544,7 +2544,7 @@ void mainNothing3(void) {
 }
 
 /* Swap the two sticks if they are set that way. */
-void sticksSwap(Controller *c) {
+void sticksSwap(Controller *controller) {
     s32 list;
     u8 t;
 
@@ -2554,12 +2554,12 @@ void sticksSwap(Controller *c) {
         list = 3;
     }
     if (gButtonsStandard == 0 && gButtonsUnmapped == 0 && buttonForAction(list, 0) == 1) {
-        t = c->stickX;
-        c->stickX = c->rightX;
-        c->rightX = t;
-        t = c->stickY;
-        c->stickY = c->rightY;
-        c->rightY = t;
+        t = controller->stickX;
+        controller->stickX = controller->rightX;
+        controller->rightX = t;
+        t = controller->stickY;
+        controller->stickY = controller->rightY;
+        controller->rightY = t;
     }
 }
 
@@ -2567,14 +2567,14 @@ void sticksSwap(Controller *c) {
 INCLUDE_ASM("asm/nonmatchings/game/main", biosFontGet);
 
 /* The inverse of a matrix, without its translation. */
-void matrixInverse(MATRIX *in, MATRIX *out) {
+void matrixInverse(MATRIX *matrix, MATRIX *out) {
     s32 a[3][3];
     s32 b[3][3];
     s32 i, j, d;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            a[i][j] = in->m[i][j];
+            a[i][j] = matrix->m[i][j];
         }
     }
     d = ((a[0][0] * a[1][1] >> 12) * a[2][2] >> 12) + ((a[1][0] * a[2][1] >> 12) * a[0][2] >> 12) + ((a[2][0] * a[0][1] >> 12) * a[1][2] >> 12) - ((a[0][0] * a[2][1] >> 12) * a[1][2] >> 12) - ((a[1][0] * a[0][1] >> 12) * a[2][2] >> 12) - ((a[2][0] * a[1][1] >> 12) * a[0][2] >> 12);

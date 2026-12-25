@@ -112,7 +112,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 res;
     RECT r;
     BattleChar *o, *o2;
-    Actor *q;
+    Actor *actor;
     Dissolve *t, *t2;
 
     switch (mode) {
@@ -157,9 +157,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case 0x59:
         o2 = lookupTarget(msg->h[5]);
         if (o2 != 0) {
-            q = o2->actor;
-            q->loop = msg->h[6];
-            q->scriptSpeed = *(s16 *)&msg->b[14] + 0x40;
+            actor = o2->actor;
+            actor->loop = msg->h[6];
+            actor->scriptSpeed = *(s16 *)&msg->b[14] + 0x40;
             actorStartMotion(o2->actor, msg->h[4], 0x20);
         }
         break;

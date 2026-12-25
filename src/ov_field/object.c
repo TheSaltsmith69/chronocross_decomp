@@ -92,13 +92,13 @@ s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
 /* Start a particle on the ground: a ripple or dust. */
 void groundParticleMake(s32 x, s32 y, s32 z, s32 angle, Resource *kind) {
     if (gDevView == 0) {
-        Particle *p = particleMakeAll(resourceData(kind));
+        Particle *particle = particleMakeAll(resourceData(kind));
 
-        if (p != 0) {
-            p->x = x << 16;
-            p->y = y << 16;
-            p->z = z << 16;
-            p->rotZ = -angle;
+        if (particle != 0) {
+            particle->x = x << 16;
+            particle->y = y << 16;
+            particle->z = z << 16;
+            particle->rotZ = -angle;
         }
     }
 }
@@ -387,7 +387,7 @@ void shadowsDraw(u32 *ot) {
     up.vy = 0;
     up.vz = 0x1000;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        c = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
+        c = OBJECT_AT(i);
         if (!(c->flags & 0x10C420)) {
             e = &gFieldMap.objects[i];
             q = &gFieldMap.floors[i];
@@ -662,7 +662,7 @@ void objectsPutInHands(void) {
     MATRIX m, m2;
     VECTOR v;
     SVECTOR s, *ps;
-    MATRIX *pm;
+    MATRIX *matrix;
     s32 i, t0, t1, t2;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
@@ -673,11 +673,11 @@ void objectsPutInHands(void) {
             continue;
         }
         RotMatrix_gte(&gFieldMap.objects[i].handRot, &m);
-        actorGetPoint(gFieldMap.objects[gFieldMap.objects[i].holder].actor, gFieldMap.objects[i].bone, (s32 *)&ps, &pm);
+        actorGetPoint(gFieldMap.objects[gFieldMap.objects[i].holder].actor, gFieldMap.objects[i].bone, (s32 *)&ps, &matrix);
         m.t[0] = ps->vx + gFieldMap.objects[i].handPos.vx;
         m.t[1] = ps->vy + gFieldMap.objects[i].handPos.vy;
         m.t[2] = ps->vz + gFieldMap.objects[i].handPos.vz;
-        gte_SetRotMatrix(pm);
+        gte_SetRotMatrix(matrix);
         gte_ldclmv(&m.m[0][0]);
         gte_rtir();
         gte_stclmv(&m2.m[0][0]);
@@ -687,7 +687,7 @@ void objectsPutInHands(void) {
         gte_ldclmv(&m.m[0][2]);
         gte_rtir();
         gte_stclmv(&m2.m[0][2]);
-        gte_SetTransMatrix(pm);
+        gte_SetTransMatrix(matrix);
         gte_ldlv0(&m.t[0]);
         gte_rt();
         gte_stlvnl(&m2.t[0]);
@@ -741,7 +741,7 @@ void objectsPlace(void) {
     FieldObject *e;
 
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        e = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
+        e = OBJECT_AT(i);
         if (e->flags & 0x81C020) {
             continue;
         }
@@ -781,7 +781,7 @@ void objectsPlace(void) {
                     }
                 }
                 {
-                    FieldObject *f = (FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */;
+                    FieldObject *f = OBJECT_AT(i);
 
                     f->state.bit.leanNow = 0;
                     gFieldMap.floors[i].lean = m;
@@ -839,7 +839,7 @@ void objectsPlace(void) {
                     break;
                 }
                 {
-                    SVECTOR *p = &((FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */)->rot;
+                    SVECTOR *p = &OBJECT_AT(i)->rot;
 
                     s.vx = p->vx;
                     s.vy = p->vy;
@@ -852,7 +852,7 @@ void objectsPlace(void) {
                 MulMatrix(&m, &m3);
             } else {
                 {
-                    SVECTOR *p = &((FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */)->rot;
+                    SVECTOR *p = &(gFieldMap.objects + i)->rot;
 
                     s.vx = p->vx;
                     s.vy = p->vy;

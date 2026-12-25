@@ -5,6 +5,8 @@
 
 void DecDCTReset(s32 mode);
 
+/* FAKE: &gFieldMap.objects[i], but the sum the other way round */
+#define OBJECT_AT(i) ((FieldObject *)((i) * sizeof(FieldObject) + (u32)gFieldMap.objects))
 #define COMMAND ((u8 *)(gScriptObject->pc + (s32)gScriptCode)) /* FAKE: gScriptCode[gScriptObject->pc + n] */
 
 s32 discCheck(s32 n);

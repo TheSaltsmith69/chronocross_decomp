@@ -27,7 +27,7 @@ void shadowOfCharacter(Actor *actor, u32 *ot) {
 }
 
 /* Flatten the vertices onto the ground, along the light. */
-void shadowFlatten(Actor *o, s16 *p) {
+void shadowFlatten(Actor *actor, s16 *p) {
     SVECTOR r;
     MATRIX m;
     VECTOR v;
@@ -41,7 +41,7 @@ void shadowFlatten(Actor *o, s16 *p) {
     r.vy = 0;
     r.vz = 0;
     RotMatrix(&r, &m);
-    q = o->model->meshes;
+    q = actor->model->meshes;
     n = *q++;
     while (--n != -1) {
         e = (VertGroup *)*q++;
@@ -77,27 +77,27 @@ void shadowFlatten(Actor *o, s16 *p) {
 }
 
 /* Go through the actor's lists of faces. */
-void shadowDrawActor(Actor *a, u32 *b) {
-    PrimList *p;
-    s32 *h = a->model->meshes;
+void shadowDrawActor(Actor *actor, u32 *b) {
+    PrimList *prims;
+    s32 *h = actor->model->meshes;
     s32 i, j, n, m;
 
     gShadowUnused = 0;
     n = *h;
     for (i = 0; i < n; i++) {
-        actorMeshPrims(a, i, &p);
-        m = *(s32 *)p;
-        p = (PrimList *)((s32 *)p + 1);
+        actorMeshPrims(actor, i, &prims);
+        m = *(s32 *)prims;
+        prims = (PrimList *)((s32 *)prims + 1);
         for (j = 0; j < m; j++) {
-            switch ((s16)p->type) {
+            switch ((s16)prims->type) {
             case 0x24:
-                shadowActorTriangles((u8 *)gVertBuffer, p->count, p->data, b);
+                shadowActorTriangles((u8 *)gVertBuffer, prims->count, prims->data, b);
                 break;
             case 0x2C:
-                shadowActorQuads((u8 *)gVertBuffer, p->count, p->data, b);
+                shadowActorQuads((u8 *)gVertBuffer, prims->count, prims->data, b);
                 break;
             }
-            p++;
+            prims++;
         }
     }
 }
@@ -247,31 +247,31 @@ void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot) {
 }
 
 /* The shadow of held model n: flatten its vertices, then draw. */
-void shadowOfWeapon(Actor *o, s32 n, u32 *f) {
+void shadowOfWeapon(Actor *actor, s32 n, u32 *f) {
     MATRIX m, k;
     VECTOR v = gShadowPlane;
     VECTOR r;
     SVECTOR *a;
-    MATRIX *b;
+    MATRIX *matrix;
     s32 g, i;
     SVECTOR *s, *d, *sv;
     HeldItem *e;
-    Model *q;
+    Model *model;
     s32 t, p, q2;
 
     v.vy = 0x1000 / gShadowPlane.vy;
-    q = o->held[n].model;
-    if (q != 0) {
-        e = &o->held[n];
+    model = actor->held[n].model;
+    if (model != 0) {
+        e = &actor->held[n];
         d = gVertBuffer;
-        i = q->nverts;
-        sv = s = q->verts;
+        i = model->nverts;
+        sv = s = model->verts;
         RotMatrixZYX_gte(&e->rot, &m);
-        actorGetPoint(o, e->bone, (s32 *)&a, &b);
+        actorGetPoint(actor, e->bone, (s32 *)&a, &matrix);
         m.t[0] = a->vx + (e->x >> 12);
         m.t[1] = a->vy + (e->y >> 12);
         m.t[2] = a->vz + (e->z >> 12);
-        CompMatrix(b, &m, &k);
+        CompMatrix(matrix, &m, &k);
         SetRotMatrix(&k);
         SetTransMatrix(&k);
         while (--i != -1) {
@@ -285,36 +285,36 @@ void shadowOfWeapon(Actor *o, s32 n, u32 *f) {
             s++;
             d++;
         }
-        q->verts = gVertBuffer;
+        model->verts = gVertBuffer;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        shadowDrawModel(q, f);
-        q->verts = sv;
+        shadowDrawModel(model, f);
+        model->verts = sv;
     }
 }
 
 /* Go through a model's lists of faces. */
-void shadowDrawModel(Model *a, u32 *b) {
-    PrimList *s;
+void shadowDrawModel(Model *model, u32 *b) {
+    PrimList *prims;
     s32 n, t;
     s32 unused[2]; /* FAKE: unused stack slot */
 
-    if (a->flags == 0) {
-        s = (PrimList *)a->prims;
-        t = (s32)a->verts;
-        gShadowModelH26 = (s16)a->depth;
-        n = *(s32 *)s;
-        s = (PrimList *)((s32 *)s + 1);
+    if (model->flags == 0) {
+        prims = (PrimList *)model->prims;
+        t = (s32)model->verts;
+        gShadowModelH26 = (s16)model->depth;
+        n = *(s32 *)prims;
+        prims = (PrimList *)((s32 *)prims + 1);
         while (n != 0) {
-            switch (s->type) {
+            switch (prims->type) {
             case 0x34:
-                shadowModelTriangles((SVECTOR *)t, s->count, s->data, b);
+                shadowModelTriangles((SVECTOR *)t, prims->count, prims->data, b);
                 break;
             case 0x3C:
-                shadowModelQuads((SVECTOR *)t, s->count, s->data, b);
+                shadowModelQuads((SVECTOR *)t, prims->count, prims->data, b);
                 break;
             }
-            s++;
+            prims++;
             n--;
         }
     }

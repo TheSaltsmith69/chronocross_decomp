@@ -1111,9 +1111,9 @@ void fieldStateClear(void);
 void areaFree(void);
 void fieldButtonsClear(void);
 void areaPrepare(void);
-void matrixUnit(MATRIX *m);
-void matrixCopyMove(MATRIX *to, MATRIX *from);
-void matrixCopyTurn(MATRIX *to, MATRIX *from);
+void matrixUnit(MATRIX *matrix);
+void matrixCopyMove(MATRIX *matrix, MATRIX *from);
+void matrixCopyTurn(MATRIX *matrix, MATRIX *from);
 void frameTimeStart(void);
 void menuProgramLoad(s32 file);
 s32 areaLoadAhead(s32 area);
@@ -1841,7 +1841,7 @@ void fadeCopyBegin(void);
 s32 fadeCopyStep(void);
 void screenSetClip(void);
 void screenBuffersInit(void);
-void cameraLookAt(MATRIX *m, SVECTOR *from, SVECTOR *at, SVECTOR *up);   /* camera */
+void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *at, SVECTOR *up);   /* camera */
 void clutClearStp(u16 *clut, s32 n);
 void imageClutLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
 void areaThirdFileLoad(s32);

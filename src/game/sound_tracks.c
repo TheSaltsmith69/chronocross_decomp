@@ -115,7 +115,7 @@ void soundSwap(void *a, void *b, u32 n) {
 void soundUpdateFades(void) {
     s32 v;
     s32 nv;
-    SoundTrack *p;
+    SoundTrack *track;
     u32 m;
     u32 bit;
     s16 l;
@@ -150,8 +150,8 @@ void soundUpdateFades(void) {
         gTransposeTime--;
         nv = gTranspose + gTransposeStep;
         if ((nv & 0xFF0000) != (gTranspose & 0xFF0000)) {
-            for (bit = 32, p = gSongTracks; bit != 0; bit--, p++) {
-                p->voice.changed |= VOICE_PITCH;
+            for (bit = 32, track = gSongTracks; bit != 0; bit--, track++) {
+                track->voice.changed |= VOICE_PITCH;
             }
         }
         gTranspose = nv;
@@ -194,42 +194,42 @@ void soundUpdateFades(void) {
     }
     if (gSound.playing != 0) {
         m = gSound.playing;
-        p = gSoundTracks;
+        track = gSoundTracks;
         bit = FIRST_SOUND;
         do {
             if (m & bit) {
-                if (p->fadeTime != 0) {
-                    p->fadeTime--;
-                    nv = (s16)p->fade + p->fadeStep;
-                    if ((nv & 0xFF00) != ((s16)p->fade & 0xFF00)) {
-                        p->voice.changed |= VOICE_VOLUME;
+                if (track->fadeTime != 0) {
+                    track->fadeTime--;
+                    nv = (s16)track->fade + track->fadeStep;
+                    if ((nv & 0xFF00) != ((s16)track->fade & 0xFF00)) {
+                        track->voice.changed |= VOICE_VOLUME;
                     }
-                    p->fade = nv;
-                    if ((gSoundState.flags & 0x10000) && p->fadeTime == 0 && m == bit) {
+                    track->fade = nv;
+                    if ((gSoundState.flags & 0x10000) && track->fadeTime == 0 && m == bit) {
                         cmdPauseSounds(&gSoundArgs);
                         gSoundState.flags &= ~0x10000;
                     }
                 }
-                if (p->panMoveTime != 0) {
-                    p->panMoveTime--;
-                    nv = p->panMove + p->panMoveStep;
-                    if ((nv & 0xFF00) != (p->panMove & 0xFF00)) {
-                        p->voice.changed |= VOICE_VOLUME;
+                if (track->panMoveTime != 0) {
+                    track->panMoveTime--;
+                    nv = track->panMove + track->panMoveStep;
+                    if ((nv & 0xFF00) != (track->panMove & 0xFF00)) {
+                        track->voice.changed |= VOICE_VOLUME;
                     }
-                    p->panMove = nv;
+                    track->panMove = nv;
                 }
-                if (p->pitchChangeTime != 0) {
-                    p->pitchChangeTime--;
-                    nv = p->pitchChange + p->pitchChangeStep;
-                    if ((nv & 0xFF00) != (p->pitchChange & 0xFF00)) {
-                        p->voice.changed |= VOICE_PITCH;
+                if (track->pitchChangeTime != 0) {
+                    track->pitchChangeTime--;
+                    nv = track->pitchChange + track->pitchChangeStep;
+                    if ((nv & 0xFF00) != (track->pitchChange & 0xFF00)) {
+                        track->voice.changed |= VOICE_PITCH;
                     }
-                    p->pitchChange = nv;
+                    track->pitchChange = nv;
                 }
                 m ^= bit;
             }
             bit <<= 1;
-            p++;
+            track++;
         } while (m != 0);
     }
 }
@@ -242,7 +242,7 @@ s32 songTick(SoundTrack *tracks, s32 old) {
     u32 v;
     s32 k;
     s32 bit;
-    SoundTrack *p;
+    SoundTrack *track;
 
     if (c != 0) {
         if (c < 0x80) {
@@ -256,22 +256,22 @@ s32 songTick(SoundTrack *tracks, s32 old) {
     if ((v & 0xFFFF0000) || (gSoundMode & 4)) {
         gSong->time = v & 0xFFFF;
         do {
-            p = tracks;
+            track = tracks;
             bit = 1;
             k = gSong->tracks;
             do {
                 if (k & bit) {
-                    p->length--;
-                    p->gate--;
-                    if (p->length == 0) {
-                        trackNextNote(p, bit);
-                    } else if (p->gate == 0) {
+                    track->length--;
+                    track->gate--;
+                    if (track->length == 0) {
+                        trackNextNote(track, bit);
+                    } else if (track->gate == 0) {
                         gSong->noteOff |= bit;
                     }
-                    trackUpdateFades(p, bit, 0);
+                    trackUpdateFades(track, bit, 0);
                     k &= ~bit;
                 }
-                p++;
+                track++;
                 bit <<= 1;
             } while (k != 0);
             if (gSong->tempoTime != 0) {
@@ -339,8 +339,8 @@ s32 soundTick(void) {
     s32 t, n;
     s32 a, b, c, e;
     u32 step, bit, left;
-    SoundTrack *v;
-    Song *q;
+    SoundTrack *track;
+    Song *song;
 
     t = GetRCnt(0xF2000002);
     gSoundVblanks.last = gSoundVblanks.now;
@@ -369,10 +369,10 @@ s32 soundTick(void) {
             } else if ((gSong->tracks | gSong->paused) == 0) {
                 soundCopy(gOldSong, gSong, sizeof(Song));
                 soundCopy(gOldSongTracks, gSongTracks, sizeof(gSongTracks));
-                q = gOldSong;
+                song = gOldSong;
                 gOldSong = 0;
-                q->number = 0;
-                q->tracks = 0;
+                song->number = 0;
+                song->tracks = 0;
             }
         }
         if ((gSoundState.changed | gSong->notes | gSound.notes) || (gOldSong && gOldSong->notes)) {
@@ -412,24 +412,24 @@ s32 soundTick(void) {
             if (((gSound.time += step) & 0xFFFF0000) || (gSoundMode & 4)) {
                 gSound.time &= 0xFFFF;
                 bit = FIRST_SOUND;
-                v = gSoundTracks;
+                track = gSoundTracks;
                 do {
                     if (left & bit) {
-                        if (!(gSoundMode & 2) || (v->voices & SOUND_SYSTEM)) {
-                            v->age++;
-                            v->length--;
-                            v->gate--;
-                            if (v->length == 0) {
-                                trackNextNote(v, bit);
-                            } else if (v->gate == 0) {
+                        if (!(gSoundMode & 2) || (track->voices & SOUND_SYSTEM)) {
+                            track->age++;
+                            track->length--;
+                            track->gate--;
+                            if (track->length == 0) {
+                                trackNextNote(track, bit);
+                            } else if (track->gate == 0) {
                                 gSound.noteOff |= bit;
                                 gSound.notes &= ~bit;
                             }
-                            trackUpdateFades(v, bit, 1);
+                            trackUpdateFades(track, bit, 1);
                         }
                         left ^= bit;
                     }
-                    v++;
+                    track++;
                     bit <<= 1;
                 } while (left);
             }
@@ -438,24 +438,24 @@ s32 soundTick(void) {
                 if (((gSound.time += step) & 0xFFFF0000) || (gSoundMode & 4)) {
                     gSound.time &= 0xFFFF;
                     bit = FIRST_SOUND;
-                    v = gSoundTracks;
+                    track = gSoundTracks;
                     do {
                         if (left & bit) {
-                            if (!(gSoundMode & 2) || (v->voices & SOUND_SYSTEM)) {
-                                v->age++;
-                                v->length--;
-                                v->gate--;
-                                if (v->length == 0) {
-                                    trackNextNote(v, bit);
-                                } else if (v->gate == 0) {
+                            if (!(gSoundMode & 2) || (track->voices & SOUND_SYSTEM)) {
+                                track->age++;
+                                track->length--;
+                                track->gate--;
+                                if (track->length == 0) {
+                                    trackNextNote(track, bit);
+                                } else if (track->gate == 0) {
                                     gSound.noteOff |= bit;
                                     gSound.notes &= ~bit;
                                 }
-                                trackUpdateFades(v, bit, 1);
+                                trackUpdateFades(track, bit, 1);
                             }
                             left ^= bit;
                         }
-                        v++;
+                        track++;
                         bit <<= 1;
                     } while (left);
                 }
@@ -484,16 +484,16 @@ s32 soundTick(void) {
 #define NOT_LEGATO(ch) (*(u16 *)((u8 *)(ch) + 0xB0) &= 0xFFFA)    /* FAKE: the cast */
 /* Look ahead: what comes after this note: another note, 0x83 to 0x8E: it goes on, 0x8F and above: a rest or the end. Without
  * a change to the track, except that some commands end the legato. */
-s32 trackLookAhead(SoundTrack *ch) {
-    u8 *p = ch->next;
-    s32 d = ch->loop;
+s32 trackLookAhead(SoundTrack *track) {
+    u8 *p = track->next;
+    s32 d = track->loop;
     u32 op;
     s32 len;
 
     for (;;) {
         if (*p < 0x9A) {
             if (*p >= 0x8F) {
-                NOT_LEGATO(ch);
+                NOT_LEGATO(track);
             }
             return *p;
         }
@@ -526,120 +526,121 @@ s32 trackLookAhead(SoundTrack *ch) {
             case 8:
             case 9:
                 p++;
-                if (*p == (u16)ch->loopCount[d] + 1) {
+                if (*p == (u16)track->loopCount[d] + 1) {
                     p++;
                     d--;
                     d &= 3;
-                    goto rel;
+                    op = p[0] + (p[1] << 8);
+                    p += (s16)op;
+                    continue;
                 }
                 p += 3;
                 continue;
             case 6:
             case 14:
                 p++;
-                goto rel;
-            case 7:
-                p++;
-                if (*p++ > gSong->value) {
-                    goto skip;
-                }
-            rel:
                 op = p[0] + (p[1] << 8);
                 p += (s16)op;
                 continue;
-            skip:
+            case 7:
+                p++;
+                if (*p++ <= gSong->value) {
+                    op = p[0] + (p[1] << 8);
+                    p += (s16)op;
+                    continue;
+                }
                 p += 2;
                 continue;
             case 15:
-                p = ch->back;
+                p = track->back;
                 continue;
             }
             continue;
         case 0xC9:
             p++;
-            if (*p == (u16)ch->loopCount[d] + 1) {
+            if (*p == (u16)track->loopCount[d] + 1) {
                 p++;
                 d--;
                 d &= 3;
                 continue;
             }
-            p = ch->loops[d];
+            p = track->loops[d];
             continue;
         case 0xCB:
         case 0xCD:
         case 0xD1:
         case 0xDB:
-            NOT_LEGATO(ch);
+            NOT_LEGATO(track);
             p++;
             continue;
         case 0xCA:
-            if (ch->flags & TRACK_STOPPING) {
+            if (track->flags & TRACK_STOPPING) {
                 goto def;
             }
-            p = ch->loops[d];
+            p = track->loops[d];
             continue;
         default:
         def:
-            NOT_LEGATO(ch);
+            NOT_LEGATO(track);
             return 0xA0;
         }
     }
 }
 
 /* Take the zone of the instrument that this key is in. */
-void trackFindZone(SoundTrack *ch, u32 key) {
+void trackFindZone(SoundTrack *track, u32 key) {
     Zone *z;
     Instrument *s;
     s32 flags;
     u32 idx;
-    if ((u32)ch->key < key || ch->key == 0xFF) {
-        z = (Zone *)ch->zones;
+    if ((u32)track->key < key || track->key == 0xFF) {
+        z = (Zone *)track->zones;
         while (z[1].sustainMode != 0 && z->high < key) {
             z++;
         }
-    } else if (key < (u32)ch->key) {
-        z = (Zone *)ch->zones;
+    } else if (key < (u32)track->key) {
+        z = (Zone *)track->zones;
         while (z[1].sustainMode != 0 && key >= z[1].low) {
             z++;
         }
     } else {
         return;
     }
-    flags = ch->flags;
+    flags = track->flags;
     idx = z->instrument;
-    ch->instrument = idx;
+    track->instrument = idx;
     s = &gInstruments[idx];
-    ch->voice.start = s->start;
-    ch->voice.loop = s->loop;
+    track->voice.start = s->start;
+    track->voice.loop = s->loop;
     if (!(flags & TRACK_OWN_ATTACK)) {
-        ch->voice.adsr1 = z->attack << 8;
+        track->voice.adsr1 = z->attack << 8;
     } else {
-        ch->voice.adsr1 &= 0x7F00;
+        track->voice.adsr1 &= 0x7F00;
     }
-    ch->voice.adsr1 |= s->adsr1 & 0x80FF;
+    track->voice.adsr1 |= s->adsr1 & 0x80FF;
     if (!(flags & TRACK_OWN_SUSTAIN)) {
-        ch->voice.adsr2 &= 0x201F;
-        ch->voice.adsr2 |= z->sustain << 6;
+        track->voice.adsr2 &= 0x201F;
+        track->voice.adsr2 |= z->sustain << 6;
     } else {
-        ch->voice.adsr2 &= 0x3FDF;
+        track->voice.adsr2 &= 0x3FDF;
     }
     switch (z->sustainMode) {
     case 3:
-        ch->voice.adsr2 |= 0x4000;
+        track->voice.adsr2 |= 0x4000;
         break;
     case 5:
-        ch->voice.adsr2 |= 0x8000;
+        track->voice.adsr2 |= 0x8000;
         break;
     case 7:
-        ch->voice.adsr2 |= 0xC000;
+        track->voice.adsr2 |= 0xC000;
         break;
     }
     if (!(flags & TRACK_OWN_RELEASE)) {
-        ch->voice.adsr2 &= 0xFFE0;
-        ch->voice.adsr2 |= z->release;
+        track->voice.adsr2 &= 0xFFE0;
+        track->voice.adsr2 |= z->release;
     }
-    ch->voice.adsr2 |= s->adsr2 & 0x20;
-    ch->voice.scale = z->volume;
+    track->voice.adsr2 |= s->adsr2 & 0x20;
+    track->voice.scale = z->volume;
 }
 
 /* The pitch for a key with this instrument: from the key with its own pitch by 12ths of an octave. fine: signed byte, up to
@@ -687,7 +688,7 @@ s32 instrumentPitch(Instrument *t, s32 note, u32 vel, s32 *out) {
 }
 
 /* A note of a track with drums; returns its pitch. */
-s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
+s32 trackPlayDrum(SoundTrack *track, u32 m, s32 n) {
     Drum *p = (Drum *)gSong->drums;
     Instrument *t;
     u32 f;
@@ -698,41 +699,41 @@ s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
     if (gSong->notes & m) {
         gSong->noteOff |= m;
     }
-    t = &gInstruments[v->instrument = p->instrument];
-    f = v->flags;
-    v->voice.start = t->start;
-    v->voice.loop = t->loop;
+    t = &gInstruments[track->instrument = p->instrument];
+    f = track->flags;
+    track->voice.start = t->start;
+    track->voice.loop = t->loop;
     if (!(f & TRACK_OWN_ATTACK)) {
-        v->voice.adsr1 = p->attack << 8;
+        track->voice.adsr1 = p->attack << 8;
     } else {
-        v->voice.adsr1 &= 0x7F00;
+        track->voice.adsr1 &= 0x7F00;
     }
-    v->voice.adsr1 |= t->adsr1 & 0x80FF;
+    track->voice.adsr1 |= t->adsr1 & 0x80FF;
     if (!(f & TRACK_OWN_SUSTAIN)) {
-        v->voice.adsr2 &= 0x201F;
-        v->voice.adsr2 |= p->sustain << 6;
+        track->voice.adsr2 &= 0x201F;
+        track->voice.adsr2 |= p->sustain << 6;
     } else {
-        v->voice.adsr2 &= 0x3FDF;
+        track->voice.adsr2 &= 0x3FDF;
     }
     switch (p->sustainMode) {
     case 3:
-        v->voice.adsr2 |= 0x4000;
+        track->voice.adsr2 |= 0x4000;
         break;
     case 5:
-        v->voice.adsr2 |= 0x8000;
+        track->voice.adsr2 |= 0x8000;
         break;
     case 7:
-        v->voice.adsr2 |= 0xC000;
+        track->voice.adsr2 |= 0xC000;
         break;
     }
     if (!(f & TRACK_OWN_RELEASE)) {
-        v->voice.adsr2 &= 0xFFE0;
-        v->voice.adsr2 |= p->release;
+        track->voice.adsr2 &= 0xFFE0;
+        track->voice.adsr2 |= p->release;
     }
-    v->voice.adsr2 |= t->adsr2 & 0x20;
-    r = instrumentPitch(t, p->key, v->fineTune, &v->detune);
-    v->voice.scale = p->volume;
-    v->pan = ((p->pan & 0x7F) + 0x40) << 8;
+    track->voice.adsr2 |= t->adsr2 & 0x20;
+    r = instrumentPitch(t, p->key, track->fineTune, &track->detune);
+    track->voice.scale = p->volume;
+    track->pan = ((p->pan & 0x7F) + 0x40) << 8;
     if (p->pan & 0x80) {
         gSong->reverb |= m;
     } else {
@@ -744,110 +745,110 @@ s32 trackPlayDrum(SoundTrack *v, u32 m, s32 n) {
 
 /* The next note: do all commands up to it. Below 0x84 it is a key and a length (key * 11 + length), 0x84 to 0x8E: the
  * note goes on, from 0x8F: a rest, from 0xA0: commands; 0xF0 to 0xFD: the length follows. */
-void trackNextNote(SoundTrack *ch, u32 mask) {
+void trackNextNote(SoundTrack *track, u32 mask) {
     u32 op;
     u32 tmp;
     u32 r;
 
     do {
-        op = *ch->next++;
+        op = *track->next++;
         if (op >= 0xA0) {
             if (op == 0xFE) {
-                r = *ch->next++;
-                gTrackCommandsFE[r](ch, mask);
+                r = *track->next++;
+                gTrackCommandsFE[r](track, mask);
             } else if (op - 0xF0 < 0xE) {
                 op = (op - 0xF0) * 11;
-                ch->length = *ch->next++;
+                track->length = *track->next++;
             } else {
                 if (op == 0xFF) {
                     op = 0xA0;
-                } else if (op == 0xCA && (ch->flags & TRACK_STOPPING)) {
+                } else if (op == 0xCA && (track->flags & TRACK_STOPPING)) {
                     op = 0xA0;
                     gSound.noteOff |= mask;
                 }
-                gTrackCommands[op - 0xA0](ch, mask);
+                gTrackCommands[op - 0xA0](track, mask);
             }
         }
-        ch->place++;
+        track->place++;
     } while (op > 0xA0);
     if (op == 0xA0) {
-        if (ch->isSound == 0) {
+        if (track->isSound == 0) {
             gSong->noteOff |= mask;
         }
         return;
     }
-    r = trackLookAhead(ch) & 0xFF;
-    if (ch->fixedLength != 0) {
-        ch->length = ch->gate = ch->fixedLength;
+    r = trackLookAhead(track) & 0xFF;
+    if (track->fixedLength != 0) {
+        track->length = track->gate = track->fixedLength;
     }
-    if (ch->length != 0) {
-        if (r >= 0x8F || (r < 0x84 && !(ch->legato & 5))) {
-            ch->gate -= 2;
+    if (track->length != 0) {
+        if (r >= 0x8F || (r < 0x84 && !(track->legato & 5))) {
+            track->gate -= 2;
         }
     } else {
         u16 v;
 
-        v = ch->length = gNoteLengths[op % 11];
-        if (!((r - 0x84) < 0xB) && !(ch->legato & 5)) {
+        v = track->length = gNoteLengths[op % 11];
+        if (!((r - 0x84) < 0xB) && !(track->legato & 5)) {
             v -= 2;
         }
-        ch->gate = v;
+        track->gate = v;
     }
-    if (ch->isSound == 0 && (ch->flags & TRACK_FULL)) {
-        ch->gate = ch->length;
+    if (track->isSound == 0 && (track->flags & TRACK_FULL)) {
+        track->gate = track->length;
     }
-    ch->oldLength = ch->length;
-    ch->voice.changed |= 0x4000;
+    track->oldLength = track->length;
+    track->voice.changed |= 0x4000;
     if (op >= 0x8F) {
-        if (ch->isSound == 0) {
+        if (track->isSound == 0) {
             gSong->notes &= ~mask;
-            if (ch->voice.hw < NVOICES) {
+            if (track->voice.hw < NVOICES) {
                 gSong->noteOff |= mask;
             }
         }
-        ch->glide = 0;
-        ch->vibrato = 0;
-        ch->tremolo = 0;
-        ch->legato &= 0xFFFD;
+        track->glide = 0;
+        track->vibrato = 0;
+        track->tremolo = 0;
+        track->legato &= 0xFFFD;
         return;
     }
     if (op < 0x84) {
         op = op / 11;
-        op += ch->octave * 12;
-        if (ch->flags & TRACK_DRUMS) {
-            r = trackPlayDrum(ch, mask, op);
+        op += track->octave * 12;
+        if (track->flags & TRACK_DRUMS) {
+            r = trackPlayDrum(track, mask, op);
         } else {
-            if (!(ch->legato & 2)) {
-                if (ch->isSound == 0) {
-                    if (ch->flags & TRACK_ZONES) {
-                        trackFindZone(ch, op);
+            if (!(track->legato & 2)) {
+                if (track->isSound == 0) {
+                    if (track->flags & TRACK_ZONES) {
+                        trackFindZone(track, op);
                     }
                     gSong->noteOn |= mask;
-                    if ((gSong->notes & mask) && ch->voice.hw < NVOICES) {
+                    if ((gSong->notes & mask) && track->voice.hw < NVOICES) {
                         gSong->noteOff |= mask;
                     }
-                    if (ch->noteVolumeTime != 0) {
-                        ch->volumeTime = ch->noteVolumeTime;
-                        ch->volume.w = ch->noteVolume;
-                        ch->volumeStep = ch->noteVolumeStep;
+                    if (track->noteVolumeTime != 0) {
+                        track->volumeTime = track->noteVolumeTime;
+                        track->volume.w = track->noteVolume;
+                        track->volumeStep = track->noteVolumeStep;
                     }
                 } else {
                     gSound.noteOn |= mask;
                 }
-                ch->slideTime = 0;
+                track->slideTime = 0;
             }
-            if (ch->glide != 0 && ch->lastKey != 0) {
-                ch->slideLength = ch->glide;
-                ch->slideBy = ch->transpose + op - ch->lastKey - ch->lastTranspose;
-                ch->key = ch->lastKey - (ch->transpose - ch->lastTranspose);
-                op = ch->lastKey + ch->lastTranspose;
+            if (track->glide != 0 && track->lastKey != 0) {
+                track->slideLength = track->glide;
+                track->slideBy = track->transpose + op - track->lastKey - track->lastTranspose;
+                track->key = track->lastKey - (track->transpose - track->lastTranspose);
+                op = track->lastKey + track->lastTranspose;
             } else {
-                ch->key = op;
-                op += ch->transpose;
+                track->key = op;
+                op += track->transpose;
             }
-            r = instrumentPitch(&gInstruments[ch->instrument], op, ch->fineTune, &ch->detune);
-            if (ch->random != 0) {
-                tmp = (r * ch->random) >> 8;
+            r = instrumentPitch(&gInstruments[track->instrument], op, track->fineTune, &track->detune);
+            if (track->random != 0) {
+                tmp = (r * track->random) >> 8;
                 tmp *= gSoundRandom[gSoundRandomPlace];
                 if (gSoundRandom[gSoundRandomPlace] & 0x80) {
                     tmp >>= 9;
@@ -858,48 +859,48 @@ void trackNextNote(SoundTrack *ch, u32 mask) {
                 }
             }
         }
-        ch->pitch = r;
-        if (ch->isSound == 0) {
+        track->pitch = r;
+        if (track->isSound == 0) {
             gSong->notes |= mask;
         } else {
             gSound.notes |= mask;
         }
-        ch->voice.changed |= 0x13;
-        op = ch->flags;
+        track->voice.changed |= 0x13;
+        op = track->flags;
         if (op & TRACK_VIBRATO) {
-            u32 v = (ch->vibratoDepth & 0x7F00) >> 8;
+            u32 v = (track->vibratoDepth & 0x7F00) >> 8;
 
-            if (!(ch->vibratoDepth & 0x8000)) {
+            if (!(track->vibratoDepth & 0x8000)) {
                 v = (v * ((r * 15) >> 8)) >> 7;
             } else {
                 v = (v * r) >> 7;
             }
-            ch->vibratoSize = v;
-            if (!(ch->legato & 2)) {
-                ch->vibratoWave = gWaveShapes[ch->vibratoShape];
-                ch->vibratoWait = ch->vibratoDelay;
-                ch->vibratoNext = 1;
+            track->vibratoSize = v;
+            if (!(track->legato & 2)) {
+                track->vibratoWave = gWaveShapes[track->vibratoShape];
+                track->vibratoWait = track->vibratoDelay;
+                track->vibratoNext = 1;
             }
         }
-        if ((op & TRACK_TREMOLO) && !(ch->legato & 2)) {
-            ch->tremoloWave = gWaveShapes[ch->tremoloShape];
-            ch->tremoloWait = ch->tremoloDelay;
-            ch->tremoloNext = 1;
+        if ((op & TRACK_TREMOLO) && !(track->legato & 2)) {
+            track->tremoloWave = gWaveShapes[track->tremoloShape];
+            track->tremoloWait = track->tremoloDelay;
+            track->tremoloNext = 1;
         }
-        ch->vibrato = 0;
-        ch->tremolo = 0;
-        ch->slide.w = 0;
+        track->vibrato = 0;
+        track->tremolo = 0;
+        track->slide.w = 0;
     }
-    ch->legato = (ch->legato & 0xFFFD) | ((ch->legato & 1) << 1);
-    if (ch->slideBy != 0) {
-        ch->key += ch->slideBy;
-        r = instrumentPitch(&gInstruments[ch->instrument], ch->key + ch->transpose, ch->fineTune, &tmp) << 16;
-        ch->slideTime = ch->slideLength;
-        ch->slideStep = (s32)(r - ((ch->pitch << 16) + ch->slide.w)) / ch->slideTime;
-        ch->slideBy = 0;
+    track->legato = (track->legato & 0xFFFD) | ((track->legato & 1) << 1);
+    if (track->slideBy != 0) {
+        track->key += track->slideBy;
+        r = instrumentPitch(&gInstruments[track->instrument], track->key + track->transpose, track->fineTune, &tmp) << 16;
+        track->slideTime = track->slideLength;
+        track->slideStep = (s32)(r - ((track->pitch << 16) + track->slide.w)) / track->slideTime;
+        track->slideBy = 0;
     }
-    ch->lastKey = ch->key;
-    ch->lastTranspose = ch->transpose;
+    track->lastKey = track->key;
+    track->lastTranspose = track->transpose;
 }
 
 /* Step for a value that gets to `to` in so many frames. It is a fraction with `shift` bits. */
@@ -960,13 +961,13 @@ void seqEnd(SoundTrack *track, u32 bit) {
             gSong->flags = 0;
         }
         {
-            Song *b = gSong;
-            b->notes &= bit;
-            b->important &= bit;
-            b->fixed &= bit;
-            b->noise &= bit;
-            b->reverb &= bit;
-            b->pitchMod &= bit;
+            Song *song = gSong;
+            song->notes &= bit;
+            song->important &= bit;
+            song->fixed &= bit;
+            song->noise &= bit;
+            song->reverb &= bit;
+            song->pitchMod &= bit;
         }
     } else {
         soundTrackEnd(track, bit);
@@ -977,23 +978,23 @@ void seqEnd(SoundTrack *track, u32 bit) {
 
 /* FE 00: tempo */
 void seqTempo(SoundTrack *track) {
-    Song *ch = gSong;
-    ch->tempo = track->next[0] << 16;
-    ch->tempo |= track->next[1] << 24;
+    Song *song = gSong;
+    song->tempo = track->next[0] << 16;
+    song->tempo |= track->next[1] << 24;
     track->next += 2;
-    ch->tempoTime = 0;
+    song->tempoTime = 0;
 }
 
 /* FE 01: change the tempo: frames, to */
 void seqTempoFade(SoundTrack *track) {
-    Song *b = gSong;
+    Song *song = gSong;
     u8 *p;
     s32 v;
     s32 t;
     s32 old;
-    b->tempoTime = v = *track->next++;
+    song->tempoTime = v = *track->next++;
     if (v == 0) {
-        b->tempoTime = 0x100;
+        song->tempoTime = 0x100;
     }
     p = track->next;
     t = (p[0] << 16) | (p[1] << 24);
@@ -1020,13 +1021,13 @@ void seqReverbDepth(SoundTrack *track) {
 
 /* FE 03: change the depth of the reverb: frames, to */
 void seqReverbDepthFade(SoundTrack *track) {
-    Song *b = gSong;
+    Song *song = gSong;
     u8 *p;
     s32 t;
     s32 old;
-    b->reverbDepthTime = *track->next++;
-    if (b->reverbDepthTime == 0) {
-        b->reverbDepthTime = 0x100;
+    song->reverbDepthTime = *track->next++;
+    if (song->reverbDepthTime == 0) {
+        song->reverbDepthTime = 0x100;
     }
     p = track->next;
     t = ((s8)p[1] << 20) | (p[0] << 12);
@@ -1192,18 +1193,18 @@ void seqInstrumentSilent(SoundTrack *track) {
 }
 
 /* FE 14: instrument with zones */
-void seqInstrumentZones(SoundTrack *ch) {
-    u8 idx = *ch->next++;
+void seqInstrumentZones(SoundTrack *track) {
+    u8 idx = *track->next++;
     u16 *tbl = (u16 *)gSong->zones;
     if (tbl != NULL) {
         if (tbl[idx] > 0x8000) {
-            ch->flags &= ~TRACK_ZONES;
-            ch->voice.scale = 0;
+            track->flags &= ~TRACK_ZONES;
+            track->voice.scale = 0;
             return;
         }
-        ch->zones = (u8 *)tbl + tbl[idx] + 0x20;
-        ch->key = 0xFF;
-        ch->flags = (ch->flags & ~TRACK_INSTRUMENT) | 0x1000;
+        track->zones = (u8 *)tbl + tbl[idx] + 0x20;
+        track->key = 0xFF;
+        track->flags = (track->flags & ~TRACK_INSTRUMENT) | 0x1000;
     }
 }
 
@@ -1256,18 +1257,18 @@ void seqGlideOff(SoundTrack *track) {
 }
 
 /* D8: fine tune */
-void seqFineTune(SoundTrack *ch) {
+void seqFineTune(SoundTrack *track) {
     u32 t;
     s32 v;
-    ch->fineTune = (s8)*ch->next++;
-    t = ch->pitch * (u8)ch->fineTune;
-    if (ch->fineTune < 0) {
-        v = (t >> 8) - ch->pitch;
+    track->fineTune = (s8)*track->next++;
+    t = track->pitch * (u8)track->fineTune;
+    if (track->fineTune < 0) {
+        v = (t >> 8) - track->pitch;
     } else {
         v = t >> 7;
     }
-    ch->detune = v;
-    ch->voice.changed |= VOICE_PITCH;
+    track->detune = v;
+    track->voice.changed |= VOICE_PITCH;
 }
 
 /* D9: fine tune, relative */
@@ -1286,56 +1287,56 @@ void seqFineTuneAdd(SoundTrack *track) {
 }
 
 /* B4: vibrato: delay (sounds: depth), rate, shape */
-void seqVibrato(SoundTrack *p) {
+void seqVibrato(SoundTrack *track) {
     u32 c;
     u32 r, n;
     s32 k;
 
-    p->flags |= TRACK_VIBRATO;
-    if (p->isSound != 0) {
-        p->vibratoDelay = 0;
-        c = *p->next++;
+    track->flags |= TRACK_VIBRATO;
+    if (track->isSound != 0) {
+        track->vibratoDelay = 0;
+        c = *track->next++;
         if (c != 0) {
-            p->vibratoDepth = c << 8;
+            track->vibratoDepth = c << 8;
         }
     } else {
-        p->vibratoDelay = *p->next++;
+        track->vibratoDelay = *track->next++;
     }
-    p->vibratoRate = *p->next++ << 10;
-    if (p->vibratoRate == 0) {
-        p->vibratoRate = 0x40000;
+    track->vibratoRate = *track->next++ << 10;
+    if (track->vibratoRate == 0) {
+        track->vibratoRate = 0x40000;
     }
-    p->vibratoShape = *p->next++;
-    k = *(u16 *)&p->pitch;
-    n = ((u32)(p->vibratoDepth & 0x7F00) >> 8);
-    if (!(p->vibratoDepth & 0x8000)) {
+    track->vibratoShape = *track->next++;
+    k = *(u16 *)&track->pitch;
+    n = ((u32)(track->vibratoDepth & 0x7F00) >> 8);
+    if (!(track->vibratoDepth & 0x8000)) {
         r = n * ((k * 15) >> 8);
     } else {
         r = n * k;
     }
-    p->vibratoSize = r >> 7;
-    p->vibratoWave = gWaveShapes[p->vibratoShape];
-    p->vibratoWait = p->vibratoDelay;
-    p->vibratoNext = 1;
-    p->vibratoRateTime = 0;
+    track->vibratoSize = r >> 7;
+    track->vibratoWave = gWaveShapes[track->vibratoShape];
+    track->vibratoWait = track->vibratoDelay;
+    track->vibratoNext = 1;
+    track->vibratoRateTime = 0;
 }
 
 /* B5: depth of the vibrato */
-void seqVibratoDepth(SoundTrack *p) {
+void seqVibratoDepth(SoundTrack *track) {
     s32 k;
     u16 v;
     u32 r, n;
 
-p->vibratoDepth = *p->next++ << 8;
-k = p->pitch;
-v = p->vibratoDepth;
+track->vibratoDepth = *track->next++ << 8;
+k = track->pitch;
+v = track->vibratoDepth;
 n = (u32)(v & 0x7F00) >> 8;
     if (!(v & 0x8000)) {
         r = n * ((k * 15) >> 8);
     } else {
         r = n * k;
     }
-    p->vibratoSize = r >> 7;
+    track->vibratoSize = r >> 7;
 }
 
 /* DD: change it: frames, to */
@@ -1367,28 +1368,28 @@ void seqVibratoOff(SoundTrack *track) {
 }
 
 /* B8: tremolo: delay (sounds: depth), rate, shape */
-void seqTremolo(SoundTrack *p) {
+void seqTremolo(SoundTrack *track) {
     u32 c;
 
-    p->flags |= TRACK_TREMOLO;
-    c = *p->next++;
-    if (p->isSound != 0) {
-        p->tremoloDelay = 0;
+    track->flags |= TRACK_TREMOLO;
+    c = *track->next++;
+    if (track->isSound != 0) {
+        track->tremoloDelay = 0;
         if (c != 0) {
-            p->tremoloDepth = (c & 0x7F) << 8;
+            track->tremoloDepth = (c & 0x7F) << 8;
         }
     } else {
-        p->tremoloDelay = c;
+        track->tremoloDelay = c;
     }
-    p->tremoloRate = *p->next++ << 10;
-    if (p->tremoloRate == 0) {
-        p->tremoloRate = 0x40000;
+    track->tremoloRate = *track->next++ << 10;
+    if (track->tremoloRate == 0) {
+        track->tremoloRate = 0x40000;
     }
-    p->tremoloShape = *p->next++;
-    p->tremoloWave = gWaveShapes[p->tremoloShape];
-    p->tremoloWait = p->tremoloDelay;
-    p->tremoloNext = 1;
-    p->tremoloRateTime = 0;
+    track->tremoloShape = *track->next++;
+    track->tremoloWave = gWaveShapes[track->tremoloShape];
+    track->tremoloWait = track->tremoloDelay;
+    track->tremoloNext = 1;
+    track->tremoloRateTime = 0;
 }
 
 /* B9: depth of the tremolo */
@@ -1517,8 +1518,8 @@ void seqPitchModOff(SoundTrack *track, u32 bit) {
 }
 
 /* C2: reverb, ... */
-void seqReverbOn(SoundTrack *ch, s32 bit) {
-    if ((u16)ch->isSound == 0) {
+void seqReverbOn(SoundTrack *track, s32 bit) {
+    if ((u16)track->isSound == 0) {
         gSong->reverb |= bit;
     } else {
         gSound.reverb |= bit;
@@ -1561,8 +1562,8 @@ void seqNoiseClock(SoundTrack *track) {
     u32 v = *track->next++;
     if (track->isSound == 0) {
         if (v & 0xC0) {
-            Song *b = gSong;
-            b->noiseClock = (b->noiseClock + (v & 0x3F)) & 0x3F;
+            Song *song = gSong;
+            song->noiseClock = (song->noiseClock + (v & 0x3F)) & 0x3F;
         } else {
             gSong->noiseClock = v;
         }
@@ -1672,16 +1673,16 @@ void seqLoopBegin(SoundTrack *track) {
 }
 
 /* C9: end of the loop: how many times */
-void seqLoopEnd(SoundTrack *ch) {
-    u32 n = *ch->next++;
+void seqLoopEnd(SoundTrack *track) {
+    u32 n = *track->next++;
     if (n == 0) {
         n = 0x100;
     }
-    if ((u16)++ch->loopCount[ch->loop] != n) {
-        ch->next = ch->loops[ch->loop];
-        ch->place = ch->loopPlace[ch->loop];
+    if ((u16)++track->loopCount[track->loop] != n) {
+        track->next = track->loops[track->loop];
+        track->place = track->loopPlace[track->loop];
     } else {
-        ch->loop = (ch->loop - 1) & 3;
+        track->loop = (track->loop - 1) & 3;
     }
 }
 
@@ -1761,18 +1762,18 @@ void seqDrumsOff(SoundTrack *track) {
 
 /* FE 15: ticks of a beat, beats of a bar */
 void seqTimeSignature(SoundTrack *track) {
-    Song *ch = gSong;
-    ch->ticks = *track->next++;
-    ch->beats = *track->next++;
-    ch->tick = 0;
-    ch->beat = 0;
+    Song *song = gSong;
+    song->ticks = *track->next++;
+    song->beats = *track->next++;
+    song->tick = 0;
+    song->beat = 0;
 }
 
 /* FE 16: number of the bar */
 void seqBar(SoundTrack *track) {
-    Song *ch = gSong;
-    ch->bar = *track->next++;
-    ch->bar |= *track->next++ << 8;
+    Song *song = gSong;
+    song->bar = *track->next++;
+    song->bar |= *track->next++ << 8;
 }
 
 /* B0: decay rate, sustain level */

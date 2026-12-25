@@ -18,8 +18,8 @@ void programEnd(void);
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     ColorFade *t;
-    BattleChar *ac;
-    Actor *k;
+    BattleChar *who;
+    Actor *actor;
 
     switch (mode) {
     case EFC_CASTER_COLOR2:
@@ -30,12 +30,12 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             t->to.r = msg->b[8];
             t->to.g = msg->b[9];
             t->to.b = msg->b[10];
-            ac = lookupCaster(1);
-            t->target = ac;
-            k = ac->actor;
-            t->from.r = k->color.r;
-            t->from.g = k->color.g;
-            t->from.b = k->color.b;
+            who = lookupCaster(1);
+            t->target = who;
+            actor = who->actor;
+            t->from.r = actor->color.r;
+            t->from.g = actor->color.g;
+            t->from.b = actor->color.b;
             colorFadeTask(t);
         }
         break;
@@ -46,12 +46,12 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         t->to.r = msg->b[8];
         t->to.g = msg->b[9];
         t->to.b = msg->b[10];
-        ac = lookupCaster(0);
-        t->target = ac;
-        k = ac->actor;
-        t->from.r = k->color.r;
-        t->from.g = k->color.g;
-        t->from.b = k->color.b;
+        who = lookupCaster(0);
+        t->target = who;
+        actor = who->actor;
+        t->from.r = actor->color.r;
+        t->from.g = actor->color.g;
+        t->from.b = actor->color.b;
         colorFadeTask(t);
         break;
     case 0:

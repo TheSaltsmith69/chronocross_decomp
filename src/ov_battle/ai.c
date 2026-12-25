@@ -17,7 +17,7 @@ void aiUpdateTime(void) {
     s32 t;
     s32 i;
     u32 j;
-    BattleScript *e;
+    BattleScript *script;
 
     n = 1;
     if (gSpeedButtonsWork != 0) {
@@ -33,9 +33,9 @@ void aiUpdateTime(void) {
                 gWaitFrames--;
             }
             for (j = 0; j < gScriptFile->n; j++) {
-                e = gBattleScripts->scripts[j];
-                if (e->waits != 0) {
-                    if ((s16)--e->wait < 0) {
+                script = gBattleScripts->scripts[j];
+                if (script->waits != 0) {
+                    if ((s16)--script->wait < 0) {
                         gBattleScripts->scripts[j]->wait = 0;
                     }
                 }
@@ -49,7 +49,7 @@ void aiUpdateTime(void) {
 }
 
 /* Choose the part that goes on. Not the most urgent one but the last one that is under way: m is never changed. */
-u16 aiChoosePart(BattleScript *p) {
+u16 aiChoosePart(BattleScript *script) {
     s32 i;
     s32 j;
     u32 m;
@@ -57,13 +57,13 @@ u16 aiChoosePart(BattleScript *p) {
     i = 0;
     m = 0xFF;
     for (; i < 0x20; i++) {
-        if (p->priority[i] < m) {
+        if (script->priority[i] < m) {
             j = i;
         }
     }
-    p->slot = j;
-    p->current = p->part[j];
-    return p->pc[j];
+    script->slot = j;
+    script->current = script->part[j];
+    return script->pc[j];
 }
 
 /* The n arguments of a command. k 0, 1: a word each, 2, 3: first a byte; where the bit in m (k 0, 3) or bit 15 (k 1, 2)
@@ -164,11 +164,11 @@ u8 aiCompare(s16 a, s16 b, s32 op) {
 }
 
 /* A free place for a part. */
-u16 aiFindFreePart(BattleScript *p) {
+u16 aiFindFreePart(BattleScript *script) {
     s32 i;
 
     for (i = 1; i < 0x20; i++) {
-        if (p->priority[i] == 0xFF) {
+        if (script->priority[i] == 0xFF) {
             break;
         }
     }
@@ -182,46 +182,46 @@ u8 aiNop(s32 me, u8 *op) {
 
 /* The end of a part: the usual one starts again. */
 s32 aiEndPart(s32 me) {
-    BattleScript *p = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
-    p->part[p->slot] = 0xFF;
-    p->priority[p->slot] = 0xFF;
-    p->pc[p->slot] = 0xFFFF;
-    p->part[0] = 1;
-    p->priority[0] = 7;
-    p->slot = 0;
-    p->pc[0] = gScriptFile->parts[me][1];
-    p->started = 0xFF;
+    script->part[script->slot] = 0xFF;
+    script->priority[script->slot] = 0xFF;
+    script->pc[script->slot] = 0xFFFF;
+    script->part[0] = 1;
+    script->priority[0] = 7;
+    script->slot = 0;
+    script->pc[0] = gScriptFile->parts[me][1];
+    script->started = 0xFF;
     return 0;
 }
 
 /* Go to. */
 s32 aiGoto(s32 me, u8 *op) {
-    BattleScript *p = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
-    p->pc[p->slot] = op[1] + (op[2] << 8);
+    script->pc[script->slot] = op[1] + (op[2] << 8);
     return 0;
 }
 
 /* If not: go to. */
 u8 aiGotoUnless(s32 me, u8 *op) {
-    BattleScript *e = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
     aiGetArgs(op, 2, op[5], 0);
     if (aiCompare(gBattleScripts->args[0], gBattleScripts->args[1], op[5])) {
         return gCommandLengths[op[0]];
     }
-    e->pc[e->slot] = op[6] + (op[7] << 8);
+    script->pc[script->slot] = op[6] + (op[7] << 8);
     return 0;
 }
 
 /* Call. */
 s32 aiCall(s32 me, u8 *op) {
-    BattleScript *p = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
-    p->stack[p->slot][p->depth] = p->pc[p->slot] + gCommandLengths[op[0]];
-    p->pc[p->slot] = op[1] + (op[2] << 8);
-    p->depth++;
+    script->stack[script->slot][script->depth] = script->pc[script->slot] + gCommandLengths[op[0]];
+    script->pc[script->slot] = op[1] + (op[2] << 8);
+    script->depth++;
     return 0;
 }
 
@@ -234,10 +234,10 @@ void aiNop09(void) {
 
 /* Go back. */
 s32 aiReturn(s32 me) {
-    BattleScript *p = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
-    p->pc[p->slot] = p->stack[p->slot][p->depth - 1];
-    p->depth--;
+    script->pc[script->slot] = script->stack[script->slot][script->depth - 1];
+    script->depth--;
     return 0;
 }
 
@@ -258,27 +258,27 @@ s32 aiSetFighter(s32 me, u8 *op) {
 
 /* = */
 u8 aiSet(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 2, op[5], 0);
-    b = gBattleScripts;
-    b->vars[varOf(op)] = b->args[1];
+    scripts = gBattleScripts;
+    scripts->vars[varOf(op)] = scripts->args[1];
     return gCommandLengths[op[0]];
 }
 
 /* = 1 */
 u8 aiSetOne(s32 me, u8 *op) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    b->vars[varOf(op)] = 1;
+    scripts->vars[varOf(op)] = 1;
     return gCommandLengths[op[0]];
 }
 
 /* = 0 */
 u8 aiSetZero(s32 me, u8 *op) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    b->vars[varOf(op)] = 0;
+    scripts->vars[varOf(op)] = 0;
     return gCommandLengths[op[0]];
 }
 
@@ -318,17 +318,17 @@ u8 aiClearBit(s32 me, u8 *op) {
 
 /* += 1 */
 u8 aiIncrement(s32 me, u8 *op) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    b->vars[varOf(op)] += 1;
+    scripts->vars[varOf(op)] += 1;
     return gCommandLengths[op[0]];
 }
 
 /* -= 1 */
 u8 aiDecrement(s32 me, u8 *op) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    b->vars[varOf(op)] -= 1;
+    scripts->vars[varOf(op)] -= 1;
     return gCommandLengths[op[0]];
 }
 
@@ -374,44 +374,44 @@ u8 aiShiftRight(s32 me, u8 *op) {
 /* A random number. */
 u8 aiRandom(s32 me, u8 *op) {
     s16 v = randomRange(0, 0x7FFF);
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    b->vars[varOf(op)] = v;
+    scripts->vars[varOf(op)] = v;
     return gCommandLengths[op[0]];
 }
 
 /* A random number from 0 to the argument. */
 u8 aiRandomUpTo(s32 me, u8 *op) {
     u16 r;
-    BattleScripts *b;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 2, 0, 1);
     r = rand();
-    b = gBattleScripts;
-    b->vars[varOf(op)] = r % (b->args[1] + 1);
+    scripts = gBattleScripts;
+    scripts->vars[varOf(op)] = r % (scripts->args[1] + 1);
     return gCommandLengths[op[0]];
 }
 
 /* *= */
 u8 aiMultiply(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
     s32 x, y;
 
     aiGetArgs(op, 2, op[5], 0);
-    b = gBattleScripts;
-    x = b->args[0];
-    y = b->args[1];
-    b->vars[varOf(op)] = x * y;
+    scripts = gBattleScripts;
+    x = scripts->args[0];
+    y = scripts->args[1];
+    scripts->vars[varOf(op)] = x * y;
     return gCommandLengths[op[0]];
 }
 
 /* /= */
 u8 aiDivide(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 2, op[5], 0);
-    b = gBattleScripts;
-    b->vars[varOf(op)] = b->args[0] / b->args[1];
+    scripts = gBattleScripts;
+    scripts->vars[varOf(op)] = scripts->args[0] / scripts->args[1];
     return gCommandLengths[op[0]];
 }
 
@@ -433,14 +433,14 @@ void aiNop29(void) {
 /* Wait. */
 u8 aiWait(s32 me, u8 *op) {
     u8 r = 0;
-    BattleScript *e = gBattleScripts->scripts[me];
+    BattleScript *script = gBattleScripts->scripts[me];
 
-    if (e->waits == 0) {
+    if (script->waits == 0) {
         aiGetArgs(op, 1, 0, 1);
         gBattleScripts->scripts[me]->wait = gBattleScripts->args[0] * 2;
         gBattleScripts->scripts[me]->waits = 1;
-    } else if ((s16)e->wait == 0) {
-        e->waits = 0;
+    } else if ((s16)script->wait == 0) {
+        script->waits = 0;
         r = gCommandLengths[op[0]];
     }
     return r;
@@ -463,33 +463,33 @@ u8 aiMoreCommands(s32 me, u8 *op) {
 
 /* A monster acts now, even in the middle of a combo of the party, which can go on afterwards. */
 void aiStopParty(void) {
-    Battle *d;
+    Battle *battle;
 
     gAiCommandsLeft = 0x20;
-    d = &gBattle;
-    d->enemyFirst = 2;
-    d->partyStopped = 1;
-    d->ncommands = -2;
-    if (d->attackReady && !gAttackScripts) {
+    battle = &gBattle;
+    battle->enemyFirst = 2;
+    battle->partyStopped = 1;
+    battle->ncommands = -2;
+    if (battle->attackReady && !gAttackScripts) {
         menuWaitForAction(0, 1);
-        d->menuPage = 1;
-        d->line = 0;
-        d->ncommands = -2;
-        d->ncombo = d->comboDone;
-        if (hasFighterBit(gTakingPart, d->target)) {
-            d->resumes = 1;
-            d->broken = d->fighter + 1;
-            d->brokenTarget = d->target;
+        battle->menuPage = 1;
+        battle->line = 0;
+        battle->ncommands = -2;
+        battle->ncombo = battle->comboDone;
+        if (hasFighterBit(gTakingPart, battle->target)) {
+            battle->resumes = 1;
+            battle->broken = battle->fighter + 1;
+            battle->brokenTarget = battle->target;
         }
     }
 }
 
 /* Take the turn. */
 u8 aiTakeTurn(s32 me, u8 *op) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    if (d->idle == 0 || d->menuPage >= 5) {
-        d->ncommands = -2;
+    if (battle->idle == 0 || battle->menuPage >= 5) {
+        battle->ncommands = -2;
         return 0;
     }
     aiStopParty();
@@ -499,47 +499,47 @@ u8 aiTakeTurn(s32 me, u8 *op) {
 
 /* Before this one leaves the battle: what is going on stops. For one of the party only a flag is set. */
 u8 aiPrepareLeave(s32 me, u8 *op) {
-    Battle *d = &gBattle;
-    BattleScripts *b;
-    BattleScript *e;
+    Battle *battle = &gBattle;
+    BattleScripts *scripts;
+    BattleScript *script;
 
-    d->leaving = 1;
-    if (d->idle == 0 || d->menuPage >= 5) {
-        d->ncommands = -2;
+    battle->leaving = 1;
+    if (battle->idle == 0 || battle->menuPage >= 5) {
+        battle->ncommands = -2;
         return 0;
     }
-    b = gBattleScripts;
-    e = b->scripts[me];
-    if (e->fighter >= 3) {
-        monsterListAdd(e->fighter, b);
-        if (d->enemyFirst != 2)
-            d->enemyFirst = 1;
-        if (d->attackReady != 0 && gAttackScripts == 0) {
+    scripts = gBattleScripts;
+    script = scripts->scripts[me];
+    if (script->fighter >= 3) {
+        monsterListAdd(script->fighter, scripts);
+        if (battle->enemyFirst != 2)
+            battle->enemyFirst = 1;
+        if (battle->attackReady != 0 && gAttackScripts == 0) {
             menuWaitForAction(0, 1);
-            d->menuPage = 1;
-            d->line = 0;
-            d->broken = 0;
-            d->ncommands = -2;
-            d->ncombo = d->comboDone;
+            battle->menuPage = 1;
+            battle->line = 0;
+            battle->broken = 0;
+            battle->ncommands = -2;
+            battle->ncombo = battle->comboDone;
         }
         gBattle.ncommands = -2;
     } else {
-        b->orderDropped = 1;
+        scripts->orderDropped = 1;
     }
     return gCommandLengths[op[0]];
 }
 
 /* A monster acts now, and nobody gets a turn until aiResumeTurns. */
 u8 aiHoldTurns(s32 me, u8 *op) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    if (d->idle == 0 || d->menuPage >= 5) {
-        d->ncommands = -2;
+    if (battle->idle == 0 || battle->menuPage >= 5) {
+        battle->ncommands = -2;
         return 0;
     }
     targetFadeNobody();
-    d->turnsHeld = 1;
-    d->fighter = 0xFF;
+    battle->turnsHeld = 1;
+    battle->fighter = 0xFF;
     aiStopParty();
     return gCommandLengths[op[0]];
 }
@@ -646,12 +646,12 @@ u16 readFighterValue(u8 a, s32 where) {
 
 /* The fighter in the second argument. */
 u8 aiArgFighter(u8 me) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
 
-    if (isMe(b->args[1])) {
-        return b->scripts[me]->fighter;
+    if (isMe(scripts->args[1])) {
+        return scripts->scripts[me]->fighter;
     }
-    return (u8)b->args[1] + 0x20;
+    return (u8)scripts->args[1] + 0x20;
 }
 
 /* Read a value of a fighter. */
@@ -667,17 +667,13 @@ u8 aiReadFighter(s32 me, u8 *op) {
 /* The same to write it. */
 void writeFighterValue(u8 a, s32 where, s32 v) {
     u8 *p = (u8 *)&gFighters[a];
-    u8 low = v;
+    s16 low = v;
 
     if (where & 0x2000) {
         p = (u8 *)&gFighters[a].stats;
     }
     if (where & 0x1000) {
-        if (where) { /* FAKE: both the same, for the order of the first instructions */
-            p = (u8 *)&gFighters[a].s;
-        } else {
-            p = (u8 *)&gFighters[a].s;
-        }
+        p = (u8 *)&gFighters[a].s;
     }
     p[where & 0x1FF] = low;
     if (where & 0x4000) {
@@ -808,10 +804,10 @@ u16 randomOfOtherTeam(u8 k) {
         u8 m = n;
 
         if (hasFighterBit(gStartFighters, m) && fighterIsAlive(m)) {
-            BattleScript *p = gBattleScripts->scripts[n + 1];
+            BattleScript *script = gBattleScripts->scripts[n + 1];
 
-            if (a != p->team) {
-                n = p->fighter;
+            if (a != script->team) {
+                n = script->fighter;
                 r = fighterBit(n);
                 break;
             }
@@ -830,10 +826,10 @@ u16 randomOfTeam(u8 a) {
         s32 m = n & 0xFF;
 
         if (hasFighterBit(gStartFighters, m) && fighterIsAlive(m)) {
-            BattleScript *p = gBattleScripts->scripts[n + 1];
+            BattleScript *script = gBattleScripts->scripts[n + 1];
 
-            if (a == p->team) {
-                n = p->fighter;
+            if (a == script->team) {
+                n = script->fighter;
                 r = fighterBit(n);
                 break;
             }
@@ -973,17 +969,17 @@ s32 noMonsterReady(void) {
 u8 aiLeaveBattle(s32 me, u8 *op) {
     u16 m = 0;
     s32 i;
-    BattleScripts *w;
-    BattleScript *q;
+    BattleScripts *scripts;
+    BattleScript *script;
 
     if (gAttackScripts != 0) {
         return 0;
     }
     gBattle.leaving = 0;
-    w = gBattleScripts;
-    q = w->scripts[me];
-    if (q->fighter >= 3) {
-        q->downStarted = 0;
+    scripts = gBattleScripts;
+    script = scripts->scripts[me];
+    if (script->fighter >= 3) {
+        script->downStarted = 0;
         gBattleScripts->running[gAiScript] = 0xFF;
         gTakingPart &= fighterBitsWithout(gBattleScripts->scripts[me]->fighter);
         gMonstersBeaten |= fighterBit(gBattleScripts->scripts[me]->fighter);
@@ -1007,10 +1003,10 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
         gBattle.cameraShot = 0;
         gFighters[gBattleScripts->scripts[me]->fighter].s.staysWhenDown = 0;
     } else {
-        if (w->orderDropped != 0) {
+        if (scripts->orderDropped != 0) {
             return 0;
         }
-        q->hitStarted = 0;
+        script->hitStarted = 0;
         gBattle.scriptTurn = 0xFF;
     }
     return gCommandLengths[op[0]];
@@ -1070,16 +1066,16 @@ u8 aiMotion(s32 me, u8 *op) {
 
 /* Start a motion of another one. */
 u8 aiMotionOther(s32 me, u8 *op) {
-    BattleScripts *b;
-    BattleScript *e;
+    BattleScripts *scripts;
+    BattleScript *script;
     s32 k;
 
     aiGetArgs(op, 1, 0, 2);
-    b = gBattleScripts;
-    k = b->args[0];
-    e = b->scripts[k];
-    if (e->fighter != 0xFF) {
-        actorStartMotion(gFighters[e->fighter].s.actor, b->args[1], 0);
+    scripts = gBattleScripts;
+    k = scripts->args[0];
+    script = scripts->scripts[k];
+    if (script->fighter != 0xFF) {
+        actorStartMotion(gFighters[script->fighter].s.actor, scripts->args[1], 0);
     }
     return gCommandLengths[op[0]];
 }
@@ -1194,13 +1190,13 @@ u8 aiSetSignal(s32 me, u8 *op) {
 
 /* Place of the next text. */
 u8 aiTextPos(s32 me, u8 *op) {
-    BattleScripts *p;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 2, 0, 1);
-    p = gBattleScripts;
-    gTextWindow2.windowX = gTextWindow2.x = p->args[0];
-    gTextWindow2.windowY = p->args[1];
-    gTextWindow2.y = p->args[1] + 1;
+    scripts = gBattleScripts;
+    gTextWindow2.windowX = gTextWindow2.x = scripts->args[0];
+    gTextWindow2.windowY = scripts->args[1];
+    gTextWindow2.y = scripts->args[1] + 1;
     gTextWindow2.ownPlace = 1;
     return gCommandLengths[op[0]];
 }
@@ -1434,24 +1430,24 @@ end:
 u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
     u16 m[8];
     u8 t = c;
-    Fighter *p;
+    Fighter *fighter;
     s32 i, k, r;
     s16 n, h;
-    Element *q;
-    BattleScripts *b;
+    Element *element;
+    BattleScripts *scripts;
     u16 id = 0, res = 0xFFFF;
 
     if (f & 0xFF)
         t = f;
-    p = &gFighters[c];
+    fighter = &gFighters[c];
     if (d)
         n = 7;
     else
-        n = p->s.gridRow + 1;
+        n = fighter->s.gridRow + 1;
     for (i = 7; i >= 0; i--)
         m[i] = 0;
     for (i = 0; i < n * 0xA; i++) {
-        if (!(p->gridState[i] & 0x81) && !(p->gridState[i] & 0x10))
+        if (!(fighter->gridState[i] & 0x81) && !(fighter->gridState[i] & 0x10))
             m[i / 10] |= fighterBit(i % 10);
     }
     if (n != 0) {
@@ -1462,11 +1458,11 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
             if (hasFighterBit(m[r], i % 10)) {
                 h = gStartGrids[c][k];
                 id = gStartGrids[c][k];
-                q = &gBattleElements[h];
-                if (h < 0x7E && q->users[0] == 0xFF && !(q->flags & 0x44) && !(q->target & 0x41)) {
-                    res = randomElementTargets(q->target, d, t);
+                element = &gBattleElements[h];
+                if (h < 0x7E && element->users[0] == 0xFF && !(element->flags & 0x44) && !(element->target & 0x41)) {
+                    res = randomElementTargets(element->target, d, t);
                     if (res != 0xFFFF) {
-                        p->gridState[k] |= 1;
+                        fighter->gridState[k] |= 1;
                         gBattle.gridRow = r;
                         break;
                     }
@@ -1479,9 +1475,9 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
             }
         }
     }
-    b = gBattleScripts;
-    b->vars[varOf(op)] = id;
-    b->vars[varOf(op + 2)] = res;
+    scripts = gBattleScripts;
+    scripts->vars[varOf(op)] = id;
+    scripts->vars[varOf(op + 2)] = res;
     return gCommandLengths[op[0]];
 }
 
@@ -1536,16 +1532,16 @@ u8 aiCountParty(s32 unused, u8 *op) {
 
 /* Start a sequence; 0x80: only if none runs. */
 u8 aiStartScript(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
     u16 h;
     u8 r = 1;
 
     aiGetArgs(op, 1, 0, 1);
-    b = gBattleScripts;
-    h = b->args[0];
+    scripts = gBattleScripts;
+    h = scripts->args[0];
     if (h & 0x80) {
-        b->args[0] = h & 0xFF7F;
-        r = gFighters[b->scripts[me]->fighter].s.actor->args == 0;
+        scripts->args[0] = h & 0xFF7F;
+        r = gFighters[scripts->scripts[me]->fighter].s.actor->args == 0;
     }
     if (r) {
         scriptStart(gFighters[gBattleScripts->scripts[me]->fighter].s.actor, gBattleScripts->args[0], 0);
@@ -1555,16 +1551,16 @@ u8 aiStartScript(s32 me, u8 *op) {
 
 /* The same for the fighter of another script. */
 u8 aiStartScriptOther(s32 me, u8 *op) {
-    BattleScripts *b;
-    BattleScript *e;
+    BattleScripts *scripts;
+    BattleScript *script;
     s32 k;
 
     aiGetArgs(op, 2, 0, 2);
-    b = gBattleScripts;
-    k = b->args[0];
-    e = b->scripts[k];
-    if (e->fighter != 0xFF) {
-        scriptStart(gFighters[e->fighter].s.actor, b->args[1], 0);
+    scripts = gBattleScripts;
+    k = scripts->args[0];
+    script = scripts->scripts[k];
+    if (script->fighter != 0xFF) {
+        scriptStart(gFighters[script->fighter].s.actor, scripts->args[1], 0);
     }
     return gCommandLengths[op[0]];
 }
@@ -1655,14 +1651,14 @@ u8 aiEndBattle(s32 me, u8 *op) {
 /* Hold it as if it had little HP left. */
 u8 aiHoldWeak(s32 me, u8 *op) {
     u8 k;
-    BattleScripts *b;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 1, 0, 1);
-    b = gBattleScripts;
-    if (b->args[0] == 0xE9) {
-        k = b->scripts[me]->fighter;
+    scripts = gBattleScripts;
+    if (scripts->args[0] == 0xE9) {
+        k = scripts->scripts[me]->fighter;
     } else {
-        k = (u8)b->args[0] + 0x20;
+        k = (u8)scripts->args[0] + 0x20;
     }
     gBattleChars[k].flags |= 0x80000000;
     return gCommandLengths[op[0]];
@@ -1683,18 +1679,18 @@ u8 aiSetAngle(s32 me, u8 *op) {
 
 /* Another one is the only caster. */
 u8 aiOnlyCasterOther(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
     u8 k;
     u8 fill;
     s32 i;
     u8 *p;
 
     aiGetArgs(op, 1, 0, 1);
-    b = gBattleScripts;
-    if (isMe(b->args[0])) {
-        k = b->scripts[me]->fighter;
+    scripts = gBattleScripts;
+    if (isMe(scripts->args[0])) {
+        k = scripts->scripts[me]->fighter;
     } else {
-        k = (u8)b->args[0] + 0x21;
+        k = (u8)scripts->args[0] + 0x21;
     }
     fill = 0xFF;
     i = 6;
@@ -1708,14 +1704,14 @@ u8 aiOnlyCasterOther(s32 me, u8 *op) {
 
 /* Has the battle lasted for so many minutes and seconds? */
 u8 aiHasLasted(s32 me, u8 *op) {
-    BattleScripts *b;
+    BattleScripts *scripts;
     s16 r;
     s32 m = ((gBattleScripts->vars[0x2B] << 16) + gBattleScripts->vars[0x2A]) / 60;
 
     aiGetArgs(op, 3, 0, 1);
-    b = gBattleScripts;
-    r = m >= b->args[2] * 3600 + b->args[1];
-    b->vars[varOf(op)] = r;
+    scripts = gBattleScripts;
+    r = m >= scripts->args[2] * 3600 + scripts->args[1];
+    scripts->vars[varOf(op)] = r;
     return gCommandLengths[op[0]];
 }
 
@@ -1752,14 +1748,14 @@ u8 aiSetTeam(s32 me, u8 *op) {
 
 /* Put it beside another one (if beside is set), and remember its place. */
 void placeFighter(s32 me, u8 *op, s32 beside) {
-    BattleScripts *b = gBattleScripts;
+    BattleScripts *scripts = gBattleScripts;
     u8 k;
     FighterStates *s;
 
-    if (isMe(b->args[0]))
-        k = b->scripts[me]->fighter;
+    if (isMe(scripts->args[0]))
+        k = scripts->scripts[me]->fighter;
     else
-        k = (u8)b->args[0] + 0x20;
+        k = (u8)scripts->args[0] + 0x20;
     s = &gFighterStates[k];
     if (beside & 0xFF) {
         FighterStates *t = &gFighterStates[(u8)(gColorNumber[gBattleScripts->args[1]] - 1)];
@@ -1798,14 +1794,14 @@ u8 aiOnlyColor(s32 me, u8 *op) {
 
 /* A monster acts now, and no script gets a turn any more: gInterruptState is only cleared before a battle. */
 u8 aiInterrupt(s32 me, u8 *op) {
-    Battle *d;
+    Battle *battle;
 
     if (gInterruptState == 1) {
         return 0;
     }
-    d = &gBattle;
-    if (d->idle == 0 || d->menuPage >= 5) {
-        d->ncommands = -2;
+    battle = &gBattle;
+    if (battle->idle == 0 || battle->menuPage >= 5) {
+        battle->ncommands = -2;
         return 0;
     }
     aiStopParty();
@@ -1863,7 +1859,7 @@ u8 aiCheckPip(s32 me, u8 *op) {
 u8 aiCheckChronoCross(s32 me, u8 *op) {
     s16 r = 1;
     s32 i;
-    BattleScripts *b;
+    BattleScripts *scripts;
 
     aiGetArgs(op, 2, 0, 1);
     for (i = 0; i < 7; i++) {
@@ -1872,8 +1868,8 @@ u8 aiCheckChronoCross(s32 me, u8 *op) {
             break;
         }
     }
-    b = gBattleScripts;
-    b->vars[varOf(op)] = r;
+    scripts = gBattleScripts;
+    scripts->vars[varOf(op)] = r;
     if (r)
         gBattle.soundsOn = 0;
     return gCommandLengths[op[0]];
@@ -2108,22 +2104,22 @@ void moveStepStart(u8 me) {
 /* A step up or down. */
 void moveYStep(s32 me) {
     BattleScript **q = &gBattleScripts->scripts[me & 0xFF];
-    BattleScript *e = *q;
-    BattleScripts *b;
+    BattleScript *script = *q;
+    BattleScripts *scripts;
     s32 i;
-    FighterStates *s = &gFighterStates[e->fighter];
-    s32 d = (0xB - e->stepsLeft) * e->moveStep;
+    FighterStates *s = &gFighterStates[script->fighter];
+    s32 d = (0xB - script->stepsLeft) * script->moveStep;
 
-    if (e->moveDown) {
+    if (script->moveDown) {
         s->s.actor->pos.vy += d;
     } else {
         s->s.actor->pos.vy -= d;
     }
     gBattleChars[(*q)->fighter].pos.vy = s->s.actor->pos.vy >> 12;
     do { /* FAKE: else gcc loads the address later */
-        b = gBattleScripts;
+        scripts = gBattleScripts;
         i = me & 0xFF;
-        if (--b->scripts[i]->stepsLeft == 0) {
+        if (--scripts->scripts[i]->stepsLeft == 0) {
             gBattleScripts->scripts[i]->moves = 2;
             gBattleScripts->scripts[i]->moved = 1;
         }
@@ -2135,10 +2131,10 @@ void moveYAll(void) {
     u32 i;
 
     for (i = 0; i < gScriptFile->n; i++) {
-        BattleScript *e = gBattleScripts->scripts[i];
+        BattleScript *script = gBattleScripts->scripts[i];
 
-        if (e->moves == 1) {
-            switch (e->moveHow) {
+        if (script->moves == 1) {
+            switch (script->moveHow) {
             case 0:
                 moveStepStart(i);
                 break;
@@ -2162,7 +2158,7 @@ void aiStartTurns(void) {
         c = gBattleScripts->nextTurn;
         do {
             if (gBattle.scriptTurn != 0xFF) {
-                goto end;
+                return;
             }
             if ((u8)fighterIsAlive((u8)c) != 0) {
                 r = 1;
@@ -2182,15 +2178,15 @@ void aiStartTurns(void) {
                         gFighters[c].s.wait = -1;
                         if (gBattleScripts->scripts[i]->inTurn == 0) {
                             u8 k;
-                            BattleScript *m;
+                            BattleScript *script;
 
                             f = 0;
                             k = aiFindFreePart(gBattleScripts->scripts[i]);
-                            m = gBattleScripts->scripts[i];
-                            m->started = 2;
+                            script = gBattleScripts->scripts[i];
+                            script->started = 2;
                             gBattleScripts->scripts[i]->priority[k] = 2;
-                            gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][m->started];
-                            gBattleScripts->scripts[i]->part[k] = m->started;
+                            gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][script->started];
+                            gBattleScripts->scripts[i]->part[k] = script->started;
                             gBattleScripts->scripts[i]->inTurn = 1;
                             gBattle.scriptTurn = gBattleScripts->scripts[i]->fighter;
                         }
@@ -2208,7 +2204,6 @@ void aiStartTurns(void) {
             }
         } while (f);
     }
-end:;
 }
 
 /* Start part 3 for those that are down. */
@@ -2216,7 +2211,7 @@ void aiStartDown(void) {
     s32 i;
     s32 j;
     u8 r;
-    BattleScript *u;
+    BattleScript *script;
 
     for (i = 3; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
@@ -2228,11 +2223,11 @@ void aiStartDown(void) {
             if (gFighters[i].c.hp == 0 || (gFighters[i].c.status & STATUS_DOWN)) {
                 if (gBattleScripts->scripts[j]->downStarted == 0) {
                     r = aiFindFreePart(gBattleScripts->scripts[j]);
-                    u = gBattleScripts->scripts[j];
-                    u->started = 3;
+                    script = gBattleScripts->scripts[j];
+                    script->started = 3;
                     gBattleScripts->scripts[j]->priority[r] = 0;
-                    gBattleScripts->scripts[j]->pc[r] = gScriptFile->parts[j][u->started];
-                    gBattleScripts->scripts[j]->part[r] = u->started;
+                    gBattleScripts->scripts[j]->pc[r] = gScriptFile->parts[j][script->started];
+                    gBattleScripts->scripts[j]->part[r] = script->started;
                     gBattleScripts->scripts[j]->downStarted = 1;
                 }
             }
@@ -2243,7 +2238,7 @@ void aiStartDown(void) {
 /* Start part 4 for those that were hit, one after the other. */
 void aiStartHit(void) {
     s32 i, j;
-    BattleScript *t;
+    BattleScript *script;
     u8 k;
 
     if (gBattle.scriptTurn == 0xFF && gBattle.idle != 0) {
@@ -2267,11 +2262,11 @@ void aiStartHit(void) {
                 if (gBattleScripts->scripts[i]->downStarted == 0) {
                     if (fighterIsAlive(gHitList[0]) != 0) {
                         k = aiFindFreePart(gBattleScripts->scripts[i]);
-                        t = gBattleScripts->scripts[i];
-                        t->started = 4;
+                        script = gBattleScripts->scripts[i];
+                        script->started = 4;
                         gBattleScripts->scripts[i]->priority[k] = 1;
-                        gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][t->started];
-                        gBattleScripts->scripts[i]->part[k] = t->started;
+                        gBattleScripts->scripts[i]->pc[k] = gScriptFile->parts[i][script->started];
+                        gBattleScripts->scripts[i]->part[k] = script->started;
                         gBattleScripts->scripts[i]->hitStarted = 1;
                         gBattle.scriptTurn = gBattleScripts->scripts[i]->fighter;
                     }
@@ -2313,10 +2308,10 @@ void aiRunScripts(void) {
             gAiCommandsLeft = 0x40;
             k = gBattleScripts->running[gAiScript];
             if (k != 0xFF) {
-                BattleScript *m = gBattleScripts->scripts[k];
+                BattleScript *script = gBattleScripts->scripts[k];
 
                 do {
-                    u16 t = aiChoosePart(m);
+                    u16 t = aiChoosePart(script);
                     u8 *op;
                     u16 v;
 
@@ -2329,7 +2324,7 @@ void aiRunScripts(void) {
                         gAiCommandsLeft = 0;
                         break;
                     }
-                    m->pc[m->slot] += v;
+                    script->pc[script->slot] += v;
                 } while (--gAiCommandsLeft != 0);
             }
         }

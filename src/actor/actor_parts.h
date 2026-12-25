@@ -30,7 +30,7 @@ s32 boneCountChildren(ActorFile *file, s32 bone);
 void motionKeyBone(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
 void motionBetweenBone(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
 void particleTasksEnd(Actor *);
-void actorDrawNormal(Actor *a, u32 *ot);
+void actorDrawNormal(Actor *actor, u32 *ot);
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 MATRIX *MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 MATRIX *MulMatrix2(MATRIX *m0, MATRIX *m1);
@@ -49,20 +49,20 @@ typedef struct {
 extern SVECTOR gLightDirection;              /* direction of the light */
 extern SVECTOR gEyePlace;              /* place of the eye */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
-void modelDrawLit(Model *m, u32 *ot);
+void modelDrawLit(Model *model, u32 *ot);
 
 void modelFileToPointers(void *file);
 Model *modelCreate(void *file, s32 i, s32 top);
 ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end);
-void modelFree(Model *m);
-void modelSetDraw(Model *m, void *draw);
-void modelMakeVertNormals(Model *m, s32 top);
-SVECTOR *modelMakeVertNormalsAt(Model *m, SVECTOR *mem, SVECTOR *end);
-void Kz_modelGetNormalPolygon(Model *m, s32 top);
-SVECTOR *Kz_modelSetNormalPolygon(Model *m, SVECTOR *mem, SVECTOR *end);
+void modelFree(Model *model);
+void modelSetDraw(Model *model, void *draw);
+void modelMakeVertNormals(Model *model, s32 top);
+SVECTOR *modelMakeVertNormalsAt(Model *model, SVECTOR *mem, SVECTOR *end);
+void Kz_modelGetNormalPolygon(Model *model, s32 top);
+SVECTOR *Kz_modelSetNormalPolygon(Model *model, SVECTOR *mem, SVECTOR *end);
 void offsetsToPointers(s32 *p);
 void loadWhiteCluts(s32 x, s32 y);
-void actorBlink(Actor *a);
+void actorBlink(Actor *actor);
 void updateBlinks(void);
 
 #endif

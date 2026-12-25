@@ -115,15 +115,15 @@ void displayDraw(void) {
 /* Keep the picture behind the ten lines of the element list. */
 void listKeepBackground() {
     s32 i;
-    Battle *p;
+    Battle *battle;
 
     if (gBackgroundReady != 0) {
-        p = &gBattle;
+        battle = &gBattle;
         for (i = 0; i < 10; i++) {
-            if (p->columnFonts[i] != 0) {
-                gBattle.r[i].x = gShownArea.x + gListSlideBackX[p->slideStep];
+            if (battle->columnFonts[i] != 0) {
+                gBattle.r[i].x = gShownArea.x + gListSlideBackX[battle->slideStep];
                 gBattle.r[i].y = gShownArea.y + i * 15 + 0x3C;
-                gBattle.r[i].w = gListSlideBackW[p->slideStep];
+                gBattle.r[i].w = gListSlideBackW[battle->slideStep];
                 gBattle.r[i].h = 0x10;
                 MoveImage2(&gBattle.r[i], 0x1C0, i * 16 + 0x100);
             }
@@ -146,42 +146,42 @@ void listDrawNames(void) {
     u8 used[16];
     s32 i, j, x, sel, b;
     u32 col, f, k, e;
-    Battle *g = &gBattle;
+    Battle *battle = &gBattle;
     s16 c;
     u8 *s;
     SPRT *p, *q;
     DR_TPAGE *m;
 
-    if (g->namedRow != g->gridRow)
+    if (battle->namedRow != battle->gridRow)
         return;
     for (i = 0; i < 10; i++) {
         used[i] = 0;
-        f = gFighters[gBattle.fighter].gridState[g->gridRow * 10 + i];
+        f = gFighters[gBattle.fighter].gridState[battle->gridRow * 10 + i];
         if (f & 0x10) {
-            e = gFighters[gBattle.fighter].gridSave[g->gridRow * 10 + i];
+            e = gFighters[gBattle.fighter].gridSave[battle->gridRow * 10 + i];
             if (!(e & 1)) {
                 c = gSave.gridUses[e >> 1] & 7;
             } else {
                 c = (gSave.gridUses[e >> 1] & 0x70) >> 4;
             }
-            displayFontDraw(g->listX + 0x72, i * 15 + 0x3F, gDisplayFonts[0x12], 10, 0, 0x80808080, 0);
-            displayFontDraw(g->listX + 0x78, i * 15 + 0x3F, gDisplayFonts[0x12], c + 11, 0, 0x80808080, 0);
+            displayFontDraw(battle->listX + 0x72, i * 15 + 0x3F, gDisplayFonts[0x12], 10, 0, 0x80808080, 0);
+            displayFontDraw(battle->listX + 0x78, i * 15 + 0x3F, gDisplayFonts[0x12], c + 11, 0, 0x80808080, 0);
         }
         k = f & 0x700;
-        if (k && gStartGrids[gBattle.fighter][g->gridRow * 10 + i] && !(f & 0x40) && (f & 0xE)) {
+        if (k && gStartGrids[gBattle.fighter][battle->gridRow * 10 + i] && !(f & 0x40) && (f & 0xE)) {
             col = 0x80808080;
             if (f & 0x81) {
                 col = 0x40404040;
             }
-            displayFontDraw(g->listX + g->countX[i] - 6, i * 15 + 0x40, gDisplayFonts[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
-            displayFontDraw(g->listX + g->countX[i], i * 15 + 0x40, gDisplayFonts[0x12], (k >> 8) + 2, 0, col, 0);
+            displayFontDraw(battle->listX + battle->countX[i] - 6, i * 15 + 0x40, gDisplayFonts[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
+            displayFontDraw(battle->listX + battle->countX[i], i * 15 + 0x40, gDisplayFonts[0x12], (k >> 8) + 2, 0, col, 0);
             used[i] = 1;
         }
     }
     for (i = 0; i < 10; i++) {
         x = 0;
-        sel = ((gFighters[gBattle.fighter].gridState[g->gridRow * 10 + i] & 0xC1) != 0) * 2;
-        s = archiveText(4, gStartGrids[gBattle.fighter][g->gridRow * 10 + i]);
+        sel = ((gFighters[gBattle.fighter].gridState[battle->gridRow * 10 + i] & 0xC1) != 0) * 2;
+        s = archiveText(4, gStartGrids[gBattle.fighter][battle->gridRow * 10 + i]);
         for (j = 0; j < 12; j++) {
             p = (SPRT *)gListPacket;
             gListPacket += sizeof(SPRT);
@@ -189,7 +189,7 @@ void listDrawNames(void) {
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
-            p->x0 = g->listX + x + (g->nameX[i] + 12) - used[i] * 6;
+            p->x0 = battle->listX + x + (battle->nameX[i] + 12) - used[i] * 6;
             p->y0 = i * 15 + 0x3E;
             p->w = 12;
             p->h = 12;
@@ -200,7 +200,7 @@ void listDrawNames(void) {
             q = (SPRT *)gListPacket;
             gListPacket += sizeof(SPRT);
             memmove(q, p, sizeof(SPRT));
-            q->x0 = g->listX + x + (g->nameX[i] + 13) - used[i] * 6;
+            q->x0 = battle->listX + x + (battle->nameX[i] + 13) - used[i] * 6;
             q->y0 = i * 15 + 0x3F;
             q->clut = GetClut(clutX(j, sel + 1), 0xFF);
             AddPrim(gDisplayOt, q);
@@ -224,18 +224,18 @@ void listDrawChosen(s32 n) {
     SPRT *o;
     s32 i;
     DR_TPAGE *d;
-    Battle *g;
+    Battle *battle;
 
     x = 0;
     f[n] = 0;
-    g = &gBattle;
-    if ((gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0x700) && (gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0xE)) {
+    battle = &gBattle;
+    if ((gFighters[battle->fighter].gridState[battle->gridRow * 10 + n] & 0x700) && (gFighters[battle->fighter].gridState[battle->gridRow * 10 + n] & 0xE)) {
         i = 0x80808080;
-        displayFontDraw(g->listX + g->countX[n] - 6, g->listY + 4, gDisplayFonts[0x12], (gFighters[g->fighter].gridState[g->gridRow * 10 + n] >> 15) + 1, 0, i, 0);
-        displayFontDraw(g->listX + g->countX[n], g->listY + 4, gDisplayFonts[0x12], ((gFighters[g->fighter].gridState[g->gridRow * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
+        displayFontDraw(battle->listX + battle->countX[n] - 6, battle->listY + 4, gDisplayFonts[0x12], (gFighters[battle->fighter].gridState[battle->gridRow * 10 + n] >> 15) + 1, 0, i, 0);
+        displayFontDraw(battle->listX + battle->countX[n], battle->listY + 4, gDisplayFonts[0x12], ((gFighters[battle->fighter].gridState[battle->gridRow * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
         f[n] = 1;
     }
-    str = archiveText(4, gStartGrids[gBattle.fighter][g->gridRow * 10 + n]);
+    str = archiveText(4, gStartGrids[gBattle.fighter][battle->gridRow * 10 + n]);
     for (i = 0; i < 12; i++) {
         p = (SPRT *)gListPacket;
         gListPacket = (u8 *)(p + 1);
@@ -243,8 +243,8 @@ void listDrawChosen(s32 n) {
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
-        p->x0 = g->listX + x + (g->nameX[n] + 0xC) - f[n] * 6;
-        p->y0 = g->listY + 2;
+        p->x0 = battle->listX + x + (battle->nameX[n] + 0xC) - f[n] * 6;
+        p->y0 = battle->listY + 2;
         p->w = 0xC;
         p->h = 0xC;
         u = i % 4 * 16;
@@ -256,8 +256,8 @@ void listDrawChosen(s32 n) {
         p = (SPRT *)gListPacket;
         gListPacket = (u8 *)(p + 1);
         memmove(p, o, sizeof(SPRT));
-        p->x0 = g->listX + x + (g->nameX[n] + 0xD) - f[n] * 6;
-        p->y0 = g->listY + 3;
+        p->x0 = battle->listX + x + (battle->nameX[n] + 0xD) - f[n] * 6;
+        p->y0 = battle->listY + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDisplayOt, p);
         x += gLetterWidths[*str - ' '];
@@ -274,68 +274,68 @@ extern s16 gBattleLine; /* FAKE: is gBattle.h106 */
 void listMove(void) {
     RECT r;
     s32 i, c;
-    Battle *p;
+    Battle *battle;
 
     listKeepBackground(0);
-    p = &gBattle;
-    p->chosenStep = 0;
-    switch (p->listState) {
+    battle = &gBattle;
+    battle->chosenStep = 0;
+    switch (battle->listState) {
     case 0:
     case 4:
         listDrawNames();
         break;
     case 2:
-        p->listFrom = p->gridFrom;
-        if (p->listFrom != 0) {
-            p->slideStep = 0x14;
+        battle->listFrom = battle->gridFrom;
+        if (battle->listFrom != 0) {
+            battle->slideStep = 0x14;
         } else {
-            p->slideStep = 0x28;
+            battle->slideStep = 0x28;
         }
-        p->listState = 1;
+        battle->listState = 1;
     case 1:
-        p->listX = gListSlideX[p->slideStep];
-        p->slideStep++;
-        if (gListSlideX[p->slideStep] == 0) {
-            p->listState = 0;
+        battle->listX = gListSlideX[battle->slideStep];
+        battle->slideStep++;
+        if (gListSlideX[battle->slideStep] == 0) {
+            battle->listState = 0;
         }
         break;
     case 3:
-        p->listX = gListSlideX[p->slideStep];
-        p->slideStep++;
-        if (gListSlideX[p->slideStep] == 0) {
-            p->listState = 4;
+        battle->listX = gListSlideX[battle->slideStep];
+        battle->slideStep++;
+        if (gListSlideX[battle->slideStep] == 0) {
+            battle->listState = 4;
         }
         break;
     }
     for (i = 0; i < 10; i++) {
-        if (p->columnFonts[i] != 0) {
+        if (battle->columnFonts[i] != 0) {
             r.x = 0x1C0;
             r.y = i * 16 + 0x100;
-            r.w = p->r[i].w;
-            r.h = p->r[i].h;
-            if (p->r[i].x < 0x140) {
-                if (p->r[i].x + r.w >= 0x140) {
-                    r.w = 0x140 - p->r[i].x;
+            r.w = battle->r[i].w;
+            r.h = battle->r[i].h;
+            if (battle->r[i].x < 0x140) {
+                if (battle->r[i].x + r.w >= 0x140) {
+                    r.w = 0x140 - battle->r[i].x;
                 }
             } else {
-                if (p->r[i].x + r.w >= 0x280) {
-                    r.w = 0x280 - p->r[i].x;
+                if (battle->r[i].x + r.w >= 0x280) {
+                    r.w = 0x280 - battle->r[i].x;
                 }
             }
-            MoveImage2(&r, p->r[i].x, p->r[i].y);
-            if (p->listState == 0 && gBattleLine == i) {
+            MoveImage2(&r, battle->r[i].x, battle->r[i].y);
+            if (battle->listState == 0 && gBattleLine == i) {
                 if (++gListBlinkFrames >= 4) {
                     gListBlinkFrames = 0;
-                    p->blinkStep++;
+                    battle->blinkStep++;
                 }
-                if (p->blinkStep >= 4) {
-                    p->blinkStep = 0;
+                if (battle->blinkStep >= 4) {
+                    battle->blinkStep = 0;
                 }
-                c = gListBlinkSprites[p->blinkStep];
+                c = gListBlinkSprites[battle->blinkStep];
             } else {
-                c = gListSlideSprites[p->slideStep];
+                c = gListSlideSprites[battle->slideStep];
             }
-            displayFontDraw(p->listX, i * 15 + 0x3C, gDisplayFonts[p->columnFonts[i]], c, 0, 0x808080, 0);
+            displayFontDraw(battle->listX, i * 15 + 0x3C, gDisplayFonts[battle->columnFonts[i]], c, 0, 0x808080, 0);
         }
     }
 }
@@ -345,45 +345,45 @@ void listMove(void) {
 /* An element has been chosen: the others go, it moves to the top. */
 void listChosenMove(void) {
     s32 i, n;
-    Battle *g = &gBattle;
+    Battle *battle = &gBattle;
     u8 k;
     s32 unused[2];
 
-    if (g->chosenStep != 3) {
+    if (battle->chosenStep != 3) {
         listKeepBackground(1);
     }
-    switch (g->chosenStep) {
+    switch (battle->chosenStep) {
     case 0:
-        g->blinkStep++;
-        if (g->blinkStep >= 13) {
-            g->blinkStep = 12;
-            g->chosenStep = 1;
-            g->listY = g->line * 15 + 0x3C;
+        battle->blinkStep++;
+        if (battle->blinkStep >= 13) {
+            battle->blinkStep = 12;
+            battle->chosenStep = 1;
+            battle->listY = battle->line * 15 + 0x3C;
         }
         break;
     case 2:
-        g->chosenStep = 3;
+        battle->chosenStep = 3;
         break;
     case 1:
-        g->listY -= 0x16;
-        if (g->listY < 0x16) {
-            g->listY = 0x16;
-            g->chosenStep = 2;
+        battle->listY -= 0x16;
+        if (battle->listY < 0x16) {
+            battle->listY = 0x16;
+            battle->chosenStep = 2;
         }
         break;
     }
     for (i = 0; i < 10; i++) {
-        if (g->columnFonts[i] != 0) {
-            if (g->chosenStep == 0) {
-                g->listY = i * 15 + 0x3C;
+        if (battle->columnFonts[i] != 0) {
+            if (battle->chosenStep == 0) {
+                battle->listY = i * 15 + 0x3C;
             }
             if (gBattle.line == i) {
                 listDrawChosen(i);
                 n = 3;
             } else {
-                n = gListSlideSprites[0x50 + g->blinkStep];
+                n = gListSlideSprites[0x50 + battle->blinkStep];
             }
-            displayFontDraw(g->listX, g->listY, gDisplayFonts[g->columnFonts[i]], n, 0, 0x808080, 0);
+            displayFontDraw(battle->listX, battle->listY, gDisplayFonts[battle->columnFonts[i]], n, 0, 0x808080, 0);
         }
     }
     k = gBattle.line;
@@ -411,8 +411,8 @@ void fieldColorsMove(void) {
         if (gBattle.fieldStep != 0 && gBattle.fieldSteps - 1 >= gBattle.fieldStep) {
             if (gBattle.fieldWait == 0) {
                 if (gBattle.fieldReplaced == 0) {
-                    Element *e = &gBattleElements[gBattle.element];
-                    s32 t = e->color >> 2;
+                    Element *element = &gBattleElements[gBattle.element];
+                    s32 t = element->color >> 2;
 
                     c = t;
                     if (t == 0x3F) {

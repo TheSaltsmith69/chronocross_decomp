@@ -7,15 +7,15 @@
 void textVblank(void) {
     s32 n = 1;
     s32 i, j;
-    Battle *d;
+    Battle *battle;
 
     if (gSpeedButtonsWork && (gControllers->held & 2))
         n = 2;
-    d = &gBattle;
-    if (d->messageOpen) {
-        if (d->messageTime == 0 || --d->messageTime == 0) {
+    battle = &gBattle;
+    if (battle->messageOpen) {
+        if (battle->messageTime == 0 || --battle->messageTime == 0) {
             windowClose(3, 1);
-            d->messageOpen = 0;
+            battle->messageOpen = 0;
         }
     }
     gTextFrameOdd = !gTextFrameOdd;
@@ -86,12 +86,12 @@ void messageLoad(void) {
 /* Open the window for it. */
 void messageOpen(void) {
     if (gMessages[gMessageShown & 0xF].ready) {
-        Battle *d;
+        Battle *battle;
 
         windowOpen(3, 0x20, 0x90, 0x100, 10, 0, 0, 0, 0x10);
-        d = &gBattle;
-        d->messageTime = 0x78;
-        d->messageOpen = 1;
+        battle = &gBattle;
+        battle->messageTime = 0x78;
+        battle->messageOpen = 1;
         gMessages[gMessageShown & 0xF].stage = 3;
         gMessages[gMessageShown & 0xF].ready = 0;
     }

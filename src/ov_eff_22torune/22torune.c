@@ -49,23 +49,23 @@ BattleChar *targetOrFirst(s32 place);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    Resource *e;
+    Resource *res;
 
     switch (mode) {
     case EFC_JUMP:
-        e = resourceFind(0xA, 0x706D756A);
-        if (e != 0) {
-            void *w = resourceData(e);
-            BattleChar *ac = lookupTarget(gTimelineNow->parentTarget);
-            Actor *k = ac->actor;
+        res = resourceFind(0xA, 0x706D756A);
+        if (res != 0) {
+            void *w = resourceData(res);
+            BattleChar *who = lookupTarget(gTimelineNow->parentTarget);
+            Actor *actor = who->actor;
             JumpPlace *o;
 
-            actorStartMotion(k, 8, 0x20);
+            actorStartMotion(actor, 8, 0x20);
             o = genMakeParticle(w);
-            o->x = k->pos.vx << 4;
-            o->y = k->pos.vy << 4;
-            o->z = k->pos.vz << 4;
-            o->target = ac;
+            o->x = actor->pos.vx << 4;
+            o->y = actor->pos.vy << 4;
+            o->z = actor->pos.vz << 4;
+            o->target = who;
             taskSetFunc(o, commandJump);
             taskSetDraw(o, taskDrawNothing);
         }
@@ -144,32 +144,32 @@ void commandJump(JumpParticle *p) {
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
-    PrimList *c;
+    PrimList *prims;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (PrimList *)model->prims;
+    prims = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
     gPaintDepth = model->depth;
     gPaintZ = z;
     verts = model->verts;
-    count = *(s32 *)c;
-    c = (PrimList *)((s32 *)c + 1);
-    for (; count != 0; c++, count--) {
-        switch (c->type) {
+    count = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
+    for (; count != 0; prims++, count--) {
+        switch (prims->type) {
         case 0x24:
-            groundPaintFT3(verts, c->count, c->data, ground->cells);
+            groundPaintFT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(verts, c->count, c->data, ground->cells);
+            groundPaintFT4(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(verts, c->count, c->data, ground->cells);
+            groundPaintGT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(verts, c->count, c->data, ground->cells);
+            groundPaintGT4(verts, prims->count, prims->data, ground->cells);
             break;
         }
     }
@@ -439,12 +439,15 @@ BattleChar *targetOrFirst(s32 place) {
         if (place >= 14) {
             if (place < 22) {
                 place -= 13;
-                goto call;
+                target = lookupTarget(place);
+                if (target == 0) {
+                    target = lookupTarget(0);
+                }
+                return target;
             }
         }
     }
     place = 0;
-call:
     target = lookupTarget(place);
     if (target == 0) {
         target = lookupTarget(0);

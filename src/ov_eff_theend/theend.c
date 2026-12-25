@@ -132,8 +132,8 @@ void piecesFromGT3(SVECTOR *, u16, FaceGT3 *);
 
 void piecesFree(Pieces *pieces);
 s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot);
-void pieceDrawQuad(Pieces *a, PieceCorners *s, s32 *ot);
+void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot);
+void pieceDrawQuad(Pieces *a, PieceCorners *corners, s32 *ot);
 Piece *pieceNext(void);
 Pieces *piecesFromGround(Ground *ground, s32 top);
 void piecesFromGroundParts(Ground *ground);
@@ -286,12 +286,12 @@ next:
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw a piece with three corners. */
-void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot) {
+void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot) {
     s32 flg, otz, dp;
     PolyGT4 *p = (PolyGT4 *)gPacket;
 
     gPacket += 0x28;
-    gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
+    gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
@@ -299,13 +299,13 @@ void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot) {
         gte_avsz3();
         gte_stotz(&otz);
         do { otz >>= gDepthShift; } while (0);
-        p->uv0 = s->uv0;
-        p->uv1 = s->uv1;
-        p->uv2 = s->uv2;
+        p->uv0 = corners->uv0;
+        p->uv1 = corners->uv1;
+        p->uv2 = corners->uv2;
         gte_stdp(&dp);
-        DpqColor(&s->c[0], dp, &p->c0);
-        DpqColor(&s->c[1], dp, &p->c1);
-        DpqColor(&s->c[2], dp, &p->c2);
+        DpqColor(&corners->c[0], dp, &p->c0);
+        DpqColor(&corners->c[1], dp, &p->c1);
+        DpqColor(&corners->c[2], dp, &p->c2);
         p->len = 9;
         p->c0.cd = 0x34;
         AddPrim(&ot[otz], p);
@@ -315,30 +315,30 @@ void pieceDrawTri(Pieces *a, PieceCorners *s, s32 *ot) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a piece with four corners. */
-void pieceDrawQuad(Pieces *a, PieceCorners *s, s32 *ot) {
+void pieceDrawQuad(Pieces *a, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyGT4 *p = (PolyGT4 *)gPacket;
 
     gPacket += 0x34;
-    gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
+    gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
         gte_stsxy3(&p->x0, &p->x1, &p->x2);
-        gte_ldv0(&s->v[3]);
+        gte_ldv0(&corners->v[3]);
         gte_rtps();
         gte_stsxy(&p->x3);
         gte_avsz4();
         gte_stotz(&otz);
         do { otz >>= gDepthShift; } while (0);
-        p->uv0 = s->uv0;
-        p->uv1 = s->uv1;
-        p->uv2 = s->uv2;
-        p->uv3 = s->uv3;
-        p->c0 = s->c[0];
-        p->c1 = s->c[1];
-        p->c2 = s->c[2];
-        p->c3 = s->c[3];
+        p->uv0 = corners->uv0;
+        p->uv1 = corners->uv1;
+        p->uv2 = corners->uv2;
+        p->uv3 = corners->uv3;
+        p->c0 = corners->c[0];
+        p->c1 = corners->c[1];
+        p->c2 = corners->c[2];
+        p->c3 = corners->c[3];
         p->len = 0xC;
         p->c0.cd = 0x3C;
         AddPrim(&ot[otz], p);

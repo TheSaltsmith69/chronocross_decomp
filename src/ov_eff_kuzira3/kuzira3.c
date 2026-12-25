@@ -26,7 +26,7 @@ void returnTask(Whirl *);
 
 void programStart(void);
 void programFrame(void);
-void whirlTask(Whirl *t);
+void whirlTask(Whirl *whirl);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
@@ -116,7 +116,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Whirl *o) {
+void returnTask(Whirl *whirl) {
     SVECTOR r, t, u;
     MATRIX m4, m3;
     SVECTOR p, q;
@@ -126,7 +126,7 @@ void returnTask(Whirl *o) {
     SVECTOR *a, *b;
 
     if (gFrames != 0) {
-        who = o->target;
+        who = whirl->target;
         actor = who->actor;
         charPlace(&m3, 3, 0);
         charPlace(&m4, 4, 0);
@@ -139,13 +139,13 @@ void returnTask(Whirl *o) {
         u.vy = -ratan2(p.vz - (actor->pos.vz >> 12), p.vx - (actor->pos.vx >> 12)) - 0x400;
         u.vx = 0;
         u.vz = 0;
-        if (o->duration != 0) {
+        if (whirl->duration != 0) {
             {
                 b = &u;
-                a = &o->turn;
-                r.vx = a->vx + (b->vx - a->vx) * o->time / o->duration;
-                r.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
-                r.vz = a->vz + (b->vz - a->vz) * o->time / o->duration;
+                a = &whirl->turn;
+                r.vx = a->vx + (b->vx - a->vx) * whirl->time / whirl->duration;
+                r.vy = a->vy + (b->vy - a->vy) * whirl->time / whirl->duration;
+                r.vz = a->vz + (b->vz - a->vz) * whirl->time / whirl->duration;
             }
             r.vx = actor->pos.vx >> 12;
             r.vy = actor->pos.vy >> 12;
@@ -153,18 +153,18 @@ void returnTask(Whirl *o) {
             {
                 b = &who->pos;
                 a = &r;
-                t.vx = a->vx + (b->vx - a->vx) * o->time / o->duration;
-                t.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
-                t.vz = a->vz + (b->vz - a->vz) * o->time / o->duration;
+                t.vx = a->vx + (b->vx - a->vx) * whirl->time / whirl->duration;
+                t.vy = a->vy + (b->vy - a->vy) * whirl->time / whirl->duration;
+                t.vz = a->vz + (b->vz - a->vz) * whirl->time / whirl->duration;
             }
-            s = o->scaleFrom + (0x1000 - o->scaleFrom) * o->time / o->duration;
+            s = whirl->scaleFrom + (0x1000 - whirl->scaleFrom) * whirl->time / whirl->duration;
         }
-        o->time += gFrames;
-        if (o->duration < o->time) {
+        whirl->time += gFrames;
+        if (whirl->duration < whirl->time) {
             s = 0x1000;
             r = u;
             t = who->pos;
-            taskFree(o);
+            taskFree(whirl);
         }
         actor->pos.vx = t.vx << 12;
         actor->pos.vy = t.vy << 12;
@@ -177,36 +177,36 @@ void returnTask(Whirl *o) {
 }
 
 /* Whirl a character through the air: move and turn it each frame. */
-void whirlTask(Whirl *t) {
+void whirlTask(Whirl *whirl) {
     Actor *actor;
     s32 s, i;
 
     if (gFrames != 0) {
-        actor = t->target->actor;
-        if (t->frames != 0) {
+        actor = whirl->target->actor;
+        if (whirl->frames != 0) {
             actorUpdateMotion(actor);
             actorBoneMatrices(actor);
             actorWorldMatrices(actor);
             actorClearFlags(actor, ACTOR_HIDDEN);
         }
-        t->frames++;
-        if (t->duration != 0) {
-            s = (t->scaleTo - 0x400) * t->time / t->duration + 0x400;
+        whirl->frames++;
+        if (whirl->duration != 0) {
+            s = (whirl->scaleTo - 0x400) * whirl->time / whirl->duration + 0x400;
         }
-        t->time += gFrames;
-        if (t->duration < t->time) {
+        whirl->time += gFrames;
+        if (whirl->duration < whirl->time) {
             s = 0x1000;
-            taskFree(t);
+            taskFree(whirl);
         }
         actor->scale.vx = actor->scale.vy = actor->scale.vz = s;
         for (i = 0; i != gFrames; i++) {
-            actor->pos.vy -= t->riseSpeed;
-            t->riseSpeed += t->riseAccel;
-            actor->pos.vx += t->speedX;
-            actor->pos.vz += t->speedZ;
-            actor->rot.vx += t->turn.vx;
-            actor->rot.vy += t->turn.vy;
-            actor->rot.vz += t->turn.vz;
+            actor->pos.vy -= whirl->riseSpeed;
+            whirl->riseSpeed += whirl->riseAccel;
+            actor->pos.vx += whirl->speedX;
+            actor->pos.vz += whirl->speedZ;
+            actor->rot.vx += whirl->turn.vx;
+            actor->rot.vy += whirl->turn.vy;
+            actor->rot.vz += whirl->turn.vz;
         }
     }
 }

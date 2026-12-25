@@ -102,7 +102,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     RiseAgain *t;
     s32 i, j;
     Resource *n;
-    Particle *s;
+    Particle *particle;
     GroundBox *b;
 
     switch (mode) {
@@ -148,15 +148,15 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case EFC_ANA:
         n = resourceFind(0xA, 0x30616E61);
         if (n != 0) {
-            s = genMakeParticle(resourceData(n));
-            b = resourceData(s->res);
-            s->x += ((b->corners[0].vx - b->corners[1].vx) / 2) << 16;
-            s->z -= ((b->corners[2].vz - b->corners[3].vz) / 2) << 16;
-            s->x &= 0xFC000000;
-            s->z &= 0xFC000000;
-            groundPaintByName(0x61766832, s->x >> 16, s->z >> 16);
-            groundPaintByName(0x62766832, s->x >> 16, s->z >> 16);
-            groundPaintByName(0x63766832, s->x >> 16, s->z >> 16);
+            particle = genMakeParticle(resourceData(n));
+            b = resourceData(particle->res);
+            particle->x += ((b->corners[0].vx - b->corners[1].vx) / 2) << 16;
+            particle->z -= ((b->corners[2].vz - b->corners[3].vz) / 2) << 16;
+            particle->x &= 0xFC000000;
+            particle->z &= 0xFC000000;
+            groundPaintByName(0x61766832, particle->x >> 16, particle->z >> 16);
+            groundPaintByName(0x62766832, particle->x >> 16, particle->z >> 16);
+            groundPaintByName(0x63766832, particle->x >> 16, particle->z >> 16);
         }
         break;
     case 0:
@@ -179,32 +179,32 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
-    PrimList *c;
+    PrimList *prims;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (PrimList *)model->prims;
+    prims = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
     gPaintDepth = model->depth;
     gPaintZ = z;
     verts = model->verts;
-    count = *(s32 *)c;
-    c = (PrimList *)((s32 *)c + 1);
-    for (; count != 0; c++, count--) {
-        switch (c->type) {
+    count = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
+    for (; count != 0; prims++, count--) {
+        switch (prims->type) {
         case 0x24:
-            groundPaintFT3(verts, c->count, c->data, ground->cells);
+            groundPaintFT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(verts, c->count, c->data, ground->cells);
+            groundPaintFT4(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(verts, c->count, c->data, ground->cells);
+            groundPaintGT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(verts, c->count, c->data, ground->cells);
+            groundPaintGT4(verts, prims->count, prims->data, ground->cells);
             break;
         }
     }

@@ -143,8 +143,8 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
 }
 
 /* Walk the floor mesh from o's triangle along the move d. Returns the new triangle, or -1 with the wall edge in out. */
-s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
-    s32 tri = o->triangle;
+s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
+    s32 tri = object->triangle;
     Triangle *tris = gFieldMap.triangles;
     SVECTOR *vt = gFieldMap.vertices;
     s32 from, cnt, flags, to, last, side, a, b, c;
@@ -154,7 +154,7 @@ s32 floorWalk(FieldObject *o, Vec3 *pos, Vec3 *d, SVECTOR *out) {
         return -1;
     }
     cnt = 0;
-    flags = (s32)o->flags & 0x600000;
+    flags = (s32)object->flags & 0x600000;
     to = PACK_XZ((pos->vx + d->vx) >> 16, (pos->vz + d->vz) >> 16);
     from = PACK_XZ(pos->vx >> 16, pos->vz >> 16);
     do {

@@ -439,12 +439,12 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
     MATRIX m0, m1;
     s32 *q = actor->model->meshes;
     s32 n = *q++;
-    Bone *bn = actor->bones;
+    Bone *bone = actor->bones;
     s32 *s, *e;
     CVECTOR *nrm;
     SVECTOR *vt;
     s32 cnt, k, k2, w, w2, h1, h2;
-    MATRIX *m;
+    MATRIX *matrix;
 
     while (--n != -1) {
         e = (s32 *)*q++;
@@ -454,10 +454,10 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
         s = e + 5;
         while (--cnt != -1) {
             k = *s++;
-            m = &bn[k >> 16].world;
+            matrix = &bone[k >> 16].world;
             k &= 0xFFFF;
-            SetRotMatrix(m);
-            SetTransMatrix(m);
+            SetRotMatrix(matrix);
+            SetTransMatrix(matrix);
             do {
             c = *nrm;
             v.vx = (s8)c.r << 5;
@@ -489,8 +489,8 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
             w &= 0xFFFF;
             h2 = w2 >> 16;
             w2 &= 0xFFFF;
-            m0 = bn[w2].world;
-            m1 = bn[w].world;
+            m0 = bone[w2].world;
+            m1 = bone[w].world;
             do {
             gte_SetRotMatrix(&m0);
             gte_SetTransMatrix(&m0);

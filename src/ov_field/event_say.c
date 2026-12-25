@@ -18,17 +18,17 @@ void evSayWait(void) {
         window = windowOfObject2(gScriptObjectIndex);
         if (window != -1) {
             if (!(gWindows[window]->state.b[3] & 1)) {
-                FieldObject *c;
+                FieldObject *object;
 
                 window = windowOfObject(gScriptObjectIndex);
                 if (window != -1) {
                     DrawSync(0);
                     fieldWindowClose(window);
                 }
-                c = gScriptObject;
-                c->scripts[c->slot].priority = 0xF;
+                object = gScriptObject;
+                object->scripts[object->slot].priority = 0xF;
                 gScriptWaits = 1;
-                c->scripts[c->slot].entry = 0xFF;
+                object->scripts[object->slot].entry = 0xFF;
             }
         }
     }

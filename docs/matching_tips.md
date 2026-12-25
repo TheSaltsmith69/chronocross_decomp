@@ -733,3 +733,5 @@ Finished: 801C854C@ripple (the water of the ripple effect), 8003CD38 and 8003855
   variable in the middle call that one takes `s0` first, the other locals follow, and the shared one gets `s0` too.
 - The same call sequence several times is probably an inline helper. Try it early, with `s16` parameters: a short
   parameter keeps its constant in a register of its own (`li a2,320; move s4,a2`), a literal argument does not.
+- A `goto` to a few lines at the end of another branch: mostly the ending was written twice and the compiler
+  merged the copies. Write it twice (trackLookAhead, timelineFrame, smithFrame).

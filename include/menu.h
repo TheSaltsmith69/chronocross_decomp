@@ -319,7 +319,7 @@ void menuLoadPalette(void);
 s32 menuUploadText(u8 *s, s32 pos);
 s32 menuNameWidth(u8 *s);         /* width of a name */
 void menuGreyPalette(void);
-void menuDrawLetter(s32 x, s32 y, FontLetter *g, void *ot, s32 cy, s32 col);
+void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col);
 s32 menuTextWidth(const u8 *s);         /* width of a text */
 void menuDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col);
 void menuTextToSjis(u8 *dst, u8 *src);
@@ -398,13 +398,13 @@ typedef struct { u8 pad0[8]; s32 v01, v23; } ActorFT4;
 void cardStart(void);
 void mainPageDrawCharacters(s32 a, s32 b);
 s32 mainPage(void);
-void shadowOfCharacter(Actor *a, u32 *ot);
-void shadowFlatten(Actor *o, s16 *p);
-void shadowDrawActor(Actor *a, u32 *ot);
+void shadowOfCharacter(Actor *actor, u32 *ot);
+void shadowFlatten(Actor *actor, s16 *p);
+void shadowDrawActor(Actor *actor, u32 *ot);
 void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot);
 void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot);
-void shadowOfWeapon(Actor *o, s32 n, u32 *ot);
-void shadowDrawModel(Model *a, u32 *ot);
+void shadowOfWeapon(Actor *actor, s32 n, u32 *ot);
+void shadowDrawModel(Model *model, u32 *ot);
 void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot);
 void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot);
 BattleChar *statusCharacter();

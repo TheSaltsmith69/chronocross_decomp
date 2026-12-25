@@ -167,44 +167,44 @@ void *memTake(s32 size, s32 top) {
         } while (1);
     } else {
         b = gMemLast;
-    previous:
-        if (b->prev == 0) {
-            memLargest();
-            errorPrint(NO_MEMORY, gMemFree, gMemLargest, size);
-            showError()
-            return 0;
-        }
-        b = prevOf(b);
-        if (b->kind == 0) {
-            next = b->next;
-            p = (s32)(b + 1);
-            if ((s32)next - p >= size) {
-                rest = (MemBlock *)((u8 *)next - (size + sizeof(MemBlock)));
-                if (rest != b && (u32)((u8 *)rest - (u8 *)b) >= sizeof(MemBlock)) {
-                    rest->next = next;
-                    rest->prev = linkTo(b);
-                    next->prev = linkTo(rest);
-                    b->next = rest;
-                    x = rest;
-                    b = x;
+        while (1) {
+            if (b->prev == 0) {
+                memLargest();
+                errorPrint(NO_MEMORY, gMemFree, gMemLargest, size);
+                showError()
+                return 0;
+            }
+            b = prevOf(b);
+            if (b->kind == 0) {
+                next = b->next;
+                p = (s32)(b + 1);
+                if ((s32)next - p >= size) {
+                    rest = (MemBlock *)((u8 *)next - (size + sizeof(MemBlock)));
+                    if (rest != b && (u32)((u8 *)rest - (u8 *)b) >= sizeof(MemBlock)) {
+                        rest->next = next;
+                        rest->prev = linkTo(b);
+                        next->prev = linkTo(rest);
+                        b->next = rest;
+                        x = rest;
+                        b = x;
+                    }
+                    /* b->kind = gMemKind. FAKE: rest, w and x are used again for it, which decides their registers */
+                    rest = (MemBlock *)0xFF1FFFFF;
+                    x = (MemBlock *)(u32)gMemKind;
+                    w = ((u32 *)b)[1];
+                    w &= (u32)rest;
+                    x = (MemBlock *)((u32)x & 7);
+                    x = (MemBlock *)((u32)x << 21);
+                    w |= (u32)x;
+                    ((u32 *)b)[1] = w;
+                    if (WATCHED) {
+                        func_8033C9A8(b);
+                        func_8033CAA0();
+                    }
+                    return b + 1;
                 }
-                /* b->kind = gMemKind. FAKE: rest, w and x are used again for it, which decides their registers */
-                rest = (MemBlock *)0xFF1FFFFF;
-                x = (MemBlock *)(u32)gMemKind;
-                w = ((u32 *)b)[1];
-                w &= (u32)rest;
-                x = (MemBlock *)((u32)x & 7);
-                x = (MemBlock *)((u32)x << 21);
-                w |= (u32)x;
-                ((u32 *)b)[1] = w;
-                if (WATCHED) {
-                    func_8033C9A8(b);
-                    func_8033CAA0();
-                }
-                return b + 1;
             }
         }
-        goto previous;
     }
     if (WATCHED) {    /* never gets here */
         func_8033C9A8(b);
@@ -481,19 +481,19 @@ void memInit(void *start, s32 size) {
 
 /* Add up the free memory and find the largest free block. */
 static inline void measure(void) {
-    MemBlock *b = gMemFirst;
+    MemBlock *block = gMemFirst;
 
     gMemFree = 0;
     gMemLargest = 0;
-    for (; b != 0; b = b->next) {
-        s32 size = ((u8 *)b->next - (u8 *)b) & 0x7FFFFF;
+    for (; block != 0; block = block->next) {
+        s32 size = ((u8 *)block->next - (u8 *)block) & 0x7FFFFF;
 
-        if (b->next == 0) {
+        if (block->next == 0) {
             size = 0;
         }
-        if (b->kind == 0) {
+        if (block->kind == 0) {
             if (gMemLargest < size) {
-                gMemLargestAt = (u8 *)b + 0x40;
+                gMemLargestAt = (u8 *)block + 0x40;
                 gMemLargest = size;
             }
             gMemFree += size;
@@ -527,11 +527,11 @@ void memNameNext(void *name) {
 
 /* The memory starts here now: programs before it have become longer or shorter. */
 void memSetStart(void *start) {
-    MemBlock *b = gMemFirst;
+    MemBlock *block = gMemFirst;
     MemBlock *next;
     u32 link;
 
-    if (gDevMachine != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
+    if (gDevMachine != 0 && (u32)block->next < (u32)((MemBlock *)start + 1)) {
         errorPrint((char *)gHeapResizeText);
         VSync(60);
         func_803395E8();
@@ -540,13 +540,13 @@ void memSetStart(void *start) {
         return;
     }
     link = linkTo(start);
-    next = b->next;
-    b = start;
+    next = block->next;
+    block = start;
     next->prev = link;
-    gMemFirst = b;
-    b->prev = 0;
-    b->next = next;
-    b->kind = 0;
+    gMemFirst = block;
+    block->prev = 0;
+    block->next = next;
+    block->kind = 0;
     if (gDevMachine != 0) {
         func_8033CAA0();
     }

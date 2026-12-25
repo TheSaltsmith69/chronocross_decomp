@@ -7,12 +7,12 @@
 void evIfInParty(void) {
     s32 v = scriptArg(1);
     s32 i = 0;
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
     s32 *t = gParty;
 
     for (; i < 3; i++, t++) {
         if (v == *t) {
-            c->pc += 5;
+            object->pc += 5;
             return;
         }
     }
@@ -214,7 +214,7 @@ void evParticlesStart(void) {
 /* Command DE: ... at a bone of an object. */
 void evParticlesAtBone(void) {
     SVECTOR *place;
-    MATRIX *m;
+    MATRIX *matrix;
     s32 n = scriptArgObject(5);
 
     if (n != 0xFF) {
@@ -228,11 +228,11 @@ void evParticlesAtBone(void) {
         key |= gScriptCode[pc + 4] << 24;
         res = resourceFind(10, key);
         if (res != 0) {
-            actorGetPoint(gMapObjects[n].actor, scriptArg(6), (s32 *)&place, &m);
-            m->t[0] += place->vx;
-            m->t[1] += place->vy;
-            m->t[2] += place->vz;
-            genSetMatrix(res, m);
+            actorGetPoint(gMapObjects[n].actor, scriptArg(6), (s32 *)&place, &matrix);
+            matrix->t[0] += place->vx;
+            matrix->t[1] += place->vy;
+            matrix->t[2] += place->vz;
+            genSetMatrix(res, matrix);
             genStart(res);
         }
     }
@@ -351,24 +351,24 @@ void evVarPartyChar(void) {
 
 /* Command 93: 0: it has a shadow, 1: it has none. */
 void evNoShadow(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags &= ~0x400;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags &= ~0x400;
     } else {
-        c->flags |= 0x400;
+        object->flags |= 0x400;
     }
     gScriptObject->pc += 2;
 }
 
 /* Command 8E: Flag 0x100; nothing that uses it has been found. */
 void evFlag100(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags |= 0x100;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags |= 0x100;
     } else {
-        c->flags &= ~0x100;
+        object->flags &= ~0x100;
     }
     gScriptObject->pc += 2;
 }

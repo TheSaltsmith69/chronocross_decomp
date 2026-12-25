@@ -145,8 +145,8 @@ void pieceMakeQuad(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *, s8 *, s8 *, s8 *,
 
 void piecesFree(Pieces *pieces);
 void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void pieceDrawTri(Pieces *o, PieceCorners *s, s32 *ot);
-void pieceDrawQuad(Pieces *o, PieceCorners *s, s32 *ot);
+void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot);
+void pieceDrawQuad(Pieces *o, PieceCorners *corners, s32 *ot);
 s32 pieceNext(void);
 s32 piecesFromActor(Actor *actor, s32 top);
 void piecesFromParts(Actor *actor, s32 unusedArg);
@@ -296,14 +296,14 @@ void piecesDraw(Pieces *h, u16 a, u16 g, s32 ot) {
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw a piece with three corners. */
-void pieceDrawTri(Pieces *o, PieceCorners *s, s32 *ot) {
+void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyFT4 *p;
     PolyFT4 *q = (PolyFT4 *)gPacket;
 
     p = q;
     gPacket = (u8 *)q + 0x20;
-    gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
+    gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
@@ -317,9 +317,9 @@ void pieceDrawTri(Pieces *o, PieceCorners *s, s32 *ot) {
         if (otz >= 0x1000) {
             otz = 0xFFF;
         }
-        p->u0 = s->uv0;
-        *(u32 *)&p->u1 = s->uv1;
-        p->u2 = s->uv2;
+        p->u0 = corners->uv0;
+        *(u32 *)&p->u1 = corners->uv1;
+        p->u2 = corners->uv2;
         p->col = o->c;
         p->len = 7;
         p->col.cd = 0x26;
@@ -329,19 +329,19 @@ void pieceDrawTri(Pieces *o, PieceCorners *s, s32 *ot) {
 }
 
 /* Draw a piece with four corners. */
-void pieceDrawQuad(Pieces *o, PieceCorners *s, s32 *ot) {
+void pieceDrawQuad(Pieces *o, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyFT4 *p;
     PolyFT4 *q = (PolyFT4 *)gPacket;
 
     p = q;
     gPacket = (u8 *)(q + 1);
-    gte_ldv3(&s->v[0], &s->v[1], &s->v[2]);
+    gte_ldv3(&corners->v[0], &corners->v[1], &corners->v[2]);
     gte_rtpt();
     gte_stflg(&flg);
     if (flg >= 0) {
         gte_stsxy3(&q->x0, &q->x1, &q->x2);
-        gte_ldv0(&s->v[3]);
+        gte_ldv0(&corners->v[3]);
         gte_rtps();
         gte_stsxy(&q->x3);
         gte_avsz4();
@@ -353,10 +353,10 @@ void pieceDrawQuad(Pieces *o, PieceCorners *s, s32 *ot) {
         if (otz >= 0x1000) {
             otz = 0xFFF;
         }
-        p->u0 = s->uv0;
-        *(u32 *)&p->u1 = s->uv1;
-        p->u2 = s->uv2;
-        p->u3 = s->uv3;
+        p->u0 = corners->uv0;
+        *(u32 *)&p->u1 = corners->uv1;
+        p->u2 = corners->uv2;
+        p->u3 = corners->uv3;
         p->col = o->c;
         p->len = 9;
         p->col.cd = 0x2E;

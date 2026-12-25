@@ -216,7 +216,7 @@ void shopMakeGlyph(s32 col, u16 *buf, u16 *src);
 void shopLoadPalette(void);
 s32 shopNameWidth(u8 *s);
 void shopGreyPalette(void);
-void shopDrawLetter(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col);
+void shopDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col);
 s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col);
 s32 shopTextWidth(const u8 *str);
 s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col);

@@ -36,18 +36,18 @@ void programEnd(void);
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     EffectMsg *e = msg;
-    BattleChar *ac;
+    BattleChar *who;
     SuckInStart *t;
     s32 i;
 
     switch (mode) {
     case EFC_TARGET_BAKYUMU:
         i = 0;
-        while ((ac = lookupTarget(i++)) != 0) {
+        while ((who = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, suckInTask);
             t->time = 0;
             t->duration = e->u[2];
-            t->actor = ac->actor;
+            t->actor = who->actor;
             t->amp = e->h[4];
         }
         break;
@@ -130,7 +130,7 @@ void actorDrawRippling(Actor *actor, u32 *ot) {
 }
 
 /* Suck a character into the point gSuckInPoint, the nearest vertices first. */
-void suckInTask(SuckIn *t) {
+void suckInTask(SuckIn *suck) {
     VECTOR b, a, v;
     SVECTOR s;
     VECTOR b2, a2;
@@ -138,9 +138,9 @@ void suckInTask(SuckIn *t) {
     s32 i, j, m, thr, d, e, lo, hi, cnt, ang;
     u8 f;
     SVECTOR *p, *p2;
-    Actor *actor = t->actor;
+    Actor *actor = suck->actor;
 
-    if (t->time == 0) {
+    if (suck->time == 0) {
         lo = 0x7FFF;
         hi = 0;
         actorBoneMatrices(actor);
@@ -162,12 +162,12 @@ void suckInTask(SuckIn *t) {
                 hi = d;
             }
         }
-        t->near = lo;
-        t->far = hi + (hi - lo) / 16;
+        suck->near = lo;
+        suck->far = hi + (hi - lo) / 16;
     }
-    t->time += gFrames;
-    if (t->duration < t->time) {
-        taskFree(t);
+    suck->time += gFrames;
+    if (suck->duration < suck->time) {
+        taskFree(suck);
         return;
     }
     actorUpdateMotion(actor);
@@ -194,7 +194,7 @@ void suckInTask(SuckIn *t) {
         }
     }
     actorGetBox(actor, &actor->min, &actor->max);
-    thr = t->near + (t->far - t->near) * t->time / t->duration;
+    thr = suck->near + (suck->far - suck->near) * suck->time / suck->duration;
     actorCountVerts(actor, &n2);
     p2 = gVertBuffer;
     for (j = 0; j != n2; j++, p2++) {
@@ -204,12 +204,12 @@ void suckInTask(SuckIn *t) {
         Square0(&a2, &b2);
         e = SquareRoot0(b2.vx + b2.vy + b2.vz);
         if (e < thr) {
-            s32 w = t->near, h = t->duration, u, x0;
+            s32 w = suck->near, h = suck->duration, u, x0;
 
             u = e - w;
             u *= h;
-            u /= t->far - w;
-            x0 = t->time - u;
+            u /= suck->far - w;
+            x0 = suck->time - u;
             h -= u;
             x0 <<= 10;
             ang = x0 / h + 0x400;

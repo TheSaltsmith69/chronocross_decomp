@@ -6,10 +6,10 @@
 /* 1: a character still runs a script. */
 s32 scriptsStillRun(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupChar(i)) != 0) {
-        if (c->actor && c->actor->args) {
+    while ((who = lookupChar(i)) != 0) {
+        if (who->actor && who->actor->args) {
             return 1;
         }
         i++;
@@ -18,48 +18,48 @@ s32 scriptsStillRun(void) {
 }
 
 /* The place in the battle of a model: among all, ... */
-BattleChar *findBattleChar(Actor *a) {
+BattleChar *findBattleChar(Actor *actor) {
     s32 i = 0;
     BattleChar *c;
 
     while ((c = lookupChar(i)) != 0) {
         i++;
-        if (c->actor == a) {
+        if (c->actor == actor) {
             return c;
         }
     }
     c = lookupCaster(-1);
-    if (c && c->actor == a) {
+    if (c && c->actor == actor) {
         return c;
     }
     return 0;
 }
 
 /* ... among the casters, ... */
-BattleChar *findCaster(Actor *a) {
+BattleChar *findCaster(Actor *actor) {
     s32 i = 0;
     BattleChar *c;
 
     while ((c = lookupCaster(i)) != 0) {
         i++;
-        if (c->actor == a) {
+        if (c->actor == actor) {
             return c;
         }
     }
     c = lookupCaster(-1);
-    if (c && c->actor == a) {
+    if (c && c->actor == actor) {
         return c;
     }
     return 0;
 }
 
 /* ... among the targets, ... */
-BattleChar *findTarget(Actor *a) {
+BattleChar *findTarget(Actor *actor) {
     s32 i = 0;
     BattleChar *c;
 
     while ((c = lookupTarget(i)) != 0) {
-        if (c->actor == a) {
+        if (c->actor == actor) {
             return c;
         }
         i++;
@@ -68,28 +68,28 @@ BattleChar *findTarget(Actor *a) {
 }
 
 /* ... and with one of these first. */
-BattleChar *findBattleCharFirst(Actor *a, s32 first) {
+BattleChar *findBattleCharFirst(Actor *actor, s32 first) {
     BattleChar *c;
 
     switch (first) {
     case 0:
-        if ((c = findCaster(a)) != 0) {
+        if ((c = findCaster(actor)) != 0) {
             return c;
         }
-        if ((c = findTarget(a)) != 0) {
+        if ((c = findTarget(actor)) != 0) {
             return c;
         }
-        c = findBattleChar(a);
+        c = findBattleChar(actor);
         break;
     case 1:
     case 2:
-        if ((c = findTarget(a)) != 0) {
+        if ((c = findTarget(actor)) != 0) {
             return c;
         }
-        if ((c = findCaster(a)) != 0) {
+        if ((c = findCaster(actor)) != 0) {
             return c;
         }
-        c = findBattleChar(a);
+        c = findBattleChar(actor);
         break;
     }
     return c;
@@ -115,11 +115,11 @@ void hitTargetsNext(void) {
 /* ... keep the targets of this one, ... */
 void hitTargetsKeep(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupTarget(i))) {
-        gHitTargetCopies[gHitNext * 9 + i] = *c;
-        gHitTargets[gHitNext * 9 + i] = c;
+    while ((who = lookupTarget(i))) {
+        gHitTargetCopies[gHitNext * 9 + i] = *who;
+        gHitTargets[gHitNext * 9 + i] = who;
         i++;
     }
     gHitIsWorkedOut = 0;

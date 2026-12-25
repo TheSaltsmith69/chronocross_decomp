@@ -44,11 +44,11 @@ s16 gridLevelAfter(s16 more, u8 who) {
 void effectDamage(void) {
     u8 r = 1;
     u8 v = statusTryElement();
-    Element *p = gHit.element;
+    Element *element = gHit.element;
 
-    if (p->extra & 0x8000)
+    if (element->extra & 0x8000)
         r = (v == 0);
-    if (((u16)p->extra & 0x4000) && (gHit.toStatus[1] & 0x2000000)) {
+    if (((u16)element->extra & 0x4000) && (gHit.toStatus[1] & 0x2000000)) {
         hitDamages();
         r = 0;
         statusAddAll(0x80, 0);
@@ -64,12 +64,12 @@ void effectDamage(void) {
 
 /* 1: a status, or (extra 1) cure it: AntiRed, HiRes, Purify, Medicine, ... */
 void effectStatus(void) {
-    BattleChar *t = gBattleChars;
-    BattleHit *c = &gHit;
+    BattleChar *who = gBattleChars;
+    BattleHit *hit = &gHit;
 
-    t[c->target].hitKind = 0;
+    who[hit->target].hitKind = 0;
     if (!((u16)gHit.element->extra & 1)) {
-        c->works = statusTryElement();
+        hit->works = statusTryElement();
     } else {
         statusCureElement();
     }
@@ -78,13 +78,13 @@ void effectStatus(void) {
 
 /* 2: HellSoul, HellBound: if it fails, one of two other status is tried. */
 void effectHellSoul(void) {
-    BattleHit *c;
+    BattleHit *hit;
     u8 v = statusTryElement();
 
-    c = &gHit;
-    c->works = v;
+    hit = &gHit;
+    hit->works = v;
     if (!v) {
-        c->works = ((u8 (*)(u32, s32))statusTryThrough)((u16)randomRange(0, 1) ? 0x40000 : 0x20000, 0);
+        hit->works = ((u8 (*)(u32, s32))statusTryThrough)((u16)randomRange(0, 1) ? 0x40000 : 0x20000, 0);
     }
     gBattleChars[gHit.target].hitKind = 0;
     hitMissesBothIfFailed();
@@ -140,11 +140,11 @@ void effectRevive(void) {
         gBattleScripts->orderDropped = 0;
     }
     for (i = 0; i < gScriptFile->n; i++) {
-        BattleScript *q = gBattleScripts->scripts[i];
+        BattleScript *script = gBattleScripts->scripts[i];
 
-        if (q->fighter == gHit.target) {
-            if (q->fighter < 3) {
-                q->downStarted = 0;
+        if (script->fighter == gHit.target) {
+            if (script->fighter < 3) {
+                script->downStarted = 0;
             }
             gBattleScripts->running[i] = i;
             break;
@@ -202,16 +202,16 @@ void effectStats(void) {
     u32 m;
     s32 i;
     u16 *q;
-    BattleHit *c = &gHit;
-    BattleChar *t = gBattleChars;
+    BattleHit *hit = &gHit;
+    BattleChar *who = gBattleChars;
 
     m = (gHit.element->cures2 & 0xFC0) >> 6;
-    t[c->target].hitKind = 0;
+    who[hit->target].hitKind = 0;
     if (gHit.element->extra != 0)
-        f = ((BattleCharBits *)&t[c->target])->fullSet;
+        f = ((BattleCharBits *)&who[hit->target])->fullSet;
     if (f) {
-        if ((c->works = statusTryElement())) {
-            q = (u16 *)(c->toStats->percent);
+        if ((hit->works = statusTryElement())) {
+            q = (u16 *)(hit->toStats->percent);
             for (i = 0; i < 6; i++, q++) {
                 if (hasStatusBit(m, i))
                     *q = (u16)gHit.element->power;
@@ -250,13 +250,13 @@ void effectStepDown(void) {
 /* 0xA: Mix&Match, OwlEyes: any bad status. */
 void effectRandomStatus(void) {
     if (((s32 (*)(void))hitRollElement)()) {
-        BattleHit *c = &gHit;
+        BattleHit *hit = &gHit;
         u8 k;
 
         do {
             k = (u16)randomRange(0, 0x1F);
         } while (!hasStatusBit(0x8E8EA939, k));
-        c->works = ((u8 (*)(u32, s32))statusTryThrough)(statusBit(k), 0);
+        hit->works = ((u8 (*)(u32, s32))statusTryThrough)(statusBit(k), 0);
     }
     hitMissesBothIfFailed();
 }
@@ -511,14 +511,14 @@ void effectMonsterTech(void) {
 
 /* 0x21: percent of the HP of the target, or of who acts. */
 void effectHpPercent(void) {
-    Element *p = gHit.element;
+    Element *element = gHit.element;
     s32 i;
 
     gHit.percent = 0;
-    if (p->extra == 0) {
-        i = gFighters[gHit.target].c.hp * p->power / 100;
+    if (element->extra == 0) {
+        i = gFighters[gHit.target].c.hp * element->power / 100;
     } else {
-        i = gFighters[gHit.who].c.hp * p->power / 100;
+        i = gFighters[gHit.who].c.hp * element->power / 100;
     }
     gHit.colored = i;
     hitFinish(1);
@@ -619,17 +619,17 @@ void effectBigCatch(void) {
 
 /* 0x28: SuicideBomb, ToxicBurst: both lose half the HP that the target has. */
 void effectSuicideBomb(void) {
-    BattleHit *c;
+    BattleHit *hit;
 
     effectDamage();
-    c = &gHit;
-    if (!(c->toStatus[1] & 0x10000)) {
-        BattleChar *t = gBattleChars;
-        Fighter *u = gFighters;
-        s32 a = c->who;
-        s32 b = c->target;
+    hit = &gHit;
+    if (!(hit->toStatus[1] & 0x10000)) {
+        BattleChar *who = gBattleChars;
+        Fighter *fighter = gFighters;
+        s32 a = hit->who;
+        s32 b = hit->target;
 
-        t[b].damage = t[a].damage = u[b].c.hp / 2;
+        who[b].damage = who[a].damage = fighter[b].c.hp / 2;
     }
 }
 
@@ -700,13 +700,13 @@ void pipTakeMostUsedColor(void) {
     s32 m = 0;
     s32 i;
     s32 k;
-    BattleScripts *p;
+    BattleScripts *scripts;
 
     i = m;
-    p = gBattleScripts;
+    scripts = gBattleScripts;
     for (; i < 6; i++) {
-        if (p->vars[i + 2] >= m) {
-            m = p->vars[i + 2];
+        if (scripts->vars[i + 2] >= m) {
+            m = scripts->vars[i + 2];
             k = i;
         }
     }

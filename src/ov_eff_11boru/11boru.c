@@ -74,32 +74,32 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->cells. */
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
-    PrimList *c;
+    PrimList *prims;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (PrimList *)model->prims;
+    prims = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
     gPaintDepth = model->depth;
     gPaintZ = z;
     verts = model->verts;
-    count = *(s32 *)c;
-    c = (PrimList *)((s32 *)c + 1);
-    for (; count != 0; c++, count--) {
-        switch (c->type) {
+    count = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
+    for (; count != 0; prims++, count--) {
+        switch (prims->type) {
         case 0x24:
-            groundPaintFT3(verts, c->count, c->data, ground->cells);
+            groundPaintFT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(verts, c->count, c->data, ground->cells);
+            groundPaintFT4(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(verts, c->count, c->data, ground->cells);
+            groundPaintGT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(verts, c->count, c->data, ground->cells);
+            groundPaintGT4(verts, prims->count, prims->data, ground->cells);
             break;
         }
     }

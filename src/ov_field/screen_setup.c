@@ -293,7 +293,7 @@ void fieldGraphicsInit(void) {
 }
 
 /* Make the camera matrix that looks from one point at another. */
-void cameraLookAt(MATRIX *m, SVECTOR *from, SVECTOR *at, SVECTOR *up) {
+void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *at, SVECTOR *up) {
     VECTOR v, z, x, y;
 
     v.vx = up->vx;
@@ -308,20 +308,20 @@ void cameraLookAt(MATRIX *m, SVECTOR *from, SVECTOR *at, SVECTOR *up) {
     VectorNormal(&v, &x);
     OuterProduct12(&z, &x, &v);
     VectorNormal(&v, &y);
-    m->m[0][0] = x.vx;
-    m->m[0][1] = x.vy;
-    m->m[0][2] = x.vz;
-    m->m[1][0] = y.vx;
-    m->m[1][1] = y.vy;
-    m->m[1][2] = y.vz;
-    m->m[2][0] = z.vx;
-    m->m[2][1] = z.vy;
-    m->m[2][2] = z.vz;
+    matrix->m[0][0] = x.vx;
+    matrix->m[0][1] = x.vy;
+    matrix->m[0][2] = x.vz;
+    matrix->m[1][0] = y.vx;
+    matrix->m[1][1] = y.vy;
+    matrix->m[1][2] = y.vz;
+    matrix->m[2][0] = z.vx;
+    matrix->m[2][1] = z.vy;
+    matrix->m[2][2] = z.vz;
     PushMatrix();
-    ApplyMatrix(m, from, &v);
-    m->t[0] = -v.vx;
-    m->t[1] = -v.vy;
-    m->t[2] = -v.vz;
+    ApplyMatrix(matrix, from, &v);
+    matrix->t[0] = -v.vx;
+    matrix->t[1] = -v.vy;
+    matrix->t[2] = -v.vz;
     PopMatrix();
 }
 

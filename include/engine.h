@@ -555,7 +555,7 @@ void actorSkin();
 void lightsApply(SVECTOR *, s32);
 s32 rsin(s32 angle);
 s32 rcos(s32 angle);
-MATRIX *TransMatrix(MATRIX *m, VECTOR *v);
+MATRIX *TransMatrix(MATRIX *matrix, VECTOR *v);
 s32 ReadGeomScreen(void);
 void SetGeomOffset(s32 x, s32 y);  /* screen centre */
 void SetGeomScreen(s32 h);         /* projection distance */
@@ -589,7 +589,7 @@ BattleChar *lookupCaster(s32 index);
 BattleChar *lookupTarget(s32 index);
 BattleChar *lookupNextAction(s32 index);
 BattleChar *lookupCaster2(s32 index);
-Actor *charPlace(MATRIX *m, s32, s32);
+Actor *charPlace(MATRIX *matrix, s32, s32);
 void cameraScriptEnd(Resource *);
 s32 imagesLoad(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);      /* load pictures */
 Resource *unpackNew(void *, s32);

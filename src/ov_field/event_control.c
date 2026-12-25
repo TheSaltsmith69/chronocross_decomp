@@ -220,11 +220,11 @@ void evWait(void) {
 
 /* Command 2B: The player can move the leader again, as far as this object is concerned. 1: no object holds it any more. */
 void evControlOn(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
     s32 i;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->state.w &= ~1;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->state.w &= ~1;
     } else {
         for (i = 0; i < gFieldMap.nobjects; i++) {
             gFieldMap.objects[i].state.w &= ~1;
@@ -235,12 +235,12 @@ void evControlOn(void) {
 
 /* Command 2C: The player cannot move the leader until 2B. */
 void evControlOff(void) {
-    FieldObject *p = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    p->state.w |= 1;
+    object->state.w |= 1;
     gField.bits.w |= 2;
     gCommandsLeft += 0x40;
-    p->pc++;
+    object->pc++;
 }
 
 /* Command 0F: The object gets a model of the area. */
@@ -672,12 +672,12 @@ void evNothing(void) {
 
 /* Command 00: The end of a script. */
 void evEnd(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
     gScriptWaits = 1;
-    c->scripts[c->slot].priority = 0xF;
+    object->scripts[object->slot].priority = 0xF;
     gScriptStops = 1;
-    c->scripts[c->slot].entry = 0xFF;
+    object->scripts[object->slot].entry = 0xFF;
 }
 
 /* Command 01: Go on at another place. */
@@ -791,10 +791,10 @@ __asm__(".section .rodata\n.align 3\n.section .text");
 
 /* Command 05: Call a part of the script; up to four calls deep. */
 void evCall(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (c->ncalls != 4) {
-        c->calls[c->ncalls] = c->pc + 3;
+    if (object->ncalls != 4) {
+        object->calls[object->ncalls] = object->pc + 3;
         gScriptObject->pc = scriptArgU16(1);
         gScriptObject->ncalls++;
     } else {
@@ -828,17 +828,17 @@ void evRestart(void) {
     for (i = 0; i < 8; i++) {
         if (gScriptObject->scripts[i].priority == 7) {
             s32 v = scriptGetEntry(gScriptObjectIndex, 1);
-            FieldObject *c = gScriptObject;
+            FieldObject *object = gScriptObject;
 
-            c->scripts[i].pc = v;
-            c->scripts[i].priority = 0xF;
-            c->scripts[i].left = -1;
-            c->scripts[i].pc = 0xFFFF;
-            c->scripts[i].awaited = 0;
-            c->scripts[i].callState = 0;
-            c->scripts[i].wait = 0;
-            c->scripts[i].keepAngle = 0;
-            c->scripts[i].entry = 0xFF;
+            object->scripts[i].pc = v;
+            object->scripts[i].priority = 0xF;
+            object->scripts[i].left = -1;
+            object->scripts[i].pc = 0xFFFF;
+            object->scripts[i].awaited = 0;
+            object->scripts[i].callState = 0;
+            object->scripts[i].wait = 0;
+            object->scripts[i].keepAngle = 0;
+            object->scripts[i].entry = 0xFF;
         }
     }
     gScriptObject->scripts[gScriptObject->slot].priority = 0xF;

@@ -20,7 +20,7 @@ extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
-void returnTask(Whirl *wk);
+void returnTask(Whirl *whirl);
 void whirlTask(Whirl *whirl);
 void programEnd(void);
 
@@ -130,7 +130,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Whirl *wk) {
+void returnTask(Whirl *whirl) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -139,7 +139,7 @@ void returnTask(Whirl *wk) {
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        who = wk->target;
+        who = whirl->target;
         actor = who->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
@@ -152,26 +152,26 @@ void returnTask(Whirl *wk) {
         rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
-        if (wk->duration != 0) {
-        q = &wk->rot;
+        if (whirl->duration != 0) {
+        q = &whirl->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
-        cur.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
-        cur.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
+        cur.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
+        cur.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
+        cur.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
         cur.vx = actor->pos.vx >> 12;
         cur.vy = actor->pos.vy >> 12;
         cur.vz = actor->pos.vz >> 12;
         q = &cur;
         r = &who->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
-        pos.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
-        pos.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
+        pos.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
+        pos.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
+        pos.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
         }
-        wk->time += gFrames;
-        if (wk->time > wk->duration) {
+        whirl->time += gFrames;
+        if (whirl->time > whirl->duration) {
             cur = rot;
             pos = who->pos;
-            taskFree(wk);
+            taskFree(whirl);
         }
         actor->pos.vx = pos.vx << 12;
         actor->pos.vy = pos.vy << 12;

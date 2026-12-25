@@ -90,10 +90,10 @@ extern struct { s16 n; } FRAMES asm("gFrames"); /* FAKE: as a struct the loads s
 #define NO_CASTER2 "\x83\x4C\x83\x83\x83\x58\x83\x5E\x81\x5B\x8E\x77\x92\xE8\x82\xB3\x82\xEA\x82\xC4\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81\x42\n"
 #define NO_TARGET2 "\x83\x5E\x81\x5B\x83\x51\x83\x62\x83\x67\x8E\x77\x92\xE8\x82\xB3\x82\xEA\x82\xC4\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81\x42\n"
 
-void moveTask(MoveTask *t);
-void ovalTask(OvalTask *n);
+void moveTask(MoveTask *task);
+void ovalTask(OvalTask *task);
 void hopTask(HopTask *task);
-void rotTask(RotTask *t);
+void rotTask(RotTask *task);
 
 /* Where the shadow of b falls on the ground, with the light at a; not farther than 0xC00. */
 void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o) {
@@ -131,7 +131,7 @@ void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o) {
 
 /* Draw one side of a small shadow: a curve from q[0] to q[2] that bends to q[1], with the middle
  * of the shadow as four triangles. Each has its own draw mode: subtract from what is there. */
-void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
+void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     SVECTOR a, b;
     s32 w[16];
     s32 flg, z0, z1, z2;
@@ -143,7 +143,7 @@ void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
 
     if ((u8 *)(p + 4) < gPacketEnd) {
         /* fainter when it jumps */
-        i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
+        i = (actor->pos.vy >> 12) + actor->bones->pos.vy;
         if (i < 0) {
             c = gShadowDark - -i * gShadowDark / 1024;
             if (c < 8) {
@@ -195,7 +195,7 @@ void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
 }
 
 /* The same for a big shadow: each triangle is cut into a small one and three quads. */
-void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
+void shadowDrawSideBig(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     s32 col[4];
     SVECTOR pt[7];
     SVECTOR a, b, da, db;
@@ -209,7 +209,7 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     ShadowG4 *g;
 
     if ((u8 *)p + 0x2A0 < gPacketEnd) {
-        i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
+        i = (actor->pos.vy >> 12) + actor->bones->pos.vy;
         if (i < 0) {
             c = gShadowDark - -i * gShadowDark / 1024;
             if (c < 8) {
@@ -305,7 +305,7 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
 
 /* Draw the shadow of a character: the corners of its box and the point where the shadow of its
  * middle ends, with curves between them. */
-void shadowDraw(Actor *o, u32 *ot) {
+void shadowDraw(Actor *actor, u32 *ot) {
     MATRIX m0, m1;
     SVECTOR s;
     SVECTOR v[5];
@@ -314,12 +314,12 @@ void shadowDraw(Actor *o, u32 *ot) {
     SVECTOR lo, hi;
     s32 i, n, f, max, r, k;
 
-    lo.vx = o->min.vx - 0x80;
-    lo.vz = o->min.vz - 0x80;
-    lo.vy = o->min.vy;
-    hi.vx = o->max.vx + 0x80;
-    hi.vz = o->max.vz + 0x80;
-    hi.vy = o->max.vy;
+    lo.vx = actor->min.vx - 0x80;
+    lo.vz = actor->min.vz - 0x80;
+    lo.vy = actor->min.vy;
+    hi.vx = actor->max.vx + 0x80;
+    hi.vz = actor->max.vz + 0x80;
+    hi.vy = actor->max.vy;
     v[1].vx = lo.vx;
     v[1].vz = hi.vz;
     v[2].vx = lo.vx;
@@ -329,21 +329,21 @@ void shadowDraw(Actor *o, u32 *ot) {
     v[4].vx = hi.vx;
     v[4].vz = hi.vz;
     v[1].vy = v[2].vy = v[3].vy = v[4].vy = c.vy = c.vx = c.vz = 0;
-    s.vx = o->bones->world.t[0];
-    s.vz = o->bones->world.t[2];
+    s.vx = actor->bones->world.t[0];
+    s.vz = actor->bones->world.t[2];
     s.vy = lo.vy;
     shadowOnGround(&gShadowLight, &s, &v[0]);
     /* from the world to the box */
     v[0].vy = 0;
-    v[0].vx -= o->pos.vx >> 12;
-    v[0].vz -= o->pos.vz >> 12;
-    s.vx = -o->rot.vx;
-    s.vy = -o->rot.vy;
-    s.vz = -o->rot.vz;
+    v[0].vx -= actor->pos.vx >> 12;
+    v[0].vz -= actor->pos.vz >> 12;
+    s.vx = -actor->rot.vx;
+    s.vy = -actor->rot.vy;
+    s.vz = -actor->rot.vz;
     RotMatrix(&s, &m0);
-    m0.t[0] = -o->bones->local.t[0];
+    m0.t[0] = -actor->bones->local.t[0];
     m0.t[1] = 0;
-    m0.t[2] = -o->bones->local.t[2];
+    m0.t[2] = -actor->bones->local.t[2];
     SetRotMatrix(&m0);
     SetTransMatrix(&m0);
     gte_ldv0(&v[0]);
@@ -363,13 +363,13 @@ void shadowDraw(Actor *o, u32 *ot) {
     f <<= 3;
     s.vx = s.vz = s.vy = 0;
     RotMatrix(&s, &m1);
-    m1.t[0] = o->bones->local.t[0];
+    m1.t[0] = actor->bones->local.t[0];
     m1.t[1] = 0;
-    m1.t[2] = o->bones->local.t[2];
-    RotMatrix(&o->rot, &m0);
-    m0.t[0] = o->pos.vx >> 12;
+    m1.t[2] = actor->bones->local.t[2];
+    RotMatrix(&actor->rot, &m0);
+    m0.t[0] = actor->pos.vx >> 12;
     m0.t[1] = 0;
-    m0.t[2] = o->pos.vz >> 12;
+    m0.t[2] = actor->pos.vz >> 12;
     CompMatrix(&m0, &m1, &m0);
     CompMatrix(gActorCamera, &m0, &m0);
     SetRotMatrix(&m0);
@@ -392,32 +392,32 @@ void shadowDraw(Actor *o, u32 *ot) {
         d[1] = v[gShadowCorners[k + 1]];
         d[2] = v[gShadowCorners[k + 2]];
         if (max < 0x400) {
-            shadowDrawSideSmall(o, ot, &c, d);
+            shadowDrawSideSmall(actor, ot, &c, d);
         } else {
-            shadowDrawSideBig(o, ot, &c, d);
+            shadowDrawSideBig(actor, ot, &c, d);
         }
     }
 }
 
 /* Wait for one frame. */
-s32 scriptWaitFrame(Actor *a) {
-    a->args++;
+s32 scriptWaitFrame(Actor *actor) {
+    actor->args++;
     return 0;
 }
 
 /* Draw the character in another way, and set flags for it. */
-s32 scriptMirror(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptMirror(Actor *actor) {
+    s16 *arg = actor->args;
 
-    actorSetDraw(a, actorDrawMirrored);
-    actorSetFlags(a, arg[1]);
+    actorSetDraw(actor, actorDrawMirrored);
+    actorSetFlags(actor, arg[1]);
     return 2;
 }
 
 /* Script command: the actor is not mirrored any more. */
-s32 scriptMirrorOff(Actor *a) {
-    actorResetDraw(a);
-    actorClearFlags(a, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
+s32 scriptMirrorOff(Actor *actor) {
+    actorResetDraw(actor);
+    actorClearFlags(actor, ACTOR_MIRROR_X | ACTOR_MIRROR_Y | ACTOR_MIRROR_Z);
     return 1;
 }
 
@@ -428,225 +428,225 @@ void debugStopped(char *what, char *by) {
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/actor_commands", gDebugStoppedText);
 
 /* Stop the moves of an actor in a straight line. by: who stops them, for the debug message. */
-void stopMove(Actor *a, char *by) {
-    ActorTask *t = 0;
+void stopMove(Actor *actor, char *by) {
+    ActorTask *task = 0;
 
-    while ((t = actorTaskNext(t, moveTask)) != 0) {
-        ActorTask *prev = t->prev;
+    while ((task = actorTaskNext(task, moveTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (t->actor == a) {
+        if (task->actor == actor) {
             debugStopped("Move", by);
-            actorTaskEnd(t);
-            t = prev;
+            actorTaskEnd(task);
+            task = prev;
         }
     }
 }
 
 /* Unlike the others, this one only says it: the hop goes on. */
-void reportHop(Actor *a, char *by) {
-    ActorTask *t = 0;
+void reportHop(Actor *actor, char *by) {
+    ActorTask *task = 0;
 
-    while ((t = actorTaskNext(t, hopTask)) != 0) {
-        if (t->actor == a) {
+    while ((task = actorTaskNext(task, hopTask)) != 0) {
+        if (task->actor == actor) {
             debugStopped("Hop", by);
         }
     }
 }
 
 /* Stop its moves along an oval. */
-void stopOvalMove(Actor *a, char *by) {
-    ActorTask *t = 0;
+void stopOvalMove(Actor *actor, char *by) {
+    ActorTask *task = 0;
 
-    while ((t = actorTaskNext(t, ovalTask)) != 0) {
-        ActorTask *prev = t->prev;
+    while ((task = actorTaskNext(task, ovalTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (t->actor == a) {
+        if (task->actor == actor) {
             debugStopped("OvalMove", by);
-            actorTaskEnd(t);
-            t = prev;
+            actorTaskEnd(task);
+            task = prev;
         }
     }
 }
 
 /* Stop its rotations. */
-void stopRotation(Actor *a, char *by) {
-    ActorTask *t = 0;
+void stopRotation(Actor *actor, char *by) {
+    ActorTask *task = 0;
 
-    while ((t = actorTaskNext(t, rotTask)) != 0) {
-        ActorTask *prev = t->prev;
+    while ((task = actorTaskNext(task, rotTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (t->actor == a) {
+        if (task->actor == actor) {
             debugStopped("Rotation", by);
-            actorTaskEnd(t);
-            t = prev;
+            actorTaskEnd(task);
+            task = prev;
         }
     }
 }
 
 /* Move to a place in so many frames. */
-MoveTask *moveToStart(Actor *a, VECTOR *to, s32 time) {
-    MoveTask *t = actorTaskStart(a, moveTask);
+MoveTask *moveToStart(Actor *actor, VECTOR *to, s32 time) {
+    MoveTask *t = actorTaskStart(actor, moveTask);
 
-    t->actor = a;
+    t->actor = actor;
     t->time = time;
-    a->speed.vx = (to->vx - a->pos.vx) / time;
-    a->speed.vz = (to->vz - a->pos.vz) / time;
-    a->speed.vy = (to->vy - a->pos.vy) / time;
+    actor->speed.vx = (to->vx - actor->pos.vx) / time;
+    actor->speed.vz = (to->vz - actor->pos.vz) / time;
+    actor->speed.vy = (to->vy - actor->pos.vy) / time;
     return t;
 }
 
 /* Task: move an actor in a straight line; at the end it is exactly at the goal. */
-void moveTask(MoveTask *t) {
-    s32 n = t->time;
+void moveTask(MoveTask *task) {
+    s32 n = task->time;
     s32 d = gFrames;
-    Actor *a = t->actor;
+    Actor *actor = task->actor;
 
     if (d < n) {
         n = d;
     }
-    a->pos.vx += a->speed.vx * n;
-    a->pos.vy += a->speed.vy * n;
-    a->pos.vz += a->speed.vz * n;
-    if ((t->time -= d) <= 0) {
-        a->pos.vx = t->to.vx << 12;
-        a->pos.vy = t->to.vy << 12;
-        a->pos.vz = t->to.vz << 12;
-        a->speed.vx = a->speed.vy = a->speed.vz = 0;
-        actorTaskEnd(t);
+    actor->pos.vx += actor->speed.vx * n;
+    actor->pos.vy += actor->speed.vy * n;
+    actor->pos.vz += actor->speed.vz * n;
+    if ((task->time -= d) <= 0) {
+        actor->pos.vx = task->to.vx << 12;
+        actor->pos.vy = task->to.vy << 12;
+        actor->pos.vz = task->to.vz << 12;
+        actor->speed.vx = actor->speed.vy = actor->speed.vz = 0;
+        actorTaskEnd(task);
     }
 }
 
 /* Start a movement whose speed is set. If the command comes late, catch up at once. */
-void moveStart(Actor *a, s32 time, SVECTOR *to) {
-    s32 n = time + a->late;
+void moveStart(Actor *actor, s32 time, SVECTOR *to) {
+    s32 n = time + actor->late;
 
-    a->moveTime = time;
+    actor->moveTime = time;
     if (n > 0) {
-        MoveTask *t = actorTaskStart(a, moveTask);
+        MoveTask *task = actorTaskStart(actor, moveTask);
 
-        t->actor = a;
-        t->time = n;
-        t->to = *to;
-        if (a->late < 0) {
-            n = -a->late;
-            a->pos.vx += a->speed.vx * n;
-            a->pos.vy += a->speed.vy * n;
-            a->pos.vz += a->speed.vz * n;
+        task->actor = actor;
+        task->time = n;
+        task->to = *to;
+        if (actor->late < 0) {
+            n = -actor->late;
+            actor->pos.vx += actor->speed.vx * n;
+            actor->pos.vy += actor->speed.vy * n;
+            actor->pos.vz += actor->speed.vz * n;
         }
     } else {
-        a->pos.vx = to->vx << 12;
-        a->pos.vy = to->vy << 12;
-        a->pos.vz = to->vz << 12;
-        a->speed.vx = a->speed.vy = a->speed.vz = 0;
+        actor->pos.vx = to->vx << 12;
+        actor->pos.vy = to->vy << 12;
+        actor->pos.vz = to->vz << 12;
+        actor->speed.vx = actor->speed.vy = actor->speed.vz = 0;
     }
 }
 
 /* Walk up to target arg[1] in arg[2] frames. */
-s32 MoveT(Actor *a) {
+s32 MoveT(Actor *actor) {
     char *name = "MoveT";
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s32 id = arg[1];
     s32 n = arg[2];
-    BattleChar *c;
+    BattleChar *who;
     Actor *other;
     s32 k;
     Short3 t;
     VECTOR v;
     s32 dist;
 
-    stopMove(a, name);
-    reportHop(a, name);
-    stopOvalMove(a, name);
-    c = lookupTarget(id);
-    if (!c) {
+    stopMove(actor, name);
+    reportHop(actor, name);
+    stopOvalMove(actor, name);
+    who = lookupTarget(id);
+    if (!who) {
         errorStop();
     }
-    other = c->actor;
-    dirAndDistToTouch(a, other, &v, &dist, 0xF);
-    t.v[0] = (a->pos.vx + v.vx * dist) >> 12;
-    t.v[1] = (a->pos.vy + v.vy * dist) >> 12;
-    t.v[2] = (a->pos.vz + v.vz * dist) >> 12;
+    other = who->actor;
+    dirAndDistToTouch(actor, other, &v, &dist, 0xF);
+    t.v[0] = (actor->pos.vx + v.vx * dist) >> 12;
+    t.v[1] = (actor->pos.vy + v.vy * dist) >> 12;
+    t.v[2] = (actor->pos.vz + v.vz * dist) >> 12;
     k = dist / n;
-    a->speed.vx = v.vx * k;
-    a->speed.vy = v.vy * k;
+    actor->speed.vx = v.vx * k;
+    actor->speed.vy = v.vy * k;
     dist = k;
-    a->speed.vz = v.vz * k;
-    moveStart(a, n, (SVECTOR *)&t);
+    actor->speed.vz = v.vz * k;
+    moveStart(actor, n, (SVECTOR *)&t);
     return 3;
 }
 
 /* Walk up to target arg[1] with speed arg[2]. */
-s32 MoveS(Actor *a) {
+s32 MoveS(Actor *actor) {
     char *name = "MoveS";
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s32 id = arg[1];
     s32 n = arg[2];
-    BattleChar *c;
+    BattleChar *who;
     Actor *other;
     Short3 t;
     VECTOR v;
     s32 dist;
 
-    stopMove(a, name);
-    reportHop(a, name);
-    stopOvalMove(a, name);
-    c = lookupTarget(id);
-    if (!c) {
+    stopMove(actor, name);
+    reportHop(actor, name);
+    stopOvalMove(actor, name);
+    who = lookupTarget(id);
+    if (!who) {
         errorStop();
     }
-    other = c->actor;
-    dirAndDistToTouch(a, other, &v, &dist, 0xF);
-    t.v[0] = (a->pos.vx + v.vx * dist) >> 12;
-    t.v[1] = (a->pos.vy + v.vy * dist) >> 12;
-    t.v[2] = (a->pos.vz + v.vz * dist) >> 12;
-    a->speed.vx = v.vx * n;
-    a->speed.vy = v.vy * n;
-    a->speed.vz = v.vz * n;
-    moveStart(a, dist / n, (SVECTOR *)&t);
+    other = who->actor;
+    dirAndDistToTouch(actor, other, &v, &dist, 0xF);
+    t.v[0] = (actor->pos.vx + v.vx * dist) >> 12;
+    t.v[1] = (actor->pos.vy + v.vy * dist) >> 12;
+    t.v[2] = (actor->pos.vz + v.vz * dist) >> 12;
+    actor->speed.vx = v.vx * n;
+    actor->speed.vy = v.vy * n;
+    actor->speed.vz = v.vz * n;
+    moveStart(actor, dist / n, (SVECTOR *)&t);
     return 3;
 }
 
 /* Go to the place in variables arg[1] and up, in arg[2] frames. */
-s32 PosMoveT(Actor *a) {
+s32 PosMoveT(Actor *actor) {
     Short3 v;
-    s16 *arg = a->args;
-    s16 *p = scriptVar(a, arg[1]);
+    s16 *arg = actor->args;
+    s16 *p = scriptVar(actor, arg[1]);
     s16 n = arg[2];
 
-    stopMove(a, "PosMoveT");
-    reportHop(a, "PosMoveT");
-    stopOvalMove(a, "PosMoveT");
+    stopMove(actor, "PosMoveT");
+    reportHop(actor, "PosMoveT");
+    stopOvalMove(actor, "PosMoveT");
     v.v[0] = p[0];
     v.v[2] = p[1];
     v.v[1] = p[2];
-    a->speed.vx = ((v.v[0] << 12) - a->pos.vx) / n;
-    a->speed.vy = ((v.v[1] << 12) - a->pos.vy) / n;
-    a->speed.vz = ((v.v[2] << 12) - a->pos.vz) / n;
-    moveStart(a, n, (SVECTOR *)&v);
+    actor->speed.vx = ((v.v[0] << 12) - actor->pos.vx) / n;
+    actor->speed.vy = ((v.v[1] << 12) - actor->pos.vy) / n;
+    actor->speed.vz = ((v.v[2] << 12) - actor->pos.vz) / n;
+    moveStart(actor, n, (SVECTOR *)&v);
     return 3;
 }
 
 /* Go in the direction in variables arg[1] and up, for arg[2] frames, with speed arg[3]. */
-s32 VecMoveT(Actor *a) {
+s32 VecMoveT(Actor *actor) {
     char *name = "VecMoveT";
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s16 *v;
     s16 m, n;
     Short3 t;
 
-    stopMove(a, name);
-    reportHop(a, name);
-    stopOvalMove(a, name);
-    v = scriptVar(a, arg[1]);
+    stopMove(actor, name);
+    reportHop(actor, name);
+    stopOvalMove(actor, name);
+    v = scriptVar(actor, arg[1]);
     m = arg[3];
-    a->speed.vx = v[0] * m;
-    a->speed.vy = v[2] * m;
-    a->speed.vz = v[1] * m;
+    actor->speed.vx = v[0] * m;
+    actor->speed.vy = v[2] * m;
+    actor->speed.vz = v[1] * m;
     n = arg[2];
-    t.v[0] = (a->pos.vx + a->speed.vx * n) >> 12;
-    t.v[1] = (a->pos.vy + a->speed.vy * n) >> 12;
-    t.v[2] = (a->pos.vz + a->speed.vz * n) >> 12;
-    moveStart(a, n, (SVECTOR *)&t);
+    t.v[0] = (actor->pos.vx + actor->speed.vx * n) >> 12;
+    t.v[1] = (actor->pos.vy + actor->speed.vy * n) >> 12;
+    t.v[2] = (actor->pos.vz + actor->speed.vz * n) >> 12;
+    moveStart(actor, n, (SVECTOR *)&t);
     return 4;
 }
 
@@ -656,13 +656,13 @@ s32 scriptNop0E(void) {
 }
 
 /* Get the direction it moves in. */
-s32 scriptGetMoveDir(Actor *a) {
+s32 scriptGetMoveDir(Actor *actor) {
     VECTOR v;
-    s16 *d = scriptVar(a, a->args[1]);
+    s16 *d = scriptVar(actor, actor->args[1]);
 
-    v.vx = a->speed.vx >> 8;
-    v.vy = a->speed.vy >> 8;
-    v.vz = a->speed.vz >> 8;
+    v.vx = actor->speed.vx >> 8;
+    v.vy = actor->speed.vy >> 8;
+    v.vz = actor->speed.vz >> 8;
     VectorNormal(&v, &v);
     d[0] = v.vx;
     d[2] = v.vy;
@@ -676,43 +676,43 @@ s32 scriptNop10(void) {
 }
 
 /* Move on an oval and look ahead. */
-void ovalTask(OvalTask *n) {
+void ovalTask(OvalTask *task) {
     VECTOR v, w;
-    Actor *a = n->actor;
+    Actor *actor = task->actor;
     s16 t;
     s32 d;
 
-    t = n->time;
-    if (n->time > gFrames) {
+    t = task->time;
+    if (task->time > gFrames) {
         t = gFrames;
     }
-    d = n->speed * t;
-    n->angle += d;
-    ovalPoint(n->rx, n->rz, n->turn, (s16)n->angle, &v);
-    w.vx = v.vz + n->center.vx;
+    d = task->speed * t;
+    task->angle += d;
+    ovalPoint(task->rx, task->rz, task->turn, (s16)task->angle, &v);
+    w.vx = v.vz + task->center.vx;
     w.vy = v.vy;
-    w.vz = v.vx + n->center.vz;
-    v.vx = (w.vx - a->pos.vx) >> 8;
+    w.vz = v.vx + task->center.vz;
+    v.vx = (w.vx - actor->pos.vx) >> 8;
     v.vy = 0;
-    v.vz = (w.vz - a->pos.vz) >> 8;
+    v.vz = (w.vz - actor->pos.vz) >> 8;
     VectorNormal(&v, &v);
-    a->speed = v;
-    a->rot.vy = -ratan2(v.vx, -v.vz);
-    a->pos = w;
-    *n->out = n->angle;
-    n->time -= gFrames;
-    if (n->time <= 0) {
-        actorTaskEnd(n);
-        a->speed.vz = 0;
-        a->speed.vy = 0;
-        a->speed.vx = 0;
+    actor->speed = v;
+    actor->rot.vy = -ratan2(v.vx, -v.vz);
+    actor->pos = w;
+    *task->out = task->angle;
+    task->time -= gFrames;
+    if (task->time <= 0) {
+        actorTaskEnd(task);
+        actor->speed.vz = 0;
+        actor->speed.vy = 0;
+        actor->speed.vx = 0;
     }
 }
 
 /* Go to a character on an oval. arg[1], arg[2]: which one; [3]: which side of it;
  * [4]: how wide the oval is; [5]: speed; [6]: variable for the angle; [7]: variable with the
  * angle at the end. */
-s32 kz_OvalMoveS(Actor *a) {
+s32 kz_OvalMoveS(Actor *actor) {
     VECTOR v;
     VECTOR d;
     VECTOR c;
@@ -721,25 +721,25 @@ s32 kz_OvalMoveS(Actor *a) {
         MATRIX m;
     } m;
     u32 len;
-    s16 *arg = a->args;
-    BattleChar *o;
+    s16 *arg = actor->args;
+    BattleChar *who;
     Actor *other;
-    OvalTask *t;
+    OvalTask *task;
     s32 ang, s;
     u32 r;
 
-    stopMove(a, "OvalMoveS");
-    reportHop(a, "OvalMoveS");
-    stopOvalMove(a, "OvalMoveS");
-    stopRotation(a, "OvalMoveS");
-    getCasterOrTarget(o, arg);
-    if (o == 0) {
+    stopMove(actor, "OvalMoveS");
+    reportHop(actor, "OvalMoveS");
+    stopOvalMove(actor, "OvalMoveS");
+    stopRotation(actor, "OvalMoveS");
+    getCasterOrTarget(who, arg);
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_OvalMoveS()", gWhoNames[arg[1]]);
     }
-    other = o->actor;
+    other = who->actor;
     switch (arg[3]) {
     case 5:
-        actorPlaceToTouch(a, other, &v, 0xF);
+        actorPlaceToTouch(actor, other, &v, 0xF);
         break;
     case 6:
         charPlace(&m.m, 4, 0);
@@ -752,59 +752,59 @@ s32 kz_OvalMoveS(Actor *a) {
         break;
     }
     v.vy = 0;
-    dirAndDistGround(&a->pos, &v, &d, (s32 *)&len);
+    dirAndDistGround(&actor->pos, &v, &d, (s32 *)&len);
     ang = -ratan2(d.vx, -d.vz);
     r = len * arg[4] >> 12;
-    c.vx = a->pos.vx + d.vx * (len >> 1);
-    c.vy = a->pos.vy;
-    c.vz = a->pos.vz + d.vz * (len >> 1);
-    s = *scriptVar(a, arg[7]) / abs(arg[5]);
-    t = actorTaskStart(a, ovalTask);
-    t->actor = a;
-    t->time = a->late + s;
-    t->turn = ang;
-    t->rz = (s32)r / 2;
-    t->rx = len >> 1;
-    t->speed = arg[5];
-    t->angle = arg[5] * abs(a->late);
-    t->out = (u16 *)scriptVar(a, arg[6]);
-    t->center = c;
-    a->moveTime = s;
+    c.vx = actor->pos.vx + d.vx * (len >> 1);
+    c.vy = actor->pos.vy;
+    c.vz = actor->pos.vz + d.vz * (len >> 1);
+    s = *scriptVar(actor, arg[7]) / abs(arg[5]);
+    task = actorTaskStart(actor, ovalTask);
+    task->actor = actor;
+    task->time = actor->late + s;
+    task->turn = ang;
+    task->rz = (s32)r / 2;
+    task->rx = len >> 1;
+    task->speed = arg[5];
+    task->angle = arg[5] * abs(actor->late);
+    task->out = (u16 *)scriptVar(actor, arg[6]);
+    task->center = c;
+    actor->moveTime = s;
     return 8;
 }
 
 /* The place in the battle where it belongs. */
-s32 kz_GetStandPos(Actor *a) {
-    s16 *d = scriptVar(a, a->args[1]);
-    BattleChar *c = findBattleChar(a);
+s32 kz_GetStandPos(Actor *actor) {
+    s16 *d = scriptVar(actor, actor->args[1]);
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetStandPos()", gWhoNames[2]);
     }
-    d[0] = c->pos.vx;
-    d[1] = c->pos.vz;
-    d[2] = c->pos.vy;
+    d[0] = who->pos.vx;
+    d[1] = who->pos.vz;
+    d[2] = who->pos.vy;
     return 2;
 }
 
 /* A place at another character; sides as in OvalMoveS. */
-s32 kz_GetPos(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_GetPos(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     Actor *other;
     s16 *r;
     VECTOR v;
     MATRIX m;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetPos()", gWhoNames[arg[1]]);
     }
-    other = c->actor;
-    r = scriptVar(a, arg[4]);
+    other = who->actor;
+    r = scriptVar(actor, arg[4]);
     switch (arg[3]) {
     case 5:
-        actorPlaceToTouch(a, other, &v, 0xF);
+        actorPlaceToTouch(actor, other, &v, 0xF);
         break;
     case 6:
         charPlace(&m, 4, 0);
@@ -823,72 +823,72 @@ s32 kz_GetPos(Actor *a) {
 }
 
 /* Set the position. */
-s32 scriptSetPos(Actor *a) {
-    s16 *r = scriptVar(a, a->args[1]);
+s32 scriptSetPos(Actor *actor) {
+    s16 *r = scriptVar(actor, actor->args[1]);
 
-    a->pos.vx = r[0] << 12;
-    a->pos.vz = r[1] << 12;
-    a->pos.vy = r[2] << 12;
+    actor->pos.vx = r[0] << 12;
+    actor->pos.vz = r[1] << 12;
+    actor->pos.vy = r[2] << 12;
     return 2;
 }
 
 /* The place next to another character. */
-s32 kz_GetApproachPos(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_GetApproachPos(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     Actor *other;
     s16 *r;
     VECTOR v;
     s32 dist;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetApproachPos()", gWhoNames[arg[1]]);
     }
-    other = c->actor;
-    r = scriptVar(a, arg[3]);
-    dirAndDistToTouch(a, other, &v, &dist, 0xF);
-    r[0] = (a->pos.vx + v.vx * dist) >> 12;
-    r[1] = (a->pos.vz + v.vz * dist) >> 12;
-    r[2] = (a->pos.vy + v.vy * dist) >> 12;
+    other = who->actor;
+    r = scriptVar(actor, arg[3]);
+    dirAndDistToTouch(actor, other, &v, &dist, 0xF);
+    r[0] = (actor->pos.vx + v.vx * dist) >> 12;
+    r[1] = (actor->pos.vz + v.vz * dist) >> 12;
+    r[2] = (actor->pos.vy + v.vy * dist) >> 12;
     return 4;
 }
 
 /* The same, for bone arg[4] of this one. */
-s32 kz_GetApproachPos2(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_GetApproachPos2(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     Actor *other;
     s16 *r;
     VECTOR v;
     s32 dist;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetApproachPos2()", gWhoNames[arg[1]]);
     }
-    other = c->actor;
-    r = scriptVar(a, arg[3]);
-    dirAndDistToTouch(a, other, &v, &dist, arg[4]);
-    r[0] = (a->pos.vx + v.vx * dist) >> 12;
-    r[1] = (a->pos.vz + v.vz * dist) >> 12;
-    r[2] = (a->pos.vy + v.vy * dist) >> 12;
+    other = who->actor;
+    r = scriptVar(actor, arg[3]);
+    dirAndDistToTouch(actor, other, &v, &dist, arg[4]);
+    r[0] = (actor->pos.vx + v.vx * dist) >> 12;
+    r[1] = (actor->pos.vz + v.vz * dist) >> 12;
+    r[2] = (actor->pos.vy + v.vy * dist) >> 12;
     return 5;
 }
 
 /* The place of bone arg[3] of a character. */
-s32 kz_GetELPos(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_GetELPos(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     s16 *r;
     VECTOR v;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetELPos()", gWhoNames[arg[1]]);
     }
-    r = scriptVar(a, arg[4]);
-    actorGetPointPos(c->actor, arg[3], &v);
+    r = scriptVar(actor, arg[4]);
+    actorGetPointPos(who->actor, arg[3], &v);
     r[0] = v.vx;
     r[1] = v.vz;
     r[2] = v.vy;
@@ -896,24 +896,24 @@ s32 kz_GetELPos(Actor *a) {
 }
 
 /* Raito: ratio. A point on the way to another character, arg[5] / 4096 of the distance. */
-s32 kz_GetRaitoPos(Actor *a) {
+s32 kz_GetRaitoPos(Actor *actor) {
     VECTOR from, to, dir;
     MATRIX m;
     s32 d;
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s16 *r;
-    BattleChar *c;
+    BattleChar *who;
     Actor *other;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetRaitoPos()", gWhoNames[arg[1]]);
     }
-    other = c->actor;
-    r = scriptVar(a, arg[4]);
+    other = who->actor;
+    r = scriptVar(actor, arg[4]);
     switch (arg[3]) {
     case 5:
-        actorPlaceToTouch(a, other, &to, 0xF);
+        actorPlaceToTouch(actor, other, &to, 0xF);
         break;
     case 6:
         charPlace(&m, 4, 0);
@@ -925,7 +925,7 @@ s32 kz_GetRaitoPos(Actor *a) {
         actorGetSidePos(other, arg[3], &to);
         break;
     }
-    from = a->pos;
+    from = actor->pos;
     dirAndDistGround(&from, &to, &dir, &d);
     d = d * arg[5] / 4096;
     r[0] = (from.vx + dir.vx * d) >> 12;
@@ -936,22 +936,22 @@ s32 kz_GetRaitoPos(Actor *a) {
 
 /* Arg[4] units in front of a character, for the angle in variable arg[3].
  * Original bug: the error text is chosen by arg[2], not arg[1]. */
-s32 kz_GetLenPos(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_GetLenPos(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     Actor *other;
     s16 *angle;
     s16 *r;
     s32 len;
     VECTOR v;
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetLenPos()", gWhoNames[arg[2]]);
     }
-    other = c->actor;
-    angle = scriptVar(a, arg[3]);
-    r = scriptVar(a, arg[5]);
+    other = who->actor;
+    angle = scriptVar(actor, arg[3]);
+    r = scriptVar(actor, arg[5]);
     len = arg[4];
     v = other->pos;
     r[0] = (v.vx + -rsin(angle[0]) * len) >> 12;
@@ -961,36 +961,36 @@ s32 kz_GetLenPos(Actor *a) {
 }
 
 /* One unit from bone arg[3] of a character, 60 degrees up from this one. */
-s32 kz_GetKabuShockPos(Actor *a) {
+s32 kz_GetKabuShockPos(Actor *actor) {
     VECTOR d, v;
     SVECTOR rot;
     MATRIX m, unused;
     s32 dist;
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s16 *r;
-    BattleChar *c = 0;
+    BattleChar *who = 0;
     s16 kind;
 
     kind = arg[1];
     switch (arg[1]) {
     case 0:
-        c = lookupCaster(arg[2]);
+        who = lookupCaster(arg[2]);
         break;
     case 1:
-        c = lookupTarget(arg[2]);
+        who = lookupTarget(arg[2]);
         break;
     case 2:
-        c = lookupChar(arg[2]);
+        who = lookupChar(arg[2]);
         break;
     }
-    if (!c) {
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_GetKabuShockPos()", gWhoNames[kind]);
     }
-    actorGetPointPos(c->actor, arg[3], &v);
+    actorGetPointPos(who->actor, arg[3], &v);
     v.vx <<= 12;
     v.vy <<= 12;
     v.vz <<= 12;
-    dirAndDistGround(&v, &a->pos, &d, &dist);
+    dirAndDistGround(&v, &actor->pos, &d, &dist);
     rot.vy = ratan2(-d.vx, -d.vz);
     rot.vx = 0x2AA;
     rot.vz = 0;
@@ -999,7 +999,7 @@ s32 kz_GetKabuShockPos(Actor *a) {
     d.vy = 0;
     d.vz = -0x1000;
     ApplyMatrixLV(&m, &d, &d);
-    r = scriptVar(a, arg[4]);
+    r = scriptVar(actor, arg[4]);
     r[0] = d.vx + (v.vx >> 12);
     r[1] = d.vz + (v.vz >> 12);
     r[2] = d.vy + (v.vy >> 12);
@@ -1009,59 +1009,59 @@ s32 kz_GetKabuShockPos(Actor *a) {
 /* Hop: move with gravity. */
 void hopTask(HopTask *task) {
     s16 n = task->time;
-    Actor *a = task->actor;
-    HopTask *t = task;
+    Actor *actor = task->actor;
+    HopTask *hop = task;
     s32 i;
 
     if (gFrames < n) {
         n = gFrames;
     }
     if (n > 0) {
-        a->pos.vx += a->speed.vx * n;
-        a->pos.vz += a->speed.vz * n;
+        actor->pos.vx += actor->speed.vx * n;
+        actor->pos.vz += actor->speed.vz * n;
         if (task->started == 0) {
             task->started += 1;
-            a->pos.vy -= a->speed.vy / 2;
+            actor->pos.vy -= actor->speed.vy / 2;
         }
         i = n;
         do {
-            a->pos.vy += a->speed.vy;
-            a->speed.vy += t->gravity;
+            actor->pos.vy += actor->speed.vy;
+            actor->speed.vy += hop->gravity;
         } while (--i != 0);
     }
-    if ((t->time -= gFrames) <= 0) {
-        a->pos.vx = t->x << 12;
-        a->pos.vy = t->y << 12;
-        a->pos.vz = t->z << 12;
-        a->speed.vx = a->speed.vy = a->speed.vz = 0;
+    if ((hop->time -= gFrames) <= 0) {
+        actor->pos.vx = hop->x << 12;
+        actor->pos.vy = hop->y << 12;
+        actor->pos.vz = hop->z << 12;
+        actor->speed.vx = actor->speed.vy = actor->speed.vz = 0;
         actorTaskEnd(task);
     }
 }
 
 /* Hop to a place in so many frames; top is where it will be after half the time. */
-HopTask *hopStart(Actor *a, VECTOR *to, VECTOR *top, s32 time, s32 gravity) {
+HopTask *hopStart(Actor *actor, VECTOR *to, VECTOR *top, s32 time, s32 gravity) {
     s32 h;
     s32 vx, vy, vz, dy, hh;
     HopTask *t;
 
-    stopMove(a, "HopT");
-    reportHop(a, "HopT");
-    stopOvalMove(a, "HopT");
-    vx = (to->vx - a->pos.vx) / time;
-    vy = (to->vy - a->pos.vy) / time;
-    a->speed.vx = vx;
-    vz = (to->vz - a->pos.vz) / time;
+    stopMove(actor, "HopT");
+    reportHop(actor, "HopT");
+    stopOvalMove(actor, "HopT");
+    vx = (to->vx - actor->pos.vx) / time;
+    vy = (to->vy - actor->pos.vy) / time;
+    actor->speed.vx = vx;
+    vz = (to->vz - actor->pos.vz) / time;
     h = time / 2;
     vy -= gravity * h;
     dy = vy * h;
     hh = h * h;
-    a->speed.vy = vy;
-    a->speed.vz = vz;
-    top->vx = a->pos.vx + a->speed.vx * h;
-    top->vz = a->pos.vz + a->speed.vz * h;
-    top->vy = a->pos.vy + (dy + gravity / 2 * hh);
-    t = actorTaskStart(a, hopTask);
-    t->actor = a;
+    actor->speed.vy = vy;
+    actor->speed.vz = vz;
+    top->vx = actor->pos.vx + actor->speed.vx * h;
+    top->vz = actor->pos.vz + actor->speed.vz * h;
+    top->vy = actor->pos.vy + (dy + gravity / 2 * hh);
+    t = actorTaskStart(actor, hopTask);
+    t->actor = actor;
     t->time = time;
     t->started = 0;
     t->x = to->vx >> 12;
@@ -1072,219 +1072,219 @@ HopTask *hopStart(Actor *a, VECTOR *to, VECTOR *top, s32 time, s32 gravity) {
 }
 
 /* Up: get there when the speed is just 0. */
-HopTask *hopUpStart(Actor *a, VECTOR *to, s32 time) {
+HopTask *hopUpStart(Actor *actor, VECTOR *to, s32 time) {
     s32 vx, g, vz;
-    HopTask *t;
+    HopTask *hop;
 
-    stopMove(a, "HopT");
-    reportHop(a, "HopT");
-    stopOvalMove(a, "HopT");
-    vx = (to->vx - a->pos.vx) / time;
-    g = -((to->vy - a->pos.vy) * 2) / (time * time);
-    a->speed.vx = vx;
-    vz = (to->vz - a->pos.vz) / time;
-    a->speed.vy = -(g * time);
-    a->speed.vz = vz;
-    t = actorTaskStart(a, hopTask);
-    t->actor = a;
-    t->time = time;
-    t->started = 0;
-    t->x = to->vx >> 12;
-    t->y = to->vy >> 12;
-    t->z = to->vz >> 12;
-    t->gravity = g;
-    /* original bug: no return, but t is still in the right register */
+    stopMove(actor, "HopT");
+    reportHop(actor, "HopT");
+    stopOvalMove(actor, "HopT");
+    vx = (to->vx - actor->pos.vx) / time;
+    g = -((to->vy - actor->pos.vy) * 2) / (time * time);
+    actor->speed.vx = vx;
+    vz = (to->vz - actor->pos.vz) / time;
+    actor->speed.vy = -(g * time);
+    actor->speed.vz = vz;
+    hop = actorTaskStart(actor, hopTask);
+    hop->actor = actor;
+    hop->time = time;
+    hop->started = 0;
+    hop->x = to->vx >> 12;
+    hop->y = to->vy >> 12;
+    hop->z = to->vz >> 12;
+    hop->gravity = g;
+    /* original bug: no return, but hop is still in the right register */
 }
 
 /* Down: start with speed 0. */
-HopTask *hopDownStart(Actor *a, VECTOR *to, s32 time) {
+HopTask *hopDownStart(Actor *actor, VECTOR *to, s32 time) {
     s32 g, vz;
-    HopTask *t;
+    HopTask *hop;
 
-    stopMove(a, "HopT");
-    reportHop(a, "HopT");
-    stopOvalMove(a, "HopT");
+    stopMove(actor, "HopT");
+    reportHop(actor, "HopT");
+    stopOvalMove(actor, "HopT");
     g = to->vy;
-    a->speed.vx = (to->vx - a->pos.vx) / time;
-    vz = (to->vz - a->pos.vz) / time;
-    g = ((g - a->pos.vy) * 2) / (time * time);
-    a->speed.vy = 0;
-    a->speed.vz = vz;
-    t = actorTaskStart(a, hopTask);
-    t->actor = a;
-    t->time = time;
-    t->started = 0;
-    t->x = to->vx >> 12;
-    t->y = to->vy >> 12;
-    t->z = to->vz >> 12;
-    t->gravity = g;
+    actor->speed.vx = (to->vx - actor->pos.vx) / time;
+    vz = (to->vz - actor->pos.vz) / time;
+    g = ((g - actor->pos.vy) * 2) / (time * time);
+    actor->speed.vy = 0;
+    actor->speed.vz = vz;
+    hop = actorTaskStart(actor, hopTask);
+    hop->actor = actor;
+    hop->time = time;
+    hop->started = 0;
+    hop->x = to->vx >> 12;
+    hop->y = to->vy >> 12;
+    hop->z = to->vz >> 12;
+    hop->gravity = g;
     /* no return here either */
 }
 
 /* Catch up, if the command came late. */
-void hopCatchUp(Actor *a, HopTask *t) {
-    if (t->time > 0) {
-        s32 h = a->late;
+void hopCatchUp(Actor *actor, HopTask *hop) {
+    if (hop->time > 0) {
+        s32 h = actor->late;
 
         if (h < 0) {
             s32 n = -h;
 
-            a->pos.vx += a->speed.vx * n;
-            a->pos.vz += a->speed.vz * n;
-            t->started += 1;
-            a->pos.vy -= a->speed.vy / 2;
+            actor->pos.vx += actor->speed.vx * n;
+            actor->pos.vz += actor->speed.vz * n;
+            hop->started += 1;
+            actor->pos.vy -= actor->speed.vy / 2;
             while (n != 0) {
-                a->pos.vy += a->speed.vy;
-                a->speed.vy += t->gravity;
+                actor->pos.vy += actor->speed.vy;
+                actor->speed.vy += hop->gravity;
                 n--;
             }
         }
     } else {
-        a->pos.vx = t->x << 12;
-        a->pos.vy = t->y << 12;
-        a->pos.vz = t->z << 12;
-        a->speed.vx = a->speed.vy = a->speed.vz = 0;
-        actorTaskEnd(t);
+        actor->pos.vx = hop->x << 12;
+        actor->pos.vy = hop->y << 12;
+        actor->pos.vz = hop->z << 12;
+        actor->speed.vx = actor->speed.vy = actor->speed.vz = 0;
+        actorTaskEnd(hop);
     }
 }
 
 /* Jump to the place in variables arg[1] and up, in arg[3] frames. Variables arg[2] and up
  * get the highest point. */
-s32 HopT(Actor *a) {
-    s16 *arg = a->args;
-    s16 *s = scriptVar(a, arg[1]);
+s32 HopT(Actor *actor) {
+    s16 *arg = actor->args;
+    s16 *s = scriptVar(actor, arg[1]);
     s16 *d;
-    HopTask *t;
+    HopTask *hop;
     VECTOR to;
     VECTOR top;
 
-    d = scriptVar(a, arg[2]);
+    d = scriptVar(actor, arg[2]);
     to.vx = s[0] << 12;
     to.vz = s[1] << 12;
     to.vy = s[2] << 12;
-    t = hopStart(a, &to, &top, arg[3], 0x9CCC);
-    t->time += a->late;
+    hop = hopStart(actor, &to, &top, arg[3], 0x9CCC);
+    hop->time += actor->late;
     d[0] = top.vx >> 12;
     d[1] = top.vz >> 12;
     d[2] = top.vy >> 12;
-    hopCatchUp(a, t);
-    a->moveTime = arg[3];
+    hopCatchUp(actor, hop);
+    actor->moveTime = arg[3];
     return 4;
 }
 
 /* Jump up to a place. */
-s32 scriptHopUp(Actor *a) {
-    s16 *arg = a->args;
-    s16 *r = scriptVar(a, arg[1]);
+s32 scriptHopUp(Actor *actor) {
+    s16 *arg = actor->args;
+    s16 *r = scriptVar(actor, arg[1]);
     VECTOR v;
-    HopTask *t;
+    HopTask *hop;
 
     v.vx = r[0] << 12;
     v.vz = r[1] << 12;
     v.vy = r[2] << 12;
-    t = hopUpStart(a, &v, arg[2]);
-    t->time += a->late;
-    hopCatchUp(a, t);
-    a->moveTime = arg[2];
+    hop = hopUpStart(actor, &v, arg[2]);
+    hop->time += actor->late;
+    hopCatchUp(actor, hop);
+    actor->moveTime = arg[2];
     return 3;
 }
 
 /* Fall down to a place. */
-s32 scriptHopDown(Actor *a) {
-    s16 *arg = a->args;
-    s16 *r = scriptVar(a, arg[1]);
+s32 scriptHopDown(Actor *actor) {
+    s16 *arg = actor->args;
+    s16 *r = scriptVar(actor, arg[1]);
     VECTOR v;
-    HopTask *t;
+    HopTask *hop;
 
     v.vx = r[0] << 12;
     v.vz = r[1] << 12;
     v.vy = r[2] << 12;
-    t = hopDownStart(a, &v, arg[2]);
-    t->time += a->late;
-    hopCatchUp(a, t);
-    a->moveTime = arg[2];
+    hop = hopDownStart(actor, &v, arg[2]);
+    hop->time += actor->late;
+    hopCatchUp(actor, hop);
+    actor->moveTime = arg[2];
     return 3;
 }
 
 /* Get the rotation. */
-s32 scriptGetRot(Actor *a) {
-    s16 *d = scriptVar(a, a->args[1]);
+s32 scriptGetRot(Actor *actor) {
+    s16 *d = scriptVar(actor, actor->args[1]);
 
-    d[0] = a->rot.vx;
-    d[1] = a->rot.vz;
-    d[2] = a->rot.vy;
+    d[0] = actor->rot.vx;
+    d[1] = actor->rot.vz;
+    d[2] = actor->rot.vy;
     return 2;
 }
 
 /* Set the rotation. */
-s32 scriptSetRot(Actor *a) {
-    s16 *d = scriptVar(a, a->args[1]);
+s32 scriptSetRot(Actor *actor) {
+    s16 *d = scriptVar(actor, actor->args[1]);
 
-    a->rot.vx = d[0];
-    a->rot.vz = d[1];
-    a->rot.vy = d[2];
+    actor->rot.vx = d[0];
+    actor->rot.vz = d[1];
+    actor->rot.vy = d[2];
     return 2;
 }
 
 /* Task: turn an actor at a steady speed. */
-void rotTask(RotTask *t) {
-    s32 n = t->time;
+void rotTask(RotTask *task) {
+    s32 n = task->time;
     s32 d = gFrames;
-    Actor *a = t->actor;
+    Actor *actor = task->actor;
 
     if (d < n) {
         n = d;
     }
-    t->rot.vx += t->speed.vx * n;
-    t->rot.vy += t->speed.vy * n;
-    t->rot.vz += t->speed.vz * n;
-    a->rot.vx = (t->rot.vx >> 12) & 0xFFF;
-    a->rot.vy = (t->rot.vy >> 12) & 0xFFF;
-    a->rot.vz = (t->rot.vz >> 12) & 0xFFF;
-    if ((t->time -= n) <= 0) {
-        actorTaskEnd(t);
+    task->rot.vx += task->speed.vx * n;
+    task->rot.vy += task->speed.vy * n;
+    task->rot.vz += task->speed.vz * n;
+    actor->rot.vx = (task->rot.vx >> 12) & 0xFFF;
+    actor->rot.vy = (task->rot.vy >> 12) & 0xFFF;
+    actor->rot.vz = (task->rot.vz >> 12) & 0xFFF;
+    if ((task->time -= n) <= 0) {
+        actorTaskEnd(task);
     }
 }
 
 /* Turn to the angles in variables arg[1] and up, in arg[2] frames. */
-s32 Rot(Actor *a) {
-    s16 *arg = a->args;
+s32 Rot(Actor *actor) {
+    s16 *arg = actor->args;
     s32 n = arg[2];
     s16 *r;
     SVECTOR to;
     SVECTOR d;
     VECTOR v;
-    RotTask *t;
+    RotTask *task;
     s32 h;
 
-    stopRotation(a, "Rot");
-    r = scriptVar(a, arg[1]);
+    stopRotation(actor, "Rot");
+    r = scriptVar(actor, arg[1]);
     to.vx = r[0] & 0xFFF;
     to.vz = r[1] & 0xFFF;
     to.vy = r[2] & 0xFFF;
-    rotDifference(&a->rot, &to, &d);
+    rotDifference(&actor->rot, &to, &d);
     v.vx = (d.vx << 12) / n;
     v.vz = (d.vz << 12) / n;
     v.vy = (d.vy << 12) / n;
-    t = actorTaskStart(a, rotTask);
-    t->actor = a;
-    t->time = n + a->late;
-    t->speed.vx = v.vx;
-    t->speed.vy = v.vy;
-    t->speed.vz = v.vz;
-    t->rot.vx = a->rot.vx << 12;
-    t->rot.vy = a->rot.vy << 12;
-    t->rot.vz = a->rot.vz << 12;
-    if (a->late < 0) {
-        h = a->late;
-        t->rot.vx += t->speed.vx * (h >= 0 ? h : -h);
-        h = a->late;
-        t->rot.vy += t->speed.vy * (h >= 0 ? h : -h);
-        h = a->late;
-        t->rot.vz += t->speed.vz * (h >= 0 ? h : -h);
-        a->rot.vx = (t->rot.vx >> 12) & 0xFFF;
-        a->rot.vy = (t->rot.vy >> 12) & 0xFFF;
-        a->rot.vz = (t->rot.vz >> 12) & 0xFFF;
+    task = actorTaskStart(actor, rotTask);
+    task->actor = actor;
+    task->time = n + actor->late;
+    task->speed.vx = v.vx;
+    task->speed.vy = v.vy;
+    task->speed.vz = v.vz;
+    task->rot.vx = actor->rot.vx << 12;
+    task->rot.vy = actor->rot.vy << 12;
+    task->rot.vz = actor->rot.vz << 12;
+    if (actor->late < 0) {
+        h = actor->late;
+        task->rot.vx += task->speed.vx * (h >= 0 ? h : -h);
+        h = actor->late;
+        task->rot.vy += task->speed.vy * (h >= 0 ? h : -h);
+        h = actor->late;
+        task->rot.vz += task->speed.vz * (h >= 0 ? h : -h);
+        actor->rot.vx = (task->rot.vx >> 12) & 0xFFF;
+        actor->rot.vy = (task->rot.vy >> 12) & 0xFFF;
+        actor->rot.vz = (task->rot.vz >> 12) & 0xFFF;
     }
     return 3;
 }
@@ -1292,7 +1292,7 @@ s32 Rot(Actor *a) {
 /* Turn one bone; time 0: forever. */
 void boneRotTask(BoneRotTask *task) {
     BoneRotTask *t = task;
-    Actor *a = task->actor;
+    Actor *actor = task->actor;
     s32 n;
     s32 bone;
 
@@ -1310,9 +1310,9 @@ void boneRotTask(BoneRotTask *task) {
     t->rot.vy += t->speed.vy * n;
     t->rot.vz += t->speed.vz * n;
     bone = t->bone;
-    a->bones[bone].rot.vx = (t->rot.vx >> 12) & 0xFFF;
-    a->bones[bone].rot.vy = (t->rot.vy >> 12) & 0xFFF;
-    a->bones[bone].rot.vz = (t->rot.vz >> 12) & 0xFFF;
+    actor->bones[bone].rot.vx = (t->rot.vx >> 12) & 0xFFF;
+    actor->bones[bone].rot.vy = (t->rot.vy >> 12) & 0xFFF;
+    actor->bones[bone].rot.vz = (t->rot.vz >> 12) & 0xFFF;
     if (t->time != 0) {
         t->time -= n;
         if (t->time <= 0) {
@@ -1322,7 +1322,7 @@ void boneRotTask(BoneRotTask *task) {
 }
 
 /* Turn bone arg[1] to the angles in variables arg[2] and up, in arg[3] frames. */
-s32 scriptBoneRot(Actor *a) {
+s32 scriptBoneRot(Actor *actor) {
     SVECTOR r;
     SVECTOR o;
     VECTOR v;
@@ -1332,44 +1332,44 @@ s32 scriptBoneRot(Actor *a) {
     s16 *w;
 
     n = 0;
-    arg = a->args;
+    arg = actor->args;
     bone = arg[1];
     time = arg[3];
     while ((n = actorTaskNext(n, boneRotTask)) != 0) {
         prev = (BoneRotTask *)n->prev;
-        if (n->actor == a && n->bone == bone) {
+        if (n->actor == actor && n->bone == bone) {
             actorTaskEnd(n);
             n = prev;
         }
     }
-    w = scriptVar(a, arg[2]);
+    w = scriptVar(actor, arg[2]);
     r.vx = w[0] & 0xFFF;
     r.vz = w[1] & 0xFFF;
     r.vy = w[2] & 0xFFF;
     if (time != 0) {
-        rotDifference(&a->bones[bone].rot, &r, &o);
+        rotDifference(&actor->bones[bone].rot, &r, &o);
         v.vx = (o.vx << 12) / time;
         v.vz = (o.vz << 12) / time;
         v.vy = (o.vy << 12) / time;
-        t = actorTaskStart(a, boneRotTask);
-        t->actor = a;
+        t = actorTaskStart(actor, boneRotTask);
+        t->actor = actor;
         t->time = time;
         t->bone = bone;
         t->speed.vx = v.vx;
         t->speed.vy = v.vy;
         t->speed.vz = v.vz;
-        t->rot.vx = a->bones[bone].rot.vx << 12;
-        t->rot.vy = a->bones[bone].rot.vy << 12;
-        t->rot.vz = a->bones[bone].rot.vz << 12;
+        t->rot.vx = actor->bones[bone].rot.vx << 12;
+        t->rot.vy = actor->bones[bone].rot.vy << 12;
+        t->rot.vz = actor->bones[bone].rot.vz << 12;
     } else {
-        a->bones[bone].rot = r;
+        actor->bones[bone].rot = r;
     }
     return 4;
 }
 
 /* Let bone arg[1] turn, with the speeds in variables arg[2] and up. */
-s32 scriptBoneSpin(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptBoneSpin(Actor *actor) {
+    s16 *arg = actor->args;
     s32 bone = arg[1];
     BoneRotTask *n = 0;
     s16 *r;
@@ -1378,116 +1378,116 @@ s32 scriptBoneSpin(Actor *a) {
     while ((n = actorTaskNext(n, boneRotTask)) != 0) {
         BoneRotTask *prev = (BoneRotTask *)n->prev;
 
-        if (n->actor == a && n->bone == bone) {
+        if (n->actor == actor && n->bone == bone) {
             actorTaskEnd(n);
             n = prev;
         }
     }
-    r = scriptVar(a, arg[2]);
-    t = actorTaskStart(a, boneRotTask);
-    t->actor = a;
+    r = scriptVar(actor, arg[2]);
+    t = actorTaskStart(actor, boneRotTask);
+    t->actor = actor;
     t->time = 0;
     t->bone = bone;
     t->speed.vx = r[0] << 12;
     t->speed.vy = r[2] << 12;
     t->speed.vz = r[1] << 12;
-    t->rot.vx = a->bones[bone].rot.vx << 12;
-    t->rot.vy = a->bones[bone].rot.vy << 12;
-    t->rot.vz = a->bones[bone].rot.vz << 12;
+    t->rot.vx = actor->bones[bone].rot.vx << 12;
+    t->rot.vy = actor->bones[bone].rot.vy << 12;
+    t->rot.vz = actor->bones[bone].rot.vz << 12;
     return 3;
 }
 
 /* Tilt the whole character (its first bone) up or down. */
-void pitchTask(PitchTask *n) {
+void pitchTask(PitchTask *task) {
     s32 d;
-    Actor *a = n->actor;
-    s16 t = n->time;
+    Actor *actor = task->actor;
+    s16 t = task->time;
 
-    if (gFrames < n->time) {
+    if (gFrames < task->time) {
         t = gFrames;
     }
-    d = n->speed * t;
-    a->bones->rot.vz += d;
-    n->time -= gFrames;
-    if (n->time <= 0) {
-        a->bones->rot.vz = n->to;
-        if (n->unlock != 0) {
-            a->bones->info->flags.b.own = 0;
+    d = task->speed * t;
+    actor->bones->rot.vz += d;
+    task->time -= gFrames;
+    if (task->time <= 0) {
+        actor->bones->rot.vz = task->to;
+        if (task->unlock != 0) {
+            actor->bones->info->flags.b.own = 0;
         }
-        actorTaskEnd(n);
+        actorTaskEnd(task);
     }
 }
 
 /* Tilt the first bone of an actor to an angle in so many frames; without time left, at once. unlock: the bone goes
  * back to the motion at the end. */
-void pitchStart(Actor *a, s16 time, s16 to, s16 unlock) {
-    s32 t = time + a->late;
-    PitchTask *q;
+void pitchStart(Actor *actor, s16 time, s16 to, s16 unlock) {
+    s32 t = time + actor->late;
+    PitchTask *task;
 
     if (t > 0) {
-        q = actorTaskStart(a, pitchTask);
-        q->actor = a;
-        q->time = t;
-        q->unlock = unlock;
-        q->to = to;
-        q->speed = (to - a->bones->rot.vz) / time;
-        if (a->late < 0) {
-            t = -a->late;
-            a->bones->rot.vz += q->speed * t;
+        task = actorTaskStart(actor, pitchTask);
+        task->actor = actor;
+        task->time = t;
+        task->unlock = unlock;
+        task->to = to;
+        task->speed = (to - actor->bones->rot.vz) / time;
+        if (actor->late < 0) {
+            t = -actor->late;
+            actor->bones->rot.vz += task->speed * t;
         }
     } else {
-        a->bones->rot.vz = to;
+        actor->bones->rot.vz = to;
         if (unlock != 0) {
-            a->bones->info->flags.b.own = 0;
+            actor->bones->info->flags.b.own = 0;
         }
     }
 }
 
 /* Stop that. */
-void pitchStop(Actor *a) {
-    ActorTask *t = 0;
+void pitchStop(Actor *actor) {
+    ActorTask *task = 0;
 
-    while ((t = actorTaskNext(t, pitchTask)) != 0) {
-        ActorTask *prev = t->prev;
+    while ((task = actorTaskNext(task, pitchTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (t->actor == a) {
-            actorTaskEnd(t);
-            t = prev;
+        if (task->actor == actor) {
+            actorTaskEnd(task);
+            task = prev;
         }
     }
 }
 
 /* Tilt towards bone arg[3] of a character, in arg[4] frames. */
-s32 PitchDown(Actor *a) {
+s32 PitchDown(Actor *actor) {
     MATRIX m;
     SVECTOR r;
     VECTOR d, from, to;
     s32 dist[2];
-    BattleChar *c;
+    BattleChar *who;
     s16 *arg;
     s32 t;
 
-    pitchStop(a);
-    arg = a->args;
-    c = 0;
+    pitchStop(actor);
+    arg = actor->args;
+    who = 0;
     switch (arg[1]) {
     case 0:
-        c = lookupCaster(arg[2]);
+        who = lookupCaster(arg[2]);
         break;
     case 1:
-        c = lookupTarget(arg[2]);
+        who = lookupTarget(arg[2]);
         break;
     case 2:
-        c = lookupChar(arg[2]);
+        who = lookupChar(arg[2]);
         break;
     }
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "PitchDown()", gWhoNames[arg[1]]);
     }
     {
-        Actor *other = c->actor;
+        Actor *other = who->actor;
 
-        actorGetPointPos(a, 9, &from);
+        actorGetPointPos(actor, 9, &from);
         actorGetPointPos(other, arg[3], &to);
     }
     from.vx <<= 12;
@@ -1504,23 +1504,23 @@ s32 PitchDown(Actor *a) {
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
     t = ratan2(d.vz, -d.vy);
-    a->bones->info->flags.b.own = 1;
-    a->pitch = a->bones->rot.vz;
-    pitchStart(a, arg[4], t, 0);
+    actor->bones->info->flags.b.own = 1;
+    actor->pitch = actor->bones->rot.vz;
+    pitchStart(actor, arg[4], t, 0);
     return 5;
 }
 
 /* Tilt back. */
-s32 scriptPitchBack(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptPitchBack(Actor *actor) {
+    s16 *arg = actor->args;
 
-    pitchStop(a);
-    pitchStart(a, arg[1], a->pitch, 1);
+    pitchStop(actor);
+    pitchStart(actor, arg[1], actor->pitch, 1);
     return 2;
 }
 
 /* Tilt towards the place in variables arg[1] and up, in arg[2] frames. */
-s32 scriptPitchToPos(Actor *a) {
+s32 scriptPitchToPos(Actor *actor) {
     MATRIX m;
     SVECTOR r;
     VECTOR d, from, to;
@@ -1529,10 +1529,10 @@ s32 scriptPitchToPos(Actor *a) {
     s16 *p;
     s16 t;
 
-    pitchStop(a);
-    arg = a->args;
-    p = scriptVar(a, arg[1]);
-    actorGetPointPos(a, 9, &from);
+    pitchStop(actor);
+    arg = actor->args;
+    p = scriptVar(actor, arg[1]);
+    actorGetPointPos(actor, 9, &from);
     from.vx <<= 12;
     from.vy <<= 12;
     from.vz <<= 12;
@@ -1547,22 +1547,22 @@ s32 scriptPitchToPos(Actor *a) {
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
     t = ratan2(d.vz, -d.vy);
-    a->bones->info->flags.b.own = 1;
-    a->pitch = a->bones->rot.vz;
-    pitchStart(a, arg[2], t, 0);
+    actor->bones->info->flags.b.own = 1;
+    actor->pitch = actor->bones->rot.vz;
+    pitchStart(actor, arg[2], t, 0);
     return 3;
 }
 
 /* Turn to a place in so many frames. */
-RotTask *lookStart(Actor *a, VECTOR *to, s32 time) {
+RotTask *lookStart(Actor *actor, VECTOR *to, s32 time) {
     VECTOR unused, dir;
     s32 d;
     s32 t;
     s32 e;
     RotTask *q;
 
-    dirAndDistGround(&a->pos, to, &dir, &d);
-    d = ((s16)(ratan2(dir.vx, dir.vz) - 0x800)) - (a->rot.vy & 0xFFF);
+    dirAndDistGround(&actor->pos, to, &dir, &d);
+    d = ((s16)(ratan2(dir.vx, dir.vz) - 0x800)) - (actor->rot.vy & 0xFFF);
     if (__builtin_abs(d) >= 0x800) {
         if (d < 0) {
             d += 0x1000;
@@ -1570,92 +1570,92 @@ RotTask *lookStart(Actor *a, VECTOR *to, s32 time) {
             d -= 0x1000;
         }
     }
-    a->speed.vx = dir.vx;
+    actor->speed.vx = dir.vx;
     e = d << 12;
-    a->speed.vz = dir.vz;
-    t = time + a->late;
-    a->speed.vy = 0;
+    actor->speed.vz = dir.vz;
+    t = time + actor->late;
+    actor->speed.vy = 0;
     time = e / time;
     if (t <= 0) {
-        a->rot.vy += d;
+        actor->rot.vy += d;
         q = 0;
     } else {
         if (t) { /* FAKE: both ways are the same */
-            q = actorTaskStart(a, rotTask);
-            q->actor = a;
+            q = actorTaskStart(actor, rotTask);
+            q->actor = actor;
             q->time = t;
             q->speed.vy = time;
             t = (q->speed.vz = 0);
             q->speed.vx = t;
-            q->rot.vy = a->rot.vy << 12;
+            q->rot.vy = actor->rot.vy << 12;
             q->rot.vx = (q->rot.vz = 0);
         } else {
-            q = actorTaskStart(a, rotTask);
-            q->actor = a;
+            q = actorTaskStart(actor, rotTask);
+            q->actor = actor;
             q->time = t;
             q->speed.vy = time;
             t = (q->speed.vz = 0);
             q->speed.vx = t;
-            q->rot.vy = a->rot.vy << 12;
+            q->rot.vy = actor->rot.vy << 12;
             q->rot.vx = (q->rot.vz = 0);
         }
-        if (a->late < 0) {
-            t = -a->late;
+        if (actor->late < 0) {
+            t = -actor->late;
             q->rot.vx += q->speed.vx * t;
             q->rot.vy += q->speed.vy * t;
             q->rot.vz += q->speed.vz * t;
-            a->rot.vx = (q->rot.vx >> 12) & 0xFFF;
-            a->rot.vy = (q->rot.vy >> 12) & 0xFFF;
-            a->rot.vz = (q->rot.vz >> 12) & 0xFFF;
+            actor->rot.vx = (q->rot.vx >> 12) & 0xFFF;
+            actor->rot.vy = (q->rot.vy >> 12) & 0xFFF;
+            actor->rot.vz = (q->rot.vz >> 12) & 0xFFF;
         }
     }
     return q;
 }
 
 /* Turn to target arg[1] in arg[2] frames. */
-s32 Look(Actor *a) {
-    s16 *arg = a->args;
+s32 Look(Actor *actor) {
+    s16 *arg = actor->args;
     s32 id = arg[1];
     s32 time = arg[2];
     char *name = "Look";
-    BattleChar *c;
+    BattleChar *who;
 
-    stopMove(a, name);
-    reportHop(a, name);
-    stopOvalMove(a, name);
-    stopRotation(a, name);
-    c = lookupTarget(id);
-    if (!c) {
+    stopMove(actor, name);
+    reportHop(actor, name);
+    stopOvalMove(actor, name);
+    stopRotation(actor, name);
+    who = lookupTarget(id);
+    if (!who) {
         errorStop();
     }
-    lookStart(a, &c->actor->pos, time);
+    lookStart(actor, &who->actor->pos, time);
     return 3;
 }
 
 /* Turn to the place in variables arg[1] and up. */
-s32 LookPos(Actor *a) {
-    s16 *arg = a->args;
+s32 LookPos(Actor *actor) {
+    s16 *arg = actor->args;
     char *name = "LookPos";
     s16 *r;
     VECTOR v;
 
-    stopOvalMove(a, name);
-    stopRotation(a, name);
-    r = scriptVar(a, arg[1]);
+    stopOvalMove(actor, name);
+    stopRotation(actor, name);
+    r = scriptVar(actor, arg[1]);
     v.vx = r[0] << 12;
     v.vy = r[2] << 12;
     v.vz = r[1] << 12;
-    lookStart(a, &v, arg[2]);
+    lookStart(actor, &v, arg[2]);
     return 3;
 }
 
 /* Go back to its place in the battle in arg[2] frames. */
-s32 kz_RetMoveT(Actor *a) {
+s32 kz_RetMoveT(Actor *actor) {
     SVECTOR s;
     VECTOR d, v;
     s32 r;
-    s32 t = a->args[2];
-    BattleChar *c;
+    s32 t = actor->args[2];
+    BattleChar *who;
     char *name;
 
     if (t == 0) {
@@ -1664,23 +1664,23 @@ s32 kz_RetMoveT(Actor *a) {
         errorPrint("kz_RetMoveT()\n  RetMoveT\202\314Freme\203p\203\211\203\201\201[\203^\202\252\202O\202\360\216w\222\350\202\263\202\352\202\304\202\242\202\334\202\267\201B\n");
     }
     name = "RetMoveT";
-    stopMove(a, name);
-    reportHop(a, name);
-    stopOvalMove(a, name);
-    c = findBattleChar(a);
-    if (!c) {
+    stopMove(actor, name);
+    reportHop(actor, name);
+    stopOvalMove(actor, name);
+    who = findBattleChar(actor);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_RetMoveT()", gWhoNames[2]);
     }
-    s = c->pos;
+    s = who->pos;
     v.vx = s.vx << 12;
     v.vy = s.vy << 12;
     v.vz = s.vz << 12;
-    dirAndDistGround(&a->pos, &v, &d, &r);
+    dirAndDistGround(&actor->pos, &v, &d, &r);
     r = r / t;
-    a->speed.vx = d.vx * r;
-    a->speed.vz = d.vz * r;
-    a->speed.vy = d.vy * r;
-    moveStart(a, t, &s);
+    actor->speed.vx = d.vx * r;
+    actor->speed.vz = d.vz * r;
+    actor->speed.vy = d.vy * r;
+    moveStart(actor, t, &s);
     return 3;
 }
 
@@ -1690,70 +1690,70 @@ s32 scriptNop14(void) {
 }
 
 /* Keep looking at a bone of another character. */
-void faceLockOnTask(LookTask *t) {
-    actorGetPointPos(t->target->actor, t->bone, &t->actor->look);
+void faceLockOnTask(LookTask *task) {
+    actorGetPointPos(task->target->actor, task->bone, &task->actor->look);
 }
 
 /* Look at bone arg[3] of a character. */
-s32 kz_FaceLockOn(Actor *a) {
-    s16 *arg = a->args;
+s32 kz_FaceLockOn(Actor *actor) {
+    s16 *arg = actor->args;
     s16 kind = arg[1];
     u16 bone = arg[3];
-    BattleChar *c = 0;
-    ActorTask *p;
+    BattleChar *who = 0;
+    ActorTask *task;
     LookTask *t;
 
     switch (kind) {
     case 0:
-        c = lookupCaster(arg[2]);
+        who = lookupCaster(arg[2]);
         break;
     case 1:
-        c = lookupTarget(arg[2]);
+        who = lookupTarget(arg[2]);
         break;
     case 2:
-        c = lookupChar(arg[2]);
+        who = lookupChar(arg[2]);
         break;
     }
-    if (!c) {
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_FaceLockOn()", gWhoNames[arg[1]]);
     }
-    actorGetPointPos(c->actor, (s16)bone, &a->look);
-    p = 0;
-    while ((p = actorTaskNext(p, faceLockOnTask)) != 0) {
-        ActorTask *prev = p->prev;
+    actorGetPointPos(who->actor, (s16)bone, &actor->look);
+    task = 0;
+    while ((task = actorTaskNext(task, faceLockOnTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (p->actor == a) {
-            actorTaskEnd(p);
-            p = prev;
+        if (task->actor == actor) {
+            actorTaskEnd(task);
+            task = prev;
         }
     }
-    t = actorTaskStart(a, faceLockOnTask);
-    t->actor = a;
-    t->target = c;
+    t = actorTaskStart(actor, faceLockOnTask);
+    t->actor = actor;
+    t->target = who;
     t->bone = (s16)bone;
-    actorStartLook(a, 0, 0xE00);
+    actorStartLook(actor, 0, 0xE00);
     return 4;
 }
 
 /* End of FaceLockOn. */
-s32 scriptFaceLockOff(Actor *a) {
-    ActorTask *p = 0;
+s32 scriptFaceLockOff(Actor *actor) {
+    ActorTask *task = 0;
 
-    while ((p = actorTaskNext(p, faceLockOnTask)) != 0) {
-        ActorTask *prev = p->prev;
+    while ((task = actorTaskNext(task, faceLockOnTask)) != 0) {
+        ActorTask *prev = task->prev;
 
-        if (p->actor == a) {
-            actorTaskEnd(p);
-            p = prev;
+        if (task->actor == actor) {
+            actorTaskEnd(task);
+            task = prev;
         }
     }
-    actorStopLook(a, 0);
+    actorStopLook(actor, 0);
     return 1;
 }
 
 /* Which attack it is, and with which hand. */
-s32 Kz_GeAttackData(Actor *a) {
-    s16 *arg = a->args;
+s32 Kz_GeAttackData(Actor *actor) {
+    s16 *arg = actor->args;
     BattleAction *p = getAction();
     s16 *kind, *hand;
 
@@ -1761,8 +1761,8 @@ s32 Kz_GeAttackData(Actor *a) {
         errorPrint(IS_NULL, "Kz_GeAttackData()", "GET_ACTION");
         return 3;
     }
-    kind = scriptVar(a, arg[1]);
-    hand = scriptVar(a, arg[2]);
+    kind = scriptVar(actor, arg[1]);
+    hand = scriptVar(actor, arg[2]);
     *kind = p->which;
     *hand = gAttackHand;
     return 3;
@@ -1770,9 +1770,9 @@ s32 Kz_GeAttackData(Actor *a) {
 
 /* How many frames to blend from the attack before into this one. The table is in
  * the files of the model: [other hand + (attack before + 1) * 2][attack][hand]. */
-s32 Kz_GetHokanFrame(Actor *a) {
-    s16 *arg = a->args;
-    u8 *h = actorGetFileHead(a);
+s32 Kz_GetHokanFrame(Actor *actor) {
+    s16 *arg = actor->args;
+    u8 *h = actorGetFileHead(actor);
     BattleAction *q = getAction();
     BattleAction *n;
     u8 *e;
@@ -1785,7 +1785,7 @@ s32 Kz_GetHokanFrame(Actor *a) {
     }
     e = &h[4 + (((gAttackHand ^ 1) + (gAttackBefore + 1) * 2) * 8 + q->which * 2 + gAttackHand) * 2];
     b = *e;
-    *scriptVar(a, arg[1]) = b;
+    *scriptVar(actor, arg[1]) = b;
     gAttackBefore = n->which;
     return 2;
 }
@@ -1796,221 +1796,221 @@ s32 scriptNop87(void) {
 }
 
 /* The next ones put something about the caster (arg[1] = 0) or the target (1) in variable arg[2]. */
-s32 kz_GetCommon(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetCommon(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetCommon()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->common;
+    *scriptVar(actor, arg[2]) = who->common;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: hitKind. Arguments: which character, variable. */
-s32 kz_GetHitType(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetHitType(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetHitType()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->hitKind;
+    *scriptVar(actor, arg[2]) = who->hitKind;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: 1 if it is dead. Arguments: which character, variable. */
-s32 kz_GetDeath(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetDeath(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetDeath()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = ((Dead *)&c->flags)->dead;
+    *scriptVar(actor, arg[2]) = ((Dead *)&who->flags)->dead;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: the lower half of its flags. Arguments: which character,
  * variable. */
-s32 kz_GetStatusL(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetStatusL(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetStatusL()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = ((u16 *)&c->flags)[0];
+    *scriptVar(actor, arg[2]) = ((u16 *)&who->flags)[0];
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: the upper half of its flags. Arguments: which character,
  * variable. */
-s32 kz_GetStatusH(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetStatusH(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetStatusH()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = ((u16 *)&c->flags)[1];
+    *scriptVar(actor, arg[2]) = ((u16 *)&who->flags)[1];
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: its status bits, part 0. Arguments: which character,
  * variable. */
-s32 kz_GetBtStatus0(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetBtStatus0(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetBtStatus0()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->status0;
+    *scriptVar(actor, arg[2]) = who->status0;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: its status bits, part 1. Arguments: which character,
  * variable. */
-s32 kz_GetBtStatus1(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetBtStatus1(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetBtStatus1()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->status1;
+    *scriptVar(actor, arg[2]) = who->status1;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: its status bits, part 2. Arguments: which character,
  * variable. */
-s32 kz_GetBtStatus2(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetBtStatus2(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetBtStatus2()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->status2;
+    *scriptVar(actor, arg[2]) = who->status2;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: its status bits, part 3. Arguments: which character,
  * variable. */
-s32 kz_GetBtStatus3(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetBtStatus3(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetBtStatus3()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->status3;
+    *scriptVar(actor, arg[2]) = who->status3;
     return 3;
 }
 
 /* Its element */
-s32 kz_GetAttrib(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetAttrib(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetAttrib()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->element;
+    *scriptVar(actor, arg[2]) = who->element;
     return 3;
 }
 
 /* It is a monster */
-s32 kz_GetMonBit(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetMonBit(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetMonBit()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->model >> 15;
+    *scriptVar(actor, arg[2]) = who->model >> 15;
     return 3;
 }
 
 /* Script command: put a value of a character into a variable: its sex. Arguments: which character, variable. */
-s32 kz_GetOption(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetOption(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetOption()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->sex;
+    *scriptVar(actor, arg[2]) = who->sex;
     return 3;
 }
 
 /* Take it out of the battle. */
-s32 kz_Erase(Actor *a) {
-    BattleChar *c = findBattleChar(a);
+s32 kz_Erase(Actor *actor) {
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_Erase()", gWhoNames[2]);
     }
-    c->flags &= ~2;
+    who->flags &= ~2;
     return 2;
 }
 
 /* A number that scripts can leave for each other. */
-s32 scriptGetSignal(Actor *a) {
-    s16 *r = scriptVar(a, a->args[1]);
+s32 scriptGetSignal(Actor *actor) {
+    s16 *r = scriptVar(actor, actor->args[1]);
 
-    *r = a->signal;
+    *r = actor->signal;
     return 2;
 }
 
 /* Script command: give its actor a signal, for others to see. */
-s32 scriptSetSignal(Actor *a) {
-    a->signal = a->args[1];
+s32 scriptSetSignal(Actor *actor) {
+    actor->signal = actor->args[1];
     return 2;
 }
 
 /* Script command: put the model number of its own character into a variable. */
-s32 kz_GetModelNum(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleChar(a);
+s32 kz_GetModelNum(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleChar(actor);
 
-    if (!c) {
-        errorPrint("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", gWhoNames[2], a);
+    if (!who) {
+        errorPrint("%s\n  %s\x82\xC5\x8E\xA9\x95\xAA\x82\xCC\x8F\xEE\x95\xF1\x82\xAA\x8C\xA9\x82\xC2\x82\xA9\x82\xE8\x82\xDC\x82\xB9\x82\xF1\x82\xC5\x82\xB5\x82\xBD\x81\x42\n%x\n", "kz_GetModelNum()", gWhoNames[2], actor);
     }
-    *scriptVar(a, arg[1]) = c->model & 0x7FFF;
+    *scriptVar(actor, arg[1]) = who->model & 0x7FFF;
     return 2;
 }
 
 /* Script command: put bits 4 to 6 of the flags of its own character into a variable. */
-s32 kz_GetPnum(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleChar(a);
+s32 kz_GetPnum(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetPnum()", gWhoNames[2]);
     }
-    *scriptVar(a, arg[1]) = (c->flags >> 4) & 7;
+    *scriptVar(actor, arg[1]) = (who->flags >> 4) & 7;
     return 2;
 }
 
 /* How many targets there are, and which one this is. */
-s32 kz_GetNumberTarget(Actor *a) {
-    s16 *arg = a->args;
+s32 kz_GetNumberTarget(Actor *actor) {
+    s16 *arg = actor->args;
     s16 *count, *index;
-    BattleChar *p;
+    BattleChar *who;
     s32 n, me;
 
-    count = scriptVar(a, arg[1]);
-    index = scriptVar(a, arg[2]);
+    count = scriptVar(actor, arg[1]);
+    index = scriptVar(actor, arg[2]);
     n = 0;
     me = -1;
     while (1) {
-        p = lookupTarget(n);
-        if (p == 0) {
+        who = lookupTarget(n);
+        if (who == 0) {
             break;
         }
-        if (p->actor == a) {
+        if (who->actor == actor) {
             me = n;
         }
         n++;
@@ -2024,50 +2024,50 @@ s32 kz_GetNumberTarget(Actor *a) {
 }
 
 /* It has the Masamune (Grandleon in Japan) ... */
-s32 kz_CheckEquipGrandorion(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleChar(a);
+s32 kz_CheckEquipGrandorion(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_CheckEquipGrandorion()", gWhoNames[2]);
     }
-    *scriptVar(a, arg[1]) = (c->flags >> 13) & 1;
+    *scriptVar(actor, arg[1]) = (who->flags >> 13) & 1;
     return 2;
 }
 
 /* ... the Hero's Shield ... */
-s32 kz_CheckEquipBraveShield(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleChar(a);
+s32 kz_CheckEquipBraveShield(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_CheckEquipBraveShield()", gWhoNames[2]);
     }
-    *scriptVar(a, arg[1]) = (c->flags >> 14) & 1;
+    *scriptVar(actor, arg[1]) = (who->flags >> 14) & 1;
     return 2;
 }
 
 /* ... the Hero's Medal. */
-s32 kz_CheckEquipBraveGoods(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleChar(a);
+s32 kz_CheckEquipBraveGoods(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_CheckEquipBraveGoods()", gWhoNames[2]);
     }
-    *scriptVar(a, arg[1]) = (c->flags >> 15) & 1;
+    *scriptVar(actor, arg[1]) = (who->flags >> 15) & 1;
     return 2;
 }
 
 /* Script command: put a value of a character into a variable: its damage. Arguments: which character, variable. */
-s32 kz_GetBeta(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = findBattleCharFirst(a, arg[1]);
+s32 kz_GetBeta(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = findBattleCharFirst(actor, arg[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_GetBeta()", gWhoNames[arg[1]]);
     }
-    *scriptVar(a, arg[2]) = c->damage;
+    *scriptVar(actor, arg[2]) = who->damage;
     return 3;
 }
 
@@ -2075,18 +2075,18 @@ s32 kz_GetBeta(Actor *a) {
 void partBlinkStep(BlinkTask *task, s32 again) {
     s32 n = again;
     BlinkTask *t = task;
-    Actor *a = t->actor;
+    Actor *actor = t->actor;
 
     if (t->on == 0) {
         t->on = 1;
         t->time += t->timeOn;
-        actorSetMeshFlags(a, t->a, 1);
-        actorClearMeshFlags(a, t->b, 1);
+        actorSetMeshFlags(actor, t->a, 1);
+        actorClearMeshFlags(actor, t->b, 1);
     } else {
         t->on = 0;
         t->time += t->timeOff;
-        actorSetMeshFlags(a, t->b, 1);
-        actorClearMeshFlags(a, t->a, 1);
+        actorSetMeshFlags(actor, t->b, 1);
+        actorClearMeshFlags(actor, t->a, 1);
     }
     if (t->time < 0) {
         if (n > 0) {
@@ -2100,18 +2100,18 @@ void partBlinkStep(BlinkTask *task, s32 again) {
 }
 
 /* Task: blink, the next step whenever its time is over. */
-void partBlinkTask(BlinkTask *t) {
-    s16 v = t->time - gFrames;
+void partBlinkTask(BlinkTask *task) {
+    s16 v = task->time - gFrames;
 
-    t->time = v;
+    task->time = v;
     if (v < 0) {
-        partBlinkStep(t, 8);
+        partBlinkStep(task, 8);
     }
 }
 
 /* Start it: parts arg[1] and arg[2], times arg[3] and arg[4]. */
-s32 scriptPartBlink(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptPartBlink(Actor *actor) {
+    s16 *arg = actor->args;
     u16 x = arg[1];
     s16 xs = arg[1];
     s32 y = (u16)arg[2];
@@ -2123,13 +2123,13 @@ s32 scriptPartBlink(Actor *a) {
         BlinkTask *prev = (BlinkTask *)t->prev;
 
         p = t;
-        if (p->actor == a && p->a == xs && p->b == ys) {
+        if (p->actor == actor && p->a == xs && p->b == ys) {
             actorTaskEnd(t);
             t = prev;
         }
     }
-    p = actorTaskStart(a, partBlinkTask);
-    p->actor = a;
+    p = actorTaskStart(actor, partBlinkTask);
+    p->actor = actor;
     p->on = 0;
     p->time = 0;
     p->a = x;
@@ -2140,111 +2140,111 @@ s32 scriptPartBlink(Actor *a) {
 }
 
 /* Stop it. */
-s32 scriptPartBlinkOff(Actor *a) {
-    s16 *arg = a->args;
-    BlinkTask *t = 0;
+s32 scriptPartBlinkOff(Actor *actor) {
+    s16 *arg = actor->args;
+    BlinkTask *task = 0;
 
-    while ((t = actorTaskNext(t, partBlinkTask)) != 0) {
-        BlinkTask *prev = (BlinkTask *)t->prev;
+    while ((task = actorTaskNext(task, partBlinkTask)) != 0) {
+        BlinkTask *prev = (BlinkTask *)task->prev;
 
-        if (t->actor == a && t->a == arg[1] && t->b == arg[2]) {
-            actorTaskEnd(t);
-            t = prev;
+        if (task->actor == actor && task->a == arg[1] && task->b == arg[2]) {
+            actorTaskEnd(task);
+            task = prev;
         }
     }
     return 3;
 }
 
 /* Show weapon arg[1], or both. */
-s32 scriptShowWeapon(Actor *a) {
-    s32 i = a->args[1];
+s32 scriptShowWeapon(Actor *actor) {
+    s32 i = actor->args[1];
 
     if (i < 2) {
         if (i >= 0) {
-            a->held[i].hidden = 0;
+            actor->held[i].hidden = 0;
             goto end;
         }
     }
-    a->held[1].hidden = 0;
-    a->held[0].hidden = 0;
+    actor->held[1].hidden = 0;
+    actor->held[0].hidden = 0;
 end:
     return 2;
 }
 
 /* Hide it. */
-s32 scriptHideWeapon(Actor *a) {
-    s32 i = a->args[1];
+s32 scriptHideWeapon(Actor *actor) {
+    s32 i = actor->args[1];
 
     if (i < 2) {
         if (i >= 0) {
-            a->held[i].hidden = 1;
+            actor->held[i].hidden = 1;
             goto end;
         }
     }
-    a->held[1].hidden = 1;
-    a->held[0].hidden = 1;
+    actor->held[1].hidden = 1;
+    actor->held[0].hidden = 1;
 end:
     return 2;
 }
 
 /* Color of the whole character. */
-s32 scriptColor(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptColor(Actor *actor) {
+    s16 *arg = actor->args;
 
-    actorSetColor(a, longArg(arg + 1));
+    actorSetColor(actor, longArg(arg + 1));
     return 3;
 }
 
 /* Transparency: 0 none, else 1 + the kind. */
-s32 scriptBlend(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptBlend(Actor *actor) {
+    s16 *arg = actor->args;
 
     if (arg[1]) {
-        actorSetFlags(a, ACTOR_TRANSLUCENT);
-        actorSetBlend(a, arg[1] - 1);
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        actorSetBlend(actor, arg[1] - 1);
     } else {
-        actorClearFlags(a, ACTOR_TRANSLUCENT);
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
     }
     return 2;
 }
 
 /* Place of the texture. */
-s32 scriptTexturePos(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptTexturePos(Actor *actor) {
+    s16 *arg = actor->args;
     u16 y = arg[2];
 
-    a->tpage = (a->tpage & 0xFFE0) | (((s16)(y & 0x100) >> 4) | (((u16)arg[1] & 0x3FF) >> 6) | ((y & 0x200) << 2));
+    actor->tpage = (actor->tpage & 0xFFE0) | (((s16)(y & 0x100) >> 4) | (((u16)arg[1] & 0x3FF) >> 6) | ((y & 0x200) << 2));
     return 3;
 }
 
 /* Place of its colors (CLUT). */
-s32 scriptClutPos(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptClutPos(Actor *actor) {
+    s16 *arg = actor->args;
 
-    a->clut = ((u16)arg[2] << 6) | (((u16)arg[1] >> 4) & 0x3F);
+    actor->clut = ((u16)arg[2] << 6) | (((u16)arg[1] >> 4) & 0x3F);
     return 3;
 }
 
 /* Script command: the actor has a shadow. */
-s32 scriptShadowOn(Actor *a) {
-    actorSetFlags(a, ACTOR_SHADOW);
+s32 scriptShadowOn(Actor *actor) {
+    actorSetFlags(actor, ACTOR_SHADOW);
     return 1;
 }
 
 /* Script command: it has none. */
-s32 scriptShadowOff(Actor *a) {
-    actorClearFlags(a, ACTOR_SHADOW);
+s32 scriptShadowOff(Actor *actor) {
+    actorClearFlags(actor, ACTOR_SHADOW);
     return 1;
 }
 
 /* Show the damage of this one now. */
-s32 kz_CallDamage(Actor *a) {
-    BattleChar *c = findBattleCharFirst(a, 1);
+s32 kz_CallDamage(Actor *actor) {
+    BattleChar *who = findBattleCharFirst(actor, 1);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_CallDamage()", gWhoNames[1]);
     }
-    numberShowTarget(c);
+    numberShowTarget(who);
     return 1;
 }
 
@@ -2252,63 +2252,63 @@ s32 kz_CallDamage(Actor *a) {
  * this function, so it looks for target 0x27BD, half of its own first instruction. */
 s32 kz_CallDamageTarget(void) {
     s16 *arg;
-    BattleChar *c;
+    BattleChar *who;
 
-    c = lookupTarget(arg[1]);
-    if (c == 0) {
+    who = lookupTarget(arg[1]);
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_CallDamageTarget()", gWhoNames[1]);
     }
-    numberShowTarget(c);
+    numberShowTarget(who);
     return 2;
 }
 
 /* Other eyes. */
-s32 kz_ChgEye(Actor *a) {
-    BattleChar *c = findBattleChar(a);
+s32 kz_ChgEye(Actor *actor) {
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_ChgEye()", gWhoNames[2]);
     }
-    if ((c->flags >> 12) & 1) {
-        actorSetEyes(a, a->args[1]);
+    if ((who->flags >> 12) & 1) {
+        actorSetEyes(actor, actor->args[1]);
     }
     return 2;
 }
 
 /* Let the eyes blink. */
-s32 kz_BlinkOn(Actor *a) {
-    BattleChar *c = findBattleChar(a);
+s32 kz_BlinkOn(Actor *actor) {
+    BattleChar *who = findBattleChar(actor);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_BlinkOn()", gWhoNames[2]);
     }
-    if ((c->flags >> 12) & 1) {
-        actorSetFlags(a, ACTOR_BLINKS);
+    if ((who->flags >> 12) & 1) {
+        actorSetFlags(actor, ACTOR_BLINKS);
     }
     return 1;
 }
 
 /* Script command: the actor does not blink any more, its eyes are open. */
-s32 scriptBlinkOff(Actor *a) {
-    actorClearFlags(a, ACTOR_BLINKS);
-    actorSetEyes(a, 0);
+s32 scriptBlinkOff(Actor *actor) {
+    actorClearFlags(actor, ACTOR_BLINKS);
+    actorSetEyes(actor, 0);
     return 1;
 }
 
 /* Start a camera script, unless it was the last one. */
-s32 scriptCamera(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptCamera(Actor *actor) {
+    s16 *arg = actor->args;
     s32 name = arg[1] | (arg[2] << 16);
 
     if ((gCameraStartedLast & 0xFFFFFF) != (name & 0xFFFFFF)) {
-        Resource *r = 0;
-        Resource *own = a->model->file;
+        Resource *res = 0;
+        Resource *own = actor->model->file;
 
         if (own) {
-            r = fileFindResource(0xC, name, own->flags & 0x3F);
+            res = fileFindResource(0xC, name, own->flags & 0x3F);
         }
-        if (r) {
-            cameraScriptStartRes(r);
+        if (res) {
+            cameraScriptStartRes(res);
         } else {
             cameraScriptStartByName(name);
         }
@@ -2324,19 +2324,19 @@ s32 scriptCameraStop(void) {
 }
 
 /* Start a particle generator, unless it was the last one. */
-s32 scriptGenerator(Actor *a) {
-    s16 *arg = a->args;
-    Resource *r = 0;
+s32 scriptGenerator(Actor *actor) {
+    s16 *arg = actor->args;
+    Resource *res = 0;
     s32 name = arg[1] | (arg[2] << 16);
 
     if ((gGenStartedLast & 0xFFFFFF) != (name & 0xFFFFFF)) {
         Resource *own = gAttackResources;
 
         if (own || (own = gEffectFile)) {
-            r = fileFindResource(0x10, name, own->flags & 0x3F);
+            res = fileFindResource(0x10, name, own->flags & 0x3F);
         }
-        if (r) {
-            timelineStartNow(resourceData(r), r->name);
+        if (res) {
+            timelineStartNow(resourceData(res), res->name);
         } else {
             timelineStartByName(name);
         }
@@ -2346,17 +2346,17 @@ s32 scriptGenerator(Actor *a) {
 }
 
 /* The same, always. */
-s32 scriptGeneratorAlways(Actor *a) {
-    s16 *arg = a->args;
-    Resource *r = 0;
+s32 scriptGeneratorAlways(Actor *actor) {
+    s16 *arg = actor->args;
+    Resource *res = 0;
     s32 name = arg[1] | (arg[2] << 16);
     Resource *own = gAttackResources;
 
     if (own || (own = gEffectFile)) {
-        r = fileFindResource(0x10, name, own->flags & 0x3F);
+        res = fileFindResource(0x10, name, own->flags & 0x3F);
     }
-    if (r) {
-        timelineStartNow(resourceData(r), r->name);
+    if (res) {
+        timelineStartNow(resourceData(res), res->name);
     } else {
         timelineStartByName(name);
     }
@@ -2421,25 +2421,25 @@ void screenColorTask(ColorTask *task) {
 }
 
 /* Start it: arg[1] frames, transparency arg[2], from color arg[3] to arg[5]. */
-s32 scriptScreenColor(Actor *a) {
+s32 scriptScreenColor(Actor *actor) {
     CVECTOR c, d;
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s16 t = arg[1];
-    ColorTask *q;
+    ColorTask *task;
 
     if (t > 0) {
-        q = actorTaskStart(a, screenColorTask);
-        q->actor = a;
-        q->time = t + a->late;
-        q->n = arg[2];
+        task = actorTaskStart(actor, screenColorTask);
+        task->actor = actor;
+        task->time = t + actor->late;
+        task->n = arg[2];
         *(u32 *)&c = longArg(arg + 3);
         *(u32 *)&d = longArg(arg + 5);
-        startColor(q, c, d, t);
-        q->to = d;
-        if (a->late < 0) {
-            q->r += q->dr * -a->late;
-            q->g += q->dg * -a->late;
-            q->b += q->db * -a->late;
+        startColor(task, c, d, t);
+        task->to = d;
+        if (actor->late < 0) {
+            task->r += task->dr * -actor->late;
+            task->g += task->dg * -actor->late;
+            task->b += task->db * -actor->late;
         }
     }
     return 7;
@@ -2449,7 +2449,7 @@ s32 scriptScreenColor(Actor *a) {
 void actorColorTask(ColorTask *task) {
     CVECTOR c;
     ColorTask *q = task;
-    Actor *a = task->actor;
+    Actor *actor = task->actor;
     s32 x, y, z;
     s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
@@ -2458,16 +2458,16 @@ void actorColorTask(ColorTask *task) {
     c.g = (u16)q->g >> 4;
     c.b = (u16)q->b >> 4;
     c.cd = 0;
-    *(u32 *)&a->color = *(u32 *)&c;
+    *(u32 *)&actor->color = *(u32 *)&c;
     q->time -= gFrames;
     if (q->time <= 0) {
-        *(u32 *)&a->color = *(u32 *)&q->to;
+        *(u32 *)&actor->color = *(u32 *)&q->to;
         actorTaskEnd(task);
     }
 }
 
 /* Start it: arguments as for scriptScreenColor. */
-s32 scriptColorFade(Actor *a) {
+s32 scriptColorFade(Actor *actor) {
     CVECTOR c, e;
     ColorTask *n, *prev, *r;
     s16 *arg;
@@ -2478,27 +2478,27 @@ s32 scriptColorFade(Actor *a) {
     r = 0;
     while ((r = actorTaskNext(r, actorColorTask)) != 0) {
         prev = (ColorTask *)r->prev;
-        if (r->actor == a) {
+        if (r->actor == actor) {
             actorTaskEnd(r);
             r = prev;
         }
     }
-    arg = a->args;
+    arg = actor->args;
     h = arg[1];
     t = arg[1];
     if (h > 0) {
-        n = actorTaskStart(a, actorColorTask);
-        n->actor = a;
+        n = actorTaskStart(actor, actorColorTask);
+        n->actor = actor;
         n->time = t;
         n->n = arg[2];
         *(u32 *)&c = longArg(arg + 3);
         *(u32 *)&e = longArg(arg + 5);
         startColor(n, c, e, h);
         n->to = e;
-        *(u32 *)&a->color = *(u32 *)&c;
-        if (a->late < 0) {
-            if ((s16)(t + a->late) > 0) {
-                s16 m = -a->late;
+        *(u32 *)&actor->color = *(u32 *)&c;
+        if (actor->late < 0) {
+            if ((s16)(t + actor->late) > 0) {
+                s16 m = -actor->late;
 
                 x = n->dr * m;
                 y = n->dg * m;
@@ -2510,21 +2510,21 @@ s32 scriptColorFade(Actor *a) {
                 c.g = (u16)n->g >> 4;
                 c.b = (u16)n->b >> 4;
                 c.cd = 0;
-                *(u32 *)&a->color = *(u32 *)&c;
+                *(u32 *)&actor->color = *(u32 *)&c;
                 n->time -= m;
             } else {
-                actorSetColor(a, longArg(arg + 5));
+                actorSetColor(actor, longArg(arg + 5));
                 actorTaskEnd(n);
             }
         }
     } else {
-        actorSetColor(a, longArg(arg + 5));
+        actorSetColor(actor, longArg(arg + 5));
     }
     if (arg[2] != 0) {
-        actorSetFlags(a, ACTOR_TRANSLUCENT);
-        actorSetBlend(a, arg[2] - 1);
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        actorSetBlend(actor, arg[2] - 1);
     } else {
-        actorClearFlags(a, ACTOR_TRANSLUCENT);
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
     }
     return 7;
 }
@@ -2533,26 +2533,26 @@ s32 scriptColorFade(Actor *a) {
 void meshColorTask(ColorTask *task) {
     s32 unused[2];
     ColorTask *q = task;
-    Actor *a = task->actor;
+    Actor *actor = task->actor;
     s32 x, y, z;
     s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
     stepColor(task, q, t);
-    a->colors[q->n].r = (u16)q->r >> 4;
-    a->colors[q->n].g = (u16)q->g >> 4;
-    a->colors[q->n].b = (u16)q->b >> 4;
+    actor->colors[q->n].r = (u16)q->r >> 4;
+    actor->colors[q->n].g = (u16)q->g >> 4;
+    actor->colors[q->n].b = (u16)q->b >> 4;
     q->time -= gFrames;
     if (q->time <= 0) {
-        copyRGB(a->colors[q->n], q->to);
+        copyRGB(actor->colors[q->n], q->to);
         actorTaskEnd(task);
     }
 }
 
 /* Start it: part arg[1], arg[2] frames, transparency arg[3], from color arg[4] to arg[6]. */
-s32 scriptMeshColorFade(Actor *a) {
+s32 scriptMeshColorFade(Actor *actor) {
     CVECTOR c, e;
     ColorTask *n, *prev, *r;
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     s16 t = arg[2];
     s16 i = arg[1];
     s32 h = arg[1];
@@ -2562,7 +2562,7 @@ s32 scriptMeshColorFade(Actor *a) {
     while ((r = actorTaskNext(r, meshColorTask)) != 0) {
         prev = (ColorTask *)r->prev;
         n = r;
-        if (r->actor == a && r->n == h) {
+        if (r->actor == actor && r->n == h) {
             actorTaskEnd(r);
             r = prev;
         }
@@ -2570,16 +2570,16 @@ s32 scriptMeshColorFade(Actor *a) {
     *(u32 *)&c = (u16)arg[4] | ((u16)arg[5] << 16);
     *(u32 *)&e = (u16)arg[6] | ((u16)arg[7] << 16);
     if (t > 0) {
-        n = actorTaskStart(a, meshColorTask);
-        n->actor = a;
+        n = actorTaskStart(actor, meshColorTask);
+        n->actor = actor;
         n->time = t;
         n->n = i;
         startColor(n, c, e, t);
         n->to = e;
-        copyRGB(a->colors[i], c);
-        if (a->late < 0) {
-            if ((s16)(t + a->late) > 0) {
-                s16 m = -a->late;
+        copyRGB(actor->colors[i], c);
+        if (actor->late < 0) {
+            if ((s16)(t + actor->late) > 0) {
+                s16 m = -actor->late;
 
                 x = n->dr * m;
                 y = n->dg * m;
@@ -2591,21 +2591,21 @@ s32 scriptMeshColorFade(Actor *a) {
                 c.g = (u16)n->g >> 4;
                 c.b = (u16)n->b >> 4;
                 c.cd = 0;
-                copyRGB(a->colors[i], c);
+                copyRGB(actor->colors[i], c);
                 n->time -= m;
             } else {
-                copyRGB(a->colors[i], e);
+                copyRGB(actor->colors[i], e);
                 actorTaskEnd(n);
             }
         }
     } else {
-        copyRGB(a->colors[i], e);
+        copyRGB(actor->colors[i], e);
     }
     if (arg[3] != 0) {
-        actorSetMeshFlags(a, i, 2);
-        actorSetMeshFlags(a, i, (arg[3] - 1) << 2);
+        actorSetMeshFlags(actor, i, 2);
+        actorSetMeshFlags(actor, i, (arg[3] - 1) << 2);
     } else {
-        actorClearMeshFlags(a, i, 2);
+        actorClearMeshFlags(actor, i, 2);
     }
     return 8;
 }
@@ -2614,7 +2614,7 @@ s32 scriptMeshColorFade(Actor *a) {
 void softFadeTask(ColorTask *task) {
     CVECTOR c;
     ColorTask *q = task;
-    Actor *a = task->actor;
+    Actor *actor = task->actor;
     s32 x, y, z;
     s16 t = ((s32)task->time > (s32)gFrames) ? gFrames : (s32)task->time;
 
@@ -2623,23 +2623,23 @@ void softFadeTask(ColorTask *task) {
     c.g = (u16)q->g >> 4;
     c.b = (u16)q->b >> 4;
     c.cd = 0;
-    *(u32 *)&a->color = *(u32 *)&c;
+    *(u32 *)&actor->color = *(u32 *)&c;
     q->time -= gFrames;
     if (q->time <= 0) {
-        *(u32 *)&a->color = *(u32 *)&q->to;
-        actorClearFlags(a, ACTOR_TRANSLUCENT);
-        actorSetBlend(a, 0);
-        actorResetDraw(a);
+        *(u32 *)&actor->color = *(u32 *)&q->to;
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
+        actorSetBlend(actor, 0);
+        actorResetDraw(actor);
         actorTaskEnd(task);
     }
 }
 
 /* Arg[1] frames, from color arg[2] to arg[4].
  * Original bug: if the command comes too late, the color at the end is never read. */
-s32 kz_SoftFadeRGB(Actor *a) {
+s32 kz_SoftFadeRGB(Actor *actor) {
     CVECTOR c, e;
     ColorTask *n, *prev, *r;
-    BattleChar *o;
+    BattleChar *who;
     s32 v;
     s16 *arg;
     s16 t;
@@ -2647,24 +2647,24 @@ s32 kz_SoftFadeRGB(Actor *a) {
     r = 0;
     while ((r = actorTaskNext(r, softFadeTask)) != 0) {
         prev = (ColorTask *)r->prev;
-        if (r->actor == a) {
+        if (r->actor == actor) {
             actorTaskEnd(r);
             r = prev;
         }
     }
-    arg = a->args;
+    arg = actor->args;
     t = arg[1];
-    if (t + a->late > 0) {
-        n = actorTaskStart(a, softFadeTask);
-        n->actor = a;
+    if (t + actor->late > 0) {
+        n = actorTaskStart(actor, softFadeTask);
+        n->actor = actor;
         n->time = t;
         *(u32 *)&c = longArg(arg + 2);
         *(u32 *)&e = longArg(arg + 4);
         startColor(n, c, e, t);
         n->to = e;
-        if (a->late < 0) {
+        if (actor->late < 0) {
             s16 x, y, z;
-            s16 m = -a->late;
+            s16 m = -actor->late;
 
             x = n->dr * m;
             y = n->dg * m;
@@ -2677,56 +2677,56 @@ s32 kz_SoftFadeRGB(Actor *a) {
             c.b = (u16)n->b >> 4;
             c.cd = 0;
         }
-        *(u32 *)&a->color = *(u32 *)&c;
-        actorSetFlags(a, ACTOR_TRANSLUCENT);
-        actorSetDraw(a, actorDrawFading);
-        o = findBattleChar(a);
-        if (!o) {
+        *(u32 *)&actor->color = *(u32 *)&c;
+        actorSetFlags(actor, ACTOR_TRANSLUCENT);
+        actorSetDraw(actor, actorDrawFading);
+        who = findBattleChar(actor);
+        if (!who) {
             errorPrint(NOT_FOUND, "kz_SoftFadeRGB()", gWhoNames[arg[2]]);
         }
         v = 0x3D40;
-        if (!((o->flags >> 10) & 1)) {
+        if (!((who->flags >> 10) & 1)) {
             v = 0x3CC0;
         }
-        a->whiteClut = v;
+        actor->whiteClut = v;
     } else {
-        *(u32 *)&a->color = *(u32 *)&e;
-        actorClearFlags(a, ACTOR_TRANSLUCENT);
-        actorSetBlend(a, 0);
-        actorResetDraw(a);
+        *(u32 *)&actor->color = *(u32 *)&e;
+        actorClearFlags(actor, ACTOR_TRANSLUCENT);
+        actorSetBlend(actor, 0);
+        actorResetDraw(actor);
     }
     return 6;
 }
 
 /* End it at once. */
-void softFadeStop(Actor *a) {
-    ColorTask *t = 0;
+void softFadeStop(Actor *actor) {
+    ColorTask *task = 0;
 
-    while ((t = actorTaskNext(t, softFadeTask)) != 0) {
-        ColorTask *prev = (ColorTask *)t->prev;
+    while ((task = actorTaskNext(task, softFadeTask)) != 0) {
+        ColorTask *prev = (ColorTask *)task->prev;
 
-        if (t->actor == a) {
-            *(s32 *)&a->color = *(s32 *)&t->to;
-            actorClearFlags(a, ACTOR_TRANSLUCENT);
-            actorSetBlend(a, 0);
-            actorResetDraw(a);
-            actorTaskEnd(t);
-            t = prev;
+        if (task->actor == actor) {
+            *(s32 *)&actor->color = *(s32 *)&task->to;
+            actorClearFlags(actor, ACTOR_TRANSLUCENT);
+            actorSetBlend(actor, 0);
+            actorResetDraw(actor);
+            actorTaskEnd(task);
+            task = prev;
         }
     }
 }
 
 /* Put a light at a bone of the caster or the target. arg[2]: light, bone << 8. */
-s32 kz_LightPosEL(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_LightPosEL(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
 
     if (arg[1] == 0) {
-        c = findCaster(a);
+        who = findCaster(actor);
     } else {
-        c = findTarget(a);
+        who = findTarget(actor);
     }
-    if (!c) {
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_LightPosEL()", gWhoNames[arg[1]]);
     }
     {
@@ -2735,14 +2735,14 @@ s32 kz_LightPosEL(Actor *a) {
 
         i = k & 0xFF;
         k >>= 8;
-        actorGetPointPos(c->actor, k, &gLights[i].pos);
+        actorGetPointPos(who->actor, k, &gLights[i].pos);
     }
     return 3;
 }
 
 /* Put light arg[1] at a place. */
-s32 scriptLightPos(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptLightPos(Actor *actor) {
+    s16 *arg = actor->args;
 
     gLights[arg[1]].pos.vx = arg[2];
     gLights[arg[1]].pos.vy = arg[3];
@@ -2751,66 +2751,66 @@ s32 scriptLightPos(Actor *a) {
 }
 
 /* Change how strong a light is. A newer task for the same light ends this one. */
-void Kz_procLight(LightTask *t) {
+void Kz_procLight(LightTask *task) {
     s32 i;
-    BattleChar *p;
+    BattleChar *who;
 
-    if (gLightTasks[t->light] == 1) {
-        gLights[t->light].brightness += t->speed * gFrames;
-        if (gLights[t->light].brightness < 0) {
-            gLights[t->light].brightness = 0;
+    if (gLightTasks[task->light] == 1) {
+        gLights[task->light].brightness += task->speed * gFrames;
+        if (gLights[task->light].brightness < 0) {
+            gLights[task->light].brightness = 0;
         }
-        t->time -= gFrames;
-        if (t->time <= 0) {
-            actorTaskEnd(t);
-            gLightTasks[t->light]--;
-            if (gLightTasks[t->light] < 0) {
+        task->time -= gFrames;
+        if (task->time <= 0) {
+            actorTaskEnd(task);
+            gLightTasks[task->light]--;
+            if (gLightTasks[task->light] < 0) {
                 errorPrint(NO_NEW_LIGHT);
             }
             i = 0;
-            while ((p = lookupCaster(i)) != 0) {
-                actorClearFlags(p->actor, 0x100);
+            while ((who = lookupCaster(i)) != 0) {
+                actorClearFlags(who->actor, 0x100);
                 i++;
             }
             i = 0;
-            while ((p = lookupTarget(i)) != 0) {
-                actorClearFlags(p->actor, 0x100);
+            while ((who = lookupTarget(i)) != 0) {
+                actorClearFlags(who->actor, 0x100);
                 i++;
             }
         }
     } else {
-        ((void (*)())actorTaskEnd)(); /* t is still in the right register */
-        gLightTasks[t->light]--;
-        if (gLightTasks[t->light] < 0) {
+        ((void (*)())actorTaskEnd)(); /* task is still in the right register */
+        gLightTasks[task->light]--;
+        if (gLightTasks[task->light] < 0) {
             errorPrint(NO_NEW_LIGHT);
         }
     }
 }
 
 /* Start it: light arg[1], color arg[2], arg[4]: falloff, strength from arg[5] to arg[6] in arg[7] frames. */
-s32 scriptLight(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptLight(Actor *actor) {
+    s16 *arg = actor->args;
     u16 k = arg[1];
-    LightTask *t;
+    LightTask *task;
     s32 i;
-    BattleChar *p;
+    BattleChar *who;
 
     *(s32 *)&gLights[k].color = longArg(arg + 2);
     gLights[k].falloff = arg[4];
     gLights[k].brightness = arg[5];
-    t = actorTaskStart(a, Kz_procLight);
-    t->actor = a;
-    t->light = k;
-    t->time = arg[7];
-    t->speed = (arg[6] - gLights[k].brightness) / t->time;
+    task = actorTaskStart(actor, Kz_procLight);
+    task->actor = actor;
+    task->light = k;
+    task->time = arg[7];
+    task->speed = (arg[6] - gLights[k].brightness) / task->time;
     i = 0;
-    while ((p = lookupCaster(i))) {
-        actorSetFlags(p->actor, 0x100);
+    while ((who = lookupCaster(i))) {
+        actorSetFlags(who->actor, 0x100);
         i++;
     }
     i = 0;
-    while ((p = lookupTarget(i))) {
-        actorSetFlags(p->actor, 0x100);
+    while ((who = lookupTarget(i))) {
+        actorSetFlags(who->actor, 0x100);
         i++;
     }
     gLightTasks[k]++;
@@ -2865,7 +2865,7 @@ void backColorTask(ColorTask *task) {
 }
 
 /* Start it: arg[1] frames, from color arg[2] to arg[4]. */
-s32 scriptBackColor(Actor *a) {
+s32 scriptBackColor(Actor *actor) {
     CVECTOR c, e;
     ColorTask *n, *prev, *r;
     s16 *arg;
@@ -2875,18 +2875,18 @@ s32 scriptBackColor(Actor *a) {
     r = 0;
     while ((r = actorTaskNext(r, backColorTask)) != 0) {
         prev = (ColorTask *)r->prev;
-        if (r->actor == a) {
+        if (r->actor == actor) {
             actorTaskEnd(r);
             r = prev;
         }
     }
-    arg = a->args;
+    arg = actor->args;
     *(u32 *)&e = longArg(arg + 4);
     h = arg[1];
     t = arg[1];
     if (h > 0) {
-        n = actorTaskStart(a, backColorTask);
-        n->actor = a;
+        n = actorTaskStart(actor, backColorTask);
+        n->actor = actor;
         n->time = t;
         *(u32 *)&c = longArg(arg + 2);
         startColor(n, c, e, n->time);
@@ -2898,112 +2898,112 @@ s32 scriptBackColor(Actor *a) {
 }
 
 /* Animations leave bone arg[1] alone from now on. */
-s32 kz_DisElemMotion(Actor *a) {
-    s32 i = a->args[1];
+s32 kz_DisElemMotion(Actor *actor) {
+    s32 i = actor->args[1];
 
-    if (i >= a->nbones) {
+    if (i >= actor->nbones) {
         errorPrint(NO_BONE, "kz_DisElemMotion()");
     }
-    a->bones[i].info->flags.b.own = 1;
+    actor->bones[i].info->flags.b.own = 1;
     return 2;
 }
 
 /* Animations move it again. */
-s32 kz_EnaElemMotion(Actor *a) {
-    s32 i = a->args[1];
+s32 kz_EnaElemMotion(Actor *actor) {
+    s32 i = actor->args[1];
 
-    if (i >= a->nbones) {
+    if (i >= actor->nbones) {
         errorPrint(NO_BONE, "kz_EnaElemMotion()");
     }
-    a->bones[i].info->flags.b.own = 0;
+    actor->bones[i].info->flags.b.own = 0;
     return 2;
 }
 
 /* Change the size of the character. */
-void scaleTask(ScaleTask *t) {
-    s32 n = t->time;
+void scaleTask(ScaleTask *task) {
+    s32 n = task->time;
     s32 dt = gFrames;
-    Actor *a = t->actor;
+    Actor *actor = task->actor;
 
     if (dt < n) {
         n = dt;
     }
-    a->scale.vx += t->speed[0] * n;
-    a->scale.vy += t->speed[1] * n;
-    a->scale.vz += t->speed[2] * n;
-    t->time -= dt;
-    if (t->time <= 0) {
-        a->scale = t->to;
-        actorTaskEnd(t);
+    actor->scale.vx += task->speed[0] * n;
+    actor->scale.vy += task->speed[1] * n;
+    actor->scale.vz += task->speed[2] * n;
+    task->time -= dt;
+    if (task->time <= 0) {
+        actor->scale = task->to;
+        actorTaskEnd(task);
     }
 }
 
 /* Start it: to arg[1], arg[2], arg[3] in arg[4] frames. */
-s32 scriptScale(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptScale(Actor *actor) {
+    s16 *arg = actor->args;
     s32 n = arg[4];
     u16 x = arg[1];
     u16 y = arg[2];
     u16 z = arg[3];
 
     if (n > 0) {
-        ScaleTask *t = actorTaskStart(a, scaleTask);
+        ScaleTask *task = actorTaskStart(actor, scaleTask);
         s32 h;
 
-        t->actor = a;
-        t->time = n;
-        t->speed[0] = ((s16)x - a->scale.vx) / n;
-        t->speed[1] = ((s16)y - a->scale.vy) / n;
-        t->speed[2] = ((s16)z - a->scale.vz) / n;
-        t->to.vx = x;
-        t->to.vy = y;
-        t->to.vz = z;
-        h = a->late;
+        task->actor = actor;
+        task->time = n;
+        task->speed[0] = ((s16)x - actor->scale.vx) / n;
+        task->speed[1] = ((s16)y - actor->scale.vy) / n;
+        task->speed[2] = ((s16)z - actor->scale.vz) / n;
+        task->to.vx = x;
+        task->to.vy = y;
+        task->to.vz = z;
+        h = actor->late;
         if (h < 0) {
             n += h;
             if (n > 0) {
                 n = -h;
-                a->scale.vx += t->speed[0] * n;
-                a->scale.vy += t->speed[1] * n;
-                a->scale.vz += t->speed[2] * n;
-                t->time -= n;
+                actor->scale.vx += task->speed[0] * n;
+                actor->scale.vy += task->speed[1] * n;
+                actor->scale.vz += task->speed[2] * n;
+                task->time -= n;
             } else {
-                a->scale.vx = x;
-                a->scale.vy = y;
-                a->scale.vz = z;
-                actorTaskEnd(t);
+                actor->scale.vx = x;
+                actor->scale.vy = y;
+                actor->scale.vz = z;
+                actorTaskEnd(task);
             }
         }
     } else {
-        a->scale.vx = x;
-        a->scale.vy = y;
-        a->scale.vz = z;
+        actor->scale.vx = x;
+        actor->scale.vy = y;
+        actor->scale.vz = z;
     }
     return 5;
 }
 
 /* Change the size of one bone. */
-void boneScaleTask(ScaleTask *t) {
-    s32 n = t->time;
+void boneScaleTask(ScaleTask *task) {
+    s32 n = task->time;
     s32 d = gFrames;
-    Actor *a = t->actor;
-    s32 k = t->bone;
+    Actor *actor = task->actor;
+    s32 k = task->bone;
 
     if (d < n) {
         n = d;
     }
-    a->bones[k].scale.vx += t->speed[0] * n;
-    a->bones[k].scale.vy += t->speed[1] * n;
-    a->bones[k].scale.vz += t->speed[2] * n;
-    if ((t->time -= d) <= 0) {
-        a->bones[k].scale = t->to;
-        actorTaskEnd(t);
+    actor->bones[k].scale.vx += task->speed[0] * n;
+    actor->bones[k].scale.vy += task->speed[1] * n;
+    actor->bones[k].scale.vz += task->speed[2] * n;
+    if ((task->time -= d) <= 0) {
+        actor->bones[k].scale = task->to;
+        actorTaskEnd(task);
     }
 }
 
 /* Start it: bone arg[1], to arg[2], arg[3], arg[4] in arg[5] frames. */
-s32 scriptBoneScale(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptBoneScale(Actor *actor) {
+    s16 *arg = actor->args;
     s32 n = arg[5];
     s32 k = arg[1];
     u16 x = arg[2];
@@ -3011,56 +3011,56 @@ s32 scriptBoneScale(Actor *a) {
     u16 z = arg[4];
 
     if (n > 0) {
-        ScaleTask *t = actorTaskStart(a, boneScaleTask);
+        ScaleTask *task = actorTaskStart(actor, boneScaleTask);
         s32 h;
 
-        t->actor = a;
-        t->time = n;
-        t->speed[0] = ((s16)x - a->bones[k].scale.vx) / n;
-        t->speed[1] = ((s16)y - a->bones[k].scale.vy) / n;
-        t->speed[2] = ((s16)z - a->bones[k].scale.vz) / n;
-        t->bone = k;
-        t->to.vx = x;
-        t->to.vy = y;
-        t->to.vz = z;
-        h = a->late;
+        task->actor = actor;
+        task->time = n;
+        task->speed[0] = ((s16)x - actor->bones[k].scale.vx) / n;
+        task->speed[1] = ((s16)y - actor->bones[k].scale.vy) / n;
+        task->speed[2] = ((s16)z - actor->bones[k].scale.vz) / n;
+        task->bone = k;
+        task->to.vx = x;
+        task->to.vy = y;
+        task->to.vz = z;
+        h = actor->late;
         if (h < 0) {
             n += h;
             if (n > 0) {
                 n = -h;
-                a->bones[k].scale.vx += t->speed[0] * n;
-                a->bones[k].scale.vy += t->speed[1] * n;
-                a->bones[k].scale.vz += t->speed[2] * n;
-                t->time -= n;
+                actor->bones[k].scale.vx += task->speed[0] * n;
+                actor->bones[k].scale.vy += task->speed[1] * n;
+                actor->bones[k].scale.vz += task->speed[2] * n;
+                task->time -= n;
             } else {
-                a->bones[k].scale.vx = x;
-                a->bones[k].scale.vy = y;
-                a->bones[k].scale.vz = z;
-                actorTaskEnd(t);
+                actor->bones[k].scale.vx = x;
+                actor->bones[k].scale.vy = y;
+                actor->bones[k].scale.vz = z;
+                actorTaskEnd(task);
             }
         }
     } else {
-        a->bones[k].scale.vx = x;
-        a->bones[k].scale.vy = y;
-        a->bones[k].scale.vz = z;
+        actor->bones[k].scale.vx = x;
+        actor->bones[k].scale.vy = y;
+        actor->bones[k].scale.vz = z;
     }
     return 6;
 }
 
 /* Bone arg[1] gets its normal size. */
-s32 scriptBoneScaleReset(Actor *a) {
-    Bone *b = &a->bones[a->args[1]];
+s32 scriptBoneScaleReset(Actor *actor) {
+    Bone *bone = &actor->bones[actor->args[1]];
 
-    b->scale.vx = b->scale.vy = b->scale.vz = 0x1000;
+    bone->scale.vx = bone->scale.vy = bone->scale.vz = 0x1000;
     return 2;
 }
 
 /* Play a sound where the character is on the screen: more to the left or right, quieter when it
  * is far away. arg[1], arg[2]: name. */
-s32 scriptSoundAt(Actor *a) {
+s32 scriptSoundAt(Actor *actor) {
     SVECTOR v;
     SVECTOR *pv;
-    MATRIX *m;
+    MATRIX *matrix;
     s32 sx;
     s32 p;
     s32 fl;
@@ -3068,15 +3068,15 @@ s32 scriptSoundAt(Actor *a) {
     s32 z;
     s32 x;
     s32 y;
-    Resource *r;
-    s16 *arg = a->args;
+    Resource *res;
+    s16 *arg = actor->args;
 
     name = arg[1] | (arg[2] << 16);
-    actorGetPoint(a, 0x10, (s32 *)&pv, &m);
-    ApplyMatrixSV(m, pv, &v);
-    v.vx += m->t[0];
-    v.vy += m->t[1];
-    v.vz += m->t[2];
+    actorGetPoint(actor, 0x10, (s32 *)&pv, &matrix);
+    ApplyMatrixSV(matrix, pv, &v);
+    v.vx += matrix->t[0];
+    v.vy += matrix->t[1];
+    v.vz += matrix->t[2];
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
     z = RotTransPers(&v, &sx, &p, &fl);
@@ -3092,10 +3092,10 @@ s32 scriptSoundAt(Actor *a) {
     }
     z = 0x1FFF - z;
     y = (z * 96 >> 13) + 0x20;
-    r = 0;
-    while ((r = resourceFindNext(r, 0x16, 0)) != 0) {
-        if (r->name == name) {
-            soundPlayData(resourceData(r), 0, x, y);
+    res = 0;
+    while ((res = resourceFindNext(res, 0x16, 0)) != 0) {
+        if (res->name == name) {
+            soundPlayData(resourceData(res), 0, x, y);
         }
     }
     return 4;
@@ -3107,239 +3107,239 @@ s32 scriptNop34(void) {
 }
 
 /* Play a sound in the middle, with volume arg[3]. */
-s32 scriptSound(Actor *a) {
-    s16 *arg = a->args;
-    Resource *r = 0;
+s32 scriptSound(Actor *actor) {
+    s16 *arg = actor->args;
+    Resource *res = 0;
     s32 name = arg[1] | (arg[2] << 16);
 
-    while ((r = resourceFindNext(r, 0x16, 0)) != 0) {
-        if (r->name == name) {
-            soundPlayData(resourceData(r), 0, 0x80, (u16)arg[3] & 0x7F);
+    while ((res = resourceFindNext(res, 0x16, 0)) != 0) {
+        if (res->name == name) {
+            soundPlayData(resourceData(res), 0, 0x80, (u16)arg[3] & 0x7F);
         }
     }
     return 4;
 }
 
 /* Take over caster arg[1], ... */
-s32 scriptTakeCaster(Actor *a) {
-    BattleChar *c = lookupCaster(a->args[1]);
+s32 scriptTakeCaster(Actor *actor) {
+    BattleChar *who = lookupCaster(actor->args[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_CASTER);
     }
-    c->actor->takenBy = a;
+    who->actor->takenBy = actor;
     return 2;
 }
 
 /* ... target arg[1], ... */
-s32 scriptTakeTarget(Actor *a) {
-    BattleChar *c = lookupTarget(a->args[1]);
+s32 scriptTakeTarget(Actor *actor) {
+    BattleChar *who = lookupTarget(actor->args[1]);
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_TARGET);
     }
-    c->actor->takenBy = a;
+    who->actor->takenBy = actor;
     return 2;
 }
 
 /* ... all targets. */
-s32 scriptTakeTargets(Actor *a) {
+s32 scriptTakeTargets(Actor *actor) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
     while (1) {
-        c = lookupTarget(i);
+        who = lookupTarget(i);
         i++;
-        if (c == 0) {
+        if (who == 0) {
             break;
         }
-        c->actor->takenBy = a;
+        who->actor->takenBy = actor;
     }
     return 1;
 }
 
 /* Wait until another one takes this one over. */
-s32 scriptWaitTaken(Actor *a) {
-    if (a->takenBy == 0) {
+s32 scriptWaitTaken(Actor *actor) {
+    if (actor->takenBy == 0) {
         return 0;
     }
-    a->takenBy = 0;
+    actor->takenBy = 0;
     return 1;
 }
 
 /* Copy variable arg[2] of a caster to variable arg[3], ... */
-s32 scriptGetCasterVar(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = lookupCaster(arg[1]);
+s32 scriptGetCasterVar(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = lookupCaster(arg[1]);
     s32 d, s;
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_CASTER2);
     }
     d = arg[3];
     s = arg[2];
-    a->vars[d] = c->actor->vars[s];
+    actor->vars[d] = who->actor->vars[s];
     return 4;
 }
 
 /* ... of a target, ... */
-s32 scriptGetTargetVar(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = lookupTarget(arg[1]);
+s32 scriptGetTargetVar(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = lookupTarget(arg[1]);
     s32 d, s;
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_TARGET2);
     }
     d = arg[3];
     s = arg[2];
-    a->vars[d] = c->actor->vars[s];
+    actor->vars[d] = who->actor->vars[s];
     return 4;
 }
 
 /* ... and variable arg[3] to variable arg[2] of a caster, ... */
-s32 scriptSetCasterVar(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = lookupCaster(arg[1]);
+s32 scriptSetCasterVar(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = lookupCaster(arg[1]);
     s32 d, s;
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_CASTER2);
     }
     d = arg[2];
     s = arg[3];
-    c->actor->vars[d] = a->vars[s];
+    who->actor->vars[d] = actor->vars[s];
     return 4;
 }
 
 /* ... of a target. */
-s32 scriptSetTargetVar(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c = lookupTarget(arg[1]);
+s32 scriptSetTargetVar(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who = lookupTarget(arg[1]);
     s32 d, s;
 
-    if (c == 0) {
+    if (who == 0) {
         errorPrint(NO_TARGET2);
     }
     d = arg[2];
     s = arg[3];
-    c->actor->vars[d] = a->vars[s];
+    who->actor->vars[d] = actor->vars[s];
     return 4;
 }
 
 /* Target arg[1] reacts to the hit. */
-s32 kz_CallDamTarget(Actor *a) {
+s32 kz_CallDamTarget(Actor *actor) {
     BattleChar *caster;
-    BattleChar *c;
+    BattleChar *who;
 
     if (!gHitIsWorkedOut) {
         gHitIsWorkedOut = 1;
         hitTargetsNext();
     }
-    caster = findCaster(a);
+    caster = findCaster(actor);
     if (!caster) {
         errorPrint(NOT_FOUND, "kz_CallDamTarget()", gWhoNames[0]);
     }
-    c = lookupTarget(a->args[1]);
-    if (!c) {
+    who = lookupTarget(actor->args[1]);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_CallDamTarget()", gWhoNames[1]);
     }
-    if (a != c->actor) {
-        scriptStart(c->actor, caster->motion, 7);
+    if (actor != who->actor) {
+        scriptStart(who->actor, caster->motion, 7);
     }
     return 2;
 }
 
 /* All targets do. */
-s32 kz_CallDamTargetAll(Actor *a) {
+s32 kz_CallDamTargetAll(Actor *actor) {
     BattleChar *caster;
     s32 i;
-    BattleChar *c;
+    BattleChar *who;
 
     if (!gHitIsWorkedOut) {
         gHitIsWorkedOut = 1;
         hitTargetsNext();
     }
-    caster = findCaster(a);
+    caster = findCaster(actor);
     if (!caster) {
         errorPrint(NOT_FOUND, "kz_CallDamTargetAll()", gWhoNames[0]);
     }
-    for (i = 0; (c = lookupTarget(i)) != 0; i++) {
-        if (a != c->actor) {
-            scriptStart(c->actor, caster->motion, 7);
+    for (i = 0; (who = lookupTarget(i)) != 0; i++) {
+        if (actor != who->actor) {
+            scriptStart(who->actor, caster->motion, 7);
         }
     }
     return 1;
 }
 
 /* Let a controller rumble. */
-void rumbleTask(RumbleTask *t) {
+void rumbleTask(RumbleTask *task) {
     s16 d;
     s32 m;
 
-    controllerRumble(&gControllers[t->pad], 0, t->force);
-    d = t->time;
-    if (t->time > gFrames) {
+    controllerRumble(&gControllers[task->pad], 0, task->force);
+    d = task->time;
+    if (task->time > gFrames) {
         d = gFrames;
     }
-    m = t->speed * d;
-    t->force += m;
-    t->time -= gFrames;
-    if (t->time <= 0) {
-        actorTaskEnd(t);
+    m = task->speed * d;
+    task->force += m;
+    task->time -= gFrames;
+    if (task->time <= 0) {
+        actorTaskEnd(task);
     }
 }
 
 /* Start it: controller arg[1], force arg[2], arg[3] frames.
  * The force grows to twice arg[2] and then stops; perhaps it was meant to fade away. */
-s32 scriptRumble(Actor *a) {
-    s16 *arg = a->args;
-    RumbleTask *t = actorTaskStart(a, rumbleTask);
+s32 scriptRumble(Actor *actor) {
+    s16 *arg = actor->args;
+    RumbleTask *task = actorTaskStart(actor, rumbleTask);
     s16 d;
 
-    t->actor = a;
-    t->pad = arg[1];
-    t->force = arg[2];
+    task->actor = actor;
+    task->pad = arg[1];
+    task->force = arg[2];
     d = arg[3];
-    t->time = d;
-    t->speed = t->force / d;
+    task->time = d;
+    task->speed = task->force / d;
     return 4;
 }
 
 /* Hold another character: keep one of its bones at a bone of this one. */
-void linkTask(LinkTask *t) {
+void linkTask(LinkTask *task) {
     VECTOR b;
     VECTOR a;
 
-    actorGetPointPos(t->other, t->otherBone, &a);
-    t->dx = a.vx - (t->other->pos.vx >> 12);
-    t->dy = a.vy - (t->other->pos.vy >> 12);
-    t->dz = a.vz - (t->other->pos.vz >> 12);
-    actorGetPointPos(t->actor, t->bone, &b);
-    t->other->pos.vx = (b.vx - t->dx) << 12;
-    t->other->pos.vy = (b.vy - t->dy) << 12;
-    t->other->pos.vz = (b.vz - t->dz) << 12;
-    if (t->time != 0) {
-        t->time -= gFrames;
-        if (t->time <= 0) {
-            actorTaskEnd(t);
+    actorGetPointPos(task->other, task->otherBone, &a);
+    task->dx = a.vx - (task->other->pos.vx >> 12);
+    task->dy = a.vy - (task->other->pos.vy >> 12);
+    task->dz = a.vz - (task->other->pos.vz >> 12);
+    actorGetPointPos(task->actor, task->bone, &b);
+    task->other->pos.vx = (b.vx - task->dx) << 12;
+    task->other->pos.vy = (b.vy - task->dy) << 12;
+    task->other->pos.vz = (b.vz - task->dz) << 12;
+    if (task->time != 0) {
+        task->time -= gFrames;
+        if (task->time <= 0) {
+            actorTaskEnd(task);
         }
     }
 }
 
 /* Arg[1], arg[2]: which character; [3]: bone of this one; [4]: of the other; [5] to [7]:
  * not used later; [8]: frames, 0: no end. */
-s32 kz_LinkEid(Actor *a) {
+s32 kz_LinkEid(Actor *actor) {
     VECTOR v;
     s32 unused[4];
-    s16 *arg = a->args;
+    s16 *arg = actor->args;
     LinkTask *t, *next;
-    BattleChar *c;
+    BattleChar *who;
     Actor *other;
 
     t = 0;
     while ((t = actorTaskNext(t, linkTask)) != 0) {
-        if (t->actor == a) {
+        if (t->actor == actor) {
             next = (LinkTask *)t->prev;
             actorTaskEnd(t);
         } else {
@@ -3347,14 +3347,14 @@ s32 kz_LinkEid(Actor *a) {
         }
         t = next;
     }
-    getCasterOrTarget(c, arg);
-    if (c == 0) {
+    getCasterOrTarget(who, arg);
+    if (who == 0) {
         errorPrint(NOT_FOUND, "kz_LinkEid()", gWhoNames[arg[1]]);
     }
-    other = c->actor;
+    other = who->actor;
     actorGetPointPos(other, arg[4], &v);
-    t = actorTaskStart(a, linkTask);
-    t->actor = a;
+    t = actorTaskStart(actor, linkTask);
+    t->actor = actor;
     t->other = other;
     t->bone = arg[3];
     t->otherBone = arg[4];
@@ -3369,8 +3369,8 @@ s32 kz_LinkEid(Actor *a) {
 }
 
 /* The first of the two pictures that scriptSwapPictures shows in turn, ... */
-s32 scriptSwapPicture1(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptSwapPicture1(Actor *actor) {
+    s16 *arg = actor->args;
 
     gPictureFrom1.x = arg[1];
     gPictureFrom1.y = arg[2];
@@ -3380,8 +3380,8 @@ s32 scriptSwapPicture1(Actor *a) {
 }
 
 /* ... second ... */
-s32 scriptSwapPicture2(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptSwapPicture2(Actor *actor) {
+    s16 *arg = actor->args;
 
     gPictureFrom2.x = arg[1];
     gPictureFrom2.y = arg[2];
@@ -3392,16 +3392,16 @@ s32 scriptSwapPicture2(Actor *a) {
 
 /* ... and where the result goes: arg[3] is the place in the texture of a character,
  * a byte each for x and y. */
-s32 kz_TimRectTo(Actor *a) {
-    s16 *arg = a->args;
-    BattleChar *c;
+s32 kz_TimRectTo(Actor *actor) {
+    s16 *arg = actor->args;
+    BattleChar *who;
     s16 r[2];
 
-    getCasterOrTarget(c, arg);
-    if (!c) {
+    getCasterOrTarget(who, arg);
+    if (!who) {
         errorPrint(NOT_FOUND, "kz_TimRectTo()", gWhoNames[arg[1]]);
     }
-    actorGetTexturePos(c->actor, &r[0], &r[1]);
+    actorGetTexturePos(who->actor, &r[0], &r[1]);
     gPictureTo.vx = ((u8 *)arg)[6] + r[0];
     gPictureTo.vy = ((u8 *)arg)[7] + r[1];
     return 4;

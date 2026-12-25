@@ -58,17 +58,17 @@ void evPartySort(void) {
 
 /* Command B1: Fall to the floor, faster and faster. The first call sets the speed to 0. */
 void evFall(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->fall = 0;
-        c->pc += 2;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->fall = 0;
+        object->pc += 2;
     } else {
-        c->fall += 0x4000;
-        c->dy += c->fall >> 16;
-        if (c->dy > 0) {
-            c->dy = 0;
-            c->pc += 2;
+        object->fall += 0x4000;
+        object->dy += object->fall >> 16;
+        if (object->dy > 0) {
+            object->dy = 0;
+            object->pc += 2;
         }
     }
 }
@@ -136,7 +136,7 @@ void evMotionWait(void) {
 /* Command 3C: Start a motion. */
 void evMotion(void) {
     s32 v;
-    FieldObject *c;
+    FieldObject *object;
 
     if (gFirstFrames != 0) {
         gScriptWaits = 1;
@@ -148,13 +148,13 @@ void evMotion(void) {
     } else {
         gScriptObject->motion = v;
     }
-    c = gScriptObject;
-    if (!((s32)c->flags & 0x4000)) {
+    object = gScriptObject;
+    if (!((s32)object->flags & 0x4000)) {
         s32 n = gCommandsLeft;
 
-        c->actor->vars[0] = 0;
+        object->actor->vars[0] = 0;
         gCommandsLeft = n + 1;
-        c->state2.w &= ~0x100;
+        object->state2.w &= ~0x100;
     }
     gScriptObject->pc += 3;
 }
@@ -203,11 +203,11 @@ void evObjectColor(void) {
 void evBattleResult(void) {
     gCommandsLeft += 0x40;
     if (gBattleResult < 2) {
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
 
-        c->flags |= 0x30;
-        c->pc += 4;
-        areaBitSet(c->beaten);
+        object->flags |= 0x30;
+        object->pc += 4;
+        areaBitSet(object->beaten);
     } else {
         gScriptObject->pc += 1;
     }
@@ -406,17 +406,17 @@ void evSpeed16(void) {
 
 /* Command 3F: Go to x, z, y, through the air; the ways are in objectFlyTo, objectWalkTo, objectWalkToObject and objectFlyToObject. */
 void evFlyTo(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    c->scripts[c->slot].left = -1;
+    object->scripts[object->slot].left = -1;
     objectFlyTo(9);
 }
 
 /* Command 42: Walk to x, z. */
 void evWalkTo(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    c->scripts[c->slot].left = -1;
+    object->scripts[object->slot].left = -1;
     objectWalkTo(9);
 }
 
@@ -424,18 +424,18 @@ void evWalkTo(void) {
 void evWalkToTime(void) {
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         s32 v = scriptArg(7);
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
 
-        c->scripts[c->slot].left = v;
+        object->scripts[object->slot].left = v;
     }
     objectWalkTo(0xB);
 }
 
 /* Command 44: Walk to an object. */
 void evWalkToObject(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    c->scripts[c->slot].left = -1;
+    object->scripts[object->slot].left = -1;
     objectWalkToObject(3);
 }
 
@@ -443,18 +443,18 @@ void evWalkToObject(void) {
 void evWalkToObjectTime(void) {
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         s32 v = scriptArg(3);
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
 
-        c->scripts[c->slot].left = v;
+        object->scripts[object->slot].left = v;
     }
     objectWalkToObject(5);
 }
 
 /* Command B8: Walk to an object, up and down too. */
 void evFlyToObject(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    c->scripts[c->slot].left = -1;
+    object->scripts[object->slot].left = -1;
     objectFlyToObject(3);
 }
 
@@ -462,9 +462,9 @@ void evFlyToObject(void) {
 void evFlyToObjectTime(void) {
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         s32 v = scriptArg(3);
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
 
-        c->scripts[c->slot].left = v;
+        object->scripts[object->slot].left = v;
     }
     objectFlyToObject(5);
 }
@@ -473,9 +473,9 @@ void evFlyToObjectTime(void) {
 void evFlyToTime(void) {
     if (gScriptCode[gScriptObject->pc + 1] != 1) {
         s32 v = scriptArg(9);
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
 
-        c->scripts[c->slot].left = v;
+        object->scripts[object->slot].left = v;
     }
     objectFlyTo(0xB);
 }

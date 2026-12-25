@@ -414,7 +414,7 @@ void objectsMove(void) {
             gFieldMap.objects[i].move.vz >>= 1;
         }
         if (i == p) {
-            VECTOR *q = &((FieldObject *)(i * sizeof(FieldObject) + (u32)gFieldMap.objects) /* FAKE: &gFieldMap.objects[i] */)->move;
+            VECTOR *q = &OBJECT_AT(i)->move;
 
             v.vx = q->vx;
             v.vy = q->vy;

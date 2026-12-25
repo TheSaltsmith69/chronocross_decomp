@@ -234,13 +234,13 @@ s32 traderPrice(s32 n) {
 }
 
 /* As shopFillUsed; not used. */
-void traderFillUsed(s32 a, Element *b) {
+void traderFillUsed(s32 a, Element *element) {
     s32 i, *p;
 
     i = 0;
     p = gTraderUsedBy;
     do {
-        *p++ = traderCountInGrid(i, a, b);
+        *p++ = traderCountInGrid(i, a, element);
         i++;
     } while (i < 0x2C);
 }

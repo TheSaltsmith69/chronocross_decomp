@@ -78,7 +78,7 @@ void leaderToEntrance(s32 n) {
 
 /* Where a script of an object begins. */
 s32 scriptGetEntry(s32 object, s32 entry) {
-    return gAreaScript->entries[0][(object << 5) + entry]; /* FAKE: `entries[object][entry]` */
+    return gAreaScript->entries[0][object * 32 + entry]; /* entries[object][entry] */
 }
 
 /* -1: the variable has no sign. */

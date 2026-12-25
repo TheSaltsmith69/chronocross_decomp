@@ -5,22 +5,22 @@
 
 /* No critical hit: who acts and the target. */
 void hitNoCritical(void) {
-    BattleChar *t = gBattleChars;
+    BattleChar *who = gBattleChars;
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].flags &= ~4;
-    t[b].flags &= ~4;
+    who[a].flags &= ~4;
+    who[b].flags &= ~4;
 }
 
 /* Both miss. (hitKind: 0: damage, 1: nothing, 2: misses, 3: heals, 0xFF: not known yet) */
 void hitMissesBoth(void) {
-    BattleChar *t = gBattleChars;
+    BattleChar *who = gBattleChars;
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].hitKind = 2;
-    t[b].hitKind = 2;
+    who[a].hitKind = 2;
+    who[b].hitKind = 2;
 }
 
 /* Only the target does. */
@@ -57,43 +57,43 @@ void hitDoesNothing(void) {
 
 /* It heals. */
 void hitHeals(void) {
-    BattleChar *t = gBattleChars;
+    BattleChar *who = gBattleChars;
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].hitKind = 3;
-    t[b].hitKind = 3;
+    who[a].hitKind = 3;
+    who[b].hitKind = 3;
     hitNoCritical();
 }
 
 /* It does damage. */
 void hitDamages(void) {
-    BattleChar *t = gBattleChars;
+    BattleChar *who = gBattleChars;
     s32 a = gHit.target;
     s32 b = gHit.who;
 
-    t[a].hitKind = 0;
-    t[b].hitKind = 0;
+    who[a].hitKind = 0;
+    who[b].hitKind = 0;
 }
 
 /* Accessories: who acts does 125 percent, the target takes 75. */
 void hitEquipmentBonus(void) {
     FighterBonus *t = gFighterBonuses;
-    BattleHit *c = &gHit;
+    BattleHit *hit = &gHit;
 
-    if (t[c->who].flags & 4)
-        c->damage = c->damage * 125 / 100;
-    if (t[c->target].flags & 8)
-        c->damage = c->damage * 75 / 100;
+    if (t[hit->who].flags & 4)
+        hit->damage = hit->damage * 125 / 100;
+    if (t[hit->target].flags & 8)
+        hit->damage = hit->damage * 75 / 100;
 }
 
 /* Does an attack hit? Every hit of the combo before raises the chance; somebody who sleeps is always hit and wakes up. */
 void hitRollAttack(void) {
     s32 i, n;
-    Battle *g = &gBattle;
+    Battle *battle = &gBattle;
     s32 k;
 
-    gHit.chance = gHit.byStats->hits[k = g->which] * gHit.byStats->percent[1] / 100;
+    gHit.chance = gHit.byStats->hits[k = battle->which] * gHit.byStats->percent[1] / 100;
     n = 0;
     if (gHit.who < 3) {
         n = gBattle.comboBonus[0];
@@ -142,13 +142,13 @@ u8 hitRollElement(void) {
 
 /* Does the target resist the weapon, or is the weapon made for it? */
 void hitWeaponKind(void) {
-    BattleHit *d = &gHit;
+    BattleHit *hit = &gHit;
 
-    if (d->resists & d->byStatus[1]) {
-        d->resisted = 1;
+    if (hit->resists & hit->byStatus[1]) {
+        hit->resisted = 1;
     }
-    if (d->goodAgainst & d->toStatus[1]) {
-        d->critical = 1;
+    if (hit->goodAgainst & hit->toStatus[1]) {
+        hit->critical = 1;
     }
 }
 
@@ -270,24 +270,24 @@ void hitFinish(u8 a) {
 
 /* The same for damage that is fixed. */
 void hitFinishFixed(void) {
-    BattleHit *d = &gHit;
+    BattleHit *hit = &gHit;
     u8 f1 = 0;
     u8 f2 = 0;
 
-    if (d->damage < 0)
-        d->damage = 0;
-    if (d->toStatus[1] & 0x8000)
+    if (hit->damage < 0)
+        hit->damage = 0;
+    if (hit->toStatus[1] & 0x8000)
         f1 = 1;
-    if (d->toStatus[1] & 0x2000)
+    if (hit->toStatus[1] & 0x2000)
         f2 = 1;
     if (f1) {
-        d->damage = -1;
+        hit->damage = -1;
         hitMissesBoth();
         if (gBattle.kind != 1)
-            d->miss = 1;
+            hit->miss = 1;
     } else {
         hitEquipmentBonus();
-        if (d->damage != 0) {
+        if (hit->damage != 0) {
             if (f2)
                 hitHeals();
             else
@@ -392,24 +392,24 @@ void hitElementDamageFinish(void) {
 
 /* The last step of healing; for some targets it is damage. */
 void hitFinishHeal(void) {
-    BattleHit *d = &gHit;
-    u16 t = d->strength;
+    BattleHit *hit = &gHit;
+    u16 t = hit->strength;
     s16 a;
     s16 b;
 
-    d->strengthBefore = t;
-    a = ((s16)t * d->power) / 1000;
-    d->reduced = a;
-    b = (a * d->colors) / 1000;
-    d->colored = b;
-    d->damage = b;
+    hit->strengthBefore = t;
+    a = ((s16)t * hit->power) / 1000;
+    hit->reduced = a;
+    b = (a * hit->colors) / 1000;
+    hit->colored = b;
+    hit->damage = b;
     if (b >= 1000)
-        d->damage = 999;
-    gBattleChars[d->target].damage = d->damage;
+        hit->damage = 999;
+    gBattleChars[hit->target].damage = hit->damage;
     hitEquipmentBonus();
-    if (d->damage != 0) {
-        if (d->toStatus[1] & 0x02000000) {
-            gBattleChars[d->target].hitKind = 0;
+    if (hit->damage != 0) {
+        if (hit->toStatus[1] & 0x02000000) {
+            gBattleChars[hit->target].hitKind = 0;
         } else {
             hitHeals();
         }
@@ -453,13 +453,13 @@ void hitDrain(void) {
 
 /* The same for a fixed number. */
 void hitFinishFixedHeal(void) {
-    BattleHit *c = &gHit;
+    BattleHit *hit = &gHit;
 
-    c->damage = c->strength;
+    hit->damage = hit->strength;
     hitEquipmentBonus();
-    gBattleChars[c->target].damage = c->damage;
-    if (c->damage) {
-        if (c->toStatus[1] & 0x2000000) {
+    gBattleChars[hit->target].damage = hit->damage;
+    if (hit->damage) {
+        if (hit->toStatus[1] & 0x2000000) {
             hitDamages();
         } else {
             hitHeals();
@@ -601,11 +601,11 @@ void hitPiggyBoinkStrength(s16 factor) {
 
 /* Give back stamina, at most 7.0. */
 void hitGiveStamina(s16 points) {
-    Fighter *t = gFighters;
-    BattleHit *c = &gHit;
+    Fighter *fighter = gFighters;
+    BattleHit *hit = &gHit;
 
-    if ((s16)(t[c->target].s.stamina += points * 10) >= 0x47) {
-        t[c->target].s.stamina = 0x46;
+    if ((s16)(fighter[hit->target].s.stamina += points * 10) >= 0x47) {
+        fighter[hit->target].s.stamina = 0x46;
     }
 }
 
@@ -627,21 +627,21 @@ void hitRecoverElements(s16 chance) {
 void statusAdd(u8 number, u8 word) {
     u32 m;
     s32 j;
-    BattleHit *d;
+    BattleHit *hit;
     u8 k;
 
     m = statusBit(number);
-    d = &gHit;
+    hit = &gHit;
     j = word;
-    if (!(m & d->toStatus[j]) && !(d->immune[j] & statusBit(number))) {
-        charStatus(d->toChar)[j + 2] |= m;
+    if (!(m & hit->toStatus[j]) && !(hit->immune[j] & statusBit(number))) {
+        charStatus(hit->toChar)[j + 2] |= m;
         if (m & gTimedStatus[j]) {
             k = gStatusTimers[number + (j << 5)];
-            d->toTimers->b[k] = gTimerLengths[k] * d->time;
+            hit->toTimers->b[k] = gTimerLengths[k] * hit->time;
             if (j == 0 && (m & STATUS_FROZEN)) {
-                gFighters[d->target].s.defends = 1;
+                gFighters[hit->target].s.defends = 1;
                 gDefendStarts = 1;
-                gFighters[d->target].s.wait += 3;
+                gFighters[hit->target].s.wait += 3;
             }
         }
     }
@@ -679,18 +679,18 @@ u8 statusTry(s32 a, s32 b) {
     v[0] = a;
     v[1] = b;
     if (m != 0) {
-        Character *o = gHit.toChar;
-        u8 g = (u32)(o->accessories[0] - 0xF9) < 3;
+        Character *character = gHit.toChar;
+        u8 g = (u32)(character->accessories[0] - 0xF9) < 3;
 
-        if ((u32)(o->accessories[1] - 0xF9) < 3) {
+        if ((u32)(character->accessories[1] - 0xF9) < 3) {
             g = 1;
         }
-        if ((u32)(o->accessories[2] - 0xF9) < 3) {
+        if ((u32)(character->accessories[2] - 0xF9) < 3) {
             g = 1;
         }
         if (g) {
-            if (o->itemStatus2 & m) {
-                o->itemStatus2 &= 0x1FFFFFC0;
+            if (character->itemStatus2 & m) {
+                character->itemStatus2 &= 0x1FFFFFC0;
             }
             gHit.toStatus[1] &= 0x1FFFFFC0;
             f = 1;

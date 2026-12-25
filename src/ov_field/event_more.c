@@ -5,10 +5,10 @@
 
 /* Command FE 00: 0: the object leans with the floor, 1: all of them do. */
 void evLeanNow(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->state.w |= 0x20000100;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->state.w |= 0x20000100;
     } else {
         gField.bits.bit.leanNow = 1;
     }
@@ -154,24 +154,24 @@ void evFrameTime(void) {
 
 /* Command FE 06: 0: only boxes stop the object, whatever else is in its way it goes through; 1: not any more. */
 void evMoveThrough(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags |= 0x2000;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags |= 0x2000;
     } else {
-        c->flags &= ~0x2000;
+        object->flags &= ~0x2000;
     }
     gScriptObject->pc += 2;
 }
 
 /* Command FE 07: Does the object make steps while it turns? */
 void evTurnSteps(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    c->state.bit.turns = gScriptCode[c->pc + 1];
-    if (!c->state.bit.turns) {
-        if (c->state.bit.turning == 1) {
-            c->turnSpeed = c->oldTurnSpeed;
+    object->state.bit.turns = gScriptCode[object->pc + 1];
+    if (!object->state.bit.turns) {
+        if (object->state.bit.turning == 1) {
+            object->turnSpeed = object->oldTurnSpeed;
         }
         gScriptObject->state.bit.turning = 0;
         gScriptObject->state.bit.turnStart = 0;
@@ -321,10 +321,10 @@ void evAllObjectsScale(void) {
 
 /* Command CB: Wait until the object looks where it should. */
 void evTurnWait(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if ((c->ground & 0xC000) || ((c->lookAngle + 0x400) & 0xFFF) == (c->angle & 0xFFF)) {
-        c->pc++;
+    if ((object->ground & 0xC000) || ((object->lookAngle + 0x400) & 0xFFF) == (object->angle & 0xFFF)) {
+        object->pc++;
     }
     gScriptWaits = 1;
 }
@@ -429,12 +429,12 @@ void evGroundInAir(void) {
 /* Command FE 26: Where the next pictures of the movie go in the VRAM. */
 void evMoviePlace(void) {
     Movie *movie = &gMovie;
-    FieldObject *c = gScriptObject;
-    s32 v = gScriptCode[c->pc + 1];
+    FieldObject *object = gScriptObject;
+    s32 v = gScriptCode[object->pc + 1];
 
     movie->placeWanted = 1;
     movie->newPlace = v;
-    c->pc += 2;
+    object->pc += 2;
 }
 
 /* Command FE 27: Stop the movie. */
@@ -507,11 +507,11 @@ void evAreaBitsClear(void) {
 /* Command FE 1B: Begin to load another picture for the windows. */
 void evWindowPictureLoad(void) {
     if (busyAny() == -1) {
-        FieldObject *c = gScriptObject;
-        s32 pc = c->pc;
+        FieldObject *object = gScriptObject;
+        s32 pc = object->pc;
 
         gScriptWaits = 1;
-        c->pc = pc - 1;
+        object->pc = pc - 1;
         return;
     }
     filesWait(0);
@@ -918,10 +918,10 @@ void evLookAtObject(void) {
 
 /* Command FE 32: The object looks straight ahead again. */
 void evLookEnd(void) {
-    FieldObject *p = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (!(p->flags & 0x4000)) {
-        actorStopLook(p->actor, &p->m);
+    if (!(object->flags & 0x4000)) {
+        actorStopLook(object->actor, &object->m);
         if (gScriptObject->state.bit.split) {
             actorStopLook(gScriptObject->actor2, (MATRIX *)gScriptObject);
         }
@@ -1499,19 +1499,19 @@ void evLeader(void) {
             gFieldMap.objects[i].flags &= ~1;
         }
         gField.leader = object;
-        ((FieldObject *)(object * sizeof(FieldObject) + (s32)gMapObjects))->flags |= 1; /* FAKE: gMapObjects[object] */
+        (gMapObjects + object)->flags |= 1;
     }
     gScriptObject->pc += 2;
 }
 
 /* Command FE 4B: 1: the object is not drawn, and has no shadow. */
 void evInvisible(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags &= ~0x100000;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags &= ~0x100000;
     } else {
-        c->flags |= 0x100000;
+        object->flags |= 0x100000;
     }
     gScriptObject->pc += 2;
 }
@@ -1671,11 +1671,11 @@ void evSaveAtEnd(void) {
         gSave.story[0x3F] = 3;
         menuProgramLoad(3);
         {
-            FieldObject *c = gScriptObject;
-            s32 pc = c->pc;
+            FieldObject *object = gScriptObject;
+            s32 pc = object->pc;
 
             gSaveAtEndWanted = 1;
-            c->pc = pc + 1;
+            object->pc = pc + 1;
         }
     }
 }
@@ -1684,7 +1684,7 @@ void evSaveAtEnd(void) {
 void evNewGamePlus(void) {
     if (scriptNotNow() == 0) {
         SaveData *p;
-        FieldObject *c;
+        FieldObject *object;
         s32 t;
 
         gNewGamePlusStarting = 1;
@@ -1692,10 +1692,10 @@ void evNewGamePlus(void) {
         gOldSave = p;
         *p = gSave;
         menuProgramLoad(3);
-        c = gScriptObject;
-        t = c->pc;
+        object = gScriptObject;
+        t = object->pc;
         gNewGamePlusWanted = 1;
-        c->pc = t + 1;
+        object->pc = t + 1;
     }
 }
 
@@ -1847,8 +1847,8 @@ void evGridLevel3(void) {
 
 /* Command FE 65: 0: another disc is needed: which. Else: wait until it is there. */
 void evDiscChange(void) {
-    FieldObject *c = gScriptObject;
-    s32 pc = c->pc;
+    FieldObject *object = gScriptObject;
+    s32 pc = object->pc;
 
     gScriptWaits = 1;
     if (gScriptCode[pc + 1] == 0) {
@@ -1856,7 +1856,7 @@ void evDiscChange(void) {
         variableSet(0x42, scriptArg(2));
         gScriptObject->pc += 4;
     } else {
-        c->pc = gDiscChangeWanted ? pc - 1 : pc + 2;
+        object->pc = gDiscChangeWanted ? pc - 1 : pc + 2;
     }
 }
 
@@ -1906,14 +1906,14 @@ void evMonsterScreen(void) {
     if (busyAny() == -1) {
         gScriptObject->pc--;
     } else {
-        FieldObject *c;
+        FieldObject *object;
         s32 t;
 
         gMonsterChoiceRow = scriptArg(1);
-        c = gScriptObject;
-        t = c->pc;
+        object = gScriptObject;
+        t = object->pc;
         gMonsterMenuWanted = 1;
-        c->pc = t + 3;
+        object->pc = t + 3;
     }
     gScriptWaits = 1;
 }
@@ -1943,14 +1943,14 @@ void evOwnLight(void) {
 
 /* Command FE 58: How the object is drawn: 0: as usual, 1: transparent as before, else: 2 and 3 are actor flags 0x40 and 0x20. */
 void evDrawMode(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    switch (gScriptCode[c->pc + 1]) {
+    switch (gScriptCode[object->pc + 1]) {
     case 0:
-        c->state.w &= ~0x40000000;
+        object->state.w &= ~0x40000000;
         break;
     case 1:
-        c->state.w |= 0x40000000;
+        object->state.w |= 0x40000000;
         break;
     default:
         gScriptObject->state.w |= 0x40000000;
@@ -1990,13 +1990,13 @@ void scriptRunCommands(s32 n) {
     gCommandsLeft = n;
     busyTellScripts();
     for (i = 0; i < gCommandsLeft; i++) {
-        FieldObject *c = gScriptObject;
+        FieldObject *object = gScriptObject;
         u8 *p = gScriptCode;
 
-        p += c->pc;
+        p += object->pc;
         if (*p == 0) {
-            c->scripts[c->slot].priority = 0xF;
-            c->scripts[c->slot].entry = 0xFF;
+            object->scripts[object->slot].priority = 0xF;
+            object->scripts[object->slot].entry = 0xFF;
             return;
         }
         gScriptCommands[*p]();

@@ -280,7 +280,7 @@ u8 *fieldTextGet(s32 group, s32 n) {
             n = gDialectOfModel[n] + 1;
         }
     }
-    q = *(u8 *volatile *)&gFieldTextArchive; /* FAKE: volatile and the integer copy keep the two loads apart */
+    q = *(u8 **)&gFieldTextArchive;
     base = (s32)*(u8 *volatile *)&gFieldTextArchive;
     p = (u8 *)base;
     q += group * 4 + 4;

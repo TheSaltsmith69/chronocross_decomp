@@ -185,11 +185,11 @@ s32 resultSave(void);
 /* Read a little-endian word from the table at byte offset `ofs`, open it with mode 3,
  * remember the handle and start it. */
 void resultFontSelect(u8 ofs) {
-    Resource *h;
+    Resource *res;
 
-    h = resourceFind(3, gResultFontNames[ofs] + (gResultFontNames[ofs + 1] << 8) + (gResultFontNames[ofs + 2] << 16) + (gResultFontNames[ofs + 3] << 24));
-    gResultFont = h;
-    resourceData(h);
+    res = resourceFind(3, gResultFontNames[ofs] + (gResultFontNames[ofs + 1] << 8) + (gResultFontNames[ofs + 2] << 16) + (gResultFontNames[ofs + 3] << 24));
+    gResultFont = res;
+    resourceData(res);
 }
 
 /* Draw this sprite of the font that is set. */
@@ -629,7 +629,7 @@ void resultWaitForYes(void) {
 /* Keep what is needed of the battle and free the rest. */
 s32 resultKeepBattle(void) {
     s32 i, j;
-    Actor *t;
+    Actor *actor;
     s32 n;
 
     if (!((*(struct { u8 v; } *)&gPartyKind).v & 1)) {
@@ -731,26 +731,26 @@ s32 resultKeepBattle(void) {
         if (resultHasBit(gStartFighters, i)) {
             switch (i) {
             case 3:
-                t = gMonsterActor0;
+                actor = gMonsterActor0;
                 break;
             case 4:
-                t = gMonsterActor1;
+                actor = gMonsterActor1;
                 break;
             case 5:
-                t = gMonsterActor2;
+                actor = gMonsterActor2;
                 break;
             case 6:
-                t = gMonsterActor3;
+                actor = gMonsterActor3;
                 break;
             case 7:
-                t = gMonsterActor4;
+                actor = gMonsterActor4;
                 break;
             case 8:
-                t = gMonsterActor5;
+                actor = gMonsterActor5;
                 break;
             }
-            actorFreeResources(t);
-            actorFree(t);
+            actorFreeResources(actor);
+            actorFree(actor);
         }
     }
     memFree(gMonsterModelMemory);
@@ -1530,26 +1530,26 @@ void gridOpenPlaces(u8 a) {
     s32 i, j, k;
     u32 v;
     u8 r;
-    Character *c = &gSave.chars[a];
+    Character *character = &gSave.chars[a];
     u16 *q = &gSave.gridOpen[a * 8];
 
     for (i = 0; i < gSave.stars; i++) {
-        v = gStarPlaces[i * 8 + c->gridKind];
+        v = gStarPlaces[i * 8 + character->gridKind];
         if (v != 0xFF) {
             r = v / 10;
             q[r] |= 1 << (v % 10);
         }
     }
     for (i = 0; i < 0x30; i++) {
-        c->grid[i] |= 0x4000;
+        character->grid[i] |= 0x4000;
     }
     for (i = 0, k = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if ((c->gridOpen[i] >> j) & 1) {
+            if ((character->gridOpen[i] >> j) & 1) {
                 if ((q[i] >> j) & 1) {
-                    c->grid[k] &= 0xBFFF;
+                    character->grid[k] &= 0xBFFF;
                 } else {
-                    c->grid[k] |= 0x4000;
+                    character->grid[k] |= 0x4000;
                 }
                 k++;
             }
@@ -1561,20 +1561,20 @@ void gridOpenPlaces(u8 a) {
 void gridRebuildAll(void) {
     s32 i, j, k, n;
     u8 v;
-    Character *c;
+    Character *character;
     u16 *q;
-    Fighter *e;
+    Fighter *fighter;
 
     for (i = 0; i < 3; i++) {
         if (gResultParty[i] != 0xFF) {
-            c = &gSave.chars[gResultParty[i]];
+            character = &gSave.chars[gResultParty[i]];
             q = &gSave.gridOpen[gResultParty[i] * 8];
-            e = &gResultFighters[i];
+            fighter = &gResultFighters[i];
             memmove(gGrowth[i].learned, q, 0x10);
             for (j = 0; j < gSave.stars + 1; j++) {
-                v = gStarPlaces[j * 8 + c->gridKind];
+                v = gStarPlaces[j * 8 + character->gridKind];
                 if (v != 0xFF) {
-                    if ((c->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
+                    if ((character->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
                         q[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
                     }
                 }
@@ -1584,18 +1584,18 @@ void gridRebuildAll(void) {
                 gGrowth[i].learned[j] &= q[j];
             }
             for (j = 0; j < 0x30; j++) {
-                c->grid[j] |= 0x4000;
-                e->c.grid[j] |= 0x4000;
+                character->grid[j] |= 0x4000;
+                fighter->c.grid[j] |= 0x4000;
             }
             for (j = 0, k = 0; j < 8; j++) {
                 for (n = 0; n < 10; n++) {
-                    if ((c->gridOpen[j] >> n) & 1) {
+                    if ((character->gridOpen[j] >> n) & 1) {
                         if ((q[j] >> n) & 1) {
-                            c->grid[k] &= 0xBFFF;
-                            e->c.grid[k] &= 0xBFFF;
+                            character->grid[k] &= 0xBFFF;
+                            fighter->c.grid[k] &= 0xBFFF;
                         } else {
-                            c->grid[k] |= 0x4000;
-                            e->c.grid[k] |= 0x4000;
+                            character->grid[k] |= 0x4000;
+                            fighter->c.grid[k] |= 0x4000;
                         }
                         k++;
                     }
@@ -1605,26 +1605,26 @@ void gridRebuildAll(void) {
     }
     for (i = 0; i < 0x2C; i++) {
         if (gResultParty[0] != i && gResultParty[1] != i && gResultParty[2] != i) {
-            c = &gSave.chars[i];
+            character = &gSave.chars[i];
             q = &gSave.gridOpen[i * 8];
             for (j = 0; j < gSave.stars + 1; j++) {
-                v = gStarPlaces[j * 8 + c->gridKind];
+                v = gStarPlaces[j * 8 + character->gridKind];
                 if (v != 0xFF) {
-                    if ((c->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
+                    if ((character->gridOpen[(u8)(v / 10U)] >> (u8)(v % 10U)) & 1) {
                         q[(u8)(v / 10U)] |= 1 << (u8)(v % 10U);
                     }
                 }
             }
             for (j = 0; j < 0x30; j++) {
-                c->grid[j] |= 0x4000;
+                character->grid[j] |= 0x4000;
             }
             for (j = 0, k = 0; j < 8; j++) {
                 for (n = 0; n < 10; n++) {
-                    if ((c->gridOpen[j] >> n) & 1) {
+                    if ((character->gridOpen[j] >> n) & 1) {
                         if ((q[j] >> n) & 1) {
-                            c->grid[k] &= 0xBFFF;
+                            character->grid[k] &= 0xBFFF;
                         } else {
-                            c->grid[k] |= 0x4000;
+                            character->grid[k] |= 0x4000;
                         }
                         k++;
                     }
@@ -1653,68 +1653,68 @@ u32 growthRandom(s32 a) {
 /* After a new star: whoever was not in the battle gets the growth of this star now (the others have it),
  * then the growth for the next star is chosen, for everybody. So it is known, and saved, one star ahead. */
 void growthNextStar(s32 id) {
-    Character *p = &gSave.chars[id];
+    Character *character = &gSave.chars[id];
     MostStats *q = &gMostStats[id];
 
     if (gResultParty[0] != id && gResultParty[1] != id && gResultParty[2] != id) {
-        p->maxHp += p->hpGrowth;
-        p->hp += p->hpGrowth;
-        p->strength += p->strengthGrowth;
-        p->resistance += p->resistanceGrowth;
-        p->accuracy += p->accuracyGrowth;
-        p->agility += p->agilityGrowth;
-        p->magic += p->magicGrowth;
-        p->magicResistance += p->magicResistanceGrowth;
+        character->maxHp += character->hpGrowth;
+        character->hp += character->hpGrowth;
+        character->strength += character->strengthGrowth;
+        character->resistance += character->resistanceGrowth;
+        character->accuracy += character->accuracyGrowth;
+        character->agility += character->agilityGrowth;
+        character->magic += character->magicGrowth;
+        character->magicResistance += character->magicResistanceGrowth;
     }
     gStarsToGo = 0x65 - gSaveStars;
-    p->strengthGrowth = p->accuracyGrowth = p->resistanceGrowth = p->agilityGrowth = p->magicGrowth = p->magicResistanceGrowth = p->hpGrowth = 0;
-    p->hpBefore = p->maxHp;
-    p->strengthBefore = p->strength;
-    p->accuracyBefore = p->accuracy;
-    p->resistanceBefore = p->resistance;
-    p->agilityBefore = p->agility;
-    p->magicBefore = p->magic;
-    p->magicResistanceBefore = p->magicResistance;
-    if (q->hp > p->maxHp) {
-        p->hpGrowth = growthRandom(q->hp - p->maxHp) + 2;
-        if (q->hp < p->maxHp + p->hpGrowth) {
-            p->hpGrowth = q->hp - p->maxHp;
+    character->strengthGrowth = character->accuracyGrowth = character->resistanceGrowth = character->agilityGrowth = character->magicGrowth = character->magicResistanceGrowth = character->hpGrowth = 0;
+    character->hpBefore = character->maxHp;
+    character->strengthBefore = character->strength;
+    character->accuracyBefore = character->accuracy;
+    character->resistanceBefore = character->resistance;
+    character->agilityBefore = character->agility;
+    character->magicBefore = character->magic;
+    character->magicResistanceBefore = character->magicResistance;
+    if (q->hp > character->maxHp) {
+        character->hpGrowth = growthRandom(q->hp - character->maxHp) + 2;
+        if (q->hp < character->maxHp + character->hpGrowth) {
+            character->hpGrowth = q->hp - character->maxHp;
         }
     }
-    if (q->strength > p->strength) {
-        p->strengthGrowth = growthRandom(q->strength - p->strength);
-        if (q->strength < p->strength + p->strengthGrowth) {
-            p->strengthGrowth = q->strength - p->strength;
+    if (q->strength > character->strength) {
+        character->strengthGrowth = growthRandom(q->strength - character->strength);
+        if (q->strength < character->strength + character->strengthGrowth) {
+            character->strengthGrowth = q->strength - character->strength;
         }
     }
-    if (q->accuracy > p->accuracy) {
-        p->accuracyGrowth = growthRandom(q->accuracy - p->accuracy);
-        if (q->accuracy < p->accuracy + p->accuracyGrowth) {
-            p->accuracyGrowth = q->accuracy - p->accuracy;
+    if (q->accuracy > character->accuracy) {
+        character->accuracyGrowth = growthRandom(q->accuracy - character->accuracy);
+        if (q->accuracy < character->accuracy + character->accuracyGrowth) {
+            character->accuracyGrowth = q->accuracy - character->accuracy;
         }
     }
-    if (q->resistance > p->resistance) {
-        p->resistanceGrowth = growthRandom(q->resistance - p->resistance);
-        if (q->resistance < p->resistance + p->resistanceGrowth) {
-            p->resistanceGrowth = q->resistance - p->resistance;
+    if (q->resistance > character->resistance) {
+        character->resistanceGrowth = growthRandom(q->resistance - character->resistance);
+        if (q->resistance < character->resistance + character->resistanceGrowth) {
+            character->resistanceGrowth = q->resistance - character->resistance;
         }
     }
-    if (q->agility > p->agility) {
-        p->agilityGrowth = growthRandom(q->agility - p->agility);
-        if (q->agility < p->agility + p->agilityGrowth) {
-            p->agilityGrowth = q->agility - p->agility;
+    if (q->agility > character->agility) {
+        character->agilityGrowth = growthRandom(q->agility - character->agility);
+        if (q->agility < character->agility + character->agilityGrowth) {
+            character->agilityGrowth = q->agility - character->agility;
         }
     }
-    if (q->magic > p->magic) {
-        p->magicGrowth = growthRandom(q->magic - p->magic);
-        if (q->magic < p->magic + p->magicGrowth) {
-            p->magicGrowth = q->magic - p->magic;
+    if (q->magic > character->magic) {
+        character->magicGrowth = growthRandom(q->magic - character->magic);
+        if (q->magic < character->magic + character->magicGrowth) {
+            character->magicGrowth = q->magic - character->magic;
         }
     }
-    if (q->magicResistance > p->magicResistance) {
-        p->magicResistanceGrowth = growthRandom(q->magicResistance - p->magicResistance);
-        if (q->magicResistance < p->magicResistance + p->magicResistanceGrowth) {
-            p->magicResistanceGrowth = q->magicResistance - p->magicResistance;
+    if (q->magicResistance > character->magicResistance) {
+        character->magicResistanceGrowth = growthRandom(q->magicResistance - character->magicResistance);
+        if (q->magicResistance < character->magicResistance + character->magicResistanceGrowth) {
+            character->magicResistanceGrowth = q->magicResistance - character->magicResistance;
         }
     }
 }
@@ -1786,29 +1786,29 @@ u16 growthOfBattle(s16 a, double b, s16 c) {
 
 /* Not over the value for 99 stars. */
 void growthLimit(s32 a) {
-    Fighter *p = &gResultFighters[a];
+    Fighter *fighter = &gResultFighters[a];
     MostStats *e = &gMostStats[gResultParty[a]];
 
-    if (gGains[a * 7] != 0 && e->hp < p->c.maxHp + gGains[a * 7]) {
-        gGains[a * 7] = e->hp - (u16)p->c.maxHp;
+    if (gGains[a * 7] != 0 && e->hp < fighter->c.maxHp + gGains[a * 7]) {
+        gGains[a * 7] = e->hp - (u16)fighter->c.maxHp;
     }
-    if (gGains[a * 7 + 1] != 0 && e->strength < p->c.strength + gGains[a * 7 + 1]) {
-        gGains[a * 7 + 1] = e->strength - p->c.strength;
+    if (gGains[a * 7 + 1] != 0 && e->strength < fighter->c.strength + gGains[a * 7 + 1]) {
+        gGains[a * 7 + 1] = e->strength - fighter->c.strength;
     }
-    if (gGains[a * 7 + 2] != 0 && e->resistance < p->c.resistance + gGains[a * 7 + 2]) {
-        gGains[a * 7 + 2] = e->resistance - p->c.resistance;
+    if (gGains[a * 7 + 2] != 0 && e->resistance < fighter->c.resistance + gGains[a * 7 + 2]) {
+        gGains[a * 7 + 2] = e->resistance - fighter->c.resistance;
     }
-    if (gGains[a * 7 + 3] != 0 && e->accuracy < p->c.accuracy + gGains[a * 7 + 3]) {
-        gGains[a * 7 + 3] = e->accuracy - p->c.accuracy;
+    if (gGains[a * 7 + 3] != 0 && e->accuracy < fighter->c.accuracy + gGains[a * 7 + 3]) {
+        gGains[a * 7 + 3] = e->accuracy - fighter->c.accuracy;
     }
-    if (gGains[a * 7 + 4] != 0 && e->agility < p->c.agility + gGains[a * 7 + 4]) {
-        gGains[a * 7 + 4] = e->agility - p->c.agility;
+    if (gGains[a * 7 + 4] != 0 && e->agility < fighter->c.agility + gGains[a * 7 + 4]) {
+        gGains[a * 7 + 4] = e->agility - fighter->c.agility;
     }
-    if (gGains[a * 7 + 5] != 0 && e->magic < p->c.magic + gGains[a * 7 + 5]) {
-        gGains[a * 7 + 5] = e->magic - p->c.magic;
+    if (gGains[a * 7 + 5] != 0 && e->magic < fighter->c.magic + gGains[a * 7 + 5]) {
+        gGains[a * 7 + 5] = e->magic - fighter->c.magic;
     }
-    if (gGains[a * 7 + 6] != 0 && e->magicResistance < p->c.magicResistance + gGains[a * 7 + 6]) {
-        gGains[a * 7 + 6] = e->magicResistance - p->c.magicResistance;
+    if (gGains[a * 7 + 6] != 0 && e->magicResistance < fighter->c.magicResistance + gGains[a * 7 + 6]) {
+        gGains[a * 7 + 6] = e->magicResistance - fighter->c.magicResistance;
     }
 }
 
@@ -1818,7 +1818,7 @@ void growthWorkOut(void) {
     s16 gain, sum;
 
     double min;
-    Fighter *p;
+    Fighter *fighter;
 
     if (!(gFormationStar & 0x80)) {
         if (gSaveStars < 99) {
@@ -1829,32 +1829,32 @@ void growthWorkOut(void) {
             gGrowthTenths = e->tenths;
             for (i = 0, min = 0.0; i < 3; i++) {
                 if (gResultParty[i] != 0xFF) {
-                    p = &gResultFighters[i];
-                    gGrowth[i].d[0] = growthOfBattles(p->c.hpGrowth);
+                    fighter = &gResultFighters[i];
+                    gGrowth[i].d[0] = growthOfBattles(fighter->c.hpGrowth);
                     if (gGrowth[i].d[0] < min) {
                         gGrowth[i].d[0] = min;
                     }
-                    gGrowth[i].d[1] = growthOfBattles(p->c.strengthGrowth);
+                    gGrowth[i].d[1] = growthOfBattles(fighter->c.strengthGrowth);
                     if (gGrowth[i].d[1] < min) {
                         gGrowth[i].d[1] = min;
                     }
-                    gGrowth[i].d[2] = growthOfBattles(p->c.accuracyGrowth);
+                    gGrowth[i].d[2] = growthOfBattles(fighter->c.accuracyGrowth);
                     if (gGrowth[i].d[2] < min) {
                         gGrowth[i].d[2] = min;
                     }
-                    gGrowth[i].d[3] = growthOfBattles(p->c.resistanceGrowth);
+                    gGrowth[i].d[3] = growthOfBattles(fighter->c.resistanceGrowth);
                     if (gGrowth[i].d[3] < min) {
                         gGrowth[i].d[3] = min;
                     }
-                    gGrowth[i].d[4] = growthOfBattles(p->c.agilityGrowth);
+                    gGrowth[i].d[4] = growthOfBattles(fighter->c.agilityGrowth);
                     if (gGrowth[i].d[4] < min) {
                         gGrowth[i].d[4] = min;
                     }
-                    gGrowth[i].d[5] = growthOfBattles(p->c.magicGrowth);
+                    gGrowth[i].d[5] = growthOfBattles(fighter->c.magicGrowth);
                     if (gGrowth[i].d[5] < min) {
                         gGrowth[i].d[5] = min;
                     }
-                    gGrowth[i].d[6] = growthOfBattles(p->c.magicResistanceGrowth);
+                    gGrowth[i].d[6] = growthOfBattles(fighter->c.magicResistanceGrowth);
                     if (gGrowth[i].d[6] < min) {
                         gGrowth[i].d[6] = min;
                     }
@@ -1866,33 +1866,33 @@ void growthWorkOut(void) {
             }
             for (i = 0; i < 3; i++) {
                 if (gResultParty[i] != 0xFF) {
-                    p = &gResultFighters[i];
-                    if (!(p->c.status & 0x80)) {
-                        gGains[i * 7] = growthOfBattle(p->c.hpBefore, gGrowth[i].d[0], p->c.maxHp);
+                    fighter = &gResultFighters[i];
+                    if (!(fighter->c.status & 0x80)) {
+                        gGains[i * 7] = growthOfBattle(fighter->c.hpBefore, gGrowth[i].d[0], fighter->c.maxHp);
                         if (gGains[i * 7] < 0) {
                             gGains[i * 7] = 0;
                         }
-                        gGains[i * 7 + 1] = growthOfBattle(p->c.strengthBefore, gGrowth[i].d[1], p->c.strength);
+                        gGains[i * 7 + 1] = growthOfBattle(fighter->c.strengthBefore, gGrowth[i].d[1], fighter->c.strength);
                         if (gGains[i * 7 + 1] < 0) {
                             gGains[i * 7 + 1] = 0;
                         }
-                        gGains[i * 7 + 2] = growthOfBattle(p->c.resistanceBefore, gGrowth[i].d[3], p->c.resistance);
+                        gGains[i * 7 + 2] = growthOfBattle(fighter->c.resistanceBefore, gGrowth[i].d[3], fighter->c.resistance);
                         if (gGains[i * 7 + 2] < 0) {
                             gGains[i * 7 + 2] = 0;
                         }
-                        gGains[i * 7 + 3] = growthOfBattle(p->c.accuracyBefore, gGrowth[i].d[2], p->c.accuracy);
+                        gGains[i * 7 + 3] = growthOfBattle(fighter->c.accuracyBefore, gGrowth[i].d[2], fighter->c.accuracy);
                         if (gGains[i * 7 + 3] < 0) {
                             gGains[i * 7 + 3] = 0;
                         }
-                        gGains[i * 7 + 4] = growthOfBattle(p->c.agilityBefore, gGrowth[i].d[4], p->c.agility);
+                        gGains[i * 7 + 4] = growthOfBattle(fighter->c.agilityBefore, gGrowth[i].d[4], fighter->c.agility);
                         if (gGains[i * 7 + 4] < 0) {
                             gGains[i * 7 + 4] = 0;
                         }
-                        gGains[i * 7 + 5] = growthOfBattle(p->c.magicBefore, gGrowth[i].d[5], p->c.magic);
+                        gGains[i * 7 + 5] = growthOfBattle(fighter->c.magicBefore, gGrowth[i].d[5], fighter->c.magic);
                         if (gGains[i * 7 + 5] < 0) {
                             gGains[i * 7 + 5] = 0;
                         }
-                        gGains[i * 7 + 6] = growthOfBattle(p->c.magicResistanceBefore, gGrowth[i].d[6], p->c.magicResistance);
+                        gGains[i * 7 + 6] = growthOfBattle(fighter->c.magicResistanceBefore, gGrowth[i].d[6], fighter->c.magicResistance);
                         if (gGains[i * 7 + 6] < 0) {
                             gGains[i * 7 + 6] = 0;
                         }
@@ -2099,15 +2099,15 @@ s32 healFindElements(void) {
     r = healNobodyHurt();
     if (r == 0) {
         for (i = 0; i < 3; i++) {
-            Fighter *p = &gResultFighters[i];
+            Fighter *fighter = &gResultFighters[i];
             s32 o = i * sizeof(Fighter);
 
-            if (gResultParty[i] != 0xFF && (p->c.status & 0x80) == 0 && p->s.gridRow >= 0) {
-                j = (p->s.gridRow + 1) * 10 - 1;
+            if (gResultParty[i] != 0xFF && (fighter->c.status & 0x80) == 0 && fighter->s.gridRow >= 0) {
+                j = (fighter->s.gridRow + 1) * 10 - 1;
                 if (j >= 0) {
                     do {
-                        if ((((Fighter *)((u8 *)gResultFighters + (j * 2 + o)))->gridState[0] & 0xC1) == 0 && p->grid[j] < 0x80) {
-                            s32 h = p->grid[j];
+                        if ((((Fighter *)((u8 *)gResultFighters + (j * 2 + o)))->gridState[0] & 0xC1) == 0 && fighter->grid[j] < 0x80) {
+                            s32 h = fighter->grid[j];
                             ElementUse *e = gElementUses;
 
                             e += h;
@@ -2166,15 +2166,15 @@ s32 healFindElements(void) {
 /* Heal one member by so many points. */
 u8 healOne(s32 points, u8 member) {
     u8 r = 0;
-    Fighter *p;
+    Fighter *fighter;
 
     if (gResultParty[member] != 0xFF) {
-        p = &gResultFighters[member];
-        if (!(p->c.status & 0x80) && p->c.hp < p->c.maxHp) {
-            p->c.hp += points;
+        fighter = &gResultFighters[member];
+        if (!(fighter->c.status & 0x80) && fighter->c.hp < fighter->c.maxHp) {
+            fighter->c.hp += points;
             r = 1;
-            if (p->c.hp >= p->c.maxHp) {
-                p->c.hp = p->c.maxHp;
+            if (fighter->c.hp >= fighter->c.maxHp) {
+                fighter->c.hp = fighter->c.maxHp;
             }
         }
     }
@@ -2261,22 +2261,22 @@ void healParty(u8 a) {
 
 /* Add what a character has gained. */
 void growthAdd(u8 a) {
-    Fighter *p = &gResultFighters[a];
+    Fighter *fighter = &gResultFighters[a];
 
-    p->c.maxHp += gGains[a * 7];
-    if (p->c.maxHp >= 1000) {
-        p->c.maxHp = 999;
+    fighter->c.maxHp += gGains[a * 7];
+    if (fighter->c.maxHp >= 1000) {
+        fighter->c.maxHp = 999;
     }
-    p->c.hp += gGains[a * 7];
-    if (p->c.hp >= 1000) {
-        p->c.hp = 999;
+    fighter->c.hp += gGains[a * 7];
+    if (fighter->c.hp >= 1000) {
+        fighter->c.hp = 999;
     }
-    p->c.strength += gGains[a * 7 + 1];
-    p->c.resistance += gGains[a * 7 + 2];
-    p->c.accuracy += gGains[a * 7 + 3];
-    p->c.agility += gGains[a * 7 + 4];
-    p->c.magic += gGains[a * 7 + 5];
-    p->c.magicResistance += gGains[a * 7 + 6];
+    fighter->c.strength += gGains[a * 7 + 1];
+    fighter->c.resistance += gGains[a * 7 + 2];
+    fighter->c.accuracy += gGains[a * 7 + 3];
+    fighter->c.agility += gGains[a * 7 + 4];
+    fighter->c.magic += gGains[a * 7 + 5];
+    fighter->c.magicResistance += gGains[a * 7 + 6];
 }
 
 /* 30 frames without buttons. */

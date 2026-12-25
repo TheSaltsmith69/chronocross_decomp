@@ -45,11 +45,11 @@ void elemPageInit(void) {
     s32 unused[8]; /* FAKE: unused stack slot */
     RECT a = gElementTextureArea;
     RECT b;
-    Resource *r;
+    Resource *res;
 
     menuLoadFirstPortrait(1);
     menuClearOffsets();
-    r = 0;
+    res = 0;
     menuPortraitKeep(gMenu.member);
     b = gElementVramArea;
     gElemVramKept = memAlloc(0x8000, 1, 6);
@@ -59,11 +59,11 @@ void elemPageInit(void) {
     fileOpen(gElemFile);
     fileUseAll(gElemFile);
     fileDropAfterDraw(gElemFile);
-    while ((r = resourceFindNext(r, 3, 0x69626C65)) != 0) { /* "elbi" */
-        gElemSmallGrid = resourceData(r);
+    while ((res = resourceFindNext(res, 3, 0x69626C65)) != 0) { /* "elbi" */
+        gElemSmallGrid = resourceData(res);
     }
-    while ((r = resourceFindNext(r, 3, 0x6C706C65)) != 0) { /* "elpl" */
-        gElemParts = resourceData(r);
+    while ((res = resourceFindNext(res, 3, 0x6C706C65)) != 0) { /* "elpl" */
+        gElemParts = resourceData(res);
     }
     gMenuElementList = memAlloc(0x182, 0, 6);
     gMenu.last[0] = 10;
@@ -1658,7 +1658,8 @@ s32 elemPage(void) {
             if (gElemFromGrid != 0) {
                 k = gMenu.top + gMenu.line[0];
                 if (k == 0 || (gElemAutoSide != 0 && k < 2)) {
-                    goto deny;
+                    menuPlaySound(24);
+                    goto draw;
                 }
                 goto put;
             }
@@ -1719,7 +1720,8 @@ s32 elemPage(void) {
 
                 gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
                 if (gElements[gSave.chars[gSave.party[gMenu.member]].grid[e] & 0x3FFF].flags & 0x200) {
-                    goto deny;
+                    menuPlaySound(24);
+                    goto draw;
                 }
             }
             if (gElemSwapping == 0) {
@@ -1742,7 +1744,8 @@ s32 elemPage(void) {
             b = gridPlaceIndex(gMenu.member, gElemSwapLevel, gMenu.line[2]);
             p = gSave.chars[gSave.party[gMenu.member]].grid;
             if (elemFitsLevel(p[a] & 0x3FFF, gElemSwapLevel) == 0) {
-                goto deny;
+                menuPlaySound(24);
+                goto draw;
             }
             item = p[a];
             tmp = gridUsesGet(gSave.party[gMenu.member], a);
@@ -1761,7 +1764,8 @@ s32 elemPage(void) {
             item = p[a];
             if (gElements[item & 0x3FFF].flags & 0x200) {
                 gElemFromGrid = 0;
-                goto deny;
+                menuPlaySound(24);
+                goto draw;
             }
             p[a] = item & 0xC000;
             item &= 0x3FFF;
@@ -1801,7 +1805,6 @@ s32 elemPage(void) {
                 item = p[a];
                 if (gElements[item & 0x3FFF].flags & 0x200) {
                     gElemFromGrid = 0;
-                deny:
                     menuPlaySound(24);
                     goto draw;
                 }

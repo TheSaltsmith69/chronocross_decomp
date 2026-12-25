@@ -221,10 +221,10 @@ s32 lockElementsByStatus(s32 c) {
         for (j = 0; j < 10; j++) {
             if (gStartGrids[a][i * 10 + j] != 0) {
                 s32 v = gStartGrids[a][i * 10 + j];
-                Element *e = &gBattleElements[v];
+                Element *element = &gBattleElements[v];
 
-                color = e->color >> 2;
-                if ((e->color >> 2) != 0x3F) {
+                color = element->color >> 2;
+                if ((element->color >> 2) != 0x3F) {
                     s32 t = color;
 
                     if (gFighters[a].s.status & gColorLocks[gColorNumber[t]]) {
@@ -298,15 +298,15 @@ s16 gridLevelCost(u16 element, u8 who) {
 /* This fighter is down. */
 void fighterFalls(u8 who) {
     Fighter *base = gFighters;
-    Fighter *e = &base[who];
+    Fighter *fighter = &base[who];
 
-    if ((u16)e->s.staysWhenDown == 0)
+    if ((u16)fighter->s.staysWhenDown == 0)
         gBattleChars[who].flags |= 1;
-    e->c.status |= 0x80;
+    fighter->c.status |= 0x80;
     if (who < 3) {
         gBattleChars[who].flags &= ~0x200;
-        e->c.status &= 0x400480;
-        e->c.status2 &= 0x1FE00000;
+        fighter->c.status &= 0x400480;
+        fighter->c.status2 &= 0x1FE00000;
         gBattle.defending[who] = 0;
         if (gHit.target == who)
             gBattleScripts->orderDropped = 1;
@@ -356,14 +356,14 @@ u8 finishAction(void) {
     s16 f;
     s32 m;
     s16 c, v;
-    FighterState *p;
+    FighterState *state;
 
     flag = 0;
     ret = 1;
     n = 0;
     b = gHit.miss;
-    p = &statusFighters[gBattle.fighter].f.s;
-    m = p->status2 & STATUS2_VIGORA;
+    state = &statusFighters[gBattle.fighter].f.s;
+    m = state->status2 & STATUS2_VIGORA;
     f = m == 0;
     switch (gCommands[0].kind & 0x7FFF) {
     case 0:
@@ -377,12 +377,12 @@ u8 finishAction(void) {
                 f = 1;
             }
         }
-        if (p->status & STATUS_FATIGUE) {
+        if (state->status & STATUS_FATIGUE) {
             c = c * 500 / 400;
         }
-        p->stamina -= c * f;
-        if (p->stamina < 0) {
-            p->stamina = 0;
+        state->stamina -= c * f;
+        if (state->stamina < 0) {
+            state->stamina = 0;
         }
         break;
     case 1:
@@ -406,15 +406,15 @@ u8 finishAction(void) {
                 }
             }
         } else {
-            p->stamina -= f * 70;
+            state->stamina -= f * 70;
         }
         break;
     case 2:
         d = 1;
         step = 1;
-        p->stamina += 10;
-        if (p->stamina >= 0x46) {
-            p->stamina = 0x46;
+        state->stamina += 10;
+        if (state->stamina >= 0x46) {
+            state->stamina = 0x46;
         }
         b = 1;
         break;
@@ -468,12 +468,12 @@ u8 finishAction(void) {
                 }
             }
         } else {
-            p->gridRow = gridLevelAfter(n, gBattle.fighter);
+            state->gridRow = gridLevelAfter(n, gBattle.fighter);
         }
     }
     for (i = 0; i < 3; i++) {
         if (i != gBattle.fighter && i != gHit.partners[0] && i != gHit.partners[1] && i != gHit.partners[2] && fighterIsAlive(i)) {
-            p = &statusFighters[i].f.s;
+            state = &statusFighters[i].f.s;
             {
                 s16 e;
 
@@ -481,19 +481,19 @@ u8 finishAction(void) {
                 if (statusFighters[i].f.s.status & 0x20) {
                     e = e * 300 / 400;
                 }
-                p->stamina += e * step;
+                state->stamina += e * step;
             }
-            if (p->stamina > 0x46) {
-                p->stamina = 0x46;
+            if (state->stamina > 0x46) {
+                state->stamina = 0x46;
             }
         }
     }
     for (i = 3; i < 9; i++) {
         if (hasFighterBit(gTakingPart, i)) {
-            p = &statusFighters[i].f.s;
-            p->wait -= step;
-            if (p->wait < 0) {
-                p->wait = 0;
+            state = &statusFighters[i].f.s;
+            state->wait -= step;
+            if (state->wait < 0) {
+                state->wait = 0;
             }
         }
     }

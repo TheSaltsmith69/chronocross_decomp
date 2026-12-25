@@ -47,8 +47,8 @@ void dissolveDraw(Actor *actor, s32 near, s32 range, s32 yofs, s32 rate, s32 odd
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *b;
-    Actor *k;
-    Dissolve *t;
+    Actor *actor;
+    Dissolve *dissolve;
 
     switch (mode) {
     case 0x59:
@@ -56,9 +56,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         BattleChar *ac = lookupTarget(msg->h[5]);
 
         if (ac != 0) {
-            k = ac->actor;
-            k->loop = msg->u[6];
-            k->scriptSpeed = msg->u[7] + 0x40;
+            actor = ac->actor;
+            actor->loop = msg->u[6];
+            actor->scriptSpeed = msg->u[7] + 0x40;
             actorStartMotion(ac->actor, msg->h[4], 0x20);
         }
         }
@@ -68,15 +68,15 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         break;
     case EFC_TARGET_DISAPPER:
         b = lookupTarget(0);
-        t = taskAllocMust(0x18, dissolveTask);
-        t->time = 0;
-        t->duration = msg->u[2];
-        t->target = b;
-        t->travel = msg->u[4];
-        t->range = msg->u[5];
-        t->yofs = msg->h[6];
-        t->rate = msg->b[14];
-        t->odds = msg->b[15];
+        dissolve = taskAllocMust(0x18, dissolveTask);
+        dissolve->time = 0;
+        dissolve->duration = msg->u[2];
+        dissolve->target = b;
+        dissolve->travel = msg->u[4];
+        dissolve->range = msg->u[5];
+        dissolve->yofs = msg->h[6];
+        dissolve->rate = msg->b[14];
+        dissolve->odds = msg->b[15];
         break;
     case 0:
         programStart();

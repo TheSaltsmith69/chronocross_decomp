@@ -178,16 +178,16 @@ void enctFrameEnd(void) {
 }
 
 /* Settings of a frame buffer: it is cleared to black, 216 lines are shown. */
-void enctSetBuffer(DrawBuffer *p) {
-    p->draw.isbg = 1;
-    p->draw.dtd = 1;
-    p->disp.screen.y = 10;
-    p->disp.screen.w = 256;
-    p->draw.r0 = 0;
-    p->draw.g0 = 0;
-    p->draw.b0 = 0;
-    p->disp.screen.x = 0;
-    p->disp.screen.h = 216;
+void enctSetBuffer(DrawBuffer *buffer) {
+    buffer->draw.isbg = 1;
+    buffer->draw.dtd = 1;
+    buffer->disp.screen.y = 10;
+    buffer->disp.screen.w = 256;
+    buffer->draw.r0 = 0;
+    buffer->draw.g0 = 0;
+    buffer->draw.b0 = 0;
+    buffer->disp.screen.x = 0;
+    buffer->disp.screen.h = 216;
 }
 
 /* Set up the screen and the camera. */
@@ -226,12 +226,12 @@ void enctScreenInit(void) {
 
 /* The font whose name is at this place of the list; the result is the caller's gBattleFont. */
 void enctFindFont(u8 ofs) {
-    Resource *h;
+    Resource *res;
 
-    h = resourceFind(3, gEnctFontNames[ofs] + (gEnctFontNames[ofs + 1] << 8)
+    res = resourceFind(3, gEnctFontNames[ofs] + (gEnctFontNames[ofs + 1] << 8)
                                 + (gEnctFontNames[ofs + 2] << 16) + (gEnctFontNames[ofs + 3] << 24));
-    gBattleFont = h;
-    resourceData(h);
+    gBattleFont = res;
+    resourceData(res);
 }
 #define findFont(ofs) ((s32(*)(s32))enctFindFont)(ofs)    /* it returns what resourceData has left in $v0 */
 
@@ -351,69 +351,69 @@ void enctEquipmentAdd(u8 n) {
     s16 evade = 0;
     s32 fa = 0;
     s32 fb = 0;
-    Fighter *p = &gFighters[n];
-    Character *c = &p->c;
+    Fighter *fighter = &gFighters[n];
+    Character *character = &fighter->c;
     FighterStats *st = &gFighters[n].stats;
     s32 i = 0;
     s32 m;
     s16 v;
 
     for (; i < 3; i++) {
-        gEquipmentBit2 |= p->items[i + 2].bonuses & 2;
-        if (p->items[i + 2].bonuses & 0x20) {
-            attack += p->items[i + 2].power;
-            b5sum += p->items[i + 2].magic;
-            hit += p->items[i + 2].aim;
+        gEquipmentBit2 |= fighter->items[i + 2].bonuses & 2;
+        if (fighter->items[i + 2].bonuses & 0x20) {
+            attack += fighter->items[i + 2].power;
+            b5sum += fighter->items[i + 2].magic;
+            hit += fighter->items[i + 2].aim;
         }
-        if (p->items[i + 2].bonuses & 0x40) {
-            defense += p->items[i + 2].power;
-            magicDefense += p->items[i + 2].magic;
-            evade += p->items[i + 2].aim;
-            fa |= p->items[i + 2].immune0;
-            fb |= p->items[i + 2].immune1;
+        if (fighter->items[i + 2].bonuses & 0x40) {
+            defense += fighter->items[i + 2].power;
+            magicDefense += fighter->items[i + 2].magic;
+            evade += fighter->items[i + 2].aim;
+            fa |= fighter->items[i + 2].immune0;
+            fb |= fighter->items[i + 2].immune1;
         }
-        st->hitsHarder |= p->items[i + 2].bonuses & 4;
-        st->takesLess |= p->items[i + 2].bonuses & 8;
-        if (p->items[i + 2].bonuses & 0x80) {
-            if (p->items[i + 2].power >= 0x50) {
-                gFighterBonuses[n].statusTime -= p->items[i + 2].power & 0x7F;
+        st->hitsHarder |= fighter->items[i + 2].bonuses & 4;
+        st->takesLess |= fighter->items[i + 2].bonuses & 8;
+        if (fighter->items[i + 2].bonuses & 0x80) {
+            if (fighter->items[i + 2].power >= 0x50) {
+                gFighterBonuses[n].statusTime -= fighter->items[i + 2].power & 0x7F;
             } else {
-                gFighterBonuses[n].statusTime += p->items[i + 2].power;
+                gFighterBonuses[n].statusTime += fighter->items[i + 2].power;
             }
-            gFighterBonuses[n].staminaRecovery += p->items[i + 2].magic;
+            gFighterBonuses[n].staminaRecovery += fighter->items[i + 2].magic;
         }
-        gFighterBonuses[n].flags |= p->items[i + 2].bonuses & 0xD;
-        if (p->items[i + 2].bonuses & 1) {   /* more HP, percent */
-            s16 old = c->hp;
+        gFighterBonuses[n].flags |= fighter->items[i + 2].bonuses & 0xD;
+        if (fighter->items[i + 2].bonuses & 1) {   /* more HP, percent */
+            s16 old = character->hp;
 
-            c->hp = old * (p->items[i + 2].power + 100) / 100;
-            if (old == c->hp) {
-                c->hp++;
+            character->hp = old * (fighter->items[i + 2].power + 100) / 100;
+            if (old == character->hp) {
+                character->hp++;
             }
-            if (c->hp >= 1000) {
-                c->hp = 999;
+            if (character->hp >= 1000) {
+                character->hp = 999;
             }
         }
     }
-    st->attack = p->items[0].power + attack;
-    st->defense = p->items[1].power + defense;
-    v = p->items[0].aim + hit;
+    st->attack = fighter->items[0].power + attack;
+    st->defense = fighter->items[1].power + defense;
+    v = fighter->items[0].aim + hit;
     if (v >= 100) {
         v = 99;
     }
     m = v * 200 / 300;
-    st->hits[0] = third(c->accuracy) + m;
-    st->hits[1] = third(c->accuracy2) + m;
-    st->hits[2] = third(c->accuracy3) + m;
-    st->evade = evade + (c->agility + p->items[1].aim);
-    st->magic = p->items[0].magic + b5sum + 1;
-    st->magicDefense = p->items[1].magic + magicDefense + 1;
-    st->immune0 = c->immune0 | p->items[1].immune0 | fa;
-    st->immune1 = c->immune1 | p->items[1].immune1 | fb;
-    c->itemStatus |= p->items[0].status | p->items[1].status | p->items[2].status | p->items[3].status | p->items[4].status;
-    c->itemStatus2 |= p->items[0].status2 | p->items[1].status2 | p->items[2].status2 | p->items[3].status2 | p->items[4].status2;
-    st->resists = p->items[1].immune1 | fb;
-    st->weaponKind = p->items[0].weaponKind & 0x1F;
+    st->hits[0] = third(character->accuracy) + m;
+    st->hits[1] = third(character->accuracy2) + m;
+    st->hits[2] = third(character->accuracy3) + m;
+    st->evade = evade + (character->agility + fighter->items[1].aim);
+    st->magic = fighter->items[0].magic + b5sum + 1;
+    st->magicDefense = fighter->items[1].magic + magicDefense + 1;
+    st->immune0 = character->immune0 | fighter->items[1].immune0 | fa;
+    st->immune1 = character->immune1 | fighter->items[1].immune1 | fb;
+    character->itemStatus |= fighter->items[0].status | fighter->items[1].status | fighter->items[2].status | fighter->items[3].status | fighter->items[4].status;
+    character->itemStatus2 |= fighter->items[0].status2 | fighter->items[1].status2 | fighter->items[2].status2 | fighter->items[3].status2 | fighter->items[4].status2;
+    st->resists = fighter->items[1].immune1 | fb;
+    st->weaponKind = fighter->items[0].weaponKind & 0x1F;
     st->percent[0] = st->percent[1] = st->percent[2] = st->percent[3] = st->percent[4] = st->percent[5] = 100;
 }
 
@@ -425,26 +425,26 @@ typedef struct {
 
 /* Enter a fighter into the list that the effects use. */
 void enctFighterEnter(u8 n) {
-    Fighter *p = &gFighters[n];
-    FighterState *s = &gFighters[n].s;
+    Fighter *fighter = &gFighters[n];
+    FighterState *state = &gFighters[n].s;
     u8 t;
 
-    (&gBattleChars[n])->actor = s->actor;
-    (&gBattleChars[n])->pos.vx = s->actor->pos.vx >> 12;
-    (&gBattleChars[n])->pos.vy = s->actor->pos.vy >> 12;
-    (&gBattleChars[n])->pos.vz = s->actor->pos.vz >> 12;
-    (&gBattleChars[n])->model = p->c.portrait;
-    (&gBattleChars[n])->element = p->c.element;
-    (&gBattleChars[n])->sex = p->c.sex;
-    (&gBattleChars[n])->weapon = p->c.weapon;
+    (&gBattleChars[n])->actor = state->actor;
+    (&gBattleChars[n])->pos.vx = state->actor->pos.vx >> 12;
+    (&gBattleChars[n])->pos.vy = state->actor->pos.vy >> 12;
+    (&gBattleChars[n])->pos.vz = state->actor->pos.vz >> 12;
+    (&gBattleChars[n])->model = fighter->c.portrait;
+    (&gBattleChars[n])->element = fighter->c.element;
+    (&gBattleChars[n])->sex = fighter->c.sex;
+    (&gBattleChars[n])->weapon = fighter->c.weapon;
     ((NewCharBits *)&gBattleChars[n])->number = gSameLookNumber;
     ((NewCharBits *)&gBattleChars[n])->f1 = 1;
     gFighterList[gFighterCount] = n;
     gFighterCount++;
-    t = p->items[0].kind;
-    p->lastTarget2 = 3;
-    p->lastTarget = 3;
-    p->menuLine = 0;
+    t = fighter->items[0].kind;
+    fighter->lastTarget2 = 3;
+    fighter->lastTarget = 3;
+    fighter->menuLine = 0;
     (&gBattleChars[n])->variant = t;
 }
 
@@ -454,19 +454,19 @@ void enctEquipmentLookUp(u8 n) {
     Equipment *all;
     Equipment *to;
     s32 i;
-    Fighter *p;
+    Fighter *fighter;
     u8 *w;
 
     i = 0;
     enctFrameBegin();
     all = gEquipmentTable;
-    p = &gFighters[n];
-    which[0] = p->c.weapon;
-    which[1] = p->c.armor;
-    which[2] = p->c.accessories[0];
+    fighter = &gFighters[n];
+    which[0] = fighter->c.weapon;
+    which[1] = fighter->c.armor;
+    which[2] = fighter->c.accessories[0];
     w = which;   /* FAKE: it has to be here */
-    which[3] = p->c.accessories[1];
-    which[4] = p->c.accessories[2];
+    which[3] = fighter->c.accessories[1];
+    which[4] = fighter->c.accessories[2];
     for (to = &gFighters[n].items[i]; i < 5; i++) {
         memmove(to++, &all[w[i]], sizeof(Equipment));
     }
@@ -477,8 +477,8 @@ void enctEquipmentLookUp(u8 n) {
 /* Load a member of the party: texture, model, weapon. "who" is not used. */
 void enctLoadMember(u8 n, u8 who) {
     MATRIX m1;
-    FighterState *s;
-    Fighter *p;
+    FighterState *state;
+    Fighter *fighter;
     void *image;
     void *weapon;
     void *q;
@@ -498,8 +498,8 @@ void enctLoadMember(u8 n, u8 who) {
 
     gModelHasEyes = 0;
     gSameLookNumber = 0;
-    s = &gFighters[n].s;
-    p = &gFighters[n];
+    state = &gFighters[n].s;
+    fighter = &gFighters[n];
     cnt = 0;
     form = &gFormation;
     fileSetDirectory(14);
@@ -508,15 +508,15 @@ void enctLoadMember(u8 n, u8 who) {
     } else {
         enctSetCharacter(n, gBattleParty[n]);
     }
-    id = p->c.portrait * 3;
+    id = fighter->c.portrait * 3;
     image = memAlloc(fileSize(id + 2), 1, 3);
     gFileLoads[0].file = id + 2;
     gFileLoads[0].dst = image;
     size = fileSize(id + 3);
     gFileLoads[1].file = id + 3;
-    gFileLoads[1].dst = s->model;
+    gFileLoads[1].dst = state->model;
     i = 2;
-    if (p->c.weapon != 0) {
+    if (fighter->c.weapon != 0) {
         weapon = memAlloc(fileSize(id + 4), 1, 3);
         i = 3;
         gFileLoads[2].file = id + 4;
@@ -541,7 +541,7 @@ void enctLoadMember(u8 n, u8 who) {
         gModelHasEyes = 1;
     }
     enctEquipmentLookUp(n);
-    if (p->c.weapon != 0) {   /* the file has a texture and a model for each kind of weapon */
+    if (fighter->c.weapon != 0) {   /* the file has a texture and a model for each kind of weapon */
         archiveToPointers(weapon);
         kind = gFighters[n].items[0].kind * 2 | 1;
         o = (s32 *)(kind * 4 + (s32)weapon);
@@ -551,70 +551,70 @@ void enctLoadMember(u8 n, u8 who) {
         len = o[2] - (s32)q;
         len += 3;
         len &= ~3;
-        v = s->model;
+        v = state->model;
         do {   /* FAKE: the loop */
             dst = (u8 *)v + size;
         } while (0);
-        s->weapon = dst;
-        s->weaponSize = len;
+        state->weapon = dst;
+        state->weaponSize = len;
         memmove(dst, (void *)o[1], len);
         size += len;
         enctFrame();
         memFree(weapon);
     }
     enctFrameBegin();
-    v = s->model;
+    v = state->model;
     dst = (u8 *)v + 0x12000;
-    s->actorMemEnd = dst;
+    state->actorMemEnd = dst;
     dst = (u8 *)v + size;
-    s->actor = dst;
+    state->actor = dst;
     switch (n) {
     case 0:
-        gPartyActor0 = s->actor;
+        gPartyActor0 = state->actor;
         break;
     case 1:
-        gPartyActor1 = s->actor;
+        gPartyActor1 = state->actor;
         break;
     case 2:
-        gPartyActor2 = s->actor;
+        gPartyActor2 = state->actor;
         break;
     }
-    actorFileToPointers(s->model);
-    held = actorCreateAt(s->model, s->actor, s->actorMemEnd);
-    actorSetTexture(s->actor, 1, 0, n * 64 + 640, 0);
-    actorSaveOpenEyes(s->actor);
-    actorSetClut(s->actor, 0, n * 2 + 240);
-    actorMoveUvDown(s->actor);
+    actorFileToPointers(state->model);
+    held = actorCreateAt(state->model, state->actor, state->actorMemEnd);
+    actorSetTexture(state->actor, 1, 0, n * 64 + 640, 0);
+    actorSaveOpenEyes(state->actor);
+    actorSetClut(state->actor, 0, n * 2 + 240);
+    actorMoveUvDown(state->actor);
     enctFrameEnd();
     enctFrameBegin();
-    if (p->c.weapon != 0) {
+    if (fighter->c.weapon != 0) {
         if (gFighters[n].items[0].kind == 5) {
-            s->actor->flags |= 0x1000;
+            state->actor->flags |= 0x1000;
         }
-        actorSetWeapon(s->actor, s->weapon, 0);
-        actorSetWeapon(s->actor, s->weapon, 1);
-        actorMakeWeaponsAt(s->actor, held, s->actorMemEnd);
+        actorSetWeapon(state->actor, state->weapon, 0);
+        actorSetWeapon(state->actor, state->weapon, 1);
+        actorMakeWeaponsAt(state->actor, held, state->actorMemEnd);
         modelSetClut(held, n * 16 + 384, 511);
         held->uvAdd = n * 85 * 256;
         modelApplyUvAdd(held);
         c = gBattleParty[n];
         /* its name: the number of the character, two digits (FAKE: w) */
         resourceWrapIn(gFighterFiles[n], 0xE, (c / 10 & 0xFF) + (w = (((c % 10 & 0xFF) + '0') << 8) + '0'), held);
-        s->weaponDrawn = 1;
+        state->weaponDrawn = 1;
     }
-    s->actor->rot.vx = 0;
-    s->actor->rot.vy = form->angle[n] << 9;
-    s->actor->rot.vz = 0;
-    s->x = s->actor->pos.vx = gGroundPlacesX[form->place[n] & 0xF];
-    s->y = s->actor->pos.vy = 0;
-    s->z = s->actor->pos.vz = gGroundPlacesZ[form->place[n] >> 4];
+    state->actor->rot.vx = 0;
+    state->actor->rot.vy = form->angle[n] << 9;
+    state->actor->rot.vz = 0;
+    state->x = state->actor->pos.vx = gGroundPlacesX[form->place[n] & 0xF];
+    state->y = state->actor->pos.vy = 0;
+    state->z = state->actor->pos.vz = gGroundPlacesZ[form->place[n] >> 4];
     if (gPartyKind & 1) {
-        s->actor->flags |= 1;
+        state->actor->flags |= 1;
     } else {
-        s->actor->flags |= 0x401;
+        state->actor->flags |= 0x401;
     }
-    s->angle = s->homeAngle = form->angle[n] * 8;
-    s->stamina = 70;
+    state->angle = state->homeAngle = form->angle[n] * 8;
+    state->stamina = 70;
     enctFrameEnd();
     enctFrameBegin();
     enctFighterEnter(n);
@@ -622,38 +622,38 @@ void enctLoadMember(u8 n, u8 who) {
         gBattleChars[n].flags |= 0x80000000;   /* few HP */
     }
     charBits(n).modelEyes = gModelHasEyes;
-    actorStartMotion(s->actor, 1, 0);
-    actorUpdateMotion(s->actor);
-    scriptStart(s->actor, 8, 0);
-    actorBoneMatrices(s->actor);
-    actorWorldMatrices(s->actor);
-    actorGetBox(s->actor, &s->actor->min, &s->actor->max);
-    actorUpdateMatrices(s->actor);
-    actorAttachPoint(s->actor, 11, &gFighters[n].s.middle, &m1);
+    actorStartMotion(state->actor, 1, 0);
+    actorUpdateMotion(state->actor);
+    scriptStart(state->actor, 8, 0);
+    actorBoneMatrices(state->actor);
+    actorWorldMatrices(state->actor);
+    actorGetBox(state->actor, &state->actor->min, &state->actor->max);
+    actorUpdateMatrices(state->actor);
+    actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &m1);
     if (!(gPartyKind & 1)) {
         gBattleChars[n].flags |= 0x1000;
-    } else if (p->c.maxHp >= 1000) {
-        p->c.maxHp = p->c.hp = 999;
+    } else if (fighter->c.maxHp >= 1000) {
+        fighter->c.maxHp = fighter->c.hp = 999;
     }
     gStartFighters = gTakingPart |= fighterBit(n);
     memFree(image);
-    if (p->c.portrait >= 0x2B && p->c.portrait < 0x31) {   /* Pip */
-        pipSetTechColors(p->c.element);
+    if (fighter->c.portrait >= 0x2B && fighter->c.portrait < 0x31) {   /* Pip */
+        pipSetTechColors(fighter->c.element);
     }
     gBattle.fighter = n;
     gBattle.cameraShot = 0;
-    if (p->c.weapon == 0x26) {
+    if (fighter->c.weapon == 0x26) {
         gBattleChars[n].flags |= 0x2000;
     }
     for (i = 0; i < 3; i++) {
-        if (p->c.accessories[i] == 0xC1) {
+        if (fighter->c.accessories[i] == 0xC1) {
             cnt++;
             gBattleChars[n].flags |= 0x4000;
         }
     }
-    if (p->c.weapon == 0x3D) {
+    if (fighter->c.weapon == 0x3D) {
         for (i = 0; i < 3; i++) {
-            if (p->c.accessories[i] == 0xC0) {
+            if (fighter->c.accessories[i] == 0xC0) {
                 cnt++;
             }
         }
@@ -663,11 +663,11 @@ void enctLoadMember(u8 n, u8 who) {
     }
     for (i = 0; i < 3; i++) {   /* accessories that open rows of the grid */
         if (gFighters[n].items[i + 2].bonuses & 0x10) {
-            s->gridRow += gFighters[n].items[i + 2].power;
+            state->gridRow += gFighters[n].items[i + 2].power;
         }
     }
-    if (s->gridRow >= s->topRow) {
-        s->gridRow = s->topRow;
+    if (state->gridRow >= state->topRow) {
+        state->gridRow = state->topRow;
     }
     enctFrameEnd();
 }
@@ -777,8 +777,8 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     s32 *o;
     u8 kind;
     u8 none;
-    FighterState *s;
-    Fighter *p;
+    FighterState *state;
+    Fighter *fighter;
     Formation *form;
 
     form = &gFormation;
@@ -786,9 +786,9 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     setStats = 1;
     wait = 1;
     first = gMonsterMemory[0];
-    s = &gFighters[n].s;
-    p = &gFighters[n];
-    s->model = gMonsterMemory[slot];
+    state = &gFighters[n].s;
+    fighter = &gFighters[n];
+    state->model = gMonsterMemory[slot];
     base = first + gMonsterMemorySize;
     enctSetMonster(n, id);
     if (gEncounter == ENCOUNTER_SERGE) {   /* the party of ENCOUNTER_LYNX: Serge, Kid and a third one */
@@ -798,48 +798,48 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             for (i = 0; i < 3; i++) {
                 if (gLynxCharacters[i] == 0) {
                     id = gLynxCharacters[i];
-                    p->c.portrait = gLynxCharacters[i];
-                    p->c.weapon = gLynxWeapons[i];
+                    fighter->c.portrait = gLynxCharacters[i];
+                    fighter->c.weapon = gLynxWeapons[i];
                     none = 0;
                     break;
                 }
             }
             if (none) {
                 id = 0;
-                p->c.portrait = 0;
-                p->c.weapon = 0x22;
+                fighter->c.portrait = 0;
+                fighter->c.weapon = 0x22;
             }
-            p->c.sex = gSave.chars[id].sex;
+            fighter->c.sex = gSave.chars[id].sex;
             break;
         case 1:
             none = 1;
             for (i = 0; i < 3; i++) {
                 if (gLynxCharacters[i] == 1) {
                     id = gLynxCharacters[i];
-                    p->c.portrait = gLynxCharacters[i];
-                    p->c.weapon = gLynxWeapons[i];
+                    fighter->c.portrait = gLynxCharacters[i];
+                    fighter->c.weapon = gLynxWeapons[i];
                     none = 0;
                     break;
                 }
             }
             if (none) {
-                id = p->c.portrait = 1;
-                p->c.weapon = 0x29;
+                id = fighter->c.portrait = 1;
+                fighter->c.weapon = 0x29;
             }
-            p->c.sex = gSave.chars[id].sex;
+            fighter->c.sex = gSave.chars[id].sex;
             break;
         case 2:
             for (i = 0; i < 3; i++) {
                 if (gLynxCharacters[i] == gSave.story[0xE4]) {
-                    p->c.weapon = gLynxWeapons[i];
-                    id = p->c.portrait = gLynxCharacters[i];
+                    fighter->c.weapon = gLynxWeapons[i];
+                    id = fighter->c.portrait = gLynxCharacters[i];
                     if (id == 43) {   /* Pip: the form it has now */
-                        id = p->c.portrait = gSave.chars[43].portrait;
-                        p->c.element = gSave.chars[43].element;
-                        p->c.sex = gSave.chars[43].sex;
+                        id = fighter->c.portrait = gSave.chars[43].portrait;
+                        fighter->c.element = gSave.chars[43].element;
+                        fighter->c.sex = gSave.chars[43].sex;
                     } else {
-                        p->c.element = gSave.chars[id].element;
-                        p->c.sex = gSave.chars[id].sex;
+                        fighter->c.element = gSave.chars[id].element;
+                        fighter->c.sex = gSave.chars[id].sex;
                     }
                     break;
                 }
@@ -847,7 +847,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             break;
         }
     } else {
-        id = p->c.portrait;
+        id = fighter->c.portrait;
     }
     if (load) {
         gModelHasEyes = 0;
@@ -858,9 +858,9 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         gFileLoads[0].dst = image;
         size = fileSize(num + 3);
         gFileLoads[1].file = num + 3;
-        gFileLoads[1].dst = s->model;
+        gFileLoads[1].dst = state->model;
         i = 2;
-        if (p->c.weapon != 0 && p->c.hasWeapon != 0) {
+        if (fighter->c.weapon != 0 && fighter->c.hasWeapon != 0) {
             weapon = memAlloc(fileSize(num + 4), 1, 3);
             i = 3;
             gFileLoads[2].file = num + 4;
@@ -896,7 +896,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         if (((ModelImage *)v)->color4Low != 0 || ((ModelImage *)v)->color4High != 0) {
             gModelHasEyes = 1;
         }
-        if (p->c.weapon != 0 && p->c.hasWeapon != 0) {
+        if (fighter->c.weapon != 0 && fighter->c.hasWeapon != 0) {
             enctEquipmentLookUp(n);
             enctFrame();
             wait = 0;
@@ -910,18 +910,18 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             len = o[2] - (s32)q;
             len += 3;
             len &= ~3;
-            v = s->model;
+            v = state->model;
             dst = (u8 *)v + size;
             size += len;
-            s->weapon = dst;
-            s->weaponSize = len;
+            state->weapon = dst;
+            state->weaponSize = len;
             gLastWeapon = dst;
-            memmove(s->weapon, (void *)o[1], len);
+            memmove(state->weapon, (void *)o[1], len);
             enctFrame();
             memFree(weapon);
         }
-        actorFileToPointers(s->model);
-        v = s->model;
+        actorFileToPointers(state->model);
+        v = state->model;
         v = (u8 *)v + size;
         gMonsterMemory[slot + 1] = v;
         gTextureLine = (gTextureLine + (u16)enctTextureSize(image, 1)) & 0xFF;
@@ -939,31 +939,31 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         gSameLookNumber = 0;
     }
     memNameNext(gMemNameMonster);
-    s->actor = actorCreate(s->model, 0);
+    state->actor = actorCreate(state->model, 0);
     switch (n) {
     case 3:
-        gMonsterActor0 = s->actor;
+        gMonsterActor0 = state->actor;
         break;
     case 4:
-        gMonsterActor1 = s->actor;
+        gMonsterActor1 = state->actor;
         break;
     case 5:
-        gMonsterActor2 = s->actor;
+        gMonsterActor2 = state->actor;
         break;
     case 6:
-        gMonsterActor3 = s->actor;
+        gMonsterActor3 = state->actor;
         break;
     case 7:
-        gMonsterActor4 = s->actor;
+        gMonsterActor4 = state->actor;
         break;
     case 8:
-        gMonsterActor5 = s->actor;
+        gMonsterActor5 = state->actor;
         break;
     }
-    actorCountFaces(s->actor, &out);
+    actorCountFaces(state->actor, &out);
     *total += out;
     if (*total > 3000) {
-        actorFree(s->actor);
+        actorFree(state->actor);
         ret = 0;
     }
     if (ret) {
@@ -971,69 +971,69 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             enctEquipmentLookUp(n);
         }
         enctFrameBegin();
-        actorSetTexture(s->actor, 1, 0, gMonsterTextures[slot * 2].x, gMonsterTextures[slot * 2].y);
+        actorSetTexture(state->actor, 1, 0, gMonsterTextures[slot * 2].x, gMonsterTextures[slot * 2].y);
         /* FAKE: gMonsterTextures[slot * 2 + 1] */
-        actorSetClut(s->actor, ((RECT *)&((s16 *)gMonsterTextures)[slot * 8 | 4])->x, ((RECT *)&((s16 *)gMonsterTextures)[slot * 8 | 4])->y);
+        actorSetClut(state->actor, ((RECT *)&((s16 *)gMonsterTextures)[slot * 8 | 4])->x, ((RECT *)&((s16 *)gMonsterTextures)[slot * 8 | 4])->y);
         if (load) {
-            actorMoveUvDown(s->actor);
+            actorMoveUvDown(state->actor);
         }
-        if (p->c.weapon != 0 && p->c.hasWeapon != 0) {
-            actorSetWeapon(s->actor, gLastWeapon, 0);
-            actorSetWeapon(s->actor, gLastWeapon, 1);
-            actorMakeWeaponsAt(s->actor, (Model *)gMonsterMemory[slot + 1], base);
+        if (fighter->c.weapon != 0 && fighter->c.hasWeapon != 0) {
+            actorSetWeapon(state->actor, gLastWeapon, 0);
+            actorSetWeapon(state->actor, gLastWeapon, 1);
+            actorMakeWeaponsAt(state->actor, (Model *)gMonsterMemory[slot + 1], base);
             if (load) {
                 modelSetClut((Model *)gMonsterMemory[slot + 1], 0, slot * 2 + 247);
                 ((Model *)gMonsterMemory[slot + 1])->uvAdd = slot * 85 * 256 + 128;
                 modelApplyUvAdd((Model *)gMonsterMemory[slot + 1]);
             }
             if (gEncounter == ENCOUNTER_SERGE) {
-                modelFileVertsSize(s->weapon, &gWeaponSizes[slot]);
+                modelFileVertsSize(state->weapon, &gWeaponSizes[slot]);
             }
             gMonsterMemory[slot + 1] += 0xB8;
             gMonsterMemory[slot + 1] += gWeaponSizes[slot];
         }
-        s->actor->rot.vx = 0;
-        s->actor->rot.vy = form->angle[n] << 9;
-        s->actor->rot.vz = 0;
-        s->x = s->actor->pos.vx = gGroundPlacesX[form->place[n] & 0xF];
-        s->y = s->actor->pos.vy = 0;
-        s->z = s->actor->pos.vz = gGroundPlacesZ[form->place[n] >> 4];
-        s->actor->flags |= 1;
+        state->actor->rot.vx = 0;
+        state->actor->rot.vy = form->angle[n] << 9;
+        state->actor->rot.vz = 0;
+        state->x = state->actor->pos.vx = gGroundPlacesX[form->place[n] & 0xF];
+        state->y = state->actor->pos.vy = 0;
+        state->z = state->actor->pos.vz = gGroundPlacesZ[form->place[n] >> 4];
+        state->actor->flags |= 1;
         kind = id - 0x40;
         none = form->angle[n] * 8;   /* FAKE: another variable for it */
-        s->who = kind;
-        s->angle = s->homeAngle = none;
-        s->noTarget = gCanBeChosen & fighterBit(n);
-        s->hidden = gCanBeChosen & fighterBit(n);
-        s->staysWhenDown = gFormationBits5E & fighterBit(n);
-        if (!(p->c.sex & 0xC000)) {   /* male or female by chance */
+        state->who = kind;
+        state->angle = state->homeAngle = none;
+        state->noTarget = gCanBeChosen & fighterBit(n);
+        state->hidden = gCanBeChosen & fighterBit(n);
+        state->staysWhenDown = gFormationBits5E & fighterBit(n);
+        if (!(fighter->c.sex & 0xC000)) {   /* male or female by chance */
             u32 r = (u16)randomRange(1, 2);
 
-            p->c.sex = p->c.sex | r << 14;
+            fighter->c.sex = fighter->c.sex | r << 14;
         }
         enctFrameEnd();
         enctFrameBegin();
         enctFighterEnter(n);
         charBits(n).modelEyes = gModelHasEyes;
-        actorStartMotion(s->actor, 1, 0);
-        actorUpdateMotion(s->actor);
-        if (s->hidden == 0) {
-            scriptStart(s->actor, 8, 0);
+        actorStartMotion(state->actor, 1, 0);
+        actorUpdateMotion(state->actor);
+        if (state->hidden == 0) {
+            scriptStart(state->actor, 8, 0);
         }
-        actorBoneMatrices(s->actor);
-        actorWorldMatrices(s->actor);
-        actorGetBox(s->actor, &s->actor->min, &s->actor->max);
-        actorUpdateMatrices(s->actor);
-        actorAttachPoint(s->actor, 11, &gFighters[n].s.middle, &m1);
+        actorBoneMatrices(state->actor);
+        actorWorldMatrices(state->actor);
+        actorGetBox(state->actor, &state->actor->min, &state->actor->max);
+        actorUpdateMatrices(state->actor);
+        actorAttachPoint(state->actor, 11, &gFighters[n].s.middle, &m1);
         gBattleChars[n].model |= 0x8000;
         gBattleChars[n].flags &= ~0x1000;
         gStartFighters = gTakingPart |= fighterBit(n);
-        if (p->c.sex & 0x4000) {   /* males have 5 percent more HP, ... */
-            p->c.hp = p->c.maxHp = p->c.maxHp * 105 / 100;
+        if (fighter->c.sex & 0x4000) {   /* males have 5 percent more HP, ... */
+            fighter->c.hp = fighter->c.maxHp = fighter->c.maxHp * 105 / 100;
         }
-        if (p->c.sex & 0x8000) {   /* ... females 5 less */
-            if ((p->c.hp = p->c.maxHp = p->c.maxHp * 95 / 100) == 0) {
-                p->c.hp = p->c.maxHp = 1;
+        if (fighter->c.sex & 0x8000) {   /* ... females 5 less */
+            if ((fighter->c.hp = fighter->c.maxHp = fighter->c.maxHp * 95 / 100) == 0) {
+                fighter->c.hp = fighter->c.maxHp = 1;
             }
         }
         gSameLookNumber++;
@@ -1240,66 +1240,66 @@ void enctLoadParty(void) {
 void enctFillGrid(u8 n) {
     s32 i, j, cnt;
     u16 k;
-    Fighter *p = &gFighters[n];
-    Element *e = gBattleElements;
+    Fighter *fighter = &gFighters[n];
+    Element *element = gBattleElements;
 
-    p->s.topRow = -1;
-    e->color = 0;
+    fighter->s.topRow = -1;
+    element->color = 0;
     for (i = 0; i < 80; i++) {
-        p->grid[i] = 0;
+        fighter->grid[i] = 0;
         gFighters[n].gridSave[i] = 0xFFFF;
     }
     for (i = 0, cnt = 0; i < 8; i++) {
         for (j = 0; j < 10; j++) {
-            if (hasFighterBit(p->c.gridOpen[i], j) != 0) {
+            if (hasFighterBit(fighter->c.gridOpen[i], j) != 0) {
                 do {   /* FAKE: the loop, also twice below */
                     if ((gPartyKind & 1) && i != 0 && j != 8) {
-                        p->c.grid[cnt] &= 0x3FFF;
+                        fighter->c.grid[cnt] &= 0x3FFF;
                     }
                 } while (0);
-                gFighters[n].gridState[i * 10 + j] = (p->c.grid[cnt] & 0x4000) >> 8;
+                gFighters[n].gridState[i * 10 + j] = (fighter->c.grid[cnt] & 0x4000) >> 8;
                 do {
                     if (n < 3) {
                         gGridSource[0][n * 80 + i * 10 + j] = cnt;
                     }
                 } while (0);
                 if (gFighters[n].gridState[i * 10 + j] & 0x40) {
-                    p->grid[i * 10 + j] = 0;
+                    fighter->grid[i * 10 + j] = 0;
                     gFighters[n].gridSave[i * 10 + j] = 0xFFFF;
                 } else {
-                    p->grid[i * 10 + j] = p->c.grid[cnt] & 0x7FFF;
-                    if (p->grid[i * 10 + j] != 0) {
+                    fighter->grid[i * 10 + j] = fighter->c.grid[cnt] & 0x7FFF;
+                    if (fighter->grid[i * 10 + j] != 0) {
                         gFighters[n].s.topRow = i;
                     }
                     /* the techs of Pip depend on its form */
-                    if (p->grid[i * 10 + j] >= 0x11F && p->grid[i * 10 + j] <= 0x124) {
-                        if (p->grid[i * 10 + j] == 0x11F || p->grid[i * 10 + j] == 0x121 || p->grid[i * 10 + j] == 0x123) {
-                            p->grid[i * 10 + j] = gEnctPipTechs[(p->c.portrait - 0x2B) * 3];
-                        } else if (p->grid[i * 10 + j] == 0x120 || p->grid[i * 10 + j] == 0x122 || p->grid[i * 10 + j] == 0x124) {
-                            p->grid[i * 10 + j] = gEnctPipTechs[(p->c.portrait - 0x2B) * 3 + 1];
+                    if (fighter->grid[i * 10 + j] >= 0x11F && fighter->grid[i * 10 + j] <= 0x124) {
+                        if (fighter->grid[i * 10 + j] == 0x11F || fighter->grid[i * 10 + j] == 0x121 || fighter->grid[i * 10 + j] == 0x123) {
+                            fighter->grid[i * 10 + j] = gEnctPipTechs[(fighter->c.portrait - 0x2B) * 3];
+                        } else if (fighter->grid[i * 10 + j] == 0x120 || fighter->grid[i * 10 + j] == 0x122 || fighter->grid[i * 10 + j] == 0x124) {
+                            fighter->grid[i * 10 + j] = gEnctPipTechs[(fighter->c.portrait - 0x2B) * 3 + 1];
                         }
                     }
-                    if (p->grid[i * 10 + j] == 0x7E) {
+                    if (fighter->grid[i * 10 + j] == 0x7E) {
                         gHasElement7E = 1;
                     }
                     gFighters[n].gridSave[i * 10 + j] = gBattleParty[n] * 48 + cnt;
                     /* levels above or below its own */
-                    if (e[p->grid[i * 10 + j]].level - 1 != i) {
-                        if (i < e[p->grid[i * 10 + j]].level - 1) {
-                            k = (e[p->grid[i * 10 + j]].level - 1 - i) << 8;
+                    if (element[fighter->grid[i * 10 + j]].level - 1 != i) {
+                        if (i < element[fighter->grid[i * 10 + j]].level - 1) {
+                            k = (element[fighter->grid[i * 10 + j]].level - 1 - i) << 8;
                         } else {
-                            k = ((i - (e[p->grid[i * 10 + j]].level - 1)) << 8) | 0x8000;
+                            k = ((i - (element[fighter->grid[i * 10 + j]].level - 1)) << 8) | 0x8000;
                         }
                         do {
                             gFighters[n].gridState[i * 10 + j] |= k;
                         } while (0);
                     }
-                    if (e[p->grid[i * 10 + j]].level == 0) {
+                    if (element[fighter->grid[i * 10 + j]].level == 0) {
                         gFighters[n].gridState[i * 10 + j] &= 0xFF;
                     }
                 }
                 cnt++;
-                gFighters[n].gridState[i * 10 + j] |= e[p->grid[i * 10 + j]].flags & 0x30;
+                gFighters[n].gridState[i * 10 + j] |= element[fighter->grid[i * 10 + j]].flags & 0x30;
             }
         }
     }
@@ -1313,28 +1313,28 @@ void enctFillGridClosed(u8 n) {
 
 /* Set a fighter to the data of a monster. */
 void enctSetMonster(u8 n, u8 monster) {
-    Fighter *p;
+    Fighter *fighter;
     MonsterData *q;
 
     enctFrameBegin();
-    p = &gFighters[n];
+    fighter = &gFighters[n];
     q = gMonsterTable;
     q += monster;
     gMonsterNow = q;
-    bzero(p, 0x16C);
+    bzero(fighter, 0x16C);
     enctFrameEnd();
     enctFrameBegin();
-    memmove(p, q, sizeof(MonsterData));
+    memmove(fighter, q, sizeof(MonsterData));
     if (gSave.story[0x3F] == 0) {
-        p->c.hp = p->c.maxHp;
+        fighter->c.hp = fighter->c.maxHp;
     } else if (gEncounter != ENCOUNTER_SERGE) {   /* New Game+: twice the HP */
-        s32 t = p->c.maxHp * 2;
+        s32 t = fighter->c.maxHp * 2;
 
-        p->c.maxHp = t;
-        p->c.hp = t;
+        fighter->c.maxHp = t;
+        fighter->c.hp = t;
         if ((s16)t > 30000) {
-            p->c.maxHp = 30000;
-            p->c.hp = 30000;
+            fighter->c.maxHp = 30000;
+            fighter->c.hp = 30000;
         }
     }
     enctFillGridClosed(n);
@@ -1342,7 +1342,7 @@ void enctSetMonster(u8 n, u8 monster) {
         fighterSetName(n, monster, 1, 0);
         gFighters[n].c.itemStatus |= 0x400400;
         gFighters[n].s.panelOn = 1;
-        p->c.turnTime = 8;
+        fighter->c.turnTime = 8;
         gFighters[n].s.wait = 8;
         if (gDevMachine != 0) {
             if (gBattleTest.partyMonsters[n] != 0xFF) {
@@ -1354,28 +1354,28 @@ void enctSetMonster(u8 n, u8 monster) {
             }
         }
     } else {
-        p->c.turnTime += (u16)randomRange(0, p->c.turnTime >> 2);
-        gFighters[n].s.wait = (u16)randomRange(gEncounter >= 0x180, p->c.turnTime);
-        p->c.itemStatus |= 0x400;
+        fighter->c.turnTime += (u16)randomRange(0, fighter->c.turnTime >> 2);
+        gFighters[n].s.wait = (u16)randomRange(gEncounter >= 0x180, fighter->c.turnTime);
+        fighter->c.itemStatus |= 0x400;
     }
     enctFrameEnd();
 }
 
 /* Set a fighter to a character of the save data. */
 void enctSetCharacter(u8 n, u8 who) {
-    Fighter *p;
+    Fighter *fighter;
 
     enctFrameBegin();
-    p = &gFighters[n];
-    bzero(p, 0x16C);
+    fighter = &gFighters[n];
+    bzero(fighter, 0x16C);
     enctFrameEnd();
     enctFrameBegin();
-    memmove(p, &gSave.chars[who], sizeof(Character));
+    memmove(fighter, &gSave.chars[who], sizeof(Character));
     if (gDevEndlessElements == 0) {
         if (gBattleTest.party[n] != 0xFF) {
-            p->c.portrait = gBattleTest.party[n];
+            fighter->c.portrait = gBattleTest.party[n];
             if (gBattleTest.party[n] == 0x31) {
-                p->c.weapon = 0x80;
+                fighter->c.weapon = 0x80;
                 who = 0x31;
             }
         }
@@ -1383,7 +1383,7 @@ void enctSetCharacter(u8 n, u8 who) {
     fighterSetName(n, who, 0, 0);
     gFighters[n].s.panelOn = 1;
     gFighters[n].s.statusAtStart = gFighters[n].c.itemStatus |= 0x400400;
-    p->c.turnTime = 8;
+    fighter->c.turnTime = 8;
     gFighters[n].s.wait = 8;
     if (gDevMachine != 0) {
         if (gBattleTest.partyMonsters[n] != 0xFF) {
@@ -1450,7 +1450,7 @@ void enctSetWindows(void) {
 /* Load the scripts of the encounter and set each of them to its start. */
 void enctLoadScripts(void) {
     s32 i, j;
-    BattleScript *e;
+    BattleScript *script;
 
     fileSetDirectory(6);
     memNameNext(gMemNameScripts1);
@@ -1490,11 +1490,11 @@ void enctLoadScripts(void) {
         gBattleScripts->scripts[i]->fighter = 0xFF;
         gBattleScripts->scripts[i]->moves = 0;
         gBattleScripts->scripts[i]->unused1A0 = 8;
-        e = gBattleScripts->scripts[i];
-        e->hitStarted = 0;
-        e->downStarted = 0;
-        e->inTurn = 0;
-        e->unused1A3 = 0;
+        script = gBattleScripts->scripts[i];
+        script->hitStarted = 0;
+        script->downStarted = 0;
+        script->inTurn = 0;
+        script->unused1A3 = 0;
         gBattleScripts->scripts[i]->team = 0xFF;
         enctFrameEnd();
     }
@@ -1611,11 +1611,11 @@ void enctChooseEncounter(void) {
 /* Clear the fighters. */
 void enctClearFighters(void) {
     s32 i;
-    Battle *p = &gBattle;
+    Battle *battle = &gBattle;
 
-    bzero(p, sizeof(Battle));
-    p->fighter = 0xFF;
-    p->displayOn = 1;
+    bzero(battle, sizeof(Battle));
+    battle->fighter = 0xFF;
+    battle->displayOn = 1;
     gBattleFrame = 0;
     for (i = 0; i < 5; i++) {
         gHudBoxes[i].on = 0;

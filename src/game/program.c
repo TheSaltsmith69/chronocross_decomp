@@ -210,7 +210,7 @@ u8 *textGet(s32 kind, s32 n) {
 void gridOpenStarPlaces(u8 load) {
     s32 i, j, b, k;
     u8 v;
-    Character *c;
+    Character *character;
     u16 *open;
 
     if (load) {
@@ -224,24 +224,24 @@ void gridOpenStarPlaces(u8 load) {
         filesWait(0);
     }
     for (i = 0; i < 44; i++) {
-        c = &gSave.chars[i];
+        character = &gSave.chars[i];
         open = &gSave.gridOpen[i * 8];
         for (j = 0; j < gSave.stars; j++) {
-            v = gStarGridPlaces[c->gridKind + j * 8];
+            v = gStarGridPlaces[character->gridKind + j * 8];
             if (v != 0xFF) {
                 open[(u8)(v / 10)] |= 1 << (v % 10);
             }
         }
         for (j = 0; j < 0x30; j++) {
-            c->grid[j] |= 0x4000;
+            character->grid[j] |= 0x4000;
         }
         for (j = 0, k = 0; j < 8; j++) {
             for (b = 0; b < 10; b++) {
-                if ((c->gridOpen[j] >> b) & 1) {
+                if ((character->gridOpen[j] >> b) & 1) {
                     if ((open[j] >> b) & 1) {
-                        c->grid[k] &= 0xBFFF;   /* 0x4000: still closed */
+                        character->grid[k] &= 0xBFFF;   /* 0x4000: still closed */
                     } else {
-                        c->grid[k] |= 0x4000;
+                        character->grid[k] |= 0x4000;
                     }
                     k++;
                 }
@@ -260,17 +260,17 @@ void gridOpenStarPlaces(u8 load) {
 /* The save data at the start of a game. names: the characters get their names, too. */
 void saveDataInit(u8 names) {
     s32 i, j;
-    Character *c;
+    Character *character;
     u8 *s;
     ElementUse *e;
     NewCharacter *src = gNewCharacters;
 
     for (i = 0; i < 44; i++, src++) {
-        c = &gSave.chars[i];
-        bzero(c, sizeof(Character));
-        memmove(c, src, sizeof(NewCharacter));
-        c->hasWeapon = 1;
-        c->hp = c->maxHp;
+        character = &gSave.chars[i];
+        bzero(character, sizeof(Character));
+        memmove(character, src, sizeof(NewCharacter));
+        character->hasWeapon = 1;
+        character->hp = character->maxHp;
         if (names) {
             for (j = 0; j < 16; j++) {
                 gSave.names[i].b[j] = 0;
@@ -340,27 +340,27 @@ u32 statGrowth(s32 missing) {
 /* Keep the stats of all characters at this star and choose what the next one adds. */
 void statsChooseGrowth(void) {
     s32 i;
-    Character *c;
+    Character *character;
     MostStats *most;
 
     gStarsToGrow = 101 - gSave.stars;
     for (i = 0; i < 44; i++) {
-        c = &gSave.chars[i];
+        character = &gSave.chars[i];
         most = &gMostStatsAtStart[i];
-        c->hpBefore = c->maxHp;
-        c->strengthBefore = c->strength;
-        c->accuracyBefore = c->accuracy;
-        c->resistanceBefore = c->resistance;
-        c->agilityBefore = c->agility;
-        c->magicBefore = c->magic;
-        c->magicResistanceBefore = c->magicResistance;
-        c->hpGrowth = statGrowth(most->hp - c->maxHp) + 2;
-        c->strengthGrowth = statGrowth(most->strength - c->strength);
-        c->accuracyGrowth = statGrowth(most->accuracy - c->accuracy);
-        c->resistanceGrowth = statGrowth(most->resistance - c->resistance);
-        c->agilityGrowth = statGrowth(most->agility - c->agility);
-        c->magicGrowth = statGrowth(most->magic - c->magic);
-        c->magicResistanceGrowth = statGrowth(most->magicResistance - c->magicResistance);
+        character->hpBefore = character->maxHp;
+        character->strengthBefore = character->strength;
+        character->accuracyBefore = character->accuracy;
+        character->resistanceBefore = character->resistance;
+        character->agilityBefore = character->agility;
+        character->magicBefore = character->magic;
+        character->magicResistanceBefore = character->magicResistance;
+        character->hpGrowth = statGrowth(most->hp - character->maxHp) + 2;
+        character->strengthGrowth = statGrowth(most->strength - character->strength);
+        character->accuracyGrowth = statGrowth(most->accuracy - character->accuracy);
+        character->resistanceGrowth = statGrowth(most->resistance - character->resistance);
+        character->agilityGrowth = statGrowth(most->agility - character->agility);
+        character->magicGrowth = statGrowth(most->magic - character->magic);
+        character->magicResistanceGrowth = statGrowth(most->magicResistance - character->magicResistance);
     }
 }
 

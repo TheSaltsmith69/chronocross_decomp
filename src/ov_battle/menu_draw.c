@@ -143,13 +143,13 @@ void splitDigits(u32 n) {
 
 /* A sound of the menu. */
 void menuSound(s32 sound) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
     u8 ok = 1;
 
-    if (d->soundsOn == 0) {
+    if (battle->soundsOn == 0) {
         return;
     }
-    if (d->running == 0) {
+    if (battle->running == 0) {
         return;
     }
     if (gBgDecoreOn) {
@@ -427,32 +427,32 @@ void menuCamera(void) {
 /* What the player chooses for fighter n, if it is the one that has the turn. The table gMenuActions has four functions for
  * each stage of the menu: attack, element, defend, run. */
 void menuFighter(u8 n) {
-    Battle *d;
+    Battle *battle;
     u8 s;
     u8 r;
 
     if (gPlayerLocked == 0) {
-        d = &gBattle;
-        s = d->menuMember;
+        battle = &gBattle;
+        s = battle->menuMember;
         if (s == n) {
-            if (d->running == 0) {
-                d->cursorOn = 0;
+            if (battle->running == 0) {
+                battle->cursorOn = 0;
                 return;
             }
             if (gInterruptState == 1) {
                 gInterruptState = 2;
             }
-            if (d->enemyFirst != 0) {
+            if (battle->enemyFirst != 0) {
                 /* an enemy comes first */
-                d->namedRow = 0xFF;
-                d->helpedColumn = 0xFF;
-                d->inCombo = 0;
-                d->nameStep = 0;
-                d->helpLines = 0;
-                d->listX = 0x153;
-                d->listState = 0;
+                battle->namedRow = 0xFF;
+                battle->helpedColumn = 0xFF;
+                battle->inCombo = 0;
+                battle->nameStep = 0;
+                battle->helpLines = 0;
+                battle->listX = 0x153;
+                battle->listState = 0;
                 listMemoryFree();
-                d->cursorOn = 0;
+                battle->cursorOn = 0;
                 gMenuWaits = 1;
                 return;
             }
@@ -460,16 +460,16 @@ void menuFighter(u8 n) {
                 menuSound(0x16);
                 gMenuWaits = 0;
             }
-            d->fighter = n;
+            battle->fighter = n;
             r = menuButtons(s);
             if (r == 0) {
-                d->menuNext = 0;
-                gMenuActions[d->menuPage * 4 + d->choice](d->choice);
-                if (d->menuNext == 0)
+                battle->menuNext = 0;
+                gMenuActions[battle->menuPage * 4 + battle->choice](battle->choice);
+                if (battle->menuNext == 0)
                     return;
-                d->menuMember = d->menuNext - 1;
+                battle->menuMember = battle->menuNext - 1;
             } else {
-                d->menuMember = r - 1;
+                battle->menuMember = r - 1;
             }
         }
     }
@@ -481,22 +481,22 @@ void menuParty(void) {
 
     if (gDevMachine && gBattleButtons[0] == 13) {
         /* only for the developers: stop the battle, and go on */
-        Battle *d = &gBattle;
+        Battle *battle = &gBattle;
         u8 k;
 
-        if (d->running) {
-            d->running = 0;
-            k = d->fighter;
+        if (battle->running) {
+            battle->running = 0;
+            k = battle->fighter;
             gHudBoxes[k].on = 0;
-            gWindowStates[d->fighter] = 0;
-            toolsNotify(1, k, d);
+            gWindowStates[battle->fighter] = 0;
+            toolsNotify(1, k, battle);
             gDisplayOn = 0;
         } else {
-            d->running = 1;
-            k = d->fighter;
+            battle->running = 1;
+            k = battle->fighter;
             gHudBoxes[k].on = 1;
-            gWindowStates[d->fighter] = 1;
-            toolsNotify(3, k, d);
+            gWindowStates[battle->fighter] = 1;
+            toolsNotify(3, k, battle);
             gDisplayOn = 1;
         }
     }
@@ -518,20 +518,20 @@ void menuDrawChoice(void) {
 void gridRowColors(void) {
     s32 c = 1;
     u8 f;
-    Element *e;
+    Element *element;
     s32 i;
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    if (d->listReady != 0) {
-        switch (d->listState) {
+    if (battle->listReady != 0) {
+        switch (battle->listState) {
         case 0:
-            d->listFrom = d->gridFrom;
-            if (d->listFrom == 0) {
-                d->slideStep = 0;
+            battle->listFrom = battle->gridFrom;
+            if (battle->listFrom == 0) {
+                battle->slideStep = 0;
             } else {
-                d->slideStep = 0x3C;
+                battle->slideStep = 0x3C;
             }
-            d->listState = 3;
+            battle->listState = 3;
         case 3:
             c = 0;
             break;
@@ -541,30 +541,30 @@ void gridRowColors(void) {
     }
     if (c) {
         for (i = 0; i < 10; i++) {
-            d->columnFonts[i] = 0;
-            if (gStartGrids[gBattle.fighter][d->gridRow * 10 + i] != 0) {
-                s32 id = gStartGrids[gBattle.fighter][d->gridRow * 10 + i];
+            battle->columnFonts[i] = 0;
+            if (gStartGrids[gBattle.fighter][battle->gridRow * 10 + i] != 0) {
+                s32 id = gStartGrids[gBattle.fighter][battle->gridRow * 10 + i];
 
-                e = &gBattleElements[id];
+                element = &gBattleElements[id];
                 if (id == 0x150) {
                     /* BUG: i is the column, not the fighter */
-                    e->color = (e->color & 3) | (gFighters[i].c.element & 0xFC);
+                    element->color = (element->color & 3) | (gFighters[i].c.element & 0xFC);
                 }
-                f = e->color & 0xFC;
-                if ((e->color & 0xFC) == 0xFC) {
-                    d->columnFonts[i] = gColorNumber[0x21];
+                f = element->color & 0xFC;
+                if ((element->color & 0xFC) == 0xFC) {
+                    battle->columnFonts[i] = gColorNumber[0x21];
                 } else {
-                    d->columnFonts[i] = gColorNumber[f >> 2];
+                    battle->columnFonts[i] = gColorNumber[f >> 2];
                 }
-                if (gFighters[gBattle.fighter].gridState[d->gridRow * 10 + i] & 0x81) {
-                    d->columnFonts[i] += 7;
+                if (gFighters[gBattle.fighter].gridState[battle->gridRow * 10 + i] & 0x81) {
+                    battle->columnFonts[i] += 7;
                 }
             }
         }
-        d->listState = 2;
-        d->listReady = 1;
-        d->listChanged = 0;
-        d->listFrom = d->gridFrom;
+        battle->listState = 2;
+        battle->listReady = 1;
+        battle->listChanged = 0;
+        battle->listFrom = battle->gridFrom;
     }
 }
 
@@ -573,33 +573,33 @@ void gridDraw(void) {
     s32 i, j, k, t;
     s32 id;
     u8 c;
-    Element *e;
-    Battle *g = &gBattle;
+    Element *element;
+    Battle *battle = &gBattle;
     s32 b = gBattleFrame & 0x1F;
 
-    if (g->listChanged != 0) {
+    if (battle->listChanged != 0) {
         gridRowColors();
     }
-    g->rowsShown++;
-    if (g->rowsShown > 8) {
+    battle->rowsShown++;
+    if (battle->rowsShown > 8) {
         do { /* FAKE: only steers register allocation */
-            g->rowsShown = 8;
+            battle->rowsShown = 8;
         } while (0);
     }
-    for (i = 0; i < g->rowsShown; i++) {
+    for (i = 0; i < battle->rowsShown; i++) {
         k = i > gFighters[gBattle.fighter].s.gridRow;
         for (j = 0; j < 10; j++) {
             if (gStartGrids[gBattle.fighter][i * 10 + j] != 0) {
                 id = gStartGrids[gBattle.fighter][i * 10 + j];
-                e = &gBattleElements[id];
-                if ((e->color & 0xFC) == 0xFC) {
+                element = &gBattleElements[id];
+                if ((element->color & 0xFC) == 0xFC) {
                     t = 0x21;
                 } else {
-                    t = (e->color & 0xFC) >> 2;
+                    t = (element->color & 0xFC) >> 2;
                 }
                 c = gElementFonts[t];
                 if (c != 0) {
-                    if (i == g->gridRow && b >= 0x10) {
+                    if (i == battle->gridRow && b >= 0x10) {
                         c = 0x50;
                     }
                     fontSelect(c);
@@ -738,11 +738,11 @@ u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
 
 /* The names of the row that is chosen, three each frame. */
 void gridRowNames(void) {
-    Battle *g = &gBattle;
+    Battle *battle = &gBattle;
     s32 i, a, b, t;
 
-    if (g->gridRow != g->namedRow) {
-        switch (g->nameStep) {
+    if (battle->gridRow != battle->namedRow) {
+        switch (battle->nameStep) {
         case 0:
             a = 0;
             b = 3;
@@ -767,20 +767,20 @@ void gridRowNames(void) {
             bzero(gTextMemory1[i], 0x100);
             bzero(gTextMemory2[i], 0x100);
             bzero(gTextMemory3[i], 0x100);
-            g->countX[i] = g->nameX[i] = smallTextToVram3(gStartGrids[gBattle.fighter][g->gridRow * 10 + i], gTextMemory1[i], gTextMemory2[i], i, 1, gTextMemory3[i]);
-            t = 0x30 - g->nameX[i] / 2;
-            g->nameX[i] = t;
+            battle->countX[i] = battle->nameX[i] = smallTextToVram3(gStartGrids[gBattle.fighter][battle->gridRow * 10 + i], gTextMemory1[i], gTextMemory2[i], i, 1, gTextMemory3[i]);
+            t = 0x30 - battle->nameX[i] / 2;
+            battle->nameX[i] = t;
             t += 0xC;
-            g->countX[i] += t;
+            battle->countX[i] += t;
         }
         for (i = a; i < b; i++) {
             memFree(gTextMemory1[i]);
             memFree(gTextMemory2[i]);
             memFree(gTextMemory3[i]);
         }
-        if (++g->nameStep == 4) {
-            g->nameStep = 0;
-            g->namedRow = g->gridRow;
+        if (++battle->nameStep == 4) {
+            battle->nameStep = 0;
+            battle->namedRow = battle->gridRow;
             DrawSync(0);
         }
     }
@@ -792,11 +792,11 @@ void gridHelp(void) {
     u8 *str;
     SPRT *p;
     DR_TPAGE *d;
-    Battle *q = &gBattle;
+    Battle *battle = &gBattle;
 
-    if (q->listState == 0) {
-        if (q->helpedColumn != q->line && q->gridRow == q->namedRow) {
-            n = q->helpLines;
+    if (battle->listState == 0) {
+        if (battle->helpedColumn != battle->line && battle->gridRow == battle->namedRow) {
+            n = battle->helpLines;
             gTextMemory1[n + 11] = memAlloc(0x100, 1, 3);
             gTextMemory2[n + 11] = memAlloc(0x100, 0, 3);
             gTextMemory3[n] = memAlloc(0x100, 1, 3);
@@ -809,7 +809,7 @@ void gridHelp(void) {
             bzero(gHelpMemory1[n], 0x100);
             bzero(gHelpMemory2[n], 0x100);
             bzero(gHelpMemory3[n], 0x100);
-            smallTextToVram2(gStartGrids[q->fighter][q->gridRow * 10 + q->line] * 3 + n, gTextMemory1[n + 11], gTextMemory2[n + 11], n, 0, gTextMemory3[n], gHelpMemory1[n], gHelpMemory2[n], gHelpMemory3[n]);
+            smallTextToVram2(gStartGrids[battle->fighter][battle->gridRow * 10 + battle->line] * 3 + n, gTextMemory1[n + 11], gTextMemory2[n + 11], n, 0, gTextMemory3[n], gHelpMemory1[n], gHelpMemory2[n], gHelpMemory3[n]);
             DrawSync(0);
             memFree(gTextMemory1[n + 11]);
             memFree(gTextMemory2[n + 11]);
@@ -817,14 +817,14 @@ void gridHelp(void) {
             memFree(gHelpMemory1[n]);
             memFree(gHelpMemory2[n]);
             memFree(gHelpMemory3[n]);
-            q->helpedColumn = 0xFF;
-            q->helpLines++;
-            if (q->helpLines >= 3) {
-                q->helpedColumn = q->line;
+            battle->helpedColumn = 0xFF;
+            battle->helpLines++;
+            if (battle->helpLines >= 3) {
+                battle->helpedColumn = battle->line;
             }
         }
-        for (n = 0; n < q->helpLines; n++) {
-            str = archiveText(2, gStartGrids[gBattle.fighter][q->gridRow * 10 + gBattle.line] * 3 + n);
+        for (n = 0; n < battle->helpLines; n++) {
+            str = archiveText(2, gStartGrids[gBattle.fighter][battle->gridRow * 10 + gBattle.line] * 3 + n);
             x = 0;
             for (i = 0; i < 0x18; i++) {
                 p = (SPRT *)gPacket;
@@ -1041,11 +1041,11 @@ void menuDraw(void) {
 
 /* Write the name of the element that is used now into the video memory; player: 0: of an enemy. */
 void elementNameToVram(u8 player) {
-    Battle *d;
+    Battle *battle;
     u16 n = gBattle.element;
     u8 w;
 
-    d = &gBattle;
+    battle = &gBattle;
     gElementNameOfPlayer = player;
     gTextMemory1[0] = memAlloc(0x100, 1, 3);
     gTextMemory2[0] = memAlloc(0x100, 0, 3);
@@ -1054,16 +1054,16 @@ void elementNameToVram(u8 player) {
     bzero(gTextMemory2[0], 0x100);
     bzero(gTextMemory3[0], 0x100);
     if (player == 0) {
-        Element *e = &gBattleElements[d->element];
+        Element *element = &gBattleElements[battle->element];
 
-        if (e->effect == 5) {
+        if (element->effect == 5) {
             n = 0x1FF;
         }
     }
-    d->countX[0] = d->nameX[0] = smallTextToVram3(n, gTextMemory1[0], gTextMemory2[0], 0, 1, gTextMemory3[0]);
-    w = d->nameX[0];
-    d->nameX[0] = 0x30 - (w >> 1);
-    d->countX[0] = d->countX[0] + 0xC + d->nameX[0];
+    battle->countX[0] = battle->nameX[0] = smallTextToVram3(n, gTextMemory1[0], gTextMemory2[0], 0, 1, gTextMemory3[0]);
+    w = battle->nameX[0];
+    battle->nameX[0] = 0x30 - (w >> 1);
+    battle->countX[0] = battle->countX[0] + 0xC + battle->nameX[0];
     DrawSync(0);
     memFree(gTextMemory1[0]);
     memFree(gTextMemory2[0]);
@@ -1078,27 +1078,27 @@ void drawElementName(s32 n, u8 now) {
     SPRT *p, *o;
     s32 i;
     DR_TPAGE *d;
-    Element *t;
+    Element *element;
     u16 id;
-    Battle *g;
+    Battle *battle;
 
     x = 0;
     id = gBattle.element;
     f[n] = 0;
-    g = &gBattle;
-    if (gElementNameOfPlayer != 0 && (gFighters[g->fighter].gridState[gGridPlace] & 0x700) && (gFighters[g->fighter].gridState[gGridPlace] & 0xE)) {
+    battle = &gBattle;
+    if (gElementNameOfPlayer != 0 && (gFighters[battle->fighter].gridState[gGridPlace] & 0x700) && (gFighters[battle->fighter].gridState[gGridPlace] & 0xE)) {
         fontSelect(0xA8);
-        fontDrawPlain(g->listX + g->countX[n] - 6, g->listY + 4, (gFighters[g->fighter].gridState[gGridPlace] >> 15) + 1);
-        splitDigits((gFighters[g->fighter].gridState[gGridPlace] & 0x700) >> 8);
-        fontDrawPlain(g->listX + g->countX[n], g->listY + 4, gDigits[8] + 2);
+        fontDrawPlain(battle->listX + battle->countX[n] - 6, battle->listY + 4, (gFighters[battle->fighter].gridState[gGridPlace] >> 15) + 1);
+        splitDigits((gFighters[battle->fighter].gridState[gGridPlace] & 0x700) >> 8);
+        fontDrawPlain(battle->listX + battle->countX[n], battle->listY + 4, gDigits[8] + 2);
         f[n] = 1;
     }
     if (now == 0) {
         str = archiveText(4, gStartGrids[gBattle.fighter][gGridPlace]);
     } else {
         if (gHitWho >= 3) {
-            t = &gBattleElements[id];
-            if (t->effect == 5) {
+            element = &gBattleElements[id];
+            if (element->effect == 5) {
                 id = 0x1FF;
             }
         }
@@ -1111,8 +1111,8 @@ void drawElementName(s32 n, u8 now) {
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
-        p->x0 = g->listX + x + (g->nameX[n] + 0xC) - f[n] * 6;
-        p->y0 = g->listY + 2;
+        p->x0 = battle->listX + x + (battle->nameX[n] + 0xC) - f[n] * 6;
+        p->y0 = battle->listY + 2;
         p->w = 0xC;
         p->h = 0xC;
         u = i % 4 * 16;
@@ -1124,8 +1124,8 @@ void drawElementName(s32 n, u8 now) {
         p = (SPRT *)gPacket;
         gPacket = (u8 *)(p + 1);
         memmove(p, o, sizeof(SPRT));
-        p->x0 = g->listX + x + (g->nameX[n] + 0xD) - f[n] * 6;
-        p->y0 = g->listY + 3;
+        p->x0 = battle->listX + x + (battle->nameX[n] + 0xD) - f[n] * 6;
+        p->y0 = battle->listY + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDrawBuffer->ot2, p);
         x += gLetterWidths[*str - ' '];
@@ -1140,18 +1140,18 @@ void drawElementName(s32 n, u8 now) {
 /* The element that is used now, in its box. */
 void drawUsedElement(void) {
     if (gUsedElementShown) {
-        Battle *d = &gBattle;
+        Battle *battle = &gBattle;
         u8 k;
 
-        d->listX = 8;
-        d->listY = 0x16;
-        if (d->color)
+        battle->listX = 8;
+        battle->listY = 0x16;
+        if (battle->color)
             drawElementName(0, 1);
-        if (d->isTech) {
+        if (battle->isTech) {
             fontSelect(0xB4);
             fontDrawPlain(8, 0x16, 1);
         } else {
-            k = d->color;
+            k = battle->color;
             if (k == 0x3F)
                 k = 0x21;
             if (k) {

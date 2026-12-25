@@ -178,8 +178,8 @@ void thingTake(s32 thing) {
 
 /* Command BC: If the party has this much money: gSaveMoney is gSave.money. */
 void evIfMoney(void) {
-    FieldObject *c = gScriptObject;
-    s32 pc = c->pc;
+    FieldObject *object = gScriptObject;
+    s32 pc = object->pc;
     s32 key;
 
     key = gScriptCode[pc + 1];
@@ -187,7 +187,7 @@ void evIfMoney(void) {
     key += gScriptCode[pc + 3] << 16;
     key += gScriptCode[pc + 4] << 24;
     if (gSaveMoney >= key) {
-        c->pc = pc + 7;
+        object->pc = pc + 7;
     } else {
         gScriptObject->pc = scriptArgU16(5);
     }

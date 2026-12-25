@@ -273,7 +273,7 @@ void evAreaAfterMovie(void) {
 
 /* Command 5A: Go to another area, as soon as nothing is busy: area, entrance. Variable 8 becomes the area left. */
 void evAreaChange(void) {
-    FieldObject *c;
+    FieldObject *object;
     s32 v;
 
     gScriptObject->state.w |= 1;
@@ -286,12 +286,12 @@ void evAreaChange(void) {
     gAreaChangeWanted = 1;
     gArea = scriptArg(1);
     v = scriptArg(3);
-    c = gScriptObject;
+    object = gScriptObject;
     {
-        s32 pc = c->pc;
+        s32 pc = object->pc;
 
         gEntrance = v;
-        c->pc = pc + 5;
+        object->pc = pc + 5;
     }
 }
 

@@ -25,7 +25,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         BattleChar *ac;
         ScaleFade *t;
         s32 i = 0;
-        Actor *k;
+        Actor *actor;
 
         while ((ac = lookupTarget(i++)) != 0) {
             t = taskAllocMust(sizeof(ScaleFade), flattenTask);
@@ -34,9 +34,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             t->target = ac;
             t->from = 0x1000;
             t->to = 0x200;
-            k = ac->actor;
-            k->flags &= 0xFDFF;
-            actorStartMotion(k, 8, 0x20);
+            actor = ac->actor;
+            actor->flags &= 0xFDFF;
+            actorStartMotion(actor, 8, 0x20);
             flattenTask(t);
         }
         break;

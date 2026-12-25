@@ -26,16 +26,16 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    BattleChar *ac;
+    BattleChar *who;
     SoulFade *t;
 
     switch (mode) {
     case EFC_KAMEGESI:
-        ac = lookupTarget(0);
+        who = lookupTarget(0);
         t = taskAllocMust(8, soulFadeTask);
         t->time = 0;
         t->duration = msg->u[2];
-        t->target = ac;
+        t->target = who;
         break;
     case 0x59:
         lookupTarget(0)->actor->loop = 0;

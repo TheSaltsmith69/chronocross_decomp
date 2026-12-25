@@ -29,10 +29,10 @@ void scriptsRunAll(void) {
             gFieldMap.objects[i].flags &= 0xFFF7FF7F;
         }
         {
-            FieldObject *q = (FieldObject *)(i * sizeof(FieldObject) + (s32)gFieldMap.objects); /* FAKE: &gFieldMap.objects[i] */
+            FieldObject *object = OBJECT_AT(i);
 
-            q->state.bit.backwards = 0;
-            q->state.bit.running = 0;
+            object->state.bit.backwards = 0;
+            object->state.bit.running = 0;
         }
         gFieldMap.objects[i].lastY = gFieldMap.objects[i].y.w;
         gFieldMap.objects[i].shadowY = gFieldMap.objects[i].y.w >> 16;

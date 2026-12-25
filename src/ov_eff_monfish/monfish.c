@@ -345,7 +345,7 @@ void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     SVECTOR d;
     SVECTOR old;
-    ChainPoint *p;
+    ChainPoint *point;
     s32 i;
     s16 dt;
     s32 dx, dy, vy, dz;
@@ -355,23 +355,23 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     d.vy = gChainTarget.vy - anchor->vy;
     d.vz = gChainTarget.vz - anchor->vz;
     for (i = 58; i >= 0; i--) {
-        p = &pts[i];
-        old = p->p;
+        point = &pts[i];
+        old = point->p;
         dy = gravity * gFrames;
         g = gFrames;
-        dx = (u16)p->v.vx * g;
-        dz = (u16)p->v.vz * g;
-        vy = (u16)p->v.vy * g;
-        p->p.vy += dy;
-        p->p.vx += dx;
-        p->p.vz += dz;
-        p->p.vy += vy;
+        dx = (u16)point->v.vx * g;
+        dz = (u16)point->v.vz * g;
+        vy = (u16)point->v.vy * g;
+        point->p.vy += dy;
+        point->p.vx += dx;
+        point->p.vz += dz;
+        point->p.vy += vy;
         chainPullToNext(pts, gap, i);
         dt = gFrames;
         if (dt != 0) {
-            p->v.vx = (p->p.vx - old.vx) / dt >> 1;
-            p->v.vy = (p->p.vy - old.vy) / dt >> 1;
-            p->v.vz = (p->p.vz - old.vz) / dt >> 1;
+            point->v.vx = (point->p.vx - old.vx) / dt >> 1;
+            point->v.vy = (point->p.vy - old.vy) / dt >> 1;
+            point->v.vz = (point->p.vz - old.vz) / dt >> 1;
         }
     }
     pts[59].p = *anchor;
@@ -382,7 +382,7 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
 void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     SVECTOR d;
     SVECTOR old;
-    ChainPoint *p;
+    ChainPoint *point;
     s32 i;
     s16 dt;
     s32 dx, dy, vy, dz;
@@ -392,23 +392,23 @@ void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     d.vy = gChainTarget.vy - anchor->vy;
     d.vz = gChainTarget.vz - anchor->vz;
     for (i = 58; i >= 0; i--) {
-        p = &pts[i];
-        old = p->p;
+        point = &pts[i];
+        old = point->p;
         dy = gravity * gFrames;
         g = gFrames;
-        dx = (u16)p->v.vx * g;
-        dz = (u16)p->v.vz * g;
-        vy = (u16)p->v.vy * g;
-        p->p.vy += dy;
-        p->p.vx += dx;
-        p->p.vz += dz;
-        p->p.vy += vy;
+        dx = (u16)point->v.vx * g;
+        dz = (u16)point->v.vz * g;
+        vy = (u16)point->v.vy * g;
+        point->p.vy += dy;
+        point->p.vx += dx;
+        point->p.vz += dz;
+        point->p.vy += vy;
         chainPullToNext(pts, gap, i);
         dt = gFrames;
         if (dt != 0) {
-            p->v.vx = (p->p.vx - old.vx) / dt >> 1;
-            p->v.vy = (p->p.vy - old.vy) / dt >> 1;
-            p->v.vz = (p->p.vz - old.vz) / dt >> 1;
+            point->v.vx = (point->p.vx - old.vx) / dt >> 1;
+            point->v.vy = (point->p.vy - old.vy) / dt >> 1;
+            point->v.vz = (point->p.vz - old.vz) / dt >> 1;
         }
     }
     pts[59].p = *anchor;
@@ -416,47 +416,47 @@ void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
 
 /* Move a chain whose end flies to the target: until the time is up the first point moves on in a straight line, then
  * it sticks to the target. The points between follow, first from the front, then from the back. */
-void chainShoot(ChainPoint *e, s32 a, s32 g, SVECTOR *t) {
+void chainShoot(ChainPoint *point, s32 a, s32 g, SVECTOR *t) {
     VECTOR v;
     SVECTOR o;
     s32 i;
     BattleChar *target;
     Actor *actor;
 
-    e[0x3B].p = *t;
+    point[0x3B].p = *t;
     if (gShootTime < gShootFrames) {
-        e[0].p.vy += gShootSpeed.vy * gFrames;
-        e[0].p.vx += gShootSpeed.vx * gFrames;
-        e[0].p.vz += gShootSpeed.vz * gFrames;
+        point[0].p.vy += gShootSpeed.vy * gFrames;
+        point[0].p.vx += gShootSpeed.vx * gFrames;
+        point[0].p.vz += gShootSpeed.vz * gFrames;
     } else {
         target = lookupTarget(0);
         actor = target->actor;
         gWho = target;
         actorGetPointPos(actor, 0x10, &v);
-        e[0].p.vx = v.vx;
-        e[0].p.vy = v.vy;
-        e[0].p.vz = v.vz;
+        point[0].p.vx = v.vx;
+        point[0].p.vy = v.vy;
+        point[0].p.vz = v.vz;
     }
     for (i = 1; i < 0x3A; i++) {
-        o = e[i].p;
-        e[i].p.vy += g * gFrames;
-        e[i].p.vx += e[i].v.vx * gFrames;
-        e[i].p.vy += e[i].v.vy * gFrames;
-        e[i].p.vz += e[i].v.vz * gFrames;
-        chainPullToPrev(e, a, i);
+        o = point[i].p;
+        point[i].p.vy += g * gFrames;
+        point[i].p.vx += point[i].v.vx * gFrames;
+        point[i].p.vy += point[i].v.vy * gFrames;
+        point[i].p.vz += point[i].v.vz * gFrames;
+        chainPullToPrev(point, a, i);
         if (gFrames != 0) {
-            e[i].v.vx = (e[i].p.vx - o.vx) / gFrames >> 1;
-            e[i].v.vy = (e[i].p.vy - o.vy) / gFrames >> 1;
-            e[i].v.vz = (e[i].p.vz - o.vz) / gFrames >> 1;
+            point[i].v.vx = (point[i].p.vx - o.vx) / gFrames >> 1;
+            point[i].v.vy = (point[i].p.vy - o.vy) / gFrames >> 1;
+            point[i].v.vz = (point[i].p.vz - o.vz) / gFrames >> 1;
         }
     }
     for (i = 0x3A; i > 0; i--) {
-        o = e[i].p;
-        e[i].p.vy += g * gFrames;
-        e[i].p.vx += e[i].v.vx * gFrames;
-        e[i].p.vy += e[i].v.vy * gFrames;
-        e[i].p.vz += e[i].v.vz * gFrames;
-        chainPullToNext(e, a, i);
+        o = point[i].p;
+        point[i].p.vy += g * gFrames;
+        point[i].p.vx += point[i].v.vx * gFrames;
+        point[i].p.vy += point[i].v.vy * gFrames;
+        point[i].p.vz += point[i].v.vz * gFrames;
+        chainPullToNext(point, a, i);
     }
 }
 

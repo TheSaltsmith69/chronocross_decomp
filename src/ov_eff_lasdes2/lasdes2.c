@@ -172,7 +172,7 @@ extern MATRIX gCameraMatrixNext;
 extern u32 *gOtFront;
 extern s32 gDepthShift;
 extern s32 gMostVerts;
-void fighterDraw(Actor *a, u32 *ot);
+void fighterDraw(Actor *actor, u32 *ot);
 extern u8 gDbgCameraFormat[];
 extern CameraTask *gSecondCamera;
 extern u8 gMainCameraFade;
@@ -228,7 +228,7 @@ void paletteFadeTask(s16 *obj);
 void secondCameraFadeInTask(CameraFadeIn *fade);
 void secondCameraFadeOutTask(CameraFadeOut *fade);
 void mainCameraFadeOutTask(CameraFadeOut *fade);
-void dissolveTask(Dissolve *t);
+void dissolveTask(Dissolve *dissolve);
 void programStart(void);
 void charsUpdate(void);
 s32 pathCountPoints(CameraMove *path);
@@ -300,9 +300,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             break;
         }
     case EFC_OVER_RAP: {
-            Resource *n = resourceFind(0xC, msg->w[2]);
-            if (n != 0) {
-                s32 m = cameraScriptStart((s32)resourceData(n), n->name);
+            Resource *res = resourceFind(0xC, msg->w[2]);
+            if (res != 0) {
+                s32 m = cameraScriptStart((s32)resourceData(res), res->name);
                 if (m != 0) {
                     RECT r;
                     CameraFadeOut *t;
@@ -361,9 +361,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case 0x59: {
             BattleChar *o = lookupTarget(msg->h[5]);
             if (o != 0) {
-                Actor *q = o->actor;
-                q->loop = msg->h[6];
-                q->scriptSpeed = msg->h[7] + 0x40;
+                Actor *actor = o->actor;
+                actor->loop = msg->h[6];
+                actor->scriptSpeed = msg->h[7] + 0x40;
                 actorStartMotion(o->actor, msg->h[4], 0x20);
             }
             break;
@@ -531,20 +531,20 @@ void mainCameraFadeOutTask(CameraFadeOut *fade) {
 }
 
 /* Dissolve a model over time. */
-void dissolveTask(Dissolve *t) {
-    Actor *actor = t->target->actor;
+void dissolveTask(Dissolve *dissolve) {
+    Actor *actor = dissolve->target->actor;
     s32 n;
 
     actor->flags |= 0x800;
-    t->time += gFrames;
-    if (t->duration < t->time) {
-        taskFree(t);
+    dissolve->time += gFrames;
+    if (dissolve->duration < dissolve->time) {
+        taskFree(dissolve);
     } else {
-        n = t->travel * t->time / t->duration;
+        n = dissolve->travel * dissolve->time / dissolve->duration;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
-        dissolveDraw(actor, n + t->range, t->range, t->yofs, t->rate, t->odds, t->dz, t->dx);
+        dissolveDraw(actor, n + dissolve->range, dissolve->range, dissolve->yofs, dissolve->rate, dissolve->odds, dissolve->dz, dissolve->dx);
     }
     if (gDissolveGen != 0) {
         gDissolveGen->time += gFrames;
@@ -779,8 +779,8 @@ void secondCameraLookAt(void) {
 }
 
 /* What the main program does for the running camera script, for the second one. */
-void secondCameraUpdate(CameraTask *s) {
-    CameraMove *c = s->script;
+void secondCameraUpdate(CameraTask *camera) {
+    CameraMove *c = camera->script;
     SVECTOR v;
     VECTOR d, e;
     SVECTOR q;
@@ -788,28 +788,28 @@ void secondCameraUpdate(CameraTask *s) {
     Actor *actor;
     s32 t, a;
 
-    if (s->eye == 0) {
+    if (camera->eye == 0) {
         if (c->count < 0) {
-            cameraMakePaths((void *)c->count, &s->eye, &s->at, &s->lens, c->timing, pathCountPoints(c), 1);
+            cameraMakePaths((void *)c->count, &camera->eye, &camera->at, &camera->lens, c->timing, pathCountPoints(c), 1);
         } else {
-            cameraMakePaths(c->points, &s->eye, &s->at, &s->lens, c->timing, pathCountPoints(c), 0);
+            cameraMakePaths(c->points, &camera->eye, &camera->at, &camera->lens, c->timing, pathCountPoints(c), 0);
         }
     }
     if (c->follow) {
-        actor = charPlaceBetween(&s->m, c->who, c->part, c->who2, c->part2, 0);
+        actor = charPlaceBetween(&camera->m, c->who, c->part, c->who2, c->part2, 0);
         if (c->sized && actor != 0) {
             d.vx = actor->effectSize;
             d.vy = actor->effectSize;
             d.vz = actor->effectSize;
-            ScaleMatrix(&s->m, &d);
+            ScaleMatrix(&camera->m, &d);
         }
     }
-    t = curveTime(s->time, c->curve);
-    pathAt(s->eye, t, &v);
-    ApplyMatrixSV(&s->m, &v, &v);
-    v.vx += s->m.t[0];
-    v.vy += s->m.t[1];
-    v.vz += s->m.t[2];
+    t = curveTime(camera->time, c->curve);
+    pathAt(camera->eye, t, &v);
+    ApplyMatrixSV(&camera->m, &v, &v);
+    v.vx += camera->m.t[0];
+    v.vy += camera->m.t[1];
+    v.vz += camera->m.t[2];
     cameraMovePoint(&gCameraPos, &v, c->speed);
     if (c->near) {
         d.vx = gCameraPos.vx;
@@ -822,13 +822,13 @@ void secondCameraUpdate(CameraTask *s) {
             gCameraPos.vz = rsin(a) * 0x1800 / 0x1000;
         }
     }
-    pathAt(s->at, t, &v);
-    ApplyMatrixSV(&s->m, &v, &v);
-    v.vx += s->m.t[0];
-    v.vy += s->m.t[1];
-    v.vz += s->m.t[2];
+    pathAt(camera->at, t, &v);
+    ApplyMatrixSV(&camera->m, &v, &v);
+    v.vx += camera->m.t[0];
+    v.vy += camera->m.t[1];
+    v.vz += camera->m.t[2];
     cameraMovePoint(&gCameraLookAt, &v, c->speed);
-    pathAt(s->lens, t, &v);
+    pathAt(camera->lens, t, &v);
     SetGeomScreen(v.vx);
     gCameraRoll = v.vy;
     if (!c->free && c->who != 0) {
@@ -853,21 +853,21 @@ void secondCameraUpdate(CameraTask *s) {
     }
     if (gDevKeysShown != 0 && gDevMachine != 0) {
         memClear(tmp, 8);
-        tmp[0] = s->name;
+        tmp[0] = camera->name;
         dbgPrintf(gDbgCameraFormat, tmp);
     }
     if (gAttackLoaded == 0) {
-        if (s->eye != 0) {
-            memFree((void *)s->eye);
-            s->eye = 0;
+        if (camera->eye != 0) {
+            memFree((void *)camera->eye);
+            camera->eye = 0;
         }
-        if (s->at != 0) {
-            memFree((void *)s->at);
-            s->at = 0;
+        if (camera->at != 0) {
+            memFree((void *)camera->at);
+            camera->at = 0;
         }
-        if (s->lens != 0) {
-            memFree((void *)s->lens);
-            s->lens = 0;
+        if (camera->lens != 0) {
+            memFree((void *)camera->lens);
+            camera->lens = 0;
         }
     }
 }
@@ -1010,16 +1010,16 @@ void pictureMix(void) {
 /* Every frame: draw everybody, twice if the second camera is running: once for its picture and once for the screen. */
 void programFrame(void) {
     s32 save = gFrames;
-    CameraTask *a = gSecondCamera;
+    CameraTask *camera = gSecondCamera;
     CameraTask *p, *x;
     u32 *ot;
     TaskHead *e, *nx;
     TILE *t;
 
-    if (a != 0) {
+    if (camera != 0) {
         p = gCameraTasks;
-        if (p != 0 && p != a) {
-            x = a;
+        if (p != 0 && p != camera) {
+            x = camera;
             while (p != 0) {
                 if (p == x) {
                     goto found;

@@ -18,7 +18,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     MATRIX t, m;
     SVECTOR rot, pos;
-    BattleChar *ac;
+    BattleChar *who;
     s32 i;
 
     switch (mode) {
@@ -32,13 +32,13 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         pos.vy = t.t[1];
         pos.vz = t.t[2];
         i = 0;
-        while ((ac = lookupTarget(i++)) != 0) {
-            Actor *k = ac->actor;
+        while ((who = lookupTarget(i++)) != 0) {
+            Actor *actor = who->actor;
 
-            k->rot.vy = 0xC00;
-            k->pos.vx = ac->pos.vx << 12;
-            k->pos.vy = ac->pos.vy << 12;
-            k->pos.vz = ac->pos.vz << 12;
+            actor->rot.vy = 0xC00;
+            actor->pos.vx = who->pos.vx << 12;
+            actor->pos.vy = who->pos.vy << 12;
+            actor->pos.vz = who->pos.vz << 12;
         }
         break;
     case 0:

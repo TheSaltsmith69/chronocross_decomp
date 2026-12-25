@@ -92,9 +92,9 @@ s32 buttonsToActions();               /* no prototype here: the argument is a si
 void cameraFreePaths(void);
 void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
-void controllerRead(PadData *in, Controller *c, s32 port);
-void controllerSetButtons(Controller *c, s32 buttons);
-void controllerClear(Controller *c);
+void controllerRead(PadData *in, Controller *controller, s32 port);
+void controllerSetButtons(Controller *controller, s32 buttons);
+void controllerClear(Controller *controller);
 void lensFlaresOn(void);
 void splinePoint(s32 part, s32 step, SVECTOR *p, VECTOR *out);
 
@@ -243,22 +243,22 @@ void actionFinish(void) {
 /* Every frame: when nothing is left to wait for and nobody runs a command any more, the action is over. */
 void actionCheckEnd(void) {
     s32 i;
-    BattleChar *p;
-    Actor *a;
+    BattleChar *who;
+    Actor *actor;
 
     if (gSemaphoreFreed != 0 && gSemaphore == 0) {
         i = 0;
         if (getAction()->kind == 1) {
-            while ((p = lookupChar(i)) != NULL) {
-                a = p->actor;
-                if ((p->flags & 1) && a->args != NULL) {
+            while ((who = lookupChar(i)) != NULL) {
+                actor = who->actor;
+                if ((who->flags & 1) && actor->args != NULL) {
                     return;
                 }
                 i++;
             }
         } else {
-            while ((p = lookupChar(i)) != NULL) {
-                if (p->actor->args != NULL) {
+            while ((who = lookupChar(i)) != NULL) {
+                if (who->actor->args != NULL) {
                     return;
                 }
                 i++;
@@ -349,7 +349,7 @@ void controllersRead(void) {
 }
 
 /* What one controller says; the left stick counts as the arrow buttons, too. */
-void controllerRead(PadData *in, Controller *c, s32 port) {
+void controllerRead(PadData *in, Controller *controller, s32 port) {
     s32 state;
     u16 r;
     u16 k;
@@ -360,65 +360,65 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
         kind = in->kind >> 4;
         state = PadGetState(port);
         if (state < 2) {
-            c->motors = 0;
+            controller->motors = 0;
         }
-        if (c->motors == 0) {
+        if (controller->motors == 0) {
             if (PadInfoAct(port, -1, 1) == 0) {
                 if (state == 2) {
-                    c->motors = 1;
+                    controller->motors = 1;
                 }
             } else if (state == 6 && PadSetActAlign(port, gMotorAlign) != 0) {
-                c->motors = 1;
+                controller->motors = 1;
             }
         }
-        c->motorNow[0] = c->motorNext[0];
-        c->motorNow[1] = c->motorNext[1];
-        c->motorNext[0] = 0;
-        c->motorNext[1] = 0;
-        c->stickY = 0;
-        c->stickX = 0;
-        c->rightY = 0;
-        c->rightX = 0;
-        if (c->motors != 0) {
+        controller->motorNow[0] = controller->motorNext[0];
+        controller->motorNow[1] = controller->motorNext[1];
+        controller->motorNext[0] = 0;
+        controller->motorNext[1] = 0;
+        controller->stickY = 0;
+        controller->stickX = 0;
+        controller->rightY = 0;
+        controller->rightX = 0;
+        if (controller->motors != 0) {
             switch (kind) {
             case 7: {
                     u32 h;
 
-                    c->analog = 1;
+                    controller->analog = 1;
                     h = in->buttons;
-                    c->rightX = in->rightX;
-                    c->rightY = in->rightY;
-                    c->stickX = in->stickX;
-                    c->stickY = in->stickY;
+                    controller->rightX = in->rightX;
+                    controller->rightY = in->rightY;
+                    controller->stickX = in->stickX;
+                    controller->stickY = in->stickY;
                     r = ~((h >> 8) | ((h & 0xFF) << 8));
-                    sticksSwap(c);
+                    sticksSwap(controller);
                     k = r;
-                    if (c->stickX < 0x40) {
+                    if (controller->stickX < 0x40) {
                         k = r | PAD_LEFT;
                     }
-                    if (c->stickX > 0xC0) {
+                    if (controller->stickX > 0xC0) {
                         k |= PAD_RIGHT;
                     }
-                    if (c->stickY < 0x40) {
+                    if (controller->stickY < 0x40) {
                         k |= PAD_UP;
                     }
-                    if (c->stickY > 0xC0) {
+                    if (controller->stickY > 0xC0) {
                         k |= PAD_DOWN;
                     }
                     a = k << 16;
                     a >>= 16;
-                    c->raw = k;
+                    controller->raw = k;
                     break;
                 }
             case 4: {
                     u32 h;
 
-                    c->analog = 0;
+                    controller->analog = 0;
                     h = in->buttons;
                     k = ~((h >> 8) | ((h & 0xFF) << 8));
                     a = k << 16;
                     a >>= 16;
-                    c->raw = k;
+                    controller->raw = k;
                     break;
                 }
             default:
@@ -434,17 +434,17 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
                     k |= buttonsToActions(PAD_OK);
                 }
             }
-            controllerSetButtons(c, k & 0xFFFF);
+            controllerSetButtons(controller, k & 0xFFFF);
             return;
         }
     }
-    controllerClear(c);
+    controllerClear(controller);
 }
 
 /* Let a controller rumble in the next frame. */
-void controllerRumble(Controller *c, s32 small, s32 big) {
-    s32 a = c->motorNext[0];
-    s32 b = c->motorNext[1];
+void controllerRumble(Controller *controller, s32 small, s32 big) {
+    s32 a = controller->motorNext[0];
+    s32 b = controller->motorNext[1];
 
     if (gVibrationOn != 0 && gFrames != 0) {
         a += small;
@@ -452,11 +452,11 @@ void controllerRumble(Controller *c, s32 small, s32 big) {
             a = 1;
         }
         b += big;
-        c->motorNext[0] = a;
+        controller->motorNext[0] = a;
         if ((u32)b > 0xFF) {
             b = 0xFF;
         }
-        c->motorNext[1] = b;
+        controller->motorNext[1] = b;
     }
 }
 
@@ -466,45 +466,45 @@ void controllerSetVibration(s32 on) {
 }
 
 /* New buttons: what has been pressed, let go, held for long. */
-void controllerSetButtons(Controller *c, s32 buttons) {
-    s32 t = c->held;
+void controllerSetButtons(Controller *controller, s32 buttons) {
+    s32 t = controller->held;
     u16 old = t;
 
     do { /* FAKE: only steers register allocation */
         t = buttons & ~t;
     } while (0);
-    c->held = buttons;
-    c->pressed = t;
-    c->repeat = t;
-    c->released = old & ~buttons;
-    c->time = gControllerReads;
-    if (c->pressed != 0 || c->released != 0) {
-        c->holdTime = 0;
+    controller->held = buttons;
+    controller->pressed = t;
+    controller->repeat = t;
+    controller->released = old & ~buttons;
+    controller->time = gControllerReads;
+    if (controller->pressed != 0 || controller->released != 0) {
+        controller->holdTime = 0;
     } else {
-        c->holdTime += gHoldTimeStep;
+        controller->holdTime += gHoldTimeStep;
     }
-    if (c->holdTime > gRepeatDelay && !(c->holdTime & gRepeatMask)) {
-        c->repeat = c->held;
+    if (controller->holdTime > gRepeatDelay && !(controller->holdTime & gRepeatMask)) {
+        controller->repeat = controller->held;
     }
 }
 
 /* Nobody there. */
-void controllerClear(Controller *c) {
-    c->motorNext[0] = 0;
-    c->motorNext[1] = 0;
-    c->motorNow[0] = 0;
-    c->motorNow[1] = 0;
-    c->stickY = 0;
-    c->stickX = 0;
-    c->rightY = 0;
-    c->rightX = 0;
-    c->analog = 0;
-    c->time = 0;
-    c->holdTime = 0;
-    c->held = 0;
-    c->released = 0;
-    c->pressed = 0;
-    c->repeat = 0;
+void controllerClear(Controller *controller) {
+    controller->motorNext[0] = 0;
+    controller->motorNext[1] = 0;
+    controller->motorNow[0] = 0;
+    controller->motorNow[1] = 0;
+    controller->stickY = 0;
+    controller->stickX = 0;
+    controller->rightY = 0;
+    controller->rightX = 0;
+    controller->analog = 0;
+    controller->time = 0;
+    controller->holdTime = 0;
+    controller->held = 0;
+    controller->released = 0;
+    controller->pressed = 0;
+    controller->repeat = 0;
 }
 
 /* Start the effect as soon as it is there. */
@@ -578,13 +578,13 @@ void effectFrame(void) {
 
 /* Turn off the lens flares (0x15) of the place during an effect. */
 void lensFlaresOff(void) {
-    Resource *p = NULL;
+    Resource *res = NULL;
 
-    while ((p = resourceFindNext(p, RES_GENERATOR, 0)) != NULL) {
-        ParticleGen *gen = resourceData(p);
+    while ((res = resourceFindNext(res, RES_GENERATOR, 0)) != NULL) {
+        ParticleGen *gen = resourceData(res);
 
         if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
-            genKill(p);
+            genKill(res);
             genSetOff(gen, 1);
         }
     }
@@ -592,13 +592,13 @@ void lensFlaresOff(void) {
 
 /* Let them go on. */
 void lensFlaresOn(void) {
-    Resource *p = NULL;
+    Resource *res = NULL;
 
-    while ((p = resourceFindNext(p, RES_GENERATOR, 0)) != NULL) {
-        ParticleGen *gen = resourceData(p);
+    while ((res = resourceFindNext(res, RES_GENERATOR, 0)) != NULL) {
+        ParticleGen *gen = resourceData(res);
 
         if (((s16 *)particleFindCommand(gen->script, PTC_GRA_RESOURCE))[6] == 0x15) {
-            genKill(p);
+            genKill(res);
             genSetOff(gen, 0);
         }
     }
@@ -609,7 +609,7 @@ void effectStart(void) {
     s32 (*effect)(s32, EffectMsg *) = (s32 (*)(s32, EffectMsg *))0x801C5E04;
     Resource *res = gEffectFile;
     s32 i;
-    BattleChar *c;
+    BattleChar *who;
 
     soundVolumeFade(0, 0x100, 0x3C, 0);
     fogSetColor(0x80, 0x80, 0x80);
@@ -625,9 +625,9 @@ void effectStart(void) {
     }
     if (gEffectFile != NULL) {
         i = 0;
-        while ((c = lookupChar(i)) != NULL) {
-            if (c->actor->other != NULL) {
-                actorFreeShadowCopy(c->actor);
+        while ((who = lookupChar(i)) != NULL) {
+            if (who->actor->other != NULL) {
+                actorFreeShadowCopy(who->actor);
             }
             i++;
         }
@@ -799,20 +799,20 @@ void taskEndAllOf(void *func) {
 
 /* Stop the generators with this name, ... */
 void genOffByName(s32 name) {
-    Resource *p = NULL;
+    Resource *res = NULL;
 
-    while ((p = resourceFindNext(p, RES_GENERATOR, name)) != NULL) {
-        genKill(p);
-        genSetOff(resourceData(p), 1);
+    while ((res = resourceFindNext(res, RES_GENERATOR, name)) != NULL) {
+        genKill(res);
+        genSetOff(resourceData(res), 1);
     }
 }
 
 /* ... let them go on. */
 void genOnByName(s32 name) {
-    Resource *p = NULL;
+    Resource *res = NULL;
 
-    while ((p = resourceFindNext(p, RES_GENERATOR, name)) != NULL) {
-        s16 *gen = resourceData(p);
+    while ((res = resourceFindNext(res, RES_GENERATOR, name)) != NULL) {
+        s16 *gen = resourceData(res);
 
         if (gen[3] == 0) {
             genSetOff(gen, 0);
@@ -898,10 +898,10 @@ void effectImagesTask(void *task) {
 /* Task: the color of a character. */
 void charColorTask(ColorFade *t) {
     CVECTOR c;
-    Actor *a;
+    Actor *actor;
 
     if (gFrames != 0) {
-        a = t->target->actor;
+        actor = t->target->actor;
         if (t->duration != 0) {
             c.r = FADE(t, t->from.r, t->to.r);
             c.g = FADE(t, t->from.g, t->to.g);
@@ -912,9 +912,9 @@ void charColorTask(ColorFade *t) {
             c = t->to;
             taskFree(t);
         }
-        a->color.r = c.r;
-        a->color.g = c.g;
-        a->color.b = c.b;
+        actor->color.r = c.r;
+        actor->color.g = c.g;
+        actor->color.b = c.b;
     }
 }
 
@@ -922,7 +922,7 @@ void charColorTask(ColorFade *t) {
 s32 effectCommand(s32 cmd, EffectMsg *msg) {
     EffectMsg *c = msg;
     s16 *arg = msg->h;
-    SchedulerTask *t = gTimelineNow;
+    SchedulerTask *timeline = gTimelineNow;
     BattleChar *w;
     s32 i;
 
@@ -950,32 +950,32 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_SCHEDULER:
-        if (t->target != 0) {
+        if (timeline->target != 0) {
             Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            timelineSetTargets(resourceData(p), 0, t->target);
-            timelineStart2(resourceData(p), p->name)->parentTarget = t->target;
+            timelineSetTargets(resourceData(p), 0, timeline->target);
+            timelineStart2(resourceData(p), p->name)->parentTarget = timeline->target;
             timelineRunLast();
-        } else if (t->parentTarget != 0) {
+        } else if (timeline->parentTarget != 0) {
             Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            timelineSetTargets(resourceData(p), 0, t->parentTarget);
-            timelineStart2(resourceData(p), c->w[3])->parentTarget = t->parentTarget;
+            timelineSetTargets(resourceData(p), 0, timeline->parentTarget);
+            timelineStart2(resourceData(p), c->w[3])->parentTarget = timeline->parentTarget;
             timelineRunLast();
         } else {
-            timelineStart2(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = t->target;
+            timelineStart2(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = timeline->target;
             timelineRunLast();
         }
         break;
     case EFC_SCH_END:
-        if (t->target != 0) {
+        if (timeline->target != 0) {
             if (c->w[2] == 0) {
                 c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
                 if (c->w[2] == 0) {
                     break;
                 }
             }
-            genStart(effectGenCopyFor((Resource *)c->w[2], 0, t->target));
+            genStart(effectGenCopyFor((Resource *)c->w[2], 0, timeline->target));
         } else {
             if (c->w[2] == 0) {
                 c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
@@ -990,7 +990,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         gBossFight = 1;
         break;
     case EFC_TARGET_SEQ:
-        w = lookupTarget(c->h[5] + t->target);
+        w = lookupTarget(c->h[5] + timeline->target);
         if (w != NULL) {
             w->motion = c->h[4] + 0x80;
             scriptStart(w->actor, c->h[4] + 0x80, 7);
@@ -1021,22 +1021,22 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_VIB_L:
-        if (t->rumbleTime != 0) {
-            t->rumble += t->rumbleSpeed * t->rumbleTime;
-            if (t->rumble < 0) {
-                t->rumble = 0;
+        if (timeline->rumbleTime != 0) {
+            timeline->rumble += timeline->rumbleSpeed * timeline->rumbleTime;
+            if (timeline->rumble < 0) {
+                timeline->rumble = 0;
             }
         }
         if (arg[2] != 0) {
-            t->rumbleSpeed = ((c->h[4] << 7) - t->rumble) / arg[2];
-            t->rumbleTime = arg[2];
+            timeline->rumbleSpeed = ((c->h[4] << 7) - timeline->rumble) / arg[2];
+            timeline->rumbleTime = arg[2];
         } else {
-            t->rumbleSpeed = c->h[4] << 7;
-            t->rumbleTime = 0;
+            timeline->rumbleSpeed = c->h[4] << 7;
+            timeline->rumbleTime = 0;
         }
         break;
     case EFC_VIB_R:
-        t->smallMotor = arg[2];
+        timeline->smallMotor = arg[2];
         break;
     case EFC_JOUTYU_RELOAD:
         taskEndAllOf(effectImagesTask);
@@ -1473,7 +1473,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p->to.r = c->b[8];
             p->to.g = c->b[9];
             p->to.b = c->b[10];
-            p->target = lookupTarget(c->b[11] + t->target);
+            p->target = lookupTarget(c->b[11] + timeline->target);
             m = p->target->actor;
             p->from.r = m->color.r;
             p->from.g = m->color.g;
@@ -1712,7 +1712,7 @@ static const char prog[8] = "prog";
 /* Begin to load effect n: end the one before, get the memory for its program and load its pictures, if it has any. */
 void effectLoad(s32 n) {
     s32 k, file, first;
-    SectorBuffer *p;
+    SectorBuffer *buffer;
 
     effectEnd();
     gEffectStartsLoaded = 0;
@@ -1728,17 +1728,17 @@ void effectLoad(s32 n) {
     gEffectLoadStep = 2;
     file = k + 1;
     if (fileSize(file) > 0x100) {
-        p = sectorBufferAlloc(0x20, 0);
-        gEffectSounds = p;
-        imagesLoadFile(file, p, 0, 0, 0, 0, 0, 0, 0);
+        buffer = sectorBufferAlloc(0x20, 0);
+        gEffectSounds = buffer;
+        imagesLoadFile(file, buffer, 0, 0, 0, 0, 0, 0, 0);
         gEffectLoadStep = 1;
     }
 }
 
 /* Measure a path, and how much of it is behind each point. */
-void pathMeasure(Path *l) {
+void pathMeasure(Path *path) {
     VECTOR a, b, c, d;
-    s32 m = l->count - 1;
+    s32 m = path->count - 1;
     s32 total = 0;
     s32 sum, i;
     s32 t;
@@ -1746,13 +1746,13 @@ void pathMeasure(Path *l) {
 
     if (m <= 0) {
         if (m == 0) {
-            l->points[0].t = 0;
-            l->end = l->points[1];
+            path->points[0].t = 0;
+            path->end = path->points[1];
         }
     } else {
-        p = &l->points[0];
+        p = &path->points[0];
         p->t = 0;
-        q = &l->points[1];
+        q = &path->points[1];
         for (i = 0; i != m; i++) {
             a.vx = q->x - p->x;
             a.vy = q->y - p->y;
@@ -1768,8 +1768,8 @@ void pathMeasure(Path *l) {
         do { /* FAKE: only steers register allocation */
             sum = 0;
         } while (0);
-        p = &l->points[0];
-        q = &l->points[1];
+        p = &path->points[0];
+        q = &path->points[1];
         for (i = 0; i != m; i++) {
             if (total == 0) {
                 q->t = 0;
@@ -1788,27 +1788,27 @@ void pathMeasure(Path *l) {
             p = q;
             q = p + 1;
         }
-        l->end = *p;
+        path->end = *p;
     }
-    l->length = total;
+    path->length = total;
 }
 
 /* The place on a path at t. */
-void pathAt(Path *l, u16 t, SVECTOR *o) {
+void pathAt(Path *path, u16 t, SVECTOR *o) {
     VECTOR v;
-    s32 m = l->count - 1;
+    s32 m = path->count - 1;
     u32 k = t;
     s32 i;
     PathPoint *p, *q;
 
     if (m <= 0) {
-        o->vx = l->points[0].x;
-        o->vy = l->points[0].y;
-        o->vz = l->points[0].z;
+        o->vx = path->points[0].x;
+        o->vy = path->points[0].y;
+        o->vz = path->points[0].z;
         return;
     }
-    p = &l->points[0];
-    q = &l->points[1];
+    p = &path->points[0];
+    q = &path->points[1];
     for (i = 0; i != m; i++) {
         if (k < q->t) {
             if (q->t != p->t) {
@@ -1843,16 +1843,16 @@ void pathAt(Path *l, u16 t, SVECTOR *o) {
 }
 
 /* Leave out points of a path that are there twice; the new count if something has changed. */
-s32 pathRemoveDoubles(Path *l) {
+s32 pathRemoveDoubles(Path *path) {
     PathPoint *buf, *d, *s, *q;
     s32 i, m, count;
 
-    m = l->count - 1;
+    m = path->count - 1;
     if (m > 0) {
-        buf = memAlloc(l->count * sizeof(PathPoint), 1, 1);
+        buf = memAlloc(path->count * sizeof(PathPoint), 1, 1);
         d = buf;
-        s = &l->points[0];
-        q = &l->points[1];
+        s = &path->points[0];
+        q = &path->points[1];
         *d = *s;
         count = 1;
         for (i = 0; i != m; i++) {
@@ -1869,13 +1869,13 @@ s32 pathRemoveDoubles(Path *l) {
             s = q;
             q++;
         }
-        if (l->count < count) {
+        if (path->count < count) {
             errorStop();
         }
-        memcpy(l->points, buf, count * sizeof(PathPoint));
+        memcpy(path->points, buf, count * sizeof(PathPoint));
         memFree(buf);
-        if (l->count != count) {
-            l->count = count;
+        if (path->count != count) {
+            path->count = count;
             return count;
         }
     }
@@ -1883,8 +1883,8 @@ s32 pathRemoveDoubles(Path *l) {
 }
 
 /* How many points a path has. */
-static inline s32 countNodes(PathData *o) {
-    PathNode *p = o->u.nodes;
+static inline s32 countNodes(PathData *path) {
+    PathNode *p = path->u.nodes;
     s32 n = 0;
 
     while (p != NULL) {
@@ -1931,11 +1931,11 @@ Path *pathMake(PathData *o) {
 
 /* Free what a resource of type 0x18 has besides itself. */
 void pathFree(Resource *res) {
-    PathData *p = resourceData(res);
+    PathData *path = resourceData(res);
 
-    if ((p->flags >> 5) & 1) {
-        if (p->path != NULL) {
-            memFree(p->path);
+    if ((path->flags >> 5) & 1) {
+        if (path->path != NULL) {
+            memFree(path->path);
         }
     }
 }
@@ -1995,8 +1995,8 @@ void pathAddLine(VECTOR *a, VECTOR *b, Path *path) {
 }
 
 /* A resource of type 0x18 that has been loaded: find its path. */
-void pathFromFile(PathData *p) {
-    p->path = (Path *)((u8 *)p + p->u.count * sizeof(SVECTOR) + 0x34);
+void pathFromFile(PathData *path) {
+    path->path = (Path *)((u8 *)path + path->u.count * sizeof(SVECTOR) + 0x34);
 }
 
 /* A smooth curve (a B-spline) near some points, eight lines for each; needs room for five points. */

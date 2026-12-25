@@ -100,8 +100,8 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *h;
     BattleChar *h2;
-    Dissolve *t;
-    Actor *o;
+    Dissolve *dissolve;
+    Actor *actor;
 
     switch (mode) {
     case EFC_NEGAPOSI:
@@ -109,21 +109,21 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         break;
     case EFC_TARGET_CRASH:
         h = lookupTarget(0);
-        t = taskAllocMust(0x10, dissolveTask);
-        t->time = 0;
-        t->duration = msg->u[2];
-        t->target = (Actor **)h;
-        t->travel = msg->u[4];
-        t->range = msg->u[5];
-        t->yofs = msg->u[6];
-        t->rate = msg->u[7];
+        dissolve = taskAllocMust(0x10, dissolveTask);
+        dissolve->time = 0;
+        dissolve->duration = msg->u[2];
+        dissolve->target = (Actor **)h;
+        dissolve->travel = msg->u[4];
+        dissolve->range = msg->u[5];
+        dissolve->yofs = msg->u[6];
+        dissolve->rate = msg->u[7];
         break;
     case 0x59:
         h2 = lookupTarget(msg->h[5]);
         if (h2 != NULL) {
-            o = h2->actor;
-            o->loop = msg->u[6];
-            o->scriptSpeed = msg->u[7] + 0x40;
+            actor = h2->actor;
+            actor->loop = msg->u[6];
+            actor->scriptSpeed = msg->u[7] + 0x40;
             actorStartMotion(h2->actor, msg->h[4], 0x20);
         }
         break;

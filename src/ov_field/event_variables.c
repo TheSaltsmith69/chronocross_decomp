@@ -199,14 +199,14 @@ s32 scriptCharNumber(s32 n) {
 
 /* Command 2F: Look in one of eight directions. */
 void evLook8(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
     s32 f;
-    s32 v = gScriptCode[c->pc + 1];
+    s32 v = gScriptCode[object->pc + 1];
 
     f = gAreaIsSetUp;
-    c->angle = ((v << 9) & 0xFFF) | 0x8000;
+    object->angle = ((v << 9) & 0xFFF) | 0x8000;
     if (f == 0) {
-        c->state.w |= 0x4000;
+        object->state.w |= 0x4000;
     }
     gScriptObject->pc += 2;
 }
@@ -229,16 +229,16 @@ void evLookAngle(void) {
 /* Command 32: Turn right or left. */
 void evTurnBy(void) {
     s32 a = scriptArg(2);
-    FieldObject *c;
+    FieldObject *object;
 
     if (a >= 0x800) {
         a -= 2;
     }
-    c = gScriptObject;
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->angle = ((c->angle + a) & 0xFFF) | 0x8000;
+    object = gScriptObject;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->angle = ((object->angle + a) & 0xFFF) | 0x8000;
     } else {
-        c->angle = ((c->angle - a) & 0xFFF) | 0x8000;
+        object->angle = ((object->angle - a) & 0xFFF) | 0x8000;
     }
     if (gAreaIsSetUp == 0) {
         gScriptObject->state.w |= 0x4000;
@@ -248,13 +248,13 @@ void evTurnBy(void) {
 
 /* Command 34: Draw it or not; it is there all the same. */
 void evDraw(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->state.w |= 0x20000000;
-        c->flags &= ~0x20;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->state.w |= 0x20000000;
+        object->flags &= ~0x20;
     } else {
-        c->flags |= 0x20;
+        object->flags |= 0x20;
     }
     gScriptObject->pc += 2;
 }
@@ -286,36 +286,36 @@ void evObjectExists(void) {
 
 /* Command 37: 1: the leader can touch it. */
 void evTouchable(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags |= 0x2;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags |= 0x2;
     } else {
-        c->flags &= ~0x2;
+        object->flags &= ~0x2;
     }
     gScriptObject->pc += 2;
 }
 
 /* Command 38: 1: touching it starts its script. */
 void evTouchStarts(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags |= 0x4;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags |= 0x4;
     } else {
-        c->flags &= ~0x4;
+        object->flags &= ~0x4;
     }
     gScriptObject->pc += 2;
 }
 
 /* Command 39: 1: one can talk to it. */
 void evTalkable(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    if (gScriptCode[c->pc + 1] == 0) {
-        c->flags |= 0x8;
+    if (gScriptCode[object->pc + 1] == 0) {
+        object->flags |= 0x8;
     } else {
-        c->flags &= ~0x8;
+        object->flags &= ~0x8;
     }
     gScriptObject->pc += 2;
 }

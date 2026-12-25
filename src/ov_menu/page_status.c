@@ -302,7 +302,7 @@ void statusDraw(void) {
 s32 statusPage(s32 arg) {
     s32 unused[2]; /* FAKE: unused stack slot */
     u8 buf[0x18];
-    Character *p;
+    Character *character;
 
     gStatusArg = arg;
     __asm__ volatile("move $8, %0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\tmove $29, $8" : : "r"(0x1F8003FC) : "$8", "memory");
@@ -377,8 +377,8 @@ s32 statusPage(s32 arg) {
             if (gStatusMotion >= 3) {
                 gStatusMotion = 0;
             }
-            p = &gSave.chars[gSave.party[gMenu.member]];
-            if ((((s32)p->status & 0x39) || p->hp < p->maxHp / 8) && gStatusMotion == 0) {
+            character = &gSave.chars[gSave.party[gMenu.member]];
+            if ((((s32)character->status & 0x39) || character->hp < character->maxHp / 8) && gStatusMotion == 0) {
                 actorStartMotion(gMenuActor, 3, 0x18);
             } else {
                 actorStartMotion(gMenuActor, gStatusMotion, 0x18);

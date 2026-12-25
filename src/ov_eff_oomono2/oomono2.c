@@ -78,9 +78,9 @@ void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepShort(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor);
-void chainDrop(ChainPoint *a, s32 b, s32 c, SVECTOR *d);
-void chainShoot(ChainPoint *a, s32 b, s32 c, SVECTOR *d);
-void chainDraw(ChainPoint *a, s32 *ot);
+void chainDrop(ChainPoint *point, s32 b, s32 c, SVECTOR *d);
+void chainShoot(ChainPoint *point, s32 b, s32 c, SVECTOR *d);
+void chainDraw(ChainPoint *point, s32 *ot);
 void chainPlace(s32 slot, VECTOR *place);
 void chainLaunch(s32 slot);
 void programFrame(void);
@@ -435,7 +435,7 @@ void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     SVECTOR d;
     SVECTOR old;
-    ChainPoint *p;
+    ChainPoint *point;
     s32 i;
     s16 dt;
     s32 dx, dy, vy, dz;
@@ -445,30 +445,30 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
     d.vy = gChainTarget.vy - anchor->vy;
     d.vz = gChainTarget.vz - anchor->vz;
     for (i = 58; i >= 0; i--) {
-        p = &pts[i];
-        old = p->p;
+        point = &pts[i];
+        old = point->p;
         dy = gravity * gFrames;
         g = gFrames;
-        dx = (u16)p->v.vx * g;
-        dz = (u16)p->v.vz * g;
-        vy = (u16)p->v.vy * g;
-        p->p.vy += dy;
-        p->p.vx += dx;
-        p->p.vz += dz;
-        p->p.vy += vy;
+        dx = (u16)point->v.vx * g;
+        dz = (u16)point->v.vz * g;
+        vy = (u16)point->v.vy * g;
+        point->p.vy += dy;
+        point->p.vx += dx;
+        point->p.vz += dz;
+        point->p.vy += vy;
         chainPullToNext(pts, gap, i);
         dt = gFrames;
         if (dt != 0) {
-            p->v.vx = (p->p.vx - old.vx) / dt >> 1;
-            p->v.vy = (p->p.vy - old.vy) / dt >> 1;
-            p->v.vz = (p->p.vz - old.vz) / dt >> 1;
+            point->v.vx = (point->p.vx - old.vx) / dt >> 1;
+            point->v.vy = (point->p.vy - old.vy) / dt >> 1;
+            point->v.vz = (point->p.vz - old.vz) / dt >> 1;
         }
     }
     pts[59].p = *anchor;
 }
 
 /* Let a chain fall: gravity (ten times as much for the first point), and no point goes below the ground. */
-void chainDrop(ChainPoint *a, s32 b, s32 c, SVECTOR *d) {
+void chainDrop(ChainPoint *point, s32 b, s32 c, SVECTOR *d) {
     SVECTOR v;
     SVECTOR o;
     s32 i;
@@ -477,83 +477,83 @@ void chainDrop(ChainPoint *a, s32 b, s32 c, SVECTOR *d) {
     v.vy = gChainTarget.vy - d->vy;
     v.vz = gChainTarget.vz - d->vz;
     for (i = 0x3A; i >= 0; i--) {
-        o = a[i].p;
+        o = point[i].p;
         if (i == 0) {
-            a->p.vy += c * gFrames * 10;
+            point->p.vy += c * gFrames * 10;
         } else {
-            a[i].p.vy += c * gFrames;
+            point[i].p.vy += c * gFrames;
         }
-        a[i].p.vx += a[i].v.vx * gFrames;
-        a[i].p.vy += a[i].v.vy * gFrames;
-        a[i].p.vz += a[i].v.vz * gFrames;
-        if (a[i].p.vy >= 0) {
-            a[i].p.vy = 0;
+        point[i].p.vx += point[i].v.vx * gFrames;
+        point[i].p.vy += point[i].v.vy * gFrames;
+        point[i].p.vz += point[i].v.vz * gFrames;
+        if (point[i].p.vy >= 0) {
+            point[i].p.vy = 0;
         }
-        chainPullToNext(a, b, i);
+        chainPullToNext(point, b, i);
         if (gFrames != 0) {
             if (i != 0) {
-                a[i].v.vx = (a[i].p.vx - o.vx) / gFrames >> 1;
-                a[i].v.vy = (a[i].p.vy - o.vy) / gFrames >> 1;
-                a[i].v.vz = (a[i].p.vz - o.vz) / gFrames >> 1;
+                point[i].v.vx = (point[i].p.vx - o.vx) / gFrames >> 1;
+                point[i].v.vy = (point[i].p.vy - o.vy) / gFrames >> 1;
+                point[i].v.vz = (point[i].p.vz - o.vz) / gFrames >> 1;
             } else {
-                a->v.vx = (a->p.vx - o.vx) / gFrames * 3 >> 2;
-                a->v.vy = (a->p.vy - o.vy) / gFrames * 3 >> 2;
-                a->v.vz = (a->p.vz - o.vz) / gFrames * 3 >> 2;
+                point->v.vx = (point->p.vx - o.vx) / gFrames * 3 >> 2;
+                point->v.vy = (point->p.vy - o.vy) / gFrames * 3 >> 2;
+                point->v.vz = (point->p.vz - o.vz) / gFrames * 3 >> 2;
             }
         }
     }
-    a[0x3B].p = *d;
+    point[0x3B].p = *d;
     for (i = 1; i < 0x3A; i++) {
-        chainPullToPrev(a, b, i);
+        chainPullToPrev(point, b, i);
     }
 }
 
 /* Move a chain whose end flies to the target: until the time is up the first point moves on in a straight line, then
  * it sticks to the target. The points between follow, first from the front, then from the back. */
-void chainShoot(ChainPoint *a, s32 b, s32 c, SVECTOR *d) {
+void chainShoot(ChainPoint *point, s32 b, s32 c, SVECTOR *d) {
     VECTOR q;
     SVECTOR o;
     s32 i;
 
-    a[0x3B].p = *d;
+    point[0x3B].p = *d;
     if (gShootTime < gShootFrames) {
-        a->p.vy += gShootSpeed.vy * gFrames;
-        a->p.vx += gShootSpeed.vx * gFrames;
-        a->p.vz += gShootSpeed.vz * gFrames;
+        point->p.vy += gShootSpeed.vy * gFrames;
+        point->p.vx += gShootSpeed.vx * gFrames;
+        point->p.vz += gShootSpeed.vz * gFrames;
     } else {
         gWho = lookupCaster(-1);
         actorGetPointPos(gWho->actor, 0x10, &q);
-        a->p.vx = q.vx;
-        a->p.vy = q.vy;
-        a->p.vz = q.vz;
+        point->p.vx = q.vx;
+        point->p.vy = q.vy;
+        point->p.vz = q.vz;
     }
     for (i = 1; i < 0x3A; i++) {
-        o = a[i].p;
-        a[i].p.vy += c * gFrames;
-        a[i].p.vx += a[i].v.vx * gFrames;
-        a[i].p.vz += a[i].v.vz * gFrames;
-        a[i].p.vy += a[i].v.vy * gFrames;
-        chainPullToPrev(a, b, i);
+        o = point[i].p;
+        point[i].p.vy += c * gFrames;
+        point[i].p.vx += point[i].v.vx * gFrames;
+        point[i].p.vz += point[i].v.vz * gFrames;
+        point[i].p.vy += point[i].v.vy * gFrames;
+        chainPullToPrev(point, b, i);
         if (gFrames != 0) {
-            a[i].v.vx = (a[i].p.vx - o.vx) / gFrames >> 1;
-            a[i].v.vy = (a[i].p.vy - o.vy) / gFrames >> 1;
-            a[i].v.vz = (a[i].p.vz - o.vz) / gFrames >> 1;
+            point[i].v.vx = (point[i].p.vx - o.vx) / gFrames >> 1;
+            point[i].v.vy = (point[i].p.vy - o.vy) / gFrames >> 1;
+            point[i].v.vz = (point[i].p.vz - o.vz) / gFrames >> 1;
         }
     }
     for (i = 0x3A; i > 0; i--) {
-        o = a[i].p;
-        a[i].p.vy += c * gFrames;
-        a[i].p.vx += a[i].v.vx * gFrames;
-        a[i].p.vz += a[i].v.vz * gFrames;
-        a[i].p.vy += a[i].v.vy * gFrames;
-        chainPullToNext(a, b, i);
+        o = point[i].p;
+        point[i].p.vy += c * gFrames;
+        point[i].p.vx += point[i].v.vx * gFrames;
+        point[i].p.vz += point[i].v.vz * gFrames;
+        point[i].p.vy += point[i].v.vy * gFrames;
+        chainPullToNext(point, b, i);
     }
 }
 
 #define gPacket (sp->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
-void chainDraw(ChainPoint *a, s32 *ot) {
+void chainDraw(ChainPoint *point, s32 *ot) {
     s32 p, flag;
     s32 dir, cnt, i, mx;
     ParticleGen *sp;
@@ -586,7 +586,7 @@ void chainDraw(ChainPoint *a, s32 *ot) {
         }
         l = (LineG2 *)gPacket;
         gPacket = (u8 *)(l + 1);
-        z = (u32)(RotTransPers(&a[i], &l->xy0, &p, &flag) + RotTransPers(&a[i + 1], &l->xy1, &p, &flag)) >> 1;
+        z = (u32)(RotTransPers(&point[i], &l->xy0, &p, &flag) + RotTransPers(&point[i + 1], &l->xy1, &p, &flag)) >> 1;
         z >>= gDepthShift;
         l->len = 4;
         l->code = 0x50;

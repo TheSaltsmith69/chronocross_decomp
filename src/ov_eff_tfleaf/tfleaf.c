@@ -21,7 +21,7 @@ void programStart(void);
 void programEnd(void);
 void programFrame(void);
 void suckIn(s32 mode, EffectMsg *msg);
-void suckInTask(SuckIn *wk);
+void suckInTask(SuckIn *suck);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
@@ -91,28 +91,28 @@ void programFrame(void) {
 /* Command SUSPEND: the actor of the effect is sucked in and its timeline "trap" starts. */
 void suckIn(s32 mode, EffectMsg *msg) {
     Resource *res = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
-    SuckIn *p = taskAllocMust(0x14, suckInTask);
-    p->t = 0;
-    p->dur = msg->h[2];
-    p->obj = resourceData(res);
-    p->amp = msg->h[4];
-    p->k = msg->h[5];
+    SuckIn *suck = taskAllocMust(0x14, suckInTask);
+    suck->t = 0;
+    suck->dur = msg->h[2];
+    suck->obj = resourceData(res);
+    suck->amp = msg->h[4];
+    suck->k = msg->h[5];
     res = resourceFind(0xA, 0x32666C77);
     genKill(res);
     timelineStartByName(0x70617274);
 }
 
 /* Suck a character into the point gSuckInPoint: a wave runs along the body and pulls the vertices it has passed. */
-void suckInTask(SuckIn *wk) {
+void suckInTask(SuckIn *suck) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
     s32 n0, n1, lim, k;
-    Actor *actor = wk->obj;
+    Actor *actor = suck->obj;
     SVECTOR *v;
     s32 i, r, amp, a, w, ang, c;
 
-    if (wk->t == 0) {
+    if (suck->t == 0) {
         s32 min = 0x7FFF;
         s32 max = 0;
         s32 i;
@@ -137,15 +137,15 @@ void suckInTask(SuckIn *wk) {
                 max = r;
             }
         }
-        wk->near = min;
-        wk->far = max + (max - min) / 16;
+        suck->near = min;
+        suck->far = max + (max - min) / 16;
     }
-    wk->t += gFrames;
-    if (wk->t > wk->dur) {
+    suck->t += gFrames;
+    if (suck->t > suck->dur) {
         actor->pos.vx = gSuckInPoint.vx << 12;
         actor->pos.vy = gSuckInPoint.vy << 12;
         actor->pos.vz = gSuckInPoint.vz << 12;
-        taskFree(wk);
+        taskFree(suck);
         return;
     }
     actorSetMotionSpeed(actor, gFrames << 2);
@@ -178,10 +178,10 @@ void suckInTask(SuckIn *wk) {
     }
     actorGetBox(actor, &actor->min, &actor->max);
     actorCountVerts(actor, &n1);
-    amp = wk->amp;
+    amp = suck->amp;
     v = gVertBuffer;
-    lim = (amp + amp / 2) * wk->t / wk->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
-    k = wk->k;
+    lim = (amp + amp / 2) * suck->t / suck->dur - (amp + amp / 2) + (actor->pos.vy >> 12) + amp / 2;
+    k = suck->k;
     for (i = 0; i != n1; i++, v++) {
         d.vx = v->vx - gSuckInPoint.vx;
         d.vy = v->vy - gSuckInPoint.vy;
@@ -189,9 +189,9 @@ void suckInTask(SuckIn *wk) {
         Square0(&d, &sq);
         SquareRoot0(sq.vx + sq.vy + sq.vz);
         if (v->vy < lim) {
-            a = (v->vy + amp + (actor->pos.vy >> 12)) * wk->dur / (amp + amp / 2);
-            w = wk->t - a;
-            c = wk->dur - a;
+            a = (v->vy + amp + (actor->pos.vy >> 12)) * suck->dur / (amp + amp / 2);
+            w = suck->t - a;
+            c = suck->dur - a;
             w = (w << 10) / c;
             ang = w + 0x400;
             v->vx += d.vx * rcos(ang) / 4096;

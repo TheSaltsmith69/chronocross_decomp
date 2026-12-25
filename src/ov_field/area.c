@@ -775,32 +775,32 @@ void fieldButtonsRead(void) {
 }
 
 /* Unit matrix without movement. */
-void matrixUnit(MATRIX *m) {
+void matrixUnit(MATRIX *matrix) {
     SVECTOR v;
 
     svectorClear(&v);
-    RotMatrix_gte(&v, m);
-    m->t[2] = 0;
-    m->t[1] = 0;
-    m->t[0] = 0;
+    RotMatrix_gte(&v, matrix);
+    matrix->t[2] = 0;
+    matrix->t[1] = 0;
+    matrix->t[0] = 0;
 }
 
 /* Copy a matrix. */
-void matrixCopy(MATRIX *to, MATRIX *from) {
-    matrixCopyTurn(to, from);
-    matrixCopyMove(to, from);
+void matrixCopy(MATRIX *matrix, MATRIX *from) {
+    matrixCopyTurn(matrix, from);
+    matrixCopyMove(matrix, from);
 }
 
 /* Only its movement. */
-void matrixCopyMove(MATRIX *to, MATRIX *from) {
-    to->t[0] = from->t[0];
-    to->t[1] = from->t[1];
-    to->t[2] = from->t[2];
+void matrixCopyMove(MATRIX *matrix, MATRIX *from) {
+    matrix->t[0] = from->t[0];
+    matrix->t[1] = from->t[1];
+    matrix->t[2] = from->t[2];
 }
 
 /* Only its rotation. */
-void matrixCopyTurn(MATRIX *to, MATRIX *from) {
-    u16 *d = (u16 *)to->m;
+void matrixCopyTurn(MATRIX *matrix, MATRIX *from) {
+    u16 *d = (u16 *)matrix->m;
     u16 *s = (u16 *)from->m;
 
     d[0] = s[0];
@@ -1275,11 +1275,11 @@ void menuProgramLoad(s32 a) {
 
 /* Stop particles, camera scripts and flashes. */
 void fieldEffectsStop(void) {
-    Resource *p = 0;
+    Resource *res = 0;
 
-    while ((p = resourceFindNext(p, 10, 0)) != 0) {
-        genSetOff(resourceData(p), 1);
-        genKill(p);
+    while ((res = resourceFindNext(res, 10, 0)) != 0) {
+        genSetOff(resourceData(res), 1);
+        genKill(res);
     }
     cameraScriptEndByName(0);
     timelineEnd(0);

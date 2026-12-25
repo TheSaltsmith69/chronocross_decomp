@@ -194,7 +194,7 @@ s32 menuUploadText(u8 *s, s32 pos) {
 s32 menuNameWidth(u8 *s) {
     s32 w;
     u8 c;
-    FontLetter *g;
+    FontLetter *letter;
 
     w = 0;
     c = *s;
@@ -202,12 +202,12 @@ s32 menuNameWidth(u8 *s) {
         do {
             if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
                 if (c == 0xDB) {
-                    g = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
+                    letter = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
                 } else {
-                    g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
+                    letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
                 }
-                if (g->pieces != 0) {
-                    w += g->x + g->w + 1;
+                if (letter->pieces != 0) {
+                    w += letter->x + letter->w + 1;
                 } else {
                     w += 4;
                 }
@@ -268,21 +268,21 @@ void menuGreyPalette(void) {
 }
 
 /* Draw a letter of the font, with the palette cy lines below its own. */
-void menuDrawLetter(s32 x, s32 y, FontLetter *g, void *ot, s32 cy, s32 col) {
-    u32 cl = g->clut;
+void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col) {
+    u32 cl = letter->clut;
     POLY_FT4 *p = (POLY_FT4 *)gPacket;
     s32 t, h;
 
     gPacket = (u8 *)(p + 1);
-    p->x0 = g->x + x;
-    p->y0 = g->y + y;
-    p->x1 = g->x + x + g->w;
-    p->y1 = g->y + y;
-    p->x2 = g->x + x;
-    p->y2 = g->y + y + g->h;
-    p->x3 = g->x + x + g->w;
-    p->y3 = g->y + y + g->h;
-    setUVWH(p, g->u, g->v, g->w, g->h);
+    p->x0 = letter->x + x;
+    p->y0 = letter->y + y;
+    p->x1 = letter->x + x + letter->w;
+    p->y1 = letter->y + y;
+    p->x2 = letter->x + x;
+    p->y2 = letter->y + y + letter->h;
+    p->x3 = letter->x + x + letter->w;
+    p->y3 = letter->y + y + letter->h;
+    setUVWH(p, letter->u, letter->v, letter->w, letter->h);
     *(s32 *)&p->r0 = col;
     t = gLetterClutOffset;
     setPolyFT4(p);
@@ -295,7 +295,7 @@ void menuDrawLetter(s32 x, s32 y, FontLetter *g, void *ot, s32 cy, s32 col) {
 /* Draw a string with the variable-width font; returns its width. */
 s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
-    FontLetter *g;
+    FontLetter *letter;
     s32 w = 0;
     s32 grey = 0;
     s32 t;
@@ -311,14 +311,14 @@ s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
     while (*s != 0) {
         if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
             if (*s == 0xDB) {
-                g = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
+                letter = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
             } else {
-                g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
+                letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
             }
-            if (g->pieces != 0) {
-                menuDrawLetter(x + w, y, g, gOt + 4, grey, col);
+            if (letter->pieces != 0) {
+                menuDrawLetter(x + w, y, letter, gOt + 4, grey, col);
                 t = w + 1;
-                w = t + (g->x + g->w);
+                w = t + (letter->x + letter->w);
             } else {
                 w += 4;
             }
@@ -338,7 +338,7 @@ INCLUDE_RODATA("asm/ov_menu/nonmatchings/draw", gMenuNoTurn);
 /* Pixel width of a string, stepping over the control characters. */
 s32 menuTextWidth(const u8 *str) {
     const u8 *s = str;
-    FontLetter *p;
+    FontLetter *letter;
     s32 w = 0;
     s32 g, t;
 
@@ -436,10 +436,10 @@ s32 menuTextWidth(const u8 *str) {
 
             }
             if (g >= 0) {
-                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->pieces != 0) {
+                letter = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
+                if (letter->pieces != 0) {
                     t = w + 1;
-                    w = t + (p->x + p->w);
+                    w = t + (letter->x + letter->w);
                 } else {
                     w += 4;
                 }
@@ -456,7 +456,7 @@ s32 menuTextWidth(const u8 *str) {
 /* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
 s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
-    FontLetter *p;
+    FontLetter *letter;
     s32 w = 0;
     s32 h = 0;
     s32 g, t;
@@ -561,11 +561,11 @@ s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
                 }
             }
             if (g >= 0) {
-                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->pieces != 0) {
-                    menuDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
+                letter = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
+                if (letter->pieces != 0) {
+                    menuDrawLetter(x + w, y + h, letter, gOt + 4, 0, col);
                     t = w + 1;
-                    w = t + (p->x + p->w);
+                    w = t + (letter->x + letter->w);
                 } else {
                     w += 4;
                 }
@@ -703,7 +703,7 @@ void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
 /* Draw the digits of s with the font of the texts. */
 void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
     s32 n = 0;
-    FontLetter *g;
+    FontLetter *letter;
     s32 t;
 
     ((CVECTOR *)&col)->r = ((CVECTOR *)&col)->r * gMenuBrightness / 128;
@@ -711,10 +711,10 @@ void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
     ((CVECTOR *)&col)->b = ((CVECTOR *)&col)->b * gMenuBrightness / 128;
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
-            g = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
+            letter = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
             shapeDraw((s16)(x + n + 4), y, gMenuFont, *s - 0x28, gOt + 5, 0, col);
             t = n + 2;
-            n = t + (g->x + g->w);
+            n = t + (letter->x + letter->w);
         }
         s++;
     }
@@ -978,7 +978,7 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
     s32 x = x_;
     s32 y = y_;
     s32 sum, i, col, hp, mhp, a, b, d, e, f, g, t;
-    Character *c;
+    Character *character;
 
     sum = 0;
     if (type != 0x10) {
@@ -988,20 +988,20 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
             menuDrawName(gSave.names[gSave.party[n]].b, x + 8, y + 8, 0x808080);
         }
     }
-    c = &gSave.chars[gSave.party[n]];
-    if (c->hp < c->maxHp / 8) {
+    character = &gSave.chars[gSave.party[n]];
+    if (character->hp < character->maxHp / 8) {
         col = 0x4E77;
     } else {
         col = 0x808080;
     }
-    hp = c->hp;
-    mhp = c->maxHp;
-    a = c->strength;
-    b = c->accuracy;
-    d = c->magic;
-    e = c->resistance;
-    f = c->agility;
-    g = c->magicResistance;
+    hp = character->hp;
+    mhp = character->maxHp;
+    a = character->strength;
+    b = character->accuracy;
+    d = character->magic;
+    e = character->resistance;
+    f = character->agility;
+    g = character->magicResistance;
     t = 999;
     if (hp < 1000) {
         t = hp;

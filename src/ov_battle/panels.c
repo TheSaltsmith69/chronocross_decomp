@@ -30,9 +30,9 @@ void drawField(void) {
         fontDraw(8, 0x18, i, 2, 0x80808080);
         i = 9;
         if (gElementField.traps[0] != 0) {
-            Element *t = &gBattleElements[gElementField.traps[0]];
+            Element *element = &gBattleElements[gElementField.traps[0]];
 
-            i = gFieldColorPlace[gColorNumber[t->color >> 2]];
+            i = gFieldColorPlace[gColorNumber[element->color >> 2]];
         }
         fontDraw(8, 0x18, i, 2, 0x80808080);
     }
@@ -139,7 +139,7 @@ s32 drawPanels(void) {
     u8 col;
     s16 v, w;
     PanelPos *pos;
-    FighterState *c;
+    FighterState *state;
     s32 d, n;
 
     blinkColors();
@@ -157,11 +157,11 @@ s32 drawPanels(void) {
             {
                 PanelPos *first = (PanelPos *)&q->s.panelX; /* FAKE: own block, gcc then moves `q` out of the loop */
 
-                pos = (PanelPos *)(i * sizeof(Fighter) + (s32)first); /* &c->pos */
+                pos = (PanelPos *)(i * sizeof(Fighter) + (s32)first); /* &state->pos */
             }
             a = &gPanelHpColors[i];
-            c = &gFighterStates[i].s;
-            if (c->panelOn == 0)
+            state = &gFighterStates[i].s;
+            if (state->panelOn == 0)
                 continue;
             if (gStatusRefresh.v) {
                 countFieldColor(0x40);
@@ -177,15 +177,15 @@ s32 drawPanels(void) {
                     gPanelHpColors[i] = 0x3080;
                     gBattleChars[i].flags |= 0x80000000;
                 }
-                c->hasStatusSign = 0;
-                if (c->status2 & 0x3F) {
+                state->hasStatusSign = 0;
+                if (state->status2 & 0x3F) {
                     for (j = 0; j < 6; j++) {
-                        if (hasStatusBit(c->status2, j)) {
-                            c->statusSign = gStatusSprites[j];
+                        if (hasStatusBit(state->status2, j)) {
+                            state->statusSign = gStatusSprites[j];
                             break;
                         }
                     }
-                    c->hasStatusSign = 1;
+                    state->hasStatusSign = 1;
                 }
             }
             if ((gControllers->held & 0x100) && gEffectRuns)
@@ -214,7 +214,7 @@ s32 drawPanels(void) {
             fontDrawColored(pos->x + gPanelHpX + 0x18, pos->y + gPanelHpY, 0xB, gPanelHpColors[i]);
             col = 0xE;
             base = 0;
-            v = c->stamina;
+            v = state->stamina;
             w = v;
             if (v < 0) {
                 v = ~v + 1;
@@ -246,10 +246,10 @@ s32 drawPanels(void) {
             PANEL_BAR(pos->x + gPanelStaminaX, pos->y + gPanelStaminaY, 0x34, 4, 0);
             PANEL_BAR(pos->x + gPanelStaminaX + 1, pos->y + gPanelStaminaY + 1, w, 2, gStaminaSprites[(s16)(v / 10) + neg * 8]);
             PANEL_BAR(pos->x + gPanelStaminaX + 1, pos->y + gPanelStaminaY + 1, 0x32, 2, 0);
-            if (c->gridRow > c->topRow)
-                c->gridRow = c->topRow;
-            xo = c->gridRow + 1;
-            v = c->gridRow;
+            if (state->gridRow > state->topRow)
+                state->gridRow = state->topRow;
+            xo = state->gridRow + 1;
+            v = state->gridRow;
             splitDigits(xo);
             fontDrawColored(pos->x + gPanelLevelX, pos->y + gPanelLevelY, gDigits[8] + 1, 0x408040);
             fontDrawColored(pos->x + gPanelLevelX - 5, pos->y + gPanelLevelY + 6, 0xD, 0x408040);
@@ -287,10 +287,10 @@ s32 drawPanels(void) {
             }
             fontSelect(0x74);
             ((void (*)(s32, s32, s32, s32, s32))fontDrawInFront)(pos->x, pos->y + 1, col, 3, 0x80808080);
-            if (c->hasStatusSign)
-                fontDrawPlain(pos->x, pos->y + 1, c->statusSign);
+            if (state->hasStatusSign)
+                fontDrawPlain(pos->x, pos->y + 1, state->statusSign);
             if (gStatusRefresh.v)
-                gPanelStatus[i] = c->status & 0xBBBFFB39;
+                gPanelStatus[i] = state->status & 0xBBBFFB39;
             if (gPanelStatus[i]) {
                 fontSelect(0x78);
                 for (j = 0, k = 0; j < 6; j++) {

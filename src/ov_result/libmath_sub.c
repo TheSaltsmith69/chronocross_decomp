@@ -39,13 +39,22 @@ s32 __ltdf2(double x, double y) {
         }
         ea = (a.w.hi >> 20) & 0x7FF;
         eb = (b.w.hi >> 20) & 0x7FF;
-        if (ea < eb) goto hit;
+        if (ea < eb) {
+            if (a.w.hi < 0) {
+                return 0;
+            }
+            return -1;
+        }
         if (ea == eb) {
             ma = (a.w.hi & 0xFFFFF) | 0x100000;
             mb = (b.w.hi & 0xFFFFF) | 0x100000;
-            if (ma < mb) goto hit;
+            if (ma < mb) {
+                if (a.w.hi < 0) {
+                    return 0;
+                }
+                return -1;
+            }
             if (ma == mb && a.w.lo < b.w.lo) {
-        hit:
                 if (a.w.hi < 0) {
                     return 0;
                 }

@@ -6,14 +6,14 @@
 /* Particles: making and moving them. */
 
 /* How loud and from where a sound of a particle comes: 0 to 0x7F, 0x40 to 0xC0 for left to right. */
-void particleSoundPlace(Particle *o, s32 *pan, s32 *volume) {
+void particleSoundPlace(Particle *particle, s32 *pan, s32 *volume) {
     SVECTOR v;
     VECTOR sq, t;
     s32 dist, h, vol, x;
 
-    v.vx = o->x >> 16;
-    v.vy = o->y >> 16;
-    v.vz = o->z >> 16;
+    v.vx = particle->x >> 16;
+    v.vy = particle->y >> 16;
+    v.vz = particle->z >> 16;
     ApplyMatrix(gCameraMatrix, &v, &t);
     t.vx += gCameraMatrix->t[0];
     t.vy += gCameraMatrix->t[1];
@@ -46,7 +46,7 @@ void particleSoundPlace(Particle *o, s32 *pan, s32 *volume) {
         x += 0x80;
     }
     *pan = x;
-    if (flag(o, PF_FAR)) {
+    if (flag(particle, PF_FAR)) {
         vol = 0x7F;
     }
     *volume = vol;
@@ -229,7 +229,7 @@ typedef struct { HeldItem h[2]; } HeldItems;
 extern void *gParticleDrawFuncs[];            /* what draws a particle: by the type of the resource */
 extern s16 gParticleVoice;                /* the voice for the last sound, a bit */
 extern VECTOR gParticleStart;             /* where the last one started */
-void ScaleMatrixL(MATRIX *m, VECTOR *v);
+void ScaleMatrixL(MATRIX *matrix, VECTOR *v);
 
 /* Address in two halves. When there is none yet, the name comes after it. */
 #define pointerArg(n) ((void *)((u16)k->v[n] | ((u16)k->v[(n) + 1] << 16)))
@@ -252,7 +252,7 @@ Particle *particleMake(ParticleGen *a) {
     Particle *o;
     ParticleEx *x;
 #define large ((ParticleEx *)o)
-    MATRIX *mt;
+    MATRIX *matrix;
     ParticleCommand *k;
     PathData *path;
     Resource *r;
@@ -265,7 +265,7 @@ Particle *particleMake(ParticleGen *a) {
     u8 grows = 0;
     u16 size = 0;
 
-    mt = gParticleStartMatrix;
+    matrix = gParticleStartMatrix;
     if ((a->flags >> 10) & 1) {
         gTaskLastBeforeFree = taskAt(gTaskMemoryEnd->prev);
     }
@@ -315,7 +315,7 @@ Particle *particleMake(ParticleGen *a) {
             v.vy = 0;
             v.vz = 0;
             ApplyMatrixLV(&m, &v, &v);
-            if (mt != 0) ApplyMatrixLV(mt, &v, &v);
+            if (matrix != 0) ApplyMatrixLV(matrix, &v, &v);
             o->vx = v.vx << 12;
             o->vy = v.vy << 12;
             o->vz = v.vz << 12;
@@ -349,8 +349,8 @@ Particle *particleMake(ParticleGen *a) {
                 break;
             }
             path = resourceData(pointerArg(1));
-            if (mt != 0) {
-                large->pathMatrix = *mt;
+            if (matrix != 0) {
+                large->pathMatrix = *matrix;
             } else {
                 charPlaceBetween(&large->pathMatrix, path->who, path->part, path->who2, path->part2, 0);
             }
@@ -370,21 +370,21 @@ Particle *particleMake(ParticleGen *a) {
             findNamed(0x18)
             if (pointerArg(1) == 0) break;
             path = resourceData(pointerArg(1));
-            if (mt == 0) {
+            if (matrix == 0) {
                 charPlaceBetween(&path->m, path->who, path->part, path->who2, path->part2, 0);
             }
             if (a->length != 0) {
                 pathAt(path->path, curveTime(((a->time - a->start) << 12) / a->length, k->v[0] & 7), &s);
-                if (mt == 0) {
+                if (matrix == 0) {
                     ApplyMatrixSV(&path->m, &s, &s);
                     s.vx += path->m.t[0];
                     s.vy += path->m.t[1];
                     s.vz += path->m.t[2];
                 } else {
-                    ApplyMatrixSV(mt, &s, &s);
-                    s.vx += mt->t[0];
-                    s.vy += mt->t[1];
-                    s.vz += mt->t[2];
+                    ApplyMatrixSV(matrix, &s, &s);
+                    s.vx += matrix->t[0];
+                    s.vy += matrix->t[1];
+                    s.vz += matrix->t[2];
                 }
                 o->x = s.vx << 16;
                 o->y = s.vy << 16;
@@ -436,14 +436,14 @@ Particle *particleMake(ParticleGen *a) {
             break;
         case PTC_REF_MATRIX:
             if (pointerArg(1) != 0) {
-                mt = pointerArg(1);
+                matrix = pointerArg(1);
             }
             break;
         case PTC_HARITUKE: {
             Actor *actor;
 
             z = (s32)&m2;    /* FAKE: decides registers */
-            mt = (MATRIX *)z;
+            matrix = (MATRIX *)z;
             actor = charPlaceBetween((MATRIX *)z, byteArg(0), byteArg(1), byteArg(2), byteArg(3), 0);
             if (actor != 0) {
                 z = (u16)k->v[2];
@@ -454,7 +454,7 @@ Particle *particleMake(ParticleGen *a) {
                     v.vx = actor->effectSize;
                     v.vy = actor->effectSize;
                     v.vz = actor->effectSize;
-                    ScaleMatrix(mt, &v);
+                    ScaleMatrix(matrix, &v);
                 }
             }
             break;
@@ -483,11 +483,11 @@ Particle *particleMake(ParticleGen *a) {
             v.vz = k->v[4];
             ScaleMatrixL(&m, &v);
             ApplyMatrix(&m, &s, &v);
-            if (mt != 0) {
+            if (matrix != 0) {
                 s.vx = v.vx;
                 s.vy = v.vy;
                 s.vz = v.vz;
-                ApplyMatrix(mt, &s, &v);
+                ApplyMatrix(matrix, &s, &v);
             }
             o->x += v.vx << 16;
             o->y += v.vy << 16;
@@ -659,11 +659,11 @@ Particle *particleMake(ParticleGen *a) {
             }
             break;
         case PTC_VELOCITY:
-            if (mt != 0) {
+            if (matrix != 0) {
                 s.vx = k->v[0];
                 s.vy = k->v[1];
                 s.vz = k->v[2];
-                ApplyMatrix(mt, &s, &v);
+                ApplyMatrix(matrix, &s, &v);
             } else {
                 v.vx = k->v[0];
                 v.vy = k->v[1];
@@ -702,11 +702,11 @@ Particle *particleMake(ParticleGen *a) {
             turns = 1;
             break;
         case PTC_VELOCITY_RAND:
-            if (mt != 0) {
+            if (matrix != 0) {
                 s.vx = k->v[0];
                 s.vy = k->v[1];
                 s.vz = k->v[2];
-                ApplyMatrix(mt, &s, &v);
+                ApplyMatrix(matrix, &s, &v);
             } else {
                 v.vx = k->v[0];
                 v.vy = k->v[1];
@@ -720,23 +720,23 @@ Particle *particleMake(ParticleGen *a) {
             v.vx = wave(0) >> 10;
             v.vy = wave(4) >> 10;
             v.vz = wave(8) >> 10;
-            if (mt != 0) {
-                ApplyMatrixLV(mt, &v, &v);
+            if (matrix != 0) {
+                ApplyMatrixLV(matrix, &v, &v);
             }
             o->vx += v.vx;
             o->vy += v.vy;
             o->vz += v.vz;
             break;
         case PTC_POS:
-            if (mt != 0) {
+            if (matrix != 0) {
                 p.vx = k->v[0];
                 p.vy = k->v[1];
                 p.vz = k->v[2];
                 if (!flag(o, PF_ATTACHED)) {
-                    ApplyMatrixSV(mt, &p, &p);
-                    p.vx += mt->t[0];
-                    p.vy += mt->t[1];
-                    p.vz += mt->t[2];
+                    ApplyMatrixSV(matrix, &p, &p);
+                    p.vx += matrix->t[0];
+                    p.vy += matrix->t[1];
+                    p.vz += matrix->t[2];
                 }
                 o->x = p.vx << 16;
                 o->y = p.vy << 16;
@@ -751,14 +751,14 @@ Particle *particleMake(ParticleGen *a) {
             gParticleStart.vz = o->z;
             break;
         case PTC_GRA:
-            if (mt != 0) {
+            if (matrix != 0) {
                 ac.vx = k->v[0];
                 ac.vy = k->v[1];
                 ac.vz = k->v[2];
                 ac.vx <<= 3;
                 ac.vy <<= 3;
                 ac.vz <<= 3;
-                ApplyMatrixSV(mt, &ac, &ac);
+                ApplyMatrixSV(matrix, &ac, &ac);
                 o->ax = ac.vx;
                 o->az = ac.vz;
                 o->ay = ac.vy;
@@ -789,18 +789,21 @@ Particle *particleMake(ParticleGen *a) {
             o->rotZ = k->v[2];
             break;
         case PTC_SOUTAI_ROT:
-            if (mt == 0) {
+            if (matrix == 0) {
                 break;
             }
-            MatrixNormal(mt, &m);
+            MatrixNormal(matrix, &m);
             o->rotY += ratan2(m.m[2][2], m.m[2][0]);
             break;
         case PTC_SOUTAI_ROT2:
-            if (mt != 0) {
+            if (matrix != 0) {
                 u8 *q = particleFindCommand(a->script, PTC_HARITUKE);
 
                 if (q == 0) {
-                    goto turn;
+                    MatrixNormal(matrix, &m);
+                    o->rotY += ratan2(m.m[2][2], m.m[2][0]);
+                    o->rotZ -= ratan2(m.m[1][0], m.m[1][1]);
+                    break;
                 }
                 charPlace(&m, q[2], q[3]);
                 if (q[4] == 0) {
@@ -821,9 +824,8 @@ Particle *particleMake(ParticleGen *a) {
             }
             /* fall through */
         case PTC_SOUTAI_ROT3:
-            if (mt == 0) break;
-        turn:
-            MatrixNormal(mt, &m);
+            if (matrix == 0) break;
+            MatrixNormal(matrix, &m);
             o->rotY += ratan2(m.m[2][2], m.m[2][0]);
             o->rotZ -= ratan2(m.m[1][0], m.m[1][1]);
             break;
@@ -839,8 +841,8 @@ Particle *particleMake(ParticleGen *a) {
             v.vx = wave(0);
             v.vy = wave(4);
             v.vz = wave(8);
-            if (mt != 0) {
-                ApplyMatrixLV(mt, &v, &v);
+            if (matrix != 0) {
+                ApplyMatrixLV(matrix, &v, &v);
             }
             o->x += v.vx;
             o->y += v.vy;
@@ -1029,20 +1031,20 @@ Particle *particleMake(ParticleGen *a) {
     }
     o->flags = (o->flags & 0xFFBFFFFF) | (grows << 22);
     if (o->life == 0) {
-        Task *b;
+        Task *task;
 
     restart:
-        b = (Task *)(gTaskMemory + 1);
-        while (b->next != 0) {
-            if (b->used && b->func == (void *)particleTask) {
-                z = (s32)b->data;
+        task = (Task *)(gTaskMemory + 1);
+        while (task->next != 0) {
+            if (task->used && task->func == (void *)particleTask) {
+                z = (s32)task->data;
 
                 if (((Particle *)z)->gen == a && (Particle *)z != o) {
                     particleEnd((Particle *)z);
                     goto restart;
                 }
             }
-            b = taskAt(b->next);
+            task = taskAt(task->next);
         }
         if (!(a->flags & 1)) {
             genUnlink(a);
@@ -1063,7 +1065,7 @@ void tasksRun(void);             /* run the tasks */
 void updateParticles(void) {
     CVECTOR *c;
     u32 *ot;
-    ParticleGen *g;
+    ParticleGen *gen;
     s32 i, w;
     Task *t, *next;
 
@@ -1081,47 +1083,47 @@ void updateParticles(void) {
         }
     }
     gParticleLines = VSync(1);
-    for (g = gParticleGens; g != 0; g = g->next) {
+    for (gen = gParticleGens; gen != 0; gen = gen->next) {
         for (i = 0; i != gFrames; i++) {
-            g->time++;
-            if (g->time & 0x8000) {
-                g->time = g->start + 1;
+            gen->time++;
+            if (gen->time & 0x8000) {
+                gen->time = gen->start + 1;
             }
-            if (gDevMachine != 0 && g == D_803DEFCC && ((s16 *)particleFindCommand(g->script, PTC_LIFE))[1] != 0) {
+            if (gDevMachine != 0 && gen == D_803DEFCC && ((s16 *)particleFindCommand(gen->script, PTC_LIFE))[1] != 0) {
                 /* the editor shows it all the time */
-                if (--g->wait != -1) {
+                if (--gen->wait != -1) {
                     continue;
                 }
-                makeParticles(g);
-            } else if (*(s32 *)&g->start != 0) {
-                if (g->start >= g->time) {
+                makeParticles(gen);
+            } else if (*(s32 *)&gen->start != 0) {
+                if (gen->start >= gen->time) {
                     continue;
                 }
-                if (g->length != 0) {
-                    if (g->time < g->length + g->start) {
-                        if (--g->wait != -1) {
+                if (gen->length != 0) {
+                    if (gen->time < gen->length + gen->start) {
+                        if (--gen->wait != -1) {
                             continue;
                         }
-                        makeParticles(g);
+                        makeParticles(gen);
                     } else {
-                        turnOff(g);
+                        turnOff(gen);
                         continue;
                     }
                 } else {
-                    if (--g->wait != -1) {
+                    if (--gen->wait != -1) {
                         continue;
                     }
-                    makeParticles(g);
+                    makeParticles(gen);
                 }
             } else {
-                if (--g->wait != -1) {
+                if (--gen->wait != -1) {
                     continue;
                 }
-                makeParticles(g);
+                makeParticles(gen);
             }
-            g->wait = g->interval;
-            if (maxDelay(g)) {
-                g->wait += rand() % maxDelay(g) * 2;
+            gen->wait = gen->interval;
+            if (maxDelay(gen)) {
+                gen->wait += rand() % maxDelay(gen) * 2;
             }
         }
     }
@@ -1147,7 +1149,7 @@ void particleExUpdate(ParticleEx *o) {
     SVECTOR pos;
     MATRIX m;
     s32 unused[2];
-    MATRIX *mp;
+    MATRIX *matrix;
     PathData *path;
     s32 i;
     s32 shift;
@@ -1196,14 +1198,14 @@ void particleExUpdate(ParticleEx *o) {
         pathAt(path->path, curveTime(((o->pathLife - o->p.life) << 12) / o->pathLife, o->pathCurve), &pos);
         if (path->flags & 1) {
             charPlaceBetween(&m, path->who, path->part, path->who2, path->part2, 0);
-            mp = &m;
+            matrix = &m;
         } else {
-            mp = &o->pathMatrix;
+            matrix = &o->pathMatrix;
         }
-        ApplyMatrixSV(mp, &pos, &pos);
-        pos.vx += mp->t[0];
-        pos.vy += mp->t[1];
-        pos.vz += mp->t[2];
+        ApplyMatrixSV(matrix, &pos, &pos);
+        pos.vx += matrix->t[0];
+        pos.vy += matrix->t[1];
+        pos.vz += matrix->t[2];
         v.vx = pos.vx << 16;
         v.vy = pos.vy << 16;
         v.vz = pos.vz << 16;
@@ -1431,50 +1433,50 @@ void func_8033398C(ParticleGen *, Particle *);   /* the editor's particleUpdateF
     (to)[2] = (from)[2];
 
 /* A particle without a limit: waves go on, so run its script again, but keep what came from another particle. */
-void particleRunAgain(Particle *o) {
+void particleRunAgain(Particle *particle) {
     SVECTOR rot;
     SVECTOR color;
     SVECTOR scale;
     s32 unused[4];
-    ParticleGen *gen = (ParticleGen *)o->after;
+    ParticleGen *gen = (ParticleGen *)particle->after;
     u32 f;
 
     *(u16 *)&gen->time += gFrames;
-    f = o->flags;
+    f = particle->flags;
     if ((f >> PF_GIVE_ROT) & 1) {
-        rot.vx = o->rotX;
-        rot.vy = o->rotY;
-        rot.vz = o->rotZ;
+        rot.vx = particle->rotX;
+        rot.vy = particle->rotY;
+        rot.vz = particle->rotZ;
     }
     if ((f >> PF_GIVE_SCALE) & 1) {
-        scale.vx = o->scaleX;
-        scale.vy = o->scaleY;
-        scale.vz = o->scaleZ;
+        scale.vx = particle->scaleX;
+        scale.vy = particle->scaleY;
+        scale.vz = particle->scaleZ;
     }
     if ((f >> PF_GIVE_COLOR) & 1) {
-        color.vx = o->fineColor.v[0];
-        color.vy = o->fineColor.v[1];
-        color.vz = o->fineColor.v[2];
+        color.vx = particle->fineColor.v[0];
+        color.vy = particle->fineColor.v[1];
+        color.vz = particle->fineColor.v[2];
     }
     if (gDevMachine != 0 && gen == D_803DEFCC) {
-        func_8033398C(gen, o);
+        func_8033398C(gen, particle);
     } else {
-        particleUpdateFromScript(gen, o);
+        particleUpdateFromScript(gen, particle);
     }
     if ((f >> PF_GIVE_ROT) & 1) {
-        o->rotX = rot.vx;
-        o->rotY = rot.vy;
-        o->rotZ = rot.vz;
+        particle->rotX = rot.vx;
+        particle->rotY = rot.vy;
+        particle->rotZ = rot.vz;
     }
     if ((f >> PF_GIVE_SCALE) & 1) {
-        o->scaleX = scale.vx;
-        o->scaleY = scale.vy;
-        o->scaleZ = scale.vz;
+        particle->scaleX = scale.vx;
+        particle->scaleY = scale.vy;
+        particle->scaleZ = scale.vz;
     }
     if ((f >> PF_GIVE_COLOR) & 1) {
-        o->fineColor.v[0] = color.vx;
-        o->fineColor.v[1] = color.vy;
-        o->fineColor.v[2] = color.vz;
+        particle->fineColor.v[0] = color.vx;
+        particle->fineColor.v[1] = color.vy;
+        particle->fineColor.v[2] = color.vz;
     }
 }
 
@@ -1492,7 +1494,7 @@ s32 RotTransPers(SVECTOR *v0, s32 *sxy, s32 *p, s32 *flag);
 
 /* Get the GTE ready to draw a particle. 1: it is off the screen (only for those with PF_CULL). */
 s32 particleSetGte(Particle *arg) {
-    Particle *o = arg;
+    Particle *particle = arg;
     VECTOR v;
     SVECTOR sv;
     MATRIX t;
@@ -1504,7 +1506,7 @@ s32 particleSetGte(Particle *arg) {
     s32 otz;
     s32 ip;
     ParticleGen *gen;
-    MATRIX *mp;
+    MATRIX *matrix;
     u8 *k;
     Actor *actor;
     SVECTOR *corner;
@@ -1514,84 +1516,84 @@ s32 particleSetGte(Particle *arg) {
     s32 n;
     s32 x;
 
-    if (!flag(o, PF_NO_CAMERA)) {
-        x = high(o->x);
+    if (!flag(particle, PF_NO_CAMERA)) {
+        x = high(particle->x);
         sv.vx = x;
-        x = high(o->y);
+        x = high(particle->y);
         sv.vy = x;
-        x = high(o->z);
+        x = high(particle->z);
         sv.vz = x;
         gte1SetRotMatrix(gCameraMatrix);
         gte1Ldv0(&sv);
         gte_rtv0();
         gte1Stlvnl(&v);
     } else {
-        setPlace(v, o)
+        setPlace(v, particle)
     }
-    if (flag(o, PF_ATTACHED)) {
-        gen = o->gen;
+    if (flag(particle, PF_ATTACHED)) {
+        gen = particle->gen;
         k = particleFindCommand(gen->script, PTC_REF_MATRIX);
         if (k != 0) {
-            mp = (MATRIX *)(((u16 *)k)[2] | (((u16 *)k)[3] << 16));
-            setPlace(v, o)
-            apply(mp, v)
+            matrix = (MATRIX *)(((u16 *)k)[2] | (((u16 *)k)[3] << 16));
+            setPlace(v, particle)
+            apply(matrix, v)
             ApplyMatrixLV(gCameraMatrix, &v, &v);
         } else {
             k = particleFindCommand(gen->script, PTC_HARITUKE);
             if (k != 0) {
                 actor = charPlaceBetween(&u.m, k[2], k[3], k[4], k[5], 0);
-                mp = &u.m;
-                setPlace(v, o)
-                apply(mp, v)
+                matrix = &u.m;
+                setPlace(v, particle)
+                apply(matrix, v)
                 ApplyMatrixLV(gCameraMatrix, &v, &v);
-                if (*(u8 *)&o->flags >> PF_TURN_WITH) {
+                if (*(u8 *)&particle->flags >> PF_TURN_WITH) {
                     if (actor != 0) {
                         if (k[3] >= 2) {
                             actorGetPoint(actor, k[3] - 2, &at, &bone);
-                            MulMatrix0(bone, &o->m, &o->m);
+                            MulMatrix0(bone, &particle->m, &particle->m);
                         } else {
                             RotMatrix(&actor->rot, &m2);
-                            MulMatrix0(&m2, &o->m, &o->m);
+                            MulMatrix0(&m2, &particle->m, &particle->m);
                         }
                     }
                 }
             }
         }
     }
-    if (flag(o, PF_SOLID)) {
-        if (!flag(o, PF_ON_SCREEN)) {
-            SetMulMatrix(gCameraMatrix, &o->m);
+    if (flag(particle, PF_SOLID)) {
+        if (!flag(particle, PF_ON_SCREEN)) {
+            SetMulMatrix(gCameraMatrix, &particle->m);
             t.t[0] = gCameraMatrix->t[0] + v.vx;
             t.t[1] = gCameraMatrix->t[1] + v.vy;
             t.t[2] = gCameraMatrix->t[2] + v.vz;
             gte1SetTransMatrix(&t);
         } else {
-            SetMulMatrix(gCameraMatrix, &o->m);
+            SetMulMatrix(gCameraMatrix, &particle->m);
             t.t[0] = v.vx;
             t.t[1] = v.vy;
             t.t[2] = v.vz + (gCameraLens << gGteShift);
             gte1SetTransMatrix(&t);
         }
     } else {
-        if (!flag(o, PF_ON_SCREEN)) {
+        if (!flag(particle, PF_ON_SCREEN)) {
             t.t[0] = gCameraMatrix->t[0] + v.vx;
             t.t[1] = gCameraMatrix->t[1] + v.vy;
             t.t[2] = gCameraMatrix->t[2] + v.vz;
             gte1SetTransMatrix(&t);
-            gte1SetRotMatrix(&o->m);
+            gte1SetRotMatrix(&particle->m);
         } else {
             t.t[0] = v.vx;
             t.t[1] = v.vy;
             t.t[2] = v.vz + (gCameraLens << gGteShift);
             gte1SetTransMatrix(&t);
-            gte1SetRotMatrix(&o->m);
+            gte1SetRotMatrix(&particle->m);
         }
     }
     out = 0;
-    if (flag(o, PF_CULL)) {
-        if ((o->res->flags & 0x3F) == 0xE) {
+    if (flag(particle, PF_CULL)) {
+        if ((particle->res->flags & 0x3F) == 0xE) {
             /* six corners of the box around the model */
-            corner = resourceData(o->res);
+            corner = resourceData(particle->res);
             out = 1;
             gte1Ldv3(&corner[5], &corner[6], &corner[7]);
             gte_rtpt();
@@ -1620,11 +1622,11 @@ s32 particleSetGte(Particle *arg) {
             otz = RotTransPers(&gParticleOrigin, &u.s[0], &ip, &flg);
             out = flg >> 31;
         }
-        if (flag(o, PF_FAR)) {
+        if (flag(particle, PF_FAR)) {
             if (gCameraLens * 2 < otz) {
-                o->number = 1;
+                particle->number = 1;
             } else {
-                o->number = 2;
+                particle->number = 2;
             }
         }
     }

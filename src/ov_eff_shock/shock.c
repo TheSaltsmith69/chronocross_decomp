@@ -19,30 +19,30 @@ void programEnd(void);
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     EffectMsg *e = msg;
-    BattleChar *ac;
-    Actor *k;
-    Resource *x;
+    BattleChar *who;
+    Actor *actor;
+    Resource *res;
     s32 i, n;
     s32 q;
 
     switch (mode) {
     case EFC_CASTER_IGAI_OFF:
         i = 0;
-        while ((ac = lookupChar(i++)) != 0) {
-            k = ac->actor;
-            if (ac->actor == lookupCaster(0)->actor) {
+        while ((who = lookupChar(i++)) != 0) {
+            actor = who->actor;
+            if (who->actor == lookupCaster(0)->actor) {
                 continue;
             }
-            if ((ac->flags >> 8) & 1) {
+            if ((who->flags >> 8) & 1) {
                 continue;
             }
             if (lookupCaster(0)->model & 0x8000) {
-                if (ac->model & 0x8000) {
-                    actorSetFlags(k, ACTOR_HIDDEN);
+                if (who->model & 0x8000) {
+                    actorSetFlags(actor, ACTOR_HIDDEN);
                 }
             } else {
-                if (!(ac->model & 0x8000)) {
-                    actorSetFlags(k, ACTOR_HIDDEN);
+                if (!(who->model & 0x8000)) {
+                    actorSetFlags(actor, ACTOR_HIDDEN);
                 }
             }
         }
@@ -51,9 +51,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         q = e->w[2];
         if (q != 0) {
             n = q;
-            x = 0;
-            while ((x = resourceFindNext(x, 0xA, n)) != 0) {
-                genParticlesEndFree(resourceData(x));
+            res = 0;
+            while ((res = resourceFindNext(res, 0xA, n)) != 0) {
+                genParticlesEndFree(resourceData(res));
             }
         }
         break;
@@ -98,39 +98,39 @@ void programFrame(void) {
 
 /* Remove the particles of the particle generator `gen` that have a life time. */
 void genParticlesEnd(void *gen) {
-    Task *t;
+    Task *task;
     Particle *particle;
 
     genSetOff(gen, 1);
 retry:
-    t = (Task *)(gTaskMemory + 1);
-    while (t->next != 0) {
-        if (t->used && t->func == particleTask) {
-            particle = (Particle *)t->data;
+    task = (Task *)(gTaskMemory + 1);
+    while (task->next != 0) {
+        if (task->used && task->func == particleTask) {
+            particle = (Particle *)task->data;
             if (particle->gen == gen && particle->life != 0) {
                 particle->life = 1;
-                t->data[0] = 0;
+                task->data[0] = 0;
                 particle->y = 0;
                 particle->z = 0;
                 particleEnd(particle);
                 goto retry;
             }
         }
-        t = (Task *)(t->next * 4 + (s32)gTaskMemory);
+        task = (Task *)(task->next * 4 + (s32)gTaskMemory);
     }
 }
 
 /* End the particles of the particle generator `gen` that have a life time; what follows them starts where its own script
  * says (PF_CHILD_FREE). */
 void genParticlesEndFree(void *gen) {
-    Task *t;
+    Task *task;
     Particle *particle;
     u32 *base;
 
     genSetOff(gen, 1);
     base = gTaskMemory;
-    t = (Task *)(base + 1);
-    if (t->next != 0) {
+    task = (Task *)(base + 1);
+    if (task->next != 0) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */
         void *func = particleTask;
         s16 one = 1;
@@ -138,15 +138,15 @@ void genParticlesEndFree(void *gen) {
         u32 start = (u32)base;
 
         do {
-            if (t->used) {
-                particle = (Particle *)t->data;
-                if (t->func == func && particle->gen == gen && particle->life != 0) {
+            if (task->used) {
+                particle = (Particle *)task->data;
+                if (task->func == func && particle->gen == gen && particle->life != 0) {
                     particle->life = one;
                     particle->flags |= flag;
                 }
             }
-            t = (Task *)(t->next * 4 + start);
-        } while (t->next != 0);
+            task = (Task *)(task->next * 4 + start);
+        } while (task->next != 0);
     }
 }
 

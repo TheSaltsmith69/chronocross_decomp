@@ -64,8 +64,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
 void particleCopyColor(Particle *particle);
 void groundPaintByName(s32 name, s32 x, s32 z);
 void programStart(void);
-void returnTask(Whirl *wk);
-void whirlTask(Whirl *o);
+void returnTask(Whirl *whirl);
+void whirlTask(Whirl *whirl);
 void programFrame(void);
 void programEnd(void);
 
@@ -154,11 +154,11 @@ s32 programMain(s32 mode, EffectMsg *msg) {
             gMixTask->mixTime = 0;
             gMixTask->drawFlags |= 2;
         } else {
-            Resource *e = resourceFind(0xA, 0x616B7579);
+            Resource *res = resourceFind(0xA, 0x616B7579);
             MixParticle *t;
 
-            genKill(e);
-            t = genMakeParticle(resourceData(e));
+            genKill(res);
+            t = genMakeParticle(resourceData(res));
             taskSetFunc(t, particleCopyColor);
             gMixTask = t;
             gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
@@ -265,32 +265,32 @@ void particleMixTask(s16 *task) {
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
-    PrimList *c;
+    PrimList *prims;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (PrimList *)model->prims;
+    prims = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
     gPaintDepth = model->depth;
     gPaintZ = z;
     verts = model->verts;
-    count = *(s32 *)c;
-    c = (PrimList *)((s32 *)c + 1);
-    for (; count != 0; c++, count--) {
-        switch (c->type) {
+    count = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
+    for (; count != 0; prims++, count--) {
+        switch (prims->type) {
         case 0x24:
-            groundPaintFT3(verts, c->count, c->data, ground->cells);
+            groundPaintFT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(verts, c->count, c->data, ground->cells);
+            groundPaintFT4(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(verts, c->count, c->data, ground->cells);
+            groundPaintGT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(verts, c->count, c->data, ground->cells);
+            groundPaintGT4(verts, prims->count, prims->data, ground->cells);
             break;
         }
     }
@@ -592,7 +592,7 @@ void programStart(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Whirl *wk) {
+void returnTask(Whirl *whirl) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -601,7 +601,7 @@ void returnTask(Whirl *wk) {
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        who = wk->o;
+        who = whirl->o;
         actor = who->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
@@ -614,26 +614,26 @@ void returnTask(Whirl *wk) {
         rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
-        if (wk->dur != 0) {
-        q = &wk->rot;
+        if (whirl->dur != 0) {
+        q = &whirl->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
-        cur.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
-        cur.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        cur.vx = q->vx + (r->vx - q->vx) * whirl->t / whirl->dur;
+        cur.vy = q->vy + (r->vy - q->vy) * whirl->t / whirl->dur;
+        cur.vz = q->vz + (r->vz - q->vz) * whirl->t / whirl->dur;
         cur.vx = actor->pos.vx >> 12;
         cur.vy = actor->pos.vy >> 12;
         cur.vz = actor->pos.vz >> 12;
         q = &cur;
         r = &who->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * wk->t / wk->dur;
-        pos.vy = q->vy + (r->vy - q->vy) * wk->t / wk->dur;
-        pos.vz = q->vz + (r->vz - q->vz) * wk->t / wk->dur;
+        pos.vx = q->vx + (r->vx - q->vx) * whirl->t / whirl->dur;
+        pos.vy = q->vy + (r->vy - q->vy) * whirl->t / whirl->dur;
+        pos.vz = q->vz + (r->vz - q->vz) * whirl->t / whirl->dur;
         }
-        wk->t += gFrames;
-        if (wk->t > wk->dur) {
+        whirl->t += gFrames;
+        if (whirl->t > whirl->dur) {
             cur = rot;
             pos = who->pos;
-            taskFree(wk);
+            taskFree(whirl);
         }
         actor->pos.vx = pos.vx << 12;
         actor->pos.vy = pos.vy << 12;
@@ -646,36 +646,36 @@ void returnTask(Whirl *wk) {
 /* Orbit task: shrink the radius over the task's lifetime, spin and sink the model for
  * each elapsed tick, then place it on the circle around (cx, cz).
  * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
-void whirlTask(Whirl *o) {
+void whirlTask(Whirl *whirl) {
     Actor *actor;
     s32 r;
     s32 i;
     s16 n;
 
     if (gFrames != 0) {
-        actor = o->o->actor;
-        if (o->dur != 0) {
-            r = o->radius - o->radius * o->t / o->dur;
+        actor = whirl->o->actor;
+        if (whirl->dur != 0) {
+            r = whirl->radius - whirl->radius * whirl->t / whirl->dur;
         }
-        o->t += gFrames;
-        if (o->dur < o->t) {
+        whirl->t += gFrames;
+        if (whirl->dur < whirl->t) {
             r = 0;
-            taskFree(o);
+            taskFree(whirl);
         }
         n = gFrames;
         for (i = 0; i != n; i++) {
-            o->ang += o->vel >> 4;
-            o->vel += o->acc;
-            actor->pos.vy -= o->riseSpeed << 6;
-            o->riseSpeed += o->riseAccel;
-            actor->rot.vx += o->rot.vx;
-            actor->rot.vy += o->rot.vy;
-            actor->rot.vz += o->rot.vz;
+            whirl->ang += whirl->vel >> 4;
+            whirl->vel += whirl->acc;
+            actor->pos.vy -= whirl->riseSpeed << 6;
+            whirl->riseSpeed += whirl->riseAccel;
+            actor->rot.vx += whirl->rot.vx;
+            actor->rot.vy += whirl->rot.vy;
+            actor->rot.vz += whirl->rot.vz;
         }
-        actor->pos.vx = r * rcos(o->ang);
-        actor->pos.vx += o->cx << 12;
-        actor->pos.vz = r * rsin(o->ang);
-        actor->pos.vz += o->cz << 12;
+        actor->pos.vx = r * rcos(whirl->ang);
+        actor->pos.vx += whirl->cx << 12;
+        actor->pos.vz = r * rsin(whirl->ang);
+        actor->pos.vz += whirl->cz << 12;
     }
 }
 

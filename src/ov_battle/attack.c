@@ -34,7 +34,7 @@
 void Kz_ActionRead(void) {
     s32 i = 0;
     BattleAction *action = getAction();
-    BattleChar *c;
+    BattleChar *who;
     s32 file, size;
     void *p;
 
@@ -42,15 +42,15 @@ void Kz_ActionRead(void) {
         switch (action->kind) {
         case 1:
             fileSetDirectory(0xF);
-            c = lookupCaster(0);
-            if (c == 0) {
+            who = lookupCaster(0);
+            if (who == 0) {
                 errorPrint("Kz_ActionRead()\n  " CASTER_IS_NULL);
             }
             if (gAttackResources != 0) {
                 errorPrint("Kz_ActionRead()\n  " STILL_LOADED);
             }
             i = 1;
-            file = (c->model & 0x7FFF) + 2;
+            file = (who->model & 0x7FFF) + 2;
             gAttackFile = file;
             size = fileSize(file);
             fileNameOnPc(file);
@@ -86,16 +86,16 @@ void Kz_ActionRead(void) {
 /* Let the casters begin script 2, ... */
 void castersScript2(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupCaster(i)) != 0) {
-        scriptStart(c->actor, 2, i++);
+    while ((who = lookupCaster(i)) != 0) {
+        scriptStart(who->actor, 2, i++);
         gAttackScripts = 1;
     }
     i = 0;
-    while ((c = lookupChar(i)) != 0) {
-        if (c->actor) {
-            scriptRun(c->actor);
+    while ((who = lookupChar(i)) != 0) {
+        if (who->actor) {
+            scriptRun(who->actor);
         }
         i++;
     }
@@ -104,10 +104,10 @@ void castersScript2(void) {
 /* ... and 3. */
 void castersScript3(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupCaster(i)) != 0) {
-        scriptStart(c->actor, 3, i++);
+    while ((who = lookupCaster(i)) != 0) {
+        scriptStart(who->actor, 3, i++);
         gAttackScripts = 2;
     }
     gCameraStartedLast = 0;
@@ -128,17 +128,17 @@ s32 lowestBit(s32 x) {
 
 /* Make the files of an attack ready for use. */
 void Kz_resourceOpenExec(Resource *p) {
-    BattleChar *c;
+    BattleChar *who;
     Resource *r;
 
     toolsFileLoaded(p, 0xF, (s16)gAttackFile);
     openResource(p);
-    c = lookupCaster(0);
-    if (c == 0) {
+    who = lookupCaster(0);
+    if (who == 0) {
         errorPrint("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);
     }
-    if ((c->flags >> 11) & 1) {
-        r = resourceFind(0x25, ((lowestBit(c->color) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
+    if ((who->flags >> 11) & 1) {
+        r = resourceFind(0x25, ((lowestBit(who->color) + '0') << 24) | 0x5F736D); /* "ms_0" and so on */
         if (r != 0) {
             gAttackPacked = unpackNew(resourceData(r), 1);
             openResource(gAttackPacked);
@@ -153,7 +153,7 @@ void Kz_ActionStart(void) {
     BattleAction *action = getAction();
     BattleChar *c;
     Resource *s;
-    Actor *a;
+    Actor *actor;
     Resource *p;
     s32 digit, n, k;
     void *seq;
@@ -170,7 +170,7 @@ void Kz_ActionStart(void) {
         c = lookupCaster(0);
         if (c == 0)
             errorPrint("Kz_ActionStart()\n  " CASTER_IS_NULL);
-        a = c->actor;
+        actor = c->actor;
         s = gAttackResources;
         if (s == 0)
             errorPrint("Kz_ActionStart()\n  " NOT_LOADED);
@@ -180,8 +180,8 @@ void Kz_ActionStart(void) {
             if (p == 0)
                 errorPrint("Kz_ActionStart()\n  " NO_MOTION);
             w = (s32)resourceData(p);
-            a->motions = (void *)w;
-            actorSetMoreMotions(a, (void *)w);
+            actor->motions = (void *)w;
+            actorSetMoreMotions(actor, (void *)w);
             /* names that end with s, m or l and the caster's digit: '_' in its place, the script asks for that */
             type1 = 's' << 8;
             type2 = 'm' << 8;
@@ -222,7 +222,7 @@ void Kz_ActionStart(void) {
         if (p == 0)
             errorPrint("Kz_ActionStart()\n  " NO_SEQUENCE);
         seq = resourceData(p);
-        scriptSetMore(a, seq);
+        scriptSetMore(actor, seq);
         n = 0;
         while ((q = lookupTarget(n)) != 0) {
             if (q->actor)
@@ -254,16 +254,16 @@ void Kz_ActionStart(void) {
 /* Let the casters begin script 5. */
 void castersScript5(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupCaster(i)) != 0) {
+    while ((who = lookupCaster(i)) != 0) {
         i++;
-        scriptStart(c->actor, 5, 0);
+        scriptStart(who->actor, 5, 0);
     }
     i = 0;
-    while ((c = lookupChar(i)) != 0) {
-        if (c->actor) {
-            scriptRun(c->actor);
+    while ((who = lookupChar(i)) != 0) {
+        if (who->actor) {
+            scriptRun(who->actor);
         }
         i++;
     }
@@ -272,15 +272,15 @@ void castersScript5(void) {
 /* The attack is over: give back its memory. */
 void attackFree(void) {
     s32 i = 0;
-    BattleChar *c;
+    BattleChar *who;
 
-    while ((c = lookupCaster(i++))) {
-        Actor *a = c->actor;
+    while ((who = lookupCaster(i++))) {
+        Actor *actor = who->actor;
 
         if (gAttackResources) {
             if (!gLoadCancelled && (gAttackResources->flags & 0x3F)) {
                 fileClose(gAttackResources);
-                actorClearMoreMotions(a);
+                actorClearMoreMotions(actor);
             }
             memFree(gAttackResources);
             gAttackResources = 0;
@@ -317,62 +317,62 @@ BattleChar *getHitTarget(s32 i) {
 }
 
 /* Draw a character in battle. */
-void fighterDraw(Actor *a, u32 *ot) {
+void fighterDraw(Actor *actor, u32 *ot) {
     VECTOR v;
     SVECTOR s;
     s32 i, n;
     u8 f;
 
-    if (!(a->flags & 1)) {
+    if (!(actor->flags & 1)) {
         gVertsOut = gVertsDrawn = gVertBuffer;
         gDepthsOut = gDepthsDrawn = gDepthBuffer;
-        actorGetPointPos(a, 9, &v);
+        actorGetPointPos(actor, 9, &v);
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
         lightsApply(&s, 0);
-        if (a->flags & 0x160) {
-            actorSkin(a, gVertsOut, gDepthsOut);
+        if (actor->flags & 0x160) {
+            actorSkin(actor, gVertsOut, gDepthsOut);
         } else {
-            n = actorFileCountMeshes(a->model);
+            n = actorFileCountMeshes(actor->model);
             for (i = 0, f = 0; i < n; i++) {
-                f |= a->colors[i].cd;
+                f |= actor->colors[i].cd;
             }
             if (f & 0x60) {
-                actorSkin(a, gVertsOut, gDepthsOut);
+                actorSkin(actor, gVertsOut, gDepthsOut);
             } else {
-                actorTransformVerts(a, &gVertsOut);
+                actorTransformVerts(actor, &gVertsOut);
             }
         }
-        actorGetBox(a, &a->min, &a->max);
+        actorGetBox(actor, &actor->min, &actor->max);
         gte_SetRotMatrix(gActorCamera);
         gte_SetTransMatrix(gActorCamera);
-        fighterDrawParts(a, ot);
-        if (a->flags & 0x200) {
-            shadowDraw(a, ot);
+        fighterDrawParts(actor, ot);
+        if (actor->flags & 0x200) {
+            shadowDraw(actor, ot);
         }
     }
 }
 
 /* Draw the parts of its model. */
-void fighterDrawParts(Actor *a, u32 *ot) {
+void fighterDrawParts(Actor *actor, u32 *ot) {
     CVECTOR c;
     s32 *q;
     s32 i, n, type, count;
     void *data;
 
-    for (i = *a->model->meshes - 1; i >= 0; i--) {
-        actorMeshPrims(a, i, &q);
+    for (i = *actor->model->meshes - 1; i >= 0; i--) {
+        actorMeshPrims(actor, i, &q);
         n = *q++;
-        c = a->colors[i];
-        gModelColor.r = a->color.r * c.r / 128;
-        gModelColor.g = a->color.g * c.g / 128;
-        gModelColor.b = a->color.b * c.b / 128;
-        gModelColor.cd = (c.cd | a->flags) & 2;
-        if (a->flags & 2) {
-            gModelTPage = a->tpage;
+        c = actor->colors[i];
+        gModelColor.r = actor->color.r * c.r / 128;
+        gModelColor.g = actor->color.g * c.g / 128;
+        gModelColor.b = actor->color.b * c.b / 128;
+        gModelColor.cd = (c.cd | actor->flags) & 2;
+        if (actor->flags & 2) {
+            gModelTPage = actor->tpage;
         } else {
-            gModelTPage = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
+            gModelTPage = (actor->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
         }
         if (!(c.cd & 1)) {
             do {
@@ -380,29 +380,29 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                 data = (void *)*q++;
                 count = type >> 16;
                 type &= 0xFFFF;
-                gModelColor.cd = (c.cd | a->flags) & 2;
+                gModelColor.cd = (c.cd | actor->flags) & 2;
                 switch (type) {
                 case 0x24:
-                    if ((a->flags & 0x160) || (c.cd & 0x60)) {
+                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
                         gModelColor.cd = c.cd;
-                        actorDrawFT3(a, data, count, ot);
+                        actorDrawFT3(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
                         if (c.cd & 0x10) {
-                            fighterDrawFT3Far(a, data, count, ot);
+                            fighterDrawFT3Far(actor, data, count, ot);
                         } else {
-                            fighterDrawFT3(a, data, count, ot);
+                            fighterDrawFT3(actor, data, count, ot);
                         }
                     }
                     break;
                 case 0x2C:
-                    if ((a->flags & 0x160) || (c.cd & 0x60)) {
+                    if ((actor->flags & 0x160) || (c.cd & 0x60)) {
                         gModelColor.cd = c.cd;
-                        actorDrawFT4(a, data, count, ot);
+                        actorDrawFT4(actor, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
                         if (c.cd & 0x10) {
-                            fighterDrawFT4Far(a, data, count, ot);
+                            fighterDrawFT4Far(actor, data, count, ot);
                         } else {
-                            fighterDrawFT4(a, data, count, ot);
+                            fighterDrawFT4(actor, data, count, ot);
                         }
                     }
                     break;
@@ -445,31 +445,31 @@ s32 nobodyHasTurn(void) {
 /* A fighter no longer defends. */
 void defendEnd(s32 n, u8 moveCamera) {
     Fighter *all;
-    Fighter *f;
+    Fighter *fighter;
 
     if (moveCamera)
         gBattle.cameraShot = 4;
     all = gFighters;
-    f = &all[n];
-    f->c.status &= 0x9FFFFFFF;
-    f->s.status &= 0x9FFFFFFF;
+    fighter = &all[n];
+    fighter->c.status &= 0x9FFFFFFF;
+    fighter->s.status &= 0x9FFFFFFF;
     charBits(n).status &= 0x9FFFFFFF;
-    scriptStart(f->s.actor, 1, 0);
+    scriptStart(fighter->s.actor, 1, 0);
     battleFrames(1);
-    f->s.defends = 0;
+    fighter->s.defends = 0;
 }
 
 /* Take the next command of the player and start it, if there is stamina for it. */
 void partyOrderStart(void) {
     s16 cost;
     s32 kind, i;
-    Fighter *f;
+    Fighter *fighter;
     s32 which;
 
     if (gBattle.running == 0 || filesLoading() != 0) {
         return;
     }
-    f = gFighters;
+    fighter = gFighters;
     if (gBattle.ncommands < 0 || gBattle.idle == 0) {
         return;
     }
@@ -484,13 +484,13 @@ void partyOrderStart(void) {
             gAction.kind = 1;
             gAction.which = which;
             if (which == 2) {
-                if (f[gBattle.fighter].items[0].weaponKind & 0x80) {
-                    targetChooseFirst(0x90, 1, f[gBattle.fighter].lastTarget, 0);
+                if (fighter[gBattle.fighter].items[0].weaponKind & 0x80) {
+                    targetChooseFirst(0x90, 1, fighter[gBattle.fighter].lastTarget, 0);
                     actionSetFighters(fighterBit(gBattle.fighter), gBattle.targetBits);
                 }
             } else {
                 actionClear();
-                targetChooseFirst(0x80, 1, f[gBattle.fighter].lastTarget, 0);
+                targetChooseFirst(0x80, 1, fighter[gBattle.fighter].lastTarget, 0);
                 actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
             }
             gBattle.effect = gFighters[gBattle.fighter].items[0].techEffect;
@@ -501,7 +501,7 @@ void partyOrderStart(void) {
             break;
         case 1:
             if (gBattle.target >= 3) {
-                f[gBattle.fighter].lastTarget = gBattle.target;
+                fighter[gBattle.fighter].lastTarget = gBattle.target;
             }
             if (gBattle.fieldStep == gBattle.fieldSteps) {
                 fieldColorsReset();
@@ -639,7 +639,7 @@ void ordersStep(void) {
                 case 2:
                 case 3:
                 case 6: {
-                    Element *e;
+                    Element *element;
 
                     fighterTurnTo(i, gBattle.targets[0]);
                     fighterTurnTo(gBattle.targets[0], i);
@@ -651,13 +651,13 @@ void ordersStep(void) {
                     gBattle.effect = gBattle.element = gBattleScripts->orders[i][0].which;
                     gBattleScripts->orderStep = 1;
                     gOrderStep1 = 1;
-                    e = &gBattleElements[gBattle.element];
+                    element = &gBattleElements[gBattle.element];
                     if (gBattle.element == 0x150) {
-                        e->color = (e->color & 3) | (gFighters[i].c.element & 0xFC); /* the color of its user */
+                        element->color = (element->color & 3) | (gFighters[i].c.element & 0xFC); /* the color of its user */
                     }
-                    gBattle.color = e->color >> 2;
-                    gBattle.flags = e->flags;
-                    if (e->effect == 5) {
+                    gBattle.color = element->color >> 2;
+                    gBattle.flags = element->flags;
+                    if (element->effect == 5) {
                         gBattle.isTech = 1;
                     } else {
                         gBattle.isTech = 0;

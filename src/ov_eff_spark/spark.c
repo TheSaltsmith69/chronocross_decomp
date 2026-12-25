@@ -64,7 +64,7 @@ s32 chainTooLong(ChainPoint *parts, s32 limit, s32 i);
 s32 chainPullToPrev(ChainPoint *nodes, s32 len, s32 i);
 s32 chainPullToNext(ChainPoint *nodes, s32 len, s32 i);
 void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
-void chainStretch(ChainPoint *a, s32 b, s32 c, SVECTOR *src);
+void chainStretch(ChainPoint *point, s32 b, s32 c, SVECTOR *src);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainDrag(ChainPlace *p, s32 b, s32 c, VECTOR *v);
@@ -299,23 +299,23 @@ void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 }
 
 /* Pull the chain out behind its head. */
-void chainStretch(ChainPoint *a, s32 b, s32 c, SVECTOR *src) {
+void chainStretch(ChainPoint *point, s32 b, s32 c, SVECTOR *src) {
     SVECTOR v;
     s32 i;
 
     v.vx = (u16)gChainTarget.vx - (u16)src->vx;
     v.vy = (u16)gChainTarget.vy - (u16)src->vy;
     v.vz = (u16)gChainTarget.vz - (u16)src->vz;
-    *(SVECTOR *)a = *src;
+    *(SVECTOR *)point = *src;
     for (i = 1; i < 0x3B; i++) {
         s32 dt = gFrames;
         s32 d5 = dt * 5;
 
-        a[i].p.vy += c * dt;
-        a[i].p.vx += gChainPull.vx * i * d5 >> 24;
-        a[i].p.vy += gChainPull.vy * i * d5 >> 24;
-        a[i].p.vz += gChainPull.vz * i * d5 >> 24;
-        chainPullToPrev(a, b, i);
+        point[i].p.vy += c * dt;
+        point[i].p.vx += gChainPull.vx * i * d5 >> 24;
+        point[i].p.vy += gChainPull.vy * i * d5 >> 24;
+        point[i].p.vz += gChainPull.vz * i * d5 >> 24;
+        chainPullToPrev(point, b, i);
     }
 }
 
@@ -519,7 +519,7 @@ void genAttachToTarget(Resource *gen, s32 target) {
 void chainCurrentRun(s32 a) {
     SVECTOR p, t, o, d;
     Resource *h, *s;
-    ParticleGen *q;
+    ParticleGen *gen;
     s32 i;
 
     p.vx = gChains[a].trail[59].p.vx;
@@ -554,9 +554,9 @@ void chainCurrentRun(s32 a) {
         particlePointSet(h, &d);
         genSetPos(h, &p);
         if (h != 0) {
-            q = resourceData(h);
-            for (i = 0; i < q->more; i++) {
-                genMakeParticle(q);
+            gen = resourceData(h);
+            for (i = 0; i < gen->more; i++) {
+                genMakeParticle(gen);
             }
         }
         gCurrentStep[a] = 1;

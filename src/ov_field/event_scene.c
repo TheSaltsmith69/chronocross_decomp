@@ -196,20 +196,20 @@ void evPartyWalk(void) {
     s32 dist, i, id, cnt;
     s32 hit = 0;
     s32 j, n, idx, dx, dz, y, spd;
-    FieldObject *a;
+    FieldObject *object;
     FieldMap *mh = &gFieldMap;
 
     cnt = 0;
     for (i = 0; i < 3; i++) {
         id = gPartyObjects[i];
         if (id != 0xFF) {
-            a = &mh->objects[id];
-            spd = a->speed;
+            object = &mh->objects[id];
+            spd = object->speed;
             switch (gField.gather[i].state) {
             case 0:
-                dx = a->x.h.hi;
-                dz = a->z.h.hi;
-                y = a->y.h.hi;
+                dx = object->x.h.hi;
+                dz = object->z.h.hi;
+                y = object->y.h.hi;
                 dist = length2(gGatherX - dx, gGatherZ - dz);
                 n = i - 1;
                 idx = (gField.trailEnd[n] - 1) & 0x7F;
@@ -220,24 +220,24 @@ void evPartyWalk(void) {
                     }
                     idx = (idx - 1) & 0x7F;
                 }
-                in.vx = gTrails[n][idx].x - a->x.h.hi;
-                in.vy = gTrails[n][idx].y - a->y.h.hi;
-                in.vz = gTrails[n][idx].z - a->z.h.hi;
+                in.vx = gTrails[n][idx].x - object->x.h.hi;
+                in.vy = gTrails[n][idx].y - object->y.h.hi;
+                in.vz = gTrails[n][idx].z - object->z.h.hi;
                 VectorNormal(&in, &out);
-                a->x.w += out.vx * spd;
-                a->y.w += out.vy * spd;
-                a->z.w += out.vz * spd;
-                dx = gTrails[n][idx].x - a->x.h.hi;
-                dz = gTrails[n][idx].z - (a->z.w >> 16);
-                if (a->scripts[gScriptObject->slot].keepAngle == 0 && a->turnSpeed) {
-                    a->angle = a->walkAngle = -ratan2(dz, dx) & 0xFFF;
+                object->x.w += out.vx * spd;
+                object->y.w += out.vy * spd;
+                object->z.w += out.vz * spd;
+                dx = gTrails[n][idx].x - object->x.h.hi;
+                dz = gTrails[n][idx].z - (object->z.w >> 16);
+                if (object->scripts[gScriptObject->slot].keepAngle == 0 && object->turnSpeed) {
+                    object->angle = object->walkAngle = -ratan2(dz, dx) & 0xFFF;
                 }
-                a->triangle = gTrails[n][idx].triangle;
-                a->normal.vx = gTrails[n][idx].normalX;
-                a->normal.vy = gTrails[n][idx].normalY;
-                a->normal.vz = gTrails[n][idx].normalZ;
-                a->motion = a->runMotion;
-                a->state2.w |= 0x100;
+                object->triangle = gTrails[n][idx].triangle;
+                object->normal.vx = gTrails[n][idx].normalX;
+                object->normal.vy = gTrails[n][idx].normalY;
+                object->normal.vz = gTrails[n][idx].normalZ;
+                object->motion = object->runMotion;
+                object->state2.w |= 0x100;
                 if (dist < 0x78 || !hit) {
                     gField.gather[i].state = 1;
                 }
@@ -246,30 +246,30 @@ void evPartyWalk(void) {
                 }
                 break;
             case 1:
-                if ((length2(gField.gather[i].x - a->x.h.hi, gField.gather[i].z - a->z.h.hi) << 4) <= spd * 2) {
-                    a->x.w = gField.gather[i].x << 16;
-                    a->y.w = gField.gather[i].y << 16;
-                    a->z.w = gField.gather[i].z << 16;
+                if ((length2(gField.gather[i].x - object->x.h.hi, gField.gather[i].z - object->z.h.hi) << 4) <= spd * 2) {
+                    object->x.w = gField.gather[i].x << 16;
+                    object->y.w = gField.gather[i].y << 16;
+                    object->z.w = gField.gather[i].z << 16;
                     objectToFloor(id, gField.gather[i].n);
-                    a->y.w = gField.gather[i].y << 16;
-                    a->motion = a->standMotion;
-                    if (a->scripts[gScriptObject->slot].keepAngle == 0 && a->turnSpeed) {
-                        a->angle = gField.gather[i].angle | 0x8000;
+                    object->y.w = gField.gather[i].y << 16;
+                    object->motion = object->standMotion;
+                    if (object->scripts[gScriptObject->slot].keepAngle == 0 && object->turnSpeed) {
+                        object->angle = gField.gather[i].angle | 0x8000;
                     }
                     gField.gather[i].state = 2;
                 } else {
-                    in.vx = gField.gather[i].x - a->x.h.hi;
-                    in.vy = gField.gather[i].y - a->y.h.hi;
-                    in.vz = gField.gather[i].z - a->z.h.hi;
+                    in.vx = gField.gather[i].x - object->x.h.hi;
+                    in.vy = gField.gather[i].y - object->y.h.hi;
+                    in.vz = gField.gather[i].z - object->z.h.hi;
                     VectorNormal(&in, &out);
-                    a->x.w += out.vx * spd;
-                    a->y.w += out.vy * spd;
-                    a->z.w += out.vz * spd;
-                    a->motion = a->walkMotion;
-                    dx = gField.gather[i].x - a->x.h.hi;
-                    dz = gField.gather[i].z - a->z.h.hi;
-                    if (a->scripts[gScriptObject->slot].keepAngle == 0 && a->turnSpeed) {
-                        a->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
+                    object->x.w += out.vx * spd;
+                    object->y.w += out.vy * spd;
+                    object->z.w += out.vz * spd;
+                    object->motion = object->walkMotion;
+                    dx = gField.gather[i].x - object->x.h.hi;
+                    dz = gField.gather[i].z - object->z.h.hi;
+                    if (object->scripts[gScriptObject->slot].keepAngle == 0 && object->turnSpeed) {
+                        object->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
                     }
                 }
                 break;
@@ -329,7 +329,7 @@ void partyPlaceBeside(void) {
 void evPartyGather(void) {
     VECTOR v, o;
     s32 i, n, d, ang, spd;
-    FieldObject *p;
+    FieldObject *object;
     Vec3 *a, *b, *c, *e;
 
     n = 0;
@@ -362,37 +362,37 @@ void evPartyGather(void) {
     } else {
         for (i = 0; i < 3; i++) {
             if (gPartyObjects[i] != 0xFF) {
-                p = &gFieldMap.objects[gPartyObjects[i]];
-                p->state2.w |= 0x100;
-                spd = p->speed;
+                object = &gFieldMap.objects[gPartyObjects[i]];
+                object->state2.w |= 0x100;
+                spd = object->speed;
                 switch (gField.regroup[i].done) {
                 case 0:
-                    d = length2((gField.regroup[i].pos.vx - p->x.w) >> 16, (gField.regroup[i].pos.vz - p->z.w) >> 16) << 4;
+                    d = length2((gField.regroup[i].pos.vx - object->x.w) >> 16, (gField.regroup[i].pos.vz - object->z.w) >> 16) << 4;
                     if (!(spd * 2 < d)) {
                         Vec3 *q = &gField.regroup[i].pos;
 
-                        p->x.w = q->vx;
-                        p->y.w = q->vy;
-                        p->z.w = q->vz;
-                        p->motion = p->standMotion;
-                        p->angle = gField.regroup[i].angle | 0x8000;
+                        object->x.w = q->vx;
+                        object->y.w = q->vy;
+                        object->z.w = q->vz;
+                        object->motion = object->standMotion;
+                        object->angle = gField.regroup[i].angle | 0x8000;
                         gField.regroup[i].done = 1;
                     } else {
-                        v.vx = (gField.regroup[i].pos.vx - p->x.w) >> 16;
-                        v.vy = (gField.regroup[i].pos.vy - p->y.w) >> 16;
-                        v.vz = (gField.regroup[i].pos.vz - p->z.w) >> 16;
+                        v.vx = (gField.regroup[i].pos.vx - object->x.w) >> 16;
+                        v.vy = (gField.regroup[i].pos.vy - object->y.w) >> 16;
+                        v.vz = (gField.regroup[i].pos.vz - object->z.w) >> 16;
                         VectorNormal(&v, &o);
-                        p->x.w += o.vx * spd;
-                        p->y.w += o.vy * spd;
-                        p->z.w += o.vz * spd;
-                        p->motion = p->walkMotion;
-                        p->angle = (-ratan2((gField.regroup[i].pos.vz - p->z.w) >> 16, (gField.regroup[i].pos.vx - p->x.w) >> 16) & 0xFFF) | 0x8000;
+                        object->x.w += o.vx * spd;
+                        object->y.w += o.vy * spd;
+                        object->z.w += o.vz * spd;
+                        object->motion = object->walkMotion;
+                        object->angle = (-ratan2((gField.regroup[i].pos.vz - object->z.w) >> 16, (gField.regroup[i].pos.vx - object->x.w) >> 16) & 0xFFF) | 0x8000;
                     }
                     break;
                 case 1:
-                    p->motion = p->standMotion;
+                    object->motion = object->standMotion;
                     n++;
-                    p->angle = gField.regroup[i].angle | 0x8000;
+                    object->angle = gField.regroup[i].angle | 0x8000;
                     break;
                 }
             } else {
@@ -746,18 +746,18 @@ void evScrollLimits(void) {
 /* Command 26: Put the object at x, z, y. */
 void evPlaceAt(void) {
     s32 v;
-    FieldObject *c;
+    FieldObject *object;
 
     gScriptObject->x.w = scriptArgFlag(1, gScriptCode[gScriptObject->pc + 7], 0x80) << 16;
     gScriptObject->z.w = scriptArgFlag(3, gScriptCode[gScriptObject->pc + 7], 0x40) << 16;
     v = scriptArgFlag(5, gScriptCode[gScriptObject->pc + 7], 0x20);
-    c = gScriptObject;
-    c->flags |= 0x40;
-    c->y.w = v << 16;
-    v = c->y.w;
+    object = gScriptObject;
+    object->flags |= 0x40;
+    object->y.w = v << 16;
+    v = object->y.w;
     if (gAreaIsSetUp != 0) {
         objectToFloor(gScriptObjectIndex, 0);
-    } else if (c->state.bit.groundInAir) {
+    } else if (object->state.bit.groundInAir) {
         objectFindFloor(gScriptObjectIndex, 0);
     }
     gScriptObject->y.w = v;
@@ -893,20 +893,20 @@ void evObjectBox(void) {
 
 /* Command 8D: Whether it is in the way: 0: yes, 1: no; 2 and 3: with flag 0x1000 too, to talk to it from any side. */
 void evObjectSolid(void) {
-    FieldObject *c = gScriptObject;
+    FieldObject *object = gScriptObject;
 
-    switch (gScriptCode[c->pc + 1]) {
+    switch (gScriptCode[object->pc + 1]) {
     case 0:
-        c->flags |= 0x200;
+        object->flags |= 0x200;
         break;
     case 1:
-        c->flags &= ~0x200;
+        object->flags &= ~0x200;
         break;
     case 2:
-        c->flags |= 0x1200;
+        object->flags |= 0x1200;
         break;
     case 3:
-        c->flags &= ~0x1200;
+        object->flags &= ~0x1200;
         break;
     }
     gScriptObject->pc += 2;

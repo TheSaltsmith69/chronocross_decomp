@@ -146,9 +146,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     case 0x59: {
         BattleChar *a = lookupTarget((s16)msg->u[5]);
         if (a != 0) {
-            Actor *n = a->actor;
-            n->loop = msg->u[6];
-            n->scriptSpeed = msg->u[7] + 0x40;
+            Actor *actor = a->actor;
+            actor->loop = msg->u[6];
+            actor->scriptSpeed = msg->u[7] + 0x40;
             actorStartMotion(a->actor, (s16)msg->u[4], 0x20);
         }
         break;

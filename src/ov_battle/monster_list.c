@@ -178,10 +178,8 @@ void monsterListMake(void) {
         gMonsterListCount = 0;
         for (; i < 0x100; i++) {
             if (hasFighterBit(gBattleScripts->vars[i / 16 + 0x30], i % 16) != 0) {
-                do { /* FAKE: only steers register allocation */
-                    s2[0] = 9;
-                    s2[1] = i;
-                } while (0);
+                s2[0] = 9;
+                s2[1] = i;
                 s2[2] = 0;
                 s2 += 3;
                 n += 3;

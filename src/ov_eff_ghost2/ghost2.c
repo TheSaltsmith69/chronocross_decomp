@@ -137,7 +137,7 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
 s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
 s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
 void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
-void sparkTask(Spark *sp);
+void sparkTask(Spark *spark);
 s32 sparkMake(void);
 void commandAppear(EffectMsg *arg);
 void programStart(void);
@@ -1183,7 +1183,7 @@ void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
 /* Spark update and draw: steps the timer (forwards or backwards; the spark ends at either end),
    bends a small triangle around the segment midpoint, moves it along its velocity and draws it
    as a textured triangle that darkens with time. */
-void sparkTask(Spark *sp) {
+void sparkTask(Spark *spark) {
     SVECTOR v0;
     SVECTOR v1;
     SVECTOR v2;
@@ -1195,34 +1195,34 @@ void sparkTask(Spark *sp) {
     PolyFT3 *prim;
 
     if (gSparkArg != 0) {
-        if (--sp->t < 0) {
-            taskFree(sp);
+        if (--spark->t < 0) {
+            taskFree(spark);
         }
-    } else if (++sp->t >= sp->tmax) {
-        taskFree(sp);
+    } else if (++spark->t >= spark->tmax) {
+        taskFree(spark);
     }
-    ang = (sp->t << 24) >> 16;
-    mid.vx = (sp->p0.vx + sp->p1.vx) >> 1;
-    mid.vy = (sp->p0.vy + sp->p1.vy) >> 1;
-    mid.vz = (sp->p0.vz + sp->p1.vz) >> 1;
-    v0 = sp->p0;
-    v1 = sp->p1;
+    ang = (spark->t << 24) >> 16;
+    mid.vx = (spark->p0.vx + spark->p1.vx) >> 1;
+    mid.vy = (spark->p0.vy + spark->p1.vy) >> 1;
+    mid.vz = (spark->p0.vz + spark->p1.vz) >> 1;
+    v0 = spark->p0;
+    v1 = spark->p1;
     v2.vx = v0.vx + 5;
     v2.vy = v0.vy + 5;
     v2.vz = v0.vz + 5;
     rotatePoint(&v0, &mid, ang, 2);
     rotatePoint(&v1, &mid, ang, 2);
     rotatePoint(&v2, &mid, ang, 2);
-    v0.vx += sp->vel[0] * sp->t;
-    v0.vy += sp->vel[1] * sp->t;
-    v0.vz += sp->vel[2] * sp->t;
-    v1.vx += sp->vel[0] * sp->t;
-    v1.vy += sp->vel[1] * sp->t;
-    v1.vz += sp->vel[2] * sp->t;
-    v2.vx += sp->vel[0] * sp->t;
-    v2.vy += sp->vel[1] * sp->t;
-    v2.vz += sp->vel[2] * sp->t;
-    col = -0x70 - sp->t * 14;
+    v0.vx += spark->vel[0] * spark->t;
+    v0.vy += spark->vel[1] * spark->t;
+    v0.vz += spark->vel[2] * spark->t;
+    v1.vx += spark->vel[0] * spark->t;
+    v1.vy += spark->vel[1] * spark->t;
+    v1.vz += spark->vel[2] * spark->t;
+    v2.vx += spark->vel[0] * spark->t;
+    v2.vy += spark->vel[1] * spark->t;
+    v2.vz += spark->vel[2] * spark->t;
+    col = -0x70 - spark->t * 14;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     prim = (PolyFT3 *)gPacket;
@@ -1232,11 +1232,11 @@ void sparkTask(Spark *sp) {
     gte_stsxy3_ft3(prim);
     gte_avsz3();
     gte_stotz(&otz);
-    prim->tpage = sp->tpage;
-    prim->clut = sp->clut;
-    prim->uv0 = sp->uv0;
-    prim->uv1 = sp->uv1;
-    *(u16 *)((u8 *)prim + 0x1C) = sp->uv1;
+    prim->tpage = spark->tpage;
+    prim->clut = spark->clut;
+    prim->uv0 = spark->uv0;
+    prim->uv1 = spark->uv1;
+    *(u16 *)((u8 *)prim + 0x1C) = spark->uv1;
     otz >>= gDepthShift;
     prim->len = 7;
     prim->r0 = col;

@@ -5,7 +5,7 @@
 /* Set the memory card screen's message lines for state id. */
 void cardSetMessages(s32 page) {
     s32 base = 0x20;
-    DrawBuffer *d;
+    DrawBuffer *buffer;
 
     textQueueClear();
     switch (page) {
@@ -148,11 +148,11 @@ void cardSetMessages(s32 page) {
     gDrawBuffers->draw.clip.y = 0;
     gDrawBuffers->draw.clip.w = 0x280;
     gDrawBuffers->draw.clip.h = 0x1C0;
-    d = &gDrawBuffers[1];
-    d->draw.clip.x = 0;
-    d->draw.clip.y = 0;
-    d->draw.clip.w = 0x280;
-    d->draw.clip.h = 0x1C0;
+    buffer = &gDrawBuffers[1];
+    buffer->draw.clip.x = 0;
+    buffer->draw.clip.y = 0;
+    buffer->draw.clip.w = 0x280;
+    buffer->draw.clip.h = 0x1C0;
 }
 
 /* Draw the frame of the cursor around block n. */

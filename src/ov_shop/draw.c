@@ -108,7 +108,7 @@ void shopLoadPalette(void) {
 s32 shopNameWidth(u8 *s) {
     s32 w;
     u8 c;
-    FontLetter *g;
+    FontLetter *letter;
 
     w = 0;
     c = *s;
@@ -116,12 +116,12 @@ s32 shopNameWidth(u8 *s) {
         do {
             if ((u8)(c - 0x21) < 0x9D || c == 0xDB) {
                 if (c == 0xDB) {
-                    g = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
+                    letter = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
                 } else {
-                    g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
+                    letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
                 }
-                if (g->pieces != 0) {
-                    w += g->x + g->w + 1;
+                if (letter->pieces != 0) {
+                    w += letter->x + letter->w + 1;
                 } else {
                     w += 4;
                 }
@@ -174,16 +174,16 @@ void shopGreyPalette(void) {
 }
 
 /* Draw a letter. */
-void shopDrawLetter(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
-    u32 cl = e->clut;
+void shopDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col) {
+    u32 cl = letter->clut;
     POLY_FT4 *p = (POLY_FT4 *)gPacket;
 
     gPacket = (u8 *)(p + 1);
-    setXY4(p, e->x + x, e->y + y, e->w + (e->x + x), e->y + y, e->x + x, e->h + (e->y + y), e->w + (e->x + x), e->h + (e->y + y));
-    setUV4(p, e->u, e->v, e->u + e->w, e->v, e->u, e->v + e->h, e->u + e->w, e->v + e->h);
+    setXY4(p, letter->x + x, letter->y + y, letter->w + (letter->x + x), letter->y + y, letter->x + x, letter->h + (letter->y + y), letter->w + (letter->x + x), letter->h + (letter->y + y));
+    setUV4(p, letter->u, letter->v, letter->u + letter->w, letter->v, letter->u, letter->v + letter->h, letter->u + letter->w, letter->v + letter->h);
     *(s32 *)&p->r0 = col;
     p->clut = (((cl >> 6) + cy) << 6) | (cl & 0x3F);
-    p->tpage = e->tpage;
+    p->tpage = letter->tpage;
     setPolyFT4(p);
     AddPrim(ot, p);
 }
@@ -191,7 +191,7 @@ void shopDrawLetter(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
 /* Draw a name (in the game's own letters); returns its width. */
 s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
-    FontLetter *g;
+    FontLetter *letter;
     s32 w = 0;
     s32 flag = 0;
     s32 t;
@@ -207,14 +207,14 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
     while (*s != 0) {
         if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
             if (*s == 0xDB) {
-                g = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
+                letter = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
             } else {
-                g = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
+                letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
             }
-            if (g->pieces != 0) {
-                shopDrawLetter(x + w, y, g, gOt + 4, flag, col);
+            if (letter->pieces != 0) {
+                shopDrawLetter(x + w, y, letter, gOt + 4, flag, col);
                 t = w + 1;
-                w = t + (g->x + g->w);
+                w = t + (letter->x + letter->w);
             } else {
                 w += 4;
             }
@@ -232,7 +232,7 @@ s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
 /* Width of a text. */
 s32 shopTextWidth(const u8 *str) {
     const u8 *s = str;
-    FontLetter *p;
+    FontLetter *letter;
     s32 w = 0;
     s32 g, t;
 
@@ -329,10 +329,10 @@ s32 shopTextWidth(const u8 *str) {
                     }
                 }
                 if (g >= 0) {
-                    p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                    if (p->pieces != 0) {
+                    letter = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
+                    if (letter->pieces != 0) {
                         t = w + 1;
-                        w = t + (p->x + p->w);
+                        w = t + (letter->x + letter->w);
                     } else {
                         w += 4;
                     }
@@ -349,7 +349,7 @@ s32 shopTextWidth(const u8 *str) {
 /* Draw a text (ASCII with tabs, line breaks and some signs); returns its width. */
 s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
-    FontLetter *p;
+    FontLetter *letter;
     s32 w = 0;
     s32 h = 0;
     s32 g, t;
@@ -457,11 +457,11 @@ s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
                 }
             }
             if (g >= 0) {
-                p = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
-                if (p->pieces != 0) {
-                    shopDrawLetter(x + w, y + h, p, gOt + 4, 0, col);
+                letter = (FontLetter *)(gMenuFont->letters[g - 1] + (u32)gMenuFont);
+                if (letter->pieces != 0) {
+                    shopDrawLetter(x + w, y + h, letter, gOt + 4, 0, col);
                     t = w + 1;
-                    w = t + (p->x + p->w);
+                    w = t + (letter->x + letter->w);
                 } else {
                     w += 4;
                 }
@@ -733,7 +733,7 @@ void shopDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
 /* Draw digits with the font's letters. */
 void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
     s32 n = 0;
-    FontLetter *g;
+    FontLetter *letter;
     CVECTOR *p;
     s32 t;
 
@@ -743,10 +743,10 @@ void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
     p->b = (p->b * gShopBrightness) / 128;
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
-            g = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
-            shopDrawLetter(x + n + 4, y, g, gOt + 5, 0, c);
+            letter = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
+            shopDrawLetter(x + n + 4, y, letter, gOt + 5, 0, c);
             t = n + 2;
-            n = t + (g->x + g->w);
+            n = t + (letter->x + letter->w);
         } else {
             n += 9;
         }

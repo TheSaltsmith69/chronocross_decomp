@@ -43,8 +43,8 @@ void commandTransGenerater(Actor *actor, s32 name);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    BattleChar *ac;
-    Dissolve *t;
+    BattleChar *who;
+    Dissolve *dissolve;
 
     switch (mode) {
     case EFC_TRANS_GENERATER:
@@ -54,13 +54,13 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         screenNegative(mode, msg);
         break;
     case EFC_TARGET_DISAPPER:
-        ac = lookupTarget(0);
-        t = taskAllocMust(0xC, dissolveTask);
-        t->time = 0;
-        t->duration = msg->u[2];
-        t->target = ac;
-        t->travel = msg->u[4];
-        t->range = msg->u[5];
+        who = lookupTarget(0);
+        dissolve = taskAllocMust(0xC, dissolveTask);
+        dissolve->time = 0;
+        dissolve->duration = msg->u[2];
+        dissolve->target = who;
+        dissolve->travel = msg->u[4];
+        dissolve->range = msg->u[5];
         break;
     case 0:
         programStart();
@@ -264,463 +264,461 @@ void dissolveDraw(Actor *actor, s32 near, s32 range) {
     tp = actor->tpage;
     cl = actor->clut;
     i = 0;
-    if (num <= 0) {
-        goto end;
-    }
-    do { /* FAKE: only steers register allocation */
-        actorMeshPrims(actor, i, &hdr);
-        p = hdr + 1;
-        for (j = 0; j < *hdr; j++) {
-            n = *p >> 16;
-            r = 0;
-            switch (*p & 0xFF) {
-            case 0x24: /* textured triangles */
-                p++;
-                q3 = (FaceT3 *)*p++;
-                while (--n != -1) {
-                    pk = (void *)gPacket;
-                    gPacket += 0x28;
-                    SetPolyGT3(pk);
-                    if (q3->i0 >= 0) {
-                        v0 = &gVertBuffer[(q3->i0 >> 1) / 8];
-                    } else {
-                        v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q3->i1 >= 0) {
-                        v1 = &gVertBuffer[(q3->i1 >> 1) / 8];
-                    } else {
-                        v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q3->i2 >= 0) {
-                        v2 = &gVertBuffer[q3->i2 / 8];
-                    } else {
-                        v2 = &buf[(r + q3->i2 / 8) & 0x1F];
-                    }
-                    r += 2;
-                    r &= 0x1F;
-                    gte_ldv3_t(v0, v1, v2);
-                    gte_rtpt();
-                    gte_stflg_t(&flg);
-                    gte_nclip();
-                    gte_stopz_t(&opz);
-                    (buf + ((r - 4) & 0x1F))->vx = v0->vx;
-                    (buf + ((r - 4) & 0x1F))->vy = v0->vy;
-                    (buf + ((r - 4) & 0x1F))->vz = v0->vz;
-                    (buf + ((r - 3) & 0x1F))->vx = v1->vx;
-                    (buf + ((r - 3) & 0x1F))->vy = v1->vy;
-                    (buf + ((r - 3) & 0x1F))->vz = v1->vz;
-                    (buf + ((r - 2) & 0x1F))->vx = v2->vx;
-                    (buf + ((r - 2) & 0x1F))->vy = v2->vy;
-                    (buf + ((r - 2) & 0x1F))->vz = v2->vz;
-                    if (opz > 0 && flg >= 0) {
-                        gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
-                        gte_stszotz_t(&otz);
-                        otz >>= gDepthShift;
-                        d.vx = v0->vx - c.vx;
-                        d.vy = v0->vy - c.vy;
-                        d.vz = v0->vz - c.vz;
-                        Square0(&d, &d);
-                        k = SquareRoot0(d.vx + d.vy + d.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
+    if (num > 0) {
+        do { /* FAKE: only steers register allocation */
+            actorMeshPrims(actor, i, &hdr);
+            p = hdr + 1;
+            for (j = 0; j < *hdr; j++) {
+                n = *p >> 16;
+                r = 0;
+                switch (*p & 0xFF) {
+                case 0x24: /* textured triangles */
+                    p++;
+                    q3 = (FaceT3 *)*p++;
+                    while (--n != -1) {
+                        pk = (void *)gPacket;
+                        gPacket += 0x28;
+                        SetPolyGT3(pk);
+                        if (q3->i0 >= 0) {
+                            v0 = &gVertBuffer[(q3->i0 >> 1) / 8];
                         } else {
-                            k = 0x80;
+                            v0 = &buf[(r + (q3->i0 >> 1) / 8) & 0x1F];
                         }
-                        pk->r0 = k;
-                        pk->g0 = k;
-                        pk->b0 = k;
-                        d.vx = v1->vx - c.vx;
-                        d.vy = v1->vy - c.vy;
-                        d.vz = v1->vz - c.vz;
-                        Square0(&d, &d);
-                        k = SquareRoot0(d.vx + d.vy + d.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
+                        r++;
+                        r &= 0x1F;
+                        if (q3->i1 >= 0) {
+                            v1 = &gVertBuffer[(q3->i1 >> 1) / 8];
                         } else {
-                            k = 0x80;
+                            v1 = &buf[(r + (q3->i1 >> 1) / 8) & 0x1F];
                         }
-                        pk->r1 = k;
-                        pk->g1 = k;
-                        pk->b1 = k;
-                        d.vx = v2->vx - c.vx;
-                        d.vy = v2->vy - c.vy;
-                        d.vz = v2->vz - c.vz;
-                        Square0(&d, &d);
-                        k = SquareRoot0(d.vx + d.vy + d.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
+                        r++;
+                        r &= 0x1F;
+                        if (q3->i2 >= 0) {
+                            v2 = &gVertBuffer[q3->i2 / 8];
                         } else {
-                            k = 0x80;
+                            v2 = &buf[(r + q3->i2 / 8) & 0x1F];
                         }
-                        pk->r2 = k;
-                        pk->g2 = k;
-                        pk->b2 = k;
-                        pk->u0 = q3->u0;
-                        pk->u1 = q3->u1;
-                        pk->u2 = q3->u2;
-                        pk->v0 = q3->v0;
-                        pk->v1 = q3->v1;
-                        pk->v2 = q3->v2;
-                        pk->tpage = tp;
-                        pk->clut = cl;
-                        if (q3->i0 & 1) {
-                            pk->clut = cl + 0x40;
-                        }
-                        if (q3->i1 & 1) {
-                            pk->tpage++;
-                        }
-                        pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                        if (pk->r0 == 0x80) {
-                            AddPrim(&gOt[otz], pk);
-                        } else {
-                            AddPrim(&gOt[otz], pk);
-                            if (pk->r0 < 0x40) {
-                                t = &pts[cnt];
-                                t->vx = 0;
-                                t->vy = 0;
-                                t->vz = 0;
-                                t->vx += v0->vx;
-                                t->vy += v0->vy;
-                                t->vz += v0->vz;
-                                t->vx += v1->vx;
-                                t->vy += v1->vy;
-                                t->vz += v1->vz;
-                                t->vx += v2->vx;
-                                t->vy += v2->vy;
-                                t->vz += v2->vz;
-                                cnt++;
-                                t->vx /= 3;
-                                t->vy /= 3;
-                                t->vz /= 3;
+                        r += 2;
+                        r &= 0x1F;
+                        gte_ldv3_t(v0, v1, v2);
+                        gte_rtpt();
+                        gte_stflg_t(&flg);
+                        gte_nclip();
+                        gte_stopz_t(&opz);
+                        (buf + ((r - 4) & 0x1F))->vx = v0->vx;
+                        (buf + ((r - 4) & 0x1F))->vy = v0->vy;
+                        (buf + ((r - 4) & 0x1F))->vz = v0->vz;
+                        (buf + ((r - 3) & 0x1F))->vx = v1->vx;
+                        (buf + ((r - 3) & 0x1F))->vy = v1->vy;
+                        (buf + ((r - 3) & 0x1F))->vz = v1->vz;
+                        (buf + ((r - 2) & 0x1F))->vx = v2->vx;
+                        (buf + ((r - 2) & 0x1F))->vy = v2->vy;
+                        (buf + ((r - 2) & 0x1F))->vz = v2->vz;
+                        if (opz > 0 && flg >= 0) {
+                            gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                            gte_stszotz_t(&otz);
+                            otz >>= gDepthShift;
+                            d.vx = v0->vx - c.vx;
+                            d.vy = v0->vy - c.vy;
+                            d.vz = v0->vz - c.vz;
+                            Square0(&d, &d);
+                            k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r0 = k;
+                            pk->g0 = k;
+                            pk->b0 = k;
+                            d.vx = v1->vx - c.vx;
+                            d.vy = v1->vy - c.vy;
+                            d.vz = v1->vz - c.vz;
+                            Square0(&d, &d);
+                            k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r1 = k;
+                            pk->g1 = k;
+                            pk->b1 = k;
+                            d.vx = v2->vx - c.vx;
+                            d.vy = v2->vy - c.vy;
+                            d.vz = v2->vz - c.vz;
+                            Square0(&d, &d);
+                            k = SquareRoot0(d.vx + d.vy + d.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r2 = k;
+                            pk->g2 = k;
+                            pk->b2 = k;
+                            pk->u0 = q3->u0;
+                            pk->u1 = q3->u1;
+                            pk->u2 = q3->u2;
+                            pk->v0 = q3->v0;
+                            pk->v1 = q3->v1;
+                            pk->v2 = q3->v2;
+                            pk->tpage = tp;
+                            pk->clut = cl;
+                            if (q3->i0 & 1) {
+                                pk->clut = cl + 0x40;
+                            }
+                            if (q3->i1 & 1) {
+                                pk->tpage++;
+                            }
+                            pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
+                            if (pk->r0 == 0x80) {
+                                AddPrim(&gOt[otz], pk);
+                            } else {
+                                AddPrim(&gOt[otz], pk);
+                                if (pk->r0 < 0x40) {
+                                    t = &pts[cnt];
+                                    t->vx = 0;
+                                    t->vy = 0;
+                                    t->vz = 0;
+                                    t->vx += v0->vx;
+                                    t->vy += v0->vy;
+                                    t->vz += v0->vz;
+                                    t->vx += v1->vx;
+                                    t->vy += v1->vy;
+                                    t->vz += v1->vz;
+                                    t->vx += v2->vx;
+                                    t->vy += v2->vy;
+                                    t->vz += v2->vz;
+                                    cnt++;
+                                    t->vx /= 3;
+                                    t->vy /= 3;
+                                    t->vz /= 3;
+                                }
                             }
                         }
+                        q3++;
                     }
-                    q3++;
-                }
-                break;
-            case 0x20: /* flat triangles */
-                p++;
-                q4 = (FaceF4 *)*p++;
-                while (--n != -1) {
-                    pf = (void *)gPacket;
-                    gPacket += 0x14;
-                    SetPolyF3(pf);
-                    SetSemiTrans(pf, 0);
-                    SetShadeTex(pf, 1);
-                    if (q4->i0 >= 0) {
-                        v0 = &gVertBuffer[q4->i0 / 8];
-                    } else {
-                        v0 = &buf[(r + (q4->i0 >> 1) / 8) & 0x1F];
+                    break;
+                case 0x20: /* flat triangles */
+                    p++;
+                    q4 = (FaceF4 *)*p++;
+                    while (--n != -1) {
+                        pf = (void *)gPacket;
+                        gPacket += 0x14;
+                        SetPolyF3(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
+                        if (q4->i0 >= 0) {
+                            v0 = &gVertBuffer[q4->i0 / 8];
+                        } else {
+                            v0 = &buf[(r + (q4->i0 >> 1) / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q4->i1 >= 0) {
+                            v1 = &gVertBuffer[q4->i1 / 8];
+                        } else {
+                            v1 = &buf[(r + (q4->i1 >> 1) / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q4->i2 >= 0) {
+                            v2 = &gVertBuffer[q4->i2 / 8];
+                        } else {
+                            v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                        }
+                        r += 2;
+                        r &= 0x1F;
+                        gte_ldv3_t(v0, v1, v2);
+                        gte_rtpt();
+                        gte_stflg_t(&flg);
+                        gte_nclip();
+                        gte_stopz_t(&opz);
+                        (buf + ((r - 4) & 0x1F))->vx = v0->vx;
+                        (buf + ((r - 4) & 0x1F))->vy = v0->vy;
+                        (buf + ((r - 4) & 0x1F))->vz = v0->vz;
+                        (buf + ((r - 3) & 0x1F))->vx = v1->vx;
+                        (buf + ((r - 3) & 0x1F))->vy = v1->vy;
+                        (buf + ((r - 3) & 0x1F))->vz = v1->vz;
+                        (buf + ((r - 2) & 0x1F))->vx = v2->vx;
+                        (buf + ((r - 2) & 0x1F))->vy = v2->vy;
+                        (buf + ((r - 2) & 0x1F))->vz = v2->vz;
+                        if (opz > 0 && flg >= 0) {
+                            gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
+                            gte_stszotz_t(&otz);
+                            otz >>= gDepthShift;
+                            AddPrim(&gOt[otz], pf);
+                        }
+                        q4++;
                     }
-                    r++;
-                    r &= 0x1F;
-                    if (q4->i1 >= 0) {
-                        v1 = &gVertBuffer[q4->i1 / 8];
-                    } else {
-                        v1 = &buf[(r + (q4->i1 >> 1) / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q4->i2 >= 0) {
-                        v2 = &gVertBuffer[q4->i2 / 8];
-                    } else {
-                        v2 = &buf[(r + q4->i2 / 8) & 0x1F];
-                    }
-                    r += 2;
-                    r &= 0x1F;
-                    gte_ldv3_t(v0, v1, v2);
-                    gte_rtpt();
-                    gte_stflg_t(&flg);
-                    gte_nclip();
-                    gte_stopz_t(&opz);
-                    (buf + ((r - 4) & 0x1F))->vx = v0->vx;
-                    (buf + ((r - 4) & 0x1F))->vy = v0->vy;
-                    (buf + ((r - 4) & 0x1F))->vz = v0->vz;
-                    (buf + ((r - 3) & 0x1F))->vx = v1->vx;
-                    (buf + ((r - 3) & 0x1F))->vy = v1->vy;
-                    (buf + ((r - 3) & 0x1F))->vz = v1->vz;
-                    (buf + ((r - 2) & 0x1F))->vx = v2->vx;
-                    (buf + ((r - 2) & 0x1F))->vy = v2->vy;
-                    (buf + ((r - 2) & 0x1F))->vz = v2->vz;
-                    if (opz > 0 && flg >= 0) {
+                    break;
+                case 0x28: /* flat quads */
+                    n -= 2;
+                    p++;
+                    q4 = (FaceF4 *)*p++;
+                    while (--n != -1) {
+                        if (q4->i0 >= 0) {
+                            v0 = &gVertBuffer[q4->i0 / 8];
+                        } else {
+                            v0 = &buf[(r + q4->i0 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q4->i1 >= 0) {
+                            v1 = &gVertBuffer[q4->i1 / 8];
+                        } else {
+                            v1 = &buf[(r + q4->i1 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q4->i2 >= 0) {
+                            v2 = &gVertBuffer[q4->i2 / 8];
+                        } else {
+                            v2 = &buf[(r + q4->i2 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q4->i3 >= 0) {
+                            v3 = &gVertBuffer[q4->i3 / 8];
+                        } else {
+                            v3 = &buf[(r + q4->i3 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        pf = (void *)gPacket;
+                        gPacket += 0x18;
+                        SetPolyF4(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
+                        gte_ldv3_t(v0, v1, v2);
+                        gte_rtpt();
+                        gte_stflg_t(&flg);
+                        gte_nclip();
+                        gte_stopz_t(&opz);
                         gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
-                        gte_stszotz_t(&otz);
-                        otz >>= gDepthShift;
-                        AddPrim(&gOt[otz], pf);
+                        gte_ldv0_t(v3);
+                        gte_rtps();
+                        gte_nclip();
+                        gte_stopz_t(&opz2);
+                        gte_stsxy_t(&pf->x3);
+                        (buf + ((r - 4) & 0x1F))->vx = v0->vx;
+                        (buf + ((r - 4) & 0x1F))->vy = v0->vy;
+                        (buf + ((r - 4) & 0x1F))->vz = v0->vz;
+                        (buf + ((r - 3) & 0x1F))->vx = v1->vx;
+                        (buf + ((r - 3) & 0x1F))->vy = v1->vy;
+                        (buf + ((r - 3) & 0x1F))->vz = v1->vz;
+                        (buf + ((r - 2) & 0x1F))->vx = v2->vx;
+                        (buf + ((r - 2) & 0x1F))->vy = v2->vy;
+                        (buf + ((r - 2) & 0x1F))->vz = v2->vz;
+                        (buf + ((r - 1) & 0x1F))->vx = v3->vx;
+                        (buf + ((r - 1) & 0x1F))->vy = v3->vy;
+                        (buf + ((r - 1) & 0x1F))->vz = v3->vz;
+                        if ((opz > 0 || opz2 <= 0) && flg >= 0) {
+                            gte_avsz4();
+                            gte_stszotz_t(&otz);
+                            otz >>= gDepthShift;
+                            AddPrim(&gOt[otz], pf);
+                        }
+                        q4++;
                     }
-                    q4++;
+                    break;
+                case 0x2C: /* textured quads */
+                    n -= 2;
+                    p++;
+                    q5 = (FaceT4 *)*p++;
+                    while (--n != -1) {
+                        if (q5->i0 >= 0) {
+                            v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
+                        } else {
+                            v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q5->i1 >= 0) {
+                            v1 = &gVertBuffer[(q5->i1 >> 1) / 8];
+                        } else {
+                            v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q5->i2 >= 0) {
+                            v2 = &gVertBuffer[q5->i2 / 8];
+                        } else {
+                            v2 = &buf[(r + q5->i2 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        if (q5->i3 >= 0) {
+                            v3 = &gVertBuffer[q5->i3 / 8];
+                        } else {
+                            v3 = &buf[(r + q5->i3 / 8) & 0x1F];
+                        }
+                        r++;
+                        r &= 0x1F;
+                        pk = (void *)gPacket;
+                        gPacket += 0x34;
+                        SetPolyGT4(pk);
+                        gte_ldv3_t(v0, v1, v2);
+                        gte_rtpt();
+                        gte_stflg_t(&flg);
+                        gte_nclip();
+                        gte_stopz_t(&opz);
+                        gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
+                        gte_ldv0_t(v3);
+                        gte_rtps();
+                        gte_nclip();
+                        gte_stopz_t(&opz2);
+                        gte_stsxy_t(&pk->x3);
+                        (buf + ((r - 4) & 0x1F))->vx = v0->vx;
+                        (buf + ((r - 4) & 0x1F))->vy = v0->vy;
+                        (buf + ((r - 4) & 0x1F))->vz = v0->vz;
+                        (buf + ((r - 3) & 0x1F))->vx = v1->vx;
+                        (buf + ((r - 3) & 0x1F))->vy = v1->vy;
+                        (buf + ((r - 3) & 0x1F))->vz = v1->vz;
+                        (buf + ((r - 2) & 0x1F))->vx = v2->vx;
+                        (buf + ((r - 2) & 0x1F))->vy = v2->vy;
+                        (buf + ((r - 2) & 0x1F))->vz = v2->vz;
+                        (buf + ((r - 1) & 0x1F))->vx = v3->vx;
+                        (buf + ((r - 1) & 0x1F))->vy = v3->vy;
+                        (buf + ((r - 1) & 0x1F))->vz = v3->vz;
+                        if ((opz > 0 || opz2 <= 0) && flg >= 0) {
+                            gte_avsz4();
+                            gte_stszotz_t(&otz);
+                            otz >>= gDepthShift;
+                            d2.vx = v0->vx - c.vx;
+                            d2.vy = v0->vy - c.vy;
+                            d2.vz = v0->vz - c.vz;
+                            Square0(&d2, &d2);
+                            k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r0 = k;
+                            pk->g0 = k;
+                            pk->b0 = k;
+                            d2.vx = v1->vx - c.vx;
+                            d2.vy = v1->vy - c.vy;
+                            d2.vz = v1->vz - c.vz;
+                            Square0(&d2, &d2);
+                            k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r1 = k;
+                            pk->g1 = k;
+                            pk->b1 = k;
+                            d2.vx = v2->vx - c.vx;
+                            d2.vy = v2->vy - c.vy;
+                            d2.vz = v2->vz - c.vz;
+                            Square0(&d2, &d2);
+                            k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r2 = k;
+                            pk->g2 = k;
+                            pk->b2 = k;
+                            d2.vx = v3->vx - c.vx;
+                            d2.vy = v3->vy - c.vy;
+                            d2.vz = v3->vz - c.vz;
+                            Square0(&d2, &d2);
+                            k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
+                            if (k < 0) {
+                                k += range;
+                                if (k < 0x10) {
+                                    k = 0x10;
+                                }
+                                k = (k << 7) / range;
+                            } else {
+                                k = 0x80;
+                            }
+                            pk->r3 = k;
+                            pk->g3 = k;
+                            pk->b3 = k;
+                            pk->u0 = q5->u0;
+                            pk->u1 = q5->u1;
+                            pk->u2 = q5->u2;
+                            pk->u3 = q5->u3;
+                            pk->v0 = q5->v0;
+                            pk->v1 = q5->v1;
+                            pk->v2 = q5->v2;
+                            pk->v3 = q5->v3;
+                            pk->tpage = tp;
+                            pk->clut = cl;
+                            if (q5->i0 & 1) {
+                                pk->clut = cl + 0x40;
+                            }
+                            if (q5->i1 & 1) {
+                                pk->tpage++;
+                            }
+                            pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
+                            if (pk->r0 == 0x80) {
+                                AddPrim(&gOt[otz], pk);
+                            } else {
+                                AddPrim(&gOt[otz], pk);
+                                if (pk->r0 < 0x40) {
+                                    t = &pts[cnt];
+                                    t->vx = 0;
+                                    t->vy = 0;
+                                    t->vz = 0;
+                                    t->vx += v0->vx;
+                                    t->vy += v0->vy;
+                                    t->vz += v0->vz;
+                                    t->vx += v1->vx;
+                                    t->vy += v1->vy;
+                                    t->vz += v1->vz;
+                                    t->vx += v2->vx;
+                                    t->vy += v2->vy;
+                                    t->vz += v2->vz;
+                                    t->vx += v3->vx;
+                                    t->vy += v3->vy;
+                                    t->vz += v3->vz;
+                                    cnt++;
+                                    t->vx /= 4;
+                                    t->vy /= 4;
+                                    t->vz /= 4;
+                                }
+                            }
+                        }
+                        q5++;
+                    }
+                    break;
                 }
-                break;
-            case 0x28: /* flat quads */
-                n -= 2;
-                p++;
-                q4 = (FaceF4 *)*p++;
-                while (--n != -1) {
-                    if (q4->i0 >= 0) {
-                        v0 = &gVertBuffer[q4->i0 / 8];
-                    } else {
-                        v0 = &buf[(r + q4->i0 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q4->i1 >= 0) {
-                        v1 = &gVertBuffer[q4->i1 / 8];
-                    } else {
-                        v1 = &buf[(r + q4->i1 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q4->i2 >= 0) {
-                        v2 = &gVertBuffer[q4->i2 / 8];
-                    } else {
-                        v2 = &buf[(r + q4->i2 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q4->i3 >= 0) {
-                        v3 = &gVertBuffer[q4->i3 / 8];
-                    } else {
-                        v3 = &buf[(r + q4->i3 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    pf = (void *)gPacket;
-                    gPacket += 0x18;
-                    SetPolyF4(pf);
-                    SetSemiTrans(pf, 0);
-                    SetShadeTex(pf, 1);
-                    gte_ldv3_t(v0, v1, v2);
-                    gte_rtpt();
-                    gte_stflg_t(&flg);
-                    gte_nclip();
-                    gte_stopz_t(&opz);
-                    gte_stsxy3_t(&pf->x0, &pf->x1, &pf->x2);
-                    gte_ldv0_t(v3);
-                    gte_rtps();
-                    gte_nclip();
-                    gte_stopz_t(&opz2);
-                    gte_stsxy_t(&pf->x3);
-                    (buf + ((r - 4) & 0x1F))->vx = v0->vx;
-                    (buf + ((r - 4) & 0x1F))->vy = v0->vy;
-                    (buf + ((r - 4) & 0x1F))->vz = v0->vz;
-                    (buf + ((r - 3) & 0x1F))->vx = v1->vx;
-                    (buf + ((r - 3) & 0x1F))->vy = v1->vy;
-                    (buf + ((r - 3) & 0x1F))->vz = v1->vz;
-                    (buf + ((r - 2) & 0x1F))->vx = v2->vx;
-                    (buf + ((r - 2) & 0x1F))->vy = v2->vy;
-                    (buf + ((r - 2) & 0x1F))->vz = v2->vz;
-                    (buf + ((r - 1) & 0x1F))->vx = v3->vx;
-                    (buf + ((r - 1) & 0x1F))->vy = v3->vy;
-                    (buf + ((r - 1) & 0x1F))->vz = v3->vz;
-                    if ((opz > 0 || opz2 <= 0) && flg >= 0) {
-                        gte_avsz4();
-                        gte_stszotz_t(&otz);
-                        otz >>= gDepthShift;
-                        AddPrim(&gOt[otz], pf);
-                    }
-                    q4++;
-                }
-                break;
-            case 0x2C: /* textured quads */
-                n -= 2;
-                p++;
-                q5 = (FaceT4 *)*p++;
-                while (--n != -1) {
-                    if (q5->i0 >= 0) {
-                        v0 = &gVertBuffer[(q5->i0 >> 1) / 8];
-                    } else {
-                        v0 = &buf[(r + (q5->i0 >> 1) / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q5->i1 >= 0) {
-                        v1 = &gVertBuffer[(q5->i1 >> 1) / 8];
-                    } else {
-                        v1 = &buf[(r + (q5->i1 >> 1) / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q5->i2 >= 0) {
-                        v2 = &gVertBuffer[q5->i2 / 8];
-                    } else {
-                        v2 = &buf[(r + q5->i2 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    if (q5->i3 >= 0) {
-                        v3 = &gVertBuffer[q5->i3 / 8];
-                    } else {
-                        v3 = &buf[(r + q5->i3 / 8) & 0x1F];
-                    }
-                    r++;
-                    r &= 0x1F;
-                    pk = (void *)gPacket;
-                    gPacket += 0x34;
-                    SetPolyGT4(pk);
-                    gte_ldv3_t(v0, v1, v2);
-                    gte_rtpt();
-                    gte_stflg_t(&flg);
-                    gte_nclip();
-                    gte_stopz_t(&opz);
-                    gte_stsxy3_t(&pk->x0, &pk->x1, &pk->x2);
-                    gte_ldv0_t(v3);
-                    gte_rtps();
-                    gte_nclip();
-                    gte_stopz_t(&opz2);
-                    gte_stsxy_t(&pk->x3);
-                    (buf + ((r - 4) & 0x1F))->vx = v0->vx;
-                    (buf + ((r - 4) & 0x1F))->vy = v0->vy;
-                    (buf + ((r - 4) & 0x1F))->vz = v0->vz;
-                    (buf + ((r - 3) & 0x1F))->vx = v1->vx;
-                    (buf + ((r - 3) & 0x1F))->vy = v1->vy;
-                    (buf + ((r - 3) & 0x1F))->vz = v1->vz;
-                    (buf + ((r - 2) & 0x1F))->vx = v2->vx;
-                    (buf + ((r - 2) & 0x1F))->vy = v2->vy;
-                    (buf + ((r - 2) & 0x1F))->vz = v2->vz;
-                    (buf + ((r - 1) & 0x1F))->vx = v3->vx;
-                    (buf + ((r - 1) & 0x1F))->vy = v3->vy;
-                    (buf + ((r - 1) & 0x1F))->vz = v3->vz;
-                    if ((opz > 0 || opz2 <= 0) && flg >= 0) {
-                        gte_avsz4();
-                        gte_stszotz_t(&otz);
-                        otz >>= gDepthShift;
-                        d2.vx = v0->vx - c.vx;
-                        d2.vy = v0->vy - c.vy;
-                        d2.vz = v0->vz - c.vz;
-                        Square0(&d2, &d2);
-                        k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
-                        } else {
-                            k = 0x80;
-                        }
-                        pk->r0 = k;
-                        pk->g0 = k;
-                        pk->b0 = k;
-                        d2.vx = v1->vx - c.vx;
-                        d2.vy = v1->vy - c.vy;
-                        d2.vz = v1->vz - c.vz;
-                        Square0(&d2, &d2);
-                        k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
-                        } else {
-                            k = 0x80;
-                        }
-                        pk->r1 = k;
-                        pk->g1 = k;
-                        pk->b1 = k;
-                        d2.vx = v2->vx - c.vx;
-                        d2.vy = v2->vy - c.vy;
-                        d2.vz = v2->vz - c.vz;
-                        Square0(&d2, &d2);
-                        k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
-                        } else {
-                            k = 0x80;
-                        }
-                        pk->r2 = k;
-                        pk->g2 = k;
-                        pk->b2 = k;
-                        d2.vx = v3->vx - c.vx;
-                        d2.vy = v3->vy - c.vy;
-                        d2.vz = v3->vz - c.vz;
-                        Square0(&d2, &d2);
-                        k = SquareRoot0(d2.vx + d2.vy + d2.vz) - near;
-                        if (k < 0) {
-                            k += range;
-                            if (k < 0x10) {
-                                k = 0x10;
-                            }
-                            k = (k << 7) / range;
-                        } else {
-                            k = 0x80;
-                        }
-                        pk->r3 = k;
-                        pk->g3 = k;
-                        pk->b3 = k;
-                        pk->u0 = q5->u0;
-                        pk->u1 = q5->u1;
-                        pk->u2 = q5->u2;
-                        pk->u3 = q5->u3;
-                        pk->v0 = q5->v0;
-                        pk->v1 = q5->v1;
-                        pk->v2 = q5->v2;
-                        pk->v3 = q5->v3;
-                        pk->tpage = tp;
-                        pk->clut = cl;
-                        if (q5->i0 & 1) {
-                            pk->clut = cl + 0x40;
-                        }
-                        if (q5->i1 & 1) {
-                            pk->tpage++;
-                        }
-                        pk->tpage = (pk->tpage & 0xFF9F) | 0x20;
-                        if (pk->r0 == 0x80) {
-                            AddPrim(&gOt[otz], pk);
-                        } else {
-                            AddPrim(&gOt[otz], pk);
-                            if (pk->r0 < 0x40) {
-                                t = &pts[cnt];
-                                t->vx = 0;
-                                t->vy = 0;
-                                t->vz = 0;
-                                t->vx += v0->vx;
-                                t->vy += v0->vy;
-                                t->vz += v0->vz;
-                                t->vx += v1->vx;
-                                t->vy += v1->vy;
-                                t->vz += v1->vz;
-                                t->vx += v2->vx;
-                                t->vy += v2->vy;
-                                t->vz += v2->vz;
-                                t->vx += v3->vx;
-                                t->vy += v3->vy;
-                                t->vz += v3->vz;
-                                cnt++;
-                                t->vx /= 4;
-                                t->vy /= 4;
-                                t->vz /= 4;
-                            }
-                        }
-                    }
-                    q5++;
-                }
-                break;
             }
-        }
-        i++;
-    } while (i < num);
-end:
+            i++;
+        } while (i < num);
+    }
     if (gDissolveGen != 0) {
         for (r = 0; r != 2; r++) {
             k = rand() % cnt;

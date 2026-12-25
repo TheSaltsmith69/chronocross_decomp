@@ -206,16 +206,16 @@ void miyatestLoop(void) {
 }
 
 /* What miyatestScreenInit does for each buffer; nothing calls it. */
-void miyatestBufferInit(DrawBuffer *b) {
-    b->draw.isbg = 1;
-    b->draw.dtd = 1;
-    b->draw.r0 = 0x3C;
-    b->draw.g0 = 0x78;
-    b->draw.b0 = 0x78;
-    b->disp.screen.x = 0;
-    b->disp.screen.y = 0xA;
-    b->disp.screen.w = 0x100;
-    b->disp.screen.h = 0xD8;
+void miyatestBufferInit(DrawBuffer *buffer) {
+    buffer->draw.isbg = 1;
+    buffer->draw.dtd = 1;
+    buffer->draw.r0 = 0x3C;
+    buffer->draw.g0 = 0x78;
+    buffer->draw.b0 = 0x78;
+    buffer->disp.screen.x = 0;
+    buffer->disp.screen.y = 0xA;
+    buffer->disp.screen.w = 0x100;
+    buffer->disp.screen.h = 0xD8;
 }
 
 void miyatestInit(void);

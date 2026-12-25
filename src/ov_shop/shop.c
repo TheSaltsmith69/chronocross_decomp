@@ -5,7 +5,7 @@
 
 /* The element shop: set up the frame buffers, find the resources and run it. */
 void shopMain(s32 mode) {
-    Resource *p;
+    Resource *res;
     DRAWENV *d1;
 
     gShopNumber = mode;
@@ -30,45 +30,45 @@ void shopMain(s32 mode) {
     d1->g0 = 0x40;
     d1->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
-    p = 0;
-    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        gShopOrnament = resourceData(p);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        gShopOrnament = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        gShopNeedle = resourceData(p);
+    while ((res = resourceFindNext(res, 0xE, 0x69726168)) != 0) { /* "hari" */
+        gShopNeedle = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        gShopWindowParts[0] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6E69616D)) != 0) { /* "main" */
+        gShopWindowParts[0] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        gShopWindowParts[1] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65657267)) != 0) { /* "gree" */
+        gShopWindowParts[1] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        gShopWindowParts[2] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x74696877)) != 0) { /* "whit" */
+        gShopWindowParts[2] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        gShopWindowParts[3] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        gShopWindowParts[3] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        gShopWindowParts[4] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x646572)) != 0) { /* "red" */
+        gShopWindowParts[4] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        gShopWindowParts[5] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        gShopWindowParts[5] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        gShopWindowParts[6] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65756C62)) != 0) { /* "blue" */
+        gShopWindowParts[6] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        gShopWindowParts[7] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        gShopWindowParts[7] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        gShopDigits = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x696A7573)) != 0) { /* "suji" */
+        gShopDigits = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        gShopExtraLetters = resourceData(p);
+    while ((res = resourceFindNext(res, 7, 0x6A696167)) != 0) { /* "gaij" */
+        gShopExtraLetters = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        gMenuFont = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F667375)) != 0) { /* "usfo" */
+        gMenuFont = resourceData(res);
     }
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     shopLoadTables(mode);
@@ -78,7 +78,7 @@ void shopMain(s32 mode) {
 
 /* The trader, as shopMain. */
 void traderMain(s32 mode) {
-    Resource *p;
+    Resource *res;
     DRAWENV *d1;
 
     gShopNumber = mode;
@@ -103,45 +103,45 @@ void traderMain(s32 mode) {
     d1->g0 = 0x40;
     d1->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
-    p = 0;
-    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        gShopOrnament = resourceData(p);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        gShopOrnament = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        gShopNeedle = resourceData(p);
+    while ((res = resourceFindNext(res, 0xE, 0x69726168)) != 0) { /* "hari" */
+        gShopNeedle = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        gShopWindowParts[0] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6E69616D)) != 0) { /* "main" */
+        gShopWindowParts[0] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        gShopWindowParts[1] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65657267)) != 0) { /* "gree" */
+        gShopWindowParts[1] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        gShopWindowParts[2] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x74696877)) != 0) { /* "whit" */
+        gShopWindowParts[2] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        gShopWindowParts[3] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        gShopWindowParts[3] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        gShopWindowParts[4] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x646572)) != 0) { /* "red" */
+        gShopWindowParts[4] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        gShopWindowParts[5] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        gShopWindowParts[5] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        gShopWindowParts[6] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65756C62)) != 0) { /* "blue" */
+        gShopWindowParts[6] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        gShopWindowParts[7] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        gShopWindowParts[7] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        gShopDigits = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x696A7573)) != 0) { /* "suji" */
+        gShopDigits = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        gShopExtraLetters = resourceData(p);
+    while ((res = resourceFindNext(res, 7, 0x6A696167)) != 0) { /* "gaij" */
+        gShopExtraLetters = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        gMenuFont = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F667375)) != 0) { /* "usfo" */
+        gMenuFont = resourceData(res);
     }
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     traderLoadTables(mode);
@@ -151,7 +151,7 @@ void traderMain(s32 mode) {
 
 /* The smith, as shopMain. */
 void smithMain(s32 mode) {
-    Resource *p;
+    Resource *res;
     DRAWENV *d1;
 
     gShopNumber = mode;
@@ -176,45 +176,45 @@ void smithMain(s32 mode) {
     d1->g0 = 0x40;
     d1->b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
-    p = 0;
-    while ((p = resourceFindNext(p, 0xE, 0x6F636564)) != 0) { /* "deco" */
-        gShopOrnament = resourceData(p);
+    res = 0;
+    while ((res = resourceFindNext(res, 0xE, 0x6F636564)) != 0) { /* "deco" */
+        gShopOrnament = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 0xE, 0x69726168)) != 0) { /* "hari" */
-        gShopNeedle = resourceData(p);
+    while ((res = resourceFindNext(res, 0xE, 0x69726168)) != 0) { /* "hari" */
+        gShopNeedle = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6E69616D)) != 0) { /* "main" */
-        gShopWindowParts[0] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6E69616D)) != 0) { /* "main" */
+        gShopWindowParts[0] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65657267)) != 0) { /* "gree" */
-        gShopWindowParts[1] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65657267)) != 0) { /* "gree" */
+        gShopWindowParts[1] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x74696877)) != 0) { /* "whit" */
-        gShopWindowParts[2] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x74696877)) != 0) { /* "whit" */
+        gShopWindowParts[2] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F72756B)) != 0) { /* "kuro" */
-        gShopWindowParts[3] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F72756B)) != 0) { /* "kuro" */
+        gShopWindowParts[3] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x646572)) != 0) { /* "red" */
-        gShopWindowParts[4] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x646572)) != 0) { /* "red" */
+        gShopWindowParts[4] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6579)) != 0) { /* "yell" */
-        gShopWindowParts[5] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6579)) != 0) { /* "yell" */
+        gShopWindowParts[5] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x65756C62)) != 0) { /* "blue" */
-        gShopWindowParts[6] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x65756C62)) != 0) { /* "blue" */
+        gShopWindowParts[6] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6C6C6F72)) != 0) { /* "roll" */
-        gShopWindowParts[7] = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6C6C6F72)) != 0) { /* "roll" */
+        gShopWindowParts[7] = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x696A7573)) != 0) { /* "suji" */
-        gShopDigits = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x696A7573)) != 0) { /* "suji" */
+        gShopDigits = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 7, 0x6A696167)) != 0) { /* "gaij" */
-        gShopExtraLetters = resourceData(p);
+    while ((res = resourceFindNext(res, 7, 0x6A696167)) != 0) { /* "gaij" */
+        gShopExtraLetters = resourceData(res);
     }
-    while ((p = resourceFindNext(p, 3, 0x6F667375)) != 0) { /* "usfo" */
-        gMenuFont = resourceData(p);
+    while ((res = resourceFindNext(res, 3, 0x6F667375)) != 0) { /* "usfo" */
+        gMenuFont = resourceData(res);
     }
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     smithLoadTables(mode);
@@ -419,13 +419,13 @@ s32 shopPrice(s32 n) {
 }
 
 /* Fill gShopUsedBy: how many of an element each character uses. */
-void shopFillUsed(s32 a, Element *b) {
+void shopFillUsed(s32 a, Element *element) {
     s32 i, *p;
 
     i = 0;
     p = gShopUsedBy;
     do {
-        *p++ = shopCountInGrid(i, a, b);
+        *p++ = shopCountInGrid(i, a, element);
         i++;
     } while (i < 0x2C);
 }

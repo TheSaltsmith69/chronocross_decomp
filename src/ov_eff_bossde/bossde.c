@@ -43,21 +43,21 @@ void dissolveDraw(Actor *actor, s32 near, s32 range);
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    BattleChar *h;
-    Dissolve *t;
+    BattleChar *who;
+    Dissolve *dissolve;
 
     switch (mode) {
     case EFC_NEGAPOSI:
         screenNegative(mode, msg);
         break;
     case EFC_TARGET_DISAPPER:
-        h = lookupTarget(0);
-        t = taskAllocMust(0xC, dissolveTask);
-        t->t = 0;
-        t->end = msg->u[2];
-        t->model = (void **)h;
-        t->scale = msg->u[4];
-        t->base = msg->u[5];
+        who = lookupTarget(0);
+        dissolve = taskAllocMust(0xC, dissolveTask);
+        dissolve->t = 0;
+        dissolve->end = msg->u[2];
+        dissolve->model = (void **)who;
+        dissolve->scale = msg->u[4];
+        dissolve->base = msg->u[5];
         break;
     case 0:
         programStart();

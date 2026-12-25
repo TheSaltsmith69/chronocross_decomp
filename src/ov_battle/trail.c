@@ -40,9 +40,9 @@ typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } Tra
     addPrim(gOt + otz, d); \
 }
 
-void trailTask(TrailTask *t);
+void trailTask(TrailTask *task);
 void trailPointTask(TrailPoint *o);
-s32 trailAddPoints(TrailTask *t, s16 time, s16 frames);
+s32 trailAddPoints(TrailTask *task, s16 time, s16 frames);
 
 /* Swap two pictures in video memory in turn. */
 void swapPicturesTask(SwapTask *t) {
@@ -67,20 +67,20 @@ void swapPicturesTask(SwapTask *t) {
 }
 
 /* Start it: arg[1] frames for the first, arg[2] for the second, arg[3] in all. */
-s32 scriptSwapPictures(Actor *a) {
-    s16 *arg = a->args;
-    SwapTask *t = actorTaskStart(a, swapPicturesTask);
+s32 scriptSwapPictures(Actor *actor) {
+    s16 *arg = actor->args;
+    SwapTask *task = actorTaskStart(actor, swapPicturesTask);
 
-    t->actor = a;
-    t->r[0] = gPictureFrom1;
-    t->r[1] = gPictureFrom2;
-    t->to.vx = gPictureTo.vx;
-    t->to.vy = gPictureTo.vy;
-    t->time[0] = arg[1];
-    t->time[1] = arg[2];
-    t->total = arg[3];
-    t->left = 0;
-    t->which = 1;
+    task->actor = actor;
+    task->r[0] = gPictureFrom1;
+    task->r[1] = gPictureFrom2;
+    task->to.vx = gPictureTo.vx;
+    task->to.vy = gPictureTo.vy;
+    task->time[0] = arg[1];
+    task->time[1] = arg[2];
+    task->total = arg[3];
+    task->left = 0;
+    task->which = 1;
     return 4;
 }
 
@@ -96,20 +96,20 @@ void trailsAlloc(s32 top) {
 /* Give back the nodes of all casters, then the memory. */
 void trailsFree(void) {
     s32 i;
-    BattleChar *c;
+    BattleChar *who;
 
     if (gTrailNodes) {
         i = 0;
-        while ((c = lookupCaster(i++))) {
-            Actor *a = c->actor;
+        while ((who = lookupCaster(i++))) {
+            Actor *actor = who->actor;
             s32 k;
 
-            if (!a)
+            if (!actor)
                 continue;
             for (k = 0; k < 8; k++) {
-                TrailNode *n = a->trails[k].next;
+                TrailNode *n = actor->trails[k].next;
 
-                while (n != (TrailNode *)&a->trails[k]) {
+                while (n != (TrailNode *)&actor->trails[k]) {
                     TrailNode *next = n->next;
 
                     trailNodeFree(n);
@@ -142,16 +142,16 @@ void trailsClear(void) {
 const char gTrailErrorText[52] = "Kz_afImgProcCreate()\n  \213\363\202\242\202\304\202\351\203\201\203\202\203\212\202\252\202\310\202\242\202\305\202\267\201B\n\0T";
 
 /* Put a free node at the end of list i. */
-TrailNode *Kz_afImgProcCreate(Actor *a, s32 i, void *draw) {
+TrailNode *Kz_afImgProcCreate(Actor *actor, s32 i, void *draw) {
     TrailNode *n = gFreeTrailNodes.next;
     TrailNode *r;
 
     if (n != (TrailNode *)&gFreeTrailNodes) {
         listRemove(n);
-        listInsert(a->trails[i].prev, n);
+        listInsert(actor->trails[i].prev, n);
         r = n;
         r->draw = draw;
-        r->actor = a;
+        r->actor = actor;
     } else {
         errorPrint((char *)gTrailErrorText);
         r = 0;
@@ -167,13 +167,13 @@ void trailNodeFree(TrailNode *p) {
 }
 
 /* Draw the trails of a character. */
-void trailsDraw(Actor *a) {
+void trailsDraw(Actor *actor) {
     s32 i;
     TrailNode *p, *n;
 
     for (i = 0; i < 8; i++) {
-        p = a->trails[i].next;
-        while (p != (TrailNode *)&a->trails[i]) {
+        p = actor->trails[i].next;
+        while (p != (TrailNode *)&actor->trails[i]) {
             n = p->next;
             if (p->draw != 0) {
                 p->draw(p);
@@ -184,64 +184,64 @@ void trailsDraw(Actor *a) {
 }
 
 /* Start a trail between two marks of the model, in a list of this hand that is empty. */
-TrailTask *trailStart(Actor *a, s32 hand, s16 mark0, s16 mark1) {
+TrailTask *trailStart(Actor *actor, s32 hand, s16 mark0, s16 mark1) {
     s32 i;
     TrailTask *t;
 
     for (i = hand * 4; i < hand * 4 + 4; i++) {
-        if (a->trails[i].next == (TrailNode *)&a->trails[i])
+        if (actor->trails[i].next == (TrailNode *)&actor->trails[i])
             break;
     }
     if (i >= hand * 4 + 4)
         return 0;
-    t = actorTaskStart(a, trailTask);
-    t->actor = a;
+    t = actorTaskStart(actor, trailTask);
+    t->actor = actor;
     t->mark0 = mark0;
     t->mark1 = mark1;
     t->last = 0;
     t->list = i;
-    a->trail[hand] = i;
+    actor->trail[hand] = i;
     return t;
 }
 
 /* No trail grows at this hand any more. */
-void trailStop(Actor *a, s32 hand) {
-    a->trail[hand] = -1;
+void trailStop(Actor *actor, s32 hand) {
+    actor->trail[hand] = -1;
 }
 
 /* The command that starts a trail; if it is late, the trail begins that much earlier. */
-s32 trailOn(Actor *a, s32 hand) {
-    s16 *arg = a->args;
+s32 trailOn(Actor *actor, s32 hand) {
+    s16 *arg = actor->args;
     s16 n, x;
-    TrailTask *t = trailStart(a, hand, arg[1], arg[2]);
+    TrailTask *task = trailStart(actor, hand, arg[1], arg[2]);
 
-    if (t == 0) {
+    if (task == 0) {
         return 3;
     } else {
-        if (a->late < 0) {
-            n = a->time + (a->late + gFrames) * a->scriptSpeed;
-            wrapTime(x, n, a);
-            trailAddPoints(t, x, -a->late + 1);
+        if (actor->late < 0) {
+            n = actor->time + (actor->late + gFrames) * actor->scriptSpeed;
+            wrapTime(x, n, actor);
+            trailAddPoints(task, x, -actor->late + 1);
         } else {
-            n = a->time + gFrames * a->scriptSpeed;
-            wrapTime(x, n, a);
-            trailAddPoints(t, x, 1);
+            n = actor->time + gFrames * actor->scriptSpeed;
+            wrapTime(x, n, actor);
+            trailAddPoints(task, x, 1);
         }
     }
     return 3;
 }
 
 /* End the trail of a hand; if the command is late, take back what came after it. */
-s32 trailOff(Actor *a, s32 hand) {
-    s32 i = a->trail[hand];
+s32 trailOff(Actor *actor, s32 hand) {
+    s32 i = actor->trail[hand];
     s32 n;
 
     if (i != -1) {
-        trailStop(a, hand);
-        if (a->late < 0) {
-            for (n = -a->late; n != 0; n--) {
-                if (a->trails[i].prev != (TrailNode *)&a->trails[i]) {
-                    trailNodeFree(a->trails[i].prev);
+        trailStop(actor, hand);
+        if (actor->late < 0) {
+            for (n = -actor->late; n != 0; n--) {
+                if (actor->trails[i].prev != (TrailNode *)&actor->trails[i]) {
+                    trailNodeFree(actor->trails[i].prev);
                 }
             }
         }
@@ -250,72 +250,72 @@ s32 trailOff(Actor *a, s32 hand) {
 }
 
 /* Trails: start one for hand 0, 1, end it. */
-s32 scriptTrailOn0(Actor *a) {
-    trailOn(a, 0);
+s32 scriptTrailOn0(Actor *actor) {
+    trailOn(actor, 0);
     return 3;
 }
 
 /* Script command: trail 1 on. */
-s32 scriptTrailOn1(Actor *a) {
-    trailOn(a, 1);
+s32 scriptTrailOn1(Actor *actor) {
+    trailOn(actor, 1);
     return 3;
 }
 
 /* Script command: trail 0 off. */
-s32 scriptTrailOff0(Actor *a) {
-    trailOff(a, 0);
+s32 scriptTrailOff0(Actor *actor) {
+    trailOff(actor, 0);
     return 1;
 }
 
 /* Script command: trail 1 off. */
-s32 scriptTrailOff1(Actor *a) {
-    trailOff(a, 1);
+s32 scriptTrailOff1(Actor *actor) {
+    trailOff(actor, 1);
     return 1;
 }
 
 /* Work out where the two marks were in the last n frames, beginning with this time in the motion. */
-s32 trailAddPoints(TrailTask *t, s16 time, s16 frames) {
+s32 trailAddPoints(TrailTask *task, s16 time, s16 frames) {
     SVECTOR v0;
     SVECTOR v1;
     s16 count;
     SVECTOR *m;
     s32 k;
     s32 flag;
-    Actor *a = t->actor;
-    s16 mark0 = t->mark0;
-    s16 mark1 = t->mark1;
+    Actor *actor = task->actor;
+    s16 mark0 = task->mark0;
+    s16 mark1 = task->mark1;
     s16 *bones;
     s16 n = frames;
     TrailPoint *e;
 
-    if ((a->model->places->points + t->mark0)->pad != (a->model->places->points + t->mark1)->pad || (bones = boneListParents(a, (a->model->places->points + t->mark0)->pad, &count)) == 0) {
+    if ((actor->model->places->points + task->mark0)->pad != (actor->model->places->points + task->mark1)->pad || (bones = boneListParents(actor, (actor->model->places->points + task->mark0)->pad, &count)) == 0) {
         return 0;
     }
     while (n != 0) {
-        boneListPose(a, count, bones, time);
-        boneListMatrices(a, count, bones);
-        boneListWorldMatrices(a, count, bones, (s16)-n);
-        SetRotMatrix(&a->bones[*bones].world);
-        SetTransMatrix(&a->bones[*bones].world);
-        getMark(a, mark0, &m, &k);
+        boneListPose(actor, count, bones, time);
+        boneListMatrices(actor, count, bones);
+        boneListWorldMatrices(actor, count, bones, (s16)-n);
+        SetRotMatrix(&actor->bones[*bones].world);
+        SetTransMatrix(&actor->bones[*bones].world);
+        getMark(actor, mark0, &m, &k);
         RotTransSV(m, &v0, &flag);
-        getMark(a, mark1, &m, &k);
+        getMark(actor, mark1, &m, &k);
         RotTransSV(m, &v1, &flag);
-        e = actorTaskStart(a, trailPointTask);
-        e->actor = a;
+        e = actorTaskStart(actor, trailPointTask);
+        e->actor = actor;
         e->a = v0;
         e->b = v1;
-        e->before = t->last;
-        e->list = t->list;
-        t->last = e;
+        e->before = task->last;
+        e->list = task->list;
+        task->last = e;
         time += 0x40;
-        if (a->loop != 0) {
+        if (actor->loop != 0) {
             if (time < 0) {
-                time += a->length;
-            } else if (time >= a->length) {
-                time -= a->length;
+                time += actor->length;
+            } else if (time >= actor->length) {
+                time -= actor->length;
             }
-        } else if (time < 0 || time >= a->length - 0x100) {
+        } else if (time < 0 || time >= actor->length - 0x100) {
             break;
         }
         n--;
@@ -325,30 +325,30 @@ s32 trailAddPoints(TrailTask *t, s16 time, s16 frames) {
 }
 
 /* Go on with a trail. */
-void trailTask(TrailTask *t) {
-    s32 list = t->list;
-    Actor *a = t->actor;
+void trailTask(TrailTask *task) {
+    s32 list = task->list;
+    Actor *actor = task->actor;
     s16 n, x;
 
-    if (a->trail[list / 4] == list) {
+    if (actor->trail[list / 4] == list) {
         if (gFrames != 0) {
-            n = a->time + a->scriptSpeed;
-            wrapTime(x, n, a);
-            trailAddPoints(t, x, gFrames * a->scriptSpeed / 64);
+            n = actor->time + actor->scriptSpeed;
+            wrapTime(x, n, actor);
+            trailAddPoints(task, x, gFrames * actor->scriptSpeed / 64);
         }
     } else {
-        actorTaskEnd(t);
+        actorTaskEnd(task);
     }
 }
 
 /* With three points known, make two pieces of a smooth strip. */
 void trailPointTask(TrailPoint *o) {
     SVECTOR u[3], v[3];
-    Actor *a = o->actor;
+    Actor *actor = o->actor;
     TrailPoint *s, *t;
     TrailNode *p;
 
-    if (a->trail[o->list / 4] != o->list) {
+    if (actor->trail[o->list / 4] != o->list) {
         actorTaskEnd(o);
         return;
     }
@@ -362,20 +362,20 @@ void trailPointTask(TrailPoint *o) {
             v[0] = t->b;
             v[1] = s->b;
             v[2] = o->b;
-            p = Kz_afImgProcCreate(a, o->list, trailDrawPiece);
+            p = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
             if (p != 0) {
-                p->actor = a;
-                p->colorA = a->trailColorA;
-                p->colorB = a->trailColorB;
+                p->actor = actor;
+                p->colorA = actor->trailColorA;
+                p->colorB = actor->trailColorB;
                 curveMiddlePoint(0, u, &p->a);
                 curveMiddlePoint(0, v, &p->b);
                 p->a.pad = o->list;
             }
-            p = Kz_afImgProcCreate(a, o->list, trailDrawPiece);
+            p = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
             if (p != 0) {
-                p->actor = a;
-                p->colorA = a->trailColorA;
-                p->colorB = a->trailColorB;
+                p->actor = actor;
+                p->colorA = actor->trailColorA;
+                p->colorB = actor->trailColorB;
                 curveMiddlePoint(0x800, u, &p->a);
                 curveMiddlePoint(0x800, v, &p->b);
                 p->a.pad = o->list;
@@ -426,7 +426,7 @@ s32 trailFadeColor(CVECTOR *c, s32 *fade) {
 /* Draw one piece of a trail, two triangles from the piece before to this one. */
 void trailDrawPiece(TrailNode *e) {
     s32 flag, otz;
-    Actor *a = e->actor;
+    Actor *actor = e->actor;
     s32 list = e->a.pad;
     s32 done;
     TrailNode *q;
@@ -436,11 +436,11 @@ void trailDrawPiece(TrailNode *e) {
     POLY_G3 *p;
     DR_TPAGE *d;
 
-    done = trailFadeColor(&e->colorA, &a->trailFade);
-    done &= trailFadeColor(&e->colorB, &a->trailFade);
+    done = trailFadeColor(&e->colorA, &actor->trailFade);
+    done &= trailFadeColor(&e->colorB, &actor->trailFade);
     if (gPacket + 4 * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
         q = e->prev;
-        if (q != (TrailNode *)&a->trails[list]) {
+        if (q != (TrailNode *)&actor->trails[list]) {
             vb = &e->b;
             SetRotMatrix(gActorCamera);
             va = &q->b;
@@ -450,7 +450,7 @@ void trailDrawPiece(TrailNode *e) {
             c3 = *(s32 *)&e->colorB;
             c2 = *(s32 *)&e->colorA;
             c0 = *(s32 *)&q->colorA;
-            blend = a->trailBlend;
+            blend = actor->trailBlend;
             max = 1 << (0xE - shift);
             vm = &e->a;
             gte_ldv3(va, vm, &q->a);
@@ -487,24 +487,24 @@ void trailDrawPiece(TrailNode *e) {
 }
 
 /* Trails: their two colors, how to blend, how they fade. */
-s32 scriptTrailColors(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptTrailColors(Actor *actor) {
+    s16 *arg = actor->args;
 
-    *(s32 *)&a->trailColorA = longArg(&arg[1]);
-    *(s32 *)&a->trailColorB = longArg(&arg[3]);
+    *(s32 *)&actor->trailColorA = longArg(&arg[1]);
+    *(s32 *)&actor->trailColorB = longArg(&arg[3]);
     return 5;
 }
 
 /* Script command: how the trail is blended. */
-s32 scriptTrailBlend(Actor *a) {
-    a->trailBlend = a->args[1];
+s32 scriptTrailBlend(Actor *actor) {
+    actor->trailBlend = actor->args[1];
     return 2;
 }
 
 /* Script command: how fast the trail fades. */
-s32 scriptTrailFade(Actor *a) {
-    s16 *arg = a->args;
+s32 scriptTrailFade(Actor *actor) {
+    s16 *arg = actor->args;
 
-    a->trailFade = longArg(&arg[1]);
+    actor->trailFade = longArg(&arg[1]);
     return 3;
 }

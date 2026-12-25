@@ -108,58 +108,58 @@ extern u8 instructionCacheFill[];     /* code that is not needed any more: the w
     }
 
 /* The next bit; not 0 if it is set. */
-static inline s32 readBit(BitReader *b) {
+static inline s32 readBit(BitReader *reader) {
     s32 r;
 
-    nextByte(b)
-    r = b->byte & b->mask;
-    b->mask >>= 1;
-    if (b->mask == 0) {
-        b->mask = 0x80;
+    nextByte(reader)
+    r = reader->byte & reader->mask;
+    reader->mask >>= 1;
+    if (reader->mask == 0) {
+        reader->mask = 0x80;
     }
     return r;
 }
 
 /* The next n bits, the highest one first. */
-static inline u32 readBits(BitReader *b, s32 n) {
+static inline u32 readBits(BitReader *reader, s32 n) {
     u32 bit = 1 << (n - 1);
     u32 r = 0;
 
     while (bit != 0) {
-        nextByte(b)
-        if (b->byte & b->mask) {
+        nextByte(reader)
+        if (reader->byte & reader->mask) {
             r |= bit;
         }
         bit >>= 1;
-        b->mask >>= 1;
-        if (b->mask == 0) {
-            b->mask = 0x80;
+        reader->mask >>= 1;
+        if (reader->mask == 0) {
+            reader->mask = 0x80;
         }
     }
     return r;
 }
 
 /* Unpack (LZSS). Bit 1: a byte follows; 0: 12 bits for the place in the window, 4 for the length. */
-void lzssUnpack(BitReader *b, u8 *dst) {
+void lzssUnpack(BitReader *reader, u8 *dst) {
     u8 *out = dst;
     s32 at;
     u8 *window = instructionCacheFill;
     s32 c, from, n, i;
 
-    b->src += 0xC;
+    reader->src += 0xC;
     at = 1;
     while (1) {
-        if (readBit(b) != 0) {
-            c = readBits(b, 8);
+        if (readBit(reader) != 0) {
+            c = readBits(reader, 8);
             *out++ = c;
             window[at] = c;
             at = (at + 1) & 0xFFF;
         } else {
-            from = readBits(b, 12);
+            from = readBits(reader, 12);
             if (from == 0) {
                 break;
             }
-            n = readBits(b, 4) + 1;
+            n = readBits(reader, 4) + 1;
             for (i = 0; i <= n; i++) {
                 c = window[(from + i) & 0xFFF];
                 *out++ = c;
@@ -171,11 +171,11 @@ void lzssUnpack(BitReader *b, u8 *dst) {
 }
 
 /* Begin to read bits at src. */
-static inline void startReader(void *src, BitReader *b) {
-    b->src = src;
-    b->byte = 0;
-    b->mask = 0x80;
-    b->count = 0;
+static inline void startReader(void *src, BitReader *reader) {
+    reader->src = src;
+    reader->byte = 0;
+    reader->mask = 0x80;
+    reader->count = 0;
 }
 
 /* Unpack to memory that is there already. */
@@ -207,16 +207,16 @@ s32 unpackNothing(void) {
 }
 
 /* The next bit. */
-s32 bitReaderBit(BitReader *b) {
-    return readBit(b) != 0;
+s32 bitReaderBit(BitReader *reader) {
+    return readBit(reader) != 0;
 }
 
 /* The next n bits. */
-u32 bitReaderBits(BitReader *b, s32 n) {
-    return readBits(b, n);
+u32 bitReaderBits(BitReader *reader, s32 n) {
+    return readBits(reader, n);
 }
 
 /* Start to read. */
-void bitReaderStart(void *src, BitReader *b) {
-    startReader(src, b);
+void bitReaderStart(void *src, BitReader *reader) {
+    startReader(src, reader);
 }

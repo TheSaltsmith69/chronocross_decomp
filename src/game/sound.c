@@ -131,20 +131,20 @@ u32 soundGetVoices(void) {
     u32 m;
     u32 r;
     u32 bit;
-    SoundTrack *p;
+    SoundTrack *track;
     m = gSound.playing;
     if (!m) {
         return 0;
     }
-    p = gSoundTracks;
+    track = gSoundTracks;
     r = 0;
     bit = 0x1000;
     do {
         if (m & bit) {
-            r |= p->voices;
+            r |= track->voices;
         }
         bit <<= 1;
-        p++;
+        track++;
     } while ((bit & 0xFFFFFF) != 0);
     r &= 0xFFFFFF;
     return r;
@@ -154,18 +154,18 @@ u32 soundGetVoices(void) {
 s32 soundIsPlaying(u32 voices) {
     u32 m;
     u32 bit;
-    SoundTrack *p;
+    SoundTrack *track;
     if (voices == 0 || (m = gSound.playing) == 0) {
         return 0;
     }
-    p = gSoundTracks;
+    track = gSoundTracks;
     bit = 0x1000;
     do {
-        if ((m & bit) && voices == p->voices) {
+        if ((m & bit) && voices == track->voices) {
             return 1;
         }
         bit <<= 1;
-        p++;
+        track++;
     } while (bit & 0xFFFFFF);
     return 0;
 }

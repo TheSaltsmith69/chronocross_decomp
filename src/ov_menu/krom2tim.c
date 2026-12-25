@@ -64,7 +64,8 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
             } else if ((u16)(code - 0x889F) < 0xFD4) {
                 g = Krom2RawAdd(0x889F);
             } else {
-                goto err;
+                printfStub("bad sjis code 0x%x\n", code);
+                return -1;
             }
             bcopy(g + func_80314D88(code) * 30, w.img[n], 0x1E);
             n++;
@@ -114,7 +115,6 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
             buf[0x10 + j] = w.out[x] | (w.out[1 + x] << 16);
         }
         return 0;
-err:
         printfStub("bad sjis code 0x%x\n", code);
         return -1;
     } else {

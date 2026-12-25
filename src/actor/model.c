@@ -120,56 +120,56 @@ ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end
 }
 
 /* Free a model. */
-void modelFree(Model *m) {
-    if (m != NULL) {
-        if (m->normals != NULL) {
-            memFree(m->normals);
+void modelFree(Model *model) {
+    if (model != NULL) {
+        if (model->normals != NULL) {
+            memFree(model->normals);
         }
-        if (m->faceNormals != NULL) {
-            memFree(m->faceNormals);
+        if (model->faceNormals != NULL) {
+            memFree(model->faceNormals);
         }
-        memFree(m);
+        memFree(model);
     }
 }
 
 /* Set flags (MODEL_...), ... */
-void modelSetFlags(Model *m, s32 flags) {
-    m->flags |= flags;
+void modelSetFlags(Model *model, s32 flags) {
+    model->flags |= flags;
 }
 
 /* ... clear them. */
-void modelClearFlags(Model *m, s32 flags) {
-    m->flags &= ~flags;
+void modelClearFlags(Model *model, s32 flags) {
+    model->flags &= ~flags;
 }
 
 /* The color of the whole model. */
-void modelSetColor(Model *m, CVECTOR *color) {
-    memcpy(&m->color, color, sizeof(CVECTOR));
+void modelSetColor(Model *model, CVECTOR *color) {
+    memcpy(&model->color, color, sizeof(CVECTOR));
 }
 
 /* The way to blend, as in the packets. */
-void modelSetBlend(Model *m, s32 blend) {
-    m->blend = (blend & 3) << 5;
+void modelSetBlend(Model *model, s32 blend) {
+    model->blend = (blend & 3) << 5;
 }
 
 /* Nearer (below 0) or farther than it is. */
-void modelSetDepth(Model *m, s32 depth) {
-    m->depth = depth;
+void modelSetDepth(Model *model, s32 depth) {
+    model->depth = depth;
 }
 
 /* What draws it, ... */
-void modelSetDraw(Model *m, void *draw) {
-    ((ModelObject *)m)->draw = draw;
+void modelSetDraw(Model *model, void *draw) {
+    ((ModelObject *)model)->draw = draw;
 }
 
 /* ... as usual. */
-void modelResetDraw(Model *m) {
-    ((ModelObject *)m)->draw = modelDrawNormal;
+void modelResetDraw(Model *model) {
+    ((ModelObject *)model)->draw = modelDrawNormal;
 }
 
 /* How many faces, ... */
-void modelCountFaces(Model *m, s32 *faces) {
-    *faces = m->nfaces;
+void modelCountFaces(Model *model, s32 *faces) {
+    *faces = model->nfaces;
 }
 
 /* ... bytes the corners of all models in this file need, ... */
@@ -178,8 +178,8 @@ void modelFileVertsSize(void *file, s32 *size) {
 }
 
 /* ... corners. */
-void modelCountVerts(Model *m, s32 *verts) {
-    *verts = m->nverts;
+void modelCountVerts(Model *model, s32 *verts) {
+    *verts = model->nverts;
 }
 
 /* The normal of a face. */
@@ -206,8 +206,8 @@ void moveTextureGT3(ModelGT3 *, s32 count, s32 x, s32 y);
 void moveTextureFT4(ModelFT4 *, s32 count, s32 x, s32 y);
 void moveTextureGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* Its texture has another place now: add this to x and y. */
-void modelMoveTexture(Model *m, s32 x, s32 y) {
-    s32 *p = m->prims;
+void modelMoveTexture(Model *model, s32 x, s32 y) {
+    s32 *p = model->prims;
     s32 n = *p++;
     s32 id, count;
     void *prim;
@@ -276,8 +276,8 @@ void setClutGT3(ModelGT3 *, s32 count, s32 x, s32 y);
 void setClutFT4(ModelFT4 *, s32 count, s32 x, s32 y);
 void setClutGT4(ModelGT4 *, s32 count, s32 x, s32 y);
 /* The colors of its texture are there now. */
-void modelSetClut(Model *m, s32 x, s32 y) {
-    s32 *p = m->prims;
+void modelSetClut(Model *model, s32 x, s32 y) {
+    s32 *p = model->prims;
     s32 n = *p++;
     s32 id, count;
     void *prim;
@@ -339,8 +339,8 @@ void applyUvAddGT3(Model *, ModelGT3 *, s32 count);
 void applyUvAddFT4(Model *, ModelFT4 *, s32 count);
 void applyUvAddGT4(Model *, ModelGT4 *, s32 count);
 /* Move it inside its texture page by Model.uvAdd. */
-void modelApplyUvAdd(Model *m) {
-    s32 *p = m->prims;
+void modelApplyUvAdd(Model *model) {
+    s32 *p = model->prims;
     s32 n = *p++;
 
     while (--n != -1) {
@@ -352,16 +352,16 @@ void modelApplyUvAdd(Model *m) {
         case 0x20:
             break;
         case 0x24:
-            applyUvAddFT3(m, prim, count);
+            applyUvAddFT3(model, prim, count);
             break;
         case 0x34:
-            applyUvAddGT3(m, prim, count);
+            applyUvAddGT3(model, prim, count);
             break;
         case 0x2C:
-            applyUvAddFT4(m, prim, count);
+            applyUvAddFT4(model, prim, count);
             break;
         case 0x3C:
-            applyUvAddGT4(m, prim, count);
+            applyUvAddGT4(model, prim, count);
             break;
         }
     }
@@ -422,10 +422,10 @@ void addNormalsFT4(PrimList *, SVECTOR *faces, SVECTOR *normals);
 void addNormalsG4(PrimList *, SVECTOR *faces, SVECTOR *normals);
 void addNormalsGT4(PrimList *, SVECTOR *faces, SVECTOR *normals);
 /* The normals of the corners: from those of the faces around each. */
-void modelCalcVertNormals(Model *m) {
-    PrimList *p;
+void modelCalcVertNormals(Model *model) {
+    PrimList *prims;
     SVECTOR *normals;
-    SVECTOR *faces = m->faceNormals;
+    SVECTOR *faces = model->faceNormals;
     s32 n;
     s32 k;
 
@@ -433,50 +433,50 @@ void modelCalcVertNormals(Model *m) {
         errorPrint((char *)gBadPolygonText);
         return;
     }
-    normals = m->normals;
+    normals = model->normals;
     if (normals == NULL) {
         errorPrint((char *)gBadVertexText);
         return;
     }
-    k = m->nverts;
+    k = model->nverts;
     while ((u32)k-- > 0) {
         ((s32 *)normals)[1] = 0;
         ((s32 *)normals)[0] = 0;
         normals++;
     }
     gNormalFace = 0;
-    p = (PrimList *)m->prims;
-    normals = m->normals;
-    n = *(s32 *)p;
-    p = (PrimList *)((s32 *)p + 1);
+    prims = (PrimList *)model->prims;
+    normals = model->normals;
+    n = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
     while (--n != -1) {
-        switch (*(s32 *)p & 0x3C) {
+        switch (*(s32 *)prims & 0x3C) {
         case 0x20:
-            addNormalsF3(p, faces, normals);
+            addNormalsF3(prims, faces, normals);
             break;
         case 0x24:
-            addNormalsFT3(p, faces, normals);
+            addNormalsFT3(prims, faces, normals);
             break;
         case 0x30:
-            addNormalsG3(p, faces, normals);
+            addNormalsG3(prims, faces, normals);
             break;
         case 0x34:
-            addNormalsGT3(p, faces, normals);
+            addNormalsGT3(prims, faces, normals);
             break;
         case 0x28:
-            addNormalsF4(p, faces, normals);
+            addNormalsF4(prims, faces, normals);
             break;
         case 0x2C:
-            addNormalsFT4(p, faces, normals);
+            addNormalsFT4(prims, faces, normals);
             break;
         case 0x38:
-            addNormalsG4(p, faces, normals);
+            addNormalsG4(prims, faces, normals);
             break;
         case 0x3C:
-            addNormalsGT4(p, faces, normals);
+            addNormalsGT4(prims, faces, normals);
             break;
         }
-        p++;
+        prims++;
     }
 }
 
@@ -580,26 +580,26 @@ void addNormalsGT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
 }
 
 /* Compute the normals of the corners in new memory (its message has the name of Kz_modelGetNormalPolygon as well), ... */
-void modelMakeVertNormals(Model *m, s32 top) {
-    if (m->normals == NULL) {
-        m->normals = memAlloc(m->nverts * sizeof(SVECTOR), top, 4);
-        if (m->normals == NULL) {
+void modelMakeVertNormals(Model *model, s32 top) {
+    if (model->normals == NULL) {
+        model->normals = memAlloc(model->nverts * sizeof(SVECTOR), top, 4);
+        if (model->normals == NULL) {
             errorPrint("Kz_modelGetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the corners' normals" */
         } else {
-            modelCalcVertNormals(m);
+            modelCalcVertNormals(model);
         }
     }
 }
 
 /* ... in the memory from mem to end; returns what is behind them (bug: but with the number of faces). */
-SVECTOR *modelMakeVertNormalsAt(Model *m, SVECTOR *mem, SVECTOR *end) {
-    if (m->normals == NULL) {
-        if (end < mem + m->nverts) {
+SVECTOR *modelMakeVertNormalsAt(Model *model, SVECTOR *mem, SVECTOR *end) {
+    if (model->normals == NULL) {
+        if (end < mem + model->nverts) {
             errorPrint("Kz_modelSetNormalPolygon()\n  \x92\xB8\x93_\x96@\x90\xFC\x83""f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n", mem, end);    /* "they don't fit" */
         } else {
-            m->normals = mem;
-            modelCalcVertNormals(m);
-            return mem + m->nfaces;
+            model->normals = mem;
+            modelCalcVertNormals(model);
+            return mem + model->nfaces;
         }
     }
 }
@@ -613,47 +613,47 @@ SVECTOR *calcNormalsFT4(Model *, PrimList *, SVECTOR *out);
 SVECTOR *calcNormalsG4(Model *, PrimList *, SVECTOR *out);
 SVECTOR *calcNormalsGT4(Model *, PrimList *, SVECTOR *out);
 /* The normals of the faces. The names with Kz_ are those of the developers, from the messages here. */
-void Kz_modelCalcNormalPolygon(Model *m) {
+void Kz_modelCalcNormalPolygon(Model *model) {
     SVECTOR *out;
-    PrimList *p;
+    PrimList *prims;
     s32 n;
 
-    if (m->faceNormals == NULL) {
+    if (model->faceNormals == NULL) {
         errorPrint("Kz_modelCalcNormalPolygon()\n  \226\100\220\374\203\146\201\133\203\136\227\314\210\346\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\n");    /* "there is no memory for the normals" */
         return;
     }
-    out = m->faceNormals;
-    p = (PrimList *)m->prims;
-    n = *(s32 *)p;
-    p = (PrimList *)((s32 *)p + 1);
+    out = model->faceNormals;
+    prims = (PrimList *)model->prims;
+    n = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
     while (--n != -1) {
-        switch (*(s32 *)p & 0x3C) {
+        switch (*(s32 *)prims & 0x3C) {
         case 0x20:
-            out = calcNormalsF3(m, p, out);
+            out = calcNormalsF3(model, prims, out);
             break;
         case 0x24:
-            out = calcNormalsFT3(m, p, out);
+            out = calcNormalsFT3(model, prims, out);
             break;
         case 0x30:
-            out = calcNormalsG3(m, p, out);
+            out = calcNormalsG3(model, prims, out);
             break;
         case 0x34:
-            out = calcNormalsGT3(m, p, out);
+            out = calcNormalsGT3(model, prims, out);
             break;
         case 0x28:
-            out = calcNormalsF4(m, p, out);
+            out = calcNormalsF4(model, prims, out);
             break;
         case 0x2C:
-            out = calcNormalsFT4(m, p, out);
+            out = calcNormalsFT4(model, prims, out);
             break;
         case 0x38:
-            out = calcNormalsG4(m, p, out);
+            out = calcNormalsG4(model, prims, out);
             break;
         case 0x3C:
-            out = calcNormalsGT4(m, p, out);
+            out = calcNormalsGT4(model, prims, out);
             break;
         }
-        p++;
+        prims++;
     }
 }
 
@@ -718,26 +718,26 @@ SVECTOR *calcNormalsGT4(Model *m, PrimList *p, SVECTOR *out) {
 }
 
 /* Compute the normals of the faces in new memory, ... */
-void Kz_modelGetNormalPolygon(Model *m, s32 top) {
-    if (m->faceNormals == NULL) {
-        m->faceNormals = memAlloc(m->nfaces * sizeof(SVECTOR), top, 4);
-        if (m->faceNormals == NULL) {
+void Kz_modelGetNormalPolygon(Model *model, s32 top) {
+    if (model->faceNormals == NULL) {
+        model->faceNormals = memAlloc(model->nfaces * sizeof(SVECTOR), top, 4);
+        if (model->faceNormals == NULL) {
             errorPrint("Kz_modelGetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83""f\x81[\x83^\x82\xCC\x83\x81\x83\x82\x83\x8A\x82\xF0\x8Am\x95\xDB\x82\xC5\x82\xAB\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");    /* "can't get memory for the data of the polygons' normals" */
         } else {
-            Kz_modelCalcNormalPolygon(m);
+            Kz_modelCalcNormalPolygon(model);
         }
     }
 }
 
 /* ... in the memory from mem to end; returns what is behind them. */
-SVECTOR *Kz_modelSetNormalPolygon(Model *m, SVECTOR *mem, SVECTOR *end) {
-    if (m->faceNormals == NULL) {
-        if (end < mem + m->nfaces) {
+SVECTOR *Kz_modelSetNormalPolygon(Model *model, SVECTOR *mem, SVECTOR *end) {
+    if (model->faceNormals == NULL) {
+        if (end < mem + model->nfaces) {
             errorPrint("Kz_modelSetNormalPolygon()\n  \x83|\x83\x8A\x83S\x83\x93\x96@\x90\xFC\x83" "f\x81[\x83^\x82\xAA\x93\xFC\x82\xE8\x82\xAB\x82\xE7\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81" "B\n", mem, end);    /* "they don't fit" */
         } else {
-            m->faceNormals = mem;
-            Kz_modelCalcNormalPolygon(m);
-            return mem + m->nfaces;
+            model->faceNormals = mem;
+            Kz_modelCalcNormalPolygon(model);
+            return mem + model->nfaces;
         }
     }
 }

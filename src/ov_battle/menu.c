@@ -89,13 +89,13 @@ void actionOver(void) {
 
 /* Look at who chooses an element. */
 void elementLookAtCaster(void) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    d->cameraShot = 5;
-    d->caster = d->fighter;
+    battle->cameraShot = 5;
+    battle->caster = battle->fighter;
     targetLookEnd();
-    if (d->inCombo == 0) {
-        gCasters[0] = d->fighter;
+    if (battle->inCombo == 0) {
+        gCasters[0] = battle->fighter;
         cameraScriptStartByName(0x306D6C65);
     }
 }
@@ -137,14 +137,14 @@ void menuWaitForAction(s32 script, s32 unused) {
 
 /* The camera for choosing a target. */
 void targetCamera(void) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    d->cameraShot = 5;
+    battle->cameraShot = 5;
     cameraScriptStartByName((randomRange(gMiddleView * 2, (gMiddleView * 2) | 1) << 24) + 0x30727061);
     Kz_ActionRead();
     castersScript2();
-    d->attackReady = 1;
-    fighterTurnTo(d->target, d->fighter);
+    battle->attackReady = 1;
+    fighterTurnTo(battle->target, battle->fighter);
 }
 
 /* Nobody acts, no targets. */
@@ -364,12 +364,12 @@ s32 gridNearestRow(s32 row, s32 up) {
 /* Can fighter a use element b now? Then its place goes to gPartnerPlaces[c]. */
 s32 gridCanUse(u8 a, u16 b, u8 c) {
     s16 r = 0;
-    Fighter *p = &gFighters[a];
-    FighterState *s = &gFighters[a].s;
+    Fighter *fighter = &gFighters[a];
+    FighterState *state = &gFighters[a].s;
     s32 i;
 
     for (i = 0; i < 80; i++) {
-        if (p->grid[i] == b) {
+        if (fighter->grid[i] == b) {
             if (!(gFighters[a].gridState[i] & 0xC1)) {
                 gPartnerPlaces[c] = i;
                 r = 1;
@@ -377,13 +377,13 @@ s32 gridCanUse(u8 a, u16 b, u8 c) {
             break;
         }
     }
-    if (s->gridRow < i / 10) {
+    if (state->gridRow < i / 10) {
         r = 0;
     }
-    if (s->stamina < 10) {
+    if (state->stamina < 10) {
         r = 0;
     }
-    if (s->status & 0x203000C0) {
+    if (state->status & 0x203000C0) {
         r = 0;
     }
     return r;
@@ -407,8 +407,8 @@ void gridPrepare(void) {
     s32 i;
     u8 s;
     u32 w;
-    Element *it;
-    Fighter *u;
+    Element *element;
+    Fighter *fighter;
 
     for (i = 0; i < 3; i++) {
         memmove(gStartGrids[i], gFighters[i].grid, 0xA0);
@@ -427,10 +427,10 @@ void gridPrepare(void) {
         o[1] = 1;
         break;
     }
-    u = &gFighters[gBattle.fighter];
+    fighter = &gFighters[gBattle.fighter];
     for (i = 0; i < 80; i++) {
-        if (u->grid[i]) {
-            it = &gBattleElements[u->grid[i]];
+        if (fighter->grid[i]) {
+            element = &gBattleElements[fighter->grid[i]];
             gFighters[gBattle.fighter].gridState[i] &= 0xFF7F;
             if (gFighters[gBattle.fighter].gridState[i] & 0x10) {
                 if (get_count(gFighters[gBattle.fighter].gridSave[i]) == 0) {
@@ -439,49 +439,49 @@ void gridPrepare(void) {
                     gFighters[gBattle.fighter].gridState[i] &= 0xFFFE;
                 }
             }
-            if (it->flags & 0x40) {
+            if (element->flags & 0x40) {
                 gFighters[gBattle.fighter].gridState[i] |= 0x80;
-                if (gFieldWholeColor == it->color >> 2 && gSave.summonStars) {
+                if (gFieldWholeColor == element->color >> 2 && gSave.summonStars) {
                     gFighters[gBattle.fighter].gridState[i] &= 0xFF7F;
                 }
             }
             gFighters[gBattle.fighter].gridState[i] &= 0xFFF1;
             gFighters[gBattle.fighter].gridState[i] |= 2 << gBattle.fighter;
-            if (it->partners[0]) {
-                s = gridCanUse(o[0], it->partners[0], 0);
+            if (element->partners[0]) {
+                s = gridCanUse(o[0], element->partners[0], 0);
                 s <<= 1;
-                s |= gridCanUse(o[0], it->partners[1], 0);
+                s |= gridCanUse(o[0], element->partners[1], 0);
                 s <<= 1;
-                s |= gridCanUse(o[1], it->partners[0], 1);
+                s |= gridCanUse(o[1], element->partners[0], 1);
                 s <<= 1;
-                s |= gridCanUse(o[1], it->partners[1], 1);
+                s |= gridCanUse(o[1], element->partners[1], 1);
                 if ((s & 0xC) && (s & 3)) {
-                    gStartGrids[o[0]][gPartnerPlaces[0]] = it->all;
+                    gStartGrids[o[0]][gPartnerPlaces[0]] = element->all;
                     gFighters[gBattle.fighter].gridState[i] |= 2 << o[0];
-                    gStartGrids[o[1]][gPartnerPlaces[1]] = it->all;
+                    gStartGrids[o[1]][gPartnerPlaces[1]] = element->all;
                     gFighters[gBattle.fighter].gridState[i] |= 2 << o[1];
-                    gStartGrids[gBattle.fighter][i] = it->all;
-                    it = &gBattleElements[gStartGrids[gBattle.fighter][i]];
+                    gStartGrids[gBattle.fighter][i] = element->all;
+                    element = &gBattleElements[gStartGrids[gBattle.fighter][i]];
                 }
-            } else if (it->partner) {
-                s = gridCanUse(o[0], it->partner, 0);
+            } else if (element->partner) {
+                s = gridCanUse(o[0], element->partner, 0);
                 s <<= 1;
-                s |= gridCanUse(o[1], it->partner, 1);
+                s |= gridCanUse(o[1], element->partner, 1);
                 if (s) {
                     if (s & 2) {
-                        gStartGrids[o[0]][gPartnerPlaces[0]] = it->both;
+                        gStartGrids[o[0]][gPartnerPlaces[0]] = element->both;
                         gFighters[gBattle.fighter].gridState[i] |= 2 << o[0];
                     } else {
-                        gStartGrids[o[1]][gPartnerPlaces[1]] = it->both;
+                        gStartGrids[o[1]][gPartnerPlaces[1]] = element->both;
                         gFighters[gBattle.fighter].gridState[i] |= 2 << o[1];
                     }
-                    gStartGrids[gBattle.fighter][i] = it->both;
-                    it = &gBattleElements[gStartGrids[gBattle.fighter][i]];
+                    gStartGrids[gBattle.fighter][i] = element->both;
+                    element = &gBattleElements[gStartGrids[gBattle.fighter][i]];
                 }
             }
             w = gFighters[gBattle.fighter].s.status >> 8;
             if (w & 0x888888) {
-                w >>= (gColorNumber[it->color >> 2] - 1) * 4;
+                w >>= (gColorNumber[element->color >> 2] - 1) * 4;
                 if (w & 8) {
                     gFighters[gBattle.fighter].gridState[i] |= 0x80;
                 }
@@ -492,24 +492,24 @@ void gridPrepare(void) {
 
 /* Open the element list. */
 void gridOpen(void) {
-    Battle *d;
+    Battle *battle;
 
     gridPrepare();
-    d = &gBattle;
-    d->listChanged = 1;
-    d->gridFrom = 1;
-    d->gridRow = gridNearestRow(gFighters[d->fighter].s.gridRow, 1);
-    d->namedRow = 0xFF;
-    d->helpedColumn = 0xFF;
-    d->listX = 0x153;
-    d->nameStep = 0;
-    d->helpLines = 0;
-    d->listState = 0;
-    d->line = 5;
+    battle = &gBattle;
+    battle->listChanged = 1;
+    battle->gridFrom = 1;
+    battle->gridRow = gridNearestRow(gFighters[battle->fighter].s.gridRow, 1);
+    battle->namedRow = 0xFF;
+    battle->helpedColumn = 0xFF;
+    battle->listX = 0x153;
+    battle->nameStep = 0;
+    battle->helpLines = 0;
+    battle->listState = 0;
+    battle->line = 5;
     gridNearest(1, 1, 0);
-    d->panelFrames[2] = 1;
-    d->panelFrames[1] = 1;
-    d->panelFrames[0] = 1;
+    battle->panelFrames[2] = 1;
+    battle->panelFrames[1] = 1;
+    battle->panelFrames[0] = 1;
     elementLookAtCaster();
 }
 
@@ -878,13 +878,13 @@ void menuCombo(void) {
 void menuComboWait(void) {
     if (gAttackScripts == 0) {
         u8 *t = gWindowStates;
-        Battle *d = &gBattle;
+        Battle *battle = &gBattle;
 
-        t[d->fighter] = 0;
-        if (d->ncommands < 0 && d->idle) {
+        t[battle->fighter] = 0;
+        if (battle->ncommands < 0 && battle->idle) {
             menuWaitForAction(0, 1);
-            d->cameraShot = 0;
-            d->menuPage++;
+            battle->cameraShot = 0;
+            battle->menuPage++;
         }
     }
 }
@@ -920,16 +920,16 @@ void menuGrid(void) {
     u8 n;
     s32 cnt;
     s16 old;
-    Battle *p = &gBattle;
+    Battle *battle = &gBattle;
 
     n = 0;
-    gHudBoxes[p->fighter].on = 0;
-    gWindowStates[p->fighter] = 0;
+    gHudBoxes[battle->fighter].on = 0;
+    gWindowStates[battle->fighter] = 0;
     switch (gBattleButtons[0]) {
     case 6: /* no */
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             cameraScriptStop();
-            p->helpLines = 0;
+            battle->helpLines = 0;
             gridOpen();
             if (gBattle.inCombo) {
                 gBattle.inCombo = 0;
@@ -941,13 +941,13 @@ void menuGrid(void) {
                 fighterTurnTo(gBattle.fighter, gComboTarget);
                 cameraScriptStartByName(gCameraScriptName);
             } else {
-                p->listReady = 0;
+                battle->listReady = 0;
                 gBattle.menuPage--;
                 gBattle.line = gBattle.choice;
                 gBattle.cameraShot = 0;
                 cameraScriptStop();
             }
-            p->listReady = 0;
+            battle->listReady = 0;
             gHudBoxes[gBattle.fighter].on = 1;
             gWindowStates[gBattle.fighter] = 1;
             menuSound(6);
@@ -955,12 +955,12 @@ void menuGrid(void) {
         }
         break;
     case 5: /* yes */
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             gGridPlace = gBattle.line + gBattle.gridRow * 10;
             if (!(gFighters[gBattle.fighter].gridState[gGridPlace] & 0x81)) {
-                p->element = gStartGrids[gBattle.fighter][gGridPlace];
-                if (targetChooseFirst(({ Element *t = gBattleElements; t + p->element; })->target, ({ Element *t = gBattleElements; t + p->element; })->flags, gFighters[gBattle.fighter].lastTarget, 1) == 0) {
-                    p->helpLines = 0;
+                battle->element = gStartGrids[gBattle.fighter][gGridPlace];
+                if (targetChooseFirst(({ Element *t = gBattleElements; t + battle->element; })->target, ({ Element *t = gBattleElements; t + battle->element; })->flags, gFighters[gBattle.fighter].lastTarget, 1) == 0) {
+                    battle->helpLines = 0;
                     gBattle.menuPage++;
                     cameraScriptStop();
                     menuSound(0x17);
@@ -973,22 +973,22 @@ void menuGrid(void) {
         }
         break;
     case 1:
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             for (i = 0; i < 8; i++) {
                 tbl[i] = gridRowHasElement(i);
             }
-            if (p->gridRow + 1 >= 8) {
+            if (battle->gridRow + 1 >= 8) {
                 for (i = 0; i < 8; i++) {
                     if (tbl[i]) {
-                        p->gridRow = i;
+                        battle->gridRow = i;
                         n = 1;
                         break;
                     }
                 }
-            } else if (tbl[p->gridRow + 1] == 0) {
-                for (i = p->gridRow + 1; i < 8; i++) {
+            } else if (tbl[battle->gridRow + 1] == 0) {
+                for (i = battle->gridRow + 1; i < 8; i++) {
                     if (tbl[i]) {
-                        p->gridRow = i;
+                        battle->gridRow = i;
                         n = 1;
                         break;
                     }
@@ -996,23 +996,23 @@ void menuGrid(void) {
                 if (n == 0) {
                     for (i = 0; i < 8; i++) {
                         if (tbl[i]) {
-                            p->gridRow = i;
+                            battle->gridRow = i;
                             n = 1;
                             break;
                         }
                     }
                 }
             } else {
-                p->gridRow++;
+                battle->gridRow++;
                 n = 1;
             }
             if (n) {
-                p->helpedColumn = 0xFF;
-                p->slideStep = 0;
-                p->gridFrom = 1;
-                p->listChanged = 1;
+                battle->helpedColumn = 0xFF;
+                battle->slideStep = 0;
+                battle->gridFrom = 1;
+                battle->listChanged = 1;
                 gridNearest(1, 1, 0);
-                p->helpLines = 0;
+                battle->helpLines = 0;
                 menuSound(0xC);
             } else {
                 menuSound(0x18);
@@ -1020,22 +1020,22 @@ void menuGrid(void) {
         }
         break;
     case 3:
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             for (i = 0; i < 8; i++) {
                 tbl[i] = gridRowHasElement(i);
             }
-            if (p->gridRow - 1 < 0) {
+            if (battle->gridRow - 1 < 0) {
                 for (i = 7; i >= 0; i--) {
                     if (tbl[i]) {
-                        p->gridRow = i;
+                        battle->gridRow = i;
                         n = 1;
                         break;
                     }
                 }
-            } else if (tbl[p->gridRow - 1] == 0) {
-                for (i = p->gridRow - 1; i >= 0; i--) {
+            } else if (tbl[battle->gridRow - 1] == 0) {
+                for (i = battle->gridRow - 1; i >= 0; i--) {
                     if (tbl[i]) {
-                        p->gridRow = i;
+                        battle->gridRow = i;
                         n = 1;
                         break;
                     }
@@ -1043,23 +1043,23 @@ void menuGrid(void) {
                 if (n == 0) {
                     for (i = 7; i >= 0; i--) {
                         if (tbl[i]) {
-                            p->gridRow = i;
+                            battle->gridRow = i;
                             n = 1;
                             break;
                         }
                     }
                 }
             } else {
-                p->gridRow--;
+                battle->gridRow--;
                 n = 1;
             }
             if (n) {
-                p->helpedColumn = 0xFF;
-                p->slideStep = 0;
-                p->gridFrom = 0;
-                p->listChanged = 1;
+                battle->helpedColumn = 0xFF;
+                battle->slideStep = 0;
+                battle->gridFrom = 0;
+                battle->listChanged = 1;
                 gridNearest(1, 1, 0);
-                p->helpLines = 0;
+                battle->helpLines = 0;
                 menuSound(0xC);
             } else {
                 menuSound(0x18);
@@ -1067,21 +1067,21 @@ void menuGrid(void) {
         }
         break;
     case 2:
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             old = gBattle.line;
             gridNearest(1, 0, 1);
             if (old != gBattle.line) {
-                p->helpLines = 0;
+                battle->helpLines = 0;
                 menuSound(0xF);
             }
         }
         break;
     case 4:
-        if (p->listState == 0) {
+        if (battle->listState == 0) {
             old = gBattle.line;
             gridNearest(0, 0, 1);
             if (old != gBattle.line) {
-                p->helpLines = 0;
+                battle->helpLines = 0;
                 menuSound(0xF);
             }
         }
@@ -1114,7 +1114,7 @@ void menuGrid(void) {
 
 /* Choosing the target of an element, which is then used up. */
 void menuElementTarget(void) {
-    Element *e;
+    Element *element;
     u8 v, f;
     u32 c;
     u8 n;
@@ -1126,9 +1126,9 @@ void menuElementTarget(void) {
         monsterListMenu();
         return;
     }
-    e = &gBattleElements[gChosenElement];
-    v = e->target;
-    w = e->flags;
+    element = &gBattleElements[gChosenElement];
+    v = element->target;
+    w = element->flags;
     gBattle.cameraShot = (v & 0x10) ? 2 : 1;
     switch (gBattleButtons[0]) {
     case 6: /* no */
@@ -1206,10 +1206,10 @@ void menuElementCast(void) {
             t = fighterBit(gBattle.target);
         }
         if (c != 0) {
-            Element *q = &gBattleElements[gStartGrids[gBattle.fighter][gGridPlace]];
-            u8 f = q->target;
+            Element *element = &gBattleElements[gStartGrids[gBattle.fighter][gGridPlace]];
+            u8 f = element->target;
 
-            if (q->flags & 0x40) {
+            if (element->flags & 0x40) {
                 gSave.summonStars--;
             }
             if (f & 0x10) {
@@ -1234,17 +1234,17 @@ void menuElementCast(void) {
 
 /* Wait until the element is over. */
 void menuElementWait(void) {
-    Battle *d = &gBattle;
+    Battle *battle = &gBattle;
 
-    if (d->ncommands < 0 && d->idle) {
+    if (battle->ncommands < 0 && battle->idle) {
         gDisplayOn = 1;
         gUsedElementShown = 0;
-        if (!d->fieldStep) {
-            d->fieldStep = 1;
+        if (!battle->fieldStep) {
+            battle->fieldStep = 1;
         }
-        if (d->fieldStep == d->fieldSteps) {
+        if (battle->fieldStep == battle->fieldSteps) {
             fieldColorsReset();
-            d->menuPage++;
+            battle->menuPage++;
         }
     }
 }
@@ -1252,7 +1252,7 @@ void menuElementWait(void) {
 /* Look at the start angles again and give the turn to the next one, a frame later. */
 void menuElementEnd(void) {
     s32 i;
-    Battle *t;
+    Battle *battle;
 
     gridOpen();
     for (i = 0; i < 9; i++) {
@@ -1260,10 +1260,10 @@ void menuElementEnd(void) {
             gFighters[i].s.actor->rot.vy = gFighters[i].s.homeAngle << 6;
         }
     }
-    t = &gBattle;
-    t->cameraShot = 5;
+    battle = &gBattle;
+    battle->cameraShot = 5;
     if (gMenuElementEnded) {
-        t->menuNext = menuLeave(t->fighter, 0) + 1;
+        battle->menuNext = menuLeave(battle->fighter, 0) + 1;
         menuSound(0x16);
         gMenuElementEnded = 0;
     } else {

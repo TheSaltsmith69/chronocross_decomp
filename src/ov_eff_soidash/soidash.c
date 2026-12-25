@@ -16,20 +16,20 @@ void programEnd(void);
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
-    BattleChar *ac;
+    BattleChar *who;
     s32 i;
 
     switch (mode) {
     case EFC_CASTER_SHADOW_OFF:
         i = 0;
-        while ((ac = lookupCaster(i++)) != 0) {
-            ac->actor->flags &= 0xFDFF;
+        while ((who = lookupCaster(i++)) != 0) {
+            who->actor->flags &= 0xFDFF;
         }
         break;
     case EFC_CASTER_SHADOW_ON:
         i = 0;
-        while ((ac = lookupCaster(i++)) != 0) {
-            ac->actor->flags |= 0x200;
+        while ((who = lookupCaster(i++)) != 0) {
+            who->actor->flags |= 0x200;
         }
         break;
     case 0:

@@ -20,8 +20,8 @@ extern u8 gEffectCommands[];
 
 void programStart(void);
 void programFrame(void);
-void returnTask(Whirl *wk);
-void whirlTask(Whirl *o);
+void returnTask(Whirl *whirl);
+void whirlTask(Whirl *whirl);
 void programEnd(void);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
@@ -128,7 +128,7 @@ void programFrame(void) {
 }
 
 /* Bring a character back to its place in the battle, turning it to where it looked from. */
-void returnTask(Whirl *wk) {
+void returnTask(Whirl *whirl) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -137,7 +137,7 @@ void returnTask(Whirl *wk) {
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        who = wk->target;
+        who = whirl->target;
         actor = who->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
@@ -150,26 +150,26 @@ void returnTask(Whirl *wk) {
         rot.vy = -ratan2(a.vz - (actor->pos.vz >> 12), a.vx - (actor->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
-        if (wk->duration != 0) {
-        q = &wk->rot;
+        if (whirl->duration != 0) {
+        q = &whirl->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
-        cur.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
-        cur.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
+        cur.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
+        cur.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
+        cur.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
         cur.vx = actor->pos.vx >> 12;
         cur.vy = actor->pos.vy >> 12;
         cur.vz = actor->pos.vz >> 12;
         q = &cur;
         r = &who->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
-        pos.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
-        pos.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
+        pos.vx = q->vx + (r->vx - q->vx) * whirl->time / whirl->duration;
+        pos.vy = q->vy + (r->vy - q->vy) * whirl->time / whirl->duration;
+        pos.vz = q->vz + (r->vz - q->vz) * whirl->time / whirl->duration;
         }
-        wk->time += gFrames;
-        if (wk->time > wk->duration) {
+        whirl->time += gFrames;
+        if (whirl->time > whirl->duration) {
             cur = rot;
             pos = who->pos;
-            taskFree(wk);
+            taskFree(whirl);
         }
         actor->pos.vx = pos.vx << 12;
         actor->pos.vy = pos.vy << 12;
@@ -182,36 +182,36 @@ void returnTask(Whirl *wk) {
 /* Orbit task: shrink the radius over the task's lifetime, spin and sink the model for
  * each elapsed tick, then place it on the circle around (cx, cz).
  * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
-void whirlTask(Whirl *o) {
+void whirlTask(Whirl *whirl) {
     Actor *actor;
     s32 r;
     s32 i;
     s16 n;
 
     if (gFrames != 0) {
-        actor = o->target->actor;
-        if (o->duration != 0) {
-            r = o->radius - o->radius * o->time / o->duration;
+        actor = whirl->target->actor;
+        if (whirl->duration != 0) {
+            r = whirl->radius - whirl->radius * whirl->time / whirl->duration;
         }
-        o->time += gFrames;
-        if (o->duration < o->time) {
+        whirl->time += gFrames;
+        if (whirl->duration < whirl->time) {
             r = 0;
-            taskFree(o);
+            taskFree(whirl);
         }
         n = gFrames;
         for (i = 0; i != n; i++) {
-            o->angle += o->angleSpeed >> 4;
-            o->angleSpeed += o->angleAccel;
-            actor->pos.vy -= o->riseSpeed << 6;
-            o->riseSpeed += o->riseAccel;
-            actor->rot.vx += o->rot.vx;
-            actor->rot.vy += o->rot.vy;
-            actor->rot.vz += o->rot.vz;
+            whirl->angle += whirl->angleSpeed >> 4;
+            whirl->angleSpeed += whirl->angleAccel;
+            actor->pos.vy -= whirl->riseSpeed << 6;
+            whirl->riseSpeed += whirl->riseAccel;
+            actor->rot.vx += whirl->rot.vx;
+            actor->rot.vy += whirl->rot.vy;
+            actor->rot.vz += whirl->rot.vz;
         }
-        actor->pos.vx = r * rcos(o->angle);
-        actor->pos.vx += o->x << 12;
-        actor->pos.vz = r * rsin(o->angle);
-        actor->pos.vz += o->z << 12;
+        actor->pos.vx = r * rcos(whirl->angle);
+        actor->pos.vx += whirl->x << 12;
+        actor->pos.vz = r * rsin(whirl->angle);
+        actor->pos.vz += whirl->z << 12;
     }
 }
 

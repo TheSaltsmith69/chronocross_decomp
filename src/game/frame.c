@@ -209,7 +209,7 @@ extern MemBlock *gMemFirst;
 void frameUpdate(void) {
     s16 count[8];
     s32 i, d, total, largest, size;
-    MemBlock *b;
+    MemBlock *block;
 
     if (PadChkVsync != 0) {    /* bug: () is missing, so this is always true */
         controllersRead();
@@ -331,19 +331,19 @@ void frameUpdate(void) {
             count[i] = 0;
         }
         largest = total = 0;
-        for (b = gMemFirst; b != 0; b = b->next) {
-            size = ((s32)b->next - (s32)b) & 0x7FFFFF;
-            if (b->next == 0) {
+        for (block = gMemFirst; block != 0; block = block->next) {
+            size = ((s32)block->next - (s32)block) & 0x7FFFFF;
+            if (block->next == 0) {
                 size = 0;
             }
-            if (b->kind == 0) {
+            if (block->kind == 0) {
                 if (largest < size) {
                     largest = size;
                 }
                 total += size;
             }
             if (size != 0) {
-                count[b->kind]++;
+                count[block->kind]++;
             }
         }
         /* how many pieces of memory each of the programmers has */
@@ -367,33 +367,33 @@ void updateActors(void);
 /* Move the characters. */
 void fightersMove(void) {
     s32 i;
-    BattleChar *c;
-    Actor *a;
+    BattleChar *who;
+    Actor *actor;
 
     i = 0;
     updateActors();
-    while ((c = lookupChar(i++)) != 0) {
-        if (inUse(c)) {
-            actorUpdateMotion(c->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (inUse(who)) {
+            actorUpdateMotion(who->actor);
         }
     }
     i = 0;
-    while ((c = lookupChar(i++)) != 0) {
-        if (inUse(c)) {
-            actorBoneMatrices(c->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (inUse(who)) {
+            actorBoneMatrices(who->actor);
         }
     }
     i = 0;
-    while ((c = lookupChar(i++)) != 0) {
-        if (inUse(c)) {
-            actorWorldMatrices(c->actor);
+    while ((who = lookupChar(i++)) != 0) {
+        if (inUse(who)) {
+            actorWorldMatrices(who->actor);
         }
     }
-    a = gActorMadeLast;
-    if (a != 0) {
-        scriptRun(a);
+    actor = gActorMadeLast;
+    if (actor != 0) {
+        scriptRun(actor);
         actorSetMotionSpeed(gActorMadeLast, gFrames * gActorMadeLast->scriptSpeed);
-        if (!(a->flags & 1)) {
+        if (!(actor->flags & 1)) {
             actorUpdateMotion(gActorMadeLast);
             actorBoneMatrices(gActorMadeLast);
             actorWorldMatrices(gActorMadeLast);
@@ -426,22 +426,22 @@ void fightersDraw(void) {
     s32 flg;
     s32 i, j, k;
     s16 count;
-    BattleChar *c;
-    Actor *a;
+    BattleChar *who;
+    Actor *actor;
 
     i = 0;
     count = 0;
-    while ((c = lookupChar(i++)) != 0) {
-        if (!((c->flags >> 1) & 1)) continue;
-        a = c->actor;
-        if (a->flags & 1) continue;
-        gNoRotation.t[0] = a->bones->local.t[0];
+    while ((who = lookupChar(i++)) != 0) {
+        if (!((who->flags >> 1) & 1)) continue;
+        actor = who->actor;
+        if (actor->flags & 1) continue;
+        gNoRotation.t[0] = actor->bones->local.t[0];
         gNoRotation.t[1] = 0;
-        gNoRotation.t[2] = a->bones->local.t[2];
-        RotMatrix(&a->rot, &m);
-        m.t[0] = a->pos.vx >> 12;
-        m.t[1] = a->pos.vy >> 12;
-        m.t[2] = a->pos.vz >> 12;
+        gNoRotation.t[2] = actor->bones->local.t[2];
+        RotMatrix(&actor->rot, &m);
+        m.t[0] = actor->pos.vx >> 12;
+        m.t[1] = actor->pos.vy >> 12;
+        m.t[2] = actor->pos.vz >> 12;
         CompMatrix(&m, &gNoRotation, &m);
         CompMatrix(gActorCamera, &m, &m);
         do { do { /* FAKE: the loops decide registers */
@@ -451,24 +451,24 @@ void fightersDraw(void) {
         for (j = 0; j != 4; j++) {
             switch (j) {
             case 0:
-                setVec(v[0], a->max.vx, 0, a->min.vz)
-                setVec(v[1], a->min.vx, 0, a->min.vz)
-                setVec(v[2], a->max.vx, 0, a->max.vz)
+                setVec(v[0], actor->max.vx, 0, actor->min.vz)
+                setVec(v[1], actor->min.vx, 0, actor->min.vz)
+                setVec(v[2], actor->max.vx, 0, actor->max.vz)
                 break;
             case 1:
-                setVec(v[0], a->min.vx, 0, a->max.vz)
-                setVec(v[1], a->max.vx, a->min.vy, a->max.vz)
-                setVec(v[2], a->min.vx, a->min.vy, a->max.vz)
+                setVec(v[0], actor->min.vx, 0, actor->max.vz)
+                setVec(v[1], actor->max.vx, actor->min.vy, actor->max.vz)
+                setVec(v[2], actor->min.vx, actor->min.vy, actor->max.vz)
                 break;
             case 2:
-                setVec(v[0], a->max.vx, a->min.vy, a->min.vz)
-                setVec(v[1], a->min.vx, a->min.vy, a->min.vz)
-                setVec(v[2], 0, a->min.vy / 2, 0)
+                setVec(v[0], actor->max.vx, actor->min.vy, actor->min.vz)
+                setVec(v[1], actor->min.vx, actor->min.vy, actor->min.vz)
+                setVec(v[2], 0, actor->min.vy / 2, 0)
                 break;
             case 3:
-                setVec(v[0], a->max.vx, a->min.vy / 2, 0)
-                setVec(v[1], a->min.vx, a->min.vy / 2, 0)
-                setVec(v[2], 0, a->min.vy / 2, a->min.vz)
+                setVec(v[0], actor->max.vx, actor->min.vy / 2, 0)
+                setVec(v[1], actor->min.vx, actor->min.vy / 2, 0)
+                setVec(v[2], 0, actor->min.vy / 2, actor->min.vz)
                 break;
             }
             gteLdv3(&v[0], &v[1], &v[2]);
@@ -478,7 +478,7 @@ void fightersDraw(void) {
             if (flg & 0x40000000) continue;
             for (k = 0; k != 3; k++) {
                 if ((sxy[k].vx > -0x20 && sxy[k].vx < 0x160) && (sxy[k].vy > -0x20 && sxy[k].vy < 0x100)) {
-                    list[count++] = a;
+                    list[count++] = actor;
                     goto next;
                 }
             }
@@ -489,8 +489,8 @@ void fightersDraw(void) {
         actorDrawWeapons(list[i], gOt);
     }
     for (i = 0; i != count; i++) {
-        a = list[i];
-        actorDraw(a, gOt);
+        actor = list[i];
+        actorDraw(actor, gOt);
     }
     if (gActorMadeLast != 0) {
         actorDraw(gActorMadeLast, gOt);
@@ -608,7 +608,7 @@ void redScreenShow(void) {
     }
 }
 
-void controllerClear(Controller *c);  /* stop its motors */
+void controllerClear(Controller *controller);  /* stop its motors */
 void EnterCriticalSection(void);
 void ExitCriticalSection(void);
 void soundExit(void);
@@ -728,10 +728,10 @@ void vblankCallsClear(void) {
 
 /* Play the sound with this name. */
 void soundPlayByName(s32 name, s32 voices, s32 pan, s32 volume) {
-    Resource *r = resourceFind(0x16, name);
+    Resource *res = resourceFind(0x16, name);
 
-    if (r != 0) {
-        soundPlayData(resourceData(r), voices, pan, volume);
+    if (res != 0) {
+        soundPlayData(resourceData(res), voices, pan, volume);
     }
 }
 
@@ -809,13 +809,13 @@ void actorGetModelSize(Actor *, s16 *size);
 
 /* How large effects are on a character: half as different from normal as its height, and as its width.
  * bug: 0x8000 and more is below 0 in the s16. */
-void actorSetEffectSize(Actor *a) {
+void actorSetEffectSize(Actor *actor) {
     s16 size[12];
     s32 t;
 
-    actorGetModelSize(a, size);
+    actorGetModelSize(actor, size);
     toScale(t, size[1], 1067)
-    a->effectSize = t;
+    actor->effectSize = t;
     toScale(t, SquareRoot0(size[0] * size[0] + size[2] * size[2]), 572)
-    a->effectWidth = t;
+    actor->effectWidth = t;
 }

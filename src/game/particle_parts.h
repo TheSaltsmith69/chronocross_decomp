@@ -8,7 +8,7 @@ extern MATRIX gNoRotation;             /* no rotation */
 
 #define high(v) (((s16 *)&(v))[1])    /* v >> 16 */
 
-Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32);
+Actor *charPlaceBetween(MATRIX *matrix, s32 who, s32 part, s32 who2, s32 part2, s32);
 
 /* Starts every command of a particle script. */
 typedef struct {
@@ -117,7 +117,7 @@ void SetMulMatrix(MATRIX *m0, MATRIX *m1);
     v.vz += (m)->t[2];
 
 void cameraScriptEndAll(void);
-void particleSoundPlace(Particle *o, s32 *pan, s32 *volume);
+void particleSoundPlace(Particle *particle, s32 *pan, s32 *volume);
 
 /* Cover the screen with a color. */
 static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {

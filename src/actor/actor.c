@@ -23,22 +23,22 @@ typedef struct {
 extern VECTOR gNoPlace;               /* 0, 0, 0 */
 extern SVECTOR gNoTurn;              /* 0, 0, 0 */
 extern MATRIX gPlainMatrix;               /* changes nothing */
-void actorSetup(ActorFile *file, Actor *a);
-void actorAddResources(Actor *a);
+void actorSetup(ActorFile *file, Actor *actor);
+void actorAddResources(Actor *actor);
 s32 actorFileCountBones(ActorFile *file);
 void actorFileCountVerts(ActorFile *file, s32 *n);
-void actorCountCluts(Actor *a, s32 *n);
+void actorCountCluts(Actor *actor, s32 *n);
 void whitenColors(u16 *colors, s32 n);
-void whiteClutTask(ClutTask *t);
+void whiteClutTask(ClutTask *task);
 void actorSetEffectSize(Actor *);
 
 /* Draw a character. */
-void actorDraw(Actor *a, u32 *ot) {
-    a->draw(a, ot);
+void actorDraw(Actor *actor, u32 *ot) {
+    actor->draw(actor, ot);
 }
 
 /* The matrix of each bone, in its parent: from its own turn and place and those of the motion. */
-void actorBoneMatrices(Actor *a) {
+void actorBoneMatrices(Actor *actor) {
     SVECTOR v;
     VECTOR s;
     SVECTOR w;
@@ -46,17 +46,17 @@ void actorBoneMatrices(Actor *a) {
     BoneInfo *q;
     s32 zz;
     s32 xy, z, xy2, z2;
-    Bone *p = a->bones;
-    s32 c = a->nbones;
+    Bone *bone = actor->bones;
+    s32 c = actor->nbones;
     s32 i = 0;
 
     do {
-        q = p->info;
+        q = bone->info;
         if (!q->flags.b.own) {
             xy = *(s32 *)&q->rx;
             z = *(s32 *)&q->rz;
-            xy2 = *(s32 *)&p->rot.vx;
-            z2 = *(s32 *)&p->rot.vz;
+            xy2 = *(s32 *)&bone->rot.vx;
+            z2 = *(s32 *)&bone->rot.vz;
             {
                 s32 x = (s16)xy + (s16)xy2;
 
@@ -64,20 +64,20 @@ void actorBoneMatrices(Actor *a) {
             }
             v.vy = (xy >> 16) + (xy2 >> 16);
             v.vz = zz = (s16)z + (s16)z2;
-            RotMatrixZYX_gte(&v, &p->local);
+            RotMatrixZYX_gte(&v, &bone->local);
         tail:
-            s.vx = p->scale.vx;
-            s.vy = p->scale.vy;
-            s.vz = p->scale.vz;
-            ScaleMatrix(&p->local, &s);
-            p->local.t[0] = q->tx + p->pos.vx;
-            p->local.t[1] = q->ty + p->pos.vy;
-            p->local.t[2] = q->tz + p->pos.vz;
-        } else if (p->move == NULL) {
+            s.vx = bone->scale.vx;
+            s.vy = bone->scale.vy;
+            s.vz = bone->scale.vz;
+            ScaleMatrix(&bone->local, &s);
+            bone->local.t[0] = q->tx + bone->pos.vx;
+            bone->local.t[1] = q->ty + bone->pos.vy;
+            bone->local.t[2] = q->tz + bone->pos.vz;
+        } else if (bone->move == NULL) {
             xy = *(s32 *)&q->rx;
             z = *(s32 *)&q->rz;
-            xy2 = *(s32 *)&p->rot.vx;
-            z2 = *(s32 *)&p->rot.vz;
+            xy2 = *(s32 *)&bone->rot.vx;
+            z2 = *(s32 *)&bone->rot.vz;
             {
                 s32 x = (s16)xy;
 
@@ -90,12 +90,12 @@ void actorBoneMatrices(Actor *a) {
             w.vz = z2;
             RotMatrixZYX_gte(&v, &m);
             RotMatrixZYX_gte(&w, &n);
-            MulMatrix0(&m, &n, &p->local);
+            MulMatrix0(&m, &n, &bone->local);
             goto tail;
         } else {
-            p->move(a, p, i);
+            bone->move(actor, bone, i);
         }
-        p++;
+        bone++;
         i++;
     } while (--c != 0);
 }
@@ -134,18 +134,18 @@ void actorBoneMatrices(Actor *a) {
     m.t[2] = (Z) >> 12
 
 /* The matrix of each bone, in the world. */
-void actorWorldMatrices(Actor *a) {
+void actorWorldMatrices(Actor *actor) {
     MATRIX m;
     VECTOR s;
-    Bone *p = a->bones;
-    s32 c = a->nbones;
+    Bone *p = actor->bones;
+    s32 c = actor->nbones;
     Bone *q;
     s32 n;
 
     do {
         n = p->info->parent;
         if (n != -1) {
-            q = &a->bones[n];
+            q = &actor->bones[n];
             if (q->todo != 0) {
                 CompMatrix(&q->world, &p->local, &p->world);
                 p->todo = p->children;
@@ -154,7 +154,7 @@ void actorWorldMatrices(Actor *a) {
                 CompMatrix(&q->world, &p->local, &p->world);
             }
         } else {
-            ACTOR_MATRIX(a, m, s, a->pos.vx, a->pos.vy, a->pos.vz);
+            ACTOR_MATRIX(actor, m, s, actor->pos.vx, actor->pos.vy, actor->pos.vz);
             CompMatrix(&m, &p->local, &p->world);
         }
         p++;
@@ -162,20 +162,20 @@ void actorWorldMatrices(Actor *a) {
 }
 
 /* List a bone and all its parents; for the next three, which do only these. */
-s16 *boneListParents(Actor *a, s16 bone, s16 *count) {
-    s16 *list = memAlloc(a->nbones * sizeof(s16), 1, 4);
+s16 *boneListParents(Actor *actor, s16 bone, s16 *count) {
+    s16 *list = memAlloc(actor->nbones * sizeof(s16), 1, 4);
     Bone *p;
     s32 n;
 
     if (list == NULL) {
         return NULL;
     }
-    p = &a->bones[bone];
+    p = &actor->bones[bone];
     list[0] = bone;
     n = 1;
     while (p->info->parent != -1) {
         list[n] = p->info->parent;
-        p = &a->bones[p->info->parent];
+        p = &actor->bones[p->info->parent];
         n++;
     }
     *count = n;
@@ -183,26 +183,26 @@ s16 *boneListParents(Actor *a, s16 bone, s16 *count) {
 }
 
 /* Turn and place at this time of the motion. */
-void boneListPose(Actor *a, s16 n, s16 *list, s16 time) {
+void boneListPose(Actor *actor, s16 n, s16 *list, s16 time) {
     u32 bits[8];
     s16 count[4] = {0, 1, 1, 2};
-    s32 *s = a->motion;
-    Bone *p = a->bones;
+    s32 *s = actor->motion;
+    Bone *bone = actor->bones;
     s32 i, j, words, k, length;
 
-    words = BITS_WORDS(a->nbones);
+    words = BITS_WORDS(actor->nbones);
     for (i = 0; i < words; i++) {
         bits[i] = *s++;
     }
     k = 0;
-    length = a->length;
+    length = actor->length;
     gPoseBone = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
     j = n - 1;
     i = 0;
     while (j >= 0) {
         if (i == list[j]) {
             j--;
-            gPoseBone(&p[i], (KeyVec **)s, bits, i, time, length, k);
+            gPoseBone(&bone[i], (KeyVec **)s, bits, i, time, length, k);
         }
         k += count[bits[(i * 2) >> 5] & 3];
         bits[(i * 2) >> 5] >>= 2;
@@ -211,52 +211,52 @@ void boneListPose(Actor *a, s16 n, s16 *list, s16 time) {
 }
 
 /* As actorBoneMatrices. */
-void boneListMatrices(Actor *a, s16 n, s16 *list) {
+void boneListMatrices(Actor *actor, s16 n, s16 *list) {
     SVECTOR v;
     VECTOR s;
     BoneInfo *q;
-    Bone *p;
+    Bone *bone;
     s32 x, zz;
     s32 xy, z, xy2, z2;
     s32 i;
 
     for (i = 0; i < n; i++) {
-        p = &a->bones[list[i]];
-        q = p->info;
+        bone = &actor->bones[list[i]];
+        q = bone->info;
         xy = *(s32 *)&q->rx;
         z = *(s32 *)&q->rz;
-        xy2 = *(s32 *)&p->rot.vx;
-        z2 = *(s32 *)&p->rot.vz;
+        xy2 = *(s32 *)&bone->rot.vx;
+        z2 = *(s32 *)&bone->rot.vz;
         v.vx = x = (s16)xy + (s16)xy2;
         v.vy = (xy >> 16) + (xy2 >> 16);
         zz = (s16)z + (s16)z2;
         v.vz = zz;
-        RotMatrixZYX_gte(&v, &p->local);
-        s.vx = p->scale.vx;
-        s.vy = p->scale.vy;
-        s.vz = p->scale.vz;
-        ScaleMatrix(&p->local, &s);
-        p->local.t[0] = q->tx + p->pos.vx;
-        p->local.t[1] = q->ty + p->pos.vy;
-        p->local.t[2] = q->tz + p->pos.vz;
+        RotMatrixZYX_gte(&v, &bone->local);
+        s.vx = bone->scale.vx;
+        s.vy = bone->scale.vy;
+        s.vz = bone->scale.vz;
+        ScaleMatrix(&bone->local, &s);
+        bone->local.t[0] = q->tx + bone->pos.vx;
+        bone->local.t[1] = q->ty + bone->pos.vy;
+        bone->local.t[2] = q->tz + bone->pos.vz;
     }
 }
 
 /* As actorWorldMatrices, where it is after so many frames. */
-void boneListWorldMatrices(Actor *a, s16 n, s16 *list, s16 frames) {
+void boneListWorldMatrices(Actor *actor, s16 n, s16 *list, s16 frames) {
     MATRIX m;
     VECTOR s;
     s32 i;
 
     for (i = n - 1; i >= 0; i--) {
-        Bone *p = &a->bones[list[i]];
-        s32 parent = p->info->parent;
+        Bone *bone = &actor->bones[list[i]];
+        s32 parent = bone->info->parent;
 
         if (parent != -1) {
-            CompMatrix(&a->bones[parent].world, &p->local, &p->world);
+            CompMatrix(&actor->bones[parent].world, &bone->local, &bone->world);
         } else {
-            ACTOR_MATRIX(a, m, s, a->pos.vx + a->speed.vx * frames, a->pos.vy + a->speed.vy * frames, a->pos.vz + a->speed.vz * frames);
-            CompMatrix(&m, &p->local, &p->world);
+            ACTOR_MATRIX(actor, m, s, actor->pos.vx + actor->speed.vx * frames, actor->pos.vy + actor->speed.vy * frames, actor->pos.vz + actor->speed.vz * frames);
+            CompMatrix(&m, &bone->local, &bone->world);
         }
     }
 }
@@ -458,107 +458,107 @@ void motionsToOffsets(s32 *p, s32 nbones) {
 }
 
 /* Set up a character; its bones are behind it. */
-void actorSetup(ActorFile *file, Actor *a) {
+void actorSetup(ActorFile *file, Actor *actor) {
     s32 i, n;
-    Bone *b;
+    Bone *bone;
     BoneInfo *info;
     CVECTOR *c;
     u32 count;
     void *scripts;
     Bone *bones;
 
-    a->model = file;
-    a->motion = a->lastMotion = 0;
-    a->motions = 0;
-    a->unused10 = 0;
-    a->nbones = actorFileCountBones(file);
-    bones = (Bone *)(a + 1);
-    a->motionSpeed = 0x100;
-    a->loop = 1;
-    a->unused14 = a->number = a->time = a->length = a->lastTime = a->lastLength = a->blendTime = a->blend = 0;
-    a->unused28 = 0;
-    a->scriptSpeed = 0x40;
-    *(s32 *)&a->color = *(s32 *)&a->waterColor = 0x808080;
-    a->tpage = a->clut = a->whiteClut = 0;
-    a->headSlow = 0xE00;
-    a->uvAdd = a->waterDepth = a->water = 0;
-    a->flags = 0x200;
-    a->pos = gNoPlace;
-    a->speed = gNoPlace;
-    a->rot = gNoTurn;
-    a->scale.vx = a->scale.vy = a->scale.vz = 0x1000;
-    a->bones = bones;
-    b = bones;
+    actor->model = file;
+    actor->motion = actor->lastMotion = 0;
+    actor->motions = 0;
+    actor->unused10 = 0;
+    actor->nbones = actorFileCountBones(file);
+    bones = (Bone *)(actor + 1);
+    actor->motionSpeed = 0x100;
+    actor->loop = 1;
+    actor->unused14 = actor->number = actor->time = actor->length = actor->lastTime = actor->lastLength = actor->blendTime = actor->blend = 0;
+    actor->unused28 = 0;
+    actor->scriptSpeed = 0x40;
+    *(s32 *)&actor->color = *(s32 *)&actor->waterColor = 0x808080;
+    actor->tpage = actor->clut = actor->whiteClut = 0;
+    actor->headSlow = 0xE00;
+    actor->uvAdd = actor->waterDepth = actor->water = 0;
+    actor->flags = 0x200;
+    actor->pos = gNoPlace;
+    actor->speed = gNoPlace;
+    actor->rot = gNoTurn;
+    actor->scale.vx = actor->scale.vy = actor->scale.vz = 0x1000;
+    actor->bones = bones;
+    bone = bones;
     info = (BoneInfo *)(file->skeleton + 1);
-    for (i = 0; i < a->nbones; i++) {
-        b->todo = 0;
-        b->children = boneCountChildren(file, i);
-        b->local = gPlainMatrix;
-        b->world = gPlainMatrix;
-        b->rot = gNoTurn;
-        b->pos = gNoPlace;
-        b->scale.vx = b->scale.vy = b->scale.vz = 0x1000;
-        b->info = info;
-        b->move = NULL;
+    for (i = 0; i < actor->nbones; i++) {
+        bone->todo = 0;
+        bone->children = boneCountChildren(file, i);
+        bone->local = gPlainMatrix;
+        bone->world = gPlainMatrix;
+        bone->rot = gNoTurn;
+        bone->pos = gNoPlace;
+        bone->scale.vx = bone->scale.vy = bone->scale.vz = 0x1000;
+        bone->info = info;
+        bone->move = NULL;
         info->flags.all = 0;
-        b++;
+        bone++;
         info++;
     }
     n = actorFileCountMeshes(file);
     c = file->places->colors;
     for (i = 0; i < n; i++) {
-        a->colors[i] = *c++;
+        actor->colors[i] = *c++;
     }
     count = file->count;
     scripts = file->scripts;
     if (count >= 5 && scripts != file) {
-        a->scripts = scripts;
+        actor->scripts = scripts;
     } else {
-        a->scripts = 0;
+        actor->scripts = 0;
     }
-    a->takenBy = NULL;
-    a->args = NULL;
-    a->moreScripts = NULL;
-    a->late = 0;
-    a->depth = 0;
+    actor->takenBy = NULL;
+    actor->args = NULL;
+    actor->moreScripts = NULL;
+    actor->late = 0;
+    actor->depth = 0;
     for (i = 3; i >= 0; i--) {
-        a->calls[i] = 0;
+        actor->calls[i] = 0;
     }
     for (i = 15; i >= 0; i--) {
-        a->vars[i] = 0;
+        actor->vars[i] = 0;
     }
-    a->moveTime = 0;
-    a->signal = 1;
-    a->trail[0] = a->trail[1] = -1;
-    a->trailBlend = 0;
-    *(s32 *)&a->trailColorA = *(s32 *)&a->trailColorB = 0x808080;
-    a->trailFade = 0;
+    actor->moveTime = 0;
+    actor->signal = 1;
+    actor->trail[0] = actor->trail[1] = -1;
+    actor->trailBlend = 0;
+    *(s32 *)&actor->trailColorA = *(s32 *)&actor->trailColorB = 0x808080;
+    actor->trailFade = 0;
     for (i = 0; i < 8; i++) {
-        a->trails[i].next = (TrailNode *)&a->trails[i];
-        a->trails[i].prev = (TrailNode *)&a->trails[i];
-        a->trails[i].draw = NULL;
+        actor->trails[i].next = (TrailNode *)&actor->trails[i];
+        actor->trails[i].prev = (TrailNode *)&actor->trails[i];
+        actor->trails[i].draw = NULL;
     }
-    a->eyes = 0;
-    a->unused1BD = 1;
-    a->unused1BE = 2;
-    a->eyesDrawn = 0;
+    actor->eyes = 0;
+    actor->unused1BD = 1;
+    actor->unused1BE = 2;
+    actor->eyesDrawn = 0;
     for (i = 0; i < 2; i++) {
-        a->held[i].file = NULL;
-        a->held[i].model = NULL;
-        *(VECTOR *)&a->held[i].x = gNoPlace;
-        a->held[i].rot = gNoTurn;
-        a->held[i].bone = 0;
+        actor->held[i].file = NULL;
+        actor->held[i].model = NULL;
+        *(VECTOR *)&actor->held[i].x = gNoPlace;
+        actor->held[i].rot = gNoTurn;
+        actor->held[i].bone = 0;
     }
-    a->blinkTime = 0;
-    a->look.vx = 0;
-    a->look.vy = 0;
-    a->look.vz = -0x1000;
-    a->headDir.vx = 0;
-    a->headDir.vy = 0x1000;
-    a->headDir.vz = 0;
-    actorSetEffectSize(a);
-    actorResetDraw(a);
-    a->other = NULL;
+    actor->blinkTime = 0;
+    actor->look.vx = 0;
+    actor->look.vy = 0;
+    actor->look.vz = -0x1000;
+    actor->headDir.vx = 0;
+    actor->headDir.vy = 0x1000;
+    actor->headDir.vz = 0;
+    actorSetEffectSize(actor);
+    actorResetDraw(actor);
+    actor->other = NULL;
 }
 
 /* Make a character from its file, in new memory, ... */
@@ -571,43 +571,43 @@ Actor *actorCreate(void *file, s32 top) {
 }
 
 /* ... in this memory; returns what is behind it. */
-void *actorCreateAt(void *file, Actor *a, void *unused) {
-    actorSetup(file, a);
-    actorAddResources(a);
-    return &a->bones[a->nbones];
+void *actorCreateAt(void *file, Actor *actor, void *unused) {
+    actorSetup(file, actor);
+    actorAddResources(actor);
+    return &actor->bones[actor->nbones];
 }
 
 /* Free a character. */
-void actorFree(Actor *a) {
-    particleTasksEnd(a);
-    actorFreeResources(a);
-    memFree(a);
+void actorFree(Actor *actor) {
+    particleTasksEnd(actor);
+    actorFreeResources(actor);
+    memFree(actor);
 }
 
 /* The resources of its file, if it has some: make them known, ... */
-void actorAddResources(Actor *a) {
-    ActorFile *file = a->model;
+void actorAddResources(Actor *actor) {
+    ActorFile *file = actor->model;
 
     if (file->count >= 6) {
-        Resource *r = file->file;
+        Resource *res = file->file;
 
-        if (r != NULL && !(r->flags & 0x3F)) {
-            fileOpen(r);
+        if (res != NULL && !(res->flags & 0x3F)) {
+            fileOpen(res);
             fileUseAll(file->file);
         }
     }
 }
 
 /* ... free them. */
-void actorFreeResources(Actor *a) {
-    ActorFile *file = a->model;
+void actorFreeResources(Actor *actor) {
+    ActorFile *file = actor->model;
 
     if (file->count >= 6) {
-        Resource *r = file->file;
+        Resource *res = file->file;
 
-        if (r != NULL) {
-            if (r->flags & 0x3F) {
-                fileClose(r);
+        if (res != NULL) {
+            if (res->flags & 0x3F) {
+                fileClose(res);
             }
         }
     }
@@ -632,10 +632,10 @@ void actorAddShadowCopy(Actor *a, s32 top) {
 }
 
 /* ... free that. */
-void actorFreeShadowCopy(Actor *a) {
-    if (a->other != NULL) {
-        memFree(a->other);
-        a->other = NULL;
+void actorFreeShadowCopy(Actor *actor) {
+    if (actor->other != NULL) {
+        memFree(actor->other);
+        actor->other = NULL;
     }
 }
 
@@ -650,13 +650,13 @@ s32 actorFileCountMeshes(ActorFile *file) {
 }
 
 /* ... motions, ... */
-void actorCountMotions(Actor *a, s32 *n) {
-    *n = *a->model->motions;
+void actorCountMotions(Actor *actor, s32 *n) {
+    *n = *actor->model->motions;
 }
 
 /* The primitives of a mesh: a count, then PrimLists of ActorFT3 and ActorFT4. */
-void actorMeshPrims(Actor *a, s32 mesh, void *prims) {
-    s32 *p = (s32 *)a->model->meshes[mesh + 1];
+void actorMeshPrims(Actor *actor, s32 mesh, void *prims) {
+    s32 *p = (s32 *)actor->model->meshes[mesh + 1];
 
     p = &p[p[3] + 5];
     *(s32 **)prims = (s32 *)((u8 *)p + (*p * 12 + 8));
@@ -692,20 +692,20 @@ void actorFileCountVerts(ActorFile *file, s32 *n) {
 }
 
 /* How many corners an actor has. */
-void actorCountVerts(Actor *a, s32 *n) {
-    actorFileCountVerts(a->model, n);
+void actorCountVerts(Actor *actor, s32 *n) {
+    actorFileCountVerts(actor->model, n);
 }
 
 /* ... faces. */
-void actorCountFaces(Actor *a, s32 *faces) {
+void actorCountFaces(Actor *actor, s32 *faces) {
     s32 *p;
     s32 i, n, c;
 
     *faces = 0;
-    n = *a->model->meshes;
+    n = *actor->model->meshes;
     i = 0;
     do {
-        actorMeshPrims(a, i, &p);
+        actorMeshPrims(actor, i, &p);
         c = *p++;
         do {
             *faces += ((u16 *)p++)[1];
@@ -716,34 +716,34 @@ void actorCountFaces(Actor *a, s32 *faces) {
 }
 
 /* The four s16 behind the list of the meshes. */
-void actorGetModelSize(Actor *a, s16 *size) {
-    s32 *p = a->model->meshes;
+void actorGetModelSize(Actor *actor, s16 *size) {
+    s32 *p = actor->model->meshes;
 
     p += *p;
     *(SVECTOR *)size = *(SVECTOR *)(p + 1);
 }
 
 /* Where its texture is, ... */
-void actorGetTexturePos(Actor *a, s16 *x, s16 *y) {
-    s32 page = a->tpage & 0x1F;
+void actorGetTexturePos(Actor *actor, s16 *x, s16 *y) {
+    s32 page = actor->tpage & 0x1F;
 
     *x = (page & 0xF) << 6;
     *y = (page >> 4) << 8;
 }
 
 /* ... its colors. */
-void actorGetClutPos(Actor *a, s16 *x, s16 *y) {
-    u16 clut = a->clut;
+void actorGetClutPos(Actor *actor, s16 *x, s16 *y) {
+    u16 clut = actor->clut;
 
     *x = (clut & 0x3F) * 16;
     *y = (u32)(clut & 0x7FFF) >> 6;
 }
 
 /* How many lines of 256 colors it has: 2 if one of its faces uses the second. */
-void actorCountCluts(Actor *a, s32 *n) {
+void actorCountCluts(Actor *actor, s32 *n) {
     s32 *p;
     s32 all = 0;
-    s32 *list = a->model->meshes;
+    s32 *list = actor->model->meshes;
     s32 count = *list++;
 
     do {
@@ -789,25 +789,25 @@ void whitenColors(u16 *colors, s32 n) {
 }
 
 /* Task: load the palette with its colors made white, one frame later give back the memory. */
-void whiteClutTask(ClutTask *t) {
-    if (t->loaded == 0) {
-        t->loaded = 1;
-        whitenColors(t->colors, t->r.h << 8);
-        LoadImage(&t->r, t->colors);
+void whiteClutTask(ClutTask *task) {
+    if (task->loaded == 0) {
+        task->loaded = 1;
+        whitenColors(task->colors, task->r.h << 8);
+        LoadImage(&task->r, task->colors);
         return;
     }
-    memFree(t->colors);
-    actorTaskEnd(t);
+    memFree(task->colors);
+    actorTaskEnd(task);
 }
 
 /* Put a white copy of its colors at x, y, for when it flashes; now, or (later) with a task without waiting. */
-void actorMakeWhiteClut(Actor *a, s32 later, s32 x, s32 y) {
+void actorMakeWhiteClut(Actor *actor, s32 later, s32 x, s32 y) {
     RECT r;
     s32 n;
     u16 *colors;
 
-    actorCountCluts(a, &n);
-    actorGetClutPos(a, &r.x, &r.y);
+    actorCountCluts(actor, &n);
+    actorGetClutPos(actor, &r.x, &r.y);
     r.w = 0x100;
     r.h = n;
     colors = memAlloc(n << 9, 1, 4);
@@ -821,17 +821,17 @@ void actorMakeWhiteClut(Actor *a, s32 later, s32 x, s32 y) {
         DrawSync(0);
         memFree(colors);
     } else {
-        ClutTask *t = actorTaskStart(a, whiteClutTask);
+        ClutTask *task = actorTaskStart(actor, whiteClutTask);
 
-        t->loaded = 0;
-        t->actor = a;
-        t->colors = colors;
-        t->r.x = x;
-        t->r.y = y;
-        t->r.w = 0x100;
-        t->r.h = n;
+        task->loaded = 0;
+        task->actor = actor;
+        task->colors = colors;
+        task->r.x = x;
+        task->r.y = y;
+        task->r.w = 0x100;
+        task->r.h = n;
     }
-    a->whiteClut = (y << 6) | ((x >> 4) & 0x3F);
+    actor->whiteClut = (y << 6) | ((x >> 4) & 0x3F);
 }
 
 /* Two lines that are only white, the first with a transparent color 0. */
@@ -938,105 +938,105 @@ void moveUvUpFT4(ActorFT4 *prim, s32 n, u16 add) {
 }
 
 /* The same with what actorSetTexture has found. */
-void actorMoveUvDown(Actor *a) {
-    u16 add = a->uvAdd;
+void actorMoveUvDown(Actor *actor) {
+    u16 add = actor->uvAdd;
 
-    actorFileMoveUvDown(a->model, add & 0xFF, add >> 8);
+    actorFileMoveUvDown(actor->model, add & 0xFF, add >> 8);
 }
 
 /* ... or higher. */
-void actorMoveUvUp(Actor *a) {
-    u16 add = a->uvAdd;
+void actorMoveUvUp(Actor *actor) {
+    u16 add = actor->uvAdd;
 
-    actorFileMoveUvUp(a->model, add & 0xFF, add >> 8);
+    actorFileMoveUvUp(actor->model, add & 0xFF, add >> 8);
 }
 
 /* What draws it, ... */
-void actorSetDraw(Actor *a, void *draw) {
-    a->draw = draw;
+void actorSetDraw(Actor *actor, void *draw) {
+    actor->draw = draw;
 }
 
 /* ... as usual. */
-void actorResetDraw(Actor *a) {
-    a->draw = actorDrawNormal;
+void actorResetDraw(Actor *actor) {
+    actor->draw = actorDrawNormal;
 }
 
 /* Set flags (ACTOR_...), ... */
-void actorSetFlags(Actor *a, s32 flags) {
-    a->flags |= flags;
+void actorSetFlags(Actor *actor, s32 flags) {
+    actor->flags |= flags;
 }
 
 /* ... clear them. */
-void actorClearFlags(Actor *a, s32 flags) {
-    a->flags &= ~flags;
+void actorClearFlags(Actor *actor, s32 flags) {
+    actor->flags &= ~flags;
 }
 
 /* Its color, ... */
-void actorSetColor(Actor *a, s32 color) {
-    *(s32 *)&a->color = color;
+void actorSetColor(Actor *actor, s32 color) {
+    *(s32 *)&actor->color = color;
 }
 
 /* ... under water. */
-void actorSetWaterColor(Actor *a, s32 color) {
-    *(s32 *)&a->waterColor = color;
+void actorSetWaterColor(Actor *actor, s32 color) {
+    *(s32 *)&actor->waterColor = color;
 }
 
 /* The way to blend. */
-void actorSetBlend(Actor *a, s32 blend) {
-    a->tpage = (a->tpage & 0xFF9F) | ((blend & 3) << 5);
+void actorSetBlend(Actor *actor, s32 blend) {
+    actor->tpage = (actor->tpage & 0xFF9F) | ((blend & 3) << 5);
 }
 
 /* Where its texture is (how: 1: 256 colors); what is not at the edge of a texture page goes to uvAdd. */
-void actorSetTexture(Actor *a, s32 how, s32 blend, u32 x, s32 y) {
-    a->tpage = ((how & 3) << 7) | ((blend & 3) << 5) | ((s16)(y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2); /* getTPage */
-    a->uvAdd = (y & 0xFF) << 8;
+void actorSetTexture(Actor *actor, s32 how, s32 blend, u32 x, s32 y) {
+    actor->tpage = ((how & 3) << 7) | ((blend & 3) << 5) | ((s16)(y & 0x100) >> 4) | ((x & 0x3FF) >> 6) | ((y & 0x200) << 2); /* getTPage */
+    actor->uvAdd = (y & 0xFF) << 8;
 }
 
 /* Where its colors are, ... */
-void actorSetClut(Actor *a, u32 x, s32 y) {
-    a->clut = getClut(x, y);
+void actorSetClut(Actor *actor, u32 x, s32 y) {
+    actor->clut = getClut(x, y);
 }
 
 /* ... the white ones. */
-void actorSetWhiteClut(Actor *a, u32 x, s32 y) {
-    a->whiteClut = getClut(x, y);
+void actorSetWhiteClut(Actor *actor, u32 x, s32 y) {
+    actor->whiteClut = getClut(x, y);
 }
 
 /* How far its texture is moved. */
-void actorSetUvAdd(Actor *a, s16 add) {
-    a->uvAdd = add;
+void actorSetUvAdd(Actor *actor, s16 add) {
+    actor->uvAdd = add;
 }
 
 /* Set the place, ... */
-void actorSetPos(Actor *a, VECTOR *pos) {
-    a->pos.vx = pos->vx;
-    a->pos.vy = pos->vy;
-    a->pos.vz = pos->vz;
+void actorSetPos(Actor *actor, VECTOR *pos) {
+    actor->pos.vx = pos->vx;
+    actor->pos.vy = pos->vy;
+    actor->pos.vz = pos->vz;
 }
 
 /* ... the turn, ... */
-void actorSetRot(Actor *a, SVECTOR *rot) {
-    *(s32 *)&a->rot.vx = *(s32 *)&rot->vx;
-    *(s32 *)&a->rot.vz = *(s32 *)&rot->vz;
+void actorSetRot(Actor *actor, SVECTOR *rot) {
+    *(s32 *)&actor->rot.vx = *(s32 *)&rot->vx;
+    *(s32 *)&actor->rot.vz = *(s32 *)&rot->vz;
 }
 
 /* ... the size, ... */
-void actorSetScale(Actor *a, SVECTOR *scale) {
-    *(s32 *)&a->scale.vx = *(s32 *)&scale->vx;
-    *(s32 *)&a->scale.vz = *(s32 *)&scale->vz;
+void actorSetScale(Actor *actor, SVECTOR *scale) {
+    *(s32 *)&actor->scale.vx = *(s32 *)&scale->vx;
+    *(s32 *)&actor->scale.vz = *(s32 *)&scale->vz;
 }
 
 /* Flags of a mesh: set, ... */
-void actorSetMeshFlags(Actor *a, s32 mesh, s32 flags) {
-    a->colors[mesh].cd |= flags;
+void actorSetMeshFlags(Actor *actor, s32 mesh, s32 flags) {
+    actor->colors[mesh].cd |= flags;
 }
 
 /* ... clear. */
-void actorClearMeshFlags(Actor *a, s32 mesh, s32 flags) {
-    a->colors[mesh].cd &= ~flags;
+void actorClearMeshFlags(Actor *actor, s32 mesh, s32 flags) {
+    actor->colors[mesh].cd &= ~flags;
 }
 
 /* It stands in water: how deep, where the surface is. */
-void actorSetWater(Actor *a, s32 depth, s32 y) {
-    *(s32 *)&a->waterDepth = (y << 16) | depth;
+void actorSetWater(Actor *actor, s32 depth, s32 y) {
+    *(s32 *)&actor->waterDepth = (y << 16) | depth;
 }

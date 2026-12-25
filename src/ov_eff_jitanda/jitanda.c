@@ -122,32 +122,32 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
-    PrimList *c;
+    PrimList *prims;
     SVECTOR *verts;
     s32 count;
     u8 unused[8];
 
-    c = (PrimList *)model->prims;
+    prims = (PrimList *)model->prims;
     gPaintX = x;
     gPaintMode = mode;
     gPaintDepth = model->depth;
     gPaintZ = z;
     verts = model->verts;
-    count = *(s32 *)c;
-    c = (PrimList *)((s32 *)c + 1);
-    for (; count != 0; c++, count--) {
-        switch (c->type) {
+    count = *(s32 *)prims;
+    prims = (PrimList *)((s32 *)prims + 1);
+    for (; count != 0; prims++, count--) {
+        switch (prims->type) {
         case 0x24:
-            groundPaintFT3(verts, c->count, c->data, ground->cells);
+            groundPaintFT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x2C:
-            groundPaintFT4(verts, c->count, c->data, ground->cells);
+            groundPaintFT4(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x34:
-            groundPaintGT3(verts, c->count, c->data, ground->cells);
+            groundPaintGT3(verts, prims->count, prims->data, ground->cells);
             break;
         case 0x3C:
-            groundPaintGT4(verts, c->count, c->data, ground->cells);
+            groundPaintGT4(verts, prims->count, prims->data, ground->cells);
             break;
         }
     }
@@ -630,58 +630,54 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&flag);
-        if (flag & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d0);
-        gte_ldv0(&v1);
-        gte_rtps();
-        gte_stflg(&flag);
-        if (flag & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d1);
-        gte_ldv0(&v2);
-        gte_rtps();
-        gte_stflg(&flag);
-        if (flag & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d2);
-        *&p->uv0 = *&f->uv0;
-        *&p->uv1 = *&f->uv1;
-        gte_stsxy3_gt3(p);
-        gte_avsz3();
-        *&p->uv2 = *&f->uv2;
-        *&p->uv3 = *&f->uv3;
-        ((u8 *)p)[3] = 9;
-        gte_stotz(&otz);
-        otz >>= gDepthShift;
-        if ((otz >> (14 - gDepthShift)) == 0) {
-            gte_ldv0(&v3);
+        if (!(flag & 0x80000000)) {
+            gte_stdp(&d0);
+            gte_ldv0(&v1);
             gte_rtps();
-            gte_stdp(&d3);
-            gte_stsxy(&p->x3);
-            *&p->uv0 = *&f->uv0;
-            *&p->uv1 = *&f->uv1;
-            *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
-            DpqColor(&f->c0, d0, &p->c0);
-            DpqColor(&f->c1, d1, &p->c1);
-            DpqColor(&f->c2, d2, &p->c2);
-            DpqColor(&f->c3, d3, &p->c3);
-            ((u8 *)p)[3] = 12;
-            p->c0.cd = 0x3C;
-            q = &ot[otz];
-            AddPrim(q + 200, p);
-            p++;
-            a = &u1; /* two unused stack slots, as in the original */
-            b = a;
-            a = b;
-            a = &u2;
-            b = a;
-            a = b;
+            gte_stflg(&flag);
+            if (!(flag & 0x80000000)) {
+                gte_stdp(&d1);
+                gte_ldv0(&v2);
+                gte_rtps();
+                gte_stflg(&flag);
+                if (!(flag & 0x80000000)) {
+                    gte_stdp(&d2);
+                    *&p->uv0 = *&f->uv0;
+                    *&p->uv1 = *&f->uv1;
+                    gte_stsxy3_gt3(p);
+                    gte_avsz3();
+                    *&p->uv2 = *&f->uv2;
+                    *&p->uv3 = *&f->uv3;
+                    ((u8 *)p)[3] = 9;
+                    gte_stotz(&otz);
+                    otz >>= gDepthShift;
+                    if ((otz >> (14 - gDepthShift)) == 0) {
+                        gte_ldv0(&v3);
+                        gte_rtps();
+                        gte_stdp(&d3);
+                        gte_stsxy(&p->x3);
+                        *&p->uv0 = *&f->uv0;
+                        *&p->uv1 = *&f->uv1;
+                        *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
+                        DpqColor(&f->c0, d0, &p->c0);
+                        DpqColor(&f->c1, d1, &p->c1);
+                        DpqColor(&f->c2, d2, &p->c2);
+                        DpqColor(&f->c3, d3, &p->c3);
+                        ((u8 *)p)[3] = 12;
+                        p->c0.cd = 0x3C;
+                        q = &ot[otz];
+                        AddPrim(q + 200, p);
+                        p++;
+                        a = &u1; /* two unused stack slots, as in the original */
+                        b = a;
+                        a = b;
+                        a = &u2;
+                        b = a;
+                        a = b;
+                    }
+                }
+            }
         }
-    next:
         n--;
         f++;
     }
@@ -764,52 +760,48 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&d[0]);
-        if (d[0] & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d[1]);
-        gte_ldv0(&v1);
-        gte_rtps();
-        gte_stflg(&d[0]);
-        if (d[0] & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d[2]);
-        gte_ldv0(&v2);
-        gte_rtps();
-        gte_stflg(&d[0]);
-        if (d[0] & 0x80000000) {
-            goto next;
-        }
-        gte_stdp(&d[3]);
-        *&p->uv0 = *&f->uv0;
-        *&p->uv1 = *&f->uv1;
-        gte_stsxy3_gt3(p);
-        gte_avsz3();
-        *&p->uv2 = *&f->uv2;
-        *&p->uv3 = *&f->uv3;
-        ((u8 *)p)[3] = 9;
-        gte_stotz(&d[4]);
-        d[4] >>= gDepthShift;
-        if ((d[4] >> (14 - gDepthShift)) == 0) {
-                gte_ldv0(&v3);
+        if (!(d[0] & 0x80000000)) {
+            gte_stdp(&d[1]);
+            gte_ldv0(&v1);
+            gte_rtps();
+            gte_stflg(&d[0]);
+            if (!(d[0] & 0x80000000)) {
+                gte_stdp(&d[2]);
+                gte_ldv0(&v2);
                 gte_rtps();
-                gte_stdp(&d[5]);
-                gte_stsxy(&p->x3);
-                *&p->uv0 = *&f->uv0;
-                *&p->uv1 = *&f->uv1;
-                *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
-                *(u32 *)&p->c0 = *(u32 *)&f->c0;
-                *(u32 *)&p->c1 = *(u32 *)&f->c1;
-                *(u32 *)&p->c2 = *(u32 *)&f->c2;
-                *(u32 *)&p->c3 = *(u32 *)&f->c3;
-                ((u8 *)p)[3] = 12;
-                p->c0.cd = 0x3C;
-                q = &ot[d[4]];
-                AddPrim(q + 200, p);
-                p++;
+                gte_stflg(&d[0]);
+                if (!(d[0] & 0x80000000)) {
+                    gte_stdp(&d[3]);
+                    *&p->uv0 = *&f->uv0;
+                    *&p->uv1 = *&f->uv1;
+                    gte_stsxy3_gt3(p);
+                    gte_avsz3();
+                    *&p->uv2 = *&f->uv2;
+                    *&p->uv3 = *&f->uv3;
+                    ((u8 *)p)[3] = 9;
+                    gte_stotz(&d[4]);
+                    d[4] >>= gDepthShift;
+                    if ((d[4] >> (14 - gDepthShift)) == 0) {
+                            gte_ldv0(&v3);
+                            gte_rtps();
+                            gte_stdp(&d[5]);
+                            gte_stsxy(&p->x3);
+                            *&p->uv0 = *&f->uv0;
+                            *&p->uv1 = *&f->uv1;
+                            *(u32 *)&p->uv2 = *(u32 *)&f->uv2;
+                            *(u32 *)&p->c0 = *(u32 *)&f->c0;
+                            *(u32 *)&p->c1 = *(u32 *)&f->c1;
+                            *(u32 *)&p->c2 = *(u32 *)&f->c2;
+                            *(u32 *)&p->c3 = *(u32 *)&f->c3;
+                            ((u8 *)p)[3] = 12;
+                            p->c0.cd = 0x3C;
+                            q = &ot[d[4]];
+                            AddPrim(q + 200, p);
+                            p++;
+                    }
+                }
+            }
         }
-next:
         n--;
         f++;
     }

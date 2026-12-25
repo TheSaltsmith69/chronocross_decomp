@@ -91,7 +91,7 @@ ShardMover *particleMakeAll(s32);
 
 void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *task);
-void dissolveTask(Dissolve *t);
+void dissolveTask(Dissolve *dissolve);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -103,8 +103,8 @@ s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
     BattleChar *h;
     BattleChar *h2;
-    Dissolve *t;
-    Actor *o;
+    Dissolve *dissolve;
+    Actor *actor;
 
     switch (mode) {
     case EFC_NEGAPOSI:
@@ -112,22 +112,22 @@ s32 programMain(s32 mode, EffectMsg *msg) {
         break;
     case EFC_TARGET_CRASH:
         h = lookupTarget(0);
-        t = taskAllocMust(0x14, dissolveTask);
-        t->time = 0;
-        t->duration = msg->u[2];
-        t->target = h;
-        t->travel = msg->u[4];
-        t->range = msg->u[5];
-        t->yofs = msg->u[6];
-        t->rate = msg->b[14];
-        t->odds = msg->b[15];
+        dissolve = taskAllocMust(0x14, dissolveTask);
+        dissolve->time = 0;
+        dissolve->duration = msg->u[2];
+        dissolve->target = h;
+        dissolve->travel = msg->u[4];
+        dissolve->range = msg->u[5];
+        dissolve->yofs = msg->u[6];
+        dissolve->rate = msg->b[14];
+        dissolve->odds = msg->b[15];
         break;
     case 0x59:
         h2 = lookupTarget(msg->h[5]);
         if (h2 != NULL) {
-            o = h2->actor;
-            o->loop = msg->u[6];
-            o->scriptSpeed = msg->u[7] + 0x40;
+            actor = h2->actor;
+            actor->loop = msg->u[6];
+            actor->scriptSpeed = msg->u[7] + 0x40;
             actorStartMotion(h2->actor, msg->h[4], 0x20);
         }
         break;
@@ -239,21 +239,21 @@ void screenNegativeTask(s16 *task) {
 }
 
 /* Dissolve a model over time. */
-void dissolveTask(Dissolve *t) {
-    Actor *actor = t->target->actor;
+void dissolveTask(Dissolve *dissolve) {
+    Actor *actor = dissolve->target->actor;
     s32 n, b;
 
-    t->time += gFrames;
-    n = t->time;
-    if (t->duration < n) {
-        taskFree(t);
+    dissolve->time += gFrames;
+    n = dissolve->time;
+    if (dissolve->duration < n) {
+        taskFree(dissolve);
     } else {
-        b = t->travel;
-        b -= b * n / t->duration;
+        b = dissolve->travel;
+        b -= b * n / dissolve->duration;
         actorUpdateMotion(actor);
         actorBoneMatrices(actor);
         actorWorldMatrices(actor);
-        dissolveDraw(actor, b + t->range, t->range, t->yofs, t->rate, t->odds);
+        dissolveDraw(actor, b + dissolve->range, dissolve->range, dissolve->yofs, dissolve->rate, dissolve->odds);
     }
     if (gDissolveGen != 0) {
         gDissolveGen->time += gFrames;
