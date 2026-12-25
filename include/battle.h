@@ -457,7 +457,7 @@ Particle *func_80034024(ParticleGen *);      /* make a particle */
 void func_8003B210(void *task);              /* run it now */
 void func_8003BC80(s32);
 void func_8003F940(s32 name, s32, s32, s32);
-void func_8004A87C(s32, s32 sound, s32 volume);
+void func_8004A87C(s32 song, s32 frames, s32 volume);
 void func_800957BC(Actor *);
 
 extern u8 D_8006B238;            /* the files of an attack are in memory */

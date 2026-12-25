@@ -262,14 +262,14 @@ void func_80043F90(DiscSetup *);
 char *func_80044A88(s32 file);   /* its name on the PC */
 s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
 void *func_80048C00(char *name, s32 *size);  /* read a file of the PC */
-void func_80049F90(void);
-s32 func_80049FD0(void *sounds);
+s32 func_80049F90(void);         /* start the sound driver */
+s32 func_80049FD0(void *sounds);        /* the file with the sounds */
 u32 func_8004A030(void *song);          /* start a song */
-void func_8004A058(s32);
-void func_8004A8B4(s32, s32 frames, s32 from, s32 to);   /* change the volume */
+void func_8004A058(s32 song);           /* stop it */
+void func_8004A8B4(s32 song, s32 frames, s32 from, s32 to);   /* change the volume */
 s32 func_8004AC70(void);         /* the sound processor is still getting data */
-s32 func_8004AC80(void);
-s32 func_8004ACA0(void *src, u32 size, s32);   /* give it some */
+s32 func_8004AC80(void);         /* the next file with instruments comes in pieces: */
+s32 func_8004ACA0(void *src, u32 size, s32 wait);   /* give it some */
 u8 *func_800479AC(void);         /* the next piece of the file that is loading */
 u16 func_80047E18(u8 *piece);    /* done with it */
 void func_8009C60C(void);
@@ -284,9 +284,9 @@ void func_800307CC(u8 narrow);   /* letters for func_8002FE30: 6 pixels instead 
 void func_80032DD0(void);
 void func_80033530(s32 *tim);    /* load a TIM picture */
 u32 func_800339DC(void *file);   /* its size when it is unpacked */
-void func_8004A26C(s32, s32);
-void func_8004A5E4(s32, s32 voices, s32 volume);
-void func_8004A6D0(s32, s32 voices, s32 pan);
+void func_8004A26C(s32 tag, s32 voices);    /* stop sounds */
+void func_8004A5E4(s32 tag, s32 voices, s32 volume);
+void func_8004A6D0(s32 tag, s32 voices, s32 pan);
 void func_8008EF24(Model *, s32);
 void func_8008EF68(Model *, s32);
 s32 func_8009950C(Actor *, u32 *ot);
