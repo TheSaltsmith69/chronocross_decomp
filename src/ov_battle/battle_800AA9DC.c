@@ -516,7 +516,7 @@ void func_800AC0F8(MoveTask *t) {
 void func_800AC1D8(Actor *a, s32 time, SVECTOR *to) {
     s32 n = time + a->late;
 
-    a->h144 = time;
+    a->moveTime = time;
     if (n > 0) {
         MoveTask *t = func_8009C9F4(a, func_800AC0F8);
 
@@ -765,7 +765,7 @@ s32 func_800ACADC(Actor *a) {
     t->angle = arg[5] * abs(a->late);
     t->out = (u16 *)func_8009AAE0(a, arg[6]);
     t->center = c;
-    a->h144 = s;
+    a->moveTime = s;
     return 8;
 }
 
@@ -1164,7 +1164,7 @@ s32 func_800AE02C(Actor *a) {
     d[1] = top.vz >> 12;
     d[2] = top.vy >> 12;
     func_800ADF14(a, t);
-    a->h144 = arg[3];
+    a->moveTime = arg[3];
     return 4;
 }
 
@@ -1181,7 +1181,7 @@ s32 func_800AE11C(Actor *a) {
     t = func_800ADBEC(a, &v, arg[2]);
     t->time += a->late;
     func_800ADF14(a, t);
-    a->h144 = arg[2];
+    a->moveTime = arg[2];
     return 3;
 }
 
@@ -1198,7 +1198,7 @@ s32 func_800AE1C0(Actor *a) {
     t = func_800ADD8C(a, &v, arg[2]);
     t->time += a->late;
     func_800ADF14(a, t);
-    a->h144 = arg[2];
+    a->moveTime = arg[2];
     return 3;
 }
 

@@ -219,10 +219,11 @@ typedef struct Actor {
     s16 *args;        /* 0x108, script command that is running; [0] is its code */
     struct Actor *w10C; /* the one that has taken this one over */
     s16 late;         /* 0x110, below 0: the command starts that many frames too late */
-    s16 h112;
-    s32 w114[4];
+    s16 depth;        /* 0x112, how many calls the script is in */
+    s16 *calls[4];    /* 0x114, the commands it goes back to */
     s16 vars[16];     /* 0x124, variables of the script */
-    s16 h144, h146;
+    s16 moveTime;     /* 0x144, frames of the last movement a script started */
+    s16 h146;
     TrailList trails[8]; /* 0x148, four for each hand */
     s16 trail[2];     /* 0x1A8, the list each hand uses now, -1: none */
     u16 trailBlend;   /* 0x1AC, 1 + the way to blend */
@@ -575,6 +576,8 @@ BattleChar *func_80030934(s32 index);
 BattleChar *func_80030968(s32 index);
 BattleChar *func_8003099C(s32 index);
 BattleChar *func_800309D0(s32 index);
+BattleChar *func_80030A04(s32 index);
+BattleChar *func_80030A38(s32 index);
 Actor *func_80031AC0(MATRIX *m, s32, s32);
 void func_80032C5C(Resource *);
 s32 func_8003332C(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);   /* load pictures */
