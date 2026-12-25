@@ -262,48 +262,48 @@ void boneListWorldMatrices(Actor *actor, s16 n, s16 *list, s16 frames) {
 }
 
 /* A count and that many offsets: to pointers, ... */
-void offsetsToPointers(s32 *p) {
+void offsetsToPointers(s32 *table) {
     s32 base;
     s32 n;
     s32 v;
 
-    base = (s32)p;
-    n = p[0];
-    p++;
-    if (p[0] < 0) {
+    base = (s32)table;
+    n = table[0];
+    table++;
+    if (table[0] < 0) {
         return;
     }
     while (--n != -1) {
-        v = *p;
+        v = *table;
         if (v != 0) {
-            *p = v + base;
-            p++;
+            *table = v + base;
+            table++;
         }
     }
 }
 
 /* ... and back. */
-void pointersToOffsets(s32 *p) {
-    s32 base = (s32)p;
-    s32 n = p[0];
+void pointersToOffsets(s32 *table) {
+    s32 base = (s32)table;
+    s32 n = table[0];
     s32 v;
 
-    p = p + 1;
-    if (*p >= 0) {
+    table = table + 1;
+    if (*table >= 0) {
         return;
     }
     while (--n != -1) {
-        v = *p;
+        v = *table;
         if (v) {
-            *p = v - base;
-            p++;
+            *table = v - base;
+            table++;
         }
     }
 }
 
-void meshesToPointers(s32 *p);
-void meshesToOffsets(s32 *p);
-void motionsToOffsets(s32 *p, s32 nbones);
+void meshesToPointers(s32 *table);
+void meshesToOffsets(s32 *table);
+void motionsToOffsets(s32 *table, s32 nbones);
 /* A file of a character: offsets to pointers, ... */
 void actorFileToPointers(void *data) {
     ActorFile *file = data;
@@ -340,65 +340,65 @@ void actorFileToOffsets(void *data) {
 }
 
 /* The meshes: to pointers, ... */
-void meshesToPointers(s32 *p) {
-    s32 *h = p;
-    s32 base = (s32)p;
-    s32 n = *p++;
+void meshesToPointers(s32 *table) {
+    s32 *h = table;
+    s32 base = (s32)table;
+    s32 n = *table++;
     s32 count, address, b;
 
     do {
-        *p++ += base;
+        *table++ += base;
     } while (--n != 0);
-    p += 2;
+    table += 2;
     n = *h;
     do {
-        address = *p + base;                  /* ActorMesh */
-        *p++ = address;
-        b = *p + base;
-        *p++ = b;
-        *p++ += base;
-        count = *p++;
-        *p++ += b;
-        p += count;                         /* corners with one bone */
-        count = *p++;
-        *p++ += b;
-        p += count * 3;                     /* with two: 3 words each */
-        count = *p++;
+        address = *table + base;                  /* ActorMesh */
+        *table++ = address;
+        b = *table + base;
+        *table++ = b;
+        *table++ += base;
+        count = *table++;
+        *table++ += b;
+        table += count;                         /* corners with one bone */
+        count = *table++;
+        *table++ += b;
+        table += count * 3;                     /* with two: 3 words each */
+        count = *table++;
         do {
-            p++;                        /* PrimList */
-            *p++ += address;
+            table++;                        /* PrimList */
+            *table++ += address;
         } while (--count != 0);
     } while (--n != 0);
 }
 
 /* ... and back. */
-void meshesToOffsets(s32 *p) {
-    s32 *h = p;
-    s32 base = (s32)p;
-    s32 n = *p++;
+void meshesToOffsets(s32 *table) {
+    s32 *h = table;
+    s32 base = (s32)table;
+    s32 n = *table++;
     s32 count, address, b;
 
     do {
-        *p++ -= base;
+        *table++ -= base;
     } while (--n != 0);
-    p += 2;
+    table += 2;
     n = *h;
     do {
-        address = p[0];
-        b = p[1];
-        *p++ = address - base;
-        *p++ -= base;
-        *p++ -= base;
-        count = *p++;
-        *p++ -= b;
-        p += count;
-        count = *p++;
-        *p++ -= b;
-        p += count * 3;
-        count = *p++;
+        address = table[0];
+        b = table[1];
+        *table++ = address - base;
+        *table++ -= base;
+        *table++ -= base;
+        count = *table++;
+        *table++ -= b;
+        table += count;
+        count = *table++;
+        *table++ -= b;
+        table += count * 3;
+        count = *table++;
         do {
-            p++;
-            *p++ -= address;
+            table++;
+            *table++ -= address;
         } while (--count != 0);
     } while (--n != 0);
 }
@@ -432,7 +432,7 @@ void motionsToPointers(void *motions, s32 nbones) {
 }
 
 /* ... and back. */
-void motionsToOffsets(s32 *p, s32 nbones) {
+void motionsToOffsets(s32 *table, s32 nbones) {
     s32 base;
     s32 n;
     s32 nkeys;
@@ -440,20 +440,20 @@ void motionsToOffsets(s32 *p, s32 nbones) {
     s32 *motion;
     s32 *key;
 
-    base = (s32)p;
-    n = *p;
-    p++;
+    base = (s32)table;
+    n = *table;
+    table++;
     bits = BITS_WORDS(nbones) * 4;
     do {
-        motion = (s32 *)*p;
-        *p = (s32)motion - base;
+        motion = (s32 *)*table;
+        *table = (s32)motion - base;
         key = motion;
         nkeys = *key++;
         key = (s32 *)((u8 *)key + bits);
         do {
             *key++ -= (s32)motion;
         } while (--nkeys != 0);
-        p++;
+        table++;
     } while (--n != 0);
 }
 
@@ -614,20 +614,20 @@ void actorFreeResources(Actor *actor) {
 }
 
 /* Give it a copy of itself that can have other values, for its shadow, ... */
-void actorAddShadowCopy(Actor *a, s32 top) {
-    s32 n = actorFileCountBones(a->model);
+void actorAddShadowCopy(Actor *original, s32 top) {
+    s32 n = actorFileCountBones(original->model);
     Actor *actor;
     s32 i;
 
-    if (a->other == NULL) {
+    if (original->other == NULL) {
         memNameNext("OBJHEAD SHADOW");
         actor = memAlloc(n * sizeof(Bone) + sizeof(Actor), top, 4);
-        *actor = *a;
+        *actor = *original;
         actor->bones = (Bone *)(actor + 1);
         for (i = 0; i < actor->nbones; i++) {
-            actor->bones[i] = a->bones[i];
+            actor->bones[i] = original->bones[i];
         }
-        a->other = actor;
+        original->other = actor;
     }
 }
 

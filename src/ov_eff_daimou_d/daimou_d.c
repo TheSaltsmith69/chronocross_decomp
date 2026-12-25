@@ -21,7 +21,7 @@ void commandErase(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm);
+void skinMoveVertex(SVECTOR *from, SVECTOR *to, CVECTOR *nrm);
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
 void colorCopy(s32 unusedArg, u8 *to, u8 *from);
 void actorDrawSkinned(Actor *actor, u32 *ot);
@@ -154,7 +154,7 @@ void programEnd(void) {
 }
 
 /* Moves a vertex while the model is skinned. */
-void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm) {
+void skinMoveVertex(SVECTOR *from, SVECTOR *to, CVECTOR *nrm) {
     s32 startY;
     VECTOR unused;
     s32 height;
@@ -162,14 +162,14 @@ void skinMoveVertex(SVECTOR *in, SVECTOR *out, CVECTOR *nrm) {
     unused.vx = unused.vy = unused.vz = 0;
     if (gCommandNow == 0x180) {
 {
-        startY = in->vy;
+        startY = from->vy;
         height = startY;
 }
         if (height >= -0xC7) {
             height += 0xC8;
-            out->vx = in->vx + (height * (s8)nrm->r >> 8);
-            out->vz = in->vz + (height * (s8)nrm->b >> 8);
-            out->vy = 0;
+            to->vx = from->vx + (height * (s8)nrm->r >> 8);
+            to->vz = from->vz + (height * (s8)nrm->b >> 8);
+            to->vy = 0;
         }
     }
 }

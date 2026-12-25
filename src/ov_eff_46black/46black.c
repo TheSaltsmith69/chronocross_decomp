@@ -121,18 +121,18 @@ void commandEfEnd();
 void particleDrawSwirling(Particle *particle);
 void programStart(void);
 void programEnd(void);
-void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
-void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
-void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no);
+void swirlVertex(SVECTOR *out, SVECTOR *vert, s32 t);
+void swirlGroundVertex(SVECTOR *out, SVECTOR *vert, s32 t);
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outNormals);
 void actorDrawSkinned(Actor *actor, u32 *ot);
 void modelDrawSwirling(Model *model, u32 *ot);
-void swirlGroundDraw(SwirlGround *p, s32 ot);
-void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot);
-void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot);
-void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot);
-void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot);
-void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r);
-void swirlGroundDrawFogCells(Cell *fc, s32 *ot, SVECTOR *r);
+void swirlGroundDraw(SwirlGround *ground, s32 ot);
+void swirlGroundDrawFT3(SVECTOR *verts, u16 cnt, FaceFT3 *face, s32 *ot);
+void swirlGroundDrawFogGT3(SVECTOR *verts, u16 cnt, FaceGT3 *face, s32 *ot);
+void swirlGroundDrawFogFT3(SVECTOR *verts, u16 cnt, FaceFT3 *face, s32 *ot);
+void swirlGroundDrawGT3(SVECTOR *verts, u16 cnt, FaceGT3 *face, s32 *ot);
+void swirlGroundDrawCells(Cell *cells, s32 *ot, SVECTOR *r);
+void swirlGroundDrawFogCells(Cell *cells, s32 *ot, SVECTOR *r);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_TARGET_START/EFC_BG_START/EFC_EF_END run the
  * effects, others go to the default handler. Modes 0, EFC_TARGET_START, EFC_BG_START, EFC_EF_END, 1 return `ret` unset
@@ -364,59 +364,59 @@ void programEnd(void) {
 
 /* Move a vertex of a target on its way into the middle: after a wait that grows with the distance it goes in and up to
  * 200 above the ground, turning around the middle. */
-void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
+void swirlVertex(SVECTOR *out, SVECTOR *vert, s32 t) {
     SVECTOR way;
     VECTOR moved;
     s32 k, n;
 
-    n = SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
-    way.vx = -v->vx;
-    way.vy = -0xC8 - v->vy;
-    way.vz = -v->vz;
+    n = SquareRoot0(vert->vx * vert->vx + vert->vy * vert->vy + vert->vz * vert->vz);
+    way.vx = -vert->vx;
+    way.vy = -0xC8 - vert->vy;
+    way.vz = -vert->vz;
     k = t - (n >> gTargetWait);
     if (k < 0) {
         k = 0;
     }
     if (k <= gTargetFrames) {
-        moved.vx = v->vx + way.vx / gTargetFrames * k;
-        moved.vy = v->vy + way.vy / gTargetFrames * k;
-        moved.vz = v->vz + way.vz / gTargetFrames * k;
-        o->vx = (moved.vz * rsin(k << gTargetRoll) >> 12) + (moved.vx * rcos(k << gTargetRoll) >> 12);
-        o->vy = moved.vy;
-        o->vz = (moved.vz * rcos(k << gTargetRoll) >> 12) - (moved.vx * rsin(k << gTargetRoll) >> 12);
+        moved.vx = vert->vx + way.vx / gTargetFrames * k;
+        moved.vy = vert->vy + way.vy / gTargetFrames * k;
+        moved.vz = vert->vz + way.vz / gTargetFrames * k;
+        out->vx = (moved.vz * rsin(k << gTargetRoll) >> 12) + (moved.vx * rcos(k << gTargetRoll) >> 12);
+        out->vy = moved.vy;
+        out->vz = (moved.vz * rcos(k << gTargetRoll) >> 12) - (moved.vx * rsin(k << gTargetRoll) >> 12);
     } else {
-        o->vx = 0;
-        o->vy = -0xC8;
-        o->vz = 0;
+        out->vx = 0;
+        out->vy = -0xC8;
+        out->vz = 0;
     }
 }
 
 /* Move a vertex of the ground on its way into the middle: after a wait that grows with the distance it goes in and up
  * to 200 above the ground, turning around the middle. */
-void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
+void swirlGroundVertex(SVECTOR *out, SVECTOR *vert, s32 t) {
     SVECTOR way;
     VECTOR moved;
     s32 k, n;
 
-    n = SquareRoot0(v->vx * v->vx + v->vy * v->vy + v->vz * v->vz);
-    way.vx = -v->vx;
-    way.vy = -0xC8 - v->vy;
-    way.vz = -v->vz;
+    n = SquareRoot0(vert->vx * vert->vx + vert->vy * vert->vy + vert->vz * vert->vz);
+    way.vx = -vert->vx;
+    way.vy = -0xC8 - vert->vy;
+    way.vz = -vert->vz;
     k = t - (n >> gGroundWait);
     if (k < 0) {
         k = 0;
     }
     if (k <= gGroundFrames) {
-        moved.vx = v->vx + way.vx / gGroundFrames * k;
-        moved.vy = v->vy + way.vy / gGroundFrames * k;
-        moved.vz = v->vz + way.vz / gGroundFrames * k;
-        o->vx = (moved.vz * rsin(k << gGroundRoll) >> 12) + (moved.vx * rcos(k << gGroundRoll) >> 12);
-        o->vy = moved.vy;
-        o->vz = (moved.vz * rcos(k << gGroundRoll) >> 12) - (moved.vx * rsin(k << gGroundRoll) >> 12);
+        moved.vx = vert->vx + way.vx / gGroundFrames * k;
+        moved.vy = vert->vy + way.vy / gGroundFrames * k;
+        moved.vz = vert->vz + way.vz / gGroundFrames * k;
+        out->vx = (moved.vz * rsin(k << gGroundRoll) >> 12) + (moved.vx * rcos(k << gGroundRoll) >> 12);
+        out->vy = moved.vy;
+        out->vz = (moved.vz * rcos(k << gGroundRoll) >> 12) - (moved.vx * rsin(k << gGroundRoll) >> 12);
     } else {
-        o->vx = 0;
-        o->vy = -0xC8;
-        o->vz = 0;
+        out->vx = 0;
+        out->vy = -0xC8;
+        out->vz = 0;
     }
 }
 
@@ -431,7 +431,7 @@ void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals like the program does; swirlVertex then moves every vertex. */
-void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
+void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outNormals) {
     SVECTOR pad;
     CVECTOR packed;
     SVECTOR v, place0, place1;
@@ -470,7 +470,7 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
             packed.r = (u16)v.vx >> 5;
             packed.g = (u16)v.vy >> 5;
             packed.b = (u16)v.vz >> 5;
-            *no++ = packed;
+            *outNormals++ = packed;
             gte_ldv0(vert);
             gte_rt();
             vert++;
@@ -505,7 +505,7 @@ void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no) {
             packed.r = (u16)v.vx >> 5;
             packed.g = (u16)v.vy >> 5;
             packed.b = (u16)v.vz >> 5;
-            *no++ = packed;
+            *outNormals++ = packed;
             gte_ldv0(vert);
             gte_rt();
             vert++;
@@ -589,26 +589,26 @@ void modelDrawSwirling(Model *model, u32 *ot) {
 }
 
 /* Draw the ground while it swirls, with or without fog. */
-void swirlGroundDraw(SwirlGround *p, s32 ot) {
+void swirlGroundDraw(SwirlGround *ground, s32 ot) {
     SVECTOR z;
     CVECTOR color;
 
     memset(&z, 0, 8);
     gSwirlBlend = 0;
-    gSwirlTranslucent = p->flags & 2;
-    color.r = p->b;
-    color.g = p->g;
-    color.b = p->r;
+    gSwirlTranslucent = ground->flags & 2;
+    color.r = ground->b;
+    color.g = ground->g;
+    color.b = ground->r;
     gSwirlDepth = 0x64;
     gSwirlColor = *(s32 *)&color;
     if (gFogOn == 0) {
-        swirlGroundDrawFT3(p->verts, p->nprims4, p->prims4, (s32 *)ot);
-        swirlGroundDrawCells(p->cells, (s32 *)ot, &z);
-        swirlGroundDrawGT3(p->verts, p->nprims20, p->prims20, (s32 *)ot);
+        swirlGroundDrawFT3(ground->verts, ground->nprims4, ground->prims4, (s32 *)ot);
+        swirlGroundDrawCells(ground->cells, (s32 *)ot, &z);
+        swirlGroundDrawGT3(ground->verts, ground->nprims20, ground->prims20, (s32 *)ot);
     } else {
-        swirlGroundDrawFogFT3(p->verts, p->nprims4, p->prims4, (s32 *)ot);
-        swirlGroundDrawFogCells(p->cells, (s32 *)ot, &z);
-        swirlGroundDrawFogGT3(p->verts, p->nprims20, p->prims20, (s32 *)ot);
+        swirlGroundDrawFogFT3(ground->verts, ground->nprims4, ground->prims4, (s32 *)ot);
+        swirlGroundDrawFogCells(ground->cells, (s32 *)ot, &z);
+        swirlGroundDrawFogGT3(ground->verts, ground->nprims20, ground->prims20, (s32 *)ot);
     }
 }
 
@@ -625,7 +625,7 @@ void swirlGroundDraw(SwirlGround *p, s32 ot) {
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the plain textured triangles of the ground. */
-void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
+void swirlGroundDrawFT3(SVECTOR *verts, u16 cnt, FaceFT3 *face, s32 *ot) {
     CVECTOR mixed;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -637,10 +637,10 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
     u32 col = gSwirlColor;
     s32 n = cnt;
 
-    for (; n != 0; n--, f++) {
-        v0 = vt[f->i1];
-        v1 = vt[f->i2];
-        v2 = vt[f->i0];
+    for (; n != 0; n--, face++) {
+        v0 = verts[face->i1];
+        v1 = verts[face->i2];
+        v2 = verts[face->i0];
         swirlGroundVertex(&v0, &v0, gGroundTime);
         swirlGroundVertex(&v1, &v1, gGroundTime);
         swirlGroundVertex(&v2, &v2, gGroundTime);
@@ -657,12 +657,12 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        *(s32 *)&poly->uv0 = f->uv0;
-        *(s32 *)&poly->uv1 = f->uv1;
-        poly->uv2 = f->uv2;
-        mixed.r = (((col >> 16) & 0xFF) * f->c.r) >> 7;
-        mixed.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
-        mixed.b = ((col & 0xFF) * f->c.b) >> 7;
+        *(s32 *)&poly->uv0 = face->uv0;
+        *(s32 *)&poly->uv1 = face->uv1;
+        poly->uv2 = face->uv2;
+        mixed.r = (((col >> 16) & 0xFF) * face->c.r) >> 7;
+        mixed.g = (((col >> 8) & 0xFF) * face->c.g) >> 7;
+        mixed.b = ((col & 0xFF) * face->c.b) >> 7;
         poly->c0 = mixed;
         ((P_TAG *)poly)->len = 7;
         poly->c0.cd = 0x24;
@@ -680,7 +680,7 @@ void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the shaded textured triangles of the ground with fog. */
-void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
+void swirlGroundDrawFogGT3(SVECTOR *verts, u16 cnt, FaceGT3 *face, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -692,10 +692,10 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
     u32 col = gSwirlColor;
     s32 n = cnt;
 
-    for (; n != 0; n--, f++) {
-        v0 = vt[f->i1];
-        v1 = vt[f->i2];
-        v2 = vt[f->i0];
+    for (; n != 0; n--, face++) {
+        v0 = verts[face->i1];
+        v1 = verts[face->i2];
+        v2 = verts[face->i0];
         swirlGroundVertex(&v0, &v0, gGroundTime);
         swirlGroundVertex(&v1, &v1, gGroundTime);
         swirlGroundVertex(&v2, &v2, gGroundTime);
@@ -712,18 +712,18 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        *(s32 *)&poly->uv0 = f->uv0;
-        *(s32 *)&poly->uv1 = f->uv1;
-        *(u16 *)&poly->uv2 = f->uv2;
-        c0.r = (((col >> 16) & 0xFF) * f->c0.r) >> 7;
-        c0.g = (((col >> 8) & 0xFF) * f->c0.g) >> 7;
-        c0.b = ((col & 0xFF) * f->c0.b) >> 7;
-        c1.r = (((col >> 16) & 0xFF) * f->c1.r) >> 7;
-        c1.g = (((col >> 8) & 0xFF) * f->c1.g) >> 7;
-        c1.b = ((col & 0xFF) * f->c1.b) >> 7;
-        c2.r = (((col >> 16) & 0xFF) * f->c2.r) >> 7;
-        c2.g = (((col >> 8) & 0xFF) * f->c2.g) >> 7;
-        c2.b = ((col & 0xFF) * f->c2.b) >> 7;
+        *(s32 *)&poly->uv0 = face->uv0;
+        *(s32 *)&poly->uv1 = face->uv1;
+        *(u16 *)&poly->uv2 = face->uv2;
+        c0.r = (((col >> 16) & 0xFF) * face->c0.r) >> 7;
+        c0.g = (((col >> 8) & 0xFF) * face->c0.g) >> 7;
+        c0.b = ((col & 0xFF) * face->c0.b) >> 7;
+        c1.r = (((col >> 16) & 0xFF) * face->c1.r) >> 7;
+        c1.g = (((col >> 8) & 0xFF) * face->c1.g) >> 7;
+        c1.b = ((col & 0xFF) * face->c1.b) >> 7;
+        c2.r = (((col >> 16) & 0xFF) * face->c2.r) >> 7;
+        c2.g = (((col >> 8) & 0xFF) * face->c2.g) >> 7;
+        c2.b = ((col & 0xFF) * face->c2.b) >> 7;
         gte_stdp(&depthPart);
         DpqColor(&c0, depthPart, &poly->c0);
         DpqColor(&c1, depthPart, &poly->c1);
@@ -741,7 +741,7 @@ void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
 }
 
 /* Draw the plain textured triangles of the ground with fog. */
-void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
+void swirlGroundDrawFogFT3(SVECTOR *verts, u16 cnt, FaceFT3 *face, s32 *ot) {
     CVECTOR mixed;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -755,10 +755,10 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
     s32 n = cnt;
     s32 y;
 
-    for (; n != 0; n--, f++) {
-        v0 = vt[f->i1];
-        v1 = vt[f->i2];
-        v2 = vt[f->i0];
+    for (; n != 0; n--, face++) {
+        v0 = verts[face->i1];
+        v1 = verts[face->i2];
+        v2 = verts[face->i0];
         swirlGroundVertex(&v0, &v0, gGroundTime);
         swirlGroundVertex(&v1, &v1, gGroundTime);
         swirlGroundVertex(&v2, &v2, gGroundTime);
@@ -776,16 +776,16 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        mixed.r = (((col >> 16) & 0xFF) * f->c.r) >> 7;
-        mixed.g = (((col >> 8) & 0xFF) * f->c.g) >> 7;
-        mixed.b = ((col & 0xFF) * f->c.b) >> 7;
+        mixed.r = (((col >> 16) & 0xFF) * face->c.r) >> 7;
+        mixed.g = (((col >> 8) & 0xFF) * face->c.g) >> 7;
+        mixed.b = ((col & 0xFF) * face->c.b) >> 7;
         gte_stdp(&depthPart);
         DpqColor(&mixed, depthPart, &poly->c0);
         DpqColor(&mixed, depthPart, &poly->c1);
         DpqColor(&mixed, depthPart, &poly->c2);
-        *(s32 *)&poly->uv0 = f->uv0;
-        *(s32 *)&poly->uv1 = f->uv1;
-        *(u16 *)&poly->uv2 = f->uv2;
+        *(s32 *)&poly->uv0 = face->uv0;
+        *(s32 *)&poly->uv1 = face->uv1;
+        *(u16 *)&poly->uv2 = face->uv2;
         poly->len = 9;
         poly->c0.cd = 0x34;
         AddPrim(ot + otz + ofs, poly);
@@ -799,7 +799,7 @@ void swirlGroundDrawFogFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot) {
 }
 
 /* Draw the shaded textured triangles of the ground. */
-void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
+void swirlGroundDrawGT3(SVECTOR *verts, u16 cnt, FaceGT3 *face, s32 *ot) {
     CVECTOR c0, c1, c2;
     SVECTOR v0, v1, v2;
     s32 pad[12];
@@ -811,10 +811,10 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
     u32 col = gSwirlColor;
     s32 n = cnt;
 
-    for (; n != 0; n--, f++) {
-        v0 = vt[f->i1];
-        v1 = vt[f->i2];
-        v2 = vt[f->i0];
+    for (; n != 0; n--, face++) {
+        v0 = verts[face->i1];
+        v1 = verts[face->i2];
+        v2 = verts[face->i0];
         swirlGroundVertex(&v0, &v0, gGroundTime);
         swirlGroundVertex(&v1, &v1, gGroundTime);
         swirlGroundVertex(&v2, &v2, gGroundTime);
@@ -831,18 +831,18 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        *(s32 *)&poly->uv0 = f->uv0;
-        *(s32 *)&poly->uv1 = f->uv1;
-        *(u16 *)&poly->uv2 = f->uv2;
-        c0.r = (((col >> 16) & 0xFF) * f->c0.r) >> 7;
-        c0.g = (((col >> 8) & 0xFF) * f->c0.g) >> 7;
-        c0.b = ((col & 0xFF) * f->c0.b) >> 7;
-        c1.r = (((col >> 16) & 0xFF) * f->c1.r) >> 7;
-        c1.g = (((col >> 8) & 0xFF) * f->c1.g) >> 7;
-        c1.b = ((col & 0xFF) * f->c1.b) >> 7;
-        c2.r = (((col >> 16) & 0xFF) * f->c2.r) >> 7;
-        c2.g = (((col >> 8) & 0xFF) * f->c2.g) >> 7;
-        c2.b = ((col & 0xFF) * f->c2.b) >> 7;
+        *(s32 *)&poly->uv0 = face->uv0;
+        *(s32 *)&poly->uv1 = face->uv1;
+        *(u16 *)&poly->uv2 = face->uv2;
+        c0.r = (((col >> 16) & 0xFF) * face->c0.r) >> 7;
+        c0.g = (((col >> 8) & 0xFF) * face->c0.g) >> 7;
+        c0.b = ((col & 0xFF) * face->c0.b) >> 7;
+        c1.r = (((col >> 16) & 0xFF) * face->c1.r) >> 7;
+        c1.g = (((col >> 8) & 0xFF) * face->c1.g) >> 7;
+        c1.b = ((col & 0xFF) * face->c1.b) >> 7;
+        c2.r = (((col >> 16) & 0xFF) * face->c2.r) >> 7;
+        c2.g = (((col >> 8) & 0xFF) * face->c2.g) >> 7;
+        c2.b = ((col & 0xFF) * face->c2.b) >> 7;
         poly->c0 = c0;
         poly->c1 = c1;
         poly->c2 = c2;
@@ -861,7 +861,7 @@ void swirlGroundDrawGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot) {
 #define gte_stsxy3(r0, r1, r2) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 0(%1); swc2 $14, 0(%2)" : : "r"(r0), "r"(r1), "r"(r2) : "memory")
 
 /* Draw the cells of the ground, without those in the rectangle r. */
-void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawCells(Cell *cells, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, otz;
@@ -910,7 +910,7 @@ void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) goto skip;
-        cell = &fc[i];
+        cell = &cells[i];
         *(s32 *)&poly->uv0 = *(s32 *)&cell->uv0;
         *(s32 *)&poly->uv1 = *(s32 *)&cell->uv1;
         poly->uv2 = cell->uv2;
@@ -953,7 +953,7 @@ void swirlGroundDrawCells(Cell *fc, s32 *ot, SVECTOR *r) {
 }
 
 /* Draw the cells of the ground with fog, without those in the rectangle r. */
-void swirlGroundDrawFogCells(Cell *fc, s32 *ot, SVECTOR *r) {
+void swirlGroundDrawFogCells(Cell *cells, s32 *ot, SVECTOR *r) {
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
     s32 flg, dp0, dp1, dp2, otz, dp3;
@@ -1021,7 +1021,7 @@ void swirlGroundDrawFogCells(Cell *fc, s32 *ot, SVECTOR *r) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) goto skip;
-        cell = &fc[i];
+        cell = &cells[i];
         c0.r = (((col >> 16) & 0xFF) * cell->c0.r) >> 7;
         c0.g = (((col >> 8) & 0xFF) * cell->c0.g) >> 7;
         c0.b = ((col & 0xFF) * cell->c0.b) >> 7;

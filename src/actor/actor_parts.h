@@ -53,14 +53,14 @@ void modelDrawLit(Model *model, u32 *ot);
 
 void modelFileToPointers(void *file);
 Model *modelCreate(void *file, s32 i, s32 top);
-ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end);
+ModelObject *modelCreateAt(ModelFile *file, s32 i, ModelObject *object, ModelObject *end);
 void modelFree(Model *model);
 void modelSetDraw(Model *model, void *draw);
 void modelMakeVertNormals(Model *model, s32 top);
 SVECTOR *modelMakeVertNormalsAt(Model *model, SVECTOR *mem, SVECTOR *end);
 void Kz_modelGetNormalPolygon(Model *model, s32 top);
 SVECTOR *Kz_modelSetNormalPolygon(Model *model, SVECTOR *mem, SVECTOR *end);
-void offsetsToPointers(s32 *p);
+void offsetsToPointers(s32 *table);
 void loadWhiteCluts(s32 x, s32 y);
 void actorBlink(Actor *actor);
 void updateBlinks(void);

@@ -14,10 +14,10 @@ extern s32 _card_status(s32);
 extern s32 _card_load(s32);
 
 /* Read one frame of a memory card and wait for it; 1: it worked. */
-static __inline__ s32 cardReadFrame(s32 ch, s32 sec, u8 *buf) {
+static __inline__ s32 cardReadFrame(s32 channel, s32 sec, u8 *buf) {
     _new_card();
-    if (_card_read(ch, sec, buf) == 1) {
-        while (!(_card_status(ch >> 4) & 1)) {
+    if (_card_read(channel, sec, buf) == 1) {
+        while (!(_card_status(channel >> 4) & 1)) {
         }
         return 1;
     }
@@ -25,15 +25,15 @@ static __inline__ s32 cardReadFrame(s32 ch, s32 sec, u8 *buf) {
 }
 
 /* Write frame 0, which begins with MC. */
-static __inline__ s32 cardWriteHead(s32 ch, u8 *buf) {
+static __inline__ s32 cardWriteHead(s32 channel, u8 *buf) {
     bzero(buf, 0x80);
     buf[0] = 'M';
     buf[1] = 'C';
-    return cardWriteChecked(ch, 0, buf);
+    return cardWriteChecked(channel, 0, buf);
 }
 
 /* Format a memory card: 15 free directory entries, 20 empty entries for broken frames, then the head. 1: it worked. */
-s32 _card_format(s32 ch) {
+s32 _card_format(s32 channel) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
@@ -45,7 +45,7 @@ s32 _card_format(s32 ch) {
         gCardFormatEntries[i].size = 0;
         gCardFormatEntries[i].next = 0xFFFF;
         *(Bytes32 *)gCardFormatFrame = *(Bytes32 *)entry;
-        if (cardWriteChecked(ch, i + 1, gCardFormatFrame) != 1) {
+        if (cardWriteChecked(channel, i + 1, gCardFormatFrame) != 1) {
             return 0;
         }
     }
@@ -53,22 +53,22 @@ s32 _card_format(s32 ch) {
         gCardFormatBroken[i] = -1;
         bzero(gCardFormatFrame, 0x80);
         *(Bytes4 *)gCardFormatFrame = *(Bytes4 *)&gCardFormatBroken[i];
-        if (cardWriteChecked(ch, i + 16, gCardFormatFrame) != 1) {
+        if (cardWriteChecked(channel, i + 16, gCardFormatFrame) != 1) {
             return 0;
         }
     }
-    if (cardWriteHead(ch, gCardFormatFrame) != 1) {
+    if (cardWriteHead(channel, gCardFormatFrame) != 1) {
         return 0;
     }
     bzero(gCardFormatFrame, 0x80);
-    if (cardReadFrame(ch, 0, gCardFormatFrame) != 1) {
+    if (cardReadFrame(channel, 0, gCardFormatFrame) != 1) {
         return 0;
     }
     _new_card();
-    if (_card_load(ch) != 1) {
+    if (_card_load(channel) != 1) {
         return 0;
     }
-    while (!(_card_status(ch >> 4) & 1)) {
+    while (!(_card_status(channel >> 4) & 1)) {
     }
     return 1;
 }

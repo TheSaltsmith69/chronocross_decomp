@@ -6,16 +6,16 @@
 
 extern s16 gScriptSharedVars[];                /* variables that all scripts share */
 
-/* A point of a smooth curve near three points (a B-spline): t = 0: halfway from p[0] to p[1], 0x1000: halfway from p[1] to p[2]. */
-void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *out) {
+/* A point of a smooth curve near three points (a B-spline): t = 0: halfway from points[0] to points[1], 0x1000: halfway from points[1] to points[2]. */
+void curveMiddlePoint(s32 t, SVECTOR *points, SVECTOR *out) {
     s32 rest = 0x1000 - t;
     s32 part0 = (rest * rest * 8) >> 12;
     s32 part1 = ((rest * t) >> 8) + 0x8000;
     s32 part2 = (t * t * 8) >> 12;
 
-    out->vx = (p[0].vx * part0 + p[1].vx * part1 + p[2].vx * part2) >> 16;
-    out->vy = (p[0].vy * part0 + p[1].vy * part1 + p[2].vy * part2) >> 16;
-    out->vz = (p[0].vz * part0 + p[1].vz * part1 + p[2].vz * part2) >> 16;
+    out->vx = (points[0].vx * part0 + points[1].vx * part1 + points[2].vx * part2) >> 16;
+    out->vy = (points[0].vy * part0 + points[1].vy * part1 + points[2].vy * part2) >> 16;
+    out->vz = (points[0].vz * part0 + points[1].vz * part1 + points[2].vz * part2) >> 16;
 }
 
 #define SHORT_ANGLE(d)                  \
@@ -27,14 +27,14 @@ void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *out) {
         }                               \
     }
 
-/* How far to turn from a to b, the short way round. */
-void rotDifference(SVECTOR *a, SVECTOR *b, SVECTOR *d) {
-    d->vx = b->vx - a->vx;
-    d->vy = b->vy - a->vy;
-    d->vz = b->vz - a->vz;
-    SHORT_ANGLE(d->vx)
-    SHORT_ANGLE(d->vy)
-    SHORT_ANGLE(d->vz)
+/* How far to turn from one rotation to another, the short way round. */
+void rotDifference(SVECTOR *from, SVECTOR *to, SVECTOR *out) {
+    out->vx = to->vx - from->vx;
+    out->vy = to->vy - from->vy;
+    out->vz = to->vz - from->vz;
+    SHORT_ANGLE(out->vx)
+    SHORT_ANGLE(out->vy)
+    SHORT_ANGLE(out->vz)
 }
 
 /* A variable of the character's script, 0x80: one that all share: its value, ... */
@@ -58,57 +58,57 @@ u8 *actorGetFileHead(Actor *actor) {
     return ((u8 **)actor->scripts)[1];
 }
 
-/* Direction and distance from a to b: on the ground, ... */
-void dirAndDistGround(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
+/* Direction and distance from one place to another: on the ground, ... */
+void dirAndDistGround(VECTOR *from, VECTOR *to, VECTOR *dir, s32 *dist) {
     VECTOR way;
 
-    way.vx = (b->vx - a->vx) >> 12;
-    way.vz = (b->vz - a->vz) >> 12;
+    way.vx = (to->vx - from->vx) >> 12;
+    way.vz = (to->vz - from->vz) >> 12;
     way.vy = 0;
     *dist = SquareRoot0(way.vx * way.vx + way.vz * way.vz);
     VectorNormal(&way, dir);
 }
 
 /* ... with the height, ... */
-void dirAndDist(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist) {
+void dirAndDist(VECTOR *from, VECTOR *to, VECTOR *dir, s32 *dist) {
     VECTOR way;
 
-    way.vx = (b->vx - a->vx) >> 12;
-    way.vz = (b->vz - a->vz) >> 12;
-    way.vy = (b->vy - a->vy) >> 12;
+    way.vx = (to->vx - from->vx) >> 12;
+    way.vz = (to->vz - from->vz) >> 12;
+    way.vy = (to->vy - from->vy) >> 12;
     *dist = SquareRoot0(way.vx * way.vx + way.vy * way.vy + way.vz * way.vz);
     VectorNormal(&way, dir);
 }
 
-/* ... until this point of a touches b. */
-void dirAndDistToTouch(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point) {
+/* ... until this point of mover touches the other character. */
+void dirAndDistToTouch(Actor *mover, Actor *touched, VECTOR *dir, s32 *dist, s16 point) {
     VECTOR from, to;
     s32 r, t;
 
-    dirAndDistGround(&a->pos, &b->pos, dir, dist);
-    actorGetPointPos(a, point, &from);
-    actorGetPointPos(b, POINT_HIT, &to);
-    from.vx -= a->pos.vx >> 12;
-    from.vz -= a->pos.vz >> 12;
+    dirAndDistGround(&mover->pos, &touched->pos, dir, dist);
+    actorGetPointPos(mover, point, &from);
+    actorGetPointPos(touched, POINT_HIT, &to);
+    from.vx -= mover->pos.vx >> 12;
+    from.vz -= mover->pos.vz >> 12;
     from.vy = 0;
     t = from.vx * from.vx + from.vz * from.vz;
-    to.vx -= b->pos.vx >> 12;
-    to.vz -= b->pos.vz >> 12;
+    to.vx -= touched->pos.vx >> 12;
+    to.vz -= touched->pos.vz >> 12;
     to.vy = 0;
     r = SquareRoot0(t);
     r += SquareRoot0(to.vx * to.vx + to.vz * to.vz);
     *dist -= r;
 }
 
-/* Where a has to go for that. */
-void actorPlaceToTouch(Actor *a, Actor *b, VECTOR *pos, s16 point) {
+/* Where mover has to go for that. */
+void actorPlaceToTouch(Actor *mover, Actor *touched, VECTOR *pos, s16 point) {
     VECTOR dir;
     s32 dist;
 
-    dirAndDistToTouch(a, b, &dir, &dist, point);
-    pos->vx = a->pos.vx + dir.vx * dist;
-    pos->vy = a->pos.vy + dir.vy * dist;
-    pos->vz = a->pos.vz + dir.vz * dist;
+    dirAndDistToTouch(mover, touched, &dir, &dist, point);
+    pos->vx = mover->pos.vx + dir.vx * dist;
+    pos->vy = mover->pos.vy + dir.vy * dist;
+    pos->vz = mover->pos.vz + dir.vz * dist;
 }
 
 /* The middle of a character, or that of a side of the box around it. */
@@ -157,9 +157,9 @@ void actorGetSidePos(Actor *actor, u32 side, VECTOR *pos) {
 }
 
 /* A point of an oval on the ground that is turned. */
-void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
-    pos->vx = rx * (rcos(turn) * rcos(angle) >> 12) - rz * (rsin(turn) * rsin(angle) >> 12);
-    pos->vz = rx * (rsin(turn) * rcos(angle) >> 12) + rz * (rcos(turn) * rsin(angle) >> 12);
+void ovalPoint(s32 radiusX, s32 radiusZ, s32 turn, s32 angle, VECTOR *pos) {
+    pos->vx = radiusX * (rcos(turn) * rcos(angle) >> 12) - radiusZ * (rsin(turn) * rsin(angle) >> 12);
+    pos->vz = radiusX * (rsin(turn) * rcos(angle) >> 12) + radiusZ * (rcos(turn) * rsin(angle) >> 12);
     pos->vy = 0;
 }
 
@@ -746,44 +746,44 @@ s32 scriptDecrement(Actor *actor) {
 }
 
 #define CALCULATE(op) \
-    s16 *arg = a->args; \
-    s16 *v = scriptVar(a, arg[1]); \
+    s16 *arg = actor->args; \
+    s16 *v = scriptVar(actor, arg[1]); \
  \
-    *v op *scriptVar(a, arg[2]); \
+    *v op *scriptVar(actor, arg[2]); \
     return 3;
 
 /* 0x17 */
-s32 scriptAdd(Actor *a) {
+s32 scriptAdd(Actor *actor) {
     CALCULATE(+=)
 }
 
 /* 0x18 */
-s32 scriptSubtract(Actor *a) {
+s32 scriptSubtract(Actor *actor) {
     CALCULATE(-=)
 }
 
 /* 0x19 */
-s32 scriptDivide(Actor *a) {
+s32 scriptDivide(Actor *actor) {
     CALCULATE(/=)
 }
 
 /* 0x1A */
-s32 scriptMultiply(Actor *a) {
+s32 scriptMultiply(Actor *actor) {
     CALCULATE(*=)
 }
 
 /* 0x1B */
-s32 scriptModulo(Actor *a) {
+s32 scriptModulo(Actor *actor) {
     CALCULATE(%=)
 }
 
 /* 0x2D */
-s32 scriptAnd(Actor *a) {
+s32 scriptAnd(Actor *actor) {
     CALCULATE(&=)
 }
 
 /* 0x2E */
-s32 scriptOr(Actor *a) {
+s32 scriptOr(Actor *actor) {
     CALCULATE(|=)
 }
 

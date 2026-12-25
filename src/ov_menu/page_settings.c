@@ -297,7 +297,7 @@ void settingsDrawBar(s32 x, s32 y, void *ot) {
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_settings", gSettingBits);
 
 /* A line of the settings: name and two choices, with tabs between them in the text. */
-void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) {
+void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 nameColor, s32 firstColor, s32 secondColor) {
     u8 buf[0x68];
     u8 sep[] = "\t\n";
     s32 i = 0;
@@ -309,14 +309,14 @@ void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) 
         s32 color = 0x808080;
 
         if (i == 0) {
-            color = c0;
+            color = nameColor;
         }
         if (i == 1) {
-            color = c1;
+            color = firstColor;
             x = w + 0xCE;
         }
         if (i == 2) {
-            color = c2;
+            color = secondColor;
             x += 0x62;
         }
         menuDrawText(word, x, y, color);

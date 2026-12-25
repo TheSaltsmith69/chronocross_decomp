@@ -22,16 +22,16 @@ void numberRemove(ShownValue *n) {
 }
 
 /* Task: keep the place of a number for a while. */
-void numberTask(ShownValue *p) {
-    p->time -= gFrames;
-    if (p->time < 0) {
-        numberRemove(p);
+void numberTask(ShownValue *shown) {
+    shown->time -= gFrames;
+    if (shown->time < 0) {
+        numberRemove(shown);
     }
 }
 
-/* Find a place on the screen for a number of len digits over a character: o is the offset, the return value how long
- * to wait, longer for each number that is in the way. */
-s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len) {
+/* Find a place on the screen for a number of len digits over a character: offset gets where that is, the return
+ * value is how long to wait, longer for each number that is in the way. */
+s32 numberFindPlace(BattleChar *who, DVECTOR *offset, s32 len) {
     SVECTOR v[3];
     VECTOR w;
     MATRIX matrix;
@@ -63,8 +63,8 @@ s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len) {
     if (v[0].vy < -0x5A) {
         v[0].vy = -0x5A;
     }
-    o->vx = v[0].vx << gGteShift;
-    o->vy = v[0].vy << gGteShift;
+    offset->vx = v[0].vx << gGteShift;
+    offset->vy = v[0].vy << gGteShift;
     r.w = len * 11;
     r.h = 12;
     r.x = v[0].vx - r.w;
@@ -165,8 +165,8 @@ void numberShowCaster(BattleChar *who) {
 }
 
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
-void digitSecondPart(Particle *a) {
-    if ((u8)particleIsLastFrame(a)) {
+void digitSecondPart(Particle *current) {
+    if ((u8)particleIsLastFrame(current)) {
         Particle *particle = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, gFontFile->flags & 0x3F)));
 
         if (particle) {
@@ -176,46 +176,46 @@ void digitSecondPart(Particle *a) {
             particle->scaleX = 0x1000;
             particle->scaleY = 0x1000;
             particle->scaleZ = 0x1000;
-            particle->x = a->x;
-            particle->y = a->y;
-            particle->z = a->z;
-            particle->res = a->res;
-            particle->number = a->number;
-            particle->fineColor = a->fineColor;
+            particle->x = current->x;
+            particle->y = current->y;
+            particle->z = current->z;
+            particle->res = current->res;
+            particle->number = current->number;
+            particle->fineColor = current->fineColor;
             taskDraw(particle);
         }
     }
-    particleTask(a);
+    particleTask(current);
 }
 
 /* Particle: wait, then the first part of a digit; at its end the second one ("dam1") takes over. */
-void digitFirstPart(Particle *a) {
-    s16 wait = a->ground;    /* it does not bounce, so the field is free */
+void digitFirstPart(Particle *current) {
+    s16 wait = current->ground;    /* it does not bounce, so the field is free */
 
     if (wait > 0) {
         wait -= gFrames;
         if (wait < 0) {
             wait = 0;
         }
-        a->ground = wait;
+        current->ground = wait;
         return;
     }
-    if ((u8)particleIsLastFrame(a)) {
+    if ((u8)particleIsLastFrame(current)) {
         Particle *particle = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, gFontFile->flags & 0x3F)));
 
         if (particle) {
-            particle->x = a->x;
-            particle->y = a->y;
+            particle->x = current->x;
+            particle->y = current->y;
             particle->z = 0;
             particle->scaleX = 0x1000;
             particle->scaleY = 0x1000;
             particle->scaleZ = 0x1000;
-            particle->res = a->res;
-            particle->number = a->number;
-            particle->fineColor = a->fineColor;
+            particle->res = current->res;
+            particle->number = current->number;
+            particle->fineColor = current->fineColor;
             taskSetFunc(particle, digitSecondPart);
             taskDraw(particle);
         }
     }
-    particleTask(a);
+    particleTask(current);
 }

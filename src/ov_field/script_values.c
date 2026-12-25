@@ -4,8 +4,8 @@
 /* Reading the scripts: numbers, bits, variables, arguments. */
 
 /* Number in the code of the scripts. */
-s16 scriptReadShort(s32 pc) {
-    u8 *code = gScriptCode + pc;
+s16 scriptReadShort(s32 offset) {
+    u8 *code = gScriptCode + offset;
 
     return code[0] + (code[1] << 8);
 }

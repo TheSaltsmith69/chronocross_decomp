@@ -146,15 +146,15 @@ s32 windowIsOpen(void) {
 }
 
 /* Close a window. */
-void fieldWindowClose(s32 i) {
-    memFree(gWindows[i]->lineEnds);
-    memFree(gWindows[i]->letters);
-    memFree(gWindows[i]->zeros);
-    memFree(gWindows[i]);
-    gWindowIsOpen[i] = 0;
-    gAllCapitals[i] = 0;
-    gWordCase[i] = 0;
-    gNameEndings[i] = 0;
+void fieldWindowClose(s32 window) {
+    memFree(gWindows[window]->lineEnds);
+    memFree(gWindows[window]->letters);
+    memFree(gWindows[window]->zeros);
+    memFree(gWindows[window]);
+    gWindowIsOpen[window] = 0;
+    gAllCapitals[window] = 0;
+    gWordCase[window] = 0;
+    gNameEndings[window] = 0;
 }
 
 /* Close all windows. */
@@ -375,8 +375,8 @@ s32 keyItemOwned(s32 keyItem) {
 }
 
 /* Give or take a key item (counted from 1). */
-void keyItemSet(s32 keyItem, s32 on) {
-    if (on == 0) {
+void keyItemSet(s32 keyItem, s32 isOwned) {
+    if (isOwned == 0) {
         keyItem--;
         gSave.keyItems[keyItem >> 5] &= ~(1 << (keyItem & 0x1F));
     } else {
@@ -708,9 +708,9 @@ void keyItemListRun(u32 *ot, s32 buffer) {
 }
 
 /* Set the part of the texture for a polygon; if it is seen from behind it needs a pixel less. (`u + h` should be `v + h`: a mistake of the original.) */
-void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
-    s32 dx = p->x3 - p->x0;
-    s32 dy = p->y3 - p->y0;
+void polySetUv(POLY_FT4 *poly, s32 u, s32 v, s32 w, s32 h) {
+    s32 dx = poly->x3 - poly->x0;
+    s32 dy = poly->y3 - poly->y0;
 
     if (dx < 0) {
         u--;
@@ -732,14 +732,14 @@ void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h) {
     if (u + h >= 0x100) {
         h--;
     }
-    p->u0 = u;
-    p->v0 = v;
-    p->u1 = u + w;
-    p->v1 = v;
-    p->u2 = u;
-    p->v2 = v + h;
-    p->u3 = u + w;
-    p->v3 = v + h;
+    poly->u0 = u;
+    poly->v0 = v;
+    poly->u1 = u + w;
+    poly->v1 = v;
+    poly->u2 = u;
+    poly->v2 = v + h;
+    poly->u3 = u + w;
+    poly->v3 = v + h;
 }
 
 /* Run and draw the windows of the speech, the newest first. In the text a byte below 0x20 is a command, the rest are letters: 0x32 to 0x4B: A to Z, 0x4C to 0x65: a to z.
@@ -1591,19 +1591,19 @@ void rectClip(RECT *rect, RECT *limit) {
 }
 
 /* The corners of a rectangle. */
-void rectCorners(SVECTOR *p, s32 x, s32 y, s32 w, s32 h) {
-    p[0].vx = *(s16 *)&x;
-    p[0].vy = *(s16 *)&y;
-    p[0].vz = 0;
-    p[1].vx = *(s16 *)&x + *(s16 *)&w;
-    p[1].vy = *(s16 *)&y;
-    p[1].vz = 0;
-    p[2].vx = *(s16 *)&x;
-    p[2].vy = *(s16 *)&y + *(s16 *)&h;
-    p[2].vz = 0;
-    p[3].vx = *(s16 *)&x + *(s16 *)&w;
-    p[3].vy = *(s16 *)&y + *(s16 *)&h;
-    p[3].vz = 0;
+void rectCorners(SVECTOR *corners, s32 x, s32 y, s32 w, s32 h) {
+    corners[0].vx = *(s16 *)&x;
+    corners[0].vy = *(s16 *)&y;
+    corners[0].vz = 0;
+    corners[1].vx = *(s16 *)&x + *(s16 *)&w;
+    corners[1].vy = *(s16 *)&y;
+    corners[1].vz = 0;
+    corners[2].vx = *(s16 *)&x;
+    corners[2].vy = *(s16 *)&y + *(s16 *)&h;
+    corners[2].vz = 0;
+    corners[3].vx = *(s16 *)&x + *(s16 *)&w;
+    corners[3].vy = *(s16 *)&y + *(s16 *)&h;
+    corners[3].vz = 0;
 }
 
 /* Open a window with a text. Window 4 is the list of the key items.

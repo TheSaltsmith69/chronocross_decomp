@@ -21,7 +21,7 @@ typedef struct {
     struct { u16 scroll, unused2; } layers[1]; /* 0x28, for layerScroll */
 } AreaHeader;
 
-void flashTask(void *task);
+void flashTask(void *t);
 extern u8 gSmallFontData[];
 extern NextMode gProgramState;
 extern s32 gBattleSongSounds;
@@ -75,13 +75,13 @@ void areaTwoFilesLoad(s32 n) {
     fileListLoad(gAreaLoads, 0);
 }
 
-/* Load the files of area n ahead; 0 when they are there, -1 while loading. Files of another area are thrown away. */
-s32 areaLoadAhead(s32 n) {
+/* Load the files of an area ahead; 0 when they are there, -1 while loading. Files of another area are thrown away. */
+s32 areaLoadAhead(s32 area) {
     fileSetDirectory(5);
     if (filesLoading() != 0) {
         return -1;
     }
-    if (n == gAreaAhead) {
+    if (area == gAreaAhead) {
         return 0;
     }
     if (gAreaAheadState == 0) {
@@ -89,8 +89,8 @@ s32 areaLoadAhead(s32 n) {
         memFree(gAreaFile1);
         return gAreaAheadState = -1;
     }
-    areaTwoFilesLoad(n);
-    gAreaAhead = n;
+    areaTwoFilesLoad(area);
+    gAreaAhead = area;
     return -1;
 }
 

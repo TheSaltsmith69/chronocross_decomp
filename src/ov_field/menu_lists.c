@@ -4,8 +4,8 @@
 /* Starting the menu programs; lists, elements and equipment for them. */
 
 /* triangles and quadrangles of a model, with everything (slow) */
-void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);
-void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFT3(Actor *, void *prims, s32 count, u32 *ot);
+void actorDrawFT4(Actor *, void *prims, s32 count, u32 *ot);
 void shopMain(s32);
 void nameEntry(s32);
 void traderMain(s32);
@@ -741,7 +741,7 @@ s32 gridLevelList(s32 member, s32 level, s16 *list) {
 }
 
 /* The number in Character.grid of a place in the grid. */
-s32 gridPlaceIndex(s32 member, s32 level, s32 at) {
+s32 gridPlaceIndex(s32 member, s32 level, s32 column) {
     u8 *base = (u8 *)&gSave + member;
     u8 *grid, *open;
     u16 *element;
@@ -760,7 +760,7 @@ s32 gridPlaceIndex(s32 member, s32 level, s32 at) {
         element = (u16 *)(n * 2 + (u32)grid);
         for (; j < 11; j++) {
             if ((bits >> j) & 1) {
-                if (!(*element & 0x4000) && i == level && at == j) {
+                if (!(*element & 0x4000) && i == level && column == j) {
                     best = n;
                 }
                 element += 1;

@@ -9,7 +9,7 @@ extern u32 gStreamVoices;                       /* gSoundStream.hwVoices */
 extern s32 SpuGetVoiceEnvelope(s32 voice, s16 *out);
 extern void SpuSetNoiseClock(s32 clock);
 void voiceTakeAway(SoundTrack *track, u32 voice);
-void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra);
+void voicesOfSongs(u32 *out, u32 oldMask, u32 newMask, u32 extra);
 
 /* Start these voices, ... */
 void spuKeyOn(u32 voices) {
@@ -143,49 +143,49 @@ void voiceWriteAll(s32 voice, Voice *v, s32 scale) {
 }
 
 /* ... only what has changed. */
-void voiceWriteChanged(s32 voice, Voice *a, u32 flags) {
-    u32 changed = a->changed;
+void voiceWriteChanged(s32 voice, Voice *values, u32 flags) {
+    u32 changed = values->changed;
     if (changed == 0) {
         return;
     }
-    a->changed = 0;
+    values->changed = 0;
     if (changed & 0x10) {
         changed &= ~0x10;
-        voiceSetPitch(voice, a->pitch);
+        voiceSetPitch(voice, values->pitch);
         if (changed == 0) {
             return;
         }
     }
     if (changed & 3) {
         changed &= ~3;
-        voiceSetVolume(voice, a->left, a->right, a->scale);
+        voiceSetVolume(voice, values->left, values->right, values->scale);
         if (changed == 0) {
             return;
         }
     }
     if (changed & 0x80) {
         changed &= ~0x80;
-        voiceSetStart(voice, a->start);
+        voiceSetStart(voice, values->start);
         if (changed == 0) {
             return;
         }
     }
     if (changed & 0x10000) {
         changed &= ~0x10000;
-        voiceSetLoop(voice, a->loop);
+        voiceSetLoop(voice, values->loop);
         if (changed == 0) {
             return;
         }
     }
     if (changed & 0x6600) {
         changed &= ~0x6600;
-        voiceSetAdsr2(voice, a->adsr2);
+        voiceSetAdsr2(voice, values->adsr2);
         if (changed == 0) {
             return;
         }
     }
     if (changed & 0x9900) {
-        voiceSetAdsr1(voice, a->adsr1);
+        voiceSetAdsr1(voice, values->adsr1);
     }
 }
 
@@ -863,8 +863,8 @@ void voicesEndNotes(void) {
     }
 }
 
-/* From masks of tracks (m1: of the old song, m0: of the new one) to one of voices; with `extra` of the sounds. */
-void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra) {
+/* From masks of tracks (oldMask: of the old song, newMask: of the new one) to one of voices; with `extra` of the sounds. */
+void voicesOfSongs(u32 *out, u32 oldMask, u32 newMask, u32 extra) {
     u32 acc;
     u32 keep;
     u32 oldTracks;
@@ -874,13 +874,13 @@ void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra) {
     acc = 0;
     keep = ~(act | gStreamVoices);
     if (gOldSong != 0) {
-        oldTracks = gOldSong->tracks & m1;
+        oldTracks = gOldSong->tracks & oldMask;
         if (oldTracks & gOldSong->important) {
             voicesOfTracks(gOldSongTracks, &acc, oldTracks & gOldSong->important, keep);
             oldTracks &= ~gOldSong->important;
         }
     }
-    newTracks = gSong->tracks & m0;
+    newTracks = gSong->tracks & newMask;
     if (newTracks & gSong->important) {
         voicesOfTracks(gSongTracks, &acc, newTracks & gSong->important, keep);
         newTracks &= ~gSong->important;

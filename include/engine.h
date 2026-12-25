@@ -573,7 +573,7 @@ void semaphoreDown(void);
 void controllersRead(void);
 void effectEnd(void);
 void taskEndAllOf(void *func);                 /* end all tasks with this function */
-s32 effectCommand(s32 mode, EffectMsg *msg);   /* default effect handler */
+s32 effectCommand(s32 cmd, EffectMsg *msg);   /* default effect handler */
 void effectScriptStart(void);
 void dbgPrintf(char *fmt, ...);               /* printf */
 void *particleFindCommand(u8 *script, s32 code); /* find a particle code */
@@ -589,7 +589,7 @@ BattleChar *lookupCaster(s32 index);
 BattleChar *lookupTarget(s32 index);
 BattleChar *lookupNextAction(s32 index);
 BattleChar *lookupCaster2(s32 index);
-Actor *charPlace(MATRIX *matrix, s32, s32);
+Actor *charPlace(MATRIX *out, s32, s32);
 void cameraScriptEnd(Resource *);
 s32 imagesLoad(void *file, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);      /* load pictures */
 Resource *unpackNew(void *, s32);
@@ -607,7 +607,7 @@ void genStart(Resource *);
 void genStartByName(s32);
 void genKill(Resource *);
 s32 particleIsLastFrame(Particle *);
-Particle *genNextParticle(Particle *prev, Resource *gen);
+Particle *genNextParticle(Particle *prev, Resource *res);
 void *taskFindNext(void *prev, void *func);    /* next task with this function */
 void genSetOff(void *gen, s32);
 void particleEnd(void *);
@@ -639,7 +639,7 @@ Resource *resourceFindNext(Resource *prev, u32 type, u32 name);
 void fileMakeAll(Resource *);
 Resource *fileFindResource(u32 type, u32 name, u32 owner);
 Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner);
-void shapeDraw(s16 x, s16 y, void *shapes, s32 n, void *ot, s32 blend, s32 color);
+void shapeDraw(s16 x, s16 y, void *file, s32 n, void *ot, s32 blend, s32 color);
 void particleTask(Particle *);
 s32 fileSize(s32 file);                        /* size of a file */
 s32 filesLoading(void);                        /* files that are still loading */
@@ -648,7 +648,7 @@ s32 fileSetDirectory(s32);                     /* file numbers count from this d
 s32 fileLoad(s32 file, void *dst, s32 how);        /* load a file */
 s32 fileListLoad(FileLoad *list, s32 how);         /* load some */
 SectorBuffer *sectorBufferAlloc(s32 sectors, s32); /* memory for one */
-s32 imagesLoadFile(s32 file, SectorBuffer *, s32, s16 how, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);  /* pictures: from the disc to the VRAM */
+s32 imagesLoadFile(s32 file, SectorBuffer *, s32, s16 picHow, s16 x, s16 y, s16 clutHow, s16 clutX, s16 clutY);  /* pictures: from the disc to the VRAM */
 s32 instrumentsLoad(void *, s32);
 void modelDraw(Model *model, u32 *ot);
 void modelDrawNormal(Model *, u32 *ot);
@@ -676,7 +676,7 @@ void actorSetMotionSpeed(Actor *, s16);
 void actorStartMotion(Actor *, s32, s32);
 void actorUpdateMotion(Actor *);
 void actorGetPoint(Actor *actor, s32, s32 *, MATRIX **);
-void actorGetPointPos(Actor *, s32 bone, VECTOR *);
+void actorGetPointPos(Actor *, s32 point, VECTOR *);
 void actorStartLook(Actor *, MATRIX *, s32); /* turn the head */
 void actorStopLook(Actor *, MATRIX *);       /* look straight ahead */
 void actorGetBox(Actor *, SVECTOR *min, SVECTOR *max);

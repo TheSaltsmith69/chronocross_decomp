@@ -380,9 +380,9 @@ void soundPlay(u16 sound, s32 voices, s32 pan, s32 volume);
 extern Actor *gPartyActor0;
 extern Actor *gPartyActor1;
 extern Actor *gPartyActor2;
-s32 randomRange(s32 a, s32 b);               /* a random number from a to b */
+s32 randomRange(s32 low, s32 high);               /* a random number from low to high */
 void actionStart(void);
-void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
+void timLoadAt(void *file, s32 clutX, s32 clutY, s32 x, s32 y);
 void *memMoveUp(void *, s32);
 void resourceUnuse(Resource *);        /* take it out of the list */
 void resourceWrapIn(Resource *, u32 type, u32 name, void *data);  /* make one here */
@@ -411,7 +411,7 @@ extern CVECTOR gBackColorKept;       /* background color of the light, kept; cd:
 s32 ratan2(s32 y, s32 x);
 void errorStop(void);                    /* stop with an error */
 void errorPrint(char *fmt, ...);          /* print an error, stop */
-void timelineStartNow(void *data, s32 name); /* start a generator */
+void timelineStartNow(void *script, s32 name); /* start a generator */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
 void cameraScriptStartRes(Resource *);       /* the same */
@@ -420,15 +420,15 @@ void actorGetTexturePos(Actor *, s16 *x, s16 *y); /* place of its texture */
 void actorSetDraw(Actor *, void *draw);
 void actorResetDraw(Actor *);                /* draw it as usual */
 void actorSetEyes(Actor *, s32 n);           /* eyes: 0 open */
-void rotDifference(SVECTOR *a, SVECTOR *b, SVECTOR *d);   /* d = b - a for angles, the short way round */
+void rotDifference(SVECTOR *from, SVECTOR *to, SVECTOR *out);   /* out = to - from for angles, the short way round */
 s16 *scriptVar(Actor *, s32 n);              /* variable of a script, 0x80: one for all */
 u8 *actorGetFileHead(Actor *);
-void dirAndDistGround(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist); /* on the ground */
-void dirAndDist(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);      /* with the height */
-void dirAndDistToTouch(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point); /* until they touch */
-void actorPlaceToTouch(Actor *a, Actor *b, VECTOR *pos, s16 point);  /* where they touch */
+void dirAndDistGround(VECTOR *from, VECTOR *to, VECTOR *dir, s32 *dist); /* on the ground */
+void dirAndDist(VECTOR *from, VECTOR *to, VECTOR *dir, s32 *dist);      /* with the height */
+void dirAndDistToTouch(Actor *mover, Actor *touched, VECTOR *dir, s32 *dist, s16 point); /* until they touch */
+void actorPlaceToTouch(Actor *mover, Actor *touched, VECTOR *pos, s16 point);  /* where they touch */
 void actorGetSidePos(Actor *, u32 side, VECTOR *pos); /* 0: middle, 1 to 4: sides */
-void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);      /* point of an oval */
+void ovalPoint(s32 radiusX, s32 radiusZ, s32 turn, s32 angle, VECTOR *);      /* point of an oval */
 void *actorTaskStart(Actor *, void *func);   /* start a task */
 void actorTaskEnd(void *task);               /* end it */
 void *actorTaskNext(void *prev, void *func); /* next task with this function */
@@ -445,8 +445,8 @@ extern u8 gBigStackTop[];          /* top of the big stack */
 extern s32 gDepthShift;           /* depth is shifted by this for the ordering table */
 extern s32 gMostVerts;
 extern u8 gDevKeepsEffect;
-void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
-void numberToText(s32 n, u8 *digits, s32 max, s32, s32);   /* digits[0]: how many, then the lowest first */
+void colorMul(CVECTOR *dst, CVECTOR *colorA, CVECTOR *colorB);        /* colorA * colorB, 0x80 is 1 */
+void numberToText(s32 val, u8 *digits, s32 max, s32, s32);   /* digits[0]: how many, then the lowest first */
 void effectStartWhenLoaded(void);
 void genOffByName(s32 name);                 /* stop the generators with this name */
 void genOnByName(s32 name);                  /* let them go on */
@@ -454,7 +454,7 @@ void effectLoad(s32 n);                      /* load the program of effect n */
 void cameraLook(void);                       /* set the camera */
 void actorAttachPoint(Actor *, s32 n, SVECTOR *pos, MATRIX *); /* place of a part of it */
 void cameraScriptEndByName(s32);
-void cameraMoveTo(SVECTOR *from, SVECTOR *at, s32, s32 speed);    /* move the camera */
+void cameraMoveTo(SVECTOR *eye, SVECTOR *target, s32, s32 speed);    /* move the camera */
 Particle *particleMakeAll(ParticleGen *);    /* make a particle */
 void taskDraw(void *task);                   /* run it now */
 void charsSetFog(s32);
@@ -467,18 +467,18 @@ extern CVECTOR gModelColor;       /* for drawing: color, cd: flags, ... */
 extern u16 gModelTPage;           /* ... texture page */
 extern s32 gAttackScripts; /* 0: over, 1: script 2 of the attacker runs, 2: script 3 */
 extern u8 gDevMemCallers;            /* outside a console's 2 MB: only a development machine has memory there */
-void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
-void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
+void actorDrawFT3(Actor *, void *prims, s32 count, u32 *ot);    /* POLY_FT3 */
+void actorDrawFT4(Actor *, void *prims, s32 count, u32 *ot);    /* POLY_FT4 */
 void toolsFileLoaded(Resource *, s32, s32 file);
 char *fileNameOnPc(s32 file);                /* its name on the PC */
 void resourceSetName(Resource *, u32 name);  /* give it another name */
-s16 *boneListParents(Actor *, s16 bone, s16 *n); /* the bones from the root to this one */
-void boneListPose(Actor *, s16 n, s16 *bones, s16 time);    /* pose at this time */
-void boneListMatrices(Actor *, s16 n, s16 *bones); /* their matrices */
-void boneListWorldMatrices(Actor *, s16 n, s16 *bones, s16 frames); /* where it was then */
+s16 *boneListParents(Actor *, s16 bone, s16 *count); /* the bones from the root to this one */
+void boneListPose(Actor *, s16 n, s16 *list, s16 time);    /* pose at this time */
+void boneListMatrices(Actor *, s16 n, s16 *list); /* their matrices */
+void boneListWorldMatrices(Actor *, s16 n, s16 *list, s16 frames); /* where it was then */
 void actorSetMoreMotions(Actor *, void *motions);
 void actorClearMoreMotions(Actor *);         /* back to its own motions */
-void curveMiddlePoint(s32 t, SVECTOR *p, SVECTOR *);     /* point of a smooth curve near three */
+void curveMiddlePoint(s32 t, SVECTOR *points, SVECTOR *);     /* point of a smooth curve near three */
 void listInsert(void *after, void *node);    /* put into a list */
 void listRemove(void *node);                 /* take out of it */
 
@@ -765,31 +765,31 @@ extern char gMemNameChar[];                    /* outside a console's memory, as
 
 /* functions */
 void groundDraw(Ground *g, u32 *ot);
-void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot);
-void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot);
-void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot);
-void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot);
+void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *face, u32 *ot);
+void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *face, u32 *ot);
+void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *face, u32 *ot);
+void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *face, u32 *ot);
 void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box);
 void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box);
 void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box);
 void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box);
 void groundFree(Ground *g);
 Ground *groundMake(Model *model, s32 top);
-void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o);
-void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o);
+void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *face, GroundCell *grid);
+void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *face, GroundCell *grid);
 void numberRemove(ShownValue *n);
-void numberTask(ShownValue *p);
-s32 numberFindPlace(BattleChar *who, DVECTOR *o, s32 len);
+void numberTask(ShownValue *shown);
+s32 numberFindPlace(BattleChar *who, DVECTOR *offset, s32 len);
 void numberShow(BattleChar *who);
 void numberShowTarget(BattleChar *who);
 void numberShowCaster(BattleChar *who);
-void digitSecondPart(Particle *particle);
-void digitFirstPart(Particle *particle);
+void digitSecondPart(Particle *current);
+void digitFirstPart(Particle *current);
 void bgDecoreOff(void);
 void bgDecoreOn(void);
 s32 otherBattleChar(void);
 void otherTargetSet(Actor *actor, s32 enemy);
-void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed);
+void cameraLookFromTo(BattleChar *fromWho, BattleChar *toWho, s32 speed);
 void battleVSync(void);
 void battleOpeningFree(void);
 void fightersFaceEachOther(void);
@@ -798,17 +798,17 @@ void actionLoadEffect(void);
 void actionBegin(void);
 void actionRestore(void);
 void actionEnd(void);
-void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o);
-void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q);
-void shadowDrawSideBig(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q);
+void shadowOnGround(SVECTOR *light, SVECTOR *point, SVECTOR *out);
+void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve);
+void shadowDrawSideBig(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve);
 s32 scriptWaitFrame(Actor *actor);
 s32 scriptMirror(Actor *actor);
 s32 scriptMirrorOff(Actor *actor);
-void debugStopped(char *what, char *by);
-void stopMove(Actor *actor, char *by);
-void reportHop(Actor *actor, char *by);
-void stopOvalMove(Actor *actor, char *by);
-void stopRotation(Actor *actor, char *by);
+void debugStopped(char *what, char *stopper);
+void stopMove(Actor *actor, char *stopper);
+void reportHop(Actor *actor, char *stopper);
+void stopOvalMove(Actor *actor, char *stopper);
+void stopRotation(Actor *actor, char *stopper);
 void moveStart(Actor *actor, s32 time, SVECTOR *to);
 s32 MoveT(Actor *actor);
 s32 MoveS(Actor *actor);
@@ -927,7 +927,7 @@ s32 scriptSwapPicture2(Actor *actor);
 s32 kz_TimRectTo(Actor *actor);
 s32 scriptSwapPictures(Actor *actor);
 TrailNode *Kz_afImgProcCreate(Actor *actor, s32 i, void *draw);
-void trailNodeFree(TrailNode *p);
+void trailNodeFree(TrailNode *node);
 void trailsDraw(Actor *actor);
 void trailStop(Actor *actor, s32 hand);
 s32 trailOn(Actor *actor, s32 hand);
@@ -936,8 +936,8 @@ s32 scriptTrailOn0(Actor *actor);
 s32 scriptTrailOn1(Actor *actor);
 s32 scriptTrailOff0(Actor *actor);
 s32 scriptTrailOff1(Actor *actor);
-s32 trailFadeColor(CVECTOR *c, s32 *fade);
-void trailDrawPiece(TrailNode *e);
+s32 trailFadeColor(CVECTOR *color, s32 *fade);
+void trailDrawPiece(TrailNode *piece);
 s32 scriptTrailColors(Actor *actor);
 s32 scriptTrailBlend(Actor *actor);
 s32 scriptTrailFade(Actor *actor);
@@ -1010,10 +1010,10 @@ void fontDrawPlain(s16 x, s16 y, s32 n);
 void fontDrawColored(s16 x, s16 y, s32 n, s32 color);
 u16 fighterBit(u8 i);
 u16 fighterBitsWithout(u8 i);
-u16 hasFighterBit(u16 m, u8 i);
+u16 hasFighterBit(u16 bits, u8 i);
 u32 statusBit(u8 i);
 u32 statusBitsWithout(u8 i);
-u32 hasStatusBit(u32 m, u8 i);
+u32 hasStatusBit(u32 bits, u8 i);
 void splitDigits(u32 n);
 void menuSound(s32 sound);
 u32 archiveToPointers(u32 *archive);
@@ -1030,9 +1030,9 @@ void menuDrawChoice(void);
 void gridRowColors(void);
 void gridDraw(void);
 void smallLetterToPicture(s32 letter, s32 shift, u16 *dst);
-u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f);
-void smallTextToVram2(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f);
-u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c);
+u8 smallTextToVram(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2, u16 *picture3, u16 *picture4, u16 *picture5);
+void smallTextToVram2(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2, u16 *picture3, u16 *picture4, u16 *picture5);
+u8 smallTextToVram3(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2);
 void gridRowNames(void);
 void gridHelp(void);
 void drawStatusSigns(u32 status, s32 side);
@@ -1067,7 +1067,7 @@ void displayNameCopy(u8 n);
 void displayDrawCutFrame(s16 x, s16 y, u16 w, s16 h);
 void displayDrawCutFrameAround(s16 x, s16 y, u16 w, s16 h);
 void textVblank(void);
-void textStart(s32 i, TextWindow *p, s32 lo, s32 hi);
+void textStart(s32 i, TextWindow *window, s32 start, s32 end);
 void messageLoad(void);
 void messageOpen(void);
 void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 color);
@@ -1100,7 +1100,7 @@ void hitRollAttack(void);
 u8 hitRollElement(void);
 void hitWeaponKind(void);
 void hitElementKind(void);
-void hitColors(s32 a);
+void hitColors(s32 isElement);
 void hitFinish(u8 isElement);
 void hitFinishFixed(void);
 void hitAttackDamage(void);
@@ -1155,7 +1155,7 @@ void actionSetFighters(u16 actors, u16 targets);
 u8 gridNext(u8 around);
 u8 gridPrevious(u8 around);
 void gridNearest(u8 down, u8 otherWay, u8 around);
-s32 gridNearestRow(s32 row, s32 up);
+s32 gridNearestRow(s32 row, s32 upward);
 s32 gridCanUse(u8 who, u16 element, u8 partner);
 void gridPrepare(void);
 void gridOpen(void);
@@ -1185,7 +1185,7 @@ u8 boxOpen(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows);
 u8 boxOpenFast(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows);
 u8 battleBegin(void);
 void monsterListFontDraw(s16 x, s16 y, s32 n);
-u8 textCountGlyphs(u8 *s);
+u8 textCountGlyphs(u8 *text);
 void monsterListArrows(void);
 void monsterListDraw(void);
 void monsterListMake(void);
@@ -1258,7 +1258,7 @@ void doAction(void);
 void aiUpdateTime(void);
 u16 aiChoosePart(BattleScript *script);
 void aiGetArgs(u8 *code, u8 count, u8 isNumber, u8 kind);
-u8 aiCompare(s16 a, s16 b, s32 op);
+u8 aiCompare(s16 left, s16 right, s32 op);
 u16 aiFindFreePart(BattleScript *script);
 u8 aiNop(s32 me, u8 *op);
 s32 aiEndPart(s32 me);
@@ -1360,7 +1360,7 @@ void aiNopB7(void);
 u8 aiShowDisplay(s32 me, u8 *op);
 u8 aiLockPlayer(s32 me, u8 *op);
 u16 randomElementTargets(u8 targets, u8 party, u8 me);
-u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f);
+u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 party, s32 otherMe);
 void aiRandomElement(s32 me, u8 *op);
 s32 aiRandomElementOf(s32 me, u8 *op);
 u8 aiIsHidden(s32 me, u8 *op);

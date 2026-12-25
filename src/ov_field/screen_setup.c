@@ -118,8 +118,8 @@ void ailmentsDraw(u32 *ot, s32 n) {
     }
 }
 
-/* Draw the mark for a slowed down (on = 0) or sped up game at x, y. */
-void speedMarkDraw(s32 x, s32 y, u32 *ot, s32 n, s32 on) {
+/* Draw the mark for a slowed down (isFast = 0) or sped up game at x, y. */
+void speedMarkDraw(s32 x, s32 y, u32 *ot, s32 n, s32 isFast) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -132,7 +132,7 @@ void speedMarkDraw(s32 x, s32 y, u32 *ot, s32 n, s32 on) {
         gSpeedMarks[i][n].x3 = x + 0x3C;
         gSpeedMarks[i][n].y3 = y + 0xF;
     }
-    if (on == 0) {
+    if (isFast == 0) {
         AddPrim(ot, &gSpeedMarks[1][n]);
     } else {
         AddPrim(ot, &gSpeedMarks[2][n]);
@@ -293,16 +293,16 @@ void fieldGraphicsInit(void) {
 }
 
 /* Make the camera matrix that looks from one point at another. */
-void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *at, SVECTOR *up) {
+void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *target, SVECTOR *upward) {
     VECTOR v, z, x, y;
 
-    v.vx = up->vx;
-    v.vy = up->vy;
-    v.vz = up->vz;
+    v.vx = upward->vx;
+    v.vy = upward->vy;
+    v.vz = upward->vz;
     VectorNormal(&v, &y);
-    v.vx = at->vx - from->vx;
-    v.vy = at->vy - from->vy;
-    v.vz = at->vz - from->vz;
+    v.vx = target->vx - from->vx;
+    v.vy = target->vy - from->vy;
+    v.vz = target->vz - from->vz;
     VectorNormal(&v, &z);
     OuterProduct12(&y, &z, &v);
     VectorNormal(&v, &x);

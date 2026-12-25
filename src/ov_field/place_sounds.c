@@ -4,17 +4,17 @@
 /* Sounds that come from a place in the area. */
 
 /* Change the volume of the sound that comes from an object, over some frames. */
-void placeSoundVolume(s32 id, s32 target, s32 n) {
+void placeSoundVolume(s32 id, s32 target, s32 frames) {
     s32 i;
 
-    if (n == 0) {
-        n = 1;
+    if (frames == 0) {
+        frames = 1;
     }
     for (i = 0; i < gSoundSourceCount; i++) {
         if (gSoundSources[i].object == id) {
-            gSoundSources[i].step = -((gSoundSources[i].volume - target) << 16) / n;
+            gSoundSources[i].step = -((gSoundSources[i].volume - target) << 16) / frames;
             gSoundSources[i].fading = 1;
-            gSoundSources[i].left = n;
+            gSoundSources[i].left = frames;
             gSoundSources[i].fade = gSoundSources[i].volume << 16;
         }
     }

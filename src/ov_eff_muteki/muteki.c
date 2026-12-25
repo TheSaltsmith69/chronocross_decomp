@@ -33,7 +33,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 static __inline__ void *packetAlloc(s32 n);
-void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color);
+void lensGlareDraw(GlareModel *glare, s32 x, s32 y, u32 *ot, u32 color);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FLARE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_FLARE return `ret` unset (the original returns $s1). */
@@ -127,8 +127,8 @@ static __inline__ void *packetAlloc(s32 n) {
 
 /* Draw the reflections in a line through the middle of the screen, and brighten the screen the more the closer the
  * light is to the middle. */
-void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color) {
-    s32 n = e->count;
+void lensGlareDraw(GlareModel *glare, s32 x, s32 y, u32 *ot, u32 color) {
+    s32 n = glare->count;
     s32 dx, dy, sx, sy, i;
 
     if (x >= 0 && y >= 0 && x < 0x141 && y < 0xE1) {
@@ -141,7 +141,7 @@ void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color) {
         for (i = 0; i < n; i++) {
             SetRotMatrix(gCameraMatrix);
             SetTransMatrix(gCameraMatrix);
-            shapeDraw((s16)(x >> 12), (s16)(y >> 12), e, i + 1, ot + 1, 2, 0x808080);
+            shapeDraw((s16)(x >> 12), (s16)(y >> 12), glare, i + 1, ot + 1, 2, 0x808080);
             x += sx;
             y += sy;
         }

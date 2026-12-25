@@ -111,52 +111,52 @@ void aiGetArgs(u8 *code, u8 count, u8 isNumber, u8 kind) {
 }
 
 /* Compare. */
-u8 aiCompare(s16 a, s16 b, s32 op) {
+u8 aiCompare(s16 left, s16 right, s32 op) {
     u8 r = 0;
 
     switch (op & 0xF) {
     case 0:
-        if (a == b)
+        if (left == right)
             r = 1;
         break;
     case 1:
-        if (a != b)
+        if (left != right)
             r = 1;
         break;
     case 2:
-        if (a > b)
+        if (left > right)
             r = 1;
         break;
     case 3:
-        if (a < b)
+        if (left < right)
             r = 1;
         break;
     case 4:
-        if (a >= b)
+        if (left >= right)
             r = 1;
         break;
     case 5:
-        if (a <= b)
+        if (left <= right)
             r = 1;
         break;
     case 6:
-        if ((s16)(a & b))
+        if ((s16)(left & right))
             r = 1;
         break;
     case 7:
-        if (a != b)
+        if (left != right)
             r = 1;
         break;
     case 8:
-        if ((s16)(a | b))
+        if ((s16)(left | right))
             r = 1;
         break;
     case 9:
-        if (hasFighterBit(a, b))
+        if (hasFighterBit(left, right))
             r = 1;
         break;
     case 10:
-        if (!hasFighterBit(a, b))
+        if (!hasFighterBit(left, right))
             r = 1;
         break;
     }
@@ -1429,7 +1429,7 @@ end:
 }
 
 /* Choose an element of a fighter's grid at random that is not used up, and targets for it. */
-u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
+u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 party, s32 otherMe) {
     u16 freeBits[8];
     u8 t = fighterNumber;
     Fighter *fighter;
@@ -1439,10 +1439,10 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
     BattleScripts *scripts;
     u16 id = 0, res = 0xFFFF;
 
-    if (f & 0xFF)
-        t = f;
+    if (otherMe & 0xFF)
+        t = otherMe;
     fighter = &gFighters[fighterNumber];
-    if (d)
+    if (party)
         n = 7;
     else
         n = fighter->s.gridRow + 1;
@@ -1462,7 +1462,7 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
                 id = gStartGrids[fighterNumber][k];
                 element = &gBattleElements[h];
                 if (h < 0x7E && element->users[0] == 0xFF && !(element->flags & 0x44) && !(element->target & 0x41)) {
-                    res = randomElementTargets(element->target, d, t);
+                    res = randomElementTargets(element->target, party, t);
                     if (res != 0xFFFF) {
                         fighter->gridState[k] |= 1;
                         gBattle.gridRow = r;

@@ -129,7 +129,7 @@ void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepShort(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
-void chainDrag(ChainPlace *p, s32 gap, s32 gravity, VECTOR *v);
+void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v);
 void chainDraw(ChainPoint *point, s32 *ot);
 void chainPlace(s32 slot, VECTOR *place);
 void chainLaunch(s32 slot);
@@ -402,16 +402,16 @@ void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 }
 
 /* Move the free end; the rest falls slower and is pulled along. */
-void chainDrag(ChainPlace *p, s32 gap, s32 gravity, VECTOR *v) {
+void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v) {
     s32 i, t;
 
-    p[59].y += gravity * gFrames;
-    p[59].x += v->vx * gFrames;
-    p[59].z += v->vz * gFrames;
+    points[59].y += gravity * gFrames;
+    points[59].x += v->vx * gFrames;
+    points[59].z += v->vz * gFrames;
     for (i = 58; i >= 0; i--) {
         t = gravity * gFrames;
-        p[i].y += t / 5;
-        chainPullToNext((ChainPoint *)p, gap, i);
+        points[i].y += t / 5;
+        chainPullToNext((ChainPoint *)points, gap, i);
     }
 }
 

@@ -1,19 +1,19 @@
 #include "common.h"
 
 /* Size of the buffer needed for a text; newlines round up to 16 characters. */
-s32 GetTimSize(u8 *s) {
+s32 GetTimSize(u8 *text) {
     s32 n = 0;
     s32 imageSize;
 
-    while (*s != 0 && n < 0x100) {
-        if (*s == 10) {
+    while (*text != 0 && n < 0x100) {
+        if (*text == 10) {
             n = (n / 16 + 1) * 16;
-            s++;
+            text++;
         } else {
-            if ((u8)(*s + 0x7F) < 0x18) {
-                s += 2;
+            if ((u8)(*text + 0x7F) < 0x18) {
+                text += 2;
             } else {
-                s++;
+                text++;
             }
             n++;
         }
@@ -33,7 +33,7 @@ extern s32 func_80314D88(s32);
 extern void bcopy(void *, void *, s32);
 extern void printfStub(char *, ...);
 /* Draw a line of 15x15 kanji ROM glyphs into a 4-bit TIM image. */
-s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
+s32 Krom2Tim(u8 *text, s32 *buf, s32 imageX, s32 imageY, s32 clutX, s32 clutY, s32 nclutRows, s32 nclutColors) {
     struct { u16 img[0x100][16]; u16 out[0x8000]; } w;
     s32 i, j, count, n, k, sz, more, x;
     u16 code;
@@ -44,20 +44,20 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     bzero(w.img, 0x2000);
     bzero(w.out, 0x10000);
     k = 0;
-    while (*s != 0 && n < 0x100) {
-        if (*s == 10) {
+    while (*text != 0 && n < 0x100) {
+        if (*text == 10) {
             n = (n / 16 + 1) * 16;
-            s++;
+            text++;
         } else {
-            if ((u8)(*s - 0x81) < 0x18) {
-                code = (s[0] << 8) | s[1];
-                s += 2;
+            if ((u8)(*text - 0x81) < 0x18) {
+                code = (text[0] << 8) | text[1];
+                text += 2;
             } else {
-                code = func_803152B4(*s);
+                code = func_803152B4(*text);
                 if (code == 0) {
                     return -1;
                 }
-                s++;
+                text++;
             }
             if ((u16)(code - 0x8140) < 0x37F) {
                 g = Krom2RawAdd(0x8140);
@@ -98,11 +98,11 @@ s32 Krom2Tim(u8 *s, s32 *buf, s32 px, s32 py, s32 cx, s32 cy, s32 cn, s32 cw) {
     buf[0] = 0x10;
     buf[1] = 8;
     buf[2] = 0x2C;
-    buf[3] = (cy << 16) | cx;
+    buf[3] = (clutY << 16) | clutX;
     buf[4] = 0x10010;
-    buf[5] = (cn << 16) | cw;
+    buf[5] = (nclutRows << 16) | nclutColors;
     buf[13] = (sz + 3) * 4;
-    buf[14] = (py << 16) | px;
+    buf[14] = (imageY << 16) | imageX;
     buf[15] = (((n - 1) / 16 + 1) << 20) | (n < 0x11 ? ((n - 1) % 16 + 1) * 4 : 0x40);
     if (n < 0x10) {
         x = 0;

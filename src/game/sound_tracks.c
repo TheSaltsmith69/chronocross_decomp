@@ -43,7 +43,7 @@ extern s32 gSeqSoundArgs[]; /* for a sound that a song plays */
 extern s32 gSeqSoundVoices;
 extern volatile s32 gSpuTransfer;
 
-void trackNextNote(SoundTrack *track, u32 bit);
+void trackNextNote(SoundTrack *track, u32 mask);
 void streamFirstLoaded(void);
 void streamFillFirst(void);
 void streamFillSecond(void);
@@ -59,12 +59,12 @@ void masterVolumeWrite(void) {
 }
 
 /* Copy, ... */
-void soundCopy(void *src, void *dst, u32 n) {
+void soundCopy(void *src, void *dst, u32 size) {
 #define s ((u32 *)src)
 #define t ((u32 *)dst)
     u32 word0, word1, word2, word3;
-    n >>= 2;
-    while (n >> 2) {
+    size >>= 2;
+    while (size >> 2) {
         word0 = s[0];
         word1 = s[1];
         word2 = s[2];
@@ -75,23 +75,23 @@ void soundCopy(void *src, void *dst, u32 n) {
         t[3] = word3;
         s += 4;
         t += 4;
-        n -= 4;
+        size -= 4;
     }
-    while (n != 0) {
+    while (size != 0) {
         *t++ = *s++;
-        n--;
+        size--;
     }
 #undef s
 #undef t
 }
 
 /* ... exchange. */
-void soundSwap(void *one, void *other, u32 n) {
+void soundSwap(void *one, void *other, u32 size) {
 #define s ((u32 *)one)
 #define t ((u32 *)other)
     u32 one0, other0, one1, other1;
-    n >>= 2;
-    for (; n >> 1; n -= 2, s += 2, t += 2) {
+    size >>= 2;
+    for (; size >> 1; size -= 2, s += 2, t += 2) {
         one0 = s[0];
         other0 = t[0];
         one1 = s[1];
@@ -101,7 +101,7 @@ void soundSwap(void *one, void *other, u32 n) {
         s[0] = other0;
         s[1] = other1;
     }
-    if (n) {
+    if (size) {
         one0 = *s;
         other0 = *t;
         *t = one0;
@@ -688,16 +688,16 @@ s32 instrumentPitch(Instrument *t, s32 note, u32 vel, s32 *out) {
 }
 
 /* A note of a track with drums; returns its pitch. */
-s32 trackPlayDrum(SoundTrack *track, u32 m, s32 n) {
+s32 trackPlayDrum(SoundTrack *track, u32 bit, s32 n) {
     Drum *drum = (Drum *)gSong->drums;
     Instrument *t;
     u32 flags;
     s32 r;
 
-    gSong->noteOn |= m;
+    gSong->noteOn |= bit;
     drum += n;
-    if (gSong->notes & m) {
-        gSong->noteOff |= m;
+    if (gSong->notes & bit) {
+        gSong->noteOff |= bit;
     }
     t = &gInstruments[track->instrument = drum->instrument];
     flags = track->flags;
@@ -735,9 +735,9 @@ s32 trackPlayDrum(SoundTrack *track, u32 m, s32 n) {
     track->voice.scale = drum->volume;
     track->pan = ((drum->pan & 0x7F) + 0x40) << 8;
     if (drum->pan & 0x80) {
-        gSong->reverb |= m;
+        gSong->reverb |= bit;
     } else {
-        gSong->reverb &= ~m;
+        gSong->reverb &= ~bit;
     }
     gSoundState.changed |= 0x100;
     return r;

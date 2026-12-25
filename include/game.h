@@ -152,9 +152,9 @@ s32 effectRunCommand(s32 command, EffectMsg *msg);
 void pathMeasure(Path *);                     /* measure it */
 void pathAt(Path *, u16 t, SVECTOR *out);         /* the place at t */
 void pathFree(Resource *);
-void pathAddLine(VECTOR *a, VECTOR *b, Path *);
+void pathAddLine(VECTOR *from, VECTOR *to, Path *);
 void pathFromFile(PathData *);
-void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
+void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *from, VECTOR *to, Path *), Path *);
 void backColorSet(s32 r, s32 g, s32 b);            /* set gBackColor */
 void fogSetNearFar(s32 near, s32 far, s32 h);      /* set the fog */
 void fogSetColor(s32 r, s32 g, s32 b);             /* its color */
@@ -262,10 +262,10 @@ void instructionCacheClear(void);
 void discInit(DiscSetup *);
 char *fileNameOnPc(s32 file);    /* its name on the PC */
 s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how);
-void *pcFileRead(char *name, s32 *size);     /* read a file of the PC */
+void *pcFileRead(char *name, s32 *sizeOut);     /* read a file of the PC */
 s32 soundInit(void);             /* start the sound driver */
-s32 soundSetFile(void *sounds);         /* the file with the sounds */
-u32 songPlay(void *song);               /* start a song */
+s32 soundSetFile(void *file);         /* the file with the sounds */
+u32 songPlay(void *data);               /* start a song */
 void songStop(s32 song);                /* stop it */
 void songFadeFrom(s32 song, s32 frames, s32 from, s32 to);    /* change the volume */
 s32 instrumentsBusy(void);       /* the sound processor is still getting data */
@@ -279,7 +279,7 @@ s32 func_8033C948(s32 fd);       /* size of the file */
 extern u8 gOtShift;            /* depth is shifted by this for the ordering table */
 extern s8 gDevKeysShown;            /* the developers' key display is on */
 extern MATRIX *gParentMatrix;
-s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed); /* bring a nearer to b; how far it went */
+s32 cameraMovePoint(SVECTOR *point, SVECTOR *goal, s32 speed); /* bring point nearer to goal; how far it went */
 void dbgTextReset(void);
 void dbgSetNarrow(u8 narrow);    /* letters for dbgPrintf: 6 pixels instead of 8 */
 void cameraFreePaths(void);

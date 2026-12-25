@@ -41,7 +41,7 @@ typedef struct { ACTOR_TASK; s16 mark0, mark1; s32 list; TrailPoint *last; } Tra
 }
 
 void trailTask(TrailTask *task);
-void trailPointTask(TrailPoint *o);
+void trailPointTask(TrailPoint *newest);
 s32 trailAddPoints(TrailTask *task, s16 time, s16 frames);
 
 /* Swap two pictures in video memory in turn. */
@@ -160,10 +160,10 @@ TrailNode *Kz_afImgProcCreate(Actor *actor, s32 i, void *draw) {
 }
 
 /* Put a node back into the free list. */
-void trailNodeFree(TrailNode *p) {
-    listRemove(p);
-    listInsert(gFreeTrailNodes.prev, p);
-    p->draw = 0;
+void trailNodeFree(TrailNode *node) {
+    listRemove(node);
+    listInsert(gFreeTrailNodes.prev, node);
+    node->draw = 0;
 }
 
 /* Draw the trails of a character. */
@@ -342,43 +342,43 @@ void trailTask(TrailTask *task) {
 }
 
 /* With three points known, make two pieces of a smooth strip. */
-void trailPointTask(TrailPoint *o) {
+void trailPointTask(TrailPoint *newest) {
     SVECTOR u[3], v[3];
-    Actor *actor = o->actor;
+    Actor *actor = newest->actor;
     TrailPoint *point, *t;
     TrailNode *node;
 
-    if (actor->trail[o->list / 4] != o->list) {
-        actorTaskEnd(o);
+    if (actor->trail[newest->list / 4] != newest->list) {
+        actorTaskEnd(newest);
         return;
     }
-    point = o->before;
+    point = newest->before;
     if (point != 0) {
         t = point->before;
         if (t != 0) {
             u[0] = t->a;
             u[1] = point->a;
-            u[2] = o->a;
+            u[2] = newest->a;
             v[0] = t->b;
             v[1] = point->b;
-            v[2] = o->b;
-            node = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
+            v[2] = newest->b;
+            node = Kz_afImgProcCreate(actor, newest->list, trailDrawPiece);
             if (node != 0) {
                 node->actor = actor;
                 node->colorA = actor->trailColorA;
                 node->colorB = actor->trailColorB;
                 curveMiddlePoint(0, u, &node->a);
                 curveMiddlePoint(0, v, &node->b);
-                node->a.pad = o->list;
+                node->a.pad = newest->list;
             }
-            node = Kz_afImgProcCreate(actor, o->list, trailDrawPiece);
+            node = Kz_afImgProcCreate(actor, newest->list, trailDrawPiece);
             if (node != 0) {
                 node->actor = actor;
                 node->colorA = actor->trailColorA;
                 node->colorB = actor->trailColorB;
                 curveMiddlePoint(0x800, u, &node->a);
                 curveMiddlePoint(0x800, v, &node->b);
-                node->a.pad = o->list;
+                node->a.pad = newest->list;
             }
             point->before = 0;
             actorTaskEnd(t);
@@ -387,14 +387,14 @@ void trailPointTask(TrailPoint *o) {
 }
 
 /* Change a color by a signed byte each per frame; 1: all three have reached an end. */
-s32 trailFadeColor(CVECTOR *c, s32 *fade) {
+s32 trailFadeColor(CVECTOR *color, s32 *fade) {
     s16 r, g, b;
     s32 fadeWord;
 
-    r = c->r + (s8)*fade * (u16)gFrames;
+    r = color->r + (s8)*fade * (u16)gFrames;
     fadeWord = *fade;
-    g = c->g + (s8)(fadeWord >> 8) * (u16)gFrames;
-    b = c->b + (s8)(fadeWord >> 16) * (u16)gFrames;
+    g = color->g + (s8)(fadeWord >> 8) * (u16)gFrames;
+    b = color->b + (s8)(fadeWord >> 16) * (u16)gFrames;
     fadeWord = 0;
     if (r < 0) {
         r = 0;
@@ -417,17 +417,17 @@ s32 trailFadeColor(CVECTOR *c, s32 *fade) {
         b = 0xFF;
         fadeWord |= 4;
     }
-    c->r = r;
-    c->g = g;
-    c->b = b;
+    color->r = r;
+    color->g = g;
+    color->b = b;
     return fadeWord == 7;
 }
 
 /* Draw one piece of a trail, two triangles from the piece before to this one. */
-void trailDrawPiece(TrailNode *e) {
+void trailDrawPiece(TrailNode *piece) {
     s32 flag, otz;
-    Actor *actor = e->actor;
-    s32 list = e->a.pad;
+    Actor *actor = piece->actor;
+    s32 list = piece->a.pad;
     s32 done;
     TrailNode *node;
     s32 shift, max, colorA0, colorB0, colorA1, colorB1;
@@ -436,23 +436,23 @@ void trailDrawPiece(TrailNode *e) {
     POLY_G3 *p;
     DR_TPAGE *d;
 
-    done = trailFadeColor(&e->colorA, &actor->trailFade);
-    done &= trailFadeColor(&e->colorB, &actor->trailFade);
+    done = trailFadeColor(&piece->colorA, &actor->trailFade);
+    done &= trailFadeColor(&piece->colorB, &actor->trailFade);
     if (gPacket + 4 * (sizeof(POLY_G3) + sizeof(DR_TPAGE)) < gPacketEnd) {
-        node = e->prev;
+        node = piece->prev;
         if (node != (TrailNode *)&actor->trails[list]) {
-            vertB1 = &e->b;
+            vertB1 = &piece->b;
             SetRotMatrix(gActorCamera);
             vertB0 = &node->b;
             SetTransMatrix(gActorCamera);
             shift = gDepthShift;
             colorB0 = *(s32 *)&node->colorB;
-            colorB1 = *(s32 *)&e->colorB;
-            colorA1 = *(s32 *)&e->colorA;
+            colorB1 = *(s32 *)&piece->colorB;
+            colorA1 = *(s32 *)&piece->colorA;
             colorA0 = *(s32 *)&node->colorA;
             blend = actor->trailBlend;
             max = 1 << (0xE - shift);
-            vertA1 = &e->a;
+            vertA1 = &piece->a;
             gte_ldv3(vertB0, vertA1, &node->a);
             gte_rtpt();
             gte_stflg(&flag);
@@ -483,7 +483,7 @@ void trailDrawPiece(TrailNode *e) {
         }
     }
     if (done)
-        trailNodeFree(e);
+        trailNodeFree(piece);
 }
 
 /* Trails: their two colors, how to blend, how they fade. */

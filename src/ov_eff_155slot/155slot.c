@@ -23,7 +23,7 @@ extern u8 gEffectCommands[];
 extern u8 gReelResults[]; /* the picture at which each reel has stopped */
 extern s32 gReelsStopped; /* 3: all */
 
-void reelStep(Reel *s, s32 z);
+void reelStep(Reel *reel, s32 z);
 void reelSpinTask(Reel *reel);
 void reelStopTask(Reel *t);
 void programStart(void);
@@ -65,26 +65,26 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* Turn a reel by one line: scroll its picture and copy the next line of the symbol in. */
-void reelStep(Reel *s, s32 z) {
+void reelStep(Reel *reel, s32 z) {
     DR_MOVE *moveNew;
     s16 y;
     s32 unused[2];
     RECT rect, b;
     DR_MOVE *move;
     s32 order;
-    s16 k = s->line / 64;
+    s16 k = reel->line / 64;
 
     k %= 21;
-    order = s->order[k];
-    gReelResults[s->number] = order;
+    order = reel->order[k];
+    gReelResults[reel->number] = order;
     rect = gReelPictures[order];
     rect.h = 1;
-    rect.y += s->line % 64;
+    rect.y += reel->line % 64;
     move = (DR_MOVE *)gPacket;
     gPacket = (u8 *)(move + 1);
-    SetDrawMove(move, &rect, s->window.x, s->window.y + 0xBF);
+    SetDrawMove(move, &rect, reel->window.x, reel->window.y + 0xBF);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, move);
-    b = s->window;
+    b = reel->window;
     moveNew = (DR_MOVE *)gPacket;
     gPacket = (u8 *)(moveNew + 1);
     b.h--;
@@ -92,7 +92,7 @@ void reelStep(Reel *s, s32 z) {
     b.y = y;
     SetDrawMove(moveNew, &b, b.x, y - 1);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, moveNew);
-    s->line++;
+    reel->line++;
 }
 
 /* A reel that spins at full speed. */

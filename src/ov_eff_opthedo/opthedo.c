@@ -23,7 +23,7 @@ typedef struct {
 extern TimelineTargets *gTimelineNow;
 extern u8 gEffectCommands[];
 
-void stepOutTask(StepOut *e);
+void stepOutTask(StepOut *step);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -82,27 +82,27 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* A character steps forward out of the dark. */
-void stepOutTask(StepOut *e) {
+void stepOutTask(StepOut *step) {
     SVECTOR v;
     MATRIX matrix;
-    Actor *actor = e->target->actor;
+    Actor *actor = step->target->actor;
     s32 k;
     u16 h;
 
     v.vx = 0;
     v.vy = 0;
-    v.vz = e->speed;
+    v.vz = step->speed;
     RotMatrix(&actor->rot, &matrix);
     ApplyMatrixSV(&matrix, &v, &v);
     actor->pos.vx += (v.vx << 8) * gFrames;
     actor->pos.vz += (v.vz << 8) * gFrames;
-    e->time += gFrames;
-    if ((s16)e->time > (s16)e->duration) {
+    step->time += gFrames;
+    if ((s16)step->time > (s16)step->duration) {
         scriptStart(actor, 3, 0);
         actor->flags &= 0xFFFE;
-        taskFree(e);
+        taskFree(step);
     } else {
-        s32 t = ((s16)e->time << 7) / (s16)e->duration;
+        s32 t = ((s16)step->time << 7) / (s16)step->duration;
         h = actor->clut;
         actor->color.r = t;
         actor->color.g = t;
@@ -119,7 +119,7 @@ void stepOutTask(StepOut *e) {
         }
         actorDraw(actor, gOt);
         k = 0x3D40;
-        if (!((e->target->flags >> 10) & 1)) {
+        if (!((step->target->flags >> 10) & 1)) {
             k = 0x3CC0;
         }
         actor->whiteClut = k;

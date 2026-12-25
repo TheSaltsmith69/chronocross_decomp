@@ -17,9 +17,9 @@ void SetLineG2(void *p);              /* start a LINE_G2 */
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *flag);
 
 /* Queue a copy inside the video memory. */
-static inline void moveImage(DR_MOVE *p, RECT *r, s16 x, s16 y) {
-    SetDrawMove(p, r, x, y);
-    AddPrim(gOt, p);
+static inline void moveImage(DR_MOVE *move, RECT *r, s16 x, s16 y) {
+    SetDrawMove(move, r, x, y);
+    AddPrim(gOt, move);
 }
 #define nextMove(p) \
     p = (DR_MOVE *)gPacket; \
@@ -149,7 +149,7 @@ extern MATRIX *gReflectMatrix;            /* for DRAW_REFLECT */
 void actorCountMotions(Actor *, s32 *n);      /* how many motions it has */
 void modelDrawFog();                  /* add a model to the ordering table, with fog */
 void modelClearFlags(Model *, s32);
-void modelSetDraw(Model *, void *add);
+void modelSetDraw(Model *, void *draw);
 void modelResetDraw(Model *);         /* the usual one */
 MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 fixed, u8 fog);

@@ -68,15 +68,15 @@ void modelSetColor(Model *, u8 *);
 void programStart(void);
 
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void meshCenter(Model *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void groundPieceTask(GroundPiece *p);
-void groundPieceStart(s32 u, s32 mesh, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number);
+void groundPieceTask(GroundPiece *piece);
+void groundPieceStart(s32 u, s32 mesh, SVECTOR *r, VECTOR *pos, s32 wait, s32 duration, s32 slideEnd, s32 number);
 void groundCellAt(s32 x, s32 z, s32 *column, s32 *row);
 void groundCellPos(s32 column, s32 row, VECTOR *pos);
 void commandCrack(EffectMsg *msg);
@@ -144,17 +144,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -177,15 +177,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -238,7 +238,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -250,11 +250,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -274,12 +274,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 
@@ -417,19 +417,19 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 }
 
 /* Task: a piece of ground waits for its turn, then throws up dust once and is drawn in its color. */
-void groundPieceTask(GroundPiece *p) {
+void groundPieceTask(GroundPiece *piece) {
     SVECTOR r;
     VECTOR v;
     SVECTOR piecePos, b;
 
     memset(&r, 0, 8);
     memset(&v, 0, 16);
-    p->time += gFrames;
-    if (p->wait < p->time) {
-        v.vx = p->x >> 4;
-        v.vy = p->y >> 4;
-        v.vz = p->z >> 4;
-        if (p->dustMade == 0) {
+    piece->time += gFrames;
+    if (piece->wait < piece->time) {
+        v.vx = piece->x >> 4;
+        v.vy = piece->y >> 4;
+        v.vz = piece->z >> 4;
+        if (piece->dustMade == 0) {
             gFoundResource = resourceFind(0xA, 0x6B6F6D73);
             if (gFoundResource != 0) {
                 piecePos.vx = v.vx;
@@ -437,7 +437,7 @@ void groundPieceTask(GroundPiece *p) {
                 piecePos.vz = v.vz;
                 genSetPos(gFoundResource, &piecePos);
                 genMakeParticle(resourceData(gFoundResource));
-                p->dustMade = 1;
+                piece->dustMade = 1;
             }
             gFoundResource = resourceFind(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
             if (gFoundResource != 0) {
@@ -446,21 +446,21 @@ void groundPieceTask(GroundPiece *p) {
                 b.vz = v.vz;
                 genSetPos(gFoundResource, &b);
                 genMakeParticle(resourceData(gFoundResource));
-                p->dustMade = 1;
+                piece->dustMade = 1;
             }
         }
-        modelRotateAbout((VECTOR *)p->center, &r, &v);
-        p->model->depth = 0x32;
-        modelSetColor(p->model, (u8 *)&gPieceColor);
-        modelDraw(p->model, gOt);
+        modelRotateAbout((VECTOR *)piece->center, &r, &v);
+        piece->model->depth = 0x32;
+        modelSetColor(piece->model, (u8 *)&gPieceColor);
+        modelDraw(piece->model, gOt);
     }
-    if (p->time > p->duration) {
-        taskFree(p);
+    if (piece->time > piece->duration) {
+        taskFree(piece);
     }
 }
 
 /* Start the task of a piece of ground that breaks out: how long it waits and lasts, its speed and place. */
-void groundPieceStart(s32 u, s32 mesh, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number) {
+void groundPieceStart(s32 u, s32 mesh, SVECTOR *r, VECTOR *pos, s32 wait, s32 duration, s32 slideEnd, s32 number) {
     GroundPieceStart *t = taskAlloc(0x4C, groundPieceTask);
 
     if (t != 0) {
@@ -471,7 +471,7 @@ void groundPieceStart(s32 u, s32 mesh, SVECTOR *r, VECTOR *p, s32 wait, s32 dura
         t->model = mesh;
         meshCenter((Model *)mesh, (s32 *)t->center);
         t->speed = *r;
-        t->pos = *p;
+        t->pos = *pos;
         t->rotX = 0;
         t->rotY = 0;
         t->rotZ = 0;

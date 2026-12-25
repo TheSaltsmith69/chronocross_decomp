@@ -33,11 +33,11 @@ extern s32 gPaintX;
 extern s32 gPaintZ;
 extern s32 gPaintMode;
 
-void commandJump(JumpParticle *p);
+void commandJump(JumpParticle *particle);
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void groundPaintByName(s32 name, s32 x, s32 z);
@@ -89,23 +89,23 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Task of a particle that carries a target: the target gets its place, turn and size. On its last frame the target
  * lands, turned as it stood, plays its script 0x80, and the particles "hit1" and "hit2" are made. */
-void commandJump(JumpParticle *p) {
+void commandJump(JumpParticle *particle) {
     MATRIX toMatrix, fromMatrix;
     SVECTOR fromPos, toPos;
     Resource *res;
-    BattleChar *who = p->target;
+    BattleChar *who = particle->target;
     Actor *actor = who->actor;
 
-    actor->pos.vx = p->x >> 4;
-    actor->pos.vy = p->y >> 4;
-    actor->pos.vz = p->z >> 4;
-    actor->rot.vx = p->rot.vx;
-    actor->rot.vy = p->rot.vy;
-    actor->rot.vz = p->rot.vz;
-    actor->scale.vx = p->scale.vx;
-    actor->scale.vy = p->scale.vy;
-    actor->scale.vz = p->scale.vz;
-    if ((u8)particleIsLastFrame((Particle *)p) != 0) {
+    actor->pos.vx = particle->x >> 4;
+    actor->pos.vy = particle->y >> 4;
+    actor->pos.vz = particle->z >> 4;
+    actor->rot.vx = particle->rot.vx;
+    actor->rot.vy = particle->rot.vy;
+    actor->rot.vz = particle->rot.vz;
+    actor->scale.vx = particle->scale.vx;
+    actor->scale.vy = particle->scale.vy;
+    actor->scale.vz = particle->scale.vz;
+    if ((u8)particleIsLastFrame((Particle *)particle) != 0) {
         charPlace(&fromMatrix, 3, 0);
         charPlace(&toMatrix, 4, 0);
         fromPos.vx = fromMatrix.t[0];
@@ -138,7 +138,7 @@ void commandJump(JumpParticle *p) {
             t[2] = actor->pos.vz << 4;
         }
     }
-    particleTask((Particle *)p);
+    particleTask((Particle *)particle);
 }
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
@@ -176,17 +176,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -209,15 +209,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -270,7 +270,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -282,11 +282,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -306,12 +306,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 

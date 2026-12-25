@@ -1145,8 +1145,8 @@ INCLUDE_ASM("asm/nonmatchings/game/resource", programPlace);
 INCLUDE_ASM("asm/nonmatchings/game/resource", programRestart);
 
 /* Use another stack. */
-void stackSet(void *sp) {
-    __asm__ volatile("addu $sp, %0, $zero\n\taddu $fp, $sp, $zero" : : "r"(sp));
+void stackSet(void *stack) {
+    __asm__ volatile("addu $sp, %0, $zero\n\taddu $fp, $sp, $zero" : : "r"(stack));
 }
 
 /* Empties the instruction cache: it is as large as that, see instructionCacheClear. timLoadAt uses it as memory. */

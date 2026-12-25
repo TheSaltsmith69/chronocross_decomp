@@ -31,35 +31,35 @@ void textVblank(void) {
     }
 }
 
-/* Start the text of a window; it lies from lo to hi. */
-void textStart(s32 i, TextWindow *p, s32 lo, s32 hi) {
+/* Start the text of a window; it lies from start to end. */
+void textStart(s32 i, TextWindow *window, s32 start, s32 end) {
     u8 *t;
 
-    p->buffer = 1;
-    p->isMessage = i ^ 1;
-    p->b = 0x80;
-    p->g = 0x80;
-    p->r = 0x80;
-    t = p->text;
-    p->pageLeft = 0;
-    p->pagePlane = 0;
-    p->pageV = 0;
-    p->pageU = 0;
-    p->ntext = 0;
-    p->firstLetter = 0;
-    p->noButton = 0;
-    p->endState = 0;
-    p->waits = 0;
-    p->nwaits = 0;
-    p->inserted = 0;
-    p->nread = 0;
-    p->nloaded = 0;
-    p->length = hi - lo;
-    p->window = i + 3;
-    p->loading = 1;
-    p->on = 1;
-    p->next = t;
-    p->shown = p->text;
+    window->buffer = 1;
+    window->isMessage = i ^ 1;
+    window->b = 0x80;
+    window->g = 0x80;
+    window->r = 0x80;
+    t = window->text;
+    window->pageLeft = 0;
+    window->pagePlane = 0;
+    window->pageV = 0;
+    window->pageU = 0;
+    window->ntext = 0;
+    window->firstLetter = 0;
+    window->noButton = 0;
+    window->endState = 0;
+    window->waits = 0;
+    window->nwaits = 0;
+    window->inserted = 0;
+    window->nread = 0;
+    window->nloaded = 0;
+    window->length = end - start;
+    window->window = i + 3;
+    window->loading = 1;
+    window->on = 1;
+    window->next = t;
+    window->shown = window->text;
 }
 
 /* Begin to load the text of the next message. */

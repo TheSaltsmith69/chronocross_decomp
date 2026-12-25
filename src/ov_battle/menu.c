@@ -323,9 +323,9 @@ void gridNearest(u8 down, u8 otherWay, u8 around) {
 }
 
 /* The nearest row from this one on with an element, down or up. */
-s32 gridNearestRow(s32 row, s32 up) {
+s32 gridNearestRow(s32 row, s32 upward) {
     s16 tryRow = row;
-    u8 b = up;
+    u8 b = upward;
     s16 startRow = row;
     u8 r = 1;
     s32 i;

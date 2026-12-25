@@ -108,15 +108,15 @@ Model *modelCreate(void *file, s32 i, s32 top) {
     return &object->m;
 }
 
-/* The same in the memory from o to end; returns what is behind it. */
-ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end) {
+/* The same in the memory from object to end; returns what is behind it. */
+ModelObject *modelCreateAt(ModelFile *file, s32 i, ModelObject *object, ModelObject *end) {
     s32 j;
 
-    if (end < o + 1) {
+    if (end < object + 1) {
         errorPrint(gNoMemoryText);
     }
-    INIT_MODEL(o, f, i);
-    return o + 1;
+    INIT_MODEL(object, file, i);
+    return object + 1;
 }
 
 /* Free a model. */
@@ -183,16 +183,16 @@ void modelCountVerts(Model *model, s32 *verts) {
 }
 
 /* The normal of a face. */
-s32 calcFaceNormal(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
+s32 calcFaceNormal(SVECTOR *corner0, SVECTOR *corner1, SVECTOR *corner2, SVECTOR *normal) {
     Vec3 side1, side2, cross;
     s32 normalShift;
 
-    side1.vx = p1->vx - p0->vx;
-    side1.vy = p1->vy - p0->vy;
-    side1.vz = p1->vz - p0->vz;
-    side2.vx = p2->vx - p0->vx;
-    side2.vy = p2->vy - p0->vy;
-    side2.vz = p2->vz - p0->vz;
+    side1.vx = corner1->vx - corner0->vx;
+    side1.vy = corner1->vy - corner0->vy;
+    side1.vz = corner1->vz - corner0->vz;
+    side2.vx = corner2->vx - corner0->vx;
+    side2.vy = corner2->vy - corner0->vy;
+    side2.vz = corner2->vz - corner0->vz;
     normalShift = gNormalShift;
     OuterProduct0((VECTOR *)&side1, (VECTOR *)&side2, (VECTOR *)&cross);
     cross.vx >>= normalShift;
@@ -368,7 +368,7 @@ void modelApplyUvAdd(Model *model) {
 }
 
 #define MOVE_UV3(type)               \
-    u16 add = m->uvAdd;                \
+    u16 add = model->uvAdd;                \
                                      \
     do {                             \
         count--;                     \
@@ -379,17 +379,17 @@ void modelApplyUvAdd(Model *model) {
     } while (count != 0)
 
 /* Move the texture of textured triangles inside its page by Model.uvAdd. */
-void applyUvAddFT3(Model *m, ModelFT3 *prim, s32 count) {
+void applyUvAddFT3(Model *model, ModelFT3 *prim, s32 count) {
     MOVE_UV3(ModelFT3);
 }
 
 /* Move the texture of shaded textured triangles inside its page by Model.uvAdd. */
-void applyUvAddGT3(Model *m, ModelGT3 *prim, s32 count) {
+void applyUvAddGT3(Model *model, ModelGT3 *prim, s32 count) {
     MOVE_UV3(ModelGT3);
 }
 
 #define MOVE_UV4(type)                             \
-    u16 add = m->uvAdd;                              \
+    u16 add = model->uvAdd;                              \
                                                    \
     do {                                           \
         count--;                                   \
@@ -400,12 +400,12 @@ void applyUvAddGT3(Model *m, ModelGT3 *prim, s32 count) {
     } while (count != 0)
 
 /* Move the texture of textured quads inside its page by Model.uvAdd. */
-void applyUvAddFT4(Model *m, ModelFT4 *prim, s32 count) {
+void applyUvAddFT4(Model *model, ModelFT4 *prim, s32 count) {
     MOVE_UV4(ModelFT4);
 }
 
 /* Move the texture of shaded textured quads inside its page by Model.uvAdd. */
-void applyUvAddGT4(Model *m, ModelGT4 *prim, s32 count) {
+void applyUvAddGT4(Model *model, ModelGT4 *prim, s32 count) {
     MOVE_UV4(ModelGT4);
 }
 
@@ -490,8 +490,8 @@ void modelCalcVertNormals(Model *model) {
 /* Add the normals of these faces to their corners. i01, i2: where the numbers of the corners are. */
 #define ADD_TRIANGLES(type, i01, i2)                    \
     s32 face = gNormalFace;                              \
-    s32 n = p->count;                                   \
-    type *prim = p->data;                               \
+    s32 n = prims->count;                                   \
+    type *prim = prims->data;                               \
     s32 c, a, b;                                        \
                                                         \
     while (--n != -1) {                                 \
@@ -511,22 +511,22 @@ void modelCalcVertNormals(Model *model) {
     gNormalFace = face
 
 /* Add the normals of plain triangles to their corners. */
-void addNormalsF3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsF3(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelF3, i[0], i[2]);
 }
 
 /* Add the normals of textured triangles to their corners. */
-void addNormalsFT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsFT3(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelFT3, i0, i2);
 }
 
 /* Add the normals of shaded triangles to their corners. */
-void addNormalsG3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsG3(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelG3, i[0], i[2]);
 }
 
 /* Add the normals of shaded textured triangles to their corners. */
-void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsGT3(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelGT3, i0, i2);
 }
 
@@ -537,8 +537,8 @@ void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     SVECTOR *a, *b, *c, *d;                             \
                                                         \
     face = gNormalFace;                                  \
-    n = p->count;                                       \
-    prim = p->data;                                     \
+    n = prims->count;                                       \
+    prim = prims->data;                                     \
     while (--n != -1) {                                 \
         i01 = *(s32 *)&prim->i[0];                      \
         i23 = *(s32 *)&prim->i[2];                      \
@@ -560,22 +560,22 @@ void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     gNormalFace = face
 
 /* Add the normals of plain quads to their corners. */
-void addNormalsF4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsF4(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelF4);
 }
 
 /* Add the normals of textured quads to their corners. */
-void addNormalsFT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsFT4(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelFT4);
 }
 
 /* Add the normals of shaded quads to their corners. */
-void addNormalsG4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsG4(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelG4);
 }
 
 /* Add the normals of shaded textured quads to their corners. */
-void addNormalsGT4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
+void addNormalsGT4(PrimList *prims, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelGT4);
 }
 
@@ -659,10 +659,10 @@ void Kz_modelCalcNormalPolygon(Model *model) {
 
 /* first: where the numbers of the first two corners are, other: the third corner, of a quad the last one. */
 #define FACE_NORMALS(type, first, other)                                                                    \
-    s32 n = p->count;                                                                                       \
+    s32 n = prims->count;                                                                                       \
     type *prim;                                                                                             \
-    s32 i0 = (s32)p->data;                                                                                  \
-    SVECTOR *verts = m->verts;                                                                              \
+    s32 i0 = (s32)prims->data;                                                                                  \
+    SVECTOR *verts = model->verts;                                                                              \
     s32 i01, last;                                                                                          \
                                                                                                             \
     prim = (type *)i0; /* FAKE: through i0, only decides the registers */                                   \
@@ -678,42 +678,42 @@ void Kz_modelCalcNormalPolygon(Model *model) {
     return out
 
 /* Work out the normals of plain triangles; returns where the next ones go. */
-SVECTOR *calcNormalsF3(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsF3(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelF3, i[0], prim->i[2]);
 }
 
 /* Work out the normals of textured triangles; returns where the next ones go. */
-SVECTOR *calcNormalsFT3(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsFT3(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelFT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
 /* Work out the normals of shaded triangles; returns where the next ones go. */
-SVECTOR *calcNormalsG3(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsG3(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelG3, i[0], prim->i[2]);
 }
 
 /* Work out the normals of shaded textured triangles; returns where the next ones go. */
-SVECTOR *calcNormalsGT3(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsGT3(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelGT3, i0, *(s32 *)prim->uv2 >> 16);
 }
 
 /* Work out the normals of plain quads; returns where the next ones go. */
-SVECTOR *calcNormalsF4(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsF4(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelF4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
 /* Work out the normals of textured quads; returns where the next ones go. */
-SVECTOR *calcNormalsFT4(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsFT4(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelFT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
 /* Work out the normals of shaded quads; returns where the next ones go. */
-SVECTOR *calcNormalsG4(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsG4(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelG4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 
 /* Work out the normals of shaded textured quads; returns where the next ones go. */
-SVECTOR *calcNormalsGT4(Model *m, PrimList *p, SVECTOR *out) {
+SVECTOR *calcNormalsGT4(Model *model, PrimList *prims, SVECTOR *out) {
     FACE_NORMALS(ModelGT4, i[0], *(s32 *)&prim->i[2] >> 16);
 }
 

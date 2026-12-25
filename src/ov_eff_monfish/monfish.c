@@ -62,7 +62,7 @@ void chainStepShort(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor);
 void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor);
-void chainDraw(VECTOR *a, s32 *ot);
+void chainDraw(VECTOR *points, s32 *ot);
 void chainPlace(s32 slot, VECTOR *place);
 void chainLaunch(s32 slot);
 void programFrame(void);
@@ -463,7 +463,7 @@ void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *t) {
 #define gPacket (sp->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
-void chainDraw(VECTOR *a, s32 *ot) {
+void chainDraw(VECTOR *points, s32 *ot) {
     s32 depthPart, flag;
     s32 dir, cnt, i, maxCount;
     ParticleGen *sp;
@@ -496,7 +496,7 @@ void chainDraw(VECTOR *a, s32 *ot) {
         }
         line = (LineG2 *)gPacket;
         gPacket = (u8 *)(line + 1);
-        z = (u32)(RotTransPers(&a[i], &line->xy0, &depthPart, &flag) + RotTransPers(&a[i + 1], &line->xy1, &depthPart, &flag)) >> 1;
+        z = (u32)(RotTransPers(&points[i], &line->xy0, &depthPart, &flag) + RotTransPers(&points[i + 1], &line->xy1, &depthPart, &flag)) >> 1;
         z >>= gDepthShift;
         line->len = 4;
         line->code = 0x50;

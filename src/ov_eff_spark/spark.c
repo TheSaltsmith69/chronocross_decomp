@@ -55,7 +55,7 @@ s32 RotTransPers(VECTOR *, s32 *, s32 *, s32 *);
 void timelineStartNow(ParticleGen *, s32);
 
 void chainStart(EffectMsg *eff);
-void commandLineControl(EffectMsg *a);
+void commandLineControl(EffectMsg *msg);
 void programStart(void);
 void chainClear(u8 *parts);
 s32 chainLengthPrev(ChainPoint *nodes, s32 n);
@@ -67,8 +67,8 @@ void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStretch(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *src);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
-void chainDrag(ChainPlace *p, s32 gap, s32 gravity, VECTOR *v);
-void chainDraw(VECTOR *a, s32 *ot);
+void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v);
+void chainDraw(VECTOR *points, s32 *ot);
 void chainPlace(s32 slot, VECTOR *place);
 void chainLaunch(s32 i);
 s32 chainAttack(s32 chain);
@@ -139,10 +139,10 @@ void chainStart(EffectMsg *eff) {
 
 /* Command LINE_CONTROL: change the chains of one group: gap between the points, gravity, the point of the caster where
  * they hang and how they move. */
-void commandLineControl(EffectMsg *a) {
+void commandLineControl(EffectMsg *msg) {
     s32 i, t;
     EffectMsg *args;
-    args = a;
+    args = msg;
     t = args->h[4];
 
     for (i = 0; i < gChainCounts[t]; i++) {
@@ -353,23 +353,23 @@ void chainStepBack(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin) {
 }
 
 /* Move the free end; the rest falls slower and is pulled along. */
-void chainDrag(ChainPlace *p, s32 gap, s32 gravity, VECTOR *v) {
+void chainDrag(ChainPlace *points, s32 gap, s32 gravity, VECTOR *v) {
     s32 i, t;
 
-    p[59].y += gravity * gFrames;
-    p[59].x += v->vx * gFrames;
-    p[59].z += v->vz * gFrames;
+    points[59].y += gravity * gFrames;
+    points[59].x += v->vx * gFrames;
+    points[59].z += v->vz * gFrames;
     for (i = 58; i >= 0; i--) {
         t = gravity * gFrames;
-        p[i].y += t / 5;
-        chainPullToNext((ChainPoint *)p, gap, i);
+        points[i].y += t / 5;
+        chainPullToNext((ChainPoint *)points, gap, i);
     }
 }
 
 #define gPacket (sp->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
-void chainDraw(VECTOR *a, s32 *ot) {
+void chainDraw(VECTOR *points, s32 *ot) {
     s32 depthPart, flag;
     s32 dir, cnt, i, maxCount;
     ParticleGen *sp;
@@ -402,7 +402,7 @@ void chainDraw(VECTOR *a, s32 *ot) {
         }
         line = (LineG2 *)gPacket;
         gPacket = (u8 *)(line + 1);
-        z = (u32)(RotTransPers(&a[i], &line->xy0, &depthPart, &flag) + RotTransPers(&a[i + 1], &line->xy1, &depthPart, &flag)) >> 1;
+        z = (u32)(RotTransPers(&points[i], &line->xy0, &depthPart, &flag) + RotTransPers(&points[i + 1], &line->xy1, &depthPart, &flag)) >> 1;
         z >>= gDepthShift;
         line->len = 4;
         line->code = 0x50;

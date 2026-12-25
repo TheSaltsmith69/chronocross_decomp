@@ -17,35 +17,35 @@ extern s32 gNormalShift;
 void modelMakeVertNormals(Model *, s32); /* compute the normals of the corners */
 void Kz_modelGetNormalPolygon(Model *, s32); /* of the faces */
 void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags);
-void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t);
-void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t);
-void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t);
-void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t);
-void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawFT3(u16 n, ModelFT3 *face, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawFT4(u16 n, ModelFT4 *face, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawGT3(u16 n, ModelGT3 *face, ModelGT3 *mixFace, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawGT4(u16 n, ModelGT4 *face, ModelGT4 *mixFace, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawLines(u16 n, ModelG4 *face, u32 *ot, s32 blend, u32 color, s16 t);
+void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32 color, s16 t);
 
-/* a times b, 0x80 is 1; with a mix of b and c. */
-void colorMixMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b, CVECTOR *c, s32 partB, s32 partC) {
-    dst->r = (a->r * ((b->r * partB + c->r * partC) >> 12)) >> 7;
-    dst->g = (a->g * ((b->g * partB + c->g * partC) >> 12)) >> 7;
-    dst->b = (a->b * ((b->b * partB + c->b * partC) >> 12)) >> 7;
+/* colorA times colorB, 0x80 is 1; with a mix of colorB and colorC. */
+void colorMixMul(CVECTOR *dst, CVECTOR *colorA, CVECTOR *colorB, CVECTOR *colorC, s32 partB, s32 partC) {
+    dst->r = (colorA->r * ((colorB->r * partB + colorC->r * partC) >> 12)) >> 7;
+    dst->g = (colorA->g * ((colorB->g * partB + colorC->g * partC) >> 12)) >> 7;
+    dst->b = (colorA->b * ((colorB->b * partB + colorC->b * partC) >> 12)) >> 7;
 }
 
-/* a times b, 0x80 is 1. */
-void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
-    dst->r = (a->r * b->r) >> 7;
-    dst->g = (a->g * b->g) >> 7;
-    dst->b = (a->b * b->b) >> 7;
+/* colorA times colorB, 0x80 is 1. */
+void colorMul(CVECTOR *dst, CVECTOR *colorA, CVECTOR *colorB) {
+    dst->r = (colorA->r * colorB->r) >> 7;
+    dst->g = (colorA->g * colorB->g) >> 7;
+    dst->b = (colorA->b * colorB->b) >> 7;
 }
 
 /* The same, but at most 0xFF. */
-void colorMulClamp(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
-    s32 red = (a->r * b->r) >> 7;
-    s32 green = (a->g * b->g) >> 7;
-    s32 blue = (a->b * b->b) >> 7;
+void colorMulClamp(CVECTOR *dst, CVECTOR *colorA, CVECTOR *colorB) {
+    s32 red = (colorA->r * colorB->r) >> 7;
+    s32 green = (colorA->g * colorB->g) >> 7;
+    s32 blue = (colorA->b * colorB->b) >> 7;
 
     if (red >= 0x100) {
         red = 0xFF;
@@ -62,14 +62,14 @@ void colorMulClamp(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
 }
 
 /* For DRAW_REFLECT: the place in the picture (64 x 64, round (64, 192)) that a corner reflects. */
-void reflectUv(u16 *uv, SVECTOR *normal) {
+void reflectUv(u16 *outUv, SVECTOR *normal) {
     VECTOR v;
 
     ApplyRotMatrix(normal, &v);
     VectorNormal(&v, &v);
     v.vy >>= 6;
     v.vx >>= 6;
-    *uv = ((*(u16 *)&v.vy + 0xC0) << 8) | (*(u16 *)&v.vx + 0x40);
+    *outUv = ((*(u16 *)&v.vy + 0xC0) << 8) | (*(u16 *)&v.vx + 0x40);
 }
 
 /* For DRAW_MIX: vertices and normals between the two models. */
@@ -264,7 +264,7 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
 #define UNUSED_SLOT() { s32 y; __asm__ ("" : : "g"(y)); }
 
 /* FT3 */
-void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawFT3(u16 n, ModelFT3 *face, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR mixed;
     RECT r;
     s32 flag;
@@ -298,7 +298,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     i = n;
     while (i != 0) {
         v = gModelVerts;
-        PROJECT(&v[f->i0], &v[f->i1], &v[f->i2]);
+        PROJECT(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_stsxy3_ft3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0) {
@@ -308,21 +308,21 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
                 goto next;
             }
         }
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
         FIND_DEPTH();
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&poly->u0, &normals[f->i0]);
-            reflectUv((u16 *)&poly->u1, &normals[f->i1]);
-            reflectUv((u16 *)&poly->u2, &normals[f->i2]);
+            reflectUv((u16 *)&poly->u0, &normals[face->i0]);
+            reflectUv((u16 *)&poly->u1, &normals[face->i1]);
+            reflectUv((u16 *)&poly->u2, &normals[face->i2]);
             USE_PICTURE(poly);
             PopMatrix();
         }
         poly->tpage = (poly->tpage & 0xFF9F) | blend;
-        colorMul(&mixed, (CVECTOR *)&color, &f->c);
+        colorMul(&mixed, (CVECTOR *)&color, &face->c);
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
             DpqColor(&mixed, fog, &mixed);
@@ -341,12 +341,12 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
             SetSemiTrans(poly, 1);
         }
         if (flags & DRAW_SCROLL) {
-            poly->v0 += dv;
-            poly->v1 += dv;
-            poly->v2 += dv;
-            poly->u0 += du;
-            poly->u1 += du;
-            poly->u2 += du;
+            poly->v0 += moveV;
+            poly->v1 += moveV;
+            poly->v2 += moveV;
+            poly->u0 += moveU;
+            poly->u1 += moveU;
+            poly->u2 += moveU;
             done = poly++;
             twin = (DR_TWIN *)poly;
             poly = (POLY_FT3 *)(twin + 1);
@@ -365,13 +365,13 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     next:
         i--;
         gModelFace++;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }
 
 /* FT4 */
-void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawFT4(u16 n, ModelFT4 *face, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR mixed;
     RECT r;
     s32 flag;
@@ -403,7 +403,7 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     poly = (POLY_FT4 *)gPacket;
     i = n;
     while (i != 0) {
-        PROJECT(&gModelVerts[f->i[0]], &gModelVerts[f->i[1]], &gModelVerts[f->i[2]]);
+        PROJECT(&gModelVerts[face->i[0]], &gModelVerts[face->i[1]], &gModelVerts[face->i[2]]);
         gte_stsxy3_ft3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3) {   /* a mistake: x3 is still from an old packet, y3 is not looked at */
@@ -413,24 +413,24 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
                 goto next;
             }
         }
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
-        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)face->uv3;
         FIND_DEPTH();
-        PROJECT4(&gModelVerts[f->i[3]], &poly->x3);
+        PROJECT4(&gModelVerts[face->i[3]], &poly->x3);
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&poly->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&poly->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&poly->u2, &normals[f->i[2]]);
-            reflectUv((u16 *)&poly->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&poly->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&poly->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&poly->u2, &normals[face->i[2]]);
+            reflectUv((u16 *)&poly->u3, &normals[face->i[3]]);
             USE_PICTURE(poly);
             PopMatrix();
         }
         poly->tpage = (poly->tpage & 0xFF9F) | blend;
-        colorMul(&mixed, (CVECTOR *)&color, &f->c);
+        colorMul(&mixed, (CVECTOR *)&color, &face->c);
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
             DpqColor(&mixed, fog, &mixed);
@@ -449,14 +449,14 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
             SetSemiTrans(poly, 1);
         }
         if (flags & DRAW_SCROLL) {
-            poly->v0 += dv;
-            poly->v1 += dv;
-            poly->v2 += dv;
-            poly->v3 += dv;
-            poly->u0 += du;
-            poly->u1 += du;
-            poly->u2 += du;
-            poly->u3 += du;
+            poly->v0 += moveV;
+            poly->v1 += moveV;
+            poly->v2 += moveV;
+            poly->v3 += moveV;
+            poly->u0 += moveU;
+            poly->u1 += moveU;
+            poly->u2 += moveU;
+            poly->u3 += moveU;
             done = poly++;
             twin = (DR_TWIN *)poly;
             poly = (POLY_FT4 *)(twin + 1);
@@ -476,13 +476,13 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         i--;
         UNUSED_SLOT();
         gModelFace++;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }
 
 /* GT3 */
-void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawGT3(u16 n, ModelGT3 *face, ModelGT3 *mixFace, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -522,7 +522,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
     i = n;
     while (i != 0) {
         v = gModelVerts;
-        PROJECT(&v[f->i0], &v[f->i1], &v[f->i2]);
+        PROJECT(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_stsxy3_gt3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0) {
@@ -532,29 +532,29 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
                 goto next;
             }
         }
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
         FIND_DEPTH();
         if (flags & DRAW_REFLECT) {
             UNUSED_SLOT();
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&poly->u0, &normals[f->i0]);
-            reflectUv((u16 *)&poly->u1, &normals[f->i1]);
-            reflectUv((u16 *)&poly->u2, &normals[f->i2]);
+            reflectUv((u16 *)&poly->u0, &normals[face->i0]);
+            reflectUv((u16 *)&poly->u1, &normals[face->i1]);
+            reflectUv((u16 *)&poly->u2, &normals[face->i2]);
             USE_PICTURE(poly);
             PopMatrix();
         }
         poly->tpage = (poly->tpage & 0xFF9F) | blend;
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &face->c[0], &mixFace->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &face->c[1], &mixFace->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &face->c[2], &mixFace->c[2], partF, partG);
         } else {
-            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
-            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
-            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c0, (CVECTOR *)&color, &face->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &face->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &face->c[2]);
         }
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
@@ -562,13 +562,13 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
         if (flags & DRAW_LIGHT) {
             if (flags & DRAW_SHINE) {
-                ColorMatCol(&normals[f->i0], &c0, (CVECTOR *)&poly->r0, 4);
-                ColorMatCol(&normals[f->i1], &c1, (CVECTOR *)&poly->r1, 4);
-                ColorMatCol(&normals[f->i2], &c2, (CVECTOR *)&poly->r2, 4);
+                ColorMatCol(&normals[face->i0], &c0, (CVECTOR *)&poly->r0, 4);
+                ColorMatCol(&normals[face->i1], &c1, (CVECTOR *)&poly->r1, 4);
+                ColorMatCol(&normals[face->i2], &c2, (CVECTOR *)&poly->r2, 4);
             } else {
-                NormalColorCol(&normals[f->i0], &c0, (CVECTOR *)&poly->r0);
-                NormalColorCol(&normals[f->i1], &c1, (CVECTOR *)&poly->r1);
-                NormalColorCol(&normals[f->i2], &c2, (CVECTOR *)&poly->r2);
+                NormalColorCol(&normals[face->i0], &c0, (CVECTOR *)&poly->r0);
+                NormalColorCol(&normals[face->i1], &c1, (CVECTOR *)&poly->r1);
+                NormalColorCol(&normals[face->i2], &c2, (CVECTOR *)&poly->r2);
             }
         } else {
             COPY_COLOR(&poly->r0, &c0);
@@ -580,12 +580,12 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
             SetSemiTrans(poly, 1);
         }
         if (flags & DRAW_SCROLL) {
-            poly->v0 += dv;
-            poly->v1 += dv;
-            poly->v2 += dv;
-            poly->u0 += du;
-            poly->u1 += du;
-            poly->u2 += du;
+            poly->v0 += moveV;
+            poly->v1 += moveV;
+            poly->v2 += moveV;
+            poly->u0 += moveU;
+            poly->u1 += moveU;
+            poly->u2 += moveU;
             done = poly++;
             twin = (DR_TWIN *)poly;
             poly = (POLY_GT3 *)(twin + 1);
@@ -604,14 +604,14 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
     next:
         i--;
         gModelFace++;
-        f++;
-        g++;
+        face++;
+        mixFace++;
     }
     gPacket = (u8 *)poly;
 }
 
 /* GT4 */
-void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawGT4(u16 n, ModelGT4 *face, ModelGT4 *mixFace, u32 *ot, u8 moveU, u8 moveV, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -652,7 +652,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
     i = n;
     while (i != 0) {
         v = gModelVerts;
-        PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
+        PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         gte_stsxy3_gt3(poly);
         if (flags & DRAW_CLIP) {
             if (poly->x0 < 0 && poly->x1 < 0 && poly->x2 < 0 && poly->x3) {   /* the same mistake */
@@ -662,33 +662,33 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
                 goto next;
             }
         }
-        *(u32 *)&poly->u1 = *(u32 *)f->uv1;
-        *(u32 *)&poly->u0 = *(u32 *)f->uv0;
-        *(u16 *)&poly->u2 = *(u16 *)f->uv2;
-        *(u16 *)&poly->u3 = *(u16 *)f->uv3;
+        *(u32 *)&poly->u1 = *(u32 *)face->uv1;
+        *(u32 *)&poly->u0 = *(u32 *)face->uv0;
+        *(u16 *)&poly->u2 = *(u16 *)face->uv2;
+        *(u16 *)&poly->u3 = *(u16 *)face->uv3;
         FIND_DEPTH();
-        PROJECT4(&gModelVerts[f->i[3]], &poly->x3);
+        PROJECT4(&gModelVerts[face->i[3]], &poly->x3);
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&poly->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&poly->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&poly->u2, &normals[f->i[2]]);
-            reflectUv((u16 *)&poly->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&poly->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&poly->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&poly->u2, &normals[face->i[2]]);
+            reflectUv((u16 *)&poly->u3, &normals[face->i[3]]);
             USE_PICTURE(poly);
             PopMatrix();
         }
         poly->tpage = (poly->tpage & 0xFF9F) | blend;
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
-            colorMixMul(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &face->c[0], &mixFace->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &face->c[1], &mixFace->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &face->c[2], &mixFace->c[2], partF, partG);
+            colorMixMul(&c3, (CVECTOR *)&color, &face->c[3], &mixFace->c[3], partF, partG);
         } else {
-            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
-            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
-            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
-            colorMul(&c3, (CVECTOR *)&color, &f->c[3]);
+            colorMul(&c0, (CVECTOR *)&color, &face->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &face->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &face->c[2]);
+            colorMul(&c3, (CVECTOR *)&color, &face->c[3]);
         }
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
@@ -697,15 +697,15 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
         if (flags & DRAW_LIGHT) {
             if (flags & DRAW_SHINE) {
-                ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&poly->r0, 4);
-                ColorMatCol(&normals[f->i[1]], &c1, (CVECTOR *)&poly->r1, 4);
-                ColorMatCol(&normals[f->i[2]], &c2, (CVECTOR *)&poly->r2, 4);
-                ColorMatCol(&normals[f->i[3]], &c3, (CVECTOR *)&poly->r3, 4);
+                ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&poly->r0, 4);
+                ColorMatCol(&normals[face->i[1]], &c1, (CVECTOR *)&poly->r1, 4);
+                ColorMatCol(&normals[face->i[2]], &c2, (CVECTOR *)&poly->r2, 4);
+                ColorMatCol(&normals[face->i[3]], &c3, (CVECTOR *)&poly->r3, 4);
             } else {
-                NormalColorCol(&normals[f->i[0]], &c0, (CVECTOR *)&poly->r0);
-                NormalColorCol(&normals[f->i[1]], &c1, (CVECTOR *)&poly->r1);
-                NormalColorCol(&normals[f->i[2]], &c2, (CVECTOR *)&poly->r2);
-                NormalColorCol(&normals[f->i[3]], &c3, (CVECTOR *)&poly->r3);
+                NormalColorCol(&normals[face->i[0]], &c0, (CVECTOR *)&poly->r0);
+                NormalColorCol(&normals[face->i[1]], &c1, (CVECTOR *)&poly->r1);
+                NormalColorCol(&normals[face->i[2]], &c2, (CVECTOR *)&poly->r2);
+                NormalColorCol(&normals[face->i[3]], &c3, (CVECTOR *)&poly->r3);
             }
         } else {
             COPY_COLOR(&poly->r0, &c0);
@@ -718,14 +718,14 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
             SetSemiTrans(poly, 1);
         }
         if (flags & DRAW_SCROLL) {
-            poly->v0 += dv;
-            poly->v1 += dv;
-            poly->v2 += dv;
-            poly->v3 += dv;
-            poly->u0 += du;
-            poly->u1 += du;
-            poly->u2 += du;
-            poly->u3 += du;
+            poly->v0 += moveV;
+            poly->v1 += moveV;
+            poly->v2 += moveV;
+            poly->v3 += moveV;
+            poly->u0 += moveU;
+            poly->u1 += moveU;
+            poly->u2 += moveU;
+            poly->u3 += moveU;
             done = poly++;
             twin = (DR_TWIN *)poly;
             poly = (POLY_GT4 *)(twin + 1);
@@ -744,8 +744,8 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
     next:
         i--;
         gModelFace++;
-        f++;
-        g++;
+        face++;
+        mixFace++;
     }
     UNUSED_SLOT();
     gPacket = (u8 *)poly;
@@ -763,7 +763,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
 extern CVECTOR gPlainColor;
 
 /* F3; with DRAW_REFLECT it becomes an FT3. */
-void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawF3(u16 n, ModelF3 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR mixed;
     CVECTOR tint;
     s32 flag;
@@ -794,9 +794,9 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     i = n;
     while (i != 0) {
         v = gModelVerts;
-        PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
+        PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
-        colorMul(&mixed, (CVECTOR *)&color, &f->c);
+        colorMul(&mixed, (CVECTOR *)&color, &face->c);
         if (flags & DRAW_FOG) {
             tint = gPlainColor;
             gte_stdp(&fog);
@@ -808,9 +808,9 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             gte_stsxy3_ft3(p);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[face->i[2]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -853,13 +853,13 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     next:
         i--;
         gModelFace++;
-        f++;
+        face++;
     }
     gPacket = p;
 }
 
 /* F4 */
-void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawF4(u16 n, ModelF4 *face, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR mixed;
     CVECTOR tint;
     s32 flag;
@@ -890,9 +890,9 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     i = n;
     while (i != 0) {
         v = gModelVerts;
-        PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
+        PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
-        colorMul(&mixed, (CVECTOR *)&color, &f->c);
+        colorMul(&mixed, (CVECTOR *)&color, &face->c);
         if (flags & DRAW_FOG) {
             tint = gPlainColor;
             gte_stdp(&fog);
@@ -903,13 +903,13 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 #define P ((POLY_FT4 *)p)
             UNUSED_SLOT();
             gte_stsxy3_ft3(p);
-            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
-            reflectUv((u16 *)&P->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[face->i[2]]);
+            reflectUv((u16 *)&P->u3, &normals[face->i[3]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -931,7 +931,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         } else {
 #define P ((POLY_F4 *)p)
             gte_stsxy3_f3(p);
-            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
                     ColorMatCol(&gModelFaceNormals[gModelFace], &mixed, (CVECTOR *)&P->r0, 4);
@@ -953,7 +953,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     next:
         i--;
         gModelFace++;
-        f++;
+        face++;
     }
     gPacket = p;
 }
@@ -962,7 +962,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 RODATA CVECTOR gPlainColor = { 0x80, 0x80, 0x80 };
 
 /* DRAW_LINES: a G4 is a line between the first two of its corners whose color is not black. */
-void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
+void modelDrawLines(u16 n, ModelG4 *face, u32 *ot, s32 blend, u32 color, s16 t) {
     s32 ends[4];
     CVECTOR white = { 0xFF, 0xFF, 0xFF, 0 };
     CVECTOR mixed = { 0x80, 0x80, 0x80, 0 };
@@ -988,23 +988,23 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             s32 *end = first;
             s32 count = 0;
 
-            if (f->c[0].r != 0) {
-                ends[0] = f->i[0];
+            if (face->c[0].r != 0) {
+                ends[0] = face->i[0];
                 end++;
                 count++;
             }
-            if (f->c[1].r != 0) {
-                *end = f->i[1];
+            if (face->c[1].r != 0) {
+                *end = face->i[1];
                 end++;
                 count++;
             }
-            if (f->c[2].r != 0) {
-                *end = f->i[2];
+            if (face->c[2].r != 0) {
+                *end = face->i[2];
                 end++;
                 count++;
             }
-            if (f->c[3].r != 0) {
-                *end = f->i[3];
+            if (face->c[3].r != 0) {
+                *end = face->i[3];
                 end++;
                 count++;
             }
@@ -1035,7 +1035,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             }
             __asm__ ("" : : "g"(unused)); /* FAKE: unused stack slot */
             i--;
-            f++;
+            face++;
             gModelFace++;
         } while (i != 0);
     }
@@ -1043,7 +1043,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
 }
 
 /* G3; with DRAW_REFLECT it becomes a GT3. */
-void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawG3(u16 n, ModelG3 *face, ModelG3 *mixFace, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1081,16 +1081,16 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
     while (i != 0) {
         UNUSED_SLOT();
         v = gModelVerts;
-        PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
+        PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &face->c[0], &mixFace->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &face->c[1], &mixFace->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &face->c[2], &mixFace->c[2], partF, partG);
         } else {
-            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
-            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
-            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c0, (CVECTOR *)&color, &face->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &face->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &face->c[2]);
         }
         if (flags & DRAW_FOG) {
             tint = gPlainColor;
@@ -1105,20 +1105,20 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
             gte_stsxy3_gt3(p);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[face->i[2]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0, 4);
-                    ColorMatCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1, 4);
-                    ColorMatCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2, 4);
+                    ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1, 4);
+                    ColorMatCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2, 4);
                 } else {
-                    NormalColorCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0);
-                    NormalColorCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1);
-                    NormalColorCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2);
+                    NormalColorCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0);
+                    NormalColorCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1);
+                    NormalColorCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c0);
@@ -1137,13 +1137,13 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
             gte_stsxy3_ft3(p);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0, 4);
-                    ColorMatCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1, 4);
-                    ColorMatCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2, 4);
+                    ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1, 4);
+                    ColorMatCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2, 4);
                 } else {
-                    NormalColorCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0);
-                    NormalColorCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1);
-                    NormalColorCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2);
+                    NormalColorCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0);
+                    NormalColorCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1);
+                    NormalColorCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c0);
@@ -1162,14 +1162,14 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
     next:
         i--;
         gModelFace++;
-        f++;
-        g++;
+        face++;
+        mixFace++;
     }
     gPacket = p;
 }
 
 /* G4 */
-void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawG4(u16 n, ModelG4 *face, ModelG4 *mixFace, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1208,18 +1208,18 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
     while (i != 0) {
         UNUSED_SLOT();
         v = gModelVerts;
-        PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
+        PROJECT(&v[face->i[0]], &v[face->i[1]], &v[face->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
-            colorMixMul(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &face->c[0], &mixFace->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &face->c[1], &mixFace->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &face->c[2], &mixFace->c[2], partF, partG);
+            colorMixMul(&c3, (CVECTOR *)&color, &face->c[3], &mixFace->c[3], partF, partG);
         } else {
-            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
-            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
-            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
-            colorMul(&c3, (CVECTOR *)&color, &f->c[3]);
+            colorMul(&c0, (CVECTOR *)&color, &face->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &face->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &face->c[2]);
+            colorMul(&c3, (CVECTOR *)&color, &face->c[3]);
         }
         if (flags & DRAW_FOG) {
             tint = gPlainColor;
@@ -1233,26 +1233,26 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_GT4 *)p)
             gte_stsxy3_gt3(p);
-            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(gReflectMatrix);
-            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
-            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
-            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
-            reflectUv((u16 *)&P->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&P->u0, &normals[face->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[face->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[face->i[2]]);
+            reflectUv((u16 *)&P->u3, &normals[face->i[3]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0, 4);
-                    ColorMatCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1, 4);
-                    ColorMatCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2, 4);
-                    ColorMatCol(&normals[f->i[3]], &c3, (CVECTOR *)&P->r3, 4);
+                    ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1, 4);
+                    ColorMatCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2, 4);
+                    ColorMatCol(&normals[face->i[3]], &c3, (CVECTOR *)&P->r3, 4);
                 } else {
-                    NormalColorCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0);
-                    NormalColorCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1);
-                    NormalColorCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2);
-                    NormalColorCol(&normals[f->i[3]], &c3, (CVECTOR *)&P->r3);
+                    NormalColorCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0);
+                    NormalColorCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1);
+                    NormalColorCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2);
+                    NormalColorCol(&normals[face->i[3]], &c3, (CVECTOR *)&P->r3);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c0);
@@ -1270,18 +1270,18 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         } else {
 #define P ((POLY_G4 *)p)
             gte_stsxy3_ft3(p);
-            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[face->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0, 4);
-                    ColorMatCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1, 4);
-                    ColorMatCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2, 4);
-                    ColorMatCol(&normals[f->i[3]], &c3, (CVECTOR *)&P->r3, 4);
+                    ColorMatCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1, 4);
+                    ColorMatCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2, 4);
+                    ColorMatCol(&normals[face->i[3]], &c3, (CVECTOR *)&P->r3, 4);
                 } else {
-                    NormalColorCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0);
-                    NormalColorCol(&normals[f->i[1]], &c1, (CVECTOR *)&P->r1);
-                    NormalColorCol(&normals[f->i[2]], &c2, (CVECTOR *)&P->r2);
-                    NormalColorCol(&normals[f->i[3]], &c3, (CVECTOR *)&P->r3);
+                    NormalColorCol(&normals[face->i[0]], &c0, (CVECTOR *)&P->r0);
+                    NormalColorCol(&normals[face->i[1]], &c1, (CVECTOR *)&P->r1);
+                    NormalColorCol(&normals[face->i[2]], &c2, (CVECTOR *)&P->r2);
+                    NormalColorCol(&normals[face->i[3]], &c3, (CVECTOR *)&P->r3);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c0);
@@ -1301,8 +1301,8 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
     next:
         i--;
         gModelFace++;
-        f++;
-        g++;
+        face++;
+        mixFace++;
     }
     gPacket = p;
 }

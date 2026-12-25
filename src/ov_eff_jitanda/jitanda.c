@@ -78,20 +78,20 @@ extern GroundHeight gGroundHeights[][0x15][0x15];
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
-void commandRipple(EffectMsg *a);
+void commandRipple(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
 void wavyGroundDraw(Model *model, u32 *ot);
-void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot);
-void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot);
-void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot);
-void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot);
+void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *face, u32 *ot);
+void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot);
+void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *face, u32 *ot);
+void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_RIPPLE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_RIPPLE return `ret` unset (the original returns $s1). */
@@ -154,17 +154,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -187,15 +187,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -248,7 +248,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -260,11 +260,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -284,12 +284,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 
@@ -381,8 +381,8 @@ void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid)
 }
 
 /* Fill a square of the height map around the hit point. */
-void commandRipple(EffectMsg *a) {
-    EffectMsg *t = a;
+void commandRipple(EffectMsg *msg) {
+    EffectMsg *t = msg;
     s32 n = t->h[5];
     s32 i, j, x, y;
 
@@ -552,7 +552,7 @@ void wavyGroundDraw(Model *model, u32 *ot) {
 #define SET_GROUND_HEIGHT(v) v.vy = gGroundHeights[gGridOld][(v.vx + 0x1400) >> 9][(v.vz + 0x1400) >> 9].h[0]
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
-void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
+void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *face, u32 *ot) {
     s32 unused[2];
     SVECTOR v0, v1, v2;
     s32 unused2[12];
@@ -561,9 +561,9 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
     s32 n = count;
 
     while (n != 0) {
-        v0 = verts[f->i0];
-        v1 = verts[f->i1];
-        v2 = verts[f->i2];
+        v0 = verts[face->i0];
+        v1 = verts[face->i1];
+        v2 = verts[face->i2];
         SET_GROUND_HEIGHT(v0);
         SET_GROUND_HEIGHT(v1);
         SET_GROUND_HEIGHT(v2);
@@ -587,12 +587,12 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
             if ((depths[3] >> (14 - gDepthShift)) == 0) {
                 u32 *otEntry;
 
-                *&poly->uv0 = *&f->uv0;
-                *&poly->uv1 = *&f->uv1;
-                poly->uv2 = f->uv2;
-                DpqColor(&f->c0, depths[0], &poly->c0);
-                DpqColor(&f->c1, depths[1], &poly->c1);
-                DpqColor(&f->c2, depths[2], &poly->c2);
+                *&poly->uv0 = *&face->uv0;
+                *&poly->uv1 = *&face->uv1;
+                poly->uv2 = face->uv2;
+                DpqColor(&face->c0, depths[0], &poly->c0);
+                DpqColor(&face->c1, depths[1], &poly->c1);
+                DpqColor(&face->c2, depths[2], &poly->c2);
                 ((u8 *)poly)[3] = 9;
                 poly->c0.cd = 0x34;
                 otEntry = &ot[depths[3]];
@@ -601,7 +601,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
             }
         }
         n--;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }
@@ -609,7 +609,7 @@ void wavyGroundDrawFogGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
 #define gte_stflg(r0) __asm__ volatile ("cfc2 $12, $31; nop; sw $12, 0(%0)" : : "r"(r0) : "$12", "memory")
 
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
-void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
+void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
     s32 flag, depth0, depth1, depth2, otz, depth3, u1, u2;
@@ -619,10 +619,10 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
     s32 n = count;
 
     while (n != 0) {
-        v0 = verts[f->i0];
-        v1 = verts[f->i1];
-        v2 = verts[f->i2];
-        v3 = verts[f->i3];
+        v0 = verts[face->i0];
+        v1 = verts[face->i1];
+        v2 = verts[face->i2];
+        v3 = verts[face->i3];
         SET_GROUND_HEIGHT(v0);
         SET_GROUND_HEIGHT(v1);
         SET_GROUND_HEIGHT(v2);
@@ -642,12 +642,12 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
                 gte_stflg(&flag);
                 if (!(flag & 0x80000000)) {
                     gte_stdp(&depth2);
-                    *&poly->uv0 = *&f->uv0;
-                    *&poly->uv1 = *&f->uv1;
+                    *&poly->uv0 = *&face->uv0;
+                    *&poly->uv1 = *&face->uv1;
                     gte_stsxy3_gt3(poly);
                     gte_avsz3();
-                    *&poly->uv2 = *&f->uv2;
-                    *&poly->uv3 = *&f->uv3;
+                    *&poly->uv2 = *&face->uv2;
+                    *&poly->uv3 = *&face->uv3;
                     ((u8 *)poly)[3] = 9;
                     gte_stotz(&otz);
                     otz >>= gDepthShift;
@@ -656,13 +656,13 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
                         gte_rtps();
                         gte_stdp(&depth3);
                         gte_stsxy(&poly->x3);
-                        *&poly->uv0 = *&f->uv0;
-                        *&poly->uv1 = *&f->uv1;
-                        *(u32 *)&poly->uv2 = *(u32 *)&f->uv2;
-                        DpqColor(&f->c0, depth0, &poly->c0);
-                        DpqColor(&f->c1, depth1, &poly->c1);
-                        DpqColor(&f->c2, depth2, &poly->c2);
-                        DpqColor(&f->c3, depth3, &poly->c3);
+                        *&poly->uv0 = *&face->uv0;
+                        *&poly->uv1 = *&face->uv1;
+                        *(u32 *)&poly->uv2 = *(u32 *)&face->uv2;
+                        DpqColor(&face->c0, depth0, &poly->c0);
+                        DpqColor(&face->c1, depth1, &poly->c1);
+                        DpqColor(&face->c2, depth2, &poly->c2);
+                        DpqColor(&face->c3, depth3, &poly->c3);
                         ((u8 *)poly)[3] = 12;
                         poly->c0.cd = 0x3C;
                         otEntry = &ot[otz];
@@ -679,13 +679,13 @@ void wavyGroundDrawFogGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
             }
         }
         n--;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }
 
 /* Draw gouraud textured triangles whose vertices follow the animated height field. */
-void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
+void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *face, u32 *ot) {
     s32 unused[2];
     SVECTOR v0, v1, v2;
     s32 unused2[12];
@@ -694,9 +694,9 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
     s32 n = count;
 
     while (n != 0) {
-        v0 = verts[f->i0];
-        v1 = verts[f->i1];
-        v2 = verts[f->i2];
+        v0 = verts[face->i0];
+        v1 = verts[face->i1];
+        v2 = verts[face->i2];
         SET_GROUND_HEIGHT(v0);
         SET_GROUND_HEIGHT(v1);
         SET_GROUND_HEIGHT(v2);
@@ -720,12 +720,12 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
             if ((depths[3] >> (14 - gDepthShift)) == 0) {
                 u32 *otEntry;
 
-                *&poly->uv0 = *&f->uv0;
-                *&poly->uv1 = *&f->uv1;
-                poly->uv2 = f->uv2;
-                *(u32 *)&poly->c0 = *(u32 *)&f->c0;
-                *(u32 *)&poly->c1 = *(u32 *)&f->c1;
-                *(u32 *)&poly->c2 = *(u32 *)&f->c2;
+                *&poly->uv0 = *&face->uv0;
+                *&poly->uv1 = *&face->uv1;
+                poly->uv2 = face->uv2;
+                *(u32 *)&poly->c0 = *(u32 *)&face->c0;
+                *(u32 *)&poly->c1 = *(u32 *)&face->c1;
+                *(u32 *)&poly->c2 = *(u32 *)&face->c2;
                 ((u8 *)poly)[3] = 9;
                 poly->c0.cd = 0x34;
                 otEntry = &ot[depths[3]];
@@ -734,13 +734,13 @@ void wavyGroundDrawGT3(SVECTOR *verts, u16 count, FaceGT3 *f, u32 *ot) {
             }
         }
         n--;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }
 
 /* Draw gouraud textured quads whose vertices follow the animated height field. */
-void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
+void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *face, u32 *ot) {
     SVECTOR v0, v1, v2, v3;
     s32 unused2[12];
     s32 depths[8];
@@ -749,10 +749,10 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
     s32 n = count;
 
     while (n != 0) {
-        v0 = verts[f->i0];
-        v1 = verts[f->i1];
-        v2 = verts[f->i2];
-        v3 = verts[f->i3];
+        v0 = verts[face->i0];
+        v1 = verts[face->i1];
+        v2 = verts[face->i2];
+        v3 = verts[face->i3];
         SET_GROUND_HEIGHT(v0);
         SET_GROUND_HEIGHT(v1);
         SET_GROUND_HEIGHT(v2);
@@ -772,12 +772,12 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
                 gte_stflg(&depths[0]);
                 if (!(depths[0] & 0x80000000)) {
                     gte_stdp(&depths[3]);
-                    *&poly->uv0 = *&f->uv0;
-                    *&poly->uv1 = *&f->uv1;
+                    *&poly->uv0 = *&face->uv0;
+                    *&poly->uv1 = *&face->uv1;
                     gte_stsxy3_gt3(poly);
                     gte_avsz3();
-                    *&poly->uv2 = *&f->uv2;
-                    *&poly->uv3 = *&f->uv3;
+                    *&poly->uv2 = *&face->uv2;
+                    *&poly->uv3 = *&face->uv3;
                     ((u8 *)poly)[3] = 9;
                     gte_stotz(&depths[4]);
                     depths[4] >>= gDepthShift;
@@ -786,13 +786,13 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
                             gte_rtps();
                             gte_stdp(&depths[5]);
                             gte_stsxy(&poly->x3);
-                            *&poly->uv0 = *&f->uv0;
-                            *&poly->uv1 = *&f->uv1;
-                            *(u32 *)&poly->uv2 = *(u32 *)&f->uv2;
-                            *(u32 *)&poly->c0 = *(u32 *)&f->c0;
-                            *(u32 *)&poly->c1 = *(u32 *)&f->c1;
-                            *(u32 *)&poly->c2 = *(u32 *)&f->c2;
-                            *(u32 *)&poly->c3 = *(u32 *)&f->c3;
+                            *&poly->uv0 = *&face->uv0;
+                            *&poly->uv1 = *&face->uv1;
+                            *(u32 *)&poly->uv2 = *(u32 *)&face->uv2;
+                            *(u32 *)&poly->c0 = *(u32 *)&face->c0;
+                            *(u32 *)&poly->c1 = *(u32 *)&face->c1;
+                            *(u32 *)&poly->c2 = *(u32 *)&face->c2;
+                            *(u32 *)&poly->c3 = *(u32 *)&face->c3;
                             ((u8 *)poly)[3] = 12;
                             poly->c0.cd = 0x3C;
                             otEntry = &ot[depths[4]];
@@ -803,7 +803,7 @@ void wavyGroundDrawGT4(SVECTOR *verts, u16 count, FaceGT4 *f, u32 *ot) {
             }
         }
         n--;
-        f++;
+        face++;
     }
     gPacket = (u8 *)poly;
 }

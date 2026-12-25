@@ -57,37 +57,37 @@ void groundDraw(Ground *g, u32 *ot) {
 }
 
 /* The same with a hole, for effects that draw a part of the ground themselves. */
-void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
+void groundDrawWithHole(Ground *ground, u32 *ot, s16 *box) {
     CVECTOR color;
 
     gGroundHow = 0;
-    gGroundTranslucent = g->flags & 2;
-    color.r = g->color.r;
-    color.g = g->color.g;
-    color.b = g->color.b;
+    gGroundTranslucent = ground->flags & 2;
+    color.r = ground->color.r;
+    color.g = ground->color.g;
+    color.b = ground->color.b;
     gGroundDepth = gGroundDepthNext;
     gGroundColor = *(s32 *)&color;
     if (gFogOn != 0) {
-        groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
-        if (g->flags & 0x8000) {
-            groundDrawCellsFineFog(g->cells, ot, box);
+        groundDrawFlatFog(ground->verts, ground->nprims4, ground->prims4, ot);
+        if (ground->flags & 0x8000) {
+            groundDrawCellsFineFog(ground->cells, ot, box);
         } else {
-            groundDrawCellsFog(g->cells, ot, box);
+            groundDrawCellsFog(ground->cells, ot, box);
         }
-        groundDrawShadedFog(g->verts, g->nprims20, g->prims20, ot);
+        groundDrawShadedFog(ground->verts, ground->nprims20, ground->prims20, ot);
         return;
     }
-    groundDrawFlat(g->verts, g->nprims4, g->prims4, ot);
-    if (g->flags & 0x8000) {
-        groundDrawCellsFine(g->cells, ot, box);
+    groundDrawFlat(ground->verts, ground->nprims4, ground->prims4, ot);
+    if (ground->flags & 0x8000) {
+        groundDrawCellsFine(ground->cells, ot, box);
     } else {
-        groundDrawCells(g->cells, ot, box);
+        groundDrawCells(ground->cells, ot, box);
     }
-    groundDrawShaded(g->verts, g->nprims20, g->prims20, ot);
+    groundDrawShaded(ground->verts, ground->nprims20, ground->prims20, ot);
 }
 
 /* Draw the triangles of one color each that are not in the grid. */
-void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
+void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *face, u32 *ot) {
     CVECTOR mixed[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
@@ -99,8 +99,8 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     col = gGroundColor;
     translucent = gGroundTranslucent;
     groundHow = gGroundHow;
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_rtpt();
         gte_stflg(&flg);
         UNUSED_SLOT();
@@ -120,8 +120,8 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(poly, f);
-        colorMul(&mixed[0], (CVECTOR *)&col, &f->c);
+        copyUV3(poly, face);
+        colorMul(&mixed[0], (CVECTOR *)&col, &face->c);
         *(CVECTOR *)&poly->r0 = mixed[0];
         setPolyFT3(poly);
         if (translucent & 0xFFFF) {
@@ -140,7 +140,7 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
 }
 
 /* Draw the shaded triangles that are not in the grid. */
-void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
+void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *face, u32 *ot) {
     CVECTOR color0[2], color1[2], color2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
@@ -153,8 +153,8 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     col = gGroundColor;
     translucent = gGroundTranslucent;
     groundHow = gGroundHow;
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_rtpt();
         gte_stflg(&flg);
         gte_nclip();
@@ -173,10 +173,10 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(poly, f);
-        colorMul(&color0[0], (CVECTOR *)&col, &f->c[0]);
-        colorMul(&color1[0], (CVECTOR *)&col, &f->c[1]);
-        colorMul(&color2[0], (CVECTOR *)&col, &f->c[2]);
+        copyUV3(poly, face);
+        colorMul(&color0[0], (CVECTOR *)&col, &face->c[0]);
+        colorMul(&color1[0], (CVECTOR *)&col, &face->c[1]);
+        colorMul(&color2[0], (CVECTOR *)&col, &face->c[2]);
         setColor3(poly, color0[0], color1[0], color2[0]);
         setPolyGT3(poly);
         AddPrim(&ot[otz] + groundDepth, poly);
@@ -190,7 +190,7 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
 }
 
 /* As groundDrawShaded, with fog. */
-void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
+void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *face, u32 *ot) {
     CVECTOR color0[2], color1[2], color2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, depthPart;
@@ -203,8 +203,8 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     col = gGroundColor;
     translucent = gGroundTranslucent;
     groundHow = gGroundHow;
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_rtpt();
         gte_stflg(&flg);
         UNUSED_SLOT();
@@ -224,10 +224,10 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        copyUV3(poly, f);
-        colorMul(&color0[0], (CVECTOR *)&col, &f->c[0]);
-        colorMul(&color1[0], (CVECTOR *)&col, &f->c[1]);
-        colorMul(&color2[0], (CVECTOR *)&col, &f->c[2]);
+        copyUV3(poly, face);
+        colorMul(&color0[0], (CVECTOR *)&col, &face->c[0]);
+        colorMul(&color1[0], (CVECTOR *)&col, &face->c[1]);
+        colorMul(&color2[0], (CVECTOR *)&col, &face->c[2]);
         gte_stdp(&depthPart);
         DpqColor(&color0[0], depthPart, (CVECTOR *)&poly->r0);
         DpqColor(&color1[0], depthPart, (CVECTOR *)&poly->r1);
@@ -244,7 +244,7 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
 }
 
 /* As groundDrawFlat, with fog: each corner has its own then. */
-void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
+void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *face, u32 *ot) {
     CVECTOR mixed[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, depthPart;
@@ -257,8 +257,8 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     col = gGroundColor;
     translucent = gGroundTranslucent;
     groundHow = gGroundHow;
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->i0], &v[face->i1], &v[face->i2]);
         gte_rtpt();
         gte_stflg(&flg);
         UNUSED_SLOT();
@@ -278,12 +278,12 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         if (otz >> (0xE - gDepthShift)) {
             continue;
         }
-        colorMul(&mixed[0], (CVECTOR *)&col, &f->c);
+        colorMul(&mixed[0], (CVECTOR *)&col, &face->c);
         gte_stdp(&depthPart);
         DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r0);
         DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r1);
         DpqColor(&mixed[0], depthPart, (CVECTOR *)&poly->r2);
-        copyUV3(poly, f);
+        copyUV3(poly, face);
         setPolyGT3(poly);
         AddPrim(&ot[otz] + groundDepth, poly);
         if (translucent) {
@@ -1139,17 +1139,17 @@ Ground *groundMake(Model *model, s32 top) {
 }
 
 /* Sort flat quads of the ground into the grid, 10 cells wide. */
-void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
+void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *face, GroundCell *grid) {
     SVECTOR corner0, corner1, corner2, corner3;
     s32 x, z, k, i;
     GroundCell *cell;
 
     k = n;
     while (k != 0) {
-        corner0 = v[f->i[0]];
-        corner1 = v[f->i[1]];
-        corner2 = v[f->i[2]];
-        corner3 = v[f->i[3]];
+        corner0 = v[face->i[0]];
+        corner1 = v[face->i[1]];
+        corner2 = v[face->i[2]];
+        corner3 = v[face->i[3]];
         corner0.vx += 0x1400;
         corner0.vz -= 0x1400;
         corner1.vx += 0x1400;
@@ -1160,30 +1160,30 @@ void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
         corner3.vz -= 0x1400;
         x = ((corner0.vx + corner1.vx + corner2.vx + corner3.vx) >> 2) / 1024;
         z = -(((corner0.vz + corner1.vz + corner2.vz + corner3.vz) >> 2) / 1024);
-        cell = &o[x + z * 10];
-        *(s32 *)cell->uv0 = *(s32 *)f->uv0;
-        *(s32 *)cell->uv1 = *(s32 *)f->uv1;
-        *(s32 *)cell->uv2 = *(s32 *)f->uv2;
-        cell->c[0] = f->c;
-        cell->c[1] = f->c;
-        cell->c[2] = f->c;
-        cell->c[3] = f->c;
-        f++;
+        cell = &grid[x + z * 10];
+        *(s32 *)cell->uv0 = *(s32 *)face->uv0;
+        *(s32 *)cell->uv1 = *(s32 *)face->uv1;
+        *(s32 *)cell->uv2 = *(s32 *)face->uv2;
+        cell->c[0] = face->c;
+        cell->c[1] = face->c;
+        cell->c[2] = face->c;
+        cell->c[3] = face->c;
+        face++;
         k--;
     }
 }
 
 /* Sort shaded quads of the ground into the grid. */
-void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
+void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *face, GroundCell *grid) {
     SVECTOR corner0, corner1, corner2, corner3;
     s32 x, z, k, i;
     GroundCell *cell;
 
-    for (k = n; k != 0; k--, f++) {
-        corner0 = v[f->i[0]];
-        corner1 = v[f->i[1]];
-        corner2 = v[f->i[2]];
-        corner3 = v[f->i[3]];
+    for (k = n; k != 0; k--, face++) {
+        corner0 = v[face->i[0]];
+        corner1 = v[face->i[1]];
+        corner2 = v[face->i[2]];
+        corner3 = v[face->i[3]];
         corner0.vx += 0x1400;
         corner0.vz -= 0x1400;
         corner1.vx += 0x1400;
@@ -1194,14 +1194,14 @@ void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
         corner3.vz -= 0x1400;
         x = ((corner0.vx + corner1.vx + corner2.vx + corner3.vx) >> 2) / 1024;
         z = -(((corner0.vz + corner1.vz + corner2.vz + corner3.vz) >> 2) / 1024);
-        cell = &o[x + z * 10];
-        *(s32 *)cell->uv0 = *(s32 *)f->uv0;
-        *(s32 *)cell->uv1 = *(s32 *)f->uv1;
-        *(s32 *)cell->uv2 = *(s32 *)f->uv2;
-        cell->c[0] = f->c[0];
-        cell->c[1] = f->c[1];
-        cell->c[2] = f->c[2];
-        cell->c[3] = f->c[3];
+        cell = &grid[x + z * 10];
+        *(s32 *)cell->uv0 = *(s32 *)face->uv0;
+        *(s32 *)cell->uv1 = *(s32 *)face->uv1;
+        *(s32 *)cell->uv2 = *(s32 *)face->uv2;
+        cell->c[0] = face->c[0];
+        cell->c[1] = face->c[1];
+        cell->c[2] = face->c[2];
+        cell->c[3] = face->c[3];
     }
 }
 

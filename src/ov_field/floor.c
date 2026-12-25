@@ -6,30 +6,30 @@
 /* Two corners in one register each, for NormalClip and gte_ldsxy3. */
 #define PACK_XZ(x, z) (((x) << 16) + (z))
 
-/* Height of the plane through three points at p, and its normal. */
-void planeHeight(SVECTOR *o, SVECTOR *a, SVECTOR *b, SVECTOR *p, VECTOR *n) {
+/* Height of the plane through three points at a place (into point->vy), and its normal. */
+void planeHeight(SVECTOR *corner0, SVECTOR *corner1, SVECTOR *corner2, SVECTOR *point, VECTOR *normal) {
     VECTOR unitA, unitB, delta;
 
-    delta.vx = a->vx - o->vx;
-    delta.vy = a->vy - o->vy;
-    delta.vz = a->vz - o->vz;
+    delta.vx = corner1->vx - corner0->vx;
+    delta.vy = corner1->vy - corner0->vy;
+    delta.vz = corner1->vz - corner0->vz;
     VectorNormal(&delta, &unitA);
-    delta.vx = b->vx - o->vx;
-    delta.vy = b->vy - o->vy;
-    delta.vz = b->vz - o->vz;
+    delta.vx = corner2->vx - corner0->vx;
+    delta.vy = corner2->vy - corner0->vy;
+    delta.vz = corner2->vz - corner0->vz;
     VectorNormal(&delta, &unitB);
-    OuterProduct12(&unitA, &unitB, n);
-    if (n->vy == 0) {
-        p->vy = 0;
+    OuterProduct12(&unitA, &unitB, normal);
+    if (normal->vy == 0) {
+        point->vy = 0;
         return;
     }
-    p->vy = o->vy + (-(n->vx * (p->vx - o->vx)) - n->vz * (p->vz - o->vz)) / n->vy;
+    point->vy = corner0->vy + (-(normal->vx * (point->vx - corner0->vx)) - normal->vz * (point->vz - corner0->vz)) / normal->vy;
 }
 
 /* Centre of a triangle, 16.16. */
-void triangleCenter(s32 n, s32 *out) {
+void triangleCenter(s32 triangle, s32 *out) {
     FieldMap *w = &gFieldMap;
-    Triangle *t = (Triangle *)(n * 14 + (s32)w->triangles);
+    Triangle *t = (Triangle *)(triangle * 14 + (s32)w->triangles);
     SVECTOR *v = w->vertices;
 
     out[0] = ((v[t->v[0]].vx + v[t->v[1]].vx + v[t->v[2]].vx) / 3) << 16;
@@ -38,7 +38,7 @@ void triangleCenter(s32 n, s32 *out) {
 }
 
 /* Find the floor at x, z. Floors can lie on top of each other: mode 0 takes the n-th from below, mode 1 the first that is not below height n. Returns the triangle or -1. */
-s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
+s32 floorFind(s32 x, s32 z, SVECTOR *outPoint, VECTOR *outNormal, s32 wanted, s32 mode) {
     s32 unused[0xC]; /* FAKE: unused stack slot */
     SVECTOR corner0, corner1, corner2;
     s32 side0, side1, side2;
@@ -93,13 +93,13 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
             break;
         }
     }
-    number = k;
+    number = wanted;
     if (number >= n) {
         number = 0;
     }
     if (n == 0) {
-        svectorClear(os);
-        vectorClear(ov);
+        svectorClear(outPoint);
+        vectorClear(outNormal);
         return -1;
     }
     for (i = 0; i < n; i++)
@@ -116,13 +116,13 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
             }
         }
     }
-    if (md == 0) {
-        ov->vx = gFloorHitOrder[number]->normal.vx;
-        ov->vy = gFloorHitOrder[number]->normal.vy;
-        ov->vz = gFloorHitOrder[number]->normal.vz;
-        os->vx = gFloorHitOrder[number]->point.vx;
-        os->vy = gFloorHitOrder[number]->point.vy;
-        os->vz = gFloorHitOrder[number]->point.vz;
+    if (mode == 0) {
+        outNormal->vx = gFloorHitOrder[number]->normal.vx;
+        outNormal->vy = gFloorHitOrder[number]->normal.vy;
+        outNormal->vz = gFloorHitOrder[number]->normal.vz;
+        outPoint->vx = gFloorHitOrder[number]->point.vx;
+        outPoint->vy = gFloorHitOrder[number]->point.vy;
+        outPoint->vz = gFloorHitOrder[number]->point.vz;
         return gFloorHitOrder[number]->triangle;
     } else {
         for (i = 0; i < n; i++) {
@@ -132,18 +132,19 @@ s32 floorFind(s32 x, s32 z, SVECTOR *os, VECTOR *ov, s32 k, s32 md) {
         }
         i = n - 1;
     found:
-        ov->vx = gFloorHitOrder[i]->normal.vx;
-        ov->vy = gFloorHitOrder[i]->normal.vy;
-        ov->vz = gFloorHitOrder[i]->normal.vz;
-        os->vx = gFloorHitOrder[i]->point.vx;
-        os->vy = gFloorHitOrder[i]->point.vy;
-        os->vz = gFloorHitOrder[i]->point.vz;
+        outNormal->vx = gFloorHitOrder[i]->normal.vx;
+        outNormal->vy = gFloorHitOrder[i]->normal.vy;
+        outNormal->vz = gFloorHitOrder[i]->normal.vz;
+        outPoint->vx = gFloorHitOrder[i]->point.vx;
+        outPoint->vy = gFloorHitOrder[i]->point.vy;
+        outPoint->vz = gFloorHitOrder[i]->point.vz;
         return gFloorHitOrder[i]->triangle;
     }
 }
 
-/* Walk the floor mesh from o's triangle along the move d. Returns the new triangle, or -1 with the wall edge in out. */
-s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
+/* Walk the floor mesh from the object's triangle along move. Returns the new triangle, or -1 with the wall edge in
+ * out. */
+s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *move, SVECTOR *out) {
     s32 tri = object->triangle;
     Triangle *tris = gFieldMap.triangles;
     SVECTOR *vertices = gFieldMap.vertices;
@@ -155,7 +156,7 @@ s32 floorWalk(FieldObject *object, Vec3 *pos, Vec3 *d, SVECTOR *out) {
     }
     cnt = 0;
     flags = (s32)object->flags & 0x600000;
-    to = PACK_XZ((pos->vx + d->vx) >> 16, (pos->vz + d->vz) >> 16);
+    to = PACK_XZ((pos->vx + move->vx) >> 16, (pos->vz + move->vz) >> 16);
     from = PACK_XZ(pos->vx >> 16, pos->vz >> 16);
     do {
         last = tri;

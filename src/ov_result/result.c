@@ -126,9 +126,9 @@ void resultSound(u16 sound);
 void resultReadButtons(s32 unused);
 u8 *resultArchiveText(s32 kind, s32 n);
 void resultSmallLetter(s32 letter, s32 shift, u16 *out);
-u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4);
-s32 resultTextToVram2(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind);
-s32 resultTextToVram3(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4);
+u8 resultTextToVram(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 mode, u16 *picture3, u16 *picture4);
+s32 resultTextToVram2(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 kind);
+s32 resultTextToVram3(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 kind, u16 *picture3, u16 *picture4);
 u16 resultDrawText(s16 x, s16 y, u8 line, u8 kind, u8 number);
 void resultMakeTexts(void);
 void resultFrameBegin(void);
@@ -357,7 +357,7 @@ void resultSmallLetter(s32 letter, s32 shift, u16 *out) {
 }
 
 /* Put a text in the video memory, line slot; returns its width. mode: 0: own texts, 1, 4: elements, 2: items, 3: names. */
-u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4) {
+u8 resultTextToVram(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 mode, u16 *picture3, u16 *picture4) {
     RECT r;
     u8 buf[0x18];
     s32 i, j, n, length, letter;
@@ -416,19 +416,19 @@ u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8
                 text++;
                 switch (i) {
                 case 0:
-                    resultSmallLetter(letter, j, p0);
+                    resultSmallLetter(letter, j, picture0);
                     break;
                 case 1:
-                    resultSmallLetter(letter, j, p1);
+                    resultSmallLetter(letter, j, picture1);
                     break;
                 case 2:
-                    resultSmallLetter(letter, j, p2);
+                    resultSmallLetter(letter, j, picture2);
                     break;
                 case 3:
-                    resultSmallLetter(letter, j, p3);
+                    resultSmallLetter(letter, j, picture3);
                     break;
                 case 4:
-                    resultSmallLetter(letter, j, p4);
+                    resultSmallLetter(letter, j, picture4);
                     break;
                 }
                 j++;
@@ -442,19 +442,19 @@ u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8
         r.y = slot % 20 * 12 + 0x100;
         switch (i) {
         case 0:
-            LoadImage(&r, p0);
+            LoadImage(&r, picture0);
             break;
         case 1:
-            LoadImage(&r, p1);
+            LoadImage(&r, picture1);
             break;
         case 2:
-            LoadImage(&r, p2);
+            LoadImage(&r, picture2);
             break;
         case 3:
-            LoadImage(&r, p3);
+            LoadImage(&r, picture3);
             break;
         case 4:
-            LoadImage(&r, p4);
+            LoadImage(&r, picture4);
             break;
         }
     }
@@ -462,13 +462,13 @@ u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8
 }
 
 /* The same for one that is not an item, ... */
-s32 resultTextToVram2(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind) {
-    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, p0, p1, slot, flag, p2, kind, 0, 0); /* FAKE: without the cast the result is cut to a byte once more */
+s32 resultTextToVram2(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 kind) {
+    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, picture0, picture1, slot, flag, picture2, kind, 0, 0); /* FAKE: without the cast the result is cut to a byte once more */
 }
 
 /* ... and with two more places for it. */
-s32 resultTextToVram3(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4) {
-    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, p0, p1, slot, flag, p2, kind, p3, p4); /* FAKE: as above */
+s32 resultTextToVram3(s32 number, u16 *picture0, u16 *picture1, s32 slot, u8 flag, u16 *picture2, u8 kind, u16 *picture3, u16 *picture4) {
+    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, picture0, picture1, slot, flag, picture2, kind, picture3, picture4); /* FAKE: as above */
 }
 
 /* Draw a line, with a shadow. kind: which kind of text, number: which one, for the width of the letters. */

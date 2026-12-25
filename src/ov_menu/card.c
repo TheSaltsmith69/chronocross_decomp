@@ -163,7 +163,7 @@ s32 cardAccept(s32 port) {
 }
 
 /* List the files that match a name. */
-s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *count) {
+s32 cardGetFiles(s32 port, char *name, DIRENTRY *entry, s32 *count) {
     char buf[0x88];
     s32 i, n;
 
@@ -174,11 +174,11 @@ s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *count) {
     strcat(buf, gCardAllFiles);
     n = 0;
     for (i = 2; i != -1; i--) {
-        if (firstfile(buf, d) == d) {
+        if (firstfile(buf, entry) == entry) {
             do {
                 n++;
-                d++;
-            } while (nextfile(d) == d);
+                entry++;
+            } while (nextfile(entry) == entry);
             break;
         }
         n = 0;
@@ -271,14 +271,14 @@ INCLUDE_RODATA("asm/ov_menu/nonmatchings/card", gCardAllFiles);
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/card", gCardPathFormat);
 
-/* Memory card event handler: op is the running operation, ev the event that arrived. */
-void cardHandle(s32 op, s32 ev) {
+/* Memory card event handler: op is the running operation, event the event that arrived. */
+void cardHandle(s32 op, s32 event) {
     s32 i;
 
     switch (op) {
     case 1:
         gCardBusyWith = 0;
-        switch ((CardResult)ev) {
+        switch ((CardResult)event) {
         case CARD_OK:
             gCardHeaderFile = 0;
             gCardStates[gCard] |= 1;
@@ -298,7 +298,7 @@ void cardHandle(s32 op, s32 ev) {
         }
         break;
     case 2:
-        switch ((CardResult)ev) {
+        switch ((CardResult)event) {
         case CARD_OK:
             gCardStates[gCard] |= 2;
             if (gCardStates[gCard] & 2) {
@@ -320,8 +320,8 @@ void cardHandle(s32 op, s32 ev) {
         break;
     case 3:
         cardClose();
-        if ((u32)ev < 4) {
-            if (ev == 0) {
+        if ((u32)event < 4) {
+            if (event == 0) {
                 gCardTriesLeft = 10;
                 if (gCardLoadsGame) {
                     saveUnpack();
@@ -346,7 +346,7 @@ void cardHandle(s32 op, s32 ev) {
         }
         break;
     case 4:
-        if (ev == 0) {
+        if (event == 0) {
             cardClose();
             if (gCardWriteStep < 2) {
                 gCardTriesLeft = 10;

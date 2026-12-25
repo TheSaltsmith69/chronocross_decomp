@@ -83,15 +83,15 @@ void otherCasterSet(Actor *actor, s32 enemy) {
     }
 }
 
-/* Point the camera from a to b, but not from too close; speed 0: at once. */
-void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
+/* Point the camera from fromWho to toWho, but not from too close; speed 0: at once. */
+void cameraLookFromTo(BattleChar *fromWho, BattleChar *toWho, s32 speed) {
     SVECTOR from;
     SVECTOR to;
     MATRIX matrix;
     VECTOR delta;
     VECTOR squares;
-    Actor *actor = a->actor;
-    Actor *t = b->actor;
+    Actor *actor = fromWho->actor;
+    Actor *t = toWho->actor;
     s32 r;
 
     gCameraRoll = 0;

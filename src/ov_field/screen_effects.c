@@ -52,20 +52,20 @@ void screenFadesDraw(void) {
 }
 
 /* Start to fade the screen to a color. */
-void screenFadeStart(s32 i, s32 n, s32 r, s32 g, s32 b, s32 abr) {
+void screenFadeStart(s32 i, s32 frames, s32 r, s32 g, s32 b, s32 abr) {
     s32 stepR, stepG, stepB;
 
     if (gDevMachine) {
-        func_80317904(r, g, b, abr, n);
+        func_80317904(r, g, b, abr, frames);
     }
-    if (n == 0) {
-        n = 1;
+    if (frames == 0) {
+        frames = 1;
     }
-    stepR = ((r << 16) - gField.fades[i].color[0].w) / n;
-    stepG = ((g << 16) - gField.fades[i].color[1].w) / n;
-    stepB = ((b << 16) - gField.fades[i].color[2].w) / n;
+    stepR = ((r << 16) - gField.fades[i].color[0].w) / frames;
+    stepG = ((g << 16) - gField.fades[i].color[1].w) / frames;
+    stepB = ((b << 16) - gField.fades[i].color[2].w) / frames;
     gField.fades[i].abr = abr;
-    gField.fades[i].left = n;
+    gField.fades[i].left = frames;
     gField.fades[i].on = 1;
     gField.fades[i].step[0] = stepR;
     gField.fades[i].step[1] = stepG;
@@ -109,23 +109,23 @@ void fadeOutToWhite(s32 frames) {
 }
 
 /* Prepare a round shadow. */
-void shadowMake(Shadow *s) {
-    POLY_FT4 *poly = &s->poly[0];
-    POLY_FT4 *polyCopy = &s->poly[1];
+void shadowMake(Shadow *shadow) {
+    POLY_FT4 *poly = &shadow->poly[0];
+    POLY_FT4 *polyCopy = &shadow->poly[1];
 
     SetPolyFT4(poly);
-    s->v[3].vx = -0x200;
-    s->v[3].vy = 0;
-    s->v[3].vz = -0x200;
-    s->v[2].vx = 0x200;
-    s->v[2].vy = 0;
-    s->v[2].vz = -0x200;
-    s->v[1].vx = -0x200;
-    s->v[1].vy = 0;
-    s->v[1].vz = 0x200;
-    s->v[0].vx = 0x200;
-    s->v[0].vy = 0;
-    s->v[0].vz = 0x200;
+    shadow->v[3].vx = -0x200;
+    shadow->v[3].vy = 0;
+    shadow->v[3].vz = -0x200;
+    shadow->v[2].vx = 0x200;
+    shadow->v[2].vy = 0;
+    shadow->v[2].vz = -0x200;
+    shadow->v[1].vx = -0x200;
+    shadow->v[1].vy = 0;
+    shadow->v[1].vz = 0x200;
+    shadow->v[0].vx = 0x200;
+    shadow->v[0].vy = 0;
+    shadow->v[0].vz = 0x200;
     poly->r0 = 0x40;
     poly->g0 = 0x40;
     poly->b0 = 0x40;
@@ -288,20 +288,20 @@ void bgStpOff(void) {
     memFree(buf);
 }
 
-/* Change the waves over n frames: height across and down, how close, how fast. */
-void wavesChange(s32 w0, s32 w1, s32 w2, s32 w3, s32 w4, s32 w5, s32 n) {
+/* Change the waves over so many frames: height across and down, how close, how fast. */
+void wavesChange(s32 sizeX, s32 sizeY, s32 stepX, s32 stepY, s32 speedX, s32 speedY, s32 frames) {
     s32 step0, step1, step2, step3, step4, step5;
 
-    if (n == 0) {
-        n = 1;
+    if (frames == 0) {
+        frames = 1;
     }
-    step0 = ((w0 << 16) - gField.wave[0]) / n;
-    step1 = ((w1 << 16) - gField.wave[1]) / n;
-    step2 = ((w2 << 16) - gField.wave[2]) / n;
-    step3 = ((w3 << 16) - gField.wave[3]) / n;
-    step4 = ((w4 << 16) - gField.wave[4]) / n;
-    step5 = ((w5 << 16) - gField.wave[5]) / n;
-    gField.waveFrames = n;
+    step0 = ((sizeX << 16) - gField.wave[0]) / frames;
+    step1 = ((sizeY << 16) - gField.wave[1]) / frames;
+    step2 = ((stepX << 16) - gField.wave[2]) / frames;
+    step3 = ((stepY << 16) - gField.wave[3]) / frames;
+    step4 = ((speedX << 16) - gField.wave[4]) / frames;
+    step5 = ((speedY << 16) - gField.wave[5]) / frames;
+    gField.waveFrames = frames;
     gField.waveStep[0] = step0;
     gField.waveStep[1] = step1;
     gField.waveStep[2] = step2;

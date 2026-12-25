@@ -4,22 +4,22 @@
 /* Lights at a place. */
 
 /* Set a light. (A mistake: without pos it is turned off, but then read from address 0 all the same.) */
-void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 brightness, s32 falloff) {
-    if (i < 3) {
+void lightSet(s32 light, VECTOR *pos, CVECTOR *color, s32 brightness, s32 falloff) {
+    if (light < 3) {
         if (pos == NULL) {
-            lightOff(i);
+            lightOff(light);
         }
-        gLights[i].pos = *pos;
-        gLights[i].color = *color;
-        gLights[i].brightness = brightness;
-        gLights[i].falloff = falloff;
+        gLights[light].pos = *pos;
+        gLights[light].color = *color;
+        gLights[light].brightness = brightness;
+        gLights[light].falloff = falloff;
     }
 }
 
 /* Turn one off. */
-void lightOff(s32 i) {
-    if (i < 3) {
-        gLights[i].brightness = 0;
+void lightOff(s32 light) {
+    if (light < 3) {
+        gLights[light].brightness = 0;
     }
 }
 
@@ -27,9 +27,9 @@ void lightOff(s32 i) {
 #define LIGHT_ROW() \
     s32 n, unused, v; \
     \
-    d.vx = gLights[i].pos.vx - p->vx; \
-    d.vy = gLights[i].pos.vy - p->vy; \
-    d.vz = gLights[i].pos.vz - p->vz; \
+    d.vx = gLights[i].pos.vx - pos->vx; \
+    d.vy = gLights[i].pos.vy - pos->vy; \
+    d.vz = gLights[i].pos.vz - pos->vz; \
     n = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz); \
     VectorNormalSS(&d, &d); \
     if (gProgramKind == 0) { \
@@ -56,8 +56,8 @@ void lightOff(s32 i) {
         light.m[i][2] = d.vz; \
     }
 
-/* Light something at p with the three lights. */
-void lightsApply(SVECTOR *p, s32 reverse) {
+/* Light something at pos with the three lights. */
+void lightsApply(SVECTOR *pos, s32 reverse) {
     MATRIX light, color;
     SVECTOR d;
     s32 i;
@@ -75,7 +75,7 @@ void lightsApply(SVECTOR *p, s32 reverse) {
 }
 
 /* The same for something that matrix turns. (A mistake: the first rows are turned more than once.) */
-void lightsApplyTurned(SVECTOR *p, MATRIX *matrix, s32 reverse) {
+void lightsApplyTurned(SVECTOR *pos, MATRIX *matrix, s32 reverse) {
     MATRIX light, color;
     SVECTOR d;
     s32 i;

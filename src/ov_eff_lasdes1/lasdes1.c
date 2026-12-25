@@ -59,7 +59,7 @@ extern SVECTOR gWobbleAngles;
 void screenNegative(s32 mode, EffectMsg *msg);
 void screenNegativeTask(s16 *task);
 void wobbleChangeTask(WobbleChange *t);
-void particleLightVerts(LightParticle *o);
+void particleLightVerts(LightParticle *light);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
@@ -221,7 +221,7 @@ void wobbleChangeTask(WobbleChange *t) {
 }
 
 /* Draw function of the light: brighten the vertices of the target near its edge. */
-void particleLightVerts(LightParticle *o) {
+void particleLightVerts(LightParticle *light) {
     u8 unused[0x20];
     SVECTOR v;
     VECTOR delta, b;
@@ -230,10 +230,10 @@ void particleLightVerts(LightParticle *o) {
     s32 slope;
     s32 r;
 
-    v.vx = o->x >> 16;
-    v.vy = o->y >> 16;
-    v.vz = o->z >> 16;
-    r = (s16)(o->scaleX / 6);
+    v.vx = light->x >> 16;
+    v.vy = light->y >> 16;
+    v.vz = light->z >> 16;
+    r = (s16)(light->scaleX / 6);
     slope = -0x80;
     for (i = 0; i != gVertCount; i++) {
         wobbleVert = &gWobbleVerts[i];
@@ -248,15 +248,15 @@ void particleLightVerts(LightParticle *o) {
             distance /= r;
             brightness = distance + 0x80;
             if (brightness < gVertColors[i].r) {
-                gVertColors[i].r = (o->colorR >> 4) * brightness / 128;
-                gVertColors[i].g = (o->colorG >> 4) * brightness / 128;
-                distance = (o->colorB >> 4) * brightness;
+                gVertColors[i].r = (light->colorR >> 4) * brightness / 128;
+                gVertColors[i].g = (light->colorG >> 4) * brightness / 128;
+                distance = (light->colorB >> 4) * brightness;
                 gVertColors[i].b = distance / 128;
             }
         }
     }
-    if ((o->res->flags & 0x3F) == 3) {
-        particleDrawPictures((Particle *)o);
+    if ((light->res->flags & 0x3F) == 3) {
+        particleDrawPictures((Particle *)light);
     }
 }
 

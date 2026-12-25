@@ -58,7 +58,7 @@ s32 songChangeInPiecesStep(void);       /* the music is loaded */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
 void dbgSetPos(DVECTOR pos);            /* ... set it */
-Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
+Resource *genCopy(Resource *from, s32 owner);           /* copy a generator */
 void shakeStop(void);
 SchedulerTask *timelineStart(Script *script, s32 name);
 void timelineStartNow(Script *script, s32 name);
@@ -476,11 +476,11 @@ void timelineRemove(SchedulerTask *timeline) {
 }
 
 /* The next command; some have a jump to it. */
-static inline ScriptCommand *nextCommand(ScriptCommand *c) {
-    if (c->jump) {
-        return *(ScriptCommand **)((s32)c + ((c->size + 3) & ~3));
+static inline ScriptCommand *nextCommand(ScriptCommand *command) {
+    if (command->jump) {
+        return *(ScriptCommand **)((s32)command + ((command->size + 3) & ~3));
     }
-    return (ScriptCommand *)((s32)c + c->size);
+    return (ScriptCommand *)((s32)command + command->size);
 }
 /* Try this command again in the next frame. */
 #define TRY_AGAIN(t)            \
@@ -683,11 +683,11 @@ void timelineInit(Script *script) {
 }
 
 /* The same with only the head of a command. */
-static inline ScriptHead *nextHead(ScriptHead *c) {
-    if (c->jump) {
-        return *(ScriptHead **)((s32)c + (((*(u32 *)c >> 9 & 0x3F) + 3) & ~3));
+static inline ScriptHead *nextHead(ScriptHead *head) {
+    if (head->jump) {
+        return *(ScriptHead **)((s32)head + (((*(u32 *)head >> 9 & 0x3F) + 3) & ~3));
     }
-    return (ScriptHead *)((s32)c + c->size);
+    return (ScriptHead *)((s32)head + head->size);
 }
 
 /* Size of a script. */

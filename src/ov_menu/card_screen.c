@@ -156,15 +156,15 @@ void cardSetMessages(s32 page) {
 }
 
 /* Draw the frame of the cursor around block n. */
-void cardDrawBlockFrame(s32 bx, s32 by, s32 n, void *ot) {
+void cardDrawBlockFrame(s32 left, s32 top, s32 n, void *ot) {
     LINE_F4 *line4;
     LINE_F2 *line2;
-    s32 x = bx + n * 34 + 8;
-    s32 y = by + 0xE;
+    s32 x = left + n * 34 + 8;
+    s32 y = top + 0xE;
 
     if (n >= 8) {
-        x = bx + (n - 8) * 34 + 8;
-        y = by + 0x30;
+        x = left + (n - 8) * 34 + 8;
+        y = top + 0x30;
     }
     line4 = (LINE_F4 *)gPacket;
     gPacket = (u8 *)(line4 + 1);

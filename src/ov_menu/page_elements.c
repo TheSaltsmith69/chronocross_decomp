@@ -634,7 +634,7 @@ void elemFillParty(s32 keep) {
 
 /* Put the first three letters of Razzly's name before "-Star", "-Heart" or "-Flower", so these
  * elements follow the name that the player chose. */
-void elemRazzlyName(u8 *s) {
+void elemRazzlyName(u8 *text) {
     u8 letters[8];
     u8 b[0x18];
     u8 name[0x20];
@@ -647,8 +647,8 @@ void elemRazzlyName(u8 *s) {
         strcpy(name, letters);
     } while (0);
     strcat(name, b);
-    strcat(name, s);
-    strcpy(s, name);
+    strcat(name, text);
+    strcpy(text, name);
 }
 
 /* Show the list on the right again: only that part is drawn for some frames. */
@@ -681,9 +681,9 @@ void elemShowListCount(void) {
     }
 }
 
-/* The next level that has slots, from this one down (up == 0) or up, around the end. */
-s32 elemNextLevel(s32 level, s32 up) {
-    switch (up) {
+/* The next level that has slots, from this one down (upward == 0) or up, around the end. */
+s32 elemNextLevel(s32 level, s32 upward) {
+    switch (upward) {
     case 0:
         while (1) {
             if (gridLevelList(gMenu.member, level, gElemLevelNext) != 0)

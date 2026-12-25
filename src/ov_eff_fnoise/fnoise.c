@@ -144,27 +144,27 @@ void piecesDraw(Pieces *, u16, u16, s32);
 void pieceMakeQuad(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *, s8 *, s8 *, s8 *, s8 *, u32, u32);
 
 void piecesFree(Pieces *pieces);
-void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot);
-void pieceDrawQuad(Pieces *o, PieceCorners *corners, s32 *ot);
+void rotatePoint(SVec3 *point, SVec3 *center, s16 angle, s16 axis);
+void pieceDrawTri(Pieces *pieces, PieceCorners *corners, s32 *ot);
+void pieceDrawQuad(Pieces *pieces, PieceCorners *corners, s32 *ot);
 s32 pieceNext(void);
 s32 piecesFromActor(Actor *actor, s32 top);
 void piecesFromParts(Actor *actor, s32 unusedArg);
-void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
-void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CVECTOR *f, u32 uv, u16 t);
-void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
+void piecesFromTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces);
+void pieceMakeTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2);
+void piecesFromQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces);
 void commandFreez();
 void commandPExplode(EffectMsg *msg);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void vertexColor(SVECTOR *v, CVECTOR *c);
+void vertexColor(SVECTOR *pos, CVECTOR *out);
 void actorDrawShaded(Actor *actor, u32 *ot);
 void drawParts(Actor *actor, u32 *ot);
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
-void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
-void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
+void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces);
+void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2);
+void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces);
+void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FREEZ/EFC_P_EXPLODE run the effects, others go to the
  * default handler. Modes 0, EFC_FREEZ, EFC_P_EXPLODE, 1 return `ret` unset (the original returns $s1). */
@@ -201,33 +201,33 @@ void piecesFree(Pieces *pieces) {
     memFree(pieces);
 }
 
-/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
+/* Rotate a point about center by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void rotatePoint(SVec3 *point, SVec3 *center, s16 angle, s16 axis) {
     SVec3 way;
 
-    way.vx = p->vx - c->vx;
-    way.vy = p->vy - c->vy;
-    way.vz = p->vz - c->vz;
+    way.vx = point->vx - center->vx;
+    way.vy = point->vy - center->vy;
+    way.vz = point->vz - center->vz;
     switch (axis) {
     case 0:
-        p->vy = (way.vy * rcos(angle) - way.vz * rsin(angle)) >> 12;
-        p->vz = (way.vy * rsin(angle) + way.vz * rcos(angle)) >> 12;
-        p->vx = way.vx;
+        point->vy = (way.vy * rcos(angle) - way.vz * rsin(angle)) >> 12;
+        point->vz = (way.vy * rsin(angle) + way.vz * rcos(angle)) >> 12;
+        point->vx = way.vx;
         break;
     case 1:
-        p->vx = (way.vz * rsin(angle) + way.vx * rcos(angle)) >> 12;
-        p->vz = (way.vz * rcos(angle) - way.vx * rsin(angle)) >> 12;
-        p->vy = way.vy;
+        point->vx = (way.vz * rsin(angle) + way.vx * rcos(angle)) >> 12;
+        point->vz = (way.vz * rcos(angle) - way.vx * rsin(angle)) >> 12;
+        point->vy = way.vy;
         break;
     case 2:
-        p->vx = (way.vx * rcos(angle) - way.vy * rsin(angle)) >> 12;
-        p->vy = (way.vx * rsin(angle) + way.vy * rcos(angle)) >> 12;
-        p->vz = way.vz;
+        point->vx = (way.vx * rcos(angle) - way.vy * rsin(angle)) >> 12;
+        point->vy = (way.vx * rsin(angle) + way.vy * rcos(angle)) >> 12;
+        point->vz = way.vz;
         break;
     }
-    p->vx += c->vx;
-    p->vy += c->vy;
-    p->vz += c->vz;
+    point->vx += center->vx;
+    point->vy += center->vy;
+    point->vz += center->vz;
 }
 
 /* Move, turn and draw the pieces: speed is the part of their speed that they fly with (4096 = all). */
@@ -296,7 +296,7 @@ void piecesDraw(Pieces *h, u16 speed, u16 gravity, s32 ot) {
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw a piece with three corners. */
-void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot) {
+void pieceDrawTri(Pieces *pieces, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyFT4 *poly;
     PolyFT4 *firstPoly = (PolyFT4 *)gPacket;
@@ -320,7 +320,7 @@ void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot) {
         poly->u0 = corners->uv0;
         *(u32 *)&poly->u1 = corners->uv1;
         poly->u2 = corners->uv2;
-        poly->col = o->c;
+        poly->col = pieces->c;
         poly->len = 7;
         poly->col.cd = 0x26;
         poly->tp = (poly->tp & 0xFF9F) | 0x20;
@@ -329,7 +329,7 @@ void pieceDrawTri(Pieces *o, PieceCorners *corners, s32 *ot) {
 }
 
 /* Draw a piece with four corners. */
-void pieceDrawQuad(Pieces *o, PieceCorners *corners, s32 *ot) {
+void pieceDrawQuad(Pieces *pieces, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyFT4 *poly;
     PolyFT4 *firstPoly = (PolyFT4 *)gPacket;
@@ -357,7 +357,7 @@ void pieceDrawQuad(Pieces *o, PieceCorners *corners, s32 *ot) {
         *(u32 *)&poly->u1 = corners->uv1;
         poly->u2 = corners->uv2;
         poly->u3 = corners->uv3;
-        poly->col = o->c;
+        poly->col = pieces->c;
         poly->len = 9;
         poly->col.cd = 0x2E;
         poly->tp = (poly->tp & 0xFF9F) | 0x20;
@@ -455,10 +455,10 @@ void piecesFromParts(Actor *actor, s32 unusedArg) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
+void piecesFromTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
-    CVECTOR c0, c1, c2;
+    CVECTOR normal0, normal1, normal2;
     SVECTOR *vert;
     s32 pos;
     SVECTOR *slot0, *slot1, *slot2;
@@ -472,8 +472,8 @@ void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     index2 = word0 >> 16;
     tex = word0;
     clutAdd = word1 & 1;
@@ -508,8 +508,8 @@ void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
             v2 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             index2 = word0 >> 16;
             tex = word0;
             clutAdd = word1 & 1;
@@ -526,44 +526,44 @@ void piecesFromTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
         *slot1 = v1;
         *slot2 = v2;
         offset0 = v0.pad;
-        col = p->col;
+        col = faces->col;
         offset1 = v1.pad;
         offset2 = v2.pad;
-        c0 = *(CVECTOR *)((u8 *)cols + (offset0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (offset1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (offset2 >> 1));
-        pieceMakeTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
-        p++;
+        normal0 = *(CVECTOR *)((u8 *)normals + (offset0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (offset1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (offset2 >> 1));
+        pieceMakeTri(&v0, &v1, &v2, &normal0, &normal1, &normal2, col, cur);
+        faces++;
     }
 }
 
 /* Make a piece with three corners. */
-void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CVECTOR *f, u32 uv, u16 t) {
+void pieceMakeTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     PieceTri *piece = (PieceTri *)pieceNext();
 
-    piece->v[0] = *a;
-    piece->v[1] = *b;
-    piece->v[2] = *c;
+    piece->v[0] = *vert0;
+    piece->v[1] = *vert1;
+    piece->v[2] = *vert2;
     piece->ncorners = 3;
-    piece->uv01[0].w = (uv & 0xFFFF) | ((gPieceClut[0] + ((s16)gPieceClutAdd << 6)) << 16);
+    piece->uv01[0].w = (uv01 & 0xFFFF) | ((gPieceClut[0] + ((s16)gPieceClutAdd << 6)) << 16);
     {
         s32 v = (gPieceTPage[0] + (s16)*(u16 *)gPieceTPageAdd) << 16;
-        piece->uv2.h = t;
-        piece->uv01[1].w = (uv >> 16) | v;
+        piece->uv2.h = uv2;
+        piece->uv01[1].w = (uv01 >> 16) | v;
     }
     if (gPieceColor.cd & 0x60) {
-        piece->uv01[0].b.u = (s8)d->r - 0x80;
-        piece->uv01[0].b.v = (s8)d->g - 0x80;
-        piece->uv01[1].b.u = (s8)e->r - 0x80;
-        piece->uv01[1].b.v = (s8)e->g - 0x80;
-        piece->uv2.b[0] = (s8)f->r - 0x80;
-        piece->uv2.b[1] = (s8)f->g - 0x80;
+        piece->uv01[0].b.u = (s8)normal0->r - 0x80;
+        piece->uv01[0].b.v = (s8)normal0->g - 0x80;
+        piece->uv01[1].b.u = (s8)normal1->r - 0x80;
+        piece->uv01[1].b.v = (s8)normal1->g - 0x80;
+        piece->uv2.b[0] = (s8)normal2->r - 0x80;
+        piece->uv2.b[1] = (s8)normal2->g - 0x80;
         piece->uv01[1].b.h = ((gPieceColor.cd & 0xC) << 3) | 0x97;
         piece->uv01[0].b.h = 0x3890;
     }
-    piece->speedX = ((s8)d->r + (s8)e->r + (s8)f->r) / 3;
-    piece->speedY = ((s8)d->g + (s8)e->g + (s8)f->g) / 3;
-    piece->speedZ = ((s8)d->b + (s8)e->b + (s8)f->b) / 3;
+    piece->speedX = ((s8)normal0->r + (s8)normal1->r + (s8)normal2->r) / 3;
+    piece->speedY = ((s8)normal0->g + (s8)normal1->g + (s8)normal2->g) / 3;
+    piece->speedZ = ((s8)normal0->b + (s8)normal1->b + (s8)normal2->b) / 3;
     piece->speedX = piece->speedX * (rand() % 1024 + 0xC00) >> 12;
     piece->speedY = piece->speedY * (rand() % 1024 + 0xC00) >> 12;
     piece->speedZ = piece->speedZ * (rand() % 1024 + 0xC00) >> 12;
@@ -571,10 +571,10 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CV
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
+void piecesFromQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
-    CVECTOR c0, c1, c2, c3;
+    CVECTOR normal0, normal1, normal2, normal3;
     SVECTOR *vert;
     SVECTOR *slot0, *slot1, *slot2, *slot3;
     s32 pos, n, k, col, col2;
@@ -584,8 +584,8 @@ void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     next2 = word0;
     next3 = word0 >> 16;
     clutAdd = word1 & 1;
@@ -631,8 +631,8 @@ void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
             v3 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             next2 = word0;
             next3 = word0 >> 16;
             clutAdd = word1 & 1;
@@ -650,51 +650,51 @@ void piecesFromQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
         *slot3 = v3;
         pos += 32;
         n--;
-        col2 = p->col2;
+        col2 = faces->col2;
         index0 = v0.pad;
         index1 = v1.pad;
         index2 = v2.pad;
         index3 = v3.pad;
-        col = p->col;
-        c0 = *(CVECTOR *)((u8 *)cols + (index0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (index1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (index2 >> 1));
-        c3 = *(CVECTOR *)((u8 *)cols + (index3 >> 1));
-        pieceMakeQuad(&v0, &v1, &v2, &v3, (s8 *)&c0, (s8 *)&c1, (s8 *)&c2, (s8 *)&c3, col, col2);
-        p++;
+        col = faces->col;
+        normal0 = *(CVECTOR *)((u8 *)normals + (index0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (index1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (index2 >> 1));
+        normal3 = *(CVECTOR *)((u8 *)normals + (index3 >> 1));
+        pieceMakeQuad(&v0, &v1, &v2, &v3, (s8 *)&normal0, (s8 *)&normal1, (s8 *)&normal2, (s8 *)&normal3, col, col2);
+        faces++;
     }
 }
 
 /* Make a piece with four corners. */
-void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, s8 *e, s8 *f, s8 *g, s8 *h, u32 m, u32 n) {
+void pieceMakeQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, s8 *normal0, s8 *normal1, s8 *normal2, s8 *normal3, u32 uv01, u32 uv23) {
     s32 pad[4];
     PieceQuad *quad;
 
     quad = (PieceQuad *)pieceNext();
-    quad->a = *a;
-    quad->b = *b;
-    *(SVECTOR *)&quad->cx = *c;
-    quad->d = *d;
+    quad->a = *vert0;
+    quad->b = *vert1;
+    *(SVECTOR *)&quad->cx = *vert2;
+    quad->d = *vert3;
     quad->ncorners = 4;
-    *(u32 *)&quad->uv0 = (m & 0xFFFF) | (((u16)*(s16 *)gPieceClut + ((s16)gPieceClutAdd << 6)) << 16);
-    *(u32 *)&quad->uv1 = (m >> 16) | ((gPieceTPage[0] + gPieceTPageAdd[0]) << 16);
-    *(u16 *)&quad->u2 = n;
-    *(u16 *)&quad->u3 = n >> 16;
+    *(u32 *)&quad->uv0 = (uv01 & 0xFFFF) | (((u16)*(s16 *)gPieceClut + ((s16)gPieceClutAdd << 6)) << 16);
+    *(u32 *)&quad->uv1 = (uv01 >> 16) | ((gPieceTPage[0] + gPieceTPageAdd[0]) << 16);
+    *(u16 *)&quad->u2 = uv23;
+    *(u16 *)&quad->u3 = uv23 >> 16;
     if (gPieceColor.cd & 0x60) {
-        quad->uv0.u = e[0] - 0x80;
-        quad->uv0.v = e[1] - 0x80;
-        quad->uv1.u = f[0] - 0x80;
-        quad->uv1.v = f[1] - 0x80;
-        quad->u2 = g[0] - 0x80;
-        quad->v2 = g[1] - 0x80;
-        quad->u3 = h[0] - 0x80;
-        quad->v3 = h[1] - 0x80;
+        quad->uv0.u = normal0[0] - 0x80;
+        quad->uv0.v = normal0[1] - 0x80;
+        quad->uv1.u = normal1[0] - 0x80;
+        quad->uv1.v = normal1[1] - 0x80;
+        quad->u2 = normal2[0] - 0x80;
+        quad->v2 = normal2[1] - 0x80;
+        quad->u3 = normal3[0] - 0x80;
+        quad->v3 = normal3[1] - 0x80;
         quad->uv1.c = ((gPieceColor.cd & 0xC) << 3) | 0x97;
         quad->uv0.c = 0x3890;
     }
-    quad->speedX = (e[0] + f[0] + g[0] + h[0]) >> 2;
-    quad->speedY = (e[1] + f[1] + g[1] + h[1]) >> 2;
-    quad->speedZ = (e[2] + f[2] + g[2] + h[2]) >> 2;
+    quad->speedX = (normal0[0] + normal1[0] + normal2[0] + normal3[0]) >> 2;
+    quad->speedY = (normal0[1] + normal1[1] + normal2[1] + normal3[1]) >> 2;
+    quad->speedZ = (normal0[2] + normal1[2] + normal2[2] + normal3[2]) >> 2;
     quad->speedX = quad->speedX * (rand() % 0x400 + 0xC00) >> 12;
     quad->speedY = quad->speedY * (rand() % 0x400 + 0xC00) >> 12;
     quad->speedZ = quad->speedZ * (rand() % 0x400 + 0xC00) >> 12;
@@ -791,12 +791,12 @@ void programEnd(void) {
 }
 
 /* Shade a vertex by its distance from the centre. */
-void vertexColor(SVECTOR *v, CVECTOR *c) {
+void vertexColor(SVECTOR *pos, CVECTOR *out) {
     SVECTOR delta;
     s32 r, k;
 
-    delta.vy = gFreezeCenter.vy - v->vy;
-    delta.vz = gFreezeCenter.vz - v->vz;
+    delta.vy = gFreezeCenter.vy - pos->vy;
+    delta.vz = gFreezeCenter.vz - pos->vz;
     r = delta.vy * delta.vy + delta.vz * delta.vz;
     r = SquareRoot0(r);
     if (r < gFreezeRadius / 2) {
@@ -804,9 +804,9 @@ void vertexColor(SVECTOR *v, CVECTOR *c) {
     } else {
         k = (r < gFreezeRadius) ? 64 : 0;
     }
-    c->r = k;
-    c->g = k;
-    c->b = k;
+    out->r = k;
+    out->g = k;
+    out->b = k;
 }
 
 /* Draw an actor with the drawParts of this effect, which colors the vertices one by one. */
@@ -880,10 +880,10 @@ void drawParts(Actor *actor, u32 *ot) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
+void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
-    CVECTOR c0, c1, c2;
+    CVECTOR normal0, normal1, normal2;
     SVECTOR *vert;
     s32 pos;
     SVECTOR *slot0, *slot1, *slot2;
@@ -897,8 +897,8 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     index2 = word0 >> 16;
     tex = word0;
     clutAdd = word1 & 1;
@@ -933,8 +933,8 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
             v2 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             index2 = word0 >> 16;
             tex = word0;
             clutAdd = word1 & 1;
@@ -951,14 +951,14 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
         *slot1 = v1;
         *slot2 = v2;
         offset0 = v0.pad;
-        col = p->col;
+        col = faces->col;
         offset1 = v1.pad;
         offset2 = v2.pad;
-        c0 = *(CVECTOR *)((u8 *)cols + (offset0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (offset1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (offset2 >> 1));
-        drawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
-        p++;
+        normal0 = *(CVECTOR *)((u8 *)normals + (offset0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (offset1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (offset2 >> 1));
+        drawTri(&v0, &v1, &v2, &normal0, &normal1, &normal2, col, cur);
+        faces++;
     }
 }
 
@@ -969,12 +969,12 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
 #define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
 /* Draw one textured triangle; vertexColor gives the colors of its corners. */
-void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
+void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
     PolyGT3 *poly;
 
-    gte_ldv3(a, b, c);
+    gte_ldv3(vert0, vert1, vert2);
     gte_rtpt();
     gte_stflg(&flg);
     gte_nclip();
@@ -1000,9 +1000,9 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
         gte_stotz(&otz);
     }
     otz >>= gDepthShift;
-    vertexColor(a, &poly->c0);
-    vertexColor(b, &poly->c1);
-    vertexColor(c, &poly->c2);
+    vertexColor(vert0, &poly->c0);
+    vertexColor(vert1, &poly->c1);
+    vertexColor(vert2, &poly->c2);
     poly->len = 9;
     poly->c0.cd = 0x34;
     if (gMeshColor.cd & 2) {
@@ -1010,16 +1010,16 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     } else {
         SetSemiTrans(poly, 0);
     }
-    *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-    *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+    *(u32 *)&poly->uv0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&poly->uv1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&poly->uv2 = uv2;
     if (gMeshColor.cd & 0x60) {
-        poly->uv0.u = (s8)n0->r - 0x80;
-        poly->uv0.v = (s8)n0->g - 0x80;
-        poly->uv1.u = (s8)n1->r - 0x80;
-        poly->uv1.v = (s8)n1->g - 0x80;
-        poly->uv2.u = (s8)n2->r - 0x80;
-        poly->uv2.v = (s8)n2->g - 0x80;
+        poly->uv0.u = (s8)normal0->r - 0x80;
+        poly->uv0.v = (s8)normal0->g - 0x80;
+        poly->uv1.u = (s8)normal1->r - 0x80;
+        poly->uv1.v = (s8)normal1->g - 0x80;
+        poly->uv2.u = (s8)normal2->r - 0x80;
+        poly->uv2.v = (s8)normal2->g - 0x80;
         if (!(gMeshColor.cd & 0x80)) {
             poly->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
             poly->uv0.c = 0x3890;
@@ -1040,8 +1040,8 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
             } else {
                 SetSemiTrans(poly, 0);
             }
-            *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-            *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+            *(u32 *)&poly->uv0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&poly->uv1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
             *(u16 *)&poly->uv2 = uv2;
         }
     }
@@ -1049,10 +1049,10 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
-    CVECTOR c0, c1, c2, c3;
+    CVECTOR normal0, normal1, normal2, normal3;
     SVECTOR *vert;
     SVECTOR *slot0, *slot1, *slot2, *slot3;
     s32 pos, n, k, col, col2;
@@ -1062,8 +1062,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     next2 = word0;
     next3 = word0 >> 16;
     clutAdd = word1 & 1;
@@ -1109,8 +1109,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
             v3 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             next2 = word0;
             next3 = word0 >> 16;
             clutAdd = word1 & 1;
@@ -1128,37 +1128,37 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
         *slot3 = v3;
         pos += 32;
         n--;
-        col2 = p->col2;
+        col2 = faces->col2;
         index0 = v0.pad;
         index1 = v1.pad;
         index2 = v2.pad;
         index3 = v3.pad;
-        col = p->col;
-        c0 = *(CVECTOR *)((u8 *)cols + (index0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (index1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (index2 >> 1));
-        c3 = *(CVECTOR *)((u8 *)cols + (index3 >> 1));
-        drawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
-        p++;
+        col = faces->col;
+        normal0 = *(CVECTOR *)((u8 *)normals + (index0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (index1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (index2 >> 1));
+        normal3 = *(CVECTOR *)((u8 *)normals + (index3 >> 1));
+        drawQuad(&v0, &v1, &v2, &v3, &normal0, &normal1, &normal2, &normal3, col, col2);
+        faces++;
     }
 }
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
 /* Draw one textured quad; vertexColor gives the colors of its corners. */
-void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
+void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     Point sxy[4];
     s32 sz[4];
     s32 flg, otz;
     PolyGT4 *poly;
 
-    gte_ldv3(a, b, c);
+    gte_ldv3(vert0, vert1, vert2);
     gte_rtpt();
     gte_stflg(&flg);
     gte_nclip();
     gte_stopz(&otz);
     gte_stsxy3c(sxy);
-    gte_ldv0(d);
+    gte_ldv0(vert3);
     gte_rtps();
     if (otz <= 0) {
         gte_nclip();
@@ -1189,10 +1189,10 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     }
     otz >>= gDepthShift;
     if (otz >> (0xE - gDepthShift)) return;
-    vertexColor(a, &poly->c0);
-    vertexColor(b, &poly->c1);
-    vertexColor(c, &poly->c2);
-    vertexColor(d, &poly->c3);
+    vertexColor(vert0, &poly->c0);
+    vertexColor(vert1, &poly->c1);
+    vertexColor(vert2, &poly->c2);
+    vertexColor(vert3, &poly->c3);
     poly->len = 0xC;
     poly->c0.cd = 0x3C;
     if (gMeshColor.cd & 2) {
@@ -1200,19 +1200,19 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
     } else {
         SetSemiTrans(poly, 0);
     }
-    *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-    *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-    *(u16 *)&poly->uv2 = uv2;
-    *(u16 *)&poly->uv3 = uv2 >> 16;
+    *(u32 *)&poly->uv0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+    *(u32 *)&poly->uv1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+    *(u16 *)&poly->uv2 = uv23;
+    *(u16 *)&poly->uv3 = uv23 >> 16;
     if (gMeshColor.cd & 0x60) {
-        poly->uv0.u = (s8)n0->r - 0x80;
-        poly->uv0.v = (s8)n0->g - 0x80;
-        poly->uv1.u = (s8)n1->r - 0x80;
-        poly->uv1.v = (s8)n1->g - 0x80;
-        poly->uv2.u = (s8)n2->r - 0x80;
-        poly->uv2.v = (s8)n2->g - 0x80;
-        poly->uv3.u = (s8)n3->r - 0x80;
-        poly->uv3.v = (s8)n3->g - 0x80;
+        poly->uv0.u = (s8)normal0->r - 0x80;
+        poly->uv0.v = (s8)normal0->g - 0x80;
+        poly->uv1.u = (s8)normal1->r - 0x80;
+        poly->uv1.v = (s8)normal1->g - 0x80;
+        poly->uv2.u = (s8)normal2->r - 0x80;
+        poly->uv2.v = (s8)normal2->g - 0x80;
+        poly->uv3.u = (s8)normal3->r - 0x80;
+        poly->uv3.v = (s8)normal3->g - 0x80;
         if (!(gMeshColor.cd & 0x80)) {
             poly->uv1.c = ((gMeshColor.cd & 0xC) << 3) | 0x97;
             poly->uv0.c = 0x3890;
@@ -1237,10 +1237,10 @@ void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECT
             } else {
                 SetSemiTrans(poly, 0);
             }
-            *(u32 *)&poly->uv0 = (uv & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
-            *(u32 *)&poly->uv1 = (uv >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
-            *(u16 *)&poly->uv2 = uv2;
-            *(u16 *)&poly->uv3 = uv2 >> 16;
+            *(u32 *)&poly->uv0 = (uv01 & 0xFFFF) | ((gMeshClut + ((s16)gMeshClutAdd << 6)) << 16);
+            *(u32 *)&poly->uv1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
+            *(u16 *)&poly->uv2 = uv23;
+            *(u16 *)&poly->uv3 = uv23 >> 16;
         }
     }
     AddPrim(&gMeshOt[otz], poly);

@@ -38,13 +38,13 @@ extern s32 gWaterHeights[2][33][33];     /* water heights */
 extern s32 gRippleRow, gRippleColumn;
 
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *v, GroundCell *cell, u8 *uv, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void modelCopyPrims(Model *pa, Model *pb);
+void modelCopyPrims(Model *from, Model *to);
 void commandNextStep(s32 arg);
 void rippleCenterSet(void);
 void programStart(void);
@@ -55,7 +55,7 @@ void programEnd(void);
 void rippleStep(void);
 void pictureKeep(u32 *ot);
 void rippleDraw(u32 *ot);
-void rippleDrawGrid(s32 a, u32 *ot);
+void rippleDrawGrid(s32 unused, u32 *ot);
 
 /* Effect entry: modes 0/1 and EFC_RIPPLE-EFC_NEXT_STEP run hooks, 2 runs a hook then the default handler, others go to
  * the default handler. The hook modes return `ret` unset (the original returns $s1). */
@@ -138,17 +138,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -171,15 +171,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -232,7 +232,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -244,11 +244,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -268,12 +268,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 
@@ -410,11 +410,11 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-/* Let model pb use the polygons of model pa: only its vertices are its own. */
-void modelCopyPrims(Model *pa, Model *pb) {
+/* Let the second model use the polygons of the first: only its vertices are its own. */
+void modelCopyPrims(Model *from, Model *to) {
     s32 unused[2];
-    s32 *words = pa->prims;
-    s32 *b = pb->prims;
+    s32 *words = from->prims;
+    s32 *b = to->prims;
     s32 n = *words++;
 
     b++;
@@ -932,7 +932,7 @@ s32 gUnusedADC8[14] RODATA = {0};
 
 /* Draws the water: the screen copy (at 0x1C0, 0x100 in VRAM) as 32x32 tiles of 10x7 pixels. Each corner
  * is moved in depth and shaded by its height in the ripple grid. */
-void rippleDrawGrid(s32 a, u32 *ot) {
+void rippleDrawGrid(s32 unused, u32 *ot) {
     SVECTOR v[4];
     MATRIX matrix = gGridMatrix;
     POLY_GT4 *poly;

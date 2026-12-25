@@ -7,7 +7,7 @@
 #define BIT_OF(x, n) (((struct { u32 lo : n, bit : 1; } *)&(x))->bit)
 
 /* Try to move an object. A wall makes it slide along; on a slope the way over the ground stays as long as on a plane. -1: it cannot move. */
-s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
+s32 objectTryMove(FieldObject *self, s32 angle, s32 object) {
     VECTOR moveBy, w;
     SVECTOR goal;
     VECTOR v, n;
@@ -20,70 +20,70 @@ s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
 
     k = ang - 0x200;
     k &= 0xFFF;
-    moveBy.vx = p->move.vx + (rcos(k) << 7);
-    moveBy.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
+    moveBy.vx = self->move.vx + (rcos(k) << 7);
+    moveBy.vz = self->move.vz - (rsin(k) << 7);
+    if (floorWalk(self, (Vec3 *)&self->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     k = ang + 0x200;
     k &= 0xFFF;
-    moveBy.vx = p->move.vx + (rcos(k) << 7);
-    moveBy.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
+    moveBy.vx = self->move.vx + (rcos(k) << 7);
+    moveBy.vz = self->move.vz - (rsin(k) << 7);
+    if (floorWalk(self, (Vec3 *)&self->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     do {
         k = angle & 0xFFF;
     } while (0);
-    moveBy.vx = p->move.vx + (rcos(k) << 7);
-    moveBy.vz = p->move.vz - (rsin(k) << 7);
-    if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
+    moveBy.vx = self->move.vx + (rcos(k) << 7);
+    moveBy.vz = self->move.vz - (rsin(k) << 7);
+    if (floorWalk(self, (Vec3 *)&self->x, (Vec3 *)&moveBy, (SVECTOR *)&w) == -1) {
     hit:
-        moveBy.vx = p->move.vx;
-        moveBy.vy = p->move.vy;
-        moveBy.vz = p->move.vz;
+        moveBy.vx = self->move.vx;
+        moveBy.vy = self->move.vy;
+        moveBy.vz = self->move.vz;
         res = wallSlide(ang, (SVECTOR *)wall, &moveBy);
     } else {
-        moveBy.vx = p->move.vx;
-        moveBy.vy = p->move.vy;
-        moveBy.vz = p->move.vz;
+        moveBy.vx = self->move.vx;
+        moveBy.vy = self->move.vy;
+        moveBy.vz = self->move.vz;
     }
     if (moveBy.vx == 0 && moveBy.vy == 0 && moveBy.vz == 0) {
         return -1;
     }
-    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
+    r = floorWalk(self, (Vec3 *)&self->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
     if (r == -1) {
         return -1;
     }
-    goal.vx = (p->x.w + moveBy.vx) >> 16;
+    goal.vx = (self->x.w + moveBy.vx) >> 16;
     goal.vy = 0;
-    goal.vz = (p->z.w + moveBy.vz) >> 16;
+    goal.vz = (self->z.w + moveBy.vz) >> 16;
     t = gFieldMap.triangles;
     vertices = gFieldMap.vertices;
-    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &p->normal);
+    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &self->normal);
     v.vx = -moveBy.vx / 256;
-    v.vy = ((goal.vy << 16) - p->y.w) / 256;
+    v.vy = ((goal.vy << 16) - self->y.w) / 256;
     v.vz = -moveBy.vz / 256;
     VectorNormal(&v, &n);
     pushed = length2(moveBy.vx / 4096, moveBy.vz / 4096);
     moveBy.vx = -(pushed * n.vx);
     moveBy.vy = pushed * n.vy;
     moveBy.vz = -(pushed * n.vz);
-    r = floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
+    r = floorWalk(self, (Vec3 *)&self->x, (Vec3 *)&moveBy, (SVECTOR *)&w);
     if (r == -1) {
         return -1;
     }
-    goal.vx = (p->x.w + moveBy.vx) >> 16;
+    goal.vx = (self->x.w + moveBy.vx) >> 16;
     goal.vy = 0;
-    goal.vz = (p->z.w + moveBy.vz) >> 16;
-    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &p->normal);
-    p->move.vx = moveBy.vx;
-    p->move.vz = moveBy.vz;
-    p->move.vy = (goal.vy << 16) - p->y.w;
-    p->nextTriangle = r;
-    if (!((s32)p->ground & 0x800) && !p->state.bit.toTrail) {
+    goal.vz = (self->z.w + moveBy.vz) >> 16;
+    planeHeight(&vertices[t[r].v[0]], &vertices[t[r].v[1]], &vertices[t[r].v[2]], &goal, &self->normal);
+    self->move.vx = moveBy.vx;
+    self->move.vz = moveBy.vz;
+    self->move.vy = (goal.vy << 16) - self->y.w;
+    self->nextTriangle = r;
+    if (!((s32)self->ground & 0x800) && !self->state.bit.toTrail) {
         do {
-            p->angle = res;
+            self->angle = res;
         } while (0);
     }
     return 0;
@@ -117,82 +117,82 @@ s32 playerIsBusy(void) {
 }
 
 /* Set a character back to its starting state. */
-void objectReset(s32 i, s32 keep) {
+void objectReset(s32 object, s32 keep) {
     Vec3 v;
     s32 j;
 
-    shadowMake(&gFieldMap.floors[i].shadow);
-    gFieldMap.objects[i].flags = 0x4000;
+    shadowMake(&gFieldMap.floors[object].shadow);
+    gFieldMap.objects[object].flags = 0x4000;
     if (!keep) {
-        gFieldMap.objects[i].ground = 0;
+        gFieldMap.objects[object].ground = 0;
         triangleCenter(0, (s32 *)&v);
-        gFieldMap.objects[i].x.w = v.vx;
-        gFieldMap.objects[i].y.w = v.vy;
-        gFieldMap.objects[i].z.w = v.vz;
-        vectorClear(&gFieldMap.objects[i].move);
-        svectorClear(&gFieldMap.objects[i].rot);
-        gFieldMap.objects[i].normal.vx = 0x1000;
-        gFieldMap.objects[i].normal.vy = 0x1000;
-        gFieldMap.objects[i].normal.vz = 0x1000;
-        gFieldMap.objects[i].angle = 0;
-        gFieldMap.objects[i].lookAngle = 0;
-        gFieldMap.objects[i].walkAngle = 0x8000;
+        gFieldMap.objects[object].x.w = v.vx;
+        gFieldMap.objects[object].y.w = v.vy;
+        gFieldMap.objects[object].z.w = v.vz;
+        vectorClear(&gFieldMap.objects[object].move);
+        svectorClear(&gFieldMap.objects[object].rot);
+        gFieldMap.objects[object].normal.vx = 0x1000;
+        gFieldMap.objects[object].normal.vy = 0x1000;
+        gFieldMap.objects[object].normal.vz = 0x1000;
+        gFieldMap.objects[object].angle = 0;
+        gFieldMap.objects[object].lookAngle = 0;
+        gFieldMap.objects[object].walkAngle = 0x8000;
     }
-    matrixUnit(&gFieldMap.objects[i].m);
-    matrixUnit(&gFieldMap.floors[i].lean);
-    gFieldMap.objects[i].scale.vx = 0x200;
-    gFieldMap.objects[i].scale.vy = 0x200;
-    gFieldMap.objects[i].scale.vz = 0x200;
-    svectorClear(&gFieldMap.objects[i].handPos);
-    svectorClear(&gFieldMap.objects[i].handRot);
-    gFieldMap.objects[i].stepSounds[0] = gFieldMap.objects[i].stepSounds[1] = 0xFF;
-    gFieldMap.objects[i].waitMotion = 4;
-    gFieldMap.objects[i].headEase = 0xE00;
-    gFieldMap.objects[i].speed = 0x50;
-    gFieldMap.objects[i].turnMotionA = 6;
-    gFieldMap.objects[i].turnMotionB = 7;
-    gFieldMap.objects[i].walkMotion = 3;
-    gFieldMap.objects[i].runMotion = 2;
-    gFieldMap.objects[i].idleMotion = 4;
-    gFieldMap.objects[i].standMotion = 1;
-    gFieldMap.objects[i].motion = -1;
-    gFieldMap.objects[i].fallMotion = 0;
-    gFieldMap.objects[i].climbMotionA = 5;
-    gFieldMap.objects[i].climbMotionB = 3;
-    gFieldMap.objects[i].pausedMotion = -1;
-    gFieldMap.objects[i].state.bit.leanNow = gFieldMap.objects[i].state.bit.noDust = 1;
-    gFieldMap.objects[i].state2.bit.blendHow = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].unused248 = gFieldMap.objects[i].unused24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
-    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.unusedBit20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].unused26D = 0;
-    gFieldMap.objects[i].model = 0;
-    gFieldMap.objects[i].state.bit.strollSide = rand();
-    gFieldMap.objects[i].state.bit.steers = gFieldMap.objects[i].state.bit.toTrail = gFieldMap.objects[i].state.bit.onTrail = 0;
-    gFieldMap.objects[i].state.bit.groundInAir = 0;
-    gFieldMap.objects[i].state.bit.pushable = 0;
-    gFieldMap.objects[i].lastMotion = -1;
-    gFieldMap.objects[i].height = 0x12C;
-    gFieldMap.objects[i].radius = gFieldMap.objects[i].width = gFieldMap.objects[i].length = 0x26;
-    gFieldMap.objects[i].bumped = 0;
-    gFieldMap.objects[i].idleWait = (rand() & 0xFF) + 0xFF;
-    gFieldMap.objects[i].idleLeft = (rand() & 0xFF) + 0xFF;
-    gFieldMap.objects[i].motionSpeed = 0x1000;
-    gFieldMap.objects[i].oldTurnSpeed = gFieldMap.objects[i].turnSpeed = gFieldMap.objects[i].steer = 0x80;
-    gFieldMap.objects[i].r = gFieldMap.objects[i].g = gFieldMap.objects[i].b = 0x80;
-    gFieldMap.objects[i].color[0] = gFieldMap.objects[i].color[1] = gFieldMap.objects[i].color[2] = gFieldMap.objects[i].light[0] = gFieldMap.objects[i].light[1] = gFieldMap.objects[i].light[2] = 0x80;
-    gFieldMap.objects[i].shadowColor = 0x40;
-    gFieldMap.objects[i].character = gFieldMap.objects[i].speaker = -1;
+    matrixUnit(&gFieldMap.objects[object].m);
+    matrixUnit(&gFieldMap.floors[object].lean);
+    gFieldMap.objects[object].scale.vx = 0x200;
+    gFieldMap.objects[object].scale.vy = 0x200;
+    gFieldMap.objects[object].scale.vz = 0x200;
+    svectorClear(&gFieldMap.objects[object].handPos);
+    svectorClear(&gFieldMap.objects[object].handRot);
+    gFieldMap.objects[object].stepSounds[0] = gFieldMap.objects[object].stepSounds[1] = 0xFF;
+    gFieldMap.objects[object].waitMotion = 4;
+    gFieldMap.objects[object].headEase = 0xE00;
+    gFieldMap.objects[object].speed = 0x50;
+    gFieldMap.objects[object].turnMotionA = 6;
+    gFieldMap.objects[object].turnMotionB = 7;
+    gFieldMap.objects[object].walkMotion = 3;
+    gFieldMap.objects[object].runMotion = 2;
+    gFieldMap.objects[object].idleMotion = 4;
+    gFieldMap.objects[object].standMotion = 1;
+    gFieldMap.objects[object].motion = -1;
+    gFieldMap.objects[object].fallMotion = 0;
+    gFieldMap.objects[object].climbMotionA = 5;
+    gFieldMap.objects[object].climbMotionB = 3;
+    gFieldMap.objects[object].pausedMotion = -1;
+    gFieldMap.objects[object].state.bit.leanNow = gFieldMap.objects[object].state.bit.noDust = 1;
+    gFieldMap.objects[object].state2.bit.blendHow = gFieldMap.objects[object].ripples = gFieldMap.objects[object].wait = gFieldMap.objects[object].unused248 = gFieldMap.objects[object].unused24A = gFieldMap.objects[object].dy = gFieldMap.objects[object].surface = gFieldMap.objects[object].lastTime = gFieldMap.objects[object].surfaceAxis = gFieldMap.objects[object].depth = gFieldMap.objects[object].pc = gFieldMap.objects[object].slot = 0;
+    gFieldMap.objects[object].state.bit.ownLight = gFieldMap.objects[object].state.bit.drawKind5 = gFieldMap.objects[object].state.bit.drawKind4 = gFieldMap.objects[object].state.bit.hasSteps = gFieldMap.objects[object].state.bit.holdsLeader = gFieldMap.objects[object].state.bit.running = gFieldMap.objects[object].state.bit.strolls = gFieldMap.objects[object].state.bit.upright = gFieldMap.objects[object].state2.bit.hidden = gFieldMap.objects[object].state2.bit.actorFlag8 = gFieldMap.objects[object].state2.bit.everyFrame = gFieldMap.objects[object].state2.bit.newMotion = gFieldMap.objects[object].state.bit.usesKeyItem = gFieldMap.objects[object].state.bit.actor2Hidden = gFieldMap.objects[object].state.bit.split = gFieldMap.objects[object].state.bit.ownModel2 = gFieldMap.objects[object].state.bit.noRipples = gFieldMap.objects[object].state.bit.leans = gFieldMap.objects[object].state.bit.alwaysDrawn = gFieldMap.objects[object].state.bit.backwards = gFieldMap.objects[object].state.bit.hasMotionFile = gFieldMap.objects[object].state.bit.unusedBit20 = gFieldMap.objects[object].state.bit.turns = gFieldMap.objects[object].state.bit.turnStart = gFieldMap.objects[object].state.bit.turning = gFieldMap.objects[object].state.bit.takesKeyItem = gFieldMap.objects[object].ncalls = gFieldMap.objects[object].unused26D = 0;
+    gFieldMap.objects[object].model = 0;
+    gFieldMap.objects[object].state.bit.strollSide = rand();
+    gFieldMap.objects[object].state.bit.steers = gFieldMap.objects[object].state.bit.toTrail = gFieldMap.objects[object].state.bit.onTrail = 0;
+    gFieldMap.objects[object].state.bit.groundInAir = 0;
+    gFieldMap.objects[object].state.bit.pushable = 0;
+    gFieldMap.objects[object].lastMotion = -1;
+    gFieldMap.objects[object].height = 0x12C;
+    gFieldMap.objects[object].radius = gFieldMap.objects[object].width = gFieldMap.objects[object].length = 0x26;
+    gFieldMap.objects[object].bumped = 0;
+    gFieldMap.objects[object].idleWait = (rand() & 0xFF) + 0xFF;
+    gFieldMap.objects[object].idleLeft = (rand() & 0xFF) + 0xFF;
+    gFieldMap.objects[object].motionSpeed = 0x1000;
+    gFieldMap.objects[object].oldTurnSpeed = gFieldMap.objects[object].turnSpeed = gFieldMap.objects[object].steer = 0x80;
+    gFieldMap.objects[object].r = gFieldMap.objects[object].g = gFieldMap.objects[object].b = 0x80;
+    gFieldMap.objects[object].color[0] = gFieldMap.objects[object].color[1] = gFieldMap.objects[object].color[2] = gFieldMap.objects[object].light[0] = gFieldMap.objects[object].light[1] = gFieldMap.objects[object].light[2] = 0x80;
+    gFieldMap.objects[object].shadowColor = 0x40;
+    gFieldMap.objects[object].character = gFieldMap.objects[object].speaker = -1;
     for (j = 0; j < 8; j++) {
-        gFieldMap.objects[i].scripts[j].wait = gFieldMap.objects[i].scripts[j].callState = gFieldMap.objects[i].scripts[j].awaited = gFieldMap.objects[i].scripts[j].keepAngle = 0;
-        gFieldMap.objects[i].scripts[j].priority = 0xF;
-        gFieldMap.objects[i].scripts[j].left = -1;
-        gFieldMap.objects[i].scripts[j].pc = 0xFFFF;
-        gFieldMap.objects[i].scripts[j].entry = 0xFF;
-        gFieldMap.objects[i].scripts[j].calledSlot = 0;
+        gFieldMap.objects[object].scripts[j].wait = gFieldMap.objects[object].scripts[j].callState = gFieldMap.objects[object].scripts[j].awaited = gFieldMap.objects[object].scripts[j].keepAngle = 0;
+        gFieldMap.objects[object].scripts[j].priority = 0xF;
+        gFieldMap.objects[object].scripts[j].left = -1;
+        gFieldMap.objects[object].scripts[j].pc = 0xFFFF;
+        gFieldMap.objects[object].scripts[j].entry = 0xFF;
+        gFieldMap.objects[object].scripts[j].calledSlot = 0;
     }
-    gFieldMap.objects[i].actor = 0;
-    gFieldMap.objects[i].actor2 = 0;
-    gFieldMap.objects[i].windowX = gFieldMap.objects[i].windowY = gFieldMap.objects[i].windowColumns = gFieldMap.objects[i].windowRows = gFieldMap.objects[i].windowFlags = gFieldMap.objects[i].holder = 0;
-    gFieldMap.objects[i].strollTime = (rand() & 0x1F) + 0x20;
-    objectBoxCorners(i, gFieldMap.objects[i].width, gFieldMap.objects[i].length, gFieldMap.objects[i].lookAngle);
+    gFieldMap.objects[object].actor = 0;
+    gFieldMap.objects[object].actor2 = 0;
+    gFieldMap.objects[object].windowX = gFieldMap.objects[object].windowY = gFieldMap.objects[object].windowColumns = gFieldMap.objects[object].windowRows = gFieldMap.objects[object].windowFlags = gFieldMap.objects[object].holder = 0;
+    gFieldMap.objects[object].strollTime = (rand() & 0x1F) + 0x20;
+    objectBoxCorners(object, gFieldMap.objects[object].width, gFieldMap.objects[object].length, gFieldMap.objects[object].lookAngle);
 }
 
 /* Memory for the objects of the area. */

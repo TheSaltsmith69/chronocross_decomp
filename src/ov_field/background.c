@@ -4,15 +4,15 @@
 /* Scrolling and drawing the background. */
 
 /* Where an object is on the screen; returns the depth. */
-s32 objectToScreen(s32 i, s32 *x, s32 *y, s32 dy) {
+s32 objectToScreen(s32 object, s32 *x, s32 *y, s32 dy) {
     MATRIX ownMatrix, whole;
     struct { SVECTOR v; DVECTOR sxy; s32 p, flag; } w;
     s32 z;
 
     matrixUnit(&ownMatrix);
-    ownMatrix.t[0] = gFieldMap.objects[i].x.h.hi;
-    ownMatrix.t[1] = gFieldMap.objects[i].y.h.hi + dy;
-    ownMatrix.t[2] = gFieldMap.objects[i].z.h.hi;
+    ownMatrix.t[0] = gFieldMap.objects[object].x.h.hi;
+    ownMatrix.t[1] = gFieldMap.objects[object].y.h.hi + dy;
+    ownMatrix.t[2] = gFieldMap.objects[object].z.h.hi;
     CompMatrix(&gFieldMap.camera, &ownMatrix, &whole);
     SetRotMatrix(&whole);
     SetTransMatrix(&whole);
@@ -201,29 +201,29 @@ void bgTileMake(Tile *tile, u32 *words, s32 idx) {
 }
 
 /* Make all tiles of the background. */
-void bgMake(s32 *p) {
+void bgMake(s32 *words) {
     s32 i = 0;
 
-    gFieldMap.nruns = *p;
+    gFieldMap.nruns = *words;
     gFieldMap.runStart = memAlloc((gFieldMap.nruns + 1) * 2, 0, 2);
     gFieldMap.runLayer = memAlloc((gFieldMap.nruns + 1) * 2, 0, 2);
     gFieldMap.runDepth = memAlloc((gFieldMap.nruns + 1) * 2, 0, 2);
-    p++;
+    words++;
     for (; i < gFieldMap.nruns; i++) {
-        gFieldMap.runStart[i] = *p++;
+        gFieldMap.runStart[i] = *words++;
     }
     gFieldMap.offset2[1] = gFieldMap.offset2[0] = gFieldMap.offset[1] = gFieldMap.offset[0] = memAlloc((gFieldMap.nruns + 1) * 48, 0, 2);
     gFieldMap.offset[1] = &gFieldMap.offset[0][gFieldMap.nruns + 1];
     gFieldMap.offset2[0] = &gFieldMap.offset[0][(gFieldMap.nruns + 1) * 2];
     gFieldMap.offset2[1] = &gFieldMap.offset[0][(gFieldMap.nruns + 1) * 3];
-    gFieldMap.ntiles = (u16)*p++;
+    gFieldMap.ntiles = (u16)*words++;
     gFieldMap.runStart[gFieldMap.nruns] = gFieldMap.ntiles;
     gFieldMap.tiles = memAlloc(gFieldMap.ntiles * 56, 0, 2);
     gTileLayers = memAlloc(gFieldMap.ntiles * 2, 0, 2);
     gTileDepths = memAlloc(gFieldMap.ntiles * 2, 0, 2);
     for (i = 0; i < gFieldMap.ntiles; i++) {
-        bgTileMake(&gFieldMap.tiles[i], (u32 *)p, i);
-        p += 3;
+        bgTileMake(&gFieldMap.tiles[i], (u32 *)words, i);
+        words += 3;
     }
     for (i = 0; i < gFieldMap.nruns; i++) {
         gFieldMap.runLayer[i] = gTileLayers[gFieldMap.runStart[i]];

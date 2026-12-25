@@ -118,19 +118,19 @@ void halfHiddenSet(s32 half, s32 hidden);
 void splitHeightSet(s32 height);
 void splitActorDraw(Actor *actor, u32 *ot);
 void drawParts(Actor *actor, u32 *ot);
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
-void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2);
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
-void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv01, u32 uv23);
-s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y, SVECTOR *outp, s8 *outc, u16 *outuv);
-s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
-s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
+void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces);
+void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2);
+void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces);
+void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23);
+s32 edgeCut(SVECTOR *end0, SVECTOR *end1, s8 *normal0, s8 *normal1, u16 uv0, u16 uv1, s32 y, SVECTOR *outPoint, s8 *outNormal, u16 *outUv);
+s32 splitDrawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2);
+s32 splitDrawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23);
 void sparkParts(Actor *actor, s32 backwards);
-void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p);
-void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p);
-s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
-s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
-void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
+void sparkTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces);
+void sparkQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces);
+s32 sparkTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2);
+s32 sparkQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23);
+void rotatePoint(SVECTOR *point, SVECTOR *center, s16 angle, s16 axis);
 void sparkTask(Spark *spark);
 s32 sparkMake(void);
 void commandFree();
@@ -266,10 +266,10 @@ void drawParts(Actor *actor, u32 *ot) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
+void drawTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
-    CVECTOR c0, c1, c2;
+    CVECTOR normal0, normal1, normal2;
     SVECTOR *vert;
     s32 pos;
     SVECTOR *slot0, *slot1, *slot2;
@@ -284,8 +284,8 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     pos = 0;
     n = count;
     gPolyNumber = 0;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     index2 = word0 >> 16;
     tex = word0;
     clutAdd = word1 & 1;
@@ -321,8 +321,8 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
             v2 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             index2 = word0 >> 16;
             tex = word0;
             clutAdd = word1 & 1;
@@ -339,14 +339,14 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
         *slot1 = v1;
         *slot2 = v2;
         offset0 = v0.pad;
-        col = p->col;
+        col = faces->col;
         offset1 = v1.pad;
         offset2 = v2.pad;
-        c0 = *(CVECTOR *)((u8 *)cols + (offset0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (offset1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (offset2 >> 1));
-        splitDrawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
-        p++;
+        normal0 = *(CVECTOR *)((u8 *)normals + (offset0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (offset1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (offset2 >> 1));
+        splitDrawTri(&v0, &v1, &v2, &normal0, &normal1, &normal2, col, cur);
+        faces++;
     }
 }
 
@@ -365,13 +365,13 @@ void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
 #define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
 /* Draw one gouraud textured triangle; normals give environment-map coordinates when requested. */
-void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2) {
+void drawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     s32 sz[4];
     s32 flag;
     s32 otz;
     PolyGT3 *poly;
 
-    gte_ldv3(a, b, c);
+    gte_ldv3(vert0, vert1, vert2);
     gte_rtpt();
     gte_stflg(&flag);
     gte_nclip();
@@ -415,12 +415,12 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
     *(u32 *)&poly->u1 = (uv01 >> 16) | ((gMeshTPage + (s16)gMeshTPageAdd) << 16);
     *(u16 *)&poly->u2 = uv2;
     if (gMeshColor.cd & 0x60) {
-        poly->u0 = ((s8)n0->r >> 1) + 0x40;
-        poly->v0 = ((s8)n0->g >> 1) - 0x40;
-        poly->u1 = ((s8)n1->r >> 1) + 0x40;
-        poly->v1 = ((s8)n1->g >> 1) - 0x40;
-        poly->u2 = ((s8)n2->r >> 1) + 0x40;
-        poly->v2 = ((s8)n2->g >> 1) - 0x40;
+        poly->u0 = ((s8)normal0->r >> 1) + 0x40;
+        poly->v0 = ((s8)normal0->g >> 1) - 0x40;
+        poly->u1 = ((s8)normal1->r >> 1) + 0x40;
+        poly->v1 = ((s8)normal1->g >> 1) - 0x40;
+        poly->u2 = ((s8)normal2->r >> 1) + 0x40;
+        poly->v2 = ((s8)normal2->g >> 1) - 0x40;
         if (!(gMeshColor.cd & 0x80)) {
             poly->tpage = ((gMeshColor.cd & 0xC) << 3) | 0x95;
             poly->clut = 0x3BC0;
@@ -450,10 +450,10 @@ void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECT
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
-    CVECTOR c0, c1, c2, c3;
+    CVECTOR normal0, normal1, normal2, normal3;
     SVECTOR *vert;
     SVECTOR *slot0, *slot1, *slot2, *slot3;
     s32 pos, n, k, col, col2;
@@ -463,8 +463,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     next2 = word0;
     next3 = word0 >> 16;
     clutAdd = word1 & 1;
@@ -510,8 +510,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
             v3 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             next2 = word0;
             next3 = word0 >> 16;
             clutAdd = word1 & 1;
@@ -529,18 +529,18 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
         *slot3 = v3;
         pos += 32;
         n--;
-        col2 = p->col2;
+        col2 = faces->col2;
         index0 = v0.pad;
         index1 = v1.pad;
         index2 = v2.pad;
         index3 = v3.pad;
-        col = p->col;
-        c0 = *(CVECTOR *)((u8 *)cols + (index0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (index1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (index2 >> 1));
-        c3 = *(CVECTOR *)((u8 *)cols + (index3 >> 1));
-        splitDrawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
-        p++;
+        col = faces->col;
+        normal0 = *(CVECTOR *)((u8 *)normals + (index0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (index1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (index2 >> 1));
+        normal3 = *(CVECTOR *)((u8 *)normals + (index3 >> 1));
+        splitDrawQuad(&v0, &v1, &v2, &v3, &normal0, &normal1, &normal2, &normal3, col, col2);
+        faces++;
     }
 }
 
@@ -570,8 +570,8 @@ void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
 
 /* Draws a textured, gouraud-shaded quad (two GT4 prims when the draw flags ask for an extra
    environment-mapped pass, with UVs taken from the vertex normals). */
-void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2,
-                   CVECTOR *n3, u32 uv01, u32 uv23) {
+void drawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2,
+                   CVECTOR *normal3, u32 uv01, u32 uv23) {
     s32 sxy[3];
     s32 sz[3];
     s32 flg;
@@ -579,13 +579,13 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
     PolyGT4 *prim;
     u32 uvTpage;
 
-    gte_ldv3_x4(v0, v1, v2);
+    gte_ldv3_x4(vert0, vert1, vert2);
     gte_rtpt_x4();
     gte_stflg_x4(&flg);
     gte_nclip_x4();
     gte_stopz_x4(&otz);
     gte_stsxy3c_x4(sxy);
-    gte_ldv0_x4(v3);
+    gte_ldv0_x4(vert3);
     gte_rtps_x4();
     if (otz <= 0) {
         gte_nclip_x4();
@@ -642,14 +642,14 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
     *(u16 *)&prim->u2 = uv23;
     *(u32 *)&prim->u1 = uvTpage;
     if (gMeshColor.cd & 0x60) {
-        prim->u0 = ((s8)n0->r >> 1) + 0x40;
-        prim->v0 = ((s8)n0->g >> 1) - 0x40;
-        prim->u1 = ((s8)n1->r >> 1) + 0x40;
-        prim->v1 = ((s8)n1->g >> 1) - 0x40;
-        prim->u2 = ((s8)n2->r >> 1) + 0x40;
-        prim->v2 = ((s8)n2->g >> 1) - 0x40;
-        prim->u3 = ((s8)n3->r >> 1) + 0x40;
-        prim->v3 = ((s8)n3->g >> 1) - 0x40;
+        prim->u0 = ((s8)normal0->r >> 1) + 0x40;
+        prim->v0 = ((s8)normal0->g >> 1) - 0x40;
+        prim->u1 = ((s8)normal1->r >> 1) + 0x40;
+        prim->v1 = ((s8)normal1->g >> 1) - 0x40;
+        prim->u2 = ((s8)normal2->r >> 1) + 0x40;
+        prim->v2 = ((s8)normal2->g >> 1) - 0x40;
+        prim->u3 = ((s8)normal3->r >> 1) + 0x40;
+        prim->v3 = ((s8)normal3->g >> 1) - 0x40;
         if (!(gMeshColor.cd & 0x80)) {
             prim->tpage = ((gMeshColor.cd & 0xC) << 3) | 0x95;
             prim->clut = 0x3BC0;
@@ -684,28 +684,28 @@ void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, C
     AddPrim(gMeshOt + otz, prim);
 }
 
-/* Clips edge p0-p1 at height y: if the edge crosses y, interpolates the point, its colour and its
+/* Clips edge end0-end1 at height y: if the edge crosses y, interpolates the point, its normal and its
    texture coordinates there and returns 1; otherwise returns 0. The height != 0 test is redundant
    (equal heights already returned), as in the original. */
-s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
-                  SVECTOR *outp, s8 *outc, u16 *outuv) {
+s32 edgeCut(SVECTOR *end0, SVECTOR *end1, s8 *normal0, s8 *normal1, u16 uv0, u16 uv1, s32 y,
+                  SVECTOR *outPoint, s8 *outNormal, u16 *outUv) {
     s32 height;
     s16 dy;
     s32 part0, part1;
     u8 u0, u1, v0, v1;
     u8 u, v;
 
-    if (p0->vy < y && p1->vy < y) {
+    if (end0->vy < y && end1->vy < y) {
         return 0;
     }
-    if (p0->vy > y && p1->vy > y) {
+    if (end0->vy > y && end1->vy > y) {
         return 0;
     }
-    if (p0->vy == p1->vy) {
+    if (end0->vy == end1->vy) {
         return 0;
     }
-    height = p1->vy - p0->vy;
-    dy = y - p0->vy;
+    height = end1->vy - end0->vy;
+    dy = y - end0->vy;
     if (height != 0) {
         part0 = (dy << 12) / height;
         u0 = uv0 >> 8;
@@ -714,14 +714,14 @@ s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
         v1 = uv1;
         part0 = 0x1000 - part0;
         part1 = 0x1000 - part0;
-        LoadAverageShort12(p0, p1, part0, part1, outp);
+        LoadAverageShort12(end0, end1, part0, part1, outPoint);
         u = ((u32)u0 * part0 + (u32)u1 * part1) >> 12;
-        outc[0] = (c0[0] * part0 + c1[0] * part1) >> 12;
+        outNormal[0] = (normal0[0] * part0 + normal1[0] * part1) >> 12;
         v = ((u32)v0 * part0 + (u32)v1 * part1) >> 12;
-        outc[1] = (c0[1] * part0 + c1[1] * part1) >> 12;
-        outc[2] = (c0[2] * part0 + c1[2] * part1) >> 12;
+        outNormal[1] = (normal0[1] * part0 + normal1[1] * part1) >> 12;
+        outNormal[2] = (normal0[2] * part0 + normal1[2] * part1) >> 12;
     }
-    *outuv = (u << 8) | v;
+    *outUv = (u << 8) | v;
     return 1;
 }
 
@@ -751,7 +751,7 @@ s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
     }
 
 /* Draw a triangle that may straddle the split height, each part with its own matrix. */
-s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
+s32 splitDrawTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     s32 y, i, side;
     u32 uv0, uv1;
     u16 uvs;
@@ -761,25 +761,25 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
     y = gSplitHeight;
     gHalfCounts[0] = 0;
     gCutCount = 0;
-    if (y >= v0->vy && y >= v1->vy && y >= v2->vy) {
+    if (y >= vert0->vy && y >= vert1->vy && y >= vert2->vy) {
         SetRotMatrix(&gHalfMatrices[0]);
         SetTransMatrix(&gHalfMatrices[0]);
         if (gHalfHidden[0] == 0) {
-            drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
+            drawTri(vert0, vert1, vert2, normal0, normal1, normal2, uv01, uv2);
         }
         return 1;
     }
-    if (y < v0->vy && y < v1->vy && y < v2->vy) {
+    if (y < vert0->vy && y < vert1->vy && y < vert2->vy) {
         SetRotMatrix(&gHalfMatrices[1]);
         SetTransMatrix(&gHalfMatrices[1]);
         if (gHalfHidden[1] == 0) {
-            drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
+            drawTri(vert0, vert1, vert2, normal0, normal1, normal2, uv01, uv2);
         }
         return 2;
     }
-    SPLIT_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
-    SPLIT_EDGE(v1, v2, c1, c2, uv01 >> 16, uv2);
-    SPLIT_EDGE(v2, v0, c2, c0, uv2, uv01);
+    SPLIT_EDGE(vert0, vert1, normal0, normal1, uv01, uv01 >> 16);
+    SPLIT_EDGE(vert1, vert2, normal1, normal2, uv01 >> 16, uv2);
+    SPLIT_EDGE(vert2, vert0, normal2, normal0, uv2, uv01);
     for (i = 0; i < 2; i++) {
         side = 0;
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
@@ -802,7 +802,7 @@ s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1
 }
 
 /* Draw a quad that may straddle the split height, each part with its own matrix. */
-s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
+s32 splitDrawQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     s32 y, i, side;
     u32 uv0, uv1;
     u16 uvs;
@@ -812,26 +812,26 @@ s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
     y = gSplitHeight;
     gHalfCounts[0] = 0;
     gCutCount = 0;
-    if (y >= v0->vy && y >= v1->vy && y >= v2->vy && y >= v3->vy) {
+    if (y >= vert0->vy && y >= vert1->vy && y >= vert2->vy && y >= vert3->vy) {
         SetRotMatrix(&gHalfMatrices[0]);
         SetTransMatrix(&gHalfMatrices[0]);
         if (gHalfHidden[0] == 0) {
-            drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
+            drawQuad(vert0, vert1, vert2, vert3, normal0, normal1, normal2, normal3, uv01, uv23);
         }
         return 1;
     }
-    if (y < v0->vy && y < v1->vy && y < v2->vy && y < v3->vy) {
+    if (y < vert0->vy && y < vert1->vy && y < vert2->vy && y < vert3->vy) {
         SetRotMatrix(&gHalfMatrices[1]);
         SetTransMatrix(&gHalfMatrices[1]);
         if (gHalfHidden[1] == 0) {
-            drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
+            drawQuad(vert0, vert1, vert2, vert3, normal0, normal1, normal2, normal3, uv01, uv23);
         }
         return 2;
     }
-    SPLIT_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
-    SPLIT_EDGE(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
-    SPLIT_EDGE(v3, v2, c3, c2, uv23 >> 16, uv23);
-    SPLIT_EDGE(v2, v0, c2, c0, uv23, uv01);
+    SPLIT_EDGE(vert0, vert1, normal0, normal1, uv01, uv01 >> 16);
+    SPLIT_EDGE(vert1, vert3, normal1, normal3, uv01 >> 16, uv23 >> 16);
+    SPLIT_EDGE(vert3, vert2, normal3, normal2, uv23 >> 16, uv23);
+    SPLIT_EDGE(vert2, vert0, normal2, normal0, uv23, uv01);
     for (i = 0; i < 2; i++) {
         side = 0;
         if (gCutVerts[i][0]->vy >= y - 2 && gCutVerts[i][1]->vy >= y - 2 && gCutVerts[i][2]->vy >= y - 2) {
@@ -923,10 +923,10 @@ void sparkParts(Actor *actor, s32 backwards) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
+void sparkTris(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT3 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
-    CVECTOR c0, c1, c2;
+    CVECTOR normal0, normal1, normal2;
     SVECTOR *vert;
     s32 pos;
     SVECTOR *slot0, *slot1, *slot2;
@@ -941,8 +941,8 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
     pos = 0;
     n = count;
     gPolyNumber = 0;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     index2 = word0 >> 16;
     tex = word0;
     clutAdd = word1 & 1;
@@ -978,8 +978,8 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
             v2 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             index2 = word0 >> 16;
             tex = word0;
             clutAdd = word1 & 1;
@@ -996,22 +996,22 @@ void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT3 *p) {
         *slot1 = v1;
         *slot2 = v2;
         offset0 = v0.pad;
-        col = p->col;
+        col = faces->col;
         offset1 = v1.pad;
         offset2 = v2.pad;
-        c0 = *(CVECTOR *)((u8 *)cols + (offset0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (offset1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (offset2 >> 1));
-        sparkTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
-        p++;
+        normal0 = *(CVECTOR *)((u8 *)normals + (offset0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (offset1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (offset2 >> 1));
+        sparkTri(&v0, &v1, &v2, &normal0, &normal1, &normal2, col, cur);
+        faces++;
     }
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
+void sparkQuads(SVECTOR *verts, SVECTOR *normals, s16 count, FaceFT4 *faces) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
-    CVECTOR c0, c1, c2, c3;
+    CVECTOR normal0, normal1, normal2, normal3;
     SVECTOR *vert;
     SVECTOR *slot0, *slot1, *slot2, *slot3;
     s32 pos, n, k, col, col2;
@@ -1021,8 +1021,8 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
 
     pos = 0;
     n = count;
-    word1 = p[0].b;
-    word0 = p[0].a;
+    word1 = faces[0].b;
+    word0 = faces[0].a;
     next2 = word0;
     next3 = word0 >> 16;
     clutAdd = word1 & 1;
@@ -1068,8 +1068,8 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
             v3 = *vert;
         }
         if (n >= 2) {
-            word1 = p[1].b;
-            word0 = p[1].a;
+            word1 = faces[1].b;
+            word0 = faces[1].a;
             next2 = word0;
             next3 = word0 >> 16;
             clutAdd = word1 & 1;
@@ -1087,18 +1087,18 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
         *slot3 = v3;
         pos += 32;
         n--;
-        col2 = p->col2;
+        col2 = faces->col2;
         index0 = v0.pad;
         index1 = v1.pad;
         index2 = v2.pad;
         index3 = v3.pad;
-        col = p->col;
-        c0 = *(CVECTOR *)((u8 *)cols + (index0 >> 1));
-        c1 = *(CVECTOR *)((u8 *)cols + (index1 >> 1));
-        c2 = *(CVECTOR *)((u8 *)cols + (index2 >> 1));
-        c3 = *(CVECTOR *)((u8 *)cols + (index3 >> 1));
-        sparkQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
-        p++;
+        col = faces->col;
+        normal0 = *(CVECTOR *)((u8 *)normals + (index0 >> 1));
+        normal1 = *(CVECTOR *)((u8 *)normals + (index1 >> 1));
+        normal2 = *(CVECTOR *)((u8 *)normals + (index2 >> 1));
+        normal3 = *(CVECTOR *)((u8 *)normals + (index3 >> 1));
+        sparkQuad(&v0, &v1, &v2, &v3, &normal0, &normal1, &normal2, &normal3, col, col2);
+        faces++;
     }
 }
 
@@ -1123,7 +1123,7 @@ void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, FaceFT4 *p) {
     }
 
 /* Triangle version of sparkQuad: split at height gSplitHeight into the polygons above and below. */
-s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
+s32 sparkTri(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, CVECTOR *normal0, CVECTOR *normal1, CVECTOR *normal2, u32 uv01, u16 uv2) {
     s32 y;
 
     gCutSide = 0;
@@ -1131,15 +1131,15 @@ s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CV
     y = gSplitHeight;
     gHalfCounts[0] = 0;
     gCutCount = 0;
-    if (y >= v0->vy && y >= v1->vy && y >= v2->vy) {
+    if (y >= vert0->vy && y >= vert1->vy && y >= vert2->vy) {
         return 1;
     }
-    if (y < v0->vy && y < v1->vy && y < v2->vy) {
+    if (y < vert0->vy && y < vert1->vy && y < vert2->vy) {
         return 2;
     }
-    SPARK_EDGE(v0, v1, c0, c1, uv01, uv01 >> 16);
-    SPARK_EDGE(v1, v2, c1, c2, uv01 >> 16, uv2);
-    SPARK_EDGE(v2, v0, c2, c0, uv2, uv01);
+    SPARK_EDGE(vert0, vert1, normal0, normal1, uv01, uv01 >> 16);
+    SPARK_EDGE(vert1, vert2, normal1, normal2, uv01 >> 16, uv2);
+    SPARK_EDGE(vert2, vert0, normal2, normal0, uv2, uv01);
     return sparkMake();
 }
 
@@ -1166,11 +1166,11 @@ s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CV
         CNT_y4++;                                                                              \
     }
 
-/* Splits quad v0 v1 v3 v2 at height gSplitHeight into the polygons above and below it (two vertex
-   lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line,
-   2 if wholly below. */
-s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1,
-                  CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
+/* Splits quad vert0 vert1 vert3 vert2 at height gSplitHeight into the polygons above and below it (two vertex
+ * lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line, 2 if wholly
+ * below. */
+s32 sparkQuad(SVECTOR *vert0, SVECTOR *vert1, SVECTOR *vert2, SVECTOR *vert3, CVECTOR *normal0, CVECTOR *normal1,
+                  CVECTOR *normal2, CVECTOR *normal3, u32 uv01, u32 uv23) {
     s32 y;
 
     gCutSide = 0;
@@ -1178,46 +1178,46 @@ s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, C
     y = gSplitHeight;
     gHalfCounts[0] = 0;
     gCutCount = 0;
-    if (y >= v0->vy && y >= v1->vy && y >= v2->vy && y >= v3->vy) {
+    if (y >= vert0->vy && y >= vert1->vy && y >= vert2->vy && y >= vert3->vy) {
         return 1;
     }
-    if (y < v0->vy && y < v1->vy && y < v2->vy && y < v3->vy) {
+    if (y < vert0->vy && y < vert1->vy && y < vert2->vy && y < vert3->vy) {
         return 2;
     }
-    EDGE_y4(v0, v1, c0, c1, uv01, uv01 >> 16);
-    EDGE_y4(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
-    EDGE_y4(v3, v2, c3, c2, uv23 >> 16, uv23);
-    EDGE_y4(v2, v0, c2, c0, uv23, uv01);
+    EDGE_y4(vert0, vert1, normal0, normal1, uv01, uv01 >> 16);
+    EDGE_y4(vert1, vert3, normal1, normal3, uv01 >> 16, uv23 >> 16);
+    EDGE_y4(vert3, vert2, normal3, normal2, uv23 >> 16, uv23);
+    EDGE_y4(vert2, vert0, normal2, normal0, uv23, uv01);
     return sparkMake();
 }
 
-/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
+/* Rotate a point about center by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+void rotatePoint(SVECTOR *point, SVECTOR *center, s16 angle, s16 axis) {
     SVECTOR delta;
 
-    delta.vx = p->vx - c->vx;
-    delta.vy = p->vy - c->vy;
-    delta.vz = p->vz - c->vz;
+    delta.vx = point->vx - center->vx;
+    delta.vy = point->vy - center->vy;
+    delta.vz = point->vz - center->vz;
     switch (axis) {
     case 0:
-        p->vy = (delta.vy * rcos(angle) - delta.vz * rsin(angle)) >> 12;
-        p->vz = (delta.vy * rsin(angle) + delta.vz * rcos(angle)) >> 12;
-        p->vx = delta.vx;
+        point->vy = (delta.vy * rcos(angle) - delta.vz * rsin(angle)) >> 12;
+        point->vz = (delta.vy * rsin(angle) + delta.vz * rcos(angle)) >> 12;
+        point->vx = delta.vx;
         break;
     case 1:
-        p->vx = (delta.vz * rsin(angle) + delta.vx * rcos(angle)) >> 12;
-        p->vz = (delta.vz * rcos(angle) - delta.vx * rsin(angle)) >> 12;
-        p->vy = delta.vy;
+        point->vx = (delta.vz * rsin(angle) + delta.vx * rcos(angle)) >> 12;
+        point->vz = (delta.vz * rcos(angle) - delta.vx * rsin(angle)) >> 12;
+        point->vy = delta.vy;
         break;
     case 2:
-        p->vx = (delta.vx * rcos(angle) - delta.vy * rsin(angle)) >> 12;
-        p->vy = (delta.vx * rsin(angle) + delta.vy * rcos(angle)) >> 12;
-        p->vz = delta.vz;
+        point->vx = (delta.vx * rcos(angle) - delta.vy * rsin(angle)) >> 12;
+        point->vy = (delta.vx * rsin(angle) + delta.vy * rcos(angle)) >> 12;
+        point->vz = delta.vz;
         break;
     }
-    p->vx += c->vx;
-    p->vy += c->vy;
-    p->vz += c->vz;
+    point->vx += center->vx;
+    point->vy += center->vy;
+    point->vz += center->vz;
 }
 
 #define gte_ldv3_s4(r0, r1, r2) __asm__ volatile ("lwc2 $0, 0(%0); lwc2 $1, 4(%0); lwc2 $2, 0(%1); lwc2 $3, 4(%1); lwc2 $4, 0(%2); lwc2 $5, 4(%2)" : : "r"(r0), "r"(r1), "r"(r2))

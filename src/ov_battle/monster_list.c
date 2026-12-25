@@ -9,19 +9,19 @@ void monsterListFontDraw(s16 x, s16 y, s32 n) {
 }
 
 /* Number of glyphs in a text; from 0xF8 on they take two bytes. */
-u8 textCountGlyphs(u8 *s) {
+u8 textCountGlyphs(u8 *text) {
     s32 n = 0;
 
     while (1) {
-        u8 letter = *s;
+        u8 letter = *text;
 
         if (letter < 0x20) {
             break;
         }
         if (letter >= 0xF8) {
-            s++;
+            text++;
         }
-        s++;
+        text++;
         n++;
     }
     return n;

@@ -315,8 +315,8 @@ void SpuSetReverbModeDepth(s16 left, s16 right); /* depth of the reverb */
 /* Values of one voice, see sound_voices.c */
 void voiceSetVolume(s32 voice, u32 left, u32 right, u32 scale);
 void voiceSetPitch(s32 voice, u32 pitch);
-void voiceSetStart(s32 voice, u32 start);
-void voiceSetLoop(s32 voice, u32 loop);
+void voiceSetStart(s32 voice, u32 addr);
+void voiceSetLoop(s32 voice, u32 addr);
 void voiceSetAttack(s32 voice, s32 rate, u32 mode);
 void voiceSetDecay(s32 voice, s32 rate);
 void voiceSetSustainLevel(s32 voice, s32 level);
@@ -324,7 +324,7 @@ void voiceSetSustainRate(s32 voice, s32 rate, u32 mode);
 void voiceSetRelease(s32 voice, s32 rate, u32 mode);
 
 void trackSetInstrument(SoundTrack *track, s32 instrument);
-void soundTrackEnd(SoundTrack *sound, u32 bit);      /* it is over */
+void soundTrackEnd(SoundTrack *track, u32 bit);      /* it is over */
 
 /* The sound that is played while it is being loaded. */
 typedef struct {

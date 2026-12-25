@@ -124,7 +124,7 @@ void menuLoadPalette(void) {
 
 /* Make a texture of a Shift-JIS text with the BIOS font, at line pos (16 lines in each column);
  * returns the number of letters. */
-s32 menuUploadText(u8 *s, s32 pos) {
+s32 menuUploadText(u8 *text, s32 pos) {
     RECT r;
     u16 buf[0x200];
     s32 n = 0;
@@ -136,16 +136,16 @@ s32 menuUploadText(u8 *s, s32 pos) {
     for (i = 0x1FF; i >= 0; i--) {
         buf[i] = 0;
     }
-    while (*s != 0) {
-        if ((s8)*s < 0 || *s == ' ' || (*s >= '0' && *s <= '9')) {
-            if (*s == ' ') {
+    while (*text != 0) {
+        if ((s8)*text < 0 || *text == ' ' || (*text >= '0' && *text <= '9')) {
+            if (*text == ' ') {
                 code = 0x4081;
-                s++;
-            } else if (*s >= '0' && *s <= '9') {
-                code = ((*s++ + 0x1F) << 8) | 0x82;
+                text++;
+            } else if (*text >= '0' && *text <= '9') {
+                code = ((*text++ + 0x1F) << 8) | 0x82;
             } else {
-                code = s[0] | (s[1] << 8);
-                s += 2;
+                code = text[0] | (text[1] << 8);
+                text += 2;
             }
             code = (code >> 8) | ((code & 0xFF) << 8);
             switch (code) {
@@ -170,7 +170,7 @@ s32 menuUploadText(u8 *s, s32 pos) {
                 DrawSync(0);
             }
         } else {
-            s++;
+            text++;
         }
     }
     if (n & 7) {
@@ -191,20 +191,20 @@ s32 menuUploadText(u8 *s, s32 pos) {
 
 /* Pixel width of a text string: printable characters (0x21..0xBD) and 0xDB use their glyph's
  * widths plus one; anything else (or a glyph with no data) counts 4. */
-s32 menuNameWidth(u8 *s) {
+s32 menuNameWidth(u8 *text) {
     s32 w;
     u8 code;
     FontLetter *letter;
 
     w = 0;
-    code = *s;
+    code = *text;
     if (code != 0) {
         do {
             if ((u8)(code - 0x21) < 0x9D || code == 0xDB) {
                 if (code == 0xDB) {
                     letter = (FontLetter *)(gMenuFont->letters[3] + (s32)gMenuFont);
                 } else {
-                    letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (s32)gMenuFont);
+                    letter = (FontLetter *)(gMenuFont->letters[*text - 0x21] + (s32)gMenuFont);
                 }
                 if (letter->pieces != 0) {
                     w += letter->x + letter->w + 1;
@@ -214,8 +214,8 @@ s32 menuNameWidth(u8 *s) {
             } else {
                 w += 4;
             }
-            s++;
-            code = *s;
+            text++;
+            code = *text;
         } while (code != 0);
     }
     return w;
@@ -267,8 +267,8 @@ void menuGreyPalette(void) {
     memFree(dst);
 }
 
-/* Draw a letter of the font, with the palette cy lines below its own. */
-void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col) {
+/* Draw a letter of the font, with the palette so many lines (paletteRow) below its own. */
+void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 paletteRow, s32 col) {
     u32 clut = letter->clut;
     POLY_FT4 *poly = (POLY_FT4 *)gPacket;
     s32 t, h;
@@ -287,13 +287,13 @@ void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col)
     t = gLetterClutOffset;
     setPolyFT4(poly);
     h = ((s32)((clut & 0x3F) << 4) + t) >> 4 & 0x3F;
-    poly->clut = (((clut >> 6) + cy) << 6) | h;
+    poly->clut = (((clut >> 6) + paletteRow) << 6) | h;
     poly->tpage = ((t + 0x200) & 0x3FF) >> 6;
     AddPrim(ot, poly);
 }
 
 /* Draw a string with the variable-width font; returns its width. */
-s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
+s32 menuDrawName(u8 *text, s32 x, s32 y, u32 col) {
     u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
@@ -308,12 +308,12 @@ s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gMenuBrightness / 128;
     rgb[2] = rgb[2] * gMenuBrightness / 128;
-    while (*s != 0) {
-        if ((u8)(*s - 0x21) < 0x9D || *s == 0xDB) {
-            if (*s == 0xDB) {
+    while (*text != 0) {
+        if ((u8)(*text - 0x21) < 0x9D || *text == 0xDB) {
+            if (*text == 0xDB) {
                 letter = (FontLetter *)(gMenuFont->letters[3] + (u32)gMenuFont);
             } else {
-                letter = (FontLetter *)(gMenuFont->letters[*s - 0x21] + (u32)gMenuFont);
+                letter = (FontLetter *)(gMenuFont->letters[*text - 0x21] + (u32)gMenuFont);
             }
             if (letter->pieces != 0) {
                 menuDrawLetter(x + w, y, letter, gOt + 4, grey, col);
@@ -325,10 +325,10 @@ s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col) {
         } else {
             w += 4;
         }
-        if (*s >= 0xF1) {
-            s++;
+        if (*text >= 0xF1) {
+            text++;
         }
-        s++;
+        text++;
     }
     return w;
 }
@@ -454,7 +454,7 @@ s32 menuTextWidth(const u8 *str) {
 }
 
 /* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
-s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
+s32 menuDrawText(const u8 *text, s32 x, s32 y, u32 col) {
     u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
@@ -465,36 +465,36 @@ s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gMenuBrightness / 128;
     rgb[2] = rgb[2] * gMenuBrightness / 128;
-    while (*s != 0) {
-        if (*s == 9) {
-            s++;
+    while (*text != 0) {
+        if (*text == 9) {
+            text++;
             w = 0x80;
-        } else if (*s == 0xD || *s == 0xA) {
-            s++;
+        } else if (*text == 0xD || *text == 0xA) {
+            text++;
             w = 0;
             h += 0x12;
         } else {
             g = -1;
-            if (*s == 0x81 && s[1] == 0x67) {
+            if (*text == 0x81 && text[1] == 0x67) {
                 g = 0x5E;
-                s++;
-            } else if (*s == 0x81 && s[1] == 0x68) {
+                text++;
+            } else if (*text == 0x81 && text[1] == 0x68) {
                 g = 0x5F;
-                s++;
-            } else if (*s == 0x81 && s[1] == 0x9B) {
+                text++;
+            } else if (*text == 0x81 && text[1] == 0x9B) {
                 g = 0x9F;
-                s++;
-            } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                text++;
+            } else if ((*text == 0x81 && text[1] == 0x7E) || (*text == 0x82 && text[1] == 0x77)) {
                 g = 0x96;
-                s++;
-            } else if ((u8)(*s - 0x30) < 10) {
-                g = *s - 0x28;
-            } else if ((u8)(*s - 0x41) < 26) {
-                g = *s - 0x2F;
-            } else if ((u8)(*s - 0x61) < 26) {
-                g = *s - 0x35;
+                text++;
+            } else if ((u8)(*text - 0x30) < 10) {
+                g = *text - 0x28;
+            } else if ((u8)(*text - 0x41) < 26) {
+                g = *text - 0x2F;
+            } else if ((u8)(*text - 0x61) < 26) {
+                g = *text - 0x35;
             } else {
-                switch (*s) {
+                switch (*text) {
                 case 0x3D:
                     g = 0x46;
                     break;
@@ -572,7 +572,7 @@ s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col) {
             } else {
                 w += 4;
             }
-            s++;
+            text++;
         }
     }
     return w;
@@ -639,7 +639,7 @@ void menuTextToSjis(u8 *dst, u8 *src) {
 
 /* Draw the digits of `str` 12 pixels apart (other characters leave a gap), in `col` dimmed by
  * the menu fade level. */
-void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
+void menuDrawDigits(s32 x, s32 y, u8 *text, void *ot, s32 col) {
     u8 *rgb;
     s32 digit;
 
@@ -647,11 +647,11 @@ void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gMenuBrightness / 128;
     rgb[2] = rgb[2] * gMenuBrightness / 128;
-    for (; *s != 0; s++, x += 12) {
-        if (*s >= '0' && *s <= '9') {
+    for (; *text != 0; text++, x += 12) {
+        if (*text >= '0' && *text <= '9') {
             digit = 0;
-            if (*s != '0') {
-                digit = *s - '0';
+            if (*text != '0') {
+                digit = *text - '0';
             }
             shapeDraw(x, y, gMenuWindowParts[0], digit + 9, ot, 0, col);
         }
@@ -659,12 +659,12 @@ void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
 }
 
 /* The same in white. */
-void menuDrawDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
-    menuDrawDigits(x, y, s, ot, 0x808080);
+void menuDrawDigitsWhite(s32 x, s32 y, u8 *text, void *ot) {
+    menuDrawDigits(x, y, text, ot, 0x808080);
 }
 
 /* The same with small digits, 8 pixels apart; also ':' and ','. */
-void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
+void menuDrawSmallDigits(s32 x, s32 y, u8 *text, s32 col, void *ot) {
     u8 *rgb;
     s32 letter;
     s32 glyph;
@@ -673,7 +673,7 @@ void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gMenuBrightness / 128;
     rgb[2] = rgb[2] * gMenuBrightness / 128;
-    letter = *s;
+    letter = *text;
     if (letter != 0) {
         do {
             if ((u32)(letter - '0') < 11 || letter == ',') {
@@ -684,24 +684,24 @@ void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
                 } else if ((u8)letter == ',') {
                     glyph = 11;
                 } else {
-                    glyph = *s - '0';
+                    glyph = *text - '0';
                 }
                 shapeDraw(x, y, gMenuWindowParts[0], glyph + 0x15, ot, 0, col);
             }
-            s++;
-            letter = *s;
+            text++;
+            letter = *text;
             x += 8;
         } while (letter != 0);
     }
 }
 
 /* The same in white. */
-void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
-    menuDrawSmallDigits(x, y, s, 0x808080, ot);
+void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *text, void *ot) {
+    menuDrawSmallDigits(x, y, text, 0x808080, ot);
 }
 
-/* Draw the digits of s with the font of the texts. */
-void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
+/* Draw the digits of text with the font of the texts. */
+void menuDrawFontDigits(s32 x, s32 y, u8 *text, s32 unused, s32 col) {
     s32 n = 0;
     FontLetter *letter;
     s32 t;
@@ -709,14 +709,14 @@ void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
     ((CVECTOR *)&col)->r = ((CVECTOR *)&col)->r * gMenuBrightness / 128;
     ((CVECTOR *)&col)->g = ((CVECTOR *)&col)->g * gMenuBrightness / 128;
     ((CVECTOR *)&col)->b = ((CVECTOR *)&col)->b * gMenuBrightness / 128;
-    while (*s != 0) {
-        if (*s >= '0' && *s <= '9') {
-            letter = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
-            shapeDraw((s16)(x + n + 4), y, gMenuFont, *s - 0x28, gOt + 5, 0, col);
+    while (*text != 0) {
+        if (*text >= '0' && *text <= '9') {
+            letter = (FontLetter *)(gMenuFont->letters[*text - 0x29] + (s32)gMenuFont);
+            shapeDraw((s16)(x + n + 4), y, gMenuFont, *text - 0x28, gOt + 5, 0, col);
             t = n + 2;
             n = t + (letter->x + letter->w);
         }
-        s++;
+        text++;
     }
 }
 
@@ -972,11 +972,11 @@ void menuDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
 }
 
 /* The box with name, HP, stats and element of party member n. type: which parts of it. */
-void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
+void menuDrawMember(s32 boxX, s32 boxY, s32 member, s32 type, void *ot) {
     u8 buf[16];
-    s32 n = n_;
-    s32 x = x_;
-    s32 y = y_;
+    s32 n = member;
+    s32 x = boxX;
+    s32 y = boxY;
     s32 sum, i, col, hpNow, mhp, strength, b, magic, resistance, agility, g, t;
     Character *character;
 
@@ -1146,8 +1146,8 @@ void menuSetLine(s32 line) {
     gNeedleLine = line;
 }
 
-/* Draw the menu's side column (page `page`, line `n`), its title and the status box, as selected by `fl`. */
-void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
+/* Draw the menu's side column (page `page`, line `n`), its title and the status box, as selected by `parts`. */
+void menuDrawColumn(s32 n, void *ot, s32 parts, s32 page) {
     s32 tbl[4][6] = {
         {-0x240, -0x300, -0x3C0, -0x450, -0x4E0, -0x59A},
         {-0x240, -0x3C0, 0, 0, 0, 0},
@@ -1157,7 +1157,7 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
     u8 buf[16], b1[8], b2[8], b3[8];
     s32 i, v, color, part, base, cnt, h, minutes, seconds, lo, mid, hi;
 
-    if (fl & 1) {
+    if (parts & 1) {
         if (page != gNeedlePage) {
             gNeedleAngle = tbl[page][0];
         }
@@ -1207,14 +1207,14 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
         }
         gNeedlePage = page;
     }
-    if (fl & 2) {
+    if (parts & 2) {
         if (page == 0) {
             menuDrawPart(0x1EA, 0x23, gMenuWindowParts[0], n + 0x29, ot, 0, 0x808080);
         } else {
             menuDrawPart(0x1EA, 0x23, gMenuWindowParts[0], 0x2A, ot, 0, 0x808080);
         }
     }
-    if (fl & 4) {
+    if (parts & 4) {
         menuDrawPart(0x1E, 0x186, gMenuWindowParts[0], 6, ot, 0, 0x808080);
         formatText(buf, "%2d", (s16)gSave.summonStars < 100 ? (s16)gSave.summonStars : 99);
         menuDrawDigitsWhite(0x2C, 0x188, buf, ot);
@@ -1267,7 +1267,7 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
 
 /* The side column of the memory card screen, with the needle; its first line is grey where
  * saving is not allowed. */
-void cardDrawColumn(s32 sel, void *ot, s32 fl, s32 kind) {
+void cardDrawColumn(s32 sel, void *ot, s32 parts, s32 kind) {
     s32 needleAngles[][6] = {{-640, -930, -1104, 0, 0, 0}}; /* only for kind 0 */
     s32 menuBrightness = gMenuBrightness;
     s32 columnX = 0x40;
@@ -1277,7 +1277,7 @@ void cardDrawColumn(s32 sel, void *ot, s32 fl, s32 kind) {
     if (kind != gCardNeedlePage) {
         gCardNeedleAngle = needleAngles[kind][0];
     }
-    if (fl & 1) {
+    if (parts & 1) {
         if (sel != gCardNeedleLine) {
             x = (needleAngles[kind][sel] - gCardNeedleAngle) / 10 * gCardNeedleSteps + gCardNeedleAngle;
             gCardNeedleAngle = x;
@@ -1488,8 +1488,8 @@ void menuDrawModel(s32 x, s32 y, s32 size, Model *model, u32 *ot) {
     modelDraw(model, ot);
 }
 
-/* Draw a model in the menu, turned by rz. */
-void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb) {
+/* Draw a model in the menu, turned. */
+void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 turn, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb) {
     VECTOR t;
     SVECTOR rot = {0};
     VECTOR scale = {0x1000, 0x1000, 0x1000};
@@ -1502,7 +1502,7 @@ void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, M
     if (narrow) {
         scale.vx = 0xCCC;
     }
-    rot.vz = rz;
+    rot.vz = turn;
     scale.vx = scale.vx * size >> 12;
     scale.vy = scale.vy * size >> 12;
     scale.vz = scale.vz * size >> 12;
@@ -1549,24 +1549,24 @@ void menuDarken(s32 amount, u32 *ot) {
     AddPrim(ot, tpage);
 }
 
-/* The character slot `i` stands for: its link field when that names a real slot (< 50),
- * otherwise `i` itself. */
-s32 menuCharacterOf(s32 i) {
+/* The character slot `character` stands for: its link field when that names a real slot (< 50),
+ * otherwise `character` itself. */
+s32 menuCharacterOf(s32 character) {
     s32 link;
 
-    link = gSave.chars[i].portrait;
+    link = gSave.chars[character].portrait;
     if (link >= 0x32) {
-        link = i;
+        link = character;
     }
     return link;
 }
 
 /* The same, but 50 counts as a portrait too. */
-s32 menuPortraitOf(s32 i) {
-    s32 v = gSave.chars[i].portrait;
+s32 menuPortraitOf(s32 character) {
+    s32 v = gSave.chars[character].portrait;
 
     if (v >= 0x33) {
-        v = i;
+        v = character;
     }
     return v;
 }

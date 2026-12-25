@@ -162,7 +162,7 @@ void hitElementKind(void) {
 }
 
 /* How well the colors of attack, target and field go together. */
-void hitColors(s32 a) {
+void hitColors(s32 isElement) {
     s32 i;
     s32 k;
 
@@ -199,7 +199,7 @@ void hitColors(s32 a) {
     } else {
         gHit.colors = gColorPower[gColorCounts[gHit.color]];
     }
-    if ((u8)a != 0) {
+    if ((u8)isElement != 0) {
         switch (gElementFieldPower & 3) {
         case 1:
             gHit.colors /= 2;

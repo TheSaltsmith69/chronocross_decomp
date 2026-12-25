@@ -21,7 +21,7 @@ extern u8 *gPacketBuffers[2];             /* packet buffers, see memory.c */
 extern u8 *gPacketStart;                /* start of the one in use */
 extern s16 gPauseColorAngle;                /* angle for the color */
 
-void controllerSetVibration(s32 on);  /* set gVibrationOn */
+void controllerSetVibration(s32 isOn);  /* set gVibrationOn */
 void L8003F63C(void) asm(".L8003F63C");   /* soft reset */
 void pauseDrawPicture(u32 *ot);
 void pauseMakeGrey(void);

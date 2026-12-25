@@ -172,30 +172,30 @@ void battleTestProgram(void) {
     gProgramState.last = 11;
 }
 
-/* A random number from lo to hi. Small ones come from a table, one after the other. */
-u16 randomRange(u16 lo, u16 hi) {
+/* A random number from low to high. Small ones come from a table, one after the other. */
+u16 randomRange(u16 low, u16 high) {
     s32 range;
 
-    if (lo == 0xFFFF) {
+    if (low == 0xFFFF) {
         return 0xFFFF;
     }
-    if (hi == 0) {
+    if (high == 0) {
         return 0;
     }
-    if (lo == hi) {
-        return lo;
+    if (low == high) {
+        return low;
     }
-    if (hi >= 0x100) {
-        range = hi - lo;
+    if (high >= 0x100) {
+        range = high - low;
         if (range > 0xFFFE) {
             return rand();
         }
-        return lo + (u16)rand() % (range + 1);
+        return low + (u16)rand() % (range + 1);
     }
     if (++gRandomPlace >= 0x100) {
         gRandomPlace = 0;
     }
-    return lo + gRandomTable[gRandomPlace] % (hi - lo + 1);
+    return low + gRandomTable[gRandomPlace] % (high - low + 1);
 }
 
 /* Text n of a kind; 1 is the names of the characters. */

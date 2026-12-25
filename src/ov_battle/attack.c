@@ -127,12 +127,12 @@ s32 lowestBit(s32 x) {
 }
 
 /* Make the files of an attack ready for use. */
-void Kz_resourceOpenExec(Resource *p) {
+void Kz_resourceOpenExec(Resource *res) {
     BattleChar *who;
     Resource *r;
 
-    toolsFileLoaded(p, 0xF, (s16)gAttackFile);
-    openResource(p);
+    toolsFileLoaded(res, 0xF, (s16)gAttackFile);
+    openResource(res);
     who = lookupCaster(0);
     if (who == 0) {
         errorPrint("Kz_resourceOpenExec()\n  " CASTER_IS_NULL);

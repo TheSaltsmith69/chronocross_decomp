@@ -47,7 +47,7 @@ extern s32 gCameraMoveSpeed;                /* speed of cameraMoveTo's move, 0: 
 extern SVECTOR gCameraMoveEye, gCameraMoveTarget;  /* where it goes */
 extern MATRIX gCameraMatrixNext;             /* the next camera matrix */
 extern s32 gCameraMoveLens;
-void cameraMakePaths(CameraKey *keys, Path **eye, Path **at, Path **lens, s32 timing, s32 count, u8 linked);
+void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOut, s32 timing, s32 count, u8 linked);
 void cameraScriptUnlink(CameraTask *);
 void cameraScriptTask(CameraTask *);
 s32 func_803401EC(s32 who);           /* tool for tests: is there one? */
@@ -208,14 +208,14 @@ void cameraMoveStep(void) {
 INCLUDE_RODATA("asm/nonmatchings/game/camera", gFontTim);
 
 /* How many keys a camera script has: the number in it, or count the list. */
-static inline s32 countKeys(CameraScript *s) {
+static inline s32 countKeys(CameraScript *script) {
     CameraKey *k;
     s32 n;
 
-    if (s->u.count > 0) {
-        return s->u.count;
+    if (script->u.count > 0) {
+        return script->u.count;
     }
-    k = s->u.list;
+    k = script->u.list;
     n = 0;
     while (k != 0) {
         k = k->next;
@@ -346,7 +346,7 @@ static inline CameraTask *lastTask(void) {
 }
 
 /* Start a camera script; with only one point there is no task, the camera just goes there. */
-CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
+CameraTask *cameraScriptStart(CameraScript *script, s32 name) {
     MATRIX matrix;
     VECTOR scale;
     SVECTOR v;
@@ -358,7 +358,7 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         gAttackLoaded = 1;
     }
     if (gCameraTasks != 0) {
-        switch (s->mode) {
+        switch (script->mode) {
         case 0:
         case 1:
             break;
@@ -366,22 +366,22 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
             return 0;
         }
     }
-    if (gDevMachine != 0 && !(func_803401EC(s->who) && func_803401EC(s->who2))) {
+    if (gDevMachine != 0 && !(func_803401EC(script->who) && func_803401EC(script->who2))) {
         /* "Ain't got the target or caster this position is relative to" */
         errorPrint("\221\212\221\316\222l\202\360\216w\222\350\202\265\202\304\202\242\202\351\ntarget\ncaster\n\202\252\202\313\202\245");
         return 0;
     }
-    actor = charPlaceBetween(&matrix, s->who, s->part, s->who2, s->part2, 0);
-    if (s->sized && actor != 0) {
+    actor = charPlaceBetween(&matrix, script->who, script->part, script->who2, script->part2, 0);
+    if (script->sized && actor != 0) {
         scale.vx = actor->effectSize;
         scale.vy = actor->effectSize;
         scale.vz = actor->effectSize;
         ScaleMatrix(&matrix, &scale);
     }
-    if (s->mode != 1) {
-        k = s->u.list;
+    if (script->mode != 1) {
+        k = script->u.list;
         if ((s32)k >= 0) {
-            k = s->keys;
+            k = script->keys;
         }
         v.vx = k->x;
         v.vy = k->y;
@@ -414,18 +414,18 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         }
     }
     gCameraScriptName = name;
-    if (countKeys(s) < 2) {
+    if (countKeys(script) < 2) {
         return 0;
     }
     task = taskAllocMust(sizeof(CameraTask), cameraScriptTask);
-    task->script = s;
+    task->script = script;
     task->time = 0;
     task->name = name;
     task->m = matrix;
     task->at = 0;
     task->eye = 0;
     task->lens = 0;
-    if (s->mode == 1) {
+    if (script->mode == 1) {
         last = lastTask();
         if (last != 0) {
             last->next = task;
@@ -538,18 +538,18 @@ void cameraMakePaths(CameraKey *keys, Path **eyeOut, Path **atOut, Path **lensOu
     *lensOut = lens;
 }
 
-/* The camera's matrix: from eye to at. */
-static inline void lookAt(SVECTOR *eye, SVECTOR *at, SVECTOR *up, MATRIX *matrix) {
+/* The camera's matrix: from eye to target. */
+static inline void lookAt(SVECTOR *eye, SVECTOR *target, SVECTOR *upward, MATRIX *matrix) {
     VECTOR delta, z, x, y;
     s32 upX;
 
-    delta.vx = at->vx - eye->vx;
-    delta.vy = at->vy - eye->vy;
-    delta.vz = at->vz - eye->vz;
-    upX = up->vx;
+    delta.vx = target->vx - eye->vx;
+    delta.vy = target->vy - eye->vy;
+    delta.vz = target->vz - eye->vz;
+    upX = upward->vx;
     y.vx = upX;
-    y.vy = up->vy;
-    y.vz = up->vz;
+    y.vy = upward->vy;
+    y.vz = upward->vz;
     VectorNormal(&delta, &z);
     OuterProduct12(&y, &z, &delta);
     VectorNormal(&delta, &x);
@@ -620,7 +620,7 @@ extern SVECTOR gCharPlaces[];
  * 13 to 21: one target, 22: as 4, but on the ground, 23: the places of the targets, 24: the middle again
  * ("heso", the navel), 25 and 26: the side where the caster or the target is.
  * part: see actorAttachPoint. */
-Actor *charPlace(MATRIX *m, s32 who, s32 part) {
+Actor *charPlace(MATRIX *out, s32 who, s32 part) {
     VECTOR v;
     SVECTOR r, noShift;
     Actor *ret = 0;
@@ -635,8 +635,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
     case 7:
     case 0x18:
     zero:
-        moveTo(m, 0, 0, 0)
-        rotate(&r, m, 0, 0, 0)
+        moveTo(out, 0, 0, 0)
+        rotate(&r, out, 0, 0, 0)
         break;
     case 0x19:
         actor = lookupCaster(0)->actor;
@@ -645,11 +645,11 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         actor = lookupTarget(0)->actor;
     side:
         if (actor->pos.vx > 0) {
-            moveTo(m, 0x800, 0, 0)
-            rotate(&r, m, 0, 0, 0)
+            moveTo(out, 0x800, 0, 0)
+            rotate(&r, out, 0, 0, 0)
         } else {
-            moveTo(m, -0x800, 0, 0)
-            rotate(&r, m, 0, 0x800, 0)
+            moveTo(out, -0x800, 0, 0)
+            rotate(&r, out, 0, 0x800, 0)
         }
         break;
     case 0xE:
@@ -665,8 +665,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &noShift, m);
-        rotate(&r, m, 0, actor->rot.vy, 0)
+        actorAttachPoint(actor, part, &noShift, out);
+        rotate(&r, out, 0, actor->rot.vy, 0)
         ret = actor;
         break;
     case 0xA:
@@ -676,8 +676,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &noShift, m);
-        rotate(&r, m, 0, actor->rot.vy, 0)
+        actorAttachPoint(actor, part, &noShift, out);
+        rotate(&r, out, 0, actor->rot.vy, 0)
         ret = actor;
         break;
     case 1:
@@ -687,8 +687,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &noShift, m);
-        rotate(&r, m, 0, actor->rot.vy, 0)
+        actorAttachPoint(actor, part, &noShift, out);
+        rotate(&r, out, 0, actor->rot.vy, 0)
         ret = actor;
         break;
     case 2:
@@ -698,8 +698,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         actor = fighter->actor;
-        actorAttachPoint(actor, part, &noShift, m);
-        rotate(&r, m, 0, actor->rot.vy, 0)
+        actorAttachPoint(actor, part, &noShift, out);
+        rotate(&r, out, 0, actor->rot.vy, 0)
         ret = actor;
         break;
     case 8:
@@ -711,22 +711,22 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         if (!(*(u8 *)&fighter->flags >> 7)) {
             actor = fighter->actor;
             if (actor != 0) {
-                actorAttachPoint(actor, part, &noShift, m);
-                rotate(&r, m, 0, actor->rot.vy, 0)
+                actorAttachPoint(actor, part, &noShift, out);
+                rotate(&r, out, 0, actor->rot.vy, 0)
                 ret = actor;
             }
         } else {
             Particle *particle = (Particle *)fighter->actor;    /* a particle stands for it */
 
             if ((particle->res->flags & 0x3F) == 0x14) {
-                actorAttachPoint(resourceData(particle->res), part, &noShift, m);
-                rotate(&r, m, 0, actor->rot.vy, 0)     /* bug: nothing has set actor */
+                actorAttachPoint(resourceData(particle->res), part, &noShift, out);
+                rotate(&r, out, 0, actor->rot.vy, 0)     /* bug: nothing has set actor */
                 ret = actor;
             } else {
-                rotate(&r, m, 0, -ratan2(particle->vz >> 4, particle->vx >> 4), 0)
-                m->t[0] = high(particle->x);
-                m->t[1] = high(particle->y);
-                m->t[2] = high(particle->z);
+                rotate(&r, out, 0, -ratan2(particle->vz >> 4, particle->vx >> 4), 0)
+                out->t[0] = high(particle->x);
+                out->t[1] = high(particle->y);
+                out->t[2] = high(particle->z);
             }
         }
         break;
@@ -745,8 +745,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
             goto zero;
         }
         pointsBox(gCharPlaces, i, &noShift, &max, &min);
-        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
-        rotate(gCharPlaces, m, 0, 0, 0)
+        moveTo(out, noShift.vx, noShift.vy, noShift.vz)
+        rotate(gCharPlaces, out, 0, 0, 0)
         break;
     }
     case 3: {
@@ -765,8 +765,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         }
         sum /= i;
         pointsBox(gCharPlaces, i, &noShift, &max, &min);
-        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
-        rotate(gCharPlaces, m, 0, sum, 0)
+        moveTo(out, noShift.vx, noShift.vy, noShift.vz)
+        rotate(gCharPlaces, out, 0, sum, 0)
         break;
     }
     case 4: {
@@ -785,8 +785,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         }
         sum /= i;
         pointsBox(gCharPlaces, i, &noShift, &max, &min);
-        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
-        rotate(gCharPlaces, m, 0, sum, 0)
+        moveTo(out, noShift.vx, noShift.vy, noShift.vz)
+        rotate(gCharPlaces, out, 0, sum, 0)
         break;
     }
     case 0x16: {
@@ -806,8 +806,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         sum /= i;
         pointsBox(gCharPlaces, i, &noShift, &max, &min);
         noShift.vy = 0;
-        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
-        rotate(gCharPlaces, m, 0, sum, 0)
+        moveTo(out, noShift.vx, noShift.vy, noShift.vz)
+        rotate(gCharPlaces, out, 0, sum, 0)
         break;
     }
     case 0x17: {
@@ -829,8 +829,8 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         sum /= i;
         pointsBox(gCharPlaces, i, &noShift, &max, &min);
         noShift.vy = 0;
-        moveTo(m, noShift.vx, noShift.vy, noShift.vz)
-        rotate(gCharPlaces, m, 0, sum, 0)
+        moveTo(out, noShift.vx, noShift.vy, noShift.vz)
+        rotate(gCharPlaces, out, 0, sum, 0)
         break;
     }
     }
@@ -979,16 +979,16 @@ void actorAttachPoint(Actor *actor, s32 n, SVECTOR *pos, MATRIX *matrix) {
     TransMatrix(matrix, &v);
 }
 
-/* Build a look-at matrix from eye, target and up vectors. */
-void lookAtMatrix(MATRIX *matrix, SVECTOR *eye, SVECTOR *at, SVECTOR *up) {
+/* Build a look-at matrix from the eye, the target and the upward direction. */
+void lookAtMatrix(MATRIX *matrix, SVECTOR *eye, SVECTOR *target, SVECTOR *upward) {
     VECTOR delta, z, x, y;
 
-    delta.vx = at->vx - eye->vx;
-    delta.vy = at->vy - eye->vy;
-    delta.vz = at->vz - eye->vz;
-    y.vx = up->vx;
-    y.vy = up->vy;
-    y.vz = up->vz;
+    delta.vx = target->vx - eye->vx;
+    delta.vy = target->vy - eye->vy;
+    delta.vz = target->vz - eye->vz;
+    y.vx = upward->vx;
+    y.vy = upward->vy;
+    y.vz = upward->vz;
     VectorNormal(&delta, &z);
     OuterProduct12(&y, &z, &delta);
     VectorNormal(&delta, &x);
@@ -1063,13 +1063,13 @@ void cameraScriptPush(CameraTask *camera) {
 }
 
 /* Take it out of the list. */
-void cameraScriptUnlink(CameraTask *o) {
+void cameraScriptUnlink(CameraTask *unwanted) {
     CameraTask *task = gCameraTasks;
     CameraTask *prev = 0;
     CameraTask *next;
 
     while (task != 0) {
-        if (task == o) {
+        if (task == unwanted) {
             if (prev != 0) {
                 prev->next = task->next;
             } else {
@@ -1125,41 +1125,41 @@ void cameraFreePaths(void) {
 }
 
 /* Let the camera glide to another place; speed: 256 is at once. */
-void cameraMoveTo(SVECTOR *eye, SVECTOR *at, s32 lens, s32 speed) {
+void cameraMoveTo(SVECTOR *eye, SVECTOR *target, s32 lens, s32 speed) {
     gCameraMoveEye.vx = eye->vx;
     gCameraMoveEye.vy = eye->vy;
     gCameraMoveEye.vz = eye->vz;
     gCameraMoveLens = lens;
-    gCameraMoveTarget.vx = at->vx;
-    gCameraMoveTarget.vy = at->vy;
-    gCameraMoveTarget.vz = at->vz;
+    gCameraMoveTarget.vx = target->vx;
+    gCameraMoveTarget.vy = target->vy;
+    gCameraMoveTarget.vz = target->vz;
     gCameraMoveSpeed = speed;
 }
 
-/* Move a by speed / 256 of the way to b; returns how far that was. */
-s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed) {
+/* Move a point by speed / 256 of the way to goal; returns how far that was. */
+s32 cameraMovePoint(SVECTOR *point, SVECTOR *goal, s32 speed) {
     VECTOR step;
     VECTOR squares;
 
-    step.vx = (b->vx - a->vx) * speed / 256;
-    step.vy = (b->vy - a->vy) * speed / 256;
-    step.vz = (b->vz - a->vz) * speed / 256;
-    a->vx += step.vx;
-    a->vy += step.vy;
-    a->vz += step.vz;
+    step.vx = (goal->vx - point->vx) * speed / 256;
+    step.vy = (goal->vy - point->vy) * speed / 256;
+    step.vz = (goal->vz - point->vz) * speed / 256;
+    point->vx += step.vx;
+    point->vy += step.vy;
+    point->vz += step.vz;
     Square0(&step, &squares);
     return SquareRoot0(squares.vx + squares.vy + squares.vz);
 }
 
-/* m is the camera matrix from now on; what the scripts have changed gets into it. */
-void cameraUse(void *m) {
+/* This is the camera matrix from now on; what the scripts have changed gets into it. */
+void cameraUse(void *matrix) {
     u8 unused[0x60];
 
     if (gCameraMatrixNew != 0) {
-        *(MATRIX *)m = gCameraMatrixNext;
+        *(MATRIX *)matrix = gCameraMatrixNext;
     }
     gCameraMatrixNew = 0;
-    gCameraMatrix = m;
+    gCameraMatrix = matrix;
     if (gCameraLensNew != 0) {
         gCameraLens = gCameraLensNew;
         fogSetNearFar(gFogNear, gFogFar, gCameraLens);

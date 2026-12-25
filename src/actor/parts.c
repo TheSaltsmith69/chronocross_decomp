@@ -36,8 +36,8 @@ extern MATRIX *gHighlightMatrix;              /* matrix of the model that has hi
 extern s32 gHighlightFace;                  /* number of the first face, for its normal */
 void vertsTransform(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
 void vertsMix(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
-void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot);
-void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot);
+void drawHighlightsGT3(Model *model, ModelGT3 *prim, u32 *ot);
+void drawHighlightsGT4(Model *model, ModelGT4 *prim, u32 *ot);
 s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light);
 void actorStartColorLights(Actor *actor);
 void modelDrawHighlights(Model *model, u32 *ot);
@@ -465,7 +465,7 @@ void modelDrawHighlights(Model *model, u32 *ot) {
     *(s8 *)&c.b = t < 0x100 ? t : -1
 
 /* Draw shaded textured triangles with highlights. */
-void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
+void drawHighlightsGT3(Model *model, ModelGT3 *prim, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, otz;
@@ -487,14 +487,14 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
     translucent = model->flags & MODEL_TRANSLUCENT;
     blend = (u16)model->blend << 16;
     color = model->color;
-    n = ((PrimList *)f)->count;
-    f = ((PrimList *)f)->data;
+    n = ((PrimList *)prim)->count;
+    prim = ((PrimList *)prim)->data;
     verts = model->verts;
     normals = model->faceNormals;
     if ((u8 *)(poly + n) < gPacketEnd) {
         while (--n != -1) {
-            index1 = *(u32 *)&f->i0;
-            index2 = *(u32 *)f->uv2;
+            index1 = *(u32 *)&prim->i0;
+            index2 = *(u32 *)prim->uv2;
             index0 = index1 & 0xFFFF;
             index1 >>= 16;
             uv = index2;
@@ -524,9 +524,9 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
             } else if (otz < 0) {
                 otz = 0;
             }
-            c2 = f->c[2];
-            c1 = f->c[1];
-            c0 = f->c[0];
+            c2 = prim->c[2];
+            c1 = prim->c[1];
+            c0 = prim->c[0];
             light0 = highlightAt(&normals[face], &verts[index0], &eye, &light);
             light1 = highlightAt(&normals[face], &verts[index1], &eye, &light);
             light2 = highlightAt(&normals[face], &verts[index2], &eye, &light);
@@ -540,18 +540,18 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
             *(s32 *)&poly->r0 = *(s32 *)&c0;
             *(s32 *)&poly->r1 = *(s32 *)&c1;
             *(s32 *)&poly->r2 = *(s32 *)&c2;
-            *(u32 *)&poly->u0 = *(u32 *)f->uv0;
+            *(u32 *)&poly->u0 = *(u32 *)prim->uv0;
             if (translucent) {
-                *(u32 *)&poly->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
+                *(u32 *)&poly->u1 = (*(u32 *)prim->uv1 & 0xFF9FFFFF) | blend;
             } else {
-                *(u32 *)&poly->u1 = *(u32 *)f->uv1;
+                *(u32 *)&poly->u1 = *(u32 *)prim->uv1;
             }
             *(u16 *)&poly->u2 = uv;
             gte_AddPrim(&ot[otz], poly, 0x0900);
             poly++;
         next:
             do { /* FAKE: only decides the registers */
-                f++;
+                prim++;
             } while (0);
             face++;
         }
@@ -560,7 +560,7 @@ void drawHighlightsGT3(Model *model, ModelGT3 *f, u32 *ot) {
 }
 
 /* Draw shaded textured quads with highlights. */
-void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
+void drawHighlightsGT4(Model *model, ModelGT4 *prim, u32 *ot) {
     CVECTOR color /* not used */, c0, c1, c2, c3;
     SVECTOR light, eye;
     s32 t, opz, xy0, xy1, xy2, xy3, otz;
@@ -580,14 +580,14 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
     translucent = model->flags & MODEL_TRANSLUCENT;
     blend = (u16)model->blend << 16;
     color = model->color;
-    n = ((PrimList *)f)->count;
-    f = ((PrimList *)f)->data;
+    n = ((PrimList *)prim)->count;
+    prim = ((PrimList *)prim)->data;
     verts = model->verts;
     normals = model->faceNormals;
     if ((u8 *)(poly + n) < gPacketEnd) {
         while (--n != -1) {
-            index1 = *(u32 *)&f->i[0];
-            index3 = *(u32 *)&f->i[2];
+            index1 = *(u32 *)&prim->i[0];
+            index3 = *(u32 *)&prim->i[2];
             index0 = index1 & 0xFFFF;
             index1 >>= 16;
             index2 = index3 & 0xFFFF;
@@ -624,10 +624,10 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
             } else if (otz < 0) {
                 otz = 0;
             }
-            c3 = f->c[3];
-            c2 = f->c[2];
-            c1 = f->c[1];
-            c0 = f->c[0];
+            c3 = prim->c[3];
+            c2 = prim->c[2];
+            c1 = prim->c[1];
+            c0 = prim->c[0];
             light0 = highlightAt(&normals[face], &verts[index0], &eye, &light);
             light1 = highlightAt(&normals[face], &verts[index1], &eye, &light);
             light2 = highlightAt(&normals[face], &verts[index2], &eye, &light);
@@ -641,23 +641,23 @@ void drawHighlightsGT4(Model *model, ModelGT4 *f, u32 *ot) {
             *(s32 *)&poly->x1 = xy1;
             *(s32 *)&poly->x2 = xy2;
             *(s32 *)&poly->x3 = xy3;
-            xy0 = *(u32 *)f->uv2;       /* FAKE: in xy0, only decides the stack */
+            xy0 = *(u32 *)prim->uv2;       /* FAKE: in xy0, only decides the stack */
             *(s32 *)&poly->r0 = *(s32 *)&c0;
             *(s32 *)&poly->r1 = *(s32 *)&c1;
             *(s32 *)&poly->r2 = *(s32 *)&c2;
             *(s32 *)&poly->r3 = *(s32 *)&c3;
-            *(u32 *)&poly->u0 = *(u32 *)f->uv0;
+            *(u32 *)&poly->u0 = *(u32 *)prim->uv0;
             if (translucent) {
-                *(u32 *)&poly->u1 = (*(u32 *)f->uv1 & 0xFF9FFFFF) | blend;
+                *(u32 *)&poly->u1 = (*(u32 *)prim->uv1 & 0xFF9FFFFF) | blend;
             } else {
-                *(u32 *)&poly->u1 = *(u32 *)f->uv1;
+                *(u32 *)&poly->u1 = *(u32 *)prim->uv1;
             }
             *(u16 *)&poly->u2 = *(u16 *)&xy0;
             *(u16 *)&poly->u3 = ((u16 *)&xy0)[1];
             gte_AddPrim(&ot[otz], poly, 0x0C00);
             poly++;
         next:
-            f++;
+            prim++;
             face++;
         }
         gPacket = (u8 *)poly;

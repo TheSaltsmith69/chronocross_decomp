@@ -131,13 +131,13 @@ void piecesFromFT3(SVECTOR *, u16, FaceFT3 *);
 void piecesFromGT3(SVECTOR *, u16, FaceGT3 *);
 
 void piecesFree(Pieces *pieces);
-s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot);
-void pieceDrawQuad(Pieces *a, PieceCorners *corners, s32 *ot);
+s32 rotatePoint(SVec3 *point, SVec3 *center, s16 angle, s16 axis);
+void pieceDrawTri(Pieces *pieces, PieceCorners *corners, s32 *ot);
+void pieceDrawQuad(Pieces *pieces, PieceCorners *corners, s32 *ot);
 Piece *pieceNext(void);
 Pieces *piecesFromGround(Ground *ground, s32 top);
 void piecesFromGroundParts(Ground *ground);
-void piecesFromCells(Cell *a, void *b);
+void piecesFromCells(Cell *cells, void *b);
 void commandSetPos(EffectMsg *msg);
 void commandDestruct(EffectMsg *msg);
 void commandReturn(EffectMsg *msg);
@@ -183,37 +183,37 @@ void piecesFree(Pieces *pieces) {
     memFree(pieces);
 }
 
-/* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
+/* Rotate a point about center by angle around one axis (0 = X, 1 = Y, 2 = Z). */
+s32 rotatePoint(SVec3 *point, SVec3 *center, s16 angle, s16 axis) {
     SVec3 way;
 
-    way.vx = p->vx - c->vx;
-    way.vy = p->vy - c->vy;
-    way.vz = p->vz - c->vz;
+    way.vx = point->vx - center->vx;
+    way.vy = point->vy - center->vy;
+    way.vz = point->vz - center->vz;
     switch (axis) {
     case 0:
-        p->vy = (way.vy * rcos(angle) - way.vz * rsin(angle)) >> 12;
-        p->vz = (way.vy * rsin(angle) + way.vz * rcos(angle)) >> 12;
-        p->vx = way.vx;
+        point->vy = (way.vy * rcos(angle) - way.vz * rsin(angle)) >> 12;
+        point->vz = (way.vy * rsin(angle) + way.vz * rcos(angle)) >> 12;
+        point->vx = way.vx;
         break;
     case 1:
-        p->vx = (way.vz * rsin(angle) + way.vx * rcos(angle)) >> 12;
-        p->vz = (way.vz * rcos(angle) - way.vx * rsin(angle)) >> 12;
-        p->vy = way.vy;
+        point->vx = (way.vz * rsin(angle) + way.vx * rcos(angle)) >> 12;
+        point->vz = (way.vz * rcos(angle) - way.vx * rsin(angle)) >> 12;
+        point->vy = way.vy;
         break;
     case 2:
-        p->vx = (way.vx * rcos(angle) - way.vy * rsin(angle)) >> 12;
-        p->vy = (way.vx * rsin(angle) + way.vy * rcos(angle)) >> 12;
-        p->vz = way.vz;
+        point->vx = (way.vx * rcos(angle) - way.vy * rsin(angle)) >> 12;
+        point->vy = (way.vx * rsin(angle) + way.vy * rcos(angle)) >> 12;
+        point->vz = way.vz;
         break;
     }
-    p->vx += c->vx;
-    p->vy += c->vy;
-    p->vz += c->vz;
+    point->vx += center->vx;
+    point->vy += center->vy;
+    point->vz += center->vz;
 }
 
 /* Move, turn and draw the pieces, each once its wait is over. */
-void piecesDraw(Pieces *h, s32 a, s32 g, s32 ot) {
+void piecesDraw(Pieces *h, s32 unusedSpeed, s32 unusedGravity, s32 ot) {
     SVec3 step, center;
     Piece *t = h->t;
     u32 i;
@@ -286,7 +286,7 @@ next:
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw a piece with three corners. */
-void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot) {
+void pieceDrawTri(Pieces *pieces, PieceCorners *corners, s32 *ot) {
     s32 flg, otz, depthPart;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
 
@@ -315,7 +315,7 @@ void pieceDrawTri(Pieces *a, PieceCorners *corners, s32 *ot) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a piece with four corners. */
-void pieceDrawQuad(Pieces *a, PieceCorners *corners, s32 *ot) {
+void pieceDrawQuad(Pieces *pieces, PieceCorners *corners, s32 *ot) {
     s32 flg, otz;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
 
@@ -392,7 +392,7 @@ void piecesFromGroundParts(Ground *ground) {
 }
 
 /* Make pieces out of plain textured triangles. They fly to the center; the farther along, the longer they wait. */
-void piecesFromFT3(SVECTOR *vv, u16 n, FaceFT3 *e) {
+void piecesFromFT3(SVECTOR *verts, u16 n, FaceFT3 *face) {
     CVECTOR color;
     SVECTOR middle;
     SVECTOR v[3];
@@ -406,17 +406,17 @@ void piecesFromFT3(SVECTOR *vv, u16 n, FaceFT3 *e) {
     i = n;
     if (i != 0) do {
         tri = (PieceTri *)pieceNext();
-        v[0] = vv[e->i0];
-        v[1] = vv[e->i1];
-        v[2] = vv[e->i2];
+        v[0] = verts[face->i0];
+        v[1] = verts[face->i1];
+        v[2] = verts[face->i2];
         tri->v[0] = v[0];
         tri->v[1] = v[1];
         tri->v[2] = v[2];
         tri->vel.pad = 3;
-        tri->uv0 = e->uv0;
-        tri->uv1 = e->uv1;
-        tri->uv2 = e->uv2;
-        colorMul(&color, &col, e);
+        tri->uv0 = face->uv0;
+        tri->uv1 = face->uv1;
+        tri->uv2 = face->uv2;
+        colorMul(&color, &col, face);
         tri->c[0] = color;
         tri->c[1] = color;
         tri->c[2] = color;
@@ -440,12 +440,12 @@ void piecesFromFT3(SVECTOR *vv, u16 n, FaceFT3 *e) {
         i--;
         tri->v[1].pad = 0;
         tri->v[2].pad = x3 % 3;
-        e++;
+        face++;
     } while (i != 0);
 }
 
 /* The same for shaded textured triangles. */
-void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
+void piecesFromGT3(SVECTOR *verts, u16 n, FaceGT3 *face) {
     CVECTOR color, c1, c2;
     SVECTOR middle;
     SVECTOR v[3];
@@ -459,19 +459,19 @@ void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
     i = n;
     if (i != 0) do {
         tri = (PieceTri *)pieceNext();
-        v[0] = vv[e->i0];
-        v[1] = vv[e->i1];
-        v[2] = vv[e->i2];
+        v[0] = verts[face->i0];
+        v[1] = verts[face->i1];
+        v[2] = verts[face->i2];
         tri->v[0] = v[0];
         tri->v[1] = v[1];
         tri->v[2] = v[2];
         tri->vel.pad = 3;
-        tri->uv0 = e->uv0;
-        tri->uv1 = e->uv1;
-        tri->uv2 = e->uv2;
-        colorMul(&color, &col, (FaceFT3 *)&e->c[0]);
-        colorMul(&c1, &col, (FaceFT3 *)&e->c[1]);
-        colorMul(&c2, &col, (FaceFT3 *)&e->c[2]);
+        tri->uv0 = face->uv0;
+        tri->uv1 = face->uv1;
+        tri->uv2 = face->uv2;
+        colorMul(&color, &col, (FaceFT3 *)&face->c[0]);
+        colorMul(&c1, &col, (FaceFT3 *)&face->c[1]);
+        colorMul(&c2, &col, (FaceFT3 *)&face->c[2]);
         tri->c[0] = color;
         tri->c[1] = c1;
         tri->c[2] = c2;
@@ -493,14 +493,14 @@ void piecesFromGT3(SVECTOR *vv, u16 n, FaceGT3 *e) {
         tri->flyFrames = x2;
         x3 = rand();
         i--;
-        e++;
+        face++;
         tri->v[1].pad = 0;
         tri->v[2].pad = x3 % 3;
     } while (i != 0);
 }
 
 /* The same for the cells of the grid, two triangles each. */
-void piecesFromCells(Cell *a, void *b) {
+void piecesFromCells(Cell *cells, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
     SVECTOR middle;
@@ -519,7 +519,7 @@ void piecesFromCells(Cell *a, void *b) {
     n = 0;
     for (z = 0x1400; z >= -0x13FF; z -= 0x400) {
         for (x = -0x1400, rowTime = z >> 2; x < 0x1400; x += 0x400, n++) {
-            cell = &a[n];
+            cell = &cells[n];
             v[0].vx = x;
             v[0].vz = z;
             v[1].vx = x + 0x400;

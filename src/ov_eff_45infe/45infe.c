@@ -25,7 +25,7 @@ void commandDead();
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void skinMoveVertex(SVECTOR *a, SVECTOR *b);
+void skinMoveVertex(SVECTOR *from, SVECTOR *to);
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *outn);
 void actorDrawSkinned(Actor *actor, u32 *ot);
 
@@ -162,25 +162,25 @@ void programEnd(void) {
 }
 
 /* Moves a vertex while the model is skinned. */
-void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
+void skinMoveVertex(SVECTOR *from, SVECTOR *to) {
     VECTOR moved;
     s32 r;
 
     moved.vx = moved.vy = moved.vz = 0;
     if (gCommandNow == EFC_GO_HELL) {
-        if (gCommandTime > -(b->vy >> 3)) {
-            r = gCommandTime + (b->vy >> 3);
+        if (gCommandTime > -(to->vy >> 3)) {
+            r = gCommandTime + (to->vy >> 3);
             if (r > gCommandFrames) {
                 r = gCommandFrames;
             }
-            moved.vx = (b->vx - gShrinkPoint.vx) * r / gCommandFrames;
-            moved.vy = (b->vy + gPointHeight - gShrinkPoint.vy) * r / gCommandFrames;
-            moved.vz = (b->vz - gShrinkPoint.vz) * r / gCommandFrames;
+            moved.vx = (to->vx - gShrinkPoint.vx) * r / gCommandFrames;
+            moved.vy = (to->vy + gPointHeight - gShrinkPoint.vy) * r / gCommandFrames;
+            moved.vz = (to->vz - gShrinkPoint.vz) * r / gCommandFrames;
         }
     }
-    b->vx = a->vx - moved.vx;
-    b->vy = gPointHeight + (a->vy - moved.vy);
-    b->vz = a->vz - moved.vz;
+    to->vx = from->vx - moved.vx;
+    to->vy = gPointHeight + (from->vy - moved.vy);
+    to->vz = from->vz - moved.vz;
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")

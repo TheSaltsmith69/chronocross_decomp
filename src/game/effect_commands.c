@@ -92,11 +92,11 @@ s32 buttonsToActions();               /* no prototype here: the argument is a si
 void cameraFreePaths(void);
 void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
-void controllerRead(PadData *in, Controller *controller, s32 port);
+void controllerRead(PadData *pad, Controller *controller, s32 port);
 void controllerSetButtons(Controller *controller, s32 buttons);
 void controllerClear(Controller *controller);
 void lensFlaresOn(void);
-void splinePoint(s32 part, s32 step, SVECTOR *p, VECTOR *out);
+void splinePoint(s32 part, s32 step, SVECTOR *points, VECTOR *out);
 
 /* The box around some points, and its middle. */
 void pointsBox(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min) {
@@ -349,15 +349,15 @@ void controllersRead(void) {
 }
 
 /* What one controller says; the left stick counts as the arrow buttons, too. */
-void controllerRead(PadData *in, Controller *controller, s32 port) {
+void controllerRead(PadData *pad, Controller *controller, s32 port) {
     s32 state;
     u16 r;
     u16 k;
     u32 kind;
     s32 portBits;
 
-    if (in->status == 0) {
-        kind = in->kind >> 4;
+    if (pad->status == 0) {
+        kind = pad->kind >> 4;
         state = PadGetState(port);
         if (state < 2) {
             controller->motors = 0;
@@ -385,11 +385,11 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
                     u32 h;
 
                     controller->analog = 1;
-                    h = in->buttons;
-                    controller->rightX = in->rightX;
-                    controller->rightY = in->rightY;
-                    controller->stickX = in->stickX;
-                    controller->stickY = in->stickY;
+                    h = pad->buttons;
+                    controller->rightX = pad->rightX;
+                    controller->rightY = pad->rightY;
+                    controller->stickX = pad->stickX;
+                    controller->stickY = pad->stickY;
                     r = ~((h >> 8) | ((h & 0xFF) << 8));
                     sticksSwap(controller);
                     k = r;
@@ -414,7 +414,7 @@ void controllerRead(PadData *in, Controller *controller, s32 port) {
                     u32 h;
 
                     controller->analog = 0;
-                    h = in->buttons;
+                    h = pad->buttons;
                     k = ~((h >> 8) | ((h & 0xFF) << 8));
                     portBits = k << 16;
                     portBits >>= 16;
@@ -461,8 +461,8 @@ void controllerRumble(Controller *controller, s32 small, s32 big) {
 }
 
 /* Vibration on or off. */
-void controllerSetVibration(s32 on) {
-    gVibrationOn = on;
+void controllerSetVibration(s32 isOn) {
+    gVibrationOn = isOn;
 }
 
 /* New buttons: what has been pressed, let go, held for long. */
@@ -714,38 +714,38 @@ void lightTask(LightFade *t) {
 }
 
 /* Task: the fog. */
-void fogTask(FogFade *f) {
+void fogTask(FogFade *fade) {
     CVECTOR color;
     s32 near, far;
     s32 u, t, w, way, nearFrom, farFrom;
     s16 frames = gFrames;
 
     if (frames != 0) {
-        if (f->duration != 0) {
-            u = (f->to.r - f->from.r) * f->time;
-            color.r = f->from.r + u / f->duration;
-            u = (f->to.g - f->from.g) * f->time;
-            color.g = f->from.g + u / f->duration;
-            u = (f->to.b - f->from.b) * f->time;
-            color.b = f->from.b + u / f->duration;
-            nearFrom = f->nearFrom;
-            w = f->nearTo - nearFrom;
-            t = w * f->time;
-            near = nearFrom + t / f->duration;
-            farFrom = f->farFrom;
-            way = f->farTo - farFrom;
-            t = way * f->time;
-            far = farFrom + t / f->duration;
+        if (fade->duration != 0) {
+            u = (fade->to.r - fade->from.r) * fade->time;
+            color.r = fade->from.r + u / fade->duration;
+            u = (fade->to.g - fade->from.g) * fade->time;
+            color.g = fade->from.g + u / fade->duration;
+            u = (fade->to.b - fade->from.b) * fade->time;
+            color.b = fade->from.b + u / fade->duration;
+            nearFrom = fade->nearFrom;
+            w = fade->nearTo - nearFrom;
+            t = w * fade->time;
+            near = nearFrom + t / fade->duration;
+            farFrom = fade->farFrom;
+            way = fade->farTo - farFrom;
+            t = way * fade->time;
+            far = farFrom + t / fade->duration;
             do {
                 if (way) u = 1; /* FAKE: leaves no code, decides registers */
             } while (0);
         }
-        f->time += frames;
-        if (f->duration < f->time) {
-            color = f->to;
-            near = f->nearTo;
-            far = f->farTo;
-            taskFree(f);
+        fade->time += frames;
+        if (fade->duration < fade->time) {
+            color = fade->to;
+            near = fade->nearTo;
+            far = fade->farTo;
+            taskFree(fade);
         }
         fogSetNearFar(near, far, gCameraLens);
         fogSetColor(color.r, color.g, color.b);
@@ -1794,7 +1794,7 @@ void pathMeasure(Path *path) {
 }
 
 /* The place on a path at t. */
-void pathAt(Path *path, u16 t, SVECTOR *o) {
+void pathAt(Path *path, u16 t, SVECTOR *out) {
     VECTOR v;
     s32 last = path->count - 1;
     u32 k = t;
@@ -1802,9 +1802,9 @@ void pathAt(Path *path, u16 t, SVECTOR *o) {
     PathPoint *point, *nextPoint;
 
     if (last <= 0) {
-        o->vx = path->points[0].x;
-        o->vy = path->points[0].y;
-        o->vz = path->points[0].z;
+        out->vx = path->points[0].x;
+        out->vy = path->points[0].y;
+        out->vz = path->points[0].z;
         return;
     }
     point = &path->points[0];
@@ -1824,22 +1824,22 @@ void pathAt(Path *path, u16 t, SVECTOR *o) {
                 v.vx += point->x;
                 v.vy += point->y;
                 v.vz += point->z;
-                o->vx = v.vx;
-                o->vy = v.vy;
-                o->vz = v.vz;
+                out->vx = v.vx;
+                out->vy = v.vy;
+                out->vz = v.vz;
                 return;
             }
-            o->vx = point->x;
-            o->vy = point->y;
-            o->vz = point->z;
+            out->vx = point->x;
+            out->vy = point->y;
+            out->vz = point->z;
             return;
         }
         point = nextPoint;
         nextPoint = point + 1;
     }
-    o->vx = point->x;
-    o->vy = point->y;
-    o->vz = point->z;
+    out->vx = point->x;
+    out->vy = point->y;
+    out->vz = point->z;
 }
 
 /* Leave out points of a path that are there twice; the new count if something has changed. */
@@ -1895,27 +1895,27 @@ static inline s32 countNodes(PathData *path) {
 }
 
 /* Make a smooth path through a list of points. */
-Path *pathMake(PathData *o) {
+Path *pathMake(PathData *data) {
     Path *path;
     SVECTOR *points;
     PathNode *node;
     s32 n, k, i;
     SVECTOR *dst;
 
-    k = countNodes(o);
+    k = countNodes(data);
     if (k < 5) {
         k = 5;
     }
     path = memAlloc(k * 16 * sizeof(PathPoint) + sizeof(Path), 0, 1);
     path->count = 0;
-    n = countNodes(o);
+    n = countNodes(data);
     k = n;
     if (k < 5) {
         k = 5;
     }
     points = memAlloc(k * 0x10, 0, 1);
     dst = points;
-    node = o->u.nodes;
+    node = data->u.nodes;
     for (i = 0; i != n; i++, dst++) {
         dst->vx = node->x;
         dst->vy = node->y;
@@ -1941,20 +1941,20 @@ void pathFree(Resource *res) {
 }
 
 /* The same as pathMake with a path that is there already. */
-void pathRemake(PathData *o, Path *path) {
+void pathRemake(PathData *data, Path *path) {
     PathNode *node;
     SVECTOR *points, *dst;
     s32 n;
     s32 i, count;
 
-    n = countNodes(o);
+    n = countNodes(data);
     count = n;
     if (count < 5) {
         n = 5;
     }
     points = memAlloc(n * 16, 0, 1);
     dst = points;
-    node = o->u.nodes;
+    node = data->u.nodes;
     for (i = 0; i != count; i++) {
         dst->vx = node->x;
         dst->vy = node->y;
@@ -1969,27 +1969,27 @@ void pathRemake(PathData *o, Path *path) {
 }
 
 /* Add a line to a path (count is one too low until the end). */
-void pathAddLine(VECTOR *a, VECTOR *b, Path *path) {
+void pathAddLine(VECTOR *from, VECTOR *to, Path *path) {
     PathPoint *point = &path->points[path->count];
     s32 i;
 
     if (path->count == 0) {
-        point->x = a->vx;
-        point->y = a->vy;
-        point->z = a->vz;
+        point->x = from->vx;
+        point->y = from->vy;
+        point->z = from->vz;
         point++;
-        point->x = b->vx;
-        point->y = b->vy;
-        point->z = b->vz;
+        point->x = to->vx;
+        point->y = to->vy;
+        point->z = to->vz;
         path->count++;
     } else {
         for (i = 0; i != 2; i++) {
             path->count++;
             point++;
-            point->x = a->vx;
-            point->y = a->vy;
-            point->z = a->vz;
-            a = b;
+            point->x = from->vx;
+            point->y = from->vy;
+            point->z = from->vz;
+            from = to;
         }
     }
 }
@@ -2000,14 +2000,14 @@ void pathFromFile(PathData *path) {
 }
 
 /* A smooth curve (a B-spline) near some points, eight lines for each; needs room for five points. */
-#define LINE(part, step, from, to) { splinePoint(part, step, &p[k], &to); line(&from, &to, path); }
-#define SEVEN_LINES(part) for (i = 1; i != 8; i++) { if (i & 1) LINE(part, i, a, b) else LINE(part, i, b, a) }
+#define LINE(part, step, from, to) { splinePoint(part, step, &points[k], &to); line(&from, &to, path); }
+#define SEVEN_LINES(part) for (i = 1; i != 8; i++) { if (i & 1) LINE(part, i, pointA, pointB) else LINE(part, i, pointB, pointA) }
 
 /* Draw a smooth curve through n points as short lines, eight for each piece; line is called for each. With 3 or 4
  * points the last one is repeated, 2 give one line. */
-void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *path) {
-    VECTOR a;
-    VECTOR b;
+void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *from, VECTOR *to, Path *), Path *path) {
+    VECTOR pointA;
+    VECTOR pointB;
     s32 pad[2];
     s32 i;
     s32 k;
@@ -2018,57 +2018,57 @@ void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), 
             if (n < 2) {
                 return;
             }
-            a.vx = p[0].vx;
-            a.vy = p[0].vy;
-            a.vz = p[0].vz;
-            b.vx = p[1].vx;
-            b.vy = p[1].vy;
-            b.vz = p[1].vz;
-            line(&a, &b, path);
+            pointA.vx = points[0].vx;
+            pointA.vy = points[0].vy;
+            pointA.vz = points[0].vz;
+            pointB.vx = points[1].vx;
+            pointB.vy = points[1].vy;
+            pointB.vz = points[1].vz;
+            line(&pointA, &pointB, path);
             return;
         }
         switch (n) {
         case 3:
-            p[3].vx = p[2].vx;
-            p[3].vy = p[2].vy;
-            p[3].vz = p[2].vz;
-            p[4].vx = p[2].vx;
-            p[4].vy = p[2].vy;
-            p[4].vz = p[2].vz;
+            points[3].vx = points[2].vx;
+            points[3].vy = points[2].vy;
+            points[3].vz = points[2].vz;
+            points[4].vx = points[2].vx;
+            points[4].vy = points[2].vy;
+            points[4].vz = points[2].vz;
             break;
         case 4:
-            p[4].vx = p[3].vx;
-            p[4].vy = p[3].vy;
-            p[4].vz = p[3].vz;
+            points[4].vx = points[3].vx;
+            points[4].vy = points[3].vy;
+            points[4].vz = points[3].vz;
             break;
         }
         n = 5;
     }
     k = 0;
-    splinePoint(0, 0, &p[k], &a);
+    splinePoint(0, 0, &points[k], &pointA);
     SEVEN_LINES(0)
     if (n >= 6) {
         k = 1;
-        LINE(1, 0, b, a)
+        LINE(1, 0, pointB, pointA)
         SEVEN_LINES(1)
     }
     for (k = 2; k < n - 5; k++) {
-        LINE(2, 0, b, a)
+        LINE(2, 0, pointB, pointA)
         SEVEN_LINES(2)
     }
     if (n >= 7) {
         k = n - 5;
-        LINE(3, 0, b, a)
+        LINE(3, 0, pointB, pointA)
         SEVEN_LINES(3)
     }
     k = n - 4;
-    LINE(4, 0, b, a)
+    LINE(4, 0, pointB, pointA)
     SEVEN_LINES(4)
     if (n >= 5) {
-        a.vx = p[n - 1].vx;
-        a.vy = p[n - 1].vy;
-        a.vz = p[n - 1].vz;
-        line(&b, &a, path);
+        pointA.vx = points[n - 1].vx;
+        pointA.vy = points[n - 1].vy;
+        pointA.vz = points[n - 1].vz;
+        line(&pointB, &pointA, path);
     }
 }
 
@@ -2081,9 +2081,9 @@ void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), 
 /* v = half of point n, times its weight. */
 #define WEIGH(n, to) { \
     gte_lddp(gSplineWeights[part * 8 + step].w[n]); \
-    v.vx = p[n].vx; \
-    v.vy = p[n].vy; \
-    v.vz = p[n].vz; \
+    v.vx = points[n].vx; \
+    v.vy = points[n].vy; \
+    v.vz = points[n].vz; \
     v.vx >>= 1; \
     v.vy >>= 1; \
     v.vz >>= 1; \
@@ -2099,7 +2099,7 @@ void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), 
 }
 
 /* A point of the curve, from the four points around it. */
-void splinePoint(s32 part, s32 step, SVECTOR *p, VECTOR *out) {
+void splinePoint(s32 part, s32 step, SVECTOR *points, VECTOR *out) {
     VECTOR v;
 
     WEIGH(0, out)

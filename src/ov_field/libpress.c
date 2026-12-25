@@ -21,10 +21,10 @@ extern u8 gVlcPacked[];
 
 /* Unpack the table for DecDCTvlc2: runs of bytes, new or from before; then each value is XORed with the one four
  * before it. */
-void DecDCTvlcBuild(u8 *a) {
+void DecDCTvlcBuild(u8 *table) {
     s32 o = 0;
     u8 *s = gVlcPacked;
-    u8 *d = a;
+    u8 *d = table;
     s32 i, n;
     u8 c;
     u16 *p;
@@ -50,7 +50,7 @@ void DecDCTvlcBuild(u8 *a) {
             }
         }
     } while (o != 0xF00);
-    p = (u16 *)a;
+    p = (u16 *)table;
     for (i = 4; i < 0x8800; i++) {
         p[i] ^= p[i - 4];
     }

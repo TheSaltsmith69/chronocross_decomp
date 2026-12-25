@@ -302,17 +302,17 @@ void evMoreCommands(void) {
 }
 
 /* 0: the point is inside the four corners, -1: it is not. */
-s32 pointInCorners(s32 a, s32 b, s32 c, s32 d, s32 point) {
-    if (NormalClip(a, b, point) < 0) {
+s32 pointInCorners(s32 corner0, s32 corner1, s32 corner2, s32 corner3, s32 point) {
+    if (NormalClip(corner0, corner1, point) < 0) {
         return -1;
     }
-    if (NormalClip(b, c, point) < 0) {
+    if (NormalClip(corner1, corner2, point) < 0) {
         return -1;
     }
-    if (NormalClip(c, d, point) < 0) {
+    if (NormalClip(corner2, corner3, point) < 0) {
         return -1;
     }
-    if (NormalClip(d, a, point) >= 0) {
+    if (NormalClip(corner3, corner0, point) >= 0) {
         return 0;
     }
     return -1;

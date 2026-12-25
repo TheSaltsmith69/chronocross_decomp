@@ -78,14 +78,14 @@ void groundShardTask(GroundShard *);
 void programStart(void);
 
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void meshCenter(Model *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number);
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *pos, s32 wait, s32 duration, s32 slideEnd, s32 number);
 void commandCrack(EffectMsg *msg);
 void programFrame(void);
 void programEnd(void);
@@ -151,17 +151,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -184,15 +184,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -245,7 +245,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -257,11 +257,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -281,12 +281,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 
@@ -424,106 +424,106 @@ void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
 }
 
 /* Task: a piece of ground waits, slides out, and in the end breaks into five shards. */
-void groundPieceTask(GroundPiece *p) {
+void groundPieceTask(GroundPiece *piece) {
     SVECTOR r;
     VECTOR v;
     s32 i, frames;
 
     memset(&r, 0, 8);
     v = gPieceCenter;
-    p->time += gFrames;
-    if (p->wait < p->time) {
-        if (p->time < p->slideEnd) {
+    piece->time += gFrames;
+    if (piece->wait < piece->time) {
+        if (piece->time < piece->slideEnd) {
             frames = (s16)(u16)gFrames;
-            p->pos.vx += p->speedX * frames;
-            p->pos.vy += p->speedY * frames;
-            p->pos.vz += p->speedZ * frames;
-            p->speedY += frames * 32;
-            v.vx = p->pos.vx >> 4;
-            v.vy = p->pos.vy >> 4;
-            v.vz = p->pos.vz >> 4;
-        } else if (p->time < p->slideEnd + 0x14) {
-            v.vx = (p->pos.vx >> 4) + rand() % 10;
-            v.vy = (p->pos.vy >> 4) + rand() % 30;
-            v.vz = (p->pos.vz >> 4) + rand() % 10;
+            piece->pos.vx += piece->speedX * frames;
+            piece->pos.vy += piece->speedY * frames;
+            piece->pos.vz += piece->speedZ * frames;
+            piece->speedY += frames * 32;
+            v.vx = piece->pos.vx >> 4;
+            v.vy = piece->pos.vy >> 4;
+            v.vz = piece->pos.vz >> 4;
+        } else if (piece->time < piece->slideEnd + 0x14) {
+            v.vx = (piece->pos.vx >> 4) + rand() % 10;
+            v.vy = (piece->pos.vy >> 4) + rand() % 30;
+            v.vz = (piece->pos.vz >> 4) + rand() % 10;
         } else {
-            v.vx = p->pos.vx >> 4;
-            v.vy = p->pos.vy >> 4;
-            v.vz = p->pos.vz >> 4;
+            v.vx = piece->pos.vx >> 4;
+            v.vy = piece->pos.vy >> 4;
+            v.vz = piece->pos.vz >> 4;
         }
     } else {
-        v.vx = p->pos.vx >> 4;
-        v.vy = p->pos.vy >> 4;
-        v.vz = p->pos.vz >> 4;
+        v.vx = piece->pos.vx >> 4;
+        v.vy = piece->pos.vy >> 4;
+        v.vz = piece->pos.vz >> 4;
     }
-    modelRotateAbout((VECTOR *)p->center, &r, &v);
-    modelDraw(p->model, gOt);
-    if (p->time > p->duration) {
+    modelRotateAbout((VECTOR *)piece->center, &r, &v);
+    modelDraw(piece->model, gOt);
+    if (piece->time > piece->duration) {
         for (i = 0; i < 5; i++) {
             SVECTOR shardSpeed = gShardSpeed;
             Model *model;
             s32 k = ((i + '0') << 24) + 0x3062;
-            gFoundResource = resourceFind(0xE, ((p->number + '0') << 16) + k);
+            gFoundResource = resourceFind(0xE, ((piece->number + '0') << 16) + k);
             shardSpeed.vx = 0x18 - rand() % 48;
             shardSpeed.vy = 0xF - rand() % 30;
             shardSpeed.vz = 0x1E - rand() % 60;
             if (gFoundResource != 0) {
                 model = resourceData(gFoundResource);
-                groundPaintModel(model, gGround, 2, p->pos.vx >> 4, 0);
-                groundPieceStart(1, model, &shardSpeed, &p->pos, 0, 0x78, rand() % 16, p->number);
+                groundPaintModel(model, gGround, 2, piece->pos.vx >> 4, 0);
+                groundPieceStart(1, model, &shardSpeed, &piece->pos, 0, 0x78, rand() % 16, piece->number);
             }
         }
-        taskFree(p);
+        taskFree(piece);
     }
 }
 
 /* Task: a shard flies up and turns, falls, then fades away. */
-void groundShardTask(GroundShard *o) {
+void groundShardTask(GroundShard *shard) {
     SVECTOR r = {0};
     VECTOR t = gPieceCenter;
     u8 color[4];
 
-    r = o->rot;
-    t.vx = o->x >> 4;
-    t.vy = o->y >> 4;
-    t.vz = o->z >> 4;
-    modelRotateAbout((VECTOR *)o->center, &r, &t);
-    if (o->time >= o->wait) {
-        if (o->time < o->slideEnd + 0x28) {
-            if (o->time < o->slideEnd) {
-                o->rot.vx += o->turn.vx * gFrames;
-                o->rot.vy += o->turn.vy * gFrames;
-                o->rot.vz += o->turn.vz * gFrames;
-                o->y -= gFrames * 200;
+    r = shard->rot;
+    t.vx = shard->x >> 4;
+    t.vy = shard->y >> 4;
+    t.vz = shard->z >> 4;
+    modelRotateAbout((VECTOR *)shard->center, &r, &t);
+    if (shard->time >= shard->wait) {
+        if (shard->time < shard->slideEnd + 0x28) {
+            if (shard->time < shard->slideEnd) {
+                shard->rot.vx += shard->turn.vx * gFrames;
+                shard->rot.vy += shard->turn.vy * gFrames;
+                shard->rot.vz += shard->turn.vz * gFrames;
+                shard->y -= gFrames * 200;
             } else {
-                o->y += gFrames * 100;
+                shard->y += gFrames * 100;
             }
-            modelDraw(o->model, gOt);
+            modelDraw(shard->model, gOt);
         } else {
-            if (o->color[0] > 0) o->color[0] -= gFrames * 13;
-            else o->color[0] = 0;
-            if (o->color[1] > 0) o->color[1] -= gFrames * 13;
-            else o->color[1] = 0;
-            if (o->color[2] > 0) o->color[2] -= gFrames * 13;
-            else o->color[2] = 0;
-            color[0] = (u16)o->color[0] >> 4;
-            color[1] = (u16)o->color[1] >> 4;
-            color[2] = (u16)o->color[2] >> 4;
-            modelSetColor((s32)o->model, color);
-            modelSetFlags((s32)o->model, 2);
-            modelSetBlend((s32)o->model, 1);
-            modelDraw(o->model, gOt);
-            modelSetColor((s32)o->model, color);
-            modelSetBlend((s32)o->model, 2);
-            modelDraw(o->model, gOt);
+            if (shard->color[0] > 0) shard->color[0] -= gFrames * 13;
+            else shard->color[0] = 0;
+            if (shard->color[1] > 0) shard->color[1] -= gFrames * 13;
+            else shard->color[1] = 0;
+            if (shard->color[2] > 0) shard->color[2] -= gFrames * 13;
+            else shard->color[2] = 0;
+            color[0] = (u16)shard->color[0] >> 4;
+            color[1] = (u16)shard->color[1] >> 4;
+            color[2] = (u16)shard->color[2] >> 4;
+            modelSetColor((s32)shard->model, color);
+            modelSetFlags((s32)shard->model, 2);
+            modelSetBlend((s32)shard->model, 1);
+            modelDraw(shard->model, gOt);
+            modelSetColor((s32)shard->model, color);
+            modelSetBlend((s32)shard->model, 2);
+            modelDraw(shard->model, gOt);
         }
     }
-    o->time += gFrames;
-    if (o->duration < o->time) taskFree(o);
+    shard->time += gFrames;
+    if (shard->duration < shard->time) taskFree(shard);
 }
 
 /* Start the task of a piece of ground that breaks out: how long it waits and lasts, its speed and place. */
-void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number) {
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *pos, s32 wait, s32 duration, s32 slideEnd, s32 number) {
     GroundPieceStart *t;
 
     if (u == 0) {
@@ -539,7 +539,7 @@ void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 wait, s32 
         t->model = model;
         meshCenter(model, (s32 *)t->center);
         t->speed = *r;
-        t->pos = *p;
+        t->pos = *pos;
         t->rotX = 0;
         t->rotY = 0;
         t->rotZ = 0;

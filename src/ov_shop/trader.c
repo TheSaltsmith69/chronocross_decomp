@@ -128,12 +128,12 @@ void traderLoadTables(s32 mode) {
 }
 
 /* As shopCountInGrid. */
-s32 traderCountInGrid(s32 ch, s32 item, Element *tab) {
+s32 traderCountInGrid(s32 character, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = gSave.chars[ch].gridOpen;
-    u16 *list = gSave.chars[ch].grid;
+    u16 *mask = gSave.chars[character].gridOpen;
+    u16 *list = gSave.chars[character].grid;
 
     if (item == 0) {
         return 0;
@@ -146,7 +146,7 @@ s32 traderCountInGrid(s32 ch, s32 item, Element *tab) {
                     v &= 0x3FFF;
                     if (v == item) {
                         if ((tab[v].flags & 0x30) == 0x10) {
-                            n += gridUsesGet(ch, k);
+                            n += gridUsesGet(character, k);
                         } else {
                             n++;
                         }
@@ -423,7 +423,7 @@ void traderDrawInfo(void) {
 }
 
 /* The list of elements to give; those of a wrong color are dark. It does not return a value though declared so. */
-s32 traderDrawElements(s32 sel, s32 a) {
+s32 traderDrawElements(s32 sel, s32 unusedArg) {
     u8 unused[0x18]; /* FAKE: unused stack slot */
     u8 buf[0x20];
     u8 text[0x38];

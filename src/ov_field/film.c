@@ -7,8 +7,8 @@
 typedef struct { s32 xy, wh; } RectWords;
 /* the library in libpress.c */
 void DecDCTvlcBuild(void *table);
-void DecDCTin(void *codes, s32 mode);
-void DecDCTout(void *dots, s32 size);
+void DecDCTin(void *buf, s32 mode);
+void DecDCTout(void *buf, s32 size);
 void DecDCTvlcSize(s32 size);                    /* DecDCTvlcSize2 */
 s32 DecDCTvlc(void *picture, void *codes, void *table);   /* DecDCTvlc2 */
 extern volatile u32 D_1F801098;                  /* control of the DMA from the MDEC */

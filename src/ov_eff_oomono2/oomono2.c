@@ -66,7 +66,7 @@ void resourceMake(ActorFileHead *);
 
 void chainStart(EffectMsg *eff);
 void commandCtrl(EffectMsg *msg);
-void actorLoadTask(ActorLoad *p);
+void actorLoadTask(ActorLoad *load);
 void programStart(void);
 void chainClear(u8 *parts);
 s32 chainLengthPrev(ChainPoint *nodes, s32 n);
@@ -78,8 +78,8 @@ void chainStep(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainStepShort(ChainPoint *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainFollow(SVECTOR *parts, s32 gap, s32 gravity, SVECTOR *origin);
 void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor);
-void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d);
-void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d);
+void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *end);
+void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *end);
 void chainDraw(ChainPoint *point, s32 *ot);
 void chainPlace(s32 slot, VECTOR *place);
 void chainLaunch(s32 slot);
@@ -190,27 +190,27 @@ void commandCtrl(EffectMsg *msg) {
 
 /* Task: load the actor of the effect in the background: first its pictures, then the actor itself. When it is there,
  * let it, the casters and the targets play their scripts and start the script of the effect. */
-void actorLoadTask(ActorLoad *p) {
+void actorLoadTask(ActorLoad *load) {
     ActorFileHead *head;
     Actor *actor;
     BattleChar *who;
     s32 n, i;
 
     if (filesLoading() == 0) {
-        if (p->step == 0) {
+        if (load->step == 0) {
             if (gWho->hitKind != 2) {
-                imagesLoad(p->data, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
+                imagesLoad(load->data, 1, 0x1C0, 0x100, 1, 0x100, 0xEE);
                 DrawSync(0);
             }
-            memFree(p->data);
-            p->step++;
+            memFree(load->data);
+            load->step++;
             fileSetDirectory(0xE);
-            n = fileSize(p->file + 3);
+            n = fileSize(load->file + 3);
             memNameNext(gActorMemName);
-            p->data = memAlloc(n + 0x10, 1, 6);
-            fileLoad(p->file + 3, p->data + 1, 0);
+            load->data = memAlloc(n + 0x10, 1, 6);
+            fileLoad(load->file + 3, load->data + 1, 0);
         } else {
-            head = p->data;
+            head = load->data;
             memClear(head, 0x10);
             resourceInit((Resource *)head);
             ((ResourceBits *)&head->flags)->a = 0xB;
@@ -248,7 +248,7 @@ void actorLoadTask(ActorLoad *p) {
                 }
             }
             timelineStartByName(0x656E696C);
-            taskFree(p);
+            taskFree(load);
             semaphoreDown();
             gWho = lookupCaster(0);
             if (gWho->hitKind == 2) {
@@ -468,14 +468,14 @@ void chainSwing(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
 }
 
 /* Let a chain fall: gravity (ten times as much for the first point), and no point goes below the ground. */
-void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d) {
+void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *end) {
     SVECTOR v;
     SVECTOR oldPos;
     s32 i;
 
-    v.vx = gChainTarget.vx - d->vx;
-    v.vy = gChainTarget.vy - d->vy;
-    v.vz = gChainTarget.vz - d->vz;
+    v.vx = gChainTarget.vx - end->vx;
+    v.vy = gChainTarget.vy - end->vy;
+    v.vz = gChainTarget.vz - end->vz;
     for (i = 0x3A; i >= 0; i--) {
         oldPos = point[i].p;
         if (i == 0) {
@@ -502,7 +502,7 @@ void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d) {
             }
         }
     }
-    point[0x3B].p = *d;
+    point[0x3B].p = *end;
     for (i = 1; i < 0x3A; i++) {
         chainPullToPrev(point, gap, i);
     }
@@ -510,12 +510,12 @@ void chainDrop(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d) {
 
 /* Move a chain whose end flies to the target: until the time is up the first point moves on in a straight line, then
  * it sticks to the target. The points between follow, first from the front, then from the back. */
-void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *d) {
+void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *end) {
     VECTOR targetPos;
     SVECTOR oldPos;
     s32 i;
 
-    point[0x3B].p = *d;
+    point[0x3B].p = *end;
     if (gShootTime < gShootFrames) {
         point->p.vy += gShootSpeed.vy * gFrames;
         point->p.vx += gShootSpeed.vx * gFrames;

@@ -30,7 +30,7 @@ extern s32 CloseEvent(s32 event);
 extern s32 EnableEvent(s32 event);
 extern s32 DisableEvent(s32 event);
 s32 soundTick(void);
-void reverbSetMode(s32 mode);
+void reverbSetMode(s32 wanted);
 s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr);
 
 /* Put instruments in the list; their sounds are at spuAddr. */

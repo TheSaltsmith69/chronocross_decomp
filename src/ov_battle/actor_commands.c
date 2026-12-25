@@ -42,9 +42,9 @@ extern struct { s16 n; } FRAMES asm("gFrames"); /* FAKE: as a struct the loads s
     } \
 }
 #define curvePoint(p, k) { \
-    p.vx = (q[0].vx * w[k] + q[1].vx * w[k + 1] + q[2].vx * w[k + 2]) >> 16; \
+    p.vx = (curve[0].vx * w[k] + curve[1].vx * w[k + 1] + curve[2].vx * w[k + 2]) >> 16; \
     p.vy = 0; \
-    p.vz = (q[0].vz * w[k] + q[1].vz * w[k + 1] + q[2].vz * w[k + 2]) >> 16; \
+    p.vz = (curve[0].vz * w[k] + curve[1].vz * w[k + 1] + curve[2].vz * w[k + 2]) >> 16; \
 }
 
 #define getCasterOrTarget(c, arg) { if (arg[1] == 0) c = lookupCaster(arg[2]); else c = lookupTarget(arg[2]); }
@@ -95,14 +95,14 @@ void ovalTask(OvalTask *task);
 void hopTask(HopTask *task);
 void rotTask(RotTask *task);
 
-/* Where the shadow of b falls on the ground, with the light at a; not farther than 0xC00. */
-void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o) {
+/* Where the shadow of a point falls on the ground, with this light; not farther than 0xC00. */
+void shadowOnGround(SVECTOR *light, SVECTOR *point, SVECTOR *out) {
     VECTOR squares, unit;
     s32 r;
 
-    squares.vx = b->vx - a->vx;
-    squares.vy = b->vy - a->vy;
-    squares.vz = b->vz - a->vz;
+    squares.vx = point->vx - light->vx;
+    squares.vy = point->vy - light->vy;
+    squares.vz = point->vz - light->vz;
     if ((__builtin_abs(squares.vx) > 0x4000) | (__builtin_abs(squares.vy) > 0x4000) | (__builtin_abs(squares.vz) > 0x4000)) {
         squares.vx = 0;
         squares.vy = 0x1000;
@@ -114,7 +114,7 @@ void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o) {
     r = SquareRoot0(squares.vx + squares.vz);
     if (unit.vy > 0) {
         if (r > 0x20) {
-            r = b->vy * r / (a->vy - b->vy);
+            r = point->vy * r / (light->vy - point->vy);
             if (r > 0xC00) {
                 r = 0xC00;
             }
@@ -124,14 +124,14 @@ void shadowOnGround(SVECTOR *a, SVECTOR *b, SVECTOR *o) {
     } else {
         r = 0xC00;
     }
-    o->vx = b->vx + (unit.vx * r >> 12);
-    o->vy = 0;
-    o->vz = b->vz + (unit.vz * r >> 12);
+    out->vx = point->vx + (unit.vx * r >> 12);
+    out->vy = 0;
+    out->vz = point->vz + (unit.vz * r >> 12);
 }
 
-/* Draw one side of a small shadow: a curve from q[0] to q[2] that bends to q[1], with the middle
+/* Draw one side of a small shadow: a curve from curve[0] to curve[2] that bends to curve[1], with the middle
  * of the shadow as four triangles. Each has its own draw mode: subtract from what is there. */
-void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q) {
+void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve) {
     SVECTOR corner, nextCorner;
     s32 w[16];
     s32 flg, z0, z1, z2;
@@ -195,7 +195,7 @@ void shadowDrawSideSmall(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q) {
 }
 
 /* The same for a big shadow: each triangle is cut into a small one and three quads. */
-void shadowDrawSideBig(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *q) {
+void shadowDrawSideBig(Actor *actor, u32 *ot, SVECTOR *middle, SVECTOR *curve) {
     s32 col[4];
     SVECTOR points[7];
     SVECTOR corner, nextCorner, stepA, stepB;
@@ -421,21 +421,21 @@ s32 scriptMirrorOff(Actor *actor) {
     return 1;
 }
 
-/* For debugging: command `by` has stopped a movement. Prints nothing in the finished game. */
-void debugStopped(char *what, char *by) {
+/* For debugging: the command stopper has stopped a movement. Prints nothing in the finished game. */
+void debugStopped(char *what, char *stopper) {
 }
 
 INCLUDE_RODATA("asm/ov_battle/nonmatchings/actor_commands", gDebugStoppedText);
 
-/* Stop the moves of an actor in a straight line. by: who stops them, for the debug message. */
-void stopMove(Actor *actor, char *by) {
+/* Stop the moves of an actor in a straight line. stopper: who stops them, for the debug message. */
+void stopMove(Actor *actor, char *stopper) {
     ActorTask *task = 0;
 
     while ((task = actorTaskNext(task, moveTask)) != 0) {
         ActorTask *prev = task->prev;
 
         if (task->actor == actor) {
-            debugStopped("Move", by);
+            debugStopped("Move", stopper);
             actorTaskEnd(task);
             task = prev;
         }
@@ -443,25 +443,25 @@ void stopMove(Actor *actor, char *by) {
 }
 
 /* Unlike the others, this one only says it: the hop goes on. */
-void reportHop(Actor *actor, char *by) {
+void reportHop(Actor *actor, char *stopper) {
     ActorTask *task = 0;
 
     while ((task = actorTaskNext(task, hopTask)) != 0) {
         if (task->actor == actor) {
-            debugStopped("Hop", by);
+            debugStopped("Hop", stopper);
         }
     }
 }
 
 /* Stop its moves along an oval. */
-void stopOvalMove(Actor *actor, char *by) {
+void stopOvalMove(Actor *actor, char *stopper) {
     ActorTask *task = 0;
 
     while ((task = actorTaskNext(task, ovalTask)) != 0) {
         ActorTask *prev = task->prev;
 
         if (task->actor == actor) {
-            debugStopped("OvalMove", by);
+            debugStopped("OvalMove", stopper);
             actorTaskEnd(task);
             task = prev;
         }
@@ -469,14 +469,14 @@ void stopOvalMove(Actor *actor, char *by) {
 }
 
 /* Stop its rotations. */
-void stopRotation(Actor *actor, char *by) {
+void stopRotation(Actor *actor, char *stopper) {
     ActorTask *task = 0;
 
     while ((task = actorTaskNext(task, rotTask)) != 0) {
         ActorTask *prev = task->prev;
 
         if (task->actor == actor) {
-            debugStopped("Rotation", by);
+            debugStopped("Rotation", stopper);
             actorTaskEnd(task);
             task = prev;
         }

@@ -336,12 +336,12 @@ void shopLoadTables(s32 mode) {
 }
 
 /* How many of an element a character has in the grid. One of those that get used up counts with its number. */
-s32 shopCountInGrid(s32 ch, s32 item, Element *tab) {
+s32 shopCountInGrid(s32 character, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
-    u16 *mask = gSave.chars[ch].gridOpen;
-    u16 *list = gSave.chars[ch].grid;
+    u16 *mask = gSave.chars[character].gridOpen;
+    u16 *list = gSave.chars[character].grid;
 
     if (item == 0) {
         return 0;
@@ -354,7 +354,7 @@ s32 shopCountInGrid(s32 ch, s32 item, Element *tab) {
                     v &= 0x3FFF;
                     if (v == item) {
                         if ((tab[v].flags & 0x30) == 0x10) {
-                            n += gridUsesGet(ch, k);
+                            n += gridUsesGet(character, k);
                         } else {
                             n++;
                         }
@@ -682,9 +682,9 @@ void shopDrawInfo(void) {
     }
 }
 
-/* The list of elements with prices; md: 0: to buy, 1: to sell (a quarter). Two names are drawn each frame until
+/* The list of elements with prices; mode: 0: to buy, 1: to sell (a quarter). Two names are drawn each frame until
  * all 11 are there. It does not return a value though declared so. */
-s32 shopDrawList(s32 sel, s32 md) {
+s32 shopDrawList(s32 sel, s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     u8 digits[0x28];
     u8 w[0x70];
@@ -714,7 +714,7 @@ s32 shopDrawList(s32 sel, s32 md) {
             if (n > 0) {
                 name = shopArchiveText(4, n);
                 shopDrawName(name, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, textColor);
-                if (md == 0)
+                if (mode == 0)
                     formatText(digits, "%5d", gShopElementUses[n].price);
                 else
                     formatText(digits, "%5d", gShopElementUses[n].price / 4);

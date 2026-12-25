@@ -702,7 +702,7 @@ extern u32 gControllers;           /* buttons */
 extern u16 gPadRepeat;           /* buttons just pressed, repeating */
 void startModeSet(s32);          /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void settingsReset(void);        /* back to a new game's settings */
-void controllerSetVibration(s32 on); /* set gVibrationOn */
+void controllerSetVibration(s32 isOn); /* set gVibrationOn */
 s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
 void filesCancel(void);
 s32 _card_info(s32 port);
@@ -788,7 +788,7 @@ s32 NormalClip(s32 sxy0, s32 sxy1, s32 sxy2);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void timLoad(s32 *tim);
-void timLoadAt(void *image, s32 clutX, s32 clutY, s32 x, s32 y);
+void timLoadAt(void *file, s32 clutX, s32 clutY, s32 x, s32 y);
 u32 unpackedSize(void *);        /* size of the data in a file */
 void effectsReset(void);
 void memSetKind(s32);
@@ -1106,7 +1106,7 @@ extern s32 gHandFrame; /* 0 to 31, for the moving hand */
 extern Font *gMenuFont; /* font of the menus */
 
 void areaSetUp(void);
-void fightersClear(s32 kind);
+void fightersClear(s32 list);
 void fieldStateClear(void);
 void areaFree(void);
 void fieldButtonsClear(void);
@@ -1115,7 +1115,7 @@ void matrixUnit(MATRIX *matrix);
 void matrixCopyMove(MATRIX *matrix, MATRIX *from);
 void matrixCopyTurn(MATRIX *matrix, MATRIX *from);
 void frameTimeStart(void);
-void menuProgramLoad(s32 file);
+void menuProgramLoad(s32 program);
 s32 areaLoadAhead(s32 area);
 void partyModelsLoad(void);
 void partyModelsFree(void);
@@ -1129,7 +1129,7 @@ s32 areaLeave(void);
 void fieldInit(void);
 void areaMemoryMake(void);
 void fieldFilesUnpack(void);
-void placeSoundVolume(s32 object, s32 volume, s32 frames);
+void placeSoundVolume(s32 id, s32 target, s32 frames);
 void placeSoundAdd(s32 object, s32 sound, s32 x, s32 z, s32 y, s32 volume, s32 once);
 void placeSoundsClear(void);
 void *areaSoundGet(s32 n);
@@ -1154,10 +1154,10 @@ void bgStpOff(void);
 void wavesChange(s32, s32, s32, s32, s32, s32, s32 frames);
 void wavesDraw(u32 *ot);
 void wavesStop(void);
-void planeHeight(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *point, VECTOR *normal);
+void planeHeight(SVECTOR *corner0, SVECTOR *corner1, SVECTOR *corner2, SVECTOR *point, VECTOR *normal);
 void triangleCenter(s32 triangle, s32 *out);
-s32 floorFind(s32 x, s32 z, SVECTOR *point, VECTOR *normal, s32 n, s32 mode);
-s32 floorWalk(FieldObject *, Vec3 *pos, Vec3 *move, SVECTOR *wall);
+s32 floorFind(s32 x, s32 z, SVECTOR *outPoint, VECTOR *outNormal, s32 wanted, s32 mode);
+s32 floorWalk(FieldObject *, Vec3 *pos, Vec3 *move, SVECTOR *out);
 s32 length3(s32 x, s32 y, s32 z);         /* length of a vector */
 s32 length2(s32 x, s32 y);
 s32 length1(s32 x);
@@ -1240,9 +1240,9 @@ void objectsDraw(u32 *ot);
 void objectsBlendMotions(void);
 void objectsAdvanceMotions(void);
 void objectsUpdateMotions(void);
-s32 objectHitsBox(s32 object);
+s32 objectHitsBox(s32 number);
 void trailAdd(s32 object, s32 n);
-s16 scriptReadShort(s32 pc);
+s16 scriptReadShort(s32 offset);
 void areaBitSet(s32 n);
 s32 areaBitIsSet(s32 n);
 void leaderToEntrance(s32 n);
@@ -1320,11 +1320,11 @@ void evTaskStart(void);
 void evParticlesStart(void);
 void evParticlesAtBone(void);
 void evParticlesAtObject(void);
-void scriptParticlesEnd(s32 flag);
+void scriptParticlesEnd(s32 atOnce);
 void evParticlesKill(void);
 void evParticlesStop(void);
-s32 objectPartyPlace(s32 n);
-s32 objectPartyPlaceOld(s32 n);
+s32 objectPartyPlace(s32 object);
+s32 objectPartyPlaceOld(s32 object);
 void evIfNotThisChar(void);
 void evVarPartyChar(void);
 void evNoShadow(void);
@@ -1362,11 +1362,11 @@ void evFadeBlack(void);
 void evDbgScreenWindow(void);
 void evUnusedFlag(void);
 void evFloorCarrySpeed(void);
-s32 thingOwned(s32 n);
-s32 thingFindOrMakeLine(s32 id);
-s32 thingFindLine(s32 id);
-void thingGive(s32 n);
-void thingTake(s32 a);
+s32 thingOwned(s32 thing);
+s32 thingFindOrMakeLine(s32 thing);
+s32 thingFindLine(s32 thing);
+void thingGive(s32 thing);
+void thingTake(s32 thing);
 void evIfMoney(void);
 void evMoney(void);
 void evThingGiveTake(void);
@@ -1407,7 +1407,7 @@ void objectWalkTo(s32 length);
 void objectWalkToObject(s32 length);
 s32 scriptArgObject(s32 n); /* argument of a script command that means an object; 0xFF: none */
 s32 keyItemOwned(s32 keyItem);    /* is it there */
-void keyItemSet(s32 keyItem, s32 on);
+void keyItemSet(s32 keyItem, s32 isOwned);
 /* piece 5: 0: free, -1: busy */
 s32 busyMenu(void);
 s32 busySaveAtEnd(void);
@@ -1432,7 +1432,7 @@ s32 busyButFace(void);
 void evAreaAfterMovie(void);
 void evAreaChange(void);
 void evMoreCommands(void);
-s32 pointInCorners(s32 a, s32 b, s32 c, s32 d, s32 point);
+s32 pointInCorners(s32 corner0, s32 corner1, s32 corner2, s32 corner3, s32 point);
 void evZoneCall(void);
 void evZoneHeightCall(void);
 void evIfInZone(void);
@@ -1485,7 +1485,7 @@ void evPartyAddWait(void);
 void partyModelMove(s32 to, s32 from);
 void partyModelsExchange(s32 one, s32 other);
 void partyObjectRemove(s32 slot);
-void partyObjectPlaceAt(s32 who, s32 at);
+void partyObjectPlaceAt(s32 who, s32 other);
 void evPartyRemove(void);
 void evIfOnGround(void);
 void evIfNear(void);
@@ -1639,8 +1639,8 @@ void soundVolumeFade(s32 tag, s32 voices, s32 frames, s32 volume);
 void actorSetMoreMotions(Actor *, void *motions);
 void *actorCreateAt(void *file, Actor *, void *);   /* make a character in this memory; returns what is behind it */
 void actorGetModelSize(Actor *, s16 *size);
-void actorFileMoveUvDown(void *model, s32, u16);
-void actorFileMoveUvUp(void *model, s32, u16);
+void actorFileMoveUvDown(void *file, s32, u16);
+void actorFileMoveUvUp(void *file, s32, u16);
 void scriptRunCommands(s32);
 void actorMakeWhiteClut(Actor *, s32, s32, s32);
 void soundPanFade(s32 tag, s32 voices, s32 frames, s32 pan);
@@ -1684,7 +1684,7 @@ void evSoftReset(void);
 void evPadShake(void);
 void gridUsesWrite(s32 place, s32 character, s32 uses);
 s32 gridUsesRead(s32 place, s32 character);
-void gridTakeAllOut(s32 m);
+void gridTakeAllOut(s32 character);
 void evPartyBreakUp(void);
 void evOwnName(void);
 void evVarSong(void);
@@ -1721,7 +1721,7 @@ void evTrailsReset(void);
 s32 bitsCountBoth(s32 bits, s32 mask);
 void evCharStrip(void);
 void evCharWeapon(void);
-void scriptGridPutLast(s32 n);
+void scriptGridPutLast(s32 level);
 void evGridLevel7(void);
 void evGridLevel5(void);
 void evGridLevel3(void);
@@ -1747,12 +1747,12 @@ void keyItemLettersMake(s32 keyItem);
 s32 keyItemNameNumber(s32 keyItem);
 s32 listHas(s32 n, u8 *list);
 void keyItemListMake(void);
-void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h);
+void polySetUv(POLY_FT4 *poly, s32 u, s32 v, s32 w, s32 h);
 s32 textBytes(u8 *text, s32 n);       /* bytes that n letters take */
 s32 letterToCapital(s32 letter);      /* as a capital */
 s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker);       /* width of a name or word */
-void timelineStartNow(void *program, u32 name);
-void timelineFrame(void *task);
+void timelineStartNow(void *script, u32 name);
+void timelineFrame(void *timeline);
 s32 soundGetVoices(void);        /* the voices of the sounds that play */
 void streamFade(s32 frames, s32 volume);     /* of a movie */
 void soundAllFadeOut(s32 frames); /* all sounds get quiet */
@@ -1781,7 +1781,7 @@ void soundPause(u32 what);        /* pause: 1: song, 2: sounds, 3: stream */
 void soundResume(u32 what);       /* go on */
 void streamStop(void);            /* the sound of a movie: stop, */
 void streamVolume(s32 volume);
-s32 streamStart(void *data, s32 size);
+s32 streamStart(void *buffer, s32 size);
 s32 streamPartLoaded(void);
 s32 *tasksPutAway(s32);
 void tasksBringBack(s32 *);
@@ -1828,20 +1828,20 @@ s32 lineListNextShop(u8 *);
 s32 charIsAvailable(s32 character); /* in the party or waiting */
 s32 elementsSort(s32 mode, s32 character, Element *);    /* sort the elements; how many */
 s32 elementListMake(s32 kind, s32 character, ElementUse *, Element *, s16 *list); /* make a list of elements; how many */
-s32 elementTakeOne(s32 element);    /* take one away */
-s32 elementAddOne(s32 element);     /* put one back */
+s32 elementTakeOne(s32 id);    /* take one away */
+s32 elementAddOne(s32 id);     /* put one back */
 s32 gridLevelList(s32 member, s32 level, s16 *list);   /* the elements of one level of the grid */
-s32 gridPlaceIndex(s32 member, s32 level, s32 n);      /* number of the slot */
+s32 gridPlaceIndex(s32 member, s32 level, s32 column);      /* number of the slot */
 s32 equipmentListMake(s32 kind, s32 side, s32 character, EquipmentUse *, Equipment *, s16 *list, s32 slot); /* make a list of equipment; how many */
-s32 equipmentTakeOne(s32 item);     /* take one away */
-s32 equipmentAddOne(s32 item);      /* put one back */
+s32 equipmentTakeOne(s32 id);     /* take one away */
+s32 equipmentAddOne(s32 id);      /* put one back */
 void listArrowDraw(s32 x, s32 y, s32 n, s32 down, void *parts);   /* arrow of a list */
 void fadeCopyFree(void);
 void fadeCopyBegin(void);
 s32 fadeCopyStep(void);
 void screenSetClip(void);
 void screenBuffersInit(void);
-void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *at, SVECTOR *up);   /* camera */
+void cameraLookAt(MATRIX *matrix, SVECTOR *from, SVECTOR *target, SVECTOR *upward);   /* camera */
 void clutClearStp(u16 *clut, s32 n);
 void imageClutLoad(void *image, s32 x, s32 y, s32 clutX, s32 clutY);
 void areaThirdFileLoad(s32);
@@ -1864,17 +1864,17 @@ void partyModelUnready(s32 slot);
 void handDraw(s32 x, s32 y, u32 *ot, s32 buffer, s32, s32);
 void handSetClut(s32, s32);
 void menuSoundPlay(s32 sound);
-void numberToDigits(s32 num, u8 *digits);
+void numberToDigits(s32 v, u8 *out);
 u8 *fieldTextGet(s32, s32);      /* a name as text */
 void rectClip(RECT *, RECT *);
-void rectCorners(SVECTOR *v, s32 x, s32 y, s32 w, s32 h);
+void rectCorners(SVECTOR *corners, s32 x, s32 y, s32 w, s32 h);
 void glyphToPicture(void *dst, Glyph *glyph, s32);
 void drawAndVblankWait(void);
 void vramClear(s32 x, s32 y, s32 w, s32 h);                  /* clear part of the VRAM */
 void vramStore(s32 x, s32 y, s32 w, s32 h, void *dst);         /* VRAM to memory */
 void vramLoad(s32 x, s32 y, s32 w, s32 h, void *src);          /* memory to VRAM */
 void settingsUse(s32);
-void timToVram(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);       /* upload a texture */
+void timToVram(void *file, s32 clutX, s32 clutY, s32 x, s32 y);       /* upload a texture */
 void columnActive(void);
 void columnInactive(void);
 void lineListStart(s32 first, u16 count);
@@ -1882,7 +1882,7 @@ void lineListAllNew(void);
 /* A list of texts to turn into textures, one each frame. Only the Japanese messages of the
  * memory card and of the smith still use it, and the USA version just throws them away. */
 void textQueueClear(void);       /* empty it */
-void textQueueAdd(char *sjis, s32 n);
+void textQueueAdd(char *text, s32 h);
 s32 textQueueAllDone(void);      /* 1: all done */
 s32 textQueueStepNoWait(void);
 s32 textQueueStep(void);         /* do one */

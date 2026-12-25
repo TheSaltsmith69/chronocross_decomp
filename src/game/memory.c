@@ -74,15 +74,15 @@ void packetBuffersMake(s32 size, s32 top) {
     gPacketEnd = buffers + gPacketBufferSize;
 }
 
-/* Start a frame with buffer i. */
-void packetBufferUse(s32 i) {
+/* Start a frame with this buffer. */
+void packetBufferUse(s32 buffer) {
     u8 *packetBuffer;
 
     gPacketsBefore[1] = gPacketStart;
     gPacketsBefore[0] = gPacket;
-    packetBuffer = gPacketBuffers[i];
-    gPacketBufferNow[0] = i;
-    gToolsPacket = gToolsPacketBuffers[i];
+    packetBuffer = gPacketBuffers[buffer];
+    gPacketBufferNow[0] = buffer;
+    gToolsPacket = gToolsPacketBuffers[buffer];
     gPacket = packetBuffer;
     gPacketStart = packetBuffer;
     gPacketEnd = packetBuffer + gPacketBufferSize - gPacketReserve - 0x400;
@@ -301,7 +301,7 @@ Resource *memAllocAt(s32 size, void *address) {
     }
 
 /* Make a block smaller. */
-void memShrink(void *p, s32 size) {
+void memShrink(void *data, s32 size) {
     MemBlock *block;
     MemBlock *next;
     MemBlock *rest;
@@ -311,15 +311,15 @@ void memShrink(void *p, s32 size) {
         u8 found = 0;
 
         func_8033B4B4();
-        findBlock(p, found)
+        findBlock(data, found)
         if (!found) {
-            errorPrint("MCB\202\315\221\266\215\335\202\265\202\334\202\271\202\361\n%x\n", p);    /* "no such MCB" */
+            errorPrint("MCB\202\315\221\266\215\335\202\265\202\334\202\271\202\361\n%x\n", data);    /* "no such MCB" */
             return;
         }
     }
-    next = blockOf(p)->next;
-    block = blockOf(p);
-    if ((u8 *)next - (u8 *)p < size) {
+    next = blockOf(data)->next;
+    block = blockOf(data);
+    if ((u8 *)next - (u8 *)data < size) {
         errorPrint("\202\305\202\251\202\242\203T\203C\203Y\202\311resize\n");    /* "resize to a big size" */
         return;
     }
@@ -328,10 +328,10 @@ void memShrink(void *p, s32 size) {
         return;
     }
     rest->kind = block->kind;
-    rest->next = blockOf(p)->next;
+    rest->next = blockOf(data)->next;
     rest->prev = linkTo(block);
     next->prev = linkTo(rest);
-    blockOf(p)->next = rest;
+    blockOf(data)->next = rest;
     if (WATCHED) {
         func_8033CAA0();
     }
@@ -339,16 +339,16 @@ void memShrink(void *p, s32 size) {
 }
 
 /* Is this a block of our memory? */
-static inline u8 isBlock(void *p) {
+static inline u8 isBlock(void *data) {
     MemBlock *b;
     u8 found = 0;
 
-    findBlock(p, found)
+    findBlock(data, found)
     return found;
 }
 
 /* Free a block, together with free ones next to it. */
-void memFree(void *p) {
+void memFree(void *data) {
     MemBlock *block, *prev, *next;
 
     if (WATCHED) {
@@ -356,16 +356,16 @@ void memFree(void *p) {
         u8 found = 0;
 
         func_8033B4B4();
-        findBlock(p, found)
+        findBlock(data, found)
         if (!found) {
-            errorPrint("free error\n%x\n", p);
+            errorPrint("free error\n%x\n", data);
             return;
         }
-    } else if (!isBlock(p)) {
+    } else if (!isBlock(data)) {
         redScreenShow();
         return;
     }
-    block = blockOf(p);
+    block = blockOf(data);
     block->kind = 0;
     if (block->prev != 0) {
         prev = prevOf(block);
@@ -389,33 +389,33 @@ void memFree(void *p) {
 }
 
 /* Move a block up to the end of the free memory after it. Returns where it is now. */
-void *memMoveUp(void *p) {
-    MemBlock *block = blockOf(p);
+void *memMoveUp(void *memory) {
+    MemBlock *block = blockOf(memory);
     MemBlock *free = block->next;
     MemBlock *x, *data;
     u8 *to;
     s32 distance, size;
 
     if (free == gMemLast) {
-        return p;
+        return memory;
     }
     if (free->kind != 0) {
-        return p;
+        return memory;
     }
     data = free + 1;
     distance = (u8 *)free->next - (u8 *)data;
     if ((u32)distance < 0x10) {
-        return p;
+        return memory;
     }
     block->next = free->next;
     x = free->next;
     x->prev = linkTo(block);
-    size = (u8 *)free - (u8 *)p;
+    size = (u8 *)free - (u8 *)memory;
     if (WATCHED) {
         func_8033CB60(free);
     }
-    to = (u8 *)p + distance;
-    memmove(to + sizeof(MemBlock), p, size);
+    to = (u8 *)memory + distance;
+    memmove(to + sizeof(MemBlock), memory, size);
     x = block;
     block = (MemBlock *)to;
     block->next = x->next;
@@ -428,7 +428,7 @@ void *memMoveUp(void *p) {
         func_8033C9A8(block);
         func_8033CAA0();
     }
-    memFree(p);
+    memFree(memory);
     return block + 1;
 }
 
@@ -553,8 +553,8 @@ void memSetStart(void *start) {
 }
 
 /* Size of a block. */
-s32 memSize(void *p) {
-    return (s32)blockOf(p)->next - (s32)p;
+s32 memSize(void *data) {
+    return (s32)blockOf(data)->next - (s32)data;
 }
 
 /* Measure the free memory. */
@@ -563,8 +563,8 @@ void memMeasure(void) {
 }
 
 /* As free. */
-void memFree2(void *p) {
-    memFree(p);
+void memFree2(void *data) {
+    memFree(data);
 }
 
 extern u8 *_spu_RXX;                /* registers of the sound processor */

@@ -147,8 +147,8 @@ u32 voicesOfMask(SoundTrack *track, u32 mask) {
 }
 
 /* Start a song from its file, only these tracks. */
-void songStart(SongFile *s, u32 msk) {
-    SongFile *newSong = s;
+void songStart(SongFile *songFile, u32 msk) {
+    SongFile *newSong = songFile;
     u32 act, bit, k;
     u8 *t, *y;
     s32 x, w, allVoices;
@@ -156,8 +156,8 @@ void songStart(SongFile *s, u32 msk) {
     SoundTrack *track;
     u32 n;
 
-    gSong->data = s;
-    act = s->tracks;
+    gSong->data = songFile;
+    act = songFile->tracks;
     if (gOldSong) bit = voicesOfMask(gOldSongTracks, gOldSong->tracks);
     else bit = 0;
     allVoices = 0xFFFFFF;
@@ -188,7 +188,7 @@ void songStart(SongFile *s, u32 msk) {
     bit = gSeqSoundVoices = 1;
     n = 0;
     track = gSongTracks;
-    startEntry = s->starts;
+    startEntry = songFile->starts;
     for (; n < 0x20; n++) {
         if (act & bit & msk) {
             k = 4;
@@ -336,7 +336,7 @@ void soundsEnd(s32 id, s32 flags) {
 }
 
 /* Put a sound in this track. During a pause it has to wait. */
-void soundTrackStart(SoundTrack *track, SoundArgs *args, u32 m, u8 *commands) {
+void soundTrackStart(SoundTrack *track, SoundArgs *args, u32 bit, u8 *commands) {
     u32 i;
 
     track->tag = args->a0;
@@ -356,23 +356,23 @@ void soundTrackStart(SoundTrack *track, SoundArgs *args, u32 m, u8 *commands) {
     soundTrackInit(track, commands);
     gVoiceSongs[track->voice.hw] = 0;
     voiceSetRelease(track->voice.hw, 5, 3);
-    gSound.playing |= m;
-    gSound.noteOff |= m;
-    m = ~m;
-    gSound.noteOn &= m;
-    gSound.notes &= m;
-    gSound.noise &= m;
-    gSound.reverb &= m;
-    gSound.pitchMod &= m;
+    gSound.playing |= bit;
+    gSound.noteOff |= bit;
+    bit = ~bit;
+    gSound.noteOn &= bit;
+    gSound.notes &= bit;
+    gSound.noise &= bit;
+    gSound.reverb &= bit;
+    gSound.pitchMod &= bit;
     if (gSoundMode & 2) {
-        m = FIRST_SOUND;
+        bit = FIRST_SOUND;
         track = gSoundTracks;
-        for (i = NSOUNDS; i != 0; i--, track++, m <<= 1) {
+        for (i = NSOUNDS; i != 0; i--, track++, bit <<= 1) {
             u32 playing = gSound.playing;
 
-            if ((playing & m) && !(track->voices & SOUND_SYSTEM)) {
-                gSound.playing = playing & ~m;
-                gSound.paused |= m;
+            if ((playing & bit) && !(track->voices & SOUND_SYSTEM)) {
+                gSound.playing = playing & ~bit;
+                gSound.paused |= bit;
             }
         }
     }

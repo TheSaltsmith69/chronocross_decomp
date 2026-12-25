@@ -634,16 +634,16 @@ void objectsTurn(void) {
 }
 
 /* What the leader touches or talks to: starts its script. To talk, the leader must look at it. */
-void leaderTouch(s32 n) {
+void leaderTouch(s32 object) {
     VECTOR delta, squares, r, r2;
     s32 op, reachX, reachZ, y, y2, x, z, t, point, i, j, k, touch, dist, ang;
 
-    y = gFieldMap.objects[n].y.h.hi;
-    y2 = y - gFieldMap.objects[n].height;
-    reachX = gFieldMap.objects[n].radius + 0x10;
-    reachZ = gFieldMap.objects[n].radius + 0x30;
-    z = gFieldMap.objects[n].z.h.hi;
-    x = gFieldMap.objects[n].x.h.hi;
+    y = gFieldMap.objects[object].y.h.hi;
+    y2 = y - gFieldMap.objects[object].height;
+    reachX = gFieldMap.objects[object].radius + 0x10;
+    reachZ = gFieldMap.objects[object].radius + 0x30;
+    z = gFieldMap.objects[object].z.h.hi;
+    x = gFieldMap.objects[object].x.h.hi;
     point = (z << 16) + x;
     t = windowWaitsForPlayer();
     touch = 0;
@@ -675,7 +675,7 @@ void leaderTouch(s32 n) {
                     if (dist < r2.vz && (gJustPressed & 0x20) && !((gFieldBits >> 1) & 1) && !(gFieldMap.objects[i].flags & 8)) {
                         if (t == 0) {
                             ang = -ratan2(delta.vz, delta.vx);
-                            ang = ((gFieldMap.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
+                            ang = ((gFieldMap.objects[object].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                             if (ang >= 0x545 && ang < 0xABC) {
                                 gJustPressed = 0;
                                 k = 2;
@@ -720,7 +720,7 @@ void leaderTouch(s32 n) {
                                             delta.vx = gFieldMap.objects[i].x.h.hi - x;
                                             delta.vz = gFieldMap.objects[i].z.h.hi - z;
                                             ang = -ratan2(delta.vz, delta.vx);
-                                            ang = ((gFieldMap.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
+                                            ang = ((gFieldMap.objects[object].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                                             if (ang >= 0x545 && ang < 0xABC) {
                                                 k = 2;
                                                 touch = 3;

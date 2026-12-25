@@ -76,8 +76,8 @@ TimHead *modelCreate(TimHead *, s32, s32);
 void modelFree(TimHead *);
 s32 groundMake(TimHead *, s32);
 
-static __inline__ s32 timSize(TimHead *o);
-void groundFileShrink(GroundFileHead *a);
+static __inline__ s32 timSize(TimHead *tim);
+void groundFileShrink(GroundFileHead *file);
 void resourceLoadNow(Resource *res);
 void groundFileLoadNow(ResourceHead *file);
 void programStart(void);
@@ -187,7 +187,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 static __inline__ s32 timSize(TimHead *o) { if (o->flags & 8) { return ((TimHead *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
 
 /* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
-void groundFileShrink(GroundFileHead *a) {
+void groundFileShrink(GroundFileHead *file) {
     GroundFileHead *lastHead = 0;
     GroundFileHead *r = 0;
     GroundFileHead *head, *copy;
@@ -197,10 +197,10 @@ void groundFileShrink(GroundFileHead *a) {
     s32 *op;
 
     DrawSync(0);
-    n = a->u.a.n;
-    op = &a->o[n - 1];
+    n = file->u.a.n;
+    op = &file->o[n - 1];
     for (i = n; i != 0; i--) {
-        head = (GroundFileHead *)(*op-- + (s32)a);
+        head = (GroundFileHead *)(*op-- + (s32)file);
         if (head->u.a.k == 0x12) {
             r = (GroundFileHead *)(gSmallGround = memAlloc(head->u.a.sz * 4 + 0xC, 1, 1));
             memcpy(r, head, head->u.a.sz * 4 + 0xC);
@@ -213,16 +213,16 @@ void groundFileShrink(GroundFileHead *a) {
                 len = timSize(tim) + 0xC;
                 copy = toolsAlloc(len);
                 memcpy(copy, head, len);
-                resourceAdd((Resource *)copy, (Resource *)a);
+                resourceAdd((Resource *)copy, (Resource *)file);
             }
         } else {
             n = i;
             break;
         }
     }
-    a->u.a.n = n;
+    file->u.a.n = n;
     if (lastHead != 0) {
-        memShrink(a, (s32)lastHead - (s32)a);
+        memShrink(file, (s32)lastHead - (s32)file);
     }
 }
 

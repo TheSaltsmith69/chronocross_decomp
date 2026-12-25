@@ -103,7 +103,7 @@ void shadowDrawActor(Actor *actor, u32 *ot) {
 }
 
 /* Shadow of an actor's triangles. */
-void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot) {
+void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *face, void *ot) {
     s32 unused[6]; /* FAKE: unused stack slot */
     u8 buf[0x100];
     s32 otz, flg, x;
@@ -115,11 +115,11 @@ void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot) {
 
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    for (i = n; i != 0; i--, f++) {
-        w = f->v01;
+    for (i = n; i != 0; i--, face++) {
+        w = face->v01;
         index0 = (s16)w >> 1;
         b = w >> 17;
-        index2 = f->v2;
+        index2 = face->v2;
         if (index0 < 0) {
             gte_ldv0(buf + ((k + index0) & 0xF8));
         } else {
@@ -165,7 +165,7 @@ void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot) {
 }
 
 /* Shadow of an actor's quads. */
-void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot) {
+void shadowActorQuads(u8 *v, s16 n, ActorFT4 *face, void *ot) {
     s32 unused[8]; /* FAKE: unused stack slot */
     DVECTOR sxy[3];
     u8 buf[0x100];
@@ -179,9 +179,9 @@ void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot) {
 
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    for (i = n; i != 0; i--, f++) {
-        w = f->v01;
-        lastTwo = f->v23;
+    for (i = n; i != 0; i--, face++) {
+        w = face->v01;
+        lastTwo = face->v23;
         index2 = lastTwo;
         index0 = (s16)w >> 1;
         b = w >> 17;
@@ -321,7 +321,7 @@ void shadowDrawModel(Model *model, u32 *ot) {
 }
 
 /* Shadow of a model's triangles. */
-void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot) {
+void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *face, void *ot) {
     SVECTOR corners[3];
     s32 unused[0xC]; /* FAKE: unused stack slot */
     s32 flg, otz, x, i;
@@ -331,10 +331,10 @@ void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot) {
     if (gPacket + n * 0x20 > gPacketEnd)
         return;
     poly = (POLY_F3 *)gPacket;
-    for (i = n; i != 0; i--, f++) {
-        corners[0] = v[f->i0];
-        corners[1] = v[f->i1];
-        corners[2] = v[f->i2];
+    for (i = n; i != 0; i--, face++) {
+        corners[0] = v[face->i0];
+        corners[1] = v[face->i1];
+        corners[2] = v[face->i2];
         gte_ldv3(&corners[0], &corners[1], &corners[2]);
         gte_rtpt();
         gte_stflg(&flg);
@@ -358,7 +358,7 @@ void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot) {
 }
 
 /* Shadow of a model's quads. */
-void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot) {
+void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *face, void *ot) {
     SVECTOR corners[4];
     s32 unused[0xC]; /* FAKE: unused stack slot */
     s32 flg, otz, x, i;
@@ -368,11 +368,11 @@ void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot) {
     if (gPacket + n * 0x24 > gPacketEnd)
         return;
     poly = (POLY_F4 *)gPacket;
-    for (i = n; i != 0; i--, f++) {
-        corners[0] = v[f->i[0]];
-        corners[1] = v[f->i[1]];
-        corners[2] = v[f->i[2]];
-        corners[3] = v[f->i[3]];
+    for (i = n; i != 0; i--, face++) {
+        corners[0] = v[face->i[0]];
+        corners[1] = v[face->i[1]];
+        corners[2] = v[face->i[2]];
+        corners[3] = v[face->i[3]];
         gte_ldv3(&corners[0], &corners[1], &corners[2]);
         gte_rtpt();
         gte_stflg(&flg);

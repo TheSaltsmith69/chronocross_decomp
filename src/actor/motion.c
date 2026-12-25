@@ -11,7 +11,7 @@ void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
 void motionBetweenPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
 void boneRestMatrix(Actor *actor, s32 bone, MATRIX *matrix);
 void boneRestWorldMatrix(Actor *actor, s32 bone, MATRIX *matrix);
-void headLookMove(Actor *actor, Bone *b, s32 bone);
+void headLookMove(Actor *actor, Bone *unused, s32 bone);
 void TransposeMatrix(MATRIX *m0, MATRIX *m1);
 void LoadAverage12(VECTOR *v0, VECTOR *v1, s32 p0, s32 p1, VECTOR *v2);
 
@@ -97,30 +97,30 @@ void actorStartMotion(Actor *actor, s32 number, s32 how) {
     }
 
 /* Change two rotations so that it is the short way from one to the other. */
-void rotShortestWay(SVECTOR *a, SVECTOR *b) {
+void rotShortestWay(SVECTOR *rotA, SVECTOR *rotB) {
     KeyVec way;
 
-    way.vx = b->vx - a->vx;
-    way.vy = b->vy - a->vy;
-    way.vz = b->vz - a->vz;
+    way.vx = rotB->vx - rotA->vx;
+    way.vy = rotB->vy - rotA->vy;
+    way.vz = rotB->vz - rotA->vz;
     if (__builtin_abs(way.vx) >= 0x1000) {
-        LESS_THAN_A_TURN(b->vx)
-        LESS_THAN_A_TURN(a->vx)
+        LESS_THAN_A_TURN(rotB->vx)
+        LESS_THAN_A_TURN(rotA->vx)
     }
     if (__builtin_abs(way.vy) >= 0x1000) {
-        LESS_THAN_A_TURN(b->vy)
-        LESS_THAN_A_TURN(a->vy)
+        LESS_THAN_A_TURN(rotB->vy)
+        LESS_THAN_A_TURN(rotA->vy)
     }
     if (__builtin_abs(way.vz) >= 0x1000) {
-        LESS_THAN_A_TURN(b->vz)
-        LESS_THAN_A_TURN(a->vz)
+        LESS_THAN_A_TURN(rotB->vz)
+        LESS_THAN_A_TURN(rotA->vz)
     }
-    way.vx = b->vx - a->vx;
-    way.vy = b->vy - a->vy;
-    way.vz = b->vz - a->vz;
-    SHORT_WAY(a->vx, b->vx, way.vx)
-    SHORT_WAY(a->vy, b->vy, way.vy)
-    SHORT_WAY(a->vz, b->vz, way.vz)
+    way.vx = rotB->vx - rotA->vx;
+    way.vy = rotB->vy - rotA->vy;
+    way.vz = rotB->vz - rotA->vz;
+    SHORT_WAY(rotA->vx, rotB->vx, way.vx)
+    SHORT_WAY(rotA->vy, rotB->vy, way.vy)
+    SHORT_WAY(rotA->vz, rotB->vz, way.vz)
 }
 
 /* The time in a motion goes on; at the end it begins again (Actor.loop) or stops. */
@@ -275,36 +275,36 @@ void actorUpdateMotion(Actor *actor) {
 }
 
 /* Turn and place of a bone: for a time that is a key frame. n: how many vectors of the frame are for the bones before it. */
-void motionKeyBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
+void motionKeyBone(Bone *boneData, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
     s16 *values;
 
     time >>= 8;
     if (time == 0) {
         values = (s16 *)&((KeyBone *)keys[0])[bone];
-        if (!p->info->flags.b.own) {
-            p->rot.vx = values[0];
-            p->rot.vy = values[1];
-            p->rot.vz = values[2];
+        if (!boneData->info->flags.b.own) {
+            boneData->rot.vx = values[0];
+            boneData->rot.vy = values[1];
+            boneData->rot.vz = values[2];
         }
-        p->pos.vx = values[3];
-        p->pos.vy = values[4];
-        p->pos.vz = values[5];
+        boneData->pos.vx = values[3];
+        boneData->pos.vy = values[4];
+        boneData->pos.vz = values[5];
         return;
     }
     if (bits[(bone * 2) >> 5] & 1) {
-        if (!p->info->flags.b.own) {
+        if (!boneData->info->flags.b.own) {
             values = (s16 *)&keys[time][n];
-            p->rot.vx = values[0];
-            p->rot.vy = values[1];
-            p->rot.vz = values[2];
+            boneData->rot.vx = values[0];
+            boneData->rot.vy = values[1];
+            boneData->rot.vz = values[2];
         }
         n++;
     }
     if (bits[(bone * 2) >> 5] & 2) {
         values = (s16 *)&keys[time][n];
-        p->pos.vx = values[0];
-        p->pos.vy = values[1];
-        p->pos.vz = values[2];
+        boneData->pos.vx = values[0];
+        boneData->pos.vy = values[1];
+        boneData->pos.vz = values[2];
     }
 }
 
@@ -360,7 +360,7 @@ void motionKeyPose(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32
     (to).vz = (from)->vz
 
 /* Turn and place of a bone: for a time between two key frames, ... */
-void motionBetweenBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
+void motionBetweenBone(Bone *boneData, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n) {
     SVECTOR rotA, rotB;
     VECTOR posA, posB;
     KeyVec *a, *b;
@@ -368,12 +368,12 @@ void motionBetweenBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s3
 
     time >>= 8;
     if (bits[(bone * 2) >> 5] & 1) {
-        if (!p->info->flags.b.own) {
+        if (!boneData->info->flags.b.own) {
             GET_KEYS(a, b, rot)
             COPY_VECTOR(rotA, a);
             COPY_VECTOR(rotB, b);
             rotShortestWay(&rotB, &rotA);
-            MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, &p->rot);
+            MIX_SVECTORS(&rotA, 0x1000 - part, &rotB, part, &boneData->rot);
         }
         n++;
     }
@@ -381,7 +381,7 @@ void motionBetweenBone(Bone *p, KeyVec **keys, u32 *bits, s32 bone, s32 time, s3
         GET_KEYS(a, b, pos)
         COPY_VECTOR(posA, a);
         COPY_VECTOR(posB, b);
-        MIX_VECTORS(&posA, 0x1000 - part, &posB, part, &p->pos);
+        MIX_VECTORS(&posA, 0x1000 - part, &posB, part, &boneData->pos);
     }
 }
 
@@ -442,11 +442,11 @@ s32 boneCountChildren(ActorFile *file, s32 bone) {
 }
 
 /* A point of the character (POINT_...) and the matrix of its bone, ... */
-void actorGetPoint(Actor *actor, s32 point, s32 *v, MATRIX **m) {
+void actorGetPoint(Actor *actor, s32 point, s32 *v, MATRIX **matrix) {
     SVECTOR *place = &actor->model->places->points[point];
 
     *v = (s32)place;
-    *m = &actor->bones[place->pad].world;
+    *matrix = &actor->bones[place->pad].world;
 }
 
 /* ... where it is in the world. */

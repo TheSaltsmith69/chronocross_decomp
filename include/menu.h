@@ -316,15 +316,15 @@ void menuSavePoint(void);         /* a place to save */
 void menuExtraLetter(s32 col, u16 *dst, s32 blk);
 void menuMakeGlyph(s32 col, u16 *buf, u16 *src);
 void menuLoadPalette(void);
-s32 menuUploadText(u8 *s, s32 pos);
-s32 menuNameWidth(u8 *s);         /* width of a name */
+s32 menuUploadText(u8 *text, s32 pos);
+s32 menuNameWidth(u8 *text);         /* width of a name */
 void menuGreyPalette(void);
-void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 cy, s32 col);
-s32 menuTextWidth(const u8 *s);         /* width of a text */
+void menuDrawLetter(s32 x, s32 y, FontLetter *letter, void *ot, s32 paletteRow, s32 col);
+s32 menuTextWidth(const u8 *str);         /* width of a text */
 void menuDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col);
 void menuTextToSjis(u8 *dst, u8 *src);
-void menuDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot);
-void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col);
+void menuDrawSmallDigits(s32 x, s32 y, u8 *text, s32 col, void *ot);
+void menuDrawFontDigits(s32 x, s32 y, u8 *text, s32 unused, s32 col);
 void menuPortraitKeep(s32 first);
 u8 *menuArchiveText(s32 table, s32 number);
 void menuDrawCursorLeft(s32 x, s32 y, s32 lit, void *ot);
@@ -332,11 +332,11 @@ void menuDrawCursorFaint(s32 x, s32 y, s32 lit, void *ot);
 void menuDrawParts(u32 *list, void *ot, s32 col, s32 blend);
 void menuDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 color);
 void menuDrawNeedle(s32 x, s32 y, s16 angle, void *ot);
-void menuDrawMember(s32 x, s32 y, s32 n, s32 type, void *ot);
-void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page);
+void menuDrawMember(s32 boxX, s32 boxY, s32 member, s32 type, void *ot);
+void menuDrawColumn(s32 n, void *ot, s32 parts, s32 page);
 void menuDrawSmallGrid(s32 x, s32 y, s32 n, void *ot);
 void menuClearOffsets(void);
-void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb);
+void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 turn, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb);
 s32 menuPortraitOf(s32 character);
 void menuDrawLineFrame(s32 x, s32 y, void *ot);
 void menuLoadFirstPortrait(s32 load);
@@ -344,7 +344,7 @@ s32 menuFirstMember(void);
 void menuFirstMemberBack(s32 load);
 void mainPageOpenCharacters(void);
 void menuPortraitRestore(void);
-void menuSetLine(s32 item);
+void menuSetLine(s32 line);
 void menuDrawBackground(u32 *ot);
 void menuDrawBackgroundWide(u32 *ot);
 void menuDrawModel(s32 x, s32 y, s32 size, Model *model, u32 *ot);
@@ -355,12 +355,12 @@ void mainPageInit(void);
 void itemRestoreVram(void);
 void cardPageInit(void);
 void cardPageRestoreVram(void);
-s32 _card_format(s32 port);       /* format a card */
-s32 menuDrawName(u8 *s, s32 x, s32 y, u32 col);    /* draw a name */
-s32 menuDrawText(const u8 *s, s32 x, s32 y, u32 col);    /* draw a text */
-void menuDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col);  /* draw numbers */
-void menuDrawDigitsWhite(s32 x, s32 y, u8 *s, void *ot);
-void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot);
+s32 _card_format(s32 channel);       /* format a card */
+s32 menuDrawName(u8 *text, s32 x, s32 y, u32 col);    /* draw a name */
+s32 menuDrawText(const u8 *text, s32 x, s32 y, u32 col);    /* draw a text */
+void menuDrawDigits(s32 x, s32 y, u8 *text, void *ot, s32 col);  /* draw numbers */
+void menuDrawDigitsWhite(s32 x, s32 y, u8 *text, void *ot);
+void menuDrawSmallDigitsWhite(s32 x, s32 y, u8 *text, void *ot);
 u8 *menuMessage(void *messages, s32 n);
 void menuDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32, s32 col);    /* draw a window part */
 void menuDrawCursor(s32 x, s32 y, s32, void *ot);  /* draw the cursor */
@@ -371,7 +371,7 @@ void cardDrawFileIcon(s32 x, s32 y, s32 n, void *ot, s32 col); /* draw the icon 
 void cardButtonsOn(void);
 void cardButtonsOff(void);
 void cardSetMessages(s32 page);
-void cardDrawBlockFrame(s32 x, s32 y, s32 n, void *ot);
+void cardDrawBlockFrame(s32 left, s32 top, s32 n, void *ot);
 s32 cardBlockIsOurs(s32 block);
 s32 cardFreeNumber(void);
 void cardDrawBlocks(s32 x, s32 y, s32 sel, void *ot);
@@ -382,14 +382,14 @@ s32 cardUploadPortraits(void);
 void cardDrawPortraits(s32 x, s32 y, void *ot);
 void cardMoveCursor(void);
 s32 cardPage(s32 buffer);
-void cardHandle(s32 op, s32 ev);
+void cardHandle(s32 op, s32 event);
 void cardStop(void);
 void cardCheck(void);
 void cardReadTable(void);
 void cardListFiles(void);
 void cardReadHeader(void);
 void saveLoad(s32 file);
-void saveWrite(s32 num, s32 exists);
+void saveWrite(s32 file, s32 exists);
 s32 menuCharacterOf(s32 character);
 void cardReadFileIcon(s32 num, void *icon, void *clut);
 void elemLockPlaces(s32 character);
@@ -401,12 +401,12 @@ s32 mainPage(void);
 void shadowOfCharacter(Actor *actor, u32 *ot);
 void shadowFlatten(Actor *actor, s16 *verts);
 void shadowDrawActor(Actor *actor, u32 *ot);
-void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *f, void *ot);
-void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot);
+void shadowActorTriangles(u8 *v, s16 n, ActorFT3 *face, void *ot);
+void shadowActorQuads(u8 *v, s16 n, ActorFT4 *face, void *ot);
 void shadowOfWeapon(Actor *actor, s32 n, u32 *ot);
 void shadowDrawModel(Model *model, u32 *ot);
-void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *f, void *ot);
-void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *f, void *ot);
+void shadowModelTriangles(SVECTOR *v, u16 n, ModelGT3 *face, void *ot);
+void shadowModelQuads(SVECTOR *v, u16 n, ModelGT4 *face, void *ot);
 BattleChar *statusCharacter();
 void statusBeginLoad(void);
 void statusRemoveEffects(void);
@@ -430,7 +430,7 @@ s32 elemCountOnLine(s32 line);
 s32 elemLevelsUp(s32 element);
 s32 elemLevel(s32 element);
 void elemTakeAll(s32 character);
-void elemDrawSmallGrid(s32 x, s32 y, s32 level, void *parts, u32 *ot);
+void elemDrawSmallGrid(s32 x, s32 y, s32 lit, void *parts, u32 *ot);
 s32 elemHighestLevel(s32 character);
 s32 elemCanUse(s32 character, s32 element);
 s32 elemFitsLevel(s32 i, s32 n);
@@ -442,11 +442,11 @@ s16 elemFillFind(s16 character, s16 level, s16 otherLevels);
 s32 elemFillLevel(s16 character, s16 level, s16 otherLevels);
 void elemFillCharacter(s32 keep);
 void elemFillParty(s32 keep);
-void elemRazzlyName(u8 *s);
+void elemRazzlyName(u8 *text);
 void elemShowList(void);
 void elemShowListLater(void);
 void elemShowListCount(void);
-s32 elemNextLevel(s32 level, s32 up);
+s32 elemNextLevel(s32 level, s32 upward);
 void elemGoToLevel(s32 level, s32 direction);
 void elemDrawLevel(void);
 void elemDraw(void);
@@ -482,7 +482,7 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h);
 void settingsDrawLoading(s32 x, s32 y);
 void settingsDrawPreview(s32 x);
 void settingsDrawBar(s32 x, s32 y, void *ot);
-void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2);
+void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 nameColor, s32 firstColor, s32 secondColor);
 void settingsDrawList(s32 x, s32 y);
 void buttonsDrawHead(s32 n, s32 x, s32 y);
 void buttonsDrawField(s32 x, s32 y);
@@ -498,7 +498,7 @@ s32 settingsPage(void);
 /* a stream of bits */
 void bitsBegin(void *data);          /* start */
 void bitsEnd(void *unused);            /* end */
-s32 bitsRead(s32 n);              /* read n bits */
+s32 bitsRead(s32 count);              /* read n bits */
 void bitsWrite(s32 v, s32 n); /* write n bits */
 void cardEventDone();
 void cardEventError();
@@ -508,10 +508,10 @@ s32 cardEventGet(void);           /* event that arrived */
 void cardEventsForget(void);      /* forget old events */
 s32 cardEventWait(void);          /* wait for the card */
 void cardEventsClear(void);
-s32 cardSync(s32 noWait, s32 *op, s32 *result);
+s32 cardSync(s32 noWait, s32 *operation, s32 *result);
 s32 cardExist(s32 port);
 s32 cardAccept(s32 port);
-s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *n);
+s32 cardGetFiles(s32 port, char *name, DIRENTRY *entry, s32 *count);
 s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size);
 s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size);
 void cardClose(void);

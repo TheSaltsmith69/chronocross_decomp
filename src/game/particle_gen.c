@@ -682,12 +682,12 @@ void genFromFile(NewGen *n) {
 }
 
 /* Fog for the characters, too. */
-void charsSetFog(s32 on) {
+void charsSetFog(s32 isOn) {
     s32 i;
     BattleChar *who;
 
-    gFogOn = on;
-    if ((u8)on != 0) {
+    gFogOn = isOn;
+    if ((u8)isOn != 0) {
         i = 0;
         while ((who = lookupChar(i++)) != 0) {
             actorSetDraw(who->actor, (void *)fighterDraw);
@@ -959,11 +959,11 @@ s32 waveValue(Wave *w, ParticleGen *gen) {
 }
 
 /* The task of callLater. */
-void callLaterTask(DelayedCall *o) {
-    o->time -= gFrames;
-    if (o->time < 0) {
-        o->func(o->arg);
-        taskFree(o);
+void callLaterTask(DelayedCall *call) {
+    call->time -= gFrames;
+    if (call->time < 0) {
+        call->func(call->arg);
+        taskFree(call);
     }
 }
 

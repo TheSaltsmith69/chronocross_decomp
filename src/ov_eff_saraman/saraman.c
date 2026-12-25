@@ -149,9 +149,9 @@ void programStart(void);
 void meshCenter(Model *mesh, VECTOR *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
 void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z);
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c);
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color);
 void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid);
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid);
 void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void commandPosition(EffectMsg *msg);
@@ -163,10 +163,10 @@ void particlePinToActor(Particle *particle);
 void programFrame();
 void programEnd(void);
 void meshDraw(Model *model, s32 ot);
-void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *f, s32 *ot);
-void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *f, s32 *ot);
-void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *f, s32 *ot);
-void meshDrawGT4(SVECTOR *v, u16 n, FaceGT4 *f, s32 *ot);
+void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *face, s32 *ot);
+void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *face, s32 *ot);
+void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *face, s32 *ot);
+void meshDrawGT4(SVECTOR *v, u16 n, FaceGT4 *face, s32 *ot);
 
 /* Effect message handler. */
 s32 programMain(s32 mode, EffectMsg *msg) {
@@ -286,17 +286,17 @@ void groundPaintModel(Model *model, Ground *ground, s32 mode, s32 x, s32 z) {
 }
 
 /* Texture coordinates and colour of a vertex from the ground cell it lies in. */
-void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *c) {
+void groundPaintVertex(s32 cellX, s32 cellZ, SVECTOR *vert, GroundCell *cell, u8 *uv_out, CVECTOR *color) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z;
     u8 u, v;
     u16 v2;
     s32 mode = gPaintMode;
 
-    cx <<= 10;
-    cz <<= 10;
-    x = vert->vx - cx;
-    z = cz - vert->vz;
+    cellX <<= 10;
+    cellZ <<= 10;
+    x = vert->vx - cellX;
+    z = cellZ - vert->vz;
     if (x == 0) {
         dx = 0;
     } else {
@@ -319,15 +319,15 @@ void groundPaintVertex(s32 cx, s32 cz, SVECTOR *vert, GroundCell *cell, u8 *uv_o
     b1 = (((cell->c[3].b - cell->c[1].b) * dy) >> 12) + cell->c[1].b;
     switch (mode) {
     case 1:
-        c->r = (((r1 - r0) * dx) >> 12) + r0;
-        c->g = (((g1 - g0) * dx) >> 12) + g0;
-        c->b = (((b1 - b0) * dx) >> 12) + b0;
+        color->r = (((r1 - r0) * dx) >> 12) + r0;
+        color->g = (((g1 - g0) * dx) >> 12) + g0;
+        color->b = (((b1 - b0) * dx) >> 12) + b0;
         break;
     case 2:
-        if (c->r == 0x80 && c->g == 0x80 && c->b == 0x80) {
-            c->r = (((r1 - r0) * dx) >> 12) + r0;
-            c->g = (((g1 - g0) * dx) >> 12) + g0;
-            c->b = (((b1 - b0) * dx) >> 12) + b0;
+        if (color->r == 0x80 && color->g == 0x80 && color->b == 0x80) {
+            color->r = (((r1 - r0) * dx) >> 12) + r0;
+            color->g = (((g1 - g0) * dx) >> 12) + g0;
+            color->b = (((b1 - b0) * dx) >> 12) + b0;
         }
         break;
     }
@@ -380,7 +380,7 @@ void groundPaintFT3(SVECTOR *verts, u16 count, ModelFT3 *tri, GroundCell *grid) 
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *face, GroundCell *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 paintX;
@@ -392,11 +392,11 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
 
     paintX = gPaintX;
     paintZ = gPaintZ;
-    for (n = count; n != 0; n--, q++) {
-        v[0] = verts[q->i[0]];
-        v[1] = verts[q->i[1]];
-        v[2] = verts[q->i[2]];
-        v[3] = verts[q->i[3]];
+    for (n = count; n != 0; n--, face++) {
+        v[0] = verts[face->i[0]];
+        v[1] = verts[face->i[1]];
+        v[2] = verts[face->i[2]];
+        v[3] = verts[face->i[3]];
         v[0].vx += 0x1400;
         v[0].vz -= 0x1400;
         v[1].vx += 0x1400;
@@ -416,12 +416,12 @@ void groundPaintFT4(SVECTOR *verts, u16 count, ModelFT4 *q, GroundCell *grid) {
         cellX = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cellZ = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = &grid[cellX + -cellZ * 10];
-        groundPaintVertex(cellX, cellZ, &v[0], cell, q->uv0, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[1], cell, q->uv1, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[2], cell, q->uv2, &q->c);
-        groundPaintVertex(cellX, cellZ, &v[3], cell, q->uv3, &q->c);
-        q->clut = cell->clut;
-        q->tpage = cell->tpage;
+        groundPaintVertex(cellX, cellZ, &v[0], cell, face->uv0, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[1], cell, face->uv1, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[2], cell, face->uv2, &face->c);
+        groundPaintVertex(cellX, cellZ, &v[3], cell, face->uv3, &face->c);
+        face->clut = cell->clut;
+        face->tpage = cell->tpage;
     }
 }
 
@@ -845,14 +845,14 @@ void meshDraw(Model *model, s32 ot) {
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the plain textured triangles of a model, with fog. */
-void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *f, s32 *ot) {
+void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *face, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, depthPart;
     PolyFT3 *poly = (PolyFT3 *)gPacket;
     s32 i;
 
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->v1], &v[f->v2], &v[f->v0]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->v1], &v[face->v2], &v[face->v0]);
         gte_rtpt();
         gte_stflg(&flg);
         if (flg < 0) continue;
@@ -862,11 +862,11 @@ void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        poly->uv0 = f->uv0;
-        poly->uv1 = f->uv1;
-        poly->uv2 = f->uv2;
+        poly->uv0 = face->uv0;
+        poly->uv1 = face->uv1;
+        poly->uv2 = face->uv2;
         gte_stdp(&depthPart);
-        DpqColor(&f->c, depthPart, &poly->c0);
+        DpqColor(&face->c, depthPart, &poly->c0);
         poly->len = 7;
         poly->c0.cd = 0x24;
         AddPrim(&ot[otz], poly);
@@ -876,35 +876,35 @@ void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *f, s32 *ot) {
 }
 
 /* Draw the plain textured quads of a model, with fog. */
-void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *f, s32 *ot) {
+void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *face, s32 *ot) {
     s32 pad[18];
     s32 flg, otz, depthPart;
     PolyFT4 *poly = (PolyFT4 *)gPacket;
     s32 i;
 
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv3(&v[f->v0], &v[f->v1], &v[f->v2]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv3(&v[face->v0], &v[face->v1], &v[face->v2]);
         gte_rtpt();
-        *&poly->uv0 = f->uv0;
-        *&poly->uv1 = f->uv1;
+        *&poly->uv0 = face->uv0;
+        *&poly->uv1 = face->uv1;
         gte_stflg(&flg);
         if (flg < 0) continue;
         gte_stsxy3_g3(poly);
         gte_avsz3();
-        *(u16 *)&poly->uv2 = ((u16 *)&f->uv2)[0];
-        poly->uv3 = ((u16 *)&f->uv2)[1];
+        *(u16 *)&poly->uv2 = ((u16 *)&face->uv2)[0];
+        poly->uv3 = ((u16 *)&face->uv2)[1];
         poly->len = 9;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        gte_ldv0(&v[f->v3]);
+        gte_ldv0(&v[face->v3]);
         gte_rtps();
         gte_stsxy(&poly->x3);
-        *&poly->uv0 = f->uv0;
-        *&poly->uv1 = f->uv1;
-        *&poly->uv2 = f->uv2;
+        *&poly->uv0 = face->uv0;
+        *&poly->uv1 = face->uv1;
+        *&poly->uv2 = face->uv2;
         gte_stdp(&depthPart);
-        DpqColor(&f->c, depthPart, &poly->c0);
+        DpqColor(&face->c, depthPart, &poly->c0);
         poly->len = 9;
         poly->c0.cd = 0x2C;
         AddPrim(&ot[otz], poly);
@@ -918,20 +918,20 @@ void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *f, s32 *ot) {
 #define gte_stopz(r0) __asm__ volatile ("swc2 $24, 0(%0)" : : "r"(r0) : "memory")
 
 /* Draw the shaded textured triangles of a model, with fog. */
-void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *f, s32 *ot) {
+void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *face, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz;
     PolyGT3 *poly = (PolyGT3 *)gPacket;
     s32 i;
 
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv0(&v[f->v1]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv0(&v[face->v1]);
         gte_rtps();
         gte_stdp(&dp0);
-        gte_ldv0(&v[f->v2]);
+        gte_ldv0(&v[face->v2]);
         gte_rtps();
         gte_stdp(&dp1);
-        gte_ldv0(&v[f->v0]);
+        gte_ldv0(&v[face->v0]);
         gte_rtps();
         gte_stdp(&dp2);
         gte_stflg(&flg);
@@ -945,12 +945,12 @@ void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *f, s32 *ot) {
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        *(u32 *)&poly->uv0 = f->uv0;
-        *(u32 *)&poly->uv1 = f->uv1;
-        *(u16 *)&poly->uv2 = f->uv2;
-        DpqColor(&f->c0, dp0, &poly->c0);
-        DpqColor(&f->c1, dp1, &poly->c1);
-        DpqColor(&f->c2, dp2, &poly->c2);
+        *(u32 *)&poly->uv0 = face->uv0;
+        *(u32 *)&poly->uv1 = face->uv1;
+        *(u16 *)&poly->uv2 = face->uv2;
+        DpqColor(&face->c0, dp0, &poly->c0);
+        DpqColor(&face->c1, dp1, &poly->c1);
+        DpqColor(&face->c2, dp2, &poly->c2);
         poly->len = 9;
         poly->c0.cd = 0x34;
         AddPrim(&ot[otz], poly);
@@ -960,24 +960,24 @@ void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *f, s32 *ot) {
 }
 
 /* Draw the shaded textured quads of a model, with fog. */
-void meshDrawGT4(SVECTOR *v, u16 n, FaceGT4 *f, s32 *ot) {
+void meshDrawGT4(SVECTOR *v, u16 n, FaceGT4 *face, s32 *ot) {
     s32 pad[18];
     s32 dp0, dp1, dp2, flg, otz, dp3;
     PolyGT4 *poly = (PolyGT4 *)gPacket;
     s32 i, x;
 
-    for (i = n; i != 0; i--, f++) {
-        gte_ldv0(&v[f->v0]);
+    for (i = n; i != 0; i--, face++) {
+        gte_ldv0(&v[face->v0]);
         gte_rtps();
         gte_stdp(&dp0);
-        gte_ldv0(&v[f->v1]);
+        gte_ldv0(&v[face->v1]);
         gte_rtps();
         gte_stdp(&dp1);
-        gte_ldv0(&v[f->v2]);
+        gte_ldv0(&v[face->v2]);
         gte_rtps();
         gte_stdp(&dp2);
-        *(u32 *)&poly->uv0 = f->uv0;
-        *(u32 *)&poly->uv1 = f->uv1;
+        *(u32 *)&poly->uv0 = face->uv0;
+        *(u32 *)&poly->uv1 = face->uv1;
         gte_stflg(&flg);
         gte_nclip();
         gte_stopz(&otz);
@@ -985,24 +985,24 @@ void meshDrawGT4(SVECTOR *v, u16 n, FaceGT4 *f, s32 *ot) {
         if (flg < 0) continue;
         gte_stsxy3_gt3(poly);
         gte_avsz3();
-        *(u16 *)&poly->uv2 = ((u16 *)&f->uv2)[0];
-        poly->uv3 = ((u16 *)&f->uv2)[1];
+        *(u16 *)&poly->uv2 = ((u16 *)&face->uv2)[0];
+        poly->uv3 = ((u16 *)&face->uv2)[1];
         poly->len = 9;
         gte_stotz(&otz);
         otz >>= gDepthShift;
         if (otz >> (0xE - gDepthShift)) continue;
-        gte_ldv0(&v[f->v3]);
+        gte_ldv0(&v[face->v3]);
         gte_rtps();
         gte_stdp(&dp3);
         gte_stsxy(&poly->x3);
         __asm__ ("" : "=m"(x)); /* FAKE: unused stack slot */
-        *(u32 *)&poly->uv0 = f->uv0;
-        *(u32 *)&poly->uv1 = f->uv1;
-        *(u32 *)&poly->uv2 = f->uv2;
-        DpqColor(&f->c0, dp0, &poly->c0);
-        DpqColor(&f->c1, dp1, &poly->c1);
-        DpqColor(&f->c2, dp2, &poly->c2);
-        DpqColor(&f->c3, dp3, &poly->c3);
+        *(u32 *)&poly->uv0 = face->uv0;
+        *(u32 *)&poly->uv1 = face->uv1;
+        *(u32 *)&poly->uv2 = face->uv2;
+        DpqColor(&face->c0, dp0, &poly->c0);
+        DpqColor(&face->c1, dp1, &poly->c1);
+        DpqColor(&face->c2, dp2, &poly->c2);
+        DpqColor(&face->c3, dp3, &poly->c3);
         poly->len = 0xC;
         poly->c0.cd = 0x3C;
         AddPrim(&ot[otz], poly);

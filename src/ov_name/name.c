@@ -42,10 +42,10 @@ void nameMakeText(void);
 void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot);
 s32 nameFrame(s32 character);
 void nameGreyPalette(void);
-void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col);
-s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col);
+void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 paletteRow, s32 col);
+s32 nameDrawText(u8 *text, s32 x, s32 y, u32 col);
 void nameLoadPalette(void);
-s32 nameUploadText(u8 *s, s32 pos);
+s32 nameUploadText(u8 *text, s32 pos);
 void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile);
 void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col);
 void nameDrawPart(s32 x, s32 y, void *parts, s32 n, u32 *ot, s32 blend, s32 col);
@@ -53,7 +53,7 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 color);
 void nameDrawButtons(s32 sel, u32 *ot, s32 flags);
 void nameDrawBackground(u32 *ot);
 void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot);
-void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb);
+void nameDrawModel(s32 x, s32 y, s32 size, s32 turn, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb);
 void nameLoadPortrait(s32 character);
 void nameSound(s32 sound);
 s32 func_801D6328(s32, s32, s32, s32, s32);   /* not in this program: that is where the menu has it. The function that calls it is not used. */
@@ -590,8 +590,8 @@ void nameGreyPalette(void) {
     memFree(dst);
 }
 
-/* Draw a letter of the font, with the palette cy lines below its own. */
-void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col) {
+/* Draw a letter of the font, with the palette so many lines (paletteRow) below its own. */
+void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 paletteRow, s32 col) {
     u32 clut = letter->clut;
     POLY_FT4 *poly = (POLY_FT4 *)gPacket;
 
@@ -606,14 +606,14 @@ void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col) 
     poly->y3 = letter->h + (letter->y + y);
     setUVWH(poly, letter->u, letter->v, letter->w, letter->h);
     *(s32 *)&poly->r0 = col;
-    poly->clut = (((clut >> 6) + cy) << 6) | (clut & 0x3F);
+    poly->clut = (((clut >> 6) + paletteRow) << 6) | (clut & 0x3F);
     poly->tpage = letter->tpage;
     setPolyFT4(poly);
     AddPrim(ot, poly);
 }
 
 /* Draw a string with the menu font (tabs, line breaks and the 0x81 xx symbols included). */
-s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
+s32 nameDrawText(u8 *text, s32 x, s32 y, u32 col) {
     u8 *rgb;
     FontLetter *letter;
     s32 w = 0;
@@ -624,36 +624,36 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gNameBrightness / 128;
     rgb[2] = rgb[2] * gNameBrightness / 128;
-    while (*s != 0) {
-        if (*s == 9) {
-            s++;
+    while (*text != 0) {
+        if (*text == 9) {
+            text++;
             w = 0x80;
-        } else if (*s == 0xD || *s == 0xA) {
-            s++;
+        } else if (*text == 0xD || *text == 0xA) {
+            text++;
             w = 0;
             h += 0x12;
         } else {
             g = -1;
-            if (*s == 0x81 && s[1] == 0x67) {
+            if (*text == 0x81 && text[1] == 0x67) {
                 g = 0x5E;
-                s++;
-            } else if (*s == 0x81 && s[1] == 0x68) {
+                text++;
+            } else if (*text == 0x81 && text[1] == 0x68) {
                 g = 0x5F;
-                s++;
-            } else if (*s == 0x81 && s[1] == 0x9B) {
+                text++;
+            } else if (*text == 0x81 && text[1] == 0x9B) {
                 g = 0x9F;
-                s++;
-            } else if ((*s == 0x81 && s[1] == 0x7E) || (*s == 0x82 && s[1] == 0x77)) {
+                text++;
+            } else if ((*text == 0x81 && text[1] == 0x7E) || (*text == 0x82 && text[1] == 0x77)) {
                 g = 0x96;
-                s++;
-            } else if ((u8)(*s - 0x30) < 10) {
-                g = *s - 0x28;
-            } else if ((u8)(*s - 0x41) < 26) {
-                g = *s - 0x2F;
-            } else if ((u8)(*s - 0x61) < 26) {
-                g = *s - 0x35;
+                text++;
+            } else if ((u8)(*text - 0x30) < 10) {
+                g = *text - 0x28;
+            } else if ((u8)(*text - 0x41) < 26) {
+                g = *text - 0x2F;
+            } else if ((u8)(*text - 0x61) < 26) {
+                g = *text - 0x35;
             } else {
-                switch (*s) {
+                switch (*text) {
                 case 0x3D:
                     g = 0x46;
                     break;
@@ -731,7 +731,7 @@ s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col) {
             } else {
                 w += 4;
             }
-            s++;
+            text++;
         }
     }
     return w;
@@ -825,7 +825,7 @@ void nameLoadPalette(void) {
 }
 
 /* Draw a Shift-JIS text with the BIOS font into place pos of the video memory; returns the number of letters. */
-s32 nameUploadText(u8 *s, s32 pos) {
+s32 nameUploadText(u8 *text, s32 pos) {
     RECT r;
     u16 buf[0x200];
     s32 n = 0;
@@ -837,16 +837,16 @@ s32 nameUploadText(u8 *s, s32 pos) {
     for (i = 0x1FF; i >= 0; i--) {
         buf[i] = 0;
     }
-    while (*s != 0) {
-        if ((s8)*s < 0 || *s == ' ' || (*s >= '0' && *s <= '9')) {
-            if (*s == ' ') {
+    while (*text != 0) {
+        if ((s8)*text < 0 || *text == ' ' || (*text >= '0' && *text <= '9')) {
+            if (*text == ' ') {
                 code = 0x4081;
-                s++;
-            } else if (*s >= '0' && *s <= '9') {
-                code = ((*s++ + 0x1F) << 8) | 0x82;
+                text++;
+            } else if (*text >= '0' && *text <= '9') {
+                code = ((*text++ + 0x1F) << 8) | 0x82;
             } else {
-                code = s[0] | (s[1] << 8);
-                s += 2;
+                code = text[0] | (text[1] << 8);
+                text += 2;
             }
             g = biosFontGet((code >> 8) | ((code & 0xFF) << 8));
             if (g != -1) {
@@ -862,7 +862,7 @@ s32 nameUploadText(u8 *s, s32 pos) {
                 DrawSync(0);
             }
         } else {
-            s++;
+            text++;
         }
     }
     if (n & 7) {
@@ -1019,7 +1019,7 @@ void nameTextToSjis(u8 *dst, u8 *src) {
 }
 
 /* Draw digits, 12 pixels each. */
-void nameDrawDigits(s32 x, s32 y, u8 *s, u32 *ot) {
+void nameDrawDigits(s32 x, s32 y, u8 *text, u32 *ot) {
     s32 n;
     s32 col;
 
@@ -1027,21 +1027,21 @@ void nameDrawDigits(s32 x, s32 y, u8 *s, u32 *ot) {
     ((u8 *)&col)[0] = ((u8 *)&col)[0] * gNameBrightness / 128;
     ((u8 *)&col)[1] = ((u8 *)&col)[1] * gNameBrightness / 128;
     ((u8 *)&col)[2] = ((u8 *)&col)[2] * gNameBrightness / 128;
-    while (*s != 0) {
-        if (*s >= '0' && *s <= '9') {
+    while (*text != 0) {
+        if (*text >= '0' && *text <= '9') {
             n = 0;
-            if (*s != '0') {
-                n = *s - '0';
+            if (*text != '0') {
+                n = *text - '0';
             }
             shapeDraw(x, y, gNameTextures, n + 9, ot, 0, col);
         }
-        s++;
+        text++;
         x += 0xC;
     }
 }
 
 /* Draw small digits, commas and colons, 8 pixels each. */
-void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
+void nameDrawSmallDigits(s32 x, s32 y, u8 *text, s32 col, u32 *ot) {
     u8 *rgb;
     s32 letter;
     s32 glyph;
@@ -1050,7 +1050,7 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
     rgb = (u8 *)&col;
     rgb[1] = rgb[1] * gNameBrightness / 128;
     rgb[2] = rgb[2] * gNameBrightness / 128;
-    letter = *s;
+    letter = *text;
     if (letter != 0) {
         do {
             if ((u32)(letter - '0') < 11 || letter == ',') {
@@ -1061,12 +1061,12 @@ void nameDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, u32 *ot) {
                 } else if ((u8)letter == ',') {
                     glyph = 11;
                 } else {
-                    glyph = *s - '0';
+                    glyph = *text - '0';
                 }
                 shapeDraw(x, y, gNameTextures, glyph + 0x15, ot, 0, col);
             }
-            s++;
-            letter = *s;
+            text++;
+            letter = *text;
             x += 8;
         } while (letter != 0);
     }
@@ -1338,7 +1338,7 @@ void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot) {
 }
 
 /* Draw a model at a place of the screen. */
-void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb) {
+void nameDrawModel(s32 x, s32 y, s32 size, s32 turn, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb) {
     VECTOR t;
     SVECTOR rot = {0};
     VECTOR scale = {0x1000, 0x1000, 0x1000};
@@ -1351,7 +1351,7 @@ void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
     if (narrow) {
         scale.vx = 0xCCC;
     }
-    rot.vz = rz;
+    rot.vz = turn;
     scale.vx = scale.vx * size >> 12;
     scale.vy = scale.vy * size >> 12;
     scale.vz = scale.vz * size >> 12;

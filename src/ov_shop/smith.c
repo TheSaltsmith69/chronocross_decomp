@@ -109,9 +109,9 @@ void smithLoop(s32 mode) {
 }
 
 /* The smith's messages in Japanese, for textQueueAdd, which throws them away in this version. */
-void smithSayJapanese(s32 a) {
+void smithSayJapanese(s32 message) {
     textQueueClear();
-    switch (a) {
+    switch (message) {
     case 0:
         textQueueAdd("\x82\xC7\x82\xF1\x82\xC8\x82\xB2\x97\x70\x8C\x8F\x82\xC5\x82\xB7\x82\xA9\x81\x48", 0x40); /* What can I do for you? */
         break;
@@ -416,7 +416,7 @@ void smithMakeForgeList(s16 *stock, s16 *list, s32 kind) {
 
 /* Make the list of the items of one kind that can be taken apart or sold, also those in use. It does not
  * return a value though declared so. */
-s32 smithMakeItemList(s16 *list, s32 m) {
+s32 smithMakeItemList(s16 *list, s32 kind) {
     s32 v[4];
     s32 i, j, k, n, nothing;
 
@@ -426,7 +426,7 @@ s32 smithMakeItemList(s16 *list, s32 m) {
         list[i] = nothing;
     }
     for (i = 0; i < 0x180; i++) {
-        if (gSave.items[i] != 0 && (gSmithItems[gSave.items[i]].kind & 0xF) == m) {
+        if (gSave.items[i] != 0 && (gSmithItems[gSave.items[i]].kind & 0xF) == kind) {
             if (gSmithPage == 0x20) {
                 if (gSmithItems[gSave.items[i]].flags & 0x20) {
                     continue;
@@ -442,7 +442,7 @@ s32 smithMakeItemList(s16 *list, s32 m) {
     }
     for (i = 0; i < 0x2C; i++) {
         if (charIsAvailable(i) != 0) {
-            switch (m) {
+            switch (kind) {
             case 0:
                 v[0] = gSave.chars[i].weapon;
                 n = 1;

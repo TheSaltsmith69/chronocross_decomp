@@ -102,8 +102,8 @@ u16 fighterBitsWithout(u8 i) {
 }
 
 /* Is the bit of this fighter set? */
-u16 hasFighterBit(u16 m, u8 i) {
-    return gFighterBits[i] & m;
+u16 hasFighterBit(u16 bits, u8 i) {
+    return gFighterBits[i] & bits;
 }
 
 /* Bits of a status. */
@@ -117,8 +117,8 @@ u32 statusBitsWithout(u8 i) {
 }
 
 /* Is this status bit set? */
-u32 hasStatusBit(u32 m, u8 i) {
-    return m & gStatusBits[i];
+u32 hasStatusBit(u32 bits, u8 i) {
+    return bits & gStatusBits[i];
 }
 
 /* The nine digits of a number, 0xFF for zeros in front. */
@@ -642,7 +642,7 @@ void smallLetterToPicture(s32 letter, s32 shift, u16 *dst) {
 /* Draw a text of an element into the video memory, line y: its name (12 letters) or its help (24). Four
  * letters share a picture, a bit of each pixel for each; the palette shows the right one. Gives the
  * width of the text. */
-u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
+u8 smallTextToVram(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2, u16 *picture3, u16 *picture4, u16 *picture5) {
     RECT r;
     s32 x, n, i, j, letter;
     u8 help, go, total;
@@ -667,27 +667,27 @@ u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 
                     letter = *text++ - ' ';
                     switch (i) {
                     case 0:
-                        smallLetterToPicture(letter, j, a);
+                        smallLetterToPicture(letter, j, picture0);
                         total += gLetterWidths[letter];
                         break;
                     case 1:
-                        smallLetterToPicture(letter, j, b);
+                        smallLetterToPicture(letter, j, picture1);
                         total += gLetterWidths[letter];
                         break;
                     case 2:
-                        smallLetterToPicture(letter, j, c);
+                        smallLetterToPicture(letter, j, picture2);
                         total += gLetterWidths[letter];
                         break;
                     case 3:
-                        smallLetterToPicture(letter, j, d);
+                        smallLetterToPicture(letter, j, picture3);
                         total += gLetterWidths[letter];
                         break;
                     case 4:
-                        smallLetterToPicture(letter, j, e);
+                        smallLetterToPicture(letter, j, picture4);
                         total += gLetterWidths[letter];
                         break;
                     case 5:
-                        smallLetterToPicture(letter, j, f);
+                        smallLetterToPicture(letter, j, picture5);
                         total += gLetterWidths[letter];
                         break;
                     }
@@ -704,22 +704,22 @@ u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 
         r.h = 12;
         switch (i) {
         case 0:
-            LoadImage(&r, a);
+            LoadImage(&r, picture0);
             break;
         case 1:
-            LoadImage(&r, b);
+            LoadImage(&r, picture1);
             break;
         case 2:
-            LoadImage(&r, c);
+            LoadImage(&r, picture2);
             break;
         case 3:
-            LoadImage(&r, d);
+            LoadImage(&r, picture3);
             break;
         case 4:
-            LoadImage(&r, e);
+            LoadImage(&r, picture4);
             break;
         case 5:
-            LoadImage(&r, f);
+            LoadImage(&r, picture5);
             break;
         }
     }
@@ -727,13 +727,13 @@ u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 
 }
 
 /* The same as smallTextToVram. */
-void smallTextToVram2(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
-    smallTextToVram(str, a, b, y, name, c, d, e, f);
+void smallTextToVram2(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2, u16 *picture3, u16 *picture4, u16 *picture5) {
+    smallTextToVram(str, picture0, picture1, y, name, picture2, picture3, picture4, picture5);
 }
 
 /* The same with the memory of the help texts. */
-u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
-    smallTextToVram(str, a, b, y, name, c, gHelpMemory1[0], gHelpMemory2[0], gHelpMemory3[0]); /* BUG: no return, but the value is still there */
+u8 smallTextToVram3(s32 str, u16 *picture0, u16 *picture1, s32 y, u8 name, u16 *picture2) {
+    smallTextToVram(str, picture0, picture1, y, name, picture2, gHelpMemory1[0], gHelpMemory2[0], gHelpMemory3[0]); /* BUG: no return, but the value is still there */
 }
 
 /* The names of the row that is chosen, three each frame. */

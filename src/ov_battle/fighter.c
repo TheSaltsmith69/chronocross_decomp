@@ -55,8 +55,8 @@ void gridLayOut(void) {
 }
 
 /* A third. */
-static __inline__ s32 third(s32 a) {
-    return a / 3;
+static __inline__ s32 third(s32 number) {
+    return number / 3;
 }
 
 /* Add up what the equipment gives. */

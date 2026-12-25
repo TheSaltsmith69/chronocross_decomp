@@ -82,8 +82,8 @@ void *toolsAlloc(s32 size);
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
 void dbgSetNarrow(s32);
-void modelFileVertsSize(void *weapon, s32 *size);
-void actorCountFaces(Actor *, s32 *n); /* adds up how much there is to draw */
+void modelFileVertsSize(void *file, s32 *size);
+void actorCountFaces(Actor *, s32 *faces); /* adds up how much there is to draw */
 void initActors(void);
 
 /* battle program */
@@ -337,8 +337,8 @@ void enctLoadGround(void) {
 }
 
 /* A third. */
-static __inline__ s32 third(s32 a) {
-    return a / 3;
+static __inline__ s32 third(s32 number) {
+    return number / 3;
 }
 
 /* What the equipment of a fighter comes to: 0 weapon, 1 armor, 2 to 4 accessories. */

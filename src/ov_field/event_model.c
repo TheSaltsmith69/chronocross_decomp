@@ -392,18 +392,18 @@ void partyObjectRemove(s32 slot) {
 }
 
 /* Put the object of one party member where that of another is. */
-void partyObjectPlaceAt(s32 who, s32 at) {
-    if (at == 0xFF || who == 0xFF) {
+void partyObjectPlaceAt(s32 who, s32 other) {
+    if (other == 0xFF || who == 0xFF) {
         return;
     }
-    gFieldMap.objects[gPartyObjects[who]].x.w = gFieldMap.objects[gPartyObjects[at]].x.w;
-    gFieldMap.objects[gPartyObjects[who]].y.w = gFieldMap.objects[gPartyObjects[at]].y.w;
-    gFieldMap.objects[gPartyObjects[who]].z.w = gFieldMap.objects[gPartyObjects[at]].z.w;
-    gFieldMap.objects[gPartyObjects[who]].ground = gFieldMap.objects[gPartyObjects[at]].ground;
-    gFieldMap.objects[gPartyObjects[who]].triangle = gFieldMap.objects[gPartyObjects[at]].triangle;
-    gFieldMap.objects[gPartyObjects[who]].walkAngle = gFieldMap.objects[gPartyObjects[at]].walkAngle;
-    gFieldMap.objects[gPartyObjects[who]].angle = gFieldMap.objects[gPartyObjects[at]].angle;
-    gFieldMap.objects[gPartyObjects[who]].lookAngle = gFieldMap.objects[gPartyObjects[at]].lookAngle;
+    gFieldMap.objects[gPartyObjects[who]].x.w = gFieldMap.objects[gPartyObjects[other]].x.w;
+    gFieldMap.objects[gPartyObjects[who]].y.w = gFieldMap.objects[gPartyObjects[other]].y.w;
+    gFieldMap.objects[gPartyObjects[who]].z.w = gFieldMap.objects[gPartyObjects[other]].z.w;
+    gFieldMap.objects[gPartyObjects[who]].ground = gFieldMap.objects[gPartyObjects[other]].ground;
+    gFieldMap.objects[gPartyObjects[who]].triangle = gFieldMap.objects[gPartyObjects[other]].triangle;
+    gFieldMap.objects[gPartyObjects[who]].walkAngle = gFieldMap.objects[gPartyObjects[other]].walkAngle;
+    gFieldMap.objects[gPartyObjects[who]].angle = gFieldMap.objects[gPartyObjects[other]].angle;
+    gFieldMap.objects[gPartyObjects[who]].lookAngle = gFieldMap.objects[gPartyObjects[other]].lookAngle;
 }
 
 /* Command 7D: Take a character out of the party; those behind move up. */
