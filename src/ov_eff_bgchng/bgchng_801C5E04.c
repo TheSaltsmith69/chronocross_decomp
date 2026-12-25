@@ -1,6 +1,6 @@
 #include "effect.h"
 
-extern s32 *D_801C6154;
+extern SectorBuffer *D_801C6154;
 extern u8 D_801C6158[];
 extern s32 *D_801C61B8;
 

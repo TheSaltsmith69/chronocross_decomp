@@ -5,7 +5,7 @@
 
 #define ENCT_ADDR   ((void *)0x801EE000)     /* ov_enct, start of a battle */
 #define RESULT_ADDR ((void *)0x801EA000)     /* ov_result, its end */
-#define CD_FILES    ((void *)0x80780000)     /* in the memory of a developer's machine */
+#define FILE_NAMES  ((void *)0x80780000)     /* in the memory of a developer's machine */
 
 /* Files. */
 #define FILE_BATTLE       11
@@ -518,10 +518,11 @@ void func_8001A350(void) {
     func_8003D92C((void *)0x80120000, 0xDF000);
 }
 
-/* Find the files: in the memory of a developer's machine, or on the disc. Sector 23 says which of
+/* Find the files: on the developers' PC (their names go to the extra memory), or on the disc. Sector 23 says which of
  * the two discs it is. */
 void func_8001A448(void) {
     DiscSetup disc;
+    s32 unused[2];   /* FAKE: for the size of the stack */
     u8 header[0x38];
     s32 fd;
     s32 n;
@@ -539,28 +540,28 @@ void func_8001A448(void) {
         } else {
             disc.fid = func_80048C00("C:\\work\\cdrom.fid", 0);
         }
-        disc.files = CD_FILES;
+        disc.names = FILE_NAMES;
         if (D_8006B47A == 2) {
             fd = PCopen("C:\\work\\cdrom2.fnd", 0, 0);
         } else {
             fd = PCopen("C:\\work\\cdrom.fnd", 0, 0);
         }
-        PCread(fd, CD_FILES, func_8033C948(fd));
+        PCread(fd, FILE_NAMES, func_8033C948(fd));
         func_80028614(fd);
     } else {
         func_8003DB78("fat");
         disc.fat = func_8003D8F4(0x60E0, 1, 1);
         func_8003DB78("fid");
         disc.fid = func_8003D8F4(0x22, 1, 1);
-        disc.files = 0;
+        disc.names = 0;
     }
-    disc.layout.w0 = D_80064160.w0;
-    disc.layout.w4 = D_80064160.w4;
-    disc.layout.w8 = D_80064160.w8;
+    disc.layout.headerSector = D_80064160.headerSector;
+    disc.layout.fatSector = D_80064160.fatSector;
+    disc.layout.fidSector = D_80064160.fidSector;
     disc.layout.wC = D_80064160.wC;
     disc.layout.fatSize = D_80064160.fatSize;
     disc.layout.fidSize = D_80064160.fidSize;
-    disc.layout.h18 = D_80064160.h18;
+    disc.layout.format = D_80064160.format;
     func_80043F90(&disc);
     if (D_8006B3F5 != 0) {
         func_80045E78(23, header, 0x2C, 0);

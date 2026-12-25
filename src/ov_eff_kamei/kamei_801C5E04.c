@@ -36,7 +36,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     case 0x100:
         D_801C68D8 = (s32)func_80048B44(0x20, 0);
         func_8004582C(0xB);
-        func_80048E6C(0x53, (s32 *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
+        func_80048E6C(0x53, (SectorBuffer *)D_801C68D8, 0, 0, 0, 0, 0, 0, 0);
         break;
     case 0x101:
         func_80041C0C(D_800DDEE8);

@@ -777,7 +777,7 @@ void func_8001B50C(void);
 s32 func_8001B8B0(s32);
 s32 func_8001BF48(s32 song, s32, s32, s32 volume);
 void func_80021C0C(s32);
-void func_80028614(s32);         /* PCclose */
+s32 func_80028614(s32);          /* PCclose */
 void func_80029CEC(void *, s32, s16);
 u8 func_8002A040(s32 name);
 void func_800307CC(u8);
@@ -796,8 +796,8 @@ void *func_8003D704(void *, s32);
 s32 func_8003D9E0(void);         /* free memory */
 void func_8003F63C(void);
 void func_8003FA64(void);
-s32 func_80044B0C(s32);
-void func_80045E78(s32 sector, void *dst, s32 size, s32);
+void func_80044B0C(s32 mode);    /* CdlSetmode */
+s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
 u32 func_8004A030(void *);
 void func_8004A058(s32);
 s32 func_8004A0D0(void);

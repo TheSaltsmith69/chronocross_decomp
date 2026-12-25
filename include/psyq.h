@@ -330,6 +330,21 @@ typedef struct DIRENTRY {
 DIRENTRY *firstfile(char *name, DIRENTRY *d);
 DIRENTRY *nextfile(DIRENTRY *d);
 s32 PClseek(s32 fd, s32 offset, s32 from);
+/* Commands for the drive. */
+enum {
+    CdlNop = 1, CdlSetloc, CdlPlay, CdlForward, CdlBackward, CdlReadN, CdlStandby, CdlStop, CdlPause, CdlInit, CdlMute,
+    CdlDemute, CdlSetfilter, CdlSetmode, CdlGetparam, CdlGetlocL, CdlGetlocP, CdlGetTN = 0x13, CdlGetTD, CdlSeekL,
+    CdlSeekP, CdlReadS = 0x1B
+};
+/* What the callbacks get. */
+enum { CdlNoIntr, CdlDataReady, CdlComplete, CdlAcknowledge, CdlDataEnd, CdlDiskError };
+#define CdlStatShellOpen 0x10       /* first byte of the result: the lid is or was open */
+#define CdlModeSpeed     0x80       /* for CdlSetmode: double speed, ... */
+#define CdlModeSize1     0x20       /* ... sectors of 2,340 bytes */
+s32 CdInit(void);
+s32 CdSetDebug(s32 level);
+void CdDataCallback(void *func);
+s32 CdDataSync(s32 mode);
 s32 CdStatus(void);
 s32 CdMode(void);
 s32 CdReady(s32 mode, u8 *result);

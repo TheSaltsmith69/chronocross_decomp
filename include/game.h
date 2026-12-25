@@ -33,14 +33,15 @@ typedef struct { u8 b[0x4000]; } Song;
 
 /* Where things are on the disc; copied by func_80043F90. */
 typedef struct {
-    s32 w0, w4, w8, wC;
+    s32 headerSector, fatSector, fidSector, wC;
     s32 fatSize, fidSize;
-    s16 h18, h1A;
-    s32 w1C;
+    u16 format;          /* of the fat: 0: 7 bytes for each file, 1: two words, 2: one word (this is on the disc) */
+    s16 h1A;
 } DiscLayout;
 typedef struct {
     void *fat, *fid;     /* tables of the files */
-    void *files;         /* a developer's machine has the disc in memory, 0: read it from the disc */
+    void *names;         /* a developer's machine reads the files from the PC: their names, 64 bytes each.
+                          * 0: read them from the disc */
     DiscLayout layout;
 } DiscSetup;
 
@@ -244,7 +245,7 @@ void func_8001C0E4(void);
 void func_8001A0E0(char *name, void *run, u32 number);
 void func_8001C12C(void);
 void func_8001C164(void);
-void func_80028614(s32 fd);      /* PCclose */
+s32 func_80028614(s32 fd);       /* PCclose */
 void func_80029C3C(RECT *);
 void func_80029D9C(void);        /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
@@ -259,7 +260,7 @@ void func_8003F7D4(void);
 void func_8003FA64(void);
 void func_80043F90(DiscSetup *);
 char *func_80044A88(s32 file);   /* its name on the PC */
-void func_80045E78(s32 sector, void *dst, s32 size, s32);
+s32 func_80045E78(s32 sector, void *dst, s32 size, s32 how);
 void *func_80048C00(char *name, s32 *size);  /* read a file of the PC */
 void func_80049F90(void);
 s32 func_80049FD0(void *sounds);

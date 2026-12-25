@@ -36,7 +36,7 @@ extern u8 D_800724D8;
 extern u8 D_800724D9;
 extern s32 D_800724DC;
 extern s32 D_800724E0;
-extern s32 *D_8007668C;          /* sounds of the next song */
+extern void *D_8007668C;         /* sounds of the next song */
 extern s32 D_80076690;           /* frames until the old song has faded out */
 extern Song *D_8007E6A4;         /* the next song */
 extern s32 D_8007E6BC;           /* there is an old song */

@@ -1695,7 +1695,7 @@ void func_8002E5B8(void) {
 static const char prog[8] = "prog";
 void func_8002E660(s32 n) {
     s32 k, file, first;
-    s32 *p;
+    SectorBuffer *p;
 
     func_8002C130();
     D_8006AF50 = 0;

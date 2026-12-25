@@ -77,7 +77,7 @@ extern Actor *D_800723CC, *D_800723D4, *D_800723DC;  /* ... and the monsters' ac
 extern Actor *D_800723E8, *D_800723EC, *D_800723F0;
 extern u8 D_80072404;                /* the battle ground */
 extern MATRIX *D_800A1258;
-void func_80028614(s32 fd);          /* PCclose */
+s32 func_80028614(s32 fd);           /* PCclose */
 void *func_80029B50(s32 size);
 void func_800306AC(s32 x, s32 y);
 void func_8003073C(s32, s32, s32, s32, s32, s32);
