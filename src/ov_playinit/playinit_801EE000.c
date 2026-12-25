@@ -70,10 +70,10 @@ void func_801EE0B0(void) {
             }
         }
         for (i = 0; i < 0x180; i++) {
-            func_800BB58C(func_801EE000(i), D_800E4184->b2A18[i]);
+            itemsGive(func_801EE000(i), D_800E4184->b2A18[i]);
         }
         for (i = 0; i < 0xC0; i++) {
-            func_800BB3EC(func_801EE05C(i), D_800E4184->b2D18[i], 0);
+            elementsGive(func_801EE05C(i), D_800E4184->b2D18[i], 0);
         }
         D_8006EBC8.w37C8[0] = D_800E4184->w37C8[0] | D_800E4184->recruited[0] | D_800E4184->w37BC[0];
         D_8006EBC8.w37C8[1] = D_800E4184->w37C8[1] | D_800E4184->recruited[1] | D_800E4184->w37BC[1];

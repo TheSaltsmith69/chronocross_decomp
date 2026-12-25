@@ -529,7 +529,7 @@ difference, then the registers. Splitting one local into several short ones was 
 Locals and registers:
 - If registers shift all over a long function, give every block its own locals: reusing one variable for two purposes merges them into one
   long-lived register (func_801E1DC8, func_801E150C).
-- A value used in a second basic block is allocated globally, one used in a single block locally (func_800B8020@ov_field).
+- A value used in a second basic block is allocated globally, one used in a single block locally (evPartyPlaces@ov_field).
 - A hidden return value (`return t;`) when v0 is avoided or a value sits in v0 at the end (soundTick).
 - Load a global into a local before the small calculation (`s32 yb = D; s32 o = d - 8; f(x, yb - o)`) to keep `addiu`/`subu` apart and put
   its `lui` early (func_801E1DC8).

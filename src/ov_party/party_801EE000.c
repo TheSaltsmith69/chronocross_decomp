@@ -986,7 +986,7 @@ void func_801F0CD8(void) {
         func_800C08AC(D_800E647C);
         D_800E5464 = 0;
         func_800BFC20(D_800E6490);
-        func_800B6C28();
+        partyPlaceBeside();
     }
     br = 0;
     areaThirdFileLoad(D_8007E6E8);

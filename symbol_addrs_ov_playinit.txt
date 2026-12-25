@@ -1,1 +1,5 @@
 // ov_playinit (disc file #2056) symbols.
+
+// ---- ov_field ----
+elementsGive = 0x800BB3EC; // type:func
+itemsGive = 0x800BB58C; // type:func

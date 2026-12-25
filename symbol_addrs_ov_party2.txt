@@ -16,3 +16,4 @@ fieldFrameBegin = 0x800A74F0; // type:func
 areaTexturesLoad = 0x800AB060; // type:func
 fadeInFromBlack = 0x800AD3C0; // type:func
 fadeOutToBlack = 0x800AD420; // type:func
+partyPlaceBeside = 0x800B6C28; // type:func
