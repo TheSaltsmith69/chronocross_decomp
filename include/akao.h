@@ -48,7 +48,7 @@ enum SoundCommand {
     SND_SONG_SET_VOLUME = 0xC0,  /* song, volume */
     SND_SONG_FADE,               /* song, frames, to */
     SND_SONG_FADE_FROM,          /* song, frames, from, to */
-    SND_SONG_LEVEL = 0xC4, SND_SONG_LEVEL_FADE,          /* as volume, a second one (normal: 0x40) */
+    SND_SONG_PAN = 0xC4, SND_SONG_PAN_FADE,      /* as volume; 0x40: the middle */
     SND_TEMPO = 0xD0, SND_TEMPO_FADE, SND_TEMPO_FADE_FROM,
     SND_TRANSPOSE = 0xD4, SND_TRANSPOSE_FADE, SND_TRANSPOSE_FADE_FROM,    /* halftones */
     SND_SPEED = 0xD8, SND_SPEED_FADE, SND_SPEED_FADE_FROM,                /* both */
@@ -86,15 +86,174 @@ void func_8004B840(void);
 void func_80051F44(void *src, void *dst, u32 size);
 void func_80055F20(void);
 
-/* A sound that plays, or a track of a song. */
+typedef union {
+    s32 w;
+    struct { u16 lo; s16 hi; } h;
+} Fixed;                         /* as in field.h */
+
+/* A voice of the SPU as it should be. */
 typedef struct {
-    u8 p0[0x28];
-    u32 voices;
-    u8 p2C[0xF8];
+    u32 hw;                      /* its number, 24: none */
+    u32 changed;                 /* what has to be written, as for SpuSetVoiceAttr: 3: volume, 0x10: pitch, ... */
+    u32 start, loop;
+    u16 pitch, adsr1, adsr2, scale;      /* scale: for the volume, >> 7, 0: none */
+    s16 left, right;
+} Voice;
+
+/* The files begin with "AKAO": songs with a list of commands for each track (as in MIDI), banks of instruments, sounds.
+ * A track plays an instrument, or drums (each key is another sample with its own pitch, volume and pan), or zones (the
+ * sample depends on the range the key is in). */
+
+/* A track of a song, or a sound. `Time` is always the frames until a value stops changing, `Step` the change per frame.
+ * The three waves: vibrato (pitch), tremolo (volume) and pan. */
+typedef struct SoundTrack {
+    u8 *next;                    /* the next command */
+    u8 *loops[4];                /* where they begin, ... */
+    u8 *back;                    /* 0x14, where a call returns to */
+    u8 *zones;                   /* 0x18, an instrument that depends on the key: 8 bytes for each part */
+    s16 *vibratoWave, *tremoloWave, *panWave;    /* 0x1C, the next value; 0, 0, n: go n values on */
+    s32 voices;                  /* 0x28, 0x2000000: a sound of the menus */
+    u32 pitch;                   /* 0x2C, of the note */
+    Fixed slide;                 /* 0x30, added to it */
+    u32 flags;                   /* 0x34, TRACK_* */
+    u32 vibratoRate;             /* 0x38, frames for each value << 10 */
+    s32 vibratoRateStep;
+    u32 tremoloRate;             /* 0x40 */
+    s32 tremoloRateStep;
+    u32 panRate;                 /* 0x48 */
+    s32 panRateStep;
+    s32 tag;                     /* 0x50, what the sound was started with */
+    s32 pitchChange;             /* 0x54, for sounds: a signed byte << 8 */
+    s32 pitchChangeStep;
+    Fixed volume;                /* 0x5C */
+    s32 volumeStep;
+    s32 slideStep;               /* 0x64 */
+    s32 detune;                  /* 0x68, the difference to `pitch` */
+    s32 age;                     /* 0x6C */
+    s32 noteVolume, noteVolumeStep;      /* 0x70, each note starts to change the volume so */
+    u16 isSound;                 /* 0x78, 0: a track of a song */
+    u16 length, gate;            /* 0x7A, frames until the next note, until this one ends */
+    u16 instrument;              /* 0x7E */
+    u16 panMove;                 /* 0x80, for sounds: from outside */
+    u16 panMoveTime;
+    u16 place;                   /* 0x84, commands so far, ... */
+    u16 loopCount[4], loopPlace[4];
+    u16 level, levelTime;        /* 0x96, a second volume */
+    u16 pitchChangeTime;         /* 0x9A */
+    u16 volumeTime, noteVolumeTime;
+    u16 fadeTime;                /* 0xA0 */
+    u16 pan, panTime;            /* 0xA2, << 8, 0x80: the middle */
+    u16 slideTime;               /* 0xA6 */
+    u16 octave;
+    u16 slideLength;             /* 0xAA */
+    u16 lastKey;
+    u16 glide;                   /* 0xAE, 0: off, else so many frames from one note to the next */
+    u16 legato;                  /* 0xB0 */
+    u16 vibratoDelay, vibratoWait;       /* 0xB2, frames before it starts */
+    u16 vibratoRateTime;
+    u16 vibratoNext;             /* 0xB8, frames until the next value */
+    u16 vibratoShape;            /* number in D_8006C10C */
+    u16 vibratoSize;             /* 0xBC, from the depth and the pitch */
+    u16 vibratoDepth, vibratoDepthTime, vibratoDepthStep;    /* depth: 0x8000: of the pitch, else of 1/17 of it */
+    u16 tremoloDelay, tremoloWait;       /* 0xC4 */
+    u16 tremoloRateTime, tremoloNext, tremoloShape;
+    u16 tremoloDepth, tremoloDepthTime, tremoloDepthStep;    /* 0xCE */
+    u16 panRateTime, panNext, panShape;  /* 0xD4 */
+    u16 panDepth, panDepthTime, panDepthStep;
+    u16 noiseTime, pitchModTime;         /* 0xE0, frames until they are turned off or on */
+    u16 loop;                    /* 0xE4, which of the 4 */
+    u16 random;                  /* 0xE6, how much the pitch differs each time */
+    u16 oldLength;
+    s16 fixedLength;             /* 0xEA, of all notes */
+    s16 levelStep;
+    s16 panMoveStep;             /* 0xEE */
+    u16 fade;                    /* 0xF0, for sounds: volume from outside << 8 */
+    s16 fadeStep;
+    s16 panStep;                 /* 0xF4 */
+    s16 transpose;
+    s16 fineTune;                /* 0xF8 */
+    s16 key;
+    s16 slideBy;                 /* 0xFC, halftones */
+    s16 lastTranspose;
+    s16 vibrato, tremolo, panWobble;     /* 0x100, what the waves add now */
+    s16 h106;
+    Voice voice;                 /* 0x108 */
 } SoundTrack;
+enum {
+    TRACK_VIBRATO = 1, TRACK_TREMOLO = 2, TRACK_PAN_WAVE = 4,
+    TRACK_DRUMS = 8,             /* each key is a drum, see Song.drums */
+    TRACK_PITCH_MOD = 0x10,      /* the track before this one changes the pitch, ... */
+    TRACK_VOLUME_MOD = 0x20,     /* ... the volume */
+    TRACK_FULL = 0x40,           /* notes last until the next one */
+    TRACK_ZONES = 0x1000,
+    TRACK_OWN_ATTACK = 0x1000000, TRACK_OWN_SUSTAIN = 0x8000000, TRACK_OWN_RELEASE = 0x10000000
+};
+
+/* A song that is playing. The masks have one bit for each of the 32 tracks. */
+typedef struct {
+    u32 flags;                   /* 1: a note had no voice, 2: one was taken from another note */
+    u32 tracks;
+    u32 important;               /* these get their voices first, ... */
+    u32 fixed;                   /* ... these the one with their own number */
+    u32 noteOn, notes, w18, noteOff;     /* 0x10, starts now, plays, ends now */
+    u32 paused;                  /* 0x20, the tracks during a pause */
+    s32 tempo, tempoStep, time;
+    void *data;                  /* 0x30 */
+    u8 *zones;                   /* offsets, then the parts for SoundTrack.zones */
+    u8 *drums;                   /* 0x38, 8 bytes each: instrument, key, attack, sustain, release, volume, pan */
+    s32 firstVoice;              /* 0x3C, voices before this one are only for `important` */
+    u32 noise, reverb, pitchMod; /* 0x40, tracks with it */
+    s32 reverbDepth, reverbDepthStep;    /* 0x4C, << 12 */
+    Fixed volume;                /* 0x54 */
+    s32 volumeStep;
+    u16 volumeTime, h5E;
+    Fixed pan;                   /* 0x60, 0x40: the middle */
+    s32 panStep;
+    u16 panTime, reverbDepthTime, tempoTime;
+    u16 number;                  /* 0x6E, 0: none */
+    u16 value;                   /* for the jumps that depend on it, see func_8004A484 */
+    u16 noiseClock;              /* 0x72 */
+    u16 h74, h76, h78, h7A, h7C, h7E;    /* counters for beats and bars */
+    s32 w80, w84;
+} Song;
+extern Song *D_8008BE50;                     /* the one that is being worked on, */
+extern Song D_8008ACC0;                      /* the new one, */
+extern Song *D_8008ABF8;                     /* the old one while both are playing, ... */
+extern Song D_8008AD48;                      /* ... or one that func_8004A0B0 has kept */
+extern SoundTrack D_80087980[32];            /* tracks of the new one, */
+extern SoundTrack *D_8008ABF4;               /* of the old one */
+extern struct { s32 volume, step, time, saved; } D_8008BE58;     /* the old one fades out */
+extern u32 D_8008BF04;                       /* tracks without sound */
+
 extern SoundTrack D_80089E40[12];            /* the sounds */
-extern u32 D_8008BEB0[12];                   /* 0: which of them play, << 12; 11: speed, see func_8004A3A8 */
-extern s32 D_8008E398[3];                    /* 0: 1: instruments are loading; 1: 1: stereo, 2: mono */
+/* Their state; the masks begin with bit 12 as the voices of the SPU that they use. */
+typedef struct {
+    u32 playing, noteOn, notes, noteOff;
+    u32 paused;                  /* 0x10 */
+    u32 tempo, time;
+    u32 noise, reverb, pitchMod; /* 0x1C */
+    u16 noiseClock;              /* 0x28 */
+    u32 speed;                   /* 0x2C, see func_8004A3A8 */
+} SoundState;
+extern SoundState D_8008BEB0;
+
+extern struct {
+    s32 flags;                   /* 1: instruments are loading */
+    s32 mode;                    /* 1: stereo, 2: mono, 0x100: the old song fades out */
+    s32 changed;                 /* 0x10: noise clock, 0x80: depth of the reverb, 0x100: which voices have noise, ... */
+} D_8008E398;
+extern struct { u32 reverb, noise, pitchMod; } D_8008E478;   /* the voices with it */
+typedef struct { s32 w0; s16 envelope, h6; } VoiceState;
+extern VoiceState D_8008AC00[24];            /* the voices of the SPU: how loud they are now, 0x7FFF: do not take it */
+extern Song *D_8008E408[24];                 /* the song that uses them */
+extern s16 D_8006B708[256];                  /* volume of one side for each pan */
+
+void func_8004BD54(u32 voices);              /* key on */
+void func_8004BD70(u32 voices);              /* key off */
+void func_8004BD8C(u32 voices);              /* these have reverb */
+void func_8004BDA8(u32 voices);              /* noise */
+void func_8004BDC4(u32 voices);              /* pitch modulation */
+void func_8004DDE0(s16 left, s16 right);     /* depth of the reverb */
 
 /* The sound that is played while it is being loaded. */
 typedef struct {

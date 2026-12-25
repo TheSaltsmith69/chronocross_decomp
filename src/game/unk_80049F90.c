@@ -63,8 +63,7 @@ s32 func_8004A0B0(void) {
     return func_8005134C(SND_SONG_KEEP);
 }
 
-extern s32 D_8008ABF8;      /* the old song while it still plays beside the new one */
-extern s16 D_8008ADB6;      /* number of the song that func_8004A0B0 has kept */
+extern u16 D_8008ADB6;      /* D_8008AD48.number */
 /* Forget it. */
 s32 func_8004A0D0(void) {
     if (D_8008ABF8 == 0) {
@@ -135,7 +134,7 @@ u32 func_8004A2D4(void) {
     u32 r;
     u32 bit;
     SoundTrack *p;
-    m = D_8008BEB0[0];
+    m = D_8008BEB0.playing;
     if (!m) {
         return 0;
     }
@@ -158,7 +157,7 @@ s32 func_8004A33C(u32 voices) {
     u32 m;
     u32 bit;
     SoundTrack *p;
-    if (voices == 0 || (m = D_8008BEB0[0]) == 0) {
+    if (voices == 0 || (m = D_8008BEB0.playing) == 0) {
         return 0;
     }
     p = D_80089E40;
@@ -175,20 +174,20 @@ s32 func_8004A33C(u32 voices) {
 
 /* Speed of the sounds: -2: a quarter, -1: half, 1: twice, 2: four times. */
 s32 func_8004A3A8(s32 speed) {
-    u32 v = D_8008BEB0[11] & ~0xF;
-    D_8008BEB0[11] = v;
+    u32 v = D_8008BEB0.speed & ~0xF;
+    D_8008BEB0.speed = v;
     switch (speed) {
     case -2:
-        D_8008BEB0[11] = v | 1;
+        D_8008BEB0.speed = v | 1;
         break;
     case -1:
-        D_8008BEB0[11] = v | 2;
+        D_8008BEB0.speed = v | 2;
         break;
     case 1:
-        D_8008BEB0[11] = v | 4;
+        D_8008BEB0.speed = v | 4;
         break;
     case 2:
-        D_8008BEB0[11] = v | 8;
+        D_8008BEB0.speed = v | 8;
         break;
     default:
         speed = 0;
@@ -337,7 +336,7 @@ s32 func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch) {
     return func_8005134C(SND_PITCH_FADE);
 }
 
-/* Volume of a song. */
+/* Volume of a song, then where it comes from (0x40: the middle). */
 s32 func_8004A848(s32 song, s32 volume) {
     arguments[0] = song;
     arguments[1] = volume & 0x7F;
@@ -359,17 +358,17 @@ s32 func_8004A8B4(s32 song, s32 frames, s32 from, s32 to) {
     return func_8005134C(SND_SONG_FADE_FROM);
 }
 
-s32 func_8004A8F4(s32 song, s32 level) {
+s32 func_8004A8F4(s32 song, s32 pan) {
     arguments[0] = song;
-    arguments[1] = level & 0x7F;
-    return func_8005134C(SND_SONG_LEVEL);
+    arguments[1] = pan & 0x7F;
+    return func_8005134C(SND_SONG_PAN);
 }
 
-s32 func_8004A928(s32 song, s32 frames, s32 level) {
+s32 func_8004A928(s32 song, s32 frames, s32 pan) {
     arguments[0] = song;
     arguments[1] = frames;
-    arguments[2] = level & 0x7F;
-    return func_8005134C(SND_SONG_LEVEL_FADE);
+    arguments[2] = pan & 0x7F;
+    return func_8005134C(SND_SONG_PAN_FADE);
 }
 
 /* Volume of everything, up to 0x7FFF. */
@@ -486,7 +485,7 @@ extern s32 D_8008E46C;           /* D_8008E468.spuAddr */
 extern InstrumentFile D_8008BE70;    /* its start */
 s32 func_8004AC80(void) {
     D_8008E46C = 0;
-    D_8008E398[0] |= 1;
+    D_8008E398.flags |= 1;
     return 0;
 }
 
@@ -494,7 +493,7 @@ s32 func_8004AC80(void) {
 s32 func_8004ACA0(s32 *src, u32 size, s32 wait) {
     u32 n;
     u32 m;
-    if (D_8008E398[0] & 1) {
+    if (D_8008E398.flags & 1) {
         if (D_8008E468.spuAddr == 0) {
             if (func_8004B280(src) == 0) {
                 func_80051F44(src, &D_8008BE70, sizeof(InstrumentFile));
@@ -553,7 +552,7 @@ s32 func_8004ACA0(s32 *src, u32 size, s32 wait) {
             goto ret;
         }
     done:
-        D_8008E398[0] &= ~1;
+        D_8008E398.flags &= ~1;
     }
 ret:
     return D_8008E468.size;
@@ -566,7 +565,7 @@ s32 func_8004AEC0(void *file, s32 unused, s32 wait) {
 extern u8 D_8008ABF0[4];         /* CdlATV: left to left, left to right, right to right, right to left */
 /* Volume of the sound of the drive; in mono both sides get both channels, with 0.71 of it. */
 s32 func_8004AEE0(u32 volume) {
-    if (D_8008E398[1] & 2) {
+    if (D_8008E398.mode & 2) {
         u8 *p = D_8008ABF0;
         u8 v = (volume * 0xB570) >> 17;
         p[3] = v;

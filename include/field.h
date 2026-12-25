@@ -1646,7 +1646,7 @@ void func_80095C28(Actor *, s32, s32, s32);
 void func_8004A714(s32 tag, s32 voices, s32 frames, s32 pan);
 void func_8004A800(s32 tag, s32 voices, s32 frames, s32 pitch);
 void func_8004A87C(s32 song, s32 frames, s32 volume);
-void func_8004A928(s32 song, s32 frames, s32 level);
+void func_8004A928(s32 song, s32 frames, s32 pan);
 void func_8004AA18(s32 frames, s32 tempo);      /* of the song */
 void func_8004AAB4(s32 frames, s32 halftones);  /* transpose it */
 void func_800CABBC(void);
