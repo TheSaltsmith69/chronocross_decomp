@@ -631,8 +631,8 @@ void effectStart(void) {
             }
             i++;
         }
-        D_800D9AE8.actor = NULL;
-        D_800D9AB8.actor = NULL;
+        gOtherTarget.actor = NULL;
+        gOtherCaster.actor = NULL;
         fileOpen(res);
         fileUseAll(res);
         fileDropAfterDraw(res);
@@ -654,7 +654,7 @@ void effectEnd(void) {
         D_8006AF4C = NULL;
         memFree(EFFECT_PROGRAM);
         D_8006B238 = 0;
-        D_800D8688 = 100;
+        gGroundDepthNext = 100;
     }
     D_8007EAF8 = 0;
     lensFlaresOn();
@@ -867,7 +867,7 @@ void groundDepthTask(NumberFade *t) {
             v = t->to;
             taskFree(t);
         }
-        D_800D8688 = v;
+        gGroundDepthNext = v;
     }
 }
 
@@ -998,7 +998,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p->time = 0;
             p->duration = c->h[2];
             p->to = c->h[4];
-            p->from = D_800D8688;
+            p->from = gGroundDepthNext;
             groundDepthTask(p);
             break;
         }
@@ -1009,7 +1009,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p = taskAllocMust(8, groundDepthTask);
             p->time = 0;
             p->duration = c->h[2];
-            p->from = D_800D8688;
+            p->from = gGroundDepthNext;
             p->to = 100;
             groundDepthTask(p);
             break;
@@ -1302,12 +1302,12 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         D_8006B470.vy = 0;
         break;
     case EFC_BG_DECORE_ON:
-        if (D_800D8698 != 0) {
+        if (gBgDecoreOn != 0) {
             bgDecoreOn();
         }
         break;
     case EFC_BG_DECORE_OFF:
-        if (D_800D8698 != 0) {
+        if (gBgDecoreOn != 0) {
             bgDecoreOff();
         }
         break;
@@ -1362,7 +1362,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_DONT_VOLUME_RESET:
-        D_800D8698 = 1;
+        gBgDecoreOn = 1;
         break;
     case EFC_FLASH_MASK0:
     case EFC_FLASH_MASK1:

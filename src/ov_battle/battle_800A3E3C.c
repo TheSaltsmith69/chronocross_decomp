@@ -29,13 +29,13 @@ void groundDraw(Ground *g, u32 *ot) {
 
     memset(box, 0, 8);
     if (!(g->flags & 1)) {
-        D_800D9AAA = g->flags & 2;
-        D_800D9AAC = 0;
+        gGroundTranslucent = g->flags & 2;
+        gGroundHow = 0;
         c.r = g->color.r;
         c.g = g->color.g;
         c.b = g->color.b;
-        D_800D9AA8 = D_800D8688;
-        D_800D9AB0 = *(s32 *)&c;
+        gGroundDepth = gGroundDepthNext;
+        gGroundColor = *(s32 *)&c;
         if (D_8006B30C != 0) {
             groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
             if (g->flags & 0x8000) {
@@ -60,13 +60,13 @@ void groundDraw(Ground *g, u32 *ot) {
 void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
     CVECTOR c;
 
-    D_800D9AAC = 0;
-    D_800D9AAA = g->flags & 2;
+    gGroundHow = 0;
+    gGroundTranslucent = g->flags & 2;
     c.r = g->color.r;
     c.g = g->color.g;
     c.b = g->color.b;
-    D_800D9AA8 = D_800D8688;
-    D_800D9AB0 = *(s32 *)&c;
+    gGroundDepth = gGroundDepthNext;
+    gGroundColor = *(s32 *)&c;
     if (D_8006B30C != 0) {
         groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
         if (g->flags & 0x8000) {
@@ -95,10 +95,10 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     s32 i;
     s16 d, h1, h2;
 
-    d = D_800D9AA8;
-    col = D_800D9AB0;
-    h1 = D_800D9AAA;
-    h2 = D_800D9AAC;
+    d = gGroundDepth;
+    col = gGroundColor;
+    h1 = gGroundTranslucent;
+    h2 = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -149,10 +149,10 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     s16 d;
     u16 h1, h2;
 
-    d = D_800D9AA8;
-    col = D_800D9AB0;
-    h1 = D_800D9AAA;
-    h2 = D_800D9AAC;
+    d = gGroundDepth;
+    col = gGroundColor;
+    h1 = gGroundTranslucent;
+    h2 = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -199,10 +199,10 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     s16 d;
     u16 h1, h2;
 
-    d = D_800D9AA8;
-    col = D_800D9AB0;
-    h1 = D_800D9AAA;
-    h2 = D_800D9AAC;
+    d = gGroundDepth;
+    col = gGroundColor;
+    h1 = gGroundTranslucent;
+    h2 = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -253,10 +253,10 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     s16 d;
     u16 h1, h2;
 
-    d = D_800D9AA8;
-    col = D_800D9AB0;
-    h1 = D_800D9AAA;
-    h2 = D_800D9AAC;
+    d = gGroundDepth;
+    col = gGroundColor;
+    h1 = gGroundTranslucent;
+    h2 = gGroundHow;
     for (i = n; i != 0; i--, f++) {
         gte_ldv3(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_rtpt();
@@ -306,16 +306,16 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
     s32 sxy[9];
     CVECTOR m[5];
     s32 z, col, y, n;
-    u16 semi = D_800D9AAA;
-    s16 abr = D_800D9AAC;
+    u16 semi = gGroundTranslucent;
+    s16 abr = gGroundHow;
     u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
-    s16 pri = D_800D9AA8;
+    s16 pri = gGroundDepth;
     s32 x, i, j, k;
     POLY_GT4 *p;
 
     n = 0;
     p = (POLY_GT4 *)gPacket;
-    col = D_800D9AB0;
+    col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
     v[2].vy = 0;
@@ -554,16 +554,16 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
     s32 sxy[9];
     CVECTOR g[0x10];
     s32 d0, d1, d2, z, d3, col, x, y, n;
-    u16 semi = D_800D9AAA;
-    s16 abr = D_800D9AAC;
+    u16 semi = gGroundTranslucent;
+    s16 abr = gGroundHow;
     u8 ua, va, ub, vb, uc, vc, ud, vd, ue, ve;
-    s16 pri = D_800D9AA8;
+    s16 pri = gGroundDepth;
     s32 i, j, k;
     POLY_GT4 *p;
 
     n = 0;
     p = (POLY_GT4 *)gPacket;
-    col = D_800D9AB0;
+    col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
     v[2].vy = 0;
@@ -825,15 +825,15 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
     s32 col, flg, z, y;
     GroundCell *c;
     s32 n;
-    s16 pri = D_800D9AA8;
-    u16 semi = D_800D9AAA;
-    s16 abr = D_800D9AAC;
+    s16 pri = gGroundDepth;
+    u16 semi = gGroundTranslucent;
+    s16 abr = gGroundHow;
     s32 x, i, w;
     POLY_GT4 *p;
 
     n = 0;
     p = (POLY_GT4 *)gPacket;
-    col = D_800D9AB0;
+    col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
     v[2].vy = 0;
@@ -952,15 +952,15 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
     s32 col, flg, dp0, dp1, dp2, z, dp3, y;
     GroundCell *c;
     s32 n;
-    s16 pri = D_800D9AA8;
-    u16 semi = D_800D9AAA;
-    s16 abr = D_800D9AAC;
+    s16 pri = gGroundDepth;
+    u16 semi = gGroundTranslucent;
+    s16 abr = gGroundHow;
     s32 x, i;
     POLY_GT4 *p;
 
     n = 0;
     p = (POLY_GT4 *)gPacket;
-    col = D_800D9AB0;
+    col = gGroundColor;
     v[0].vy = 0;
     v[1].vy = 0;
     v[2].vy = 0;
@@ -1211,7 +1211,7 @@ INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", fighterDrawLitGT4);
 
 /* Take a number out of the list and end its task. */
 void numberRemove(ShownValue *n) {
-    ShownValue *p = D_800D8690;
+    ShownValue *p = gNumbers;
     ShownValue *prev = 0; /* BUG: never set, so taking out one drops all in front of it, too */
 
     while (p) {
@@ -1219,7 +1219,7 @@ void numberRemove(ShownValue *n) {
             if (prev) {
                 prev->next = n->next;
             } else {
-                D_800D8690 = n->next;
+                gNumbers = n->next;
             }
         }
         p = p->next;
@@ -1275,16 +1275,16 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     r.h = 12;
     r.x = v[0].vx - r.w;
     r.y = v[0].vy;
-    for (p = D_800D8690; p != 0; p = p->next) {
+    for (p = gNumbers; p != 0; p = p->next) {
         if (r.x < p->r.x + p->r.w && p->r.x < r.x + r.w && r.y < p->r.y + p->r.h && p->r.y < r.y + r.h) {
             wait += 0x10;
         }
     }
     q = taskAllocMust(sizeof(ShownValue), numberTask);
-    q->next = D_800D8690;
+    q->next = gNumbers;
     q->time = 0x40;
     q->r = r;
-    D_800D8690 = q;
+    gNumbers = q;
     return wait;
 }
 
@@ -1302,13 +1302,13 @@ void numberShow(BattleChar *c) {
 
     switch (c->h10) {
     case 3:
-        res = fileFindResource(10, 0x76696167, D_800DDF38->flags & 0x3F); /* "gaiv" */
+        res = fileFindResource(10, 0x76696167, gFontFile->flags & 0x3F); /* "gaiv" */
         break;
     case 1:
-        res = fileFindResource(10, 0x76727567, D_800DDF38->flags & 0x3F); /* "gurv" */
+        res = fileFindResource(10, 0x76727567, gFontFile->flags & 0x3F); /* "gurv" */
         break;
     default:
-        res = fileFindResource(10, 0x766D6164, D_800DDF38->flags & 0x3F); /* "damv" */
+        res = fileFindResource(10, 0x766D6164, gFontFile->flags & 0x3F); /* "damv" */
         break;
     }
     gen = resourceData(res);
@@ -1322,7 +1322,7 @@ void numberShow(BattleChar *c) {
         if (q != 0) {
             taskSetFunc(q, digitFirstPart);
             q->h7A = 0xB; /* the picture behind the ten digits */
-            if (D_800D868C != 0) {
+            if (gNumbersStay != 0) {
                 wait = numberFindPlace(c, &v, 3);
             }
             q->x += v.vx << 16;
@@ -1331,7 +1331,7 @@ void numberShow(BattleChar *c) {
         }
     } else if (n != 0xFFFF) {
         numberToText(n, digits, 4, 0, 0);
-        if (D_800D868C != 0) {
+        if (gNumbersStay != 0) {
             wait = numberFindPlace(c, &v, digits[0]);
         }
         x = -(digits[0] * 0xC0);
@@ -1357,23 +1357,23 @@ void numberShow(BattleChar *c) {
 /* A number over a target. With several targets the numbers stay on the screen and apart. */
 void numberShowTarget(BattleChar *c) {
     if (lookupTarget(1)) {
-        D_800D868C = 1;
+        gNumbersStay = 1;
     } else {
-        D_800D868C = 0;
+        gNumbersStay = 0;
     }
     numberShow(c);
 }
 
 /* A number over the caster. */
 void numberShowCaster(BattleChar *c) {
-    D_800D868C = 1;
+    gNumbersStay = 1;
     numberShow(c);
 }
 
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
 void digitSecondPart(Particle *a) {
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
+        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x326D6164, gFontFile->flags & 0x3F)));
 
         if (p) {
             p->x = 0;
@@ -1407,7 +1407,7 @@ void digitFirstPart(Particle *a) {
         return;
     }
     if ((u8)particleIsLastFrame(a)) {
-        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, D_800DDF38->flags & 0x3F)));
+        Particle *p = particleMakeAll(resourceData(fileFindResource(10, 0x316D6164, gFontFile->flags & 0x3F)));
 
         if (p) {
             p->x = a->x;
@@ -1440,7 +1440,7 @@ void bgDecoreOff(void) {
         }
     }
     D_8006B440 = 1;
-    D_800D8698 = 0;
+    gBgDecoreOn = 0;
 }
 
 /* ... on: they go on (EFC_BG_DECORE_ON). */
@@ -1466,26 +1466,26 @@ s32 otherBattleChar(void) {
 
 /* The target that is no character, or 0. */
 BattleChar *otherTarget(void) {
-    if (D_800D9AE8.actor == 0) {
+    if (gOtherTarget.actor == 0) {
         return 0;
     }
-    return &D_800D9AE8;
+    return &gOtherTarget;
 }
 
 /* The caster that is no character, or 0. */
 BattleChar *otherCaster(void) {
-    if (D_800D9AB8.actor == 0) {
+    if (gOtherCaster.actor == 0) {
         return 0;
     }
-    return &D_800D9AB8;
+    return &gOtherCaster;
 }
 
 /* Set that target; enemy: it stands on that side. */
 void otherTargetSet(Actor *a, s32 enemy) {
-    BattleChar *c = &D_800D9AE8;
+    BattleChar *c = &gOtherTarget;
 
     memClear(c, sizeof(BattleChar));
-    D_800D9AE8.actor = a;
+    gOtherTarget.actor = a;
     if (enemy) {
         c->w14 |= 0x80;
     } else {
@@ -1495,10 +1495,10 @@ void otherTargetSet(Actor *a, s32 enemy) {
 
 /* Set that caster. */
 void otherCasterSet(Actor *a, s32 enemy) {
-    BattleChar *c = &D_800D9AB8;
+    BattleChar *c = &gOtherCaster;
 
     memClear(c, sizeof(BattleChar));
-    D_800D9AB8.actor = a;
+    gOtherCaster.actor = a;
     if (enemy) {
         c->w14 |= 0x80;
     } else {
@@ -1562,9 +1562,9 @@ void battleVSync(void) {
 
 /* Free the effect with which the battle starts. */
 void battleOpeningFree(void) {
-    if (D_800D8694) {
-        fileClose(D_800D8694);
-        D_800D8694 = 0;
+    if (gOpeningFile) {
+        fileClose(gOpeningFile);
+        gOpeningFile = 0;
     }
 }
 
@@ -1634,11 +1634,11 @@ void actionPrepare(void) {
         }
         timelineEnd(0);
         cameraScriptEndByName(0);
-        if (D_800D8698 == 0) {
+        if (gBgDecoreOn == 0) {
             songFade(0, 0x6D, 0xE6);
         }
         if (p->b2F != 0x3F && p->b2F != 0) {
-            t = resourceFind(0x25, (D_800D9B18 << 24) + 0x30306863); /* "ch00", "ch01" ... */
+            t = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (t != 0) {
                 D_8006AF54 = unpackNew(resourceData(t), 1);
                 if (p->h18 > 0x40) {
@@ -1649,7 +1649,7 @@ void actionPrepare(void) {
             }
         }
         semaphoreUp();
-        D_800D9B1C = D_800A125C;
+        gOldMostVerts = D_800A125C;
     }
 }
 
@@ -1663,7 +1663,7 @@ void actionLoadEffect(void) {
 
     if (D_8006AF54 != 0) {
         name = 0x30306863;
-        name += D_800D9B18 << 24;
+        name += gActionBit << 24;
         fileOpen(D_8006AF54);
         i = 1;
         fileUseAll(D_8006AF54);
@@ -1695,14 +1695,14 @@ void actionBegin(void) {
     s32 bit;
 
     register s32 sp asm("$29");
-    D_800D9B18 = 0;
+    gActionBit = 0;
     bit = 1;
     do {
         if (p->b2F & bit) {
             goto found; /* FAKE: a break here would rotate the loop */
         }
         bit <<= 1;
-    } while (++D_800D9B18 < 5);
+    } while (++gActionBit < 5);
 found:
     if (sp < 0) { /* not in the scratchpad yet */
         SetStack(0x1F800380);
@@ -1732,14 +1732,14 @@ void actionRestore(void) {
     Actor *o;
     Model *m;
 
-    if (gDevMachine == 0 || D_803483BC == 0) {
+    if (gDevMachine == 0 || gDevKeepsEffect == 0) {
         effectEnd();
     }
     c = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2) {
-        D_800D8688 = 100;
-        D_800A125C = D_800D9B1C;
-        if (D_800D8698 == 0) {
+        gGroundDepthNext = 100;
+        D_800A125C = gOldMostVerts;
+        if (gBgDecoreOn == 0) {
             songFade(0, 0x60, 0x7F);
         }
         if (c != 0) {

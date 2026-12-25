@@ -378,9 +378,9 @@ void shadowDraw(Actor *o, u32 *ot) {
     SetRotMatrix(&m0);
     SetTransMatrix(&m0);
     max = 0;
-    n = D_800D869C[f + 7];
+    n = gShadowCorners[f + 7];
     for (i = 0; i < n; i++) {
-        d[0] = v[D_800D869C[f + i]];
+        d[0] = v[gShadowCorners[f + i]];
         d[0].vx -= c.vx;
         d[0].vz -= c.vz;
         r = SquareRoot0(d[0].vx * d[0].vx + d[0].vz * d[0].vz);
@@ -388,12 +388,12 @@ void shadowDraw(Actor *o, u32 *ot) {
             max = r;
         }
     }
-    n = D_800D869C[f + 7];
+    n = gShadowCorners[f + 7];
     for (i = 0; i < n; i++) {
         k = f + i;
-        d[0] = v[D_800D869C[k]];
-        d[1] = v[D_800D869C[k + 1]];
-        d[2] = v[D_800D869C[k + 2]];
+        d[0] = v[gShadowCorners[k]];
+        d[1] = v[gShadowCorners[k + 1]];
+        d[2] = v[gShadowCorners[k + 2]];
         if (max < 0x400) {
             shadowDrawSideSmall(o, ot, &c, d);
         } else {
@@ -427,7 +427,7 @@ s32 scriptMirrorOff(Actor *a) {
 void debugStopped(char *what, char *by) {
 }
 
-INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", D_800A3308);
+INCLUDE_RODATA("asm/ov_battle/nonmatchings/battle_800AA9DC", gDebugStoppedText);
 
 void stopMove(Actor *a, char *by) {
     ActorTask *t = 0;
@@ -3204,8 +3204,8 @@ s32 kz_CallDamTarget(Actor *a) {
     BattleChar *caster;
     BattleChar *c;
 
-    if (!D_800D9C70) {
-        D_800D9C70 = 1;
+    if (!gHitIsWorkedOut) {
+        gHitIsWorkedOut = 1;
         hitTargetsNext();
     }
     caster = findCaster(a);
@@ -3228,8 +3228,8 @@ s32 kz_CallDamTargetAll(Actor *a) {
     s32 i;
     BattleChar *c;
 
-    if (!D_800D9C70) {
-        D_800D9C70 = 1;
+    if (!gHitIsWorkedOut) {
+        gHitIsWorkedOut = 1;
         hitTargetsNext();
     }
     caster = findCaster(a);
@@ -3344,10 +3344,10 @@ s32 kz_LinkEid(Actor *a) {
 s32 scriptSwapPicture1(Actor *a) {
     s16 *arg = a->args;
 
-    D_800D9B20.x = arg[1];
-    D_800D9B20.y = arg[2];
-    D_800D9B20.w = arg[3];
-    D_800D9B20.h = arg[4];
+    gPictureFrom1.x = arg[1];
+    gPictureFrom1.y = arg[2];
+    gPictureFrom1.w = arg[3];
+    gPictureFrom1.h = arg[4];
     return 5;
 }
 
@@ -3355,10 +3355,10 @@ s32 scriptSwapPicture1(Actor *a) {
 s32 scriptSwapPicture2(Actor *a) {
     s16 *arg = a->args;
 
-    D_800D9B28.x = arg[1];
-    D_800D9B28.y = arg[2];
-    D_800D9B28.w = arg[3];
-    D_800D9B28.h = arg[4];
+    gPictureFrom2.x = arg[1];
+    gPictureFrom2.y = arg[2];
+    gPictureFrom2.w = arg[3];
+    gPictureFrom2.h = arg[4];
     return 5;
 }
 
@@ -3374,7 +3374,7 @@ s32 kz_TimRectTo(Actor *a) {
         errorPrint(NOT_FOUND, "kz_TimRectTo()", gWhoNames[arg[1]]);
     }
     actorGetTexturePos(c->actor, &r[0], &r[1]);
-    D_800D9B30.vx = ((u8 *)arg)[6] + r[0];
-    D_800D9B30.vy = ((u8 *)arg)[7] + r[1];
+    gPictureTo.vx = ((u8 *)arg)[6] + r[0];
+    gPictureTo.vy = ((u8 *)arg)[7] + r[1];
     return 4;
 }

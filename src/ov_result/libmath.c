@@ -2,11 +2,11 @@
 
 /* Double-precision maths routines (Sony libmath), part 1: gcc 2.7.2. */
 
-extern s32 D_801F270C, D_801F2710;
+extern s32 gMathErrorKind, gMathErrorOp;
 /* Record a maths error and raise its event. */
 s32 _err_math(s32 kind, s32 op) {
-    D_801F270C = kind;
-    D_801F2710 = op;
+    gMathErrorKind = kind;
+    gMathErrorOp = op;
     switch (kind) {
     case 0x21:
         DeliverEvent(0xF4000002, 0x301);

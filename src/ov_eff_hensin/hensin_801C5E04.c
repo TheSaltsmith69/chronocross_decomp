@@ -107,7 +107,7 @@ typedef struct {
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
 extern s32 D_800A125C;
-extern s32 D_800D9B1C;
+extern s32 gOldMostVerts;
 extern u16 D_801CB226 asm("D_801CBB50+2");
 extern u16 D_801CB366 asm("D_801CBB50+2");
 extern SVECTOR D_801CB8D4;
@@ -1579,6 +1579,6 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    D_800D9B1C = D_800A125C;
+    gOldMostVerts = D_800A125C;
     toolsRemoveCommands(D_801CB988);
 }

@@ -52,3 +52,9 @@ fieldDrawLitGT3 = 0x800DE330; // type:func
 fieldDrawLitGT4 = 0x800DEA18; // type:func
 fighterDrawLitGT3 = 0x800A8798; // type:func
 fighterDrawLitGT4 = 0x800A8D98; // type:func
+
+// variables of the battle program that the EXE uses
+gGroundDepthNext = 0x800D8688;
+gBgDecoreOn = 0x800D8698;
+gOtherCaster = 0x800D9AB8;
+gOtherTarget = 0x800D9AE8;

@@ -4998,11 +4998,11 @@ void particleEnd(void *task) {
             }
         }
         if (D_8006B479 == 1) {
-            if (D_800D9AE8.actor == (Actor *)o) {
-                D_800D9AE8.actor = 0;
+            if (gOtherTarget.actor == (Actor *)o) {
+                gOtherTarget.actor = 0;
             }
-            if (D_800D9AB8.actor == (Actor *)o) {
-                D_800D9AB8.actor = 0;
+            if (gOtherCaster.actor == (Actor *)o) {
+                gOtherCaster.actor = 0;
             }
         }
     }

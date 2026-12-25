@@ -443,7 +443,7 @@ extern s8 D_8006B47D;            /* ... for this one so many are left */
 extern u8 D_80043A20[];          /* top of the big stack */
 extern s32 gDepthShift;           /* depth is shifted by this for the ordering table */
 extern s32 D_800A125C;
-extern u8 D_803483BC;
+extern u8 gDevKeepsEffect;
 void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
 void numberToText(s32 n, u8 *digits, s32 max, s32, s32);   /* digits[0]: how many, then the lowest first */
 void effectStartWhenLoaded(void);
@@ -465,7 +465,7 @@ extern u8 D_8006B238;            /* the files of an attack are in memory */
 extern CVECTOR D_800A1244;       /* for drawing: color, cd: flags, ... */
 extern u16 D_800A1228;           /* ... texture page */
 extern s32 D_800A32E0;
-extern u8 D_803507C0;            /* outside a console's 2 MB: only a development machine has memory there */
+extern u8 gDevMemCallers;            /* outside a console's 2 MB: only a development machine has memory there */
 void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
 void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
 void toolsFileLoaded(Resource *, s32, s32 file);
@@ -482,173 +482,173 @@ void listInsert(void *after, void *node);    /* put into a list */
 void listRemove(void *node);                 /* take out of it */
 
 /* battle program */
-extern u16 D_800D8688;           /* how far the ground goes back in the ordering table */
-extern u8 D_800D868C;            /* 1: keep the numbers on the screen, one below the other */
-extern ShownValue *D_800D8690;
-extern Resource *D_800D8694;
-extern u8 D_800D8698;
-extern s16 D_800D9AA8;           /* for drawing the ground: as D_800D8688, ... */
-extern s16 D_800D9AAA;           /* ... half transparent, ... */
-extern s16 D_800D9AAC;           /* ... how, ... */
-extern s32 D_800D9AB0;           /* ... color (CVECTOR) */
-extern BattleChar D_800D9AB8;    /* a caster that is no character, ... */
-extern BattleChar D_800D9AE8;    /* ... and a target */
-extern u8 D_800D9B18;            /* number of the first bit in BattleChar.b2F */
-extern s32 D_800D9B1C;           /* keeps D_800A125C */
-extern Resource *D_800DDF38;
-extern u8 D_800D869C[];          /* corners of a shadow, 8 for each place of the light; [7]: how many */
-extern RECT D_800D9B20;          /* TIM rectangles to blend, ... */
-extern RECT D_800D9B28;
-extern DVECTOR D_800D9B30;       /* ... and where to */
-extern s32 D_800D9C70;           /* the damage of this hit has been worked out */
-extern TrailNode *D_800D86F4;    /* memory for the trails: 400 nodes */
-extern Resource *D_800D86F8;     /* more files, packed inside those of the attack */
-extern BattleChar *D_800D86FC;   /* targets of the last four hits, 9 each: copies, ... */
-extern BattleChar *D_800D9BE0[4 * 9];   /* ... the originals, ... */
-extern s32 D_800D9B48[4];        /* ... and how many */
-extern s32 D_800D9C78;           /* hit that the scripts are at, ... */
-extern s32 D_800D9C7C;           /* ... and the next one to fill */
-extern TrailList D_800D9B38;     /* free nodes */
-extern FileLoad D_800D9B58[];
-extern s32 D_800D9BD8;           /* file of the attack */
-extern BattleCharFunc D_800D9C74;   /* keeps D_8006B1F8 */
-extern u8 D_800DDAA8;
+extern u16 gGroundDepthNext;           /* how far the ground goes back in the ordering table */
+extern u8 gNumbersStay;            /* 1: keep the numbers on the screen, one below the other */
+extern ShownValue *gNumbers; /* the damage numbers on the screen */
+extern Resource *gOpeningFile; /* the effect program for the start of a battle */
+extern u8 gBgDecoreOn; /* 0: the action has turned off what decorates the background */
+extern s16 gGroundDepth;           /* for drawing the ground: as gGroundDepthNext, ... */
+extern s16 gGroundTranslucent;           /* ... half transparent, ... */
+extern s16 gGroundHow;           /* ... how, ... */
+extern s32 gGroundColor;           /* ... color (CVECTOR) */
+extern BattleChar gOtherCaster;    /* a caster that is no character, ... */
+extern BattleChar gOtherTarget;    /* ... and a target */
+extern u8 gActionBit;            /* number of the first bit in BattleChar.b2F */
+extern s32 gOldMostVerts;           /* keeps D_800A125C */
+extern Resource *gFontFile;
+extern u8 gShadowCorners[];          /* corners of a shadow, 8 for each place of the light; [7]: how many */
+extern RECT gPictureFrom1;          /* TIM rectangles to blend, ... */
+extern RECT gPictureFrom2;
+extern DVECTOR gPictureTo;       /* ... and where to */
+extern s32 gHitIsWorkedOut;           /* the damage of this hit has been worked out */
+extern TrailNode *gTrailNodes;    /* memory for the trails: 400 nodes */
+extern Resource *gAttackPacked;     /* more files, packed inside those of the attack */
+extern BattleChar *gHitTargetCopies;   /* targets of the last four hits, 9 each: copies, ... */
+extern BattleChar *gHitTargets[4 * 9];   /* ... the originals, ... */
+extern s32 gHitTargetCounts[4];        /* ... and how many */
+extern s32 gHitNow;           /* hit that the scripts are at, ... */
+extern s32 gHitNext;           /* ... and the next one to fill */
+extern TrailList gFreeTrailNodes;     /* free nodes */
+extern FileLoad gAttackLoads[];
+extern s32 gAttackFile;           /* file of the attack */
+extern BattleCharFunc gOldTargetFunc;   /* keeps D_8006B1F8 */
+extern u8 gLoadCancelled;
 void fighterDrawFT3(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
 void fighterDrawFT3Far(Actor *, void *data, s32 count, u32 *ot);
 void fighterDrawFT4(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
 void fighterDrawFT4Far(Actor *, void *data, s32 count, u32 *ot);
 
-extern u8 D_800D8C55, D_800D8C56, D_800D8C57, D_800D8C58;   /* steps of an order */
-extern u8 D_800D9048;
-extern s32 D_800D8B40[], D_800D8B80[];       /* places on the ground, x and z */
-extern u16 D_800D8AF8[][3];
-extern u16 D_800D8B0A;
-extern u16 D_800D8D3C[];                     /* a bit for each fighter */
-extern u8 D_800D9C80;
-extern s16 D_800D9C82;                       /* how far a monster is below the party */
-extern struct { u16 hp, max; } D_800D9C84;                   /* HP kept while a fighter changes, most HP */
-extern s32 D_800D9C88;
-extern u8 D_800D9C8C;
-extern u32 *D_800D9C90, *D_800D9C94, *D_800D9C98;   /* files: tables, model, weapon */
-extern s32 D_800D9CA8[4];                    /* sprites of the marker */
-extern u8 D_800D8A7C[];                   /* colors of frames */
-extern u8 D_800D8A8C[];                      /* font for each color of an element */
-extern u8 D_800D8AB0[];                      /* bit of a color to its number */
-extern SVECTOR *D_800D8C88[];                /* corners of the marker */
-extern u8 D_800D8C98[];                      /* "all", ... */
-extern u8 D_800D8CC8[], D_800D8CD0[];
-extern u8 D_800D8CD8[];                      /* widths of the glyphs from 90 on */
-extern u32 D_800D8D5C[];                     /* a bit for each status */
-extern u8 D_800D8DDC[];                      /* letter to glyph */
-extern void (*D_800D8EB4[])(s32);            /* what a button does: stage of the menu * 4 + line */
-extern CameraShot *D_800D8F6C[4];
-extern s32 D_800D8F84, D_800D8F88;
-extern u8 D_800D8F8C;                        /* target the camera looks at */
-extern u8 D_800D8F8D asm("D_800D8F8C + 1");  /* the menu waits for an enemy */
-extern u8 D_800D947A;
-extern u8 D_800D9CB8[0x10];
-extern u16 *D_800D9CD8[], *D_800D9D18[], *D_800D9D58[], *D_800D9D98[], *D_800D9DA8[], *D_800D9DB8[];   /* text drawn into memory */
-extern u8 D_800DA608[];                      /* digits of a number, 0xFF: nothing */
-extern u16 D_800DA616;                       /* fighters that can be chosen, as bits */
+extern u8 gOrderStep1, gOrderStep2, gOrderStep3, gOrderStep4;   /* steps of an order */
+extern u8 gListNameWanted; /* the name of the element has to be copied */
+extern s32 gGroundPlacesX[], gGroundPlacesZ[];       /* places on the ground, x and z */
+extern u16 gGridStartRows[][3];
+extern u16 gGridStartRowMonster;
+extern u16 gFighterBits[];                     /* a bit for each fighter */
+extern u8 gLeavingCount;
+extern s16 gMonsterRaise;                       /* how far a monster is below the party */
+extern struct { u16 hp, max; } gKeptHp;                   /* HP kept while a fighter changes, most HP */
+extern s32 gKeptStatus;
+extern u8 gNewModelHasEyes;
+extern u32 *gFighterTableFile, *gFighterModelFile, *gFighterWeaponFile;   /* files: tables, model, weapon */
+extern s32 gMarkerSprites[4];                    /* sprites of the marker */
+extern u8 gFrameColors[];                   /* colors of frames */
+extern u8 gElementFonts[];                      /* font for each color of an element */
+extern u8 gColorNumber[];                      /* bit of a color to its number */
+extern SVECTOR *gMarkerCorners[];                /* corners of the marker */
+extern u8 gTargetAllNames[];                      /* "all", ... */
+extern u8 gColorGlyphs[], gButtonGlyphs[];
+extern u8 gGlyphWidths[];                      /* widths of the glyphs from 90 on */
+extern u32 gStatusBits[];                     /* a bit for each status */
+extern u8 gLetterGlyphs[];                      /* letter to glyph */
+extern void (*gMenuActions[])(s32);            /* what a button does: stage of the menu * 4 + line */
+extern CameraShot *gMenuCameraShots[4];
+extern s32 gMenuCameraMoved, gFlashEndsNext;
+extern u8 gCameraTarget;                        /* target the camera looks at */
+extern u8 gMenuWaits asm("gCameraTarget + 1");  /* the menu waits for an enemy */
+extern u8 gMonsterListStep; /* step of the list that Big Catch and so on open */
+extern u8 gSmallTextRow[0x10];
+extern u16 *gTextMemory1[], *gTextMemory2[], *gTextMemory3[], *gHelpMemory1[], *gHelpMemory2[], *gHelpMemory3[];   /* text drawn into memory */
+extern u8 gDigits[];                      /* digits of a number, 0xFF: nothing */
+extern u16 gCanBeChosen;                       /* fighters that can be chosen, as bits */
 extern u8 gBattleButtons[3];                     /* the button: 1 right, 2 down, 3 left, 4 up, 5 yes, 6 no, ... */
-extern u8 D_800DA6F1;                        /* buttons work */
-extern HudBox D_800DA728[];
-extern u32 D_800DA6C8[2];                    /* ordering table of the display */
-extern s32 D_800DA6F4;                       /* its packets that change: 2 * 0x4B0, ... */
-extern s32 D_800DAAE8;                       /* ... and the others: 2 * 0x2580 */
-extern s32 D_800D92E4, D_800D92E8;           /* the halves in use */
-extern u8 *D_800DA9B0, *D_800DABD0;          /* next free ones */
-extern RECT D_800DABC8, D_800DDD28;          /* the frame buffers: shown, drawn */
-extern s32 D_800DAF18, D_800DDBC0;
-extern s32 D_800DAE08[];                     /* fonts of the display */
-extern u8 D_800DAE54;                        /* D_800DAAE8 is there */
-extern s16 D_800DAC28;
-extern u8 D_800DA970[12];                    /* the field: colors of the last three elements, 4 steps of moving for each, ... */
-extern u8 D_800DAAF8[12];                    /* ... and what is to come in */
-extern u8 D_800DA5E4[];                      /* top of the stack for the display */
-extern u16 D_800D8B1C, D_800D8B1E;           /* place of the menu */
-extern s16 D_800D8F90[], D_800D8F98[];
-extern u32 D_800D8FBC[];                     /* colors of the three attacks for each stamina */
-extern s16 D_800D903C[];
-extern s32 D_800D9044;
-extern u8 D_800D904C;
-extern s16 D_800D9050[];                     /* the list slides in: place, 0: end, ... */
-extern u8 D_800D90F0[];                      /* ... sprite, ... */
-extern u16 D_800D9150[];                     /* ... part behind it that has to be kept */
-extern u8 D_800D91F0[];
-extern u8 D_800D9240[];
-extern s32 D_800D9244;
-extern u8 D_800D9248;
-extern u16 D_800D924C[], D_800D9258[];       /* corners of the shapes for the attacks, ... */
-extern u8 D_800D927C[];                      /* ... and colors, 0x7F: blinks */
-extern u8 D_800D92A0;
-extern u16 D_800D92A2;
-extern u8 D_800D92E0;
-extern u32 D_800D9DC8[4];                    /* colors of the four lines of the menu */
-extern u16 D_800DDBA8;                       /* place in the grid */
-extern u8 D_800DDC96;                        /* who acts */
-extern u8 D_800DAA50;
-extern Resource *D_800DAB08[];                     /* fonts */
-extern u8 D_800DABD8[];                      /* windows: 0: none, 1: opens or closes, 2: open */
-extern BattleWindow D_800DAC50[5];           /* 3, 4: for text */
-extern TextWindow D_800DAA58[2];
-extern Message D_800DA648[16], *D_800DABD4;
-extern u8 D_800DDF4C, D_800DDD32;            /* message that is shown, next free one */
-extern u8 *D_800DA6D0;                       /* the texts */
-extern u16 D_800DA5F8;
-extern s16 D_800DA5FA;
-extern u8 D_800DDEEE;                        /* L2 and R2 change the speed */
-extern s32 D_800D92D8;
-extern u8 D_800D92DC;
-extern u8 D_800D92A4[][3];                   /* colors of text */
-extern u8 D_800D92BC[][4];
-extern u8 D_800D92E1;
-extern u8 D_800D92F1;                        /* frames until the battle ends */
-extern s32 D_800D92F4[2], D_800D92FC[2], D_800D9304[2]; /* what every vertical blank calls */
-extern u8 D_800D9428;
-extern u8 D_800DAEDC;
-extern u8 D_800DDD31;
-extern s32 D_800DDC20;
+extern u8 gButtonsWork;                        /* buttons work */
+extern HudBox gHudBoxes[];
+extern u32 gDisplayOt[2];                    /* ordering table of the display */
+extern s32 gHudPackets;                       /* its packets that change: 2 * 0x4B0, ... */
+extern s32 gListMemory;                       /* ... and the others: 2 * 0x2580 */
+extern s32 gHudPacketHalf, gListPacketHalf;           /* the halves in use */
+extern u8 *gHudPacket, *gListPacket;          /* next free ones */
+extern RECT gShownArea, gDrawnArea;          /* the frame buffers: shown, drawn */
+extern s32 gHudHalfOdd, gListHalfOdd;
+extern s32 gDisplayFonts[];                     /* fonts of the display */
+extern u8 gListMemoryThere;                        /* gListMemory is there */
+extern s16 gWaitFrames; /* frames that the scripts wait, for battleFrames */
+extern u8 gFieldColors[12];                    /* the field: colors of the last three elements, 4 steps of moving for each, ... */
+extern u8 gFieldColorsNext[12];                    /* ... and what is to come in */
+extern u8 gDisplayStackTop[];                      /* top of the stack for the display */
+extern u16 gBattleMenuX, gBattleMenuY;           /* place of the menu */
+extern s16 gStatusSignsX[], gStatusSignsY[];
+extern u32 gStaminaColors[];                     /* colors of the three attacks for each stamina */
+extern s16 gAttackLevels[];
+extern s32 gElementNameOfPlayer;
+extern u8 gDisplayVblankRuns;
+extern s16 gListSlideX[];                     /* the list slides in: place, 0: end, ... */
+extern u8 gListSlideSprites[];                      /* ... sprite, ... */
+extern u16 gListSlideBackX[];                     /* ... part behind it that has to be kept */
+extern u8 gListSlideBackW[];
+extern u8 gListBlinkSprites[];
+extern s32 gListBlinkFrames;
+extern u8 gDisplayNameWanted;
+extern u16 gComboShapesX[], gComboShapesY[];       /* corners of the shapes for the attacks, ... */
+extern u8 gComboShapeColors[];                      /* ... and colors, 0x7F: blinks */
+extern u8 gComboBlinkAgain;
+extern u16 gComboBlink; /* brightness that the shapes lose */
+extern u8 gBackgroundReady; /* the picture behind the list can be kept */
+extern u32 gMenuLineColors[4];                    /* colors of the four lines of the menu */
+extern u16 gGridPlace;                       /* place in the grid */
+extern u8 gHitWho;                        /* who acts */
+extern u8 gDisplayOn;
+extern Resource *gBattleFonts[];                     /* fonts */
+extern u8 gWindowStates[];                      /* windows: 0: none, 1: opens or closes, 2: open */
+extern BattleWindow gBattleWindows[5];           /* 3, 4: for text */
+extern TextWindow gTextWindows[2];
+extern Message gMessages[16], *gMessage;
+extern u8 gMessageShown, gMessageNext;            /* message that is shown, next free one */
+extern u8 *gBattleTexts;                       /* the texts */
+extern u16 gWindowSteps;
+extern s16 gLetterPageX;
+extern u8 gSpeedButtonsWork;                        /* L2 and R2 change the speed */
+extern s32 gTextFrameOdd; /* flips with every vertical blank */
+extern u8 gTextWindow; /* which of gTextWindows is drawn */
+extern u8 gBattleTextColors[][3];                   /* colors of text */
+extern u8 gBattleTextNumbers[][4];
+extern u8 gUnused92E1;
+extern u8 gEndFrames;                        /* frames until the battle ends */
+extern s32 gBattleVblankCall1[2], gBattleVblankCall2[2], gBattleVblankCall3[2]; /* what every vertical blank calls */
+extern u8 gDefendStarts; /* somebody has begun to defend */
+extern u8 gBattleTestQuiet;
+extern u8 gMayEnd; /* 0: the battle goes on though nobody is left */
+extern s32 gBattleBuffer;
 extern s32 D_800A32E0;
 extern FieldState gElementField;
 extern BattleHit gHit;
-extern u8 D_800DAA38;
-extern s16 D_800D8BC8[], D_800D8BD0[];       /* combo: limit of the chance to hit and how it gets there, percent */
-extern u8 D_800D8BD8[];                      /* how long each timer runs */
-extern u8 D_800D8C0C[];                      /* timer of each status, 32 for each word */
-extern u32 D_800D8C4C[];                     /* status that ends by itself */
-extern s8 D_800D930C[];                      /* luck, percent, 16 for each kind of weapon, the last one is a critical hit */
-extern u8 D_800D940C[];                      /* the opposite color */
-extern u16 D_800D9414[];                     /* power for each number of colors on its side */
-extern s16 D_800DDF50[];
-extern u8 D_800D8AD4[];                      /* sprites of the field */
-extern u8 D_800D9464[], D_800D946C[];
-extern struct { s16 left; u8 which; } D_800D9474;
-extern u8 D_800D9476 asm("D_800D9474 + 2");
-extern u8 D_800DA611;
-extern u8 D_800DDBCE;                        /* color of the whole field, 0: mixed */
+extern u8 gElementFieldPower;
+extern s16 gComboLimits[], gComboSpeeds[];       /* combo: limit of the chance to hit and how it gets there, percent */
+extern u8 gTimerLengths[];                      /* how long each timer runs */
+extern u8 gStatusTimers[];                      /* timer of each status, 32 for each word */
+extern u32 gTimedStatus[];                     /* status that ends by itself */
+extern s8 gWeaponLuck[];                      /* luck, percent, 16 for each kind of weapon, the last one is a critical hit */
+extern u8 gOppositeColor[];                      /* the opposite color */
+extern u16 gColorPower[];                     /* power for each number of colors on its side */
+extern s16 gColorCounts[];
+extern u8 gFieldSprites[];                      /* sprites of the field */
+extern u8 gFieldColorPlace[], gFieldCountGlyphs[];
+extern struct { s16 left; u8 which; } gBlink;
+extern u8 gBlinkWhich asm("gBlink + 2");
+extern u8 gFontsLoaded;
+extern u8 gFieldWholeColor;                        /* color of the whole field, 0: mixed */
 extern u8 D_8006EAC8[][32];
 extern u16 D_8007104E;
 /* The panels of the party. */
-extern u8 D_800DABDE;
-extern s32 D_800DDF70[], D_800DDF90[];       /* colors of the HP, status that is shown */
-extern s16 D_800DDF60[], D_800DDF68[];       /* HP, most HP */
-extern s32 D_800D944C[];                     /* status for each sign */
-extern u8 D_800D942C[], D_800D9434[];
-extern u16 D_800D8B0C, D_800D8B0E;           /* places in the panel: stamina, ... */
-extern u16 D_800D8B10, D_800D8B12;           /* ... HP, ... */
-extern u16 D_800D8B14, D_800D8B16;           /* ... grid, ... */
-extern u16 D_800D8B18, D_800D8B1A;           /* ... name, ... */
-extern u16 D_800D8B20, D_800D8B22;           /* ... level */
+extern u8 gPanelsHideInScenes;
+extern s32 gPanelHpColors[], gPanelStatus[];       /* colors of the HP, status that is shown */
+extern s16 gPanelHp[], gPanelMostHp[];       /* HP, most HP */
+extern s32 gStatusOfSign[];                     /* status for each sign */
+extern u8 gStatusSprites[], gStaminaSprites[];
+extern u16 gPanelStaminaX, gPanelStaminaY;           /* places in the panel: stamina, ... */
+extern u16 gPanelHpX, gPanelHpY;           /* ... HP, ... */
+extern u16 gPanelGridX, gPanelGridY;           /* ... grid, ... */
+extern u16 gPanelNameX, gPanelNameY;           /* ... name, ... */
+extern u16 gPanelLevelX, gPanelLevelY;           /* ... level */
 extern s32 D_8006B3FC;
-extern u8 D_800D8A74[];                      /* a sound for each color */
+extern u8 gColorSounds[];                      /* a sound for each color */
 extern s32 D_80071C78;                       /* gSave.w30B0, 1: the menu remembers the line, 2 and 3: goes to the best attack */
-extern s32 D_800DDFA0;
-extern u8 D_800DDFA8;                        /* target of the combo while the element grid is open, ... */
-extern u16 D_800DDFAA;                       /* ... and as bits */
-extern u16 D_800DDFAC;                       /* the chosen element */
-extern u8 D_800DDFD1;                        /* 1: go to another character */
-extern u8 D_800D92EC, D_800D92F0, D_800D9480;
+extern s32 gComboStarts; /* another fighter or target than last time */
+extern u8 gComboTarget;                        /* target of the combo while the element grid is open, ... */
+extern u16 gComboTargets;                       /* ... and as bits */
+extern u16 gChosenElement;                       /* the chosen element */
+extern u8 gLeaveMenu;                        /* 1: go to another character */
+extern u8 gComboTried, gComboUsed, gMenuElementEnded;
 extern s32 D_8007ED68;                       /* name of a camera script */
 extern u8 D_8006B456;                        /* for tests: elements are not used up */
 /* Settings for tests. */
@@ -656,44 +656,44 @@ typedef struct {
     u8 b0, b1, b2, b3;
     u16 element;      /* in place of the chosen one */
     u8 pad6[0x7E];
-    u8 b84;           /* not 0: neither music nor camera (D_800DAEDC) */
+    u8 b84;           /* not 0: neither music nor camera (gBattleTestQuiet) */
     u8 party[3];      /* 0x85, characters, 0xFF: as usual */
     u8 monsters[3];   /* 0xFF: as usual, 0xFE: none */
     u8 counts[3];
     u8 b8E[3];
     u8 pad91[3];
 } BattleTest;
-extern BattleTest D_800DAE58;
+extern BattleTest gBattleTest;
 /* The list window: the monsters that can be chosen. */
 typedef struct { s16 file, known; } MonsterForm;
-extern MonsterForm D_800D8700[0x100];
-extern u8 *D_800DDFB0, *D_800DDFB4, *D_800DDFB8; /* codes of its text, lengths of the lines, monster of each */
-extern s16 D_800D9482, D_800D9484, D_800D9486; /* column, line, first line */
-extern u8 D_800D9488;                        /* how many */
-extern s16 D_800DDFC0;                       /* most lines above */
-extern u8 D_800DDFAE;                        /* the character */
+extern MonsterForm gMonsterForms[0x100];
+extern u8 *gMonsterListText, *gMonsterListLengths, *gMonsterListForms; /* codes of its text, lengths of the lines, monster of each */
+extern s16 gMonsterListColumn, gMonsterListRow, gMonsterListTop; /* column, line, first line */
+extern u8 gMonsterListCount;                        /* how many */
+extern s16 gMonsterListMostTop;                       /* most lines above */
+extern u8 gMonsterListWho;                        /* the character */
 /* Of single elements. */
-extern u16 D_800D955C[];                     /* percent of the HP with which one gets up again */
-extern s32 D_800D957C[];
-extern u8 D_800D9594;
-extern u16 D_800D95AC[];                     /* techs, 3 for each form of Pip */
-extern u8 D_800D95D0[];                      /* kind of weapon of each form */
-extern u8 D_800D95D6;
-extern u8 D_800DDFC8;
-extern u8 D_800DDFC9 asm("D_800DDFC8 + 1");
-extern u16 D_800DDFCA;
-extern u8 D_800DDFCC;
-extern u8 D_800DAD08[3][8 * 10];             /* place in Character.h40 of each place in the grid */
-extern u16 D_800DAC18[];                     /* what has been stolen, 0x8000: of the second list */
+extern u16 gRevivePercent[];                     /* percent of the HP with which one gets up again */
+extern s32 gColorStatus[];
+extern u8 gBigCatchStep;
+extern u16 gPipTechs[];                     /* techs, 3 for each form of Pip */
+extern u8 gPipWeapons[];                      /* kind of weapon of each form */
+extern u8 gWetPaint;
+extern u8 gTechWho;
+extern u8 gTechEffect asm("gTechWho + 1"); /* number of the effect, kept while the hits change gBattle.h120 */
+extern u16 gTechDamage;
+extern u8 gCatchRandom;
+extern u8 gGridSource[3][8 * 10];             /* place in Character.h40 of each place in the grid */
+extern u16 gStolen[];                     /* what has been stolen, 0x8000: of the second list */
 extern u8 D_8006EBB0[];
 extern s32 D_8006EBB8;
 extern struct Unk76698 { u8 pad0[0x176]; s16 h176; } D_80076698;
-extern ScriptFile *D_800DDB5C;
-extern Resource *D_800DADF8;                       /* a font */
-extern u8 D_800DDFA4[];                      /* places in the grids of the partners */
-extern u8 D_800DDFA7;
-extern u8 D_800DDC94;
-extern u8 D_800DDAA9;                        /* how many casters */
+extern ScriptFile *gScriptFile;
+extern Resource *gMonsterListFont;                       /* a font */
+extern u8 gPartnerPlaces[];                      /* places in the grids of the partners */
+extern u8 gOldCursorMemory;
+extern u8 gComboGoesOn;
+extern u8 gCasterCount;                        /* how many casters */
 void filesCancel(void);
 extern u8 D_8006EAC0;                        /* of the battle: 0x80: brings a star */
 extern u8 D_8006EB5D;
@@ -707,59 +707,59 @@ void songChangeVictory(s32);
 s32 songChangeVictoryStep(void);
 void actionSetEndFunc(void *);
 void func_803412F0(void);
-extern u8 D_800DAC48;
-extern u32 D_800DAEF0;                       /* frames */
-extern char D_800DDB38[][12];                /* names of the three combined elements */
-extern u8 D_800DDD30;
-extern u8 D_800DA5F0;
+extern u8 gPlayerLocked; /* the player cannot choose anything */
+extern u32 gBattleFrame;                       /* frames */
+extern char gCombinedNames[][12];                /* names of the three combined elements */
+extern u8 gInterruptState; /* 1: a monster acts now, 2: it is done; never cleared in a battle */
+extern u8 gListChosen;
 extern u8 gBattleParty[3];                     /* the characters of the party, 0xFF: none */
-extern BattleAction D_800DA61C;
-extern Resource *D_800DA620;                       /* the font */
-extern Resource *D_800DA6D8[];
-extern s16 D_800DA6EE;
-extern u8 D_800DA6F0;                        /* how many fighters, ... */
-extern u8 D_800DA718[10];                    /* ... and which */
-extern Formation D_800DA6F8;
+extern BattleAction gAction;
+extern Resource *gBattleFont;                       /* the font */
+extern Resource *gFighterFiles[];
+extern s16 gOrderCount; /* orders of the scripts that wait */
+extern u8 gFighterCount;                        /* how many fighters, ... */
+extern u8 gFighterList[10];                    /* ... and which */
+extern Formation gFormation;
 extern u16 gStartGrids[3][8 * 10];            /* grids at the start */
 extern FighterLoad gFighterLoad;
-extern u8 D_800DABE0;
+extern u8 gUsedElementShown;
 extern Battle gBattle;
 extern Fighter gFighters[10];
-extern FighterStates D_800DB1E4[10];
+extern FighterStates gFighterStates[10];
 extern BattleScripts *gBattleScripts;
-extern u8 D_800DDB60[];                      /* the casters, 0xFF: end */
-extern FighterBonus D_800DDBD0[];
-extern u8 D_800DDFD0;
-extern u16 D_800DDFCE;                       /* element of the action */
-extern struct { void (*f)(void); } D_800D948C[]; /* what elements do; the attack is 0 */
-extern u8 D_800DA6EC;
-extern u8 D_800DAE55;                        /* only elements of this color do damage to monsters, 0: all */
-extern s32 D_800D95D8[];                     /* status that locks each color */
+extern u8 gCasters[];                      /* the casters, 0xFF: end */
+extern FighterBonus gFighterBonuses[];
+extern u8 gColorHistoryFull; /* eight elements are noted: the next one starts anew */
+extern u16 gActionElement;                       /* element of the action */
+extern struct { void (*f)(void); } gElementEffects[]; /* what elements do; the attack is 0 */
+extern u8 gFirstActionDone;
+extern u8 gOnlyColor;                        /* only elements of this color do damage to monsters, 0: all */
+extern s32 gColorLocks[];                     /* status that locks each color */
 /* The scripts. */
 extern u8 gCommandLengths[];                      /* length of each command; 0: it goes on by itself */
-extern u16 (*D_800D970C[])(s32 me, u8 *op);  /* the commands: what is added to pc, 0x7FFF: end */
-extern s32 D_800D9AA0;
-extern u32 D_800DDFD8;                       /* script that runs, ... */
-extern s32 D_800DDFDC;                       /* ... and how many commands it can still do in this frame */
-extern s32 D_800D95F4;
-extern u8 D_800D95F8;
-extern s16 D_800D9608, D_800D960A, D_800D960C, D_800D960E, D_800D9610, D_800D9612; /* colors that Pip needs to change */
-extern u8 D_800D9614[];                      /* the colors of the Chrono Cross in the right order */
-extern u8 D_800D961C[];                      /* another one that spoils it, for each color */
-extern u8 D_800DDFE8[];                      /* who was hit */
-extern u16 D_800DDBC4;                       /* the fighters at the start, as bits */
+extern u16 (*gAiCommands[])(s32 me, u8 *op);  /* the commands: what is added to pc, 0x7FFF: end */
+extern s32 gAiMayGoDown;
+extern u32 gAiScript;                       /* script that runs, ... */
+extern s32 gAiCommandsLeft;                       /* ... and how many commands it can still do in this frame */
+extern s32 gAiFrameOdd; /* flips with every frame, for the slow speed */
+extern u8 gAiTookTurn;
+extern s16 gPipNeed1, gPipNeed2, gPipNeed3, gPipNeed4, gPipNeed5, gPipNeed6; /* colors that Pip needs to change */
+extern u8 gChronoCrossOrder[];                      /* the colors of the Chrono Cross in the right order */
+extern u8 gChronoCrossSpoilers[];                      /* another one that spoils it, for each color */
+extern u8 gHitList[];                      /* who was hit */
+extern u16 gStartFighters;                       /* the fighters at the start, as bits */
 extern u16 D_800723F8[];                     /* monsters that went down, by the color of the element */
 extern u16 D_8006EBB4;                       /* monsters that are down, as bits */
 extern u8 D_8006EBBC;
-extern TextEntry *D_800DAAE0;                /* texts of the scripts */
-extern s16 D_800D8BC0[];                     /* combo: steps for each attack */
+extern TextEntry *gScriptTexts;                /* texts of the scripts */
+extern s16 gComboSteps[];                     /* combo: steps for each attack */
 extern FileLoad gFileLoads[];
 extern BattleChar gBattleChars[9];
-extern Element *D_800DDEF0;
-extern Command D_800DDEF8[16];          /* commands that wait; kind also has bit 15 */
+extern Element *gBattleElements;
+extern Command gCommands[16];          /* commands that wait; kind also has bit 15 */
 extern u16 gTakingPart;                       /* the fighters that take part, as bits */
-extern s16 D_800DDF48;
-extern char D_80355D44[];                    /* outside a console's memory, as D_803507C0 */
+extern s16 gAttacksWaiting; /* attacks of the combo that wait */
+extern char gMemNameChar[];                    /* outside a console's memory, as gDevMemCallers */
 
 /* functions */
 void groundDraw(Ground *g, u32 *ot);

@@ -29,3 +29,4 @@ gDepthShift = 0x800A1204;
 gActorCamera = 0x800A1274;
 gParentMatrix = 0x800A1258;
 gGroundFile = 0x800DDEE8;
+gOldMostVerts = 0x800D9B1C;
