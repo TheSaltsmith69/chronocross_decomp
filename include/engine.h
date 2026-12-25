@@ -191,6 +191,7 @@ typedef struct Actor {
     u8 pad1D4[0x10];
     SVECTOR min, max; /* 0x1E4, corners of the box around it */
     s16 effectSize;   /* 0x1F4, how big effects are on it, 0x1000: as they were made */
+    s16 effectWidth;  /* the same from its width */
     void (*draw)();   /* 0x1F8 */
     struct Actor *other; /* 0x1FC, stands in for this one */
 } Actor;
@@ -413,6 +414,7 @@ typedef struct {
 } Controller;
 #define PAD_OK 0x20
 #define PAD_CANCEL 0x40
+#define PAD_START 0x800
 #define PAD_UP 0x1000
 #define PAD_RIGHT 0x2000
 #define PAD_DOWN 0x4000

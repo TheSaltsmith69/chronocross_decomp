@@ -167,7 +167,7 @@ extern u8 D_8006B394;
 extern u8 D_8006B3F5;            /* running from the disc; 0: from the developers' PC */
 extern u8 D_8006B3F6;            /* programs come from the PC */
 extern u8 D_8006B3F7;            /* 0: on a developer's machine with tools for tests */
-extern u8 D_8006B457;
+extern u8 D_8006B457;            /* the Time Shifter can be used */
 extern u8 D_8006B47A;            /* the disc that is in the drive */
 extern u8 D_8006EB5C;
 extern u8 D_8006EB5D;

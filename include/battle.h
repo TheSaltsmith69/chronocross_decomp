@@ -435,10 +435,10 @@ extern SVECTOR D_8006B214;       /* camera: where it is ... */
 extern SVECTOR D_8006B21C;       /* ... and what it looks at */
 extern u16 D_8006B22C;           /* its roll */
 extern u8 D_8006B30C;            /* fog is on */
-extern u8 D_8006B440;
+extern u8 D_8006B440;            /* the Time Shifter works at this moment */
 extern s16 D_8006B476;           /* how many calls use the big stack */
-extern s8 D_8006B47C;
-extern s8 D_8006B47D;
+extern s8 D_8006B47C;            /* a frame takes at least so many vertical blanks, ... */
+extern s8 D_8006B47D;            /* ... for this one so many are left */
 extern u8 D_80043A20[];          /* top of the big stack */
 extern s32 D_800A1204;           /* depth is shifted by this for the ordering table */
 extern s32 D_800A125C;

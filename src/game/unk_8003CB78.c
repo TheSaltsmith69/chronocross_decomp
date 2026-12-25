@@ -7,7 +7,7 @@
 typedef struct MemBlock {
     struct MemBlock *next;
     u32 prev : 21;           /* address / 4, see prevOf */
-    u32 kind : 3;            /* 0: free */
+    u32 kind : 3;            /* 0: free, else whose it is: 1 miya, 2 yoshi, 3 hig, 4 kazu, 5 other, 6 ohno, 7 ker (see func_8003E444) */
     u32 rest : 8;
 } MemBlock;
 #define blockOf(p) ((MemBlock *)((u8 *)(p) - sizeof(MemBlock)))
