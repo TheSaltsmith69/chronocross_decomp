@@ -135,7 +135,7 @@ extern s16 D_8007EDE8;           /* ... where it begins */
 extern CVECTOR D_8007EDEC;       /* color of the flash behind, ... */
 extern CVECTOR D_8007EDF0;       /* ... in front */
 extern s16 D_8007EE80;           /* the first of the four files of the effect */
-void func_80021C0C(s32 light);   /* turn it off */
+void lightOff(s32 light);        /* turn it off */
 void *func_80029B50(s32 size);
 s32 func_80029D44(s32 type, s32); /* a new name */
 void func_8002A0A8(void);        /* run the script that was started last */
@@ -237,14 +237,14 @@ void func_8001A14C(void);
 void func_8001A350(void);
 void func_8001A448(void);
 void func_8001A654(void);
-void func_8001A994(void);
-void func_8001A9BC(void);
-void func_8001ABA4(void);
-void func_8001B638(void);
-void func_8001C0E4(void);
+void mainInit(void);
+void programsAddTest(void);
+void programsAddField(void);
+void newGameInit(void);
+void programsAddBattle(void);
 void func_8001A0E0(char *name, void *run, u32 number);
-void func_8001C12C(void);
-void func_8001C164(void);
+void memcardStart(void);
+void memcardKeepPad(void);
 s32 func_80028614(s32 fd);       /* PCclose */
 void func_80029C3C(RECT *);
 void func_80029D9C(void);        /* stop with an error */

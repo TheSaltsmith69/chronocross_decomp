@@ -797,7 +797,7 @@ void func_801F0A84(void) {
     D_801F4F50 = 1;
     st = 0;
     n = 0;
-    if (func_8001C09C(D_8006EBC8.b2DE4[3]) != 0) {
+    if (charHasJoined(D_8006EBC8.b2DE4[3]) != 0) {
         D_8006EBC8.b2DE4[3] = 0xFF;
     }
     if (D_8006EBC8.b2DE4[3] != 0xFF) {

@@ -76,7 +76,7 @@ typedef struct { CVECTOR c; u16 i[4]; } ModelF4;
 typedef struct { CVECTOR c[3]; u16 i[4]; } ModelG3;   /* the same */
 typedef struct { CVECTOR c[4]; u16 i[4]; } ModelG4;
 
-/* How func_8001C4A0 draws a model. */
+/* How modelDrawFlags draws a model. */
 #define DRAW_SCROLL    1       /* move the texture, inside a window */
 #define DRAW_MIX       2       /* between two models of the same kind: a, t: how much of b */
 #define DRAW_REFLECT   4       /* its texture is a picture that it reflects, not its own */
@@ -538,10 +538,10 @@ void func_80011574(void *p);   /* start a POLY_FT4 */
 void func_800115B4(void *p);   /* start a POLY_GT4 */
 void func_80011614(void *p);   /* start a SPRT */
 void func_800197C0(u8);
-s32 func_8001C09C(s32 character);
-void func_8001C4A0(s32 flags, Model *a, Model *b, s16 t, u32 *ot, s32, s32, s32, s32, s32 color);
-void func_80020E94();
-void func_80021C38(SVECTOR *, s32);
+s32 charHasJoined(s32 character);
+void modelDrawFlags(s32 flags, Model *a, Model *b, s16 t, u32 *ot, s32, s32, s32, s32, s32 color);
+void actorSkin();
+void lightsApply(SVECTOR *, s32);
 s32 func_80025044(s32 angle);
 s32 func_80025114(s32 angle);
 MATRIX *func_80026404(MATRIX *m, VECTOR *v);

@@ -401,7 +401,7 @@ s32 func_801C6938(Actor *arg0, s32 arg1)
   actorBoneMatrices(arg0);
   actorWorldMatrices(arg0);
   new_var = 4;
-  func_80020E94(arg0, D_800A123C, D_800A1240);
+  actorSkin(arg0, D_800A123C, D_800A1240);
   SetRotMatrix(D_800A1274);
   SetTransMatrix(D_800A1274);
   D_801C9400 = *((s32 *) (temp_s1 + 4));
@@ -832,7 +832,7 @@ void func_801C7F50(Actor *arg0, u32 *arg1) {
     actorWorldMatrices(arg0);
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     shadowDraw(arg0, arg1);
-    func_80020E94(arg0, D_800A123C, D_800A1240);
+    actorSkin(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     func_801C7FEC(arg0, arg1);

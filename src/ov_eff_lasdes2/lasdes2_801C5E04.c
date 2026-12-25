@@ -219,9 +219,9 @@ void DrawOTag(u32 *);
 void ScaleMatrix(MATRIX *, VECTOR *);
 void func_800114F4(void *);
 void func_80011694(Tl *);
-void func_8001AA14(s32);
-void func_8001AA64(void);
-s32 func_8001AAB8(void);
+void songChangeInPieces(s32);
+void effectLasdes2End(void);
+s32 songChangeInPiecesStep(void);
 void func_800267A4(s32);
 s32 curveTime(s32, s32);
 void pathAt(s32, u16, SVECTOR *);
@@ -351,7 +351,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             func_8003D504(D_801CA8E4);
             D_801CA8E4 = 0;
         }
-        func_8001AA14(0x3B);
+        songChangeInPieces(0x3B);
         taskAllocMust(0x20, func_801C63B0);
         break;
     case 0x103:
@@ -359,10 +359,10 @@ s32 func_801C5E04(s32 mode, Arg *a) {
             func_8003D504(D_801CA8E4);
             D_801CA8E4 = 0;
         }
-        func_8001AA14(a->u.h8);
-        while (func_8001AAB8() == 0);
+        songChangeInPieces(a->u.h8);
+        while (songChangeInPiecesStep() == 0);
     case 0x102:
-        func_8001AA64();
+        effectLasdes2End();
         if (D_801CA8E4 == 0) {
             D_801CA8E4 = func_8003D8F4(0x8120, 1, 1);
         }
@@ -410,7 +410,7 @@ s32 func_801C5E04(s32 mode, Arg *a) {
 }
 
 void func_801C63B0(s32 arg0) {
-    if (func_8001AAB8() != 0) {
+    if (songChangeInPiecesStep() != 0) {
         taskFree((void *)arg0);
     }
 }

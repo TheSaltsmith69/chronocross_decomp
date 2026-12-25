@@ -652,7 +652,7 @@ void func_801C797C(void) {
         POS_h797C(D_801C8638)
         func_801C6FA4(&p, &a, &p);
         D_801C8794->h = 0x8C;
-        func_8001C4A0(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
         if (D_801C85EC >= 0x29) {
@@ -671,7 +671,7 @@ void func_801C797C(void) {
         POS_h797C(D_801C8638)
         func_801C6FA4(&p, &a, &p);
         D_801C8794->h = 0x8C;
-        func_8001C4A0(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
         D_801C8630.vx += D_801C86C0.vx * D_1F800010 >> 12;
@@ -692,7 +692,7 @@ void func_801C797C(void) {
         POS_h797C(D_801C8638)
         func_801C6FA4(&p, &a, &p);
         D_801C8794->h = 0x8C;
-        func_8001C4A0(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
         D_801C8630.vy += D_801C86C0.vy * D_1F800010 >> 12;
@@ -713,7 +713,7 @@ void func_801C797C(void) {
         POS_h797C(D_801C8638)
         func_801C6FA4(&p, &a, &p);
         D_801C8794->h = 0x8C;
-        func_8001C4A0(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 6:
         for (i = 0; i < 4; i++) {
@@ -742,7 +742,7 @@ void func_801C797C(void) {
         POS_h797C(D_801C8638)
         func_801C6FA4(&p, &a, &p);
         D_801C8794->h = 0x8C;
-        func_8001C4A0(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, (Model *)D_801C8794, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     }
     v.vx = D_801C8630.vx - 0x200;

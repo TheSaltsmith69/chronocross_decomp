@@ -360,14 +360,14 @@ typedef struct { u16 kind, which; } Command;
 /* main EXE */
 extern u8 D_8006EB5C;
 extern u8 D_8007EAF8;
-void func_80022128(u32 *ot, s32);
+void drawContinueWindow(u32 *ot, s32);
 extern char D_8006400C[];        /* "Girl" */
 extern s32 D_8006B234;           /* camera: how long it moves */
 extern VECTOR D_8006EB68;        /* result of RotTrans */
 extern u16 D_8006EBBE;           /* place in the world */
 extern char D_800719B0[][16];    /* names of the characters */
 extern u8 *D_800723E0;           /* small font */
-s32 func_80022238(s32, s32 action);
+s32 buttonForAction(s32, s32 action);
 void func_80029D70(s32, s32, void *);
 u8 func_8002A040(s32);
 void flashMask1(s32, s32, s32, s32, s32);
@@ -444,7 +444,7 @@ extern u8 D_80043A20[];          /* top of the big stack */
 extern s32 D_800A1204;           /* depth is shifted by this for the ordering table */
 extern s32 D_800A125C;
 extern u8 D_803483BC;
-void func_8001C244(CVECTOR *dst, CVECTOR *a, CVECTOR *b);   /* a * b, 0x80 is 1 */
+void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
 void func_80029AA4(s32 n, u8 *digits, s32 max, s32, s32);  /* digits[0]: how many, then the lowest first */
 void effectStartWhenLoaded(void);
 void genOffByName(s32 name);                 /* stop the generators with this name */
@@ -466,8 +466,8 @@ extern CVECTOR D_800A1244;       /* for drawing: color, cd: flags, ... */
 extern u16 D_800A1228;           /* ... texture page */
 extern s32 D_800A32E0;
 extern u8 D_803507C0;            /* outside a console's 2 MB: only a development machine has memory there */
-void func_800205B0(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
-void func_8002096C(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT4 */
+void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
+void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
 void func_80029CEC(Resource *, s32, s32 file);
 char *func_80044A88(s32 file);               /* its name on the PC */
 void func_80041EAC(Resource *, u32 name);    /* give it another name */
@@ -703,8 +703,8 @@ extern u16 D_8006EBBE;                       /* the kind of battle */
 extern u8 D_8006EBC1;                        /* its end: 0: won, 1: lost, 2: escaped */
 extern u8 D_8007239C[];                      /* the party when it is made of monsters, chosen in ov_monmenu */
 extern s16 D_8007EDF8, D_8007EDFA;
-void func_8001AB08(s32);
-s32 func_8001AB50(void);
+void songChangeVictory(s32);
+s32 songChangeVictoryStep(void);
 void actionSetEndFunc(void *);
 void func_803412F0(void);
 extern u8 D_800DAC48;

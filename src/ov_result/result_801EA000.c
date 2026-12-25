@@ -32,7 +32,7 @@ extern s16 D_80071C74;                        /* D_8006EBC8.h30AC, the stars */
 extern Actor *D_800723CC, *D_800723D4, *D_800723DC, *D_800723E8, *D_800723EC, *D_800723F0;
 double func_80018694(double);                 /* sqrt */
 double func_800188B4(double, double);
-void func_8001B13C(void);
+void areaLoadAfterBattle(void);
 void controllerClear(void *);
 void clearFinders(void);
 void taskMemoryMake(s32, s32);
@@ -911,7 +911,7 @@ void resultNextLoaded(void) {
             VSync(0);
             func_8003FA64();
             VSync(0);
-            func_8001B13C();
+            areaLoadAfterBattle();
             D_801F27E1++;
             break;
         }

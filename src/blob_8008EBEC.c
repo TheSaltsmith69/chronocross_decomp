@@ -4443,7 +4443,7 @@ void actorTaskRunAll(void) {
     }
 }
 
-#define LIGHTING 0x160                  /* Actor.flags, 0x60 of a mesh: main.c draws it, see func_80020E94 */
+#define LIGHTING 0x160                  /* Actor.flags, 0x60 of a mesh: main.c draws it, see actorSkin */
 #define MESH_HIDDEN 1
 #define MESH_FARTHEST 0x10              /* its faces are sorted by the farthest corner, not by the average */
 #define MESH_LIGHTING 0x60
@@ -4467,17 +4467,17 @@ void actorDrawNormal(Actor *a, u32 *ot) {
             s.vx = v.vx;
             s.vy = v.vy;
             s.vz = v.vz;
-            func_80021C38(&s, 0);
+            lightsApply(&s, 0);
         }
         if (a->flags & LIGHTING) {
-            func_80020E94(a, D_800A1270, D_800A122C);
+            actorSkin(a, D_800A1270, D_800A122C);
         } else {
             n = actorFileCountMeshes(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
             if (f & MESH_LIGHTING) {
-                func_80020E94(a, D_800A1270, D_800A122C);
+                actorSkin(a, D_800A1270, D_800A122C);
             } else {
                 actorTransformVerts(a, &D_800A1270);
             }
@@ -4532,7 +4532,7 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                 case 0x24:
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
                         D_800A1244.cd = c.cd;
-                        func_800205B0(a, data, count, ot);
+                        actorDrawFT3(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
                             func_8009D35C(a, data, count, ot);
@@ -4544,7 +4544,7 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                 case 0x2C:
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
                         D_800A1244.cd = c.cd;
-                        func_8002096C(a, data, count, ot);
+                        actorDrawFT4(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
                         if (c.cd & MESH_FARTHEST) {
                             func_8009D8DC(a, data, count, ot);

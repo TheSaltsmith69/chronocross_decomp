@@ -243,7 +243,7 @@ void func_801C5F88(Actor *obj, u32 *arg1) {
     actorWorldMatrices(obj);
     actorGetBox(obj, (SVECTOR *)((u8 *)obj + 0x1E4), (SVECTOR *)((u8 *)obj + 0x1EC));
     shadowDraw(obj, arg1);
-    func_80020E94(obj, D_800A123C, D_800A1240);
+    actorSkin(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     func_801C60CC(obj, arg1);

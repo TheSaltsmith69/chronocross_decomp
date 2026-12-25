@@ -2054,7 +2054,7 @@ typedef struct {
 typedef struct {
     Particle p;
     union {
-        u32 w;        /* 0x94, DRAW_* for func_8001C4A0 */
+        u32 w;        /* 0x94, DRAW_* for modelDrawFlags */
         s16 h[2];
         struct {
             u32 scroll : 1, mix : 1, r2 : 11;
@@ -3785,7 +3785,7 @@ void particleDrawActor(ParticleEx *arg) {
     v.vy += (m)->t[1]; \
     v.vz += (m)->t[2];
 
-void func_800201C4(void *images, SVECTOR *pos, u32 *ot, u32 color);
+void lensFlareDraw(void *images, SVECTOR *pos, u32 *ot, u32 color);
 
 /* A lens flare (0x15). */
 void particleDrawLensFlare(Particle *o) {
@@ -3815,10 +3815,10 @@ void particleDrawLensFlare(Particle *o) {
     } else {
         setPlace16(v, o)
     }
-    func_800201C4(func_80041F6C(o->res), &v, D_8007EE0C, *color);
+    lensFlareDraw(func_80041F6C(o->res), &v, D_8007EE0C, *color);
 }
 
-void func_80021B54(s32 light, VECTOR *pos, CVECTOR *color, s32, s32);
+void lightSet(s32 light, VECTOR *pos, CVECTOR *color, s32, s32);
 void func_8033D084(SVECTOR *);        /* tool for tests: show where the light is */
 
 /* A light (0x11): h50 is how bright it is, h5C how much less with the distance. */
@@ -3837,7 +3837,7 @@ void particleDrawLight(Particle *o) {
     } else {
         setPlace(v, o)
     }
-    func_80021B54(o->h7A, &v, color, o->h50, o->h5C);
+    lightSet(o->h7A, &v, color, o->h50, o->h5C);
     if (D_8006B3F4 != 0 && D_803DEFCC == o->gen) {
         u.v.vx = v.vx;
         u.v.vy = v.vy;
@@ -3846,7 +3846,7 @@ void particleDrawLight(Particle *o) {
     }
 }
 
-/* Light for a model that is drawn by func_8001C4A0. */
+/* Light for a model that is drawn by modelDrawFlags. */
 #define setLight(m) \
     PushMatrix(); \
     MulMatrix0(&D_8006AF0C, D_8007E86C, m); \
@@ -3856,7 +3856,7 @@ void particleDrawLight(Particle *o) {
     PopMatrix();
 #define drawModel(e, flags, model, with, t, blend) \
     how = flags; \
-    func_8001C4A0(how, model, with, t, D_8007EE0C, (s16)((e)->scrollX >> 8), (s16)((e)->scrollY >> 8), (s32)&(e)->window, blend, *(s32 *)&o->p.color);
+    modelDrawFlags(how, model, with, t, D_8007EE0C, (s16)((e)->scrollX >> 8), (s16)((e)->scrollY >> 8), (s32)&(e)->window, blend, *(s32 *)&o->p.color);
 
 /* A model (0xE). */
 void particleDrawModel(Particle *arg) {
@@ -4994,7 +4994,7 @@ void particleEnd(void *task) {
                 actorFree(func_80041F6C(o->res));
                 func_800421E8(o->res);
             } else if ((o->res->flags & 0x3F) == 0x11) {
-                func_80021C0C(o->h7A);
+                lightOff(o->h7A);
             }
         }
         if (D_8006B479 == 1) {

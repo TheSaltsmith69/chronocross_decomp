@@ -173,7 +173,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   mark the line `/* FAKE: unused stack slot */` so it can be found and replaced later.
 - addPrim in C: use a bitfield struct, `typedef struct { u32 addr : 24, len : 8; } Tag;`, then
   `((Tag *)p)->addr = ((Tag *)o)->addr; ((Tag *)o)->addr = (u32)p;`. The masks come out in the right
-  registers and get hoisted out of loops (func_8001CF00, func_800B0968@field).
+  registers and get hoisted out of loops (modelDrawFT4, func_800B0968@field).
 - If a store to a packet must not let loads of address-taken locals move over it, write it through a cast
   to a different type than the field: `*(u16 *)&p->uv2 = ...` for a `s16` field. If the original does move
   them, use the plain field.
@@ -205,7 +205,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - An unmasked `lbu`/`lhu` of one byte of a flags word plus `andi 1` or `srl 7` is a bitfield at bit 7, 16 or 24.
 - A function whose prototype is already in the file with other types: declare
   `extern void f_b(...) asm("f");` and define `f_b`.
-- Textured packet writers: put `abr <<= 5;` before the check for free packet space (func_8001D558).
+- Textured packet writers: put `abr <<= 5;` before the check for free packet space (modelDrawGT3).
 - Argument loads that come before the `lbu` of the argument itself, with the pointer step last (`li a0,1; lbu a1,0(s0);
   move a2; move a3; addu s0,s0,a0`, or the step in the delay slot of the `jal`): the step is its own statement *after*
   the call, `w += f(1, *s, i, d); s++;`. gcc's scheduler lifts it over the call. `f(1, *s++, i, d)` loads the byte
@@ -456,9 +456,9 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - Heap links: `(T *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000)` keeps the mask in a register for the later links (func_8003D504).
 - Loop code that computes `x + i * 4` each time instead of stepping `y`.
 - PsyQ draw mode word: `0xE1000000 | 0x200 | (((tp & 3) << 5) & 0x9FF)`. The `& 0x9FF` stops part of it moving out of the loop
-  (func_8001EFA8).
-- A pointer to a local array set inside `if (k != 0) { pid = id; do { } while (k != 0); }` instead of before it (func_8001EFA8).
-- Constants copied into local structs with `lwl`/`lwr` are initial values: `Color a = { 0xFF, 0xFF, 0xFF, 0 };` (func_8001EFA8).
+  (modelDrawLines).
+- A pointer to a local array set inside `if (k != 0) { pid = id; do { } while (k != 0); }` instead of before it (modelDrawLines).
+- Constants copied into local structs with `lwl`/`lwr` are initial values: `Color a = { 0xFF, 0xFF, 0xFF, 0 };` (modelDrawLines).
 
 ## Round 18
 
@@ -514,7 +514,7 @@ Order and registers:
 
 Control flow:
 - `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, targetNextOnScreen).
-- Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (func_800201C4);
+- Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (lensFlareDraw);
   digit loop and duplicated cases (dbgPrintf).
 - Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, func_800DB300).
 

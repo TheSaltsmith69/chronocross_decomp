@@ -121,7 +121,7 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
             continue;
         }
         copyUV3(p, f);
-        func_8001C244(&o[0], (CVECTOR *)&col, &f->c);
+        colorMul(&o[0], (CVECTOR *)&col, &f->c);
         *(CVECTOR *)&p->r0 = o[0];
         setPolyFT3(p);
         if (h1 & 0xFFFF) {
@@ -174,9 +174,9 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
             continue;
         }
         copyUV3(p, f);
-        func_8001C244(&o0[0], (CVECTOR *)&col, &f->c[0]);
-        func_8001C244(&o1[0], (CVECTOR *)&col, &f->c[1]);
-        func_8001C244(&o2[0], (CVECTOR *)&col, &f->c[2]);
+        colorMul(&o0[0], (CVECTOR *)&col, &f->c[0]);
+        colorMul(&o1[0], (CVECTOR *)&col, &f->c[1]);
+        colorMul(&o2[0], (CVECTOR *)&col, &f->c[2]);
         setColor3(p, o0[0], o1[0], o2[0]);
         setPolyGT3(p);
         AddPrim(&ot[otz] + d, p);
@@ -225,9 +225,9 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
             continue;
         }
         copyUV3(p, f);
-        func_8001C244(&o0[0], (CVECTOR *)&col, &f->c[0]);
-        func_8001C244(&o1[0], (CVECTOR *)&col, &f->c[1]);
-        func_8001C244(&o2[0], (CVECTOR *)&col, &f->c[2]);
+        colorMul(&o0[0], (CVECTOR *)&col, &f->c[0]);
+        colorMul(&o1[0], (CVECTOR *)&col, &f->c[1]);
+        colorMul(&o2[0], (CVECTOR *)&col, &f->c[2]);
         gte_stdp(&dp);
         DpqColor(&o0[0], dp, (CVECTOR *)&p->r0);
         DpqColor(&o1[0], dp, (CVECTOR *)&p->r1);
@@ -278,7 +278,7 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         if (otz >> (0xE - D_800A1204)) {
             continue;
         }
-        func_8001C244(&o0[0], (CVECTOR *)&col, &f->c);
+        colorMul(&o0[0], (CVECTOR *)&col, &f->c);
         gte_stdp(&dp);
         DpqColor(&o0[0], dp, (CVECTOR *)&p->r0);
         DpqColor(&o0[0], dp, (CVECTOR *)&p->r1);
@@ -370,10 +370,10 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                 }
                 if (z < 0x200) {
                     cell = cells[n];
-                    func_8001C244(&cell.c[0], (CVECTOR *)&col, &cell.c[0]);
-                    func_8001C244(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
-                    func_8001C244(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
-                    func_8001C244(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
+                    colorMul(&cell.c[0], (CVECTOR *)&col, &cell.c[0]);
+                    colorMul(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
+                    colorMul(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
+                    colorMul(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
                     ua = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
                     va = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
                     ub = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
@@ -521,10 +521,10 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                     }
                 } else {
                     copyUV4(p, cells[n]);
-                    func_8001C244(k0, (CVECTOR *)&col, &cells[n].c[0]);
-                    func_8001C244(k1, (CVECTOR *)&col, &cells[n].c[1]);
-                    func_8001C244(k2, (CVECTOR *)&col, &cells[n].c[2]);
-                    func_8001C244(k3, (CVECTOR *)&col, &cells[n].c[3]);
+                    colorMul(k0, (CVECTOR *)&col, &cells[n].c[0]);
+                    colorMul(k1, (CVECTOR *)&col, &cells[n].c[1]);
+                    colorMul(k2, (CVECTOR *)&col, &cells[n].c[2]);
+                    colorMul(k3, (CVECTOR *)&col, &cells[n].c[3]);
                     setColor4(p, k0[0], k1[0], k2[0], k3[0]);
                     setPolyGT4(p);
                     AddPrim(ot + z + pri, p);
@@ -626,10 +626,10 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                 }
                 if (z < 0x200) {
                     cell = cells[n];
-                    func_8001C244(&cell.c[0], (CVECTOR *)&col, &cell.c[0]);
-                    func_8001C244(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
-                    func_8001C244(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
-                    func_8001C244(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
+                    colorMul(&cell.c[0], (CVECTOR *)&col, &cell.c[0]);
+                    colorMul(&cell.c[1], (CVECTOR *)&col, &cell.c[1]);
+                    colorMul(&cell.c[2], (CVECTOR *)&col, &cell.c[2]);
+                    colorMul(&cell.c[3], (CVECTOR *)&col, &cell.c[3]);
                     ua = (u32)(cell.uv0[0] + cell.uv1[0]) >> 1;
                     va = (u32)(cell.uv0[1] + cell.uv1[1]) >> 1;
                     ub = (u32)(cell.uv0[0] + cell.uv2[0]) >> 1;
@@ -782,10 +782,10 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setABR(t, abr);
                     }
                 } else {
-                    func_8001C244(k0, (CVECTOR *)&col, &cells[n].c[0]);
-                    func_8001C244(k1, (CVECTOR *)&col, &cells[n].c[1]);
-                    func_8001C244(k2, (CVECTOR *)&col, &cells[n].c[2]);
-                    func_8001C244(k3, (CVECTOR *)&col, &cells[n].c[3]);
+                    colorMul(k0, (CVECTOR *)&col, &cells[n].c[0]);
+                    colorMul(k1, (CVECTOR *)&col, &cells[n].c[1]);
+                    colorMul(k2, (CVECTOR *)&col, &cells[n].c[2]);
+                    colorMul(k3, (CVECTOR *)&col, &cells[n].c[3]);
                     DpqColor(k0, d0, &p->r0);
                     DpqColor(k1, d1, (CVECTOR *)&p->r1);
                     DpqColor(k2, d2, (CVECTOR *)&p->r2);
@@ -863,10 +863,10 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
                 va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
                 ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
                 vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
-                func_8001C244(k0, (CVECTOR *)&col, &c->c[0]);
-                func_8001C244(k1, (CVECTOR *)&col, &c->c[1]);
-                func_8001C244(k2, (CVECTOR *)&col, &c->c[2]);
-                func_8001C244(k3, (CVECTOR *)&col, &c->c[3]);
+                colorMul(k0, (CVECTOR *)&col, &c->c[0]);
+                colorMul(k1, (CVECTOR *)&col, &c->c[1]);
+                colorMul(k2, (CVECTOR *)&col, &c->c[2]);
+                colorMul(k3, (CVECTOR *)&col, &c->c[3]);
                 ca[0] = k0[0];
                 cb[0] = k1[0];
                 ca[4] = k2[0];
@@ -989,10 +989,10 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
                 va[3] = (u32)(va[4] * 3 + va[0]) >> 2;
                 ub[3] = (u32)(ub[4] * 3 + ub[0]) >> 2;
                 vb[3] = (u32)(vb[4] * 3 + vb[0]) >> 2;
-                func_8001C244(k0, (CVECTOR *)&col, &c->c[0]);
-                func_8001C244(k1, (CVECTOR *)&col, &c->c[1]);
-                func_8001C244(k2, (CVECTOR *)&col, &c->c[2]);
-                func_8001C244(k3, (CVECTOR *)&col, &c->c[3]);
+                colorMul(k0, (CVECTOR *)&col, &c->c[0]);
+                colorMul(k1, (CVECTOR *)&col, &c->c[1]);
+                colorMul(k2, (CVECTOR *)&col, &c->c[2]);
+                colorMul(k3, (CVECTOR *)&col, &c->c[3]);
                 ca[0] = k0[0];
                 cb[0] = k1[0];
                 ca[4] = k2[0];

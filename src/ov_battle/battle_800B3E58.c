@@ -972,16 +972,16 @@ void fighterDraw(Actor *a, u32 *ot) {
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
-        func_80021C38(&s, 0);
+        lightsApply(&s, 0);
         if (a->flags & 0x160) {
-            func_80020E94(a, D_800A1270, D_800A122C);
+            actorSkin(a, D_800A1270, D_800A122C);
         } else {
             n = actorFileCountMeshes(a->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= a->colors[i].cd;
             }
             if (f & 0x60) {
-                func_80020E94(a, D_800A1270, D_800A122C);
+                actorSkin(a, D_800A1270, D_800A122C);
             } else {
                 actorTransformVerts(a, &D_800A1270);
             }
@@ -1028,7 +1028,7 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                 case 0x24:
                     if ((a->flags & 0x160) || (c.cd & 0x60)) {
                         D_800A1244.cd = c.cd;
-                        func_800205B0(a, data, count, ot);
+                        actorDrawFT3(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT3) < D_1F80000C) {
                         if (c.cd & 0x10) {
                             func_800B6940(a, data, count, ot);
@@ -1040,7 +1040,7 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                 case 0x2C:
                     if ((a->flags & 0x160) || (c.cd & 0x60)) {
                         D_800A1244.cd = c.cd;
-                        func_8002096C(a, data, count, ot);
+                        actorDrawFT4(a, data, count, ot);
                     } else if (D_1F800014 + count * sizeof(POLY_FT4) < D_1F80000C) {
                         if (c.cd & 0x10) {
                             func_800B6EDC(a, data, count, ot);
@@ -2822,7 +2822,7 @@ void targetDrawName(void) {
     if (D_800D947A == 0) {
         fontSelect(0x84);
         fontDrawPlain(0xF6, 0xE, D_8006EB5C + 5);
-        fontDrawPlain(0xF6, 0xE, D_800D8CD0[func_80022238(2, 3)]);
+        fontDrawPlain(0xF6, 0xE, D_800D8CD0[buttonForAction(2, 3)]);
     }
 }
 
@@ -4101,7 +4101,7 @@ void displayDraw(void) {
     ClearOTag(D_800DA6C8, 2);
     D_800DA9B0 = (u8 *)D_800D92E4;
     D_800DABD0 = (u8 *)D_800D92E8;
-    func_80022128(D_800DA6C8, rest);
+    drawContinueWindow(D_800DA6C8, rest);
     SetDrawArea((DR_AREA *)D_800DA9B0, &D_800DDD28);
     addHud(DR_AREA);
     SetDrawOffset((DR_OFFSET *)D_800DA9B0, (u16 *)&D_800DDD28);
@@ -5793,8 +5793,8 @@ void battleEnd(void) {
         func_8002A228(0x306F7462);
     }
     if (D_8006EBC1 == 0 && D_8006EBBE != 0x1D7 && D_8006EBBE != 0x1D8 && D_8006EBBE != 0x1DD) {
-        func_8001AB08(D_8006EAC0 & 0x80);
-        while (func_8001AB50() == 0) {
+        songChangeVictory(D_8006EAC0 & 0x80);
+        while (songChangeVictoryStep() == 0) {
             frameBegin();
             SetRotMatrix(D_8007ED6C);
             SetTransMatrix(D_8007ED6C);

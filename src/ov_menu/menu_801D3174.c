@@ -493,7 +493,7 @@ void startScreen(void) {
     DrawBuffer *b;
 
     D_800641B8 = 0;
-    func_800221E0();
+    settingsReset();
     func_800DC324(0);
     DrawSync(0);
     b = D_8007EE88;
@@ -597,9 +597,9 @@ void startScreen(void) {
                             sel = 0;
                             if (PadGetState(0) == 6 && PadInfoAct(0, -1, 1) != 0) {
                                 if (D_801F31A4 == 1) {
-                                    func_8001AA04(0);
+                                    startModeSet(0);
                                 } else {
-                                    func_8001AA04(2);
+                                    startModeSet(2);
                                 }
                                 break;
                             }
@@ -629,9 +629,9 @@ void startScreen(void) {
                             controllerSetVibration(0);
                         }
                         if (D_801F31A4 == 1) {
-                            func_8001AA04(0);
+                            startModeSet(0);
                         } else {
-                            func_8001AA04(2);
+                            startModeSet(2);
                         }
                         break;
                     }
@@ -2823,10 +2823,10 @@ s32 mainPage(void) {
         mainPageDrawCharacters(xm, ym);
         if (D_801F4100.item != 0) {
             if (D_801F40FC == 0) {
-                menuDrawPart(xm + 8, ym + 0x162, D_801F4000[0], func_80022238(0, 0) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+                menuDrawPart(xm + 8, ym + 0x162, D_801F4000[0], buttonForAction(0, 0) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
                 menuDrawText(menuMessage(D_800E6968, 0x81), xm + 0x20, ym + 0x164, 0x808080);
                 menuDrawCursor(xm - 8, ym + D_801F3264 * 20 + 0xA, 1, D_8007EE0C + 4);
-                menuDrawPart(xm + 8, ym + 0x17A, D_801F4000[0], func_80022238(0, 3) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+                menuDrawPart(xm + 8, ym + 0x17A, D_801F4000[0], buttonForAction(0, 3) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
                 if (D_801F4100.item == 2) {
                     menuDrawText(menuMessage(D_800E6968, 0x83), xm + 0x20, ym + 0x17C, 0x808080);
                 } else {
@@ -2842,7 +2842,7 @@ s32 mainPage(void) {
             }
         } else {
             menuDrawCursor(xm - 8, ym + D_801F3264 * 20 + 0xA, 1, D_8007EE0C + 4);
-            menuDrawPart(xm + 8, ym + 0x162, D_801F4000[0], func_80022238(0, 0) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+            menuDrawPart(xm + 8, ym + 0x162, D_801F4000[0], buttonForAction(0, 0) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
             menuDrawText(menuMessage(D_800E6968, 0x81), xm + 0x20, ym + 0x164, 0x808080);
         }
         break;
@@ -3652,7 +3652,7 @@ void statusPageInit(void) {
     D_801F42A8.vz = 0;
     D_801F4100.frames = 0;
     D_801F4100.delay = 0;
-    func_80020478();
+    actorPlainOn();
     func_80029D70(1);
     D_801F42F8 = D_8006B1FC;
     func_8003F884(&D_801F42C8, 0x30);
@@ -3705,8 +3705,8 @@ void statusDraw(void) {
 
     menuDrawMember(0x2A, 0x2A, D_801F4100.w14, 1, D_8007EE0C + 5);
     if (menuFirstMember() == -1) {
-        menuDrawPart(0xE1, 0x172, D_801F4000[0], func_80022238(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
-        menuDrawPart(0x1C9, 0x172, D_801F4000[0], func_80022238(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0xE1, 0x172, D_801F4000[0], buttonForAction(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0x1C9, 0x172, D_801F4000[0], buttonForAction(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
     }
     if (D_801F42B4) {
         menuDrawPart(0x2A, 0xB4, D_801F4000[0], 0x3F, D_8007EE0C + 5, 0, 0x808080);
@@ -3726,8 +3726,8 @@ void statusDraw(void) {
     }
     if (D_801F3290 == 0) {
         menuDrawPart(0x1D6, 0x32, D_801F4000[0], 1, D_8007EE0C + 5, 0, 0x808080);
-        menuDrawPart(0x1BE, 0x4A, D_801F4000[0], func_80022238(0, 6) + 0xB2, D_8007EE0C + 5, 0, 0x808080);
-        menuDrawPart(0x1BE, 0x53, D_801F4000[0], func_80022238(0, 7) + 0xB2, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0x1BE, 0x4A, D_801F4000[0], buttonForAction(0, 6) + 0xB2, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0x1BE, 0x53, D_801F4000[0], buttonForAction(0, 7) + 0xB2, D_8007EE0C + 5, 0, 0x808080);
     }
     r.vx = 0;
     r.vy = -(D_801F42A0 & 0xFFF);
@@ -3922,7 +3922,7 @@ s32 statusPage(s32 arg) {
         menuPortraitsLoad();
         D_801F3190 = 1;
         D_801F4100.firstPage = 0;
-        func_80020488();
+        actorPlainOff();
         func_80029D70(1);
         menuPictureOff();
         return 1;
@@ -5227,8 +5227,8 @@ void elemDrawLevel(void) {
         return;
     }
     if (menuFirstMember() == -1) {
-        menuDrawPart(0x14, 0x195, D_801F4000[0], func_80022238(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
-        menuDrawPart(0xC6, 0x195, D_801F4000[0], func_80022238(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0x14, 0x195, D_801F4000[0], buttonForAction(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0xC6, 0x195, D_801F4000[0], buttonForAction(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
     }
     if (D_801F4100.w14 == 0) {
         menuDrawPortrait(3, 0x10, 0, D_8007EE0C + 0xA, 0x404040);
@@ -5616,7 +5616,7 @@ void elemDraw(void) {
     if (D_801F4100.page != 0 || D_801F32C0 != 0 || D_801F32D0 != 0 || D_801F4100.w58 != 0) {
         c2 = 0x404040;
     }
-    menuDrawPart(D_801F32EC + 0x84, D_801F32F0 + 0x11C, D_801F4000[0], func_80022238(0, 3) + 0x7C, D_8007EE0C + 5, 0, c2);
+    menuDrawPart(D_801F32EC + 0x84, D_801F32F0 + 0x11C, D_801F4000[0], buttonForAction(0, 3) + 0x7C, D_8007EE0C + 5, 0, c2);
     menuDrawPart(D_801F32EC, D_801F32F0, D_801F4000[0], 0x68, D_8007EE0C + 5, 0, c2);
 }
 
@@ -6924,8 +6924,8 @@ s32 equipPage(void) {
     menuDrawPart(px[1], 0x1B, D_801F4000[0], k + 0x3A, D_8007EE0C + 5, 0, 0x808080);
     menuDrawPart(0xFD, 0x14C, D_801F4000[0], 0x36, D_8007EE0C + 5, 0, 0x808080);
     if (menuFirstMember() == -1) {
-        menuDrawPart(0x32, 0x182, D_801F4000[0], func_80022238(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
-        menuDrawPart(0xB9, 0x182, D_801F4000[0], func_80022238(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0x32, 0x182, D_801F4000[0], buttonForAction(0, 4) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+        menuDrawPart(0xB9, 0x182, D_801F4000[0], buttonForAction(0, 5) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
     }
     menuDrawColumn(D_801F4100.item, D_8007EE0C + 5, 0, 0);
     m = D_801F4100.count;
@@ -7235,8 +7235,8 @@ s32 keyItemPage(void) {
             }
         }
         if (id == 0x3E) {
-            menuDrawPart(x2 + 0x20, y2 + 0x24, D_801F4000[0], func_80022238(0, 7) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
-            menuDrawPart(x2 + 0x20, y2 + 0x3C, D_801F4000[0], func_80022238(0, 6) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+            menuDrawPart(x2 + 0x20, y2 + 0x24, D_801F4000[0], buttonForAction(0, 7) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
+            menuDrawPart(x2 + 0x20, y2 + 0x3C, D_801F4000[0], buttonForAction(0, 6) + 0x7C, D_8007EE0C + 5, 0, 0x808080);
         }
     }
     if (PAD.repeat & PAD_UP) {
@@ -7420,9 +7420,9 @@ void buttonsSet(s32 a0, s32 a1, s32 a2) {
 
 /* Swap two buttons. */
 void buttonsSwap(s32 a0, s32 a1, s32 a2) {
-    s32 t = func_80022238(a0, a1);
+    s32 t = buttonForAction(a0, a1);
 
-    buttonsSet(a0, a1, func_80022238(a0, a2));
+    buttonsSet(a0, a1, buttonForAction(a0, a2));
     buttonsSet(a0, a2, t);
 }
 
@@ -7550,7 +7550,7 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
     c.r = 0x80;
     c.g = 0x80;
     c.b = 0x80;
-    func_8001B7D4(D_8007E7A4, &c.r, &c.g, &c.b);
+    colorDarken(D_8007E7A4, &c.r, &c.g, &c.b);
     d.r = (c.r * 255) / 128;
     d.g = (c.g * 255) / 128;
     d.b = (c.b * 255) / 128;
@@ -7718,7 +7718,7 @@ void settingsDrawList(s32 x, s32 y) {
 
         settingsDrawBar(X2, y + 0x86, D_8007EE0C + 0xB);
     }
-    menuDrawPart(x + 0x18, y + 0x84, D_801F4000[0], func_80022238(0, 1) + 0x7C, D_8007EE0C + 4, 0, 0x808080);
+    menuDrawPart(x + 0x18, y + 0x84, D_801F4000[0], buttonForAction(0, 1) + 0x7C, D_8007EE0C + 4, 0, 0x808080);
     settingsDrawLine(0x58, x + 0x30, y + 0x88, x + 0x18, 0x808080, c2, c1);
     d = 0;
     c0 = 0x808080;
@@ -7759,7 +7759,7 @@ void settingsDrawList(s32 x, s32 y) {
         c2 = 0x404040;
         c0 = 0x404040;
     }
-    if (func_80022238(1, 0) == 0) {
+    if (buttonForAction(1, 0) == 0) {
         __builtin_strcpy(buf, "Left ");
     } else {
         __builtin_strcpy(buf, "Right ");
@@ -7827,7 +7827,7 @@ void buttonsDrawField(s32 x, s32 y) {
         q = i * 0x18 + 0x14;
         p = i * 0x18 + 0x10;
         menuDrawText(msg(b[i]), x + 0x54, y + q, 0x808080);
-        menuDrawPart(x + 0x10, y + p, D_801F4000[0], a.w[func_80022238(0, i)], D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x + 0x10, y + p, D_801F4000[0], a.w[buttonForAction(0, i)], D_8007EE0C + 4, 0, 0x808080);
     }
 }
 
@@ -7844,12 +7844,12 @@ void buttonsDrawFieldMore(s32 x, s32 y, s32 c) {
             id = t[i];
             h = i * 0x18 + 0x14;
             menuDrawText(menuMessage(D_800E6968, id), x + 0x64, y + h, c);
-            menuDrawPart(x + 0x10, y + k, D_801F4000[0], func_80022238(1, i) + 0x4C, D_8007EE0C + 4, 0, c);
+            menuDrawPart(x + 0x10, y + k, D_801F4000[0], buttonForAction(1, i) + 0x4C, D_8007EE0C + 4, 0, c);
         } else {
             id = t[i];
             h2 = i * 0x18 + 0x14;
             menuDrawText(menuMessage(D_800E6968, id), x + 0x64, y + h2, c);
-            if (func_80022238(1, i)) {
+            if (buttonForAction(1, i)) {
                 menuDrawText(D_801F24F0, x + 0x10, y + h2, c);
             } else {
                 menuDrawText(D_801F24FC, x + 0x10, y + h2, c);
@@ -7880,7 +7880,7 @@ void buttonsDrawBattle(s32 x, s32 y) {
         p = i * 0x18 + 0x10;
         id = b[i];
         menuDrawText(menuMessage(D_800E6968, id), x + 0x54, y + q, 0x808080);
-        menuDrawPart(x + 0x10, y + p, D_801F4000[0], a.w[func_80022238(2, i)], D_8007EE0C + 4, 0, 0x808080);
+        menuDrawPart(x + 0x10, y + p, D_801F4000[0], a.w[buttonForAction(2, i)], D_8007EE0C + 4, 0, 0x808080);
     }
 }
 
@@ -7897,12 +7897,12 @@ void buttonsDrawBattleMore(s32 x, s32 y, s32 c) {
             id = t[i];
             h = i * 0x18 + 0x14;
             menuDrawText(menuMessage(D_800E6968, id), x + 0x64, y + h, c);
-            menuDrawPart(x + 0x10, y + k, D_801F4000[0], func_80022238(3, i) + 0x4C, D_8007EE0C + 4, 0, c);
+            menuDrawPart(x + 0x10, y + k, D_801F4000[0], buttonForAction(3, i) + 0x4C, D_8007EE0C + 4, 0, c);
         } else {
             id = t[i];
             h2 = i * 0x18 + 0x14;
             menuDrawText(menuMessage(D_800E6968, id), x + 0x64, y + h2, c);
-            if (func_80022238(3, i)) {
+            if (buttonForAction(3, i)) {
                 menuDrawText(D_801F24F0, x + 0x10, y + h2, c);
             } else {
                 menuDrawText(D_801F24FC, x + 0x10, y + h2, c);
@@ -8223,7 +8223,7 @@ s32 settingsPage(void) {
             }
             if (k >= 0) {
                 menuPlaySound(1);
-                for (i = 0; func_80022238((D_801F4100.page - 2) * 2, i) != k; i++) {
+                for (i = 0; buttonForAction((D_801F4100.page - 2) * 2, i) != k; i++) {
                 }
                 buttonsSwap((D_801F4100.page - 2) * 2, i, D_801F4100.w30[1]);
             }

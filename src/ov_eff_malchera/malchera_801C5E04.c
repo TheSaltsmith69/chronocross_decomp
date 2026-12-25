@@ -691,7 +691,7 @@ void func_801C75F4(Tk *a0) {
         if (s->c17 && D_8006B30C != 0) {
             fl[0] |= 0x200;
         }
-        func_8001C4A0(fl[0] | 0x400, (Model *)m, (Model *)tex, tm, D_8007EE0C, t->fa8, t->fb8, (s32)t->wA0, s->c0, s->w74);
+        modelDrawFlags(fl[0] | 0x400, (Model *)m, (Model *)tex, tm, D_8007EE0C, t->fa8, t->fb8, (s32)t->wA0, s->c0, s->w74);
     } else {
         if (c != 0) {
             return;

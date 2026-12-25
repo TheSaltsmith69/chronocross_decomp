@@ -510,11 +510,11 @@ void func_8001A350(void) {
     }
     soundInit();
     InitGeom();
-    func_8001C12C();
+    memcardStart();
     controllersInit();
     screen = (RECT){ 0, 0, 320, 220 };
     func_80029C3C(&screen);
-    func_8001C164();
+    memcardKeepPad();
     func_8003D92C((void *)0x80120000, 0xDF000);
 }
 

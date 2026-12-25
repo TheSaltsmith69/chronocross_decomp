@@ -1135,9 +1135,9 @@ s32 cardPage(s32 buffer) {
         D_801F4100.firstPage = 0;
         D_801F3190 = 1;
         if (D_801F31A4 == 1) {
-            func_8001AA04(1);
+            startModeSet(1);
         } else {
-            func_8001AA04(3);
+            startModeSet(3);
         }
         D_800641B8 = D_801F3C68;
         D_800641BC = D_801F3CB0;

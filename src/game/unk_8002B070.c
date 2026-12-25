@@ -86,9 +86,9 @@ void func_80338C80(void);
 
 s32 PadSetAct(s32 port, u8 *data, s32 n);
 s32 PadSetActAlign(s32 port, u8 *align);
-void func_80022508(void);
-void func_80022510(Controller *);
-s32 func_80022474();                  /* no prototype here: the argument is a signed halfword */
+void mainNothing3(void);
+void sticksSwap(Controller *);
+s32 buttonsToActions();               /* no prototype here: the argument is a signed halfword */
 void cameraFreePaths(void);
 void actorAddShadowCopy(Actor *, s32); /* put another one in its place: it stands still */
 
@@ -345,7 +345,7 @@ void controllersRead(void) {
     D_8007EAA8[1].status = 0xFF;
     D_8007EE08[0] = 0;
     D_8007EE08[1] = 0;
-    func_80022508();
+    mainNothing3();
 }
 
 /* What one controller says; the left stick counts as the arrow buttons, too. */
@@ -391,7 +391,7 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
                     c->stickX = in->stickX;
                     c->stickY = in->stickY;
                     r = ~((h >> 8) | ((h & 0xFF) << 8));
-                    func_80022510(c);
+                    sticksSwap(c);
                     k = r;
                     if (c->stickX < 0x40) {
                         k = r | PAD_LEFT;
@@ -424,14 +424,14 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
             default:
                 return;
             }
-            r = func_80022474(a);
+            r = buttonsToActions(a);
             k = r;
             if (D_8006B479 == 0 && D_8006B3F9 != 0) {
                 if (r & 8) {
-                    k = r | func_80022474(PAD_CANCEL);
+                    k = r | buttonsToActions(PAD_CANCEL);
                 }
                 if (k & 4) {
-                    k |= func_80022474(PAD_OK);
+                    k |= buttonsToActions(PAD_OK);
                 }
             }
             controllerSetButtons(c, k & 0xFFFF);
@@ -1056,9 +1056,9 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_LIGHT_CLEAR:
-        func_80021C0C(0);
-        func_80021C0C(1);
-        func_80021C0C(2);
+        lightOff(0);
+        lightOff(1);
+        lightOff(2);
         break;
     case EFC_ACTOR_LIGHT_ON:
         i = 0;

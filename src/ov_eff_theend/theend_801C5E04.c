@@ -151,7 +151,7 @@ extern H *D_801C7FD4;
 extern H *D_801C7FD8;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void VectorNormalSS(SVECTOR *, SVECTOR *);
-void func_8001C244(CVECTOR *, s32 *, En *);
+void colorMul(CVECTOR *, s32 *, En *);
 void func_801C61C8(H *, s32, s32, s32);
 void func_801C6ADC(SVECTOR *, u16, En *);
 void func_801C6E54(SVECTOR *, u16, En2 *);
@@ -403,7 +403,7 @@ void func_801C6ADC(SVECTOR *vv, u16 n, En *e) {
         p->w30 = e->w4;
         p->w34 = e->w8;
         p->h38 = e->hC;
-        func_8001C244(&c, &col, e);
+        colorMul(&c, &col, e);
         p->c[0] = c;
         p->c[1] = c;
         p->c[2] = c;
@@ -455,9 +455,9 @@ void func_801C6E54(SVECTOR *vv, u16 n, En2 *e) {
         p->w30 = e->w4;
         p->w34 = e->w8;
         p->h38 = e->hC;
-        func_8001C244(&c, &col, (En *)&e->c[0]);
-        func_8001C244(&c1, &col, (En *)&e->c[1]);
-        func_8001C244(&c2, &col, (En *)&e->c[2]);
+        colorMul(&c, &col, (En *)&e->c[0]);
+        colorMul(&c1, &col, (En *)&e->c[1]);
+        colorMul(&c2, &col, (En *)&e->c[2]);
         p->c[0] = c;
         p->c[1] = c1;
         p->c[2] = c2;
@@ -513,10 +513,10 @@ void func_801C71F8(En3 *a, void *b) {
             v[2].vz = z - 0x400;
             v[3].vx = x + 0x400;
             v[3].vz = z - 0x400;
-            func_8001C244(&c0, &col, (En *)&e->c[0]);
-            func_8001C244(&c1, &col, (En *)&e->c[1]);
-            func_8001C244(&c2, &col, (En *)&e->c[2]);
-            func_8001C244(&c3, &col, (En *)&e->c[3]);
+            colorMul(&c0, &col, (En *)&e->c[0]);
+            colorMul(&c1, &col, (En *)&e->c[1]);
+            colorMul(&c2, &col, (En *)&e->c[2]);
+            colorMul(&c3, &col, (En *)&e->c[3]);
             t = k - x;
             for (j = 0; j < 2; j++) {
                 s = (t + zz) >> 6;

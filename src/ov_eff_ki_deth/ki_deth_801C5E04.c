@@ -374,7 +374,7 @@ void func_801C6814(Actor *a0, u32 *a1) {
         D_801C7C0C += D_1F800010 * 10;
     }
     actorGetBox(a0, (SVECTOR *)((u8 *)a0 + 0x1E4), (SVECTOR *)((u8 *)a0 + 0x1EC));
-    func_80020E94(a0, D_800A123C, D_800A1240);
+    actorSkin(a0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     func_801C68E0(a0, a1);

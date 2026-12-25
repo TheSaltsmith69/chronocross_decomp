@@ -15,9 +15,9 @@ extern BattleChar *D_801C698C;
 extern Actor *D_801C6990;
 extern s32 D_801C6994;
 void RotMatrixXZY(SVECTOR *, MATRIX *);
-void func_80020494(s32, s32);
-void func_800204B4();
-void func_80021E9C(SVECTOR *, MATRIX *, s32);
+void actorTextureSet(s32, s32);
+void actorTextureReset();
+void lightsApplyTurned(SVECTOR *, MATRIX *, s32);
 void actorSetMoreMotions(Actor *, void *);
 void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
@@ -159,7 +159,7 @@ void func_801C6174(void) {
         MoveImage(&r, 0, 0xEF);
         DrawSync(0);
     }
-    func_80020494(0x95, 0x3BC0);
+    actorTextureSet(0x95, 0x3BC0);
     func_80029C68(D_801C68DC);
     effectScriptStart();
 }
@@ -205,8 +205,8 @@ void func_801C6328(void) {
             D_801C696C = 0;
             D_801C6970 = 2;
         }
-        func_80021E9C(&v, D_8007E86C, 1);
-        func_8001C4A0(0xE, D_801C697C, D_801C6980, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
+        lightsApplyTurned(&v, D_8007E86C, 1);
+        modelDrawFlags(0xE, D_801C697C, D_801C6980, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 2:
         r = k->rot;
@@ -230,11 +230,11 @@ void func_801C6328(void) {
             actorStartMotion(D_801C6990, 0x80, 1);
             actorUpdateMotion(D_801C6990);
         }
-        func_80021E9C(&v, D_8007E86C, 1);
-        func_8001C4A0(0xE, D_801C6980, D_801C6984, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
+        lightsApplyTurned(&v, D_8007E86C, 1);
+        modelDrawFlags(0xE, D_801C6980, D_801C6984, (s16)s, D_8007EE0C, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 3:
-        func_800204B4();
+        actorTextureReset();
         D_8006B30C = 0;
         actorSetFlags(k, ACTOR_HIDDEN);
         actorClearFlags(D_801C6990, ACTOR_HIDDEN);
@@ -286,7 +286,7 @@ void func_801C67E0(void) {
     actorStartMotion(temp_s1, 1, 0x14);
     actorUpdateMotion(temp_s1);
     actorSetMeshFlags(temp_s1, 3, 1);
-    func_800204B4();
+    actorTextureReset();
     temp_s1->loop = 1;
     func_80029C94(D_801C68DC);
     D_8006B43E = 1;

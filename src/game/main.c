@@ -74,48 +74,50 @@ void func_800DEA18(s32 count, void *prims, u32 *ot);
 void func_800A8798(s32 count, void *prims, u32 *ot);
 void func_800A8D98(s32 count, void *prims, u32 *ot);
 
-void func_8001B50C(void);
-s32 func_8001BF94(s32 song, s32, s32);
-void func_8001C388(s32 nverts, s32 nnormals, s32 t, s32 flags);
-void func_8001C918(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void func_8001CF00(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void func_8001D558(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void func_8001DCC4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
-void func_8001E55C(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t);
-void func_8001EA4C(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t);
-void func_8001EFA8(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t);
-void func_8001F274(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t);
-void func_8001F958(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t);
-void func_80020EDC(Actor *actor, SVECTOR *dst, ByteVector *normals);
-void func_80021518(Actor *actor, SVECTOR *dst, ByteVector *normals);
-void func_80020D30(Actor *actor, u32 *ot);
+void areaBitsClear(void);
+s32 songChangeStart(s32 song, s32, s32);
+void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags);
+void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t);
+void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t);
+void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t);
+void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t);
+void actorSkinBattle(Actor *actor, SVECTOR *dst, ByteVector *normals);
+void actorSkinField(Actor *actor, SVECTOR *dst, ByteVector *normals);
+void actorDrawParts(Actor *actor, u32 *ot);
 
 /* When the machine starts. */
-void func_8001A994(void) {
+void mainInit(void) {
     func_80019FE4();
-    func_800221E0();
+    settingsReset();
 }
 
-void func_8001A9BC(void) {
+/* The test program and the title screen: programs that can be started. */
+void programsAddTest(void) {
     func_8001A0E0("miyatest", D_800A3AA8, PROGRAM_TEST);
     func_8001A0E0(D_8006CE20, D_800A343C, PROGRAM_TITLE);
 }
 
-void func_8001AA04(s32 arg0) {
+/* What comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+. */
+void startModeSet(s32 arg0) {
     D_8007252C = arg0 + 1;
 }
 
 /* Change to this song with its sounds loaded in pieces; the setting for that is kept for later. */
-void func_8001AA14(s32 song) {
+void songChangeInPieces(s32 song) {
     D_8006B43E = 0;
     D_800724DC = D_8007257C;
     D_8007257C = 1;
-    func_8001BF6C(song, 0, 0);
+    songChange(song, 0, 0);
     D_800724D9 = 1;
 }
 
 /* The effect lasdes2 calls this at its end: go on with area 0x216. */
-void func_8001AA64(void) {
+void effectLasdes2End(void) {
     soundResume(1);
     D_8006B43E = 1;
     D_800724D9 = 0;
@@ -126,8 +128,8 @@ void func_8001AA64(void) {
 }
 
 /* Go on with changing the song; 1: done. */
-s32 func_8001AAB8(void) {
-    if (func_8001B8B0(0) == 0) {
+s32 songChangeInPiecesStep(void) {
+    if (songChangeStep(0) == 0) {
         D_8006B43E = 0;
         D_8007257C = D_800724DC;
         return 1;
@@ -137,7 +139,7 @@ s32 func_8001AAB8(void) {
 }
 
 /* The song when a battle is won; there are two. */
-void func_8001AB08(s32 arg0) {
+void songChangeVictory(s32 arg0) {
     s32 song;
 
     if (!(D_8007E7AA & 0x10)) {
@@ -145,30 +147,31 @@ void func_8001AB08(s32 arg0) {
         if (arg0 == 0) {
             song = 0x16;
         }
-        func_8001AA14(song);
+        songChangeInPieces(song);
         D_800724D9 = 0;
     }
 }
 
 /* Go on with changing to it; 1: done, or the field wants no such song. */
-s32 func_8001AB50(void) {
+s32 songChangeVictoryStep(void) {
     if (D_8007E7AA & 0x10) {
         return 1;
     }
-    if (func_8001B8B0(0) != 0) {
+    if (songChangeStep(0) != 0) {
         return 0;
     }
     D_8007257C = D_800724DC;
     return 1;
 }
 
-void func_8001ABA4(void) {
+/* The field; the second one goes back to it (its name has a slip of the pen). */
+void programsAddField(void) {
     func_8001A0E0("FIELD", D_800AAA20, PROGRAM_FIELD);
     func_8001A0E0("FILED", D_800AAA20, PROGRAM_FIELD_AGAIN);
 }
 
 /* Start to load the area D_8007E6E8, if that has not been done ahead. */
-void func_8001ABF0(void) {
+void areaLoad(void) {
     if (D_8007E7B8 == 0) {
         func_8004582C(5);
         D_8007E6A0 = -1;
@@ -190,7 +193,7 @@ void func_8001ABF0(void) {
 }
 
 /* Start to load what every area needs: pictures, and the characters of the party. */
-void func_8001AD30(void) {
+void areaLoadCommon(void) {
     RECT r;
     s32 i;
     s32 id;
@@ -242,7 +245,7 @@ void func_8001AD30(void) {
 }
 
 /* Start to load the battle song. */
-void func_8001B058(s32 unused) {
+void battleSongLoad(s32 unused) {
     func_8004582C(6);
     D_8007E7C0[0].dst = D_80072398 = func_8003D8F4(func_80044924(14), 0, 2);
     D_8007E7C0[0].file = 14;
@@ -255,19 +258,19 @@ void func_8001B058(s32 unused) {
 }
 
 /* Something is being loaded (a bit for each kind of thing). */
-void func_8001B0F8(s32 arg0) {
+void loadingSet(s32 arg0) {
     D_8006B43E = 0;
     D_8007E69E |= 1 << arg0;
 }
 
 /* It is done. */
-void func_8001B11C(s32 arg0) {
+void loadingClear(s32 arg0) {
     D_8007E69E &= ~(1 << arg0);
 }
 
 /* After a battle: start to load the area and all it needs at once. A lost one leads to area 9 unless the field
  * has said otherwise. */
-void func_8001B13C(void) {
+void areaLoadAfterBattle(void) {
     s32 i, n;
 
     func_8004582C(5);
@@ -315,13 +318,16 @@ void func_8001B13C(void) {
     D_8007E7A8 = 1;
 }
 
-void func_8001B4FC(void) {
+/* Not used. */
+void mainNothing1(void) {
 }
 
-void func_8001B504(void) {
+/* Not used. */
+void mainNothing2(void) {
 }
 
-void func_8001B50C(void) {
+/* Forget what was remembered about the last three areas. */
+void areaBitsClear(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -331,8 +337,8 @@ void func_8001B50C(void) {
 }
 
 /* The party of a new game: only the first character. */
-void func_8001B53C(void) {
-    func_8001B50C();
+void newGameParty(void) {
+    areaBitsClear();
     D_8006EBC8.b2DE4[1] = 0xFF;
     D_8006EBC8.b2DE4[2] = 0xFF;
     D_8006EBC8.w2710[1] = 0;
@@ -349,14 +355,14 @@ void func_8001B53C(void) {
 }
 
 /* The story of a new game. */
-void func_8001B5A0(void) {
+void newGameStory(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
         D_800724F0[i] = 0xFF;
         D_8007E6C0[i] = 0xFF;
     }
-    func_8001B53C();
+    newGameParty();
     D_8006EBC8.h37C4 = 0x203;
     D_8007E69C = 0;
     for (i = 0x1E7; i >= 0; i--) {
@@ -365,8 +371,9 @@ void func_8001B5A0(void) {
     D_8007E7B4 = rand() & 0x1FF;
 }
 
-void func_8001B638(void) {
-    func_8001B5A0();
+/* When the machine starts: a new game, nothing loaded. */
+void newGameInit(void) {
+    newGameStory();
     func_8004582C(5);
     func_80045F14(FILE_WIDTHS, D_80072580, 0);
     func_80044EE0(0);
@@ -404,7 +411,7 @@ void func_8001B638(void) {
 }
 
 /* Is there too little memory to load the sounds of a song at once? */
-s32 func_8001B788(s32 song) {
+s32 songNeedsPieces(s32 song) {
     s32 room;
 
     func_8004582C(10);
@@ -413,7 +420,7 @@ s32 func_8001B788(s32 song) {
 }
 
 /* A step of a color to black (8 of them). */
-void func_8001B7D4(s32 step, u8 *r, u8 *g, u8 *b) {
+void colorDarken(s32 step, u8 *r, u8 *g, u8 *b) {
     if (step < 8) {
         *r = (u32)(*r * 55) >> 6;
         *g = (u32)(*g * 55) >> 6;
@@ -422,7 +429,7 @@ void func_8001B7D4(s32 step, u8 *r, u8 *g, u8 *b) {
 }
 
 /* Give the pieces of a file that have been loaded to the sound processor; 0: that was all. */
-s32 func_8001B848(void) {
+s32 songSoundsGive(void) {
     s32 busy;
     u8 *p;
 
@@ -446,10 +453,10 @@ s32 func_8001B848(void) {
 
 /* Go on with changing the song (D_8007E784 is the step), once per frame; 0: done.
  * With D_8007257C the sounds go to the sound processor piece by piece while they are loaded. */
-s32 func_8001B8B0(s32 a) {
+s32 songChangeStep(s32 a) {
     func_8004582C(10);
     if (D_8007E784 != -1) {
-        func_8001B0F8(0);
+        loadingSet(0);
     }
     if (D_8007257C != 0) {
         switch (D_8007E784) {
@@ -483,7 +490,7 @@ s32 func_8001B8B0(s32 a) {
             D_8007E784++;
             return -1;
         case 3:
-            if (func_8001B848() == -1) {
+            if (songSoundsGive() == -1) {
                 return -1;
             }
             D_8007E784++;
@@ -519,7 +526,7 @@ s32 func_8001B8B0(s32 a) {
             }
             return -1;
         case -1:
-            func_8001B11C(0);
+            loadingClear(0);
             break;
         }
     } else {
@@ -580,7 +587,7 @@ s32 func_8001B8B0(s32 a) {
             }
             return -1;
         case -1:
-            func_8001B11C(0);
+            loadingClear(0);
             break;
         }
     }
@@ -588,18 +595,19 @@ s32 func_8001B8B0(s32 a) {
 }
 
 /* Change the song; -1: not now, the last change is not over. The two numbers are not used. */
-s32 func_8001BF48(s32 song, s32 arg1, s32 arg2, s32 volume) {
+s32 songChangeVolume(s32 song, s32 arg1, s32 arg2, s32 volume) {
     D_80076688 = volume;
-    return func_8001BF94(song, arg1, arg2);
+    return songChangeStart(song, arg1, arg2);
 }
 
-s32 func_8001BF6C(s32 song, s32 arg1, s32 arg2) {
+/* At full volume. */
+s32 songChange(s32 song, s32 arg1, s32 arg2) {
     D_80076688 = 0x7F;
-    return func_8001BF94(song, arg1, arg2);
+    return songChangeStart(song, arg1, arg2);
 }
 
 /* 0xFF: only end the old one. */
-s32 func_8001BF94(s32 song, s32 arg1, s32 arg2) {
+s32 songChangeStart(s32 song, s32 arg1, s32 arg2) {
     s32 id;
 
     if (song == 0xFF) {
@@ -635,7 +643,7 @@ s32 func_8001BF94(s32 song, s32 arg1, s32 arg2) {
 }
 
 /* 0: this character has joined, -1: not. */
-s32 func_8001C09C(s32 character) {
+s32 charHasJoined(s32 character) {
     if (character < 44) {
         SaveData *save = &D_8006EBC8;
         s32 *w = &save->recruited[character >> 5];
@@ -648,38 +656,41 @@ s32 func_8001C09C(s32 character) {
     return -1;
 }
 
-void func_8001C0E4(void) {
+/* The battle. */
+void programsAddBattle(void) {
     func_8001A0E0("battle(now construction) 1999/3/3", func_80019550, PROGRAM_BATTLE_TEST);
     func_8001A0E0("do not select!!!!!", func_80019510, PROGRAM_BATTLE);
 }
 
 /* Start the memory card. */
-void func_8001C12C(void) {
+void memcardStart(void) {
     InitCARD(0);
     func_800190E4();
     func_80018D34();
     ChangeClearPAD(0);
 }
 
-void func_8001C164(void) {
+/* The memory card must not take the controllers away. */
+void memcardKeepPad(void) {
     ChangeClearPAD(0);
 }
 
 /* a times b, 0x80 is 1; with a mix of b and c. */
-void func_8001C184(CVECTOR *dst, CVECTOR *a, CVECTOR *b, CVECTOR *c, s32 partB, s32 partC) {
+void colorMixMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b, CVECTOR *c, s32 partB, s32 partC) {
     dst->r = (a->r * ((b->r * partB + c->r * partC) >> 12)) >> 7;
     dst->g = (a->g * ((b->g * partB + c->g * partC) >> 12)) >> 7;
     dst->b = (a->b * ((b->b * partB + c->b * partC) >> 12)) >> 7;
 }
 
-void func_8001C244(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
+/* a times b, 0x80 is 1. */
+void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
     dst->r = (a->r * b->r) >> 7;
     dst->g = (a->g * b->g) >> 7;
     dst->b = (a->b * b->b) >> 7;
 }
 
 /* The same, but at most 0xFF. */
-void func_8001C29C(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
+void colorMulClamp(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
     s32 red = (a->r * b->r) >> 7;
     s32 green = (a->g * b->g) >> 7;
     s32 blue = (a->b * b->b) >> 7;
@@ -699,7 +710,7 @@ void func_8001C29C(CVECTOR *dst, CVECTOR *a, CVECTOR *b) {
 }
 
 /* For DRAW_REFLECT: the place in the picture (64 x 64, round (64, 192)) that a corner reflects. */
-void func_8001C31C(u16 *uv, SVECTOR *normal) {
+void reflectUv(u16 *uv, SVECTOR *normal) {
     VECTOR v;
 
     ApplyRotMatrix(normal, &v);
@@ -710,7 +721,7 @@ void func_8001C31C(u16 *uv, SVECTOR *normal) {
 }
 
 /* For DRAW_MIX: vertices and normals between the two models. */
-void func_8001C388(s32 nverts, s32 nnormals, s32 t, s32 flags) {
+void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags) {
     s32 i;
     SVECTOR *a, *b, *dst;
     s32 partA, partB;
@@ -744,7 +755,7 @@ void func_8001C388(s32 nverts, s32 nnormals, s32 t, s32 flags) {
 
 /* Draw a model. flags: DRAW_*. b, t: for DRAW_MIX. du, dv, window: for DRAW_SCROLL.
  * blend: 0: none, else 1 + the way to blend. Callers give a color, but the model's own is used. */
-void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
+void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
     s32 flags;
     Model *a, *b;
     s16 t;
@@ -807,7 +818,7 @@ void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
     D_8007E828 = b->faceNormals;
     D_8007E830 = b->normals;
     if (D_80064190 & DRAW_MIX) {
-        func_8001C388(a->nverts, a->nfaces, t, D_80064190);
+        modelMix(a->nverts, a->nfaces, t, D_80064190);
     }
     D_80064194 = 0;
     n = *la++;
@@ -817,32 +828,32 @@ void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
     for (; n != 0; la += 2, n--, lb += 2) {
         switch (A->type) {
         case 0x24:
-            func_8001C918(A->count, A->data, ot, u, dv, (RECT *)window, blend, col, t);
+            modelDrawFT3(A->count, A->data, ot, u, dv, (RECT *)window, blend, col, t);
             break;
         case 0x2C:
-            func_8001CF00(A->count, A->data, ot, u, dv, (RECT *)window, blend, col, t);
+            modelDrawFT4(A->count, A->data, ot, u, dv, (RECT *)window, blend, col, t);
             break;
         case 0x20:
-            func_8001E55C(A->count, A->data, ot, blend, col, t);
+            modelDrawF3(A->count, A->data, ot, blend, col, t);
             break;
         case 0x28:
-            func_8001EA4C(A->count, A->data, ot, blend, col, t);
+            modelDrawF4(A->count, A->data, ot, blend, col, t);
             break;
         case 0x30:
-            func_8001F274(A->count, A->data, B->data, ot, blend, col, t);
+            modelDrawG3(A->count, A->data, B->data, ot, blend, col, t);
             break;
         case 0x38:
             if (D_80064190 & DRAW_LINES) {
-                func_8001EFA8(A->count, A->data, ot, blend, col, t);
+                modelDrawLines(A->count, A->data, ot, blend, col, t);
             } else {
-                func_8001F958(A->count, A->data, B->data, ot, blend, col, t);
+                modelDrawG4(A->count, A->data, B->data, ot, blend, col, t);
             }
             break;
         case 0x34:
-            func_8001D558(A->count, A->data, B->data, ot, u, dv, (RECT *)window, blend, col, t);
+            modelDrawGT3(A->count, A->data, B->data, ot, u, dv, (RECT *)window, blend, col, t);
             break;
         case 0x3C:
-            func_8001DCC4(A->count, A->data, B->data, ot, u, dv, (RECT *)window, blend, col, t);
+            modelDrawGT4(A->count, A->data, B->data, ot, u, dv, (RECT *)window, blend, col, t);
             break;
         }
     }
@@ -901,7 +912,7 @@ void func_8001C4A0(flags, a, b, t, ot, du, dv, window, blend, color)
 #define UNUSED_SLOT() { s32 y; __asm__ ("" : : "g"(y)); }
 
 /* FT3 */
-void func_8001C918(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c;
     RECT r;
     s32 flag;
@@ -952,14 +963,14 @@ void func_8001C918(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&p->u0, &normals[f->i0]);
-            func_8001C31C((u16 *)&p->u1, &normals[f->i1]);
-            func_8001C31C((u16 *)&p->u2, &normals[f->i2]);
+            reflectUv((u16 *)&p->u0, &normals[f->i0]);
+            reflectUv((u16 *)&p->u1, &normals[f->i1]);
+            reflectUv((u16 *)&p->u2, &normals[f->i2]);
             USE_PICTURE(p);
             PopMatrix();
         }
         p->tpage = (p->tpage & 0xFF9F) | blend;
-        func_8001C244(&c, (CVECTOR *)&color, &f->c);
+        colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
             DpqColor(&c, fog, &c);
@@ -1008,7 +1019,7 @@ void func_8001C918(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 
 }
 
 /* FT4 */
-void func_8001CF00(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c;
     RECT r;
     s32 flag;
@@ -1059,15 +1070,15 @@ void func_8001CF00(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&p->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&p->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&p->u2, &normals[f->i[2]]);
-            func_8001C31C((u16 *)&p->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&p->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&p->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&p->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&p->u3, &normals[f->i[3]]);
             USE_PICTURE(p);
             PopMatrix();
         }
         p->tpage = (p->tpage & 0xFF9F) | blend;
-        func_8001C244(&c, (CVECTOR *)&color, &f->c);
+        colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
             DpqColor(&c, fog, &c);
@@ -1119,7 +1130,7 @@ void func_8001CF00(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 
 }
 
 /* GT3 */
-void func_8001D558(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1177,21 +1188,21 @@ void func_8001D558(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT 
             UNUSED_SLOT();
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&p->u0, &normals[f->i0]);
-            func_8001C31C((u16 *)&p->u1, &normals[f->i1]);
-            func_8001C31C((u16 *)&p->u2, &normals[f->i2]);
+            reflectUv((u16 *)&p->u0, &normals[f->i0]);
+            reflectUv((u16 *)&p->u1, &normals[f->i1]);
+            reflectUv((u16 *)&p->u2, &normals[f->i2]);
             USE_PICTURE(p);
             PopMatrix();
         }
         p->tpage = (p->tpage & 0xFF9F) | blend;
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            func_8001C184(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            func_8001C184(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            func_8001C184(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
         } else {
-            func_8001C244(&c0, (CVECTOR *)&color, &f->c[0]);
-            func_8001C244(&c1, (CVECTOR *)&color, &f->c[1]);
-            func_8001C244(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
         }
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
@@ -1248,7 +1259,7 @@ void func_8001D558(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT 
 }
 
 /* GT4 */
-void func_8001DCC4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
+void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *window, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1308,24 +1319,24 @@ void func_8001DCC4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT 
         if (flags & DRAW_REFLECT) {
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&p->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&p->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&p->u2, &normals[f->i[2]]);
-            func_8001C31C((u16 *)&p->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&p->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&p->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&p->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&p->u3, &normals[f->i[3]]);
             USE_PICTURE(p);
             PopMatrix();
         }
         p->tpage = (p->tpage & 0xFF9F) | blend;
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            func_8001C184(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            func_8001C184(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            func_8001C184(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
-            func_8001C184(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
         } else {
-            func_8001C244(&c0, (CVECTOR *)&color, &f->c[0]);
-            func_8001C244(&c1, (CVECTOR *)&color, &f->c[1]);
-            func_8001C244(&c2, (CVECTOR *)&color, &f->c[2]);
-            func_8001C244(&c3, (CVECTOR *)&color, &f->c[3]);
+            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c3, (CVECTOR *)&color, &f->c[3]);
         }
         if (flags & DRAW_FOG) {
             gte_stdp(&fog);
@@ -1400,7 +1411,7 @@ void func_8001DCC4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT 
 extern CVECTOR D_800624F0;
 
 /* F3; with DRAW_REFLECT it becomes an FT3. */
-void func_8001E55C(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c;
     CVECTOR tint;
     s32 flag;
@@ -1433,21 +1444,21 @@ void func_8001E55C(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         v = D_8007E874;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
-        func_8001C244(&c, (CVECTOR *)&color, &f->c);
+        colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
             tint = D_800624F0;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
-            func_8001C29C(&c, &c, &tint);
+            colorMulClamp(&c, &c, &tint);
         }
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_FT3 *)p)
             gte_stsxy3_ft3(p);
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&P->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&P->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -1496,7 +1507,7 @@ void func_8001E55C(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 }
 
 /* F4 */
-void func_8001EA4C(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c;
     CVECTOR tint;
     s32 flag;
@@ -1529,12 +1540,12 @@ void func_8001EA4C(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         v = D_8007E874;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
-        func_8001C244(&c, (CVECTOR *)&color, &f->c);
+        colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
             tint = D_800624F0;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
-            func_8001C29C(&c, &c, &tint);
+            colorMulClamp(&c, &c, &tint);
         }
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_FT4 *)p)
@@ -1543,10 +1554,10 @@ void func_8001EA4C(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             PROJECT4(&D_8007E874[f->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&P->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&P->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&P->u2, &normals[f->i[2]]);
-            func_8001C31C((u16 *)&P->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u3, &normals[f->i[3]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -1599,7 +1610,7 @@ void func_8001EA4C(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 RODATA CVECTOR D_800624F0 = { 0x80, 0x80, 0x80 };
 
 /* DRAW_LINES: a G4 is a line between the first two of its corners whose color is not black. */
-void func_8001EFA8(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
+void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
     s32 ends[4];
     CVECTOR white = { 0xFF, 0xFF, 0xFF, 0 };
     CVECTOR c = { 0x80, 0x80, 0x80, 0 };
@@ -1648,7 +1659,7 @@ void func_8001EFA8(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             if (m >= 2) {
                 z = (RotTransPers(&D_8007E874[ends[0]], (s32 *)&p->x0, &dp, &flag) + RotTransPers(&D_8007E874[ends[1]], (s32 *)&p->x1, &dp, &flag)) >> 1;
                 z >>= D_800A1204;
-                func_8001C244(&c, (CVECTOR *)&color, &white);
+                colorMul(&c, (CVECTOR *)&color, &white);
                 z += depth;
                 p->r0 = c.r;
                 p->g0 = c.g;
@@ -1680,7 +1691,7 @@ void func_8001EFA8(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
 }
 
 /* G3; with DRAW_REFLECT it becomes a GT3. */
-void func_8001F274(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1721,30 +1732,30 @@ void func_8001F274(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color,
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            func_8001C184(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            func_8001C184(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            func_8001C184(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
         } else {
-            func_8001C244(&c0, (CVECTOR *)&color, &f->c[0]);
-            func_8001C244(&c1, (CVECTOR *)&color, &f->c[1]);
-            func_8001C244(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
         }
         if (flags & DRAW_FOG) {
             tint = D_800624F0;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
-            func_8001C29C(&c0, &c0, &tint);
-            func_8001C29C(&c1, &c1, &tint);
-            func_8001C29C(&c2, &c2, &tint);
+            colorMulClamp(&c0, &c0, &tint);
+            colorMulClamp(&c1, &c1, &tint);
+            colorMulClamp(&c2, &c2, &tint);
         }
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_GT3 *)p)
             gte_stsxy3_gt3(p);
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&P->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&P->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -1806,7 +1817,7 @@ void func_8001F274(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color,
 }
 
 /* G4 */
-void func_8001F958(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t) {
+void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s16 t) {
     CVECTOR c0;
     CVECTOR c1;
     CVECTOR c2;
@@ -1848,24 +1859,24 @@ void func_8001F958(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color,
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
-            func_8001C184(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
-            func_8001C184(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
-            func_8001C184(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
-            func_8001C184(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
+            colorMixMul(&c0, (CVECTOR *)&color, &f->c[0], &g->c[0], partF, partG);
+            colorMixMul(&c1, (CVECTOR *)&color, &f->c[1], &g->c[1], partF, partG);
+            colorMixMul(&c2, (CVECTOR *)&color, &f->c[2], &g->c[2], partF, partG);
+            colorMixMul(&c3, (CVECTOR *)&color, &f->c[3], &g->c[3], partF, partG);
         } else {
-            func_8001C244(&c0, (CVECTOR *)&color, &f->c[0]);
-            func_8001C244(&c1, (CVECTOR *)&color, &f->c[1]);
-            func_8001C244(&c2, (CVECTOR *)&color, &f->c[2]);
-            func_8001C244(&c3, (CVECTOR *)&color, &f->c[3]);
+            colorMul(&c0, (CVECTOR *)&color, &f->c[0]);
+            colorMul(&c1, (CVECTOR *)&color, &f->c[1]);
+            colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
+            colorMul(&c3, (CVECTOR *)&color, &f->c[3]);
         }
         if (flags & DRAW_FOG) {
             tint = D_800624F0;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
-            func_8001C29C(&c0, &c0, &tint);
-            func_8001C29C(&c1, &c1, &tint);
-            func_8001C29C(&c2, &c2, &tint);
-            func_8001C29C(&c3, &c3, &tint);
+            colorMulClamp(&c0, &c0, &tint);
+            colorMulClamp(&c1, &c1, &tint);
+            colorMulClamp(&c2, &c2, &tint);
+            colorMulClamp(&c3, &c3, &tint);
         }
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_GT4 *)p)
@@ -1873,10 +1884,10 @@ void func_8001F958(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color,
             PROJECT4(&D_8007E874[f->i[3]], &P->x3);
             PushMatrix();
             SetRotMatrix(D_8007E86C);
-            func_8001C31C((u16 *)&P->u0, &normals[f->i[0]]);
-            func_8001C31C((u16 *)&P->u1, &normals[f->i[1]]);
-            func_8001C31C((u16 *)&P->u2, &normals[f->i[2]]);
-            func_8001C31C((u16 *)&P->u3, &normals[f->i[3]]);
+            reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
+            reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
+            reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
+            reflectUv((u16 *)&P->u3, &normals[f->i[3]]);
             USE_PICTURE(P);
             PopMatrix();
             if (flags & DRAW_LIGHT) {
@@ -1946,7 +1957,7 @@ void func_8001F958(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color,
 
 /* Lens flare: count images on the line from a light through the middle of the screen, and light all
  * over it, the more the nearer the light is to the middle. */
-void func_800201C4(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
+void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
     s32 sxy, dp, flag;
     s32 n, x, y, dx, dy, stepX, stepY, i;
     s32 r, g, b, d, rest, max;
@@ -2012,40 +2023,42 @@ void func_800201C4(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
     }
 }
 
-/* Draw characters without the changes that bits 0x20 and 0x40 of their flags stand for, or with them. */
-void func_80020478(void) {
+/* Draw characters without the changes that bits 0x20 and 0x40 of their flags stand for, ... */
+void actorPlainOn(void) {
     D_80064198 = 1;
 }
 
-void func_80020488(void) {
+/* ... with them. */
+void actorPlainOff(void) {
     D_80064198 = 0;
 }
 
 /* Another texture for the parts of characters whose color has bit 0x80, or their own. */
-void func_80020494(s32 tpage, s32 clut) {
+void actorTextureSet(s32 tpage, s32 clut) {
     D_8007E89C = tpage;
     D_8007E894 = clut;
     D_8006419C = 1;
 }
 
-void func_800204B4(void) {
+/* ... their own again. */
+void actorTextureReset(void) {
     D_8006419C = 0;
 }
 
 /* Draw a character and print how long each half took. */
-void func_800204C0(Actor *actor, u32 *ot) {
+void actorDrawTimed(Actor *actor, u32 *ot) {
     s32 t, u;
 
     D_800641A0 = (D_800641A0 + 0x32) & 0xFFF;
     actorBoneMatrices(actor);
     actorWorldMatrices(actor);
     t = VSync(1);
-    func_80020E94(actor, D_800A123C, D_800A1240);
+    actorSkin(actor, D_800A123C, D_800A1240);
     t = VSync(1) - t;
     u = VSync(1);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_80020D30(actor, ot);
+    actorDrawParts(actor, ot);
     u = VSync(1) - u;
     dbgPrintf("vertex tras = %d\n", t);
     dbgPrintf("draw = %d\n", u);
@@ -2100,7 +2113,7 @@ void func_800204C0(Actor *actor, u32 *ot) {
     }
 
 /* The FT3 of a character. */
-void func_800205B0(Actor *actor, void *prims, s16 count, u32 *ot) {
+void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
     s32 n, k;
 
     if (D_800A1244.cd & 1) {
@@ -2128,7 +2141,7 @@ void func_800205B0(Actor *actor, void *prims, s16 count, u32 *ot) {
 }
 
 /* The FT4. */
-void func_8002096C(Actor *actor, void *prims, s16 count, u32 *ot) {
+void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
     s32 n, k;
 
     if (D_800A1244.cd & 1) {
@@ -2156,7 +2169,7 @@ void func_8002096C(Actor *actor, void *prims, s16 count, u32 *ot) {
 }
 
 /* Draw all parts of a character. */
-void func_80020D30(Actor *actor, u32 *ot) {
+void actorDrawParts(Actor *actor, u32 *ot) {
     PrimList *p;
     s32 i, j, m;
     s32 n = *actor->model->meshes;
@@ -2174,10 +2187,10 @@ void func_80020D30(Actor *actor, u32 *ot) {
         for (j = 0; j < m; j++) {
             switch ((s16)p->type) {
             case 0x24:
-                func_800205B0(actor, p->data, p->count, ot);
+                actorDrawFT3(actor, p->data, p->count, ot);
                 break;
             case 0x2C:
-                func_8002096C(actor, p->data, p->count, ot);
+                actorDrawFT4(actor, p->data, p->count, ot);
                 break;
             }
             p++;
@@ -2186,11 +2199,11 @@ void func_80020D30(Actor *actor, u32 *ot) {
 }
 
 /* Move the vertices of a character with its bones. */
-void func_80020E94(void) {
+void actorSkin(void) {
     if (D_8006B479 == 0 || D_8006B479 == 2) {
-        ((void (*)(void))func_80021518)();
+        ((void (*)(void))actorSkinField)();
     } else {
-        ((void (*)(void))func_80020EDC)();
+        ((void (*)(void))actorSkinBattle)();
     }
 }
 
@@ -2285,20 +2298,20 @@ void func_80020E94(void) {
     }
 
 /* In battle; the normals are as long as those in the file. */
-void func_80020EDC(Actor *actor, SVECTOR *dst, ByteVector *normals) {
+void actorSkinBattle(Actor *actor, SVECTOR *dst, ByteVector *normals) {
     TURN_MODEL(-0xFFF, 0xFFF, 5);
 }
 
 /* In the field and the menu: they are eight times as long, but each part is at most what 1/8 was. */
-void func_80021518(Actor *actor, SVECTOR *dst, ByteVector *normals) {
+void actorSkinField(Actor *actor, SVECTOR *dst, ByteVector *normals) {
     TURN_MODEL(-0x200, 0x1FF, 2);
 }
 
 /* Set a light. (A mistake: without pos it is turned off, but then read from address 0 all the same.) */
-void func_80021B54(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
+void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
     if (i < 3) {
         if (pos == NULL) {
-            func_80021C0C(i);
+            lightOff(i);
         }
         D_8007E8A8[i].pos = *pos;
         D_8007E8A8[i].color = *color;
@@ -2307,7 +2320,8 @@ void func_80021B54(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
     }
 }
 
-void func_80021C0C(s32 i) {
+/* Turn one off. */
+void lightOff(s32 i) {
     if (i < 3) {
         D_8007E8A8[i].w14 = 0;
     }
@@ -2347,7 +2361,7 @@ void func_80021C0C(s32 i) {
     }
 
 /* Light something at p with the three lights. */
-void func_80021C38(SVECTOR *p, s32 reverse) {
+void lightsApply(SVECTOR *p, s32 reverse) {
     MATRIX light, color;
     SVECTOR d;
     s32 i;
@@ -2365,7 +2379,7 @@ void func_80021C38(SVECTOR *p, s32 reverse) {
 }
 
 /* The same for something that m turns. (A mistake: the first rows are turned more than once.) */
-void func_80021E9C(SVECTOR *p, MATRIX *m, s32 reverse) {
+void lightsApplyTurned(SVECTOR *p, MATRIX *m, s32 reverse) {
     MATRIX light, color;
     SVECTOR d;
     s32 i;
@@ -2387,7 +2401,7 @@ void func_80021E9C(SVECTOR *p, MATRIX *m, s32 reverse) {
 
 /* Drawing was stopped at p and goes on in ot. If p is a polygon with a texture window (DRAW_SCROLL),
  * the window has to be set again: its packet is the second one behind the polygon. */
-void func_80022128(u32 *ot, s32 rest) {
+void drawContinueWindow(u32 *ot, s32 rest) {
     u32 *p = (u32 *)rest;
 
     if ((p[0] & 0xFFFFFF) != 0xFFFFFF && p != 0) {
@@ -2418,7 +2432,8 @@ void func_80022128(u32 *ot, s32 rest) {
 #define BUTTONS   0x76543201
 #define BUTTONS2  0x3210
 
-void func_800221E0(void) {
+/* The settings. */
+void settingsReset(void) {
     D_80071C78 = 2;
     D_8007E7A4 = 0;
     D_800641A4 = BUTTONS;
@@ -2431,7 +2446,7 @@ void func_800221E0(void) {
 
 /* The button for an action. list: 0: in the field, 2: in battle; 1, 3: there for the sticks
  * (action 0: swapped?) and pressing them (action 2). */
-s32 func_80022238(s32 list, s32 action) {
+s32 buttonForAction(s32 list, s32 action) {
     u32 map;
 
     if (D_800641C4 == 0) {
@@ -2465,7 +2480,7 @@ s32 func_80022238(s32 list, s32 action) {
 }
 
 /* Change buttons to the actions they are set to. */
-void func_8002232C(u16 *pad) {
+void buttonsMap(u16 *pad) {
     s32 list;
     u16 out;
     s32 i;
@@ -2483,7 +2498,7 @@ void func_8002232C(u16 *pad) {
         out |= 0x100;
     }
     /* L3 and R3 */
-    if (func_80022238(list | 1, 2) == 2) {
+    if (buttonForAction(list | 1, 2) == 2) {
         if (*pad & 0x200) {
             out |= 0x200;
         }
@@ -2499,7 +2514,7 @@ void func_8002232C(u16 *pad) {
         }
     }
     for (i = 0; i < 8; i++) {
-        if (*pad & D_800641C8[func_80022238(list, i)]) {
+        if (*pad & D_800641C8[buttonForAction(list, i)]) {
             out |= (u16)D_800641C8[i];
         }
     }
@@ -2507,12 +2522,12 @@ void func_8002232C(u16 *pad) {
 }
 
 /* The same; in the menu L3 is OK and R3 cancels. */
-u16 func_80022474(u16 buttons) {
+u16 buttonsToActions(u16 buttons) {
     u16 pad;
 
     pad = buttons;
     if (D_800641C0 == 0) {
-        func_8002232C(&pad);
+        buttonsMap(&pad);
     }
     if (D_8006B479 == 2 && D_800641C0 == 0) {
         if (pad & 0x200) {
@@ -2525,11 +2540,12 @@ u16 func_80022474(u16 buttons) {
     return pad;
 }
 
-void func_80022508(void) {
+/* Called when the controllers have been read. */
+void mainNothing3(void) {
 }
 
 /* Swap the two sticks if they are set that way. */
-void func_80022510(Controller *c) {
+void sticksSwap(Controller *c) {
     s32 list;
     u8 t;
 
@@ -2538,7 +2554,7 @@ void func_80022510(Controller *c) {
     } else {
         list = 3;
     }
-    if (D_800641C4 == 0 && D_800641C0 == 0 && func_80022238(list, 0) == 1) {
+    if (D_800641C4 == 0 && D_800641C0 == 0 && buttonForAction(list, 0) == 1) {
         t = c->stickX;
         c->stickX = c->rightX;
         c->rightX = t;
@@ -2552,7 +2568,7 @@ void func_80022510(Controller *c) {
 INCLUDE_ASM("asm/nonmatchings/game/main", func_800225A4);
 
 /* The inverse of a matrix, without its translation. */
-void func_800225BC(MATRIX *in, MATRIX *out) {
+void matrixInverse(MATRIX *in, MATRIX *out) {
     s32 a[3][3];
     s32 b[3][3];
     s32 i, j, d;

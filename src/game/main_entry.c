@@ -48,9 +48,9 @@ int main(void) {
     }
     func_8001A350();
     func_8001A654();
-    func_8001ABA4();
-    func_8001C0E4();
-    func_8001A9BC();
+    programsAddField();
+    programsAddBattle();
+    programsAddTest();
     D_8006B43E = 1;
     D_8006CE2C.last = 0;
     if (D_8006B3F7 == 0) {
@@ -79,8 +79,8 @@ int main(void) {
     if (D_8006B3F7 != 0) {
         D_8006B457 = 0;
     }
-    func_8001A994();
-    func_8001B638();
+    mainInit();
+    newGameInit();
     if ((D_8007E9E8.held & PAD_CANCEL) && D_8006B3F7 == 0 && D_8006B3F4 == 0) {
         PadStopCom();
         PadInitDirect(D_8007EAA8, D_8007EAA8 + 0x24);

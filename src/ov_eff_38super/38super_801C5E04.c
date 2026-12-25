@@ -100,16 +100,16 @@ void func_801C5F9C(Actor *k, u32 *ot) {
         s.vx = v.vx;
         s.vy = v.vy;
         s.vz = v.vz;
-        func_80021C38(&s, 0);
+        lightsApply(&s, 0);
         if (k->flags & 0x160) {
-            func_80020E94(k, D_800A1270, D_800A122C);
+            actorSkin(k, D_800A1270, D_800A122C);
         } else {
             n = actorFileCountMeshes(k->model);
             for (i = 0, f = 0; i < n; i++) {
                 f |= ((u8 *)k)[i * 4 + 0x37];
             }
             if (f & 0x60) {
-                func_80020E94(k, D_800A1270, D_800A122C);
+                actorSkin(k, D_800A1270, D_800A122C);
             } else {
                 actorTransformVerts(k, &D_800A1270);
             }
@@ -174,16 +174,16 @@ void func_801C6134(Tk2 *t) {
     s.vx = v.vx;
     s.vy = v.vy;
     s.vz = v.vz;
-    func_80021C38(&s, 0);
+    lightsApply(&s, 0);
     if (k->flags & 0x160) {
-        func_80020E94(k, D_800A1270, D_800A122C);
+        actorSkin(k, D_800A1270, D_800A122C);
     } else {
         cnt = actorFileCountMeshes(k->model);
         for (f = 0, m = 0; m < cnt; m++) {
             f |= ((u8 *)k)[m * 4 + 0x37];
         }
         if (f & 0x60) {
-            func_80020E94(k, D_800A1270, D_800A122C);
+            actorSkin(k, D_800A1270, D_800A122C);
         } else {
             actorTransformVerts(k, &D_800A1270);
         }

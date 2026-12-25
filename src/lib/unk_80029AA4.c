@@ -54,7 +54,7 @@ void func_80321164(s32 time);
 
 u32 strlen(const char *s);
 s32 atoi(char *s);
-s32 func_8001AAB8(void);                /* the music is loaded */
+s32 songChangeInPiecesStep(void);       /* the music is loaded */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
 void dbgSetPos(DVECTOR pos);            /* ... set it */
@@ -559,7 +559,7 @@ end:
                     }
                     break;
                 case EFC_WAIT_MUSIC_LOAD:
-                    if (func_8001AAB8() == 0) {
+                    if (songChangeInPiecesStep() == 0) {
                         TRY_AGAIN(t);
                     }
                     break;

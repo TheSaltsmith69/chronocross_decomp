@@ -334,7 +334,7 @@ void func_801C6774(Actor *arg0, u32 *arg1) {
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     shadowDraw(arg0, arg1);
     temp_s1 = D_800A123C;
-    func_80020E94(arg0, temp_s1, D_800A1240);
+    actorSkin(arg0, temp_s1, D_800A1240);
     func_801C64F8((Oj **)arg0, temp_s1, (SVECTOR *)(s32) &*(s32 *)&D_801C7C18, (SVECTOR *)(s32) &D_801C7C20);
     D_801C7C28.vx = (s16) (*(u16 *)(u8 *)(&D_801C7C20) - (u16)D_801C7C18.vx);
     D_801C7C28.vy = (s16) (*(u16 *)((u8 *)(&D_801C7C20) + 2) - (u16)D_801C7C18.vy);

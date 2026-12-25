@@ -46,8 +46,8 @@ extern SoundData D_80072680;
 extern FileLoad D_8007E6F0[3];
 extern u8 D_8007EDEC[4], D_8007EDF0[4];
 /* triangles and quadrangles of a model, with everything (slow) */
-void func_800205B0(Actor *, void *data, s32 count, u32 *ot);
-void func_8002096C(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);
+void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);
 void shopMain(s32);
 void nameEntry(s32);
 void traderMain(s32);
@@ -777,7 +777,7 @@ void func_800A5C00(void) {
     D_800724E4 = func_800B5B34(0x52);
     if (D_8006417C == 0 && D_800E60C8 != 0) {
         D_8007257C = 1;
-        func_8001BF48(D_800E5614, 0, 0, D_80076688);
+        songChangeVolume(D_800E5614, 0, 0, D_80076688);
     }
 }
 
@@ -835,7 +835,7 @@ void func_800A67EC(void) {
         D_800E3A50.watched[i] = -1;
     }
     for (i = 0; i < 3; i++) {
-        func_80021C0C(i);
+        lightOff(i);
     }
     for (i = 0; i < 3; i++) {
         D_800E3A50.gather[i].state = 0;
@@ -846,7 +846,7 @@ void func_800A67EC(void) {
     func_800C9728();
     func_800A4C4C();
     D_8007E69E = 0;
-    func_8001B0F8(1);
+    loadingSet(1);
     D_800E3A0A = 0x18;
     D_800E41D4 = 0;
     D_800E41D6 = 0;
@@ -1572,7 +1572,7 @@ s32 func_800A77C4(void) {
     D_8007EDF8 = D_800E5450;
     DrawSync(0);
     D_8007EDFA = D_800E41DC;
-    func_8001B8B0(0);
+    songChangeStep(0);
     while (VSync(-1) < D_800E2288 + D_800E3A50.frameTime + ~-D_800E228C) { /* FAKE: `~-n` is `n - 1`, written so that the sum keeps its order */
     }
     if (D_800E3A12 != 0) {
@@ -1693,7 +1693,7 @@ void func_800A8C3C(void) {
 void func_800A8DF4(s32 n) {
     void *p;
 
-    func_8001B0F8(3);
+    loadingSet(3);
     func_8004582C(5);
     n += 0x719;
     p = func_8003D070(func_80044924(n), (void *)0x801EE000);
@@ -1729,7 +1729,7 @@ s32 func_800A8ED0(void) {
         D_800E41D4 -= D_1F800010;
     } else {
         D_800E41D4 = 0;
-        func_8001B11C(3);
+        loadingClear(3);
     }
     if (D_800724FC == -1) {
         mode = 0;
@@ -1762,14 +1762,14 @@ s32 func_800A8ED0(void) {
             if (D_800E3A00 == 0) {
                 func_800D81DC(3);
             }
-            func_8001B11C(3);
+            loadingClear(3);
             return -1;
         }
         if (D_800E41D8 == 1 || D_800E41D2 == 1 || D_800E41A4 == 1 || D_800E41D3 == 1 || D_800E41D9 == 1 || D_800E5049 == 1 || D_800E39E0 == 1 || D_800E3A1A == 1 || D_800E5460 == 1) {
             if (D_800E41A4 == 1) {
                 func_800A8B00();
             }
-            func_8001B0F8(3);
+            loadingSet(3);
             func_800D6900();
             ResetGraph(1);
             func_8003CCB0();
@@ -2052,7 +2052,7 @@ s32 func_800A9CB0(void) {
         }
         if (D_800E5458 == 1 && func_80044EE0(1) == 0) {
             soundSetSpeed(0);
-            func_8001B0F8(5);
+            loadingSet(5);
             func_80044EE0(0);
             func_800D6F08();
             D_1F800010 = -1;
@@ -2061,12 +2061,12 @@ s32 func_800A9CB0(void) {
             if (D_800E5794 != 0) {
                 break;
             }
-            func_8001B11C(5);
+            loadingClear(5);
         }
         if (D_800E575A != 1) {
             continue;
         }
-        func_8001B0F8(5);
+        loadingSet(5);
         if (func_80044DD4() != 0) {
             continue;
         }
@@ -2148,7 +2148,7 @@ void func_800AA1C4(void) {
         D_800724FC = 0x82;
         break;
     case -1:
-        func_8001B11C(1);
+        loadingClear(1);
         break;
     }
 }
@@ -2240,7 +2240,7 @@ s32 func_800AA620(void) {
     if (D_800E39E8 != 1) {
         return -1;
     }
-    func_8001B0F8(4);
+    loadingSet(4);
     if (D_800E3A50.waves) {
         D_800E3A50.exitEffect = 0;
     }
@@ -2317,7 +2317,7 @@ void func_800AA830(void) {
         D_8006EBC8.b2DE4[1] = 0xFF;
     }
     func_800A5240();
-    func_8001AD30();
+    areaLoadCommon();
     func_80044EE0(0);
     func_800AB15C();
     func_800A570C();
@@ -2328,7 +2328,7 @@ void func_800AA830(void) {
     *(StoryFlags *)D_800E57A0 = *(StoryFlags *)D_8006EBC8.h2310;
     dbgFontLoad(0x380, 0xF0);
     dbgTextWindow(0x10, 0x10, 0x140, 0xF0, 0, 0x200);
-    func_8001ABF0();
+    areaLoad();
     while (func_800A565C(D_8007E6E8) == -1) {
     }
     func_80044EE0(0);
@@ -2386,7 +2386,7 @@ void func_800AAA20(void) {
             func_80041C0C(D_800E41A8);
             func_8003D504(D_800E41A8);
             func_800A58B4();
-            func_8001B50C();
+            areaBitsClear();
             D_800E3D50 = 0;
             func_800B5B98(2, func_800B5B34(0x3A));
             *(StoryFlagsHead *)D_8006EBC8.h2310 = *(StoryFlagsHead *)D_800E57A0;
@@ -2441,7 +2441,7 @@ void func_800AAA20(void) {
         D_8006EBC8.b2DE4[i] = *(u8 *)&D_8007E6C0[i];
     }
     if (D_800E575A == 1) {
-        if (func_8001C09C(D_8006EBC8.b2DE4[3])) {
+        if (charHasJoined(D_8006EBC8.b2DE4[3])) {
             D_8006EBC8.b2DE4[3] = 0xFF;
         }
         D_8006EBC1 = 0;
@@ -2449,7 +2449,7 @@ void func_800AAA20(void) {
         if (D_8006B456 == 0) {
             D_8006CE2C.next = 8;
         } else {
-            func_8001B13C();
+            areaLoadAfterBattle();
             D_8006CE2C.next = 2;
         }
     }
@@ -6524,7 +6524,7 @@ void func_800B8910(void) {
     }
     a = func_800B5C1C(1);
     D_8007257C = 1;
-    if (func_8001BF48(a, 0, 0, func_800B5C1C(3)) == 0) {
+    if (songChangeVolume(a, 0, 0, func_800B5C1C(3)) == 0) {
         D_800E6470++;
         D_1F800004->pc += 5;
         return;
@@ -6547,13 +6547,13 @@ void func_800B8A30(void) {
     if (func_800BDC54() != -1) {
         a = func_800B5C1C(1);
         if (a != 0xFF) {
-            s32 r = func_8001B788(a);
+            s32 r = songNeedsPieces(a);
 
             if (r == 1) {
                 D_8007257C = r;
             }
         }
-        if (func_8001BF6C(a, 0, 0) == 0) {
+        if (songChange(a, 0, 0) == 0) {
             D_800E6470++;
             D_1F800004->pc += 3;
             return;
@@ -6564,7 +6564,7 @@ void func_800B8A30(void) {
 
 /* Command 89: Load music for later. */
 void func_800B8B24(void) {
-    if (func_800BDC54() != -1 && func_8001BF6C(func_800B5C1C(1), 0, 0) == 0) {
+    if (func_800BDC54() != -1 && songChange(func_800B5C1C(1), 0, 0) == 0) {
         D_1F800004->pc += 5;
     } else {
         D_800E6480 = 1;
@@ -6817,7 +6817,7 @@ void func_800B9654(s32 character) {
 
 /* Command 95: If a character has joined. */
 void func_800B9698(void) {
-    if (func_8001C09C(func_800B5C1C(1)) == 0) {
+    if (charHasJoined(func_800B5C1C(1)) == 0) {
         D_1F800004->pc += 5;
     } else {
         D_1F800004->pc = func_800B5BEC(3);
@@ -7974,15 +7974,15 @@ void func_800BC514(void) {
     D_800E3A50.bits.w |= 2;
     D_8007E7AA = flags = func_800B5C1C(5);
     if (D_800E5608 == 0) {
-        if ((func_8001B788(0x14) == 1 || (flags & 0x40)) && !(flags & 1)) {
+        if ((songNeedsPieces(0x14) == 1 || (flags & 0x40)) && !(flags & 1)) {
             D_8007257C = 1;
             D_80072574 = func_800BC4E4();
             D_80072570 = D_8007E774;
             songKeep();
             if (flags & 0x40) {
-                func_8001BF6C(0x31, 0, 0);
+                songChange(0x31, 0, 0);
             } else {
-                func_8001BF6C(0x14, 0, 0);
+                songChange(0x14, 0, 0);
             }
             D_800E5608 = 1;
             D_800E6480 = 1;
@@ -7998,7 +7998,7 @@ void func_800BC514(void) {
         if (!(flags & 1)) {
             songKeep();
             D_8006401C = 0;
-            func_8001B058(2);
+            battleSongLoad(2);
             D_800E5618 = 1;
         } else {
             D_8006401C = 0xFF;
@@ -8047,15 +8047,15 @@ void func_800BC7B8(void) {
     D_800E3A50.bits.w |= 2;
     D_8007E7AA = flags = func_800B5C1C(5);
     if (D_800E5608 == 0) {
-        if ((func_8001B788(0x14) == 1 || (flags & 0x40)) && !(flags & 1)) {
+        if ((songNeedsPieces(0x14) == 1 || (flags & 0x40)) && !(flags & 1)) {
             D_8007257C = 1;
             D_80072574 = func_800BC4E4();
             D_80072570 = D_8007E774;
             songKeep();
             if (flags & 0x40) {
-                func_8001BF6C(0x31, 0, 0);
+                songChange(0x31, 0, 0);
             } else {
-                func_8001BF6C(0x14, 0, 0);
+                songChange(0x14, 0, 0);
             }
             D_800E5608 = 1;
             D_800E6480 = 1;
@@ -8071,7 +8071,7 @@ void func_800BC7B8(void) {
         if (!(flags & 1)) {
             songKeep();
             D_8006401C = 0;
-            func_8001B058(2);
+            battleSongLoad(2);
             D_800E5618 = 1;
         } else {
             D_8006401C = 0xFF;
@@ -12390,9 +12390,9 @@ void func_800CA4AC(void) {
     D_1F800004->pc += 2;
 }
 
-/* Command FE 1A: func_8001B50C. */
+/* Command FE 1A: areaBitsClear. */
 void func_800CA4F8(void) {
-    func_8001B50C();
+    areaBitsClear();
     D_1F800004->pc++;
 }
 
@@ -13133,10 +13133,10 @@ void func_800CCB38(void) {
     s32 i, v;
 
     func_80019FE4();
-    func_800221E0();
+    settingsReset();
     D_8007E6E8 = 8;
     func_800B5B98(6, 8);
-    func_8001B5A0();
+    newGameStory();
     for (i = 0x1E7; i >= 0; i--) {
         D_800E57A0[i] = 0;
     }
@@ -13155,10 +13155,10 @@ void func_800CCB38(void) {
 void func_800CCC18(void) {
     if (D_8006EBC8.h2310[0x3F] == 0) {
         func_8001A06C();
-        func_8001B53C();
+        newGameParty();
         D_8006EBC8.h37C4 = 0x203;
     } else {
-        func_8001B53C();
+        newGameParty();
         D_8006EBC8.w2710[1] |= 0x30000000;
     }
     D_1F800004->pc += 1;
@@ -14592,14 +14592,14 @@ void func_800CFFE0(u32 *ot, s32 buffer) {
         p = D_1F800014;
         D_1F800014 = p + 0x28;
         *(POLY_FT4 *)p = (D_800E4190[4]->frame + i)->poly;
-        func_8001B7D4(D_8007E7A4, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
+        colorDarken(D_8007E7A4, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
         addPrim(ot, p);
         p = D_1F800014;
         D_1F800014 = p + 0x28;
         *(POLY_FT4 *)p = (D_800E4190[4]->frame + i)->poly;
         ((POLY_FT4 *)p)->tpage = GetTPage(1, 2, 0x380, 0);
         ((POLY_FT4 *)p)->clut = GetClut(0x100, 0xFE);
-        func_8001B7D4(D_8007E7A4, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
+        colorDarken(D_8007E7A4, &((POLY_FT4 *)p)->r0, &((POLY_FT4 *)p)->g0, &((POLY_FT4 *)p)->b0);
         addPrim(ot, p);
         p = D_1F800014;
         D_1F800014 = p + 0xC;
@@ -14900,7 +14900,7 @@ void func_800D1208(u32 *ot, s32 buffer) {
                         case 0x1B: /* name of a button */
                             D_800E4190[i]->text++;
                             D_800E4190[i]->w548.bit.nest = 1;
-                            s->text = func_800CF764(3, func_80022238(0, *D_800E4190[i]->text));
+                            s->text = func_800CF764(3, buttonForAction(0, *D_800E4190[i]->text));
                             D_800E4190[i]->text++;
                             D_800E4190[i]->next = D_800E4190[i]->text;
                             D_800E4190[i]->nextEnd = D_800E4190[i]->textEnd;
@@ -15441,14 +15441,14 @@ void func_800D1208(u32 *ot, s32 buffer) {
                     s->prim = D_1F800014;
                     D_1F800014 += 0x28;
                     *(POLY_FT4 *)s->prim = (D_800E4190[i]->frame + k)->poly;
-                    func_8001B7D4(D_8007E7A4, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
+                    colorDarken(D_8007E7A4, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
                     addPrim(ot, s->prim);
                     s->prim = D_1F800014;
                     D_1F800014 += 0x28;
                     *(POLY_FT4 *)s->prim = (D_800E4190[i]->frame + k)->poly;
                     ((POLY_FT4 *)s->prim)->tpage = GetTPage(1, 2, 0x380, 0);
                     ((POLY_FT4 *)s->prim)->clut = GetClut(0x100, 0xFE);
-                    func_8001B7D4(D_8007E7A4, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
+                    colorDarken(D_8007E7A4, &((POLY_FT4 *)s->prim)->r0, &((POLY_FT4 *)s->prim)->g0, &((POLY_FT4 *)s->prim)->b0);
                     addPrim(ot, s->prim);
                     s->prim = D_1F800014;
                     D_1F800014 += 0xC;
@@ -16029,7 +16029,7 @@ s32 func_800D6194(s32 text, s32 speaker, s32 window) {
                 break;
             case 0x1B:
                 s++;
-                width += func_800D5DA8(3, func_80022238(0, *s), window, speaker);
+                width += func_800D5DA8(3, buttonForAction(0, *s), window, speaker);
                 s++;
                 break;
             case 8:
@@ -16566,14 +16566,14 @@ void func_800D6F08(void) {
                 func_800B5B98(2, D_800E5760.entrance);
                 while (func_800A565C(D_8007E6E8) != 0) {
                 }
-                func_8001B0F8(1);
+                loadingSet(1);
                 func_800D8FB4(1, 1, 0xA0);
                 D_800724FC = 1;
                 D_800E3D50 = 0;
                 func_800AA3C8();
             } else {
                 soundAllFadeIn(0x20);
-                func_8001B0F8(1);
+                loadingSet(1);
                 func_800D8FB4(1, 1, 0x60);
                 D_800724FC = 1;
                 func_800AD420(0);
@@ -16784,9 +16784,9 @@ void func_800D8378(void) {
         }
         D_8007257C = 1;
         if (!(D_8007E7AA & 0x20)) {
-            func_8001BF48(D_8007E774, 0, 0, D_80072574);
+            songChangeVolume(D_8007E774, 0, 0, D_80072574);
         }
-        while (func_8001B8B0(1)) {
+        while (songChangeStep(1)) {
             func_800D6900();
         }
         for (i = 0; i < D_800E2508.nruns; i++) {
@@ -18794,16 +18794,16 @@ void func_800DF244(Actor *actor, u32 *ot) {
         lightPos.vx = pos.vx;
         lightPos.vy = pos.vy;
         lightPos.vz = pos.vz;
-        func_80021C38(&lightPos, 0);
+        lightsApply(&lightPos, 0);
         if (actor->flags & 0x160) {
-            func_80020E94(actor, D_800A1270, D_800A122C);
+            actorSkin(actor, D_800A1270, D_800A122C);
         } else {
             n = actorFileCountMeshes(actor->model);
             for (i = 0, flags = 0; i < n; i++) {
                 flags |= actor->colors[i].cd;
             }
             if (flags & 0x60) {
-                func_80020E94(actor, D_800A1270, D_800A122C);
+                actorSkin(actor, D_800A1270, D_800A122C);
             } else {
                 actorTransformVerts(actor, &D_800A1270);
             }
@@ -18847,7 +18847,7 @@ void func_800DF3DC(Actor *actor, u32 *ot) {
                 case 0x24:
                     if ((actor->flags & 0x160) || (c.cd & 0x60)) {
                         D_800A1244.cd = c.cd;
-                        func_800205B0(actor, (void *)data, count, ot);
+                        actorDrawFT3(actor, (void *)data, count, ot);
                     } else if (D_1F800014 + count * 32 < D_1F80000C) {
                         if (c.cd & 0x10) {
                             func_800DFA74(actor, (void *)data, count, ot);
@@ -18859,7 +18859,7 @@ void func_800DF3DC(Actor *actor, u32 *ot) {
                 case 0x2C:
                     if ((actor->flags & 0x160) || (c.cd & 0x60)) {
                         D_800A1244.cd = c.cd;
-                        func_8002096C(actor, (void *)data, count, ot);
+                        actorDrawFT4(actor, (void *)data, count, ot);
                     } else if (D_1F800014 + count * 40 < D_1F80000C) {
                         if (c.cd & 0x10) {
                             func_800E0148(actor, (void *)data, count, ot);

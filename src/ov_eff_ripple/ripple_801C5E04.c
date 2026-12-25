@@ -650,7 +650,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x64;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 1:
         rot.vx = rand() % 40;
@@ -670,7 +670,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x64;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 2:
         if (D_801C8AB8.vy < 0) {
@@ -685,7 +685,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[0]->h26 = 0x64;
-        func_8001C4A0(0x22, D_801C8B88[0], D_801C8B88[1], D_801C89F4 * 85, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x22, D_801C8B88[0], D_801C8B88[1], D_801C89F4 * 85, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -694,7 +694,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A90.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
         if (D_801C89E8 > 40) {
@@ -710,7 +710,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[1]->h26 = 0;
-        func_8001C4A0(0x22, D_801C8B88[1], D_801C8B88[2], D_801C89F4 * 80, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x22, D_801C8B88[1], D_801C8B88[2], D_801C89F4 * 80, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -719,7 +719,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A90.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
         D_801C8A88.vx += (D_801C8AB8.vx * D_1F800010) >> 12;
@@ -733,7 +733,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        func_8001C4A0(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -742,7 +742,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A90.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
         D_801C8A88.vy += (D_801C8AB8.vy * D_1F800010) >> 12;
@@ -757,7 +757,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        func_8001C4A0(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -766,7 +766,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A90.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
     case 6:
         D_801C8A88.vy = 0x400;
         rot.vx = 0;
@@ -777,7 +777,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;
-        func_8001C4A0(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B88[2], 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         rot.vx = 0;
         rot.vy = 0;
         rot.vz = 0;
@@ -786,7 +786,7 @@ void func_801C7984(void) {
         v.vz = D_801C8A90.vz;
         func_801C6FF0(&v, &rot, &v);
         D_801C8B9C->h26 = 0x8C;
-        func_8001C4A0(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
+        modelDrawFlags(0x20, D_801C8B9C, 0, 0, D_8007EE0C, 0, 0, 0, 0, 0x808080);
         break;
     }
     SetRotMatrix(D_8007ED6C);

@@ -679,10 +679,10 @@ extern s8 D_8007E9FD;
 extern s16 D_8007EE08;
 extern SVECTOR D_800A1210;       /* direction of the light */
 extern SVECTOR D_800A1218;       /* place of the eye, for highlights */
-void func_8001B7D4(s32, u8 *, u8 *, u8 *);
-void func_80020478(void);
-void func_80020488(void);
-s32 func_80022238(s32, s32 action);   /* the button for it */
+void colorDarken(s32, u8 *, u8 *, u8 *);
+void actorPlainOn(void);
+void actorPlainOff(void);
+s32 buttonForAction(s32, s32 action); /* the button for it */
 void func_80029D70(s32);
 void taskMemoryMake(s32, s32);
 void taskMemoryFree(void);
@@ -700,8 +700,8 @@ extern u8 D_8005783C[];          /* archive of texts */
 extern u32 D_8007E9E8;           /* buttons */
 #define PAD (*(Pad *)&D_8007E9E8)
 extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
-void func_8001AA04(s32);         /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
-void func_800221E0(void);        /* back to a new game's settings */
+void startModeSet(s32);          /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
+void settingsReset(void);        /* back to a new game's settings */
 void controllerSetVibration(s32 on); /* set D_8006B43D */
 s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
 void func_800458F4(void);
@@ -768,15 +768,15 @@ extern s32 D_8007EE10;
 extern void *D_80087950[];       /* tables of the files on the disc */
 void func_800191D4(void);
 void func_8001A06C(void);
-void func_8001ABF0(void);
-void func_8001AD30(void);
-void func_8001B0F8(s32);
-void func_8001B11C(s32);
-void func_8001B13C(void);
-void func_8001B50C(void);
-s32 func_8001B8B0(s32);
-s32 func_8001BF48(s32 song, s32, s32, s32 volume);
-void func_80021C0C(s32);
+void areaLoad(void);
+void areaLoadCommon(void);
+void loadingSet(s32);
+void loadingClear(s32);
+void areaLoadAfterBattle(void);
+void areaBitsClear(void);
+s32 songChangeStep(s32);
+s32 songChangeVolume(s32 song, s32, s32, s32 volume);
+void lightOff(s32);
 s32 func_80028614(s32);          /* PCclose */
 void func_80029CEC(void *, s32, s16);
 u8 func_8002A040(s32 name);
@@ -1628,9 +1628,9 @@ MATRIX *MulMatrix(MATRIX *m0, MATRIX *m1);
 s32 RotTransPers(SVECTOR *v0, s32 *sxy, s32 *p, s32 *flag);
 void actorClearMoreMotions(Actor *); /* back to its own motions */
 Particle *particleMakeAll(ParticleGen *);    /* make a particle */
-s32 func_8001B788(s32 song);
-void func_8001B058(s32);
-s32 func_8001BF6C(s32 song, s32, s32);
+s32 songNeedsPieces(s32 song);
+void battleSongLoad(s32);
+s32 songChange(s32 song, s32, s32);
 void func_80029C10(DVECTOR);
 void func_80029C3C(RECT *);
 void genSetMatrix(Resource *, MATRIX *);

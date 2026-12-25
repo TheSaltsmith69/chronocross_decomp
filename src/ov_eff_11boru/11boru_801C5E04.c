@@ -591,7 +591,7 @@ void func_801C7BC8(void) {
             p.vy = D_801C88B8.vy;
             p.vz = D_801C88B8.vz;
             func_801C6F94(&D_801C8680[i], &a, &p);
-            func_8001C4A0(0x102, (Model *)((Mo **)D_801C8620)[i], (Model *)((Mo **)D_801C8650)[i], t * 2, D_8007EE0C, 0, 0, (s32)&c, 0, 0x808080);
+            modelDrawFlags(0x102, (Model *)((Mo **)D_801C8620)[i], (Model *)((Mo **)D_801C8650)[i], t * 2, D_8007EE0C, 0, 0, (s32)&c, 0, 0x808080);
         }
         a.vx = 0;
         a.vy = 0;
@@ -600,7 +600,7 @@ void func_801C7BC8(void) {
         p.vy = D_801C88B8.vy;
         p.vz = D_801C88B8.vz;
         func_801C6F94(&p, &a, &p);
-        func_8001C4A0(0x102, (Model *)D_801C8678, (Model *)D_801C867C, t * 2, D_8007EE0C, 0, 0, (s32)&c, 0, 0x808080);
+        modelDrawFlags(0x102, (Model *)D_801C8678, (Model *)D_801C867C, t * 2, D_8007EE0C, 0, 0, (s32)&c, 0, 0x808080);
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
         groundDrawWithHole((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);

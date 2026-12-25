@@ -148,7 +148,7 @@ extern s16 D_801C8EB0;
 extern s32 D_801C8EB4;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void ReadRotMatrix(MATRIX *);
-void func_800225BC(MATRIX *, MATRIX *);
+void matrixInverse(MATRIX *, MATRIX *);
 void modelDrawFog(Md *, s32);
 s32 fighterDrawParts(s32, s32);
 void func_801C6370(void);
@@ -578,7 +578,7 @@ void func_801C7024(Md *o, u32 *a) {
     s32 n;
 
     ReadRotMatrix(&m0);
-    func_800225BC(D_8007ED6C, &m1);
+    matrixInverse(D_8007ED6C, &m1);
     m1.t[0] = 0;
     m1.t[1] = 0;
     m1.t[2] = 0;

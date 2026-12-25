@@ -151,9 +151,9 @@ void func_801C60B0(Wk *wk) {
     sv.vx = vec.vx;
     sv.vy = vec.vy;
     sv.vz = vec.vz;
-    func_80021C38(&sv, 0);
+    lightsApply(&sv, 0);
     if (obj->flags & 0x160) {
-        func_80020E94(obj, D_800A1270, D_800A122C);
+        actorSkin(obj, D_800A1270, D_800A122C);
     } else {
         s16 f;
         s32 cnt = actorFileCountMeshes(obj->model);
@@ -164,7 +164,7 @@ void func_801C60B0(Wk *wk) {
             f |= (&obj->colors[0].cd)[a * 4];
         }
         if (f & 0x60) {
-            func_80020E94(obj, D_800A1270, D_800A122C);
+            actorSkin(obj, D_800A1270, D_800A122C);
         } else {
             actorTransformVerts(obj, &D_800A1270);
         }

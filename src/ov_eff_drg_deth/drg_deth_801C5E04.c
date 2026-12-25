@@ -337,7 +337,7 @@ s32 func_801C6308(SVECTOR *a0) {
 
 void func_801C63E0(Actor *arg0, u32 *arg1) {
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
-    func_80020E94(arg0, D_800A123C, D_800A1240);
+    actorSkin(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     func_801C6460(arg0, arg1);
