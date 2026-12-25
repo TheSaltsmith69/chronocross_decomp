@@ -529,7 +529,7 @@ void func_801EEE64(u8 n, u8 who) {
         func_8003332C(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = image;
     } else {   /* two textures: the face for the panels, the body */
-        func_800BC744(image);
+        archiveToPointers(image);
         q = ((void **)image)[2];
         func_8003332C(q, 1, 960, n * 32 + 256, 1, 0, n * 2 + 240);
         q = ((void **)image)[1];
@@ -541,7 +541,7 @@ void func_801EEE64(u8 n, u8 who) {
     }
     func_801EED70(n);
     if (p->c.h20 != 0) {   /* the file has a texture and a model for each kind of weapon */
-        func_800BC744(weapon);
+        archiveToPointers(weapon);
         kind = D_800DB078[n].items[0].kind * 2 | 1;
         o = (s32 *)(kind * 4 + (s32)weapon);
         q = (void *)o[0];
@@ -874,7 +874,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             D_800DAA51++;
         }
         if (D_8006EBBE == ENCOUNTER_SERGE) {
-            func_800BC744(image);
+            archiveToPointers(image);
             q = ((void **)image)[1];
             func_8003332C(q, 1, D_800DAA51 * 64 + 832, D_800DAA52, 1, 0, slot * 2 + 246);
             D_800DDAB0[slot * 2].x = D_800DAA51 * 64 + 832;
@@ -900,7 +900,7 @@ s32 func_801EFC00(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             func_801EE0A0();
             wait = 0;
             setStats = 0;
-            func_800BC744(weapon);
+            archiveToPointers(weapon);
             kind = D_800DB078[n].items[0].kind * 2 | 1;
             o = (s32 *)(kind * 4 + (s32)weapon);
             q = (void *)o[0];
@@ -1213,7 +1213,7 @@ void func_801F0CEC(void) {
                     func_801EE0A0();
                 }
             }
-            func_800C85DC();
+            cameraScriptStop();
             name = NAME_PLI0;
             for (m = 0, n = 0; m != 8; m++) {
                 if (func_80041F0C(0x10, name) != 0) {
@@ -1459,7 +1459,7 @@ void func_801F1BD8(void) {
     D_800DDB30 = func_8003D8F4(sizeof(BattleScripts), 0, 3);
     bzero(D_800DDB30, sizeof(BattleScripts));
     func_801EE040();
-    func_800BC744((u32 *)D_800DDF44);
+    archiveToPointers((u32 *)D_800DDF44);
     D_800DDB5C = D_800DDF44->scripts;
     D_800DAAE0 = D_800DDF44->texts;
     D_800DDB30->code = (u8 *)D_800DDB5C->parts[D_800DDB5C->n];
@@ -1658,7 +1658,7 @@ void func_801F25B4(void) {
     D_800DAF20.ncommands = -1;
     D_800DAF20.b11A = 0xFF;
     D_800DAF20.idle = 0xFF;
-    func_800C8800(0);
+    turnBegin(0);
     countFieldColor(0x40);
     bzero(&D_800DA9B8, sizeof(FieldState));
     if (D_801F4EB4) {

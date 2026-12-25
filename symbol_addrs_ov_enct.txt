@@ -5,3 +5,6 @@ countFieldColor = 0x800D54A4; // type:func
 fighterBit = 0x800BC54C; // type:func
 hasFighterBit = 0x800BC594; // type:func
 pipSetTechColors = 0x800CED10; // type:func
+archiveToPointers = 0x800BC744; // type:func
+cameraScriptStop = 0x800C85DC; // type:func
+turnBegin = 0x800C8800; // type:func

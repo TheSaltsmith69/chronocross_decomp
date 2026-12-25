@@ -220,7 +220,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   `(s32)((u32)(i * 4) + 0x200u)`, or `(i + 0x80) * 4` changes the grouping (func_801EB414@result).
 - A flags halfword that is loaded again after a store to another halfword: declare it `volatile` (func_800DBF90@field).
 - `extern s16 D_1F800010` gives `lui v0; lh a0,16(v0)`; `*(s16 *)0x1F800010` uses one register for both.
-- `D = x ? a : b` with both constants loaded in the same register: write the store in both arms (func_800C04D4@battle).
+- `D = x ? a : b` with both constants loaded in the same register: write the store in both arms (listMove@battle).
 - Two jump tables in one function with a zero word between them: `__asm__(".section .rodata\n.word 0\n.section .text");`
   between the two switches (marked FAKE). Look at the end of each table in the asm file: a trailing `.word 0` is padding
   that is needed, no trailing word means none. After the function it is `const s32 jtbl_X_pad = 0;`.
@@ -243,12 +243,12 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Block-local variables per use (`s32 no`, `s32 id` in each block) instead of one shared `id` (func_801E75D8@ov_menu).
   One pointer shared by two loops keeps the same register (func_801F0000@ov_result).
 - `({ T *t = BASE; t + i; })[0].f`, `(BASE + i)->f` and `BASE[i].f` differ in the operand order of the address add
-  (func_800CAC98@ov_battle).
+  (menuGrid@ov_battle).
 - Straight-line drawing code: write every coordinate as a plain expression (`x + w / 2`, `y + h + 8`), without
   temporaries (func_800C333C@ov_battle).
-- An inline helper with a `u16` local and a `u8` result keeps an extra `andi 0xff` on one branch (func_800C92F0@ov_battle).
+- An inline helper with a `u16` local and a `u8` result keeps an extra `andi 0xff` on one branch (gridPrepare@ov_battle).
 - Bodies written once per branch and merged later by gcc make a loop longer, so fewer constants leave it
-  (func_80040928, func_800C92F0).
+  (func_80040928, gridPrepare).
 - Three neighbours as separate scalars (`asm("D_801F4054+2")` for the middle one) give a `lui` per access instead of a
   shared base (func_801D3174@ov_menu).
 - Real `double` operators: alias them with `.set __floatsidf, func_...`, and convert each int into its own `double`
@@ -430,8 +430,8 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - A variable that shares its register with an earlier, finished one is often the same variable: `x = f->next; ... x = h; ... x = h->next;`
   (func_8003D704).
 - A counter set with `move s3,zero` while another register already holds 0: the other variables have a different type, for example
-  `s16 ox, oy` next to `s32 i` (func_800BB720@ov_battle). It also fixes the operand order of `ox + p->x`.
-- A `lui`/`addiu` pair set just before a loop and used inside it: a local pointer to the table (`vt = D_800D8C88;`, func_800BB720).
+  `s16 ox, oy` next to `s32 i` (targetDrawMarker@ov_battle). It also fixes the operand order of `ox + p->x`.
+- A `lui`/`addiu` pair set just before a loop and used inside it: a local pointer to the table (`vt = D_800D8C88;`, targetDrawMarker).
 - A global loaded twice, `lhu` and then `lh`, round a store through a pointer: it is a struct member, so the store may change it
   (backColorTask@ov_battle, near miss).
 - Finish one sum, including its division, before starting the next: `x = (sum >> 2) / 1024;` in one statement
@@ -469,7 +469,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   (`T *p = arg;`) halves the length and moves it forward (func_80038AD0: 174 to 87 insns, s1/s2 swapped back).
 - **Destination address first:** `while (d = &D, (d->a = f(...)) == 0)` puts the `lui` of the destination before those of the arguments
   (func_800DB70C@ov_field). Same idea: `void **d = &D; void *p = X; *d = p;` (func_801F2E44@ov_enct) and
-  `m = &TABLE[i]; s3 = G; m->h2 = v;` (func_800CC6B8@ov_battle).
+  `m = &TABLE[i]; s3 = G; m->h2 = v;` (monsterListMake@ov_battle).
 - Two counters that run side by side: `i++` right after the `break` and a second `n++` after the store (func_800BC940@ov_battle).
 - `(u16 *)(j * 2 + (s32)tab[i])` gives `addu t0,t0,v0`; `&tab[i][j]` gives the other operand order and new registers
   (func_801C633C@ov_eff_ki_deth). Results go into new `u8` variables instead of back into the inputs.
@@ -489,11 +489,11 @@ Loops and hoisting (gcc's loop pass; `loopcnt.sh` lists what it moved):
   no register. The same constant written in place leaves a stray `lui` at the top instead (func_801C71F8@ov_eff_theend,
   func_800A3314@ov_miyatest: `s16 x = -0x4000` declared once).
 - An address that must not be hoisted out of a loop although it is used twice: reach the second use through another symbol
-  (`D_800DDEF0[0x28]` for `D_800DDF40`), so that gcc sees two single uses (func_800BA89C@ov_battle, FAKE).
+  (`D_800DDEF0[0x28]` for `D_800DDF40`), so that gcc sees two single uses (targetNextOnScreen@ov_battle, FAKE).
 - A value stored in only one arm but computed before the loop: compute it at the top of the loop body (`s = (t + zz) >> 6;`), use it in the
   arm (func_801C71F8).
-- Test `one = c & 1;` between `i = 0;` and `k = 0;` in front of the loop: the order of the three lines sets the registers (func_800BA89C).
-- One pointer variable set before the loop and again inside it (`w = &D[a]; ... w = &D[i];`) (func_800BA89C).
+- Test `one = c & 1;` between `i = 0;` and `k = 0;` in front of the loop: the order of the three lines sets the registers (targetNextOnScreen).
+- One pointer variable set before the loop and again inside it (`w = &D[a]; ... w = &D[i];`) (targetNextOnScreen).
 
 Order and registers:
 - Signed/unsigned mismatch between a call's return type and the variable (`u32 D = (s32) f()`) makes gcc take the address of the variable
@@ -513,7 +513,7 @@ Order and registers:
 - `v[i].x > o.x` and `o.x < v[i].x` load in different orders.
 
 Control flow:
-- `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, func_800BA89C).
+- `if (A && B) { X } else if (C) { X }` with X written twice is merged later (func_801C7280@ov_eff_ki_deth, func_800DDA88, targetNextOnScreen).
 - Case fallthrough and `Ob *q = *o;` (func_801C5E04@ov_eff_lasdes2); two-statement divisions and a `next` pointer (func_800201C4);
   digit loop and duplicated cases (func_8002FE30).
 - Look for a matched sibling in the same file first: it gives the struct types for free (func_801C71F8, func_800DB300).
@@ -576,11 +576,11 @@ Method:
 Variables and registers:
 - One loop counter for all loops if the original keeps the same s-register, separate ones if the registers differ.
 - A parameter copied into two typed locals (`Cm *c = p0; s16 *arg = p0;`) and still used itself gives `move s1,a1; move a2,a1` (func_8002CEB4).
-- A `u8` flag set only to 0 and 1 and tested in a later block keeps `andi v0,s5,0xff`, if it is not reused for another value (func_800BB948@ov_battle).
+- A `u8` flag set only to 0 and 1 and tested in a later block keeps `andi v0,s5,0xff`, if it is not reused for another value (targetDrawName@ov_battle).
 - Reusing one variable (`b = dir; b *= a;`) forces the late load in a `mult`.
 - Spill slots follow the declaration order of the locals. Reduced loop addresses are numbered from the one computed last to the first.
 - gcc hoists a constant out of a loop only if savings * lifetime is large enough for the size of the loop. Placing other address computations
-  between its definition and its last use makes the lifetime longer (func_800C7300@ov_battle).
+  between its definition and its last use makes the lifetime longer (drawPanels@ov_battle).
 
 Addresses:
 - `(T *)(i * 36 + (s32)p)` and `(W->k + i)->f` put the index first in the `addu`; `W->k[i].f` puts it second.
@@ -588,7 +588,7 @@ Addresses:
   (func_801EE694@ov_party).
 - `((p = &S)->g + idx)->r0 = ...`, with `p` set again in every line, keeps the address of a stack struct inside a loop.
 - `asm("D_801F5088-12")` names an address that has no symbol. A load relative to another symbol means that both are members of one struct.
-- Testing through a local pointer while the loop uses the global gives the extra `move a2,a1` (func_800BB948@ov_battle).
+- Testing through a local pointer while the loop uses the global gives the extra `move a2,a1` (targetDrawName@ov_battle).
 
 Expressions:
 - `(a == 0) & (b >= 3)` gives the `and` of two compares. `t1 = 99; if (v < 100) t1 = v; v = t1;` is a MIN.

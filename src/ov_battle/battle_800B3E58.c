@@ -1094,7 +1094,7 @@ void func_800B72D8(s32 n, u8 a1) {
     f->s.w44 &= 0x9FFFFFFF;
     charBits(n).w20 &= 0x9FFFFFFF;
     scriptStart(f->s.actor, 1, 0);
-    func_800BF660(1);
+    battleFrames(1);
     f->s.defends = 0;
 }
 
@@ -1114,7 +1114,7 @@ void func_800B738C(void) {
     }
     if (D_800DAF20.b118 == 0) {
         D_800DAF20.b112 = 5;
-        func_800C8144();
+        listMemoryFree();
         kind = D_800DDEF8[0].kind & 0x7FFF;
         switch (kind) {
         case 0:
@@ -1124,13 +1124,13 @@ void func_800B738C(void) {
             D_800DA61C.which = which;
             if (which == 2) {
                 if (f[D_800DAF20.fighter].items[0].b1 & 0x80) {
-                    func_800BB320(0x90, 1, f[D_800DAF20.fighter].b434, 0);
-                    func_800C8A5C(fighterBit(D_800DAF20.fighter), D_800DAF20.hF8);
+                    targetChooseFirst(0x90, 1, f[D_800DAF20.fighter].b434, 0);
+                    actionSetFighters(fighterBit(D_800DAF20.fighter), D_800DAF20.hF8);
                 }
             } else {
-                func_800C87C0();
-                func_800BB320(0x80, 1, f[D_800DAF20.fighter].b434, 0);
-                func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
+                actionClear();
+                targetChooseFirst(0x80, 1, f[D_800DAF20.fighter].b434, 0);
+                actionSetFighters(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
             }
             D_800DAF20.h120 = D_800DB078[D_800DAF20.fighter].items[0].b2;
             cost = (D_800DDEF8[0].which + 1) * 10;
@@ -1143,7 +1143,7 @@ void func_800B738C(void) {
                 f[D_800DAF20.fighter].b434 = D_800DAF20.target;
             }
             if (D_800DAF20.b6B == D_800DAF20.bE6) {
-                func_800C8190();
+                fieldColorsReset();
             }
             D_800DAF20.kind = kind;
             D_800DA61C.kind = 2;
@@ -1153,16 +1153,16 @@ void func_800B738C(void) {
             if (D_800DAF20.element != 0xEE) {
                 D_800DA61C.which = 0;
             }
-            func_800BEEEC(1);
-            func_800BEEEC(1);
+            elementNameToVram(1);
+            elementNameToVram(1);
             D_800D9048 = kind;
-            func_800BF578(D_800DA5F0);
-            func_800BEEEC(1);
+            listNameCopy(D_800DA5F0);
+            elementNameToVram(1);
             cost = 0;
             D_800D9048 = kind;
-            func_800BF578(D_800DA5F0);
+            listNameCopy(D_800DA5F0);
             D_800DABE0 = kind;
-            func_800BA54C(D_800DAF20.fighter, D_800DAF20.targets[0]);
+            fighterTurnTo(D_800DAF20.fighter, D_800DAF20.targets[0]);
             break;
         }
         if (D_800DB078[D_800DAF20.fighter].s.stamina - cost >= 0) {
@@ -1183,7 +1183,7 @@ void func_800B738C(void) {
             } else {
                 D_800DDB30->vars[0x2C] = 0;
             }
-            func_800C81B0();
+            menuBestAttack();
         }
     }
     if (D_800DAF20.ncommands >= 0) {
@@ -1205,7 +1205,7 @@ void func_800B7898(void) {
         return;
     }
     if (D_800D8C57 != 0) {
-        func_800C85DC();
+        cameraScriptStop();
         D_800D8C57 = 0;
         return;
     }
@@ -1222,11 +1222,11 @@ void func_800B7898(void) {
             if (D_800DAF20.b6B != 0 && D_800DAF20.b6B != D_800DAF20.bE6) {
                 return;
             }
-            func_800C8190();
+            fieldColorsReset();
             D_800DAF20.b112 = 5;
-            func_800C8800(0);
-            func_800C8A5C(fighterBit(i), D_800DDB30->orders[i][0].targets);
-            func_800C8144();
+            turnBegin(0);
+            actionSetFighters(fighterBit(i), D_800DDB30->orders[i][0].targets);
+            listMemoryFree();
             switch (D_800DDB30->orders[i][0].stage) {
             case 2:
             case 3:
@@ -1236,9 +1236,9 @@ void func_800B7898(void) {
                 D_800DDB30->b82F = 2;
                 D_800DDD38[i].hC = D_800DDB30->orders[i][0].motion;
                 D_800DA61C.kind = 1;
-                func_800C85DC();
-                func_800BA54C(i, D_800DAF20.targets[0]);
-                func_800BA54C(D_800DAF20.targets[0], i);
+                cameraScriptStop();
+                fighterTurnTo(i, D_800DAF20.targets[0]);
+                fighterTurnTo(D_800DAF20.targets[0], i);
                 func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
                 Kz_ActionRead();
                 if (D_800DDB30->orders[i][0].stage == 2) {
@@ -1280,8 +1280,8 @@ void func_800B7898(void) {
                 case 6: {
                     Element *e;
 
-                    func_800BA54C(i, D_800DAF20.targets[0]);
-                    func_800BA54C(D_800DAF20.targets[0], i);
+                    fighterTurnTo(i, D_800DAF20.targets[0]);
+                    fighterTurnTo(D_800DAF20.targets[0], i);
                     D_800DAF20.kind = 1;
                     D_800DA61C.kind = 2;
                     D_800DAF20.which = 0;
@@ -1301,7 +1301,7 @@ void func_800B7898(void) {
                     } else {
                         D_800DAF20.bE9 = 0;
                     }
-                    func_800BEEEC(0);
+                    elementNameToVram(0);
                     D_800D8C56 = 1;
                     if (D_800DDB30->orders[i][0].kind == 3) {
                         D_800D8C58 = 1;
@@ -1318,8 +1318,8 @@ void func_800B7898(void) {
             } else if (D_800D8C56 == 1) {
                 if (!(D_800DAF20.flags & 0x80)) {
                     D_800D9048 = 1;
-                    func_800BEEEC(0);
-                    func_800BF578(0);
+                    elementNameToVram(0);
+                    listNameCopy(0);
                     D_800DABE0 = 1;
                 }
                 D_800D8C56 = 2;
@@ -1378,7 +1378,7 @@ void func_800B7898(void) {
             n = D_800DDB30->b82F;
             switch (n) {
             case 2:
-                func_800C8644(0, 1);
+                menuWaitForAction(0, 1);
                 D_800DAF20.b13A = 0;
                 D_800DDB30->b82F = 1;
                 break;
@@ -1765,7 +1765,7 @@ u8 func_800B9248(void) {
     s = &D_800DB078[id].s;
     switch (D_800DA980.mode) {
     case 1:
-        func_800BC744(D_800D9C90);
+        archiveToPointers(D_800D9C90);
         bzero(p, sizeof(Fighter));
         s->h2 = -1;
         if (D_800DA980.who >= 0x40) {
@@ -1785,7 +1785,7 @@ u8 func_800B9248(void) {
         p->c.wB0 |= D_800D9C88;
         break;
     case 2:
-        func_800BC744(D_800D9C90);
+        archiveToPointers(D_800D9C90);
         D_800DA980.kept = 0;
         p->c.hB8 = D_800D9C84.hp;
         p->c.h16 = D_800D9C84.max;
@@ -1833,7 +1833,7 @@ u8 func_800B95A0(void) {
     }
     D_800D9C8C = 0;
     if (D_800DA980.who < 0x40) {
-        func_800BC744(D_800D9C94);
+        archiveToPointers(D_800D9C94);
         t = (void *)D_800D9C94[2];
         func_8003332C(t, 1, 0x3C0, id * 32 + 0x100, 1, 0, id * 2 + 0xF0);
         t = (void *)D_800D9C94[1];
@@ -1864,7 +1864,7 @@ u8 func_800B95A0(void) {
         f = s->model;
         dst = (s32)f + D_800DA980.size;
         if (D_800DA980.mode != 0) {
-            func_800BC744(D_800D9C98);
+            archiveToPointers(D_800D9C98);
             k = (p->items[0].kind * 2 | 1) & 0xFF;
             t = (void *)D_800D9C98[k];
             func_80033588(t, id * 16 + 0x180, 0x1FF, 0x180, id * 85 + 0x100);
@@ -2143,7 +2143,7 @@ void func_800BA2C8(void) {
     func_800308EC(func_800BA4E8);
     func_80030910(func_800BA4F4);
     func_80030928(func_800BA418);
-    func_800BC368(0x14);
+    fontSelect(0x14);
     for (i = 0; i < 4; i++)
         D_800D9CA8[i] = func_800429B4(D_800DA620, i + 1);
 }
@@ -2209,7 +2209,7 @@ BattleAction *func_800BA4F4(void) {
 }
 
 /* Turn fighter a to b, or to where it looked at first if they are the same. */
-void func_800BA54C(u8 a, u8 b) {
+void fighterTurnTo(u8 a, u8 b) {
     SVECTOR *mark;
     MATRIX *m;
     FighterStates *e;
@@ -2242,7 +2242,7 @@ void func_800BA54C(u8 a, u8 b) {
 }
 
 /* Turn a fighter to a place. */
-void func_800BA6EC(u8 n, VECTOR *to) {
+void fighterTurnToPlace(u8 n, VECTOR *to) {
     FighterStates *e = &D_800DB1E4[n];
     Actor *a = e->s.actor;
 
@@ -2251,10 +2251,10 @@ void func_800BA6EC(u8 n, VECTOR *to) {
 }
 
 /* While the player chooses a target: the others half transparent. */
-void func_800BA780(void) {
+void targetFadeOthers(void) {
     s32 i;
 
-    func_800BCC84();
+    targetFadeNobody();
     if (D_8006EB5C == 1) {
         for (i = 0; i < 9; i++) {
             if (hasFighterBit(D_800DDF40, i)) {
@@ -2273,7 +2273,7 @@ void func_800BA780(void) {
 
 /* The next target to the left (dir 0) or right on the screen; kind: 1: dead ones, 4: only itself, 0x40:
  * party, 0x80: enemies. */
-s32 func_800BA89C(u8 from, u8 dir, u8 kind) {
+s32 targetNextOnScreen(u8 from, u8 dir, u8 kind) {
     u8 ok[48];
     SVECTOR o;
     SVECTOR v[9];
@@ -2368,7 +2368,7 @@ s32 func_800BA89C(u8 from, u8 dir, u8 kind) {
     return a;
 }
 
-BattleChar *func_800BAC18(u8 i) {
+BattleChar *battleCharAt(u8 i) {
     if (i == 0xFF) {
         return 0;
     }
@@ -2376,7 +2376,7 @@ BattleChar *func_800BAC18(u8 i) {
 }
 
 /* The same in a fight seen from the middle (D_8006EB5C): by the angle, going round. */
-u8 func_800BAC48(u8 from, u8 dir, u8 kind) {
+u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     s32 ids[12];
     CharAngle arr[32];
     CharAngle cur;
@@ -2385,7 +2385,7 @@ u8 func_800BAC48(u8 from, u8 dir, u8 kind) {
 
     res = 0;
     if (D_8006EB5C == 0) {
-        return func_800BA89C(from, dir, kind);
+        return targetNextOnScreen(from, dir, kind);
     }
     self = &D_800DDD38[from];
     if ((kind & 0xC0) == 0xC0) {
@@ -2421,7 +2421,7 @@ u8 func_800BAC48(u8 from, u8 dir, u8 kind) {
         /* sort them */
         i = 0;
         n = i;
-        while ((c = func_800BAC18(ids[i])) != 0) {
+        while ((c = battleCharAt(ids[i])) != 0) {
             cur.c = c;
             cur.angle = -func_80027684(c->pos.vz, c->pos.vx);
             for (j = 0; j != n; j++) {
@@ -2481,7 +2481,7 @@ u8 func_800BAC48(u8 from, u8 dir, u8 kind) {
 }
 /* Choose the next target to the left (dir 0) or right; kind: 1: dead ones, 0x10: all of them, 0x40:
  * party, 0x80: enemies. */
-void func_800BB01C(u8 from, s32 kind, u8 dir) {
+void targetMove(u8 from, s32 kind, u8 dir) {
     u16 m;
     s32 k = from;
     u8 f = kind;
@@ -2498,7 +2498,7 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
         switch (dir) {
         case 0:
             while (1) {
-                k = func_800BAC48(k, 0, f);
+                k = targetNextAround(k, 0, f);
                 if (f & 1) {
                     m = 0;
                     if (hasFighterBit(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
@@ -2515,7 +2515,7 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
             break;
         case 1:
             while (1) {
-                k = func_800BAC48(k, 1, f);
+                k = targetNextAround(k, 1, f);
                 if (f & 1) {
                     m = 0;
                     if (hasFighterBit(D_800DDF40, k) != 0 && ((D_800DB078[k].s.w44 & 0x80) || D_800DB078[k].c.hB8 == 0)) {
@@ -2532,7 +2532,7 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
             break;
         }
     }
-    func_800BA54C(D_800DAF20.fighter, k);
+    fighterTurnTo(D_800DAF20.fighter, k);
     D_800DAF20.target = k;
     D_800DAF20.hF8 = m;
     D_800DAF20.bFB = f & 0xF0;
@@ -2542,13 +2542,13 @@ void func_800BB01C(u8 from, s32 kind, u8 dir) {
         }
     }
     if (!(f & 0x10)) {
-        func_800BA780();
+        targetFadeOthers();
     }
 }
 
 /* Choose a target to start with: the last one if it can still be chosen (kind as above, 2: the first
  * fighter, 4: itself). 1: nobody is dead. */
-u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
+u8 targetChooseFirst(u8 kind, s32 b, u8 last, u8 show) {
     s32 i, k, lo, hi;
     s32 cnt = 0;
     u16 m, m2;
@@ -2632,7 +2632,7 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
             }
         }
     }
-    func_800BA54C(D_800DAF20.fighter, k);
+    fighterTurnTo(D_800DAF20.fighter, k);
     D_800DAF20.target = k;
     D_800DAF20.hF8 = m;
     D_800DAF20.bFB = kind & 0xF0;
@@ -2642,13 +2642,13 @@ u8 func_800BB320(u8 kind, s32 b, u8 last, u8 show) {
         }
     }
     if (show != 0 && !(kind & 0x10)) {
-        func_800BA780();
+        targetFadeOthers();
     }
     return none;
 }
 
 /* Draw the marker above a target. */
-void func_800BB720(MATRIX *m) {
+void targetDrawMarker(MATRIX *m) {
     s32 dp, z, flag;
     s32 k, j;
     s32 col, i;
@@ -2694,7 +2694,7 @@ void func_800BB720(MATRIX *m) {
 
 /* The name of the target, and its HP and elements if they are known (0x400: seen through, 0x400000:
  * of the party). */
-void func_800BB948(void) {
+void targetDrawName(void) {
     u16 name[16];
     u16 *p;
     u8 *w;
@@ -2742,7 +2742,7 @@ void func_800BB948(void) {
     }
     do {
     } while (s[n++]);
-    func_800BC368(4);
+    fontSelect(4);
     do { /* FAKE: only steers register allocation */
         x = 0;
         i = 0;
@@ -2750,7 +2750,7 @@ void func_800BB948(void) {
         w = D_800D8CD8;
     again:
         p = &name[i];
-        func_800BC4A0(x + ox, 0xA9, *p);
+        fontDrawPlain(x + ox, 0xA9, *p);
         if (*p) {
             x += w[*p - 0x5A];
         } else {
@@ -2762,17 +2762,17 @@ void func_800BB948(void) {
     } while (0);
     if (one) {
         if (D_800DB078[D_800DAF20.target].s.w44 & 0x400) {
-            func_800BC368(0x10);
-            func_800BC4A0(0xA, 0xB3, 0xC);
+            fontSelect(0x10);
+            fontDrawPlain(0xA, 0xB3, 0xC);
             if (!(D_800DB078[D_800DAF20.target].s.w44 & 0x400000)) {
-                func_800BC4A0(0x37, 0xBB, 0xB);
+                fontDrawPlain(0x37, 0xBB, 0xB);
             }
-            func_800BC368(0x7C);
-            func_800BC4A0(0x1E, 0xC5, D_800DB078[D_800DAF20.target].c.h14 >> 14);
-            func_800BC4A0(0x30, 0xC6, 3);
-            func_800BC4A0(0x48, 0xC5, D_800D8CC8[D_800D8AB0[D_800DB078[D_800DAF20.target].c.element >> 2]]);
+            fontSelect(0x7C);
+            fontDrawPlain(0x1E, 0xC5, D_800DB078[D_800DAF20.target].c.h14 >> 14);
+            fontDrawPlain(0x30, 0xC6, 3);
+            fontDrawPlain(0x48, 0xC5, D_800D8CC8[D_800D8AB0[D_800DB078[D_800DAF20.target].c.element >> 2]]);
             if (D_800DB078[D_800DAF20.target].s.w48 & 0x3F) {
-                func_800BC4A0(0x50, 0xC5, D_800D8CC8[D_800D8AB0[D_800DB078[D_800DAF20.target].s.w48 & 0x3F]]);
+                fontDrawPlain(0x50, 0xC5, D_800D8CC8[D_800D8AB0[D_800DB078[D_800DAF20.target].s.w48 & 0x3F]]);
             }
         }
         if (D_800DB078[D_800DAF20.target].s.w44 & 0x400000) {
@@ -2783,38 +2783,38 @@ void func_800BB948(void) {
             if (D_800DB078[D_800DAF20.target].c.h16 / 8 >= D_800DB078[D_800DAF20.target].c.hB8) {
                 c = 0x3080;
             }
-            func_800BC368(0x10);
-            func_800BC4F8(0x37, 0xBB, 0xB, c);
-            func_800BC614(D_800DB078[D_800DAF20.target].c.hB8);
+            fontSelect(0x10);
+            fontDrawColored(0x37, 0xBB, 0xB, c);
+            splitDigits(D_800DB078[D_800DAF20.target].c.hB8);
             for (j = 0, f = 0; j < 6; j++) {
                 if (D_800DA608[j + 3] != 0 || f != 0 || j == 5) {
-                    func_800BC4F8(j * 8 + 5, 0xBB, D_800DA608[j + 3] + 1, c);
+                    fontDrawColored(j * 8 + 5, 0xBB, D_800DA608[j + 3] + 1, c);
                 }
                 f++;
             }
-            func_800BC614(D_800DB078[D_800DAF20.target].c.h16);
+            splitDigits(D_800DB078[D_800DAF20.target].c.h16);
             for (j = 0, f = 0, x2 = 0x3F0000; j < 6; j++) {
                 if (D_800DA608[j + 3] != 0xFF || f != 0) {
-                    func_800BC4F8(x2 >> 16, 0xBB, D_800DA608[j + 3] + 1, c);
+                    fontDrawColored(x2 >> 16, 0xBB, D_800DA608[j + 3] + 1, c);
                     f++;
                     x2 += 0x80000;
                 }
             }
         } else {
             /* "????/????" */
-            func_800BC368(4);
+            fontSelect(4);
             for (j = 0; j < 4; j++) {
-                func_800BC4A0(j * 6 + 0x1F, 0xBB, 5);
-                func_800BC4A0(j * 6 + 0x3F, 0xBB, 5);
+                fontDrawPlain(j * 6 + 0x1F, 0xBB, 5);
+                fontDrawPlain(j * 6 + 0x3F, 0xBB, 5);
             }
         }
     }
-    func_800BC368(0x74);
-    func_800BC3A0(6, 0xA5, 3, 3, 0x80808080);
+    fontSelect(0x74);
+    fontDraw(6, 0xA5, 3, 3, 0x80808080);
     if (D_800D947A == 0) {
-        func_800BC368(0x84);
-        func_800BC4A0(0xF6, 0xE, D_8006EB5C + 5);
-        func_800BC4A0(0xF6, 0xE, D_800D8CD0[func_80022238(2, 3)]);
+        fontSelect(0x84);
+        fontDrawPlain(0xF6, 0xE, D_8006EB5C + 5);
+        fontDrawPlain(0xF6, 0xE, D_800D8CD0[func_80022238(2, 3)]);
     }
 }
 
@@ -2825,7 +2825,7 @@ typedef struct {
 } RotResult;
 #define RESULT (*(RotResult *)((u8 *)&D_8006EB68 - 8))
 /* Show the targets that are chosen; gives their number less 1. */
-s16 func_800BBF74(void) {
+s16 targetsShow(void) {
     MATRIX m, m2;
     SVECTOR r;
     SVECTOR *mark;
@@ -2834,7 +2834,7 @@ s16 func_800BBF74(void) {
     s32 i, n;
 
     memset(&r, 0, 8);
-    func_800BB948();
+    targetDrawName();
     n = -1;
     if (D_8006EB5C != 1 || D_800DAF20.b112 == 2) {
         PushMatrix();
@@ -2854,7 +2854,7 @@ s16 func_800BBF74(void) {
                 m.t[2] = RESULT.v.vz;
                 CompMatrix(D_800A1274, &m, &m2);
                 RotMatrixZYX_gte(&r, &m2);
-                func_800BB720(&m2);
+                targetDrawMarker(&m2);
             }
         }
         PopMatrix();
@@ -2863,7 +2863,7 @@ s16 func_800BBF74(void) {
 }
 
 /* A frame. */
-void func_800BC130(s16 x, s16 y, s16 w, s16 h, u8 color) {
+void drawFrame(s16 x, s16 y, s16 w, s16 h, u8 color) {
     s32 i;
     LINE_F3 *p;
 
@@ -2894,7 +2894,7 @@ void func_800BC130(s16 x, s16 y, s16 w, s16 h, u8 color) {
 }
 
 /* A half transparent box. */
-void func_800BC274(s32 x, s32 y, s32 w, s32 h) {
+void drawShadeBox(s32 x, s32 y, s32 w, s32 h) {
     POLY_F4 *p = (POLY_F4 *)D_1F800014;
     DR_TPAGE *d;
 
@@ -2913,7 +2913,7 @@ void func_800BC274(s32 x, s32 y, s32 w, s32 h) {
 }
 
 /* Use font i / 4. */
-void func_800BC368(u8 i) {
+void fontSelect(u8 i) {
     Resource *font = D_800DAB08[i >> 2];
 
     D_800DA620 = font;
@@ -2921,29 +2921,29 @@ void func_800BC368(u8 i) {
 }
 
 /* Draw sprite n of the font: ... */
-void func_800BC3A0(s16 x, s16 y, s32 n, s32 a3, s32 color) {
+void fontDraw(s16 x, s16 y, s32 n, s32 a3, s32 color) {
     func_80042928(x, y, D_800DA620, n, D_80086FB4->ot2, a3, color);
 }
 
 /* ... in front, ... */
-void func_800BC3F8(s16 x, s16 y, s32 n, s32 a3, s32 color) {
+void fontDrawInFront(s16 x, s16 y, s32 n, s32 a3, s32 color) {
     func_80042928(x, y, D_800DA620, n, &D_80086FB4->ot2[1], a3, color);
 }
 
 /* ... nowhere, ... */
-void func_800BC450(s16 x, s16 y, s32 n, s32 a3, s32 color) {
+void fontDrawNowhere(s16 x, s16 y, s32 n, s32 a3, s32 color) {
     s32 buf[8];
 
     func_80042928(x, y, D_800DA620, n, buf, a3, color);
 }
 
 /* ... as it is, ... */
-void func_800BC4A0(s16 x, s16 y, s32 n) {
+void fontDrawPlain(s16 x, s16 y, s32 n) {
     func_80042928(x, y, D_800DA620, n, D_80086FB4->ot2, 0, 0x80808080);
 }
 
 /* ... with a color. */
-void func_800BC4F8(s16 x, s16 y, s32 n, s32 color) {
+void fontDrawColored(s16 x, s16 y, s32 n, s32 color) {
     func_80042928(x, y, D_800DA620, n, D_80086FB4->ot2, 0, color);
 }
 
@@ -2974,7 +2974,7 @@ u32 hasStatusBit(u32 m, u8 i) {
 }
 
 /* The nine digits of a number, 0xFF for zeros in front. */
-void func_800BC614(u32 n) {
+void splitDigits(u32 n) {
     u32 d = 100000000;
     s32 i;
 
@@ -2994,7 +2994,7 @@ void func_800BC614(u32 n) {
 }
 
 /* A sound of the menu. */
-void func_800BC6C4(s32 sound) {
+void menuSound(s32 sound) {
     Battle *d = &D_800DAF20;
     u8 ok = 1;
 
@@ -3013,7 +3013,7 @@ void func_800BC6C4(s32 sound) {
 }
 
 /* Turn the offsets of an archive into addresses. */
-u32 func_800BC744(u32 *p) {
+u32 archiveToPointers(u32 *p) {
     u32 n = p[0];
     u32 i;
 
@@ -3024,7 +3024,7 @@ u32 func_800BC744(u32 *p) {
 }
 
 /* Read the buttons. */
-void func_800BC77C(void) {
+void readButtons(void) {
     s32 i;
     u32 a = D_8007E9E8->repeat;
     u32 b = D_8007E9E8->pressed;
@@ -3080,7 +3080,7 @@ void func_800BC77C(void) {
 }
 
 /* Text n of a kind: 2: help for elements, 4: their names, 6: monsters, ... */
-char *func_800BC8DC(s32 kind, s32 n) {
+char *archiveText(s32 kind, s32 n) {
     char *b;
 
     if (kind == 4) {
@@ -3117,7 +3117,7 @@ void func_800BC940(u8 who, u8 n, u8 monster, u8 number) {
     }
     if (monster) {
         if (D_8006EBBE != 0x1DD) {
-            s = func_800BC8DC(6, n);
+            s = archiveText(6, n);
         } else {
             v = D_800DB078[who].c.portrait;
             if (v >= 0x2C)
@@ -3138,7 +3138,7 @@ void func_800BC940(u8 who, u8 n, u8 monster, u8 number) {
     } else {
         nw = D_800719B0[n];
         if (D_800DB078[who].c.portrait == 0x31 || D_800DB078[who].c.portrait == 0x33)
-            nw = func_800BC8DC(1, 0x31);
+            nw = archiveText(1, 0x31);
         if (n == 1 && D_8006EBBE == 0x186)
             nw = D_8006400C;
         for (i = 0; i < 0xC; i++, nw++) {
@@ -3162,11 +3162,12 @@ void func_800BC940(u8 who, u8 n, u8 monster, u8 number) {
     }
 }
 
-void func_800BCC7C(void) {
+/* A stage of the menu without anything to do. */
+void menuNothing(void) {
 }
 
 /* Nobody is half transparent any more. */
-void func_800BCC84(void) {
+void targetFadeNobody(void) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
@@ -3179,15 +3180,16 @@ void func_800BCC84(void) {
     }
 }
 
-void func_800BCD44(void) {
-    func_800C85DC();
-    func_800BCC84();
+/* The camera script stops, and nobody is half transparent any more. */
+void targetLookEnd(void) {
+    cameraScriptStop();
+    targetFadeNobody();
 }
 
 #define copyXYZ(d, s) (d.vx = s.vx, d.vy = s.vy, d.vz = s.vz)
 
 /* The camera while the player thinks. */
-void func_800BCD6C(void) {
+void menuCamera(void) {
     u8 unused1[8];
     SVECTOR eye, at, keepEye, keepAt;
     u8 unused2[40];
@@ -3274,8 +3276,9 @@ void func_800BCD6C(void) {
     }
 }
 
-/* The player's choices for fighter n, if it is the one that has the turn. */
-void func_800BD2BC(u8 n) {
+/* What the player chooses for fighter n, if it is the one that has the turn. The table D_800D8EB4 has four functions for
+ * each stage of the menu: attack, element, defend, run. */
+void menuFighter(u8 n) {
     Battle *d;
     u8 s;
     u8 r;
@@ -3300,17 +3303,17 @@ void func_800BD2BC(u8 n) {
                 d->b80 = 0;
                 d->h5C = 0x153;
                 d->b58 = 0;
-                func_800C8144();
+                listMemoryFree();
                 d->bEA = 0;
                 D_800D8F8D = 1;
                 return;
             }
             if (D_800D8F8D != 0) {
-                func_800BC6C4(0x16);
+                menuSound(0x16);
                 D_800D8F8D = 0;
             }
             d->fighter = n;
-            r = func_800C9B7C(s);
+            r = menuButtons(s);
             if (r == 0) {
                 d->b10A = 0;
                 D_800D8EB4[d->b103 * 4 + d->b108](d->b108);
@@ -3324,7 +3327,8 @@ void func_800BD2BC(u8 n) {
     }
 }
 
-void func_800BD414(void) {
+/* The menu for one frame. */
+void menuParty(void) {
     s32 i;
 
     if (D_8006B3F4 && D_800DA618[0] == 13) {
@@ -3350,19 +3354,20 @@ void func_800BD414(void) {
     }
     for (i = 0; i < 3; i++) {
         if (hasFighterBit(D_800DDF40, i))
-            func_800BD2BC(i);
+            menuFighter(i);
     }
 }
 
-void func_800BD548(void) {
+/* The sign for the line of the menu that is chosen. */
+void menuDrawChoice(void) {
     s32 n = D_800DAF20.b108 + 1;
 
-    func_800BC368(0);
-    func_800BC3A0(0x12C, 0x16, n, 2, 0x60606060);
+    fontSelect(0);
+    fontDraw(0x12C, 0x16, n, 2, 0x60606060);
 }
 
 /* The colors of the elements in the row that is chosen. */
-void func_800BD598(void) {
+void gridRowColors(void) {
     s32 c = 1;
     u8 f;
     Element *e;
@@ -3416,7 +3421,7 @@ void func_800BD598(void) {
 }
 
 /* Draw the element grid; one more column each frame. */
-void func_800BD780(void) {
+void gridDraw(void) {
     s32 i, j, k, t;
     s32 id;
     u8 c;
@@ -3425,7 +3430,7 @@ void func_800BD780(void) {
     s32 b = D_800DAEF0 & 0x1F;
 
     if (g->b5A != 0) {
-        func_800BD598();
+        gridRowColors();
     }
     g->b64++;
     if (g->b64 > 8) {
@@ -3449,8 +3454,8 @@ void func_800BD780(void) {
                     if (i == g->hE4 && b >= 0x10) {
                         c = 0x50;
                     }
-                    func_800BC368(c);
-                    func_800BC3A0(i * 0xF + 0xA0, j * 7 + 0x48, 1, k, 0x80808080);
+                    fontSelect(c);
+                    fontDraw(i * 0xF + 0xA0, j * 7 + 0x48, 1, k, 0x80808080);
                 }
             }
         }
@@ -3458,7 +3463,7 @@ void func_800BD780(void) {
 }
 
 /* Draw a letter of the small font into a picture of 16 x 11, color 1 << shift. */
-void func_800BD980(s32 letter, s32 shift, u16 *dst) {
+void smallLetterToPicture(s32 letter, s32 shift, u16 *dst) {
     u8 *buf;
     u8 *p;
     u16 *s;
@@ -3489,7 +3494,7 @@ void func_800BD980(s32 letter, s32 shift, u16 *dst) {
 /* Draw a text of an element into the video memory, line y: its name (12 letters) or its help (24). Four
  * letters share a picture, a bit of each pixel for each; the palette shows the right one. Gives the
  * width of the text. */
-u8 func_800BDACC(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
+u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
     RECT r;
     s32 x, n, i, j, ch;
     u8 help, go, total;
@@ -3500,10 +3505,10 @@ u8 func_800BDACC(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e
     help = name ^ 1;
     if (name == 0) {
         n = 6;
-        s = func_800BC8DC(2, str);
+        s = archiveText(2, str);
     } else {
         n = 3;
-        s = func_800BC8DC(4, str);
+        s = archiveText(4, str);
     }
     for (i = 0; i < n; i++) {
         j = 0;
@@ -3514,27 +3519,27 @@ u8 func_800BDACC(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e
                     ch = *s++ - ' ';
                     switch (i) {
                     case 0:
-                        func_800BD980(ch, j, a);
+                        smallLetterToPicture(ch, j, a);
                         total += D_80072580[ch];
                         break;
                     case 1:
-                        func_800BD980(ch, j, b);
+                        smallLetterToPicture(ch, j, b);
                         total += D_80072580[ch];
                         break;
                     case 2:
-                        func_800BD980(ch, j, c);
+                        smallLetterToPicture(ch, j, c);
                         total += D_80072580[ch];
                         break;
                     case 3:
-                        func_800BD980(ch, j, d);
+                        smallLetterToPicture(ch, j, d);
                         total += D_80072580[ch];
                         break;
                     case 4:
-                        func_800BD980(ch, j, e);
+                        smallLetterToPicture(ch, j, e);
                         total += D_80072580[ch];
                         break;
                     case 5:
-                        func_800BD980(ch, j, f);
+                        smallLetterToPicture(ch, j, f);
                         total += D_80072580[ch];
                         break;
                     }
@@ -3573,16 +3578,16 @@ u8 func_800BDACC(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e
     return total;
 }
 
-void func_800BDD54(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
-    func_800BDACC(str, a, b, y, name, c, d, e, f);
+void smallTextToVram2(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 *e, u16 *f) {
+    smallTextToVram(str, a, b, y, name, c, d, e, f);
 }
 
-u8 func_800BDD98(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
-    func_800BDACC(str, a, b, y, name, c, D_800D9D98[0], D_800D9DA8[0], D_800D9DB8[0]); /* BUG: no return, but the value is still there */
+u8 smallTextToVram3(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c) {
+    smallTextToVram(str, a, b, y, name, c, D_800D9D98[0], D_800D9DA8[0], D_800D9DB8[0]); /* BUG: no return, but the value is still there */
 }
 
 /* The names of the row that is chosen, three each frame. */
-void func_800BDDE8(void) {
+void gridRowNames(void) {
     Battle *g = &D_800DAF20;
     s32 i, a, b, t;
 
@@ -3612,7 +3617,7 @@ void func_800BDDE8(void) {
             bzero(D_800D9CD8[i], 0x100);
             bzero(D_800D9D18[i], 0x100);
             bzero(D_800D9D58[i], 0x100);
-            g->b76[i] = g->b6C[i] = func_800BDD98(D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + i], D_800D9CD8[i], D_800D9D18[i], i, 1, D_800D9D58[i]);
+            g->b76[i] = g->b6C[i] = smallTextToVram3(D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + i], D_800D9CD8[i], D_800D9D18[i], i, 1, D_800D9D58[i]);
             t = 0x30 - g->b6C[i] / 2;
             g->b6C[i] = t;
             t += 0xC;
@@ -3632,7 +3637,7 @@ void func_800BDDE8(void) {
 }
 
 /* The help for the element that is chosen: three lines, one each frame. */
-void func_800BE098(void) {
+void gridHelp(void) {
     s32 n, i, j, x;
     u8 *str;
     SPRT *p;
@@ -3654,7 +3659,7 @@ void func_800BE098(void) {
             bzero(D_800D9D98[n], 0x100);
             bzero(D_800D9DA8[n], 0x100);
             bzero(D_800D9DB8[n], 0x100);
-            func_800BDD54(D_800DA790[q->fighter][q->hE4 * 10 + q->h106] * 3 + n, D_800D9CD8[n + 11], D_800D9D18[n + 11], n, 0, D_800D9D58[n], D_800D9D98[n], D_800D9DA8[n], D_800D9DB8[n]);
+            smallTextToVram2(D_800DA790[q->fighter][q->hE4 * 10 + q->h106] * 3 + n, D_800D9CD8[n + 11], D_800D9D18[n + 11], n, 0, D_800D9D58[n], D_800D9D98[n], D_800D9DA8[n], D_800D9DB8[n]);
             DrawSync(0);
             func_8003D504(D_800D9CD8[n + 11]);
             func_8003D504(D_800D9D18[n + 11]);
@@ -3669,7 +3674,7 @@ void func_800BE098(void) {
             }
         }
         for (n = 0; n < q->b80; n++) {
-            str = func_800BC8DC(2, D_800DA790[D_800DAF20.fighter][q->hE4 * 10 + D_800DAF20.h106] * 3 + n);
+            str = archiveText(2, D_800DA790[D_800DAF20.fighter][q->hE4 * 10 + D_800DAF20.h106] * 3 + n);
             x = 0;
             for (i = 0; i < 0x18; i++) {
                 p = (SPRT *)D_1F800014;
@@ -3694,23 +3699,23 @@ void func_800BE098(void) {
                 AddPrim(D_80086FB4->ot2, d);
             }
         }
-        func_800BC368(0x70);
-        func_800BC3A0(0x136, 0xA, 1, 3, 0x80808080);
+        fontSelect(0x70);
+        fontDraw(0x136, 0xA, 1, 3, 0x80808080);
     }
 }
 /* The signs of what is wrong with a fighter; side 1: for the target. */
-void func_800BE51C(u32 status, s32 side) {
+void drawStatusSigns(u32 status, s32 side) {
     if (status) {
         u32 mask = 0x33377339;
         s32 i, k, n;
 
-        func_800BC368(0x78);
+        fontSelect(0x78);
         i = 0;
         n = 7;
         for (k = i; i < 32; i++) {
             if (hasStatusBit(mask, i)) {
                 if (hasStatusBit(status, i)) {
-                    func_800BC4A0(D_800D8F90[(u8)side * 2 + k / 9], D_800D8F98[k], n);
+                    fontDrawPlain(D_800D8F90[(u8)side * 2 + k / 9], D_800D8F98[k], n);
                     k++;
                 }
                 n++;
@@ -3719,16 +3724,18 @@ void func_800BE51C(u32 status, s32 side) {
     }
 }
 
-void func_800BE630(void) {
-    func_800BE51C(D_800DB078[D_800DAF20.fighter].s.w44 & 0x22166139, 0);
+/* Those of who has the turn, ... */
+void drawFighterStatus(void) {
+    drawStatusSigns(D_800DB078[D_800DAF20.fighter].s.w44 & 0x22166139, 0);
 }
 
-void func_800BE688(void) {
-    func_800BE51C(D_800DB078[D_800DAF20.target].s.w44 & 0x22166139, 1);
+/* ... and of the target. */
+void drawTargetStatus(void) {
+    drawStatusSigns(D_800DB078[D_800DAF20.target].s.w44 & 0x22166139, 1);
 }
 
 /* The four lines of the menu. 0: attack, element, ..., 1: weak, medium, strong, element. */
-void func_800BE6E0(u8 menu) {
+void menuDrawLines(u8 menu) {
     s32 t[4];
     s32 i, k;
     u8 none = 1;
@@ -3807,33 +3814,33 @@ void func_800BE6E0(u8 menu) {
         t[3] = 2;
         break;
     }
-    func_800BC368(4);
+    fontSelect(4);
     for (i = 0; i < 4; i++) {
-        func_800BC3A0(D_800D8B1C + 0xC, D_800D8B1E + 0xFFD6 + i * 10, t[i], 0, D_800D9DC8[i]);
+        fontDraw(D_800D8B1C + 0xC, D_800D8B1E + 0xFFD6 + i * 10, t[i], 0, D_800D9DC8[i]);
     }
 }
 
 /* The chances to hit beside the three attacks. */
-void func_800BEBEC(void) {
+void menuDrawChances(void) {
     s32 i, v;
 
-    func_800BC368(4);
+    fontSelect(4);
     for (i = 0; i < 3; i++) {
         v = D_800DAF20.h146[i];
         if (v >= 100) {
             v = 99;
         }
-        func_800BC614(v);
+        splitDigits(v);
         if (D_800DA608[7] != 0) {
-            func_800BC3A0(D_800D8B1C + 0x1F, D_800D8B1E - 0x2A + i * 10, D_800DA608[7] + 0x65, 0, D_800D9DC8[i]);
+            fontDraw(D_800D8B1C + 0x1F, D_800D8B1E - 0x2A + i * 10, D_800DA608[7] + 0x65, 0, D_800D9DC8[i]);
         }
-        func_800BC3A0(D_800D8B1C + 0x26, D_800D8B1E - 0x2A + i * 10, D_800DA608[8] + 0x65, 0, D_800D9DC8[i]);
+        fontDraw(D_800D8B1C + 0x26, D_800D8B1E - 0x2A + i * 10, D_800DA608[8] + 0x65, 0, D_800D9DC8[i]);
     }
-    func_800BC3A0(D_800D8B1C + 0x34, D_800D8B1E - 0x2A, 0xA, 0, 0x808080);
+    fontDraw(D_800D8B1C + 0x34, D_800D8B1E - 0x2A, 0xA, 0, 0x808080);
 }
 
 /* Draw what belongs to the stage of the menu. */
-void func_800BED70(void) {
+void menuDraw(void) {
     u8 ok = 1;
 
     D_800DAF20.bEA = 0;
@@ -3844,35 +3851,35 @@ void func_800BED70(void) {
         if (ok) {
             switch (D_800DAF20.b103) {
             case 1:
-                func_800BE6E0(0);
+                menuDrawLines(0);
                 D_800DAF20.bEA = 1;
-                func_800BD548();
-                func_800BE630();
+                menuDrawChoice();
+                drawFighterStatus();
                 D_800DAF20.b64 = 0;
                 break;
             case 2:
                 switch (D_800DAF20.b108) {
                 case 0:
-                    func_800BBF74();
-                    func_800BE688();
+                    targetsShow();
+                    drawTargetStatus();
                     break;
                 case 1:
-                    func_800BD780();
-                    func_800BDDE8();
-                    func_800BE098();
+                    gridDraw();
+                    gridRowNames();
+                    gridHelp();
                     break;
                 }
                 break;
             case 3:
                 switch (D_800DAF20.b108) {
                 case 0:
-                    func_800BE6E0(1);
-                    func_800BEBEC();
+                    menuDrawLines(1);
+                    menuDrawChances();
                     D_800DAF20.bEA = 1;
                     break;
                 case 1:
-                    if (((s32 (*)(void))func_800BBF74)() == 0) { /* FAKE: declared s32 where it was used */
-                        func_800BE688();
+                    if (((s32 (*)(void))targetsShow)() == 0) { /* FAKE: declared s32 where it was used */
+                        drawTargetStatus();
                     }
                     break;
                 }
@@ -3883,7 +3890,7 @@ void func_800BED70(void) {
 }
 
 /* Write the name of the element that is used now into the video memory; player: 0: of an enemy. */
-void func_800BEEEC(u8 player) {
+void elementNameToVram(u8 player) {
     Battle *d;
     u16 n = D_800DAF20.element;
     u8 w;
@@ -3903,7 +3910,7 @@ void func_800BEEEC(u8 player) {
             n = 0x1FF;
         }
     }
-    d->b76[0] = d->b6C[0] = func_800BDD98(n, D_800D9CD8[0], D_800D9D18[0], 0, 1, D_800D9D58[0]);
+    d->b76[0] = d->b6C[0] = smallTextToVram3(n, D_800D9CD8[0], D_800D9D18[0], 0, 1, D_800D9D58[0]);
     w = d->b6C[0];
     d->b6C[0] = 0x30 - (w >> 1);
     d->b76[0] = d->b76[0] + 0xC + d->b6C[0];
@@ -3914,7 +3921,7 @@ void func_800BEEEC(u8 player) {
 }
 
 /* Draw it, with its shadow and how many levels up or down it is. */
-void func_800BF078(s32 n, u8 now) {
+void drawElementName(s32 n, u8 now) {
     u8 f[16];
     s32 x, u;
     u8 *str;
@@ -3930,14 +3937,14 @@ void func_800BF078(s32 n, u8 now) {
     f[n] = 0;
     g = &D_800DAF20;
     if (D_800D9044 != 0 && (D_800DB078[g->fighter].gridState[D_800DDBA8] & 0x700) && (D_800DB078[g->fighter].gridState[D_800DDBA8] & 0xE)) {
-        func_800BC368(0xA8);
-        func_800BC4A0(g->h5C + g->b76[n] - 6, g->h5E + 4, (D_800DB078[g->fighter].gridState[D_800DDBA8] >> 15) + 1);
-        func_800BC614((D_800DB078[g->fighter].gridState[D_800DDBA8] & 0x700) >> 8);
-        func_800BC4A0(g->h5C + g->b76[n], g->h5E + 4, D_800DA608[8] + 2);
+        fontSelect(0xA8);
+        fontDrawPlain(g->h5C + g->b76[n] - 6, g->h5E + 4, (D_800DB078[g->fighter].gridState[D_800DDBA8] >> 15) + 1);
+        splitDigits((D_800DB078[g->fighter].gridState[D_800DDBA8] & 0x700) >> 8);
+        fontDrawPlain(g->h5C + g->b76[n], g->h5E + 4, D_800DA608[8] + 2);
         f[n] = 1;
     }
     if (now == 0) {
-        str = func_800BC8DC(4, D_800DA790[D_800DAF20.fighter][D_800DDBA8]);
+        str = archiveText(4, D_800DA790[D_800DAF20.fighter][D_800DDBA8]);
     } else {
         if (D_800DDC96 >= 3) {
             t = &D_800DDEF0[id];
@@ -3945,7 +3952,7 @@ void func_800BF078(s32 n, u8 now) {
                 id = 0x1FF;
             }
         }
-        str = func_800BC8DC(4, id);
+        str = archiveText(4, id);
     }
     for (i = 0; i < 12; i++) {
         p = (SPRT *)D_1F800014;
@@ -3980,7 +3987,8 @@ void func_800BF078(s32 n, u8 now) {
     AddPrim(D_80086FB4->ot2, d);
 }
 
-void func_800BF4A8(void) {
+/* The element that is used now, in its box. */
+void drawUsedElement(void) {
     if (D_800DABE0) {
         Battle *d = &D_800DAF20;
         u8 k;
@@ -3988,24 +3996,24 @@ void func_800BF4A8(void) {
         d->h5C = 8;
         d->h5E = 0x16;
         if (d->b81)
-            func_800BF078(0, 1);
+            drawElementName(0, 1);
         if (d->bE9) {
-            func_800BC368(0xB4);
-            func_800BC4A0(8, 0x16, 1);
+            fontSelect(0xB4);
+            fontDrawPlain(8, 0x16, 1);
         } else {
             k = d->b81;
             if (k == 0x3F)
                 k = 0x21;
             if (k) {
-                func_800BC368(D_800D8AB0[k] * 4 + 0x14);
-                func_800BC4A0(8, 0x16, 3);
+                fontSelect(D_800D8AB0[k] * 4 + 0x14);
+                fontDrawPlain(8, 0x16, 3);
             }
         }
     }
 }
 
-/* Copy name n of the list to where func_800BF078 looks for it. */
-void func_800BF578(u8 n) {
+/* Copy name n of the list to where drawElementName looks for it. */
+void listNameCopy(u8 n) {
     RECT r;
 
     if (D_800D9048) {
@@ -4020,29 +4028,29 @@ void func_800BF578(u8 n) {
 }
 
 /* Everything for one frame. */
-void func_800BF5EC(void) {
+void battleFrame(void) {
     func_800C3D98();
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
     asm("lui $v1,0x1f80\nori $v1,$v1,0x3fc\naddu $t0,$v1,$zero\nsw $sp,0($t0)\naddiu $t0,$t0,-4\naddu $sp,$t0,$zero"); /* FAKE: SetStack(0x1F8003FC) */
-    func_800C7300();
-    func_800BCD6C();
+    drawPanels();
+    menuCamera();
     ResetStack();
     func_800C3E60();
 }
 
 /* Go on for n tenths of ... */
-void func_800BF660(s32 n) {
+void battleFrames(s32 n) {
     D_800DAC28 = (s16)n * 10;
     func_800C3E60();
     while (D_800DAC28 != 0) {
-        func_800BF5EC();
+        battleFrame();
     }
     func_800C3D98();
     SetStack(0x1F8003FC);
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_800C7300();
+    drawPanels();
     ResetStack();
     asm("nop"); /* the assembler put it in: the next instruction uses $29 */
 }
@@ -4058,7 +4066,7 @@ void func_800BF660(s32 n) {
 
 /* Every time the screen is sent to the TV: stop the drawing of the battle, draw the display into the
  * picture that is shown, and let it go on. So the menu runs at full speed when the battle does not. */
-void func_800BF714(void) {
+void displayDraw(void) {
     u8 ok = 1;
     s32 rest, t, u;
     RECT r;
@@ -4094,7 +4102,7 @@ void func_800BF714(void) {
         if ((D_8007E9E8->held & 0x100) && D_8007EAF8)
             ok = 0;
         if (ok)
-            func_800C1944();
+            displayStep();
     }
     SetDrawArea((DR_AREA *)D_800DA9B0, &D_800DABC8);
     addHud(DR_AREA);
@@ -4114,7 +4122,7 @@ void func_800BF714(void) {
 }
 
 /* Keep the picture behind the ten lines of the element list. */
-void func_800BFA80() {
+void listKeepBackground() {
     s32 i;
     Battle *p;
 
@@ -4142,7 +4150,7 @@ static __inline__ s32 clutX(s32 j, s32 n) {
 }
 
 /* The ten names of the list, how often each can still be used, and the levels up or down. */
-void func_800BFBA0(void) {
+void listDrawNames(void) {
     u8 used[16];
     s32 i, j, x, sel, b;
     u32 col, f, k, e;
@@ -4164,8 +4172,8 @@ void func_800BFBA0(void) {
             } else {
                 c = (D_8006EBC8.b3374[e >> 1] & 0x70) >> 4;
             }
-            func_800C14F8(g->h5C + 0x72, i * 15 + 0x3F, D_800DAE08[0x12], 10, 0, 0x80808080, 0);
-            func_800C14F8(g->h5C + 0x78, i * 15 + 0x3F, D_800DAE08[0x12], c + 11, 0, 0x80808080, 0);
+            displayFontDraw(g->h5C + 0x72, i * 15 + 0x3F, D_800DAE08[0x12], 10, 0, 0x80808080, 0);
+            displayFontDraw(g->h5C + 0x78, i * 15 + 0x3F, D_800DAE08[0x12], c + 11, 0, 0x80808080, 0);
         }
         k = f & 0x700;
         if (k && D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + i] && !(f & 0x40) && (f & 0xE)) {
@@ -4173,15 +4181,15 @@ void func_800BFBA0(void) {
             if (f & 0x81) {
                 col = 0x40404040;
             }
-            func_800C14F8(g->h5C + g->b76[i] - 6, i * 15 + 0x40, D_800DAE08[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
-            func_800C14F8(g->h5C + g->b76[i], i * 15 + 0x40, D_800DAE08[0x12], (k >> 8) + 2, 0, col, 0);
+            displayFontDraw(g->h5C + g->b76[i] - 6, i * 15 + 0x40, D_800DAE08[0x12], (b = f & 0x8000, b = b != 0) + 1 /* FAKE */, 0, col, 0);
+            displayFontDraw(g->h5C + g->b76[i], i * 15 + 0x40, D_800DAE08[0x12], (k >> 8) + 2, 0, col, 0);
             used[i] = 1;
         }
     }
     for (i = 0; i < 10; i++) {
         x = 0;
         sel = ((D_800DB078[D_800DAF20.fighter].gridState[g->hE4 * 10 + i] & 0xC1) != 0) * 2;
-        s = func_800BC8DC(4, D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + i]);
+        s = archiveText(4, D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + i]);
         for (j = 0; j < 12; j++) {
             p = (SPRT *)D_800DABD0;
             D_800DABD0 += sizeof(SPRT);
@@ -4215,7 +4223,7 @@ void func_800BFBA0(void) {
 }
 
 /* The one that has been chosen, while it moves to the top. */
-void func_800C011C(s32 n) {
+void listDrawChosen(s32 n) {
     u8 f[16];
     s32 x;
     s32 u;
@@ -4231,11 +4239,11 @@ void func_800C011C(s32 n) {
     g = &D_800DAF20;
     if ((D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] & 0x700) && (D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] & 0xE)) {
         i = 0x80808080;
-        func_800C14F8(g->h5C + g->b76[n] - 6, g->h5E + 4, D_800DAE08[0x12], (D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] >> 15) + 1, 0, i, 0);
-        func_800C14F8(g->h5C + g->b76[n], g->h5E + 4, D_800DAE08[0x12], ((D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
+        displayFontDraw(g->h5C + g->b76[n] - 6, g->h5E + 4, D_800DAE08[0x12], (D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] >> 15) + 1, 0, i, 0);
+        displayFontDraw(g->h5C + g->b76[n], g->h5E + 4, D_800DAE08[0x12], ((D_800DB078[g->fighter].gridState[g->hE4 * 10 + n] & 0x700) >> 8) + 2, 0, i, 0);
         f[n] = 1;
     }
-    str = func_800BC8DC(4, D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + n]);
+    str = archiveText(4, D_800DA790[D_800DAF20.fighter][g->hE4 * 10 + n]);
     for (i = 0; i < 12; i++) {
         p = (SPRT *)D_800DABD0;
         D_800DABD0 = (u8 *)(p + 1);
@@ -4271,18 +4279,18 @@ void func_800C011C(s32 n) {
 
 extern s16 D_800DB026; /* FAKE: is D_800DAF20.h106 */
 /* The element list; b58: 2, 1: comes in, 0: there, 3: goes, 4: gone. */
-void func_800C04D4(void) {
+void listMove(void) {
     RECT r;
     s32 i, c;
     Battle *p;
 
-    func_800BFA80(0);
+    listKeepBackground(0);
     p = &D_800DAF20;
     p->b6A = 0;
     switch (p->b58) {
     case 0:
     case 4:
-        func_800BFBA0();
+        listDrawNames();
         break;
     case 2:
         p->b59 = p->bEB;
@@ -4335,7 +4343,7 @@ void func_800C04D4(void) {
             } else {
                 c = D_800D90F0[p->h62];
             }
-            func_800C14F8(p->h5C, i * 15 + 0x3C, D_800DAE08[p->b94[i]], c, 0, 0x808080, 0);
+            displayFontDraw(p->h5C, i * 15 + 0x3C, D_800DAE08[p->b94[i]], c, 0, 0x808080, 0);
         }
     }
 }
@@ -4344,14 +4352,14 @@ void func_800C04D4(void) {
 const s32 jtbl_800A3BA4_pad = 0;
 
 /* An element has been chosen: the others go, it moves to the top. */
-void func_800C07D0(void) {
+void listChosenMove(void) {
     s32 i, n;
     Battle *g = &D_800DAF20;
     u8 k;
     s32 unused[2];
 
     if (g->b6A != 3) {
-        func_800BFA80(1);
+        listKeepBackground(1);
     }
     switch (g->b6A) {
     case 0:
@@ -4379,12 +4387,12 @@ void func_800C07D0(void) {
                 g->h5E = i * 15 + 0x3C;
             }
             if (D_800DAF20.h106 == i) {
-                func_800C011C(i);
+                listDrawChosen(i);
                 n = 3;
             } else {
                 n = D_800D90F0[0x50 + g->h60];
             }
-            func_800C14F8(g->h5C, g->h5E, D_800DAE08[g->b94[i]], n, 0, 0x808080, 0);
+            displayFontDraw(g->h5C, g->h5E, D_800DAE08[g->b94[i]], n, 0, 0x808080, 0);
         }
     }
     k = D_800DAF20.h106;
@@ -4404,7 +4412,7 @@ void func_800C07D0(void) {
 }
 
 /* The field: the color of the element that was used comes in, the others move on by a step. */
-void func_800C0A18(void) {
+void fieldColorsMove(void) {
     s32 i;
     u8 c;
 
@@ -4439,7 +4447,7 @@ void func_800C0A18(void) {
 }
 
 /* Half b of the shape for an attack (0: weak to 2: strong) of the combo. */
-void func_800C0B7C(s16 x, s16 y, u8 which, u8 b, u8 done) {
+void comboDrawShape(s16 x, s16 y, u8 which, u8 b, u8 done) {
     u16 k;
     u16 c[9];
     POLY_G3 *p;
@@ -4480,7 +4488,7 @@ void func_800C0B7C(s16 x, s16 y, u8 which, u8 b, u8 done) {
 }
 
 /* The attacks of the combo, one above the other; those that have been done look different. */
-void func_800C0D94(void) {
+void comboDraw(void) {
     s16 y;
     s32 i;
     s32 off;
@@ -4509,8 +4517,8 @@ void func_800C0D94(void) {
             done = i < D_800DAF20.b134;
             if (p[0x128] < 3) {
                 y = 0xC4 - off;
-                func_800C0B7C(0xC, y, p[0x128], 0, done);
-                func_800C0B7C(0xC, y, p[0x128], 1, done);
+                comboDrawShape(0xC, y, p[0x128], 0, done);
+                comboDrawShape(0xC, y, p[0x128], 1, done);
                 off += 0xC + p[0x128] * 8;
             }
             n--;
@@ -4520,7 +4528,7 @@ void func_800C0D94(void) {
 }
 
 /* Up and down in the menu, and its cursor. */
-void func_800C0EE4(u8 first) {
+void menuCursor(u8 first) {
     s32 t;
 
     switch (D_800DA618[0]) {
@@ -4529,7 +4537,7 @@ void func_800C0EE4(u8 first) {
         if (D_800DAF20.h106 >= 4) {
             D_800DAF20.h106 = 0;
         }
-        func_800BC6C4(1);
+        menuSound(1);
         D_800DA618[0] = 0;
         if (first != 0) {
             D_800DAF20.b108 = D_800DAF20.h106;
@@ -4540,7 +4548,7 @@ void func_800C0EE4(u8 first) {
         if (D_800DAF20.h106 < 0) {
             D_800DAF20.h106 = 3;
         }
-        func_800BC6C4(1);
+        menuSound(1);
         D_800DA618[0] = 0;
         if (first != 0) {
             D_800DAF20.b108 = D_800DAF20.h106;
@@ -4550,14 +4558,14 @@ void func_800C0EE4(u8 first) {
     if (D_800DAF20.b144 != 0 && D_800DAF20.bEA != 0) {
         t = (D_800DAEF0 >> 4) & 1;
         if (func_80044DD4() == 0) {
-            func_800C14F8(D_800D8B1C + 2, D_800D8B1E - 0x2A + D_800DAF20.h106 * 10, D_800DAE08[0x11], t + 1, 0, 0x808080, 1);
+            displayFontDraw(D_800D8B1C + 2, D_800D8B1E - 0x2A + D_800DAF20.h106 * 10, D_800DAE08[0x11], t + 1, 0, 0x808080, 1);
         }
     }
 }
 
 /* What the display does for each stage of the menu. */
-void func_800C1058(void) {
-    func_800C0A18();
+void displayMenu(void) {
+    fieldColorsMove();
     if (D_800DAF20.running != 0 && D_800DAF20.b118 == 0) {
         if (D_800DAF20.h10E != 0) {
             D_800DAF20.h10C += 8;
@@ -4574,35 +4582,35 @@ void func_800C1058(void) {
         }
         switch (D_800DAF20.b103) {
         case 1:
-            func_800C0EE4(1);
+            menuCursor(1);
             break;
         case 2:
             D_800D9248 = 1;
             if (D_800DAF20.b108 == 1 && D_800DAE54 != 0) {
-                func_800C04D4();
+                listMove();
             }
             break;
         case 3:
             switch (D_800DAF20.b108) {
             case 0:
-                func_800C0D94();
-                func_800C0EE4(0);
+                comboDraw();
+                menuCursor(0);
                 break;
             case 1:
                 if (D_800DAE54 != 0) {
-                    func_800C07D0();
+                    listChosenMove();
                 }
                 break;
             }
             break;
         case 4:
             if (D_800DAF20.b108 == 1 && D_800DAE54 != 0) {
-                func_800C07D0();
+                listChosenMove();
             }
             break;
         case 5:
             if (D_800DAF20.b108 == 0) {
-                func_800C0D94();
+                comboDraw();
             }
             break;
         }
@@ -4610,7 +4618,7 @@ void func_800C1058(void) {
 }
 
 /* The outlines of the boxes that open. */
-void func_800C1228(void) {
+void boxesDraw(void) {
     s32 n = 0;
     s32 i, j, k;
     u16 x;
@@ -4709,7 +4717,7 @@ void func_800C1228(void) {
 }
 
 /* Draw letter n of a font for the display. semi: 1 + the way to blend, small: packets from D_800DA9B0. */
-void func_800C14F8(s16 x, s16 y, s32 font, s32 n, s32 semi, s32 color, u8 small) {
+void displayFontDraw(s16 x, s16 y, s32 font, s32 n, s32 semi, s32 color, u8 small) {
     Font *t = (Font *)font;
     s32 i, cnt, abr;
     u32 w1, c1;
@@ -4825,28 +4833,29 @@ void func_800C14F8(s16 x, s16 y, s32 font, s32 n, s32 semi, s32 color, u8 small)
     }
 }
 
-void func_800C1944(void) {
+/* The display goes on by a frame. */
+void displayStep(void) {
     s32 unused[2];
 
     D_800DAF20.h110 += 2;
-    func_800C1058();
-    func_800C1228();
+    displayMenu();
+    boxesDraw();
     func_800C3B80();
 }
 
-/* Called by the vertical blank: func_800BF714 on a stack of its own, and never inside itself. */
-void func_800C1988(void) {
+/* Called by the vertical blank: displayDraw on a stack of its own, and never inside itself. */
+void displayVblank(void) {
     if (D_800D904C == 0) {
         D_800D904C = 1;
         SetStack(D_800DA5E4);
-        func_800BF714();
+        displayDraw();
         ResetStack();
         D_800D904C = 0;
     }
 }
 
 /* A frame. */
-void func_800C19E8(s16 x, s16 y, u16 w, s16 h, u8 color) {
+void displayDrawFrame(s16 x, s16 y, u16 w, s16 h, u8 color) {
     s32 i;
     LINE_F3 *p;
 
@@ -4878,8 +4887,8 @@ void func_800C19E8(s16 x, s16 y, u16 w, s16 h, u8 color) {
     }
 }
 
-/* As func_800BF578. */
-void func_800C1B34(u8 n) {
+/* As listNameCopy. */
+void displayNameCopy(u8 n) {
     RECT r;
 
     if (D_800D9248) {
@@ -4893,7 +4902,7 @@ void func_800C1B34(u8 n) {
 }
 
 /* A frame with two corners cut off, ... */
-void func_800C1BA0(s16 x, s16 y, u16 w, s16 h) {
+void displayDrawCutFrame(s16 x, s16 y, u16 w, s16 h) {
     s32 i;
     LINE_F3 *p;
 
@@ -4937,7 +4946,7 @@ void func_800C1BA0(s16 x, s16 y, u16 w, s16 h) {
 }
 
 /* ... and around something, y is its lower end. */
-void func_800C1D08(s16 x, s16 y, u16 w, s16 h) {
+void displayDrawCutFrameAround(s16 x, s16 y, u16 w, s16 h) {
     s32 i;
     LINE_F3 *p;
     s16 w2 = w + 10;
@@ -5234,8 +5243,8 @@ void func_800C25D0(void) {
             } else {
                 switch (*s) {
                 case 0:
-                    func_800BC368(0xAC);
-                    func_800BC4A0(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
+                    fontSelect(0xAC);
+                    fontDrawPlain(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
                     go = 0;
                     t->b32 = 1;
                     break;
@@ -5250,7 +5259,7 @@ void func_800C25D0(void) {
                     if (e->who < 0x40) {
                         s = D_800719B0[e->who];
                     } else {
-                        s = func_800BC8DC(6, e->who - 0x40);
+                        s = archiveText(6, e->who - 0x40);
                     }
                     s--;
                     break;
@@ -5259,9 +5268,9 @@ void func_800C25D0(void) {
                     s += 2;
                     back = s;
                     if (e->what >= 0x200) {
-                        s = func_800BC8DC(4, e->what - 0x200);
+                        s = archiveText(4, e->what - 0x200);
                     } else {
-                        s = func_800BC8DC(0, e->what);
+                        s = archiveText(0, e->what);
                     }
                     s--;
                     break;
@@ -5270,7 +5279,7 @@ void func_800C25D0(void) {
                     s++;
                     p = s++;
                     back = s;
-                    s = func_800BC8DC(6, (p[1] << 8) | p[0]);
+                    s = archiveText(6, (p[1] << 8) | p[0]);
                     s--;
                     break;
                 case 0x1A:
@@ -5324,13 +5333,13 @@ void func_800C25D0(void) {
                 case 2:
                     switch (t->b32) {
                     case 0:
-                        func_800BC368(0xAC);
-                        func_800BC4A0(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
+                        fontSelect(0xAC);
+                        fontDrawPlain(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
                         t->b32 = 2;
                         break;
                     case 2:
-                        func_800BC368(0xAC);
-                        func_800BC4A0(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
+                        fontSelect(0xAC);
+                        fontDrawPlain(x, y - 8, ((D_800DAEF0 & 0x3F) >> 3) + 1);
                         break;
                     case 3:
                         s += 2;
@@ -5395,7 +5404,7 @@ void func_800C2BE0(void) {
                     } else {
                         k = *s - 0x20;
                     }
-                    func_800BD980(k, n, t->buffer ? t->buffers[1] : t->buffers[0]);
+                    smallLetterToPicture(k, n, t->buffer ? t->buffers[1] : t->buffers[0]);
                     n++;
                     t->nloaded++;
                     if (t->inserted) {
@@ -5430,7 +5439,7 @@ void func_800C2BE0(void) {
                         if (q->who < 0x40) {
                             s = D_800719B0[q->who];
                         } else {
-                            s = func_800BC8DC(6, q->who - 0x40);
+                            s = archiveText(6, q->who - 0x40);
                         }
                         s--;
                         t->h40 += 2;
@@ -5450,9 +5459,9 @@ void func_800C2BE0(void) {
                         t->inserted = 1;
                         t->back = s;
                         if (q->what >= 0x200) {
-                            s = func_800BC8DC(4, q->what - 0x200);
+                            s = archiveText(4, q->what - 0x200);
                         } else {
-                            s = func_800BC8DC(0, q->what);
+                            s = archiveText(0, q->what);
                         }
                         s--;
                         t->h40 += 2;
@@ -5463,7 +5472,7 @@ void func_800C2BE0(void) {
                         s++;
                         t->inserted = 1;
                         t->back = s;
-                        s = func_800BC8DC(6, (p[1] << 8) | p[0]);
+                        s = archiveText(6, (p[1] << 8) | p[0]);
                         s--;
                         t->h40 += 2;
                         break;
@@ -5694,7 +5703,7 @@ void func_800C3B80(void) {
                         }
                     }
                 }
-                ((void (*)(s32, s32, s32, s32))func_800C1BA0)(p->h10 + p->w / 2 - p->nowW / 2, p->h12 + p->h / 2 - p->nowH / 2, p->nowW - 2, p->nowH - 2); /* FAKE: declared without the real types where it was used */
+                ((void (*)(s32, s32, s32, s32))displayDrawCutFrame)(p->h10 + p->w / 2 - p->nowW / 2, p->h12 + p->h / 2 - p->nowH / 2, p->nowW - 2, p->nowH - 2); /* FAKE: declared without the real types where it was used */
             } else {
                 D_800DABD8[i] = 2;
                 p->nowW = p->w;
@@ -5721,7 +5730,7 @@ void func_800C3D98(void) {
     D_8007EDFC = D_80086FB4->ot2;
     func_800307F8(D_80086FB4->ot2 + 2);
     func_8003E444();
-    func_800BC77C();
+    readButtons();
 }
 
 /* End it: wait, show the last one, draw this one. */
@@ -5890,7 +5899,7 @@ void func_800C4500(void) {
     ((void (*)(s32))func_80029D70)(3);
     D_800D8F88 = 1;
     func_8003F920(D_800D92F4);
-    func_8002B3D4(func_800C8604);
+    func_8002B3D4(actionOverAll);
     func_8003F920(D_800D92FC);
     func_8003F920(D_800D9304);
     D_800DAA50 = 1;
@@ -5898,13 +5907,13 @@ void func_800C4500(void) {
     D_800D92F1 = 0;
     do {
         if (go && func_80032A08(0) == 0 && func_8002A040(0) == 0) {
-            go = func_800CC0F0();
+            go = battleBegin();
         }
         func_800C3D98();
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
         SetStack(0x1F8003FC);
-        func_800C7300();
+        drawPanels();
         if (D_8006B3F4 != 0) {
             func_803412F0();
         }
@@ -5912,7 +5921,7 @@ void func_800C4500(void) {
         if (D_800DA9B8.b95 == 0 && D_800D92F1 == 0) {
             aiRunScripts();
             func_800B829C();
-            func_800BD414();
+            menuParty();
             func_800B9FB4();
         }
         func_800C2044();
@@ -5921,7 +5930,7 @@ void func_800C4500(void) {
         if (D_800DA9B8.b95 == 0) {
             if (D_800D92F1 == 0) {
                 if (D_800DAF20.running != 0) {
-                    func_800BCD6C();
+                    menuCamera();
                 }
             } else {
                 D_800D92F1--;
@@ -5932,7 +5941,7 @@ void func_800C4500(void) {
         func_800C3E60();
     } while ((u8)func_800C421C() != 0);
     keepStolen();
-    func_800BCC84();
+    targetFadeNobody();
     func_800C3F5C();
     while (func_80044DD4() != 0) {
         func_800C3D98();
@@ -6729,37 +6738,37 @@ void func_800C6D9C(void) {
 }
 
 /* Draw the field: its three colors, and level stars when all are the same. */
-void func_800C6DA4(void) {
+void drawField(void) {
     s32 i;
     u8 same = 1;
     u8 first = 1;
     u8 val, v;
 
-    func_800BC368(0x80);
-    func_800BC3A0(8, 0x18, 1, 2, 0x80808080);
+    fontSelect(0x80);
+    fontDraw(8, 0x18, 1, 2, 0x80808080);
     for (i = 0; i < 12; i++) {
-        func_800BC368(D_800D8AD4[D_800DA970[i]]);
+        fontSelect(D_800D8AD4[D_800DA970[i]]);
         if (D_800DA970[i] == 4) {
-            func_800BC3A0(8, 0x18, i + 1, 3, 0x40404040);
+            fontDraw(8, 0x18, i + 1, 3, 0x40404040);
         } else {
-            func_800BC3A0(8, 0x18, i + 1, 2, 0x80808080);
+            fontDraw(8, 0x18, i + 1, 2, 0x80808080);
         }
     }
-    func_800BC368(0x80);
+    fontSelect(0x80);
     if (D_800DA9B8.b82 == 1 || D_800DA9B8.b82 == 3 || D_800DA9B8.b82 == 4) {
-        func_800BC3A0(8, 0x18, 2, 2, 0x80808080);
+        fontDraw(8, 0x18, 2, 2, 0x80808080);
         i = 0xB;
         if (D_800DA9B8.h60[1] != 0) {
             i = 0xA;
         }
-        func_800BC3A0(8, 0x18, i, 2, 0x80808080);
+        fontDraw(8, 0x18, i, 2, 0x80808080);
         i = 9;
         if (D_800DA9B8.h60[0] != 0) {
             Element *t = &D_800DDEF0[D_800DA9B8.h60[0]];
 
             i = D_800D9464[D_800D8AB0[t->color >> 2]];
         }
-        func_800BC3A0(8, 0x18, i, 2, 0x80808080);
+        fontDraw(8, 0x18, i, 2, 0x80808080);
     }
     for (i = 0; i < 3; i++) {
         v = D_800DA970[i * 4];
@@ -6777,21 +6786,21 @@ void func_800C6DA4(void) {
         }
     }
     if (same) {
-        func_800BC368(0x10);
-        func_800BC3A0(0x3B, 0x1B, 0x26, 2, 0x80808080);
-        func_800BC614(D_8006EBC8.h30AE);
+        fontSelect(0x10);
+        fontDraw(0x3B, 0x1B, 0x26, 2, 0x80808080);
+        splitDigits(D_8006EBC8.h30AE);
         if (D_800DA608[7] != 0xFF) {
-            func_800BC3A0(0x45, 0x1C, D_800DA608[7] + 0xF, 2, 0x80808080);
+            fontDraw(0x45, 0x1C, D_800DA608[7] + 0xF, 2, 0x80808080);
         }
-        func_800BC3A0(0x49, 0x1C, D_800DA608[8] + 0xF, 2, 0x80808080);
-        func_800BC3A0(0x4E, 0x1B, 0x27, 2, 0x80808080);
-        func_800BC614(D_8006EBC8.h30AC);
+        fontDraw(0x49, 0x1C, D_800DA608[8] + 0xF, 2, 0x80808080);
+        fontDraw(0x4E, 0x1B, 0x27, 2, 0x80808080);
+        splitDigits(D_8006EBC8.h30AC);
         i = 0;
         if (D_800DA608[7] != 0xFF) {
-            func_800BC3A0(0x54, 0x1C, D_800DA608[7] + 0xF, 2, 0x80808080);
+            fontDraw(0x54, 0x1C, D_800DA608[7] + 0xF, 2, 0x80808080);
             i = 1;
         }
-        func_800BC3A0(i * 4 + 0x54, 0x1C, D_800DA608[8] + 0xF, 2, 0x80808080);
+        fontDraw(i * 4 + 0x54, 0x1C, D_800DA608[8] + 0xF, 2, 0x80808080);
         D_800DDBCE = 0;
         for (i = 0; i < 3; i++) {
             if (D_800DA970[i * 4] != 0x21) {
@@ -6803,33 +6812,33 @@ void func_800C6DA4(void) {
         D_800DDBCE = 0;
     }
     if (D_800DA9B8.b83 != 0) {
-        func_800BC368(0xB8);
+        fontSelect(0xB8);
         for (i = 0; i < 7; i++) {
             if (D_800DA9B8.b8D[i] != 0) {
-                func_800BC4A0(i * 0x10 + 0x68, 0x10, D_800D946C[D_800DA9B8.b8D[i]]);
+                fontDrawPlain(i * 0x10 + 0x68, 0x10, D_800D946C[D_800DA9B8.b8D[i]]);
             }
         }
     }
 }
 
 /* The sign for the speed: R2 fast, L2 slow. */
-void func_800C71CC(void) {
+void drawSpeedSign(void) {
     if (D_800DA611 && D_8006B440) {
-        func_800BC368(0xB0);
+        fontSelect(0xB0);
         if (D_800DDEEE) {
             u16 f = D_8007E9E8->held;
 
             if (f & 2) {
-                func_800BC3A0(0xE8, 0x90, 1, 3, 0x80808080);
+                fontDraw(0xE8, 0x90, 1, 3, 0x80808080);
             } else if (f & 1) {
-                func_800BC3A0(0xE8, 0x90, 2, 3, 0x80808080);
+                fontDraw(0xE8, 0x90, 2, 3, 0x80808080);
             }
         }
     }
 }
 
 /* Two sets of colors take turns, every half second. */
-void func_800C7274(void) {
+void blinkColors(void) {
     RECT r;
 
     D_800D9474.left -= D_1F800010;
@@ -6850,11 +6859,11 @@ void func_800C7274(void) {
 typedef struct {
     u16 x, y;
 } PanelPos;
-#define PANEL_BAR ((void (*)(u16, u16, u16, u16, s32))func_800BC130) /* FAKE: declared without the real types where it was used */
+#define PANEL_BAR ((void (*)(u16, u16, u16, u16, s32))drawFrame) /* FAKE: declared without the real types where it was used */
 
 /* The panels of the party: HP, stamina, name, elements that are left, status; then the menu and what else is shown.
  * Returns nothing, though declared so. */
-s32 func_800C7300(void) {
+s32 drawPanels(void) {
     s32 unused[4]; /* FAKE: never used, keeps the stack slot */
     s32 i;
     u8 neg;
@@ -6867,9 +6876,9 @@ s32 func_800C7300(void) {
     FighterState *c;
     s32 d, n;
 
-    func_800C7274();
+    blinkColors();
     t = (s32)D_1F800014;
-    func_800C71CC();
+    drawSpeedSign();
     if ((func_80032A08(0) || func_8002A040(0)) && D_800DABDE)
         return;
     if (D_800DAF20.running == 0)
@@ -6917,26 +6926,26 @@ s32 func_800C7300(void) {
                 on = 0;
             if (on == 0)
                 continue;
-            func_800BC368(0x10);
-            func_800BC614(D_800DDF60[i]);
+            fontSelect(0x10);
+            splitDigits(D_800DDF60[i]);
             for (j = 0, k = 0; j < 3; j++) {
                 if (D_800DA608[j + 6] != 0 || k != 0 || j == 2) {
                     k++;
-                    func_800BC4F8(pos->x + D_800D8B10 + j * 8, pos->y + D_800D8B12, D_800DA608[j + 6] + 1, D_800DDF70[i]);
+                    fontDrawColored(pos->x + D_800D8B10 + j * 8, pos->y + D_800D8B12, D_800DA608[j + 6] + 1, D_800DDF70[i]);
                 }
             }
-            func_800BC614(D_800DDF68[i]);
+            splitDigits(D_800DDF68[i]);
             xp = 0;
             for (j = 0, k = 0; j < 3; j++) {
                 if (D_800DA608[j + 6] != 0xFF || k != 0) {
                     k++;
                     n = xp * 8 + 0x20; /* FAKE: own variable, so that gcc counts it up by 8 */
-                    func_800BC4F8(pos->x + D_800D8B10 + n, pos->y + D_800D8B12, D_800DA608[j + 6] + 1, D_800DDF70[i]);
+                    fontDrawColored(pos->x + D_800D8B10 + n, pos->y + D_800D8B12, D_800DA608[j + 6] + 1, D_800DDF70[i]);
                     xp++;
                 }
             }
             neg = 0;
-            func_800BC4F8(pos->x + D_800D8B10 + 0x18, pos->y + D_800D8B12, 0xB, D_800DDF70[i]);
+            fontDrawColored(pos->x + D_800D8B10 + 0x18, pos->y + D_800D8B12, 0xB, D_800DDF70[i]);
             col = 0xE;
             base = 0;
             v = c->stamina;
@@ -6948,21 +6957,21 @@ s32 func_800C7300(void) {
                 col = 0x1A;
                 base = 0xC;
             }
-            func_800BC614(w);
+            splitDigits(w);
             k = 0;
             if (D_800DA608[6] != 0xFF) {
                 s32 d = base + 0xF;
 
-                func_800BC4F8(pos->x + D_800D8B10 + 0x26, pos->y + D_800D8B12 + 0xB, D_800DA608[6] + d, 0x80808080);
+                fontDrawColored(pos->x + D_800D8B10 + 0x26, pos->y + D_800D8B12 + 0xB, D_800DA608[6] + d, 0x80808080);
                 k = 1;
             }
             if (D_800DA608[7] == 0xFF)
                 D_800DA608[7] = 0;
             d = base + 0xF;
-            func_800BC4F8(pos->x + D_800D8B10 + (s16)(k * 5 + 0x26), pos->y + D_800D8B12 + 0xB, D_800DA608[7] + d, 0x80808080);
-            func_800BC4F8(pos->x + D_800D8B10 + (s16)((k + 1) * 5 + 0x26), pos->y + D_800D8B12 + 0xB, base + 0x19, 0x80808080);
-            func_800BC4F8(pos->x + D_800D8B10 + (s16)((k + 2) * 5 + 0x26), pos->y + D_800D8B12 + 0xB, D_800DA608[8] + d, 0x80808080);
-            func_800BC4A0(pos->x + D_800D8B10 + 0x1E, pos->y + D_800D8B12 + 0xB, col);
+            fontDrawColored(pos->x + D_800D8B10 + (s16)(k * 5 + 0x26), pos->y + D_800D8B12 + 0xB, D_800DA608[7] + d, 0x80808080);
+            fontDrawColored(pos->x + D_800D8B10 + (s16)((k + 1) * 5 + 0x26), pos->y + D_800D8B12 + 0xB, base + 0x19, 0x80808080);
+            fontDrawColored(pos->x + D_800D8B10 + (s16)((k + 2) * 5 + 0x26), pos->y + D_800D8B12 + 0xB, D_800DA608[8] + d, 0x80808080);
+            fontDrawPlain(pos->x + D_800D8B10 + 0x1E, pos->y + D_800D8B12 + 0xB, col);
             if (neg && w > 70) {
                 v = 70;
                 w = v;
@@ -6975,19 +6984,19 @@ s32 func_800C7300(void) {
                 c->h2 = c->h50;
             xo = c->h2 + 1;
             v = c->h2;
-            func_800BC614(xo);
-            func_800BC4F8(pos->x + D_800D8B20, pos->y + D_800D8B22, D_800DA608[8] + 1, 0x408040);
-            func_800BC4F8(pos->x + D_800D8B20 - 5, pos->y + D_800D8B22 + 6, 0xD, 0x408040);
-            func_800BC368(4);
+            splitDigits(xo);
+            fontDrawColored(pos->x + D_800D8B20, pos->y + D_800D8B22, D_800DA608[8] + 1, 0x408040);
+            fontDrawColored(pos->x + D_800D8B20 - 5, pos->y + D_800D8B22 + 6, 0xD, 0x408040);
+            fontSelect(4);
             xo = 0;
             for (j = 0; j < 6; j++) {
-                func_800BC4A0(pos->x + D_800D8B18 + xo, pos->y + D_800D8B1A, D_800DB078[i].nameGlyphs[j]);
+                fontDrawPlain(pos->x + D_800D8B18 + xo, pos->y + D_800D8B1A, D_800DB078[i].nameGlyphs[j]);
                 if (D_800DB078[i].nameGlyphs[j] >= 100)
                     xo += D_800D8CD8[D_800DB078[i].nameGlyphs[j] - 0x5A];
                 else
                     xo += 4;
             }
-            func_800BC368(8);
+            fontSelect(8);
             for (j = 0; j < 8; j++) {
                 if (v < 0)
                     col = 2;
@@ -6999,7 +7008,7 @@ s32 func_800C7300(void) {
                     col = 2;
                 for (k = 0; k < 10; k++) {
                     if (D_800DA790[i][j * 10 + k] != 0) {
-                        func_800BC3A0(pos->x + D_800D8B14 + j * 4, pos->y + D_800D8B16 + k * 2, col, 1, 0x80808080);
+                        fontDraw(pos->x + D_800D8B14 + j * 4, pos->y + D_800D8B16 + k * 2, col, 1, 0x80808080);
                     }
                 }
             }
@@ -7010,17 +7019,17 @@ s32 func_800C7300(void) {
             } else if (D_800DAF20.running && i == D_800DAF20.fighter && D_800DAF20.b123 == 0 && (D_800DAEF0 & 0x1F) >= 0x10) {
                 col = 2;
             }
-            func_800BC368(0x74);
-            ((void (*)(s32, s32, s32, s32, s32))func_800BC3F8)(pos->x, pos->y + 1, col, 3, 0x80808080);
+            fontSelect(0x74);
+            ((void (*)(s32, s32, s32, s32, s32))fontDrawInFront)(pos->x, pos->y + 1, col, 3, 0x80808080);
             if (c->b30)
-                func_800BC4A0(pos->x, pos->y + 1, c->b4D);
+                fontDrawPlain(pos->x, pos->y + 1, c->b4D);
             if (D_800DABDF.v)
                 D_800DDF90[i] = c->w44 & 0xBBBFFB39;
             if (D_800DDF90[i]) {
-                func_800BC368(0x78);
+                fontSelect(0x78);
                 for (j = 0, k = 0; j < 6; j++) {
                     if (D_800DDF90[i] & D_800D944C[j]) {
-                        func_800BC4A0(pos->x + k * 8 + 6, pos->y - 6, j + 1);
+                        fontDrawPlain(pos->x + k * 8 + 6, pos->y - 6, j + 1);
                         k++;
                     }
                 }
@@ -7032,7 +7041,7 @@ s32 func_800C7300(void) {
     if (D_8007E9E8->held & 0x100)
         on = D_8007EAF8 == 0;
     if (on) {
-        func_800CC358();
+        monsterListDraw();
         func_800C3AFC();
     }
     if (D_800DAF20.b144) {
@@ -7040,9 +7049,9 @@ s32 func_800C7300(void) {
         if (D_8007E9E8->held & 0x100)
             on = D_8007EAF8 == 0;
         if (on) {
-            func_800BED70();
-            func_800BF4A8();
-            func_800C6DA4();
+            menuDraw();
+            drawUsedElement();
+            drawField();
             func_800C3A48();
         }
     }
@@ -7051,8 +7060,9 @@ s32 func_800C7300(void) {
         D_8006B3FC = t;
 }
 
-void func_800C80B8(void) {
-    func_800CC358();
+/* All windows. */
+void drawWindows(void) {
+    monsterListDraw();
     func_800C3AFC();
     func_800C3A48();
 }
@@ -7068,7 +7078,7 @@ void func_800C80E8(void) {
 }
 
 /* Memory for the packets of the element list. */
-void func_800C80F4(void) {
+void listMemoryGet(void) {
     s32 new_var;
 
     if (D_800DAE54 == 0) {
@@ -7078,16 +7088,17 @@ void func_800C80F4(void) {
 }
 
 /* Free it. */
-void func_800C8144(void) {
+void listMemoryFree(void) {
     if (D_800DAE54) {
-        func_800BF660(1);
+        battleFrames(1);
         VSync(0);
         D_800DAE54 = 0;
         func_8003D504((void *)D_800DAAE8);
     }
 }
 
-void func_800C8190(void) {
+/* No new colors for the field are waiting. */
+void fieldColorsReset(void) {
     D_800DAF20.bE8 = 0;
     D_800DAF20.bE7 = 0;
     D_800DAF20.b6B = 0;
@@ -7095,7 +7106,7 @@ void func_800C8190(void) {
 }
 
 /* Put the cursor on the strongest attack that hits with 80 percent or more and that there is stamina for, if the player wants that. */
-void func_800C81B0(void) {
+void menuBestAttack(void) {
     if ((D_80071C78 & 3) && (D_80071C78 & 2)) {
         s32 i;
 
@@ -7129,7 +7140,7 @@ u8 fighterIsAlive(u8 a0) {
 }
 
 /* An action is over. */
-void func_800C8338(void) {
+void actionOver(void) {
     s32 i;
 
     D_800DAF20.idle = 1;
@@ -7179,12 +7190,12 @@ void func_800C8338(void) {
 }
 
 /* Look at who chooses an element. */
-void func_800C8580(void) {
+void elementLookAtCaster(void) {
     Battle *d = &D_800DAF20;
 
     d->b112 = 5;
     d->bEC = d->fighter;
-    func_800BCD44();
+    targetLookEnd();
     if (d->b109 == 0) {
         D_800DDB60[0] = d->fighter;
         func_800329B8(0x306D6C65);
@@ -7192,21 +7203,22 @@ void func_800C8580(void) {
 }
 
 /* Stop the camera script. */
-void func_800C85DC(void) {
+void cameraScriptStop(void) {
     func_80032D78(0);
     func_80029F58(0);
 }
 
-void func_800C8604(void) {
+/* An action is over, and its effects, too. */
+void actionOverAll(void) {
     func_800AA94C();
     func_800B6188();
-    func_800C8338();
+    actionOver();
     D_800DDB30->vars[0x2E] = 0;
 }
 
 /* Wait for everything that still runs, before a character is changed; a0: with a camera script "aprN". */
-void func_800C8644(s32 a0, s32 a1) {
-    func_800C85DC();
+void menuWaitForAction(s32 a0, s32 a1) {
+    cameraScriptStop();
     D_800DAF20.b112 = 5;
     if ((u8)a0)
         func_800329B8((func_80019690(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061);
@@ -7216,17 +7228,17 @@ void func_800C8644(s32 a0, s32 a1) {
         D_800DDAA8 = 1;
     func_800458F4();
     while (func_80044DD4())
-        func_800BF660(1);
+        battleFrames(1);
     while (D_800A32E0)
-        func_800BF660(1);
+        battleFrames(1);
     while (func_800B5474())
-        func_800BF660(1);
+        battleFrames(1);
     func_800B6088();
     D_800DAF20.b119 = 0;
 }
 
 /* The camera for choosing a target. */
-void func_800C8748(void) {
+void targetCamera(void) {
     Battle *d = &D_800DAF20;
 
     d->b112 = 5;
@@ -7234,11 +7246,11 @@ void func_800C8748(void) {
     Kz_ActionRead();
     func_800B59D0();
     d->b119 = 1;
-    func_800BA54C(d->target, d->fighter);
+    fighterTurnTo(d->target, d->fighter);
 }
 
 /* Nobody acts, no targets. */
-void func_800C87C0(void) {
+void actionClear(void) {
     D_800DAF20.bEE = 0xFF;
     D_800DAF20.bED = 0xFF;
     D_800DAF20.bEC = 0xFF;
@@ -7254,10 +7266,10 @@ void func_800C87C0(void) {
 }
 
 /* A turn begins; a: of the party. The combo starts again if fighter or target are not those of last time. */
-void func_800C8800(u8 a) {
+void turnBegin(u8 a) {
     u8 f = 0;
 
-    func_800C87C0();
+    actionClear();
     D_800DAF20.idle = 1;
     D_800DAF20.b13B = 0;
     D_800DDFA0 = 0;
@@ -7281,7 +7293,7 @@ void func_800C8800(u8 a) {
         } else {
             D_800DDC94 = 1;
         }
-        func_800C81B0();
+        menuBestAttack();
     }
 }
 
@@ -7291,7 +7303,7 @@ typedef struct {
 } Casters; /* FAKE: D_800DAF20 from another start */
 
 /* Who acts and who are the targets, from bits. */
-void func_800C8A5C(u16 a0, u16 a1) {
+void actionSetFighters(u16 a0, u16 a1) {
     s32 i;
     s32 n;
     s32 m;
@@ -7325,7 +7337,7 @@ void func_800C8A5C(u16 a0, u16 a1) {
 }
 
 /* Next element in the row of the grid, ... */
-u8 func_800C8BB8(u8 a0) {
+u8 gridNext(u8 a0) {
     u8 r = 1;
     s32 i;
     s32 n;
@@ -7358,7 +7370,7 @@ u8 func_800C8BB8(u8 a0) {
 }
 
 /* ... and the one before. a0: go round. */
-u8 func_800C8D64(u8 a0) {
+u8 gridPrevious(u8 a0) {
     u8 r = 1;
     s32 i;
     s32 n;
@@ -7391,28 +7403,28 @@ u8 func_800C8D64(u8 a0) {
 }
 
 /* The nearest one; a0: down, a1: or else the other way. */
-void func_800C8F04(u8 a0, u8 a1, u8 a2) {
+void gridNearest(u8 a0, u8 a1, u8 a2) {
     if (a1) {
         if (a0) {
-            if (func_800C8BB8(a2)) {
-                func_800C8D64(a2);
+            if (gridNext(a2)) {
+                gridPrevious(a2);
             }
         } else {
-            if (func_800C8D64(a2)) {
-                func_800C8BB8(a2);
+            if (gridPrevious(a2)) {
+                gridNext(a2);
             }
         }
     } else {
         if (a0) {
-            func_800C8BB8(a2);
+            gridNext(a2);
         } else {
-            func_800C8D64(a2);
+            gridPrevious(a2);
         }
     }
 }
 
 /* The nearest row from a0 on with an element, down or up. */
-s32 func_800C8F98(s32 a0, s32 b0) {
+s32 gridNearestRow(s32 a0, s32 b0) {
     s16 a = a0;
     u8 b = b0;
     s16 o = a0;
@@ -7452,7 +7464,7 @@ s32 func_800C8F98(s32 a0, s32 b0) {
 }
 
 /* Can fighter a use element b now? Then its place goes to D_800DDFA4[c]. */
-s32 func_800C91FC(u8 a, u16 b, u8 c) {
+s32 gridCanUse(u8 a, u16 b, u8 c) {
     s16 r = 0;
     Fighter *p = &D_800DB078[a];
     FighterState *s = &D_800DB078[a].s;
@@ -7492,7 +7504,7 @@ static inline u8 get_count(u16 n) {
 }
 
 /* The grids of the turn: which elements can be used, and those that become a combined one. */
-void func_800C92F0(void) {
+void gridPrepare(void) {
     u8 o[2];
     s32 i;
     u8 s;
@@ -7538,13 +7550,13 @@ void func_800C92F0(void) {
             D_800DB078[D_800DAF20.fighter].gridState[i] &= 0xFFF1;
             D_800DB078[D_800DAF20.fighter].gridState[i] |= 2 << D_800DAF20.fighter;
             if (it->partners[0]) {
-                s = func_800C91FC(o[0], it->partners[0], 0);
+                s = gridCanUse(o[0], it->partners[0], 0);
                 s <<= 1;
-                s |= func_800C91FC(o[0], it->partners[1], 0);
+                s |= gridCanUse(o[0], it->partners[1], 0);
                 s <<= 1;
-                s |= func_800C91FC(o[1], it->partners[0], 1);
+                s |= gridCanUse(o[1], it->partners[0], 1);
                 s <<= 1;
-                s |= func_800C91FC(o[1], it->partners[1], 1);
+                s |= gridCanUse(o[1], it->partners[1], 1);
                 if ((s & 0xC) && (s & 3)) {
                     D_800DA790[o[0]][D_800DDFA4[0]] = it->all;
                     D_800DB078[D_800DAF20.fighter].gridState[i] |= 2 << o[0];
@@ -7554,9 +7566,9 @@ void func_800C92F0(void) {
                     it = &D_800DDEF0[D_800DA790[D_800DAF20.fighter][i]];
                 }
             } else if (it->partner) {
-                s = func_800C91FC(o[0], it->partner, 0);
+                s = gridCanUse(o[0], it->partner, 0);
                 s <<= 1;
-                s |= func_800C91FC(o[1], it->partner, 1);
+                s |= gridCanUse(o[1], it->partner, 1);
                 if (s) {
                     if (s & 2) {
                         D_800DA790[o[0]][D_800DDFA4[0]] = it->both;
@@ -7581,14 +7593,14 @@ void func_800C92F0(void) {
 }
 
 /* Open the element list. */
-void func_800C99D8(void) {
+void gridOpen(void) {
     Battle *d;
 
-    func_800C92F0();
+    gridPrepare();
     d = &D_800DAF20;
     d->b5A = 1;
     d->bEB = 1;
-    d->hE4 = func_800C8F98(D_800DB078[d->fighter].s.h2, 1);
+    d->hE4 = gridNearestRow(D_800DB078[d->fighter].s.h2, 1);
     d->b66 = 0xFF;
     d->h68 = 0xFF;
     d->h5C = 0x153;
@@ -7596,16 +7608,16 @@ void func_800C99D8(void) {
     d->b80 = 0;
     d->b58 = 0;
     d->h106 = 5;
-    func_800C8F04(1, 1, 0);
+    gridNearest(1, 1, 0);
     d->b135[2] = 1;
     d->b135[1] = 1;
     d->b135[0] = 1;
-    func_800C8580();
+    elementLookAtCaster();
 }
 
 /* Go to another character and close everything; the new one is returned. */
-u8 func_800C9A94(u8 a0, u8 a1) {
-    s32 k = func_800CBE90(a0, a1);
+u8 menuLeave(u8 a0, u8 a1) {
+    s32 k = partyNext(a0, a1);
 
     scriptStart(D_800DB078[k].s.actor, 1, 0);
     D_800DAF20.b103 = 0;
@@ -7619,13 +7631,13 @@ u8 func_800C9A94(u8 a0, u8 a1) {
     D_800DAF20.b113 = 0;
     D_800DAF20.b134 = 0;
     D_800DAF20.b12F = 0;
-    func_800C85DC();
+    cameraScriptStop();
     D_800DAF20.broken = 0;
     return k;
 }
 
 /* The buttons that work everywhere: camera, other character (L1, R1). 1 + the new one is returned. */
-u8 func_800C9B7C(u8 a0) {
+u8 menuButtons(u8 a0) {
     u8 r = 0;
     u8 t = 0;
     u8 k;
@@ -7647,7 +7659,7 @@ u8 func_800C9B7C(u8 a0) {
         if (t) {
             func_80032D78(0);
             D_8006EB5C = D_8006EB5C == 0;
-            func_800BA780();
+            targetFadeOthers();
         }
     }
     if (D_800DAF20.b102 != 0) {
@@ -7655,18 +7667,18 @@ u8 func_800C9B7C(u8 a0) {
         case 1:
         case 7:
         case 10:
-            k = func_800C9A94(a0, 0);
+            k = menuLeave(a0, 0);
             if (k != a0) {
                 r = k + 1;
-                func_800BC6C4(0x16);
+                menuSound(0x16);
             }
             break;
         case 3:
         case 9:
-            k = func_800C9A94(a0, 1);
+            k = menuLeave(a0, 1);
             if (k != a0) {
                 r = k + 1;
-                func_800BC6C4(0x16);
+                menuSound(0x16);
             }
             break;
         }
@@ -7675,10 +7687,10 @@ u8 func_800C9B7C(u8 a0) {
 }
 
 /* The menu opens. */
-void func_800C9CE0(void) {
+void menuOpen(void) {
     u32 k;
 
-    if (func_800CC060(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 4), 0x34, 0x24, 1)) {
+    if (boxOpen(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 4), 0x34, 0x24, 1)) {
         ((void (*)(s32, s32, s32, s32, s32, s32, s32, s32, s32))func_800C303C)(D_800DAF20.fighter, (u16)(D_800D8B1C + 4), (u16)(D_800D8B1E - 0x28), 0x34, 0x24, (u16)(D_800D8B1C + 3), (u16)(D_800D8B1E - 5), 0, 0x10);
         D_800DAF20.h104 = 0;
         D_800DAF20.h106 = 0;
@@ -7697,26 +7709,27 @@ void func_800C9CE0(void) {
     }
 }
 
-void func_800C9E40(void) {
+/* A target to start with, chosen as in the view from the side. */
+void menuFirstTarget(void) {
     D_800DDFA7 = D_8006EB5C;
     D_8006EB5C = 0;
-    func_800BB320(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
+    targetChooseFirst(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
     D_8006EB5C = D_800DDFA7;
 }
 #define CANNOT_ACT (0x20300000 | STATUS_SLEEP | STATUS_DOWN) /* frozen, asleep, down, ... */
 
 /* Choosing what to do: attack, element, defend, ... */
-void func_800C9EBC(void) {
+void menuChoose(void) {
     s32 m;
 
     D_800DDF48 = 0;
     if (D_800DDFD1 != 0) {
         D_800DDFD1 = 0;
-        D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, 0) + 1;
+        D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, 0) + 1;
         return;
     }
     if (D_800DB078[D_800DAF20.fighter].s.w44 & CANNOT_ACT) {
-        D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, 0) + 1;
+        D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, 0) + 1;
         return;
     }
     if (D_800DAF20.broken - 1 == D_800DAF20.fighter) {
@@ -7742,24 +7755,24 @@ void func_800C9EBC(void) {
     if (m == 4) {
     } else if (m < 5) {
     } else if (m == 5) {
-        func_800C9E40();
+        menuFirstTarget();
         if (D_800DAF20.h106 == 1) {
-            func_800C80F4();
-            if (D_800DB078[D_800DAF20.fighter].s.h2 < 0 || (s16)func_800C8F98(D_800DB078[D_800DAF20.fighter].s.h2, 1) == -1) {
-                func_800BC6C4(0x18);
-                func_800C8144();
+            listMemoryGet();
+            if (D_800DB078[D_800DAF20.fighter].s.h2 < 0 || (s16)gridNearestRow(D_800DB078[D_800DAF20.fighter].s.h2, 1) == -1) {
+                menuSound(0x18);
+                listMemoryFree();
                 return;
             }
         }
         if (D_800DAF20.h106 == 0 || D_800DAF20.h106 == 1) {
-            func_800BB320(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
+            targetChooseFirst(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
             if (D_800DB078[D_800DAF20.fighter].s.stamina < 10) {
-                func_800BC6C4(0x18);
-                func_800C8144();
+                menuSound(0x18);
+                listMemoryFree();
                 return;
             }
         }
-        func_800C85DC();
+        cameraScriptStop();
         D_800DAF20.b102 = 0;
         D_800DAF20.b108 = D_800DAF20.h106;
         if (D_80071C78 & 1) {
@@ -7767,22 +7780,22 @@ void func_800C9EBC(void) {
         }
         D_800DAF20.h106 = 0;
         if (D_800DAF20.b108 == 1) {
-            func_800C99D8();
+            gridOpen();
         }
         if (D_800DAF20.b142 == 0) {
             D_800DAF20.b103++;
             if (D_800DAF20.broken - 1 != D_800DAF20.fighter) {
-                func_800BC6C4(8);
+                menuSound(8);
             }
         }
     }
 }
 
 /* FAKE: called with one more argument, which is not used */
-#define AIM ((void (*)(u8, s32, u8, s32))func_800BB01C)
+#define AIM ((void (*)(u8, s32, u8, s32))targetMove)
 
 /* Choosing the target of a combo. */
-void func_800CA270(void) {
+void menuComboTarget(void) {
     u8 n = 0;
 
     if (D_8006B456 != 0) {
@@ -7807,46 +7820,46 @@ void func_800CA270(void) {
             D_800DAF20.b103--;
             D_800DAF20.h106 = D_800DAF20.b108;
             if (n != 0) {
-                D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, n - 1) + 1;
+                D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, n - 1) + 1;
             } else {
                 D_800DA728[D_800DAF20.fighter].b11 = 1;
                 D_800DABD8[D_800DAF20.fighter] = 1;
             }
-            func_800BC6C4(6);
+            menuSound(6);
             D_800DAF20.broken = 0;
-            func_800BCC84();
+            targetFadeNobody();
             break;
         case 5: /* yes */
             if (D_800DAF20.broken - 1 != D_800DAF20.fighter) {
-                func_800BC6C4(0x28);
+                menuSound(0x28);
                 D_800DAF20.broken = 0;
             } else if (D_800DAF20.brokenTarget != D_800DAF20.target) {
                 D_800DAF20.broken = 0;
             }
             D_800DDEF8[0].kind = 0;
-            func_800C8800(1);
+            turnBegin(1);
             D_800DAF20.b103++;
             D_800DA728[D_800DAF20.fighter].b11 = 1;
             D_800DABD8[D_800DAF20.fighter] = 1;
-            func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
+            actionSetFighters(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
             D_800DA61C.kind = 1;
             D_800DDD38[D_800DAF20.fighter].hC = 0x80;
             D_800DA61C.which = 0;
             if (D_800DAF20.broken - 1 != D_800DAF20.fighter) {
                 comboChances(D_800DDFA0);
             }
-            func_800C8748();
+            targetCamera();
             D_800DB078[D_800DAF20.fighter].b434 = D_800DAF20.target;
             D_800D8F8C = 0xFF;
-            func_800BCC84();
+            targetFadeNobody();
             break;
         case 1:
             AIM(D_800DAF20.target, 0x80, 0, 1);
-            func_800BC6C4(1);
+            menuSound(1);
             break;
         case 3:
             AIM(D_800DAF20.target, 0x80, 1, 1);
-            func_800BC6C4(1);
+            menuSound(1);
             break;
         case 2:
         case 4:
@@ -7857,7 +7870,8 @@ void func_800CA270(void) {
     }
 }
 
-void func_800CA60C(void) {
+/* The shapes of the combo start again when there is no room for the next one. */
+void comboDrawRestart(void) {
     s32 i, n;
 
     for (n = i = 0; i < D_800DAF20.b12F; i++) {
@@ -7870,7 +7884,7 @@ void func_800CA60C(void) {
 }
 
 /* In a combo: attack 1 to 3, or the element grid (line 3); the combo waits meanwhile. */
-void func_800CA670(void) {
+void menuCombo(void) {
     u8 n, ok, old;
     s16 cost;
 
@@ -7888,14 +7902,14 @@ void func_800CA670(void) {
         if (D_800DAF20.ncommands < 0 && D_800DAF20.idle) {
             D_800DAF20.b103 -= 2;
             D_800DAF20.h106 = D_800DAF20.b108;
-            func_800C8644(1, 0);
+            menuWaitForAction(1, 0);
             D_800DAF20.b112 = 0;
             D_800DAF20.resumes = 0;
             if (n) {
-                D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, n - 1) + 1;
-                func_800BC6C4(0x16);
+                D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, n - 1) + 1;
+                menuSound(0x16);
             } else {
-                func_800BC6C4(6);
+                menuSound(6);
             }
         }
         break;
@@ -7903,22 +7917,22 @@ void func_800CA670(void) {
         if (D_800A32E0 == 0 && func_80044DD4() == 0) {
             if (D_800DAF20.h106 == 3) {
                 if (D_800DB078[D_800DAF20.fighter].s.h2 >= 0 && D_800DB078[D_800DAF20.fighter].s.stamina) {
-                    if ((s16)func_800C8F98(D_800DB078[D_800DAF20.fighter].s.h2, 1) == -1) {
-                        func_800BC6C4(0x18);
+                    if ((s16)gridNearestRow(D_800DB078[D_800DAF20.fighter].s.h2, 1) == -1) {
+                        menuSound(0x18);
                     } else if (D_800DAF20.idle && D_800DAF20.ncommands < 0) {
-                        func_800C80F4();
-                        func_800BC6C4(8);
+                        listMemoryGet();
+                        menuSound(8);
                         D_800DAF20.b102 = 0;
                         D_800DAF20.h106 = 0;
                         D_800DAF20.b109 = 1;
-                        func_800C99D8();
+                        gridOpen();
                         D_800DAF20.b108 = 1;
                         D_800DAF20.b103--;
                         D_800DDFA8 = D_800DAF20.target;
                         D_800DDFAA = D_800DAF20.hF8;
                     }
                 } else {
-                    func_800BC6C4(0x18);
+                    menuSound(0x18);
                 }
             } else if (D_800DAF20.ncommands < 3 && D_800DAF20.ncommands != -2) {
                 cost = (D_800DAF20.h106 + 1) * 10;
@@ -7928,9 +7942,9 @@ void func_800CA670(void) {
                 if (D_800DAF20.h138 >= cost) {
                     old = D_8006EB5C;
                     D_8006EB5C = 0;
-                    func_800C87C0();
-                    func_800BB320(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
-                    func_800C8A5C(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
+                    actionClear();
+                    targetChooseFirst(0x80, 1, D_800DB078[D_800DAF20.fighter].b434, 1);
+                    actionSetFighters(fighterBit(D_800DAF20.fighter), fighterBit(D_800DAF20.target));
                     if (D_800DB078[D_800DAF20.target].c.hB8 == 0 || (D_800DB078[D_800DAF20.target].c.wB0 & STATUS_DOWN)) {
                         D_800DAF20.b103 = 1;
                         ok = 0;
@@ -7938,20 +7952,20 @@ void func_800CA670(void) {
                     D_8006EB5C = old;
                     if (ok) {
                         D_800D92F0 |= 1;
-                        func_800BC6C4((u16)(0x27 - D_800DAF20.h106));
+                        menuSound((u16)(0x27 - D_800DAF20.h106));
                         D_800DAF20.b113 = 1;
                         D_800DDD38[D_800DAF20.fighter].hE = 0;
                         D_800DAF20.ncommands++;
                         D_800DDEF8[D_800DAF20.ncommands].kind = 0;
                         D_800DDF48++;
                         D_800DDEF8[D_800DAF20.ncommands].which = D_800DAF20.h106;
-                        func_800CA60C();
+                        comboDrawRestart();
                         D_800DAF20.b128[D_800DAF20.b12F] = D_800DAF20.h106;
                         D_800DAF20.b12F++;
                         D_800DAF20.h138 -= cost;
                     }
                 } else {
-                    func_800BC6C4(0x18);
+                    menuSound(0x18);
                 }
             }
         }
@@ -7962,29 +7976,31 @@ void func_800CA670(void) {
     }
 }
 
-void func_800CAB14(void) {
+/* After the last attack of a combo: wait until it is over. */
+void menuComboWait(void) {
     if (D_800A32E0 == 0) {
         u8 *t = D_800DABD8;
         Battle *d = &D_800DAF20;
 
         t[d->fighter] = 0;
         if (d->ncommands < 0 && d->idle) {
-            func_800C8644(0, 1);
+            menuWaitForAction(0, 1);
             d->b112 = 0;
             d->b103++;
         }
     }
 }
 
-void func_800CAB90(void) {
+/* The turn goes to the next one. */
+void menuComboEnd(void) {
     if (!D_800A32E0) {
-        D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, 0) + 1;
-        func_800BC6C4(0x16);
+        D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, 0) + 1;
+        menuSound(0x16);
     }
 }
 
 /* Has row a0 of the grid an element that is left? */
-u8 func_800CABDC(u8 a0) {
+u8 gridRowHasElement(u8 a0) {
     s32 i;
     u8 r = 0;
 
@@ -8000,7 +8016,7 @@ u8 func_800CABDC(u8 a0) {
 }
 
 /* The element grid; back goes to where it was opened: the menu or the combo. */
-void func_800CAC98(void) {
+void menuGrid(void) {
     u8 tbl[8];
     s32 i;
     u8 n;
@@ -8014,9 +8030,9 @@ void func_800CAC98(void) {
     switch (D_800DA618[0]) {
     case 6: /* no */
         if (p->b58 == 0) {
-            func_800C85DC();
+            cameraScriptStop();
             p->b80 = 0;
-            func_800C99D8();
+            gridOpen();
             if (D_800DAF20.b109) {
                 D_800DAF20.b109 = 0;
                 D_800DAF20.b108 = 0;
@@ -8024,20 +8040,20 @@ void func_800CAC98(void) {
                 D_800DAF20.target = D_800DDFA8;
                 D_800DAF20.hF8 = D_800DDFAA;
                 D_800DAF20.b103++;
-                func_800BA54C(D_800DAF20.fighter, D_800DDFA8);
+                fighterTurnTo(D_800DAF20.fighter, D_800DDFA8);
                 func_800329B8(D_8007ED68);
             } else {
                 p->b5B = 0;
                 D_800DAF20.b103--;
                 D_800DAF20.h106 = D_800DAF20.b108;
                 D_800DAF20.b112 = 0;
-                func_800C85DC();
+                cameraScriptStop();
             }
             p->b5B = 0;
             D_800DA728[D_800DAF20.fighter].b11 = 1;
             D_800DABD8[D_800DAF20.fighter] = 1;
-            func_800BC6C4(6);
-            func_800C8144();
+            menuSound(6);
+            listMemoryFree();
         }
         break;
     case 5: /* yes */
@@ -8045,23 +8061,23 @@ void func_800CAC98(void) {
             D_800DDBA8 = D_800DAF20.h106 + D_800DAF20.hE4 * 10;
             if (!(D_800DB078[D_800DAF20.fighter].gridState[D_800DDBA8] & 0x81)) {
                 p->element = D_800DA790[D_800DAF20.fighter][D_800DDBA8];
-                if (func_800BB320(({ Element *t = D_800DDEF0; t + p->element; })->target, ({ Element *t = D_800DDEF0; t + p->element; })->flags, D_800DB078[D_800DAF20.fighter].b434, 1) == 0) {
+                if (targetChooseFirst(({ Element *t = D_800DDEF0; t + p->element; })->target, ({ Element *t = D_800DDEF0; t + p->element; })->flags, D_800DB078[D_800DAF20.fighter].b434, 1) == 0) {
                     p->b80 = 0;
                     D_800DAF20.b103++;
-                    func_800C85DC();
-                    func_800BC6C4(0x17);
+                    cameraScriptStop();
+                    menuSound(0x17);
                 } else {
-                    func_800BC6C4(0x18);
+                    menuSound(0x18);
                 }
             } else {
-                func_800BC6C4(0x18);
+                menuSound(0x18);
             }
         }
         break;
     case 1:
         if (p->b58 == 0) {
             for (i = 0; i < 8; i++) {
-                tbl[i] = func_800CABDC(i);
+                tbl[i] = gridRowHasElement(i);
             }
             if (p->hE4 + 1 >= 8) {
                 for (i = 0; i < 8; i++) {
@@ -8097,18 +8113,18 @@ void func_800CAC98(void) {
                 p->h62 = 0;
                 p->bEB = 1;
                 p->b5A = 1;
-                func_800C8F04(1, 1, 0);
+                gridNearest(1, 1, 0);
                 p->b80 = 0;
-                func_800BC6C4(0xC);
+                menuSound(0xC);
             } else {
-                func_800BC6C4(0x18);
+                menuSound(0x18);
             }
         }
         break;
     case 3:
         if (p->b58 == 0) {
             for (i = 0; i < 8; i++) {
-                tbl[i] = func_800CABDC(i);
+                tbl[i] = gridRowHasElement(i);
             }
             if (p->hE4 - 1 < 0) {
                 for (i = 7; i >= 0; i--) {
@@ -8144,31 +8160,31 @@ void func_800CAC98(void) {
                 p->h62 = 0;
                 p->bEB = 0;
                 p->b5A = 1;
-                func_800C8F04(1, 1, 0);
+                gridNearest(1, 1, 0);
                 p->b80 = 0;
-                func_800BC6C4(0xC);
+                menuSound(0xC);
             } else {
-                func_800BC6C4(0x18);
+                menuSound(0x18);
             }
         }
         break;
     case 2:
         if (p->b58 == 0) {
             old = D_800DAF20.h106;
-            func_800C8F04(1, 0, 1);
+            gridNearest(1, 0, 1);
             if (old != D_800DAF20.h106) {
                 p->b80 = 0;
-                func_800BC6C4(0xF);
+                menuSound(0xF);
             }
         }
         break;
     case 4:
         if (p->b58 == 0) {
             old = D_800DAF20.h106;
-            func_800C8F04(0, 0, 1);
+            gridNearest(0, 0, 1);
             if (old != D_800DAF20.h106) {
                 p->b80 = 0;
-                func_800BC6C4(0xF);
+                menuSound(0xF);
             }
         }
         break;
@@ -8199,7 +8215,7 @@ void func_800CAC98(void) {
 }
 
 /* Choosing the target of an element, which is then used up. */
-void func_800CB3F0(void) {
+void menuElementTarget(void) {
     Element *e;
     u8 v, f;
     u32 c;
@@ -8209,7 +8225,7 @@ void func_800CB3F0(void) {
 
     D_800DDFAC = D_800DA790[D_800DAF20.fighter][D_800DAF20.hE4 * 0xA + D_800DAF20.h106];
     if (D_800DDFAC == 0xEE) {
-        func_800CC9F4();
+        monsterListMenu();
         return;
     }
     e = &D_800DDEF0[D_800DDFAC];
@@ -8220,10 +8236,10 @@ void func_800CB3F0(void) {
     case 6: /* no */
         D_800D8F8C = 0xFF;
         D_800DAF20.b103--;
-        func_800C8580();
+        elementLookAtCaster();
         D_800DAF20.h68 = 0xFF;
         D_800DAF20.b112 = 5;
-        func_800BC6C4(6);
+        menuSound(6);
         break;
     case 5: /* yes */
         D_800D8F8C = 0xFF;
@@ -8257,35 +8273,35 @@ void func_800CB3F0(void) {
         }
         if (D_8006B456)
             D_800DB078[D_800DAF20.fighter].gridState[D_800DDBA8] &= 0xFFFE;
-        func_800BC6C4(0x28);
+        menuSound(0x28);
         if (D_800DAF20.b109)
-            func_800C8644(1, 0);
+            menuWaitForAction(1, 0);
         D_800DAF20.b112 = 5;
         D_800DAF20.b103++;
-        func_800BCC84();
+        targetFadeNobody();
         break;
     case 1:
         if (!(v & 0x10)) {
             AIM(D_800DAF20.target, v, 0, w);
-            func_800BC6C4(1);
+            menuSound(1);
         }
         break;
     case 3:
         if (!(v & 0x10)) {
             AIM(D_800DAF20.target, v, 1, w);
-            func_800BC6C4(1);
+            menuSound(1);
         }
         break;
     }
 }
 
 /* The element is cast. */
-void func_800CB780(void) {
+void menuElementCast(void) {
     u8 c = 1;
     u16 t;
 
     if (D_800A32E0 == 0) {
-        func_800C8800(1);
+        turnBegin(1);
         D_800DAF20.b112 = 5;
         if (D_800DDFAC == 0xEE) {
             c = 0;
@@ -8304,7 +8320,7 @@ void func_800CB780(void) {
                 t = fighterBit(D_800DAF20.target);
             }
         }
-        func_800C8A5C(fighterBit(D_800DAF20.fighter), t);
+        actionSetFighters(fighterBit(D_800DAF20.fighter), t);
         D_800DAF20.ncommands++;
         D_800DDEF8[D_800DAF20.ncommands].kind = 1;
         if (D_800DAE58.b0 != 0 && D_800DAE58.b3 == 2 && D_800DAE58.element != 0) {
@@ -8318,7 +8334,8 @@ void func_800CB780(void) {
     }
 }
 
-void func_800CB9A4(void) {
+/* Wait until the element is over. */
+void menuElementWait(void) {
     Battle *d = &D_800DAF20;
 
     if (d->ncommands < 0 && d->idle) {
@@ -8328,17 +8345,18 @@ void func_800CB9A4(void) {
             d->b6B = 1;
         }
         if (d->b6B == d->bE6) {
-            func_800C8190();
+            fieldColorsReset();
             d->b103++;
         }
     }
 }
 
-void func_800CBA30(void) {
+/* Look at the start angles again and give the turn to the next one, a frame later. */
+void menuElementEnd(void) {
     s32 i;
     Battle *t;
 
-    func_800C99D8();
+    gridOpen();
     for (i = 0; i < 9; i++) {
         if (fighterIsAlive(i)) {
             D_800DB078[i].s.actor->rot.vy = D_800DB078[i].s.homeAngle << 6;
@@ -8347,8 +8365,8 @@ void func_800CBA30(void) {
     t = &D_800DAF20;
     t->b112 = 5;
     if (D_800D9480) {
-        t->b10A = func_800C9A94(t->fighter, 0) + 1;
-        func_800BC6C4(0x16);
+        t->b10A = menuLeave(t->fighter, 0) + 1;
+        menuSound(0x16);
         D_800D9480 = 0;
     } else {
         D_800D9480 = 1;
@@ -8358,7 +8376,7 @@ void func_800CBA30(void) {
 extern u8 D_800DB01A; /* FAKE: D_800DAF20.target, with its own address */
 
 /* Defend. */
-void func_800CBAE0(void) {
+void menuDefend(void) {
     s32 i;
     u8 n = 0;
 
@@ -8392,13 +8410,14 @@ void func_800CBAE0(void) {
     D_800DB01A = 0xFF;
 }
 
-void func_800CBCF4(void) {
-    D_800DAF20.b10A = func_800C9A94(D_800DAF20.fighter, 0) + 1;
-    func_800BC6C4(0x16);
+/* After defending: the turn goes to the next one. */
+void menuDefendEnd(void) {
+    D_800DAF20.b10A = menuLeave(D_800DAF20.fighter, 0) + 1;
+    menuSound(0x16);
 }
 
 /* Run away. */
-void func_800CBD34(void) {
+void menuRun(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -8419,7 +8438,7 @@ void func_800CBD34(void) {
 }
 
 /* Can party member a0 act now? */
-s32 func_800CBE20(u8 a0) {
+s32 partyCanAct(u8 a0) {
     s32 r = 0;
 
     if (D_800DA612[a0] != 0xFF) {
@@ -8434,7 +8453,7 @@ s32 func_800CBE20(u8 a0) {
 }
 
 /* Next (a = 0) or previous (a = 1) party member that can act. */
-s32 func_800CBE90(s32 k, u8 a) {
+s32 partyNext(s32 k, u8 a) {
     s32 i = k;
     u8 n = 0;
 
@@ -8445,7 +8464,7 @@ s32 func_800CBE90(s32 k, u8 a) {
             if (i >= 3) {
                 i = 0;
             }
-            if ((u8)func_800CBE20(i)) {
+            if ((u8)partyCanAct(i)) {
                 break;
             }
         }
@@ -8456,7 +8475,7 @@ s32 func_800CBE90(s32 k, u8 a) {
             if (i < 0) {
                 i = 2;
             }
-            if ((u8)func_800CBE20(i)) {
+            if ((u8)partyCanAct(i)) {
                 break;
             }
         }
@@ -8470,7 +8489,7 @@ s32 func_800CBE90(s32 k, u8 a) {
 }
 
 /* Open box a at b, c with size d, e; 1 once it is open. */
-u8 func_800CBF84(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
+u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
     HudBox *p = &D_800DA728[a];
     s32 r = 0;
 
@@ -8505,16 +8524,18 @@ u8 func_800CBF84(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
     return r;
 }
 
-u8 func_800CC060(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
-    return func_800CBF84(a0, a1, a2, a3, a4, a5, 4);
+/* ... with the usual speed, ... */
+u8 boxOpen(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
+    return boxOpenBy(a0, a1, a2, a3, a4, a5, 4);
 }
 
-u8 func_800CC0A8(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
-    return func_800CBF84(a0, a1, a2, a3, a4, a5, 0x10);
+/* ... and faster. */
+u8 boxOpenFast(u8 a0, u16 a1, u16 a2, u16 a3, u16 a4, u8 a5) {
+    return boxOpenBy(a0, a1, a2, a3, a4, a5, 0x10);
 }
 
-/* Everything stops: the party has won or lost. */
-u8 func_800CC0F0(void) {
+/* The opening is over: the battle begins. */
+u8 battleBegin(void) {
     s32 i;
     s32 one;
 
@@ -8530,16 +8551,17 @@ u8 func_800CC0F0(void) {
     } while (i < 3);
     D_800DABDE = 0;
     D_800DAF20.b130 = 1;
-    func_800BC6C4(0x16);
+    menuSound(0x16);
     return 0;
 }
 
-void func_800CC164(s16 a0, s16 a1, s32 a2) {
+/* Draw a sprite of the font of the list. */
+void monsterListFontDraw(s16 a0, s16 a1, s32 a2) {
     func_80042928(a0, a1, D_800DADF8, a2, D_80086FB4->ot2, 3, 0x80808080);
 }
 
 /* Number of glyphs in a text; from 0xF8 on they take two bytes. */
-u8 func_800CC1C0(u8 *s) {
+u8 textCountGlyphs(u8 *s) {
     s32 n = 0;
 
     while (1) {
@@ -8573,7 +8595,7 @@ extern ColorFighter colorFighters[] asm("D_800DB078");
 extern BattleCharBytes battleCharBytes[] asm("D_800DDD38");
 
 /* The arrows of the list: there is more above or below. */
-void func_800CC1F8(void) {
+void monsterListArrows(void) {
     u8 a;
     u8 b;
     POLY_F3 *q;
@@ -8625,7 +8647,7 @@ void func_800CC1F8(void) {
 extern TextWindow D_800DAA9C; /* FAKE: D_800DAA58[1], with its own address */
 
 /* The list window. */
-void func_800CC358(void) {
+void monsterListDraw(void) {
     s32 k = (D_800DAEF0 >> 4) & 1;
     s32 i, n, sum, v, sub, cnt, x;
     u8 *p, *l, *s;
@@ -8634,8 +8656,8 @@ void func_800CC358(void) {
     s32 oy;
 
     if (D_800D947A != 0 && D_800DABD8[4] == 2) {
-        func_800BC368(0xC);
-        func_800BC4A0(D_800D9482 % 2 * 104 + 0x34, D_800D9484 * 16 + 0x3A, k + 1);
+        fontSelect(0xC);
+        fontDrawPlain(D_800D9482 % 2 * 104 + 0x34, D_800D9484 * 16 + 0x3A, k + 1);
         sum = 0;
         oy = 0;
         p = D_800DDFB0;
@@ -8660,7 +8682,7 @@ void func_800CC358(void) {
                 s = (u8 *)D_800719B0[D_800DDFAE];
             } else {
                 t->r = t->g = t->b = 0x80;
-                s = (u8 *)func_800BC8DC(6, (p[2] << 8) | p[1]);
+                s = (u8 *)archiveText(6, (p[2] << 8) | p[1]);
             }
             for (n = *l; n != 0; n--) {
                 s32 bx = i % 2 * 102 + 0x40;
@@ -8681,12 +8703,12 @@ void func_800CC358(void) {
                 }
             }
         }
-        func_800CC1F8();
+        monsterListArrows();
     }
 }
 
 /* Make its text: the own shape, then all monsters that have been beaten. */
-void func_800CC6B8(void) {
+void monsterListMake(void) {
     s32 n = 3;
     u8 *s2 = D_800DDFB0;
     u8 *s4 = D_800DDFB4;
@@ -8701,7 +8723,7 @@ void func_800CC6B8(void) {
     s2[1] = 0;
     s2[2] = 1;
     s2 += 3;
-    *s4++ = func_800CC1C0((u8 *)&D_800719B0[D_800DDFAE]);
+    *s4++ = textCountGlyphs((u8 *)&D_800719B0[D_800DDFAE]);
     D_800DDFC0 = 1;
     *s3 = D_800DA612[D_800DAF20.fighter];
     s3++;
@@ -8715,7 +8737,7 @@ void func_800CC6B8(void) {
                 s2[2] = 0;
                 s2 += 3;
                 n += 3;
-                *s4++ = func_800CC1C0((u8 *)func_800BC8DC(6, i));
+                *s4++ = textCountGlyphs((u8 *)archiveText(6, i));
                 *s3++ = i;
                 D_800D9488++;
             }
@@ -8734,7 +8756,7 @@ void func_800CC6B8(void) {
                 s2[2] = 0;
                 s2 += 3;
                 n += 3;
-                *s4++ = func_800CC1C0((u8 *)func_800BC8DC(6, i));
+                *s4++ = textCountGlyphs((u8 *)archiveText(6, i));
                 *s3++ = i;
                 D_800D9488++;
             }
@@ -8757,14 +8779,15 @@ void func_800CC6B8(void) {
     D_800DAA9C.h42 = 0;
 }
 
-void func_800CC9AC(void) {
+/* Give back the memory of the list. */
+void monsterListFree(void) {
     func_8003D504(D_800DDFB0);
     func_8003D504(D_800DDFB4);
     func_8003D504(D_800DDFB8);
 }
 
 /* Sprigg turns into a monster: the list for one frame. */
-void func_800CC9F4(void) {
+void monsterListMenu(void) {
     RECT r;
     s32 i, ok, c;
     BattleAction *l;
@@ -8783,7 +8806,7 @@ void func_800CC9F4(void) {
         for (i = 0; i < 0x100; i++) {
             D_800DDFB8[i] = 0xFF;
         }
-        func_800CC6B8();
+        monsterListMake();
         D_800DAF20.hF8 = fighterBit(D_800DAF20.fighter);
         D_800D9486 = 0;
         D_800D9484 = 0;
@@ -8799,7 +8822,7 @@ void func_800CC9F4(void) {
         switch (D_800DA618[0]) {
         case 5:
             if (D_800DDFB8[(D_800D9484 * 2 + D_800D9482) + D_800D9486 * 2] == 0xFF || (D_800DB078[D_800DAF20.fighter].c.portrait < 0x40 && D_800D9486 == 0 && D_800D9482 == 0 && D_800D9484 == 0)) {
-                func_800BC6C4(0x18);
+                menuSound(0x18);
                 break;
             }
             ok = 1;
@@ -8810,15 +8833,15 @@ void func_800CC9F4(void) {
             }
             break;
         case 6:
-            func_800C9E40();
+            menuFirstTarget();
             func_800C3188(4, 0);
             D_800D8F8C = 0xFF;
             D_800DAF20.b103--;
-            func_800C8580();
+            elementLookAtCaster();
             D_800DAF20.h68 = 0xFF;
-            func_800BC6C4(6);
+            menuSound(6);
             D_800D947A = 0;
-            func_800CC9AC();
+            monsterListFree();
             break;
         case 1:
             if (++D_800D9482 >= 2) {
@@ -8889,19 +8912,19 @@ void func_800CC9F4(void) {
             l->which |= 0x8000;
         }
         if (D_800DAF20.b109) {
-            func_800C8644(1, 0);
+            menuWaitForAction(1, 0);
             D_800DAF20.b112 = 5;
         }
         D_800DAF20.b103++;
-        func_800BC6C4(8);
+        menuSound(8);
         D_800D947A = 0;
-        func_800CC9AC();
+        monsterListFree();
         break;
     }
 }
 
 /* Sprigg (character 0x1A), or somebody with the Forget-me-not Pot (accessory 0xFC), has beaten a: it is in the list from now on. */
-void func_800CD058(u8 a, void *x) {
+void monsterListAdd(u8 a, void *x) {
     s32 i = 0;
     u8 n = D_800DDB30->vars[0x28];
     u8 r = D_800DB078[n].c.portrait == 0x1A;
@@ -11148,7 +11171,7 @@ void aiStopParty(void) {
     d->b123 = 1;
     d->ncommands = -2;
     if (d->b119 && !D_800A32E0) {
-        func_800C8644(0, 1);
+        menuWaitForAction(0, 1);
         d->b103 = 1;
         d->h106 = 0;
         d->ncommands = -2;
@@ -11188,11 +11211,11 @@ u8 aiPrepareLeave(s32 me, u8 *op) {
     b = D_800DDB30;
     e = b->scripts[me];
     if (e->fighter >= 3) {
-        func_800CD058(e->fighter, b);
+        monsterListAdd(e->fighter, b);
         if (d->b118 != 2)
             d->b118 = 1;
         if (d->b119 != 0 && D_800A32E0 == 0) {
-            func_800C8644(0, 1);
+            menuWaitForAction(0, 1);
             d->b103 = 1;
             d->h106 = 0;
             d->broken = 0;
@@ -11214,7 +11237,7 @@ u8 aiHoldTurns(s32 me, u8 *op) {
         d->ncommands = -2;
         return 0;
     }
-    func_800BCC84();
+    targetFadeNobody();
     d->b143 = 1;
     d->fighter = 0xFF;
     aiStopParty();
@@ -11681,7 +11704,7 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
             D_800DAF20.resumes = 0;
             D_800DAF20.b103 = 0;
         }
-        func_800C85DC();
+        cameraScriptStop();
         D_800DAF20.b112 = 0;
         D_800DB078[D_800DDB30->scripts[me]->fighter].s.h5E = 0;
     } else {
