@@ -4,15 +4,6 @@
 /* The sound driver: its commands (enum SoundCommand). Each function with SoundArgs is one of them; func_8005134C calls
  * them through the table D_8006C16C. */
 
-#define NVOICES 24
-#define VOICE_VOLUME 3
-#define VOICE_PITCH  0x10
-
-#define NSOUNDS 12
-#define FIRST_SOUND  0x1000          /* bit of D_80089E40[0] in D_8008BEB0 */
-#define SOUND_SYSTEM 0x2000000       /* in SoundTrack.voices: it is one of the menus */
-#define STOP_OLDEST  0x40000000
-
 extern s32 D_8008E390;               /* halftones for all songs << 16 */
 extern s32 D_80089E3C;
 extern s32 D_80089E08[NSOUNDS];      /* volume of each sound before SND_ALL_FADE_OUT */
@@ -172,7 +163,7 @@ void func_8004E0D0(SongFile *s, u32 msk) {
     m = 0xFFFFFF;
     D_8008BEB0.noteOff |= ~bit & (~(D_8008BEB0.playing | D_8008E3A8.hwVoices) & m);
     D_8008BE50->noteOff = 0;
-    D_8008BE50->w18 = 0;
+    D_8008BE50->cut = 0;
     if (D_8008E404 & 1) {
         D_8008BE50->tracks = 0;
         D_8008BE50->paused |= act & msk;
@@ -233,10 +224,10 @@ void func_8004E0D0(SongFile *s, u32 msk) {
     D_8008BE50->reverbDepthTime = 0;
     D_8008BE50->reverbDepthStep = 0;
     D_8008E398.changed = 0;
-    D_8008BE50->h7A = 0;
-    D_8008BE50->h78 = 0;
-    D_8008BE50->h76 = 0;
-    D_8008BE50->h7C = 0;
+    D_8008BE50->tick = 0;
+    D_8008BE50->ticks = 0;
+    D_8008BE50->beat = 0;
+    D_8008BE50->bar = 0;
     D_8008BE50->noise = 0;
     D_8008BE50->reverb = 0;
     D_8008BE50->pitchMod = 0;
@@ -628,7 +619,7 @@ void func_8004F148(void) {
         for (i = 0, c = D_8008BF08; i < 32u; i++, c++) {
             func_8004DE64(D_8008AD48.flags, c);
         }
-        D_8008AD48.notes &= ~D_8008AD48.w18;
+        D_8008AD48.notes &= ~D_8008AD48.cut;
     }
 }
 

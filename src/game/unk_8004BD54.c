@@ -4,9 +4,6 @@
 /* The sound driver: from the tracks to the voices of the SPU. */
 
 #define SPU_VOICE(voice) ((u16 *)(0x1F801C00 + voice * 16))
-#define NVOICES 24
-#define VOICE_VOLUME 3
-#define VOICE_PITCH  0x10
 
 extern u32 D_8008E3B4;                       /* D_8008E3A8.hwVoices */
 extern s32 SpuGetVoiceEnvelope(s32 voice, s16 *out);

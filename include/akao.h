@@ -80,7 +80,9 @@ typedef struct {
 
 /* A file with instruments: 0x40 bytes, the instruments, then the sounds for the SPU. */
 typedef struct {
-    s32 start, loop, w8, wC;     /* the first two from the start of the sounds */
+    s32 start, loop;             /* from the start of the sounds */
+    s16 tune, key;               /* it has its own pitch with this key */
+    u16 adsr1, adsr2;
 } Instrument;
 typedef struct {
     s32 magic;                   /* "AKAO" */
@@ -110,6 +112,16 @@ typedef union {
     s32 w;
     struct { u16 lo; s16 hi; } h;
 } Fixed;                         /* as in field.h */
+
+#define NVOICES 24
+#define NSOUNDS 12
+#define FIRST_SOUND  0x1000      /* bit of D_80089E40[0] in D_8008BEB0 */
+/* Voice.changed */
+#define VOICE_VOLUME 3
+#define VOICE_PITCH  0x10
+/* SoundTrack.voices: a sound of the menus. For func_8004E538: the one that plays longest */
+#define SOUND_SYSTEM 0x2000000
+#define STOP_OLDEST  0x40000000
 
 /* A voice of the SPU as it should be. */
 typedef struct {
@@ -183,7 +195,7 @@ typedef struct SoundTrack {
     u16 noiseTime, pitchModTime;         /* 0xE0, frames until they are turned off or on */
     u16 loop;                    /* 0xE4, which of the 4 */
     u16 random;                  /* 0xE6, how much the pitch differs each time */
-    u16 oldLength;
+    s16 oldLength;
     s16 fixedLength;             /* 0xEA, of all notes */
     s16 levelStep;
     s16 panMoveStep;             /* 0xEE */
@@ -209,7 +221,9 @@ enum {
     TRACK_SECOND = 0x10000,      /* the second track of a sound */
     TRACK_FINISH = 0x100000,     /* a sound that stops only at the end of its loop, ... */
     TRACK_STOPPING = 0x200000,   /* ... and it has to now */
-    TRACK_OWN_ATTACK = 0x1000000, TRACK_OWN_SUSTAIN = 0x8000000, TRACK_OWN_RELEASE = 0x10000000
+    TRACK_OWN_ATTACK = 0x1000000, TRACK_OWN_SUSTAIN = 0x8000000, TRACK_OWN_RELEASE = 0x10000000,
+    /* all that say where the instrument and its envelope come from */
+    TRACK_INSTRUMENT = TRACK_DRUMS | TRACK_ZONES | TRACK_OWN_ATTACK | TRACK_OWN_SUSTAIN | TRACK_OWN_RELEASE
 };
 
 /* A song that is playing. The masks have one bit for each of the 32 tracks. */
@@ -218,7 +232,7 @@ typedef struct {
     u32 tracks;
     u32 important;               /* these get their voices first, ... */
     u32 fixed;                   /* ... these the one with their own number */
-    u32 noteOn, notes, w18, noteOff;     /* 0x10, starts now, plays, ends now */
+    u32 noteOn, notes, cut, noteOff;     /* 0x10, starts now, plays, is not kept by SND_SONG_KEEP, ends now */
     u32 paused;                  /* 0x20, the tracks during a pause */
     s32 tempo, tempoStep, time;
     void *data;                  /* 0x30 */
@@ -229,14 +243,17 @@ typedef struct {
     s32 reverbDepth, reverbDepthStep;    /* 0x4C, << 12 */
     Fixed volume;                /* 0x54 */
     s32 volumeStep;
-    u16 volumeTime, h5E;
+    s16 volumeTime, h5E;
     Fixed pan;                   /* 0x60, 0x40: the middle */
     s32 panStep;
-    u16 panTime, reverbDepthTime, tempoTime;
+    s16 panTime, reverbDepthTime;
+    u16 tempoTime;
     u16 number;                  /* 0x6E, 0: none */
     u16 value;                   /* for the jumps that depend on it, see func_8004A484 */
     u16 noiseClock;              /* 0x72 */
-    u16 h74, h76, h78, h7A, h7C, h7E;    /* counters for beats and bars */
+    u16 beats, beat;             /* 0x74, beats of a bar, the current one */
+    u16 ticks, tick;             /* 0x78, of a beat; 0: do not count */
+    u16 bar, h7E;                /* 0x7C */
 } Song;
 extern Song *D_8008BE50;                     /* the one that is being worked on, */
 extern Song D_8008ACC0;                      /* the new one, */
@@ -244,17 +261,18 @@ extern Song *D_8008ABF8;                     /* the old one while both are playi
 extern Song D_8008AD48;                      /* ... or one that func_8004A0B0 has kept */
 extern SoundTrack D_80087980[32];            /* tracks of the new one, */
 extern SoundTrack *D_8008ABF4;               /* of the old one */
-extern struct { s32 volume, step, time, saved; } D_8008BE58;     /* the old one fades out */
+typedef struct { s32 volume, step, time, saved; } SongFade;
+extern SongFade D_8008BE58;     /* the old one fades out */
 extern SoundTrack D_8008BF08[32];            /* tracks for D_8008AD48 */
 extern s32 D_8008AD40, D_8008AD44;           /* steps for D_8008E390 and D_8008E394, ... */
-extern u16 D_8008ADC8, D_8008ADCA;           /* ... frames until they stop changing */
+extern s16 D_8008ADC8, D_8008ADCA;           /* ... frames until they stop changing */
 extern s32 D_8008E394;                       /* change of the tempo << 16 */
 extern u32 D_8008BF04;                       /* tracks without sound */
 extern s32 D_8008E404;                       /* 1: songs pause, 2: sounds do, 4: every frame counts, 0x100: see SND_DOUBLE_BAR */
 extern s32 D_8008BE18;                       /* so far the song is skipped (func_8004A15C) */
 extern Fixed D_8008BF00;                     /* volume of everything */
 extern s32 D_8008BE68;
-extern u16 D_8008BE6C;
+extern s16 D_8008BE6C;
 /* The file with the sounds: two offsets for each one (0xFFFF: none), ... */
 extern u16 *D_8008BE1C;
 extern u8 *D_8008BE24;
@@ -294,7 +312,11 @@ void func_8004DDE0(s16 left, s16 right);     /* depth of the reverb */
 /* Values of one voice, see unk_8004BD54.c */
 void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale);
 void func_8004BE28(s32 voice, u32 pitch);
+void func_8004BE40(s32 voice, u32 start);
+void func_8004BE5C(s32 voice, u32 loop);
 void func_8004BEA8(s32 voice, s32 rate, u32 mode);
+void func_8004BED8(s32 voice, s32 rate);
+void func_8004BF00(s32 voice, s32 level);
 void func_8004BF28(s32 voice, s32 rate, u32 mode);
 void func_8004BF5C(s32 voice, s32 rate, u32 mode);
 
@@ -306,7 +328,8 @@ typedef struct {
     u8 *read;                    /* the next piece */
     s32 w4, flags;               /* 0x1000000: it has not started yet */
     s32 hwVoices, hwVoice;       /* it needs two */
-    s32 w14, w18, w1C;
+    u32 total;                   /* 0x14, bytes of all, ... */
+    s32 done, w1C;               /* ... up to here */
     s32 frame, loaded, played;   /* 0x20 */
     u8 *buffer;
     s32 size, readPart;          /* 0x30, a part has 0x1000 bytes */
