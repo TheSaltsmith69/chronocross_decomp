@@ -692,7 +692,7 @@ s32 savePack(void) {
         bitsWrite(gSave.chars[i].status & 0xFF, 8);
     }
     for (i = 0; i < 0x2c; i++) {
-        bitsWrite(gSave.chars[i].b2, 8);
+        bitsWrite(gSave.chars[i].unused2, 8);
     }
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 0x30; j++) {
@@ -908,7 +908,7 @@ void saveUnpack(void) {
         gSave.chars[i].status = bitsRead(8) & 0xFF;
     }
     for (i = 0; i < 44; i++) {
-        gSave.chars[i].b2 = bitsRead(8);
+        gSave.chars[i].unused2 = bitsRead(8);
     }
     for (i = 0; i < 44; i++) {
         for (j = 0; j < 0x30; j++) {

@@ -12,7 +12,7 @@ typedef struct {
     s32 time, duration, color;    /* 0x08 */
 } S5EB4;
 typedef struct {
-    s16 unused0;
+    s16 pad0;
     u16 count;
 } Ev;
 typedef struct {

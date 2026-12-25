@@ -19,7 +19,7 @@ typedef struct {
     s16 unused18;
     u16 flags;       /* MODEL_... */
     CVECTOR color;   /* for the whole model, 0x80: as it is */
-    s16 blend, h22;  /* blend: << 5 */
+    s16 blend, unused22;  /* blend: << 5 */
     u16 uvAdd;       /* added to the places in its texture, u + (v << 8), see modelApplyUvAdd */
     s16 depth;         /* 0x26, added to its depth */
 } Model;
@@ -139,7 +139,7 @@ typedef struct {
 typedef struct {
     void *file;        /* RES_MODEL_DATA */
     Model *model;
-    s32 x, y, z, w14;  /* << 12 */
+    s32 x, y, z, pad14;  /* << 12 */
     SVECTOR rot;
     s16 bone;
     u16 hidden;
@@ -162,7 +162,7 @@ typedef struct {
 typedef struct {
     s16 rx, ry, rz;
     s16 x, y, z;
-    u16 bone, hE;
+    u16 bone, padE;
 } HandPlace;
 typedef struct {
     SVECTOR points[32];                 /* POINT_..., pad: the bone */
@@ -313,11 +313,11 @@ typedef struct {
     s16 number;          /* 0x7A, picture, or number of the light or sound */
     s16 life;         /* 0x7C, frames left, 0: no limit */
     s16 depth;        /* 0x7E, added to its place in the ordering table */
-    s16 h80;
+    s16 unused80;
     s16 ground;       /* 0x82, height where it bounces */
     s16 drag;
     u8 bounce;        /* 0x86, how much speed that leaves, 0x100: all */
-    u8 b87;
+    u8 pad87;
     u32 flags;        /* 0x88, PF_* in game.h */
     Resource *trail;  /* 0x8C, PTC_MOVE_SYNC: generator that goes along with it */
     Resource *after;  /* 0x90, PTC_REBORN: generator that starts where it ends; without a limit: its own */
@@ -330,7 +330,7 @@ typedef struct {
 } PathPoint;
 typedef struct {
     s32 count, length;
-    s32 w8;
+    s32 unused8;
     PathPoint end;    /* 0x0C */
     PathPoint points[1];
 } Path;
@@ -373,7 +373,7 @@ typedef struct {
     u8 heals;         /* low 2 bits: 0: 50 HP, 1: 100, 2: 200; 0x20: cannot be sold */
     u8 icon;            /* 0x0B, 0x40: brings back HP */
     u8 value[2];      /* for filling the grid: of the first and the second one */
-    u8 bE, bF;
+    u8 padE[2];
 } ElementUse;
 
 /* A weapon, armor or accessory. */
@@ -387,9 +387,9 @@ typedef struct {
 
 /* A playable character in the save data. The battle works on a copy; enemies have the same. */
 typedef struct {
-    u8 b0;
+    u8 unused0;       /* the same as unused2: 1 to 11 in the last 24 monsters, 0 in all others */
     u8 element;       /* 4: green, 8: white, 0x10: black, 0x20: red, 0x40: yellow, 0x80: blue */
-    u8 b2;
+    u8 unused2;       /* is saved */
     u8 gridKind;            /* 0x03, kind of grid: which place each star opens */
     s32 weak0, weak1, immune0, immune1; /* 0x04, status that comes twice as easily, that never comes */
     u16 sex;          /* 0x14, 0x4000: male, 0x8000: female */
@@ -398,7 +398,7 @@ typedef struct {
     u8 statusTime;    /* 0x1E */
     u8 staminaRecovery; /* 0x1F, not stamina itself */
     u16 weapon, armor, accessories[3]; /* 0x20, equipment */
-    u8 b2A, catchNumber, dropChance;
+    u8 pad2A, catchNumber, dropChance;
     u8 portrait;      /* 0x2D, which model */
     u8 turnTime, hasWeapon; /* 0x2E, until its next turn (enemies) */
     u16 gridOpen[8];  /* 0x30, a bit for each place that is open */
@@ -411,7 +411,7 @@ typedef struct {
     u32 status;       /* 0xB0, STATUS_ in battle.h */
     s32 status2;      /* 0xB4 */
     s16 hp;          /* 0xB8, HP */
-    s16 hBA;
+    s16 padBA;
     s16 hpBefore, hpGrowth;     /* 0xBC, HP at the last star, what the next one adds; then the same for ... */
     u8 strengthBefore, strengthGrowth, accuracyBefore, accuracyGrowth, resistanceBefore, resistanceGrowth, agilityBefore, agilityGrowth, magicBefore, magicGrowth, magicResistanceBefore, magicResistanceGrowth; /* 0xC0, ... strength, accuracy, resistance, agility, magic, magic resistance */
 } Character;
@@ -468,7 +468,7 @@ typedef struct {
 } SectorBuffer;
 
 typedef struct { u8 b[22]; } Glyph;
-typedef struct { u16 held, pressed, h4, repeat; } Pad;   /* buttons */
+typedef struct { u16 held, pressed, unused4, repeat; } Pad;   /* buttons */
 /* All about a controller; starts as a Pad. */
 typedef struct {
     u16 held, pressed, released, repeat;

@@ -640,8 +640,8 @@ void areaSetUp(void) {
     gLayerSpeeds = (DVECTOR *)gFieldMap.layerScroll;
     gField.flags[0] = 0;
     gField.flags[1] = 0;
-    gField.w64 = 0;
-    gField.w68 = 0;
+    gField.unused64 = 0;
+    gField.unused68 = 0;
     gLayerScroll += gFieldMap.nlayers * 2;
     gLayerSpeeds += gFieldMap.nlayers * 2;
     gField.minY -= 0x18;
@@ -3974,7 +3974,7 @@ void objectReset(s32 i, s32 keep) {
     gFieldMap.objects[i].pausedMotion = -1;
     gFieldMap.objects[i].state.bit.leanNow = gFieldMap.objects[i].state.bit.noDust = 1;
     gFieldMap.objects[i].state2.bit.blendHow = gFieldMap.objects[i].ripples = gFieldMap.objects[i].wait = gFieldMap.objects[i].unused248 = gFieldMap.objects[i].unused24A = gFieldMap.objects[i].dy = gFieldMap.objects[i].surface = gFieldMap.objects[i].lastTime = gFieldMap.objects[i].surfaceAxis = gFieldMap.objects[i].depth = gFieldMap.objects[i].pc = gFieldMap.objects[i].slot = 0;
-    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.b20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].unused26D = 0;
+    gFieldMap.objects[i].state.bit.ownLight = gFieldMap.objects[i].state.bit.drawKind5 = gFieldMap.objects[i].state.bit.drawKind4 = gFieldMap.objects[i].state.bit.hasSteps = gFieldMap.objects[i].state.bit.holdsLeader = gFieldMap.objects[i].state.bit.running = gFieldMap.objects[i].state.bit.strolls = gFieldMap.objects[i].state.bit.upright = gFieldMap.objects[i].state2.bit.hidden = gFieldMap.objects[i].state2.bit.actorFlag8 = gFieldMap.objects[i].state2.bit.everyFrame = gFieldMap.objects[i].state2.bit.newMotion = gFieldMap.objects[i].state.bit.usesKeyItem = gFieldMap.objects[i].state.bit.actor2Hidden = gFieldMap.objects[i].state.bit.split = gFieldMap.objects[i].state.bit.ownModel2 = gFieldMap.objects[i].state.bit.noRipples = gFieldMap.objects[i].state.bit.leans = gFieldMap.objects[i].state.bit.alwaysDrawn = gFieldMap.objects[i].state.bit.backwards = gFieldMap.objects[i].state.bit.hasMotionFile = gFieldMap.objects[i].state.bit.unusedBit20 = gFieldMap.objects[i].state.bit.turns = gFieldMap.objects[i].state.bit.turnStart = gFieldMap.objects[i].state.bit.turning = gFieldMap.objects[i].state.bit.takesKeyItem = gFieldMap.objects[i].ncalls = gFieldMap.objects[i].unused26D = 0;
     gFieldMap.objects[i].model = 0;
     gFieldMap.objects[i].state.bit.strollSide = rand();
     gFieldMap.objects[i].state.bit.steers = gFieldMap.objects[i].state.bit.toTrail = gFieldMap.objects[i].state.bit.onTrail = 0;

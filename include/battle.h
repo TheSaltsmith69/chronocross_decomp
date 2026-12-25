@@ -54,21 +54,21 @@ typedef struct {
     Actor *actor;     /* 0x24 */
     void *weapon;     /* 0x28, its model */
     u8 pad2C;
-    u8 panelOn, b2E;  /* 0x2D, its panel is drawn */
+    u8 panelOn, unused2E;  /* 0x2D, its panel is drawn */
     u8 angle;         /* 0x2F, 0x40 is a full turn */
     u8 hasStatusSign, robbed; /* 0x30, robbed: nothing more can be stolen from it */
     s16 stamina;      /* 0x32, in tenths, at most 70; an attack takes 10, 20 or 30 */
     s32 x, y, z;      /* 0x34, its place */
     u8 pad40[4];
     u32 status, status2; /* 0x44 */
-    u8 who, statusSign, b4E, b4F; /* 0x4C, character or kind of monster */
+    u8 who, statusSign, unused4E, unused4F; /* 0x4C, character or kind of monster */
     s16 topRow;          /* 0x50, highest row of the grid with an element */
     u8 weaponDrawn;   /* 0x52 */
     u8 homeAngle;     /* 0x53 */
     s32 weaponSize;   /* 0x54 */
     s32 statusAtStart; /* 0x58 */
     u16 hidden, staysWhenDown, noTarget; /* 0x5C, staysWhenDown: the battle goes on even if it has no HP */
-    u8 b62;
+    u8 unused62;
     u8 defends;       /* 0x63 */
     u16 panelX, panelY; /* 0x64, place of its panel */
 } FighterState;
@@ -85,7 +85,7 @@ typedef struct {
     u8 timers[0x28];  /* 0x3E0, turns until each status ends */
     FighterStats stats; /* 0x408 */
     u8 pad430[4];
-    u8 lastTarget, lastTarget2, b436, menuLine; /* 0x434, menuLine: where its menu was left */
+    u8 lastTarget, lastTarget2, unused436, menuLine; /* 0x434, menuLine: where its menu was left */
 } Fighter;
 /* The same from FighterState on: the code has both addresses. */
 typedef struct {
@@ -124,7 +124,7 @@ typedef struct {
     u8 downStarted, hitStarted;    /* 0x189, the parts for being down and for being hit have been started */
     u8 moves;         /* 0x18B, up or down: 0: no, 1: does, 2: done */
     u8 pad18C[0x14];
-    u8 unused1A0, b1A1;
+    u8 unused1A0, unused1A1;
     u8 moved, unused1A3, moveHow, stepsLeft, moveDown, team; /* 0x1A2 */
     s32 moveStep;     /* 0x1A8 */
 } BattleScript;
@@ -151,7 +151,7 @@ typedef struct {
     u8 pad50[8];
     u8 listState, listFrom, listChanged, listReady; /* 0x58, the list of elements: 2, 1: comes in, 0: there, 3: goes, 4: gone */
     s16 listX, listY, blinkStep, slideStep; /* 0x5C */
-    u8 rowsShown, b65, namedRow, nameStep; /* 0x64 */
+    u8 rowsShown, unused65, namedRow, nameStep; /* 0x64 */
     s16 helpedColumn; /* 0x68, element whose help text is ready, 0xFF: none */
     u8 chosenStep, fieldStep; /* 0x6A, the chosen element goes to the top; the field's colors move */
     u8 nameX[10], countX[10]; /* 0x6C */
@@ -188,7 +188,7 @@ typedef struct {
     u8 comboAttacks[7]; /* 0x128 */
     u8 ncombo, soundsOn, defending[3], comboDone, panelFrames[3]; /* 0x12F */
     s16 comboStamina;         /* 0x138, stamina that a combo can use: its own and what STATUS2_VIGORA gives */
-    u8 orderRuns, actionEnded, leaving, b13D; /* 0x13A */
+    u8 orderRuns, actionEnded, leaving, unused13D; /* 0x13A */
     s16 messageTime;  /* 0x13E */
     s16 messageOpen;  /* 0x140 */
     u8 noTarget, turnsHeld, displayOn, stealChance; /* 0x142 */
@@ -216,7 +216,8 @@ typedef struct {
     u8 angle;
     s16 distance;
     u8 pad4[4];
-    u8 turn, b9;      /* how fast it goes round */
+    u8 turn;          /* 0x08, how fast it goes round */
+    u8 unused9;       /* 1 in those with flag 1 */
     u8 mark;          /* 1: at its middle */
     u8 off;
 } CameraShot;
@@ -230,7 +231,7 @@ typedef struct {
 } FontSprite;
 typedef struct { s32 n; s32 offsets[1]; } TextArchive;
 /* A font: for each letter the offset of a number of sprites. */
-typedef struct { u16 h0, n; u8 pad4[8]; u16 offsets[1]; } Font;
+typedef struct { u16 pad0, n; u16 x, y, clutX, clutY; u16 offsets[1]; } Font; /* as ShapeFile in game.h */
 /* A text that is typed out. */
 typedef struct {
     u8 *next;         /* what is loaded next, ... */
@@ -256,19 +257,19 @@ typedef struct {
     u16 what;         /* item, from 0x200 on an element, ... */
     u16 who;          /* ... and character, from 0x40 on a monster, that the text names */
     u8 text, stage;   /* stage: 0: nothing, 1: wanted, 2: loads, 3: is shown */
-    u8 ready, b7;     /* 0x06 */
+    u8 ready, pad7;    /* 0x06 */
 } Message;
-typedef struct { u16 offset, h2, lines, h6; } TextEntry;
+typedef struct { u16 offset, columns, lines, width; } TextEntry; /* as FieldText in field.h */
 /* A window that opens and closes. */
 typedef struct {
     s16 x, y, w, h;
     s16 nowW, nowH;
-    u8 bC, done, closes, slow;
+    u8 unusedC, done, closes, slow;
     s16 openX, openY;     /* 0x10, place again */
     s16 stepW, stepH;     /* 0x14, what is added, ... */
     s32 fineW, fineH;     /* 0x18, ... to this, * 4096 */
     u16 nsteps;       /* 0x20 */
-    u8 speed, b23;
+    u8 speed, pad23;
 } BattleWindow;
 typedef struct {
     u16 caught[0x20]; /* elements that traps of the party have caught, ... */
@@ -297,7 +298,7 @@ typedef struct {
     s16 evade;        /* 0x24 */
     s16 ndefense, nmagicDefense;   /* how many random numbers are added up */
     s16 defense, magicDefense;     /* 0x2A */
-    u8 b2E, targetElement;
+    u8 unused2E, targetElement;
     u32 immune[2];    /* 0x30, status */
     u32 weak[2];      /* 0x38, status that comes twice as easily */
     u8 pad40[8];
@@ -310,7 +311,7 @@ typedef struct {
     s16 power;        /* 0x68, of the attack or the levels up and down */
     s16 colors;       /* 0x6A, of element, target and field, 1000: neither good nor bad */
     u8 miss, n, who, target;       /* 0x6C */
-    u8 resisted, critical, b72, criticalRange;
+    u8 resisted, critical, unused72, criticalRange;
     s16 strength, strengthBefore, reduced, reducedBefore, colored;   /* 0x74, damage step by step */
     s16 percent;      /* 0x7E, added at the end */
     u8 time;          /* 0x80, how long a status lasts */
@@ -318,7 +319,7 @@ typedef struct {
     u8 trapped, partners[3];   /* 0x82, partners: who else acts, 0xFF: nobody */
     u8 color, toColor;             /* 0x86, 0 to 5 */
     u8 attackColors[7], targetColors[7], fieldColors[7];     /* 0x88, for each color: of the attack, of the target, of the field */
-    u8 casterTime, absorbs, b9F; /* 0x9D */
+    u8 casterTime, absorbs, pad9F; /* 0x9D */
     s16 attack, magic;             /* 0xA0 */
 } BattleHit;
 /* Status of a character, 0, 1: from the equipment, 2, 3: in this battle. */
@@ -343,7 +344,7 @@ typedef struct {
     u8 star;          /* 0x1A */
     u8 canBeChosen;           /* 0x1B, ... the ones that can be chosen as targets */
 } Formation;
-typedef struct { s16 statusTime, staminaRecovery, flags, h6; } FighterBonus;
+typedef struct { s16 statusTime, staminaRecovery, flags, pad6; } FighterBonus;
 
 /* The bits of BattleChar.flags one by one, and two of its fields together. */
 typedef struct {
@@ -653,7 +654,7 @@ extern s32 gCameraScriptName;                       /* name of a camera script *
 extern u8 gDevEndlessElements;                        /* for tests: elements are not used up */
 /* Settings for tests. */
 typedef struct {
-    u8 on, b1, b2, mode; /* 0x00 */
+    u8 on, unused1, unused2, mode; /* 0x00 */
     u16 element;      /* in place of the chosen one */
     u8 pad6[0x7E];
     u8 quiet;           /* 0x84, not 0: neither music nor camera (gBattleTestQuiet) */

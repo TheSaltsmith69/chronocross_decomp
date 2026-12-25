@@ -9,7 +9,7 @@
 /* Where a character's model and texture go. */
 typedef struct {
     void *model;
-    s32 w4;
+    s32 unused4;
     s16 x, y, clutX, clutY;
 } CharSlot;
 
@@ -44,7 +44,7 @@ typedef struct {
 
 /* More motions for one object; the others are offsets from its start. */
 typedef struct {
-    s32 w0;
+    s32 count;        /* how many of these it has */
     s32 motions;
     s32 scripts;      /* 0x08 */
 } MotionFile;
@@ -110,7 +110,7 @@ typedef struct {
     s16 idleWait;     /* 0x238, frames until it may show idleMotion */
     s16 idleLeft;     /* frames that it goes on with waitMotion */
     u8 r, g, b;       /* 0x23C, 0x80 is normal */
-    u8 b23F;
+    u8 pad23F;
     s16 oldTurnSpeed; /* 0x240 */
     s16 climbY;       /* 0x242, height in the last frame, on a ladder */
     s16 surface;      /* 0x244, x, y or z where the second actor begins */
@@ -128,7 +128,7 @@ typedef struct {
     s16 ripples;      /* 0x262 */
     s16 model2;       /* 0x264, for actor2, if ownModel2 */
     s16 holder, bone; /* 0x266, the object that holds this one, and where */
-    s16 h26A;
+    s16 unused26A;
     u8 answer;        /* 0x26C, line that the player has chosen */
     u8 unused26D;
     u8 model;         /* 0x26E, which of gAreaModels */
@@ -153,7 +153,7 @@ typedef struct {
                 moved : 1,         /* 16 */
                 onTrail : 1,       /* 17: exactly on the leader's trail (climbs) */
                 toTrail : 1,       /* 18: goes to that point; the floor does not carry it */
-                groundInAir : 1, b20 : 1,
+                groundInAir : 1, unusedBit20 : 1,
                 pushable : 1,      /* 21: the leader gets through after a while */
                 noRipples : 1, noDust : 1,
                 hasSteps : 1,      /* 24: its steps are heard */
@@ -175,7 +175,7 @@ typedef struct {
                 everyFrame : 1,    /* 9: is never left out when the motions are worked out */
                 actorFlag8 : 1,
                 hidden : 1,
-                b12 : 20;
+                unusedBits : 20;
         } bit;
     } state2;
 } FieldObject;
@@ -185,7 +185,7 @@ typedef struct {
     s16 v[3];         /* its corners */
     s16 next[3];      /* the triangles behind its sides, -1: none */
     u8 ground;        /* what kind of floor, index into FieldMap.grounds */
-    u8 bD;
+    u8 padD;
 } Triangle;
 
 /* A place on the floor under or over a point. */
@@ -228,7 +228,7 @@ typedef struct {
 /* 32 switches of an area; those of the last three are remembered. */
 typedef struct {
     s16 area;         /* -1: none */
-    s16 h2;
+    s16 pad2;
     s32 bits;
 } AreaBits;
 
@@ -252,7 +252,7 @@ typedef struct { s16 sound, volume, pan, pitch; } VoiceSound;
 
 /* The sounds of an area. */
 typedef struct {
-    u16 count, h2;
+    u16 count, pad2;
     s32 offsets[1];
 } SoundList;
 
@@ -302,7 +302,7 @@ typedef struct {
     DR_MOVE *waveCopy[2];
     POLY_FT4 *wavePolys[2]; /* 20 * 17 */
     u32 flags[2];     /* 0x5C, 64 switches for the scripts (commands 80 and 81) */
-    s32 w64, w68;
+    s32 unused64, unused68;
     CVECTOR colors[64]; /* 0x6C, of the layers */
     Fade fades[2];    /* 0x16C */
     s16 leader;       /* 0x21C, object of the party's leader */
@@ -328,7 +328,7 @@ typedef struct {
     } gather[3];      /* 0x298, places for the party in a scene */
     struct {
         Vec3 pos;
-        s32 wC;
+        s32 padC;
         s16 done;
         u16 angle;
     } regroup[3];     /* 0x2BC, places around the leader after it */
@@ -374,7 +374,7 @@ typedef struct {
                 ownName : 1,       /* 16: Serge's name and ... */
                 ownFace : 1,       /* 17: ... face do not change when he looks like model 0x31 */
                 otherFace : 1,     /* 18: Kid has face 0x5B */
-                notBusyWhenHeld : 1, b20 : 12;
+                notBusyWhenHeld : 1, unusedBits : 12;
         } bit;
     } bits;           /* 0x6CC */
 } FieldState;
@@ -408,7 +408,7 @@ typedef struct {
     volatile u32 sector, first, last;
     volatile s32 frame;
     volatile s32 mode;  /* 0x14, for CdlSetmode */
-    volatile s32 w18;
+    volatile s32 unused18;
     volatile s32 reading;
 } MovieStream;
 
@@ -479,11 +479,11 @@ typedef struct {
     u32 users[2];       /* characters that can use it */
     u8 p8[2];
     u8 kind;
-    u8 bB;
+    u8 flags;           /* 0x20: cannot be taken apart, 0x80: cannot be sold */
 } EquipmentUse;
 
 /* A line in the list of the movies. */
-typedef struct { s32 first, w4, last, kind, file, volume; } MovieInfo;
+typedef struct { s32 first, soundOffset, last, kind, file, volume; } MovieInfo;
 
 typedef struct {
     SVECTOR corners[4];
@@ -511,7 +511,7 @@ typedef struct {
     s16 columns, rows;
     s16 texX, texY;   /* 0x488, place of the next letter in the VRAM */
     s16 width;
-    s16 h48E;
+    s16 unused48E;
     s16 nletters;
     u16 plane;        /* 0x492, low 2 bits: each place in the VRAM holds four letters, a bit of the color for each */
     s16 row;
@@ -564,7 +564,7 @@ typedef struct {
                 waits : 1,     /* 22: for the player; 0: it closes by itself */
                 under : 1,     /* 23: the window is under the speaker */
                 stays : 1,     /* 24: also when the speaker is off the screen */
-                b25 : 7;
+                unusedBits : 7;
         } bit;
     } state;
 } FieldWindow;
@@ -593,7 +593,7 @@ typedef struct {
 } WindowWork;
 
 /* A text of the area. */
-typedef struct { u16 start, columns, rows, h6; } FieldText;
+typedef struct { u16 start, columns, rows, width; } FieldText;    /* width: in pixels */
 
 typedef struct { u8 b[18]; } NameText;
 
@@ -622,7 +622,7 @@ typedef struct {
     SVECTOR rot;      /* 0x35C */
     VECTOR scale;
     s16 x, y, z;      /* 0x374 */
-    s16 h37A;
+    s16 pad37A;
     s32 step;         /* 0x37C */
     Fixed color;
 } ScreenCopy;
@@ -645,7 +645,7 @@ typedef struct {
     u16 letters[1];
 } Font;
 typedef struct {
-    u16 pieces, h2;   /* 0x00, 0: the letter does not exist */
+    u16 pieces, pad2;  /* 0x00, 0: the letter does not exist */
     s16 x, y;
     u8 u, v;
     u16 clut;

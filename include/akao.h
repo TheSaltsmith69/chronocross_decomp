@@ -70,7 +70,8 @@ typedef struct {
     s32 magic;                   /* "AKAO" */
     u16 number, size;
     u16 reverb, padA;            /* 8, mode as for SpuSetReverbModeType */
-    s32 padC, w10;
+    s32 padC;
+    s32 unused10;                /* 0 to 127, probably a volume */
     s32 instruments;             /* 0x14, number of the InstrumentFile that goes with it */
     s32 pad18, pad1C;
     u32 tracks;                  /* 0x20, as in Song */
@@ -210,7 +211,7 @@ typedef struct SoundTrack {
     s16 slideBy;                 /* 0xFC, halftones */
     s16 lastTranspose;
     s16 vibrato, tremolo, panWobble;     /* 0x100, what the waves add now */
-    s16 h106;
+    s16 pad106;
     Voice voice;                 /* 0x108 */
 } SoundTrack;
 enum {
@@ -245,7 +246,7 @@ typedef struct {
     s32 reverbDepth, reverbDepthStep;    /* 0x4C, << 12 */
     Fixed volume;                /* 0x54 */
     s32 volumeStep;
-    s16 volumeTime, h5E;
+    s16 volumeTime, pad5E;
     Fixed pan;                   /* 0x60, 0x40: the middle */
     s32 panStep;
     s16 panTime, reverbDepthTime;
@@ -255,7 +256,7 @@ typedef struct {
     u16 noiseClock;              /* 0x72 */
     u16 beats, beat;             /* 0x74, beats of a bar, the current one */
     u16 ticks, tick;             /* 0x78, of a beat; 0: do not count */
-    u16 bar, h7E;                /* 0x7C */
+    u16 bar, pad7E;               /* 0x7C */
 } Song;
 extern Song *gSong;                     /* the one that is being worked on, */
 extern Song gSongMain;                      /* the new one, */
@@ -300,7 +301,7 @@ extern struct {
     s32 changed;                 /* 0x10: noise clock, 0x80: depth of the reverb, 0x100: which voices have noise, ... */
 } gSoundState;
 extern struct { u32 reverb, noise, pitchMod; } gVoiceEffects;   /* the voices with it */
-typedef struct { s32 w0; s16 envelope, h6; } VoiceState;
+typedef struct { s32 unused0; s16 envelope, pad6; } VoiceState;
 extern VoiceState gVoices[24];            /* the voices of the SPU: how loud they are now, 0x7FFF: do not take it */
 extern Song *gVoiceSongs[24];                 /* the song that uses them */
 extern s16 gPanTable[256];                  /* volume of one side for each pan */
@@ -328,18 +329,18 @@ void soundTrackEnd(SoundTrack *sound, u32 bit);      /* it is over */
 /* The sound that is played while it is being loaded. */
 typedef struct {
     u8 *read;                    /* the next piece */
-    s32 w4, flags;               /* 0x1000000: it has not started yet */
+    s32 unused4, flags;             /* 0x1000000: it has not started yet */
     s32 hwVoices, hwVoice;       /* it needs two */
     u32 total;                   /* 0x14, bytes of all, ... */
-    s32 done, w1C;               /* ... up to here */
+    s32 done, unused1C;          /* ... up to here */
     s32 frame, loaded, played;   /* 0x20 */
     u8 *buffer;
     s32 size, readPart;          /* 0x30, a part has 0x1000 bytes */
     u32 part, nparts;            /* the next one that is loaded; how many there are */
     s32 volume;                  /* 0x40, 0x7FFF: all */
     s32 volumeStep, volumeTime;
-    u8 b4C, pan;
-    s32 w50, w54;
+    u8 unused4C, pan;
+    s32 unused50, unused54;
     s32 pitch;                   /* 0x58 */
 } SoundStream;
 extern SoundStream gSoundStream;

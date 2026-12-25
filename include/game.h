@@ -33,10 +33,11 @@ typedef struct { u8 b[0x4000]; } Song;
 
 /* Where things are on the disc; copied by discInit. */
 typedef struct {
-    s32 headerSector, fatSector, fidSector, wC;
+    s32 headerSector;    /* sector 0x17: the number of the disc, then these numbers */
+    s32 fatSector, fidSector, unusedC; /* unusedC: 0x2C on both discs */
     s32 fatSize, fidSize;
     u16 format;          /* of the fat: 0: 7 bytes for each file, 1: two words, 2: one word (this is on the disc) */
-    s16 h1A;
+    s16 pad1A;
 } DiscLayout;
 typedef struct {
     void *fat, *fid;     /* tables of the files */
@@ -198,14 +199,14 @@ typedef struct {
     u16 tpage;        /* bits 9 and 10: turned around, left and right, up and down; 11: draw it as a SPRT */
 } ShapePart;
 typedef struct {
-    u16 count, h2;
+    u16 count, pad2;
     ShapePart parts[1];
 } Shape;
 typedef struct {
-    u16 h0;
+    u16 pad0;
     u16 count;        /* 0x8000: the parts do not know yet where the texture is */
-    u8 x, b5, y, b7;  /* there: x in 16 pixels, y in 1 */
-    u8 pad8[4];
+    u8 x, xHigh, y, yHigh; /* place of the texture in the VRAM, ... */
+    u16 clutX, clutY; /* 0x08, ... and of its colors */
     u16 offsets[1];
 } ShapeFile;
 

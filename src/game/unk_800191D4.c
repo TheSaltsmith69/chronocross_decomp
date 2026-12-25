@@ -558,7 +558,7 @@ void filesInit(void) {
     disc.layout.headerSector = gDiscLayout.headerSector;
     disc.layout.fatSector = gDiscLayout.fatSector;
     disc.layout.fidSector = gDiscLayout.fidSector;
-    disc.layout.wC = gDiscLayout.wC;
+    disc.layout.unusedC = gDiscLayout.unusedC;
     disc.layout.fatSize = gDiscLayout.fatSize;
     disc.layout.fidSize = gDiscLayout.fidSize;
     disc.layout.format = gDiscLayout.format;

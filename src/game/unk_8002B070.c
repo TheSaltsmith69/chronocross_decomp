@@ -45,7 +45,7 @@ typedef struct {
 #define FADE(p, from, to) ((from) + ((to) - (from)) * (p)->time / (p)->duration)
 
 typedef struct { s32 w[4]; } SplineWeights;   /* how much each of four points counts */
-typedef struct { s32 w0, w4, w8, wC; } PadRecord;
+typedef struct { s32 unused0, unused4, unused8, unusedC; } PadRecord; /* one for each time the controllers are read; only the developers' tools can read it */
 
 /* Names of generators and scripts. */
 #define NAME_NEAR 0x7261656E
@@ -292,9 +292,9 @@ void controllersInit(void) {
     gVblankButtons[1] = 0;
     if (gDevMachine != 0) {
         for (i = 0; i < 16; i++) {
-            D_803D2A68[i].w0 = -1;
-            D_803D2A68[i].w4 = 0;
-            D_803D2A68[i].w8 = 0;
+            D_803D2A68[i].unused0 = -1;
+            D_803D2A68[i].unused4 = 0;
+            D_803D2A68[i].unused8 = 0;
         }
         D_803D2A58[1] = 0;
         D_803D2A58[0] = 0;
@@ -339,7 +339,7 @@ void controllersRead(void) {
     }
     if (gDevMachine != 0) {
         D_803D2A5C = (D_803D2A5C + 1) & 0xF;
-        D_803D2A68[D_803D2A5C].wC = 0;
+        D_803D2A68[D_803D2A5C].unusedC = 0;
     }
     gPadBuffers[0].status = 0xFF;
     gPadBuffers[1].status = 0xFF;

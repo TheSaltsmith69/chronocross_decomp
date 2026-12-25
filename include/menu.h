@@ -117,7 +117,7 @@ typedef struct {
     s32 count;                /* 0x48, lines in the list */
     s32 frames;               /* 0x4C, a counter */
     s32 delay;                /* 0x50, until buttons work again */
-    s32 w54, pageChanges, nextPage, pageWait;
+    s32 unused54, pageChanges, nextPage, pageWait;
     s32 firstPage;            /* 0x64, for the next time the menu opens */
     s32 unusedSlots[5]; /* 0x68 */
     s32 texts[0x40];  /* 0x7C */

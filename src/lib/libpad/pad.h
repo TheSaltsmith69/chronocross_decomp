@@ -52,7 +52,7 @@ typedef struct PadPort {
     u8 state;               /* 0x49, see PadGetState: 0: nothing, 1: looks, 2: simple controller, 4: reads about the motors, 6: ready */
     u8 tries;               /* 0x4A, has not answered so often */
     s32 nfails;             /* 0x4C */
-    u8 b50;
+    u8 neverSet;            /* 0x50, 1: it may answer 0 and is not read while a command waits */
     u8 mainMode;            /* 0x51, digital or analog, ... */
     u8 lock;                /* 0x52, ... and what the button for it may do */
     u8 sameMode;            /* 0x53, it was already in that mode */

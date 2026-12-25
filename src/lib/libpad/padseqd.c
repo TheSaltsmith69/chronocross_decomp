@@ -66,7 +66,7 @@ void _padRecvSeqDir(PadPort *p) {
             p->buffer[i] = p->received[i];
         }
     }
-    if ((p->received[1] == 0 && (p->step != 1 || p->send != 0) && p->b50 == 0) || p->type != old) {
+    if ((p->received[1] == 0 && (p->step != 1 || p->send != 0) && p->neverSet == 0) || p->type != old) {
         _padFuncClrInfo(p);
     }
     p->tries = 0;

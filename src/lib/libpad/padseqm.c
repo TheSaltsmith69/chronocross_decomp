@@ -120,7 +120,7 @@ void _padRecvSeqMtap(PadPort *p) {
             }
         }
     }
-    if ((p->received[1] == 0 && (p->step != 1 || p->send != 0) && p->b50 == 0) || p->type != old) {
+    if ((p->received[1] == 0 && (p->step != 1 || p->send != 0) && p->neverSet == 0) || p->type != old) {
         _padFuncClrInfo(p);
     }
     if (p->slots != 0 || p->command == 0) {

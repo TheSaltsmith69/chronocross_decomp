@@ -188,7 +188,7 @@ s32 _padInitSioMode(PadPort *p) {
         }
         gPadIrqRegs->status = ~0x80;
     }
-    if (p->b50 != 0 && p->command != 0) {
+    if (p->neverSet != 0 && p->command != 0) {
         return 0;
     }
     return 1;
