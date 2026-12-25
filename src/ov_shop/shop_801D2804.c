@@ -15,7 +15,7 @@ extern const NumText D_801DFCC4;
 #define TRADE(i) ({ Trade *t = D_801E00A4; t + (i); })
 
 /* The element shop: set up the frame buffers, find the resources and run it. */
-void func_801D2804(s32 mode) {
+void shopMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
@@ -82,13 +82,13 @@ void func_801D2804(s32 mode) {
         D_800E6908 = func_80041F6C(p);
     }
     D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
-    func_801D37F0(mode);
-    func_801D3570(mode);
+    shopLoadTables(mode);
+    shopLoop(mode);
     D_8006B43E = 1;
 }
 
-/* The trader, as func_801D2804. */
-void func_801D2C1C(s32 mode) {
+/* The trader, as shopMain. */
+void traderMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
@@ -155,13 +155,13 @@ void func_801D2C1C(s32 mode) {
         D_800E6908 = func_80041F6C(p);
     }
     D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
-    func_801D69A8(mode);
-    func_801D66E8(mode);
+    traderLoadTables(mode);
+    traderLoop(mode);
     D_8006B43E = 1;
 }
 
-/* The smith, as func_801D2804. */
-void func_801D3034(s32 mode) {
+/* The smith, as shopMain. */
+void smithMain(s32 mode) {
     Resource *p;
     DRAWENV *d1;
 
@@ -228,13 +228,13 @@ void func_801D3034(s32 mode) {
         D_800E6908 = func_80041F6C(p);
     }
     D_800E6968 = func_80041F6C(func_80041F0C(7, 0x7373656D)); /* "mess" */
-    func_801D8F48(mode);
-    func_801D8844(mode);
+    smithLoadTables(mode);
+    smithLoop(mode);
     D_8006B43E = 1;
 }
 
 /* Show the picture that is ready; run at each VSync. */
-void func_801D344C(void) {
+void shopShowPicture(void) {
     s32 field;
 
     if (D_801DFD04 != 0 || DrawSync(1) != 0) {
@@ -262,12 +262,12 @@ void func_801D344C(void) {
 }
 
 /* Drawing is done: measure the time it took. */
-void func_801D3540(void) {
+void shopDrawDone(void) {
     D_801DFD14 = VSync(1) - D_801DFD18;
 }
 
 /* The element shop's main loop. */
-void func_801D3570(s32 mode) {
+void shopLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     MATRIX m = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } };
 
@@ -276,15 +276,15 @@ void func_801D3570(s32 mode) {
     s32 k = 0;
     s32 old, i;
 
-    cb = func_801D344C;
+    cb = shopShowPicture;
     D_801DFD08 = 0;
-    func_801DC6A8();
+    shopLoadPalette();
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
     D_801DFE98 = &D_8007EE88[0];
     DrawSync(0);
     D_801DFD04 = 0;
-    old = (s32)DrawSyncCallback(func_801D3540);
+    old = (s32)DrawSyncCallback(shopDrawDone);
     VSync(0);
     D_801DFD10 = GetODE() == 0;
     func_8003F920((s32 *)&cb);
@@ -301,12 +301,12 @@ void func_801D3570(s32 mode) {
         func_800307F8(D_801DFE98->ot + 2);
         func_80032FAC(&m);
         func_8003E444();
-        func_801DED8C(D_8007EE0C + 0xFF);
+        shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
-            func_801DEF10(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            func_801DEF10(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
         }
-        if (func_801D6230(0) != 0) {
+        if (shopFrame(0) != 0) {
             break;
         }
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
@@ -326,7 +326,7 @@ void func_801D3570(s32 mode) {
 }
 
 /* Load the tables of the element shop. */
-void func_801D37F0(s32 mode) {
+void shopLoadTables(s32 mode) {
     D_801DFFB8 = func_8003D8F4(0x180, 0, 6);
     func_8004582C(9);
     D_801DFFBC = func_8003D8F4(func_80044924(6), 0, 6);
@@ -347,7 +347,7 @@ void func_801D37F0(s32 mode) {
 }
 
 /* How many of an element a character has in the grid. One of those that get used up counts with its number. */
-s32 func_801D391C(s32 ch, s32 item, Element *tab) {
+s32 shopCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
@@ -379,20 +379,20 @@ s32 func_801D391C(s32 ch, s32 item, Element *tab) {
 }
 
 /* How many of an element are in use by all characters. */
-s32 func_801D3A78(s32 item, Element *elements) {
+s32 shopCountUsed(s32 item, Element *elements) {
     s32 n = 0;
     s32 i;
 
     for (i = 0; i < 0x2C; i++) {
         if (func_800DCA30(i) != 0) {
-            n += func_801D391C(i, item, elements);
+            n += shopCountInGrid(i, item, elements);
         }
     }
     return n;
 }
 
 /* How many of an element are not in use. */
-s32 func_801D3AEC(s32 id) {
+s32 shopCountFree(s32 id) {
     s32 r = 0;
     s32 i;
 
@@ -405,7 +405,7 @@ s32 func_801D3AEC(s32 id) {
 }
 
 /* The element the cursor is on, 0: none. */
-s32 func_801D3B2C(void) {
+s32 shopChosen(void) {
     s32 v = D_801DFFB8[D_801DFEAC + D_801DFD28];
 
     if (v == -1) {
@@ -415,7 +415,7 @@ s32 func_801D3B2C(void) {
 }
 
 /* Element n of the list, 0: none. */
-s32 func_801D3B70(s32 i) {
+s32 shopListItem(s32 i) {
     s32 v = D_801DFFB8[i];
 
     if (v == -1) {
@@ -425,24 +425,24 @@ s32 func_801D3B70(s32 i) {
 }
 
 /* Price of n of the chosen element. */
-s32 func_801D3B9C(s32 n) {
-    return D_801DFFC0[func_801D3B2C()].price * n;
+s32 shopPrice(s32 n) {
+    return D_801DFFC0[shopChosen()].price * n;
 }
 
 /* Fill D_801DFFD8: how many of an element each character uses. */
-void func_801D3BE0(s32 a, Element *b) {
+void shopFillUsed(s32 a, Element *b) {
     s32 i, *p;
 
     i = 0;
     p = D_801DFFD8;
     do {
-        *p++ = func_801D391C(i, a, b);
+        *p++ = shopCountInGrid(i, a, b);
         i++;
     } while (i < 0x2C);
 }
 
 /* Add them up. */
-s32 func_801D3C4C(void) {
+s32 shopSumUsed(void) {
     s32 i, sum, *p;
 
     sum = 0;
@@ -460,7 +460,7 @@ s32 func_801D3C4C(void) {
 }
 
 /* Take cnt of an element out of a character's grid. */
-void func_801D3CC0(s32 a, s32 item, Element *tbl, s32 cnt) {
+void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
     s32 n = 0;
     s32 i, j, c;
     u16 *p = D_8006EBC8.chars[a].h30;
@@ -497,17 +497,17 @@ void func_801D3CC0(s32 a, s32 item, Element *tbl, s32 cnt) {
 }
 
 /* Take out what was chosen on the page of the characters: the difference to D_801DFFD8. */
-void func_801D3E6C(void) {
+void shopTakeFromAll(void) {
     s32 i, d;
 
     for (i = 0; i < 0x2C; i++) {
-        d = func_801D391C(i, func_801D3B2C(), D_801DFFBC) - D_801DFFD8[i];
-        func_801D3CC0(i, func_801D3B2C(), D_801DFFBC, d);
+        d = shopCountInGrid(i, shopChosen(), D_801DFFBC) - D_801DFFD8[i];
+        shopTakeFromGrid(i, shopChosen(), D_801DFFBC, d);
     }
 }
 
 /* Make the list of what this shop sells. */
-void func_801D3EFC(s16 *a0, s16 *a1) {
+void shopMakeBuyList(s16 *a0, s16 *a1) {
     s32 i, m;
 
     D_801DFFC4 = 0;
@@ -527,7 +527,7 @@ void func_801D3EFC(s16 *a0, s16 *a1) {
 
 /* Make the list of what can be sold: all elements not in use, then those only in grids. It does not return
  * a value though declared so. */
-s32 func_801D3F80(s16 *o) {
+s32 shopMakeSellList(s16 *o) {
     s32 i, j, b, n, q, k, m;
     u16 v;
 
@@ -580,7 +580,7 @@ s32 func_801D3F80(s16 *o) {
 }
 
 /* Draw an amount of money: up to nine digits with commas, then the sign for it. */
-void func_801D4200(s32 x, s32 y, s32 n) {
+void shopDrawMoney(s32 x, s32 y, s32 n) {
     u8 s0[8];
     u8 s1[8];
     u8 s2[8];
@@ -619,33 +619,33 @@ void func_801D4200(s32 x, s32 y, s32 n) {
         ((u8 *)&u)[1] = s2[1];
         ((u8 *)&u)[2] = s2[2];
     }
-    func_801DDCC8(x, y, (u8 *)&u, D_8007EE0C + 4);
-    func_801DDEA4(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
+    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, D_8007EE0C + 4);
+    shopDrawPart(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
 }
 
 const u8 D_801DF448[] = "%4d";
 
 /* The window about the chosen element: how many there are, what it does, color, level, target. */
-void func_801D4408(void) {
+void shopDrawInfo(void) {
     u8 a[8];
     u8 b[8];
     s32 id, i, k, x, y;
     u8 *s;
 
-    func_801DDEA4(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x95), 0x12E, 0x9E, 0x808080);
+    shopDrawPart(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x95), 0x12E, 0x9E, 0x808080);
     y = 0x4E;
     x = 0x12A;
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x96), 0x12E, 0xB0, 0x808080);
-    func_801D3B2C();
+    shopDrawText(shopMessage(D_800E6968, 0x96), 0x12E, 0xB0, 0x808080);
+    shopChosen();
     func_80029684(a, D_801DF448, D_801DFFCC);
-    func_801DDCC8(0x1A2, 0xA0, a, D_8007EE0C + 5);
+    shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, D_8007EE0C + 5);
     func_80029684(a, D_801DF448, D_801DFFC8);
-    func_801DDCC8(0x1A2, 0xB2, a, D_8007EE0C + 5);
-    id = func_801D3B2C();
+    shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, D_8007EE0C + 5);
+    id = shopChosen();
     if (id > 0) {
-        func_801DCA78(func_801DDE48(2, id * 3 + 1), x, 0x72, 0x808080);
-        func_801DCA78(func_801DDE48(2, id * 3 + 2), x, 0x84, 0x808080);
+        shopDrawName(shopArchiveText(2, id * 3 + 1), x, 0x72, 0x808080);
+        shopDrawName(shopArchiveText(2, id * 3 + 2), x, 0x84, 0x808080);
         if (D_801DFFBC[id].flags < 0) {
             s32 f = D_801DFFBC[id].color;
 
@@ -657,45 +657,45 @@ void func_801D4408(void) {
             if ((f & 0xFC) == 0xFC) {
                 k = 7;
             }
-            func_801DCEB8(func_801DDE90(D_800E6968, 0xA4), x, y + 0x12, 0x808080);
-            func_801DCEB8(func_801DDE90(D_800E6968, k + 0xA5), x + func_801DCC60(func_801DDE90(D_800E6968, 0xA4)), y + 0x12, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0xA4), x, y + 0x12, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, k + 0xA5), x + shopTextWidth(shopMessage(D_800E6968, 0xA4)), y + 0x12, 0x808080);
         } else if (D_801DFFBC[id].flags & 0x10) {
-            func_801DCEB8(func_801DDE90(D_800E6968, 0xA3), 0x12A, 0x60, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0xA3), 0x12A, 0x60, 0x808080);
         }
-        func_801DCEB8("Lv", x, y, 0x808080);
+        shopDrawText("Lv", x, y, 0x808080);
         func_80029684(b, "%1d", D_801DFFBC[id].level);
-        func_801DDCF0(x + 0x20, y, b, D_8007EE0C + 5, 0x808080);
-        func_801DDEA4(x + 0x34, y - 2, D_801DFE90, 1, D_8007EE0C + 5, 0, 0x808080);
-        func_801DDEA4(x + 0x34, y + 4, D_801DFE90, 2, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawFontDigits(x + 0x20, y, b, D_8007EE0C + 5, 0x808080);
+        shopDrawPart(x + 0x34, y - 2, D_801DFE90, 1, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawPart(x + 0x34, y + 4, D_801DFE90, 2, D_8007EE0C + 5, 0, 0x808080);
         func_80029684(b, "%1d", D_801DFFBC[id].range & 0xF);
-        func_801DDCF0(x + 0x3C, y, b, D_8007EE0C + 5, 0x808080);
+        shopDrawFontDigits(x + 0x3C, y, b, D_8007EE0C + 5, 0x808080);
         x = 0x17A;
         if (D_801DFFBC[id].target & 4) {
-            s = func_801DDE90(D_800E6968, 0xA1);
+            s = shopMessage(D_800E6968, 0xA1);
         } else if ((D_801DFFBC[id].target & 0xC0) == 0xC0) {
             if (D_801DFFBC[id].target & 0x10) {
-                s = func_801DDE90(D_800E6968, 0x9F);
+                s = shopMessage(D_800E6968, 0x9F);
             } else {
-                s = func_801DDE90(D_800E6968, 0xA0);
+                s = shopMessage(D_800E6968, 0xA0);
             }
         } else if (D_801DFFBC[id].target & 0x80) {
             if (D_801DFFBC[id].target & 0x10) {
-                s = func_801DDE90(D_800E6968, 0x9B);
+                s = shopMessage(D_800E6968, 0x9B);
             } else {
-                s = func_801DDE90(D_800E6968, 0x9D);
+                s = shopMessage(D_800E6968, 0x9D);
             }
         } else if (D_801DFFBC[id].target & 0x10) {
-            s = func_801DDE90(D_800E6968, 0x9C);
+            s = shopMessage(D_800E6968, 0x9C);
         } else {
-            s = func_801DDE90(D_800E6968, 0x9E);
+            s = shopMessage(D_800E6968, 0x9E);
         }
-        func_801DCEB8(s, x, y, 0x808080);
+        shopDrawText(s, x, y, 0x808080);
     }
 }
 
 /* The list of elements with prices; md: 0: to buy, 1: to sell (a quarter). Two names are drawn each frame until
  * all 11 are there. It does not return a value though declared so. */
-s32 func_801D4884(s32 sel, s32 md) {
+s32 shopDrawList(s32 sel, s32 md) {
     s32 unused[2]; /* FAKE: unused stack slot */
     u8 s[0x28];
     u8 w[0x70];
@@ -705,8 +705,8 @@ s32 func_801D4884(s32 sel, s32 md) {
     u8 *q;
     s32 x2, y2, z, m;
 
-    func_801DDEA4(x, y, D_801DFE30[0], 0x84, D_8007EE0C + 5, 0, 0x808080);
-    func_801D4408();
+    shopDrawPart(x, y, D_801DFE30[0], 0x84, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawInfo();
     if (D_801DFEAC + 0xB < D_801DFFC4)
         func_800DDE50(0x11D, 0x133, 0, 1, D_801DFE30[7]);
     if (D_801DFEAC > 0)
@@ -721,22 +721,22 @@ s32 func_801D4884(s32 sel, s32 md) {
                 break;
             if (i == sel)
                 c = 0x7A6AA5;
-            n = func_801D3B70(D_801DFEAC + i);
+            n = shopListItem(D_801DFEAC + i);
             if (n > 0) {
-                q = func_801DDE48(4, n);
-                func_801DCA78(q, x2 + (0x80 - func_801DC714(func_801DDE48(4, n))) / 2, y2, c);
+                q = shopArchiveText(4, n);
+                shopDrawName(q, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, c);
                 if (md == 0)
                     func_80029684(s, "%5d", D_801DFFC0[n].price);
                 else
                     func_80029684(s, "%5d", D_801DFFC0[n].price / 4);
-                func_801DDB38(x2 + 0x98, y2, s, D_8007EE0C + 5);
+                shopDrawDigitsWhite(x2 + 0x98, y2, s, D_8007EE0C + 5);
                 m = D_801DFFBC[n].color;
                 for (j = 2; j < 8; j++) {
                     if ((m >> j) & 1)
                         k = j - 2;
                 }
                 z = i * 0x18 + 0xF;
-                func_801DDEA4(x + 0x16, y + z, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, 0x707070);
+                shopDrawPart(x + 0x16, y + z, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, 0x707070);
             }
         }
     }
@@ -753,28 +753,28 @@ s32 func_801D4884(s32 sel, s32 md) {
 }
 
 /* Draw sign 10 and a number of two digits. */
-void func_801D4BEC(s32 x, s32 y, s32 n, s32 col) {
+void shopDrawTimes(s32 x, s32 y, s32 n, s32 col) {
     s32 tens, ones;
 
     tens = n / 10;
     ones = n - tens * 10;
-    func_801DDEA4(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
     if (tens != 0) {
-        func_801DDEA4(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
 }
 
 /* Buying: 0: choose an element, 1: how many. */
-void func_801D4CF0(void) {
+void shopBuy(void) {
     u8 buf[8];
 
     switch (D_801DFEA4) {
     case 0:
-        func_801DDF5C(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
-        func_801DCEB8(func_801DDE90(D_800E6968, 1), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 1), D_801DFD20, D_801DFD24, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801DFEA8 = 11;
             D_801DFD28--;
             if (D_801DFD28 < 0) {
@@ -787,13 +787,13 @@ void func_801D4CF0(void) {
                 }
                 D_801DFD28 = 0;
             }
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
         }
         if ((PAD.repeat & PAD_DOWN) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 < D_801DFFC4 - 1) {
             D_801DFD28++;
-            if (func_801D3B2C()) {
-                func_801DF3C4(1);
+            if (shopChosen()) {
+                shopSound(1);
                 D_801DFEA8 = 11;
             }
             if (D_801DFD28 >= 11) {
@@ -805,76 +805,76 @@ void func_801D4CF0(void) {
                     D_801DFEAC = D_801DFFC4 - 11;
                 }
                 D_801DFD28 = 10;
-            } else if (func_801D3B2C() == 0) {
+            } else if (shopChosen() == 0) {
                 D_801DFD28--;
             }
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
         }
         if ((PAD.pressed & PAD_OK) && D_801DFEA8 >= 13) {
-            if (func_801D3B9C(1) > D_8006EBC8.money) {
-                func_801DF3C4(0x18);
+            if (shopPrice(1) > D_8006EBC8.money) {
+                shopSound(0x18);
             } else {
-                func_801DF3C4(8);
+                shopSound(8);
                 D_801DFEA4++;
             }
         }
         if ((PAD.pressed & PAD_CANCEL) && D_801DFEA8 >= 13) {
-            func_801DF3C4(6);
+            shopSound(6);
             D_801DFD1C = 0;
             D_801DFEA4 = 0;
         }
-        func_801D4884(D_801DFD28, 0);
+        shopDrawList(D_801DFD28, 0);
         break;
     case 1:
-        func_801D4884(D_801DFD28, 0);
-        func_801DDF5C(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
-        func_801DDEA4(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        shopDrawList(D_801DFD28, 0);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
+        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
         func_80029684(buf, D_801DF458, D_801DFD34);
-        func_801DDB38(0x19E, 0xD6, buf, D_8007EE0C + 5);
-        func_801D4200(0x16E, 0xED, func_801D3B9C(D_801DFD34));
-        func_801DCEB8(func_801DDE90(D_800E6968, 3), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD34));
+        shopDrawText(shopMessage(D_800E6968, 3), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            D_8006EBC8.money -= func_801D3B9C(D_801DFD34);
+            D_8006EBC8.money -= shopPrice(D_801DFD34);
             while (--D_801DFD34 != -1) {
-                func_800DD6F0(func_801D3B2C());
+                func_800DD6F0(shopChosen());
             }
             D_801DFEA4 = 0;
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(5);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(5);
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFEA4 = 0;
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(6);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
             D_801DFD34 += 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
             D_801DFD34 -= 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
             D_801DFD34 -= 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
             D_801DFD34 += 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (D_801DFD34 <= 0) {
             D_801DFD34 = 1;
         }
-        if (func_801D3AEC(func_801D3B2C()) + D_801DFD34 >= 100) {
-            D_801DFD34 = 99 - func_801D3AEC(func_801D3B2C());
+        if (shopCountFree(shopChosen()) + D_801DFD34 >= 100) {
+            D_801DFD34 = 99 - shopCountFree(shopChosen());
         }
-        while (D_8006EBC8.money < func_801D3B9C(D_801DFD34)) {
+        while (D_8006EBC8.money < shopPrice(D_801DFD34)) {
             D_801DFD34--;
         }
         break;
@@ -885,7 +885,7 @@ const u8 D_801DF458[] = "%2d";
 
 /* Selling: 0: choose an element, 1: how many; if more are wanted than are free, 2: message, 3, 4: take them
  * from the characters. */
-void func_801D53DC(void) {
+void shopSell(void) {
     u8 buf[8];
     u8 buf2[8];
     s32 i, x, y, col;
@@ -898,8 +898,8 @@ void func_801D53DC(void) {
 
     switch (D_801DFEA4) {
     case 0:
-        func_801DDF5C(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
-        func_801DCEB8(func_801DDE90(D_800E6968, 2), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 2), D_801DFD20, D_801DFD24, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801DFEA8 >= 11 && D_801DFEAC + D_801DFD28 > 0) {
             D_801DFD28--;
             D_801DFEA8 = 11;
@@ -913,14 +913,14 @@ void func_801D53DC(void) {
                 }
                 D_801DFD28 = 0;
             }
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(1);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(1);
         }
         if ((PAD.repeat & PAD_DOWN) && D_801DFEA8 >= 11) {
             D_801DFD28++;
-            if (func_801D3B2C()) {
-                func_801DF3C4(1);
+            if (shopChosen()) {
+                shopSound(1);
                 D_801DFEA8 = 11;
             }
             if (D_801DFD28 >= 11) {
@@ -932,42 +932,42 @@ void func_801D53DC(void) {
                     D_801DFEAC = D_801DFFC4 - 11;
                 }
                 D_801DFD28 = 10;
-            } else if (func_801D3B2C() == 0) {
+            } else if (shopChosen() == 0) {
                 D_801DFD28--;
             }
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
         }
         if ((PAD.pressed & PAD_OK) && D_801DFEA8 >= 13) {
             D_801DFD3C = 0;
             D_801DFD38 = 0;
             D_801DFEA4++;
-            func_801DF3C4(8);
+            shopSound(8);
         }
         if ((PAD.pressed & PAD_CANCEL) && D_801DFEA8 >= 13) {
             D_801DFD1C = 0;
-            func_801DF3C4(6);
+            shopSound(6);
             D_801DFEA4 = 0;
         }
-        func_801D4884(D_801DFD28, 1);
+        shopDrawList(D_801DFD28, 1);
         break;
     case 1:
-        D_801DFFC8 = func_801D3AEC(func_801D3B2C()) - D_801DFD38;
-        func_801D4884(D_801DFD28, 1);
-        func_801DDF5C(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
-        func_801DDEA4(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
+        shopDrawList(D_801DFD28, 1);
+        shopDrawCursor(0x14, D_801DFD28 * 24 + 0x34, 0, D_8007EE0C + 4);
+        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
         func_80029684(buf, D_801DF458, D_801DFD38);
-        func_801DDB38(0x19E, 0xD6, buf, D_8007EE0C + 5);
-        func_801D4200(0x16E, 0xED, func_801D3B9C(D_801DFD38) / 4);
-        func_801DCEB8(func_801DDE90(D_800E6968, 4), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD38) / 4);
+        shopDrawText(shopMessage(D_800E6968, 4), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            D_8006EBC8.money += func_801D3B9C(D_801DFD38) / 4;
+            D_8006EBC8.money += shopPrice(D_801DFD38) / 4;
             while (--D_801DFD38 != -1) {
-                func_800DD68C(func_801D3B2C());
+                func_800DD68C(shopChosen());
             }
-            func_801D3F80(D_801DFFB8);
+            shopMakeSellList(D_801DFFB8);
             func_800DC498(0x20, 0xB);
             func_800DC624();
             D_801DFEA8 = 0;
@@ -975,39 +975,39 @@ void func_801D53DC(void) {
             D_801DFD28 = 0;
             D_801DFD38 = 0;
             D_801DFEA4 = 0;
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(5);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(5);
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFEA4 = 0;
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(6);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
             D_801DFD38 += 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
             D_801DFD38 -= 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
             D_801DFD38 -= 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
             D_801DFD38 += 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (D_801DFD38 <= 0) {
             D_801DFD38 = 1;
         }
-        if (func_801D3AEC(func_801D3B2C()) < D_801DFD38) {
-            D_801DFD38 = func_801D3AEC(func_801D3B2C());
-            if (func_801D3A78(func_801D3B2C(), D_801DFFBC) > 0) {
-                func_801D3BE0(func_801D3B2C(), D_801DFFBC);
+        if (shopCountFree(shopChosen()) < D_801DFD38) {
+            D_801DFD38 = shopCountFree(shopChosen());
+            if (shopCountUsed(shopChosen(), D_801DFFBC) > 0) {
+                shopFillUsed(shopChosen(), D_801DFFBC);
                 D_801DFD3C = 0;
                 D_801DFD40 = 0;
                 D_801DFD30 = 0;
@@ -1019,18 +1019,18 @@ void func_801D53DC(void) {
     case 2:
     case 3:
     case 4:
-        D_801DFFC8 = func_801D3AEC(func_801D3B2C()) - D_801DFD38;
-        func_801D3C4C();
-        func_801D4408();
-        func_801DDEA4(x0, y0, D_801DFE30[0], 0x87, D_8007EE0C + 5, 0, 0x808080);
-        func_801DDEA4(x1, y1, D_801DFE30[0], 0x8C, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x98), x1 + 0x18, y1 + 0xC, 0x808080);
-        func_801DDEA4(x2, y2, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x97), x2 + 8, y2 + 0x20, 0x808080);
+        D_801DFFC8 = shopCountFree(shopChosen()) - D_801DFD38;
+        shopSumUsed();
+        shopDrawInfo();
+        shopDrawPart(x0, y0, D_801DFE30[0], 0x87, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawPart(x1, y1, D_801DFE30[0], 0x8C, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x98), x1 + 0x18, y1 + 0xC, 0x808080);
+        shopDrawPart(x2, y2, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x97), x2 + 8, y2 + 0x20, 0x808080);
         func_80029684(buf2, D_801DF448, D_801DFD38 + D_801DFD3C);
-        func_801DDB38(x2 + 0x30, y2 + 0xE, buf2, D_8007EE0C + 5);
-        func_801D4200(x2 + 0x18, y2 + 0x25, func_801D3B9C(D_801DFD38 + D_801DFD3C) / 4);
+        shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, D_8007EE0C + 5);
+        shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(D_801DFD38 + D_801DFD3C) / 4);
         for (i = 0; i < 44; i++) {
             col = 0x808080;
             if (func_800DCA30(i)) {
@@ -1042,31 +1042,31 @@ void func_801D53DC(void) {
                 }
                 if (D_801DFFD8[i] != 0) {
                     col = 0x4E77;
-                    func_801D4BEC(x + 0x60, y, D_801DFFD8[i], 0x808080);
+                    shopDrawTimes(x + 0x60, y, D_801DFFD8[i], 0x808080);
                 }
                 if (i == 0 && (D_8006EBC8.chars[0].element & 0x10)) {
-                    func_801DCEB8("Lynx", x, y, col);
+                    shopDrawText("Lynx", x, y, col);
                 } else {
-                    func_801DCA78(D_8006EBC8.names[i].b, x, y, col);
+                    shopDrawName(D_8006EBC8.names[i].b, x, y, col);
                 }
             }
         }
         if (D_801DFEA4 == 3) {
             if (D_801DFD30 == 0) {
                 if (D_801DFD2C < 22) {
-                    func_801DDF5C(x0 - 4, y0 + D_801DFD2C * 16 + 0xD, 1, D_8007EE0C + 4);
+                    shopDrawCursor(x0 - 4, y0 + D_801DFD2C * 16 + 0xD, 1, D_8007EE0C + 4);
                 } else {
-                    func_801DDF5C(x0 + 0x7C, y0 + (D_801DFD2C - 22) * 16 + 0xD, 1, D_8007EE0C + 4);
+                    shopDrawCursor(x0 + 0x7C, y0 + (D_801DFD2C - 22) * 16 + 0xD, 1, D_8007EE0C + 4);
                 }
             } else {
-                func_801DDF5C(x1 + 2, y1 + 0xD, 1, D_8007EE0C + 4);
+                shopDrawCursor(x1 + 2, y1 + 0xD, 1, D_8007EE0C + 4);
             }
-            func_801DCEB8(func_801DDE90(D_800E6968, 6), D_801DFD20, D_801DFD24, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 6), D_801DFD20, D_801DFD24, 0x808080);
             if (D_801DFD30 == 0) {
                 if ((PAD.repeat & PAD_OK) && func_800DCA30(D_801DFD2C) && D_801DFFD8[D_801DFD2C] > 0) {
                     D_801DFFD8[D_801DFD2C]--;
                     D_801DFD3C++;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
                 if (PAD.repeat & PAD_UP) {
                     D_801DFD2C--;
@@ -1074,7 +1074,7 @@ void func_801D53DC(void) {
                         D_801DFD30 = 1;
                     if (D_801DFD2C == 21)
                         D_801DFD30 = 1;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
                 if (PAD.repeat & PAD_DOWN) {
                     D_801DFD2C++;
@@ -1082,24 +1082,24 @@ void func_801D53DC(void) {
                         D_801DFD30 = 1;
                     if (D_801DFD2C == 22)
                         D_801DFD30 = 1;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
                 if (PAD.repeat & (PAD_LEFT | PAD_RIGHT)) {
                     if (D_801DFD2C < 22)
                         D_801DFD2C += 22;
                     else
                         D_801DFD2C -= 22;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
             } else {
                 if (PAD.pressed & PAD_OK) {
-                    func_801D3E6C();
+                    shopTakeFromAll();
                     D_801DFD38 += D_801DFD3C;
-                    D_8006EBC8.money += func_801D3B9C(D_801DFD38) / 4;
+                    D_8006EBC8.money += shopPrice(D_801DFD38) / 4;
                     while (--D_801DFD38 != -1) {
-                        func_800DD68C(func_801D3B2C());
+                        func_800DD68C(shopChosen());
                     }
-                    func_801D3F80(D_801DFFB8);
+                    shopMakeSellList(D_801DFFB8);
                     func_800DC498(0x20, 0xB);
                     func_800DC624();
                     D_801DFEA8 = 0;
@@ -1107,30 +1107,30 @@ void func_801D53DC(void) {
                     D_801DFD28 = 0;
                     D_801DFD38 = 0;
                     D_801DFEA4 = 0;
-                    func_801DF3C4(5);
+                    shopSound(5);
                 }
                 if (PAD.repeat & PAD_UP) {
                     D_801DFD2C = 43;
                     D_801DFD30 = 0;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
                 if (PAD.repeat & PAD_DOWN) {
                     D_801DFD2C = 0;
                     D_801DFD30 = 0;
-                    func_801DF3C4(1);
+                    shopSound(1);
                 }
             }
         } else {
-            func_801DCEB8(func_801DDE90(D_800E6968, 5), D_801DFD20, D_801DFD24, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 5), D_801DFD20, D_801DFD24, 0x808080);
             if (++D_801DFD40 > 120) {
                 D_801DFEA4++;
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFEA4 = 0;
-            D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-            D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
-            func_801DF3C4(6);
+            D_801DFFC8 = shopCountFree(shopChosen());
+            D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
+            shopSound(6);
         }
         break;
     }
@@ -1139,37 +1139,37 @@ void func_801D53DC(void) {
 static const u8 ttl[0x10] = "ELEMENT SHOP\0\314\320h";
 
 /* One frame of the element shop; 1: leave it. */
-s32 func_801D6230(s32 a) {
+s32 shopFrame(s32 a) {
     s32 k;
 
     switch (D_801DFD1C) {
     case 1:
-        func_801D4CF0();
+        shopBuy();
         break;
     case 2:
-        func_801D53DC();
+        shopSell();
         break;
     case 0:
-        func_801DDEA4(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(ttl, (0xB8 - func_801DCC60(ttl)) / 2 + 0x114, 0x92, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0), D_801DFD20, D_801DFD24, 0x808080);
+        shopDrawPart(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(ttl, (0xB8 - shopTextWidth(ttl)) / 2 + 0x114, 0x92, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0), D_801DFD20, D_801DFD24, 0x808080);
         if (PAD.repeat & PAD_UP) {
             if (--D_801DFD08 < 0) {
                 D_801DFD08 = 1;
             }
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
             if (++D_801DFD08 >= 2) {
                 D_801DFD08 = 0;
             }
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.pressed & PAD_OK) {
-            func_801DF3C4(8);
+            shopSound(8);
             switch (D_801DFD08) {
             case 0:
-                func_801D3EFC(D_801DFEA0, D_801DFFB8);
+                shopMakeBuyList(D_801DFEA0, D_801DFFB8);
                 func_800DC498(0x20, 0xB);
                 func_800DC624();
                 D_801DFEA8 = 0;
@@ -1177,11 +1177,11 @@ s32 func_801D6230(s32 a) {
                 D_801DFD28 = 0;
                 D_801DFEAC = 0;
                 D_801DFD34 = 0;
-                D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-                D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
+                D_801DFFC8 = shopCountFree(shopChosen());
+                D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
                 break;
             case 1:
-                func_801D3F80(D_801DFFB8);
+                shopMakeSellList(D_801DFFB8);
                 func_800DC498(0x20, 0xB);
                 func_800DC624();
                 D_801DFEA8 = 0;
@@ -1189,8 +1189,8 @@ s32 func_801D6230(s32 a) {
                 D_801DFEAC = 0;
                 D_801DFD38 = 0;
                 D_801DFD1C = 2;
-                D_801DFFC8 = func_801D3AEC(func_801D3B2C());
-                D_801DFFCC = func_801D3A78(func_801D3B2C(), D_801DFFBC);
+                D_801DFFC8 = shopCountFree(shopChosen());
+                D_801DFFCC = shopCountUsed(shopChosen(), D_801DFFBC);
                 break;
             }
         }
@@ -1216,12 +1216,12 @@ s32 func_801D6230(s32 a) {
     } else {
         k = 5;
     }
-    func_801DE288(D_801DFD08, D_8007EE0C + 6, k);
+    shopDrawColumn(D_801DFD08, D_8007EE0C + 6, k);
     return 0;
 }
 
 /* Show the picture that is ready; run at each VSync. */
-void func_801D65C4(void) {
+void traderShowPicture(void) {
     s32 field;
 
     if (D_801DFD04 != 0 || DrawSync(1) != 0) {
@@ -1249,12 +1249,12 @@ void func_801D65C4(void) {
 }
 
 /* Drawing is done: measure the time it took. */
-void func_801D66B8(void) {
+void traderDrawDone(void) {
     D_801DFD50 = VSync(1) - D_801DFD54;
 }
 
 /* The trader's main loop. */
-void func_801D66E8(s32 mode) {
+void traderLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     static const MATRIX m0 = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } }; /* own copy: this was a separate source file */
     MATRIX m = m0;
@@ -1268,15 +1268,15 @@ void func_801D66E8(s32 mode) {
     D_801E009C = func_8003D8F4(func_80044924(0xB), 0, 6);
     func_80045F14(0xB, D_801E009C, 0);
     func_80044EE0(0);
-    cb = func_801D65C4;
+    cb = traderShowPicture;
     D_801DFD44 = 0;
-    func_801DC6A8();
+    shopLoadPalette();
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
     D_801E0098 = &D_8007EE88[0];
     DrawSync(0);
     D_801DFD04 = 0;
-    old = (s32)DrawSyncCallback(func_801D66B8);
+    old = (s32)DrawSyncCallback(traderDrawDone);
     VSync(0);
     D_801DFD4C = GetODE() == 0;
     func_8003F920((s32 *)&cb);
@@ -1293,12 +1293,12 @@ void func_801D66E8(s32 mode) {
         func_800307F8(D_801E0098->ot + 2);
         func_80032FAC(&m);
         func_8003E444();
-        func_801DED8C(D_8007EE0C + 0xFF);
+        shopDrawBackground(D_8007EE0C + 0xFF);
         if (k != 6) {
-            func_801DEF10(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            func_801DEF10(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
         }
-        if (func_801D84CC(0) != 0) {
+        if (traderFrame(0) != 0) {
             break;
         }
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
@@ -1318,7 +1318,7 @@ void func_801D66E8(s32 mode) {
 }
 
 /* Load the tables of the trader. */
-void func_801D69A8(s32 mode) {
+void traderLoadTables(s32 mode) {
     void *elements, *uses, *trades;
 
     D_801E01C4 = func_8003D8F4(0x180, 0, 6);
@@ -1341,8 +1341,8 @@ void func_801D69A8(s32 mode) {
     D_801E00A4 = D_801E00A0 + D_800E21EC * 0x10;
 }
 
-/* As func_801D391C. */
-s32 func_801D6AE0(s32 ch, s32 item, Element *tab) {
+/* As shopCountInGrid. */
+s32 traderCountInGrid(s32 ch, s32 item, Element *tab) {
     s32 k = 0;
     s32 n = 0;
     s32 i, j, v;
@@ -1373,21 +1373,21 @@ s32 func_801D6AE0(s32 ch, s32 item, Element *tab) {
     return n;
 }
 
-/* As func_801D3A78; not used. */
-s32 func_801D6C3C(s32 item, Element *elements) {
+/* As shopCountUsed; not used. */
+s32 traderCountUsed(s32 item, Element *elements) {
     s32 n = 0;
     s32 i;
 
     for (i = 0; i < 0x2C; i++) {
         if (func_800DCA30(i) != 0) {
-            n += func_801D6AE0(i, item, elements);
+            n += traderCountInGrid(i, item, elements);
         }
     }
     return n;
 }
 
 /* How many of an element are not in use. */
-s32 func_801D6CB0(s32 id) {
+s32 traderCountFree(s32 id) {
     s32 r = 0;
     s32 i;
 
@@ -1400,7 +1400,7 @@ s32 func_801D6CB0(s32 id) {
 }
 
 /* How many of an item there are. */
-s32 func_801D6CF0(s32 id) {
+s32 traderCountItem(s32 id) {
     s32 r = 0;
     s32 i;
 
@@ -1413,7 +1413,7 @@ s32 func_801D6CF0(s32 id) {
 }
 
 /* The element the cursor is on, 0: none. */
-s32 func_801D6D30(void) {
+s32 traderChosenElement(void) {
     s32 v = D_801E01C0[D_801E00B0 + D_801DFD80];
 
     if (v == -1) {
@@ -1423,7 +1423,7 @@ s32 func_801D6D30(void) {
 }
 
 /* The item chosen, 0: none. */
-s32 func_801D6D74(void) {
+s32 traderChosenItem(void) {
     s32 v = D_801E01C4[D_801DFD7C];
 
     if (v == -1) {
@@ -1433,7 +1433,7 @@ s32 func_801D6D74(void) {
 }
 
 /* Element n of the list, 0: none. */
-s32 func_801D6DA8(s32 i) {
+s32 traderListElement(s32 i) {
     s32 v = D_801E01C0[i];
 
     if (v == -1) {
@@ -1443,24 +1443,24 @@ s32 func_801D6DA8(s32 i) {
 }
 
 /* Price of n of the chosen element; not used. */
-s32 func_801D6DD4(s32 n) {
-    return D_801E01CC[func_801D6D30()].price * n;
+s32 traderPrice(s32 n) {
+    return D_801E01CC[traderChosenElement()].price * n;
 }
 
-/* As func_801D3BE0; not used. */
-void func_801D6E18(s32 a, Element *b) {
+/* As shopFillUsed; not used. */
+void traderFillUsed(s32 a, Element *b) {
     s32 i, *p;
 
     i = 0;
     p = D_801E01E8;
     do {
-        *p++ = func_801D6AE0(i, a, b);
+        *p++ = traderCountInGrid(i, a, b);
         i++;
     } while (i < 0x2C);
 }
 
 /* Number of a color (Element.color), 1 to 6, 0: none. */
-s32 func_801D6E84(u8 a0) {
+s32 traderColorNumber(u8 a0) {
     s32 r = 0;
     s32 i;
 
@@ -1471,8 +1471,8 @@ s32 func_801D6E84(u8 a0) {
     return r;
 }
 
-/* As func_801D3C4C; not used. */
-s32 func_801D6EBC(void) {
+/* As shopSumUsed; not used. */
+s32 traderSumUsed(void) {
     s32 i, sum, *p;
 
     sum = 0;
@@ -1490,11 +1490,11 @@ s32 func_801D6EBC(void) {
 }
 
 /* Take away the elements given. */
-void func_801D6F30(u8 *a0) {
+void traderTakeElements(u8 *a0) {
     s32 i, j, h;
 
     for (i = 0; i < 0xC0; i++) {
-        h = func_801D6DA8(i);
+        h = traderListElement(i);
         if (h != 0) {
             for (j = 0; j < a0[i]; j++)
                 func_800DD68C(h);
@@ -1503,7 +1503,7 @@ void func_801D6F30(u8 *a0) {
 }
 
 /* Make the list of what this trader has. */
-void func_801D6FC8(Trade *a0, s16 *a1) {
+void traderMakeItemList(Trade *a0, s16 *a1) {
     s32 i, m;
 
     D_801E01D0 = 0;
@@ -1525,7 +1525,7 @@ void func_801D6FC8(Trade *a0, s16 *a1) {
 }
 
 /* Make the list of the elements that can be given. */
-void func_801D7044(s16 *a0) {
+void traderMakeElementList(s16 *a0) {
     s32 i, m;
 
     D_801E01D0 = 0;
@@ -1547,7 +1547,7 @@ void func_801D7044(s16 *a0) {
 }
 
 /* No elements given. */
-void func_801D70FC(u8 *counts) {
+void traderClearGiven(u8 *counts) {
     s32 i = 0xBF;
     u8 *p = counts + i;
 
@@ -1559,12 +1559,12 @@ void func_801D70FC(u8 *counts) {
 }
 
 /* Sum of the levels of the elements given. */
-s32 func_801D711C(u8 *counts) {
+s32 traderSumLevels(u8 *counts) {
     s32 sum = 0;
     s32 i, item;
 
     for (i = 0; i < 0xC0; i++) {
-        item = func_801D6DA8(i);
+        item = traderListElement(i);
         if (item != 0 && counts[i] != 0) {
             sum += D_801E01C8[item].level * counts[i];
         }
@@ -1573,33 +1573,33 @@ s32 func_801D711C(u8 *counts) {
 }
 
 /* Draw sign 10 and a number of two digits. */
-void func_801D71C4(s32 x, s32 y, s32 n, s32 col) {
+void traderDrawTimes(s32 x, s32 y, s32 n, s32 col) {
     s32 tens, ones;
 
     tens = n / 10;
     ones = n - tens * 10;
-    func_801DDEA4(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
     if (tens != 0) {
-        func_801DDEA4(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits. */
-void func_801D72C8(s32 x, s32 y, s32 n, s32 col) {
+void traderDrawNumber(s32 x, s32 y, s32 n, s32 col) {
     s32 tens, ones;
 
     tens = n / 10;
     ones = n - tens * 10;
-    func_801DDEA4(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
     if (tens != 0) {
-        func_801DDEA4(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
 }
 
 /* The window about the chosen item: how many there are, what the trader wants for it, what it is. */
-void func_801D73CC(void) {
+void traderDrawInfo(void) {
     u8 num[0x10];
     u8 num2[8];
     s32 x1, y1, x2, y2, r, k;
@@ -1610,34 +1610,34 @@ void func_801D73CC(void) {
     y1 = 0x46;
     x2 = 0x146;
     y2 = 0xC8;
-    func_801DDEA4(0x12C, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    func_801DDEA4(0x146, 0xC8, D_801DFE30[0], 0x91, D_8007EE0C + 5, 0, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x88), 0x134, 0xA6, 0x808080);
-    func_80029684(num, "%9d", func_801D6CF0(func_801D6D74()));
-    func_801DDCF0(0x17C, 0xA7, num, D_8007EE0C + 5, 0x808080);
+    shopDrawPart(0x12C, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(0x146, 0xC8, D_801DFE30[0], 0x91, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x88), 0x134, 0xA6, 0x808080);
+    func_80029684(num, "%9d", traderCountItem(traderChosenItem()));
+    shopDrawFontDigits(0x17C, 0xA7, num, D_8007EE0C + 5, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
-    r = func_801D6E84(p->color);
+    r = traderColorNumber(p->color);
     if (r != 0) {
-        func_801DCEB8(func_801DDE90(D_800E6968, r + 0xAA), 0x14E, 0xD2, 0x808080);
-        a = func_801DDE90(D_800E6968, 0x89);
-        func_801DCEB8(a, func_801DCC60(func_801DDE90(D_800E6968, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, r + 0xAA), 0x14E, 0xD2, 0x808080);
+        a = shopMessage(D_800E6968, 0x89);
+        shopDrawText(a, shopTextWidth(shopMessage(D_800E6968, r + 0xAA)) + 0x14E, 0xD2, 0x808080);
     } else {
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x8A), 0x14E, 0xD2, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x8A), 0x14E, 0xD2, 0x808080);
     }
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
     func_80029684(num2, D_801DF498, p->levels);
-    func_801DDCF0(x2, y2 + 0x1C, num2, D_8007EE0C + 5, 0x808080);
-    k = func_801D6D74() * 3;
-    func_801DCA78(func_801DDE90(D_801E009C, k), x1 + 8, y1 + 0x18, 0x808080);
-    func_801DCA78(func_801DDE90(D_801E009C, k + 1), x1 + 8, y1 + 0x28, 0x808080);
-    func_801DCA78(func_801DDE90(D_801E009C, k + 2), x1 + 8, y1 + 0x38, 0x808080);
+    shopDrawFontDigits(x2, y2 + 0x1C, num2, D_8007EE0C + 5, 0x808080);
+    k = traderChosenItem() * 3;
+    shopDrawName(shopMessage(D_801E009C, k), x1 + 8, y1 + 0x18, 0x808080);
+    shopDrawName(shopMessage(D_801E009C, k + 1), x1 + 8, y1 + 0x28, 0x808080);
+    shopDrawName(shopMessage(D_801E009C, k + 2), x1 + 8, y1 + 0x38, 0x808080);
 }
 
 /* The list of elements to give; those of a wrong color are dark. It does not return a value though declared so. */
-s32 func_801D7678(s32 sel, s32 a) {
+s32 traderDrawElements(s32 sel, s32 a) {
     u8 unused[0x18]; /* FAKE: unused stack slot */
     u8 buf[0x20];
     u8 s[0x38];
@@ -1646,7 +1646,7 @@ s32 func_801D7678(s32 sel, s32 a) {
     u16 x2 = 0x5A;
     u16 y0 = 0x20;
 
-    func_801DDEA4(x, 0x20, D_801DFE30[0], 0x93, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(x, 0x20, D_801DFE30[0], 0x93, D_8007EE0C + 5, 0, 0x808080);
     if (D_801E00B0 + 0xB < D_801E01D0) {
         func_800DDE50(0x128, 0x133, 0, 1, D_801DFE30[7]);
     }
@@ -1661,27 +1661,27 @@ s32 func_801D7678(s32 sel, s32 a) {
         if (D_801E00B0 + i >= D_801E01D0) {
             break;
         }
-        id = func_801D6DA8(D_801E00B0 + i);
+        id = traderListElement(D_801E00B0 + i);
         if (id > 0) {
             if (TRADE(D_801DFD7C)[0].color == 0 || (TRADE(D_801DFD7C)[0].color & D_801E01C8[id].color)) {
                 col = 0x808080;
             } else {
                 col = 0x404040;
             }
-            func_801DDEA4(x + 0x1E, t, D_801DFE30[0], 0x92, D_8007EE0C + 5, 0, col);
+            shopDrawPart(x + 0x1E, t, D_801DFE30[0], 0x92, D_8007EE0C + 5, 0, col);
             func_80029684(buf, D_801DF49C, D_801E01C8[id].level);
-            func_801DDB60(x + 0x2E, t, buf, col, D_8007EE0C + 5);
-            func_801D71C4(x2 + 0x9C, t, func_801D6CB0(id) - D_801E01BC[D_801E00B0 + i], col);
+            shopDrawSmallDigits(x + 0x2E, t, buf, col, D_8007EE0C + 5);
+            traderDrawTimes(x2 + 0x9C, t, traderCountFree(id) - D_801E01BC[D_801E00B0 + i], col);
             if (D_801E01BC[D_801E00B0 + i] != 0) {
-                func_801D72C8(x2 + 0xB4, t, D_801E01BC[D_801E00B0 + i], 0x7A6AA5);
+                traderDrawNumber(x2 + 0xB4, t, D_801E01BC[D_801E00B0 + i], 0x7A6AA5);
             }
-            func_801DCA78(func_801DDE48(4, id), x2 + (0x80 - func_801DC714(func_801DDE48(4, id))) / 2, t, col);
+            shopDrawName(shopArchiveText(4, id), x2 + (0x80 - shopNameWidth(shopArchiveText(4, id))) / 2, t, col);
             for (j = 2; j < 8; j++) {
                 if ((D_801E01C8[id].color >> j) & 1) {
                     k = j - 2;
                 }
             }
-            func_801DDEA4(x + 0x36, y0 + k2 + 4, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, col);
+            shopDrawPart(x + 0x36, y0 + k2 + 4, D_801DFE30[k + 1], 3, D_8007EE0C + 5, 0, col);
         }
     }
     if (D_801E00AC < 0xB) {
@@ -1703,7 +1703,7 @@ const u8 D_801DF49C[] = "%d";
 const u8 D_801DF4A0[4] = ":\0\xAD\xD9";
 
 /* The list of items and what they cost. It does not return a value though declared so. */
-s32 func_801D7A64(s32 sel, s32 a) {
+s32 traderDrawItems(s32 sel, s32 a) {
     u8 num[0x10];
     u8 buf[0x38];
     u8 s[0x70];
@@ -1714,8 +1714,8 @@ s32 func_801D7A64(s32 sel, s32 a) {
 
     x = 0x14;
     k = x + 0x20;
-    func_801DDEA4(x, 0x20, D_801DFE30[0], 0x90, D_8007EE0C + 5, 0, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x87), 0x24, 0x2C, 0x808080);
+    shopDrawPart(x, 0x20, D_801DFE30[0], 0x90, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x87), 0x24, 0x2C, 0x808080);
     i = 0;
     col = 0x808080;
     for (; i < 0x10; i++) {
@@ -1728,16 +1728,16 @@ s32 func_801D7A64(s32 sel, s32 a) {
         if (id == -1) {
             id = 0;
         }
-        strcpy(buf, func_801DDE48(0, id) + 1);
-        w = func_801DC714(buf) - 0x5C;
-        func_801DCA78(buf, k - w, t, 0x808080);
-        func_801DCEB8(D_801DF4A0, x + 0x7C, t, 0x808080);
-        r = func_801D6E84(TRADE(i)[0].color);
+        strcpy(buf, shopArchiveText(0, id) + 1);
+        w = shopNameWidth(buf) - 0x5C;
+        shopDrawName(buf, k - w, t, 0x808080);
+        shopDrawText(D_801DF4A0, x + 0x7C, t, 0x808080);
+        r = traderColorNumber(TRADE(i)[0].color);
         if (r != 0) {
-            func_801DDEA4(x + 0x80, t, D_801DFE30[0], 0x5A, D_8007EE0C + 5, 0, D_801DFD58[r - 1]);
+            shopDrawPart(x + 0x80, t, D_801DFE30[0], 0x5A, D_8007EE0C + 5, 0, D_801DFD58[r - 1]);
         }
         func_80029684(num, D_801DF49C, TRADE(i)[0].levels);
-        func_801DDCF0(x + 0x90, t, num, D_8007EE0C + 5, col);
+        shopDrawFontDigits(x + 0x90, t, num, D_8007EE0C + 5, col);
     }
     if (D_801E00AC < 0x10) {
         s[0] = 0;
@@ -1752,29 +1752,29 @@ s32 func_801D7A64(s32 sel, s32 a) {
 }
 
 /* Giving elements: 0: choose them until their levels are enough, 1: sure? */
-void func_801D7CD8(void) {
+void traderGive(void) {
     u8 buf[8];
     s32 n, id, v;
     u8 *p;
     s32 x = 0x14;
     s32 y = 0x20;
 
-    func_801D7678(D_801DFD80, 0);
-    func_801D73CC();
-    n = func_801D711C(D_801E01BC);
+    traderDrawElements(D_801DFD80, 0);
+    traderDrawInfo();
+    n = traderSumLevels(D_801E01BC);
     if (n < TRADE(D_801DFD7C)[0].levels) {
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x8C), 0x53, 0x14E, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x8C), 0x53, 0x14E, 0x808080);
         func_80029684(buf, D_801DF498, TRADE(D_801DFD7C)[0].levels - n);
-        func_801DDCF0(0x26, 0x14E, buf, D_8007EE0C + 5, 0x808080);
+        shopDrawFontDigits(0x26, 0x14E, buf, D_8007EE0C + 5, 0x808080);
     } else {
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x8D), 0x26, 0x14E, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x8D), 0x26, 0x14E, 0x808080);
     }
     switch (D_801E00A8) {
     case 0:
-        func_801DDF5C(x, y + D_801DFD80 * 24 + 0x18, 1, D_8007EE0C + 4);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0xA), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawCursor(x, y + D_801DFD80 * 24 + 0x18, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 0xA), D_801DFD74, D_801DFD78, 0x808080);
         if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0xB) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E00AC = 0xB;
             if (--D_801DFD80 < 0) {
                 if (--D_801E00B0 >= 0) {
@@ -1787,7 +1787,7 @@ void func_801D7CD8(void) {
             }
         }
         if ((PAD.repeat & PAD_DOWN) && D_801E00AC >= 0xB) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E00AC = 0xB;
             if (++D_801DFD80 >= 0xB) {
                 D_801E00B0++;
@@ -1799,20 +1799,20 @@ void func_801D7CD8(void) {
                     D_801E00B0 = v;
                 }
                 D_801DFD80 = 0xA;
-            } else if (func_801D6D30() == 0) {
+            } else if (traderChosenElement() == 0) {
                 D_801DFD80--;
             }
         }
         if ((PAD.repeat & PAD_OK) && D_801E00AC >= 0xB) {
-            func_801DF3C4(8);
-            if (TRADE(D_801DFD7C)[0].color == 0 || (TRADE(D_801DFD7C)[0].color & D_801E01C8[func_801D6D30()].color)) {
+            shopSound(8);
+            if (TRADE(D_801DFD7C)[0].color == 0 || (TRADE(D_801DFD7C)[0].color & D_801E01C8[traderChosenElement()].color)) {
                 if (n < TRADE(D_801DFD7C)[0].levels) {
-                    id = func_801D6CB0(func_801D6D30());
+                    id = traderCountFree(traderChosenElement());
                     p = &D_801E01BC[D_801E00B0 + D_801DFD80];
                     if (id != *p) {
                         (*p)++;
                     }
-                    if (func_801D711C(D_801E01BC) >= TRADE(D_801DFD7C)[0].levels) {
+                    if (traderSumLevels(D_801E01BC) >= TRADE(D_801DFD7C)[0].levels) {
                         D_801DFD98 = 0;
                         D_801E00A8 = 1;
                         D_801E01B8 = 0;
@@ -1821,8 +1821,8 @@ void func_801D7CD8(void) {
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_801DF3C4(6);
-            func_801D6FC8(D_801E00A4, D_801E01C4);
+            shopSound(6);
+            traderMakeItemList(D_801E00A4, D_801E01C4);
             func_800DC498(0x20, 0x10);
             func_800DC624();
             D_801E00AC = 0;
@@ -1831,26 +1831,26 @@ void func_801D7CD8(void) {
         break;
     case 1:
         D_801DFD98++;
-        func_801DDF5C(D_801DFD74, D_801DFD78 + ({ s32 t = D_801E01B8 * 16; t + 0x16; }) /* FAKE: load order */, 1, D_8007EE0C + 4);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0xB), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawCursor(D_801DFD74, D_801DFD78 + ({ s32 t = D_801E01B8 * 16; t + 0x16; }) /* FAKE: load order */, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 0xB), D_801DFD74, D_801DFD78, 0x808080);
         if (PAD.repeat & (PAD_UP | PAD_DOWN)) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E01B8 = (D_801E01B8 + 1) & 1;
         }
         if ((PAD.pressed & PAD_OK) && D_801DFD98 >= 0x1F) {
             if (D_801E01B8 == 0) {
-                func_801D6F30(D_801E01BC);
-                func_800DDDA8(func_801D6D74());
-                func_801DF3C4(0x1B);
+                traderTakeElements(D_801E01BC);
+                func_800DDDA8(traderChosenItem());
+                shopSound(0x1B);
             } else {
-                func_801DF3C4(8);
+                shopSound(8);
             }
-            func_801D70FC(D_801E01BC);
+            traderClearGiven(D_801E01BC);
             D_801E00A8 = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_801D70FC(D_801E01BC);
-            func_801DF3C4(6);
+            traderClearGiven(D_801E01BC);
+            shopSound(6);
             D_801E00A8 = 0;
         }
         break;
@@ -1858,18 +1858,18 @@ void func_801D7CD8(void) {
 }
 
 /* Choosing an item. */
-void func_801D82D8(void) {
-    func_801D7A64(D_801DFD7C, 0);
-    func_801D73CC();
-    func_801DCEB8(func_801DDE90(D_800E6968, 9), D_801DFD74, D_801DFD78, 0x808080);
-    func_801DDF5C(0x1E, D_801DFD7C * 18 + 0x46, 1, D_8007EE0C + 4);
+void traderChoose(void) {
+    traderDrawItems(D_801DFD7C, 0);
+    traderDrawInfo();
+    shopDrawText(shopMessage(D_800E6968, 9), D_801DFD74, D_801DFD78, 0x808080);
+    shopDrawCursor(0x1E, D_801DFD7C * 18 + 0x46, 1, D_8007EE0C + 4);
     if ((PAD.repeat & PAD_UP) && D_801E00AC >= 0x10) {
         D_801DFD7C--;
         if (D_801DFD7C < 0) {
             D_801DFD7C = 0;
         }
         D_801E00AC = 0x10;
-        func_801DF3C4(1);
+        shopSound(1);
     }
     if ((PAD.repeat & PAD_DOWN) && D_801E00AC >= 0x10) {
         D_801DFD7C++;
@@ -1877,44 +1877,44 @@ void func_801D82D8(void) {
             D_801DFD7C = D_801E01D0 - 1;
         }
         D_801E00AC = 0x10;
-        func_801DF3C4(1);
+        shopSound(1);
     }
     if ((PAD.pressed & PAD_OK) && D_801E00AC >= 0x10) {
-        func_801DF3C4(8);
-        func_801D7044(D_801E01C0);
+        shopSound(8);
+        traderMakeElementList(D_801E01C0);
         func_800DC498(0x20, 0xB);
         func_800DC624();
         D_801DFD70 = 2;
         D_801E00A8 = 0;
         D_801E00AC = 0;
         D_801E00B0 = 0;
-        func_801D70FC(D_801E01BC);
+        traderClearGiven(D_801E01BC);
     }
     if (PAD.pressed & PAD_CANCEL) {
         D_801DFD70 = 0;
-        func_801DF3C4(6);
+        shopSound(6);
     }
 }
 
 /* One frame of the trader; 1: leave. */
-s32 func_801D84CC(s32 a) {
+s32 traderFrame(s32 a) {
     u8 *s;
 
     switch (D_801DFD70) {
     case 2:
-        func_801D7CD8();
+        traderGive();
         break;
     case 1:
-        func_801D82D8();
+        traderChoose();
         break;
     case 0:
-        func_801DDEA4(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        s = func_801DDE90(D_800E6968, 0x99);
-        func_801DCEB8(s, (0xB8 - func_801DCC60(func_801DDE90(D_800E6968, 0x92))) / 2 + 0x114, 0x92, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 8), D_801DFD74, D_801DFD78, 0x808080);
+        shopDrawPart(0x114, 0x84, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
+        s = shopMessage(D_800E6968, 0x99);
+        shopDrawText(s, (0xB8 - shopTextWidth(shopMessage(D_800E6968, 0x92))) / 2 + 0x114, 0x92, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 8), D_801DFD74, D_801DFD78, 0x808080);
         if (PAD.pressed & PAD_OK) {
-            func_801DF3C4(8);
-            func_801D6FC8(D_801E00A4, D_801E01C4);
+            shopSound(8);
+            traderMakeItemList(D_801E00A4, D_801E01C4);
             func_800DC498(0x20, 0x10);
             func_800DC624();
             D_801E00AC = 0;
@@ -1922,7 +1922,7 @@ s32 func_801D84CC(s32 a) {
             D_801DFD7C = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_801DF3C4(6);
+            shopSound(6);
             func_8003D504(D_801E009C);
             func_8003D504(D_801E01BC);
             func_8003D504(D_801E01C4);
@@ -1934,12 +1934,12 @@ s32 func_801D84CC(s32 a) {
         }
         break;
     }
-    func_801DE288(D_801DFD44, D_8007EE0C + 6, 4);
+    shopDrawColumn(D_801DFD44, D_8007EE0C + 6, 4);
     return 0;
 }
 
 /* Show the picture that is ready; run at each VSync. */
-void func_801D8720(void) {
+void smithShowPicture(void) {
     s32 field;
 
     if (D_801DFD04 != 0 || DrawSync(1) != 0) {
@@ -1967,12 +1967,12 @@ void func_801D8720(void) {
 }
 
 /* Drawing is done: measure the time it took. */
-void func_801D8814(void) {
+void smithDrawDone(void) {
     D_801DFDA8 = VSync(1) - D_801DFDAC;
 }
 
 /* The smith's main loop. */
-void func_801D8844(s32 mode) {
+void smithLoop(s32 mode) {
     s32 unused[2]; /* FAKE: unused stack slot */
     static const MATRIX m0 = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0x1F4, 0x200 } }; /* own copy: this was a separate source file */
     MATRIX m = m0;
@@ -1996,15 +1996,15 @@ void func_801D8844(s32 mode) {
     p = func_80041F0C(3, 0x65636166); /* "face" */
     if (p)
         D_801E02A4 = func_80041F6C(p);
-    cb = func_801D8720;
+    cb = smithShowPicture;
     D_801DFD9C = 0;
-    func_801DC6A8();
+    shopLoadPalette();
     ClearOTagR(D_8007EE88[0].ot, 0x1008);
     ClearOTagR(D_8007EE88[1].ot, 0x1008);
     D_801E0298 = &D_8007EE88[0];
     DrawSync(0);
     D_801DFD04 = 0;
-    old = (s32)DrawSyncCallback(func_801D8814);
+    old = (s32)DrawSyncCallback(smithDrawDone);
     VSync(0);
     D_801DFDA4 = GetODE() == 0;
     func_8003F920((s32 *)&cb);
@@ -2020,12 +2020,12 @@ void func_801D8844(s32 mode) {
         func_800307F8(&D_801E0298->ot[2]);
         func_80032FAC(&m);
         func_8003E444();
-        func_801DED8C(D_8007EE0C + 0xFF);
+        shopDrawBackground(D_8007EE0C + 0xFF);
         if (md != 6) {
-            func_801DEF10(0x48, 0x187, 0x1000, D_8007EE0C + 9);
-            func_801DEF10(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
+            shopDrawOrnament(0x48, 0x187, 0x1000, D_8007EE0C + 9);
+            shopDrawOrnament(0xD9, -0x10, 0xCCC, D_8007EE0C + 9);
         }
-        if (func_801DBDE4(0))
+        if (smithFrame(0))
             break;
         func_800DDF50(D_8007EE88[0].draw.clip.x, D_8007EE88[0].draw.clip.y, D_801DFE30[0]);
         func_80030680();
@@ -2044,7 +2044,7 @@ void func_801D8844(s32 mode) {
 }
 
 /* The smith's messages in Japanese, for func_800DC8E8, which throws them away in this version. */
-void func_801D8B80(s32 a) {
+void smithSayJapanese(s32 a) {
     func_800DC8C8();
     switch (a) {
     case 0:
@@ -2162,7 +2162,7 @@ void func_801D8B80(s32 a) {
 }
 
 /* Load the tables of the smith. */
-void func_801D8F48(s32 mode) {
+void smithLoadTables(s32 mode) {
     D_801E045C = func_8003D8F4(0x300, 0, 6);
     func_8004582C(9);
     D_801E02AC = func_8003D8F4(func_80044924(0xBF), 0, 6);
@@ -2178,7 +2178,7 @@ void func_801D8F48(s32 mode) {
     D_801E0348 = 0;
     D_801E0350 = 0;
     D_801E02B0 = D_801E02AC + D_800E21EC * 0x40;
-    func_801D8B80(0);
+    smithSayJapanese(0);
 }
 
 const NumText D_801DF778 = { 0x20202020, 0x20202020, 0x202020 };
@@ -2187,8 +2187,8 @@ const u8 D_801DF784[] = "%3d";
 
 const u8 D_801DF788[] = "%03d";
 
-/* As func_801D4200. */
-void func_801D9088(s32 x, s32 y, s32 n) {
+/* As shopDrawMoney. */
+void smithDrawMoney(s32 x, s32 y, s32 n) {
     u8 s0[8];
     u8 s1[8];
     u8 s2[8];
@@ -2227,12 +2227,12 @@ void func_801D9088(s32 x, s32 y, s32 n) {
         ((u8 *)&u)[1] = s2[1];
         ((u8 *)&u)[2] = s2[2];
     }
-    func_801DDCC8(x, y, (u8 *)&u, D_8007EE0C + 4);
-    func_801DDEA4(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
+    shopDrawSmallDigitsWhite(x, y, (u8 *)&u, D_8007EE0C + 4);
+    shopDrawPart(x + 0x58, y, D_801DFE30[0], 0x21, D_8007EE0C + 4, 0, 0x808080);
 }
 
 /* How many of a character's five equipment slots hold this item. */
-s32 func_801D9290(s32 who, s32 id) {
+s32 smithCountOnCharacter(s32 who, s32 id) {
     s32 n = 0;
 
     if (D_8006EBC8.chars[who].h20 == id) {
@@ -2254,20 +2254,20 @@ s32 func_801D9290(s32 who, s32 id) {
 }
 
 /* How many of an item are in use by all characters. */
-s32 func_801D9310(s32 item) {
+s32 smithCountUsed(s32 item) {
     s32 n = 0;
     s32 i;
 
     for (i = 0; i < 0x2C; i++) {
         if (func_800DCA30(i) != 0) {
-            n += func_801D9290(i, item);
+            n += smithCountOnCharacter(i, item);
         }
     }
     return n;
 }
 
 /* How many of an item are not in use. */
-s32 func_801D9374(s32 a0) {
+s32 smithCountFree(s32 a0) {
     s32 r = 0;
     s32 i;
 
@@ -2281,7 +2281,7 @@ s32 func_801D9374(s32 a0) {
 }
 
 /* The item the cursor is on, 0: none. */
-s32 func_801D93C0(void) {
+s32 smithChosen(void) {
     s32 v = D_801E045C[D_801E0350 + D_801DFDD8];
 
     if (v == -1) {
@@ -2292,14 +2292,14 @@ s32 func_801D93C0(void) {
 
 /* What it costs to forge the chosen item: for each piece of material a fifth of the price of the last
  * of the first seven kinds in it, 200 if there is none of them but kind 0. */
-s32 func_801D9404(void) {
+s32 smithForgePrice(void) {
     s32 tot = 0;
     s32 last = 0;
     s32 i, x;
 
     for (i = 0; i < 0x20; i++) {
         u8 *p = D_801E02B4;
-        s32 k = func_801D93C0() << 5;
+        s32 k = smithChosen() << 5;
         s32 v = p[i + k];
 
         if (v != 0) {
@@ -2318,7 +2318,7 @@ s32 func_801D9404(void) {
 }
 
 /* Item n of the list, 0: none. */
-s32 func_801D94F4(s32 i) {
+s32 smithListItem(s32 i) {
     s32 v = D_801E045C[i];
 
     if (v == -1) {
@@ -2328,7 +2328,7 @@ s32 func_801D94F4(s32 i) {
 }
 
 /* Make the list of what this smith can make, of one kind. */
-void func_801D9520(s16 *a0, s16 *a1, s32 a2) {
+void smithMakeForgeList(s16 *a0, s16 *a1, s32 a2) {
     s32 i, m;
 
     D_801E0460 = 0;
@@ -2351,7 +2351,7 @@ void func_801D9520(s16 *a0, s16 *a1, s32 a2) {
 
 /* Make the list of the items of one kind that can be taken apart or sold, also those in use. It does not
  * return a value though declared so. */
-s32 func_801D95D4(s16 *o, s32 m) {
+s32 smithMakeItemList(s16 *o, s32 m) {
     s32 v[4];
     s32 i, j, k, n, e;
 
@@ -2414,60 +2414,60 @@ s32 func_801D95D4(s16 *o, s32 m) {
 }
 
 /* Draw sign 10 and a number of two digits; not used. */
-void func_801D9884(s32 x, s32 y, s32 n, s32 col) {
+void smithDrawTimes(s32 x, s32 y, s32 n, s32 col) {
     s32 tens, ones;
 
     tens = n / 10;
     ones = n - tens * 10;
-    func_801DDEA4(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 10, D_8007EE0C + 5, 0, col);
     if (tens != 0) {
-        func_801DDEA4(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
 }
 
 /* Draw sign 2 and a number of two digits; not used. */
-void func_801D9988(s32 x, s32 y, s32 n, s32 col) {
+void smithDrawNumber(s32 x, s32 y, s32 n, s32 col) {
     s32 tens, ones;
 
     tens = n / 10;
     ones = n - tens * 10;
-    func_801DDEA4(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x, y, D_801DFE90, 2, D_8007EE0C + 5, 0, col);
     if (tens != 0) {
-        func_801DDEA4(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
+        shopDrawPart(x + 8, y, D_801DFE90, tens + 11, D_8007EE0C + 5, 0, col);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
+    shopDrawPart(x + 0x10, y, D_801DFE90, ones + 11, D_8007EE0C + 5, 0, col);
 }
 
 /* Draw "needed / there"; needed = -1: a sign. */
-void func_801D9A8C(s32 x, s32 y, s32 a, s32 b, s32 c) {
+void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
     u8 buf[0x10];
 
     if (a != -1) {
         func_80029684(buf, D_801DF790, a);
-        func_801DDB60(x, y + 2, buf, c, D_8007EE0C + 5);
+        shopDrawSmallDigits(x, y + 2, buf, c, D_8007EE0C + 5);
     } else {
-        func_801DDEA4(x + 2, y, D_801DFE30[0], 0x9E, D_8007EE0C + 5, 0, c);
+        shopDrawPart(x + 2, y, D_801DFE30[0], 0x9E, D_8007EE0C + 5, 0, c);
     }
-    func_801DDEA4(x + 0x10, y, D_801DFE30[0], 0x13, D_8007EE0C + 5, 0, c);
+    shopDrawPart(x + 0x10, y, D_801DFE30[0], 0x13, D_8007EE0C + 5, 0, c);
     func_80029684(buf, D_801DF790, b);
-    func_801DDB60(x + 0x18, y + 2, buf, c, D_8007EE0C + 5);
+    shopDrawSmallDigits(x + 0x18, y + 2, buf, c, D_8007EE0C + 5);
 }
 
 /* The list of items to forge or take apart. */
-void func_801D9BB0(s32 a0) {
+void smithDrawList(s32 a0) {
     u8 buf[0x38];
     u8 s[0x38];
     s32 i, x, y, r, t;
 
-    func_801DDEA4(0x14, 0x20, D_801DFE30[0], a0 + 0x9A, D_8007EE0C + 5, 0, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x8E), 0x1E, 0x144, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x8F), 0x1E, 0x154, 0x808080);
-    func_80029684(buf, D_801DF790, func_801D9310(func_801D93C0()));
-    func_801DDB60(0xA0, 0x148, buf, 0x808080, D_8007EE0C + 5);
+    shopDrawPart(0x14, 0x20, D_801DFE30[0], a0 + 0x9A, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x8E), 0x1E, 0x144, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x8F), 0x1E, 0x154, 0x808080);
+    func_80029684(buf, D_801DF790, smithCountUsed(smithChosen()));
+    shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, D_8007EE0C + 5);
     x = 0x14;
-    func_80029684(buf, D_801DF790, func_801D9374(func_801D93C0()));
-    func_801DDB60(0xA0, 0x158, buf, 0x808080, D_8007EE0C + 5);
+    func_80029684(buf, D_801DF790, smithCountFree(smithChosen()));
+    shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, D_8007EE0C + 5);
     if (D_801E0350 + 0xB < D_801E0460) {
         func_800DDE50(0xD2, 0x12E, 0, 1, D_801DFE30[7]);
     }
@@ -2479,9 +2479,9 @@ void func_801D9BB0(s32 a0) {
 loop: /* FAKE: a for loop gives other registers */
     t = y + 0x10;
     if (D_801E0350 + i < D_801E0460) {
-        r = func_801D94F4(D_801E0350 + i);
+        r = smithListItem(D_801E0350 + i);
         if (r > 0) {
-            func_801DCA78(func_801DDE48(0, r), x + 0x30, t, 0x808080);
+            shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
         }
         i++;
         y += 0x18;
@@ -2502,25 +2502,25 @@ loop: /* FAKE: a for loop gives other registers */
 }
 
 /* The window with the materials of the chosen item; f: 0: just done, without the numbers needed. */
-void func_801D9E18(s32 f) {
+void smithDrawMaterials(s32 f) {
     s32 i, n;
     s32 bx = 0xDC;
     s32 by = 0x20;
 
     if (D_801DFDC8 == 0x10) {
-        func_801DDEA4(0xDC, 0x20, D_801DFE30[0], 0x9D, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x91), 0x174, 0x1C, 0x808080);
-        func_801D9088(0x174, 0xD8, func_801D9404());
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x90), 0x154, 0xD4, 0x808080);
+        shopDrawPart(0xDC, 0x20, D_801DFE30[0], 0x9D, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x91), 0x174, 0x1C, 0x808080);
+        smithDrawMoney(0x174, 0xD8, smithForgePrice());
+        shopDrawText(shopMessage(D_800E6968, 0x90), 0x154, 0xD4, 0x808080);
     } else {
-        func_801DDEA4(0xDC, 0x20, D_801DFE30[0], 0x9F, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x93), 0x134, 0x1C, 0x808080);
+        shopDrawPart(0xDC, 0x20, D_801DFE30[0], 0x9F, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x93), 0x134, 0x1C, 0x808080);
     }
     for (i = 0, n = 0; i < 0x20; i++) {
         u8 *q = D_801E02B4;
         s32 c;
 
-        q += i + func_801D93C0() * 32;
+        q += i + smithChosen() * 32;
         c = *q;
         if (c != 0) {
             s32 col = 0x808080;
@@ -2531,28 +2531,28 @@ void func_801D9E18(s32 f) {
             if (m < c && D_801DFDC8 == 0x10) {
                 col = 0x303080;
             }
-            func_801DCA78(func_801DDE48(0, i) + 1, bx + x + 4, by + y + 0x10, 0x808080);
+            shopDrawName(shopArchiveText(0, i) + 1, bx + x + 4, by + y + 0x10, 0x808080);
             if (f == 0) {
                 c = -1;
             }
-            func_801D9A8C(bx + x + 0x60, by + y + 0x10, c, m, col);
+            smithDrawNeeded(bx + x + 0x60, by + y + 0x10, c, m, col);
             n++;
         }
     }
 }
 
 /* Weapon of a character. */
-s32 func_801DA074(s32 c) {
+s32 smithWeaponOf(s32 c) {
     return D_8006EBC8.chars[c].h20;
 }
 
 /* Armor of a character. */
-s32 func_801DA0A0(s32 c) {
+s32 smithArmorOf(s32 c) {
     return D_8006EBC8.chars[c].h22;
 }
 
 /* Accessory n of a character. */
-s32 func_801DA0CC(s32 c, s32 n) {
+s32 smithAccessoryOf(s32 c, s32 n) {
     return D_8006EBC8.chars[c].h24[n];
 }
 
@@ -2565,10 +2565,10 @@ static __inline__ s32 bit(s32 id, s32 n) {
 
 /* All characters: those who cannot use the item are dark, the others get a sign if it is better or worse
  * than theirs, or the same. */
-void func_801DA100(s32 x, s32 y) {
+void smithDrawCharacters(s32 x, s32 y) {
     s32 i, j, n, m, k, id, col, a;
 
-    func_801DDEA4(x, y, D_801DFE30[0], 0xAD, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(x, y, D_801DFE30[0], 0xAD, D_8007EE0C + 5, 0, 0x808080);
     n = 0;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 11; j++, n++) {
@@ -2576,7 +2576,7 @@ void func_801DA100(s32 x, s32 y) {
 
             col = 0x707070;
             k = D_8006EBC8.chars[n].portrait + 1;
-            id = func_801D93C0();
+            id = smithChosen();
             if (func_800DCA30(n) != 0) {
                 if (bit(id, n) == 0) {
                     col = 0x303030;
@@ -2584,13 +2584,13 @@ void func_801DA100(s32 x, s32 y) {
             } else {
                 col = 0;
             }
-            func_801DDEA4(sx, y + i * 24, D_801E02A4, k, D_8007EE0C + 5, 0, col);
+            shopDrawPart(sx, y + i * 24, D_801E02A4, k, D_8007EE0C + 5, 0, col);
             k = 0;
-            id = func_801D93C0();
+            id = smithChosen();
             if (id != 0 && col == 0x707070) {
                 switch (D_801E02B8[id].kind & 0xF) {
                 case 0:
-                    a = (s16)func_801DA074(n);
+                    a = (s16)smithWeaponOf(n);
                     if (a == id) {
                         k = 3;
                     } else if (D_801E02A8[a].b4 > D_801E02A8[id].b4) {
@@ -2600,7 +2600,7 @@ void func_801DA100(s32 x, s32 y) {
                     }
                     break;
                 case 1:
-                    a = (s16)func_801DA0A0(n);
+                    a = (s16)smithArmorOf(n);
                     if (a == id) {
                         k = 3;
                     } else if (D_801E02A8[a].b4 > D_801E02A8[id].b4) {
@@ -2611,14 +2611,14 @@ void func_801DA100(s32 x, s32 y) {
                     break;
                 case 2:
                     for (m = 0; m < 3; m++) {
-                        if ((s16)func_801DA0CC(n, m) == id) {
+                        if ((s16)smithAccessoryOf(n, m) == id) {
                             k = 3;
                         }
                     }
                     break;
                 }
                 if (k != 0) {
-                    func_801DDEA4(sx, y + i * 24, D_801E02A4, k + 0x33, D_8007EE0C + 4, 0, 0x808080);
+                    shopDrawPart(sx, y + i * 24, D_801E02A4, k + 0x33, D_8007EE0C + 4, 0, 0x808080);
                 }
             }
         }
@@ -2626,38 +2626,38 @@ void func_801DA100(s32 x, s32 y) {
 }
 
 /* Count the materials. */
-void func_801DA46C(void) {
+void smithCountMaterials(void) {
     s32 i;
 
     for (i = 0; i < 0x20; i++)
-        D_801E02C8[i] = func_801D9374(i);
+        D_801E02C8[i] = smithCountFree(i);
 }
 
 /* Can the chosen item be forged? 0: yes, 1: not enough material, 2: not enough money. */
-s32 func_801DA4B8(void) {
+s32 smithCheckForge(void) {
     s32 ok = 1;
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
         u8 *p = D_801E02B4;
-        s32 k = func_801D93C0() << 5;
+        s32 k = smithChosen() << 5;
         s32 v = p[i + k];
 
-        if (v != 0 && func_801D9374(i) < v)
+        if (v != 0 && smithCountFree(i) < v)
             ok = 0;
     }
     if (ok)
-        return (D_8006EBC8.money < func_801D9404()) * 2;
+        return (D_8006EBC8.money < smithForgePrice()) * 2;
     return 1;
 }
 
 /* Forge it. */
-s32 func_801DA570(void) {
+s32 smithDoForge(void) {
     s32 i, j, n;
 
     for (i = 0; i < 0x20; i++) {
         u8 *p = D_801E02B4;
-        s32 k = func_801D93C0() << 5;
+        s32 k = smithChosen() << 5;
 
         n = p[i + k];
         if (n != 0) {
@@ -2665,20 +2665,20 @@ s32 func_801DA570(void) {
                 func_800DDD44(i);
         }
     }
-    func_800DDDA8(func_801D93C0());
-    func_801DA46C();
-    D_8006EBC8.money -= func_801D9404();
+    func_800DDDA8(smithChosen());
+    smithCountMaterials();
+    D_8006EBC8.money -= smithForgePrice();
     return 1;
 }
 
 const u8 D_801DF790[] = "%2d";
 
 /* Forging: 0: choose an item, 1: sure?, 2, 3: not enough material or money, 4: done. */
-void func_801DA640(void) {
+void smithForge(void) {
     u8 *s;
     s32 x, y;
 
-    func_801D9BB0(D_801DFDCC);
+    smithDrawList(D_801DFDCC);
     D_801DFD04 = 1;
     func_800DC9D0();
     DrawSync(0);
@@ -2687,14 +2687,14 @@ void func_801DA640(void) {
     y = 0x20;
     switch (D_801E0348) {
     case 0:
-        s = func_801DDE90(D_800E6968, D_801DFDCC + 0x11);
-        func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801DA100(0xE6, 0x13A);
-        func_801D9E18(1);
-        func_801DDF5C(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        s = shopMessage(D_800E6968, D_801DFDCC + 0x11);
+        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawCharacters(0xE6, 0x13A);
+        smithDrawMaterials(1);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         if (PAD.repeat & PAD_UP) {
             if (D_801E034C == 0xB) {
-                func_801DF3C4(1);
+                shopSound(1);
                 D_801E034C = 0xB;
                 if (--D_801DFDD8 < 0) {
                     if (--D_801E0350 >= 0) {
@@ -2709,7 +2709,7 @@ void func_801DA640(void) {
         }
         if (PAD.repeat & PAD_DOWN) {
             if (D_801E034C == 0xB) {
-                func_801DF3C4(1);
+                shopSound(1);
                 D_801E034C = 0xB;
                 if (++D_801DFDD8 >= 0xB) {
                     if (++D_801E0350 <= D_801E0460 - 0xB) {
@@ -2719,15 +2719,15 @@ void func_801DA640(void) {
                         D_801E0350 = D_801E0460 - 0xB;
                     }
                     D_801DFDD8 = 0xA;
-                } else if (func_801D93C0() == 0) {
+                } else if (smithChosen() == 0) {
                     D_801DFDD8--;
                 }
             }
         }
         if (PAD.pressed & PAD_OK) {
             if (D_801E034C == 0xB) {
-                func_801DF3C4(8);
-                switch (func_801DA4B8()) {
+                shopSound(8);
+                switch (smithCheckForge()) {
                 case 0:
                     D_801E0458 = 1;
                     D_801E0348 = 1;
@@ -2741,63 +2741,63 @@ void func_801DA640(void) {
                     D_801E0348 = 3;
                     break;
                 }
-                func_801D8B80(D_801E0348 + 0x10);
+                smithSayJapanese(D_801E0348 + 0x10);
             }
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFDC8 = 1;
-            func_801DF3C4(6);
-            func_801D8B80(0);
+            shopSound(6);
+            smithSayJapanese(0);
         }
         break;
     case 1:
-        s = func_801DDE90(D_800E6968, 0x14);
-        func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(1);
-        func_801DDF5C(x + 10, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
-        func_801DDF5C(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
+        s = shopMessage(D_800E6968, 0x14);
+        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(1);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
+        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
             D_801E0458 = (D_801E0458 + 1) & 1;
         }
         if (PAD.pressed & PAD_OK) {
             if (D_801E0458 == 0) {
-                func_801DF3C4(0xBF);
-                func_801DA570();
+                shopSound(0xBF);
+                smithDoForge();
                 D_801DFDF4 = 0x78;
                 D_801E0348 = 4;
             } else {
-                func_801DF3C4(6);
+                shopSound(6);
                 D_801E0348 = 0;
             }
-            func_801D8B80(D_801E0348 + 0x10);
+            smithSayJapanese(D_801E0348 + 0x10);
         }
         break;
     case 2:
     case 3:
         if (D_801E0348 == 2) {
-            s = func_801DDE90(D_800E6968, D_801DFDCC + 0x15);
-            func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
+            s = shopMessage(D_800E6968, D_801DFDCC + 0x15);
+            shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         } else {
-            s = func_801DDE90(D_800E6968, 0x18);
-            func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
+            s = shopMessage(D_800E6968, 0x18);
+            shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
         }
-        func_801D9E18(1);
-        func_801DDF5C(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        smithDrawMaterials(1);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         D_801DFDF4 -= D_1F800010;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
-            func_801D8B80(0x10);
+            smithSayJapanese(0x10);
         }
         break;
     case 4:
-        s = func_801DDE90(D_800E6968, 0x19);
-        func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(0);
-        func_801DDF5C(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        s = shopMessage(D_800E6968, 0x19);
+        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(0);
+        shopDrawCursor(x + 10, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         D_801DFDF4 -= D_1F800010;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
-            func_801D8B80(0x10);
+            smithSayJapanese(0x10);
         }
         break;
     }
@@ -2806,22 +2806,22 @@ void func_801DA640(void) {
 const s32 jtbl_801DF794_pad = 0; /* aligns the next jump table */
 
 /* Can the chosen item be taken apart? 0: yes, 1: no, all are in use. */
-s32 func_801DABB0(void) {
-    return func_801D9374(func_801D93C0()) < 1;
+s32 smithCheckTakeApart(void) {
+    return smithCountFree(smithChosen()) < 1;
 }
 
 /* Take it apart: all its materials come back. What goes beyond 99 is sold for a quarter. */
-s32 func_801DABD8(void) {
+s32 smithDoTakeApart(void) {
     s32 i, j, n, x;
     u8 *p;
 
     D_801DFDF8 = 0;
     for (i = 0; i < 0x20; i++) {
         p = D_801E02B4;
-        p += i + func_801D93C0() * 32;
+        p += i + smithChosen() * 32;
         n = *p;
         if (n != 0) {
-            x = n + func_801D9374(i) - 0x63;
+            x = n + smithCountFree(i) - 0x63;
             if (x > 0) {
                 x = x * D_801E02B8[i].price * 10;
                 D_8006EBC8.money += x / 4;
@@ -2832,17 +2832,17 @@ s32 func_801DABD8(void) {
             }
         }
     }
-    func_800DDD44(func_801D93C0());
-    func_801DA46C();
+    func_800DDD44(smithChosen());
+    smithCountMaterials();
     return 1;
 }
 
 /* Taking apart: 0: choose an item, 1: sure?, 2, 3: not possible, 4: done. */
-void func_801DAD08(void) {
+void smithTakeApart(void) {
     s32 x, y;
     u8 *s;
 
-    func_801D9BB0(D_801DFDCC);
+    smithDrawList(D_801DFDCC);
     D_801DFD04 = 1;
     func_800DC9D0();
     DrawSync(0);
@@ -2851,11 +2851,11 @@ void func_801DAD08(void) {
     y = 0x20;
     switch (D_801E0348) {
     case 0:
-        func_801DCEB8(func_801DDE90(D_800E6968, D_801DFDCC + 0x1A), D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(1);
-        func_801DDF5C(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, D_801DFDCC + 0x1A), D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(1);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         if ((PAD.repeat & PAD_UP) && D_801E034C == 11) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E034C = 11;
             D_801DFDD8--;
             if (D_801DFDD8 < 0) {
@@ -2870,7 +2870,7 @@ void func_801DAD08(void) {
             }
         }
         if ((PAD.repeat & PAD_DOWN) && D_801E034C == 11) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E034C = 11;
             D_801DFDD8++;
             if (D_801DFDD8 >= 11) {
@@ -2882,13 +2882,13 @@ void func_801DAD08(void) {
                     D_801E0350 = D_801E0460 - 11;
                 }
                 D_801DFDD8 = 10;
-            } else if (func_801D93C0() == 0) {
+            } else if (smithChosen() == 0) {
                 D_801DFDD8--;
             }
         }
         if ((PAD.pressed & PAD_OK) && D_801E034C == 11) {
-            func_801DF3C4(8);
-            switch (func_801DABB0()) {
+            shopSound(8);
+            switch (smithCheckTakeApart()) {
             case 0:
                 D_801E0458 = 1;
                 D_801E0348 = 1;
@@ -2902,86 +2902,86 @@ void func_801DAD08(void) {
                 D_801E0348 = 3;
                 break;
             }
-            func_801D8B80(D_801E0348 + 0x20);
+            smithSayJapanese(D_801E0348 + 0x20);
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFDC8 = 2;
-            func_801DF3C4(6);
-            func_801D8B80(0);
+            shopSound(6);
+            smithSayJapanese(0);
         }
         break;
     case 1:
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x1D), D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(1);
-        func_801DDF5C(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
-        func_801DDF5C(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 0x1D), D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(1);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 0, D_8007EE0C + 4);
+        shopDrawCursor(D_801DFDD0, D_801DFDD4 + D_801E0458 * 16 + 0x16, 1, D_8007EE0C + 4);
         if (PAD.pressed & (PAD_UP | PAD_DOWN)) {
             D_801E0458 = (D_801E0458 + 1) & 1;
         }
         if (PAD.pressed & PAD_OK) {
             if (D_801E0458 == 0) {
-                func_801DF3C4(0xBF);
-                func_801DABD8();
-                func_801D95D4(D_801E045C, D_801DFDCC);
+                shopSound(0xBF);
+                smithDoTakeApart();
+                smithMakeItemList(D_801E045C, D_801DFDCC);
                 func_800DC624();
                 D_801E034C = 0;
                 D_801DFDF4 = 0x78;
                 D_801E0348 = 4;
             } else {
-                func_801DF3C4(6);
+                shopSound(6);
                 D_801E0348 = 0;
             }
-            func_801D8B80(D_801E0348 + 0x20);
+            smithSayJapanese(D_801E0348 + 0x20);
         }
         break;
     case 2:
     case 3:
         if (D_801E0348 == 2) {
-            s = func_801DDE90(D_800E6968, 0x1E);
+            s = shopMessage(D_800E6968, 0x1E);
         } else {
-            s = func_801DDE90(D_800E6968, 0x18);
+            s = shopMessage(D_800E6968, 0x18);
         }
-        func_801DCEB8(s, D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(1);
-        func_801DDF5C(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        shopDrawText(s, D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(1);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         D_801DFDF4 -= D_1F800010;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
-            func_801D8B80(0x20);
+            smithSayJapanese(0x20);
         }
         break;
     case 4:
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x1F), D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801D9E18(0);
-        func_801DDF5C(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, 0x1F), D_801DFDD0, D_801DFDD4, 0x808080);
+        smithDrawMaterials(0);
+        shopDrawCursor(x | 0xA, y + D_801DFDD8 * 24 + 0x10, 1, D_8007EE0C + 4);
         D_801DFDF4 -= D_1F800010;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
-            func_801D8B80(0x20);
+            smithSayJapanese(0x20);
         }
         if (D_801DFDF8) {
-            func_801DCEB8(func_801DDE90(D_800E6968, 0x20), D_801DFDD0, D_801DFDD4 + 0x40, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0x20), D_801DFDD0, D_801DFDD4 + 0x40, 0x808080);
         }
         break;
     }
 }
 
 /* Price of n of the chosen item. */
-s32 func_801DB340(s32 n) {
-    s32 v = D_801E02B8[((s32 (*)(s32))func_801D93C0)(n)].price;
+s32 smithPrice(s32 n) {
+    s32 v = D_801E02B8[((s32 (*)(s32))smithChosen)(n)].price;
     s32 m = n * 10;
 
     return v * m;
 }
 
 /* The list of items to sell. It does not return a value though declared so. */
-s32 func_801DB394(s32 a0) {
+s32 smithDrawSellList(s32 a0) {
     u8 buf[0x28];
     u8 s[0x70];
     s32 i, x, y, r, t;
     u8 *fmt;
 
-    func_801DDEA4(0x14, 0x20, D_801DFE30[0], a0 + 0xA0, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawPart(0x14, 0x20, D_801DFE30[0], a0 + 0xA0, D_8007EE0C + 5, 0, 0x808080);
     x = 0x14;
     if (D_801E0350 + 0xB < D_801E0460) {
         func_800DDE50(0x11C, 0x138, 0, 1, D_801DFE30[7]);
@@ -2994,11 +2994,11 @@ s32 func_801DB394(s32 a0) {
         if (D_801E0350 + i >= D_801E0460) {
             break;
         }
-        r = func_801D94F4(D_801E0350 + i);
+        r = smithListItem(D_801E0350 + i);
         if (r > 0) {
-            func_801DCA78(func_801DDE48(0, r), x + 0x30, t, 0x808080);
+            shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
             func_80029684(buf, fmt, (D_801E02B8[r].price * 10) / 4);
-            func_801DDB38(x + 0xB0, y + 0x12, buf, D_8007EE0C + 4);
+            shopDrawDigitsWhite(x + 0xB0, y + 0x12, buf, D_8007EE0C + 4);
         }
     }
     if (func_800DC930() != 0) {
@@ -3018,39 +3018,39 @@ s32 func_801DB394(s32 a0) {
 }
 
 /* The window about the chosen item: how many there are, what it is. */
-void func_801DB5B8(void) {
+void smithDrawInfo(void) {
     u8 buf[0x10];
     s32 n;
 
-    func_801DDEA4(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x8E), 0x12E, 0x9D, 0x808080);
-    func_801DCEB8(func_801DDE90(D_800E6968, 0x8F), 0x12E, 0xAF, 0x808080);
-    func_80029684(buf, D_801DF790, func_801D9310(func_801D93C0()));
-    func_801DDB60(0x1AE, 0xA1, buf, 0x808080, D_8007EE0C + 5);
-    func_80029684(buf, D_801DF790, func_801D9374(func_801D93C0()));
-    func_801DDB60(0x1AE, 0xB3, buf, 0x808080, D_8007EE0C + 5);
-    n = func_801D93C0() * 3;
-    func_801DCA78(func_801DDE90(D_801E029C, n), 0x12E, 0x5E, 0x808080);
-    func_801DCA78(func_801DDE90(D_801E029C, n + 1), 0x12E, 0x6E, 0x808080);
-    func_801DCA78(func_801DDE90(D_801E029C, n + 2), 0x12E, 0x7E, 0x808080);
+    shopDrawPart(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x8E), 0x12E, 0x9D, 0x808080);
+    shopDrawText(shopMessage(D_800E6968, 0x8F), 0x12E, 0xAF, 0x808080);
+    func_80029684(buf, D_801DF790, smithCountUsed(smithChosen()));
+    shopDrawSmallDigits(0x1AE, 0xA1, buf, 0x808080, D_8007EE0C + 5);
+    func_80029684(buf, D_801DF790, smithCountFree(smithChosen()));
+    shopDrawSmallDigits(0x1AE, 0xB3, buf, 0x808080, D_8007EE0C + 5);
+    n = smithChosen() * 3;
+    shopDrawName(shopMessage(D_801E029C, n), 0x12E, 0x5E, 0x808080);
+    shopDrawName(shopMessage(D_801E029C, n + 1), 0x12E, 0x6E, 0x808080);
+    shopDrawName(shopMessage(D_801E029C, n + 2), 0x12E, 0x7E, 0x808080);
 }
 
 /* Selling: 0: choose an item, 1: how many, 2: all are in use. */
-void func_801DB768(void) {
+void smithSell(void) {
     u8 buf[8];
 
-    func_801DB394(D_801DFDCC);
-    func_801DB5B8();
+    smithDrawSellList(D_801DFDCC);
+    smithDrawInfo();
     D_801DFD04 = 1;
     func_800DC9D0();
     DrawSync(0);
     D_801DFD04 = 0;
     switch (D_801E0348) {
     case 0:
-        func_801DCEB8(func_801DDE90(D_800E6968, D_801DFDCC + 0x21), D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801DDF5C(0x1E, D_801DFDD8 * 24 + 0x30, 1, D_8007EE0C + 4);
+        shopDrawText(shopMessage(D_800E6968, D_801DFDCC + 0x21), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 1, D_8007EE0C + 4);
         if ((PAD.repeat & PAD_UP) && D_801E034C >= 11) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E034C = 11;
             D_801DFDD8--;
             if (D_801DFDD8 < 0) {
@@ -3065,7 +3065,7 @@ void func_801DB768(void) {
             }
         }
         if ((PAD.repeat & PAD_DOWN) && D_801E034C >= 11) {
-            func_801DF3C4(1);
+            shopSound(1);
             D_801E034C = 11;
             D_801DFDD8++;
             if (D_801DFDD8 >= 11) {
@@ -3077,140 +3077,140 @@ void func_801DB768(void) {
                     D_801E0350 = D_801E0460 - 11;
                 }
                 D_801DFDD8 = 10;
-            } else if (func_801D93C0() == 0) {
+            } else if (smithChosen() == 0) {
                 D_801DFDD8--;
             }
         }
         if ((PAD.pressed & PAD_OK) && D_801E034C >= 11) {
-            if (func_801D9374(func_801D93C0())) {
-                func_801DF3C4(8);
+            if (smithCountFree(smithChosen())) {
+                shopSound(8);
                 D_801E0348 = 1;
                 D_801DFDEC = 0;
             } else {
-                func_801DF3C4(0x18);
+                shopSound(0x18);
                 D_801E0348 = 2;
                 D_801DFDF4 = 0x78;
             }
-            func_801D8B80(D_801E0348 + 0x30);
+            smithSayJapanese(D_801E0348 + 0x30);
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801DFDC8 = 3;
-            func_801DF3C4(6);
-            func_801D8B80(0);
+            shopSound(6);
+            smithSayJapanese(0);
         }
         break;
     case 1:
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x24), D_801DFDD0, D_801DFDD4, 0x808080);
-        func_801DDF5C(0x1E, D_801DFDD8 * 24 + 0x30, 0, D_8007EE0C + 4);
-        func_801DDEA4(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x24), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawCursor(0x1E, D_801DFDD8 * 24 + 0x30, 0, D_8007EE0C + 4);
+        shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
         func_80029684(buf, D_801DF790, D_801DFDEC);
-        func_801DDB38(0x19E, 0xD6, buf, D_8007EE0C + 5);
-        func_801D9088(0x16E, 0xED, func_801DB340(D_801DFDEC) / 4);
+        shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
+        smithDrawMoney(0x16E, 0xED, smithPrice(D_801DFDEC) / 4);
         if (PAD.pressed & PAD_OK) {
-            func_801DF3C4(5);
-            D_8006EBC8.money += func_801DB340(D_801DFDEC) / 4;
+            shopSound(5);
+            D_8006EBC8.money += smithPrice(D_801DFDEC) / 4;
             while (--D_801DFDEC != -1) {
-                func_800DDD44(func_801D93C0());
+                func_800DDD44(smithChosen());
             }
-            func_801D95D4(D_801E045C, D_801DFDCC);
+            smithMakeItemList(D_801E045C, D_801DFDCC);
             func_800DC498(0x10, 0xB);
             func_800DC624();
             D_801E034C = 0;
             D_801DFDEC = 0;
             D_801E0348 = 0;
-            func_801D8B80(0x30);
+            smithSayJapanese(0x30);
         }
         if (PAD.pressed & PAD_CANCEL) {
             D_801E0348 = 0;
-            func_801DF3C4(6);
+            shopSound(6);
         }
         if (PAD.repeat & PAD_UP) {
             D_801DFDEC += 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_DOWN) {
             D_801DFDEC -= 10;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_LEFT) {
             D_801DFDEC -= 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (PAD.repeat & PAD_RIGHT) {
             D_801DFDEC += 1;
-            func_801DF3C4(1);
+            shopSound(1);
         }
         if (D_801DFDEC <= 0) {
             D_801DFDEC = 1;
         }
-        if (D_801DFDEC > func_801D9374(func_801D93C0())) {
-            D_801DFDEC = func_801D9374(func_801D93C0());
+        if (D_801DFDEC > smithCountFree(smithChosen())) {
+            D_801DFDEC = smithCountFree(smithChosen());
         }
         break;
     case 2:
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x25), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x25), D_801DFDD0, D_801DFDD4, 0x808080);
         D_801DFDF4 -= D_1F800010;
         if (D_801DFDF4 <= 0) {
             D_801E0348 = 0;
-            func_801D8B80(0x30);
+            smithSayJapanese(0x30);
         }
         break;
     }
 }
 
 /* One frame of the smith; 1: leave. */
-s32 func_801DBDE4(s32 a) {
+s32 smithFrame(s32 a) {
     s32 x = 0x114;
     s32 y = 0x84;
 
     switch (D_801DFDC8) {
     case 0x30:
-        func_801DB768();
+        smithSell();
         goto draw;
     case 0x20:
-        func_801DAD08();
+        smithTakeApart();
         goto draw;
     case 0x10:
-        func_801DA640();
+        smithForge();
     draw:
         func_800DC318();
-        func_801DE804(D_801DFDCC, 1, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFDCC, 1, D_8007EE0C + 6, 5);
         break;
     case 1:
     case 2:
     case 3:
-        func_801DDEA4(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x92), x + (0xB8 - func_801DCC60(func_801DDE90(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
+        shopDrawPart(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x92), x + (0xB8 - shopTextWidth(shopMessage(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
         func_800DC9D0();
         switch (D_801DFDC8) {
         case 1:
-            func_801DCEB8(func_801DDE90(D_800E6968, 0xE), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0xE), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         case 2:
-            func_801DCEB8(func_801DDE90(D_800E6968, 0xF), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0xF), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         case 3:
-            func_801DCEB8(func_801DDE90(D_800E6968, 0x10), D_801DFDD0, D_801DFDD4, 0x808080);
+            shopDrawText(shopMessage(D_800E6968, 0x10), D_801DFDD0, D_801DFDD4, 0x808080);
             break;
         }
         func_800DC308();
-        func_801DE804(D_801DFDCC, 1, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFDCC, 1, D_8007EE0C + 6, 5);
         if (PAD.repeat & PAD_UP) {
-            func_801DF3C4(1);
+            shopSound(1);
             if (--D_801DFDCC < 0) {
                 D_801DFDCC = 2;
             }
         }
         if (PAD.repeat & PAD_DOWN) {
-            func_801DF3C4(1);
+            shopSound(1);
             if (++D_801DFDCC >= 3) {
                 D_801DFDCC = 0;
             }
         }
         if (PAD.pressed & PAD_OK) {
-            func_801DF3C4(8);
+            shopSound(8);
             func_800DC498(0x10, 0xB);
             func_800DC624();
             D_801E034C = 0;
@@ -3220,46 +3220,46 @@ s32 func_801DBDE4(s32 a) {
             D_801DFDEC = 0;
             D_801DFDC8 = D_801DFD9C * 0x10 + 0x10;
             if (D_801DFD9C == 0) {
-                func_801D9520(D_801E02B0, D_801E045C, D_801DFDCC);
+                smithMakeForgeList(D_801E02B0, D_801E045C, D_801DFDCC);
             } else {
-                func_801D95D4(D_801E045C, D_801DFDCC);
+                smithMakeItemList(D_801E045C, D_801DFDCC);
             }
-            func_801D8B80(D_801DFDC8);
-            func_801DA46C();
+            smithSayJapanese(D_801DFDC8);
+            smithCountMaterials();
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_801DF3C4(6);
+            shopSound(6);
             D_801DFDC8 = 0;
-            func_801D8B80(0);
+            smithSayJapanese(0);
         }
         break;
     case 0:
-        func_801DDEA4(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
-        func_801DCEB8(func_801DDE90(D_800E6968, 0x92), x + (0xB8 - func_801DC714(func_801DDE90(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
+        shopDrawPart(x, y, D_801DFE30[0], 0x77, D_8007EE0C + 5, 0, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0x92), x + (0xB8 - shopNameWidth(shopMessage(D_800E6968, 0x92))) / 2, y + 0xE, 0x808080);
         func_800DC9D0();
-        func_801DCEB8(func_801DDE90(D_800E6968, 0xD), D_801DFDD0, D_801DFDD4, 0x808080);
+        shopDrawText(shopMessage(D_800E6968, 0xD), D_801DFDD0, D_801DFDD4, 0x808080);
         func_800DC308();
-        func_801DE804(D_801DFD9C, 0, D_8007EE0C + 6, 5);
+        smithDrawColumn(D_801DFD9C, 0, D_8007EE0C + 6, 5);
         if (PAD.repeat & PAD_UP) {
-            func_801DF3C4(1);
+            shopSound(1);
             if (--D_801DFD9C < 0) {
                 D_801DFD9C = 2;
             }
         }
         if (PAD.repeat & PAD_DOWN) {
-            func_801DF3C4(1);
+            shopSound(1);
             if (++D_801DFD9C >= 3) {
                 D_801DFD9C = 0;
             }
         }
         if (PAD.pressed & PAD_OK) {
-            func_801DF3C4(8);
+            shopSound(8);
             D_801DFDC8 = D_801DFD9C + 1;
-            func_801D8B80(D_801DFDC8);
+            smithSayJapanese(D_801DFDC8);
             D_801DFDCC = 0;
         }
         if (PAD.pressed & PAD_CANCEL) {
-            func_801DF3C4(6);
+            shopSound(6);
             func_8003D504(D_801E029C);
             func_8003D504(D_801E045C);
             func_8003D504(D_801E02B8);
@@ -3272,12 +3272,12 @@ s32 func_801DBDE4(s32 a) {
         }
         break;
     }
-    func_801DE288(D_801DFD9C, D_8007EE0C + 6, 4);
+    shopDrawColumn(D_801DFD9C, D_8007EE0C + 6, 4);
     return 0;
 }
 
 /* Copy one of the four extra letters into the picture of a text. */
-void func_801DC3CC(s32 col, u8 *dst, s32 blk) {
+void shopExtraLetter(s32 col, u8 *dst, s32 blk) {
     s32 i, *d, *s;
 
     s = D_801DFE80;
@@ -3294,7 +3294,7 @@ void func_801DC3CC(s32 col, u8 *dst, s32 blk) {
 }
 
 /* Draw a letter of the BIOS font (16 x 15) into the picture of a text, with a shadow. */
-void func_801DC420(s32 col, u16 *buf, u16 *src) {
+void shopMakeGlyph(s32 col, u16 *buf, u16 *src) {
     u16 *d, *s;
     s32 i, j, k;
 
@@ -3358,7 +3358,7 @@ void func_801DC420(s32 col, u16 *buf, u16 *src) {
 }
 
 /* Upload the colors of the Japanese texts and make those of the grey font. */
-void func_801DC6A8(void) {
+void shopLoadPalette(void) {
     u16 clut[0x40];
     RECT r;
 
@@ -3369,11 +3369,11 @@ void func_801DC6A8(void) {
     clut[3] = 0x5694;
     LoadImage(&r, clut);
     DrawSync(0);
-    func_801DC7CC();
+    shopGreyPalette();
 }
 
 /* Width of a name. */
-s32 func_801DC714(u8 *s) {
+s32 shopNameWidth(u8 *s) {
     s32 w;
     u8 c;
     FontLetter *g;
@@ -3404,7 +3404,7 @@ s32 func_801DC714(u8 *s) {
 }
 
 /* Copy the font's colors one line down, all grey but the first two. */
-void func_801DC7CC(void) {
+void shopGreyPalette(void) {
     RECT rect;
     u16 clut, *src, *dst, *s, *d;
     s32 i, r, g, b;
@@ -3442,7 +3442,7 @@ void func_801DC7CC(void) {
 }
 
 /* Draw a letter. */
-void func_801DC900(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
+void shopDrawLetter(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
     u32 cl = e->clut;
     POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
 
@@ -3457,7 +3457,7 @@ void func_801DC900(s32 x, s32 y, FontLetter *e, void *ot, s32 cy, s32 col) {
 }
 
 /* Draw a name (in the game's own letters); returns its width. */
-s32 func_801DCA78(u8 *s, s32 x, s32 y, u32 col) {
+s32 shopDrawName(u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
     FontLetter *g;
     s32 w = 0;
@@ -3480,7 +3480,7 @@ s32 func_801DCA78(u8 *s, s32 x, s32 y, u32 col) {
                 g = (FontLetter *)(D_800E6908->letters[*s - 0x21] + (u32)D_800E6908);
             }
             if (g->h0 != 0) {
-                func_801DC900(x + w, y, g, D_8007EE0C + 4, flag, col);
+                shopDrawLetter(x + w, y, g, D_8007EE0C + 4, flag, col);
                 t = w + 1;
                 w = t + (g->x + g->w);
             } else {
@@ -3498,7 +3498,7 @@ s32 func_801DCA78(u8 *s, s32 x, s32 y, u32 col) {
 }
 
 /* Width of a text. */
-s32 func_801DCC60(const u8 *str) {
+s32 shopTextWidth(const u8 *str) {
     const u8 *s = str;
     FontLetter *p;
     s32 w = 0;
@@ -3617,7 +3617,7 @@ s32 func_801DCC60(const u8 *str) {
 const s32 D_801DFA8C = 0; /* aligns the next jump table */
 
 /* Draw a text (ASCII with tabs, line breaks and some signs); returns its width. */
-s32 func_801DCEB8(const u8 *s, s32 x, s32 y, u32 col) {
+s32 shopDrawText(const u8 *s, s32 x, s32 y, u32 col) {
     u8 *c;
     FontLetter *p;
     s32 w = 0;
@@ -3729,7 +3729,7 @@ s32 func_801DCEB8(const u8 *s, s32 x, s32 y, u32 col) {
             if (g >= 0) {
                 p = (FontLetter *)(D_800E6908->letters[g - 1] + (u32)D_800E6908);
                 if (p->h0 != 0) {
-                    func_801DC900(x + w, y + h, p, D_8007EE0C + 4, 0, col);
+                    shopDrawLetter(x + w, y + h, p, D_8007EE0C + 4, 0, col);
                     t = w + 1;
                     w = t + (p->x + p->w);
                 } else {
@@ -3745,7 +3745,7 @@ s32 func_801DCEB8(const u8 *s, s32 x, s32 y, u32 col) {
 }
 
 /* Upload a Japanese text as a picture; not used, nor are the next four. */
-s32 func_801DD220(u8 *s, s32 pos) {
+s32 shopUploadText(u8 *s, s32 pos) {
     RECT r;
     u16 buf[0x200];
     s32 n = 0;
@@ -3774,11 +3774,11 @@ s32 func_801DD220(u8 *s, s32 pos) {
             case 0x83C0:
             case 0x83C1:
             case 0x83C2:
-                func_801DC3CC(n & 7, (u8 *)buf, code - 0x83BF);
+                shopExtraLetter(n & 7, (u8 *)buf, code - 0x83BF);
                 break;
             default:
                 g = func_800225A4(code);
-                func_801DC420((u8)(n & 7), buf, (u16 *)g);
+                shopMakeGlyph((u8)(n & 7), buf, (u16 *)g);
                 break;
             }
             n++;
@@ -3805,7 +3805,7 @@ s32 func_801DD220(u8 *s, s32 pos) {
 }
 
 /* Draw n letters of such a picture; not used. */
-void func_801DD450(s32 x, s32 y, s32 n, s32 tile, u32 col) {
+void shopDrawTiles(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     u8 *c;
     SPRT_16 *p;
     DR_TPAGE *m;
@@ -3843,7 +3843,7 @@ void func_801DD450(s32 x, s32 y, s32 n, s32 tile, u32 col) {
 }
 
 /* Draw n letters of the first one, number sel in another color; not used. */
-void func_801DD628(s32 x, s32 y, s32 n, s32 sel) {
+void shopDrawTilesSel(s32 x, s32 y, s32 n, s32 sel) {
     SPRT_16 *p;
     DR_TPAGE *m;
     s32 i, tu, tile;
@@ -3884,7 +3884,7 @@ void func_801DD628(s32 x, s32 y, s32 n, s32 sel) {
 }
 
 /* Draw one letter of it; not used. */
-void func_801DD7FC(s32 x, s32 y, s32 n, s32 tile, u32 col) {
+void shopDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col) {
     u8 *c;
     SPRT_16 *p;
     DR_TPAGE *m;
@@ -3918,7 +3918,7 @@ void func_801DD7FC(s32 x, s32 y, s32 n, s32 tile, u32 col) {
 }
 
 /* From the game's own letters to Shift-JIS; not used. */
-void func_801DD968(u8 *dst, u8 *src) {
+void shopTextToSjis(u8 *dst, u8 *src) {
     s32 c;
 
     while (*src != 0) {
@@ -3940,7 +3940,7 @@ void func_801DD968(u8 *dst, u8 *src) {
 }
 
 /* Draw digits, 12 pixels each. */
-void func_801DDA04(s32 x, s32 y, u8 *s, void *ot, s32 col) {
+void shopDrawDigits(s32 x, s32 y, u8 *s, void *ot, s32 col) {
     u8 *c;
     s32 d;
 
@@ -3960,12 +3960,12 @@ void func_801DDA04(s32 x, s32 y, u8 *s, void *ot, s32 col) {
 }
 
 /* The same in white. */
-void func_801DDB38(s32 x, s32 y, u8 *s, void *ot) {
-    func_801DDA04(x, y, s, ot, 0x808080);
+void shopDrawDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
+    shopDrawDigits(x, y, s, ot, 0x808080);
 }
 
 /* Draw small digits, commas and colons, 8 pixels each. */
-void func_801DDB60(s32 x, s32 y, u8 *s, s32 col, void *ot) {
+void shopDrawSmallDigits(s32 x, s32 y, u8 *s, s32 col, void *ot) {
     u8 *p;
     s32 c, glyph;
 
@@ -3996,12 +3996,12 @@ void func_801DDB60(s32 x, s32 y, u8 *s, s32 col, void *ot) {
 }
 
 /* The same in white. */
-void func_801DDCC8(s32 x, s32 y, u8 *s, void *ot) {
-    func_801DDB60(x, y, s, 0x808080, ot);
+void shopDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
+    shopDrawSmallDigits(x, y, s, 0x808080, ot);
 }
 
 /* Draw digits with the font's letters. */
-void func_801DDCF0(s32 x, s32 y, u8 *s, void *w, s32 c) {
+void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
     s32 n = 0;
     FontLetter *g;
     CVECTOR *p;
@@ -4014,7 +4014,7 @@ void func_801DDCF0(s32 x, s32 y, u8 *s, void *w, s32 c) {
     while (*s != 0) {
         if (*s >= '0' && *s <= '9') {
             g = (FontLetter *)(D_800E6908->letters[*s - 0x29] + (s32)D_800E6908);
-            func_801DC900(x + n + 4, y, g, D_8007EE0C + 5, 0, c);
+            shopDrawLetter(x + n + 4, y, g, D_8007EE0C + 5, 0, c);
             t = n + 2;
             n = t + (g->x + g->w);
         } else {
@@ -4025,7 +4025,7 @@ void func_801DDCF0(s32 x, s32 y, u8 *s, void *w, s32 c) {
 }
 
 /* Text b of group a in the archive, group 1: name of a character. */
-u8 *func_801DDE48(s32 a, s32 b) {
+u8 *shopArchiveText(s32 a, s32 b) {
     u8 *base = D_8005783C;
     u8 *t;
 
@@ -4037,12 +4037,12 @@ u8 *func_801DDE48(s32 a, s32 b) {
 }
 
 /* Message n. */
-u8 *func_801DDE90(void *messages, s32 n) {
+u8 *shopMessage(void *messages, s32 n) {
     return (u8 *)messages + ((u16 *)messages)[n];
 }
 
 /* Draw a window part. */
-void func_801DDEA4(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
+void shopDrawPart(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) {
     u8 *c;
 
     *(u8 *)&col = (*(u8 *)&col * D_801DFDFC) / 128;
@@ -4053,7 +4053,7 @@ void func_801DDEA4(s32 x, s32 y, void *parts, s32 n, void *ot, s32 a5, s32 col) 
 }
 
 /* Draw the cursor; lit: it glows. */
-void func_801DDF5C(s32 x, s32 y, s32 flag, void *ot) {
+void shopDrawCursor(s32 x, s32 y, s32 flag, void *ot) {
     POLY_F3 *p = (POLY_F3 *)D_1F800014;
 
     D_1F800014 = (u8 *)(p + 1);
@@ -4087,7 +4087,7 @@ static __inline__ u8 ColB(u32 c) {
 }
 
 /* Draw a large portrait (0x80 x 0xE0 pixels), in the order b, g, r; not used. */
-void func_801DE058(s32 i, s32 x, s32 y, void *ot, u32 c) {
+void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
     CVECTOR *q;
     SPRT *p, *o;
     DR_TPAGE *m;
@@ -4138,12 +4138,12 @@ void func_801DE058(s32 i, s32 x, s32 y, void *ot, u32 c) {
 }
 
 /* Draw the needle. */
-void func_801DE23C(s32 x, s32 y, s16 angle, void *ot) {
-    func_801DF0F8(x, y, 0x1000, angle, 0, 0, D_801DFE8C, ot, 0x707070);
+void shopDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
+    shopDrawModel(x, y, 0x1000, angle, 0, 0, D_801DFE8C, ot, 0x707070);
 }
 
 /* The column on the right: fl & 1: buy or sell with the needle on line a, fl & 4: two numbers, time and money. */
-void func_801DE288(s32 a, void *pri, s32 fl) {
+void shopDrawColumn(s32 a, void *pri, s32 fl) {
     Angles tb = D_801DFC94;
     u8 buf[0x10];
     u8 b1[8];
@@ -4165,38 +4165,38 @@ void func_801DE288(s32 a, void *pri, s32 fl) {
         } else {
             y = tb.w[a];
         }
-        func_801DEF10(0x1BE, 0x16F, 0x800, pri);
+        shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (D_800E21F4 == 0) {
             D_801DFDFC = 0x40;
         }
         base = 0x89;
         cnt = 2;
-        func_801DDEA4(0x1BE, 0x16F, D_801DFE30[0], 0x88, pri, 0, 0x808080);
-        func_801DE23C(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
+        shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], 0x88, pri, 0, 0x808080);
+        shopDrawNeedle(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
             if (i == a) {
                 col = 0x4E77;
             }
-            func_801DDEA4(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
+            shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
         }
         D_801DFDFC = sv;
     }
     if (fl & 4) {
-        func_801DDEA4(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
+        shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
-        func_801DDB38(0x2C, 0x188, buf, pri);
-        func_801DDEA4(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
+        shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
+        shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
-        func_801DDB38(0x4E, 0x188, buf, pri);
+        shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;
         min = min % 60;
-        func_801DDEA4(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
+        shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCB0, hr, min, sec);
-        func_801DDCC8(0x94, 0x17E, buf, pri);
+        shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         func_80029684(buf, D_801DFCC0, D_8006EBC8.money);
         lo = D_8006EBC8.money % 1000;
         mid = (D_8006EBC8.money / 1000) % 1000;
@@ -4228,13 +4228,13 @@ void func_801DE288(s32 a, void *pri, s32 fl) {
                 buf[3] = ',';
             }
         }
-        func_801DDCC8(0x7C, 0x190, buf, pri);
-        func_801DDEA4(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
+        shopDrawSmallDigitsWhite(0x7C, 0x190, buf, pri);
+        shopDrawPart(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
     }
 }
 
 /* The same with the three lines of the smith; b: 0: what to do, 1: the kinds of item. */
-void func_801DE804(s32 a, s32 b, void *pri, s32 fl) {
+void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     Angles tb = D_801DFC94;
     u8 buf[0x10];
     u8 b1[8];
@@ -4257,7 +4257,7 @@ void func_801DE804(s32 a, s32 b, void *pri, s32 fl) {
         } else {
             y = tb.w[a];
         }
-        func_801DEF10(0x1BE, 0x16F, 0x800, pri);
+        shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (D_800E21F4 == 0) {
             D_801DFDFC = 0x40;
         }
@@ -4266,32 +4266,32 @@ void func_801DE804(s32 a, s32 b, void *pri, s32 fl) {
         if (b == 0) {
             base = 0x94;
         }
-        func_801DDEA4(0x1BE, 0x16F, D_801DFE30[0], 0x8B, pri, 0, 0x808080);
-        func_801DE23C(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
+        shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], 0x8B, pri, 0, 0x808080);
+        shopDrawNeedle(0x1BE, 0x16F, (s16)y, D_8007EE0C + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
             if (i == a) {
                 col = 0x4E77;
             }
-            func_801DDEA4(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
+            shopDrawPart(0x1BE, 0x16F, D_801DFE30[0], base + i, pri, 0, col);
         }
         D_801DFDFC = sv;
     }
     if (fl & 4) {
-        func_801DDEA4(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
+        shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
-        func_801DDB38(0x2C, 0x188, buf, pri);
-        func_801DDEA4(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
+        shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
+        shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
-        func_801DDB38(0x4E, 0x188, buf, pri);
+        shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;
         min = min % 60;
-        func_801DDEA4(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
+        shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
         func_80029684(buf, D_801DFCB0, hr, min, sec);
-        func_801DDCC8(0x94, 0x17E, buf, pri);
+        shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
         func_80029684(buf, D_801DFCC0, D_8006EBC8.money);
         lo = D_8006EBC8.money % 1000;
         mid = (D_8006EBC8.money / 1000) % 1000;
@@ -4323,13 +4323,13 @@ void func_801DE804(s32 a, s32 b, void *pri, s32 fl) {
                 buf[3] = ',';
             }
         }
-        func_801DDCC8(0x7C, 0x190, buf, pri);
-        func_801DDEA4(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
+        shopDrawSmallDigitsWhite(0x7C, 0x190, buf, pri);
+        shopDrawPart(0xD4, 0x190, D_801DFE30[0], 0x21, pri, 0, 0x808080);
     }
 }
 
 /* Draw the background. */
-void func_801DED8C(void *ot) {
+void shopDrawBackground(void *ot) {
     u32 col;
     s32 i, j;
     SPRT *p;
@@ -4377,7 +4377,7 @@ const u8 D_801DFCD0[] = "%3d";
 const u8 D_801DFCD4[] = "%03d";
 
 /* Draw the ornament. */
-void func_801DEF10(s32 x, s32 y, s32 size, void *ot) {
+void shopDrawOrnament(s32 x, s32 y, s32 size, void *ot) {
     VECTOR t;
     SVECTOR rot = { 0 };
     VECTOR sc = { 0xD99, 0x1000, 0x1000 };
@@ -4406,7 +4406,7 @@ void func_801DEF10(s32 x, s32 y, s32 size, void *ot) {
 }
 
 /* Draw a model at a place of the screen. */
-void func_801DF0F8(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb) {
+void shopDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, void *unused, u32 rgb) {
     VECTOR t;
     SVECTOR rot = { 0 };
     VECTOR sc = { 0x1000, 0x1000, 0x1000 };
@@ -4443,7 +4443,7 @@ void func_801DF0F8(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *
 const s32 D_801DFpadF0F8 = 0;
 
 /* Upload a large picture (file n + 0xD); not used. */
-void func_801DF32C(s32 n) {
+void shopLoadPicture(s32 n) {
     void *buf;
 
     func_8004582C(9);
@@ -4458,11 +4458,11 @@ void func_801DF32C(s32 n) {
 }
 
 /* Play a sound. */
-void func_801DF3C4(s32 sound) {
+void shopSound(s32 sound) {
     func_8004A18C(sound, 0x40, 0x80, 0x7F);
 }
 
 /* Play a sound with this volume; not used. */
-void func_801DF3EC(s32 sound, s32 volume) {
+void shopSoundVolume(s32 sound, s32 volume) {
     func_8004A18C(sound, volume, 0x80, 0x7F);
 }

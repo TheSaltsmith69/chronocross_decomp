@@ -48,10 +48,10 @@ extern u8 D_8007EDEC[4], D_8007EDF0[4];
 /* triangles and quadrangles of a model, with everything (slow) */
 void func_800205B0(Actor *, void *data, s32 count, u32 *ot);
 void func_8002096C(Actor *, void *data, s32 count, u32 *ot);
-void func_801D2804(s32);
-void func_801D2900(s32);
-void func_801D2C1C(s32);
-void func_801D3034(s32);
+void shopMain(s32);
+void nameEntry(s32);
+void traderMain(s32);
+void smithMain(s32);
 void func_801D3174(s32);
 void func_801EE0B0(void);
 void func_801F07BC(void);
@@ -17916,16 +17916,16 @@ s32 func_800DBF90(u32 mode, void *file4, void *file5) {
         func_801D3174(mode);
         break;
     case 0x10:
-        func_801D2900(D_800E21E8);
+        nameEntry(D_800E21E8);
         break;
     case 0x20:
-        func_801D2804(D_800E21EC);
+        shopMain(D_800E21EC);
         break;
     case 0x21:
-        func_801D2C1C(D_800E21EC);
+        traderMain(D_800E21EC);
         break;
     case 0x22:
-        func_801D3034(D_800E21EC);
+        smithMain(D_800E21EC);
         break;
     }
     ResetGraph(1);

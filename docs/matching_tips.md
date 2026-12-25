@@ -401,19 +401,19 @@ Most large functions at the end of round 15 came from a new version written from
 from editing an old near miss. Write 100-200 structural variants and rank them register-blind.
 
 - **The function's own return type.** An unfilled delay slot (`nop`) before a `return`, or v0 avoided on the last lines, means the
-  function is `s32` without a `return` statement, not `void` (func_800BF458@ov_field, func_801D3024@ov_name, func_801DB394, func_801D7A64@ov_shop).
+  function is `s32` without a `return` statement, not `void` (func_800BF458@ov_field, nameGet@ov_name, smithDrawSellList@ov_shop, traderDrawItems@ov_shop).
 - Parameter types of callees (`u8`, `s16`) change hoisting and registers too (func_801D5210, func_801DD220).
 - Loop counters: write `y = i * 0x18 + 0x20;` inside the loop and let gcc make the counter; `y += 0x18` starts it too early.
   Several such counters are created in reverse order of the source.
 - `for (i = 0, l = x; i < n; i++, l = x)` keeps a copy that `l = x;` in the body loses.
-- Narrow locals for coordinates (`u16 x = 0xA; s16 k;`): 134 to 8 differences in func_801D7678@ov_shop.
+- Narrow locals for coordinates (`u16 x = 0xA; s16 k;`): 134 to 8 differences in traderDrawElements@ov_shop.
 - One plain local for a product: `t = c * D; p[i].y += t / 5;` with the callee returning `s32` (func_801C6A44@ov_eff_malchera,
   func_801C6AD8@ov_eff_spark).
 - A field that is read, changed and used again gets its own `s16` local: `y = b.y + 1; b.y = y; f(.., y - 1);` (func_801C5F04@ov_eff_155slot).
 - Split a long sum: `v = a; v += b; v += c;` (func_801C82EC@ov_eff_ripple).
 - `D[i].f` gives `addu off,base`; `({ T *q_ = D; q_ + i; })->f` gives `addu base,off`.
 - An address of a local that is hoisted out of a loop: use `((u8 *)&col)[1]` directly, no pointer variable.
-- Dead zeros: `i = 0; tu = (i >> 4) << 7; for (; i < n; i++)` (func_801DD628@ov_shop).
+- Dead zeros: `i = 0; tu = (i >> 4) << 7; for (; i < n; i++)` (shopDrawTilesSel@ov_shop).
 - Menu text: `static __inline__ char *msg(s32 n) { return func_801D68A8(D_800E6968, n); }` stops the address of D_800E6968 from
   moving out of the loop (func_801E9544, func_801E91A8@ov_menu).
 - Separate variables per branch (`h`, `h2`) change the counter order (func_801E9390, func_801E9718@ov_menu).
@@ -478,7 +478,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - Re-read a global in each half (`func(D_800D86F8)`) instead of keeping the pointer in a variable (Kz_resourceOpenExec@ov_battle).
 - Clearing backwards through a pointer: `i = 1; p = tab + i; for (; i >= 0; i--) *p-- = 0;` (resultReadButtons@ov_result).
 - An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
-- `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).
+- `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (shopTakeFromGrid@ov_shop).
 - A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
   `volatile` gives `lhu` and shifts (screenColorTask@ov_battle).
 

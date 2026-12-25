@@ -1,1 +1,7 @@
 // Known symbols for the field engine overlay (disc file #3, vram 0x800A3308).
+
+// ---- ov_name, ov_shop ----
+shopMain = 0x801D2804; // type:func
+traderMain = 0x801D2C1C; // type:func
+smithMain = 0x801D3034; // type:func
+nameEntry = 0x801D2900; // type:func
