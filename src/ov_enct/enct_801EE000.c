@@ -1659,7 +1659,7 @@ void func_801F25B4(void) {
     D_800DAF20.b11A = 0xFF;
     D_800DAF20.idle = 0xFF;
     func_800C8800(0);
-    func_800D54A4(0x40);
+    countFieldColor(0x40);
     bzero(&D_800DA9B8, sizeof(FieldState));
     if (D_801F4EB4) {
         D_800DA9B8.b83 = 1;

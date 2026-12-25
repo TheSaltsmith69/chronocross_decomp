@@ -348,7 +348,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   block and write the index first (`*(k + t)`) (func_801EEAAC@ov_monmenu).
 - `(x << 3) * 9000 >> 12`: decode shift chains back to the multiplication before matching (func_801C7BF0@ov_eff_fnoise).
 - A ternary or an expression assigned directly to a global, read back from the global afterwards (boneListPose, func_801C7538).
-- `Id *t = (Id *)((u32)q + (s16)id * 8)` for base-first adds (func_800D5954@ov_battle).
+- `Id *t = (Id *)((u32)q + (s16)id * 8)` for base-first adds (aiShowText@ov_battle).
 - addPrim as PsyQ bitfields (`u32 addr : 24, len : 8`) and as `& 0xFFFFFF` hoist differently in loops.
 - A result used only between two calls: declare it in its own block. A value used in two places: give each its own local.
 - `volatile s32 *p = &N; s32 n = *p; A[n] = c; *p = n + 1;` for a counter that is stored through a pointer.
@@ -505,7 +505,7 @@ Order and registers:
   (func_800AF528). Same for an index: `a[m >> 1]` once and `a[(u16)(m >> 1)]` once gives two address computations (func_801F0D24@ov_result).
 - `do { } while (0)` round a run of statements is a scheduler barrier (func_8004ED9C); round one pointer load it keeps that load in place.
 - Global read as struct member instead of scalar changes load order (func_8004ED9C, func_801C61EC@ov_eff_41grav).
-- `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (func_800D4B8C@ov_battle).
+- `T **q = D; q += a; (*q)->f` fixes the `lw`/`sll` order; `Pp *t = D; p = t + k;` puts the `lui` before the multiply (aiEndTurn@ov_battle).
 - `D[k].h = -1; ... p = &D[k];`: use the element once before the pointer is set to get the extra `move` (func_800B82CC@ov_battle).
 - Reuse a parameter as the result variable to load a stack argument early (`slot = tab[slot]`), and set a constant before the loop
   (`e = 0x4000;`) (func_800DDA88@ov_field).

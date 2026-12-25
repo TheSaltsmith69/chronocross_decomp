@@ -5910,7 +5910,7 @@ void func_800C4500(void) {
         }
         ResetStack();
         if (D_800DA9B8.b95 == 0 && D_800D92F1 == 0) {
-            func_800D8484();
+            aiRunScripts();
             func_800B829C();
             func_800BD414();
             func_800B9FB4();
@@ -6875,7 +6875,7 @@ s32 func_800C7300(void) {
             if (c->b2D == 0)
                 continue;
             if (D_800DABDF.v) {
-                func_800D54A4(0x40);
+                countFieldColor(0x40);
                 D_800DDF60[i] = D_800DB078[i].c.hB8;
                 D_800DDF68[i] = D_800DB078[i].c.h16;
                 *a = 0x80808080;
@@ -9515,7 +9515,7 @@ void func_800CEB38(void) {
     s32 t;
 
     for (i = 0; i < 6; i++) {
-        a[i] = ((u8 (*)(s32))func_800D54A4)(1 << i);
+        a[i] = ((u8 (*)(s32))countFieldColor)(1 << i);
     }
     for (i = 0; i < 6; i++) {
         if (a[i] == 3) {
@@ -10645,13 +10645,15 @@ void func_800D1E88(void) {
     D_800D9594 = 0;
 }
 /* The scripts of the monsters. A command is a byte with its arguments behind it; it gives back by how much the script
- * goes on, 0: it stays where it is, or has already gone somewhere. me: the script, op: the command. */
+ * goes on, 0: it stays where it is, or has already gone somewhere. me: the script, op: the command.
+ * Parts of a script: 1: the usual one, 2: its turn, 3: it is down, 4: it was hit. The table is D_800D970C, 191 functions for
+ * 229 codes; the names (ai...) are ours. aiNop.. with a code do nothing: probably commands that were taken out. */
 #define varOf(op) (((op)[2] << 8 | (op)[1]) >> 1) /* the variable that takes the result */
 #define longOf(op) ((op)[1] + ((op)[2] << 8) + ((op)[3] << 16) + ((op)[4] << 24))
 #define isMe(x) ((x) == 0xE9) /* fighter in an argument: its number - 0x20 or this */
 
 /* Time goes on for the scripts. The game counts frames; with L2 or R2 the battle is twice as fast or half as fast. */
-void func_800D27FC(void) {
+void aiUpdateTime(void) {
     s32 n;
     s32 t;
     s32 i;
@@ -10688,7 +10690,7 @@ void func_800D27FC(void) {
 }
 
 /* Choose the part that goes on. Not the most urgent one but the last one that is under way: m is never changed. */
-u16 func_800D294C(BattleScript *p) {
+u16 aiChoosePart(BattleScript *p) {
     s32 i;
     s32 j;
     u32 m;
@@ -10707,7 +10709,7 @@ u16 func_800D294C(BattleScript *p) {
 
 /* The n arguments of a command. k 0, 1: a word each, 2, 3: first a byte; where the bit in m (k 0, 3) or bit 15 (k 1, 2)
  * is set it is the number itself, otherwise a variable. */
-void func_800D29A8(u8 *s, u8 n, u8 m, u8 k) {
+void aiGetArgs(u8 *s, u8 n, u8 m, u8 k) {
     s32 i;
     s16 v;
 
@@ -10750,7 +10752,7 @@ void func_800D29A8(u8 *s, u8 n, u8 m, u8 k) {
 }
 
 /* Compare. */
-u8 func_800D2B78(s16 a, s16 b, s32 op) {
+u8 aiCompare(s16 a, s16 b, s32 op) {
     u8 r = 0;
 
     switch (op & 0xF) {
@@ -10805,7 +10807,7 @@ u8 func_800D2B78(s16 a, s16 b, s32 op) {
 const s32 D_800D2B78_pad = 0; /* the jump table before it takes a multiple of 8 bytes */
 
 /* A free place for a part. */
-u16 func_800D2CEC(BattleScript *p) {
+u16 aiFindFreePart(BattleScript *p) {
     s32 i;
 
     for (i = 1; i < 0x20; i++) {
@@ -10817,12 +10819,12 @@ u16 func_800D2CEC(BattleScript *p) {
 }
 
 /* Do nothing. */
-u8 func_800D2D20(s32 me, u8 *op) {
+u8 aiNop(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
 /* The end of a part: the usual one starts again. */
-s32 func_800D2D3C(s32 me) {
+s32 aiEndPart(s32 me) {
     BattleScript *p = D_800DDB30->scripts[me];
 
     p->part[p->slot] = 0xFF;
@@ -10837,7 +10839,7 @@ s32 func_800D2D3C(s32 me) {
 }
 
 /* Go to. */
-s32 func_800D2DC0(s32 me, u8 *op) {
+s32 aiGoto(s32 me, u8 *op) {
     BattleScript *p = D_800DDB30->scripts[me];
 
     p->pc[p->slot] = op[1] + (op[2] << 8);
@@ -10845,11 +10847,11 @@ s32 func_800D2DC0(s32 me, u8 *op) {
 }
 
 /* If not: go to. */
-u8 func_800D2E04(s32 me, u8 *op) {
+u8 aiGotoUnless(s32 me, u8 *op) {
     BattleScript *e = D_800DDB30->scripts[me];
 
-    func_800D29A8(op, 2, op[5], 0);
-    if (func_800D2B78(D_800DDB30->args[0], D_800DDB30->args[1], op[5])) {
+    aiGetArgs(op, 2, op[5], 0);
+    if (aiCompare(D_800DDB30->args[0], D_800DDB30->args[1], op[5])) {
         return D_800D9624[op[0]];
     }
     e->pc[e->slot] = op[6] + (op[7] << 8);
@@ -10857,7 +10859,7 @@ u8 func_800D2E04(s32 me, u8 *op) {
 }
 
 /* Call. */
-s32 func_800D2EB8(s32 me, u8 *op) {
+s32 aiCall(s32 me, u8 *op) {
     BattleScript *p = D_800DDB30->scripts[me];
 
     p->stack[p->slot][p->depth] = p->pc[p->slot] + D_800D9624[op[0]];
@@ -10866,15 +10868,15 @@ s32 func_800D2EB8(s32 me, u8 *op) {
     return 0;
 }
 
-void func_800D2F44(void) {
+void aiNop07(void) {
 }
-void func_800D2F4C(void) {
+void aiNop08(void) {
 }
-void func_800D2F54(void) {
+void aiNop09(void) {
 }
 
 /* Go back. */
-s32 func_800D2F5C(s32 me) {
+s32 aiReturn(s32 me) {
     BattleScript *p = D_800DDB30->scripts[me];
 
     p->pc[p->slot] = p->stack[p->slot][p->depth - 1];
@@ -10883,10 +10885,10 @@ s32 func_800D2F5C(s32 me) {
 }
 
 /* Which fighter this script is for; it ends if there is none. */
-s32 func_800D2FB8(s32 me, u8 *op) {
+s32 aiSetFighter(s32 me, u8 *op) {
     s32 k;
 
-    func_800D29A8(op, 1, 0, 1);
+    aiGetArgs(op, 1, 0, 1);
     k = (u8)D_800DDB30->args[0] + 0x20;
     if (func_800BC594(D_800DDF40, k)) {
         D_800DDB30->scripts[me]->fighter = k;
@@ -10898,17 +10900,17 @@ s32 func_800D2FB8(s32 me, u8 *op) {
 }
 
 /* = */
-u8 func_800D3078(s32 me, u8 *op) {
+u8 aiSet(s32 me, u8 *op) {
     BattleScripts *b;
 
-    func_800D29A8(op, 2, op[5], 0);
+    aiGetArgs(op, 2, op[5], 0);
     b = D_800DDB30;
     b->vars[varOf(op)] = b->args[1];
     return D_800D9624[op[0]];
 }
 
 /* = 1 */
-u8 func_800D30E8(s32 me, u8 *op) {
+u8 aiSetOne(s32 me, u8 *op) {
     BattleScripts *b = D_800DDB30;
 
     b->vars[varOf(op)] = 1;
@@ -10916,7 +10918,7 @@ u8 func_800D30E8(s32 me, u8 *op) {
 }
 
 /* = 0 */
-u8 func_800D312C(s32 me, u8 *op) {
+u8 aiSetZero(s32 me, u8 *op) {
     BattleScripts *b = D_800DDB30;
 
     b->vars[varOf(op)] = 0;
@@ -10924,41 +10926,41 @@ u8 func_800D312C(s32 me, u8 *op) {
 }
 
 /* += */
-u8 func_800D316C(s32 me, u8 *op) {
-    func_800D29A8(op, 2, op[5], 0);
+u8 aiAdd(s32 me, u8 *op) {
+    aiGetArgs(op, 2, op[5], 0);
     D_800DDB30->vars[varOf(op)] += D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* -= */
-u8 func_800D31E8(s32 me, u8 *op) {
-    func_800D29A8(op, 2, op[5], 0);
+u8 aiSubtract(s32 me, u8 *op) {
+    aiGetArgs(op, 2, op[5], 0);
     D_800DDB30->vars[varOf(op)] -= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* Set a bit. */
-u8 func_800D3264(s32 me, u8 *op) {
+u8 aiSetBit(s32 me, u8 *op) {
     u16 v;
 
-    func_800D29A8(op, 2, op[5], 0);
+    aiGetArgs(op, 2, op[5], 0);
     v = func_800BC54C((u8)D_800DDB30->args[1]);
     D_800DDB30->vars[varOf(op)] |= v;
     return D_800D9624[op[0]];
 }
 
 /* Clear a bit. */
-u8 func_800D32F8(s32 me, u8 *op) {
+u8 aiClearBit(s32 me, u8 *op) {
     u16 v;
 
-    func_800D29A8(op, 2, op[5], 0);
+    aiGetArgs(op, 2, op[5], 0);
     v = func_800BC56C((u8)D_800DDB30->args[1]);
     D_800DDB30->vars[varOf(op)] &= v;
     return D_800D9624[op[0]];
 }
 
 /* += 1 */
-u8 func_800D338C(s32 me, u8 *op) {
+u8 aiIncrement(s32 me, u8 *op) {
     BattleScripts *b = D_800DDB30;
 
     b->vars[varOf(op)] += 1;
@@ -10966,7 +10968,7 @@ u8 func_800D338C(s32 me, u8 *op) {
 }
 
 /* -= 1 */
-u8 func_800D33D8(s32 me, u8 *op) {
+u8 aiDecrement(s32 me, u8 *op) {
     BattleScripts *b = D_800DDB30;
 
     b->vars[varOf(op)] -= 1;
@@ -10974,46 +10976,46 @@ u8 func_800D33D8(s32 me, u8 *op) {
 }
 
 /* &= */
-u8 func_800D3424(s32 me, u8 *op) {
-    func_800D29A8(op, 2, op[5], 0);
+u8 aiAnd(s32 me, u8 *op) {
+    aiGetArgs(op, 2, op[5], 0);
     D_800DDB30->vars[varOf(op)] &= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* |= */
-u8 func_800D34A0(s32 me, u8 *op) {
-    func_800D29A8(op, 2, op[5], 0);
+u8 aiOr(s32 me, u8 *op) {
+    aiGetArgs(op, 2, op[5], 0);
     D_800DDB30->vars[varOf(op)] |= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* ^= */
-u8 func_800D351C(s32 me, u8 *op) {
-    func_800D29A8(op, 2, op[5], 0);
+u8 aiXor(s32 me, u8 *op) {
+    aiGetArgs(op, 2, op[5], 0);
     D_800DDB30->vars[varOf(op)] ^= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* <<= */
-u8 func_800D3598(s32 me, u8 *op) {
+u8 aiShiftLeft(s32 me, u8 *op) {
     s32 k = varOf(op);
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     D_800DDB30->vars[k] <<= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* >>= */
-u8 func_800D3620(s32 me, u8 *op) {
+u8 aiShiftRight(s32 me, u8 *op) {
     s32 k = varOf(op);
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     D_800DDB30->vars[k] >>= D_800DDB30->args[1];
     return D_800D9624[op[0]];
 }
 
 /* A random number. */
-u8 func_800D36A8(s32 me, u8 *op) {
+u8 aiRandom(s32 me, u8 *op) {
     s16 v = func_80019690(0, 0x7FFF);
     BattleScripts *b = D_800DDB30;
 
@@ -11022,11 +11024,11 @@ u8 func_800D36A8(s32 me, u8 *op) {
 }
 
 /* A random number from 0 to the argument. */
-u8 func_800D370C(s32 me, u8 *op) {
+u8 aiRandomUpTo(s32 me, u8 *op) {
     u16 r;
     BattleScripts *b;
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     r = rand();
     b = D_800DDB30;
     b->vars[varOf(op)] = r % (b->args[1] + 1);
@@ -11034,11 +11036,11 @@ u8 func_800D370C(s32 me, u8 *op) {
 }
 
 /* *= */
-u8 func_800D3798(s32 me, u8 *op) {
+u8 aiMultiply(s32 me, u8 *op) {
     BattleScripts *b;
     s32 x, y;
 
-    func_800D29A8(op, 2, op[5], 0);
+    aiGetArgs(op, 2, op[5], 0);
     b = D_800DDB30;
     x = b->args[0];
     y = b->args[1];
@@ -11047,37 +11049,37 @@ u8 func_800D3798(s32 me, u8 *op) {
 }
 
 /* /= */
-u8 func_800D381C(s32 me, u8 *op) {
+u8 aiDivide(s32 me, u8 *op) {
     BattleScripts *b;
 
-    func_800D29A8(op, 2, op[5], 0);
+    aiGetArgs(op, 2, op[5], 0);
     b = D_800DDB30;
     b->vars[varOf(op)] = b->args[0] / b->args[1];
     return D_800D9624[op[0]];
 }
 
-void func_800D38A0(void) {
+void aiNop22(void) {
 }
-void func_800D38A8(void) {
+void aiNop23(void) {
 }
-void func_800D38B0(void) {
+void aiNop24(void) {
 }
-void func_800D38B8(void) {
+void aiNop25(void) {
 }
-void func_800D38C0(void) {
+void aiNop27(void) {
 }
-void func_800D38C8(void) {
+void aiNop28(void) {
 }
-void func_800D38D0(void) {
+void aiNop29(void) {
 }
 
 /* Wait. */
-u8 func_800D38D8(s32 me, u8 *op) {
+u8 aiWait(s32 me, u8 *op) {
     u8 r = 0;
     BattleScript *e = D_800DDB30->scripts[me];
 
     if (e->waits == 0) {
-        func_800D29A8(op, 1, 0, 1);
+        aiGetArgs(op, 1, 0, 1);
         D_800DDB30->scripts[me]->wait = D_800DDB30->args[0] * 2;
         D_800DDB30->scripts[me]->waits = 1;
     } else if ((s16)e->wait == 0) {
@@ -11087,23 +11089,23 @@ u8 func_800D38D8(s32 me, u8 *op) {
     return r;
 }
 
-void func_800D399C(void) {
+void aiNop2E(void) {
 }
-void func_800D39A4(void) {
+void aiNop33(void) {
 }
-void func_800D39AC(void) {
+void aiNop30(void) {
 }
-void func_800D39B4(void) {
+void aiNop31(void) {
 }
 
 /* 32 more commands in this frame. */
-u8 func_800D39BC(s32 me, u8 *op) {
+u8 aiMoreCommands(s32 me, u8 *op) {
     D_800DDFDC = 0x20;
     return D_800D9624[op[0]];
 }
 
 /* A monster acts now, even in the middle of a combo of the party, which can go on afterwards. */
-void func_800D39E4(void) {
+void aiStopParty(void) {
     Battle *d;
 
     D_800DDFDC = 0x20;
@@ -11126,20 +11128,20 @@ void func_800D39E4(void) {
 }
 
 /* Take the turn. */
-u8 func_800D3AA8(s32 me, u8 *op) {
+u8 aiTakeTurn(s32 me, u8 *op) {
     Battle *d = &D_800DAF20;
 
     if (d->idle == 0 || d->b103 >= 5) {
         d->ncommands = -2;
         return 0;
     }
-    func_800D39E4();
+    aiStopParty();
     D_800D95F8 = 1;
     return D_800D9624[op[0]];
 }
 
 /* Before this one leaves the battle: what is going on stops. For one of the party only a flag is set. */
-u8 func_800D3B28(s32 me, u8 *op) {
+u8 aiPrepareLeave(s32 me, u8 *op) {
     Battle *d = &D_800DAF20;
     BattleScripts *b;
     BattleScript *e;
@@ -11170,7 +11172,8 @@ u8 func_800D3B28(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-u8 func_800D3C50(s32 me, u8 *op) {
+/* A monster acts now, and nobody gets a turn until aiResumeTurns. */
+u8 aiHoldTurns(s32 me, u8 *op) {
     Battle *d = &D_800DAF20;
 
     if (d->idle == 0 || d->b103 >= 5) {
@@ -11180,11 +11183,12 @@ u8 func_800D3C50(s32 me, u8 *op) {
     func_800BCC84();
     d->b143 = 1;
     d->fighter = 0xFF;
-    func_800D39E4();
+    aiStopParty();
     return D_800D9624[op[0]];
 }
 
-u8 func_800D3CE0(s32 me, u8 *op) {
+/* The turns go on. */
+u8 aiResumeTurns(s32 me, u8 *op) {
     D_800DAF20.b143 = 0;
     D_800DAF20.b118 = 0;
     D_800DAF20.b11A = 0xFF;
@@ -11193,7 +11197,7 @@ u8 func_800D3CE0(s32 me, u8 *op) {
 }
 
 /* What the fighter is to do next: an attack, an element, ... or only wait again. */
-u8 func_800D3D18(s32 me, u8 *op) {
+u8 aiOrder(s32 me, u8 *op) {
     u8 n;
     s16 k;
     u16 m;
@@ -11202,7 +11206,7 @@ u8 func_800D3D18(s32 me, u8 *op) {
     D_800DDFDC = 0x20;
     n = D_800DDB30->scripts[me]->fighter;
     k = D_800DDB30->norders[n] + 1;
-    func_800D29A8(op, 3, op[7], 0);
+    aiGetArgs(op, 3, op[7], 0);
     m = D_800DDB30->args[2] & D_800DDF40;
     switch (D_800DDB30->args[0]) {
     case 0:
@@ -11266,7 +11270,7 @@ u8 func_800D3D18(s32 me, u8 *op) {
 const s32 jtbl_800A3D84_pad = 0;
 
 /* Read a value of fighter a: where & 0x1FF: which, 0x1000: in FighterState, 0x2000: in FighterStats, 0x4000: a halfword. */
-u16 func_800D40C4(u8 a, s32 where) {
+u16 readFighterValue(u8 a, s32 where) {
     u8 *p = (u8 *)&D_800DB078[a];
     u8 *q;
     s16 v;
@@ -11286,7 +11290,7 @@ u16 func_800D40C4(u8 a, s32 where) {
 }
 
 /* The fighter in the second argument. */
-u8 func_800D4138(u8 me) {
+u8 aiArgFighter(u8 me) {
     BattleScripts *b = D_800DDB30;
 
     if (isMe(b->args[1])) {
@@ -11296,17 +11300,17 @@ u8 func_800D4138(u8 me) {
 }
 
 /* Read a value of a fighter. */
-u8 func_800D4188(s32 me, u8 *op) {
+u8 aiReadFighter(s32 me, u8 *op) {
     u16 v;
 
-    func_800D29A8(op, 3, op[7], 0);
-    v = func_800D40C4(func_800D4138(me), (u16)D_800DDB30->args[2]);
+    aiGetArgs(op, 3, op[7], 0);
+    v = readFighterValue(aiArgFighter(me), (u16)D_800DDB30->args[2]);
     D_800DDB30->vars[varOf(op)] = v;
     return D_800D9624[op[0]];
 }
 
 /* The same to write it. */
-void func_800D421C(u8 a, s32 where, s32 v) {
+void writeFighterValue(u8 a, s32 where, s32 v) {
     u8 *p = (u8 *)&D_800DB078[a];
     u8 low = v;
 
@@ -11327,17 +11331,17 @@ void func_800D421C(u8 a, s32 where, s32 v) {
 }
 
 /* Write a value of a fighter. */
-u8 func_800D4288(s32 me, u8 *op) {
+u8 aiWriteFighter(s32 me, u8 *op) {
     u8 k;
 
-    func_800D29A8(op, 3, op[7], 0);
-    k = func_800D4138(me);
-    func_800D421C(k, (u16)D_800DDB30->args[2], (u16)D_800DDB30->args[0]);
+    aiGetArgs(op, 3, op[7], 0);
+    k = aiArgFighter(me);
+    writeFighterValue(k, (u16)D_800DDB30->args[2], (u16)D_800DDB30->args[0]);
     return D_800D9624[op[0]];
 }
 
 /* Somebody at random who can be a target: of the party (a: 0) or of the monsters, b: anybody but b - 1, c: only monsters. */
-u8 func_800D4300(u8 a, u8 b, u8 c) {
+u8 randomTarget(u8 a, u8 b, u8 c) {
     u8 m[9];
     u8 i, n, t, ex;
     u16 lo, hi;
@@ -11385,7 +11389,7 @@ end:
 }
 
 /* All of the party or of the monsters, as bits. */
-u16 func_800D44D4(u8 a0) {
+u16 allOfSide(u8 a0) {
     u16 r = 0;
     s32 i, n, s;
 
@@ -11405,7 +11409,7 @@ u16 func_800D44D4(u8 a0) {
 }
 
 /* The first one that is down. */
-u16 func_800D4570(u8 a0) {
+u16 firstDown(u8 a0) {
     u16 r = 0;
     s32 i, s, n;
 
@@ -11426,7 +11430,7 @@ u16 func_800D4570(u8 a0) {
 }
 
 /* A certain character, else the first one. */
-u16 func_800D4658(s32 a0) {
+u16 targetCharacter(s32 a0) {
     u16 r = 1;
     s32 i;
 
@@ -11439,7 +11443,7 @@ u16 func_800D4658(s32 a0) {
 }
 
 /* Somebody at random of another team. */
-u16 func_800D4710(u8 k) {
+u16 randomOfOtherTeam(u8 k) {
     u16 r = 0;
     u8 go = 1;
     u8 a = D_800DDB30->scripts[k + 1]->team;
@@ -11462,7 +11466,7 @@ u16 func_800D4710(u8 k) {
 }
 
 /* Somebody at random of team a. */
-u16 func_800D4804(u8 a) {
+u16 randomOfTeam(u8 a) {
     u16 r = 0;
     u8 go = 1;
 
@@ -11485,7 +11489,7 @@ u16 func_800D4804(u8 a) {
 
 /* Targets: 0, 16: one of the party, of the monsters, 1, 36: all of them, 23, 27: one that is down, 24, 25: anybody
  * else, 28: of another team, 29 to 35: of a team, 37: as 0, but anybody else when confused, from 0x80 on: a character. */
-u16 func_800D48DC(u8 a, u8 b) {
+u16 chooseTargets(u8 a, u8 b) {
     u16 r;
     u8 t;
 
@@ -11496,26 +11500,26 @@ u16 func_800D48DC(u8 a, u8 b) {
     switch (a) {
     case 0:
     case 16:
-        r = func_800BC54C(func_800D4300(a >> 4, 0, 0));
+        r = func_800BC54C(randomTarget(a >> 4, 0, 0));
         break;
     case 1:
-        r = func_800D44D4(0);
+        r = allOfSide(0);
         break;
     case 23:
-        r = func_800D4570(1);
+        r = firstDown(1);
         break;
     case 24:
     case 25:
-        r = func_800BC54C(func_800D4300(0, b + 1, a - 0x18));
+        r = func_800BC54C(randomTarget(0, b + 1, a - 0x18));
         break;
     case 26:
-        r = func_800D4658(t);
+        r = targetCharacter(t);
         break;
     case 27:
-        r = func_800D4570(0);
+        r = firstDown(0);
         break;
     case 28:
-        r = func_800D4710(b);
+        r = randomOfOtherTeam(b);
         break;
     case 29:
     case 30:
@@ -11524,16 +11528,16 @@ u16 func_800D48DC(u8 a, u8 b) {
     case 33:
     case 34:
     case 35:
-        r = func_800D4804(a - 0x1D);
+        r = randomOfTeam(a - 0x1D);
         break;
     case 36:
-        r = func_800D44D4(1);
+        r = allOfSide(1);
         break;
     case 37:
         if (!(D_800DB078[b].s.w44 & STATUS_CONFUSED)) {
-            r = func_800BC54C(func_800D4300(0, 0, 0));
+            r = func_800BC54C(randomTarget(0, 0, 0));
         } else {
-            r = func_800BC54C(func_800D4300(0, b + 1, 0));
+            r = func_800BC54C(randomTarget(0, b + 1, 0));
         }
         break;
     }
@@ -11541,17 +11545,17 @@ u16 func_800D48DC(u8 a, u8 b) {
 }
 
 /* Choose targets. */
-u8 func_800D4A38(s32 me, u8 *op) {
+u8 aiChooseTargets(s32 me, u8 *op) {
     u16 v;
 
-    func_800D29A8(op, 2, op[5], 0);
-    v = func_800D48DC((u8)D_800DDB30->args[1], D_800DDB30->scripts[me]->fighter);
+    aiGetArgs(op, 2, op[5], 0);
+    v = chooseTargets((u8)D_800DDB30->args[1], D_800DDB30->scripts[me]->fighter);
     D_800DDB30->vars[varOf(op)] = v;
     return D_800D9624[op[0]];
 }
 
 /* Forget the orders. */
-u8 func_800D4AD8(s32 me, u8 *op) {
+u8 aiClearOrders(s32 me, u8 *op) {
     s32 v;
     s32 j;
 
@@ -11570,7 +11574,7 @@ u8 func_800D4AD8(s32 me, u8 *op) {
 }
 
 /* The turn is over: the time until the next one. */
-s32 func_800D4B8C(s32 me, u8 *op) {
+s32 aiEndTurn(s32 me, u8 *op) {
     s32 k = D_800DDB30->scripts[me]->fighter;
 
     if (D_800DAF20.b118 == 2) {
@@ -11594,7 +11598,7 @@ void func_800D4C9C(void) {
 }
 
 /* No monster waits for its turn with nothing left to wait. */
-s32 func_800D4CA4(void) {
+s32 noMonsterReady(void) {
     s32 r = 1;
     s32 i;
 
@@ -11610,7 +11614,7 @@ s32 func_800D4CA4(void) {
 }
 
 /* The end of being down: the fighter leaves the battle. */
-u8 func_800D4D34(s32 me, u8 *op) {
+u8 aiLeaveBattle(s32 me, u8 *op) {
     u16 m = 0;
     s32 i;
     BattleScripts *w;
@@ -11635,7 +11639,7 @@ u8 func_800D4D34(s32 me, u8 *op) {
                 D_800723F8[D_800D8AB0[D_800DDB30->vars[0x2F]] - 1] |= func_800BC54C(D_800DDB30->scripts[me]->fighter);
             }
         }
-        if ((u8)func_800D4CA4() != 0) {
+        if ((u8)noMonsterReady() != 0) {
             if (D_800DAF20.b118 != 2) {
                 D_800DAF20.b118 = 0;
             }
@@ -11657,7 +11661,7 @@ u8 func_800D4D34(s32 me, u8 *op) {
 }
 
 /* The end of the answer to a hit. */
-u8 func_800D4FB8(s32 me, u8 *op) {
+u8 aiEndHitAnswer(s32 me, u8 *op) {
     if (D_800DAF20.b118 == 2) {
         return 0;
     }
@@ -11667,7 +11671,7 @@ u8 func_800D4FB8(s32 me, u8 *op) {
 }
 
 /* Hide this one, or show it. */
-u8 func_800D5014(s32 me, u8 *op) {
+u8 aiHide(s32 me, u8 *op) {
     u16 v;
 
     D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor->flags &= 0xFFFE;
@@ -11684,7 +11688,7 @@ u8 func_800D5014(s32 me, u8 *op) {
 }
 
 /* The same for the fighter of another script. */
-s32 func_800D5194(s32 me, u8 *op) {
+s32 aiHideOther(s32 me, u8 *op) {
     s32 f = 0;
 
     if (D_800DDB30->scripts[op[2]]->fighter != 0xFF) {
@@ -11702,19 +11706,19 @@ s32 func_800D5194(s32 me, u8 *op) {
 }
 
 /* Start a motion. */
-u8 func_800D5348(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+u8 aiMotion(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     actorStartMotion(D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor, D_800DDB30->args[0], 0);
     return D_800D9624[op[0]];
 }
 
 /* Start a motion of another one. */
-u8 func_800D53E4(s32 me, u8 *op) {
+u8 aiMotionOther(s32 me, u8 *op) {
     BattleScripts *b;
     BattleScript *e;
     s32 k;
 
-    func_800D29A8(op, 1, 0, 2);
+    aiGetArgs(op, 1, 0, 2);
     b = D_800DDB30;
     k = b->args[0];
     e = b->scripts[k];
@@ -11724,15 +11728,15 @@ u8 func_800D53E4(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-void func_800D548C(void) {
+void aiNop6E(void) {
 }
-void func_800D5494(void) {
+void aiNop6F(void) {
 }
-void func_800D549C(void) {
+void aiNop70(void) {
 }
 
 /* How many of the three colors of the field are a, or (a >= 0x40) are the same. */
-u16 func_800D54A4(u8 a0) {
+u16 countFieldColor(u8 a0) {
     u8 n = 0;
     s32 i, j;
     u8 cnt[3];
@@ -11761,30 +11765,30 @@ u16 func_800D54A4(u8 a0) {
 }
 
 /* How many of the field have this color. */
-u8 func_800D55A8(s32 me, u8 *op) {
+u8 aiCountFieldColor(s32 me, u8 *op) {
     u16 v;
 
-    func_800D29A8(op, 2, 0, 1);
-    v = func_800D54A4(func_800BC54C((u8)D_800DDB30->args[1]));
+    aiGetArgs(op, 2, 0, 1);
+    v = countFieldColor(func_800BC54C((u8)D_800DDB30->args[1]));
     D_800DDB30->vars[varOf(op)] = v;
     return D_800D9624[op[0]];
 }
 
-void func_800D5638(void) {
+void aiNop41(void) {
 }
-void func_800D5640(void) {
+void aiNopA2(void) {
 }
 void func_800D5648(void) {
 }
-void func_800D5650(void) {
+void aiNop3F(void) {
 }
-void func_800D5658(void) {
+void aiNopB8(void) {
 }
-void func_800D5660(void) {
+void aiNop47(void) {
 }
 
-/* Go up (c: 0) or down in 10 steps. */
-s32 func_800D5668(s32 me, u8 *op, u8 c) {
+/* Move by the argument along the y axis (above 0: down) in 10 steps, or (c: 1) the same way back. */
+s32 moveYInSteps(s32 me, u8 *op, u8 c) {
     s32 r = 0;
 
     switch (D_800DDB30->scripts[me]->moves) {
@@ -11794,7 +11798,7 @@ s32 func_800D5668(s32 me, u8 *op, u8 c) {
         D_800DDB30->scripts[me]->moved = 0;
         D_800DDB30->scripts[me]->stepsLeft = 10;
         if (c == 0) {
-            func_800D29A8(op, 1, op[3], 0);
+            aiGetArgs(op, 1, op[3], 0);
             D_800DDB30->scripts[me]->moveStep = (s16)(D_800DDB30->args[0] / 10) << 12;
             D_800DDB30->scripts[me]->moveDown = 1;
         } else {
@@ -11812,28 +11816,29 @@ s32 func_800D5668(s32 me, u8 *op, u8 c) {
     return r;
 }
 
-u16 func_800D57EC(s32 me, u8 *op) {
-    return func_800D5668(me, op, 0);
+u16 aiMoveY(s32 me, u8 *op) {
+    return moveYInSteps(me, op, 0);
 }
 
-u16 func_800D580C(s32 me, u8 *op) {
-    return func_800D5668(me, op, 1);
+u16 aiMoveYBack(s32 me, u8 *op) {
+    return moveYInSteps(me, op, 1);
 }
 
-void func_800D582C(void) {
+void aiNop48(void) {
 }
 
-u8 func_800D5834(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+/* Leave a number for the scripts of the character: scriptGetSignal reads it. */
+u8 aiSetSignal(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     D_800DB078[D_800DDB30->scripts[me]->fighter].s.actor->h146 = D_800DDB30->args[0];
     return D_800D9624[op[0]];
 }
 
 /* Place of the next text. */
-u8 func_800D58D0(s32 me, u8 *op) {
+u8 aiTextPos(s32 me, u8 *op) {
     BattleScripts *p;
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     p = D_800DDB30;
     D_800DAA9C.h3C = D_800DAA9C.x = p->args[0];
     D_800DAA9C.h3E = p->args[1];
@@ -11843,7 +11848,7 @@ u8 func_800D58D0(s32 me, u8 *op) {
 }
 
 /* Show a text of the scripts in a window as wide as its longest line. */
-u8 func_800D5954(s32 me, u8 *op) {
+u8 aiShowText(s32 me, u8 *op) {
     RECT r;
     s32 id = op[1] + (op[2] << 8);
     TextWindow *w = &D_800DAA9C;
@@ -11914,7 +11919,7 @@ u8 func_800D5954(s32 me, u8 *op) {
 }
 
 /* Wait until the text has been read. */
-s32 func_800D5B74(s32 me, u8 *op) {
+s32 aiWaitText(s32 me, u8 *op) {
     TextWindow *e = &D_800DAA9C;
     s32 t;
 
@@ -11954,35 +11959,35 @@ s32 func_800D5B74(s32 me, u8 *op) {
     }
 }
 
-void func_800D5C98(void) {
+void aiNopE3(void) {
 }
 
 /* Start a generator. */
-u8 func_800D5CA0(s32 me, u8 *op) {
+u8 aiGenerator(s32 me, u8 *op) {
     func_8002A228(longOf(op));
     return D_800D9624[op[0]];
 }
 
 /* Stop all generators. */
-u8 func_800D5D00(s32 me, u8 *op) {
+u8 aiGeneratorsStop(s32 me, u8 *op) {
     func_80029F58(0);
     return D_800D9624[op[0]];
 }
 
 /* Start a camera script. */
-u8 func_800D5D3C(s32 me, u8 *op) {
+u8 aiCamera(s32 me, u8 *op) {
     func_800329B8(longOf(op));
     return D_800D9624[op[0]];
 }
 
 /* Stop it. */
-u8 func_800D5D9C(s32 me, u8 *op) {
+u8 aiCameraStop(s32 me, u8 *op) {
     func_80032D78(0);
     return D_800D9624[op[0]];
 }
 
 /* Wait for a generator. */
-u8 func_800D5DD8(s32 me, u8 *op) {
+u8 aiWaitGenerator(s32 me, u8 *op) {
     if (func_8002A040(longOf(op))) {
         return 0;
     }
@@ -11990,28 +11995,30 @@ u8 func_800D5DD8(s32 me, u8 *op) {
 }
 
 /* Wait for the camera script. */
-u8 func_800D5E44(s32 me, u8 *op) {
+u8 aiWaitCamera(s32 me, u8 *op) {
     if (func_80032A08(longOf(op))) {
         return 0;
     }
     return D_800D9624[op[0]];
 }
 
-void func_800D5EB0(void) {
+void aiNopB7(void) {
 }
 
-u8 func_800D5EB8(s32 me, u8 *op) {
+/* Show the display of the party, or not. */
+u8 aiShowDisplay(s32 me, u8 *op) {
     D_800DAF20.b144 = op[1];
     return D_800D9624[op[0]];
 }
 
-u8 func_800D5EE0(s32 me, u8 *op) {
+/* The player cannot choose anything, or (0) can again. */
+u8 aiLockPlayer(s32 me, u8 *op) {
     D_800DAC48 = op[1];
     return D_800D9624[op[0]];
 }
 
 /* Targets for an element that is chosen at random; b: only of the party, c: who acts. */
-u16 func_800D5F08(u8 a, u8 b, u8 c) {
+u16 randomElementTargets(u8 a, u8 b, u8 c) {
     u8 m[9];
     s32 i;
     s32 lo, hi;
@@ -12066,7 +12073,7 @@ end:
 }
 
 /* Choose an element of the grid of fighter c at random that is not used up, and targets for it. */
-u8 func_800D60C0(s32 me, u8 *op, u8 c, u8 d, s32 f) {
+u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
     u16 m[8];
     u8 t = c;
     Fighter *p;
@@ -12099,7 +12106,7 @@ u8 func_800D60C0(s32 me, u8 *op, u8 c, u8 d, s32 f) {
                 id = D_800DA790[c][k];
                 q = &D_800DDEF0[h];
                 if (h < 0x7E && q->b14[0] == 0xFF && !(q->flags & 0x44) && !(q->target & 0x41)) {
-                    res = func_800D5F08(q->target, d, t);
+                    res = randomElementTargets(q->target, d, t);
                     if (res != 0xFFFF) {
                         p->gridState[k] |= 1;
                         D_800DAF20.hE4 = r;
@@ -12122,28 +12129,28 @@ done:
 }
 
 /* Choose an element of one's own. */
-void func_800D6478(s32 me, u8 *op) {
-    func_800D60C0(me, op, D_800DDB30->scripts[me]->fighter, 0, 0);
+void aiRandomElement(s32 me, u8 *op) {
+    chooseRandomElement(me, op, D_800DDB30->scripts[me]->fighter, 0, 0);
 }
 
 /* Choose one of another fighter. */
-s32 func_800D64B8(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
-    return ((s32 (*)(s32, u8 *, u8, s32, s32))func_800D60C0)(me, op, func_800D4138(me), 1, 3); /* FAKE: declared with s32 */
+s32 aiRandomElementOf(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
+    return ((s32 (*)(s32, u8 *, u8, s32, s32))chooseRandomElement)(me, op, aiArgFighter(me), 1, 3); /* FAKE: declared with s32 */
 }
 
 /* Is it hidden? */
-u8 func_800D651C(s32 me, u8 *op) {
+u8 aiIsHidden(s32 me, u8 *op) {
     u8 k;
 
-    func_800D29A8(op, 2, 0, 1);
-    k = func_800D4138(me);
+    aiGetArgs(op, 2, 0, 1);
+    k = aiArgFighter(me);
     D_800DDB30->vars[varOf(op)] = D_800DB078[k].s.h5C;
     return D_800D9624[op[0]];
 }
 
 /* How many monsters are up and can be seen. */
-u8 func_800D65C4(s32 unused, u8 *op) {
+u8 aiCountMonsters(s32 unused, u8 *op) {
     s32 i = 3;
     s32 cnt = 0;
 
@@ -12157,7 +12164,7 @@ u8 func_800D65C4(s32 unused, u8 *op) {
 }
 
 /* The same for the party. */
-u8 func_800D6680(s32 unused, u8 *op) {
+u8 aiCountParty(s32 unused, u8 *op) {
     s32 i = 0;
     s32 cnt = i;
 
@@ -12171,12 +12178,12 @@ u8 func_800D6680(s32 unused, u8 *op) {
 }
 
 /* Start a sequence; 0x80: only if none runs. */
-u8 func_800D6738(s32 me, u8 *op) {
+u8 aiStartScript(s32 me, u8 *op) {
     BattleScripts *b;
     u16 h;
     u8 r = 1;
 
-    func_800D29A8(op, 1, 0, 1);
+    aiGetArgs(op, 1, 0, 1);
     b = D_800DDB30;
     h = b->args[0];
     if (h & 0x80) {
@@ -12190,12 +12197,12 @@ u8 func_800D6738(s32 me, u8 *op) {
 }
 
 /* The same for the fighter of another script. */
-u8 func_800D6854(s32 me, u8 *op) {
+u8 aiStartScriptOther(s32 me, u8 *op) {
     BattleScripts *b;
     BattleScript *e;
     s32 k;
 
-    func_800D29A8(op, 2, 0, 2);
+    aiGetArgs(op, 2, 0, 2);
     b = D_800DDB30;
     k = b->args[0];
     e = b->scripts[k];
@@ -12205,13 +12212,13 @@ u8 func_800D6854(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-/* Can it be chosen as a target? */
-u8 func_800D68FC(s32 me, u8 *op) {
+/* Nobody can choose it as a target, or (0) again. */
+u8 aiBlockTarget(s32 me, u8 *op) {
     u8 i;
     s16 f = 0;
 
-    func_800D29A8(op, 2, 0, 2);
-    i = func_800D4138(me);
+    aiGetArgs(op, 2, 0, 2);
+    i = aiArgFighter(me);
     if (op[1]) {
         D_800DA616 &= func_800BC56C(i);
         f = 1;
@@ -12222,24 +12229,25 @@ u8 func_800D68FC(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-u8 func_800D69D4(s32 me, u8 *op) {
+/* 1: as usual; 0: it does not fall when it is down, and the battle goes on even while it is hidden. */
+u8 aiCanFall(s32 me, u8 *op) {
     s32 z;
 
-    func_800D29A8(op, 2, 0, 2);
+    aiGetArgs(op, 2, 0, 2);
     z = op[1] == 0;
-    D_800DB078[func_800D4138(me)].s.h5E = z;
+    D_800DB078[aiArgFighter(me)].s.h5E = z;
     return D_800D9624[op[0]];
 }
 
-void func_800D6A68(void) {
+void aiNop77(void) {
 }
-void func_800D6A70(void) {
+void aiNop78(void) {
 }
-void func_800D6A78(void) {
+void aiNop74(void) {
 }
 
 /* This one is the only caster. */
-u8 func_800D6A80(s32 me, u8 *op) {
+u8 aiOnlyCaster(s32 me, u8 *op) {
     s32 v = 0xFF;
     s32 i = 6;
     u8 *p = D_800DDB60 + i;
@@ -12251,44 +12259,48 @@ u8 func_800D6A80(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-u8 func_800D6AE4(s32 me, u8 *op) {
+/* The target that the party is offered first. */
+u8 aiSetPartyTarget(s32 me, u8 *op) {
     s32 i;
 
-    func_800D29A8(op, 1, 0, 1);
+    aiGetArgs(op, 1, 0, 1);
     for (i = 0; i < 3; i++) {
         D_800DB078[i].b434 = D_800DB078[i].b435 = (u8)D_800DDB30->args[0];
     }
     return D_800D9624[op[0]];
 }
 
-u8 func_800D6B60(s32 me, u8 *op) {
+/* The monsters leave nothing behind. */
+u8 aiNoDrops(s32 me, u8 *op) {
     D_8006EBBC = 1;
     return D_800D9624[op[0]];
 }
 
-u8 func_800D6B88(s32 me, u8 *op) {
+/* Monsters of the same kind have a letter behind their name, or (0) not. */
+u8 aiNameLetters(s32 me, u8 *op) {
     D_800DDB30->b831 = op[1];
     return D_800D9624[op[0]];
 }
 
-u8 func_800D6BB8(s32 me, u8 *op) {
+/* The battle can end, or (0) not. */
+u8 aiAllowEnd(s32 me, u8 *op) {
     D_800DDD31 = op[1];
     return D_800D9624[op[0]];
 }
 
 /* End the battle. */
-u8 func_800D6BE0(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+u8 aiEndBattle(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     D_8006EBC1 = (s8)D_800DDB30->args[0] - 0x80;
     return D_800D9624[op[0]];
 }
 
 /* Hold it as if it had little HP left. */
-u8 func_800D6C40(s32 me, u8 *op) {
+u8 aiHoldWeak(s32 me, u8 *op) {
     u8 k;
     BattleScripts *b;
 
-    func_800D29A8(op, 1, 0, 1);
+    aiGetArgs(op, 1, 0, 1);
     b = D_800DDB30;
     if (b->args[0] == 0xE9) {
         k = b->scripts[me]->fighter;
@@ -12300,12 +12312,12 @@ u8 func_800D6C40(s32 me, u8 *op) {
 }
 
 /* Turn it round. */
-u8 func_800D6D00(s32 me, u8 *op) {
+u8 aiSetAngle(s32 me, u8 *op) {
     FighterStates *s;
     s32 v;
 
-    func_800D29A8(op, 2, 0, 1);
-    s = &D_800DB1E4[func_800D4138(me)];
+    aiGetArgs(op, 2, 0, 1);
+    s = &D_800DB1E4[aiArgFighter(me)];
     s->s.angle = s->s.homeAngle = D_800DDB30->args[0];
     v = D_800DDB30->args[0];
     s->s.actor->rot.vy = v * 64;
@@ -12313,14 +12325,14 @@ u8 func_800D6D00(s32 me, u8 *op) {
 }
 
 /* Another one is the only caster. */
-u8 func_800D6DAC(s32 me, u8 *op) {
+u8 aiOnlyCasterOther(s32 me, u8 *op) {
     BattleScripts *b;
     u8 k;
     u8 fill;
     s32 i;
     u8 *p;
 
-    func_800D29A8(op, 1, 0, 1);
+    aiGetArgs(op, 1, 0, 1);
     b = D_800DDB30;
     if (isMe(b->args[0])) {
         k = b->scripts[me]->fighter;
@@ -12338,29 +12350,30 @@ u8 func_800D6DAC(s32 me, u8 *op) {
 }
 
 /* Has the battle lasted for so many minutes and seconds? */
-u8 func_800D6E88(s32 me, u8 *op) {
+u8 aiHasLasted(s32 me, u8 *op) {
     BattleScripts *b;
     s16 r;
     s32 m = ((D_800DDB30->vars[0x2B] << 16) + D_800DDB30->vars[0x2A]) / 60;
 
-    func_800D29A8(op, 3, 0, 1);
+    aiGetArgs(op, 3, 0, 1);
     b = D_800DDB30;
     r = m >= b->args[2] * 3600 + b->args[1];
     b->vars[varOf(op)] = r;
     return D_800D9624[op[0]];
 }
 
-u8 func_800D6F68(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+/* These monsters count as beaten (bits). */
+u8 aiMarkBeaten(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     D_8006EBB4 |= D_800DDB30->args[0];
     return D_800D9624[op[0]];
 }
 
 /* The monsters that do an element together, 0xFF: end. */
-u8 func_800D6FCC(s32 me, u8 *op) {
+u8 aiSetGroup(s32 me, u8 *op) {
     s32 i, n;
 
-    func_800D29A8(op, 6, 0, 1);
+    aiGetArgs(op, 6, 0, 1);
     for (i = 0, n = 0; i < 6; i++) {
         if (D_800DDB30->args[i] != 0xFF) {
             D_800DDB30->vars[n + 8] = D_800DDB30->args[i];
@@ -12374,14 +12387,14 @@ u8 func_800D6FCC(s32 me, u8 *op) {
 }
 
 /* Its team. */
-u8 func_800D7090(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+u8 aiSetTeam(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     D_800DDB30->scripts[me]->team = D_800DDB30->args[0];
     return D_800D9624[op[0]];
 }
 
-/* Put it over another one (a2), and remember its place. */
-void func_800D7104(s32 me, u8 *op, s32 a2) {
+/* Put it beside another one (a2), and remember its place. */
+void placeFighter(s32 me, u8 *op, s32 a2) {
     BattleScripts *b = D_800DDB30;
     u8 k;
     FighterStates *s;
@@ -12403,28 +12416,31 @@ void func_800D7104(s32 me, u8 *op, s32 a2) {
     D_800DDD38[k].pos.vz = s->s.actor->pos.vz >> 12;
 }
 
-u8 func_800D724C(s32 me, u8 *op) {
-    func_800D29A8(op, 2, 0, 1);
-    func_800D7104(me, op, 1);
+/* Put a fighter beside another one. */
+u8 aiPlaceBeside(s32 me, u8 *op) {
+    aiGetArgs(op, 2, 0, 1);
+    placeFighter(me, op, 1);
     return D_800D9624[op[0]];
 }
 
-u8 func_800D72B0(s32 me, u8 *op) {
+/* A fighter stays where it is now. */
+u8 aiRememberPlace(s32 me, u8 *op) {
     if (D_800DAF20.idle) {
-        func_800D29A8(op, 1, 0, 1);
-        func_800D7104(me, op, 0);
+        aiGetArgs(op, 1, 0, 1);
+        placeFighter(me, op, 0);
     }
     return D_800D9624[op[0]];
 }
 
 /* Let only one color do damage. */
-u8 func_800D7320(s32 me, u8 *op) {
-    func_800D29A8(op, 1, 0, 1);
+u8 aiOnlyColor(s32 me, u8 *op) {
+    aiGetArgs(op, 1, 0, 1);
     D_800DAE55 = (u8)D_800DDB30->args[0];
     return D_800D9624[op[0]];
 }
 
-u8 func_800D737C(s32 me, u8 *op) {
+/* A monster acts now, and no script gets a turn any more: D_800DDD30 is only cleared before a battle. */
+u8 aiInterrupt(s32 me, u8 *op) {
     Battle *d;
 
     if (D_800DDD30 == 1) {
@@ -12435,7 +12451,7 @@ u8 func_800D737C(s32 me, u8 *op) {
         d->ncommands = -2;
         return 0;
     }
-    func_800D39E4();
+    aiStopParty();
     D_800DDD30 = 1;
     return D_800D9624[op[0]];
 }
@@ -12444,10 +12460,10 @@ u8 func_800D737C(s32 me, u8 *op) {
 extern struct {
     BattleScripts *p;
 } D_800DDB30_741C asm("D_800DDB30"); /* FAKE: as a struct its address is loaded early */
-u8 func_800D741C(s32 me, u8 *op) {
+u8 aiCheckPip(s32 me, u8 *op) {
     s32 n;
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     n = 0;
     if (D_800DA980.slot != 0xFF) {
         return D_800D9624[op[0]];
@@ -12456,7 +12472,7 @@ u8 func_800D741C(s32 me, u8 *op) {
         s16 y = D_800DDB30_741C.p->vars[7] + (D_800DDB30_741C.p->vars[2] + D_800DDB30_741C.p->vars[3]);
         s16 x = D_800DDB30_741C.p->vars[6] + (D_800DDB30_741C.p->vars[4] + D_800DDB30_741C.p->vars[5]);
 
-        switch (D_800DB078[(u8)func_800D4138((u8)me)].c.portrait) {
+        switch (D_800DB078[(u8)aiArgFighter((u8)me)].c.portrait) {
         case 0x2B:
             if (x >= y) {
                 if (x >= D_800D9608) {
@@ -12491,12 +12507,12 @@ u8 func_800D741C(s32 me, u8 *op) {
 }
 
 /* Have the last seven elements been the Chrono Cross? */
-u8 func_800D7678(s32 me, u8 *op) {
+u8 aiCheckChronoCross(s32 me, u8 *op) {
     s16 r = 1;
     s32 i;
     BattleScripts *b;
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     for (i = 0; i < 7; i++) {
         if (D_800DA9B8.b84[i] != D_800D9614[i]) {
             r = 0;
@@ -12511,7 +12527,7 @@ u8 func_800D7678(s32 me, u8 *op) {
 }
 
 /* The next color for the Chrono Cross after those that have been used, less 1; the argument is 0: the color that spoils it. */
-s32 func_800D7748(s32 me, u8 *op) {
+s32 aiNextChronoColor(s32 me, u8 *op) {
     s32 eight; /* FAKE: for the choice of the registers */
     s32 i;
     s32 k;
@@ -12519,7 +12535,7 @@ s32 func_800D7748(s32 me, u8 *op) {
     s16 r;
     u8 f = 1;
 
-    func_800D29A8(op, 2, 0, 1);
+    aiGetArgs(op, 2, 0, 1);
     for (i = 6; i >= 0; i--) {
         if (D_800DA9B8.b84[i] == 5) {
             i++;
@@ -12560,163 +12576,163 @@ s32 func_800D7748(s32 me, u8 *op) {
     return D_800D9624[op[0]];
 }
 
-void func_800D78F0(void) {
+void aiNop5F(void) {
 }
-void func_800D78F8(void) {
+void aiNop60(void) {
 }
-void func_800D7900(void) {
+void aiNop49(void) {
 }
-void func_800D7908(void) {
+void aiNop4A(void) {
 }
-void func_800D7910(void) {
+void aiNop4C(void) {
 }
-void func_800D7918(void) {
+void aiNop4E(void) {
 }
-void func_800D7920(void) {
+void aiNop4B(void) {
 }
-void func_800D7928(void) {
+void aiNop64(void) {
 }
-void func_800D7930(void) {
+void aiNop50(void) {
 }
-void func_800D7938(void) {
+void aiNop51(void) {
 }
-void func_800D7940(void) {
+void aiNop52(void) {
 }
-void func_800D7948(void) {
+void aiNop53(void) {
 }
-void func_800D7950(void) {
+void aiNop54(void) {
 }
-void func_800D7958(void) {
+void aiNop63(void) {
 }
-void func_800D7960(void) {
+void aiNop5D(void) {
 }
-void func_800D7968(void) {
+void aiNop5E(void) {
 }
-void func_800D7970(void) {
+void aiNop61(void) {
 }
-void func_800D7978(void) {
+void aiNop68(void) {
 }
-void func_800D7980(void) {
+void aiNopA8(void) {
 }
-void func_800D7988(void) {
+void aiNop88(void) {
 }
-void func_800D7990(void) {
+void aiNop8A(void) {
 }
-void func_800D7998(void) {
+void aiNop94(void) {
 }
-void func_800D79A0(void) {
+void aiNop95(void) {
 }
-void func_800D79A8(void) {
+void aiNop98(void) {
 }
-void func_800D79B0(void) {
+void aiNop99(void) {
 }
-void func_800D79B8(void) {
+void aiNop9A(void) {
 }
-void func_800D79C0(void) {
+void aiNop82(void) {
 }
-void func_800D79C8(void) {
+void aiNopAC(void) {
 }
-void func_800D79D0(void) {
+void aiNopA1(void) {
 }
-void func_800D79D8(void) {
+void aiNopB6(void) {
 }
-void func_800D79E0(void) {
+void aiNop9B(void) {
 }
-void func_800D79E8(void) {
+void aiNop9C(void) {
 }
-void func_800D79F0(void) {
+void aiNopBC(void) {
 }
-void func_800D79F8(void) {
+void aiNopB4(void) {
 }
-void func_800D7A00(void) {
+void aiNopBB(void) {
 }
-void func_800D7A08(void) {
+void aiNopBD(void) {
 }
-void func_800D7A10(void) {
+void aiNop9D(void) {
 }
-void func_800D7A18(void) {
+void aiNopE1(void) {
 }
-void func_800D7A20(void) {
+void aiNopE4(void) {
 }
-void func_800D7A28(void) {
+void aiNop92(void) {
 }
-void func_800D7A30(void) {
+void aiNop93(void) {
 }
 void func_800D7A38(void) {
 }
-void func_800D7A40(void) {
+void aiNop32(void) {
 }
-void func_800D7A48(void) {
+void aiNop36(void) {
 }
-void func_800D7A50(void) {
+void aiNop37(void) {
 }
-void func_800D7A58(void) {
+void aiNop3A(void) {
 }
-void func_800D7A60(void) {
+void aiNop3B(void) {
 }
-void func_800D7A68(void) {
+void aiNop3E(void) {
 }
-void func_800D7A70(void) {
+void aiNop46(void) {
 }
-void func_800D7A78(void) {
+void aiNop40(void) {
 }
-void func_800D7A80(void) {
+void aiNop42(void) {
 }
-void func_800D7A88(void) {
+void aiNop43(void) {
 }
-void func_800D7A90(void) {
+void aiNop44(void) {
 }
-void func_800D7A98(void) {
+void aiNop45(void) {
 }
-void func_800D7AA0(void) {
+void aiNop4D(void) {
 }
-void func_800D7AA8(void) {
+void aiNop4F(void) {
 }
-void func_800D7AB0(void) {
+void aiNop69(void) {
 }
-void func_800D7AB8(void) {
+void aiNop6A(void) {
 }
-void func_800D7AC0(void) {
+void aiNop6B(void) {
 }
-void func_800D7AC8(void) {
+void aiNop6C(void) {
 }
-void func_800D7AD0(void) {
+void aiNop6D(void) {
 }
-void func_800D7AD8(void) {
+void aiNop71(void) {
 }
-void func_800D7AE0(void) {
+void aiNop72(void) {
 }
-void func_800D7AE8(void) {
+void aiNop73(void) {
 }
-void func_800D7AF0(void) {
+void aiNop79(void) {
 }
-void func_800D7AF8(void) {
+void aiNop7E(void) {
 }
-void func_800D7B00(void) {
+void aiNop7F(void) {
 }
-void func_800D7B08(void) {
+void aiNop8B(void) {
 }
-void func_800D7B10(void) {
+void aiNop9E(void) {
 }
-void func_800D7B18(void) {
+void aiNop9F(void) {
 }
-void func_800D7B20(void) {
+void aiNopA0(void) {
 }
-void func_800D7B28(void) {
+void aiNopA3(void) {
 }
-void func_800D7B30(void) {
+void aiNopA5(void) {
 }
-void func_800D7B38(void) {
+void aiNopAA(void) {
 }
-void func_800D7B40(void) {
+void aiNopAD(void) {
 }
-void func_800D7B48(void) {
+void aiNopB9(void) {
 }
-void func_800D7B50(void) {
+void aiNopBA(void) {
 }
 
 /* The colors of the field for the scripts, 6: all. */
-void func_800D7B58(void) {
+void aiStoreFieldColors(void) {
     s32 i, j;
 
     for (i = 0; i < 3; i++) {
@@ -12736,7 +12752,7 @@ void func_800D7C38(u8 me) {
 }
 
 /* A step up or down. */
-void func_800D7C40(s32 me) {
+void moveYStep(s32 me) {
     BattleScript **q = &D_800DDB30->scripts[me & 0xFF];
     BattleScript *e = *q;
     BattleScripts *b;
@@ -12761,7 +12777,7 @@ void func_800D7C40(s32 me) {
 }
 
 /* Those that go up or down. */
-void func_800D7D7C(void) {
+void moveYAll(void) {
     u32 i;
 
     for (i = 0; i < D_800DDB5C->n; i++) {
@@ -12774,7 +12790,7 @@ void func_800D7D7C(void) {
                 break;
             case 1:
             case 2:
-                func_800D7C40((u8)i);
+                moveYStep((u8)i);
                 break;
             }
         }
@@ -12782,7 +12798,7 @@ void func_800D7D7C(void) {
 }
 
 /* Start part 2 for the next one that has its turn; one of the party only if it cannot be controlled, or for Pip. */
-void func_800D7E38(void) {
+void aiStartTurns(void) {
     s32 c, i, j;
     u8 f, r;
 
@@ -12815,7 +12831,7 @@ void func_800D7E38(void) {
                             BattleScript *m;
 
                             f = 0;
-                            k = func_800D2CEC(D_800DDB30->scripts[i]);
+                            k = aiFindFreePart(D_800DDB30->scripts[i]);
                             m = D_800DDB30->scripts[i];
                             m->started = 2;
                             D_800DDB30->scripts[i]->priority[k] = 2;
@@ -12842,7 +12858,7 @@ end:;
 }
 
 /* Start part 3 for those that are down. */
-void func_800D80B8(void) {
+void aiStartDown(void) {
     s32 i;
     s32 j;
     u8 r;
@@ -12857,7 +12873,7 @@ void func_800D80B8(void) {
             }
             if (D_800DB078[i].c.hB8 == 0 || (D_800DB078[i].c.wB0 & STATUS_DOWN)) {
                 if (D_800DDB30->scripts[j]->b189 == 0) {
-                    r = func_800D2CEC(D_800DDB30->scripts[j]);
+                    r = aiFindFreePart(D_800DDB30->scripts[j]);
                     u = D_800DDB30->scripts[j];
                     u->started = 3;
                     D_800DDB30->scripts[j]->priority[r] = 0;
@@ -12871,7 +12887,7 @@ void func_800D80B8(void) {
 }
 
 /* Start part 4 for those that were hit, one after the other. */
-void func_800D823C(void) {
+void aiStartHit(void) {
     s32 i, j;
     BattleScript *t;
     u8 k;
@@ -12896,7 +12912,7 @@ void func_800D823C(void) {
             if (D_800DDB30->scripts[i]->b18A == 0)
                 if (D_800DDB30->scripts[i]->b189 == 0) {
                     if (func_800C82AC(D_800DDFE8[0]) != 0) {
-                        k = func_800D2CEC(D_800DDB30->scripts[i]);
+                        k = aiFindFreePart(D_800DDB30->scripts[i]);
                         t = D_800DDB30->scripts[i];
                         t->started = 4;
                         D_800DDB30->scripts[i]->priority[k] = 1;
@@ -12927,17 +12943,17 @@ static __inline__ s32 always(s32 x) {
 }
 
 /* Run the scripts for one frame. */
-void func_800D8484(void) {
+void aiRunScripts(void) {
     s32 k;
 
     if (D_800D9AA0 != 0 && D_800DAF20.b103 != 4 && D_800DAF20.running != 0) {
-        func_800D80B8();
-        func_800D823C();
+        aiStartDown();
+        aiStartHit();
         if (D_800DAF20.b122 == 0 && D_800DAF20.b13C == 0 && D_800DDD30 == 0) {
-            func_800D7E38();
+            aiStartTurns();
         }
     }
-    func_800D7B58();
+    aiStoreFieldColors();
     if (always(k))
         for (D_800DDFD8 = 0; D_800DDFD8 < D_800DDB5C->n; D_800DDFD8++) {
             D_800DDFDC = 0x40;
@@ -12946,7 +12962,7 @@ void func_800D8484(void) {
                 BattleScript *m = D_800DDB30->scripts[k];
 
                 do {
-                    u16 t = func_800D294C(m);
+                    u16 t = aiChoosePart(m);
                     u8 *op;
                     u16 v;
 
@@ -12963,6 +12979,6 @@ void func_800D8484(void) {
                 } while (--D_800DDFDC != 0);
             }
         }
-    func_800D7D7C();
+    moveYAll();
     D_800D9AA0 = 1;
 }

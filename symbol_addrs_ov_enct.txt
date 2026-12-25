@@ -1,1 +1,4 @@
 // Battle effect module (disc file #7, loaded at 0x801EE000) symbols.
+
+// ---- in ov_battle ----
+countFieldColor = 0x800D54A4; // type:func
