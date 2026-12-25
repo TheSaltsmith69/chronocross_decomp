@@ -8,34 +8,8 @@ enum {
 };
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
-typedef struct {
-    s16 x0, x2, x4, x6, x8, xA;
-    Actor **xC;
+    s16 time, duration, travel, range, yofs, rate;
+    Actor **target;       /* 0x0C */
 } S6230;
 typedef struct {
     SVECTOR v[4];
@@ -79,34 +53,6 @@ typedef struct {
     u16 pad2;
 } Ft4;
 typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} Tag;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4_2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 p3;
-    u8 r3, g3, b3, p4;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 p5;
-} Gt;
-typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
 } T3;
@@ -125,8 +71,8 @@ typedef struct {
     u8 quad, used;
 } Sh;
 typedef struct {
-    s32 x, y, z, wC, w10, w14, w18;
-    Sh *w1C;
+    s32 x, y, z, gen, vx, vy, vz;
+    Sh *shard;            /* 0x1C */
 } Lo;
 typedef struct {
     u32 w[10];
@@ -164,13 +110,13 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
     case EFC_TARGET_CRASH:
         h = lookupTarget(0);
         t = taskAllocMust(0x10, dissolveTask);
-        t->x0 = 0;
-        t->x2 = arg1->u[2];
-        t->xC = (Actor **)h;
-        t->x4 = arg1->u[4];
-        t->x6 = arg1->u[5];
-        t->x8 = arg1->u[6];
-        t->xA = arg1->u[7];
+        t->time = 0;
+        t->duration = arg1->u[2];
+        t->target = (Actor **)h;
+        t->travel = arg1->u[4];
+        t->range = arg1->u[5];
+        t->yofs = arg1->u[6];
+        t->rate = arg1->u[7];
         break;
     case 0x59:
         h2 = lookupTarget(arg1->h[5]);
@@ -208,8 +154,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -222,8 +168,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -247,8 +193,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -263,9 +209,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -278,9 +224,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -290,17 +236,17 @@ void screenNegativeTask(s16 *a0) {
 
 /* Dissolve a model over time. */
 void dissolveTask(S6230 *a0) {
-    Actor *q = *a0->xC;
+    Actor *q = *a0->target;
     s32 s;
-    a0->x0 += gFrames;
-    if (a0->x2 < a0->x0) {
+    a0->time += gFrames;
+    if (a0->duration < a0->time) {
         taskFree(a0);
     } else {
-        s = a0->x4 * a0->x0 / a0->x2;
+        s = a0->travel * a0->time / a0->duration;
         actorUpdateMotion(q);
         actorBoneMatrices(q);
         actorWorldMatrices(q);
-        dissolveDraw(q, s + a0->x6, a0->x6, a0->x8, a0->xA);
+        dissolveDraw(q, s + a0->range, a0->range, a0->yofs, a0->rate);
     }
 }
 
@@ -386,8 +332,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft4 *)gPacket;
         gPacket += sizeof(Ft4);
         *q = *p;
@@ -430,8 +376,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft3 *)gPacket;
         gPacket += sizeof(Ft3);
         *q = *p;
@@ -464,11 +410,11 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
     u32 j;
     s32 n, r, k;
     SVECTOR *v0, *v1, *v2, *v3;
-    Gt *pk, *pk2;
+    POLY_GT4 *pk, *pk2;
     s32 l;
     Lo *e;
     Sh *s, *h;
-    F4_2 *pf;
+    POLY_F4 *pf;
     T3 *q3;
     T4 *q4;
     T5 *q5;
@@ -997,7 +943,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         memcpy(e2, e, size);
                         taskFree(e);
                         e = e2;
-                        e->w1C = (Sh *)((u8 *)e + size);
+                        e->shard = (Sh *)((u8 *)e + size);
                         d2.vx = 0;
                         d2.vy = 0;
                         d2.vz = 0;
@@ -1044,7 +990,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
                         s->v[3].vy -= d2.vy;
                         s->v[3].vz -= d2.vz;
                         s->used = 1;
-                        *e->w1C = *s;
+                        *e->shard = *s;
                         e->x = d2.vx << 16;
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;

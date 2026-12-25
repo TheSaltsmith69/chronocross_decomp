@@ -12,15 +12,15 @@ typedef struct {
 } SVec3;
 typedef struct {
     SVec3 v0;
-    s16 h6;
+    s16 pad6;
     SVec3 v1;
-    s16 hE;
+    s16 time;             /* 0x0E */
     SVec3 v2;
-    s16 h16;
+    s16 axis;             /* 0x16 */
     SVec3 v3;
-    s16 h1E;
+    s16 pad1E;            /* 0x1E */
     u8 pad20[0xC];
-    s8 b2C, b2D, b2E, b2F;
+    s8 speedX, speedY, speedZ, ncorners; /* 0x2C */
 } Tr;
 typedef struct {
     u32 n;
@@ -69,10 +69,10 @@ typedef struct {
 } Prim;
 typedef struct {
     SVECTOR v[4];
-    union { struct { u8 u; u8 v; u16 h; } b; u32 w; } a[2];
-    union { s16 h; u8 b[2]; } c;
-    s16 h2A;
-    s8 b2C, b2D, b2E, b2F;
+    union { struct { u8 u; u8 v; u16 h; } b; u32 w; } uv01[2];
+    union { s16 h; u8 b[2]; } uv2;
+    s16 uv3;              /* 0x2A */
+    s8 speedX, speedY, speedZ, ncorners; /* 0x2C */
 } Tr2;
 typedef struct {
     s32 col, col2;
@@ -81,12 +81,12 @@ typedef struct {
 typedef struct {
     SVECTOR a;
     SVECTOR b;
-    s16 h10, h12, h14, h16;
+    s16 cx, cy, cz, axis; /* 0x10 */
     SVECTOR d;
-    u32 w20, w24;
-    u16 h28, h2A;
-    s8 b2C, b2D, b2E;
-    u8 b2F;
+    u32 uv0, uv1;         /* 0x20 */
+    u16 uv2, uv3;         /* 0x28 */
+    s8 speedX, speedY, speedZ;  /* 0x2C */
+    u8 ncorners;          /* 0x2F */
 } Pt;
 typedef struct {
     s32 w[8];
@@ -265,10 +265,10 @@ void piecesDraw(Ob *h, u16 a, u16 g, s32 a3) {
     u32 i;
 
     for (i = 0; i < h->n; i++) {
-        t->hE += gFrames;
-        d.vx = t->b2C * gFrames;
-        d.vy = t->b2D * gFrames;
-        d.vz = t->b2E * gFrames;
+        t->time += gFrames;
+        d.vx = t->speedX * gFrames;
+        d.vy = t->speedY * gFrames;
+        d.vz = t->speedZ * gFrames;
         d.vx = (d.vx * *&a) >> 12;
         d.vy = (d.vy * *&a) >> 12;
         d.vz = (d.vz * *&a) >> 12;
@@ -285,13 +285,13 @@ void piecesDraw(Ob *h, u16 a, u16 g, s32 a3) {
         c.vx = t->v0.vx + t->v1.vx + t->v2.vx;
         c.vy = t->v0.vy + t->v1.vy + t->v2.vy;
         c.vz = t->v0.vz + t->v1.vz + t->v2.vz;
-        if (t->b2F == 3) {
+        if (t->ncorners == 3) {
             c.vx /= 3;
             c.vy /= 3;
             c.vz /= 3;
-            rotatePoint(&t->v0, &c, gFrames * 100, t->h16);
-            rotatePoint(&t->v1, &c, gFrames * 100, t->h16);
-            rotatePoint(&t->v2, &c, gFrames * 100, t->h16);
+            rotatePoint(&t->v0, &c, gFrames * 100, t->axis);
+            rotatePoint(&t->v1, &c, gFrames * 100, t->axis);
+            rotatePoint(&t->v2, &c, gFrames * 100, t->axis);
             pieceDrawTri(h, (Sh *)t, (s32 *)a3);
         } else {
             t->v3.vx += d.vx;
@@ -303,10 +303,10 @@ void piecesDraw(Ob *h, u16 a, u16 g, s32 a3) {
             c.vx >>= 2;
             c.vy >>= 2;
             c.vz >>= 2;
-            rotatePoint(&t->v0, &c, gFrames * 100, t->h16);
-            rotatePoint(&t->v1, &c, gFrames * 100, t->h16);
-            rotatePoint(&t->v2, &c, gFrames * 100, t->h16);
-            rotatePoint(&t->v3, &c, gFrames * 100, t->h16);
+            rotatePoint(&t->v0, &c, gFrames * 100, t->axis);
+            rotatePoint(&t->v1, &c, gFrames * 100, t->axis);
+            rotatePoint(&t->v2, &c, gFrames * 100, t->axis);
+            rotatePoint(&t->v3, &c, gFrames * 100, t->axis);
             pieceDrawQuad(h, (Sh2 *)t, (s32 *)a3);
         }
         t++;
@@ -574,29 +574,29 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *d, CVECTOR *e, CV
     p->v[0] = *a;
     p->v[1] = *b;
     p->v[2] = *c;
-    p->b2F = 3;
-    p->a[0].w = (uv & 0xFFFF) | ((gPieceClut_h7000 + ((s16)gPieceClutAdd << 6)) << 16);
+    p->ncorners = 3;
+    p->uv01[0].w = (uv & 0xFFFF) | ((gPieceClut_h7000 + ((s16)gPieceClutAdd << 6)) << 16);
 {
 s32 v = (gPieceTPage_h7000 + (s16)*(u16 *)gPieceTPageAdd) << 16;
-p->c.h = t;
-p->a[1].w = (uv >> 16) | v;
+p->uv2.h = t;
+p->uv01[1].w = (uv >> 16) | v;
 }
     if (gPieceColor.cd & 0x60) {
-        p->a[0].b.u = (s8)d->r - 0x80;
-        p->a[0].b.v = (s8)d->g - 0x80;
-        p->a[1].b.u = (s8)e->r - 0x80;
-        p->a[1].b.v = (s8)e->g - 0x80;
-        p->c.b[0] = (s8)f->r - 0x80;
-        p->c.b[1] = (s8)f->g - 0x80;
-        p->a[1].b.h = ((gPieceColor.cd & 0xC) << 3) | 0x97;
-        p->a[0].b.h = 0x3890;
+        p->uv01[0].b.u = (s8)d->r - 0x80;
+        p->uv01[0].b.v = (s8)d->g - 0x80;
+        p->uv01[1].b.u = (s8)e->r - 0x80;
+        p->uv01[1].b.v = (s8)e->g - 0x80;
+        p->uv2.b[0] = (s8)f->r - 0x80;
+        p->uv2.b[1] = (s8)f->g - 0x80;
+        p->uv01[1].b.h = ((gPieceColor.cd & 0xC) << 3) | 0x97;
+        p->uv01[0].b.h = 0x3890;
     }
-    p->b2C = ((s8)d->r + (s8)e->r + (s8)f->r) / 3;
-    p->b2D = ((s8)d->g + (s8)e->g + (s8)f->g) / 3;
-    p->b2E = ((s8)d->b + (s8)e->b + (s8)f->b) / 3;
-    p->b2C = p->b2C * (rand() % 1024 + 0xC00) >> 12;
-    p->b2D = p->b2D * (rand() % 1024 + 0xC00) >> 12;
-    p->b2E = p->b2E * (rand() % 1024 + 0xC00) >> 12;
+    p->speedX = ((s8)d->r + (s8)e->r + (s8)f->r) / 3;
+    p->speedY = ((s8)d->g + (s8)e->g + (s8)f->g) / 3;
+    p->speedZ = ((s8)d->b + (s8)e->b + (s8)f->b) / 3;
+    p->speedX = p->speedX * (rand() % 1024 + 0xC00) >> 12;
+    p->speedY = p->speedY * (rand() % 1024 + 0xC00) >> 12;
+    p->speedZ = p->speedZ * (rand() % 1024 + 0xC00) >> 12;
     p->v[2].pad = rand() % 3;
 }
 
@@ -702,32 +702,32 @@ void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, s8 *e, s8 *f,
     p = (Pt *)pieceNext();
     p->a = *a;
     p->b = *b;
-    *(SVECTOR *)&p->h10 = *c;
+    *(SVECTOR *)&p->cx = *c;
     p->d = *d;
-    p->b2F = 4;
-    *&p->w20 = (m & 0xFFFF) | (((u16)*(s16 *)gPieceClut + ((s16)gPieceClutAdd << 6)) << 16);
-    p->w24 = (m >> 16) | ((gPieceTPage[0] + gPieceTPageAdd[0]) << 16);
-    p->h28 = n;
-    p->h2A = n >> 16;
+    p->ncorners = 4;
+    *&p->uv0 = (m & 0xFFFF) | (((u16)*(s16 *)gPieceClut + ((s16)gPieceClutAdd << 6)) << 16);
+    p->uv1 = (m >> 16) | ((gPieceTPage[0] + gPieceTPageAdd[0]) << 16);
+    p->uv2 = n;
+    p->uv3 = n >> 16;
     if (gPieceColor.cd & 0x60) {
-        ((u8 *)&p->w20)[0] = e[0] - 0x80;
-        ((u8 *)&p->w20)[1] = e[1] - 0x80;
-        ((u8 *)&p->w24)[0] = f[0] - 0x80;
-        ((u8 *)&p->w24)[1] = f[1] - 0x80;
-        ((u8 *)&p->h28)[0] = g[0] - 0x80;
-        ((u8 *)&p->h28)[1] = g[1] - 0x80;
-        ((u8 *)&p->h2A)[0] = h[0] - 0x80;
-        ((u8 *)&p->h2A)[1] = h[1] - 0x80;
-        ((u16 *)&p->w24)[1] = ((gPieceColor.cd & 0xC) << 3) | 0x97;
-        ((u16 *)&p->w20)[1] = 0x3890;
+        ((u8 *)&p->uv0)[0] = e[0] - 0x80;
+        ((u8 *)&p->uv0)[1] = e[1] - 0x80;
+        ((u8 *)&p->uv1)[0] = f[0] - 0x80;
+        ((u8 *)&p->uv1)[1] = f[1] - 0x80;
+        ((u8 *)&p->uv2)[0] = g[0] - 0x80;
+        ((u8 *)&p->uv2)[1] = g[1] - 0x80;
+        ((u8 *)&p->uv3)[0] = h[0] - 0x80;
+        ((u8 *)&p->uv3)[1] = h[1] - 0x80;
+        ((u16 *)&p->uv1)[1] = ((gPieceColor.cd & 0xC) << 3) | 0x97;
+        ((u16 *)&p->uv0)[1] = 0x3890;
     }
-    p->b2C = (e[0] + f[0] + g[0] + h[0]) >> 2;
-    p->b2D = (e[1] + f[1] + g[1] + h[1]) >> 2;
-    p->b2E = (e[2] + f[2] + g[2] + h[2]) >> 2;
-    p->b2C = p->b2C * (rand() % 0x400 + 0xC00) >> 12;
-    p->b2D = p->b2D * (rand() % 0x400 + 0xC00) >> 12;
-    p->b2E = p->b2E * (rand() % 0x400 + 0xC00) >> 12;
-    p->h16 = rand() % 3;
+    p->speedX = (e[0] + f[0] + g[0] + h[0]) >> 2;
+    p->speedY = (e[1] + f[1] + g[1] + h[1]) >> 2;
+    p->speedZ = (e[2] + f[2] + g[2] + h[2]) >> 2;
+    p->speedX = p->speedX * (rand() % 0x400 + 0xC00) >> 12;
+    p->speedY = p->speedY * (rand() % 0x400 + 0xC00) >> 12;
+    p->speedZ = p->speedZ * (rand() % 0x400 + 0xC00) >> 12;
+    p->axis = rand() % 3;
 }
 
 void commandFreez() {

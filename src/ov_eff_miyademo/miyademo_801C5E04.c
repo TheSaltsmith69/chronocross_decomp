@@ -8,20 +8,20 @@ enum {
 };
 
 typedef struct {
-    u32 w0, w4;
-    u32 f0 : 6;
-    u32 f6 : 1;
-    u32 f7 : 1;
-    u32 f8 : 6;
-    u32 f14 : 18;
+    u32 next, name;
+    u32 type : 6;
+    u32 inFile : 1;
+    u32 pointer : 1;
+    u32 owner : 6;
+    u32 rest : 18;
 } Hd;
 typedef struct Nd {
     struct Nd *next;
-    u32 w4;
+    u32 prev;
 } Nd;
 typedef struct {
     u8 pad0[0x4];
-    u8 b4;
+    u8 letter;
 } Ob;
 typedef struct {
     s32 w0, w4;
@@ -29,7 +29,7 @@ typedef struct {
     s32 o[1];
 } Nh;
 typedef struct {
-    s32 w0, w4, w8;
+    s32 magic, flags, size;
 } Hd2;
 
 extern s32 gSemaphore;
@@ -126,21 +126,21 @@ s32 programMain(s32 a, EffectMsg *b) {
         if (gSmallGround != 0) {
             modelFileToPointers((s32)resourceData((Resource *)gSmallGround));
             o = modelCreate(resourceData((Resource *)gSmallGround), 0, 1);
-            h1 = resourceWrap(0x13, gSmallGround->w4, groundMake(o, 0));
-            h1->f8 = ((Hd *)gGroundFile)->f0;
+            h1 = resourceWrap(0x13, gSmallGround->name, groundMake(o, 0));
+            h1->owner = ((Hd *)gGroundFile)->type;
             modelFree(o);
             memFree(gSmallGround);
         }
         fileMakeAll(gGroundFile);
         if (gGroundsShown < 5) {
-            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)gGroundFile)->f0);
+            q = (Ob *)fileFindResource(0x16, 0, ((Hd *)gGroundFile)->type);
             if (q != 0) {
                 soundPlayData((s32)resourceData((Resource *)q), 0x100, 0x80, 0x7F);
             }
             q = 0;
             cnt = 0;
-            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)gGroundFile)->f0)) != 0) {
-                if (q->b4 == 0x69) {
+            while ((q = (Ob *)fileFindNextResource((Resource *)q, 0xC, 0, ((Hd *)gGroundFile)->type)) != 0) {
+                if (q->letter == 0x69) {
                     gCameraScripts[cnt] = q;
                     cnt++;
                 }
@@ -152,17 +152,17 @@ s32 programMain(s32 a, EffectMsg *b) {
         if (gGroundsShown++ < 5) {
             timelineStartByName(0x6179696D);
         }
-        h = (Hd *)((((gGroundBlock->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        h = (Hd *)((((gGroundBlock->prev & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n2 = memSize(h);
         if ((u32)n2 >= 0x11) {
             h = (Hd *)memAllocAt(n2, h);
             memClear(h, 0xC);
             resourceInit((Resource *)h);
-            h->w4 = 0x6C6C6966;
-            h->f0 = 7;
-            h->f7 = 1;
+            h->name = 0x6C6C6966;
+            h->type = 7;
+            h->pointer = 1;
             resourceAdd((Resource *)h, 0);
-            h->f8 = ((Hd *)gGroundFile)->f0;
+            h->owner = ((Hd *)gGroundFile)->type;
         }
         break;
     case 0:
@@ -182,7 +182,7 @@ s32 programMain(s32 a, EffectMsg *b) {
     return ret;
 }
 
-static __inline__ s32 hsz_h62A8(Hd2 *o) { if (o->w4 & 8) { return ((Hd2 *)((s32)o + o->w8))->w8 + o->w8 + 8; } return o->w8 + 8; }
+static __inline__ s32 hsz_h62A8(Hd2 *o) { if (o->flags & 8) { return ((Hd2 *)((s32)o + o->size))->size + o->size + 8; } return o->size + 8; }
 
 /* Drop the pictures and sounds that have been loaded from the end of the file; the ground model is copied first. */
 void groundFileShrink(Nh *a) {

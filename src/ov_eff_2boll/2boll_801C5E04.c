@@ -7,15 +7,13 @@ typedef struct {
 typedef struct {
     Cmd *list;
     SVECTOR *work;
-    u8 pad8[0xA];
-    s16 h12;
-    u8 pad14[0x8];
-    s16 h1C;
-    u8 pad1E[0x8];
-    u16 h;
+    u8 pad8[0xC];
+    u16 count;               /* 0x14 */
+    u8 pad16[0x10];
+    u16 depth;                   /* 0x26 */
 } Obj;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -24,7 +22,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -41,7 +39,7 @@ typedef union {
 } Ht;
 typedef struct {
     u8 pad0[0x2];
-    s16 h2, h4, h6, h8, hA;
+    s16 x, yLow, y, zLow, z;
 } Ob;
 typedef struct {
     u32 tag;
@@ -132,13 +130,13 @@ extern u16 gPaintDepth;
 extern s32 gPaintX;
 extern s32 gPaintZ;
 extern s32 gPaintMode;
-extern Obj *gGround;
+extern Ground *gGround;
 extern Obj *gWavyGround;
 extern Resource *gFoundResource;
 extern Ht gGroundHeights[][0x15][0x15];
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 
-void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Obj *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -179,8 +177,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
- * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4) {
+ * drawn by their handlers with the object's work area and ctx->cells. */
+void groundPaintModel(Obj *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -189,7 +187,7 @@ void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4) {
     c = obj->list;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
@@ -197,16 +195,16 @@ void groundPaintModel(Obj *obj, Obj *ctx, s32 arg2, s32 arg3, s32 arg4) {
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -450,12 +448,12 @@ void programStart(void) {
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
         gGround = resourceData(e);
-        gGround->h12 = 1;
-        gGround->h1C = 0x64;
+        gGround->flags = 1;
+        gGround->depth = 0x64;
     }
     while ((e = resourceFindNext(e, 0xE, 0x316C646D)) != 0) {
         gWavyGround = resourceData(e);
-        gWavyGround->h = 0x64;
+        gWavyGround->depth = 0x64;
         groundPaintModel(gWavyGround, gGround, 1, 0, 0);
     }
     for (i = 0; i < 2; i++) {
@@ -475,39 +473,39 @@ void particleHitGround(Ob *p) {
     SVECTOR v;
     Resource *e;
 
-    if (q->h6 >= -0x2ED) {
-        s32 x = (q->h2 + 0x1400) >> 9;
-        s32 z = (q->hA + 0x1400) >> 9;
+    if (q->y >= -0x2ED) {
+        s32 x = (q->x + 0x1400) >> 9;
+        s32 z = (q->z + 0x1400) >> 9;
         if (x > 0 && x < 20 && z > 0 && z < 20) {
             gGroundHeights[gGridNew][x][z].w = 0x800;
         }
         if (gHasHit == 0) {
             e = resourceFind(0xA, '6');
             {
-                s32 a = q->h2, b;
+                s32 a = q->x, b;
                 v.vx = a;
                 v.vy = 0;
-                b = q->hA;
+                b = q->z;
                 v.vz = b;
             }
             genSetPos(e, &v);
             genMakeParticle(resourceData(e));
             e = resourceFind(0xA, 0x3331);
             {
-                s32 a = q->h2, b;
+                s32 a = q->x, b;
                 v.vx = a;
                 v.vy = 0;
-                b = q->hA;
+                b = q->z;
                 v.vz = b;
             }
             genSetPos(e, &v);
             genStart(e);
             e = resourceFind(0xA, '3');
             {
-                s32 a = q->h2, b;
+                s32 a = q->x, b;
                 v.vx = a;
                 v.vy = -100;
-                b = q->hA;
+                b = q->z;
                 v.vz = b;
             }
             genSetPos(e, &v);
@@ -573,7 +571,7 @@ void programFrame(void) {
 }
 
 void programEnd(void) {
-    gGround->h12 = 0;
+    gGround->flags = 0;
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one

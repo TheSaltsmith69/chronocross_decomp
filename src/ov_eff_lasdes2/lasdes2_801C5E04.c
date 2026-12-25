@@ -22,74 +22,56 @@ enum {
 };
 
 typedef struct {
-    s32 w0;
-    s16 h4, h6;
-    union { s32 w8; s16 h8; u8 b8[8]; s16 h[8]; } u;
-} Arg;
-typedef struct {
-    s16 h0;
-    u16 h2;
-    union { s32 w4; s16 h[2]; } u;
-    s16 h8, hA;
-    BattleChar *wC;
-    s16 h10, h12, h14;
+    s16 time;
+    u16 duration;
+    union { s32 camera; struct { s16 travel, range; } edge; } u;
+    s16 yofs, rate;         /* 0x08 */
+    BattleChar *target;   /* 0x0C */
+    s16 odds, dz, dx;   /* 0x10 */
 } S6898;
 typedef struct {
-    s32 w0;
-    s16 h4, h6;
-    CVECTOR a;
-    CVECTOR b;
+    s32 flags;
+    s16 time, duration;
+    CVECTOR from;
+    CVECTOR to;
 } Tk;
 typedef struct {
-    u32 f0 : 1;
-    u32 f1 : 3;
-    u32 f4 : 1;
-    u32 f5 : 1;
-    u32 f6 : 1;
-    u32 f7 : 25;
-    s16 h4, h6, h8, hA;
-    u8 bC, bD, bE, bF;
-    s32 w10;
-    s16 h14[4];
+    u32 follow : 1;
+    u32 mode : 3;
+    u32 free : 1;
+    u32 sized : 1;
+    u32 near : 1;
+    u32 rest : 25;
+    s16 length, curve, timing, speed;
+    u8 who, part, who2, part2;   /* 0x0C */
+    s32 count;            /* 0x10 */
+    s16 points[4];        /* 0x14 */
 } Cm;
 typedef struct Sc {
     struct Sc *next;
-    Cm *w4;
-    s32 w8, wC, w10;
-    s16 h14, h16;
-    s32 w18;
+    Cm *script;
+    s32 eye, at, lens;     /* 0x08 */
+    s16 time, h16;        /* 0x14 */
+    s32 name;             /* 0x18 */
     MATRIX m;
 } Sc;
 typedef struct {
     s16 t, max;
-    Sc *x4;
+    Sc *camera;
 } S6818;
 typedef struct {
-    Actor *m;
-    s16 h4, h6, h8, hA, hC, hE;
-} Ac;
-typedef struct {
-    s16 h0, h2, h4, h6, h8, hA;
-    Ac *wC;
-    s16 h10, h12, h14;
+    s16 time, duration, travel, range, yofs, rate;
+    BattleChar *target;   /* 0x0C */
+    s16 odds, dz, dx;   /* 0x10 */
 } Tk2;
 typedef struct {
     s16 x, y;
 } Xy;
 typedef struct {
-    u8 pad0[0x1F4];
-    s16 h1F4;
-} Ob;
-typedef struct {
     u8 pad0[0x3];
     u8 n;
     u32 c[2];
 } Dr;
-typedef struct {
-    u32 tag;
-    u8 r, g, b, code;
-    s16 x, y, w, h;
-} Tl;
 typedef struct {
     u8 t0, t1, t2, len, r0, g0, b0, code;
     s16 x0, y0;
@@ -112,10 +94,10 @@ typedef struct {
 } Db;
 typedef struct {
     u32 next : 16;
-    u32 mid : 15;
+    u32 prev : 15;
     u32 used : 1;
-    u32 w4;
-    void (*fn_h7C64)(void *);
+    u32 func;
+    void (*draw)(void *);
     u8 data[4];
 } Ev;
 typedef struct {
@@ -160,34 +142,6 @@ typedef struct {
     u16 pad2;
 } Ft4;
 typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} Tag;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4_2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 p3;
-    u8 r3, g3, b3, p4;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 p5;
-} Gt;
-typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
 } T3;
@@ -224,8 +178,8 @@ extern Sc *gSecondCamera;
 extern u8 gMainCameraFade;
 extern s32 gSecondCameraFade;
 extern RECT gPictureRects[];
-extern Ac *gDissolveGen; /* particles for where the character dissolves */
-extern Ac *gDissolveGen2;
+extern ParticleGen *gDissolveGen; /* particles for where the character dissolves */
+extern ParticleGen *gDissolveGen2;
 extern u8 gEffectCommands[];
 extern Db *gMixBuffer;
 extern u32 *gOtBefore;
@@ -239,7 +193,7 @@ extern u16 gPaletteNow[];
 void DrawOTag(u32 *);
 void ScaleMatrix(MATRIX *, VECTOR *);
 void SetPolyFT3(void *);
-void SetTile(Tl *);
+void SetTile(TILE *);
 void songChangeInPieces(s32);
 void effectLasdes2End(void);
 s32 songChangeInPiecesStep(void);
@@ -249,7 +203,7 @@ void pathAt(s32, u16, SVECTOR *);
 void dbgSetOt(u32 *);
 s32 cameraScriptStart(s32, s32);
 void cameraMakePaths(void *, s32 *, s32 *, s32 *, s32, s32, s32);
-Ob *charPlaceBetween(MATRIX *, s32, s32, s32, s32, s32);
+Actor *charPlaceBetween(MATRIX *, s32, s32, s32, s32, s32);
 void lookAtMatrix(MATRIX *, SVECTOR *, SVECTOR *, SVECTOR *);
 void cameraScriptEndByName();
 void cameraMovePoint(SVECTOR *, SVECTOR *, s32);
@@ -285,7 +239,7 @@ void programEnd(void);
 void particleDrawTwice(Obj *obj);
 void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
 
-s32 programMain(s32 mode, Arg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
 
     switch (mode) {
@@ -296,10 +250,10 @@ s32 programMain(s32 mode, Arg *a) {
         actorResetDraw((s32)resourceData(fileFindResource(0x14, 0, gEffectFile->flags & 0x3F)));
         break;
     case EFC_OVER_FLASH_MASK:
-        commandOverFlashMask(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
+        commandOverFlashMask(a->b[9], a->b[10], a->b[11], a->b[8], a->h[2]);
         break;
     case EFC_EYE_CON: {
-            RECT r = gPictureRects[a->u.h8];
+            RECT r = gPictureRects[a->h[4]];
             DR_MOVE *p = (DR_MOVE *)gPacket;
             gPacket = (u8 *)p + 0x18;
             SetDrawMove(p, &r, 0x3C4, 0x32);
@@ -311,8 +265,8 @@ s32 programMain(s32 mode, Arg *a) {
         break;
     case EFC_ENVMAP_FADEOUT: {
             S6898 *t = taskAllocMust(4, paletteFadeTask);
-            t->h0 = 0;
-            t->h2 = a->h4;
+            t->time = 0;
+            t->duration = a->h[2];
             break;
         }
     case EFC_ENVMAP_FADEOUT_RESET: {
@@ -325,27 +279,27 @@ s32 programMain(s32 mode, Arg *a) {
             break;
         }
     case EFC_SHOW_ENVELOP:
-        actorClearMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
+        actorClearMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
     case EFC_HIDE_ENVELOP:
-        actorSetMeshFlags(lookupTarget(0)->actor, a->u.h8, 1);
+        actorSetMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
     case EFC_OVER_OUT2: {
             S6898 *t = taskAllocMust(4, mainCameraFadeOutTask);
-            t->h0 = 0;
-            t->h2 = a->h4;
+            t->time = 0;
+            t->duration = a->h[2];
             mainCameraFadeOutTask(t);
             break;
         }
     case EFC_OVER_OUT: {
             S6898 *t = taskAllocMust(4, secondCameraFadeOutTask);
-            t->h0 = 0;
-            t->h2 = a->h4;
+            t->time = 0;
+            t->duration = a->h[2];
             secondCameraFadeOutTask(t);
             break;
         }
     case EFC_OVER_RAP: {
-            Resource *n = resourceFind(0xC, a->u.w8);
+            Resource *n = resourceFind(0xC, a->w[2]);
             if (n != 0) {
                 s32 m = cameraScriptStart((s32)resourceData(n), n->name);
                 if (m != 0) {
@@ -358,10 +312,10 @@ s32 programMain(s32 mode, Arg *a) {
                     ClearImage(&r, 0, 0, 0);
                     taskEndAllOf(secondCameraFadeInTask);
                     t = taskAllocMust(8, secondCameraFadeInTask);
-                    t->h0 = 0;
-                    t->h2 = a->h4;
+                    t->time = 0;
+                    t->duration = a->h[2];
                     gSecondCameraFade = 0;
-                    t->u.w4 = m;
+                    t->u.camera = m;
                     *(s32 *)&gMainCameraFade = 0;
                 }
             }
@@ -380,7 +334,7 @@ s32 programMain(s32 mode, Arg *a) {
             memFree(gMixBuffers);
             gMixBuffers = 0;
         }
-        songChangeInPieces(a->u.h8);
+        songChangeInPieces(a->h[4]);
         while (songChangeInPiecesStep() == 0);
     case EFC_MUSIC_START:
         effectLasdes2End();
@@ -391,25 +345,25 @@ s32 programMain(s32 mode, Arg *a) {
     case EFC_TARGET_CRASH: {
             BattleChar *o = lookupTarget(0);
             S6898 *t = taskAllocMust(0x18, dissolveTask);
-            t->h0 = 0;
-            t->h2 = a->h4;
-            t->wC = o;
-            t->u.h[0] = a->u.h8;
-            t->u.h[1] = a->u.h[1];
-            t->h8 = a->u.h[2];
-            t->hA = a->u.b8[6];
-            t->h10 = a->u.b8[7];
-            t->h12 = a->u.h[4];
-            t->h14 = a->u.h[5];
+            t->time = 0;
+            t->duration = a->h[2];
+            t->target = o;
+            t->u.edge.travel = a->h[4];
+            t->u.edge.range = a->h[5];
+            t->yofs = a->h[6];
+            t->rate = a->b[14];
+            t->odds = a->b[15];
+            t->dz = a->h[8];
+            t->dx = a->h[9];
             break;
         }
     case 0x59: {
-            BattleChar *o = lookupTarget(a->u.h[1]);
+            BattleChar *o = lookupTarget(a->h[5]);
             if (o != 0) {
                 Actor *q = o->actor;
-                q->loop = a->u.h[2];
-                q->scriptSpeed = a->u.h[3] + 0x40;
-                actorStartMotion(o->actor, a->u.h8, 0x20);
+                q->loop = a->h[6];
+                q->scriptSpeed = a->h[7] + 0x40;
+                actorStartMotion(o->actor, a->h[4], 0x20);
             }
             break;
         }
@@ -441,14 +395,14 @@ void coverColorTask(Tk *t) {
     CVECTOR c;
 
     if (gFrames != 0) {
-        if (t->h6 != 0) {
-            c.r = t->a.r + (t->b.r - t->a.r) * t->h4 / t->h6;
-            c.g = t->a.g + (t->b.g - t->a.g) * t->h4 / t->h6;
-            c.b = t->a.b + (t->b.b - t->a.b) * t->h4 / t->h6;
+        if (t->duration != 0) {
+            c.r = t->from.r + (t->to.r - t->from.r) * t->time / t->duration;
+            c.g = t->from.g + (t->to.g - t->from.g) * t->time / t->duration;
+            c.b = t->from.b + (t->to.b - t->from.b) * t->time / t->duration;
         }
-        t->h4 += gFrames;
-        if (t->h6 < t->h4) {
-            c = t->b;
+        t->time += gFrames;
+        if (t->duration < t->time) {
+            c = t->to;
             taskFree(t);
         }
         gCoverColor = c;
@@ -469,7 +423,7 @@ void commandOverFlashMask(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Tk *p = NULL;
 again:
     while ((p = taskFindNext(p, coverColorTask)) != NULL) {
-        if (p->w0 & 1) {
+        if (p->flags & 1) {
             taskFree(p);
             goto again;
         }
@@ -479,7 +433,7 @@ again:
         return;
     }
     p = (Tk *)coverColorFade(arg0, arg1, arg2, arg3, arg4);
-    p->w0 |= 1;
+    p->flags |= 1;
     *(CVECTOR *)((u8 *)p + 8) = gCoverColor;
     if (arg3 != -1) {
         gCoverBlend = arg3;
@@ -536,7 +490,7 @@ void paletteFadeTask(s16 *obj) {
 
 /* Mix in the picture of a second camera script. */
 void secondCameraFadeInTask(S6818 *a0) {
-    gSecondCamera = a0->x4;
+    gSecondCamera = a0->camera;
     a0->t += gFrames;
     if (a0->t > a0->max) {
         gSecondCameraFade = 0x80;
@@ -548,51 +502,51 @@ void secondCameraFadeInTask(S6818 *a0) {
 
 /* Fade the second camera's picture out, then end its script. */
 void secondCameraFadeOutTask(S6898 *a0) {
-    a0->h0 += gFrames;
-    if (a0->h0 > (s16)a0->h2) {
+    a0->time += gFrames;
+    if (a0->time > (s16)a0->duration) {
         gSecondCameraFade = 0;
         taskFree(a0);
-        cameraScriptEndByName(gSecondCamera->w18);
+        cameraScriptEndByName(gSecondCamera->name);
     } else {
-        gSecondCameraFade = 0x80 - (a0->h0 << 7) / (s16)a0->h2;
+        gSecondCameraFade = 0x80 - (a0->time << 7) / (s16)a0->duration;
     }
 }
 
 /* Fade the main camera's picture out, then end its script: the second camera is left. */
 void mainCameraFadeOutTask(S6898 *a0) {
-    a0->h0 += gFrames;
-    if (a0->h0 > (s16)a0->h2) {
+    a0->time += gFrames;
+    if (a0->time > (s16)a0->duration) {
         *(s32 *)&gMainCameraFade = 0xFF;
         taskFree(a0);
         if (gSecondCamera != 0 && gCameraTasks != gSecondCamera) {
-            cameraScriptEndByName(gCameraTasks->w18);
+            cameraScriptEndByName(gCameraTasks->name);
         }
     } else {
-        *(s32 *)&gMainCameraFade = (a0->h0 * 255) / (s16)a0->h2;
+        *(s32 *)&gMainCameraFade = (a0->time * 255) / (s16)a0->duration;
     }
 }
 
 /* Dissolve a model over time. */
 void dissolveTask(Tk2 *t) {
-    Actor *k = t->wC->m;
+    Actor *k = t->target->actor;
     s32 n;
 
     k->flags |= 0x800;
-    t->h0 += gFrames;
-    if (t->h2 < t->h0) {
+    t->time += gFrames;
+    if (t->duration < t->time) {
         taskFree(t);
     } else {
-        n = t->h4 * t->h0 / t->h2;
+        n = t->travel * t->time / t->duration;
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
-        dissolveDraw(k, n + t->h6, t->h6, t->h8, t->hA, t->h10, t->h12, t->h14);
+        dissolveDraw(k, n + t->range, t->range, t->yofs, t->rate, t->odds, t->dz, t->dx);
     }
     if (gDissolveGen != 0) {
-        gDissolveGen->h8 += gFrames;
+        gDissolveGen->time += gFrames;
     }
     if (gDissolveGen2 != 0) {
-        gDissolveGen2->h8 += gFrames;
+        gDissolveGen2->time += gFrames;
     }
 }
 
@@ -783,7 +737,7 @@ s32 pathCountPoints(Cm *arg0) {
     s32 var_v0;
     s32 var_v1;
 
-    var_v0 = arg0->w10;
+    var_v0 = arg0->count;
     if (var_v0 <= 0) {
         var_v1 = 0;
         if (var_v0 != 0) {
@@ -821,38 +775,38 @@ void secondCameraLookAt(void) {
 
 /* What the main program does for the running camera script, for the second one. */
 void secondCameraUpdate(Sc *s) {
-    Cm *c = s->w4;
+    Cm *c = s->script;
     SVECTOR v;
     VECTOR d, e;
     SVECTOR q;
     s32 tmp[2];
-    Ob *o;
+    Actor *o;
     s32 t, a;
 
-    if (s->w8 == 0) {
-        if (c->w10 < 0) {
-            cameraMakePaths((void *)c->w10, &s->w8, &s->wC, &s->w10, c->h8, pathCountPoints(c), 1);
+    if (s->eye == 0) {
+        if (c->count < 0) {
+            cameraMakePaths((void *)c->count, &s->eye, &s->at, &s->lens, c->timing, pathCountPoints(c), 1);
         } else {
-            cameraMakePaths(c->h14, &s->w8, &s->wC, &s->w10, c->h8, pathCountPoints(c), 0);
+            cameraMakePaths(c->points, &s->eye, &s->at, &s->lens, c->timing, pathCountPoints(c), 0);
         }
     }
-    if (c->f0) {
-        o = charPlaceBetween(&s->m, c->bC, c->bD, c->bE, c->bF, 0);
-        if (c->f5 && o != 0) {
-            d.vx = o->h1F4;
-            d.vy = o->h1F4;
-            d.vz = o->h1F4;
+    if (c->follow) {
+        o = charPlaceBetween(&s->m, c->who, c->part, c->who2, c->part2, 0);
+        if (c->sized && o != 0) {
+            d.vx = o->effectSize;
+            d.vy = o->effectSize;
+            d.vz = o->effectSize;
             ScaleMatrix(&s->m, &d);
         }
     }
-    t = curveTime(s->h14, c->h6);
-    pathAt(s->w8, t, &v);
+    t = curveTime(s->time, c->curve);
+    pathAt(s->eye, t, &v);
     ApplyMatrixSV(&s->m, &v, &v);
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
-    cameraMovePoint(&gCameraPos, &v, c->hA);
-    if (c->f6) {
+    cameraMovePoint(&gCameraPos, &v, c->speed);
+    if (c->near) {
         d.vx = gCameraPos.vx;
         d.vy = 0;
         d.vz = gCameraPos.vz;
@@ -863,22 +817,22 @@ void secondCameraUpdate(Sc *s) {
             gCameraPos.vz = rsin(a) * 0x1800 / 0x1000;
         }
     }
-    pathAt(s->wC, t, &v);
+    pathAt(s->at, t, &v);
     ApplyMatrixSV(&s->m, &v, &v);
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
-    cameraMovePoint(&gCameraLookAt, &v, c->hA);
-    pathAt(s->w10, t, &v);
+    cameraMovePoint(&gCameraLookAt, &v, c->speed);
+    pathAt(s->lens, t, &v);
     SetGeomScreen(v.vx);
     gCameraRoll = v.vy;
-    if (!c->f4 && c->bC != 0) {
+    if (!c->free && c->who != 0) {
         if (gCameraPos.vy > 0) {
             gCameraPos.vy = 0;
         }
     }
     secondCameraLookAt();
-    if (!c->f4 && c->bC != 0) {
+    if (!c->free && c->who != 0) {
         q.vx = gCameraPos.vx;
         q.vy = gCameraPos.vy;
         q.vz = gCameraPos.vz;
@@ -894,21 +848,21 @@ void secondCameraUpdate(Sc *s) {
     }
     if (gDevKeysShown != 0 && gDevMachine != 0) {
         memClear(tmp, 8);
-        tmp[0] = s->w18;
+        tmp[0] = s->name;
         dbgPrintf(gDbgCameraFormat, tmp);
     }
     if (gAttackLoaded == 0) {
-        if (s->w8 != 0) {
-            memFree((void *)s->w8);
-            s->w8 = 0;
+        if (s->eye != 0) {
+            memFree((void *)s->eye);
+            s->eye = 0;
         }
-        if (s->wC != 0) {
-            memFree((void *)s->wC);
-            s->wC = 0;
+        if (s->at != 0) {
+            memFree((void *)s->at);
+            s->at = 0;
         }
-        if (s->w10 != 0) {
-            memFree((void *)s->w10);
-            s->w10 = 0;
+        if (s->lens != 0) {
+            memFree((void *)s->lens);
+            s->lens = 0;
         }
     }
 }
@@ -919,7 +873,7 @@ void pictureKeep(void) {
     DISPENV d;
     Dr *p;
     DR_MOVE *q;
-    Tl *t;
+    TILE *t;
 
     p = (Dr *)gPacket;
     gPacket += 0xC;
@@ -939,12 +893,12 @@ void pictureKeep(void) {
     p->c[0] = 0xE6000001;
     p->c[1] = 0;
     AddPrim(gOt, p);
-    t = (Tl *)gPacket;
+    t = (TILE *)gPacket;
     gPacket += 0x10;
     SetTile(t);
-    t->r = t->g = t->b = 0;
-    t->x = 0;
-    t->y = 0;
+    t->r0 = t->g0 = t->b0 = 0;
+    t->x0 = 0;
+    t->y0 = 0;
     t->w = 0x140;
     t->h = 0xE0;
     AddPrim(gOtFront + 3, t);
@@ -1019,19 +973,19 @@ p->code |= 2;
         while (e->next != 0) { \
             nx = (Ev *)(e->next * 4 + (s32)gTaskMemory); \
             if (e->used) { \
-                e->fn_h7C64(e->data); \
+                e->draw(e->data); \
             } \
             e = nx; \
         } \
     } \
     charsDrawOnScreen(); \
-    t = (Tl *)gPacket; \
+    t = (TILE *)gPacket; \
     gPacket = (u8 *)(t + 1); \
     SetTile(t); \
     SetSemiTrans(t, 1); \
-    t->r = t->g = t->b = gMainCameraFade; \
-    t->x = 0; \
-    t->y = 0; \
+    t->r0 = t->g0 = t->b0 = gMainCameraFade; \
+    t->x0 = 0; \
+    t->y0 = 0; \
     t->w = 0x140; \
     t->h = 0xE0; \
     AddPrim(gOt + 2, t); \
@@ -1054,7 +1008,7 @@ void programFrame(void) {
     Sc *p, *x;
     u32 *ot;
     Ev *e, *nx;
-    Tl *t;
+    TILE *t;
 
     if (a != 0) {
         p = gCameraTasks;
@@ -1180,8 +1134,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft4 *)gPacket;
         gPacket += sizeof(Ft4);
         *q = *p;
@@ -1224,8 +1178,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft3 *)gPacket;
         gPacket += sizeof(Ft3);
         *q = *p;
@@ -1261,9 +1215,9 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     s32 n, r, k;
     u8 part;
     SVECTOR *v0, *v1, *v2, *v3, *t;
-    Gt *pk;
+    POLY_GT4 *pk;
     s32 l;
-    F4_2 *pf;
+    POLY_F4 *pf;
     T3 *q3;
     T4 *q4;
 

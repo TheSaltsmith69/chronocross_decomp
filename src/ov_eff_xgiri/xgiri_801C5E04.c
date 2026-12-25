@@ -11,32 +11,6 @@ typedef struct {
     u8 pad0[0x84];
     VECTOR v;
 } S5EFC;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
 
 extern u8 gEffectCommands[];
 
@@ -128,8 +102,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -142,8 +116,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -167,8 +141,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -183,9 +157,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -198,9 +172,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);

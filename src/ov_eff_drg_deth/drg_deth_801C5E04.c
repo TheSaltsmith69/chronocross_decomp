@@ -10,8 +10,8 @@ enum {
 };
 
 typedef struct {
-    s32 w0, w4, x8, x, y, z, w18;
-    s16 h1C, h1E;
+    s32 time, duration, radius2, x, y, z, w18;
+    s16 fromPoint, toPoint;   /* 0x1C */
 } S5F54;
 typedef struct {
     s32 col;
@@ -54,10 +54,10 @@ typedef struct {
     Uv2 uv3;
 } Pk2;
 typedef struct {
-    SVECTOR d;
+    SVECTOR speed;
     SVECTOR v[4];
-    u16 uv0, cl, uv1, tp, uv2, uv3;
-    s32 t, T;
+    u16 uv0, clut, uv1, tpage, uv2, uv3;
+    s32 time, duration;
 } E;
 typedef struct {
     u8 t0, t1, t2, len, r, g, b, code;
@@ -71,35 +71,35 @@ typedef struct {
     s16 uv3, p3;
 } P;
 typedef struct {
-    s16 h0, h2, h4, h6;
+    s16 vx, vy, vz, pad6;
     SVECTOR a;
     SVECTOR b;
     SVECTOR c;
     u8 pad20[0x8];
-    u16 h28, h2A, h2C, h2E, h30, h32;
-    s32 w34, w38;
+    u16 uv0, clut, uv1, tpage, uv2, uv3; /* 0x28 */
+    s32 time, duration;        /* 0x34 */
 } Tk;
 typedef struct {
     u16 h[0x10];
 } Pq;
 typedef struct {
-    s16 h0, h2, h4, h6;
+    s16 vx, vy, vz, pad6;
     SVECTOR a;
     SVECTOR b;
     SVECTOR c;
     SVECTOR d;
-    u16 h28, h2A, h2C, h2E, h30, h32;
-    s32 w34, w38;
+    u16 uv0, clut, uv1, tpage, uv2, uv3; /* 0x28 */
+    s32 time, duration;        /* 0x34 */
 } Tk2;
 typedef struct {
     u8 pad0[0xC];
-    u16 hC, hE;
-    s32 w10;
-    u16 h14, h16;
-    s32 w18;
-    u16 h1C, h1E;
-    s32 w20;
-    u16 h24;
+    u16 uv0, clut;          /* 0x0C */
+    s32 xy1;              /* 0x10 */
+    u16 uv1, tpage;         /* 0x14 */
+    s32 xy2;              /* 0x18 */
+    u16 uv2, h1E;         /* 0x1C */
+    s32 xy3;              /* 0x20 */
+    u16 uv3;              /* 0x24 */
 } Ar;
 
 extern s32 gDepthShift;
@@ -204,12 +204,12 @@ void commandErase() {
 void commandLiner(EffectMsg *a0) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        if (gHoles[i].w4 == 0) {
-            gHoles[i].w4 = a0->h[2];
-            gHoles[i].w0 = 0;
-            gHoles[i].h1C = a0->h[4];
-            gHoles[i].h1E = a0->h[5];
-            gHoles[i].x8 = a0->h[6] * a0->h[6];
+        if (gHoles[i].duration == 0) {
+            gHoles[i].duration = a0->h[2];
+            gHoles[i].time = 0;
+            gHoles[i].fromPoint = a0->h[4];
+            gHoles[i].toPoint = a0->h[5];
+            gHoles[i].radius2 = a0->h[6] * a0->h[6];
             return;
         }
     }
@@ -226,18 +226,18 @@ void holesMove(void) {
     for (i = 0; i < 5; i++) {
         S5F54 *p = &gHoles[i];
 
-        if (p->w4 != 0) {
-            actorGetPointPos(k, p->h1C, &a);
-            actorGetPointPos(k, p->h1E, &b);
-            d.vx = (b.vx - a.vx) * p->w0 / p->w4;
-            d.vy = (b.vy - a.vy) * p->w0 / p->w4;
-            d.vz = (b.vz - a.vz) * p->w0 / p->w4;
+        if (p->duration != 0) {
+            actorGetPointPos(k, p->fromPoint, &a);
+            actorGetPointPos(k, p->toPoint, &b);
+            d.vx = (b.vx - a.vx) * p->time / p->duration;
+            d.vy = (b.vy - a.vy) * p->time / p->duration;
+            d.vz = (b.vz - a.vz) * p->time / p->duration;
             p->x = a.vx + d.vx;
             p->y = a.vy + d.vy;
             p->z = a.vz + d.vz;
-            p->w0 += gFrames;
-            if (p->w4 < p->w0) {
-                p->w4 = 0;
+            p->time += gFrames;
+            if (p->duration < p->time) {
+                p->duration = 0;
             }
         }
     }
@@ -335,11 +335,11 @@ s32 vertexGone(SVECTOR *a0) {
         return 1;
     }
     for (i = 0; i < 5; i++) {
-        if (gHoles[i].w4 != 0) {
+        if (gHoles[i].duration != 0) {
             v.vx = a0->vx - gHoles[i].x;
             v.vy = a0->vy - gHoles[i].y;
             v.vz = a0->vz - gHoles[i].z;
-            if (v.vx * v.vx + v.vy * v.vy + v.vz * v.vz < gHoles[i].x8) {
+            if (v.vx * v.vx + v.vy * v.vy + v.vz * v.vz < gHoles[i].radius2) {
                 return 1;
             }
         }
@@ -762,8 +762,8 @@ void pieceTask(E *e) {
 
     dt = gFrames;
     col = 0x80;
-    e->t += dt;
-    if (e->t > e->T) {
+    e->time += dt;
+    if (e->time > e->duration) {
         taskFree(e);
         return;
     }
@@ -784,18 +784,18 @@ void pieceTask(E *e) {
         rotatePoint(&e->v[2], &m, s, 2);
         rotatePoint(&e->v[3], &m, s, 2);
     }
-    e->v[0].vx += e->d.vx * gFrames;
-    e->v[0].vy += e->d.vy * gFrames;
-    e->v[0].vz += e->d.vz * gFrames;
-    e->v[1].vx += e->d.vx * gFrames;
-    e->v[1].vy += e->d.vy * gFrames;
-    e->v[1].vz += e->d.vz * gFrames;
-    e->v[2].vx += e->d.vx * gFrames;
-    e->v[2].vy += e->d.vy * gFrames;
-    e->v[2].vz += e->d.vz * gFrames;
-    e->v[3].vx += e->d.vx * gFrames;
-    e->v[3].vy += e->d.vy * gFrames;
-    e->v[3].vz += e->d.vz * gFrames;
+    e->v[0].vx += e->speed.vx * gFrames;
+    e->v[0].vy += e->speed.vy * gFrames;
+    e->v[0].vz += e->speed.vz * gFrames;
+    e->v[1].vx += e->speed.vx * gFrames;
+    e->v[1].vy += e->speed.vy * gFrames;
+    e->v[1].vz += e->speed.vz * gFrames;
+    e->v[2].vx += e->speed.vx * gFrames;
+    e->v[2].vy += e->speed.vy * gFrames;
+    e->v[2].vz += e->speed.vz * gFrames;
+    e->v[3].vx += e->speed.vx * gFrames;
+    e->v[3].vy += e->speed.vy * gFrames;
+    e->v[3].vz += e->speed.vz * gFrames;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     if (e->v[0].pad == 3) {
@@ -806,8 +806,8 @@ void pieceTask(E *e) {
         gte_stsxy3_g3(p);
         gte_avsz3();
         gte_stotz(&z3);
-        *(u16 *)&p->tp = e->tp;
-        *(u16 *)&p->cl = e->cl;
+        *(u16 *)&p->tp = e->tpage;
+        *(u16 *)&p->cl = e->clut;
         *(u16 *)&p->uv0 = e->uv0;
         *(u16 *)&p->uv1 = e->uv1;
         *(u16 *)&p->uv2 = e->uv2;
@@ -829,8 +829,8 @@ void pieceTask(E *e) {
         gte_stsxy0(&p->x2);
         gte_avsz4();
         gte_stotz(&z4);
-        *(u16 *)&p->tp = e->tp;
-        *(u16 *)&p->cl = e->cl;
+        *(u16 *)&p->tp = e->tpage;
+        *(u16 *)&p->cl = e->clut;
         *(u16 *)&p->uv0 = e->uv0;
         *(u16 *)&p->uv1 = e->uv1;
         *(u16 *)&p->uv2 = e->uv2;
@@ -849,19 +849,19 @@ void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
     Tk *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
-        t->w34 = 0;
-        t->w38 = 0x3C;
+        t->time = 0;
+        t->duration = 0x3C;
         t->a = *a;
         t->b = *b;
         t->c = *c;
-        t->h2E = d->h[11];
-        t->h2A = d->h[7];
-        t->h28 = d->h[6];
-        t->h2C = d->h[10];
-        t->h30 = d->h[14];
-        t->h0 = 0;
-        t->h4 = 0;
-        t->h2 = -(rand() % 5) - 5;
+        t->tpage = d->h[11];
+        t->clut = d->h[7];
+        t->uv0 = d->h[6];
+        t->uv1 = d->h[10];
+        t->uv2 = d->h[14];
+        t->vx = 0;
+        t->vz = 0;
+        t->vy = -(rand() % 5) - 5;
         t->a.pad = 3;
     }
 }
@@ -870,21 +870,21 @@ void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
     Tk2 *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
-        t->w34 = 0;
-        t->w38 = 0x3C;
+        t->time = 0;
+        t->duration = 0x3C;
         t->a = *a;
         t->b = *b;
         t->c = *c;
         t->d = *d;
-        t->h2E = r->h16;
-        t->h2A = r->hE;
-        t->h28 = r->hC;
-        t->h2C = r->h14;
-        t->h30 = r->h1C;
-        t->h32 = r->h24;
-        t->h0 = 0;
-        t->h4 = 0;
-        t->h2 = -(rand() % 5) - 5;
+        t->tpage = r->tpage;
+        t->clut = r->clut;
+        t->uv0 = r->uv0;
+        t->uv1 = r->uv1;
+        t->uv2 = r->uv2;
+        t->uv3 = r->uv3;
+        t->vx = 0;
+        t->vz = 0;
+        t->vy = -(rand() % 5) - 5;
         t->a.pad = 4;
     }
 }

@@ -892,7 +892,7 @@ INCLUDE_ASM("asm/nonmatchings/blob_8008EBEC", modelDrawFogGT4);
 /* A part with one texture. The corners are sorted by the bones they move with. */
 typedef struct {
     u8 *prims, *verts;
-    void *w8;
+    void *normals;        /* 0x08 */
     s32 nsingles;
     SVECTOR *corners;
     struct { u16 count, bone; } singles[1];     /* those with one bone; then come those with two, see meshesToPointers */
@@ -2651,7 +2651,7 @@ typedef struct {
 typedef struct {
     void *scripts, *moreScripts;
     s16 *args;
-    Actor *w10C;
+    Actor *takenBy;       /* 0x10C */
     s16 late, depth;
     s16 *calls[4];
     u8 pad24[0x98];

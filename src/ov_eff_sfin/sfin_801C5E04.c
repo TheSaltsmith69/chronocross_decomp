@@ -8,59 +8,9 @@ enum {
 };
 
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
-typedef struct {
     s16 t, end, scale, base;
     void **model;
 } Fade;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4_2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 p3;
-    u8 r3, g3, b3, p4;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 p5;
-} Gt;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
@@ -73,23 +23,6 @@ typedef struct {
     u8 u0, v0, u1, v1, u2, v2, u3, v3;
     s16 i0, i1, i2, i3;
 } T5;
-typedef struct {
-    u8 pad0[0x4];
-    s32 *w4;
-} Md;
-typedef struct {
-    Md *w0;
-    u8 pad4[0x28];
-    u8 r2C, g2D, b2E;
-    u8 pad2F[0x45];
-    u16 h74, h76, h78, h7A, h7C, h7E;
-    u8 pad80[0x4];
-    s32 x84, x88, x8C;
-    u8 pad90[0x14];
-    s16 hA4[4];
-    u8 padAC[0x116];
-    s16 h1C2;
-} Ob;
 typedef struct {
     u32 w[10];
 } G3;
@@ -105,7 +38,7 @@ void dissolveTask(Fade *arg0);
 void programStart(void);
 void programFrame(void);
 void programEnd(void);
-void dissolveDraw(Ob *o, s32 near, s32 range);
+void dissolveDraw(Actor *o, s32 near, s32 range);
 
 /* Effect entry: start, every frame, end and the commands of the effect's script. */
 s32 programMain(s32 mode, EffectMsg *arg1) {
@@ -153,8 +86,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -167,8 +100,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -192,8 +125,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -208,9 +141,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -223,9 +156,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -289,7 +222,7 @@ void programEnd(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void dissolveDraw(Ob *o, s32 near, s32 range) {
+void dissolveDraw(Actor *o, s32 near, s32 range) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;
@@ -305,34 +238,34 @@ void dissolveDraw(Ob *o, s32 near, s32 range) {
     u32 j;
     s32 n, r, k;
     SVECTOR *v0, *v1, *v2, *v3, *t;
-    Gt *pk, *pk2;
+    POLY_GT4 *pk, *pk2;
     s32 l;
-    F4_2 *pf;
+    POLY_F4 *pf;
     T3 *q3;
     T4 *q4;
     T5 *q5;
 
     pts = memAlloc(gMostVerts * 8, 1, 1);
-    o->h7E |= 1;
+    o->flags |= 1;
     actorTransformVerts((Actor *)o, &gVertBuffer);
-    d.vx = o->x84 >> 12;
-    d.vy = o->x88 >> 12;
-    d.vz = o->x8C >> 12;
-    RotMatrix((SVECTOR *)&o->hA4, &m);
+    d.vx = o->pos.vx >> 12;
+    d.vy = o->pos.vy >> 12;
+    d.vz = o->pos.vz >> 12;
+    RotMatrix((SVECTOR *)&o->rot, &m);
     TransMatrix(&m, &d);
     CompMatrix(gCameraMatrix, &m, &m);
     c.vx = d.vx;
     c.vy = d.vy;
     c.vz = d.vz;
-    c.vy += o->h1C2 / 2;
+    c.vy += o->top / 2;
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     cnt = 0;
-    num = *o->w0->w4;
-    tp = o->h74;
-    cl = o->h76;
+    num = *o->model->meshes;
+    tp = o->tpage;
+    cl = o->clut;
     i = 0;
     if (num > 0) {
         do { /* FAKE: only steers register allocation */
@@ -463,7 +396,7 @@ void dissolveDraw(Ob *o, s32 near, s32 range) {
                                     gPacket += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {
@@ -771,7 +704,7 @@ void dissolveDraw(Ob *o, s32 near, s32 range) {
                                     gPacket += 0x34;
                                     *pk2 = *pk;
                                     pk2->tpage = (pk2->tpage & 0xFF9F) | 0x40;
-                                    pk2->clut = o->h7A;
+                                    pk2->clut = o->whiteClut;
                                     AddPrim(&gOt[otz], pk);
                                     AddPrim(&gOt[otz], pk2);
                                     if (pk->r0 < 0x40) {

@@ -7,12 +7,6 @@ enum {
 };
 
 typedef struct {
-    s16 x0, x2;
-    u8 pad4[0x8];
-    s32 xC;
-    s16 x10, x12;
-} S5FE0;
-typedef struct {
     s16 t, dur;
     s32 far, near;
     Actor *obj;
@@ -93,12 +87,12 @@ void programFrame(void) {
 
 void suckIn(s32 a0, EffectMsg *a1) {
     Resource *r = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
-    S5FE0 *p = taskAllocMust(0x14, suckInTask);
-    p->x0 = 0;
-    p->x2 = a1->h[2];
-    p->xC = (s32)resourceData(r);
-    p->x10 = a1->h[4];
-    p->x12 = a1->h[5];
+    Wk *p = taskAllocMust(0x14, suckInTask);
+    p->t = 0;
+    p->dur = a1->h[2];
+    p->obj = resourceData(r);
+    p->amp = a1->h[4];
+    p->k = a1->h[5];
     r = resourceFind(0xA, 0x32666C77);
     genKill(r);
     timelineStartByName(0x70617274);

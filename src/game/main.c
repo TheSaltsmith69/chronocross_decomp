@@ -15,7 +15,7 @@
 /* Vertices of a model that move with the same bones. */
 typedef struct { s8 vx, vy, vz, pad; } ByteVector;
 typedef struct {
-    s32 w0, w4;
+    s32 prims, w4;
     ByteVector *normals;
     s32 nruns;
     SVECTOR *verts;

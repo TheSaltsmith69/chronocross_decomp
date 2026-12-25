@@ -9,25 +9,20 @@ enum {
 typedef struct {
     s32 x, y, z;
     u8 padC[0x10];
-    BattleChar *w1C;
+    BattleChar *target;   /* 0x1C */
 } Ob;
 typedef struct {
     u8 pad0[0x1A];
-    s16 h1A, h1C;
+    s16 target, parentTarget;      /* 0x1A */
 } Gl;
-typedef struct {
-    Actor *w0;
-    u8 pad4[0x8];
-    s16 hC;
-} Ac;
 typedef struct {
     s32 x, y, z;
     u8 padC[0x10];
-    Ac *w1C;
+    BattleChar *target;   /* 0x1C */
     u8 pad20[0x30];
-    SVECTOR v50;
+    SVECTOR scale;        /* 0x50 */
     u8 pad58[0x4];
-    SVECTOR v5C;
+    SVECTOR rot;          /* 0x5C */
 } Tk;
 typedef struct {
     u16 type, arg;
@@ -40,7 +35,7 @@ typedef struct {
     u16 h;
 } Obj;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -49,7 +44,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri_t4;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell_t4;
 typedef struct {
@@ -92,7 +87,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         e = resourceFind(0xA, 0x706D756A);
         if (e != 0) {
             void *w = resourceData(e);
-            BattleChar *ac = lookupTarget(gTimelineNow->h1C);
+            BattleChar *ac = lookupTarget(gTimelineNow->parentTarget);
             Actor *k = ac->actor;
             Ob *o;
 
@@ -101,7 +96,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
             o->x = k->pos.vx << 4;
             o->y = k->pos.vy << 4;
             o->z = k->pos.vz << 4;
-            o->w1C = ac;
+            o->target = ac;
             taskSetFunc(o, commandJump);
             taskSetDraw(o, taskDrawNothing);
         }
@@ -127,18 +122,18 @@ void commandJump(Tk *p) {
     MATRIX a, b;
     SVECTOR c, d;
     Resource *e;
-    Ac *q = p->w1C;
-    Actor *m = q->w0;
+    BattleChar *q = p->target;
+    Actor *m = q->actor;
 
     m->pos.vx = p->x >> 4;
     m->pos.vy = p->y >> 4;
     m->pos.vz = p->z >> 4;
-    m->rot.vx = p->v5C.vx;
-    m->rot.vy = p->v5C.vy;
-    m->rot.vz = p->v5C.vz;
-    m->scale.vx = p->v50.vx;
-    m->scale.vy = p->v50.vy;
-    m->scale.vz = p->v50.vz;
+    m->rot.vx = p->rot.vx;
+    m->rot.vy = p->rot.vy;
+    m->rot.vz = p->rot.vz;
+    m->scale.vx = p->scale.vx;
+    m->scale.vy = p->scale.vy;
+    m->scale.vz = p->scale.vz;
     if ((u8)particleIsLastFrame((Particle *)p) != 0) {
         charPlace(&b, 3, 0);
         charPlace(&a, 4, 0);
@@ -148,7 +143,7 @@ void commandJump(Tk *p) {
         d.vx = a.t[0];
         d.vy = a.t[1];
         d.vz = a.t[2];
-        m = q->w0;
+        m = q->actor;
         m->rot.vy = -ratan2(c.vz - (m->pos.vz >> 12), c.vx - (m->pos.vx >> 12)) - 0x400;
         m->rot.vx = 0;
         m->rot.vz = 0;
@@ -156,7 +151,7 @@ void commandJump(Tk *p) {
         m->scale.vy = 0x1000;
         m->scale.vz = 0x1000;
         m->pos.vy = 0;
-        scriptStart(q->w0, q->hC = 0x80, 7);
+        scriptStart(q->actor, q->motion = 0x80, 7);
         e = resourceFind(0xA, 0x31746968);
         if (e != 0) {
             s32 *t = genMakeParticle(resourceData(e));

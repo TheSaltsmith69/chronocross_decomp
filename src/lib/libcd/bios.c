@@ -1,13 +1,14 @@
 #include "common.h"
+#include "lib/libspu/spureg.h"
 
 typedef struct {
-    u8 sync, ready, c;
+    u8 sync, ready, dataEnd;    /* CdlDataReady ..., 0: nothing yet */
 } CdlIntr;
 
 extern volatile CdlIntr Intr;
 extern s32 alarm_time;
 extern s32 alarm_count;
-extern char *alarm_name[]; /* an array or struct member: a plain variable is loaded differently */
+extern char *alarm_name[];
 extern u8 sync_result[];
 extern u8 ready_result[];
 extern u8 data_result[];
@@ -33,15 +34,22 @@ extern volatile u8 *gCdReg3;
 extern volatile u32 *gCdDelay;
 extern char gCdInitId[];
 extern volatile u32 *gCdDmaChcr;
+extern volatile u32 *gCdComDelay;
+extern volatile u32 *gCdDpcr;
+extern volatile u32 *gCdDmaMadr;
+extern volatile u32 *gCdDmaBcr;
+extern volatile SpuRegs *gCdSpuRegs;
+extern s32 gCdTestParams;
 
 s32 VSync(s32);
 s32 CheckCallback();
 s32 ResetCallback();
 s32 InterruptCallback(s32, void *);
 s32 puts(char *);
-s32 printfStub(); /* printf */
+s32 printfStub();
 void CD_flush();
 void CD_callback(void);
+s32 getintr(void);
 
 static __inline__ void copy_result(u8 *d, u8 *s, s32 n) {
     if (d) {
@@ -139,7 +147,7 @@ s32 getintr(void) {
         *gCdReg3 = 0;
         return 4;
     case 4:
-        Intr.ready = Intr.c = 4;
+        Intr.ready = Intr.dataEnd = 4;
         copy_result(data_result, (u8 *)res, 8);
         copy_result(ready_result, (u8 *)res, 8);
         return 4;
@@ -201,9 +209,9 @@ s32 CD_ready(s32 mode, u8 *res) {
             return -1;
         }
         callback();
-        s = Intr.c;
+        s = Intr.dataEnd;
         if (s) {
-            Intr.c = 0;
+            Intr.dataEnd = 0;
             copy_result(res, data_result, 8);
             return s;
         }
@@ -266,19 +274,14 @@ s32 CD_cw(u8 com, u8 *p, u8 *res, s32 async) {
 
 const char rcsid_bios[] = "$Id: bios.c,v 1.86 1997/03/28 07:42:42 makoto Exp yos $";
 
-extern s8 *gCdReg0_b7 asm("gCdReg0");
-extern u8 *gCdReg1_b7 asm("gCdReg1");
-extern u8 *gCdReg2_b7 asm("gCdReg2");
-extern u8 *gCdReg3_b7 asm("gCdReg3");
-
-s32 CD_vol(u8 *arg0) {
-    *gCdReg0_b7 = 2;
-    *gCdReg2_b7 = *(u8 *)arg0;
-    *gCdReg3_b7 = *(u8 *)(arg0 + 1);
-    *gCdReg0_b7 = 3;
-    *gCdReg1_b7 = *(u8 *)(arg0 + 2);
-    *gCdReg2_b7 = *(u8 *)(arg0 + 3);
-    *gCdReg3_b7 = 0x20;
+s32 CD_vol(u8 *vol) {
+    *gCdReg0 = 2;
+    *gCdReg2 = vol[0];
+    *gCdReg3 = vol[1];
+    *gCdReg0 = 3;
+    *gCdReg1 = vol[2];
+    *gCdReg2 = vol[3];
+    *gCdReg3 = 0x20;
     return 0;
 }
 
@@ -289,44 +292,32 @@ __inline__ void CD_flush(void) {
         *gCdReg3 = 7;
         *gCdReg2 = 7;
     }
-    Intr.ready = Intr.c = 0;
+    Intr.ready = Intr.dataEnd = 0;
     Intr.sync = 2;
     *gCdReg0 = 0;
     *gCdReg3 = 0;
     *gCdDelay = 0x1325;
 }
 
-typedef struct { u8 p[0x180]; u16 h180, h182; u8 p1[0x26]; u16 h1AA; u8 p2[4]; u16 h1B0, h1B2; u8 p3[4]; u16 h1B8, h1BA; } Sp_htvol;
-extern volatile u8 *gCdReg0_htvol asm("gCdReg0");
-extern volatile u8 *gCdReg3_htvol asm("gCdReg3");
-extern volatile u8 *gCdReg2_htvol asm("gCdReg2");
-extern volatile u8 *gCdReg1_htvol asm("gCdReg1");
-extern volatile u32 *gCdDelay_htvol asm("gCdDelay");
-extern volatile u32 *gCdComDelay_htvol asm("gCdComDelay");
-extern volatile u32 *gCdDpcr_htvol asm("gCdDpcr");
-extern volatile u32 *gCdDmaMadr_htvol asm("gCdDmaMadr");
-extern volatile u32 *gCdDmaBcr_htvol asm("gCdDmaBcr");
-extern volatile u32 *gCdDmaChcr_htvol asm("gCdDmaChcr");
-extern volatile Sp_htvol *gCdSpuRegs_htvol asm("gCdSpuRegs");
 s32 CD_initvol(void) {
     u8 v[4];
 
-    if (gCdSpuRegs_htvol->h1B8 == 0 && gCdSpuRegs_htvol->h1BA == 0) {
-        gCdSpuRegs_htvol->h180 = 0x3FFF;
-        gCdSpuRegs_htvol->h182 = 0x3FFF;
+    if (gCdSpuRegs->mainVolNowL == 0 && gCdSpuRegs->mainVolNowR == 0) {
+        gCdSpuRegs->mainVolL = 0x3FFF;
+        gCdSpuRegs->mainVolR = 0x3FFF;
     }
-    gCdSpuRegs_htvol->h1B0 = 0x3FFF;
-    gCdSpuRegs_htvol->h1B2 = 0x3FFF;
-    gCdSpuRegs_htvol->h1AA = 0xC001;
+    gCdSpuRegs->cdVolL = 0x3FFF;
+    gCdSpuRegs->cdVolR = 0x3FFF;
+    gCdSpuRegs->control = SPU_ON | 1;
     v[0] = v[2] = 0x80;
     v[1] = v[3] = 0;
-    *gCdReg0_htvol = 2;
-    *gCdReg2_htvol = v[0];
-    *gCdReg3_htvol = v[1];
-    *gCdReg0_htvol = 3;
-    *gCdReg1_htvol = v[2];
-    *gCdReg2_htvol = v[3];
-    *gCdReg3_htvol = 0x20;
+    *gCdReg0 = 2;
+    *gCdReg2 = v[0];
+    *gCdReg3 = v[1];
+    *gCdReg0 = 3;
+    *gCdReg1 = v[2];
+    *gCdReg2 = v[3];
+    *gCdReg3 = 0x20;
     return 0;
 }
 
@@ -379,88 +370,57 @@ s32 CD_datasync(s32 mode) {
 
 const s32 bios_rodata_pad[3] = {0};
 
-extern volatile u8 *gCdReg0_hctor asm("gCdReg0");
-extern volatile u8 *gCdReg3_hctor asm("gCdReg3");
-extern volatile u8 *gCdReg2_hctor asm("gCdReg2");
-extern volatile u8 *gCdReg1_hctor asm("gCdReg1");
-extern volatile u32 *gCdDelay_hctor asm("gCdDelay");
-extern volatile u32 *gCdComDelay_hctor asm("gCdComDelay");
-extern volatile u32 *gCdDpcr_hctor asm("gCdDpcr");
-extern volatile u32 *gCdDmaMadr_hctor asm("gCdDmaMadr");
-extern volatile u32 *gCdDmaBcr_hctor asm("gCdDmaBcr");
-extern volatile u32 *gCdDmaChcr_hctor asm("gCdDmaChcr");
 s32 CD_getsector(u32 a, u32 n) {
-    *gCdReg0_hctor = 0;
-    *gCdReg3_hctor = 0x80;
-    *gCdComDelay_hctor = 0x20943;
-    *gCdDelay_hctor = 0x1323;
-    *gCdDpcr_hctor |= 0x8000;
-    *gCdDmaMadr_hctor = a;
-    *gCdDmaBcr_hctor = n | 0x10000;
-    while (!(*gCdReg0_hctor & 0x40)) {
+    *gCdReg0 = 0;
+    *gCdReg3 = 0x80;
+    *gCdComDelay = 0x20943;
+    *gCdDelay = 0x1323;
+    *gCdDpcr |= 0x8000;
+    *gCdDmaMadr = a;
+    *gCdDmaBcr = n | 0x10000;
+    while (!(*gCdReg0 & 0x40)) {
     }
-    *gCdDmaChcr_hctor = 0x11000000;
-    while (*gCdDmaChcr_hctor & 0x01000000) {
+    *gCdDmaChcr = 0x11000000;
+    while (*gCdDmaChcr & 0x01000000) {
     }
-    *gCdDelay_hctor = 0x1325;
+    *gCdDelay = 0x1325;
     return 0;
 }
 
-extern volatile u8 *gCdReg0_htor2 asm("gCdReg0");
-extern volatile u8 *gCdReg3_htor2 asm("gCdReg3");
-extern volatile u8 *gCdReg2_htor2 asm("gCdReg2");
-extern volatile u8 *gCdReg1_htor2 asm("gCdReg1");
-extern volatile u32 *gCdDelay_htor2 asm("gCdDelay");
-extern volatile u32 *gCdComDelay_htor2 asm("gCdComDelay");
-extern volatile u32 *gCdDpcr_htor2 asm("gCdDpcr");
-extern volatile u32 *gCdDmaMadr_htor2 asm("gCdDmaMadr");
-extern volatile u32 *gCdDmaBcr_htor2 asm("gCdDmaBcr");
-extern volatile u32 *gCdDmaChcr_htor2 asm("gCdDmaChcr");
 s32 CD_getsector2(u32 a, u32 n) {
     volatile u32 t;
 
-    *gCdReg0_htor2 = 0;
-    *gCdReg3_htor2 = 0x80;
-    *gCdComDelay_htor2 = 0x21020843;
-    *gCdDelay_htor2 = 0x1325;
-    *gCdDpcr_htor2 |= 0x8000;
-    *gCdDmaMadr_htor2 = a;
-    *gCdDmaBcr_htor2 = n | 0x10000;
-    while (!(*gCdReg0_htor2 & 0x40)) {
+    *gCdReg0 = 0;
+    *gCdReg3 = 0x80;
+    *gCdComDelay = 0x21020843;
+    *gCdDelay = 0x1325;
+    *gCdDpcr |= 0x8000;
+    *gCdDmaMadr = a;
+    *gCdDmaBcr = n | 0x10000;
+    while (!(*gCdReg0 & 0x40)) {
     }
-    *gCdDmaChcr_htor2 = 0x11400100;
-    t = *gCdDmaChcr_htor2;
+    *gCdDmaChcr = 0x11400100;
+    t = *gCdDmaChcr;
     return 0;
 }
 
-extern s32 gCdTestParams_b9 asm("gCdTestParams");
-
-void CD_set_test_parmnum(s32 arg0) {
-    gCdTestParams_b9 = arg0;
+void CD_set_test_parmnum(s32 n) {
+    gCdTestParams = n;
 }
 
-typedef void (*F_64284_h4DD4)(u8, u8 *);
-typedef void (*F_64280_h4DD4)(u8, u8 *);
-extern volatile u8 *gCdReg0_h4DD4 asm("gCdReg0");
-extern s32 getintr_h4DD4(void) asm("getintr");
-extern F_64284_h4DD4 CD_cbready_h4DD4 asm("CD_cbready");
-extern F_64280_h4DD4 CD_cbsync_h4DD4 asm("CD_cbsync");
-typedef struct { volatile u8 sync, ready, c; } IntrT_h4DD4;
-extern IntrT_h4DD4 Intr_h4DD4 asm("Intr");
-extern u8 ready_result_h4DD4[] asm("ready_result");
-extern u8 sync_result_h4DD4[] asm("sync_result");
 void CD_callback(void) {
-    u8 a = *gCdReg0_h4DD4 & 3;
+    u8 a = *gCdReg0 & 3;
     s32 r;
 
-    while ((r = getintr_h4DD4()) != 0) {
-        if ((r & 4) && CD_cbready_h4DD4 != 0) {
-            CD_cbready_h4DD4(Intr_h4DD4.ready, ready_result_h4DD4);
+    while ((r = getintr()) != 0) {
+        if ((r & 4) && CD_cbready != 0) {
+            CD_cbready(Intr.ready, ready_result);
         }
-        if ((r & 2) && CD_cbsync_h4DD4 != 0) {
-            CD_cbsync_h4DD4(Intr_h4DD4.sync, sync_result_h4DD4);
+        if ((r & 2) && CD_cbsync != 0) {
+            CD_cbsync(Intr.sync, sync_result);
         }
     }
-    *gCdReg0_h4DD4 = a;
+    *gCdReg0 = a;
 }
+
 asm("nop\nnop");

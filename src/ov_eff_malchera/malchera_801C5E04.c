@@ -12,9 +12,9 @@ typedef struct {
     SVECTOR v;
 } Node;
 typedef struct {
-    s32 f0, f4, f8, fC, f10, f14;
+    s32 point, time, duration, gap, gravity, how;
     SVECTOR pos;
-    s32 vx, vy, vz, pad2C, active, life;
+    s32 vx, vy, vz, pad2C, active, accel;
     Node trail[0x3C];
 } Part;
 typedef struct {
@@ -34,47 +34,43 @@ typedef struct {
     u32 c;
 } Dm;
 typedef struct {
-    u8 pad0[0x14];
-    u8 *w14;
-} Sp;
-typedef struct {
     s32 t[13];
 } T750C;
 typedef struct {
     u8 pad0[0x1C];
-    s32 w1C;
+    s32 color;            /* 0x1C */
     u8 pad20[0x6];
-    u16 h26;
+    u16 depth;            /* 0x26 */
 } Mo;
 typedef struct {
     u8 pad0[0x1C];
-    Resource *w1C;
+    Resource *res;        /* 0x1C */
     u8 pad20[0x10];
-    MATRIX m30;
+    MATRIX m;             /* 0x30 */
     u8 pad50[0x24];
-    s32 w74;
+    s32 color;            /* 0x74 */
     u8 pad78[0x6];
-    u16 h7E;
+    u16 depth;            /* 0x7E */
     u8 pad80[0x8];
-    u32 c0 : 3;
+    u32 blend : 3;
     u32 c3 : 14;
-    u32 c17 : 1;
+    u32 fog : 1;
     u32 c18 : 5;
-    u32 c23 : 1;
+    u32 fixedDepth : 1;
     u32 c24 : 5;
-    u32 c29 : 1;
+    u32 draw : 1;
     u32 c30 : 2;
     u8 pad8C[0x8];
     u32 e0 : 9;
     u32 e9 : 4;
-    u32 e13 : 3;
-    u32 e16 : 1;
-    u32 e17 : 1;
+    u32 curve : 3;
+    u32 upright : 1;
+    u32 facing : 1;
     u32 e18 : 1;
     u32 e19 : 13;
-    Resource *w98;
-    u16 h9C, h9E;
-    s32 wA0[2];
+    Resource *mixWith;    /* 0x98 */
+    u16 mixTime, mixSpeed;     /* 0x9C */
+    s32 window[2];        /* 0xA0 */
     s32 fa0 : 8;
     s32 fa8 : 16;
     s32 fa24 : 8;
@@ -188,15 +184,15 @@ void chainStart(EffectMsg *eff) {
     gWho = p;
     actorBoneMatrices(cam);
     actorWorldMatrices(cam);
-    actorGetPointPos(cam, gChains[slot].f0, (VECTOR *)&m);
+    actorGetPointPos(cam, gChains[slot].point, (VECTOR *)&m);
     for (i = 0; i < gChainCounts[slot]; i++) {
         Part *pt = &gChains[slot * 6 + i];
-        pt->f4 = 0;
-        pt->f8 = eff->h[2];
-        pt->fC = 0;
-        pt->f10 = 0;
-        pt->f14 = 0;
-        pt->f0 = eff->h[6];
+        pt->time = 0;
+        pt->duration = eff->h[2];
+        pt->gap = 0;
+        pt->gravity = 0;
+        pt->how = 0;
+        pt->point = eff->h[6];
         chainPlace(slot * 6 + i, &m);
     }
 }
@@ -208,10 +204,10 @@ void commandLineControl(EffectMsg *a) {
     for (i = 0; i < gChainCounts[t]; i++) {
         Part *p = &gChains[t * 6 + i];
 
-        p->fC = a->h[6];
-        p->f10 = a->h[5] - rand() % 20;
-        p->f0 = a->h[8];
-        p->f14 = a->h[7];
+        p->gap = a->h[6];
+        p->gravity = a->h[5] - rand() % 20;
+        p->point = a->h[8];
+        p->how = a->h[7];
     }
 }
 
@@ -422,13 +418,13 @@ void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v) {
     }
 }
 
-#define gPacket (sp->w14)
+#define gPacket (sp->script)
 
 /* Draw the chain as lines with a brightness that flickers. */
 void chainDraw(Node *a, s32 *ot) {
     s32 p, flag;
     s32 dir, cnt, i, mx;
-    Sp *sp;
+    ParticleGen *sp;
     u32 v, old, z;
     Ln *l;
     Dm *d;
@@ -440,7 +436,7 @@ void chainDraw(Node *a, s32 *ot) {
     SetTransMatrix(gCameraMatrix);
     mx = 12;
     i = 0;
-    sp = (Sp *)0x1F800000;
+    sp = (ParticleGen *)0x1F800000;
     for (; i < 0x3B; i++, cnt++) {
         old = v;
         if (dir) {
@@ -533,9 +529,9 @@ void chainLaunch(s32 slot) {
     for (i = 0; i < 60; i++) {
         gChains[slot].trail[i].p = from;
     }
-    gChains[slot].f4 = 0;
+    gChains[slot].time = 0;
     gChains[slot].active = 1;
-    gChains[slot].life = (dist - 100) / 10000;
+    gChains[slot].accel = (dist - 100) / 10000;
 }
 
 /* A chain flies at its target and holds on to it; 1 when it is there. Never used. */
@@ -546,13 +542,13 @@ s32 chainAttack(s32 a) {
     s32 r;
     s32 m, t;
 
-    if (gChains[a].f4 < 50) {
-        gChains[a].f4 += gFrames;
+    if (gChains[a].time < 50) {
+        gChains[a].time += gFrames;
         m = gFrames * 200;
         gChains[a].vx += gChains[a].vx * m >> 12;
         gChains[a].vy += gChains[a].vy * m >> 12;
         gChains[a].vz += gChains[a].vz * m >> 12;
-        t = gChains[a].f4;
+        t = gChains[a].time;
         gUnused7B10 = 0;
         v.vx = gChains[a].pos.vx + (gChains[a].vx * t >> 12);
         v.vy = gChains[a].pos.vy + (gChains[a].vy * t >> 12);
@@ -589,24 +585,24 @@ void programFrame(void) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < gChainCounts[i]; j++) {
             k = i * 6 + j;
-            gChains[k].f4 += gFrames;
-            if (gChains[k].f8 < gChains[k].f4) {
+            gChains[k].time += gFrames;
+            if (gChains[k].duration < gChains[k].time) {
                 gChainCounts[i] = 0;
             }
             actorBoneMatrices(gCasterActor);
             actorWorldMatrices(gCasterActor);
-            actorGetPointPos(gCasterActor, gChains[k].f0, &v);
+            actorGetPointPos(gCasterActor, gChains[k].point, &v);
             p.vx = v.vx;
             p.vy = v.vy;
             p.vz = v.vz;
-            switch (gChains[k].f14) {
+            switch (gChains[k].how) {
             case 0:
-                chainStepBack(gChains[k].trail, gChains[k].fC, gChains[k].f10, &p);
+                chainStepBack(gChains[k].trail, gChains[k].gap, gChains[k].gravity, &p);
                 break;
             case 1:
                 gChainDrag.vx = 0;
                 gChainDrag.vz = (rand() % 5 - 2) * 10;
-                chainDrag((Pt *)gChains[k].trail, gChains[k].fC, gChains[k].f10, &gChainDrag);
+                chainDrag((Pt *)gChains[k].trail, gChains[k].gap, gChains[k].gravity, &gChainDrag);
                 break;
             }
             chainDraw(gChains[k].trail, (s32 *)gOt);
@@ -652,49 +648,49 @@ void particleDrawOwn(Tk *a0) {
 
     c = (u8)particleSetGte((Particle *)a0);
     s = a0;
-    m = resourceData(s->w1C);
-    m->h26 = s->h7E;
-    m->w1C = s->w74;
-    if (s->c23) {
+    m = resourceData(s->res);
+    m->depth = s->depth;
+    m->color = s->color;
+    if (s->fixedDepth) {
         old = gDepthShift;
         gDepthShift = 0xE;
     }
-    if (s->c29) {
+    if (s->draw) {
         Tk *t;
         tex = 0;
         t = s;
         if (*(s32 *)((u8 *)s + 0x94) & 0x70000) {
             mt = *gCameraMatrix;
-            if (s->e17) {
+            if (s->facing) {
                 r.vx = 0;
                 r.vy = ratan2(mt.m[2][0], mt.m[2][2]) & 0xFFF;
                 r.vz = 0;
                 RotMatrix(&r, &rm);
                 MulMatrix(&mt, &rm);
             }
-            if (s->e16) {
+            if (s->upright) {
                 mt.m[1][0] = 0;
                 mt.m[1][1] = 0x1000;
                 mt.m[1][2] = 0;
                 mt.m[0][1] = 0;
                 mt.m[2][1] = 0;
             }
-            SetMulMatrix(&mt, &s->m30);
+            SetMulMatrix(&mt, &s->m);
         }
         wd = *(s32 *)((u8 *)t + 0x94);
         fl[0] = wd & 0x1FF;
         if (wd & 2) {
-            tex = resourceData(t->w98);
+            tex = resourceData(t->mixWith);
             if (tex == 0) {
                 fl[0] ^= 2;
             }
-            t->h9C += t->h9E * (u16)gFrames;
-            tm = curveTime(t->h9C, t->e13);
+            t->mixTime += t->mixSpeed * (u16)gFrames;
+            tm = curveTime(t->mixTime, t->curve);
         }
         if (c != 0) {
             return;
         }
-        gReflectMatrix = &s->m30;
+        gReflectMatrix = &s->m;
         if (fl[0] & 8) {
             PushMatrix();
             MulMatrix0(&gParticleLight, gReflectMatrix, &lm);
@@ -703,28 +699,28 @@ void particleDrawOwn(Tk *a0) {
             SetBackColor(0x20, 0x20, 0x20);
             PopMatrix();
         }
-        if (s->c17 && gFogOn != 0) {
+        if (s->fog && gFogOn != 0) {
             fl[0] |= 0x200;
         }
-        modelDrawFlags(fl[0] | 0x400, (Model *)m, (Model *)tex, tm, gOt, t->fa8, t->fb8, (s32)t->wA0, s->c0, s->w74);
+        modelDrawFlags(fl[0] | 0x400, (Model *)m, (Model *)tex, tm, gOt, t->fa8, t->fb8, (s32)t->window, s->blend, s->color);
     } else {
         if (c != 0) {
             return;
         }
-        if (s->c0) {
+        if (s->blend) {
             modelSetFlags(m, 2);
-            modelSetBlend(m, s->c0 - 1);
+            modelSetBlend(m, s->blend - 1);
         } else {
             modelClearFlags(m, 2);
         }
-        if (s->c17 && gFogOn != 0) {
-            modelSetDraw(resourceData(s->w1C), modelDrawFog);
+        if (s->fog && gFogOn != 0) {
+            modelSetDraw(resourceData(s->res), modelDrawFog);
         } else {
-            modelResetDraw(resourceData(s->w1C));
+            modelResetDraw(resourceData(s->res));
         }
         modelDraw((Model *)m, gOt);
     }
-    if (s->c23) {
+    if (s->fixedDepth) {
         gDepthShift = (s16)old;
     }
 }

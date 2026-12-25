@@ -7,12 +7,6 @@ enum {
     EFC_WAVE_OFF = 0x181,
 };
 
-typedef struct {
-    s32 w0;
-    SVECTOR *w4;
-    u8 pad8[0xC];
-    u16 h14;
-} Gs;
 
 extern s32 gWaveTime;
 extern u8 gEffectCommands[];
@@ -23,7 +17,7 @@ extern s32 gUnusedWaveZ;
 extern s32 gUnusedWaveFrames;
 extern s32 gWaveOn;
 
-void modelDrawSwaying(Gs *g, u32 *b);
+void modelDrawSwaying(Model *g, u32 *b);
 void particleDrawSwaying(Particle *arg0);
 void programStart(void);
 void commandWaveOn(EffectMsg *a0);
@@ -61,11 +55,11 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Draw g with its vertices swaying. */
-void modelDrawSwaying(Gs *g, u32 *b) {
+void modelDrawSwaying(Model *g, u32 *b) {
     SVECTOR *d = gVertBuffer;
-    SVECTOR *v = g->w4;
+    SVECTOR *v = g->verts;
     SVECTOR *s = v;
-    s32 n = g->h14;
+    s32 n = g->nverts;
     s32 unused[2];
 
     while (n != 0) {
@@ -76,9 +70,9 @@ void modelDrawSwaying(Gs *g, u32 *b) {
         d++;
         n--;
     }
-    g->w4 = gVertBuffer;
-    modelDrawNormal((Model *)g, b);
-    g->w4 = v;
+    g->verts = gVertBuffer;
+    modelDrawNormal(g, b);
+    g->verts = v;
 }
 
 /* Sync the object's sprite with it: depth, semi-transparency mode (low 3 bits of the flags at
@@ -86,7 +80,7 @@ void modelDrawSwaying(Gs *g, u32 *b) {
 void particleDrawSwaying(Particle *arg0) {
     Particle *obj;
     u8 busy;
-    Gs *spr;
+    Model *spr;
 
     busy = particleSetGte(arg0);
     obj = arg0;

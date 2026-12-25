@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetSprt16(u8 *p) {
-    p[3] = 3;
-    p[7] = 0x7C;
+void SetSprt16(SPRT_16 *p) {
+    p->tag.len = 3;
+    p->code = 0x7C;
 }

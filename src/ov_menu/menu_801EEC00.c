@@ -8,7 +8,7 @@ extern char gCardPathFormat[];         /* "bu%d%d:%s" */
 /* An entry of file 0x7D. */
 typedef struct {
     u8 pad0[0x30];
-    u16 h30[8];
+    u16 gridOpen[8];      /* 0x30 */
     u8 pad40[0x70];
 } CharacterBase;
 
@@ -841,7 +841,7 @@ void saveSetGrids(void) {
     filesWait(0);
     for (i = 0; i < 0x2C; i++) {
         for (j = 0; j < 8; j++) {
-            gSave.chars[i].gridOpen[j] = h[i].h30[j];
+            gSave.chars[i].gridOpen[j] = h[i].gridOpen[j];
         }
     }
     memFree(h);

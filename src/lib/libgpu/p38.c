@@ -1,7 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-typedef struct { s16 x, y, w, h; } RECT_tw;
-void SetTexWindow(u8 *p, RECT_tw *tw) {
+void SetTexWindow(u8 *p, RECT *tw) {
     p[3] = 2;
     if (tw) {
         *(u32 *)(p + 4) = 0xE2000000 | (((tw->y & 0xFF) >> 3) << 15) | (((tw->x & 0xFF) >> 3) << 10) |

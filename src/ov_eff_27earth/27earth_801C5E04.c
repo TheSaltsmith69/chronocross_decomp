@@ -1,7 +1,7 @@
 #include "effect.h"
 
 typedef struct {
-    u16 h0, h2, h4, h6;
+    u16 code, x, y, z;
 } Q;
 typedef struct {
     u32 a : 26;
@@ -13,7 +13,7 @@ typedef struct {
 typedef struct {
     u8 pad0[0x8];
     s32 w8;
-    u8 bC;
+    u8 who;               /* 0x0C */
 } Oi;
 
 extern s32 gFramesNow;
@@ -67,15 +67,15 @@ void genTurnDirection(Resource *e) {
     SVECTOR a, b;
     Q *q = particleFindCommand(((ParticleGen *)resourceData(e))->script, 8);
 
-    a.vx = q->h2;
-    a.vy = q->h4;
-    a.vz = q->h6;
+    a.vx = q->x;
+    a.vy = q->y;
+    a.vz = q->z;
     b.vx = (a.vz * rsin(gTurn) + a.vx * rcos(gTurn)) >> 12;
     b.vz = (a.vz * rcos(gTurn) - a.vx * rsin(gTurn)) >> 12;
     b.vy = a.vy;
-    q->h2 = b.vx;
-    q->h4 = b.vy;
-    q->h6 = b.vz;
+    q->x = b.vx;
+    q->y = b.vy;
+    q->z = b.vz;
 }
 
 void genTurnRotation(Resource *a0) {
@@ -126,7 +126,7 @@ void gensPrepare(void) {
     }
     e = 0;
     while ((e = fileFindNextResource(e, 0xC, 0, gEffectFile->flags & 0x3F)) != 0) {
-        ((Oi *)resourceData(e))->bC = 0xC;
+        ((Oi *)resourceData(e))->who = 0xC;
     }
     e = resourceFind(0xA, 0x74656774);
     if (gTurn != 0) {

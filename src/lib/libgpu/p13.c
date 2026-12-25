@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetPolyFT3(u8 *p) {
-    p[3] = 7;
-    p[7] = 0x24;
+void SetPolyFT3(POLY_FT3 *p) {
+    p->tag.len = 7;
+    p->code = 0x24;
 }

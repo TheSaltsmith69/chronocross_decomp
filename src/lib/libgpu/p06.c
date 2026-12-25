@@ -1,7 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-typedef struct { unsigned addr : 24; unsigned len : 8; } TAG_a;
-void AddPrim(TAG_a *ot, TAG_a *p) {
+void AddPrim(OT_TAG *ot, OT_TAG *p) {
     p->addr = ot->addr;
     ot->addr = (u32)p;
 }

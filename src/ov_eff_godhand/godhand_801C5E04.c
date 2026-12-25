@@ -17,7 +17,7 @@ typedef struct {
     u16 h;
 } Obj;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -26,7 +26,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {

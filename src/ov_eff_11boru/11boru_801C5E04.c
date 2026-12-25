@@ -7,16 +7,13 @@ typedef struct {
 typedef struct {
     Cmd *list;
     SVECTOR *work;
-    u8 pad8[0xA];
-    s16 h12;
-    u16 count;
-    u8 pad16[0x6];
-    s16 h1C;
-    u8 pad1E[0x8];
-    u16 h;
+    u8 pad8[0xC];
+    u16 nverts;               /* 0x14 */
+    u8 pad16[0x10];
+    u16 depth;                   /* 0x26 */
 } Mesh_cent;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -25,7 +22,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -39,13 +36,6 @@ typedef struct {
 typedef struct {
     s16 x0, y0, x1, y1;
 } Rc;
-typedef struct {
-    u8 pad0[0x12];
-    s16 h12;
-    CVECTOR c14;
-    u8 pad18[0x4];
-    CVECTOR c1C;
-} Mo;
 
 extern MATRIX gIdentity;
 extern Rc gHoleRect; /* part of the ground that is left out */
@@ -58,7 +48,7 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern Actor *gTargetActors[];
 extern BattleChar *gWho; /* the character being worked on */
-extern Mesh_cent *gGround;
+extern Ground *gGround;
 extern Mesh_cent *gFoundPiece;
 extern Mesh_cent *gPieces[];
 extern Mesh_cent *gPieces1[];
@@ -79,7 +69,7 @@ extern s32 gUnused8990[];
 extern Mesh_cent *gTargetMotions;
 void programStart(void);
 
-void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -115,8 +105,8 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 }
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
- * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4) {
+ * drawn by their handlers with the object's work area and ctx->cells. */
+void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -125,7 +115,7 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     c = obj->list;
     gPaintX = arg3;
     gPaintMode = arg2;
-    gPaintDepth = obj->h;
+    gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
@@ -133,16 +123,16 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -386,14 +376,14 @@ void meshCenter(Mesh_cent *mesh, VECTOR *out) {
 
     memset(sum, 0, sizeof(sum));
     v = mesh->work;
-    for (i = 0; i < mesh->count; i++, v++) {
+    for (i = 0; i < mesh->nverts; i++, v++) {
         sum[0] += v->vx;
         sum[1] += v->vy;
         sum[2] += v->vz;
     }
-    sum[0] /= mesh->count;
-    sum[1] /= mesh->count;
-    sum[2] /= mesh->count;
+    sum[0] /= mesh->nverts;
+    sum[1] /= mesh->nverts;
+    sum[2] /= mesh->nverts;
     out->vx = sum[0];
     out->vy = sum[1];
     out->vz = sum[2];
@@ -431,13 +421,13 @@ void groundPiecesMake(void) {
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
         gGround = resourceData(e);
-        gGround->h12 = 1;
-        gGround->h1C = 0x64;
+        gGround->flags = 1;
+        gGround->depth = 0x64;
     }
     for (i = 0; i < 10; i++) {
         while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x306D)) != 0) {
             gPieces[i] = resourceData(e);
-            gPieces[i]->h = 0x64;
+            gPieces[i]->depth = 0x64;
             groundPaintModel(gPieces[i], gGround, 1, gEffectPos.vx, gEffectPos.vz);
             meshCenter(gPieces[i], &gPieceCenters[i]);
             gPieceTurns[i].vx = rand() % 200 - 100;
@@ -452,7 +442,7 @@ void groundPiecesMake(void) {
     }
     while ((e = resourceFindNext(e, 0xE, 0x756B6177)) != 0) {
         gRim = resourceData(e);
-        gRim->h = 0x64;
+        gRim->depth = 0x64;
         groundPaintModel(gRim, gGround, 1, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0xE, 0x65686168)) != 0) {
@@ -486,14 +476,14 @@ void groundPiecesMake(void) {
     for (i = 0; i < 10; i++) {
         while ((e = resourceFindNext(e, 0xE, ((i + 0x30) << 16) + 0x316D)) != 0) {
             gPieces1[i] = resourceData(e);
-            gPieces1[i]->h = 0x64;
+            gPieces1[i]->depth = 0x64;
             groundPaintModel(gPieces1[i], gGround, 2, gEffectPos.vx, gEffectPos.vz);
             meshCenter(gPieces1[i], &gPieceCenters1[i]);
         }
     }
     while ((e = resourceFindNext(e, 0xE, 0x316B6177)) != 0) {
         gRim1 = resourceData(e);
-        gRim1->h = 0x64;
+        gRim1->depth = 0x64;
         groundPaintModel(gRim1, gGround, 2, gEffectPos.vx, gEffectPos.vz);
     }
     while ((e = resourceFindNext(e, 0x1A, 0x64616564)) != 0) {
@@ -573,10 +563,10 @@ void programFrame(void) {
     gStepTime += gFrames;
     t = gStepTime * 16;
     for (i = 0; i < 10; i++) {
-        ((Mo *)gPieces[i])->c1C = ((Mo *)gGround)->c14;
-        ((Mo *)gPieces1[i])->c1C = ((Mo *)gGround)->c14;
-        ((Mo *)gRim)->c1C = ((Mo *)gGround)->c14;
-        ((Mo *)gRim1)->c1C = ((Mo *)gGround)->c14;
+        ((Model *)gPieces[i])->color = gGround->color;
+        ((Model *)gPieces1[i])->color = gGround->color;
+        ((Model *)gRim)->color = gGround->color;
+        ((Model *)gRim1)->color = gGround->color;
     }
     switch (gStep) {
     case 0: {
@@ -592,7 +582,7 @@ void programFrame(void) {
             p.vy = gEffectPos.vy;
             p.vz = gEffectPos.vz;
             modelRotateAbout(&gPieceCenters[i], &a, &p);
-            modelDrawFlags(0x102, (Model *)((Mo **)gPieces)[i], (Model *)((Mo **)gPieces1)[i], t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
+            modelDrawFlags(0x102, ((Model **)gPieces)[i], ((Model **)gPieces1)[i], t * 2, gOt, 0, 0, (s32)&c, 0, 0x808080);
         }
         a.vx = 0;
         a.vy = 0;
@@ -631,7 +621,7 @@ void programFrame(void) {
             p.vy = gPieceRises[i];
             p.vz = gEffectPos.vz;
             modelRotateAbout(&gPieceCenters[i], &a, &p);
-            modelDraw((Model *)((Mo **)gPieces1)[i], gOt);
+            modelDraw(((Model **)gPieces1)[i], gOt);
         }
         for (i = 0; i < gTargetCount; i++) {
             gTargetActors[i]->pos.vy += (gPieceSpeeds[i] << 12) * gFrames;
@@ -665,7 +655,7 @@ void programFrame(void) {
             gTargetActors[i]->pos.vz = gTargetPlaces[i].vz;
             gTargetActors[i]->rot = gTargetTurns[i];
         }
-        gGround->h12 = 0;
+        gGround->flags = 0;
         if (t >= 0x7E8) {
             gStepTime = 0;
             gStep++;

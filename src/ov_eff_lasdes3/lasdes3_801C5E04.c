@@ -13,36 +13,10 @@ enum {
 };
 
 typedef struct {
-    s16 h0, h2, h4, h6, h8, hA;
-    BattleChar *wC;
-    s16 h10, h12, h14;
+    s16 time, duration, travel, range, yofs, rate;
+    BattleChar *target;   /* 0x0C */
+    s16 odds, dz, dx;   /* 0x10 */
 } S632C;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
 typedef struct {
     SVECTOR v[4];
     u8 uv[8];
@@ -85,34 +59,6 @@ typedef struct {
     u16 pad2;
 } Ft4;
 typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} Tag;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4_2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 p3;
-    u8 r3, g3, b3, p4;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 p5;
-} Gt;
-typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
 } T3;
@@ -131,8 +77,8 @@ typedef struct {
     u8 quad, used;
 } Sh;
 typedef struct {
-    s32 x, y, z, wC, w10, w14, w18;
-    Sh *w1C;
+    s32 x, y, z, gen, vx, vy, vz;
+    Sh *shard;            /* 0x1C */
 } Lo;
 typedef struct {
     u32 w[10];
@@ -183,8 +129,8 @@ s32 programMain(s32 msg, EffectMsg *a) {
         break;
     case EFC_ENVMAP_FADEOUT:
         t = taskAllocMust(4, paletteFadeTask);
-        t->h0 = 0;
-        t->h2 = a->u[2];
+        t->time = 0;
+        t->duration = a->u[2];
         break;
     case EFC_ENVMAP_FADEOUT_RESET:
         r.x = 0;
@@ -196,16 +142,16 @@ s32 programMain(s32 msg, EffectMsg *a) {
     case EFC_TARGET_CRASH:
         o = lookupTarget(0);
         t2 = taskAllocMust(0x18, dissolveTask);
-        t2->h0 = 0;
-        t2->h2 = a->u[2];
-        t2->wC = o;
-        t2->h4 = a->h[4];
-        t2->h6 = a->h[5];
-        t2->h8 = a->h[6];
-        t2->hA = a->b[14];
-        t2->h10 = a->b[15];
-        t2->h12 = a->h[8];
-        t2->h14 = a->h[9];
+        t2->time = 0;
+        t2->duration = a->u[2];
+        t2->target = o;
+        t2->travel = a->h[4];
+        t2->range = a->h[5];
+        t2->yofs = a->h[6];
+        t2->rate = a->b[14];
+        t2->odds = a->b[15];
+        t2->dz = a->h[8];
+        t2->dx = a->h[9];
         break;
     case 0x59:
         o2 = lookupTarget(a->h[5]);
@@ -243,8 +189,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -257,8 +203,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -282,8 +228,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -298,9 +244,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -313,9 +259,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -325,17 +271,17 @@ void screenNegativeTask(s16 *a0) {
 
 /* Dissolve a model over time. */
 void dissolveTask(S632C *a0) {
-    Actor *q = a0->wC->actor;
+    Actor *q = a0->target->actor;
     s32 s;
-    a0->h0 += gFrames;
-    if (a0->h2 < a0->h0) {
+    a0->time += gFrames;
+    if (a0->duration < a0->time) {
         taskFree(a0);
     } else {
-        s = a0->h4 * a0->h0 / a0->h2;
+        s = a0->travel * a0->time / a0->duration;
         actorUpdateMotion(q);
         actorBoneMatrices(q);
         actorWorldMatrices(q);
-        dissolveDraw(q, s + a0->h6, a0->h6, a0->h8, a0->hA, a0->h10, a0->h12, a0->h14);
+        dissolveDraw(q, s + a0->range, a0->range, a0->yofs, a0->rate, a0->odds, a0->dz, a0->dx);
     }
 }
 
@@ -383,12 +329,12 @@ void paletteFadeTask(S632C *obj) {
     u16 *dst;
     s32 i;
 
-    t = obj->h0 += gFrames;
-    if (obj->h2 < t) {
+    t = obj->time += gFrames;
+    if (obj->duration < t) {
         level = 0;
         taskFree(obj);
     } else {
-        level = 0x100 - (t << 8) / obj->h2;
+        level = 0x100 - (t << 8) / obj->duration;
     }
     src = (u16 *)gPaletteBefore;
     dst = gPaletteNow;
@@ -479,8 +425,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft4 *)gPacket;
         gPacket += sizeof(Ft4);
         if (gPacketEnd < gPacket) {
@@ -527,8 +473,8 @@ void particleDrawTwice(Obj *obj) {
         if (otz < 0) {
             otz = 0;
         }
-        ((Tag *)p)->addr = ((Tag *)&gOt[otz])->addr;
-        ((Tag *)&gOt[otz])->addr = (u32)p;
+        ((OT_TAG *)p)->addr = ((OT_TAG *)&gOt[otz])->addr;
+        ((OT_TAG *)&gOt[otz])->addr = (u32)p;
         q = (Ft3 *)gPacket;
         gPacket += sizeof(Ft3);
         if (gPacketEnd < gPacket) {
@@ -566,11 +512,11 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     u8 semi;
     s32 n, r, k;
     SVECTOR *v0, *v1, *v2, *v3;
-    Gt *pk, *pk2;
+    POLY_GT4 *pk, *pk2;
     s32 l;
     Lo *e;
     Sh *s, *h;
-    F4_2 *pf;
+    POLY_F4 *pf;
     T3 *q3;
     T4 *q4;
     T5 *q5;
@@ -1150,7 +1096,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         memcpy(e2, e, size);
                         taskFree(e);
                         e = e2;
-                        e->w1C = (Sh *)((u8 *)e + size);
+                        e->shard = (Sh *)((u8 *)e + size);
                         d2.vx = 0;
                         d2.vy = 0;
                         d2.vz = 0;
@@ -1197,14 +1143,14 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         s->v[3].vy -= d2.vy;
                         s->v[3].vz -= d2.vz;
                         s->used = 1;
-                        *e->w1C = *s;
+                        *e->shard = *s;
                         e->x = d2.vx << 16;
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;
-                        e->w10 = (org.vx - d2.vx) << (16 - gGteShift);
-                        e->w18 = (org.vz - d2.vz) << (16 - gGteShift);
-                        e->w10 /= gVanishFrames;
-                        e->w18 /= gVanishFrames;
+                        e->vx = (org.vx - d2.vx) << (16 - gGteShift);
+                        e->vz = (org.vz - d2.vz) << (16 - gGteShift);
+                        e->vx /= gVanishFrames;
+                        e->vz /= gVanishFrames;
                         taskSetDraw(e, particleDrawTwice);
                         if (gDissolveGen2 != 0 && rand() % (odds + 1) == 0) {
                             e = particleMakeAll(gDissolveGen2);

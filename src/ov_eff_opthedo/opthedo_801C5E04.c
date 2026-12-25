@@ -8,13 +8,13 @@ enum {
 };
 
 typedef struct {
-    u16 h0, h2;
-    BattleChar *w4;
-    u16 h8;
+    u16 time, duration;
+    BattleChar *target;
+    u16 speed;            /* 0x08 */
 } Ev;
 typedef struct {
     u8 pad0[0x1A];
-    s16 h1A, h1C;
+    s16 target, parentTarget;      /* 0x1A */
 } Gl;
 typedef struct {
     s32 m[8];
@@ -39,14 +39,14 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_TARGET_HAKIDASI:
         ac = lookupCaster(0);
         k = ac->actor;
-        ac = lookupTarget(gTimelineNow->h1A);
+        ac = lookupTarget(gTimelineNow->target);
         if (ac != 0) {
             m = ac->actor;
             t = taskAllocMust(0xC, stepOutTask);
-            t->h0 = 0;
-            t->h2 = a->u[2];
-            t->w4 = ac;
-            t->h8 = a->u[4];
+            t->time = 0;
+            t->duration = a->u[2];
+            t->target = ac;
+            t->speed = a->u[4];
             m->pos.vx = k->pos.vx;
             m->pos.vy = k->pos.vy;
             m->pos.vz = k->pos.vz;
@@ -85,24 +85,24 @@ s32 programMain(s32 mode, EffectMsg *a) {
 void stepOutTask(Ev *e) {
     SVECTOR v;
     MATRIX m;
-    Actor *o = e->w4->actor;
+    Actor *o = e->target->actor;
     s32 k;
     u16 h;
 
     v.vx = 0;
     v.vy = 0;
-    v.vz = e->h8;
+    v.vz = e->speed;
     RotMatrix(&o->rot, &m);
     ApplyMatrixSV(&m, &v, &v);
     o->pos.vx += (v.vx << 8) * gFrames;
     o->pos.vz += (v.vz << 8) * gFrames;
-    e->h0 += gFrames;
-    if ((s16)e->h0 > (s16)e->h2) {
+    e->time += gFrames;
+    if ((s16)e->time > (s16)e->duration) {
         scriptStart(o, 3, 0);
         o->flags &= 0xFFFE;
         taskFree(e);
     } else {
-        s32 t = ((s16)e->h0 << 7) / (s16)e->h2;
+        s32 t = ((s16)e->time << 7) / (s16)e->duration;
         h = o->clut;
         o->color.r = t;
         o->color.g = t;
@@ -119,7 +119,7 @@ void stepOutTask(Ev *e) {
         }
         actorDraw(o, gOt);
         k = 0x3D40;
-        if (!((e->w4->flags >> 10) & 1)) {
+        if (!((e->target->flags >> 10) & 1)) {
             k = 0x3CC0;
         }
         o->whiteClut = k;

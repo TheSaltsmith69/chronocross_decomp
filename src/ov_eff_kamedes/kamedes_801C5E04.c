@@ -7,19 +7,12 @@ enum {
 };
 
 typedef struct {
-    u16 h0, h2;
-    BattleChar *w4;
+    u16 time, duration;
+    BattleChar *target;
 } Tk;
 typedef struct {
-    Actor *m;
-    s16 h4, h6, h8, hA, hC, hE, h10, h12;
-    u32 w14;
-    u16 h18;
-    u8 b1A, b1B;
-} Ac;
-typedef struct {
-    s16 h0, h2;
-    Ac *w4;
+    s16 time, duration;
+    BattleChar *target;
 } Tk2;
 
 extern u8 gEffectCommands[];
@@ -40,9 +33,9 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_KAMEGESI:
         ac = lookupTarget(0);
         t = taskAllocMust(8, soulFadeTask);
-        t->h0 = 0;
-        t->h2 = a->u[2];
-        t->w4 = ac;
+        t->time = 0;
+        t->duration = a->u[2];
+        t->target = ac;
         break;
     case 0x59:
         lookupTarget(0)->actor->loop = 0;
@@ -76,11 +69,11 @@ void programFrame(void) {
 
 /* The ghost rises. Never happens: see soulFadeTask. */
 void soulRiseTask(Tk2 *t) {
-    Actor *k = t->w4->m;
+    Actor *k = t->target->actor;
     u16 sv, c, n;
 
-    t->h0 += gFrames;
-    if (t->h2 < t->h0) {
+    t->time += gFrames;
+    if (t->duration < t->time) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
         k->pos.vy = 0;
@@ -96,7 +89,7 @@ void soulRiseTask(Tk2 *t) {
         actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(k, gOt);
         c = 0x3D40;
-        if (!((t->w4->w14 >> 10) & 1)) {
+        if (!((t->target->flags >> 10) & 1)) {
             c = 0x3CC0;
         }
         k->whiteClut = c;
@@ -114,17 +107,17 @@ void soulRiseTask(Tk2 *t) {
 /* Draw the target as a see-through ghost that gets darker. Then soulRiseTask was to follow, but the task is ended,
  * too, so that never happens. */
 void soulFadeTask(Tk *t) {
-    Actor *k = t->w4->actor;
+    Actor *k = t->target->actor;
     s32 q;
     u16 sv, c, n;
 
-    t->h0 += gFrames;
-    if ((s16)t->h2 < (s16)t->h0) {
+    t->time += gFrames;
+    if ((s16)t->duration < (s16)t->time) {
         taskSetFunc(t, soulRiseTask);
         taskFree(t);
     } else {
         sv = k->clut;
-        q = (s16)t->h0 * 128 / (s16)t->h2;
+        q = (s16)t->time * 128 / (s16)t->duration;
         q = -q;
         q += 0x80;
         k->color.r = q;
@@ -139,7 +132,7 @@ void soulFadeTask(Tk *t) {
         actorSetTexture(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         actorDraw(k, gOt);
         c = 0x3D40;
-        if (!((t->w4->flags >> 10) & 1)) {
+        if (!((t->target->flags >> 10) & 1)) {
             c = 0x3CC0;
         }
         k->whiteClut = c;

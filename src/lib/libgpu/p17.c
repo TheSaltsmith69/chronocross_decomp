@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetPolyFT4(u8 *p) {
-    p[3] = 9;
-    p[7] = 0x2C;
+void SetPolyFT4(POLY_FT4 *p) {
+    p->tag.len = 9;
+    p->code = 0x2C;
 }

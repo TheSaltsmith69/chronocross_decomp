@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetPolyF3(u8 *p) {
-    p[3] = 4;
-    p[7] = 0x20;
+void SetPolyF3(POLY_F3 *p) {
+    p->tag.len = 4;
+    p->code = 0x20;
 }

@@ -1,15 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-typedef struct { s16 x, y, w, h; } RECT_de;
-typedef struct {
-    RECT_de clip;
-    s16 ofs[2];
-    RECT_de tw;
-    u16 tpage;
-    u8 dtd, dfe, isbg, r0, g0, b0;
-} DRAWENV_d;
-s32 GetVideoMode(void);
-DRAWENV_d *SetDefDrawEnv(DRAWENV_d *env, s32 x, s32 y, s32 w, s32 h) {
+DRAWENV *SetDefDrawEnv(DRAWENV *env, s32 x, s32 y, s32 w, s32 h) {
     s32 mode = GetVideoMode();
     env->clip.x = x;
     env->clip.y = y;

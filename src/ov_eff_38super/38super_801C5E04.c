@@ -7,17 +7,17 @@ enum {
 };
 
 typedef struct {
-    u16 h0, h2;
-    s32 w4, w8, wC;
-    Actor *w10;
+    u16 time, duration;
+    s32 w4, far, near;
+    Actor *actor;         /* 0x10 */
 } Tk;
 typedef struct {
     s16 x, y, z;
 } S3;
 typedef struct {
-    s16 h0, h2;
-    s32 w4, w8, wC;
-    Actor *w10;
+    s16 time, duration;
+    s32 w4, far, near;
+    Actor *actor;         /* 0x10 */
 } Tk2;
 
 extern s32 gLastFrameTime;
@@ -45,9 +45,9 @@ s32 programMain(s32 mode, EffectMsg *a) {
         i = 0;
         while ((ac = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, suckInTask);
-            t->h0 = 0;
-            t->h2 = e->u[2];
-            t->w10 = ac->actor;
+            t->time = 0;
+            t->duration = e->u[2];
+            t->actor = ac->actor;
             t->w4 = e->h[4];
         }
         break;
@@ -142,9 +142,9 @@ void suckInTask(Tk2 *t) {
     s32 i, j, m, thr, d, e, lo, hi, cnt, ang;
     u8 f;
     SVECTOR *p, *p2;
-    Actor *k = t->w10;
+    Actor *k = t->actor;
 
-    if (t->h0 == 0) {
+    if (t->time == 0) {
         lo = 0x7FFF;
         hi = 0;
         actorBoneMatrices(k);
@@ -166,11 +166,11 @@ void suckInTask(Tk2 *t) {
                 hi = d;
             }
         }
-        t->wC = lo;
-        t->w8 = hi + (hi - lo) / 16;
+        t->near = lo;
+        t->far = hi + (hi - lo) / 16;
     }
-    t->h0 += gFrames;
-    if (t->h2 < t->h0) {
+    t->time += gFrames;
+    if (t->duration < t->time) {
         taskFree(t);
         return;
     }
@@ -198,7 +198,7 @@ void suckInTask(Tk2 *t) {
         }
     }
     actorGetBox(k, &k->min, &k->max);
-    thr = t->wC + (t->w8 - t->wC) * t->h0 / t->h2;
+    thr = t->near + (t->far - t->near) * t->time / t->duration;
     actorCountVerts(k, &n2);
     p2 = gVertBuffer;
     for (j = 0; j != n2; j++, p2++) {
@@ -208,12 +208,12 @@ void suckInTask(Tk2 *t) {
         Square0(&a2, &b2);
         e = SquareRoot0(b2.vx + b2.vy + b2.vz);
         if (e < thr) {
-            s32 w = t->wC, h = t->h2, u, x0;
+            s32 w = t->near, h = t->duration, u, x0;
 
             u = e - w;
             u *= h;
-            u /= t->w8 - w;
-            x0 = t->h0 - u;
+            u /= t->far - w;
+            x0 = t->time - u;
             h -= u;
             x0 <<= 10;
             ang = x0 / h + 0x400;

@@ -10,17 +10,12 @@ enum {
 };
 
 typedef struct {
-    s16 h0, h2, h4, h6, h8, hA, hC, hE;
-    BattleChar *w10;
+    s16 time, duration, scaleFrom, scaleTo, x, y, z, padE;
+    BattleChar *target;   /* 0x10 */
 } Tk;
 typedef struct {
-    s32 w0, w4, w8;
-    u8 padC[0x10];
-    Resource *w1C;
-} Ps;
-typedef struct {
     u8 pad0[0x30];
-    s16 h30, h32, h34, h36, h38, h3A, h3C, h3E, h40, h42, h44, h46, h48, h4A, h4C;
+    SVECTOR corners[4];
 } Bx;
 typedef struct {
     u16 type, arg;
@@ -33,7 +28,7 @@ typedef struct {
     u16 h;
 } Obj;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -42,7 +37,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -54,13 +49,7 @@ typedef struct {
     u16 idx[4];
 } Quad;
 typedef struct {
-    s32 w0, w4, w8;
-    ParticleGen *wC;
-    u8 pad10[0x42];
-    s16 h52;
-} Ob;
-typedef struct {
-    u8 b0, b1, b2, b3;
+    u8 code, b1, who, part;
 } Op;
 typedef struct {
     u8 r0, g0, b0, c0, r1, g1, b1, c1, r2, g2, b2, c2;
@@ -68,21 +57,16 @@ typedef struct {
     u16 i2, i0, i1;
 } G3;
 typedef struct {
-    s32 w0;
-    SVECTOR *w4;
-    s32 w8;
-    G3 *wC;
+    s32 prims;
+    SVECTOR *verts;
+    s32 normals;          /* 0x08 */
+    G3 *faces;            /* 0x0C */
     u8 pad10[0x4];
-    u16 h14, h16;
+    u16 nverts, nfaces;      /* 0x14 */
 } Ms;
 typedef struct {
-    u8 pad0[0x12];
-    u16 h12;
-    s32 w14;
-} Tg;
-typedef struct {
-    s16 h0, h2;
-    u16 h4, h6;
+    s16 code, h2;
+    u16 funcLow, funcHigh;
 } Op2;
 typedef struct {
     u8 t0, t1, t2, len, r0, g0, b0, code;
@@ -105,17 +89,17 @@ typedef struct {
 } Fl;
 typedef struct {
     u8 t0, t1, t2, len;
-    u32 w4, w8;
+    u32 code0, code1;
 } Dm;
 typedef struct {
-    s16 h0, h2;
+    s16 left, duration;
 } Ev;
 
 extern RECT gHoleRect; /* part of the ground that is left out */
 extern u8 gEffectCommands[];
-extern Tg *gGround;
+extern Ground *gGround;
 extern Ms *gMortarModel; /* "suri": the ground bowl */
-extern Tg *gMortarModel2;
+extern Ms *gMortarModel2;
 extern u16 gPaintDepth;
 extern s32 gPaintX;
 extern s32 gPaintZ;
@@ -129,7 +113,7 @@ void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
 void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
 void groundPaintByName(s32 arg0, s32 arg1, s32 arg2);
-void particleCrushTarget(Ob *o);
+void particleCrushTarget(Particle *o);
 void particleCopyColor(u8 *arg0);
 void programStart(void);
 void programFrame(void);
@@ -148,7 +132,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
     Tk *t;
     s32 i, j;
     Resource *n;
-    Ps *s;
+    Particle *s;
     Bx *b;
 
     switch (msg) {
@@ -156,16 +140,16 @@ s32 programMain(s32 msg, EffectMsg *a) {
         i = 0;
         while ((o = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x14, riseAgainTask);
-            t->h0 = 0;
-            t->h2 = m->u[2];
-            t->w10 = o;
+            t->time = 0;
+            t->duration = m->u[2];
+            t->target = o;
             q = o->actor;
             q->flags |= 0x200;
-            t->h4 = q->scale.vy;
-            t->h6 = 0x1000;
-            t->h8 = q->pos.vx >> 12;
-            t->hA = q->pos.vy >> 12;
-            t->hC = q->pos.vz >> 12;
+            t->scaleFrom = q->scale.vy;
+            t->scaleTo = 0x1000;
+            t->x = q->pos.vx >> 12;
+            t->y = q->pos.vy >> 12;
+            t->z = q->pos.vz >> 12;
             riseAgainTask(t);
         }
         break;
@@ -195,14 +179,14 @@ s32 programMain(s32 msg, EffectMsg *a) {
         n = resourceFind(0xA, 0x30616E61);
         if (n != 0) {
             s = genMakeParticle(resourceData(n));
-            b = resourceData(s->w1C);
-            s->w0 += ((b->h30 - b->h38) / 2) << 16;
-            s->w8 -= ((b->h44 - b->h4C) / 2) << 16;
-            s->w0 &= 0xFC000000;
-            s->w8 &= 0xFC000000;
-            groundPaintByName(0x61766832, s->w0 >> 16, s->w8 >> 16);
-            groundPaintByName(0x62766832, s->w0 >> 16, s->w8 >> 16);
-            groundPaintByName(0x63766832, s->w0 >> 16, s->w8 >> 16);
+            b = resourceData(s->res);
+            s->x += ((b->corners[0].vx - b->corners[1].vx) / 2) << 16;
+            s->z -= ((b->corners[2].vz - b->corners[3].vz) / 2) << 16;
+            s->x &= 0xFC000000;
+            s->z &= 0xFC000000;
+            groundPaintByName(0x61766832, s->x >> 16, s->z >> 16);
+            groundPaintByName(0x62766832, s->x >> 16, s->z >> 16);
+            groundPaintByName(0x63766832, s->x >> 16, s->z >> 16);
         }
         break;
     case 0:
@@ -501,7 +485,7 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 /* The particle presses its target flat, and dents the ground around it. */
-void particleCrushTarget(Ob *o) {
+void particleCrushTarget(Particle *o) {
     u8 buf[0x20];
     SVECTOR v;
     VECTOR a, b;
@@ -512,26 +496,26 @@ void particleCrushTarget(Ob *o) {
     s32 i, d;
     u16 r;
 
-    p = particleFindCommand(o->wC->script, 0x39);
+    p = particleFindCommand(o->gen->script, 0x39);
     if (p != 0) {
-        k = charPlace((MATRIX *)buf, p->b2, p->b3);
+        k = charPlace((MATRIX *)buf, p->who, p->part);
         if (k != 0) {
             k->flags &= ~0x200;
-            k->pos.vx = o->w0 >> 4;
-            k->pos.vy = o->w4 >> 4;
-            k->pos.vz = o->w8 >> 4;
-            k->scale.vy = o->h52;
+            k->pos.vx = o->x >> 4;
+            k->pos.vy = o->y >> 4;
+            k->pos.vz = o->z >> 4;
+            k->scale.vy = o->scaleY;
         }
-        v.vx = o->w0 >> 16;
-        v.vy = o->w4 >> 16;
-        v.vz = o->w8 >> 16;
+        v.vx = o->x >> 16;
+        v.vy = o->y >> 16;
+        v.vz = o->z >> 16;
         r = *(s16 *)((u8 *)k + 0x1F6) / 6;
         m = gMortarModel;
         if (r > 0x800) {
             r = 0x800;
         }
-        for (i = 0; i != m->h14; i++) {
-            s = &m->w4[i];
+        for (i = 0; i != m->nverts; i++) {
+            s = &m->verts[i];
             a.vx = s->vx - v.vx;
             a.vz = s->vz - v.vz;
             Square0(&a, &b);
@@ -565,14 +549,14 @@ void programStart(void) {
     gMortarModel = resourceData(resourceFind(0xE, 0x69727573));
     gMortarModel2 = resourceData(resourceFind(0xE, 0x32727573));
     gGround = resourceData(resourceFind(0x13, 0));
-    gGround->h12 |= 1;
+    gGround->flags |= 1;
     taskSetFunc(genMakeParticle(resourceData(resourceFind(0xA, 0x616B7579))), particleCopyColor);
     gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
     f = (u32)particleCrushTarget;
-    o = particleFindCommand((u8 *)((Tg *)resourceData(resourceFind(0xA, 0x656C6F68)))->w14, 0x48);
+    o = particleFindCommand((u8 *)((ParticleGen *)resourceData(resourceFind(0xA, 0x656C6F68)))->script, 0x48);
     if (o != 0) {
-        o->h4 = f;
-        o->h6 = f >> 16;
+        o->funcLow = f;
+        o->funcHigh = f >> 16;
     }
 }
 
@@ -587,10 +571,10 @@ void programFrame(void) {
     SetTransMatrix(gCameraMatrix);
     groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
     m = gMortarModel;
-    d = m->wC;
-    s = *(G3 **)((u8 *)gMortarModel2 + 0xC);
-    for (i = 0; i != m->h16; i++, d++, s++) {
-        v = &m->w4[d->i0];
+    d = m->faces;
+    s = gMortarModel2->faces;
+    for (i = 0; i != m->nfaces; i++, d++, s++) {
+        v = &m->verts[d->i0];
         x = s->r0 - (v->vy >> 2);
         if (x < 0) {
             x = 0;
@@ -606,7 +590,7 @@ void programFrame(void) {
             x = 0;
         }
         d->b0 = x;
-        v = &m->w4[d->i1];
+        v = &m->verts[d->i1];
         x = s->r1 - (v->vy >> 2);
         if (x < 0) {
             x = 0;
@@ -622,7 +606,7 @@ void programFrame(void) {
             x = 0;
         }
         d->b1 = x;
-        v = &m->w4[d->i2];
+        v = &m->verts[d->i2];
         x = s->r2 - (v->vy >> 2);
         if (x < 0) {
             x = 0;
@@ -646,8 +630,8 @@ void screenNegativeWipe(s32 arg0, u8 *arg1) {
     Ev *temp_v0;
 
     temp_v0 = taskAllocMust(4, screenNegativeWipeTask);
-    temp_v0->h0 = (u16) *(u16 *)(arg1 + 4);
-    temp_v0->h2 = (u16) *(u16 *)(arg1 + 4);
+    temp_v0->left = (u16) *(u16 *)(arg1 + 4);
+    temp_v0->duration = (u16) *(u16 *)(arg1 + 4);
 }
 
 /* As screenNegativeTask, but the negative grows down from the top of the screen. */
@@ -658,12 +642,12 @@ void screenNegativeWipeTask(Ev *e) {
     s32 i, m;
 
     GetDispEnv(&d);
-    e->h0 -= gFrames;
-    if (e->h0 < 0) {
+    e->left -= gFrames;
+    if (e->left < 0) {
         taskFree(e);
         return;
     }
-    m = (e->h2 - e->h0) * d.disp.h / e->h2;
+    m = (e->duration - e->left) * d.disp.h / e->duration;
     for (i = 4; i >= 0; i--) {
         F4 *p;
         Fl *q;
@@ -712,8 +696,8 @@ void screenNegativeWipeTask(Ev *e) {
         t = (Dm *)gPacket;
         gPacket = (u8 *)(t + 1);
         t->len = 2;
-        t->w4 = 0xE6000000;
-        t->w8 = 0;
+        t->code0 = 0xE6000000;
+        t->code1 = 0;
         AddPrim(ot, t);
         r = d.disp;
         r.w = 0x40;
@@ -725,8 +709,8 @@ void screenNegativeWipeTask(Ev *e) {
         t = (Dm *)gPacket;
         gPacket = (u8 *)(t + 1);
         t->len = 2;
-        t->w4 = 0xE6000001;
-        t->w8 = 0;
+        t->code0 = 0xE6000001;
+        t->code1 = 0;
         AddPrim(ot, t);
     }
 }
@@ -743,10 +727,10 @@ void riseAgainTask(Tk *t) {
     SVECTOR *p;
 
     if (gFrames != 0) {
-        w = t->w10;
+        w = t->target;
         k = w->actor;
-        if (t->h2 != 0) {
-            r = t->h4 + (t->h6 - t->h4) * t->h0 / t->h2;
+        if (t->duration != 0) {
+            r = t->scaleFrom + (t->scaleTo - t->scaleFrom) * t->time / t->duration;
         }
         v.vx = k->pos.vx >> 12;
         v.vy = k->pos.vy >> 12;
@@ -754,14 +738,14 @@ void riseAgainTask(Tk *t) {
         {
             SVECTOR *a = &v, *b = &w->pos;
 
-            u.vx = a->vx + (b->vx - a->vx) * t->h0 / t->h2;
-            u.vy = a->vy + (b->vy - a->vy) * t->h0 / t->h2;
-            u.vz = a->vz + (b->vz - a->vz) * t->h0 / t->h2;
+            u.vx = a->vx + (b->vx - a->vx) * t->time / t->duration;
+            u.vy = a->vy + (b->vy - a->vy) * t->time / t->duration;
+            u.vz = a->vz + (b->vz - a->vz) * t->time / t->duration;
         }
-        t->h0 += gFrames;
-        if (t->h2 < t->h0) {
+        t->time += gFrames;
+        if (t->duration < t->time) {
             u = w->pos;
-            r = t->h6;
+            r = t->scaleTo;
             taskFree(t);
         }
         k->scale.vy = r;
@@ -769,8 +753,8 @@ void riseAgainTask(Tk *t) {
         k->pos.vy = u.vy << 12;
         k->pos.vz = u.vz << 12;
         m = gMortarModel;
-        for (i = 0; i != m->h14; i++) {
-            p = &m->w4[i];
+        for (i = 0; i != m->nverts; i++) {
+            p = &m->verts[i];
             p->vy = p->vy * 0x6E / 128;
         }
     }
@@ -786,7 +770,7 @@ void programEnd(void) {
     Actor *k;
 
     toolsRemoveCommands(gEffectCommands);
-    gGround->h12 &= 0xFFFE;
+    gGround->flags &= 0xFFFE;
     taskEndAllOf(particleCopyColor);
     charPlace(&a, 3, 0);
     charPlace(&b, 4, 0);

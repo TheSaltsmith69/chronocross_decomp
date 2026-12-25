@@ -28,29 +28,23 @@ typedef struct {
     u16 uv2, i0, i1, i2;
 } Fc2;
 typedef struct {
-    SVECTOR *w0;
-    Fc *w4;
-    Fc3 *w8;
-    s32 wC;
-    u16 h10, h12;
-    u8 b14, b15, b16, b17;
+    SVECTOR *verts;
+    Fc *prims4;
+    Fc3 *cells;           /* 0x08 */
+    s32 nverts;           /* 0x0C */
+    u16 nprims4, flags;     /* 0x10 */
+    u8 r, g, b, cd;  /* 0x14 */
     u8 pad18[0x4];
-    s16 h1C;
-    u16 h1E;
-    Fc2 *w20;
+    s16 depth;            /* 0x1C */
+    u16 nprims20;         /* 0x1E */
+    Fc2 *prims20;         /* 0x20 */
 } Dw;
 typedef struct {
-    Actor *x0;
+    Actor *actor;
     u8 pad4[0x10];
-    u32 a : 8;
-    u32 b : 1;
+    u32 common : 8;
+    u32 hidden : 1;
 } S65B8;
-typedef struct {
-    s32 w0;
-    SVECTOR *w4;
-    u8 pad8[0xC];
-    u16 h14;
-} Md;
 typedef struct {
     u32 tag;
     CVECTOR c0;
@@ -157,7 +151,7 @@ extern s32 gSwirlColor;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void ReadRotMatrix(MATRIX *);
 void matrixInverse(MATRIX *, MATRIX *);
-void modelDrawFog(Md *, s32);
+void modelDrawFog(Model *, s32);
 s32 fighterDrawParts(s32, s32);
 void programFrame(void);
 
@@ -171,7 +165,7 @@ void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no);
 void actorDrawSkinned(Actor *arg0, u32 *arg1);
-void modelDrawSwirling(Md *o, u32 *a);
+void modelDrawSwirling(Model *o, u32 *a);
 void swirlGroundDraw(Dw *p, s32 ot);
 void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
 void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
@@ -269,7 +263,7 @@ void commandEfEnd() {
 void particleDrawSwirling(u8 *arg0) {
     u8 *obj;
     u8 busy;
-    Md *spr;
+    Model *spr;
 
     busy = particleSetGte((Particle *)arg0);
     obj = arg0;
@@ -298,8 +292,8 @@ void programStart(void) {
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
         gGround = resourceData(e);
-        gGround->h12 = 1;
-        gGround->h1C = 0x64;
+        gGround->flags = 1;
+        gGround->depth = 0x64;
     }
     while ((e = resourceFindNext(e, 0xA, 0x7261656E)) != 0) {
         t = 0;
@@ -391,10 +385,10 @@ void programFrame(void) {
 void programEnd(void) {
     s32 i = 0;
     S65B8 *p;
-    gGround->h12 = 0;
+    gGround->flags = 0;
     while ((p = (S65B8 *)(gWho = lookupChar(i))) != 0) {
-        if (p->b == 0) {
-            actorClearFlags(p->x0, ACTOR_HIDDEN);
+        if (p->hidden == 0) {
+            actorClearFlags(p->actor, ACTOR_HIDDEN);
         }
         i++;
     }
@@ -576,8 +570,8 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     fighterDrawParts((s32)arg0, (s32)arg1);
 }
 
-void modelDrawSwirling(Md *o, u32 *a) {
-    SVECTOR *old = o->w4;
+void modelDrawSwirling(Model *o, u32 *a) {
+    SVECTOR *old = o->verts;
     SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
     MATRIX m0, m1;
@@ -600,7 +594,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
     SetTransMatrix(&m0);
     d = buf;
     s = old;
-    for (n = o->h14; n != 0; n--) {
+    for (n = o->nverts; n != 0; n--) {
         gte_ldv0(s);
         gte_rt();
         gte_stlv_sv(&v);
@@ -608,7 +602,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
         s++;
         d++;
     }
-    o->w4 = buf;
+    o->verts = buf;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     if (gFogOn == 0) {
@@ -616,7 +610,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
     } else {
         modelDrawFog(o, (s32)a);
     }
-    o->w4 = old;
+    o->verts = old;
     memFree(buf);
 }
 
@@ -626,20 +620,20 @@ void swirlGroundDraw(Dw *p, s32 ot) {
 
     memset(&z, 0, 8);
     gSwirlBlend = 0;
-    gSwirlTranslucent = p->h12 & 2;
-    c.r = p->b16;
-    c.g = p->b15;
-    c.b = p->b14;
+    gSwirlTranslucent = p->flags & 2;
+    c.r = p->b;
+    c.g = p->g;
+    c.b = p->r;
     gSwirlDepth = 0x64;
     gSwirlColor = *(s32 *)&c;
     if (gFogOn == 0) {
-        swirlGroundDrawFT3(p->w0, p->h10, p->w4, (s32 *)ot);
-        swirlGroundDrawCells(p->w8, (s32 *)ot, &z);
-        swirlGroundDrawGT3(p->w0, p->h1E, p->w20, (s32 *)ot);
+        swirlGroundDrawFT3(p->verts, p->nprims4, p->prims4, (s32 *)ot);
+        swirlGroundDrawCells(p->cells, (s32 *)ot, &z);
+        swirlGroundDrawGT3(p->verts, p->nprims20, p->prims20, (s32 *)ot);
     } else {
-        swirlGroundDrawFogFT3(p->w0, p->h10, p->w4, (s32 *)ot);
-        swirlGroundDrawFogCells(p->w8, (s32 *)ot, &z);
-        swirlGroundDrawFogGT3(p->w0, p->h1E, p->w20, (s32 *)ot);
+        swirlGroundDrawFogFT3(p->verts, p->nprims4, p->prims4, (s32 *)ot);
+        swirlGroundDrawFogCells(p->cells, (s32 *)ot, &z);
+        swirlGroundDrawFogGT3(p->verts, p->nprims20, p->prims20, (s32 *)ot);
     }
 }
 

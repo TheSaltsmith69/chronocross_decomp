@@ -13,15 +13,13 @@ typedef struct {
 typedef struct {
     Cmd *list;
     SVECTOR *work;
-    u8 pad8[0xA];
-    u16 h12, count;
-    u8 pad16[0x6];
-    u16 h1C;
-    u8 pad1E[0x8];
-    u16 h;
+    u8 pad8[0xC];
+    u16 nverts;               /* 0x14 */
+    u8 pad16[0x10];
+    u16 depth;                   /* 0x26 */
 } Mesh_cent;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -30,7 +28,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -41,14 +39,6 @@ typedef struct {
     u8 padC[0x4];
     u16 idx[4];
 } Quad;
-typedef struct {
-    u8 pad0[0x14];
-    CVECTOR c14;
-    u8 pad18[0x4];
-    CVECTOR c1C;
-    u8 pad20[0x6];
-    s16 h26;
-} Mo;
 
 extern MATRIX gIdentity;
 extern u8 gEffectCommands[];
@@ -60,7 +50,7 @@ extern s32 gPaintX;
 extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern BattleChar *gWho; /* the character being worked on */
-extern Mesh_cent *gGround;
+extern Ground *gGround;
 extern SVECTOR gEffectPos;
 extern SVECTOR gHolePlace;
 extern Mesh_cent *gHoleModel;
@@ -77,11 +67,11 @@ extern VECTOR gPieceSpeeds[];
 extern SVECTOR gPieceTurnSpeeds[];
 extern s32 gHandBrake;
 extern Mesh_cent *gRim;
-void modelSetFlags(Mo *, s32);
+void modelSetFlags(Model *, s32);
 void commandNextStep(void);
 void groundPiecesMake(void);
 
-void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -126,8 +116,8 @@ INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gNoDefaults);
 INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gNameNextStep);
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
- * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 arg4) {
+ * drawn by their handlers with the object's work area and ctx->cells. */
+void groundPaintModel(Mesh_cent *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -136,7 +126,7 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     c = obj->list;
     gPaintX = arg3;
     gPaintMode = arg2;
-    *(u16 *)&gPaintDepth = obj->h;
+    *(u16 *)&gPaintDepth = obj->depth;
     gPaintZ = arg4;
     work = obj->work;
     n = *(s32 *)c;
@@ -144,16 +134,16 @@ void groundPaintModel(Mesh_cent *obj, Mesh_cent *ctx, s32 arg2, s32 arg3, s32 ar
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)((u8 *)ctx + 8));
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -397,14 +387,14 @@ void meshCenter(Mesh_cent *mesh, VECTOR *out) {
 
     memset(sum, 0, sizeof(sum));
     v = mesh->work;
-    for (i = 0; i < mesh->count; i++, v++) {
+    for (i = 0; i < mesh->nverts; i++, v++) {
         sum[0] += v->vx;
         sum[1] += v->vy;
         sum[2] += v->vz;
     }
-    sum[0] /= mesh->count;
-    sum[1] /= mesh->count;
-    sum[2] /= mesh->count;
+    sum[0] /= mesh->nverts;
+    sum[1] /= mesh->nverts;
+    sum[2] /= mesh->nverts;
     out->vx = sum[0];
     out->vy = sum[1];
     out->vz = sum[2];
@@ -540,8 +530,8 @@ void groundPiecesMake(void)
   while ((p = resourceFindNext(p, 0x13, 0)) != 0)
   {
     gGround = resourceData(p);
-    gGround->h12 = 1;
-    gGround->h1C = 0x64;
+    gGround->flags = 1;
+    gGround->depth = 0x64;
   }
 
   for (i = 0; i < 4; i++)
@@ -611,22 +601,22 @@ void programFrame(void) {
 
     gStepTime += gFrames;
     for (i = 0; i < 4; i++) {
-        ((Mo *)gPieces[i])->c1C = ((Mo *)gGround)->c14;
+        ((Model *)gPieces[i])->color = gGround->color;
     }
-    ((Mo *)gRim)->c1C = ((Mo *)gGround)->c14;
+    ((Model *)gRim)->color = gGround->color;
     switch (gStep) {
     case 0:
         for (i = 0; i < 4; i++) {
             ROT0_h797C
             POS_h797C(gEffectPos)
             modelRotateAbout(&p, &a, &p);
-            ((Mo *)gPieces[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0x64;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gEffectPos)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x64;
+        gRim->depth = 0x64;
         break;
     case 1:
         a.vx = rand() % 40;
@@ -635,13 +625,13 @@ void programFrame(void) {
         POS_h797C(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)gPieces[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0x64;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gEffectPos)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x64;
+        gRim->depth = 0x64;
         break;
     case 2:
         if (gHandSpeed.vy < 0) {
@@ -652,13 +642,13 @@ void programFrame(void) {
         POS_h797C(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)gPieces[i])->h26 = 0x64;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0x64;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x8C;
+        gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 3:
@@ -671,13 +661,13 @@ void programFrame(void) {
         POS_h797C(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)gPieces[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x8C;
+        gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 4:
@@ -692,13 +682,13 @@ void programFrame(void) {
         p.vz = gEffectPos.vz;
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)gPieces[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x8C;
+        gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 5:
@@ -713,13 +703,13 @@ void programFrame(void) {
         POS_h797C(gEffectPos)
         modelRotateAbout(&gHandCenter, &a, &p);
         for (i = 0; i < 4; i++) {
-            ((Mo *)gPieces[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x8C;
+        gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     case 6:
@@ -734,7 +724,7 @@ void programFrame(void) {
                     genSetPos(q, &gPiecePlaces[i]);
                     genMakeParticle(resourceData(q));
                 }
-                modelSetFlags((Mo *)((Mo **)gPieces)[i], 1);
+                modelSetFlags(((Model **)gPieces)[i], 1);
             }
             gPieceSpeeds[i].vy += gFrames * 0x3000;
             a.vx = gPieceTurnSpeeds[i].vx * gStepTime;
@@ -742,13 +732,13 @@ void programFrame(void) {
             a.vz = gPieceTurnSpeeds[i].vz * gStepTime;
             POS_h797C(gPiecePlaces[i])
             modelRotateAbout(&gPieceCenters[i], &a, &p);
-            ((Mo *)gPieces[i])->h26 = 0;
-            modelDraw((Model *)((Mo **)gPieces)[i], gOt);
+            ((Model *)gPieces[i])->depth = 0;
+            modelDraw(((Model **)gPieces)[i], gOt);
         }
         ROT0_h797C
         POS_h797C(gHolePlace)
         modelRotateAbout(&p, &a, &p);
-        gRim->h = 0x8C;
+        gRim->depth = 0x8C;
         modelDrawFlags(0x20, (Model *)gRim, 0, 0, gOt, 0, 0, 0, 0, 0x808080);
         break;
     }
@@ -821,7 +811,7 @@ INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gPieceCenters);
 INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", gHandCenter);
 
 void programEnd(void) {
-    gGround->h12 = 0;
+    gGround->flags = 0;
 }
 
 VECTOR gHandGoal RODATA = {0};

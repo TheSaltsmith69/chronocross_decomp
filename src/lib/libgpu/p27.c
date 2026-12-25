@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetLineF2(u8 *p) {
-    p[3] = 3;
-    p[7] = 0x40;
+void SetLineF2(LINE_F2 *p) {
+    p->tag.len = 3;
+    p->code = 0x40;
 }

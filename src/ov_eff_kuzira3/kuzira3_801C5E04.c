@@ -8,16 +8,16 @@ enum {
 };
 
 typedef struct {
-    s16 h0, h2;
-    s32 w4, w8, wC, w10;
-    SVECTOR s14;
-    s16 h1C, h1E, h20, h22, h24, h26;
-    BattleChar *w28;
-    s16 h2C;
+    s16 time, duration;
+    s32 riseAccel, riseSpeed, speedX, speedZ;
+    SVECTOR turn;         /* 0x14 */
+    s16 x, y, z, pad22, scaleTo, scaleFrom; /* 0x1C */
+    BattleChar *target;   /* 0x28 */
+    s16 frames;           /* 0x2C */
 } Ob;
 typedef struct {
     u8 pad0[0x1A];
-    s16 h1A;
+    s16 target;           /* 0x1A */
 } Gs;
 
 extern Gs *gTimelineNow;
@@ -44,27 +44,27 @@ s32 programMain(s32 msg, EffectMsg *a) {
         i = 0;
         while (lookupTarget(i++) != 0) {
         }
-        o = lookupTarget(gTimelineNow->h1A);
+        o = lookupTarget(gTimelineNow->target);
         if (o != 0) {
             t = taskAllocMust(0x30, whirlTask);
             ang = 0x1000 / i;
-            t->h0 = 0;
-            t->h2 = m->u[2];
-            t->w28 = o;
+            t->time = 0;
+            t->duration = m->u[2];
+            t->target = o;
             q = o->actor;
-            t->w4 = m->h[4] << 4;
-            t->w8 = m->h[5] << 6;
-            t->w10 = rsin(ang * gTimelineNow->h1A) << 4;
-            t->wC = rcos(ang * gTimelineNow->h1A) << 4;
-            t->s14.vx = m->h[7];
-            t->s14.vy = m->h[8];
-            t->s14.vz = m->h[9];
-            t->h24 = m->h[6];
+            t->riseAccel = m->h[4] << 4;
+            t->riseSpeed = m->h[5] << 6;
+            t->speedZ = rsin(ang * gTimelineNow->target) << 4;
+            t->speedX = rcos(ang * gTimelineNow->target) << 4;
+            t->turn.vx = m->h[7];
+            t->turn.vy = m->h[8];
+            t->turn.vz = m->h[9];
+            t->scaleTo = m->h[6];
             q->pos.vz = 0;
             q->pos.vy = 0;
             q->pos.vx = 0;
             actorStartMotion(q, 8, 0x20);
-            t->h2C = 0;
+            t->frames = 0;
             whirlTask(t);
         }
         break;
@@ -73,17 +73,17 @@ s32 programMain(s32 msg, EffectMsg *a) {
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
             t2 = taskAllocMust(0x30, returnTask);
-            t2->h0 = 0;
-            t2->h2 = m->u[2];
-            t2->w28 = o2;
+            t2->time = 0;
+            t2->duration = m->u[2];
+            t2->target = o2;
             q2 = o2->actor;
-            t2->h1C = q2->pos.vx >> 12;
-            t2->h1E = q2->pos.vy >> 12;
-            t2->h20 = q2->pos.vz >> 12;
-            t2->s14.vx = q2->rot.vx;
-            t2->s14.vy = q2->rot.vy;
-            t2->s14.vz = q2->rot.vz;
-            t2->h26 = q2->scale.vx;
+            t2->x = q2->pos.vx >> 12;
+            t2->y = q2->pos.vy >> 12;
+            t2->z = q2->pos.vz >> 12;
+            t2->turn.vx = q2->rot.vx;
+            t2->turn.vy = q2->rot.vy;
+            t2->turn.vz = q2->rot.vz;
+            t2->scaleFrom = q2->scale.vx;
             returnTask(t2);
         }
         break;
@@ -123,7 +123,7 @@ void returnTask(Ob *o) {
     SVECTOR *a, *b;
 
     if (gFrames != 0) {
-        k = o->w28;
+        k = o->target;
         m = k->actor;
         charPlace(&m3, 3, 0);
         charPlace(&m4, 4, 0);
@@ -136,13 +136,13 @@ void returnTask(Ob *o) {
         u.vy = -ratan2(p.vz - (m->pos.vz >> 12), p.vx - (m->pos.vx >> 12)) - 0x400;
         u.vx = 0;
         u.vz = 0;
-        if (o->h2 != 0) {
+        if (o->duration != 0) {
             {
                 b = &u;
-                a = &o->s14;
-                r.vx = a->vx + (b->vx - a->vx) * o->h0 / o->h2;
-                r.vy = a->vy + (b->vy - a->vy) * o->h0 / o->h2;
-                r.vz = a->vz + (b->vz - a->vz) * o->h0 / o->h2;
+                a = &o->turn;
+                r.vx = a->vx + (b->vx - a->vx) * o->time / o->duration;
+                r.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
+                r.vz = a->vz + (b->vz - a->vz) * o->time / o->duration;
             }
             r.vx = m->pos.vx >> 12;
             r.vy = m->pos.vy >> 12;
@@ -150,14 +150,14 @@ void returnTask(Ob *o) {
             {
                 b = &k->pos;
                 a = &r;
-                t.vx = a->vx + (b->vx - a->vx) * o->h0 / o->h2;
-                t.vy = a->vy + (b->vy - a->vy) * o->h0 / o->h2;
-                t.vz = a->vz + (b->vz - a->vz) * o->h0 / o->h2;
+                t.vx = a->vx + (b->vx - a->vx) * o->time / o->duration;
+                t.vy = a->vy + (b->vy - a->vy) * o->time / o->duration;
+                t.vz = a->vz + (b->vz - a->vz) * o->time / o->duration;
             }
-            s = o->h26 + (0x1000 - o->h26) * o->h0 / o->h2;
+            s = o->scaleFrom + (0x1000 - o->scaleFrom) * o->time / o->duration;
         }
-        o->h0 += gFrames;
-        if (o->h2 < o->h0) {
+        o->time += gFrames;
+        if (o->duration < o->time) {
             s = 0x1000;
             r = u;
             t = k->pos;
@@ -179,31 +179,31 @@ void whirlTask(Ob *t) {
     s32 s, i;
 
     if (gFrames != 0) {
-        k = t->w28->actor;
-        if (t->h2C != 0) {
+        k = t->target->actor;
+        if (t->frames != 0) {
             actorUpdateMotion(k);
             actorBoneMatrices(k);
             actorWorldMatrices(k);
             actorClearFlags(k, ACTOR_HIDDEN);
         }
-        t->h2C++;
-        if (t->h2 != 0) {
-            s = (t->h24 - 0x400) * t->h0 / t->h2 + 0x400;
+        t->frames++;
+        if (t->duration != 0) {
+            s = (t->scaleTo - 0x400) * t->time / t->duration + 0x400;
         }
-        t->h0 += gFrames;
-        if (t->h2 < t->h0) {
+        t->time += gFrames;
+        if (t->duration < t->time) {
             s = 0x1000;
             taskFree(t);
         }
         k->scale.vx = k->scale.vy = k->scale.vz = s;
         for (i = 0; i != gFrames; i++) {
-            k->pos.vy -= t->w8;
-            t->w8 += t->w4;
-            k->pos.vx += t->wC;
-            k->pos.vz += t->w10;
-            k->rot.vx += t->s14.vx;
-            k->rot.vy += t->s14.vy;
-            k->rot.vz += t->s14.vz;
+            k->pos.vy -= t->riseSpeed;
+            t->riseSpeed += t->riseAccel;
+            k->pos.vx += t->speedX;
+            k->pos.vz += t->speedZ;
+            k->rot.vx += t->turn.vx;
+            k->rot.vy += t->turn.vy;
+            k->rot.vz += t->turn.vz;
         }
     }
 }

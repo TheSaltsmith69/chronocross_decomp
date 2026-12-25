@@ -10,7 +10,7 @@ typedef struct {
 } GrowthStep;
 
 /* The stats a character is heading for (table "lv99 data"). */
-typedef struct { u16 hp; u8 b2, b3, b4, b5, b6, b7; } MostStats;
+typedef struct { u16 hp; u8 strength, resistance, accuracy, agility, magic, magicResistance; } MostStats;
 
 /* How a member of the party has grown. */
 typedef struct {
@@ -1682,40 +1682,40 @@ void growthNextStar(s32 id) {
             p->hpGrowth = q->hp - p->maxHp;
         }
     }
-    if (q->b2 > p->strength) {
-        p->strengthGrowth = growthRandom(q->b2 - p->strength);
-        if (q->b2 < p->strength + p->strengthGrowth) {
-            p->strengthGrowth = q->b2 - p->strength;
+    if (q->strength > p->strength) {
+        p->strengthGrowth = growthRandom(q->strength - p->strength);
+        if (q->strength < p->strength + p->strengthGrowth) {
+            p->strengthGrowth = q->strength - p->strength;
         }
     }
-    if (q->b4 > p->accuracy) {
-        p->accuracyGrowth = growthRandom(q->b4 - p->accuracy);
-        if (q->b4 < p->accuracy + p->accuracyGrowth) {
-            p->accuracyGrowth = q->b4 - p->accuracy;
+    if (q->accuracy > p->accuracy) {
+        p->accuracyGrowth = growthRandom(q->accuracy - p->accuracy);
+        if (q->accuracy < p->accuracy + p->accuracyGrowth) {
+            p->accuracyGrowth = q->accuracy - p->accuracy;
         }
     }
-    if (q->b3 > p->resistance) {
-        p->resistanceGrowth = growthRandom(q->b3 - p->resistance);
-        if (q->b3 < p->resistance + p->resistanceGrowth) {
-            p->resistanceGrowth = q->b3 - p->resistance;
+    if (q->resistance > p->resistance) {
+        p->resistanceGrowth = growthRandom(q->resistance - p->resistance);
+        if (q->resistance < p->resistance + p->resistanceGrowth) {
+            p->resistanceGrowth = q->resistance - p->resistance;
         }
     }
-    if (q->b5 > p->agility) {
-        p->agilityGrowth = growthRandom(q->b5 - p->agility);
-        if (q->b5 < p->agility + p->agilityGrowth) {
-            p->agilityGrowth = q->b5 - p->agility;
+    if (q->agility > p->agility) {
+        p->agilityGrowth = growthRandom(q->agility - p->agility);
+        if (q->agility < p->agility + p->agilityGrowth) {
+            p->agilityGrowth = q->agility - p->agility;
         }
     }
-    if (q->b6 > p->magic) {
-        p->magicGrowth = growthRandom(q->b6 - p->magic);
-        if (q->b6 < p->magic + p->magicGrowth) {
-            p->magicGrowth = q->b6 - p->magic;
+    if (q->magic > p->magic) {
+        p->magicGrowth = growthRandom(q->magic - p->magic);
+        if (q->magic < p->magic + p->magicGrowth) {
+            p->magicGrowth = q->magic - p->magic;
         }
     }
-    if (q->b7 > p->magicResistance) {
-        p->magicResistanceGrowth = growthRandom(q->b7 - p->magicResistance);
-        if (q->b7 < p->magicResistance + p->magicResistanceGrowth) {
-            p->magicResistanceGrowth = q->b7 - p->magicResistance;
+    if (q->magicResistance > p->magicResistance) {
+        p->magicResistanceGrowth = growthRandom(q->magicResistance - p->magicResistance);
+        if (q->magicResistance < p->magicResistance + p->magicResistanceGrowth) {
+            p->magicResistanceGrowth = q->magicResistance - p->magicResistance;
         }
     }
 }
@@ -1793,23 +1793,23 @@ void growthLimit(s32 a) {
     if (gGains[a * 7] != 0 && e->hp < p->c.maxHp + gGains[a * 7]) {
         gGains[a * 7] = e->hp - (u16)p->c.maxHp;
     }
-    if (gGains[a * 7 + 1] != 0 && e->b2 < p->c.strength + gGains[a * 7 + 1]) {
-        gGains[a * 7 + 1] = e->b2 - p->c.strength;
+    if (gGains[a * 7 + 1] != 0 && e->strength < p->c.strength + gGains[a * 7 + 1]) {
+        gGains[a * 7 + 1] = e->strength - p->c.strength;
     }
-    if (gGains[a * 7 + 2] != 0 && e->b3 < p->c.resistance + gGains[a * 7 + 2]) {
-        gGains[a * 7 + 2] = e->b3 - p->c.resistance;
+    if (gGains[a * 7 + 2] != 0 && e->resistance < p->c.resistance + gGains[a * 7 + 2]) {
+        gGains[a * 7 + 2] = e->resistance - p->c.resistance;
     }
-    if (gGains[a * 7 + 3] != 0 && e->b4 < p->c.accuracy + gGains[a * 7 + 3]) {
-        gGains[a * 7 + 3] = e->b4 - p->c.accuracy;
+    if (gGains[a * 7 + 3] != 0 && e->accuracy < p->c.accuracy + gGains[a * 7 + 3]) {
+        gGains[a * 7 + 3] = e->accuracy - p->c.accuracy;
     }
-    if (gGains[a * 7 + 4] != 0 && e->b5 < p->c.agility + gGains[a * 7 + 4]) {
-        gGains[a * 7 + 4] = e->b5 - p->c.agility;
+    if (gGains[a * 7 + 4] != 0 && e->agility < p->c.agility + gGains[a * 7 + 4]) {
+        gGains[a * 7 + 4] = e->agility - p->c.agility;
     }
-    if (gGains[a * 7 + 5] != 0 && e->b6 < p->c.magic + gGains[a * 7 + 5]) {
-        gGains[a * 7 + 5] = e->b6 - p->c.magic;
+    if (gGains[a * 7 + 5] != 0 && e->magic < p->c.magic + gGains[a * 7 + 5]) {
+        gGains[a * 7 + 5] = e->magic - p->c.magic;
     }
-    if (gGains[a * 7 + 6] != 0 && e->b7 < p->c.magicResistance + gGains[a * 7 + 6]) {
-        gGains[a * 7 + 6] = e->b7 - p->c.magicResistance;
+    if (gGains[a * 7 + 6] != 0 && e->magicResistance < p->c.magicResistance + gGains[a * 7 + 6]) {
+        gGains[a * 7 + 6] = e->magicResistance - p->c.magicResistance;
     }
 }
 
@@ -2724,7 +2724,7 @@ void resultMain(void) {
     ClearImage(&r, 0, 0, 0);
     gOldFrameMode = gRepeatMask;
     gRepeatMask = 0x3F;
-    ((struct { u8 pad[0xC]; s32 wC; } *)gControllers)->wC = 0;
+    ((Controller *)gControllers)->holdTime = 0;
     controllerClear(gControllers);
     resultLeaveBattle();
     gPauseAllowed = 0;

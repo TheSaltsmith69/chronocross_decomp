@@ -1,6 +1,5 @@
-#include "common.h"
+#include "spu.h"
 
-extern u8 *_spu_RXX_hlock asm("_spu_RXX");
 s32 SpuSetNoiseClock(s32 arg0) {
     s32 clock = 0;
     s32 n;
@@ -12,6 +11,6 @@ s32 SpuSetNoiseClock(s32 arg0) {
         }
     }
     n = clock;
-    *(u16 *)(_spu_RXX_hlock + 0x1AA) = (*(u16 *)(_spu_RXX_hlock + 0x1AA) & 0xC0FF) | ((clock & 0x3F) << 8);
+    ((SpuRegs *)_spu_RXX)->control = (((SpuRegs *)_spu_RXX)->control & 0xC0FF) | ((clock & 0x3F) << 8);
     return n;
 }

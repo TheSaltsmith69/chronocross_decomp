@@ -11,7 +11,7 @@ typedef struct {
     s32 data;
 } Cmd;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -20,7 +20,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -32,39 +32,39 @@ typedef struct {
     u16 idx[4];
 } Quad;
 typedef struct {
-    u16 h0, h2, h4, h6;
-    u8 p8[0x10];
-    VECTOR v18;
+    u16 time, wait, duration, slideEnd;
+    u8 center[0x10];
+    VECTOR pos;           /* 0x18 */
     u8 pad28[0x8];
-    s16 h30, h32, h34, h36;
-    Model *w38;
-    s32 w3C;
+    s16 speedX, speedY, speedZ, pad36; /* 0x30 */
+    Model *model;         /* 0x38 */
+    s32 number;           /* 0x3C */
 } Ob;
 typedef struct {
-    u16 h0, h2, h4, h6;
-    u8 m8[0x10];
-    s32 w18, w1C, w20, w24;
-    SVECTOR r28;
-    SVECTOR s30;
-    Model *w38;
-    s32 w3C;
-    s16 h40[3];
+    u16 time, wait, duration, slideEnd;
+    u8 center[0x10];
+    s32 x, y, z, pad24; /* 0x18 */
+    SVECTOR rot;          /* 0x28 */
+    SVECTOR turn;         /* 0x30 */
+    Model *model;         /* 0x38 */
+    s32 number;           /* 0x3C */
+    s16 color[3];         /* 0x40 */
 } Ob2;
 typedef struct {
-    s16 h0, h2, h4, h6;
-    u8 p8[0x10];
-    VECTOR v18;
-    s16 h28, h2A, h2C, h2E;
-    SVECTOR v30;
-    Model *w38;
-    s32 w3C;
-    s16 h40, h42, h44, h46;
+    s16 time, wait, duration, slideEnd;
+    u8 center[0x10];
+    VECTOR pos;           /* 0x18 */
+    s16 rotX, rotY, rotZ, pad2E; /* 0x28 */
+    SVECTOR speed;        /* 0x30 */
+    Model *model;         /* 0x38 */
+    s32 number;           /* 0x3C */
+    s16 colorR, colorG, colorB, pad46; /* 0x40 */
     s32 w48;
 } Tk;
 typedef struct {
-    s32 w0;
-    u32 w4, w8;
-    s32 wC;
+    s32 next;
+    u32 name, flags;
+    s32 data;             /* 0x0C */
     s16 h10, h12;
     s32 w14, w18;
     s16 h1C;
@@ -88,7 +88,7 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern Actor *gCasterActor;
 extern BattleChar *gWho; /* the character being worked on */
-extern Nd *gGround;
+extern Ground *gGround;
 extern Model *gCrackModel;
 extern Resource *gFoundResource;
 extern s32 gCommandFrames; /* and how many it takes */
@@ -102,7 +102,7 @@ void groundPieceTask(Ob *);
 void groundShardTask(Ob2 *);
 void programStart(void);
 
-void groundPaintModel(Model *obj, Nd *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -143,7 +143,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Model *obj, Nd *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -160,16 +160,16 @@ void groundPaintModel(Model *obj, Nd *ctx, s32 arg2, s32 arg3, s32 arg4) {
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->w8);
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)ctx->cells);
             break;
         case 0x2C:
-            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->w8);
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)ctx->cells);
             break;
         case 0x34:
-            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->w8);
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         case 0x3C:
-            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->w8);
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)ctx->cells);
             break;
         }
     }
@@ -458,46 +458,46 @@ void groundPieceTask(Ob *p) {
 
     memset(&r, 0, 8);
     v = gPieceCenter;
-    p->h0 += gFrames;
-    if (p->h2 < p->h0) {
-        if (p->h0 < p->h6) {
+    p->time += gFrames;
+    if (p->wait < p->time) {
+        if (p->time < p->slideEnd) {
             d = (s16)(u16)gFrames;
-            p->v18.vx += p->h30 * d;
-            p->v18.vy += p->h32 * d;
-            p->v18.vz += p->h34 * d;
-            p->h32 += d * 32;
-            v.vx = p->v18.vx >> 4;
-            v.vy = p->v18.vy >> 4;
-            v.vz = p->v18.vz >> 4;
-        } else if (p->h0 < p->h6 + 0x14) {
-            v.vx = (p->v18.vx >> 4) + rand() % 10;
-            v.vy = (p->v18.vy >> 4) + rand() % 30;
-            v.vz = (p->v18.vz >> 4) + rand() % 10;
+            p->pos.vx += p->speedX * d;
+            p->pos.vy += p->speedY * d;
+            p->pos.vz += p->speedZ * d;
+            p->speedY += d * 32;
+            v.vx = p->pos.vx >> 4;
+            v.vy = p->pos.vy >> 4;
+            v.vz = p->pos.vz >> 4;
+        } else if (p->time < p->slideEnd + 0x14) {
+            v.vx = (p->pos.vx >> 4) + rand() % 10;
+            v.vy = (p->pos.vy >> 4) + rand() % 30;
+            v.vz = (p->pos.vz >> 4) + rand() % 10;
         } else {
-            v.vx = p->v18.vx >> 4;
-            v.vy = p->v18.vy >> 4;
-            v.vz = p->v18.vz >> 4;
+            v.vx = p->pos.vx >> 4;
+            v.vy = p->pos.vy >> 4;
+            v.vz = p->pos.vz >> 4;
         }
     } else {
-        v.vx = p->v18.vx >> 4;
-        v.vy = p->v18.vy >> 4;
-        v.vz = p->v18.vz >> 4;
+        v.vx = p->pos.vx >> 4;
+        v.vy = p->pos.vy >> 4;
+        v.vz = p->pos.vz >> 4;
     }
-    modelRotateAbout((VECTOR *)p->p8, &r, &v);
-    modelDraw(p->w38, gOt);
-    if (p->h0 > p->h4) {
+    modelRotateAbout((VECTOR *)p->center, &r, &v);
+    modelDraw(p->model, gOt);
+    if (p->time > p->duration) {
         for (i = 0; i < 5; i++) {
             SVECTOR q = gShardSpeed;
             Model *m;
             s32 k = ((i + '0') << 24) + 0x3062;
-            gFoundResource = resourceFind(0xE, ((p->w3C + '0') << 16) + k);
+            gFoundResource = resourceFind(0xE, ((p->number + '0') << 16) + k);
             q.vx = 0x18 - rand() % 48;
             q.vy = 0xF - rand() % 30;
             q.vz = 0x1E - rand() % 60;
             if (gFoundResource != 0) {
                 m = resourceData(gFoundResource);
-                groundPaintModel(m, gGround, 2, p->v18.vx >> 4, 0);
-                groundPieceStart(1, m, &q, &p->v18, 0, 0x78, rand() % 16, p->w3C);
+                groundPaintModel(m, gGround, 2, p->pos.vx >> 4, 0);
+                groundPieceStart(1, m, &q, &p->pos, 0, 0x78, rand() % 16, p->number);
             }
         }
         taskFree(p);
@@ -509,43 +509,43 @@ void groundShardTask(Ob2 *o) {
     VECTOR t = gPieceCenter;
     u8 c[4];
 
-    r = o->r28;
-    t.vx = o->w18 >> 4;
-    t.vy = o->w1C >> 4;
-    t.vz = o->w20 >> 4;
-    modelRotateAbout((VECTOR *)o->m8, &r, &t);
-    if (o->h0 >= o->h2) {
-        if (o->h0 < o->h6 + 0x28) {
-            if (o->h0 < o->h6) {
-                o->r28.vx += o->s30.vx * gFrames;
-                o->r28.vy += o->s30.vy * gFrames;
-                o->r28.vz += o->s30.vz * gFrames;
-                o->w1C -= gFrames * 200;
+    r = o->rot;
+    t.vx = o->x >> 4;
+    t.vy = o->y >> 4;
+    t.vz = o->z >> 4;
+    modelRotateAbout((VECTOR *)o->center, &r, &t);
+    if (o->time >= o->wait) {
+        if (o->time < o->slideEnd + 0x28) {
+            if (o->time < o->slideEnd) {
+                o->rot.vx += o->turn.vx * gFrames;
+                o->rot.vy += o->turn.vy * gFrames;
+                o->rot.vz += o->turn.vz * gFrames;
+                o->y -= gFrames * 200;
             } else {
-                o->w1C += gFrames * 100;
+                o->y += gFrames * 100;
             }
-            modelDraw(o->w38, gOt);
+            modelDraw(o->model, gOt);
         } else {
-            if (o->h40[0] > 0) o->h40[0] -= gFrames * 13;
-            else o->h40[0] = 0;
-            if (o->h40[1] > 0) o->h40[1] -= gFrames * 13;
-            else o->h40[1] = 0;
-            if (o->h40[2] > 0) o->h40[2] -= gFrames * 13;
-            else o->h40[2] = 0;
-            c[0] = (u16)o->h40[0] >> 4;
-            c[1] = (u16)o->h40[1] >> 4;
-            c[2] = (u16)o->h40[2] >> 4;
-            modelSetColor((s32)o->w38, c);
-            modelSetFlags((s32)o->w38, 2);
-            modelSetBlend((s32)o->w38, 1);
-            modelDraw(o->w38, gOt);
-            modelSetColor((s32)o->w38, c);
-            modelSetBlend((s32)o->w38, 2);
-            modelDraw(o->w38, gOt);
+            if (o->color[0] > 0) o->color[0] -= gFrames * 13;
+            else o->color[0] = 0;
+            if (o->color[1] > 0) o->color[1] -= gFrames * 13;
+            else o->color[1] = 0;
+            if (o->color[2] > 0) o->color[2] -= gFrames * 13;
+            else o->color[2] = 0;
+            c[0] = (u16)o->color[0] >> 4;
+            c[1] = (u16)o->color[1] >> 4;
+            c[2] = (u16)o->color[2] >> 4;
+            modelSetColor((s32)o->model, c);
+            modelSetFlags((s32)o->model, 2);
+            modelSetBlend((s32)o->model, 1);
+            modelDraw(o->model, gOt);
+            modelSetColor((s32)o->model, c);
+            modelSetBlend((s32)o->model, 2);
+            modelDraw(o->model, gOt);
         }
     }
-    o->h0 += gFrames;
-    if (o->h4 < o->h0) taskFree(o);
+    o->time += gFrames;
+    if (o->duration < o->time) taskFree(o);
 }
 
 void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
@@ -557,21 +557,21 @@ void groundPieceStart(s32 u, Model *a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 
         t = taskAlloc(0x4C, groundShardTask);
     }
     if (t != 0) {
-        t->h0 = 0;
-        t->h2 = d;
-        t->h4 = e;
-        t->h6 = f;
-        t->w38 = a;
-        meshCenter(a, (s32 *)t->p8);
-        t->v30 = *r;
-        t->v18 = *p;
-        t->h28 = 0;
-        t->h2A = 0;
-        t->h2C = 0;
-        t->h40 = 0x800;
-        t->h42 = 0x800;
-        t->h44 = 0x800;
-        t->w3C = g;
+        t->time = 0;
+        t->wait = d;
+        t->duration = e;
+        t->slideEnd = f;
+        t->model = a;
+        meshCenter(a, (s32 *)t->center);
+        t->speed = *r;
+        t->pos = *p;
+        t->rotX = 0;
+        t->rotY = 0;
+        t->rotZ = 0;
+        t->colorR = 0x800;
+        t->colorG = 0x800;
+        t->colorB = 0x800;
+        t->number = g;
         t->w48 = 0;
     }
 }
@@ -617,25 +617,25 @@ void programStart(void) {
     p = 0;
     while ((p = (Nd *)resourceFindNext((Resource *)p, 0x13, 0)) != 0) {
         gGround = resourceData((Resource *)p);
-        gGround->h12 = 1;
-        gGround->h1C = 0x64;
+        gGround->flags = 1;
+        gGround->depth = 0x64;
     }
     memset(&z, 0, 0x10);
     p = (Nd *)resourceFind(2, 0x65736162);
     {
-        u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
+        u32 n = ((p->flags >> 14) & 0x1FFFF) * 4;
         modelFileToOffsets(resourceData((Resource *)p));
         sz = n + 0xC;
     }
     for (i = 0; i < 7; i++) {
         q = memAlloc(sz, 1, 6);
         memcpy(q, p, sz);
-        t = q->w8 & 0x7FFFFFFF;
-        q->w4 = ((i + 0x31) << 24) + 0x736162;
-        q->w0 = 0;
+        t = q->flags & 0x7FFFFFFF;
+        q->name = ((i + 0x31) << 24) + 0x736162;
+        q->next = 0;
         t &= ~0x80;
-        q->w8 = t;
-        modelFileToPointers(&q->wC);
+        q->flags = t;
+        modelFileToPointers(&q->data);
         resourceAdd((Resource *)q, 0);
         resourceMake(q);
     }
@@ -643,7 +643,7 @@ void programStart(void) {
     for (j = 0; j < 5; j++) {
         p = (Nd *)resourceFind(2, ((j + 0x30) << 24) + 0x303062);
         {
-            u32 n = ((p->w8 >> 14) & 0x1FFFF) * 4;
+            u32 n = ((p->flags >> 14) & 0x1FFFF) * 4;
             modelFileToOffsets(resourceData((Resource *)p));
             sz = n + 0xC;
         }
@@ -651,11 +651,11 @@ void programStart(void) {
         for (i = 0; i < 7; i++) {
             q = memAlloc(sz, 1, 6);
             memcpy(q, p, sz);
-q->w0 = 0;
-q->w4 = ((i + 0x31) << 16) + u;
-q->w8 = q->w8 & 0x7FFFFFFF;
-q->w8 = q->w8 & ~0x80;
-            modelFileToPointers(&q->wC);
+q->next = 0;
+q->name = ((i + 0x31) << 16) + u;
+q->flags = q->flags & 0x7FFFFFFF;
+q->flags = q->flags & ~0x80;
+            modelFileToPointers(&q->data);
             resourceAdd((Resource *)q, 0);
             resourceMake(q);
         }
@@ -678,7 +678,7 @@ void programFrame(void) {
     gEffectTime += gFrames;
     if (gCommandNow == 0x100) {
         gCommandTime += gFrames;
-        gGround->h12 = 1;
+        gGround->flags = 1;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
         groundDrawWithHole((Ground *)gGround, gOt, (s16 *)&r);
@@ -686,7 +686,7 @@ void programFrame(void) {
             gCommandNow = 0;
         }
     } else {
-        gGround->h12 = 0;
+        gGround->flags = 0;
     }
 }
 

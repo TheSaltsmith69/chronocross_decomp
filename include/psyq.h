@@ -134,6 +134,7 @@ typedef struct {
     u8 u0, v0;
     u16 clut;
 } SPRT_16;
+typedef SPRT_16 SPRT_8;
 typedef struct {
     P_TAG tag;
     u8 r0, g0, b0, code;
@@ -223,6 +224,7 @@ typedef struct {
 #define setTexWindow(p, r) { setlen(p, 2); (p)->code[0] = getTexWindow(r); (p)->code[1] = 0; }
 #define setDrawTPage(p, dfe, dtd, tpage) (setlen(p, 1), (p)->code[0] = 0xE1000000 | ((dtd) ? 0x200 : 0) | ((dfe) ? 0x400 : 0) | ((tpage) & 0x9FF))
 
+#ifndef PSYQ_TYPES_ONLY     /* libgpu defines these functions itself */
 void AddPrim(void *ot, void *p);
 void *memcpy(void *dst, const void *src, u32 n);
 void SetDrawMove(DR_MOVE *p, RECT *rect, s32 x, s32 y);
@@ -314,11 +316,13 @@ void LoadAverageShort12(SVECTOR *v0, SVECTOR *v1, s32 p0, s32 p1, SVECTOR *v2);
 s32 DrawSync(s32 mode);
 s32 LoadImage(RECT *rect, void *p);
 s32 StoreImage(RECT *rect, void *p);
+s32 LoadImage2(RECT *rect, void *p);
 s32 StoreImage2(RECT *rect, void *p);
 s32 MoveImage(RECT *rect, s32 x, s32 y);
 s32 MoveImage2(RECT *rect, s32 x, s32 y);
 s32 PadGetState(s32 port);
 s32 PadInfoAct(s32 port, s32 act, s32 term);   /* about the motors of a controller */
+#endif
 
 /* memory card, files, events */
 typedef struct DIRENTRY {
@@ -357,7 +361,6 @@ s32 CdControlF(u8 command, u8 *param);
 s32 CdGetSector(void *dst, s32 words);
 s32 CdPosToInt(u8 *pos);
 void CdFlush(void);
-s32 LoadImage2(RECT *rect, void *p);
 s32 open(char *name, s32 mode);
 s32 PCopen(char *name, s32 flags, s32 perms);   /* files on the PC of a developer */
 s32 PCread(s32 fd, void *buf, s32 n);

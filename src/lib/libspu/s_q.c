@@ -1,14 +1,4 @@
-#include "common.h"
-
-extern volatile s32 _spu_isCalled;
-extern void (*volatile _spu_transferCallback)();
-extern volatile s32 _spu_IRQCallback;
-extern s32 _spu_EVdma;
-extern void EnterCriticalSection(void);
-extern void ExitCriticalSection(void);
-extern void _SpuDataCallback(s32);
-extern void CloseEvent(s32);
-extern void DisableEvent(s32);
+#include "spu.h"
 
 /* SpuQuit: shut the sound library down. */
 void SpuQuit(void) {

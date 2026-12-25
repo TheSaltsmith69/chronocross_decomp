@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct { s32 w0, w4; u16 h8; u8 p[0x16]; } Ce_h2EE4;
+typedef struct { s32 state, size; u16 next; u8 name[0x16]; } Ce_h2EE4;
 typedef struct { u8 v[0x20]; } C32_h2EE4;
 typedef struct { u8 v[4]; } C4_h2EE4;
 extern s32 _card_format_h2EE4(s32) asm("_card_format");
@@ -36,9 +36,9 @@ s32 _card_format_h2EE4(s32 ch) {
         bzero_h2EE4(gCardFormatFrame_h2EE4, 0x80);
         e = &gCardFormatEntries_h2EE4[i];
         bzero_h2EE4(e, 0x20);
-        gCardFormatEntries_h2EE4[i].w0 = 0xA0;
-        gCardFormatEntries_h2EE4[i].w4 = 0;
-        gCardFormatEntries_h2EE4[i].h8 = 0xFFFF;
+        gCardFormatEntries_h2EE4[i].state = 0xA0;
+        gCardFormatEntries_h2EE4[i].size = 0;
+        gCardFormatEntries_h2EE4[i].next = 0xFFFF;
         *(C32_h2EE4 *)gCardFormatFrame_h2EE4 = *(C32_h2EE4 *)e;
         if (cardWriteChecked_h2EE4(ch, i + 1, gCardFormatFrame_h2EE4) != 1) {
             return 0;

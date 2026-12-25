@@ -8,11 +8,11 @@ enum {
 };
 
 typedef struct {
-    s16 h0, h2, h4, h6, h8, hA, hC, hE;
-    s32 w10, w14, w18;
-    s16 h1C, h1E, h20, h22;
+    s16 time, duration, h4, h6, angle, angleSpeed, angleAccel, padE;
+    s32 riseAccel, riseSpeed, radius; /* 0x10 */
+    s16 x, y, z, pad22; /* 0x1C */
     SVECTOR rot;
-    BattleChar *w2C;
+    BattleChar *target;   /* 0x2C */
 } Wk;
 
 extern u8 gEffectCommands[];
@@ -44,21 +44,21 @@ s32 programMain(s32 msg, EffectMsg *a) {
         i = 0;
         while ((o = lookupTarget(i++)) != 0) {
             t = taskAllocMust(0x30, whirlTask);
-            t->h0 = 0;
-            t->h2 = m->u[2];
+            t->time = 0;
+            t->duration = m->u[2];
             t->h4 = 0x1000;
-            t->w2C = o;
+            t->target = o;
             t->h6 = 0x200;
             q = o->actor;
-            t->h1C = p.vx;
-            t->h1E = p.vy;
-            t->h20 = p.vz;
-            t->h8 = -ratan2(p.vz - (q->pos.vz >> 12), p.vx - (q->pos.vx >> 12));
-            t->w18 = SquareRoot0(SQ_h5E04(p.vz - (q->pos.vz >> 12)) + SQ_h5E04(p.vx - (q->pos.vx >> 12)));
-            t->hA = m->h[4];
-            t->hC = m->h[5];
-            t->w10 = m->h[6];
-            t->w14 = m->h[7];
+            t->x = p.vx;
+            t->y = p.vy;
+            t->z = p.vz;
+            t->angle = -ratan2(p.vz - (q->pos.vz >> 12), p.vx - (q->pos.vx >> 12));
+            t->radius = SquareRoot0(SQ_h5E04(p.vz - (q->pos.vz >> 12)) + SQ_h5E04(p.vx - (q->pos.vx >> 12)));
+            t->angleSpeed = m->h[4];
+            t->angleAccel = m->h[5];
+            t->riseAccel = m->h[6];
+            t->riseSpeed = m->h[7];
             t->rot.vx = m->h[8];
             t->rot.vy = m->h[9];
             t->rot.vz = m->h[10];
@@ -70,15 +70,15 @@ s32 programMain(s32 msg, EffectMsg *a) {
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
             t2 = taskAllocMust(0x30, returnTask);
-            t2->h0 = 0;
-            t2->h2 = m->u[2];
+            t2->time = 0;
+            t2->duration = m->u[2];
             t2->h4 = 0x200;
-            t2->w2C = o2;
+            t2->target = o2;
             t2->h6 = 0x1000;
             q2 = o2->actor;
-            t2->h1C = q2->pos.vx >> 12;
-            t2->h1E = q2->pos.vy >> 12;
-            t2->h20 = q2->pos.vz >> 12;
+            t2->x = q2->pos.vx >> 12;
+            t2->y = q2->pos.vy >> 12;
+            t2->z = q2->pos.vz >> 12;
             t2->rot.vx = q2->rot.vx;
             t2->rot.vy = q2->rot.vy;
             t2->rot.vz = q2->rot.vz;
@@ -120,7 +120,7 @@ void returnTask(Wk *wk) {
     SVECTOR *q, *r;
 
     if (gFrames != 0) {
-        lk = wk->w2C;
+        lk = wk->target;
         obj = lk->actor;
         charPlace(&m0, 3, 0);
         charPlace(&m1, 4, 0);
@@ -133,23 +133,23 @@ void returnTask(Wk *wk) {
         rot.vy = -ratan2(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
-        if (wk->h2 != 0) {
+        if (wk->duration != 0) {
         q = &wk->rot;
         r = &rot;
-        cur.vx = q->vx + (r->vx - q->vx) * wk->h0 / wk->h2;
-        cur.vy = q->vy + (r->vy - q->vy) * wk->h0 / wk->h2;
-        cur.vz = q->vz + (r->vz - q->vz) * wk->h0 / wk->h2;
+        cur.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
+        cur.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
+        cur.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
         cur.vx = obj->pos.vx >> 12;
         cur.vy = obj->pos.vy >> 12;
         cur.vz = obj->pos.vz >> 12;
         q = &cur;
         r = &lk->pos;
-        pos.vx = q->vx + (r->vx - q->vx) * wk->h0 / wk->h2;
-        pos.vy = q->vy + (r->vy - q->vy) * wk->h0 / wk->h2;
-        pos.vz = q->vz + (r->vz - q->vz) * wk->h0 / wk->h2;
+        pos.vx = q->vx + (r->vx - q->vx) * wk->time / wk->duration;
+        pos.vy = q->vy + (r->vy - q->vy) * wk->time / wk->duration;
+        pos.vz = q->vz + (r->vz - q->vz) * wk->time / wk->duration;
         }
-        wk->h0 += gFrames;
-        if (wk->h0 > wk->h2) {
+        wk->time += gFrames;
+        if (wk->time > wk->duration) {
             cur = rot;
             pos = lk->pos;
             taskFree(wk);
@@ -169,24 +169,24 @@ void whirlTask(Wk *a0) {
     s32 i;
 
     if (gFrames != 0) {
-        o = a0->w2C->actor;
-        a0->h0 += gFrames;
-        if (a0->h2 < a0->h0) {
+        o = a0->target->actor;
+        a0->time += gFrames;
+        if (a0->duration < a0->time) {
             taskFree(a0);
         }
         for (i = 0; i != gFrames; i++) {
-            a0->h8 += a0->hA >> 4;
-            a0->hA += a0->hC;
-            o->pos.vy -= a0->w14;
-            a0->w14 += a0->w10;
+            a0->angle += a0->angleSpeed >> 4;
+            a0->angleSpeed += a0->angleAccel;
+            o->pos.vy -= a0->riseSpeed;
+            a0->riseSpeed += a0->riseAccel;
             o->rot.vx += a0->rot.vx;
             o->rot.vy += a0->rot.vy;
             o->rot.vz += a0->rot.vz;
         }
-        o->pos.vx = a0->w18 * rcos(a0->h8);
-        o->pos.vx += a0->h1C << 12;
-        o->pos.vz = a0->w18 * rsin(a0->h8);
-        o->pos.vz += a0->h20 << 12;
+        o->pos.vx = a0->radius * rcos(a0->angle);
+        o->pos.vx += a0->x << 12;
+        o->pos.vz = a0->radius * rsin(a0->angle);
+        o->pos.vz += a0->z << 12;
     }
 }
 

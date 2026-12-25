@@ -8,77 +8,27 @@ enum {
 };
 
 typedef struct {
-    u16 h0, h2;
-    SVECTOR a;
-    SVECTOR b;
-    u16 h14, h16;
+    u16 time, duration;
+    SVECTOR speedFrom;
+    SVECTOR speedTo;
+    u16 sizeFrom, sizeTo;    /* 0x14 */
 } Tk;
 typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
-typedef struct {
-    s32 w0, w4, w8;
+    s32 next, name, flags;
 } El;
 typedef struct {
-    s32 w0, w4, w8;
+    s32 x, y, z;
     u8 padC[0x10];
-    El *w1C;
+    El *res;              /* 0x1C */
     u8 pad20[0x30];
-    s16 h50;
+    s16 scaleX;           /* 0x50 */
     u8 pad52[0x16];
-    s16 h68, h6A, h6C;
+    s16 colorR, colorG, colorB; /* 0x68 */
 } Ob;
 typedef struct {
-    s16 h0, h2;
-    u16 h4, h6;
+    s16 code, h2;
+    u16 funcLow, funcHigh;
 } Op;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4_2;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    u8 r1, g1, b1, p1;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    u8 r2, g2, b2, p2;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 p3;
-    u8 r3, g3, b3, p4;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 p5;
-} Gt;
 typedef struct {
     u8 u0, v0, u1, v1, u2, v2;
     s16 i2, i0, i1;
@@ -124,16 +74,16 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_TARGET_LUSTER:
         taskEndAllOf(wobbleChangeTask);
         t = taskAllocMust(0x18, wobbleChangeTask);
-        t->h0 = 0;
-        t->h2 = a->u[2];
-        t->h14 = *(u16 *)&gWobbleSize;
-        t->h16 = a->u[7];
-        t->a.vx = gWobbleSpeed.vx;
-        t->a.vy = gWobbleSpeed.vy;
-        t->a.vz = gWobbleSpeed.vz;
-        t->b.vx = a->u[4];
-        t->b.vy = a->u[5];
-        t->b.vz = a->u[6];
+        t->time = 0;
+        t->duration = a->u[2];
+        t->sizeFrom = *(u16 *)&gWobbleSize;
+        t->sizeTo = a->u[7];
+        t->speedFrom.vx = gWobbleSpeed.vx;
+        t->speedFrom.vy = gWobbleSpeed.vy;
+        t->speedFrom.vz = gWobbleSpeed.vz;
+        t->speedTo.vx = a->u[4];
+        t->speedTo.vy = a->u[5];
+        t->speedTo.vz = a->u[6];
         break;
     case EFC_NEGAPOSI:
         screenNegative(mode, a);
@@ -165,8 +115,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -179,8 +129,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -204,8 +154,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -220,9 +170,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -235,9 +185,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -251,16 +201,16 @@ void wobbleChangeTask(Tk *t) {
     s32 s;
 
     if (gFrames != 0) {
-        if ((s16)t->h2 != 0) {
-            v.vx = t->a.vx + (t->b.vx - t->a.vx) * (s16)t->h0 / (s16)t->h2;
-            v.vy = t->a.vy + (t->b.vy - t->a.vy) * (s16)t->h0 / (s16)t->h2;
-            v.vz = t->a.vz + (t->b.vz - t->a.vz) * (s16)t->h0 / (s16)t->h2;
-            s = (s16)t->h14 + ((s16)t->h16 - (s16)t->h14) * (s16)t->h0 / (s16)t->h2;
+        if ((s16)t->duration != 0) {
+            v.vx = t->speedFrom.vx + (t->speedTo.vx - t->speedFrom.vx) * (s16)t->time / (s16)t->duration;
+            v.vy = t->speedFrom.vy + (t->speedTo.vy - t->speedFrom.vy) * (s16)t->time / (s16)t->duration;
+            v.vz = t->speedFrom.vz + (t->speedTo.vz - t->speedFrom.vz) * (s16)t->time / (s16)t->duration;
+            s = (s16)t->sizeFrom + ((s16)t->sizeTo - (s16)t->sizeFrom) * (s16)t->time / (s16)t->duration;
         }
-        t->h0 += gFrames;
-        if ((s16)t->h2 < (s16)t->h0) {
-            v = t->b;
-            s = (s16)t->h16;
+        t->time += gFrames;
+        if ((s16)t->duration < (s16)t->time) {
+            v = t->speedTo;
+            s = (s16)t->sizeTo;
             taskFree(t);
         }
         gWobbleSize = s;
@@ -279,10 +229,10 @@ void particleLightVerts(Ob *o) {
     s32 q;
     s32 r;
 
-    v.vx = o->w0 >> 16;
-    v.vy = o->w4 >> 16;
-    v.vz = o->w8 >> 16;
-    r = (s16)(o->h50 / 6);
+    v.vx = o->x >> 16;
+    v.vy = o->y >> 16;
+    v.vz = o->z >> 16;
+    r = (s16)(o->scaleX / 6);
     q = -0x80;
     for (i = 0; i != gVertCount; i++) {
         s = &gWobbleVerts[i];
@@ -297,14 +247,14 @@ void particleLightVerts(Ob *o) {
             d /= r;
             c = d + 0x80;
             if (c < gVertColors[i].r) {
-                gVertColors[i].r = (o->h68 >> 4) * c / 128;
-                gVertColors[i].g = (o->h6A >> 4) * c / 128;
-                d = (o->h6C >> 4) * c;
+                gVertColors[i].r = (o->colorR >> 4) * c / 128;
+                gVertColors[i].g = (o->colorG >> 4) * c / 128;
+                d = (o->colorB >> 4) * c;
                 gVertColors[i].b = d / 128;
             }
         }
     }
-    if ((o->w1C->w8 & 0x3F) == 3) {
+    if ((o->res->flags & 0x3F) == 3) {
         particleDrawPictures((Particle *)o);
     }
 }
@@ -339,8 +289,8 @@ void programStart(void) {
         if ((e->name & 0xFFFFFF) == 0x2D2D2D) {
             o = particleFindCommand(((ParticleGen *)resourceData(e))->script, 0x48);
             if (o != 0) {
-                o->h4 = f;
-                o->h6 = f >> 16;
+                o->funcLow = f;
+                o->funcHigh = f >> 16;
             }
         }
     }
@@ -425,8 +375,8 @@ void actorDrawWobbling(Actor *o) {
     u32 j;
     s32 n, r, k;
     SVECTOR *v0, *v1, *v2, *v3, *t;
-    Gt *pk, *pk2;
-    F4_2 *pf;
+    POLY_GT4 *pk, *pk2;
+    POLY_F4 *pf;
     T3 *q3;
     T4 *q4;
     T5 *q5;

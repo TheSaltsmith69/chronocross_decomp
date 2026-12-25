@@ -7,13 +7,13 @@ enum {
 };
 
 typedef struct {
-    s16 x0, x2;
-    u16 x4, x6;
-    s32 x8, xC, x10;
+    s16 x, y;
+    u16 speedX, speedY;
+    s32 time, duration, color;    /* 0x08 */
 } S5EB4;
 typedef struct {
     s16 h0;
-    u16 h2;
+    u16 count;
 } Ev;
 typedef struct {
     u8 t0, t1, t2, len, r0, g0, b0, code;
@@ -21,7 +21,7 @@ typedef struct {
 } F4;
 typedef struct {
     u8 t0, t1, t2, len;
-    u32 w4;
+    u32 code;
 } Dm;
 
 extern u8 gEffectCommands[];
@@ -64,14 +64,14 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 /* A lens reflection ("renz") that moves across the screen. */
 void lensGlareTask(S5EB4 *a0) {
     Resource *r;
-    a0->x8 += gFrames;
+    a0->time += gFrames;
     r = resourceFind(0x15, 0x7A6E6572);
     if (r != 0) {
-        lensGlareDraw(resourceData(r), a0->x0, a0->x2, gOt, a0->x10);
+        lensGlareDraw(resourceData(r), a0->x, a0->y, gOt, a0->color);
     }
-    a0->x0 += a0->x4 * (u16)gFrames;
-    a0->x2 += a0->x6 * (u16)gFrames;
-    if (a0->xC < a0->x8) {
+    a0->x += a0->speedX * (u16)gFrames;
+    a0->y += a0->speedY * (u16)gFrames;
+    if (a0->duration < a0->time) {
         taskFree(a0);
     }
 }
@@ -123,7 +123,7 @@ static __inline__ void *al_h60C0(s32 n) {
 /* Draw the reflections in a line through the middle of the screen, and brighten the screen the more the closer the
  * light is to the middle. */
 void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
-    s32 n = e->h2;
+    s32 n = e->count;
     s32 dx, dy, sx, sy, i;
 
     if (x >= 0 && y >= 0 && x < 0x141 && y < 0xE1) {
@@ -185,7 +185,7 @@ void lensGlareDraw(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
             AddPrim(ot, p);
             q = al_h60C0(sizeof(Dm));
             q->len = 1;
-            q->w4 = 0xE1000220;
+            q->code = 0xE1000220;
             AddPrim(ot, q);
         }
     }

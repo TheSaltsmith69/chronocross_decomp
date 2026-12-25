@@ -1,7 +1,7 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetLineF4(u8 *p) {
-    p[3] = 6;
-    p[7] = 0x4C;
-    *(u32 *)(p + 0x18) = 0x55555555;
+void SetLineF4(LINE_F4 *p) {
+    p->tag.len = 6;
+    p->code = 0x4C;
+    p->pad = 0x55555555;
 }

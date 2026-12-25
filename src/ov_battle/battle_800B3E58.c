@@ -73,7 +73,7 @@ s32 trailAddPoints(TrailTask *t, s16 time, s16 frames);
 
 /* the first 0xB0 bytes of a Character */
 typedef struct { u8 b[0xB0]; } MonsterData;
-typedef struct { u8 pad0[0x1C]; u8 b1C, b1D; } TextureFile;
+typedef struct { u8 pad0[0x1C]; u8 color4Low, color4High; } TextureFile;
 typedef struct { BattleChar *c; s32 angle; } CharAngle;
 extern struct { u8 v; } gStatusRefresh; /* FAKE: as a struct the store stays in another order */
 
@@ -1849,9 +1849,9 @@ u8 fighterLoadTextures(void) {
         imagesLoad(gFighterModelFile, 1, id * 64 + 0x280, 0, 1, 0, id * 2 + 0xF0);
         f = (TextureFile *)gFighterModelFile;
     }
-    if (f->b1C != 0) {
+    if (f->color4Low != 0) {
         gNewModelHasEyes = 1;
-    } else if (f->b1D != 0) {
+    } else if (f->color4High != 0) {
         gNewModelHasEyes = 1;
     }
     if (gFighterLoad.mode != 0) {
@@ -7307,7 +7307,7 @@ void turnBegin(u8 a) {
 
 typedef struct {
     u8 pad0[0xEC];
-    u8 bEC, bED, bEE, targets[9];
+    u8 caster, caster2, caster3, targets[9]; /* 0xEC */
 } Casters; /* FAKE: gBattle from another start */
 
 /* Who acts and who are the targets, from bits. */
@@ -7329,7 +7329,7 @@ void actionSetFighters(u16 a0, u16 a1) {
     m = i;
     for (; i < 9; i++) {
         if (hasFighterBit(a0, i)) {
-            ((Casters *)((u8 *)&gBattle + n))->bEC = i;
+            ((Casters *)((u8 *)&gBattle + n))->caster = i;
             gCasters[gCasterCount] = i;
             n++;
             gCasterCount++;
@@ -8595,7 +8595,7 @@ typedef struct {
 } ColorFighter;
 typedef struct {
     u8 pad0[0x16];
-    u8 b16;
+    u8 twice;             /* 0x16 */
     u8 pad17[0x19];
 } BattleCharBytes;
 extern s16 monsterFormWords[] asm("gMonsterForms");
@@ -9706,7 +9706,7 @@ void effectPiggyBoink(void) {
         r = 2;
         g->boinkChance = 0;
     }
-    battleCharBytes[gHit.who].b16 = battleCharBytes[gHit.target].b16 = r - 1;
+    battleCharBytes[gHit.who].twice = battleCharBytes[gHit.target].twice = r - 1;
     hitElementKind();
     hitColors(1);
     hitPiggyBoinkStrength(r);

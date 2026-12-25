@@ -8,16 +8,12 @@ enum {
 };
 
 typedef struct {
-    s16 x0, x2;
-    s32 x4, x8;
-    u8 *wC;
-    s32 x10;
-    RECT r;
+    s16 time, line;
+    s32 speed, pos;
+    u8 *order;            /* 0x0C */
+    s32 number;           /* 0x10 */
+    RECT window;
 } Sl;
-typedef struct {
-    u8 pad0[0x10];
-    s32 x10;
-} S6368;
 
 extern s32 gReelSpeed;
 extern u8 gSlotOn;
@@ -76,19 +72,19 @@ void reelStep(Sl *s, s32 z) {
     RECT a, b;
     DR_MOVE *p;
     s32 c;
-    s16 k = s->x2 / 64;
+    s16 k = s->line / 64;
 
     k %= 21;
-    c = s->wC[k];
-    gReelResults[s->x10] = c;
+    c = s->order[k];
+    gReelResults[s->number] = c;
     a = gReelPictures[c];
     a.h = 1;
-    a.y += s->x2 % 64;
+    a.y += s->line % 64;
     p = (DR_MOVE *)gPacket;
     gPacket = (u8 *)p + 0x18;
-    SetDrawMove(p, &a, s->r.x, s->r.y + 0xBF);
+    SetDrawMove(p, &a, s->window.x, s->window.y + 0xBF);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, p);
-    b = s->r;
+    b = s->window;
     nw = (DR_MOVE *)gPacket;
     gPacket = (u8 *)nw + 0x18;
     b.h--;
@@ -96,18 +92,18 @@ void reelStep(Sl *s, s32 z) {
     b.y = y;
     SetDrawMove(nw, &b, b.x, y - 1);
     AddPrim((u8 *)gOt - (z * 4 - 0x4000) - 0x400, nw);
-    s->x2++;
+    s->line++;
 }
 
 /* A reel that spins at full speed. */
 void reelSpinTask(Sl *a0) {
     s32 k;
-    u32 v = a0->x8;
+    u32 v = a0->pos;
     u16 o = v >> 16;
-    a0->x0++;
-    v += a0->x4 * gFrames;
-    a0->x8 = v;
-    for (k = 0; o != (u32)a0->x8 >> 16; o++, k++) {
+    a0->time++;
+    v += a0->speed * gFrames;
+    a0->pos = v;
+    for (k = 0; o != (u32)a0->pos >> 16; o++, k++) {
         reelStep(a0, k);
     }
 }
@@ -117,21 +113,21 @@ void reelStopTask(Sl *t) {
     u16 i;
     u32 n;
 
-    t->x0++;
-    t->x4 -= gFrames * 0x600;
-    if ((u32)t->x4 <= 0xFFFF) {
-        t->x4 = 0x10000;
+    t->time++;
+    t->speed -= gFrames * 0x600;
+    if ((u32)t->speed <= 0xFFFF) {
+        t->speed = 0x10000;
     }
-    i = (u32)t->x8 >> 16;
-    t->x8 += t->x4 * gFrames;
+    i = (u32)t->pos >> 16;
+    t->pos += t->speed * gFrames;
     n = 0;
-    while (i != ((u32)t->x8 >> 16)) {
+    while (i != ((u32)t->pos >> 16)) {
         reelStep(t, n);
         i++;
         n++;
     }
-    n = (s16)(t->x2 % 64);
-    if ((n > 0x40 - gFrames || n < gFrames) && t->x4 == 0x10000) {
+    n = (s16)(t->line % 64);
+    if ((n > 0x40 - gFrames || n < gFrames) && t->speed == 0x10000) {
         taskFree(t);
     }
 }
@@ -144,29 +140,29 @@ void programStart(void) {
     timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
         p = taskAllocMust(0x1C, reelSpinTask);
-        p->x2 = 0;
-        p->x0 = 0;
-        p->wC = (u8 *)gReelOrders[i];
-        p->r.x = 0x1C0 + i * 0x20;
-        p->x10 = i;
-        p->r.y = 0x100;
-        p->r.w = 0x20;
-        p->x8 = 0;
-        p->r.h = 0xC0;
-        p->x4 = gReelSpeed;
+        p->line = 0;
+        p->time = 0;
+        p->order = (u8 *)gReelOrders[i];
+        p->window.x = 0x1C0 + i * 0x20;
+        p->number = i;
+        p->window.y = 0x100;
+        p->window.w = 0x20;
+        p->pos = 0;
+        p->window.h = 0xC0;
+        p->speed = gReelSpeed;
         reelSpinTask(p);
     }
 }
 
 void programFrame(void) {
-    S6368 *p;
+    Sl *p;
     if (gSlotOn == 0) {
         return;
     }
     p = 0;
     if (gReelsStopped < 3 && (gPadPressed & 0x20)) {
         while ((p = taskFindNext(p, reelSpinTask)) != 0) {
-            if (p->x10 == gReelsStopped) {
+            if (p->number == gReelsStopped) {
                 taskSetFunc(p, reelStopTask);
                 gReelsStopped++;
             }

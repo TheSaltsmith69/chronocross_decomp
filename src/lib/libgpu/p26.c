@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetTile(u8 *p) {
-    p[3] = 3;
-    p[7] = 0x60;
+void SetTile(TILE *p) {
+    p->tag.len = 3;
+    p->code = 0x60;
 }

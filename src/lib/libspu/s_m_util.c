@@ -1,24 +1,22 @@
-#include "common.h"
+#include "spu.h"
 
-typedef struct { u32 a, n; } Mm_hArea;
-extern Mm_hArea *_spu_memList_hArea asm("_spu_memList");
 s32 _SpuIsInAllocateArea(u32 a) {
     s32 i;
-    if (_spu_memList_hArea == 0) {
+    if (_spu_memList == 0) {
         return 0;
     }
     i = 0;
     while (1) {
-        if (!(_spu_memList_hArea[i].a & 0x80000000)) {
+        if (!(_spu_memList[i].addr & SPU_MEM_FREE)) {
             u32 v;
-            if (_spu_memList_hArea[i].a & 0x40000000) {
+            if (_spu_memList[i].addr & SPU_MEM_LAST) {
                 break;
             }
-            v = _spu_memList_hArea[i].a & 0xFFFFFFF;
+            v = _spu_memList[i].addr & SPU_MEM_ADDR;
             if (v >= a) {
                 return 1;
             }
-            if (a < v + _spu_memList_hArea[i].n) {
+            if (a < v + _spu_memList[i].size) {
                 return 1;
             }
         }
@@ -27,27 +25,24 @@ s32 _SpuIsInAllocateArea(u32 a) {
     return 0;
 }
 
-typedef struct { u32 a, n; } Mm_b;
-extern Mm_b *_spu_memList_b asm("_spu_memList");
-extern u32 _spu_mem_mode_plus_b asm("_spu_mem_mode_plus");
 s32 _SpuIsInAllocateArea_(u32 a) {
     s32 i;
-    a <<= _spu_mem_mode_plus_b;
-    if (_spu_memList_b == 0) {
+    a <<= _spu_mem_mode_plus;
+    if (_spu_memList == 0) {
         return 0;
     }
     i = 0;
     while (1) {
-        if (!(_spu_memList_b[i].a & 0x80000000)) {
+        if (!(_spu_memList[i].addr & SPU_MEM_FREE)) {
             u32 v;
-            if (_spu_memList_b[i].a & 0x40000000) {
+            if (_spu_memList[i].addr & SPU_MEM_LAST) {
                 break;
             }
-            v = _spu_memList_b[i].a & 0xFFFFFFF;
+            v = _spu_memList[i].addr & SPU_MEM_ADDR;
             if (v >= a) {
                 return 1;
             }
-            if (a < v + _spu_memList_b[i].n) {
+            if (a < v + _spu_memList[i].size) {
                 return 1;
             }
         }

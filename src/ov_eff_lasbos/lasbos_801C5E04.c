@@ -16,33 +16,27 @@ enum {
 
 typedef struct {
     s16 t, dur, h4, h6, ang, vel, acc, hE;
-    s32 w10, w14, w18;
+    s32 riseAccel, riseSpeed, radius; /* 0x10 */
     s16 cx, cy, cz, h22;
     SVECTOR rot;
     BattleChar *o;
 } Wk;
 typedef struct {
-    s32 w0;
-    SVECTOR *w4;
-    u8 pad8[0xA];
-    u16 h12, h14;
-} Mo;
-typedef struct {
     u8 pad0[0x94];
-    s32 x94, x98;
-    s16 x9C, x9E;
+    s32 drawFlags, mixWith;   /* 0x94 */
+    s16 mixTime, mixSpeed;     /* 0x9C */
 } Tk;
 typedef struct Nd {
     struct Nd *next;
-    u32 w4;
+    u32 prev;
 } Nd;
 typedef struct {
-    u32 w0, w4;
-    u32 f0 : 6;
-    u32 f6 : 1;
-    u32 f7 : 1;
-    u32 f8 : 6;
-    u32 f14 : 18;
+    u32 next, name;
+    u32 type : 6;
+    u32 inFile : 1;
+    u32 pointer : 1;
+    u32 owner : 6;
+    u32 rest : 18;
 } Hd;
 typedef struct {
     u16 type, arg;
@@ -77,14 +71,14 @@ typedef struct {
 } Quad;
 
 extern SVECTOR gHoleRect; /* part of the ground that is left out */
-extern Mo *gGround;
+extern Ground *gGround;
 extern s32 gPictureBuffer;
 extern u8 gEffectCommands[];
 extern Nd *gGroundBlock;
 extern Tk *gMixTask;
 extern Particle *gRing;
-extern Mo *gHoleModel;
-extern Mo *gHoleModel2;
+extern Model *gHoleModel;
+extern Model *gHoleModel2;
 extern s32 gHoleResource2;
 extern u16 gPaintDepth;
 extern s32 gPaintX;
@@ -135,12 +129,12 @@ s32 programMain(s32 mode, EffectMsg *a) {
             w->cy = pos.vy;
             w->cz = pos.vz;
             w->ang = ratan2((m->pos.vz >> 12) - pos.vz, (m->pos.vx >> 12) - pos.vx);
-            w->w18 = SquareRoot0((m->pos.vz >> 12) * (m->pos.vz >> 12) + (m->pos.vx >> 12) * (m->pos.vx >> 12));
+            w->radius = SquareRoot0((m->pos.vz >> 12) * (m->pos.vz >> 12) + (m->pos.vx >> 12) * (m->pos.vx >> 12));
             w->vel = -q->h[4];
             w->vel = -q->h[12] * i;
             w->acc = -q->h[5];
-            w->w10 = q->h[6];
-            w->w14 = q->h[7];
+            w->riseAccel = q->h[6];
+            w->riseSpeed = q->h[7];
             w->rot.vx = q->h[8];
             w->rot.vy = q->h[9];
             w->rot.vz = q->h[10];
@@ -185,10 +179,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         break;
     case EFC_RING_CLOSE_DEBUG:
         if (gMixTask != 0) {
-            gMixTask->x98 = gHoleResource2;
-            gMixTask->x9E = 0;
-            gMixTask->x9C = 0;
-            gMixTask->x94 |= 2;
+            gMixTask->mixWith = gHoleResource2;
+            gMixTask->mixSpeed = 0;
+            gMixTask->mixTime = 0;
+            gMixTask->drawFlags |= 2;
         } else {
             Resource *e = resourceFind(0xA, 0x616B7579);
             Tk *t;
@@ -200,9 +194,9 @@ s32 programMain(s32 mode, EffectMsg *a) {
             gRing = genNextParticle(0, resourceFind(0xA, 0x676E6972));
         }
         {
-            Mo *m = resourceData(resourceFind(0x13, 0));
+            Ground *m = resourceData(resourceFind(0x13, 0));
             gGround = m;
-            m->h12 |= 1;
+            m->flags |= 1;
         }
         groundPaintByName(0x72616E61, 0, 0);
         break;
@@ -218,10 +212,10 @@ s32 programMain(s32 mode, EffectMsg *a) {
         imagesLoadFile(a->h[4] * 3 + 2, (SectorBuffer *)gPictureBuffer, 0, 0, 0, 0, 0, 0, 0);
         break;
     case EFC_BG_PRD_READ: {
-        Mo *m = gGround;
+        Ground *m = gGround;
         if (m != 0) {
             gGround = 0;
-            m->h12 &= 0xFFFE;
+            m->flags &= 0xFFFE;
         }
         taskEndAllOf(particleCopyColor);
         if (gMixTask != 0) {
@@ -245,17 +239,17 @@ s32 programMain(s32 mode, EffectMsg *a) {
         fileUseAll(gGroundFile);
         fileDropAfterDraw(gGroundFile);
         fileMakeAll(gGroundFile);
-        h = (Hd *)((((gGroundBlock->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
+        h = (Hd *)((((gGroundBlock->prev & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n = memSize(h);
         if (n >= 0x11) {
             h = (Hd *)memAllocAt(n, h);
             memClear(h, 0xC);
             resourceInit((Resource *)h);
-            h->w4 = 0x6C6C6966;
-            h->f0 = 7;
-            h->f7 = 1;
+            h->name = 0x6C6C6966;
+            h->type = 7;
+            h->pointer = 1;
             resourceAdd((Resource *)h, 0);
-            h->f8 = ((Hd *)gGroundFile)->f0;
+            h->owner = ((Hd *)gGroundFile)->type;
         }
         if (gPictureBuffer != 0) {
             memFree((void *)gPictureBuffer);
@@ -290,10 +284,10 @@ void particleMixTask(s16 *a0) {
         taskFree(a0);
     }
     if (gMixTask != 0) {
-        gMixTask->x98 = gHoleResource2;
-        gMixTask->x9E = 0;
-        gMixTask->x9C = s;
-        gMixTask->x94 |= 2;
+        gMixTask->mixWith = gHoleResource2;
+        gMixTask->mixSpeed = 0;
+        gMixTask->mixTime = s;
+        gMixTask->drawFlags |= 2;
     }
 }
 
@@ -590,7 +584,7 @@ void groundPaintByName(s32 arg0, s32 arg1, s32 arg2) {
 void programStart(void) {
     s32 unused[8];
     s32 i, e, r;
-    Mo *m;
+    Model *m;
 
     gPauseAllowed = 0;
     toolsAddCommands(gEffectCommands);
@@ -601,8 +595,8 @@ void programStart(void) {
     gHoleResource2 = e;
     m = resourceData((Resource *)e);
     gHoleModel2 = m;
-    for (i = 0; i != m->h14; i++) {
-        SVECTOR *v = &m->w4[i];
+    for (i = 0; i != m->nverts; i++) {
+        SVECTOR *v = &m->verts[i];
         r = ratan2(v->vz, v->vx);
         if (SquareRoot0(v->vz * v->vz + v->vx * v->vx) < 0x1000) {
             s32 t, u;
@@ -613,9 +607,9 @@ void programStart(void) {
         }
     }
     {
-        Mo *q = resourceData(resourceFind(0x13, 0));
+        Ground *q = resourceData(resourceFind(0x13, 0));
         gGround = q;
-        q->h12 |= 1;
+        q->flags |= 1;
     }
     if (gMixTask == 0) {
         e = (s32)resourceFind(0xA, 0x616B7579);
@@ -691,7 +685,7 @@ void whirlTask(Wk *o) {
     if (gFrames != 0) {
         m = o->o->actor;
         if (o->dur != 0) {
-            r = o->w18 - o->w18 * o->t / o->dur;
+            r = o->radius - o->radius * o->t / o->dur;
         }
         o->t += gFrames;
         if (o->dur < o->t) {
@@ -702,8 +696,8 @@ void whirlTask(Wk *o) {
         for (i = 0; i != n; i++) {
             o->ang += o->vel >> 4;
             o->vel += o->acc;
-            m->pos.vy -= o->w14 << 6;
-            o->w14 += o->w10;
+            m->pos.vy -= o->riseSpeed << 6;
+            o->riseSpeed += o->riseAccel;
             m->rot.vx += o->rot.vx;
             m->rot.vy += o->rot.vy;
             m->rot.vz += o->rot.vz;
@@ -720,7 +714,7 @@ void programFrame(void) { SVECTOR v; if (gGround != NULL) { v = gHoleRect; SetRo
 void programEnd(void) {
     toolsRemoveCommands(gEffectCommands);
     if (gGround != NULL) {
-        gGround->h12 = (u16) (gGround->h12 & 0xFFFE);
+        gGround->flags = (u16) (gGround->flags & 0xFFFE);
     }
     taskEndAllOf(particleCopyColor);
     gPauseAllowed = 1;

@@ -1,7 +1,5 @@
-#include "common.h"
+#include "spu.h"
 
-extern s32 _spu_trans_mode;
-extern s32 _spu_transMode;
 void SpuSetTransferMode(s32 mode) {
     s32 v;
     switch (mode) {

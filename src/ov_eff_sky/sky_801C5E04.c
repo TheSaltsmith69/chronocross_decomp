@@ -8,37 +8,11 @@ enum {
 };
 
 typedef struct {
-    u16 h0, h2;
+    u16 time, duration;
     CVECTOR from;
     CVECTOR to;
-    BattleChar *wC;
+    BattleChar *target;   /* 0x0C */
 } F2CD70;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} FT4;
-typedef struct {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0, x1, y1, x2, y2, x3, y3;
-} F4;
-typedef struct {
-    u8 t[3];
-    u8 len;
-    u32 code[2];
-} Stp;
 
 extern u8 gEffectCommands[];
 
@@ -59,13 +33,13 @@ s32 programMain(s32 mode, EffectMsg *a) {
     switch (mode) {
     case EFC_ENBOS:
         t = taskAllocMust(0x10, colorFadeTask);
-        t->h0 = 0;
-        t->h2 = a->u[2];
+        t->time = 0;
+        t->duration = a->u[2];
         t->to.r = a->b[8];
         t->to.g = a->b[9];
         t->to.b = a->b[10];
         ac = lookupCaster(-1);
-        t->wC = ac;
+        t->target = ac;
         k = ac->actor;
         t->from.r = k->color.r;
         t->from.g = k->color.g;
@@ -96,14 +70,14 @@ void colorFadeTask(F2CD70 *arg0) {
     CVECTOR c;
     Actor *o;
     if (gFrames != 0) {
-        o = arg0->wC->actor;
-        if ((s16)arg0->h2 != 0) {
-            c.r = arg0->from.r + (arg0->to.r - arg0->from.r) * (s16)arg0->h0 / (s16)arg0->h2;
-            c.g = arg0->from.g + (arg0->to.g - arg0->from.g) * (s16)arg0->h0 / (s16)arg0->h2;
-            c.b = arg0->from.b + (arg0->to.b - arg0->from.b) * (s16)arg0->h0 / (s16)arg0->h2;
+        o = arg0->target->actor;
+        if ((s16)arg0->duration != 0) {
+            c.r = arg0->from.r + (arg0->to.r - arg0->from.r) * (s16)arg0->time / (s16)arg0->duration;
+            c.g = arg0->from.g + (arg0->to.g - arg0->from.g) * (s16)arg0->time / (s16)arg0->duration;
+            c.b = arg0->from.b + (arg0->to.b - arg0->from.b) * (s16)arg0->time / (s16)arg0->duration;
         }
-        arg0->h0 += gFrames;
-        if ((s16)arg0->h2 < (s16)arg0->h0) {
+        arg0->time += gFrames;
+        if ((s16)arg0->duration < (s16)arg0->time) {
             c = arg0->to;
             taskFree(arg0);
         }
@@ -175,8 +149,8 @@ void screenNegative(s32 arg0, EffectMsg *arg1)
 void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
-    FT4 *p;
-    F4 *f;
+    POLY_FT4 *p;
+    POLY_F4 *f;
     DR_MOVE *m;
     u32 *ot;
     s32 i;
@@ -189,8 +163,8 @@ void screenNegativeTask(s16 *a0) {
         return;
     }
     for (i = 4; i >= 0; i--) {
-        p = (FT4 *)gPacket;
-        gPacket += sizeof(FT4);
+        p = (POLY_FT4 *)gPacket;
+        gPacket += sizeof(POLY_FT4);
         SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
@@ -214,8 +188,8 @@ void screenNegativeTask(s16 *a0) {
         p->y3 = env.disp.h;
         p->tpage = GetTPage(2, 2, 0x1C0, 0x100);
         AddPrim(ot, p);
-        f = (F4 *)gPacket;
-        gPacket += sizeof(F4);
+        f = (POLY_F4 *)gPacket;
+        gPacket += sizeof(POLY_F4);
         SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
@@ -230,9 +204,9 @@ void screenNegativeTask(s16 *a0) {
         f->y3 = env.disp.h;
         AddPrim(ot, f);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000000;
             s->code[1] = 0;
             AddPrim(ot, s);
@@ -245,9 +219,9 @@ void screenNegativeTask(s16 *a0) {
         SetDrawMove(m, &rc, 0x1C0, 0x100);
         AddPrim(ot, m);
         {
-            Stp *s = (Stp *)gPacket;
-            gPacket += sizeof(Stp);
-            s->len = 2;
+            DR_STP *s = (DR_STP *)gPacket;
+            gPacket += sizeof(DR_STP);
+            s->tag.len = 2;
             s->code[0] = 0xE6000001;
             s->code[1] = 0;
             AddPrim(ot, s);

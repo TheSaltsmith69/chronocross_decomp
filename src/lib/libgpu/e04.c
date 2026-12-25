@@ -1,8 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-typedef struct { s16 x, y, w, h; } RECT_d;
-typedef struct { RECT_d disp; RECT_d screen; u8 isinter, isrgb24, pad0, pad1; } DISPENV_d;
-DISPENV_d *SetDefDispEnv(DISPENV_d *env, s32 x, s32 y, s32 w, s32 h) {
+DISPENV *SetDefDispEnv(DISPENV *env, s32 x, s32 y, s32 w, s32 h) {
     env->disp.x = x;
     env->disp.y = y;
     env->disp.w = w;

@@ -87,19 +87,15 @@ typedef struct {
     s32 timer, delay;
 } Spark2;
 typedef struct {
-    s32 w0, w4;
+    s32 w0, second;
 } Bf;
 typedef struct {
     Actor *q;
 } Mp;
 typedef struct {
-    s32 w0, w4;
-    Bf *w8;
+    s32 number, step;
+    Bf *data;             /* 0x08 */
 } Hn;
-typedef struct {
-    u8 pad0[0x12];
-    s16 h12;
-} Tg;
 typedef struct {
     s32 v[8];
 } B32;
@@ -149,7 +145,7 @@ extern u16 gHalfUvs[2][5]; /* places in the texture */
 extern u16 gEdgeUvA;
 extern Actor *gCasterActors[];
 extern BattleChar *gWho; /* the character being worked on */
-extern Tg *gGround;
+extern Ground *gGround;
 extern s32 gOldFormHeight;
 extern s32 gNewFormHeight;
 extern Mp gNewForm;
@@ -1393,7 +1389,7 @@ void newFormLoad(s32 n)
   }
   else
   {
-    imagesLoad((Bf *) (b->w4 + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+    imagesLoad((Bf *) (b->second + ((s32) b)), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
   }
   memFree(b);
   k = n << 1;
@@ -1463,23 +1459,23 @@ void newFormLoadTask(Hn *p) {
     Actor **nv;
 
     if (filesLoading() == 0) {
-        if (p->w4 == 0) {
-            if (p->w0 >= 0x40) {
-                imagesLoad(p->w8, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+        if (p->step == 0) {
+            if (p->number >= 0x40) {
+                imagesLoad(p->data, 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             } else {
-                imagesLoad((Bf *)(p->w8->w4 + (s32)p->w8), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
+                imagesLoad((Bf *)(p->data->second + (s32)p->data), 1, 0x1C0, 0x100, 1, 0x100, 0xEA);
             }
             DrawSync(0);
-            memFree(p->w8);
-            p->w4++;
+            memFree(p->data);
+            p->step++;
             fileSetDirectory(0xE);
-            n = fileSize(p->w0 * 3 + 3);
+            n = fileSize(p->number * 3 + 3);
             memNameNext(gNewFormMemName);
-            p->w8 = memAlloc(n, 1, 6);
-            fileLoad(p->w0 * 3 + 3, p->w8, 0);
+            p->data = memAlloc(n, 1, 6);
+            fileLoad(p->number * 3 + 3, p->data, 0);
         } else {
-            actorFileToPointers(p->w8);
-            actorSetTexture(gNewForm.q = actorCreate(p->w8, 1), 1, 0, 0x1C0, 0x100);
+            actorFileToPointers(p->data);
+            actorSetTexture(gNewForm.q = actorCreate(p->data, 1), 1, 0, 0x1C0, 0x100);
             nv = &gNewForm.q;
             actorSetClut(gNewForm.q, 0x100, 0xEA);
             actorSetMotionSpeed(gNewForm.q, 0x40);
@@ -1493,7 +1489,7 @@ void newFormLoadTask(Hn *p) {
             gNewFormHeight = -v.vy;
             effectScriptStart();
             gNewFormLoaded = 1;
-            gNewFormFile = p->w8;
+            gNewFormFile = p->data;
             taskFree(p);
             semaphoreDown();
         }
@@ -1511,7 +1507,7 @@ void programStart(void) {
     e = 0;
     while ((e = resourceFindNext(e, 0x13, 0)) != 0) {
         gGround = resourceData(e);
-        gGround->h12 = 0;
+        gGround->flags = 0;
     }
     for (i = 0; i < 1; i++) {
         gWho = lookupCaster(i);
@@ -1524,14 +1520,14 @@ void programStart(void) {
     gOldFormHeight = -v.vy;
     taskEndAllOf(newFormLoadTask);
     t = taskAllocMust(0xC, newFormLoadTask);
-    t->w4 = 0;
-    t->w0 = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
+    t->step = 0;
+    t->number = ((u16 *)((BattleChar *(*)())lookupAction)())[1] & 0x7FFF;
     fileSetDirectory(0xE);
     semaphoreUp();
-    n = fileSize(t->w0 * 3 + 2);
+    n = fileSize(t->number * 3 + 2);
     memNameNext(gMotionMemName);
-    t->w8 = memAlloc(n, 1, 6);
-    fileLoad(t->w0 * 3 + 2, t->w8, 0);
+    t->data = memAlloc(n, 1, 6);
+    fileLoad(t->number * 3 + 2, t->data, 0);
     gUnusedBA0C = 0;
     toolsAddCommands(gEffectCommands);
 }

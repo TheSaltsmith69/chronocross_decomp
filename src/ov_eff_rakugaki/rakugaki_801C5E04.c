@@ -12,7 +12,7 @@ typedef struct {
 } M8;
 typedef struct {
     s32 w0;
-    s32 *w4;
+    s32 *meshes;
 } Oj;
 typedef struct {
     s32 col;
@@ -267,7 +267,7 @@ void vertexToUv(s8 *ox, s8 *oy, SVECTOR *in) { SVECTOR v; v.vx = in->vx; v.vy = 
 
 /* The box around all vertices. */
 void vertsBox(Oj **o, SVECTOR *v, SVECTOR *lo, SVECTOR *hi) {
-    s32 *p = (*o)->w4;
+    s32 *p = (*o)->meshes;
     s32 n = *p++;
     s32 c, k;
     s32 *q, *h;

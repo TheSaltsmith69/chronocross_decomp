@@ -1,7 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-typedef struct { s16 x, y, w, h; } RECT_sm;
-void SetDrawMode(u8 *p, s32 dfe, s32 dtd, s32 tpage, RECT_sm *tw) {
+void SetDrawMode(u8 *p, s32 dfe, s32 dtd, s32 tpage, RECT *tw) {
     p[3] = 2;
     *(u32 *)(p + 4) = 0xE1000000 | (dtd ? 0x200 : 0) | (dfe ? 0x400 : 0) | (tpage & 0x9FF);
     if (tw) {

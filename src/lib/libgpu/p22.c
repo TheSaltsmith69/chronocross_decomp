@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetSprt(u8 *p) {
-    p[3] = 4;
-    p[7] = 0x64;
+void SetSprt(SPRT *p) {
+    p->tag.len = 4;
+    p->code = 0x64;
 }

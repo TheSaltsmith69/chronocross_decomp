@@ -1,6 +1,6 @@
-#include "common.h"
+#include "gpu.h"
 
-void SetPolyG4(u8 *p) {
-    p[3] = 8;
-    p[7] = 0x38;
+void SetPolyG4(POLY_G4 *p) {
+    p->tag.len = 8;
+    p->code = 0x38;
 }

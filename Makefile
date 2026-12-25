@@ -250,6 +250,7 @@ $(BUILD)/%.o: %.c
 
 # No per-file dependency tracking: rebuild every C object when a header changes
 $(C_FILES:%.c=$(BUILD)/%.o): $(wildcard include/*.h)
+$(filter $(BUILD)/src/lib/%,$(C_FILES:%.c=$(BUILD)/%.o)): $(wildcard src/lib/*/*.h)
 
 $(BUILD)/%.o: %.bin
 	@mkdir -p $(dir $@)

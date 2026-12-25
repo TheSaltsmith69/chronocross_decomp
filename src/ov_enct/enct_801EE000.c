@@ -23,7 +23,7 @@ typedef struct {
 
 /* The script file of an encounter. */
 typedef struct {
-    s32 w0;
+    s32 count;
     ScriptFile *scripts;
     TextEntry *texts;
 } EncounterFile;
@@ -31,7 +31,7 @@ typedef struct {
 /* The start of a TIM file. */
 typedef struct {
     u8 pad0[0x1C];
-    u8 b1C, b1D;
+    u8 color4Low, color4High;    /* 0x1C */
 } ModelImage;
 
 #define FILE_FORMATIONS 0x87
@@ -419,7 +419,7 @@ void enctEquipmentAdd(u8 n) {
 /* BattleChar.flags when a fighter comes in. */
 typedef struct {
     u8 pad0[0x14];
-    u32 f0 : 1, f1 : 1, f2 : 2, number : 3, f7 : 25;
+    u32 dead : 1, f1 : 1, f2 : 2, number : 3, rest : 25;
 } NewCharBits;
 
 /* Enter a fighter into the list that the effects use. */
@@ -536,7 +536,7 @@ void enctLoadMember(u8 n, u8 who) {
         imagesLoad(q, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = q;
     }
-    if (((ModelImage *)v)->b1C != 0 || ((ModelImage *)v)->b1D != 0) {
+    if (((ModelImage *)v)->color4Low != 0 || ((ModelImage *)v)->color4High != 0) {
         gModelHasEyes = 1;
     }
     enctEquipmentLookUp(n);
@@ -892,7 +892,7 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             gMonsterTextures[slot * 2 + 1].y = slot * 2 + 246;
             v = image;
         }
-        if (((ModelImage *)v)->b1C != 0 || ((ModelImage *)v)->b1D != 0) {
+        if (((ModelImage *)v)->color4Low != 0 || ((ModelImage *)v)->color4High != 0) {
             gModelHasEyes = 1;
         }
         if (p->c.weapon != 0 && p->c.hasWeapon != 0) {

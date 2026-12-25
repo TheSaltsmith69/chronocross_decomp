@@ -11,7 +11,7 @@ typedef struct {
     s32 data;
 } Cmd;
 typedef struct {
-    s32 f0;
+    s32 c;
     u8 uv0[2];
     u16 clut;
     u8 uv1[2];
@@ -20,7 +20,7 @@ typedef struct {
     u16 i2, i0, i1;
 } Tri;
 typedef struct {
-    u16 f0, clut, f4, tpage;
+    u16 uv0, clut, uv1, tpage;
     u8 pad8[0x14];
 } Cell;
 typedef struct {
@@ -38,23 +38,23 @@ typedef struct {
     u16 count;
 } Mesh_cent;
 typedef struct {
-    u16 h0, h2, h4, h6;
-    u8 p8[0x10];
-    s32 w18, w1C, w20;
+    u16 time, wait, duration, h6;
+    u8 center[0x10];
+    s32 x, y, z;      /* 0x18 */
     u8 pad24[0x14];
-    Model *w38;
+    Model *model;         /* 0x38 */
     u8 pad3C[0xC];
-    s32 w48;
+    s32 dustMade;         /* 0x48 */
 } Ob;
 typedef struct {
-    s16 h0, h2, h4, h6;
-    u8 p8[0x10];
-    VECTOR v18;
-    s16 h28, h2A, h2C, h2E;
-    SVECTOR v30;
-    s32 w38, w3C;
-    s16 h40, h42, h44, h46;
-    s32 w48;
+    s16 time, wait, duration, h6;
+    u8 center[0x10];
+    VECTOR pos;           /* 0x18 */
+    s16 rotX, rotY, rotZ, pad2E; /* 0x28 */
+    SVECTOR speed;        /* 0x30 */
+    s32 model, number;       /* 0x38 */
+    s16 colorR, colorG, colorB, pad46; /* 0x40 */
+    s32 dustMade;         /* 0x48 */
 } Tk;
 typedef struct {
     u16 x, y, z, w;
@@ -63,20 +63,14 @@ typedef struct {
     u8 r, g, b;
 } C3;
 typedef struct {
-    s32 w0, w4;
+    s32 next, name;
     u32 a : 7;
-    u32 f7 : 1;
-    u32 c : 6;
-    u32 sz : 17;
-    u32 f31 : 1;
-    s32 d[1];
+    u32 pointer : 1;
+    u32 owner : 6;
+    u32 size : 17;
+    u32 ready : 1;
+    s32 data[1];
 } Nh;
-typedef struct {
-    u8 pad0[0x12];
-    s16 h12;
-    s32 w14, w18;
-    s16 h1C;
-} Hd;
 
 extern MATRIX gIdentity;
 extern SVECTOR gCrackSpeed;
@@ -93,18 +87,18 @@ extern s32 gPaintZ;
 extern s32 gPaintMode;
 extern Actor *gCasterActor;
 extern BattleChar *gWho; /* the character being worked on */
-extern Hd *gGround;
+extern Ground *gGround;
 extern Model *gCrackModel;
 extern Resource *gFoundResource;
 extern s32 gCommandFrames; /* and how many it takes */
 extern C3 gPieceColor;
 void resourceMake(Nh *);
 void modelFileToPointers(void *);
-void modelFileToOffsets(Hd *);
+void modelFileToOffsets(void *);
 void modelSetColor(Model *, u8 *);
 void programStart(void);
 
-void groundPaintModel(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4);
 void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
 void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
 void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
@@ -148,7 +142,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void groundPaintModel(Model *obj, Hd *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Model *obj, Ground *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -463,12 +457,12 @@ void groundPieceTask(Ob *p) {
 
     memset(&r, 0, 8);
     memset(&v, 0, 16);
-    p->h0 += gFrames;
-    if (p->h2 < p->h0) {
-        v.vx = p->w18 >> 4;
-        v.vy = p->w1C >> 4;
-        v.vz = p->w20 >> 4;
-        if (p->w48 == 0) {
+    p->time += gFrames;
+    if (p->wait < p->time) {
+        v.vx = p->x >> 4;
+        v.vy = p->y >> 4;
+        v.vz = p->z >> 4;
+        if (p->dustMade == 0) {
             gFoundResource = resourceFind(0xA, 0x6B6F6D73);
             if (gFoundResource != 0) {
                 a.vx = v.vx;
@@ -476,7 +470,7 @@ void groundPieceTask(Ob *p) {
                 a.vz = v.vz;
                 genSetPos(gFoundResource, &a);
                 genMakeParticle(resourceData(gFoundResource));
-                p->w48 = 1;
+                p->dustMade = 1;
             }
             gFoundResource = resourceFind(0xA, ((rand() % 3 + '0') << 24) | 0x313068);
             if (gFoundResource != 0) {
@@ -485,15 +479,15 @@ void groundPieceTask(Ob *p) {
                 b.vz = v.vz;
                 genSetPos(gFoundResource, &b);
                 genMakeParticle(resourceData(gFoundResource));
-                p->w48 = 1;
+                p->dustMade = 1;
             }
         }
-        modelRotateAbout((VECTOR *)p->p8, &r, &v);
-        p->w38->depth = 0x32;
-        modelSetColor(p->w38, (u8 *)&gPieceColor);
-        modelDraw(p->w38, gOt);
+        modelRotateAbout((VECTOR *)p->center, &r, &v);
+        p->model->depth = 0x32;
+        modelSetColor(p->model, (u8 *)&gPieceColor);
+        modelDraw(p->model, gOt);
     }
-    if (p->h0 > p->h4) {
+    if (p->time > p->duration) {
         taskFree(p);
     }
 }
@@ -502,22 +496,22 @@ void groundPieceStart(s32 u, s32 a, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, 
     Tk *t = taskAlloc(0x4C, groundPieceTask);
 
     if (t != 0) {
-        t->h0 = 0;
-        t->h2 = d;
-        t->h4 = e;
+        t->time = 0;
+        t->wait = d;
+        t->duration = e;
         t->h6 = f;
-        t->w38 = a;
-        meshCenter((Mesh_cent *)a, (s32 *)t->p8);
-        t->v30 = *r;
-        t->v18 = *p;
-        t->h28 = 0;
-        t->h2A = 0;
-        t->h2C = 0;
-        t->h40 = 0x800;
-        t->h42 = 0x800;
-        t->h44 = 0x800;
-        t->w3C = g;
-        t->w48 = 0;
+        t->model = a;
+        meshCenter((Mesh_cent *)a, (s32 *)t->center);
+        t->speed = *r;
+        t->pos = *p;
+        t->rotX = 0;
+        t->rotY = 0;
+        t->rotZ = 0;
+        t->colorR = 0x800;
+        t->colorG = 0x800;
+        t->colorB = 0x800;
+        t->number = g;
+        t->dustMade = 0;
     }
 }
 
@@ -588,10 +582,10 @@ void programStart(void) {
     r = 0;
     while ((r = (Nh *)resourceFindNext((Resource *)r, 0x13, 0)) != 0) {
         gGround = resourceData((Resource *)r);
-        gGround->h12 = 0;
-        gGround->h1C = 100;
+        gGround->flags = 0;
+        gGround->depth = 100;
     }
-    e = particleFindCommand((u8 *)((Hd *)resourceData(resourceFind(0xA, 0x676E6972)))->w14, 0x20);
+    e = particleFindCommand((u8 *)((ParticleGen *)resourceData(resourceFind(0xA, 0x676E6972)))->script, 0x20);
     c.x = e->y;
     c.y = e->z;
     c.z = e->w;
@@ -600,16 +594,16 @@ void programStart(void) {
     gPieceColor.b = c.z >> 4;
     for (i = 0; i < 30; i++) {
         r = (Nh *)resourceFind(2, ((rand() % 3 + 0x30) << 24) | 0x303062);
-        n = r->sz * 4;
+        n = r->size * 4;
         modelFileToOffsets(resourceData((Resource *)r));
         n += 0xC;
         d = memAlloc(n, 1, 6);
         memcpy(d, r, n);
-        d->f31 = 0;
-        d->f7 = 0;
-        d->w4 = 0x30003062 + ((i + 0x31) << 16);
-        d->w0 = 0;
-        modelFileToPointers(d->d);
+        d->ready = 0;
+        d->pointer = 0;
+        d->name = 0x30003062 + ((i + 0x31) << 16);
+        d->next = 0;
+        modelFileToPointers(d->data);
         resourceAdd((Resource *)d, 0);
         resourceMake(d);
         modelFileToPointers(resourceData((Resource *)r));
