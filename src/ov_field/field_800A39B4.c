@@ -775,7 +775,7 @@ void areaSetUp(void) {
     }
     D_800E3D48 = *D_800E2588;
     D_800E546C = 1;
-    func_800C882C();
+    scriptsStartArea();
     D_800E546C = 0;
     D_8006B390 = (u8 *)D_800E41C0;
     dbgSetNarrow(1);
@@ -848,7 +848,7 @@ void fieldStateClear(void) {
     for (i = 0; i < 0x20; i++) {
         D_800E39C0[i] = 0;
     }
-    func_800C9728();
+    whiteListClear();
     ailmentsSpeedPrepare();
     D_8007E69E = 0;
     loadingSet(1);
@@ -1411,7 +1411,7 @@ s32 fieldFrame(void) {
         D_800E2508.objects[i].w270.w &= ~0x10000;
     }
     for (i = 0; i < D_1F800010; i++) {
-        func_800C850C();
+        scriptsRunAll();
         objectsMove();
         leaderTouch(D_800E3A50.leader);
         func_800D664C();
@@ -1906,7 +1906,7 @@ s32 fieldMenuOpen(void) {
             case 3:
             case 0x30:
                 if (D_800E39E1 != 0) {
-                    func_800CCB38();
+                    evGameReset();
                     saveDataInitNewGame();
                     D_8006EBC8.recruited[0] = 0;
                     newGamePlusInit();
@@ -2514,7 +2514,7 @@ void areaTexturesLoad(void) {
     }
     DrawSync(0);
     memFree(D_800724E8);
-    func_800C978C();
+    whiteListApply();
 }
 
 /* Unpack the images and the sounds that are always needed in the field. */
@@ -9273,7 +9273,7 @@ void partyObjectStart(s32 character) {
                 D_1F800004->pc = scriptGetEntry(i, 0);
                 D_800E6478 = 0;
                 D_800E6484 = 1;
-                func_800CED44(0xFFFF);
+                scriptRunCommands(0xFFFF);
                 D_1F800004->x.w = D_800E2508.objects[D_800E3A50.leader].x.w;
                 D_1F800004->y.w = D_800E2508.objects[D_800E3A50.leader].y.w;
                 D_1F800004->z.w = D_800E2508.objects[D_800E3A50.leader].z.w;
@@ -11768,7 +11768,7 @@ s32 objectSay(s32 object, s32 unused) {
 }
 
 /* Does any object hold the leader? */
-void func_800C8478(void) {
+void leaderHeldCheck(void) {
     s32 i;
 
     D_800E3A50.bits.bit.leaderHeld = 0;
@@ -11780,12 +11780,12 @@ void func_800C8478(void) {
 }
 
 /* Run the scripts of all objects for this frame. Of the scripts of an object the one with the lowest priority number runs, up to 8 commands; script 1 if there is none. */
-void func_800C850C(void) {
+void scriptsRunAll(void) {
     s32 i, j, m;
 
     D_800E14CC = -1;
     D_800E6408 += (rand() & 0x1F) + 0x20;
-    func_800C8478();
+    leaderHeldCheck();
     for (i = 0; i < D_800E2508.nobjects; i++) {
         if (i == D_800724F0[0] || i == D_800724F0[1] || i == D_800724F0[2]) {
             D_800E2508.objects[i].w38 &= 0xFFF7FF3F;
@@ -11823,16 +11823,16 @@ void func_800C850C(void) {
                 if (D_1F800004->w270.bit.b7 == 1 && D_1F800004->scripts[D_1F800004->slot].entry == 2) {
                     D_1F800004->w270.bit.b7 = 0;
                 }
-                func_800CED44(8);
+                scriptRunCommands(8);
                 D_1F800004->scripts[D_1F800004->slot].pc = D_1F800004->pc;
             }
         }
     }
-    func_800C8478();
+    leaderHeldCheck();
 }
 
 /* A new area: start the scripts of all objects (script 0 runs until it ends) and place the party. */
-void func_800C882C(void) {
+void scriptsStartArea(void) {
     s32 i, object;
 
     D_800E3A50.leader = 0;
@@ -11857,7 +11857,7 @@ void func_800C882C(void) {
         D_800E6474 = i;
         D_800E6478 = 0;
         D_1F800004 = &D_800E2508.objects[i];
-        func_800CED44(0xFFFF);
+        scriptRunCommands(0xFFFF);
         if (D_800E2508.objects[i].motion == -1) {
             D_800E2508.objects[i].motion = D_800E2508.objects[i].standMotion;
             D_800E2508.objects[i].w274.w |= 0x100;
@@ -11910,7 +11910,7 @@ void func_800C882C(void) {
 }
 
 /* Command FE 00: 0: the object leans with the floor, 1: all of them do. */
-void func_800C8E54(void) {
+void evLeanNow(void) {
     FieldObject *c = D_1F800004;
 
     if (D_800E14B8[c->pc + 1] == 0) {
@@ -11922,19 +11922,19 @@ void func_800C8E54(void) {
 }
 
 /* Command FE 01: 1: never leave the object out as off the screen. */
-void func_800C8ECC(void) {
+void evAlwaysDrawn(void) {
     D_1F800004->w270.bit.alwaysDrawn = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 02: How the picture goes away when the area is left. */
-void func_800C8F14(void) {
+void evExitEffect(void) {
     D_800E3A50.exitEffect = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 51: The part behind the surface gets another model. 0xFF: its own again. */
-void func_800C8F54(void) {
+void evSurfaceModel(void) {
     s32 model, n;
 
     if (D_1F800004->w270.bit.split) {
@@ -11983,7 +11983,7 @@ end:
 }
 
 /* Command FE 03: Something of the object is behind a surface (in water, for example): which axis, where. That part becomes an actor of its own. */
-void func_800C9210(void) {
+void evSurface(void) {
     s32 s; /* FAKE: an object, a number and a CharSlot, one after the other in the same register */
     s32 r;
 
@@ -12049,19 +12049,19 @@ end:
 }
 
 /* Command FE 04: 1: the picture may leave the area. */
-void func_800C9468(void) {
+void evScrollNoBorders(void) {
     D_800E3A50.bits.bit.noBorders = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 05: Vertical blanks for one frame. */
-void func_800C94BC(void) {
+void evFrameTime(void) {
     D_800E3A50.frameTime = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
-/* Command FE 06: Bit 0x2000 of w38: 0 sets it, 1 clears it. */
-void func_800C94FC(void) {
+/* Command FE 06: 0: only boxes stop the object, whatever else is in its way it goes through; 1: not any more. */
+void evMoveThrough(void) {
     FieldObject *c = D_1F800004;
 
     if (D_800E14B8[c->pc + 1] == 0) {
@@ -12073,7 +12073,7 @@ void func_800C94FC(void) {
 }
 
 /* Command FE 07: Does the object make steps while it turns? */
-void func_800C9564(void) {
+void evTurnSteps(void) {
     FieldObject *c = D_1F800004;
 
     c->w270.bit.turns = D_800E14B8[c->pc + 1];
@@ -12088,7 +12088,7 @@ void func_800C9564(void) {
 }
 
 /* Command FE 0C: ... another object. */
-void func_800C9608(void) {
+void evObjectTurnSteps(void) {
     s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
@@ -12107,7 +12107,7 @@ void func_800C9608(void) {
 }
 
 /* Nothing waits for other colors. */
-void func_800C9728(void) {
+void whiteListClear(void) {
     s16 m;
     s32 i;
 
@@ -12118,15 +12118,15 @@ void func_800C9728(void) {
     }
 }
 
-/* A model shall get other colors, as soon as func_800C978C runs. */
-void func_800C975C(s32 object, s32 colors) {
+/* A model shall get other colors, as soon as whiteListApply runs. */
+void whiteListAdd(s32 object, s32 colors) {
     D_800E6428[D_800E6468].object = object;
     D_800E6428[D_800E6468].colors = colors;
     D_800E6468 = (D_800E6468 + 1) & 0x1F;
 }
 
 /* Give the models that wait their new colors. (Looks at 16 of the 32 places only.) */
-void func_800C978C(void) {
+void whiteListApply(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
@@ -12137,8 +12137,8 @@ void func_800C978C(void) {
     }
 }
 
-/* Command FE 45: Give an object other colors; 0: only clear the flag. */
-void func_800C982C(void) {
+/* Command FE 45: Make an object white (all colors of its palette); 0: only clear the flag. */
+void evObjectWhite(void) {
     s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
@@ -12146,7 +12146,7 @@ void func_800C982C(void) {
             s32 colors = scriptArg(3);
 
             if (D_800E546C != 0) {
-                func_800C975C(object, colors);
+                whiteListAdd(object, colors);
             } else {
                 actorMakeWhiteClut(D_800E2508.objects[object].actor, 0, 0x100, colors + 0xF5);
             }
@@ -12161,7 +12161,7 @@ void func_800C982C(void) {
 }
 
 /* Command FE 08: Tell the effects which object is number n of the others. */
-void func_800C99AC(void) {
+void evFighterOther(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -12171,7 +12171,7 @@ void func_800C99AC(void) {
 }
 
 /* Command FE 09: ... of the party. */
-void func_800C9A14(void) {
+void evFighterParty(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -12181,7 +12181,7 @@ void func_800C9A14(void) {
 }
 
 /* Command FE 0A: ... of the monsters. */
-void func_800C9A7C(void) {
+void evFighterMonster(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -12191,13 +12191,13 @@ void func_800C9A7C(void) {
 }
 
 /* Command FE 0B: Clear one of the lists of the effects. */
-void func_800C9AE4(void) {
+void evFightersClear(void) {
     fightersClear(D_800E14B8[D_1F800004->pc + 1]);
     D_1F800004->pc += 2;
 }
 
-/* Command FE 10: Wait until D_800E575A is 0; then the object does not hold the leader any more. */
-void func_800C9B40(void) {
+/* Command FE 10: Wait until the battle is over; then the object does not hold the leader any more. */
+void evBattleWait(void) {
     D_800E6470 += 0x40;
     if (D_800E575A == 0) {
         D_1F800004->pc++;
@@ -12209,13 +12209,13 @@ void func_800C9B40(void) {
 }
 
 /* Command FE 11: 1: the picture moves at once, not slowly. */
-void func_800C9BB0(void) {
+void evScrollAtOnce(void) {
     D_800E3A50.bits.bit.scrollsAtOnce = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 0D: Size of all objects (0x1000 is normal). */
-void func_800C9C0C(void) {
+void evAllObjectsScale(void) {
     s32 scale = scriptArg(1);
     s32 i;
 
@@ -12228,7 +12228,7 @@ void func_800C9C0C(void) {
 }
 
 /* Command CB: Wait until the object looks where it should. */
-void func_800C9CB0(void) {
+void evTurnWait(void) {
     FieldObject *c = D_1F800004;
 
     if ((c->ground & 0xC000) || ((c->hFC + 0x400) & 0xFFF) == (c->angle & 0xFFF)) {
@@ -12238,7 +12238,7 @@ void func_800C9CB0(void) {
 }
 
 /* Command CC: ... another object. */
-void func_800C9D0C(void) {
+void evObjectTurnWait(void) {
     s32 object = scriptArgObject(1);
 
     if (object == 0xFF || (D_800E257C[object].ground & 0xC000) || ((D_800E257C[object].hFC + 0x400) & 0xFFF) == (D_800E257C[object].angle & 0xFFF)) {
@@ -12248,7 +12248,7 @@ void func_800C9D0C(void) {
 }
 
 /* Command CA: Look where the walking command that follows leads to, before it starts. */
-void func_800C9DAC(void) {
+void evTurnBeforeWalk(void) {
     if (!(D_1F800004->w270.bit.turnStart)) {
         s32 x = scriptArgFlag(4, D_800E14B8[D_1F800004->pc + 8], 0x80);
         s32 z = scriptArgFlag(6, D_800E14B8[D_1F800004->pc + 8], 0x40);
@@ -12268,7 +12268,7 @@ void func_800C9DAC(void) {
 }
 
 /* Command FE 12: Scale of the copied picture. */
-void func_800C9F08(void) {
+void evCopyScale(void) {
     D_800E40C8.vx = scriptArg(1);
     D_800E40C8.vy = scriptArg(3);
     D_800E40C8.vz = scriptArg(5);
@@ -12276,7 +12276,7 @@ void func_800C9F08(void) {
 }
 
 /* Command FE 13: ... its angles. */
-void func_800C9F68(void) {
+void evCopyAngles(void) {
     D_800E40D8.vx = scriptArg(1);
     D_800E40D8.vy = scriptArg(3);
     D_800E40D8.vz = scriptArg(5);
@@ -12284,58 +12284,58 @@ void func_800C9F68(void) {
 }
 
 /* Command FE 14: ... 1: draw it. */
-void func_800C9FC8(void) {
+void evCopyShow(void) {
     D_800E3A50.bits.bit.showsCopy = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 15: ... its place in the ordering table. */
-void func_800CA01C(void) {
+void evCopyDepth(void) {
     D_800E3A50.w690 = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 16: Not used, does nothing. */
-void func_800CA05C(void) {
+void evUnusedFE16(void) {
 }
 
 /* Command FE 17: 1: Select does not change the leader. */
-void func_800CA064(void) {
+void evNoLeaderChange(void) {
     D_800E3A50.bits.bit.noSwitch = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 18: 1: no menu. */
-void func_800CA0B8(void) {
+void evNoMenu(void) {
     D_800E3A50.bits.bit.noMenu = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 7F: The same. */
-void func_800CA10C(void) {
-    func_800CA0B8();
+void evNoMenu2(void) {
+    evNoMenu();
 }
 
-/* Command FE 80: State bit 13. */
-void func_800CA12C(void) {
+/* Command FE 80: 1: the list of the key items does not open. */
+void evNoItemWindow(void) {
     D_800E3A50.bits.bit.b13 = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
-/* Command FE 81: State bit 19. */
-void func_800CA180(void) {
+/* Command FE 81: 1: although a script holds the leader, playerIsBusy says that he is not busy. */
+void evNotBusyWhenHeld(void) {
     D_800E3A50.bits.bit.b19 = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
-/* Command FE 19: Object bit 19. */
-void func_800CA1D8(void) {
+/* Command FE 19: 1: the object looks for the floor under it in the air as well. */
+void evGroundInAir(void) {
     D_1F800004->w270.bit.b19 = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
-/* Command FE 26: Sets h2E and h30 of the movie. */
-void func_800CA224(void) {
+/* Command FE 26: Where the next pictures of the movie go in the VRAM. */
+void evMoviePlace(void) {
     Movie *movie = &D_800E5760;
     FieldObject *c = D_1F800004;
     s32 v = D_800E14B8[c->pc + 1];
@@ -12346,25 +12346,25 @@ void func_800CA224(void) {
 }
 
 /* Command FE 27: Stop the movie. */
-void func_800CA268(void) {
+void evMovieStop(void) {
     D_800E5760.stop = 1;
     D_1F800004->pc++;
 }
 
 /* Command FE 2A: 1: no ripples in water. */
-void func_800CA290(void) {
+void evNoRipples(void) {
     D_1F800004->w270.bit.noRipples = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 2C: 1: no dust. */
-void func_800CA2DC(void) {
+void evNoDust(void) {
     D_1F800004->w270.bit.noDust = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 2B: 0x10: volume of the steps, 0x11, 0x12: the sound of the steps on two kinds of ground. */
-void func_800CA328(void) {
+void evStepSounds(void) {
     switch (D_800E14B8[D_1F800004->pc + 1]) {
     case 0x10:
         D_800E3A50.stepVolume = scriptArg(2);
@@ -12380,7 +12380,7 @@ void func_800CA328(void) {
 }
 
 /* Command FE 2D: Walk in curves from now on: how far it turns in a frame. */
-void func_800CA3EC(void) {
+void evSteer(void) {
     s16 v = scriptArg(1);
 
     D_1F800004->steer = v;
@@ -12389,31 +12389,31 @@ void func_800CA3EC(void) {
 }
 
 /* Command FE 2E: ... not any more. */
-void func_800CA434(void) {
+void evSteerEnd(void) {
     D_1F800004->w270.w &= ~0x02000000;
     D_1F800004->pc++;
 }
 
 /* Command FE 25: 1: the leader gets through when it pushes for a while. */
-void func_800CA460(void) {
+void evPushable(void) {
     D_1F800004->w270.bit.pushable = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 33: 1: do not draw the part behind the surface. */
-void func_800CA4AC(void) {
+void evSurfacePartHide(void) {
     D_1F800004->w270.bit.actor2Hidden = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
-/* Command FE 1A: areaBitsClear. */
-void func_800CA4F8(void) {
+/* Command FE 1A: Turn off all switches of the area. */
+void evAreaBitsClear(void) {
     areaBitsClear();
     D_1F800004->pc++;
 }
 
 /* Command FE 1B: Begin to load another picture for the windows. */
-void func_800CA534(void) {
+void evWindowPictureLoad(void) {
     if (busyAny() == -1) {
         FieldObject *c = D_1F800004;
         s32 pc = c->pc;
@@ -12431,7 +12431,7 @@ void func_800CA534(void) {
 }
 
 /* Command FE 1C: ... wait for it and use it. */
-void func_800CA60C(void) {
+void evWindowPictureWait(void) {
     if (filesWait(1) != 0) {
         D_800E6480 = 1;
         D_1F800004->pc--;
@@ -12446,7 +12446,7 @@ void func_800CA60C(void) {
 }
 
 /* Command FE 1D: Volume of the music: in how many frames, how much. */
-void func_800CA6B4(void) {
+void evSongVolume(void) {
     s32 frames = scriptArg(1);
     s32 value = scriptArg(3);
 
@@ -12454,8 +12454,8 @@ void func_800CA6B4(void) {
     D_1F800004->pc += 5;
 }
 
-/* Command FE 1E: ... command D5 of the sound driver (probably the pitch). */
-void func_800CA710(void) {
+/* Command FE 1E: Pitch of the music: in how many frames, how many halftones. */
+void evSongTranspose(void) {
     s32 frames = scriptArg(1);
     s32 value = scriptArg(3);
 
@@ -12463,8 +12463,8 @@ void func_800CA710(void) {
     D_1F800004->pc += 5;
 }
 
-/* Command FE 1F: ... D1 (probably the speed). */
-void func_800CA768(void) {
+/* Command FE 1F: ... its tempo. */
+void evSongTempo(void) {
     s32 frames = scriptArg(1);
     s32 value = scriptArg(3);
 
@@ -12472,8 +12472,8 @@ void func_800CA768(void) {
     D_1F800004->pc += 5;
 }
 
-/* Command FE 20: ... C5. */
-void func_800CA7C0(void) {
+/* Command FE 20: ... left or right. */
+void evSongPan(void) {
     s32 frames = scriptArg(1);
     s32 value = scriptArg(3);
 
@@ -12482,7 +12482,7 @@ void func_800CA7C0(void) {
 }
 
 /* Command FE 23: Where a sound is, left or right: voice, frames, value. */
-void func_800CA81C(void) {
+void evVoicePan(void) {
     s32 voice = scriptArg(1);
     s32 frames;
 
@@ -12492,8 +12492,8 @@ void func_800CA81C(void) {
     D_1F800004->pc += 7;
 }
 
-/* Command FE 24: ... command A5 of the sound driver (probably the pitch). */
-void func_800CA8B4(void) {
+/* Command FE 24: ... its pitch. */
+void evVoicePitch(void) {
     s32 voice = scriptArg(1);
     s32 frames;
 
@@ -12504,7 +12504,7 @@ void func_800CA8B4(void) {
 }
 
 /* Command FE 28: variable = frames that the movie still has */
-void func_800CA94C(void) {
+void evVarMovieLeft(void) {
     u16 variable = scriptArgU16(1);
 
     variableSet(variable, D_800E5760.last - D_800E6728);
@@ -12512,7 +12512,7 @@ void func_800CA94C(void) {
 }
 
 /* Command FE 21: Shake the picture: how much across and down, in how many frames. */
-void func_800CA9A4(void) {
+void evShake(void) {
     s16 left;
     s32 frames;
 
@@ -12525,8 +12525,8 @@ void func_800CA9A4(void) {
     (*(FieldObject **)0x1F800004)->pc += 7; /* FAKE: D_1F800004 */
 }
 
-/* Command FE 29: Set one of 8 bits in w6A4 (areaFree uses it). */
-void func_800CAA58(void) {
+/* Command FE 29: This voice goes on when the area is left (w6A4 is D_800E40F4). */
+void evVoiceKeep(void) {
     s32 v = scriptArg(1);
 
     D_800E3A50.w6A4 |= 1 << ((v & 7) + 8);
@@ -12534,7 +12534,7 @@ void func_800CAA58(void) {
 }
 
 /* Command FE 34: From where the steps are heard: x, z, y, and how far. */
-void func_800CAAB4(void) {
+void evStepsEar(void) {
     SVECTOR *v;
     FieldState *s;
 
@@ -12549,7 +12549,7 @@ void func_800CAAB4(void) {
 }
 
 /* Command FE 49: The head looks to a side: height, angle. */
-void func_800CABBC(void) {
+void evHeadSide(void) {
     VECTOR v;
     s32 angle;
 
@@ -12584,7 +12584,7 @@ void func_800CABBC(void) {
 }
 
 /* Command FE 53: ... of an object. */
-void func_800CADD8(void) {
+void evObjectHeadSide(void) {
     VECTOR v;
     s32 i, angle;
 
@@ -12620,7 +12620,7 @@ void func_800CADD8(void) {
 }
 
 /* Command FE 35: The head looks up or down: height. */
-void func_800CB0B4(void) {
+void evHeadUpDown(void) {
     VECTOR v;
     s32 angle;
 
@@ -12655,7 +12655,7 @@ void func_800CB0B4(void) {
 }
 
 /* Command FE 57: ... of an object. */
-void func_800CB2A0(void) {
+void evObjectHeadUpDown(void) {
     VECTOR v;
     s32 i, angle;
 
@@ -12691,7 +12691,7 @@ void func_800CB2A0(void) {
 }
 
 /* Command FE 54: An object looks at a point: x, z, y. */
-void func_800CB53C(void) {
+void evObjectLookAtPoint(void) {
     VECTOR v;
     s32 i;
 
@@ -12726,7 +12726,7 @@ void func_800CB53C(void) {
 }
 
 /* Command FE 30: The object looks at a point: x, z, y. */
-void func_800CB7EC(void) {
+void evLookAtPoint(void) {
     VECTOR v;
 
     if (!(D_1F800004->w38 & 0x4000)) {
@@ -12759,7 +12759,7 @@ void func_800CB7EC(void) {
 }
 
 /* Command FE 55: An object, the second one, looks at the first one. */
-void func_800CB9E0(void) {
+void evObjectLookAtObject(void) {
     VECTOR v;
     s32 object, other;
 
@@ -12793,7 +12793,7 @@ void func_800CB9E0(void) {
 }
 
 /* Command FE 31: The object looks at another one. */
-void func_800CBC68(void) {
+void evLookAtObject(void) {
     VECTOR v;
     s32 object = scriptArgObject(1);
 
@@ -12825,7 +12825,7 @@ void func_800CBC68(void) {
 }
 
 /* Command FE 32: The object looks straight ahead again. */
-void func_800CBE44(void) {
+void evLookEnd(void) {
     FieldObject *p = D_1F800004;
 
     if (!(p->w38 & 0x4000)) {
@@ -12838,7 +12838,7 @@ void func_800CBE44(void) {
 }
 
 /* Command FE 70: The object that the next battle starts at. */
-void func_800CBED0(void) {
+void evBattleFighter(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -12848,7 +12848,7 @@ void func_800CBED0(void) {
 }
 
 /* Command FE 56: ... another object. */
-void func_800CBF20(void) {
+void evObjectLookEnd(void) {
     s32 i = scriptArgObject(1);
 
     if (i != 0xFF) {
@@ -12863,7 +12863,7 @@ void func_800CBF20(void) {
 }
 
 /* All HP for one of the party. */
-void func_800CBFE8(s32 slot) {
+void partyMemberHeal(s32 slot) {
     s32 character = D_8007E6C0[slot];
 
     if (character != 0xFF) {
@@ -12872,7 +12872,7 @@ void func_800CBFE8(s32 slot) {
 }
 
 /* Command FE 36: All HP: 0xF9: for everybody, 0xFA: for the party, 0xFD, 0xFE, 0xFF: for the first, second, third of it, below 0x2C: for a character. */
-void func_800CC038(void) {
+void evHeal(void) {
     s32 who = scriptArg(1);
     s32 i;
 
@@ -12895,17 +12895,17 @@ void func_800CC038(void) {
     }
     case 0xFA:
         for (i = 0; i < 3; i++) {
-            func_800CBFE8(i);
+            partyMemberHeal(i);
         }
         break;
     case 0xFD:
-        func_800CBFE8(0);
+        partyMemberHeal(0);
         break;
     case 0xFE:
-        func_800CBFE8(1);
+        partyMemberHeal(1);
         break;
     case 0xFF:
-        func_800CBFE8(2);
+        partyMemberHeal(2);
         break;
     default:
         if (who < 0x2C) {
@@ -12917,7 +12917,7 @@ void func_800CC038(void) {
 }
 
 /* Give ailments to one of the party. */
-void func_800CC1B0(s32 slot, s32 ailments) {
+void partyMemberMakeIll(s32 slot, s32 ailments) {
     s32 character = D_8007E6C0[slot];
 
     if (character != 0xFF) {
@@ -12926,7 +12926,7 @@ void func_800CC1B0(s32 slot, s32 ailments) {
 }
 
 /* Take ailments (the low 8 bits) from one of the party. */
-void func_800CC204(s32 slot, s32 ailments) {
+void partyMemberCure(s32 slot, s32 ailments) {
     s32 character = D_8007E6C0[slot];
 
     if (character != 0xFF) {
@@ -12937,7 +12937,7 @@ void func_800CC204(s32 slot, s32 ailments) {
 __asm__(".section .rodata\n.align 3\n.section .text"); /* as above, for this and the next one */
 
 /* Command FE 3D: Give ailments: to whom (as in FE 36), which. */
-void func_800CC260(void) {
+void evMakeIll(void) {
     s32 who = scriptArg(1);
     s32 ailments = scriptArg(3);
     s32 i;
@@ -12961,17 +12961,17 @@ void func_800CC260(void) {
     }
     case 0xFA:
         for (i = 0; i < 3; i++) {
-            func_800CC1B0(i, ailments);
+            partyMemberMakeIll(i, ailments);
         }
         break;
     case 0xFD:
-        func_800CC1B0(0, ailments);
+        partyMemberMakeIll(0, ailments);
         break;
     case 0xFE:
-        func_800CC1B0(1, ailments);
+        partyMemberMakeIll(1, ailments);
         break;
     case 0xFF:
-        func_800CC1B0(2, ailments);
+        partyMemberMakeIll(2, ailments);
         break;
     default:
         if (who < 0x2C) {
@@ -12985,7 +12985,7 @@ void func_800CC260(void) {
 __asm__(".section .rodata\n.align 3\n.section .text");
 
 /* Command FE 3E: Take ailments away: from whom, which. */
-void func_800CC3F0(void) {
+void evCure(void) {
     s32 who = scriptArg(1);
     s32 ailments = scriptArg(3);
     s32 i;
@@ -13009,17 +13009,17 @@ void func_800CC3F0(void) {
     }
     case 0xFA:
         for (i = 0; i < 3; i++) {
-            func_800CC204(i, ailments);
+            partyMemberCure(i, ailments);
         }
         break;
     case 0xFD:
-        func_800CC204(0, ailments);
+        partyMemberCure(0, ailments);
         break;
     case 0xFE:
-        func_800CC204(1, ailments);
+        partyMemberCure(1, ailments);
         break;
     case 0xFF:
-        func_800CC204(2, ailments);
+        partyMemberCure(2, ailments);
         break;
     default:
         if (who < 0x2C) {
@@ -13031,7 +13031,7 @@ void func_800CC3F0(void) {
 }
 
 /* Command FE 37: variable = HP of a character. */
-void func_800CC594(void) {
+void evVarHp(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
@@ -13043,7 +13043,7 @@ void func_800CC594(void) {
 }
 
 /* Command FE 38: HP of a character: at least 1, not above the maximum. */
-void func_800CC638(void) {
+void evHpSet(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
@@ -13061,7 +13061,7 @@ void func_800CC638(void) {
 }
 
 /* Command FE 39: More HP for a character. */
-void func_800CC6FC(void) {
+void evHpAdd(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
@@ -13076,7 +13076,7 @@ void func_800CC6FC(void) {
 }
 
 /* Command FE 3A: Less HP for a character, at least 1 is left; twice as much with burns (8). */
-void func_800CC7B8(void) {
+void evHpSub(void) {
     s32 character = scriptCharNumber(scriptArg(3));
     s32 hp;
 
@@ -13095,7 +13095,7 @@ void func_800CC7B8(void) {
 }
 
 /* Command FE 3B: variable = ailments of a character. */
-void func_800CC8DC(void) {
+void evVarAilments(void) {
     s32 character = scriptCharNumber(scriptArg(3));
 
     if (character != 0xFF) {
@@ -13105,7 +13105,7 @@ void func_800CC8DC(void) {
 }
 
 /* Command FE 64: Object bit 10 of w274: actorSetFlags(actor, 0x100). */
-void func_800CC974(void) {
+void evObjectActorFlag(void) {
     s32 object = scriptArgObject(2);
 
     if (object != 0xFF) {
@@ -13114,8 +13114,8 @@ void func_800CC974(void) {
     D_1F800004->pc += 3;
 }
 
-/* Command FE 63: Set D_8007257C, when nothing is being loaded. */
-void func_800CCA14(void) {
+/* Command FE 63: The next song is loaded piece by piece (D_8007257C). */
+void evSongInPieces(void) {
     if (busyAny() == -1) {
         D_800E6480 = 1;
         D_1F800004->pc--;
@@ -13126,7 +13126,7 @@ void func_800CCA14(void) {
 }
 
 /* Command FE 62: How slowly the head of an object turns. */
-void func_800CCA80(void) {
+void evObjectHeadEase(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -13136,7 +13136,7 @@ void func_800CCA80(void) {
 }
 
 /* Command FE 3C: How slowly the head turns. */
-void func_800CCAFC(void) {
+void evHeadEase(void) {
     s16 v = scriptArg(1);
 
     D_1F800004->headEase = v;
@@ -13144,7 +13144,7 @@ void func_800CCAFC(void) {
 }
 
 /* Command FE 2F: A new game: the save data and all variables as at the start, but variable 0x34 stays. */
-void func_800CCB38(void) {
+void evGameReset(void) {
     u16 kept = D_800E57A0[0x1A];
     s32 i, v;
 
@@ -13168,7 +13168,7 @@ void func_800CCB38(void) {
 }
 
 /* Command FE 3F: A new game begins. After the end of an old one the things of that one stay. */
-void func_800CCC18(void) {
+void evGameNew(void) {
     if (D_8006EBC8.h2310[0x3F] == 0) {
         saveDataInitNewGame();
         newGameParty();
@@ -13181,7 +13181,7 @@ void func_800CCC18(void) {
 }
 
 /* Command FE 41: 1: the steps of the whole party are heard. */
-void func_800CCC9C(void) {
+void evPartySteps(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -13193,7 +13193,7 @@ void func_800CCC9C(void) {
 }
 
 /* Command FE 5C: The sound of the steps of an object: which of the two, sound (0xFF: from the ground). (Its bit is set in the object that runs this, not in the other one: probably a mistake.) */
-void func_800CCD48(void) {
+void evObjectStepSound(void) {
     s32 object = scriptArgObject(2);
     s32 sound;
 
@@ -13210,7 +13210,7 @@ void func_800CCD48(void) {
 }
 
 /* Command FE 40: The steps of the object are heard: like those of which character. Not for the party. */
-void func_800CCE18(void) {
+void evStepsLike(void) {
     if (!(D_1F800004->w38 & 0x400000)) {
         D_1F800004->character = scriptArg(1);
         D_1F800004->w270.w |= 0x1000000;
@@ -13219,7 +13219,7 @@ void func_800CCE18(void) {
 }
 
 /* Command FE 43: The volume of the sound that comes from the object: volume, frames. */
-void func_800CCE8C(void) {
+void evOwnSoundVolume(void) {
     s32 volume = scriptArg(1);
     s32 frames = scriptArg(3);
 
@@ -13228,19 +13228,19 @@ void func_800CCE8C(void) {
 }
 
 /* Command FE 42: 1: a reset with the controller is possible. */
-void func_800CCEEC(void) {
+void evSoftReset(void) {
     D_800E3A50.bits.bit.softReset = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 4D: 1: the controller may shake. */
-void func_800CCF40(void) {
+void evPadShake(void) {
     D_8006B43D = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* How often an element in a grid can be used: write it. */
-void func_800CCF78(s32 place, s32 character, s32 uses) {
+void gridUsesWrite(s32 place, s32 character, s32 uses) {
     if (!(place & 1)) {
         D_8006EBC8.b3374[(place >> 1) + character * 22] = uses | (D_8006EBC8.b3374[(place >> 1) + character * 22] & 0xF0);
     } else {
@@ -13249,7 +13249,7 @@ void func_800CCF78(s32 place, s32 character, s32 uses) {
 }
 
 /* ... read it. */
-s32 func_800CD004(s32 place, s32 character) {
+s32 gridUsesRead(s32 place, s32 character) {
     if (!(place & 1)) {
         return D_8006EBC8.b3374[(place >> 1) + character * 22] & 0xF;
     }
@@ -13257,22 +13257,22 @@ s32 func_800CD004(s32 place, s32 character) {
 }
 
 /* Take all elements out of a grid, back to the others. */
-void func_800CD074(s32 character) {
+void gridTakeAllOut(s32 character) {
     s32 i;
 
     for (i = 0; i < 0x30; i++) {
         if ((D_8006EBC8.chars[character].h40[i] & 0x1FF) < 0x80) {
-            u8 uses = func_800CD004(i, character);
+            u8 uses = gridUsesRead(i, character);
 
             elementsGive(D_8006EBC8.chars[character].h40[i] & 0x1FF, uses, 1);
             D_8006EBC8.chars[character].h40[i] &= 0xC000;
-            func_800CCF78(i, character, 0);
+            gridUsesWrite(i, character, 0);
         }
     }
 }
 
 /* Command FE 6F: 0: Serge alone is left: the elements and armor of all go back, who was there is remembered. 1: all are there again. */
-void func_800CD138(void) {
+void evPartyBreakUp(void) {
     s32 i, j;
 
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
@@ -13280,7 +13280,7 @@ void func_800CD138(void) {
 
         for (i = 0; i < 0x2C; i++) {
             if ((u32)D_8006EBC8.recruited[i >> 5] & (1 << (i & 0x1F))) {
-                func_800CD074(i);
+                gridTakeAllOut(i);
                 for (j = 0; j < 3; j++) {
                     if (D_8006EBC8.chars[i].h24[j] != 0) {
                         thingGive(D_8006EBC8.chars[i].h24[j]);
@@ -13307,50 +13307,50 @@ void func_800CD138(void) {
 }
 
 /* Command FE 6B: 1: Serge's name stays although he looks different. */
-void func_800CD2A4(void) {
+void evOwnName(void) {
     D_800E3A50.bits.bit.ownName = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 6E: variable = song that plays. */
-void func_800CD2FC(void) {
+void evVarSong(void) {
     variableSet(scriptArgU16(1), D_8007E774);
     D_1F800004->pc += 3;
 }
 
-/* Command FE 83: Clear bit 0x20 of variable 0x3D2. */
-void func_800CD348(void) {
+/* Command FE 83: Clear bit 5 of the second of the 24 variables that the scripts of the battles keep. (resultDrops should do it as well when item 0x25 is won, but its test is never true.) */
+void evBattleVarBit5Off(void) {
     D_8006EBC8.h2310[0x1E9] &= ~0x20;
     D_800E57A0[0x1E9] &= ~0x20;
     D_1F800004->pc++;
 }
 
 /* Command FE 82: variable = level stars. */
-void func_800CD38C(void) {
+void evVarStars(void) {
     variableSet(scriptArgU16(1), D_8006EBC8.h30AC);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 6D: All level stars can be used for summons again. */
-void func_800CD3D8(void) {
+void evSummonStarsBack(void) {
     D_8006EBC8.h30AE = D_8006EBC8.h30AC;
     D_1F800004->pc++;
 }
 
 /* Command FE 6C: 1: Serge's face stays although he looks different. */
-void func_800CD404(void) {
+void evOwnFace(void) {
     D_800E3A50.bits.bit.ownFace = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 44: Wait until the drawing is done. */
-void func_800CD45C(void) {
+void evDrawWait(void) {
     DrawSync(0);
     D_1F800004->pc++;
 }
 
 /* Command FE 46: Where the object is in the hand of the one that carries it: x, z, y. */
-void func_800CD498(void) {
+void evHandPlace(void) {
     D_1F800004->handPos.vx = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 7], 0x80);
     D_1F800004->handPos.vy = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
     D_1F800004->handPos.vz = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 7], 0x40);
@@ -13358,7 +13358,7 @@ void func_800CD498(void) {
 }
 
 /* Command FE 47: ... its angles. */
-void func_800CD544(void) {
+void evHandAngles(void) {
     D_1F800004->handRot.vx = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 7], 0x80);
     D_1F800004->handRot.vy = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
     D_1F800004->handRot.vz = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 7], 0x40);
@@ -13366,7 +13366,7 @@ void func_800CD544(void) {
 }
 
 /* Command FE 48: variables = place of a bone: object, bone, x, z, y. */
-void func_800CD5F0(void) {
+void evVarBonePlace(void) {
     VECTOR v;
     s32 object = scriptArgObject(1);
 
@@ -13384,7 +13384,7 @@ void func_800CD5F0(void) {
 }
 
 /* Command FE 50: The area looks as it was left: the objects of FE 4F and the picture are where they were. */
-void func_800CD6F4(void) {
+void evAreaAsLeft(void) {
     D_800E6418 = 0;
     D_800E39E4[0] = variableGet(0x330);
     D_800E39E4[1] = variableGet(0x332);
@@ -13392,7 +13392,7 @@ void func_800CD6F4(void) {
 }
 
 /* Command FE 4F: The place of an object is remembered: object, which of 8. */
-void func_800CD754(void) {
+void evPlaceRemember(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
@@ -13402,7 +13402,7 @@ void func_800CD754(void) {
 }
 
 /* Command FE 4C: This object is the leader now. */
-void func_800CD7C4(void) {
+void evLeader(void) {
     s32 object = scriptArgObject(1);
     s32 i;
 
@@ -13416,8 +13416,8 @@ void func_800CD7C4(void) {
     D_1F800004->pc += 2;
 }
 
-/* Command FE 4B: Object bit 0x100000 of w38. */
-void func_800CD898(void) {
+/* Command FE 4B: 1: the object is not drawn, and has no shadow. */
+void evInvisible(void) {
     FieldObject *c = D_1F800004;
 
     if (D_800E14B8[c->pc + 1] == 0) {
@@ -13429,7 +13429,7 @@ void func_800CD898(void) {
 }
 
 /* Command FE 52: This character goes to the first place of the party. */
-void func_800CD908(void) {
+void evPartyFirst(void) {
     s32 character = scriptArg(1);
     s32 i, t;
 
@@ -13452,13 +13452,13 @@ void func_800CD908(void) {
 }
 
 /* Command FE 6A: Turn the angles that decide if a speaker looks left or right. */
-void func_800CD9E0(void) {
+void evSpeakerSideTurn(void) {
     D_800E3A50.h6CA = scriptArg(1);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 69: 0: put Kid's elements away (into the variables 0x334 and 0x394), 1: give them back to the others. A mistake of the original: how often they can be used is stored as 4 bits, two in a variable, but looked up at i and not at i / 2. */
-void func_800CDA20(void) {
+void evKidElements(void) {
     s32 i;
     u16 element;
     s32 uses;
@@ -13474,8 +13474,8 @@ void func_800CDA20(void) {
                 D_800E57A0[0x19A + i] = element;
                 D_8006EBC8.h2310[0x19A + i] = element;
                 D_8006EBC8.chars[1].h40[i] &= 0xC000;
-                uses = func_800CD004(i, 1);
-                func_800CCF78(i, 1, 0);
+                uses = gridUsesRead(i, 1);
+                gridUsesWrite(i, 1, 0);
                 if (!(i & 1)) {
                     D_8006EBC8.h2310[0x1CA + (i >> 1)] = D_800E57A0[0x1CA + (i >> 1)] |= uses & 0xFF;
                 } else {
@@ -13497,7 +13497,7 @@ void func_800CDA20(void) {
 }
 
 /* Not now (1)? Something is being loaded or a window is open; then the command is tried again. */
-s32 func_800CDC78(void) {
+s32 scriptNotNow(void) {
     D_800E6480 = 1;
     if (busyAny() == -1 || func_800CF354() != 0) {
         D_1F800004->pc--;
@@ -13507,8 +13507,8 @@ s32 func_800CDC78(void) {
 }
 
 /* Command FE 4A: Give a character a name. */
-void func_800CDCDC(void) {
-    if (func_800CDC78() == 0) {
+void evNameEntry(void) {
+    if (scriptNotNow() == 0) {
         D_800E21E8 = scriptArg(1);
         D_800E41D3 = 1;
         menuProgramLoad(0x1);
@@ -13517,8 +13517,8 @@ void func_800CDCDC(void) {
 }
 
 /* Command FE 5E: The element shop: which. */
-void func_800CDD44(void) {
-    if (func_800CDC78() == 0) {
+void evElementShop(void) {
+    if (scriptNotNow() == 0) {
         D_800E21EC = scriptArg(1);
         D_800E41D9 = 1;
         menuProgramLoad(0xBD);
@@ -13527,8 +13527,8 @@ void func_800CDD44(void) {
 }
 
 /* Command FE 67: The trader: which. */
-void func_800CDDAC(void) {
-    if (func_800CDC78() == 0) {
+void evTrader(void) {
+    if (scriptNotNow() == 0) {
         D_800E21EC = scriptArg(1);
         D_800E5049 = 1;
         menuProgramLoad(0xBD);
@@ -13537,8 +13537,8 @@ void func_800CDDAC(void) {
 }
 
 /* Command FE 68: The smith: which. */
-void func_800CDE14(void) {
-    if (func_800CDC78() == 0) {
+void evSmith(void) {
+    if (scriptNotNow() == 0) {
         D_800E21EC = scriptArg(1);
         D_800E5460 = 1;
         menuProgramLoad(0xBD);
@@ -13547,8 +13547,8 @@ void func_800CDE14(void) {
 }
 
 /* Command FE 72: The menu. */
-void func_800CDE7C(void) {
-    if (func_800CDC78() == 0) {
+void evMenu(void) {
+    if (scriptNotNow() == 0) {
         D_800E39E0 = 1;
         menuProgramLoad(3);
         D_1F800004->pc++;
@@ -13556,13 +13556,13 @@ void func_800CDE7C(void) {
 }
 
 /* Command FE 85: After the end: all equipment and elements go back, then the game can be saved. */
-void func_800CDED0(void) {
+void evSaveAtEnd(void) {
     s32 i, j;
 
-    if (func_800CDC78() == 0) {
+    if (scriptNotNow() == 0) {
         for (i = 0; i < 0x2C; i++) {
             if (((u32)D_8006EBC8.recruited[i >> 5] | D_8006EBC8.w37BC[i >> 5]) & (1 << (i & 0x1F))) {
-                func_800CD074(i);
+                gridTakeAllOut(i);
                 if (D_8006EBC8.chars[i].h20 != 0) {
                     thingGive(D_8006EBC8.chars[i].h20);
                     D_8006EBC8.chars[i].h20 = 0;
@@ -13593,8 +13593,8 @@ void func_800CDED0(void) {
 }
 
 /* Command FE 84: New Game+: keep the save data and choose a saved game. */
-void func_800CE030(void) {
-    if (func_800CDC78() == 0) {
+void evNewGamePlus(void) {
+    if (scriptNotNow() == 0) {
         SaveData *p;
         FieldObject *c;
         s32 t;
@@ -13612,8 +13612,8 @@ void func_800CE030(void) {
 }
 
 /* Command FE 59: The start screen. */
-void func_800CE0D8(void) {
-    if (func_800CDC78() == 0) {
+void evStartScreen(void) {
+    if (scriptNotNow() == 0) {
         menuProgramLoad(3);
         D_800E41A4 = 1;
         D_1F800004->pc++;
@@ -13621,19 +13621,19 @@ void func_800CE0D8(void) {
 }
 
 /* Command FE 4E: 1: the leader always runs. */
-void func_800CE128(void) {
+void evAlwaysRun(void) {
     D_800E3A50.bits.bit.alwaysRuns = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 5F: 1: never leave out the motions of the object. */
-void func_800CE180(void) {
+void evEveryFrame(void) {
     D_1F800004->w274.bit.everyFrame = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 5D: 0: a character has to stay in the party, 1: not any more. */
-void func_800CE1C8(void) {
+void evCharPin(void) {
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
         charPin(scriptArg(2));
     } else {
@@ -13643,7 +13643,7 @@ void func_800CE1C8(void) {
 }
 
 /* Command FE 60: 0: a character is gone for now, 1: is there again. */
-void func_800CE250(void) {
+void evCharGone(void) {
     if (D_800E14B8[D_1F800004->pc + 1] == 0) {
         charSetGone(scriptArg(2));
     } else {
@@ -13653,7 +13653,7 @@ void func_800CE250(void) {
 }
 
 /* Command FE 61: Wait until the menu, shop and so on are over. */
-void func_800CE2D8(void) {
+void evScreensWait(void) {
     if (D_800E61F0 == 0 && D_800E3A00 == 0 && D_800E41D3 == 0 && D_800E41D9 == 0 && D_800E5049 == 0 && D_800E39E0 == 0 && D_800E3A1A == 0 && D_800E5460 == 0 && D_800E41A4 == 0 && D_800E41D2 == 0) {
         D_1F800004->pc += 1;
     } else {
@@ -13663,7 +13663,7 @@ void func_800CE2D8(void) {
 }
 
 /* Command FE 66: The trail begins anew here. */
-void func_800CE3DC(void) {
+void evTrailsReset(void) {
     s32 i;
 
     if (D_800724F0[0] != 0xFF) {
@@ -13680,7 +13680,7 @@ void func_800CE3DC(void) {
 }
 
 /* How many bits are set in both? */
-s32 func_800CE48C(s32 bits, s32 mask) {
+s32 bitsCountBoth(s32 bits, s32 mask) {
     s32 n = 0;
     u16 x = bits & mask;
     s32 i;
@@ -13695,11 +13695,11 @@ s32 func_800CE48C(s32 bits, s32 mask) {
 }
 
 /* Command FE 7D: Take elements, armor and accessories from a character. */
-void func_800CE4BC(void) {
+void evCharStrip(void) {
     s32 character = scriptArg(1);
     s32 i;
 
-    func_800CD074(character);
+    gridTakeAllOut(character);
     for (i = 0; i < 3; i++) {
         if (D_8006EBC8.chars[character].h24[i] != 0) {
             thingGive(D_8006EBC8.chars[character].h24[i]);
@@ -13710,7 +13710,7 @@ void func_800CE4BC(void) {
 }
 
 /* Command FE 7C: Give a character another weapon. */
-void func_800CE570(void) {
+void evCharWeapon(void) {
     s32 weapon = scriptArg(3);
 
     itemsGive(D_8006EBC8.chars[scriptArg(1)].h20, 1);
@@ -13719,7 +13719,7 @@ void func_800CE570(void) {
 }
 
 /* Put an element into the last place of a level; what is there goes back to the others. */
-void func_800CE610(s32 level) {
+void scriptGridPutLast(s32 level) {
     s32 i, place;
     s32 character = scriptArg(1);
     s32 old;
@@ -13728,9 +13728,9 @@ void func_800CE610(s32 level) {
     place = 0;
     for (; i < level; i++) {
         if (i == level - 1) {
-            place += func_800CE48C(D_8006EBC8.chars[character].h30[i], 0xFF);
+            place += bitsCountBoth(D_8006EBC8.chars[character].h30[i], 0xFF);
         } else {
-            place += func_800CE48C(D_8006EBC8.chars[character].h30[i], 0xFFFF);
+            place += bitsCountBoth(D_8006EBC8.chars[character].h30[i], 0xFFFF);
         }
     }
     place--;
@@ -13743,22 +13743,22 @@ void func_800CE610(s32 level) {
 }
 
 /* Command FE 73: An element at the end of level 7: character, element. */
-void func_800CE774(void) {
-    func_800CE610(7);
+void evGridLevel7(void) {
+    scriptGridPutLast(7);
 }
 
 /* Command FE 74: ... of level 5. */
-void func_800CE794(void) {
-    func_800CE610(5);
+void evGridLevel5(void) {
+    scriptGridPutLast(5);
 }
 
 /* Command FE 79: ... of level 3. */
-void func_800CE7B4(void) {
-    func_800CE610(3);
+void evGridLevel3(void) {
+    scriptGridPutLast(3);
 }
 
 /* Command FE 65: 0: another disc is needed: which. Else: wait until it is there. */
-void func_800CE7D4(void) {
+void evDiscChange(void) {
     FieldObject *c = D_1F800004;
     s32 pc = c->pc;
 
@@ -13773,13 +13773,13 @@ void func_800CE7D4(void) {
 }
 
 /* Command FE 77: The buttons that work. */
-void func_800CE870(void) {
+void evButtonsAllowed(void) {
     D_800E3A50.buttons = scriptArgU16(1);
     D_1F800004->pc += 3;
 }
 
 /* Command FE 76: variable = place in the song. */
-void func_800CE8B0(void) {
+void evVarSongPlace(void) {
     s32 variable = scriptArgU16(1) & 0xFFFF;
 
     variableSet(variable, songGetPlace());
@@ -13787,7 +13787,7 @@ void func_800CE8B0(void) {
 }
 
 /* Command FE 7B: The color of Serge. */
-void func_800CE904(void) {
+void evSergeColor(void) {
     s32 element = scriptArg(1);
 
     D_8006EBC8.chars[0].element = (D_8006EBC8.chars[0].element & 7) | (1 << (element + 3));
@@ -13795,7 +13795,7 @@ void func_800CE904(void) {
 }
 
 /* Command E9: If picture n for the windows has been found; else go on at another place. */
-void func_800CE960(void) {
+void evIfWindowPicture(void) {
     s32 n = scriptArg(1);
 
     if ((D_8006EBC8.h37C4 >> n) & 1) {
@@ -13806,7 +13806,7 @@ void func_800CE960(void) {
 }
 
 /* Command FE 7A: Picture n for the windows has been found. */
-void func_800CE9C8(void) {
+void evWindowPictureFound(void) {
     s32 n = scriptArg(1);
 
     D_8006EBC8.h37C4 |= 1 << n;
@@ -13814,7 +13814,7 @@ void func_800CE9C8(void) {
 }
 
 /* Command FE 75: Choose three monsters: which row. */
-void func_800CEA1C(void) {
+void evMonsterScreen(void) {
     if (busyAny() == -1) {
         D_1F800004->pc--;
     } else {
@@ -13831,7 +13831,7 @@ void func_800CEA1C(void) {
 }
 
 /* Command FE 5B: Choose the party. */
-void func_800CEA9C(void) {
+void evPartyScreen(void) {
     if (busyAny() == -1) {
         D_1F800004->pc--;
     } else {
@@ -13842,19 +13842,19 @@ void func_800CEA9C(void) {
 }
 
 /* Command FE 71: 1: Kid has another face (0x5B). */
-void func_800CEB08(void) {
+void evKidFace(void) {
     D_800E3A50.bits.bit.otherFace = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
 /* Command FE 5A: 1: the light of the object does not depend on the floor. */
-void func_800CEB60(void) {
+void evOwnLight(void) {
     D_1F800004->w270.bit.ownLight = D_800E14B8[D_1F800004->pc + 1];
     D_1F800004->pc += 2;
 }
 
-/* Command FE 58: 0, 1: clear, set object bit 30. Else: set it, and the low byte of w274. */
-void func_800CEBA8(void) {
+/* Command FE 58: How the object is drawn: 0: as usual, 1: transparent as before, else: 2 and 3 are actor flags 0x40 and 0x20. */
+void evDrawMode(void) {
     FieldObject *c = D_1F800004;
 
     switch (D_800E14B8[c->pc + 1]) {
@@ -13873,7 +13873,7 @@ void func_800CEBA8(void) {
 }
 
 /* Command FE 7E: If Mojo still has this name, he is called Mojoy now. */
-void func_800CEC5C(void) {
+void evMojoRename(void) {
     s32 i;
 
     for (i = 0; i < 5; i++) {
@@ -13888,14 +13888,14 @@ void func_800CEC5C(void) {
 }
 
 /* Command FE: The next byte is the number of another command. */
-void func_800CECE4(void) {
+void evMore(void) {
     s32 pc = ++D_1F800004->pc;
 
     D_800E16B8[D_800E14B8[pc]]();
 }
 
 /* Run up to n commands of the script of D_1F800004. In the first run (D_800E6478 is 0) there is no limit. */
-void func_800CED44(s32 n) {
+void scriptRunCommands(s32 n) {
     s32 i;
 
     D_800E6480 = 0;
@@ -16719,7 +16719,7 @@ void func_800D81DC(s32 script) {
     D_800E546C = 1;
     D_1F800004 = D_800E2508.objects;
     D_1F800004->pc = scriptGetEntry(0, script);
-    func_800CED44(0xFFFF);
+    scriptRunCommands(0xFFFF);
     D_800E546C = 0;
     *D_800E2508.objects = save;
     D_800E2508.objects->actor = actor;

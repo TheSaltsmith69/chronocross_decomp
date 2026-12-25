@@ -443,7 +443,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 
 - **Same code at the end of both branches:** if the original keeps `lui s1,0x1f80` from the top of the function and uses `4(s1)` in the
   part where the branches meet, write that part twice, once in each branch, with plain `D_1F800004`. gcc shares the upper half of the
-  address along each path and merges the two copies afterwards (func_800C9210@ov_field).
+  address along each path and merges the two copies afterwards (evSurface@ov_field).
 - **A copy that disappears (`move v1,a1` missing before the loop test):** use the helper variable outside the loop too, so it is live
   in more than one block: `j = D.n - 1; ... i = j; while (i > 0) { ...; j = i - 1; i = j; }` (func_800DC5B0@ov_field).
 - `do { } while (0)` also stops the scheduler moving loads across it. Wrap only the one statement before the load.
