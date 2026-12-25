@@ -239,19 +239,7 @@ void menuLoop(void) {
             if (mode == 6) {
                 SetDispMask(0);
                 cardPageRestoreVram();
-                {
-                    DrawBuffer *buffer;
-
-                    gDrawBuffers[0].draw.clip.x = 0;
-                    gDrawBuffers[0].draw.clip.y = 0;
-                    gDrawBuffers[0].draw.clip.w = 0x200;
-                    gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    buffer = &gDrawBuffers[1];
-                    buffer->draw.clip.x = 0;
-                    buffer->draw.clip.y = 0;
-                    buffer->draw.clip.w = 0x200;
-                    buffer->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0, 0, 0x200, 0x1C0);
                 r.x = 0x280;
                 r.y = 0;
                 r.w = 0x40;
@@ -272,19 +260,7 @@ void menuLoop(void) {
             gMenuUploading = 0;
         } else if (gMenuLeavesPage < 0x1C) {
             if (mode != 6) {
-                {
-                    DrawBuffer *buffer;
-
-                    gDrawBuffers[0].draw.clip.x = 0;
-                    gDrawBuffers[0].draw.clip.y = 0;
-                    gDrawBuffers[0].draw.clip.w = 0x200;
-                    gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    buffer = &gDrawBuffers[1];
-                    buffer->draw.clip.x = 0;
-                    buffer->draw.clip.y = 0;
-                    buffer->draw.clip.w = 0x200;
-                    buffer->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0, 0, 0x200, 0x1C0);
             }
             menuDarken(0x10, gOt);
             gMenuBlackFrames--;
@@ -527,19 +503,7 @@ void startScreen(void) {
                     memFree(oldFile);
                     mode = 2;
                     framesLeft = 4;
-                    {
-                        DrawBuffer *buffer;
-
-                        gDrawBuffers[0].draw.clip.x = 0;
-                        gDrawBuffers[0].draw.clip.y = 0;
-                        gDrawBuffers[0].draw.clip.w = 0;
-                        gDrawBuffers[0].draw.clip.h = 0;
-                        buffer = &gDrawBuffers[1];
-                        buffer->draw.clip.x = 0;
-                        buffer->draw.clip.y = 0;
-                        buffer->draw.clip.w = 0;
-                        buffer->draw.clip.h = 0;
-                    }
+                    menuClipSet(0, 0, 0, 0);
                 }
             }
         } else if (mode == 0) {
@@ -628,19 +592,7 @@ void startScreen(void) {
                 mode = 0;
                 framesLeft = 2;
                 gMenu.page = 0;
-                {
-                    DrawBuffer *buffer;
-
-                    gDrawBuffers[0].draw.clip.x = 0;
-                    gDrawBuffers[0].draw.clip.y = 0;
-                    gDrawBuffers[0].draw.clip.w = 0x280;
-                    gDrawBuffers[0].draw.clip.h = 0x1C0;
-                    buffer = &gDrawBuffers[1];
-                    buffer->draw.clip.x = 0;
-                    buffer->draw.clip.y = 0;
-                    buffer->draw.clip.w = 0x280;
-                    buffer->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0, 0, 0x280, 0x1C0);
             } else {
                 framesLeft--;
             }

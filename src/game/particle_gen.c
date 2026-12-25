@@ -714,7 +714,7 @@ Particle *genNextParticle(Particle *prev, Resource *res) {
     ParticleGen *gen = resourceData(res);
 
     if (gTaskMemory == 0) {
-        goto none;
+        return 0;
     }
     if (prev == 0) {
         task = (Task *)(gTaskMemory + 1);

@@ -534,10 +534,7 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
                 gInstrumentPart.tableSize = 0;
             }
         }
-        if (gInstrumentPart.tableSize != 0) {
-            if (size == 0) {
-                goto end;
-            }
+        if (gInstrumentPart.tableSize != 0 && size != 0) {
             n = gInstrumentPart.tableSize;
             if (n >= size) {
                 n = size;
@@ -552,32 +549,24 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
                               gInstrumentFile.spuAddr, gInstrumentFile.count);
             }
         }
-        if (size == 0) {
-            goto end;
+        if (size != 0 && gInstrumentPart.size != 0) {
+            left = gInstrumentPart.size;
+            if (left >= size) {
+                left = size;
+            }
+            size = left;
+            SpuSetTransferStartAddr(gInstrumentPart.spuAddr);
+            soundSpuWrite(src, size);
+            gInstrumentPart.spuAddr += size;
+            gInstrumentPart.size -= size;
+            if (wait != 0) {
+                soundSpuWait();
+            }
         }
         if (gInstrumentPart.size == 0) {
-            goto done;
+            gSoundState.flags &= ~1;
         }
-        left = gInstrumentPart.size;
-        if (left >= size) {
-            left = size;
-        }
-        size = left;
-        SpuSetTransferStartAddr(gInstrumentPart.spuAddr);
-        soundSpuWrite(src, size);
-        gInstrumentPart.spuAddr += size;
-        gInstrumentPart.size -= size;
-        if (wait != 0) {
-            soundSpuWait();
-        }
-    end:
-        if (gInstrumentPart.size != 0) {
-            goto ret;
-        }
-    done:
-        gSoundState.flags &= ~1;
     }
-ret:
     return gInstrumentPart.size;
 }
 

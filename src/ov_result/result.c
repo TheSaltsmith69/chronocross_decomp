@@ -2497,9 +2497,9 @@ u8 resultFrame(void) {
     s32 r = 1;
 
     if (gResultPaused != 0) {
-        if (gPartyKind & 3)
-            goto end;
-        resultDrawPause();
+        if (!(gPartyKind & 3)) {
+            resultDrawPause();
+        }
     } else {
         r = ((s32 (*)(void))resultPages)(); /* FAKE: its result is a byte */
         if (!(gPartyKind & 3)) {
@@ -2516,7 +2516,6 @@ u8 resultFrame(void) {
         resultDrawPortraits();
         resultDrawBackground();
     }
-end:
     return r;
 }
 

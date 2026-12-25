@@ -149,13 +149,7 @@ s32 mainPage(void) {
     if (gMenu.frames == 1 && gMainPageChosen == 4) {
         gMenu.page = 4;
         mainPageOpenCharacters();
-        {
-            DrawBuffer *buffer;
-
-            setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
-            buffer = &gDrawBuffers[1];
-            setRECT(&buffer->draw.clip, 0, 0, 0xFA, 0x1C0);
-        }
+        menuClipSet(0, 0, 0xFA, 0x1C0);
     }
     if (gMenu.frames == 0) {
         SetDispMask(1);
@@ -232,13 +226,7 @@ s32 mainPage(void) {
             gMenuButtonsOn = 1;
             gMenu.page = gMainPageBefore;
             menuClearOffsets();
-            {
-                DrawBuffer *buffer;
-
-                setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0x200, 0x1C0);
-                buffer = &gDrawBuffers[1];
-                setRECT(&buffer->draw.clip, 0, 0, 0x200, 0x1C0);
-            }
+            menuClipSet(0, 0, 0x200, 0x1C0);
         }
         break;
     }
@@ -419,13 +407,7 @@ s32 mainPage(void) {
                 gMainPageBefore = gMenu.page;
                 gMenu.page = 0x20;
                 gMenu.slide = 0x14;
-                {
-                    DrawBuffer *buffer;
-
-                    setRECT(&gDrawBuffers[0].draw.clip, 0, 0, 0xFA, 0x1C0);
-                    buffer = &gDrawBuffers[1];
-                    setRECT(&buffer->draw.clip, 0, 0, 0xFA, 0x1C0);
-                }
+                menuClipSet(0, 0, 0xFA, 0x1C0);
             } else {
                 gMenu.mainMember = 0;
             }

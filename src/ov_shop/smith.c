@@ -523,7 +523,7 @@ void smithDrawNeeded(s32 x, s32 y, s32 needed, s32 there, s32 color) {
 void smithDrawList(s32 kind) {
     u8 buf[0x38];
     u8 text[0x38];
-    s32 i, x, y, r, t;
+    s32 i, x, y, r, t, top;
 
     shopDrawPart(0x14, 0x20, gShopWindowParts[0], kind + 0x9A, gOt + 5, 0, 0x808080);
     shopDrawText(shopMessage(gMenuTexts, 0x8E), 0x1E, 0x144, 0x808080);
@@ -531,6 +531,7 @@ void smithDrawList(s32 kind) {
     formatText(buf, gSmithFormat2, smithCountUsed(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, gOt + 5);
     x = 0x14;
+    top = 0x20;
     formatText(buf, gSmithFormat2, smithCountFree(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, gOt + 5);
     if (gSmithListTop + 0xB < gSmithListLength) {
@@ -539,19 +540,15 @@ void smithDrawList(s32 kind) {
     if (gSmithListTop > 0) {
         listArrowDraw(0xD2, 0x32, 1, 0, gShopWindowParts[7]);
     }
-    i = 0;
-    y = 0x20;
-loop: /* FAKE: a for loop gives other registers */
-    t = y + 0x10;
-    if (gSmithListTop + i < gSmithListLength) {
+    for (i = 0; i < 0xB; i++) {
+        y = top + i * 0x18;
+        t = y + 0x10;
+        if (gSmithListTop + i >= gSmithListLength) {
+            break;
+        }
         r = smithListItem(gSmithListTop + i);
         if (r > 0) {
             shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
-        }
-        i++;
-        y += 0x18;
-        if (i < 0xB) {
-            goto loop;
         }
     }
     if (textQueueAllDone() != 0 && gSmithNamesDrawn < 0xB) {

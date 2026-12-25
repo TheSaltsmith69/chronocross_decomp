@@ -1201,36 +1201,12 @@ s32 elemPage(void) {
         }
         gElemDrawsList = 1;
         gElemDrawsGrid = 0;
-        {
-            DrawBuffer *buffer0 = &gDrawBuffers[0];
-            DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-            buffer0->draw.clip.x = 0xFA;
-            buffer0->draw.clip.y = 0;
-            buffer0->draw.clip.w = 0x106;
-            buffer0->draw.clip.h = 0x1C0;
-            buffer1->draw.clip.x = 0xFA;
-            buffer1->draw.clip.y = 0;
-            buffer1->draw.clip.w = 0x106;
-            buffer1->draw.clip.h = 0x1C0;
-        }
+        menuClipSet(0xFA, 0, 0x106, 0x1C0);
     }
     if (gMenu.frames == 14) {
         gElemDrawsList = 0;
         gElemDrawsGrid = 1;
-        {
-            DrawBuffer *buffer0 = &gDrawBuffers[0];
-            DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-            buffer0->draw.clip.x = 0;
-            buffer0->draw.clip.y = 0;
-            buffer0->draw.clip.w = gElemListX;
-            buffer0->draw.clip.h = 0x1C0;
-            buffer1->draw.clip.x = 0;
-            buffer1->draw.clip.y = 0;
-            buffer1->draw.clip.w = gElemListX;
-            buffer1->draw.clip.h = 0x1C0;
-        }
+        menuClipSet(0, 0, gElemListX, 0x1C0);
     }
     if (gMenu.pageChanges != 0) {
         if (gMenu.pageWait == 0) {
@@ -1242,19 +1218,7 @@ s32 elemPage(void) {
                 gElemDrawsList = 1;
                 gElemDrawsGrid = 0;
                 gElemListCursorOff = 0;
-                {
-                    DrawBuffer *buffer0 = &gDrawBuffers[0];
-                    DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-                    buffer0->draw.clip.x = 0xFA;
-                    buffer0->draw.clip.y = 0;
-                    buffer0->draw.clip.w = 0x106;
-                    buffer0->draw.clip.h = 0x1C0;
-                    buffer1->draw.clip.x = 0xFA;
-                    buffer1->draw.clip.y = 0;
-                    buffer1->draw.clip.w = 0x106;
-                    buffer1->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0xFA, 0, 0x106, 0x1C0);
                 if (gMenu.listFrames != 0) {
                     gMenu.listFrames = 11;
                 }
@@ -1263,19 +1227,7 @@ s32 elemPage(void) {
                 gElemDrawsList = 0;
                 gElemDrawsGrid = 1;
                 gElemGridCursorOff = 0;
-                {
-                    DrawBuffer *buffer0 = &gDrawBuffers[0];
-                    DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-                    buffer0->draw.clip.x = gElemGridX + 3;
-                    buffer0->draw.clip.y = gElemGridX + 8;
-                    buffer0->draw.clip.w = 0xDA;
-                    buffer0->draw.clip.h = 0x185;
-                    buffer1->draw.clip.x = gElemGridX + 3;
-                    buffer1->draw.clip.y = gElemGridX + 8;
-                    buffer1->draw.clip.w = 0xDA;
-                    buffer1->draw.clip.h = 0x185;
-                }
+                menuClipSet(gElemGridX + 3, gElemGridX + 8, 0xDA, 0x185);
                 if (gElemGridEntered != 0) {
                     gElemGridEntered = 0;
                     elemShowListLater();
@@ -1306,35 +1258,11 @@ s32 elemPage(void) {
             if (gElemDrawsGrid != 0) {
                 gElemDrawsList = 1;
                 gElemDrawsGrid = 0;
-                {
-                    DrawBuffer *buffer0 = &gDrawBuffers[0];
-                    DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-                    buffer0->draw.clip.x = 0xFA;
-                    buffer0->draw.clip.y = 0;
-                    buffer0->draw.clip.w = 0x106;
-                    buffer0->draw.clip.h = 0x1C0;
-                    buffer1->draw.clip.x = 0xFA;
-                    buffer1->draw.clip.y = 0;
-                    buffer1->draw.clip.w = 0x106;
-                    buffer1->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0xFA, 0, 0x106, 0x1C0);
             } else {
                 gElemDrawsList = 0;
                 gElemDrawsGrid = 1;
-                {
-                    DrawBuffer *buffer0 = &gDrawBuffers[0];
-                    DrawBuffer *buffer1 = &gDrawBuffers[1];
-
-                    buffer0->draw.clip.x = 0;
-                    buffer0->draw.clip.y = 0;
-                    buffer0->draw.clip.w = 0xFA;
-                    buffer0->draw.clip.h = 0x1C0;
-                    buffer1->draw.clip.x = 0;
-                    buffer1->draw.clip.y = 0;
-                    buffer1->draw.clip.w = 0xFA;
-                    buffer1->draw.clip.h = 0x1C0;
-                }
+                menuClipSet(0, 0, 0xFA, 0x1C0);
             }
             gElemFlipDelay = 1;
         } else {

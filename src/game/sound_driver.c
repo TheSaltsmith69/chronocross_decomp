@@ -192,11 +192,9 @@ lp:
     if (i & 0x10000) k = 1; /* FAKE: never true, leaves no code, keeps k at the top */
     if (i < 0x20) goto lp;
     soundTrack = gSoundTracks;
-    i = 12;
-    do {
+    for (i = 12; i < NVOICES; i++, soundTrack++) {
         soundTrack->flags = 0;
         soundTrack->voice.hw = i;                     /* sounds always have the last 12 voices */
-        i++;
         soundTrack->isSound = 1;
         soundTrack->age = 0;
         soundTrack->fade = 0x7F00;
@@ -204,8 +202,7 @@ lp:
         soundTrack->pitchChangeTime = 0;
         soundTrack->pitchChange = 0;
         soundTrack->noteVolumeTime = 0;
-        soundTrack++;
-    } while (i < NVOICES);
+    }
     gSong->noteOff = 0;
     gSong->notes = 0;
     gSong->noteOn = 0;
