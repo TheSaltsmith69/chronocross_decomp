@@ -67,7 +67,7 @@ void func_8004A1DC(s32, s32, s32, s32);
 void modelFileToPointers(s32);
 Hd2 *modelCreate(Hd2 *, s32, s32);
 void modelFree(Hd2 *);
-s32 func_800A80B8(Hd2 *, s32);
+s32 groundMake(Hd2 *, s32);
 
 static __inline__ s32 hsz_h62A8(Hd2 *o);
 void func_801C62A8(Nh *a);
@@ -119,7 +119,7 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
         if (D_801C69A4 != 0) {
             modelFileToPointers((s32)func_80041F6C((Resource *)D_801C69A4));
             o = modelCreate(func_80041F6C((Resource *)D_801C69A4), 0, 1);
-            h1 = func_800420FC(0x13, D_801C69A4->w4, func_800A80B8(o, 0));
+            h1 = func_800420FC(0x13, D_801C69A4->w4, groundMake(o, 0));
             h1->f8 = ((Hd *)D_800DDEE8)->f0;
             modelFree(o);
             func_8003D504(D_801C69A4);

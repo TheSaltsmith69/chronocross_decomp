@@ -544,7 +544,7 @@ void func_801C7210(void) {
     }
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_800A3FA4((Ground *)D_801C85A0, D_8007EE0C, (s16 *)&v);
+    groundDrawWithHole((Ground *)D_801C85A0, D_8007EE0C, (s16 *)&v);
     if (D_1F800010 != 0) {
         for (i = 1; i < 20; i++) {
             for (j = 1; j < 20; j++) {

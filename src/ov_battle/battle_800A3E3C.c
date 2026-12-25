@@ -23,7 +23,7 @@
 #define UNUSED_SLOT() { s32 unused; __asm__("" : : "g"(unused)); }
 
 /* Draw the ground of the battle, for a task with the ordering table as its argument. */
-void func_800A3E3C(Ground *g, u32 *ot) {
+void groundDraw(Ground *g, u32 *ot) {
     s16 box[4];
     CVECTOR c;
 
@@ -37,27 +37,27 @@ void func_800A3E3C(Ground *g, u32 *ot) {
         D_800D9AA8 = D_800D8688;
         D_800D9AB0 = *(s32 *)&c;
         if (D_8006B30C != 0) {
-            func_800A487C(g->verts, g->nprims4, g->prims4, ot);
+            groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
             if (g->flags & 0x8000) {
-                func_800A77FC(g->cells, ot, box);
+                groundDrawCellsFineFog(g->cells, ot, box);
             } else {
-                func_800A5C90(g->cells, ot, box);
+                groundDrawCellsFog(g->cells, ot, box);
             }
-            func_800A45E0(g->verts, g->nprims20, g->prims20, ot);
+            groundDrawShadedFog(g->verts, g->nprims20, g->prims20, ot);
             return;
         }
-        func_800A40F4(g->verts, g->nprims4, g->prims4, ot);
+        groundDrawFlat(g->verts, g->nprims4, g->prims4, ot);
         if (g->flags & 0x8000) {
-            func_800A7018(g->cells, ot, box);
+            groundDrawCellsFine(g->cells, ot, box);
         } else {
-            func_800A4ADC(g->cells, ot, box);
+            groundDrawCells(g->cells, ot, box);
         }
-        func_800A4354(g->verts, g->nprims20, g->prims20, ot);
+        groundDrawShaded(g->verts, g->nprims20, g->prims20, ot);
     }
 }
 
 /* The same with a hole, for effects that draw a part of the ground themselves. */
-void func_800A3FA4(Ground *g, u32 *ot, s16 *box) {
+void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
     CVECTOR c;
 
     D_800D9AAC = 0;
@@ -68,26 +68,26 @@ void func_800A3FA4(Ground *g, u32 *ot, s16 *box) {
     D_800D9AA8 = D_800D8688;
     D_800D9AB0 = *(s32 *)&c;
     if (D_8006B30C != 0) {
-        func_800A487C(g->verts, g->nprims4, g->prims4, ot);
+        groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
         if (g->flags & 0x8000) {
-            func_800A77FC(g->cells, ot, box);
+            groundDrawCellsFineFog(g->cells, ot, box);
         } else {
-            func_800A5C90(g->cells, ot, box);
+            groundDrawCellsFog(g->cells, ot, box);
         }
-        func_800A45E0(g->verts, g->nprims20, g->prims20, ot);
+        groundDrawShadedFog(g->verts, g->nprims20, g->prims20, ot);
         return;
     }
-    func_800A40F4(g->verts, g->nprims4, g->prims4, ot);
+    groundDrawFlat(g->verts, g->nprims4, g->prims4, ot);
     if (g->flags & 0x8000) {
-        func_800A7018(g->cells, ot, box);
+        groundDrawCellsFine(g->cells, ot, box);
     } else {
-        func_800A4ADC(g->cells, ot, box);
+        groundDrawCells(g->cells, ot, box);
     }
-    func_800A4354(g->verts, g->nprims20, g->prims20, ot);
+    groundDrawShaded(g->verts, g->nprims20, g->prims20, ot);
 }
 
 /* Draw the triangles of one color each that are not in the grid. */
-void func_800A40F4(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
+void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     CVECTOR o[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
@@ -140,7 +140,7 @@ void func_800A40F4(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
 }
 
 /* Draw the shaded triangles that are not in the grid. */
-void func_800A4354(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
+void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     CVECTOR o0[2], o1[2], o2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col;
@@ -189,8 +189,8 @@ void func_800A4354(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-/* As func_800A4354, with fog. */
-void func_800A45E0(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
+/* As groundDrawShaded, with fog. */
+void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     CVECTOR o0[2], o1[2], o2[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, dp;
@@ -243,8 +243,8 @@ void func_800A45E0(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
     D_1F800014 = (u8 *)p;
 }
 
-/* As func_800A40F4, with fog: each corner has its own then. */
-void func_800A487C(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
+/* As groundDrawFlat, with fog: each corner has its own then. */
+void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
     CVECTOR o0[2];
     s32 unused[0x12]; /* FAKE: unused stack slot */
     s32 flg, otz, col, dp;
@@ -298,7 +298,7 @@ void func_800A487C(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
 /* Draw the cells of the grid, but not those inside box (left, front, right, back). Cells close to the camera
  * are cut into 2 x 2, because the GPU bends textures on big polygons. The four thin triangles behind them
  * hide the gaps to the neighbors, which may not be cut. */
-void func_800A4ADC(GroundCell *cells, u32 *ot, s16 *box) {
+void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR k0[1], k1[1], k2[1], k3[1];
     s32 sz[4];
@@ -545,8 +545,8 @@ void func_800A4ADC(GroundCell *cells, u32 *ot, s16 *box) {
     }
 }
 
-/* As func_800A4ADC, with fog. */
-void func_800A5C90(GroundCell *cells, u32 *ot, s16 *box) {
+/* As groundDrawCells, with fog. */
+void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR k0[1], k1[1], k2[1], k3[1];
     s32 sz[4];
@@ -812,8 +812,8 @@ void func_800A5C90(GroundCell *cells, u32 *ot, s16 *box) {
     }
 }
 
-/* As func_800A4ADC, but every cell is cut into four strips. */
-void func_800A7018(GroundCell *cells, u32 *ot, s16 *box) {
+/* As groundDrawCells, but every cell is cut into four strips. */
+void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR k0[1], k1[1], k2[1], k3[1];
     s32 ua[5];
@@ -939,8 +939,8 @@ void func_800A7018(GroundCell *cells, u32 *ot, s16 *box) {
     }
 }
 
-/* As func_800A7018, with fog. */
-void func_800A77FC(GroundCell *cells, u32 *ot, s16 *box) {
+/* As groundDrawCellsFine, with fog. */
+void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
     SVECTOR v[4];
     CVECTOR k0[1], k1[1], k2[1], k3[1];
     s32 ua[5];
@@ -1082,7 +1082,7 @@ void func_800A77FC(GroundCell *cells, u32 *ot, s16 *box) {
 }
 
 /* Free a ground. */
-void func_800A8048(Ground *g) {
+void groundFree(Ground *g) {
     func_8003D504(g->verts);
     if (g->prims4) {
         func_8003D504(g->prims4);
@@ -1095,7 +1095,7 @@ void func_800A8048(Ground *g) {
 }
 
 /* Make a ground out of a model: quads go into the grid, triangles stay as they are. */
-Ground *func_800A80B8(Model *s, s32 h) {
+Ground *groundMake(Model *s, s32 h) {
     s32 *l = s->prims;
     SVECTOR *v = s->verts;
     Ground *o = func_8003D8F4(sizeof(Ground), h, 6);
@@ -1121,7 +1121,7 @@ Ground *func_800A80B8(Model *s, s32 h) {
             memcpy(o->prims4, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelFT3));
             break;
         case 0x2C:
-            func_800A82C4(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
+            groundSortFlat(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
             break;
         case 0x34:
             o->nprims20 = ((PrimList *)l)->count;
@@ -1129,7 +1129,7 @@ Ground *func_800A80B8(Model *s, s32 h) {
             memcpy(o->prims20, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelGT3));
             break;
         case 0x3C:
-            func_800A852C(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
+            groundSortShaded(v, ((PrimList *)l)->count, ((PrimList *)l)->data, o->cells);
             break;
         }
         l += 2;
@@ -1139,7 +1139,7 @@ Ground *func_800A80B8(Model *s, s32 h) {
 }
 
 /* Sort flat quads of the ground into the grid, 10 cells wide. */
-void func_800A82C4(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
+void groundSortFlat(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
     SVECTOR a, b, c, d;
     s32 x, z, k, i;
     GroundCell *q;
@@ -1174,7 +1174,7 @@ void func_800A82C4(SVECTOR *v, u16 n, ModelFT4 *f, GroundCell *o) {
 }
 
 /* Sort shaded quads of the ground into the grid. */
-void func_800A852C(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
+void groundSortShaded(SVECTOR *v, u16 n, ModelGT4 *f, GroundCell *o) {
     SVECTOR a, b, c, d;
     s32 x, z, k, i;
     GroundCell *q;
@@ -1210,9 +1210,9 @@ INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A8798);
 INCLUDE_ASM("asm/ov_battle/nonmatchings/battle_800A3E3C", func_800A8D98);
 
 /* Take a number out of the list and end its task. */
-void func_800A94F4(ShownValue *n) {
+void numberRemove(ShownValue *n) {
     ShownValue *p = D_800D8690;
-    ShownValue *prev = 0; /* never set, so only the first one is taken out properly */
+    ShownValue *prev = 0; /* BUG: never set, so taking out one drops all in front of it, too */
 
     while (p) {
         if (p == n) {
@@ -1228,16 +1228,16 @@ void func_800A94F4(ShownValue *n) {
 }
 
 /* Task: keep the place of a number for a while. */
-void func_800A9560(ShownValue *p) {
+void numberTask(ShownValue *p) {
     p->time -= D_1F800010;
     if (p->time < 0) {
-        func_800A94F4(p);
+        numberRemove(p);
     }
 }
 
 /* Find a place on the screen for a number of len digits over a character: o is the offset, the return value how long
  * to wait, longer for each number that is in the way. */
-s32 func_800A959C(BattleChar *c, DVECTOR *o, s32 len) {
+s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     SVECTOR v[3];
     VECTOR w;
     MATRIX m;
@@ -1280,7 +1280,7 @@ s32 func_800A959C(BattleChar *c, DVECTOR *o, s32 len) {
             wait += 0x10;
         }
     }
-    q = func_8003C630(sizeof(ShownValue), func_800A9560);
+    q = func_8003C630(sizeof(ShownValue), numberTask);
     q->next = D_800D8690;
     q->time = 0x40;
     q->r = r;
@@ -1289,7 +1289,7 @@ s32 func_800A959C(BattleChar *c, DVECTOR *o, s32 len) {
 }
 
 /* Show the number of a character: HP lost or won, or that it was missed. */
-void func_800A9838(BattleChar *c) {
+void numberShow(BattleChar *c) {
     u8 digits[8];
     DVECTOR v;
     s32 wait = 0;
@@ -1320,10 +1320,10 @@ void func_800A9838(BattleChar *c) {
     if (c->h10 == 2) {
         q = func_80034024(gen);
         if (q != 0) {
-            func_8003B134(q, func_800A9BF0);
+            func_8003B134(q, digitFirstPart);
             q->h7A = 0xB; /* the picture behind the ten digits */
             if (D_800D868C != 0) {
-                wait = func_800A959C(c, &v, 3);
+                wait = numberFindPlace(c, &v, 3);
             }
             q->x += v.vx << 16;
             q->y += v.vy << 16;
@@ -1332,7 +1332,7 @@ void func_800A9838(BattleChar *c) {
     } else if (n != 0xFFFF) {
         func_80029AA4(n, digits, 4, 0, 0);
         if (D_800D868C != 0) {
-            wait = func_800A959C(c, &v, digits[0]);
+            wait = numberFindPlace(c, &v, digits[0]);
         }
         x = -(digits[0] * 0xC0);
         i = digits[0];
@@ -1344,7 +1344,7 @@ void func_800A9838(BattleChar *c) {
             }
             q->h7A = n + 1;
             q->x -= x << 16;
-            func_8003B134(q, func_800A9BF0);
+            func_8003B134(q, digitFirstPart);
             q->x += v.vx << 16;
             q->y += v.vy << 16;
             q->ground = i * 4 + wait;
@@ -1355,23 +1355,23 @@ void func_800A9838(BattleChar *c) {
 }
 
 /* A number over a target. With several targets the numbers stay on the screen and apart. */
-void func_800A9A98(BattleChar *c) {
+void numberShowTarget(BattleChar *c) {
     if (func_800309D0(1)) {
         D_800D868C = 1;
     } else {
         D_800D868C = 0;
     }
-    func_800A9838(c);
+    numberShow(c);
 }
 
 /* A number over the caster. */
-void func_800A9AE4(BattleChar *c) {
+void numberShowCaster(BattleChar *c) {
     D_800D868C = 1;
-    func_800A9838(c);
+    numberShow(c);
 }
 
 /* Particle: the second part of a digit; at its end the third one ("dam2") takes over. */
-void func_800A9B0C(Particle *a) {
+void digitSecondPart(Particle *a) {
     if ((u8)func_8003B9A8(a)) {
         Particle *p = func_80034024(func_80041F6C(func_8004227C(10, 0x326D6164, D_800DDF38->flags & 0x3F)));
 
@@ -1395,7 +1395,7 @@ void func_800A9B0C(Particle *a) {
 }
 
 /* Particle: wait, then the first part of a digit; at its end the second one ("dam1") takes over. */
-void func_800A9BF0(Particle *a) {
+void digitFirstPart(Particle *a) {
     s16 wait = a->ground;    /* it does not bounce, so the field is free */
 
     if (wait > 0) {
@@ -1419,15 +1419,15 @@ void func_800A9BF0(Particle *a) {
             p->res = a->res;
             p->h7A = a->h7A;
             p->v68 = a->v68;
-            func_8003B134(p, func_800A9B0C);
+            func_8003B134(p, digitSecondPart);
             func_8003B210(p);
         }
     }
     func_80043B30(a);
 }
 
-/* Stop all generators "bti0". */
-void func_800A9D10(void) {
+/* The decoration of the background off: all generators "bti0" stop (command EFC_BG_DECORE_OFF). */
+void bgDecoreOff(void) {
     Resource *r;
 
     func_8002CA14(0x30697462);
@@ -1443,8 +1443,8 @@ void func_800A9D10(void) {
     D_800D8698 = 0;
 }
 
-/* Let them go on. */
-void func_800A9D9C(void) {
+/* ... on: they go on (EFC_BG_DECORE_ON). */
+void bgDecoreOn(void) {
     Resource *r;
 
     func_8002CA80(0x30697462);
@@ -1459,12 +1459,13 @@ void func_800A9D9C(void) {
     D_8006B440 = 0;
 }
 
-s32 func_800A9E1C(void) {
+/* There is never another one in the list of all. */
+s32 otherBattleChar(void) {
     return 0;
 }
 
 /* The target that is no character, or 0. */
-BattleChar *func_800A9E24(void) {
+BattleChar *otherTarget(void) {
     if (D_800D9AE8.actor == 0) {
         return 0;
     }
@@ -1472,7 +1473,7 @@ BattleChar *func_800A9E24(void) {
 }
 
 /* The caster that is no character, or 0. */
-BattleChar *func_800A9E48(void) {
+BattleChar *otherCaster(void) {
     if (D_800D9AB8.actor == 0) {
         return 0;
     }
@@ -1480,7 +1481,7 @@ BattleChar *func_800A9E48(void) {
 }
 
 /* Set that target; enemy: it stands on that side. */
-void func_800A9E6C(Actor *a, s32 enemy) {
+void otherTargetSet(Actor *a, s32 enemy) {
     BattleChar *c = &D_800D9AE8;
 
     func_8003F884(c, sizeof(BattleChar));
@@ -1493,7 +1494,7 @@ void func_800A9E6C(Actor *a, s32 enemy) {
 }
 
 /* Set that caster. */
-void func_800A9EE0(Actor *a, s32 enemy) {
+void otherCasterSet(Actor *a, s32 enemy) {
     BattleChar *c = &D_800D9AB8;
 
     func_8003F884(c, sizeof(BattleChar));
@@ -1506,7 +1507,7 @@ void func_800A9EE0(Actor *a, s32 enemy) {
 }
 
 /* Point the camera from a to b, but not from too close; speed 0: at once. */
-void func_800A9F54(BattleChar *a, BattleChar *b, s32 speed) {
+void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     SVECTOR p;
     SVECTOR q;
     MATRIX m;
@@ -1549,7 +1550,8 @@ void func_800A9F54(BattleChar *a, BattleChar *b, s32 speed) {
     }
 }
 
-void func_800AA188(void) {
+/* Wait for the TV, so that a frame takes as long as the scene asks for. */
+void battleVSync(void) {
     s32 m;
 
     if (D_8006B47C == 0 || (m = D_8006B47D) == 1) {
@@ -1558,7 +1560,8 @@ void func_800AA188(void) {
     VSync(m);
 }
 
-void func_800AA1CC(void) {
+/* Free the effect with which the battle starts. */
+void battleOpeningFree(void) {
     if (D_800D8694) {
         func_80041C0C(D_800D8694);
         D_800D8694 = 0;
@@ -1566,7 +1569,7 @@ void func_800AA1CC(void) {
 }
 
 /* Turn everyone to the other side: targets to the middle of the casters and the other way round. */
-void func_800AA204(void) {
+void fightersFaceEachOther(void) {
     MATRIX m4, m3;
     SVECTOR a, b;
     BattleChar *c;
@@ -1608,7 +1611,7 @@ void func_800AA204(void) {
 }
 
 /* Before an action with an effect: keep each character's flags, start to load what the caster needs. */
-void func_800AA380(void) {
+void actionPrepare(void) {
     BattleChar *p, *o;
     Actor *w;
     s32 i;
@@ -1651,7 +1654,7 @@ void func_800AA380(void) {
 }
 
 /* The second half: give the loaded models to the casters, turn everyone, load the effect program. */
-void func_800AA544(void) {
+void actionLoadEffect(void) {
     s32 name;
     Resource *h;
     Resource *e;
@@ -1665,7 +1668,7 @@ void func_800AA544(void) {
         i = 1;
         func_80042004(D_8006AF54);
         func_8002A228(name);
-        func_800AA204();
+        fightersFaceEachOther();
         h = func_80041F0C(0x10, name);
         while (func_8003099C(i) != 0) {
             e = func_8002AAAC(h, 1);
@@ -1687,7 +1690,7 @@ void func_800AA544(void) {
 }
 
 /* Both halves, each on a stack that is big enough. */
-void func_800AA698(void) {
+void actionBegin(void) {
     BattleChar *p = func_8003099C(0);
     s32 bit;
 
@@ -1703,16 +1706,16 @@ void func_800AA698(void) {
 found:
     if (sp < 0) { /* not in the scratchpad yet */
         SetStack(0x1F800380);
-        func_800AA380();
+        actionPrepare();
         ResetStack();
     } else {
-        func_800AA380();
+        actionPrepare();
     }
     if (D_8006B476 == 0) {
         SetStack(D_80043A20);
     }
     D_8006B476++;
-    func_800AA544();
+    actionLoadEffect();
     if (--D_8006B476 == 0) {
         ResetStack();
     }
@@ -1722,8 +1725,8 @@ found:
     func_8003BC80(0);
 }
 
-/* After an action: put back what func_800AA380 has kept. */
-void func_800AA7BC(void) {
+/* After an action: put back what actionPrepare has kept. */
+void actionRestore(void) {
     s32 i;
     BattleChar *c;
     Actor *o;
@@ -1771,13 +1774,13 @@ void func_800AA7BC(void) {
     }
 }
 
-/* Run func_800AA7BC on its own stack; nested calls keep the current one. */
-void func_800AA94C(void) {
+/* Run actionRestore on its own stack; nested calls keep the current one. */
+void actionEnd(void) {
     if (D_8006B476 == 0) {
         SetStack(D_80043A20);
     }
     D_8006B476++;
-    func_800AA7BC();
+    actionRestore();
     D_8006B476--;
     if (D_8006B476 == 0) {
         ResetStack();

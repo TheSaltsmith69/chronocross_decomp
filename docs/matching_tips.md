@@ -166,7 +166,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - If the code around `otz >>= ...` comes out reordered, wrap that statement in `do { } while (0)`.
 - Address-taken scalars get their stack slots after all arrays, in order of first use. Spilled variables
   come after those, in declaration order, so the declaration order of spilled locals matters
-  (func_800A4354@battle).
+  (groundDrawShaded@battle).
 - Some loops have one stack slot that nothing uses, and no plain C found so far makes it. An empty asm
   that only names an unused variable reproduces it: `__asm__ ("" : "=m"(x));` for a slot next to the
   address-taken locals, `__asm__ ("" : : "g"(y));` for one after the spills. Try without it first, and
@@ -435,7 +435,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - A global loaded twice, `lhu` and then `lh`, round a store through a pointer: it is a struct member, so the store may change it
   (backColorTask@ov_battle, near miss).
 - Finish one sum, including its division, before starting the next: `x = (sum >> 2) / 1024;` in one statement
-  (func_800A82C4, func_800A852C@ov_battle).
+  (groundSortFlat, groundSortShaded@ov_battle).
 - A retry loop whose result is used after it: `while (1) { D = f(); n = D; if (test on D) { use n; break; } }` puts the table
   addresses in front of the loop (effectBigCatch@ov_battle).
 

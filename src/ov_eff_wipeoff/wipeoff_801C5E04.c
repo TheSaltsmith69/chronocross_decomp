@@ -674,7 +674,7 @@ void func_801C7E8C(void) {
         D_801C80FC->h12 = 1;
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800A3FA4((Ground *)D_801C80FC, D_8007EE0C, (s16 *)&r);
+        groundDrawWithHole((Ground *)D_801C80FC, D_8007EE0C, (s16 *)&r);
         if (D_801C80B4 > D_801C82BC) {
             D_801C80B8 = 0;
         }

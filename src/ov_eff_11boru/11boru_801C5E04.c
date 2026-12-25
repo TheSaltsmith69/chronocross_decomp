@@ -603,7 +603,7 @@ void func_801C7BC8(void) {
         func_8001C4A0(0x102, (Model *)D_801C8678, (Model *)D_801C867C, t * 2, D_8007EE0C, 0, 0, (s32)&c, 0, 0x808080);
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800A3FA4((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);
+        groundDrawWithHole((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);
         if (t >= 0x800) {
             D_801C85D0 = 0;
             D_801C85DC++;
@@ -650,7 +650,7 @@ void func_801C7BC8(void) {
         modelDraw((Model *)D_801C867C, D_8007EE0C);
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800A3FA4((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);
+        groundDrawWithHole((Ground *)D_801C860C, D_8007EE0C, (s16 *)&r);
         if (t >= 0x800) {
             D_801C85D0 = 0;
             D_801C85DC++;

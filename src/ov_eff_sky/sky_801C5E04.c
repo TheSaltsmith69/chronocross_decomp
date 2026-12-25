@@ -125,7 +125,7 @@ void func_801C6088(void) {
             actorSetClut(k, 0x100, 0xE2);
             scriptStart(k, 0, 0);
             D_8006B480 = k;
-            func_800A9EE0(k, 0);
+            otherCasterSet(k, 0);
         }
     } else {
         e = func_80041F0C(0x14, 0x31746361);
@@ -135,7 +135,7 @@ void func_801C6088(void) {
             actorSetClut(k, 0x100, 0xE3);
             scriptStart(k, 0, 0);
             D_8006B480 = k;
-            func_800A9EE0(k, 0);
+            otherCasterSet(k, 0);
         }
     }
     if (func_80041F0C(0x1A, 0x6E69616D) != 0) {

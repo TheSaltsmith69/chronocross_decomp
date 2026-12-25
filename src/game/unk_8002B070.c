@@ -188,7 +188,7 @@ void func_8002B34C(void) {
         return;
     }
     D_8006AF38 = 1;
-    func_800AA698();
+    actionBegin();
     Kz_ActionStart();
     D_8006AF38 = 0;
     if (D_8006AF34 == 0 && D_8006AF3C != NULL) {
@@ -232,7 +232,7 @@ void func_8002B484(void) {
     if (D_8006B479 == 0) {
         func_8002C130();
     } else {
-        func_800AA94C();
+        actionEnd();
         attackClear();
     }
 }
@@ -1176,13 +1176,13 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
     case EFC_DAM_VALUE:
         w = func_800309D0(c->h[4]);
         if (w != NULL) {
-            func_800A9A98(w);
+            numberShowTarget(w);
         }
         break;
     case EFC_DAM_VALUE_ALL:
         i = 0;
         while ((w = func_800309D0(i)) != NULL) {
-            func_800A9A98(w);
+            numberShowTarget(w);
             i++;
         }
         break;
@@ -1296,12 +1296,12 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_BG_DECORE_ON:
         if (D_800D8698 != 0) {
-            func_800A9D9C();
+            bgDecoreOn();
         }
         break;
     case EFC_BG_DECORE_OFF:
         if (D_800D8698 != 0) {
-            func_800A9D10();
+            bgDecoreOff();
         }
         break;
     case EFC_BLUR_OFF:
@@ -1492,7 +1492,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             break;
         }
     case EFC_CASTER_VALUE:
-        func_800A9AE4(func_8003099C(0));
+        numberShowCaster(func_8003099C(0));
         break;
     case EFC_TARGET_ON: {
             BattleChar *a;

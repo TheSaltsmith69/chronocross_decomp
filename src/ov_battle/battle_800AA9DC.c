@@ -2216,7 +2216,7 @@ s32 kz_CallDamage(Actor *a) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CallDamage()", D_800A0F00[1]);
     }
-    func_800A9A98(c);
+    numberShowTarget(c);
     return 1;
 }
 
@@ -2230,7 +2230,7 @@ s32 kz_CallDamageTarget(void) {
     if (c == 0) {
         func_80029DD8(NOT_FOUND, "kz_CallDamageTarget()", D_800A0F00[1]);
     }
-    func_800A9A98(c);
+    numberShowTarget(c);
     return 2;
 }
 

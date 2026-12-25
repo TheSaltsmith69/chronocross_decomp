@@ -492,7 +492,7 @@ void func_800413F8(Resource *r) {
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         if (r->name == NAME_ACT0) {
             D_8006B480 = a;
-            func_800A9EE0(a, 0);
+            otherCasterSet(a, 0);
         }
         break;
     }
@@ -619,7 +619,7 @@ void func_80041820(ResourceFile *file) {
     if (ground != 0) {
         modelFileToPointers(func_80041F6C(ground));
         model = modelCreate(func_80041F6C(ground), 0, 1);
-        made = func_800420FC(RES_GROUND, ground->name, func_800A80B8(model, 0));
+        made = func_800420FC(RES_GROUND, ground->name, groundMake(model, 0));
         bits(made).owner = file->id;
         modelFree(model);
         func_8003D504(ground);
@@ -705,7 +705,7 @@ again:
                     modelFree(func_80041F6C(p));
                     break;
                 case RES_GROUND:
-                    func_800A8048(func_80041F6C(p));
+                    groundFree(func_80041F6C(p));
                     break;
                 case RES_ACTOR:
                     actorFree(func_80041F6C(p));

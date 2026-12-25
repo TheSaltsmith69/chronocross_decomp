@@ -2160,7 +2160,7 @@ BattleChar *getBattleCharOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
-        c = (BattleChar *)func_800A9E1C();
+        c = (BattleChar *)otherBattleChar();
     } else if (D_800DA718[i] == 0xFF) {
         c = 0;
     } else {
@@ -2174,7 +2174,7 @@ BattleChar *getCasterOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
-        c = func_800A9E48();
+        c = otherCaster();
     } else if (D_800DDB60[i] == 0xFF) {
         c = 0;
     } else {
@@ -2188,7 +2188,7 @@ BattleChar *getTargetOf(s32 i) {
     BattleChar *c;
 
     if (i < 0) {
-        c = func_800A9E24();
+        c = otherTarget();
     } else if (D_800DAF20.targets[i] == 0xFF) {
         c = 0;
     } else {
@@ -3279,7 +3279,7 @@ void menuCamera(void) {
         func_800318BC();
         D_800D8F8C = 0xFF;
     } else if (D_800D8F8C != D_800DAF20.target) {
-        func_800A9F54(&D_800DDD38[D_800DAF20.fighter], &D_800DDD38[D_800DAF20.target], 0x14);
+        cameraLookFromTo(&D_800DDD38[D_800DAF20.fighter], &D_800DDD38[D_800DAF20.target], 0x14);
         D_800D8F8C = D_800DAF20.target;
     }
 }
@@ -5753,7 +5753,7 @@ void frameEnd(void) {
     b = VSync(1);
     D_8007EDF8 = a;
     D_8007EDFA = b;
-    ((void (*)(s32))func_800AA188)(0);
+    ((void (*)(s32))battleVSync)(0);
     PutDispEnv(&D_80086FB4->disp);
     PutDrawEnv(&D_80086FB4->draw);
     D_800DDD28 = D_80086FB4->draw.clip;
@@ -5788,7 +5788,7 @@ void battleEnd(void) {
         SetTransMatrix(D_8007ED6C);
         frameEnd();
     } while (n != 0);
-    func_800A9D9C();
+    bgDecoreOn();
     if (D_800DAEDC == 0) {
         func_8002A228(0x306F7462);
     }
@@ -7218,7 +7218,7 @@ void cameraScriptStop(void) {
 
 /* An action is over, and its effects, too. */
 void actionOverAll(void) {
-    func_800AA94C();
+    actionEnd();
     attackClear();
     actionOver();
     D_800DDB30->vars[0x2E] = 0;
@@ -8547,7 +8547,7 @@ u8 battleBegin(void) {
     s32 i;
     s32 one;
 
-    func_800A9D10();
+    bgDecoreOff();
     i = 0;
     one = 1;
     D_800DAF20.running = one;

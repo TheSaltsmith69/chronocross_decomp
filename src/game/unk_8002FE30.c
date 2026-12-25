@@ -2171,9 +2171,9 @@ Particle *func_800342B0(ParticleGen *a) {
                 break;
             }
             if ((o->res->flags & 0x3F) == 0x14) {
-                func_800A9EE0(func_80041F6C(o->res), 0);
+                otherCasterSet(func_80041F6C(o->res), 0);
             } else {
-                func_800A9EE0((Actor *)o, 1);
+                otherCasterSet((Actor *)o, 1);
             }
             o->flags |= 1 << PF_CLEAN_UP;
             break;
@@ -2182,9 +2182,9 @@ Particle *func_800342B0(ParticleGen *a) {
                 break;
             }
             if ((o->res->flags & 0x3F) == 0x14) {
-                func_800A9E6C(func_80041F6C(o->res), 0);
+                otherTargetSet(func_80041F6C(o->res), 0);
             } else {
-                func_800A9E6C((Actor *)o, 1);
+                otherTargetSet((Actor *)o, 1);
             }
             o->flags |= 1 << PF_CLEAN_UP;
             break;
@@ -5035,7 +5035,7 @@ void func_8003C52C(Particle *arg) {
             half(0x12) &= 0x7FFF;
         }
         *(s32 *)((u8 *)g + 0x14) = *(s32 *)&o->color;
-        func_800A3E3C(g, D_8007EE0C);
+        groundDraw(g, D_8007EE0C);
     }
 }
 

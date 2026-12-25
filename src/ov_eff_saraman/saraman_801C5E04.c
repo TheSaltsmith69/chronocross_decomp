@@ -774,7 +774,7 @@ void func_801C798C() {
         D_801C8BF4->h1C = 0x64;
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
-        func_800A3FA4(D_801C8BF4, D_8007EE0C, D_801C8BC8);
+        groundDrawWithHole(D_801C8BF4, D_8007EE0C, D_801C8BC8);
         D_801C8BF4->flags = 1;
         D_801C8BFC->h26 = 0x64;
         func_801C6034(&a, &r, &b);

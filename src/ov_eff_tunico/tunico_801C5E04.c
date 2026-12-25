@@ -54,7 +54,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 BattleChar *func_801C5EB0(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
-        return func_800A9E48();
+        return otherCaster();
     }
     if (index >= D_801C68C8) {
         return 0;
@@ -65,7 +65,7 @@ BattleChar *func_801C5EB0(s32 index) {
 BattleChar *func_801C5F1C(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
-        return func_800A9E24();
+        return otherTarget();
     }
     if (index >= D_801C68CC) {
         return 0;

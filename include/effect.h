@@ -43,10 +43,10 @@ typedef struct {
 extern Resource *D_800DDEE8;
 
 /* battle overlay */
-void func_800A3FA4(Ground *ground, u32 *ot, s16 *);
-BattleChar *func_800A9E24(void);
-BattleChar *func_800A9E48(void);
-void func_800A9EE0(Actor *, s32);
+void groundDrawWithHole(Ground *ground, u32 *ot, s16 *);
+BattleChar *otherTarget(void);
+BattleChar *otherCaster(void);
+void otherCasterSet(Actor *, s32);
 void shadowDraw(Actor *, u32 *ot);
 void trailsAlloc(s32);
 void trailsFree(void);

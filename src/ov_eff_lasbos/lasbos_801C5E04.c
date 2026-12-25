@@ -698,7 +698,7 @@ void func_801C7B7C(Wk *o) {
     }
 }
 
-void func_801C7D30(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(D_8007ED6C); SetTransMatrix(D_8007ED6C); func_800A3FA4((Ground *)D_801C7F10, D_8007EE0C, (s16 *)&v); } }
+void func_801C7D30(void) { SVECTOR v; if (D_801C7F10 != NULL) { v = D_801C7E14; SetRotMatrix(D_8007ED6C); SetTransMatrix(D_8007ED6C); groundDrawWithHole((Ground *)D_801C7F10, D_8007EE0C, (s16 *)&v); } }
 
 void func_801C7DB8(void) {
     func_80029C94(D_801C7F18);

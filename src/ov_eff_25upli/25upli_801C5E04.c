@@ -778,7 +778,7 @@ void func_801C797C(void) {
     }
     SetRotMatrix(D_8007ED6C);
     SetTransMatrix(D_8007ED6C);
-    func_800A3FA4((Ground *)D_801C862C, D_8007EE0C, (s16 *)&D_801C85F8);
+    groundDrawWithHole((Ground *)D_801C862C, D_8007EE0C, (s16 *)&D_801C85F8);
 }
 
 INCLUDE_RODATA("asm/ov_eff_25upli/nonmatchings/25upli_801C5E04", D_801C85BC);
