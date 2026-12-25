@@ -1,139 +1,156 @@
-# Chrono Cross decompilation
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Chrono Cross: a matching decompilation" width="100%">
+</p>
 
-A work-in-progress, byte-matching decompilation of **Chrono Cross (USA)** for the PlayStation.
+<p align="center">
+  <img src="https://img.shields.io/badge/game_code-100%25_decompiled-2ea44f" alt="Game code: 100% decompiled">
+  <img src="https://img.shields.io/badge/build-byte--identical-2ea44f" alt="Build: byte-identical">
+  <img src="https://img.shields.io/badge/platform-PlayStation-4078c0" alt="Platform: PlayStation">
+  <img src="https://img.shields.io/badge/version-USA_(SLUS--01041)-4078c0" alt="Version: USA, SLUS-01041">
+</p>
 
-This repository does **not** contain any game data. You need your own copy of the game.
+This is the source code of **Chrono Cross** (PlayStation, USA), rebuilt from the game
+itself as readable C. Compile it with the compiler of the time and you get back the same
+program that is on the disc, byte for byte.
 
-## Target
+**All 4,092 of the game's compiled C functions are done**: exploration, battles, menus,
+shops, sound and all 93 battle effect programs.
 
-| File          | SHA1                                       |
-|---------------|--------------------------------------------|
-| `SLUS_010.41` | `9ac369fbda85651d13e1d2ebdd619becee068ad2` |
+> [!IMPORTANT]
+> This repository contains no game data. To build it, you need your own copy of the game.
 
-## Setup (Linux / WSL)
+## What it looks like
+
+Chrono Cross has no ordinary experience levels, but it does watch how far ahead you are.
+This function makes a monster tougher when your party is ahead of it:
+
+```c
+/* Raise a value of a monster by a part of what the party is ahead: 0, 1/16, 1/8 or 1/4. */
+void monsterRaiseValue(u8 *value, u8 how) {
+    s16 v = *value;
+
+    switch (how) {
+    case 1:
+        v += gMonsterRaise / 16;
+        break;
+    case 2:
+        v += gMonsterRaise / 8;
+        break;
+    case 3:
+        v += gMonsterRaise / 4;
+        break;
+    }
+    if (v > 255)
+        v = 255;
+    *value = v;
+}
+```
+
+It is in [`src/ov_battle/fighter.c`](src/ov_battle/fighter.c), next to `monsterRaise`,
+which decides which values go up.
+
+## Status
+
+| Part of the game | Functions in C | Code in C |
+|---|---:|---:|
+| **Game code compiled from C** | **4,092 of 4,092** | **100%** |
+| Everything, with Sony's library and handwritten assembly | 4,449 of 4,678 | 96.83% |
+
+- **It matches.** The main program, all 12 overlays (code the game loads from the disc
+  when it needs it) and all 93 battle effect programs rebuild byte for byte.
+- **It is readable.** Functions, variables and structures have names, and most functions
+  have a comment. Some names are the developers' own; most were chosen here from what the
+  code does, so corrections are welcome.
+- **What stays assembly:** 229 functions. 168 belong to Sony's PsyQ library and 61 are
+  handwritten; [`tools/hand_asm.txt`](tools/hand_asm.txt) gives the reasons.
+- **Not tested yet:** changes that make code or data larger or smaller. For now, the
+  project is for reading, studying and rebuilding the original game.
+
+## Explore the code
+
+| If you are curious about... | Start here |
+|---|---|
+| How damage, healing and status effects work | [`src/ov_battle/hit.c`](src/ov_battle/hit.c) |
+| How monsters decide what to do | [`src/ov_battle/ai.c`](src/ov_battle/ai.c) |
+| Walking around, talking and story scripts | [`src/ov_field/`](src/ov_field) (`event_*.c` are the script commands) |
+| The Element grid and the other menus | [`src/ov_menu/`](src/ov_menu) |
+| Shops and the smith | [`src/ov_shop/`](src/ov_shop) |
+| Characters, models and animation | [`src/actor/`](src/actor) |
+| Music and sound | [`src/game/sound_driver.c`](src/game/sound_driver.c) |
+| Cameras, particles, disc loading | [`src/game/`](src/game) |
+| Battle effects, one program each | `src/ov_eff_*/`, with the script commands in [`docs/effect_commands.md`](docs/effect_commands.md) |
+
+## Build it
+
+You need Linux or WSL and disc images (`.bin`) of your own game. Create a
+folder `iso/`, copy `SLUS_010.41` from disc 1 into it, then:
 
 ```bash
 sudo apt install build-essential binutils-mips-linux-gnu python3-venv git curl
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
+bash tools/setup_tools.sh     # downloads the old compilers and helper tools
+
+make split                    # prepare the main program
+make                          # build it and compare it with yours
 ```
 
-Download the PS1 compilers (gcc 2.7.2/2.8.0/2.8.1 from decompals/old-gcc) and maspsx:
+If it worked, the last line is `OK: build/SLUS_010.41 matches`.
 
-```bash
-bash tools/setup_tools.sh
-```
+That is the main program only. Most of the game is in the overlays and effect programs:
+[**docs/building.md**](docs/building.md) shows how to add them and check everything.
 
-Run every command from the repo root. Copy `SLUS_010.41` from your disc into `iso/`, then:
+## Documentation
 
-```bash
-make split   # disassemble with splat
-make         # rebuild and compare against the original
-```
+| Page | What it covers |
+|---|---|
+| [Building](docs/building.md) | The complete build, the overlay list, checks and compilers |
+| [Overlays](docs/overlays.md) | How the game's code is spread over the disc and memory |
+| [Effect commands](docs/effect_commands.md) | The script language of the battle effects |
+| [Matching tips](docs/matching_tips.md) | How the old compiler turns C into code; useful for other PS1 projects too |
+| [Tools](docs/tools.md) | Building a playable disc image, tracing and memory dumps |
 
-## Overlays
+<details>
+<summary><b>What is in which folder</b></summary>
 
-Most of the game's code is not in the EXE. It is loaded from disc at runtime;
-see [docs/overlays.md](docs/overlays.md). Each overlay is split and rebuilt on
-its own:
+<br>
 
-| Overlay | Disc file | Load address | SHA1 |
-|---|---|---|---|
-| `ov_field` (field engine, title) | #3 | `0x800A3308` | `ed96f819aa8ba1982bda8b767cdff9164d1c2fa5` |
-| `ov_battle` (battle engine) | #5 | `0x800A3308` | `67825d31d9ad59b1cc939fbd39e7c03a1b073598` |
-| `ov_menu` (menu, runs on top of the field engine) | #39 | `0x801D2800` | `0c8bf75bab12d78b468027142453fe4311acbc72` |
-| `ov_enct` (battle effect module, loaded with the battle engine) | #7 | `0x801EE000` | `915042e00a30849a789682832e8fef7ceab3abc9` |
-| `ov_result` (after-battle results screen) | #8 | `0x801EA000` | `1f2ad7deff356a6e60232be50ccd09ee1c1cb6fa` |
-| `ov_name` (name entry, runs on top of the field engine) | #37 | `0x801D2800` | `c6e6e0dfb7083938b5196b0f5cf1f58806d8e213` |
-| `ov_shop` (Element shop and smith, on top of the field engine) | #225 | `0x801D2800` | `53aefadb0fa980d295fc75c0db1cd85d6cdfd68e` |
-| `ov_party` (party swap screen, on top of the field engine) | #2053 | `0x801EE000` | `b956e8b3eae311ddd1b083797b6a6d406f6480a1` |
-| `ov_monmenu` (dev name `monmenu.prg`, the screen for choosing three monsters, on top of the field engine) | #2054 | `0x801EE000` | `39abc84252a02379bb3c1b54a1cc8b60fd9cfa2a` |
-| `ov_party2` (dev name `memmenu2.prg`, second party screen) | #2057 | `0x801EE000` | `dfc5af5060135012e2a01709f8548aae63cdc7a2` |
-| `ov_playinit` (dev name `playinit.prg`, takes over the finished game at the start of a New Game+) | #2056 | `0x801EE000` | `2b5dd06535be420ba6f9d4c149188a6180388403` |
-| `ov_miyatest` (dev name `miyatest.prg`, a graphics test the retail game never loads) | #4 | `0x800A3308` | `ac1fca5eb994544bed6aa801e80bd09ef3463157` |
+| Path | What |
+|---|---|
+| `src/game/`, `src/actor/` | Main program: engine, models and characters |
+| `src/lib/` | Main program: Sony's PsyQ library |
+| `src/ov_*/` | Overlays: field, battle, menu, shop and so on |
+| `src/ov_eff_*/` | Battle effect programs |
+| `include/` | Shared headers; `engine.h` is the one for everybody |
+| `src/*/*_parts.h` | What only the files in that folder share |
+| `slus_010.41.yaml`, `ov_*.yaml`, `effects/` | How the original files are split, for [splat](https://github.com/ethteck/splat) |
+| `symbol_addrs*.txt`, `undefined_funcs.txt` | Names and addresses of functions and data |
+| `tools/`, `progress/` | Helper scripts; progress numbers |
+| `iso/`, `asm/`, `assets/`, `build/` | Your game files and generated files, never committed |
 
-```bash
-python3 tools/extract_files.py "<disc 1>.bin" iso/files 3 5 39 7 8 37 225 2053 2054 2057 2056 4   # extract the overlays
-for o in field battle menu enct result name shop party monmenu party2 playinit miyatest; do make split-ov_$o; done  # disassemble them
-make                                                              # now also checks the overlays
-```
-
-The 93 battle effect programs (`effects/`, loaded at `0x801C5E00`) have their own helper:
-
-```bash
-python3 tools/mkeffects.py extract "<disc 1>.bin" "<disc 2>.bin"   # Disc 2 is only needed for 6 of them
-python3 tools/mkeffects.py split                                  # disassemble them all
-make
-```
-
-## Checking everything
-
-```bash
-make verify
-```
-
-This rebuilds what changed and compares the EXE, all 12 overlays and all 93 effect
-programs with the originals. Plain `make` skips overlays you have not extracted;
-`make verify` stops with a list of the missing files instead, and also makes sure
-that your disc files are the right version. It ends with `VERIFIED` only if every
-file was checked and matches. It needs both discs.
-
-`tools/find_overlays.py` finds the disc's other code files and tells which of
-them a RAM dump has loaded (see docs/overlays.md).
-
-## Compiler
-
-Game code is built with **GCC 2.8.1 (PsyQ)** at `-O2 -G0`, piped through
-[maspsx](https://github.com/mkst/maspsx) and GNU `as`. Small functions in
-`src/game/` match with both 2.8.0 and 2.8.1; 2.7.2 does not match.
-Override with `make CC_VERSION=2.8.0`.
-
-## Booting and tracing
-
-- `tools/patch_disc.py` writes `build/SLUS_010.41` into a copy of your disc BIN
-  (MODE2/2352) and fixes EDC/ECC; with a matching build the output is identical
-  to the original disc.
-- `tools/ds_trace.py` connects to DuckStation's GDB server (enable it, and
-  StartPaused, in DuckStation's settings), breaks on every main-EXE function and
-  logs the first time each one runs. `tools/trace_funcs.py` makes its function list.
-- `tools/ds_dump.py NAME` (Windows python, while DuckStation runs with its GDB
-  server on) saves main RAM and the scratchpad as `dumps/NAME_ram.bin` /
-  `NAME_scratch.bin` in a few seconds and lets the game continue. Nothing needs to
-  run while you play to the screen you want. `tools/find_overlays.py` then says
-  which code files the dump has loaded.
-- `tools/quest.py <trace>` turns `progress/traces/<trace>.csv` into
-  `progress/quest_<trace>.csv` with each function's file, size and matched status.
-
-First quest: `progress/traces/boot_to_title.csv`, everything the main EXE runs
-from power-on to the title screen (opening movie skipped with START).
+</details>
 
 ## Contributing
 
-Every function that was compiled from C is matching C, and all functions and nearly all variables have
-names. What helps now is making the code easier to read: names of locals and parameters,
-comments, and the lines marked `/* FAKE: ... */`, which are only there to match.
+Help with readability is welcome:
 
-1. Change the C file. Names and comments should say only what the code or the data shows.
-2. `make` must still print `OK`; `make verify` checks every file.
+- better names and comments, based on what the code or the data shows
+- cleaner versions of lines marked `/* FAKE: ... */`, which exist only so that the
+  compiler gives the same result
 
-`docs/matching_tips.md` has what is known about how the compiler turns C into code.
+After a change, `make` must still print `OK`. Before you open a pull request, please run
+`make verify`, which checks every file.
 
-## Layout
+## Thanks
 
-- `slus_010.41.yaml` – splat config describing how the EXE is split
-- `ov_*.yaml` – splat configs for the overlays (disc files #3, #5, #39, #7, #8, #37, #225, #2053, #2054, #2057, #2056, #4)
-- `src/` – the C code: `game/`, `actor/` (models and characters) and `lib/` (the PsyQ library) for the EXE, `ov_*/` (overlays), `ov_eff_*/` (battle effect programs)
-- `include/` – the shared headers; `engine.h` is the one for everybody. `src/*/*_parts.h`: what only the files in that folder share
-- `effects/` – splat configs for the battle effect programs (`effects.tsv` lists them)
-- `symbol_addrs.txt` – known function/data names, `symbol_addrs_blob.txt` – those of `src/actor/` (only for `slus_010.41.yaml`), `symbol_addrs_exe.txt` – overlay functions the EXE calls
-- `undefined_funcs.txt` – hand-maintained external symbols
-- `asm/`, `assets/`, `build/` – generated, not committed
+This project stands on the work of others: [splat](https://github.com/ethteck/splat),
+[maspsx](https://github.com/mkst/maspsx),
+[old-gcc](https://github.com/decompals/old-gcc),
+[m2c](https://github.com/matt-kempster/m2c),
+[decomp-permuter](https://github.com/simonlindholm/decomp-permuter) and
+[decomp-repair](https://github.com/RetroReversing/decomp-repair).
 
-## Status
+---
 
-- The EXE, all overlays and all effect programs rebuild byte-for-byte.
-- 4,449 of 4,678 functions are matching C (96.83% of the code bytes; `progress/history.csv` has the current numbers).
-- All 4,092 game functions that were compiled from C are done (the "game C" line of
-  `tools/progress.py`).
-- The other 229 stay assembly: 168 functions in the PsyQ library files (`src/lib`) and 61
-  hand-written ones, listed with reasons in `tools/hand_asm.txt`.
+<sub>An unofficial fan project, not affiliated with or endorsed by Square Enix or Sony.
+Chrono Cross is a trademark of its owner.</sub>

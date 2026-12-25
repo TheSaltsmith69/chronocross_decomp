@@ -24,5 +24,5 @@ for cfg in sys.argv[1:]:
         continue
     bad += 1
 if bad:
-    sys.exit(f"{bad} of {len(sys.argv) - 1} original files missing or wrong: see README.md for how to extract them")
+    sys.exit(f"{bad} of {len(sys.argv) - 1} original files missing or wrong: see docs/building.md for how to extract them")
 print(f"{len(sys.argv) - 1} original files present, all with the right SHA1")
