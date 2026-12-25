@@ -3,7 +3,7 @@
 
 /* What the rest of the game calls of the sound driver; most of it only gives a command to soundCommand. */
 
-#define arguments D_8008BEE0
+#define arguments gSoundArgs
 
 s32 soundPlaySystem(s32 sound);
 
@@ -25,13 +25,13 @@ s32 soundSetFile(u8 *file) {
     if (r == 0) {
         u8 *p;
         p = file + 0x10;
-        D_8008BE1C = (u16 *)p;
+        gSoundOffsets = (u16 *)p;
         p = file + 0x410;
-        D_8008BE24 = p;
+        gUnusedSoundTable = p;
         p = file + 0x610;
-        D_8008E388 = (u16 *)p;
+        gSoundFollows = (u16 *)p;
         p = file + 0x810;
-        D_8008BE28 = p;
+        gSoundData = p;
     }
     return r;
 }
@@ -60,11 +60,11 @@ s32 songKeep(void) {
     return soundCommand(SND_SONG_KEEP);
 }
 
-extern u16 D_8008ADB6;      /* D_8008AD48.number */
+extern u16 gSongKeptNumber;      /* gSongKept.number */
 /* Forget it. */
 s32 songForget(void) {
     if (gOldSong == 0) {
-        D_8008ADB6 = 0;
+        gSongKeptNumber = 0;
     }
     return 0;
 }
@@ -136,7 +136,7 @@ u32 soundGetVoices(void) {
     if (!m) {
         return 0;
     }
-    p = D_80089E40;
+    p = gSoundTracks;
     r = 0;
     bit = 0x1000;
     do {
@@ -158,7 +158,7 @@ s32 soundIsPlaying(u32 voices) {
     if (voices == 0 || (m = gSound.playing) == 0) {
         return 0;
     }
-    p = D_80089E40;
+    p = gSoundTracks;
     bit = 0x1000;
     do {
         if ((m & bit) && voices == p->voices) {
@@ -471,10 +471,10 @@ s32 instrumentsLoad(void *file, s32 wait) {
     return r;
 }
 
-extern s32 D_8008BE20;
+extern s32 gSpuTransfer;
 /* 1: the SPU is getting data. */
 s32 instrumentsBusy(void) {
-    return D_8008BE20;
+    return gSpuTransfer;
 }
 
 /* The same piece by piece, while the file is being read. */
@@ -483,11 +483,11 @@ typedef struct {
     s32 spuAddr;                 /* 0: it starts */
     u32 size, tableSize;         /* what is missing */
 } InstrumentLoad;
-extern InstrumentLoad D_8008E468;
-extern s32 D_8008E46C;           /* D_8008E468.spuAddr */
-extern InstrumentFile D_8008BE70;    /* its start */
+extern InstrumentLoad gInstrumentPart;
+extern s32 gInstrumentPartSpu;           /* gInstrumentPart.spuAddr */
+extern InstrumentFile gInstrumentFile;    /* its start */
 s32 instrumentsPartsBegin(void) {
-    D_8008E46C = 0;
+    gInstrumentPartSpu = 0;
     gSoundState.flags |= 1;
     return 0;
 }
@@ -497,68 +497,68 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
     u32 n;
     u32 m;
     if (gSoundState.flags & 1) {
-        if (D_8008E468.spuAddr == 0) {
+        if (gInstrumentPart.spuAddr == 0) {
             if (soundFileCheck(src) == 0) {
-                soundCopy(src, &D_8008BE70, sizeof(InstrumentFile));
+                soundCopy(src, &gInstrumentFile, sizeof(InstrumentFile));
                 src += sizeof(InstrumentFile) / 4;
                 size -= sizeof(InstrumentFile);
-                D_8008E468.spuAddr = D_8008BE70.spuAddr;
-                D_8008BE70.first = D_8008BE70.first;    /* the game really does this */
-                D_8008E468.size = D_8008BE70.size;
-                D_8008E468.dst = &D_8008ADD0[D_8008BE70.first];
-                D_8008E468.tableSize = D_8008BE70.count << 4;
+                gInstrumentPart.spuAddr = gInstrumentFile.spuAddr;
+                gInstrumentFile.first = gInstrumentFile.first;    /* the game really does this */
+                gInstrumentPart.size = gInstrumentFile.size;
+                gInstrumentPart.dst = &gInstruments[gInstrumentFile.first];
+                gInstrumentPart.tableSize = gInstrumentFile.count << 4;
             } else {
                 soundPlaySystem(0x18);
                 size = 0;
-                D_8008E468.size = 0;
-                D_8008E468.tableSize = 0;
+                gInstrumentPart.size = 0;
+                gInstrumentPart.tableSize = 0;
             }
         }
-        if (D_8008E468.tableSize != 0) {
+        if (gInstrumentPart.tableSize != 0) {
             if (size == 0) {
                 goto end;
             }
-            n = D_8008E468.tableSize;
+            n = gInstrumentPart.tableSize;
             if (n >= size) {
                 n = size;
             }
-            soundCopy(src, D_8008E468.dst, n);
+            soundCopy(src, gInstrumentPart.dst, n);
             src += n / 4;
             size -= n;
-            D_8008E468.dst = (Instrument *)((s32 *)D_8008E468.dst + n / 4);
-            D_8008E468.tableSize -= n;
-            if (D_8008E468.tableSize == 0) {
-                soundInstrumentsSet(&D_8008ADD0[D_8008BE70.first], &D_8008ADD0[D_8008BE70.first],
-                              D_8008BE70.spuAddr, D_8008BE70.count);
+            gInstrumentPart.dst = (Instrument *)((s32 *)gInstrumentPart.dst + n / 4);
+            gInstrumentPart.tableSize -= n;
+            if (gInstrumentPart.tableSize == 0) {
+                soundInstrumentsSet(&gInstruments[gInstrumentFile.first], &gInstruments[gInstrumentFile.first],
+                              gInstrumentFile.spuAddr, gInstrumentFile.count);
             }
         }
         if (size == 0) {
             goto end;
         }
-        if (D_8008E468.size == 0) {
+        if (gInstrumentPart.size == 0) {
             goto done;
         }
-        m = D_8008E468.size;
+        m = gInstrumentPart.size;
         if (m >= size) {
             m = size;
         }
         size = m;
-        SpuSetTransferStartAddr(D_8008E468.spuAddr);
+        SpuSetTransferStartAddr(gInstrumentPart.spuAddr);
         soundSpuWrite(src, size);
-        D_8008E468.spuAddr += size;
-        D_8008E468.size -= size;
+        gInstrumentPart.spuAddr += size;
+        gInstrumentPart.size -= size;
         if (wait != 0) {
             soundSpuWait();
         }
     end:
-        if (D_8008E468.size != 0) {
+        if (gInstrumentPart.size != 0) {
             goto ret;
         }
     done:
         gSoundState.flags &= ~1;
     }
 ret:
-    return D_8008E468.size;
+    return gInstrumentPart.size;
 }
 
 /* The same as instrumentsLoad. */
@@ -566,24 +566,24 @@ s32 instrumentsLoad2(void *file, s32 unused, s32 wait) {
     return instrumentsLoad(file, wait);
 }
 
-extern u8 D_8008ABF0[4];         /* CdlATV: left to left, left to right, right to right, right to left */
+extern u8 gCdVolumes[4];         /* CdlATV: left to left, left to right, right to right, right to left */
 /* Volume of the sound of the drive; in mono both sides get both channels, with 0.71 of it. */
 s32 cdSetVolume(u32 volume) {
     if (gSoundState.mode & 2) {
-        u8 *p = D_8008ABF0;
+        u8 *p = gCdVolumes;
         u8 v = (volume * 0xB570) >> 17;
         p[3] = v;
         p[1] = v;
         p[2] = v;
         p[0] = v;
     } else {
-        u8 *p = D_8008ABF0;
+        u8 *p = gCdVolumes;
         p[2] = volume;
         p[0] = volume;
         p[3] = 0;
         p[1] = 0;
     }
-    CdMix(D_8008ABF0);
+    CdMix(gCdVolumes);
     return 0;
 }
 
@@ -608,7 +608,7 @@ s32 streamFade(s32 frames, s32 volume) {
 s32 spuLoadSilence(s32 arg0) {
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
-    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWrite(gSpuSilence, 0x40);
     soundSpuWait();
     return arg0;
 }
@@ -623,7 +623,7 @@ s32 streamStart(void *buffer, s32 size) {
     soundCommand(SND_STREAM_START);
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(0xF0C0);
-    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWrite(gSpuSilence, 0x40);
     soundSpuWait();
     return 0;
 }
@@ -638,7 +638,7 @@ s32 streamPartLoaded(void) {
     if ((gSoundStream.flags & 0x1000000) && gSoundStream.part >= 2) {
         streamBegin();
     }
-    return D_8008E3DC;
+    return gStreamPart;
 }
 
 /* All sounds: get quiet, ... */

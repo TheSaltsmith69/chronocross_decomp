@@ -39,9 +39,9 @@ typedef struct {
 typedef struct { SPRT s[12]; } NameRow;
 typedef struct { SPRT s[252]; } NamePage;
 
-extern u8 D_8007239C[];           /* the choice, for the save data */
-extern u8 D_800724E5;             /* which row of three in D_8007E790 */
-extern u16 D_8007E790[9];         /* the three chosen (place in the list) of each, 0xFF: none */
+extern u8 gMonsterParty[];           /* the choice, for the save data */
+extern u8 gMonsterChoiceRow;             /* which row of three in gMonsterChoices */
+extern u16 gMonsterChoices[9];         /* the three chosen (place in the list) of each, 0xFF: none */
 
 extern s16 gMonsterFiles[][2];       /* for each monster: files, scale */
 extern s32 gMonsterUnused1004;
@@ -145,7 +145,7 @@ s32 monsterIsFree(s32 a0) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        if (D_8007E790[i] == a0) {
+        if (gMonsterChoices[i] == a0) {
             return 0;
         }
     }
@@ -185,8 +185,8 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
             break;
         }
     }
-    for (i = D_800724E5 * 3; i < 9; i++) {
-        D_8007E790[i] = 0xFF;
+    for (i = gMonsterChoiceRow * 3; i < 9; i++) {
+        gMonsterChoices[i] = 0xFF;
     }
     for (i = 0; i < 3; i++) {
         gMonsterChosen[i] = 0xFF;
@@ -202,8 +202,8 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
         }
     }
     for (i = 0; i < 9; i++) {
-        if (D_8007E790[i] != 0xFF) {
-            gMonsterList[D_8007E790[i]] |= 0x8000;
+        if (gMonsterChoices[i] != 0xFF) {
+            gMonsterList[gMonsterChoices[i]] |= 0x8000;
         }
     }
     gNameList->penX = x;
@@ -336,11 +336,11 @@ s32 monsterNameMake(void) {
             }
         }
         if (*gNameList->text < 0x20) {
-            g = D_8007E6D0;
+            g = gFieldFont;
         } else {
             s32 k = *gNameList->text - 0x20;
-            t = D_80072580;
-            g = &D_8007E6D0[k];
+            t = gLetterWidths;
+            g = &gFieldFont[k];
             n = t[k];
             gNameList->text++;
             sum += n;
@@ -399,8 +399,8 @@ void monsterMenuReset(void) {
     gMonsterRow = 0;
     gMonsterTopRow = 0;
     gMonsterScrolled = 0;
-    D_8006B3E4 = 0x14;
-    D_8006B3E8 = 3;
+    gRepeatDelay = 0x14;
+    gRepeatMask = 3;
     gHandFrame = 0;
 }
 
@@ -437,12 +437,12 @@ void monsterMenuControl(void) {
             menuSoundPlay(8);
             gMonsterLeave = gMonsterUnused18CC = 1;
             for (k = 0; k < 3; k++) {
-                D_8007E790[k + D_800724E5 * 3] = gMonsterChosen[k];
-                D_8007239C[k] = gMonsterList[gMonsterChosen[k]];
+                gMonsterChoices[k + gMonsterChoiceRow * 3] = gMonsterChosen[k];
+                gMonsterParty[k] = gMonsterList[gMonsterChosen[k]];
             }
         }
     } else {
-        D_8006B3E8 = 3;
+        gRepeatMask = 3;
         for (i = 0; i < 2; i++) {
             switch (gMonsterScroll) {
             case 0:
@@ -517,7 +517,7 @@ void monsterMenuControl(void) {
                     gMonsterScroll = 0;
                     gMonsterTopRow++;
                 } else {
-                    D_8006B3E8 = 0;
+                    gRepeatMask = 0;
                 }
                 break;
             case 2:
@@ -526,7 +526,7 @@ void monsterMenuControl(void) {
                     gMonsterScrolled = 0;
                     gMonsterScroll = 0;
                 } else {
-                    D_8006B3E8 = 0;
+                    gRepeatMask = 0;
                 }
                 gMonsterScrolled--;
                 break;
@@ -940,8 +940,8 @@ void monsterMenuRun(void) {
         memFree(gMonsterModelFiles[i]);
     }
     gLayerScroll[0] = x;
-    D_8006B3E8 = 0;
-    D_8006B3E4 = 0x14;
+    gRepeatMask = 0;
+    gRepeatDelay = 0x14;
     gLayerScroll[1] = y;
     gField.flags[0] &= ~1;
     gField.flags[0] |= 2;

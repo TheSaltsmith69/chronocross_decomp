@@ -17,8 +17,8 @@ typedef struct {
     s16 number;
 } Program;
 typedef struct { u32 last : 4, now : 4, rest : 24; } ProgramState;
-extern ProgramState D_8006CE2C;
-extern Program D_80072418[];
+extern ProgramState gProgramState;
+extern Program gPrograms[];
 
 /* The stats a character is heading for (table "lv99 data"). */
 typedef struct {
@@ -112,29 +112,29 @@ typedef struct {
 #define EFFECT_FRAME 1
 #define EFFECT_END   2
 
-extern SchedulerTask *D_8006AEE8;  /* the one that is running now */
-extern MATRIX D_8006AEEC;        /* color of the light for particles, ... */
-extern MATRIX D_8006AF0C;        /* ... and where it comes from */
-extern s32 D_8006AF30;           /* how often to give the semaphore back at the end of the frame */
-extern u8 D_8006AF50;            /* start the effect program as soon as it is loaded */
-extern CVECTOR D_8006B308;       /* the light that is everywhere */
-extern u8 D_8006B454;            /* blur: draw the last picture over the new one, ... */
-extern SVECTOR D_8006B45C;       /* ... turned, ... */
-extern SVECTOR D_8006B464;       /* ... moved, ... */
-extern CVECTOR D_8006B46C;       /* ... with this color, ... */
-extern DVECTOR D_8006B470;       /* ... around another middle, ... */
-extern u8 D_8006B478;            /* ... blended in this way */
-extern u8 D_8006B455;            /* a fight with a boss */
-extern s16 D_8006B474;           /* loading an effect: what is next, 0: nothing */
-extern u8 D_8006B47B;            /* slow motion */
-extern u8 D_8007EDE0;            /* how the flash behind the characters is blended, ... */
-extern u8 D_8007EDE1;            /* ... the one in front of them */
-extern s16 D_8007EDE2;           /* fog: where it is thick, ... */
-extern CVECTOR D_8007EDE4;       /* ... color, ... */
-extern s16 D_8007EDE8;           /* ... where it begins */
-extern CVECTOR D_8007EDEC;       /* color of the flash behind, ... */
-extern CVECTOR D_8007EDF0;       /* ... in front */
-extern s16 D_8007EE80;           /* the first of the four files of the effect */
+extern SchedulerTask *gTimelineNow;  /* the one that is running now */
+extern MATRIX gParticleLightColor;        /* color of the light for particles, ... */
+extern MATRIX gParticleLight;        /* ... and where it comes from */
+extern s32 gSemaphoreUps;           /* how often to give the semaphore back at the end of the frame */
+extern u8 gEffectStartsLoaded;            /* start the effect program as soon as it is loaded */
+extern CVECTOR gBackColor;       /* the light that is everywhere */
+extern u8 gBlurOn;            /* blur: draw the last picture over the new one, ... */
+extern SVECTOR gBlurRotation;       /* ... turned, ... */
+extern SVECTOR gBlurMove;       /* ... moved, ... */
+extern CVECTOR gBlurColor;       /* ... with this color, ... */
+extern DVECTOR gBlurMiddle;       /* ... around another middle, ... */
+extern u8 gBlurBlend;            /* ... blended in this way */
+extern u8 gBossFight;            /* a fight with a boss */
+extern s16 gEffectLoadStep;           /* loading an effect: what is next, 0: nothing */
+extern u8 gSlowMotion;            /* slow motion */
+extern u8 gFlashBackBlend;            /* how the flash behind the characters is blended, ... */
+extern u8 gFlashFrontBlend;            /* ... the one in front of them */
+extern s16 gFogFar;           /* fog: where it is thick, ... */
+extern CVECTOR gFogColor;       /* ... color, ... */
+extern s16 gFogNear;           /* ... where it begins */
+extern CVECTOR gFlashBackColor;       /* color of the flash behind, ... */
+extern CVECTOR gFlashFrontColor;       /* ... in front */
+extern s16 gEffectFirstFile;           /* the first of the four files of the effect */
 void lightOff(s32 light);        /* turn it off */
 void *toolsAlloc(s32 size);
 s32 toolsNewName(s32 type, s32); /* a new name */
@@ -154,7 +154,7 @@ void pathFree(Resource *);
 void pathAddLine(VECTOR *a, VECTOR *b, Path *);
 void pathFromFile(PathData *);
 void splineLines(s32 n, SVECTOR *points, void (*line)(VECTOR *a, VECTOR *b, Path *), Path *);
-void backColorSet(s32 r, s32 g, s32 b);            /* set D_8006B308 */
+void backColorSet(s32 r, s32 g, s32 b);            /* set gBackColor */
 void fogSetNearFar(s32 near, s32 far, s32 h);      /* set the fog */
 void fogSetColor(s32 r, s32 g, s32 b);             /* its color */
 void shakeStart(s32 x, s32 y, s32 frames);         /* shake the picture */
@@ -214,24 +214,24 @@ Resource *resourceWrap(u32 type, u32 name, void *data);    /* make a resource */
 void resourceUnwrap(Resource *); /* free it */
 
 extern void *programPlace;      /* where programs 1 to 7 are loaded: a word in the code */
-extern s32 D_80042AE4;
-extern u8 D_8006401C;            /* 0xFF: battles go on with the song of the field */
-extern s32 D_80064004;
-extern u8 D_8006B394;
-extern u8 D_8006B3F5;            /* running from the disc; 0: from the developers' PC */
-extern u8 D_8006B3F6;            /* programs come from the PC */
-extern u8 D_8006B3F7;            /* 0: on a developer's machine with tools for tests */
-extern u8 D_8006B457;            /* the Time Shifter can be used */
-extern u8 D_8006B47A;            /* the disc that is in the drive */
-extern u8 D_8006EB5C;
-extern u8 D_8006EB5D;
+extern s32 gProgramRestarted; /* programRestart (the reset buttons) puts a 1 here, in the middle of the code: not everything is set up twice */
+extern u8 gBattleKeepsSong;            /* 0xFF: battles go on with the song of the field */
+extern s32 gUnused64004; /* only cleared */
+extern u8 gFramesStop;
+extern u8 gFromDisc;            /* running from the disc; 0: from the developers' PC */
+extern u8 gProgramsFromPc;            /* programs come from the PC */
+extern u8 gNoTestTools;            /* 0: on a developer's machine with tools for tests */
+extern u8 gTimeShifterAllowed;            /* the Time Shifter can be used */
+extern u8 gDiscNumber;            /* the disc that is in the drive */
+extern u8 gMiddleView; /* a fight seen from the middle */
+extern u8 gPartyKind; /* 1: the party is made of monsters, 2: encounter 0x1D8 */
 extern u16 gEncounter;           /* the kind of battle */
-extern u8 D_8006EBC0;            /* in a battle that the field has started */
-extern u8 D_80072410;
-extern void *D_80072398;         /* sounds of the battle song */
-extern Song *D_8007240C;         /* the battle song */
-extern Song D_80072680;          /* the song that is played */
-extern s32 D_80076684;           /* its number for the sound library */
+extern u8 gFieldBattle;            /* in a battle that the field has started */
+extern u8 gUnused72410; /* only cleared */
+extern void *gBattleSongSounds;         /* sounds of the battle song */
+extern Song *gBattleSong;         /* the battle song */
+extern Song gSongData;          /* the song that is played */
+extern s32 gSongHandle;           /* its number for the sound library */
 
 void programsRun(void);
 void machineInit(void);
@@ -275,8 +275,8 @@ u16 sectorFree(u8 *piece);       /* done with it */
 void initActors(void);
 s32 func_8033C948(s32 fd);       /* size of the file */
 
-extern u8 D_8006B3EE;            /* depth is shifted by this for the ordering table */
-extern s8 D_8006B3EF;            /* the developers' key display is on */
+extern u8 gOtShift;            /* depth is shifted by this for the ordering table */
+extern s8 gDevKeysShown;            /* the developers' key display is on */
 extern MATRIX *gParentMatrix;
 s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed); /* bring a nearer to b; how far it went */
 void dbgTextReset(void);

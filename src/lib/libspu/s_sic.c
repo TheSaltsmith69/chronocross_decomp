@@ -1,11 +1,11 @@
 #include "common.h"
 
-extern void *D_8006AE4C;
+extern void *_spu_IRQCallback;
 void _SpuCallback(void *);
 void *SpuSetIRQCallback(void *f) {
-    void *old = D_8006AE4C;
+    void *old = _spu_IRQCallback;
     if (f != old) {
-        D_8006AE4C = f;
+        _spu_IRQCallback = f;
         _SpuCallback(f);
     }
     return old;

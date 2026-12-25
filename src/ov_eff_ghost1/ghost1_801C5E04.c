@@ -162,7 +162,7 @@ void screenNegativeTask(s16 *a0) {
 typedef struct { void *a, *b; s32 c; } E6270;
 typedef struct { u8 pad[0x148]; E6270 e[8]; } S6270;
 void programEnd(void) {
-    S6270 *p = (S6270 *)D_8006B480;
+    S6270 *p = (S6270 *)gActorMadeLast;
     s32 i;
     trailsFree();
     for (i = 0; i < 8; i++) {

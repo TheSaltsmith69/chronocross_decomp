@@ -337,7 +337,7 @@ typedef struct {
     u8 monsters[3];   /* kinds, 0xFF: none, ... */
     u8 counts[3];     /* ... and how many of each */
     u8 place[9];      /* low half: x, high half: z */
-    u8 flags;         /* 0x0F, 1: the party is made of monsters, too (D_8007239C) */
+    u8 flags;         /* 0x0F, 1: the party is made of monsters, too (gMonsterParty) */
     u8 b10;           /* a bit for each monster, ... */
     u8 angle[9];
     u8 b1A;
@@ -358,15 +358,15 @@ typedef struct {
 typedef struct { u16 kind, which; } Command;
 
 /* main EXE */
-extern u8 D_8006EB5C;
-extern u8 D_8007EAF8;
+extern u8 gMiddleView; /* a fight seen from the middle */
+extern u8 gEffectRuns;
 void drawContinueWindow(u32 *ot, s32);
-extern char D_8006400C[];        /* "Girl" */
-extern s32 D_8006B234;           /* camera: how long it moves */
-extern VECTOR D_8006EB68;        /* result of RotTrans */
+extern char gGirlName[];        /* "Girl" */
+extern s32 gCameraLensNew;           /* camera: how long it moves */
+extern VECTOR gTargetPlace;        /* result of RotTrans */
 extern u16 gEncounter;           /* place in the world */
-extern char D_800719B0[][16];    /* names of the characters */
-extern u8 *D_800723E0;           /* small font */
+extern char gSaveNames[][16];    /* names of the characters */
+extern u8 *gSmallFont;           /* small font */
 s32 buttonForAction(s32, s32 action);
 void toolsNotify(s32, s32, void *);
 u8 timelineIsRunning(s32);
@@ -376,9 +376,9 @@ u8 cameraScriptRunning(s32);
 void cameraSetLens(s32);
 void shapeDrawResource(s16 x, s16 y, Resource *font, s32 n, void *ot, s32 blend, s32 color); /* draw a sprite of a font */
 void soundPlay(u16 sound, s32 volume, s32, s32);
-extern Actor *D_800723B4;
-extern Actor *D_800723BC;
-extern Actor *D_800723C4;
+extern Actor *gPartyActor0;
+extern Actor *gPartyActor1;
+extern Actor *gPartyActor2;
 s32 randomRange(s32 a, s32 b);               /* a random number from a to b */
 void actionStart(void);
 void timLoadAt(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);
@@ -398,15 +398,15 @@ extern Controller gControllers[];  /* the controllers */
 void actorDrawMirrored(Actor *, u32 *ot);
 void actorDrawFading(Actor *, u32 *ot); /* ... while it fades */
 extern char *gWhoNames[3];      /* "GET_CASTER", "GET_TARGET", "GET_ACTOR" */
-extern s32 D_800A32CC;           /* hand of the attack */
-extern s8 D_800A32D0[];          /* for each light, how many tasks change it */
-extern Resource *D_800A32D4;     /* files of the attack */
-extern s32 D_800A32D8;           /* attack before this one, -1: none */
-extern s32 D_800A32DC;           /* name of the generator that was started last */
-extern SVECTOR D_800A32E8;       /* where the light for the shadows is */
-extern s32 D_800A32F0;           /* how dark a shadow is */
-extern s32 D_800A32F4;           /* name of the camera script that was started last */
-extern CVECTOR D_800A32FC;       /* background color of the light, kept; cd: it is */
+extern s32 gAttackHand;           /* hand of the attack */
+extern s8 gLightTasks[];          /* for each light, how many tasks change it */
+extern Resource *gAttackResources;     /* files of the attack */
+extern s32 gAttackBefore;           /* attack before this one, -1: none */
+extern s32 gGenStartedLast;           /* name of the generator that was started last */
+extern SVECTOR gShadowLight;       /* where the light for the shadows is */
+extern s32 gShadowDark;           /* how dark a shadow is */
+extern s32 gCameraStartedLast;           /* name of the camera script that was started last */
+extern CVECTOR gBackColorKept;       /* background color of the light, kept; cd: it is */
 s32 ratan2(s32 y, s32 x);
 void errorStop(void);                    /* stop with an error */
 void errorPrint(char *fmt, ...);          /* print an error, stop */
@@ -431,18 +431,18 @@ void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);      /* point of 
 void *actorTaskStart(Actor *, void *func);   /* start a task */
 void actorTaskEnd(void *task);               /* end it */
 void *actorTaskNext(void *prev, void *func); /* next task with this function */
-extern Resource *D_8006AF54;     /* model that is being loaded */
+extern Resource *gEffectModel;     /* model that is being loaded */
 extern SVECTOR gCameraPos;       /* camera: where it is ... */
-extern SVECTOR D_8006B21C;       /* ... and what it looks at */
-extern u16 D_8006B22C;           /* its roll */
-extern u8 D_8006B30C;            /* fog is on */
-extern u8 D_8006B440;            /* the Time Shifter works at this moment */
-extern s16 D_8006B476;           /* how many calls use the big stack */
-extern s8 D_8006B47C;            /* a frame takes at least so many vertical blanks, ... */
-extern s8 D_8006B47D;            /* ... for this one so many are left */
-extern u8 D_80043A20[];          /* top of the big stack */
+extern SVECTOR gCameraLookAt;       /* ... and what it looks at */
+extern u16 gCameraRoll;           /* its roll */
+extern u8 gFogOn;            /* fog is on */
+extern u8 gTimeShifterNow;            /* the Time Shifter works at this moment */
+extern s16 gBigStackUses;           /* how many calls use the big stack */
+extern s8 gFrameVblanks;            /* a frame takes at least so many vertical blanks, ... */
+extern s8 gFrameVblanksLeft;            /* ... for this one so many are left */
+extern u8 gBigStackTop[];          /* top of the big stack */
 extern s32 gDepthShift;           /* depth is shifted by this for the ordering table */
-extern s32 D_800A125C;
+extern s32 gMostVerts;
 extern u8 gDevKeepsEffect;
 void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
 void numberToText(s32 n, u8 *digits, s32 max, s32, s32);   /* digits[0]: how many, then the lowest first */
@@ -461,10 +461,10 @@ void soundPlayByName(s32 name, s32, s32, s32);
 void songFade(s32 song, s32 frames, s32 volume);
 void actorFreeShadowCopy(Actor *);
 
-extern u8 D_8006B238;            /* the files of an attack are in memory */
-extern CVECTOR D_800A1244;       /* for drawing: color, cd: flags, ... */
-extern u16 D_800A1228;           /* ... texture page */
-extern s32 D_800A32E0;
+extern u8 gAttackLoaded;            /* the files of an attack are in memory */
+extern CVECTOR gModelColor;       /* for drawing: color, cd: flags, ... */
+extern u16 gModelTPage;           /* ... texture page */
+extern s32 gAttackScripts; /* 0: over, 1: script 2 of the attacker runs, 2: script 3 */
 extern u8 gDevMemCallers;            /* outside a console's 2 MB: only a development machine has memory there */
 void actorDrawFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3 */
 void actorDrawFT4(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT4 */
@@ -494,7 +494,7 @@ extern s32 gGroundColor;           /* ... color (CVECTOR) */
 extern BattleChar gOtherCaster;    /* a caster that is no character, ... */
 extern BattleChar gOtherTarget;    /* ... and a target */
 extern u8 gActionBit;            /* number of the first bit in BattleChar.b2F */
-extern s32 gOldMostVerts;           /* keeps D_800A125C */
+extern s32 gOldMostVerts;           /* keeps gMostVerts */
 extern Resource *gFontFile;
 extern u8 gShadowCorners[];          /* corners of a shadow, 8 for each place of the light; [7]: how many */
 extern RECT gPictureFrom1;          /* TIM rectangles to blend, ... */
@@ -511,7 +511,7 @@ extern s32 gHitNext;           /* ... and the next one to fill */
 extern TrailList gFreeTrailNodes;     /* free nodes */
 extern FileLoad gAttackLoads[];
 extern s32 gAttackFile;           /* file of the attack */
-extern BattleCharFunc gOldTargetFunc;   /* keeps D_8006B1F8 */
+extern BattleCharFunc gOldTargetFunc;   /* keeps gTargetFinder */
 extern u8 gLoadCancelled;
 void fighterDrawFT3(Actor *, void *data, s32 count, u32 *ot);   /* POLY_FT3 */
 void fighterDrawFT3Far(Actor *, void *data, s32 count, u32 *ot);
@@ -609,7 +609,7 @@ extern u8 gDefendStarts; /* somebody has begun to defend */
 extern u8 gBattleTestQuiet;
 extern u8 gMayEnd; /* 0: the battle goes on though nobody is left */
 extern s32 gBattleBuffer;
-extern s32 D_800A32E0;
+extern s32 gAttackScripts; /* 0: over, 1: script 2 of the attacker runs, 2: script 3 */
 extern FieldState gElementField;
 extern BattleHit gHit;
 extern u8 gElementFieldPower;
@@ -627,8 +627,8 @@ extern struct { s16 left; u8 which; } gBlink;
 extern u8 gBlinkWhich asm("gBlink + 2");
 extern u8 gFontsLoaded;
 extern u8 gFieldWholeColor;                        /* color of the whole field, 0: mixed */
-extern u8 D_8006EAC8[][32];
-extern u16 D_8007104E;
+extern u8 gBlinkClut[][32];
+extern u16 gSavePiggyBoink; /* its strength, in the saved game */
 /* The panels of the party. */
 extern u8 gPanelsHideInScenes;
 extern s32 gPanelHpColors[], gPanelStatus[];       /* colors of the HP, status that is shown */
@@ -640,17 +640,17 @@ extern u16 gPanelHpX, gPanelHpY;           /* ... HP, ... */
 extern u16 gPanelGridX, gPanelGridY;           /* ... grid, ... */
 extern u16 gPanelNameX, gPanelNameY;           /* ... name, ... */
 extern u16 gPanelLevelX, gPanelLevelY;           /* ... level */
-extern s32 D_8006B3FC;
+extern s32 gPacketReserve;
 extern u8 gColorSounds[];                      /* a sound for each color */
-extern s32 D_80071C78;                       /* gSave.w30B0, 1: the menu remembers the line, 2 and 3: goes to the best attack */
+extern s32 gSaveSettings;                       /* gSave.w30B0, 1: the menu remembers the line, 2 and 3: goes to the best attack */
 extern s32 gComboStarts; /* another fighter or target than last time */
 extern u8 gComboTarget;                        /* target of the combo while the element grid is open, ... */
 extern u16 gComboTargets;                       /* ... and as bits */
 extern u16 gChosenElement;                       /* the chosen element */
 extern u8 gLeaveMenu;                        /* 1: go to another character */
 extern u8 gComboTried, gComboUsed, gMenuElementEnded;
-extern s32 D_8007ED68;                       /* name of a camera script */
-extern u8 D_8006B456;                        /* for tests: elements are not used up */
+extern s32 gCameraScriptName;                       /* name of a camera script */
+extern u8 gDevEndlessElements;                        /* for tests: elements are not used up */
 /* Settings for tests. */
 typedef struct {
     u8 b0, b1, b2, b3;
@@ -685,9 +685,9 @@ extern u16 gTechDamage;
 extern u8 gCatchRandom;
 extern u8 gGridSource[3][8 * 10];             /* place in Character.h40 of each place in the grid */
 extern u16 gStolen[];                     /* what has been stolen, 0x8000: of the second list */
-extern u8 D_8006EBB0[];
-extern s32 D_8006EBB8;
-extern struct Unk76698 { u8 pad0[0x176]; s16 h176; } D_80076698;
+extern u8 gPartyFaces[];
+extern s32 gStealFile; /* what can be stolen from each monster */
+extern struct Unk76698 { u8 pad0[0x176]; s16 h176; } gVramKept;
 extern ScriptFile *gScriptFile;
 extern Resource *gMonsterListFont;                       /* a font */
 extern u8 gPartnerPlaces[];                      /* places in the grids of the partners */
@@ -695,14 +695,14 @@ extern u8 gOldCursorMemory;
 extern u8 gComboGoesOn;
 extern u8 gCasterCount;                        /* how many casters */
 void filesCancel(void);
-extern u8 D_8006EAC0;                        /* of the battle: 0x80: brings a star */
-extern u8 D_8006EB5D;
-extern u8 D_8006EB78[];
-extern s32 D_8006EB08, D_8006EB0C;
+extern u8 gFormationStar;                        /* of the battle: 0x80: brings a star */
+extern u8 gPartyKind; /* 1: the party is made of monsters, 2: encounter 0x1D8 */
+extern u8 gBattleCameraMatrix[];
+extern s32 gResultTablesFile, gResultPicturesFile;
 extern u16 gEncounter;                       /* the kind of battle */
-extern u8 D_8006EBC1;                        /* its end: 0: won, 1: lost, 2: escaped */
-extern u8 D_8007239C[];                      /* the party when it is made of monsters, chosen in ov_monmenu */
-extern s16 D_8007EDF8, D_8007EDFA;
+extern u8 gBattleResult;                        /* its end: 0: won, 1: lost, 2: escaped */
+extern u8 gMonsterParty[];                      /* the party when it is made of monsters, chosen in ov_monmenu */
+extern s16 gCpuLines, gGpuLines;
 void songChangeVictory(s32);
 s32 songChangeVictoryStep(void);
 void actionSetEndFunc(void *);
@@ -748,9 +748,9 @@ extern u8 gChronoCrossOrder[];                      /* the colors of the Chrono 
 extern u8 gChronoCrossSpoilers[];                      /* another one that spoils it, for each color */
 extern u8 gHitList[];                      /* who was hit */
 extern u16 gStartFighters;                       /* the fighters at the start, as bits */
-extern u16 D_800723F8[];                     /* monsters that went down, by the color of the element */
-extern u16 D_8006EBB4;                       /* monsters that are down, as bits */
-extern u8 D_8006EBBC;
+extern u16 gBeatenByColor[];                     /* monsters that went down, by the color of the element */
+extern u16 gMonstersBeaten;                       /* monsters that are down, as bits */
+extern u8 gNothingDropped; /* the battle leaves no items */
 extern TextEntry *gScriptTexts;                /* texts of the scripts */
 extern s16 gComboSteps[];                     /* combo: steps for each attack */
 extern FileLoad gFileLoads[];

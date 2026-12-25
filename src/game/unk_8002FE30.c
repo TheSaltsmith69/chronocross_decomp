@@ -8,22 +8,22 @@ typedef union {
     SPRT_16 s;        /* the font is 8 x 8, but the packet looks the same */
     TILE t;
 } TextPrim;
-extern char D_8006AED4[];             /* the digits */
-extern u8 D_8006B1E8;                 /* don't show letters, only what is behind them */
-extern u8 D_8006B1E9;                 /* narrow letters */
-extern u8 D_8006B1EA;                 /* their width */
-extern volatile s32 D_8006B1EC;       /* a file on the PC that gets a copy, 0: none */
-extern u8 D_8006B1F0;                 /* gray boxes behind the letters instead of a shadow */
-extern DVECTOR D_8007EB08;            /* where the next letter goes */
-extern DVECTOR D_8007EB0C;            /* where the font is */
-extern u8 D_8007EB0E;                 /* its line in the texture page */
-extern u16 D_8007EB10, D_8007EB12;    /* its texture page and colors */
-extern char D_8007EB18[];
-extern u32 *D_8007EC18;
-extern CVECTOR D_8007EC1C;
-extern RECT D_8007EC20;
-extern u8 *D_8007EE18;                /* next free packet of the developers' own buffer */
-extern s16 D_80062E40[];              /* the font, a TIM */
+extern char gHexDigits[];             /* the digits */
+extern u8 gDbgNoLetters;                 /* don't show letters, only what is behind them */
+extern u8 gDbgNarrow;                 /* narrow letters */
+extern u8 gDbgLetterWidth;                 /* their width */
+extern volatile s32 gDbgPcFile;       /* a file on the PC that gets a copy, 0: none */
+extern u8 gDbgBoxes;                 /* gray boxes behind the letters instead of a shadow */
+extern DVECTOR gDbgPos;            /* where the next letter goes */
+extern DVECTOR gDbgFontPos;            /* where the font is */
+extern u8 gDbgFontLine;                 /* its line in the texture page */
+extern u16 gDbgFontTPage, gDbgFontClut;    /* its texture page and colors */
+extern char gDbgText[];
+extern u32 *gDbgOt;
+extern CVECTOR gDbgColor;
+extern RECT gDbgWindow;
+extern u8 *gToolsPacket;                /* next free packet of the developers' own buffer */
+extern s16 gFontTim[];              /* the font, a TIM */
 
 char *strcpy(char *dst, const char *src);
 u32 strlen(const char *s);
@@ -67,15 +67,15 @@ typedef struct CameraTask {
     s32 name;
     MATRIX m;                         /* 0x1C */
 } CameraTask;
-extern char D_800632FC[];             /* "unlink CamTask" */
-extern CameraTask *D_8006B210;        /* the first one moves the camera */
-extern SVECTOR D_8006B224;            /* what is up for the camera */
-extern u8 D_8006B22E;                 /* D_8007ED70 has changed */
-extern s32 D_8006B23C;                /* speed of cameraMoveTo's move, 0: it is over */
-extern SVECTOR D_8007ED58, D_8007ED98;  /* where it goes */
-extern MATRIX D_8007ED70;             /* the next camera matrix */
-extern s32 D_8007ED90;
-extern MATRIX D_8006B3C0;             /* no rotation */
+extern char gUnlinkCamText[];             /* "unlink CamTask" */
+extern CameraTask *gCameraTasks;        /* the first one moves the camera */
+extern SVECTOR gCameraUp;            /* what is up for the camera */
+extern u8 gCameraMatrixNew;                 /* gCameraMatrixNext has changed */
+extern s32 gCameraMoveSpeed;                /* speed of cameraMoveTo's move, 0: it is over */
+extern SVECTOR gCameraMoveEye, gCameraMoveTarget;  /* where it goes */
+extern MATRIX gCameraMatrixNext;             /* the next camera matrix */
+extern s32 gCameraMoveLens;
+extern MATRIX gNoRotation;             /* no rotation */
 
 #define high(v) (((s16 *)&(v))[1])    /* v >> 16 */
 
@@ -106,10 +106,10 @@ void dbgPrintf(char *fmt, ...) {
 
 #define nextArg(T) (args += 4, *(T *)(args - 4))
     zero = 0;
-    *(u32 *)&D_8007EC1C = 0x80808080;
+    *(u32 *)&gDbgColor = 0x80808080;
     args = (char *)&fmt + 4;
     p = fmt;
-    dst = D_8007EB18;
+    dst = gDbgText;
     while ((c = *p) != 0) {
         if (c == '%') {
             t = buf;
@@ -134,11 +134,11 @@ void dbgPrintf(char *fmt, ...) {
                 do { /* FAKE: only steers register allocation */
                     v = nextArg(s32);
                 } while (0);
-                *(u32 *)&D_8007EC1C = v;
+                *(u32 *)&gDbgColor = v;
                 break;
             case 'c':
                 v = nextArg(s32);
-                *(u32 *)&D_8007EC1C = v;
+                *(u32 *)&gDbgColor = v;
                 break;
             case 'B':
                 v = nextArg(s32);
@@ -176,7 +176,7 @@ void dbgPrintf(char *fmt, ...) {
             digits:
                 for (; i != 8; i++) {
                     n++;
-                    *q++ = D_8006AED4[(u32)v >> 28];
+                    *q++ = gHexDigits[(u32)v >> 28];
                     v <<= 4;
                 }
                 *q = 0;
@@ -218,14 +218,14 @@ void dbgPrintf(char *fmt, ...) {
         }
     }
     *dst = 0;
-    dbgPuts(D_8007EB18);
+    dbgPuts(gDbgText);
 }
 
 /* Take a packet for text: with the tools for tests there is another buffer for it. */
 #define nextTextPacket(p, size) \
     if (gDevMachine != 0) { \
-        p = (TextPrim *)D_8007EE18; \
-        D_8007EE18 = (u8 *)p + size; \
+        p = (TextPrim *)gToolsPacket; \
+        gToolsPacket = (u8 *)p + size; \
     } else { \
         p = (TextPrim *)gPacket; \
         gPacket = (u8 *)p + size; \
@@ -242,11 +242,11 @@ void dbgPuts(char *str) {
     TextPrim *p, *q;
     u8 *s;
 
-    if (D_8006B1EC != 0) {
-        func_8031BA1C(D_8006B1EC, str, strlen(str));
+    if (gDbgPcFile != 0) {
+        func_8031BA1C(gDbgPcFile, str, strlen(str));
     }
     step = 8;
-    if (D_8006B1E9 != 0) {
+    if (gDbgNarrow != 0) {
         step = 6;
     }
     s = str;
@@ -256,21 +256,21 @@ void dbgPuts(char *str) {
         switch (c & 0xFF) {
         case '\t':
             n = step * 4;
-            D_8007EB08.vx--;
+            gDbgPos.vx--;
             e = step * 4;
-            D_8007EB08.vx = (D_8007EB08.vx + e) & ~e;
+            gDbgPos.vx = (gDbgPos.vx + e) & ~e;
             break;
         case '\n':
-            D_8007EB08.vx = D_8007EC20.x;
-            D_8007EB08.vy += step;
+            gDbgPos.vx = gDbgWindow.x;
+            gDbgPos.vy += step;
             break;
         default:
             if ((c & 0xFF) == ' ') {
-                D_8007EB08.vx += step;
+                gDbgPos.vx += step;
             } else if ((c & 0xFF) >= ' ') {
-                if (D_8007EC20.x + D_8007EC20.w < D_8007EB08.vx) {
-                    D_8007EB08.vx = D_8007EC20.x;
-                    D_8007EB08.vy += step;
+                if (gDbgWindow.x + gDbgWindow.w < gDbgPos.vx) {
+                    gDbgPos.vx = gDbgWindow.x;
+                    gDbgPos.vy += step;
                 }
                 if (gDevMachine == 0) {
                     p = (TextPrim *)gPacket;
@@ -280,14 +280,14 @@ void dbgPuts(char *str) {
                         return;
                     }
                 } else {
-                    p = (TextPrim *)D_8007EE18;
-                    D_8007EE18 = (u8 *)(p + 1);
+                    p = (TextPrim *)gToolsPacket;
+                    gToolsPacket = (u8 *)(p + 1);
                 }
                 SetSprt8(p);
                 SetSemiTrans(p, 0);
-                p->s.r0 = D_8007EC1C.r;
-                p->s.g0 = D_8007EC1C.g;
-                p->s.b0 = D_8007EC1C.b;
+                p->s.r0 = gDbgColor.r;
+                p->s.g0 = gDbgColor.g;
+                p->s.b0 = gDbgColor.b;
                 bt = c & 0x7F;
                 c = (s8)bt;
                 if (c >= 0x60) {
@@ -301,17 +301,17 @@ void dbgPuts(char *str) {
                     a = k >> 5;
                     a &= 1;
                     u = (k & 0x1F) * 8;
-                    v = ((k >> 3) & 8) + D_8007EB0E;
-                    clut = D_8007EB12 + a + D_8006B1E9 * 2;
+                    v = ((k >> 3) & 8) + gDbgFontLine;
+                    clut = gDbgFontClut + a + gDbgNarrow * 2;
                     p->s.u0 = u;
                     p->s.clut = clut;
                     p->s.v0 = v;
                 }
-                p->s.x0 = D_8007EB08.vx;
-                p->s.y0 = D_8007EB08.vy;
+                p->s.x0 = gDbgPos.vx;
+                p->s.y0 = gDbgPos.vy;
                 if (p->s.y0 > 0xE0) {
                     if (gDevMachine != 0) {
-                        D_8007EE18 -= sizeof(TextPrim);
+                        gToolsPacket -= sizeof(TextPrim);
                     } else {
                         gPacket -= sizeof(TextPrim);
                     }
@@ -319,17 +319,17 @@ void dbgPuts(char *str) {
                 }
                 if (p->s.y0 < 0) {
                     if (gDevMachine != 0) {
-                        D_8007EE18 -= sizeof(TextPrim);
+                        gToolsPacket -= sizeof(TextPrim);
                     } else {
                         gPacket -= sizeof(TextPrim);
                     }
                     break;
                 }
-                if (D_8006B1E8 == 0) {
-                    AddPrim(D_8007EC18, p);
+                if (gDbgNoLetters == 0) {
+                    AddPrim(gDbgOt, p);
                 }
-                D_8007EB08.vx += step;
-                if (D_8006B1F0 == 0) {
+                gDbgPos.vx += step;
+                if (gDbgBoxes == 0) {
                     nextTextPacket(q, sizeof(TextPrim))
                     *q = *p;
                     SetShadeTex(q, 0);
@@ -338,9 +338,9 @@ void dbgPuts(char *str) {
                     q->s.b0 = 0;
                     q->s.x0++;
                     q->s.y0++;
-                    AddPrim(D_8007EC18, q);
+                    AddPrim(gDbgOt, q);
                 }
-                if (D_8006B1F0 != 0) {
+                if (gDbgBoxes != 0) {
                     nextTextPacket(q, sizeof(TextPrim))
                     SetTile(q);
                     SetSemiTrans(q, 1);
@@ -351,11 +351,11 @@ void dbgPuts(char *str) {
                     q->t.h = step;
                     q->t.x0 = p->s.x0;
                     q->t.y0 = p->s.y0;
-                    AddPrim(D_8007EC18, q);
+                    AddPrim(gDbgOt, q);
                 }
                 nextTextPacket(q, sizeof(DR_TPAGE))
-                SetDrawTPage((DR_TPAGE *)q, 0, 0, D_8007EB10);
-                AddPrim(D_8007EC18, q);
+                SetDrawTPage((DR_TPAGE *)q, 0, 0, gDbgFontTPage);
+                AddPrim(gDbgOt, q);
             }
             break;
         }
@@ -364,61 +364,61 @@ void dbgPuts(char *str) {
 
 /* Start again at the top of the window. */
 void dbgTextReset(void) {
-    D_8006B1EC = 0;
-    D_8007EB08.vx = D_8007EC20.x;
-    D_8007EB08.vy = D_8007EC20.y;
+    gDbgPcFile = 0;
+    gDbgPos.vx = gDbgWindow.x;
+    gDbgPos.vy = gDbgWindow.y;
 }
 
 /* Load the font to (x, y), its colors to the lines below. */
 void dbgFontLoad(s32 x, s32 y) {
-    D_8007EB0C.vx = x;
-    D_8007EB0C.vy = y;
-    D_8007EB12 = GetClut(x, y + 8);
-    D_8007EB10 = GetTPage(0, 2, x, y);
-    D_80062E40[0x98 / 2] = x;
-    D_80062E40[0x9A / 2] = y;
-    D_80062E40[0xC / 2] = x;
-    D_80062E40[0xE / 2] = y + 8;
-    timLoad((s32 *)D_80062E40);
+    gDbgFontPos.vx = x;
+    gDbgFontPos.vy = y;
+    gDbgFontClut = GetClut(x, y + 8);
+    gDbgFontTPage = GetTPage(0, 2, x, y);
+    gFontTim[0x98 / 2] = x;
+    gFontTim[0x9A / 2] = y;
+    gFontTim[0xC / 2] = x;
+    gFontTim[0xE / 2] = y + 8;
+    timLoad((s32 *)gFontTim);
 }
 
 /* The window for the text. */
 void dbgTextWindow(s32 x, s32 y, s32 w, s32 h, s32 a4, s32 a5) {
-    *(u32 *)&D_8007EC1C = 0x80808080;
-    D_8007EC20.x = x;
-    D_8007EC20.y = y;
-    D_8007EC20.w = w;
-    D_8007EC20.h = h;
+    *(u32 *)&gDbgColor = 0x80808080;
+    gDbgWindow.x = x;
+    gDbgWindow.y = y;
+    gDbgWindow.w = w;
+    gDbgWindow.h = h;
     dbgSetNarrow(0);
 }
 
 /* Where the next text goes. */
 DVECTOR dbgGetPos(void) {
-    return D_8007EB08;
+    return gDbgPos;
 }
 
 void dbgSetPos(DVECTOR pos) {
-    D_8007EB08.vx = pos.vx;
-    D_8007EB08.vy = pos.vy;
+    gDbgPos.vx = pos.vx;
+    gDbgPos.vy = pos.vy;
 }
 
 /* Letters 6 pixels wide, not 8. */
 void dbgSetNarrow(u8 narrow) {
-    D_8006B1E9 = narrow;
+    gDbgNarrow = narrow;
     if (narrow) {
-        D_8006B1EA = 6;
+        gDbgLetterWidth = 6;
     } else {
-        D_8006B1EA = 8;
+        gDbgLetterWidth = 8;
     }
 }
 
 /* The ordering table the text is drawn into. */
 void dbgSetOt(u32 *ot) {
-    D_8007EC18 = ot;
+    gDbgOt = ot;
 }
 
 u8 dbgIsNarrow(void) {
-    return D_8006B1E9;
+    return gDbgNarrow;
 }
 
 /* Starts every command of a particle script. */
@@ -455,77 +455,77 @@ void *particleFindCommand(u8 *script, s32 code) {
 }
 
 /* The program that runs tells how to find characters. */
-extern BattleCharFunc D_8006B1F4;     /* all of them */
-extern BattleCharFunc D_8006B200;
-extern BattleCharFunc D_8006B204;
-extern BattleCharFunc D_8006B208;
-extern BattleCharFunc D_8006B20C;
+extern BattleCharFunc gCharFinder;     /* all of them */
+extern BattleCharFunc gActionFinder;
+extern BattleCharFunc gUnusedFinder;
+extern BattleCharFunc gCasterFinder2;
+extern BattleCharFunc gNextActionFinder;
 
 /* No program that knows the characters runs. */
 void clearFinders(void) {
-    D_8006B208 = 0;
-    D_8006B204 = 0;
-    D_8006B1FC = 0;
-    D_8006B1F8 = 0;
-    D_8006B1F4 = 0;
-    D_8006B20C = 0;
-    D_8006B200 = 0;
+    gCasterFinder2 = 0;
+    gUnusedFinder = 0;
+    gCasterFinder = 0;
+    gTargetFinder = 0;
+    gCharFinder = 0;
+    gNextActionFinder = 0;
+    gActionFinder = 0;
 }
 
 /* How to find any character, ... */
 void setCharFinder(BattleCharFunc func) {
-    D_8006B1F4 = func;
+    gCharFinder = func;
 }
 
 /* ... the action that is under way, ... */
 void setActionFinder(void *func) {
-    D_8006B200 = func;
+    gActionFinder = func;
 }
 
 /* ... its targets, ... */
 void setTargetFinder(BattleCharFunc func) {
-    D_8006B1F8 = func;
+    gTargetFinder = func;
 }
 
 /* ... its casters, ... */
 void setCasterFinder(BattleCharFunc func) {
-    D_8006B1FC = func;
+    gCasterFinder = func;
 }
 
 /* ... the action that comes after it, ... */
 void setNextActionFinder(void *func) {
-    D_8006B20C = func;
+    gNextActionFinder = func;
 }
 
 /* ... (nothing sets this one) ... */
 void setUnusedFinder(BattleCharFunc func) {
-    D_8006B204 = func;
+    gUnusedFinder = func;
 }
 
 /* ... and the casters again: battle gives the same function for both. */
 void setCasterFinder2(BattleCharFunc func) {
-    D_8006B208 = func;
+    gCasterFinder2 = func;
 }
 
 /* Character number index, 0: there is none. The others below ask in the same way. */
 BattleChar *lookupChar(s32 index) {
-    if (D_8006B1F4 != 0) {
-        return D_8006B1F4(index);
+    if (gCharFinder != 0) {
+        return gCharFinder(index);
     }
     return 0;
 }
 
 BattleChar *lookupAction(s32 index) {
-    if (D_8006B200 != 0) {
-        return D_8006B200(index);
+    if (gActionFinder != 0) {
+        return gActionFinder(index);
     }
     return 0;
 }
 
 /* The caster. -1: what stands for it, 1 and on: the others who do it together. */
 BattleChar *lookupCaster(s32 index) {
-    if (D_8006B1FC != 0) {
-        return D_8006B1FC(index);
+    if (gCasterFinder != 0) {
+        return gCasterFinder(index);
     }
     return 0;
 }
@@ -541,19 +541,19 @@ BattleChar *lookupCaster(s32 index) {
 
 /* The target, the same way. */
 BattleChar *lookupTarget(s32 index) {
-    find(D_8006B1F8, index)
+    find(gTargetFinder, index)
 }
 
 BattleChar *lookupNextAction(s32 index) {
-    find(D_8006B20C, index)
+    find(gNextActionFinder, index)
 }
 
 BattleChar *lookupCaster2(s32 index) {
-    find(D_8006B208, index)
+    find(gCasterFinder2, index)
 }
 
 BattleChar *lookupUnused(s32 index) {
-    find(D_8006B204, index)
+    find(gUnusedFinder, index)
 }
 
 /* Go on with cameraMoveTo's move until both points are nearly there. */
@@ -561,24 +561,24 @@ void cameraMoveStep(void) {
     s32 t;
     s32 a, b;
 
-    if (D_8006B23C != 0) {
-        t = D_8006B23C;
-        D_8006B234 = D_8006B230 + (D_8007ED90 - D_8006B230) * t / 256;
-        a = cameraMovePoint(&gCameraPos, &D_8007ED58, t);
-        b = cameraMovePoint(&D_8006B21C, &D_8007ED98, D_8006B23C);
-        a *= D_8006B23C;
-        b *= D_8006B23C;
+    if (gCameraMoveSpeed != 0) {
+        t = gCameraMoveSpeed;
+        gCameraLensNew = gCameraLens + (gCameraMoveLens - gCameraLens) * t / 256;
+        a = cameraMovePoint(&gCameraPos, &gCameraMoveEye, t);
+        b = cameraMovePoint(&gCameraLookAt, &gCameraMoveTarget, gCameraMoveSpeed);
+        a *= gCameraMoveSpeed;
+        b *= gCameraMoveSpeed;
         if (a < 256 && b < 256) {
             cameraLook();
-            D_8006B23C = 0;
+            gCameraMoveSpeed = 0;
         } else {
             cameraLook();
-            D_8006B23C = t;
+            gCameraMoveSpeed = t;
         }
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_80062E40);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gFontTim);
 
 static inline s32 countKeys(CameraScript *s) {
     CameraKey *k;
@@ -669,10 +669,10 @@ void cameraScriptStep(CameraTask *o) {
     v.vx += o->m.t[0];
     v.vy += o->m.t[1];
     v.vz += o->m.t[2];
-    cameraMovePoint(&D_8006B21C, &v, s->speed);
+    cameraMovePoint(&gCameraLookAt, &v, s->speed);
     pathAt(o->lens, t, &v);
-    D_8006B234 = v.vx;
-    D_8006B22C = v.vy;
+    gCameraLensNew = v.vx;
+    gCameraRoll = v.vy;
     if (!s->free && s->who != 0 && gCameraPos.vy > 0) {
         gCameraPos.vy = 0;
     }
@@ -683,28 +683,28 @@ void cameraScriptStep(CameraTask *o) {
         eye.vy = gCameraPos.vy;
         eye.vz = gCameraPos.vz;
         eye.vy = 0;
-        ApplyMatrixSV(&D_8007ED70, &eye, &eye);
-        eye.vx += D_8007ED70.t[0];
-        eye.vy += D_8007ED70.t[1];
-        eye.vz += D_8007ED70.t[2];
+        ApplyMatrixSV(&gCameraMatrixNext, &eye, &eye);
+        eye.vx += gCameraMatrixNext.t[0];
+        eye.vy += gCameraMatrixNext.t[1];
+        eye.vz += gCameraMatrixNext.t[2];
         if (eye.vy < 0x100) {
-            D_8007ED70.t[1] += 0x100 - eye.vy;
+            gCameraMatrixNext.t[1] += 0x100 - eye.vy;
         }
     }
-    if (D_8006B3EF != 0 && gDevMachine != 0) {
+    if (gDevKeysShown != 0 && gDevMachine != 0) {
         memClear(name, 8);
         *(s32 *)name = o->name;
         dbgPrintf("                       %s\n", name);
     }
-    if (D_8006B238 == 0) {
+    if (gAttackLoaded == 0) {
         freePaths(o);
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_800632FC);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gUnlinkCamText);
 
 static inline CameraTask *lastTask(void) {
-    CameraTask *o = D_8006B210;
+    CameraTask *o = gCameraTasks;
     CameraTask *last = 0;
 
     while (o != 0) {
@@ -723,10 +723,10 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
     CameraKey *k;
     Actor *actor;
 
-    if (D_8006B479 == 0) {
-        D_8006B238 = 1;
+    if (gProgramKind == 0) {
+        gAttackLoaded = 1;
     }
-    if (D_8006B210 != 0) {
+    if (gCameraTasks != 0) {
         switch (s->mode) {
         case 0:
         case 1:
@@ -769,11 +769,11 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         v.vx += m.t[0];
         v.vy += m.t[1];
         v.vz += m.t[2];
-        D_8006B21C.vx = v.vx;
-        D_8006B21C.vy = v.vy;
-        D_8006B21C.vz = v.vz;
-        D_8006B234 = k->lens;
-        D_8006B22C = k->roll;
+        gCameraLookAt.vx = v.vx;
+        gCameraLookAt.vy = v.vy;
+        gCameraLookAt.vz = v.vz;
+        gCameraLensNew = k->lens;
+        gCameraRoll = k->roll;
         cameraLook();
         if (0) {    /* never runs, but its text is in the program */
             dbgPrintf("              set camera by %x\n", 0, 0, 0);
@@ -782,7 +782,7 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
             dbgPrintf("         at:           %4x,%4x,%4x\n", 0, 0, 0);
         }
     }
-    D_8007ED68 = name;
+    gCameraScriptName = name;
     if (countKeys(s) < 2) {
         return 0;
     }
@@ -799,15 +799,15 @@ CameraTask *cameraScriptStart(CameraScript *s, s32 name) {
         if (last != 0) {
             last->next = o;
         } else {
-            freeAllPaths(D_8006B210);
-            D_8006B210 = o;
+            freeAllPaths(gCameraTasks);
+            gCameraTasks = o;
         }
         o->next = 0;
     } else {
-        next = D_8006B210;
+        next = gCameraTasks;
         o->next = next;
         freeAllPaths(next);
-        D_8006B210 = o;
+        gCameraTasks = o;
     }
     return o;
 }
@@ -935,8 +935,8 @@ static inline void lookAt(SVECTOR *eye, SVECTOR *at, SVECTOR *up, MATRIX *m) {
     m->m[2][1] = z.vy;
     m->m[2][2] = z.vz;
     ApplyMatrix(m, eye, &a);
-    D_8006B22E = 1;
-    D_8006B23C = 0;
+    gCameraMatrixNew = 1;
+    gCameraMoveSpeed = 0;
     m->t[0] = -a.vx;
     m->t[1] = -a.vy;
     m->t[2] = -a.vz;
@@ -950,20 +950,20 @@ void cameraLook(void) {
     VECTOR d;
     MATRIX m;
 
-    d.vx = D_8006B21C.vx - gCameraPos.vx;
-    d.vy = D_8006B21C.vy - gCameraPos.vy;
-    d.vz = D_8006B21C.vz - gCameraPos.vz;
+    d.vx = gCameraLookAt.vx - gCameraPos.vx;
+    d.vy = gCameraLookAt.vy - gCameraPos.vy;
+    d.vz = gCameraLookAt.vz - gCameraPos.vz;
     x = -d.vx;
     rot.vy = ratan2(x, -d.vz);
     rot.vx = 0;
-    rot.vz = D_8006B22C * 4;
+    rot.vz = gCameraRoll * 4;
     RotMatrix(&rot, &m);
     up.vx = 0;
     up.vy = 0x1000;
     up.vz = 0;
-    ApplyMatrixSV(&m, &up, &D_8006B224);
+    ApplyMatrixSV(&m, &up, &gCameraUp);
     if (up.vy) x = 1; /* FAKE: leaves no code, decides registers */
-    lookAt(&gCameraPos, &D_8006B21C, &D_8006B224, &D_8007ED70);
+    lookAt(&gCameraPos, &gCameraLookAt, &gCameraUp, &gCameraMatrixNext);
 }
 
 #define rotate(r, m, x, y, z) { \
@@ -980,8 +980,8 @@ void cameraLook(void) {
     v.vz = z; \
     TransMatrix(m, &v);
 
-extern MATRIX D_8007ED28;             /* not used afterwards */
-extern SVECTOR D_8007EC28[];
+extern MATRIX gCharPlaceMatrix;             /* not used afterwards */
+extern SVECTOR gCharPlaces[];
 
 /* Place and direction of a character, for cameras and effects. who is a "target point" of the effect editor
  * (docs/effect_commands.md): 1: caster, 2: target, 3: all casters, 4: all targets, 5: everybody, 7: the
@@ -1107,15 +1107,15 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
 
         i = 0;
         while ((q = lookupChar(i)) != 0) {
-            actorAttachPoint(q->actor, part, &D_8007EC28[i], &D_8007ED28);
+            actorAttachPoint(q->actor, part, &gCharPlaces[i], &gCharPlaceMatrix);
             i++;
         }
         if (i == 0) {
             goto zero;
         }
-        pointsBox(D_8007EC28, i, &c, &max, &min);
+        pointsBox(gCharPlaces, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
-        rotate(D_8007EC28, m, 0, 0, 0)
+        rotate(gCharPlaces, m, 0, 0, 0)
         break;
     }
     case 3: {
@@ -1126,16 +1126,16 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         while ((q = lookupCaster(i)) != 0) {
             o = q->actor;
             sum += o->rot.vy & 0xFFF;
-            actorAttachPoint(o, part, &D_8007EC28[i], &D_8007ED28);
+            actorAttachPoint(o, part, &gCharPlaces[i], &gCharPlaceMatrix);
             i++;
         }
         if (i == 0) {
             goto zero;
         }
         sum /= i;
-        pointsBox(D_8007EC28, i, &c, &max, &min);
+        pointsBox(gCharPlaces, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
-        rotate(D_8007EC28, m, 0, sum, 0)
+        rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
     case 4: {
@@ -1146,16 +1146,16 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         while ((q = lookupTarget(i)) != 0) {
             o = q->actor;
             sum += o->rot.vy & 0xFFF;
-            actorAttachPoint(o, part, &D_8007EC28[i], &D_8007ED28);
+            actorAttachPoint(o, part, &gCharPlaces[i], &gCharPlaceMatrix);
             i++;
         }
         if (i == 0) {
             goto zero;
         }
         sum /= i;
-        pointsBox(D_8007EC28, i, &c, &max, &min);
+        pointsBox(gCharPlaces, i, &c, &max, &min);
         moveTo(m, c.vx, c.vy, c.vz)
-        rotate(D_8007EC28, m, 0, sum, 0)
+        rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
     case 0x16: {
@@ -1166,17 +1166,17 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         while ((q = lookupTarget(i)) != 0) {
             o = q->actor;
             sum += o->rot.vy & 0xFFF;
-            actorAttachPoint(o, part, &D_8007EC28[i], &D_8007ED28);
+            actorAttachPoint(o, part, &gCharPlaces[i], &gCharPlaceMatrix);
             i++;
         }
         if (i == 0) {
             goto zero;
         }
         sum /= i;
-        pointsBox(D_8007EC28, i, &c, &max, &min);
+        pointsBox(gCharPlaces, i, &c, &max, &min);
         c.vy = 0;
         moveTo(m, c.vx, c.vy, c.vz)
-        rotate(D_8007EC28, m, 0, sum, 0)
+        rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
     case 0x17: {
@@ -1187,19 +1187,19 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
         while ((q = lookupTarget(i)) != 0) {
             o = q->actor;
             sum += o->rot.vy & 0xFFF;
-            D_8007EC28[i].vx = q->pos.vx;
-            D_8007EC28[i].vy = q->pos.vy;
-            D_8007EC28[i].vz = q->pos.vz;
+            gCharPlaces[i].vx = q->pos.vx;
+            gCharPlaces[i].vy = q->pos.vy;
+            gCharPlaces[i].vz = q->pos.vz;
             i++;
         }
         if (i == 0) {
             goto zero;
         }
         sum /= i;
-        pointsBox(D_8007EC28, i, &c, &max, &min);
+        pointsBox(gCharPlaces, i, &c, &max, &min);
         c.vy = 0;
         moveTo(m, c.vx, c.vy, c.vz)
-        rotate(D_8007EC28, m, 0, sum, 0)
+        rotate(gCharPlaces, m, 0, sum, 0)
         break;
     }
     }
@@ -1210,9 +1210,9 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
  * they keep their arguments in memory, change the stack and call themselves. */
 #define pushStack(top) __asm__ volatile ("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(top) : "$8", "memory")
 #define popStack() __asm__ volatile ("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory")
-extern MATRIX *D_8007ED48;
-extern s8 D_8007ED4C, D_8007ED4D, D_8007ED4E, D_8007ED4F, D_8007ED50;
-extern Actor *D_8007ED54;
+extern MATRIX *gBetweenMatrix;
+extern s8 gBetweenWho, gBetweenPart, gBetweenWho2, gBetweenPart2, gBetweenArg;
+extern Actor *gBetweenResult;
 
 /* The matrix of a character, or (who2 is not 0) one that reaches from the first to the second:
  * what is in it goes from one to the other, 0x1000 in it is the whole way. */
@@ -1229,28 +1229,28 @@ Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32 a
     s32 s;
 
     if (sp <= 0x1F80017F) {
-        D_8007ED48 = m;
-        D_8007ED4C = who;
-        D_8007ED4D = part;
-        D_8007ED4E = who2;
-        D_8007ED4F = part2;
-        D_8007ED50 = a5;
-        if (D_8006B476 == 0) {
-            pushStack(D_80043A20);
+        gBetweenMatrix = m;
+        gBetweenWho = who;
+        gBetweenPart = part;
+        gBetweenWho2 = who2;
+        gBetweenPart2 = part2;
+        gBetweenArg = a5;
+        if (gBigStackUses == 0) {
+            pushStack(gBigStackTop);
         }
-        D_8006B476++;
-        D_8007ED54 = charPlaceBetween(D_8007ED48, D_8007ED4C, D_8007ED4D, D_8007ED4E, D_8007ED4F, D_8007ED50);
-        D_8006B476--;
-        if (D_8006B476 == 0) {
+        gBigStackUses++;
+        gBetweenResult = charPlaceBetween(gBetweenMatrix, gBetweenWho, gBetweenPart, gBetweenWho2, gBetweenPart2, gBetweenArg);
+        gBigStackUses--;
+        if (gBigStackUses == 0) {
             popStack();
         }
-        if (D_8006B476 < 0) {
-            D_8006B476 = 0;
+        if (gBigStackUses < 0) {
+            gBigStackUses = 0;
         }
-        return D_8007ED54;
+        return gBetweenResult;
     }
     if (who == 0) {
-        *m = D_8006B3C0;
+        *m = gNoRotation;
         m->t[2] = 0;
         m->t[1] = 0;
         m->t[0] = 0;
@@ -1387,15 +1387,15 @@ void lookAtMatrix(MATRIX *m, SVECTOR *eye, SVECTOR *at, SVECTOR *up) {
 void cameraScriptEndAll(void) {
     CameraTask *o;
 
-    while ((o = D_8006B210) != 0) {
+    while ((o = gCameraTasks) != 0) {
         freePaths(o);
         cameraScriptUnlink(o);
         taskFree(o);
     }
-    D_8006B23C = 0;
-    D_8006B22E = 0;
-    D_8007ED68 = 0;
-    D_8006B238 = 0;
+    gCameraMoveSpeed = 0;
+    gCameraMatrixNew = 0;
+    gCameraScriptName = 0;
+    gAttackLoaded = 0;
 }
 
 /* Start the camera script with this name, if there is one. */
@@ -1404,13 +1404,13 @@ void cameraScriptStartByName(s32 name) {
 
     if (r != 0) {
         cameraScriptStart(resourceData(r), name);
-        D_8006B23C = 0;
+        gCameraMoveSpeed = 0;
     }
 }
 
 /* Is a camera script running? name 0: any. */
 u8 cameraScriptRunning(s32 name) {
-    CameraTask *o = D_8006B210;
+    CameraTask *o = gCameraTasks;
 
     if (o == 0) {
         return 0;
@@ -1426,19 +1426,19 @@ u8 cameraScriptRunning(s32 name) {
 
 /* Set the camera matrix. */
 void cameraSetMatrix(MATRIX *m) {
-    D_8007ED70 = *m;
-    D_8006B22E = 1;
+    gCameraMatrixNext = *m;
+    gCameraMatrixNew = 1;
 }
 
 /* This one takes over the camera; it comes back to the others later. */
 void cameraScriptPush(CameraTask *o) {
-    freeAllPaths(o->next = D_8006B210);
-    D_8006B210 = o;
+    freeAllPaths(o->next = gCameraTasks);
+    gCameraTasks = o;
 }
 
 /* Take it out of the list. */
 void cameraScriptUnlink(CameraTask *o) {
-    CameraTask *p = D_8006B210;
+    CameraTask *p = gCameraTasks;
     CameraTask *prev = 0;
     CameraTask *next;
 
@@ -1448,8 +1448,8 @@ void cameraScriptUnlink(CameraTask *o) {
                 prev->next = p->next;
             } else {
                 next = p->next;
-                freeAllPaths(D_8006B210);
-                D_8006B210 = next;
+                freeAllPaths(gCameraTasks);
+                gCameraTasks = next;
             }
             break;
         }
@@ -1457,7 +1457,7 @@ void cameraScriptUnlink(CameraTask *o) {
         p = p->next;
     }
     if (p == 0) {
-        errorPrint(D_800632FC);
+        errorPrint(gUnlinkCamText);
     }
 }
 
@@ -1466,7 +1466,7 @@ void cameraScriptEnd(Resource *r) {
     CameraTask *o;
 
 restart:
-    o = D_8006B210;
+    o = gCameraTasks;
     while (o != 0) {
         if (o->name == r->name || o->script == resourceData(r)) {
             freePaths(o);
@@ -1481,7 +1481,7 @@ restart:
 /* Start this camera script. */
 void cameraScriptStartRes(Resource *r) {
     cameraScriptStart(resourceData(r), r->name);
-    D_8006B23C = 0;
+    gCameraMoveSpeed = 0;
 }
 
 /* End those that belong to `name`. */
@@ -1494,19 +1494,19 @@ void cameraScriptEndByName(s32 name) {
 }
 
 void cameraFreePaths(void) {
-    freeAllPaths(D_8006B210);
+    freeAllPaths(gCameraTasks);
 }
 
 /* Let the camera glide to another place; speed: 256 is at once. */
 void cameraMoveTo(SVECTOR *eye, SVECTOR *at, s32 lens, s32 speed) {
-    D_8007ED58.vx = eye->vx;
-    D_8007ED58.vy = eye->vy;
-    D_8007ED58.vz = eye->vz;
-    D_8007ED90 = lens;
-    D_8007ED98.vx = at->vx;
-    D_8007ED98.vy = at->vy;
-    D_8007ED98.vz = at->vz;
-    D_8006B23C = speed;
+    gCameraMoveEye.vx = eye->vx;
+    gCameraMoveEye.vy = eye->vy;
+    gCameraMoveEye.vz = eye->vz;
+    gCameraMoveLens = lens;
+    gCameraMoveTarget.vx = at->vx;
+    gCameraMoveTarget.vy = at->vy;
+    gCameraMoveTarget.vz = at->vz;
+    gCameraMoveSpeed = speed;
 }
 
 /* Move a by speed / 256 of the way to b; returns how far that was. */
@@ -1528,22 +1528,22 @@ s32 cameraMovePoint(SVECTOR *a, SVECTOR *b, s32 speed) {
 void cameraUse(void *m) {
     u8 unused[0x60];
 
-    if (D_8006B22E != 0) {
-        *(MATRIX *)m = D_8007ED70;
+    if (gCameraMatrixNew != 0) {
+        *(MATRIX *)m = gCameraMatrixNext;
     }
-    D_8006B22E = 0;
+    gCameraMatrixNew = 0;
     gCameraMatrix = m;
-    if (D_8006B234 != 0) {
-        D_8006B230 = D_8006B234;
-        fogSetNearFar(D_8007EDE8, D_8007EDE2, D_8006B230);
-        SetGeomScreen(D_8006B230);
-        D_8006B234 = 0;
+    if (gCameraLensNew != 0) {
+        gCameraLens = gCameraLensNew;
+        fogSetNearFar(gFogNear, gFogFar, gCameraLens);
+        SetGeomScreen(gCameraLens);
+        gCameraLensNew = 0;
     }
 }
 
 /* Projection distance, from the next frame on. */
 void cameraSetLens(s32 h) {
-    D_8006B234 = h;
+    gCameraLensNew = h;
 }
 
 /* The task of a camera script. */
@@ -1560,7 +1560,7 @@ void cameraScriptTask(CameraTask *o) {
     }
     o->time += speed * gFrames;
     if (o->time >= 0x1000) {
-        if (D_8006B210 == o) {
+        if (gCameraTasks == o) {
             o->time = 0xFFF;
             cameraScriptStep(o);
         }
@@ -1568,15 +1568,15 @@ void cameraScriptTask(CameraTask *o) {
         cameraScriptUnlink(o);
         taskFree(o);
     }
-    if (D_8006B210 == o && gFrames != 0) {
+    if (gCameraTasks == o && gFrames != 0) {
         cameraScriptStep(o);
     }
 }
 
 /* This one takes over the camera; the others are forgotten. */
 void cameraScriptReplace(CameraTask *o) {
-    freeAllPaths(D_8006B210);
-    D_8006B210 = o;
+    freeAllPaths(gCameraTasks);
+    gCameraTasks = o;
 }
 
 /* Put it at the end of the list. */
@@ -1586,8 +1586,8 @@ void cameraScriptAppend(CameraTask *o) {
     if (last != 0) {
         last->next = o;
     } else {
-        freeAllPaths(D_8006B210);
-        D_8006B210 = o;
+        freeAllPaths(gCameraTasks);
+        gCameraTasks = o;
     }
     o->next = 0;
 }
@@ -1688,15 +1688,15 @@ typedef struct {
     s32 count;        /* bytes so far */
 } BitReader;
 extern u8 instructionCacheFill[];     /* code that is not needed any more: the window */
-extern char D_80063428[];             /* "Fatal error in InputBit!" */
-extern char D_80063444[];             /* "ym effect work" */
+extern char gInputBitText[];             /* "Fatal error in InputBit!" */
+extern char gTaskMemoryName[];             /* "ym effect work" */
 
 /* The test for the end is from a program that reads with getc: a byte is never -1. */
 #define nextByte(b) \
     if (b->mask == 0x80) { \
         b->byte = *b->src++; \
         if (b->byte == -1) { \
-            errorPrint(D_80063428); \
+            errorPrint(gInputBitText); \
         } \
         b->count++; \
     }
@@ -1832,7 +1832,7 @@ void particleSoundPlace(Particle *o, s32 *pan, s32 *volume) {
     } else {
         vol = (0x4000 - dist) * 127 / 0x4000;
     }
-    if (__builtin_abs(t.vz) < (h = D_8006B230) >> 2) {
+    if (__builtin_abs(t.vz) < (h = gCameraLens) >> 2) {
         t.vz = h >> 2;
     }
     x = t.vx * h / __builtin_abs(t.vz);
@@ -1860,9 +1860,9 @@ void particleSoundPlace(Particle *o, s32 *pan, s32 *volume) {
 }
 
 void taskDrawNothing(void);
-extern Task *D_8006B240;              /* the last one with free memory before it, 0: not known */
-extern Task *D_8006B244;              /* the end of the task memory */
-extern s32 D_8006B24C;                /* how many tasks there are */
+extern Task *gTaskLastBeforeFree;              /* the last one with free memory before it, 0: not known */
+extern Task *gTaskMemoryEnd;              /* the end of the task memory */
+extern s32 gTaskCount;                /* how many tasks there are */
 #define taskAt(n) ((Task *)((n) * 4 + (u32)gTaskMemory))
 #define taskIndex(p) (((u32)(p) - (u32)gTaskMemory) >> 2)
 #define TASK_HEAD 0xC
@@ -1878,19 +1878,19 @@ void *taskAlloc(s32 size, void *func) {
         size &= ~3;
         size += 4;
     }
-    if (D_8006B240 != 0) {
-        p = taskAt(D_8006B240->next);
+    if (gTaskLastBeforeFree != 0) {
+        p = taskAt(gTaskLastBeforeFree->next);
     } else {
-        D_8006B240 = (Task *)(gTaskMemory + 1);
-        p = taskAt(D_8006B240->next);
+        gTaskLastBeforeFree = (Task *)(gTaskMemory + 1);
+        p = taskAt(gTaskLastBeforeFree->next);
     }
 again:
     for (;;) {
         i = p->prev;
         if (i == 0) {
-            if (D_8006B240 != 0) {
-                p = D_8006B244;
-                D_8006B240 = 0;
+            if (gTaskLastBeforeFree != 0) {
+                p = gTaskMemoryEnd;
+                gTaskLastBeforeFree = 0;
                 goto again;
             }
             return 0;
@@ -1903,21 +1903,21 @@ again:
         if (distance((u32)p->data, (u32)next) < size) {
             continue;
         }
-        D_8006B24C++;
+        gTaskCount++;
         r = (Task *)((u8 *)taskAt(p->next) - (size + TASK_HEAD));
         if (r != p) {
             if ((u32)r - (u32)p >= TASK_HEAD) {
                 r->next = taskIndex(next);
-                D_8006B240 = p;
+                gTaskLastBeforeFree = p;
                 r->prev = taskIndex(p);
                 next->prev = taskIndex(r);
                 p->next = taskIndex(r);
                 p = r;
             } else {
-                D_8006B240 = 0;
+                gTaskLastBeforeFree = 0;
             }
         } else {
-            D_8006B240 = 0;
+            gTaskLastBeforeFree = 0;
         }
         p->func = func;
         p->draw = taskDrawNothing;
@@ -1931,9 +1931,9 @@ void taskFree(void *task) {
     Task *o = (Task *)((u8 *)task - TASK_HEAD);
     Task *p, *next;
 
-    D_8006B240 = o;
+    gTaskLastBeforeFree = o;
     o->used = 0;
-    D_8006B24C--;
+    gTaskCount--;
     if (o->prev != 0) {
         u32 base = (u32)gTaskMemory;
 
@@ -1957,9 +1957,9 @@ void taskFree(void *task) {
     }
 }
 
-extern MATRIX *D_8006B254;            /* for what is made now: the matrix its script starts with */
-extern Resource *D_8007EDB4;          /* PTC_BORN_SYNC: a generator that starts together with the particle */
-extern MATRIX D_8007EDC0;
+extern MATRIX *gParticleStartMatrix;            /* for what is made now: the matrix its script starts with */
+extern Resource *gParticleSyncGen;          /* PTC_BORN_SYNC: a generator that starts together with the particle */
+extern MATRIX gParticleMadeMatrix;
 Particle *particleMake(ParticleGen *);
 
 /* PTC_HARITUKE ("stick it on"): the script starts at a character, see charPlaceBetween. */
@@ -1976,27 +1976,27 @@ Particle *particleMakeAll(ParticleGen *gen) {
     Particle *o;
     AttachCommand *k;
 
-    D_8007EDB4 = 0;
+    gParticleSyncGen = 0;
     o = particleMake(gen);
-    if (D_8007EDB4 != 0) {
+    if (gParticleSyncGen != 0) {
         k = particleFindCommand(gen->script, PTC_HARITUKE);
         if (k != 0) {
-            charPlaceBetween(&D_8007EDC0, k->who, k->part, k->who2, k->part2, 0);
+            charPlaceBetween(&gParticleMadeMatrix, k->who, k->part, k->who2, k->part2, 0);
         } else {
             rot.vx = 0;
             rot.vy = -ratan2(o->vz >> 4, o->vx >> 4);
             rot.vz = 0;
-            RotMatrix(&rot, &D_8007EDC0);
+            RotMatrix(&rot, &gParticleMadeMatrix);
         }
-        D_8007EDC0.t[0] = high(o->x);
-        D_8007EDC0.t[1] = high(o->y);
-        D_8007EDC0.t[2] = high(o->z);
-        D_8006B254 = &D_8007EDC0;
-        while (D_8007EDB4 != 0) {
+        gParticleMadeMatrix.t[0] = high(o->x);
+        gParticleMadeMatrix.t[1] = high(o->y);
+        gParticleMadeMatrix.t[2] = high(o->z);
+        gParticleStartMatrix = &gParticleMadeMatrix;
+        while (gParticleSyncGen != 0) {
             s32 i = 0;
 
-            gen = resourceData(D_8007EDB4);
-            D_8007EDB4 = 0;
+            gen = resourceData(gParticleSyncGen);
+            gParticleSyncGen = 0;
             for (; i <= gen->more; i++) {
                 Particle *n = particleMake(gen);
 
@@ -2030,15 +2030,15 @@ Particle *particleMakeAll(ParticleGen *gen) {
                     particleTask(n);
                 }
             }
-            D_8006B254 = 0;
+            gParticleStartMatrix = 0;
         }
     }
     return o;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_80063428);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gInputBitText);
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", D_80063444);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_8002FE30", gTaskMemoryName);
 
 /* A sine wave over the time of the generator. */
 typedef struct {
@@ -2097,9 +2097,9 @@ typedef struct { HeldItem h[2]; } HeldItems;
 #define gteGpf12() __asm__ volatile ("nop; nop; gpf 1")
 #define gteGpf0() __asm__ volatile ("nop; nop; gpf 0")
 
-extern void *D_8006B25C[];            /* what draws a particle: by the type of the resource */
-extern s16 D_8006B2C0;                /* the voice for the last sound, a bit */
-extern VECTOR D_8007EDA0;             /* where the last one started */
+extern void *gParticleDrawFuncs[];            /* what draws a particle: by the type of the resource */
+extern s16 gParticleVoice;                /* the voice for the last sound, a bit */
+extern VECTOR gParticleStart;             /* where the last one started */
 void ScaleMatrixL(MATRIX *m, VECTOR *v);
 void genUnlink(ParticleGen *);
 s32 waveValue(Wave *, ParticleGen *);
@@ -2140,9 +2140,9 @@ Particle *particleMake(ParticleGen *a) {
     u8 grows = 0;
     u16 size = 0;
 
-    mt = D_8006B254;
+    mt = gParticleStartMatrix;
     if ((a->flags >> 10) & 1) {
-        D_8006B240 = taskAt(D_8006B244->prev);
+        gTaskLastBeforeFree = taskAt(gTaskMemoryEnd->prev);
     }
     ex = (a->flags >> 9) & 1;
     if (ex) {
@@ -2273,9 +2273,9 @@ Particle *particleMake(ParticleGen *a) {
             }
             break;
         case PTC_EXPLODE:
-            v.vx = o->x - D_8007EDA0.vx;
-            v.vy = o->y - D_8007EDA0.vy;
-            v.vz = o->z - D_8007EDA0.vz;
+            v.vx = o->x - gParticleStart.vx;
+            v.vy = o->y - gParticleStart.vy;
+            v.vz = o->z - gParticleStart.vz;
             v.vx >>= 16;
             v.vy >>= 16;
             v.vz >>= 16;
@@ -2303,7 +2303,7 @@ Particle *particleMake(ParticleGen *a) {
             break;
         case PTC_BORN_SYNC:
             findNamed(0xA)
-            D_8007EDB4 = pointerArg(1);
+            gParticleSyncGen = pointerArg(1);
             break;
         case PTC_MOVE_SYNC:
             findNamed(0xA)
@@ -2345,7 +2345,7 @@ Particle *particleMake(ParticleGen *a) {
                 s32 r = (rand() & 0x7FFF) * t;
 
                 r >>= 15;
-                s.vx = (n + r) << D_1F800000;
+                s.vx = (n + r) << gGteShift;
             }
             s.vy = 0;
             s.vz = 0;
@@ -2479,7 +2479,7 @@ Particle *particleMake(ParticleGen *a) {
             if (pointerArg(1) == 0) setPointerArg(1, k->v[5], (u32)pointerArg(3))
             o->h7A = k->v[0];
             if ((o->res = pointerArg(1)) == 0) break;
-            taskSetDraw(o, D_8006B25C[k->v[5]]);
+            taskSetDraw(o, gParticleDrawFuncs[k->v[5]]);
             if ((s32)(o->flags & 7) < 5) {
                 break;
             }
@@ -2492,7 +2492,7 @@ Particle *particleMake(ParticleGen *a) {
                 j = 0;
                 o->flags |= 1 << PF_CLEAN_UP;
                 for (i = 0; i != 3; i++, j++) {
-                    if (D_8007E8A8[i].w14 == 0) {
+                    if (gLights[i].w14 == 0) {
                         break;
                     }
                 }
@@ -2512,13 +2512,13 @@ Particle *particleMake(ParticleGen *a) {
                 break;
             }
             case 0x16:
-                D_8006B2C0 <<= 1;
-                if (D_8006B2C0 > 0x100) {
-                    D_8006B2C0 = 1;
+                gParticleVoice <<= 1;
+                if (gParticleVoice > 0x100) {
+                    gParticleVoice = 1;
                 }
-                o->h7A = D_8006B2C0;
+                o->h7A = gParticleVoice;
                 particleSoundPlace(o, &pan, &volume);
-                soundPlayData(resourceData(o->res), D_8006B2C0, pan, volume);
+                soundPlayData(resourceData(o->res), gParticleVoice, pan, volume);
                 break;
             case 0xE:
                 taskSetDraw(o, particleDrawModelTwice);
@@ -2621,9 +2621,9 @@ Particle *particleMake(ParticleGen *a) {
                 o->y = k->v[1] << 16;
                 o->z = k->v[2] << 16;
             }
-            D_8007EDA0.vx = o->x;
-            D_8007EDA0.vy = o->y;
-            D_8007EDA0.vz = o->z;
+            gParticleStart.vx = o->x;
+            gParticleStart.vy = o->y;
+            gParticleStart.vz = o->z;
             break;
         case PTC_GRA:
             if (mt != 0) {
@@ -2849,9 +2849,9 @@ Particle *particleMake(ParticleGen *a) {
                 s32 i;
 
                 for (i = 0; i != o->life; i++) {
-                    o->x += o->vx << D_1F800000;
-                    o->y += o->vy << D_1F800000;
-                    o->z += o->vz << D_1F800000;
+                    o->x += o->vx << gGteShift;
+                    o->y += o->vy << gGteShift;
+                    o->z += o->vz << gGteShift;
                     o->vx += o->ax;
                     o->vy += o->ay;
                     o->vz += o->az;
@@ -2861,9 +2861,9 @@ Particle *particleMake(ParticleGen *a) {
                         o->vz = ((o->vz >> 6) * o->drag) >> 6;
                     }
                     if (flag(o, PF_BOUNCE)) {
-                        if (o->y > ((u16)o->ground << D_1F800000) << 16) {
+                        if (o->y > ((u16)o->ground << gGteShift) << 16) {
                             o->vy = -o->vy * o->bounce / 256;
-                            o->y = ((u16)o->ground << D_1F800000) << 16;
+                            o->y = ((u16)o->ground << gGteShift) << 16;
                         }
                     }
                 }
@@ -2889,7 +2889,7 @@ Particle *particleMake(ParticleGen *a) {
             RotMatrix_gte((SVECTOR *)&o->h5C, &o->m);
         }
     } else {
-        o->m = D_8006B3C0;
+        o->m = gNoRotation;
     }
     if (o->h50 != 0 || o->h52 != 0 || o->h54 != 0) {
         v.vx = o->h50;
@@ -2931,12 +2931,12 @@ Particle *particleMake(ParticleGen *a) {
     return o;
 }
 
-extern s32 D_8006B258;                /* > 0: another task memory is in use, see tasksPutAway */
-extern s32 D_8006B250;                /* frames since the task memory was cleared */
-extern ParticleGen *D_8006B248;       /* all generators that are on */
-extern SVECTOR *D_8007E870;
-extern u16 D_80086FB0;                /* how many lines of the screen the generators took */
-extern DR_TPAGE *D_8006B420[];        /* one for each way to blend */
+extern s32 gTasksPutAway;                /* > 0: another task memory is in use, see tasksPutAway */
+extern s32 gParticleFrames;                /* frames since the task memory was cleared */
+extern ParticleGen *gParticleGens;       /* all generators that are on */
+extern SVECTOR *gUnusedVertBuffer;
+extern u16 gParticleLines;                /* how many lines of the screen the generators took */
+extern DR_TPAGE *gBlendTPages[];        /* one for each way to blend */
 extern ParticleGen *D_803DEFCC;       /* tool for tests: the generator that is in its editor */
 void packetAddCopy(void *ot, DR_TPAGE *);     /* add a copy of the packet */
 void tasksRun(void);             /* run the tasks */
@@ -2963,7 +2963,7 @@ static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {
     p->x3 = 0x160;
     p->y3 = 0x110;
     AddPrim(ot, p);
-    packetAddCopy(ot, D_8006B420[blend]);
+    packetAddCopy(ot, gBlendTPages[blend]);
 }
 
 static inline void makeParticles(ParticleGen *g) {
@@ -2992,21 +2992,21 @@ void updateParticles(void) {
     s32 i, w;
     Task *t, *next;
 
-    if (D_8006B258 == 0) {
-        ot = D_8007EDFC + 5;
-        c = &D_8007EDEC;
+    if (gTasksPutAway == 0) {
+        ot = gOtFront + 5;
+        c = &gFlashBackColor;
         w = *(s32 *)c;
         if (w & 0xFFFFFF) {
-            coverScreen(ot, c, D_8007EDE0);
+            coverScreen(ot, c, gFlashBackBlend);
         }
-        c = &D_8007EDF0;
+        c = &gFlashFrontColor;
         w = *(s32 *)c;
         if (w & 0xFFFFFF) {
-            coverScreen(ot + 1, c, D_8007EDE1);
+            coverScreen(ot + 1, c, gFlashFrontBlend);
         }
     }
-    D_80086FB0 = VSync(1);
-    for (g = D_8006B248; g != 0; g = g->next) {
+    gParticleLines = VSync(1);
+    for (g = gParticleGens; g != 0; g = g->next) {
         for (i = 0; i != gFrames; i++) {
             g->time++;
             if (g->time & 0x8000) {
@@ -3050,8 +3050,8 @@ void updateParticles(void) {
             }
         }
     }
-    D_80086FB0 = VSync(1) - D_80086FB0;
-    D_8007E870 = gVertBuffer;
+    gParticleLines = VSync(1) - gParticleLines;
+    gUnusedVertBuffer = gVertBuffer;
     if (gTaskMemory != 0) {
         tasksRun();
         for (t = (Task *)(gTaskMemory + 1); t->next != 0; t = next) {
@@ -3061,8 +3061,8 @@ void updateParticles(void) {
             }
         }
     }
-    D_8007E870 = 0;
-    D_8006B250 += gFrames;
+    gUnusedVertBuffer = 0;
+    gParticleFrames += gFrames;
 }
 
 /* What only large particles do in every frame. */
@@ -3134,7 +3134,7 @@ void particleExUpdate(ParticleEx *o) {
         v.vz = pos.vz << 16;
         if (gFrames != 0) {
             /* so fast that it is there now */
-            shift = D_1F800000;
+            shift = gGteShift;
             o->p.vx = ((v.vx - o->p.x) >> shift) / gFrames;
             o->p.vy = ((v.vy - o->p.y) >> shift) / gFrames;
             o->p.vz = ((v.vz - o->p.z) >> shift) / gFrames;
@@ -3142,7 +3142,7 @@ void particleExUpdate(ParticleEx *o) {
     }
 }
 
-extern Particle *D_8007EDB0;
+extern Particle *gParticleRebornArg;
 
 /* PTC_REBORN: its life is over, others start where it is. */
 void particleReborn(Particle *o) {
@@ -3157,18 +3157,18 @@ void particleReborn(Particle *o) {
     u8 attached = 0;
 
     if (sp <= 0x1F8001FF) {
-        D_8007EDB0 = o;
-        if (D_8006B476 == 0) {
-            pushStack(D_80043A20);
+        gParticleRebornArg = o;
+        if (gBigStackUses == 0) {
+            pushStack(gBigStackTop);
         }
-        D_8006B476++;
-        particleReborn(D_8007EDB0);
-        D_8006B476--;
-        if (D_8006B476 == 0) {
+        gBigStackUses++;
+        particleReborn(gParticleRebornArg);
+        gBigStackUses--;
+        if (gBigStackUses == 0) {
             popStack();
         }
-        if (D_8006B476 < 0) {
-            D_8006B476 = 0;
+        if (gBigStackUses < 0) {
+            gBigStackUses = 0;
         }
         return;
     }
@@ -3202,9 +3202,9 @@ void particleReborn(Particle *o) {
             o->h52 += s.vy;
             o->h54 += s.vz;
             for (i = gFrames; i != 0; i--) {
-                o->x += o->vx << D_1F800000;
-                o->y += o->vy << D_1F800000;
-                o->z += o->vz << D_1F800000;
+                o->x += o->vx << gGteShift;
+                o->y += o->vy << gGteShift;
+                o->z += o->vz << gGteShift;
                 o->vx += o->ax;
                 o->vy += o->ay;
                 o->vz += o->az;
@@ -3228,7 +3228,7 @@ void particleReborn(Particle *o) {
             m.t[1] = high(o->y);
             m.t[2] = high(o->z);
         }
-        D_8006B254 = &m;
+        gParticleStartMatrix = &m;
     }
     gen = resourceData(o->after);
     for (i = 0; i <= gen->more; i++) {
@@ -3276,7 +3276,7 @@ void particleReborn(Particle *o) {
                         RotMatrix_gte((SVECTOR *)&n->h5C, &n->m);
                     }
                 } else {
-                    n->m = D_8006B3C0;
+                    n->m = gNoRotation;
                 }
             }
             if (flag(o, PF_GIVE_SPEED)) {
@@ -3310,7 +3310,7 @@ void particleReborn(Particle *o) {
             }
         }
     }
-    D_8006B254 = 0;
+    gParticleStartMatrix = 0;
 }
 
 /* PTC_MOVE_SYNC: make the particles of its trail. */
@@ -3328,7 +3328,7 @@ void particleMoveSync(Particle *o) {
     m.t[0] = o->x >> 16;
     m.t[1] = o->y >> 16;
     m.t[2] = o->z >> 16;
-    D_8006B254 = &m;
+    gParticleStartMatrix = &m;
     gen = resourceData(o->trail);
     for (j = 0; j != gFrames; j++) {
         gen->wait--;
@@ -3345,7 +3345,7 @@ void particleMoveSync(Particle *o) {
             }
         }
     }
-    D_8006B254 = 0;
+    gParticleStartMatrix = 0;
 }
 
 void func_8033398C(ParticleGen *, Particle *);   /* the editor's particleUpdateFromScript */
@@ -3404,7 +3404,7 @@ void particleRunAgain(Particle *o) {
     }
 }
 
-extern SVECTOR D_8006B2C4;            /* 0, 0, 0 */
+extern SVECTOR gParticleOrigin;            /* 0, 0, 0 */
 void MulMatrix0(MATRIX *m0, MATRIX *m1, MATRIX *m2);
 void SetMulMatrix(MATRIX *m0, MATRIX *m1);
 s32 RotTransPers(SVECTOR *v0, s32 *sxy, s32 *p, s32 *flag);
@@ -3507,7 +3507,7 @@ s32 particleSetGte(Particle *arg) {
             SetMulMatrix(gCameraMatrix, &o->m);
             t.t[0] = v.vx;
             t.t[1] = v.vy;
-            t.t[2] = v.vz + (D_8006B230 << D_1F800000);
+            t.t[2] = v.vz + (gCameraLens << gGteShift);
             gte1SetTransMatrix(&t);
         }
     } else {
@@ -3520,7 +3520,7 @@ s32 particleSetGte(Particle *arg) {
         } else {
             t.t[0] = v.vx;
             t.t[1] = v.vy;
-            t.t[2] = v.vz + (D_8006B230 << D_1F800000);
+            t.t[2] = v.vz + (gCameraLens << gGteShift);
             gte1SetTransMatrix(&t);
             gte1SetRotMatrix(&o->m);
         }
@@ -3555,11 +3555,11 @@ s32 particleSetGte(Particle *arg) {
             done:;
             }
         } else {
-            otz = RotTransPers(&D_8006B2C4, &u.s[0], &ip, &flg);
+            otz = RotTransPers(&gParticleOrigin, &u.s[0], &ip, &flg);
             out = flg >> 31;
         }
         if (flag(o, PF_FAR)) {
-            if (D_8006B230 * 2 < otz) {
+            if (gCameraLens * 2 < otz) {
                 o->h7A = 1;
             } else {
                 o->h7A = 2;
@@ -3576,7 +3576,7 @@ typedef struct {
     u8 r1, g1, b1, p1;
     s16 x1, y1;
 } LINE_G2;
-extern SVECTOR *D_8006B2F4[];         /* corners of a square */
+extern SVECTOR *gSquareCorners[];         /* corners of a square */
 void SetLineG2(void *p);              /* start a LINE_G2 */
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *flag);
 
@@ -3588,7 +3588,7 @@ static inline void moveImage(DR_MOVE *p, RECT *r, s16 x, s16 y) {
 #define nextMove(p) \
     p = (DR_MOVE *)gPacket; \
     gPacket += sizeof(DR_MOVE);
-#define tpageFor(o) D_8006B420[((o)->flags & 7) - 1]
+#define tpageFor(o) gBlendTPages[((o)->flags & 7) - 1]
 #define addFlat(o, p) \
     z += (o)->depth; \
     if (z > 0xFFF) { \
@@ -3653,10 +3653,10 @@ void particleDrawByName(Particle *o) {
         y = high(o->y);
         sun.vy = y;
         w = high(o->z);
-        D_800A32E8.vx = x;
-        D_800A32E8.vy = y;
+        gShadowLight.vx = x;
+        gShadowLight.vy = y;
         sun.vz = w;
-        D_800A32E8.vz = w;
+        gShadowLight.vz = w;
         break;
     case 0x74616C66: /* "flat": a square of one color */
         if ((u8)out == 0) {
@@ -3669,9 +3669,9 @@ void particleDrawByName(Particle *o) {
             p->f.r0 = o->color.r;
             p->f.g0 = o->color.g;
             p->f.b0 = o->color.b;
-            z = RotTransPers4(D_8006B2F4[0], D_8006B2F4[1], D_8006B2F4[2], D_8006B2F4[3], (s32 *)&p->f.x0, (s32 *)&p->f.x1, (s32 *)&p->f.x3, (s32 *)&p->f.x2, &depth, &flg) >> D_8006B3EE;
+            z = RotTransPers4(gSquareCorners[0], gSquareCorners[1], gSquareCorners[2], gSquareCorners[3], (s32 *)&p->f.x0, (s32 *)&p->f.x1, (s32 *)&p->f.x3, (s32 *)&p->f.x2, &depth, &flg) >> gOtShift;
             if (!(flg & 0x4000)) {
-                if (flag(o, PF_FOG) && D_8006B30C) {
+                if (flag(o, PF_FOG) && gFogOn) {
                     DpqColor((CVECTOR *)&p->f.r0, depth, (CVECTOR *)&p->f.r0);
                 }
                 addFlat(o, p)
@@ -3695,12 +3695,12 @@ void particleDrawByName(Particle *o) {
             zero.vx = 0;
             zero.vy = 0;
             zero.vz = 0;
-            u.v.vx = -o->vx >> (12 - D_1F800000);
-            u.v.vy = -o->vy >> (12 - D_1F800000);
-            u.v.vz = -o->vz >> (12 - D_1F800000);
-            z = RotTransPers3(&zero, &u.v, &zero, (s32 *)&p->l.x0, (s32 *)&p->l.x1, &p2, &dp, &flg2) >> D_8006B3EE;
+            u.v.vx = -o->vx >> (12 - gGteShift);
+            u.v.vy = -o->vy >> (12 - gGteShift);
+            u.v.vz = -o->vz >> (12 - gGteShift);
+            z = RotTransPers3(&zero, &u.v, &zero, (s32 *)&p->l.x0, (s32 *)&p->l.x1, &p2, &dp, &flg2) >> gOtShift;
             if (!(flg2 & 0x4000)) {
-                if (flag(o, PF_FOG) && D_8006B30C) {
+                if (flag(o, PF_FOG) && gFogOn) {
                     DpqColor((CVECTOR *)&p->l.r0, dp, (CVECTOR *)&p->l.r0);
                 }
                 addFlat(o, p)
@@ -3709,7 +3709,7 @@ void particleDrawByName(Particle *o) {
     }
 }
 
-extern MATRIX *D_8007E86C;            /* for DRAW_REFLECT */
+extern MATRIX *gReflectMatrix;            /* for DRAW_REFLECT */
 void actorCountMotions(Actor *, s32 *n);      /* how many motions it has */
 void modelDrawFog();                  /* add a model to the ordering table, with fog */
 void modelClearFlags(Model *, s32);
@@ -3849,9 +3849,9 @@ void particleDrawLight(Particle *o) {
 /* Light for a model that is drawn by modelDrawFlags. */
 #define setLight(m) \
     PushMatrix(); \
-    MulMatrix0(&D_8006AF0C, D_8007E86C, m); \
+    MulMatrix0(&gParticleLight, gReflectMatrix, m); \
     SetLightMatrix(m); \
-    SetColorMatrix(&D_8006AEEC); \
+    SetColorMatrix(&gParticleLightColor); \
     backColorSet(0x20, 0x20, 0x20); \
     PopMatrix();
 #define drawModel(e, flags, model, with, t, blend) \
@@ -3917,11 +3917,11 @@ void particleDrawModel(Particle *arg) {
         if (out != 0) {
             return;    /* bug: with PF_FIXED_DEPTH gDepthShift stays 0xE */
         }
-        D_8007E86C = &o->p.m;
+        gReflectMatrix = &o->p.m;
         if (flags[0] & DRAW_LIGHT) {
             setLight(&light)
         }
-        if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
+        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
             flags[0] |= DRAW_FOG;
         }
         drawModel(e, flags[0], model, with, t, o->p.flags & 7)
@@ -3935,7 +3935,7 @@ void particleDrawModel(Particle *arg) {
         } else {
             modelClearFlags(model, 2);
         }
-        if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
+        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
             modelSetDraw(resourceData(o->p.res), modelDrawFog);
         } else {
             modelResetDraw(resourceData(o->p.res));
@@ -3947,7 +3947,7 @@ void particleDrawModel(Particle *arg) {
     }
 }
 
-#define useFog(o) (flag(o, PF_FOG) && D_8006B30C)
+#define useFog(o) (flag(o, PF_FOG) && gFogOn)
 
 /* Pictures (3), one after the other. */
 void particleDrawPictures(Particle *o) {
@@ -4003,11 +4003,11 @@ void particleDrawModelTwice(ParticleEx *arg) {
         if (out != 0) {
             return;
         }
-        D_8007E86C = &o->p.m;
+        gReflectMatrix = &o->p.m;
         if (flags[0] & DRAW_LIGHT) {
             setLight(&light)
         }
-        if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
+        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
             flags[0] |= DRAW_FOG;
         }
         if ((o->p.flags & 7) == 5) {
@@ -4023,7 +4023,7 @@ void particleDrawModelTwice(ParticleEx *arg) {
         if (out != 0) {
             return;
         }
-        if (flag(&o->p, PF_FOG) && D_8006B30C != 0) {
+        if (flag(&o->p, PF_FOG) && gFogOn != 0) {
             modelSetDraw(resourceData(o->p.res), modelDrawFog);
         } else {
             modelResetDraw(resourceData(o->p.res));
@@ -4074,7 +4074,7 @@ void particleDrawPicturesTwice(Particle *o) {
 #define gteDpcs() __asm__ volatile ("nop; nop; dpcs")
 #define gteStrgb(r0) { ASM_REG(12, r0); ASM_M("swc2 $22, 0($12)"); }
 
-extern SVECTOR D_8006B3A0[4];
+extern SVECTOR gPictureCorners[4];
 
 /* Draw picture n, from 1 on. 0: there is none with that number. */
 s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 fixed, u8 fog) {
@@ -4104,38 +4104,38 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
             gPacket = (u8 *)p;
             return;
         }
-        D_8006B3A0[0].vx = part->x << D_1F800000;
-        D_8006B3A0[0].vy = part->y << D_1F800000;
-        D_8006B3A0[1].vx = (part->x + part->w) << D_1F800000;
-        D_8006B3A0[1].vy = part->y << D_1F800000;
-        D_8006B3A0[2].vx = part->x << D_1F800000;
-        D_8006B3A0[2].vy = (part->y + part->h) << D_1F800000;
-        D_8006B3A0[3].vx = (part->x + part->w) << D_1F800000;
-        D_8006B3A0[3].vy = (part->y + part->h) << D_1F800000;
+        gPictureCorners[0].vx = part->x << gGteShift;
+        gPictureCorners[0].vy = part->y << gGteShift;
+        gPictureCorners[1].vx = (part->x + part->w) << gGteShift;
+        gPictureCorners[1].vy = part->y << gGteShift;
+        gPictureCorners[2].vx = part->x << gGteShift;
+        gPictureCorners[2].vy = (part->y + part->h) << gGteShift;
+        gPictureCorners[3].vx = (part->x + part->w) << gGteShift;
+        gPictureCorners[3].vy = (part->y + part->h) << gGteShift;
         switch ((part->tpage >> 9) & 3) {
         case 0:
-            a = &D_8006B3A0[0];
-            b = &D_8006B3A0[1];
-            c = &D_8006B3A0[2];
-            d = &D_8006B3A0[3];
+            a = &gPictureCorners[0];
+            b = &gPictureCorners[1];
+            c = &gPictureCorners[2];
+            d = &gPictureCorners[3];
             break;
         case 1:
-            a = &D_8006B3A0[1];
-            b = &D_8006B3A0[0];
-            c = &D_8006B3A0[3];
-            d = &D_8006B3A0[2];
+            a = &gPictureCorners[1];
+            b = &gPictureCorners[0];
+            c = &gPictureCorners[3];
+            d = &gPictureCorners[2];
             break;
         case 2:
-            a = &D_8006B3A0[2];
-            b = &D_8006B3A0[3];
-            c = &D_8006B3A0[0];
-            d = &D_8006B3A0[1];
+            a = &gPictureCorners[2];
+            b = &gPictureCorners[3];
+            c = &gPictureCorners[0];
+            d = &gPictureCorners[1];
             break;
         case 3:
-            a = &D_8006B3A0[3];
-            b = &D_8006B3A0[2];
-            c = &D_8006B3A0[1];
-            d = &D_8006B3A0[0];
+            a = &gPictureCorners[3];
+            b = &gPictureCorners[2];
+            c = &gPictureCorners[1];
+            d = &gPictureCorners[0];
             break;
         }
         gteLdv3(a, b, c);
@@ -4152,7 +4152,7 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
                 otz = depth;
             } else {
                 gteStszotz(&otz);
-                otz = (otz >> D_8006B3EE) + depth;
+                otz = (otz >> gOtShift) + depth;
                 if (otz >= 0x1000) {
                     otz = 0xFFF;
                 }
@@ -4203,7 +4203,7 @@ void effectsReset(void) {
     memory = gTaskMemory;
     if (memory != 0) {
         Task *first = (Task *)(memory + 1);
-        Task *end = D_8006B244;
+        Task *end = gTaskMemoryEnd;
 
         first->prev = 0;
         first->next = ((u32)end - (u32)memory) >> 2;
@@ -4215,14 +4215,14 @@ void effectsReset(void) {
     genResetAll();
     cameraScriptEndAll();
     timelinesEndAll();
-    D_8007EDEC.r = 0;
-    D_8007EDEC.g = 0;
-    D_8007EDEC.b = 0;
-    D_8007EDF0.r = 0;
-    D_8007EDF0.g = 0;
-    D_8007EDF0.b = 0;
-    D_8006B454 = 0;
-    D_8006B30C = 0;
+    gFlashBackColor.r = 0;
+    gFlashBackColor.g = 0;
+    gFlashBackColor.b = 0;
+    gFlashFrontColor.r = 0;
+    gFlashFrontColor.g = 0;
+    gFlashFrontColor.b = 0;
+    gBlurOn = 0;
+    gFogOn = 0;
 }
 
 /* Generator that is made while the game runs, with its script behind it. */
@@ -4433,7 +4433,7 @@ void particleUpdateFromScript(ParticleGen *g, Particle *o) {
             RotMatrix_gte((SVECTOR *)&o->h5C, &o->m);
         }
     } else {
-        o->m = D_8006B3C0;
+        o->m = gNoRotation;
     }
     if (*(s32 *)&o->h50 != 0 || o->h54 != 0) {
         scale.vx = o->h50;
@@ -4497,13 +4497,13 @@ void taskMemoryMake(s32 size, s32 owner) {
     Task *first;
     Task *end;
 
-    memNameNext(D_80063444);
+    memNameNext(gTaskMemoryName);
     memory = memAlloc(size, owner, 1);
     gTaskMemory = memory;
-    D_8006B244 = end = (Task *)((u8 *)memory + size - TASK_HEAD);
-    D_8006B240 = 0;
-    D_8006B24C = 0;
-    D_8006B30C = 0;
+    gTaskMemoryEnd = end = (Task *)((u8 *)memory + size - TASK_HEAD);
+    gTaskLastBeforeFree = 0;
+    gTaskCount = 0;
+    gFogOn = 0;
     first = (Task *)(memory + 1);
     first->prev = 0;
     first->next = ((u32)end - (u32)memory) >> 2;
@@ -4520,8 +4520,8 @@ void taskDraw(void *task) {
 
 /* Put a generator into the list. */
 void genLink(ParticleGen *g) {
-    g->next = D_8006B248;
-    D_8006B248 = g;
+    g->next = gParticleGens;
+    gParticleGens = g;
     g->time = 0;
     g->wait = g->interval;
 }
@@ -4531,12 +4531,12 @@ void genUnlink(ParticleGen *g) {
     ParticleGen *prev = 0;
     ParticleGen *p;
 
-    for (p = D_8006B248; p != 0; p = p->next) {
+    for (p = gParticleGens; p != 0; p = p->next) {
         if (p == g) {
             if (prev != 0) {
                 prev->next = p->next;
             } else {
-                D_8006B248 = p->next;
+                gParticleGens = p->next;
             }
             return;
         }
@@ -4557,16 +4557,16 @@ void *genMakeParticle(ParticleGen *g) {
 void taskMemoryFree(void) {
     memFree(gTaskMemory);
     gTaskMemory = 0;
-    D_8006B240 = 0;
-    D_8006B244 = 0;
-    D_8006B30C = 0;
+    gTaskLastBeforeFree = 0;
+    gTaskMemoryEnd = 0;
+    gFogOn = 0;
 }
 
 /* All generators as at the start. */
 void genResetAll(void) {
     Resource *r = 0;
 
-    D_8006B250 = 0;
+    gParticleFrames = 0;
     while ((r = resourceFindNext(r, 10, 0)) != 0) {
         ParticleGen *g = resourceData(r);
         u32 flags = g->flags;
@@ -4587,17 +4587,17 @@ void genResetAll(void) {
 
 /* No generators, no flash, no fog. */
 void particlesClear(void) {
-    D_8006B248 = 0;
-    D_8006B258 = 0;
-    D_8006B24C = 0;
-    D_8007EDEC.r = 0;
-    D_8007EDEC.g = 0;
-    D_8007EDEC.b = 0;
-    D_8007EDF0.r = 0;
-    D_8007EDF0.g = 0;
-    D_8007EDF0.b = 0;
-    D_8006B454 = 0;
-    D_8006B30C = 0;
+    gParticleGens = 0;
+    gTasksPutAway = 0;
+    gTaskCount = 0;
+    gFlashBackColor.r = 0;
+    gFlashBackColor.g = 0;
+    gFlashBackColor.b = 0;
+    gFlashFrontColor.r = 0;
+    gFlashFrontColor.g = 0;
+    gFlashFrontColor.b = 0;
+    gBlurOn = 0;
+    gFogOn = 0;
     charsSetFog(0);
 }
 
@@ -4786,13 +4786,13 @@ s32 particleIsLastFrame(Particle *o) {
     speed = o->vy;
     a = o->ay;
     for (n = gFrames; n != 0; n--) {
-        y += speed << D_1F800000;
+        y += speed << gGteShift;
         speed += a;
         if (o->drag != 0) {
             speed = ((speed >> 6) * o->drag) >> 6;
         }
     }
-    if (flag(o, PF_BOUNCE) && (((u16)o->ground << D_1F800000) << 16) < y) {
+    if (flag(o, PF_BOUNCE) && (((u16)o->ground << gGteShift) << 16) < y) {
         return 1;
     }
     return 0;
@@ -4829,26 +4829,26 @@ s32 *tasksPutAway(s32 owner) {
 
     memClear(save, 12);
     a = (s32)gTaskMemory;
-    b = (s32)D_8006B244;
-    c = (s32)D_8006B248;
-    n = D_8006B258;
-    D_8006B240 = 0;
+    b = (s32)gTaskMemoryEnd;
+    c = (s32)gParticleGens;
+    n = gTasksPutAway;
+    gTaskLastBeforeFree = 0;
     gTaskMemory = 0;
-    D_8006B244 = 0;
-    D_8006B248 = 0;
+    gTaskMemoryEnd = 0;
+    gParticleGens = 0;
     save[0] = a;
     save[1] = b;
     save[2] = c;
-    D_8006B258 = n + 1;
+    gTasksPutAway = n + 1;
     return save;
 }
 
 /* ... bring them back. */
 void tasksBringBack(s32 *save) {
     gTaskMemory = (u32 *)save[0];
-    D_8006B244 = (Task *)save[1];
-    D_8006B248 = (ParticleGen *)save[2];
-    D_8006B258--;
+    gTaskMemoryEnd = (Task *)save[1];
+    gParticleGens = (ParticleGen *)save[2];
+    gTasksPutAway--;
     memFree(save);
 }
 
@@ -4867,7 +4867,7 @@ void charsSetFog(s32 on) {
     s32 i;
     BattleChar *c;
 
-    D_8006B30C = on;
+    gFogOn = on;
     if ((u8)on != 0) {
         i = 0;
         while ((c = lookupChar(i++)) != 0) {
@@ -4997,7 +4997,7 @@ void particleEnd(void *task) {
                 lightOff(o->h7A);
             }
         }
-        if (D_8006B479 == 1) {
+        if (gProgramKind == 1) {
             if (gOtherTarget.actor == (Actor *)o) {
                 gOtherTarget.actor = 0;
             }
@@ -5012,9 +5012,9 @@ void particleEnd(void *task) {
 /* The color of the light that is everywhere (GTE back color). */
 void backColorSet(s32 r, s32 g, s32 b) {
     SetBackColor(r, g, b);
-    D_8006B308.r = r;
-    D_8006B308.g = g;
-    D_8006B308.b = b;
+    gBackColor.r = r;
+    gBackColor.g = g;
+    gBackColor.b = b;
 }
 
 /* Cover the screen with a color. */
@@ -5153,14 +5153,14 @@ void SetFogNearFar(s32 near, s32 far, s32 h);
 /* Where the fog begins and where it is thickest. */
 void fogSetNearFar(s32 near, s32 far, s32 h) {
     SetFogNearFar(near, far, h);
-    D_8007EDE8 = near;
-    D_8007EDE2 = far;
+    gFogNear = near;
+    gFogFar = far;
 }
 
 /* The color of the fog. */
 void fogSetColor(s32 r, s32 g, s32 b) {
     SetFarColor(r, g, b);
-    D_8007EDE4.r = r;
-    D_8007EDE4.g = g;
-    D_8007EDE4.b = b;
+    gFogColor.r = r;
+    gFogColor.g = g;
+    gFogColor.b = b;
 }

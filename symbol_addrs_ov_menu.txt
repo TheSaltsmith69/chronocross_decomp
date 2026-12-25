@@ -524,3 +524,5 @@ gCardHwNew = 0x801F4B8C;
 gCardWritten = 0x801F4B90;
 gCardWrittenBefore = 0x801F4B94;
 gCardFileOfBlock = 0x801F4B98;
+gLightDirection = 0x800A1210;
+gEyePlace = 0x800A1218;

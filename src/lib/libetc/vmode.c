@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern s32 D_8006AD78;
+extern s32 gVideoMode;
 s32 SetVideoMode(s32 mode) {
-    s32 old = D_8006AD78;
-    D_8006AD78 = mode;
+    s32 old = gVideoMode;
+    gVideoMode = mode;
     return old;
 }

@@ -663,22 +663,22 @@ extern s32 gShopNumber;           /* number of the shop */
 extern s32 gMenuResult; /* what the menu gives back, for variable 0x4C */
 extern s32 gColumnIsActive; /* the letters are bright */
 extern s32 gSaveForbidden;           /* saving is not allowed here */
-extern s32 D_800641B8, D_800641BC;   /* place in the list of files and card, for next time */
+extern s32 gCardBlockLast, gCardLast;   /* place in the list of files and card, for next time */
 extern s32 gDepthShift;           /* how far a depth is shifted right for its place in the ordering table */
-extern s32 D_80071C78;           /* settings, 1: remember the cursor */
-extern s32 D_800641B4;           /* item of the menu, for next time */
-extern u32 D_800641A4, D_800641A8, D_800641AC, D_800641B0;   /* actions of the buttons, 4 bits each */
-extern u8 D_8006B456;
-extern u8 D_8006B43D;            /* controller vibration is on */
-extern u8 D_8006B43F;
-extern s32 D_800641C0, D_800641C4;
-extern s8 D_8006B458;
-extern s32 D_8007E7A4;
-extern u8 D_8007E9FC;
-extern s8 D_8007E9FD;
-extern s16 D_8007EE08;
-extern SVECTOR D_800A1210;       /* direction of the light */
-extern SVECTOR D_800A1218;       /* place of the eye, for highlights */
+extern s32 gSaveSettings;           /* settings, 1: remember the cursor */
+extern s32 gMenuItemLast;           /* item of the menu, for next time */
+extern u32 gButtonsField, gButtonsFieldMore, gButtonsBattle, gButtonsBattleMore;   /* actions of the buttons, 4 bits each */
+extern u8 gDevEndlessElements;
+extern u8 gVibrationOn;            /* controller vibration is on */
+extern u8 gResetAllowed;
+extern s32 gButtonsUnmapped, gButtonsStandard;
+extern s8 gVblankReadsButtons;
+extern s32 gWindowFrame;
+extern u8 gPadHasSticks;
+extern s8 gPadVibration;
+extern s16 gVblankButtons;
+extern SVECTOR gLightDirection;       /* direction of the light */
+extern SVECTOR gEyePlace;       /* place of the eye, for highlights */
 void colorDarken(s32, u8 *, u8 *, u8 *);
 void actorPlainOn(void);
 void actorPlainOff(void);
@@ -696,13 +696,13 @@ void actorCountFaces(Actor *, s32 *);
 void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 u8 *strtok(u8 *s, u8 *sep);
-extern u8 D_8005783C[];          /* archive of texts */
+extern u8 gTextArchive[];          /* archive of texts */
 extern u32 gControllers;           /* buttons */
 #define PAD (*(Pad *)&gControllers)
-extern u16 D_8007E9EE;           /* buttons just pressed, repeating */
+extern u16 gPadRepeat;           /* buttons just pressed, repeating */
 void startModeSet(s32);          /* what comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+ */
 void settingsReset(void);        /* back to a new game's settings */
-void controllerSetVibration(s32 on); /* set D_8006B43D */
+void controllerSetVibration(s32 on); /* set gVibrationOn */
 s32 soundIsPlaying(u32 voices);   /* 1: such a sound plays */
 void filesCancel(void);
 s32 _card_info(s32 port);
@@ -718,54 +718,54 @@ void modelSetColor(Model *, CVECTOR *color);
 void modelSetBlend(Model *, s32);
 void modelSetDepth(Model *, s32);
 
-extern u8 D_8006401C;
-extern u8 D_8006417C;
-extern void *D_8006B390;
-extern u8 D_8006B3EE;
-extern u8 D_8006B3F5;            /* running from the disc; 0: from the developers' PC */
-extern u8 D_8006B3F7;
-extern u8 D_8006B3F9;
-extern u8 D_8006B457;
-extern u8 D_8006B47A;            /* the disc that is in the drive */
-extern s32 D_800712DC;
-extern u8 D_800724E4;            /* the world map shows which world it is, home or another */
-extern void *D_800724E8;
-extern void *D_80072518;
-extern VoiceSound D_80072530[8];
-extern s32 *D_80072578;          /* images and sounds that are always needed in the field */
-extern s32 D_800724FC;           /* what becomes of the picture of the last screen, -1: nothing */
-extern s32 D_8007251C;
-extern s32 D_80072520[];
-extern s32 D_8007252C;
-extern s32 D_8007257C;
-extern s32 D_80076680, D_80076684, D_80076688;
-extern u8 D_80076698[];          /* a part of the VRAM is kept here */
-extern u8 D_8007E69C;
-extern u16 D_8007E69E;
-extern s16 D_8007E6A0;
-extern s16 D_8007E6A8;           /* the area that is being loaded ahead, -1: none */
-extern void *D_8007E698, *D_8007E6B0; /* the two files of an area */
-extern s32 D_8007E6B8;
-extern s32 D_8007E6CC;
-extern s32 D_8007E6E4;
-extern s32 D_8007E768[];
-extern s32 D_8007E774;
-extern s32 D_8007E784;
-extern u8 D_8007E788;            /* that can be switched on and off in the pause screen */
-extern u8 D_8006EBC0, D_8006EBC1; /* in a battle; its end */
-extern u8 D_8007E7A8;
-extern u16 D_8007E7AA;
-extern u32 D_8007E7AC;
-extern u8 D_8007E7B0;
-extern s32 D_8007E7B4;
-extern u8 D_8007E7B8, D_8007E7B9;
-extern void *D_8007E6B4;
+extern u8 gBattleKeepsSong;
+extern u8 gFieldStateSaved; /* a battle interrupts the field: its state is in gVramKept */
+extern void *gUnusedLeaderPlace; /* only set */
+extern u8 gOtShift;
+extern u8 gFromDisc;            /* running from the disc; 0: from the developers' PC */
+extern u8 gNoTestTools;
+extern u8 gNoTestSettings;
+extern u8 gTimeShifterAllowed;
+extern u8 gDiscNumber;            /* the disc that is in the drive */
+extern s32 gSaveKeyItems2; /* gSave.w2710[1]; 0x20000000: Time Shifter */
+extern u8 gShowsWorldName;            /* the world map shows which world it is, home or another */
+extern void *gAreaTextureFile; /* third file of an area */
+extern void *gWindowPictureFile;
+extern VoiceSound gVoiceSounds[8];
+extern s32 *gFieldCommonFile;          /* images and sounds that are always needed in the field */
+extern s32 gScreenLeaveStep;           /* what becomes of the picture of the last screen, -1: nothing */
+extern s32 gAilmentFrames;
+extern s32 gPartyObjectsBefore[];
+extern s32 gStartMode; /* from the title: 2, 4: New Game+ */
+extern s32 gSongInPieces; /* the sounds of the next song are loaded piece by piece */
+extern s32 gSongWanted, gSongHandle, gSongVolume;
+extern u8 gVramKept[];          /* a part of the VRAM is kept here */
+extern u8 gFieldInScene; /* story byte 0x36: no pause, menu or change of the leader */
+extern u16 gLoadingBits; /* what is being loaded, as bits */
+extern s16 gAreaAheadState; /* 0: the files loaded ahead are not wanted */
+extern s16 gAreaAhead;           /* the area that is being loaded ahead, -1: none */
+extern void *gAreaFile0, *gAreaFile1; /* the two files of an area */
+extern s32 gSongSoundsNumber; /* the file of its sounds */
+extern s32 gPoisonSteps; /* walking 2, running 5; at 0x80 poison hurts */
+extern s32 gBurnFrames; /* every 0xF0 frames characters with bit 0 of their ailments lose 4 HP */
+extern s32 gPartyBefore[];
+extern s32 gSongNumber; /* the song, -1: none */
+extern s32 gSongChangeStep; /* step of songChangeStep, -1: nothing to do */
+extern u8 gWorldNameAllowed;            /* that can be switched on and off in the pause screen */
+extern u8 gFieldBattle, gBattleResult; /* in a battle; its end */
+extern u8 gAreaCommonLoaded;
+extern u16 gBattleFlags; /* last argument of the battle command: 4: portraits are 0x3B, 0x10: no victory song, 0x20: the old song does not come back */
+extern u32 gVoicesToStop; /* as bits */
+extern u8 gFirstFieldStart;
+extern s32 gAilmentRandom; /* 0 to 0x1FF, for the time of an ailment */
+extern u8 gAreaLoaded, gSongFadesIn;
+extern void *gFieldTextArchive;
 extern s32 gCdBytesLeft;           /* how much of the file is still missing */
-extern u16 D_8007E9F0;
-extern u16 D_8007EDF8, D_8007EDFA;
-extern u16 D_8007EE04;
-extern s32 D_8007EE10;
-extern void *D_80087950[];       /* tables of the files on the disc */
+extern u16 gPadRaw;
+extern u16 gCpuLines, gGpuLines;
+extern u16 gUnusedPadAngle; /* only set */
+extern s32 gLastFrameTime;
+extern void *gDiscFiles[];       /* tables of the files on the disc */
 void battleLoad(void);
 void saveDataInitNewGame(void);
 void areaLoad(void);
@@ -950,8 +950,8 @@ extern Resource *gRipples, *gFootRipples, *gFootDust; /* particles: ripples, rip
 extern s32 gVisibleChecks, gStepVoice;
 extern TilePair gDevFrameTiles;
 extern s32 gScriptObjectIndex;           /* the object whose script runs */
-extern AreaBits D_80072500[3];
-extern s32 D_80072504;           /* in it */
+extern AreaBits gAreaSwitches[3];
+extern s32 gAreaSwitchesNow;           /* in it */
 extern FieldObject *gScriptObject;  /* the object whose script runs */
 extern s32 gScriptWaits;           /* 1: the script waits until the next frame */
 extern s32 gCommandsLeft;           /* how many commands it can run in this one */
@@ -960,10 +960,10 @@ extern s16 gFieldLayerCount;           /* how many in gLayerSpeeds */
 extern s16 gFieldWaves, gFieldCarrySpeed;   /* in gField */
 extern void *gSoundsFile;
 extern u16 gEncounter;           /* the kind of battle */
-extern s32 D_800719A8;
-extern u8 D_80072404;
-extern s32 D_80072570, D_80072574;
-extern s32 D_8007E6C4, D_8007E6C8;   /* the second and third of gParty */
+extern s32 gSaveMoney;
+extern u8 gBattleGround;
+extern s32 gSongBefore, gSongPlaceBefore;
+extern s32 gPartyChar1, gPartyChar2;   /* the second and third of gParty */
 extern u8 *gSong;
 extern s32 gLeaderZone;           /* the zone that the leader is in, -1: none */
 extern s32 gMoviesDisc1[], gMoviesDisc2[];   /* the movies of disc 1 and 2, 6 values each (MovieInfo) */
@@ -992,12 +992,12 @@ extern PaletteChange gWhiteList[32];
 extern s32 gWhiteListNext;           /* the next place there */
 extern s32 gFilmFrame;           /* the frame that the movie is at */
 extern s32 gFluAngle;           /* for the angle by which somebody with the flu goes astray */
-extern s32 D_8007E6AC;           /* what the buttons do: 1: runs without the button, 2: the stick runs */
-extern s32 D_800724F4, D_800724F8;   /* the second and third of gPartyObjects */
+extern s32 gRunSettings;           /* what the buttons do: 1: runs without the button, 2: the stick runs */
+extern s32 gPartyObject1, gPartyObject2;   /* the second and third of gPartyObjects */
 extern Vec3 gFieldCopyScale;          /* gField.scale */
 extern SVECTOR gFieldCopyRot, gFieldEar;   /* gField.rot, .ear */
 extern s32 gNameEntryWho;            /* who gets a name */
-extern u8 D_800724E5;
+extern u8 gMonsterChoiceRow;
 extern u8 gMojoName[];
 extern void (*gMoreCommands[])(void);
 extern void (*gScriptCommands[])(void);
@@ -1036,7 +1036,7 @@ extern MATRIX gMovieCamera;         /* the camera of the movie */
 extern s32 gMovieDistance;            /* its projection distance */
 /* the film player */
 extern SoundStream gSoundStream;
-extern volatile s32 D_8008E3DC;   /* gSoundStream.part */
+extern volatile s32 gStreamPart;   /* gSoundStream.part */
 extern volatile s32 gFilmNoRestart;   /* 1: filmVblank does not start the disc again */
 extern s32 gFilmVblankCall[];          /* filmVblank in the list of what every vertical blank calls */
 extern MovieDecoder gMovieDecoder;
@@ -1086,17 +1086,17 @@ extern volatile s32 gFilmReadNow;   /* the picture that is being read */
 extern s32 gFilmFadesOut;            /* 1: the sound fades out */
 extern volatile s32 gFilmSoundWaits;   /* 1: the sound has to wait for the disc */
 
-extern s32 D_8006B4CC;            /* file on the PC */
+extern s32 gPcFile;            /* file on the PC */
 /* the lists of the menus */
 extern Fixed gListArrows[];        /* for the arrows of a list: how far they have moved, << 16 */
 extern s32 gTextQueueDelay;            /* frames until the first text */
 extern TextQueue gTextQueue;
 extern ListLines gListLines;
 /* drawing */
-extern s8 D_8006B3EF;             /* 1: show the buttons that are held */
-extern CVECTOR D_800A1244;        /* color of what is drawn; cd: 2: semitransparent, */
-extern CVECTOR D_800A1250;        /* under water, */
-extern u16 D_800A1228;            /* texture page */
+extern s8 gDevKeysShown;             /* 1: show the buttons that are held */
+extern CVECTOR gModelColor;        /* color of what is drawn; cd: 2: semitransparent, */
+extern CVECTOR gModelWaterColor;        /* under water, */
+extern u16 gModelTPage;            /* texture page */
 extern u16 gJustPressed;         /* buttons just pressed, without repeat */
 extern u16 gPressed;         /* buttons just pressed */
 extern volatile u8 gPictureReady; /* a new picture is ready */

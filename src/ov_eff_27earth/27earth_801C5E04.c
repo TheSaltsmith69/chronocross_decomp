@@ -119,13 +119,13 @@ void gensPrepare(void) {
     SVECTOR r;
 
     memset(&r, 0, 8);
-    while ((e = fileFindNextResource(e, 0xA, 0, D_8006AF4C->flags & 0x3F)) != 0) {
+    while ((e = fileFindNextResource(e, 0xA, 0, gEffectFile->flags & 0x3F)) != 0) {
         genAttachToCaster(e);
         genTurnDirection(e);
         genTurnRotation(e);
     }
     e = 0;
-    while ((e = fileFindNextResource(e, 0xC, 0, D_8006AF4C->flags & 0x3F)) != 0) {
+    while ((e = fileFindNextResource(e, 0xC, 0, gEffectFile->flags & 0x3F)) != 0) {
         ((Oi *)resourceData(e))->bC = 0xC;
     }
     e = resourceFind(0xA, 0x74656774);

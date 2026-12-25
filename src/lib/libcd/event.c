@@ -4,21 +4,21 @@ extern s32 cdInitTry_hInit(void) asm("cdInitTry");
 extern s32 def_cbsync_hInit(void) asm("def_cbsync");
 extern s32 def_cbready_hInit(void) asm("def_cbready");
 extern s32 def_cbread_hInit(void) asm("def_cbread");
-extern void *D_80064280_hInit asm("D_80064280");
-extern void *D_80064284_hInit asm("D_80064284");
-extern void *D_8006B4D0_hInit asm("D_8006B4D0");
-extern s32 D_8006B4D4_hInit asm("D_8006B4D4");
+extern void *CD_cbsync_hInit asm("CD_cbsync");
+extern void *CD_cbready_hInit asm("CD_cbready");
+extern void *CD_cbread_hInit asm("CD_cbread");
+extern s32 CD_read_dma_mode_hInit asm("CD_read_dma_mode");
 extern s32 func_80043B28_hInit(char *) asm("printfStub");
-extern char D_80063B50_hInit[] asm("D_80063B50");
+extern char gCdInitFailedText_hInit[] asm("gCdInitFailedText");
 s32 CdInit(void) {
     s32 i = 4;
     do {
 loop:
     if (cdInitTry_hInit() == 1) {
-        D_80064280_hInit = def_cbsync_hInit;
-        D_80064284_hInit = def_cbready_hInit;
-        D_8006B4D0_hInit = def_cbread_hInit;
-        D_8006B4D4_hInit = 0;
+        CD_cbsync_hInit = def_cbsync_hInit;
+        CD_cbready_hInit = def_cbready_hInit;
+        CD_cbread_hInit = def_cbread_hInit;
+        CD_read_dma_mode_hInit = 0;
         return 1;
     }
     } while (0);
@@ -28,7 +28,7 @@ loop:
     case -1:
         break;
     }
-    func_80043B28_hInit(D_80063B50_hInit);
+    func_80043B28_hInit(gCdInitFailedText_hInit);
     return 0;
 }
 

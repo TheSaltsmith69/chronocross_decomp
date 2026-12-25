@@ -117,9 +117,9 @@ typedef struct {
     u16 uv2, uv3, i0, i1, i2, i3;
 } Face4_2;
 
-extern u8 D_8006B30C;
+extern u8 gFogOn;
 extern s32 gDepthShift;
-extern s16 D_800A1288;
+extern s16 gScriptSharedVars;
 extern SVECTOR D_801C8548;
 extern u8 D_801C8550[];
 extern s32 D_801C8580;
@@ -465,7 +465,7 @@ void programStart(void) {
     s32 i, j, k;
     Actor *m;
 
-    D_800A1288 = 0;
+    gScriptSharedVars = 0;
     for (i = 0; (D_801C85AC = lookupTarget(i)) != 0; i++) {
         actorClearFlags(D_801C85AC->actor, ACTOR_SHADOW);
     }
@@ -528,7 +528,7 @@ void programFrame(void) {
         }
     }
     wavyGroundDraw(D_801C85B4, gOt);
-    if (D_800A1288 == 0) {
+    if (gScriptSharedVars == 0) {
         for (i = 0;; i++) {
             BattleChar *a = lookupTarget(i);
             Actor *m;
@@ -559,7 +559,7 @@ void programEnd(void) {
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
- * pair of handlers or the other depending on D_8006B30C. */
+ * pair of handlers or the other depending on gFogOn. */
 void wavyGroundDraw(Model *obj, u32 *arg1) {
     Cmd_p *c;
     SVECTOR *work;
@@ -568,7 +568,7 @@ void wavyGroundDraw(Model *obj, u32 *arg1) {
 
     c = (Cmd_p *)obj->prims;
     work = obj->verts;
-    if (D_8006B30C != 0) {
+    if (gFogOn != 0) {
         n = *(s32 *)c;
         c = (Cmd_p *)((s32 *)c + 1);
         for (; n != 0; c++, n--) {

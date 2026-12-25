@@ -75,7 +75,7 @@ void programFrame(void) {
 }
 
 void suckIn(s32 mode, EffectMsg *a) {
-    s32 n = D_8006AF4C->flags & 0x3F;
+    s32 n = gEffectFile->flags & 0x3F;
     Resource *e = fileFindResource(0x14, 0, n);
     Tk *t = taskAllocMust(0x14, suckInTask);
 

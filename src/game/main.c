@@ -22,40 +22,40 @@ typedef struct {
     s32 runs[1];      /* bone << 16 | how many; then the vertices between two bones */
 } SkinPart;
 
-extern u8 D_8006CE20[];          /* "title"; the compiler has put short strings of this file elsewhere */
+extern u8 gTitleText[];          /* "title"; the compiler has put short strings of this file elsewhere */
 extern u8 titleMain[];           /* the programs */
 extern u8 miyatestMain[];
 extern u8 fieldMain[];
-extern s32 D_80064190;           /* DRAW_* */
-extern s32 D_80064194;           /* number of the polygon in its model */
-extern s32 D_80064198;
-extern s32 D_8006419C;
-extern s32 D_800641A0;
-extern s32 D_800641C8[8];        /* the buttons that can be changed */
-extern u8 D_800724D8;
-extern u8 D_800724D9;
-extern s32 D_800724DC;
-extern s32 D_800724E0;
-extern void *D_8007668C;         /* sounds of the next song */
-extern s32 D_80076690;           /* frames until the old song has faded out */
-extern Song *D_8007E6A4;         /* the next song */
-extern s32 D_8007E6BC;           /* there is an old song */
-extern FileLoad D_8007E6F0[];
-extern FileLoad D_8007E7C0[];
-extern FileLoad D_8007E7D8[];
-extern SVECTOR *D_8007E828, *D_8007E830; /* normals of model b: of the faces, the corners */
-extern s32 D_8007E834;
-extern s32 D_8007E858, D_8007E85C;       /* how much of a, b */
-extern s32 D_8007E860, D_8007E864;
-extern s32 D_8007E868;           /* added to the depth */
-extern MATRIX *D_8007E86C;       /* turns normals for DRAW_REFLECT */
-extern SVECTOR *D_8007E874, *D_8007E878; /* vertices of a, b */
-extern SVECTOR *D_8007E880, *D_8007E884; /* normals of a: of the faces, the corners */
-extern CVECTOR D_8007E888, D_8007E88C, D_8007E890;  /* for the drawing in assembly: flags in .cd, colors */
-extern s32 D_8007E894, D_8007E898;
-extern s32 D_8007E89C, D_8007E8A0, D_8007E8A4;
-extern DR_TWIN D_8007E900;
-extern s32 D_800A120C;
+extern s32 gModelDrawFlags;           /* DRAW_* */
+extern s32 gModelFace;           /* number of the polygon in its model */
+extern s32 gActorsPlain; /* draw actors without their tasks */
+extern s32 gActorTextureOn; /* use the texture from actorTextureSet */
+extern s32 gWaterAngle; /* grows with every frame */
+extern s32 gButtonBits[8];        /* the buttons that can be changed */
+extern u8 gFirstAreaChosen; /* on a developer's machine the game begins in area 8 */
+extern u8 gSongStartsPaused;
+extern s32 gSongInPiecesBefore; /* gSongInPieces while a song for a scene is loaded */
+extern s32 gSongFadeWait; /* frames that are left until the song has its volume */
+extern void *gSongSounds;         /* sounds of the next song */
+extern s32 gSongFadeFrames;           /* frames until the old song has faded out */
+extern Song *gSongNext;         /* the next song */
+extern s32 gSongIsOld;           /* there is an old song */
+extern FileLoad gAreaLoads[];
+extern FileLoad gBattleSongLoads[];
+extern FileLoad gAreaCommonLoads[];
+extern SVECTOR *gMixFaceNormals, *gMixNormals; /* normals of model b: of the faces, the corners */
+extern s32 gUnusedMixColor; /* only set */
+extern s32 gMixPartA, gMixPartB;       /* how much of a, b */
+extern s32 gUnusedMixMasked, gUnusedMixDv;
+extern s32 gModelDepth;           /* added to the depth */
+extern MATRIX *gReflectMatrix;       /* turns normals for DRAW_REFLECT */
+extern SVECTOR *gModelVerts, *gMixVerts; /* vertices of a, b */
+extern SVECTOR *gModelFaceNormals, *gModelNormals; /* normals of a: of the faces, the corners */
+extern CVECTOR gDrawColor, gDrawColorDry, gDrawColorWater;  /* for the drawing in assembly: flags in .cd, colors */
+extern s32 gActorClut, gDrawClut;
+extern s32 gActorTPage, gDrawWater, gDrawTPage;
+extern DR_TWIN gWindowReset;
+extern s32 gNormalShift;
 void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
 
 void _bu_init(void);
@@ -99,42 +99,42 @@ void mainInit(void) {
 /* The test program and the title screen: programs that can be started. */
 void programsAddTest(void) {
     programAdd("miyatest", miyatestMain, PROGRAM_TEST);
-    programAdd(D_8006CE20, titleMain, PROGRAM_TITLE);
+    programAdd(gTitleText, titleMain, PROGRAM_TITLE);
 }
 
 /* What comes next: 0: New Game, 1: Continue, 2: New Game+, 3: Continue+. */
 void startModeSet(s32 arg0) {
-    D_8007252C = arg0 + 1;
+    gStartMode = arg0 + 1;
 }
 
 /* Change to this song with its sounds loaded in pieces; the setting for that is kept for later. */
 void songChangeInPieces(s32 song) {
-    D_8006B43E = 0;
-    D_800724DC = D_8007257C;
-    D_8007257C = 1;
+    gPauseAllowed = 0;
+    gSongInPiecesBefore = gSongInPieces;
+    gSongInPieces = 1;
     songChange(song, 0, 0);
-    D_800724D9 = 1;
+    gSongStartsPaused = 1;
 }
 
 /* The effect lasdes2 calls this at its end: go on with area 0x216. */
 void effectLasdes2End(void) {
     soundResume(1);
-    D_8006B43E = 1;
-    D_800724D9 = 0;
+    gPauseAllowed = 1;
+    gSongStartsPaused = 0;
     gArea = 0x216;
-    D_8006417C = 0;
+    gFieldStateSaved = 0;
     gSave.h2310[1] = 0;
-    D_8007E7AA = 0;
+    gBattleFlags = 0;
 }
 
 /* Go on with changing the song; 1: done. */
 s32 songChangeInPiecesStep(void) {
     if (songChangeStep(0) == 0) {
-        D_8006B43E = 0;
-        D_8007257C = D_800724DC;
+        gPauseAllowed = 0;
+        gSongInPieces = gSongInPiecesBefore;
         return 1;
     }
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     return 0;
 }
 
@@ -142,25 +142,25 @@ s32 songChangeInPiecesStep(void) {
 void songChangeVictory(s32 arg0) {
     s32 song;
 
-    if (!(D_8007E7AA & 0x10)) {
+    if (!(gBattleFlags & 0x10)) {
         song = 0x17;
         if (arg0 == 0) {
             song = 0x16;
         }
         songChangeInPieces(song);
-        D_800724D9 = 0;
+        gSongStartsPaused = 0;
     }
 }
 
 /* Go on with changing to it; 1: done, or the field wants no such song. */
 s32 songChangeVictoryStep(void) {
-    if (D_8007E7AA & 0x10) {
+    if (gBattleFlags & 0x10) {
         return 1;
     }
     if (songChangeStep(0) != 0) {
         return 0;
     }
-    D_8007257C = D_800724DC;
+    gSongInPieces = gSongInPiecesBefore;
     return 1;
 }
 
@@ -172,23 +172,23 @@ void programsAddField(void) {
 
 /* Start to load the area gArea, if that has not been done ahead. */
 void areaLoad(void) {
-    if (D_8007E7B8 == 0) {
+    if (gAreaLoaded == 0) {
         fileSetDirectory(5);
-        D_8007E6A0 = -1;
-        D_8007E6A8 = gArea;
-        D_800724E8 = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
-        D_8007E698 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
-        D_8007E6B0 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
-        D_8007E6F0[1].dst = D_8007E6B0;
-        D_8007E6F0[3].file = 0;
-        D_8007E6F0[3].dst = 0;
-        D_8007E6F0[0].file = FILE_AREA(gArea);
-        D_8007E6F0[0].dst = D_8007E698;
-        D_8007E6F0[1].file = FILE_AREA(gArea) + 1;
-        D_8007E6F0[2].file = FILE_AREA(gArea) + 2;
-        D_8007E6F0[2].dst = D_800724E8;
-        fileListLoad(D_8007E6F0, 0);
-        D_8007E7B8 = 1;
+        gAreaAheadState = -1;
+        gAreaAhead = gArea;
+        gAreaTextureFile = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
+        gAreaFile0 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
+        gAreaFile1 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
+        gAreaLoads[1].dst = gAreaFile1;
+        gAreaLoads[3].file = 0;
+        gAreaLoads[3].dst = 0;
+        gAreaLoads[0].file = FILE_AREA(gArea);
+        gAreaLoads[0].dst = gAreaFile0;
+        gAreaLoads[1].file = FILE_AREA(gArea) + 1;
+        gAreaLoads[2].file = FILE_AREA(gArea) + 2;
+        gAreaLoads[2].dst = gAreaTextureFile;
+        fileListLoad(gAreaLoads, 0);
+        gAreaLoaded = 1;
     }
 }
 
@@ -199,10 +199,10 @@ void areaLoadCommon(void) {
     s32 id;
     s32 size;
 
-    if (D_8007E7A8 != 0) {
+    if (gAreaCommonLoaded != 0) {
         return;
     }
-    if (D_800724D8 == 0) {
+    if (gFirstAreaChosen == 0) {
         DrawSync(0);
         VSync(0);
         SetDispMask(0);
@@ -213,8 +213,8 @@ void areaLoadCommon(void) {
         ClearImage(&r, 0, 0, 0);
         DrawSync(0);
     }
-    if (gDevMachine == 0 && D_800724D8 == 0) {
-        D_800724D8 = 1;
+    if (gDevMachine == 0 && gFirstAreaChosen == 0) {
+        gFirstAreaChosen = 1;
         gArea = 8;
         for (i = 0; i < 3; i++) {
             gSave.b2DE4[i] = gParty[i] = gPartyObjects[i] = 0xFF;
@@ -224,48 +224,48 @@ void areaLoadCommon(void) {
         gParty[i] = gSave.b2DE4[i];
     }
     fileSetDirectory(5);
-    D_8007E7D8[0].file = FILE_FIELD;
-    D_8007E7D8[0].dst = D_80072578 = memAlloc(fileSize(FILE_FIELD), 1, 2);
-    D_8007E7D8[1].file = FILE_WINDOW(D_8007E7A4);
-    D_8007E7D8[1].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
+    gAreaCommonLoads[0].file = FILE_FIELD;
+    gAreaCommonLoads[0].dst = gFieldCommonFile = memAlloc(fileSize(FILE_FIELD), 1, 2);
+    gAreaCommonLoads[1].file = FILE_WINDOW(gWindowFrame);
+    gAreaCommonLoads[1].dst = gWindowPictureFile = memAlloc(fileSize(FILE_WINDOW(gWindowFrame)), 1, 2);
     for (i = 0; i < 3; i++) {
         if (gParty[i] == 0xFF) {
             break;
         }
-        D_8007E7D8[2 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
-        D_8007E7D8[2 + i * 2].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
+        gAreaCommonLoads[2 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
+        gAreaCommonLoads[2 + i * 2].dst = gPartyModelFiles[i] = memAlloc(sizeof(CharModel), 1, 2);
         size = fileSize(FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1);
-        D_8007E7D8[3 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
-        D_8007E7D8[3 + i * 2].dst = D_8007E778[i] = memAlloc(size, 1, 2);
+        gAreaCommonLoads[3 + i * 2].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
+        gAreaCommonLoads[3 + i * 2].dst = gPartyMotionFiles[i] = memAlloc(size, 1, 2);
     }
-    D_8007E7D8[2 + i * 2].dst = 0;
-    D_8007E7D8[2 + i * 2].file = 0;
-    fileListLoad(D_8007E7D8, 0);
-    D_8007E7A8 = 1;
+    gAreaCommonLoads[2 + i * 2].dst = 0;
+    gAreaCommonLoads[2 + i * 2].file = 0;
+    fileListLoad(gAreaCommonLoads, 0);
+    gAreaCommonLoaded = 1;
 }
 
 /* Start to load the battle song. */
 void battleSongLoad(s32 unused) {
     fileSetDirectory(6);
-    D_8007E7C0[0].dst = D_80072398 = memAlloc(fileSize(14), 0, 2);
-    D_8007E7C0[0].file = 14;
-    D_8007E7C0[1].dst = D_8007240C = memAlloc(fileSize(13), 0, 2);
-    D_8007E7C0[1].file = 13;
-    D_8007E7C0[2].dst = 0;
-    D_8007E7C0[2].file = 0;
-    fileListLoad(D_8007E7C0, 0);
+    gBattleSongLoads[0].dst = gBattleSongSounds = memAlloc(fileSize(14), 0, 2);
+    gBattleSongLoads[0].file = 14;
+    gBattleSongLoads[1].dst = gBattleSong = memAlloc(fileSize(13), 0, 2);
+    gBattleSongLoads[1].file = 13;
+    gBattleSongLoads[2].dst = 0;
+    gBattleSongLoads[2].file = 0;
+    fileListLoad(gBattleSongLoads, 0);
     fileSetDirectory(5);
 }
 
 /* Something is being loaded (a bit for each kind of thing). */
 void loadingSet(s32 arg0) {
-    D_8006B43E = 0;
-    D_8007E69E |= 1 << arg0;
+    gPauseAllowed = 0;
+    gLoadingBits |= 1 << arg0;
 }
 
 /* It is done. */
 void loadingClear(s32 arg0) {
-    D_8007E69E &= ~(1 << arg0);
+    gLoadingBits &= ~(1 << arg0);
 }
 
 /* After a battle: start to load the area and all it needs at once. A lost one leads to area 9 unless the field
@@ -274,27 +274,27 @@ void areaLoadAfterBattle(void) {
     s32 i, n;
 
     fileSetDirectory(5);
-    if (D_8006EBC1 == 1 && !(D_8007E7AA & 2)) {
+    if (gBattleResult == 1 && !(gBattleFlags & 2)) {
         gArea = 9;
-        D_8006417C = 0;
+        gFieldStateSaved = 0;
         gSave.h2310[1] = 0;
-        D_8007E7AA = 0;
+        gBattleFlags = 0;
     }
-    D_8007E6A0 = -1;
-    D_8007E6A8 = gArea;
-    D_800724E8 = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
-    D_8007E698 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
-    D_8007E6B0 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
-    D_8007E6F0[0].file = FILE_AREA(gArea);
-    D_8007E6F0[0].dst = D_8007E698;
-    D_8007E6F0[1].file = FILE_AREA(gArea) + 1;
-    D_8007E6F0[1].dst = D_8007E6B0;
-    D_8007E6F0[2].file = FILE_AREA(gArea) + 2;
-    D_8007E6F0[2].dst = D_800724E8;
-    D_8007E6F0[3].file = FILE_FIELD;
-    D_8007E6F0[3].dst = D_80072578 = memAlloc(fileSize(FILE_FIELD), 1, 2);
-    D_8007E6F0[4].file = FILE_WINDOW(D_8007E7A4);
-    D_8007E6F0[4].dst = D_80072518 = memAlloc(fileSize(FILE_WINDOW(D_8007E7A4)), 1, 2);
+    gAreaAheadState = -1;
+    gAreaAhead = gArea;
+    gAreaTextureFile = memAlloc(fileSize(FILE_AREA(gArea) + 2), 1, 2);
+    gAreaFile0 = memAlloc(fileSize(FILE_AREA(gArea)), 1, 2);
+    gAreaFile1 = memAlloc(fileSize(FILE_AREA(gArea) + 1), 1, 2);
+    gAreaLoads[0].file = FILE_AREA(gArea);
+    gAreaLoads[0].dst = gAreaFile0;
+    gAreaLoads[1].file = FILE_AREA(gArea) + 1;
+    gAreaLoads[1].dst = gAreaFile1;
+    gAreaLoads[2].file = FILE_AREA(gArea) + 2;
+    gAreaLoads[2].dst = gAreaTextureFile;
+    gAreaLoads[3].file = FILE_FIELD;
+    gAreaLoads[3].dst = gFieldCommonFile = memAlloc(fileSize(FILE_FIELD), 1, 2);
+    gAreaLoads[4].file = FILE_WINDOW(gWindowFrame);
+    gAreaLoads[4].dst = gWindowPictureFile = memAlloc(fileSize(FILE_WINDOW(gWindowFrame)), 1, 2);
     for (i = 0; i < 3; i++) {
         gParty[i] = gSave.b2DE4[i];
     }
@@ -302,20 +302,20 @@ void areaLoadAfterBattle(void) {
         if (gParty[i] == 0xFF) {
             break;
         }
-        if ((D_8007E7AA & 4) && gSave.b2DE4[i] != 0xC && gSave.b2DE4[i] != 0x1B) {
+        if ((gBattleFlags & 4) && gSave.b2DE4[i] != 0xC && gSave.b2DE4[i] != 0x1B) {
             gSave.chars[gParty[i]].portrait = 0x3B;
         }
-        D_8007E6F0[i * 2 + 5].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
-        D_8007E6F0[i * 2 + 5].dst = D_8007E6D8[i] = memAlloc(sizeof(CharModel), 1, 2);
+        gAreaLoads[i * 2 + 5].file = FILE_CHAR(gSave.chars[gParty[i]].portrait);
+        gAreaLoads[i * 2 + 5].dst = gPartyModelFiles[i] = memAlloc(sizeof(CharModel), 1, 2);
         n = fileSize(FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1);
-        D_8007E6F0[i * 2 + 6].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
-        D_8007E6F0[i * 2 + 6].dst = D_8007E778[i] = memAlloc(n, 1, 2);
+        gAreaLoads[i * 2 + 6].file = FILE_CHAR(gSave.chars[gParty[i]].portrait) + 1;
+        gAreaLoads[i * 2 + 6].dst = gPartyMotionFiles[i] = memAlloc(n, 1, 2);
     }
-    D_8007E6F0[i * 2 + 5].dst = 0;
-    D_8007E6F0[i * 2 + 5].file = 0;
-    fileListLoad(D_8007E6F0, 0);
-    D_8007E7B8 = 1;
-    D_8007E7A8 = 1;
+    gAreaLoads[i * 2 + 5].dst = 0;
+    gAreaLoads[i * 2 + 5].file = 0;
+    fileListLoad(gAreaLoads, 0);
+    gAreaLoaded = 1;
+    gAreaCommonLoaded = 1;
 }
 
 /* Not used. */
@@ -331,8 +331,8 @@ void areaBitsClear(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        D_80072500[i].area = -1;
-        D_80072500[i].bits = 0;
+        gAreaSwitches[i].area = -1;
+        gAreaSwitches[i].bits = 0;
     }
 }
 
@@ -364,50 +364,50 @@ void newGameStory(void) {
     }
     newGameParty();
     gSave.h37C4 = 0x203;
-    D_8007E69C = 0;
+    gFieldInScene = 0;
     for (i = 0x1E7; i >= 0; i--) {
         gSave.h2310[i] = 0;
     }
-    D_8007E7B4 = rand() & 0x1FF;
+    gAilmentRandom = rand() & 0x1FF;
 }
 
 /* When the machine starts: a new game, nothing loaded. */
 void newGameInit(void) {
     newGameStory();
     fileSetDirectory(5);
-    fileLoad(FILE_WIDTHS, D_80072580, 0);
+    fileLoad(FILE_WIDTHS, gLetterWidths, 0);
     filesWait(0);
-    D_8007E7B0 = 1;
-    D_8007E6A8 = -1;
-    D_8006417C = 0;
+    gFirstFieldStart = 1;
+    gAreaAhead = -1;
+    gFieldStateSaved = 0;
     gArea = 0;
-    D_800724D8 = 0;
-    D_8007E7A8 = 0;
-    D_8007E7B8 = 0;
-    D_8007252C = 0;
-    D_8007E6AC = 0;
-    D_8007E7AA = 0;
-    D_8007E6E4 = 0;
-    D_8007251C = 0;
-    D_8007E6CC = 0;
-    D_8007E7A4 = 0;
-    D_80076690 = 0;
+    gFirstAreaChosen = 0;
+    gAreaCommonLoaded = 0;
+    gAreaLoaded = 0;
+    gStartMode = 0;
+    gRunSettings = 0;
+    gBattleFlags = 0;
+    gBurnFrames = 0;
+    gAilmentFrames = 0;
+    gPoisonSteps = 0;
+    gWindowFrame = 0;
+    gSongFadeFrames = 0;
     gSave.w37C8[1] = 0;
     gSave.w37C8[0] = 0;
-    gSave.h2310[0x21] = D_8006B47A - 1;
-    D_800724D9 = 0;
-    D_800724E5 = 0;
-    D_8007E7B9 = 0;
-    D_800724FC = 0;
-    D_8007E7AC = 0;
-    D_8007257C = 0;
-    D_8007E6A0 = 0;
-    D_80072570 = 0xFF;
-    D_8007E774 = -1;
-    D_8007E6B8 = -1;
-    D_80076680 = -1;
-    D_8007E784 = -1;
-    D_80076684 = 0;
+    gSave.h2310[0x21] = gDiscNumber - 1;
+    gSongStartsPaused = 0;
+    gMonsterChoiceRow = 0;
+    gSongFadesIn = 0;
+    gScreenLeaveStep = 0;
+    gVoicesToStop = 0;
+    gSongInPieces = 0;
+    gAreaAheadState = 0;
+    gSongBefore = 0xFF;
+    gSongNumber = -1;
+    gSongSoundsNumber = -1;
+    gSongWanted = -1;
+    gSongChangeStep = -1;
+    gSongHandle = 0;
 }
 
 /* Is there too little memory to load the sounds of a song at once? */
@@ -451,33 +451,33 @@ s32 songSoundsGive(void) {
 /* The volume that the song has now. */
 #define SONG_VOLUME (*(s16 *)(gSong + 0x56))
 
-/* Go on with changing the song (D_8007E784 is the step), once per frame; 0: done.
- * With D_8007257C the sounds go to the sound processor piece by piece while they are loaded. */
+/* Go on with changing the song (gSongChangeStep is the step), once per frame; 0: done.
+ * With gSongInPieces the sounds go to the sound processor piece by piece while they are loaded. */
 s32 songChangeStep(s32 a) {
     fileSetDirectory(10);
-    if (D_8007E784 != -1) {
+    if (gSongChangeStep != -1) {
         loadingSet(0);
     }
-    if (D_8007257C != 0) {
-        switch (D_8007E784) {
+    if (gSongInPieces != 0) {
+        switch (gSongChangeStep) {
         case 0:
-            D_8007E6A4 = memAlloc(sizeof(Song), 1, 2);
-            fileLoad(FILE_SONG(D_8007E774), D_8007E6A4, 0);
-            if (D_8007E6BC != 0) {
+            gSongNext = memAlloc(sizeof(Song), 1, 2);
+            fileLoad(FILE_SONG(gSongNumber), gSongNext, 0);
+            if (gSongIsOld != 0) {
                 if (a != 0) {
-                    D_80076690 = 8;
+                    gSongFadeFrames = 8;
                 }
-                songFade(0, D_80076690, 0);
-                D_8007E784++;
+                songFade(0, gSongFadeFrames, 0);
+                gSongChangeStep++;
             } else {
-                D_8007E784 = 2;
+                gSongChangeStep = 2;
             }
             return -1;
         case 1:
-            D_80076690 -= gFrames;
-            if (D_80076690 < 0) {
-                songStop(D_80076684);
-                D_8007E784++;
+            gSongFadeFrames -= gFrames;
+            if (gSongFadeFrames < 0) {
+                songStop(gSongHandle);
+                gSongChangeStep++;
             }
             return -1;
         case 2:
@@ -485,15 +485,15 @@ s32 songChangeStep(s32 a) {
                 return -1;
             }
             instrumentsPartsBegin();
-            D_8007668C = sectorBufferAlloc(0x10, 1);
-            fileLoad(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0x100);
-            D_8007E784++;
+            gSongSounds = sectorBufferAlloc(0x10, 1);
+            fileLoad(FILE_SONG(gSongSoundsNumber) + 1, gSongSounds, 0x100);
+            gSongChangeStep++;
             return -1;
         case 3:
             if (songSoundsGive() == -1) {
                 return -1;
             }
-            D_8007E784++;
+            gSongChangeStep++;
             return -1;
         case 4:
             if (filesWait(1) != 0) {
@@ -502,27 +502,27 @@ s32 songChangeStep(s32 a) {
             if (instrumentsBusy() != 0) {
                 return -1;
             }
-            memFree(D_8007668C);
-            D_80072680 = *D_8007E6A4;
-            memFree(D_8007E6A4);
-            D_80076684 = songPlay(&D_80072680);
-            songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
-            if (D_800724D9 != 0) {
+            memFree(gSongSounds);
+            gSongData = *gSongNext;
+            memFree(gSongNext);
+            gSongHandle = songPlay(&gSongData);
+            songFadeFrom(0, gSongFadesIn << 5, 0, gSongVolume);
+            if (gSongStartsPaused != 0) {
                 soundPause(1);
             }
-            D_8007E784 = 5;
-            D_800724E0 = D_8007E7B9 << 5;
+            gSongChangeStep = 5;
+            gSongFadeWait = gSongFadesIn << 5;
             if (a != 0) {
                 return 0;
             }
             return -1;
         case 5:
-            if (D_800724E0 > 0 && SONG_VOLUME < D_80076688) {
-                D_800724E0--;
+            if (gSongFadeWait > 0 && SONG_VOLUME < gSongVolume) {
+                gSongFadeWait--;
             } else {
-                D_8007E7B9 = 0;
-                D_8007257C = 0;
-                D_8007E784 = -1;
+                gSongFadesIn = 0;
+                gSongInPieces = 0;
+                gSongChangeStep = -1;
             }
             return -1;
         case -1:
@@ -531,59 +531,59 @@ s32 songChangeStep(s32 a) {
         }
     } else {
         __asm__(".section .rodata\n.word 0\n.section .text"); /* FAKE: alignment word between the jump tables */
-        switch (D_8007E784) {
+        switch (gSongChangeStep) {
         case 0:
-            D_8007668C = memAlloc(fileSize(FILE_SONG(D_8007E6B8) + 1), 1, 2);
-            fileLoad(FILE_SONG(D_8007E6B8) + 1, D_8007668C, 0);
-            D_8007E784++;
+            gSongSounds = memAlloc(fileSize(FILE_SONG(gSongSoundsNumber) + 1), 1, 2);
+            fileLoad(FILE_SONG(gSongSoundsNumber) + 1, gSongSounds, 0);
+            gSongChangeStep++;
             return -1;
         case 1:
             if (filesWait(1) != 0) {
                 return -1;
             }
-            D_8007E6A4 = memAlloc(sizeof(Song), 1, 2);
-            fileLoad(FILE_SONG(D_8007E774), D_8007E6A4, 0);
-            D_8007E784++;
+            gSongNext = memAlloc(sizeof(Song), 1, 2);
+            fileLoad(FILE_SONG(gSongNumber), gSongNext, 0);
+            gSongChangeStep++;
             return -1;
         case 2:
             if (filesWait(1) != 0) {
                 return -1;
             }
-            if (D_8007E6BC != 0) {
+            if (gSongIsOld != 0) {
                 songFade(0, 0x20, 0);
-                D_8007E784++;
+                gSongChangeStep++;
             } else {
-                instrumentsLoad(D_8007668C, 0);
-                D_8007E784 = 4;
+                instrumentsLoad(gSongSounds, 0);
+                gSongChangeStep = 4;
             }
             return -1;
         case 3:
-            D_80076690 -= gFrames;
-            if (D_80076690 < 0) {
-                songStop(D_80076684);
-                instrumentsLoad(D_8007668C, 0);
-                D_8007E784++;
+            gSongFadeFrames -= gFrames;
+            if (gSongFadeFrames < 0) {
+                songStop(gSongHandle);
+                instrumentsLoad(gSongSounds, 0);
+                gSongChangeStep++;
             }
             return -1;
         case 4:
             if (instrumentsBusy() != 0) {
                 return -1;
             }
-            memFree(D_8007668C);
-            D_80072680 = *D_8007E6A4;
-            memFree(D_8007E6A4);
-            D_80076684 = songPlay(&D_80072680);
-            songFadeFrom(0, D_8007E7B9 << 5, 0, D_80076688);
-            D_8007E784 = 5;
-            D_800724E0 = D_8007E7B9 << 5;
+            memFree(gSongSounds);
+            gSongData = *gSongNext;
+            memFree(gSongNext);
+            gSongHandle = songPlay(&gSongData);
+            songFadeFrom(0, gSongFadesIn << 5, 0, gSongVolume);
+            gSongChangeStep = 5;
+            gSongFadeWait = gSongFadesIn << 5;
             return -1;
         case 5:
-            if (D_800724E0 > 0 && SONG_VOLUME < D_80076688) {
-                D_800724E0--;
+            if (gSongFadeWait > 0 && SONG_VOLUME < gSongVolume) {
+                gSongFadeWait--;
             } else {
-                D_8007E7B9 = 0;
-                D_8007257C = 0;
-                D_8007E784 = -1;
+                gSongFadesIn = 0;
+                gSongInPieces = 0;
+                gSongChangeStep = -1;
             }
             return -1;
         case -1:
@@ -596,13 +596,13 @@ s32 songChangeStep(s32 a) {
 
 /* Change the song; -1: not now, the last change is not over. The two numbers are not used. */
 s32 songChangeVolume(s32 song, s32 arg1, s32 arg2, s32 volume) {
-    D_80076688 = volume;
+    gSongVolume = volume;
     return songChangeStart(song, arg1, arg2);
 }
 
 /* At full volume. */
 s32 songChange(s32 song, s32 arg1, s32 arg2) {
-    D_80076688 = 0x7F;
+    gSongVolume = 0x7F;
     return songChangeStart(song, arg1, arg2);
 }
 
@@ -611,34 +611,34 @@ s32 songChangeStart(s32 song, s32 arg1, s32 arg2) {
     s32 id;
 
     if (song == 0xFF) {
-        if (D_8007E774 != -1) {
-            songStop(D_80076684);
+        if (gSongNumber != -1) {
+            songStop(gSongHandle);
         }
-        D_8007E6B8 = -1;
-        D_8007E784 = -1;
-        D_8007E774 = -1;
-        D_80076680 = -1;
+        gSongSoundsNumber = -1;
+        gSongChangeStep = -1;
+        gSongNumber = -1;
+        gSongWanted = -1;
         return 0;
     }
     id = song;
-    if (D_8007E784 != -1) {
+    if (gSongChangeStep != -1) {
         return -1;
     }
-    if (D_80076680 == song) {
-        songVolume(0, D_80076688);
+    if (gSongWanted == song) {
+        songVolume(0, gSongVolume);
         return 0;
     }
-    D_80076680 = song;
-    if (D_8007E774 != -1) {
-        D_8007E6BC = 1;
+    gSongWanted = song;
+    if (gSongNumber != -1) {
+        gSongIsOld = 1;
     } else {
-        D_8007E6BC = 0;
+        gSongIsOld = 0;
     }
-    D_8007E774 = id;
-    D_8007E6B8 = song;
-    D_8007E784 = 0;
-    D_80076690 = 0x10;
-    D_800724D9 = 0;
+    gSongNumber = id;
+    gSongSoundsNumber = song;
+    gSongChangeStep = 0;
+    gSongFadeFrames = 0x10;
+    gSongStartsPaused = 0;
     return 0;
 }
 
@@ -727,10 +727,10 @@ void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags) {
     s32 partA, partB;
     s32 unused[2];   /* FAKE: for the size of the stack */
 
-    a = D_8007E874;
-    b = D_8007E878;
+    a = gModelVerts;
+    b = gMixVerts;
     dst = gVertBuffer;
-    D_8007E874 = dst;
+    gModelVerts = dst;
     partA = 0x1000 - t;
     partB = t;
     for (i = 0; i < nverts; i++) {
@@ -741,9 +741,9 @@ void modelMix(s32 nverts, s32 nnormals, s32 t, s32 flags) {
     }
     dst = gDepthBuffer;
     if (flags & (DRAW_REFLECT | DRAW_LIGHT)) {
-        a = D_8007E884;
-        b = D_8007E830;
-        D_8007E884 = dst;
+        a = gModelNormals;
+        b = gMixNormals;
+        gModelNormals = dst;
         for (i = 0; i < nverts; i++) {
             LoadAverageShort12(a, b, partA, partB, dst);
             a++;
@@ -773,7 +773,7 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
     s32 n;
 
     la = a->prims;
-    D_80064190 = flags;
+    gModelDrawFlags = flags;
     lb = la;
     if (flags & DRAW_MIX) {
         lb = b->prims;
@@ -784,16 +784,16 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
     if (t > 0x1000) {
         t = 0x1000;
     }
-    D_8007E858 = 0x1000 - t;
-    D_8007E85C = t;
-    D_8007E860 = masked;
-    D_8007E864 = dv;
-    D_8007E868 = a->h26;
+    gMixPartA = 0x1000 - t;
+    gMixPartB = t;
+    gUnusedMixMasked = masked;
+    gUnusedMixDv = dv;
+    gModelDepth = a->h26;
     tmp = a->color.r | (a->color.g << 8) | (a->color.b << 16);
-    D_8007E874 = a->verts;
-    D_8007E878 = b->verts;
-    D_800A120C = 6;
-    D_8007E834 = tmp;
+    gModelVerts = a->verts;
+    gMixVerts = b->verts;
+    gNormalShift = 6;
+    gUnusedMixColor = tmp;
     col = tmp;
     if (flags & (DRAW_REFLECT | DRAW_LIGHT)) {
         if (a->faceNormals == 0) {
@@ -803,24 +803,24 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
             modelMakeVertNormals(a, 0);
         }
     }
-    if ((D_80064190 & DRAW_MIX) && b != NULL && (D_80064190 & (DRAW_REFLECT | DRAW_LIGHT))) {
+    if ((gModelDrawFlags & DRAW_MIX) && b != NULL && (gModelDrawFlags & (DRAW_REFLECT | DRAW_LIGHT))) {
         if (b->faceNormals == 0) {
             Kz_modelGetNormalPolygon(b, 0);
         }
         if (b->normals == 0) {
             modelMakeVertNormals(b, 0);
         }
-        D_8007E828 = b->faceNormals;
-        D_8007E830 = b->normals;
+        gMixFaceNormals = b->faceNormals;
+        gMixNormals = b->normals;
     }
-    D_8007E880 = a->faceNormals;
-    D_8007E884 = a->normals;
-    D_8007E828 = b->faceNormals;
-    D_8007E830 = b->normals;
-    if (D_80064190 & DRAW_MIX) {
-        modelMix(a->nverts, a->nfaces, t, D_80064190);
+    gModelFaceNormals = a->faceNormals;
+    gModelNormals = a->normals;
+    gMixFaceNormals = b->faceNormals;
+    gMixNormals = b->normals;
+    if (gModelDrawFlags & DRAW_MIX) {
+        modelMix(a->nverts, a->nfaces, t, gModelDrawFlags);
     }
-    D_80064194 = 0;
+    gModelFace = 0;
     n = *la++;
     lb++;
 #define A ((PrimList *)la)
@@ -843,7 +843,7 @@ void modelDrawFlags(flags, a, b, t, ot, du, dv, window, blend, color)
             modelDrawG3(A->count, A->data, B->data, ot, blend, col, t);
             break;
         case 0x38:
-            if (D_80064190 & DRAW_LINES) {
+            if (gModelDrawFlags & DRAW_LINES) {
                 modelDrawLines(A->count, A->data, ot, blend, col, t);
             } else {
                 modelDrawG4(A->count, A->data, B->data, ot, blend, col, t);
@@ -929,9 +929,9 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     SVECTOR *v;
     u32 i;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     if (blend > 0) {
         semi = 1;
         blend--;
@@ -945,7 +945,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     p = (POLY_FT3 *)gPacket;
     i = n;
     while (i != 0) {
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_stsxy3_ft3(p);
         if (flags & DRAW_CLIP) {
@@ -962,7 +962,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         FIND_DEPTH();
         if (flags & DRAW_REFLECT) {
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&p->u0, &normals[f->i0]);
             reflectUv((u16 *)&p->u1, &normals[f->i1]);
             reflectUv((u16 *)&p->u2, &normals[f->i2]);
@@ -977,9 +977,9 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         }
         if (flags & DRAW_LIGHT) {
             if (flags & DRAW_SHINE) {
-                ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&p->r0, 4);
+                ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&p->r0, 4);
             } else {
-                NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&p->r0);
+                NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&p->r0);
             }
         } else {
             COPY_COLOR(&p->r0, &c);
@@ -1012,7 +1012,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
     }
     gPacket = (u8 *)p;
@@ -1035,9 +1035,9 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     DR_TWIN *d;
     DR_TWIN *d2;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     if (blend > 0) {
         semi = 1;
         blend--;
@@ -1051,7 +1051,7 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     p = (POLY_FT4 *)gPacket;
     i = n;
     while (i != 0) {
-        PROJECT(&D_8007E874[f->i[0]], &D_8007E874[f->i[1]], &D_8007E874[f->i[2]]);
+        PROJECT(&gModelVerts[f->i[0]], &gModelVerts[f->i[1]], &gModelVerts[f->i[2]]);
         gte_stsxy3_ft3(p);
         if (flags & DRAW_CLIP) {
             if (p->x0 < 0 && p->x1 < 0 && p->x2 < 0 && p->x3) {   /* a mistake: x3 is still from an old packet, y3 is not looked at */
@@ -1066,10 +1066,10 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         *(u16 *)&p->u2 = *(u16 *)f->uv2;
         *(u16 *)&p->u3 = *(u16 *)f->uv3;
         FIND_DEPTH();
-        PROJECT4(&D_8007E874[f->i[3]], &p->x3);
+        PROJECT4(&gModelVerts[f->i[3]], &p->x3);
         if (flags & DRAW_REFLECT) {
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&p->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&p->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&p->u2, &normals[f->i[2]]);
@@ -1085,9 +1085,9 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         }
         if (flags & DRAW_LIGHT) {
             if (flags & DRAW_SHINE) {
-                ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&p->r0, 4);
+                ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&p->r0, 4);
             } else {
-                NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&p->r0);
+                NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&p->r0);
             }
         } else {
             COPY_COLOR(&p->r0, &c);
@@ -1123,7 +1123,7 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
     next:
         i--;
         UNUSED_SLOT();
-        D_80064194++;
+        gModelFace++;
         f++;
     }
     gPacket = (u8 *)p;
@@ -1151,9 +1151,9 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
     DR_TWIN *d;
     DR_TWIN *d2;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     partF = 0x1000 - t;
     partG = t;
     if (blend > 0) {
@@ -1169,7 +1169,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
     p = (POLY_GT3 *)gPacket;
     i = n;
     while (i != 0) {
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i0], &v[f->i1], &v[f->i2]);
         gte_stsxy3_gt3(p);
         if (flags & DRAW_CLIP) {
@@ -1187,7 +1187,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         if (flags & DRAW_REFLECT) {
             UNUSED_SLOT();
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&p->u0, &normals[f->i0]);
             reflectUv((u16 *)&p->u1, &normals[f->i1]);
             reflectUv((u16 *)&p->u2, &normals[f->i2]);
@@ -1251,7 +1251,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
         g++;
     }
@@ -1281,9 +1281,9 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
     DR_TWIN *d;
     DR_TWIN *d2;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     partF = 0x1000 - t;
     partG = t;
     if (blend > 0) {
@@ -1299,7 +1299,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
     p = (POLY_GT4 *)gPacket;
     i = n;
     while (i != 0) {
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         gte_stsxy3_gt3(p);
         if (flags & DRAW_CLIP) {
@@ -1315,10 +1315,10 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         *(u16 *)&p->u2 = *(u16 *)f->uv2;
         *(u16 *)&p->u3 = *(u16 *)f->uv3;
         FIND_DEPTH();
-        PROJECT4(&D_8007E874[f->i[3]], &p->x3);
+        PROJECT4(&gModelVerts[f->i[3]], &p->x3);
         if (flags & DRAW_REFLECT) {
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&p->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&p->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&p->u2, &normals[f->i[2]]);
@@ -1391,7 +1391,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
         g++;
     }
@@ -1408,7 +1408,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         AddPrim(ot + z, d); \
     }
 
-extern CVECTOR D_800624F0;
+extern CVECTOR gPlainColor;
 
 /* F3; with DRAW_REFLECT it becomes an FT3. */
 void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
@@ -1426,9 +1426,9 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     u32 i;
     DR_TPAGE *d;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     if (blend > 0) {
         semi = 1;
         blend--;
@@ -1441,12 +1441,12 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     p = gPacket;
     i = n;
     while (i != 0) {
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
-            tint = D_800624F0;
+            tint = gPlainColor;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
             colorMulClamp(&c, &c, &tint);
@@ -1455,7 +1455,7 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 #define P ((POLY_FT3 *)p)
             gte_stsxy3_ft3(p);
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
@@ -1463,9 +1463,9 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             PopMatrix();
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0, 4);
                 } else {
-                    NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0);
+                    NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c);
@@ -1482,9 +1482,9 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             gte_stsxy3_f3(p);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0, 4);
                 } else {
-                    NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0);
+                    NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c);
@@ -1500,7 +1500,7 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
     }
     gPacket = p;
@@ -1522,9 +1522,9 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     u32 i;
     DR_TPAGE *d;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     if (blend > 0) {
         semi = 1;
         blend--;
@@ -1537,12 +1537,12 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
     p = gPacket;
     i = n;
     while (i != 0) {
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         colorMul(&c, (CVECTOR *)&color, &f->c);
         if (flags & DRAW_FOG) {
-            tint = D_800624F0;
+            tint = gPlainColor;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
             colorMulClamp(&c, &c, &tint);
@@ -1551,9 +1551,9 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
 #define P ((POLY_FT4 *)p)
             UNUSED_SLOT();
             gte_stsxy3_ft3(p);
-            PROJECT4(&D_8007E874[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
@@ -1562,9 +1562,9 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             PopMatrix();
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0, 4);
                 } else {
-                    NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0);
+                    NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c);
@@ -1579,12 +1579,12 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         } else {
 #define P ((POLY_F4 *)p)
             gte_stsxy3_f3(p);
-            PROJECT4(&D_8007E874[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
-                    ColorMatCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0, 4);
+                    ColorMatCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0, 4);
                 } else {
-                    NormalColorCol(&D_8007E880[D_80064194], &c, (CVECTOR *)&P->r0);
+                    NormalColorCol(&gModelFaceNormals[gModelFace], &c, (CVECTOR *)&P->r0);
                 }
             } else {
                 COPY_COLOR(&P->r0, &c);
@@ -1600,14 +1600,14 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
     }
     gPacket = p;
 }
 
 /* The color that fog changes for polygons without a texture. */
-RODATA CVECTOR D_800624F0 = { 0x80, 0x80, 0x80 };
+RODATA CVECTOR gPlainColor = { 0x80, 0x80, 0x80 };
 
 /* DRAW_LINES: a G4 is a line between the first two of its corners whose color is not black. */
 void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
@@ -1616,7 +1616,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
     CVECTOR c = { 0x80, 0x80, 0x80, 0 };
     s32 dp, flag;
     s32 semi;
-    s32 depth = D_8007E868;
+    s32 depth = gModelDepth;
     LINE_G4 *p;
     s32 unused;
     s32 i, z;
@@ -1657,7 +1657,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
                 m++;
             }
             if (m >= 2) {
-                z = (RotTransPers(&D_8007E874[ends[0]], (s32 *)&p->x0, &dp, &flag) + RotTransPers(&D_8007E874[ends[1]], (s32 *)&p->x1, &dp, &flag)) >> 1;
+                z = (RotTransPers(&gModelVerts[ends[0]], (s32 *)&p->x0, &dp, &flag) + RotTransPers(&gModelVerts[ends[1]], (s32 *)&p->x1, &dp, &flag)) >> 1;
                 z >>= gDepthShift;
                 colorMul(&c, (CVECTOR *)&color, &white);
                 z += depth;
@@ -1684,7 +1684,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
             __asm__ ("" : : "g"(unused)); /* FAKE: unused stack slot */
             i--;
             f++;
-            D_80064194++;
+            gModelFace++;
         } while (i != 0);
     }
     gPacket = (u8 *)p;
@@ -1710,9 +1710,9 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
     SVECTOR *v;
     DR_TPAGE *d;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     partF = 0x1000 - t;
     partG = t;
     if (blend > 0) {
@@ -1728,7 +1728,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
     i = n;
     while (i != 0) {
         UNUSED_SLOT();
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
@@ -1741,7 +1741,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
             colorMul(&c2, (CVECTOR *)&color, &f->c[2]);
         }
         if (flags & DRAW_FOG) {
-            tint = D_800624F0;
+            tint = gPlainColor;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
             colorMulClamp(&c0, &c0, &tint);
@@ -1752,7 +1752,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
 #define P ((POLY_GT3 *)p)
             gte_stsxy3_gt3(p);
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
@@ -1809,7 +1809,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
         g++;
     }
@@ -1837,9 +1837,9 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
     SVECTOR *v;
     DR_TPAGE *d;
 
-    depth = D_8007E868;
-    normals = D_8007E884;
-    flags = D_80064190;
+    depth = gModelDepth;
+    normals = gModelNormals;
+    flags = gModelDrawFlags;
     partF = 0x1000 - t;
     partG = t;
     if (blend > 0) {
@@ -1855,7 +1855,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
     i = n;
     while (i != 0) {
         UNUSED_SLOT();
-        v = D_8007E874;
+        v = gModelVerts;
         PROJECT(&v[f->i[0]], &v[f->i[1]], &v[f->i[2]]);
         FIND_DEPTH();
         if ((flags & (DRAW_MIX | DRAW_MIXCOLORS)) == (DRAW_MIX | DRAW_MIXCOLORS)) {
@@ -1870,7 +1870,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
             colorMul(&c3, (CVECTOR *)&color, &f->c[3]);
         }
         if (flags & DRAW_FOG) {
-            tint = D_800624F0;
+            tint = gPlainColor;
             gte_stdp(&fog);
             DpqColor(&tint, fog, &tint);
             colorMulClamp(&c0, &c0, &tint);
@@ -1881,9 +1881,9 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         if (flags & DRAW_REFLECT) {
 #define P ((POLY_GT4 *)p)
             gte_stsxy3_gt3(p);
-            PROJECT4(&D_8007E874[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
             PushMatrix();
-            SetRotMatrix(D_8007E86C);
+            SetRotMatrix(gReflectMatrix);
             reflectUv((u16 *)&P->u0, &normals[f->i[0]]);
             reflectUv((u16 *)&P->u1, &normals[f->i[1]]);
             reflectUv((u16 *)&P->u2, &normals[f->i[2]]);
@@ -1918,7 +1918,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         } else {
 #define P ((POLY_G4 *)p)
             gte_stsxy3_ft3(p);
-            PROJECT4(&D_8007E874[f->i[3]], &P->x3);
+            PROJECT4(&gModelVerts[f->i[3]], &P->x3);
             if (flags & DRAW_LIGHT) {
                 if (flags & DRAW_SHINE) {
                     ColorMatCol(&normals[f->i[0]], &c0, (CVECTOR *)&P->r0, 4);
@@ -1948,7 +1948,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
         }
     next:
         i--;
-        D_80064194++;
+        gModelFace++;
         f++;
         g++;
     }
@@ -2025,31 +2025,31 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
 
 /* Draw characters without the changes that bits 0x20 and 0x40 of their flags stand for, ... */
 void actorPlainOn(void) {
-    D_80064198 = 1;
+    gActorsPlain = 1;
 }
 
 /* ... with them. */
 void actorPlainOff(void) {
-    D_80064198 = 0;
+    gActorsPlain = 0;
 }
 
 /* Another texture for the parts of characters whose color has bit 0x80, or their own. */
 void actorTextureSet(s32 tpage, s32 clut) {
-    D_8007E89C = tpage;
-    D_8007E894 = clut;
-    D_8006419C = 1;
+    gActorTPage = tpage;
+    gActorClut = clut;
+    gActorTextureOn = 1;
 }
 
 /* ... their own again. */
 void actorTextureReset(void) {
-    D_8006419C = 0;
+    gActorTextureOn = 0;
 }
 
 /* Draw a character and print how long each half took. */
 void actorDrawTimed(Actor *actor, u32 *ot) {
     s32 t, u;
 
-    D_800641A0 = (D_800641A0 + 0x32) & 0xFFF;
+    gWaterAngle = (gWaterAngle + 0x32) & 0xFFF;
     actorBoneMatrices(actor);
     actorWorldMatrices(actor);
     t = VSync(1);
@@ -2066,63 +2066,63 @@ void actorDrawTimed(Actor *actor, u32 *ot) {
 
 /* Set the colors, texture and flags for the drawing in assembly. */
 #define SET_MATERIAL(a) \
-    D_8007E888 = D_800A1244; \
-    D_8007E88C.r = D_8007E888.r * a->color.r / 128; \
-    D_8007E88C.g = D_8007E888.g * a->color.g / 128; \
-    D_8007E88C.b = D_8007E888.b * a->color.b / 128; \
-    D_8007E890.r = D_8007E888.r * a->waterColor.r / 128; \
-    D_8007E890.g = D_8007E888.g * a->waterColor.g / 128; \
-    D_8007E890.b = D_8007E888.b * a->waterColor.b / 128; \
-    D_8007E888.r = D_8007E890.r; \
-    D_8007E888.g = D_8007E890.g; \
-    D_8007E888.b = D_8007E890.b; \
-    D_8007E8A0 = (a->water << 16) | (u16)a->waterDepth; \
-    if ((D_8007E888.cd & 0x80) && D_8006419C != 0) { \
-        D_8007E8A4 = D_8007E89C; \
-        D_8007E898 = D_8007E894 << 16; \
+    gDrawColor = gModelColor; \
+    gDrawColorDry.r = gDrawColor.r * a->color.r / 128; \
+    gDrawColorDry.g = gDrawColor.g * a->color.g / 128; \
+    gDrawColorDry.b = gDrawColor.b * a->color.b / 128; \
+    gDrawColorWater.r = gDrawColor.r * a->waterColor.r / 128; \
+    gDrawColorWater.g = gDrawColor.g * a->waterColor.g / 128; \
+    gDrawColorWater.b = gDrawColor.b * a->waterColor.b / 128; \
+    gDrawColor.r = gDrawColorWater.r; \
+    gDrawColor.g = gDrawColorWater.g; \
+    gDrawColor.b = gDrawColorWater.b; \
+    gDrawWater = (a->water << 16) | (u16)a->waterDepth; \
+    if ((gDrawColor.cd & 0x80) && gActorTextureOn != 0) { \
+        gDrawTPage = gActorTPage; \
+        gDrawClut = gActorClut << 16; \
     } else { \
-        D_8007E898 = a->clut << 16; \
-        D_8007E8A4 = a->tpage; \
+        gDrawClut = a->clut << 16; \
+        gDrawTPage = a->tpage; \
     } \
     if (!(a->flags & 2)) { \
-        D_8007E8A4 &= ~0x60; \
-        D_8007E8A4 |= (D_8007E888.cd & 0xC) << 3;   /* the way to blend */ \
+        gDrawTPage &= ~0x60; \
+        gDrawTPage |= (gDrawColor.cd & 0xC) << 3;   /* the way to blend */ \
     } \
-    D_8007E888.cd &= 0xF2; \
-    D_8007E8A4 <<= 16; \
+    gDrawColor.cd &= 0xF2; \
+    gDrawTPage <<= 16; \
     if (a->flags & 2) { \
-        D_8007E888.cd |= 2; \
+        gDrawColor.cd |= 2; \
     } \
     if (a->flags & 0x100) { \
-        D_8007E888.cd |= 1; \
+        gDrawColor.cd |= 1; \
     } \
     if (a->flags & 0x20) { \
-        D_8007E888.cd |= 0x20; \
+        gDrawColor.cd |= 0x20; \
     } \
     if (a->flags & 0x40) { \
-        D_8007E888.cd |= 0x40; \
+        gDrawColor.cd |= 0x40; \
     } \
     if (a->flags & 0x80) { \
-        D_8007E888.cd |= 0x80; \
+        gDrawColor.cd |= 0x80; \
     } \
     if ((void *)a->draw == (void *)fighterDraw) { \
-        D_8007E888.cd |= 4; \
+        gDrawColor.cd |= 4; \
     } \
-    if (D_80064198 != 0) { \
-        D_8007E888.cd &= 0x9F; \
+    if (gActorsPlain != 0) { \
+        gDrawColor.cd &= 0x9F; \
     }
 
 /* The FT3 of a character. */
 void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
     s32 n, k;
 
-    if (D_800A1244.cd & 1) {
+    if (gModelColor.cd & 1) {
         return;
     }
     SET_MATERIAL(actor);
     n = 1;
-    D_8007E890.cd = D_8007E88C.cd = (D_8007E888.cd & 2) | 0x34;
-    if (D_8007E888.cd & 0x40) {
+    gDrawColorWater.cd = gDrawColorDry.cd = (gDrawColor.cd & 2) | 0x34;
+    if (gDrawColor.cd & 0x40) {
         n = 2;
     }
     {
@@ -2131,7 +2131,7 @@ void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
         k = count;
         size = n * sizeof(POLY_GT3);
         if (gPacket + k * size <= gPacketEnd) {
-            if (D_8006B479 == 0 || D_8006B479 == 2) {
+            if (gProgramKind == 0 || gProgramKind == 2) {
                 fieldDrawLitGT3(count, prims, ot);
             } else {
                 fighterDrawLitGT3(count, prims, ot);
@@ -2144,13 +2144,13 @@ void actorDrawFT3(Actor *actor, void *prims, s16 count, u32 *ot) {
 void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
     s32 n, k;
 
-    if (D_800A1244.cd & 1) {
+    if (gModelColor.cd & 1) {
         return;
     }
     SET_MATERIAL(actor);
     n = 1;
-    D_8007E890.cd = D_8007E88C.cd = (D_8007E888.cd & 2) | 0x3C;
-    if (D_8007E888.cd & 0x40) {
+    gDrawColorWater.cd = gDrawColorDry.cd = (gDrawColor.cd & 2) | 0x3C;
+    if (gDrawColor.cd & 0x40) {
         n = 2;
     }
     {
@@ -2159,7 +2159,7 @@ void actorDrawFT4(Actor *actor, void *prims, s16 count, u32 *ot) {
         k = count;
         size = n * sizeof(POLY_GT4);
         if (gPacket + k * size <= gPacketEnd) {
-            if (D_8006B479 == 0 || D_8006B479 == 2) {
+            if (gProgramKind == 0 || gProgramKind == 2) {
                 fieldDrawLitGT4(count, prims, ot);
             } else {
                 fighterDrawLitGT4(count, prims, ot);
@@ -2180,7 +2180,7 @@ void actorDrawParts(Actor *actor, u32 *ot) {
         actor->colors[i].g = 0x80;
         actor->colors[i].b = 0x80;
         actor->colors[i].cd = (actor->colors[i].cd & 0x10) | 4;
-        D_800A1244 = actor->colors[i];
+        gModelColor = actor->colors[i];
         actorMeshPrims(actor, i, &p);
         m = *(s32 *)p;
         p = (PrimList *)((s32 *)p + 1);
@@ -2200,7 +2200,7 @@ void actorDrawParts(Actor *actor, u32 *ot) {
 
 /* Move the vertices of a character with its bones. */
 void actorSkin(void) {
-    if (D_8006B479 == 0 || D_8006B479 == 2) {
+    if (gProgramKind == 0 || gProgramKind == 2) {
         ((void (*)(void))actorSkinField)();
     } else {
         ((void (*)(void))actorSkinBattle)();
@@ -2313,17 +2313,17 @@ void lightSet(s32 i, VECTOR *pos, CVECTOR *color, s32 arg3, s32 arg4) {
         if (pos == NULL) {
             lightOff(i);
         }
-        D_8007E8A8[i].pos = *pos;
-        D_8007E8A8[i].color = *color;
-        D_8007E8A8[i].w14 = arg3;
-        D_8007E8A8[i].w18 = arg4;
+        gLights[i].pos = *pos;
+        gLights[i].color = *color;
+        gLights[i].w14 = arg3;
+        gLights[i].w18 = arg4;
     }
 }
 
 /* Turn one off. */
 void lightOff(s32 i) {
     if (i < 3) {
-        D_8007E8A8[i].w14 = 0;
+        gLights[i].w14 = 0;
     }
 }
 
@@ -2331,15 +2331,15 @@ void lightOff(s32 i) {
 #define LIGHT_ROW() \
     s32 n, unused, v; \
     \
-    d.vx = D_8007E8A8[i].pos.vx - p->vx; \
-    d.vy = D_8007E8A8[i].pos.vy - p->vy; \
-    d.vz = D_8007E8A8[i].pos.vz - p->vz; \
+    d.vx = gLights[i].pos.vx - p->vx; \
+    d.vy = gLights[i].pos.vy - p->vy; \
+    d.vz = gLights[i].pos.vz - p->vz; \
     n = SquareRoot0(d.vx * d.vx + d.vy * d.vy + d.vz * d.vz); \
     VectorNormalSS(&d, &d); \
-    if (D_8006B479 == 0) { \
-        v = D_8007E8A8[i].w14 - (n * (D_8007E8A8[i].w18 << 3) >> 12); \
+    if (gProgramKind == 0) { \
+        v = gLights[i].w14 - (n * (gLights[i].w18 << 3) >> 12); \
     } else { \
-        v = D_8007E8A8[i].w14 - (n * D_8007E8A8[i].w18 >> 12); \
+        v = gLights[i].w14 - (n * gLights[i].w18 >> 12); \
     } \
     if (v < 0) { \
         v = 0; \
@@ -2370,9 +2370,9 @@ void lightsApply(SVECTOR *p, s32 reverse) {
     memset(&color, 0, sizeof(MATRIX));
     for (i = 0; i < 3; i++) {
         LIGHT_ROW();
-        color.m[0][i] = D_8007E8A8[i].color.r << 4;
-        color.m[1][i] = D_8007E8A8[i].color.g << 4;
-        color.m[2][i] = D_8007E8A8[i].color.b << 4;
+        color.m[0][i] = gLights[i].color.r << 4;
+        color.m[1][i] = gLights[i].color.g << 4;
+        color.m[2][i] = gLights[i].color.b << 4;
     }
     SetLightMatrix(&light);
     SetColorMatrix(&color);
@@ -2391,9 +2391,9 @@ void lightsApplyTurned(SVECTOR *p, MATRIX *m, s32 reverse) {
         PushMatrix();
         MulMatrix(&light, m);
         PopMatrix();
-        color.m[0][i] = D_8007E8A8[i].color.r << 4;
-        color.m[1][i] = D_8007E8A8[i].color.g << 4;
-        color.m[2][i] = D_8007E8A8[i].color.b << 4;
+        color.m[0][i] = gLights[i].color.r << 4;
+        color.m[1][i] = gLights[i].color.g << 4;
+        color.m[2][i] = gLights[i].color.b << 4;
     }
     SetLightMatrix(&light);
     SetColorMatrix(&color);
@@ -2418,11 +2418,11 @@ void drawContinueWindow(u32 *ot, s32 rest) {
         q = (u8 *)poly + (((P_TAG *)poly)->len * 4 + 4);
         window = (DR_TWIN *)(q + sizeof(DR_TWIN));
         if ((window->code[0] & 0xFF000000) == 0xE2000000 && (u32 *)((*(u32 *)window & 0xFFFFFF) | 0x80000000) == poly) {
-            setlen(&D_8007E900, 2);
-            D_8007E900.code[0] = 0xE2000000;
-            D_8007E900.code[1] = 0;
-            D_8007E900.code[0] = window->code[0];
-            AddPrim(ot, &D_8007E900);
+            setlen(&gWindowReset, 2);
+            gWindowReset.code[0] = 0xE2000000;
+            gWindowReset.code[1] = 0;
+            gWindowReset.code[0] = window->code[0];
+            AddPrim(ot, &gWindowReset);
         }
     }
 }
@@ -2434,14 +2434,14 @@ void drawContinueWindow(u32 *ot, s32 rest) {
 
 /* The settings. */
 void settingsReset(void) {
-    D_80071C78 = 2;
-    D_8007E7A4 = 0;
-    D_800641A4 = BUTTONS;
-    D_800641A8 = BUTTONS;
-    D_800641AC = BUTTONS2;
-    D_800641B0 = BUTTONS2;
-    D_800641C4 = 1;
-    D_8006B488 = 0;
+    gSaveSettings = 2;
+    gWindowFrame = 0;
+    gButtonsField = BUTTONS;
+    gButtonsFieldMore = BUTTONS;
+    gButtonsBattle = BUTTONS2;
+    gButtonsBattleMore = BUTTONS2;
+    gButtonsStandard = 1;
+    gPlayTime = 0;
 }
 
 /* The button for an action. list: 0: in the field, 2: in battle; 1, 3: there for the sticks
@@ -2449,19 +2449,19 @@ void settingsReset(void) {
 s32 buttonForAction(s32 list, s32 action) {
     u32 map;
 
-    if (D_800641C4 == 0) {
+    if (gButtonsStandard == 0) {
         switch (list) {
         case 0:
-            map = D_800641A4;
+            map = gButtonsField;
             break;
         case 1:
-            map = D_800641AC;
+            map = gButtonsBattle;
             break;
         case 2:
-            map = D_800641A8;
+            map = gButtonsFieldMore;
             break;
         case 3:
-            map = D_800641B0;
+            map = gButtonsBattleMore;
             break;
         }
     } else {
@@ -2485,7 +2485,7 @@ void buttonsMap(u16 *pad) {
     u16 out;
     s32 i;
 
-    if (D_8006B479 == 0 || D_8006B479 == 2) {
+    if (gProgramKind == 0 || gProgramKind == 2) {
         list = 0;
     } else {
         list = 2;
@@ -2514,8 +2514,8 @@ void buttonsMap(u16 *pad) {
         }
     }
     for (i = 0; i < 8; i++) {
-        if (*pad & D_800641C8[buttonForAction(list, i)]) {
-            out |= (u16)D_800641C8[i];
+        if (*pad & gButtonBits[buttonForAction(list, i)]) {
+            out |= (u16)gButtonBits[i];
         }
     }
     *pad = out;
@@ -2526,10 +2526,10 @@ u16 buttonsToActions(u16 buttons) {
     u16 pad;
 
     pad = buttons;
-    if (D_800641C0 == 0) {
+    if (gButtonsUnmapped == 0) {
         buttonsMap(&pad);
     }
-    if (D_8006B479 == 2 && D_800641C0 == 0) {
+    if (gProgramKind == 2 && gButtonsUnmapped == 0) {
         if (pad & 0x200) {
             pad = (pad | PAD_OK) & ~0x200;
         }
@@ -2549,12 +2549,12 @@ void sticksSwap(Controller *c) {
     s32 list;
     u8 t;
 
-    if (D_8006B479 == 0 || D_8006B479 == 2) {
+    if (gProgramKind == 0 || gProgramKind == 2) {
         list = 1;
     } else {
         list = 3;
     }
-    if (D_800641C4 == 0 && D_800641C0 == 0 && buttonForAction(list, 0) == 1) {
+    if (gButtonsStandard == 0 && gButtonsUnmapped == 0 && buttonForAction(list, 0) == 1) {
         t = c->stickX;
         c->stickX = c->rightX;
         c->rightX = t;

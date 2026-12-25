@@ -79,7 +79,7 @@ typedef struct {
 } G3;
 
 extern s32 gDepthShift;
-extern s32 D_800A125C;
+extern s32 gMostVerts;
 extern s32 D_801C7FAC;
 extern s32 D_801C7FB0;
 extern u8 D_801C7FB4[];
@@ -317,7 +317,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
     T4 *q4;
     T5 *q5;
 
-    pts = memAlloc(D_800A125C * 8, 1, 1);
+    pts = memAlloc(gMostVerts * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &gVertBuffer);
     d.vx = o->pos.vx >> 12;

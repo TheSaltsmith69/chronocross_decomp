@@ -7,7 +7,7 @@
 enum {
     CMD_RESTART = 1,     /* if it fails, start again with the first one of the list */
     CMD_LID = 2,         /* an open lid counts as a failure */
-    CMD_READY_ON = 4,    /* it is done: data can come again (the callback from D_8008781C) */
+    CMD_READY_ON = 4,    /* it is done: data can come again (the callback from gCdReadyFunc) */
     CMD_READY_OFF = 8    /* it has failed: no data until then */
 };
 typedef struct {
@@ -33,53 +33,53 @@ typedef struct { s32 sector, size; } FatEntry;
 #define DATA_OFFSET 0x24    /* of a SectorBuffer, after the entries */
 
 extern CdCmdList gCdCommands;          /* commands */
-extern CdCmdList D_800878A0;          /* those after an error */
+extern CdCmdList gCdRetryCommands;          /* those after an error */
 extern CdCmdList *gCdList;         /* the list that is running */
-extern void *D_8008781C;              /* callback that is switched off now */
-extern s32 D_8008793C;                /* 1: commands are running */
-extern s32 D_80087908, D_80087948;    /* 1: try again after so many calls of filesLoading */
-extern u32 D_80087944;                /* errors in a row */
+extern void *gCdReadyFunc;              /* callback that is switched off now */
+extern s32 gCdCommandsRun;                /* 1: commands are running */
+extern s32 gCdTryAgain, gCdRetryCalls;    /* 1: try again after so many calls of filesLoading */
+extern u32 gCdErrors;                /* errors in a row */
 
-extern u8 *D_80087950;                /* the DiscSetup: the table of the files, ... */
-extern u16 *D_80087954;               /* ... of the directories: number of the first file, ... */
-extern s32 D_80087958;                /* ... the names on the PC, 0: read from the disc */
-extern s32 D_80087960, D_80087964;    /* their sectors, ... */
-extern s32 D_8008796C, D_80087970;    /* ... sizes */
-extern u16 D_80087974;                /* format of the table */
-extern s32 D_80087898;                /* 1: from the disc, 0: from the PC, -1: from the disc, tables not loaded */
-extern s32 D_80087878, D_8008787C;    /* the directory, its first file */
+extern u8 *gDiscFiles;                /* the DiscSetup: the table of the files, ... */
+extern u16 *gDiscDirectories;               /* ... of the directories: number of the first file, ... */
+extern s32 gDiscPcNames;                /* ... the names on the PC, 0: read from the disc */
+extern s32 gDiscFilesSector, gDiscDirectoriesSector;    /* their sectors, ... */
+extern s32 gDiscFilesSize, gDiscDirectoriesSize;    /* ... sizes */
+extern u16 gDiscFormat;                /* format of the table */
+extern s32 gFilesSource;                /* 1: from the disc, 0: from the PC, -1: from the disc, tables not loaded */
+extern s32 gDirectory, gDirectoryFirst;    /* the directory, its first file */
 
 /* What is loading. */
-extern s32 D_800878F0;                /* files that are left */
+extern s32 gFilesLeft;                /* files that are left */
 extern s32 gCdBytesLeft;                /* bytes of this one that are left */
-extern s32 D_80087930;                /* its number */
-extern s32 D_80087904;                /* the next sector, ... */
-extern u8 D_80087920[4];              /* ... as minute, second, sector */
-extern u8 *D_8008792C;                /* where it goes */
-extern s32 D_800878E8;                /* how */
-extern s32 D_80087928;                /* 1: stop it */
-extern s32 D_80087810[3];             /* start of a sector: its place, the subheader */
-extern u8 D_80087010[SECTOR];         /* what nobody needs */
-extern s32 D_8006B4CC;                /* the file on the PC, -1: none */
+extern s32 gLoadFile;                /* its number */
+extern s32 gCdSector;                /* the next sector, ... */
+extern u8 gCdSectorPos[4];              /* ... as minute, second, sector */
+extern u8 *gLoadDst;                /* where it goes */
+extern s32 gLoadHow;                /* how */
+extern s32 gLoadStop;                /* 1: stop it */
+extern s32 gCdSectorStart[3];             /* start of a sector: its place, the subheader */
+extern u8 gCdSectorRest[SECTOR];         /* what nobody needs */
+extern s32 gPcFile;                /* the file on the PC, -1: none */
 /* Some files: */
-extern FileLoad *D_800878FC;          /* the list, ... */
-extern s32 D_800878EC;                /* ... place in it (with a SectorBuffer: the next entry) */
-extern s32 D_800878F8;                /* first file of the directory */
-extern s32 D_8008791C;                /* files that are left to read */
-extern s32 D_80087910;                /* 1: skip sectors until the next file */
-extern s32 D_80087884;                /* so many sectors are skipped at most, else seek */
+extern FileLoad *gLoadList;          /* the list, ... */
+extern s32 gLoadIndex;                /* ... place in it (with a SectorBuffer: the next entry) */
+extern s32 gLoadDirectoryFirst;                /* first file of the directory */
+extern s32 gFilesToRead;                /* files that are left to read */
+extern s32 gCdSkips;                /* 1: skip sectors until the next file */
+extern s32 gCdMostSkipped;                /* so many sectors are skipped at most, else seek */
 /* The SectorBuffer: */
-extern SectorBuffer *D_80087828;
-extern SectorEntry *D_80087880;
-extern s32 D_80087940;                /* its entries */
-extern s32 D_80087938;                /* number for the next sector that is read, ... */
-extern s32 D_80087900;                /* ... that has arrived, ... */
-extern s32 D_8008789C;                /* ... that is given out */
-extern s16 D_80087924;                /* the next sector of the picture of a movie */
+extern SectorBuffer *gSectorBuffer;
+extern SectorEntry *gSectorEntries;
+extern s32 gSectorCount;                /* its entries */
+extern s32 gSectorNumber;                /* number for the next sector that is read, ... */
+extern s32 gSectorArrived;                /* ... that has arrived, ... */
+extern s32 gSectorGiven;                /* ... that is given out */
+extern s16 gMovieSector;                /* the next sector of the picture of a movie */
 
 /* Counters. */
-extern s32 D_8006B4B4, D_8006B4B8, D_8006B4BC;    /* commands: sent, failed, done */
-extern s32 D_8006B4C0, D_8006B4C4, D_8006B4C8;    /* sectors: all, good, from a wrong place */
+extern s32 gCdCommandsSent, gCdCommandsFailed, gCdCommandsDone;    /* commands: sent, failed, done */
+extern s32 gCdSectorsAll, gCdSectorsGood, gCdSectorsWrong;    /* sectors: all, good, from a wrong place */
 
 void cdListBegin(CdCmdList *, u8 onError);
 s32 cdListAdd(CdCmdList *, u8 cmd, u8 *param, u8 flags);
@@ -111,14 +111,14 @@ void memFree2(void *);                /* free */
 
 /* Start: disc says where the tables of the files are. */
 void discInit(DiscSetup *disc) {
-    *(DiscSetup *)&D_80087950 = *disc;
-    if (D_80087958 == 0 || D_80087958 == -1) {
+    *(DiscSetup *)&gDiscFiles = *disc;
+    if (gDiscPcNames == 0 || gDiscPcNames == -1) {
         while (CdInit() == 0) {}
         CdSetDebug(0);
         CdDataCallback(0);
         CdSyncCallback(0);
         CdReadyCallback(0);
-        D_8008793C = 0;
+        gCdCommandsRun = 0;
         CdControlF(CdlStandby, 0);
         discSetMode(CdlModeSpeed | CdlModeSize1);
         filesWait(0);
@@ -126,23 +126,23 @@ void discInit(DiscSetup *disc) {
     } else {
         PCinit();
     }
-    D_80087884 = 0x10;
-    D_8008793C = 0;
-    D_800878F0 = 0;
+    gCdMostSkipped = 0x10;
+    gCdCommandsRun = 0;
+    gFilesLeft = 0;
     gCdBytesLeft = 0;
-    D_80087828 = 0;
-    D_8006B4CC = -1;
-    D_80087898 = 0;
-    if (D_80087958 == 0) {
-        D_80087898 = 1;
-        sectorsLoad(D_80087960, D_80087950, D_8008796C, 0);
+    gSectorBuffer = 0;
+    gPcFile = -1;
+    gFilesSource = 0;
+    if (gDiscPcNames == 0) {
+        gFilesSource = 1;
+        sectorsLoad(gDiscFilesSector, gDiscFiles, gDiscFilesSize, 0);
         filesWait(0);
-        sectorsLoad(D_80087964, D_80087954, D_80087970, 0);
+        sectorsLoad(gDiscDirectoriesSector, gDiscDirectories, gDiscDirectoriesSize, 0);
         filesWait(0);
     }
-    if (D_80087958 == -1) {
-        D_80087898 = -1;
-        D_80087958 = 0;
+    if (gDiscPcNames == -1) {
+        gFilesSource = -1;
+        gDiscPcNames = 0;
     }
 }
 
@@ -153,7 +153,7 @@ void discStop(void) {
     u8 buf[4];
     filesCancel(0);
     filesWait(0);
-    if (D_80087958 == 0) {
+    if (gDiscPcNames == 0) {
         for (i = 0; i < 4; i++) {
             buf[i] = 0;
         }
@@ -169,9 +169,9 @@ void discStop(void) {
         CdSyncCallback(0);
         CdReadyCallback(0);
     }
-    D_800878F0 = 0;
+    gFilesLeft = 0;
     gCdBytesLeft = 0;
-    D_8008793C = 0;
+    gCdCommandsRun = 0;
 }
 
 /* ... with single speed, and it stops. */
@@ -181,7 +181,7 @@ void discStopSlow(void) {
     u8 buf[4];
     filesCancel(0);
     filesWait(0);
-    if (D_80087958 == 0) {
+    if (gDiscPcNames == 0) {
         for (i = 0; i < 4; i++) {
             buf[i] = 0;
         }
@@ -198,9 +198,9 @@ void discStopSlow(void) {
         CdReadyCallback(0);
         VSync(3);
     }
-    D_800878F0 = 0;
+    gFilesLeft = 0;
     gCdBytesLeft = 0;
-    D_8008793C = 0;
+    gCdCommandsRun = 0;
 }
 
 /* First sector of file n of the disc. */
@@ -208,16 +208,16 @@ s32 discFileSector(s32 n) {
     s32 ret;
     s32 *fat2;
     FatEntry *fat1;
-    switch (D_80087974) {
+    switch (gDiscFormat) {
     case 0:
-        ret = ((D_80087950 + n * 7)[2] << 16) + ((D_80087950 + n * 7)[1] << 8) + (D_80087950 + n * 7)[0];
+        ret = ((gDiscFiles + n * 7)[2] << 16) + ((gDiscFiles + n * 7)[1] << 8) + (gDiscFiles + n * 7)[0];
         break;
     case 1:
-        fat1 = (FatEntry *)D_80087950;
+        fat1 = (FatEntry *)gDiscFiles;
         ret = fat1[n].sector;
         break;
     case 2:
-        fat2 = (s32 *)D_80087950;
+        fat2 = (s32 *)gDiscFiles;
         ret = fat2[n] & 0x7FFFFF;
         break;
     }
@@ -231,17 +231,17 @@ s32 discFileSize(s32 n) {
     s32 unused;
     u32 *fat2;
     FatEntry *fat1;
-    switch (D_80087974) {
+    switch (gDiscFormat) {
     case 0:
-        ret = ((D_80087950 + n * 7)[6] << 24) + ((D_80087950 + n * 7)[5] << 16) +
-              ((D_80087950 + n * 7)[4] << 8) + (D_80087950 + n * 7)[3];
+        ret = ((gDiscFiles + n * 7)[6] << 24) + ((gDiscFiles + n * 7)[5] << 16) +
+              ((gDiscFiles + n * 7)[4] << 8) + (gDiscFiles + n * 7)[3];
         break;
     case 1:
-        fat1 = (FatEntry *)D_80087950;
+        fat1 = (FatEntry *)gDiscFiles;
         ret = fat1[n].size;
         break;
     case 2:
-        fat2 = (u32 *)D_80087950;
+        fat2 = (u32 *)gDiscFiles;
         if (fat2[n] & 0x800000) {
             ret = 0;
         } else {
@@ -254,7 +254,7 @@ s32 discFileSize(s32 n) {
 
 /* First sector of a file of the directory. */
 s32 fileSector(s32 file) {
-    return discFileSector(D_8008787C + file);
+    return discFileSector(gDirectoryFirst + file);
 }
 
 /* Size of a file of the directory; on a developer's machine that of the file on the PC, if there is one. */
@@ -262,7 +262,7 @@ s32 fileSize(s32 file) {
     s32 size;
     s32 fd;
     size = 0;
-    if (D_80087958 != 0) {
+    if (gDiscPcNames != 0) {
         fd = PCopen(fileNameOnPc(file), 0, 0);
         if (fd != -1) {
             size = PClseek(fd, 0, 2);
@@ -270,7 +270,7 @@ s32 fileSize(s32 file) {
         }
     }
     if (size == 0) {
-        size = discFileSize(D_8008787C + file);
+        size = discFileSize(gDirectoryFirst + file);
     }
     return size;
 }
@@ -288,8 +288,8 @@ s16 fileSizeNegative(s32 file) {
 
 /* Name of a file on the PC; 0 if it comes from the disc. */
 char *fileNameOnPc(s32 file) {
-    if (D_80087958 != 0) {
-        return ((char (*)[64])D_80087958)[D_8008787C + file];
+    if (gDiscPcNames != 0) {
+        return ((char (*)[64])gDiscPcNames)[gDirectoryFirst + file];
     } else {
         return 0;
     }
@@ -341,30 +341,30 @@ void discSeekNoWait(s32 sector) {
 
 /* 1: files come from the disc. */
 s32 filesFromDisc(void) {
-    return D_80087898;
+    return gFilesSource;
 }
 
 /* How many files are still loading, or 1 while the drive is busy. After an error this is what tries again: it
  * has to be called again and again. */
 s32 filesLoading(void) {
     s32 ret;
-    ret = D_800878F0;
-    if (D_80087908 != 0) {
-        if (D_80087948 != 0) {
-            D_80087948--;
+    ret = gFilesLeft;
+    if (gCdTryAgain != 0) {
+        if (gCdRetryCalls != 0) {
+            gCdRetryCalls--;
         } else {
             cdListGoOn(0);
         }
     } else {
-        D_80087948 = 0;
+        gCdRetryCalls = 0;
     }
     if (ret == 0) {
-        if (D_80087958 == 0) {
+        if (gDiscPcNames == 0) {
             if (CdDataSync(1) != 0) {
                 ret = 1;
             }
         }
-        if (D_8008793C != 0) {
+        if (gCdCommandsRun != 0) {
             ret = 1;
         }
     }
@@ -422,8 +422,8 @@ s32 cdListSend(CdCmdList *list) {
 /* Send the next one; -1: that was the last. */
 s32 cdListNext(CdCmdList *list) {
     if (list->next < list->count) {
-        D_8008793C = 1;
-        D_8006B4B4++;
+        gCdCommandsRun = 1;
+        gCdCommandsSent++;
         list->next++;
         if (list->cmds[list->next - 1].hasParam != 0) {
             CdControlF(list->cmds[list->next - 1].cmd, (u8 *)&list->cmds[list->next - 1].param);
@@ -439,15 +439,15 @@ s32 cdListNext(CdCmdList *list) {
 /* A command has failed. Do these first: 1: look at the state of the drive and the disc, 2: and pause, 3: and stop the
  * motor. Then it goes on with the list. filesLoading starts it. */
 void cdListRetry(s32 what) {
-    D_80087908 = 1;
+    gCdTryAgain = 1;
     if (gCdList->cmds[gCdList->next - 1].flags & CMD_RESTART) {
         gCdList->next = 0;
     } else if (gCdList->next != 0) {
         gCdList->next--;
     }
     if (what != 0) {
-        D_800878A0.parent = gCdList;
-        gCdList = &D_800878A0;
+        gCdRetryCommands.parent = gCdList;
+        gCdList = &gCdRetryCommands;
         cdListBegin(gCdList, 0);
         switch (what) {
         case 1:
@@ -455,13 +455,13 @@ void cdListRetry(s32 what) {
             cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
             break;
         case 2:
-            D_8008781C = (void *)CdReadyCallback(0);
+            gCdReadyFunc = (void *)CdReadyCallback(0);
             cdListAdd(gCdList, CdlNop, 0, CMD_LID);
             cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
             cdListAdd(gCdList, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
             break;
         case 3:
-            D_8008781C = (void *)CdReadyCallback(0);
+            gCdReadyFunc = (void *)CdReadyCallback(0);
             cdListAdd(gCdList, CdlNop, 0, CMD_LID);
             cdListAdd(gCdList, CdlGetTN, 0, CMD_RESTART);
             cdListAdd(gCdList, CdlPause, 0, CMD_RESTART);
@@ -474,7 +474,7 @@ void cdListRetry(s32 what) {
 
 /* Try again after an error. */
 void cdListGoOn(s32 arg0) {
-    D_80087908 = 0;
+    gCdTryAgain = 0;
     cdListNext(gCdList);
 }
 
@@ -489,20 +489,20 @@ void cdCommandDone(u8 status, u8 *result) {
         err = 1;
     }
     if (err) {
-        D_8006B4B8++;
+        gCdCommandsFailed++;
         if (gCdList->cmds[gCdList->next - 1].flags & CMD_READY_OFF) {
-            D_8008781C = (void *)CdReadyCallback(0);
+            gCdReadyFunc = (void *)CdReadyCallback(0);
         }
         cdListRetry(gCdList->onError);
     } else {
-        D_8006B4BC++;
+        gCdCommandsDone++;
         if (gCdList->cmds[gCdList->next - 1].flags & CMD_READY_ON) {
-            CdReadyCallback(D_8008781C);
+            CdReadyCallback(gCdReadyFunc);
         }
         if (cdListNext(gCdList) != 0) {
             if (gCdList->onError != 0) {
                 CdSyncCallback(0);
-                D_8008793C = 0;
+                gCdCommandsRun = 0;
             } else {
                 gCdList = gCdList->parent;
                 cdListNext(gCdList);
@@ -514,36 +514,36 @@ void cdCommandDone(u8 status, u8 *result) {
 /* File numbers count from this directory now. */
 s32 fileSetDirectory(s32 dir) {
     if (1) {
-        D_8008787C = D_80087954[dir];
-        D_80087878 = dir;
+        gDirectoryFirst = gDiscDirectories[dir];
+        gDirectory = dir;
     } else {
-        D_8008787C = 0;
+        gDirectoryFirst = 0;
         return -1;
     }
-    return D_8008787C;
+    return gDirectoryFirst;
 }
 
 /* The directory that is in use. */
 s32 fileGetDirectory(void) {
-    return D_80087878;
+    return gDirectory;
 }
 
 /* Stop loading. */
 void filesCancel(void) {
     s32 i;
     s32 ret;
-    D_80087928 = 1;
-    if (D_80087958 != 0) {
+    gLoadStop = 1;
+    if (gDiscPcNames != 0) {
         gCdBytesLeft = 0;
-        D_800878F0 = 0;
-        if (D_8006B4CC != -1) {
+        gFilesLeft = 0;
+        if (gPcFile != -1) {
             for (i = 0; i < 4; i++) {
-                ret = PCclose(D_8006B4CC);
+                ret = PCclose(gPcFile);
                 if (ret == 0) {
                     break;
                 }
             }
-            D_8006B4CC = -1;
+            gPcFile = -1;
         }
     }
 }
@@ -573,7 +573,7 @@ void pcFileLoad(s32 file) {
     s32 i;
     s32 ret;
     s32 fd;
-    if (D_80087958 != 0) {
+    if (gDiscPcNames != 0) {
         for (i = 0; i < 4; i++) {
             fd = PCopen(fileNameOnPc(file), 0, 0);
             if (fd != -1) {
@@ -581,9 +581,9 @@ void pcFileLoad(s32 file) {
             }
             pcErrorBar(i, 0xFF, 0, 0);
         }
-        if (D_8008792C != 0) {
+        if (gLoadDst != 0) {
             for (i = 0; i < 4; i++) {
-                ret = PCread(fd, D_8008792C, gCdBytesLeft);
+                ret = PCread(fd, gLoadDst, gCdBytesLeft);
                 if (ret != 0) {
                     break;
                 }
@@ -600,7 +600,7 @@ void pcFileLoad(s32 file) {
             i++;
         }
         gCdBytesLeft = 0;
-        D_800878F0--;
+        gFilesLeft--;
     }
 }
 
@@ -608,31 +608,31 @@ void pcFileLoad(s32 file) {
 void fileLoadPrepare(s32 sector, s32 size, void *dst, FileLoad *list) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        D_80087810[i] = 0;
+        gCdSectorStart[i] = 0;
     }
-    D_80087908 = 0;
-    D_80087948 = 0;
-    D_80087928 = 0;
-    D_80087910 = 0;
-    D_800878EC = 0;
-    D_800878FC = list;
+    gCdTryAgain = 0;
+    gCdRetryCalls = 0;
+    gLoadStop = 0;
+    gCdSkips = 0;
+    gLoadIndex = 0;
+    gLoadList = list;
     if (list != 0) {
-        D_80087930 = D_800878FC[D_800878EC].file;
-        D_8008792C = D_800878FC[D_800878EC].dst;
-        D_80087904 = fileSector(D_80087930);
-        gCdBytesLeft = fileSize(D_80087930);
+        gLoadFile = gLoadList[gLoadIndex].file;
+        gLoadDst = gLoadList[gLoadIndex].dst;
+        gCdSector = fileSector(gLoadFile);
+        gCdBytesLeft = fileSize(gLoadFile);
     } else {
-        D_8008792C = dst;
-        D_80087904 = sector;
+        gLoadDst = dst;
+        gCdSector = sector;
         gCdBytesLeft = size;
     }
-    CdIntToPos(D_80087904, D_80087920);
-    D_80087944 = 0;
+    CdIntToPos(gCdSector, gCdSectorPos);
+    gCdErrors = 0;
 }
 
 /* Load sectors; from the disc only (without a result otherwise). */
 s32 sectorsLoad(s32 sector, void *dst, s32 size, s32 how) {
-    if (D_80087958 != 0) {
+    if (gDiscPcNames != 0) {
         return;
     }
     filesWait(0);
@@ -646,7 +646,7 @@ s32 fileLoad(s32 file, void *dst, s32 how) {
         return -3;
     }
     filesWait(0);
-    D_800878F8 = D_8008787C;
+    gLoadDirectoryFirst = gDirectoryFirst;
     fileLoadPrepare(fileSector(file), fileSize(file), dst, 0);
     return fileLoadStart(file, dst, how);
 }
@@ -654,16 +654,16 @@ s32 fileLoad(s32 file, void *dst, s32 how) {
 /* Start to load the file for which the variables have been set. */
 s32 fileLoadStart(s32 file, void *dst, s32 how) {
     s32 i;
-    D_800878E8 = how;
-    D_80087930 = file;
-    D_800878F0 = 1;
+    gLoadHow = how;
+    gLoadFile = file;
+    gFilesLeft = 1;
     if (how & 0x100) {
         sectorBufferUse(dst);
         sectorBufferClear();
-        if (D_80087958 != 0) {
+        if (gDiscPcNames != 0) {
             for (i = 0; i < 4; i++) {
-                D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
-                if (D_8006B4CC != -1) {
+                gPcFile = PCopen(fileNameOnPc(file), 0, 0);
+                if (gPcFile != -1) {
                     break;
                 }
                 pcErrorBar(i, 0xFF, 0, 0);
@@ -673,20 +673,20 @@ s32 fileLoadStart(s32 file, void *dst, s32 how) {
         CdDataCallback(cdSectorArrived);
         CdReadyCallback(cdSectorToBuffer);
         cdListBegin(&gCdCommands, 2);
-        cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+        cdListAdd(&gCdCommands, CdlSetloc, gCdSectorPos, 0);
         cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
         cdListSend(&gCdCommands);
         return 0;
     }
     if (how & 0x200) {
-        D_800878E8 = (how & 0xFDFF) | 0xA0;
-        D_80087924 = 0;
+        gLoadHow = (how & 0xFDFF) | 0xA0;
+        gMovieSector = 0;
         sectorBufferUse(dst);
         sectorBufferClear();
-        if (D_80087958 != 0) {
+        if (gDiscPcNames != 0) {
             for (i = 0; i < 4; i++) {
-                D_8006B4CC = PCopen(fileNameOnPc(file), 0, 0);
-                if (D_8006B4CC != -1) {
+                gPcFile = PCopen(fileNameOnPc(file), 0, 0);
+                if (gPcFile != -1) {
                     break;
                 }
                 pcErrorBar(i, 0xFF, 0, 0);
@@ -695,14 +695,14 @@ s32 fileLoadStart(s32 file, void *dst, s32 how) {
         }
         return 0;
     }
-    if (D_80087958 != 0) {
+    if (gDiscPcNames != 0) {
         pcFileLoad(file);
         return 0;
     }
     CdDataCallback(0);
     CdReadyCallback(cdSectorToFile);
     cdListBegin(&gCdCommands, 2);
-    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlSetloc, gCdSectorPos, 0);
     cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
     cdListSend(&gCdCommands);
     return 0;
@@ -757,15 +757,15 @@ s32 fileListLoad(FileLoad *list, s32 how) {
         return -3;
     }
     filesWait(0);
-    D_800878F8 = D_8008787C;
+    gLoadDirectoryFirst = gDirectoryFirst;
     fileLoadPrepare(0, 0, 0, list);
-    D_800878E8 = how;
-    D_800878F0 = n;
-    D_8008791C = n;
-    if (D_80087958 != 0) {
+    gLoadHow = how;
+    gFilesLeft = n;
+    gFilesToRead = n;
+    if (gDiscPcNames != 0) {
         for (i = 0; i < n; i++) {
-            pos = D_800878FC[i].file;
-            D_8008792C = D_800878FC[i].dst;
+            pos = gLoadList[i].file;
+            gLoadDst = gLoadList[i].dst;
             gCdBytesLeft = fileSize(pos);
             pcFileLoad(pos);
         }
@@ -774,7 +774,7 @@ s32 fileListLoad(FileLoad *list, s32 how) {
     CdDataCallback(cdListSectorArrived);
     CdReadyCallback(cdSectorToList);
     cdListBegin(&gCdCommands, 2);
-    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlSetloc, gCdSectorPos, 0);
     cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
     cdListSend(&gCdCommands);
     return 0;
@@ -782,47 +782,47 @@ s32 fileListLoad(FileLoad *list, s32 how) {
 
 /* A sector has come (callback): one file. */
 void cdSectorToFile(u8 status, u8 *result) {
-    D_8006B4C0++;
+    gCdSectorsAll++;
     if (status == CdlDataReady) {
-        if (D_80087928 != 0) {
+        if (gLoadStop != 0) {
             goto done;
         }
         if (gCdBytesLeft >= SECTOR) {
-            CdGetSector(D_80087810, 3);
-            CdGetSector(D_8008792C, SECTOR / 4);
+            CdGetSector(gCdSectorStart, 3);
+            CdGetSector(gLoadDst, SECTOR / 4);
         } else if (gCdBytesLeft > 0) {
-            CdGetSector(D_80087810, 3);
-            CdGetSector(D_8008792C, (gCdBytesLeft + 3) / 4);
-            CdGetSector(D_80087010, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
+            CdGetSector(gCdSectorStart, 3);
+            CdGetSector(gLoadDst, (gCdBytesLeft + 3) / 4);
+            CdGetSector(gCdSectorRest, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
         }
-        if (CdPosToInt((u8 *)D_80087810) != D_80087904) {
-            D_8006B4C8++;
+        if (CdPosToInt((u8 *)gCdSectorStart) != gCdSector) {
+            gCdSectorsWrong++;
             goto retry;
         }
-        D_8006B4C4++;
-        D_8008792C += SECTOR;
+        gCdSectorsGood++;
+        gLoadDst += SECTOR;
         gCdBytesLeft -= SECTOR;
-        D_80087904++;
+        gCdSector++;
         if (gCdBytesLeft <= 0) {
         done:
             CdReadyCallback(0);
             gCdBytesLeft = 0;
             discSeekNoWait(0);
-            D_800878F0 = 0;
+            gFilesLeft = 0;
             return;
         }
     } else {
     retry:
-        D_80087944++;
+        gCdErrors++;
         gCdList->next = 1;
-        CdIntToPos(D_80087904, D_80087920);
-        gCdList->cmds[0].param = *(s32 *)D_80087920;
+        CdIntToPos(gCdSector, gCdSectorPos);
+        gCdList->cmds[0].param = *(s32 *)gCdSectorPos;
         CdSyncCallback(cdCommandDone);
-        if (D_80087944 < 4) {
+        if (gCdErrors < 4) {
             cdListRetry(gCdList->onError);
         } else {
-            D_80087948 = 0x1E;
-            D_80087944 = 0;
+            gCdRetryCalls = 0x1E;
+            gCdErrors = 0;
             cdListRetry(3);
         }
     }
@@ -833,42 +833,42 @@ void cdSectorToBuffer(u8 status, u8 *result) {
     s32 i;
     u16 *ent;
     s32 idx;
-    D_8006B4C0++;
+    gCdSectorsAll++;
     if (status == CdlDataReady) {
-        if (D_80087928 != 0) {
+        if (gLoadStop != 0) {
             CdReadyCallback(0);
             CdDataCallback(0);
             gCdBytesLeft = 0;
             discSeekNoWait(0);
-            D_800878F0 = 0;
+            gFilesLeft = 0;
             return;
         }
         if (gCdBytesLeft > 0) {
-            for (i = 0; i < (u32)D_80087940; i++) {
-                ent = D_80087880[D_800878EC];
-                idx = D_800878EC;
-                D_800878EC++;
-                if (D_800878EC >= (u32)D_80087940) {
-                    D_800878EC = 0;
+            for (i = 0; i < (u32)gSectorCount; i++) {
+                ent = gSectorEntries[gLoadIndex];
+                idx = gLoadIndex;
+                gLoadIndex++;
+                if (gLoadIndex >= (u32)gSectorCount) {
+                    gLoadIndex = 0;
                 }
                 if (ent[SECTOR_STATE] == 0) {
                     break;
                 }
             }
             if (ent[SECTOR_STATE] == 0) {
-                CdGetSector(D_80087810, 3);
-                if (CdPosToInt((u8 *)D_80087810) != D_80087904) {
-                    D_8006B4C8++;
-                    CdGetSector(D_80087010, SECTOR / 4);
+                CdGetSector(gCdSectorStart, 3);
+                if (CdPosToInt((u8 *)gCdSectorStart) != gCdSector) {
+                    gCdSectorsWrong++;
+                    CdGetSector(gCdSectorRest, SECTOR / 4);
                     goto retry;
                 }
                 gCdBytesLeft -= SECTOR;
-                ent[SECTOR_NUMBER] = D_80087938;
+                ent[SECTOR_NUMBER] = gSectorNumber;
                 ent[SECTOR_STATE] = 1;
-                D_80087938++;
-                CdGetSector(D_8008792C + idx * SECTOR, SECTOR / 4);
-                D_8006B4C4++;
-                D_80087904++;
+                gSectorNumber++;
+                CdGetSector(gLoadDst + idx * SECTOR, SECTOR / 4);
+                gCdSectorsGood++;
+                gCdSector++;
             } else {
                 goto retry;
             }
@@ -880,17 +880,17 @@ void cdSectorToBuffer(u8 status, u8 *result) {
             return;
         }
     } else {
-        D_80087944++;
+        gCdErrors++;
     retry:
         gCdList->next = 1;
-        CdIntToPos(D_80087904, D_80087920);
-        gCdList->cmds[0].param = *(s32 *)D_80087920;
+        CdIntToPos(gCdSector, gCdSectorPos);
+        gCdList->cmds[0].param = *(s32 *)gCdSectorPos;
         CdSyncCallback(cdCommandDone);
-        if (D_80087944 < 4) {
+        if (gCdErrors < 4) {
             cdListRetry(gCdList->onError);
         } else {
-            D_80087948 = 0x1E;
-            D_80087944 = 0;
+            gCdRetryCalls = 0x1E;
+            gCdErrors = 0;
             cdListRetry(3);
         }
     }
@@ -900,82 +900,82 @@ void cdSectorToBuffer(u8 status, u8 *result) {
 void cdSectorToList(u8 status, u8 *result) {
     s32 pos;
     u32 start;
-    D_8006B4C0++;
+    gCdSectorsAll++;
     if (status == CdlDataReady) {
-        if (D_80087928 != 0) {
+        if (gLoadStop != 0) {
             CdReadyCallback(0);
             CdDataCallback(0);
             gCdBytesLeft = 0;
             discSeekNoWait(0);
-            D_8008791C = 0;
-            D_800878F0 = 0;
+            gFilesToRead = 0;
+            gFilesLeft = 0;
             return;
         }
-        if (D_80087910 == 0) {
+        if (gCdSkips == 0) {
             if (gCdBytesLeft >= SECTOR) {
-                CdGetSector(D_80087810, 3);
-                CdGetSector(D_8008792C, SECTOR / 4);
+                CdGetSector(gCdSectorStart, 3);
+                CdGetSector(gLoadDst, SECTOR / 4);
             } else if (gCdBytesLeft > 0) {
-                CdGetSector(D_80087810, 3);
-                CdGetSector(D_8008792C, (gCdBytesLeft + 3) / 4);
-                CdGetSector(D_80087010, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
+                CdGetSector(gCdSectorStart, 3);
+                CdGetSector(gLoadDst, (gCdBytesLeft + 3) / 4);
+                CdGetSector(gCdSectorRest, SECTOR / 4 - (gCdBytesLeft + 3) / 4);
             }
-            if (CdPosToInt((u8 *)D_80087810) != D_80087904) {
-                D_8006B4C8++;
+            if (CdPosToInt((u8 *)gCdSectorStart) != gCdSector) {
+                gCdSectorsWrong++;
                 goto retry;
             }
         }
-        D_8006B4C4++;
-        D_8008792C += SECTOR;
+        gCdSectorsGood++;
+        gLoadDst += SECTOR;
         gCdBytesLeft -= SECTOR;
-        D_80087904++;
+        gCdSector++;
         if (gCdBytesLeft <= 0) {
-            D_800878EC++;
-            pos = D_800878FC[D_800878EC].file;
-            D_8008792C = D_800878FC[D_800878EC].dst;
-            if (pos >= 0 && D_8008792C != 0) {
-                start = discFileSector(D_800878F8 + pos);
-                gCdBytesLeft = discFileSize(D_800878F8 + pos);
-                if (start > D_80087904 && D_80087904 + D_80087884 >= start) {
-                    D_80087910 = 1;
-                    gCdBytesLeft = (D_80087904 - start) * SECTOR;
-                    D_800878EC--;
-                } else if (start == D_80087904) {
-                    D_80087910 = 0;
-                    D_8008791C--;
+            gLoadIndex++;
+            pos = gLoadList[gLoadIndex].file;
+            gLoadDst = gLoadList[gLoadIndex].dst;
+            if (pos >= 0 && gLoadDst != 0) {
+                start = discFileSector(gLoadDirectoryFirst + pos);
+                gCdBytesLeft = discFileSize(gLoadDirectoryFirst + pos);
+                if (start > gCdSector && gCdSector + gCdMostSkipped >= start) {
+                    gCdSkips = 1;
+                    gCdBytesLeft = (gCdSector - start) * SECTOR;
+                    gLoadIndex--;
+                } else if (start == gCdSector) {
+                    gCdSkips = 0;
+                    gFilesToRead--;
                 } else {
-                    D_80087910 = 0;
-                    D_80087904 = start;
-                    CdIntToPos(D_80087904, D_80087920);
-                    D_8008781C = (void *)CdReadyCallback(0);
+                    gCdSkips = 0;
+                    gCdSector = start;
+                    CdIntToPos(gCdSector, gCdSectorPos);
+                    gCdReadyFunc = (void *)CdReadyCallback(0);
                     CdSyncCallback(cdCommandDone);
                     cdListBegin(&gCdCommands, 2);
                     cdListAdd(&gCdCommands, CdlPause, 0, CMD_READY_ON | CMD_RESTART);
-                    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+                    cdListAdd(&gCdCommands, CdlSetloc, gCdSectorPos, 0);
                     cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
                     cdListSend(&gCdCommands);
-                    D_8008791C--;
+                    gFilesToRead--;
                 }
             } else {
                 gCdBytesLeft = 0;
                 CdReadyCallback(0);
                 discSeekNoWait(0);
-                D_8008791C = 0;
-                D_800878F0 = 0;
+                gFilesToRead = 0;
+                gFilesLeft = 0;
             }
         }
     } else {
     retry:
-        D_80087944++;
+        gCdErrors++;
         gCdList->next = 1;
-        CdIntToPos(D_80087904, D_80087920);
-        gCdList->cmds[0].param = *(s32 *)D_80087920;
+        CdIntToPos(gCdSector, gCdSectorPos);
+        gCdList->cmds[0].param = *(s32 *)gCdSectorPos;
         CdSyncCallback(cdCommandDone);
-        if (D_80087944 < 4) {
+        if (gCdErrors < 4) {
             cdListRetry(gCdList->onError);
         } else {
-            D_80087948 = 0x1E;
-            D_80087944 = 0;
+            gCdRetryCalls = 0x1E;
+            gCdErrors = 0;
             cdListRetry(3);
         }
     }
@@ -986,45 +986,45 @@ void cdSectorArrived(u8 status, s32 result) {
     s16 i;
     u16 *p;
     s32 unused;
-    p = D_80087880[0];
-    for (i = 0; i < (u32)D_80087940; i++) {
-        if (p[SECTOR_STATE] == 1 && p[SECTOR_NUMBER] == D_80087900) {
+    p = gSectorEntries[0];
+    for (i = 0; i < (u32)gSectorCount; i++) {
+        if (p[SECTOR_STATE] == 1 && p[SECTOR_NUMBER] == gSectorArrived) {
             break;
         }
         p += 4;
     }
-    if (i == D_80087940) {
+    if (i == gSectorCount) {
         return;
     }
-    D_80087900++;
+    gSectorArrived++;
     p[SECTOR_STATE] = 3;
-    if (gCdBytesLeft <= 0 && D_800878F0 < 2) {
+    if (gCdBytesLeft <= 0 && gFilesLeft < 2) {
         CdDataCallback(0);
-        D_800878F0 = 0;
+        gFilesLeft = 0;
     }
 }
 
 /* The same for a list of files. */
 void cdListSectorArrived(u8 status, s32 result) {
-    D_800878F0 = D_8008791C;
+    gFilesLeft = gFilesToRead;
 }
 
 /* Use this SectorBuffer, ... */
 SectorBuffer *sectorBufferUse(SectorBuffer *buffer) {
     s32 n;
     SectorBuffer *p;
-    D_80087828 = buffer;
-    p = D_80087828;
+    gSectorBuffer = buffer;
+    p = gSectorBuffer;
     n = p->count;
     if (n == 0) {
         return 0;
     }
-    D_8008792C = (u8 *)p + n * 8 + DATA_OFFSET;
-    D_80087880 = p->entries;
-    D_80087940 = n;
-    D_80087938 = 0;
-    D_80087900 = 0;
-    D_8008789C = 0;
+    gLoadDst = (u8 *)p + n * 8 + DATA_OFFSET;
+    gSectorEntries = p->entries;
+    gSectorCount = n;
+    gSectorNumber = 0;
+    gSectorArrived = 0;
+    gSectorGiven = 0;
     return p;
 }
 
@@ -1034,10 +1034,10 @@ s32 sectorBufferClear(void) {
     s32 n;
     SectorBuffer *p;
     u16 *ent;
-    if (D_80087828 == 0) {
+    if (gSectorBuffer == 0) {
         return -1;
     }
-    p = D_80087828;
+    p = gSectorBuffer;
     n = p->count;
     ent = p->entries[0];
     for (i = 0; i < n; i++) {
@@ -1059,21 +1059,21 @@ u8 *sectorNext(void) {
     u8 *data;
     u16 *ent;
     s32 idx;
-    if (D_80087828 == 0) {
+    if (gSectorBuffer == 0) {
         return 0;
     }
-    p = D_80087828;
+    p = gSectorBuffer;
     n = p->count;
     data = (u8 *)p + n * 8 + DATA_OFFSET;
     ent = p->entries[0];
-    if (D_80087958 != 0) {
-        if (D_8006B4CC != -1 && D_800878F0 > 0) {
-            for (i = 0; i < (u32)D_80087940; i++) {
-                ent = D_80087880[D_800878EC];
-                idx = D_800878EC;
-                D_800878EC++;
-                if (D_800878EC >= (u32)D_80087940) {
-                    D_800878EC = 0;
+    if (gDiscPcNames != 0) {
+        if (gPcFile != -1 && gFilesLeft > 0) {
+            for (i = 0; i < (u32)gSectorCount; i++) {
+                ent = gSectorEntries[gLoadIndex];
+                idx = gLoadIndex;
+                gLoadIndex++;
+                if (gLoadIndex >= (u32)gSectorCount) {
+                    gLoadIndex = 0;
                 }
                 if (ent[SECTOR_STATE] == 0) {
                     break;
@@ -1085,7 +1085,7 @@ u8 *sectorNext(void) {
             ent[SECTOR_STATE] = 3;
             data += idx * SECTOR;
             for (i = 0; i < 4; i++) {
-                ret = PCread(D_8006B4CC, data, SECTOR);
+                ret = PCread(gPcFile, data, SECTOR);
                 if (ret != 0) {
                     break;
                 }
@@ -1095,14 +1095,14 @@ u8 *sectorNext(void) {
             if (gCdBytesLeft <= 0) {
                 gCdBytesLeft = 0;
                 for (i = 0; i < 4; i++) {
-                    ret = PCclose(D_8006B4CC);
+                    ret = PCclose(gPcFile);
                     if (ret == 0) {
                         break;
                     }
                     pcErrorBar(i, 0, 0, 0xFF);
                 }
-                D_8006B4CC = -1;
-                D_800878F0 = 0;
+                gPcFile = -1;
+                gFilesLeft = 0;
             }
             return data;
         } else {
@@ -1110,7 +1110,7 @@ u8 *sectorNext(void) {
         }
     } else {
         for (i = 0; i < n; i++) {
-            if (ent[SECTOR_STATE] == 3 && ent[SECTOR_NUMBER] == D_8008789C) {
+            if (ent[SECTOR_STATE] == 3 && ent[SECTOR_NUMBER] == gSectorGiven) {
                 break;
             }
             ent += 4;
@@ -1119,7 +1119,7 @@ u8 *sectorNext(void) {
             return 0;
         }
     }
-    D_8008789C++;
+    gSectorGiven++;
     return data + i * SECTOR;
 }
 
@@ -1131,13 +1131,13 @@ u16 sectorFree(u8 *piece) {
     u8 *data;
     u16 *ent;
     u16 ret;
-    if (D_80087828 == 0) {
+    if (gSectorBuffer == 0) {
         return 0;
     }
     if (piece == 0) {
         return 0;
     }
-    p = D_80087828;
+    p = gSectorBuffer;
     n = p->count;
     data = (u8 *)p + n * 8 + DATA_OFFSET;
     ent = p->entries[0];
@@ -1152,12 +1152,12 @@ s32 sectorsDiffer(s32 first, s32 n, s32 state) {
     s32 i;
     u16 *ent;
     for (i = 0; i < n; i++) {
-        ent = D_80087880[first];
+        ent = gSectorEntries[first];
         if (ent[SECTOR_STATE] != state) {
             return 1;
         }
         first++;
-        if ((u32)first > D_80087940) {
+        if ((u32)first > gSectorCount) {
             return 1;
         }
     }
@@ -1169,10 +1169,10 @@ void sectorsJoinFree(s32 i) {
     u16 *ent;
     u16 *ent2;
     s16 n;
-    ent = D_80087880[i];
+    ent = gSectorEntries[i];
     n = ent[SECTOR_LENGTH];
-    if (n + i < (u32)D_80087940) {
-        ent2 = D_80087880[(n + i)];
+    if (n + i < (u32)gSectorCount) {
+        ent2 = gSectorEntries[(n + i)];
         if (ent2[SECTOR_STATE] == 0) {
             ent[SECTOR_LENGTH] = ent[SECTOR_LENGTH] + ent2[SECTOR_LENGTH];
         }
@@ -1186,9 +1186,9 @@ typedef struct {
     u16 frame;           /* and the next two bytes */
     u8 pA[0x16];
 } SectorHeader;
-extern SectorHeader *D_8008790C;      /* the headers of the picture, ... */
-extern u8 *D_80087820;                /* ... its data */
-extern s16 D_80087936, D_80087934;    /* how many it has, its number */
+extern SectorHeader *gMovieHeaders;      /* the headers of the picture, ... */
+extern u8 *gMovieData;                /* ... its data */
+extern s16 gMovieSectors, gMoviePicture;    /* how many it has, its number */
 
 /* The next picture of a movie; 1: it is not there yet. The headers of its sectors come first, then the data without
  * gaps. From the disc: another part of the program fills the buffer. */
@@ -1201,93 +1201,93 @@ s32 movieNextPicture(u8 **dataOut, SectorHeader **headerOut) {
     SectorHeader *hdr;
     s32 rem;
     u16 *e;
-    if (D_80087828 == 0) {
+    if (gSectorBuffer == 0) {
         return 1;
     }
-    p = D_80087828;
+    p = gSectorBuffer;
     n = p->count;
     data = (u8 *)p + n * 8 + DATA_OFFSET;
     ent = p->entries[0];
-    if (D_80087958 != 0 && D_8006B4CC != -1 && D_800878F0 > 0) {
-        if (D_80087924 == 0) {
+    if (gDiscPcNames != 0 && gPcFile != -1 && gFilesLeft > 0) {
+        if (gMovieSector == 0) {
             i = 0;
-            while (i < (u32)D_80087940) {
-                e = D_80087880[i];
+            while (i < (u32)gSectorCount) {
+                e = gSectorEntries[i];
                 if (e[SECTOR_STATE] == 0) {
                     break;
                 }
                 i += e[SECTOR_LENGTH];
             }
-            if (i < (u32)D_80087940) {
-                if (D_800878E8 & 8) {
-                    PCread(D_8006B4CC, D_80087010, 8);
-                    if (D_80087010[0] == 1) {
-                        PClseek(D_8006B4CC, 0x918, 1);
+            if (i < (u32)gSectorCount) {
+                if (gLoadHow & 8) {
+                    PCread(gPcFile, gCdSectorRest, 8);
+                    if (gCdSectorRest[0] == 1) {
+                        PClseek(gPcFile, 0x918, 1);
                         goto end;
                     }
                 }
-                D_8008790C = (SectorHeader *)&data[i * SECTOR];
-                hdr = D_8008790C;
-                PCread(D_8006B4CC, (u8 *)hdr, 0x20);
-                D_80087936 = hdr->nsectors;
-                D_80087934 = hdr->frame;
-                if (e[SECTOR_LENGTH] < D_80087936) {
-                    if (D_800878E8 & 8) {
-                        PClseek(D_8006B4CC, -0x28, 1);
+                gMovieHeaders = (SectorHeader *)&data[i * SECTOR];
+                hdr = gMovieHeaders;
+                PCread(gPcFile, (u8 *)hdr, 0x20);
+                gMovieSectors = hdr->nsectors;
+                gMoviePicture = hdr->frame;
+                if (e[SECTOR_LENGTH] < gMovieSectors) {
+                    if (gLoadHow & 8) {
+                        PClseek(gPcFile, -0x28, 1);
                     } else {
-                        PClseek(D_8006B4CC, -0x20, 1);
+                        PClseek(gPcFile, -0x20, 1);
                     }
                     goto end;
                 }
-                e[SECTOR_NUMBER] = D_80087938;
+                e[SECTOR_NUMBER] = gSectorNumber;
                 e[SECTOR_STATE] = 3;
-                rem = e[SECTOR_LENGTH] - D_80087936;
+                rem = e[SECTOR_LENGTH] - gMovieSectors;
                 if (rem >= 3) {
-                    e[SECTOR_LENGTH] = D_80087936 + 1;
-                    e[(D_80087936 + 1) * 4 + SECTOR_LENGTH] = rem - 1;
-                    e[(D_80087936 + 1) * 4 + SECTOR_STATE] = 0;
-                    sectorsJoinFree(D_80087936 + 1);
+                    e[SECTOR_LENGTH] = gMovieSectors + 1;
+                    e[(gMovieSectors + 1) * 4 + SECTOR_LENGTH] = rem - 1;
+                    e[(gMovieSectors + 1) * 4 + SECTOR_STATE] = 0;
+                    sectorsJoinFree(gMovieSectors + 1);
                 }
-                D_80087938++;
-                D_80087820 = data + i * SECTOR + D_80087936 * 32;
-                PCread(D_8006B4CC, D_80087820, (SECTOR - 0x20));
-                if (D_800878E8 & 8) {
-                    PClseek(D_8006B4CC, 0x118, 1);
+                gSectorNumber++;
+                gMovieData = data + i * SECTOR + gMovieSectors * 32;
+                PCread(gPcFile, gMovieData, (SECTOR - 0x20));
+                if (gLoadHow & 8) {
+                    PClseek(gPcFile, 0x118, 1);
                 }
                 gCdBytesLeft -= SECTOR;
-                D_800878EC = i;
-                D_80087924++;
+                gLoadIndex = i;
+                gMovieSector++;
             }
         } else {
-            if (D_800878E8 & 8) {
-                PCread(D_8006B4CC, D_80087010, 8);
-                if (D_80087010[0] == 1) {
-                    PClseek(D_8006B4CC, 0x918, 1);
+            if (gLoadHow & 8) {
+                PCread(gPcFile, gCdSectorRest, 8);
+                if (gCdSectorRest[0] == 1) {
+                    PClseek(gPcFile, 0x918, 1);
                     goto end;
                 }
             }
-            D_800878EC++;
-            e = D_80087880[D_800878EC];
-            e[SECTOR_NUMBER] = D_80087938;
+            gLoadIndex++;
+            e = gSectorEntries[gLoadIndex];
+            e[SECTOR_NUMBER] = gSectorNumber;
             e[SECTOR_STATE] = 3;
-            D_80087938++;
-            hdr = &D_8008790C[D_80087924];
-            PCread(D_8006B4CC, (u8 *)hdr, 0x20);
-            PCread(D_8006B4CC, D_80087820 + D_80087924 * (SECTOR - 0x20), (SECTOR - 0x20));
-            if (D_800878E8 & 8) {
-                PClseek(D_8006B4CC, 0x118, 1);
+            gSectorNumber++;
+            hdr = &gMovieHeaders[gMovieSector];
+            PCread(gPcFile, (u8 *)hdr, 0x20);
+            PCread(gPcFile, gMovieData + gMovieSector * (SECTOR - 0x20), (SECTOR - 0x20));
+            if (gLoadHow & 8) {
+                PClseek(gPcFile, 0x118, 1);
             }
             gCdBytesLeft -= SECTOR;
-            D_80087924++;
-            if (D_80087924 >= D_80087936) {
-                D_80087924 = 0;
+            gMovieSector++;
+            if (gMovieSector >= gMovieSectors) {
+                gMovieSector = 0;
             }
         }
     }
 end:
     *headerOut = 0;
     for (i = 0; i < n; i++) {
-        if (ent[SECTOR_STATE] == 3 && ent[SECTOR_NUMBER] == D_8008789C) {
+        if (ent[SECTOR_STATE] == 3 && ent[SECTOR_NUMBER] == gSectorGiven) {
             break;
         }
         ent += 4;
@@ -1301,7 +1301,7 @@ end:
     if (sectorsDiffer(i, hdr->nsectors, 3) != 0) {
         return 1;
     }
-    D_8008789C += hdr->nsectors;
+    gSectorGiven += hdr->nsectors;
     return 0;
 }
 
@@ -1315,13 +1315,13 @@ u16 moviePictureFree(u8 *picture) {
     u16 *ent;
     u16 ret;
     SectorHeader *hdr;
-    if (D_80087828 == 0) {
+    if (gSectorBuffer == 0) {
         return 1;
     }
     if (picture == 0) {
         return 0;
     }
-    p = D_80087828;
+    p = gSectorBuffer;
     n = p->count;
     data = (u8 *)p + n * 8 + DATA_OFFSET;
     ent = p->entries[0];
@@ -1405,12 +1405,12 @@ void *pcFileRead(char *name, s32 *sizeOut) {
 }
 
 /* A file with pictures that goes to the VRAM while it is loading, see imagesLoad: */
-extern s16 D_80087826, D_80087894;    /* the way to place a picture; the colors */
-extern u16 D_8008788C, D_8008788E, D_80087888, D_8008788A;    /* ... and where */
-extern s32 D_8008782C;                /* pictures that are left */
-extern u16 D_80087890, D_80087892, D_80087824;    /* the next piece: x, y, width; ... */
-extern u16 *D_80087918;               /* ... heights, one piece per sector */
-extern s32 D_80087914;                /* pieces that are left, 0: the next picture starts */
+extern s16 gPictureHow, gPictureClutHow;    /* the way to place a picture; the colors */
+extern u16 gPictureX, gPictureY, gPictureClutX, gPictureClutY;    /* ... and where */
+extern s32 gPicturesLeft;                /* pictures that are left */
+extern u16 gPieceX, gPieceY, gPieceWidth;    /* the next piece: x, y, width; ... */
+extern u16 *gPieceHeights;               /* ... heights, one piece per sector */
+extern s32 gPiecesLeft;                /* pieces that are left, 0: the next picture starts */
 
 /* Load a file with pictures; each sector goes to the VRAM when it comes. picHow and clutHow: see imagesLoad.
  * -3: nothing to do, -6: the file on the PC cannot be closed (bug: this never comes, see below). */
@@ -1422,30 +1422,30 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
         return -3;
     }
     filesWait(0);
-    D_800878F8 = D_8008787C;
+    gLoadDirectoryFirst = gDirectoryFirst;
     fileLoadPrepare(fileSector(file), fileSize(file), buffer, 0);
-    D_800878E8 = how;
-    D_80087930 = file;
-    D_800878F0 = 1;
+    gLoadHow = how;
+    gLoadFile = file;
+    gFilesLeft = 1;
     sectorBufferUse(buffer);
     sectorBufferClear();
-    D_80087826 = picHow;
-    D_8008788C = x;
-    D_8008788E = y;
-    D_80087894 = clutHow;
-    D_80087888 = clutX;
-    D_8008788A = clutY;
-    D_8008782C = 0;
-    D_80087890 = 0;
-    D_80087892 = 0;
-    D_80087824 = 0;
-    D_80087918 = 0;
-    D_80087914 = 0;
-    if (D_80087958 != 0) {
+    gPictureHow = picHow;
+    gPictureX = x;
+    gPictureY = y;
+    gPictureClutHow = clutHow;
+    gPictureClutX = clutX;
+    gPictureClutY = clutY;
+    gPicturesLeft = 0;
+    gPieceX = 0;
+    gPieceY = 0;
+    gPieceWidth = 0;
+    gPieceHeights = 0;
+    gPiecesLeft = 0;
+    if (gDiscPcNames != 0) {
         name = fileNameOnPc(file);
         for (i = 0; i < 4; i++) {
-            D_8006B4CC = PCopen(name, 0, 0);
-            if (D_8006B4CC != -1) {
+            gPcFile = PCopen(name, 0, 0);
+            if (gPcFile != -1) {
                 break;
             }
             pcErrorBar(i, 0xFF, 0, 0);
@@ -1454,14 +1454,14 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
             while (1) {
                 imagesSectorFromPc(0, 0);
                 imagesSectorArrived(0, 0);
-                if (D_800878F0 <= 0) {
+                if (gFilesLeft <= 0) {
                     break;
                 }
             }
         }
         {
             for (i = 0; i < 4; i++) {
-                i = PCclose(D_8006B4CC);    /* bug: -1 starts the loop again, for ever */
+                i = PCclose(gPcFile);    /* bug: -1 starts the loop again, for ever */
                 if (i == 0) {
                     break;
                 }
@@ -1471,14 +1471,14 @@ s32 imagesLoadFile(s32 file, SectorBuffer *buffer, s32 how, s16 picHow, s16 x, s
         if (i != 0) {
             return -6;
         }
-        D_800878F0 = 0;
+        gFilesLeft = 0;
         gCdBytesLeft = 0;
         return 0;
     }
     CdDataCallback(imagesSectorArrived);
     CdReadyCallback(cdSectorToBuffer);
     cdListBegin(&gCdCommands, 2);
-    cdListAdd(&gCdCommands, CdlSetloc, D_80087920, 0);
+    cdListAdd(&gCdCommands, CdlSetloc, gCdSectorPos, 0);
     cdListAdd(&gCdCommands, CdlReadN, 0, CMD_RESTART);
     cdListSend(&gCdCommands);
     return 0;
@@ -1492,87 +1492,87 @@ void imagesSectorArrived(u8 status, u8 *result) {
     u8 *ptr;
     u16 *hdr;
     RECT rect;
-    e = D_80087880[0];
-    for (i = 0; i < (u32)D_80087940; i++) {
-        if (e[SECTOR_STATE] == 1 && e[SECTOR_NUMBER] == D_80087900) {
+    e = gSectorEntries[0];
+    for (i = 0; i < (u32)gSectorCount; i++) {
+        if (e[SECTOR_STATE] == 1 && e[SECTOR_NUMBER] == gSectorArrived) {
             break;
         }
         e += 4;
     }
-    if (i == D_80087940) {
+    if (i == gSectorCount) {
         return;
     }
-    D_80087900++;
+    gSectorArrived++;
     e[SECTOR_STATE] = 2;
-    ptr = &D_8008792C[i * SECTOR];
-    if (D_80087914 == 0) {
+    ptr = &gLoadDst[i * SECTOR];
+    if (gPiecesLeft == 0) {
         tag = *((s32 *)ptr)++;
         hdr = (u16 *)ptr;
         if (tag != 0x1200 && tag != 0x1201) {
             goto stop;
         }
         if (tag == 0x1200) {
-            switch (D_80087826) {
+            switch (gPictureHow) {
             case 1:
-                D_80087890 = D_8008788C + hdr[2];
-                D_80087892 = D_8008788E + hdr[3];
+                gPieceX = gPictureX + hdr[2];
+                gPieceY = gPictureY + hdr[3];
                 break;
             case 2:
-                D_80087890 = D_8008788C + hdr[0] + hdr[2];
-                D_80087892 = D_8008788E + hdr[1] + hdr[3];
+                gPieceX = gPictureX + hdr[0] + hdr[2];
+                gPieceY = gPictureY + hdr[1] + hdr[3];
                 break;
             default:
-                D_80087890 = hdr[0] + hdr[2];
-                D_80087892 = hdr[1] + hdr[3];
+                gPieceX = hdr[0] + hdr[2];
+                gPieceY = hdr[1] + hdr[3];
                 break;
             }
         }
         if (tag == 0x1201) {
-            switch (D_80087894) {
+            switch (gPictureClutHow) {
             case 1:
-                D_80087890 = D_80087888 + hdr[2];
-                D_80087892 = D_8008788A + hdr[3];
+                gPieceX = gPictureClutX + hdr[2];
+                gPieceY = gPictureClutY + hdr[3];
                 break;
             case 2:
-                D_80087890 = D_80087888 + hdr[0] + hdr[2];
-                D_80087892 = D_8008788A + hdr[1] + hdr[3];
+                gPieceX = gPictureClutX + hdr[0] + hdr[2];
+                gPieceY = gPictureClutY + hdr[1] + hdr[3];
                 break;
             default:
-                D_80087890 = hdr[0] + hdr[2];
-                D_80087892 = hdr[1] + hdr[3];
+                gPieceX = hdr[0] + hdr[2];
+                gPieceY = hdr[1] + hdr[3];
                 break;
             }
         }
         ptr += 8;
         hdr = (u16 *)ptr;
-        D_80087824 = hdr[0];
+        gPieceWidth = hdr[0];
         ptr += 8;
-        if (D_8008782C == 0) {
-            D_8008782C = *(s32 *)ptr;
+        if (gPicturesLeft == 0) {
+            gPicturesLeft = *(s32 *)ptr;
         }
         ptr += 4;
-        D_80087914 = *((s32 *)ptr)++;
-        D_80087918 = (u16 *)ptr;
+        gPiecesLeft = *((s32 *)ptr)++;
+        gPieceHeights = (u16 *)ptr;
         return;
     }
-    rect.x = D_80087890;
-    rect.y = D_80087892;
-    rect.w = D_80087824;
-    rect.h = *D_80087918;
+    rect.x = gPieceX;
+    rect.y = gPieceY;
+    rect.w = gPieceWidth;
+    rect.h = *gPieceHeights;
     LoadImage(&rect, (u32 *)ptr);
-    D_80087892 += *D_80087918++;
-    D_80087914--;
-    if (D_80087914 <= 0) {
-        D_80087914 = 0;
-        D_8008782C--;
-        for (i = 0; i < (u32)D_80087940; i++) {
-            D_80087880[i][SECTOR_STATE] = 0;
-            D_80087880[i][SECTOR_NUMBER] = 0;
+    gPieceY += *gPieceHeights++;
+    gPiecesLeft--;
+    if (gPiecesLeft <= 0) {
+        gPiecesLeft = 0;
+        gPicturesLeft--;
+        for (i = 0; i < (u32)gSectorCount; i++) {
+            gSectorEntries[i][SECTOR_STATE] = 0;
+            gSectorEntries[i][SECTOR_NUMBER] = 0;
         }
-        if (D_8008782C <= 0) {
+        if (gPicturesLeft <= 0) {
         stop:
             CdDataCallback(0);
-            D_800878F0 = 0;
+            gFilesLeft = 0;
             return;
         }
     }
@@ -1586,12 +1586,12 @@ void imagesSectorFromPc(u8 status, u8 *result) {
     s32 idx;
     s32 ret;
     if (gCdBytesLeft > 0) {
-        for (i = 0; i < (u32)D_80087940; i++) {
-            ent = D_80087880[D_800878EC];
-            idx = D_800878EC;
-            D_800878EC++;
-            if (D_800878EC >= (u32)D_80087940) {
-                D_800878EC = 0;
+        for (i = 0; i < (u32)gSectorCount; i++) {
+            ent = gSectorEntries[gLoadIndex];
+            idx = gLoadIndex;
+            gLoadIndex++;
+            if (gLoadIndex >= (u32)gSectorCount) {
+                gLoadIndex = 0;
             }
             if (ent[SECTOR_STATE] == 0) {
                 break;
@@ -1599,18 +1599,18 @@ void imagesSectorFromPc(u8 status, u8 *result) {
         }
         if (ent[SECTOR_STATE] == 0) {
             gCdBytesLeft -= SECTOR;
-            ent[SECTOR_NUMBER] = D_80087938;
+            ent[SECTOR_NUMBER] = gSectorNumber;
             ent[SECTOR_STATE] = 1;
-            D_80087938++;
+            gSectorNumber++;
             for (i = 0; i < 4; i++) {
-                ret = PCread(D_8006B4CC, D_8008792C + idx * SECTOR, SECTOR);
+                ret = PCread(gPcFile, gLoadDst + idx * SECTOR, SECTOR);
                 if (ret != 0) {
                     break;
                 }
                 pcErrorBar(i, 0, 0xFF, 0);
             }
-            D_8006B4C4++;
-            D_80087904++;
+            gCdSectorsGood++;
+            gCdSector++;
         }
     }
     if (gCdBytesLeft <= 0) {

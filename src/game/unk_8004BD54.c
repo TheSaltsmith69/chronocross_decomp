@@ -5,7 +5,7 @@
 
 #define SPU_VOICE(voice) ((u16 *)(0x1F801C00 + voice * 16))
 
-extern u32 D_8008E3B4;                       /* gSoundStream.hwVoices */
+extern u32 gStreamVoices;                       /* gSoundStream.hwVoices */
 extern s32 SpuGetVoiceEnvelope(s32 voice, s16 *out);
 extern void SpuSetNoiseClock(s32 clock);
 void voiceTakeAway(SoundTrack *ch, u32 voice);
@@ -324,8 +324,8 @@ void trackUpdateFades(SoundTrack *ch, u32 bit, s32 isSound) {
     }
 }
 
-extern u32 D_8008E390;                       /* halftones for all songs << 16, see songTranspose */
-extern s16 D_8006B808;                       /* D_8006B708[0x80], for mono: 0.71 */
+extern u32 gTranspose;                       /* halftones for all songs << 16, see songTranspose */
+extern s16 gPanMono;                       /* gPanTable[0x80], for mono: 0.71 */
 
 /* The next values of the waves, then volume and pitch of the voice: for a track of a song, ... */
 void trackUpdateVoice(SoundTrack *ch, u32 bit) {
@@ -399,15 +399,15 @@ void trackUpdateVoice(SoundTrack *ch, u32 bit) {
         v = (ch->pan >> 8) + ch->panWobble;
         v = (v + gSong->pan.h.hi - 0x40) & 0xFF;
         if (gSoundState.mode & 2) {
-            ch->voice.left = ch->voice.right = (vol * D_8006B808) >> 15;
+            ch->voice.left = ch->voice.right = (vol * gPanMono) >> 15;
         } else {
-            ch->voice.left = (vol * D_8006B708[v]) >> 15;
-            ch->voice.right = (vol * D_8006B708[v ^ 0xFF]) >> 15;
+            ch->voice.left = (vol * gPanTable[v]) >> 15;
+            ch->voice.right = (vol * gPanTable[v ^ 0xFF]) >> 15;
         }
     }
     if (f & TRACK_PITCH_MOD) {
         d = (ch - 1)->voice.pitch + ch->vibrato + ch->slide.h.hi;
-        v = D_8008E390 & 0xFF0000;
+        v = gTranspose & 0xFF0000;
         if (v != 0) {
             v >>= 16;
             if (v < 0x80) {
@@ -420,7 +420,7 @@ void trackUpdateVoice(SoundTrack *ch, u32 bit) {
         ch->voice.changed |= VOICE_PITCH;
     } else if (ch->voice.changed & VOICE_PITCH) {
         d = ch->pitch + ch->vibrato + ch->slide.h.hi;
-        v = D_8008E390 & 0xFF0000;
+        v = gTranspose & 0xFF0000;
         if (v != 0) {
             v >>= 16;
             if (v < 0x80) {
@@ -503,10 +503,10 @@ void soundUpdateVoice(SoundTrack *ch, u32 bit) {
             v &= 0xFF;
         }
         if (gSoundState.mode & 2) {
-            ch->voice.left = ch->voice.right = (vol * D_8006B808) >> 15;
+            ch->voice.left = ch->voice.right = (vol * gPanMono) >> 15;
         } else {
-            ch->voice.left = (vol * D_8006B708[v]) >> 15;
-            ch->voice.right = (vol * D_8006B708[v ^ 0xFF]) >> 15;
+            ch->voice.left = (vol * gPanTable[v]) >> 15;
+            ch->voice.right = (vol * gPanTable[v ^ 0xFF]) >> 15;
         }
     }
     if (f & TRACK_PITCH_MOD) {
@@ -551,7 +551,7 @@ s32 voiceSteal(s32 important) {
     }
     best = 0x7FFF;
     idx = NVOICES;
-    p = &D_8008AC00[i];
+    p = &gVoices[i];
     do {
         if (p->envelope < best) {
             best = p->envelope;
@@ -563,7 +563,7 @@ s32 voiceSteal(s32 important) {
     if (best == 0x7FFF) {
         return NVOICES;
     }
-    voiceTakeAway(D_80087980, idx);
+    voiceTakeAway(gSongTracks, idx);
     return idx;
 }
 
@@ -576,7 +576,7 @@ s32 voiceFindFree(s32 important) {
     } else {
         i = gSong->firstVoice;
     }
-    e = &D_8008AC00[i];
+    e = &gVoices[i];
     while (e->envelope != 0) {
         i++;
         if (i >= NVOICES) {
@@ -600,7 +600,7 @@ void voicesStartNotes(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
         if (mask & bit) {
             trackUpdateVoice(ch, bit);
             if (ch->voice.changed != 0) {
-                if (D_8008BF04 & bit) {
+                if (gMutedTracks & bit) {
                     ch->voice.right = 0;
                     ch->voice.left = 0;
                 }
@@ -622,12 +622,12 @@ void voicesStartNotes(SoundTrack *ch, u32 mask, u32 fixed, u32 *out_) {
                         }
                         *out |= 1 << v;
                         ch->voice.hw = v;
-                        D_8008AC00[v].envelope = 0x7FFF;
+                        gVoices[v].envelope = 0x7FFF;
                     }
                 start:
                     if (ch->voice.hw < NVOICES) {
                         voiceWriteAll(ch->voice.hw, &ch->voice, ch->voice.scale);
-                        D_8008E408[ch->voice.hw] = gSong;
+                        gVoiceSongs[ch->voice.hw] = gSong;
                         gSoundState.changed |= 0x100;
                     }
                 } else {
@@ -653,7 +653,7 @@ void voiceTakeAway(SoundTrack *ch, u32 voice) {
         }
     }
     if (gOldSong != 0) {
-        ch = D_8008ABF4;
+        ch = gOldSongTracks;
         for (i = 0; i < 32; i++, ch++) {
             if (voice == ch->voice.hw) {
                 ch->voice.hw = NVOICES;
@@ -673,14 +673,14 @@ void voicesReadLevels(u32 used) {
     if (t != NULL) {
         mask |= t->tracks & t->fixed;
     }
-    e = D_8008AC00;
+    e = gVoices;
     for (i = 0; i < NVOICES; i++, e++) {
         if (mask & (1 << i)) {
             e->envelope = 0x7FFF;
         } else {
             SpuGetVoiceEnvelope(i, &e->envelope);
             if (e->envelope == 0) {
-                voiceTakeAway(D_80087980, i);
+                voiceTakeAway(gSongTracks, i);
             }
         }
     }
@@ -689,9 +689,9 @@ void voicesReadLevels(u32 used) {
 /* The volume of the old song during a crossfade, only for the time of soundUpdateSpu; ... */
 void songOldVolumeSet(Song *song, SoundTrack *tracks) {
     s32 v;
-    D_8008BE58.saved = v = song->volume.w;
+    gOldSongFade.saved = v = song->volume.w;
     v >>= 16;
-    v *= D_8008BE58.volume >> 8;
+    v *= gOldSongFade.volume >> 8;
     v /= 127;
     v <<= 8;
     song->volume.w = v;
@@ -699,7 +699,7 @@ void songOldVolumeSet(Song *song, SoundTrack *tracks) {
 
 /* ... then its own again. */
 void songOldVolumeRestore(Song *song, SoundTrack *tracks) {
-    song->volume.w = D_8008BE58.saved;
+    song->volume.w = gOldSongFade.saved;
 }
 
 #define IMPORTANT(song) (*(volatile u32 *)&(song)->important)    /* FAKE: volatile, only to read it again */
@@ -719,49 +719,49 @@ void soundUpdateSpu(void) {
     u32 x, y, on, m, bit, t1, t2, t3;
     SoundTrack *p;
 
-    m = gSound.playing | gSound.paused | D_8008E3B4;
+    m = gSound.playing | gSound.paused | gStreamVoices;
     r = 0;
     if ((gSong->tracks & gSong->noteOn) || (gOldSong != 0 && (gOldSong->tracks & gOldSong->noteOn))) {
         voicesReadLevels(m);
     }
     if (gOldSong != 0) {
         if (gSoundState.mode & 0x100) {
-            songOldVolumeSet(gOldSong, D_8008ABF4);
+            songOldVolumeSet(gOldSong, gOldSongTracks);
         }
         /* The important tracks of the old song, then of the new one, then the others of both. */
         gSong = gOldSong;
         x = gSong->tracks & gSong->notes & ~(gSong->fixed & m);
         y = x & gSong->fixed & ~m;
         t1 = x & IMPORTANT(gSong);
-        START_IMPORTANT(D_8008ABF4, t1, y, x);
-        gSong = &D_8008ACC0;
+        START_IMPORTANT(gOldSongTracks, t1, y, x);
+        gSong = &gSongMain;
         on = gSong->tracks & gSong->notes & ~(gSong->fixed & (y | m));
         m = on & gSong->fixed & ~(y | m);
         t2 = on & IMPORTANT(gSong);
-        START_IMPORTANT(D_80087980, t2, m, on);
+        START_IMPORTANT(gSongTracks, t2, m, on);
         do { /* FAKE: only steers register allocation */
             if (x != 0) {
                 gSong = gOldSong;
                 y &= ~m;
-                voicesStartNotes(D_8008ABF4, x, y, &r);
+                voicesStartNotes(gOldSongTracks, x, y, &r);
                 gSong->noteOn = 0;
-                gSong = &D_8008ACC0;
+                gSong = &gSongMain;
             }
         } while (0);
         if (on != 0) {
-            voicesStartNotes(D_80087980, on, m, &r);
+            voicesStartNotes(gSongTracks, on, m, &r);
             gSong->noteOn = 0;
         }
         if (gSoundState.mode & 0x100) {
-            songOldVolumeRestore(gOldSong, D_8008ABF4);
+            songOldVolumeRestore(gOldSong, gOldSongTracks);
         }
     } else {
         on = gSong->tracks & gSong->notes & ~(gSong->fixed & m);
         m = on & gSong->fixed & ~m;
         t3 = on & IMPORTANT(gSong);
-        START_IMPORTANT(D_80087980, t3, m, on);
+        START_IMPORTANT(gSongTracks, t3, m, on);
         if (on != 0) {
-            voicesStartNotes(D_80087980, on, m, &r);
+            voicesStartNotes(gSongTracks, on, m, &r);
             gSong->noteOn = 0;
         }
     }
@@ -769,7 +769,7 @@ void soundUpdateSpu(void) {
     if (on != 0) {
         r |= gSound.noteOn;
         bit = 0x1000;
-        p = D_80089E40;
+        p = gSoundTracks;
         do {
             if (on & bit) {
                 soundUpdateVoice(p, bit);
@@ -795,12 +795,12 @@ void soundUpdateSpu(void) {
         gSoundState.changed &= ~0x10;
     }
     if (on & 0x100) { /* gOldSong can be 0 here: it reads the start of the memory, but voicesOfSongs does not use that. */
-        voicesOfSongs(&D_8008E478.noise, gOldSong->noise, gSong->noise, gSound.noise);
-        voicesOfSongs(&D_8008E478.reverb, gOldSong->reverb, gSong->reverb, gSound.reverb);
-        voicesOfSongs(&D_8008E478.pitchMod, gOldSong->pitchMod, gSong->pitchMod, gSound.pitchMod);
-        spuSetReverbVoices(D_8008E478.reverb);
-        spuSetNoiseVoices(D_8008E478.noise);
-        spuSetPitchModVoices(D_8008E478.pitchMod);
+        voicesOfSongs(&gVoiceEffects.noise, gOldSong->noise, gSong->noise, gSound.noise);
+        voicesOfSongs(&gVoiceEffects.reverb, gOldSong->reverb, gSong->reverb, gSound.reverb);
+        voicesOfSongs(&gVoiceEffects.pitchMod, gOldSong->pitchMod, gSong->pitchMod, gSound.pitchMod);
+        spuSetReverbVoices(gVoiceEffects.reverb);
+        spuSetNoiseVoices(gVoiceEffects.noise);
+        spuSetPitchModVoices(gVoiceEffects.pitchMod);
         gSoundState.changed &= ~0x100;
     }
     if (r != 0) {
@@ -833,27 +833,27 @@ void voicesEndNotes(void) {
     u32 act = gSound.playing | gSound.paused;
     s1 = 0;
     acc = 0;
-    keep = ~(act | D_8008E3B4);
+    keep = ~(act | gStreamVoices);
     if (gOldSong != 0) {
         s1 = gOldSong->noteOff;
         if (s1 & gOldSong->important) {
-            voicesOfTracks(D_8008ABF4, &acc, s1 & gOldSong->important, keep);
+            voicesOfTracks(gOldSongTracks, &acc, s1 & gOldSong->important, keep);
             gOldSong->noteOff &= ~gOldSong->important;
             s1 &= ~gOldSong->important;
         }
     }
     s0 = gSong->noteOff;
     if (s0 & gSong->important) {
-        voicesOfTracks(D_80087980, &acc, s0 & gSong->important, keep);
+        voicesOfTracks(gSongTracks, &acc, s0 & gSong->important, keep);
         gSong->noteOff &= ~gSong->important;
         s0 &= ~gSong->important;
     }
     if (gOldSong != 0 && s1 != 0) {
-        voicesOfTracks(D_8008ABF4, &acc, s1, keep);
+        voicesOfTracks(gOldSongTracks, &acc, s1, keep);
         gOldSong->noteOff = 0;
     }
     if (s0 != 0) {
-        voicesOfTracks(D_80087980, &acc, s0, keep);
+        voicesOfTracks(gSongTracks, &acc, s0, keep);
         gSong->noteOff = 0;
     }
     acc |= gSound.noteOff;
@@ -872,24 +872,24 @@ void voicesOfSongs(u32 *out, u32 m1, u32 m0, u32 extra) {
     u32 act = gSound.playing | gSound.paused;
     s1 = 0;
     acc = 0;
-    keep = ~(act | D_8008E3B4);
+    keep = ~(act | gStreamVoices);
     if (gOldSong != 0) {
         s1 = gOldSong->tracks & m1;
         if (s1 & gOldSong->important) {
-            voicesOfTracks(D_8008ABF4, &acc, s1 & gOldSong->important, keep);
+            voicesOfTracks(gOldSongTracks, &acc, s1 & gOldSong->important, keep);
             s1 &= ~gOldSong->important;
         }
     }
     s0 = gSong->tracks & m0;
     if (s0 & gSong->important) {
-        voicesOfTracks(D_80087980, &acc, s0 & gSong->important, keep);
+        voicesOfTracks(gSongTracks, &acc, s0 & gSong->important, keep);
         s0 &= ~gSong->important;
     }
     if (gOldSong != 0 && s1 != 0) {
-        voicesOfTracks(D_8008ABF4, &acc, s1, keep);
+        voicesOfTracks(gOldSongTracks, &acc, s1, keep);
     }
     if (s0 != 0) {
-        voicesOfTracks(D_80087980, &acc, s0, keep);
+        voicesOfTracks(gSongTracks, &acc, s0, keep);
     }
     acc |= extra;
     *out = acc;

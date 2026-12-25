@@ -36,7 +36,7 @@ void groundDraw(Ground *g, u32 *ot) {
         c.b = g->color.b;
         gGroundDepth = gGroundDepthNext;
         gGroundColor = *(s32 *)&c;
-        if (D_8006B30C != 0) {
+        if (gFogOn != 0) {
             groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
             if (g->flags & 0x8000) {
                 groundDrawCellsFineFog(g->cells, ot, box);
@@ -67,7 +67,7 @@ void groundDrawWithHole(Ground *g, u32 *ot, s16 *box) {
     c.b = g->color.b;
     gGroundDepth = gGroundDepthNext;
     gGroundColor = *(s32 *)&c;
-    if (D_8006B30C != 0) {
+    if (gFogOn != 0) {
         groundDrawFlatFog(g->verts, g->nprims4, g->prims4, ot);
         if (g->flags & 0x8000) {
             groundDrawCellsFineFog(g->cells, ot, box);
@@ -1251,7 +1251,7 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     w.vx += gCameraMatrix->t[0];
     w.vy += gCameraMatrix->t[1];
     w.vz += gCameraMatrix->t[2];
-    h = D_8006B230;
+    h = gCameraLens;
     if (__builtin_abs(w.vz) < h >> 2) {
         w.vz = h >> 2;
     }
@@ -1269,8 +1269,8 @@ s32 numberFindPlace(BattleChar *c, DVECTOR *o, s32 len) {
     if (v[0].vy < -0x5A) {
         v[0].vy = -0x5A;
     }
-    o->vx = v[0].vx << D_1F800000;
-    o->vy = v[0].vy << D_1F800000;
+    o->vx = v[0].vx << gGteShift;
+    o->vy = v[0].vy << gGteShift;
     r.w = len * 11;
     r.h = 12;
     r.x = v[0].vx - r.w;
@@ -1439,7 +1439,7 @@ void bgDecoreOff(void) {
             genSetOff(g, 1);
         }
     }
-    D_8006B440 = 1;
+    gTimeShifterNow = 1;
     gBgDecoreOn = 0;
 }
 
@@ -1456,7 +1456,7 @@ void bgDecoreOn(void) {
             genSetOff(g, 0);
         }
     }
-    D_8006B440 = 0;
+    gTimeShifterNow = 0;
 }
 
 /* There is never another one in the list of all. */
@@ -1517,7 +1517,7 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     Actor *t = b->actor;
     s32 r;
 
-    D_8006B22C = 0;
+    gCameraRoll = 0;
     actorAttachPoint(t, 3, &q, &m);
     if (t == o) {
         actorAttachPoint(o, 2, &p, &m);
@@ -1540,9 +1540,9 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     if (speed != 0) {
         cameraMoveTo(&p, &q, 0x200, speed);
     } else {
-        D_8006B21C.vx = q.vx;
-        D_8006B21C.vy = q.vy;
-        D_8006B21C.vz = q.vz;
+        gCameraLookAt.vx = q.vx;
+        gCameraLookAt.vy = q.vy;
+        gCameraLookAt.vz = q.vz;
         gCameraPos.vx = p.vx;
         gCameraPos.vy = p.vy;
         gCameraPos.vz = p.vz;
@@ -1554,7 +1554,7 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
 void battleVSync(void) {
     s32 m;
 
-    if (D_8006B47C == 0 || (m = D_8006B47D) == 1) {
+    if (gFrameVblanks == 0 || (m = gFrameVblanksLeft) == 1) {
         m = 0;
     }
     VSync(m);
@@ -1640,7 +1640,7 @@ void actionPrepare(void) {
         if (p->b2F != 0x3F && p->b2F != 0) {
             t = resourceFind(0x25, (gActionBit << 24) + 0x30306863); /* "ch00", "ch01" ... */
             if (t != 0) {
-                D_8006AF54 = unpackNew(resourceData(t), 1);
+                gEffectModel = unpackNew(resourceData(t), 1);
                 if (p->h18 > 0x40) {
                     soundPlayByName(0x6E69736D, 0x100, 0x80, 0x7F); /* "msin" */
                 } else {
@@ -1649,7 +1649,7 @@ void actionPrepare(void) {
             }
         }
         semaphoreUp();
-        gOldMostVerts = D_800A125C;
+        gOldMostVerts = gMostVerts;
     }
 }
 
@@ -1661,12 +1661,12 @@ void actionLoadEffect(void) {
     s32 i;
     u8 c;
 
-    if (D_8006AF54 != 0) {
+    if (gEffectModel != 0) {
         name = 0x30306863;
         name += gActionBit << 24;
-        fileOpen(D_8006AF54);
+        fileOpen(gEffectModel);
         i = 1;
-        fileUseAll(D_8006AF54);
+        fileUseAll(gEffectModel);
         timelineStartByName(name);
         fightersFaceEachOther();
         h = resourceFind(0x10, name);
@@ -1683,7 +1683,7 @@ void actionLoadEffect(void) {
     }
     if (getAction() != 0 && getAction()->kind == 2) {
         effectLoad(lookupCaster(0)->hE - 1);
-        if (D_8006AF54 == 0) {
+        if (gEffectModel == 0) {
             effectStartWhenLoaded();
         }
     }
@@ -1711,16 +1711,16 @@ found:
     } else {
         actionPrepare();
     }
-    if (D_8006B476 == 0) {
-        SetStack(D_80043A20);
+    if (gBigStackUses == 0) {
+        SetStack(gBigStackTop);
     }
-    D_8006B476++;
+    gBigStackUses++;
     actionLoadEffect();
-    if (--D_8006B476 == 0) {
+    if (--gBigStackUses == 0) {
         ResetStack();
     }
-    if (D_8006B476 < 0) {
-        D_8006B476 = 0;
+    if (gBigStackUses < 0) {
+        gBigStackUses = 0;
     }
     charsSetFog(0);
 }
@@ -1738,7 +1738,7 @@ void actionRestore(void) {
     c = lookupCaster(0);
     if (getAction() != 0 && getAction()->kind == 2) {
         gGroundDepthNext = 100;
-        D_800A125C = gOldMostVerts;
+        gMostVerts = gOldMostVerts;
         if (gBgDecoreOn == 0) {
             songFade(0, 0x60, 0x7F);
         }
@@ -1776,16 +1776,16 @@ void actionRestore(void) {
 
 /* Run actionRestore on its own stack; nested calls keep the current one. */
 void actionEnd(void) {
-    if (D_8006B476 == 0) {
-        SetStack(D_80043A20);
+    if (gBigStackUses == 0) {
+        SetStack(gBigStackTop);
     }
-    D_8006B476++;
+    gBigStackUses++;
     actionRestore();
-    D_8006B476--;
-    if (D_8006B476 == 0) {
+    gBigStackUses--;
+    if (gBigStackUses == 0) {
         ResetStack();
     }
-    if (D_8006B476 < 0) {
-        D_8006B476 = 0;
+    if (gBigStackUses < 0) {
+        gBigStackUses = 0;
     }
 }

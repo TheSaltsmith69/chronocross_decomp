@@ -37,16 +37,16 @@ typedef struct {
     Script script;
 } ScriptResource;
 
-extern u32 D_8006AEB0[];                /* 10, 100, 1000, ... */
-extern char D_8006AED4[];               /* the digits */
-extern SchedulerTask *D_8006AEE4;       /* all scripts that run */
-extern s16 D_8006B476;                  /* how many calls use the big stack */
-extern u8 D_8006B47C;                   /* a frame takes at least so many vertical blanks */
-extern u8 D_8006B238;                   /* the files of an attack are in memory */
-extern s32 D_8007EC1C;                  /* color of the text of dbgPrintf */
-extern SchedulerTask *D_8007E9E0;       /* the script that was started last */
+extern u32 gDecimalPlaces[];                /* 10, 100, 1000, ... */
+extern char gHexDigits[];               /* the digits */
+extern SchedulerTask *gTimelines;       /* all scripts that run */
+extern s16 gBigStackUses;                  /* how many calls use the big stack */
+extern u8 gFrameVblanks;                   /* a frame takes at least so many vertical blanks */
+extern u8 gAttackLoaded;                   /* the files of an attack are in memory */
+extern s32 gDbgColor;                  /* color of the text of dbgPrintf */
+extern SchedulerTask *gTimelineLast;       /* the script that was started last */
 extern Controller gControllers[];
-extern u8 D_80043A20[];                 /* top of the big stack */
+extern u8 gBigStackTop[];                 /* top of the big stack */
 /* Of the developers' tools, not on the disc. */
 extern s32 D_80347F34;
 extern void *D_803DEFD0;                /* the script in their editor */
@@ -83,7 +83,7 @@ static inline void num2str(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
         val = val - val * 2; /* FAKE: -val; one more use decides the registers */
         max--;
     }
-    tbl = D_8006AEB0;
+    tbl = gDecimalPlaces;
     q = &tbl[max];
     while (val = (u32)val % *q, max > 0) {
         q--;
@@ -140,7 +140,7 @@ void formatText(char *out, ...) {
             case 'c':
                 ap++;
                 v = ap[-1];
-                D_8007EC1C = v;
+                gDbgColor = v;
                 break;
             case 'B':
                 ap++;
@@ -186,7 +186,7 @@ void formatText(char *out, ...) {
 nz:
                 for (; i != 8; i++) {
                     n++;
-                    *p++ = D_8006AED4[v >> 28];
+                    *p++ = gHexDigits[v >> 28];
                     v <<= 4;
                 }
                 *p = 0;
@@ -261,7 +261,7 @@ void numberToText(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
         val = -val;
         max--;
     }
-    tbl = D_8006AEB0;
+    tbl = gDecimalPlaces;
     q = &tbl[max];
     while (val = (u32)val % *q, max > 0) {
         q--;
@@ -323,12 +323,12 @@ INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", errorPrint);
 
 /* End all scripts. */
 void timelinesEndAll(void) {
-    SchedulerTask *t = D_8006AEE4;
+    SchedulerTask *t = gTimelines;
 
     while (t != NULL) {
         timelineRemove(t);
         taskFree(t);
-        t = D_8006AEE4;
+        t = gTimelines;
     }
 }
 
@@ -338,13 +338,13 @@ void timelineEnd(Resource *script) {
 
     if (script == NULL) {
         shakeStop();
-        D_8006B454 = 0;
-        D_8006B47B = 0;
-        D_8006B47C = 0;
-        D_8006B238 = 0;
+        gBlurOn = 0;
+        gSlowMotion = 0;
+        gFrameVblanks = 0;
+        gAttackLoaded = 0;
     }
 restart:
-    for (t = D_8006AEE4; t != NULL; t = t->next) {
+    for (t = gTimelines; t != NULL; t = t->next) {
         if (script == NULL) {
             if (script->name == NAME_LOOP) { /* bug: t->name is meant; this reads from address 4, so "loop" ends as well */
                 continue;
@@ -360,7 +360,7 @@ restart:
 
 /* Does a script with this name run? 0: any but "loop". */
 s32 timelineIsRunning(s32 name) {
-    SchedulerTask *t = D_8006AEE4;
+    SchedulerTask *t = gTimelines;
 
     if (t == NULL) {
         return 0;
@@ -385,17 +385,17 @@ s32 timelineIsRunning(s32 name) {
 
 /* Run the script that was started last, on the big stack. */
 void timelineRunLast(void) {
-    if (D_8006B476 == 0) {
-        pushStack(D_80043A20);
+    if (gBigStackUses == 0) {
+        pushStack(gBigStackTop);
     }
-    D_8006B476++;
-    timelineFrame(D_8007E9E0);
-    D_8006B476--;
-    if (D_8006B476 == 0) {
+    gBigStackUses++;
+    timelineFrame(gTimelineLast);
+    gBigStackUses--;
+    if (gBigStackUses == 0) {
         popStack();
     }
-    if (D_8006B476 < 0) {
-        D_8006B476 = 0;
+    if (gBigStackUses < 0) {
+        gBigStackUses = 0;
     }
 }
 
@@ -422,13 +422,13 @@ SchedulerTask *timelineStart(Script *script, s32 name) {
     t->command = commands;
     t->first = commands;
     timelineAdd(t);
-    D_8007E9E0 = t;
+    gTimelineLast = t;
     return t;
 }
 
 /* ... the same, ... */
 SchedulerTask *timelineStart2(void *script, s32 name) {
-    return D_8007E9E0 = timelineStart(script, name);
+    return gTimelineLast = timelineStart(script, name);
 }
 
 /* ... and do its first commands at once, ... */
@@ -447,23 +447,23 @@ void timelineStartByName(s32 name) {
 
 /* Put it in the list of those that run, ... */
 void timelineAdd(SchedulerTask *t) {
-    SchedulerTask *old = D_8006AEE4;
+    SchedulerTask *old = gTimelines;
 
-    D_8006AEE4 = t;
+    gTimelines = t;
     t->next = old;
 }
 
 /* ... take it out. */
 void timelineRemove(SchedulerTask *t) {
     SchedulerTask *prev = NULL;
-    SchedulerTask *cur = D_8006AEE4;
+    SchedulerTask *cur = gTimelines;
 
     while (cur != NULL) {
         if (cur == t) {
             if (prev != NULL) {
                 prev->next = cur->next;
             } else {
-                D_8006AEE4 = cur->next;
+                gTimelines = cur->next;
             }
             break;
         }
@@ -494,7 +494,7 @@ void timelineFrame(SchedulerTask *t) {
     ScriptCommand *q;
     ScriptCommand *c = t->command;
 
-    D_8006AEE8 = t;
+    gTimelineNow = t;
     t->wait -= gFrames;
     script = t->data;
     t->time += gFrames;
@@ -566,13 +566,13 @@ end:
                 t->smallMotor = 0;
             }
         }
-        D_8006AEE8 = t;
+        gTimelineNow = t;
         if (t->wait == 0) {
             while (c != NULL) {
                 t->wait += c->wait;
                 switch (c->code) {
                 default:
-                    D_8006AEE8 = t;
+                    gTimelineNow = t;
                     effectRunCommand(c->code, (EffectMsg *)c);
                     break;
                 case EFC_FRAME_BLOCK:
@@ -632,7 +632,7 @@ end:
                             n++;
                         } else {
                             last = q;
-                            D_8006AEE8 = t;
+                            gTimelineNow = t;
                             effectRunCommand(q->code, (EffectMsg *)q);
                         }
                         if (last->wait != 0) {
@@ -645,7 +645,7 @@ end:
                     while (1) {
                         if (q->code == EFC_GEN) {
                             if (i == 0) {
-                                D_8006AEE8 = t;
+                                gTimelineNow = t;
                                 effectRunCommand(q->code, (EffectMsg *)q);
                                 break;
                             }

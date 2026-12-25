@@ -91,14 +91,14 @@ void programStart(void) {
             i++;
         }
     }
-    if (D_8006B480 != 0 && (D_8006B480->flags & 1)) {
-        actorUpdateMotion(D_8006B480);
+    if (gActorMadeLast != 0 && (gActorMadeLast->flags & 1)) {
+        actorUpdateMotion(gActorMadeLast);
     }
 }
 
 void programFrame(void) {
-    if ((D_8006B480 != NULL) && (D_8006B480->flags & 1)) {
-        actorUpdateMotion(D_8006B480);
+    if ((gActorMadeLast != NULL) && (gActorMadeLast->flags & 1)) {
+        actorUpdateMotion(gActorMadeLast);
     }
 }
 

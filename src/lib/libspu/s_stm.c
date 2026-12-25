@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 D_8006ADA0;
-extern s32 D_8006AE2C;
+extern s32 _spu_trans_mode;
+extern s32 _spu_transMode;
 void SpuSetTransferMode(s32 mode) {
     s32 v;
     switch (mode) {
@@ -15,6 +15,6 @@ void SpuSetTransferMode(s32 mode) {
         v = 0;
         break;
     }
-    D_8006ADA0 = mode;
-    D_8006AE2C = v;
+    _spu_trans_mode = mode;
+    _spu_transMode = v;
 }

@@ -426,7 +426,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - **Library code: extra `nop` after `mflo`.** PsyQ objects have none when the next instruction uses the quotient of a signed `div`;
   `expand_div` in `tools/aspsx_delay_slots.py` now handles signed and unsigned (ratan2, SetFogNearFar).
 - Three zero words at the end of a library object: `__asm__(".word 0, 0, 0");` (SetFogNearFar).
-- Offsets into the middle of a table (`D_80063598[a]`) are the real table with a constant taken off the index: `D_80064598[a - 0x800]`.
+- Offsets into the middle of a table (`D_80063598[a]`) are the real table with a constant taken off the index: `gSinTable[a - 0x800]`.
 - A variable that shares its register with an earlier, finished one is often the same variable: `x = f->next; ... x = h; ... x = h->next;`
   (memMoveUp).
 - A counter set with `move s3,zero` while another register already holds 0: the other variables have a different type, for example

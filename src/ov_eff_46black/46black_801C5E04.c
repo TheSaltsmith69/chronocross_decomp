@@ -130,7 +130,7 @@ typedef struct {
     u16 uv3, pad3;
 } Pk6;
 
-extern u8 D_8006B30C;
+extern u8 gFogOn;
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
 extern u8 D_801C8DA4[];
@@ -569,7 +569,7 @@ void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s1);
     SetRotMatrix(gActorCamera);
     SetTransMatrix(gActorCamera);
-    if (D_8006B30C == 0) {
+    if (gFogOn == 0) {
         actorDrawMeshes(arg0, arg1);
         return;
     }
@@ -611,7 +611,7 @@ void modelDrawSwirling(Md *o, u32 *a) {
     o->w4 = buf;
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
-    if (D_8006B30C == 0) {
+    if (gFogOn == 0) {
         modelDrawNormal((Model *)o, a);
     } else {
         modelDrawFog(o, (s32)a);
@@ -632,7 +632,7 @@ void swirlGroundDraw(Dw *p, s32 ot) {
     c.b = p->b14;
     D_801C8EAC = 0x64;
     D_801C8EB4 = *(s32 *)&c;
-    if (D_8006B30C == 0) {
+    if (gFogOn == 0) {
         swirlGroundDrawFT3(p->w0, p->h10, p->w4, (s32 *)ot);
         swirlGroundDrawCells(p->w8, (s32 *)ot, &z);
         swirlGroundDrawGT3(p->w0, p->h1E, p->w20, (s32 *)ot);

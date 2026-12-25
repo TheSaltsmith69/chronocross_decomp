@@ -19,25 +19,25 @@
 #define FILE_STAR_PLACES  0x7F
 #define FILE_ELEMENT_USE  0x8F
 
-/* D_8006CE2C.now, but the main loop reads it as a byte. */
-#define RUNNING (*(u8 *)&D_8006CE2C >> 4)
+/* gProgramState.now, but the main loop reads it as a byte. */
+#define RUNNING (*(u8 *)&gProgramState >> 4)
 
 typedef struct { s32 n; s32 offsets[1]; } TextArchive;
 
-extern TextArchive D_8005783C;
-extern u16 D_80064020[8];            /* places of a grid that are open at the start */
-extern u8 D_80064030[0x100];         /* random numbers */
-extern u16 D_80064130[0x18];         /* variables of the monsters' scripts at the start */
-extern DiscLayout D_80064160;
-extern void *D_8006EA88;             /* the battle program */
-extern FileLoad D_8006EA98[];
-extern FileLoad D_8006EB20[];
-extern NewCharacter *D_8006EB48;
-extern MostStats *D_8006EB4C;
-extern u8 *D_8006EB50;               /* for each star 8 bytes, one for each kind of grid: row * 10 + column */
-extern ElementUse *D_8006EB54;
-extern u32 D_8006EB58;               /* stars that are left to grow */
-extern u16 D_8006EBB6;               /* place in D_80064030 */
+extern TextArchive gTextArchive;
+extern u16 gGridPlacesAtStart[8];            /* places of a grid that are open at the start */
+extern u8 gRandomTable[0x100];         /* random numbers */
+extern u16 gAiVarsAtStart[0x18];         /* variables of the monsters' scripts at the start */
+extern DiscLayout gDiscLayout;
+extern void *gBattleProgram;             /* the battle program */
+extern FileLoad gBattleLoads[];
+extern FileLoad gStartLoads[];
+extern NewCharacter *gNewCharacters;
+extern MostStats *gMostStatsAtStart;
+extern u8 *gStarGridPlaces;               /* for each star 8 bytes, one for each kind of grid: row * 10 + column */
+extern ElementUse *gElementUseAtStart;
+extern u32 gStarsToGrow;               /* stars that are left to grow */
+extern u16 gRandomPlace;               /* place in gRandomTable */
 
 /* ov_battle, ov_enct, ov_result */
 void battleOpeningFree(void);
@@ -55,24 +55,24 @@ void battleLoad(void) {
 
     fileSetDirectory(6);
     memAllocAt(fileSize(FILE_ENCT), ENCT_ADDR);
-    D_8006EA88 = memAlloc(fileSize(FILE_BATTLE), 1, 3);
-    D_8006EA98[0].file = FILE_BATTLE;
-    D_8006EA98[0].dst = D_8006EA88;
-    D_8006EA98[1].file = FILE_ENCT;
-    D_8006EA98[1].dst = ENCT_ADDR;
+    gBattleProgram = memAlloc(fileSize(FILE_BATTLE), 1, 3);
+    gBattleLoads[0].file = FILE_BATTLE;
+    gBattleLoads[0].dst = gBattleProgram;
+    gBattleLoads[1].file = FILE_ENCT;
+    gBattleLoads[1].dst = ENCT_ADDR;
     n = 0;
-    if (D_8006401C != 0xFF) {
-        D_8007240C = memAlloc(fileSize(FILE_BATTLE_SONG), 1, 3);
-        D_8006EA98[2].file = FILE_BATTLE_SONG;
-        D_8006EA98[2].dst = D_8007240C;
-        D_80072398 = memAlloc(fileSize(FILE_BATTLE_SOUND), 1, 3);
-        D_8006EA98[3].file = FILE_BATTLE_SOUND;
-        D_8006EA98[3].dst = D_80072398;
+    if (gBattleKeepsSong != 0xFF) {
+        gBattleSong = memAlloc(fileSize(FILE_BATTLE_SONG), 1, 3);
+        gBattleLoads[2].file = FILE_BATTLE_SONG;
+        gBattleLoads[2].dst = gBattleSong;
+        gBattleSongSounds = memAlloc(fileSize(FILE_BATTLE_SOUND), 1, 3);
+        gBattleLoads[3].file = FILE_BATTLE_SOUND;
+        gBattleLoads[3].dst = gBattleSongSounds;
         n = 2;
     }
-    D_8006EA98[n + 2].file = 0;
-    D_8006EA98[n + 2].dst = 0;
-    fileListLoad(D_8006EA98, 0x80);
+    gBattleLoads[n + 2].file = 0;
+    gBattleLoads[n + 2].dst = 0;
+    fileListLoad(gBattleLoads, 0x80);
 }
 
 /* A battle from the start to the results. */
@@ -81,20 +81,20 @@ void battleRun(void) {
     s32 n;
     s32 k;
 
-    D_8006B479 = 1;
-    if (D_8006EBC0 != 0) {
+    gProgramKind = 1;
+    if (gFieldBattle != 0) {
         enctCopyScreen();
     }
-    if (D_8006401C != 0xFF) {
-        memFree(D_8007240C);
+    if (gBattleKeepsSong != 0xFF) {
+        memFree(gBattleSong);
     }
     /* the battle program takes the place of the field */
     fileSetDirectory(6);
     n = fileSize(FILE_BATTLE) + 3;
     n = n & ~3;
     memSetStart((u8 *)programPlace + n);
-    memmove(programPlace, D_8006EA88, n);
-    memFree(D_8006EA88);
+    memmove(programPlace, gBattleProgram, n);
+    memFree(gBattleProgram);
     /* some battles need more memory for packets, ... */
     k = 0x1020;
     if (gEncounter == 0x3CE) {
@@ -105,7 +105,7 @@ void battleRun(void) {
     }
     n = k * 40;
     packetBuffersMake(n, 0);
-    D_80064004 = 0;
+    gUnused64004 = 0;
     /* ... some for tasks */
     k = 0xC000;
     if (gEncounter == 0x3D8) {
@@ -120,13 +120,13 @@ void battleRun(void) {
     taskMemoryMake(k, 0);
     VSync(0);
     instructionCacheClear();
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         enctOpening();
     }
     enctBegin();
     enctLoadFonts();
     enctLoadAll();
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         battleOpeningFree();
     }
     memFree(ENCT_ADDR);
@@ -141,7 +141,7 @@ void battleRun(void) {
     ClearImage(&r, 0, 0, 0);
     VSync(0);
     instructionCacheClear();
-    D_8006EBC0 = 0;
+    gFieldBattle = 0;
     memFree(RESULT_ADDR);
     VSync(0);
     instructionCacheClear();
@@ -151,25 +151,25 @@ void battleRun(void) {
 /* PROGRAM_BATTLE: back to the field after it. */
 void battleProgram(void) {
     battleRun();
-    D_8006CE2C.now = PROGRAM_FIELD_AGAIN;
-    D_8006CE2C.last = 11;
+    gProgramState.now = PROGRAM_FIELD_AGAIN;
+    gProgramState.last = 11;
 }
 
 /* PROGRAM_BATTLE_TEST: a battle by itself, with its own song; back to the title after it. */
 void battleTestProgram(void) {
-    D_8006401C = 0;
+    gBattleKeepsSong = 0;
     battleLoad();
     while (filesLoading() != 0) {
     }
-    D_80072680 = *D_8007240C;
-    instrumentsLoad(D_80072398, 1);
+    gSongData = *gBattleSong;
+    instrumentsLoad(gBattleSongSounds, 1);
     VSync(2);
-    D_80076684 = songPlay(&D_80072680);
-    memFree(D_80072398);
+    gSongHandle = songPlay(&gSongData);
+    memFree(gBattleSongSounds);
     battleRun();
-    songStop(D_80076684);
-    D_8006CE2C.now = PROGRAM_TITLE;
-    D_8006CE2C.last = 11;
+    songStop(gSongHandle);
+    gProgramState.now = PROGRAM_TITLE;
+    gProgramState.last = 11;
 }
 
 /* A random number from lo to hi. Small ones come from a table, one after the other. */
@@ -192,15 +192,15 @@ u16 randomRange(u16 lo, u16 hi) {
         }
         return lo + (u16)rand() % (range + 1);
     }
-    if (++D_8006EBB6 >= 0x100) {
-        D_8006EBB6 = 0;
+    if (++gRandomPlace >= 0x100) {
+        gRandomPlace = 0;
     }
-    return lo + D_80064030[D_8006EBB6] % (hi - lo + 1);
+    return lo + gRandomTable[gRandomPlace] % (hi - lo + 1);
 }
 
 /* Text n of a kind; 1 is the names of the characters. */
 u8 *textGet(s32 kind, s32 n) {
-    u8 *p = (u8 *)&D_8005783C + D_8005783C.offsets[kind];
+    u8 *p = (u8 *)&gTextArchive + gTextArchive.offsets[kind];
 
     return p + ((u16 *)p)[n];
 }
@@ -215,19 +215,19 @@ void gridOpenStarPlaces(u8 load) {
 
     if (load) {
         fileSetDirectory(6);
-        D_8006EB50 = memAlloc(fileSize(FILE_STAR_PLACES), 1, 3);
-        D_8006EB20[0].file = FILE_STAR_PLACES;
-        D_8006EB20[0].dst = D_8006EB50;
-        D_8006EB20[1].file = 0;
-        D_8006EB20[1].dst = 0;
-        fileListLoad(D_8006EB20, 0x80);
+        gStarGridPlaces = memAlloc(fileSize(FILE_STAR_PLACES), 1, 3);
+        gStartLoads[0].file = FILE_STAR_PLACES;
+        gStartLoads[0].dst = gStarGridPlaces;
+        gStartLoads[1].file = 0;
+        gStartLoads[1].dst = 0;
+        fileListLoad(gStartLoads, 0x80);
         filesWait(0);
     }
     for (i = 0; i < 44; i++) {
         c = &gSave.chars[i];
         open = &gSave.h30B4[i * 8];
         for (j = 0; j < gSave.h30AC; j++) {
-            v = D_8006EB50[c->b3 + j * 8];
+            v = gStarGridPlaces[c->b3 + j * 8];
             if (v != 0xFF) {
                 open[(u8)(v / 10)] |= 1 << (v % 10);
             }
@@ -253,7 +253,7 @@ void gridOpenStarPlaces(u8 load) {
             gSave.b3374[i] = 0x55;
         }
     } else {
-        memFree(D_8006EB50);
+        memFree(gStarGridPlaces);
     }
 }
 
@@ -263,7 +263,7 @@ void saveDataInit(u8 names) {
     Character *c;
     u8 *s;
     ElementUse *e;
-    NewCharacter *src = D_8006EB48;
+    NewCharacter *src = gNewCharacters;
 
     for (i = 0; i < 44; i++, src++) {
         c = &gSave.chars[i];
@@ -285,10 +285,10 @@ void saveDataInit(u8 names) {
             }
         }
         for (j = 0; j < 8; j++) {
-            gSave.h30B4[i * 8 + j] = D_80064020[j];
+            gSave.h30B4[i * 8 + j] = gGridPlacesAtStart[j];
         }
     }
-    memFree(D_8006EB48);
+    memFree(gNewCharacters);
     for (i = 0; i < 0x180; i++) {
         gSave.b2A18[i] = 0;
         gSave.h2718[i] = 0;
@@ -300,13 +300,13 @@ void saveDataInit(u8 names) {
     for (i = 0; i < 44 * 24; i++) {
         gSave.b3374[i] = 0;
     }
-    e = D_8006EB54;
+    e = gElementUseAtStart;
     gSave.money = 100;
-    D_8006EBC0 = 0;
-    D_8006EB5D = 0;
-    D_80072410 = 0;
+    gFieldBattle = 0;
+    gPartyKind = 0;
+    gUnused72410 = 0;
     gSave.w30A8 = 0;
-    D_8006EB5C = 0;
+    gMiddleView = 0;
     for (i = 0; i < 0x18; i++) {
         gSave.b37A4[i] = 0;
     }
@@ -317,7 +317,7 @@ void saveDataInit(u8 names) {
         e++;
     }
     for (i = 0; i < 0x18; i++) {
-        gSave.h2310[i + 0x1E8] = D_80064130[i];
+        gSave.h2310[i + 0x1E8] = gAiVarsAtStart[i];
     }
     gSave.h2310[0x1E9] = 0x3F;
 }
@@ -329,7 +329,7 @@ u32 statGrowth(s32 missing) {
     u32 m = missing * 1000;
 
     t *= m;
-    t /= D_8006EB58;
+    t /= gStarsToGrow;
     t *= 2;
     if (t % 1000000 > 499999) {
         t += 1000000;
@@ -343,10 +343,10 @@ void statsChooseGrowth(void) {
     Character *c;
     MostStats *most;
 
-    D_8006EB58 = 101 - gSave.h30AC;
+    gStarsToGrow = 101 - gSave.h30AC;
     for (i = 0; i < 44; i++) {
         c = &gSave.chars[i];
-        most = &D_8006EB4C[i];
+        most = &gMostStatsAtStart[i];
         c->hBC = c->h16;
         c->bC0 = c->b18;
         c->bC2 = c->b1A;
@@ -367,21 +367,21 @@ void statsChooseGrowth(void) {
 /* Load the tables for the start of a game, three files from this one on and FILE_ELEMENT_USE. */
 void startTablesLoad(u16 file) {
     fileSetDirectory(6);
-    D_8006EB48 = memAlloc(fileSize(file), 1, 3);
-    D_8006EB20[0].file = file;
-    D_8006EB20[0].dst = D_8006EB48;
-    D_8006EB4C = memAlloc(fileSize(file + 1), 1, 3);
-    D_8006EB20[1].file = file + 1;
-    D_8006EB20[1].dst = D_8006EB4C;
-    D_8006EB50 = memAlloc(fileSize(file + 2), 1, 3);
-    D_8006EB20[2].file = file + 2;
-    D_8006EB20[2].dst = D_8006EB50;
-    D_8006EB54 = memAlloc(fileSize(FILE_ELEMENT_USE), 1, 3);
-    D_8006EB20[3].file = FILE_ELEMENT_USE;
-    D_8006EB20[3].dst = D_8006EB54;
-    D_8006EB20[4].file = 0;
-    D_8006EB20[4].dst = 0;
-    fileListLoad(D_8006EB20, 0x80);
+    gNewCharacters = memAlloc(fileSize(file), 1, 3);
+    gStartLoads[0].file = file;
+    gStartLoads[0].dst = gNewCharacters;
+    gMostStatsAtStart = memAlloc(fileSize(file + 1), 1, 3);
+    gStartLoads[1].file = file + 1;
+    gStartLoads[1].dst = gMostStatsAtStart;
+    gStarGridPlaces = memAlloc(fileSize(file + 2), 1, 3);
+    gStartLoads[2].file = file + 2;
+    gStartLoads[2].dst = gStarGridPlaces;
+    gElementUseAtStart = memAlloc(fileSize(FILE_ELEMENT_USE), 1, 3);
+    gStartLoads[3].file = FILE_ELEMENT_USE;
+    gStartLoads[3].dst = gElementUseAtStart;
+    gStartLoads[4].file = 0;
+    gStartLoads[4].dst = 0;
+    fileListLoad(gStartLoads, 0x80);
     filesWait(0);
 }
 
@@ -395,9 +395,9 @@ void saveDataInitAtStart(void) {
     gSave.b2DE4[3] = 0xFF;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
-    memFree(D_8006EB4C);
-    memFree(D_8006EB50);
-    memFree(D_8006EB54);
+    memFree(gMostStatsAtStart);
+    memFree(gStarGridPlaces);
+    memFree(gElementUseAtStart);
 }
 
 /* A new game begins: no stars, the names stay. */
@@ -408,9 +408,9 @@ void saveDataInitNewGame(void) {
     gSave.h30AC = 0;
     statsChooseGrowth();
     gridOpenStarPlaces(0);
-    memFree(D_8006EB4C);
-    memFree(D_8006EB50);
-    memFree(D_8006EB54);
+    memFree(gMostStatsAtStart);
+    memFree(gStarGridPlaces);
+    memFree(gElementUseAtStart);
 }
 
 /* Enter a program into the list. */
@@ -420,17 +420,17 @@ void programAdd(char *name, void *run, u32 number) {
     if (number >= 16) {
         errorStop();
     }
-    p = &D_80072418[number];
+    p = &gPrograms[number];
     p->name = name;
     p->run = run;
     p->number = number;
 }
 
 /* The texts of battles and menus. */
-INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", D_8005783C);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", gTextArchive);
 
 /* When this was built: "at100-4-18" is 18 April 2000. */
-INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", D_800622E8);
+INCLUDE_RODATA("asm/nonmatchings/game/unk_800191D4", gBuildText);
 
 /* Load the sounds that are always there, then run one program after the other: each chooses the next. */
 void programsRun(void) {
@@ -457,7 +457,7 @@ void programsRun(void) {
     SpuSetReverb(1);
 next:   /* FAKE: with a real loop the compiler takes constants out of it */
     {
-        Program *program = &D_80072418[RUNNING];
+        Program *program = &gPrograms[RUNNING];
 
         gameSetUp();
         initActors();
@@ -468,7 +468,7 @@ next:   /* FAKE: with a real loop the compiler takes constants out of it */
             size += 3;
             size &= ~3;
             memSetStart((u8 *)programPlace + size);
-            if (D_8006B3F6 != 0) {
+            if (gProgramsFromPc != 0) {
                 s32 fd;
 
                 strcpy(name, fileNameOnPc(RUNNING));
@@ -505,7 +505,7 @@ void machineInit(void) {
     VSync(0);
     SetDispMask(0);
     VSync(0);
-    if (D_80042AE4 == 0) {
+    if (gProgramRestarted == 0) {
         SsUtReverbOff();
     }
     soundInit();
@@ -527,21 +527,21 @@ void filesInit(void) {
     s32 fd;
     s32 n;
 
-    if (D_8006B3F5 == 0) {
+    if (gFromDisc == 0) {
         memNameNext("cd mde");
-        if (D_8006B47A == 2) {
+        if (gDiscNumber == 2) {
             disc.fat = pcFileRead("C:\\work\\cdrom2.mde", 0);
         } else {
             disc.fat = pcFileRead("C:\\work\\cdrom.mde", 0);
         }
         memNameNext("cd fid");
-        if (D_8006B47A == 2) {
+        if (gDiscNumber == 2) {
             disc.fid = pcFileRead("C:\\work\\cdrom2.fid", 0);
         } else {
             disc.fid = pcFileRead("C:\\work\\cdrom.fid", 0);
         }
         disc.names = FILE_NAMES;
-        if (D_8006B47A == 2) {
+        if (gDiscNumber == 2) {
             fd = PCopen("C:\\work\\cdrom2.fnd", 0, 0);
         } else {
             fd = PCopen("C:\\work\\cdrom.fnd", 0, 0);
@@ -555,24 +555,24 @@ void filesInit(void) {
         disc.fid = memAlloc(0x22, 1, 1);
         disc.names = 0;
     }
-    disc.layout.headerSector = D_80064160.headerSector;
-    disc.layout.fatSector = D_80064160.fatSector;
-    disc.layout.fidSector = D_80064160.fidSector;
-    disc.layout.wC = D_80064160.wC;
-    disc.layout.fatSize = D_80064160.fatSize;
-    disc.layout.fidSize = D_80064160.fidSize;
-    disc.layout.format = D_80064160.format;
+    disc.layout.headerSector = gDiscLayout.headerSector;
+    disc.layout.fatSector = gDiscLayout.fatSector;
+    disc.layout.fidSector = gDiscLayout.fidSector;
+    disc.layout.wC = gDiscLayout.wC;
+    disc.layout.fatSize = gDiscLayout.fatSize;
+    disc.layout.fidSize = gDiscLayout.fidSize;
+    disc.layout.format = gDiscLayout.format;
     discInit(&disc);
-    if (D_8006B3F5 != 0) {
+    if (gFromDisc != 0) {
         sectorsLoad(23, header, 0x2C, 0);
         filesWait(0);
         if (*(s32 *)(header + 0x20) == 0x4F524843 && *(s32 *)(header + 0x24) == 0x52434F4E) {   /* "CHRONOCR" */
             n = header[0];
             if (n == 1) {
-                D_8006B47A = n;
+                gDiscNumber = n;
             }
             if (n == 2) {
-                D_8006B47A = n;
+                gDiscNumber = n;
             }
         }
     }
@@ -586,5 +586,5 @@ void vblankInit(void) {
     dbgFontLoad(960, 503);
     dbgTextWindow(16, 16, 320, 240, 0, 512);
     VSyncCallback(vblankCallback);
-    D_8006B394 = 0;
+    gFramesStop = 0;
 }

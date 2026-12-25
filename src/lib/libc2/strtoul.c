@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_80063CA1_htoul[] asm("D_80063CA1");
+extern u8 _ctype__htoul[] asm("_ctype_");
 extern s32 todigit_htoul(char) asm("todigit");
 extern s8 toupper_htoul(s8) asm("toupper");
 u32 strtoul(char *s, char **end, u32 base) {
@@ -10,7 +10,7 @@ u32 strtoul(char *s, char **end, u32 base) {
     if (s == 0) {
         return 0;
     }
-    while (D_80063CA1_htoul[(u8)*s++] & 8) {
+    while (_ctype__htoul[(u8)*s++] & 8) {
     }
     s--;
     if (base < 2 || base > 36) {

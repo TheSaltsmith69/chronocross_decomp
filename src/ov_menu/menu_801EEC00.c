@@ -400,7 +400,7 @@ void cardHandle(s32 op, s32 ev) {
 void cardStart(void) {
     s32 i;
 
-    D_8006B43F = 0;
+    gResetAllowed = 0;
     for (i = 14; i >= 0; i--) {
         gCardFiles[i][0].name[0] = 0;
     }
@@ -443,7 +443,7 @@ void cardStop(void) {
     CloseEvent(gCardHwTimeout);
     CloseEvent(gCardHwNew);
     ExitCriticalSection();
-    D_8006B43F = 1;
+    gResetAllowed = 1;
 }
 
 /* Ask whether the card is there. */
@@ -561,7 +561,7 @@ void saveWrite(s32 a, s32 b) {
         for (i = 0; i < 3; i++) {
             bitsWrite(gSave.b2DE4[i] != 0xFF ? menuCharacterOf(gSave.b2DE4[i]) : 0xFF, 8);
         }
-        bitsWrite(D_8006B488, 0x20);
+        bitsWrite(gPlayTime, 0x20);
         bitsWrite(gSave.money, 0x20);
         bitsWrite((s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99, 8);
         bitsWrite(gSave.h2310[0], 0x10);
@@ -643,7 +643,7 @@ s32 savePack(void) {
     s32 size;
     u8 *p;
 
-    if (D_8006B43D != 0) {
+    if (gVibrationOn != 0) {
         gSave.w30B0 |= 0x400;
     } else {
         gSave.w30B0 &= ~0x400;
@@ -659,7 +659,7 @@ s32 savePack(void) {
     for (i = 0; i < 0x200; i++) {
         gCardData->h8[i] = gSave.h2310[i];
     }
-    gCardData->time = D_8006B488;
+    gCardData->time = gPlayTime;
     gCardData->money = gSave.money;
     gCardData->recruited[0] = gSave.recruited[0];
     gCardData->recruited[1] = gSave.recruited[1];
@@ -803,10 +803,10 @@ s32 savePack(void) {
     bitsWrite(gSave.w3794[1], 0x20);
     bitsWrite(gSave.gone[0], 0x20);
     bitsWrite(gSave.gone[1], 0x20);
-    bitsWrite(D_800641A4, 0x20);
-    bitsWrite(D_800641A8, 0x20);
-    bitsWrite(D_800641AC, 0x20);
-    bitsWrite(D_800641B0, 0x20);
+    bitsWrite(gButtonsField, 0x20);
+    bitsWrite(gButtonsFieldMore, 0x20);
+    bitsWrite(gButtonsBattle, 0x20);
+    bitsWrite(gButtonsBattleMore, 0x20);
     bitsWrite(gSave.w37BC[0], 0x20);
     bitsWrite(gSave.w37BC[1], 0x20);
     for (i = 0; i < 0x2c; i++) {
@@ -875,7 +875,7 @@ void saveUnpack(void) {
     for (i = 0; i < 0x200; i++) {
         gSave.h2310[i] = gCardData->h8[i];
     }
-    D_8006B488 = gCardData->time;
+    gPlayTime = gCardData->time;
     gSave.money = gCardData->money;
     gSave.recruited[0] = gCardData->recruited[0];
     gSave.recruited[1] = gCardData->recruited[1];
@@ -1024,10 +1024,10 @@ void saveUnpack(void) {
     gSave.w3794[1] = bitsRead(0x20);
     gSave.gone[0] = bitsRead(0x20);
     gSave.gone[1] = bitsRead(0x20);
-    D_800641A4 = bitsRead(0x20);
-    D_800641A8 = bitsRead(0x20);
-    D_800641AC = bitsRead(0x20);
-    D_800641B0 = bitsRead(0x20);
+    gButtonsField = bitsRead(0x20);
+    gButtonsFieldMore = bitsRead(0x20);
+    gButtonsBattle = bitsRead(0x20);
+    gButtonsBattleMore = bitsRead(0x20);
     if (ver >= 0x101) {
         gSave.w37BC[0] = bitsRead(0x20);
         gSave.w37BC[1] = bitsRead(0x20);
@@ -1056,7 +1056,7 @@ void saveUnpack(void) {
         gSave.w37C8[0] = gSave.w37C8[1] = 0;
     }
     bitsEnd(gCardData->bits);
-    D_8007E7A4 = gSave.h2310[0x22];
+    gWindowFrame = gSave.h2310[0x22];
     settingsUse(1);
     gCardData = (CardData *)base;
 }

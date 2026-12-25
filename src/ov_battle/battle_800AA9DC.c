@@ -1,7 +1,7 @@
 #include "battle.h"
 
 /* Shadows, and the commands for characters in battle scripts. scriptRun runs a script: it
- * finds the command in the table D_800A0F0C. a->args[0] is the code, arguments follow. A command
+ * finds the command in the table gActorCommands. a->args[0] is the code, arguments follow. A command
  * returns how many halfwords to go on, or 0: that is all for this frame. Places and angles are in
  * three script variables, in the order x, z, y.
  * The names with kz_ are those of the developers, from the error messages (kz: probably Kazumi
@@ -145,12 +145,12 @@ void shadowDrawSideSmall(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
         /* fainter when it jumps */
         i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
         if (i < 0) {
-            c = D_800A32F0 - -i * D_800A32F0 / 1024;
+            c = gShadowDark - -i * gShadowDark / 1024;
             if (c < 8) {
                 c = 8;
             }
         } else {
-            c = D_800A32F0;
+            c = gShadowDark;
         }
         c |= (c << 16) | (c << 8);
         curveWeights(w);
@@ -211,12 +211,12 @@ void shadowDrawSideBig(Actor *ob, u32 *ot, SVECTOR *middle, SVECTOR *q) {
     if ((u8 *)p + 0x2A0 < gPacketEnd) {
         i = (ob->pos.vy >> 12) + ob->bones->pos.vy;
         if (i < 0) {
-            c = D_800A32F0 - -i * D_800A32F0 / 1024;
+            c = gShadowDark - -i * gShadowDark / 1024;
             if (c < 8) {
                 c = 8;
             }
         } else {
-            c = D_800A32F0;
+            c = gShadowDark;
         }
         r = c / 4;
         c |= (c << 16) | (c << 8);
@@ -335,7 +335,7 @@ void shadowDraw(Actor *o, u32 *ot) {
     s.vx = o->bones->world.t[0];
     s.vz = o->bones->world.t[2];
     s.vy = lo.vy;
-    shadowOnGround(&D_800A32E8, &s, &v[0]);
+    shadowOnGround(&gShadowLight, &s, &v[0]);
     /* from the world to the box */
     v[0].vy = 0;
     v[0].vx -= o->pos.vx >> 12;
@@ -1758,7 +1758,7 @@ s32 Kz_GeAttackData(Actor *a) {
     kind = scriptVar(a, arg[1]);
     hand = scriptVar(a, arg[2]);
     *kind = p->which;
-    *hand = D_800A32CC;
+    *hand = gAttackHand;
     return 3;
 }
 
@@ -1777,10 +1777,10 @@ s32 Kz_GetHokanFrame(Actor *a) {
         errorPrint(IS_NULL, "Kz_GetHokanFrame()", "GET_ACTION");
         return 2;
     }
-    e = &h[4 + (((D_800A32CC ^ 1) + (D_800A32D8 + 1) * 2) * 8 + q->which * 2 + D_800A32CC) * 2];
+    e = &h[4 + (((gAttackHand ^ 1) + (gAttackBefore + 1) * 2) * 8 + q->which * 2 + gAttackHand) * 2];
     b = *e;
     *scriptVar(a, arg[1]) = b;
-    D_800A32D8 = n->which;
+    gAttackBefore = n->which;
     return 2;
 }
 
@@ -2271,7 +2271,7 @@ s32 scriptCamera(Actor *a) {
     s16 *arg = a->args;
     s32 name = arg[1] | (arg[2] << 16);
 
-    if ((D_800A32F4 & 0xFFFFFF) != (name & 0xFFFFFF)) {
+    if ((gCameraStartedLast & 0xFFFFFF) != (name & 0xFFFFFF)) {
         Resource *r = 0;
         Resource *own = a->model->file;
 
@@ -2283,7 +2283,7 @@ s32 scriptCamera(Actor *a) {
         } else {
             cameraScriptStartByName(name);
         }
-        D_800A32F4 = name;
+        gCameraStartedLast = name;
     }
     return 3;
 }
@@ -2300,10 +2300,10 @@ s32 scriptGenerator(Actor *a) {
     Resource *r = 0;
     s32 name = arg[1] | (arg[2] << 16);
 
-    if ((D_800A32DC & 0xFFFFFF) != (name & 0xFFFFFF)) {
-        Resource *own = D_800A32D4;
+    if ((gGenStartedLast & 0xFFFFFF) != (name & 0xFFFFFF)) {
+        Resource *own = gAttackResources;
 
-        if (own || (own = D_8006AF4C)) {
+        if (own || (own = gEffectFile)) {
             r = fileFindResource(0x10, name, own->flags & 0x3F);
         }
         if (r) {
@@ -2311,7 +2311,7 @@ s32 scriptGenerator(Actor *a) {
         } else {
             timelineStartByName(name);
         }
-        D_800A32DC = name;
+        gGenStartedLast = name;
     }
     return 3;
 }
@@ -2321,9 +2321,9 @@ s32 scriptGeneratorAlways(Actor *a) {
     s16 *arg = a->args;
     Resource *r = 0;
     s32 name = arg[1] | (arg[2] << 16);
-    Resource *own = D_800A32D4;
+    Resource *own = gAttackResources;
 
-    if (own || (own = D_8006AF4C)) {
+    if (own || (own = gEffectFile)) {
         r = fileFindResource(0x10, name, own->flags & 0x3F);
     }
     if (r) {
@@ -2335,7 +2335,7 @@ s32 scriptGeneratorAlways(Actor *a) {
 }
 
 s32 scriptGeneratorForget(void) {
-    D_800A32DC = 0;
+    gGenStartedLast = 0;
     return 1;
 }
 
@@ -2705,7 +2705,7 @@ s32 kz_LightPosEL(Actor *a) {
 
         i = k & 0xFF;
         k >>= 8;
-        actorGetPointPos(c->actor, k, &D_8007E8A8[i].pos);
+        actorGetPointPos(c->actor, k, &gLights[i].pos);
     }
     return 3;
 }
@@ -2714,9 +2714,9 @@ s32 kz_LightPosEL(Actor *a) {
 s32 scriptLightPos(Actor *a) {
     s16 *arg = a->args;
 
-    D_8007E8A8[arg[1]].pos.vx = arg[2];
-    D_8007E8A8[arg[1]].pos.vy = arg[3];
-    D_8007E8A8[arg[1]].pos.vz = arg[4];
+    gLights[arg[1]].pos.vx = arg[2];
+    gLights[arg[1]].pos.vy = arg[3];
+    gLights[arg[1]].pos.vz = arg[4];
     return 5;
 }
 
@@ -2725,16 +2725,16 @@ void Kz_procLight(LightTask *t) {
     s32 i;
     BattleChar *p;
 
-    if (D_800A32D0[t->light] == 1) {
-        D_8007E8A8[t->light].w14 += t->speed * gFrames;
-        if (D_8007E8A8[t->light].w14 < 0) {
-            D_8007E8A8[t->light].w14 = 0;
+    if (gLightTasks[t->light] == 1) {
+        gLights[t->light].w14 += t->speed * gFrames;
+        if (gLights[t->light].w14 < 0) {
+            gLights[t->light].w14 = 0;
         }
         t->time -= gFrames;
         if (t->time <= 0) {
             actorTaskEnd(t);
-            D_800A32D0[t->light]--;
-            if (D_800A32D0[t->light] < 0) {
+            gLightTasks[t->light]--;
+            if (gLightTasks[t->light] < 0) {
                 errorPrint(NO_NEW_LIGHT);
             }
             i = 0;
@@ -2750,8 +2750,8 @@ void Kz_procLight(LightTask *t) {
         }
     } else {
         ((void (*)())actorTaskEnd)(); /* t is still in the right register */
-        D_800A32D0[t->light]--;
-        if (D_800A32D0[t->light] < 0) {
+        gLightTasks[t->light]--;
+        if (gLightTasks[t->light] < 0) {
             errorPrint(NO_NEW_LIGHT);
         }
     }
@@ -2765,14 +2765,14 @@ s32 scriptLight(Actor *a) {
     s32 i;
     BattleChar *p;
 
-    *(s32 *)&D_8007E8A8[k].color = longArg(arg + 2);
-    D_8007E8A8[k].w18 = arg[4];
-    D_8007E8A8[k].w14 = arg[5];
+    *(s32 *)&gLights[k].color = longArg(arg + 2);
+    gLights[k].w18 = arg[4];
+    gLights[k].w14 = arg[5];
     t = actorTaskStart(a, Kz_procLight);
     t->actor = a;
     t->light = k;
     t->time = arg[7];
-    t->speed = (arg[6] - D_8007E8A8[k].w14) / t->time;
+    t->speed = (arg[6] - gLights[k].w14) / t->time;
     i = 0;
     while ((p = lookupCaster(i))) {
         actorSetFlags(p->actor, 0x100);
@@ -2783,13 +2783,13 @@ s32 scriptLight(Actor *a) {
         actorSetFlags(p->actor, 0x100);
         i++;
     }
-    D_800A32D0[k]++;
+    gLightTasks[k]++;
     return 8;
 }
 
 /* Keep the background color of the light, which only the GTE knows. */
 s32 scriptKeepBackColor(void) {
-    CVECTOR *p = &D_800A32FC;
+    CVECTOR *p = &gBackColorKept;
 
     if (p->cd == 0) {
         gte_ReadBackColor(p);
@@ -2800,14 +2800,14 @@ s32 scriptKeepBackColor(void) {
 
 /* Set it again. */
 s32 scriptRestoreBackColor(void) {
-    if (D_800A32FC.cd == 1) {
+    if (gBackColorKept.cd == 1) {
         volatile union {
             u32 w;
             CVECTOR c;
         } u;
-        u.w = *(u32 *)&D_800A32FC;
+        u.w = *(u32 *)&gBackColorKept;
         gte_SetBackColor(u.c.r, u.c.g, u.c.b);
-        D_800A32FC.cd = 0;
+        gBackColorKept.cd = 0;
     }
     return 1;
 }

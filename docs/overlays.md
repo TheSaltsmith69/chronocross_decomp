@@ -88,7 +88,7 @@ possible: neither stays in RAM):
   it reads and writes field globals (0x800E39E1, 0x800E4184) and its own data at 0x801EE4F8.
 
 File ids in the code are relative to a directory: `fileSetDirectory(dir)` sets the base
-(`D_8008787C = D_80087954[dir]`, a u16 table read from disc at boot, at 0x801F8EEC in RAM),
+(`gDirectoryFirst = gDiscDirectories[dir]`, a u16 table read from disc at boot, at 0x801F8EEC in RAM),
 and `fileSize(id)` etc. use `base + id`. The game numbers files one higher than
 `tools/extract_files.py` (like `cdrom.fnd`). Directory 5's base is 0xED, so
 `smallProgramLoad(n)` loads disc file 2053 + n: 0 memmenu (`ov_party`), 1 monmenu, 3 playinit,

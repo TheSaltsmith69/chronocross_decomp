@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s32 D_8006ADB4;
+extern s32 _spu_rev_attr_mode;
 void SpuGetReverbModeType(s32 *p) {
-    *p = D_8006ADB4;
+    *p = _spu_rev_attr_mode;
 }

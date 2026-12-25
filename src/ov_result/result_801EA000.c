@@ -22,14 +22,14 @@ typedef struct { u8 pad0[10]; u8 icon, bB; } ItemInfo;
 
 /* the main EXE */
 extern u8 *programPlace;
-extern u8 D_8005783C[];                       /* archive of texts */
-extern u8 D_8006401D;
-extern Resource *D_8006EB18, *D_8006EB1C;
-extern void *D_8006EBA0, *D_8006EBA4, *D_8006EBA8, *D_8006EBAC;
-extern u8 D_8006EBC0;
-extern u32 D_80071C70;                        /* gSave.w30A8 */
-extern s16 D_80071C74;                        /* gSave.h30AC, the stars */
-extern Actor *D_800723CC, *D_800723D4, *D_800723DC, *D_800723E8, *D_800723EC, *D_800723F0;
+extern u8 gTextArchive[];                       /* archive of texts */
+extern u8 gHealTried; /* only set */
+extern Resource *gResultPictures, *gResultFont;
+extern void *gPartyModel0, *gPartyModel1, *gPartyModel2, *gMonsterModelMemory;
+extern u8 gFieldBattle;
+extern u32 gSaveGrowthPoints;                        /* gSave.w30A8 */
+extern s16 gSaveStars;                        /* gSave.h30AC, the stars */
+extern Actor *gMonsterActor0, *gMonsterActor1, *gMonsterActor2, *gMonsterActor3, *gMonsterActor4, *gMonsterActor5;
 double sqrt(double);
 double __adddf3(double, double);
 void areaLoadAfterBattle(void);
@@ -188,18 +188,18 @@ void resultFontSelect(u8 ofs) {
     Resource *h;
 
     h = resourceFind(3, gResultFontNames[ofs] + (gResultFontNames[ofs + 1] << 8) + (gResultFontNames[ofs + 2] << 16) + (gResultFontNames[ofs + 3] << 24));
-    D_8006EB1C = h;
+    gResultFont = h;
     resourceData(h);
 }
 
 /* Draw sprite arg2 of the font that is set. */
 void resultFontDraw(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, gDrawBuffer->ot, arg3, arg4);
+    shapeDrawResource(arg0, arg1, gResultFont, arg2, gDrawBuffer->ot, arg3, arg4);
 }
 
 /* The same with the usual color. */
 void resultFontDrawPlain(s16 arg0, s16 arg1, s32 arg2) {
-    shapeDrawResource(arg0, arg1, D_8006EB1C, arg2, gDrawBuffer->ot, 0, 0x80808080);
+    shapeDrawResource(arg0, arg1, gResultFont, arg2, gDrawBuffer->ot, 0, 0x80808080);
 }
 
 /* Is bit n set? */
@@ -242,9 +242,9 @@ u32 resultArchiveToPointers(u32 *p) {
 void resultSound(u16 a0) {
     u8 r = 1;
 
-    if (!(D_8006EB5D & 1) && gResultSoundOn != 0) {
+    if (!(gPartyKind & 1) && gResultSoundOn != 0) {
         if (gEncounter == 0x1D8) {
-            r = D_8006EBC1 == 2;
+            r = gBattleResult == 2;
         }
         if (gEncounter == 0x1DD) {
             r = 0;
@@ -258,9 +258,9 @@ void resultSound(u16 a0) {
 /* Read the buttons; one that is held repeats every 16 frames. */
 void resultReadButtons(s32 unused) {
     s32 i;
-    s32 pad = D_8007E9EA;
+    s32 pad = gPadPressed;
 
-    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || gEncounter == 0x1DD) {
+    if (gBattleResult == 1 || gBattleResult == 3 || gBattleResult == 4 || gEncounter == 0x1DD) {
         gResultButtons[0] = 5;
         return;
     }
@@ -321,7 +321,7 @@ void resultReadButtons(s32 unused) {
 
 /* A text from the archive: kind, number. */
 u8 *resultArchiveText(s32 arg0, s32 arg1) {
-    u8 *base = D_8005783C;
+    u8 *base = gTextArchive;
     u8 *t = base + ((s32 *)base)[arg0 + 1];
 
     return t + ((u16 *)t)[arg1];
@@ -339,7 +339,7 @@ void resultSmallLetter(s32 a0, s32 a1, u16 *a2) {
     k = a0 * 11;
     buf = (u8 *)memAlloc(0x100, 0, 3);
     p = buf;
-    s = (u16 *)(D_800723E0 + k * 2);
+    s = (u16 *)(gSmallFont + k * 2);
     for (i = 0; i < 16; i++, s++) {
         for (j = 15; j >= 8; j--) {
             *p++ = (*s >> j) & 1;
@@ -389,7 +389,7 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
         break;
     case 3:
         n = 2;
-        s = D_800719B0[gResultParty[a]];
+        s = gSaveNames[gResultParty[a]];
         for (m = 0, q = s; m < 12; q++) {
             buf[m++] = *q;
         }
@@ -398,7 +398,7 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
         }
         if (gEncounter == 0x186 && gResultParty[a] == 1) {
             for (j = 0; j < 12; j++) {
-                buf[j] = D_8006400C[j];
+                buf[j] = gGirlName[j];
             }
             s = buf;
         }
@@ -412,7 +412,7 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
         while (ok && j < 4) {
             if (*s >= 0x20) {
                 c = *s - 0x20;
-                w += D_80072580[c];
+                w += gLetterWidths[c];
                 s++;
                 switch (i) {
                 case 0:
@@ -503,7 +503,7 @@ u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
         if (gResultFighters[c].c.portrait == 0x31 || gResultFighters[a].c.portrait == 0x33) {
             s = resultArchiveText(1, 0x31);
         } else {
-            s = D_800719B0[gResultParty[c]];
+            s = gSaveNames[gResultParty[c]];
         }
         break;
     }
@@ -528,7 +528,7 @@ u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
         q->clut = GetClut(i % 4 * 16 + 0x140, 0xFF);
         AddPrim(gDrawBuffer->ot, q);
         if (*s != 0) {
-            w += D_80072580[*s - 0x20];
+            w += gLetterWidths[*s - 0x20];
         }
     }
     d = (DR_TPAGE *)gPacket;
@@ -584,11 +584,11 @@ void resultFrameBegin(void) {
     ClearOTagR(gDrawBuffer->ot2, 8);
     gResultBuffer = gResultBuffer == 0;
     packetBufferUse(gResultBuffer);
-    cameraUse(D_8006EB78);
+    cameraUse(gBattleCameraMatrix);
     gOt = gDrawBuffer->ot;
-    D_8007EDFC = gDrawBuffer->ot;
+    gOtFront = gDrawBuffer->ot;
     dbgSetOt(&gDrawBuffer->ot[2]);
-    D_8007EDFC = gDrawBuffer->ot2;
+    gOtFront = gDrawBuffer->ot2;
     dbgSetOt(&gDrawBuffer->ot2[2]);
     frameUpdate();
     resultReadButtons(0);
@@ -602,8 +602,8 @@ void resultFrameEnd(void) {
     temp_s0 = VSync(1);
     DrawSync(0);
     temp_v0 = VSync(1);
-    D_8007EDF8 = temp_s0;
-    D_8007EDFA = temp_v0;
+    gCpuLines = temp_s0;
+    gGpuLines = temp_v0;
     VSync(0);
     PutDispEnv(&gDrawBuffer->disp);
     PutDrawEnv(&gDrawBuffer->draw);
@@ -632,7 +632,7 @@ s32 resultKeepBattle(void) {
     Actor *t;
     s32 n;
 
-    if (!((*(struct { u8 v; } *)&D_8006EB5D).v & 1)) {
+    if (!((*(struct { u8 v; } *)&gPartyKind).v & 1)) {
         for (i = 0; i < 8; i++) {
             gSave.h2310[i + 0x1E8] = gBattleScripts->vars[i];
         }
@@ -641,7 +641,7 @@ s32 resultKeepBattle(void) {
         }
     }
     if (gBattleParty[0] != 0xFF) {
-        actorFreeResources(D_800723B4);
+        actorFreeResources(gPartyActor0);
     }
     if (gFighters[0].s.weaponDrawn) {
         resourceUnuse(gFighterFiles[0]);
@@ -649,23 +649,23 @@ s32 resultKeepBattle(void) {
     memFree((void *)gFighterFiles[0]);
     if (gEncounter != 0x1DD) {
         if (gBattleParty[1] != 0xFF) {
-            actorFreeResources(D_800723BC);
+            actorFreeResources(gPartyActor1);
         }
         if (gFighters[1].s.weaponDrawn) {
             resourceUnuse(gFighterFiles[1]);
         }
         memFree((void *)gFighterFiles[1]);
         if (gBattleParty[2] != 0xFF) {
-            actorFreeResources(D_800723C4);
+            actorFreeResources(gPartyActor2);
         }
         if (gFighters[2].s.weaponDrawn) {
             resourceUnuse(gFighterFiles[2]);
         }
         memFree((void *)gFighterFiles[2]);
-        memFree(D_8006EBA4);
-        memFree(D_8006EBA8);
+        memFree(gPartyModel1);
+        memFree(gPartyModel2);
     }
-    memFree(D_8006EBA0);
+    memFree(gPartyModel0);
     if (gFighterLoad.kept) {
         gResultTemp = gFighters[gFighterLoad.keptSlot].c.hB8;
         if (gResultTemp >= 0) {
@@ -702,7 +702,7 @@ s32 resultKeepBattle(void) {
         gFound[i] = 0;
     }
     gResultEquipmentBit2 = gEquipmentBit2;
-    gUnused5E94 = D_8006EAC0;
+    gUnused5E94 = gFormationStar;
     memFree(gBattleTexts);
     memFree(gTextWindows[0].buffers[0]);
     memFree(gTextWindows[0].buffers[1]);
@@ -731,29 +731,29 @@ s32 resultKeepBattle(void) {
         if (resultHasBit(gStartFighters, i)) {
             switch (i) {
             case 3:
-                t = D_800723CC;
+                t = gMonsterActor0;
                 break;
             case 4:
-                t = D_800723D4;
+                t = gMonsterActor1;
                 break;
             case 5:
-                t = D_800723DC;
+                t = gMonsterActor2;
                 break;
             case 6:
-                t = D_800723E8;
+                t = gMonsterActor3;
                 break;
             case 7:
-                t = D_800723EC;
+                t = gMonsterActor4;
                 break;
             case 8:
-                t = D_800723F0;
+                t = gMonsterActor5;
                 break;
             }
             actorFreeResources(t);
             actorFree(t);
         }
     }
-    memFree(D_8006EBAC);
+    memFree(gMonsterModelMemory);
     fileClose(gFontFile);
     frameBegin();
     frameEnd();
@@ -764,7 +764,7 @@ s32 resultKeepBattle(void) {
     memFree((void *)gHudPackets);
     fileClose(gGroundFile);
     memFree(gGroundFile);
-    memFree((void *)D_8006EBB8);
+    memFree((void *)gStealFile);
     freeVertexBuffer();
     taskMemoryFree();
     packetBuffersFree();
@@ -789,11 +789,11 @@ void resultLeaveBattle(void) {
     id[0] = id[1] = id[2] = 0;
     for (i = 0; i < 3; i++) {
         if (gBattleParty[i] != 0xFF) {
-            id[i] = D_8006EBB0[i];
+            id[i] = gPartyFaces[i];
         }
     }
     fileSetDirectory(0x10);
-    if ((D_8006EB5D & 3) == 0) {
+    if ((gPartyKind & 3) == 0) {
         for (i = 0; i < 3; i++) {
             h[i] = memAlloc(fileSize(id[i] + 2), 0, 3);
             gResultLoads[i].file = id[i] + 2;
@@ -808,7 +808,7 @@ void resultLeaveBattle(void) {
         FRAME();
         if (filesLoading() == 0) {
             for (i = 0; i < 3; i++) {
-                if ((D_8006EB5D & 3) == 0) {
+                if ((gPartyKind & 3) == 0) {
                     timLoadAt(h[i], 0x100, i + 0xED, 0x1C0 + i * 0x10, 0x100);
                 }
             }
@@ -818,7 +818,7 @@ void resultLeaveBattle(void) {
     } while (r);
     FRAME();
     frameEnd();
-    if ((D_8006EB5D & 3) == 0) {
+    if ((gPartyKind & 3) == 0) {
         for (i = 0; i < 3; i++) {
             memFree(h[i]);
         }
@@ -844,7 +844,7 @@ void resultLoadTables(void) {
     s32 unused[2];
 
     memSetStart(programPlace);
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         fileSetDirectory(8);
         n = fileSize(2) + 3;
         n &= ~3;
@@ -855,31 +855,31 @@ void resultLoadTables(void) {
     fileSetDirectory(8);
     n = fileSize(9) + 3;
     n &= ~3;
-    if ((D_8006EB5D & 3) == 0) {
+    if ((gPartyKind & 3) == 0) {
         memNameNext("ovs resource");
-        D_8006EB18 = memAlloc(n, 0, 3);
-        memmove(D_8006EB18, (void *)D_8006EB0C, n);
-        memFree((void *)D_8006EB0C);
-        fileOpen(D_8006EB18);
-        fileUseAll(D_8006EB18);
-        fileDropAfterDraw(D_8006EB18);
-        fileMakeAll(D_8006EB18);
-        resultArchiveToPointers((u32 *)D_8006EB08);
+        gResultPictures = memAlloc(n, 0, 3);
+        memmove(gResultPictures, (void *)gResultPicturesFile, n);
+        memFree((void *)gResultPicturesFile);
+        fileOpen(gResultPictures);
+        fileUseAll(gResultPictures);
+        fileDropAfterDraw(gResultPictures);
+        fileMakeAll(gResultPictures);
+        resultArchiveToPointers((u32 *)gResultTablesFile);
         memNameNext("pg data");
-        gElementUses = (void *)unpackNew((void *)((u32 *)D_8006EB08)[5], 0);
+        gElementUses = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[5], 0);
         memNameNext("exit mes");
-        gResultTexts = (void *)unpackNew((void *)((u32 *)D_8006EB08)[4], 0);
+        gResultTexts = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[4], 0);
         memNameNext("grow data");
-        gGrowthSteps = (void *)unpackNew((void *)((u32 *)D_8006EB08)[1], 0);
+        gGrowthSteps = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[1], 0);
         memNameNext("elm mask");
-        gStarPlaces = (void *)unpackNew((void *)((u32 *)D_8006EB08)[2], 0);
+        gStarPlaces = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[2], 0);
         memNameNext("ditem data");
-        gDropTable = (void *)unpackNew((void *)((u32 *)D_8006EB08)[3], 0);
+        gDropTable = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[3], 0);
         memNameNext("item data");
-        gItemInfos = (void *)unpackNew((void *)((u32 *)D_8006EB08)[6], 0);
+        gItemInfos = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[6], 0);
         memNameNext("lv99 data");
-        gMostStats = (void *)unpackNew((void *)((u32 *)D_8006EB08)[7], 0);
-        memFree((void *)D_8006EB08);
+        gMostStats = (void *)unpackNew((void *)((u32 *)gResultTablesFile)[7], 0);
+        memFree((void *)gResultTablesFile);
         resultMakeTexts();
     }
     gResultLoadStep = 0;
@@ -889,7 +889,7 @@ void resultLoadTables(void) {
 
 /* Begin to load the program that comes after this one (file 2), ... */
 void resultLoadNext(void) {
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         fileSetDirectory(8);
         fileLoad(2, programPlace, 0);
         do {
@@ -900,7 +900,7 @@ void resultLoadNext(void) {
 
 /* ... and when it is there, start to load the area. */
 void resultNextLoaded(void) {
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         switch (gResultLoadStep) {
         case 1:
             if (filesLoading() == 0) {
@@ -1053,7 +1053,7 @@ void resultDrawParty(void) {
         for (i = 0; i < 6; i++) {
             wx = w + 0xC;
             resultFontDrawPlain(gResultX + wx, k * 0x3C + 0x28, gResultFighters[k].nameGlyphs[i]);
-            w += D_80072580[gResultFighters[k].name[i] - 0x20];
+            w += gLetterWidths[gResultFighters[k].name[i] - 0x20];
         }
         resultSplitDigits(gResultFighters[k].c.hB8);
         for (i = 0, f = 0; i < 3; i++) {
@@ -1207,7 +1207,7 @@ void resultDrawStar(void) {
     } else {
         resultDrawText(x + 0xAC, 0x82, 0x24, 0, 0);
     }
-    if (D_80071C74 != 99) {
+    if (gSaveStars != 99) {
         for (i = 0; i < 2; i++) {
             resultDrawText(0xAC, i * 16 + 0x92, i + 0x1E, 0, 0);
         }
@@ -1380,22 +1380,22 @@ void resultDrops(void) {
     s32 g;
 
     i = 0;
-    g = D_8006EAC0;
+    g = gFormationStar;
     g &= 0x80;
     f = g == 0;
     for (; i < 6; i++) {
-        m |= D_800723F8[i];
+        m |= gBeatenByColor[i];
     }
     for (i = 3, n = 0; i < 9; i++) {
-        if ((u16)resultHasBit(D_8006EBB4, (u8)i) != 0) {
-            if (D_8006EBBC == 0) {
+        if ((u16)resultHasBit(gMonstersBeaten, (u8)i) != 0) {
+            if (gNothingDropped == 0) {
                 u16 a = gDropBits[i];
                 u8 r = 1;
                 u16 it;
 
                 if (f && (m & a)) {
                     for (j = 0; j < 6; j++) {
-                        if (D_800723F8[j] & a) {
+                        if (gBeatenByColor[j] & a) {
                             break;
                         }
                     }
@@ -1667,7 +1667,7 @@ void growthNextStar(s32 id) {
         p->b1C += p->bC9;
         p->b1D += p->bCB;
     }
-    gStarsToGo = 0x65 - D_80071C74;
+    gStarsToGo = 0x65 - gSaveStars;
     p->bC1 = p->bC3 = p->bC5 = p->bC7 = p->bC9 = p->bCB = p->hBE = 0;
     p->hBC = p->h16;
     p->bC0 = p->b18;
@@ -1769,7 +1769,7 @@ u16 growthOfBattle(s16 a, double b, s16 c) {
     double da, dc, du, de, d, r, x;
     da = a;
     dc = c;
-    du = D_80071C70;
+    du = gSaveGrowthPoints;
     de = gGrowthPoints;
     d = (da + b) - dc;
     r = d * sqrt(du / de) * 0.5;
@@ -1821,9 +1821,9 @@ void growthWorkOut(void) {
     double min;
     Fighter *p;
 
-    if (!(D_8006EAC0 & 0x80)) {
-        if (D_80071C74 < 99) {
-            GrowthStep *e = &gGrowthSteps[D_80071C74];
+    if (!(gFormationStar & 0x80)) {
+        if (gSaveStars < 99) {
+            GrowthStep *e = &gGrowthSteps[gSaveStars];
 
             gGrowthPoints = e->points * e->battles;
             gain = e->points;
@@ -1902,7 +1902,7 @@ void growthWorkOut(void) {
                 }
             }
         }
-    } else if (D_80071C74 < 99) {
+    } else if (gSaveStars < 99) {
         resultSound(0x14);
         gStarGained = 1;
         gNewStar = 1;
@@ -1940,7 +1940,7 @@ void growthWorkOut(void) {
 
 /* Work everything out, if the battle was won. */
 void resultWorkOut(void) {
-    if (D_8006EBC1 == 0) {
+    if (gBattleResult == 0) {
         growthWorkOut();
         resultDrops();
         if (gResultEquipmentBit2 != 0) {
@@ -2094,7 +2094,7 @@ s32 healFindElements(void) {
     s32 i, j;
     u8 r;
 
-    if (D_8006EB5D & 3) {
+    if (gPartyKind & 3) {
         return 1;
     }
     r = healNobodyHurt();
@@ -2210,8 +2210,8 @@ void healParty(u8 a) {
     u8 n;
     u8 m;
 
-    if (((D_8006EBC1 != 1) && (D_8006EBC1 != 3)) && (D_8006EBC1 != 4)) {
-        D_8006401D = 1;
+    if (((gBattleResult != 1) && (gBattleResult != 3)) && (gBattleResult != 4)) {
+        gHealTried = 1;
         for (i = 0; i < gHealGridCount; i++) {
             if (gHealGrid[i] != 0) {
                 m = gHealGridCounts[i];
@@ -2334,7 +2334,7 @@ void growthShowNext(void) {
 
 /* The first page: work everything out, then show it. */
 void resultPageGrowth(void) {
-    if (D_8006EB5D & 3) {
+    if (gPartyKind & 3) {
         gResultPage = 2;
         return;
     }
@@ -2454,7 +2454,7 @@ u8 resultPages(void) {
         healMenu();
         break;
     case 4:
-        if (D_8006EB5D & 3) {
+        if (gPartyKind & 3) {
             gResultPage = 6;
         } else if (gResultButtons[0] == 5) {
             controllerClear(gControllers);
@@ -2464,7 +2464,7 @@ u8 resultPages(void) {
         }
         break;
     case 5:
-        if (D_8006EB5D & 3) {
+        if (gPartyKind & 3) {
             gResultPage = 6;
         } else {
             gResultCornerSign = 6;
@@ -2497,19 +2497,19 @@ u8 resultFrame(void) {
     s32 r = 1;
 
     if (gResultPaused != 0) {
-        if (D_8006EB5D & 3)
+        if (gPartyKind & 3)
             goto end;
         resultDrawPause();
     } else {
         r = ((s32 (*)(void))resultPages)(); /* FAKE: its result is a byte */
-        if (!(D_8006EB5D & 3)) {
+        if (!(gPartyKind & 3)) {
             resultMoveWindows();
         } else if (gResultSkipSlide != 0) {
             gResultPage = 1;
             gResultSkipSlide = 0;
         }
     }
-    if (!(D_8006EB5D & 3)) {
+    if (!(gPartyKind & 3)) {
         resultDrawCornerSign();
         resultDrawParty();
         resultDrawPage();
@@ -2578,11 +2578,11 @@ s32 resultSave(void) {
     for (i = 0, g = &gSave; i < 3; i++) {
         row = &gResultFighters[i];
         o = i * sizeof(Fighter);
-        if ((D_8006EB5D & 1) == 0 && gResultParty[i] != 0xFF) {
+        if ((gPartyKind & 1) == 0 && gResultParty[i] != 0xFF) {
             ok[i] = 1;
             row->c.wB4 = 0;
             row->c.wB0 &= 0x39;
-            if (gEncounter == 0x1D8 && D_8006EBC1 != 2) {
+            if (gEncounter == 0x1D8 && gBattleResult != 2) {
                 row->c.wB0 = 0;
                 e = row;
             } else {
@@ -2633,7 +2633,7 @@ s32 resultSave(void) {
             memmove((u8 *)(gResultParty[i] * sizeof(Character) + (s32)g), e, sizeof(Character));
         }
     }
-    if (gStarGained != 0 && D_80071C74 < 99) {
+    if (gStarGained != 0 && gSaveStars < 99) {
         for (i = 0; i < 0x2C; i++) {
             growthNextStar(i);
         }
@@ -2702,11 +2702,11 @@ s32 resultSave(void) {
     VSync(0);
     packetBuffersFree();
     taskMemoryFree();
-    if ((D_8006EB5D & 3) == 0) {
+    if ((gPartyKind & 3) == 0) {
         memFree(gElementUses);
         memFree(gResultTexts);
-        fileClose(D_8006EB18);
-        memFree(D_8006EB18);
+        fileClose(gResultPictures);
+        memFree(gResultPictures);
     }
     DrawSync(0);
     VSync(0);
@@ -2722,15 +2722,15 @@ void resultMain(void) {
 
     setRECT(&r, 0x200, 0x100, 0xC0, 0x100);
     ClearImage(&r, 0, 0, 0);
-    gOldFrameMode = D_8006B3E8;
-    D_8006B3E8 = 0x3F;
+    gOldFrameMode = gRepeatMask;
+    gRepeatMask = 0x3F;
     ((struct { u8 pad[0xC]; s32 wC; } *)gControllers)->wC = 0;
     controllerClear(gControllers);
     resultLeaveBattle();
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     resultLoadTables();
     gResultButtons[0] = 0;
-    if (D_8006EBC1 == 1 || D_8006EBC1 == 3 || D_8006EBC1 == 4 || gEncounter == 0x1DD) {
+    if (gBattleResult == 1 || gBattleResult == 3 || gBattleResult == 4 || gEncounter == 0x1DD) {
         gResultSoundOn = 0;
         SetDispMask(0);
     }
@@ -2758,7 +2758,7 @@ void resultMain(void) {
     while (filesLoading() != 0) {
     }
     resultSave();
-    D_8006B3E8 = gOldFrameMode;
+    gRepeatMask = gOldFrameMode;
 }
 
 INCLUDE_RODATA("asm/ov_result/nonmatchings/result_801EA000", gResultRodata);

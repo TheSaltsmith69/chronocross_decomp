@@ -1,15 +1,15 @@
 #include "common.h"
 
-extern void *D_80063F80;
-extern void *D_80063F84;
-extern void *D_80063F88;
+extern void *_padFuncSendAuto;
+extern void *_padFuncIsBusy;
+extern void *_padFuncRecvAuto;
 s32 _padSendSeqMtap();
 s32 _padIsBusyMtap();
 void _padRecvSeqMtap();
 void _padInitMtapSeq(void) {
-    D_80063F80 = _padSendSeqMtap;
-    D_80063F84 = _padIsBusyMtap;
-    D_80063F88 = _padRecvSeqMtap;
+    _padFuncSendAuto = _padSendSeqMtap;
+    _padFuncIsBusy = _padIsBusyMtap;
+    _padFuncRecvAuto = _padRecvSeqMtap;
 }
 
 typedef struct { u8 b0, m, n, len, b4; } Act_h7B78;

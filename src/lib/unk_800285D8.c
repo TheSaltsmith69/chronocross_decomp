@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern s32 D_8006AD78;
+extern s32 gVideoMode;
 
 s32 GetVideoMode(void) {
-    return D_8006AD78;
+    return gVideoMode;
 }
 
 /* the original object ends with three words of padding after GetVideoMode */

@@ -20,7 +20,7 @@ typedef struct {
     Actor *w10;
 } Tk2;
 
-extern s32 D_8007EE10;
+extern s32 gLastFrameTime;
 extern u8 D_801C66AC[];
 extern S3 D_801C66DC;
 void fighterDrawParts(Actor *, s32);
@@ -86,7 +86,7 @@ void vertsRipple(Actor *arg0)
       var_s2 += 1;
       var_s0 = (void *) (2 + ((s32) var_s1));
       temp_v0 = var_s1->vx;
-      *var_s0 = ((u16) (*var_s0)) + (rsin((temp_v0 * 0x10) + (D_8007EE10 * 8)) >> 6);
+      *var_s0 = ((u16) (*var_s0)) + (rsin((temp_v0 * 0x10) + (gLastFrameTime * 8)) >> 6);
       var_s1 = (void *) (8 + ((s32) var_s1));
       var_s0 += 8;
     }

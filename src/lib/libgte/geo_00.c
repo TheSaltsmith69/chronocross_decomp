@@ -17,17 +17,17 @@ s32 rsin(s32 a) {
     }
 }
 
-extern s16 D_80064598[];
+extern s16 gSinTable[];
 /* Sine of an angle from 0 to 0xFFF, from a quarter-wave table. */
 s32 sin_1(s32 a) {
     if (a <= 0x800) {
         if (a <= 0x400) {
-            return D_80064598[a];
+            return gSinTable[a];
         }
-        return D_80064598[0x800 - a];
+        return gSinTable[0x800 - a];
     }
     if (a <= 0xC00) {
-        return -D_80064598[a - 0x800];
+        return -gSinTable[a - 0x800];
     }
-    return -D_80064598[0x1000 - a];
+    return -gSinTable[0x1000 - a];
 }

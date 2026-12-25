@@ -62,7 +62,7 @@ typedef struct {
 } Quad;
 
 void taskDrawNothing(void);
-extern Gl *D_8006AEE8;
+extern Gl *gTimelineNow;
 extern u8 D_801C72C0[];
 extern u16 D_801C72F0;
 extern s32 D_801C72F4;
@@ -92,7 +92,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
         e = resourceFind(0xA, 0x706D756A);
         if (e != 0) {
             void *w = resourceData(e);
-            BattleChar *ac = lookupTarget(D_8006AEE8->h1C);
+            BattleChar *ac = lookupTarget(gTimelineNow->h1C);
             Actor *k = ac->actor;
             Ob *o;
 

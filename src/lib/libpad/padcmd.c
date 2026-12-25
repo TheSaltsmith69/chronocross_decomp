@@ -34,23 +34,23 @@ typedef struct Pd_hInfo { u16 *w0; Act_hInfo *w4; u8 *w8; struct Pd_hInfo *wC; u
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_hInfo;
 typedef struct { volatile s32 s, m; } Irq_hInfo;
 extern Sio_hInfo *padSioRegs_hInfo asm("padSioRegs");
-extern Irq_hInfo *D_80063FC8_hInfo asm("D_80063FC8");
-extern s32 D_80063FAC_hInfo asm("D_80063FAC");
+extern Irq_hInfo *gPadIrqRegs_hInfo asm("gPadIrqRegs");
+extern s32 gPadStep_hInfo asm("gPadStep");
 extern s32 _padSioChan_hInfo asm("_padSioChan");
-extern s32 D_80063FC0_hInfo[] asm("D_80063FC0");
-extern Pd_hInfo *D_80063F9C_hInfo asm("D_80063F9C");
-extern s32 D_80063F30_hInfo asm("D_80063F30");
-extern Sio_hInfo *D_80063F34_hInfo asm("D_80063F34");
-extern s32 D_80063F3C_hInfo asm("D_80063F3C");
-extern u32 D_8006EA60_hInfo asm("D_8006EA60");
-extern u32 D_8006EA64_hInfo asm("D_8006EA64");
-extern u8 *D_8006E7C0_hInfo asm("D_8006E7C0");
-extern s32 (*D_80063F68_hInfo)(s32) asm("D_80063F68");
+extern s32 gPadRetries_hInfo[] asm("gPadRetries");
+extern Pd_hInfo *_padInfoDir_hInfo asm("_padInfoDir");
+extern s32 gPadBytesLeft_hInfo asm("gPadBytesLeft");
+extern Sio_hInfo *gPadTimer_hInfo asm("gPadTimer");
+extern s32 gPadSendsActs_hInfo asm("gPadSendsActs");
+extern u32 gPadTimerStart_hInfo asm("gPadTimerStart");
+extern u32 gPadTimerWait_hInfo asm("gPadTimerWait");
+extern u8 *gPadActPointer_hInfo asm("gPadActPointer");
+extern s32 (*gPadStepFail_hInfo)(s32) asm("gPadStepFail");
 extern void (*_padFuncClrInfo_hInfo)(Pd_hInfo *) asm("_padFuncClrInfo");
-extern s32 (*D_80063F70_hInfo)(Pd_hInfo *, s32) asm("D_80063F70");
-extern void (*D_80063F74_hInfo)(Pd_hInfo *) asm("D_80063F74");
-extern void (*D_80063F88_hInfo)(Pd_hInfo *) asm("D_80063F88");
-extern void (*D_80063F8C_hInfo)(Pd_hInfo *) asm("D_80063F8C");
+extern s32 (*_padFuncGetTxd_hInfo)(Pd_hInfo *, s32) asm("_padFuncGetTxd");
+extern void (*_padFuncCurrLimit_hInfo)(Pd_hInfo *) asm("_padFuncCurrLimit");
+extern void (*_padFuncRecvAuto_hInfo)(Pd_hInfo *) asm("_padFuncRecvAuto");
+extern void (*_padFuncClrCmd_hInfo)(Pd_hInfo *) asm("_padFuncClrCmd");
 extern s32 _padGetActSize_hInfo(Pd_hInfo *) asm("_padGetActSize");
 extern void _padLoadActInfo_hInfo(Pd_hInfo *, void *) asm("_padLoadActInfo");
 extern void setRC2wait_hInfo(s32) asm("setRC2wait");
@@ -144,12 +144,12 @@ s32 _padGetActSize(u8 *p) {
 }
 
 typedef struct { s32 w0, w4, w8; s32 pC[2]; void *w14, *w18; u8 p1[0x2A]; u8 b46, b47, b48, b49; u8 p4A[0x99]; u8 bE3; u8 pE4[5]; u8 bE9; } Pd_h4EAC;
-extern s32 (*D_80063F84_h4EAC)(Pd_h4EAC *) asm("D_80063F84");
+extern s32 (*_padFuncIsBusy_h4EAC)(Pd_h4EAC *) asm("_padFuncIsBusy");
 extern void _padSendActInfo_h4EAC(void) asm("_padSendActInfo");
 extern void _padRecvActInfo_h4EAC(void) asm("_padRecvActInfo");
 s32 _padLoadActInfo(Pd_h4EAC *p, s32 n) {
     s32 a;
-    if (n == 0 || p->w4 != 0 || D_80063F84_h4EAC(p) != 0) {
+    if (n == 0 || p->w4 != 0 || _padFuncIsBusy_h4EAC(p) != 0) {
         return 0;
     }
     a = ((n + 3) >> 2) * 4;
@@ -194,23 +194,23 @@ typedef struct Pd_h5028 { u16 *w0; Act_h5028 *w4; u8 *w8; struct Pd_h5028 *wC; u
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h5028;
 typedef struct { volatile s32 s, m; } Irq_h5028;
 extern Sio_h5028 *padSioRegs_h5028 asm("padSioRegs");
-extern Irq_h5028 *D_80063FC8_h5028 asm("D_80063FC8");
-extern s32 D_80063FAC_h5028 asm("D_80063FAC");
+extern Irq_h5028 *gPadIrqRegs_h5028 asm("gPadIrqRegs");
+extern s32 gPadStep_h5028 asm("gPadStep");
 extern s32 _padSioChan_h5028 asm("_padSioChan");
-extern s32 D_80063FC0_h5028[] asm("D_80063FC0");
-extern Pd_h5028 *D_80063F9C_h5028 asm("D_80063F9C");
-extern s32 D_80063F30_h5028 asm("D_80063F30");
-extern Sio_h5028 *D_80063F34_h5028 asm("D_80063F34");
-extern s32 D_80063F3C_h5028 asm("D_80063F3C");
-extern u32 D_8006EA60_h5028 asm("D_8006EA60");
-extern u32 D_8006EA64_h5028 asm("D_8006EA64");
-extern u8 *D_8006E7C0_h5028 asm("D_8006E7C0");
-extern s32 (*D_80063F68_h5028)(s32) asm("D_80063F68");
+extern s32 gPadRetries_h5028[] asm("gPadRetries");
+extern Pd_h5028 *_padInfoDir_h5028 asm("_padInfoDir");
+extern s32 gPadBytesLeft_h5028 asm("gPadBytesLeft");
+extern Sio_h5028 *gPadTimer_h5028 asm("gPadTimer");
+extern s32 gPadSendsActs_h5028 asm("gPadSendsActs");
+extern u32 gPadTimerStart_h5028 asm("gPadTimerStart");
+extern u32 gPadTimerWait_h5028 asm("gPadTimerWait");
+extern u8 *gPadActPointer_h5028 asm("gPadActPointer");
+extern s32 (*gPadStepFail_h5028)(s32) asm("gPadStepFail");
 extern void (*_padFuncClrInfo_h5028)(Pd_h5028 *) asm("_padFuncClrInfo");
-extern s32 (*D_80063F70_h5028)(Pd_h5028 *, s32) asm("D_80063F70");
-extern void (*D_80063F74_h5028)(Pd_h5028 *) asm("D_80063F74");
-extern void (*D_80063F88_h5028)(Pd_h5028 *) asm("D_80063F88");
-extern void (*D_80063F8C_h5028)(Pd_h5028 *) asm("D_80063F8C");
+extern s32 (*_padFuncGetTxd_h5028)(Pd_h5028 *, s32) asm("_padFuncGetTxd");
+extern void (*_padFuncCurrLimit_h5028)(Pd_h5028 *) asm("_padFuncCurrLimit");
+extern void (*_padFuncRecvAuto_h5028)(Pd_h5028 *) asm("_padFuncRecvAuto");
+extern void (*_padFuncClrCmd_h5028)(Pd_h5028 *) asm("_padFuncClrCmd");
 extern s32 _padGetActSize_h5028(Pd_h5028 *) asm("_padGetActSize");
 extern void _padLoadActInfo_h5028(Pd_h5028 *, void *) asm("_padLoadActInfo");
 extern void setRC2wait_h5028(s32) asm("setRC2wait");
@@ -282,9 +282,9 @@ s32 _padRecvActInfo(Pd_h5028 *p) {
             q->len = p->b48 = p->w3C[4];
             s = p->w3C + 5;
             if (p->b47 == 0) {
-                D_8006E7C0_h5028 = q->ptr = p->w8 + p->bEA * 8;
+                gPadActPointer_h5028 = q->ptr = p->w8 + p->bEA * 8;
             } else {
-                D_8006E7C0_h5028 = q->ptr = q[-1].ptr + ((q[-1].len + 3) & 0x1FC);
+                gPadActPointer_h5028 = q->ptr = q[-1].ptr + ((q[-1].len + 3) & 0x1FC);
             }
         } else {
             n = 5;
@@ -294,15 +294,15 @@ s32 _padRecvActInfo(Pd_h5028 *p) {
             if (p->b48 == 0) {
                 break;
             }
-            if (D_8006E7C0_h5028 >= &p->bE3) {
+            if (gPadActPointer_h5028 >= &p->bE3) {
                 p->b47 = 0;
                 p->b48 = 0;
                 return 0;
             }
-            if (*D_8006E7C0_h5028 != *s) {
+            if (*gPadActPointer_h5028 != *s) {
                 p->hEE = 0xFFFF;
             }
-            *D_8006E7C0_h5028++ = *s++;
+            *gPadActPointer_h5028++ = *s++;
             p->b48--;
         }
         if (p->b48 != 0) {
@@ -327,11 +327,11 @@ s32 _padRecvActInfo(Pd_h5028 *p) {
     return 1;
 }
 
-extern s32 (*D_80063F84_p)(u8 *) asm("D_80063F84");
+extern s32 (*_padFuncIsBusy_p)(u8 *) asm("_padFuncIsBusy");
 void _padRecvActAlign_p(void) asm("_padRecvActAlign");
 void _padSendActAlign_p(void) asm("_padSendActAlign");
 s32 _padSetActAlign(u8 *p, void *data) {
-    if (D_80063F84_p(p) != 0) {
+    if (_padFuncIsBusy_p(p) != 0) {
         return 0;
     }
     p[0x46] = 1;
@@ -381,11 +381,11 @@ s32 _padRecvActAlign(Pd_h54A4 *p) {
 }
 
 typedef struct { s32 w0[5]; void *w14, *w18; u8 p1[0x2A]; u8 b46; u8 p47[10]; u8 b51, b52, b53; u8 p54[0x90]; u8 bE4; } Pd_hMode;
-extern s32 (*D_80063F84_hMode)(Pd_hMode *) asm("D_80063F84");
+extern s32 (*_padFuncIsBusy_hMode)(Pd_hMode *) asm("_padFuncIsBusy");
 extern void _padSendMainMode_hMode(void) asm("_padSendMainMode");
 extern void _padRecvMainMode_hMode(void) asm("_padRecvMainMode");
 s32 _padSetMainMode(p, mode, lock) Pd_hMode *p; u8 mode; u8 lock; {
-    if (D_80063F84_hMode(p) != 0) {
+    if (_padFuncIsBusy_hMode(p) != 0) {
         return 0;
     }
     p->b46 = 1;

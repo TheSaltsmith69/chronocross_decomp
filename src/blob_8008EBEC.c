@@ -18,9 +18,9 @@ typedef struct {
     void (*draw)();                     /* 0x58 */
 } ModelObject;
 
-extern char D_8008E4A0[];               /* "Not enough memory." */
-extern s32 D_800A1200;                  /* number of the face, for modelCalcVertNormals */
-extern s32 D_800A120C;                  /* shift for the edges of a face, so that OuterProduct0 does not overflow */
+extern char gNoMemoryText[];               /* "Not enough memory." */
+extern s32 gNormalFace;                  /* number of the face, for modelCalcVertNormals */
+extern s32 gNormalShift;                  /* shift for the edges of a face, so that OuterProduct0 does not overflow */
 void modelResetDraw(Model *);
 
 /* Offsets of a model file to pointers, ... */
@@ -127,7 +127,7 @@ ModelObject *modelCreateAt(ModelFile *f, s32 i, ModelObject *o, ModelObject *end
     s32 j;
 
     if (end < o + 1) {
-        errorPrint(D_8008E4A0);
+        errorPrint(gNoMemoryText);
     }
     INIT_MODEL(o, f, i);
     return o + 1;
@@ -207,7 +207,7 @@ s32 calcFaceNormal(SVECTOR *p0, SVECTOR *p1, SVECTOR *p2, SVECTOR *normal) {
     b.vx = p2->vx - p0->vx;
     b.vy = p2->vy - p0->vy;
     b.vz = p2->vz - p0->vz;
-    s = D_800A120C;
+    s = gNormalShift;
     OuterProduct0((VECTOR *)&a, (VECTOR *)&b, (VECTOR *)&c);
     c.vx >>= s;
     c.vy >>= s;
@@ -281,7 +281,7 @@ void moveTextureGT4(ModelGT4 *prim, s32 count, s32 x, s32 y) {
     MOVE_TPAGE(ModelGT4);
 }
 
-const s32 D_8008E52C = 0; /* aligns the jump table */
+const s32 gUvJumpPad = 0; /* aligns the jump table */
 void setClutFT3(ModelFT3 *, s32 count, s32 x, s32 y);
 void setClutGT3(ModelGT3 *, s32 count, s32 x, s32 y);
 void setClutFT4(ModelFT4 *, s32 count, s32 x, s32 y);
@@ -414,9 +414,9 @@ void applyUvAddGT4(Model *m, ModelGT4 *prim, s32 count) {
 }
 
 /* "The normals of the polygons are not computed yet." */
-const char D_8008E61C[] = "\203\174\203\212\203\123\203\223\226\100\220\374\202\360\202\334\202\276\213\201\202\337\202\304\202\310\202\242\202\305\202\267\201\102\012";
+const char gBadPolygonText[] = "\203\174\203\212\203\123\203\223\226\100\220\374\202\360\202\334\202\276\213\201\202\337\202\304\202\310\202\242\202\305\202\267\201\102\012";
 /* "There is no memory for the normals of the corners." */
-const char D_8008E640[] = "\222\270\223\137\226\100\220\374\203\146\201\133\203\136\202\314\203\201\203\202\203\212\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\012";
+const char gBadVertexText[] = "\222\270\223\137\226\100\220\374\203\146\201\133\203\136\202\314\203\201\203\202\203\212\202\252\212\155\225\333\202\263\202\352\202\304\202\334\202\271\202\361\201\102\012";
 const s32 pad_8008E66C = 0; /* aligns the jump table */
 void addNormalsF3(PrimList *, SVECTOR *faces, SVECTOR *normals);
 void addNormalsFT3(PrimList *, SVECTOR *faces, SVECTOR *normals);
@@ -435,12 +435,12 @@ void modelCalcVertNormals(Model *m) {
     s32 k;
 
     if (faces == NULL) {
-        errorPrint((char *)D_8008E61C);
+        errorPrint((char *)gBadPolygonText);
         return;
     }
     normals = m->normals;
     if (normals == NULL) {
-        errorPrint((char *)D_8008E640);
+        errorPrint((char *)gBadVertexText);
         return;
     }
     k = m->nverts;
@@ -449,7 +449,7 @@ void modelCalcVertNormals(Model *m) {
         ((s32 *)normals)[0] = 0;
         normals++;
     }
-    D_800A1200 = 0;
+    gNormalFace = 0;
     p = (PrimList *)m->prims;
     normals = m->normals;
     n = *(s32 *)p;
@@ -494,7 +494,7 @@ void modelCalcVertNormals(Model *m) {
 
 /* Add the normals of these faces to their corners. i01, i2: where the numbers of the corners are. */
 #define ADD_TRIANGLES(type, i01, i2)                    \
-    s32 face = D_800A1200;                              \
+    s32 face = gNormalFace;                              \
     s32 n = p->count;                                   \
     type *prim = p->data;                               \
     s32 c, a, b;                                        \
@@ -513,7 +513,7 @@ void modelCalcVertNormals(Model *m) {
         VectorNormalSS(&normals[b], &normals[b]);       \
         VectorNormalSS(&normals[c], &normals[c]);       \
     }                                                   \
-    D_800A1200 = face
+    gNormalFace = face
 
 void addNormalsF3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_TRIANGLES(ModelF3, i[0], i[2]);
@@ -537,7 +537,7 @@ void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     s32 i01, i23;                                       \
     SVECTOR *a, *b, *c, *d;                             \
                                                         \
-    face = D_800A1200;                                  \
+    face = gNormalFace;                                  \
     n = p->count;                                       \
     prim = p->data;                                     \
     while (--n != -1) {                                 \
@@ -558,7 +558,7 @@ void addNormalsGT3(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
         VectorNormalSS(c, c);                           \
         VectorNormalSS(d, d);                           \
     }                                                   \
-    D_800A1200 = face
+    gNormalFace = face
 
 void addNormalsF4(PrimList *p, SVECTOR *faces, SVECTOR *normals) {
     ADD_QUADS(ModelF4);
@@ -922,11 +922,11 @@ typedef struct {
 
 typedef void (*PoseFunc)(Bone *, KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n);
 typedef void (*PoseGetFunc)(KeyVec **keys, u32 *bits, s32 bone, s32 time, s32 length, s32 n, SVECTOR *rot, VECTOR *pos);
-extern PoseFunc D_800A1260;
-extern PoseGetFunc D_800A1264, D_800A1268;
-extern VECTOR D_800A0EA8;               /* 0, 0, 0 */
-extern SVECTOR D_800A0EB8;              /* 0, 0, 0 */
-extern MATRIX D_800A0EC0;               /* changes nothing */
+extern PoseFunc gPoseBone;
+extern PoseGetFunc gPoseGet, gPoseGetLast;
+extern VECTOR gNoPlace;               /* 0, 0, 0 */
+extern SVECTOR gNoTurn;              /* 0, 0, 0 */
+extern MATRIX gPlainMatrix;               /* changes nothing */
 void motionsToPointers(void *motions, s32 nbones);
 void actorSetup(ActorFile *file, Actor *a);
 void actorAddResources(Actor *a);
@@ -1022,7 +1022,7 @@ void actorBoneMatrices(Actor *a) {
 
 /* The matrix of the whole character. */
 #define ACTOR_MATRIX(a, m, s, X, Y, Z)          \
-    if (D_8006B479 == 0) {                      \
+    if (gProgramKind == 0) {                      \
         RotMatrix(&a->rot, &m);                 \
     } else {                                    \
         RotMatrixZYX(&a->rot, &m);              \
@@ -1116,13 +1116,13 @@ void boneListPose(Actor *a, s16 n, s16 *list, s16 time) {
     }
     k = 0;
     length = a->length;
-    D_800A1260 = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
+    gPoseBone = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
     j = n - 1;
     i = 0;
     while (j >= 0) {
         if (i == list[j]) {
             j--;
-            D_800A1260(&p[i], (KeyVec **)s, bits, i, time, length, k);
+            gPoseBone(&p[i], (KeyVec **)s, bits, i, time, length, k);
         }
         k += count[bits[(i * 2) >> 5] & 3];
         bits[(i * 2) >> 5] >>= 2;
@@ -1239,8 +1239,8 @@ void actorFileToPointers(void *data) {
         }
     }
     actorFileCountVerts(file, &n);
-    if (D_800A125C < n) {
-        D_800A125C = n;
+    if (gMostVerts < n) {
+        gMostVerts = n;
     }
 }
 
@@ -1403,9 +1403,9 @@ void actorSetup(ActorFile *file, Actor *a) {
     a->headSlow = 0xE00;
     a->uvAdd = a->waterDepth = a->water = 0;
     a->flags = 0x200;
-    a->pos = D_800A0EA8;
-    a->speed = D_800A0EA8;
-    a->rot = D_800A0EB8;
+    a->pos = gNoPlace;
+    a->speed = gNoPlace;
+    a->rot = gNoTurn;
     a->scale.vx = a->scale.vy = a->scale.vz = 0x1000;
     a->bones = bones;
     b = bones;
@@ -1413,10 +1413,10 @@ void actorSetup(ActorFile *file, Actor *a) {
     for (i = 0; i < a->nbones; i++) {
         b->todo = 0;
         b->children = boneCountChildren(file, i);
-        b->local = D_800A0EC0;
-        b->world = D_800A0EC0;
-        b->rot = D_800A0EB8;
-        b->pos = D_800A0EA8;
+        b->local = gPlainMatrix;
+        b->world = gPlainMatrix;
+        b->rot = gNoTurn;
+        b->pos = gNoPlace;
         b->scale.vx = b->scale.vy = b->scale.vz = 0x1000;
         b->info = info;
         b->move = NULL;
@@ -1465,8 +1465,8 @@ void actorSetup(ActorFile *file, Actor *a) {
     for (i = 0; i < 2; i++) {
         a->held[i].file = NULL;
         a->held[i].model = NULL;
-        *(VECTOR *)&a->held[i].x = D_800A0EA8;
-        a->held[i].rot = D_800A0EB8;
+        *(VECTOR *)&a->held[i].x = gNoPlace;
+        a->held[i].rot = gNoTurn;
         a->held[i].bone = 0;
     }
     a->blinkTime = 0;
@@ -2140,9 +2140,9 @@ void actorUpdateMotion(Actor *a) {
         k = 0;
         time = a->time;
         length = a->length;
-        D_800A1260 = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
+        gPoseBone = (time & 0xFF) == 0 ? motionKeyBone : motionBetweenBone;
         do {
-            D_800A1260(p, (KeyVec **)keys, bits, i, time, length, k);
+            gPoseBone(p, (KeyVec **)keys, bits, i, time, length, k);
             p->todo = p->children;
             k += count[bits[(i * 2) >> 5] & 3];
             bits[(i * 2) >> 5] >>= 2;
@@ -2160,11 +2160,11 @@ void actorUpdateMotion(Actor *a) {
         length = a->length;
         lastTime = a->lastTime;
         lastLength = a->lastLength;
-        D_800A1264 = (time & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
-        D_800A1268 = (lastTime & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
+        gPoseGet = (time & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
+        gPoseGetLast = (lastTime & 0xFF) == 0 ? motionKeyPose : motionBetweenPose;
         do {
-            D_800A1264((KeyVec **)keys, bits, i, time, length, k, &rot, &pos);
-            D_800A1268((KeyVec **)lastKeys, lastBits, i, lastTime, lastLength, lastK, &lastRot, &lastPos);
+            gPoseGet((KeyVec **)keys, bits, i, time, length, k, &rot, &pos);
+            gPoseGetLast((KeyVec **)lastKeys, lastBits, i, lastTime, lastLength, lastK, &lastRot, &lastPos);
             if (!p->info->flags.b.own) {
                 rotShortestWay(&lastRot, &rot);
                 MIX_SVECTORS(&lastRot, 0x1000 - w, &rot, w, &p->rot);
@@ -2658,14 +2658,14 @@ typedef struct {
     u8 eyes, b1BD, b1BE, drawn;
 } ActorState;
 #define stateOf(a) ((ActorState *)&(a)->scripts)
-extern Eyes D_800A0E50[];               /* pictures of the eyes of each party member, not of the model */
-extern MATRIX D_800A11C0;               /* directions of three lights, see colorLightsTask, ... */
-extern MATRIX D_800A11E0;               /* ... their colors: blue, green, red */
-extern MATRIX *D_800A1208;              /* matrix of the model that has highlights */
-extern SVECTOR D_800A1210;              /* direction of the light */
-extern SVECTOR D_800A1218;              /* place of the eye */
-extern s32 D_800A1278;                  /* number of the first face, for its normal */
-extern s16 D_800A1288[];                /* variables that all scripts share */
+extern Eyes gPartyEyes[];               /* pictures of the eyes of each party member, not of the model */
+extern MATRIX gModelLight;               /* directions of three lights, see colorLightsTask, ... */
+extern MATRIX gModelLightColor;               /* ... their colors: blue, green, red */
+extern MATRIX *gHighlightMatrix;              /* matrix of the model that has highlights */
+extern SVECTOR gLightDirection;              /* direction of the light */
+extern SVECTOR gEyePlace;              /* place of the eye */
+extern s32 gHighlightFace;                  /* number of the first face, for its normal */
+extern s16 gScriptSharedVars[];                /* variables that all scripts share */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 void vertsTransform(SVECTOR *in, SVECTOR *out, s32 n, s32 step);
 void vertsMix(SVECTOR *a, SVECTOR *b, s16 partA, s16 partB, SVECTOR *out, s32 n);
@@ -2712,8 +2712,8 @@ void actorSaveOpenEyes(Actor *a) {
         left.y = y + ((uv >> 8) & 0xFF);
         right.x = x + ((uv >> 17) & 0x7F);
         right.y = y + (uv >> 24);
-        to = D_800A0E50[i].r[0];
-        to2 = D_800A0E50[i].r[0];
+        to = gPartyEyes[i].r[0];
+        to2 = gPartyEyes[i].r[0];
         to2.x += 0x10;
         MoveImage(&left, to.x, to.y);
         DrawSync(0);
@@ -2741,8 +2741,8 @@ void actorSetEyes(Actor *a, s32 n) {
         left.y = y + ((uv >> 8) & 0xFF);
         right.x = x + ((uv >> 17) & 0x7F);
         right.y = y + (uv >> 24);
-        from = D_800A0E50[i].r[n];
-        from2 = D_800A0E50[i].r[n];
+        from = gPartyEyes[i].r[n];
+        from2 = gPartyEyes[i].r[n];
         from2.x += 0x10;
         p = (DR_MOVE *)gPacket;
         if ((u8 *)(p + 2) < gPacketEnd) {
@@ -2930,10 +2930,10 @@ void actorMakeWeapons(Actor *a, s32 top) {
     }
 }
 /* For gWhoNames. */
-const char D_8008EA5C[] = "GET_ACTOR";
-const char D_8008EA68[] = "GET_TARGET";
-const char D_8008EA74[] = "GET_CASTER";
-const char D_8008EA80[] = ""; /* aligns the jump table */
+const char gGetActorText[] = "GET_ACTOR";
+const char gGetTargetText[] = "GET_TARGET";
+const char gGetCasterText[] = "GET_CASTER";
+const char gFinderTextPad[] = ""; /* aligns the jump table */
 
 /* Free the models of its weapons. */
 void actorFreeWeapons(Actor *a) {
@@ -2974,20 +2974,20 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
             CompMatrix(bone, &own, &m);
             if (!(a->flags & ACTOR_COLOR_LIGHTS)) {
                 SetLightMatrix(&m);
-                D_800A1208 = &m;
-                v.vx = m.t[0] - D_800A32E8.vx;
-                v.vy = m.t[1] - D_800A32E8.vy;
-                v.vz = m.t[2] - D_800A32E8.vz;
+                gHighlightMatrix = &m;
+                v.vx = m.t[0] - gShadowLight.vx;
+                v.vy = m.t[1] - gShadowLight.vy;
+                v.vz = m.t[2] - gShadowLight.vz;
                 if ((__builtin_abs(v.vx) > 0x4000) | (__builtin_abs(v.vy) > 0x4000) | (__builtin_abs(v.vz) > 0x4000)) {
                     v.vx = 0x1000;
                     v.vz = 0;
                     v.vy = 0;
                 }
-                VectorNormalSS(&v, &D_800A1210);
+                VectorNormalSS(&v, &gLightDirection);
             } else {
-                MulMatrix0(&m, &D_800A11C0, &own);
+                MulMatrix0(&m, &gModelLight, &own);
                 SetLightMatrix(&own);
-                SetColorMatrix(&D_800A11E0);
+                SetColorMatrix(&gModelLightColor);
                 SetBackColor(0xC0, 0xC0, 0xC0);
             }
             CompMatrix(gActorCamera, &m, &own);
@@ -2999,9 +2999,9 @@ void actorDrawWeapons(Actor *a, u32 *ot) {
                 model->flags = flags | MODEL_TRANSLUCENT;
                 model->blend |= a->tpage & 0x60;
             }
-            d.vx = __builtin_abs(D_800A1218.vx - own.t[0]);
-            d.vy = __builtin_abs(D_800A1218.vy - own.t[1]);
-            d.vz = __builtin_abs(D_800A1218.vz - own.t[2]);
+            d.vx = __builtin_abs(gEyePlace.vx - own.t[0]);
+            d.vy = __builtin_abs(gEyePlace.vy - own.t[1]);
+            d.vz = __builtin_abs(gEyePlace.vz - own.t[2]);
             near = d.vx < 0x1000;
             if (d.vy < 0x1000) {
                 near++;
@@ -3038,9 +3038,9 @@ void colorLightsTask(LightsTask *t) {
     t->rot.vx &= 0xFFF;
     t->rot.vz &= 0xFFF;
     RotMatrixZYX_gte(&t->rot, &m);
-    ApplyMatrixSV(&m, &t->lights[0], (SVECTOR *)D_800A11C0.m[0]);
-    ApplyMatrixSV(&m, &t->lights[1], (SVECTOR *)D_800A11C0.m[1]);
-    ApplyMatrixSV(&m, &t->lights[2], (SVECTOR *)D_800A11C0.m[2]);
+    ApplyMatrixSV(&m, &t->lights[0], (SVECTOR *)gModelLight.m[0]);
+    ApplyMatrixSV(&m, &t->lights[1], (SVECTOR *)gModelLight.m[1]);
+    ApplyMatrixSV(&m, &t->lights[2], (SVECTOR *)gModelLight.m[2]);
 }
 
 void actorEmpty2(void) {
@@ -3067,7 +3067,7 @@ void modelDrawHighlights(Model *m, u32 *ot) {
     u32 *p;
     s32 n;
 
-    D_800A1278 = 0;
+    gHighlightFace = 0;
     if (!(m->flags & MODEL_HIDDEN)) {
         p = (u32 *)m->prims;
         n = *p++;
@@ -3083,7 +3083,7 @@ void modelDrawHighlights(Model *m, u32 *ot) {
                 break;
             }
             p += 2;
-            D_800A1278 += v >> 16;
+            gHighlightFace += v >> 16;
         }
     }
 }
@@ -3109,11 +3109,11 @@ void drawHighlightsGT3(Model *m, ModelGT3 *f, u32 *ot) {
     POLY_GT3 *p;
 
     p = (POLY_GT3 *)gPacket;
-    light = D_800A1210;
-    eye = D_800A1218;
+    light = gLightDirection;
+    eye = gEyePlace;
     add = m->h26;
     shift = gDepthShift;
-    face = D_800A1278;
+    face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
     translucent = m->flags & MODEL_TRANSLUCENT;
     blend = (u16)m->blend << 16;
@@ -3201,11 +3201,11 @@ void drawHighlightsGT4(Model *m, ModelGT4 *f, u32 *ot) {
     POLY_GT4 *p;
 
     p = (POLY_GT4 *)gPacket;
-    light = D_800A1210;
-    eye = D_800A1218;
+    light = gLightDirection;
+    eye = gEyePlace;
     add = m->h26;
     shift = gDepthShift;
-    face = D_800A1278;
+    face = gHighlightFace;
     last = (1 << (14 - shift)) - 1;
     translucent = m->flags & MODEL_TRANSLUCENT;
     blend = (u16)m->blend << 16;
@@ -3310,9 +3310,9 @@ s32 highlightAt(SVECTOR *normal, SVECTOR *corner, SVECTOR *eye, SVECTOR *light) 
     gte_ldv0(corner);
     gte_llv0();
     gte_stsvir(&v);
-    v.vx += D_800A1208->t[0];
-    v.vy += D_800A1208->t[1];
-    v.vz += D_800A1208->t[2];
+    v.vx += gHighlightMatrix->t[0];
+    v.vy += gHighlightMatrix->t[1];
+    v.vz += gHighlightMatrix->t[2];
     e.vx = eye->vx - v.vx;
     e.vy = eye->vy - v.vy;
     e.vz = eye->vz - v.vz;
@@ -3377,7 +3377,7 @@ s16 scriptGetVar(Actor *a, s32 n) {
     if (!(n & 0x80)) {
         return a->vars[n & 0x7F];
     }
-    return D_800A1288[n & 0x7F];
+    return gScriptSharedVars[n & 0x7F];
 }
 
 /* ... where it is. */
@@ -3385,7 +3385,7 @@ s16 *scriptVar(Actor *a, s32 n) {
     if (!(n & 0x80)) {
         return &a->vars[n & 0x7F];
     }
-    return &D_800A1288[n & 0x7F];
+    return &gScriptSharedVars[n & 0x7F];
 }
 
 /* What its file has before the scripts. */
@@ -3511,10 +3511,10 @@ void scriptClearMore(Actor *a) {
 
 typedef s32 (*ScriptCommand)(Actor *);
 
-extern ScriptCommand D_800A0F0C[];      /* the commands: from 0x32 on those of battle_800AA9DC.c */
-extern s16 *D_800A1280[];               /* the last SWITCH command; nothing reads it */
-extern s32 D_800A32C4;
-extern s32 D_800A32F8;                  /* see unk_80040928.c */
+extern ScriptCommand gActorCommands[];      /* the commands: from 0x32 on those of battle_800AA9DC.c */
+extern s16 *gUnusedSwitch[];               /* the last SWITCH command; nothing reads it */
+extern s32 gUnused32C4; /* only cleared */
+extern s32 gKeepScripts;                  /* see unk_80040928.c */
 
 #define FRAMES (*(s16 *)0x1F800010)     /* gFrames */
 void actorTaskInit(void);               /* no tasks */
@@ -3579,7 +3579,7 @@ void scriptStart(Actor *a, s32 file, s32 number) {
     a->depth = 0;
 }
 
-static const char D_8008EB00[] = "";
+static const char gScriptTextPad[] = "";
 
 /* Run it for this frame. A command returns how many halfwords to go on, 0: that is all for now. */
 void scriptRun(Actor *a) {
@@ -3589,7 +3589,7 @@ void scriptRun(Actor *a) {
     if (s->args != NULL) {
         do {
             s->args += n;
-            n = D_800A0F0C[s->args[0]](a);
+            n = gActorCommands[s->args[0]](a);
         } while (n != 0);
     }
 }
@@ -3626,7 +3626,7 @@ s32 scriptEndCounted(Actor *a) {
 
 /* 0x24: the end, the files of the attack are no longer needed */
 s32 scriptEndAttack(Actor *a) {
-    D_800A32E0 = 0;
+    gAttackScripts = 0;
     END_SCRIPT(a)
     return 0;
 }
@@ -3710,7 +3710,7 @@ s32 scriptSkipRemember(Actor *a) {
     ActorState *s = stateOf(a);
     s16 *arg = s->args;
 
-    D_800A1280[0] = arg;
+    gUnusedSwitch[0] = arg;
     s->args = arg + arg[1];
     return 2;
 }
@@ -3845,7 +3845,7 @@ s32 scriptWaitOrCombo(Actor *a) {
     END_IF_NEXT(a)
     n = scriptWait(a);
     if (n == 2) {
-        D_800A32D8 = -1;
+        gAttackBefore = -1;
     }
     return n;
 }
@@ -3867,7 +3867,7 @@ s32 scriptWaitMotionOrCombo(Actor *a) {
     END_IF_NEXT(a)
     n = scriptWaitMotionBefore(a);
     if (n == 2) {
-        D_800A32D8 = -1;
+        gAttackBefore = -1;
     }
     return n;
 }
@@ -3879,7 +3879,7 @@ s32 scriptWaitMove(Actor *a) {
 
 /* 0x2F: how many vertical blanks a frame takes at least */
 s32 scriptFrameRate(Actor *a) {
-    D_8006B47C = a->args[1];
+    gFrameVblanks = a->args[1];
     return 2;
 }
 
@@ -4209,28 +4209,28 @@ void initActors(void) {
 
     actorTaskInit();
     i = 3;
-    p = D_800A32D0 + i;
-    D_800A32D4 = NULL;
-    D_800A32E0 = 0;
-    D_800A32CC = 1;
-    D_800A32D8 = -1;
-    D_800A32C4 = 0;
-    D_800A32F4 = 0;
-    D_800A32DC = 0;
-    D_800A32FC.r = D_800A32FC.g = D_800A32FC.b = D_800A32FC.cd = 0;
-    D_800A32E8.vx = D_800A32E8.vz = 0;
-    D_800A32E8.vy = -0xC00;
-    D_800A32F0 = 0xFF;
-    D_800A125C = 0x200;
-    D_800A32F8 = 0;
+    p = gLightTasks + i;
+    gAttackResources = NULL;
+    gAttackScripts = 0;
+    gAttackHand = 1;
+    gAttackBefore = -1;
+    gUnused32C4 = 0;
+    gCameraStartedLast = 0;
+    gGenStartedLast = 0;
+    gBackColorKept.r = gBackColorKept.g = gBackColorKept.b = gBackColorKept.cd = 0;
+    gShadowLight.vx = gShadowLight.vz = 0;
+    gShadowLight.vy = -0xC00;
+    gShadowDark = 0xFF;
+    gMostVerts = 0x200;
+    gKeepScripts = 0;
     gParentMatrix = NULL;
-    D_800A1210.vx = 0;
-    D_800A1210.vy = 0x1000;
-    D_800A1210.vz = 0;
+    gLightDirection.vx = 0;
+    gLightDirection.vy = 0x1000;
+    gLightDirection.vz = 0;
     for (; i >= 0; i--) {
         *p-- = 0;
     }
-    if (D_8006B479 == 1) {
+    if (gProgramKind == 1) {
         loadWhiteCluts(0, 0xF3);
     }
 }
@@ -4241,7 +4241,7 @@ void updateActors(void) {
     s32 i;
     BattleChar *c;
 
-    D_800A1218 = gCameraPos;
+    gEyePlace = gCameraPos;
     p = (DR_STP *)gPacket;
     if ((u8 *)(p + 1) < gPacketEnd) {
         gPacket = (u8 *)(p + 1);
@@ -4250,7 +4250,7 @@ void updateActors(void) {
         p->code[1] = 0;
         addPrim(gOt, p);
     }
-    if (D_8006B479 == 1) {
+    if (gProgramKind == 1) {
         updateBlinks();
     }
     actorTaskRunAll();
@@ -4278,7 +4278,7 @@ void updateActors(void) {
         }
         i++;
     }
-    if (D_8006B479 == 1) {
+    if (gProgramKind == 1) {
         i = 0;
         while ((c = lookupChar(i)) != NULL) {
             s32 blinks = (c->w14 >> 12) & 1;
@@ -4303,11 +4303,11 @@ typedef struct {
     s32 wC;
 } TaskList;
 
-extern TaskPlace D_800A12A8[128];
-extern TaskList D_800A32A8;             /* those that run */
-extern TaskList D_800A32B8;             /* free */
-extern s32 D_800A32C8;                  /* how many ran in this frame */
-extern s32 D_800A3300;                  /* number of the face; nothing reads it */
+extern TaskPlace gActorTaskPlaces[128];
+extern TaskList gActorTasks;             /* those that run */
+extern TaskList gActorTasksFree;             /* free */
+extern s32 gActorTasksRun;                  /* how many ran in this frame */
+extern s32 gUnusedLitFace;                  /* number of the face; nothing reads it */
 
 /* Put a node into a list behind another, ... */
 void listInsert(void *after, void *node) {
@@ -4336,31 +4336,31 @@ void listRemove(void *node) {
 
 /* No tasks. */
 void actorTaskInit(void) {
-    TaskPlace *t = D_800A12A8;
+    TaskPlace *t = gActorTaskPlaces;
     s32 i = 127;
 
-    D_800A32A8.next = (ActorTask *)&D_800A32A8;
-    D_800A32A8.prev = (ActorTask *)&D_800A32A8;
-    D_800A32A8.func = NULL;
-    D_800A32B8.next = (ActorTask *)&D_800A32B8;
-    D_800A32B8.prev = (ActorTask *)&D_800A32B8;
-    D_800A32B8.func = NULL;
+    gActorTasks.next = (ActorTask *)&gActorTasks;
+    gActorTasks.prev = (ActorTask *)&gActorTasks;
+    gActorTasks.func = NULL;
+    gActorTasksFree.next = (ActorTask *)&gActorTasksFree;
+    gActorTasksFree.prev = (ActorTask *)&gActorTasksFree;
+    gActorTasksFree.func = NULL;
     do {
-        listInsert(D_800A32B8.prev, t++);
+        listInsert(gActorTasksFree.prev, t++);
     } while (--i != -1);
 }
 
 /* Start one. The actor is only for the caller, it is not used. For the developers it was Kz_porcCreate (proc?). */
 void *actorTaskStart(Actor *a, void *func) {
-    ActorTask *t = D_800A32B8.next;
+    ActorTask *t = gActorTasksFree.next;
 
-    if (t == (ActorTask *)&D_800A32B8) {
+    if (t == (ActorTask *)&gActorTasksFree) {
         /* "There is no free memory." */
         errorPrint("Kz_porcCreate()\n  \x8B\xF3\x82\xA2\x82\xC4\x82\xE9\x83\x81\x83\x82\x83\x8A\x82\xAA\x82\xC8\x82\xA2\x82\xC5\x82\xB7\x81""B\n");
         return NULL;
     }
     listRemove(t);
-    listInsert(D_800A32A8.prev, t);
+    listInsert(gActorTasks.prev, t);
     t->func = func;
     return t;
 }
@@ -4368,15 +4368,15 @@ void *actorTaskStart(Actor *a, void *func) {
 /* End it. */
 void actorTaskEnd(void *task) {
     listRemove(task);
-    listInsert(D_800A32B8.prev, task);
+    listInsert(gActorTasksFree.prev, task);
     ((ActorTask *)task)->func = NULL;
 }
 
 /* End all. */
 void actorTaskEndAll(void) {
-    ActorTask *t = D_800A32A8.next;
+    ActorTask *t = gActorTasks.next;
 
-    while (t != (ActorTask *)&D_800A32A8) {
+    while (t != (ActorTask *)&gActorTasks) {
         ActorTask *next = t->next;
 
         if (t->func != NULL) {
@@ -4388,9 +4388,9 @@ void actorTaskEndAll(void) {
 
 /* The first task with this function. */
 void *actorTaskFind(void *func) {
-    ActorTask *t = D_800A32A8.next;
+    ActorTask *t = gActorTasks.next;
 
-    while (t != (ActorTask *)&D_800A32A8) {
+    while (t != (ActorTask *)&gActorTasks) {
         void *f = t->func;
         ActorTask *next = t->next;
 
@@ -4407,12 +4407,12 @@ void *actorTaskNext(void *prev, void *func) {
     ActorTask *t;
 
     if (prev == NULL) {
-        t = (ActorTask *)&D_800A32A8;
+        t = (ActorTask *)&gActorTasks;
     } else {
         t = prev;
     }
     t = t->next;
-    while (t != (ActorTask *)&D_800A32A8) {
+    while (t != (ActorTask *)&gActorTasks) {
         void *f = t->func;
         ActorTask *next = t->next;
 
@@ -4426,14 +4426,14 @@ void *actorTaskNext(void *prev, void *func) {
 
 /* Run them all. */
 void actorTaskRunAll(void) {
-    ActorTask *t = D_800A32A8.next;
+    ActorTask *t = gActorTasks.next;
 
-    D_800A32C8 = 0;
-    while (t != (ActorTask *)&D_800A32A8) {
+    gActorTasksRun = 0;
+    while (t != (ActorTask *)&gActorTasks) {
         void (*func)(ActorTask *);
         ActorTask *next;
 
-        D_800A32C8++;
+        gActorTasksRun++;
         func = t->func;
         next = t->next;
         if (func != NULL) {
@@ -4494,15 +4494,15 @@ void actorDrawNormal(Actor *a, u32 *ot) {
 
 /* Color and texture page for a mesh. The way to blend is that of the page, or what the mesh has in bits 2 and 3. */
 #define MESH_COLOR(a, c) \
-    D_800A1244.r = a->color.r * c.r / 128; \
-    D_800A1244.g = a->color.g * c.g / 128; \
-    D_800A1244.b = a->color.b * c.b / 128;
+    gModelColor.r = a->color.r * c.r / 128; \
+    gModelColor.g = a->color.g * c.g / 128; \
+    gModelColor.b = a->color.b * c.b / 128;
 #define MESH_PAGE(a, c) \
-    D_800A1244.cd = (c.cd | a->flags) & ACTOR_TRANSLUCENT; \
+    gModelColor.cd = (c.cd | a->flags) & ACTOR_TRANSLUCENT; \
     if (a->flags & ACTOR_TRANSLUCENT) { \
-        D_800A1228 = a->tpage; \
+        gModelTPage = a->tpage; \
     } else { \
-        D_800A1228 = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3); \
+        gModelTPage = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3); \
     }
 
 void actorDrawMeshFT3(Actor *, void *data, s32 count, u32 *ot);    /* POLY_FT3, ... */
@@ -4527,11 +4527,11 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                 data = (void *)*p++;
                 count = type >> 16;
                 type &= 0xFFFF;
-                D_800A1244.cd = (c.cd | a->flags) & ACTOR_TRANSLUCENT;
+                gModelColor.cd = (c.cd | a->flags) & ACTOR_TRANSLUCENT;
                 switch (type) {
                 case 0x24:
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
-                        D_800A1244.cd = c.cd;
+                        gModelColor.cd = c.cd;
                         actorDrawFT3(a, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
@@ -4543,7 +4543,7 @@ void actorDrawMeshes(Actor *a, u32 *ot) {
                     break;
                 case 0x2C:
                     if ((a->flags & LIGHTING) || (c.cd & MESH_LIGHTING)) {
-                        D_800A1244.cd = c.cd;
+                        gModelColor.cd = c.cd;
                         actorDrawFT4(a, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
                         if (c.cd & MESH_FARTHEST) {
@@ -4661,8 +4661,8 @@ void actorDrawMeshesFading(Actor *a, u32 *ot) {
         n = *p++;
         c = a->colors[i];
         MESH_COLOR(a, c)
-        D_800A1244.cd = ACTOR_TRANSLUCENT;
-        D_800A1228 = a->tpage & 0xFF9F;
+        gModelColor.cd = ACTOR_TRANSLUCENT;
+        gModelTPage = a->tpage & 0xFF9F;
         if (!(c.cd & MESH_HIDDEN)) {
             do {
                 s32 type = *p++;
@@ -4715,7 +4715,7 @@ void modelDrawLit(Model *m, u32 *ot) {
     s32 n;
     u32 k;
 
-    D_800A3300 = 0;
+    gUnusedLitFace = 0;
     if (m->flags & MODEL_HIDDEN) {
         return;
     }
@@ -4830,7 +4830,7 @@ void drawLitF3(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2;
     POLY_G3 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         TRIANGLE(f->i[0], f->i[2])
         NEW_PACKET(p, POLY_G3)
         gte_ldv3(&n0, &n1, &n2);
@@ -4854,7 +4854,7 @@ void drawLitFT3(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2;
     POLY_GT3 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         TRIANGLE(f->i0, f->i2)
         NEW_PACKET(p, POLY_GT3)
         gte_ldv3(&n0, &n1, &n2);
@@ -4881,7 +4881,7 @@ void drawLitGT3(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2;
     POLY_GT3 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         TRIANGLE(f->i0, f->i2)
         NEW_PACKET(p, POLY_GT3)
         LIGHT_CORNER(n0, f->c[0], p->r0)
@@ -4907,7 +4907,7 @@ void drawLitF4(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2, i3;
     POLY_G4 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(p, POLY_G4)
         gte_ldv3(&n1, &n2, &n3);
@@ -4934,7 +4934,7 @@ void drawLitFT4(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2, i3;
     POLY_GT4 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(p, POLY_GT4)
         gte_ldv3(&n1, &n2, &n3);
@@ -4965,7 +4965,7 @@ void drawLitGT4(Model *m, PrimList *list, u32 *ot) {
     s32 i0, i1, i2, i3;
     POLY_GT4 *p;
 
-    for (n = n - 1; n != -1; f++, D_800A3300++, n--) {
+    for (n = n - 1; n != -1; f++, gUnusedLitFace++, n--) {
         QUADRANGLE()
         NEW_PACKET(p, POLY_GT4)
         LIGHT_CORNER(n0, f->c[0], p->r0)

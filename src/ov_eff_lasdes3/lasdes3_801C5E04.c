@@ -138,9 +138,9 @@ typedef struct {
     u32 w[10];
 } G3;
 
-extern u8 D_8006B3EE;
+extern u8 gOtShift;
 extern s32 gDepthShift;
-extern s32 D_800A125C;
+extern s32 gMostVerts;
 extern s32 D_801C8DF0;
 extern s32 D_801C8DF4;
 extern s32 D_801C8DF8;
@@ -474,7 +474,7 @@ void particleDrawTwice(Obj *obj) {
         }
         p->tpage = (p->tpage & 0xFF9F) | 0x20;
         gte_stszotz_t(&otz);
-        otz >>= D_8006B3EE;
+        otz >>= gOtShift;
         otz += obj->zofs;
         if (otz < 0) {
             otz = 0;
@@ -522,7 +522,7 @@ void particleDrawTwice(Obj *obj) {
             return;
         }
         gte_stszotz_t(&otz);
-        otz >>= D_8006B3EE;
+        otz >>= gOtShift;
         otz += obj->zofs;
         if (otz < 0) {
             otz = 0;
@@ -575,7 +575,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     T4 *q4;
     T5 *q5;
 
-    pts = memAlloc(D_800A125C * 16, 1, 1);
+    pts = memAlloc(gMostVerts * 16, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &gVertBuffer);
     d.vx = o->pos.vx >> 12;
@@ -1201,8 +1201,8 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
                         e->x = d2.vx << 16;
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;
-                        e->w10 = (org.vx - d2.vx) << (16 - D_1F800000);
-                        e->w18 = (org.vz - d2.vz) << (16 - D_1F800000);
+                        e->w10 = (org.vx - d2.vx) << (16 - gGteShift);
+                        e->w18 = (org.vz - d2.vz) << (16 - gGteShift);
                         e->w10 /= D_801C8DF0;
                         e->w18 /= D_801C8DF0;
                         taskSetDraw(e, particleDrawTwice);

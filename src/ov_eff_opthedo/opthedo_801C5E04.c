@@ -20,7 +20,7 @@ typedef struct {
     s32 m[8];
 } M6200;
 
-extern Gl *D_8006AEE8;
+extern Gl *gTimelineNow;
 extern u8 D_801C631C[];
 
 void stepOutTask(Ev *e);
@@ -39,7 +39,7 @@ s32 programMain(s32 mode, EffectMsg *a) {
     case EFC_TARGET_HAKIDASI:
         ac = lookupCaster(0);
         k = ac->actor;
-        ac = lookupTarget(D_8006AEE8->h1A);
+        ac = lookupTarget(gTimelineNow->h1A);
         if (ac != 0) {
             m = ac->actor;
             t = taskAllocMust(0xC, stepOutTask);

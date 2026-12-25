@@ -4,13 +4,13 @@
 
 /* What happens once per frame and at every vertical blank, reset, shaking the picture. */
 
-extern s32 D_8007EE10;                /* VSync(-1) at the last frame */
-extern s32 D_8007EE60, D_8007EE64;    /* middle of the screen for the GTE */
-extern u8 D_8006B3F8;                 /* never set: the reset would go only halfway */
-extern u8 D_8006B43F;                 /* the buttons for a reset work */
-extern u8 D_8006B47E;
-extern u8 D_8006B484;                 /* time stands still */
-extern u8 D_8006B485;                 /* nothing is updated */
+extern s32 gLastFrameTime;                /* VSync(-1) at the last frame */
+extern s32 gScreenMiddleX, gScreenMiddleY;    /* middle of the screen for the GTE */
+extern u8 gResetHalfway;                 /* never set: the reset would go only halfway */
+extern u8 gResetAllowed;                 /* the buttons for a reset work */
+extern u8 gUnusedB47E; /* only cleared */
+extern u8 gTimeStopped;                 /* time stands still */
+extern u8 gUpdatesStopped;                 /* nothing is updated */
 void ReadGeomOffset(s32 *x, s32 *y);
 void L8003F63C(void) asm(".L8003F63C");   /* its label: it looks like a part of the function before it */
 
@@ -55,7 +55,7 @@ void blurMaskPicture(void) {
         setlen(stp, 2);
         stp->code[0] = 0xE6000000;
         stp->code[1] = 0;
-        AddPrim(D_8007EDFC, stp);
+        AddPrim(gOtFront, stp);
         for (i = 0; i < w / tileW; i++) {
             for (j = 0; j < h / tileH; j++) {
                 s32 x = i * tileW;
@@ -83,7 +83,7 @@ void blurMaskPicture(void) {
                 p->x3 = x + tileW;
                 p->y3 = y + tileH;
                 p->tpage = GetTPage(2, 0, r.x + x, r.y);
-                AddPrim(D_8007EDFC, p);
+                AddPrim(gOtFront, p);
             }
         }
         stp = (DR_STP *)gPacket;
@@ -91,7 +91,7 @@ void blurMaskPicture(void) {
         setlen(stp, 2);
         stp->code[0] = 0xE6000001;
         stp->code[1] = 0;
-        AddPrim(D_8007EDFC, stp);
+        AddPrim(gOtFront, stp);
     }
 }
 
@@ -110,14 +110,14 @@ void blurDraw(void) {
     r = env.clip;
     w = r.w;
     h = r.h;
-    SetGeomOffset(D_8007EE60 + D_8006B470.vx, D_8007EE64 + D_8006B470.vy);
+    SetGeomOffset(gScreenMiddleX + gBlurMiddle.vx, gScreenMiddleY + gBlurMiddle.vy);
     oldH = ReadGeomScreen();
     tileW = 0x50;
     SetGeomScreen(0x400);
-    RotMatrixZYX(&D_8006B45C, &m);
-    t.vx = D_8006B464.vx;
-    t.vy = D_8006B464.vy;
-    t.vz = D_8006B464.vz + 0x1000;
+    RotMatrixZYX(&gBlurRotation, &m);
+    t.vx = gBlurMove.vx;
+    t.vy = gBlurMove.vy;
+    t.vz = gBlurMove.vz + 0x1000;
     TransMatrix(&m, &t);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
@@ -130,9 +130,9 @@ void blurDraw(void) {
                 SetPolyFT4(p);
                 SetShadeTex(p, 0);
                 p->code |= 2;
-                p->r0 = D_8006B46C.r;
-                p->g0 = D_8006B46C.g;
-                p->b0 = D_8006B46C.b;
+                p->r0 = gBlurColor.r;
+                p->g0 = gBlurColor.g;
+                p->b0 = gBlurColor.b;
                 p->u0 = (r.x + i * tileW) & 0x3F;
                 p->v0 = r.y + j * tileH;
                 p->u1 = ((r.x + i * tileW) & 0x3F) + tileW;
@@ -141,26 +141,26 @@ void blurDraw(void) {
                 p->v2 = r.y + j * tileH + tileH;
                 p->u3 = ((r.x + i * tileW) & 0x3F) + tileW;
                 p->v3 = r.y + j * tileH + tileH;
-                v0.vx = (i * tileW - D_8007EE60) * 4;
-                v0.vy = (j * tileH - D_8007EE64) * 4;
+                v0.vx = (i * tileW - gScreenMiddleX) * 4;
+                v0.vy = (j * tileH - gScreenMiddleY) * 4;
                 v0.vz = 0;
-                v1.vx = (i * tileW - D_8007EE60 + tileW) * 4;
-                v1.vy = (j * tileH - D_8007EE64) * 4;
+                v1.vx = (i * tileW - gScreenMiddleX + tileW) * 4;
+                v1.vy = (j * tileH - gScreenMiddleY) * 4;
                 v1.vz = 0;
-                v2.vx = (i * tileW - D_8007EE60) * 4;
-                v2.vy = (j * tileH - D_8007EE64 + tileH) * 4;
+                v2.vx = (i * tileW - gScreenMiddleX) * 4;
+                v2.vy = (j * tileH - gScreenMiddleY + tileH) * 4;
                 v2.vz = 0;
-                v3.vx = (i * tileW - D_8007EE60 + tileW) * 4;
-                v3.vy = (j * tileH - D_8007EE64 + tileH) * 4;
+                v3.vx = (i * tileW - gScreenMiddleX + tileW) * 4;
+                v3.vy = (j * tileH - gScreenMiddleY + tileH) * 4;
                 v3.vz = 0;
                 RotTransPers4(&v0, &v1, &v2, &v3, (s32 *)&p->x0, (s32 *)&p->x1, (s32 *)&p->x2, (s32 *)&p->x3, &dp, &flg);
-                p->tpage = GetTPage(2, D_8006B478, r.x + i * tileW, r.y);
-                AddPrim(D_8007EDFC + 1, p);
+                p->tpage = GetTPage(2, gBlurBlend, r.x + i * tileW, r.y);
+                AddPrim(gOtFront + 1, p);
             }
         }
         /* bug: when there is no room for the packets these are not set back */
         SetGeomScreen(oldH);
-        SetGeomOffset(D_8007EE60, D_8007EE64);
+        SetGeomOffset(gScreenMiddleX, gScreenMiddleY);
     }
 }
 
@@ -199,7 +199,7 @@ typedef struct MemBlock {
     struct MemBlock *next;
     u32 prev : 21, kind : 3, rest : 8;
 } MemBlock;
-extern MemBlock *D_8007EE54;
+extern MemBlock *gMemFirst;
 
 /* Everything that the field, battles and menus have in common, once per frame. */
 void frameUpdate(void) {
@@ -211,49 +211,49 @@ void frameUpdate(void) {
         controllersRead();
     }
     /* L1 L2 R1 R2 select start */
-    if ((gControllers[0].raw & 0x90F) == 0x90F && D_8006B43F != 0 && D_8006B43E != 0) {
+    if ((gControllers[0].raw & 0x90F) == 0x90F && gResetAllowed != 0 && gPauseAllowed != 0) {
         L8003F63C();
     }
-    if (D_8006B43E != 0 && gDevMachine == 0 && (gControllers[0].pressed & PAD_START)) {
+    if (gPauseAllowed != 0 && gDevMachine == 0 && (gControllers[0].pressed & PAD_START)) {
         pauseRun();
     }
-    if (D_8006B474 != 0) {
+    if (gEffectLoadStep != 0) {
         effectLoadStep();
     }
-    if (D_8006AF50 != 0 && D_8006B474 == 0 && filesLoading() == 0) {
+    if (gEffectStartsLoaded != 0 && gEffectLoadStep == 0 && filesLoading() == 0) {
         effectStart();
         semaphoreDown();
-        D_8006AF50 = 0;
+        gEffectStartsLoaded = 0;
     }
     actionCheckEnd();
-    if (D_8006B484 != 0) {
+    if (gTimeStopped != 0) {
         gFrames = 0;
     } else if (gFrames >= 0) {
-        gFrames = VSync(-1) - D_8007EE10;
+        gFrames = VSync(-1) - gLastFrameTime;
         if (gFrames < 0) {
             gFrames = 0;
         }
         if (gFrames > 10) {
             gFrames = 10;
         }
-        if (D_8006B47B >= 2) {
-            slowMotion(D_8006B47B);
-        } else if (D_8006B47C != 0) {
-            d = gFrames - D_8006B47C;
+        if (gSlowMotion >= 2) {
+            slowMotion(gSlowMotion);
+        } else if (gFrameVblanks != 0) {
+            d = gFrames - gFrameVblanks;
             if (d <= 0) {
                 gFrames = 1;
-                D_8006B47D = -d + 1;
+                gFrameVblanksLeft = -d + 1;
             } else {
                 gFrames = d + 1;
-                D_8006B47D = 0;
+                gFrameVblanksLeft = 0;
             }
         }
     } else {
         gFrames = 1;
     }
-    if (D_8006B457 != 0 && D_8006B479 == 1) {
+    if (gTimeShifterAllowed != 0 && gProgramKind == 1) {
         /* Time Shifter: R2 fast, L2 slow */
-        if (D_8006B440 != 0) {
+        if (gTimeShifterNow != 0) {
             if (gControllers[0].held & 2) {
                 gFrames *= 2;
                 soundSetSpeed(1);
@@ -266,49 +266,49 @@ void frameUpdate(void) {
             soundSetSpeed(0);
         }
     }
-    D_8007EE10 = VSync(-1);
+    gLastFrameTime = VSync(-1);
     cameraMoveStep();
     dbgTextReset();
-    if (D_8006B456 != 0 && filesLoading() != 0) {
+    if (gDevEndlessElements != 0 && filesLoading() != 0) {
         dbgPrintf("cd read");
     }
     if (gDevMachine != 0) {
-        if (D_8006B3EF != 0) {
-            s16 lines = D_8007EDFA < D_8007EDF8 ? D_8007EDF8 : D_8007EDFA;
+        if (gDevKeysShown != 0) {
+            s16 lines = gGpuLines < gCpuLines ? gCpuLines : gGpuLines;
 
-            dbgPrintf("CPU:GPU,FPS=%4d:%4d,%4d-%d/60\n", D_8007EDF8, D_8007EDFA, lines / 256 + 1, 60 / (lines / 256 + 1));
+            dbgPrintf("CPU:GPU,FPS=%4d:%4d,%4d-%d/60\n", gCpuLines, gGpuLines, lines / 256 + 1, 60 / (lines / 256 + 1));
         }
         func_803389D4();
         func_80336850();
     }
-    if (D_8006B3F7 == 0) {
+    if (gNoTestTools == 0) {
         pollhost();
         if (D_80350714 != 0 && D_80350710 != 0) {
             gFrames = D_80350710;
         }
     }
-    if (D_8006B485 == 0) {
-        if (D_8006AF30 > 0) {
-            while (--D_8006AF30 != -1) {
+    if (gUpdatesStopped == 0) {
+        if (gSemaphoreUps > 0) {
+            while (--gSemaphoreUps != -1) {
                 semaphoreDown();
             }
-            D_8006AF30 = 0;
+            gSemaphoreUps = 0;
         }
         pushStack(FAST_STACK);
-        allocVertexBuffer(D_800A125C + 0x14, 1);
+        allocVertexBuffer(gMostVerts + 0x14, 1);
         fightersMove();
         effectFrame();
         updateParticles();
-        ReadGeomOffset(&D_8007EE60, &D_8007EE64);
+        ReadGeomOffset(&gScreenMiddleX, &gScreenMiddleY);
         fightersDraw();
         freeVertexBuffer();
-        if (D_8006B454 != 0) {
+        if (gBlurOn != 0) {
             blurMaskPicture();
             blurDraw();
         }
         popStack();
     }
-    if (D_8006B3EF != 0 && D_8006B479 != 2) {
+    if (gDevKeysShown != 0 && gProgramKind != 2) {
         dbgPrintf("\n\n\nstart =%B\n", gControllers[0].held & 0x800);
         dbgPrintf("select=%B\n", gControllers[0].held & 0x100);
         dbgPrintf("RR=%B\n", gControllers[0].held & 0x20);
@@ -327,7 +327,7 @@ void frameUpdate(void) {
             count[i] = 0;
         }
         largest = total = 0;
-        for (b = D_8007EE54; b != 0; b = b->next) {
+        for (b = gMemFirst; b != 0; b = b->next) {
             size = ((s32)b->next - (s32)b) & 0x7FFFFF;
             if (b->next == 0) {
                 size = 0;
@@ -385,15 +385,15 @@ void fightersMove(void) {
             actorWorldMatrices(c->actor);
         }
     }
-    a = D_8006B480;
+    a = gActorMadeLast;
     if (a != 0) {
         scriptRun(a);
-        actorSetMotionSpeed(D_8006B480, gFrames * D_8006B480->h2A);
+        actorSetMotionSpeed(gActorMadeLast, gFrames * gActorMadeLast->h2A);
         if (!(a->flags & 1)) {
-            actorUpdateMotion(D_8006B480);
-            actorBoneMatrices(D_8006B480);
-            actorWorldMatrices(D_8006B480);
-            trailsDraw(D_8006B480);
+            actorUpdateMotion(gActorMadeLast);
+            actorBoneMatrices(gActorMadeLast);
+            actorWorldMatrices(gActorMadeLast);
+            trailsDraw(gActorMadeLast);
         }
     }
 }
@@ -408,7 +408,7 @@ void fightersMove(void) {
     v.vy = y; \
     v.vz = z;
 
-extern MATRIX D_8006B3C0;             /* no rotation */
+extern MATRIX gNoRotation;             /* no rotation */
 
 /* Draw the characters that can be seen: twelve points of the box around each are tried. */
 void fightersDraw(void) {
@@ -431,14 +431,14 @@ void fightersDraw(void) {
         if (!((c->w14 >> 1) & 1)) continue;
         a = c->actor;
         if (a->flags & 1) continue;
-        D_8006B3C0.t[0] = a->bones->local.t[0];
-        D_8006B3C0.t[1] = 0;
-        D_8006B3C0.t[2] = a->bones->local.t[2];
+        gNoRotation.t[0] = a->bones->local.t[0];
+        gNoRotation.t[1] = 0;
+        gNoRotation.t[2] = a->bones->local.t[2];
         RotMatrix(&a->rot, &m);
         m.t[0] = a->pos.vx >> 12;
         m.t[1] = a->pos.vy >> 12;
         m.t[2] = a->pos.vz >> 12;
-        CompMatrix(&m, &D_8006B3C0, &m);
+        CompMatrix(&m, &gNoRotation, &m);
         CompMatrix(gActorCamera, &m, &m);
         do { do { /* FAKE: the loops decide registers */
             SetRotMatrix(&m);
@@ -488,16 +488,16 @@ void fightersDraw(void) {
         a = list[i];
         actorDraw(a, gOt);
     }
-    if (D_8006B480 != 0) {
-        actorDraw(D_8006B480, gOt);
+    if (gActorMadeLast != 0) {
+        actorDraw(gActorMadeLast, gOt);
     }
 }
 
 /* Shaking the picture: how much, 0x100 is a pixel. */
-extern s32 D_80086FA8;                /* frames until it is ... */
-extern DVECTOR D_80086FAC;            /* ... this much */
-extern DVECTOR D_80086FB8;            /* change per frame */
-extern DVECTOR D_80086FBC;            /* now */
+extern s32 gShakeFrames;                /* frames until it is ... */
+extern DVECTOR gShakeSize;            /* ... this much */
+extern DVECTOR gShakeSpeed;            /* change per frame */
+extern DVECTOR gShakeNow;            /* now */
 
 /* At every vertical blank: shake the picture. */
 void shakeStep(void) {
@@ -505,20 +505,20 @@ void shakeStep(void) {
     s32 t;
 
     if (gFrames != 0) {
-        if (D_80086FA8 != 0) {
-            D_80086FA8--;
-            D_80086FBC.vy += D_80086FB8.vy;
-            D_80086FBC.vx += D_80086FB8.vx;
-            if (D_80086FA8 == 0) {
-                D_80086FBC.vy = D_80086FAC.vy;
-                D_80086FBC.vx = D_80086FAC.vx;
+        if (gShakeFrames != 0) {
+            gShakeFrames--;
+            gShakeNow.vy += gShakeSpeed.vy;
+            gShakeNow.vx += gShakeSpeed.vx;
+            if (gShakeFrames == 0) {
+                gShakeNow.vy = gShakeSize.vy;
+                gShakeNow.vx = gShakeSize.vx;
             }
         }
-        if (((u16)D_80086FBC.vy >> 8) != 0 || ((u16)D_80086FBC.vx >> 8) != 0) {
+        if (((u16)gShakeNow.vy >> 8) != 0 || ((u16)gShakeNow.vx >> 8) != 0) {
             GetDispEnv(&env);
-            env.screen.x = ((rand() & 0xFFFF) * (D_80086FBC.vx >> 8)) / 0x10000 + D_80086FBC.vx / 512;
-            t = ((rand() & 0xFFFF) * (D_80086FBC.vy >> 8)) / 0x10000;
-            env.screen.y = t + (s16)(D_80086FBC.vy / 512 + 10);
+            env.screen.x = ((rand() & 0xFFFF) * (gShakeNow.vx >> 8)) / 0x10000 + gShakeNow.vx / 512;
+            t = ((rand() & 0xFFFF) * (gShakeNow.vy >> 8)) / 0x10000;
+            env.screen.y = t + (s16)(gShakeNow.vy / 512 + 10);
             PutDispEnv(&env);
         }
     }
@@ -529,7 +529,7 @@ typedef struct VBlankCall {
     void (*func)(struct VBlankCall *);
     struct VBlankCall *next;
 } VBlankCall;
-extern VBlankCall *D_8006B48C;
+extern VBlankCall *gVblankCalls;
 
 /* What the library writes for each port. */
 typedef struct {
@@ -538,31 +538,31 @@ typedef struct {
     u16 buttons;      /* the bytes the other way round, 0: held */
     u8 rest[0x20];
 } PadPort;
-extern PadPort D_8007EAA8[2];
+extern PadPort gPadBuffers[2];
 void toolsMouse(PadPort *);
-extern u8 D_8006B458;                 /* collect the buttons, too */
-extern u16 D_8007EE08;                /* ... here */
+extern u8 gVblankReadsButtons;                 /* collect the buttons, too */
+extern u16 gVblankButtons;                /* ... here */
 
 /* At every vertical blank. */
 void vblankCallback(void) {
     VBlankCall *t;
 
-    if (D_8006B394 == 0) {
-        D_8006B488++;
+    if (gFramesStop == 0) {
+        gPlayTime++;
         shakeStep();
-        for (t = D_8006B48C; t != 0; t = t->next) {
+        for (t = gVblankCalls; t != 0; t = t->next) {
             t->func(t);
         }
-        if (gDevMachine != 0 && D_8007EAA8[1].status == 0 && (D_8007EAA8[1].kind >> 4) == 1) {
-            toolsMouse(&D_8007EAA8[1]);
+        if (gDevMachine != 0 && gPadBuffers[1].status == 0 && (gPadBuffers[1].kind >> 4) == 1) {
+            toolsMouse(&gPadBuffers[1]);
         }
     }
-    if (D_8006B458 != 0) {
+    if (gVblankReadsButtons != 0) {
         if (PadGetState(0) < 2) {
             gControllers[0].motors = 0;
-            D_8007EE08 = 0;
+            gVblankButtons = 0;
         } else {
-            D_8007EE08 |= ~((D_8007EAA8[0].buttons >> 8) | ((D_8007EAA8[0].buttons & 0xFF) << 8));
+            gVblankButtons |= ~((gPadBuffers[0].buttons >> 8) | ((gPadBuffers[0].buttons & 0xFF) << 8));
         }
     }
 }
@@ -574,7 +574,7 @@ void vblankCallback(void) {
         if (gControllers[0].pressed & PAD_START) { \
             break; \
         } \
-        if (D_8006B3F7 == 0) { \
+        if (gNoTestTools == 0) { \
             pollhost(); \
         } \
         VSync(0); \
@@ -585,22 +585,22 @@ void vblankCallback(void) {
 void redScreenShow(void) {
     RECT r;
 
-    if (D_8006B476 == 0) {
-        pushStack(D_80043A20);
+    if (gBigStackUses == 0) {
+        pushStack(gBigStackTop);
     }
-    D_8006B476++;
+    gBigStackUses++;
     SetDispMask(1);
     r.x = 0;
     r.y = 0;
     r.w = 0x280;
     r.h = 0xE0;
     redScreen(r)
-    D_8006B476--;
-    if (D_8006B476 == 0) {
+    gBigStackUses--;
+    if (gBigStackUses == 0) {
         popStack();
     }
-    if (D_8006B476 < 0) {
-        D_8006B476 = 0;
+    if (gBigStackUses < 0) {
+        gBigStackUses = 0;
     }
 }
 
@@ -622,12 +622,12 @@ void programRestart(void);             /* start the main program again */
 
 static inline void setUp(void) {
     gControllers[0].motors = 0;
-    D_8006B480 = 0;
-    D_8006B455 = 0;
-    D_8006B47E = 0;
-    D_8006B47B = 0;
-    D_8006B47C = 0;
-    D_8006B476 = 0;
+    gActorMadeLast = 0;
+    gBossFight = 0;
+    gUnusedB47E = 0;
+    gSlowMotion = 0;
+    gFrameVblanks = 0;
+    gBigStackUses = 0;
     vblankCallsClear();
     particlesClear();
     resourcesInit();
@@ -664,7 +664,7 @@ void L8003F63C(void) {
     ResetGraph(0);
     VSync(4);
     instructionCacheClear();
-    if (D_8006B3F8 == 0) {
+    if (gResetHalfway == 0) {
         setUp();
         initActors();
         StopCARD();
@@ -698,12 +698,12 @@ void vblankCallRemove(s32 *call) {
     VBlankCall *prev = 0;
     VBlankCall *t;
 
-    for (t = D_8006B48C; t != 0; t = t->next) {
+    for (t = gVblankCalls; t != 0; t = t->next) {
         if (t == (VBlankCall *)call) {
             if (prev != 0) {
                 prev->next = t->next;
             } else {
-                D_8006B48C = t->next;
+                gVblankCalls = t->next;
             }
         }
         prev = t;
@@ -712,13 +712,13 @@ void vblankCallRemove(s32 *call) {
 
 /* Add one. */
 void vblankCallAdd(s32 *call) {
-    ((VBlankCall *)call)->next = D_8006B48C;
-    D_8006B48C = (VBlankCall *)call;
+    ((VBlankCall *)call)->next = gVblankCalls;
+    gVblankCalls = (VBlankCall *)call;
 }
 
 /* No calls. */
 void vblankCallsClear(void) {
-    D_8006B48C = 0;
+    gVblankCalls = 0;
 }
 
 /* Play the sound with this name. */
@@ -732,11 +732,11 @@ void soundPlayByName(s32 name, s32 voices, s32 pan, s32 volume) {
 
 /* Do not shake any more. */
 void shakeStop(void) {
-    D_80086FBC.vy = 0;
-    D_80086FBC.vx = 0;
-    D_80086FB8.vy = 0;
-    D_80086FB8.vx = 0;
-    D_80086FA8 = 0;
+    gShakeNow.vy = 0;
+    gShakeNow.vx = 0;
+    gShakeSpeed.vy = 0;
+    gShakeSpeed.vx = 0;
+    gShakeFrames = 0;
 }
 
 /* Shake it: x, y in pixels, reached after so many frames. */
@@ -745,18 +745,18 @@ void shakeStart(s32 x, s32 y, s32 frames) {
         s32 speedY, speedX;
 
         y <<= 8;
-        speedY = (y - D_80086FBC.vy) / frames;
+        speedY = (y - gShakeNow.vy) / frames;
         x <<= 8;
-        speedX = (x - D_80086FBC.vx) / frames;
-        D_80086FAC.vy = y;
-        D_80086FAC.vx = x;
-        D_80086FA8 = frames;
-        D_80086FB8.vy = speedY;
-        D_80086FB8.vx = speedX;
+        speedX = (x - gShakeNow.vx) / frames;
+        gShakeSize.vy = y;
+        gShakeSize.vx = x;
+        gShakeFrames = frames;
+        gShakeSpeed.vy = speedY;
+        gShakeSpeed.vx = speedX;
     } else {
-        D_80086FBC.vy = y << 8;
-        D_80086FBC.vx = x << 8;
-        D_80086FA8 = 0;
+        gShakeNow.vy = y << 8;
+        gShakeNow.vx = x << 8;
+        gShakeFrames = 0;
     }
 }
 

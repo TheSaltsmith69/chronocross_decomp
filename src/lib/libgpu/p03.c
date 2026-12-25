@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern s32 (*D_80063DDC)(char *, ...);
-extern char D_80056570[];
+extern s32 (*GPU_printf)(char *, ...);
+extern char gClutFormat[];
 void DumpClut(u16 clut) {
-    D_80063DDC(D_80056570, (clut & 0x3F) << 4, clut >> 6);
+    GPU_printf(gClutFormat, (clut & 0x3F) << 4, clut >> 6);
 }

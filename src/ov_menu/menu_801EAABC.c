@@ -485,7 +485,7 @@ void cardDrawPortraits(s32 x, s32 y, void *ot) {
 
 /* Move the cursor over the blocks, two rows of 8 and 7. */
 void cardMoveCursor(void) {
-    if (D_8007E9EE & PAD_LEFT) {
+    if (gPadRepeat & PAD_LEFT) {
         menuPlaySound(1);
         gCardBlock--;
         if (gCardBlock < 0) {
@@ -494,7 +494,7 @@ void cardMoveCursor(void) {
         gCardTextsShown = 0;
         gCardFileChanged = 1;
     }
-    if (D_8007E9EE & PAD_RIGHT) {
+    if (gPadRepeat & PAD_RIGHT) {
         menuPlaySound(1);
         gCardBlock++;
         if (gCardBlock >= 0xF) {
@@ -503,7 +503,7 @@ void cardMoveCursor(void) {
         gCardTextsShown = 0;
         gCardFileChanged = 1;
     }
-    if (D_8007E9EE & PAD_DOWN) {
+    if (gPadRepeat & PAD_DOWN) {
         menuPlaySound(1);
         if (gCardBlock < 7) {
             gCardBlock += 8;
@@ -513,7 +513,7 @@ void cardMoveCursor(void) {
         gCardTextsShown = 0;
         gCardFileChanged = 1;
     }
-    if (D_8007E9EE & PAD_UP) {
+    if (gPadRepeat & PAD_UP) {
         menuPlaySound(1);
         if (gCardBlock < 7) {
             gCardBlock += 8;
@@ -757,7 +757,7 @@ s32 cardPage(s32 buffer) {
             gCardProgressShown = gCardProgress >> 8;
         }
         gCardFrames++;
-        if (gDevMachine | D_8006B456) {
+        if (gDevMachine | gDevEndlessElements) {
             formatText(buf, "%4d", gCardPackedSize);
             menuDrawDigitsWhite(x3, y3 - 0x20, buf, gOt + 5);
         }
@@ -1139,8 +1139,8 @@ s32 cardPage(s32 buffer) {
         } else {
             startModeSet(3);
         }
-        D_800641B8 = gCardBlock;
-        D_800641BC = gCard;
+        gCardBlockLast = gCardBlock;
+        gCardLast = gCard;
         return -1;
     }
     if (pressedAlone(PAD_CANCEL) && gMenu.delay == 0) {
@@ -1158,8 +1158,8 @@ s32 cardPage(s32 buffer) {
             cardStop();
             gMenu.item = 5;
             gMenuLeavesPage = 1;
-            D_800641B8 = gCardBlock;
-            D_800641BC = gCard;
+            gCardBlockLast = gCardBlock;
+            gCardLast = gCard;
             return 1;
         case PAGE_SLOT:
             menuPlaySound(6);
@@ -1176,8 +1176,8 @@ s32 cardPage(s32 buffer) {
             memFree(gCardHeaders);
             cardSync(0, &e10[0], &e10[1]);
             cardStop();
-            D_800641B8 = gCardBlock;
-            D_800641BC = gCard;
+            gCardBlockLast = gCardBlock;
+            gCardLast = gCard;
             return 1;
         case PAGE_SAVE:
         case PAGE_LOAD:

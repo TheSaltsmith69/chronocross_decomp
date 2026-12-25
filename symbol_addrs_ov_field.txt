@@ -1151,3 +1151,6 @@ gFilmSoundWaits = 0x800E6808;
 gListArrows = 0x800E6810;
 gTextQueueDelay = 0x800E6838;
 gTextQueue = 0x800E6840;
+gModelTPage = 0x800A1228;
+gModelColor = 0x800A1244;
+gModelWaterColor = 0x800A1250;

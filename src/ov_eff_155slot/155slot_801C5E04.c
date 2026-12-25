@@ -164,7 +164,7 @@ void programFrame(void) {
         return;
     }
     p = 0;
-    if (D_801C65C4 < 3 && (D_8007E9EA & 0x20)) {
+    if (D_801C65C4 < 3 && (gPadPressed & 0x20)) {
         while ((p = taskFindNext(p, reelSpinTask)) != 0) {
             if (p->x10 == D_801C65C4) {
                 taskSetFunc(p, reelStopTask);

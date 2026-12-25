@@ -2,14 +2,14 @@
 
 /*
  * main was its own object file in the original build, compiled with -G8: small
- * globals are not split into %hi/%lo pairs, and D_8006CE2C, which that file
+ * globals are not split into %hi/%lo pairs, and gProgramState, which that file
  * owned, is reached through $gp. See the rules for this file in the Makefile.
  */
 
-__asm__(".extern D_8006CE2C, 4"); /* gives the assembler its size, so it uses $gp */
+__asm__(".extern gProgramState, 4"); /* gives the assembler its size, so it uses $gp */
 
 extern Pad gControllers;            /* the controller, ... */
-extern u8 D_8007EAA8[];           /* ... and what the library writes, 0x24 bytes each */
+extern u8 gPadBuffers[];           /* ... and what the library writes, 0x24 bytes each */
 
 #define TEST_MEMORY     ((u32 *)0x80200000)   /* past the 2 MB of a console */
 #define TEST_MEMORY_END 0x8077FFFF
@@ -20,7 +20,7 @@ void stackSet(void *stack);
 void func_8031BCF8(void);
 
 /* Set everything up, enter the programs into the list and run them: the field first, or the title
- * if D_8006B3F7 is 0. */
+ * if gNoTestTools is 0. */
 int main(void) {
     char name[32];
     u32 *p;
@@ -28,11 +28,11 @@ int main(void) {
     ResetCallback();
     ExitCriticalSection();
     stackSet((void *)0x801FFF90);
-    if (D_8006B3F7 == 0) {
-        if (D_80042AE4 == 0) {
+    if (gNoTestTools == 0) {
+        if (gProgramRestarted == 0) {
             PCinit();
         }
-        if (D_8006B3F7 == 0) {
+        if (gNoTestTools == 0) {
             s32 fd;
             s32 size;
 
@@ -51,12 +51,12 @@ int main(void) {
     programsAddField();
     programsAddBattle();
     programsAddTest();
-    D_8006B43E = 1;
-    D_8006CE2C.last = 0;
-    if (D_8006B3F7 == 0) {
-        D_8006CE2C.now = PROGRAM_TITLE;
+    gPauseAllowed = 1;
+    gProgramState.last = 0;
+    if (gNoTestTools == 0) {
+        gProgramState.now = PROGRAM_TITLE;
     } else {
-        D_8006CE2C.now = PROGRAM_FIELD;
+        gProgramState.now = PROGRAM_FIELD;
     }
     if (gDevMachine != 0) {
         Program *e;
@@ -70,22 +70,22 @@ int main(void) {
         memSetStart((u8 *)programPlace + size);
         PCread(fd, programPlace, size);
         PCclose(fd);
-        e = &D_80072418[D_8006CE2C.now];
+        e = &gPrograms[gProgramState.now];
         instructionCacheClear();
         initActors();
         e->run();
     }
     filesInit();
-    if (D_8006B3F7 != 0) {
-        D_8006B457 = 0;
+    if (gNoTestTools != 0) {
+        gTimeShifterAllowed = 0;
     }
     mainInit();
     newGameInit();
-    if ((gControllers.held & PAD_CANCEL) && D_8006B3F7 == 0 && gDevMachine == 0) {
+    if ((gControllers.held & PAD_CANCEL) && gNoTestTools == 0 && gDevMachine == 0) {
         PadStopCom();
-        PadInitDirect(D_8007EAA8, D_8007EAA8 + 0x24);
+        PadInitDirect(gPadBuffers, gPadBuffers + 0x24);
         PadStartCom();
-        if (D_8006B3F5 == 0) {
+        if (gFromDisc == 0) {
             /* fill the memory that only such a machine has with "break 7", to catch wrong jumps */
             p = TEST_MEMORY;
             do {

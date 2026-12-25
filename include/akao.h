@@ -4,11 +4,11 @@
 
 #include "engine.h"
 
-/* What soundCommand does; the arguments are in D_8008BEE0. The numbers without a name do nothing.
+/* What soundCommand does; the arguments are in gSoundArgs. The numbers without a name do nothing.
  * `song`: its number, 0: the current one. `tag`: what the sound was started with (number or address). `voices`: one bit
  * for each of 24 voices, not those of the hardware: a sound that starts stops the others with one of its bits. */
 enum SoundCommand {
-    SND_DOUBLE_BAR = 0x01,       /* flip bit 8 of D_8008E404 */
+    SND_DOUBLE_BAR = 0x01,       /* flip bit 8 of gSoundMode */
     /* songs */
     SND_SONG = 0x10,             /* data */
     SND_SONG_STOP,               /* song */
@@ -59,7 +59,7 @@ enum SoundCommand {
     SND_ALL_STOP_SONGS = 0xF0, SND_ALL_STOP_SOUNDS
 };
 s32 soundCommand(u32 command);
-extern s32 D_8008BEE0[6];
+extern s32 gSoundArgs[6];
 /* The arguments as the functions for the commands get them: what each one is depends on the command. */
 typedef struct {
     s32 a0, a1, a2, a3, a4, a5;
@@ -91,8 +91,8 @@ typedef struct {
     s32 first, count;            /* the instruments get these numbers */
     s32 pad20[8];
 } InstrumentFile;
-extern Instrument D_8008ADD0[];
-extern u8 D_8006B4FC[];          /* a short silence */
+extern Instrument gInstruments[];
+extern u8 gSpuSilence[];          /* a short silence */
 #define SPU_SILENCE 0x1010
 
 s32 soundFileCheck(void *file);  /* 0: it starts with "AKAO" */
@@ -115,7 +115,7 @@ typedef union {
 
 #define NVOICES 24
 #define NSOUNDS 12
-#define FIRST_SOUND  0x1000      /* bit of D_80089E40[0] in gSound */
+#define FIRST_SOUND  0x1000      /* bit of gSoundTracks[0] in gSound */
 /* Voice.changed */
 #define VOICE_VOLUME 3
 #define VOICE_PITCH  0x10
@@ -184,7 +184,7 @@ typedef struct SoundTrack {
     u16 vibratoDelay, vibratoWait;       /* 0xB2, frames before it starts */
     u16 vibratoRateTime;
     u16 vibratoNext;             /* 0xB8, frames until the next value */
-    u16 vibratoShape;            /* number in D_8006C10C */
+    u16 vibratoShape;            /* number in gWaveShapes */
     u16 vibratoSize;             /* 0xBC, from the depth and the pitch */
     u16 vibratoDepth, vibratoDepthTime, vibratoDepthStep;    /* depth: 0x8000: of the pitch, else of 1/17 of it */
     u16 tremoloDelay, tremoloWait;       /* 0xC4 */
@@ -256,31 +256,31 @@ typedef struct {
     u16 bar, h7E;                /* 0x7C */
 } Song;
 extern Song *gSong;                     /* the one that is being worked on, */
-extern Song D_8008ACC0;                      /* the new one, */
+extern Song gSongMain;                      /* the new one, */
 extern Song *gOldSong;                     /* the old one while both are playing, ... */
-extern Song D_8008AD48;                      /* ... or one that songKeep has kept */
-extern SoundTrack D_80087980[32];            /* tracks of the new one, */
-extern SoundTrack *D_8008ABF4;               /* of the old one */
+extern Song gSongKept;                      /* ... or one that songKeep has kept */
+extern SoundTrack gSongTracks[32];            /* tracks of the new one, */
+extern SoundTrack *gOldSongTracks;               /* of the old one */
 typedef struct { s32 volume, step, time, saved; } SongFade;
-extern SongFade D_8008BE58;     /* the old one fades out */
-extern SoundTrack D_8008BF08[32];            /* tracks for D_8008AD48 */
-extern s32 D_8008AD40, D_8008AD44;           /* steps for D_8008E390 and D_8008E394, ... */
-extern s16 D_8008ADC8, D_8008ADCA;           /* ... frames until they stop changing */
-extern s32 D_8008E394;                       /* change of the tempo << 16 */
-extern u32 D_8008BF04;                       /* tracks without sound */
-extern s32 D_8008E404;                       /* 1: songs pause, 2: sounds do, 4: every frame counts, 0x100: see SND_DOUBLE_BAR */
-extern s32 D_8008BE18;                       /* so far the song is skipped (songPlayFrom) */
-extern Fixed D_8008BF00;                     /* volume of everything */
-extern s32 D_8008BE68;
-extern s16 D_8008BE6C;
+extern SongFade gOldSongFade;     /* the old one fades out */
+extern SoundTrack gSongKeptTracks[32];            /* tracks for gSongKept */
+extern s32 gTransposeStep, gTempoStep;           /* steps for gTranspose and gTempoChange, ... */
+extern s16 gTransposeTime, gTempoTime;           /* ... frames until they stop changing */
+extern s32 gTempoChange;                       /* change of the tempo << 16 */
+extern u32 gMutedTracks;                       /* tracks without sound */
+extern s32 gSoundMode;                       /* 1: songs pause, 2: sounds do, 4: every frame counts, 0x100: see SND_DOUBLE_BAR */
+extern s32 gSongSkips;                       /* so far the song is skipped (songPlayFrom) */
+extern Fixed gMasterVolume;                     /* volume of everything */
+extern s32 gMasterStep; /* change of the volume of everything */
+extern s16 gMasterTime; /* and its frames */
 /* The file with the sounds: two offsets for each one (0xFFFF: none), ... */
-extern u16 *D_8008BE1C;
-extern u8 *D_8008BE24;
-extern u16 *D_8008E388;                      /* ... how many follow that belong to it, ... */
-extern u8 *D_8008BE28;                       /* ... the commands */
-extern u8 D_8006B5D4[];                      /* the commands of a track that does nothing */
+extern u16 *gSoundOffsets; /* places of the sounds' commands, two each */
+extern u8 *gUnusedSoundTable; /* 0x200 bytes between offsets and commands of the sound file; nothing reads it */
+extern u16 *gSoundFollows;                      /* ... how many follow that belong to it, ... */
+extern u8 *gSoundData;                       /* ... the commands */
+extern u8 gTrackDoesNothing[];                      /* the commands of a track that does nothing */
 
-extern SoundTrack D_80089E40[12];            /* the sounds */
+extern SoundTrack gSoundTracks[12];            /* the sounds */
 /* Their state; the masks begin with bit 12 as the voices of the SPU that they use. */
 typedef struct {
     u32 playing, noteOn, notes, noteOff;
@@ -297,11 +297,11 @@ extern struct {
     s32 mode;                    /* 1: stereo, 2: mono, 0x100: the old song fades out */
     s32 changed;                 /* 0x10: noise clock, 0x80: depth of the reverb, 0x100: which voices have noise, ... */
 } gSoundState;
-extern struct { u32 reverb, noise, pitchMod; } D_8008E478;   /* the voices with it */
+extern struct { u32 reverb, noise, pitchMod; } gVoiceEffects;   /* the voices with it */
 typedef struct { s32 w0; s16 envelope, h6; } VoiceState;
-extern VoiceState D_8008AC00[24];            /* the voices of the SPU: how loud they are now, 0x7FFF: do not take it */
-extern Song *D_8008E408[24];                 /* the song that uses them */
-extern s16 D_8006B708[256];                  /* volume of one side for each pan */
+extern VoiceState gVoices[24];            /* the voices of the SPU: how loud they are now, 0x7FFF: do not take it */
+extern Song *gVoiceSongs[24];                 /* the song that uses them */
+extern s16 gPanTable[256];                  /* volume of one side for each pan */
 
 void spuKeyOn(u32 voices);                   /* key on */
 void spuKeyOff(u32 voices);                  /* key off */
@@ -341,7 +341,7 @@ typedef struct {
     s32 pitch;                   /* 0x58 */
 } SoundStream;
 extern SoundStream gSoundStream;
-extern s32 D_8008E3DC;           /* gSoundStream.readPart */
+extern s32 gStreamPart;           /* gSoundStream.readPart */
 
 s32 SpuSetTransferMode(s32);
 s32 SpuSetTransferStartAddr(s32);

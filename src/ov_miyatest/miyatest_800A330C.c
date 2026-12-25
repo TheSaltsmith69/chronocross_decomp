@@ -3,8 +3,8 @@
 
 /* Not in field.h: */
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *xy0, s32 *xy1, s32 *xy2, s32 *p, s32 *flag);
-extern u8 D_8006B43C;                   /* which of the two buffers */
-extern s8 D_8006B396;                   /* vertical blanks to wait for besides the first */
+extern u8 gTestBuffer;                   /* which of the two buffers */
+extern s8 gTestFrameWait;                   /* vertical blanks to wait for besides the first */
 
 #define GRID 0x1000                     /* length of a line; between them it is a quarter */
 #define EDGE (-0x4000)                  /* the floor goes from here to 0x4000 */
@@ -86,26 +86,26 @@ void miyatestFrame(void) {
         buffer++;
     }
     gDrawBuffer = buffer;
-    D_8007EDFC = gOt = buffer->ot;
+    gOtFront = gOt = buffer->ot;
     dbgSetOt(&buffer->ot[2]);
-    D_8007EDFC = gDrawBuffer->ot2;
+    gOtFront = gDrawBuffer->ot2;
     dbgSetOt(&gDrawBuffer->ot2[2]);
     ClearOTagR(gOt, 0x1000);
-    ClearOTagR(D_8007EDFC, 8);
-    D_8006B43C = 1 - D_8006B43C;
-    packetBufferUse(D_8006B43C);
+    ClearOTagR(gOtFront, 8);
+    gTestBuffer = 1 - gTestBuffer;
+    packetBufferUse(gTestBuffer);
     cameraUse(gCameraMatrix);
     frameUpdate();
     pushStack(FAST_STACK);
     miyatestDraw();
     popStack();
-    D_8007EDF8 = VSync(1);
+    gCpuLines = VSync(1);
     DrawSync(0);
-    D_8007EDFA = VSync(1);
-    if (D_8006B396 > 10) {
-        D_8006B396 = 10;
+    gGpuLines = VSync(1);
+    if (gTestFrameWait > 10) {
+        gTestFrameWait = 10;
     }
-    n = D_8006B396;
+    n = gTestFrameWait;
     if (n == 0) {
         VSync(0);
     } else {
@@ -224,7 +224,7 @@ void miyatestMain(void) {
     miyatestScreenInit();
     miyatestInit();
     dbgSetNarrow(0);
-    D_1F800000 = 6;
+    gGteShift = 6;
     packetBuffersMake(240000, 0);
     taskMemoryMake(0x10000, 0);
     SetDispMask(1);

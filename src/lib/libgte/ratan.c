@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s16 D_800693E8[];
+extern s16 gRatanTable[];
 /* Angle of (x, y), 0x1000 to a full turn (libgte ratan2). */
 s32 ratan2(s32 y, s32 x) {
     s32 nx = 0;
@@ -24,14 +24,14 @@ s32 ratan2(s32 y, s32 x) {
         } else {
             y = (y << 10) / x;
         }
-        v = D_800693E8[y];
+        v = gRatanTable[y];
     } else {
         if (x & 0x7FE00000) {
             y = x / (y >> 10);
         } else {
             y = (x << 10) / y;
         }
-        v = 0x400 - D_800693E8[y];
+        v = 0x400 - gRatanTable[y];
     }
     if (nx) {
         v = 0x800 - v;

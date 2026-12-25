@@ -10,8 +10,8 @@ enum {
     EFC_MON_INIT = 0x104,
 };
 
-extern u8 D_8006B30C;
-extern MATRIX *D_8007E86C;
+extern u8 gFogOn;
+extern MATRIX *gReflectMatrix;
 extern s32 D_801C68D8;
 extern u8 D_801C68DC[];
 extern s32 D_801C696C;
@@ -141,7 +141,7 @@ void programStart(void) {
     Actor *k;
     void *t;
 
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     ac = lookupCaster(0);
     k = ac->actor;
     D_801C698C = ac;
@@ -207,7 +207,7 @@ void programFrame(void) {
         m1.t[0] = k->pos.vx >> 12;
         m1.t[1] = k->pos.vy >> 12;
         m1.t[2] = k->pos.vz >> 12;
-        D_8007E86C = &m1;
+        gReflectMatrix = &m1;
         CompMatrix(gCameraMatrix, &m1, &m2);
         SetRotMatrix(&m2);
         SetTransMatrix(&m2);
@@ -216,7 +216,7 @@ void programFrame(void) {
             D_801C696C = 0;
             D_801C6970 = 2;
         }
-        lightsApplyTurned(&v, D_8007E86C, 1);
+        lightsApplyTurned(&v, gReflectMatrix, 1);
         modelDrawFlags(0xE, D_801C697C, D_801C6980, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 2:
@@ -225,7 +225,7 @@ void programFrame(void) {
         m1.t[0] = k->pos.vx >> 12;
         m1.t[1] = k->pos.vy >> 12;
         m1.t[2] = k->pos.vz >> 12;
-        D_8007E86C = &m1;
+        gReflectMatrix = &m1;
         CompMatrix(gCameraMatrix, &m1, &m2);
         SetRotMatrix(&m2);
         SetTransMatrix(&m2);
@@ -241,12 +241,12 @@ void programFrame(void) {
             actorStartMotion(D_801C6990, 0x80, 1);
             actorUpdateMotion(D_801C6990);
         }
-        lightsApplyTurned(&v, D_8007E86C, 1);
+        lightsApplyTurned(&v, gReflectMatrix, 1);
         modelDrawFlags(0xE, D_801C6980, D_801C6984, (s16)s, gOt, 0, 0, (s32)buf, 0, 0x808080);
         break;
     case 3:
         actorTextureReset();
-        D_8006B30C = 0;
+        gFogOn = 0;
         actorSetFlags(k, ACTOR_HIDDEN);
         actorClearFlags(D_801C6990, ACTOR_HIDDEN);
         D_801C6990->pos = k->pos;
@@ -300,7 +300,7 @@ void programEnd(void) {
     actorTextureReset();
     temp_s1->loop = 1;
     toolsRemoveCommands(D_801C68DC);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68D8);

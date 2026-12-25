@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_80063CA1_hatoi[] asm("D_80063CA1");
+extern u8 _ctype__hatoi[] asm("_ctype_");
 extern s32 todigit_hatoi(char) asm("todigit");
 s32 atoi(char *s) {
     s32 sign = 1;
@@ -11,7 +11,7 @@ s32 atoi(char *s) {
     if (s == 0) {
         return 0;
     }
-    while (D_80063CA1_hatoi[(u8)*s++] & 8) {
+    while (_ctype__hatoi[(u8)*s++] & 8) {
     }
     s--;
     while (*s == '-') {

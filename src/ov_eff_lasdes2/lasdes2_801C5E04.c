@@ -202,22 +202,22 @@ typedef struct {
 
 void ClearImage(RECT *, s32, s32, s32);
 void ClearOTagR(u32 *, s32);
-extern Sc *D_8006B210;
+extern Sc *gCameraTasks;
 extern SVECTOR gCameraPos;
-extern SVECTOR D_8006B21C;
-extern SVECTOR D_8006B224;
-extern u16 D_8006B22C;
-extern u8 D_8006B238;
-extern MATRIX D_8006B3C0;
-extern u8 D_8006B3EE;
-extern s8 D_8006B3EF;
-extern u8 D_8006B410[];
-extern u8 D_8006B43C;
-extern u8 D_8006B440;
-extern MATRIX D_8007ED70;
-extern u32 *D_8007EDFC;
+extern SVECTOR gCameraLookAt;
+extern SVECTOR gCameraUp;
+extern u16 gCameraRoll;
+extern u8 gAttackLoaded;
+extern MATRIX gNoRotation;
+extern u8 gOtShift;
+extern s8 gDevKeysShown;
+extern u8 gPictureTPage[];
+extern u8 gTestBuffer;
+extern u8 gTimeShifterNow;
+extern MATRIX gCameraMatrixNext;
+extern u32 *gOtFront;
 extern s32 gDepthShift;
-extern s32 D_800A125C;
+extern s32 gMostVerts;
 void fighterDraw(Actor *a, u32 *ot);
 extern u8 D_801CA4E4[];
 extern Sc *D_801CA668;
@@ -290,10 +290,10 @@ s32 programMain(s32 mode, Arg *a) {
 
     switch (mode) {
     case EFC_FOG_KID:
-        actorSetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)), (s32 *)fighterDraw);
+        actorSetDraw((s32)resourceData(fileFindResource(0x14, 0, gEffectFile->flags & 0x3F)), (s32 *)fighterDraw);
         break;
     case EFC_FOG_OFF_KID:
-        actorResetDraw((s32)resourceData(fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F)));
+        actorResetDraw((s32)resourceData(fileFindResource(0x14, 0, gEffectFile->flags & 0x3F)));
         break;
     case EFC_OVER_FLASH_MASK:
         commandOverFlashMask(a->u.b8[1], a->u.b8[2], a->u.b8[3], a->u.b8[0], a->h4);
@@ -303,7 +303,7 @@ s32 programMain(s32 mode, Arg *a) {
             DR_MOVE *p = (DR_MOVE *)gPacket;
             gPacket = (u8 *)p + 0x18;
             SetDrawMove(p, &r, 0x3C4, 0x32);
-            AddPrim(D_8007EDFC, p);
+            AddPrim(gOtFront, p);
             break;
         }
     case EFC_BOSS_HYOUJI:
@@ -564,8 +564,8 @@ void mainCameraFadeOutTask(S6898 *a0) {
     if (a0->h0 > (s16)a0->h2) {
         *(s32 *)&D_801CA66C = 0xFF;
         taskFree(a0);
-        if (D_801CA668 != 0 && D_8006B210 != D_801CA668) {
-            cameraScriptEndByName(D_8006B210->w18);
+        if (D_801CA668 != 0 && gCameraTasks != D_801CA668) {
+            cameraScriptEndByName(gCameraTasks->w18);
         }
     } else {
         *(s32 *)&D_801CA66C = (a0->h0 * 255) / (s16)a0->h2;
@@ -623,9 +623,9 @@ void programStart(void) {
     r.h = 1;
     StoreImage(&r, D_801CA8EC);
     D_801CA8E4 = memAlloc(0x8120, 1, 1);
-    D_801CA8E8 = D_8006B440;
-    D_8006B43E = 0;
-    D_8006B440 = 0;
+    D_801CA8E8 = gTimeShifterNow;
+    gPauseAllowed = 0;
+    gTimeShifterNow = 0;
 }
 
 /* Motions and matrices of all characters. */
@@ -652,15 +652,15 @@ void charsUpdate(void) {
             actorWorldMatrices(ac->actor);
         }
     }
-    k = D_8006B480;
+    k = gActorMadeLast;
     if (k != 0) {
         scriptRun(k);
-        actorSetMotionSpeed(D_8006B480, (u16)gFrames * (u16)D_8006B480->h2A);
+        actorSetMotionSpeed(gActorMadeLast, (u16)gFrames * (u16)gActorMadeLast->h2A);
         if (!(k->flags & 1)) {
-            actorUpdateMotion(D_8006B480);
-            actorBoneMatrices(D_8006B480);
-            actorWorldMatrices(D_8006B480);
-            trailsDraw(D_8006B480);
+            actorUpdateMotion(gActorMadeLast);
+            actorBoneMatrices(gActorMadeLast);
+            actorWorldMatrices(gActorMadeLast);
+            trailsDraw(gActorMadeLast);
         }
     }
 }
@@ -692,14 +692,14 @@ void charsDrawOnScreen(void) {
         if (!((e->w14 >> 1) & 1)) continue;
         o = e->actor;
         if (o->flags & 0x800) continue;
-        D_8006B3C0.t[0] = o->bones->local.t[0];
-        D_8006B3C0.t[1] = 0;
-        D_8006B3C0.t[2] = o->bones->local.t[2];
+        gNoRotation.t[0] = o->bones->local.t[0];
+        gNoRotation.t[1] = 0;
+        gNoRotation.t[2] = o->bones->local.t[2];
         RotMatrix(&o->rot, &m);
         m.t[0] = o->pos.vx >> 12;
         m.t[1] = o->pos.vy >> 12;
         m.t[2] = o->pos.vz >> 12;
-        CompMatrix(&m, &D_8006B3C0, &m);
+        CompMatrix(&m, &gNoRotation, &m);
         CompMatrix(gActorCamera, &m, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);
@@ -773,8 +773,8 @@ void charsDrawOnScreen(void) {
         actorDraw(o, gOt);
         o->flags |= 1;
     }
-    if (D_8006B480 != 0) {
-        actorDraw(D_8006B480, gOt);
+    if (gActorMadeLast != 0) {
+        actorDraw(gActorMadeLast, gOt);
     }
 }
 
@@ -797,25 +797,25 @@ s32 pathCountPoints(Cm *arg0) {
     return var_v0;
 }
 
-/* Rebuild the view matrix with the camera rolled by D_8006B22C_h72DC. */
+/* Rebuild the view matrix with the camera rolled by gCameraRoll_h72DC. */
 void secondCameraLookAt(void) {
     SVECTOR up;
     SVECTOR r;
     VECTOR d;
     MATRIX m;
 
-    d.vx = D_8006B21C.vx - gCameraPos.vx;
-    d.vy = D_8006B21C.vy - gCameraPos.vy;
-    d.vz = D_8006B21C.vz - gCameraPos.vz;
+    d.vx = gCameraLookAt.vx - gCameraPos.vx;
+    d.vy = gCameraLookAt.vy - gCameraPos.vy;
+    d.vz = gCameraLookAt.vz - gCameraPos.vz;
     r.vy = ratan2(-d.vx, -d.vz);
     r.vx = 0;
-    r.vz = D_8006B22C << 2;
+    r.vz = gCameraRoll << 2;
     RotMatrix(&r, &m);
     up.vx = 0;
     up.vy = 0x1000;
     up.vz = 0;
-    ApplyMatrixSV(&m, &up, &D_8006B224);
-    lookAtMatrix(&m, &gCameraPos, &D_8006B21C, &D_8006B224);
+    ApplyMatrixSV(&m, &up, &gCameraUp);
+    lookAtMatrix(&m, &gCameraPos, &gCameraLookAt, &gCameraUp);
     *gCameraMatrix = m;
 }
 
@@ -868,10 +868,10 @@ void secondCameraUpdate(Sc *s) {
     v.vx += s->m.t[0];
     v.vy += s->m.t[1];
     v.vz += s->m.t[2];
-    cameraMovePoint(&D_8006B21C, &v, c->hA);
+    cameraMovePoint(&gCameraLookAt, &v, c->hA);
     pathAt(s->w10, t, &v);
     SetGeomScreen(v.vx);
-    D_8006B22C = v.vy;
+    gCameraRoll = v.vy;
     if (!c->f4 && c->bC != 0) {
         if (gCameraPos.vy > 0) {
             gCameraPos.vy = 0;
@@ -883,21 +883,21 @@ void secondCameraUpdate(Sc *s) {
         q.vy = gCameraPos.vy;
         q.vz = gCameraPos.vz;
         q.vy = 0;
-        ApplyMatrixSV(&D_8007ED70, &q, &q);
-        q.vx += D_8007ED70.t[0];
-        q.vy += D_8007ED70.t[1];
-        q.vz += D_8007ED70.t[2];
+        ApplyMatrixSV(&gCameraMatrixNext, &q, &q);
+        q.vx += gCameraMatrixNext.t[0];
+        q.vy += gCameraMatrixNext.t[1];
+        q.vz += gCameraMatrixNext.t[2];
         if (q.vy < 0x100) {
-            D_8007ED70.t[1] += 0x100;
-            D_8007ED70.t[1] -= q.vy;
+            gCameraMatrixNext.t[1] += 0x100;
+            gCameraMatrixNext.t[1] -= q.vy;
         }
     }
-    if (D_8006B3EF != 0 && gDevMachine != 0) {
+    if (gDevKeysShown != 0 && gDevMachine != 0) {
         memClear(tmp, 8);
         tmp[0] = s->w18;
         dbgPrintf(D_801CA4E4, tmp);
     }
-    if (D_8006B238 == 0) {
+    if (gAttackLoaded == 0) {
         if (s->w8 != 0) {
             memFree((void *)s->w8);
             s->w8 = 0;
@@ -947,7 +947,7 @@ void pictureKeep(void) {
     t->y = 0;
     t->w = 0x140;
     t->h = 0xE0;
-    AddPrim(D_8007EDFC + 3, t);
+    AddPrim(gOtFront + 3, t);
 }
 
 /* Draw the picture that was kept over this one, D_801CA670 bright. */
@@ -1006,9 +1006,9 @@ p->code |= 2;
 #define BEGIN_FRAME \
     gFrames = 0; \
     D_801CA850 = gOt; \
-    D_801CA854 = D_8007EDFC; \
-    D_801CA84C = &D_801CA8E4[D_8006B43C]; \
-    D_8007EDFC = gOt = D_801CA84C->ot; \
+    D_801CA854 = gOtFront; \
+    D_801CA84C = &D_801CA8E4[gTestBuffer]; \
+    gOtFront = gOt = D_801CA84C->ot; \
     dbgSetOt(&D_801CA84C->ot[2]); \
     ClearOTagR(gOt, 0x1000)
 
@@ -1035,7 +1035,7 @@ p->code |= 2;
     t->w = 0x140; \
     t->h = 0xE0; \
     AddPrim(gOt + 2, t); \
-    packetAddCopy(gOt + 2, D_8006B410); \
+    packetAddCopy(gOt + 2, gPictureTPage); \
     pictureMix(); \
     ot = gOt; \
     if (*(u32 *)&D_801CA8DC & 0xFFFFFF) { \
@@ -1046,7 +1046,7 @@ p->code |= 2;
 #define END_FRAME \
     gFrames = save; \
     gOt = D_801CA850; \
-    D_8007EDFC = D_801CA854
+    gOtFront = D_801CA854
 
 void programFrame(void) {
     s32 save = gFrames;
@@ -1057,7 +1057,7 @@ void programFrame(void) {
     Tl *t;
 
     if (a != 0) {
-        p = D_8006B210;
+        p = gCameraTasks;
         if (p != 0 && p != a) {
             x = a;
             while (p != 0) {
@@ -1119,8 +1119,8 @@ loop_1:
         memFree(D_801CA8E4);
         D_801CA8E4 = 0;
     }
-    D_8006B43E = 1;
-    D_8006B440 = D_801CA8E8;
+    gPauseAllowed = 1;
+    gTimeShifterNow = D_801CA8E8;
 }
 
 #define gte_ldv0_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("lwc2 $0, 0($12); lwc2 $1, 4($12)" : : : "$12", "$13", "$14", "$15"); }
@@ -1175,7 +1175,7 @@ void particleDrawTwice(Obj *obj) {
         }
         p->tpage = (p->tpage & 0xFF9F) | 0x20;
         gte_stszotz_t(&otz);
-        otz >>= D_8006B3EE;
+        otz >>= gOtShift;
         otz += obj->zofs;
         if (otz < 0) {
             otz = 0;
@@ -1219,7 +1219,7 @@ void particleDrawTwice(Obj *obj) {
             return;
         }
         gte_stszotz_t(&otz);
-        otz >>= D_8006B3EE;
+        otz >>= gOtShift;
         otz += obj->zofs;
         if (otz < 0) {
             otz = 0;
@@ -1267,7 +1267,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s
     T3 *q3;
     T4 *q4;
 
-    pts = memAlloc(D_800A125C * 8, 1, 1);
+    pts = memAlloc(gMostVerts * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &gVertBuffer);
     d.vx = o->pos.vx >> 12;

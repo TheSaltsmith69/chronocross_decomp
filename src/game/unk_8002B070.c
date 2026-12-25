@@ -57,23 +57,23 @@ typedef struct { s32 w0, w4, w8, wC; } PadRecord;
 
 /* Types of resources. */
 
-extern u8 D_8006AF2C;                 /* the semaphore has just become free */
-extern s32 D_8006AF34;                /* the semaphore: for how many things the battle waits */
-extern u8 D_8006AF38;                 /* an action is just starting */
-extern void (*D_8006AF3C)(void);      /* called at the end of an action; actionFinish */
-extern s32 D_8006AF40;                /* which of gControllers gets the second port */
-extern u8 D_8006AF44[];               /* which motor gets which byte */
-extern void *D_8006AF58;              /* sounds of the effect */
-extern u8 D_8006AF5C;
-extern void (*D_8006AF60)(s32 command, EffectMsg *msg);   /* for commands nobody knows */
-extern SplineWeights *D_8006B1E4;     /* 5 parts of the curve, 8 steps each */
-extern u8 D_8006B3F9;
-extern u8 D_8006B43D;                 /* controller vibration is on */
-extern PadPort D_8007EAA8[2];
-extern s32 D_8007EAF0;
-extern s32 D_8007EAF4;                /* how often the controllers have been read */
-extern s32 D_8007EB00;
-extern s16 D_8007EE08[2];
+extern u8 gSemaphoreFreed;                 /* the semaphore has just become free */
+extern s32 gSemaphore;                /* the semaphore: for how many things the battle waits */
+extern u8 gActionStarting;                 /* an action is just starting */
+extern void (*gActionEndFunc)(void);      /* called at the end of an action; actionFinish */
+extern s32 gPort2Controller;                /* which of gControllers gets the second port */
+extern u8 gMotorAlign[];               /* which motor gets which byte */
+extern void *gEffectSounds;              /* sounds of the effect */
+extern u8 gUnusedAF5C; /* only set */
+extern void (*gEffectOtherFunc)(s32 command, EffectMsg *msg);   /* for commands nobody knows */
+extern SplineWeights *gSplineWeights;     /* 5 parts of the curve, 8 steps each */
+extern u8 gNoTestSettings;
+extern u8 gVibrationOn;                 /* controller vibration is on */
+extern PadPort gPadBuffers[2];
+extern s32 gHoldTimeStep;
+extern s32 gControllerReads;                /* how often the controllers have been read */
+extern s32 gUnusedEB00; /* only cleared */
+extern s16 gVblankButtons[2];
 /* outside a console's 2 MB: only on a development machine */
 extern s32 D_803486F8, D_80350710;
 extern u8 D_80350714;
@@ -178,27 +178,27 @@ Resource *lightMakeForEditor(void) {
 }
 
 /* "The semaphore has been lowered too often" */
-const char D_80062B04[] = "\x96\xB3\x8C\xF8\x82\xC8\x83\x5A\x83\x7D\x83\x74\x83\x48\x81\x5B\x83\x4A\x83\x45\x83\x93\x83\x5E\x8C\xB8\x8E\x5A";
+const char gBadSemaphoreText[] = "\x96\xB3\x8C\xF8\x82\xC8\x83\x5A\x83\x7D\x83\x74\x83\x48\x81\x5B\x83\x4A\x83\x45\x83\x93\x83\x5E\x8C\xB8\x8E\x5A";
 
 /* Start the action that the battle has planned. */
 void actionStart(void) {
-    if (D_8006AF34 != 0) {
+    if (gSemaphore != 0) {
         /* "ActionStart must not be called during an action" */
         errorPrint("Action\x92\x86\x82\xC9" "ActionStart\x82\xA9\x82\xAF\x82\xBF\x82\xE1\x82\xA2\x82\xAF\x82\xDC\x82\xB9\x82\xF1");
         return;
     }
-    D_8006AF38 = 1;
+    gActionStarting = 1;
     actionBegin();
     Kz_ActionStart();
-    D_8006AF38 = 0;
-    if (D_8006AF34 == 0 && D_8006AF3C != NULL) {
-        D_8006AF3C();
+    gActionStarting = 0;
+    if (gSemaphore == 0 && gActionEndFunc != NULL) {
+        gActionEndFunc();
     }
 }
 
 /* What is called at the end of an action. */
 void actionSetEndFunc(void *func) {
-    D_8006AF3C = func;
+    gActionEndFunc = func;
 }
 
 /* Load what the planned action needs. */
@@ -208,31 +208,31 @@ void actionRead(void) {
 
 /* Nothing to wait for. */
 void semaphoreReset(void) {
-    D_8006AF2C = 0;
-    D_8006AF34 = 0;
-    D_8006AF30 = 0;
+    gSemaphoreFreed = 0;
+    gSemaphore = 0;
+    gSemaphoreUps = 0;
 }
 
 /* The semaphore: one more thing to wait for. */
 void semaphoreUp(void) {
-    D_8006AF34++;
+    gSemaphore++;
 }
 
 /* One less. */
 void semaphoreDown(void) {
-    s32 n = D_8006AF34 - 1;
+    s32 n = gSemaphore - 1;
 
-    D_8006AF34 = n;
+    gSemaphore = n;
     if (n == 0) {
-        D_8006AF2C = 1;
+        gSemaphoreFreed = 1;
     } else if (n < 0) {
-        errorPrint((char *)D_80062B04);
+        errorPrint((char *)gBadSemaphoreText);
     }
 }
 
 /* An action is over. */
 void actionFinish(void) {
-    if (D_8006B479 == 0) {
+    if (gProgramKind == 0) {
         effectEnd();
     } else {
         actionEnd();
@@ -246,7 +246,7 @@ void actionCheckEnd(void) {
     BattleChar *p;
     Actor *a;
 
-    if (D_8006AF2C != 0 && D_8006AF34 == 0) {
+    if (gSemaphoreFreed != 0 && gSemaphore == 0) {
         i = 0;
         if (getAction()->kind == 1) {
             while ((p = lookupChar(i)) != NULL) {
@@ -264,9 +264,9 @@ void actionCheckEnd(void) {
                 i++;
             }
         }
-        if (D_8006AF38 == 0 && D_8006AF3C != NULL) {
-            D_8006AF3C();
-            D_8006AF2C = 0;
+        if (gActionStarting == 0 && gActionEndFunc != NULL) {
+            gActionEndFunc();
+            gSemaphoreFreed = 0;
         }
     }
 }
@@ -276,20 +276,20 @@ void controllersInit(void) {
     s32 i;
 
     if (gDevMachine != 0) {
-        func_803153EC(&D_8007EAA8[0], &D_8007EAA8[1]);
+        func_803153EC(&gPadBuffers[0], &gPadBuffers[1]);
     } else {
-        PadInitDirect((u8 *)&D_8007EAA8[0], (u8 *)&D_8007EAA8[1]);
+        PadInitDirect((u8 *)&gPadBuffers[0], (u8 *)&gPadBuffers[1]);
     }
-    D_8006B3E8 = 0;
-    D_8007EAA8[0].status = 0xFF;
-    D_8007EAA8[1].status = 0xFF;
+    gRepeatMask = 0;
+    gPadBuffers[0].status = 0xFF;
+    gPadBuffers[1].status = 0xFF;
     gControllers[0].motors = 0;
     gControllers[1].motors = 0;
     PadSetAct(0, gControllers[0].motorNow, 2);
     PadStartCom();
-    PadSetActAlign(0, D_8006AF44);
-    D_8007EE08[0] = 0;
-    D_8007EE08[1] = 0;
+    PadSetActAlign(0, gMotorAlign);
+    gVblankButtons[0] = 0;
+    gVblankButtons[1] = 0;
     if (gDevMachine != 0) {
         for (i = 0; i < 16; i++) {
             D_803D2A68[i].w0 = -1;
@@ -307,11 +307,11 @@ void controllersRead(void) {
     s32 i, k;
     PadData *tap;
 
-    D_8007EAF0 = 1;
-    D_8007EAF4++;
-    if (D_8006B3F7 == 0) {
+    gHoldTimeStep = 1;
+    gControllerReads++;
+    if (gNoTestTools == 0) {
         if (D_803486F8 == 0) {
-            if (gControllers[D_8006AF40].pressed & 1) {
+            if (gControllers[gPort2Controller].pressed & 1) {
                 D_80350714 = D_80350714 == 0;
             }
         }
@@ -322,29 +322,29 @@ void controllersRead(void) {
     for (i = 0; i != 2; i++) {
         k = 0;
         if (i == 1) {
-            k = D_8006AF40;
+            k = gPort2Controller;
         }
-        if (D_8007EAA8[i].status == 0 && (D_8007EAA8[i].kind >> 4) == 8 && i == 0) {
-            tap = D_8007EAA8[0].taps;
+        if (gPadBuffers[i].status == 0 && (gPadBuffers[i].kind >> 4) == 8 && i == 0) {
+            tap = gPadBuffers[0].taps;
             for (; i != 2; i++, tap++) {
                 k = 0;
                 if (i == 1) {
-                    k = D_8006AF40;
+                    k = gPort2Controller;
                 }
                 controllerRead(tap, &gControllers[k], i);
             }
             break;
         }
-        controllerRead((PadData *)&D_8007EAA8[i], &gControllers[k], i << 4);
+        controllerRead((PadData *)&gPadBuffers[i], &gControllers[k], i << 4);
     }
     if (gDevMachine != 0) {
         D_803D2A5C = (D_803D2A5C + 1) & 0xF;
         D_803D2A68[D_803D2A5C].wC = 0;
     }
-    D_8007EAA8[0].status = 0xFF;
-    D_8007EAA8[1].status = 0xFF;
-    D_8007EE08[0] = 0;
-    D_8007EE08[1] = 0;
+    gPadBuffers[0].status = 0xFF;
+    gPadBuffers[1].status = 0xFF;
+    gVblankButtons[0] = 0;
+    gVblankButtons[1] = 0;
     mainNothing3();
 }
 
@@ -367,7 +367,7 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
                 if (state == 2) {
                     c->motors = 1;
                 }
-            } else if (state == 6 && PadSetActAlign(port, D_8006AF44) != 0) {
+            } else if (state == 6 && PadSetActAlign(port, gMotorAlign) != 0) {
                 c->motors = 1;
             }
         }
@@ -426,7 +426,7 @@ void controllerRead(PadData *in, Controller *c, s32 port) {
             }
             r = buttonsToActions(a);
             k = r;
-            if (D_8006B479 == 0 && D_8006B3F9 != 0) {
+            if (gProgramKind == 0 && gNoTestSettings != 0) {
                 if (r & 8) {
                     k = r | buttonsToActions(PAD_CANCEL);
                 }
@@ -446,7 +446,7 @@ void controllerRumble(Controller *c, s32 small, s32 big) {
     s32 a = c->motorNext[0];
     s32 b = c->motorNext[1];
 
-    if (D_8006B43D != 0 && gFrames != 0) {
+    if (gVibrationOn != 0 && gFrames != 0) {
         a += small;
         if (a != 0) {
             a = 1;
@@ -462,7 +462,7 @@ void controllerRumble(Controller *c, s32 small, s32 big) {
 
 /* Vibration on or off. */
 void controllerSetVibration(s32 on) {
-    D_8006B43D = on;
+    gVibrationOn = on;
 }
 
 /* New buttons: what has been pressed, let go, held for long. */
@@ -477,13 +477,13 @@ void controllerSetButtons(Controller *c, s32 buttons) {
     c->pressed = t;
     c->repeat = t;
     c->released = old & ~buttons;
-    c->time = D_8007EAF4;
+    c->time = gControllerReads;
     if (c->pressed != 0 || c->released != 0) {
         c->holdTime = 0;
     } else {
-        c->holdTime += D_8007EAF0;
+        c->holdTime += gHoldTimeStep;
     }
-    if (c->holdTime > D_8006B3E4 && !(c->holdTime & D_8006B3E8)) {
+    if (c->holdTime > gRepeatDelay && !(c->holdTime & gRepeatMask)) {
         c->repeat = c->held;
     }
 }
@@ -509,29 +509,29 @@ void controllerClear(Controller *c) {
 
 /* Start the effect as soon as it is there. */
 void effectStartWhenLoaded(void) {
-    if (D_8007EAF8 == 0) {
-        D_8006AF50 = 1;
+    if (gEffectRuns == 0) {
+        gEffectStartsLoaded = 1;
     }
 }
 
 /* Loading an effect, one file after the other: sounds, resources ("prd"), program. */
 void effectLoadStep(void) {
     static const char prd[8] = "prd";
-    s32 n = D_8007EE80;
+    s32 n = gEffectFirstFile;
     s32 size, file;
     void *p;
 
 loop:
-    if (D_8006B474 != 0 && filesLoading() == 0) {
+    if (gEffectLoadStep != 0 && filesLoading() == 0) {
         fileSetDirectory(0xB);
-        switch (D_8006B474) {
+        switch (gEffectLoadStep) {
         case 1:
             DrawSync(0);
-            if (D_8006AF58 != NULL) {
-                memFree(D_8006AF58);
+            if (gEffectSounds != NULL) {
+                memFree(gEffectSounds);
             }
-            D_8006AF58 = NULL;
-            D_8006B474++;
+            gEffectSounds = NULL;
+            gEffectLoadStep++;
             goto loop;
         case 2:
             cameraFreePaths();
@@ -540,20 +540,20 @@ loop:
             memNameNext((char *)prd);
             p = memAlloc(size, 0, 1);
             fileLoad(file, p, 0);
-            D_8006AF4C = p;
-            D_8006B474++;
+            gEffectFile = p;
+            gEffectLoadStep++;
             goto loop;
         case 3:
-            if (D_8006B3F5 == 0) {
-                if (D_8006AF4C != NULL) {
-                    toolsFileLoaded(D_8006AF4C, 0xB, (s16)(n + 2));
+            if (gFromDisc == 0) {
+                if (gEffectFile != NULL) {
+                    toolsFileLoaded(gEffectFile, 0xB, (s16)(n + 2));
                 }
             }
             fileLoad(n + 3, EFFECT_PROGRAM, 0);
-            D_8006B474++;
+            gEffectLoadStep++;
             goto loop;
         case 4:
-            D_8006B474 = 0;
+            gEffectLoadStep = 0;
             break;
         }
     }
@@ -561,17 +561,17 @@ loop:
 
 /* No effect, and none is being loaded. */
 void effectClear(void) {
-    D_8006B474 = 0;
-    D_8007EE80 = 0;
-    D_8006AF50 = 0;
-    D_8006AF4C = NULL;
-    D_8007EAF8 = 0;
-    D_8006AF54 = NULL;
+    gEffectLoadStep = 0;
+    gEffectFirstFile = 0;
+    gEffectStartsLoaded = 0;
+    gEffectFile = NULL;
+    gEffectRuns = 0;
+    gEffectModel = NULL;
 }
 
 /* Every frame: the program of the effect. */
 void effectFrame(void) {
-    if (D_8007EAF8) {
+    if (gEffectRuns) {
         runEffect(EFFECT_FRAME, NULL);
     }
 }
@@ -607,23 +607,23 @@ void lensFlaresOn(void) {
 /* Start the effect that has been loaded. */
 void effectStart(void) {
     s32 (*effect)(s32, EffectMsg *) = (s32 (*)(s32, EffectMsg *))0x801C5E04;
-    Resource *res = D_8006AF4C;
+    Resource *res = gEffectFile;
     s32 i;
     BattleChar *c;
 
     soundVolumeFade(0, 0x100, 0x3C, 0);
     fogSetColor(0x80, 0x80, 0x80);
-    fogSetNearFar(0x4000, 0x5000, D_8006B230);
+    fogSetNearFar(0x4000, 0x5000, gCameraLens);
     cameraScriptEndByName(0);
     timelineEnd(NULL);
-    if (D_8006AF54 != NULL) {
+    if (gEffectModel != NULL) {
         cameraScriptEndByName(0);
-        fileClose(D_8006AF54);
-        memFree(D_8006AF54);
+        fileClose(gEffectModel);
+        memFree(gEffectModel);
         cameraFreePaths();
-        D_8006AF54 = NULL;
+        gEffectModel = NULL;
     }
-    if (D_8006AF4C != NULL) {
+    if (gEffectFile != NULL) {
         i = 0;
         while ((c = lookupChar(i)) != NULL) {
             if (c->actor->other != NULL) {
@@ -638,8 +638,8 @@ void effectStart(void) {
         fileDropAfterDraw(res);
         fileMakeAll(res);
         instructionCacheClear();
-        D_8007EAF8 = 1;
-        D_8006B238 = 1;
+        gEffectRuns = 1;
+        gAttackLoaded = 1;
         effect(EFFECT_START, NULL);
         lensFlaresOff();
     }
@@ -647,27 +647,27 @@ void effectStart(void) {
 
 /* End the effect and free its memory. */
 void effectEnd(void) {
-    if (D_8006AF4C != NULL) {
+    if (gEffectFile != NULL) {
         effectRunCommand(EFFECT_END, NULL);
-        fileClose(D_8006AF4C);
-        memFree(D_8006AF4C);
-        D_8006AF4C = NULL;
+        fileClose(gEffectFile);
+        memFree(gEffectFile);
+        gEffectFile = NULL;
         memFree(EFFECT_PROGRAM);
-        D_8006B238 = 0;
+        gAttackLoaded = 0;
         gGroundDepthNext = 100;
     }
-    D_8007EAF8 = 0;
+    gEffectRuns = 0;
     lensFlaresOn();
 }
 
 /* Who gets the commands that effectCommand does not know, ... */
 void effectSetCommandFunc(void *func) {
-    D_8006AF60 = func;
+    gEffectOtherFunc = func;
 }
 
 /* ... nobody. */
 void effectClearCommandFunc(void) {
-    D_8006AF60 = NULL;
+    gEffectOtherFunc = NULL;
 }
 
 /* Task: the color of a flash over the whole screen. */
@@ -687,9 +687,9 @@ void flashTask(FlashFade *t) {
             taskFree(t);
         }
         if (t->flags & 1) {
-            D_8007EDF0 = c;
+            gFlashFrontColor = c;
         } else {
-            D_8007EDEC = c;
+            gFlashBackColor = c;
         }
     }
 }
@@ -747,7 +747,7 @@ void fogTask(FogFade *f) {
             far = f->farTo;
             taskFree(f);
         }
-        fogSetNearFar(near, far, D_8006B230);
+        fogSetNearFar(near, far, gCameraLens);
         fogSetColor(c.r, c.g, c.b);
     }
 }
@@ -781,10 +781,10 @@ void blurTask(BlurFade *t) {
             middle = t->middleTo;
             taskFree(t);
         }
-        D_8006B46C = c;
-        D_8006B464 = move;
-        D_8006B45C = rot;
-        D_8006B470 = middle;
+        gBlurColor = c;
+        gBlurMove = move;
+        gBlurRotation = rot;
+        gBlurMiddle = middle;
     }
 }
 
@@ -873,10 +873,10 @@ void groundDepthTask(NumberFade *t) {
 
 /* Free the file that effectImagesTask has used. */
 void effectImagesFree(void *task) {
-    if (D_8006AF58 != NULL) {
-        memFree(D_8006AF58);
+    if (gEffectSounds != NULL) {
+        memFree(gEffectSounds);
     }
-    D_8006AF58 = NULL;
+    gEffectSounds = NULL;
     taskFree(task);
     semaphoreDown();
 }
@@ -884,7 +884,7 @@ void effectImagesFree(void *task) {
 /* Task: use a file as soon as it has been loaded. */
 void effectImagesTask(void *task) {
     if (filesLoading() == 0) {
-        imagesLoad(D_8006AF58, 0, 0, 0, 0, 0, 0);
+        imagesLoad(gEffectSounds, 0, 0, 0, 0, 0, 0);
         taskSetFunc(task, effectImagesFree);
     }
 }
@@ -916,7 +916,7 @@ void charColorTask(ColorFade *t) {
 s32 effectCommand(s32 cmd, EffectMsg *msg) {
     EffectMsg *c = msg;
     s16 *arg = msg->h;
-    SchedulerTask *t = D_8006AEE8;
+    SchedulerTask *t = gTimelineNow;
     BattleChar *w;
     s32 i;
 
@@ -981,7 +981,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_BOSS_MODE:
-        D_8006B455 = 1;
+        gBossFight = 1;
         break;
     case EFC_TARGET_SEQ:
         w = lookupTarget(c->h[5] + t->target);
@@ -1036,10 +1036,10 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         taskEndAllOf(effectImagesTask);
         taskAllocMust(0, effectImagesTask);
         fileSetDirectory(0xB);
-        D_8006AF58 = memAlloc(fileSize(3), 1, 1);
-        fileLoad(3, D_8006AF58, 0);
+        gEffectSounds = memAlloc(fileSize(3), 1, 1);
+        fileLoad(3, gEffectSounds, 0);
         semaphoreUp();
-        D_8006AF5C = 1;
+        gUnusedAF5C = 1;
         break;
     case EFC_AMBIENT_LIGHT: {
             LightFade *p;
@@ -1051,7 +1051,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p->to.r = c->b[8];
             p->to.g = c->b[9];
             p->to.b = c->b[10];
-            p->from = D_8006B308;
+            p->from = gBackColor;
             lightTask(p);
             break;
         }
@@ -1104,12 +1104,12 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_OLD_SLOW:
         if (c->h[5] == 0) {
-            D_8006B47C = c->b[8];
+            gFrameVblanks = c->b[8];
             break;
         }
         /* fall through */
     case EFC_NEW_SLOW:
-        D_8006B47B = c->b[8];
+        gSlowMotion = c->b[8];
         break;
     case EFC_ACTOR_FOG_OFF:
         i = 0;
@@ -1287,19 +1287,19 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         charsSetFog(0);
         break;
     case EFC_BLUR_ON:
-        D_8006B454 = 1;
-        D_8006B45C.vx = 0;
-        D_8006B45C.vy = 0;
-        D_8006B45C.vz = 0;
-        D_8006B464.vx = 0;
-        D_8006B464.vy = 0;
-        D_8006B464.vz = 0;
-        D_8006B46C.r = 0x80;
-        D_8006B46C.g = 0x80;
-        D_8006B46C.b = 0x80;
-        D_8006B478 = 0;
-        D_8006B470.vx = 0;
-        D_8006B470.vy = 0;
+        gBlurOn = 1;
+        gBlurRotation.vx = 0;
+        gBlurRotation.vy = 0;
+        gBlurRotation.vz = 0;
+        gBlurMove.vx = 0;
+        gBlurMove.vy = 0;
+        gBlurMove.vz = 0;
+        gBlurColor.r = 0x80;
+        gBlurColor.g = 0x80;
+        gBlurColor.b = 0x80;
+        gBlurBlend = 0;
+        gBlurMiddle.vx = 0;
+        gBlurMiddle.vy = 0;
         break;
     case EFC_BG_DECORE_ON:
         if (gBgDecoreOn != 0) {
@@ -1312,7 +1312,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_BLUR_OFF:
-        D_8006B454 = 0;
+        gBlurOn = 0;
         break;
     case EFC_FOG: {
             FogFade *p;
@@ -1321,10 +1321,10 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p = taskAllocMust(0x14, fogTask);
             p->time = 0;
             p->duration = c->h[2];
-            p->from = D_8007EDE4;
-            p->nearFrom = D_8007EDE8;
+            p->from = gFogColor;
+            p->nearFrom = gFogNear;
             p->nearTo = c->h[4];
-            p->farFrom = D_8007EDE2;
+            p->farFrom = gFogFar;
             p->farTo = c->h[5];
             p->to.r = c->b[12];
             p->to.g = c->b[13];
@@ -1339,25 +1339,25 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             p = taskAllocMust(0x34, blurTask);
             p->time = 0;
             p->duration = c->h[2];
-            p->from = D_8006B46C;
+            p->from = gBlurColor;
             p->to = *(CVECTOR *)&c->b[0x18];
-            p->rotFrom.vx = D_8006B45C.vx;
-            p->rotFrom.vy = D_8006B45C.vy;
-            p->rotFrom.vz = D_8006B45C.vz;
+            p->rotFrom.vx = gBlurRotation.vx;
+            p->rotFrom.vy = gBlurRotation.vy;
+            p->rotFrom.vz = gBlurRotation.vz;
             p->rotTo.vx = c->h[4];
             p->rotTo.vy = c->h[5];
             p->rotTo.vz = c->h[6];
-            p->moveFrom.vx = D_8006B464.vx;
-            p->moveFrom.vy = D_8006B464.vy;
-            p->moveFrom.vz = D_8006B464.vz;
+            p->moveFrom.vx = gBlurMove.vx;
+            p->moveFrom.vy = gBlurMove.vy;
+            p->moveFrom.vz = gBlurMove.vz;
             p->moveTo.vx = c->h[7];
             p->moveTo.vy = c->h[8];
             p->moveTo.vz = c->h[9];
             p->middleTo.vx = c->h[10];
             p->middleTo.vy = c->h[11];
-            p->middleFrom.vx = D_8006B470.vx;
-            p->middleFrom.vy = D_8006B470.vy;
-            D_8006B478 = c->b[0x1B];
+            p->middleFrom.vx = gBlurMiddle.vx;
+            p->middleFrom.vy = gBlurMiddle.vy;
+            gBlurBlend = c->b[0x1B];
             blurTask(p);
             break;
         }
@@ -1373,7 +1373,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         }
         break;
     case EFC_SUB_SEMA:
-        D_8006AF30++;
+        gSemaphoreUps++;
         break;
     case EFC_ADD_SEMA:
         semaphoreUp();
@@ -1578,13 +1578,13 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
             if (p != NULL) {
                 s16 *q = resourceData(p);
 
-                D_8006AF0C.m[0][0] = q[0];
-                D_8006AF0C.m[0][1] = q[1];
-                D_8006AF0C.m[0][2] = q[2];
-                D_8006AEEC.m[0][0] = q[3];
-                D_8006AEEC.m[1][0] = q[4];
-                D_8006AEEC.m[2][0] = q[5];
-                SetColorMatrix(&D_8006AEEC);
+                gParticleLight.m[0][0] = q[0];
+                gParticleLight.m[0][1] = q[1];
+                gParticleLight.m[0][2] = q[2];
+                gParticleLightColor.m[0][0] = q[3];
+                gParticleLightColor.m[1][0] = q[4];
+                gParticleLightColor.m[2][0] = q[5];
+                SetColorMatrix(&gParticleLightColor);
             }
             break;
         }
@@ -1594,8 +1594,8 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
     case EFC_FOG_OFF:
         break;
     default:
-        if (D_8006AF60 != NULL) {
-            D_8006AF60(cmd, msg);
+        if (gEffectOtherFunc != NULL) {
+            gEffectOtherFunc(cmd, msg);
         }
         break;
     }
@@ -1606,13 +1606,13 @@ s32 effectRunCommand(s32 command, EffectMsg *msg) {
     s32 (*effect)(s32, EffectMsg *) = (s32 (*)(s32, EffectMsg *))0x801C5E04;
     s32 r;
 
-    if (D_8007EAF8) {
+    if (gEffectRuns) {
         r = effect(command, msg);
-        D_8006AEE8 = NULL;
+        gTimelineNow = NULL;
         return r;
     }
     r = effectCommand(command, msg);
-    D_8006AEE8 = NULL;
+    gTimelineNow = NULL;
     return r;
 }
 
@@ -1639,14 +1639,14 @@ again:
             goto again;
         }
     }
-    if (D_8007EDF0.r == r && D_8007EDF0.g == g && D_8007EDF0.b == b && (D_8007EDE1 == blend || blend == -1)) {
+    if (gFlashFrontColor.r == r && gFlashFrontColor.g == g && gFlashFrontColor.b == b && (gFlashFrontBlend == blend || blend == -1)) {
         return;
     }
     p = flashMake(r, g, b, blend, frames);
     p->flags |= 1;
-    p->from = D_8007EDF0;
+    p->from = gFlashFrontColor;
     if (blend != -1) {
-        D_8007EDE1 = blend;
+        gFlashFrontBlend = blend;
     }
     flashTask(p);
 }
@@ -1662,14 +1662,14 @@ again:
             goto again;
         }
     }
-    if (D_8007EDEC.r == r && D_8007EDEC.g == g && D_8007EDEC.b == b && (D_8007EDE0 == blend || blend == -1)) {
+    if (gFlashBackColor.r == r && gFlashBackColor.g == g && gFlashBackColor.b == b && (gFlashBackBlend == blend || blend == -1)) {
         return;
     }
     p = flashMake(r, g, b, blend, frames);
     p->flags &= ~1;
-    p->from = D_8007EDEC;
+    p->from = gFlashBackColor;
     if (blend != -1) {
-        D_8007EDE0 = blend;
+        gFlashBackBlend = blend;
     }
     flashTask(p);
 }
@@ -1707,23 +1707,23 @@ void effectLoad(s32 n) {
     SectorBuffer *p;
 
     effectEnd();
-    D_8006AF50 = 0;
+    gEffectStartsLoaded = 0;
     fileSetDirectory(0xB);
     first = n * 3;
     k = first + 1;
-    D_8007EE80 = k;
+    gEffectFirstFile = k;
     if (fileSize(first + 3) < 0x40 || fileSize(first + 4) == 0) {
         k = 1;
     }
     memNameNext((char *)prog);
     memAllocAt(fileSize(k + 3), EFFECT_PROGRAM);
-    D_8006B474 = 2;
+    gEffectLoadStep = 2;
     file = k + 1;
     if (fileSize(file) > 0x100) {
         p = sectorBufferAlloc(0x20, 0);
-        D_8006AF58 = p;
+        gEffectSounds = p;
         imagesLoadFile(file, p, 0, 0, 0, 0, 0, 0, 0);
-        D_8006B474 = 1;
+        gEffectLoadStep = 1;
     }
 }
 
@@ -2002,7 +2002,7 @@ void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), 
     s32 i;
     s32 k;
 
-    D_8007EB00 = 0;
+    gUnusedEB00 = 0;
     if (n < 5) {
         if (n < 3) {
             if (n < 2) {
@@ -2070,7 +2070,7 @@ void splineLines(s32 n, SVECTOR *p, void (*line)(VECTOR *a, VECTOR *b, Path *), 
 
 /* v = half of point n, times its weight. */
 #define WEIGH(n, to) { \
-    gte_lddp(D_8006B1E4[part * 8 + step].w[n]); \
+    gte_lddp(gSplineWeights[part * 8 + step].w[n]); \
     v.vx = p[n].vx; \
     v.vy = p[n].vy; \
     v.vz = p[n].vz; \

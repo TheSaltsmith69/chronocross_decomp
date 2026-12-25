@@ -592,7 +592,7 @@ void programStart(void) {
     s32 i, e, r;
     Mo *m;
 
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     toolsAddCommands(D_801C7F18);
     effectScriptStart();
     groundPaintByName(0x72616E61, 0, 0);
@@ -723,5 +723,5 @@ void programEnd(void) {
         D_801C7F10->h12 = (u16) (D_801C7F10->h12 & 0xFFFE);
     }
     taskEndAllOf(particleCopyColor);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }

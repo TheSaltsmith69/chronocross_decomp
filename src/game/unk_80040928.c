@@ -5,12 +5,12 @@
 
 /* Resources: everything that comes out of the data files, with a type and a name of four letters. */
 
-extern Resource *D_8006B490;          /* all resources */
-extern void (*D_8006B494)(Resource *);    /* gets those with a type that is not known here */
-extern u32 D_8006B498[6];             /* "tech", "tec1" to "tec5" */
-extern u8 D_8006B3E0;                 /* memory for new ones comes from the end */
-extern s32 D_800A32F8;                /* the scripts of the characters stay as they are */
-extern Resource D_80086FD0[5];        /* those that are only a name */
+extern Resource *gResources;          /* all resources */
+extern void (*gResourceOtherFunc)(Resource *);    /* gets those with a type that is not known here */
+extern u32 gTechNames[6];             /* "tech", "tec1" to "tec5" */
+extern u8 gActorsFromTop;                 /* memory for new ones comes from the end */
+extern s32 gKeepScripts;                /* the scripts of the characters stay as they are */
+extern Resource gNameResources[5];        /* those that are only a name */
 
 /* A file: a resource of type RES_FILE has one inside. */
 typedef struct ResourceFile {
@@ -21,7 +21,7 @@ typedef struct ResourceFile {
     u32 r14 : 18;
     s32 offsets[1];
 } ResourceFile;
-extern ResourceFile *D_8006B4B0;      /* all files */
+extern ResourceFile *gResourceFiles;      /* all files */
 
 #define bits(r) (*(ResourceFlags *)&(r)->flags)
 #define typeOf(r) ((r)->flags & 0x3F)
@@ -107,7 +107,7 @@ void resourceUnuse(Resource *r) {
     s32 i;
 
     prev = 0;
-    for (p = D_8006B490; p != 0; prev = p, p = p->next) {
+    for (p = gResources; p != 0; prev = p, p = p->next) {
         if (p == r) {
             switch (typeOf(r)) {
             case RES_SOUNDS:
@@ -117,7 +117,7 @@ void resourceUnuse(Resource *r) {
                 forEverybody(actorClearMoreMotions(c->actor))
                 break;
             case RES_ACTOR_SCRIPTS:
-                if (D_800A32F8 == 0) {
+                if (gKeepScripts == 0) {
                     forEverybody(scriptClearMore(c->actor))
                 }
                 break;
@@ -141,7 +141,7 @@ void resourceUnuse(Resource *r) {
                         func_80336EEC(k);
                         nextCommand(k, k->)
                     }
-                } else if (D_8006B479 == 0) {
+                } else if (gProgramKind == 0) {
                     /* the field uses the file again: forget the addresses that particleMake has written */
                     ParticleCommand *k = (ParticleCommand *)((ParticleGen *)resourceData(r))->script;
 
@@ -167,7 +167,7 @@ void resourceUnuse(Resource *r) {
                         nextCommand(k, a.)
                     }
                 }
-                if (D_8006B479 == 0) {
+                if (gProgramKind == 0) {
                     /* and the others forget this one */
                     particlesForgetGen(r);
                     other = 0;
@@ -198,7 +198,7 @@ void resourceUnuse(Resource *r) {
             if (prev) {
                 prev->next = p->next;
             } else {
-                D_8006B490 = p->next;
+                gResources = p->next;
             }
             break;
         }
@@ -238,8 +238,8 @@ static inline s32 copyType(u8 type) {
 }
 
 static inline void link(Resource *r, ResourceFile *file) {
-    r->next = D_8006B490;
-    D_8006B490 = r;
+    r->next = gResources;
+    gResources = r;
     if (ownerOf(r) == 0) {
         if (file) {
             r->flags = (r->flags & ~0x3F00) | (idOf((Resource *)file) << 8);
@@ -250,9 +250,9 @@ static inline void link(Resource *r, ResourceFile *file) {
 }
 
 static inline void linkAs(Resource *r, u32 flags) {
-    Resource *first = D_8006B490;
+    Resource *first = gResources;
 
-    D_8006B490 = r;
+    gResources = r;
     r->next = first;
     r->flags = (r->flags & ~0x3F00) | (flags & 0x3F00);
 }
@@ -315,7 +315,7 @@ void resourceUse(Resource *r) {
         void *scripts;
         BattleChar *c;
 
-        if (D_800A32F8 == 0) {
+        if (gKeepScripts == 0) {
             scripts = resourceData(r);
             forEverybody(scriptSetMore(c->actor, scripts))
         }
@@ -332,7 +332,7 @@ void resourceUse(Resource *r) {
             forEverybody(actorSetMoreMotions(c->actor, motions))
         } else {
             for (k = 0; k < 6; k++) {
-                if (r->name == D_8006B498[k]) {
+                if (r->name == gTechNames[k]) {
                     for (i = 0; (c = lookupCaster(i)) != 0; i++) {
                         if (c->b1A == k) {
                             a = c->actor;
@@ -401,8 +401,8 @@ void resourceUse(Resource *r) {
         actorFileToPointers(resourceData(r));
         break;
     default:
-        if (D_8006B494) {
-            D_8006B494(r);
+        if (gResourceOtherFunc) {
+            gResourceOtherFunc(r);
         }
         break;
     }
@@ -475,7 +475,7 @@ void resourceMake(Resource *r) {
                 clutY = ((digit - ('a' - 10)) & 8) << 5;
             }
         }
-        a = actorCreate(resourceData(r), D_8006B3E0);
+        a = actorCreate(resourceData(r), gActorsFromTop);
         actorSetPos(a, &pos);
         actorSetTexture(a, 1, 0, (s16)x, (s16)clutX);
         actorSetClut(a, (s16)clutY, (s16)y);
@@ -491,7 +491,7 @@ void resourceMake(Resource *r) {
         made = resourceWrap(RES_ACTOR, r->name, a);
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
         if (r->name == NAME_ACT0) {
-            D_8006B480 = a;
+            gActorMadeLast = a;
             otherCasterSet(a, 0);
         }
         break;
@@ -530,7 +530,7 @@ void resourceMake(Resource *r) {
         BoxModel *model, *m;
         SVECTOR *verts;
 
-        m = (BoxModel *)modelCreate(resourceData(r), 0, D_8006B3E0);
+        m = (BoxModel *)modelCreate(resourceData(r), 0, gActorsFromTop);
         made = resourceWrap(RES_MODEL, r->name, m);
         model = m;
         made->flags = (made->flags & ~0x3F00) | (r->flags & 0x3F00);
@@ -596,8 +596,8 @@ void fileDropUsedData(ResourceFile *file) {
                 size = timSize(tim) + sizeof(Resource);
                 copy = toolsAlloc(size);
                 memcpy(copy, p, size);
-                old = D_8006B490;
-                D_8006B490 = copy;
+                old = gResources;
+                gResources = copy;
                 copy->next = old;
                 if (bits(copy).owner == 0) {
                     if (file != 0) {
@@ -635,11 +635,11 @@ void fileOpen(Resource *r) {
     s32 *offset;
     s32 id = 1;
 
-    file->next = D_8006B4B0;
-    D_8006B4B0 = file;
+    file->next = gResourceFiles;
+    gResourceFiles = file;
     if (file->id == 0) {
     again:
-        for (f = D_8006B4B0; f != 0; f = f->next) {
+        for (f = gResourceFiles; f != 0; f = f->next) {
             if (id == f->id) {
                 id++;
                 goto again;
@@ -652,8 +652,8 @@ void fileOpen(Resource *r) {
     for (i = 0; i != n; i++) {
         p = (Resource *)(*offset++ + (s32)file);
         bits(p).ready = 0;
-        p->next = D_8006B490;
-        D_8006B490 = p;
+        p->next = gResources;
+        gResources = p;
         if (bits(p).owner == 0) {
             if (file != 0) {
                 bits(p).owner = file->id;
@@ -674,13 +674,13 @@ void fileClose(Resource *r) {
     s32 i, n;
 
     prev = 0;
-    f = D_8006B4B0;
+    f = gResourceFiles;
     while (f != 0) {
         if (f == file) {
             if (prev != 0) {
                 prev->next = file->next;
             } else {
-                D_8006B4B0 = file->next;
+                gResourceFiles = file->next;
             }
             break;
         }
@@ -697,7 +697,7 @@ void fileClose(Resource *r) {
         resourceUnuse((Resource *)(*offset++ + (s32)file));
     }
 again:
-    for (p = D_8006B490; p != 0; p = p->next) {
+    for (p = gResources; p != 0; p = p->next) {
         if (bits(p).owner == file->id) {
             if (bits(p).pointer) {
                 switch (bits(p).type) {
@@ -710,7 +710,7 @@ again:
                 case RES_ACTOR:
                     actorFree(resourceData(p));
                     if (p->name == NAME_ACT0) {
-                        D_8006B480 = 0;
+                        gActorMadeLast = 0;
                     }
                     break;
                 }
@@ -764,10 +764,10 @@ void resourceSetName(Resource *r, u32 name) {
 
 /* Put it into the list, as one of the file. */
 void resourceAdd(Resource *r, Resource *file) {
-    Resource *first = D_8006B490;
+    Resource *first = gResources;
     u32 flags = r->flags;
 
-    D_8006B490 = r;
+    gResources = r;
     r->next = first;
     if (((flags >> 8) & 0x3F) == 0) {
         if (file != 0) {
@@ -782,7 +782,7 @@ void resourceAdd(Resource *r, Resource *file) {
 Resource *resourceFind(u32 type, u32 name) {
     Resource *r;
 
-    for (r = D_8006B490; r != 0; r = r->next) {
+    for (r = gResources; r != 0; r = r->next) {
         if (typeOf(r) == type && (name == 0 || r->name == name)) {
             return r;
         }
@@ -817,7 +817,7 @@ void fileDropAfterDraw(Resource *file) {
 void fileUseAll(Resource *file) {
     Resource *r;
 
-    for (r = D_8006B490; r != 0; r = r->next) {
+    for (r = gResources; r != 0; r = r->next) {
         if (ownerOf(r) == idOf(file)) {
             resourceUse(r);
         }
@@ -831,7 +831,7 @@ void resourceMarkUsed(Resource *r) {
 
 /* Who gets the resources with a type that is not known here. */
 void resourceSetOtherFunc(void (*func)(Resource *)) {
-    D_8006B494 = func;
+    gResourceOtherFunc = func;
 }
 
 /* The next one after prev; 0: the first. */
@@ -839,7 +839,7 @@ Resource *resourceFindNext(Resource *prev, u32 type, u32 name) {
     if (prev != 0) {
         prev = prev->next;
     } else {
-        prev = D_8006B490;
+        prev = gResources;
     }
     for (; prev != 0; prev = prev->next) {
         if (typeOf(prev) == type && (name == 0 || prev->name == name)) {
@@ -856,7 +856,7 @@ typedef struct {
 
 /* Make a resource for something that is in the memory already. */
 Resource *resourceWrap(u32 type, u32 name, void *data) {
-    PointerResource *o = memAlloc(sizeof(PointerResource), D_8006B3E0, 1);
+    PointerResource *o = memAlloc(sizeof(PointerResource), gActorsFromTop, 1);
     u32 flags;
 
     memClear(o, sizeof(PointerResource));
@@ -869,8 +869,8 @@ Resource *resourceWrap(u32 type, u32 name, void *data) {
     o->data = data;
     bits(&o->r).type = type;
     bits(&o->r).pointer = 1;
-    o->r.next = D_8006B490;
-    D_8006B490 = &o->r;
+    o->r.next = gResources;
+    gResources = &o->r;
     flags = o->r.flags;
     if (bits(&o->r).owner == 0) {
         o->r.flags = flags & ~0x3F00;
@@ -888,7 +888,7 @@ void resourceUnwrap(Resource *r) {
 void fileMakeAll(Resource *file) {
     Resource *r;
 
-    for (r = D_8006B490; r != 0; r = r->next) {
+    for (r = gResources; r != 0; r = r->next) {
         if (ownerOf(r) == idOf(file)) {
             resourceMake(r);
         }
@@ -899,7 +899,7 @@ void fileMakeAll(Resource *file) {
 Resource *fileFindResource(u32 type, u32 name, u32 owner) {
     Resource *r;
 
-    for (r = D_8006B490; r != 0; r = r->next) {
+    for (r = gResources; r != 0; r = r->next) {
         u32 flags = r->flags;
 
         /* bug: without a name the owner is not looked at */
@@ -917,7 +917,7 @@ Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner) {
     if (prev != 0) {
         r = prev->next;
     } else {
-        r = D_8006B490;
+        r = gResources;
     }
     for (; r != 0; r = r->next) {
         u32 flags = r->flags;
@@ -932,10 +932,10 @@ Resource *fileFindNextResource(Resource *prev, u32 type, u32 name, u32 owner) {
 /* Start with empty lists and the resources that are only a name. */
 void resourcesInit(void) {
     s32 i;
-    Resource *r = D_80086FD0;
+    Resource *r = gNameResources;
 
-    D_8006B490 = 0;
-    D_8006B4B0 = 0;
+    gResources = 0;
+    gResourceFiles = 0;
     for (i = 0; i != 5; i++, r++) {
         memClear(r, sizeof(Resource));
         r->flags = (r->flags & ~0x3F) | RES_BUILTIN;
@@ -963,9 +963,9 @@ void resourcesInit(void) {
 
 /* Put it into the list, as one of the file with this number. */
 void resourceAddOwned(Resource *r, s32 owner) {
-    Resource *first = D_8006B490;
+    Resource *first = gResources;
 
-    D_8006B490 = r;
+    gResources = r;
     r->next = first;
     bits(r).owner = owner;
 }
@@ -982,8 +982,8 @@ void resourceWrapIn(Resource *r, u32 type, u32 name, void *data) {
     bits(r).type = type;
     bits(r).pointer = 1;
     r->name = name;
-    r->next = D_8006B490;
-    D_8006B490 = r;
+    r->next = gResources;
+    gResources = r;
     if (bits(r).owner == 0) {
         bits(r).owner = 0;
     }

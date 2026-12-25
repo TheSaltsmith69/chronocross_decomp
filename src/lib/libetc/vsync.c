@@ -1,10 +1,10 @@
 #include "common.h"
 
-extern volatile u32 *D_80069C00_hSync asm("D_80069C00");
-extern volatile s32 *D_80069C04_hSync asm("D_80069C04");
-extern volatile s32 D_80069C08_hSync asm("D_80069C08");
-extern s32 D_80069C0C_hSync asm("D_80069C0C");
-extern volatile s32 D_8006AD38_hSync asm("D_8006AD38");
+extern volatile u32 *gVSyncGpuStatus_hSync asm("gVSyncGpuStatus");
+extern volatile s32 *gVSyncTimer_hSync asm("gVSyncTimer");
+extern volatile s32 gVSyncLastTimer_hSync asm("gVSyncLastTimer");
+extern s32 gVSyncLast_hSync asm("gVSyncLast");
+extern volatile s32 Vcount_hSync asm("Vcount");
 extern void v_wait_hSync(s32, s32) asm("v_wait");
 s32 VSync(s32 mode) {
     volatile s32 h;
@@ -12,44 +12,44 @@ s32 VSync(s32 mode) {
     s32 dt;
     s32 t;
 
-    st = *D_80069C00_hSync;
+    st = *gVSyncGpuStatus_hSync;
     do {
-        h = *D_80069C04_hSync;
-    } while (h != *D_80069C04_hSync);
-    dt = (h - D_80069C08_hSync) & 0xFFFF;
+        h = *gVSyncTimer_hSync;
+    } while (h != *gVSyncTimer_hSync);
+    dt = (h - gVSyncLastTimer_hSync) & 0xFFFF;
     if (mode < 0) {
-        return D_8006AD38_hSync;
+        return Vcount_hSync;
     }
     if (mode == 1) {
         return dt;
     }
-    t = mode > 0 ? D_80069C0C_hSync - (1 - mode) : D_80069C0C_hSync;
+    t = mode > 0 ? gVSyncLast_hSync - (1 - mode) : gVSyncLast_hSync;
     v_wait_hSync(t, mode > 0 ? mode - 1 : 0);
-    st = *D_80069C00_hSync;
-    v_wait_hSync(D_8006AD38_hSync + 1, 1);
+    st = *gVSyncGpuStatus_hSync;
+    v_wait_hSync(Vcount_hSync + 1, 1);
     if (st & 0x400000) {
-        if ((s32)(st ^ *D_80069C00_hSync) >= 0) {
+        if ((s32)(st ^ *gVSyncGpuStatus_hSync) >= 0) {
             do {
-            } while (!((st ^ *D_80069C00_hSync) & 0x80000000));
+            } while (!((st ^ *gVSyncGpuStatus_hSync) & 0x80000000));
         }
     }
-    D_80069C0C_hSync = D_8006AD38_hSync;
+    gVSyncLast_hSync = Vcount_hSync;
     do {
-        D_80069C08_hSync = *D_80069C04_hSync;
-    } while (D_80069C08_hSync != *D_80069C04_hSync);
+        gVSyncLastTimer_hSync = *gVSyncTimer_hSync;
+    } while (gVSyncLastTimer_hSync != *gVSyncTimer_hSync);
     return dt;
 }
 
-extern volatile s32 D_8006AD38_w asm("D_8006AD38");
-extern char D_8006278C[];
+extern volatile s32 Vcount_w asm("Vcount");
+extern char gVSyncTimeoutText[];
 void puts(char *);
 void ChangeClearPAD_w(s32) asm("ChangeClearPAD");
 void ChangeClearRCnt_w(s32, s32) asm("ChangeClearRCnt");
 void v_wait(s32 n, s32 t) {
     volatile s32 cnt = t << 15;
-    while (D_8006AD38_w < n) {
+    while (Vcount_w < n) {
         if (--cnt == -1) {
-            puts(D_8006278C);
+            puts(gVSyncTimeoutText);
             ChangeClearPAD_w(0);
             ChangeClearRCnt_w(3, 0);
             return;

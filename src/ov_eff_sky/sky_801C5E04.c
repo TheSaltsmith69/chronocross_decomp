@@ -131,7 +131,7 @@ void programStart(void) {
             actorSetTexture(k, 1, 0, 0x1C0, 0x100);
             actorSetClut(k, 0x100, 0xE2);
             scriptStart(k, 0, 0);
-            D_8006B480 = k;
+            gActorMadeLast = k;
             otherCasterSet(k, 0);
         }
     } else {
@@ -141,7 +141,7 @@ void programStart(void) {
             actorSetTexture(k, 1, 0, 0x200, 0x100);
             actorSetClut(k, 0x100, 0xE3);
             scriptStart(k, 0, 0);
-            D_8006B480 = k;
+            gActorMadeLast = k;
             otherCasterSet(k, 0);
         }
     }

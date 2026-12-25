@@ -49,7 +49,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* Used in place of the usual caster finder while the effect runs. */
 BattleChar *replacedCaster(s32 index) {
-    D_8006B479 = 1;
+    gProgramKind = 1;
     if (index < 0) {
         return otherCaster();
     }
@@ -61,7 +61,7 @@ BattleChar *replacedCaster(s32 index) {
 
 /* Used in place of the usual target finder while the effect runs. */
 BattleChar *replacedTarget(s32 index) {
-    D_8006B479 = 1;
+    gProgramKind = 1;
     if (index < 0) {
         return otherTarget();
     }
@@ -85,8 +85,8 @@ void programStart(void) {
     v.vx = m.t[0];
     v.vy = m.t[1];
     v.vz = m.t[2];
-    D_801C6860 = D_8006B1F8;
-    D_801C685C = D_8006B1FC;
+    D_801C6860 = gTargetFinder;
+    D_801C685C = gCasterFinder;
     while (lookupTarget(D_801C6210) != 0) {
         D_801C655C[D_801C6210] = *lookupTarget(D_801C6210);
         D_801C6210++;

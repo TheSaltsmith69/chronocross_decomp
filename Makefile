@@ -137,7 +137,7 @@ $(LIB_SN:%=$(BUILD)/src/lib/%.o): FIXALIGN := sed 's/^\t\.align\t3$$/\t.align\t2
 
 ASFLAGS   := -EL -I. -Iinclude -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0
 # main was a separate object built with -G8. ASPSX only used $gp for variables
-# the object itself owned (D_8006CE2C), so drop the .extern sizes gcc writes for
+# the object itself owned (gProgramState), so drop the .extern sizes gcc writes for
 # the others. The last line pads its strings to a word, as ASPSX did.
 $(BUILD)/src/game/main_entry.o: CFLAGS := -quiet -O2 -G8 -mips1 -mcpu=3000 -mgas -msoft-float -fgnu-linker -funsigned-char
 $(BUILD)/src/game/main_entry.o: FIXALIGN := sed -e '$$a\\t.rdata\n\t.align\t2' -e '/^\t\.extern\t/d'

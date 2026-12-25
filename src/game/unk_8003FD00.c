@@ -10,18 +10,18 @@ typedef struct {
     u32 ot[32];
 } PauseBuffer;
 
-extern char D_800622E8[];             /* "ver.build 5585 ...", the date is 2000-4-18 with 100 for the year */
-extern u8 D_8006B3F9;                 /* 0: with the settings for tests */
-extern u8 D_8006B43D;                 /* controller vibration is on */
-extern u8 D_800724E4;                 /* the world map shows which world it is, home or another; story byte 0x52 */
-extern u8 D_8007E788;                 /* that can be switched on and off; story byte 0x50 */
-extern u32 *D_8007EC18;               /* where dbgPrintf draws */
-extern s32 D_8007EE10;                /* VSync(-1) at the last frame */
-extern u8 *D_8007EE20[2];             /* packet buffers, see unk_8003CB78.c */
-extern u8 *D_8007EE38;                /* start of the one in use */
-extern s16 D_80086FC8;                /* angle for the color */
+extern char gBuildText[];             /* "ver.build 5585 ...", the date is 2000-4-18 with 100 for the year */
+extern u8 gNoTestSettings;                 /* 0: with the settings for tests */
+extern u8 gVibrationOn;                 /* controller vibration is on */
+extern u8 gShowsWorldName;                 /* the world map shows which world it is, home or another; story byte 0x52 */
+extern u8 gWorldNameAllowed;                 /* that can be switched on and off; story byte 0x50 */
+extern u32 *gDbgOt;               /* where dbgPrintf draws */
+extern s32 gLastFrameTime;                /* VSync(-1) at the last frame */
+extern u8 *gPacketBuffers[2];             /* packet buffers, see unk_8003CB78.c */
+extern u8 *gPacketStart;                /* start of the one in use */
+extern s16 gPauseColorAngle;                /* angle for the color */
 
-void controllerSetVibration(s32 on);  /* set D_8006B43D */
+void controllerSetVibration(s32 on);  /* set gVibrationOn */
 void L8003F63C(void) asm(".L8003F63C");   /* soft reset */
 void pauseDrawPicture(u32 *ot);
 void pauseMakeGrey(void);
@@ -56,8 +56,8 @@ void pauseRun(void) {
     s32 x, y;
 
     rumble = 0;
-    if ((u32)memSize(D_8007EE20[0]) > 0x37FFF) {
-        D_8006B394 = 1;
+    if ((u32)memSize(gPacketBuffers[0]) > 0x37FFF) {
+        gFramesStop = 1;
         soundPause(0);
         DrawSync(0);
         gControllers[0].pressed = gControllers[0].held = 0xFFFF;
@@ -68,16 +68,16 @@ void pauseRun(void) {
         r.h = 0xE0;
         oldPacket = gPacket;
         oldEnd = gPacketEnd;
-        oldStart = D_8007EE38;
-        oldBuffers[0] = D_8007EE20[0];
-        oldBuffers[1] = D_8007EE20[1];
-        image = D_8007EE20[0];
-        D_8007EE20[0] = image + 0x28000;
-        D_8007EE20[1] = image + 0x2C000;
+        oldStart = gPacketStart;
+        oldBuffers[0] = gPacketBuffers[0];
+        oldBuffers[1] = gPacketBuffers[1];
+        image = gPacketBuffers[0];
+        gPacketBuffers[0] = image + 0x28000;
+        gPacketBuffers[1] = image + 0x2C000;
         StoreImage(&r, image);
         GetDrawEnv(&oldDraw);
         GetDispEnv(&oldDisp);
-        gPacket = D_8007EE20[0];
+        gPacket = gPacketBuffers[0];
         pushStack(0x1F8003FC);
         pauseMakeGrey();
         popStack();
@@ -107,42 +107,42 @@ void pauseRun(void) {
             ClearOTagR(ot, 0x20);
             i = 1 - i;
             controllersRead();
-            D_8007EE38 = gPacket = D_8007EE20[i];
-            gPacketEnd = D_8007EE38 + 0x2000;
-            if (D_8006B3F7 == 0) {
+            gPacketStart = gPacket = gPacketBuffers[i];
+            gPacketEnd = gPacketStart + 0x2000;
+            if (gNoTestTools == 0) {
                 pollhost();
             }
             dbgTextReset();
             pauseDrawPicture(ot);
-            D_8007EC18 = ot;
+            gDbgOt = ot;
             /* L1 L2 R1 R2 select start */
             if ((gControllers[0].raw & 0x90F) == 0x90F) {
                 L8003F63C();
             }
-            if (D_8006B3F9 == 0) {
-                dbgPrintf("\n%s\n", D_800622E8);
-                dbgPrintf("debug %B\n", D_8006B456);
+            if (gNoTestSettings == 0) {
+                dbgPrintf("\n%s\n", gBuildText);
+                dbgPrintf("debug %B\n", gDevEndlessElements);
                 dbgSetNarrow(1);
                 if (gControllers[0].pressed & 0x10) {
-                    if (D_8006B456 = (D_8006B456 == 0)) {
-                        D_8006B457 = D_8006B456;
+                    if (gDevEndlessElements = (gDevEndlessElements == 0)) {
+                        gTimeShifterAllowed = gDevEndlessElements;
                     }
                 }
-                dbgPrintf("disp key %B\n\0\0\0" /* FAKE: padding, last string of the object */, D_8006B3EF);
+                dbgPrintf("disp key %B\n\0\0\0" /* FAKE: padding, last string of the object */, gDevKeysShown);
                 if (gControllers[0].pressed & 0x20) {
-                    D_8006B3EF = D_8006B3EF == 0;
+                    gDevKeysShown = gDevKeysShown == 0;
                 }
             }
-            if (D_8006B3F7 == 0 && (gControllers[0].pressed & 0x100)) {
+            if (gNoTestTools == 0 && (gControllers[0].pressed & 0x100)) {
                 func_80336E48();
                 func_803395E8();
             }
             if (gControllers[0].pressed & (PAD_LEFT | PAD_RIGHT)) {
-                controllerSetVibration(D_8006B43D == 0);
+                controllerSetVibration(gVibrationOn == 0);
                 if (PadInfoAct(0, -1, 1) == 0) {
-                    D_8006B43D = 0;
+                    gVibrationOn = 0;
                 }
-                if (D_8006B43D != 0) {
+                if (gVibrationOn != 0) {
                     rumble = 0xE0;
                 }
             }
@@ -159,20 +159,20 @@ void pauseRun(void) {
                 y = oldDisp.disp.h / 2;
                 drawText(x, y - 0x14, 1)
                 if (PadInfoAct(0, -1, 1) != 0) {
-                    if (D_8006B43D != 0) {
+                    if (gVibrationOn != 0) {
                         drawText(x, y + 4, 2)
                     } else {
                         drawText(x, y + 4, 3)
                     }
                 }
-                if (D_8006B479 == 0 && gSave.h2310[0] >= 0x34 && D_8007E788 != 0) {
-                    if (D_800724E4 != 0) {
+                if (gProgramKind == 0 && gSave.h2310[0] >= 0x34 && gWorldNameAllowed != 0) {
+                    if (gShowsWorldName != 0) {
                         drawText(x, y + 0x18, 4)
                     } else {
                         drawText(x, y + 0x18, 5)
                     }
                     if (gControllers[0].pressed & (PAD_UP | PAD_DOWN)) {
-                        D_800724E4 = D_800724E4 == 0;
+                        gShowsWorldName = gShowsWorldName == 0;
                     }
                 }
             }
@@ -191,32 +191,32 @@ void pauseRun(void) {
             ot = b->ot;
             ClearOTagR(ot, 0x20);
             i = 1 - i;
-            D_8007EE38 = gPacket = D_8007EE20[i];
+            gPacketStart = gPacket = gPacketBuffers[i];
             pauseDrawPicture(ot);
             DrawSync(0);
             VSync(0);
             PutDispEnv(&oldDisp);
             PutDrawEnv(&oldDraw);
-            if (D_8006B479 == 1) {
+            if (gProgramKind == 1) {
                 DrawOTag(&b->ot[31]);
             }
         }
         DrawSync(0);
         gPacket = oldPacket;
         gPacketEnd = oldEnd;
-        D_8007EE38 = oldStart;
+        gPacketStart = oldStart;
         r.x = 0;
         r.y = 0x100;
         r.w = 0x140;
         r.h = 0xE0;
-        D_8007EE20[0] = oldBuffers[0];
-        D_8007EE20[1] = oldBuffers[1];
+        gPacketBuffers[0] = oldBuffers[0];
+        gPacketBuffers[1] = oldBuffers[1];
         LoadImage(&r, image);
         DrawSync(0);
-        D_8006B394 = 0;
+        gFramesStop = 0;
         soundResume(0);
-        D_8007EC18 = gOt;
-        D_8007EE10 = VSync(-1);
+        gDbgOt = gOt;
+        gLastFrameTime = VSync(-1);
         VSync(0);
         controllersRead();
     }
@@ -238,9 +238,9 @@ void pauseDrawPicture(u32 *ot) {
     h = 0xE0;
     tileH = 7;
     tileW = 0x40;
-    D_80086FC8 += 6;
-    red = (rcos(D_80086FC8) + 0x1000) >> 7;
-    blue = (rsin(D_80086FC8) + 0x1000) >> 7;
+    gPauseColorAngle += 6;
+    red = (rcos(gPauseColorAngle) + 0x1000) >> 7;
+    blue = (rsin(gPauseColorAngle) + 0x1000) >> 7;
     for (i = 0; i < w / tileW; i++) {
         for (j = 0; j < h / tileH; j++) {
             s32 x, y;

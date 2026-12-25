@@ -6,14 +6,14 @@
 #define TIMER 0xF2000002                     /* root counter 2 */
 #define TIMER_COUNTS 0x44E8                  /* 240 times in a second */
 
-extern volatile s32 D_8008BE20;              /* 1: a transfer to the SPU is going on, 0: it is over, -1: no "AKAO" file */
-extern s32 D_8006B4E0;                       /* event of the timer */
-extern s32 D_8008BDF0[];                     /* for SpuInitMalloc, 4 blocks */
-extern struct { s32 now, last; } D_80089E00;
-extern u32 D_80089E38;
-extern s32 D_8008E38C;
-extern s32 D_8008E390;
-extern SoundTrack *D_8008BE2C;               /* D_80087980 */
+extern volatile s32 gSpuTransfer;              /* 1: a transfer to the SPU is going on, 0: it is over, -1: no "AKAO" file */
+extern s32 gSoundEvent;                       /* event of the timer */
+extern s32 gSpuMallocBlocks[];                     /* for SpuInitMalloc, 4 blocks */
+extern struct { s32 now, last; } gSoundVblanks;
+extern u32 gSoundTickRest;
+extern s32 gSoundRandomPlace;
+extern s32 gTranspose;
+extern SoundTrack *gSongTracksPointer;               /* gSongTracks */
 
 extern void SpuSetTransferCallback(void *callback);
 extern s32 SpuWrite(void *addr, s32 size);
@@ -53,18 +53,18 @@ s32 soundFileCheck(void *file) {
 /* The transfer to the SPU is over. */
 void soundTransferDone(void) {
     SpuSetTransferCallback(0);
-    D_8008BE20 = 0;
+    gSpuTransfer = 0;
 }
 
-/* D_8008BE20 shows when the next transfer is over; ... */
+/* gSpuTransfer shows when the next transfer is over; ... */
 void soundTransferBegin(void) {
-    D_8008BE20 = 1;
+    gSpuTransfer = 1;
     SpuSetTransferCallback(soundTransferDone);
 }
 
 /* ... send this. */
 void soundSpuWrite(void *src, s32 size) {
-    D_8008BE20 = 1;
+    gSpuTransfer = 1;
     SpuSetTransferCallback(soundTransferDone);
     SpuWrite(src, size);
 }
@@ -77,7 +77,7 @@ void soundSpuRead(void *dst, s32 size) {
 
 /* Wait until the transfer is over. */
 void soundSpuWait(void) {
-    while (D_8008BE20 == 1) {
+    while (gSpuTransfer == 1) {
     }
 }
 
@@ -101,7 +101,7 @@ s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAdd
         SpuSetTransferStartAddr(spuAddr);
         file++;
         soundSpuWrite((Instrument *)file + h->count, h->size);
-        soundInstrumentsSet((Instrument *)file, &D_8008ADD0[first], spuAddr, h->count);
+        soundInstrumentsSet((Instrument *)file, &gInstruments[first], spuAddr, h->count);
         if (wait != 0) {
             soundSpuWait();
         }
@@ -111,7 +111,7 @@ s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAdd
             return 0;
         }
     }
-    D_8008BE20 = -1;
+    gSpuTransfer = -1;
     return -1;
 }
 
@@ -125,11 +125,11 @@ void soundDriverReset(void) {
     SoundTrack *c, *d;
 
     k = NVOICES;
-    gSong = &D_8008ACC0;
+    gSong = &gSongMain;
     gOldSong = 0;
-    c = D_8008BE2C = D_80087980;
-    D_8008ABF4 = 0;
-    D_8008E38C = 0;
+    c = gSongTracksPointer = gSongTracks;
+    gOldSongTracks = 0;
+    gSoundRandomPlace = 0;
     gSoundState.flags = 0;
     gSoundState.mode = 1;
     gSound.playing = 0;
@@ -139,16 +139,16 @@ void soundDriverReset(void) {
     gSound.paused = 0;
     gSong->paused = 0;
     gSound.speed = 0;
-    D_8008AD48.number = 0;
-    D_8008AD48.tracks = 0;
+    gSongKept.number = 0;
+    gSongKept.tracks = 0;
     gSong->volume.w = 0x7F0000;
     gSong->pan.w = 0x400000;
-    D_8008BF00.w = 0x7FFF0000;
-    D_8008ADC8 = 0;
-    D_8008E390 = 0;
-    D_8008ADCA = 0;
-    D_8008E394 = 0;
-    q = &D_8008BE6C;
+    gMasterVolume.w = 0x7FFF0000;
+    gTransposeTime = 0;
+    gTranspose = 0;
+    gTempoTime = 0;
+    gTempoChange = 0;
+    q = &gMasterTime;
     do {} while (0); /* FAKE: keeps the pointer step below this point */
     e = &c->age;
     gSong->volumeTime = 0;
@@ -167,17 +167,17 @@ void soundDriverReset(void) {
     *(u16 *)0x1F801D82 = 0x3FFF;
     *(u16 *)0x1F801DB0 = 0x7FFF;             /* ... of the CD */
     *(u16 *)0x1F801DB2 = 0x7FFF;
-    D_8008BE18 = 0;
-    D_8008BF04 = 0;
-    D_8008E404 = 0;
+    gSongSkips = 0;
+    gMutedTracks = 0;
+    gSoundMode = 0;
     gSong->beats = 0;
     gSong->bar = 0;
     gSoundStream.volume = 0x7F00;
     gSoundStream.volumeTime = 0;
-    D_8008E478.pitchMod = 0;
-    D_8008E478.noise = 0;
-    D_8008E478.reverb = 0;
-    D_8008BE58.time = 0;
+    gVoiceEffects.pitchMod = 0;
+    gVoiceEffects.noise = 0;
+    gVoiceEffects.reverb = 0;
+    gOldSongFade.time = 0;
     do { do { do { /* FAKE: same as above */
         *r = (i & 0xFFFA) | 1;               /* CD audio on, without reverb */
         i = 0;
@@ -191,7 +191,7 @@ lp:
     e += 73;
     if (i & 0x10000) k = 1; /* FAKE: never true, leaves no code, keeps k at the top */
     if (i < 0x20) goto lp;
-    d = D_80089E40;
+    d = gSoundTracks;
     i = 12;
     do {
         d->flags = 0;
@@ -220,9 +220,9 @@ lp:
     gSoundState.changed |= 0x80;
     reverbSetMode(4);
     SpuSetReverb(1);
-    D_80089E00.last = 0;
-    D_80089E00.now = 0;
-    D_80089E38 = 0;
+    gSoundVblanks.last = 0;
+    gSoundVblanks.now = 0;
+    gSoundTickRest = 0;
 }
 
 /* Start the driver: soundTick runs from the timer. */
@@ -230,10 +230,10 @@ void soundDriverStart(void) {
     s32 event;
 
     SpuStart();
-    SpuInitMalloc(4, D_8008BDF0);
+    SpuInitMalloc(4, gSpuMallocBlocks);
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
-    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWrite(gSpuSilence, 0x40);
     soundSpuWait();
     soundDriverReset();
     SpuSetIRQ(0);
@@ -244,24 +244,24 @@ void soundDriverStart(void) {
     } while (StartRCnt(TIMER) == 0);
     do {
         event = OpenEvent(TIMER, 2, 0x1000, soundTick);
-        D_8006B4E0 = event;
+        gSoundEvent = event;
     } while (event == -1);
     do {
-    } while (EnableEvent(D_8006B4E0) == 0);
+    } while (EnableEvent(gSoundEvent) == 0);
 }
 
 /* End it. */
 void soundDriverStop(void) {
-    if (D_8008BE20 == 1) {
-        soundSpuWrite(D_8006B4FC, 0x40);
+    if (gSpuTransfer == 1) {
+        soundSpuWrite(gSpuSilence, 0x40);
         soundSpuWait();
     }
     while (StopRCnt(TIMER) == 0) {
     }
     UnDeliverEvent(TIMER, 2);
-    while (DisableEvent(D_8006B4E0) == 0) {
+    while (DisableEvent(gSoundEvent) == 0) {
     }
-    while (CloseEvent(D_8006B4E0) == 0) {
+    while (CloseEvent(gSoundEvent) == 0) {
     }
     spuKeyOff(0xFFFFFF);
     SpuQuit();

@@ -1,9 +1,9 @@
 #include "common.h"
 
-extern volatile s32 D_8006AE00;
-extern void (*volatile D_8006AE48)();
-extern volatile s32 D_8006AE4C;
-extern s32 D_8006AD98;
+extern volatile s32 _spu_isCalled;
+extern void (*volatile _spu_transferCallback)();
+extern volatile s32 _spu_IRQCallback;
+extern s32 _spu_EVdma;
 extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern void _SpuDataCallback(s32);
@@ -12,14 +12,14 @@ extern void DisableEvent(s32);
 
 /* SpuQuit: shut the sound library down. */
 void SpuQuit(void) {
-    if (D_8006AE00 == 1) {
-        D_8006AE00 = 0;
+    if (_spu_isCalled == 1) {
+        _spu_isCalled = 0;
         EnterCriticalSection();
-        D_8006AE48 = 0;
-        D_8006AE4C = 0;
+        _spu_transferCallback = 0;
+        _spu_IRQCallback = 0;
         _SpuDataCallback(0);
-        CloseEvent(D_8006AD98);
-        DisableEvent(D_8006AD98);
+        CloseEvent(_spu_EVdma);
+        DisableEvent(_spu_EVdma);
         ExitCriticalSection();
     }
 }

@@ -83,10 +83,10 @@ typedef struct {
     s32 fb24 : 8;
 } Tk;
 
-extern MATRIX D_8006AEEC;
-extern MATRIX D_8006AF0C;
-extern u8 D_8006B30C;
-extern MATRIX *D_8007E86C;
+extern MATRIX gParticleLightColor;
+extern MATRIX gParticleLight;
+extern u8 gFogOn;
+extern MATRIX *gReflectMatrix;
 void modelDrawFog();
 extern s32 gDepthShift;
 extern T750C D_801C7A88;
@@ -694,16 +694,16 @@ void particleDrawOwn(Tk *a0) {
         if (c != 0) {
             return;
         }
-        D_8007E86C = &s->m30;
+        gReflectMatrix = &s->m30;
         if (fl[0] & 8) {
             PushMatrix();
-            MulMatrix0(&D_8006AF0C, D_8007E86C, &lm);
+            MulMatrix0(&gParticleLight, gReflectMatrix, &lm);
             SetLightMatrix(&lm);
-            SetColorMatrix(&D_8006AEEC);
+            SetColorMatrix(&gParticleLightColor);
             SetBackColor(0x20, 0x20, 0x20);
             PopMatrix();
         }
-        if (s->c17 && D_8006B30C != 0) {
+        if (s->c17 && gFogOn != 0) {
             fl[0] |= 0x200;
         }
         modelDrawFlags(fl[0] | 0x400, (Model *)m, (Model *)tex, tm, gOt, t->fa8, t->fb8, (s32)t->wA0, s->c0, s->w74);
@@ -717,7 +717,7 @@ void particleDrawOwn(Tk *a0) {
         } else {
             modelClearFlags(m, 2);
         }
-        if (s->c17 && D_8006B30C != 0) {
+        if (s->c17 && gFogOn != 0) {
             modelSetDraw(resourceData(s->w1C), modelDrawFog);
         } else {
             modelResetDraw(resourceData(s->w1C));

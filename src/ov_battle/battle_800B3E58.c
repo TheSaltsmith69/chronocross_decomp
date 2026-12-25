@@ -78,7 +78,7 @@ typedef struct { BattleChar *c; s32 angle; } CharAngle;
 extern struct { u8 v; } gStatusRefresh; /* FAKE: as a struct the store stays in another order */
 
 /* of the later pieces */
-extern TextArchive D_8005783C;
+extern TextArchive gTextArchive;
 
 /* Swap two pictures in video memory in turn. */
 void swapPicturesTask(SwapTask *t) {
@@ -688,7 +688,7 @@ void Kz_ActionRead(void) {
             if (c == 0) {
                 errorPrint("Kz_ActionRead()\n  " CASTER_IS_NULL);
             }
-            if (D_800A32D4 != 0) {
+            if (gAttackResources != 0) {
                 errorPrint("Kz_ActionRead()\n  " STILL_LOADED);
             }
             i = 1;
@@ -700,8 +700,8 @@ void Kz_ActionRead(void) {
             p = memAlloc(size, 1, 4);
             gAttackLoads[0].file = file;
             gAttackLoads[0].dst = p;
-            D_800A32D4 = p;
-            D_8006B238 = 1;
+            gAttackResources = p;
+            gAttackLoaded = 1;
             hitTargetsAlloc();
             hitTargetsStart();
             hitTargetsKeep();
@@ -732,7 +732,7 @@ void castersScript2(void) {
 
     while ((c = lookupCaster(i)) != 0) {
         scriptStart(c->actor, 2, i++);
-        D_800A32E0 = 1;
+        gAttackScripts = 1;
     }
     i = 0;
     while ((c = lookupChar(i)) != 0) {
@@ -750,10 +750,10 @@ void castersScript3(void) {
 
     while ((c = lookupCaster(i)) != 0) {
         scriptStart(c->actor, 3, i++);
-        D_800A32E0 = 2;
+        gAttackScripts = 2;
     }
-    D_800A32F4 = 0;
-    D_800A32DC = 0;
+    gCameraStartedLast = 0;
+    gGenStartedLast = 0;
 }
 
 /* The number of the lowest bit that is set. */
@@ -813,7 +813,7 @@ void Kz_ActionStart(void) {
         if (c == 0)
             errorPrint("Kz_ActionStart()\n  " CASTER_IS_NULL);
         a = c->actor;
-        s = D_800A32D4;
+        s = gAttackResources;
         if (s == 0)
             errorPrint("Kz_ActionStart()\n  " NOT_LOADED);
         if ((s->flags & 0x3F) == 0) {
@@ -857,7 +857,7 @@ void Kz_ActionStart(void) {
             trailsClear();
         }
         if (gOldTargetFunc) {
-            D_8006B1F8 = gOldTargetFunc;
+            gTargetFinder = gOldTargetFunc;
             gOldTargetFunc = 0;
         }
         p = fileFindResource(0x1A, 0x6B7461, s->flags & 0x3F); /* "atk" */
@@ -873,12 +873,12 @@ void Kz_ActionStart(void) {
         }
         hitTargetsKeep();
         if (gOldTargetFunc == 0)
-            gOldTargetFunc = D_8006B1F8;
+            gOldTargetFunc = gTargetFinder;
         setTargetFinder(getHitTarget);
         w = c->hC;
         scriptStart(c->actor, w, 0);
         semaphoreUp();
-        D_800A32CC ^= 1;
+        gAttackHand ^= 1;
         break;
     case 2:
     case 3:
@@ -919,16 +919,16 @@ void attackFree(void) {
     while ((c = lookupCaster(i++))) {
         Actor *a = c->actor;
 
-        if (D_800A32D4) {
-            if (!gLoadCancelled && (D_800A32D4->flags & 0x3F)) {
-                fileClose(D_800A32D4);
+        if (gAttackResources) {
+            if (!gLoadCancelled && (gAttackResources->flags & 0x3F)) {
+                fileClose(gAttackResources);
                 actorClearMoreMotions(a);
             }
-            memFree(D_800A32D4);
-            D_800A32D4 = 0;
+            memFree(gAttackResources);
+            gAttackResources = 0;
         }
     }
-    D_8006B238 = 0;
+    gAttackLoaded = 0;
     if (gAttackPacked) {
         fileClose(gAttackPacked);
         memFree(gAttackPacked);
@@ -937,7 +937,7 @@ void attackFree(void) {
     trailsFree();
     hitTargetsFree();
     if (gOldTargetFunc) {
-        D_8006B1F8 = gOldTargetFunc;
+        gTargetFinder = gOldTargetFunc;
         gOldTargetFunc = 0;
     }
 }
@@ -1008,14 +1008,14 @@ void fighterDrawParts(Actor *a, u32 *ot) {
         actorMeshPrims(a, i, &q);
         n = *q++;
         c = a->colors[i];
-        D_800A1244.r = a->color.r * c.r / 128;
-        D_800A1244.g = a->color.g * c.g / 128;
-        D_800A1244.b = a->color.b * c.b / 128;
-        D_800A1244.cd = (c.cd | a->flags) & 2;
+        gModelColor.r = a->color.r * c.r / 128;
+        gModelColor.g = a->color.g * c.g / 128;
+        gModelColor.b = a->color.b * c.b / 128;
+        gModelColor.cd = (c.cd | a->flags) & 2;
         if (a->flags & 2) {
-            D_800A1228 = a->tpage;
+            gModelTPage = a->tpage;
         } else {
-            D_800A1228 = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
+            gModelTPage = (a->tpage & 0xFF9F) | ((c.cd & 0xC) << 3);
         }
         if (!(c.cd & 1)) {
             do {
@@ -1023,11 +1023,11 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                 data = (void *)*q++;
                 count = type >> 16;
                 type &= 0xFFFF;
-                D_800A1244.cd = (c.cd | a->flags) & 2;
+                gModelColor.cd = (c.cd | a->flags) & 2;
                 switch (type) {
                 case 0x24:
                     if ((a->flags & 0x160) || (c.cd & 0x60)) {
-                        D_800A1244.cd = c.cd;
+                        gModelColor.cd = c.cd;
                         actorDrawFT3(a, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT3) < gPacketEnd) {
                         if (c.cd & 0x10) {
@@ -1039,7 +1039,7 @@ void fighterDrawParts(Actor *a, u32 *ot) {
                     break;
                 case 0x2C:
                     if ((a->flags & 0x160) || (c.cd & 0x60)) {
-                        D_800A1244.cd = c.cd;
+                        gModelColor.cd = c.cd;
                         actorDrawFT4(a, data, count, ot);
                     } else if (gPacket + count * sizeof(POLY_FT4) < gPacketEnd) {
                         if (c.cd & 0x10) {
@@ -1175,7 +1175,7 @@ void partyOrderStart(void) {
                 defendEnd(gBattle.fighter, 0);
             }
             doAction();
-            charBits(gBattle.fighter).f3 = D_8006EB5C;
+            charBits(gBattle.fighter).f3 = gMiddleView;
             gBattleScripts->vars[0x2E] = 1;
             actionStart();
             gBattleScripts->vars[0x28] = gBattle.fighter;
@@ -1205,7 +1205,7 @@ void ordersStep(void) {
     u8 end = 0;
     s32 i, j, v;
 
-    if (gBattle.running == 0 || D_800A32E0 != 0) {
+    if (gBattle.running == 0 || gAttackScripts != 0) {
         return;
     }
     if (gOrderStep3 != 0) {
@@ -1243,7 +1243,7 @@ void ordersStep(void) {
                 cameraScriptStop();
                 fighterTurnTo(i, gBattle.targets[0]);
                 fighterTurnTo(gBattle.targets[0], i);
-                cameraScriptStartByName((randomRange(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
+                cameraScriptStartByName((randomRange(gMiddleView * 2, gMiddleView * 2 | 1) << 24) + 0x30727061); /* "apr0" to "apr3" */
                 Kz_ActionRead();
                 if (gBattleScripts->orders[i][0].stage == 2) {
                     castersScript2();
@@ -1351,7 +1351,7 @@ void ordersStep(void) {
                         defendEnd(i, 1);
                     }
                     doAction();
-                    charBits(i).f3 = D_8006EB5C;
+                    charBits(i).f3 = gMiddleView;
                     gBattleScripts->vars[0x2E] = 1;
                     actionStart();
                     if (gBattle.bE8 != 2) {
@@ -1920,13 +1920,13 @@ void fighterLoadPlace(void) {
     s->actor = t;
     switch (id) {
     case 0:
-        D_800723B4 = s->actor;
+        gPartyActor0 = s->actor;
         break;
     case 1:
-        D_800723BC = s->actor;
+        gPartyActor1 = s->actor;
         break;
     case 2:
-        D_800723C4 = s->actor;
+        gPartyActor2 = s->actor;
         break;
     }
     actorFileToPointers(s->model);
@@ -2263,7 +2263,7 @@ void targetFadeOthers(void) {
     s32 i;
 
     targetFadeNobody();
-    if (D_8006EB5C == 1) {
+    if (gMiddleView == 1) {
         for (i = 0; i < 9; i++) {
             if (hasFighterBit(gTakingPart, i)) {
                 gFighters[i].s.actor->flags |= 2;
@@ -2383,7 +2383,7 @@ BattleChar *battleCharAt(u8 i) {
     return &gBattleChars[i];
 }
 
-/* The same in a fight seen from the middle (D_8006EB5C): by the angle, going round. */
+/* The same in a fight seen from the middle (gMiddleView): by the angle, going round. */
 u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     s32 ids[12];
     CharAngle arr[32];
@@ -2392,7 +2392,7 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
     s32 lo, i, j, k, n, hi;
 
     res = 0;
-    if (D_8006EB5C == 0) {
+    if (gMiddleView == 0) {
         return targetNextOnScreen(from, dir, kind);
     }
     self = &gBattleChars[from];
@@ -2821,17 +2821,17 @@ void targetDrawName(void) {
     fontDraw(6, 0xA5, 3, 3, 0x80808080);
     if (gMonsterListStep == 0) {
         fontSelect(0x84);
-        fontDrawPlain(0xF6, 0xE, D_8006EB5C + 5);
+        fontDrawPlain(0xF6, 0xE, gMiddleView + 5);
         fontDrawPlain(0xF6, 0xE, gButtonGlyphs[buttonForAction(2, 3)]);
     }
 }
 
-/* FAKE: D_8006EB68 as a part of a bigger struct */
+/* FAKE: gTargetPlace as a part of a bigger struct */
 typedef struct {
     u8 pad0[8];
     VECTOR v;
 } RotResult;
-#define RESULT (*(RotResult *)((u8 *)&D_8006EB68 - 8))
+#define RESULT (*(RotResult *)((u8 *)&gTargetPlace - 8))
 /* Show the targets that are chosen; gives their number less 1. */
 s16 targetsShow(void) {
     MATRIX m, m2;
@@ -2844,7 +2844,7 @@ s16 targetsShow(void) {
     memset(&r, 0, 8);
     targetDrawName();
     n = -1;
-    if (D_8006EB5C != 1 || gBattle.b112 == 2) {
+    if (gMiddleView != 1 || gBattle.b112 == 2) {
         PushMatrix();
         for (i = 0; i < 9; i++) {
             if (hasFighterBit(gBattle.hF8, i)) {
@@ -2856,7 +2856,7 @@ s16 targetsShow(void) {
                 SetRotMatrix(bone);
                 SetTransMatrix(bone);
                 n++;
-                RotTrans(mark, &D_8006EB68, &flag);
+                RotTrans(mark, &gTargetPlace, &flag);
                 m.t[0] = RESULT.v.vx;
                 m.t[1] = RESULT.v.vy;
                 m.t[2] = RESULT.v.vz;
@@ -3098,12 +3098,12 @@ char *archiveText(s32 kind, s32 n) {
             return gCombinedNames[k];
         }
     }
-    b = (char *)&D_8005783C + D_8005783C.offsets[kind];
+    b = (char *)&gTextArchive + gTextArchive.offsets[kind];
     return b + ((u16 *)b)[n];
 }
 
 /* Give a fighter its name; number: 1 for an A after it, 2: B, ... (letters start at 0x32: A to Z, a to z).
- * Character 1 is only called "Girl" (D_8006400C) in place 0x186. */
+ * Character 1 is only called "Girl" (gGirlName) in place 0x186. */
 void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
     u8 *nw;
     u8 b[0x16];
@@ -3130,7 +3130,7 @@ void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
             v = gFighters[who].c.portrait;
             if (v >= 0x2C)
                 v = 0x2B;
-            s = D_800719B0[v];
+            s = gSaveNames[v];
         }
         i = 0;
         while (*s) {
@@ -3144,11 +3144,11 @@ void fighterSetName(u8 who, u8 n, u8 monster, u8 number) {
             gFighters[who].name[i + 1] = b[i + 1] = number + 0x31;
         }
     } else {
-        nw = D_800719B0[n];
+        nw = gSaveNames[n];
         if (gFighters[who].c.portrait == 0x31 || gFighters[who].c.portrait == 0x33)
             nw = archiveText(1, 0x31);
         if (n == 1 && gEncounter == 0x186)
-            nw = D_8006400C;
+            nw = gGirlName;
         for (i = 0; i < 0xC; i++, nw++) {
             gFighters[who].name[i] = b[i] = *nw;
         }
@@ -3222,19 +3222,19 @@ void menuCamera(void) {
     if (gBattle.b112 == 1 && gBattle.fighter == gBattle.target) {
         p = gMenuCameraShots[3];
     }
-    if ((gBattle.b112 == 1 || gBattle.b112 == 2) && (D_8006EB5C == 0 || gBattle.b112 == 2)) {
+    if ((gBattle.b112 == 1 || gBattle.b112 == 2) && (gMiddleView == 0 || gBattle.b112 == 2)) {
         if (gMenuCameraMoved == 0) {
             /* let the script "zen0" say where to, and move there */
             copyXYZ(keepEye, gCameraPos);
-            copyXYZ(keepAt, D_8006B21C);
+            copyXYZ(keepAt, gCameraLookAt);
             cameraScriptStartByName(0x306E657A);
             copyXYZ(eye, gCameraPos);
-            copyXYZ(at, D_8006B21C);
+            copyXYZ(at, gCameraLookAt);
             copyXYZ(gCameraPos, keepEye);
-            copyXYZ(D_8006B21C, keepAt);
-            time = D_8006B234;
-            cameraSetLens(D_8006B230);
-            D_8006B22C = 0;
+            copyXYZ(gCameraLookAt, keepAt);
+            time = gCameraLensNew;
+            cameraSetLens(gCameraLens);
+            gCameraRoll = 0;
             cameraLook();
             cameraMoveTo(&eye, &at, time, 0x40);
             gMenuCameraMoved = 1;
@@ -3265,16 +3265,16 @@ void menuCamera(void) {
     }
     if (!(p->flags & 1)) {
         if (p->mark == 0) {
-            D_8006B21C.vx = c->s.actor->pos.vx >> 12;
-            D_8006B21C.vy = (c->s.actor->pos.vy >> 12) + c->s.actor->top * 2 / 3;
-            D_8006B21C.vz = c->s.actor->pos.vz >> 12;
+            gCameraLookAt.vx = c->s.actor->pos.vx >> 12;
+            gCameraLookAt.vy = (c->s.actor->pos.vy >> 12) + c->s.actor->top * 2 / 3;
+            gCameraLookAt.vz = c->s.actor->pos.vz >> 12;
         } else {
-            copyXYZ(D_8006B21C, c->s.v4);
+            copyXYZ(gCameraLookAt, c->s.v4);
         }
     }
     if (!(p->flags & 1)) {
         cameraSetLens(0x200);
-        D_8006B22C = 0;
+        gCameraRoll = 0;
         charsSetFog(0);
         cameraLook();
         gCameraTarget = 0xFF;
@@ -3482,7 +3482,7 @@ void smallLetterToPicture(s32 letter, s32 shift, u16 *dst) {
     k = letter * 11;
     buf = memAlloc(0x100, 1, 3);
     p = buf;
-    s = (u16 *)(D_800723E0 + k * 2);
+    s = (u16 *)(gSmallFont + k * 2);
     for (i = 0; i < 16; i++, s++) {
         for (j = 15; j >= 8; j--) {
             *p++ = (*s >> j) & 1;
@@ -3528,27 +3528,27 @@ u8 smallTextToVram(s32 str, u16 *a, u16 *b, s32 y, u8 name, u16 *c, u16 *d, u16 
                     switch (i) {
                     case 0:
                         smallLetterToPicture(ch, j, a);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     case 1:
                         smallLetterToPicture(ch, j, b);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     case 2:
                         smallLetterToPicture(ch, j, c);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     case 3:
                         smallLetterToPicture(ch, j, d);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     case 4:
                         smallLetterToPicture(ch, j, e);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     case 5:
                         smallLetterToPicture(ch, j, f);
-                        total += D_80072580[ch];
+                        total += gLetterWidths[ch];
                         break;
                     }
                     j++;
@@ -3699,7 +3699,7 @@ void gridHelp(void) {
                 p->v0 = n * 12;
                 p->clut = GetClut(i % 4 * 16 + 0x100, 0xFF);
                 AddPrim(gDrawBuffer->ot2, p);
-                x += D_80072580[*str - ' '];
+                x += gLetterWidths[*str - ' '];
                 str++;
                 d = (DR_TPAGE *)gPacket;
                 gPacket = (u8 *)(d + 1);
@@ -3854,7 +3854,7 @@ void menuDraw(void) {
     gBattle.bEA = 0;
     if (gBattle.running != 0 && gBattle.b118 == 0) {
         if (gControllers->held & 0x100) {
-            ok = D_8007EAF8 == 0;
+            ok = gEffectRuns == 0;
         }
         if (ok) {
             switch (gBattle.b103) {
@@ -3986,7 +3986,7 @@ void drawElementName(s32 n, u8 now) {
         p->y0 = g->h5E + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDrawBuffer->ot2, p);
-        x += D_80072580[*str - ' '];
+        x += gLetterWidths[*str - ' '];
         str++;
     }
     d = (DR_TPAGE *)gPacket;
@@ -4107,7 +4107,7 @@ void displayDraw(void) {
     SetDrawOffset((DR_OFFSET *)gHudPacket, (u16 *)&gDrawnArea);
     addHud(DR_OFFSET);
     if (gDisplayOn) {
-        if ((gControllers->held & 0x100) && D_8007EAF8)
+        if ((gControllers->held & 0x100) && gEffectRuns)
             ok = 0;
         if (ok)
             displayStep();
@@ -4220,7 +4220,7 @@ void listDrawNames(void) {
             q->y0 = i * 15 + 0x3F;
             q->clut = GetClut(clutX(j, sel + 1), 0xFF);
             AddPrim(gDisplayOt, q);
-            x += D_80072580[*s++ - ' '];
+            x += gLetterWidths[*s++ - ' '];
         }
     }
     m = (DR_TPAGE *)gListPacket;
@@ -4276,7 +4276,7 @@ void listDrawChosen(s32 n) {
         p->y0 = g->h5E + 3;
         p->clut = GetClut(u + 0x140, 0xFF);
         AddPrim(gDisplayOt, p);
-        x += D_80072580[*str - ' '];
+        x += gLetterWidths[*str - ' '];
         str++;
     }
     d = (DR_TPAGE *)gListPacket;
@@ -5228,7 +5228,7 @@ void textDraw(void) {
                 break;
             if (*s >= 0x20) {
                 textDrawLetter(x, y, u, v, sub);
-                x += D_80072580[*s - 0x20];
+                x += gLetterWidths[*s - 0x20];
                 if (++sub >= 4) {
                     sub = 0;
                     u += 0x10;
@@ -5265,7 +5265,7 @@ void textDraw(void) {
                     s++;
                     back = s;
                     if (e->who < 0x40) {
-                        s = D_800719B0[e->who];
+                        s = gSaveNames[e->who];
                     } else {
                         s = archiveText(6, e->who - 0x40);
                     }
@@ -5445,7 +5445,7 @@ void textToVram(void) {
                         t->inserted = 1;
                         t->back = s;
                         if (q->who < 0x40) {
-                            s = D_800719B0[q->who];
+                            s = gSaveNames[q->who];
                         } else {
                             s = archiveText(6, q->who - 0x40);
                         }
@@ -5732,10 +5732,10 @@ void frameBegin(void) {
     ClearOTagR(b->ot, 0x1000);
     ClearOTagR(gDrawBuffer->ot2, 8);
     packetBufferUse(gBattleBuffer = (gBattleBuffer == 0));
-    cameraUse(D_8006EB78);
-    D_8007EDFC = gOt = gDrawBuffer->ot;
+    cameraUse(gBattleCameraMatrix);
+    gOtFront = gOt = gDrawBuffer->ot;
     dbgSetOt(gDrawBuffer->ot + 2);
-    D_8007EDFC = gDrawBuffer->ot2;
+    gOtFront = gDrawBuffer->ot2;
     dbgSetOt(gDrawBuffer->ot2 + 2);
     frameUpdate();
     readButtons();
@@ -5751,8 +5751,8 @@ void frameEnd(void) {
     gUnused92E1 = 0;
     gShownArea = gDrawBuffer->disp.disp;
     b = VSync(1);
-    D_8007EDF8 = a;
-    D_8007EDFA = b;
+    gCpuLines = a;
+    gGpuLines = b;
     ((void (*)(s32))battleVSync)(0);
     PutDispEnv(&gDrawBuffer->disp);
     PutDrawEnv(&gDrawBuffer->draw);
@@ -5792,8 +5792,8 @@ void battleEnd(void) {
     if (gBattleTestQuiet == 0) {
         timelineStartByName(0x306F7462);
     }
-    if (D_8006EBC1 == 0 && gEncounter != 0x1D7 && gEncounter != 0x1D8 && gEncounter != 0x1DD) {
-        songChangeVictory(D_8006EAC0 & 0x80);
+    if (gBattleResult == 0 && gEncounter != 0x1D7 && gEncounter != 0x1D8 && gEncounter != 0x1DD) {
+        songChangeVictory(gFormationStar & 0x80);
         while (songChangeVictoryStep() == 0) {
             frameBegin();
             SetRotMatrix(gCameraMatrix);
@@ -5806,16 +5806,16 @@ void battleEnd(void) {
     gFileLoads[0].file = 7;
     gFileLoads[0].dst = (void *)0x801EA000;
     m = 1;
-    if ((D_8006EB5D & 2) && D_8006EBC1 == 2) {
-        D_8006EB5D &= 0xFD;
+    if ((gPartyKind & 2) && gBattleResult == 2) {
+        gPartyKind &= 0xFD;
     }
-    if ((D_8006EB5D & 3) == 0) {
-        D_8006EB08 = (s32)memAlloc(fileSize(8), 0, 3);
+    if ((gPartyKind & 3) == 0) {
+        gResultTablesFile = (s32)memAlloc(fileSize(8), 0, 3);
         gFileLoads[m].file = 8;
-        gFileLoads[m].dst = (void *)D_8006EB08;
-        D_8006EB0C = (s32)memAlloc(fileSize(9), 1, 3);
+        gFileLoads[m].dst = (void *)gResultTablesFile;
+        gResultPicturesFile = (s32)memAlloc(fileSize(9), 1, 3);
         gFileLoads[m + 1].file = 9;
-        gFileLoads[m + 1].dst = (void *)D_8006EB0C;
+        gFileLoads[m + 1].dst = (void *)gResultPicturesFile;
         m += 2;
     }
     gFileLoads[m].file = 0;
@@ -5823,7 +5823,7 @@ void battleEnd(void) {
     fileListLoad(gFileLoads, 0x80);
 }
 
-/* Is the battle over? 0: yes, D_8006EBC1 says how. */
+/* Is the battle over? 0: yes, gBattleResult says how. */
 s32 battleGoesOn(void) {
     s32 r, i;
     u8 b, a;
@@ -5836,7 +5836,7 @@ s32 battleGoesOn(void) {
     if (gMayEnd == 0) {
         return 1;
     }
-    if (gBattle.idle != 0 && D_800A32E0 == 0) {
+    if (gBattle.idle != 0 && gAttackScripts == 0) {
         a = 1;
         b = 1;
         for (i = 0; i < 3; i++) {
@@ -5853,7 +5853,7 @@ s32 battleGoesOn(void) {
                 }
             }
         }
-        if ((s8)D_8006EBC1 >= 0) {
+        if ((s8)gBattleResult >= 0) {
             if (a != 0) {
                 if (gDefendStarts != 0) {
                     gDefendStarts = 0;
@@ -5864,8 +5864,8 @@ s32 battleGoesOn(void) {
                     } else {
                         gMessage->text = 8;
                     }
-                    if (D_8006EB5D & 1) {
-                        gMessage->who = D_8007239C[0] + 0x40;
+                    if (gPartyKind & 1) {
+                        gMessage->who = gMonsterParty[0] + 0x40;
                     } else {
                         gMessage->who = gBattleParty[0];
                     }
@@ -5873,18 +5873,18 @@ s32 battleGoesOn(void) {
                     gMessageNext++;
                 } else if (gEndFrames == 0) {
                     r = 0;
-                    D_8006EBC1 = 1;
+                    gBattleResult = 1;
                 } else if (gEndFrames == 0x3C) {
                     if (gMessageNext != gMessageShown) {
                         gMessages[gMessageShown & 0xF].b6 = 1;
                     }
                 }
             } else if (b != 0) {
-                D_8006EBC1 = 0;
+                gBattleResult = 0;
                 r = 0;
             } else if (gBattle.b114 != 0) {
                 if (gElementField.b95 == 0) {
-                    D_8006EBC1 = 2;
+                    gBattleResult = 2;
                     r = 0;
                 } else if (gElementField.b95 == 0x28) {
                     if (gMessageNext != gMessageShown) {
@@ -5893,7 +5893,7 @@ s32 battleGoesOn(void) {
                 }
             }
         } else {
-            D_8006EBC1 += 0x80;
+            gBattleResult += 0x80;
             r = 0;
         }
     }
@@ -6546,7 +6546,7 @@ void hitFixedHealStrength(void) {
 
 /* PiggyBoink: stronger by a number of the saved game. */
 void hitPiggyBoinkStrength(s16 a0) {
-    hitTechStrengthOf((s16)((u16)gHit.element->h8 + D_8007104E * a0));
+    hitTechStrengthOf((s16)((u16)gHit.element->h8 + gSavePiggyBoink * a0));
 }
 
 /* Give back stamina, at most 7.0. */
@@ -6831,7 +6831,7 @@ void drawField(void) {
 
 /* The sign for the speed: R2 fast, L2 slow. */
 void drawSpeedSign(void) {
-    if (gFontsLoaded && D_8006B440) {
+    if (gFontsLoaded && gTimeShifterNow) {
         fontSelect(0xB0);
         if (gSpeedButtonsWork) {
             u16 f = gControllers->held;
@@ -6860,7 +6860,7 @@ void blinkColors(void) {
             r.y = 0xF3;
             r.w = 0x10;
             r.h = 1;
-            LoadImage(&r, (u32 *)D_8006EAC8[*k]);
+            LoadImage(&r, (u32 *)gBlinkClut[*k]);
         } while (0);
     }
 }
@@ -6930,7 +6930,7 @@ s32 drawPanels(void) {
                     c->b30 = 1;
                 }
             }
-            if ((gControllers->held & 0x100) && D_8007EAF8)
+            if ((gControllers->held & 0x100) && gEffectRuns)
                 on = 0;
             if (on == 0)
                 continue;
@@ -7047,7 +7047,7 @@ s32 drawPanels(void) {
     }
     on = 1;
     if (gControllers->held & 0x100)
-        on = D_8007EAF8 == 0;
+        on = gEffectRuns == 0;
     if (on) {
         monsterListDraw();
         windowsDrawTexts();
@@ -7055,7 +7055,7 @@ s32 drawPanels(void) {
     if (gBattle.b144) {
         on = 1;
         if (gControllers->held & 0x100)
-            on = D_8007EAF8 == 0;
+            on = gEffectRuns == 0;
         if (on) {
             menuDraw();
             drawUsedElement();
@@ -7065,7 +7065,7 @@ s32 drawPanels(void) {
     }
     t = (s32)gPacket - t;
     if (!(gControllers->held & 0x100))
-        D_8006B3FC = t;
+        gPacketReserve = t;
 }
 
 /* All windows. */
@@ -7115,7 +7115,7 @@ void fieldColorsReset(void) {
 
 /* Put the cursor on the strongest attack that hits with 80 percent or more and that there is stamina for, if the player wants that. */
 void menuBestAttack(void) {
-    if ((D_80071C78 & 3) && (D_80071C78 & 2)) {
+    if ((gSaveSettings & 3) && (gSaveSettings & 2)) {
         s32 i;
 
         for (i = 2; i >= 0; i--) {
@@ -7229,7 +7229,7 @@ void menuWaitForAction(s32 a0, s32 a1) {
     cameraScriptStop();
     gBattle.b112 = 5;
     if ((u8)a0)
-        cameraScriptStartByName((randomRange(D_8006EB5C * 2, D_8006EB5C * 2 | 1) << 24) + 0x30727061);
+        cameraScriptStartByName((randomRange(gMiddleView * 2, gMiddleView * 2 | 1) << 24) + 0x30727061);
     castersScript3();
     gLoadCancelled = 0;
     if (filesLoading())
@@ -7237,7 +7237,7 @@ void menuWaitForAction(s32 a0, s32 a1) {
     filesCancel();
     while (filesLoading())
         battleFrames(1);
-    while (D_800A32E0)
+    while (gAttackScripts)
         battleFrames(1);
     while (scriptsStillRun())
         battleFrames(1);
@@ -7250,7 +7250,7 @@ void targetCamera(void) {
     Battle *d = &gBattle;
 
     d->b112 = 5;
-    cameraScriptStartByName((randomRange(D_8006EB5C * 2, (D_8006EB5C * 2) | 1) << 24) + 0x30727061);
+    cameraScriptStartByName((randomRange(gMiddleView * 2, (gMiddleView * 2) | 1) << 24) + 0x30727061);
     Kz_ActionRead();
     castersScript2();
     d->b119 = 1;
@@ -7666,7 +7666,7 @@ u8 menuButtons(u8 a0) {
         }
         if (t) {
             cameraScriptEndByName(0);
-            D_8006EB5C = D_8006EB5C == 0;
+            gMiddleView = gMiddleView == 0;
             targetFadeOthers();
         }
     }
@@ -7705,7 +7705,7 @@ void menuOpen(void) {
         gBattle.b103 += 1;
     }
     gStatusRefresh.v = 1;
-    if (D_80071C78 & 1) {
+    if (gSaveSettings & 1) {
         k = gFighters[gBattle.fighter].b437;
         gBattle.h106 = k;
         gBattle.b108 = k;
@@ -7719,10 +7719,10 @@ void menuOpen(void) {
 
 /* A target to start with, chosen as in the view from the side. */
 void menuFirstTarget(void) {
-    gOldCursorMemory = D_8006EB5C;
-    D_8006EB5C = 0;
+    gOldCursorMemory = gMiddleView;
+    gMiddleView = 0;
     targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].b434, 1);
-    D_8006EB5C = gOldCursorMemory;
+    gMiddleView = gOldCursorMemory;
 }
 #define CANNOT_ACT (0x20300000 | STATUS_SLEEP | STATUS_DOWN) /* frozen, asleep, down, ... */
 
@@ -7783,7 +7783,7 @@ void menuChoose(void) {
         cameraScriptStop();
         gBattle.b102 = 0;
         gBattle.b108 = gBattle.h106;
-        if (D_80071C78 & 1) {
+        if (gSaveSettings & 1) {
             gFighters[gBattle.fighter].b437 = gBattle.h106;
         }
         gBattle.h106 = 0;
@@ -7806,7 +7806,7 @@ void menuChoose(void) {
 void menuComboTarget(void) {
     u8 n = 0;
 
-    if (D_8006B456 != 0) {
+    if (gDevEndlessElements != 0) {
         gFighters[gBattle.fighter].s.h2 = gFighters[gBattle.fighter].s.h50;
     }
     if (gFighters[gBattle.fighter].s.stamina >= 10) {
@@ -7922,7 +7922,7 @@ void menuCombo(void) {
         }
         break;
     case 5: /* yes */
-        if (D_800A32E0 == 0 && filesLoading() == 0) {
+        if (gAttackScripts == 0 && filesLoading() == 0) {
             if (gBattle.h106 == 3) {
                 if (gFighters[gBattle.fighter].s.h2 >= 0 && gFighters[gBattle.fighter].s.stamina) {
                     if ((s16)gridNearestRow(gFighters[gBattle.fighter].s.h2, 1) == -1) {
@@ -7948,8 +7948,8 @@ void menuCombo(void) {
                     cost = cost * 500 / 400;
                 }
                 if (gBattle.h138 >= cost) {
-                    old = D_8006EB5C;
-                    D_8006EB5C = 0;
+                    old = gMiddleView;
+                    gMiddleView = 0;
                     actionClear();
                     targetChooseFirst(0x80, 1, gFighters[gBattle.fighter].b434, 1);
                     actionSetFighters(fighterBit(gBattle.fighter), fighterBit(gBattle.target));
@@ -7957,7 +7957,7 @@ void menuCombo(void) {
                         gBattle.b103 = 1;
                         ok = 0;
                     }
-                    D_8006EB5C = old;
+                    gMiddleView = old;
                     if (ok) {
                         gComboUsed |= 1;
                         menuSound((u16)(0x27 - gBattle.h106));
@@ -7986,7 +7986,7 @@ void menuCombo(void) {
 
 /* After the last attack of a combo: wait until it is over. */
 void menuComboWait(void) {
-    if (D_800A32E0 == 0) {
+    if (gAttackScripts == 0) {
         u8 *t = gWindowStates;
         Battle *d = &gBattle;
 
@@ -8001,7 +8001,7 @@ void menuComboWait(void) {
 
 /* The turn goes to the next one. */
 void menuComboEnd(void) {
-    if (!D_800A32E0) {
+    if (!gAttackScripts) {
         gBattle.b10A = menuLeave(gBattle.fighter, 0) + 1;
         menuSound(0x16);
     }
@@ -8049,7 +8049,7 @@ void menuGrid(void) {
                 gBattle.hF8 = gComboTargets;
                 gBattle.b103++;
                 fighterTurnTo(gBattle.fighter, gComboTarget);
-                cameraScriptStartByName(D_8007ED68);
+                cameraScriptStartByName(gCameraScriptName);
             } else {
                 p->b5B = 0;
                 gBattle.b103--;
@@ -8279,7 +8279,7 @@ void menuElementTarget(void) {
         } else {
             gFighters[gBattle.fighter].gridState[gGridPlace] |= 1;
         }
-        if (D_8006B456)
+        if (gDevEndlessElements)
             gFighters[gBattle.fighter].gridState[gGridPlace] &= 0xFFFE;
         menuSound(0x28);
         if (gBattle.b109)
@@ -8308,7 +8308,7 @@ void menuElementCast(void) {
     u8 c = 1;
     u16 t;
 
-    if (D_800A32E0 == 0) {
+    if (gAttackScripts == 0) {
         turnBegin(1);
         gBattle.b112 = 5;
         if (gChosenElement == 0xEE) {
@@ -8687,7 +8687,7 @@ void monsterListDraw(void) {
                 t->b = 0;
                 t->r = 0;
                 t->g = 0x80;
-                s = (u8 *)D_800719B0[gMonsterListWho];
+                s = (u8 *)gSaveNames[gMonsterListWho];
             } else {
                 t->r = t->g = t->b = 0x80;
                 s = (u8 *)archiveText(6, (p[2] << 8) | p[1]);
@@ -8697,7 +8697,7 @@ void monsterListDraw(void) {
                 s32 y = i / 2 * 16 + 0x38;
 
                 ((void (*)(s32, s32, s32, s32, s32))textDrawNarrowLetter)(x + bx, oy + y, sum, v, sub);
-                x += D_80072580[*s++ - 0x20];
+                x += gLetterWidths[*s++ - 0x20];
                 sub++;
                 if (sub >= 4) {
                     sub = 0;
@@ -8731,11 +8731,11 @@ void monsterListMake(void) {
     s2[1] = 0;
     s2[2] = 1;
     s2 += 3;
-    *s4++ = textCountGlyphs((u8 *)&D_800719B0[gMonsterListWho]);
+    *s4++ = textCountGlyphs((u8 *)&gSaveNames[gMonsterListWho]);
     gMonsterListMostTop = 1;
     *s3 = gBattleParty[gBattle.fighter];
     s3++;
-    if (D_8006B456 != 0) {
+    if (gDevEndlessElements != 0) {
         i = 0;
         gMonsterListCount = 0;
         for (; i < 0x100; i++) {
@@ -8903,7 +8903,7 @@ void monsterListMenu(void) {
         }
         gCameraTarget = 0xFF;
         gFighters[gBattle.fighter].gridState[gGridPlace] |= 1;
-        if (D_8006B456 || gDevMachine) {
+        if (gDevEndlessElements || gDevMachine) {
             gFighters[gBattle.fighter].gridState[gGridPlace] &= ~1;
         }
         l = &gAction;
@@ -9335,7 +9335,7 @@ void itemListAdd(u16 *a0, u8 *a1, u8 a2, s16 a3) {
 void keepStolen(void) {
     s32 i;
 
-    if (gElementField.b96 && !D_8006EBC1 && gElementField.b97) {
+    if (gElementField.b96 && !gBattleResult && gElementField.b97) {
         i = 0;
         do {
             if (gStolen[i] & 0x8000)
@@ -9381,7 +9381,7 @@ void effectSteal(void) {
                 th *= 2;
             }
         }
-        m = (u16 *)unpackNew((void *)D_8006EBB8, 1);
+        m = (u16 *)unpackNew((void *)gStealFile, 1);
         p = (u16 *)((u16)(gFighters[gHit.target].c.hA0 * 4) * 2 + (s32)m);
         if ((p[2] | p[3]) == 0) {
             r2 = 1;
@@ -9666,7 +9666,7 @@ void effectPipForm(void) {
     gAction.which |= 0x8000;
     gBattleScripts->b839 = 0;
     gSave.chars[gBattleParty[gHit.who]].b3 = gFighters[gHit.who].c.b3 = gPipWeapons[gHit.element->h8 - 0x2B];
-    D_8006EBB0[gHit.who] = gHit.element->h8;
+    gPartyFaces[gHit.who] = gHit.element->h8;
     if (gStartGrids[gHit.who][2 * 10 + 7] != 0) {
         pipSetTech(2);
     }
@@ -9697,11 +9697,11 @@ void effectPipForm(void) {
     softFadeStop(gFighters[gHit.who].s.actor);
 }
 
-/* 0x2E: PiggyBoink: D_80076698.h176 of 16 times twice as strong. */
+/* 0x2E: PiggyBoink: gVramKept.h176 of 16 times twice as strong. */
 void effectPiggyBoink(void) {
     s32 r = 1;
 
-    struct Unk76698 *g = &D_80076698;
+    struct Unk76698 *g = &gVramKept;
     if ((u16)randomRange(0, 15) < g->h176) {
         r = 2;
         g->h176 = 0;
@@ -10193,7 +10193,7 @@ u8 finishAction(void) {
                         j = t == 0;
                     }
                     statusFighters[gHit.b83[i]].f.s.stamina -= j * 70;
-                    if (D_8006B456 || gDevMachine) {
+                    if (gDevEndlessElements || gDevMachine) {
                         statusFighters[gHit.b83[i]].f.s.stamina = 0x46;
                     }
                 }
@@ -11178,7 +11178,7 @@ void aiStopParty(void) {
     d->b118 = 2;
     d->b123 = 1;
     d->ncommands = -2;
-    if (d->b119 && !D_800A32E0) {
+    if (d->b119 && !gAttackScripts) {
         menuWaitForAction(0, 1);
         d->b103 = 1;
         d->h106 = 0;
@@ -11222,7 +11222,7 @@ u8 aiPrepareLeave(s32 me, u8 *op) {
         monsterListAdd(e->fighter, b);
         if (d->b118 != 2)
             d->b118 = 1;
-        if (d->b119 != 0 && D_800A32E0 == 0) {
+        if (d->b119 != 0 && gAttackScripts == 0) {
             menuWaitForAction(0, 1);
             d->b103 = 1;
             d->h106 = 0;
@@ -11685,7 +11685,7 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
     BattleScripts *w;
     BattleScript *q;
 
-    if (D_800A32E0 != 0) {
+    if (gAttackScripts != 0) {
         return 0;
     }
     gBattle.b13C = 0;
@@ -11695,13 +11695,13 @@ u8 aiLeaveBattle(s32 me, u8 *op) {
         q->b189 = 0;
         gBattleScripts->b684[gAiScript] = 0xFF;
         gTakingPart &= fighterBitsWithout(gBattleScripts->scripts[me]->fighter);
-        D_8006EBB4 |= fighterBit(gBattleScripts->scripts[me]->fighter);
+        gMonstersBeaten |= fighterBit(gBattleScripts->scripts[me]->fighter);
         if (gBattleScripts->vars[0x2F] != 0) {
             for (i = 0; i < 6; i++) {
-                m |= D_800723F8[i];
+                m |= gBeatenByColor[i];
             }
             if (!(u16)(m & fighterBit(gBattleScripts->scripts[me]->fighter))) {
-                D_800723F8[gColorNumber[gBattleScripts->vars[0x2F]] - 1] |= fighterBit(gBattleScripts->scripts[me]->fighter);
+                gBeatenByColor[gColorNumber[gBattleScripts->vars[0x2F]] - 1] |= fighterBit(gBattleScripts->scripts[me]->fighter);
             }
         }
         if ((u8)noMonsterReady() != 0) {
@@ -11958,7 +11958,7 @@ u8 aiShowText(s32 me, u8 *op) {
                 in = 0;
                 break;
             default:
-                k += D_80072580[*s - 0x20];
+                k += gLetterWidths[*s - 0x20];
                 break;
             }
             s++;
@@ -12337,7 +12337,7 @@ u8 aiSetPartyTarget(s32 me, u8 *op) {
 
 /* The monsters leave nothing behind. */
 u8 aiNoDrops(s32 me, u8 *op) {
-    D_8006EBBC = 1;
+    gNothingDropped = 1;
     return gCommandLengths[op[0]];
 }
 
@@ -12356,7 +12356,7 @@ u8 aiAllowEnd(s32 me, u8 *op) {
 /* End the battle. */
 u8 aiEndBattle(s32 me, u8 *op) {
     aiGetArgs(op, 1, 0, 1);
-    D_8006EBC1 = (s8)gBattleScripts->args[0] - 0x80;
+    gBattleResult = (s8)gBattleScripts->args[0] - 0x80;
     return gCommandLengths[op[0]];
 }
 
@@ -12430,7 +12430,7 @@ u8 aiHasLasted(s32 me, u8 *op) {
 /* These monsters count as beaten (bits). */
 u8 aiMarkBeaten(s32 me, u8 *op) {
     aiGetArgs(op, 1, 0, 1);
-    D_8006EBB4 |= gBattleScripts->args[0];
+    gMonstersBeaten |= gBattleScripts->args[0];
     return gCommandLengths[op[0]];
 }
 

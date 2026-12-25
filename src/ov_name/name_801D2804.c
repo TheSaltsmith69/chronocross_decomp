@@ -95,7 +95,7 @@ void nameEntry(s32 a) {
     Resource *p;
     DrawBuffer *q;
 
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
     q = &gDrawBuffers[1];
@@ -156,7 +156,7 @@ void nameEntry(s32 a) {
     nameGet(a);
     nameMakeText();
     nameLoop(a);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 /* Frame flip: unless blocked or the GPU is busy, waits for the field to change, puts the current
@@ -224,7 +224,7 @@ void nameLoop(s32 a0) {
         ClearOTagR(gNameBuffer->ot, 0x100);
         packetBufferUse(i);
         gOt = gNameBuffer->ot;
-        D_8007EDFC = gNameBuffer->ot;
+        gOtFront = gNameBuffer->ot;
         dbgSetOt(&gNameBuffer->ot[2]);
         cameraUse(e);
         frameUpdate();
@@ -399,19 +399,19 @@ s32 nameFrame(s32 a) {
     s32 i, j, n;
 
     if (gNameOnButtons == 1) {
-        if (D_8007E9EE & 0x1000) {
+        if (gPadRepeat & 0x1000) {
             if (--gNameButton < 0) {
                 gNameButton = 2;
             }
             nameSound(1);
         }
-        if (D_8007E9EE & 0x4000) {
+        if (gPadRepeat & 0x4000) {
             if (++gNameButton >= 3) {
                 gNameButton = 0;
             }
             nameSound(1);
         }
-        if (D_8007E9EA & 0x20) {
+        if (gPadPressed & 0x20) {
             if (gNameButton == 1) {
                 nameCutSpaces();
                 nameMakeText();
@@ -435,28 +435,28 @@ s32 nameFrame(s32 a) {
             }
         }
     } else {
-        if (D_8007E9EE & 0x1000) {
+        if (gPadRepeat & 0x1000) {
             if (--gNameRow < 0) {
                 gNameOnButtons = 1;
                 gNameRow = 0;
             }
             nameSound(1);
         }
-        if (D_8007E9EE & 0x4000) {
+        if (gPadRepeat & 0x4000) {
             if (++gNameRow >= 10) {
                 gNameOnButtons = 1;
                 gNameRow = 9;
             }
             nameSound(1);
         }
-        if (D_8007E9EE & 0x8000) {
+        if (gPadRepeat & 0x8000) {
             if (--gNameColumn < 0) {
                 gNameOnButtons = 1;
                 gNameColumn = 0;
             }
             nameSound(1);
         }
-        if (D_8007E9EE & 0x2000) {
+        if (gPadRepeat & 0x2000) {
             if (++gNameColumn >= 10) {
                 gNameOnButtons = 1;
                 gNameColumn = 9;
@@ -464,7 +464,7 @@ s32 nameFrame(s32 a) {
             nameSound(1);
         }
         nameDrawPart(gNameColumn % 5 * 0x20 + x0 + gNameColumn / 5 * 0xA0, gNameRow * 0x18 + y0, gNameTextures, 0x78, gOt + 5, 0, 0x808080);
-        if (D_8007E9EA & 0x20) {
+        if (gPadPressed & 0x20) {
             nameSound(1);
             if (gNameRow < 3) {
                 n = gNameRow * 10 + gNameColumn;
@@ -491,13 +491,13 @@ s32 nameFrame(s32 a) {
             nameMakeText();
         }
     }
-    if (D_8007E9EA & 4) {
+    if (gPadPressed & 4) {
         if (--gNamePlace < 0) {
             gNamePlace = 0;
         }
         nameSound(1);
     }
-    if (D_8007E9EA & 8) {
+    if (gPadPressed & 8) {
         if (++gNamePlace >= gNameLength) {
             gNamePlace = gNameLength - 1;
         }
@@ -1121,7 +1121,7 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
 
 /* Text b of table a: table 1 is the names in the save data, the others are in the archive. */
 u8 *nameArchiveText(s32 a, s32 b) {
-    u8 *base = D_8005783C;
+    u8 *base = gTextArchive;
     u8 *t;
 
     if (a == 1) {

@@ -9,7 +9,7 @@ typedef struct {
 } Background;
 typedef struct { s32 w[0x2200]; } ModelData;
 
-extern u8 D_800719AF;             /* gSave.b2DE4[3] */
+extern u8 gSaveStandIn;             /* gSave.b2DE4[3] */
 extern s32 gPickCharacter;            /* character under the cursor, 0xFF: none */
 extern s32 gPickScrollY;            /* scroll position in pixels */
 extern s16 gPickSpriteLayout[];          /* layout of the sprites, 11 values each */
@@ -177,9 +177,9 @@ void standInNameMake(s32 a) {
             if (*s < 0x20) {
                 break;
             }
-            gPickLetterWidths[i] = D_80072580[*s - 0x20];
+            gPickLetterWidths[i] = gLetterWidths[*s - 0x20];
             t = *s++ - 0x20;
-            g = &D_8007E6D0[t];
+            g = &gFieldFont[t];
             for (j = 0; j < 0x60; j++) {
                 gPickLetterImages[i][j] = 0;
             }
@@ -494,8 +494,8 @@ void standInListRun(u32 *ot) {
                 if (gPickCharacter != 0xFF) {
                     if (standInIsChosen(gPickCharacter) == 0) {
                         menuSoundPlay(8);
-                        D_800719AF = gPickCharacter;
-                    } else if (gPickCharacter == D_800719AF) {
+                        gSaveStandIn = gPickCharacter;
+                    } else if (gPickCharacter == gSaveStandIn) {
                         menuSoundPlay(0x18);
                     }
                 } else {
@@ -531,7 +531,7 @@ void standInListRun(u32 *ot) {
             if (gPickScroll == 0) {
                 standInNameMake(k);
             }
-            if (standInIsChosen(k) == 0 || D_800719AF == k) {
+            if (standInIsChosen(k) == 0 || gSaveStandIn == k) {
                 gPickPortraitLit[gBufferIndex] = gPickPortraits[gBufferIndex][n];
                 {
                     POLY_FT4 *q = gPickPortraitLit;
@@ -544,7 +544,7 @@ void standInListRun(u32 *ot) {
         }
         standInDrawCursor(1, ot, (n & 3) * 68 + 0x14C, (n >> 2) * 34 + gPickScrollY + 0x1C);
     } else {
-        standInNameMake(D_800719AF);
+        standInNameMake(gSaveStandIn);
     }
     for (i = 0; i < gPickCount; i++) {
         setXYWH(&gPickPortraits[gBufferIndex][i], (i & 3) * 68 + 0x14C, (i >> 2) * 34 + gPickScrollY + 0x1C, 0x40, 0x20);
@@ -558,7 +558,7 @@ void standInListRun(u32 *ot) {
         }
     }
     addPrim(ot, &gPickListAreas[gBufferIndex]);
-    SetGeomScreen(D_8006B230);
+    SetGeomScreen(gCameraLens);
     if (gSave.b2DE4[3] != 0xFF) {
         POLY_FT4 *p = gPickPortraitInSlot;
         POLY_FT4 *q = &p[gBufferIndex];
@@ -801,7 +801,7 @@ void standInMenuRun(void) {
     gPickRow = 0;
     gPickTopRow = 0;
     gPickScrollY = 0;
-    D_8006B3E8 = 3;
+    gRepeatMask = 3;
     gPartySlot = 2;
     gPickState = 1;
     st = 0;
@@ -926,10 +926,10 @@ void standInMenuRun(void) {
         }
         partyModelLoad(gParty[i], i);
         filesWait(0);
-        *(ModelData *)gCharSlots[gLoadingSlot].model = *(ModelData *)D_8007E6D8[gLoadingSlot];
-        memFree(D_8007E6D8[gLoadingSlot]);
-        imageClutLoad(D_8007E778[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
-        memFree(D_8007E778[gLoadingSlot]);
+        *(ModelData *)gCharSlots[gLoadingSlot].model = *(ModelData *)gPartyModelFiles[gLoadingSlot];
+        memFree(gPartyModelFiles[gLoadingSlot]);
+        imageClutLoad(gPartyMotionFiles[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
+        memFree(gPartyMotionFiles[gLoadingSlot]);
         partyModelReady(gLoadingSlot);
         gPartyModelLoading = 0;
         partyObjectStart(gLoadingCharacter);
@@ -953,7 +953,7 @@ void standInMenuRun(void) {
     SetDispMask(0);
     vramClear(0, 0, 0x280, 0xE0);
     vramClear(0, 0x100, 0x280, 0xE0);
-    D_8006B3E8 = 0;
+    gRepeatMask = 0;
     gPartyScreenOpen = 0;
     while (areaThirdFileReady() == -1) {
     }

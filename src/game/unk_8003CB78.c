@@ -14,26 +14,26 @@ typedef struct MemBlock {
 #define linkTo(b) (((u32)(b) & 0x7FFFFF) >> 2)
 #define prevOf(b) ((MemBlock *)((((b)->prev & 0x7FFFFF) << 2) | 0x80000000))
 
-extern u8 *D_8007EE20[2];             /* packet buffers */
-extern s32 D_8007EE1C;                /* size of each */
-extern s32 D_8007EE28[2];             /* [0]: the one in use */
-extern u8 *D_8007EE38;                /* its start */
-extern u8 *D_8007EE30[2];             /* the last frame's packets: end, start */
-extern s32 D_8006B3FC;                /* so much is kept free at the end */
-extern u8 *D_8007EE40[2];             /* the same for the developers' tools: buffers, ... */
-extern u8 *D_8007EE18;                /* ... next free packet */
+extern u8 *gPacketBuffers[2];             /* packet buffers */
+extern s32 gPacketBufferSize;                /* size of each */
+extern s32 gPacketBufferNow[2];             /* [0]: the one in use */
+extern u8 *gPacketStart;                /* its start */
+extern u8 *gPacketsBefore[2];             /* the last frame's packets: end, start */
+extern s32 gPacketReserve;                /* so much is kept free at the end */
+extern u8 *gToolsPacketBuffers[2];             /* the same for the developers' tools: buffers, ... */
+extern u8 *gToolsPacket;                /* ... next free packet */
 extern u8 D_805F5F78[];               /* only developers' machines have memory there */
 extern u8 D_806097F8[];
 
-extern MemBlock *D_8007EE54;          /* first block */
-extern MemBlock *D_8007EE48;          /* last block */
-extern char *D_8007EE4C;              /* name for the next block, for the tools */
-extern u32 D_8007EE50;                /* who asked for it: return address, for the tools */
-extern u8 D_8007EE5C;                 /* its kind */
-extern s32 D_8006B430;                /* free memory, ... */
-extern s32 D_8006B434;                /* ... the largest piece, ... */
-extern u8 *D_8006B438;                /* ... an address in that */
-extern s8 D_8006B3EC;                 /* the tools watch the memory */
+extern MemBlock *gMemFirst;          /* first block */
+extern MemBlock *gMemLast;          /* last block */
+extern char *gMemNextName;              /* name for the next block, for the tools */
+extern u32 gMemCaller;                /* who asked for it: return address, for the tools */
+extern u8 gMemKind;                 /* its kind */
+extern s32 gMemFree;                /* free memory, ... */
+extern s32 gMemLargest;                /* ... the largest piece, ... */
+extern u8 *gMemLargestAt;                /* ... an address in that */
+extern s8 gToolsWatchMemory;                 /* the tools watch the memory */
 extern u8 D_805EDE78[];               /* end of a stack for the error display */
 
 /* Developers' tools, not on the disc. */
@@ -43,7 +43,7 @@ void func_803395E8(void);             /* show the error */
 void func_8033C9A8(MemBlock *);       /* a new block */
 void func_8033CB60(MemBlock *);       /* one that is gone */
 void func_8033CAA0(void);             /* the list has changed */
-#define WATCHED (gDevMachine != 0 && D_8006B3EC != 0)
+#define WATCHED (gDevMachine != 0 && gToolsWatchMemory != 0)
 
 void redScreenShow(void);             /* red screen */
 void *memTake(s32 size, s32 top);
@@ -61,38 +61,38 @@ s32 memLargest(void);
 void packetBuffersMake(s32 size, s32 top) {
     u8 *p;
 
-    D_8007EE1C = size;
+    gPacketBufferSize = size;
     memNameNext("packet buffer");
     p = memAlloc(size * 2, top, 1);
-    D_8007EE20[0] = p;
-    D_8007EE20[1] = p + size;
-    D_8007EE40[0] = D_805F5F78;
-    D_8007EE40[1] = D_806097F8;
+    gPacketBuffers[0] = p;
+    gPacketBuffers[1] = p + size;
+    gToolsPacketBuffers[0] = D_805F5F78;
+    gToolsPacketBuffers[1] = D_806097F8;
     gPacket = p;
-    D_8007EE38 = p;
-    D_8006B3FC = 0;
-    gPacketEnd = p + D_8007EE1C;
+    gPacketStart = p;
+    gPacketReserve = 0;
+    gPacketEnd = p + gPacketBufferSize;
 }
 
 /* Start a frame with buffer i. */
 void packetBufferUse(s32 i) {
     u8 *p;
 
-    D_8007EE30[1] = D_8007EE38;
-    D_8007EE30[0] = gPacket;
-    p = D_8007EE20[i];
-    D_8007EE28[0] = i;
-    D_8007EE18 = D_8007EE40[i];
+    gPacketsBefore[1] = gPacketStart;
+    gPacketsBefore[0] = gPacket;
+    p = gPacketBuffers[i];
+    gPacketBufferNow[0] = i;
+    gToolsPacket = gToolsPacketBuffers[i];
     gPacket = p;
-    D_8007EE38 = p;
-    gPacketEnd = p + D_8007EE1C - D_8006B3FC - 0x400;
+    gPacketStart = p;
+    gPacketEnd = p + gPacketBufferSize - gPacketReserve - 0x400;
 }
 
 /* Give them back. */
 void packetBuffersFree(void) {
-    memFree(D_8007EE20[0]);
-    D_8007EE20[0] = 0;
-    D_8007EE20[1] = 0;
+    memFree(gPacketBuffers[0]);
+    gPacketBuffers[0] = 0;
+    gPacketBuffers[1] = 0;
     gPacketEnd = 0;
     gPacket = 0;
 }
@@ -107,7 +107,7 @@ void packetAddCopy(void *ot, DR_TPAGE *packet) {
 }
 
 /* "The size of the heap changes" */
-const char D_800635F4[] = "\203q\201[\203v\203T\203C\203Y\225\317\215X";
+const char gHeapResizeText[] = "\203q\201[\203v\203T\203C\203Y\225\317\215X";
 
 /* "There ain't no memory! / total / largest / wanted" */
 #define NO_MEMORY "\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n"
@@ -127,14 +127,14 @@ void *memTake(s32 size, s32 top) {
         size += 4;
     }
     if (top == 0) {
-        b = D_8007EE54;
+        b = gMemFirst;
         do {
             if (b->kind == 0) {
                 next = b->next;
                 p = (s32)(b + 1);
                 if ((s32)next - p >= size) {
-                    /* b->kind = D_8007EE5C; */
-                    w3 = (((u32 *)b)[1] & 0xFF1FFFFF) | ((D_8007EE5C & 7) << 21);
+                    /* b->kind = gMemKind; */
+                    w3 = (((u32 *)b)[1] & 0xFF1FFFFF) | ((gMemKind & 7) << 21);
                     do {} while (0); /* FAKE: only steers scheduling */
                     p = size + sizeof(MemBlock);
                     ((u32 *)b)[1] = w3;
@@ -158,19 +158,19 @@ void *memTake(s32 size, s32 top) {
                 }
             }
             b = b->next;
-            if (b == D_8007EE48) {
+            if (b == gMemLast) {
                 memLargest();
-                errorPrint(NO_MEMORY, D_8006B430, D_8006B434, size);
+                errorPrint(NO_MEMORY, gMemFree, gMemLargest, size);
                 showError()
                 return 0;
             }
         } while (1);
     } else {
-        b = D_8007EE48;
+        b = gMemLast;
     previous:
         if (b->prev == 0) {
             memLargest();
-            errorPrint(NO_MEMORY, D_8006B430, D_8006B434, size);
+            errorPrint(NO_MEMORY, gMemFree, gMemLargest, size);
             showError()
             return 0;
         }
@@ -188,9 +188,9 @@ void *memTake(s32 size, s32 top) {
                     x = rest;
                     b = x;
                 }
-                /* b->kind = D_8007EE5C. FAKE: rest, w and x are used again for it, which decides their registers */
+                /* b->kind = gMemKind. FAKE: rest, w and x are used again for it, which decides their registers */
                 rest = (MemBlock *)0xFF1FFFFF;
-                x = (MemBlock *)(u32)D_8007EE5C;
+                x = (MemBlock *)(u32)gMemKind;
                 w = ((u32 *)b)[1];
                 w &= (u32)rest;
                 x = (MemBlock *)((u32)x & 7);
@@ -225,8 +225,8 @@ Resource *memAllocAt(s32 size, void *address) {
 
     returnAddress(ra);
     kind = 7;
-    D_8007EE5C = kind;
-    D_8007EE50 = ra;
+    gMemKind = kind;
+    gMemCaller = ra;
     if (WATCHED) {
         func_8033B4B4();
     }
@@ -234,7 +234,7 @@ Resource *memAllocAt(s32 size, void *address) {
         size &= ~3;
         size += 4;
     }
-    b = D_8007EE48;
+    b = gMemLast;
     while (1) {
         if (b->prev == 0) {
             if (gDevMachine == 0) {
@@ -250,7 +250,7 @@ Resource *memAllocAt(s32 size, void *address) {
             }
             memLargest();
             /* "no memory at all" ("zettai", which is also in "absolute address"); FAKE: want is used again */
-            errorPrint("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)D_8006B430), (want = (MemBlock *)D_8006B434), size);
+            errorPrint("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)gMemFree), (want = (MemBlock *)gMemLargest), size);
             showError()
             return 0;
         }
@@ -279,7 +279,7 @@ Resource *memAllocAt(s32 size, void *address) {
                     b->next = want;
                     b = want;
                 }
-                want = (MemBlock *)(D_8007EE5C & 7); /* FAKE: used again so that it gets its register first */
+                want = (MemBlock *)(gMemKind & 7); /* FAKE: used again so that it gets its register first */
                 b->kind = (u32)want;
                 if (WATCHED) {
                     func_8033C9A8(b);
@@ -294,7 +294,7 @@ Resource *memAllocAt(s32 size, void *address) {
 }
 
 #define findBlock(p, found) \
-    for (b = D_8007EE54; b != 0; b = b->next) { \
+    for (b = gMemFirst; b != 0; b = b->next) { \
         if (b == blockOf(p)) { \
             found = 1; \
             break; \
@@ -396,7 +396,7 @@ void *memMoveUp(void *p) {
     u8 *to;
     s32 distance, size;
 
-    if (free == D_8007EE48) {
+    if (free == gMemLast) {
         return p;
     }
     if (free->kind != 0) {
@@ -434,7 +434,7 @@ void *memMoveUp(void *p) {
 
 /* The kind for the next memTake. */
 void memSetKind(s32 kind) {
-    D_8007EE5C = kind;
+    gMemKind = kind;
 }
 
 /* As malloc. */
@@ -443,8 +443,8 @@ void *memAllocTop(s32 size, s32 unused, s32 kind) {
 
     returnAddress(ra);
     kind = 7;    /* FAKE: in the register of an argument */
-    D_8007EE5C = kind;
-    D_8007EE50 = ra;
+    gMemKind = kind;
+    gMemCaller = ra;
     return memTake(size, 1);
 }
 
@@ -453,8 +453,8 @@ void *memAlloc(s32 size, s32 top, s32 kind) {
     u32 ra;
 
     returnAddress(ra);
-    D_8007EE5C = kind;
-    D_8007EE50 = ra;
+    gMemKind = kind;
+    gMemCaller = ra;
     return memTake(size, top);
 }
 
@@ -463,27 +463,27 @@ void memInit(void *start, s32 size) {
     MemBlock *first = start;
     MemBlock *end;
 
-    D_8007EE54 = first;
+    gMemFirst = first;
     end = (MemBlock *)((u8 *)first + size) - 1;
     first->prev = 0;
     first->next = end;
     first->kind = 0;
-    D_8007EE48 = end;
+    gMemLast = end;
     end->prev = linkTo(first);
-    D_8007EE5C = 1;
+    gMemKind = 1;
     end->next = 0;
     end->kind = 1;
-    if (D_8006B3F7 == 0) {
+    if (gNoTestTools == 0) {
         func_80336E48();
         func_8033CAA0();
     }
 }
 
 static inline void measure(void) {
-    MemBlock *b = D_8007EE54;
+    MemBlock *b = gMemFirst;
 
-    D_8006B430 = 0;
-    D_8006B434 = 0;
+    gMemFree = 0;
+    gMemLargest = 0;
     for (; b != 0; b = b->next) {
         s32 size = ((u8 *)b->next - (u8 *)b) & 0x7FFFFF;
 
@@ -491,11 +491,11 @@ static inline void measure(void) {
             size = 0;
         }
         if (b->kind == 0) {
-            if (D_8006B434 < size) {
-                D_8006B438 = (u8 *)b + 0x40;
-                D_8006B434 = size;
+            if (gMemLargest < size) {
+                gMemLargestAt = (u8 *)b + 0x40;
+                gMemLargest = size;
             }
-            D_8006B430 += size;
+            gMemFree += size;
         }
     }
 }
@@ -503,13 +503,13 @@ static inline void measure(void) {
 /* The largest block there can be. */
 s32 memLargest(void) {
     measure();
-    return D_8006B434 - sizeof(MemBlock);
+    return gMemLargest - sizeof(MemBlock);
 }
 
 /* All free memory. */
 s32 memTotalFree(void) {
     measure();
-    return D_8006B430;
+    return gMemFree;
 }
 
 /* Let the tools check all blocks. (Without them it returns nothing sensible.) */
@@ -521,17 +521,17 @@ u8 memCheck(void) {
 
 /* Name the next block. */
 void memNameNext(void *name) {
-    D_8007EE4C = name;
+    gMemNextName = name;
 }
 
 /* The memory starts here now: programs before it have become longer or shorter. */
 void memSetStart(void *start) {
-    MemBlock *b = D_8007EE54;
+    MemBlock *b = gMemFirst;
     MemBlock *next;
     u32 link;
 
     if (gDevMachine != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
-        errorPrint((char *)D_800635F4);
+        errorPrint((char *)gHeapResizeText);
         VSync(60);
         func_803395E8();
         VSync(60);
@@ -542,7 +542,7 @@ void memSetStart(void *start) {
     next = b->next;
     b = start;
     next->prev = link;
-    D_8007EE54 = b;
+    gMemFirst = b;
     b->prev = 0;
     b->next = next;
     b->kind = 0;

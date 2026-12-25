@@ -2,14 +2,14 @@
 #include "akao.h"
 
 /* The sound driver: its commands (enum SoundCommand). Each function with SoundArgs is one of them; soundCommand calls
- * them through the table D_8006C16C. */
+ * them through the table gSoundCommands. */
 
-extern s32 D_8008E390;               /* halftones for all songs << 16 */
-extern s32 D_80089E3C;
-extern s32 D_80089E08[NSOUNDS];      /* volume of each sound before SND_ALL_FADE_OUT */
-extern s32 D_8006B4E0;               /* event of the driver's timer */
-extern SoundArgs D_8008BDD0;
-extern void (*D_8006C16C[256])(SoundArgs *args);
+extern s32 gTranspose;               /* halftones for all songs << 16 */
+extern s32 gSeqSoundVoices; /* 1 and 2 in turns */
+extern s32 gSoundVolumesBefore[NSOUNDS];      /* volume of each sound before SND_ALL_FADE_OUT */
+extern s32 gSoundEvent;               /* event of the driver's timer */
+extern SoundArgs gSoundCommandArgs;
+extern void (*gSoundCommands[256])(SoundArgs *args);
 
 extern int DisableEvent(s32 event);
 extern int EnableEvent(s32 event);
@@ -63,7 +63,7 @@ void voicesFreeFixed(void) {
     for (i = 0; m != 0; i++) {
         if (m & (1 << i)) {
             n = 0x20;
-            e = D_8008ABF4;
+            e = gOldSongTracks;
             do {
                 if (e->voice.hw == i) {
                     e->voice.hw = NVOICES;
@@ -158,13 +158,13 @@ void songStart(SongFile *s, u32 msk) {
 
     gSong->data = s;
     act = s->tracks;
-    if (gOldSong) bit = voicesOfMask(D_8008ABF4, gOldSong->tracks);
+    if (gOldSong) bit = voicesOfMask(gOldSongTracks, gOldSong->tracks);
     else bit = 0;
     m = 0xFFFFFF;
     gSound.noteOff |= ~bit & (~(gSound.playing | gSoundStream.hwVoices) & m);
     gSong->noteOff = 0;
     gSong->cut = 0;
-    if (D_8008E404 & 1) {
+    if (gSoundMode & 1) {
         gSong->tracks = 0;
         gSong->paused |= act & msk;
     } else {
@@ -185,16 +185,16 @@ void songStart(SongFile *s, u32 msk) {
     if (x) t = y;
     gSong->drums = t;
     gSong->firstVoice = 0;
-    bit = D_80089E3C = 1;
+    bit = gSeqSoundVoices = 1;
     n = 0;
-    v = D_80087980;
+    v = gSongTracks;
     q = s->starts;
     for (; n < 0x20; n++) {
         if (act & bit & msk) {
             k = 4;
             v->next = (u8 *)q + *q;
             q++;
-            if (D_8008E404 & 0x100) k = 0x1E4;
+            if (gSoundMode & 0x100) k = 0x1E4;
             v->gate = 2; v->level = 0x7F00; v->volume.w = 0x3FFF0000; v->fade = 0x4000; v->length = k;
             v->fineTune = 0; v->transpose = 0; v->glide = 0; v->slide.w = 0; v->slideBy = 0; v->slideTime = 0;
             v->fixedLength = 0; v->oldLength = 0; v->pan = 0x8000; v->panTime = 0; v->glide = 0; v->fadeTime = 0;
@@ -208,7 +208,7 @@ void songStart(SongFile *s, u32 msk) {
             if ((act & bit) && !(bit & msk)) q++;
             v->length = 3;
             v->gate = 1;
-            v->next = D_8006B5D4;
+            v->next = gTrackDoesNothing;
             v->voice.changed |= 0x4400;
             v->voice.adsr2 = (v->voice.adsr2 & 0xFFE0) | 5;
         }
@@ -246,13 +246,13 @@ void songEnd(Song *arg0, SoundTrack *arg1, u32 arg2) {
         for (i = 32; i != 0; i--) {
             arg1->length = 3;
             arg1->gate = 1;
-            arg1->next = D_8006B5D4;
+            arg1->next = gTrackDoesNothing;
             arg1++;
         }
         arg0->number = 0;
         arg0->notes = 0;
         arg0->noteOn = 0;
-        s = D_8008E408;
+        s = gVoiceSongs;
         for (i = 0; i < 24; i++, s++) {
             if (*s == arg0) {
                 *s = NULL;
@@ -276,7 +276,7 @@ void songEnd(Song *arg0, SoundTrack *arg1, u32 arg2) {
  * 0: those with the tag `id`, -1: all with a negative tag (they come from an address). */
 void soundsEnd(s32 id, s32 flags) {
     u32 bit = FIRST_SOUND;
-    SoundTrack *ch = D_80089E40;
+    SoundTrack *ch = gSoundTracks;
     u32 mask = gSound.playing | gSound.paused;
     u32 i;
     s32 max;
@@ -287,7 +287,7 @@ void soundsEnd(s32 id, s32 flags) {
             }
         }
     } else if (flags < 0) {
-        ch = &D_80089E40[id];
+        ch = &gSoundTracks[id];
         bit <<= id;
         if (mask & bit) {
             soundsEnd(ch->tag, 0);
@@ -304,7 +304,7 @@ void soundsEnd(s32 id, s32 flags) {
                 mask &= ~bit;
             }
         }
-        ch = D_80089E40;
+        ch = gSoundTracks;
         bit = FIRST_SOUND;
         max = 0;
         for (i = 0; i < NSOUNDS; i++, ch++, bit <<= 1) {
@@ -312,7 +312,7 @@ void soundsEnd(s32 id, s32 flags) {
                 max = ch->age;
             }
         }
-        ch = D_80089E40;
+        ch = gSoundTracks;
         bit = FIRST_SOUND;
         for (i = 0; i < NSOUNDS; i++, ch++, bit <<= 1) {
             if ((mask & bit) && max == ch->age) {
@@ -354,7 +354,7 @@ void soundTrackStart(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
     o->pitchChange = 0;
     o->pitchChangeTime = 0;
     soundTrackInit(o, commands);
-    D_8008E408[o->voice.hw] = 0;
+    gVoiceSongs[o->voice.hw] = 0;
     voiceSetRelease(o->voice.hw, 5, 3);
     gSound.playing |= m;
     gSound.noteOff |= m;
@@ -364,9 +364,9 @@ void soundTrackStart(SoundTrack *o, SoundArgs *args, u32 m, u8 *commands) {
     gSound.noise &= m;
     gSound.reverb &= m;
     gSound.pitchMod &= m;
-    if (D_8008E404 & 2) {
+    if (gSoundMode & 2) {
         m = FIRST_SOUND;
-        o = D_80089E40;
+        o = gSoundTracks;
         for (i = NSOUNDS; i != 0; i--, o++, m <<= 1) {
             u32 f = gSound.playing;
 
@@ -408,7 +408,7 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
         soundsEnd(0, args->a1);
     }
     do {
-        p = &D_80089E40[11];
+        p = &gSoundTracks[11];
         bit = 0x800000;
         m = gSound.playing | gSound.paused | gSoundStream.hwVoices;
         if (first != 0 && second != 0) {
@@ -448,7 +448,7 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
     } while (i == 0);
     if (first != 0) {
         soundTrackStart(p, args, bit, first);
-        voiceTakeFromSong(D_80087980, p->voice.hw);
+        voiceTakeFromSong(gSongTracks, p->voice.hw);
     }
     if (second != 0) {
         if (first != 0) {
@@ -456,7 +456,7 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
             bit <<= 1;
         }
         soundTrackStart(p, args, bit, second);
-        voiceTakeFromSong(D_80087980, p->voice.hw);
+        voiceTakeFromSong(gSongTracks, p->voice.hw);
         if (first != 0) {
             p->flags |= TRACK_SECOND;
         }
@@ -464,7 +464,7 @@ void soundStart(SoundArgs *args, u8 *first, u8 *second, s32 keep) {
     gSoundState.changed |= 0x110;
 }
 
-#define OFFSET(i) (D_8008BE1C[i] != 0xFFFF ? D_8008BE28 + D_8008BE1C[i] : 0)
+#define OFFSET(i) (gSoundOffsets[i] != 0xFFFF ? gSoundData + gSoundOffsets[i] : 0)
 /* The commands of a sound: for its two tracks. */
 void soundGetCommands(u8 **first, u8 **second, u32 sound) {
     sound &= 0x3FF;
@@ -500,7 +500,7 @@ void soundsVolumeChanged(void) {
     if (gSound.playing != 0) {
         m = gSound.playing;
         bit = FIRST_SOUND;
-        p = D_80089E40;
+        p = gSoundTracks;
         do {
             if (m & bit) {
                 m ^= bit;
@@ -523,19 +523,19 @@ void songContinueKept(s32 base, s32 restore) {
     SoundState *q;
 
     if (restore == 0) {
-        soundCopy(&D_8008AD48, gSong, sizeof(Song));
-        soundCopy(D_8008BF08, D_80087980, sizeof(D_8008BF08));
+        soundCopy(&gSongKept, gSong, sizeof(Song));
+        soundCopy(gSongKeptTracks, gSongTracks, sizeof(gSongKeptTracks));
     } else {
-        soundSwap(&D_8008AD48, gSong, sizeof(Song));
-        soundSwap(D_8008BF08, D_80087980, sizeof(D_8008BF08));
+        soundSwap(&gSongKept, gSong, sizeof(Song));
+        soundSwap(gSongKeptTracks, gSongTracks, sizeof(gSongKeptTracks));
     }
-    s = D_80087980;
+    s = gSongTracks;
     i = 0x20;
     mask = 1;
     do { /* FAKE: only steers the instruction order */
         p = gSong;
     } while (0);
-    dflt = D_8006B5D4;
+    dflt = gTrackDoesNothing;
     do { /* FAKE: only steers the instruction order */
         old = (s32)p->data;
         p->flags &= ~0x30;
@@ -571,18 +571,18 @@ void songContinueKept(s32 base, s32 restore) {
         mask <<= 1;
     } while (i != 0);
     if (gOldSong != 0) {
-        active = voicesOfMask(D_8008ABF4, gOldSong->tracks & gOldSong->important);
+        active = voicesOfMask(gOldSongTracks, gOldSong->tracks & gOldSong->important);
     } else {
         active = 0;
     }
     k = 0xFFFFFF;
     r = gSong;
     r->noteOff = 0;
-    D_8008AD48.number = 0;
+    gSongKept.number = 0;
     q = &gSound;
     q->noteOff |= ~active & (~(q->playing | gSoundStream.hwVoices) & k);
     gSoundState.changed |= 0x100;
-    if (D_8008E404 & 1) {
+    if (gSoundMode & 1) {
         r->paused = r->tracks;
         r->tracks = 0;
     }
@@ -590,7 +590,7 @@ void songContinueKept(s32 base, s32 restore) {
 
 /* SND_SONG */
 void cmdSong(SoundArgs *args) {
-    if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
+    if (gSongKept.number != 0 && gSongKept.number == args->a2) {
         songContinueKept(args->a0, 0);
     } else {
         songStart((SongFile *)args->a0, -1);
@@ -600,7 +600,7 @@ void cmdSong(SoundArgs *args) {
 
 /* SND_SONG_TRACKS */
 void cmdSongTracks(SoundArgs *args) {
-    if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
+    if (gSongKept.number != 0 && gSongKept.number == args->a2) {
         songContinueKept(args->a0, 0);
     } else {
         songStart((SongFile *)args->a0, args->a3);
@@ -614,12 +614,12 @@ void cmdSongKeep(void) {
         u32 i;
         SoundTrack *c;
 
-        soundCopy(gSong, &D_8008AD48, sizeof(Song));
-        soundCopy(D_80087980, D_8008BF08, sizeof(D_8008BF08));
-        for (i = 0, c = D_8008BF08; i < 32u; i++, c++) {
-            instrumentUseFirst(D_8008AD48.flags, c);
+        soundCopy(gSong, &gSongKept, sizeof(Song));
+        soundCopy(gSongTracks, gSongKeptTracks, sizeof(gSongKeptTracks));
+        for (i = 0, c = gSongKeptTracks; i < 32u; i++, c++) {
+            instrumentUseFirst(gSongKept.flags, c);
         }
-        D_8008AD48.notes &= ~D_8008AD48.cut;
+        gSongKept.notes &= ~gSongKept.cut;
     }
 }
 
@@ -629,10 +629,10 @@ void cmdSongVolume(SoundArgs *args) {
     s32 v;
     if (b->tracks != 0) {
         if (gOldSong == NULL || gOldSong->number == 0) {
-            gOldSong = &D_8008AD48;
-            D_8008ABF4 = D_8008BF08;
-            soundCopy(b, &D_8008AD48, sizeof(Song));
-            soundCopy(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
+            gOldSong = &gSongKept;
+            gOldSongTracks = gSongKeptTracks;
+            soundCopy(b, &gSongKept, sizeof(Song));
+            soundCopy(gSongTracks, gOldSongTracks, sizeof(gSongKeptTracks));
         }
     }
     songStart((SongFile *)args->a0, -1);
@@ -647,16 +647,16 @@ void cmdSongVolume(SoundArgs *args) {
 
 /* SND_SONG_CROSSFADE */
 void cmdSongCrossfade(SoundArgs *args) {
-    if (D_8008AD48.number != 0 && D_8008AD48.number == args->a2) {
+    if (gSongKept.number != 0 && gSongKept.number == args->a2) {
         songContinueKept(args->a0, 1);
-        gOldSong = &D_8008AD48;
-        D_8008ABF4 = D_8008BF08;
+        gOldSong = &gSongKept;
+        gOldSongTracks = gSongKeptTracks;
     } else {
         if (gSong->tracks != 0 && (gOldSong == 0 || gOldSong->number == 0)) {
-            gOldSong = &D_8008AD48;
-            D_8008ABF4 = D_8008BF08;
-            soundCopy(gSong, &D_8008AD48, sizeof(Song));
-            soundCopy(D_80087980, D_8008ABF4, sizeof(D_8008BF08));
+            gOldSong = &gSongKept;
+            gOldSongTracks = gSongKeptTracks;
+            soundCopy(gSong, &gSongKept, sizeof(Song));
+            soundCopy(gSongTracks, gOldSongTracks, sizeof(gSongKeptTracks));
         }
         songStart((SongFile *)args->a0, -1);
         gSong->number = args->a2;
@@ -665,9 +665,9 @@ void cmdSongCrossfade(SoundArgs *args) {
         s32 n = args->a4;
         s32 t = (s32)0xFF808000 / n;
 
-        D_8008BE58.volume = 0x7F8000;
-        D_8008BE58.time = n;
-        D_8008BE58.step = t;
+        gOldSongFade.volume = 0x7F8000;
+        gOldSongFade.time = n;
+        gOldSongFade.step = t;
         gSoundState.mode |= 0x100;
     }
     gSong->volume.w = 0;
@@ -685,7 +685,7 @@ void cmdSongFrom(SoundArgs *args) {
     } else {
         r = args->a3 - 1;
     }
-    D_8008BE18 = r;
+    gSongSkips = r;
 }
 
 /* SND_PLAY_SYSTEM_DATA */
@@ -704,7 +704,7 @@ void cmdPlaySystemData(SoundArgs *args) {
 void cmdPlaySystem(SoundArgs *args) {
     u8 *a;
     u8 *b;
-    u32 n = D_8008E388[args->a0];
+    u32 n = gSoundFollows[args->a0];
     s32 i;
     args->a1 = SOUND_SYSTEM;
     args->a2 = 0x80;
@@ -727,7 +727,7 @@ void cmdPlaySystem(SoundArgs *args) {
 void cmdPlay(SoundArgs *args) {
     u8 *a;
     u8 *b;
-    u32 n = D_8008E388[args->a0];
+    u32 n = gSoundFollows[args->a0];
     s32 i;
     args->a4 = 0;
     soundGetCommands(&a, &b, args->a0);
@@ -799,12 +799,12 @@ void cmdSongSetVolume(SoundArgs *args) {
     if (v == 0 || v == gSong->number) {
         gSong->volume.w = (args->a1 & 0x7F) << 16;
         gSong->volumeTime = 0;
-        songVolumeChanged(gSong, D_80087980);
+        songVolumeChanged(gSong, gSongTracks);
     } else {
         b = gOldSong;
         if (b != NULL && v != 0 && v == b->number) {
             s32 t;
-            SoundTrack *c = D_8008ABF4;
+            SoundTrack *c = gOldSongTracks;
             t = (args->a1 & 0x7F) << 16;
             b->volumeTime = 0;
             b->volume.w = t;
@@ -834,7 +834,7 @@ void cmdSongFade(SoundArgs *args) {
         gSong->volumeTime = n;
         gSong->volume.w = cur;
         gSong->volumeStep = v;
-        songVolumeChanged(gSong, D_80087980);
+        songVolumeChanged(gSong, gSongTracks);
     } else {
         ch = gOldSong;
         if (ch != NULL && song != 0 && song == ch->number) {
@@ -846,7 +846,7 @@ void cmdSongFade(SoundArgs *args) {
             ch->volumeTime = n;
             ch->volume.w = cur;
             ch->volumeStep = v;
-            songVolumeChanged(ch, D_8008ABF4);
+            songVolumeChanged(ch, gOldSongTracks);
         }
     }
 }
@@ -862,10 +862,10 @@ void cmdSongFadeFrom(SoundArgs *args) {
     }
     if (args->a0 == 0 || args->a0 == gSong->number) {
         ch = gSong;
-        tbl = D_80087980;
+        tbl = gSongTracks;
     } else if (gOldSong != NULL && args->a0 != 0 && args->a0 == gOldSong->number) {
         ch = gOldSong;
-        tbl = D_8008ABF4;
+        tbl = gOldSongTracks;
     } else {
         return;
     }
@@ -883,12 +883,12 @@ void cmdSongPan(SoundArgs *args) {
     if (v == 0 || v == gSong->number) {
         gSong->pan.w = (args->a1 & 0x7F) << 16;
         gSong->panTime = 0;
-        songVolumeChanged(gSong, D_80087980);
+        songVolumeChanged(gSong, gSongTracks);
     } else {
         b = gOldSong;
         if (b != NULL && v != 0 && v == b->number) {
             s32 t;
-            SoundTrack *c = D_8008ABF4;
+            SoundTrack *c = gOldSongTracks;
             t = (args->a1 & 0x7F) << 16;
             b->panTime = 0;
             b->pan.w = t;
@@ -914,7 +914,7 @@ void cmdSongPanFade(SoundArgs *args) {
 v /= t;
         p->panStep = v;
 p->panTime = t;
-        songVolumeChanged(p, D_80087980);
+        songVolumeChanged(p, gSongTracks);
     } else {
         p = gOldSong;
         if (p != 0 && args->a0 != 0 && args->a0 == p->number) {
@@ -922,15 +922,15 @@ p->panTime = t;
 v /= t;
                 p->panStep = v;
 p->panTime = t;
-            songVolumeChanged(p, D_8008ABF4);
+            songVolumeChanged(p, gOldSongTracks);
         }
     }
 }
 
 /* SND_MASTER */
 void cmdMaster(SoundArgs *args) {
-    D_8008BE6C = 0;
-    D_8008BF00.w = (u16)args->a0 << 16;
+    gMasterTime = 0;
+    gMasterVolume.w = (u16)args->a0 << 16;
     masterVolumeWrite();
 }
 
@@ -941,9 +941,9 @@ void cmdMasterFade(SoundArgs *args) {
     if (args->a0 != 0) {
         d = args->a0;
     }
-    q = (((u16)args->a1 << 16) - D_8008BF00.w) / d;
-    D_8008BE6C = d;
-    D_8008BE68 = q;
+    q = (((u16)args->a1 << 16) - gMasterVolume.w) / d;
+    gMasterTime = d;
+    gMasterStep = q;
 }
 
 /* SND_MASTER_FADE_FROM */
@@ -955,14 +955,14 @@ void cmdMasterFadeFrom(SoundArgs *args) {
         d = args->a0;
     }
     q = (((u16)args->a2 << 16) - (t = (u16)args->a1 << 16)) / d;
-    D_8008BE6C = d;
-    D_8008BF00.w = t;
-    D_8008BE68 = q;
+    gMasterTime = d;
+    gMasterVolume.w = t;
+    gMasterStep = q;
 }
 
 /* SND_VOLUME */
 void cmdVolume(SoundArgs *args) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 m = gSound.playing;
     u32 bit = FIRST_SOUND;
     u32 i;
@@ -991,7 +991,7 @@ void cmdVolume(SoundArgs *args) {
 
 /* SND_VOLUME_FADE */
 void cmdVolumeFade(SoundArgs *args) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 bit = FIRST_SOUND;
     u32 m = gSound.playing;
     u32 i;
@@ -1027,7 +1027,7 @@ void cmdAllVolume(SoundArgs *args) {
     u32 bit = FIRST_SOUND;
     u32 m = gSound.playing;
     u32 i;
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     for (i = 0; i < NSOUNDS; i++, p++, bit <<= 1) {
         if ((m & bit) && !(p->voices & SOUND_SYSTEM)) {
             p->fade = ((u16)args->a0 & 0x7F) << 8;
@@ -1042,7 +1042,7 @@ void cmdAllVolumeFade(SoundArgs *args) {
     u32 mask = FIRST_SOUND;
     s32 active = gSound.playing;
     u32 i;
-    SoundTrack *ch = D_80089E40;
+    SoundTrack *ch = gSoundTracks;
     s16 n;
     for (i = 0; i < NSOUNDS; i++, ch++, mask <<= 1) {
         if ((active & mask) && !(ch->voices & SOUND_SYSTEM)) {
@@ -1058,7 +1058,7 @@ void cmdAllVolumeFade(SoundArgs *args) {
 
 /* SND_PAN */
 void cmdPan(SoundArgs *args) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 m = gSound.playing;
     u32 bit = FIRST_SOUND;
     u32 i;
@@ -1087,7 +1087,7 @@ void cmdPan(SoundArgs *args) {
 
 /* SND_PAN_FADE */
 void cmdPanFade(SoundArgs *args) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 bit = FIRST_SOUND;
     u32 m = gSound.playing;
     u32 i;
@@ -1123,7 +1123,7 @@ void cmdAllPan(SoundArgs *args) {
     u32 bit = FIRST_SOUND;
     u32 m = gSound.playing;
     u32 i;
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     for (i = 0; i < NSOUNDS; i++, p++, bit <<= 1) {
         if ((m & bit) && !(p->voices & SOUND_SYSTEM)) {
             p->panMove = (u8)args->a0 << 8;
@@ -1140,7 +1140,7 @@ void cmdAllPanFade(SoundArgs *args) {
     u32 i;
     SoundTrack *c;
 
-    for (i = 0, c = D_80089E40; i < NSOUNDS; i++, c++, bit <<= 1) {
+    for (i = 0, c = gSoundTracks; i < NSOUNDS; i++, c++, bit <<= 1) {
         if ((on & bit) && !(c->voices & SOUND_SYSTEM)) {
             s16 k = args->a0 != 0 ? args->a0 : 1;
             s16 t = ((u8)args->a1 << 8) - c->panMove;
@@ -1154,7 +1154,7 @@ void cmdAllPanFade(SoundArgs *args) {
 
 /* SND_PITCH */
 void cmdPitch(SoundArgs *args) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 m = gSound.playing;
     u32 bit = FIRST_SOUND;
     u32 i;
@@ -1183,7 +1183,7 @@ void cmdPitch(SoundArgs *args) {
 
 /* SND_PITCH_FADE */
 void cmdPitchFade(SoundArgs *args) {
-    SoundTrack *t = D_80089E40;
+    SoundTrack *t = gSoundTracks;
     u32 f = gSound.playing;
     u32 m = FIRST_SOUND;
     u32 i;
@@ -1221,7 +1221,7 @@ void cmdPitchFade(SoundArgs *args) {
 /* SND_ALL_PITCH */
 void cmdAllPitch(SoundArgs *args) {
     s32 i;
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     for (i = NSOUNDS; i != 0; i--, p++) {
         if (!(p->voices & SOUND_SYSTEM)) {
             p->pitchChange = (u8)args->a0 << 8;
@@ -1236,7 +1236,7 @@ void cmdAllPitchFade(SoundArgs *args) {
     s32 bit = FIRST_SOUND;
     s32 on = gSound.playing;
     u32 i;
-    SoundTrack *c = D_80089E40;
+    SoundTrack *c = gSoundTracks;
 
     for (i = 0; i < NSOUNDS; i++, c++, bit <<= 1) {
         if ((on & bit) && !(c->voices & SOUND_SYSTEM)) {
@@ -1252,8 +1252,8 @@ void cmdAllPitchFade(SoundArgs *args) {
 /* SND_TEMPO */
 void cmdTempo(SoundArgs *args) {
     s32 v = (s8)args->a0;
-    D_8008ADCA = 0;
-    D_8008E394 = v << 16;
+    gTempoTime = 0;
+    gTempoChange = v << 16;
 }
 
 /* SND_TEMPO_FADE */
@@ -1263,9 +1263,9 @@ void cmdTempoFade(SoundArgs *args) {
     if (args->a0 != 0) {
         d = args->a0;
     }
-    q = (((s8)args->a1 << 16) - D_8008E394) / d;
-    D_8008ADCA = d;
-    D_8008AD44 = q;
+    q = (((s8)args->a1 << 16) - gTempoChange) / d;
+    gTempoTime = d;
+    gTempoStep = q;
 }
 
 /* SND_TEMPO_FADE_FROM. Bug: it tests the wrong argument: a time of 0 frames divides by 0, and from 0 it takes 1 frame. */
@@ -1277,17 +1277,17 @@ void cmdTempoFadeFrom(SoundArgs *args) {
         d = args->a0;
     }
     t = (s8)args->a1 << 16;
-    D_8008E394 = t;
+    gTempoChange = t;
     q = (((s8)args->a2 << 16) - t) / d;
-    D_8008ADCA = d;
-    D_8008AD44 = q;
+    gTempoTime = d;
+    gTempoStep = q;
 }
 
 /* SND_TRANSPOSE */
 void cmdTranspose(SoundArgs *args) {
     s32 v = (s8)args->a0;
-    D_8008ADC8 = 0;
-    D_8008E390 = v << 16;
+    gTransposeTime = 0;
+    gTranspose = v << 16;
 }
 
 /* SND_TRANSPOSE_FADE */
@@ -1297,9 +1297,9 @@ void cmdTransposeFade(SoundArgs *args) {
     if (args->a0 != 0) {
         d = args->a0;
     }
-    q = (((s8)args->a1 << 16) - D_8008E390) / d;
-    D_8008ADC8 = d;
-    D_8008AD40 = q;
+    q = (((s8)args->a1 << 16) - gTranspose) / d;
+    gTransposeTime = d;
+    gTransposeStep = q;
 }
 
 /* SND_TRANSPOSE_FADE_FROM. The same bug. */
@@ -1311,31 +1311,31 @@ void cmdTransposeFadeFrom(SoundArgs *args) {
         d = args->a0;
     }
     t = (s8)args->a1 << 16;
-    D_8008E390 = t;
+    gTranspose = t;
     q = (((s8)args->a2 << 16) - t) / d;
-    D_8008ADC8 = d;
-    D_8008AD40 = q;
+    gTransposeTime = d;
+    gTransposeStep = q;
 }
 
 /* SND_ALL_STOP_SONGS */
 void cmdAllStopSongs(void) {
-    songEnd(gSong, D_80087980, 0);
+    songEnd(gSong, gSongTracks, 0);
     if (gOldSong != NULL) {
-        songEnd(gOldSong, D_8008ABF4, 0);
+        songEnd(gOldSong, gOldSongTracks, 0);
     }
 }
 
 /* SND_SONG_STOP */
 void cmdSongStop(SoundArgs *args) {
-    songEnd(gSong, D_80087980, args->a0);
+    songEnd(gSong, gSongTracks, args->a0);
     if (gOldSong != NULL && args->a0 != 0) {
-        songEnd(gOldSong, D_8008ABF4, args->a0);
+        songEnd(gOldSong, gOldSongTracks, args->a0);
     }
 }
 
 /* SND_ALL_STOP_SOUNDS */
 void cmdAllStopSounds(void) {
-    SoundTrack *p = D_80089E40;
+    SoundTrack *p = gSoundTracks;
     u32 bit = FIRST_SOUND;
     u32 i;
     for (i = 0; i < NSOUNDS; i++, p++, bit <<= 1) {
@@ -1351,9 +1351,9 @@ void cmdAllStopSounds(void) {
 /* SND_STEREO */
 void cmdStereo(void) {
     gSoundState.mode = 1;
-    songVolumeChanged(gSong, D_80087980);
+    songVolumeChanged(gSong, gSongTracks);
     if (gOldSong != NULL) {
-        songVolumeChanged(gOldSong, D_8008ABF4);
+        songVolumeChanged(gOldSong, gOldSongTracks);
     }
     soundsVolumeChanged();
 }
@@ -1361,9 +1361,9 @@ void cmdStereo(void) {
 /* SND_MONO */
 void cmdMono(void) {
     gSoundState.mode = 2;
-    songVolumeChanged(gSong, D_80087980);
+    songVolumeChanged(gSong, gSongTracks);
     if (gOldSong != NULL) {
-        songVolumeChanged(gOldSong, D_8008ABF4);
+        songVolumeChanged(gOldSong, gOldSongTracks);
     }
     soundsVolumeChanged();
 }
@@ -1372,8 +1372,8 @@ void cmdMono(void) {
 void cmdMuteTracks(SoundArgs *args) {
     u32 i;
     SoundTrack *p;
-    D_8008BF04 = args->a0;
-    for (i = 0, p = D_80087980; i < 32; i++, p++) {
+    gMutedTracks = args->a0;
+    for (i = 0, p = gSongTracks; i < 32; i++, p++) {
         p->voice.changed |= VOICE_VOLUME;
     }
 }
@@ -1409,7 +1409,7 @@ void cmdPauseSong(void) {
             b->paused = t;
         }
     }
-    D_8008E404 |= 1;
+    gSoundMode |= 1;
 }
 
 /* SND_RESUME_SONG */
@@ -1420,7 +1420,7 @@ void cmdResumeSong(void) {
     if (gSong->paused != 0) {
         m = gSong->paused;
         bit = 1;
-        p = D_80087980;
+        p = gSongTracks;
         do {
             if (m & bit) {
                 m &= ~bit;
@@ -1437,7 +1437,7 @@ void cmdResumeSong(void) {
         }
         gSoundState.changed |= 0x100;
     }
-    D_8008E404 &= ~1;
+    gSoundMode &= ~1;
 }
 
 /* SND_PAUSE_SOUNDS */
@@ -1449,7 +1449,7 @@ void cmdPauseSounds(void) {
         SoundTrack *p;
         s32 ch;
         m = gSound.playing;
-        p = D_80089E40;
+        p = gSoundTracks;
         bit = FIRST_SOUND;
         for (i = 0; i < NSOUNDS; i++, p++, bit <<= 1) {
             if ((m & bit) && (p->voices & SOUND_SYSTEM)) {
@@ -1472,7 +1472,7 @@ void cmdPauseSounds(void) {
             ch++;
         }
     }
-    D_8008E404 |= 2;
+    gSoundMode |= 2;
 }
 
 /* SND_RESUME_SOUNDS */
@@ -1483,7 +1483,7 @@ void cmdResumeSounds(void *arg0) {
     if (gSound.paused != 0) {
         m = gSound.paused;
         bit = FIRST_SOUND;
-        p = D_80089E40;
+        p = gSoundTracks;
         do {
             if (m & bit) {
                 m &= ~bit;
@@ -1497,7 +1497,7 @@ void cmdResumeSounds(void *arg0) {
         gSound.playing |= m;
         gSoundState.changed |= 0x100;
     }
-    D_8008E404 &= ~2;
+    gSoundMode &= ~2;
 }
 
 /* SND_PAUSE_STREAM */
@@ -1528,7 +1528,7 @@ void cmdResumeStream(void) {
 void cmdAllFadeOut(SoundArgs *args) {
     u32 i;
     for (i = 0; i < NSOUNDS; i++) {
-        D_80089E08[i] = (s16)D_80089E40[i].fade >> 8;
+        gSoundVolumesBefore[i] = (s16)gSoundTracks[i].fade >> 8;
     }
     args->a1 = 0;
     cmdAllVolumeFade(args);
@@ -1550,7 +1550,7 @@ void cmdAllFadeIn(SoundArgs *args) {
         gSoundState.flags &= ~0x10000;
         cmdResumeSounds(args);
         mask = FIRST_SOUND;
-        ch = D_80089E40;
+        ch = gSoundTracks;
         n = 1;
         active = gSound.playing;
         if (args->a0 != 0) {
@@ -1558,7 +1558,7 @@ void cmdAllFadeIn(SoundArgs *args) {
         }
         for (i = 0; i < NSOUNDS; i++, ch++, mask <<= 1) {
             if ((active & mask) && !(ch->voices & SOUND_SYSTEM)) {
-                ch->fadeStep = (s16)((D_80089E08[i] << 8) + 0x80) / n;
+                ch->fadeStep = (s16)((gSoundVolumesBefore[i] << 8) + 0x80) / n;
                 ch->fade = 0;
                 ch->fadeTime = n;
             }
@@ -1586,19 +1586,19 @@ s32 soundCommand(u32 command) {
     s32 ret = 0;
     SoundArgs *a;
     s32 *q;
-    DisableEvent(D_8006B4E0);
+    DisableEvent(gSoundEvent);
     command &= 0xFF;
-    a = &D_8008BDD0;
+    a = &gSoundCommandArgs;
     switch (command) {
     case SND_DOUBLE_BAR:
-        D_8008E404 ^= 0x100;
+        gSoundMode ^= 0x100;
         break;
     case SND_SONG:
     case SND_SONG_FROM:
     case SND_SONG_TRACKS:
     case SND_SONG_VOLUME:
     case SND_SONG_CROSSFADE:
-        q = D_8008BEE0;
+        q = gSoundArgs;
         if (soundFileCheck((void *)q[0]) == 0) {
             ret = q[0];
             if (gSong->number != ((SongFile *)ret)->number || (gOldSong != NULL && gOldSong->number != gSong->number)) {
@@ -1633,43 +1633,43 @@ s32 soundCommand(u32 command) {
         }
         break;
     case SND_SPEED:
-        a->a0 = D_8008BEE0[0];
-        D_8006C16C[SND_TEMPO](a);
+        a->a0 = gSoundArgs[0];
+        gSoundCommands[SND_TEMPO](a);
         command = SND_TRANSPOSE;
         break;
     case SND_SPEED_FADE:
-        a->a0 = D_8008BEE0[0];
-        a->a1 = D_8008BEE0[1];
-        D_8006C16C[SND_TEMPO_FADE](a);
+        a->a0 = gSoundArgs[0];
+        a->a1 = gSoundArgs[1];
+        gSoundCommands[SND_TEMPO_FADE](a);
         command = SND_TRANSPOSE_FADE;
         break;
     case SND_SPEED_FADE_FROM:
-        a->a0 = D_8008BEE0[0];
-        a->a1 = D_8008BEE0[1];
-        a->a2 = D_8008BEE0[2];
-        D_8006C16C[SND_TEMPO_FADE_FROM](a);
+        a->a0 = gSoundArgs[0];
+        a->a1 = gSoundArgs[1];
+        a->a2 = gSoundArgs[2];
+        gSoundCommands[SND_TEMPO_FADE_FROM](a);
         command = SND_TRANSPOSE_FADE_FROM;
         break;
     case SND_PAUSE:
-        D_8006C16C[SND_PAUSE_SONG](a);
-        D_8006C16C[SND_PAUSE_SOUNDS](a);
+        gSoundCommands[SND_PAUSE_SONG](a);
+        gSoundCommands[SND_PAUSE_SOUNDS](a);
         command = SND_PAUSE_STREAM;
         break;
     case SND_RESUME:
-        D_8006C16C[SND_RESUME_SONG](a);
-        D_8006C16C[SND_RESUME_SOUNDS](a);
+        gSoundCommands[SND_RESUME_SONG](a);
+        gSoundCommands[SND_RESUME_SOUNDS](a);
         command = SND_RESUME_STREAM;
         break;
     default:
-        a->a0 = D_8008BEE0[0];
-        a->a1 = D_8008BEE0[1];
-        a->a2 = D_8008BEE0[2];
-        a->a3 = D_8008BEE0[3];
-        a->a4 = D_8008BEE0[4];
-        a->a5 = D_8008BEE0[5];
+        a->a0 = gSoundArgs[0];
+        a->a1 = gSoundArgs[1];
+        a->a2 = gSoundArgs[2];
+        a->a3 = gSoundArgs[3];
+        a->a4 = gSoundArgs[4];
+        a->a5 = gSoundArgs[5];
         break;
     }
-    D_8006C16C[command](a);
-    EnableEvent(D_8006B4E0);
+    gSoundCommands[command](a);
+    EnableEvent(gSoundEvent);
     return ret;
 }

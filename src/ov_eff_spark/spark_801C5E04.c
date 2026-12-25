@@ -44,7 +44,7 @@ typedef struct {
 } Bn;
 
 extern s32 gDepthShift;
-extern s16 D_800A1288;
+extern s16 gScriptSharedVars;
 extern u8 D_801C78CC[];
 extern s32 D_801C7914;
 extern s32 D_801C7940[];
@@ -508,7 +508,7 @@ s32 chainAttack(s32 k) {
         chainStretch(gChains[k].trail, gChains[k].w10, 0, &s);
         return 0;
     }
-    if (D_800A1288 != 0) {
+    if (gScriptSharedVars != 0) {
         chainCurrentRun(k);
     }
     gChains[k].wC += gFrames;
@@ -568,7 +568,7 @@ void chainCurrentRun(s32 a) {
             timelineStartNow(resourceData(h), h->name);
         }
         if (a == D_801C79C0 - 1) {
-            D_800A1288 = 0;
+            gScriptSharedVars = 0;
         }
         D_801C7940[a] = 2;
     }

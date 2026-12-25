@@ -49,7 +49,7 @@ void menuMain(s32 mode) {
     if (mode == 4) {
         gMenuKind = 3;
     }
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
     d = &gDrawBuffers[1];
@@ -140,7 +140,7 @@ void menuMain(s32 mode) {
     }
     menuEmpty();
     gDepthShift = 2;
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
     if (gMenuGameLoaded == 0 && gSave.h2310[0xB8]) {
         gSave.chars[gSave.b2DE4[0]].portrait = gRealPortrait0;
         gSave.chars[gSave.b2DE4[1]].portrait = gRealPortrait1;
@@ -204,8 +204,8 @@ void menuLoop(void) {
     s32 mode = 0;
     s32 k;
 
-    if (D_80071C78 & 1) {
-        gMenu.item = D_800641B4;
+    if (gSaveSettings & 1) {
+        gMenu.item = gMenuItemLast;
     } else {
         gMenu.item = 0;
     }
@@ -223,7 +223,7 @@ void menuLoop(void) {
         ClearOTagR(gMenuBuffer->ot, 0x200);
         packetBufferUse(i);
         gOt = gMenuBuffer->ot;
-        D_8007EDFC = gMenuBuffer->ot;
+        gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
@@ -334,7 +334,7 @@ void menuLoop(void) {
     DrawSync(0);
     ResetGraph(1);
     packetBuffersFree();
-    D_800641B4 = gMenu.item;
+    gMenuItemLast = gMenu.item;
 }
 
 /* Nothing; called when the menu has been left. */
@@ -492,7 +492,7 @@ void startScreen(void) {
     s32 i, k;
     DrawBuffer *b;
 
-    D_800641B8 = 0;
+    gCardBlockLast = 0;
     settingsReset();
     settingsUse(0);
     DrawSync(0);
@@ -522,7 +522,7 @@ void startScreen(void) {
         ClearOTagR(gMenuBuffer->ot, 0x100);
         packetBufferUse(i);
         gOt = gMenuBuffer->ot;
-        D_8007EDFC = gMenuBuffer->ot;
+        gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
@@ -715,8 +715,8 @@ void menuSavePoint(void) {
     s32 i;
 
     cb[0] = menuShowPicture;
-    if (D_80071C78 & 1) {
-        gMenu.item = D_800641B4;
+    if (gSaveSettings & 1) {
+        gMenu.item = gMenuItemLast;
     } else {
         gMenu.item = 0;
     }
@@ -742,7 +742,7 @@ void menuSavePoint(void) {
         ClearOTagR(gMenuBuffer->ot, 0x200);
         packetBufferUse(i);
         gOt = gMenuBuffer->ot;
-        D_8007EDFC = gMenuBuffer->ot;
+        gOtFront = gMenuBuffer->ot;
         dbgSetOt(gMenuBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
@@ -768,7 +768,7 @@ void menuSavePoint(void) {
     DrawSync(0);
     ResetGraph(1);
     packetBuffersFree();
-    D_800641B4 = gMenu.item;
+    gMenuItemLast = gMenu.item;
 }
 
 /* Copies 15 rows of 8 bytes from block `blk` of the buffer at gMenuExtraLetters (+0x40) into a 64-byte
@@ -1545,7 +1545,7 @@ void menuPortraitRestore(void) {
 
 /* Text b of table a: table 1 is the names in the save data, the others are in the archive. */
 u8 *menuArchiveText(s32 a, s32 b) {
-    u8 *base = D_8005783C;
+    u8 *base = gTextArchive;
     u8 *t;
 
     if (a == 1) {
@@ -1978,7 +1978,7 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
         menuDrawPart(0x42, 0x188, gMenuWindowParts[0], 0x13, ot, 0, 0x808080);
         formatText(buf, "%2d", (s16)gSave.h30AC < 100 ? (s16)gSave.h30AC : 99);
         menuDrawDigitsWhite(0x4E, 0x188, buf, ot);
-        s = (u32)D_8006B488 / 60;
+        s = (u32)gPlayTime / 60;
         m = s / 60;
         s = s % 60;
         h = m / 60;
@@ -3621,10 +3621,10 @@ void statusPageInit(void) {
     if (gSave.b2DE4[gMenu.w14] == 0x19 || gSave.b2DE4[gMenu.w14] == 0x16 || gSave.b2DE4[gMenu.w14] == 0xB || gSave.b2DE4[gMenu.w14] == 0x25) {
         gMenuActor->held[0].model->flags = MODEL_HIDDEN;
     }
-    D_800A1210.vx = 1000;
-    D_800A1210.vy = -700;
-    D_800A1210.vz = 300;
-    VectorNormalSS(&D_800A1210, &D_800A1210);
+    gLightDirection.vx = 1000;
+    gLightDirection.vy = -700;
+    gLightDirection.vz = 300;
+    VectorNormalSS(&gLightDirection, &gLightDirection);
     s = strtok((u8 *)txt, "\n");
     gStatusTextLines = 0;
     for (; s != 0; s = strtok(0, "\n")) {
@@ -3654,7 +3654,7 @@ void statusPageInit(void) {
     gMenu.delay = 0;
     actorPlainOn();
     toolsNotify(1);
-    gStatusFinderBefore = D_8006B1FC;
+    gStatusFinderBefore = gCasterFinder;
     memClear(&gStatusCaster, 0x30);
     gStatusCaster.actor = gMenuActor;
     gStatusCaster.w14 &= ~0x80;
@@ -3741,9 +3741,9 @@ void statusDraw(void) {
     gCameraMatrix->t[0] = gStatusCamera.vx + 0x64;
     gCameraMatrix->t[1] = gStatusCamera.vy + 0x1F4;
     gCameraMatrix->t[2] = gStatusDistance;
-    D_800A1218.vx = (rsin(gStatusAngleY) * gStatusDistance) >> 12;
-    D_800A1218.vy = (rcos(gStatusAngleY) * gStatusDistance) >> 12;
-    D_800A1218.vz = 0;
+    gEyePlace.vx = (rsin(gStatusAngleY) * gStatusDistance) >> 12;
+    gEyePlace.vy = (rcos(gStatusAngleY) * gStatusDistance) >> 12;
+    gEyePlace.vz = 0;
     gActorCamera = gCameraMatrix;
     actorSetMotionSpeed(gMenuActor, gFrames * 64);
     if (gStatusMotionOn) {
@@ -3975,9 +3975,9 @@ s32 statusPage(s32 arg) {
         menuPictureOff();
         return 2;
     }
-    if (gDevMachine | D_8006B456) {
+    if (gDevMachine | gDevEndlessElements) {
         formatText(buf, "%4d", gStatusDistance);
-        menuDrawDigitsWhite(0x10, 0x10, buf, D_8007EDFC);
+        menuDrawDigitsWhite(0x10, 0x10, buf, gOtFront);
     }
     return 0;
 }
@@ -7380,14 +7380,14 @@ s32 settingsHasMotors(void) {
 
 /* Does the controller have sticks? */
 s32 settingsHasSticks(void) {
-    return D_8007E9FC != 0;
+    return gPadHasSticks != 0;
 }
 
 /* Is setting a0 on? */
 s32 settingsGet(s32 a0) {
     Table8 t = gSettingBits;
 
-    return D_80071C78 & t.w[a0];
+    return gSaveSettings & t.w[a0];
 }
 
 /* Change setting a0. */
@@ -7403,16 +7403,16 @@ void buttonsSet(s32 a0, s32 a1, s32 a2) {
 
     switch (a0) {
     case 0:
-        p = &D_800641A4;
+        p = &gButtonsField;
         break;
     case 1:
-        p = &D_800641AC;
+        p = &gButtonsBattle;
         break;
     case 2:
-        p = &D_800641A8;
+        p = &gButtonsFieldMore;
         break;
     case 3:
-        p = &D_800641B0;
+        p = &gButtonsBattleMore;
         break;
     }
     *p = (*p & ~(0xF << (a1 * 4))) | ((a2 & 0xF) << (a1 * 4));
@@ -7430,12 +7430,12 @@ void buttonsSwap(s32 a0, s32 a1, s32 a2) {
 void buttonsDefault(s32 arg0) {
     switch (arg0) {
     case 0:
-        D_800641A4 = 0x76543201;
-        D_800641AC = 0x3210;
+        gButtonsField = 0x76543201;
+        gButtonsBattle = 0x3210;
         return;
     case 1:
-        D_800641A8 = 0x76543201;
-        D_800641B0 = 0x3210;
+        gButtonsFieldMore = 0x76543201;
+        gButtonsBattleMore = 0x3210;
         return;
     }
 }
@@ -7444,14 +7444,14 @@ void buttonsDefault(s32 arg0) {
 void settingsPageInit(void) {
     menuClearOffsets();
     menuPortraitKeep(0);
-    gMenu.w7C[0x24] = menuUploadText(gFrameNamesJapanese[D_8007E7A4], 0x24);
+    gMenu.w7C[0x24] = menuUploadText(gFrameNamesJapanese[gWindowFrame], 0x24);
     gMenu.frames = 0;
     gMenu.w28 = 0;
     gMenu.w20 = 0;
     gMenu.w30[0] = 0;
     gMenuBrightness = 0x80;
     gMenu.page = 0;
-    if (D_8006B43D)
+    if (gVibrationOn)
         gSave.w30B0 |= 0x400;
     else
         gSave.w30B0 &= ~0x400;
@@ -7550,7 +7550,7 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
     c.r = 0x80;
     c.g = 0x80;
     c.b = 0x80;
-    colorDarken(D_8007E7A4, &c.r, &c.g, &c.b);
+    colorDarken(gWindowFrame, &c.r, &c.g, &c.b);
     d.r = (c.r * 255) / 128;
     d.g = (c.g * 255) / 128;
     d.b = (c.b * 255) / 128;
@@ -7625,8 +7625,8 @@ void settingsDrawPreview(s32 x) {
     if (gFrameChanging == 0) {
         w = menuTextWidth(menuMessage(gMenuTexts, 0x5B));
         menuDrawText(menuMessage(gMenuTexts, 0x5B), q + ctr(w), 0x14A, 0x808080);
-        w = menuTextWidth(menuMessage(gMenuTexts, D_8007E7A4 + 0x5C));
-        menuDrawText(menuMessage(gMenuTexts, D_8007E7A4 + 0x5C), q + ctr(w), 0x162, 0x808080);
+        w = menuTextWidth(menuMessage(gMenuTexts, gWindowFrame + 0x5C));
+        menuDrawText(menuMessage(gMenuTexts, gWindowFrame + 0x5C), q + ctr(w), 0x162, 0x808080);
     }
     settingsDrawLoading(x + 0x14A, 0x172);
     settingsDrawWindow(x + 0xB2, 0x11A, 0xC0, 0x80);
@@ -8030,9 +8030,9 @@ s32 settingsPage(void) {
     switch (gMenu.page) {
     case 0:
         if (settingsGet(4)) {
-            D_800641C4 = 0;
+            gButtonsStandard = 0;
         } else {
-            D_800641C4 = 1;
+            gButtonsStandard = 1;
         }
         if (settingsGet(0)) {
             soundSetMono(1);
@@ -8053,7 +8053,7 @@ s32 settingsPage(void) {
             if (gMenu.w30[0] == 4 && settingsGet(4)) {
                 menuPlaySound(8);
                 gMenu.page = 2;
-                D_800641C0 = 1;
+                gButtonsUnmapped = 1;
             }
         }
         if (gMenu.w30[0] == 6 && !settingsHasMotors()) {
@@ -8101,7 +8101,7 @@ s32 settingsPage(void) {
                 settingsUse(1);
                 gMenuLeavesPage = 1;
                 gMenu.item = 4;
-                D_800641C0 = 0;
+                gButtonsUnmapped = 0;
                 return 1;
             }
             goto dec;
@@ -8124,26 +8124,26 @@ s32 settingsPage(void) {
         if ((PAD.repeat & PAD_LEFT) && gFrameChanging == 0) {
             menuPlaySound(1);
             do {
-                if (D_8007E7A4 == 0) {
-                    D_8007E7A4 = 14;
+                if (gWindowFrame == 0) {
+                    gWindowFrame = 14;
                 } else {
-                    D_8007E7A4--;
+                    gWindowFrame--;
                 }
-            } while (!((gSave.h37C4 >> D_8007E7A4) & 1));
-            settingsFrameLoad(D_8007E7A4);
+            } while (!((gSave.h37C4 >> gWindowFrame) & 1));
+            settingsFrameLoad(gWindowFrame);
             gFrameChanging = 1;
             gFrameChangeStep = 2;
         }
         if ((PAD.repeat & PAD_RIGHT) && gFrameChanging == 0) {
             menuPlaySound(1);
             do {
-                if (D_8007E7A4 == 14) {
-                    D_8007E7A4 = 0;
+                if (gWindowFrame == 14) {
+                    gWindowFrame = 0;
                 } else {
-                    D_8007E7A4++;
+                    gWindowFrame++;
                 }
-            } while (!((gSave.h37C4 >> D_8007E7A4) & 1));
-            settingsFrameLoad(D_8007E7A4);
+            } while (!((gSave.h37C4 >> gWindowFrame) & 1));
+            settingsFrameLoad(gWindowFrame);
             gFrameChanging = 1;
             gFrameChangeStep = 0;
         }
@@ -8166,7 +8166,7 @@ s32 settingsPage(void) {
         if ((PAD.pressed & 0x800) && !(PAD.held & 0xF7FF)) {
             menuPlaySound(8);
             gMenu.page = 0;
-            D_800641C0 = 0;
+            gButtonsUnmapped = 0;
             break;
         }
         if (PAD.pressed & 0x100) {
@@ -8318,9 +8318,9 @@ void cardPageInit(void) {
     gCardPortraitFiles[0] = memAlloc(0x1220, 0, 6);
     gCardPortraitFiles[1] = memAlloc(0x1220, 0, 6);
     gCardPortraitFiles[2] = memAlloc(0x1220, 0, 6);
-    if (D_80071C78 & 1) {
-        gCardBlock = D_800641B8;
-        gCard = D_800641BC;
+    if (gSaveSettings & 1) {
+        gCardBlock = gCardBlockLast;
+        gCard = gCardLast;
     } else {
         gCardBlock = 0;
         gCard = 0;
@@ -8351,12 +8351,12 @@ void cardPageRestoreVram(void) {
 
 /* Collect the buttons at each VSync too: saving and loading take long. */
 void cardButtonsOn(void) {
-    D_8006B458 = 1;
-    D_8007E9FD = 0;
-    D_8007EE08 = 0;
+    gVblankReadsButtons = 1;
+    gPadVibration = 0;
+    gVblankButtons = 0;
 }
 
 /* Stop that. */
 void cardButtonsOff(void) {
-    D_8006B458 = 0;
+    gVblankReadsButtons = 0;
 }

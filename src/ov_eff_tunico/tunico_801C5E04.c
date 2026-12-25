@@ -59,7 +59,7 @@ s32 programMain(s32 mode, EffectMsg *arg1) {
 
 /* Used in place of the usual caster finder while the effect runs. */
 BattleChar *replacedCaster(s32 index) {
-    D_8006B479 = 1;
+    gProgramKind = 1;
     if (index < 0) {
         return otherCaster();
     }
@@ -71,7 +71,7 @@ BattleChar *replacedCaster(s32 index) {
 
 /* Used in place of the usual target finder while the effect runs. */
 BattleChar *replacedTarget(s32 index) {
-    D_8006B479 = 1;
+    gProgramKind = 1;
     if (index < 0) {
         return otherTarget();
     }
@@ -96,8 +96,8 @@ void programStart(void) {
     p.vx = e.t[0];
     p.vy = e.t[1];
     p.vz = e.t[2];
-    D_801C6F14 = D_8006B1F8;
-    D_801C6F10 = D_8006B1FC;
+    D_801C6F14 = gTargetFinder;
+    D_801C6F10 = gCasterFinder;
     while (lookupTarget(D_801C68CC) != 0) {
         D_801C6C10[D_801C68CC] = *lookupTarget(D_801C68CC);
         D_801C68CC++;
@@ -137,7 +137,7 @@ void suckIn(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
-  temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
+  temp_s1 = fileFindResource(0x14, 0, (gEffectFile->flags) & 0x3F);
   temp_v0 = taskAllocMust(0x14, suckInTask);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);

@@ -6,12 +6,15 @@
  */
 /* Scratchpad RAM (0x1F800000-0x1F8003FF) variables the game addresses by symbol.
  * (This file is linked into the overlays too.) */
-D_1F800000 = 0x1F800000;
+gGteShift = 0x1F800000;
 gScriptObject = 0x1F800004;
 gTaskMemory = 0x1F800008;
 gPacketEnd = 0x1F80000C;
 gFrames = 0x1F800010;
 gPacket = 0x1F800014;
+/* Two variables of the main EXE that lie between its functions. Not in symbol_addrs.txt: splat would cut the function there. */
+gProgramRestarted = 0x80042AE4;
+gBigStackTop = 0x80043A20;
 /* hardware register: DMA channel 1 (movie decoder output) control */
 D_1F801098 = 0x1F801098;
 /* Main EXE function that splat calls particleTask in the overlays that only take its address.

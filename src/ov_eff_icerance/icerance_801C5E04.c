@@ -38,9 +38,9 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 
 /* A particle that flies against its speed. */
 void particleFlyBack(Particle *m) {
-    s32 a = (m->vx << D_1F800000) * gFrames;
-    s32 b = (m->vy << D_1F800000) * gFrames;
-    s32 c = (m->vz << D_1F800000) * gFrames;
+    s32 a = (m->vx << gGteShift) * gFrames;
+    s32 b = (m->vy << gGteShift) * gFrames;
+    s32 c = (m->vz << gGteShift) * gFrames;
 
     m->x -= a;
     m->y -= b;

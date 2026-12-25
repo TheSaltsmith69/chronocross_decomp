@@ -20,7 +20,7 @@ void shopMain(s32 mode) {
     DRAWENV *d1;
 
     gShopNumber = mode;
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
     d1 = &gDrawBuffers[1].draw;
@@ -84,7 +84,7 @@ void shopMain(s32 mode) {
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     shopLoadTables(mode);
     shopLoop(mode);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 /* The trader, as shopMain. */
@@ -93,7 +93,7 @@ void traderMain(s32 mode) {
     DRAWENV *d1;
 
     gShopNumber = mode;
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
     d1 = &gDrawBuffers[1].draw;
@@ -157,7 +157,7 @@ void traderMain(s32 mode) {
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     traderLoadTables(mode);
     traderLoop(mode);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 /* The smith, as shopMain. */
@@ -166,7 +166,7 @@ void smithMain(s32 mode) {
     DRAWENV *d1;
 
     gShopNumber = mode;
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     SetDefDrawEnv(&gDrawBuffers[0].draw, 0, 0, 0x200, 0x1C0);
     SetDefDispEnv(&gDrawBuffers[0].disp, 0, 0, 0x200, 0x1C0);
     d1 = &gDrawBuffers[1].draw;
@@ -230,7 +230,7 @@ void smithMain(s32 mode) {
     gMenuTexts = resourceData(resourceFind(7, 0x7373656D)); /* "mess" */
     smithLoadTables(mode);
     smithLoop(mode);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 /* Show the picture that is ready; run at each VSync. */
@@ -297,7 +297,7 @@ void shopLoop(s32 mode) {
         ClearOTagR(gShopBuffer->ot, 0x100);
         packetBufferUse(i);
         gOt = gShopBuffer->ot;
-        D_8007EDFC = gShopBuffer->ot;
+        gOtFront = gShopBuffer->ot;
         dbgSetOt(gShopBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
@@ -1289,7 +1289,7 @@ void traderLoop(s32 mode) {
         ClearOTagR(gTraderBuffer->ot, 0x100);
         packetBufferUse(i);
         gOt = gTraderBuffer->ot;
-        D_8007EDFC = gTraderBuffer->ot;
+        gOtFront = gTraderBuffer->ot;
         dbgSetOt(gTraderBuffer->ot + 2);
         cameraUse(&m);
         frameUpdate();
@@ -2016,7 +2016,7 @@ void smithLoop(s32 mode) {
         ClearOTagR(gSmithBuffer->ot, 0x100);
         packetBufferUse(i);
         gOt = gSmithBuffer->ot;
-        D_8007EDFC = gSmithBuffer->ot;
+        gOtFront = gSmithBuffer->ot;
         dbgSetOt(&gSmithBuffer->ot[2]);
         cameraUse(&m);
         frameUpdate();
@@ -4026,7 +4026,7 @@ void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
 
 /* Text b of group a in the archive, group 1: name of a character. */
 u8 *shopArchiveText(s32 a, s32 b) {
-    u8 *base = D_8005783C;
+    u8 *base = gTextArchive;
     u8 *t;
 
     if (a == 1) {
@@ -4189,7 +4189,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
         formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
-        sec = (u32)D_8006B488 / 60;
+        sec = (u32)gPlayTime / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;
@@ -4284,7 +4284,7 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
         shopDrawPart(0x42, 0x188, gShopWindowParts[0], 0x13, pri, 0, 0x808080);
         formatText(buf, gFormatStars, ((s16)gSave.h30AC < 100) ? ((s16)gSave.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
-        sec = (u32)D_8006B488 / 60;
+        sec = (u32)gPlayTime / 60;
         min = sec / 60;
         sec = sec % 60;
         hr = min / 60;

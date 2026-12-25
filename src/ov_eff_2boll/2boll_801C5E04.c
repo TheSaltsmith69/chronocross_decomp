@@ -121,7 +121,7 @@ typedef struct {
     u16 uv2, uv3, i0, i1, i2, i3;
 } Face4_2;
 
-extern u8 D_8006B30C;
+extern u8 gFogOn;
 extern s32 gDepthShift;
 extern SVECTOR D_801C8568;
 extern s32 D_801C8570;
@@ -577,7 +577,7 @@ void programEnd(void) {
 }
 
 /* Run an object's command list (a count, then 8-byte commands): types 0x34 and 0x3C go to one
- * pair of handlers or the other depending on D_8006B30C. */
+ * pair of handlers or the other depending on gFogOn. */
 void wavyGroundDraw(Obj *obj, u32 *arg1) {
     Cmd *c;
     SVECTOR *work;
@@ -586,7 +586,7 @@ void wavyGroundDraw(Obj *obj, u32 *arg1) {
 
     c = obj->list;
     work = obj->work;
-    if (D_8006B30C != 0) {
+    if (gFogOn != 0) {
         n = *(s32 *)c;
         c = (Cmd *)((s32 *)c + 1);
         for (; n != 0; c++, n--) {

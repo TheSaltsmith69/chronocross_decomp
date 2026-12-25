@@ -176,9 +176,9 @@ void partyMenuNameMake(s32 a) {
         if (*s < 0x20) {
             break;
         }
-        gPickLetterWidths[i] = D_80072580[*s - 0x20];
+        gPickLetterWidths[i] = gLetterWidths[*s - 0x20];
         t = *s++ - 0x20;
-        g = &D_8007E6D0[t];
+        g = &gFieldFont[t];
         for (j = 0; j < 0x60; j++) {
             gPickLetterImages[i][j] = 0;
         }
@@ -627,7 +627,7 @@ void partyMenuListRun(u32 *ot) {
         }
     }
     addPrim(ot, &gPickListAreas[gBufferIndex]);
-    SetGeomScreen(D_8006B230);
+    SetGeomScreen(gCameraLens);
     if (gParty[gPickSlot] != 0xFF) {
         POLY_FT4 *p = gPickPortraitInSlot;
         POLY_FT4 *q = &p[gBufferIndex];
@@ -875,7 +875,7 @@ void partyMenuRun(void) {
     gPickSlot = 0;
     gPickState = 0;
     st = 0;
-    D_8006B3E8 = 3;
+    gRepeatMask = 3;
     gPickCharacter = gParty[0];
     while (1) {
         screenBufferSwap();
@@ -987,10 +987,10 @@ void partyMenuRun(void) {
         }
         partyModelLoad(gParty[i], i);
         filesWait(0);
-        *(ModelData *)gCharSlots[gLoadingSlot].model = *(ModelData *)D_8007E6D8[gLoadingSlot];
-        memFree(D_8007E6D8[gLoadingSlot]);
-        imageClutLoad(D_8007E778[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
-        memFree(D_8007E778[gLoadingSlot]);
+        *(ModelData *)gCharSlots[gLoadingSlot].model = *(ModelData *)gPartyModelFiles[gLoadingSlot];
+        memFree(gPartyModelFiles[gLoadingSlot]);
+        imageClutLoad(gPartyMotionFiles[gLoadingSlot], gCharSlots[gLoadingSlot].x, gCharSlots[gLoadingSlot].y, gCharSlots[gLoadingSlot].clutX, gCharSlots[gLoadingSlot].clutY);
+        memFree(gPartyMotionFiles[gLoadingSlot]);
         partyModelReady(gLoadingSlot);
         gPartyModelLoading = 0;
         partyObjectStart(gLoadingCharacter);
@@ -1014,7 +1014,7 @@ void partyMenuRun(void) {
     SetDispMask(0);
     vramClear(0, 0, 0x280, 0xE0);
     vramClear(0, 0x100, 0x280, 0xE0);
-    D_8006B3E8 = 0;
+    gRepeatMask = 0;
     gPartyScreenOpen = 0;
     while (areaThirdFileReady() == -1) {
     }

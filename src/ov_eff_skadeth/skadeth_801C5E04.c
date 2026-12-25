@@ -88,7 +88,7 @@ typedef struct {
 } T5_2;
 
 extern s32 gDepthShift;
-extern s32 D_800A125C;
+extern s32 gMostVerts;
 extern s32 D_801C8B38;
 extern u8 D_801C8B3C[];
 VECTOR *particleMakeAll(s32);
@@ -307,7 +307,7 @@ void dissolveDraw(Actor *o, s32 near, s32 range) {
     T4 *q4;
     T5 *q5;
 
-    pts = memAlloc(D_800A125C * 8, 1, 1);
+    pts = memAlloc(gMostVerts * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &gVertBuffer);
     charPlace(&m, 1, 0xB);
@@ -819,7 +819,7 @@ void commandTransGenerater(Actor *o, s32 name) {
     T5_2 *q5;
 
     h = (s32)resourceData(resourceFind(0xA, name));
-    pts = memAlloc(D_800A125C * 8, 1, 1);
+    pts = memAlloc(gMostVerts * 8, 1, 1);
     o->flags |= 1;
     actorTransformVerts(o, &gVertBuffer);
     SetRotMatrix(&m);

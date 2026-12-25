@@ -133,7 +133,7 @@ typedef struct {
 } Pk5;
 
 void ApplyMatrix(MATRIX *, SVECTOR *, VECTOR *);
-extern u8 D_8006B30C;
+extern u8 gFogOn;
 extern s32 gDepthShift;
 extern s32 gParentMatrix;
 extern MATRIX D_801C8A48;
@@ -770,7 +770,7 @@ void programFrame() {
     actorClearFlags(D_801C8BE8, ACTOR_SHADOW);
     actorBoneMatrices(D_801C8BE8);
     actorWorldMatrices(D_801C8BE8);
-    if (D_8006B30C != 0) {
+    if (gFogOn != 0) {
         fighterDraw(D_801C8BE8, (u8 *)gOt);
     } else {
         actorDraw(D_801C8BE8, gOt);
@@ -789,7 +789,7 @@ void programFrame() {
         D_801C8BF4->flags = 1;
         D_801C8BFC->h26 = 0x64;
         modelRotateAbout(&a, &r, &b);
-        if (D_8006B30C != 0) {
+        if (gFogOn != 0) {
             meshDraw(D_801C8BFC, (s32)((u8 *)gOt + 0xC8));
         } else {
             modelDraw(D_801C8BFC, (u32 *)((u8 *)gOt + 0xC8));
@@ -805,7 +805,7 @@ void programFrame() {
             }
             modelRotateAbout(&D_801C8C68[i], &D_801C8DA8[i], &c);
             if (m2.t[1] < 0x708) {
-                if (D_8006B30C != 0) {
+                if (gFogOn != 0) {
                     meshDraw(D_801C8C18[i], (s32)((u8 *)gOt + 0xC8));
                 } else {
                     modelDraw(D_801C8C18[i], (u32 *)((u8 *)gOt + 0xC8));

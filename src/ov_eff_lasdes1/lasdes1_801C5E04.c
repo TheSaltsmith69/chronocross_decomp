@@ -334,7 +334,7 @@ void programStart(void) {
     }
     f = (u32)particleLightVerts;
     e = 0;
-    n = D_8006AF4C->flags & 0x3F;
+    n = gEffectFile->flags & 0x3F;
     while ((e = fileFindNextResource(e, 0xA, 0, n)) != 0) {
         if ((e->name & 0xFFFFFF) == 0x2D2D2D) {
             o = particleFindCommand(((ParticleGen *)resourceData(e))->script, 0x48);

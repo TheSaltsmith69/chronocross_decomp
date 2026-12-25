@@ -57,25 +57,25 @@ typedef struct {
 #define NAME_MAIN 0x6E69616D         /* "main" */
 
 /* main EXE */
-extern u8 D_800567D0[];              /* small font */
-extern TextArchive D_8005783C;
-extern u8 D_8006B3E0;
-extern u8 D_8006B3EE;
-extern u8 D_8006B455;
-extern u8 D_8006B457;
-extern BattleCamera D_8006EB60;
-extern void *D_8006EBA0, *D_8006EBA4, *D_8006EBA8; /* models of the party, ... */
-extern void *D_8006EBAC;             /* ... of the monsters */
-extern s16 D_8006EBB6;
-extern u8 D_8006EBC0;                /* a battle of the field, not of a test */
-extern u8 D_800723A0[];              /* the party of ENCOUNTER_LYNX: weapons, ... */
-extern u8 D_80072406[];              /* ... characters */
-extern Fighter *D_800723A4, *D_800723A8, *D_800723AC; /* the fighters again, ... */
-extern Fighter *D_800723B0, *D_800723B8, *D_800723C0;
-extern Fighter *D_800723C8, *D_800723D0, *D_800723D8, *D_800723E4;
-extern Actor *D_800723CC, *D_800723D4, *D_800723DC;  /* ... and the monsters' actors */
-extern Actor *D_800723E8, *D_800723EC, *D_800723F0;
-extern u8 D_80072404;                /* the battle ground */
+extern u8 gSmallFontData[];              /* small font */
+extern TextArchive gTextArchive;
+extern u8 gActorsFromTop;
+extern u8 gOtShift;
+extern u8 gBossFight;
+extern u8 gTimeShifterAllowed;
+extern BattleCamera gEnctCamera;
+extern void *gPartyModel0, *gPartyModel1, *gPartyModel2; /* models of the party, ... */
+extern void *gMonsterModelMemory;             /* ... of the monsters */
+extern s16 gRandomPlace;
+extern u8 gFieldBattle;                /* a battle of the field, not of a test */
+extern u8 gLynxWeapons[];              /* the party of ENCOUNTER_LYNX: weapons, ... */
+extern u8 gLynxCharacters[];              /* ... characters */
+extern Fighter *gFighterAt0, *gFighterAt1, *gFighterAt2; /* the fighters again, ... */
+extern Fighter *gFighterAt3, *gFighterAt4, *gFighterAt5;
+extern Fighter *gFighterAt6, *gFighterAt7, *gFighterAt8, *gFighterAt9;
+extern Actor *gMonsterActor0, *gMonsterActor1, *gMonsterActor2;  /* ... and the monsters' actors */
+extern Actor *gMonsterActor3, *gMonsterActor4, *gMonsterActor5;
+extern u8 gBattleGround;                /* the battle ground */
 extern MATRIX *gParentMatrix;
 s32 PCclose(s32 fd);
 void *toolsAlloc(s32 size);
@@ -192,7 +192,7 @@ void enctSetBuffer(DrawBuffer *p) {
 
 /* Set up the screen and the camera. */
 void enctScreenInit(void) {
-    D_1F800000 = 5;
+    gGteShift = 5;
     InitGeom();
     SetGeomOffset(160, 112);
     SetGeomScreen(0x200);
@@ -202,19 +202,19 @@ void enctScreenInit(void) {
     SetDefDrawEnv(&gDrawBuffers[1].draw, 320, 0, 320, 224);
     enctSetBuffer(&gDrawBuffers[0]);
     enctSetBuffer(&gDrawBuffers[1]);
-    D_8006EB60.rot.vz = 0;
-    D_8006EB60.rot.vy = 0;
-    D_8006EB60.rot.vx = 0;
-    D_8006EB60.pos.vy = 600;
-    D_8006EB60.pos.vx = 0;
-    D_8006EB60.pos.vz = 0x1400;
+    gEnctCamera.rot.vz = 0;
+    gEnctCamera.rot.vy = 0;
+    gEnctCamera.rot.vx = 0;
+    gEnctCamera.pos.vy = 600;
+    gEnctCamera.pos.vx = 0;
+    gEnctCamera.pos.vz = 0x1400;
     fileSetDirectory(6);
     initActors();
     gDepthShift = 2;
-    D_8006B3EE = 2;
-    gActorCamera = &D_8006EB60.m;
+    gOtShift = 2;
+    gActorCamera = &gEnctCamera.m;
     gParentMatrix = 0;
-    D_1F800000 = 5;
+    gGteShift = 5;
     frameBegin();
     frameEnd();
     frameBegin();
@@ -283,27 +283,27 @@ void enctLoadGround(void) {
     r.y = 243;
     r.w = 16;
     r.h = 1;
-    StoreImage(&r, D_8006EAC8[0]);
+    StoreImage(&r, gBlinkClut[0]);
     DrawSync(0);
     r.x = 288;
     r.y = 243;
     r.w = 16;
     r.h = 1;
-    StoreImage(&r, D_8006EAC8[1]);
+    StoreImage(&r, gBlinkClut[1]);
     DrawSync(0);
     fileSetDirectory(6);
     memNameNext(gMemNameGround);
-    gGroundFile = memAlloc(fileSize(D_80072404 + 18), 0, 3);
-    fileLoad(D_80072404 + 18, gGroundFile, 0);
+    gGroundFile = memAlloc(fileSize(gBattleGround + 18), 0, 3);
+    fileLoad(gBattleGround + 18, gGroundFile, 0);
     enctDrawWhileLoading();
-    toolsFileLoaded(gGroundFile, 6, D_80072404 + 18);
+    toolsFileLoaded(gGroundFile, 6, gBattleGround + 18);
     fileOpen(gGroundFile);
     fileUseAll(gGroundFile);
     fileDropAfterDraw(gGroundFile);
     fileMakeAll(gGroundFile);
     boss = 0;
-    D_8006B43E = 1;
-    if (D_8006EBC0 != 0) {
+    gPauseAllowed = 1;
+    if (gFieldBattle != 0) {
         boss = gEncounter >= 0x200;
     } else if (gEncounter >= 0x200) {
         boss = 1;
@@ -328,7 +328,7 @@ void enctLoadGround(void) {
             timelineStartByName(names[rand() % n]);
         }
     }
-    if (D_8006EBC0 != 0 && gBattleTestQuiet == 0) {
+    if (gFieldBattle != 0 && gBattleTestQuiet == 0) {
         timelineStartByName(NAME_FADE);
     }
     if (resourceFind(0x10, NAME_LOOP) != 0 && gBattleTestQuiet == 0) {
@@ -502,8 +502,8 @@ void enctLoadMember(u8 n, u8 who) {
     cnt = 0;
     form = &gFormation;
     fileSetDirectory(14);
-    if (D_8006EB5D & 1) {
-        enctSetMonster(n, D_8007239C[n]);
+    if (gPartyKind & 1) {
+        enctSetMonster(n, gMonsterParty[n]);
     } else {
         enctSetCharacter(n, gBattleParty[n]);
     }
@@ -525,7 +525,7 @@ void enctLoadMember(u8 n, u8 who) {
     gFileLoads[i].dst = 0;
     fileListLoad(gFileLoads, 0x80);
     enctDrawWhileLoading();
-    if (D_8006EB5D & 1) {
+    if (gPartyKind & 1) {
         imagesLoad(image, 1, n * 64 + 640, 0, 1, 0, n * 2 + 240);
         v = image;
     } else {   /* two textures: the face for the panels, the body */
@@ -569,13 +569,13 @@ void enctLoadMember(u8 n, u8 who) {
     s->actor = dst;
     switch (n) {
     case 0:
-        D_800723B4 = s->actor;
+        gPartyActor0 = s->actor;
         break;
     case 1:
-        D_800723BC = s->actor;
+        gPartyActor1 = s->actor;
         break;
     case 2:
-        D_800723C4 = s->actor;
+        gPartyActor2 = s->actor;
         break;
     }
     actorFileToPointers(s->model);
@@ -607,7 +607,7 @@ void enctLoadMember(u8 n, u8 who) {
     s->x = s->actor->pos.vx = gGroundPlacesX[form->place[n] & 0xF];
     s->y = s->actor->pos.vy = 0;
     s->z = s->actor->pos.vz = gGroundPlacesZ[form->place[n] >> 4];
-    if (D_8006EB5D & 1) {
+    if (gPartyKind & 1) {
         s->actor->flags |= 1;
     } else {
         s->actor->flags |= 0x401;
@@ -629,7 +629,7 @@ void enctLoadMember(u8 n, u8 who) {
     actorGetBox(s->actor, &s->actor->min, &s->actor->max);
     actorUpdateMatrices(s->actor);
     actorAttachPoint(s->actor, 11, &gFighters[n].s.vC, &m1);
-    if (!(D_8006EB5D & 1)) {
+    if (!(gPartyKind & 1)) {
         gBattleChars[n].w14 |= 0x1000;
     } else if (p->c.h16 >= 1000) {
         p->c.h16 = p->c.hB8 = 999;
@@ -729,7 +729,7 @@ void enctMonsterMemory(void) {
         gMonsterMemorySize = 0x2D000;
     }
     memNameNext(gMemNameMonsters);
-    D_8006EBAC = gMonsterMemory[0] = gMonsterMemory[1] = gMonsterMemory[2] = memAlloc(gMonsterMemorySize, 0, 3);
+    gMonsterModelMemory = gMonsterMemory[0] = gMonsterMemory[1] = gMonsterMemory[2] = memAlloc(gMonsterMemorySize, 0, 3);
 }
 
 /* Size of a texture (TIM file): columns of 64, or lines, 128 or 256. */
@@ -795,10 +795,10 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         case 0:
             none = 1;
             for (i = 0; i < 3; i++) {
-                if (D_80072406[i] == 0) {
-                    id = D_80072406[i];
-                    p->c.portrait = D_80072406[i];
-                    p->c.h20 = D_800723A0[i];
+                if (gLynxCharacters[i] == 0) {
+                    id = gLynxCharacters[i];
+                    p->c.portrait = gLynxCharacters[i];
+                    p->c.h20 = gLynxWeapons[i];
                     none = 0;
                     break;
                 }
@@ -813,10 +813,10 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
         case 1:
             none = 1;
             for (i = 0; i < 3; i++) {
-                if (D_80072406[i] == 1) {
-                    id = D_80072406[i];
-                    p->c.portrait = D_80072406[i];
-                    p->c.h20 = D_800723A0[i];
+                if (gLynxCharacters[i] == 1) {
+                    id = gLynxCharacters[i];
+                    p->c.portrait = gLynxCharacters[i];
+                    p->c.h20 = gLynxWeapons[i];
                     none = 0;
                     break;
                 }
@@ -829,9 +829,9 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
             break;
         case 2:
             for (i = 0; i < 3; i++) {
-                if (D_80072406[i] == gSave.h2310[0xE4]) {
-                    p->c.h20 = D_800723A0[i];
-                    id = p->c.portrait = D_80072406[i];
+                if (gLynxCharacters[i] == gSave.h2310[0xE4]) {
+                    p->c.h20 = gLynxWeapons[i];
+                    id = p->c.portrait = gLynxCharacters[i];
                     if (id == 43) {   /* Pip: the form it has now */
                         id = p->c.portrait = gSave.chars[43].portrait;
                         p->c.element = gSave.chars[43].element;
@@ -941,22 +941,22 @@ s32 enctLoadMonster(u8 n, u8 id, u8 slot, u8 load, s32 *total) {
     s->actor = actorCreate(s->model, 0);
     switch (n) {
     case 3:
-        D_800723CC = s->actor;
+        gMonsterActor0 = s->actor;
         break;
     case 4:
-        D_800723D4 = s->actor;
+        gMonsterActor1 = s->actor;
         break;
     case 5:
-        D_800723DC = s->actor;
+        gMonsterActor2 = s->actor;
         break;
     case 6:
-        D_800723E8 = s->actor;
+        gMonsterActor3 = s->actor;
         break;
     case 7:
-        D_800723EC = s->actor;
+        gMonsterActor4 = s->actor;
         break;
     case 8:
-        D_800723F0 = s->actor;
+        gMonsterActor5 = s->actor;
         break;
     }
     actorCountFaces(s->actor, &out);
@@ -1125,7 +1125,7 @@ void enctLoadTables(void) {
     gFileLoads[5].dst = p6;
     memNameNext(gMemNameTables3);
     p7 = memAlloc(fileSize(0x8D), 0, 3);
-    D_8006EBB8 = (s32)p7;
+    gStealFile = (s32)p7;
     gFileLoads[6].file = 0x8D;
     gFileLoads[6].dst = p7;
     memNameNext(gMemNameTables);
@@ -1170,18 +1170,18 @@ void enctLoadParty(void) {
             gFighterLoad.models[i] = gFighters[i].s.model = memAlloc(0x12000, 0, 3);
             switch (i) {
             case 0:
-                D_8006EBA0 = gFighterLoad.models[i];
+                gPartyModel0 = gFighterLoad.models[i];
                 break;
             case 1:
-                D_8006EBA4 = gFighterLoad.models[i];
+                gPartyModel1 = gFighterLoad.models[i];
                 break;
             case 2:
-                D_8006EBA8 = gFighterLoad.models[i];
+                gPartyModel2 = gFighterLoad.models[i];
                 break;
             }
         }
         v = gBattleParty[i];
-        if (D_8006B456 == 0 && gBattleTest.party[i] != 0xFF) {
+        if (gDevEndlessElements == 0 && gBattleTest.party[i] != 0xFF) {
             v = gBattleTest.party[i];
         }
         who[i] = v;
@@ -1208,7 +1208,7 @@ void enctLoadParty(void) {
     gBattle.h124 = -1;
     for (i = 0; i < 3; i++) {
         if (i == 1 && gBattleTest.b84 == 0) {
-            if (D_8006EBC0 == 0 || D_8006B455 != 0) {
+            if (gFieldBattle == 0 || gBossFight != 0) {
                 while (cameraScriptRunning(0) || timelineIsRunning(0)) {
                     enctFrame();
                 }
@@ -1252,7 +1252,7 @@ void enctFillGrid(u8 n) {
         for (j = 0; j < 10; j++) {
             if (hasFighterBit(p->c.h30[i], j) != 0) {
                 do {   /* FAKE: the loop, also twice below */
-                    if ((D_8006EB5D & 1) && i != 0 && j != 8) {
+                    if ((gPartyKind & 1) && i != 0 && j != 8) {
                         p->c.h40[cnt] &= 0x3FFF;
                     }
                 } while (0);
@@ -1337,7 +1337,7 @@ void enctSetMonster(u8 n, u8 monster) {
         }
     }
     enctFillGridClosed(n);
-    if ((D_8006EB5D & 1) && n < 3) {
+    if ((gPartyKind & 1) && n < 3) {
         fighterSetName(n, monster, 1, 0);
         gFighters[n].c.wA8 |= 0x400400;
         gFighters[n].s.b2D = 1;
@@ -1370,7 +1370,7 @@ void enctSetCharacter(u8 n, u8 who) {
     enctFrameEnd();
     enctFrameBegin();
     memmove(p, &gSave.chars[who], sizeof(Character));
-    if (D_8006B456 == 0) {
+    if (gDevEndlessElements == 0) {
         if (gBattleTest.party[n] != 0xFF) {
             p->c.portrait = gBattleTest.party[n];
             if (gBattleTest.party[n] == 0x31) {
@@ -1403,7 +1403,7 @@ void enctSetWindows(void) {
     s32 i;
 
     enctFrameBegin();
-    D_800723E0 = D_800567D0;
+    gSmallFont = gSmallFontData;
     for (i = 0; i < 5; i++) {
         bzero(&gBattleWindows[i], sizeof(BattleWindow));
     }
@@ -1542,7 +1542,7 @@ void enctChooseEncounter(void) {
     s32 n;
     u8 x;
 
-    if (D_8006EBC0 != 0) {
+    if (gFieldBattle != 0) {
         if (gEncounter < 0x200) {
             s32 r = randomRange(0, 0x9F5);
 
@@ -1586,16 +1586,16 @@ void enctChooseEncounter(void) {
             }
         }
     }
-    D_8006EAC0 = gFormationNow->b1A;
+    gFormationStar = gFormationNow->b1A;
     gCanBeChosen = gFormationNow->b1B * 8;
     gFormationBits5E = gFormationNow->b10 * 8;
-    D_8006EB5D = gFormationNow->flags & 1;
+    gPartyKind = gFormationNow->flags & 1;
     if (gEncounter == 0x1D8) {
-        D_8006EB5D |= 2;
+        gPartyKind |= 2;
     }
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
-            gFieldColors[i * 4 + j] = 1 << gFieldTable[D_80072404 * 3 + i];
+            gFieldColors[i * 4 + j] = 1 << gFieldTable[gBattleGround * 3 + i];
         }
     }
     memFree(gFieldTable);
@@ -1628,7 +1628,7 @@ void enctClearFighters(void) {
     gFighterList[9] = 0xFF;
     gMayEnd = 1;
     gUnusedDBC6 = 1;
-    D_8006EBB6 = rand() % 256;
+    gRandomPlace = rand() % 256;
     gEquipmentBit2 = 0;
 }
 
@@ -1648,7 +1648,7 @@ void enctSetVariables(void) {
     gFieldWholeColor = 0;
     gBattle.bEA = 0;
     gBattle.bE9 = 0;
-    D_8006EBBC = 0;
+    gNothingDropped = 0;
     gFighterLoad.b2C = 0;
     gFighterLoad.b2B = 0;
     gFighterLoad.kept = 0;
@@ -1675,7 +1675,7 @@ void enctSetVariables(void) {
         gBattle.h14C[i] = 0;
         gBattle.b152[i] = 0xFF;
         memmove(gStartGrids[i], gFighters[i].grid, 8 * 10 * sizeof(u16));
-        D_8006EBB0[i] = gFighters[i].c.portrait;
+        gPartyFaces[i] = gFighters[i].c.portrait;
         if (gBattleParty[i] == 13) {
             /* Razzly: the names of the three combined elements begin with the first three letters of
              * its own name, so that they change with it; then comes an ending */
@@ -1695,7 +1695,7 @@ void enctSetVariables(void) {
             for (k = 0; gCombinedNames[0][k]; k++) {
             }
             for (n = 0; n < 3; n++) {
-                q = (u8 *)&D_8005783C + D_8005783C.offsets[4];
+                q = (u8 *)&gTextArchive + gTextArchive.offsets[4];
                 p = q + *(u16 *)(q + n * 2 + 0x18E);
                 for (j = 0; j < 7; j++, p++) {
                     gCombinedNames[0][k + n * 12 + j] = *p;
@@ -1706,18 +1706,18 @@ void enctSetVariables(void) {
     gCanBeChosen = ~gCanBeChosen;
     if (gEncounter == ENCOUNTER_LYNX) {   /* keep the party for ENCOUNTER_SERGE */
         for (i = 0; i < 3; i++) {
-            D_80072406[i] = gBattleParty[i];
-            D_800723A0[i] = gFighters[i].c.h20;
+            gLynxCharacters[i] = gBattleParty[i];
+            gLynxWeapons[i] = gFighters[i].c.h20;
         }
         for (i = 0; i < 2; i++) {
             for (j = i + 1; j < 3; j++) {
-                if (D_80072406[j] < D_80072406[i]) {
-                    a = D_80072406[i];
-                    D_80072406[i] = D_80072406[j];
-                    D_80072406[j] = a;
-                    a = D_800723A0[i];
-                    D_800723A0[i] = D_800723A0[j];
-                    D_800723A0[j] = a;
+                if (gLynxCharacters[j] < gLynxCharacters[i]) {
+                    a = gLynxCharacters[i];
+                    gLynxCharacters[i] = gLynxCharacters[j];
+                    gLynxCharacters[j] = a;
+                    a = gLynxWeapons[i];
+                    gLynxWeapons[i] = gLynxWeapons[j];
+                    gLynxWeapons[j] = a;
                 }
             }
         }
@@ -1729,31 +1729,31 @@ void enctSetVariables(void) {
     gOrderCount = 0;
     gAttacksWaiting = 0;
     gLeaveMenu = 0;
-    if (D_8006B457) {
+    if (gTimeShifterAllowed) {
         gSpeedButtonsWork = 1;
     } else {
         gSpeedButtonsWork = 0;
     }
-    D_8006EBB4 = 0;
+    gMonstersBeaten = 0;
     for (i = 0; i < 6; i++) {
-        D_800723F8[i] = 0;
+        gBeatenByColor[i] = 0;
     }
     gPlayerLocked = 0;
-    D_800723A4 = &gFighters[0];
-    D_800723A8 = &gFighters[1];
-    D_800723AC = &gFighters[2];
-    D_800723B0 = &gFighters[3];
-    D_800723B8 = &gFighters[4];
-    D_800723C0 = &gFighters[5];
-    D_800723C8 = &gFighters[6];
-    D_800723D0 = &gFighters[7];
-    D_800723D8 = &gFighters[8];
-    D_800723E4 = &gFighters[9];
+    gFighterAt0 = &gFighters[0];
+    gFighterAt1 = &gFighters[1];
+    gFighterAt2 = &gFighters[2];
+    gFighterAt3 = &gFighters[3];
+    gFighterAt4 = &gFighters[4];
+    gFighterAt5 = &gFighters[5];
+    gFighterAt6 = &gFighters[6];
+    gFighterAt7 = &gFighters[7];
+    gFighterAt8 = &gFighters[8];
+    gFighterAt9 = &gFighters[9];
 }
 
 /* Free the tables that only this program needs. */
 void enctFreeTables(void) {
-    if (D_8006EB5D & 1) {
+    if (gPartyKind & 1) {
         memFree(gMonsterTable);
     }
     memFree(gEquipmentTable);
@@ -1768,7 +1768,7 @@ void enctBegin(void) {
     enctScreenInit();
     bzero(&gBattleTest, sizeof(BattleTest));
     gBattleTest.party[0] = gBattleTest.party[1] = gBattleTest.party[2] = gBattleTest.monsters[0] = gBattleTest.monsters[1] = gBattleTest.monsters[2] = gBattleTest.b8E[0] = gBattleTest.b8E[1] = gBattleTest.b8E[2] = 0xFF;
-    if (D_8006EBC0 == 0) {
+    if (gFieldBattle == 0) {
         if (gDevMachine != 0) {
             func_80342A20();
         }
@@ -1777,8 +1777,8 @@ void enctBegin(void) {
         dbgTextWindow(8, 16, 320, 200, 0, 512);
         dbgSetNarrow(1);
     }
-    D_8006EB5D = 0;
-    D_8006EBC1 = 0;
+    gPartyKind = 0;
+    gBattleResult = 0;
     gHasElement7E = 0;
     gBattle.fighter = 0xFF;
     for (i = 0; i < 3; i++) {
@@ -1809,9 +1809,9 @@ void enctBegin(void) {
     }
     enctDisplayMemory();
     enctClearFighters();
-    RotMatrix(&D_8006EB60.rot, &D_8006EB60.m);
-    TransMatrix(&D_8006EB60.m, &D_8006EB60.pos);
-    cameraUse(&D_8006EB60.m);
+    RotMatrix(&gEnctCamera.rot, &gEnctCamera.m);
+    TransMatrix(&gEnctCamera.m, &gEnctCamera.pos);
+    cameraUse(&gEnctCamera.m);
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
 }
@@ -1825,7 +1825,7 @@ void enctLoadAll(void) {
     battleCharsInit();
     enctFrame();
     enctLoadMonsters();
-    if (!(D_8006EB5D & 1)) {
+    if (!(gPartyKind & 1)) {
         memFree(gMonsterTable);
     }
     enctLoadScripts();
@@ -1842,7 +1842,7 @@ const char gEnctPcFile[40] = "c:\\work\\cdrom\\battle\\effects\\enct.prd\0e\3";
 
 /* Play the effect with which a battle starts. With gDevMachine it comes from the PC of a developer. */
 s32 enctOpening(void) {
-    D_8006B3E0 = 1;
+    gActorsFromTop = 1;
     if (gDevMachine == 0) {
         void **d = (void **)&gOpeningFile;
         void *p = gEnctEffect;
@@ -1866,7 +1866,7 @@ s32 enctOpening(void) {
         fileUseAll(q);
         fileMakeAll(q);
     }
-    D_8006B3E0 = 0;
+    gActorsFromTop = 0;
     cameraSetLens(0x200);
     timelineStartByName(NAME_MAIN);
 }
@@ -1881,7 +1881,7 @@ void enctCopyScreen(void) {
     DR_STP off;
     RECT all;
 
-    D_8006B440 = 0;
+    gTimeShifterNow = 0;
     setlen(&on, 2);
     on.code[0] = 0xE6000001;
     on.code[1] = 0;

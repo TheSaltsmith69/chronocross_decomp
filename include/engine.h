@@ -95,7 +95,7 @@ typedef struct {
     CVECTOR color;
     s32 w14, w18;     /* how bright, how much less with the distance */
 } Light;
-extern Light D_8007E8A8[];
+extern Light gLights[];
 
 /* Three words; the library VECTOR has a fourth. */
 typedef struct {
@@ -491,31 +491,31 @@ typedef struct {
 #define PAD_DOWN 0x4000
 #define PAD_LEFT 0x8000
 
-extern u8 D_1F800000;         /* shift for speeds */
+extern u8 gGteShift;         /* shift for speeds */
 extern u32 *gTaskMemory;       /* task memory */
 extern u8 *gPacketEnd;        /* end of the packet buffer */
 extern s16 gFrames;        /* frames since the last update */
 extern u8 *gPacket;        /* next free packet */
-extern Resource *D_8006AF4C;
-extern BattleCharFunc D_8006B1F8;
-extern BattleCharFunc D_8006B1FC;
-extern s16 D_8006B230;
-extern s32 D_8006B3E4;
-extern s32 D_8006B3E8;
+extern Resource *gEffectFile;
+extern BattleCharFunc gTargetFinder;
+extern BattleCharFunc gCasterFinder;
+extern s16 gCameraLens; /* distance of the screen */
+extern s32 gRepeatDelay; /* frames until a held button repeats */
+extern s32 gRepeatMask; /* and it does so when these bits of the time are 0 */
 extern u8 gDevMachine; /* 1: runs on a development machine */
-extern u8 D_8006B43E;
-extern u8 D_8006B479;          /* what runs: 0: the field, 1: a battle, 2: a menu */
-extern s32 D_8006B488;         /* play time in frames */
-extern Actor *D_8006B480;
+extern u8 gPauseAllowed; /* START may stop the game */
+extern u8 gProgramKind;          /* what runs: 0: the field, 1: a battle, 2: a menu */
+extern s32 gPlayTime;         /* play time in frames */
+extern Actor *gActorMadeLast;
 extern SaveData gSave;
 extern s32 gPartyObjects[]; /* object of each one of the party on the map, 0xFF: none */
-extern u8 D_80072580[];        /* width of each letter */
+extern u8 gLetterWidths[];        /* width of each letter */
 extern s32 gParty[3];      /* characters in the party, 0xFF: none */
-extern Glyph *D_8007E6D0;      /* the font */
-extern void *D_8007E6D8[];
+extern Glyph *gFieldFont;      /* the font */
+extern void *gPartyModelFiles[];
 extern s32 gArea; /* area that is loaded */
-extern void *D_8007E778[];
-extern u16 D_8007E9EA;
+extern void *gPartyMotionFiles[];
+extern u16 gPadPressed;
 extern MATRIX *gCameraMatrix;    /* camera matrix */
 extern u32 *gOt;       /* current ordering table */
 extern DrawBuffer gDrawBuffers[2]; /* the two pictures: one is shown, one is filled */
@@ -609,7 +609,7 @@ void *memAlloc(s32 size, s32, s32);
 void memNameNext(void *);
 s32 memSize(void *);
 void memClear(void *, u32);
-extern u32 *D_8007EDFC;
+extern u32 *gOtFront; /* ordering table for what is in front */
 void dbgSetOt(u32 *ot);
 void cameraUse(void *);
 void packetBufferUse(s32 buffer);

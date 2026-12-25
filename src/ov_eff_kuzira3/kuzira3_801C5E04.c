@@ -20,7 +20,7 @@ typedef struct {
     s16 h1A;
 } Gs;
 
-extern Gs *D_8006AEE8;
+extern Gs *gTimelineNow;
 extern u8 D_801C6694[];
 void returnTask(Ob *);
 
@@ -44,7 +44,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
         i = 0;
         while (lookupTarget(i++) != 0) {
         }
-        o = lookupTarget(D_8006AEE8->h1A);
+        o = lookupTarget(gTimelineNow->h1A);
         if (o != 0) {
             t = taskAllocMust(0x30, whirlTask);
             ang = 0x1000 / i;
@@ -54,8 +54,8 @@ s32 programMain(s32 msg, EffectMsg *a) {
             q = o->actor;
             t->w4 = m->h[4] << 4;
             t->w8 = m->h[5] << 6;
-            t->w10 = rsin(ang * D_8006AEE8->h1A) << 4;
-            t->wC = rcos(ang * D_8006AEE8->h1A) << 4;
+            t->w10 = rsin(ang * gTimelineNow->h1A) << 4;
+            t->wC = rcos(ang * gTimelineNow->h1A) << 4;
             t->s14.vx = m->h[7];
             t->s14.vy = m->h[8];
             t->s14.vz = m->h[9];

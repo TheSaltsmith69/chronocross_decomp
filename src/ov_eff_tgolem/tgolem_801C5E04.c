@@ -60,7 +60,7 @@ void suckIn(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
-  temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
+  temp_s1 = fileFindResource(0x14, 0, (gEffectFile->flags) & 0x3F);
   temp_v0 = taskAllocMust(0x14, suckInTask);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);

@@ -1,23 +1,23 @@
 #include "common.h"
 
-extern u8 D_8006428C;
+extern u8 CD_status;
 s32 CdStatus(void) {
-    return D_8006428C;
+    return CD_status;
 }
 
-extern u8 D_8006429C;
+extern u8 CD_mode;
 s32 CdMode(void) {
-    return D_8006429C;
+    return CD_mode;
 }
 
-extern u8 D_8006429D;
+extern u8 CD_com;
 s32 CdLastCom(void) {
-    return D_8006429D;
+    return CD_com;
 }
 
-extern u8 D_80064298[];
+extern u8 CD_pos[];
 u8 *CdLastPos(void) {
-    return D_80064298;
+    return CD_pos;
 }
 
 extern void CD_initintr_heset(void) asm("CD_initintr");
@@ -44,28 +44,28 @@ void CdFlush(void) {
     CD_flush();
 }
 
-extern s32 D_80064288;
+extern s32 CD_debug;
 s32 CdSetDebug(s32 level) {
-    s32 old = D_80064288;
-    D_80064288 = level;
+    s32 old = CD_debug;
+    CD_debug = level;
     return old;
 }
 
-extern char *D_800642A4[];
-extern char D_8006251C[];
+extern char *CD_comstr[];
+extern char gCdNoneText[];
 char *CdComstr(u8 com) {
     if (com >= 0x1C) {
-        return D_8006251C;
+        return gCdNoneText;
     }
-    return D_800642A4[com];
+    return CD_comstr[com];
 }
 
-extern char *D_80064324[];
+extern char *CD_intstr[];
 char *CdIntstr(u8 intr) {
     if (intr >= 7) {
-        return D_8006251C;
+        return gCdNoneText;
     }
-    return D_80064324[intr];
+    return CD_intstr[intr];
 }
 
 s32 CD_sync(s32, u8 *);
@@ -78,104 +78,104 @@ s32 CdReady(s32 mode, u8 *result) {
     return CD_ready(mode, result);
 }
 
-extern s32 D_80064280;
+extern s32 CD_cbsync;
 s32 CdSyncCallback(s32 func) {
-    s32 old = D_80064280;
-    D_80064280 = func;
+    s32 old = CD_cbsync;
+    CD_cbsync = func;
     return old;
 }
 
-extern s32 D_80064284;
+extern s32 CD_cbready;
 s32 CdReadyCallback(s32 func) {
-    s32 old = D_80064284;
-    D_80064284 = func;
+    s32 old = CD_cbready;
+    CD_cbready = func;
     return old;
 }
 
-extern void (*D_80064280_htrol)() asm("D_80064280");
-extern s32 D_800641F8_htrol[] asm("D_800641F8");
-extern u8 D_8006428C_htrol asm("D_8006428C");
+extern void (*CD_cbsync_htrol)() asm("CD_cbsync");
+extern s32 gCdNeedsParam_htrol[] asm("gCdNeedsParam");
+extern u8 CD_status_htrol asm("CD_status");
 extern s32 CD_cw_htrol(u8, u8 *, u8 *, s32) asm("CD_cw");
 extern s32 CD_sync_htrol(s32, u8 *) asm("CD_sync");
 static __inline__ s32 ctl_CdControl(u8 com, u8 *param, u8 *result, s32 mode) {
-    void (*old)() = D_80064280_htrol;
+    void (*old)() = CD_cbsync_htrol;
     s32 i;
     for (i = 3; i != -1; i--) {
-        D_80064280_htrol = 0;
-        if (com != 1 && (D_8006428C_htrol & 0x10)) {
+        CD_cbsync_htrol = 0;
+        if (com != 1 && (CD_status_htrol & 0x10)) {
             CD_cw_htrol(1, 0, 0, 0);
         }
-        if (param && D_800641F8_htrol[com]) {
+        if (param && gCdNeedsParam_htrol[com]) {
             if (CD_cw_htrol(2, param, result, 0)) {
                 continue;
             }
         }
-        D_80064280_htrol = old;
+        CD_cbsync_htrol = old;
         if (CD_cw_htrol(com, param, result, 0) == 0) {
             return 0;
         }
     }
-    D_80064280_htrol = old;
+    CD_cbsync_htrol = old;
     return -1;
 }
 s32 CdControl(u8 com, u8 *param, u8 *result) {
     return ctl_CdControl(com, param, result, 0) + 1;
 }
 
-extern void (*D_80064280_hrolF)() asm("D_80064280");
-extern s32 D_800641F8_hrolF[] asm("D_800641F8");
-extern u8 D_8006428C_hrolF asm("D_8006428C");
+extern void (*CD_cbsync_hrolF)() asm("CD_cbsync");
+extern s32 gCdNeedsParam_hrolF[] asm("gCdNeedsParam");
+extern u8 CD_status_hrolF asm("CD_status");
 extern s32 CD_cw_hrolF(u8, u8 *, u8 *, s32) asm("CD_cw");
 extern s32 CD_sync_hrolF(s32, u8 *) asm("CD_sync");
 static __inline__ s32 ctl_CdControlF(u8 com, u8 *param, u8 *result, s32 mode) {
-    void (*old)() = D_80064280_hrolF;
+    void (*old)() = CD_cbsync_hrolF;
     s32 i;
     for (i = 3; i != -1; i--) {
-        D_80064280_hrolF = 0;
-        if (com != 1 && (D_8006428C_hrolF & 0x10)) {
+        CD_cbsync_hrolF = 0;
+        if (com != 1 && (CD_status_hrolF & 0x10)) {
             CD_cw_hrolF(1, 0, 0, 0);
         }
-        if (param && D_800641F8_hrolF[com]) {
+        if (param && gCdNeedsParam_hrolF[com]) {
             if (CD_cw_hrolF(2, param, 0, 0)) {
                 continue;
             }
         }
-        D_80064280_hrolF = old;
+        CD_cbsync_hrolF = old;
         if (CD_cw_hrolF(com, param, 0, 1) == 0) {
             return 0;
         }
     }
-    D_80064280_hrolF = old;
+    CD_cbsync_hrolF = old;
     return -1;
 }
 s32 CdControlF(u8 com, u8 *param, u8 *result) {
     return ctl_CdControlF(com, param, result, 1) + 1;
 }
 
-extern void (*D_80064280_hrolB)() asm("D_80064280");
-extern s32 D_800641F8_hrolB[] asm("D_800641F8");
-extern u8 D_8006428C_hrolB asm("D_8006428C");
+extern void (*CD_cbsync_hrolB)() asm("CD_cbsync");
+extern s32 gCdNeedsParam_hrolB[] asm("gCdNeedsParam");
+extern u8 CD_status_hrolB asm("CD_status");
 extern s32 CD_cw_hrolB(u8, u8 *, u8 *, s32) asm("CD_cw");
 extern s32 CD_sync_hrolB(s32, u8 *) asm("CD_sync");
 static __inline__ s32 ctl_CdControlB(u8 com, u8 *param, u8 *result, s32 mode) {
-    void (*old)() = D_80064280_hrolB;
+    void (*old)() = CD_cbsync_hrolB;
     s32 i;
     for (i = 3; i != -1; i--) {
-        D_80064280_hrolB = 0;
-        if (com != 1 && (D_8006428C_hrolB & 0x10)) {
+        CD_cbsync_hrolB = 0;
+        if (com != 1 && (CD_status_hrolB & 0x10)) {
             CD_cw_hrolB(1, 0, 0, 0);
         }
-        if (param && D_800641F8_hrolB[com]) {
+        if (param && gCdNeedsParam_hrolB[com]) {
             if (CD_cw_hrolB(2, param, result, 0)) {
                 continue;
             }
         }
-        D_80064280_hrolB = old;
+        CD_cbsync_hrolB = old;
         if (CD_cw_hrolB(com, param, result, 0) == 0) {
             return 0;
         }
     }
-    D_80064280_hrolB = old;
+    CD_cbsync_hrolB = old;
     return -1;
 }
 s32 CdControlB(u8 com, u8 *param, u8 *result) {

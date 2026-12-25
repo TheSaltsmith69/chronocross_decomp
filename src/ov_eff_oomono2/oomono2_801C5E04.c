@@ -229,7 +229,7 @@ void actorLoadTask(Hn *p) {
             ((Bf *)&q->w8)->a = 0xB;
             q->w4 = 0x30746361;
             ((Bf *)&q->w8)->c = 1;
-            resourceAdd((Resource *)q, D_8006AF4C);
+            resourceAdd((Resource *)q, gEffectFile);
             q->wC = (s32)(q + 1);
             resourceUse(q);
             resourceMake(q);

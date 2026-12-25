@@ -32,16 +32,16 @@ typedef struct {
     s32 w0, w4, w8;
 } Hd2;
 
-extern s32 D_8006AF34;
-extern u8 D_8006B394;
-extern s32 D_8006B3FC;
-extern u8 D_8006B440;
-extern Nh *D_8006B490;
-extern s32 D_8007EE1C;
-extern u8 *D_8007EE20[2];
-extern s32 D_8007EE28;
-extern s32 D_8007EE30[2];
-extern u8 *D_8007EE38;
+extern s32 gSemaphore;
+extern u8 gFramesStop;
+extern s32 gPacketReserve;
+extern u8 gTimeShifterNow;
+extern Nh *gResources;
+extern s32 gPacketBufferSize;
+extern u8 *gPacketBuffers[2];
+extern s32 gPacketBufferNow;
+extern s32 gPacketsBefore[2];
+extern u8 *gPacketStart;
 extern Hd *D_801C69A4;
 extern s32 D_801C69AC;
 extern s32 D_801C69B0;
@@ -266,7 +266,7 @@ s16 D_801C69B4[10] RODATA = {0xD, 0xE, 0xF, 0x16, 0x17, 0x1F, 0x27, 0x3F, 0x40, 
 void groundFileLoadNow(Hd *arg0) {
     u8 *var_s0;
 
-    var_s0 = (u8 *)D_8006B490;
+    var_s0 = (u8 *)gResources;
     if (var_s0 != NULL) {
         do {
             if ((((u32) *(u32 *)(var_s0 + 8) >> 8) & 0x3F) == (*(s32 *)((u8 *)arg0 + 8) & 0x3F)) {
@@ -285,39 +285,39 @@ void programStart(void) {
     toolsAddCommands(D_801C69C8);
     effectScriptStart();
     semaphoreUp();
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     D_801C6A70 = rand();
-    D_8006B394 = 1;
+    gFramesStop = 1;
     n = memLargest() & ~7;
     D_801C6A40 = memAlloc(n, 1, 1);
     DrawSync(0);
     VSync(0);
     n >>= 1;
-    b = *(volatile u8 *)&D_8006B440;
-    *(volatile u8 *)&D_8006B440 = 0;
-    f = *(volatile s32 *)&D_8007EE1C;
-    q = D_8007EE28;
-    *(volatile s32 *)&D_8007EE1C = n;
+    b = *(volatile u8 *)&gTimeShifterNow;
+    *(volatile u8 *)&gTimeShifterNow = 0;
+    f = *(volatile s32 *)&gPacketBufferSize;
+    q = gPacketBufferNow;
+    *(volatile s32 *)&gPacketBufferSize = n;
     D_801C6A50 = (s32)gPacket;
     D_801C6A54 = (s32)gPacketEnd;
-    ((s32 *)&D_801C6A48)[0] = (s32)D_8007EE20[0];
-    ((s32 *)&D_801C6A48)[1] = (s32)D_8007EE20[1];
-    D_801C6A60[0] = D_8007EE30[0];
-    D_801C6A60[1] = D_8007EE30[1];
-    D_801C6A58 = (s32)D_8007EE38;
+    ((s32 *)&D_801C6A48)[0] = (s32)gPacketBuffers[0];
+    ((s32 *)&D_801C6A48)[1] = (s32)gPacketBuffers[1];
+    D_801C6A60[0] = gPacketsBefore[0];
+    D_801C6A60[1] = gPacketsBefore[1];
+    D_801C6A58 = (s32)gPacketStart;
     D_801C6A5C = f;
     D_801C6A68 = b;
     D_801C6A6C = q;
-    D_8007EE20[0] = D_801C6A40;
-    D_8007EE20[1] = D_801C6A40 + n;
+    gPacketBuffers[0] = D_801C6A40;
+    gPacketBuffers[1] = D_801C6A40 + n;
     gPacket = D_801C6A40;
-    D_8007EE38 = D_801C6A40;
-    gPacketEnd = D_801C6A40 + n - D_8006B3FC - 0x800;
+    gPacketStart = D_801C6A40;
+    gPacketEnd = D_801C6A40 + n - gPacketReserve - 0x800;
     packetBufferUse(q);
 }
 
 void programFrame(void) {
-    if (!(timelineIsRunning(0) & 0xFF) && (D_8006AF34 == 1) && (D_8007EE28 != D_801C6A6C)) {
+    if (!(timelineIsRunning(0) & 0xFF) && (gSemaphore == 1) && (gPacketBufferNow != D_801C6A6C)) {
         semaphoreDown();
     }
 }
@@ -333,17 +333,17 @@ void programEnd(void) {
     memFree(D_801C6A40);
     gPacket = (u8 *)D_801C6A50;
     gPacketEnd = (u8 *)D_801C6A54;
-    D_8007EE20[0] = ((u8 * *)&D_801C6A48)[0];
-    D_8007EE20[1] = ((u8 * *)&D_801C6A48)[1];
-    D_8007EE30[0] = D_801C6A60[0];
-    D_8007EE30[1] = D_801C6A60[1];
-    D_8007EE38 = (u8 *)D_801C6A58;
-    D_8007EE1C = D_801C6A5C;
-    D_8006B440 = D_801C6A68;
-    packetBufferUse(D_8007EE28);
+    gPacketBuffers[0] = ((u8 * *)&D_801C6A48)[0];
+    gPacketBuffers[1] = ((u8 * *)&D_801C6A48)[1];
+    gPacketsBefore[0] = D_801C6A60[0];
+    gPacketsBefore[1] = D_801C6A60[1];
+    gPacketStart = (u8 *)D_801C6A58;
+    gPacketBufferSize = D_801C6A5C;
+    gTimeShifterNow = D_801C6A68;
+    packetBufferUse(gPacketBufferNow);
     DrawSync(0);
     VSync(2);
-    D_8006B394 = 0;
+    gFramesStop = 0;
     i = 0;
     while ((ac = lookupChar(i++)) != 0) {
         k = ac->actor;
@@ -352,7 +352,7 @@ void programEnd(void) {
         }
     }
     flashMask0(0, 0, 0, 2, 0x3C);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }
 
 INCLUDE_RODATA("asm/ov_eff_miyademo/nonmatchings/miyademo_801C5E04", D_801C69C8);

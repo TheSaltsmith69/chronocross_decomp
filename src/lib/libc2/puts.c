@@ -1,12 +1,12 @@
 #include "common.h"
 
-extern char D_80056540[];
+extern char gPutsNull[];
 void putcharBuffered_p(char) asm("putcharBuffered");
 void putcharFlush(void);
 void puts(u8 *s) {
     char c;
     if (s == 0) {
-        s = (u8 *)D_80056540;
+        s = (u8 *)gPutsNull;
     }
     while ((c = *s++) != 0) {
         putcharBuffered_p(c);

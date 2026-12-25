@@ -77,7 +77,7 @@ s32 programMain(s32 msg, EffectMsg *a) {
 }
 
 void programStart(void) {
-    D_8006B43E = 0;
+    gPauseAllowed = 0;
     toolsAddCommands(D_801C6158);
     effectScriptStart();
 }
@@ -87,5 +87,5 @@ void programFrame(void) {
 
 void programEnd(void) {
     toolsRemoveCommands(D_801C6158);
-    D_8006B43E = 1;
+    gPauseAllowed = 1;
 }

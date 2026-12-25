@@ -92,7 +92,7 @@ void programFrame(void) {
 }
 
 void suckIn(s32 a0, EffectMsg *a1) {
-    Resource *r = fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F);
+    Resource *r = fileFindResource(0x14, 0, gEffectFile->flags & 0x3F);
     S5FE0 *p = taskAllocMust(0x14, suckInTask);
     p->x0 = 0;
     p->x2 = a1->h[2];

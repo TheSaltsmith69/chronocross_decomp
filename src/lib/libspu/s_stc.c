@@ -1,8 +1,8 @@
 #include "common.h"
 
-extern s32 D_8006AE48;
+extern s32 _spu_transferCallback;
 void SpuSetTransferCallback(s32 v) {
-    if (v != D_8006AE48) {
-        D_8006AE48 = v;
+    if (v != _spu_transferCallback) {
+        _spu_transferCallback = v;
     }
 }
