@@ -36,14 +36,14 @@ typedef struct {
 extern u8 D_801C6508[];
 
 void func_801C5F44(F2CD70 *arg0);
-void func_801C6088(void);
-void func_801C6208(void);
-void func_801C6214(s32 arg0, EffectMsg *arg1);
-void func_801C6250(s16 *a0);
-void func_801C64BC(void);
+void programStart(void);
+void programFrame(void);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     F2CD70 *t;
     BattleChar *ac;
@@ -66,16 +66,16 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         func_801C5F44(t);
         break;
     case 0x100:
-        func_801C6214(mode, a);
+        screenNegative(mode, a);
         break;
     case 0:
-        func_801C6088();
+        programStart();
         break;
     case 1:
-        func_801C6208();
+        programFrame();
         break;
     case 2:
-        func_801C64BC();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -106,7 +106,7 @@ void func_801C5F44(F2CD70 *arg0) {
     }
 }
 
-void func_801C6088(void) {
+void programStart(void) {
     Resource *e;
     Actor *k;
     BattleChar *ac;
@@ -149,7 +149,7 @@ void func_801C6088(void) {
 }
 
 /* Empty except for an unused buffer; the dead test keeps the delay slot filled. */
-void func_801C6208(void) {
+void programFrame(void) {
     u8 unused[0x68];
     s32 a = 1;
     long long c = a;
@@ -158,12 +158,14 @@ void func_801C6208(void) {
     }
 }
 
-void func_801C6214(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C6250) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C6250(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -246,7 +248,7 @@ void func_801C6250(s16 *a0) {
     }
 }
 
-void func_801C64BC(void) {
+void programEnd(void) {
     func_80029C94(D_801C6508);
     trailsFree();
 }

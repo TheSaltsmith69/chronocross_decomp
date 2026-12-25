@@ -68,31 +68,31 @@ extern u16 D_801C7750;
 extern u16 D_801C7752;
 extern s32 *D_801C7754;
 
-void func_801C5E9C(void);
-void func_801C5F4C(void);
-void func_801C61E0(void);
-void func_801C6208(SVECTOR *a, CVECTOR *c);
-void func_801C6324(Actor *arg0, u32 *arg1);
-void func_801C63C0(Actor *obj, u32 *arg1);
-void func_801C6660(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
-void func_801C6990(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
-void func_801C6DD4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
-void func_801C71CC(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void vertexColor(SVECTOR *a, CVECTOR *c);
+void actorDrawShaded(Actor *arg0, u32 *arg1);
+void drawParts(Actor *obj, u32 *arg1);
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
+void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
 
-/* Effect entry: mode 0 and 1 run the start/end hooks; any other mode goes to the default handler.
+/* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5E9C();
+        programStart();
         break;
     case 1:
-        func_801C5F4C();
+        programFrame();
         break;
     case 2:
-        func_801C61E0();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -102,7 +102,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5E9C(void) {
+void programStart(void) {
     VECTOR v;
 
     D_801C7718 = 0;
@@ -120,7 +120,7 @@ void func_801C5E9C(void) {
     scriptStart(D_801C7730->actor, 0x80, D_801C7730->b1A);
 }
 
-void func_801C5F4C(void) {
+void programFrame(void) {
     Mt m = D_801C76F8;
     RECT r;
     s32 n, t;
@@ -149,7 +149,7 @@ void func_801C5F4C(void) {
     actorSetMotionSpeed(D_801C772C, (s16)(t << 6));
     actorUpdateMotion(D_801C772C);
     actorSetFlags(D_801C772C, 0x40);
-    func_801C6324(D_801C772C, D_8007EE0C);
+    actorDrawShaded(D_801C772C, D_8007EE0C);
     actorClearFlags(D_801C772C, 0x40);
     actorSetFlags(D_801C772C, ACTOR_HIDDEN);
     n = D_1F800010;
@@ -177,12 +177,12 @@ void func_801C5F4C(void) {
     }
 }
 
-void func_801C61E0(void) {
+void programEnd(void) {
     actorClearFlags(D_801C772C, ACTOR_HIDDEN);
 }
 
 /* Grey level for a point from its distance to the ring centre. */
-void func_801C6208(SVECTOR *a, CVECTOR *c) {
+void vertexColor(SVECTOR *a, CVECTOR *c) {
     SVECTOR d;
     s32 r;
     s32 n = 0;
@@ -213,7 +213,7 @@ void func_801C6208(SVECTOR *a, CVECTOR *c) {
     c->b = n;
 }
 
-void func_801C6324(Actor *arg0, u32 *arg1) {
+void actorDrawShaded(Actor *arg0, u32 *arg1) {
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
@@ -221,12 +221,12 @@ void func_801C6324(Actor *arg0, u32 *arg1) {
     actorSkin(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_801C63C0(arg0, arg1);
+    drawParts(arg0, arg1);
 }
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void func_801C63C0(Actor *obj, u32 *arg1) {
+void drawParts(Actor *obj, u32 *arg1) {
     struct { s16 type; s16 a; s32 b; } *p;
     SVECTOR *m0, *m1;
     s32 nparts;
@@ -266,10 +266,10 @@ void func_801C63C0(Actor *obj, u32 *arg1) {
             if (!(D_801C774C.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    func_801C6660(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(m0, m1, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    func_801C6DD4(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -279,7 +279,7 @@ void func_801C63C0(Actor *obj, u32 *arg1) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C6660(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
@@ -357,7 +357,7 @@ void func_801C6660(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
         c0 = *(CVECTOR *)((u8 *)cols + (w0 >> 1));
         c1 = *(CVECTOR *)((u8 *)cols + (w1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (w2 >> 1));
-        func_801C6990(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
+        drawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
         p++;
     }
 }
@@ -376,7 +376,7 @@ void func_801C6660(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C6990(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
     Pk *p = (Pk *)D_1F800014;
@@ -406,9 +406,9 @@ void func_801C6990(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
         gte_stotz(&otz);
     }
     otz >>= D_800A1204;
-    func_801C6208(a, &p->c0);
-    func_801C6208(b, &p->c1);
-    func_801C6208(c, &p->c2);
+    vertexColor(a, &p->c0);
+    vertexColor(b, &p->c1);
+    vertexColor(c, &p->c2);
     p->len = 9;
     p->c0.cd = 0x34;
     if (D_801C774C.cd & 2) {
@@ -455,7 +455,7 @@ void func_801C6990(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C6DD4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -544,14 +544,14 @@ void func_801C6DD4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
         c1 = *(CVECTOR *)((u8 *)cols + (j1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (j2 >> 1));
         c3 = *(CVECTOR *)((u8 *)cols + (j3 >> 1));
-        func_801C71CC(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
+        drawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
         p++;
     }
 }
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
-void func_801C71CC(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
+void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     Xy sxy[4];
     s32 sz[4];
     s32 flg, otz;
@@ -593,10 +593,10 @@ void func_801C71CC(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, 
     }
     otz >>= D_800A1204;
     if (otz >> (0xE - D_800A1204)) return;
-    func_801C6208(a, &p->c0);
-    func_801C6208(b, &p->c1);
-    func_801C6208(c, &p->c2);
-    func_801C6208(d, &p->c3);
+    vertexColor(a, &p->c0);
+    vertexColor(b, &p->c1);
+    vertexColor(c, &p->c2);
+    vertexColor(d, &p->c3);
     p->len = 0xC;
     p->c0.cd = 0x3C;
     if (D_801C774C.cd & 2) {

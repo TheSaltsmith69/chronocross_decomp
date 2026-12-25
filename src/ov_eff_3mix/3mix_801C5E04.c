@@ -10,15 +10,15 @@ typedef struct {
 
 extern u8 D_801C6734[];
 
-void func_801C60F8(void);
-void func_801C6188(void);
-void func_801C6190(Wk *wk);
-void func_801C64C4(Wk *o);
-void func_801C6678(void);
+void programStart(void);
+void programFrame(void);
+void returnTask(Wk *wk);
+void whirlTask(Wk *o);
+void programEnd(void);
 
 #define SQ_h5E04(x) x * x
 
-s32 func_801C5E04(s32 msg, EffectMsg *a) {
+s32 programMain(s32 msg, EffectMsg *a) {
     EffectMsg *m = a;
     s32 res;
     MATRIX e;
@@ -36,7 +36,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         p.vz = e.t[2];
         i = 0;
         while ((o = lookupTarget(i++)) != 0) {
-            t = taskAllocMust(0x30, func_801C64C4);
+            t = taskAllocMust(0x30, whirlTask);
             t->h0 = 0;
             t->h2 = m->u[2];
             t->h4 = 0x1000;
@@ -57,13 +57,13 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             t->rot.vy = m->h[9];
             t->rot.vz = m->h[10];
             actorStartMotion(q, 8, m->h[11]);
-            func_801C64C4(t);
+            whirlTask(t);
         }
         break;
     case 0x101:
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
-            t2 = taskAllocMust(0x30, func_801C6190);
+            t2 = taskAllocMust(0x30, returnTask);
             t2->h0 = 0;
             t2->h2 = m->u[2];
             t2->h4 = 0x200;
@@ -76,17 +76,17 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             t2->rot.vx = q2->rot.vx;
             t2->rot.vy = q2->rot.vy;
             t2->rot.vz = q2->rot.vz;
-            func_801C6190(t2);
+            returnTask(t2);
         }
         break;
     case 0:
-        func_801C60F8();
+        programStart();
         break;
     case 1:
-        func_801C6188();
+        programFrame();
         break;
     case 2:
-        func_801C6678();
+        programEnd();
         res = effectCommand(2, a);
         break;
     default:
@@ -96,7 +96,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     return res;
 }
 
-void func_801C60F8(void) {
+void programStart(void) {
     BattleChar *c;
     s32 i;
 
@@ -114,10 +114,11 @@ void func_801C60F8(void) {
     }
 }
 
-void func_801C6188(void) {
+void programFrame(void) {
 }
 
-void func_801C6190(Wk *wk) {
+/* Bring a character back to its place in the battle, turning it to where it looked from. */
+void returnTask(Wk *wk) {
     SVECTOR cur, pos, rot;
     MATRIX m1, m0;
     SVECTOR a, b;
@@ -171,7 +172,7 @@ void func_801C6190(Wk *wk) {
 /* Orbit task: shrink the radius over the task's lifetime, spin and sink the model for
  * each elapsed tick, then place it on the circle around (cx, cz).
  * Note: with dur == 0 and the task still alive, the original uses r unset (stale $s2). */
-void func_801C64C4(Wk *o) {
+void whirlTask(Wk *o) {
     Actor *m;
     s32 r;
     s32 i;
@@ -204,7 +205,7 @@ void func_801C64C4(Wk *o) {
     }
 }
 
-void func_801C6678(void) {
+void programEnd(void) {
     func_80029C94(D_801C6734);
     trailsFree();
 }

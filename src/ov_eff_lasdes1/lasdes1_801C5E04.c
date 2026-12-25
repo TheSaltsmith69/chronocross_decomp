@@ -99,17 +99,17 @@ extern u8 D_801C8018[];
 extern SVECTOR D_801C8060;
 extern SVECTOR D_801C8068;
 
-void func_801C5F48(s32 arg0, EffectMsg *arg1);
-void func_801C5F84(s16 *a0);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
 void func_801C61F0(Tk *t);
 void func_801C6380(Ob *o);
-void func_801C659C(void);
-void func_801C6728(void);
-void func_801C6880(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 void func_801C68F0(Actor *o);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     Tk *t;
 
@@ -129,16 +129,16 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         t->b.vz = a->u[6];
         break;
     case 0x100:
-        func_801C5F48(mode, a);
+        screenNegative(mode, a);
         break;
     case 0:
-        func_801C659C();
+        programStart();
         break;
     case 1:
-        func_801C6728();
+        programFrame();
         break;
     case 2:
-        func_801C6880();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -148,12 +148,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F48(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C5F84) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C5F84(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -299,7 +301,7 @@ void func_801C6380(Ob *o) {
     }
 }
 
-void func_801C659C(void) {
+void programStart(void) {
     CVECTOR *p;
     Resource *e;
     Op *o;
@@ -336,7 +338,7 @@ void func_801C659C(void) {
     }
 }
 
-void func_801C6728(void) {
+void programFrame(void) {
     s32 x, y, z, i;
     u32 *p;
     u32 c;
@@ -362,7 +364,7 @@ void func_801C6728(void) {
     }
 }
 
-void func_801C6880(void) {
+void programEnd(void) {
     if (D_801C8000 != 0) {
         memFree(D_801C8000);
     }

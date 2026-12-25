@@ -10,29 +10,29 @@ typedef struct {
 extern SVECTOR D_801C6554;
 extern u8 D_801C655C[];
 
-void func_801C5EB0(void);
-void func_801C5EDC(void);
-void func_801C5EE4(s32 arg0, EffectMsg *arg1);
-void func_801C5F7C(Wk *wk);
-void func_801C6510(void);
+void programStart(void);
+void programFrame(void);
+void suckIn(s32 arg0, EffectMsg *arg1);
+void suckInTask(Wk *wk);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C5EE4(mode, arg1);
+        suckIn(mode, arg1);
         break;
     case 0:
-        func_801C5EB0();
+        programStart();
         break;
     case 1:
-        func_801C5EDC();
+        programFrame();
         break;
     case 2:
-        func_801C6510();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -42,20 +42,20 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EB0(void) {
+void programStart(void) {
     func_80029C68(D_801C655C);
     effectScriptStart();
 }
 
-void func_801C5EDC(void) {
+void programFrame(void) {
 }
 
-void func_801C5EE4(s32 arg0, EffectMsg *arg1)
+void suckIn(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
   temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
-  temp_v0 = taskAllocMust(0x14, func_801C5F7C);
+  temp_v0 = taskAllocMust(0x14, suckInTask);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
   temp_v0->obj = resourceData(temp_s1);
@@ -64,7 +64,8 @@ void func_801C5EE4(s32 arg0, EffectMsg *arg1)
   timelineStartByName(0x70617274);
 }
 
-void func_801C5F7C(Wk *wk) {
+/* Suck a character into the point D_801C6554: a wave runs along the body and pulls the vertices it has passed. */
+void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
@@ -166,6 +167,6 @@ void func_801C5F7C(Wk *wk) {
     obj->flags |= 1;
 }
 
-void func_801C6510(void) {
+void programEnd(void) {
     func_80029C94(D_801C655C);
 }

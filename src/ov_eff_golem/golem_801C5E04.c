@@ -2,14 +2,14 @@
 
 extern u8 D_801C6184[];
 
-void func_801C5FA8(void);
-void func_801C5FD4(void);
-void func_801C5FDC(ScaleFade *fade);
-void func_801C6090(ScaleFade *fade);
-void func_801C6144(void);
+void programStart(void);
+void programFrame(void);
+void flattenTask2(ScaleFade *fade);
+void flattenTask(ScaleFade *fade);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     EffectMsg *e = a;
 
@@ -21,7 +21,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         Actor *k;
 
         while ((ac = lookupTarget(i++)) != 0) {
-            t = taskAllocMust(sizeof(ScaleFade), func_801C6090);
+            t = taskAllocMust(sizeof(ScaleFade), flattenTask);
             t->time = 0;
             t->duration = e->u[2];
             t->target = ac;
@@ -30,7 +30,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             k = ac->actor;
             k->flags &= 0xFDFF;
             actorStartMotion(k, 8, 0x20);
-            func_801C6090(t);
+            flattenTask(t);
         }
         break;
     }
@@ -40,25 +40,25 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         s32 i = 0;
 
         while ((ac = lookupTarget(i++)) != 0) {
-            t = taskAllocMust(sizeof(ScaleFade), func_801C6090);
+            t = taskAllocMust(sizeof(ScaleFade), flattenTask);
             t->time = 0;
             t->duration = e->u[2];
             t->target = ac;
             t->from = 0x200;
             t->to = 0x1000;
             ac->actor->flags |= 0x200;
-            func_801C5FDC(t);
+            flattenTask2(t);
         }
         break;
     }
     case 0:
-        func_801C5FA8();
+        programStart();
         break;
     case 1:
-        func_801C5FD4();
+        programFrame();
         break;
     case 2:
-        func_801C6144();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -68,15 +68,16 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5FA8(void) {
+void programStart(void) {
     func_80029C68(D_801C6184);
     effectScriptStart();
 }
 
-void func_801C5FD4(void) {
+void programFrame(void) {
 }
 
-void func_801C5FDC(ScaleFade *fade) {
+/* The same as flattenTask. */
+void flattenTask2(ScaleFade *fade) {
     s16 dt = D_1F800010;
     Actor *q;
     s16 s;
@@ -94,7 +95,8 @@ void func_801C5FDC(ScaleFade *fade) {
     }
 }
 
-void func_801C6090(ScaleFade *fade) {
+/* Change the height of a character over time. */
+void flattenTask(ScaleFade *fade) {
     s16 dt = D_1F800010;
     Actor *q;
     s16 s;
@@ -112,6 +114,6 @@ void func_801C6090(ScaleFade *fade) {
     }
 }
 
-void func_801C6144(void) {
+void programEnd(void) {
     func_80029C94(D_801C6184);
 }

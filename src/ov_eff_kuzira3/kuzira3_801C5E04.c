@@ -15,14 +15,14 @@ typedef struct {
 
 extern Gs *D_8006AEE8;
 extern u8 D_801C6694[];
-void func_801C60DC(Ob *);
+void returnTask(Ob *);
 
-void func_801C60A8(void);
-void func_801C60D4(void);
-void func_801C646C(Ob *t);
-void func_801C660C(void);
+void programStart(void);
+void programFrame(void);
+void whirlTask(Ob *t);
+void programEnd(void);
 
-s32 func_801C5E04(s32 msg, EffectMsg *a) {
+s32 programMain(s32 msg, EffectMsg *a) {
     EffectMsg *m = a;
     s32 res;
     BattleChar *o;
@@ -39,7 +39,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         }
         o = lookupTarget(D_8006AEE8->h1A);
         if (o != 0) {
-            t = taskAllocMust(0x30, func_801C646C);
+            t = taskAllocMust(0x30, whirlTask);
             ang = 0x1000 / i;
             t->h0 = 0;
             t->h2 = m->u[2];
@@ -58,14 +58,14 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             q->pos.vx = 0;
             actorStartMotion(q, 8, 0x20);
             t->h2C = 0;
-            func_801C646C(t);
+            whirlTask(t);
         }
         break;
     case 0x101:
-        taskEndAllOf(func_801C646C);
+        taskEndAllOf(whirlTask);
         j = 0;
         while ((o2 = lookupTarget(j++)) != 0) {
-            t2 = taskAllocMust(0x30, func_801C60DC);
+            t2 = taskAllocMust(0x30, returnTask);
             t2->h0 = 0;
             t2->h2 = m->u[2];
             t2->w28 = o2;
@@ -77,17 +77,17 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             t2->s14.vy = q2->rot.vy;
             t2->s14.vz = q2->rot.vz;
             t2->h26 = q2->scale.vx;
-            func_801C60DC(t2);
+            returnTask(t2);
         }
         break;
     case 0:
-        func_801C60A8();
+        programStart();
         break;
     case 1:
-        func_801C60D4();
+        programFrame();
         break;
     case 2:
-        func_801C660C();
+        programEnd();
         res = effectCommand(2, a);
         break;
     default:
@@ -97,15 +97,16 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     return res;
 }
 
-void func_801C60A8(void) {
+void programStart(void) {
     func_80029C68(D_801C6694);
     effectScriptStart();
 }
 
-void func_801C60D4(void) {
+void programFrame(void) {
 }
 
-void func_801C60DC(Ob *o) {
+/* Bring a character back to its place in the battle, turning it to where it looked from. */
+void returnTask(Ob *o) {
     SVECTOR r, t, u;
     MATRIX m4, m3;
     SVECTOR p, q;
@@ -165,7 +166,8 @@ void func_801C60DC(Ob *o) {
     }
 }
 
-void func_801C646C(Ob *t) {
+/* Whirl a character through the air: move and turn it each frame. */
+void whirlTask(Ob *t) {
     Actor *k;
     s32 s, i;
 
@@ -199,6 +201,6 @@ void func_801C646C(Ob *t) {
     }
 }
 
-void func_801C660C(void) {
+void programEnd(void) {
     func_80029C94(D_801C6694);
 }

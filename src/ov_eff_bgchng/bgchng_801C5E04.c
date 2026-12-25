@@ -4,11 +4,11 @@ extern SectorBuffer *D_801C6154;
 extern u8 D_801C6158[];
 extern s32 *D_801C61B8;
 
-void func_801C60B4(void);
-void func_801C60E8(void);
-void func_801C60F0(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 msg, EffectMsg *a) {
+s32 programMain(s32 msg, EffectMsg *a) {
     s32 res;
     Resource *q;
     s32 *p;
@@ -52,13 +52,13 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C60B4();
+        programStart();
         break;
     case 1:
-        func_801C60E8();
+        programFrame();
         break;
     case 2:
-        func_801C60F0();
+        programEnd();
         res = effectCommand(2, a);
         break;
     default:
@@ -68,16 +68,16 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     return res;
 }
 
-void func_801C60B4(void) {
+void programStart(void) {
     D_8006B43E = 0;
     func_80029C68(D_801C6158);
     effectScriptStart();
 }
 
-void func_801C60E8(void) {
+void programFrame(void) {
 }
 
-void func_801C60F0(void) {
+void programEnd(void) {
     func_80029C94(D_801C6158);
     D_8006B43E = 1;
 }

@@ -9,43 +9,43 @@ extern s32 D_801C667C;
 extern BattleChar *D_801C6684;
 extern s32 D_801C6688;
 
-void func_801C5F10(EffectMsg *a0);
-void func_801C5FB0(EffectMsg *a0);
-void func_801C6010(EffectMsg *arg0);
-void func_801C6030();
-void func_801C60BC(void);
+void command180(EffectMsg *a0);
+void command181(EffectMsg *a0);
+void command182(EffectMsg *arg0);
+void command183();
+void programStart(void);
 void func_801C60F4(Particle *a0);
 void func_801C6158(void);
 void func_801C6244(void);
-void func_801C63C8(void);
-void func_801C656C(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182/0x183 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C60BC();
+        programStart();
         break;
     case 0x180:
-        func_801C5F10(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C5FB0(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801C6010(arg1);
+        command182(arg1);
         break;
     case 0x183:
-        func_801C6030(arg1);
+        command183(arg1);
         break;
     case 1:
-        func_801C63C8();
+        programFrame();
         break;
     case 2:
-        func_801C656C();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -55,7 +55,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5F10(EffectMsg *a0) {
+void command180(EffectMsg *a0) {
     VECTOR a, b;
     BattleChar *p;
     Actor *q;
@@ -74,7 +74,7 @@ void func_801C5F10(EffectMsg *a0) {
     D_801C6678 = 0x180;
 }
 
-void func_801C5FB0(EffectMsg *a0) {
+void command181(EffectMsg *a0) {
     BattleChar *p;
     Actor *q;
     D_801C6678 = 0x181;
@@ -86,12 +86,12 @@ void func_801C5FB0(EffectMsg *a0) {
     actorStartMotion(q, 8, 1);
 }
 
-void func_801C6010(EffectMsg *arg0) {
+void command182(EffectMsg *arg0) {
     D_801C6678 = 0x182;
     D_801C6688 = (s32) -arg0->h[4];
 }
 
-void func_801C6030() {
+void command183() {
     Resource *i = 0;
     BattleChar *p = lookupTarget((s32)i);
     Actor *q = p->actor;
@@ -104,7 +104,7 @@ void func_801C6030() {
     scriptStart(q, 0x80, 7);
 }
 
-void func_801C60BC(void) {
+void programStart(void) {
     D_801C6670 = 0;
     func_801C6158();
     func_80029C68(D_801C65F8);
@@ -167,7 +167,7 @@ void func_801C6244(void) {
     }
 }
 
-void func_801C63C8(void) {
+void programFrame(void) {
     Actor *k;
 
     D_801C6684 = lookupTarget(0);
@@ -203,7 +203,7 @@ void func_801C63C8(void) {
     }
 }
 
-void func_801C656C(void) {
+void programEnd(void) {
     Actor *temp_a1;
     BattleChar *temp_v0;
 

@@ -22,30 +22,30 @@ extern u8 D_801C6398[];
 extern BattleChar *D_801C63D8;
 
 void func_801C5EB4(S5EB4 *a0);
-void func_801C5F88(EffectMsg *arg0);
-void func_801C6028(void);
-void func_801C608C(void);
-void func_801C6094(void);
+void command180(EffectMsg *arg0);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 static __inline__ void *al_h60C0(s32 n);
 void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x180 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C6028();
+        programStart();
         break;
     case 0x180:
-        func_801C5F88(arg1);
+        command180(arg1);
         break;
     case 1:
-        func_801C608C();
+        programFrame();
         break;
     case 2:
-        func_801C6094();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -69,7 +69,7 @@ void func_801C5EB4(S5EB4 *a0) {
     }
 }
 
-void func_801C5F88(EffectMsg *arg0) {
+void command180(EffectMsg *arg0) {
     u8 *temp_v0;
 
     temp_v0 = taskAlloc(0x14, func_801C5EB4);
@@ -86,7 +86,7 @@ void func_801C5F88(EffectMsg *arg0) {
     }
 }
 
-void func_801C6028(void) {
+void programStart(void) {
     BattleChar *temp_v0;
 
     func_80029C68(D_801C6398);
@@ -99,10 +99,10 @@ void func_801C6028(void) {
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
 
-void func_801C608C(void) {
+void programFrame(void) {
 }
 
-void func_801C6094(void) {
+void programEnd(void) {
     func_80029C94(D_801C6398);
     trailsFree();
 }

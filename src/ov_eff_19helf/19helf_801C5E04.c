@@ -11,11 +11,11 @@ extern u8 D_801C637C[];
 
 void func_801C6028(Tk *t);
 void func_801C6190(Tk *t);
-void func_801C6310(void);
-void func_801C633C(void);
-void func_801C6344(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 m, EffectMsg *e) {
+s32 programMain(s32 m, EffectMsg *e) {
     EffectMsg *ev = e;
     s32 r;
     MATRIX a;
@@ -79,13 +79,13 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
         }
         break;
     case 0:
-        func_801C6310();
+        programStart();
         break;
     case 1:
-        func_801C633C();
+        programFrame();
         break;
     case 2:
-        func_801C6344();
+        programEnd();
         r = effectCommand(2, e);
         break;
     default:
@@ -145,14 +145,14 @@ void func_801C6190(Tk *t) {
     k->pos.vz = r.vz << 12;
 }
 
-void func_801C6310(void) {
+void programStart(void) {
     func_80029C68(D_801C637C);
     effectScriptStart();
 }
 
-void func_801C633C(void) {
+void programFrame(void) {
 }
 
-void func_801C6344(void) {
+void programEnd(void) {
     func_80029C94(D_801C637C);
 }

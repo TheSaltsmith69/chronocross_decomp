@@ -112,56 +112,56 @@ extern u16 D_801C88A0;
 extern u16 D_801C88A2;
 extern s32 *D_801C88A4;
 extern s32 D_801C88AC;
-void func_801C673C(u8 *, u8 *, s16, Pr *);
-void func_801C6CF8(u8 *, u8 *, s16, Pr2 *);
+void drawTris(u8 *, u8 *, s16, Pr *);
+void drawQuads(u8 *, u8 *, s16, Pr2 *);
 
-void func_801C5F10(EffectMsg *arg);
-void func_801C5F34();
-void func_801C5F44();
-void func_801C5F54(EffectMsg *a0);
+void command180(EffectMsg *arg);
+void command181();
+void command182();
+void command183(EffectMsg *a0);
 void func_801C5FC0(void);
 void func_801C6120(void);
-void func_801C6148(void);
-void func_801C6170(void);
-void func_801C61D0(void);
-void func_801C6288(void);
-void func_801C62DC(s32 arg0, u8 *arg1, u8 *arg2);
-s32 func_801C6308(SVECTOR *a0);
-void func_801C63E0(Actor *arg0, u32 *arg1);
-void func_801C6460(Actor *obj, u32 *arg1);
-void func_801C6A98(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
-void func_801C7198(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
-void func_801C7458(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
-void func_801C76F4(E *e);
-void func_801C7C50(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d);
-void func_801C7D9C(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r);
+void workClear(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void colorCopy(s32 arg0, u8 *arg1, u8 *arg2);
+s32 vertexGone(SVECTOR *a0);
+void actorDrawShaded(Actor *arg0, u32 *arg1);
+void drawParts(Actor *obj, u32 *arg1);
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2);
+void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2);
+void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
+void pieceTask(E *e);
+void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d);
+void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182/0x183 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C6170();
+        programStart();
         break;
     case 0x180:
-        func_801C5F10(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C5F34(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801C5F44(arg1);
+        command182(arg1);
         break;
     case 0x183:
-        func_801C5F54(arg1);
+        command183(arg1);
         break;
     case 1:
-        func_801C61D0();
+        programFrame();
         break;
     case 2:
-        func_801C6288();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -172,7 +172,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 }
 
 /* Mode 0x180 handler: remember the mode and the effect's s16 at +4, clear the counter. */
-void func_801C5F10(EffectMsg *arg) {
+void command180(EffectMsg *arg) {
     s32 v;
 
     D_801C7FF4 = 0x180;
@@ -181,17 +181,17 @@ void func_801C5F10(EffectMsg *arg) {
     D_801C7FFC = v;
 }
 
-void func_801C5F34()
+void command181()
 {
   volatile unsigned int new_var;
  ; do { } while (0);
 }
 
-void func_801C5F44() {
+void command182() {
     D_801C888C = 1;
 }
 
-void func_801C5F54(EffectMsg *a0) {
+void command183(EffectMsg *a0) {
     s32 i;
     for (i = 0; i < 5; i++) {
         if (D_801C801C[i].w4 == 0) {
@@ -249,7 +249,7 @@ void func_801C6120(void)
 }
 
 /* Clear the 2000-byte work buffer, walking it from the end. */
-void func_801C6148(void) {
+void workClear(void) {
     s32 i = 1999;
     u8 *p = D_801C80BC + i;
 
@@ -260,19 +260,19 @@ void func_801C6148(void) {
     } while (i >= 0);
 }
 
-void func_801C6170(void) {
+void programStart(void) {
     BattleChar *p = lookupCaster(0);
     Actor *q = p->actor;
     D_801C8010 = p;
     actorClearFlags(q, ACTOR_HIDDEN);
-    func_801C6148();
+    workClear();
     func_801C6120();
     D_801C888C = 0;
     func_80029C68(D_801C7F78);
     effectScriptStart();
 }
 
-void func_801C61D0(void) {
+void programFrame(void) {
     BattleChar *p;
     Actor *q;
     s32 i;
@@ -288,7 +288,7 @@ void func_801C61D0(void) {
     actorUpdateMotion(q);
     actorBoneMatrices(q);
     actorWorldMatrices(q);
-    func_801C63E0(q, D_8007EE0C);
+    actorDrawShaded(q, D_8007EE0C);
     actorSetFlags(q, ACTOR_HIDDEN);
     i = 5;
     do {
@@ -296,7 +296,7 @@ void func_801C61D0(void) {
     } while (i >= 0);
 }
 
-void func_801C6288(void) {
+void programEnd(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
@@ -308,7 +308,7 @@ void func_801C6288(void) {
     func_80029C94(D_801C7F78);
 }
 
-void func_801C62DC(s32 arg0, u8 *arg1, u8 *arg2) {
+void colorCopy(s32 arg0, u8 *arg1, u8 *arg2) {
     u8 unused[4];
 
     arg1[0] = arg2[0];
@@ -316,7 +316,8 @@ void func_801C62DC(s32 arg0, u8 *arg1, u8 *arg2) {
     arg1[2] = arg2[2];
 }
 
-s32 func_801C6308(SVECTOR *a0) {
+/* Has the hole in the model reached this vertex? */
+s32 vertexGone(SVECTOR *a0) {
     SVECTOR v;
     s32 i;
     if (D_801C888C != 0) {
@@ -335,15 +336,15 @@ s32 func_801C6308(SVECTOR *a0) {
     return 0;
 }
 
-void func_801C63E0(Actor *arg0, u32 *arg1) {
+void actorDrawShaded(Actor *arg0, u32 *arg1) {
     actorGetBox(arg0, (SVECTOR *)((s32)arg0 + 0x1E4), (SVECTOR *)((s32)arg0 + 0x1EC));
     actorSkin(arg0, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_801C6460(arg0, arg1);
+    drawParts(arg0, arg1);
 }
 
-void func_801C6460(Actor *obj, u32 *arg1) {
+void drawParts(Actor *obj, u32 *arg1) {
     struct { s16 type; s16 a; s32 b; } *p;
     SVECTOR *m0, *m1;
     s32 nparts;
@@ -392,10 +393,10 @@ void func_801C6460(Actor *obj, u32 *arg1) {
             if (!(D_801C889C.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    func_801C673C((u8 *)m0, (u8 *)m1, p->a, (Pr *)p->b);
+                    drawTris((u8 *)m0, (u8 *)m1, p->a, (Pr *)p->b);
                     break;
                 case 0x2C:
-                    func_801C6CF8((u8 *)m0, (u8 *)m1, p->a, (Pr2 *)p->b);
+                    drawQuads((u8 *)m0, (u8 *)m1, p->a, (Pr2 *)p->b);
                     break;
                 }
             }
@@ -404,7 +405,7 @@ void func_801C6460(Actor *obj, u32 *arg1) {
     }
 }
 
-void func_801C673C(u8 *verts, u8 *cols, s16 count, Pr *p) {
+void drawTris(u8 *verts, u8 *cols, s16 count, Pr *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
@@ -475,7 +476,7 @@ void func_801C673C(u8 *verts, u8 *cols, s16 count, Pr *p) {
         c1 = *(CVECTOR *)(cols + (w1 >> 1));
         c2 = *(CVECTOR *)(cols + (w2 >> 1));
         if (D_801C80BC[D_801C88AC] == 0) {
-            func_801C6A98(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
+            drawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
         }
         D_801C88AC++;
         n--;
@@ -497,7 +498,7 @@ void func_801C673C(u8 *verts, u8 *cols, s16 count, Pr *p) {
 
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C6A98(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv, u16 uv2) {
     s32 sz[4];
     s32 flg, otz;
     Pk *p = (Pk *)D_1F800014;
@@ -535,14 +536,14 @@ void func_801C6A98(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
     *(u32 *)&p->uv0 = (uv & 0xFFFF) | ((D_801C889A + ((s16)D_801C88A2 << 6)) << 16);
     *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C8898 + (s16)D_801C88A0) << 16);
     *(u16 *)&p->uv2 = uv2;
-    if (func_801C6308(a)) {
-        func_801C7C50(a, b, c, (Pq *)p);
+    if (vertexGone(a)) {
+        pieceMakeTri(a, b, c, (Pq *)p);
         D_801C80BC[D_801C88AC] = 1;
     }
     AddPrim(D_801C88A4 + otz + 1, p);
 }
 
-void func_801C6CF8(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
+void drawQuads(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -639,7 +640,7 @@ void func_801C6CF8(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
             v3.vy = 0;
         }
         if (D_801C80BC[D_801C88AC] == 0) {
-            func_801C7198(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
+            drawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
         }
         n--;
         D_801C88AC++;
@@ -649,7 +650,7 @@ void func_801C6CF8(u8 *verts, u8 *cols, s16 count, Pr2 *p) {
 
 #define gte_stsxy3c(r0) __asm__ volatile ("swc2 $12, 0(%0); swc2 $13, 4(%0); swc2 $14, 8(%0)" : : "r"(r0) : "memory")
 
-void func_801C7198(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
+void drawQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv, u32 uv2) {
     s32 sxy[8];
     s32 sz[4];
     s32 flg, otz;
@@ -696,15 +697,15 @@ void func_801C7198(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, CVECTOR *n0, 
     *(u32 *)&p->uv1 = (uv >> 16) | ((D_801C8898 + (s16)D_801C88A0) << 16);
     *(u16 *)&p->uv2 = uv2;
     *(u16 *)&p->uv3 = uv2 >> 16;
-    if (func_801C6308(a)) {
-        func_801C7D9C(a, b, c, d, (Ar *)p);
+    if (vertexGone(a)) {
+        pieceMakeQuad(a, b, c, d, (Ar *)p);
         D_801C80BC[D_801C88AC] = 1;
     }
     AddPrim(D_801C88A4 + otz + 1, p);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-void func_801C7458(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
+void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
     SVECTOR d;
 
     d.vx = p->vx - c->vx;
@@ -738,7 +739,7 @@ void func_801C7458(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
-void func_801C76F4(E *e) {
+void pieceTask(E *e) {
     s32 un[6]; /* FAKE: unused, only sizes the stack frame */
     SVECTOR m;
     s32 un2[4]; /* FAKE: unused, only sizes the stack frame */
@@ -760,17 +761,17 @@ void func_801C76F4(E *e) {
         m.vx = (e->v[0].vx + e->v[1].vx + e->v[2].vx) / 3;
         m.vy = (e->v[0].vy + e->v[1].vy + e->v[2].vy) / 3;
         m.vz = (e->v[0].vz + e->v[1].vz + e->v[2].vz) / 3;
-        func_801C7458(&e->v[0], &m, s, 2);
-        func_801C7458(&e->v[1], &m, s, 2);
-        func_801C7458(&e->v[2], &m, s, 2);
+        rotatePoint(&e->v[0], &m, s, 2);
+        rotatePoint(&e->v[1], &m, s, 2);
+        rotatePoint(&e->v[2], &m, s, 2);
     } else {
         m.vx = (e->v[0].vx + e->v[1].vx + e->v[2].vx + e->v[3].vx) >> 2;
         m.vy = (e->v[0].vy + e->v[1].vy + e->v[2].vy + e->v[3].vy) >> 2;
         m.vz = (e->v[0].vz + e->v[1].vz + e->v[2].vz + e->v[3].vz) >> 2;
-        func_801C7458(&e->v[0], &m, s, 2);
-        func_801C7458(&e->v[1], &m, s, 2);
-        func_801C7458(&e->v[2], &m, s, 2);
-        func_801C7458(&e->v[3], &m, s, 2);
+        rotatePoint(&e->v[0], &m, s, 2);
+        rotatePoint(&e->v[1], &m, s, 2);
+        rotatePoint(&e->v[2], &m, s, 2);
+        rotatePoint(&e->v[3], &m, s, 2);
     }
     e->v[0].vx += e->d.vx * D_1F800010;
     e->v[0].vy += e->d.vy * D_1F800010;
@@ -833,8 +834,8 @@ void func_801C76F4(E *e) {
     }
 }
 
-void func_801C7C50(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
-    Tk *t = taskAlloc(0x3C, func_801C76F4);
+void pieceMakeTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
+    Tk *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
         t->w34 = 0;
@@ -854,8 +855,8 @@ void func_801C7C50(SVECTOR *a, SVECTOR *b, SVECTOR *c, Pq *d) {
     }
 }
 
-void func_801C7D9C(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
-    Tk2 *t = taskAlloc(0x3C, func_801C76F4);
+void pieceMakeQuad(SVECTOR *a, SVECTOR *b, SVECTOR *c, SVECTOR *d, Ar *r) {
+    Tk2 *t = taskAlloc(0x3C, pieceTask);
 
     if (t != 0) {
         t->w34 = 0;

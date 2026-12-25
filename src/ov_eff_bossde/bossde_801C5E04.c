@@ -92,27 +92,27 @@ extern s32 D_800A125C;
 extern s32 D_801C7E24;
 extern u8 D_801C7E28[];
 
-void func_801C5F04(s32 arg0, EffectMsg *arg1);
-void func_801C5F40(s16 *a0);
-void func_801C61AC(Fade *arg0);
-void func_801C6268(void);
-void func_801C62D0(void);
-void func_801C62D8(void);
-void func_801C62FC(Ob *o, s32 near, s32 range);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void dissolveTask(Fade *arg0);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void dissolveDraw(Ob *o, s32 near, s32 range);
 
-/* Effect entry point: dispatches setup, start/end hooks and script commands. */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
     BattleChar *h;
     Fade *t;
 
     switch (mode) {
     case 0x101:
-        func_801C5F04(mode, arg1);
+        screenNegative(mode, arg1);
         break;
     case 0x100:
         h = lookupTarget(0);
-        t = taskAllocMust(0xC, func_801C61AC);
+        t = taskAllocMust(0xC, dissolveTask);
         t->t = 0;
         t->end = arg1->u[2];
         t->model = (void **)h;
@@ -120,13 +120,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         t->base = arg1->u[5];
         break;
     case 0:
-        func_801C6268();
+        programStart();
         break;
     case 1:
-        func_801C62D0();
+        programFrame();
         break;
     case 2:
-        func_801C62D8();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -136,12 +136,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5F04(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C5F40) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C5F40(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -225,7 +227,7 @@ void func_801C5F40(s16 *a0) {
 }
 
 /* Advances the timer; until it runs out, redraws the model with a value interpolated from base. */
-void func_801C61AC(Fade *arg0) {
+void dissolveTask(Fade *arg0) {
     void *model;
     s32 v;
 
@@ -239,10 +241,10 @@ void func_801C61AC(Fade *arg0) {
     actorUpdateMotion(model);
     actorBoneMatrices(model);
     actorWorldMatrices(model);
-    func_801C62FC(model, v + arg0->base, arg0->base);
+    dissolveDraw(model, v + arg0->base, arg0->base);
 }
 
-void func_801C6268(void) {
+void programStart(void) {
     Resource *temp_v0;
 
     func_80029C68(D_801C7E28);
@@ -254,10 +256,10 @@ void func_801C6268(void) {
     lookupTarget(0)->actor->h146 = 8;
 }
 
-void func_801C62D0(void) {
+void programFrame(void) {
 }
 
-void func_801C62D8(void) {
+void programEnd(void) {
     func_80029C94(D_801C7E28);
 }
 
@@ -280,7 +282,7 @@ void func_801C62D8(void) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void func_801C62FC(Ob *o, s32 near, s32 range) {
+void dissolveDraw(Ob *o, s32 near, s32 range) {
     SVECTOR buf[32];
     MATRIX m;
     VECTOR d, c, d2;

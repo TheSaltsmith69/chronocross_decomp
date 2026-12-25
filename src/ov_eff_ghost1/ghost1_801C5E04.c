@@ -2,29 +2,29 @@
 
 extern u8 D_801C62E8[];
 
-void func_801C5EB0(void);
-void func_801C5FC0(void);
-void func_801C5FC8(s32 mode, EffectMsg *msg);
-void func_801C6004(s16 *a0);
-void func_801C6270(void);
+void programStart(void);
+void programFrame(void);
+void screenNegative(s32 mode, EffectMsg *msg);
+void screenNegativeTask(s16 *a0);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *msg) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C5FC8(mode, msg);
+        screenNegative(mode, msg);
         break;
     case 0:
-        func_801C5EB0();
+        programStart();
         break;
     case 1:
-        func_801C5FC0();
+        programFrame();
         break;
     case 2:
-        func_801C6270();
+        programEnd();
         ret = effectCommand(2, msg);
         break;
     default:
@@ -34,7 +34,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
-void func_801C5EB0(void) {
+void programStart(void) {
     Resource *e;
     s32 i;
     Actor *k;
@@ -61,14 +61,16 @@ void func_801C5EB0(void) {
     }
 }
 
-void func_801C5FC0(void) {
+void programFrame(void) {
 }
 
-void func_801C5FC8(s32 mode, EffectMsg *msg) {
-    *(s16 *)taskAllocMust(4, func_801C6004) = msg->u[2];
+void screenNegative(s32 mode, EffectMsg *msg) {
+    *(s16 *)taskAllocMust(4, screenNegativeTask) = msg->u[2];
 }
 
-void func_801C6004(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     POLY_FT4 *p;
@@ -153,7 +155,7 @@ void func_801C6004(s16 *a0) {
 
 typedef struct { void *a, *b; s32 c; } E6270;
 typedef struct { u8 pad[0x148]; E6270 e[8]; } S6270;
-void func_801C6270(void) {
+void programEnd(void) {
     S6270 *p = (S6270 *)D_8006B480;
     s32 i;
     trailsFree();

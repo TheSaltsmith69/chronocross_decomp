@@ -23,13 +23,13 @@ extern s32 D_801C65C4;
 void func_801C5F04(Sl *s, s32 z);
 void func_801C60E8(Sl *a0);
 void func_801C6178(Sl *t);
-void func_801C62A0(void);
-void func_801C6368(void);
-void func_801C6448(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 sets the flag, 0x101 releases the "dr@0".."dr@2" and
- * "dra0".."dra2" resources; anything else goes to the default handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 sets the flag, 0x101 releases the "dr@0".."dr@2" and
+ * "dra0".."dra2" resources; others go to the default handler. */
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
@@ -45,13 +45,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         D_801C64E8 = 1;
         break;
     case 0:
-        func_801C62A0();
+        programStart();
         break;
     case 1:
-        func_801C6368();
+        programFrame();
         break;
     case 2:
-        func_801C6448();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -127,7 +127,7 @@ void func_801C6178(Sl *t) {
     }
 }
 
-void func_801C62A0(void) {
+void programStart(void) {
     s32 i;
     Sl *p;
     func_80029C68(D_801C6578);
@@ -149,7 +149,7 @@ void func_801C62A0(void) {
     }
 }
 
-void func_801C6368(void) {
+void programFrame(void) {
     S6368 *p;
     if (D_801C64E8 == 0) {
         return;
@@ -169,7 +169,7 @@ void func_801C6368(void) {
     }
 }
 
-void func_801C6448(void) {
+void programEnd(void) {
     s16 temp_s0;
 
     func_80029C94(D_801C6578);

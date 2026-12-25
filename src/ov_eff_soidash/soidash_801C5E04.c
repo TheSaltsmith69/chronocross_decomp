@@ -2,12 +2,12 @@
 
 extern u8 D_801C6004[];
 
-void func_801C5F14(void);
-void func_801C5FA4(void);
-void func_801C5FAC(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     BattleChar *ac;
     s32 i;
@@ -26,13 +26,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C5F14();
+        programStart();
         break;
     case 1:
-        func_801C5FA4();
+        programFrame();
         break;
     case 2:
-        func_801C5FAC();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -42,7 +42,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F14(void) {
+void programStart(void) {
     BattleChar *c;
     s32 i;
 
@@ -60,10 +60,10 @@ void func_801C5F14(void) {
     }
 }
 
-void func_801C5FA4(void) {
+void programFrame(void) {
 }
 
-void func_801C5FAC(void) {
+void programEnd(void) {
     func_80029C94(D_801C6004);
     trailsFree();
 }

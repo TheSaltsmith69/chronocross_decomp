@@ -36,34 +36,34 @@ typedef struct {
 extern u8 D_801C68CC[];
 extern SVECTOR D_801C6914;
 
-void func_801C5ECC(u8 *arg0);
-void func_801C5EF0(void);
-void func_801C5FC0(void);
-void func_801C5FC8(s32 arg0, EffectMsg *arg1);
-void func_801C6040(Wk *wk);
-void func_801C65D4(s32 arg0, EffectMsg *arg1);
-void func_801C6610(s16 *a0);
-void func_801C687C(void);
+void suckInPointSet(u8 *arg0);
+void programStart(void);
+void programFrame(void);
+void suckIn(s32 arg0, EffectMsg *arg1);
+void suckInTask(Wk *wk);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void programEnd(void);
 
-/* Effect entry point: dispatches setup, start/end hooks and script commands. */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x101:
-        func_801C65D4(mode, arg1);
+        screenNegative(mode, arg1);
         break;
     case 0x100:
-        func_801C5FC8(mode, arg1);
+        suckIn(mode, arg1);
         break;
     case 0:
-        func_801C5EF0();
+        programStart();
         break;
     case 1:
-        func_801C5FC0();
+        programFrame();
         break;
     case 2:
-        func_801C687C();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -73,7 +73,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5ECC(u8 *arg0) {
+/* Particle callback: the point that the character is sucked into. */
+void suckInPointSet(u8 *arg0) {
     s32 t;
 
     t = *(s16 *)(arg0 + 2);
@@ -84,7 +85,7 @@ void func_801C5ECC(u8 *arg0) {
     D_801C6914.vz = t;
 }
 
-void func_801C5EF0(void) {
+void programStart(void) {
     s32 i;
     u32 f;
     u16 *p;
@@ -102,7 +103,7 @@ void func_801C5EF0(void) {
             i++;
         }
     }
-    f = (u32)func_801C5ECC;
+    f = (u32)suckInPointSet;
     p = particleFindCommand(((ParticleGen *)resourceData(resourceFind(10, 0x746F7073)))->script, 0x48);
     if (p != 0) {
         p[2] = f;
@@ -110,14 +111,14 @@ void func_801C5EF0(void) {
     }
 }
 
-void func_801C5FC0(void) {
+void programFrame(void) {
 }
 
-void func_801C5FC8(s32 arg0, EffectMsg *arg1)
+void suckIn(s32 arg0, EffectMsg *arg1)
 {
   Wk *temp_v0;
   Actor *temp_v0_2;
-  temp_v0 = taskAllocMust(0x14, func_801C6040);
+  temp_v0 = taskAllocMust(0x14, suckInTask);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
   temp_v0_2 = lookupTarget(0)->actor;
@@ -126,7 +127,8 @@ void func_801C5FC8(s32 arg0, EffectMsg *arg1)
   temp_v0->k = (u16) (arg1->u[4]);
 }
 
-void func_801C6040(Wk *wk) {
+/* Suck a character into the point D_801C6914: a wave runs along the body and pulls the vertices it has passed. */
+void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
@@ -228,12 +230,14 @@ void func_801C6040(Wk *wk) {
     obj->flags |= 1;
 }
 
-void func_801C65D4(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C6610) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C6610(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -316,7 +320,7 @@ void func_801C6610(s16 *a0) {
     }
 }
 
-void func_801C687C(void) {
+void programEnd(void) {
     func_80029C94(D_801C68CC);
     trailsFree();
 }

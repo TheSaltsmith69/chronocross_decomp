@@ -20,29 +20,29 @@ extern s32 D_801C627C;
 extern s16 D_801C6284;
 extern BattleChar *D_801C62AC;
 
-void func_801C5E9C(void);
+void programStart(void);
 void func_801C5EF4(Resource *e);
 void func_801C6000(Resource *a0);
-void func_801C60D4(Resource *arg0, SVECTOR *arg1);
+void particlePointSet(Resource *arg0, SVECTOR *arg1);
 void func_801C6128(Resource *arg0);
 void func_801C6158(void);
-void func_801C6260(void);
-void func_801C6274(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0 and 1 run the start/end hooks; any other mode goes to the default handler.
+/* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5E9C();
+        programStart();
         break;
     case 1:
-        func_801C6260();
+        programFrame();
         break;
     case 2:
-        func_801C6274();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -52,7 +52,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5E9C(void) {
+void programStart(void) {
     D_801C627C = 0;
     D_801C62AC = lookupCaster(0);
     if (D_801C62AC->h18 & 0x8000) {
@@ -100,7 +100,7 @@ void func_801C6000(Resource *a0) {
     }
 }
 
-void func_801C60D4(Resource *arg0, SVECTOR *arg1)
+void particlePointSet(Resource *arg0, SVECTOR *arg1)
 {
   u8 *temp_v0;
   temp_v0 = particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0xA);
@@ -133,10 +133,10 @@ void func_801C6158(void) {
     } else {
         r.vx = 1;
     }
-    func_801C60D4(e, &r);
+    particlePointSet(e, &r);
 }
 
-void func_801C6260(void) { D_801C627C = D_1F800010; }
+void programFrame(void) { D_801C627C = D_1F800010; }
 
-void func_801C6274(void) {
+void programEnd(void) {
 }

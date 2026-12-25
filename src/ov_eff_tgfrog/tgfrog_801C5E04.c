@@ -16,29 +16,29 @@ extern Resource *D_801C66B4;
 extern u8 D_801C66B8[];
 extern SVECTOR D_801C66E8;
 
-void func_801C5EB0(void);
-void func_801C5F40(void);
-void func_801C5F48(s32 mode, EffectMsg *a);
-void func_801C60B0(Wk *wk);
-void func_801C6644(void);
+void programStart(void);
+void programFrame(void);
+void suckIn(s32 mode, EffectMsg *a);
+void suckInTask(Wk *wk);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C5F48(mode, arg1);
+        suckIn(mode, arg1);
         break;
     case 0:
-        func_801C5EB0();
+        programStart();
         break;
     case 1:
-        func_801C5F40();
+        programFrame();
         break;
     case 2:
-        func_801C6644();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -48,7 +48,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EB0(void) {
+void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
@@ -65,13 +65,13 @@ void func_801C5EB0(void) {
     effectScriptStart();
 }
 
-void func_801C5F40(void) {
+void programFrame(void) {
 }
 
-void func_801C5F48(s32 mode, EffectMsg *a) {
+void suckIn(s32 mode, EffectMsg *a) {
     s32 n = D_8006AF4C->flags & 0x3F;
     Resource *e = fileFindResource(0x14, 0, n);
-    Tk *t = taskAllocMust(0x14, func_801C60B0);
+    Tk *t = taskAllocMust(0x14, suckInTask);
 
     t->h0 = 0;
     t->h2 = a->u[2];
@@ -96,7 +96,8 @@ void func_801C5F48(s32 mode, EffectMsg *a) {
     timelineStartByName(0x70617274);
 }
 
-void func_801C60B0(Wk *wk) {
+/* Suck a character into the point D_801C66E8: a wave runs along the body and pulls the vertices it has passed. */
+void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
@@ -198,7 +199,7 @@ void func_801C60B0(Wk *wk) {
     obj->flags |= 1;
 }
 
-void func_801C6644(void) {
+void programEnd(void) {
     if (D_801C66B4 != 0) {
         fileClose(D_801C66B4);
         memFree(D_801C66B4);

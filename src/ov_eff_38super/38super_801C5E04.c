@@ -22,12 +22,12 @@ void func_801C6134(Tk2 *);
 
 void func_801C5F04(Actor *arg0);
 void func_801C5F9C(Actor *k, u32 *ot);
-void func_801C661C(void);
-void func_801C6660(void);
-void func_801C6668(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     EffectMsg *e = a;
     BattleChar *ac;
@@ -46,13 +46,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C661C();
+        programStart();
         break;
     case 1:
-        func_801C6660();
+        programFrame();
         break;
     case 2:
-        func_801C6668();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -219,7 +219,7 @@ void func_801C6134(Tk2 *t) {
     k->flags |= 1;
 }
 
-void func_801C661C(void) {
+void programStart(void) {
     func_80029C68(D_801C66AC);
     effectScriptStart();
     D_801C66DC.x = 0;
@@ -227,9 +227,9 @@ void func_801C661C(void) {
     D_801C66DC.z = 0;
 }
 
-void func_801C6660(void) {
+void programFrame(void) {
 }
 
-void func_801C6668(void) {
+void programEnd(void) {
     func_80029C94(D_801C66AC);
 }

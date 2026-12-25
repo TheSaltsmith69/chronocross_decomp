@@ -10,40 +10,40 @@ extern s32 D_801C67BC;
 extern VECTOR D_801C67CC;
 extern SVECTOR D_801C67DC;
 
-void func_801C5F10(EffectMsg *a0);
-void func_801C5FF4(EffectMsg *arg0);
-void func_801C6064();
-void func_801C60A8();
-void func_801C6150(void);
-void func_801C61EC(void);
-void func_801C6638(void);
+void command180(EffectMsg *a0);
+void command181(EffectMsg *arg0);
+void command182();
+void command183();
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182/0x183 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182/0x183 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 0x183, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C6150();
+        programStart();
         break;
     case 0x180:
-        func_801C5F10(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C5FF4(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801C6064(arg1);
+        command182(arg1);
         break;
     case 0x183:
-        func_801C60A8(arg1);
+        command183(arg1);
         break;
     case 1:
-        func_801C61EC();
+        programFrame();
         break;
     case 2:
-        func_801C6638();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -53,7 +53,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5F10(EffectMsg *a0) {
+void command180(EffectMsg *a0) {
     s32 n = a0->h[4];
     BattleChar *p, *p2;
     Actor *q, *r;
@@ -73,7 +73,7 @@ void func_801C5F10(EffectMsg *a0) {
     actorStartMotion(q, 5, 1);
 }
 
-void func_801C5FF4(EffectMsg *arg0) {
+void command181(EffectMsg *arg0) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 
@@ -86,7 +86,7 @@ void func_801C5FF4(EffectMsg *arg0) {
     actorStartMotion(temp_s0, 6, 0xA);
 }
 
-void func_801C6064() {
+void command182() {
     BattleChar *p = lookupTarget(0);
     Actor *q;
     D_801C67A0 = p;
@@ -95,7 +95,7 @@ void func_801C6064() {
     actorStartMotion(q, 8, 0xA);
 }
 
-void func_801C60A8() {
+void command183() {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     D_801C67A0 = p;
@@ -123,7 +123,7 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66F8);
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C66FC);
 
-void func_801C6150(void) {
+void programStart(void) {
     BattleChar *p;
     Actor *q;
     D_801C6790 = 0;
@@ -136,7 +136,7 @@ void func_801C6150(void) {
     effectScriptStart();
 }
 
-void func_801C61EC(void) {
+void programFrame(void) {
     BattleChar *p = lookupTarget(0);
     s32 t = D_801C6794;
     Actor *q;
@@ -213,7 +213,7 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6718);
 
 s32 D_801C6790 RODATA = 0;
 
-void func_801C6638(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
+void programEnd(void) { BattleChar *o = lookupTarget(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; actorClearFlags(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
 

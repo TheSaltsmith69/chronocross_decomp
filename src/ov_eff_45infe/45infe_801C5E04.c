@@ -11,39 +11,39 @@ extern s32 D_801C6A44;
 extern s32 D_801C6A48;
 extern s32 D_801C6A4C;
 
-void func_801C5EF8(EffectMsg *a);
-void func_801C5F54(EffectMsg *a0);
-void func_801C6000();
-void func_801C60F4(void);
-void func_801C6190(void);
-void func_801C626C(void);
-void func_801C6290(SVECTOR *a, SVECTOR *b);
-void func_801C63D8(Actor *obj, SVECTOR *out, CVECTOR *outn);
-void func_801C68EC(Actor *arg0, u32 *arg1);
+void command180(EffectMsg *a);
+void command181(EffectMsg *a0);
+void command182();
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void skinMoveVertex(SVECTOR *a, SVECTOR *b);
+void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
+void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C60F4();
+        programStart();
         break;
     case 0x180:
-        func_801C5EF8(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C5F54(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801C6000(arg1);
+        command182(arg1);
         break;
     case 1:
-        func_801C6190();
+        programFrame();
         break;
     case 2:
-        func_801C626C();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -53,7 +53,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EF8(EffectMsg *a) {
+void command180(EffectMsg *a) {
     D_801C6A40 = lookupTarget(0);
     D_801C6A18 = 0x180;
     D_801C6A4C = 0;
@@ -61,7 +61,7 @@ void func_801C5EF8(EffectMsg *a) {
     D_801C6A48 = a->h[2];
 }
 
-void func_801C5F54(EffectMsg *a0) {
+void command181(EffectMsg *a0) {
     s32 i = 0;
     Actor *q;
     while ((D_801C6A40 = lookupChar(i)) != 0) {
@@ -77,7 +77,7 @@ void func_801C5F54(EffectMsg *a0) {
     D_801C6A48 = a0->h[2];
 }
 
-void func_801C6000() {
+void command182() {
     Resource *e = 0;
     s32 i = 0;
     void *x;
@@ -105,7 +105,7 @@ void func_801C6000() {
     D_801C6A18 = 0x182;
 }
 
-void func_801C60F4(void) {
+void programStart(void) {
     BattleChar *p = lookupTarget(0);
     D_801C6A40 = p;
     D_801C6A2C = p->actor->pos;
@@ -117,7 +117,7 @@ void func_801C60F4(void) {
     effectScriptStart();
 }
 
-void func_801C6190(void) {
+void programFrame(void) {
     BattleChar *p = lookupTarget(0);
     Actor *q = p->actor;
     s32 t;
@@ -134,7 +134,7 @@ void func_801C6190(void) {
         actorSetMotionSpeed(q, (s16)(t * 64));
         actorUpdateMotion(q);
         D_800A1258 = 0;
-        func_801C68EC(q, D_8007EE0C);
+        actorDrawSkinned(q, D_8007EE0C);
         actorSetFlags(q, ACTOR_HIDDEN);
         break;
     case 0x182:
@@ -142,11 +142,12 @@ void func_801C6190(void) {
     }
 }
 
-void func_801C626C(void) {
+void programEnd(void) {
     func_80029C94(D_801C69B4);
 }
 
-void func_801C6290(SVECTOR *a, SVECTOR *b) {
+/* Moves a vertex while the model is skinned. */
+void skinMoveVertex(SVECTOR *a, SVECTOR *b) {
     VECTOR d;
     s32 r;
 
@@ -178,7 +179,7 @@ void func_801C6290(SVECTOR *a, SVECTOR *b) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void func_801C63D8(Actor *obj, SVECTOR *out, CVECTOR *outn) {
+void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
     CVECTOR cv;
     SVECTOR sv, va, vb;
@@ -225,7 +226,7 @@ void func_801C63D8(Actor *obj, SVECTOR *out, CVECTOR *outn) {
                 gte_rt();
                 v++;
                 gte_stsv(out);
-                func_801C6290(out, out);
+                skinMoveVertex(out, out);
                 out++;
             } while (--num);
         }
@@ -269,14 +270,14 @@ void func_801C63D8(Actor *obj, SVECTOR *out, CVECTOR *outn) {
                 v++;
                 gte_stsv(&vb);
                 LoadAverageShort12(&va, &vb, w0, w1, out);
-                func_801C6290(out, out);
+                skinMoveVertex(out, out);
                 out++;
             } while (--num);
         }
     }
 }
 
-void func_801C68EC(Actor *arg0, u32 *arg1) {
+void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s2;
 
@@ -284,7 +285,7 @@ void func_801C68EC(Actor *arg0, u32 *arg1) {
     temp_s2 = (s32)D_800A1240;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
-    func_801C63D8(arg0, temp_s0, (CVECTOR *)temp_s2);
+    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     actorDrawMeshes(arg0, arg1);

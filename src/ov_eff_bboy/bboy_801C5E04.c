@@ -3,12 +3,12 @@
 extern u8 D_801C6090[];
 
 void func_801C5F44(Particle *a0);
-void func_801C5FDC(void);
-void func_801C604C(void);
-void func_801C6054(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     MATRIX t, m;
     SVECTOR rot, pos;
@@ -36,13 +36,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C5FDC();
+        programStart();
         break;
     case 1:
-        func_801C604C();
+        programFrame();
         break;
     case 2:
-        func_801C6054();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -68,7 +68,7 @@ void func_801C5F44(Particle *a0) {
     }
 }
 
-void func_801C5FDC(void) {
+void programStart(void) {
     u32 f;
     u16 *p;
 
@@ -82,9 +82,9 @@ void func_801C5FDC(void) {
     }
 }
 
-void func_801C604C(void) {
+void programFrame(void) {
 }
 
-void func_801C6054(void) {
+void programEnd(void) {
     func_80029C94(D_801C6090);
 }

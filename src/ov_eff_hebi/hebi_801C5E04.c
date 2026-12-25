@@ -3,14 +3,14 @@
 extern void *D_801C61C4;
 extern u8 D_801C61C8[];
 
-void func_801C5F0C(void);
-void func_801C5F7C(void);
-void func_801C5FDC(void *gen);
-void func_801C60A4(void *gen);
-void func_801C616C(void);
+void programStart(void);
+void programFrame(void);
+void genParticlesEnd(void *gen);
+void genParticlesEndFree(void *gen);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     Resource *e;
 
@@ -25,18 +25,18 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
 
             e = 0;
             while ((e = resourceFindNext(e, 0xA, k)) != 0) {
-                func_801C60A4(resourceData(e));
+                genParticlesEndFree(resourceData(e));
             }
         }
         break;
     case 0:
-        func_801C5F0C();
+        programStart();
         break;
     case 1:
-        func_801C5F7C();
+        programFrame();
         break;
     case 2:
-        func_801C616C();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -46,7 +46,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F0C(void) {
+void programStart(void) {
     void *buf;
 
     partyTakeAway(1);
@@ -58,7 +58,7 @@ void func_801C5F0C(void) {
     timelineStartByName(0x74696E69);
 }
 
-void func_801C5F7C(void) {
+void programFrame(void) {
     if ((D_801C61C4 != 0) && (filesLoading() == 0)) {
         instrumentsLoad(D_801C61C4, 1);
         effectScriptStart();
@@ -68,7 +68,7 @@ void func_801C5F7C(void) {
 }
 
 /* Remove the particles of the particle generator `gen` that have a life time. */
-void func_801C5FDC(void *gen) {
+void genParticlesEnd(void *gen) {
     Task *t;
     Particle *p;
 
@@ -91,8 +91,9 @@ retry:
     }
 }
 
-/* Set flag 0x40000 on the particles of the particle generator `gen` that have a life time. */
-void func_801C60A4(void *gen) {
+/* End the particles of the particle generator `gen` that have a life time; what follows them starts where its own script
+ * says (PF_CHILD_FREE). */
+void genParticlesEndFree(void *gen) {
     Task *t;
     Particle *p;
     u32 *base;
@@ -104,7 +105,7 @@ void func_801C60A4(void *gen) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */
         void *func = func_80043B30;
         s16 one = 1;
-        s32 flag = 0x40000;
+        s32 flag = 0x40000;   /* PF_CHILD_FREE */
         u32 start = (u32)base;
 
         do {
@@ -120,6 +121,6 @@ void func_801C60A4(void *gen) {
     }
 }
 
-void func_801C616C(void) {
+void programEnd(void) {
     func_80029C94(D_801C61C8);
 }

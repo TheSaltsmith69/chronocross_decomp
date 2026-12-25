@@ -22,14 +22,14 @@ void actorSetMoreMotions(Actor *, void *);
 void actorClearMoreMotions(Actor *);
 s32 waitScriptMotion(Actor *, s32);
 
-void func_801C5FD0(s32 arg0);
-void func_801C6048();
+void command103(s32 arg0);
+void command104();
 void func_801C6124(void);
-void func_801C6174(void);
-void func_801C6328(void);
-void func_801C67E0(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
@@ -52,19 +52,19 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         fileMakeAll(D_800DDEE8);
         break;
     case 0x103:
-        func_801C5FD0(0x5B);
+        command103(0x5B);
         break;
     case 0x104:
-        func_801C6048(0x5B);
+        command104(0x5B);
         break;
     case 0:
-        func_801C6174();
+        programStart();
         break;
     case 1:
-        func_801C6328();
+        programFrame();
         break;
     case 2:
-        func_801C67E0();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -74,7 +74,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5FD0(s32 arg0) {
+void command103(s32 arg0) {
     s32 temp_s0;
     s32 temp_v0;
 
@@ -86,7 +86,7 @@ void func_801C5FD0(s32 arg0) {
     D_801C6974 = 1;
 }
 
-void func_801C6048() {
+void command104() {
     Actor *temp_v0;
 
     actorFileToPointers((void *)D_801C6994);
@@ -125,7 +125,7 @@ INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68AC);
 
 INCLUDE_RODATA("asm/ov_eff_kamei/nonmatchings/kamei_801C5E04", D_801C68B0);
 
-void func_801C6174(void) {
+void programStart(void) {
     BattleChar *ac;
     Actor *k;
     void *t;
@@ -164,7 +164,7 @@ void func_801C6174(void) {
     effectScriptStart();
 }
 
-void func_801C6328(void) {
+void programFrame(void) {
     u8 buf[8];
     SVECTOR r;
     MATRIX m2;
@@ -272,7 +272,7 @@ void func_801C6328(void) {
     }
 }
 
-void func_801C67E0(void) {
+void programEnd(void) {
     Actor *temp_s1;
     BattleChar *temp_v0;
 

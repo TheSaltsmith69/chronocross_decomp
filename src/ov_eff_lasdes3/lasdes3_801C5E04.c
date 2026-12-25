@@ -140,17 +140,17 @@ extern u16 D_801C913C[];
 void SetPolyFT3(void *);
 Lo *particleMakeAll(s32);
 
-void func_801C6084(s32 arg0, EffectMsg *arg1);
-void func_801C60C0(s16 *a0);
-void func_801C632C(S632C *a0);
-void func_801C6414(void);
-void func_801C64D0(void);
-void func_801C64D8(S632C *obj);
-void func_801C662C(void);
-void func_801C6650(Obj *obj);
-void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void dissolveTask(S632C *a0);
+void programStart(void);
+void programFrame(void);
+void paletteFadeTask(S632C *obj);
+void programEnd(void);
+void particleDrawTwice(Obj *obj);
+void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx);
 
-s32 func_801C5E04(s32 msg, EffectMsg *a) {
+s32 programMain(s32 msg, EffectMsg *a) {
     s32 res;
     RECT r;
     BattleChar *o, *o2;
@@ -168,10 +168,10 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         actorSetMeshFlags(lookupTarget(0)->actor, a->h[4], 1);
         break;
     case 0x101:
-        func_801C6084(0x101, a);
+        screenNegative(0x101, a);
         break;
     case 0x102:
-        t = taskAllocMust(4, func_801C64D8);
+        t = taskAllocMust(4, paletteFadeTask);
         t->h0 = 0;
         t->h2 = a->u[2];
         break;
@@ -184,7 +184,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         break;
     case 0x100:
         o = lookupTarget(0);
-        t2 = taskAllocMust(0x18, func_801C632C);
+        t2 = taskAllocMust(0x18, dissolveTask);
         t2->h0 = 0;
         t2->h2 = a->u[2];
         t2->wC = o;
@@ -206,13 +206,13 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C6414();
+        programStart();
         break;
     case 1:
-        func_801C64D0();
+        programFrame();
         break;
     case 2:
-        func_801C662C();
+        programEnd();
         res = effectCommand(2, a);
         break;
     default:
@@ -222,12 +222,14 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
     return res;
 }
 
-void func_801C6084(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C60C0) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C60C0(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -310,7 +312,8 @@ void func_801C60C0(s16 *a0) {
     }
 }
 
-void func_801C632C(S632C *a0) {
+/* Dissolve a model over time. */
+void dissolveTask(S632C *a0) {
     Actor *q = a0->wC->actor;
     s32 s;
     a0->h0 += D_1F800010;
@@ -321,12 +324,12 @@ void func_801C632C(S632C *a0) {
         actorUpdateMotion(q);
         actorBoneMatrices(q);
         actorWorldMatrices(q);
-        func_801C6BBC(q, s + a0->h6, a0->h6, a0->h8, a0->hA, a0->h10, a0->h12, a0->h14);
+        dissolveDraw(q, s + a0->h6, a0->h6, a0->h8, a0->hA, a0->h10, a0->h12, a0->h14);
     }
 }
 
 /* Effect setup: loads the "kie0"/"kie1" resources and saves the palette row from VRAM. */
-void func_801C6414(void) {
+void programStart(void) {
     RECT rect;
     Resource *res;
 
@@ -348,7 +351,7 @@ void func_801C6414(void) {
     StoreImage(&rect, D_801C8F3C);
 }
 
-void func_801C64D0(void) {
+void programFrame(void) {
 }
 
 #define gte_lddp_t(r0) __asm__ volatile ("addu $12, %0, $0; mtc2 $12, $8" : : "r"(r0) : "$12")
@@ -360,7 +363,7 @@ void func_801C64D0(void) {
 #define gte_stlvl_t(r0) __asm__ volatile ("addu $12, %0, $0; swc2 $9, 0($12); swc2 $10, 4($12); swc2 $11, 8($12)" : : "r"(r0) : "$12", "memory")
 
 /* Fades the 256-colour palette towards black as the timer runs out, then uploads it to VRAM. */
-void func_801C64D8(S632C *obj) {
+void paletteFadeTask(S632C *obj) {
     s32 c[3];
     RECT rect;
     s32 level;
@@ -398,7 +401,7 @@ void func_801C64D8(S632C *obj) {
     LoadImage(&rect, D_801C913C);
 }
 
-void func_801C662C(void) {
+void programEnd(void) {
     func_80029C94(D_801C8DFC);
 }
 
@@ -415,7 +418,7 @@ void func_801C662C(void) {
 #define gte_stszotz_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mfc2 $13, $19; nop; sra $13, $13, 2; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
 
 /* Draw one textured triangle or quad twice: additive first, then a subtractive copy with its own clut. */
-void func_801C6650(Obj *obj) {
+void particleDrawTwice(Obj *obj) {
     s32 flag, otz;
     Def *def;
     u32 *ot;
@@ -535,7 +538,7 @@ void func_801C6650(Obj *obj) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx) {
+void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, s32 dz, s32 dx) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
     VECTOR d, c, org, d2;
@@ -1191,7 +1194,7 @@ void func_801C6BBC(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                         e->w18 = (org.vz - d2.vz) << (16 - D_1F800000);
                         e->w10 /= D_801C8DF0;
                         e->w18 /= D_801C8DF0;
-                        taskSetDraw(e, func_801C6650);
+                        taskSetDraw(e, particleDrawTwice);
                         if (D_801C8DF8 != 0 && rand() % (odds + 1) == 0) {
                             e = particleMakeAll(D_801C8DF8);
                             if (e != 0) {

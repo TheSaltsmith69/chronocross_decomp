@@ -1,23 +1,23 @@
 #include "effect.h"
 
-void func_801C5E9C(void);
-void func_801C5EBC(void);
-void func_801C5FAC(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0 and 1 run the start/end hooks; any other mode goes to the default handler.
+/* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *msg) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5E9C();
+        programStart();
         break;
     case 1:
-        func_801C5EBC();
+        programFrame();
         break;
     case 2:
-        func_801C5FAC();
+        programEnd();
         ret = effectCommand(2, msg);
         break;
     default:
@@ -27,11 +27,11 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
-void func_801C5E9C(void) {
+void programStart(void) {
     effectScriptStart();
 }
 
-void func_801C5EBC(void) {
+void programFrame(void) {
     RECT r;
     DISPENV env;
     DR_MOVE *m;
@@ -56,5 +56,5 @@ void func_801C5EBC(void) {
     AddPrim(D_8007EE0C + 2, q);
 }
 
-void func_801C5FAC(void) {
+void programEnd(void) {
 }

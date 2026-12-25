@@ -75,7 +75,7 @@ def elf_functions(elf):
             # skip local labels (.L8002E204, L8002E204), not real names that start with L
             # (LoadImage, LoadTPage, LightColor...)
             if (not name.startswith(".") and not re.fullmatch(r"L[0-9A-Fa-f]{8}", name)
-                    and "_TEXT_" not in name and "_ROM_" not in name):
+                    and not re.search(r"_(TEXT|ROM|RODATA|DATA|BSS)_", name)):
                 funcs.setdefault(addr, name)
     return funcs
 

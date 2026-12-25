@@ -39,30 +39,30 @@ extern s32 D_801C6F80;
 extern s32 D_801C6F84;
 extern BattleChar *D_801C6F90;
 
-void func_801C5E9C(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
-void func_801C5FDC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
-void func_801C6294(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
-void func_801C6548(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
-void func_801C6884(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
-void func_801C6B40(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void func_801C6E88(void);
-void func_801C6ED4(void);
-void func_801C6F68(void);
+void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
+void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
+void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
+void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0 and 1 run the start/end hooks; any other mode goes to the default handler.
+/* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C6E88();
+        programStart();
         break;
     case 1:
-        func_801C6ED4();
+        programFrame();
         break;
     case 2:
-        func_801C6F68();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -74,7 +74,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C5E9C(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -91,22 +91,23 @@ void func_801C5E9C(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            func_801C6294(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
             break;
         case 0x2C:
-            func_801C6548(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x34:
-            func_801C6884(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x3C:
-            func_801C6B40(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         }
     }
 }
 
-void func_801C5FDC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
+/* Texture coordinates and colour of a vertex from the ground cell it lies in. */
+void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z, uv;
     u8 u, v;
@@ -161,7 +162,7 @@ void func_801C5FDC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
    sets up its three corners and texture page from that cell. */
-void func_801C6294(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
+void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
     s32 ox = D_801C6F7C;
@@ -189,9 +190,9 @@ void func_801C6294(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
         cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
         cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
         cell = &grid[cx + -cz * 10];
-        func_801C5FDC(cx, cz, &v[0], cell, tri->uv0, (u8 *)tri);
-        func_801C5FDC(cx, cz, &v[1], cell, tri->uv1, (u8 *)tri);
-        func_801C5FDC(cx, cz, &v[2], cell, tri->uv2, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, (u8 *)tri);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -200,7 +201,7 @@ void func_801C6294(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void func_801C6548(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 ox;
@@ -236,18 +237,18 @@ void func_801C6548(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
         cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = (Cell *)(grid + (cx + -cz * 10) * 28);
-        func_801C5FDC(cx, cz, &v[0], cell, (u8 *)q + 4, (u8 *)q);
-        func_801C5FDC(cx, cz, &v[1], cell, (u8 *)q + 8, (u8 *)q);
-        func_801C5FDC(cx, cz, &v[2], cell, (u8 *)q + 0xC, (u8 *)q);
-        func_801C5FDC(cx, cz, &v[3], cell, (u8 *)q + 0xE, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[0], cell, (u8 *)q + 4, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[1], cell, (u8 *)q + 8, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[2], cell, (u8 *)q + 0xC, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[3], cell, (u8 *)q + 0xE, (u8 *)q);
         q->a = cell->clut;
         q->b = cell->tpage;
     }
 }
 
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
- * cell of the centroid and let func_801C5FDC fit each vertex to that cell. */
-void func_801C6884(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
+ * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
+void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
     s32 ox = D_801C6F7C;
     s32 oz = D_801C6F80;
     SVECTOR v[3];
@@ -276,9 +277,9 @@ void func_801C6884(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
             cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
             cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
             cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
-            func_801C5FDC(cx, cz, &v[0], cell, (u8 *)(s32 *)(tri + 0xC), (u8 *)(s32 *)tri);
-            func_801C5FDC(cx, cz, &v[1], cell, (u8 *)(s32 *)(tri + 0x10), (u8 *)(s32 *)(tri + 4));
-            func_801C5FDC(cx, cz, &v[2], cell, (u8 *)(s32 *)(tri + 0x14), (u8 *)(s32 *)(tri + 8));
+            groundPaintVertex(cx, cz, &v[0], cell, (u8 *)(s32 *)(tri + 0xC), (u8 *)(s32 *)tri);
+            groundPaintVertex(cx, cz, &v[1], cell, (u8 *)(s32 *)(tri + 0x10), (u8 *)(s32 *)(tri + 4));
+            groundPaintVertex(cx, cz, &v[2], cell, (u8 *)(s32 *)(tri + 0x14), (u8 *)(s32 *)(tri + 8));
             count--;
             *(u16 *)(tri + 0xE) = cell->clut;
             *(u16 *)(tri + 0x12) = cell->tpage;
@@ -289,7 +290,7 @@ void func_801C6884(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
 
 /* For each quad: fetch its 4 corners, shift into grid space, find the grid cell of the centre
    and project each corner through that cell; cache two of the cell's values in the quad. */
-void func_801C6B40(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
+void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
     s32 ox, oz;
@@ -324,10 +325,10 @@ void func_801C6B40(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
         cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
         cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
         cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
-        func_801C5FDC(cx, cz, &v0, cell, quad + 0x10, quad);
-        func_801C5FDC(cx, cz, &v1, cell, quad + 0x14, quad + 4);
-        func_801C5FDC(cx, cz, &v2, cell, quad + 0x18, quad + 8);
-        func_801C5FDC(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
+        groundPaintVertex(cx, cz, &v0, cell, quad + 0x10, quad);
+        groundPaintVertex(cx, cz, &v1, cell, quad + 0x14, quad + 4);
+        groundPaintVertex(cx, cz, &v2, cell, quad + 0x18, quad + 8);
+        groundPaintVertex(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
         n--;
         *(u16 *)(quad + 0x12) = cell->clut;
         *(u16 *)(quad + 0x16) = cell->tpage;
@@ -335,7 +336,7 @@ void func_801C6B40(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     }
 }
 
-void func_801C6E88(void) {
+void programStart(void) {
     BattleChar *temp_v0;
 
     D_801C6F70 = 0;
@@ -346,7 +347,7 @@ void func_801C6E88(void) {
     scriptStart(temp_v0->actor, 0x80, temp_v0->b1A);
 }
 
-void func_801C6ED4(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += D_1F800010; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(D_8007EE0C + 50, p); }
+void programFrame(void) { RECT r; DISPENV env; DR_MOVE *p; D_801C6F70 += D_1F800010; GetDispEnv(&env); r = env.disp; p = (DR_MOVE *)D_1F800014; D_1F800014 = (u8 *)p + 0x18; SetDrawMove(p, &r, 0x1C0, 0x100); AddPrim(D_8007EE0C + 50, p); }
 
-void func_801C6F68(void) {
+void programEnd(void) {
 }

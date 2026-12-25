@@ -29,29 +29,29 @@ typedef struct {
 
 extern u8 D_801C62EC[];
 
-void func_801C5EB0(void);
-void func_801C5FC8(void);
-void func_801C6008(s32 arg0, EffectMsg *arg1);
-void func_801C6044(s16 *a0);
-void func_801C62B0(void);
+void programStart(void);
+void programFrame(void);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C6008(mode, arg1);
+        screenNegative(mode, arg1);
         break;
     case 0:
-        func_801C5EB0();
+        programStart();
         break;
     case 1:
-        func_801C5FC8();
+        programFrame();
         break;
     case 2:
-        func_801C62B0();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -61,7 +61,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EB0(void) {
+void programStart(void) {
     Resource *e;
     s32 i;
     Actor *k;
@@ -90,18 +90,20 @@ void func_801C5EB0(void) {
     }
 }
 
-void func_801C5FC8(void) {
+void programFrame(void) {
     if ((D_8006B480 != NULL) && (D_8006B480->flags & 1)) {
         actorUpdateMotion(D_8006B480);
     }
 }
 
-void func_801C6008(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C6044) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C6044(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -184,7 +186,7 @@ void func_801C6044(s16 *a0) {
     }
 }
 
-void func_801C62B0(void) {
+void programEnd(void) {
     func_80029C94(D_801C62EC);
     trailsFree();
 }

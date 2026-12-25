@@ -2,14 +2,14 @@
 
 extern u8 D_801C6234[];
 
-void func_801C5FB0(void);
-void func_801C6038(void);
-void func_801C6040(void *gen);
-void func_801C6108(void *gen);
-void func_801C61D0(void);
+void programStart(void);
+void programFrame(void);
+void genParticlesEnd(void *gen);
+void genParticlesEndFree(void *gen);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     EffectMsg *e = a;
     BattleChar *ac;
@@ -46,18 +46,18 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             n = q;
             x = 0;
             while ((x = resourceFindNext(x, 0xA, n)) != 0) {
-                func_801C6108(resourceData(x));
+                genParticlesEndFree(resourceData(x));
             }
         }
         break;
     case 0:
-        func_801C5FB0();
+        programStart();
         break;
     case 1:
-        func_801C6038();
+        programFrame();
         break;
     case 2:
-        func_801C61D0();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -67,7 +67,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5FB0(void) {
+void programStart(void) {
     BattleChar *c;
     s32 i;
 
@@ -84,11 +84,11 @@ void func_801C5FB0(void) {
     }
 }
 
-void func_801C6038(void) {
+void programFrame(void) {
 }
 
 /* Remove the particles of the particle generator `gen` that have a life time. */
-void func_801C6040(void *gen) {
+void genParticlesEnd(void *gen) {
     Task *t;
     Particle *p;
 
@@ -111,8 +111,9 @@ retry:
     }
 }
 
-/* Set flag 0x40000 on the particles of the particle generator `gen` that have a life time. */
-void func_801C6108(void *gen) {
+/* End the particles of the particle generator `gen` that have a life time; what follows them starts where its own script
+ * says (PF_CHILD_FREE). */
+void genParticlesEndFree(void *gen) {
     Task *t;
     Particle *p;
     u32 *base;
@@ -124,7 +125,7 @@ void func_801C6108(void *gen) {
         /* FAKE: values kept in variables, set in this order, to get the original registers */
         void *func = func_80043B30;
         s16 one = 1;
-        s32 flag = 0x40000;
+        s32 flag = 0x40000;   /* PF_CHILD_FREE */
         u32 start = (u32)base;
 
         do {
@@ -140,7 +141,7 @@ void func_801C6108(void *gen) {
     }
 }
 
-void func_801C61D0(void) {
+void programEnd(void) {
     func_80029C94(D_801C6234);
     trailsFree();
 }

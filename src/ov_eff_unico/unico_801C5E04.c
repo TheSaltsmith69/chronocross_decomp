@@ -8,26 +8,26 @@ extern BattleChar D_801C655C[];
 extern BattleCharFunc D_801C685C;
 extern BattleCharFunc D_801C6860;
 
-BattleChar *func_801C5EAC(s32 index);
-BattleChar *func_801C5F18(s32 index);
-void func_801C5F84(void);
-void func_801C6198(void);
-void func_801C61A0(void);
+BattleChar *replacedCaster(s32 index);
+BattleChar *replacedTarget(s32 index);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100/0x101 do nothing, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100/0x101 do nothing, others go to the default
  * handler. Modes 0, 1, 0x100 and 0x101 return `ret` unset (the original returns $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *msg) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5F84();
+        programStart();
         break;
     case 1:
-        func_801C6198();
+        programFrame();
         break;
     case 2:
-        func_801C61A0();
+        programEnd();
         ret = effectCommand(2, msg);
         break;
     case 0x100:
@@ -40,7 +40,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
-BattleChar *func_801C5EAC(s32 index) {
+/* Used in place of the usual caster finder while the effect runs. */
+BattleChar *replacedCaster(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherCaster();
@@ -51,7 +52,8 @@ BattleChar *func_801C5EAC(s32 index) {
     return &D_801C625C[index];
 }
 
-BattleChar *func_801C5F18(s32 index) {
+/* Used in place of the usual target finder while the effect runs. */
+BattleChar *replacedTarget(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherTarget();
@@ -62,7 +64,7 @@ BattleChar *func_801C5F18(s32 index) {
     return &D_801C655C[index];
 }
 
-void func_801C5F84(void) {
+void programStart(void) {
     SVECTOR v;
     s32 unused[6];
     VECTOR d, q;
@@ -96,16 +98,16 @@ void func_801C5F84(void) {
     }
     D_801C620C = 1;
     D_801C625C[0] = *bc;
-    setTargetFinder(func_801C5F18);
-    setCasterFinder(func_801C5EAC);
+    setTargetFinder(replacedTarget);
+    setCasterFinder(replacedCaster);
     func_80029C68(D_801C6214);
     effectScriptStart();
 }
 
-void func_801C6198(void) {
+void programFrame(void) {
 }
 
-void func_801C61A0(void) {
+void programEnd(void) {
     func_80029C94(D_801C6214);
     setTargetFinder(D_801C6860);
     setCasterFinder(D_801C685C);

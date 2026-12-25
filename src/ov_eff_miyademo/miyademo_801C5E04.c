@@ -73,11 +73,11 @@ static __inline__ s32 hsz_h62A8(Hd2 *o);
 void func_801C62A8(Nh *a);
 void func_801C64AC(Resource *a);
 void func_801C6554(Hd *arg0);
-void func_801C65BC(void);
-void func_801C6728(void);
-void func_801C6784(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 a, EffectMsg *b) {
+s32 programMain(s32 a, EffectMsg *b) {
     s32 ret;
     s32 n, m;
     Hd2 *o;
@@ -159,13 +159,13 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
         }
         break;
     case 0:
-        func_801C65BC();
+        programStart();
         break;
     case 1:
-        func_801C6728();
+        programFrame();
         break;
     case 2:
-        func_801C6784();
+        programEnd();
         ret = effectCommand(2, b);
         break;
     default:
@@ -268,7 +268,7 @@ void func_801C6554(Hd *arg0) {
     }
 }
 
-void func_801C65BC(void) {
+void programStart(void) {
     s32 n, f, q;
     u8 b;
     s32 unused[2];
@@ -307,13 +307,13 @@ void func_801C65BC(void) {
     packetBufferUse(q);
 }
 
-void func_801C6728(void) {
+void programFrame(void) {
     if (!(timelineIsRunning(0) & 0xFF) && (D_8006AF34 == 1) && (D_8007EE28 != D_801C6A6C)) {
         semaphoreDown();
     }
 }
 
-void func_801C6784(void) {
+void programEnd(void) {
     BattleChar *ac;
     Actor *k;
     s32 i;

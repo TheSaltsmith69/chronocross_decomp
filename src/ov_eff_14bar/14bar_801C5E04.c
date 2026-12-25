@@ -18,32 +18,32 @@ extern s32 D_801C6394;
 
 void func_801C5ECC(Gs *g, u32 *b);
 void func_801C6004(Particle *arg0);
-void func_801C60D4(void);
-void func_801C6110(EffectMsg *a0);
-void func_801C61F0();
-void func_801C6290(void);
-void func_801C62B0(void);
+void programStart(void);
+void command180(EffectMsg *a0);
+void command181();
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C60D4();
+        programStart();
         break;
     case 0x180:
-        func_801C6110(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C61F0(arg1);
+        command181(arg1);
         break;
     case 1:
-        func_801C6290();
+        programFrame();
         break;
     case 2:
-        func_801C62B0();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -99,14 +99,14 @@ void func_801C6004(Particle *arg0) {
     }
 }
 
-void func_801C60D4(void) {
+void programStart(void) {
     D_801C634C = 0;
     D_801C6394 = 0;
     func_80029C68(D_801C6304);
     effectScriptStart();
 }
 
-void func_801C6110(EffectMsg *a0) {
+void command180(EffectMsg *a0) {
     s32 pad[4];
     Resource *i;
     Particle *p;
@@ -126,7 +126,7 @@ void func_801C6110(EffectMsg *a0) {
     }
 }
 
-void func_801C61F0() {
+void command181() {
     Resource *i = 0;
     Particle *p;
     D_801C6394 = 0;
@@ -138,8 +138,8 @@ void func_801C61F0() {
     }
 }
 
-void func_801C6290(void) { D_801C6300 += D_1F800010; }
+void programFrame(void) { D_801C6300 += D_1F800010; }
 
-void func_801C62B0(void) {
+void programEnd(void) {
     func_80029C94(D_801C6304);
 }

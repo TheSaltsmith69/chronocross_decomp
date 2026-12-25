@@ -17,12 +17,12 @@ extern Gl *D_8006AEE8;
 extern u8 D_801C631C[];
 
 void func_801C5F8C(Ev *e);
-void func_801C61CC(void);
-void func_801C61F8(void);
-void func_801C6200(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     BattleChar *ac;
     Actor *k, *m;
@@ -58,13 +58,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C61CC();
+        programStart();
         break;
     case 1:
-        func_801C61F8();
+        programFrame();
         break;
     case 2:
-        func_801C6200();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -132,15 +132,15 @@ void func_801C5F8C(Ev *e) {
     }
 }
 
-void func_801C61CC(void) {
+void programStart(void) {
     func_80029C68(D_801C631C);
     effectScriptStart();
 }
 
-void func_801C61F8(void) {
+void programFrame(void) {
 }
 
-void func_801C6200(void) {
+void programEnd(void) {
     M6200 b, a;
     SVECTOR v, w;
     BattleChar *p;

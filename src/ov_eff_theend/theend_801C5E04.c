@@ -152,49 +152,49 @@ extern H *D_801C7FD8;
 void DpqColor(CVECTOR *, s32, CVECTOR *);
 void VectorNormalSS(SVECTOR *, SVECTOR *);
 void colorMul(CVECTOR *, s32 *, En *);
-void func_801C61C8(H *, s32, s32, s32);
-void func_801C6ADC(SVECTOR *, u16, En *);
-void func_801C6E54(SVECTOR *, u16, En2 *);
+void piecesDraw(H *, s32, s32, s32);
+void piecesFromFT3(SVECTOR *, u16, En *);
+void piecesFromGT3(SVECTOR *, u16, En2 *);
 
-void func_801C5EF8(H *arg0);
-s32 func_801C5F2C(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
-void func_801C66AC(H *a, Sh *s, s32 *ot);
-void func_801C6800(H *a, Sh2 *s, s32 *ot);
-Tr *func_801C6980(void);
-H *func_801C69A4(H *arg0, s32 arg1);
-void func_801C6A24(u8 *p);
-void func_801C71F8(En3 *a, void *b);
-void func_801C7680(EffectMsg *arg0);
-void func_801C76A4(EffectMsg *a);
-void func_801C780C(EffectMsg *e);
-void func_801C7910(void);
-void func_801C7ADC(void);
-void func_801C7D64(void);
+void piecesFree(H *arg0);
+s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis);
+void pieceDrawTri(H *a, Sh *s, s32 *ot);
+void pieceDrawQuad(H *a, Sh2 *s, s32 *ot);
+Tr *pieceNext(void);
+H *piecesFromGround(H *arg0, s32 arg1);
+void piecesFromGroundParts(u8 *p);
+void piecesFromCells(En3 *a, void *b);
+void command180(EffectMsg *arg0);
+void command181(EffectMsg *a);
+void command182(EffectMsg *e);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
 /* Effect entry: modes 0/1 and 0x180-0x182 run hooks, 2 runs a hook then the default handler,
- * anything else goes to the default handler. The hook modes return `ret` unset (the original
+ * others go to the default handler. The hook modes return `ret` unset (the original
  * returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C7910();
+        programStart();
         break;
     case 0x182:
-        func_801C780C(arg1);
+        command182(arg1);
         break;
     case 0x180:
-        func_801C7680(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C76A4(arg1);
+        command181(arg1);
         break;
     case 1:
-        func_801C7ADC();
+        programFrame();
         break;
     case 2:
-        func_801C7D64();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -204,13 +204,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EF8(H *arg0) {
+void piecesFree(H *arg0) {
     memFree(arg0->t);
     memFree(arg0);
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-s32 func_801C5F2C(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
+s32 rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
     SVec3 d;
 
     d.vx = p->vx - c->vx;
@@ -238,7 +238,7 @@ s32 func_801C5F2C(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
     p->vz += c->vz;
 }
 
-void func_801C61C8(H *h, s32 a, s32 g, s32 a3) {
+void piecesDraw(H *h, s32 a, s32 g, s32 a3) {
     SVec3 d, c;
     Tr *t = h->t;
     u32 i;
@@ -271,9 +271,9 @@ void func_801C61C8(H *h, s32 a, s32 g, s32 a3) {
                 c.vx /= 3;
                 c.vy /= 3;
                 c.vz /= 3;
-                func_801C5F2C(&t->v0, &c, D_1F800010 * 50, t->h26);
-                func_801C5F2C(&t->v1, &c, D_1F800010 * 50, t->h26);
-                func_801C5F2C(&t->v2, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v0, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v1, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v2, &c, D_1F800010 * 50, t->h26);
             } else {
                 t->v3.vx += d.vx;
                 t->v3.vy += d.vy;
@@ -284,16 +284,16 @@ void func_801C61C8(H *h, s32 a, s32 g, s32 a3) {
                 c.vx >>= 2;
                 c.vy >>= 2;
                 c.vz >>= 2;
-                func_801C5F2C(&t->v0, &c, D_1F800010 * 50, t->h26);
-                func_801C5F2C(&t->v1, &c, D_1F800010 * 50, t->h26);
-                func_801C5F2C(&t->v2, &c, D_1F800010 * 50, t->h26);
-                func_801C5F2C(&t->v3, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v0, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v1, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v2, &c, D_1F800010 * 50, t->h26);
+                rotatePoint(&t->v3, &c, D_1F800010 * 50, t->h26);
             }
         }
         if (t->h46 == 3) {
-            func_801C66AC(h, (Sh *)t, (s32 *)a3);
+            pieceDrawTri(h, (Sh *)t, (s32 *)a3);
         } else {
-            func_801C6800(h, (Sh2 *)t, (s32 *)a3);
+            pieceDrawQuad(h, (Sh2 *)t, (s32 *)a3);
         }
 next:
         t++;
@@ -310,7 +310,7 @@ next:
 
 #define gte_stdp(r0) __asm__ volatile ("swc2 $8, 0(%0)" : : "r"(r0) : "memory")
 
-void func_801C66AC(H *a, Sh *s, s32 *ot) {
+void pieceDrawTri(H *a, Sh *s, s32 *ot) {
     s32 flg, otz, dp;
     Pk *p = (Pk *)D_1F800014;
 
@@ -338,7 +338,7 @@ void func_801C66AC(H *a, Sh *s, s32 *ot) {
 
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
-void func_801C6800(H *a, Sh2 *s, s32 *ot) {
+void pieceDrawQuad(H *a, Sh2 *s, s32 *ot) {
     s32 flg, otz;
     Pk2 *p = (Pk2 *)D_1F800014;
 
@@ -368,18 +368,18 @@ void func_801C6800(H *a, Sh2 *s, s32 *ot) {
     }
 }
 
-Tr *func_801C6980(void) {
+Tr *pieceNext(void) {
     Tr *r = D_801C7E70;
     D_801C7E68++;
     D_801C7E70 = (Tr *)((s32)r + 0x50);
     return r;
 }
 
-H *func_801C69A4(H *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); D_801C7E68 = 0; D_801C7E6C = p; D_801C7E70 = p->t; func_801C6A24((u8 *)arg0); p->n = D_801C7E68; return p; }
+H *piecesFromGround(H *arg0, s32 arg1) { H *p = memAlloc(0x10, arg1, 6); p->t = memAlloc(0xBB80, arg1, 6); D_801C7E68 = 0; D_801C7E6C = p; D_801C7E70 = p->t; piecesFromGroundParts((u8 *)arg0); p->n = D_801C7E68; return p; }
 
-void func_801C6A24(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { D_801C7E86 = f & 2; D_801C7E88 = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; D_801C7E84 = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&D_801C7E8C = *(s32 *)c; func_801C6ADC(x, y, z); } func_801C6E54((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); func_801C71F8((En3 *)*(s32 *)(p + 8), buf); } }
+void piecesFromGroundParts(u8 *p) { u8 buf[8]; u8 c[4]; u16 f; memset(buf, 0, 8); f = *(u16 *)(p + 0x12); if (!(f & 1)) { D_801C7E86 = f & 2; D_801C7E88 = 0; c[0] = p[0x14]; c[1] = p[0x15]; c[2] = p[0x16]; D_801C7E84 = 100; { SVECTOR *x = (SVECTOR *)*(s32 *)p; s32 y = *(u16 *)(p + 0x10); En *z = (En *)*(s32 *)(p + 4); *(s32 *)&D_801C7E8C = *(s32 *)c; piecesFromFT3(x, y, z); } piecesFromGT3((SVECTOR *)*(s32 *)p, *(u16 *)(p + 0x1E), (En2 *)*(s32 *)(p + 0x20)); piecesFromCells((En3 *)*(s32 *)(p + 8), buf); } }
 
-void func_801C6ADC(SVECTOR *vv, u16 n, En *e) {
+void piecesFromFT3(SVECTOR *vv, u16 n, En *e) {
     CVECTOR c;
     SVECTOR m;
     SVECTOR v[3];
@@ -392,7 +392,7 @@ void func_801C6ADC(SVECTOR *vv, u16 n, En *e) {
 
     i = n;
     if (i != 0) do {
-        p = (Pt *)func_801C6980();
+        p = (Pt *)pieceNext();
         v[0] = vv[e->h10];
         v[1] = vv[e->h12];
         v[2] = vv[e->hE];
@@ -431,7 +431,7 @@ void func_801C6ADC(SVECTOR *vv, u16 n, En *e) {
     } while (i != 0);
 }
 
-void func_801C6E54(SVECTOR *vv, u16 n, En2 *e) {
+void piecesFromGT3(SVECTOR *vv, u16 n, En2 *e) {
     CVECTOR c, c1, c2;
     SVECTOR m;
     SVECTOR v[3];
@@ -444,7 +444,7 @@ void func_801C6E54(SVECTOR *vv, u16 n, En2 *e) {
 
     i = n;
     if (i != 0) do {
-        p = (Pt2 *)func_801C6980();
+        p = (Pt2 *)pieceNext();
         v[0] = vv[e->h10];
         v[1] = vv[e->h12];
         v[2] = vv[e->hE];
@@ -485,7 +485,7 @@ void func_801C6E54(SVECTOR *vv, u16 n, En2 *e) {
     } while (i != 0);
 }
 
-void func_801C71F8(En3 *a, void *b) {
+void piecesFromCells(En3 *a, void *b) {
     SVECTOR v[4];
     CVECTOR c0, c1, c2, c3;
     SVECTOR m;
@@ -520,7 +520,7 @@ void func_801C71F8(En3 *a, void *b) {
             t = k - x;
             for (j = 0; j < 2; j++) {
                 s = (t + zz) >> 6;
-                p = (Pt3 *)func_801C6980();
+                p = (Pt3 *)pieceNext();
                 if (j == 0) {
                     p->v[0] = v[0];
                     p->v[1] = v[1];
@@ -569,13 +569,13 @@ void func_801C71F8(En3 *a, void *b) {
     }
 }
 
-void func_801C7680(EffectMsg *arg0) {
+void command180(EffectMsg *arg0) {
     D_801C7E5C.vx = (u16) arg0->u[4];
     D_801C7E5C.vy = (u16) arg0->u[5];
     D_801C7E5C.vz = (u16) arg0->u[6];
 }
 
-void func_801C76A4(EffectMsg *a) {
+void command181(EffectMsg *a) {
     s32 i;
 
     i = 0;
@@ -583,7 +583,7 @@ void func_801C76A4(EffectMsg *a) {
     D_801C7FD0 = 0;
     D_801C7FCC = a->h[2];
     D_801C7E64 = a->h[2];
-    D_801C7FD4 = func_801C69A4(D_801C7FD8, 0);
+    D_801C7FD4 = piecesFromGround(D_801C7FD8, 0);
     while ((D_801C7FC4 = lookupTarget(i)) != 0) {
         D_801C7E9C[i] = D_801C7FC4->actor;
         D_801C7FAC[i] = (0x1C49 - (D_801C7E9C[i]->pos.vx >> 12)) >> 6;
@@ -595,7 +595,7 @@ void func_801C76A4(EffectMsg *a) {
 }
 
 /* Start: put every model at its place on the end screen. */
-void func_801C780C(EffectMsg *e) {
+void command182(EffectMsg *e) {
     s32 i = 0;
 
     while ((D_801C7FC4 = lookupTarget(i)) != 0) {
@@ -610,7 +610,7 @@ void func_801C780C(EffectMsg *e) {
     D_801C7FCC = e->h[2];
 }
 
-void func_801C7910(void) {
+void programStart(void) {
     s32 i;
 
     for (i = 0; (D_801C7FC4 = lookupTarget(i)) != 0; i++) {
@@ -630,7 +630,7 @@ void func_801C7910(void) {
     effectScriptStart();
 }
 
-void func_801C7ADC(void) {
+void programFrame(void) {
     s32 i;
     BattleChar *c;
 
@@ -640,7 +640,7 @@ void func_801C7ADC(void) {
         SetRotMatrix(D_8007ED6C);
         SetTransMatrix(D_8007ED6C);
         D_801C7FD4->w8 = 0x808080;
-        func_801C61C8(D_801C7FD4, i, i, (s32)D_8007EE0C);
+        piecesDraw(D_801C7FD4, i, i, (s32)D_8007EE0C);
         D_801C7FD8->h12 = 1;
         for (;; i++) {
             c = lookupTarget(i);
@@ -666,8 +666,8 @@ void func_801C7ADC(void) {
     }
 }
 
-void func_801C7D64(void) {
-    func_801C5EF8(D_801C7FD4);
+void programEnd(void) {
+    piecesFree(D_801C7FD4);
     D_801C7FD8->h12 = 0;
     func_80029C94(D_801C7DF4);
 }

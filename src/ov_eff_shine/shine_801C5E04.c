@@ -2,13 +2,13 @@
 
 extern u8 D_801C61C0[];
 
-void func_801C5F88(void);
-void func_801C6010(void);
+void programStart(void);
+void programFrame(void);
 void func_801C6018(ColorFade *fade);
-void func_801C615C(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     ColorFade *t;
     BattleChar *ac;
@@ -48,13 +48,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         func_801C6018(t);
         break;
     case 0:
-        func_801C5F88();
+        programStart();
         break;
     case 1:
-        func_801C6010();
+        programFrame();
         break;
     case 2:
-        func_801C615C();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -64,7 +64,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5F88(void) {
+void programStart(void) {
     BattleChar *c;
     s32 i;
 
@@ -81,7 +81,7 @@ void func_801C5F88(void) {
     }
 }
 
-void func_801C6010(void) {
+void programFrame(void) {
 }
 
 void func_801C6018(ColorFade *fade) {
@@ -106,7 +106,7 @@ void func_801C6018(ColorFade *fade) {
     }
 }
 
-void func_801C615C(void) {
+void programEnd(void) {
     func_80029C94(D_801C61C0);
     trailsFree();
 }

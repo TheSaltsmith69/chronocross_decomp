@@ -120,57 +120,57 @@ extern s32 D_801CB750;
 extern s32 D_801CB754;
 extern s32 D_801CB758;
 extern s32 D_801CB75C;
-void func_801CB134(void);
+void programFrame(void);
 
-void func_801C5EF8(s32 n, MATRIX *src);
-void func_801C5F4C(s32 arg0, s32 arg1);
-void func_801C5F64(s32 arg0);
-void func_801C5F70(Actor *obj, u32 *arg1);
-void func_801C60B4(Actor *obj, u32 *arg1);
-void func_801C6374(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
-void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2);
-void func_801C6B60(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
-void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv01, u32 uv23);
-s32 func_801C74F0(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y, SVECTOR *outp, s8 *outc, u16 *outuv);
-s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
-s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
-void func_801C8D2C(Actor *obj, s32 arg1);
-void func_801C8FF4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p);
-void func_801C933C(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
-s32 func_801C9734(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
-s32 func_801C9E14(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
-void func_801CA6FC(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
-void func_801CA998(Spark *sp);
-s32 func_801CAD5C(void);
-void func_801CAEC8(EffectMsg *arg0);
-void func_801CB008();
-void func_801CB0C0(EffectMsg *arg0);
-void func_801CB108(void);
-void func_801CB4CC(void);
+void halfMatrixSet(s32 n, MATRIX *src);
+void halfHiddenSet(s32 arg0, s32 arg1);
+void splitHeightSet(s32 arg0);
+void splitActorDraw(Actor *obj, u32 *arg1);
+void drawParts(Actor *obj, u32 *arg1);
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p);
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2);
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p);
+void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, CVECTOR *n3, u32 uv01, u32 uv23);
+s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y, SVECTOR *outp, s8 *outc, u16 *outuv);
+s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
+s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
+void sparkParts(Actor *obj, s32 arg1);
+void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p);
+void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p);
+s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2);
+s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23);
+void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis);
+void sparkTask(Spark *sp);
+s32 sparkMake(void);
+void command180(EffectMsg *arg0);
+void command181();
+void command182(EffectMsg *arg0);
+void programStart(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801CB108();
+        programStart();
         break;
     case 0x180:
-        func_801CAEC8(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801CB008(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801CB0C0(arg1);
+        command182(arg1);
         break;
     case 1:
-        func_801CB134();
+        programFrame();
         break;
     case 2:
-        func_801CB4CC();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -181,23 +181,25 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 }
 
 /* Store a 32-byte record in slot N. */
-void func_801C5EF8(s32 n, MATRIX *src) {
+void halfMatrixSet(s32 n, MATRIX *src) {
     D_801CB62C[n] = *src;
 }
 
-void func_801C5F4C(s32 arg0, s32 arg1)
+/* Hide (1) or show (0) the half n of the cut model. */
+void halfHiddenSet(s32 arg0, s32 arg1)
 {
   *(arg0 + (D_801CB66C)) = arg1;
   arg0 = (arg0 * 2) * 2;
 }
 
-void func_801C5F64(s32 arg0) {
+/* The height at which the model is cut in two. */
+void splitHeightSet(s32 arg0) {
     D_801CB580 = arg0;
 }
 
 /* Per-frame update of the effect object: refresh its model and matrices, load the camera
  * matrix into the GTE, draw, and publish the object's position (in whole units). */
-void func_801C5F70(Actor *obj, u32 *arg1) {
+void splitActorDraw(Actor *obj, u32 *arg1) {
     SVECTOR a;
     SVECTOR b;
     VECTOR c;
@@ -214,7 +216,7 @@ void func_801C5F70(Actor *obj, u32 *arg1) {
     actorSkin(obj, D_800A123C, D_800A1240);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
-    func_801C60B4(obj, arg1);
+    drawParts(obj, arg1);
     D_801CB674.vx = obj->pos.vx >> 12;
     D_801CB674.vy = obj->pos.vy >> 12;
     D_801CB674.vz = obj->pos.vz >> 12;
@@ -222,7 +224,7 @@ void func_801C5F70(Actor *obj, u32 *arg1) {
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void func_801C60B4(Actor *obj, u32 *arg1) {
+void drawParts(Actor *obj, u32 *arg1) {
     struct { s16 type; s16 a; s32 b; } *p;
     SVECTOR *m0, *m1;
     s32 nparts;
@@ -265,10 +267,10 @@ void func_801C60B4(Actor *obj, u32 *arg1) {
             if (!(D_801CB610.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    func_801C6374(m0, m1, p->a, (Prim *)p->b);
+                    drawTris(m0, m1, p->a, (Prim *)p->b);
                     break;
                 case 0x2C:
-                    func_801C6B60(m0, m1, p->a, (Prim2 *)p->b);
+                    drawQuads(m0, m1, p->a, (Prim2 *)p->b);
                     break;
                 }
             }
@@ -278,7 +280,7 @@ void func_801C60B4(Actor *obj, u32 *arg1) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C6374(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
+void drawTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
@@ -358,7 +360,7 @@ void func_801C6374(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
         c0 = *(CVECTOR *)((u8 *)cols + (w0 >> 1));
         c1 = *(CVECTOR *)((u8 *)cols + (w1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (w2 >> 1));
-        func_801C76F8(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
+        splitDrawTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
         p++;
     }
 }
@@ -378,7 +380,7 @@ void func_801C6374(SVECTOR *verts, SVECTOR *cols, s16 count, Prim *p) {
 #define gte_stsz3c(r0) __asm__ volatile ("swc2 $17, 0(%0); swc2 $18, 4(%0); swc2 $19, 8(%0)" : : "r"(r0) : "memory")
 
 /* Draw one gouraud textured triangle; normals give environment-map coordinates when requested. */
-void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2) {
+void drawTri(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2, u32 uv01, u16 uv2) {
     s32 sz[4];
     s32 flag;
     s32 otz;
@@ -463,7 +465,7 @@ void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C6B60(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
+void drawQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -552,7 +554,7 @@ void func_801C6B60(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
         c1 = *(CVECTOR *)((u8 *)cols + (j1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (j2 >> 1));
         c3 = *(CVECTOR *)((u8 *)cols + (j3 >> 1));
-        func_801C8084(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
+        splitDrawQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
         p++;
     }
 }
@@ -561,7 +563,7 @@ void func_801C6B60(SVECTOR *verts, SVECTOR *cols, s16 count, Prim2 *p) {
 
 /* Draws a textured, gouraud-shaded quad (two GT4 prims when the draw flags ask for an extra
    environment-mapped pass, with UVs taken from the vertex normals). */
-void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2,
+void drawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *n0, CVECTOR *n1, CVECTOR *n2,
                    CVECTOR *n3, u32 uv01, u32 uv23) {
     s32 sxy[3];
     s32 sz[3];
@@ -678,7 +680,7 @@ void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *
 /* Clips edge p0-p1 at height y: if the edge crosses y, interpolates the point, its colour and its
    texture coordinates there and returns 1; otherwise returns 0. The d != 0 test is redundant
    (equal heights already returned), as in the original. */
-s32 func_801C74F0(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
+s32 edgeCut(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s32 y,
                   SVECTOR *outp, s8 *outc, u16 *outuv) {
     s32 d;
     s16 dy;
@@ -725,7 +727,7 @@ s32 func_801C74F0(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s3
     D_801CB6EC[D_801CB58C][CNT_h76B4_h76F8] = ca; \
     D_801CB71C[D_801CB58C][CNT_h76B4_h76F8] = uva; \
     CNT_h76B4_h76F8++; \
-    if (func_801C74F0(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
         D_801CB6BC[D_801CB58C][CNT_h76B4_h76F8] = &D_801CB67C[D_801CB590]; \
         D_801CB6EC[D_801CB58C][CNT_h76B4_h76F8] = &D_801CB69C[D_801CB590]; \
         D_801CB71C[D_801CB58C][CNT_h76B4_h76F8] = D_801CB6AC[D_801CB590]; \
@@ -739,7 +741,7 @@ s32 func_801C74F0(SVECTOR *p0, SVECTOR *p1, s8 *c0, s8 *c1, u16 uv0, u16 uv1, s3
     }
 
 /* Draw a triangle that may straddle the split height, each part with its own matrix. */
-s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
+s32 splitDrawTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
     s32 y, i, side;
     u32 uv0, uv1;
     u16 uvs;
@@ -753,7 +755,7 @@ s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
         SetRotMatrix(&D_801CB62C[0]);
         SetTransMatrix(&D_801CB62C[0]);
         if (D_801CB66C[0] == 0) {
-            func_801C66BC(v0, v1, v2, c0, c1, c2, uv01, uv2);
+            drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
         }
         return 1;
     }
@@ -761,7 +763,7 @@ s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
         SetRotMatrix(&D_801CB62C[1]);
         SetTransMatrix(&D_801CB62C[1]);
         if (D_801CB66C[1] == 0) {
-            func_801C66BC(v0, v1, v2, c0, c1, c2, uv01, uv2);
+            drawTri(v0, v1, v2, c0, c1, c2, uv01, uv2);
         }
         return 2;
     }
@@ -779,11 +781,11 @@ s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
             if (D_801CB584[i] == 3) {
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
                 uvs = D_801CB71C[i][2];
-                func_801C66BC(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
+                drawTri(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
             } else {
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
                 uv1 = D_801CB71C[i][3] | (D_801CB71C[i][2] << 16);
-                func_801C6F58(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][3], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
+                drawQuad(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][3], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
             }
         }
     }
@@ -798,7 +800,7 @@ s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
     D_801CB6EC[D_801CB58C][CNT_h8084] = ca; \
     D_801CB71C[D_801CB58C][CNT_h8084] = uva; \
     CNT_h8084++; \
-    if (func_801C74F0(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
         D_801CB6BC[D_801CB58C][CNT_h8084] = &D_801CB67C[D_801CB590]; \
         D_801CB6EC[D_801CB58C][CNT_h8084] = &D_801CB69C[D_801CB590]; \
         D_801CB71C[D_801CB58C][CNT_h8084] = D_801CB6AC[D_801CB590]; \
@@ -812,7 +814,7 @@ s32 func_801C76F8(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
     }
 
 /* Draw a quad that may straddle the split height, each part with its own matrix. */
-s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
+s32 splitDrawQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
     s32 y, i, side;
     u32 uv0, uv1;
     u16 uvs;
@@ -826,7 +828,7 @@ s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
         SetRotMatrix(&D_801CB62C[0]);
         SetTransMatrix(&D_801CB62C[0]);
         if (D_801CB66C[0] == 0) {
-            func_801C6F58(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
+            drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
         }
         return 1;
     }
@@ -834,7 +836,7 @@ s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
         SetRotMatrix(&D_801CB62C[1]);
         SetTransMatrix(&D_801CB62C[1]);
         if (D_801CB66C[1] == 0) {
-            func_801C6F58(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
+            drawQuad(v0, v1, v2, v3, c0, c1, c2, c3, uv01, uv23);
         }
         return 2;
     }
@@ -854,20 +856,20 @@ s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
             case 3:
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
                 uvs = D_801CB71C[i][2];
-                func_801C66BC(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
+                drawTri(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
                 break;
             case 4:
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
                 uv1 = D_801CB71C[i][3] | (D_801CB71C[i][2] << 16);
-                func_801C6F58(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][3], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
+                drawQuad(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][3], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][3], D_801CB6EC[i][2], uv0, uv1);
                 break;
             case 5:
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][1] << 16);
                 uvs = D_801CB71C[i][2];
-                func_801C66BC(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
+                drawTri(D_801CB6BC[i][0], D_801CB6BC[i][1], D_801CB6BC[i][2], D_801CB6EC[i][0], D_801CB6EC[i][1], D_801CB6EC[i][2], uv0, uvs);
                 uv0 = D_801CB71C[i][0] | (D_801CB71C[i][2] << 16);
                 uv1 = D_801CB71C[i][4] | (D_801CB71C[i][3] << 16);
-                func_801C6F58(D_801CB6BC[i][0], D_801CB6BC[i][2], D_801CB6BC[i][4], D_801CB6BC[i][3], D_801CB6EC[i][0], D_801CB6EC[i][2], D_801CB6EC[i][4], D_801CB6EC[i][3], uv0, uv1);
+                drawQuad(D_801CB6BC[i][0], D_801CB6BC[i][2], D_801CB6BC[i][4], D_801CB6BC[i][3], D_801CB6EC[i][0], D_801CB6EC[i][2], D_801CB6EC[i][4], D_801CB6EC[i][3], uv0, uv1);
                 break;
             }
         }
@@ -876,7 +878,7 @@ s32 func_801C8084(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
 
 /* Draws each part of the model: sets up the part's tinted colour, texture page and draw flags,
    then runs its primitive list (0x24 and 0x2C primitives). */
-void func_801C8D2C(Actor *obj, s32 arg1) {
+void sparkParts(Actor *obj, s32 arg1) {
     struct { s16 type; s16 a; s32 b; } *p;
     SVECTOR *m0, *m1;
     s32 nparts;
@@ -920,10 +922,10 @@ void func_801C8D2C(Actor *obj, s32 arg1) {
             if (!(D_801CB610.cd & 1)) {
                 switch (p->type) {
                 case 0x24:
-                    func_801C8FF4(m0, m1, p->a, (Prim3 *)p->b);
+                    sparkTris(m0, m1, p->a, (Prim3 *)p->b);
                     break;
                 case 0x2C:
-                    func_801C933C(m0, m1, p->a, (Prim4 *)p->b);
+                    sparkQuads(m0, m1, p->a, (Prim4 *)p->b);
                     break;
                 }
             }
@@ -933,7 +935,7 @@ void func_801C8D2C(Actor *obj, s32 arg1) {
 }
 
 /* Draw `count` triangles.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C8FF4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
+void sparkTris(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2;
     CVECTOR c0, c1, c2;
@@ -1013,13 +1015,13 @@ void func_801C8FF4(SVECTOR *verts, SVECTOR *cols, s16 count, Prim3 *p) {
         c0 = *(CVECTOR *)((u8 *)cols + (w0 >> 1));
         c1 = *(CVECTOR *)((u8 *)cols + (w1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (w2 >> 1));
-        func_801C9734(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
+        sparkTri(&v0, &v1, &v2, &c0, &c1, &c2, col, cur);
         p++;
     }
 }
 
 /* Draw `count` quads.  Vertex offsets below zero pick an earlier vertex from a 32-entry ring. */
-void func_801C933C(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
+void sparkQuads(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
     SVECTOR cache[32];
     SVECTOR v0, v1, v2, v3;
     CVECTOR c0, c1, c2, c3;
@@ -1108,7 +1110,7 @@ void func_801C933C(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
         c1 = *(CVECTOR *)((u8 *)cols + (j1 >> 1));
         c2 = *(CVECTOR *)((u8 *)cols + (j2 >> 1));
         c3 = *(CVECTOR *)((u8 *)cols + (j3 >> 1));
-        func_801C9E14(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
+        sparkQuad(&v0, &v1, &v2, &v3, &c0, &c1, &c2, &c3, col, col2);
         p++;
     }
 }
@@ -1121,7 +1123,7 @@ void func_801C933C(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
     D_801CB366 = uvb; \
     D_801CB71C[D_801CB58C][CNT_h96F0_h9734] = uva; \
     CNT_h96F0_h9734++; \
-    if (func_801C74F0(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB366, y, &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590], &D_801CB6AC[D_801CB590])) { \
         D_801CB6BC[D_801CB58C][CNT_h96F0_h9734] = &D_801CB67C[D_801CB590]; \
         D_801CB6EC[D_801CB58C][CNT_h96F0_h9734] = &D_801CB69C[D_801CB590]; \
         D_801CB71C[D_801CB58C][CNT_h96F0_h9734] = D_801CB6AC[D_801CB590]; \
@@ -1134,8 +1136,8 @@ void func_801C933C(SVECTOR *verts, SVECTOR *cols, s16 count, Prim4 *p) {
         CNT_h96F0_h9734++; \
     }
 
-/* Triangle version of func_801C9DD0: split at height D_801CB580 into the polygons above and below. */
-s32 func_801C9734(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
+/* Triangle version of sparkQuad: split at height D_801CB580 into the polygons above and below. */
+s32 sparkTri(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c1, CVECTOR *c2, u32 uv01, u16 uv2) {
     s32 y;
 
     D_801CB58C = 0;
@@ -1152,7 +1154,7 @@ s32 func_801C9734(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
     EDGE_h96F0_h9734(v0, v1, c0, c1, uv01, uv01 >> 16);
     EDGE_h96F0_h9734(v1, v2, c1, c2, uv01 >> 16, uv2);
     EDGE_h96F0_h9734(v2, v0, c2, c0, uv2, uv01);
-    return func_801CAD5C();
+    return sparkMake();
 }
 
 #define CNT_h9E14 D_801CB584[D_801CB58C]
@@ -1163,7 +1165,7 @@ s32 func_801C9734(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
     D_801CB226 = uvb;                                                                    \
     D_801CB71C[D_801CB58C][CNT_h9E14] = uva;                                                \
     CNT_h9E14++;                                                                                  \
-    if (func_801C74F0(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB226, y,                 \
+    if (edgeCut(pa, pb, (s8 *)ca, (s8 *)cb, D_801CB730, D_801CB226, y,                 \
                          &D_801CB67C[D_801CB590], (s8 *)&D_801CB69C[D_801CB590],         \
                          &D_801CB6AC[D_801CB590])) {                                     \
         D_801CB6BC[D_801CB58C][CNT_h9E14] = &D_801CB67C[D_801CB590];                  \
@@ -1181,7 +1183,7 @@ s32 func_801C9734(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, CVECTOR *c0, CVECTOR *c
 /* Splits quad v0 v1 v3 v2 at height D_801CB580 into the polygons above and below it (two vertex
    lists, switching list at each crossing). Returns 1 if the quad is wholly at or above the line,
    2 if wholly below. */
-s32 func_801C9E14(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1,
+s32 sparkQuad(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c0, CVECTOR *c1,
                   CVECTOR *c2, CVECTOR *c3, u32 uv01, u32 uv23) {
     s32 y;
 
@@ -1200,11 +1202,11 @@ s32 func_801C9E14(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *c
     EDGE_h9E14(v1, v3, c1, c3, uv01 >> 16, uv23 >> 16);
     EDGE_h9E14(v3, v2, c3, c2, uv23 >> 16, uv23);
     EDGE_h9E14(v2, v0, c2, c0, uv23, uv01);
-    return func_801CAD5C();
+    return sparkMake();
 }
 
 /* Rotate point p about center c by angle around one axis (0 = X, 1 = Y, 2 = Z). */
-void func_801CA6FC(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
+void rotatePoint(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
     SVECTOR d;
 
     d.vx = p->vx - c->vx;
@@ -1237,7 +1239,7 @@ void func_801CA6FC(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
 /* Spark update and draw: steps the timer (forwards or backwards; the spark ends at either end),
    bends a small triangle around the segment midpoint, moves it along its velocity and draws it
    as a textured triangle that darkens with time. */
-void func_801CA998(Spark *sp) {
+void sparkTask(Spark *sp) {
     SVECTOR v0;
     SVECTOR v1;
     SVECTOR v2;
@@ -1264,9 +1266,9 @@ void func_801CA998(Spark *sp) {
     v2.vx = v0.vx + 5;
     v2.vy = v0.vy + 5;
     v2.vz = v0.vz + 5;
-    func_801CA6FC(&v0, &mid, ang, 2);
-    func_801CA6FC(&v1, &mid, ang, 2);
-    func_801CA6FC(&v2, &mid, ang, 2);
+    rotatePoint(&v0, &mid, ang, 2);
+    rotatePoint(&v1, &mid, ang, 2);
+    rotatePoint(&v2, &mid, ang, 2);
     v0.vx += sp->vel[0] * sp->t;
     v0.vy += sp->vel[1] * sp->t;
     v0.vz += sp->vel[2] * sp->t;
@@ -1302,11 +1304,11 @@ void func_801CA998(Spark *sp) {
 }
 
 /* Spawn one spark task (once the effect is past stage 1) with a random X/Z drift. */
-s32 func_801CAD5C(void) {
+s32 sparkMake(void) {
     Spark_o6 *s;
 
     if (D_801CB590 >= 2) {
-        s = taskAlloc(0x30, func_801CA998);
+        s = taskAlloc(0x30, sparkTask);
         if (s != NULL) {
             s->timer = 0;
             s->pos = D_801CB67C[0];
@@ -1330,7 +1332,7 @@ s32 func_801CAD5C(void) {
 }
 
 /* Effect setup: grabs the target actor, then saves its two palette rows from VRAM. */
-void func_801CAEC8(EffectMsg *arg0) {
+void command180(EffectMsg *arg0) {
     RECT rect;
     BattleChar *h;
     Actor *obj;
@@ -1365,7 +1367,7 @@ void func_801CAEC8(EffectMsg *arg0) {
 }
 
 /* Uploads two palette rows to VRAM, then frees the source buffers. */
-void func_801CB008() {
+void command181() {
     RECT rect;
 
     rect.w = 0x100;
@@ -1383,7 +1385,7 @@ void func_801CB008() {
     memFree(D_801CB744[1]);
 }
 
-void func_801CB0C0(EffectMsg *arg0)
+void command182(EffectMsg *arg0)
 {
   s32 temp_a1;
   temp_a1 = arg0->h[2];
@@ -1394,12 +1396,12 @@ void func_801CB0C0(EffectMsg *arg0)
   D_801CB754 = 0x5DC / ((s32) (temp_a1 - 0xF));
 }
 
-void func_801CB108(void) {
+void programStart(void) {
     func_80029C68(D_801CB598);
     effectScriptStart();
 }
 
-void func_801CB134(void) {
+void programFrame(void) {
     RECT rc;
     SVECTOR v;
     Actor *m;
@@ -1447,18 +1449,18 @@ void func_801CB134(void) {
             break;
         }
         D_801CB750 = D_801CB74C + D_801CB754 * D_801CB600;
-        func_801C5EF8(0, D_8007ED6C);
-        func_801C5EF8(1, D_8007ED6C);
-        func_801C5F4C(0, 1);
-        func_801C5F4C(1, 0);
+        halfMatrixSet(0, D_8007ED6C);
+        halfMatrixSet(1, D_8007ED6C);
+        halfHiddenSet(0, 1);
+        halfHiddenSet(1, 0);
         actorClearFlags(m, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         dt = D_1F800010;
         actorSetMotionSpeed(m, dt << 6);
         actorUpdateMotion(m);
         D_800A1258 = 0;
-        func_801C5F64(D_801CB750);
-        func_801C5F70(m, D_8007EE0C);
+        splitHeightSet(D_801CB750);
+        splitActorDraw(m, D_8007EE0C);
         actorSetFlags(m, ACTOR_HIDDEN);
         v.vx = (m->pos.vx >> 12) + 0x190;
         v.vz = m->pos.vz >> 12;
@@ -1475,7 +1477,7 @@ void func_801CB134(void) {
     }
 }
 
-void func_801CB4CC(void) {
+void programEnd(void) {
     Actor *temp_s0;
     BattleChar *temp_v0;
 

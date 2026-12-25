@@ -17,31 +17,31 @@ extern BattleChar D_801C6C10[];
 extern BattleChar *(*D_801C6F10)(s32);
 extern BattleChar *(*D_801C6F14)(s32);
 
-BattleChar *func_801C5EB0(s32 index);
-BattleChar *func_801C5F1C(s32 index);
-void func_801C5F88(void);
-void func_801C61FC(void);
-void func_801C6204(s32 arg0, EffectMsg *arg1);
-void func_801C629C(Wk *wk);
-void func_801C6830(void);
+BattleChar *replacedCaster(s32 index);
+BattleChar *replacedTarget(s32 index);
+void programStart(void);
+void programFrame(void);
+void suckIn(s32 arg0, EffectMsg *arg1);
+void suckInTask(Wk *wk);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C6204(mode, arg1);
+        suckIn(mode, arg1);
         break;
     case 0:
-        func_801C5F88();
+        programStart();
         break;
     case 1:
-        func_801C61FC();
+        programFrame();
         break;
     case 2:
-        func_801C6830();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -51,7 +51,8 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-BattleChar *func_801C5EB0(s32 index) {
+/* Used in place of the usual caster finder while the effect runs. */
+BattleChar *replacedCaster(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherCaster();
@@ -62,7 +63,8 @@ BattleChar *func_801C5EB0(s32 index) {
     return &D_801C6910[index];
 }
 
-BattleChar *func_801C5F1C(s32 index) {
+/* Used in place of the usual target finder while the effect runs. */
+BattleChar *replacedTarget(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherTarget();
@@ -73,7 +75,7 @@ BattleChar *func_801C5F1C(s32 index) {
     return &D_801C6C10[index];
 }
 
-void func_801C5F88(void) {
+void programStart(void) {
     SVECTOR p;
     s32 un[6];
     VECTOR d, sq;
@@ -108,8 +110,8 @@ void func_801C5F88(void) {
     }
     D_801C68C8 = 1;
     D_801C6910[0] = *near;
-    setTargetFinder(func_801C5F1C);
-    setCasterFinder(func_801C5EB0);
+    setTargetFinder(replacedTarget);
+    setCasterFinder(replacedCaster);
     h = resourceFind(0x25, 0x706D6F63);
     if (h != 0) {
         D_801C68C4 = unpackNew(resourceData(h), 0);
@@ -122,15 +124,15 @@ void func_801C5F88(void) {
     effectScriptStart();
 }
 
-void func_801C61FC(void) {
+void programFrame(void) {
 }
 
-void func_801C6204(s32 arg0, EffectMsg *arg1)
+void suckIn(s32 arg0, EffectMsg *arg1)
 {
   Resource *temp_s1;
   Wk *temp_v0;
   temp_s1 = fileFindResource(0x14, 0, (D_8006AF4C->flags) & 0x3F);
-  temp_v0 = taskAllocMust(0x14, func_801C629C);
+  temp_v0 = taskAllocMust(0x14, suckInTask);
   temp_v0->t = 0;
   temp_v0->dur = (u16) (arg1->u[2]);
   temp_v0->obj = resourceData(temp_s1);
@@ -139,7 +141,8 @@ void func_801C6204(s32 arg0, EffectMsg *arg1)
   timelineStartByName(0x70617274);
 }
 
-void func_801C629C(Wk *wk) {
+/* Suck a character into the point D_801C6900: a wave runs along the body and pulls the vertices it has passed. */
+void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;
@@ -241,7 +244,7 @@ void func_801C629C(Wk *wk) {
     obj->flags |= 1;
 }
 
-void func_801C6830(void) {
+void programEnd(void) {
     func_80029C94(D_801C68D0);
     if (D_801C68C4 != 0) {
         fileClose(D_801C68C4);

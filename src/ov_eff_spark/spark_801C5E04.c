@@ -55,50 +55,50 @@ extern SVECTOR D_801CCA08;
 s32 RotTransPers(VECTOR *, s32 *, s32 *, s32 *);
 void timelineStartNow(Bn *, s32);
 
-void func_801C5ECC(EffectMsg *eff);
-void func_801C6004(EffectMsg *a);
-void func_801C6144(void);
-void func_801C622C(u8 *arg0);
-s32 func_801C6260(Node *nodes, s32 n);
-s32 func_801C62FC(Node *arg0, s32 arg1);
-s32 func_801C6388(Node *arg0, s32 arg1, s32 arg2);
-s32 func_801C63C8(Node *nodes, s32 len, s32 i);
-s32 func_801C6510(Node *nodes, s32 len, s32 i);
-void func_801C6648(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
+void chainStart(EffectMsg *eff);
+void command181(EffectMsg *a);
+void programStart(void);
+void chainClear(u8 *arg0);
+s32 chainLengthPrev(Node *nodes, s32 n);
+s32 chainLengthNext(Node *arg0, s32 arg1);
+s32 chainTooLong(Node *arg0, s32 arg1, s32 arg2);
+s32 chainPullToPrev(Node *nodes, s32 len, s32 i);
+s32 chainPullToNext(Node *nodes, s32 len, s32 i);
+void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
 void func_801C6768(Node *a, s32 b, s32 c, SVECTOR *src);
-void func_801C68F8(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin);
-void func_801C69B0(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
-void func_801C6AD8(Pt *p, s32 b, s32 c, VECTOR *v);
-void func_801C6BEC(VECTOR *a, s32 *ot);
-void func_801C6DE8(s32 arg0, MATRIX *arg1);
-void func_801C6E38(s32 i);
+void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin);
+void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin);
+void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v);
+void chainDraw(VECTOR *a, s32 *ot);
+void chainPlace(s32 arg0, MATRIX *arg1);
+void chainLaunch(s32 i);
 s32 func_801C704C(s32 k);
-void func_801C7288(Resource *arg0, SVECTOR *arg1);
+void particlePointSet(Resource *arg0, SVECTOR *arg1);
 void func_801C72DC(Resource *arg0, s32 arg1);
 void func_801C7314(s32 a);
-void func_801C7608(void);
-void func_801C7828(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181 run the effects, others go to the
  * default handler. Modes 0, 1, 0x180 and 0x181 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x180:
-        func_801C5ECC(arg1);
+        chainStart(arg1);
         break;
     case 0x181:
-        func_801C6004(arg1);
+        command181(arg1);
         break;
     case 0:
-        func_801C6144();
+        programStart();
         break;
     case 1:
-        func_801C7608();
+        programFrame();
         break;
     case 2:
-        func_801C7828();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -110,7 +110,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 /* Set up the particle group named by the effect's slot: record its count, fetch the
  * camera, build the group matrix, then reset and place each of its particles. */
-void func_801C5ECC(EffectMsg *eff) {
+void chainStart(EffectMsg *eff) {
     MATRIX m;
     s32 slot;
     Actor *cam;
@@ -133,11 +133,11 @@ void func_801C5ECC(EffectMsg *eff) {
         pt->w14 = 0;
         pt->w18 = 0;
         pt->w0 = eff->h[6];
-        func_801C6DE8(slot * 6 + i, &m);
+        chainPlace(slot * 6 + i, &m);
     }
 }
 
-void func_801C6004(EffectMsg *a) {
+void command181(EffectMsg *a) {
     s32 i, t;
     EffectMsg *q;
     q = a;
@@ -156,12 +156,12 @@ void func_801C6004(EffectMsg *a) {
         p->w18 = e;
         if (e != 0) {
             D_801C79F8 = q->h[2];
-            func_801C6E38(n);
+            chainLaunch(n);
         }
     }
 }
 
-void func_801C6144(void) {
+void programStart(void) {
     s32 i;
     BattleChar *p, *q;
     D_801C7914 = 0;
@@ -185,7 +185,8 @@ void func_801C6144(void) {
     scriptStart(q->actor, 0x80, q->b1A);
 }
 
-void func_801C622C(u8 *arg0)
+/* Set all 60 points of the chain and their speeds to 0. */
+void chainClear(u8 *arg0)
 {
   s32 var_v1;
   u8 *var_a0;
@@ -204,7 +205,7 @@ void func_801C622C(u8 *arg0)
 }
 
 /* Squared length of the segment from node N-1 to node N; -1 for the first node. */
-s32 func_801C6260(Node *nodes, s32 n) {
+s32 chainLengthPrev(Node *nodes, s32 n) {
     SVECTOR d;
 
     if (n == 0) {
@@ -216,7 +217,8 @@ s32 func_801C6260(Node *nodes, s32 n) {
     return d.vx * d.vx + d.vy * d.vy + d.vz * d.vz;
 }
 
-s32 func_801C62FC(Node *arg0, s32 arg1) {
+/* Squared length of the link between point n and point n + 1. */
+s32 chainLengthNext(Node *arg0, s32 arg1) {
     s16 v[4];
     u8 *a;
 
@@ -228,16 +230,17 @@ s32 func_801C62FC(Node *arg0, s32 arg1) {
     return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
 }
 
-s32 func_801C6388(Node *arg0, s32 arg1, s32 arg2) {
+/* Is the link before point arg2 at least arg1 long (squared)? */
+s32 chainTooLong(Node *arg0, s32 arg1, s32 arg2) {
     if (arg2 == 0) {
         return -1;
     }
-    return func_801C6260(arg0, arg2) >= arg1;
+    return chainLengthPrev(arg0, arg2) >= arg1;
 }
 
 /* Pulls node i to exactly `len` away from node i - 1, along the line between them; -1 for the
    first node (otherwise no return value, as in the original). */
-s32 func_801C63C8(Node *nodes, s32 len, s32 i) {
+s32 chainPullToPrev(Node *nodes, s32 len, s32 i) {
     SVECTOR b;
     SVECTOR a;
     SVECTOR d;
@@ -251,7 +254,7 @@ s32 func_801C63C8(Node *nodes, s32 len, s32 i) {
     d.vx = a.vx - b.vx;
     d.vy = a.vy - b.vy;
     d.vz = a.vz - b.vz;
-    scale = (len << 12) / SquareRoot0(func_801C6260(nodes, i));
+    scale = (len << 12) / SquareRoot0(chainLengthPrev(nodes, i));
     d.vx = (d.vx * scale) >> 12;
     d.vy = (d.vy * scale) >> 12;
     d.vz = (d.vz * scale) >> 12;
@@ -261,7 +264,7 @@ s32 func_801C63C8(Node *nodes, s32 len, s32 i) {
 }
 
 /* Pulls node i to exactly `len` away from node i + 1, along the line between them. */
-s32 func_801C6510(Node *nodes, s32 len, s32 i) {
+s32 chainPullToNext(Node *nodes, s32 len, s32 i) {
     SVECTOR b;
     SVECTOR a;
     SVECTOR d;
@@ -272,7 +275,7 @@ s32 func_801C6510(Node *nodes, s32 len, s32 i) {
     d.vx = a.vx - b.vx;
     d.vy = a.vy - b.vy;
     d.vz = a.vz - b.vz;
-    scale = (len << 12) / SquareRoot0(func_801C62FC(nodes, i));
+    scale = (len << 12) / SquareRoot0(chainLengthNext(nodes, i));
     d.vx = (d.vx * scale) >> 12;
     d.vy = (d.vy * scale) >> 12;
     d.vz = (d.vz * scale) >> 12;
@@ -282,7 +285,7 @@ s32 func_801C6510(Node *nodes, s32 len, s32 i) {
 }
 
 /* Particle step: head snaps to ORIGIN, the rest move by their velocity plus gravity, then update. */
-void func_801C6648(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
+void chainStep(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -295,7 +298,7 @@ void func_801C6648(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
-        func_801C63C8(parts, arg1, i);
+        chainPullToPrev(parts, arg1, i);
     }
 }
 
@@ -315,12 +318,12 @@ void func_801C6768(Node *a, s32 b, s32 c, SVECTOR *src) {
         a[i].p.vx += D_801C79E8.vx * i * d5 >> 24;
         a[i].p.vy += D_801C79E8.vy * i * d5 >> 24;
         a[i].p.vz += D_801C79E8.vz * i * d5 >> 24;
-        func_801C63C8(a, b, i);
+        chainPullToPrev(a, b, i);
     }
 }
 
 /* Particle trail: particles 58..1 follow the one before them, then the head moves to ORIGIN. */
-void func_801C68F8(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
+void chainFollow(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -328,14 +331,14 @@ void func_801C68F8(SVECTOR *parts, s32 arg1, s32 arg2, SVECTOR *origin) {
     d.vy = D_801CCA08.vy - origin->vy;
     d.vz = D_801CCA08.vz - origin->vz;
     for (i = 0x3A; i > 0; i--) {
-        func_801C6510((Node *)parts, arg1, i);
+        chainPullToNext((Node *)parts, arg1, i);
     }
     *parts = *origin;
 }
 
 /* Particle step, tail first: each particle moves by its velocity plus gravity, then the head
    snaps to ORIGIN. */
-void func_801C69B0(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
+void chainStepBack(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
     SVECTOR d;
     s32 i;
 
@@ -347,12 +350,13 @@ void func_801C69B0(Node *parts, s32 arg1, s32 grav, SVECTOR *origin) {
         parts[i].p.vx += parts[i].v.vx;
         parts[i].p.vy += parts[i].v.vy;
         parts[i].p.vz += parts[i].v.vz;
-        func_801C6510(parts, arg1, i);
+        chainPullToNext(parts, arg1, i);
     }
     parts[0x3B].p = *origin;
 }
 
-void func_801C6AD8(Pt *p, s32 b, s32 c, VECTOR *v) {
+/* Move the free end; the rest falls slower and is pulled along. */
+void chainDrag(Pt *p, s32 b, s32 c, VECTOR *v) {
     s32 i, t, u;
 
     p[59].y += c * D_1F800010;
@@ -361,13 +365,14 @@ void func_801C6AD8(Pt *p, s32 b, s32 c, VECTOR *v) {
     for (i = 58; i >= 0; i--) {
         t = c * D_1F800010;
         p[i].y += t / 5;
-        func_801C6510((Node *)p, b, i);
+        chainPullToNext((Node *)p, b, i);
     }
 }
 
 #define D_1F800014 (sp->w14)
 
-void func_801C6BEC(VECTOR *a, s32 *ot) {
+/* Draw the chain as lines with a brightness that flickers. */
+void chainDraw(VECTOR *a, s32 *ot) {
     s32 p, flag;
     s32 dir, cnt, i, mx;
     Sp *sp;
@@ -420,7 +425,8 @@ void func_801C6BEC(VECTOR *a, s32 *ot) {
     }
 }
 
-void func_801C6DE8(s32 arg0, MATRIX *arg1)
+/* Put all 60 points of a chain at one place. */
+void chainPlace(s32 arg0, MATRIX *arg1)
 {
   s32 var_a0;
   s32 var_a2;
@@ -442,7 +448,7 @@ void func_801C6DE8(s32 arg0, MATRIX *arg1)
   while (var_a2 < 0x3C);
 }
 
-void func_801C6E38(s32 i) {
+void chainLaunch(s32 i) {
     SVECTOR a, b;
     s32 unused[6];
     VECTOR v;
@@ -503,11 +509,11 @@ s32 func_801C704C(s32 k) {
     s.vy = v.vy;
     s.vz = v.vz;
     func_801C6768(D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
-    func_801C68F8((SVECTOR *)D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
+    chainFollow((SVECTOR *)D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
     return 1;
 }
 
-void func_801C7288(Resource *arg0, SVECTOR *arg1)
+void particlePointSet(Resource *arg0, SVECTOR *arg1)
 {
   u8 *temp_v0;
   temp_v0 = particleFindCommand((u8 *)*((s32 *) ((resourceData(arg0)) + 0x14)), 0xA);
@@ -556,7 +562,7 @@ void func_801C7314(s32 a) {
     }
     if (D_801C7940[a] == 0) {
         h = resourceFind(0xA, 0x30303074);
-        func_801C7288(h, &d);
+        particlePointSet(h, &d);
         genSetPos(h, &p);
         if (h != 0) {
             q = resourceData(h);
@@ -568,7 +574,7 @@ void func_801C7314(s32 a) {
     }
 }
 
-void func_801C7608(void) {
+void programFrame(void) {
     SVECTOR s;
     s32 unused[4];
     VECTOR v;
@@ -590,14 +596,14 @@ void func_801C7608(void) {
             s.vz = v.vz;
             switch (D_801C7A08[k].w18) {
             case 0:
-                func_801C69B0(D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
+                chainStepBack(D_801C7A08[k].trail, D_801C7A08[k].w10, D_801C7A08[k].w14, &s);
                 break;
             case 1:
                 D_801C7A08[k].trail[59].p = s;
                 func_801C704C(k);
                 break;
             }
-            func_801C6BEC((VECTOR *)D_801C7A08[k].trail, (s32 *)D_8007EE0C);
+            chainDraw((VECTOR *)D_801C7A08[k].trail, (s32 *)D_8007EE0C);
         }
     }
     if (D_1F800010 != 0) {
@@ -605,6 +611,6 @@ void func_801C7608(void) {
     }
 }
 
-void func_801C7828(void) {
+void programEnd(void) {
     func_80029C94(D_801C78CC);
 }

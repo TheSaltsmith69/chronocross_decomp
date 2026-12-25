@@ -17,14 +17,14 @@ extern Resource *D_801C6644;
 extern u8 D_801C6648[];
 extern SVECTOR D_801C6678;
 
-void func_801C5EF4(void);
-void func_801C5F84(void);
-void func_801C5FD8(void);
-void func_801C5FE0(s32 a0, EffectMsg *a1);
-void func_801C6090(Wk *wk);
+void programStart(void);
+void programEnd(void);
+void programFrame(void);
+void suckIn(s32 a0, EffectMsg *a1);
+void suckInTask(Wk *wk);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
 
     switch (mode) {
@@ -37,16 +37,16 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         ret = effectCommand(0x6A, a);
         break;
     case 0x100:
-        func_801C5FE0(mode, a);
+        suckIn(mode, a);
         break;
     case 0:
-        func_801C5EF4();
+        programStart();
         break;
     case 1:
-        func_801C5FD8();
+        programFrame();
         break;
     case 2:
-        func_801C5F84();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -56,7 +56,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5EF4(void) {
+void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
@@ -73,7 +73,7 @@ void func_801C5EF4(void) {
     }
 }
 
-void func_801C5F84(void) {
+void programEnd(void) {
     func_80029C94(D_801C6648);
     if (D_801C6644 != 0) {
         fileClose(D_801C6644);
@@ -82,12 +82,12 @@ void func_801C5F84(void) {
     }
 }
 
-void func_801C5FD8(void) {
+void programFrame(void) {
 }
 
-void func_801C5FE0(s32 a0, EffectMsg *a1) {
+void suckIn(s32 a0, EffectMsg *a1) {
     Resource *r = fileFindResource(0x14, 0, D_8006AF4C->flags & 0x3F);
-    S5FE0 *p = taskAllocMust(0x14, func_801C6090);
+    S5FE0 *p = taskAllocMust(0x14, suckInTask);
     p->x0 = 0;
     p->x2 = a1->h[2];
     p->xC = (s32)resourceData(r);
@@ -98,7 +98,8 @@ void func_801C5FE0(s32 a0, EffectMsg *a1) {
     timelineStartByName(0x70617274);
 }
 
-void func_801C6090(Wk *wk) {
+/* Suck a character into the point D_801C6678: a wave runs along the body and pulls the vertices it has passed. */
+void suckInTask(Wk *wk) {
     VECTOR sq0, d0, vec;
     SVECTOR sv;
     VECTOR sq, d;

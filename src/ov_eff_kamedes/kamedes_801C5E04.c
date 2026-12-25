@@ -18,14 +18,14 @@ typedef struct {
 
 extern u8 D_801C62B4[];
 
-void func_801C5EFC(void);
-void func_801C5F3C(void);
+void programStart(void);
+void programFrame(void);
 void func_801C5F44(Tk2 *t);
 void func_801C60CC(Tk *t);
-void func_801C6268(void);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     BattleChar *ac;
     Tk *t;
@@ -43,13 +43,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         ret = effectCommand(0x59, a);
         break;
     case 0:
-        func_801C5EFC();
+        programStart();
         break;
     case 1:
-        func_801C5F3C();
+        programFrame();
         break;
     case 2:
-        func_801C6268();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -59,13 +59,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     return ret;
 }
 
-void func_801C5EFC(void) {
+void programStart(void) {
     func_80029C68(D_801C62B4);
     effectScriptStart();
     lookupTarget(0)->actor->h146 = 8;
 }
 
-void func_801C5F3C(void) {
+void programFrame(void) {
 }
 
 void func_801C5F44(Tk2 *t) {
@@ -145,7 +145,7 @@ void func_801C60CC(Tk *t) {
     }
 }
 
-void func_801C6268(void) {
+void programEnd(void) {
     BattleChar *temp_v0;
 
     temp_v0 = lookupTarget(0);

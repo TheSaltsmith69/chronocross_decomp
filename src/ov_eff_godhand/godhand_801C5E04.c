@@ -54,39 +54,39 @@ extern s32 D_801C7A8C;
 extern BattleChar *D_801C7ABC;
 extern s32 D_801C7C80;
 
-void func_801C5EAC(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
-void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
-void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
-void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
-void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
-void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
-void func_801C6E98(Mesh_cent *mesh, s32 *out);
-void func_801C6FA4(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void func_801C7188(EffectMsg *a0);
-void func_801C71D0(void);
-void func_801C723C(void);
-void func_801C7344(void);
-void func_801C7368(SVECTOR *arg0, SVECTOR *arg1);
-void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn);
-void func_801C7940(Actor *arg0, u32 *arg1);
+void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4);
+void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5);
+void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid);
+void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid);
+void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid);
+void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid);
+void meshCenter(Mesh_cent *mesh, s32 *out);
+void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
+void command100(EffectMsg *a0);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1);
+void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn);
+void actorDrawSkinned(Actor *arg0, u32 *arg1);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100 runs the effect, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100 runs the effect, others go to the default
  * handler. Modes 0, 1 and 0x100 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0x100:
-        func_801C7188(arg1);
+        command100(arg1);
         break;
     case 0:
-        func_801C71D0();
+        programStart();
         break;
     case 1:
-        func_801C723C();
+        programFrame();
         break;
     case 2:
-        func_801C7344();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -98,7 +98,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
 /* Run an object's command list: a count, then 8-byte commands; types 0x24/0x2C/0x34/0x3C are
  * drawn by their handlers with the object's work area and ctx->+8. */
-void func_801C5EAC(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
+void groundPaintModel(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     Cmd *c;
     SVECTOR *work;
     s32 n;
@@ -115,22 +115,23 @@ void func_801C5EAC(Obj *obj, u8 *ctx, s32 arg2, s32 arg3, s32 arg4) {
     for (; n != 0; c++, n--) {
         switch (c->type) {
         case 0x24:
-            func_801C62A4(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
+            groundPaintFT3(work, c->arg, (Tri *)c->data, (Cell *)*(s32 *)(ctx + 8));
             break;
         case 0x2C:
-            func_801C6558(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintFT4(work, c->arg, (Quad *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x34:
-            func_801C6894(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT3(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         case 0x3C:
-            func_801C6B50(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
+            groundPaintGT4(work, c->arg, (u8 *)c->data, (u8 *)*(s32 *)(ctx + 8));
             break;
         }
     }
 }
 
-void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
+/* Texture coordinates and colour of a vertex from the ground cell it lies in. */
+void groundPaintVertex(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
     s32 u0, v0, u1, v1, r0, g0, b0, r1, g1, b1;
     s32 dx, dy, x, z, uv;
     u8 u, v;
@@ -185,7 +186,7 @@ void func_801C5FEC(s32 a0, s32 a1, SVECTOR *a2, Cell *a3, u8 *a4, u8 *a5) {
 
 /* Offsets each triangle's vertices onto the grid, finds the grid cell under its centroid and
    sets up its three corners and texture page from that cell. */
-void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
+void groundPaintFT3(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
     SVECTOR v[3];
     u8 unused[0x30];
     s32 ox = D_801C7A84;
@@ -213,9 +214,9 @@ void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
         cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
         cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
         cell = &grid[cx + -cz * 10];
-        func_801C5FEC(cx, cz, &v[0], cell, tri->uv0, (u8 *)tri);
-        func_801C5FEC(cx, cz, &v[1], cell, tri->uv1, (u8 *)tri);
-        func_801C5FEC(cx, cz, &v[2], cell, tri->uv2, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[0], cell, tri->uv0, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[1], cell, tri->uv1, (u8 *)tri);
+        groundPaintVertex(cx, cz, &v[2], cell, tri->uv2, (u8 *)tri);
         tri->clut = cell->clut;
         tri->tpage = cell->tpage;
         tri++;
@@ -224,7 +225,7 @@ void func_801C62A4(SVECTOR *verts, u16 count, Tri *tri, Cell *grid) {
 
 /* Draw `count` quads: fetch the four vertices, shift them by the global offsets, find the grid
  * cell of their centre and draw each corner against that cell. */
-void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
+void groundPaintFT4(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
     SVECTOR v[4];
     u8 unused[48];
     s32 ox;
@@ -260,18 +261,18 @@ void func_801C6558(SVECTOR *verts, u16 count, Quad *q, u8 *grid) {
         cx = (v[0].vx + v[1].vx + v[2].vx + v[3].vx) / 4096;
         cz = (v[0].vz + v[1].vz + v[2].vz + v[3].vz) / 4096;
         cell = (Cell *)(grid + (cx + -cz * 10) * 28);
-        func_801C5FEC(cx, cz, &v[0], cell, (u8 *)q + 4, (u8 *)q);
-        func_801C5FEC(cx, cz, &v[1], cell, (u8 *)q + 8, (u8 *)q);
-        func_801C5FEC(cx, cz, &v[2], cell, (u8 *)q + 0xC, (u8 *)q);
-        func_801C5FEC(cx, cz, &v[3], cell, (u8 *)q + 0xE, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[0], cell, (u8 *)q + 4, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[1], cell, (u8 *)q + 8, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[2], cell, (u8 *)q + 0xC, (u8 *)q);
+        groundPaintVertex(cx, cz, &v[3], cell, (u8 *)q + 0xE, (u8 *)q);
         q->a = cell->clut;
         q->b = cell->tpage;
     }
 }
 
 /* For each triangle, fetch its three vertices, offset them into grid space, find the grid
- * cell of the centroid and let func_801C5FEC fit each vertex to that cell. */
-void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
+ * cell of the centroid and let groundPaintVertex fit each vertex to that cell. */
+void groundPaintGT3(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
     s32 ox = D_801C7A84;
     s32 oz = D_801C7A88;
     SVECTOR v[3];
@@ -300,9 +301,9 @@ void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
             cx = (v[0].vx + v[1].vx + v[2].vx) / 3072;
             cz = (v[0].vz + v[1].vz + v[2].vz) / 3072;
             cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
-            func_801C5FEC(cx, cz, &v[0], cell, (u8 *)(s32 *)(tri + 0xC), (u8 *)(s32 *)tri);
-            func_801C5FEC(cx, cz, &v[1], cell, (u8 *)(s32 *)(tri + 0x10), (u8 *)(s32 *)(tri + 4));
-            func_801C5FEC(cx, cz, &v[2], cell, (u8 *)(s32 *)(tri + 0x14), (u8 *)(s32 *)(tri + 8));
+            groundPaintVertex(cx, cz, &v[0], cell, (u8 *)(s32 *)(tri + 0xC), (u8 *)(s32 *)tri);
+            groundPaintVertex(cx, cz, &v[1], cell, (u8 *)(s32 *)(tri + 0x10), (u8 *)(s32 *)(tri + 4));
+            groundPaintVertex(cx, cz, &v[2], cell, (u8 *)(s32 *)(tri + 0x14), (u8 *)(s32 *)(tri + 8));
             count--;
             *(u16 *)(tri + 0xE) = cell->clut;
             *(u16 *)(tri + 0x12) = cell->tpage;
@@ -313,7 +314,7 @@ void func_801C6894(SVECTOR *verts, s32 count, u8 *tri, u8 *grid) {
 
 /* For each quad: fetch its 4 corners, shift into grid space, find the grid cell of the centre
    and project each corner through that cell; cache two of the cell's values in the quad. */
-void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
+void groundPaintGT4(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
     SVECTOR v0, v1, v2, v3;
     u8 unused[48];
     s32 ox, oz;
@@ -348,10 +349,10 @@ void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
         cx = (v0.vx + v1.vx + v2.vx + v3.vx) / 4096;
         cz = (v0.vz + v1.vz + v2.vz + v3.vz) / 4096;
         cell = (Cell *)(grid + (cx + -cz * 10) * 0x1C);
-        func_801C5FEC(cx, cz, &v0, cell, quad + 0x10, quad);
-        func_801C5FEC(cx, cz, &v1, cell, quad + 0x14, quad + 4);
-        func_801C5FEC(cx, cz, &v2, cell, quad + 0x18, quad + 8);
-        func_801C5FEC(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
+        groundPaintVertex(cx, cz, &v0, cell, quad + 0x10, quad);
+        groundPaintVertex(cx, cz, &v1, cell, quad + 0x14, quad + 4);
+        groundPaintVertex(cx, cz, &v2, cell, quad + 0x18, quad + 8);
+        groundPaintVertex(cx, cz, &v3, cell, quad + 0x1A, quad + 0xC);
         n--;
         *(u16 *)(quad + 0x12) = cell->clut;
         *(u16 *)(quad + 0x16) = cell->tpage;
@@ -360,7 +361,7 @@ void func_801C6B50(SVECTOR *verts, u16 count, u8 *quad, u8 *grid) {
 }
 
 /* Centre of a mesh's vertices: the average of their x, y and z. */
-void func_801C6E98(Mesh_cent *mesh, s32 *out) {
+void meshCenter(Mesh_cent *mesh, s32 *out) {
     s32 sum[4];
     SVECTOR *v;
     s32 i;
@@ -382,7 +383,7 @@ void func_801C6E98(Mesh_cent *mesh, s32 *out) {
 
 /* Builds the model matrix: move to the origin, rotate by `rot`, move back out by pos + ofs, then
    apply the camera matrix and load the result into the GTE. */
-void func_801C6FA4(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
+void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     VECTOR v;
     MATRIX m0 = D_801C79D0;
     MATRIX m1 = D_801C79D0;
@@ -405,7 +406,7 @@ void func_801C6FA4(VECTOR *pos, SVECTOR *rot, VECTOR *ofs) {
     SetTransMatrix(&out);
 }
 
-void func_801C7188(EffectMsg *a0) {
+void command100(EffectMsg *a0) {
     D_801C7A68 = 0x100;
     D_801C7A64 = 0;
     D_801C7A7C = a0->h[7];
@@ -414,7 +415,7 @@ void func_801C7188(EffectMsg *a0) {
     D_801C7C80 = a0->h[2];
 }
 
-void func_801C71D0(void) {
+void programStart(void) {
     BattleChar *temp_v0;
 
     D_801C7A5C = 0;
@@ -428,7 +429,7 @@ void func_801C71D0(void) {
     semaphoreUp();
 }
 
-void func_801C723C(void) {
+void programFrame(void) {
     Actor *k;
 
     D_801C7ABC = lookupTarget(0);
@@ -440,7 +441,7 @@ void func_801C723C(void) {
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
-        func_801C7940(k, D_8007EE0C);
+        actorDrawSkinned(k, D_8007EE0C);
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
@@ -453,11 +454,12 @@ void func_801C723C(void) {
     }
 }
 
-void func_801C7344(void) {
+void programEnd(void) {
     func_80029C94(D_801C7A2C);
 }
 
-void func_801C7368(SVECTOR *arg0, SVECTOR *arg1) {
+/* Moves a vertex while the model is skinned. */
+void skinMoveVertex(SVECTOR *arg0, SVECTOR *arg1) {
     s32 temp_s3;
     s32 temp_s4;
 
@@ -479,7 +481,7 @@ void func_801C7368(SVECTOR *arg0, SVECTOR *arg1) {
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
 /* Skin a model's vertices and normals: one-bone runs first, then two-bone weighted runs. */
-void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn) {
+void actorSkinWeighted(Actor *obj, SVECTOR *out, CVECTOR *outn) {
     s32 unused[2];
     CVECTOR cv;
     SVECTOR sv, va, vb;
@@ -526,7 +528,7 @@ void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn) {
                 gte_rt();
                 v++;
                 gte_stsv(out);
-                func_801C7368(out, out);
+                skinMoveVertex(out, out);
                 out++;
             } while (--num);
         }
@@ -570,14 +572,14 @@ void func_801C742C(Actor *obj, SVECTOR *out, CVECTOR *outn) {
                 v++;
                 gte_stsv(&vb);
                 LoadAverageShort12(&va, &vb, w0, w1, out);
-                func_801C7368(out, out);
+                skinMoveVertex(out, out);
                 out++;
             } while (--num);
         }
     }
 }
 
-void func_801C7940(Actor *arg0, u32 *arg1) {
+void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s2;
 
@@ -585,7 +587,7 @@ void func_801C7940(Actor *arg0, u32 *arg1) {
     temp_s2 = (s32)D_800A1240;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
-    func_801C742C(arg0, temp_s0, (CVECTOR *)temp_s2);
+    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s2);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     actorDrawMeshes(arg0, arg1);

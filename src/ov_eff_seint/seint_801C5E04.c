@@ -11,14 +11,14 @@ extern BattleChar D_801C6B3C[];
 extern Actor *D_801C6E3C;
 extern BattleChar *(*D_801C6E40)(s32);
 extern BattleChar *(*D_801C6E44)(s32);
-void func_801C60FC(void);
+void programStart(void);
 
-BattleChar *func_801C6024(s32 index);
-BattleChar *func_801C6090(s32 index);
-void func_801C6438(void);
-void func_801C6440(void);
+BattleChar *replacedCaster(s32 index);
+BattleChar *replacedTarget(s32 index);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 m, EffectMsg *e) {
+s32 programMain(s32 m, EffectMsg *e) {
     s32 r, i;
 
     switch (m) {
@@ -41,13 +41,13 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
         }
         break;
     case 0:
-        func_801C60FC();
+        programStart();
         break;
     case 1:
-        func_801C6438();
+        programFrame();
         break;
     case 2:
-        func_801C6440();
+        programEnd();
         r = effectCommand(2, e);
         break;
     default:
@@ -57,7 +57,8 @@ s32 func_801C5E04(s32 m, EffectMsg *e) {
     return r;
 }
 
-BattleChar *func_801C6024(s32 index) {
+/* Used in place of the usual caster finder while the effect runs. */
+BattleChar *replacedCaster(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherCaster();
@@ -68,7 +69,8 @@ BattleChar *func_801C6024(s32 index) {
     return &D_801C653C[index];
 }
 
-BattleChar *func_801C6090(s32 index) {
+/* Used in place of the usual target finder while the effect runs. */
+BattleChar *replacedTarget(s32 index) {
     D_8006B479 = 1;
     if (index < 0) {
         return otherTarget();
@@ -79,7 +81,7 @@ BattleChar *func_801C6090(s32 index) {
     return &D_801C683C[index];
 }
 
-void func_801C60FC(void) {
+void programStart(void) {
     BattleChar *m, *p;
     Resource *t;
     Actor *u;
@@ -114,8 +116,8 @@ void func_801C60FC(void) {
         D_801C683C[0] = *m;
         D_801C64E8++;
     }
-    setTargetFinder(func_801C6090);
-    setCasterFinder(func_801C6024);
+    setTargetFinder(replacedTarget);
+    setCasterFinder(replacedCaster);
     u = resourceData(resourceFind(0x14, 0x37396565));
     actorSetWeapon(u, resourceData(resourceFind(2, 0x69726179)), 0);
     actorMakeWeapons(u, 0);
@@ -124,10 +126,10 @@ void func_801C60FC(void) {
     effectScriptStart();
 }
 
-void func_801C6438(void) {
+void programFrame(void) {
 }
 
-void func_801C6440(void) {
+void programEnd(void) {
     func_80029C94(D_801C64F4);
     actorFreeWeapons(D_801C6E3C);
     setTargetFinder(D_801C6E44);

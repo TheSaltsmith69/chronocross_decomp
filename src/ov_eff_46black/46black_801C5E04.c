@@ -151,18 +151,18 @@ void ReadRotMatrix(MATRIX *);
 void matrixInverse(MATRIX *, MATRIX *);
 void modelDrawFog(Md *, s32);
 s32 fighterDrawParts(s32, s32);
-void func_801C6370(void);
+void programFrame(void);
 
-void func_801C5EF8(EffectMsg *a);
-void func_801C5F98(EffectMsg *a0);
-void func_801C5FD4();
+void command180(EffectMsg *a);
+void command181(EffectMsg *a0);
+void command182();
 void func_801C6100(u8 *arg0);
-void func_801C61D0(void);
-void func_801C65B8(void);
-void func_801C663C(SVECTOR *o, SVECTOR *v, s32 t);
-void func_801C6848(SVECTOR *o, SVECTOR *v, s32 t);
-void func_801C6A54(Actor *md, SVECTOR *out, CVECTOR *no);
-void func_801C6F74(Actor *arg0, u32 *arg1);
+void programStart(void);
+void programEnd(void);
+void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
+void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
+void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no);
+void actorDrawSkinned(Actor *arg0, u32 *arg1);
 void func_801C7024(Md *o, u32 *a);
 void func_801C722C(Dw *p, s32 ot);
 void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot);
@@ -172,29 +172,29 @@ void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot);
 void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r);
 void func_801C8770(Fc3 *fc, s32 *ot, SVECTOR *r);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x180/0x181/0x182 run the effects, anything else goes to the
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x180/0x181/0x182 run the effects, others go to the
  * default handler. Modes 0, 0x180, 0x181, 0x182, 1 return `ret` unset (the original returns $s1). */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C61D0();
+        programStart();
         break;
     case 0x180:
-        func_801C5EF8(arg1);
+        command180(arg1);
         break;
     case 0x181:
-        func_801C5F98(arg1);
+        command181(arg1);
         break;
     case 0x182:
-        func_801C5FD4(arg1);
+        command182(arg1);
         break;
     case 1:
-        func_801C6370();
+        programFrame();
         break;
     case 2:
-        func_801C65B8();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -204,7 +204,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5EF8(EffectMsg *a) {
+void command180(EffectMsg *a) {
     s32 i;
 
     D_801C8E44 = 1;
@@ -223,7 +223,7 @@ void func_801C5EF8(EffectMsg *a) {
     }
 }
 
-void func_801C5F98(EffectMsg *a0) {
+void command181(EffectMsg *a0) {
     D_801C8E48 = 1;
     D_801C8E40 = 0;
     D_801C8E58 = a0->h[4];
@@ -231,7 +231,7 @@ void func_801C5F98(EffectMsg *a0) {
     D_801C8E60 = a0->h[6];
 }
 
-void func_801C5FD4() {
+void command182() {
     Resource *e = 0;
     Particle *o, *q;
 
@@ -280,7 +280,7 @@ void func_801C6100(u8 *arg0) {
     }
 }
 
-void func_801C61D0(void) {
+void programStart(void) {
     Resource *e;
     Particle *t;
     s32 i;
@@ -318,7 +318,7 @@ void func_801C61D0(void) {
     effectScriptStart();
 }
 
-void func_801C6370(void) {
+void programFrame(void) {
     s32 i;
     s32 o;
     s32 dt;
@@ -350,7 +350,7 @@ void func_801C6370(void) {
         actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
         actorUpdateMotion((Actor *)o);
         D_800A1258 = 0;
-        func_801C6F74((Actor *)o, D_8007EE0C);
+        actorDrawSkinned((Actor *)o, D_8007EE0C);
         actorSetFlags((Actor *)o, ACTOR_HIDDEN);
         }
     } else {
@@ -368,7 +368,7 @@ void func_801C6370(void) {
         actorSetMotionSpeed((Actor *)o, (D_1F800010 << 22) >> 16);
         actorUpdateMotion((Actor *)o);
         D_800A1258 = 0;
-        func_801C6F74((Actor *)o, D_8007EE0C);
+        actorDrawSkinned((Actor *)o, D_8007EE0C);
         actorSetFlags((Actor *)o, ACTOR_HIDDEN);
             }
             i++;
@@ -379,7 +379,7 @@ void func_801C6370(void) {
     }
 }
 
-void func_801C65B8(void) {
+void programEnd(void) {
     s32 i = 0;
     S65B8 *p;
     D_801C8EA4->h12 = 0;
@@ -392,7 +392,7 @@ void func_801C65B8(void) {
     func_80029C94(D_801C8DCC);
 }
 
-void func_801C663C(SVECTOR *o, SVECTOR *v, s32 t) {
+void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     SVECTOR d;
     VECTOR e;
     s32 k, n;
@@ -419,7 +419,7 @@ void func_801C663C(SVECTOR *o, SVECTOR *v, s32 t) {
     }
 }
 
-void func_801C6848(SVECTOR *o, SVECTOR *v, s32 t) {
+void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t) {
     SVECTOR d;
     VECTOR e;
     s32 k, n;
@@ -456,7 +456,7 @@ void func_801C6848(SVECTOR *o, SVECTOR *v, s32 t) {
 
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20(%0); lw $13, 24(%0); ctc2 $12, $5; lw $14, 28(%0); ctc2 $13, $6; ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
 
-void func_801C6A54(Actor *md, SVECTOR *out, CVECTOR *no) {
+void actorSkinWeighted(Actor *md, SVECTOR *out, CVECTOR *no) {
     SVECTOR pad;
     CVECTOR c;
     SVECTOR v, a, b;
@@ -500,7 +500,7 @@ void func_801C6A54(Actor *md, SVECTOR *out, CVECTOR *no) {
             gte_rt();
             vt++;
             gte_stlv_sv(out);
-            func_801C663C(out, out, D_801C8E3C);
+            swirlVertex(out, out, D_801C8E3C);
             out++;
             } while (--k != 0);
         }
@@ -542,14 +542,14 @@ void func_801C6A54(Actor *md, SVECTOR *out, CVECTOR *no) {
             vt++;
             gte_stlv_sv(&b);
             LoadAverageShort12(&a, &b, h2, h1, out);
-            func_801C663C(out, out, D_801C8E3C);
+            swirlVertex(out, out, D_801C8E3C);
             out++;
             } while (--k2 != 0);
         }
     }
 }
 
-void func_801C6F74(Actor *arg0, u32 *arg1) {
+void actorDrawSkinned(Actor *arg0, u32 *arg1) {
     SVECTOR *temp_s0;
     s32 temp_s1;
 
@@ -557,7 +557,7 @@ void func_801C6F74(Actor *arg0, u32 *arg1) {
     temp_s1 = (s32)D_800A1240;
     actorBoneMatrices(arg0);
     actorWorldMatrices(arg0);
-    func_801C6A54(arg0, temp_s0, (CVECTOR *)temp_s1);
+    actorSkinWeighted(arg0, temp_s0, (CVECTOR *)temp_s1);
     SetRotMatrix(D_800A1274);
     SetTransMatrix(D_800A1274);
     if (D_8006B30C == 0) {
@@ -595,7 +595,7 @@ void func_801C7024(Md *o, u32 *a) {
         gte_ldv0(s);
         gte_rt();
         gte_stlv_sv(&v);
-        func_801C6848(d, &v, D_801C8E40);
+        swirlGroundVertex(d, &v, D_801C8E40);
         s++;
         d++;
     }
@@ -663,9 +663,9 @@ void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -718,9 +718,9 @@ void func_801C76A0(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -780,9 +780,9 @@ void func_801C7AB8(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -836,9 +836,9 @@ void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         v0 = vt[f->i1];
         v1 = vt[f->i2];
         v2 = vt[f->i0];
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -912,10 +912,10 @@ void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r) {
         v1.vy = 0;
         v2.vy = 0;
         v3.vy = 0;
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
-        func_801C6848(&v3, &v3, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v3, &v3, D_801C8E40);
         gte_ldv3(&v0, &v1, &v2);
         gte_rtpt();
         gte_stflg(&flg);
@@ -1007,10 +1007,10 @@ void func_801C8770(Fc3 *fc, s32 *ot, SVECTOR *r) {
         v1.vy = 0;
         v2.vy = 0;
         v3.vy = 0;
-        func_801C6848(&v0, &v0, D_801C8E40);
-        func_801C6848(&v1, &v1, D_801C8E40);
-        func_801C6848(&v2, &v2, D_801C8E40);
-        func_801C6848(&v3, &v3, D_801C8E40);
+        swirlGroundVertex(&v0, &v0, D_801C8E40);
+        swirlGroundVertex(&v1, &v1, D_801C8E40);
+        swirlGroundVertex(&v2, &v2, D_801C8E40);
+        swirlGroundVertex(&v3, &v3, D_801C8E40);
         gte_ldv0(&v0);
         gte_rtps();
         gte_stflg(&flg);

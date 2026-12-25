@@ -3,11 +3,11 @@
 extern u8 D_801C6104[];
 extern BattleChar *D_801C6178;
 
-void func_801C602C(void);
-void func_801C60A4(void);
-void func_801C60AC(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-s32 func_801C5E04(s32 k, EffectMsg *e) {
+s32 programMain(s32 k, EffectMsg *e) {
     s32 r;
 
     switch (k) {
@@ -46,13 +46,13 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
         break;
     }
     case 0:
-        func_801C602C();
+        programStart();
         break;
     case 1:
-        func_801C60A4();
+        programFrame();
         break;
     case 2:
-        func_801C60AC();
+        programEnd();
         r = effectCommand(2, e);
         break;
     default:
@@ -62,7 +62,7 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
     return r;
 }
 
-void func_801C602C(void) {
+void programStart(void) {
     s32 i;
     func_80029C68(D_801C6104);
     effectScriptStart();
@@ -74,9 +74,9 @@ void func_801C602C(void) {
     }
 }
 
-void func_801C60A4(void) {
+void programFrame(void) {
 }
 
-void func_801C60AC(void) {
+void programEnd(void) {
     func_80029C94(D_801C6104);
 }

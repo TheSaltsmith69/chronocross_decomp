@@ -3,24 +3,24 @@
 extern u8 D_801C5FD8[];
 
 void func_801C5E9C(Particle *m);
-void func_801C5F28(void);
-void func_801C5F94(void);
-void func_801C5F9C(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0 and 1 run the start/end hooks; any other mode goes to the default handler.
+/* Effect entry: mode 0 is the start, 1 every frame; any other mode goes to the default handler.
  * Modes 0 and 1 return `ret` without setting it (the original returns whatever is in $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *msg) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5F28();
+        programStart();
         break;
     case 1:
-        func_801C5F94();
+        programFrame();
         break;
     case 2:
-        func_801C5F9C();
+        programEnd();
         ret = effectCommand(2, msg);
         break;
     default:
@@ -41,7 +41,7 @@ void func_801C5E9C(Particle *m) {
     particleDrawModel(m);
 }
 
-void func_801C5F28(void) {
+void programStart(void) {
     u32 fp;
     u16 *r;
     func_80029C68(D_801C5FD8);
@@ -54,9 +54,9 @@ void func_801C5F28(void) {
     }
 }
 
-void func_801C5F94(void) {
+void programFrame(void) {
 }
 
-void func_801C5F9C(void) {
+void programEnd(void) {
     func_80029C94(D_801C5FD8);
 }

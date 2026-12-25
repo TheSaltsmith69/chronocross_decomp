@@ -34,20 +34,20 @@ typedef struct {
 extern u8 D_801C6334[];
 
 void func_801C5EFC(Particle *a0);
-void func_801C5FB0(void);
-void func_801C6040(void);
-void func_801C6048(s32 arg0, EffectMsg *arg1);
-void func_801C6084(s16 *a0);
-void func_801C62F0(void);
+void programStart(void);
+void programFrame(void);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void programEnd(void);
 
 /* Effect message handler. */
-s32 func_801C5E04(s32 mode, EffectMsg *a) {
+s32 programMain(s32 mode, EffectMsg *a) {
     s32 ret;
     Resource *e;
 
     switch (mode) {
     case 0x101:
-        func_801C6048(mode, a);
+        screenNegative(mode, a);
         break;
     case 0x100:
         e = resourceFind(0xA, 0x306E6573);
@@ -57,13 +57,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
         }
         break;
     case 0:
-        func_801C5FB0();
+        programStart();
         break;
     case 1:
-        func_801C6040();
+        programFrame();
         break;
     case 2:
-        func_801C62F0();
+        programEnd();
         ret = effectCommand(2, a);
         break;
     default:
@@ -89,7 +89,7 @@ void func_801C5EFC(Particle *a0) {
     func_80043B30(a0);
 }
 
-void func_801C5FB0(void) {
+void programStart(void) {
     BattleChar *c;
     s32 i;
 
@@ -107,15 +107,17 @@ void func_801C5FB0(void) {
     }
 }
 
-void func_801C6040(void) {
+void programFrame(void) {
 }
 
-void func_801C6048(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C6084) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C6084(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -198,7 +200,7 @@ void func_801C6084(s16 *a0) {
     }
 }
 
-void func_801C62F0(void) {
+void programEnd(void) {
     func_80029C94(D_801C6334);
     trailsFree();
 }

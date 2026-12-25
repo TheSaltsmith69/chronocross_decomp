@@ -140,17 +140,17 @@ extern u8 D_801C8934[];
 void SetPolyFT3(void *);
 Lo *particleMakeAll(s32);
 
-void func_801C5F94(s32 arg0, EffectMsg *arg1);
-void func_801C5FD0(s16 *a0);
-void func_801C623C(Tk *t);
-void func_801C635C(void);
-void func_801C63EC(void);
-void func_801C63F4(void);
-void func_801C6418(Obj *obj);
-void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds);
+void screenNegative(s32 arg0, EffectMsg *arg1);
+void screenNegativeTask(s16 *a0);
+void dissolveTask(Tk *t);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
+void particleDrawTwice(Obj *obj);
+void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds);
 
-/* Effect entry point: dispatches setup/update/teardown and script commands. */
-s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
+/* Effect entry: start, every frame, end and the commands of the effect's script. */
+s32 programMain(s32 mode, EffectMsg *arg1) {
     s32 ret;
     BattleChar *h;
     BattleChar *h2;
@@ -159,11 +159,11 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
 
     switch (mode) {
     case 0x101:
-        func_801C5F94(mode, arg1);
+        screenNegative(mode, arg1);
         break;
     case 0x100:
         h = lookupTarget(0);
-        t = taskAllocMust(0x14, func_801C623C);
+        t = taskAllocMust(0x14, dissolveTask);
         t->h0 = 0;
         t->h2 = arg1->u[2];
         t->wC = h;
@@ -183,13 +183,13 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
         }
         break;
     case 0:
-        func_801C635C();
+        programStart();
         break;
     case 1:
-        func_801C63EC();
+        programFrame();
         break;
     case 2:
-        func_801C63F4();
+        programEnd();
         ret = effectCommand(2, arg1);
         break;
     default:
@@ -199,12 +199,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *arg1) {
     return ret;
 }
 
-void func_801C5F94(s32 arg0, EffectMsg *arg1)
+void screenNegative(s32 arg0, EffectMsg *arg1)
 {
-  *(u16 *)taskAllocMust(4, func_801C5FD0) = arg1->u[2];
+  *(u16 *)taskAllocMust(4, screenNegativeTask) = arg1->u[2];
 }
 
-void func_801C5FD0(s16 *a0) {
+/* Show the screen as a photographic negative for a number of frames: copy it aside in five strips, then draw a
+ * white rectangle and subtract the copy. */
+void screenNegativeTask(s16 *a0) {
     DISPENV env;
     RECT rc;
     FT4 *p;
@@ -287,7 +289,8 @@ void func_801C5FD0(s16 *a0) {
     }
 }
 
-void func_801C623C(Tk *t) {
+/* Dissolve a model over time. */
+void dissolveTask(Tk *t) {
     Actor *k = t->wC->actor;
     s32 b;
 
@@ -299,7 +302,7 @@ void func_801C623C(Tk *t) {
         actorUpdateMotion(k);
         actorBoneMatrices(k);
         actorWorldMatrices(k);
-        func_801C6964(k, b + t->h6, t->h6, t->h8, t->hA, t->h10);
+        dissolveDraw(k, b + t->h6, t->h6, t->h8, t->hA, t->h10);
     }
     if (D_801C892C != 0) {
         D_801C892C->h8 += D_1F800010;
@@ -309,7 +312,7 @@ void func_801C623C(Tk *t) {
     }
 }
 
-void func_801C635C(void) {
+void programStart(void) {
     Resource *temp_v0;
     Resource *temp_v0_2;
 
@@ -326,10 +329,10 @@ void func_801C635C(void) {
     lookupTarget(0)->actor->h146 = 8;
 }
 
-void func_801C63EC(void) {
+void programFrame(void) {
 }
 
-void func_801C63F4(void) {
+void programEnd(void) {
     func_80029C94(D_801C8934);
 }
 
@@ -346,7 +349,7 @@ void func_801C63F4(void) {
 #define gte_stszotz_t(r0) { __asm__ volatile ("addu $12, %0, $0" : : "r"(r0) : "$12", "$13", "$14", "$15"); __asm__ volatile ("mfc2 $13, $19; nop; sra $13, $13, 2; sw $13, 0($12)" : : : "$12", "$13", "$14", "$15", "memory"); }
 
 /* Draw one textured triangle or quad twice: additive first, then a subtractive copy with its own clut. */
-void func_801C6418(Obj *obj) {
+void particleDrawTwice(Obj *obj) {
     s32 flag, otz;
     Def *def;
     u32 *ot;
@@ -458,7 +461,7 @@ void func_801C6418(Obj *obj) {
 #define gte_avsz4() __asm__ volatile ("nop; nop; avsz4")
 
 /* Draw a model with every vertex shaded by its distance, and leave particles where it starts to fade. */
-void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
+void dissolveDraw(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) {
     SVECTOR buf[32];
     MATRIX m; /* not used in this version */
     VECTOR d, c, d2;
@@ -1058,7 +1061,7 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                         e->x = d2.vx << 16;
                         e->y = d2.vy << 16;
                         e->z = d2.vz << 16;
-                        taskSetDraw(e, func_801C6418);
+                        taskSetDraw(e, particleDrawTwice);
                         if (D_801C8930 != 0 && rand() % (odds + 1) == 0) {
                             e = particleMakeAll((s32)D_801C8930);
                             if (e != 0) {

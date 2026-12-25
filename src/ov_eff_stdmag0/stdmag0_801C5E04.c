@@ -2,24 +2,24 @@
 
 extern u8 D_801C5F2C[];
 
-void func_801C5EAC(void);
-void func_801C5ED8(void);
-void func_801C5EE0(void);
+void programStart(void);
+void programFrame(void);
+void programEnd(void);
 
-/* Effect entry: mode 0/1/2 run hooks, 0x100/0x101 do nothing, anything else goes to the default
+/* Effect entry: mode 0 is the start, 1 every frame, 2 the end; 0x100/0x101 do nothing, others go to the default
  * handler. Modes 0, 1, 0x100 and 0x101 return `ret` unset (the original returns $s0). */
-s32 func_801C5E04(s32 mode, EffectMsg *msg) {
+s32 programMain(s32 mode, EffectMsg *msg) {
     s32 ret;
 
     switch (mode) {
     case 0:
-        func_801C5EAC();
+        programStart();
         break;
     case 1:
-        func_801C5ED8();
+        programFrame();
         break;
     case 2:
-        func_801C5EE0();
+        programEnd();
         ret = effectCommand(2, msg);
         break;
     case 0x100:
@@ -32,14 +32,14 @@ s32 func_801C5E04(s32 mode, EffectMsg *msg) {
     return ret;
 }
 
-void func_801C5EAC(void) {
+void programStart(void) {
     func_80029C68(D_801C5F2C);
     effectScriptStart();
 }
 
-void func_801C5ED8(void) {
+void programFrame(void) {
 }
 
-void func_801C5EE0(void) {
+void programEnd(void) {
     func_80029C94(D_801C5F2C);
 }
