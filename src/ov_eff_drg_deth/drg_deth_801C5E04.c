@@ -264,7 +264,7 @@ void func_801C6170(void) {
     BattleChar *p = func_8003099C(0);
     Actor *q = p->actor;
     D_801C8010 = p;
-    func_800961A4(q, 1);
+    func_800961A4(q, ACTOR_HIDDEN);
     func_801C6148();
     func_801C6120();
     D_801C888C = 0;
@@ -282,14 +282,14 @@ void func_801C61D0(void) {
     p = func_8003099C(0);
     q = p->actor;
     D_801C8010 = p;
-    func_800961A4(q, 1);
+    func_800961A4(q, ACTOR_HIDDEN);
     D_800A1258 = 0;
     D_800A1274 = D_8007ED6C;
     func_80096888(q);
     func_80094140(q);
     func_80094318(q);
     func_801C63E0(q, D_8007EE0C);
-    func_80096190(q, 1);
+    func_80096190(q, ACTOR_HIDDEN);
     i = 5;
     do {
         i--;

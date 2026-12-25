@@ -392,7 +392,7 @@ void *func_8009552C(void *file, Actor *, void *);   /* make a character in this 
 void func_8009561C(Actor *);
 void func_8009630C(Actor *);
 void func_80098864(Actor *);
-void func_80099118(Actor *, Model *, void *);
+void func_80099118(Actor *, void *mem, void *end);   /* make the models of its weapons in this memory */
 extern Controller D_8007E9E8[];  /* the controllers */
 extern u8 D_8009DC00[];          /* func_80096178: ways to draw a character */
 extern u8 D_8009EAA8[];
@@ -423,9 +423,9 @@ s16 *func_8009AAE0(Actor *, s32 n);          /* variable of a script, 0x80: one 
 u8 *func_8009AB14(Actor *);
 void func_8009AB28(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* on the ground */
 void func_8009ABAC(VECTOR *a, VECTOR *b, VECTOR *dir, s32 *dist);   /* with the height */
-void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s32 bone);   /* until they touch */
-void func_8009AD74(Actor *a, Actor *b, VECTOR *pos, s32 bone);      /* where they touch */
-void func_8009AE10(Actor *, s32 side, VECTOR *pos);   /* 0: middle, 1 to 4: sides */
+void func_8009AC54(Actor *a, Actor *b, VECTOR *dir, s32 *dist, s16 point);   /* until they touch */
+void func_8009AD74(Actor *a, Actor *b, VECTOR *pos, s16 point);      /* where they touch */
+void func_8009AE10(Actor *, u32 side, VECTOR *pos);   /* 0: middle, 1 to 4: sides */
 void func_8009AF54(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *);  /* point of an oval */
 void *func_8009C9F4(Actor *, void *func);    /* start a task */
 void func_8009CA60(void *task);              /* end it */
@@ -476,7 +476,7 @@ void func_800947E8(Actor *, s16 n, s16 *bones);  /* their matrices */
 void func_8009493C(Actor *, s16 n, s16 *bones, s16 frames);   /* where it was then */
 void func_800977C4(Actor *, void *motions);
 void func_80097800(Actor *);                 /* back to its own motions */
-void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a curve through three */
+void func_8009A8BC(s32 t, SVECTOR *p, SVECTOR *);   /* point of a smooth curve near three */
 void func_8009C920(void *after, void *node); /* put into a list */
 void func_8009C944(void *node);              /* take out of it */
 

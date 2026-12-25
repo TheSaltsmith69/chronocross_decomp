@@ -141,7 +141,7 @@ void func_801C5EF8(EffectMsg *arg0) {
     D_801C7C14 = h;
     obj->loop = 0;
     func_8009635C(obj, 0x80, 0x1E);
-    func_800961A4(obj, 1);
+    func_800961A4(obj, ACTOR_HIDDEN);
     clut = obj->clut;
     rect.w = 0x100;
     D_801C7E70 = (clut & 0x3F) << 4;
@@ -218,7 +218,7 @@ void func_801C622C(void) {
     BattleChar *p = func_8003099C(0);
     Actor *q = p->actor;
     D_801C7C14 = p;
-    func_800961A4(q, 1);
+    func_800961A4(q, ACTOR_HIDDEN);
     func_801C67EC();
     func_80029C68(D_801C7B94);
     func_8002E5B8();
@@ -299,18 +299,18 @@ void func_801C633C(void) {
         if (D_801C7BFC > D_801C7C00) {
             D_801C7BF8 = 0;
             m->pos.vy = 0;
-            func_800961A4(m, 2);
+            func_800961A4(m, ACTOR_TRANSLUCENT);
         } else {
-            func_800961A4(m, 1);
+            func_800961A4(m, ACTOR_HIDDEN);
             D_800A1258 = 0;
             D_800A1274 = D_8007ED6C;
             func_80096888(m);
             func_80094140(m);
             func_80094318(m);
-            func_80096190(m, 2);
+            func_80096190(m, ACTOR_TRANSLUCENT);
             func_800961C8(m, 1);
             func_801C6814(m, D_8007EE0C);
-            func_80096190(m, 1);
+            func_80096190(m, ACTOR_HIDDEN);
         }
         break;
     }

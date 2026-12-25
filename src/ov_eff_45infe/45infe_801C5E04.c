@@ -67,7 +67,7 @@ void func_801C5F54(EffectMsg *a0) {
     while ((D_801C6A40 = func_80030934(i)) != 0) {
         q = D_801C6A40->actor;
         if (D_801C6A40 != func_800309D0(0)) {
-            func_80096190(q, 1);
+            func_80096190(q, ACTOR_HIDDEN);
         }
         i++;
     }
@@ -80,7 +80,7 @@ void func_801C5F54(EffectMsg *a0) {
 void func_801C6000() {
     Resource *e = 0;
     s32 i = 0;
-    s32 x;
+    void *x;
     Actor *k;
 
     while ((D_801C6A40 = func_80030934(i)) != 0) {
@@ -89,16 +89,16 @@ void func_801C6000() {
         Actor *m = c->actor;
 
         if (!f) {
-            func_800961A4(m, 1);
+            func_800961A4(m, ACTOR_HIDDEN);
         }
         i++;
     }
     D_801C6A40 = func_800309D0(0);
     k = D_801C6A40->actor;
-    func_800961A4(k, 1);
+    func_800961A4(k, ACTOR_HIDDEN);
     k->pos.vy = 0;
     while ((e = func_8004208C(e, 0x1A, 0x64616564)) != 0) {
-        x = (s32)func_80041F6C(e);
+        x = func_80041F6C(e);
     }
     func_8009B098(k, x);
     func_8009B0D8(k, 0x80, 7);
@@ -122,20 +122,20 @@ void func_801C6190(void) {
     Actor *q = p->actor;
     s32 t;
     D_801C6A40 = p;
-    func_800961A4(q, 1);
+    func_800961A4(q, ACTOR_HIDDEN);
     switch (D_801C6A18) {
     case 0x181:
         t = 0;
     case 0x180:
         D_801C6A4C += D_1F800010;
-        func_800961A4(q, 1);
+        func_800961A4(q, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         t = D_1F800010;
         func_80096354(q, (s16)(t * 64));
         func_80096888(q);
         D_800A1258 = 0;
         func_801C68EC(q, D_8007EE0C);
-        func_80096190(q, 1);
+        func_80096190(q, ACTOR_HIDDEN);
         break;
     case 0x182:
         break;

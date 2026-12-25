@@ -317,7 +317,7 @@ void func_80040DD0(Resource *r) {
 
         if (D_800A32F8 == 0) {
             scripts = func_80041F6C(r);
-            forEverybody(func_8009B098(c->actor, (s32)scripts))
+            forEverybody(func_8009B098(c->actor, scripts))
         }
         break;
     }
@@ -479,7 +479,7 @@ void func_800413F8(Resource *r) {
         func_80096270(a, &pos);
         func_800961E4(a, 1, 0, (s16)x, (s16)clutX);
         func_80096238(a, (s16)clutY, (s16)y);
-        func_800961A4(a, 0x200);
+        func_800961A4(a, ACTOR_SHADOW);
         func_8009635C(a, 0, 0);
         func_80096888(a);
         func_80094140(a);

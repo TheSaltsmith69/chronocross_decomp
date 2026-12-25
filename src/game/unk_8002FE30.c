@@ -2404,9 +2404,9 @@ Particle *func_800342B0(ParticleGen *a) {
                 func_800961A4(actor, 0x100);
             }
             if (byteArg(1) != 0) {
-                func_80096190(actor, 0x200);
+                func_80096190(actor, ACTOR_SHADOW);
             } else {
-                func_800961A4(actor, 0x200);
+                func_800961A4(actor, ACTOR_SHADOW);
             }
             if (byteArg(0) != 0) {
                 actor->loop = 1;
@@ -3739,7 +3739,7 @@ void func_80038AD0(ParticleEx *arg) {
                 D_800A1258 = 0;
             }
             func_80094118(a, D_8007EE0C);
-            if (a->held[0].w0 != 0 || a->held[1].w0 != 0) {
+            if (a->held[0].file != NULL || a->held[1].file != NULL) {
                 func_8009950C(a, D_8007EE0C);
             }
         }

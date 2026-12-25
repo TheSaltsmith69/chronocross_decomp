@@ -312,7 +312,7 @@ void func_801C61D0(void) {
     i = 0;
     while ((D_801C8E9C = func_800309D0(i)) != 0) {
         D_801C8E9C = func_800309D0(i);
-        func_80096190(D_801C8E9C->actor, 1);
+        func_80096190(D_801C8E9C->actor, ACTOR_HIDDEN);
         i++;
     }
     func_80029C68(D_801C8DCC);
@@ -345,14 +345,14 @@ void func_801C6370(void) {
                 break;
             }
         o = *(s32 *)o;
-        func_800961A4((Actor *)o, 1);
+        func_800961A4((Actor *)o, ACTOR_HIDDEN);
             i++;
         D_800A1274 = D_8007ED6C;
         func_80096354((Actor *)o, (D_1F800010 << 22) >> 16);
         func_80096888((Actor *)o);
         D_800A1258 = 0;
         func_801C6F74((Actor *)o, D_8007EE0C);
-        func_80096190((Actor *)o, 1);
+        func_80096190((Actor *)o, ACTOR_HIDDEN);
         }
     } else {
         i = 0;
@@ -364,13 +364,13 @@ void func_801C6370(void) {
             }
             if (!(((BattleChar *)o)->h18 & 0x8000) && !((((BattleChar *)o)->w14 >> 8) & 1)) {
         o = *(s32 *)o;
-        func_800961A4((Actor *)o, 1);
+        func_800961A4((Actor *)o, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         func_80096354((Actor *)o, (D_1F800010 << 22) >> 16);
         func_80096888((Actor *)o);
         D_800A1258 = 0;
         func_801C6F74((Actor *)o, D_8007EE0C);
-        func_80096190((Actor *)o, 1);
+        func_80096190((Actor *)o, ACTOR_HIDDEN);
             }
             i++;
         }
@@ -386,7 +386,7 @@ void func_801C65B8(void) {
     D_801C8EA4->h12 = 0;
     while ((p = (S65B8 *)(D_801C8E9C = func_80030934(i))) != 0) {
         if (p->b == 0) {
-            func_800961A4(p->x0, 1);
+            func_800961A4(p->x0, ACTOR_HIDDEN);
         }
         i++;
     }

@@ -678,7 +678,7 @@ extern u8 D_8007E9FC;
 extern s8 D_8007E9FD;
 extern s16 D_8007EE08;
 extern SVECTOR D_800A1210;       /* direction of the light */
-extern SVECTOR D_800A1218;
+extern SVECTOR D_800A1218;       /* place of the eye, for highlights */
 void func_8001B7D4(s32, u8 *, u8 *, u8 *);
 void func_80020478(void);
 void func_80020488(void);
@@ -693,7 +693,7 @@ void func_8008EF98(Model *, s32 *);
 void func_8008F0AC(Model *, s32 x, s32 y);
 void func_8008F378(Model *, s32 x, s32 y);
 void func_8009594C(Actor *, s32 *);
-s32 func_8009950C(Actor *, u32 *ot);
+void func_8009950C(Actor *, u32 *ot);     /* draw its weapons */
 s32 VectorNormalSS(SVECTOR *v0, SVECTOR *v1);
 u8 *strtok(u8 *s, u8 *sep);
 extern u8 D_8005783C[];          /* archive of texts */

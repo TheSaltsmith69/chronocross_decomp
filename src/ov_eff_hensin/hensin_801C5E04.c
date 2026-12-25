@@ -1395,7 +1395,7 @@ void func_801CAEE0(s32 n)
   func_80096238(*new_var, 0x100, 0xEA);
   func_80096354(*new_var, 0x40);
   func_80096120(*new_var);
-  func_800961A4(*new_var, 0x200);
+  func_800961A4(*new_var, ACTOR_SHADOW);
   func_8009635C(D_801CBB98.q, 0xD, 0);
   func_80094140(D_801CBB98.q);
   func_80094318(D_801CBB98.q);
@@ -1439,7 +1439,7 @@ void func_801CB1C0() {
 
 void func_801CB1E0() {
     func_801CB128();
-    func_800961A4((Actor *)D_801CBB5C[0], 1);
+    func_800961A4((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
     func_800BA14C();
     D_801CBA14 = 0;
 }
@@ -1471,7 +1471,7 @@ void func_801CB21C(Hn *p) {
             func_80096238(D_801CBB98.q, 0x100, 0xEA);
             func_80096354(D_801CBB98.q, 0x40);
             func_80096120(D_801CBB98.q);
-            func_800961A4(D_801CBB98.q, 0x200);
+            func_800961A4(D_801CBB98.q, ACTOR_SHADOW);
             func_8009635C(D_801CBB98.q, 0xD, 0);
             func_80096888(D_801CBB98.q);
             func_80094140(D_801CBB98.q);
@@ -1536,7 +1536,7 @@ void func_801CB624(void) {
         D_801CBA00 = D_801CBA18 * D_801CBB90 / D_801CBA1C;
         func_801C5F64(0, 1);
         func_801C5F64(1, 0);
-        func_800961A4((Actor *)D_801CBB5C[0], 1);
+        func_800961A4((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         func_80096354((Actor *)D_801CBB5C[0], 0);
         func_80096888((Actor *)D_801CBB5C[0]);
@@ -1545,14 +1545,14 @@ void func_801CB624(void) {
         func_801C5F7C(D_801CBA00 - t);
         func_801C5F88((Actor *)D_801CBB5C[0], D_8007EE0C);
         func_801C8D44((Actor *)D_801CBB5C[0], 0);
-        func_80096190((Actor *)D_801CBB5C[0], 1);
+        func_80096190((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
         break;
     case 0x181:
         D_801CBA18 += D_1F800010;
         D_801CBA00 = D_801CBA18 * D_801CBB94 / D_801CBA1C;
         func_801C5F64(0, 1);
         func_801C5F64(1, 0);
-        func_80096190((Actor *)D_801CBB5C[0], 1);
+        func_80096190((Actor *)D_801CBB5C[0], ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         func_80096354(D_801CBB98.q, 0);
         func_80096888(D_801CBB98.q);

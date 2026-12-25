@@ -95,10 +95,10 @@ void func_801C6030() {
     Resource *i = 0;
     BattleChar *p = func_800309D0((s32)i);
     Actor *q = p->actor;
-    s32 r;
+    void *r;
     D_801C6684 = p;
     while ((i = func_8004208C(i, 0x1A, 0x64616564)) != 0) {
-        r = (s32)func_80041F6C(i);
+        r = func_80041F6C(i);
     }
     func_8009B098(q, r);
     func_8009B0D8(q, 0x80, 7);

@@ -103,7 +103,7 @@ void func_801C5F8C(Ev *e) {
         func_80094140(o);
         func_80094318(o);
         o->flags &= 0xFFFE;
-        func_80096190(o, 2);
+        func_80096190(o, ACTOR_TRANSLUCENT);
         o->clut = h;
         {
             u16 g = o->tpage;
@@ -116,7 +116,7 @@ void func_801C5F8C(Ev *e) {
         }
         o->whiteClut = k;
         o->clut = k;
-        func_80096190(o, 2);
+        func_80096190(o, ACTOR_TRANSLUCENT);
         {
             u16 g = o->tpage;
             func_800961E4(o, 1, 2, (g & 0xF) << 6, (g << 4) & 0x100);
@@ -126,7 +126,7 @@ void func_801C5F8C(Ev *e) {
             u16 g = o->tpage;
             func_800961E4(o, 1, 0, (g & 0xF) << 6, (g << 4) & 0x100);
         }
-        func_800961A4(o, 2);
+        func_800961A4(o, ACTOR_TRANSLUCENT);
         o->clut = h;
         o->flags |= 1;
     }

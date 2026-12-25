@@ -175,7 +175,7 @@ void func_801C646C(Ob *t) {
             func_80096888(k);
             func_80094140(k);
             func_80094318(k);
-            func_800961A4(k, 1);
+            func_800961A4(k, ACTOR_HIDDEN);
         }
         t->h2C++;
         if (t->h2 != 0) {

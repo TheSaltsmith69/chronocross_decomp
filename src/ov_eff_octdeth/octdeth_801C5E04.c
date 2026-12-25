@@ -1347,7 +1347,7 @@ void func_801CAEC8(EffectMsg *arg0) {
     D_801CB738 = h;
     obj->loop = 0;
     func_8009635C(obj, 0x80, 0x1E);
-    func_800961A4(obj, 1);
+    func_800961A4(obj, ACTOR_HIDDEN);
     clut = obj->clut;
     rect.w = 0x100;
     D_801CB758 = (clut & 0x3F) << 4;
@@ -1451,7 +1451,7 @@ void func_801CB134(void) {
         func_801C5EF8(1, D_8007ED6C);
         func_801C5F4C(0, 1);
         func_801C5F4C(1, 0);
-        func_800961A4(m, 1);
+        func_800961A4(m, ACTOR_HIDDEN);
         D_800A1274 = D_8007ED6C;
         dt = D_1F800010;
         func_80096354(m, dt << 6);
@@ -1459,7 +1459,7 @@ void func_801CB134(void) {
         D_800A1258 = 0;
         func_801C5F64(D_801CB750);
         func_801C5F70(m, D_8007EE0C);
-        func_80096190(m, 1);
+        func_80096190(m, ACTOR_HIDDEN);
         v.vx = (m->pos.vx >> 12) + 0x190;
         v.vz = m->pos.vz >> 12;
         v.vy = D_801CB750;

@@ -143,7 +143,7 @@ void func_801C5F4C(void) {
             D_801C7718 = 0;
         }
     }
-    func_800961A4(D_801C772C, 1);
+    func_800961A4(D_801C772C, ACTOR_HIDDEN);
     D_800A1274 = D_8007ED6C;
     t = D_1F800010;
     func_80096354(D_801C772C, (s16)(t << 6));
@@ -151,7 +151,7 @@ void func_801C5F4C(void) {
     func_80096190(D_801C772C, 0x40);
     func_801C6324(D_801C772C, D_8007EE0C);
     func_800961A4(D_801C772C, 0x40);
-    func_80096190(D_801C772C, 1);
+    func_80096190(D_801C772C, ACTOR_HIDDEN);
     n = D_1F800010;
     if (n != 0) {
         p = func_8003D8F4(n << 9, 1, (h = n << 1, 6));
@@ -178,7 +178,7 @@ void func_801C5F4C(void) {
 }
 
 void func_801C61E0(void) {
-    func_800961A4(D_801C772C, 1);
+    func_800961A4(D_801C772C, ACTOR_HIDDEN);
 }
 
 /* Grey level for a point from its distance to the ring centre. */

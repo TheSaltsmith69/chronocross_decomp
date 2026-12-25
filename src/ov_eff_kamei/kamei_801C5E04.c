@@ -96,7 +96,7 @@ void func_801C6048() {
     func_80096238(D_801C6990, 0x100, 0xEC);
     func_80096354(D_801C6990, 0x40);
     func_80096120(D_801C6990);
-    func_800961A4(D_801C6990, 0x200);
+    func_800961A4(D_801C6990, ACTOR_SHADOW);
     func_8009635C(D_801C6990, 0xD, 0);
     func_80094140(D_801C6990);
     func_80094318(D_801C6990);
@@ -236,8 +236,8 @@ void func_801C6328(void) {
     case 3:
         func_800204B4();
         D_8006B30C = 0;
-        func_80096190(k, 1);
-        func_800961A4(D_801C6990, 1);
+        func_80096190(k, ACTOR_HIDDEN);
+        func_800961A4(D_801C6990, ACTOR_HIDDEN);
         D_801C6990->pos = k->pos;
         D_801C6990->rot = k->rot;
         D_801C6990->loop = 0;

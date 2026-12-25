@@ -232,7 +232,7 @@ void func_801C6254(Hn *p) {
                 m->flags |= 1;
                 q = (Ch *)func_80041F0C(0x1A, 0x30746361);
                 if (q != 0) {
-                    func_8009B098(m, (s32)func_80041F6C((Resource *)q));
+                    func_8009B098(m, func_80041F6C((Resource *)q));
                     func_8009B0D8(m, 0x80, 0);
                 }
             }
@@ -242,14 +242,14 @@ void func_801C6254(Hn *p) {
                 i = 0;
                 while ((o = func_8003099C(i)) != 0) {
                     o->hC = 0x80;
-                    func_8009B098(o->actor, (s32)func_80041F6C((Resource *)q));
+                    func_8009B098(o->actor, func_80041F6C((Resource *)q));
                     func_8009B0D8(o->actor, o->hC, o->b1A);
                     i++;
                 }
                 i = 0;
                 while ((o = func_800309D0(i)) != 0) {
                     o->hC = 0x80;
-                    func_8009B098(o->actor, (s32)func_80041F6C((Resource *)q));
+                    func_8009B098(o->actor, func_80041F6C((Resource *)q));
                     i++;
                 }
             }

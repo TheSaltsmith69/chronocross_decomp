@@ -289,6 +289,6 @@ void func_8004A5E4(s32 tag, s32 voices, s32 volume);
 void func_8004A6D0(s32 tag, s32 voices, s32 pan);
 void func_8008EF24(Model *, s32);
 void func_8008EF68(Model *, s32);
-s32 func_8009950C(Actor *, u32 *ot);
+void func_8009950C(Actor *, u32 *ot);     /* draw its weapons */
 
 #endif

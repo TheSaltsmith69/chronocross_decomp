@@ -80,7 +80,7 @@ void func_801C5FF4(EffectMsg *arg0) {
     temp_v0 = func_800309D0(0);
     temp_s0 = temp_v0->actor;
     D_801C67A0 = temp_v0;
-    func_800961A4(temp_s0, 0x200);
+    func_800961A4(temp_s0, ACTOR_SHADOW);
     D_801C6794 = 0x181;
     D_801C67BC = (s32) arg0->h[4];
     func_8009635C(temp_s0, 6, 0xA);
@@ -99,8 +99,8 @@ void func_801C60A8() {
     BattleChar *p = func_800309D0(0);
     Actor *q = p->actor;
     D_801C67A0 = p;
-    func_800961A4(q, 1);
-    func_80096190(q, 0x200);
+    func_800961A4(q, ACTOR_HIDDEN);
+    func_80096190(q, ACTOR_SHADOW);
     q->pos.vy = 0xFF000000;
     q->pos.vx = D_801C67CC.vx;
     D_801C67BC = 0x190;
@@ -141,7 +141,7 @@ void func_801C61EC(void) {
     s32 t = D_801C6794;
     Actor *q;
     Resource *n;
-    s32 d;
+    void *d;
 
     D_801C67A0 = p;
     q = p->actor;
@@ -195,7 +195,7 @@ void func_801C61EC(void) {
             D_801C6794 = 0x184;
             n = 0;
             while ((n = func_8004208C(n, 0x1A, 0x64616564)) != 0) {
-                d = (s32)func_80041F6C(n);
+                d = func_80041F6C(n);
             }
             func_8009B098(q, d);
             func_8009B0D8(q, 0x80, 7);
@@ -213,7 +213,7 @@ INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6718);
 
 s32 D_801C6790 RODATA = 0;
 
-void func_801C6638(void) { BattleChar *o = func_800309D0(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; func_800961A4(p, 1); func_80029C94(D_801C6718); }
+void func_801C6638(void) { BattleChar *o = func_800309D0(0); Actor *p = o->actor; D_801C67A0 = o; *(VECTOR *)((u8 *)p + 0x84) = D_801C67CC; *(SVECTOR *)((u8 *)p + 0xA4) = D_801C67DC; func_800961A4(p, ACTOR_HIDDEN); func_80029C94(D_801C6718); }
 
 INCLUDE_RODATA("asm/ov_eff_41grav/nonmatchings/41grav_801C5E04", D_801C6794);
 

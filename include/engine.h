@@ -137,11 +137,12 @@ typedef struct {
 
 /* A model held by a character. */
 typedef struct {
-    s32 w0;
+    void *file;        /* RES_MODEL_DATA */
     Model *model;
     s32 x, y, z, w14;  /* << 12 */
     SVECTOR rot;
-    s16 bone, hidden;
+    s16 bone;
+    u16 hidden;
 } HeldItem;
 
 /* A piece of the strip behind a weapon: its line across, with the colors of the two ends. */
@@ -157,18 +158,30 @@ typedef struct {
     void (*draw)();
 } TrailList;
 
+/* The place of a weapon in a hand. */
+typedef struct {
+    s16 rx, ry, rz;
+    s16 x, y, z;
+    u16 bone, hE;
+} HandPlace;
+typedef struct {
+    SVECTOR points[32];                 /* POINT_..., pad: the bone */
+    CVECTOR colors[16];                 /* of each mesh */
+    HandPlace hands[2];
+} ActorPlaces;
 /* The file of a character (RES_ACTOR_DATA). */
 typedef struct {
     u32 count;                          /* how many of these it has */
     s32 *meshes;                        /* 0x04: a count, then an ActorMesh * for each, behind them its size (4 s16) */
     s32 *skeleton;                      /* 0x08: a count, then a BoneInfo for each bone */
-    SVECTOR *points;                    /* 0x0C: 32 places on it (POINT_..., pad: the bone); then the color of each mesh */
+    ActorPlaces *places;                /* 0x0C */
     s32 *motions;                       /* 0x10: a count, then a pointer to each */
     void *scripts;                      /* 0x14 */
     struct Resource *file;              /* 0x18: RES_FILE, resources that belong to it */
 } ActorFile;
 #define POINT_HEAD 1
 #define POINT_TOP  14
+#define POINT_HIT  16    /* where others stop that attack it */
 
 /* A drawn character: model, animation, position. */
 typedef struct Actor {
@@ -202,7 +215,7 @@ typedef struct Actor {
     Bone *bones;      /* 0xB4 */
     HeldItem held[2]; /* 0xB8, weapons */
     void *scripts;    /* 0x100, from its file */
-    s32 w104;
+    void *moreScripts; /* 0x104, from func_8009B098 */
     s16 *args;        /* 0x108, script command that is running; [0] is its code */
     struct Actor *w10C; /* the one that has taken this one over */
     s16 late;         /* 0x110, below 0: the command starts that many frames too late */
@@ -231,9 +244,15 @@ typedef struct Actor {
 } Actor;
 
 /* Actor.flags */
+#define ACTOR_HIDDEN 1
+#define ACTOR_TRANSLUCENT 2
 #define ACTOR_MIRROR_X 4
 #define ACTOR_MIRROR_Y 8
 #define ACTOR_MIRROR_Z 0x10
+#define ACTOR_SHADOW 0x200
+#define ACTOR_BLINKS 0x400
+#define ACTOR_NO_WEAPONS 0x800
+#define ACTOR_COLOR_LIGHTS 0x1000       /* three colored lights go round its weapons */
 #define ACTOR_BLEND_HOW 0x6000
 #define ACTOR_BLEND_MOVES 0x8000        /* the last motion goes on while it changes to the new one */
 
@@ -653,7 +672,7 @@ void func_80098BFC(Actor *, SVECTOR **);
 void func_80099100(Actor *, void *, s32);
 void func_800992F8(Actor *, s32);
 void func_800994B4(Actor *);
-void func_8009B098(Actor *, s32);
+void func_8009B098(Actor *, void *scripts);
 void func_8009B0D8(Actor *, s32, s32);
 void func_8009B1A0(Actor *);
 void func_8009CDDC(Actor *, u32 *ot);

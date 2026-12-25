@@ -127,7 +127,7 @@ void func_801C5EF8(EffectMsg *a0) {
     p = func_8003099C(0);
     q = p->actor;
     D_801C781C = p;
-    func_80096190(q, 2);
+    func_80096190(q, ACTOR_TRANSLUCENT);
     D_801C7A4C = 0;
 }
 
@@ -193,7 +193,7 @@ void func_801C60B0(void) {
         D_801C780C += D_1F800010;
         if (D_801C7810 < D_801C780C) {
             D_801C7808 = 0;
-            func_800961A4(obj, 2);
+            func_800961A4(obj, ACTOR_TRANSLUCENT);
             return;
         }
         if (D_801C7A4C == 1) {
@@ -201,7 +201,7 @@ void func_801C60B0(void) {
         } else if (D_801C7A4C == 2) {
             D_801C7A40 += D_801C7A48 * D_1F800010;
         }
-        func_800961A4(obj, 1);
+        func_800961A4(obj, ACTOR_HIDDEN);
         D_800A1258 = 0;
         D_800A1274 = D_8007ED6C;
         func_80096888(obj);
@@ -214,7 +214,7 @@ void func_801C60B0(void) {
         func_800961C8(obj, 2);
         func_80094118(obj, D_8007EE0C);
         obj->clut = clut;
-        func_80096190(obj, 1);
+        func_80096190(obj, ACTOR_HIDDEN);
     }
 }
 

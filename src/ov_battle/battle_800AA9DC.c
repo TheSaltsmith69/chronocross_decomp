@@ -2184,10 +2184,10 @@ s32 func_800B0998(Actor *a) {
     s16 *arg = a->args;
 
     if (arg[1]) {
-        func_80096190(a, 2);
+        func_80096190(a, ACTOR_TRANSLUCENT);
         func_800961C8(a, arg[1] - 1);
     } else {
-        func_800961A4(a, 2);
+        func_800961A4(a, ACTOR_TRANSLUCENT);
     }
     return 2;
 }
@@ -2210,12 +2210,12 @@ s32 func_800B0A50(Actor *a) {
 }
 
 s32 func_800B0A7C(Actor *a) {
-    func_80096190(a, 0x200);
+    func_80096190(a, ACTOR_SHADOW);
     return 1;
 }
 
 s32 func_800B0A9C(Actor *a) {
-    func_800961A4(a, 0x200);
+    func_800961A4(a, ACTOR_SHADOW);
     return 1;
 }
 
@@ -2265,13 +2265,13 @@ s32 func_800B0BE8(Actor *a) {
         func_80029DD8(NOT_FOUND, "kz_BlinkOn()", D_800A0F00[2]);
     }
     if ((c->w14 >> 12) & 1) {
-        func_80096190(a, 0x400);
+        func_80096190(a, ACTOR_BLINKS);
     }
     return 1;
 }
 
 s32 func_800B0C5C(Actor *a) {
-    func_800961A4(a, 0x400);
+    func_800961A4(a, ACTOR_BLINKS);
     func_800989A4(a, 0);
     return 1;
 }
@@ -2501,10 +2501,10 @@ s32 func_800B1460(Actor *a) {
         func_800961B8(a, longArg(arg + 5));
     }
     if (arg[2] != 0) {
-        func_80096190(a, 2);
+        func_80096190(a, ACTOR_TRANSLUCENT);
         func_800961C8(a, arg[2] - 1);
     } else {
-        func_800961A4(a, 2);
+        func_800961A4(a, ACTOR_TRANSLUCENT);
     }
     return 7;
 }
@@ -2607,7 +2607,7 @@ void func_800B1D0C(ColorTask *task) {
     q->time -= D_1F800010;
     if (q->time <= 0) {
         *(u32 *)&a->color = *(u32 *)&q->to;
-        func_800961A4(a, 2);
+        func_800961A4(a, ACTOR_TRANSLUCENT);
         func_800961C8(a, 0);
         func_80096180(a);
         func_8009CA60(task);
@@ -2658,7 +2658,7 @@ s32 func_800B1EA4(Actor *a) {
             c.cd = 0;
         }
         *(u32 *)&a->color = *(u32 *)&c;
-        func_80096190(a, 2);
+        func_80096190(a, ACTOR_TRANSLUCENT);
         func_80096178(a, D_8009EAA8);
         o = func_800B54D0(a);
         if (!o) {
@@ -2671,7 +2671,7 @@ s32 func_800B1EA4(Actor *a) {
         a->whiteClut = v;
     } else {
         *(u32 *)&a->color = *(u32 *)&e;
-        func_800961A4(a, 2);
+        func_800961A4(a, ACTOR_TRANSLUCENT);
         func_800961C8(a, 0);
         func_80096180(a);
     }
@@ -2687,7 +2687,7 @@ void func_800B21C8(Actor *a) {
 
         if (t->actor == a) {
             *(s32 *)&a->color = *(s32 *)&t->to;
-            func_800961A4(a, 2);
+            func_800961A4(a, ACTOR_TRANSLUCENT);
             func_800961C8(a, 0);
             func_80096180(a);
             func_8009CA60(t);

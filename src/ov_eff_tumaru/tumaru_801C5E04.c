@@ -1375,10 +1375,10 @@ void func_801CAEDC(void) {
     }
     D_801CB230 = func_8003099C(-1);
     D_801CB22C = D_801CB230->actor;
-    func_80096190(D_801CB22C, 1);
+    func_80096190(D_801CB22C, ACTOR_HIDDEN);
     D_801CB230 = func_8003099C(0);
     D_801CB22C = D_801CB230->actor;
-    func_800961A4(D_801CB22C, 1);
+    func_800961A4(D_801CB22C, ACTOR_HIDDEN);
 }
 
 void func_801CB014(void) {

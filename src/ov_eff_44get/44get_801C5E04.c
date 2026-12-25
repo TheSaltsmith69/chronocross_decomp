@@ -92,7 +92,7 @@ void func_801C5FC0(void) {
     q = func_800309D0(0);
     m = q->actor;
     D_801C6A94 = q;
-    func_800961A4(m, 1);
+    func_800961A4(m, ACTOR_HIDDEN);
     switch (D_801C6A88) {
     case 0x180:
         t = m->pos;
@@ -102,10 +102,10 @@ void func_801C5FC0(void) {
         func_80096888(m);
         func_80094140(m);
         func_80094318(m);
-        func_80096190(m, 2);
+        func_80096190(m, ACTOR_TRANSLUCENT);
         func_800961C8(m, 1);
         func_80094118(m, D_8007EE0C);
-        func_800961A4(m, 2);
+        func_800961A4(m, ACTOR_TRANSLUCENT);
         m->pos = t;
         func_80096888(m);
         func_80094140(m);
@@ -136,10 +136,10 @@ void func_801C5FC0(void) {
             func_80094140(m);
             func_80094318(m);
             func_800961B8(m, *(s32 *)&k);
-            func_80096190(m, 2);
+            func_80096190(m, ACTOR_TRANSLUCENT);
             func_800961C8(m, 1);
             func_801C6924(m, D_8007EE0C);
-            func_800961A4(m, 2);
+            func_800961A4(m, ACTOR_TRANSLUCENT);
             func_800961B8(m, *(s32 *)&c);
             m->pos = t;
             func_80096888(m);

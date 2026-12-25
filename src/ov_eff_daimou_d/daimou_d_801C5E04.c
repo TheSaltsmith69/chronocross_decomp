@@ -88,7 +88,7 @@ void func_801C5FE8(void) {
     BattleChar *p = func_8003099C(0);
     Actor *q = p->actor;
     D_801C68B4 = p;
-    func_800961A4(q, 1);
+    func_800961A4(q, ACTOR_HIDDEN);
     func_80029C68(D_801C686C);
     func_8002E5B8();
 }
@@ -105,17 +105,17 @@ void func_801C6030(void) {
         D_801C68A4 += D_1F800010;
         if (D_801C68A4 > D_801C68A8) {
             D_801C68A0 = 0;
-            func_800961A4(k, 2);
+            func_800961A4(k, ACTOR_TRANSLUCENT);
             k->pos.vy = 0;
         } else {
             k->pos.vy += D_801C6ACC * D_1F800010 << 12;
-            func_800961A4(k, 1);
+            func_800961A4(k, ACTOR_HIDDEN);
             D_800A1258 = 0;
             D_800A1274 = D_8007ED6C;
             func_80096888(k);
             func_80094140(k);
             func_80094318(k);
-            func_80096190(k, 2);
+            func_80096190(k, ACTOR_TRANSLUCENT);
             if (D_801C6AD4 == 0) {
                 func_800961C8(k, 1);
             }
@@ -127,7 +127,7 @@ void func_801C6030(void) {
                 func_801C67D0(k, D_8007EE0C);
                 k->clut = t;
             }
-            func_80096190(k, 1);
+            func_80096190(k, ACTOR_HIDDEN);
         }
     }
 }

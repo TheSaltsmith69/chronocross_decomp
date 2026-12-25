@@ -60,7 +60,7 @@ void func_801C5F44(Particle *a0) {
     if (p != 0) {
         q = func_80031AC0(&m, p[2], p[3]);
         if (q != 0) {
-            func_800961A4(q, 1);
+            func_800961A4(q, ACTOR_HIDDEN);
             q->pos.vx = a0->x >> 4;
             q->pos.vy = a0->y >> 4;
             q->pos.vz = a0->z >> 4;

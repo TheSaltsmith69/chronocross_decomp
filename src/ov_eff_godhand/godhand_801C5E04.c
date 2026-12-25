@@ -444,12 +444,12 @@ void func_801C723C(void) {
         func_80096888(k);
         func_80094140(k);
         func_80094318(k);
-        func_80096190(k, 1);
+        func_80096190(k, ACTOR_HIDDEN);
         if (D_801C7A64 > D_801C7C80) {
             D_801C7A68 = 0;
         }
     } else {
-        func_800961A4(k, 1);
+        func_800961A4(k, ACTOR_HIDDEN);
     }
 }
 

@@ -1388,7 +1388,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             while ((a = func_80030934(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    func_80096190(m, 1);
+                    func_80096190(m, ACTOR_HIDDEN);
                 }
             }
             break;
@@ -1401,7 +1401,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
             while ((a = func_80030934(i++)) != NULL) {
                 m = a->actor;
                 if (!((a->w14 >> 8) & 1)) {
-                    func_800961A4(m, 1);
+                    func_800961A4(m, ACTOR_HIDDEN);
                 }
             }
             break;
@@ -1417,11 +1417,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
-                            func_80096190(m, 1);
+                            func_80096190(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (a->h18 & 0x8000) {
-                            func_80096190(m, 1);
+                            func_80096190(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1439,11 +1439,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (!(a->h18 & 0x8000)) {
-                            func_800961A4(m, 1);
+                            func_800961A4(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (a->h18 & 0x8000) {
-                            func_800961A4(m, 1);
+                            func_800961A4(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1487,7 +1487,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_800309D0(i++)) != NULL) {
-                func_80096190(a->actor, 1);
+                func_80096190(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1499,7 +1499,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_800309D0(i++)) != NULL) {
-                func_800961A4(a->actor, 1);
+                func_800961A4(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1508,7 +1508,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_8003099C(i++)) != NULL) {
-                func_80096190(a->actor, 1);
+                func_80096190(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1517,7 +1517,7 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
 
             i = 0;
             while ((a = func_8003099C(i++)) != NULL) {
-                func_800961A4(a->actor, 1);
+                func_800961A4(a->actor, ACTOR_HIDDEN);
             }
             break;
         }
@@ -1532,11 +1532,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
-                            func_80096190(m, 1);
+                            func_80096190(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (!(a->h18 & 0x8000)) {
-                            func_80096190(m, 1);
+                            func_80096190(m, ACTOR_HIDDEN);
                         }
                     }
                 }
@@ -1554,11 +1554,11 @@ s32 func_8002CEB4(s32 cmd, EffectMsg *msg) {
                 if (!((a->w14 >> 8) & 1)) {
                     if (func_8003099C(0)->h18 & 0x8000) {
                         if (a->h18 & 0x8000) {
-                            func_800961A4(m, 1);
+                            func_800961A4(m, ACTOR_HIDDEN);
                         }
                     } else {
                         if (!(a->h18 & 0x8000)) {
-                            func_800961A4(m, 1);
+                            func_800961A4(m, ACTOR_HIDDEN);
                         }
                     }
                 }

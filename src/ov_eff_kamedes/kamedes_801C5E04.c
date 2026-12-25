@@ -84,7 +84,7 @@ void func_801C5F44(Tk2 *t) {
         func_80094140(k);
         func_80094318(k);
         k->flags &= ~1;
-        func_80096190(k, 2);
+        func_80096190(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
@@ -94,11 +94,11 @@ void func_801C5F44(Tk2 *t) {
         }
         k->whiteClut = c;
         k->clut = c;
-        func_80096190(k, 2);
+        func_80096190(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
-        func_800961A4(k, 2);
+        func_800961A4(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;
     }
@@ -125,7 +125,7 @@ void func_801C60CC(Tk *t) {
         func_80094140(k);
         func_80094318(k);
         k->flags &= ~1;
-        func_80096190(k, 2);
+        func_80096190(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         func_800961E4(k, 1, 1, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
@@ -135,11 +135,11 @@ void func_801C60CC(Tk *t) {
         }
         k->whiteClut = c;
         k->clut = c;
-        func_80096190(k, 2);
+        func_80096190(k, ACTOR_TRANSLUCENT);
         n = k->tpage;
         func_800961E4(k, 1, 2, (n & 0xF) << 6, (n << 4) & 0x100);
         func_80094118(k, D_8007EE0C);
-        func_800961A4(k, 2);
+        func_800961A4(k, ACTOR_TRANSLUCENT);
         k->clut = sv;
         k->flags |= 1;
     }

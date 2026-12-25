@@ -317,7 +317,7 @@ s32 func_800B4740(TrailTask *t, s16 time, s16 frames) {
     s16 n = frames;
     TrailPoint *e;
 
-    if (a->model->points[t->mark0].pad != a->model->points[t->mark1].pad || (bones = func_80094558(a, a->model->points[t->mark0].pad, &count)) == 0) {
+    if ((a->model->places->points + t->mark0)->pad != (a->model->places->points + t->mark1)->pad || (bones = func_80094558(a, (a->model->places->points + t->mark0)->pad, &count)) == 0) {
         return 0;
     }
     while (n != 0) {
@@ -793,7 +793,8 @@ void func_800B5C9C(void) {
     Resource *s;
     Actor *a;
     Resource *p;
-    s32 seq, digit, n, k;
+    s32 digit, n, k;
+    void *seq;
     u32 type1, type2, type3;
     s32 w;
     BattleChar *q;
@@ -858,7 +859,7 @@ void func_800B5C9C(void) {
         p = func_8004227C(0x1A, 0x6B7461, s->flags & 0x3F); /* "atk" */
         if (p == 0)
             func_80029DD8("Kz_ActionStart()\n  " NO_SEQUENCE);
-        seq = (s32)func_80041F6C(p);
+        seq = func_80041F6C(p);
         func_8009B098(a, seq);
         n = 0;
         while ((q = func_800309D0(n)) != 0) {
@@ -10158,7 +10159,7 @@ u8 func_800D0BD8(void) {
                     fighterStatus(i, 2) = (fighterStatus(i, 2) | 0x80) & 0xFFFE;
                     statusFighters[i].f.s.actor->h146 = 8;
                     D_800DDD38[i].w14 &= ~0x1000;
-                    func_800961A4(statusFighters[i].f.s.actor, 0x400);
+                    func_800961A4(statusFighters[i].f.s.actor, ACTOR_BLINKS);
                     func_800989A4(statusFighters[i].f.s.actor, 2);
                     if (i != D_800DAF20.fighter) {
                         func_8009B0D8(statusFighters[i].f.s.actor, 1, 0);

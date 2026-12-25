@@ -5809,15 +5809,15 @@ void func_800B60A4(void) {
         n = func_800B5C1C(2);
         if (!(D_800E2508.objects[i].w38 & 0x4000)) {
             if (n == 0) {
-                func_800961A4(D_800E2508.objects[i].actor, 2);
+                func_800961A4(D_800E2508.objects[i].actor, ACTOR_TRANSLUCENT);
                 if (D_800E2508.objects[i].w270.bit.split) {
-                    func_800961A4(D_800E2508.objects[i].actor2, 2);
+                    func_800961A4(D_800E2508.objects[i].actor2, ACTOR_TRANSLUCENT);
                 }
             } else {
-                func_80096190(D_800E2508.objects[i].actor, 2);
+                func_80096190(D_800E2508.objects[i].actor, ACTOR_TRANSLUCENT);
                 n--;
                 if (D_800E2508.objects[i].w270.bit.split) {
-                    func_80096190(D_800E2508.objects[i].actor2, 2);
+                    func_80096190(D_800E2508.objects[i].actor2, ACTOR_TRANSLUCENT);
                 }
                 if (!((D_800E411C >> 6) & 1)) {
                     k = func_800B9E74(i);
@@ -6190,11 +6190,11 @@ void func_800B74FC(void) {
         n = func_800C6BA4(-1);
         f = D_800E2508.objects[n].motionFile;
         func_800977C4(D_800E2508.objects[n].actor, (void *)((s32)f + f->motions));
-        func_8009B098(D_800E2508.objects[n].actor, (s32)f + f->w8);
+        func_8009B098(D_800E2508.objects[n].actor, (u8 *)f + f->w8);
         if (D_800E2508.objects[n].w270.bit.split) {
             f = D_800E2508.objects[n].motionFile;
             func_800977C4(D_800E2508.objects[n].actor2, (void *)((s32)f + f->motions));
-            func_8009B098(D_800E2508.objects[n].actor2, (s32)f + f->w8);
+            func_8009B098(D_800E2508.objects[n].actor2, (u8 *)f + f->w8);
         }
         D_800E25A8 = 0;
         D_1F800004->pc += 2;
@@ -6309,11 +6309,11 @@ void func_800B7B58(void) {
         id = func_800C6BA4(-3);
         h = D_800E2508.objects[id].motionFile;
         func_800977C4(D_800E2508.objects[id].actor, (void *)((s32)h + h->motions));
-        func_8009B098(D_800E2508.objects[id].actor, (s32)h + h->w8);
+        func_8009B098(D_800E2508.objects[id].actor, (u8 *)h + h->w8);
         if (D_800E2508.objects[id].w270.bit.split) {
             h = D_800E2508.objects[id].motionFile;
             func_800977C4(D_800E2508.objects[id].actor2, (void *)((s32)h + h->motions));
-            func_8009B098(D_800E2508.objects[id].actor2, (s32)h + h->w8);
+            func_8009B098(D_800E2508.objects[id].actor2, (u8 *)h + h->w8);
         }
         D_800E25A8 = 0;
         D_1F800004->pc += 2;
@@ -9294,7 +9294,7 @@ void func_800C008C(FieldObject *object, s32 slot) {
 
     actor = func_800C0048(D_800E5598[slot].model, 0);
     object->actor = actor;
-    func_800961A4(actor, 0x200);
+    func_800961A4(actor, ACTOR_SHADOW);
     func_800961E4(object->actor, 1, 0, D_800E5598[slot].x, D_800E5598[slot].y);
     func_80096238(object->actor, D_800E5598[slot].clutX, D_800E5598[slot].clutY);
     func_8009635C(object->actor, func_800B74B0(object, object->standMotion), 0);
@@ -9313,13 +9313,13 @@ void func_800C008C(FieldObject *object, s32 slot) {
         if (!((object->w270.w >> 28) & 1)) {
             actor = func_800C0048(D_800E5598[slot].model, 0);
             object->actor2 = actor;
-            func_800961A4(actor, 0x200);
+            func_800961A4(actor, ACTOR_SHADOW);
             func_800961E4(object->actor2, 1, 0, D_800E5598[slot].x, D_800E5598[slot].y);
             func_80096238(object->actor2, D_800E5598[slot].clutX, D_800E5598[slot].clutY);
         } else {
             actor = func_800954BC(D_800E5050[object->model2].model, 0);
             object->actor2 = actor;
-            func_800961A4(actor, 0x200);
+            func_800961A4(actor, ACTOR_SHADOW);
             func_800961E4(object->actor2, 1, 0, D_800E5050[object->model2].x, D_800E5050[object->model2].y);
             func_80096238(object->actor2, D_800E5050[object->model2].clutX, D_800E5050[object->model2].clutY);
         }
@@ -10619,7 +10619,7 @@ void func_800C4D48(void) {
     n = func_800B5C1C(1);
     actor = func_800954BC(D_800E5050[n].model, 0);
     D_1F800004->actor = actor;
-    func_800961A4(actor, 0x200);
+    func_800961A4(actor, ACTOR_SHADOW);
     func_800961E4(D_1F800004->actor, 1, 0, D_800E5050[n].x, D_800E5050[n].y);
     func_80096238(D_1F800004->actor, D_800E5050[n].clutX, D_800E5050[n].clutY);
     if (!D_800E39C0[n]) {
@@ -10655,7 +10655,7 @@ void func_800C4F4C(void) {
     n = func_800B5C1C(1);
     actor = func_800954BC(D_800E5050[n].model, 0);
     D_1F800004->actor = actor;
-    func_800961A4(actor, 0x200);
+    func_800961A4(actor, ACTOR_SHADOW);
     func_800961E4(D_1F800004->actor, 1, 0, D_800E5050[n].x, D_800E5050[n].y);
     func_80096238(D_1F800004->actor, D_800E5050[n].clutX, D_800E5050[n].clutY);
     if (!D_800E39C0[n]) {
@@ -11934,14 +11934,14 @@ void func_800C8F54(void) {
                 }
                 {
                     D_1F800004->actor2 = func_800C0048(D_800E5598[model].model, 0);
-                    func_800961A4(D_1F800004->actor2, 0x200);
+                    func_800961A4(D_1F800004->actor2, ACTOR_SHADOW);
                     func_800961E4(D_1F800004->actor2, 1, 0, D_800E5598[model].x, D_800E5598[model].y);
                     func_80096238(D_1F800004->actor2, D_800E5598[model].clutX, D_800E5598[model].clutY);
                 }
             } else {
                 model = D_1F800004->model;
                 D_1F800004->actor2 = func_800954BC(D_800E5050[model].model, 0);
-                func_800961A4(D_1F800004->actor2, 0x200);
+                func_800961A4(D_1F800004->actor2, ACTOR_SHADOW);
                 func_800961E4(D_1F800004->actor2, 1, 0, D_800E5050[model].x, D_800E5050[model].y);
                 func_80096238(D_1F800004->actor2, D_800E5050[model].clutX, D_800E5050[model].clutY);
             }
@@ -11950,7 +11950,7 @@ void func_800C8F54(void) {
             D_1F800004->model2 = n;
             D_1F800004->w270.bit.ownModel2 = 1;
             D_1F800004->actor2 = func_800954BC(D_800E5050[(s16)n].model, 0);
-            func_800961A4(D_1F800004->actor2, 0x200);
+            func_800961A4(D_1F800004->actor2, ACTOR_SHADOW);
             func_800961E4(D_1F800004->actor2, 1, 0, D_800E5050[D_1F800004->model2].x, D_800E5050[D_1F800004->model2].y);
             func_80096238(D_1F800004->actor2, D_800E5050[D_1F800004->model2].clutX, D_800E5050[D_1F800004->model2].clutY);
             func_8009635C(D_1F800004->actor2, func_800B74B0(D_1F800004, D_1F800004->standMotion), 0);
@@ -11988,7 +11988,7 @@ void func_800C9210(void) {
             }
             r = (s32)func_800C0048(((CharSlot *)s)->model, 0);
             D_1F800004->actor2 = (Actor *)r;
-            func_800961A4((Actor *)r, 0x200);
+            func_800961A4((Actor *)r, ACTOR_SHADOW);
             func_800961E4(D_1F800004->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
             func_80096238(D_1F800004->actor2, ((CharSlot *)s)->clutX, ((CharSlot *)s)->clutY);
         } else {
@@ -12003,7 +12003,7 @@ void func_800C9210(void) {
             }
             r = (s32)func_800954BC(((CharSlot *)s)->model, 0);
             D_1F800004->actor2 = (Actor *)r;
-            func_800961A4((Actor *)r, 0x200);
+            func_800961A4((Actor *)r, ACTOR_SHADOW);
             func_800961E4(D_1F800004->actor2, 1, 0, ((CharSlot *)s)->x, ((CharSlot *)s)->y);
             func_80096238(D_1F800004->actor2, ((CharSlot *)s)->clutX, ((CharSlot *)s)->clutY);
         }

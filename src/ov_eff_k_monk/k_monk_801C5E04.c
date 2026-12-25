@@ -22,7 +22,7 @@ s32 func_801C5E04(s32 k, EffectMsg *e) {
         func_800962E0(m, 1, 1);
         func_800962E0(m, 6, 1);
         func_800962E0(m, 7, 1);
-        func_80096190(m, 0x200);
+        func_80096190(m, ACTOR_SHADOW);
         break;
     }
     case 0x101: {
