@@ -1,50 +1,94 @@
 #include "common.h"
+#include "game.h"
 
-extern s32 D_8007EE20[];
-extern s32 D_1F80000C;
-extern s32 D_1F800014;
-extern s32 D_8007EE1C;
-extern u8 D_800635E4[];
-extern s32 D_8007EE40[];
-extern u8 D_805F5F78[];
+/* The buffers for packets, and the memory that is given out piece by piece. */
+
+/* A piece of memory; the data comes right after this. The last one has no `next`. */
+typedef struct MemBlock {
+    struct MemBlock *next;
+    u32 prev : 21;           /* address / 4, see prevOf */
+    u32 kind : 3;            /* 0: free */
+    u32 rest : 8;
+} MemBlock;
+#define blockOf(p) ((MemBlock *)((u8 *)(p) - sizeof(MemBlock)))
+#define linkTo(b) (((u32)(b) & 0x7FFFFF) >> 2)
+#define prevOf(b) ((MemBlock *)((((b)->prev & 0x7FFFFF) << 2) | 0x80000000))
+
+extern u8 *D_8007EE20[2];             /* packet buffers */
+extern s32 D_8007EE1C;                /* size of each */
+extern s32 D_8007EE28[2];             /* [0]: the one in use */
+extern u8 *D_8007EE38;                /* its start */
+extern u8 *D_8007EE30[2];             /* the last frame's packets: end, start */
+extern s32 D_8006B3FC;                /* so much is kept free at the end */
+extern u8 *D_8007EE40[2];             /* the same for the developers' tools: buffers, ... */
+extern u8 *D_8007EE18;                /* ... next free packet */
+extern u8 D_805F5F78[];               /* only developers' machines have memory there */
 extern u8 D_806097F8[];
-extern s32 D_8007EE38;
-extern s32 D_8006B3FC;
 
-void func_8003CB78(s32 size, s32 arg1) {
-    s32 p;
+extern MemBlock *D_8007EE54;          /* first block */
+extern MemBlock *D_8007EE48;          /* last block */
+extern char *D_8007EE4C;              /* name for the next block, for the tools */
+extern u32 D_8007EE50;                /* who asked for it: return address, for the tools */
+extern u8 D_8007EE5C;                 /* its kind */
+extern s32 D_8006B430;                /* free memory, ... */
+extern s32 D_8006B434;                /* ... the largest piece, ... */
+extern u8 *D_8006B438;                /* ... an address in that */
+extern s8 D_8006B3EC;                 /* the tools watch the memory */
+extern u8 D_805EDE78[];               /* end of a stack for the error display */
+
+/* Developers' tools, not on the disc. */
+u8 func_8033B4B4(void);               /* check all blocks */
+void func_80336E48(void);
+void func_803395E8(void);             /* show the error */
+void func_8033C9A8(MemBlock *);       /* a new block */
+void func_8033CB60(MemBlock *);       /* one that is gone */
+void func_8033CAA0(void);             /* the list has changed */
+#define WATCHED (D_8006B3F4 != 0 && D_8006B3EC != 0)
+
+void func_8003F528(void);             /* red screen */
+void *func_8003CD38(s32 size, s32 top);
+s32 func_8003D9E0(void);
+
+#define returnAddress(r) __asm__ volatile ("sw $31, 0(%0)" : : "r"(&r) : "memory")
+
+/* Call it with a stack of its own. */
+#define showError() \
+    __asm__ volatile ("addu $8, %0, $0\n\tsw $29, 0($8)\n\taddiu $8, $8, -4\n\taddu $29, $8, $0" : : "r"(D_805EDE78) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory"); \
+    func_803395E8(); \
+    __asm__ volatile ("addiu $29, $29, 4\n\tlw $29, 0($29)" : : : "memory");
+
+/* Make the packet buffers. */
+void func_8003CB78(s32 size, s32 top) {
+    u8 *p;
+
     D_8007EE1C = size;
-    func_8003DB78(D_800635E4);
-    p = func_8003D8F4(size * 2, arg1, 1);
+    func_8003DB78("packet buffer");
+    p = func_8003D8F4(size * 2, top, 1);
     D_8007EE20[0] = p;
     D_8007EE20[1] = p + size;
-    D_8007EE40[0] = (s32)D_805F5F78;
-    D_8007EE40[1] = (s32)D_806097F8;
+    D_8007EE40[0] = D_805F5F78;
+    D_8007EE40[1] = D_806097F8;
     D_1F800014 = p;
     D_8007EE38 = p;
     D_8006B3FC = 0;
     D_1F80000C = p + D_8007EE1C;
 }
 
-extern s32 D_8007EE30[];
-extern s32 D_8007EE28[];
-extern s32 D_8007EE18;
+/* Start a frame with buffer i. */
 void func_8003CC2C(s32 i) {
-    s32 v;
+    u8 *p;
+
     D_8007EE30[1] = D_8007EE38;
     D_8007EE30[0] = D_1F800014;
-    v = D_8007EE20[i];
+    p = D_8007EE20[i];
     D_8007EE28[0] = i;
     D_8007EE18 = D_8007EE40[i];
-    D_1F800014 = v;
-    D_8007EE38 = v;
-    D_1F80000C = v + D_8007EE1C - D_8006B3FC - 0x400;
+    D_1F800014 = p;
+    D_8007EE38 = p;
+    D_1F80000C = p + D_8007EE1C - D_8006B3FC - 0x400;
 }
 
-extern s32 D_8007EE20[];
-extern s32 D_1F80000C;
-extern s32 D_1F800014;
-void func_8003D504(s32);
+/* Give them back. */
 void func_8003CCB0(void) {
     func_8003D504(D_8007EE20[0]);
     D_8007EE20[0] = 0;
@@ -53,604 +97,477 @@ void func_8003CCB0(void) {
     D_1F800014 = 0;
 }
 
-typedef struct { s32 a, b; } P8CCF8;
-extern P8CCF8 *D_1F800014_p asm("D_1F800014");
-void f_AddPrim_a(void *, void *) asm("AddPrim");
-void func_8003CCF8(void *arg0, P8CCF8 *arg1) {
-    P8CCF8 *p = D_1F800014_p;
-    *p = *arg1;
-    D_1F800014_p = p + 1;
-    f_AddPrim_a(arg0, p);
+/* Add a copy of the packet. */
+void func_8003CCF8(void *ot, DR_TPAGE *packet) {
+    DR_TPAGE *p = (DR_TPAGE *)D_1F800014;
+
+    *p = *packet;
+    D_1F800014 = (u8 *)(p + 1);
+    AddPrim(ot, p);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_800635E4);
+/* "The size of the heap changes" */
+const char D_800635F4[] = "\203q\201[\203v\203T\203C\203Y\225\317\215X";
 
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_800635F4);
+/* "There ain't no memory! / total / largest / wanted" */
+#define NO_MEMORY "\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n"
 
-typedef struct Hd_hCD38 { struct Hd_hCD38 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hCD38;
-typedef struct { s16 x, y, w, h; } Rc_hCD38;
-extern Hd_hCD38 *D_8007EE54_hCD38 asm("D_8007EE54");
-extern Hd_hCD38 *D_8007EE48_hCD38 asm("D_8007EE48");
-extern u8 D_8007EE5C_hCD38 asm("D_8007EE5C");
-extern u32 D_8007EE50_hCD38 asm("D_8007EE50");
-extern u8 D_8006B3F4_hCD38 asm("D_8006B3F4");
-extern s8 D_8006B3EC_hCD38 asm("D_8006B3EC");
-extern s32 D_8006B430_hCD38 asm("D_8006B430");
-extern s32 D_8006B434_hCD38 asm("D_8006B434");
-extern u8 D_805EDE78_hCD38[] asm("D_805EDE78");
-extern void func_8033B4B4_hCD38() asm("func_8033B4B4");
-extern void func_80029DD8_hCD38() asm("func_80029DD8");
-extern void func_803395E8_hCD38() asm("func_803395E8");
-extern s32 func_8003D9E0_hCD38() asm("func_8003D9E0");
-extern void func_8033C9A8_hCD38(Hd_hCD38 *) asm("func_8033C9A8");
-extern void func_8033CB60_hCD38(Hd_hCD38 *) asm("func_8033CB60");
-extern void func_8033CAA0_hCD38() asm("func_8033CAA0");
-extern void func_8003F528_hCD38() asm("func_8003F528");
-extern void ClearImage_hCD38(Rc_hCD38 *, s32, s32, s32) asm("ClearImage");
-extern void DrawSync_hCD38(s32) asm("DrawSync");
-extern void VSync_hCD38(s32) asm("VSync");
-#define DEBUG_ON_hCD38 (D_8006B3F4_hCD38 != 0 && D_8006B3EC_hCD38 != 0)
-#define LINK_hCD38(p) (((u32)(p) & 0x7FFFFF) >> 2)
-typedef struct { Hd_hCD38 *next; u32 w; } Hw_hCD38;
-/* Allocate a heap block, from the bottom (dir 0) or the top. */
-s32 func_8003CD38(s32 size, s32 dir) {
-    Hd_hCD38 *h, *n, *g, *x;
+/* Get a block, the first that fits: from the start or (top) from the end of the memory. 0: there is none. */
+void *func_8003CD38(s32 size, s32 top) {
+    MemBlock *b, *next, *rest, *x;
     s32 p;
     u32 w;
     u32 w3;
 
-    if (DEBUG_ON_hCD38) {
-        func_8033B4B4_hCD38();
+    if (WATCHED) {
+        func_8033B4B4();
     }
     if (size & 3) {
         size &= ~3;
         size += 4;
     }
-    if (dir == 0) {
-        h = D_8007EE54_hCD38;
+    if (top == 0) {
+        b = D_8007EE54;
         do {
-            if (h->used == 0) {
-                n = h->next;
-                p = (s32)(h + 1);
-                if ((s32)n - p >= size) {
-                    w3 = (((Hw_hCD38 *)h)->w & 0xFF1FFFFF) | ((D_8007EE5C_hCD38 & 7) << 21);
+            if (b->kind == 0) {
+                next = b->next;
+                p = (s32)(b + 1);
+                if ((s32)next - p >= size) {
+                    /* b->kind = D_8007EE5C; */
+                    w3 = (((u32 *)b)[1] & 0xFF1FFFFF) | ((D_8007EE5C & 7) << 21);
                     do {} while (0); /* FAKE: only steers scheduling */
-                    p = size + 8;
-                    ((Hw_hCD38 *)h)->w = w3;
+                    p = size + sizeof(MemBlock);
+                    ((u32 *)b)[1] = w3;
                     do {} while (0); /* FAKE: only steers scheduling */
-                    x = n;
-                    g = (Hd_hCD38 *)((u8 *)h + p);
-                    if (x != g && (u32)((u8 *)x - (u8 *)g) >= 8) {
-                        g->used = 0;
-                        w = (u32)h->next;
-                        g->next = (Hd_hCD38 *)w;
-                        g->prev = LINK_hCD38(h);
-                        x = h->next;
-                        n->prev = LINK_hCD38(g);
-                        h->next = g;
+                    x = next;
+                    rest = (MemBlock *)((u8 *)b + p);
+                    if (x != rest && (u32)((u8 *)x - (u8 *)rest) >= sizeof(MemBlock)) {
+                        rest->kind = 0;
+                        w = (u32)b->next;
+                        rest->next = (MemBlock *)w;
+                        rest->prev = linkTo(b);
+                        x = b->next;
+                        next->prev = linkTo(rest);
+                        b->next = rest;
                     }
-                    if (DEBUG_ON_hCD38) {
-                        func_8033C9A8_hCD38(h);
-                        func_8033CAA0_hCD38();
+                    if (WATCHED) {
+                        func_8033C9A8(b);
+                        func_8033CAA0();
                     }
                     goto done;
                 }
             }
-            h = h->next;
-            if (h == D_8007EE48_hCD38) {
-                func_8003D9E0_hCD38();
-                func_80029DD8_hCD38("\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", D_8006B430_hCD38, D_8006B434_hCD38, size);
-                __asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hCD38) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
-                func_803395E8_hCD38();
-                __asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
+            b = b->next;
+            if (b == D_8007EE48) {
+                func_8003D9E0();
+                func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
+                showError()
                 return 0;
             }
         } while (1);
     } else {
-        h = D_8007EE48_hCD38;
-lp2:
-        if (h->prev == 0) {
-            func_8003D9E0_hCD38();
-            func_80029DD8_hCD38("\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", D_8006B430_hCD38, D_8006B434_hCD38, size);
-            __asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hCD38) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
-            func_803395E8_hCD38();
-            __asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
+        b = D_8007EE48;
+    previous:
+        if (b->prev == 0) {
+            func_8003D9E0();
+            func_80029DD8(NO_MEMORY, D_8006B430, D_8006B434, size);
+            showError()
             return 0;
         }
-        h = (Hd_hCD38 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
-        if (h->used == 0) {
-            n = h->next;
-            p = (s32)(h + 1);
-            if ((s32)n - p >= size) {
-                g = (Hd_hCD38 *)((u8 *)n - (size + 8));
-                if (g != h && (u32)((u8 *)g - (u8 *)h) >= 8) {
-                    g->next = n;
-                    g->prev = LINK_hCD38(h);
-                    n->prev = LINK_hCD38(g);
-                    h->next = g;
-                    x = g;
-                    h = x;
+        b = prevOf(b);
+        if (b->kind == 0) {
+            next = b->next;
+            p = (s32)(b + 1);
+            if ((s32)next - p >= size) {
+                rest = (MemBlock *)((u8 *)next - (size + sizeof(MemBlock)));
+                if (rest != b && (u32)((u8 *)rest - (u8 *)b) >= sizeof(MemBlock)) {
+                    rest->next = next;
+                    rest->prev = linkTo(b);
+                    next->prev = linkTo(rest);
+                    b->next = rest;
+                    x = rest;
+                    b = x;
                 }
-                /* h->used = D_8007EE5C. FAKE: g, w and x are reused for it, which decides their registers */
-                g = (Hd_hCD38 *)0xFF1FFFFF;
-                x = (Hd_hCD38 *)(u32)D_8007EE5C_hCD38;
-                w = ((Hw_hCD38 *)h)->w;
-                w &= (u32)g;
-                x = (Hd_hCD38 *)((u32)x & 7);
-                x = (Hd_hCD38 *)((u32)x << 21);
+                /* b->kind = D_8007EE5C. FAKE: rest, w and x are used again for it, which decides their registers */
+                rest = (MemBlock *)0xFF1FFFFF;
+                x = (MemBlock *)(u32)D_8007EE5C;
+                w = ((u32 *)b)[1];
+                w &= (u32)rest;
+                x = (MemBlock *)((u32)x & 7);
+                x = (MemBlock *)((u32)x << 21);
                 w |= (u32)x;
-                ((Hw_hCD38 *)h)->w = w;
-                if (DEBUG_ON_hCD38) {
-                    func_8033C9A8_hCD38(h);
-                    func_8033CAA0_hCD38();
+                ((u32 *)b)[1] = w;
+                if (WATCHED) {
+                    func_8033C9A8(b);
+                    func_8033CAA0();
                 }
                 goto done;
             }
         }
-        goto lp2;
+        goto previous;
     }
-    if (DEBUG_ON_hCD38) {
-        func_8033C9A8_hCD38(h);
-        func_8033CAA0_hCD38();
-    }
-done:
-    return (s32)(h + 1);
-}
-
-typedef struct Hd_hD070 { struct Hd_hD070 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hD070;
-typedef struct { s16 x, y, w, h; } Rc_hD070;
-extern Hd_hD070 *D_8007EE54_hD070 asm("D_8007EE54");
-extern Hd_hD070 *D_8007EE48_hD070 asm("D_8007EE48");
-extern u8 D_8007EE5C_hD070 asm("D_8007EE5C");
-extern u32 D_8007EE50_hD070 asm("D_8007EE50");
-extern u8 D_8006B3F4_hD070 asm("D_8006B3F4");
-extern s8 D_8006B3EC_hD070 asm("D_8006B3EC");
-extern s32 D_8006B430_hD070 asm("D_8006B430");
-extern s32 D_8006B434_hD070 asm("D_8006B434");
-extern u8 D_805EDE78_hD070[] asm("D_805EDE78");
-extern void func_8033B4B4_hD070() asm("func_8033B4B4");
-extern void func_80029DD8_hD070() asm("func_80029DD8");
-extern void func_803395E8_hD070() asm("func_803395E8");
-extern s32 func_8003D9E0_hD070() asm("func_8003D9E0");
-extern void func_8033C9A8_hD070(Hd_hD070 *) asm("func_8033C9A8");
-extern void func_8033CB60_hD070(Hd_hD070 *) asm("func_8033CB60");
-extern void func_8033CAA0_hD070() asm("func_8033CAA0");
-extern void func_8003F528_hD070() asm("func_8003F528");
-extern void ClearImage_hD070(Rc_hD070 *, s32, s32, s32) asm("ClearImage");
-extern void DrawSync_hD070(s32) asm("DrawSync");
-extern void VSync_hD070(s32) asm("VSync");
-#define DEBUG_ON_hD070 (D_8006B3F4_hD070 != 0 && D_8006B3EC_hD070 != 0)
-#define LINK_hD070(p) (((u32)(p) & 0x7FFFFF) >> 2)
-/* Allocate a heap block at a fixed address. */
-void *func_8003D070(s32 size, s32 addr) {
-    u32 nw;
-Hd_hD070 *h, *n, *g, *x, *r1;
-Hd_hD070 *b = (Hd_hD070 *)(addr - 8);
-u32 ra, t, k7;
-
-__asm__ volatile("sw $31,0(%0)" : : "r"(&ra) : "memory");
-{ u32 k = 7; D_8007EE5C_hD070 = k; }
-D_8007EE50_hD070 = ra;
-if (DEBUG_ON_hD070) {
-func_8033B4B4_hD070();
-}
-if (size & 3) {
-size &= ~3;
-size += 4;
-}
-h = D_8007EE48_hD070;
-while (1) {
-if (h->prev == 0) {
-if (D_8006B3F4_hD070 == 0) {
-Rc_hD070 r;
-r.x = 0;
-r.y = 0;
-r.w = 0x280;
-r.h = 0xE0;
-ClearImage_hD070(&r, 0, 0xFF, 0xFF);
-DrawSync_hD070(0);
-VSync_hD070(50);
-}
-func_8003D9E0_hD070();
-func_80029DD8_hD070("\220\342\221\316\203\201\203\202\203\212\202\252\202\313\202\245\201I\ntotal %6x\n\215\305\221\345    %6x\n\227v\213\201    %6x\n", (b = (Hd_hD070 *)D_8006B430_hD070), (b = (Hd_hD070 *)D_8006B434_hD070), size);
-__asm__ volatile("addu $8,%0,$0\n\tsw $29,0($8)\n\taddiu $8,$8,-4\n\taddu $29,$8,$0" : : "r"(D_805EDE78_hD070) : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "memory");
-func_803395E8_hD070();
-__asm__ volatile("addiu $29,$29,4\n\tlw $29,0($29)" : : : "memory");
-return 0;
-}
-h = (Hd_hD070 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
-if (h->used == 0) {
-n = h->next;
-if ((s32)n - addr >= size && !((s32)b < (s32)h)) {
-x = n;
-g = (Hd_hD070 *)(addr + size);
-if (g != x) {
-g->used = 0;
-g->next = x;
-nw = (u32)b & 0x7FFFFF;
-g->prev = nw >> 2;
-t = (u32)g & 0x7FFFFF;
-x->prev = t >> 2;
-x = g;
-h->next = x;
-if (DEBUG_ON_hD070) {
-func_8033C9A8_hD070(g);
-}
-}
-if (b != h) {
-b->next = x;
-t = (u32)h & 0x7FFFFF;
-b->prev = t >> 2;
-t = (u32)b & 0x7FFFFF;
-x->prev = t >> 2;
-h->next = b;
-h = b;
-}
-b = (Hd_hD070 *)(D_8007EE5C_hD070 & 7); /* FAKE: b reused so it gets its register first */
-h->used = (u32)b;
-if (DEBUG_ON_hD070) {
-func_8033C9A8_hD070(h);
-func_8033CAA0_hD070();
-}
-b = h + 1;
-return b;
-}
-}
-}
-}
-
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_80063674);
-
-INCLUDE_RODATA("asm/nonmatchings/game/unk_8003CB78", D_8006368C);
-
-typedef struct Hdr8003D370 {
-    struct Hdr8003D370 *next;
-    u32 prev : 21;
-    u32 used : 3;
-    u32 rest : 8;
-} Hdr8003D370;
-extern u8 D_8006B3F4;
-extern s8 D_8006B3EC;
-extern Hdr8003D370 *D_8007EE54_ asm("D_8007EE54");
-extern char D_80063674[];
-extern char D_8006368C[];
-
-void func_8003D370(u8 *p, s32 size) {
-    Hdr8003D370 *h;
-    Hdr8003D370 *nx;
-    Hdr8003D370 *n;
-    if (D_8006B3F4 != 0 && D_8006B3EC != 0) {
-        Hdr8003D370 *r;
-        u8 found = 0;
-        func_8033B4B4();
-        for (r = D_8007EE54_; r != NULL; r = r->next) {
-            if (r == (Hdr8003D370 *)(p - 8)) {
-                found = 1;
-                break;
-            }
-        }
-        if (!found) {
-            func_80029DD8(D_80063674, p);
-            return;
-        }
-    }
-    nx = ((Hdr8003D370 *)(p - 8))->next;
-    h = (Hdr8003D370 *)(p - 8);
-    if ((u8 *)nx - p < size) {
-        func_80029DD8(D_8006368C);
-        return;
-    }
-    n = (Hdr8003D370 *)((u8 *)h + (size + 8));
-    if (nx == n || (u32)((u8 *)nx - (u8 *)n) < 8) {
-        return;
-    }
-    n->used = h->used;
-    n->next = ((Hdr8003D370 *)(p - 8))->next;
-    n->prev = ((u32)h & 0x7FFFFF) >> 2;
-    nx->prev = ((u32)n & 0x7FFFFF) >> 2;
-    ((Hdr8003D370 *)(p - 8))->next = n;
-    if (D_8006B3F4 != 0 && D_8006B3EC != 0) {
+    if (WATCHED) {    /* never gets here */
+        func_8033C9A8(b);
         func_8033CAA0();
     }
-    func_8003D504((s32)(n + 1));
+done:
+    return b + 1;
 }
 
-typedef struct Hd_hD504 { struct Hd_hD504 *next; u32 prev : 21, used : 3, rest : 8; } Hd_hD504;
-extern Hd_hD504 *D_8007EE54_hD504 asm("D_8007EE54");
-extern u8 D_8006B3F4_hD504 asm("D_8006B3F4");
-extern s8 D_8006B3EC_hD504 asm("D_8006B3EC");
-extern void func_8033B4B4_hD504() asm("func_8033B4B4");
-extern void func_80029DD8_hD504() asm("func_80029DD8");
-extern void func_8003F528_hD504() asm("func_8003F528");
-extern void func_8033CB60_hD504(Hd_hD504 *) asm("func_8033CB60");
-extern void func_8033CAA0_hD504() asm("func_8033CAA0");
-static __inline__ u8 has_hD504(s32 p) {
-    Hd_hD504 *r;
-    u8 found = 0;
-    for (r = D_8007EE54_hD504; r != 0; r = r->next) {
-        if (r == (Hd_hD504 *)(p - 8)) {
-            found = 1;
-            break;
-        }
+/* Get a block at an address. */
+Resource *func_8003D070(s32 size, void *address) {
+#define at ((s32)address)
+    u32 link;
+    MemBlock *b, *next, *rest, *x;
+    MemBlock *want = blockOf(at);
+    u32 ra;
+    u32 kind;
+
+    returnAddress(ra);
+    kind = 7;
+    D_8007EE5C = kind;
+    D_8007EE50 = ra;
+    if (WATCHED) {
+        func_8033B4B4();
     }
-    return found;
-}
-/* Free a heap block and merge it with free neighbours. */
-void func_8003D504(s32 p) {
-    Hd_hD504 *h, *g, *n;
+    if (size & 3) {
+        size &= ~3;
+        size += 4;
+    }
+    b = D_8007EE48;
+    while (1) {
+        if (b->prev == 0) {
+            if (D_8006B3F4 == 0) {
+                RECT r;    /* players see a cyan screen */
 
-    if (D_8006B3F4_hD504 != 0 && D_8006B3EC_hD504 != 0) {
-        Hd_hD504 *r;
-        u8 found = 0;
-        func_8033B4B4_hD504();
-        for (r = D_8007EE54_hD504; r != 0; r = r->next) {
-            if (r == (Hd_hD504 *)(p - 8)) {
-                found = 1;
-                break;
+                r.x = 0;
+                r.y = 0;
+                r.w = 0x280;
+                r.h = 0xE0;
+                ClearImage(&r, 0, 0xFF, 0xFF);
+                DrawSync(0);
+                VSync(50);
+            }
+            func_8003D9E0();
+            /* "no memory at all" ("zettai", which is also in "absolute address"); FAKE: want is used again */
+            func_80029DD8("\220\342\221\316" NO_MEMORY, (want = (MemBlock *)D_8006B430), (want = (MemBlock *)D_8006B434), size);
+            showError()
+            return 0;
+        }
+        b = prevOf(b);
+        if (b->kind == 0) {
+            next = b->next;
+            if ((s32)next - at >= size && (s32)want >= (s32)b) {
+                x = next;
+                rest = (MemBlock *)(at + size);
+                if (rest != x) {
+                    rest->kind = 0;
+                    rest->next = x;
+                    link = (u32)want & 0x7FFFFF;
+                    rest->prev = link >> 2;
+                    x->prev = linkTo(rest);
+                    x = rest;
+                    b->next = x;
+                    if (WATCHED) {
+                        func_8033C9A8(rest);
+                    }
+                }
+                if (want != b) {
+                    want->next = x;
+                    want->prev = linkTo(b);
+                    x->prev = linkTo(want);
+                    b->next = want;
+                    b = want;
+                }
+                want = (MemBlock *)(D_8007EE5C & 7); /* FAKE: used again so that it gets its register first */
+                b->kind = (u32)want;
+                if (WATCHED) {
+                    func_8033C9A8(b);
+                    func_8033CAA0();
+                }
+                want = b + 1;
+                return (Resource *)want;
             }
         }
+    }
+#undef at
+}
+
+#define findBlock(p, found) \
+    for (b = D_8007EE54; b != 0; b = b->next) { \
+        if (b == blockOf(p)) { \
+            found = 1; \
+            break; \
+        } \
+    }
+
+/* Make a block smaller. */
+void func_8003D370(void *p, s32 size) {
+    MemBlock *block;
+    MemBlock *next;
+    MemBlock *rest;
+
+    if (WATCHED) {
+        MemBlock *b;
+        u8 found = 0;
+
+        func_8033B4B4();
+        findBlock(p, found)
         if (!found) {
-            func_80029DD8_hD504("free error\n%x\n", p);
+            func_80029DD8("MCB\202\315\221\266\215\335\202\265\202\334\202\271\202\361\n%x\n", p);    /* "no such MCB" */
             return;
         }
-    } else if (!has_hD504(p)) {
-        func_8003F528_hD504();
+    }
+    next = blockOf(p)->next;
+    block = blockOf(p);
+    if ((u8 *)next - (u8 *)p < size) {
+        func_80029DD8("\202\305\202\251\202\242\203T\203C\203Y\202\311resize\n");    /* "resize to a big size" */
         return;
     }
-    h = (Hd_hD504 *)(p - 8);
-    h->used = 0;
-    if (h->prev != 0) {
-        g = (Hd_hD504 *)(((h->prev & 0x7FFFFF) << 2) | 0x80000000);
-        if (g->used == 0) {
-            g->next = h->next;
-            n = h->next;
-            h = g;
-            n->prev = ((u32)h & 0x7FFFFF) >> 2;
+    rest = (MemBlock *)((u8 *)block + (size + sizeof(MemBlock)));
+    if (next == rest || (u32)((u8 *)next - (u8 *)rest) < sizeof(MemBlock)) {
+        return;
+    }
+    rest->kind = block->kind;
+    rest->next = blockOf(p)->next;
+    rest->prev = linkTo(block);
+    next->prev = linkTo(rest);
+    blockOf(p)->next = rest;
+    if (WATCHED) {
+        func_8033CAA0();
+    }
+    func_8003D504(rest + 1);
+}
+
+static inline u8 isBlock(void *p) {
+    MemBlock *b;
+    u8 found = 0;
+
+    findBlock(p, found)
+    return found;
+}
+
+/* Free a block, together with free ones next to it. */
+void func_8003D504(void *p) {
+    MemBlock *block, *prev, *next;
+
+    if (WATCHED) {
+        MemBlock *b;
+        u8 found = 0;
+
+        func_8033B4B4();
+        findBlock(p, found)
+        if (!found) {
+            func_80029DD8("free error\n%x\n", p);
+            return;
+        }
+    } else if (!isBlock(p)) {
+        func_8003F528();
+        return;
+    }
+    block = blockOf(p);
+    block->kind = 0;
+    if (block->prev != 0) {
+        prev = prevOf(block);
+        if (prev->kind == 0) {
+            prev->next = block->next;
+            next = block->next;
+            block = prev;
+            next->prev = linkTo(block);
         }
     }
-    n = h->next;
-    if (n->used == 0) {
-        h->next = n->next;
-        n = n->next;
-        n->prev = ((u32)h & 0x7FFFFF) >> 2;
+    next = block->next;
+    if (next->kind == 0) {
+        block->next = next->next;
+        next = next->next;
+        next->prev = linkTo(block);
     }
-    if (D_8006B3F4_hD504 != 0 && D_8006B3EC_hD504 != 0) {
-        func_8033CB60_hD504(h);
-        func_8033CAA0_hD504();
+    if (WATCHED) {
+        func_8033CB60(block);
+        func_8033CAA0();
     }
 }
 
-typedef struct Hd { struct Hd *next; u32 prev : 21, used : 3, rest : 8; } Hd;
-extern Hd *D_8007EE48_hD704 asm("D_8007EE48");
-extern u8 D_8006B3F4_hD704 asm("D_8006B3F4");
-extern s8 D_8006B3EC_hD704 asm("D_8006B3EC");
-extern void func_8033CB60_hD704(Hd *) asm("func_8033CB60");
-extern void func_8033C9A8_hD704(Hd *) asm("func_8033C9A8");
-extern void func_8033CAA0_hD704() asm("func_8033CAA0");
-extern void func_8003D504_hD704(void *) asm("func_8003D504");
-extern void *memmove_hD704(void *, void *, u32) asm("memmove");
-/* Slide a block up into the free space after it. */
-void *func_8003D704(u8 *p) {
-    Hd *h = (Hd *)(p - 8);
-    Hd *f = h->next;
-    Hd *n, *x, *g;
-    u8 *e;
-    s32 d, len;
-    u32 a, b;
+/* Move a block up to the end of the free memory after it. Returns where it is now. */
+void *func_8003D704(void *p) {
+    MemBlock *block = blockOf(p);
+    MemBlock *free = block->next;
+    MemBlock *x, *data;
+    u8 *to;
+    s32 distance, size;
 
-    if (f == D_8007EE48_hD704) {
+    if (free == D_8007EE48) {
         return p;
     }
-    if (f->used != 0) {
+    if (free->kind != 0) {
         return p;
     }
-    g = f + 1;
-    d = (u8 *)f->next - (u8 *)g;
-    if ((u32)d < 0x10) {
+    data = free + 1;
+    distance = (u8 *)free->next - (u8 *)data;
+    if ((u32)distance < 0x10) {
         return p;
     }
-    h->next = f->next;
-    x = f->next;
-    x->prev = ((u32)h & 0x7FFFFF) >> 2;
-    len = (u8 *)f - p;
-    if (D_8006B3F4_hD704 != 0 && D_8006B3EC_hD704 != 0) {
-        func_8033CB60_hD704(f);
+    block->next = free->next;
+    x = free->next;
+    x->prev = linkTo(block);
+    size = (u8 *)free - (u8 *)p;
+    if (WATCHED) {
+        func_8033CB60(free);
     }
-    e = p + d;
-    memmove_hD704(e + 8, p, len);
-    x = h;
-    h = (Hd *)e;
-    h->next = x->next;
-    x->next = h;
-    h->prev = ((u32)x & 0x7FFFFF) >> 2;
-    x = h->next;
-    x->prev = ((u32)h & 0x7FFFFF) >> 2;
-    h->used = x->used;
-    if (D_8006B3F4_hD704 != 0 && D_8006B3EC_hD704 != 0) {
-        func_8033C9A8_hD704(h);
-        func_8033CAA0_hD704();
+    to = (u8 *)p + distance;
+    memmove(to + sizeof(MemBlock), p, size);
+    x = block;
+    block = (MemBlock *)to;
+    block->next = x->next;
+    x->next = block;
+    block->prev = linkTo(x);
+    x = block->next;
+    x->prev = linkTo(block);
+    block->kind = x->kind;    /* bug: the kind of the block after it, not its own (never 0, so only the tools notice) */
+    if (WATCHED) {
+        func_8033C9A8(block);
+        func_8033CAA0();
     }
-    func_8003D504_hD704(p);
-    return h + 1;
+    func_8003D504(p);
+    return block + 1;
 }
 
-extern u8 D_8007EE5C;
-void func_8003D8A8(s32 arg0) {
-    D_8007EE5C = arg0;
+/* The kind for the next func_8003CD38. */
+void func_8003D8A8(s32 kind) {
+    D_8007EE5C = kind;
 }
 
-extern s32 D_8007EE50;
-s32 func_8003CD38(s32, s32);
+/* As malloc. */
+void *func_8003D8B4(s32 size, s32 unused, s32 kind) {
+    u32 ra;
 
-s32 func_8003D8B4(s32 size, s32 a1, s32 a2) {
-    s32 ra;
-    __asm__ volatile("sw $ra, 0(%0)" : : "r"(&ra));
-    a2 = 7;
-    D_8007EE5C = a2;
+    returnAddress(ra);
+    kind = 7;    /* FAKE: in the register of an argument */
+    D_8007EE5C = kind;
     D_8007EE50 = ra;
     return func_8003CD38(size, 1);
 }
 
-s32 func_8003D8F4(s32 size, s32 arg1, s32 arg2) {
-    s32 ra;
-    __asm__ volatile("sw $ra, 0(%0)" : : "r"(&ra));
-    D_8007EE5C = arg2;
+void *func_8003D8F4(s32 size, s32 top, s32 kind) {
+    u32 ra;
+
+    returnAddress(ra);
+    D_8007EE5C = kind;
     D_8007EE50 = ra;
-    return func_8003CD38(size, arg1);
+    return func_8003CD38(size, top);
 }
 
-typedef struct MemBlk8003D92C {
-    struct MemBlk8003D92C *next;
-    u32 prev : 21;
-    u32 used : 3;
-    u32 rest : 8;
-} MemBlk8003D92C;
-extern MemBlk8003D92C *D_8007EE54_b asm("D_8007EE54");
-extern MemBlk8003D92C *D_8007EE48_b asm("D_8007EE48");
-extern u8 D_8007EE5C;
-extern u8 D_8006B3F7;
+/* This is the memory to give out. */
+void func_8003D92C(void *start, s32 size) {
+    MemBlock *first = start;
+    MemBlock *end;
 
-void func_8003D92C(MemBlk8003D92C *heap, s32 size) {
-    MemBlk8003D92C *end;
-    D_8007EE54_b = heap;
-    end = (MemBlk8003D92C *)((u8 *)heap + size) - 1;
-    heap->prev = 0;
-    heap->next = end;
-    heap->used = 0;
-    D_8007EE48_b = end;
-    end->prev = ((u32)heap & 0x7FFFFF) >> 2;
+    D_8007EE54 = first;
+    end = (MemBlock *)((u8 *)first + size) - 1;
+    first->prev = 0;
+    first->next = end;
+    first->kind = 0;
+    D_8007EE48 = end;
+    end->prev = linkTo(first);
     D_8007EE5C = 1;
-    end->next = NULL;
-    end->used = 1;
+    end->next = 0;
+    end->kind = 1;
     if (D_8006B3F7 == 0) {
         func_80336E48();
         func_8033CAA0();
     }
 }
 
-typedef struct Blk3D9E0 { struct Blk3D9E0 *next; u32 flags; } Blk3D9E0;
-extern Blk3D9E0 *D_8007EE54_z9 asm("D_8007EE54");
-extern s32 D_8006B430_z9 asm("D_8006B430");
-extern s32 D_8006B434_z9 asm("D_8006B434");
-extern void *D_8006B438_z9 asm("D_8006B438");
+static inline void measure(void) {
+    MemBlock *b = D_8007EE54;
+
+    D_8006B430 = 0;
+    D_8006B434 = 0;
+    for (; b != 0; b = b->next) {
+        s32 size = ((u8 *)b->next - (u8 *)b) & 0x7FFFFF;
+
+        if (b->next == 0) {
+            size = 0;
+        }
+        if (b->kind == 0) {
+            if (D_8006B434 < size) {
+                D_8006B438 = (u8 *)b + 0x40;
+                D_8006B434 = size;
+            }
+            D_8006B430 += size;
+        }
+    }
+}
+
+/* The largest block there can be. */
 s32 func_8003D9E0(void) {
-    Blk3D9E0 *b = D_8007EE54_z9;
-    D_8006B430_z9 = 0;
-    D_8006B434_z9 = 0;
-    for (; b != NULL; b = b->next) {
-        s32 sz = ((u8 *)b->next - (u8 *)b) & 0x7FFFFF;
-        if (b->next == NULL) {
-            sz = 0;
-        }
-        if (((b->flags >> 21) & 7) == 0) {
-            if (D_8006B434_z9 < sz) {
-                D_8006B438_z9 = (u8 *)b + 0x40;
-                D_8006B434_z9 = sz;
-            }
-            D_8006B430_z9 += sz;
-        }
-    }
-    return D_8006B434_z9 - 8;
+    measure();
+    return D_8006B434 - sizeof(MemBlock);
 }
 
-extern u32 *D_8007EE54_y2 asm("D_8007EE54");
-extern s32 D_8006B430_y2 asm("D_8006B430");
-extern s32 D_8006B434_y2 asm("D_8006B434");
-extern void *D_8006B438_y2 asm("D_8006B438");
+/* All free memory. */
 s32 func_8003DA88(void) {
-    u32 *p = D_8007EE54_y2;
-    D_8006B430_y2 = 0;
-    D_8006B434_y2 = 0;
-    while (p != NULL) {
-        s32 sz;
-        sz = (*p - (u32)p) & 0x7FFFFF;
-        if (*p == 0) {
-            sz = 0;
-        }
-        if (((p[1] >> 21) & 7) == 0) {
-            if (D_8006B434_y2 < sz) {
-                D_8006B438_y2 = p + 0x10;
-                D_8006B434_y2 = sz;
-            }
-            D_8006B430_y2 += sz;
-        }
-        p = (u32 *)*p;
-    }
-    return D_8006B430_y2;
+    measure();
+    return D_8006B430;
 }
 
-extern u8 D_8006B3F4_b asm("D_8006B3F4");
-extern s8 D_8006B3EC_c asm("D_8006B3EC");
-u8 f_33B4B4_a(void) asm("func_8033B4B4");
 u8 func_8003DB34(void) {
-    if (D_8006B3F4_b != 0 && D_8006B3EC_c != 0) {
-        return f_33B4B4_a();
+    if (WATCHED) {
+        return func_8033B4B4();
     }
 }
 
-extern s32 D_8007EE4C;
-void func_8003DB78(s32 arg0) {
-    D_8007EE4C = arg0;
+/* Name the next block. */
+void func_8003DB78(void *name) {
+    D_8007EE4C = name;
 }
 
-extern char D_800635F4[];
-void VSync(s32);
-void func_803395E8(void);
-void func_8003DB84(MemBlk8003D92C *n) {
-    MemBlk8003D92C *b = D_8007EE54_b;
-    MemBlk8003D92C *next;
-    u32 t;
-    if (D_8006B3F4 != 0 && (u32)b->next < (u32)(n + 1)) {
-        func_80029DD8(D_800635F4);
+/* The memory starts here now: programs before it have become longer or shorter. */
+void func_8003DB84(void *start) {
+    MemBlock *b = D_8007EE54;
+    MemBlock *next;
+    u32 link;
+
+    if (D_8006B3F4 != 0 && (u32)b->next < (u32)((MemBlock *)start + 1)) {
+        func_80029DD8((char *)D_800635F4);
         VSync(60);
         func_803395E8();
         VSync(60);
         func_803395E8();
         return;
     }
-    t = ((u32)n & 0x7FFFFF) >> 2;
+    link = linkTo(start);
     next = b->next;
-    b = n;
-    next->prev = t;
-    D_8007EE54_b = b;
+    b = start;
+    next->prev = link;
+    D_8007EE54 = b;
     b->prev = 0;
     b->next = next;
-    b->used = 0;
+    b->kind = 0;
     if (D_8006B3F4 != 0) {
         func_8033CAA0();
     }
 }
 
-s32 func_8003DC64(s32 *arg0) {
-    return arg0[-2] - (s32)arg0;
+/* Size of a block. */
+s32 func_8003DC64(void *p) {
+    return (s32)blockOf(p)->next - (s32)p;
 }
 
 void func_8003DC70(void) {
-    Blk3D9E0 *b = D_8007EE54_z9;
-    D_8006B430_z9 = 0;
-    D_8006B434_z9 = 0;
-    for (; b != NULL; b = b->next) {
-        s32 sz = ((u8 *)b->next - (u8 *)b) & 0x7FFFFF;
-        if (b->next == NULL) {
-            sz = 0;
-        }
-        if (((b->flags >> 21) & 7) == 0) {
-            if (D_8006B434_z9 < sz) {
-                D_8006B438_z9 = (u8 *)b + 0x40;
-                D_8006B434_z9 = sz;
-            }
-            D_8006B430_z9 += sz;
-        }
-    }
+    measure();
 }
 
-void f_3D504_t(void) asm("func_8003D504");
-void func_8003DD14(void) {
-    f_3D504_t();
+/* As free. */
+void func_8003DD14(void *p) {
+    func_8003D504(p);
 }
 
-extern u8 *D_8006AE10;
+extern u8 *D_8006AE10;                /* registers of the sound processor */
+
+/* Is its reverb on? */
 s32 func_8003DD34(void) {
     s32 mask = 0x80;
+
     return (*(u16 *)(D_8006AE10 + 0x1AA) & mask) != 0;
 }

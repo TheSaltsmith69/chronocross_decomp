@@ -194,6 +194,7 @@ void func_8001C164(void);
 void func_80028614(s32 fd);      /* PCclose */
 void func_80029C3C(RECT *);
 void func_80029D9C(void);        /* stop with an error */
+void func_80029DD8(char *fmt, ...);          /* print an error, stop */
 void func_8002B5C0(void);
 void func_800306AC(s32 x, s32 y);
 void func_8003073C(s32, s32, s32, s32, s32, s32);
