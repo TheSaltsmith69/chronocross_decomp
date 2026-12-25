@@ -81,7 +81,7 @@ extern struct { u8 v; } D_800DABDF; /* FAKE: as a struct the store stays in anot
 extern TextArchive D_8005783C;
 
 /* Swap two pictures in video memory in turn. */
-void func_800B3E58(SwapTask *t) {
+void swapPicturesTask(SwapTask *t) {
     SwapTask *q = t;
     DR_MOVE *p;
 
@@ -102,9 +102,10 @@ void func_800B3E58(SwapTask *t) {
     }
 }
 
-s32 func_800B3F7C(Actor *a) {
+/* Start it: arg[1] frames for the first, arg[2] for the second, arg[3] in all. */
+s32 scriptSwapPictures(Actor *a) {
     s16 *arg = a->args;
-    SwapTask *t = actorTaskStart(a, func_800B3E58);
+    SwapTask *t = actorTaskStart(a, swapPicturesTask);
 
     t->actor = a;
     t->r[0] = D_800D9B20;
@@ -282,22 +283,22 @@ s32 func_800B4614(Actor *a, s32 hand) {
 }
 
 /* Trails: start one for hand 0, 1, end it. */
-s32 func_800B46C0(Actor *a) {
+s32 scriptTrailOn0(Actor *a) {
     func_800B4448(a, 0);
     return 3;
 }
 
-s32 func_800B46E0(Actor *a) {
+s32 scriptTrailOn1(Actor *a) {
     func_800B4448(a, 1);
     return 3;
 }
 
-s32 func_800B4700(Actor *a) {
+s32 scriptTrailOff0(Actor *a) {
     func_800B4614(a, 0);
     return 1;
 }
 
-s32 func_800B4720(Actor *a) {
+s32 scriptTrailOff1(Actor *a) {
     func_800B4614(a, 1);
     return 1;
 }
@@ -516,7 +517,7 @@ void func_800B4E88(TrailNode *e) {
 }
 
 /* Trails: their two colors, how to blend, how they fade. */
-s32 func_800B53FC(Actor *a) {
+s32 scriptTrailColors(Actor *a) {
     s16 *arg = a->args;
 
     *(s32 *)&a->trailColorA = longArg(&arg[1]);
@@ -524,12 +525,12 @@ s32 func_800B53FC(Actor *a) {
     return 5;
 }
 
-s32 func_800B5434(Actor *a) {
+s32 scriptTrailBlend(Actor *a) {
     a->trailBlend = a->args[1];
     return 2;
 }
 
-s32 func_800B5450(Actor *a) {
+s32 scriptTrailFade(Actor *a) {
     s16 *arg = a->args;
 
     a->trailFade = longArg(&arg[1]);
@@ -9631,7 +9632,7 @@ void func_800CEF34(void) {
         D_800DDFD1 = 1;
     }
     func_800CED10(D_800DB078[D_800DDC28.who].c.element);
-    func_800B21C8(D_800DB078[D_800DDC28.who].s.actor);
+    softFadeStop(D_800DB078[D_800DDC28.who].s.actor);
 }
 
 /* D_80076698.h176 of 16 times twice the damage. */

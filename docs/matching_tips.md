@@ -198,7 +198,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
   150 variants took 20 seconds and one matched (func_800B3864@field).
 - An index that must not become a second loop pointer: build it in a variable that is also set elsewhere in the
   loop (`i = j + 1; k = i * 3;` with `i` reused later). gcc only strength-reduces variables with one setting
-  (func_800AB030@battle).
+  (shadowDrawSideBig@battle).
 - Two neighbours per step, `pt[n]` and `pt[n + 1]` with `n += 2`, differ from `pt[i * 2 - 1]` and `pt[i * 2]`.
 - `x == 1` on a one-bit value keeps the compare with 1 only when `x` is a bitfield; `(w >> 9) & 1` drops it
   (func_800B0FF4@field).
@@ -342,7 +342,7 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - Loop invariants: about 21-26 x savings x life must reach the loop's instruction count, minus 3 for each constant already moved.
 - `extern T *const D_1F8000xx` lets scratchpad pointer loads leave loops in order of use. Writing an else-store in both else paths
   raises the priority of its registers (func_80033D80).
-- A scratchpad value declared as a one-member struct keeps its load below struct stores (func_800B12F4, func_800B1D0C@ov_battle).
+- A scratchpad value declared as a one-member struct keeps its load below struct stores (actorColorTask, softFadeTask@ov_battle).
 - `volatile` on a byte global and one neighbour stops a store from moving into a delay slot (func_801C65BC@ov_eff_miyademo).
 - Copy a parameter as the first local (`Pa *q = a; s32 t = q->h8;`) (func_801C6004@ov_eff_spark). Set a table pointer inside the
   block and write the index first (`*(k + t)`) (func_801EEAAC@ov_monmenu).
@@ -433,7 +433,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
   `s16 ox, oy` next to `s32 i` (func_800BB720@ov_battle). It also fixes the operand order of `ox + p->x`.
 - A `lui`/`addiu` pair set just before a loop and used inside it: a local pointer to the table (`vt = D_800D8C88;`, func_800BB720).
 - A global loaded twice, `lhu` and then `lh`, round a store through a pointer: it is a struct member, so the store may change it
-  (func_800B2748@ov_battle, near miss).
+  (backColorTask@ov_battle, near miss).
 - Finish one sum, including its division, before starting the next: `x = (sum >> 2) / 1024;` in one statement
   (func_800A82C4, func_800A852C@ov_battle).
 - A retry loop whose result is used after it: `while (1) { D = f(); n = D; if (test on D) { use n; break; } }` puts the table
@@ -480,7 +480,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 - An argument computed in every switch arm, with the call after the switch, leaves `jal; nop` at the join (func_8002B8C0).
 - `move s0,zero` in a branch delay slot can be the first statement of the *else* arm (func_801D3CC0@ov_shop).
 - A scratchpad global read again after a pointer store: `lh` means it is a struct member (`extern struct { s16 v; } S asm("D_1F800010")`),
-  `volatile` gives `lhu` and shifts (func_800B0EE0@ov_battle).
+  `volatile` gives `lhu` and shifts (screenColorTask@ov_battle).
 
 ## Round 19
 
