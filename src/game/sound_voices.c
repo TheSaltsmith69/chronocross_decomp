@@ -42,17 +42,17 @@ void spuSetPitchModVoices(u32 voices) {
 }
 
 /* Values of one voice: volume; scale >> 7, 0: none, ... */
-void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale) {
+void voiceSetVolume(s32 voice, u32 left, u32 right, u32 scale) {
     u16 *p;
     if (scale != 0) {
-        l *= scale;
-        l >>= 7;
-        r *= scale;
-        r >>= 7;
+        left *= scale;
+        left >>= 7;
+        right *= scale;
+        right >>= 7;
     }
     p = SPU_VOICE(voice);
-    p[0] = l & 0x7FFF;
-    p[1] = r & 0x7FFF;
+    p[0] = left & 0x7FFF;
+    p[1] = right & 0x7FFF;
 }
 
 /* ... pitch, ... */

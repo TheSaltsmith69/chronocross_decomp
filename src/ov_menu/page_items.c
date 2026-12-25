@@ -74,35 +74,35 @@ INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_items", gLynxName);
 static const u8 fmt_801F23BC[] = "%3d";
 
 /* The list of characters on the item page, 12 lines at a time. */
-void itemDrawCharacters(s32 a, s32 b) {
+void itemDrawCharacters(s32 left, s32 top) {
     u8 buf[0x10];
     s32 i, z, y;
 
-    menuDrawPart(a, b, gMenuWindowParts[0], 0x8F, gOt + 5, 0, 0x808080);
-    menuDrawCursor(a - 8, b + gMenu.line[2] * 20 + 10, 1, gOt + 4);
+    menuDrawPart(left, top, gMenuWindowParts[0], 0x8F, gOt + 5, 0, 0x808080);
+    menuDrawCursor(left - 8, top + gMenu.line[2] * 20 + 10, 1, gOt + 4);
     if (gItemListTop + 12 < 0x2C) {
-        listArrowDraw(a + 0xE5, b + 0xE3, 0, 1, gMenuWindowParts[7]);
+        listArrowDraw(left + 0xE5, top + 0xE3, 0, 1, gMenuWindowParts[7]);
     }
     if (gItemListTop > 0) {
-        listArrowDraw(a + 0xE5, b + 0x12, 1, 0, gMenuWindowParts[7]);
+        listArrowDraw(left + 0xE5, top + 0x12, 1, 0, gMenuWindowParts[7]);
     }
     for (i = 0; i < 12; i++) {
         if (charIsAvailable(i + gItemListTop) != 0) {
             if (i + gItemListTop == 0 && (gSave.chars[0].element & 0x10)) {
                 s32 y = i * 20 + 8;
 
-                menuDrawText(gLynxName, a + 0x10, b + y, 0x808080);
+                menuDrawText(gLynxName, left + 0x10, top + y, 0x808080);
             } else {
                 s32 y = i * 20 + 8;
 
-                menuDrawName((u8 *)&gSave.names[i + gItemListTop], a + 0x10, b + y, 0x808080);
+                menuDrawName((u8 *)&gSave.names[i + gItemListTop], left + 0x10, top + y, 0x808080);
             }
             z = i * 20 + 10;
-            menuDrawPart(a + 0x74, b + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
+            menuDrawPart(left + 0x74, top + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
             formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].hp);
-            menuDrawDigitsWhite(a + 0x90, b + z, buf, gOt);
+            menuDrawDigitsWhite(left + 0x90, top + z, buf, gOt);
             formatText(buf, fmt_801F23BC, gSave.chars[i + gItemListTop].maxHp);
-            menuDrawDigitsWhite(a + 0xC0, b + z, buf, gOt);
+            menuDrawDigitsWhite(left + 0xC0, top + z, buf, gOt);
         }
     }
     if (gItemNamesDrawn < 12) {

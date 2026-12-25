@@ -35,12 +35,12 @@ extern s32 gNamePortraitY[];
 void nameShowPicture(void);
 void nameDrawDone(void);
 void nameLoop(s32 who);
-s32 nameGet(s32 a);
-s32 nameStore(s32 a);
+s32 nameGet(s32 character);
+s32 nameStore(s32 character);
 void nameCutSpaces(void);
 void nameMakeText(void);
 void nameDrawLines(s32 x, s32 y, s32 n, u32 *ot);
-s32 nameFrame(s32 a);
+s32 nameFrame(s32 character);
 void nameGreyPalette(void);
 void nameDrawLetter(s32 x, s32 y, FontLetter *letter, u32 *ot, s32 cy, s32 col);
 s32 nameDrawText(u8 *s, s32 x, s32 y, u32 col);
@@ -49,8 +49,8 @@ s32 nameUploadText(u8 *s, s32 pos);
 void nameDrawTilesSel(s32 x, s32 y, s32 n, s32 sel, s32 tile);
 void nameDrawTile(s32 x, s32 y, s32 n, s32 tile, u32 col);
 void nameDrawPart(s32 x, s32 y, void *parts, s32 n, u32 *ot, s32 blend, s32 col);
-void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c);
-void nameDrawButtons(s32 sel, u32 *ot, s32 f);
+void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 color);
+void nameDrawButtons(s32 sel, u32 *ot, s32 flags);
 void nameDrawBackground(u32 *ot);
 void nameDrawOrnament(s32 x, s32 y, s32 size, u32 *ot);
 void nameDrawModel(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, Model *model, u32 *unused, u32 rgb);
@@ -90,8 +90,8 @@ void nameToSjis(u8 *dst, u8 *src) {
     *dst = 0;
 }
 
-/* Let the player enter the name of character a. */
-void nameEntry(s32 a) {
+/* Let the player enter the name of a character. */
+void nameEntry(s32 character) {
     Resource *res;
     DrawBuffer *buffer;
 
@@ -116,7 +116,7 @@ void nameEntry(s32 a) {
     buffer->draw.g0 = 0x40;
     buffer->draw.b0 = 0x38;
     packetBuffersMake(0xBB80, 0);
-    nameLoadPortrait(a);
+    nameLoadPortrait(character);
     res = 0;
     while ((res = resourceFindNext(res, 0xE, 0x6F636564 /* deco */)) != 0) {
         gNameOrnament = resourceData(res);
@@ -153,9 +153,9 @@ void nameEntry(s32 a) {
     nameUploadText("\x81\x40\x81\x40\x81\x40\x81\x40\x81\x40", 0x40);
     DrawSync(0);
     gNameUploading = 0;
-    nameGet(a);
+    nameGet(character);
     nameMakeText();
-    nameLoop(a);
+    nameLoop(character);
     gPauseAllowed = 1;
 }
 
@@ -252,21 +252,21 @@ void nameLoop(s32 who) {
     packetBuffersFree();
 }
 
-/* Take the name character a has now, filled up with spaces. It does not return a value though declared so. */
-s32 nameGet(s32 a) {
+/* Take the name the character has now, filled up with spaces. It does not return a value though declared so. */
+s32 nameGet(s32 character) {
     s32 i, n;
     u8 *p;
     s32 v;
     s32 unused[6]; /* FAKE: unused stack slot */
 
     for (i = 0; i < 14; i++) {
-        gNameText[i] = gSave.names[a].b[i];
+        gNameText[i] = gSave.names[character].b[i];
     }
     for (i = 0; i < 6; i++) {
         gNameLetters[i] = 0;
     }
     n = 0;
-    p = gSave.names[a].b;
+    p = gSave.names[character].b;
     while (*p != 0) {
         if (*p < 0xF8) {
             gNameLetters[n++] = *p++;
@@ -280,8 +280,8 @@ s32 nameGet(s32 a) {
     }
 }
 
-/* Reject the two reserved names, else store the entered name for character a. */
-s32 nameStore(s32 a) {
+/* Reject the two reserved names, else store the entered name for the character. */
+s32 nameStore(s32 character) {
     u8 n1[5] = "4]ZYZ";       /* Crono */
     u8 n2[6] = "4S]ZYZ";      /* Chrono */
     u8 unused[0x18]; /* FAKE: unused stack slot */
@@ -311,7 +311,7 @@ s32 nameStore(s32 a) {
         return 1;
     }
     for (i = 0; i < 0xE; i++) {
-        gSave.names[a].b[i] = gNameText[i];
+        gSave.names[character].b[i] = gNameText[i];
     }
     return 0;
 }
@@ -392,7 +392,7 @@ void nameClear(void) {
 }
 
 /* Buttons and drawing for one picture; returns 1 when the name is accepted. */
-s32 nameFrame(s32 a) {
+s32 nameFrame(s32 character) {
     s32 x = 0x38, y = 0x168;
     s32 x1 = 0x78, y1 = 0x130;
     s32 x0 = 0x96, y0 = 0x32;
@@ -415,7 +415,7 @@ s32 nameFrame(s32 a) {
             if (gNameButton == 1) {
                 nameCutSpaces();
                 nameMakeText();
-                if (nameStore(a) == 0) {
+                if (nameStore(character) == 0) {
                     nameSound(8);
                     return 1;
                 }
@@ -428,7 +428,7 @@ s32 nameFrame(s32 a) {
                     }
                 }
             } else if (gNameButton == 2) {
-                nameGet(a);
+                nameGet(character);
                 nameMakeText();
             } else {
                 gNameOnButtons = 0;
@@ -1078,7 +1078,7 @@ void nameDrawSmallDigitsWhite(s32 x, s32 y, s32 text, s32 ot) {
 }
 
 /* Draw digits with the letters in the video memory. */
-void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
+void nameDrawFontDigits(s32 x, s32 y, u8 *text, u32 *ot, u32 color) {
     s32 w = 0x10;
     s32 h = 0x10;
     s32 n, row, i;
@@ -1086,16 +1086,16 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
     SPRT_16 *p;
     DR_TPAGE *t;
 
-    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * gNameBrightness / 128;
-    q = (CVECTOR *)&c;
+    ((CVECTOR *)&color)->r = ((CVECTOR *)&color)->r * gNameBrightness / 128;
+    q = (CVECTOR *)&color;
     q->g = q->g * gNameBrightness / 128;
     q->b = q->b * gNameBrightness / 128;
-    for (i = 0; *s != 0; i++) {
+    for (i = 0; *text != 0; i++) {
         row = 3;
-        if (*s >= '0' && *s <= '9') {
-            n = *s - '0';
+        if (*text >= '0' && *text <= '9') {
+            n = *text - '0';
             if (n >= 5) {
-                n = *s - '5';
+                n = *text - '5';
                 row = 4;
             }
             p = (SPRT_16 *)gPacket;
@@ -1103,15 +1103,15 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
             setSprt16(p);
             p->u0 = n * w;
             p->v0 = row * h;
-            p->r0 = c;
-            p->g0 = c >> 8;
-            p->b0 = c >> 16;
+            p->r0 = color;
+            p->g0 = color >> 8;
+            p->b0 = color >> 16;
             p->x0 = x + i * w;
             p->y0 = y;
             p->clut = 0x3231;
             AddPrim(ot, p);
         }
-        s++;
+        text++;
     }
     t = (DR_TPAGE *)gPacket;
     gPacket = (u8 *)(t + 1);
@@ -1120,16 +1120,16 @@ void nameDrawFontDigits(s32 x, s32 y, u8 *s, u32 *ot, u32 c) {
     AddPrim(ot, t);
 }
 
-/* Text b of table a: table 1 is the names in the save data, the others are in the archive. */
-u8 *nameArchiveText(s32 a, s32 b) {
+/* A text of a table: table 1 is the names in the save data, the others are in the archive. */
+u8 *nameArchiveText(s32 table, s32 number) {
     u8 *base = gTextArchive;
     u8 *t;
 
-    if (a == 1) {
-        return gSave.names[b].b;
+    if (table == 1) {
+        return gSave.names[number].b;
     }
-    t = base + ((s32 *)base)[a + 1];
-    return t + ((u16 *)t)[b];
+    t = base + ((s32 *)base)[table + 1];
+    return t + ((u16 *)t)[number];
 }
 
 /* Message n of a list. */
@@ -1175,18 +1175,18 @@ void nameDrawCursor(s32 x, s32 y, s32 flag, u32 *ot) {
 }
 
 /* The second byte of a color. */
-static __inline__ u8 ColG(u32 c) { return c >> 8; }
-static __inline__ u8 ColB(u32 c) { return c >> 16; }
+static __inline__ u8 ColG(u32 color) { return color >> 8; }
+static __inline__ u8 ColB(u32 color) { return color >> 16; }
 /* Draw a large portrait (0x80 x 0xE0 pixels) in two halves. */
-void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
+void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 color) {
     CVECTOR *q;
     SPRT *p, *o;
     DR_TPAGE *m;
     s32 k = i;
     u8 r, g, b;
 
-    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * gNameBrightness / 128;
-    q = (CVECTOR *)&c;
+    ((CVECTOR *)&color)->r = ((CVECTOR *)&color)->r * gNameBrightness / 128;
+    q = (CVECTOR *)&color;
     q->g = q->g * gNameBrightness / 128;
     q->b = q->b * gNameBrightness / 128;
     if (i >= 3) {
@@ -1209,9 +1209,9 @@ void nameDrawPortrait(s32 i, s32 x, s32 y, u32 *ot, u32 c) {
     o->u0 = 0x40;
     o->v0 = 0;
     p->w = 0x40;
-    r = ColB(c);
-    g = ColG(c);
-    b = c;
+    r = ColB(color);
+    g = ColG(color);
+    b = color;
     p->h = 0xE0;
     o->w = 0x40;
     o->h = 0xE0;
@@ -1238,7 +1238,7 @@ void nameDrawNeedle(s32 x, s32 y, s16 angle, u32 *ot) {
 }
 
 /* The needle turning to the chosen button, and the buttons. */
-void nameDrawButtons(s32 sel, u32 *ot, s32 f) {
+void nameDrawButtons(s32 sel, u32 *ot, s32 flags) {
     s32 t[3] = {-0x3E8, -0x4E0, -0x578};
     s32 i;
     s32 y;
@@ -1246,7 +1246,7 @@ void nameDrawButtons(s32 sel, u32 *ot, s32 f) {
     s32 n;
     s32 c;
 
-    if (f & 1) {
+    if (flags & 1) {
         if (sel != gNameNeedleButton) {
             y = (((t[sel] - gNameNeedleAngle) / 10) * gNameNeedleSteps) + gNameNeedleAngle;
             gNameNeedleAngle = y;

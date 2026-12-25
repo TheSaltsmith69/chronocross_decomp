@@ -396,7 +396,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
 }
 
 /* Load the three portraits, once those of the last file are out of the way. */
-void cardLoadPortraits(s32 a, s32 b, s32 c) {
+void cardLoadPortraits(s32 first, s32 second, s32 third) {
     if (gCardFileChanged != 0) {
         if (filesLoading() != 0) {
             if (gCardPortraitsStop == 0) {
@@ -408,18 +408,18 @@ void cardLoadPortraits(s32 a, s32 b, s32 c) {
             gCardFileChanged = 0;
             gCardPortraitsStop = 0;
             fileSetDirectory(5);
-            if (a != 0xFF) {
-                gCardPortraitLoads[0].file = a + 0x736;
+            if (first != 0xFF) {
+                gCardPortraitLoads[0].file = first + 0x736;
                 gCardPortraitLoads[0].dst = gCardPortraitFiles[0];
                 gCardPortraitsLeft++;
             }
-            if (b != 0xFF) {
-                gCardPortraitLoads[1].file = b + 0x736;
+            if (second != 0xFF) {
+                gCardPortraitLoads[1].file = second + 0x736;
                 gCardPortraitLoads[1].dst = gCardPortraitFiles[1];
                 gCardPortraitsLeft++;
             }
-            if (c != 0xFF) {
-                gCardPortraitLoads[2].file = c + 0x736;
+            if (third != 0xFF) {
+                gCardPortraitLoads[2].file = third + 0x736;
                 gCardPortraitLoads[2].dst = gCardPortraitFiles[2];
                 gCardPortraitsLeft++;
             }
@@ -1195,23 +1195,23 @@ s32 cardPage(s32 buffer) {
 }
 
 /* A stream of bits: start. */
-void bitsBegin(void *p) {
-    gBitsStart = p;
-    gBitsData = (u8 *)p + 4;
+void bitsBegin(void *data) {
+    gBitsStart = data;
+    gBitsData = (u8 *)data + 4;
     gBitsCount = 0;
 }
 
 /* End: put the length in front. */
-void bitsEnd(void *p) {
+void bitsEnd(void *unused) {
     *gBitsStart = gBitsCount;
     gBitsCount = 0;
 }
 
 /* Read n bits. */
-s32 bitsRead(s32 a) {
+s32 bitsRead(s32 count) {
     s32 r = 0;
     s32 sh = 0;
-    s32 n = a;
+    s32 n = count;
     s32 b, k, v, m;
 
     while (n > 0) {

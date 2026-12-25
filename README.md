@@ -85,7 +85,7 @@ them a RAM dump has loaded (see docs/overlays.md).
 
 Game code is built with **GCC 2.8.1 (PsyQ)** at `-O2 -G0`, piped through
 [maspsx](https://github.com/mkst/maspsx) and GNU `as`. Small functions in
-`src/game/main.c` match with both 2.8.0 and 2.8.1; 2.7.2 does not match.
+`src/game/` match with both 2.8.0 and 2.8.1; 2.7.2 does not match.
 Override with `make CC_VERSION=2.8.0`.
 
 ## Booting and tracing

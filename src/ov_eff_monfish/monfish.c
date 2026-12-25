@@ -416,7 +416,7 @@ void chainSwing2(ChainPoint *pts, s32 gap, s32 gravity, SVECTOR *anchor) {
 
 /* Move a chain whose end flies to the target: until the time is up the first point moves on in a straight line, then
  * it sticks to the target. The points between follow, first from the front, then from the back. */
-void chainShoot(ChainPoint *point, s32 a, s32 g, SVECTOR *t) {
+void chainShoot(ChainPoint *point, s32 gap, s32 gravity, SVECTOR *t) {
     VECTOR v;
     SVECTOR o;
     s32 i;
@@ -439,11 +439,11 @@ void chainShoot(ChainPoint *point, s32 a, s32 g, SVECTOR *t) {
     }
     for (i = 1; i < 0x3A; i++) {
         o = point[i].p;
-        point[i].p.vy += g * gFrames;
+        point[i].p.vy += gravity * gFrames;
         point[i].p.vx += point[i].v.vx * gFrames;
         point[i].p.vy += point[i].v.vy * gFrames;
         point[i].p.vz += point[i].v.vz * gFrames;
-        chainPullToPrev(point, a, i);
+        chainPullToPrev(point, gap, i);
         if (gFrames != 0) {
             point[i].v.vx = (point[i].p.vx - o.vx) / gFrames >> 1;
             point[i].v.vy = (point[i].p.vy - o.vy) / gFrames >> 1;
@@ -452,11 +452,11 @@ void chainShoot(ChainPoint *point, s32 a, s32 g, SVECTOR *t) {
     }
     for (i = 0x3A; i > 0; i--) {
         o = point[i].p;
-        point[i].p.vy += g * gFrames;
+        point[i].p.vy += gravity * gFrames;
         point[i].p.vx += point[i].v.vx * gFrames;
         point[i].p.vy += point[i].v.vy * gFrames;
         point[i].p.vz += point[i].v.vz * gFrames;
-        chainPullToNext(point, a, i);
+        chainPullToNext(point, gap, i);
     }
 }
 

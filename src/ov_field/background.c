@@ -146,13 +146,13 @@ void bgTilesJoin(void) {
 }
 
 /* Make a tile of the background from its three words in the file. */
-void bgTileMake(Tile *tile, u32 *d, s32 idx) {
+void bgTileMake(Tile *tile, u32 *words, s32 idx) {
     u32 w0, w1, w2;
     s32 h, x, y, cx, cy, u, v, tp, abr, w, st;
 
-    w0 = *d++;
-    w2 = d[1];
-    w1 = d[0];
+    w0 = *words++;
+    w2 = words[1];
+    w1 = words[0];
     h = w2 >> 16;
     x = w0 & 0xFFFF;
     y = w0 >> 16;

@@ -125,7 +125,7 @@ void swirlVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void swirlGroundVertex(SVECTOR *o, SVECTOR *v, s32 t);
 void actorSkinWeighted(Actor *actor, SVECTOR *out, CVECTOR *no);
 void actorDrawSkinned(Actor *actor, u32 *ot);
-void modelDrawSwirling(Model *model, u32 *a);
+void modelDrawSwirling(Model *model, u32 *ot);
 void swirlGroundDraw(SwirlGround *p, s32 ot);
 void swirlGroundDrawFT3(SVECTOR *vt, u16 cnt, FaceFT3 *f, s32 *ot);
 void swirlGroundDrawFogGT3(SVECTOR *vt, u16 cnt, FaceGT3 *f, s32 *ot);
@@ -544,7 +544,7 @@ void actorDrawSkinned(Actor *actor, u32 *ot) {
 }
 
 /* Draw a model whose vertices swirl into the middle. */
-void modelDrawSwirling(Model *model, u32 *a) {
+void modelDrawSwirling(Model *model, u32 *ot) {
     SVECTOR *old = model->verts;
     SVECTOR *buf = memAlloc(0x3E80, 1, 6);
     SVECTOR pad;
@@ -580,9 +580,9 @@ void modelDrawSwirling(Model *model, u32 *a) {
     SetRotMatrix(gCameraMatrix);
     SetTransMatrix(gCameraMatrix);
     if (gFogOn == 0) {
-        modelDrawNormal((Model *)model, a);
+        modelDrawNormal((Model *)model, ot);
     } else {
-        modelDrawFog(model, (s32)a);
+        modelDrawFog(model, (s32)ot);
     }
     model->verts = old;
     memFree(buf);

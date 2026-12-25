@@ -163,15 +163,16 @@ void actionClear(void) {
     gBattle.targets[0] = 0xFF;
 }
 
-/* A turn begins; a: of the party. The combo starts again if fighter or target are not those of last time. */
-void turnBegin(u8 a) {
+/* A turn begins; party: of one of the party. The combo starts again if fighter or target are not those of last
+ * time. */
+void turnBegin(u8 party) {
     u8 f = 0;
 
     actionClear();
     gBattle.idle = 1;
     gBattle.actionEnded = 0;
     gComboStarts = 0;
-    if (a != 0) {
+    if (party != 0) {
         gBattle.ncommands = -1;
         if (gBattle.broken == 0) {
             if (gBattle.fighter != gBattle.lastFighter) {
@@ -361,17 +362,17 @@ s32 gridNearestRow(s32 row, s32 up) {
     return a;
 }
 
-/* Can fighter a use element b now? Then its place goes to gPartnerPlaces[c]. */
-s32 gridCanUse(u8 a, u16 b, u8 c) {
+/* Can this fighter use the element now? Then its place goes to gPartnerPlaces[partner]. */
+s32 gridCanUse(u8 who, u16 element, u8 partner) {
     s16 r = 0;
-    Fighter *fighter = &gFighters[a];
-    FighterState *state = &gFighters[a].s;
+    Fighter *fighter = &gFighters[who];
+    FighterState *state = &gFighters[who].s;
     s32 i;
 
     for (i = 0; i < 80; i++) {
-        if (fighter->grid[i] == b) {
-            if (!(gFighters[a].gridState[i] & 0xC1)) {
-                gPartnerPlaces[c] = i;
+        if (fighter->grid[i] == element) {
+            if (!(gFighters[who].gridState[i] & 0xC1)) {
+                gPartnerPlaces[partner] = i;
                 r = 1;
             }
             break;
@@ -1350,12 +1351,12 @@ s32 partyCanAct(u8 member) {
     return r;
 }
 
-/* Next (a = 0) or previous (a = 1) party member that can act. */
-s32 partyNext(s32 k, u8 a) {
-    s32 i = k;
+/* Next (back = 0) or previous (back = 1) party member that can act. */
+s32 partyNext(s32 from, u8 back) {
+    s32 i = from;
     u8 n = 0;
 
-    switch (a) {
+    switch (back) {
     case 0:
         for (; n < 3; n++) {
             i++;
@@ -1381,25 +1382,25 @@ s32 partyNext(s32 k, u8 a) {
     }
     if (n == 3) {
         timePass();
-        i = k;
+        i = from;
     }
     return i;
 }
 
-/* Open box a at b, c with size d, e; 1 once it is open. */
-u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
-    HudBox *p = &gHudBoxes[a];
+/* Open a box at x, y with size w, h; 1 once it is open. */
+u8 boxOpenBy(u8 box, u16 x, u16 y, u16 w, u16 h, u8 grows, s32 speed) {
+    HudBox *p = &gHudBoxes[box];
     s32 r = 0;
 
     switch (p->state) {
     case 0: /* FAKE: the empty loops */
         do {
             do {
-                p->w = d;
-                p->h = e;
-                p->x = b;
-                p->y = c;
-                p->speed = g;
+                p->w = w;
+                p->h = h;
+                p->x = x;
+                p->y = y;
+                p->speed = speed;
                 if (p->w > p->h) {
                     p->stepW = 0x100;
                     p->stepH = (p->h << 8) / p->w;
@@ -1409,7 +1410,7 @@ u8 boxOpenBy(u8 a, u16 b, u16 c, u16 d, u16 e, u8 f, s32 g) {
                 }
                 p->nowW = 0;
                 p->nowH = 0;
-                p->grows = f;
+                p->grows = grows;
                 p->state = 1;
                 p->on = 1;
             } while (0);

@@ -86,9 +86,9 @@ void soundCopy(void *src, void *dst, u32 n) {
 }
 
 /* ... exchange. */
-void soundSwap(void *a, void *b, u32 n) {
-#define s ((u32 *)a)
-#define t ((u32 *)b)
+void soundSwap(void *one, void *other, u32 n) {
+#define s ((u32 *)one)
+#define t ((u32 *)other)
     u32 t0, t2, v0, v1;
     n >>= 2;
     for (; n >> 1; n -= 2, s += 2, t += 2) {

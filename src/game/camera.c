@@ -1169,8 +1169,8 @@ void cameraUse(void *m) {
 }
 
 /* Projection distance, from the next frame on. */
-void cameraSetLens(s32 h) {
-    gCameraLensNew = h;
+void cameraSetLens(s32 distance) {
+    gCameraLensNew = distance;
 }
 
 /* The task of a camera script. */

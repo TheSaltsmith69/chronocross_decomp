@@ -161,12 +161,12 @@ void menuSound(s32 sound) {
 }
 
 /* Turn the offsets of an archive into addresses. */
-u32 archiveToPointers(u32 *p) {
-    u32 n = p[0];
+u32 archiveToPointers(u32 *archive) {
+    u32 n = archive[0];
     u32 i;
 
     for (i = 0; i < n; i++) {
-        p[i + 1] = (u32)p + p[i + 1];
+        archive[i + 1] = (u32)archive + archive[i + 1];
     }
     return n;
 }

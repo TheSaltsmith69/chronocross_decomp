@@ -323,62 +323,62 @@ void partyModelUnready(s32 slot) {
     actorFileToOffsets(gCharSlots[slot].model);
 }
 
-/* Move the model and texture of b to a. */
-void partyModelMove(s32 a, s32 b) {
-    if (gParty[a] != 0xFF) {
-        partyModelUnready(a);
+/* Move the model and texture of one party member to another place. */
+void partyModelMove(s32 to, s32 from) {
+    if (gParty[to] != 0xFF) {
+        partyModelUnready(to);
     }
-    if (gParty[b] != 0xFF) {
-        partyModelUnready(b);
-        *(CharModel *)gCharSlots[a].model = *(CharModel *)gCharSlots[b].model;
-        vramMove(gCharSlots[b].x, gCharSlots[b].y, 0x40, 0x80, gCharSlots[a].x, gCharSlots[a].y);
-        vramMove(gCharSlots[b].clutX, gCharSlots[b].clutY, 0x100, 1, gCharSlots[a].clutX, gCharSlots[a].clutY);
-        partyModelReady(a);
+    if (gParty[from] != 0xFF) {
+        partyModelUnready(from);
+        *(CharModel *)gCharSlots[to].model = *(CharModel *)gCharSlots[from].model;
+        vramMove(gCharSlots[from].x, gCharSlots[from].y, 0x40, 0x80, gCharSlots[to].x, gCharSlots[to].y);
+        vramMove(gCharSlots[from].clutX, gCharSlots[from].clutY, 0x100, 1, gCharSlots[to].clutX, gCharSlots[to].clutY);
+        partyModelReady(to);
     }
 }
 
 /* Exchange them. */
-void partyModelsExchange(s32 a, s32 b) {
+void partyModelsExchange(s32 one, s32 other) {
     void *buf;
 
     buf = memAlloc(0x4000, 0, 2);
-    vramStore(gCharSlots[b].x, gCharSlots[b].y, 0x40, 0x80, buf);
-    vramMove(gCharSlots[a].x, gCharSlots[a].y, 0x40, 0x80, gCharSlots[b].x, gCharSlots[b].y);
-    vramLoad(gCharSlots[a].x, gCharSlots[a].y, 0x40, 0x80, buf);
-    vramStore(gCharSlots[b].clutX, gCharSlots[b].clutY, 0x100, 1, buf);
-    vramMove(gCharSlots[a].clutX, gCharSlots[a].clutY, 0x100, 1, gCharSlots[b].clutX, gCharSlots[b].clutY);
-    vramLoad(gCharSlots[a].clutX, gCharSlots[a].clutY, 0x100, 1, buf);
+    vramStore(gCharSlots[other].x, gCharSlots[other].y, 0x40, 0x80, buf);
+    vramMove(gCharSlots[one].x, gCharSlots[one].y, 0x40, 0x80, gCharSlots[other].x, gCharSlots[other].y);
+    vramLoad(gCharSlots[one].x, gCharSlots[one].y, 0x40, 0x80, buf);
+    vramStore(gCharSlots[other].clutX, gCharSlots[other].clutY, 0x100, 1, buf);
+    vramMove(gCharSlots[one].clutX, gCharSlots[one].clutY, 0x100, 1, gCharSlots[other].clutX, gCharSlots[other].clutY);
+    vramLoad(gCharSlots[one].clutX, gCharSlots[one].clutY, 0x100, 1, buf);
     memFree(buf);
     buf = memAlloc(0x8800, 0, 2);
-    *(CharModel *)buf = *(CharModel *)gCharSlots[b].model;
-    *(CharModel *)gCharSlots[b].model = *(CharModel *)gCharSlots[a].model;
-    *(CharModel *)gCharSlots[a].model = *(CharModel *)buf;
+    *(CharModel *)buf = *(CharModel *)gCharSlots[other].model;
+    *(CharModel *)gCharSlots[other].model = *(CharModel *)gCharSlots[one].model;
+    *(CharModel *)gCharSlots[one].model = *(CharModel *)buf;
     memFree(buf);
 }
 
 /* Exchange two characters of the party. */
-void partyExchange(s32 a, s32 b) {
+void partyExchange(s32 one, s32 other) {
     s32 t;
     u16 h;
 
-    if (gParty[b] != 0xFF) {
-        h = gSave.story[a + 0xB8];
-        gSave.story[a + 0xB8] = gSave.story[b + 0xB8];
-        gSave.story[b + 0xB8] = h;
+    if (gParty[other] != 0xFF) {
+        h = gSave.story[one + 0xB8];
+        gSave.story[one + 0xB8] = gSave.story[other + 0xB8];
+        gSave.story[other + 0xB8] = h;
         gScriptVars[0xB8] = gSave.story[0xB8];
         gScriptVars[0xB9] = gSave.story[0xB9];
         gScriptVars[0xBA] = gSave.story[0xBA];
-        partyModelUnready(b);
-        partyModelUnready(a);
-        partyModelsExchange(b, a);
-        partyModelReady(a);
-        partyModelReady(b);
-        t = gFieldMap.objects[gPartyObjects[b]].model2;
-        gFieldMap.objects[gPartyObjects[b]].model2 = gFieldMap.objects[gPartyObjects[a]].model2;
-        gFieldMap.objects[gPartyObjects[a]].model2 = t;
-        t = gFieldMap.objects[gPartyObjects[b]].state.bit.ownModel2;
-        gFieldMap.objects[gPartyObjects[b]].state.bit.ownModel2 = gFieldMap.objects[gPartyObjects[a]].state.bit.ownModel2;
-        gFieldMap.objects[gPartyObjects[a]].state.bit.ownModel2 = t;
+        partyModelUnready(other);
+        partyModelUnready(one);
+        partyModelsExchange(other, one);
+        partyModelReady(one);
+        partyModelReady(other);
+        t = gFieldMap.objects[gPartyObjects[other]].model2;
+        gFieldMap.objects[gPartyObjects[other]].model2 = gFieldMap.objects[gPartyObjects[one]].model2;
+        gFieldMap.objects[gPartyObjects[one]].model2 = t;
+        t = gFieldMap.objects[gPartyObjects[other]].state.bit.ownModel2;
+        gFieldMap.objects[gPartyObjects[other]].state.bit.ownModel2 = gFieldMap.objects[gPartyObjects[one]].state.bit.ownModel2;
+        gFieldMap.objects[gPartyObjects[one]].state.bit.ownModel2 = t;
     }
 }
 
@@ -391,19 +391,19 @@ void partyObjectRemove(s32 slot) {
     }
 }
 
-/* Put the object of a where that of b is. */
-void partyObjectPlaceAt(s32 a, s32 b) {
-    if (b == 0xFF || a == 0xFF) {
+/* Put the object of one party member where that of another is. */
+void partyObjectPlaceAt(s32 who, s32 at) {
+    if (at == 0xFF || who == 0xFF) {
         return;
     }
-    gFieldMap.objects[gPartyObjects[a]].x.w = gFieldMap.objects[gPartyObjects[b]].x.w;
-    gFieldMap.objects[gPartyObjects[a]].y.w = gFieldMap.objects[gPartyObjects[b]].y.w;
-    gFieldMap.objects[gPartyObjects[a]].z.w = gFieldMap.objects[gPartyObjects[b]].z.w;
-    gFieldMap.objects[gPartyObjects[a]].ground = gFieldMap.objects[gPartyObjects[b]].ground;
-    gFieldMap.objects[gPartyObjects[a]].triangle = gFieldMap.objects[gPartyObjects[b]].triangle;
-    gFieldMap.objects[gPartyObjects[a]].walkAngle = gFieldMap.objects[gPartyObjects[b]].walkAngle;
-    gFieldMap.objects[gPartyObjects[a]].angle = gFieldMap.objects[gPartyObjects[b]].angle;
-    gFieldMap.objects[gPartyObjects[a]].lookAngle = gFieldMap.objects[gPartyObjects[b]].lookAngle;
+    gFieldMap.objects[gPartyObjects[who]].x.w = gFieldMap.objects[gPartyObjects[at]].x.w;
+    gFieldMap.objects[gPartyObjects[who]].y.w = gFieldMap.objects[gPartyObjects[at]].y.w;
+    gFieldMap.objects[gPartyObjects[who]].z.w = gFieldMap.objects[gPartyObjects[at]].z.w;
+    gFieldMap.objects[gPartyObjects[who]].ground = gFieldMap.objects[gPartyObjects[at]].ground;
+    gFieldMap.objects[gPartyObjects[who]].triangle = gFieldMap.objects[gPartyObjects[at]].triangle;
+    gFieldMap.objects[gPartyObjects[who]].walkAngle = gFieldMap.objects[gPartyObjects[at]].walkAngle;
+    gFieldMap.objects[gPartyObjects[who]].angle = gFieldMap.objects[gPartyObjects[at]].angle;
+    gFieldMap.objects[gPartyObjects[who]].lookAngle = gFieldMap.objects[gPartyObjects[at]].lookAngle;
 }
 
 /* Command 7D: Take a character out of the party; those behind move up. */

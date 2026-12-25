@@ -416,14 +416,14 @@ void smithMakeForgeList(s16 *stock, s16 *list, s32 kind) {
 
 /* Make the list of the items of one kind that can be taken apart or sold, also those in use. It does not
  * return a value though declared so. */
-s32 smithMakeItemList(s16 *o, s32 m) {
+s32 smithMakeItemList(s16 *list, s32 m) {
     s32 v[4];
     s32 i, j, k, n, e;
 
     gSmithListLength = 0;
     e = -1;
     for (i = 0x17F; i >= 0; i--) {
-        o[i] = e;
+        list[i] = e;
     }
     for (i = 0; i < 0x180; i++) {
         if (gSave.items[i] != 0 && (gSmithItems[gSave.items[i]].kind & 0xF) == m) {
@@ -436,7 +436,7 @@ s32 smithMakeItemList(s16 *o, s32 m) {
                     continue;
                 }
             }
-            o[gSmithListLength] = gSave.items[i];
+            list[gSmithListLength] = gSave.items[i];
             gSmithListLength++;
         }
     }
@@ -461,13 +461,13 @@ s32 smithMakeItemList(s16 *o, s32 m) {
             for (j = 0; j < n; j++) {
                 if (v[j] != 0 && !(gSmithItems[v[j]].flags & 0x20)) {
                     for (k = 0; k < gSmithListLength; k++) {
-                        if (o[k] == v[j]) {
+                        if (list[k] == v[j]) {
                             break;
                         }
                     }
                     if (k == gSmithListLength) {
                         gSmithListLength++;
-                        o[k] = v[j];
+                        list[k] = v[j];
                     }
                 }
             }
@@ -505,18 +505,18 @@ void smithDrawNumber(s32 x, s32 y, s32 n, s32 col) {
 }
 
 /* Draw "needed / there"; needed = -1: a sign. */
-void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
+void smithDrawNeeded(s32 x, s32 y, s32 needed, s32 there, s32 color) {
     u8 buf[0x10];
 
-    if (a != -1) {
-        formatText(buf, gSmithFormat2, a);
-        shopDrawSmallDigits(x, y + 2, buf, c, gOt + 5);
+    if (needed != -1) {
+        formatText(buf, gSmithFormat2, needed);
+        shopDrawSmallDigits(x, y + 2, buf, color, gOt + 5);
     } else {
-        shopDrawPart(x + 2, y, gShopWindowParts[0], 0x9E, gOt + 5, 0, c);
+        shopDrawPart(x + 2, y, gShopWindowParts[0], 0x9E, gOt + 5, 0, color);
     }
-    shopDrawPart(x + 0x10, y, gShopWindowParts[0], 0x13, gOt + 5, 0, c);
-    formatText(buf, gSmithFormat2, b);
-    shopDrawSmallDigits(x + 0x18, y + 2, buf, c, gOt + 5);
+    shopDrawPart(x + 0x10, y, gShopWindowParts[0], 0x13, gOt + 5, 0, color);
+    formatText(buf, gSmithFormat2, there);
+    shopDrawSmallDigits(x + 0x18, y + 2, buf, color, gOt + 5);
 }
 
 /* The list of items to forge or take apart. */
@@ -566,8 +566,8 @@ loop: /* FAKE: a for loop gives other registers */
     }
 }
 
-/* The window with the materials of the chosen item; f: 0: just done, without the numbers needed. */
-void smithDrawMaterials(s32 f) {
+/* The window with the materials of the chosen item; showNeeded 0: just done, without the numbers needed. */
+void smithDrawMaterials(s32 showNeeded) {
     s32 i, n;
     s32 bx = 0xDC;
     s32 by = 0x20;
@@ -597,7 +597,7 @@ void smithDrawMaterials(s32 f) {
                 col = 0x303080;
             }
             shopDrawName(shopArchiveText(0, i) + 1, bx + x + 4, by + y + 0x10, 0x808080);
-            if (f == 0) {
+            if (showNeeded == 0) {
                 c = -1;
             }
             smithDrawNeeded(bx + x + 0x60, by + y + 0x10, c, m, col);
@@ -607,18 +607,18 @@ void smithDrawMaterials(s32 f) {
 }
 
 /* Weapon of a character. */
-s32 smithWeaponOf(s32 c) {
-    return gSave.chars[c].weapon;
+s32 smithWeaponOf(s32 character) {
+    return gSave.chars[character].weapon;
 }
 
 /* Armor of a character. */
-s32 smithArmorOf(s32 c) {
-    return gSave.chars[c].armor;
+s32 smithArmorOf(s32 character) {
+    return gSave.chars[character].armor;
 }
 
 /* Accessory n of a character. */
-s32 smithAccessoryOf(s32 c, s32 n) {
-    return gSave.chars[c].accessories[n];
+s32 smithAccessoryOf(s32 character, s32 n) {
+    return gSave.chars[character].accessories[n];
 }
 
 /* Can character n use this one? */
@@ -1225,7 +1225,7 @@ void smithSell(void) {
 }
 
 /* One frame of the smith; 1: leave. */
-s32 smithFrame(s32 a) {
+s32 smithFrame(s32 unused) {
     s32 x = 0x114;
     s32 y = 0x84;
 

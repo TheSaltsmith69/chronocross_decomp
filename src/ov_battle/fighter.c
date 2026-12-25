@@ -170,8 +170,8 @@ void fighterEnter(u8 n) {
 }
 
 /* Raise a value of a monster by a part of what the party is ahead: 0, 1/16, 1/8 or 1/4. */
-void monsterRaiseValue(u8 *p, u8 how) {
-    s16 v = *p;
+void monsterRaiseValue(u8 *value, u8 how) {
+    s16 v = *value;
 
     switch (how) {
     case 1:
@@ -186,7 +186,7 @@ void monsterRaiseValue(u8 *p, u8 how) {
     }
     if (v > 255)
         v = 255;
-    *p = v;
+    *value = v;
 }
 
 /* Make a monster stronger when the party is ahead of its level: four of its values. */
@@ -750,8 +750,8 @@ BattleAction *getBattleActionIfMore(void) {
     return 0;
 }
 
-/* Turn fighter a to b, or to where it looked at first if they are the same. */
-void fighterTurnTo(u8 a, u8 b) {
+/* Turn a fighter toward another one, or to where it looked at first if they are the same. */
+void fighterTurnTo(u8 turning, u8 toward) {
     SVECTOR *mark;
     MATRIX *matrix;
     FighterStates *e;
@@ -761,18 +761,18 @@ void fighterTurnTo(u8 a, u8 b) {
     FighterStates *g;
     s32 t;
 
-    e = &gFighterStates[a];
-    f = &gFighterStates[b];
+    e = &gFighterStates[turning];
+    f = &gFighterStates[toward];
     actor = e->s.actor;
     if ((u16)actor->signal != 8) {
-        if (a != b) {
+        if (turning != toward) {
             e->s.actor->rot.vy = ratan2(actor->pos.vx - f->s.actor->pos.vx, actor->pos.vz - f->s.actor->pos.vz);
         } else {
             actor->rot.vy = e->s.homeAngle << 6;
         }
         t = (u16)e->s.actor->rot.vy & 0xFFF;
         e->s.angle = t / 64;
-        g = &gFighterStates[b];
+        g = &gFighterStates[toward];
         getMark(f->s.actor, 0, &mark, &matrix);
         v = &g->s.lookPoint;
         *v = *mark;

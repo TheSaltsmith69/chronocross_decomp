@@ -1482,10 +1482,10 @@ void objectSizeFromModel(Actor *, FieldObject *);
 Actor *actorMakeFixed(void *model, s32);
 void evCharModelWait(void);
 void evPartyAddWait(void);
-void partyModelMove(s32 a, s32 b);
-void partyModelsExchange(s32 a, s32 b);
+void partyModelMove(s32 to, s32 from);
+void partyModelsExchange(s32 one, s32 other);
 void partyObjectRemove(s32 slot);
-void partyObjectPlaceAt(s32 a, s32 b);
+void partyObjectPlaceAt(s32 who, s32 at);
 void evPartyRemove(void);
 void evIfOnGround(void);
 void evIfNear(void);
@@ -1871,8 +1871,8 @@ void rectCorners(SVECTOR *v, s32 x, s32 y, s32 w, s32 h);
 void glyphToPicture(void *dst, Glyph *glyph, s32);
 void drawAndVblankWait(void);
 void vramClear(s32 x, s32 y, s32 w, s32 h);                  /* clear part of the VRAM */
-void vramStore(s32 x, s32 y, s32 w, s32 h, void *p);         /* VRAM to memory */
-void vramLoad(s32 x, s32 y, s32 w, s32 h, void *p);          /* memory to VRAM */
+void vramStore(s32 x, s32 y, s32 w, s32 h, void *dst);         /* VRAM to memory */
+void vramLoad(s32 x, s32 y, s32 w, s32 h, void *src);          /* memory to VRAM */
 void settingsUse(s32);
 void timToVram(void *tim, s32 clutX, s32 clutY, s32 x, s32 y);       /* upload a texture */
 void columnActive(void);

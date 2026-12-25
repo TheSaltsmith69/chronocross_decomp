@@ -731,39 +731,39 @@ void shopDrawSmallDigitsWhite(s32 x, s32 y, u8 *s, void *ot) {
 }
 
 /* Draw digits with the font's letters. */
-void shopDrawFontDigits(s32 x, s32 y, u8 *s, void *w, s32 c) {
+void shopDrawFontDigits(s32 x, s32 y, u8 *text, void *w, s32 color) {
     s32 n = 0;
     FontLetter *letter;
     CVECTOR *p;
     s32 t;
 
-    *(u8 *)&c = (*(u8 *)&c * gShopBrightness) / 128;
-    p = (CVECTOR *)&c;
+    *(u8 *)&color = (*(u8 *)&color * gShopBrightness) / 128;
+    p = (CVECTOR *)&color;
     p->g = (p->g * gShopBrightness) / 128;
     p->b = (p->b * gShopBrightness) / 128;
-    while (*s != 0) {
-        if (*s >= '0' && *s <= '9') {
-            letter = (FontLetter *)(gMenuFont->letters[*s - 0x29] + (s32)gMenuFont);
-            shopDrawLetter(x + n + 4, y, letter, gOt + 5, 0, c);
+    while (*text != 0) {
+        if (*text >= '0' && *text <= '9') {
+            letter = (FontLetter *)(gMenuFont->letters[*text - 0x29] + (s32)gMenuFont);
+            shopDrawLetter(x + n + 4, y, letter, gOt + 5, 0, color);
             t = n + 2;
             n = t + (letter->x + letter->w);
         } else {
             n += 9;
         }
-        s++;
+        text++;
     }
 }
 
-/* Text b of group a in the archive, group 1: name of a character. */
-u8 *shopArchiveText(s32 a, s32 b) {
+/* A text of a table in the archive, table 1: name of a character. */
+u8 *shopArchiveText(s32 table, s32 number) {
     u8 *base = gTextArchive;
     u8 *t;
 
-    if (a == 1) {
-        return gSave.names[0].b + b * 16;
+    if (table == 1) {
+        return gSave.names[0].b + number * 16;
     }
-    t = base + ((s32 *)base)[a + 1];
-    return t + ((u16 *)t)[b];
+    t = base + ((s32 *)base)[table + 1];
+    return t + ((u16 *)t)[number];
 }
 
 /* Message n. */
@@ -819,15 +819,15 @@ static __inline__ u8 ColB(u32 c) {
 }
 
 /* Draw a large portrait (0x80 x 0xE0 pixels), in the order b, g, r; not used. */
-void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
+void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 color) {
     CVECTOR *q;
     SPRT *p, *o;
     DR_TPAGE *m;
     s32 k = i;
     u8 r, g, b;
 
-    ((CVECTOR *)&c)->r = (((CVECTOR *)&c)->r * gShopBrightness) / 128;
-    q = (CVECTOR *)&c;
+    ((CVECTOR *)&color)->r = (((CVECTOR *)&color)->r * gShopBrightness) / 128;
+    q = (CVECTOR *)&color;
     q->g = (q->g * gShopBrightness) / 128;
     q->b = (q->b * gShopBrightness) / 128;
     if (i >= 3) {
@@ -850,9 +850,9 @@ void shopDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
     o->u0 = 0x40;
     o->v0 = 0;
     p->w = 0x40;
-    r = ColB(c);
-    g = ColG(c);
-    b = c;
+    r = ColB(color);
+    g = ColG(color);
+    b = color;
     p->h = 0xE0;
     o->w = 0x40;
     o->h = 0xE0;
@@ -874,8 +874,8 @@ void shopDrawNeedle(s32 x, s32 y, s16 angle, void *ot) {
     shopDrawModel(x, y, 0x1000, angle, 0, 0, gShopNeedle, ot, 0x707070);
 }
 
-/* The column on the right: fl & 1: buy or sell with the needle on line a, fl & 4: two numbers, time and money. */
-void shopDrawColumn(s32 a, void *pri, s32 fl) {
+/* The column on the right: fl & 1: buy or sell with the needle on a line, fl & 4: two numbers, time and money. */
+void shopDrawColumn(s32 line, void *pri, s32 fl) {
     Angles tb = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
@@ -885,17 +885,17 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     s32 i, y, base, cnt, col, sec, min, hr, lo, mid, hi;
 
     if (fl & 1) {
-        if (a != gShopNeedleLine) {
-            y = ((tb.w[a] - gShopNeedleAngle) / 10) * gShopNeedleSteps + gShopNeedleAngle;
+        if (line != gShopNeedleLine) {
+            y = ((tb.w[line] - gShopNeedleAngle) / 10) * gShopNeedleSteps + gShopNeedleAngle;
             gShopNeedleAngle = y;
             if (gShopNeedleSteps < 10) {
                 gShopNeedleSteps++;
             } else {
                 gShopNeedleSteps = 0;
-                gShopNeedleLine = a;
+                gShopNeedleLine = line;
             }
         } else {
-            y = tb.w[a];
+            y = tb.w[line];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (gColumnIsActive == 0) {
@@ -907,7 +907,7 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
         shopDrawNeedle(0x1BE, 0x16F, (s16)y, gOt + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
-            if (i == a) {
+            if (i == line) {
                 col = 0x4E77;
             }
             shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);
@@ -965,8 +965,8 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     }
 }
 
-/* The same with the three lines of the smith; b: 0: what to do, 1: the kinds of item. */
-void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
+/* The same with the three lines of the smith; page 0: what to do, 1: the kinds of item. */
+void smithDrawColumn(s32 line, s32 page, void *pri, s32 fl) {
     Angles tb = gShopNeedleAngles;
     u8 buf[0x10];
     u8 b1[8];
@@ -976,18 +976,18 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     s32 i, y, col, base, cnt, hr, min, sec, lo, mid, hi, n;
 
     if (fl & 1) {
-        if (a != gSmithNeedleLine) {
-            n = (tb.w[a] - gSmithNeedleAngle) / 10;
+        if (line != gSmithNeedleLine) {
+            n = (tb.w[line] - gSmithNeedleAngle) / 10;
             y = n * gSmithNeedleSteps + gSmithNeedleAngle;
             gSmithNeedleAngle = y;
             if (gSmithNeedleSteps < 10) {
                 gSmithNeedleSteps++;
             } else {
                 gSmithNeedleSteps = 0;
-                gSmithNeedleLine = a;
+                gSmithNeedleLine = line;
             }
         } else {
-            y = tb.w[a];
+            y = tb.w[line];
         }
         shopDrawOrnament(0x1BE, 0x16F, 0x800, pri);
         if (gColumnIsActive == 0) {
@@ -995,14 +995,14 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
         }
         base = 0x97;
         cnt = 3;
-        if (b == 0) {
+        if (page == 0) {
             base = 0x94;
         }
         shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], 0x8B, pri, 0, 0x808080);
         shopDrawNeedle(0x1BE, 0x16F, (s16)y, gOt + 4);
         for (i = 0; i < cnt; i++) {
             col = 0x808080;
-            if (i == a) {
+            if (i == line) {
                 col = 0x4E77;
             }
             shopDrawPart(0x1BE, 0x16F, gShopWindowParts[0], base + i, pri, 0, col);

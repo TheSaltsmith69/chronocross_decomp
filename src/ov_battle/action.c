@@ -16,9 +16,9 @@ void hitClear(void) {
     gHit.partners[1] = 0xFF;
     gHit.partners[0] = 0xFF;
 }
-/* What a hit needs of the target (a: 1) or of who acts (a: 0): attack, defense, ... with equipment, status and colors.
- * A percentage is always rounded up. */
-void hitGather(u8 a) {
+/* What a hit needs of the target (ofTarget 1) or of who acts (0): attack, defense, ... with equipment, status and
+ * colors. A percentage is always rounded up. */
+void hitGather(u8 ofTarget) {
     s32 i, c, n, d;
     s16 v;
     s16 k;
@@ -26,7 +26,7 @@ void hitGather(u8 a) {
     Character *p;
     FighterStats *q;
 
-    if (a) {
+    if (ofTarget) {
         u8 *z;
         Fighter *r;
         Character *p;
@@ -211,9 +211,9 @@ void statusCombineAll(void) {
     }
 }
 
-/* Lock the elements of the colors that a status of c forbids. */
-s32 lockElementsByStatus(s32 c) {
-    u8 a = c;
+/* Lock the elements of the colors that a status of the fighter forbids. */
+s32 lockElementsByStatus(s32 who) {
+    u8 a = who;
     s32 i, j;
     u8 color;
 
@@ -238,8 +238,8 @@ s32 lockElementsByStatus(s32 c) {
     }
 }
 
-/* Chances of the three attacks: attack 1 to 3 raise them in a combo, a: a new one begins. */
-void comboChances(u8 a) {
+/* Chances of the three attacks: attack 1 to 3 raise them in a combo; begins: a new combo. */
+void comboChances(u8 begins) {
     s16 e[3];
     s32 i, j;
     u8 k = gComboGoesOn;
@@ -247,7 +247,7 @@ void comboChances(u8 a) {
     if (gCommands[0].kind & 0x7FFF) {
         return;
     }
-    if (a != 0) {
+    if (begins != 0) {
         gBattle.comboBonus[0] = 0;
     } else {
         if (k != 0) {
@@ -659,7 +659,7 @@ u8 trapCatches(void) {
 }
 
 /* The partners of an element of several characters; it is used up for all of them. */
-void findTechPartners(u16 a) {
+void findTechPartners(u16 element) {
     s32 i, j, k;
     u8 c;
 
@@ -672,7 +672,7 @@ void findTechPartners(u16 a) {
                 gBattleChars[j].effect = gBattleChars[gBattle.caster].effect;
                 gBattleChars[j].color = gBattleChars[gBattle.caster].color;
                 for (k = 0; k < 0x50; k++) {
-                    if (gStartGrids[j][k] == a) {
+                    if (gStartGrids[j][k] == element) {
                         gFighters[j].gridState[k] |= 1;
                         break;
                     }

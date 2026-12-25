@@ -896,7 +896,7 @@ void moveUvUpFT3(ActorFT3 *, s32 n, u16 add);
 void moveUvUpFT4(ActorFT4 *, s32 n, u16 add);
 
 /* Its texture is v lines lower in the texture page, ... */
-void actorFileMoveUvDown(void *file, s32 u, u16 v) {
+void actorFileMoveUvDown(void *file, s32 unused, u16 v) {
     FOR_TEXTURED(file, moveUvDownFT3, moveUvDownFT4);
 }
 
@@ -923,7 +923,7 @@ void moveUvDownFT4(ActorFT4 *prim, s32 n, u16 add) {
 }
 
 /* ... or higher. */
-void actorFileMoveUvUp(void *file, s32 u, u16 v) {
+void actorFileMoveUvUp(void *file, s32 unused, u16 v) {
     FOR_TEXTURED(file, moveUvUpFT3, moveUvUpFT4);
 }
 

@@ -713,11 +713,11 @@ void pipTakeMostUsedColor(void) {
     colorFighters[gHitWho].color = ((s32 (*)())fighterBit)((u8)k);
 }
 
-/* Another tech on level a of the grid. */
-void pipSetTech(s16 a) {
-    gStartGrids[gHit.who][a * 10 + 7] = (gStartGrids[gHit.who][a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - a / 2)];
-    gFighters[gHit.who].grid[a * 10 + 7] = (gFighters[gHit.who].grid[a * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - a / 2)];
-    gFighters[gHit.who].gridState[a * 10 + 7] &= 0xFFFE;
+/* Another tech on a level of the grid. */
+void pipSetTech(s16 level) {
+    gStartGrids[gHit.who][level * 10 + 7] = (gStartGrids[gHit.who][level * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - level / 2)];
+    gFighters[gHit.who].grid[level * 10 + 7] = (gFighters[gHit.who].grid[level * 10 + 7] & 0xFE00) | gPipTechs[(gHit.element->power - 0x2B) * 3 - (1 - level / 2)];
+    gFighters[gHit.who].gridState[level * 10 + 7] &= 0xFFFE;
 }
 
 /* 0x2D: Pip takes another form: element->power is the character, from 0x2B on. */

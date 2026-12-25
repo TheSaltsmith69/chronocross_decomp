@@ -66,23 +66,23 @@ u16 aiChoosePart(BattleScript *script) {
     return script->pc[j];
 }
 
-/* The n arguments of a command. k 0, 1: a word each, 2, 3: first a byte; where the bit in m (k 0, 3) or bit 15 (k 1, 2)
- * is set it is the number itself, otherwise a variable. */
-void aiGetArgs(u8 *s, u8 n, u8 m, u8 k) {
+/* The arguments of a command. kind 0, 1: a word each, 2, 3: first a byte; where the bit in isNumber (kind 0, 3) or
+ * bit 15 (kind 1, 2) is set it is the number itself, otherwise a variable. */
+void aiGetArgs(u8 *code, u8 count, u8 isNumber, u8 kind) {
     s32 i;
     s16 v;
 
-    for (i = 0; i < n; i++) {
-        switch (k) {
+    for (i = 0; i < count; i++) {
+        switch (kind) {
         case 0:
-            if ((m << i) & 0x80) {
-                gBattleScripts->args[i] = s[i * 2 + 1] + (s[i * 2 + 2] << 8);
+            if ((isNumber << i) & 0x80) {
+                gBattleScripts->args[i] = code[i * 2 + 1] + (code[i * 2 + 2] << 8);
             } else {
-                gBattleScripts->args[i] = gBattleScripts->vars[varOf(s + i * 2)];
+                gBattleScripts->args[i] = gBattleScripts->vars[varOf(code + i * 2)];
             }
             break;
         case 1:
-            v = s[i * 2 + 1] + (s[i * 2 + 2] << 8);
+            v = code[i * 2 + 1] + (code[i * 2 + 2] << 8);
             if (v & 0x8000) {
                 gBattleScripts->args[i] = v & 0x7FFF;
             } else {
@@ -90,8 +90,8 @@ void aiGetArgs(u8 *s, u8 n, u8 m, u8 k) {
             }
             break;
         case 2:
-            gBattleScripts->args[0] = s[1];
-            v = s[i * 2 + 2] + (s[i * 2 + 3] << 8);
+            gBattleScripts->args[0] = code[1];
+            v = code[i * 2 + 2] + (code[i * 2 + 3] << 8);
             if (v & 0x8000) {
                 gBattleScripts->args[i + 1] = v & 0x7FFF;
             } else {
@@ -99,11 +99,11 @@ void aiGetArgs(u8 *s, u8 n, u8 m, u8 k) {
             }
             break;
         case 3:
-            gBattleScripts->args[0] = s[1];
-            if ((m << i) & 0x80) {
-                gBattleScripts->args[i + 1] = s[i * 2 + 2] + (s[i * 2 + 3] << 8);
+            gBattleScripts->args[0] = code[1];
+            if ((isNumber << i) & 0x80) {
+                gBattleScripts->args[i + 1] = code[i * 2 + 2] + (code[i * 2 + 3] << 8);
             } else {
-                gBattleScripts->args[i + 1] = gBattleScripts->vars[varOf(s + i * 2 + 1)];
+                gBattleScripts->args[i + 1] = gBattleScripts->vars[varOf(code + i * 2 + 1)];
             }
             break;
         }
@@ -624,17 +624,18 @@ u8 aiOrder(s32 me, u8 *op) {
     return gCommandLengths[op[0]];
 }
 
-/* Read a value of fighter a: where & 0x1FF: which, 0x1000: in FighterState, 0x2000: in FighterStats, 0x4000: a halfword. */
-u16 readFighterValue(u8 a, s32 where) {
-    u8 *p = (u8 *)&gFighters[a];
+/* Read a value of a fighter: where & 0x1FF: which, 0x1000: in FighterState, 0x2000: in FighterStats, 0x4000: a
+ * halfword. */
+u16 readFighterValue(u8 fighter, s32 where) {
+    u8 *p = (u8 *)&gFighters[fighter];
     u8 *q;
     s16 v;
 
     if (where & 0x2000) {
-        p = (u8 *)&gFighters[a].stats;
+        p = (u8 *)&gFighters[fighter].stats;
     }
     if (where & 0x1000) {
-        p = (u8 *)&gFighters[a].s;
+        p = (u8 *)&gFighters[fighter].s;
     }
     q = p + (where & 0x1FF);
     v = q[0];
@@ -665,19 +666,19 @@ u8 aiReadFighter(s32 me, u8 *op) {
 }
 
 /* The same to write it. */
-void writeFighterValue(u8 a, s32 where, s32 v) {
-    u8 *p = (u8 *)&gFighters[a];
-    s16 low = v;
+void writeFighterValue(u8 fighter, s32 where, s32 value) {
+    u8 *p = (u8 *)&gFighters[fighter];
+    s16 low = value;
 
     if (where & 0x2000) {
-        p = (u8 *)&gFighters[a].stats;
+        p = (u8 *)&gFighters[fighter].stats;
     }
     if (where & 0x1000) {
-        p = (u8 *)&gFighters[a].s;
+        p = (u8 *)&gFighters[fighter].s;
     }
     p[where & 0x1FF] = low;
     if (where & 0x4000) {
-        p[(where & 0x1FF) + 1] = (u32)v >> 8;
+        p[(where & 0x1FF) + 1] = (u32)value >> 8;
     }
 }
 
@@ -691,8 +692,9 @@ u8 aiWriteFighter(s32 me, u8 *op) {
     return gCommandLengths[op[0]];
 }
 
-/* Somebody at random who can be a target: of the party (a: 0) or of the monsters, b: anybody but b - 1, c: only monsters. */
-u8 randomTarget(u8 a, u8 b, u8 c) {
+/* Somebody at random who can be a target: of the party (monsters 0) or of the monsters; except: not the
+ * fighter except - 1; onlyMonsters: no one of the party. */
+u8 randomTarget(u8 monsters, u8 except, u8 onlyMonsters) {
     u8 m[9];
     u8 i, n, t, ex;
     u16 lo, hi;
@@ -700,17 +702,17 @@ u8 randomTarget(u8 a, u8 b, u8 c) {
     for (i = 0; i < 9; i++) {
         m[i] = 0;
     }
-    if (b) {
-        ex = b - 1;
+    if (except) {
+        ex = except - 1;
         lo = 3;
-        if (!c) {
+        if (!onlyMonsters) {
             lo = 0;
         }
         hi = 8;
         m[ex] = 1;
     } else {
         ex = 0xFF;
-        if (a) {
+        if (monsters) {
             lo = 3;
             hi = 8;
             for (i = 0; i < 3; i++) {
@@ -794,10 +796,10 @@ u16 targetCharacter(s32 character) {
 }
 
 /* Somebody at random of another team. */
-u16 randomOfOtherTeam(u8 k) {
+u16 randomOfOtherTeam(u8 me) {
     u16 r = 0;
     u8 go = 1;
-    u8 a = gBattleScripts->scripts[k + 1]->team;
+    u8 a = gBattleScripts->scripts[me + 1]->team;
 
     while (go) {
         s32 n = (u16)randomRange(0, 9);
@@ -816,8 +818,8 @@ u16 randomOfOtherTeam(u8 k) {
     return r;
 }
 
-/* Somebody at random of team a. */
-u16 randomOfTeam(u8 a) {
+/* Somebody at random of a team. */
+u16 randomOfTeam(u8 team) {
     u16 r = 0;
     u8 go = 1;
 
@@ -828,7 +830,7 @@ u16 randomOfTeam(u8 a) {
         if (hasFighterBit(gStartFighters, m) && fighterIsAlive(m)) {
             BattleScript *script = gBattleScripts->scripts[n + 1];
 
-            if (a == script->team) {
+            if (team == script->team) {
                 n = script->fighter;
                 r = fighterBit(n);
                 break;
@@ -840,18 +842,18 @@ u16 randomOfTeam(u8 a) {
 
 /* Targets: 0, 16: one of the party, of the monsters, 1, 36: all of them, 23, 27: one that is down, 24, 25: anybody
  * else, 28: of another team, 29 to 35: of a team, 37: as 0, but anybody else when confused, from 0x80 on: a character. */
-u16 chooseTargets(u8 a, u8 b) {
+u16 chooseTargets(u8 kind, u8 me) {
     u16 r;
     u8 t;
 
-    if (a >= 0x50) {
-        t = a - 0x80;
-        a = 0x1A;
+    if (kind >= 0x50) {
+        t = kind - 0x80;
+        kind = 0x1A;
     }
-    switch (a) {
+    switch (kind) {
     case 0:
     case 16:
-        r = fighterBit(randomTarget(a >> 4, 0, 0));
+        r = fighterBit(randomTarget(kind >> 4, 0, 0));
         break;
     case 1:
         r = allOfSide(0);
@@ -861,7 +863,7 @@ u16 chooseTargets(u8 a, u8 b) {
         break;
     case 24:
     case 25:
-        r = fighterBit(randomTarget(0, b + 1, a - 0x18));
+        r = fighterBit(randomTarget(0, me + 1, kind - 0x18));
         break;
     case 26:
         r = targetCharacter(t);
@@ -870,7 +872,7 @@ u16 chooseTargets(u8 a, u8 b) {
         r = firstDown(0);
         break;
     case 28:
-        r = randomOfOtherTeam(b);
+        r = randomOfOtherTeam(me);
         break;
     case 29:
     case 30:
@@ -879,16 +881,16 @@ u16 chooseTargets(u8 a, u8 b) {
     case 33:
     case 34:
     case 35:
-        r = randomOfTeam(a - 0x1D);
+        r = randomOfTeam(kind - 0x1D);
         break;
     case 36:
         r = allOfSide(1);
         break;
     case 37:
-        if (!(gFighters[b].s.status & STATUS_CONFUSED)) {
+        if (!(gFighters[me].s.status & STATUS_CONFUSED)) {
             r = fighterBit(randomTarget(0, 0, 0));
         } else {
-            r = fighterBit(randomTarget(0, b + 1, 0));
+            r = fighterBit(randomTarget(0, me + 1, 0));
         }
         break;
     }
@@ -1139,17 +1141,17 @@ void aiNopB8(void) {
 void aiNop47(void) {
 }
 
-/* Move by the argument along the y axis (above 0: down) in 10 steps, or (c: 1) the same way back. */
-s32 moveYInSteps(s32 me, u8 *op, u8 c) {
+/* Move by the argument along the y axis (above 0: down) in 10 steps, or (back: 1) the same way back. */
+s32 moveYInSteps(s32 me, u8 *op, u8 back) {
     s32 r = 0;
 
     switch (gBattleScripts->scripts[me]->moves) {
     case 0:
-        gBattleScripts->scripts[me]->moveHow = c + 1;
+        gBattleScripts->scripts[me]->moveHow = back + 1;
         gBattleScripts->scripts[me]->moves = 1;
         gBattleScripts->scripts[me]->moved = 0;
         gBattleScripts->scripts[me]->stepsLeft = 10;
-        if (c == 0) {
+        if (back == 0) {
             aiGetArgs(op, 1, op[3], 0);
             gBattleScripts->scripts[me]->moveStep = (s16)(gBattleScripts->args[0] / 10) << 12;
             gBattleScripts->scripts[me]->moveDown = 1;
@@ -1371,8 +1373,8 @@ u8 aiLockPlayer(s32 me, u8 *op) {
     return gCommandLengths[op[0]];
 }
 
-/* Targets for an element that is chosen at random; b: only of the party, c: who acts. */
-u16 randomElementTargets(u8 a, u8 b, u8 c) {
+/* Targets for an element that is chosen at random; party: only of the party, me: who acts. */
+u16 randomElementTargets(u8 targets, u8 party, u8 me) {
     u8 m[9];
     s32 i;
     s32 lo, hi;
@@ -1387,7 +1389,7 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
         i--;
         p--;
     } while (i >= 0);
-    if (b) {
+    if (party) {
         lo = 0;
         hi = 2;
     } else {
@@ -1395,10 +1397,10 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
         hi = 8;
     }
     r = 0;
-    if (!(a & 0x10)) {
+    if (!(targets & 0x10)) {
         do {
             n = randomRange((u16)lo, (u16)hi);
-            if (fighterIsAlive(n) && c != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.noTarget == 0) {
+            if (fighterIsAlive(n) && me != n && hasFighterBit(gTakingPart, n) && gFighters[n].s.noTarget == 0) {
                 r = fighterBit(n);
                 goto end;
             }
@@ -1409,7 +1411,7 @@ u16 randomElementTargets(u8 a, u8 b, u8 c) {
         } while (!t);
         r = 0xFFFF;
     } else {
-        if (b) {
+        if (party) {
             lo = 0;
             hi = 3;
         } else {
@@ -1426,10 +1428,10 @@ end:
     return r;
 }
 
-/* Choose an element of the grid of fighter c at random that is not used up, and targets for it. */
-u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
+/* Choose an element of a fighter's grid at random that is not used up, and targets for it. */
+u8 chooseRandomElement(s32 me, u8 *op, u8 fighterNumber, u8 d, s32 f) {
     u16 m[8];
-    u8 t = c;
+    u8 t = fighterNumber;
     Fighter *fighter;
     s32 i, k, r;
     s16 n, h;
@@ -1439,7 +1441,7 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
 
     if (f & 0xFF)
         t = f;
-    fighter = &gFighters[c];
+    fighter = &gFighters[fighterNumber];
     if (d)
         n = 7;
     else
@@ -1456,8 +1458,8 @@ u8 chooseRandomElement(s32 me, u8 *op, u8 c, u8 d, s32 f) {
             i = k;
             r = i / 10;
             if (hasFighterBit(m[r], i % 10)) {
-                h = gStartGrids[c][k];
-                id = gStartGrids[c][k];
+                h = gStartGrids[fighterNumber][k];
+                id = gStartGrids[fighterNumber][k];
                 element = &gBattleElements[h];
                 if (h < 0x7E && element->users[0] == 0xFF && !(element->flags & 0x44) && !(element->target & 0x41)) {
                     res = randomElementTargets(element->target, d, t);

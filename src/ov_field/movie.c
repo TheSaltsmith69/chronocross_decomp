@@ -132,26 +132,26 @@ void vramMove(s32 x, s32 y, s32 w, s32 h, s32 toX, s32 toY) {
 }
 
 /* Copy a part of the VRAM to memory. */
-void vramStore(s32 x, s32 y, s32 w, s32 h, void *p) {
+void vramStore(s32 x, s32 y, s32 w, s32 h, void *dst) {
     RECT r;
 
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    StoreImage(&r, p);
+    StoreImage(&r, dst);
     DrawSync(0);
 }
 
 /* Copy a part of the VRAM back from memory. */
-void vramLoad(s32 x, s32 y, s32 w, s32 h, void *p) {
+void vramLoad(s32 x, s32 y, s32 w, s32 h, void *src) {
     RECT r;
 
     r.x = x;
     r.y = y;
     r.w = w;
     r.h = h;
-    LoadImage(&r, p);
+    LoadImage(&r, src);
     DrawSync(0);
 }
 

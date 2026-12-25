@@ -121,15 +121,15 @@ void resultFontDraw(s16 x, s16 y, s32 sprite, s32 mode, s32 color);
 void resultFontDrawPlain(s16 x, s16 y, s32 sprite);
 u16 resultHasBit(u16 bits, u8 n);
 void resultSplitDigits(u32 number);
-u32 resultArchiveToPointers(u32 *p);
+u32 resultArchiveToPointers(u32 *archive);
 void resultSound(u16 sound);
 void resultReadButtons(s32 unused);
 u8 *resultArchiveText(s32 kind, s32 n);
 void resultSmallLetter(s32 letter, s32 shift, u16 *out);
-u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4);
-s32 resultTextToVram2(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind);
-s32 resultTextToVram3(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4);
-u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c);
+u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4);
+s32 resultTextToVram2(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind);
+s32 resultTextToVram3(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4);
+u16 resultDrawText(s16 x, s16 y, u8 line, u8 kind, u8 number);
 void resultMakeTexts(void);
 void resultFrameBegin(void);
 void resultFrameEnd(void);
@@ -155,24 +155,24 @@ void resultDrawPause(void);
 void resultDrops(void);
 void resultNameDrops(void);
 void resultNameHealElements(void);
-void gridOpenPlaces(u8 a);
+void gridOpenPlaces(u8 id);
 void gridRebuildAll(void);
-u32 growthRandom(s32 a);
+u32 growthRandom(s32 missing);
 void growthNextStar(s32 id);
-double growthOfBattles(s16 a);
-u16 growthOfBattle(s16 a, double b, s16 c);
-void growthLimit(s32 a);
+double growthOfBattles(s16 growth);
+u16 growthOfBattle(s16 atStar, double most, s16 now);
+void growthLimit(s32 member);
 void growthWorkOut(void);
 void resultWorkOut(void);
 u8 healNobodyHurt(void);
-void healSortElements(u16 *a, u16 *b);
+void healSortElements(u16 *elements, u16 *counts);
 void healCountEqual(void);
 u16 healStockLine(u16 element);
 s32 healFindElements(void);
 u8 healOne(s32 points, u8 member);
 void healUseElement(u16 element);
-void healParty(u8 a);
-void growthAdd(u8 a);
+void healParty(u8 onlyGrids);
+void growthAdd(u8 member);
 void growthShowNext(void);
 void resultPageGrowth(void);
 s32 resultFadeOut(void);
@@ -228,12 +228,12 @@ void resultSplitDigits(u32 number) {
 }
 
 /* Turn the offsets of an archive into addresses. */
-u32 resultArchiveToPointers(u32 *p) {
-    u32 n = p[0];
+u32 resultArchiveToPointers(u32 *archive) {
+    u32 n = archive[0];
     u32 i;
 
     for (i = 0; i < n; i++) {
-        p[i + 1] = (u32)p + p[i + 1];
+        archive[i + 1] = (u32)archive + archive[i + 1];
     }
     return n;
 }
@@ -357,7 +357,7 @@ void resultSmallLetter(s32 letter, s32 shift, u16 *out) {
 }
 
 /* Put a text in the video memory, line slot; returns its width. mode: 0: own texts, 1, 4: elements, 2: items, 3: names. */
-u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4) {
+u8 resultTextToVram(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode, u16 *p3, u16 *p4) {
     RECT r;
     u8 buf[0x18];
     s32 i, j, n, m, c;
@@ -369,14 +369,14 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
     switch (mode) {
     case 0:
         n = 5;
-        s = gResultTexts + a * 8;
+        s = gResultTexts + number * 8;
         s = gResultTexts + *(u16 *)s;
         k = 0;
         break;
     case 1:
     case 4:
         n = 3;
-        s = resultArchiveText(4, a);
+        s = resultArchiveText(4, number);
         k = 1;
         if (mode == 4) {
             k = 3;
@@ -384,19 +384,19 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
         break;
     case 2:
         n = 5;
-        s = resultArchiveText(0, a);
+        s = resultArchiveText(0, number);
         k = 1;
         break;
     case 3:
         n = 2;
-        s = gSaveNames[gResultParty[a]];
+        s = gSaveNames[gResultParty[number]];
         for (m = 0, q = s; m < 12; q++) {
             buf[m++] = *q;
         }
-        if (gResultFighters[a].c.portrait == 0x31 || gResultFighters[a].c.portrait == 0x33) {
+        if (gResultFighters[number].c.portrait == 0x31 || gResultFighters[number].c.portrait == 0x33) {
             s = resultArchiveText(1, 0x31);
         }
-        if (gEncounter == 0x186 && gResultParty[a] == 1) {
+        if (gEncounter == 0x186 && gResultParty[number] == 1) {
             for (j = 0; j < 12; j++) {
                 buf[j] = gGirlName[j];
             }
@@ -462,48 +462,48 @@ u8 resultTextToVram(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 mode
 }
 
 /* The same for one that is not an item, ... */
-s32 resultTextToVram2(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind) {
-    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(a, p0, p1, slot, flag, p2, kind, 0, 0); /* FAKE: without the cast the result is cut to a byte once more */
+s32 resultTextToVram2(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind) {
+    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, p0, p1, slot, flag, p2, kind, 0, 0); /* FAKE: without the cast the result is cut to a byte once more */
 }
 
 /* ... and with two more places for it. */
-s32 resultTextToVram3(s32 a, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4) {
-    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(a, p0, p1, slot, flag, p2, kind, p3, p4); /* FAKE: as above */
+s32 resultTextToVram3(s32 number, u16 *p0, u16 *p1, s32 slot, u8 flag, u16 *p2, u8 kind, u16 *p3, u16 *p4) {
+    return ((s32 (*)(s32, u16 *, u16 *, s32, u8, u16 *, u8, u16 *, u16 *))resultTextToVram)(number, p0, p1, slot, flag, p2, kind, p3, p4); /* FAKE: as above */
 }
 
-/* Draw line a, with a shadow. b: which kind, c: which text, for the width of the letters. */
-u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
+/* Draw a line, with a shadow. kind: which kind of text, number: which one, for the width of the letters. */
+u16 resultDrawText(s16 x, s16 y, u8 line, u8 kind, u8 number) {
     u8 *s;
     s32 n, i, w;
-    s32 t = a;
+    s32 t = line;
     SPRT *p, *q;
     DR_TPAGE *d;
 
-    switch (b) {
+    switch (kind) {
     case 0:
         n = 20;
-        s = gResultTexts + a * 8;
+        s = gResultTexts + line * 8;
         s = gResultTexts + *(u16 *)s;
         break;
     case 3:
         n = 12;
-        s = resultArchiveText(4, c);
+        s = resultArchiveText(4, number);
         break;
     case 1:
         n = 20;
-        s = resultArchiveText(0, c);
+        s = resultArchiveText(0, number);
         break;
     case 4:
         n = 12;
-        s = resultArchiveText(4, c);
-        b = 1;
+        s = resultArchiveText(4, number);
+        kind = 1;
         break;
     case 2:
         n = 6;
-        if (gResultFighters[c].c.portrait == 0x31 || gResultFighters[a].c.portrait == 0x33) {
+        if (gResultFighters[number].c.portrait == 0x31 || gResultFighters[line].c.portrait == 0x33) {
             s = resultArchiveText(1, 0x31);
         } else {
-            s = gSaveNames[gResultParty[c]];
+            s = gSaveNames[gResultParty[number]];
         }
         break;
     }
@@ -533,7 +533,7 @@ u16 resultDrawText(s16 x, s16 y, u8 a, u8 b, u8 c) {
     }
     d = (DR_TPAGE *)gPacket;
     gPacket += sizeof(DR_TPAGE);
-    setDrawTPage(d, 0, 0, GetTPage(0, 0, b * 64 + 0x200, 0x100));
+    setDrawTPage(d, 0, 0, GetTPage(0, 0, kind * 64 + 0x200, 0x100));
     AddPrim(gDrawBuffer->ot, d);
     return w;
 }
@@ -1526,12 +1526,12 @@ void resultNameHealElements(void) {
 }
 
 /* Open the places in the grid of one character for the stars so far. Nothing here calls it. */
-void gridOpenPlaces(u8 a) {
+void gridOpenPlaces(u8 id) {
     s32 i, j, k;
     u32 v;
     u8 r;
-    Character *character = &gSave.chars[a];
-    u16 *q = &gSave.gridOpen[a * 8];
+    Character *character = &gSave.chars[id];
+    u16 *q = &gSave.gridOpen[id * 8];
 
     for (i = 0; i < gSave.stars; i++) {
         v = gStarPlaces[i * 8 + character->gridKind];
@@ -1635,12 +1635,12 @@ void gridRebuildAll(void) {
 }
 
 /* What a stat gains at the next star, a is how far it is from its value at 99 stars: a / (101 - stars), times 0 to 2 by chance. */
-u32 growthRandom(s32 a) {
+u32 growthRandom(s32 missing) {
     u32 x;
     s32 k;
 
     x = (u16)randomRange(1, 999);
-    k = a * 1000;
+    k = missing * 1000;
     x *= k;
     x = x / gStarsToGo;
     x *= 2;
@@ -1720,7 +1720,7 @@ void growthNextStar(s32 id) {
 }
 
 /* What the battles until the next star bring on top of the growth a of that star: a * gGrowthTenths / 10, rounded. */
-double growthOfBattles(s16 a) {
+double growthOfBattles(s16 growth) {
     u8 b[8];
 
     double v;
@@ -1730,7 +1730,7 @@ double growthOfBattles(s16 a) {
     s32 i;
 
     short s;
-    v = __floatsidf(a);
+    v = __floatsidf(growth);
     s = gGrowthTenths;
     w = 1.0;
     d = __floatsidf(s);
@@ -1762,15 +1762,15 @@ double growthOfBattles(s16 a) {
 }
 
 /* the double operators call this build's own copies of the libgcc routines */
-/* What a battle without a star brings: a: the stat at the last star, b: what the battles can add until the next one, c: the stat now.
- * Half of what is missing, times the square root of points / all points, rounded. */
-u16 growthOfBattle(s16 a, double b, s16 c) {
+/* What a battle without a star brings. atStar: the stat at the last star, most: what the battles can add until the
+ * next one, now: the stat now. Half of what is missing, times the square root of points / all points, rounded. */
+u16 growthOfBattle(s16 atStar, double most, s16 now) {
     double da, dc, du, de, d, r, x;
-    da = a;
-    dc = c;
+    da = atStar;
+    dc = now;
     du = gSaveGrowthPoints;
     de = gGrowthPoints;
-    d = (da + b) - dc;
+    d = (da + most) - dc;
     r = d * sqrt(du / de) * 0.5;
     x = r;
     if (x >= 1.0) {
@@ -1785,30 +1785,30 @@ u16 growthOfBattle(s16 a, double b, s16 c) {
 }
 
 /* Not over the value for 99 stars. */
-void growthLimit(s32 a) {
-    Fighter *fighter = &gResultFighters[a];
-    MostStats *e = &gMostStats[gResultParty[a]];
+void growthLimit(s32 member) {
+    Fighter *fighter = &gResultFighters[member];
+    MostStats *e = &gMostStats[gResultParty[member]];
 
-    if (gGains[a * 7] != 0 && e->hp < fighter->c.maxHp + gGains[a * 7]) {
-        gGains[a * 7] = e->hp - (u16)fighter->c.maxHp;
+    if (gGains[member * 7] != 0 && e->hp < fighter->c.maxHp + gGains[member * 7]) {
+        gGains[member * 7] = e->hp - (u16)fighter->c.maxHp;
     }
-    if (gGains[a * 7 + 1] != 0 && e->strength < fighter->c.strength + gGains[a * 7 + 1]) {
-        gGains[a * 7 + 1] = e->strength - fighter->c.strength;
+    if (gGains[member * 7 + 1] != 0 && e->strength < fighter->c.strength + gGains[member * 7 + 1]) {
+        gGains[member * 7 + 1] = e->strength - fighter->c.strength;
     }
-    if (gGains[a * 7 + 2] != 0 && e->resistance < fighter->c.resistance + gGains[a * 7 + 2]) {
-        gGains[a * 7 + 2] = e->resistance - fighter->c.resistance;
+    if (gGains[member * 7 + 2] != 0 && e->resistance < fighter->c.resistance + gGains[member * 7 + 2]) {
+        gGains[member * 7 + 2] = e->resistance - fighter->c.resistance;
     }
-    if (gGains[a * 7 + 3] != 0 && e->accuracy < fighter->c.accuracy + gGains[a * 7 + 3]) {
-        gGains[a * 7 + 3] = e->accuracy - fighter->c.accuracy;
+    if (gGains[member * 7 + 3] != 0 && e->accuracy < fighter->c.accuracy + gGains[member * 7 + 3]) {
+        gGains[member * 7 + 3] = e->accuracy - fighter->c.accuracy;
     }
-    if (gGains[a * 7 + 4] != 0 && e->agility < fighter->c.agility + gGains[a * 7 + 4]) {
-        gGains[a * 7 + 4] = e->agility - fighter->c.agility;
+    if (gGains[member * 7 + 4] != 0 && e->agility < fighter->c.agility + gGains[member * 7 + 4]) {
+        gGains[member * 7 + 4] = e->agility - fighter->c.agility;
     }
-    if (gGains[a * 7 + 5] != 0 && e->magic < fighter->c.magic + gGains[a * 7 + 5]) {
-        gGains[a * 7 + 5] = e->magic - fighter->c.magic;
+    if (gGains[member * 7 + 5] != 0 && e->magic < fighter->c.magic + gGains[member * 7 + 5]) {
+        gGains[member * 7 + 5] = e->magic - fighter->c.magic;
     }
-    if (gGains[a * 7 + 6] != 0 && e->magicResistance < fighter->c.magicResistance + gGains[a * 7 + 6]) {
-        gGains[a * 7 + 6] = e->magicResistance - fighter->c.magicResistance;
+    if (gGains[member * 7 + 6] != 0 && e->magicResistance < fighter->c.magicResistance + gGains[member * 7 + 6]) {
+        gGains[member * 7 + 6] = e->magicResistance - fighter->c.magicResistance;
     }
 }
 
@@ -1970,7 +1970,7 @@ u8 healNobodyHurt(void) {
 }
 
 /* Put the elements in order: for more than one who is hurt first those that heal all, the strongest first. */
-void healSortElements(u16 *a, u16 *b) {
+void healSortElements(u16 *elements, u16 *counts) {
     s32 cnt[6];
     s32 i, j, k, n;
 
@@ -1979,14 +1979,14 @@ void healSortElements(u16 *a, u16 *b) {
     for (i = 5; i >= 0; i--)
         cnt[i] = 0;
     for (i = 0; i < gHealGridCount; i++) {
-        u16 v = a[i];
+        u16 v = elements[i];
         ElementUse *g = &gElementUses[v];
         u8 f = g->heals;
 
         k = f & 3;
         if ((f & 0x80) != 0) {
             gHealFound[k * 0x30 + cnt[k * 2]] = v;
-            gHealFoundCounts[k * 0x30 + cnt[k * 2]] = b[i];
+            gHealFoundCounts[k * 0x30 + cnt[k * 2]] = counts[i];
             cnt[k * 2]++;
         } else {
             {
@@ -1999,7 +1999,7 @@ void healSortElements(u16 *a, u16 *b) {
             {
                 s32 h = cnt[k * 2 + 1] + 0x18;
 
-                gHealFoundCounts[k * 0x30 + h] = b[i];
+                gHealFoundCounts[k * 0x30 + h] = counts[i];
             }
             cnt[k * 2 + 1]++;
         }
@@ -2008,8 +2008,8 @@ void healSortElements(u16 *a, u16 *b) {
         n = 0;
         for (i = 2; i >= 0; i--) {
             for (j = 0; j < cnt[i * 2]; j++) {
-                a[n] = gHealFound[i * 0x30 + j];
-                b[n] = gHealFoundCounts[i * 0x30 + j];
+                elements[n] = gHealFound[i * 0x30 + j];
+                counts[n] = gHealFoundCounts[i * 0x30 + j];
                 n++;
             }
         }
@@ -2017,8 +2017,8 @@ void healSortElements(u16 *a, u16 *b) {
             for (j = 0; j < cnt[i * 2 + 1]; j++) {
                 s32 h = j + 0x18;
 
-                a[n] = gHealFound[i * 0x30 + h];
-                b[n] = gHealFoundCounts[i * 0x30 + h];
+                elements[n] = gHealFound[i * 0x30 + h];
+                counts[n] = gHealFoundCounts[i * 0x30 + h];
                 n++;
             }
         }
@@ -2028,15 +2028,15 @@ void healSortElements(u16 *a, u16 *b) {
             for (j = 0; j < cnt[i * 2 + 1]; j++) {
                 s32 h = j + 0x18;
 
-                a[n] = gHealFound[i * 0x30 + h];
-                b[n] = gHealFoundCounts[i * 0x30 + h];
+                elements[n] = gHealFound[i * 0x30 + h];
+                counts[n] = gHealFoundCounts[i * 0x30 + h];
                 n++;
             }
         }
         for (i = 2; i >= 0; i--) {
             for (j = 0; j < cnt[i * 2]; j++) {
-                a[n] = gHealFound[i * 0x30 + j];
-                b[n] = gHealFoundCounts[i * 0x30 + j];
+                elements[n] = gHealFound[i * 0x30 + j];
+                counts[n] = gHealFoundCounts[i * 0x30 + j];
                 n++;
             }
         }
@@ -2202,8 +2202,8 @@ void healUseElement(u16 element) {
     }
 }
 
-/* Heal; a: not with those from the stock. */
-void healParty(u8 a) {
+/* Heal; onlyGrids: not with the elements from the stock. */
+void healParty(u8 onlyGrids) {
     u8 r = 0;
     s32 i;
     u8 n;
@@ -2234,7 +2234,7 @@ void healParty(u8 a) {
         for (i++; i < gHealGridCount; i++) {
             gHealGridCounts[i] = 0;
         }
-        if ((r == 0) && (a == 0)) {
+        if ((r == 0) && (onlyGrids == 0)) {
             for (i = 0; i < gHealStockCount; i++) {
                 if (gHealStock[i] != 0) {
                     n = gSave.elementCounts[gHealStockLines[i]];
@@ -2260,23 +2260,23 @@ void healParty(u8 a) {
 }
 
 /* Add what a character has gained. */
-void growthAdd(u8 a) {
-    Fighter *fighter = &gResultFighters[a];
+void growthAdd(u8 member) {
+    Fighter *fighter = &gResultFighters[member];
 
-    fighter->c.maxHp += gGains[a * 7];
+    fighter->c.maxHp += gGains[member * 7];
     if (fighter->c.maxHp >= 1000) {
         fighter->c.maxHp = 999;
     }
-    fighter->c.hp += gGains[a * 7];
+    fighter->c.hp += gGains[member * 7];
     if (fighter->c.hp >= 1000) {
         fighter->c.hp = 999;
     }
-    fighter->c.strength += gGains[a * 7 + 1];
-    fighter->c.resistance += gGains[a * 7 + 2];
-    fighter->c.accuracy += gGains[a * 7 + 3];
-    fighter->c.agility += gGains[a * 7 + 4];
-    fighter->c.magic += gGains[a * 7 + 5];
-    fighter->c.magicResistance += gGains[a * 7 + 6];
+    fighter->c.strength += gGains[member * 7 + 1];
+    fighter->c.resistance += gGains[member * 7 + 2];
+    fighter->c.accuracy += gGains[member * 7 + 3];
+    fighter->c.agility += gGains[member * 7 + 4];
+    fighter->c.magic += gGains[member * 7 + 5];
+    fighter->c.magicResistance += gGains[member * 7 + 6];
 }
 
 /* 30 frames without buttons. */

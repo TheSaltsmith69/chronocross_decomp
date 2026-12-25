@@ -296,7 +296,7 @@ void objectsUpdateMotions(void) {
 }
 
 /* Per frame: move and draw all objects. */
-void objectsFrame(u32 *a) {
+void objectsFrame(u32 *ot) {
     gActorCamera = &gFieldCamera;
     objectsCheckVisible();
     objectsUpdateMotions();
@@ -310,20 +310,20 @@ void objectsFrame(u32 *a) {
     objectsHeldBones();
     objectsHeldWorldBones();
     allocVertexBuffer(0x800, 0);
-    objectsDraw(a);
+    objectsDraw(ot);
     freeVertexBuffer();
     gObjectFrames++;
 }
 
 /* -1: the object would be inside a box. */
-s32 objectHitsBox(s32 a) {
+s32 objectHitsBox(s32 number) {
     s32 t, i, xy, x, z;
 
-    x = (gFieldMap.objects[a].x.w + gFieldMap.objects[a].move.vx) >> 16;
-    z = (gFieldMap.objects[a].z.w + gFieldMap.objects[a].move.vz) >> 16;
+    x = (gFieldMap.objects[number].x.w + gFieldMap.objects[number].move.vx) >> 16;
+    z = (gFieldMap.objects[number].z.w + gFieldMap.objects[number].move.vz) >> 16;
     xy = (z << 16) + x;
     for (i = 0; i < gFieldMap.nobjects; i++) {
-        if (!(gFieldMap.objects[i].flags & 0x400050) && i != a && (gFieldMap.objects[i].flags & 0x200)) {
+        if (!(gFieldMap.objects[i].flags & 0x400050) && i != number && (gFieldMap.objects[i].flags & 0x200)) {
             gte_ldsxy3(gFieldMap.objects[i].corners[0], gFieldMap.objects[i].corners[1], xy);
             gte_nclip();
             gte_stopz(&t);

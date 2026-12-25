@@ -36,7 +36,8 @@ $(O0_SRCS:%.c=$(BUILD)/%.o): CFLAGS := -quiet -O0 -G0 -mips1 -mcpu=3000 -mgas -m
 
 # Most game-logic objects were assembled without divide-by-zero checks
 # (no break 7 after div); program.c and the sound objects but sound_driver.c have them.
-NODIV_SRCS := $(addprefix src/game/,main.c main_entry.c timeline.c effect_commands.c debug_print.c \
+NODIV_SRCS := $(addprefix src/game/,main.c area_load.c song_change.c battle_program.c model_effect.c actor_draw.c \
+              light.c buttons.c main_entry.c timeline.c effect_commands.c debug_print.c \
               camera.c image.c particle.c particle_draw.c particle_gen.c memory.c frame.c pause.c \
               resource.c sound_driver.c)
 $(NODIV_SRCS:%.c=$(BUILD)/%.o): MASPSX := $(PYTHON) tools/maspsx/maspsx.py --aspsx-version=2.79
@@ -104,7 +105,8 @@ $(MENU_OBJS:%=$(BUILD)/src/ov_menu/%.o): FIXALIGN := cat
 # next, another object begins: that is how most of these files were told apart.)
 ALIGN8_OBJS := ov_battle/display ov_battle/text ov_battle/ai ov_field/area \
                ov_field/event_more ov_field/window ov_field/menu_lists ov_shop/smith \
-               ov_shop/draw actor/model actor/script game/debug_print
+               ov_shop/draw actor/model actor/script game/debug_print \
+               game/area_load game/song_change
 $(ALIGN8_OBJS:%=$(BUILD)/src/%.o): FIXALIGN := cat
 # The menu starts with three objects compiled like the PsyQ library.
 MENU_LIB := $(patsubst %,$(BUILD)/src/ov_menu/%.o,krom2tim card_write card_format)

@@ -162,7 +162,7 @@ void commandMotionRead();
 void particlePinToActor(Particle *particle);
 void programFrame();
 void programEnd(void);
-void meshDraw(Model *model, s32 b);
+void meshDraw(Model *model, s32 ot);
 void meshDrawFT3(SVECTOR *v, u16 n, FaceFT3 *f, s32 *ot);
 void meshDrawFT4(SVECTOR *v, u16 n, FaceFT4 *f, s32 *ot);
 void meshDrawGT3(SVECTOR *v, u16 n, FaceGT3 *f, s32 *ot);
@@ -807,7 +807,7 @@ void programEnd(void) {
 }
 
 /* Draw the packet list by primitive type. */
-void meshDraw(Model *model, s32 b) {
+void meshDraw(Model *model, s32 ot) {
     Primitives *s = (Primitives *)model->prims;
     SVECTOR *t = model->verts;
     s32 n = *(s32 *)s;
@@ -817,16 +817,16 @@ void meshDraw(Model *model, s32 b) {
     while (n != 0) {
         switch (s->type) {
         case 0x24:
-            meshDrawFT3(t, s->count, (FaceFT3 *)s->data, (s32 *)b);
+            meshDrawFT3(t, s->count, (FaceFT3 *)s->data, (s32 *)ot);
             break;
         case 0x2C:
-            meshDrawFT4(t, s->count, (FaceFT4 *)s->data, (s32 *)b);
+            meshDrawFT4(t, s->count, (FaceFT4 *)s->data, (s32 *)ot);
             break;
         case 0x34:
-            meshDrawGT3(t, s->count, (FaceGT3 *)s->data, (s32 *)b);
+            meshDrawGT3(t, s->count, (FaceGT3 *)s->data, (s32 *)ot);
             break;
         case 0x3C:
-            meshDrawGT4(t, s->count, (FaceGT4 *)s->data, (s32 *)b);
+            meshDrawGT4(t, s->count, (FaceGT4 *)s->data, (s32 *)ot);
             break;
         }
         s++;

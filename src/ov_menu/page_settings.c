@@ -297,13 +297,13 @@ void settingsDrawBar(s32 x, s32 y, void *ot) {
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_settings", gSettingBits);
 
 /* A line of the settings: name and two choices, with tabs between them in the text. */
-void settingsDrawLine(s32 a, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) {
+void settingsDrawLine(s32 message, s32 x, s32 y, s32 w, s32 c0, s32 c1, s32 c2) {
     u8 buf[0x68];
     u8 sep[] = "\t\n";
     s32 i = 0;
     u8 *p;
 
-    strcpy(buf, menuMessage(gMenuTexts, a));
+    strcpy(buf, menuMessage(gMenuTexts, message));
     p = strtok(buf, sep);
     while (p != 0) {
         s32 c = 0x808080;
@@ -484,27 +484,27 @@ void buttonsDrawField(s32 x, s32 y) {
 }
 
 /* Sticks and more buttons in the field. */
-void buttonsDrawFieldMore(s32 x, s32 y, s32 c) {
+void buttonsDrawFieldMore(s32 x, s32 y, s32 color) {
     s32 t[4] = { 0x74, 0x75, 0x6C, 0x6D };
     s32 i, h, h2, k, id;
 
-    menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, c);
+    menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, color);
     for (i = 0; i < 4; i++) {
         k = i * 0x18 + 0x10;
         h = i * 0x18 + 0x14;
         if (i >= 2) {
             id = t[i];
             h = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h, c);
-            menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(1, i) + 0x4C, gOt + 4, 0, c);
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h, color);
+            menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(1, i) + 0x4C, gOt + 4, 0, color);
         } else {
             id = t[i];
             h2 = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, c);
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, color);
             if (buttonForAction(1, i)) {
-                menuDrawText(gRightStickText, x + 0x10, y + h2, c);
+                menuDrawText(gRightStickText, x + 0x10, y + h2, color);
             } else {
-                menuDrawText(gLeftStickText, x + 0x10, y + h2, c);
+                menuDrawText(gLeftStickText, x + 0x10, y + h2, color);
             }
         }
     }
@@ -537,27 +537,27 @@ void buttonsDrawBattle(s32 x, s32 y) {
 }
 
 /* Sticks and more buttons in battle. */
-void buttonsDrawBattleMore(s32 x, s32 y, s32 c) {
+void buttonsDrawBattleMore(s32 x, s32 y, s32 color) {
     s32 t[4] = { 0x7D, 0x7E, 0x77, 0x78 };
     s32 i, h, h2, k, id;
 
-    menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, c);
+    menuDrawPart(x, y, gMenuWindowParts[0], 0x42, gOt + 4, 0, color);
     for (i = 0; i < 4; i++) {
         k = i * 0x18 + 0x10;
         h = i * 0x18 + 0x14;
         if (i >= 2) {
             id = t[i];
             h = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h, c);
-            menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(3, i) + 0x4C, gOt + 4, 0, c);
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h, color);
+            menuDrawPart(x + 0x10, y + k, gMenuWindowParts[0], buttonForAction(3, i) + 0x4C, gOt + 4, 0, color);
         } else {
             id = t[i];
             h2 = i * 0x18 + 0x14;
-            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, c);
+            menuDrawText(menuMessage(gMenuTexts, id), x + 0x64, y + h2, color);
             if (buttonForAction(3, i)) {
-                menuDrawText(gRightStickText, x + 0x10, y + h2, c);
+                menuDrawText(gRightStickText, x + 0x10, y + h2, color);
             } else {
-                menuDrawText(gLeftStickText, x + 0x10, y + h2, c);
+                menuDrawText(gLeftStickText, x + 0x10, y + h2, color);
             }
         }
     }
@@ -575,13 +575,13 @@ void buttonsDrawHelp(s32 x, s32 y) {
     menuDrawText(menuMessage(gMenuTexts, 0x80), textX, y + 0x58, 0x808080);
 }
 
-/* Draw page a of the buttons, with the cursor. */
-void buttonsDrawPage(s32 a) {
+/* Draw a page of the buttons, with the cursor. */
+void buttonsDrawPage(s32 page) {
     s32 col, x, y, n, m;
 
-    col = (((s32 (*)(s32))settingsHasSticks)(a) == 0) ? (0x404040) : (0x808080);
-    buttonsDrawHead(a, 0x20, 0x18);
-    if (a == 0) {
+    col = (((s32 (*)(s32))settingsHasSticks)(page) == 0) ? (0x404040) : (0x808080);
+    buttonsDrawHead(page, 0x20, 0x18);
+    if (page == 0) {
         buttonsDrawField(0x20, 0x50);
         buttonsDrawFieldMore(0x20, 0x132, col);
     } else {

@@ -38,13 +38,13 @@ void func_80317888(char *name);
 void func_803197C0(void);
 void func_803198FC(u32 *ot, u32 *ot2, s32 buffer);
 
-/* Start loading the third file of area a. */
-void areaThirdFileLoad(s32 a) {
+/* Start loading the third file of an area. */
+void areaThirdFileLoad(s32 area) {
     s32 n;
     u8 *p;
 
     fileSetDirectory(5);
-    n = a * 3 + 0x85;
+    n = area * 3 + 0x85;
     p = memAlloc(fileSize(n), 1, 2);
     gAreaTextureFile = p;
     fileLoad(n, p, 0);
@@ -137,73 +137,73 @@ void partyModelsFree(void) {
     }
 }
 
-/* The member of the party in place a, or 0. Below 0: the second list, ~a. */
-BattleChar *fieldGetPartyMember(s32 a) {
-    if (a < 0) {
-        a = ~a;
-        if (a >= 6) {
+/* The member of the party in a place, or 0. Below 0: the second list, ~place. */
+BattleChar *fieldGetPartyMember(s32 place) {
+    if (place < 0) {
+        place = ~place;
+        if (place >= 6) {
             return 0;
         }
-        if (gPartyObjectNumbers[a] == 0xFF) {
+        if (gPartyObjectNumbers[place] == 0xFF) {
             return 0;
         }
-        gPartyChars[a].actor = gMapObjects[gPartyObjectNumbers[a]].actor;
-        return &gPartyChars[a];
+        gPartyChars[place].actor = gMapObjects[gPartyObjectNumbers[place]].actor;
+        return &gPartyChars[place];
     }
-    if (a >= 6) {
+    if (place >= 6) {
         return 0;
     }
-    if (gField.partyObject[a] == 0xFF) {
+    if (gField.partyObject[place] == 0xFF) {
         return 0;
     }
-    gField.party[a].actor = gMapObjects[gField.partyObject[a]].actor;
-    return &gField.party[a];
+    gField.party[place].actor = gMapObjects[gField.partyObject[place]].actor;
+    return &gField.party[place];
 }
 
 /* The same for the monsters. */
-BattleChar *fieldGetMonster(s32 a) {
-    if (a < 0) {
-        a = ~a;
-        if (a >= 6) {
+BattleChar *fieldGetMonster(s32 place) {
+    if (place < 0) {
+        place = ~place;
+        if (place >= 6) {
             return 0;
         }
-        if (gMonsterObjects[a] == 0xFF) {
+        if (gMonsterObjects[place] == 0xFF) {
             return 0;
         }
-        gMonsterChars[a].actor = gMapObjects[gMonsterObjects[a]].actor;
-        return &gMonsterChars[a];
+        gMonsterChars[place].actor = gMapObjects[gMonsterObjects[place]].actor;
+        return &gMonsterChars[place];
     }
-    if (a >= 6) {
+    if (place >= 6) {
         return 0;
     }
-    if (gField.monsterObject[a] == 0xFF) {
+    if (gField.monsterObject[place] == 0xFF) {
         return 0;
     }
-    gField.monsters[a].actor = gMapObjects[gField.monsterObject[a]].actor;
-    return &gField.monsters[a];
+    gField.monsters[place].actor = gMapObjects[gField.monsterObject[place]].actor;
+    return &gField.monsters[place];
 }
 
 /* The same for the others. */
-BattleChar *fieldGetOther(s32 a) {
-    if (a < 0) {
-        a = ~a;
-        if (a >= 6) {
+BattleChar *fieldGetOther(s32 place) {
+    if (place < 0) {
+        place = ~place;
+        if (place >= 6) {
             return 0;
         }
-        if (gOtherObjects[a] == 0xFF) {
+        if (gOtherObjects[place] == 0xFF) {
             return 0;
         }
-        gOtherChars[a].actor = gMapObjects[gOtherObjects[a]].actor;
-        return &gOtherChars[a];
+        gOtherChars[place].actor = gMapObjects[gOtherObjects[place]].actor;
+        return &gOtherChars[place];
     }
-    if (a >= 6) {
+    if (place >= 6) {
         return 0;
     }
-    if (gField.otherObject[a] == 0xFF) {
+    if (gField.otherObject[place] == 0xFF) {
         return 0;
     }
-    gField.others[a].actor = gMapObjects[gField.otherObject[a]].actor;
-    return &gField.others[a];
+    gField.others[place].actor = gMapObjects[gField.otherObject[place]].actor;
+    return &gField.others[place];
 }
 
 #define START ((u8 *)file + *part)
@@ -413,11 +413,11 @@ void areaSetUp(void) {
 }
 
 /* Clear one of the six lists of characters used by the effects. */
-void fightersClear(s32 k) {
+void fightersClear(s32 list) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        switch (k) {
+        switch (list) {
         case 0:
             gField.party[i].actor = 0;
             gField.partyObject[i] = 0xFF;
@@ -622,11 +622,11 @@ void fieldStateClear(void) {
     variableSet(0x50, 0);
 }
 
-/* Show the message of a disc change: k = 0 or 1 is the disc wanted, 2 the message after a wrong disc. */
-void discMessageShow(s32 k) {
+/* Show the message of a disc change: message = 0 or 1 is the disc wanted, 2 the message after a wrong disc. */
+void discMessageShow(s32 message) {
     POLY_FT4 *q;
 
-    if (k == 2) {
+    if (message == 2) {
         gDiscMessage[0].x0 = 0x6D;
         gDiscMessage[0].y0 = 0x68;
         gDiscMessage[0].x1 = 0xED;
@@ -660,7 +660,7 @@ void discMessageShow(s32 k) {
         gDiscMessage[0].v2 = 0xD8;
         gDiscMessage[0].u3 = 0xFF;
         gDiscMessage[0].v3 = 0xD8;
-        if (k == 0) {
+        if (message == 0) {
             vramMove(0x3A3, 0xD8, 3, 0x10, 0x3A8, 0xC8);
         } else {
             vramMove(0x3A7, 0xD8, 3, 0x10, 0x3A8, 0xC8);
@@ -1255,12 +1255,12 @@ s32 enctEffectDone(void) {
     return -1;
 }
 
-/* Start loading menu program a and the two files all menus share. */
-void menuProgramLoad(s32 a) {
+/* Start loading a menu program and the two files all menus share. */
+void menuProgramLoad(s32 program) {
     cameraFreePaths();
     fileSetDirectory(9);
-    gMenuProgram = memAllocAt(fileSize(a), gMenuProgramPlace);
-    gMenuFileLoads[0].file = a;
+    gMenuProgram = memAllocAt(fileSize(program), gMenuProgramPlace);
+    gMenuFileLoads[0].file = program;
     gMenuFileLoads[0].dst = gMenuProgram;
     gMenuFileLoads[1].file = 4;
     gMenuTextFile = memAlloc(fileSize(4), 1, 2);

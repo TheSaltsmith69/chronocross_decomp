@@ -234,13 +234,13 @@ s32 traderPrice(s32 n) {
 }
 
 /* As shopFillUsed; not used. */
-void traderFillUsed(s32 a, Element *element) {
+void traderFillUsed(s32 item, Element *element) {
     s32 i, *p;
 
     i = 0;
     p = gTraderUsedBy;
     do {
-        *p++ = traderCountInGrid(i, a, element);
+        *p++ = traderCountInGrid(i, item, element);
         i++;
     } while (i < 0x2C);
 }
@@ -489,7 +489,7 @@ const u8 gFormatTraderNumber[] = "%d";
 const u8 gTimesSign[4] = ":\0\xAD\xD9";
 
 /* The list of items and what they cost. It does not return a value though declared so. */
-s32 traderDrawItems(s32 sel, s32 a) {
+s32 traderDrawItems(s32 sel, s32 unused) {
     u8 num[0x10];
     u8 buf[0x38];
     u8 s[0x70];
@@ -683,7 +683,7 @@ void traderChoose(void) {
 }
 
 /* One frame of the trader; 1: leave. */
-s32 traderFrame(s32 a) {
+s32 traderFrame(s32 unused) {
     u8 *s;
 
     switch (gTraderPage) {

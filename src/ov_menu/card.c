@@ -20,9 +20,9 @@ void cardEventsClear(void) {
     TestEvent(gCardHwNew);
 }
 
-/* Is the operation done? a = 0: wait for it. b: which operation it was, c: its result (CardResult). It works like
- * MemCardSync of the library, but this is a version of the game's own. */
-s32 cardSync(s32 a, s32 *b, s32 *c) {
+/* Is the operation done? noWait 0: wait for it. operation: gets which one it was, result: gets its result
+ * (CardResult). It works like MemCardSync of the library, but this is a version of the game's own. */
+s32 cardSync(s32 noWait, s32 *operation, s32 *result) {
     s32 r = 0;
     s32 k;
 
@@ -115,14 +115,14 @@ loop:
                 break;
             }
         }
-        if (c != 0) {
-            *c = k;
+        if (result != 0) {
+            *result = k;
         }
-        if (b != 0) {
-            *b = gCardStep;
+        if (operation != 0) {
+            *operation = gCardStep;
         }
     }
-    if (a == 0 && r == 0) {
+    if (noWait == 0 && r == 0) {
         goto loop;
     }
     if (r != 0) {
@@ -132,7 +132,7 @@ loop:
 }
 
 /* Ask whether a card is there; the answer comes as an event. */
-s32 cardExist(s32 a) {
+s32 cardExist(s32 port) {
     s32 r;
 
     if (gCardStep != 0) {
@@ -141,7 +141,7 @@ s32 cardExist(s32 a) {
 
     cardEventsForget();
 
-    r = _card_info(a);
+    r = _card_info(port);
     if (r != 0) {
         do { gCardStep = 1; } while (0);
     }
@@ -149,13 +149,13 @@ s32 cardExist(s32 a) {
 }
 
 /* Read the file table of a card. */
-s32 cardAccept(s32 a) {
+s32 cardAccept(s32 port) {
     s32 r;
     s32 k;
     if (gCardStep != 0) return 0;
     k = 2;
     cardEventsForget();
-    do { r = _card_load(a); } while (0);
+    do { r = _card_load(port); } while (0);
     if (r != 0) {
         do { gCardStep = k; } while (0);
     }
@@ -510,21 +510,21 @@ loop:
     }
 }
 
-/* Load file a. */
-void saveLoad(s32 a) {
+/* Load a file. */
+void saveLoad(s32 file) {
     gCardLoadResult = 0;
     if (gCardBusyWith == 0 && (gCardStates[gCard] & 0x10)) {
         gCardData = memAlloc(0x2000, 0, 6);
         gCardTriesLeft = 3;
         gCardLoadsGame = 1;
-        strcpy(gCardFileName, gCardFiles[a][gCard].name);
-        cardReadFile(gCard << 4, gCardFiles[a][gCard].name, gCardData, 0, 0x2000);
+        strcpy(gCardFileName, gCardFiles[file][gCard].name);
+        cardReadFile(gCard << 4, gCardFiles[file][gCard].name, gCardData, 0, 0x2000);
         gCardBusyWith = 6;
     }
 }
 
-/* Save as game a; b: the file exists already. */
-void saveWrite(s32 a, s32 b) {
+/* Save as this file; exists: it is on the card already. */
+void saveWrite(s32 file, s32 exists) {
     u8 unused[16]; /* FAKE: unused stack slot */
     char buf[8];
     s32 i;
@@ -534,13 +534,13 @@ void saveWrite(s32 a, s32 b) {
     if (gCardBusyWith == 0 && (gCardStates[gCard] & 0x10)) {
         strcpy(gCardFileName, "BASLUSP01041");
         strcat(gCardFileName, "USCHRO\0"); /* FAKE: the \0 keeps gcc from sharing cardBlockIsOurs's "USCHRO" */
-        formatText(buf, "%02d", a);
+        formatText(buf, "%02d", file);
         strcat(gCardFileName, buf);
         gCardHeader.magic = 0x4353;
         gCardHeader.type = 0x11;
         gCardHeader.blocks = 1;
         strcpy(gCardHeader.title, "\202\142\202\147\202\161\202\156\202\155\202\156\201\100\202\142\202\161\202\156\202\162\202\162\201\100");
-        strcat(gCardHeader.title, gCardNumbersSjis[a]);
+        strcat(gCardHeader.title, gCardNumbersSjis[file]);
         gCardHeader.title[30] = 0;
         gCardHeader.title[31] = 0;
         memset(gCardHeader.info20, 0, 0xC);
@@ -550,7 +550,7 @@ void saveWrite(s32 a, s32 b) {
         gCardHeader.id[1] = 'R';
         gCardHeader.id[2] = 'D';
         gCardHeader.id[3] = '0';
-        res = resourceFind(7, 0x7762 + (((a + 1) / 10 + '0') << 16) + (((a + 1) % 10 + '0') << 24));
+        res = resourceFind(7, 0x7762 + (((file + 1) / 10 + '0') << 16) + (((file + 1) % 10 + '0') << 24));
         if (res != 0) {
             memcpy(&gCardHeader.image, resourceData(res), 0x80);
         }
@@ -567,8 +567,8 @@ void saveWrite(s32 a, s32 b) {
         bitsWrite(gSave.story[0], 0x10);
         bitsWrite(gSave.story[0x3F], 2);
         bitsEnd(gCardHeader.info);
-        cardReadFileIcon(a, gCardHeader.icon, gCardHeader.clut);
-        if (b == 0) {
+        cardReadFileIcon(file, gCardHeader.icon, gCardHeader.clut);
+        if (exists == 0) {
             i = 3;
             do {
                 r = cardCreateFile(gCard * 16, gCardFileName, 1);
@@ -614,12 +614,12 @@ void saveWrite(s32 a, s32 b) {
 const u8 gCardEndByte = 0x0D;
 
 /* Sum of n bytes. */
-s32 saveSum(void *p, s32 n) {
+s32 saveSum(void *data, s32 n) {
     s32 i;
     s32 sum = 0;
 
     for (i = 0; i < n; i++) {
-        sum += ((u8 *)p)[i];
+        sum += ((u8 *)data)[i];
     }
     return sum;
 }

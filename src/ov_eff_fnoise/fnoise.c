@@ -231,7 +231,7 @@ void rotatePoint(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
 }
 
 /* Move, turn and draw the pieces: speed is the part of their speed that they fly with (4096 = all). */
-void piecesDraw(Pieces *h, u16 a, u16 g, s32 ot) {
+void piecesDraw(Pieces *h, u16 speed, u16 gravity, s32 ot) {
     SVec3 d, c;
     Piece *t = h->t;
     u32 i;
@@ -241,10 +241,10 @@ void piecesDraw(Pieces *h, u16 a, u16 g, s32 ot) {
         d.vx = t->speedX * gFrames;
         d.vy = t->speedY * gFrames;
         d.vz = t->speedZ * gFrames;
-        d.vx = (d.vx * *&a) >> 12;
-        d.vy = (d.vy * *&a) >> 12;
-        d.vz = (d.vz * *&a) >> 12;
-        d.vy += *&g * gFrames;
+        d.vx = (d.vx * *&speed) >> 12;
+        d.vy = (d.vy * *&speed) >> 12;
+        d.vz = (d.vz * *&speed) >> 12;
+        d.vy += *&gravity * gFrames;
         t->v0.vx += d.vx;
         t->v0.vy += d.vy;
         t->v0.vz += d.vz;

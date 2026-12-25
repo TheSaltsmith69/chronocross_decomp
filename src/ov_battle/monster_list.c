@@ -350,8 +350,9 @@ void monsterListMenu(void) {
     }
 }
 
-/* Sprigg (character 0x1A), or somebody with the Forget-me-not Pot (accessory 0xFC), has beaten a: it is in the list from now on. */
-void monsterListAdd(u8 a, void *x) {
+/* Sprigg (character 0x1A), or somebody with the Forget-me-not Pot (accessory 0xFC), has beaten a monster: it is in
+ * the list from now on. */
+void monsterListAdd(u8 beaten, void *x) {
     s32 i = 0;
     u8 n = gBattleScripts->vars[0x28];
     u8 r = gFighters[n].c.portrait == 0x1A;
@@ -362,8 +363,8 @@ void monsterListAdd(u8 a, void *x) {
             break;
         }
     }
-    if (r != 0 && !(gFighters[a].c.raiseFrom & 0x80)) {
-        u32 b = gFighters[a].c.catchNumber;
+    if (r != 0 && !(gFighters[beaten].c.raiseFrom & 0x80)) {
+        u32 b = gFighters[beaten].c.catchNumber;
 
         gBattleScripts->vars[(b >> 4) + 0x30] |= fighterBit(b & 0xF);
     }

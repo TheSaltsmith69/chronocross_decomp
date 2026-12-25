@@ -17,7 +17,7 @@ extern s32 gUnusedWaveZ;
 extern s32 gUnusedWaveFrames;
 extern s32 gWaveOn;
 
-void modelDrawSwaying(Model *model, u32 *b);
+void modelDrawSwaying(Model *model, u32 *ot);
 void particleDrawSwaying(Particle *particle);
 void programStart(void);
 void commandWaveOn(EffectMsg *msg);
@@ -55,7 +55,7 @@ s32 programMain(s32 mode, EffectMsg *msg) {
 }
 
 /* Draw g with its vertices swaying. */
-void modelDrawSwaying(Model *model, u32 *b) {
+void modelDrawSwaying(Model *model, u32 *ot) {
     SVECTOR *d = gVertBuffer;
     SVECTOR *v = model->verts;
     SVECTOR *s = v;
@@ -71,7 +71,7 @@ void modelDrawSwaying(Model *model, u32 *b) {
         n--;
     }
     model->verts = gVertBuffer;
-    modelDrawNormal(model, b);
+    modelDrawNormal(model, ot);
     model->verts = v;
 }
 

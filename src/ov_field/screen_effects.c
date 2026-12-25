@@ -144,7 +144,7 @@ void shadowMake(Shadow *s) {
 }
 
 /* Let the picture move in waves: it becomes a net of 20 * 17 squares. 0: values from the script, 0xFF: usual ones. */
-void wavesStart(s32 a) {
+void wavesStart(s32 preset) {
     RECT r;
     s32 i, j;
     POLY_FT4 *p, *q;
@@ -226,7 +226,7 @@ void wavesStart(s32 a) {
             SetDrawMove(&gField.waveCopy[1][j + 1], &r, 0x340, j * 16);
         }
     }
-    if (a == 0) {
+    if (preset == 0) {
         t0 = scriptArg(1);
         t1 = scriptArg(3);
         t2 = scriptArg(5);
@@ -235,7 +235,7 @@ void wavesStart(s32 a) {
         t5 = scriptArg(11);
         wavesChange(t0, t1, t2, t3, t4, t5, scriptArg(13));
         gFieldWaveDepth = scriptArg(15);
-    } else if (a == 0xFF) {
+    } else if (preset == 0xFF) {
         wavesChange(4, 4, 0x139, 0x100, 0x70, 0x82, 0x10);
         bgStpOn();
     }

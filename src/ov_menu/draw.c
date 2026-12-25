@@ -722,13 +722,13 @@ void menuDrawFontDigits(s32 x, s32 y, u8 *s, s32 unused, s32 col) {
 
 /* Keep the texture of a portrait (0: the second, else the first) in the unused VRAM below the
  * screen, so that texts can be put there. */
-void menuPortraitKeep(s32 a) {
+void menuPortraitKeep(s32 first) {
     RECT r;
     s32 i;
-    s32 k = (a == 0) << 6;
+    s32 k = (first == 0) << 6;
 
     gPortraitIsKept = 1;
-    gKeptPortrait = a;
+    gKeptPortrait = first;
     for (i = 0; i < 4; i++) {
         r.x = k + 0x240;
         r.y = i << 5;
@@ -743,7 +743,7 @@ void menuPortraitKeep(s32 a) {
         r.h = 0x18;
         MoveImage2(&r, i << 6, 0x1C8);
     }
-    if (a == 0) {
+    if (first == 0) {
         r.x = 0x240;
         r.y = 0;
         r.w = 0x40;
@@ -785,16 +785,16 @@ void menuPortraitRestore(void) {
     }
 }
 
-/* Text b of table a: table 1 is the names in the save data, the others are in the archive. */
-u8 *menuArchiveText(s32 a, s32 b) {
+/* A text of a table: table 1 is the names in the save data, the others are in the archive. */
+u8 *menuArchiveText(s32 table, s32 number) {
     u8 *base = gTextArchive;
     u8 *t;
 
-    if (a == 1) {
-        return gSave.names[b].b;
+    if (table == 1) {
+        return gSave.names[number].b;
     }
-    t = base + ((s32 *)base)[a + 1];
-    return t + ((u16 *)t)[b];
+    t = base + ((s32 *)base)[table + 1];
+    return t + ((u16 *)t)[number];
 }
 
 /* Message n. */
@@ -893,34 +893,34 @@ void menuDrawCursorFaint(s32 x, s32 y, s32 lit, void *ot) {
 }
 
 /* Draw a list of window parts: how many, then position and number of each. */
-void menuDrawParts(u32 *p, void *ot, s32 col, s32 blend) {
-    u32 n = *p++;
+void menuDrawParts(u32 *list, void *ot, s32 col, s32 blend) {
+    u32 n = *list++;
     u32 i;
 
     n &= 0xFFFF;
     for (i = 0; i < n; i++) {
-        u32 v = *p++;
+        u32 v = *list++;
         s16 x = v;
         s16 y = v >> 16;
 
-        v = *p++;
+        v = *list++;
         menuDrawPart(x, y, gMenuWindowParts[0], (s16)v, ot, blend, col);
     }
 }
 
 /* The third byte of a color. */
-static __inline__ u8 ColB(u32 c) { return c >> 16; }
-static __inline__ u8 ColG(u32 c) { return c >> 8; }
+static __inline__ u8 ColB(u32 color) { return color >> 16; }
+static __inline__ u8 ColG(u32 color) { return color >> 8; }
 /* Draw the portrait of party member i, 128 x 224 on the screen. */
-void menuDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
+void menuDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 color) {
     CVECTOR *q;
     SPRT *p, *o;
     DR_TPAGE *m;
     s32 k = i;
     u8 r, g, b;
 
-    ((CVECTOR *)&c)->r = ((CVECTOR *)&c)->r * gMenuBrightness / 128;
-    q = (CVECTOR *)&c;
+    ((CVECTOR *)&color)->r = ((CVECTOR *)&color)->r * gMenuBrightness / 128;
+    q = (CVECTOR *)&color;
     q->g = q->g * gMenuBrightness / 128;
     q->b = q->b * gMenuBrightness / 128;
     if (i >= 3) {
@@ -943,9 +943,9 @@ void menuDrawPortrait(s32 i, s32 x, s32 y, void *ot, u32 c) {
     o->u0 = 0x40;
     o->v0 = 0;
     p->w = 0x40;
-    r = ColB(c);
-    g = ColG(c);
-    b = c;
+    r = ColB(color);
+    g = ColG(color);
+    b = color;
     p->h = 0xE0;
     o->w = 0x40;
     o->h = 0xE0;
@@ -1523,8 +1523,8 @@ void menuDrawModelTurned(s32 x, s32 y, s32 size, s32 rz, s32 narrow, s32 anim, M
     modelDraw(model, gOt + 5);
 }
 
-/* Darken the whole screen by c. */
-void menuDarken(s32 c, u32 *ot) {
+/* Darken the whole screen. */
+void menuDarken(s32 amount, u32 *ot) {
     POLY_F4 *p = (POLY_F4 *)gPacket;
     DR_TPAGE *d;
 
@@ -1539,7 +1539,7 @@ void menuDarken(s32 c, u32 *ot) {
     p->y2 = 0x1C0;
     p->x3 = 0x280;
     p->y3 = 0x1C0;
-    setRGB0(p, c, c, c);
+    setRGB0(p, amount, amount, amount);
     SetSemiTrans(p, 1);
     AddPrim(ot, p);
     d = (DR_TPAGE *)gPacket;

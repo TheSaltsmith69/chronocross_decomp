@@ -21,12 +21,12 @@ void elemBeginLoad(void) {
     fileListLoad(gElementLoads, 0);
 }
 
-/* Lowest level of character c's grid that has an open slot. */
-s32 elemLowestLevel(s32 c) {
+/* Lowest level of a character's grid that has an open slot. */
+s32 elemLowestLevel(s32 character) {
     s32 n = 0;
     s32 i, k;
-    u16 *a = gSave.chars[c].gridOpen;
-    u16 *b = &gSave.chars[c].grid[0];
+    u16 *a = gSave.chars[character].gridOpen;
+    u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -186,15 +186,15 @@ INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gFormat1);
 
 INCLUDE_RODATA("asm/ov_menu/nonmatchings/page_elements", gElementVramArea);
 
-/* Take all elements out of character a's grid and put them back in stock. The ones that belong to
- * a character (0x80 and up) stay. */
-void elemTakeAll(s32 a) {
+/* Take all elements out of a character's grid and put them back in stock. The ones that belong to a character
+ * (0x80 and up) stay. */
+void elemTakeAll(s32 character) {
     s32 k = 0;
     s32 t[6] = { 3, 6, 7, 2, 5, 4 };
     s32 i, j, n, id;
     u16 v;
-    u16 *f = gSave.chars[a].gridOpen;
-    u16 *h = gSave.chars[a].grid;
+    u16 *f = gSave.chars[character].gridOpen;
+    u16 *h = gSave.chars[character].grid;
 
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
@@ -208,11 +208,11 @@ void elemTakeAll(s32 a) {
                             elementAddOne(id);
                         } else {
                             n = 0;
-                            while (n < gridUsesGet(a, k)) {
+                            while (n < gridUsesGet(character, k)) {
                                 elementAddOne(id);
                                 n++;
                             }
-                            gridUsesSet(a, k, 0);
+                            gridUsesSet(character, k, 0);
                         }
                     }
                 }
@@ -224,7 +224,7 @@ void elemTakeAll(s32 a) {
 
 /* The small picture of the whole grid: a dot for each slot in the color of its element; the levels
  * where the element in hand can go are lit up. */
-void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
+void elemDrawSmallGrid(s32 x, s32 y, s32 lit, void *parts, u32 *ot) {
     s32 t[7] = { 3, 6, 7, 2, 5, 4, 9 };
     u16 *p, *q;
     s32 n = 0;
@@ -244,7 +244,7 @@ void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
                     if (elemInHand() != 0 && i >= u - v && i <= u + v) {
                         col = 0x4040A0;
                     }
-                    if (i == c) {
+                    if (i == lit) {
                         col = 0xA0A0A0;
                     }
                     if (id != 0) {
@@ -261,9 +261,9 @@ void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
                         if ((m & 0xFC) == 0xFC) {
                             f = 6;
                         }
-                        menuDrawPart(i * 18 + a, b + j * 9, d, t[f], e, 0, col);
+                        menuDrawPart(i * 18 + x, y + j * 9, parts, t[f], ot, 0, col);
                     } else {
-                        menuDrawPart(i * 18 + a, b + j * 9, d, 8, e, 0, col);
+                        menuDrawPart(i * 18 + x, y + j * 9, parts, 8, ot, 0, col);
                     }
                 }
                 n++;
@@ -272,16 +272,16 @@ void elemDrawSmallGrid(s32 a, s32 b, s32 c, void *d, u32 *e) {
     }
 }
 
-/* Flag every element slot of character c that is no longer unlocked. */
-void elemLockPlaces(s32 c) {
+/* Flag every element slot of a character that is no longer unlocked. */
+void elemLockPlaces(s32 character) {
     s32 n = 0;
     s32 i, k;
-    s32 z = c * 204;
+    s32 z = character * 204;
     u16 *p = gSave.chars[0].gridOpen;
     u16 *b = (u16 *)(z + (s32)&gSave.chars[0].grid[0]);
     u16 *k0, *a;
 
-    for (i = 0, k0 = &gSave.gridOpen[c * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
+    for (i = 0, k0 = &gSave.gridOpen[character * 8], a = (u16 *)(z + (s32)p); i < 8; k0++, i++, a++) {
         for (k = 0; k < 11; k++) {
             if ((*a >> k) & 1) {
                 if (!((*k0 >> k) & 1)) {
@@ -293,13 +293,13 @@ void elemLockPlaces(s32 c) {
     }
 }
 
-/* Highest level of character c's grid that has an open slot. */
-s32 elemHighestLevel(s32 c) {
+/* Highest level of a character's grid that has an open slot. */
+s32 elemHighestLevel(s32 character) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[c].gridOpen[0];
-    u16 *b = &gSave.chars[c].grid[0];
+    u16 *a = &gSave.chars[character].gridOpen[0];
+    u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -341,13 +341,13 @@ s32 elemFitsLevel(s32 i, s32 n) {
     return 1;
 }
 
-/* How many of an element there are in the grid of character c. */
-s32 elemCountInGrid(s16 c, s16 id) {
+/* How many of an element there are in the grid of a character. */
+s32 elemCountInGrid(s16 character, s16 id) {
     s32 n = 0;
     s32 r = 0;
     s32 i, k;
-    u16 *a = &gSave.chars[c].gridOpen[0];
-    u16 *b = &gSave.chars[c].grid[0];
+    u16 *a = &gSave.chars[character].gridOpen[0];
+    u16 *b = &gSave.chars[character].grid[0];
 
     for (i = 0; i < 8; i++) {
         for (k = 0; k < 11; k++) {
@@ -362,20 +362,20 @@ s32 elemCountInGrid(s16 c, s16 id) {
     return r;
 }
 
-/* How good element b is for character a, for filling the grid: 10 more for the character's own color,
- * 10 less for the opposite one, and another value for the second one of a kind. No third one. */
-s32 elemFillValue(s16 a, s16 b) {
+/* How good an element is for a character, for filling the grid: 10 more for the character's own color, 10 less for
+ * the opposite one, and another value for the second one of a kind. No third one. */
+s32 elemFillValue(s16 character, s16 element) {
     s32 n = 0;
     u32 r;
     s32 t;
 
-    if (b == 0) {
+    if (element == 0) {
         return -200;
     }
-    r = elemCountInGrid(a, b);
-    switch (gSave.chars[a].element & 0xFC) {
+    r = elemCountInGrid(character, element);
+    switch (gSave.chars[character].element & 0xFC) {
     case 0x4:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x4) {
             n = 10;
         }
@@ -384,7 +384,7 @@ s32 elemFillValue(s16 a, s16 b) {
         }
         break;
     case 0x8:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x8) {
             n = 10;
         }
@@ -393,7 +393,7 @@ s32 elemFillValue(s16 a, s16 b) {
         }
         break;
     case 0x10:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x10) {
             n = 10;
         }
@@ -402,7 +402,7 @@ s32 elemFillValue(s16 a, s16 b) {
         }
         break;
     case 0x20:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x20) {
             n = 10;
         }
@@ -411,7 +411,7 @@ s32 elemFillValue(s16 a, s16 b) {
         }
         break;
     case 0x40:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x40) {
             n = 10;
         }
@@ -420,7 +420,7 @@ s32 elemFillValue(s16 a, s16 b) {
         }
         break;
     case 0x80:
-        t = gElements[b].color;
+        t = gElements[element].color;
         if (t & 0x80) {
             n = 10;
         }
@@ -430,35 +430,35 @@ s32 elemFillValue(s16 a, s16 b) {
         break;
     }
     if (r == 0) {
-        return gMenuElementUses[b].value[0] + n;
+        return gMenuElementUses[element].value[0] + n;
     }
     if (r == 1) {
         if (gElements || r) {
-            return gMenuElementUses[b].value[1] + n;
+            return gMenuElementUses[element].value[1] + n;
         } else {
-            return gMenuElementUses[b].value[1] + n;
+            return gMenuElementUses[element].value[1] + n;
         }
     }
     return -100;
 }
 
-/* Sort list b by value, largest first. */
-void elemFillSort(s16 a, s16 b) {
+/* Sort a list by value, largest first. */
+void elemFillSort(s16 character, s16 list) {
     s32 i, j;
     s16 u, v;
     s32 x, y;
     s16 t;
 
-    for (i = 0; i < gElemFillCounts[b] - 1; i++) {
-        for (j = i; j < gElemFillCounts[b]; j++) {
-            u = elemOnLine(gElemFillLists[b][i]);
-            v = elemOnLine(gElemFillLists[b][j]);
-            x = elemFillValue(a, u);
-            y = elemFillValue(a, v);
+    for (i = 0; i < gElemFillCounts[list] - 1; i++) {
+        for (j = i; j < gElemFillCounts[list]; j++) {
+            u = elemOnLine(gElemFillLists[list][i]);
+            v = elemOnLine(gElemFillLists[list][j]);
+            x = elemFillValue(character, u);
+            y = elemFillValue(character, v);
             if (x < y) {
-                t = gElemFillLists[b][i];
-                gElemFillLists[b][i] = gElemFillLists[b][j];
-                gElemFillLists[b][j] = t;
+                t = gElemFillLists[list][i];
+                gElemFillLists[list][i] = gElemFillLists[list][j];
+                gElemFillLists[list][j] = t;
             }
         }
     }
@@ -482,28 +482,28 @@ void elemFillMakeLists(void) {
     }
 }
 
-/* Find an element that fits slot level b, searching neighbouring levels if c is set. */
-s16 elemFillFind(s16 a, s16 b, s16 c) {
+/* Find an element that fits a slot of this level, searching neighbouring levels if otherLevels is set. */
+s16 elemFillFind(s16 character, s16 level, s16 otherLevels) {
     s32 d = 0;
     s32 n = d;
-    s32 idx = b;
+    s32 idx = level;
     s32 i, k;
     s16 v;
 
     do {
         for (i = 0; i < gElemFillCounts[idx]; i++) {
             v = elemOnLine(gElemFillLists[idx][i]);
-            if (elemCanUse(a, v) != 0 && elemFitsLevel(v, b) != 0) {
+            if (elemCanUse(character, v) != 0 && elemFitsLevel(v, level) != 0) {
                 k = 5;
                 if (!(gElements[v].flags & 0x30)) {
                     k = 1;
                 }
-                if (elemCountOnLine(gElemFillLists[idx][i]) >= k && elemCountInGrid(a, v) < 2) {
+                if (elemCountOnLine(gElemFillLists[idx][i]) >= k && elemCountInGrid(character, v) < 2) {
                     return v;
                 }
             }
         }
-        if (c == 0) {
+        if (otherLevels == 0) {
             break;
         }
         do {
@@ -516,7 +516,7 @@ s16 elemFillFind(s16 a, s16 b, s16 c) {
                 d = 1;
                 n += d;
             }
-            idx = b + d * n;
+            idx = level + d * n;
             if (idx >= 0 && idx < 8) {
                 break;
             }
@@ -528,8 +528,8 @@ s16 elemFillFind(s16 a, s16 b, s16 c) {
     return 0;
 }
 
-/* Fill the empty slots of level lv; f: also with elements of other levels. */
-s32 elemFillLevel(s16 a, s16 lv, s16 f) {
+/* Fill the empty slots of a level; otherLevels: also with elements of other levels. */
+s32 elemFillLevel(s16 character, s16 level, s16 otherLevels) {
     s32 n = 0;
     s32 i, j, k;
     s16 r;
@@ -537,14 +537,14 @@ s32 elemFillLevel(s16 a, s16 lv, s16 f) {
 
     elemLevel(r);
     elemLevelsUp(r);
-    p = gSave.chars[a].gridOpen;
-    q = gSave.chars[a].grid;
+    p = gSave.chars[character].gridOpen;
+    q = gSave.chars[character].grid;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 11; j++) {
             if ((p[i] >> j) & 1) {
-                if (!(q[n] & 0x4000) && i == lv && !(q[n] & 0x3FFF)) {
-                    ((void (*)(s32, s32))elemFillSort)(a, i); /* called as if their arguments were s32 */
-                    r = ((s16 (*)(s32, s32, s16))elemFillFind)(a, i, f);
+                if (!(q[n] & 0x4000) && i == level && !(q[n] & 0x3FFF)) {
+                    ((void (*)(s32, s32))elemFillSort)(character, i); /* called as if their arguments were s32 */
+                    r = ((s16 (*)(s32, s32, s16))elemFillFind)(character, i, otherLevels);
                     if (r != 0) {
                         q[n] |= r;
                         if (!(gElements[r].flags & 0x30)) {
@@ -555,7 +555,7 @@ s32 elemFillLevel(s16 a, s16 lv, s16 f) {
                                     break;
                                 }
                             }
-                            gridUsesSet(a, n, k);
+                            gridUsesSet(character, n, k);
                         }
                     }
                 }
@@ -568,7 +568,7 @@ s32 elemFillLevel(s16 a, s16 lv, s16 f) {
 
 /* Fill the grid of the character on this page; a == 0: empty it first. High levels go first, and
  * elements of other levels only get what is left. */
-void elemFillCharacter(s32 a) {
+void elemFillCharacter(s32 keep) {
     s32 i, n;
 
     for (i = 0; i < 8; i++) {
@@ -576,7 +576,7 @@ void elemFillCharacter(s32 a) {
         gElemFillCounts[i] = 0;
     }
     n = gSave.party[gMenu.member];
-    if (a == 0) {
+    if (keep == 0) {
         elemTakeAll(n);
         gMenu.count = elementListMake(1, n, gMenuElementUses, gElements, gMenuElementList);
     }
@@ -594,7 +594,7 @@ void elemFillCharacter(s32 a) {
 }
 
 /* The same for the whole party: each level goes around all three members, so that they share. */
-void elemFillParty(s32 a) {
+void elemFillParty(s32 keep) {
     s32 i, j, c;
 
     for (i = 0; i < 8; i++) {
@@ -603,7 +603,7 @@ void elemFillParty(s32 a) {
     }
     for (i = 0; i < 3; i++) {
         c = gSave.party[i];
-        if (a == 0 && c != 0xFF) {
+        if (keep == 0 && c != 0xFF) {
             elemTakeAll(c);
         }
     }

@@ -292,4 +292,8 @@ void modelSetFlags(Model *, s32);
 void modelSetBlend(Model *, s32);
 void actorDrawWeapons(Actor *, u32 *ot);  /* draw its weapons */
 
+/* changing the song (main.c, area_load.c, song_change.c) */
+extern u8 gSongStartsPaused;
+extern s32 gSongFadeFrames;           /* frames until the old song has faded out */
+
 #endif

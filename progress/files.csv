@@ -103,7 +103,14 @@ lib/libcard/init,lib,80019054,3,3,256,256
 lib/libcard/end,lib,80019154,1,0,128,0
 game/program,game,800191D4,18,18,5340,5340
 game/main_entry,game,8001A6B0,1,1,740,740
-game/main,game,8001A994,72,71,32576,32552
+game/main,game,8001A994,8,8,528,528
+game/area_load,game,8001ABA4,13,13,3044,3044
+game/song_change,game,8001B788,7,7,2324,2324
+game/battle_program,game,8001C09C,4,4,232,232
+game/model_effect,game,8001C184,16,16,17140,17140
+game/actor_draw,game,80020478,11,11,5852,5852
+game/light,game,80021B54,4,4,1492,1492
+game/buttons,game,80022128,9,8,1964,1940
 lib/libapi/c57,lib,800228D4,1,0,16,0
 lib/libapi/c68,lib,800228E4,1,0,16,0
 lib/libapi/c73,lib,800228F4,1,0,16,0

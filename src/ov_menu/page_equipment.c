@@ -153,17 +153,17 @@ void equipGlennSwords(s32 portrait) {
 }
 
 /* Put together what the character's five pieces of equipment do. */
-void equipAddEffects(s32 a) {
+void equipAddEffects(s32 character) {
     s32 t[3];
     s32 i;
     u32 n, m;
     s32 h, l;
 
-    n = gSave.chars[a].weapon;
-    m = gSave.chars[a].armor;
-    t[0] = gSave.chars[a].accessories[0];
-    t[1] = gSave.chars[a].accessories[1];
-    t[2] = gSave.chars[a].accessories[2];
+    n = gSave.chars[character].weapon;
+    m = gSave.chars[character].armor;
+    t[0] = gSave.chars[character].accessories[0];
+    t[1] = gSave.chars[character].accessories[1];
+    t[2] = gSave.chars[character].accessories[2];
     h = 0;
     l = 0;
     if (n != 0) {
@@ -180,8 +180,8 @@ void equipAddEffects(s32 a) {
             l |= gMenu.equipment[t[i]].status2;
         }
     }
-    gSave.chars[a].itemStatus = (gSave.chars[a].itemStatus & 0x400400) | h;
-    gSave.chars[a].itemStatus2 = l;
+    gSave.chars[character].itemStatus = (gSave.chars[character].itemStatus & 0x400400) | h;
+    gSave.chars[character].itemStatus2 = l;
 }
 
 /* Equip page: stats before and after, item list, pad input. */

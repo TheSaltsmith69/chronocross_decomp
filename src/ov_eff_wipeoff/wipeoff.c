@@ -85,7 +85,7 @@ void groundPaintGT3(SVECTOR *verts, u16 count, ModelGT3 *tri, GroundCell *grid);
 void groundPaintGT4(SVECTOR *verts, u16 count, ModelGT4 *quad, GroundCell *grid);
 void meshCenter(Model *mesh, s32 *out);
 void modelRotateAbout(VECTOR *pos, SVECTOR *rot, VECTOR *ofs);
-void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g);
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number);
 void commandCrack(EffectMsg *msg);
 void programFrame(void);
 void programEnd(void);
@@ -523,7 +523,7 @@ void groundShardTask(GroundShard *o) {
 }
 
 /* Start the task of a piece of ground that breaks out: how long it waits and lasts, its speed and place. */
-void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, s32 f, s32 g) {
+void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 wait, s32 duration, s32 slideEnd, s32 number) {
     GroundPieceStart *t;
 
     if (u == 0) {
@@ -533,9 +533,9 @@ void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, 
     }
     if (t != 0) {
         t->time = 0;
-        t->wait = d;
-        t->duration = e;
-        t->slideEnd = f;
+        t->wait = wait;
+        t->duration = duration;
+        t->slideEnd = slideEnd;
         t->model = model;
         meshCenter(model, (s32 *)t->center);
         t->speed = *r;
@@ -546,7 +546,7 @@ void groundPieceStart(s32 u, Model *model, SVECTOR *r, VECTOR *p, s32 d, s32 e, 
         t->colorR = 0x800;
         t->colorG = 0x800;
         t->colorB = 0x800;
-        t->number = g;
+        t->number = number;
         t->dustMade = 0;
     }
 }

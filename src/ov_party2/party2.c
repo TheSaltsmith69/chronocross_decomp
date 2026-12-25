@@ -55,7 +55,7 @@ extern s32 gPickLetterWidths[];          /* width of each letter */
 
 void standInPortraitLoad(PortraitTim *image, s32 x, s32 y, s32 clutX, s32 clutY);
 void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot);
-void standInNameMake(s32 a);
+void standInNameMake(s32 character);
 void standInSpritesMake(void);
 void standInDrawCursor(s32 cursor, u32 *ot, s32 x, s32 y);
 void standInPicturesLoad(void);
@@ -166,18 +166,18 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
 }
 
 /* Make the picture of the name of a character, 6 letters; 0x2C and up: empty. */
-void standInNameMake(s32 a) {
+void standInNameMake(s32 character) {
     RECT r;
     s32 i;
     s32 j;
     u8 *s;
 
     i = 0;
-    if (a < 0x2C) {
-        if (gSave.chars[a].portrait == 0x31) {
+    if (character < 0x2C) {
+        if (gSave.chars[character].portrait == 0x31) {
             s = fieldTextGet(1, 0x31);
         } else {
-            s = fieldTextGet(1, a);
+            s = fieldTextGet(1, character);
         }
         for (i = 0; i < 6; i++) {
             Glyph *g;

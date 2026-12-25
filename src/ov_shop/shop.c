@@ -419,13 +419,13 @@ s32 shopPrice(s32 n) {
 }
 
 /* Fill gShopUsedBy: how many of an element each character uses. */
-void shopFillUsed(s32 a, Element *element) {
+void shopFillUsed(s32 item, Element *element) {
     s32 i, *p;
 
     i = 0;
     p = gShopUsedBy;
     do {
-        *p++ = shopCountInGrid(i, a, element);
+        *p++ = shopCountInGrid(i, item, element);
         i++;
     } while (i < 0x2C);
 }
@@ -449,11 +449,11 @@ s32 shopSumUsed(void) {
 }
 
 /* Take cnt of an element out of a character's grid. */
-void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
+void shopTakeFromGrid(s32 character, s32 item, Element *tbl, s32 cnt) {
     s32 n = 0;
     s32 i, j, c;
-    u16 *p = gSave.chars[a].gridOpen;
-    u16 *q = gSave.chars[a].grid;
+    u16 *p = gSave.chars[character].gridOpen;
+    u16 *q = gSave.chars[character].grid;
 
     if (item != 0) {
         for (i = 0; i < 8; i++) {
@@ -461,7 +461,7 @@ void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
                 if (cnt > 0 && ((p[i] >> j) & 1)) {
                     if (!(q[n] & 0x4000) && (q[n] & 0x3FFF) == item) {
                         if ((tbl[q[n] & 0x3FFF].flags & 0x30) == 0x10) {
-                            c = gridUsesGet(a, n);
+                            c = gridUsesGet(character, n);
                             if (c >= cnt) {
                                 c -= cnt;
                                 cnt = 0;
@@ -469,7 +469,7 @@ void shopTakeFromGrid(s32 a, s32 item, Element *tbl, s32 cnt) {
                                 cnt -= c;
                                 c = 0;
                             }
-                            gridUsesSet(a, n, c);
+                            gridUsesSet(character, n, c);
                         } else {
                             c = 0;
                             cnt--;
@@ -516,19 +516,19 @@ void shopMakeBuyList(s16 *stock, s16 *list) {
 
 /* Make the list of what can be sold: all elements not in use, then those only in grids. It does not return
  * a value though declared so. */
-s32 shopMakeSellList(s16 *o) {
+s32 shopMakeSellList(s16 *list) {
     s32 i, j, b, n, q, k, m;
     u16 v;
 
     gShopListLength = 0;
     for (m = -1, i = 0xBF; i >= 0; i--) {
-        o[i] = m;
+        list[i] = m;
     }
     for (i = 0; i < 0xC0; i++) {
         if (gSave.elements[i] != 0) {
             k = gSave.elements[i];
             if (!(gShopElementUses[k].heals & 0x20)) {
-                o[gShopListLength] = k;
+                list[gShopListLength] = k;
                 gShopListLength++;
             }
         }
@@ -547,12 +547,12 @@ s32 shopMakeSellList(s16 *o) {
                             k = v & 0x3FFF;
                             if (!(gShopElementUses[k].heals & 0x20) && !(gShopElements[k].flags & 0x200) && k != 0) {
                                 for (q = 0; q < gShopListLength; q++) {
-                                    if (o[q] == k) {
+                                    if (list[q] == k) {
                                         break;
                                     }
                                 }
                                 if (q >= gShopListLength) {
-                                    o[gShopListLength] = k;
+                                    list[gShopListLength] = k;
                                     gShopListLength++;
                                 }
                             }
@@ -1128,7 +1128,7 @@ void shopSell(void) {
 static const u8 ttl[0x10] = "ELEMENT SHOP\0\314\320h";
 
 /* One frame of the element shop; 1: leave it. */
-s32 shopFrame(s32 a) {
+s32 shopFrame(s32 unused) {
     s32 k;
 
     switch (gShopPage) {

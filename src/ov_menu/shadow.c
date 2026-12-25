@@ -27,7 +27,7 @@ void shadowOfCharacter(Actor *actor, u32 *ot) {
 }
 
 /* Flatten the vertices onto the ground, along the light. */
-void shadowFlatten(Actor *actor, s16 *p) {
+void shadowFlatten(Actor *actor, s16 *verts) {
     SVECTOR r;
     MATRIX m;
     VECTOR v;
@@ -52,11 +52,11 @@ void shadowFlatten(Actor *actor, s16 *p) {
             k = *g++;
             k &= 0xFFFF;
             do {
-                a = p[1] * v.vy;
-                p[0] += (a * v.vx) >> 12;
-                p[2] += (a * v.vz) >> 12;
-                p[1] = 0;
-                p += 4;
+                a = verts[1] * v.vy;
+                verts[0] += (a * v.vx) >> 12;
+                verts[2] += (a * v.vz) >> 12;
+                verts[1] = 0;
+                verts += 4;
             } while (--k);
         }
         c = *g++;
@@ -66,18 +66,18 @@ void shadowFlatten(Actor *actor, s16 *p) {
             g++;
             g++;
             do {
-                a = p[1] * v.vy;
-                p[0] += (a * v.vx) >> 12;
-                p[2] += (a * v.vz) >> 12;
-                p[1] = 0;
-                p += 4;
+                a = verts[1] * v.vy;
+                verts[0] += (a * v.vx) >> 12;
+                verts[2] += (a * v.vz) >> 12;
+                verts[1] = 0;
+                verts += 4;
             } while (--k);
         }
     }
 }
 
 /* Go through the actor's lists of faces. */
-void shadowDrawActor(Actor *actor, u32 *b) {
+void shadowDrawActor(Actor *actor, u32 *ot) {
     PrimList *prims;
     s32 *h = actor->model->meshes;
     s32 i, j, n, m;
@@ -91,10 +91,10 @@ void shadowDrawActor(Actor *actor, u32 *b) {
         for (j = 0; j < m; j++) {
             switch ((s16)prims->type) {
             case 0x24:
-                shadowActorTriangles((u8 *)gVertBuffer, prims->count, prims->data, b);
+                shadowActorTriangles((u8 *)gVertBuffer, prims->count, prims->data, ot);
                 break;
             case 0x2C:
-                shadowActorQuads((u8 *)gVertBuffer, prims->count, prims->data, b);
+                shadowActorQuads((u8 *)gVertBuffer, prims->count, prims->data, ot);
                 break;
             }
             prims++;
@@ -247,7 +247,7 @@ void shadowActorQuads(u8 *v, s16 n, ActorFT4 *f, void *ot) {
 }
 
 /* The shadow of held model n: flatten its vertices, then draw. */
-void shadowOfWeapon(Actor *actor, s32 n, u32 *f) {
+void shadowOfWeapon(Actor *actor, s32 n, u32 *ot) {
     MATRIX m, k;
     VECTOR v = gShadowPlane;
     VECTOR r;
@@ -288,13 +288,13 @@ void shadowOfWeapon(Actor *actor, s32 n, u32 *f) {
         model->verts = gVertBuffer;
         SetRotMatrix(gCameraMatrix);
         SetTransMatrix(gCameraMatrix);
-        shadowDrawModel(model, f);
+        shadowDrawModel(model, ot);
         model->verts = sv;
     }
 }
 
 /* Go through a model's lists of faces. */
-void shadowDrawModel(Model *model, u32 *b) {
+void shadowDrawModel(Model *model, u32 *ot) {
     PrimList *prims;
     s32 n, t;
     s32 unused[2]; /* FAKE: unused stack slot */
@@ -308,10 +308,10 @@ void shadowDrawModel(Model *model, u32 *b) {
         while (n != 0) {
             switch (prims->type) {
             case 0x34:
-                shadowModelTriangles((SVECTOR *)t, prims->count, prims->data, b);
+                shadowModelTriangles((SVECTOR *)t, prims->count, prims->data, ot);
                 break;
             case 0x3C:
-                shadowModelQuads((SVECTOR *)t, prims->count, prims->data, b);
+                shadowModelQuads((SVECTOR *)t, prims->count, prims->data, ot);
                 break;
             }
             prims++;

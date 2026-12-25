@@ -211,8 +211,8 @@ void hitColors(s32 a) {
     }
 }
 
-/* The last step: damage, nothing or healing; a: of an element. */
-void hitFinish(u8 a) {
+/* The last step: damage, nothing or healing; isElement: the hit is by an element. */
+void hitFinish(u8 isElement) {
     u8 m = 0;
     u8 c = 0;
 
@@ -220,7 +220,7 @@ void hitFinish(u8 a) {
     if (gHit.damage < 0) {
         gHit.damage = 0;
     }
-    if (a != 0) {
+    if (isElement != 0) {
         if (gHit.toStatus[1] & 0x10000) {
             m = 1;
         }
@@ -560,13 +560,13 @@ void hitHealStrengthC(void) {
 }
 
 /* Strength of an element that uses the attack of the weapon. */
-void hitTechStrengthOf(s16 a) {
+void hitTechStrengthOf(s16 attack) {
     s32 i, s, t, v;
 
     i = 0;
     s = 0;
     for (; i <= gHit.nattack; i++) {
-        s += a * 100 - a * (u16)randomRange(0, (u16)gHit.element->luck);
+        s += attack * 100 - attack * (u16)randomRange(0, (u16)gHit.element->luck);
     }
     i = 0;
     t = 0;
@@ -647,26 +647,26 @@ void statusAdd(u8 number, u8 word) {
     }
 }
 
-/* Take a status away again; c: from who acts. */
-void statusRemove(u8 a, u8 b, u8 c) {
-    u32 m = statusBit(a);
+/* Take a status away again; fromCaster: from who acts, otherwise from the target. */
+void statusRemove(u8 status, u8 word, u8 fromCaster) {
+    u32 m = statusBit(status);
 
-    if (c != 0) {
-        charStatus(gHit.byChar)[b + 2] &= ~m;
+    if (fromCaster != 0) {
+        charStatus(gHit.byChar)[word + 2] &= ~m;
     } else {
-        charStatus(gHit.toChar)[b + 2] &= ~m;
+        charStatus(gHit.toChar)[word + 2] &= ~m;
     }
-    if (m & gTimedStatus[b]) {
-        if (c != 0) {
-            gFighters[gHit.who].timers[gStatusTimers[a + b * 32]] = 0;
+    if (m & gTimedStatus[word]) {
+        if (fromCaster != 0) {
+            gFighters[gHit.who].timers[gStatusTimers[status + word * 32]] = 0;
         } else {
-            gHit.toTimers->b[gStatusTimers[a + b * 32]] = 0;
+            gHit.toTimers->b[gStatusTimers[status + word * 32]] = 0;
         }
     }
 }
 
-/* Try to give the target status a and b (31 to 29 of b: ...); 1: one of them worked. */
-u8 statusTry(s32 a, s32 b) {
+/* Try to give the target the statuses in first and second (bits 31 to 29 of second: ...); 1: one of them worked. */
+u8 statusTry(s32 first, s32 second) {
     s32 v[2];
     u8 r = 0;
     u8 f = 0;
@@ -675,9 +675,9 @@ u8 statusTry(s32 a, s32 b) {
     if (gHit.toStatus[1] & 0x10000) {
         return 0;
     }
-    m = b & 0xE0000000;
-    v[0] = a;
-    v[1] = b;
+    m = second & 0xE0000000;
+    v[0] = first;
+    v[1] = second;
     if (m != 0) {
         Character *character = gHit.toChar;
         u8 g = (u32)(character->accessories[0] - 0xF9) < 3;
@@ -696,7 +696,7 @@ u8 statusTry(s32 a, s32 b) {
             f = 1;
             v[1] |= gHit.element->color >> 2;
         } else {
-            v[1] = b & 0x1FFFFFC0;
+            v[1] = second & 0x1FFFFFC0;
         }
     }
     if (v[1] & 0x3F) {

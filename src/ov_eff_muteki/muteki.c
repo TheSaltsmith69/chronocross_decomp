@@ -33,7 +33,7 @@ void programStart(void);
 void programFrame(void);
 void programEnd(void);
 static __inline__ void *packetAlloc(s32 n);
-void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c);
+void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color);
 
 /* Effect entry: mode 0 is the start, 1 every frame, 2 the end; EFC_FLARE runs the effect, others go to the default
  * handler. Modes 0, 1 and EFC_FLARE return `ret` unset (the original returns $s1). */
@@ -127,7 +127,7 @@ static __inline__ void *packetAlloc(s32 n) {
 
 /* Draw the reflections in a line through the middle of the screen, and brighten the screen the more the closer the
  * light is to the middle. */
-void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c) {
+void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 color) {
     s32 n = e->count;
     s32 dx, dy, sx, sy, i;
 
@@ -145,8 +145,8 @@ void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c) {
             x += sx;
             y += sy;
         }
-        c &= 0xFFFFFF;
-        if (c != 0) {
+        color &= 0xFFFFFF;
+        if (color != 0) {
             s32 r, g, b, z;
             PolyF4 *p;
             DrawModePacket *q;
@@ -157,9 +157,9 @@ void lensGlareDraw(GlareModel *e, s32 x, s32 y, u32 *ot, u32 c) {
             m0 = (PolyF4 *)gPacket;
             p = m0;
             gPacket = (u8 *)m0 + 24;
-            b = c >> 16;
-            g = (c >> 8) & 0xFF;
-            r = c & 0xFF;
+            b = color >> 16;
+            g = (color >> 8) & 0xFF;
+            r = color & 0xFF;
             m = z - (dx * dx + dy * dy);
             if (r != 0) {
                 r = z / r;

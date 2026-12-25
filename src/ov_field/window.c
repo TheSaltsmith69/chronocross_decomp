@@ -4,12 +4,12 @@
 /* Windows with text. */
 
 /* A variable (0x1A, 0x1C ...) as text. The second argument chooses one of two kinds of digits. */
-u8 *textOfVariable(s32 n, s32 b) {
+u8 *textOfVariable(s32 n, s32 kind) {
     s32 x = variableGet(n * 2 + 0x1A);
     s32 add, c, i, j;
 
-    numberToDigits(x, gNumberTexts[n + b]);
-    if (b == 0) {
+    numberToDigits(x, gNumberTexts[n + kind]);
+    if (kind == 0) {
         add = 0xD0;
         c = 0xF6;
     } else {
@@ -18,19 +18,19 @@ u8 *textOfVariable(s32 n, s32 b) {
     }
     j = 0;
     for (i = 0; i < 4; i++) {
-        if (gNumberTexts[n + b][i + 1] != 0) {
+        if (gNumberTexts[n + kind][i + 1] != 0) {
             break;
         }
         j++;
     }
     for (i = 0; i < 5; i++) {
-        gNumberTexts[n + b][i + 1] += add;
+        gNumberTexts[n + kind][i + 1] += add;
     }
     if (x < 0) {
-        gNumberTexts[n + b][j] = c;
-        return &gNumberTexts[n + b][j];
+        gNumberTexts[n + kind][j] = c;
+        return &gNumberTexts[n + kind][j];
     }
-    return &gNumberTexts[n + b][j + 1];
+    return &gNumberTexts[n + kind][j + 1];
 }
 
 /* Draw the hand of the player (or the arrow). */
@@ -1958,9 +1958,9 @@ s32 letterToCapital(s32 letter) {
 }
 
 /* The first n letters of a name. */
-static __inline__ void cutName(u8 *p, s32 n) {
-    *(NameText *)gNameEdited = *(NameText *)p;
-    gNameEdited[textBytes(p, n)] = 0;
+static __inline__ void cutName(u8 *name, s32 n) {
+    *(NameText *)gNameEdited = *(NameText *)name;
+    gNameEdited[textBytes(name, n)] = 0;
 }
 
 /* Width of a name or word in dots, as the window will show it (see windowsRun). */

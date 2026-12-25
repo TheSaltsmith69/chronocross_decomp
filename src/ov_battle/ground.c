@@ -1095,19 +1095,19 @@ void groundFree(Ground *g) {
 }
 
 /* Make a ground out of a model: quads go into the grid, triangles stay as they are. */
-Ground *groundMake(Model *model, s32 h) {
+Ground *groundMake(Model *model, s32 top) {
     s32 *l = model->prims;
     SVECTOR *v = model->verts;
-    Ground *o = memAlloc(sizeof(Ground), h, 6);
+    Ground *o = memAlloc(sizeof(Ground), top, 6);
     s32 n;
 
-    o->verts = memAlloc(model->nverts * sizeof(SVECTOR), h, 6);
+    o->verts = memAlloc(model->nverts * sizeof(SVECTOR), top, 6);
     memcpy(o->verts, v, model->nverts * sizeof(SVECTOR));
     o->nverts = model->nverts;
     o->nfaces = model->nfaces;
     o->flags = model->flags;
     o->color = model->color;
-    o->cells = memAlloc(100 * sizeof(GroundCell), h, 6);
+    o->cells = memAlloc(100 * sizeof(GroundCell), top, 6);
     o->nprims20 = 0;
     o->prims20 = 0;
     o->nprims4 = 0;
@@ -1117,7 +1117,7 @@ Ground *groundMake(Model *model, s32 h) {
         switch (((PrimList *)l)->type) {
         case 0x24:
             o->nprims4 = ((PrimList *)l)->count;
-            o->prims4 = memAlloc(((PrimList *)l)->count * sizeof(ModelFT3), h, 6);
+            o->prims4 = memAlloc(((PrimList *)l)->count * sizeof(ModelFT3), top, 6);
             memcpy(o->prims4, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelFT3));
             break;
         case 0x2C:
@@ -1125,7 +1125,7 @@ Ground *groundMake(Model *model, s32 h) {
             break;
         case 0x34:
             o->nprims20 = ((PrimList *)l)->count;
-            o->prims20 = memAlloc(((PrimList *)l)->count * sizeof(ModelGT3), h, 6);
+            o->prims20 = memAlloc(((PrimList *)l)->count * sizeof(ModelGT3), top, 6);
             memcpy(o->prims20, ((PrimList *)l)->data, ((PrimList *)l)->count * sizeof(ModelGT3));
             break;
         case 0x3C:

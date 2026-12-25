@@ -88,40 +88,40 @@ static const u8 str_801D9700[] = "Lynx";
 static const u8 fmt_801D9700[] = "%3d";
 
 /* The list of all characters: names and HP, 17 lines at a time. */
-void mainPageDrawCharacters(s32 a, s32 b) {
+void mainPageDrawCharacters(s32 left, s32 top) {
     u8 buf[0x10];
     s32 i, z, y;
 
-    menuDrawPart(a, b, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
-    menuDrawPart((gMainListArrow >> 16) + 0xF0, b + 0xAA, gMenuWindowParts[7], 1, gOt + 4, 0, 0x808080);
+    menuDrawPart(left, top, gMenuWindowParts[0], 0x8D, gOt + 5, 0, 0x808080);
+    menuDrawPart((gMainListArrow >> 16) + 0xF0, top + 0xAA, gMenuWindowParts[7], 1, gOt + 4, 0, 0x808080);
     if (gMainListArrow > 0x40000) {
         gMainListArrow = 0;
     } else {
         gMainListArrow += 0x3000;
     }
     if (gMainListTop + 17 < 0x2C) {
-        listArrowDraw(a + 0xE5, b + 0x142, 0, 1, gMenuWindowParts[7]);
+        listArrowDraw(left + 0xE5, top + 0x142, 0, 1, gMenuWindowParts[7]);
     }
     if (gMainListTop > 0) {
-        listArrowDraw(a + 0xE5, b + 0x12, 1, 0, gMenuWindowParts[7]);
+        listArrowDraw(left + 0xE5, top + 0x12, 1, 0, gMenuWindowParts[7]);
     }
     for (i = 0; i < 17; i++) {
         if (charIsAvailable(i + gMainListTop) != 0) {
             if (i + gMainListTop == 0 && (gSave.chars[0].element & 0x10)) {
                 s32 y = i * 20 + 8;
 
-                menuDrawText(str_801D9700, a + 0x10, b + y, 0x808080);
+                menuDrawText(str_801D9700, left + 0x10, top + y, 0x808080);
             } else {
                 s32 y = i * 20 + 8;
 
-                menuDrawName((u8 *)&gSave.names[i + gMainListTop], a + 0x10, b + y, 0x808080);
+                menuDrawName((u8 *)&gSave.names[i + gMainListTop], left + 0x10, top + y, 0x808080);
             }
             z = i * 20 + 10;
-            menuDrawPart(a + 0x74, b + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
+            menuDrawPart(left + 0x74, top + z, gMenuWindowParts[0], 0x8E, gOt + 5, 0, 0x808080);
             formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].hp);
-            menuDrawDigitsWhite(a + 0x90, b + z, buf, gOt);
+            menuDrawDigitsWhite(left + 0x90, top + z, buf, gOt);
             formatText(buf, fmt_801D9700, gSave.chars[i + gMainListTop].maxHp);
-            menuDrawDigitsWhite(a + 0xC0, b + z, buf, gOt);
+            menuDrawDigitsWhite(left + 0xC0, top + z, buf, gOt);
         }
     }
     if (gMenu.listFrames < 17) {

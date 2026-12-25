@@ -98,7 +98,7 @@ void messageOpen(void) {
 }
 
 /* A letter of a text, with its shadow, ... */
-void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
+void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 color) {
     POLY_FT4 *p, *q;
 
     p = (POLY_FT4 *)gPacket;
@@ -121,7 +121,7 @@ void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     p->u3 = u + 12;
     p->v3 = v + 12;
     p->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
-    p->clut = GetClut(c * 16 + 0x100, 0xFF);
+    p->clut = GetClut(color * 16 + 0x100, 0xFF);
     p->r0 = gTextWindows[gTextWindow].r;
     p->g0 = gTextWindows[gTextWindow].g;
     p->b0 = gTextWindows[gTextWindow].b;
@@ -137,7 +137,7 @@ void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     q->y2 = y + 13;
     q->x3 = x + 13;
     q->y3 = y + 13;
-    q->clut = GetClut(c * 16 + 0x140, 0xFF);
+    q->clut = GetClut(color * 16 + 0x140, 0xFF);
     q->r0 = 0x80;
     q->g0 = 0x80;
     q->b0 = 0x80;
@@ -145,7 +145,7 @@ void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
 }
 
 /* ... and a narrow one. */
-void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
+void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 color) {
     POLY_FT4 *p, *q;
 
     p = (POLY_FT4 *)gPacket;
@@ -168,7 +168,7 @@ void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     p->x3 = x + 8;
     p->y3 = y + 12;
     p->tpage = GetTPage(0, 0, gLetterPageX, 0x100);
-    p->clut = GetClut(c * 16 + 0x100, 0xFF);
+    p->clut = GetClut(color * 16 + 0x100, 0xFF);
     p->r0 = gTextWindows[gTextWindow].r;
     p->g0 = gTextWindows[gTextWindow].g;
     p->b0 = gTextWindows[gTextWindow].b;
@@ -184,7 +184,7 @@ void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
     q->y2 = y + 13;
     q->x3 = x + 9;
     q->y3 = y + 13;
-    q->clut = GetClut(c * 16 + 0x140, 0xFF);
+    q->clut = GetClut(color * 16 + 0x140, 0xFF);
     q->r0 = 0x80;
     q->g0 = 0x80;
     q->b0 = 0x80;

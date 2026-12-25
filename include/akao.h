@@ -106,7 +106,7 @@ s32 soundInstrumentsLoad(void *file, s32 wait);
 void soundDriverStart(void);
 void soundDriverStop(void);
 void soundCopy(void *src, void *dst, u32 size);      /* copy, ... */
-void soundSwap(void *a, void *b, u32 size);          /* ... exchange */
+void soundSwap(void *one, void *other, u32 size);          /* ... exchange */
 void masterVolumeWrite(void);                /* write the volume of everything to the SPU */
 void SpuGetReverbModeType(s32 *mode);        /* of the reverb */
 void streamBegin(void);
@@ -313,7 +313,7 @@ void spuSetNoiseVoices(u32 voices);          /* noise */
 void spuSetPitchModVoices(u32 voices);       /* pitch modulation */
 void SpuSetReverbModeDepth(s16 left, s16 right); /* depth of the reverb */
 /* Values of one voice, see sound_voices.c */
-void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale);
+void voiceSetVolume(s32 voice, u32 left, u32 right, u32 scale);
 void voiceSetPitch(s32 voice, u32 pitch);
 void voiceSetStart(s32 voice, u32 start);
 void voiceSetLoop(s32 voice, u32 loop);

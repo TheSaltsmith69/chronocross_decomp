@@ -3,10 +3,10 @@
 
 /* Windows, begin and end of a frame, and the main loop of a battle. */
 
-/* Open window i; t: slowly, u: steps for each frame. */
-void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 t, u8 u) {
+/* Open a window; slow: step by step, speed: steps for each frame. */
+void windowOpen(u8 number, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 slow, u8 speed) {
     s32 nw;
-    BattleWindow *p = &gBattleWindows[i];
+    BattleWindow *p = &gBattleWindows[number];
     s32 v;
 
     p->x = x;
@@ -18,7 +18,7 @@ void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 t
     p->h = h;
     p->openX = x;
     p->openY = y;
-    if (t != 0) {
+    if (slow != 0) {
         if (w < h) {
             gWindowSteps = p->nsteps = h >> 1;
         } else {
@@ -36,23 +36,23 @@ void windowOpen(u8 i, s16 x, s16 y, u16 w, u16 h, s32 unused1, s32 unused2, u8 t
     }
     p->done = 0;
     p->closes = 0;
-    p->slow = t;
-    p->speed = u;
-    gWindowStates[i] = 1;
+    p->slow = slow;
+    p->speed = speed;
+    gWindowStates[number] = 1;
 }
 
-/* Close it; b: at once. */
-void windowClose(s32 a, u8 b) {
-    if (b == 0) {
-        gBattleWindows[(u8)a].nsteps = gWindowSteps;
-        gBattleWindows[(u8)a].done = 0;
-        gBattleWindows[(u8)a].slow = 1;
-        gBattleWindows[(u8)a].closes = 1;
-        gWindowStates[(u8)a] = 1;
+/* Close it; atOnce: without the steps. */
+void windowClose(s32 number, u8 atOnce) {
+    if (atOnce == 0) {
+        gBattleWindows[(u8)number].nsteps = gWindowSteps;
+        gBattleWindows[(u8)number].done = 0;
+        gBattleWindows[(u8)number].slow = 1;
+        gBattleWindows[(u8)number].closes = 1;
+        gWindowStates[(u8)number] = 1;
     } else {
-        gWindowStates[(u8)a] = 0;
+        gWindowStates[(u8)number] = 0;
     }
-    if ((u8)a == 3) {
+    if ((u8)number == 3) {
         gMessages[gMessageShown & 0xF].stage = 0;
         gMessages[gMessageShown & 0xF].ready = 0;
         gMessageShown++;

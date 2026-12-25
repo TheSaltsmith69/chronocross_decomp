@@ -132,10 +132,10 @@ void listKeepBackground() {
     }
 }
 
-/* Where palette j of group n is: four next to each other, 64 for each group. */
-static __inline__ s32 clutX(s32 j, s32 n) {
-    s32 a = j % 4 * 16;
-    s32 b = n * 64;
+/* Where a palette of a group is: four next to each other, 64 for each group. */
+static __inline__ s32 clutX(s32 palette, s32 group) {
+    s32 a = palette % 4 * 16;
+    s32 b = group * 64;
 
     b += 0x100;
     return a + b;
@@ -437,8 +437,8 @@ void fieldColorsMove(void) {
     }
 }
 
-/* Half b of the shape for an attack (0: weak to 2: strong) of the combo. */
-void comboDrawShape(s16 x, s16 y, u8 which, u8 b, u8 done) {
+/* One half of the shape for an attack (0: weak to 2: strong) of the combo. */
+void comboDrawShape(s16 x, s16 y, u8 which, u8 half, u8 done) {
     u16 k;
     u16 c[9];
     POLY_G3 *p;
@@ -453,7 +453,7 @@ void comboDrawShape(s16 x, s16 y, u8 which, u8 b, u8 done) {
     setPolyG3(p);
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            c[i * 3 + j] = k = gComboShapeColors[b * 9 + i * 3 + j + o];
+            c[i * 3 + j] = k = gComboShapeColors[half * 9 + i * 3 + j + o];
             if (k == 0x7F) {
                 k += gComboBlink;
                 c[i * 3 + j] = k;
@@ -469,12 +469,12 @@ void comboDrawShape(s16 x, s16 y, u8 which, u8 b, u8 done) {
     p->r2 = c[6];
     p->g2 = c[7];
     p->b2 = c[8];
-    p->x0 = x + gComboShapesX[b * 3];
-    p->y0 = y + gComboShapesY[which * 6 + b * 3];
-    p->x1 = x + gComboShapesX[b * 3 + 1];
-    p->y1 = y + gComboShapesY[which * 6 + b * 3 + 1];
-    p->x2 = x + gComboShapesX[b * 3 + 2];
-    p->y2 = y + gComboShapesY[which * 6 + b * 3 + 2];
+    p->x0 = x + gComboShapesX[half * 3];
+    p->y0 = y + gComboShapesY[which * 6 + half * 3];
+    p->x1 = x + gComboShapesX[half * 3 + 1];
+    p->y1 = y + gComboShapesY[which * 6 + half * 3 + 1];
+    p->x2 = x + gComboShapesX[half * 3 + 2];
+    p->y2 = y + gComboShapesY[which * 6 + half * 3 + 2];
     AddPrim(gDisplayOt, p);
 }
 

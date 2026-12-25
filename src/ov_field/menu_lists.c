@@ -361,7 +361,7 @@ s32 textQueueStep(void) {
 }
 
 /* Text n is done. */
-s32 textQueueIsDone2(s32 a, s32 b, s32 n) {
+s32 textQueueIsDone2(s32 unused1, s32 unused2, s32 n) {
     return textQueueIsDone(n) != 0;
 }
 
@@ -376,7 +376,7 @@ s32 textQueueStepNoWait(void) {
 }
 
 /* The same. */
-s32 textQueueIsDone3(s32 a, s32 b, s32 n) {
+s32 textQueueIsDone3(s32 unused1, s32 unused2, s32 n) {
     return textQueueIsDone(n) != 0;
 }
 
