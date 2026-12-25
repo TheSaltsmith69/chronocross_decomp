@@ -60,6 +60,23 @@ enum SoundCommand {
 };
 s32 func_8005134C(u32 command);
 extern s32 D_8008BEE0[6];
+/* The arguments as the functions for the commands get them: what each one is depends on the command. */
+typedef struct {
+    s32 a0, a1, a2, a3, a4, a5;
+} SoundArgs;
+
+/* A file with a song; then the commands. */
+typedef struct {
+    s32 magic;                   /* "AKAO" */
+    u16 number, h6;
+    u16 reverb, hA;              /* 8, mode as for SpuSetReverbModeType */
+    s32 wC, w10, w14, w18, w1C;
+    u32 tracks;                  /* 0x20, as in Song */
+    u32 important, fixed, w2C;
+    s32 zones, drums;            /* 0x30, offsets from these fields, 0: none */
+    s32 w38, w3C;
+    u16 starts[32];              /* 0x40, offsets from each of these (only for the tracks it has) */
+} SongFile;
 
 /* A file with instruments: 0x40 bytes, the instruments, then the sounds for the SPU. */
 typedef struct {
@@ -83,7 +100,10 @@ void func_8004B374(void);                    /* wait for that */
 s32 func_8004B3A0(void *file, s32 wait);
 void func_8004B750(void);
 void func_8004B840(void);
-void func_80051F44(void *src, void *dst, u32 size);
+void func_80051F44(void *src, void *dst, u32 size);  /* copy, ... */
+void func_80051FC4(void *a, void *b, u32 size);      /* ... exchange */
+void func_80051F24(void);                    /* write the volume of everything to the SPU */
+void func_80051F14(s32 *mode);               /* of the reverb */
 void func_80055F20(void);
 
 typedef union {
@@ -186,6 +206,9 @@ enum {
     TRACK_VOLUME_MOD = 0x20,     /* ... the volume */
     TRACK_FULL = 0x40,           /* notes last until the next one */
     TRACK_ZONES = 0x1000,
+    TRACK_SECOND = 0x10000,      /* the second track of a sound */
+    TRACK_FINISH = 0x100000,     /* a sound that stops only at the end of its loop, ... */
+    TRACK_STOPPING = 0x200000,   /* ... and it has to now */
     TRACK_OWN_ATTACK = 0x1000000, TRACK_OWN_SUSTAIN = 0x8000000, TRACK_OWN_RELEASE = 0x10000000
 };
 
@@ -214,7 +237,6 @@ typedef struct {
     u16 value;                   /* for the jumps that depend on it, see func_8004A484 */
     u16 noiseClock;              /* 0x72 */
     u16 h74, h76, h78, h7A, h7C, h7E;    /* counters for beats and bars */
-    s32 w80, w84;
 } Song;
 extern Song *D_8008BE50;                     /* the one that is being worked on, */
 extern Song D_8008ACC0;                      /* the new one, */
@@ -223,7 +245,22 @@ extern Song D_8008AD48;                      /* ... or one that func_8004A0B0 ha
 extern SoundTrack D_80087980[32];            /* tracks of the new one, */
 extern SoundTrack *D_8008ABF4;               /* of the old one */
 extern struct { s32 volume, step, time, saved; } D_8008BE58;     /* the old one fades out */
+extern SoundTrack D_8008BF08[32];            /* tracks for D_8008AD48 */
+extern s32 D_8008AD40, D_8008AD44;           /* steps for D_8008E390 and D_8008E394, ... */
+extern u16 D_8008ADC8, D_8008ADCA;           /* ... frames until they stop changing */
+extern s32 D_8008E394;                       /* change of the tempo << 16 */
 extern u32 D_8008BF04;                       /* tracks without sound */
+extern s32 D_8008E404;                       /* 1: songs pause, 2: sounds do, 4: every frame counts, 0x100: see SND_DOUBLE_BAR */
+extern s32 D_8008BE18;                       /* so far the song is skipped (func_8004A15C) */
+extern Fixed D_8008BF00;                     /* volume of everything */
+extern s32 D_8008BE68;
+extern u16 D_8008BE6C;
+/* The file with the sounds: two offsets for each one (0xFFFF: none), ... */
+extern u16 *D_8008BE1C;
+extern u8 *D_8008BE24;
+extern u16 *D_8008E388;                      /* ... how many follow that belong to it, ... */
+extern u8 *D_8008BE28;                       /* ... the commands */
+extern u8 D_8006B5D4[];                      /* the commands of a track that does nothing */
 
 extern SoundTrack D_80089E40[12];            /* the sounds */
 /* Their state; the masks begin with bit 12 as the voices of the SPU that they use. */
@@ -254,6 +291,15 @@ void func_8004BD8C(u32 voices);              /* these have reverb */
 void func_8004BDA8(u32 voices);              /* noise */
 void func_8004BDC4(u32 voices);              /* pitch modulation */
 void func_8004DDE0(s16 left, s16 right);     /* depth of the reverb */
+/* Values of one voice, see unk_8004BD54.c */
+void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale);
+void func_8004BE28(s32 voice, u32 pitch);
+void func_8004BEA8(s32 voice, s32 rate, u32 mode);
+void func_8004BF28(s32 voice, s32 rate, u32 mode);
+void func_8004BF5C(s32 voice, s32 rate, u32 mode);
+
+void func_80053E84(SoundTrack *track, s32 instrument);
+void func_80053EBC(SoundTrack *sound, u32 bit);      /* it is over */
 
 /* The sound that is played while it is being loaded. */
 typedef struct {
@@ -265,6 +311,11 @@ typedef struct {
     u8 *buffer;
     s32 size, readPart;          /* 0x30, a part has 0x1000 bytes */
     u32 part, nparts;            /* the next one that is loaded; how many there are */
+    s32 volume;                  /* 0x40, 0x7FFF: all */
+    s32 volumeStep, volumeTime;
+    u8 b4C, pan;
+    s32 w50, w54;
+    s32 pitch;                   /* 0x58 */
 } SoundStream;
 extern SoundStream D_8008E3A8;
 extern s32 D_8008E3DC;           /* D_8008E3A8.readPart */

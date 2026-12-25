@@ -59,7 +59,7 @@ void func_8004BDE0(s32 voice, u32 l, u32 r, u32 scale) {
 }
 
 /* ... pitch, ... */
-void func_8004BE28(s32 voice, u16 pitch) {
+void func_8004BE28(s32 voice, u32 pitch) {
     ((u16 *)0x1F801C04)[voice * 8] = pitch;
 }
 

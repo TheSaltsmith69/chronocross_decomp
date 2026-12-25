@@ -19,21 +19,17 @@ s32 func_80049FB0(void) {
     return 0;
 }
 
-extern u8 *D_8008BE1C;      /* the file with the sounds: two offsets for each one, ... */
-extern u8 *D_8008BE24;
-extern u8 *D_8008E388;      /* ... how many follow that belong to it, ... */
-extern u8 *D_8008BE28;      /* ... the data */
 /* Use this file with sounds; 0 if it is one. */
 s32 func_80049FD0(u8 *file) {
     s32 r = func_8004B280(file);
     if (r == 0) {
         u8 *p;
         p = file + 0x10;
-        D_8008BE1C = p;
+        D_8008BE1C = (u16 *)p;
         p = file + 0x410;
         D_8008BE24 = p;
         p = file + 0x610;
-        D_8008E388 = p;
+        D_8008E388 = (u16 *)p;
         p = file + 0x810;
         D_8008BE28 = p;
     }
