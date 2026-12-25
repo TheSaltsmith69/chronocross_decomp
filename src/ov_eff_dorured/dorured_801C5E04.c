@@ -137,7 +137,7 @@ extern s32 D_800A125C;
 extern Q *D_801C892C;
 extern Q *D_801C8930;
 extern u8 D_801C8934[];
-void func_800114F4(void *);
+void SetPolyFT3(void *);
 Lo *particleMakeAll(s32);
 
 void func_801C5F94(s32 arg0, EffectMsg *arg1);
@@ -223,7 +223,7 @@ void func_801C5FD0(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (FT4 *)D_1F800014;
         D_1F800014 += sizeof(FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -248,7 +248,7 @@ void func_801C5FD0(s16 *a0) {
         AddPrim(ot, p);
         f = (F4 *)D_1F800014;
         D_1F800014 += sizeof(F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;
@@ -365,9 +365,9 @@ void func_801C6418(Obj *obj) {
             return;
         }
         p->col = obj->col;
-        func_80011574(p);
-        func_80011474(p, 1);
-        func_800114A4(p, 0);
+        SetPolyFT4(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
         p->clut = def->clut;
         p->tpage = def->tpage;
         p->u0 = def->uv[0];
@@ -414,9 +414,9 @@ void func_801C6418(Obj *obj) {
             return;
         }
         p->col = obj->col;
-        func_800114F4(p);
-        func_80011474(p, 1);
-        func_800114A4(p, 0);
+        SetPolyFT3(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
         p->clut = def->clut;
         p->tpage = def->tpage;
         p->u0 = def->uv[0];
@@ -514,7 +514,7 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                     while (--n != -1) {
                         pk = (void *)D_1F800014;
                         D_1F800014 += 0x28;
-                        func_80011534(pk);
+                        SetPolyGT3(pk);
                         if (q3->i0 >= 0) {
                             v0 = &D_800A123C[(q3->i0 >> 1) / 8];
                         } else {
@@ -624,7 +624,7 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                 if (pk->r0 == 0x80 && pk->r1 == 0x80 && pk->r2 == 0x80) {
                                     AddPrim(&D_8007EE0C[otz], pk);
                                 } else {
-                                    func_80011474(pk, 1);
+                                    SetSemiTrans(pk, 1);
                                     pk2 = (void *)D_1F800014;
                                     D_1F800014 += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
@@ -669,9 +669,9 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                     while (--n != -1) {
                         pf = (void *)D_1F800014;
                         D_1F800014 += 0x14;
-                        func_800114D4(pf);
-                        func_80011474(pf, 0);
-                        func_800114A4(pf, 1);
+                        SetPolyF3(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
                         if (q4->i0 >= 0) {
                             v0 = &D_800A123C[q4->i0 / 8];
                         } else {
@@ -751,9 +751,9 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                         r &= 0x1F;
                         pf = (void *)D_1F800014;
                         D_1F800014 += 0x18;
-                        func_80011554(pf);
-                        func_80011474(pf, 0);
-                        func_800114A4(pf, 1);
+                        SetPolyF4(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
@@ -821,7 +821,7 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                         r &= 0x1F;
                         pk = (void *)D_1F800014;
                         D_1F800014 += 0x34;
-                        func_800115B4(pk);
+                        SetPolyGT4(pk);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
@@ -938,7 +938,7 @@ void func_801C6964(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds) 
                                 if (pk->r0 == 0x80 && pk->r1 == 0x80 && pk->r2 == 0x80 && pk->r3 == 0x80) {
                                     AddPrim(&D_8007EE0C[otz], pk);
                                 } else {
-                                    func_80011474(pk, 1);
+                                    SetSemiTrans(pk, 1);
                                     pk2 = (void *)D_1F800014;
                                     D_1F800014 += 0x34;
                                     *pk2 = *pk;

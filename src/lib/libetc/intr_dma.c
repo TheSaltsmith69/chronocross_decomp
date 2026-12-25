@@ -2,15 +2,15 @@
 
 extern u8 D_8006AD4C[];
 extern volatile u32 *D_8006AD48_r asm("D_8006AD48");
-void func_8002859C_r(void *, s32) asm("func_8002859C");
+void dmaMemClear_r(void *, s32) asm("dmaMemClear");
 void *InterruptCallback_r(s32, void *) asm("InterruptCallback");
-void func_80028370(void);
-void *func_800284F0();
-void *func_80028324(void) {
-    func_8002859C_r(D_8006AD4C, 8);
+void trapIntrDMA(void);
+void *setIntrDMA();
+void *startIntrDMA(void) {
+    dmaMemClear_r(D_8006AD4C, 8);
     *D_8006AD48_r = 0;
-    InterruptCallback_r(3, func_80028370);
-    return func_800284F0;
+    InterruptCallback_r(3, trapIntrDMA);
+    return setIntrDMA;
 }
 
 typedef void (*Fn_h8370)(void);
@@ -20,7 +20,7 @@ extern volatile u32 *D_8006AD6C_h8370 asm("D_8006AD6C");
 extern char D_8006280C_h8370[] asm("D_8006280C");
 extern char D_80062828_h8370[] asm("D_80062828");
 extern void printfStub_h8370(char *, ...) asm("printfStub");
-void func_80028370(void) {
+void trapIntrDMA(void) {
     s32 i;
     u32 m;
 
@@ -44,7 +44,7 @@ void func_80028370(void) {
 
 extern void *D_8006AD4C_h84F0[] asm("D_8006AD4C");
 extern volatile u32 *D_8006AD48_h84F0 asm("D_8006AD48");
-void *func_800284F0(s32 i, void *f) {
+void *setIntrDMA(s32 i, void *f) {
     void *old = D_8006AD4C_h84F0[i];
     if (f != old) {
         if (f != 0) {
@@ -58,7 +58,7 @@ void *func_800284F0(s32 i, void *f) {
     return old;
 }
 
-void func_8002859C(s32 *p, s32 n) {
+void dmaMemClear(s32 *p, s32 n) {
     while (--n != -1) {
         *p++ = 0;
     }

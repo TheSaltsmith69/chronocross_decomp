@@ -1,7 +1,7 @@
 #include "common.h"
 
-/* SpuSetIRQCallback */
+/* What interrupt 9 (the SPU) calls. */
 s32 InterruptCallback(s32, void *);
-void func_8004BC34(void *f) {
+void _SpuCallback(void *f) {
     InterruptCallback(9, f);
 }

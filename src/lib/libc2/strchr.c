@@ -1,7 +1,6 @@
 #include "common.h"
 
-/* strchr */
-char *func_800108E4(char *s, char c) {
+char *strchr(char *s, char c) {
     if (s == 0) {
         return 0;
     }

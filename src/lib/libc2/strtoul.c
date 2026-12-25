@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_80063CA1_htoul[] asm("D_80063CA1");
-extern s32 func_80010D04_htoul(char) asm("func_80010D04");
+extern s32 todigit_htoul(char) asm("todigit");
 extern s8 toupper_htoul(s8) asm("toupper");
 u32 strtoul(char *s, char **end, u32 base) {
     u32 n = 0;
@@ -37,7 +37,7 @@ u32 strtoul(char *s, char **end, u32 base) {
         base = 8;
     }
     while (1) {
-        d = func_80010D04_htoul(*s++);
+        d = todigit_htoul(*s++);
         if (d >= base) {
             break;
         }

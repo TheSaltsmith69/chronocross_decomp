@@ -120,7 +120,7 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
             w->cx = pos.vx;
             w->cy = pos.vy;
             w->cz = pos.vz;
-            w->ang = func_80027684((m->pos.vz >> 12) - pos.vz, (m->pos.vx >> 12) - pos.vx);
+            w->ang = ratan2((m->pos.vz >> 12) - pos.vz, (m->pos.vx >> 12) - pos.vx);
             w->w18 = SquareRoot0((m->pos.vz >> 12) * (m->pos.vz >> 12) + (m->pos.vx >> 12) * (m->pos.vx >> 12));
             w->vel = -q->h[4];
             w->vel = -q->h[12] * i;
@@ -587,12 +587,12 @@ void func_801C764C(void) {
     D_801C8000 = m;
     for (i = 0; i != m->h14; i++) {
         SVECTOR *v = &m->w4[i];
-        r = func_80027684(v->vz, v->vx);
+        r = ratan2(v->vz, v->vx);
         if (SquareRoot0(v->vz * v->vz + v->vx * v->vx) < 0x1000) {
             s32 t, u;
-            t = func_80025114(r) << 12;
+            t = rcos(r) << 12;
             v->vx = t / 4096;
-            u = func_80025044(r) << 12;
+            u = rsin(r) << 12;
             v->vz = u / 4096;
         }
     }
@@ -630,7 +630,7 @@ void func_801C7848(Wk *wk) {
         b.vx = m1.t[0];
         b.vy = m1.t[1];
         b.vz = m1.t[2];
-        rot.vy = -func_80027684(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
+        rot.vy = -ratan2(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (wk->dur != 0) {
@@ -691,9 +691,9 @@ void func_801C7B7C(Wk *o) {
             m->rot.vy += o->rot.vy;
             m->rot.vz += o->rot.vz;
         }
-        m->pos.vx = r * func_80025114(o->ang);
+        m->pos.vx = r * rcos(o->ang);
         m->pos.vx += o->cx << 12;
-        m->pos.vz = r * func_80025044(o->ang);
+        m->pos.vz = r * rsin(o->ang);
         m->pos.vz += o->cz << 12;
     }
 }

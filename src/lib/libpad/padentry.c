@@ -7,15 +7,15 @@ void PadChkVsync(void) {
 }
 
 /* twin of CdFlush */
-void func_800165A4(void);
+void _padStartCom(void);
 void PadStartCom(void) {
-    func_800165A4();
+    _padStartCom();
 }
 
 /* twin of CdFlush */
-void func_80016670(void);
+void _padStopCom(void);
 void PadStopCom(void) {
-    func_80016670();
+    _padStopCom();
 }
 
 extern s32 D_80063F9C_b2 asm("D_80063F9C");

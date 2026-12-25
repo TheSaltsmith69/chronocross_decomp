@@ -132,7 +132,7 @@ void func_801C62A0(void) {
     Sl *p;
     func_80029C68(D_801C6578);
     semaphoreUp();
-    func_8002A228(0x74696E69);
+    timelineStartByName(0x74696E69);
     for (i = 0; i != 3; i++) {
         p = taskAllocMust(0x1C, func_801C60E8);
         p->x2 = 0;

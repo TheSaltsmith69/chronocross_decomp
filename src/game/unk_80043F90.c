@@ -105,7 +105,7 @@ SectorBuffer *sectorBufferUse(SectorBuffer *);
 s32 sectorBufferClear(void);
 void imagesSectorArrived(u8, u8 *);
 void imagesSectorFromPc(u8, u8 *);
-void func_80028648(void);             /* PCinit */
+void PCinit(void);
 void *memAllocTop();                  /* get memory (size, 0, kind) */
 void memFree2(void *);                /* free */
 
@@ -124,7 +124,7 @@ void discInit(DiscSetup *disc) {
         filesWait(0);
         VSync(3);
     } else {
-        func_80028648();
+        PCinit();
     }
     D_80087884 = 0x10;
     D_8008793C = 0;

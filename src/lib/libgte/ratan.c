@@ -2,7 +2,7 @@
 
 extern s16 D_800693E8[];
 /* Angle of (x, y), 0x1000 to a full turn (libgte ratan2). */
-s32 func_80027684(s32 y, s32 x) {
+s32 ratan2(s32 y, s32 x) {
     s32 nx = 0;
     s32 ny = 0;
     s32 v;

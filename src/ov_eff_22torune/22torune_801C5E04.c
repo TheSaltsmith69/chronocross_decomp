@@ -143,7 +143,7 @@ void func_801C5F54(Tk *p) {
         d.vy = a.t[1];
         d.vz = a.t[2];
         m = q->w0;
-        m->rot.vy = -func_80027684(c.vz - (m->pos.vz >> 12), c.vx - (m->pos.vx >> 12)) - 0x400;
+        m->rot.vy = -ratan2(c.vz - (m->pos.vz >> 12), c.vx - (m->pos.vx >> 12)) - 0x400;
         m->rot.vx = 0;
         m->rot.vz = 0;
         m->scale.vx = 0x1000;

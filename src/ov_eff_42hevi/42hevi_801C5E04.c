@@ -657,7 +657,7 @@ void func_801C7780(Ev *e) {
         DR_MOVE *s;
         p = (F4 *)D_1F800014;
         D_1F800014 = (u8 *)(p + 1);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -682,7 +682,7 @@ void func_801C7780(Ev *e) {
         AddPrim(ot, p);
         q = (Fl *)D_1F800014;
         D_1F800014 = (u8 *)(q + 1);
-        func_80011554(q);
+        SetPolyF4(q);
         q->r0 = 0xFF;
         q->g0 = 0xFF;
         q->b0 = 0xFF;

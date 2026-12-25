@@ -30,8 +30,8 @@ extern u8 D_8006EBC0;
 extern u32 D_80071C70;                        /* D_8006EBC8.w30A8 */
 extern s16 D_80071C74;                        /* D_8006EBC8.h30AC, the stars */
 extern Actor *D_800723CC, *D_800723D4, *D_800723DC, *D_800723E8, *D_800723EC, *D_800723F0;
-double func_80018694(double);                 /* sqrt */
-double func_800188B4(double, double);
+double sqrt(double);
+double __adddf3(double, double);
 void areaLoadAfterBattle(void);
 void controllerClear(void *);
 void clearFinders(void);
@@ -823,7 +823,7 @@ void resultLeaveBattle(void) {
             memFree(h[i]);
         }
     }
-    while (func_8002A040(0) != 0) {
+    while (timelineIsRunning(0) != 0) {
         FRAME();
         frameEnd();
     }
@@ -971,7 +971,7 @@ void resultDrawPortraits(void) {
             D_1F800014 = (u8 *)(p + 1);
             setPolyFT4(p);
             setRGB0(p, 0x80, 0x80, 0x80);
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
             p->clut = GetClut(0x100, i + 0xED);
             p->tpage = GetTPage(1, 0, 0x1C0, 0x100) | 0x10;
             p->x0 = i * 40 + 0x10;
@@ -1350,7 +1350,7 @@ void resultDrawPause(void) {
     resultFontDrawPlain(0xA0, 0x70, 1);
     p = (POLY_F4 *)SCRATCH_PRIM;
     SCRATCH_PRIM = (u8 *)(p + 1);
-    func_80011554(p);
+    SetPolyF4(p);
     p->x0 = 0;
     p->y0 = 0;
     p->x1 = 0x140;
@@ -1362,7 +1362,7 @@ void resultDrawPause(void) {
     p->r0 = 0x50;
     p->g0 = 0x50;
     p->b0 = 0x50;
-    func_80011474(p, 1);
+    SetSemiTrans(p, 1);
     AddPrim(D_80086FB4->ot, p);
     t = (DR_TPAGE *)SCRATCH_PRIM;
     SCRATCH_PRIM = (u8 *)(t + 1);
@@ -1736,7 +1736,7 @@ double growthOfBattles(s16 a) {
     w = 1.0;
     d = __floatsidf(s);
     if (s < 0) {
-        d = func_800188B4(d, 256.0);
+        d = __adddf3(d, 256.0);
     }
     r = __muldf3(v, __divdf3(d, 10.0));
     for (i = 0; i < 6; i++) {
@@ -1757,14 +1757,12 @@ double growthOfBattles(s16 a) {
     s = (s8)b[0];
     d = __floatsidf(s);
     if (s < 0) {
-        d = func_800188B4(d, 256.0);
+        d = __adddf3(d, 256.0);
     }
     return d;
 }
 
 /* the double operators call this build's own copies of the libgcc routines */
-__asm__(".set __adddf3, func_800188B4");
-__asm__(".set __fixunsdfsi, func_8002872C");
 /* What a battle without a star brings: a: the stat at the last star, b: what the battles can add until the next one, c: the stat now.
  * Half of what is missing, times the square root of points / all points, rounded. */
 u16 growthOfBattle(s16 a, double b, s16 c) {
@@ -1774,7 +1772,7 @@ u16 growthOfBattle(s16 a, double b, s16 c) {
     du = D_80071C70;
     de = D_801F5EA0;
     d = (da + b) - dc;
-    r = d * func_80018694(du / de) * 0.5;
+    r = d * sqrt(du / de) * 0.5;
     x = r;
     if (x >= 1.0) {
         do {

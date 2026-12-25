@@ -172,7 +172,7 @@ void func_801C60C0(Ev *e, s32 x, s32 y, u32 *ot, u32 c) {
             p->y2 = 0xE0;
             p->x3 = 0x140;
             p->y3 = 0xE0;
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
             AddPrim(ot, p);
             q = al_h60C0(sizeof(Dm));
             q->len = 1;

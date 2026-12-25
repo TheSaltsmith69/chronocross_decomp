@@ -118,7 +118,7 @@ void monsterDrawCursor(s32 x, s32 y, u32 *ot, s32 i, s32 n) {
 void monsterCursorMake(void) {
     POLY_FT4 *p = D_801F1844;
 
-    func_80011574(p);
+    SetPolyFT4(p);
     setRGB0(p, 0x80, 0x80, 0x80);
     p->clut = GetClut(0x100, 0xF4);
     p->tpage = GetTPage(0, 0, 0x3A0, 0x80);
@@ -245,7 +245,7 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     D_801F1018->screen[1].h = 0xE0;
     rectClip(&D_801F1018->clip[0], &D_801F1018->screen[0]);
     rectClip(&D_801F1018->clip[1], &D_801F1018->screen[1]);
-    func_80011694(&D_801F1018->tiles[0]);
+    SetTile(&D_801F1018->tiles[0]);
     D_801F1018->tiles[0].r0 = 0;
     D_801F1018->tiles[0].g0 = 0;
     D_801F1018->tiles[0].b0 = 0;
@@ -254,7 +254,7 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     D_801F1018->tiles[0].w = D_801F1018->clip[0].w;
     D_801F1018->tiles[0].h = D_801F1018->clip[0].h;
     D_801F1018->tiles[1] = D_801F1018->tiles[0];
-    func_80011694(&D_801F1894[0]);
+    SetTile(&D_801F1894[0]);
     D_801F1894[0].r0 = 0xFF;
     D_801F1894[0].g0 = 0xFF;
     D_801F1894[0].b0 = 0xFF;
@@ -262,7 +262,7 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     D_801F1894[0].y0 = 0;
     D_801F1894[0].w = 0x140;
     D_801F1894[0].h = 0xE0;
-    func_80011474(&D_801F1894[0], 1);
+    SetSemiTrans(&D_801F1894[0], 1);
     D_801F1894[1] = D_801F1894[0];
     SetDrawMode(&D_801F1018->mode1, 1, 0, GetTPage(0, 0, 0x280, 0), &D_801F1018->tw1);
     SetDrawMode(&D_801F18B4[0], 0, 0, GetTPage(2, 0, 0, 0), 0);
@@ -270,13 +270,13 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     D_801F18CC = 0;
     D_801F18D0 = 0xF8;
     for (j = 0; j < 0x60C; j++) {
-        func_80011614(&D_801F1018->letters[j]);
+        SetSprt(&D_801F1018->letters[j]);
         (D_801F1018->letters + j)->r0 = 0x80;
         (D_801F1018->letters + j)->g0 = 0x80;
         (D_801F1018->letters + j)->b0 = 0x80;
         D_801F1018->letters[j].w = D_801F1018->letters[j].h = 11;
     }
-    func_80011614(&D_801F18D4[0].sprite);
+    SetSprt(&D_801F18D4[0].sprite);
     setRGB0(&D_801F18D4[0].sprite, 0x80, 0x80, 0x80);
     D_801F18D4[0].sprite.u0 = D_801F18D4[0].sprite.v0 = 0;
     D_801F18D4[0].sprite.x0 = 0;
@@ -297,7 +297,7 @@ void monsterListSetUp(s32 x, s32 y, s32 w, s32 h) {
     setRECT(&D_801F18D4[1].twEnd, 0, 0, 0xFF, 0xFF);
     SetTexWindow(&D_801F18D4[0].twin, &D_801F18D4[0].twEnd);
     SetTexWindow(&D_801F18D4[1].twin, &D_801F18D4[1].twEnd);
-    func_80011614(&D_801F1964[0].sprite);
+    SetSprt(&D_801F1964[0].sprite);
     setRGB0(&D_801F1964[0].sprite, 0x80, 0x80, 0x80);
     D_801F1964[0].sprite.x0 = D_801F1018->clip[0].x;
     D_801F1964[0].sprite.y0 = D_801F1018->clip[0].y;
@@ -806,7 +806,7 @@ void monsterModelsDraw(void) {
     sc.vy = 0x1000;
     sc.vz = 0x1000;
     r.vx = 0x1000;
-    r.vy = ((func_80025044(D_801F1010) << 7) >> 12) + 0x1000;
+    r.vy = ((rsin(D_801F1010) << 7) >> 12) + 0x1000;
     r.vz = 0x1000;
     func_80026784(0xA0, 0x70);
     a.vx = 0;

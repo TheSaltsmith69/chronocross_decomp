@@ -420,9 +420,9 @@ void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
     p->len = 9;
     p->c0.cd = 0x34;
     if (D_801CB610.cd & 2) {
-        func_80011474(p, 1);
+        SetSemiTrans(p, 1);
     } else {
-        func_80011474(p, 0);
+        SetSemiTrans(p, 0);
     }
     *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
     *(u32 *)&p->u1 = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
@@ -439,7 +439,7 @@ void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
             p->clut = 0x3BC0;
         }
         if (D_801CB610.cd & 0x40) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
             AddPrim(&D_801CB618[otz], p);
             p = (Gt3 *)D_1F800014;
             D_1F800014 = (u8 *)(p + 1);
@@ -450,9 +450,9 @@ void func_801C66BC(SVECTOR *a, SVECTOR *b, SVECTOR *c, CVECTOR *n0, CVECTOR *n1,
             p->len = 9;
             p->c0.cd = 0x34;
             if (D_801CB610.cd & 2) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             } else {
-                func_80011474(p, 0);
+                SetSemiTrans(p, 0);
             }
             *(u32 *)&p->u0 = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
             *(u32 *)&p->u1 = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
@@ -623,9 +623,9 @@ void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *
     prim->len = 0xC;
     prim->c0.cd = 0x3C;
     if (D_801CB610.cd & 2) {
-            func_80011474(prim, 1);
+            SetSemiTrans(prim, 1);
         } else {
-            func_80011474(prim, 0);
+            SetSemiTrans(prim, 0);
         }
     *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
     tp = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
@@ -646,7 +646,7 @@ void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *
             ((u16 *)&prim->uvclut)[1] = 0x3BC0;
         }
         if (D_801CB610.cd & 0x40) {
-            func_80011474(prim, 1);
+            SetSemiTrans(prim, 1);
             AddPrim(D_801CB618 + otz, prim);
             prim = (PolyGT4 *)D_1F800014;
             D_1F800014 = (u8 *)(prim + 1);
@@ -661,9 +661,9 @@ void func_801C6F58(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, SVECTOR *v3, CVECTOR *
             prim->len = 0xC;
             prim->c0.cd = 0x3C;
             if (D_801CB610.cd & 2) {
-            func_80011474(prim, 1);
+            SetSemiTrans(prim, 1);
         } else {
-            func_80011474(prim, 0);
+            SetSemiTrans(prim, 0);
         }
             *(u32 *)((u8 *)prim + 0xC) = (uv01 & 0xFFFF) | ((D_801CB60E + ((s16)D_801CB616 << 6)) << 16);
             tp = (uv01 >> 16) | ((D_801CB60C + (s16)D_801CB614) << 16);
@@ -1212,18 +1212,18 @@ void func_801CA6FC(SVECTOR *p, SVECTOR *c, s16 angle, s16 axis) {
     d.vz = p->vz - c->vz;
     switch (axis) {
     case 0:
-        p->vy = (d.vy * func_80025114(angle) - d.vz * func_80025044(angle)) >> 12;
-        p->vz = (d.vy * func_80025044(angle) + d.vz * func_80025114(angle)) >> 12;
+        p->vy = (d.vy * rcos(angle) - d.vz * rsin(angle)) >> 12;
+        p->vz = (d.vy * rsin(angle) + d.vz * rcos(angle)) >> 12;
         p->vx = d.vx;
         break;
     case 1:
-        p->vx = (d.vz * func_80025044(angle) + d.vx * func_80025114(angle)) >> 12;
-        p->vz = (d.vz * func_80025114(angle) - d.vx * func_80025044(angle)) >> 12;
+        p->vx = (d.vz * rsin(angle) + d.vx * rcos(angle)) >> 12;
+        p->vz = (d.vz * rcos(angle) - d.vx * rsin(angle)) >> 12;
         p->vy = d.vy;
         break;
     case 2:
-        p->vx = (d.vx * func_80025114(angle) - d.vy * func_80025044(angle)) >> 12;
-        p->vy = (d.vx * func_80025044(angle) + d.vy * func_80025114(angle)) >> 12;
+        p->vx = (d.vx * rcos(angle) - d.vy * rsin(angle)) >> 12;
+        p->vy = (d.vx * rsin(angle) + d.vy * rcos(angle)) >> 12;
         p->vz = d.vz;
         break;
     }
@@ -1297,7 +1297,7 @@ void func_801CA998(Spark *sp) {
     *((u8 *)prim + 0x5) = col;
     *((u8 *)prim + 0x6) = col;
     *((u8 *)prim + 0x7) = 0x24;
-    func_80011474(prim, 1);
+    SetSemiTrans(prim, 1);
     AddPrim(D_8007EE0C + otz, prim);
 }
 

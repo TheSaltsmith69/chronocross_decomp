@@ -369,7 +369,7 @@ extern char D_800719B0[][16];    /* names of the characters */
 extern u8 *D_800723E0;           /* small font */
 s32 buttonForAction(s32, s32 action);
 void func_80029D70(s32, s32, void *);
-u8 func_8002A040(s32);
+u8 timelineIsRunning(s32);
 void flashMask1(s32, s32, s32, s32, s32);
 void flashMask0(s32, s32, s32, s32, s32);
 u8 cameraScriptRunning(s32);
@@ -407,10 +407,10 @@ extern SVECTOR D_800A32E8;       /* where the light for the shadows is */
 extern s32 D_800A32F0;           /* how dark a shadow is */
 extern s32 D_800A32F4;           /* name of the camera script that was started last */
 extern CVECTOR D_800A32FC;       /* background color of the light, kept; cd: it is */
-s32 func_80027684(s32 y, s32 x);
+s32 ratan2(s32 y, s32 x);
 void func_80029D9C(void);                    /* stop with an error */
 void func_80029DD8(char *fmt, ...);          /* print an error, stop */
-void func_8002A200(void *data, s32 name);    /* start a generator */
+void timelineStartNow(void *data, s32 name); /* start a generator */
 void controllerRumble(Controller *, s32 small, s32 big); /* rumble */
 void cameraScriptStartByName(s32 name);      /* start a camera script, by name */
 void cameraScriptStartRes(Resource *);       /* the same */
@@ -445,7 +445,7 @@ extern s32 D_800A1204;           /* depth is shifted by this for the ordering ta
 extern s32 D_800A125C;
 extern u8 D_803483BC;
 void colorMul(CVECTOR *dst, CVECTOR *a, CVECTOR *b);        /* a * b, 0x80 is 1 */
-void func_80029AA4(s32 n, u8 *digits, s32 max, s32, s32);  /* digits[0]: how many, then the lowest first */
+void numberToText(s32 n, u8 *digits, s32 max, s32, s32);   /* digits[0]: how many, then the lowest first */
 void effectStartWhenLoaded(void);
 void genOffByName(s32 name);                 /* stop the generators with this name */
 void genOnByName(s32 name);                  /* let them go on */

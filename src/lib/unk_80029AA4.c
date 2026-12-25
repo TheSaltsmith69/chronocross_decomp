@@ -60,11 +60,11 @@ DVECTOR dbgGetPos(void);                /* where dbgPrintf writes, ... */
 void dbgSetPos(DVECTOR pos);            /* ... set it */
 Resource *genCopy(Resource *gen, s32 owner);           /* copy a generator */
 void shakeStop(void);
-SchedulerTask *func_8002A13C(Script *script, s32 name);
-void func_8002A200(Script *script, s32 name);
-void func_8002A270(SchedulerTask *t);
-void func_8002A284(SchedulerTask *t);
-void func_8002A300(SchedulerTask *t);
+SchedulerTask *timelineStart(Script *script, s32 name);
+void timelineStartNow(Script *script, s32 name);
+void timelineAdd(SchedulerTask *t);
+void timelineRemove(SchedulerTask *t);
+void timelineFrame(SchedulerTask *t);
 
 /* A number as text: digits[0]: how many characters, then these. max: digits it can have, less 1; zeros: also those in front;
  * base: the character for 0. */
@@ -101,7 +101,7 @@ static inline void num2str(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
     digits[0] = len + 1;
 }
 /* sprintf with: %d %x (with a width, and 0 in front), %s, %b (TRUE!, FALSE), %B (ON!, OFF), %c (color of the text). */
-void func_80029684(char *out, ...) {
+void formatText(char *out, ...) {
     char num[0x40];
     char buf[0x40];
     s32 *ap = (s32 *)&out + 1;
@@ -245,7 +245,7 @@ done:
 }
 
 /* The same for the rest of the game. */
-void func_80029AA4(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
+void numberToText(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
     u32 *tbl;
     u32 *q;
     u8 *p;
@@ -280,7 +280,7 @@ void func_80029AA4(s32 val, u8 *digits, s32 max, u8 zeros, s32 base) {
 }
 
 /* Was a sprintf; only itoa calls it, which does nothing because of that. */
-void func_80029B48(void) {
+void sprintfStub(void) {
 }
 
 /* The next four and those that begin inside them (func_80029C68, func_80029D44, ...) are gates to the developers' tools: with
@@ -297,18 +297,18 @@ INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029D9C);
 INCLUDE_ASM("asm/nonmatchings/lib/unk_80029AA4", func_80029DD8);
 
 /* End all scripts. */
-void func_80029F04(void) {
+void timelinesEndAll(void) {
     SchedulerTask *t = D_8006AEE4;
 
     while (t != NULL) {
-        func_8002A284(t);
+        timelineRemove(t);
         taskFree(t);
         t = D_8006AEE4;
     }
 }
 
 /* End this script (with its copies), or all but those with the name "loop", and what they do to the picture. */
-void func_80029F58(Resource *script) {
+void timelineEnd(Resource *script) {
     SchedulerTask *t;
 
     if (script == NULL) {
@@ -327,14 +327,14 @@ restart:
         } else if (resourceData(script) != t->data && script->name != t->name) {
             continue;
         }
-        func_8002A284(t);
+        timelineRemove(t);
         taskFree(t);
         goto restart;
     }
 }
 
 /* Does a script with this name run? 0: any but "loop". */
-s32 func_8002A040(s32 name) {
+s32 timelineIsRunning(s32 name) {
     SchedulerTask *t = D_8006AEE4;
 
     if (t == NULL) {
@@ -359,12 +359,12 @@ s32 func_8002A040(s32 name) {
 #define popStack() __asm__ volatile ("addiu $sp, $sp, 4\nlw $sp, 0($sp)" : : : "memory")
 
 /* Run the script that was started last, on the big stack. */
-void func_8002A0A8(void) {
+void timelineRunLast(void) {
     if (D_8006B476 == 0) {
         pushStack(D_80043A20);
     }
     D_8006B476++;
-    func_8002A300(D_8007E9E0);
+    timelineFrame(D_8007E9E0);
     D_8006B476--;
     if (D_8006B476 == 0) {
         popStack();
@@ -375,11 +375,11 @@ void func_8002A0A8(void) {
 }
 
 /* Start a script, ... */
-SchedulerTask *func_8002A13C(Script *script, s32 name) {
+SchedulerTask *timelineStart(Script *script, s32 name) {
     SchedulerTask *t;
     void *commands;
 
-    t = taskAllocMust(sizeof(SchedulerTask), func_8002A300);
+    t = taskAllocMust(sizeof(SchedulerTask), timelineFrame);
     if (t == NULL) {
         func_80029D9C();
     }
@@ -396,32 +396,32 @@ SchedulerTask *func_8002A13C(Script *script, s32 name) {
     t->parentTarget = 0;
     t->command = commands;
     t->first = commands;
-    func_8002A270(t);
+    timelineAdd(t);
     D_8007E9E0 = t;
     return t;
 }
 
 /* ... the same, ... */
-SchedulerTask *func_8002A1DC(void *script, s32 name) {
-    return D_8007E9E0 = func_8002A13C(script, name);
+SchedulerTask *timelineStart2(void *script, s32 name) {
+    return D_8007E9E0 = timelineStart(script, name);
 }
 
 /* ... and do its first commands at once, ... */
-void func_8002A200(Script *script, s32 name) {
-    func_8002A300(func_8002A13C(script, name));
+void timelineStartNow(Script *script, s32 name) {
+    timelineFrame(timelineStart(script, name));
 }
 
 /* ... find it by its name. */
-void func_8002A228(s32 name) {
+void timelineStartByName(s32 name) {
     Resource *r = resourceFind(RES_SCRIPT, name);
 
     if (r != NULL) {
-        func_8002A200(resourceData(r), name);
+        timelineStartNow(resourceData(r), name);
     }
 }
 
 /* Put it in the list of those that run, ... */
-void func_8002A270(SchedulerTask *t) {
+void timelineAdd(SchedulerTask *t) {
     SchedulerTask *old = D_8006AEE4;
 
     D_8006AEE4 = t;
@@ -429,7 +429,7 @@ void func_8002A270(SchedulerTask *t) {
 }
 
 /* ... take it out. */
-void func_8002A284(SchedulerTask *t) {
+void timelineRemove(SchedulerTask *t) {
     SchedulerTask *prev = NULL;
     SchedulerTask *cur = D_8006AEE4;
 
@@ -463,7 +463,7 @@ static inline ScriptCommand *nextCommand(ScriptCommand *c) {
     goto out
 
 /* A frame of a script: the commands that are due. */
-void func_8002A300(SchedulerTask *t) {
+void timelineFrame(SchedulerTask *t) {
     Script *script;
     s32 over = 0;
     ScriptCommand *q;
@@ -516,7 +516,7 @@ void func_8002A300(SchedulerTask *t) {
                     }
                 }
 end:
-                func_8002A284(t);
+                timelineRemove(t);
                 taskFree(t);
                 return;
             }
@@ -649,7 +649,7 @@ out:
 }
 
 /* A script from a file: its commands are behind it. */
-void func_8002AA00(Script *script) {
+void timelineInit(Script *script) {
     if (script->commands == NULL) {
         script->commands = script->list;
     }
@@ -663,7 +663,7 @@ static inline ScriptHead *nextHead(ScriptHead *c) {
 }
 
 /* Size of a script. */
-s32 func_8002AA1C(Script *script) {
+s32 timelineSize(Script *script) {
     ScriptHead *c = script->commands;
     s32 size = 0x14;                    /* of its head */
 
@@ -681,13 +681,13 @@ s32 func_8002AA1C(Script *script) {
 }
 
 /* Copy a script, all in one piece. */
-Resource *func_8002AAAC(Resource *from, s32 arg1) {
+Resource *timelineCopy(Resource *from, s32 arg1) {
     Script *old = resourceData(from);
     Script *new;
     ScriptHead *c, *d;
     ScriptResource *r;
 
-    r = memAlloc(func_8002AA1C(old) + 0x18, arg1, 1);
+    r = memAlloc(timelineSize(old) + 0x18, arg1, 1);
     resourceInit((Resource *)r);
     new = &r->script;
     r->data = new;
@@ -721,7 +721,7 @@ Resource *func_8002AAAC(Resource *from, s32 arg1) {
 }
 
 /* Copy a generator; what goes to "a caster" (1) or "a target" (2) goes to these. */
-Resource *func_8002AC64(Resource *gen, s32 caster, s32 target) {
+Resource *effectGenCopyFor(Resource *gen, s32 caster, s32 target) {
     Resource *r;
     u8 *p;
 
@@ -746,7 +746,7 @@ Resource *func_8002AC64(Resource *gen, s32 caster, s32 target) {
 
 /* All commands of a script for this caster and target. */
 #define msg ((EffectMsg *)c)
-void func_8002AD1C(void *script, s32 caster, s32 target) {
+void timelineSetTargets(void *script, s32 caster, s32 target) {
     ScriptCommand *c = (ScriptCommand *)((Script *)script)->commands;
 
     while (c != NULL) {
@@ -776,7 +776,7 @@ void func_8002AD1C(void *script, s32 caster, s32 target) {
                     break;
                 }
             }
-            msg->w[2] = (s32)func_8002AC64((Resource *)msg->w[2], caster, target);
+            msg->w[2] = (s32)effectGenCopyFor((Resource *)msg->w[2], caster, target);
             break;
         }
         c = nextCommand(c);

@@ -3,13 +3,13 @@
 extern void *D_80063F80;
 extern void *D_80063F84;
 extern void *D_80063F88;
-s32 func_800176B8();
-s32 func_80017B0C();
-void func_800177C8();
+s32 _padSendSeqDir();
+s32 _padIsBusyDir();
+void _padRecvSeqDir();
 void _padInitDirSeq(void) {
-    D_80063F80 = func_800176B8;
-    D_80063F84 = func_80017B0C;
-    D_80063F88 = func_800177C8;
+    D_80063F80 = _padSendSeqDir;
+    D_80063F84 = _padIsBusyDir;
+    D_80063F88 = _padRecvSeqDir;
 }
 
 typedef struct { u8 b0, m, n, len, b4; } Act_h76B8;
@@ -18,7 +18,7 @@ typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE
 extern void (*D_80063F6C_h76B8)(Pd_h76B8 *) asm("D_80063F6C");
 extern void _padCmdParaMode_h76B8(Pd_h76B8 *, s32) asm("_padCmdParaMode");
 extern void _padSendAtLoadInfo_h76B8(Pd_h76B8 *) asm("_padSendAtLoadInfo");
-s32 func_800176B8(Pd_h76B8 *p) {
+s32 _padSendSeqDir(Pd_h76B8 *p) {
     if (*p->w3C == 0xF3) {
         if (p->bE8 == 0) {
             _padCmdParaMode_h76B8(p, 0);
@@ -58,7 +58,7 @@ typedef struct Pd_h77C8 { u16 *w0; Act_h77C8 *w4; u8 *w8; struct Pd_h77C8 *wC, *
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h77C8;
 extern void (*D_80063F6C_h77C8)() asm("D_80063F6C");
 extern s32 _padRecvAtLoadInfo_h77C8(Pd_h77C8 *) asm("_padRecvAtLoadInfo");
-void func_800177C8(Pd_h77C8 *p) {
+void _padRecvSeqDir(Pd_h77C8 *p) {
     s32 old, i, r;
     u8 id;
 
@@ -120,7 +120,7 @@ void func_800177C8(Pd_h77C8 *p) {
 }
 
 extern void (*D_80063F6C_s)(u8 *) asm("D_80063F6C");
-void func_80017A2C(u8 *p) {
+void _padFailDir(u8 *p) {
     (*(s32 *)(p + 0x4C))++;
     if (p[0x46] != 0) {
         if (p[0x46] == 1) {
@@ -148,7 +148,7 @@ void func_80017A2C(u8 *p) {
     }
 }
 
-s32 func_80017B0C(u8 *p) {
+s32 _padIsBusyDir(u8 *p) {
     if (*(u16 *)(p + 0xE6) == 0 || p[0x46] != 0xFF) {
         return 1;
     }

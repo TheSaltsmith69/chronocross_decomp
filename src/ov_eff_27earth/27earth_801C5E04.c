@@ -70,8 +70,8 @@ void func_801C5EF4(Resource *e) {
     a.vx = q->h2;
     a.vy = q->h4;
     a.vz = q->h6;
-    b.vx = (a.vz * func_80025044(D_801C6284) + a.vx * func_80025114(D_801C6284)) >> 12;
-    b.vz = (a.vz * func_80025114(D_801C6284) - a.vx * func_80025044(D_801C6284)) >> 12;
+    b.vx = (a.vz * rsin(D_801C6284) + a.vx * rcos(D_801C6284)) >> 12;
+    b.vz = (a.vz * rcos(D_801C6284) - a.vx * rsin(D_801C6284)) >> 12;
     b.vy = a.vy;
     q->h2 = b.vx;
     q->h4 = b.vy;

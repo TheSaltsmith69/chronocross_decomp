@@ -47,8 +47,8 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             q = o->actor;
             t->w4 = m->h[4] << 4;
             t->w8 = m->h[5] << 6;
-            t->w10 = func_80025044(ang * D_8006AEE8->h1A) << 4;
-            t->wC = func_80025114(ang * D_8006AEE8->h1A) << 4;
+            t->w10 = rsin(ang * D_8006AEE8->h1A) << 4;
+            t->wC = rcos(ang * D_8006AEE8->h1A) << 4;
             t->s14.vx = m->h[7];
             t->s14.vy = m->h[8];
             t->s14.vz = m->h[9];
@@ -125,7 +125,7 @@ void func_801C60DC(Ob *o) {
         q.vx = m4.t[0];
         q.vy = m4.t[1];
         q.vz = m4.t[2];
-        u.vy = -func_80027684(p.vz - (m->pos.vz >> 12), p.vx - (m->pos.vx >> 12)) - 0x400;
+        u.vy = -ratan2(p.vz - (m->pos.vz >> 12), p.vx - (m->pos.vx >> 12)) - 0x400;
         u.vx = 0;
         u.vz = 0;
         if (o->h2 != 0) {

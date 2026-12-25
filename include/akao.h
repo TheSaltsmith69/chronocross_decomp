@@ -95,17 +95,17 @@ extern Instrument D_8008ADD0[];
 extern u8 D_8006B4FC[];          /* a short silence */
 #define SPU_SILENCE 0x1010
 
-s32 func_8004B280(void *file);   /* 0: it starts with "AKAO" */
-void func_8004B230(Instrument *src, Instrument *dst, s32 spuAddr, s32 n);
-void func_8004B2E8(void *src, s32 size);     /* start to send it to the SPU */
-void func_8004B374(void);                    /* wait for that */
-s32 func_8004B3A0(void *file, s32 wait);
-void func_8004B750(void);
-void func_8004B840(void);
+s32 soundFileCheck(void *file);  /* 0: it starts with "AKAO" */
+void soundInstrumentsSet(Instrument *src, Instrument *dst, s32 spuAddr, s32 n);
+void soundSpuWrite(void *src, s32 size);     /* start to send it to the SPU */
+void soundSpuWait(void);                     /* wait for that */
+s32 soundInstrumentsLoad(void *file, s32 wait);
+void soundDriverStart(void);
+void soundDriverStop(void);
 void soundCopy(void *src, void *dst, u32 size);      /* copy, ... */
 void soundSwap(void *a, void *b, u32 size);          /* ... exchange */
 void masterVolumeWrite(void);                /* write the volume of everything to the SPU */
-void func_80051F14(s32 *mode);               /* of the reverb */
+void SpuGetReverbModeType(s32 *mode);        /* of the reverb */
 void streamBegin(void);
 
 typedef union {
@@ -308,7 +308,7 @@ void spuKeyOff(u32 voices);                  /* key off */
 void spuSetReverbVoices(u32 voices);         /* these have reverb */
 void spuSetNoiseVoices(u32 voices);          /* noise */
 void spuSetPitchModVoices(u32 voices);       /* pitch modulation */
-void func_8004DDE0(s16 left, s16 right);     /* depth of the reverb */
+void SpuSetReverbModeDepth(s16 left, s16 right); /* depth of the reverb */
 /* Values of one voice, see unk_8004BD54.c */
 void voiceSetVolume(s32 voice, u32 l, u32 r, u32 scale);
 void voiceSetPitch(s32 voice, u32 pitch);

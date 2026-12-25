@@ -1635,7 +1635,7 @@ void menuDrawCursorFaint(s32 x, s32 y, s32 lit, void *ot) {
     p->y1 = y + 0xC;
     p->x2 = x;
     p->y2 = y + 6;
-    func_80011474(p, 1);
+    SetSemiTrans(p, 1);
     if (lit) {
         setRGB0(p, D_801F31D4, D_801F31D4 - 0x80, D_801F31D4 - 0x80);
         if (D_801F31D4 > 0xF0) {
@@ -1799,23 +1799,23 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
         t = g;
     }
     g = t;
-    func_80029684(buf, "%3d", hp);
+    formatText(buf, "%3d", hp);
     menuDrawDigits(x + 0x24, y + 0x1D, buf, ot, col);
-    func_80029684(buf, "%3d", mhp);
+    formatText(buf, "%3d", mhp);
     menuDrawDigitsWhite(x + 0x54, y + 0x1D, buf, ot);
     col = 0;
     if (type < 3 || type == 0x10) {
-        func_80029684(buf, "%2d", a);
+        formatText(buf, "%2d", a);
         menuDrawSmallDigitsWhite(x + 0x28, y + 0x2F, buf, ot);
-        func_80029684(buf, "%2d", b);
+        formatText(buf, "%2d", b);
         menuDrawSmallDigitsWhite(x + 0x60, y + 0x2F, buf, ot);
-        func_80029684(buf, "%2d", d);
+        formatText(buf, "%2d", d);
         menuDrawSmallDigitsWhite(x + 0x98, y + 0x2F, buf, ot);
-        func_80029684(buf, "%2d", e);
+        formatText(buf, "%2d", e);
         menuDrawSmallDigitsWhite(x + 0x28, y + 0x3F, buf, ot);
-        func_80029684(buf, "%2d", f);
+        formatText(buf, "%2d", f);
         menuDrawSmallDigitsWhite(x + 0x60, y + 0x3F, buf, ot);
-        func_80029684(buf, "%2d", g);
+        formatText(buf, "%2d", g);
         menuDrawSmallDigitsWhite(x + 0x98, y + 0x3F, buf, ot);
     }
     switch (D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].element >> 1) {
@@ -1867,7 +1867,7 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
     case 1:
     case 0x10:
         menuDrawPart(x, y, D_801F4000[0], 0x34, ot, 0, 0x808080);
-        func_80029684(buf, "%2d", D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].staminaRecovery + sum);
+        formatText(buf, "%2d", D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].staminaRecovery + sum);
         menuDrawSmallDigitsWhite(x + 0x96, y + 0x4F, buf, ot);
         if (D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].wB0 & 1) {
             menuDrawPart(x + 0x10, y + 0x66, D_801F4000[0], 0x5B, ot, 0, 0x808080);
@@ -1889,7 +1889,7 @@ void menuDrawMember(s32 x_, s32 y_, s32 n_, s32 type, void *ot) {
     case 2:
         menuDrawPart(x, y, D_801F4000[0], 0x2F, ot, 0, 0x808080);
         menuDrawPart(x, y, D_801F4000[0], 0x30, ot, 0, 0x808080);
-        func_80029684(buf, "%2d", D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].staminaRecovery + sum);
+        formatText(buf, "%2d", D_8006EBC8.chars[D_8006EBC8.b2DE4[n]].staminaRecovery + sum);
         menuDrawSmallDigitsWhite(x + 0x96, y + 0x4F, buf, ot);
         break;
     case 3:
@@ -1973,10 +1973,10 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
     }
     if (fl & 4) {
         menuDrawPart(0x1E, 0x186, D_801F4000[0], 6, ot, 0, 0x808080);
-        func_80029684(buf, "%2d", (s16)D_8006EBC8.h30AE < 100 ? (s16)D_8006EBC8.h30AE : 99);
+        formatText(buf, "%2d", (s16)D_8006EBC8.h30AE < 100 ? (s16)D_8006EBC8.h30AE : 99);
         menuDrawDigitsWhite(0x2C, 0x188, buf, ot);
         menuDrawPart(0x42, 0x188, D_801F4000[0], 0x13, ot, 0, 0x808080);
-        func_80029684(buf, "%2d", (s16)D_8006EBC8.h30AC < 100 ? (s16)D_8006EBC8.h30AC : 99);
+        formatText(buf, "%2d", (s16)D_8006EBC8.h30AC < 100 ? (s16)D_8006EBC8.h30AC : 99);
         menuDrawDigitsWhite(0x4E, 0x188, buf, ot);
         s = (u32)D_8006B488 / 60;
         m = s / 60;
@@ -1984,24 +1984,24 @@ void menuDrawColumn(s32 n, void *ot, s32 fl, s32 page) {
         h = m / 60;
         m = m % 60;
         menuDrawPart(0x74, 0x17E, D_801F4000[0], 0x24, ot, 0, 0x808080);
-        func_80029684(buf, "%03d:%02d:%02d", h, m, s);
+        formatText(buf, "%03d:%02d:%02d", h, m, s);
         menuDrawSmallDigitsWhite(0x94, 0x17E, buf, ot);
-        func_80029684(buf, "%9d", D_8006EBC8.money);
+        formatText(buf, "%9d", D_8006EBC8.money);
         lo = D_8006EBC8.money % 1000;
         mid = D_8006EBC8.money / 1000 % 1000;
         hi = D_8006EBC8.money / 1000 / 1000 % 1000;
         __builtin_strcpy(buf, "           ");
         if (mid == 0 && hi == 0) {
-            func_80029684(b1, "%3d", lo);
+            formatText(b1, "%3d", lo);
         } else {
-            func_80029684(b1, "%03d", lo);
+            formatText(b1, "%03d", lo);
         }
         if (hi == 0) {
-            func_80029684(b2, "%3d", mid);
+            formatText(b2, "%3d", mid);
         } else {
-            func_80029684(b2, "%03d", mid);
+            formatText(b2, "%03d", mid);
         }
-        func_80029684(b3, "%3d", hi);
+        formatText(b3, "%3d", hi);
         buf[8] = b1[0];
         buf[9] = b1[1];
         buf[10] = b1[2];
@@ -2210,7 +2210,7 @@ void menuDrawBackgroundWide(u32 *ot) {
             p->tpage = 0xE;
             p->clut = GetClut(0x380, 0xC0);
             *(u32 *)&p->r0 = col;
-            func_80011574(p);
+            SetPolyFT4(p);
             AddPrim(ot, p);
         }
     }
@@ -2297,7 +2297,7 @@ void menuDarken(s32 c, u32 *ot) {
     p->x3 = 0x280;
     p->y3 = 0x1C0;
     setRGB0(p, c, c, c);
-    func_80011474(p, 1);
+    SetSemiTrans(p, 1);
     AddPrim(ot, p);
     d = (DR_TPAGE *)D_1F800014;
     D_1F800014 = (u8 *)(d + 1);
@@ -2382,7 +2382,7 @@ void menuDrawLineFrame(s32 x, s32 y, void *ot) {
     AddPrim(ot, p);
     q = (LINE_F2 *)D_1F800014;
     D_1F800014 = (u8 *)(q + 1);
-    func_800116B4(q);
+    SetLineF2(q);
     q->x0 = x + 4;
     q->y0 = y;
     q->x1 = x + 4;
@@ -2404,7 +2404,7 @@ void menuDrawLineFrame(s32 x, s32 y, void *ot) {
     AddPrim(ot, p);
     q = (LINE_F2 *)D_1F800014;
     D_1F800014 = (u8 *)(q + 1);
-    func_800116B4(q);
+    SetLineF2(q);
     q->x0 = x + 5;
     q->y0 = y + 1;
     q->x1 = x + 5;
@@ -2600,9 +2600,9 @@ void mainPageDrawCharacters(s32 a, s32 b) {
             }
             z = i * 20 + 10;
             menuDrawPart(a + 0x74, b + z, D_801F4000[0], 0x8E, D_8007EE0C + 5, 0, 0x808080);
-            func_80029684(buf, fmt_801D9700, D_8006EBC8.chars[i + D_801F3260].hB8);
+            formatText(buf, fmt_801D9700, D_8006EBC8.chars[i + D_801F3260].hB8);
             menuDrawDigitsWhite(a + 0x90, b + z, buf, D_8007EE0C);
-            func_80029684(buf, fmt_801D9700, D_8006EBC8.chars[i + D_801F3260].h16);
+            formatText(buf, fmt_801D9700, D_8006EBC8.chars[i + D_801F3260].h16);
             menuDrawDigitsWhite(a + 0xC0, b + z, buf, D_8007EE0C);
         }
     }
@@ -3741,8 +3741,8 @@ void statusDraw(void) {
     D_8007ED6C->t[0] = D_801F42A8.vx + 0x64;
     D_8007ED6C->t[1] = D_801F42A8.vy + 0x1F4;
     D_8007ED6C->t[2] = D_801F3288;
-    D_800A1218.vx = (func_80025044(D_801F42A0) * D_801F3288) >> 12;
-    D_800A1218.vy = (func_80025114(D_801F42A0) * D_801F3288) >> 12;
+    D_800A1218.vx = (rsin(D_801F42A0) * D_801F3288) >> 12;
+    D_800A1218.vy = (rcos(D_801F42A0) * D_801F3288) >> 12;
     D_800A1218.vz = 0;
     D_800A1274 = D_8007ED6C;
     actorSetMotionSpeed(D_801F4298, D_1F800010 * 64);
@@ -3976,7 +3976,7 @@ s32 statusPage(s32 arg) {
         return 2;
     }
     if (D_8006B3F4 | D_8006B456) {
-        func_80029684(buf, "%4d", D_801F3288);
+        formatText(buf, "%4d", D_801F3288);
         menuDrawDigitsWhite(0x10, 0x10, buf, D_8007EDFC);
     }
     return 0;
@@ -4078,9 +4078,9 @@ void itemDrawCharacters(s32 a, s32 b) {
             }
             z = i * 20 + 10;
             menuDrawPart(a + 0x74, b + z, D_801F4000[0], 0x8E, D_8007EE0C + 5, 0, 0x808080);
-            func_80029684(buf, fmt_801F23BC, D_8006EBC8.chars[i + D_801F4380].hB8);
+            formatText(buf, fmt_801F23BC, D_8006EBC8.chars[i + D_801F4380].hB8);
             menuDrawDigitsWhite(a + 0x90, b + z, buf, D_8007EE0C);
-            func_80029684(buf, fmt_801F23BC, D_8006EBC8.chars[i + D_801F4380].h16);
+            formatText(buf, fmt_801F23BC, D_8006EBC8.chars[i + D_801F4380].h16);
             menuDrawDigitsWhite(a + 0xC0, b + z, buf, D_8007EE0C);
         }
     }
@@ -4354,7 +4354,7 @@ s32 itemPage(void) {
 
                 if (it != 0) {
                     menuDrawName(menuArchiveText(4, it), x + (0x80 - menuNameWidth(menuArchiveText(4, it))) / 2, y, col);
-                    func_80029684(buf, D_801F23C0, cnt);
+                    formatText(buf, D_801F23C0, cnt);
                     menuDrawFontDigits(x + 0x98, y, buf, (s32)(D_8007EE0C + 5), col);
                     fl = D_801F4350[it].color;
                     for (j = 2; j < 8; j++) {
@@ -4380,11 +4380,11 @@ s32 itemPage(void) {
                         menuDrawText(menuMessage(D_800E6968, 0xA3), px, py + 0x12, 0x808080);
                     }
                     menuDrawText(D_801F23C4, px, py, 0x808080);
-                    func_80029684(num, D_801F23C8, D_801F4350[it].level);
+                    formatText(num, D_801F23C8, D_801F4350[it].level);
                     menuDrawFontDigits(px + 0x20, py, num, (s32)(D_8007EE0C + 5), 0x808080);
                     menuDrawPart(px + 0x34, py - 2, D_801F409C, 1, D_8007EE0C + 5, 0, 0x808080);
                     menuDrawPart(px + 0x34, py + 4, D_801F409C, 2, D_8007EE0C + 5, 0, 0x808080);
-                    func_80029684(num, D_801F23C8, D_801F4350[it].range & 0xF);
+                    formatText(num, D_801F23C8, D_801F4350[it].range & 0xF);
                     menuDrawFontDigits(px + 0x3C, py, num, (s32)(D_8007EE0C + 5), 0x808080);
                     px = x1 + 0x5C;
                     f3 = D_801F4350[it].target;
@@ -5237,7 +5237,7 @@ void elemDrawLevel(void) {
             menuDrawPortrait(D_801F4100.w14, 0x10, 0, D_8007EE0C + 0xA, 0x404040);
         }
     }
-    func_80029684(lv, D_801F2408, D_801F43D0 + 1);
+    formatText(lv, D_801F2408, D_801F43D0 + 1);
     menuDrawPart(D_801F32F4, D_801F32F8, D_801F4000[0], 0x38, D_8007EE0C + 5, 0, 0x808080);
     menuDrawDigitsWhite(D_801F32F4 + 0x5C, D_801F32F8 - 2, lv, D_8007EE0C + 5);
     elemDrawSmallGrid(D_801F32F4 + 0x28, D_801F32F8 + 0x12, D_801F43D0, D_801F43C8, D_8007EE0C + 5);
@@ -5420,7 +5420,7 @@ void elemDraw(void) {
                     if (elemLowestLevel(D_8006EBC8.b2DE4[D_801F4100.w14]) > elemLevel(id) + elemLevelsUp(id)) {
                         col = 0x404041;
                     }
-                    func_80029684(buf, D_801F23C0, elemCountOnLine(D_801F4100.w28 + i));
+                    formatText(buf, D_801F23C0, elemCountOnLine(D_801F4100.w28 + i));
                     menuDrawFontDigits(x + 0x98, y, buf, (s32)(D_8007EE0C + 5), col);
                     strcpy(name, menuArchiveText(4, id));
                     if (id >= 0xC7 && id <= 0xC9) {
@@ -5517,11 +5517,11 @@ void elemDraw(void) {
                 lvl = D_801F4350[eid].level;
             }
             menuDrawText(D_801F23C4, px, py, 0x808080);
-            func_80029684(num, D_801F23C8, lvl);
+            formatText(num, D_801F23C8, lvl);
             menuDrawFontDigits(px + 0x20, py, num, (s32)(D_8007EE0C + 5), 0x808080);
             menuDrawPart(px + 0x34, py - 2, D_801F409C, 1, D_8007EE0C + 5, 0, 0x808080);
             menuDrawPart(px + 0x34, py + 4, D_801F409C, 2, D_8007EE0C + 5, 0, 0x808080);
-            func_80029684(num, D_801F23C8, D_801F4350[eid].range & 0xF);
+            formatText(num, D_801F23C8, D_801F4350[eid].range & 0xF);
             menuDrawFontDigits(px + 0x3C, py, num, (s32)(D_8007EE0C + 5), 0x808080);
             px = D_801F32FC + 0x5C;
             f3 = D_801F4350[eid].target;
@@ -6794,17 +6794,17 @@ s32 equipPage(void) {
         if (os1B < 100) {
             c2 = os1B;
         }
-        func_80029684(buf, fmt3, os18);
+        formatText(buf, fmt3, os18);
         menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x5F, buf, D_8007EE0C + 5);
-        func_80029684(buf, fmt3, os19);
+        formatText(buf, fmt3, os19);
         menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x6F, buf, D_8007EE0C + 5);
-        func_80029684(buf, fmt3, os1C);
+        formatText(buf, fmt3, os1C);
         menuDrawSmallDigitsWhite(px[0] + 0x3A, py[0] + 0x7F, buf, D_8007EE0C + 5);
-        func_80029684(buf, fmt3, os1D);
+        formatText(buf, fmt3, os1D);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x7F, buf, D_8007EE0C + 5);
-        func_80029684(buf, fmt3, c1);
+        formatText(buf, fmt3, c1);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x5F, buf, D_8007EE0C + 5);
-        func_80029684(buf, fmt3, c2);
+        formatText(buf, fmt3, c2);
         menuDrawSmallDigitsWhite(px[0] + 0x88, py[0] + 0x6F, buf, D_8007EE0C + 5);
         if (D_801F4100.page != 0 && D_801F36D4 != 0) {
             s32 cl[6] = { 0x808080, 0x808080, 0x808080, 0x808080, 0x808080, 0x808080 };
@@ -6850,17 +6850,17 @@ s32 equipPage(void) {
                 t2 = ns1B;
             }
             ns1B = t2;
-            func_80029684(buf2, fmt3, ns18);
+            formatText(buf2, fmt3, ns18);
             menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x2F, buf2, cl[0], D_8007EE0C + 5);
-            func_80029684(buf2, fmt3, ns19);
+            formatText(buf2, fmt3, ns19);
             menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x3F, buf2, cl[1], D_8007EE0C + 5);
-            func_80029684(buf2, fmt3, ns1C);
+            formatText(buf2, fmt3, ns1C);
             menuDrawSmallDigits(px[0] + 0x3A, py[0] + 0x4F, buf2, cl[2], D_8007EE0C + 5);
-            func_80029684(buf2, fmt3, ns1D);
+            formatText(buf2, fmt3, ns1D);
             menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x4F, buf2, cl[3], D_8007EE0C + 5);
-            func_80029684(buf2, fmt3, ns1A);
+            formatText(buf2, fmt3, ns1A);
             menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x2F, buf2, cl[4], D_8007EE0C + 5);
-            func_80029684(buf2, fmt3, ns1B);
+            formatText(buf2, fmt3, ns1B);
             menuDrawSmallDigits(px[0] + 0x88, py[0] + 0x3F, buf2, cl[5], D_8007EE0C + 5);
         }
         i = 0;
@@ -7016,9 +7016,9 @@ s32 equipPage(void) {
                 }
                 menuDrawName(menuArchiveText(0, D_8006EBC8.h2718[id]), px[1] + 0x34, i * 24 + 0x2B, col);
                 if (D_8006EBC8.h2718[id] == 0x40) {
-                    func_80029684(buf3, fmt2, 2);
+                    formatText(buf3, fmt2, 2);
                 } else {
-                    func_80029684(buf3, fmt2, D_8006EBC8.b2A18[id]);
+                    formatText(buf3, fmt2, D_8006EBC8.b2A18[id]);
                 }
                 menuDrawFontDigits(px[1] + 0xC4, i * 24 + 0x2B, buf3, (s32)(D_8007EE0C + 5), col);
             }
@@ -7564,7 +7564,7 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
             p->clut = cl;
             *(u32 *)&p->r0 = *(u32 *)&c;
             setPolyFT4(p);
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
             AddPrim(D_8007EE0C + 7, p);
             q = (POLY_F4 *)D_1F800014;
             {
@@ -7581,7 +7581,7 @@ void settingsDrawWindow(s32 x, s32 y, s32 w, s32 h) {
                 D_1F800014 = (u8 *)(q + 1);
                 *(u32 *)&q->r0 = *(u32 *)&d;
                 setPolyF4(q);
-                func_80011474(r, 1);
+                SetSemiTrans(r, 1);
             }
             AddPrim(D_8007EE0C + 8, q);
         }

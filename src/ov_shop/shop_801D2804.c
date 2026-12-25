@@ -594,16 +594,16 @@ void shopDrawMoney(s32 x, s32 y, s32 n) {
     n /= 1000;
     hi = n % 1000;
     if (mid == 0 && hi == 0) {
-        func_80029684(s0, "%3d", lo);
+        formatText(s0, "%3d", lo);
     } else {
-        func_80029684(s0, "%03d", lo);
+        formatText(s0, "%03d", lo);
     }
     if (hi == 0) {
-        func_80029684(s1, "%3d", mid);
+        formatText(s1, "%3d", mid);
     } else {
-        func_80029684(s1, "%03d", mid);
+        formatText(s1, "%03d", mid);
     }
-    func_80029684(s2, "%3d", hi);
+    formatText(s2, "%3d", hi);
     ((u8 *)&u)[8] = s0[0];
     ((u8 *)&u)[9] = s0[1];
     ((u8 *)&u)[10] = s0[2];
@@ -638,9 +638,9 @@ void shopDrawInfo(void) {
     x = 0x12A;
     shopDrawText(shopMessage(D_800E6968, 0x96), 0x12E, 0xB0, 0x808080);
     shopChosen();
-    func_80029684(a, D_801DF448, D_801DFFCC);
+    formatText(a, D_801DF448, D_801DFFCC);
     shopDrawSmallDigitsWhite(0x1A2, 0xA0, a, D_8007EE0C + 5);
-    func_80029684(a, D_801DF448, D_801DFFC8);
+    formatText(a, D_801DF448, D_801DFFC8);
     shopDrawSmallDigitsWhite(0x1A2, 0xB2, a, D_8007EE0C + 5);
     id = shopChosen();
     if (id > 0) {
@@ -663,11 +663,11 @@ void shopDrawInfo(void) {
             shopDrawText(shopMessage(D_800E6968, 0xA3), 0x12A, 0x60, 0x808080);
         }
         shopDrawText("Lv", x, y, 0x808080);
-        func_80029684(b, "%1d", D_801DFFBC[id].level);
+        formatText(b, "%1d", D_801DFFBC[id].level);
         shopDrawFontDigits(x + 0x20, y, b, D_8007EE0C + 5, 0x808080);
         shopDrawPart(x + 0x34, y - 2, D_801DFE90, 1, D_8007EE0C + 5, 0, 0x808080);
         shopDrawPart(x + 0x34, y + 4, D_801DFE90, 2, D_8007EE0C + 5, 0, 0x808080);
-        func_80029684(b, "%1d", D_801DFFBC[id].range & 0xF);
+        formatText(b, "%1d", D_801DFFBC[id].range & 0xF);
         shopDrawFontDigits(x + 0x3C, y, b, D_8007EE0C + 5, 0x808080);
         x = 0x17A;
         if (D_801DFFBC[id].target & 4) {
@@ -726,9 +726,9 @@ s32 shopDrawList(s32 sel, s32 md) {
                 q = shopArchiveText(4, n);
                 shopDrawName(q, x2 + (0x80 - shopNameWidth(shopArchiveText(4, n))) / 2, y2, c);
                 if (md == 0)
-                    func_80029684(s, "%5d", D_801DFFC0[n].price);
+                    formatText(s, "%5d", D_801DFFC0[n].price);
                 else
-                    func_80029684(s, "%5d", D_801DFFC0[n].price / 4);
+                    formatText(s, "%5d", D_801DFFC0[n].price / 4);
                 shopDrawDigitsWhite(x2 + 0x98, y2, s, D_8007EE0C + 5);
                 m = D_801DFFBC[n].color;
                 for (j = 2; j < 8; j++) {
@@ -832,7 +832,7 @@ void shopBuy(void) {
         shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
-        func_80029684(buf, D_801DF458, D_801DFD34);
+        formatText(buf, D_801DF458, D_801DFD34);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
         shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD34));
         shopDrawText(shopMessage(D_800E6968, 3), D_801DFD20, D_801DFD24, 0x808080);
@@ -958,7 +958,7 @@ void shopSell(void) {
         shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
-        func_80029684(buf, D_801DF458, D_801DFD38);
+        formatText(buf, D_801DF458, D_801DFD38);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
         shopDrawMoney(0x16E, 0xED, shopPrice(D_801DFD38) / 4);
         shopDrawText(shopMessage(D_800E6968, 4), D_801DFD20, D_801DFD24, 0x808080);
@@ -1028,7 +1028,7 @@ void shopSell(void) {
         shopDrawPart(x2, y2, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x9A), x2 + 8, y2 + 0xC, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x97), x2 + 8, y2 + 0x20, 0x808080);
-        func_80029684(buf2, D_801DF448, D_801DFD38 + D_801DFD3C);
+        formatText(buf2, D_801DF448, D_801DFD38 + D_801DFD3C);
         shopDrawDigitsWhite(x2 + 0x30, y2 + 0xE, buf2, D_8007EE0C + 5);
         shopDrawMoney(x2 + 0x18, y2 + 0x25, shopPrice(D_801DFD38 + D_801DFD3C) / 4);
         for (i = 0; i < 44; i++) {
@@ -1613,7 +1613,7 @@ void traderDrawInfo(void) {
     shopDrawPart(0x12C, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
     shopDrawPart(0x146, 0xC8, D_801DFE30[0], 0x91, D_8007EE0C + 5, 0, 0x808080);
     shopDrawText(shopMessage(D_800E6968, 0x88), 0x134, 0xA6, 0x808080);
-    func_80029684(num, "%9d", traderCountItem(traderChosenItem()));
+    formatText(num, "%9d", traderCountItem(traderChosenItem()));
     shopDrawFontDigits(0x17C, 0xA7, num, D_8007EE0C + 5, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
@@ -1628,7 +1628,7 @@ void traderDrawInfo(void) {
     shopDrawText(shopMessage(D_800E6968, 0x8B), x2 + 0x30, y2 + 0x1C, 0x808080);
     p = D_801E00A4;
     p += D_801DFD7C;
-    func_80029684(num2, D_801DF498, p->levels);
+    formatText(num2, D_801DF498, p->levels);
     shopDrawFontDigits(x2, y2 + 0x1C, num2, D_8007EE0C + 5, 0x808080);
     k = traderChosenItem() * 3;
     shopDrawName(shopMessage(D_801E009C, k), x1 + 8, y1 + 0x18, 0x808080);
@@ -1669,7 +1669,7 @@ s32 traderDrawElements(s32 sel, s32 a) {
                 col = 0x404040;
             }
             shopDrawPart(x + 0x1E, t, D_801DFE30[0], 0x92, D_8007EE0C + 5, 0, col);
-            func_80029684(buf, D_801DF49C, D_801E01C8[id].level);
+            formatText(buf, D_801DF49C, D_801E01C8[id].level);
             shopDrawSmallDigits(x + 0x2E, t, buf, col, D_8007EE0C + 5);
             traderDrawTimes(x2 + 0x9C, t, traderCountFree(id) - D_801E01BC[D_801E00B0 + i], col);
             if (D_801E01BC[D_801E00B0 + i] != 0) {
@@ -1736,7 +1736,7 @@ s32 traderDrawItems(s32 sel, s32 a) {
         if (r != 0) {
             shopDrawPart(x + 0x80, t, D_801DFE30[0], 0x5A, D_8007EE0C + 5, 0, D_801DFD58[r - 1]);
         }
-        func_80029684(num, D_801DF49C, TRADE(i)[0].levels);
+        formatText(num, D_801DF49C, TRADE(i)[0].levels);
         shopDrawFontDigits(x + 0x90, t, num, D_8007EE0C + 5, col);
     }
     if (D_801E00AC < 0x10) {
@@ -1764,7 +1764,7 @@ void traderGive(void) {
     n = traderSumLevels(D_801E01BC);
     if (n < TRADE(D_801DFD7C)[0].levels) {
         shopDrawText(shopMessage(D_800E6968, 0x8C), 0x53, 0x14E, 0x808080);
-        func_80029684(buf, D_801DF498, TRADE(D_801DFD7C)[0].levels - n);
+        formatText(buf, D_801DF498, TRADE(D_801DFD7C)[0].levels - n);
         shopDrawFontDigits(0x26, 0x14E, buf, D_8007EE0C + 5, 0x808080);
     } else {
         shopDrawText(shopMessage(D_800E6968, 0x8D), 0x26, 0x14E, 0x808080);
@@ -2202,16 +2202,16 @@ void smithDrawMoney(s32 x, s32 y, s32 n) {
     n /= 1000;
     hi = n % 1000;
     if (mid == 0 && hi == 0) {
-        func_80029684(s0, D_801DF784, lo);
+        formatText(s0, D_801DF784, lo);
     } else {
-        func_80029684(s0, D_801DF788, lo);
+        formatText(s0, D_801DF788, lo);
     }
     if (hi == 0) {
-        func_80029684(s1, D_801DF784, mid);
+        formatText(s1, D_801DF784, mid);
     } else {
-        func_80029684(s1, D_801DF788, mid);
+        formatText(s1, D_801DF788, mid);
     }
-    func_80029684(s2, D_801DF784, hi);
+    formatText(s2, D_801DF784, hi);
     ((u8 *)&u)[8] = s0[0];
     ((u8 *)&u)[9] = s0[1];
     ((u8 *)&u)[10] = s0[2];
@@ -2444,13 +2444,13 @@ void smithDrawNeeded(s32 x, s32 y, s32 a, s32 b, s32 c) {
     u8 buf[0x10];
 
     if (a != -1) {
-        func_80029684(buf, D_801DF790, a);
+        formatText(buf, D_801DF790, a);
         shopDrawSmallDigits(x, y + 2, buf, c, D_8007EE0C + 5);
     } else {
         shopDrawPart(x + 2, y, D_801DFE30[0], 0x9E, D_8007EE0C + 5, 0, c);
     }
     shopDrawPart(x + 0x10, y, D_801DFE30[0], 0x13, D_8007EE0C + 5, 0, c);
-    func_80029684(buf, D_801DF790, b);
+    formatText(buf, D_801DF790, b);
     shopDrawSmallDigits(x + 0x18, y + 2, buf, c, D_8007EE0C + 5);
 }
 
@@ -2463,10 +2463,10 @@ void smithDrawList(s32 a0) {
     shopDrawPart(0x14, 0x20, D_801DFE30[0], a0 + 0x9A, D_8007EE0C + 5, 0, 0x808080);
     shopDrawText(shopMessage(D_800E6968, 0x8E), 0x1E, 0x144, 0x808080);
     shopDrawText(shopMessage(D_800E6968, 0x8F), 0x1E, 0x154, 0x808080);
-    func_80029684(buf, D_801DF790, smithCountUsed(smithChosen()));
+    formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x148, buf, 0x808080, D_8007EE0C + 5);
     x = 0x14;
-    func_80029684(buf, D_801DF790, smithCountFree(smithChosen()));
+    formatText(buf, D_801DF790, smithCountFree(smithChosen()));
     shopDrawSmallDigits(0xA0, 0x158, buf, 0x808080, D_8007EE0C + 5);
     if (D_801E0350 + 0xB < D_801E0460) {
         listArrowDraw(0xD2, 0x12E, 0, 1, D_801DFE30[7]);
@@ -2997,7 +2997,7 @@ s32 smithDrawSellList(s32 a0) {
         r = smithListItem(D_801E0350 + i);
         if (r > 0) {
             shopDrawName(shopArchiveText(0, r), x + 0x30, t, 0x808080);
-            func_80029684(buf, fmt, (D_801E02B8[r].price * 10) / 4);
+            formatText(buf, fmt, (D_801E02B8[r].price * 10) / 4);
             shopDrawDigitsWhite(x + 0xB0, y + 0x12, buf, D_8007EE0C + 4);
         }
     }
@@ -3025,9 +3025,9 @@ void smithDrawInfo(void) {
     shopDrawPart(0x126, 0x46, D_801DFE30[0], 0x85, D_8007EE0C + 5, 0, 0x808080);
     shopDrawText(shopMessage(D_800E6968, 0x8E), 0x12E, 0x9D, 0x808080);
     shopDrawText(shopMessage(D_800E6968, 0x8F), 0x12E, 0xAF, 0x808080);
-    func_80029684(buf, D_801DF790, smithCountUsed(smithChosen()));
+    formatText(buf, D_801DF790, smithCountUsed(smithChosen()));
     shopDrawSmallDigits(0x1AE, 0xA1, buf, 0x808080, D_8007EE0C + 5);
-    func_80029684(buf, D_801DF790, smithCountFree(smithChosen()));
+    formatText(buf, D_801DF790, smithCountFree(smithChosen()));
     shopDrawSmallDigits(0x1AE, 0xB3, buf, 0x808080, D_8007EE0C + 5);
     n = smithChosen() * 3;
     shopDrawName(shopMessage(D_801E029C, n), 0x12E, 0x5E, 0x808080);
@@ -3105,7 +3105,7 @@ void smithSell(void) {
         shopDrawPart(0x156, 0xC8, D_801DFE30[0], 0x86, D_8007EE0C + 5, 0, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x9A), 0x15E, 0xD4, 0x808080);
         shopDrawText(shopMessage(D_800E6968, 0x97), 0x15E, 0xE8, 0x808080);
-        func_80029684(buf, D_801DF790, D_801DFDEC);
+        formatText(buf, D_801DF790, D_801DFDEC);
         shopDrawDigitsWhite(0x19E, 0xD6, buf, D_8007EE0C + 5);
         smithDrawMoney(0x16E, 0xED, smithPrice(D_801DFDEC) / 4);
         if (PAD.pressed & PAD_OK) {
@@ -4184,10 +4184,10 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
+        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
+        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
@@ -4195,24 +4195,24 @@ void shopDrawColumn(s32 a, void *pri, s32 fl) {
         hr = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCB0, hr, min, sec);
+        formatText(buf, D_801DFCB0, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        func_80029684(buf, D_801DFCC0, D_8006EBC8.money);
+        formatText(buf, D_801DFCC0, D_8006EBC8.money);
         lo = D_8006EBC8.money % 1000;
         mid = (D_8006EBC8.money / 1000) % 1000;
         hi = (D_8006EBC8.money / 1000 / 1000) % 1000;
         *(NumText *)buf = D_801DFCC4;
         if (mid == 0 && hi == 0) {
-            func_80029684(b1, D_801DFCD0, lo);
+            formatText(b1, D_801DFCD0, lo);
         } else {
-            func_80029684(b1, D_801DFCD4, lo);
+            formatText(b1, D_801DFCD4, lo);
         }
         if (hi == 0) {
-            func_80029684(b2, D_801DFCD0, mid);
+            formatText(b2, D_801DFCD0, mid);
         } else {
-            func_80029684(b2, D_801DFCD4, mid);
+            formatText(b2, D_801DFCD4, mid);
         }
-        func_80029684(b3, D_801DFCD0, hi);
+        formatText(b3, D_801DFCD0, hi);
         buf[8] = b1[0];
         buf[9] = b1[1];
         buf[0xA] = b1[2];
@@ -4279,10 +4279,10 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
     }
     if (fl & 4) {
         shopDrawPart(0x1E, 0x186, D_801DFE30[0], 6, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
+        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AE < 100) ? ((s16)D_8006EBC8.h30AE) : (99));
         shopDrawDigitsWhite(0x2C, 0x188, buf, pri);
         shopDrawPart(0x42, 0x188, D_801DFE30[0], 0x13, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
+        formatText(buf, D_801DFCAC, ((s16)D_8006EBC8.h30AC < 100) ? ((s16)D_8006EBC8.h30AC) : (99));
         shopDrawDigitsWhite(0x4E, 0x188, buf, pri);
         sec = (u32)D_8006B488 / 60;
         min = sec / 60;
@@ -4290,24 +4290,24 @@ void smithDrawColumn(s32 a, s32 b, void *pri, s32 fl) {
         hr = min / 60;
         min = min % 60;
         shopDrawPart(0x74, 0x17E, D_801DFE30[0], 0x24, pri, 0, 0x808080);
-        func_80029684(buf, D_801DFCB0, hr, min, sec);
+        formatText(buf, D_801DFCB0, hr, min, sec);
         shopDrawSmallDigitsWhite(0x94, 0x17E, buf, pri);
-        func_80029684(buf, D_801DFCC0, D_8006EBC8.money);
+        formatText(buf, D_801DFCC0, D_8006EBC8.money);
         lo = D_8006EBC8.money % 1000;
         mid = (D_8006EBC8.money / 1000) % 1000;
         hi = (D_8006EBC8.money / 1000 / 1000) % 1000;
         *(NumText *)buf = D_801DFCC4;
         if (mid == 0 && hi == 0) {
-            func_80029684(b1, D_801DFCD0, lo);
+            formatText(b1, D_801DFCD0, lo);
         } else {
-            func_80029684(b1, D_801DFCD4, lo);
+            formatText(b1, D_801DFCD4, lo);
         }
         if (hi == 0) {
-            func_80029684(b2, D_801DFCD0, mid);
+            formatText(b2, D_801DFCD0, mid);
         } else {
-            func_80029684(b2, D_801DFCD4, mid);
+            formatText(b2, D_801DFCD4, mid);
         }
-        func_80029684(b3, D_801DFCD0, hi);
+        formatText(b3, D_801DFCD0, hi);
         buf[8] = b1[0];
         buf[9] = b1[1];
         buf[0xA] = b1[2];

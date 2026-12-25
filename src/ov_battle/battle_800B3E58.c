@@ -2232,7 +2232,7 @@ void fighterTurnTo(u8 a, u8 b) {
     p = e->s.actor;
     if ((u16)p->h146 != 8) {
         if (a != b) {
-            e->s.actor->rot.vy = func_80027684(p->pos.vx - f->s.actor->pos.vx, p->pos.vz - f->s.actor->pos.vz);
+            e->s.actor->rot.vy = ratan2(p->pos.vx - f->s.actor->pos.vx, p->pos.vz - f->s.actor->pos.vz);
         } else {
             p->rot.vy = e->s.homeAngle << 6;
         }
@@ -2254,7 +2254,7 @@ void fighterTurnToPlace(u8 n, VECTOR *to) {
     FighterStates *e = &D_800DB1E4[n];
     Actor *a = e->s.actor;
 
-    e->s.actor->rot.vy = func_80027684(a->pos.vx - to->vx, a->pos.vz - to->vz);
+    e->s.actor->rot.vy = ratan2(a->pos.vx - to->vx, a->pos.vz - to->vz);
     e->s.angle = (e->s.actor->rot.vy & 0xFFF) / 64;
 }
 
@@ -2431,7 +2431,7 @@ u8 targetNextAround(u8 from, u8 dir, u8 kind) {
         n = i;
         while ((c = battleCharAt(ids[i])) != 0) {
             cur.c = c;
-            cur.angle = -func_80027684(c->pos.vz, c->pos.vx);
+            cur.angle = -ratan2(c->pos.vz, c->pos.vx);
             for (j = 0; j != n; j++) {
                 if (arr[j].angle < cur.angle) {
                     for (k = n; k >= j; k--) {
@@ -2907,12 +2907,12 @@ void drawShadeBox(s32 x, s32 y, s32 w, s32 h) {
     DR_TPAGE *d;
 
     D_1F800014 = (u8 *)(p + 1);
-    func_80011554(p);
+    SetPolyF4(p);
     setXYWH(p, x, y, w, h);
     p->r0 = 0x50;
     p->g0 = 0x50;
     p->b0 = 0x50;
-    func_80011474(p, 1);
+    SetSemiTrans(p, 1);
     AddPrim(D_80086FB4->ot2, p);
     d = (DR_TPAGE *)D_1F800014;
     D_1F800014 = (u8 *)(d + 1);
@@ -3208,7 +3208,7 @@ void menuCamera(void) {
 
     if (cameraScriptRunning(0))
         return;
-    if (func_8002A040(0))
+    if (timelineIsRunning(0))
         return;
     if (D_800D8F88) {
         flashMask0(0, 0, 0, -1, 10);
@@ -3244,7 +3244,7 @@ void menuCamera(void) {
         go = 0;
     } else {
         cameraScriptEndByName(0);
-        func_80029F58(0);
+        timelineEnd(0);
     }
     if (!go)
         return;
@@ -3256,9 +3256,9 @@ void menuCamera(void) {
     c = &D_800DB1E4[!(p->flags & 2) ? D_800DAF20.fighter : D_800DAF20.b11A];
     a = (((c->s.angle + p->angle) & 0x3F) << 6) + D_800DAF20.h110 * p->turn;
     if (!(p->flags & 1)) {
-        D_8006B214.vx = (c->s.actor->pos.vx - func_80025114(a) * p->distance) >> 12;
+        D_8006B214.vx = (c->s.actor->pos.vx - rcos(a) * p->distance) >> 12;
         D_8006B214.vy = c->s.actor->top + (c->s.actor->pos.vy >> 12) - 0x100;
-        D_8006B214.vz = (c->s.actor->pos.vz + func_80025044(a) * p->distance) >> 12;
+        D_8006B214.vz = (c->s.actor->pos.vz + rsin(a) * p->distance) >> 12;
         c = &D_800DB1E4[!(p->flags & 2) ? D_800DAF20.fighter : D_800DAF20.b11A];
     } else {
         c = &D_800DB1E4[D_800DAF20.target];
@@ -5100,7 +5100,7 @@ void textDrawLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
 
     p = (POLY_FT4 *)D_1F800014;
     D_1F800014 = (u8 *)(p + 1);
-    func_80011574(p);
+    SetPolyFT4(p);
     p->x0 = x;
     p->y0 = y;
     p->x1 = x + 12;
@@ -5147,7 +5147,7 @@ void textDrawNarrowLetter(s16 x, s16 y, u8 u, u8 v, u8 c) {
 
     p = (POLY_FT4 *)D_1F800014;
     D_1F800014 = (u8 *)(p + 1);
-    func_80011574(p);
+    SetPolyFT4(p);
     p->u0 = u;
     p->v0 = v;
     p->u1 = u + 8;
@@ -5790,7 +5790,7 @@ void battleEnd(void) {
     } while (n != 0);
     bgDecoreOn();
     if (D_800DAEDC == 0) {
-        func_8002A228(0x306F7462);
+        timelineStartByName(0x306F7462);
     }
     if (D_8006EBC1 == 0 && D_8006EBBE != 0x1D7 && D_8006EBBE != 0x1D8 && D_8006EBBE != 0x1DD) {
         songChangeVictory(D_8006EAC0 & 0x80);
@@ -5914,7 +5914,7 @@ void battleMain(void) {
     D_800DAF20.b10B = 0;
     D_800D92F1 = 0;
     do {
-        if (go && cameraScriptRunning(0) == 0 && func_8002A040(0) == 0) {
+        if (go && cameraScriptRunning(0) == 0 && timelineIsRunning(0) == 0) {
             go = battleBegin();
         }
         frameBegin();
@@ -6887,7 +6887,7 @@ s32 drawPanels(void) {
     blinkColors();
     t = (s32)D_1F800014;
     drawSpeedSign();
-    if ((cameraScriptRunning(0) || func_8002A040(0)) && D_800DABDE)
+    if ((cameraScriptRunning(0) || timelineIsRunning(0)) && D_800DABDE)
         return;
     if (D_800DAF20.running == 0)
         return;
@@ -7213,7 +7213,7 @@ void elementLookAtCaster(void) {
 /* Stop the camera script. */
 void cameraScriptStop(void) {
     cameraScriptEndByName(0);
-    func_80029F58(0);
+    timelineEnd(0);
 }
 
 /* An action is over, and its effects, too. */
@@ -8622,7 +8622,7 @@ void monsterListArrows(void) {
         if (a) {
             q = (POLY_F3 *)D_1F800014;
             D_1F800014 = (u8 *)(q + 1);
-            func_800114D4((u8 *)q);
+            SetPolyF3((u8 *)q);
             q->x0 = 0x109;
             q->y0 = 0x38;
             q->x1 = 0x114;
@@ -8637,7 +8637,7 @@ void monsterListArrows(void) {
         if (b) {
             q = (POLY_F3 *)D_1F800014;
             D_1F800014 = (u8 *)(q + 1);
-            func_800114D4((u8 *)q);
+            SetPolyF3((u8 *)q);
             q->x0 = 0x10F;
             q->y0 = 0x90;
             q->x1 = 0x114;
@@ -12029,13 +12029,13 @@ void aiNopE3(void) {
 
 /* Start a generator. */
 u8 aiGenerator(s32 me, u8 *op) {
-    func_8002A228(longOf(op));
+    timelineStartByName(longOf(op));
     return D_800D9624[op[0]];
 }
 
 /* Stop all generators. */
 u8 aiGeneratorsStop(s32 me, u8 *op) {
-    func_80029F58(0);
+    timelineEnd(0);
     return D_800D9624[op[0]];
 }
 
@@ -12053,7 +12053,7 @@ u8 aiCameraStop(s32 me, u8 *op) {
 
 /* Wait for a generator. */
 u8 aiWaitGenerator(s32 me, u8 *op) {
-    if (func_8002A040(longOf(op))) {
+    if (timelineIsRunning(longOf(op))) {
         return 0;
     }
     return D_800D9624[op[0]];

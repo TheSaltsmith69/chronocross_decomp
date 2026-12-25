@@ -15,11 +15,11 @@ extern s32 D_8008E38C;
 extern s32 D_8008E390;
 extern SoundTrack *D_8008BE2C;               /* D_80087980 */
 
-extern void func_8004BD24(void *callback);   /* SpuSetTransferCallback */
-extern s32 func_8004BCC4(void *addr, s32 size);      /* SpuWrite */
-extern s32 func_8004B9B8(s32 counter);       /* StartRCnt */
-extern s32 func_8004B9E8(s32 counter);       /* StopRCnt */
-extern void func_8003FC70(void);             /* SpuQuit */
+extern void SpuSetTransferCallback(void *callback);
+extern s32 SpuWrite(void *addr, s32 size);
+extern s32 StartRCnt(s32 counter);
+extern s32 StopRCnt(s32 counter);
+extern void SpuQuit(void);
 extern s32 SpuRead(void *addr, s32 size);
 extern void SpuStart(void);
 extern s32 SpuInitMalloc(s32 n, s32 *memory);
@@ -31,10 +31,10 @@ extern s32 EnableEvent(s32 event);
 extern s32 DisableEvent(s32 event);
 s32 soundTick(void);
 void reverbSetMode(s32 mode);
-s32 func_8004B3F0(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr);
+s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr);
 
 /* Put instruments in the list; their sounds are at spuAddr. */
-void func_8004B230(Instrument *src, Instrument *dst, s32 spuAddr, s32 n) {
+void soundInstrumentsSet(Instrument *src, Instrument *dst, s32 spuAddr, s32 n) {
     do {
         dst->start = src->start + spuAddr;
         dst->loop = src->loop + spuAddr;
@@ -46,64 +46,64 @@ void func_8004B230(Instrument *src, Instrument *dst, s32 spuAddr, s32 n) {
 }
 
 /* 0: the file begins with "AKAO". */
-s32 func_8004B280(void *file) {
+s32 soundFileCheck(void *file) {
     return *(s32 *)file - 0x4F414B41;
 }
 
 /* The transfer to the SPU is over. */
-void func_8004B294(void) {
-    func_8004BD24(0);
+void soundTransferDone(void) {
+    SpuSetTransferCallback(0);
     D_8008BE20 = 0;
 }
 
 /* D_8008BE20 shows when the next transfer is over; ... */
-void func_8004B2B8(void) {
+void soundTransferBegin(void) {
     D_8008BE20 = 1;
-    func_8004BD24(func_8004B294);
+    SpuSetTransferCallback(soundTransferDone);
 }
 
 /* ... send this. */
-void func_8004B2E8(void *src, s32 size) {
+void soundSpuWrite(void *src, s32 size) {
     D_8008BE20 = 1;
-    func_8004BD24(func_8004B294);
-    func_8004BCC4(src, size);
+    SpuSetTransferCallback(soundTransferDone);
+    SpuWrite(src, size);
 }
 
 /* Read from the SPU. */
-void func_8004B338(void *dst, s32 size) {
-    func_8004B2B8();
+void soundSpuRead(void *dst, s32 size) {
+    soundTransferBegin();
     SpuRead(dst, size);
 }
 
 /* Wait until the transfer is over. */
-void func_8004B374(void) {
+void soundSpuWait(void) {
     while (D_8008BE20 == 1) {
     }
 }
 
 /* Load a file with instruments, with the numbers and to the address it says; -1: it is none. */
-s32 func_8004B3A0(void *file, s32 wait) {
+s32 soundInstrumentsLoad(void *file, s32 wait) {
     InstrumentFile *f = file;
-    if (func_8004B280(f) != 0) {
+    if (soundFileCheck(f) != 0) {
         return -1;
     }
-    func_8004B3F0(f, wait, f->first, f->spuAddr);
+    soundInstrumentsLoadAt(f, wait, f->first, f->spuAddr);
     return 0;
 }
 
 /* ... with others. */
-s32 func_8004B3F0(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr) {
+s32 soundInstrumentsLoadAt(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr) {
     InstrumentFile *h;
 
-    func_8004B374();
-    if (func_8004B280(file) == 0) {
+    soundSpuWait();
+    if (soundFileCheck(file) == 0) {
         h = file;
         SpuSetTransferStartAddr(spuAddr);
         file++;
-        func_8004B2E8((Instrument *)file + h->count, h->size);
-        func_8004B230((Instrument *)file, &D_8008ADD0[first], spuAddr, h->count);
+        soundSpuWrite((Instrument *)file + h->count, h->size);
+        soundInstrumentsSet((Instrument *)file, &D_8008ADD0[first], spuAddr, h->count);
         if (wait != 0) {
-            func_8004B374();
+            soundSpuWait();
         }
         if (h || file) { /* FAKE: both branches the same; keeps h out of $s0 */
             return 0;
@@ -116,7 +116,7 @@ s32 func_8004B3F0(InstrumentFile *file, s32 wait, s32 first, s32 spuAddr) {
 }
 
 /* Everything of the driver to its first state. */
-void func_8004B4B4(void) {
+void soundDriverReset(void) {
     volatile u16 *r = (volatile u16 *)0x1F801DAA;
     u16 i;
     s32 *e;
@@ -226,22 +226,22 @@ lp:
 }
 
 /* Start the driver: soundTick runs from the timer. */
-void func_8004B750(void) {
+void soundDriverStart(void) {
     s32 event;
 
     SpuStart();
     SpuInitMalloc(4, D_8008BDF0);
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
-    func_8004B2E8(D_8006B4FC, 0x40);
-    func_8004B374();
-    func_8004B4B4();
+    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWait();
+    soundDriverReset();
     SpuSetIRQ(0);
     SpuSetIRQCallback(0);
     do {
     } while (SetRCnt(TIMER, TIMER_COUNTS, 0x1000) == 0);
     do {
-    } while (func_8004B9B8(TIMER) == 0);
+    } while (StartRCnt(TIMER) == 0);
     do {
         event = OpenEvent(TIMER, 2, 0x1000, soundTick);
         D_8006B4E0 = event;
@@ -251,12 +251,12 @@ void func_8004B750(void) {
 }
 
 /* End it. */
-void func_8004B840(void) {
+void soundDriverStop(void) {
     if (D_8008BE20 == 1) {
-        func_8004B2E8(D_8006B4FC, 0x40);
-        func_8004B374();
+        soundSpuWrite(D_8006B4FC, 0x40);
+        soundSpuWait();
     }
-    while (func_8004B9E8(TIMER) == 0) {
+    while (StopRCnt(TIMER) == 0) {
     }
     UnDeliverEvent(TIMER, 2);
     while (DisableEvent(D_8006B4E0) == 0) {
@@ -264,5 +264,5 @@ void func_8004B840(void) {
     while (CloseEvent(D_8006B4E0) == 0) {
     }
     spuKeyOff(0xFFFFFF);
-    func_8003FC70();
+    SpuQuit();
 }

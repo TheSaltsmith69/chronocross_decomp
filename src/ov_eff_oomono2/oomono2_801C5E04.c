@@ -253,12 +253,12 @@ void func_801C6254(Hn *p) {
                     i++;
                 }
             }
-            func_8002A228(0x656E696C);
+            timelineStartByName(0x656E696C);
             taskFree(p);
             semaphoreDown();
             D_801C7E50 = lookupCaster(0);
             if (D_801C7E50->h10 == 2) {
-                func_8002A228(0x3273696D);
+                timelineStartByName(0x3273696D);
             }
         }
     }
@@ -601,7 +601,7 @@ void func_801C7574(Pt *a, s32 *ot) {
         l->r1 = v >> 4;
         l->g1 = v >> 4;
         l->b1 = v >> 4;
-        func_80011474(l, 3);
+        SetSemiTrans(l, 3);
         AddPrim(&ot[z], l);
         d = (Dm *)D_1F800014;
         D_1F800014 = (u8 *)(d + 1);

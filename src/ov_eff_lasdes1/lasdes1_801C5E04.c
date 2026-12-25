@@ -172,7 +172,7 @@ void func_801C5F84(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (FT4 *)D_1F800014;
         D_1F800014 += sizeof(FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -197,7 +197,7 @@ void func_801C5F84(s16 *a0) {
         AddPrim(ot, p);
         f = (F4 *)D_1F800014;
         D_1F800014 += sizeof(F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;
@@ -432,9 +432,9 @@ void func_801C68F0(Actor *o) {
     if ((D_801C8060.vx | D_801C8060.vy | D_801C8060.vz) != 0) {
         t = D_800A123C;
         for (k = 0; k != D_801C800C; k++) {
-            w.vx = func_80025044(D_801C8068.vx + (t->vx << D_801C8014));
-            w.vy = func_80025044(D_801C8068.vy + (t->vz << D_801C8014));
-            w.vz = func_80025044(D_801C8068.vz + (t->vx << D_801C8014));
+            w.vx = rsin(D_801C8068.vx + (t->vx << D_801C8014));
+            w.vy = rsin(D_801C8068.vy + (t->vz << D_801C8014));
+            w.vz = rsin(D_801C8068.vz + (t->vx << D_801C8014));
             gte_ldlvl_t(&w);
             gte_gpf12();
             gte_stlvl_t(&w);
@@ -464,7 +464,7 @@ void func_801C68F0(Actor *o) {
                     while (--n != -1) {
                         pk = (void *)D_1F800014;
                         D_1F800014 += 0x28;
-                        func_80011534(pk);
+                        SetPolyGT3(pk);
                         if (q3->i0 >= 0) {
                             v0 = &D_801C8004[(q3->i0 >> 1) / 8];
                             D_801C8004[(q3->i0 >> 1) / 8].pad = (q3->i0 >> 1) / 8;
@@ -538,7 +538,7 @@ void func_801C68F0(Actor *o) {
                                 if (pk->r0 == 0x80) {
                                     AddPrim(&D_8007EE0C[otz], pk);
                                 } else {
-                                    func_80011474(pk, 1);
+                                    SetSemiTrans(pk, 1);
                                     pk2 = (void *)D_1F800014;
                                     D_1F800014 += 0x34;
                                     *(G3 *)pk2 = *(G3 *)pk;
@@ -558,9 +558,9 @@ void func_801C68F0(Actor *o) {
                     while (--n != -1) {
                         pf = (void *)D_1F800014;
                         D_1F800014 += 0x14;
-                        func_800114D4(pf);
-                        func_80011474(pf, 0);
-                        func_800114A4(pf, 1);
+                        SetPolyF3(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
                         if (q4->i0 >= 0) {
                             v0 = &D_801C8004[q4->i0 / 8];
                             D_801C8004[q4->i0 / 8].pad = q4->i0 / 8;
@@ -650,9 +650,9 @@ void func_801C68F0(Actor *o) {
                         r &= 0x1F;
                         pf = (void *)D_1F800014;
                         D_1F800014 += 0x18;
-                        func_80011554(pf);
-                        func_80011474(pf, 0);
-                        func_800114A4(pf, 1);
+                        SetPolyF4(pf);
+                        SetSemiTrans(pf, 0);
+                        SetShadeTex(pf, 1);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
@@ -728,7 +728,7 @@ void func_801C68F0(Actor *o) {
                         r &= 0x1F;
                         pk = (void *)D_1F800014;
                         D_1F800014 += 0x34;
-                        func_800115B4(pk);
+                        SetPolyGT4(pk);
                         gte_ldv3_t(v0, v1, v2);
                         gte_rtpt();
                         gte_stflg_t(&flg);
@@ -793,7 +793,7 @@ void func_801C68F0(Actor *o) {
                                 if (pk->r0 == 0x80) {
                                     AddPrim(&D_8007EE0C[otz], pk);
                                 } else {
-                                    func_80011474(pk, 1);
+                                    SetSemiTrans(pk, 1);
                                     pk2 = (void *)D_1F800014;
                                     D_1F800014 += 0x34;
                                     *pk2 = *pk;

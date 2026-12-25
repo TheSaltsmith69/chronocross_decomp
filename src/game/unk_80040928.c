@@ -60,7 +60,7 @@ void resourceMake(Resource *);
 void resourceMarkUsed(Resource *);
 void fileUseAll(Resource *);
 void shapesRelocate(ShapeFile *);
-void func_8002AA00();
+void timelineInit();
 void cameraFromFile();
 void genFromFile();
 void particlesForgetGen(Resource *);
@@ -125,7 +125,7 @@ void resourceUnuse(Resource *r) {
                 cameraScriptEnd(r);
                 break;
             case RES_SCRIPT:
-                func_80029F58(r);
+                timelineEnd(r);
                 break;
             case RES_PATH:
                 pathFree(r);
@@ -357,7 +357,7 @@ void resourceUse(Resource *r) {
         if (D_8006B3F4) {
             func_803207E8(resourceData(r));
         } else {
-            func_8002AA00(resourceData(r));
+            timelineInit(resourceData(r));
         }
         break;
     case RES_BACK_COLOR: {

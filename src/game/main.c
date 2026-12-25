@@ -59,7 +59,7 @@ extern s32 D_800A120C;
 void fighterDraw(Actor *a, u32 *ot);   /* a function of ov_battle */
 
 void func_80018D34(void);
-void func_800190E4(void);
+void StartCARD(void);
 void battleProgram(void);
 void battleTestProgram(void);
 void soundPause(u32);
@@ -665,7 +665,7 @@ void programsAddBattle(void) {
 /* Start the memory card. */
 void memcardStart(void) {
     InitCARD(0);
-    func_800190E4();
+    StartCARD();
     func_80018D34();
     ChangeClearPAD(0);
 }
@@ -986,7 +986,7 @@ void modelDrawFT3(u16 n, ModelFT3 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         }
         setPolyFT3(p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         if (flags & DRAW_SCROLL) {
             p->v0 += dv;
@@ -1094,7 +1094,7 @@ void modelDrawFT4(u16 n, ModelFT4 *f, u32 *ot, u8 du, u8 dv, RECT *window, s32 b
         }
         setPolyFT4(p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         if (flags & DRAW_SCROLL) {
             p->v0 += dv;
@@ -1225,7 +1225,7 @@ void modelDrawGT3(u16 n, ModelGT3 *f, ModelGT3 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
         setPolyGT3(p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         if (flags & DRAW_SCROLL) {
             p->v0 += dv;
@@ -1363,7 +1363,7 @@ void modelDrawGT4(u16 n, ModelGT4 *f, ModelGT4 *g, u32 *ot, u8 du, u8 dv, RECT *
         }
         setPolyGT4(p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         if (flags & DRAW_SCROLL) {
             p->v0 += dv;
@@ -1472,7 +1472,7 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyFT3(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_FT3);
@@ -1491,7 +1491,7 @@ void modelDrawF3(u16 n, ModelF3 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyF3(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_F3);
@@ -1571,7 +1571,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyFT4(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_FT4);
@@ -1591,7 +1591,7 @@ void modelDrawF4(u16 n, ModelF4 *f, u32 *ot, s32 blend, s32 color, s16 t) {
             }
             setPolyF4(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_F4);
@@ -1670,7 +1670,7 @@ void modelDrawLines(u16 n, ModelG4 *f, u32 *ot, s32 blend, u32 color, s16 t) {
                 setLineG2(p);
                 AddPrim(ot + z, p);
                 if (semi != 0) {
-                    func_80011474(p, 1);
+                    SetSemiTrans(p, 1);
                 }
                 p++;
                 if (blend != 0) {
@@ -1775,7 +1775,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
             }
             setPolyGT3(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_GT3);
@@ -1800,7 +1800,7 @@ void modelDrawG3(u16 n, ModelG3 *f, ModelG3 *g, u32 *ot, s32 blend, s32 color, s
             }
             setPolyG3(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_G3);
@@ -1910,7 +1910,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
             }
             setPolyGT4(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_GT4);
@@ -1939,7 +1939,7 @@ void modelDrawG4(u16 n, ModelG4 *f, ModelG4 *g, u32 *ot, s32 blend, s32 color, s
             }
             setPolyG4(P);
             if (semi) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             AddPrim(ot + z, p);
             p += sizeof(POLY_G4);
@@ -2013,7 +2013,7 @@ void lensFlareDraw(u16 *images, SVECTOR *pos, u32 *ot, u32 color) {
             setPolyF4(p);
             setRGB0(p, r, g, b);
             setXY4(p, 0, 0, 320, 0, 0, 224, 320, 224);
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
             AddPrim(ot, p);
             q = (DR_TPAGE *)D_1F800014;
             D_1F800014 = (u8 *)(q + 1);

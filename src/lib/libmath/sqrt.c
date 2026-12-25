@@ -1,7 +1,7 @@
 #include "ov_result/libmath.h"
 
 /* Square root (Newton's method). */
-double func_80018694(double x) {
+double sqrt(double x) {
     double r, prev;
 
     r = 0.0;
@@ -12,7 +12,7 @@ double func_80018694(double x) {
         }
         do {
             prev = r;
-            r = __muldf3(func_800188B4(__divdf3(x, r), r), 0.5);
+            r = __muldf3(__adddf3(__divdf3(x, r), r), 0.5);
         } while (__ltdf2(r, prev) < 0);
         return prev;
     }

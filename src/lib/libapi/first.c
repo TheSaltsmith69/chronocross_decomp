@@ -5,7 +5,7 @@ extern s32 (*D_8007E920_hfile)() asm("D_8007E920");
 extern char D_8007E928_hfile[] asm("D_8007E928");
 extern s32 strcmp_hfile(char *, char *) asm("strcmp");
 extern s32 firstfile2_hfile() asm("firstfile2");
-extern s32 func_80022BD0_hfile() asm("func_80022BD0");
+extern s32 firstfileHook_hfile() asm("firstfileHook");
 static __inline__ s32 get_hfile(void) {
     Dv_hfile *p, *e; u32 n;
 
@@ -44,7 +44,7 @@ s32 firstfile(char *name, void *d) {
     if (!get_hfile()) {
         return 0;
     }
-    set_hfile(func_80022BD0_hfile);
+    set_hfile(firstfileHook_hfile);
     return firstfile2_hfile(name, d);
 }
 
@@ -52,7 +52,7 @@ typedef struct { char *name; s32 p4[12]; s32 (*w34)(); s32 p38[6]; } Dv_h2BD0;
 extern s32 (*D_8007E920_h2BD0)() asm("D_8007E920");
 extern char D_8007E928_h2BD0[] asm("D_8007E928");
 extern s32 strcmp_h2BD0(char *, char *) asm("strcmp");
-s32 func_80022BD0(s32 *a, s32 b, s32 c) {
+s32 firstfileHook(s32 *a, s32 b, s32 c) {
     Dv_h2BD0 *p, *p0;
     u32 n;
     s32 (*cb)();

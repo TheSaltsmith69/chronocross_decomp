@@ -9,7 +9,7 @@ void setRC2wait(s32 arg0) {
 
 extern u32 D_8006EA60_w asm("D_8006EA60");
 extern u32 D_8006EA64_w asm("D_8006EA64");
-s32 func_800185F4(void) {
+s32 chkRC2wait(void) {
     u32 v = *(volatile u16 *)0x1F801120;
     if (v < D_8006EA60_w) {
         if (*(volatile u16 *)0x1F801128 != 0) {

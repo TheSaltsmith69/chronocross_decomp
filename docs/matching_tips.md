@@ -334,8 +334,8 @@ Work from the symptom: find the kind of difference you have, then try the cheap 
 - `p[i].x` with the base in a global and `for (i = 0;; i++)` puts the pointer copy after the hoisted constants; a pointer
   variable puts it before them (_SpuIsInAllocateArea).
 - A function pointer or register that is loaded twice (`if (cb) cb();`) is a `volatile` pointer (_spu_FiDMA).
-- Declare `setjmp` under its real name: gcc ends common-subexpression tracking there (func_80027C88).
-- `s32 f(u32 *a, s32 n0) { s32 n = n0; ...` can swap two s-registers (func_80013468).
+- Declare `setjmp` under its real name: gcc ends common-subexpression tracking there (startIntr).
+- `s32 f(u32 *a, s32 n0) { s32 n = n0; ...` can swap two s-registers (_otc).
 
 ### Game code
 
@@ -424,7 +424,7 @@ from editing an old near miss. Write 100-200 structural variants and rank them r
 ## Round 16
 
 - **Library code: extra `nop` after `mflo`.** PsyQ objects have none when the next instruction uses the quotient of a signed `div`;
-  `expand_div` in `tools/aspsx_delay_slots.py` now handles signed and unsigned (func_80027684, SetFogNearFar).
+  `expand_div` in `tools/aspsx_delay_slots.py` now handles signed and unsigned (ratan2, SetFogNearFar).
 - Three zero words at the end of a library object: `__asm__(".word 0, 0, 0");` (SetFogNearFar).
 - Offsets into the middle of a table (`D_80063598[a]`) are the real table with a constant taken off the index: `D_80064598[a - 0x800]`.
 - A variable that shares its register with an earlier, finished one is often the same variable: `x = f->next; ... x = h; ... x = h->next;`

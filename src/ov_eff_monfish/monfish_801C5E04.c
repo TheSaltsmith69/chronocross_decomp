@@ -500,7 +500,7 @@ void func_801C71A0(VECTOR *a, s32 *ot) {
         l->r1 = v >> 4;
         l->g1 = v >> 4;
         l->b1 = v >> 4;
-        func_80011474(l, 3);
+        SetSemiTrans(l, 3);
         AddPrim(&ot[z], l);
         d = (Dm *)D_1F800014;
         D_1F800014 = (u8 *)(d + 1);

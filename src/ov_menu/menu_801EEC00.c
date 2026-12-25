@@ -170,7 +170,7 @@ s32 cardGetFiles(s32 port, char *name, DIRENTRY *d, s32 *count) {
     if (D_801F3CA8 != 0) {
         return -1;
     }
-    func_80029684(buf, "bu%d%d:", (port >> 4) & 0xF, port & 0xF);
+    formatText(buf, "bu%d%d:", (port >> 4) & 0xF, port & 0xF);
     strcat(buf, D_801F3110);
     n = 0;
     for (i = 2; i != -1; i--) {
@@ -197,7 +197,7 @@ s32 cardWriteFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     if (D_801F3CA8 != 0) {
         return -1;
     }
-    func_80029684(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
+    formatText(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
     D_801F4668 = 0;
     fd = open(path, 0x8002);
     if (fd != -1) {
@@ -226,7 +226,7 @@ s32 cardReadFile(s32 port, char *name, void *buf, s32 offset, s32 size) {
     if (D_801F3CA8 != 0) {
         return -1;
     }
-    func_80029684(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
+    formatText(path, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
     D_801F4668 = 0;
     fd = open(path, 0x8001);
     if (fd != -1) {
@@ -258,7 +258,7 @@ s32 cardCreateFile(s32 port, char *name, s32 blocks) {
     char buf[0x20];
     s32 fd;
 
-    func_80029684(buf, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
+    formatText(buf, D_801F3114, (port >> 4) & 0xF, port & 0xF, name);
     fd = open(buf, (blocks << 16) | 0x200);
     if (fd == -1) {
         return -1;
@@ -410,7 +410,7 @@ void cardStart(void) {
     D_801F44E0 = 0;
     D_801F3CBC[0] = 0;
     D_801F3D30 = 0;
-    func_80022964();
+    EnterCriticalSection();
     D_801F468C = OpenEvent(SwCARD, EvSpIOE, EvMdINTR, cardEventDone);
     D_801F4690 = OpenEvent(SwCARD, EvSpERROR, EvMdINTR, cardEventError);
     D_801F4694 = OpenEvent(SwCARD, EvSpTIMOUT, EvMdINTR, cardEventTimeout);
@@ -427,13 +427,13 @@ void cardStart(void) {
     EnableEvent(D_801F4B84);
     EnableEvent(D_801F4B88);
     EnableEvent(D_801F4B8C);
-    func_80022974();
+    ExitCriticalSection();
     cardEventsForget();
 }
 
 /* Stop using the memory cards. */
 void cardStop(void) {
-    func_80022964();
+    EnterCriticalSection();
     CloseEvent(D_801F468C);
     CloseEvent(D_801F4690);
     CloseEvent(D_801F4694);
@@ -442,7 +442,7 @@ void cardStop(void) {
     CloseEvent(D_801F4B84);
     CloseEvent(D_801F4B88);
     CloseEvent(D_801F4B8C);
-    func_80022974();
+    ExitCriticalSection();
     D_8006B43F = 1;
 }
 
@@ -475,7 +475,7 @@ void cardListFiles(void) {
         for (; i < D_801F4680[D_801F3CB0]; i++) {
             D_801F46D0[i][D_801F3CB0] = b[i];
         }
-        func_80029684(s, "%2d", D_801F4680[D_801F3CB0]);
+        formatText(s, "%2d", D_801F4680[D_801F3CB0]);
         D_801F46C8[D_801F3CB0] = 0;
         for (i = 0; i < D_801F4680[D_801F3CB0]; i++) {
             s32 m = D_801F46D0[i][D_801F3CB0].size / 8192;
@@ -534,7 +534,7 @@ void saveWrite(s32 a, s32 b) {
     if (D_801F3CA4 == 0 && (D_801F3CBC[D_801F3CB0] & 0x10)) {
         strcpy(D_801F46A0, "BASLUSP01041");
         strcat(D_801F46A0, "USCHRO\0"); /* FAKE: the \0 keeps gcc from sharing cardBlockIsOurs's "USCHRO" */
-        func_80029684(buf, "%02d", a);
+        formatText(buf, "%02d", a);
         strcat(D_801F46A0, buf);
         D_801F44E8.magic = 0x4353;
         D_801F44E8.type = 0x11;

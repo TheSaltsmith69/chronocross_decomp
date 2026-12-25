@@ -655,8 +655,8 @@ typedef struct {
 
 /* main EXE; not in engine.h because some effects declare them with a type of their own */
 extern MATRIX *D_800A1258;
-void func_80011694(void *p);   /* start a TILE */
-void func_800116B4(void *p);   /* start a LINE_F2 */
+void SetTile(void *p);         /* start a TILE */
+void SetLineF2(void *p);       /* start a LINE_F2 */
 void actorSetDraw(Actor *, void *);
 extern void *D_800E6968;         /* messages of the menus, "mess" */
 extern s32 D_800E21EC;           /* number of the shop */
@@ -708,9 +708,9 @@ void filesCancel(void);
 s32 func_80018D44(s32 port);     /* _card_info */
 s32 func_80018D54(s32 port);     /* _card_load */
 s32 func_800225A4(s32 sjis);     /* find a letter in the BIOS font, or -1 */
-void func_80022964(void);        /* EnterCriticalSection */
-void func_80022974(void);        /* ExitCriticalSection */
-s32 func_80029684(char *dst, const char *fmt, ...);   /* sprintf */
+void EnterCriticalSection(void);
+void ExitCriticalSection(void);
+s32 formatText(char *dst, const char *fmt, ...);      /* sprintf */
 void dbgTextReset(void);
 void soundPlay(s32 sound, s32 volume, s32, s32);
 void modelSetFlags(Model *, s32);
@@ -779,11 +779,11 @@ s32 songChangeVolume(s32 song, s32, s32, s32 volume);
 void lightOff(s32);
 s32 func_80028614(s32);          /* PCclose */
 void func_80029CEC(void *, s32, s16);
-u8 func_8002A040(s32 name);
+u8 timelineIsRunning(s32 name);
 void dbgSetNarrow(u8);
 void cameraScriptEndByName(s32);
 void cameraSetLens(s32);
-void func_800115F4(void *p);     /* start a SPRT_16 */
+void SetSprt16(void *p);         /* start a SPRT_16 */
 s32 func_80026C64(s32 sxy0, s32 sxy1, s32 sxy2);   /* NormalClip */
 void dbgFontLoad(s32 x, s32 y);
 void dbgTextWindow(s32, s32, s32, s32, s32, s32);
@@ -1751,8 +1751,8 @@ void polySetUv(POLY_FT4 *p, s32 u, s32 v, s32 w, s32 h);
 s32 textBytes(u8 *text, s32 n);       /* bytes that n letters take */
 s32 letterToCapital(s32 letter);      /* as a capital */
 s32 wordWidth(s32 group, s32 n, s32 window, s32 speaker);       /* width of a name or word */
-void func_8002A200(void *program, u32 name);
-void func_8002A300(void *task);
+void timelineStartNow(void *program, u32 name);
+void timelineFrame(void *task);
 s32 soundGetVoices(void);        /* the voices of the sounds that play */
 void streamFade(s32 frames, s32 volume);     /* of a movie */
 void soundAllFadeOut(s32 frames); /* all sounds get quiet */

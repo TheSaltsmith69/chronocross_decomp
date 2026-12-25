@@ -103,7 +103,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     if (type < 2) {
         for (i = 0; i < 3; i++) {
             p = &D_801F23A8[type][D_800E3A44][i];
-            func_80011574(p);
+            SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
@@ -130,7 +130,7 @@ void standInDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     } else {
         for (i = 0; i < 2; i++) {
             p = &D_801F23A8[type][D_800E3A44][i];
-            func_80011574(p);
+            SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
@@ -215,7 +215,7 @@ void standInSpritesMake(void) {
         SPRT *p = &D_801F2B28[0][i];
         SPRT *q = &D_801F2B28[1][i];
 
-        func_80011614(p);
+        SetSprt(p);
         p->x0 = D_801F2080[i * 11];
         p->y0 = D_801F2080[i * 11 + 1];
         p->w = D_801F2080[i * 11 + 2];
@@ -232,7 +232,7 @@ void standInSpritesMake(void) {
         POLY_FT4 *p = &D_801F2C48[0][0][i];
         POLY_FT4 *q = &D_801F2C48[1][0][i];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->x0 = D_801F211C[0];
         p->y0 = D_801F211C[1];
         p->x1 = D_801F211C[0] + D_801F211C[2];
@@ -257,7 +257,7 @@ void standInSpritesMake(void) {
         *q = *p;
     }
     s = &D_801F4EC8[0].sprite;
-    func_80011614(s);
+    SetSprt(s);
     /* FAKE: w is the first entry, the start of the struct that holds s, written as -(12 - s) so that gcc does not fold later addresses into s */
     n = 12 - (s32)s;
     w = (Background *)-n;
@@ -367,7 +367,7 @@ void standInPicturesLoad(void) {
         POLY_FT4 *p = &D_801F2398[0][i];
         POLY_FT4 *q = &D_801F2398[1][i];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -634,7 +634,7 @@ void standInWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
         (D_801F3388[who].tw[0] + i)->y = D_800E1DC4[i * 7 + 1];
         (D_801F3388[who].tw[0] + i)->w = D_800E1DC4[i * 7 + 2];
         (D_801F3388[who].tw[0] + i)->h = D_800E1DC4[i * 7 + 3];
-        func_80011574(D_801F3388[who].quad[0] + i);
+        SetPolyFT4(D_801F3388[who].quad[0] + i);
         du = 0;
         dh = 0;
         dw = 0;
@@ -786,12 +786,12 @@ void standInMenuRun(void) {
     standInWindowMake(0, 0x1D0, 0x70, 0x88, 0xAA);
     standInWindowMake(1, 0xA0, 0x40, 0x66, 0x4A);
     standInWindowMake(2, 0xA0, 0xB5, 0x66, 0x20);
-    func_80011694(&D_801F3348[0]);
+    SetTile(&D_801F3348[0]);
     setRGB0(&D_801F3348[0], 0xFF, 0xFF, 0xFF);
     D_801F3348[0].x0 = D_801F3348[0].y0 = 0;
     D_801F3348[0].w = 0x280;
     D_801F3348[0].h = 0xE0;
-    func_80011474(&D_801F3348[0], 1);
+    SetSemiTrans(&D_801F3348[0], 1);
     D_801F3348[1] = D_801F3348[0];
     SetDrawMode(&D_801F3368[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
     SetDrawMode(&D_801F3368[1], 0, 0, GetTPage(0, 2, 0, 0), 0);

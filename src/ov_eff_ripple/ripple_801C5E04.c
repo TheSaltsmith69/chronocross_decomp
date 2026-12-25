@@ -462,11 +462,11 @@ D_801C8AD8.vy = 0;
 D_801C8AD8.vz = 0x19;
 D_801C8AC8.vz >>= 3;
 D_801C8AB8.vy = 0xB00;
-            D_801C8A88.vy += (func_80025044(D_801C8AB8.vy) * 1500) >> 12;
+            D_801C8A88.vy += (rsin(D_801C8AB8.vy) * 1500) >> 12;
         }
         break;
     case 4:
-        r = func_80025044(D_801C8AB8.vy);
+        r = rsin(D_801C8AB8.vy);
         D_801C8AB8.vy = 0x190000;
         D_801C8AC8.vy = 0x258;
         D_801C8A88.vy += -(r * 1500) >> 12;
@@ -485,10 +485,10 @@ void func_801C74CC(void) {
     D_801C8A30 = p;
     if (p != 0) {
         a = p->actor->rot.vy;
-        func_80025044(a);
-        func_80025114(a);
-        func_80025114(a);
-        func_80025044(a);
+        rsin(a);
+        rcos(a);
+        rcos(a);
+        rsin(a);
         D_801C8A88.vx = 0;
         D_801C8A88.vy = 0;
         D_801C8A90 = D_801C8A88;
@@ -729,7 +729,7 @@ void func_801C7984(void) {
         rot.vy = D_801C8AD8.vy * D_801C89E8;
         rot.vz = D_801C8AD8.vz * D_801C89E8;
         v.vx = D_801C8A88.vx;
-        v.vy = D_801C8A88.vy + (-(func_80025044(D_801C8AB8.vy) * 1500) >> 12) + 0x400;
+        v.vy = D_801C8A88.vy + (-(rsin(D_801C8AB8.vy) * 1500) >> 12) + 0x400;
         v.vz = D_801C8A88.vz;
         func_801C6FF0(&D_801C8A98, &rot, &v);
         D_801C8B88[2]->h26 = 0;

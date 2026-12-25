@@ -787,7 +787,7 @@ void soundUpdateSpu(void) {
     }
     on = D_8008E398.changed;
     if (on & 0x80) {
-        func_8004DDE0((D_8008BE50->reverbDepth << 4) >> 16, (D_8008BE50->reverbDepth << 4) >> 16);
+        SpuSetReverbModeDepth((D_8008BE50->reverbDepth << 4) >> 16, (D_8008BE50->reverbDepth << 4) >> 16);
         D_8008E398.changed &= ~0x80;
     }
     if (on & 0x10) {

@@ -167,7 +167,7 @@ void func_801C6380(SVECTOR *a0, SVECTOR *a1) {
     s32 s = D_801C6A80;
     s32 *q = &D_801C6A70;
     s32 *r = &D_801C6A78;
-    a1->vx = a0->vx + ((func_80025044(*q + (a0->vy << s)) * *r) >> 12);
+    a1->vx = a0->vx + ((rsin(*q + (a0->vy << s)) * *r) >> 12);
     a1->vy = a0->vy;
     a1->vz = a0->vz;
 }

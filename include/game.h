@@ -138,8 +138,8 @@ extern s16 D_8007EE80;           /* the first of the four files of the effect */
 void lightOff(s32 light);        /* turn it off */
 void *func_80029B50(s32 size);
 s32 func_80029D44(s32 type, s32); /* a new name */
-void func_8002A0A8(void);        /* run the script that was started last */
-Resource *func_8002AC64(Resource *, s32 caster, s32 target);  /* start a generator for them */
+void timelineRunLast(void);      /* run the script that was started last */
+Resource *effectGenCopyFor(Resource *, s32 caster, s32 target); /* start a generator for them */
 s32 curveTime(s32 t, s32 curve);              /* 0 to 0x1000, not at the same speed all the time */
 void semaphoreReset(void);
 void actionCheckEnd(void);

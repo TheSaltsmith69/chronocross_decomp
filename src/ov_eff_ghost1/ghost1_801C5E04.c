@@ -87,7 +87,7 @@ void func_801C6004(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (POLY_FT4 *)D_1F800014;
         D_1F800014 += sizeof(POLY_FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -112,7 +112,7 @@ void func_801C6004(s16 *a0) {
         AddPrim(ot, p);
         f = (POLY_F4 *)D_1F800014;
         D_1F800014 += sizeof(POLY_F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;

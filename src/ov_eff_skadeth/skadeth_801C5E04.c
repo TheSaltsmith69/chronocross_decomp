@@ -157,7 +157,7 @@ void func_801C5F7C(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (FT4 *)D_1F800014;
         D_1F800014 += sizeof(FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -182,7 +182,7 @@ void func_801C5F7C(s16 *a0) {
         AddPrim(ot, p);
         f = (F4 *)D_1F800014;
         D_1F800014 += sizeof(F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;
@@ -328,7 +328,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
                 while (--n != -1) {
                     pk = (void *)D_1F800014;
                     D_1F800014 += 0x28;
-                    func_80011534(pk);
+                    SetPolyGT3(pk);
                     if (q3->i0 >= 0) {
                         v0 = &D_800A123C[(q3->i0 >> 1) / 8];
                     } else {
@@ -468,9 +468,9 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
                 while (--n != -1) {
                     pf = (void *)D_1F800014;
                     D_1F800014 += 0x14;
-                    func_800114D4(pf);
-                    func_80011474(pf, 0);
-                    func_800114A4(pf, 1);
+                    SetPolyF3(pf);
+                    SetSemiTrans(pf, 0);
+                    SetShadeTex(pf, 1);
                     if (q4->i0 >= 0) {
                         v0 = &D_800A123C[q4->i0 / 8];
                     } else {
@@ -550,9 +550,9 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
                     r &= 0x1F;
                     pf = (void *)D_1F800014;
                     D_1F800014 += 0x18;
-                    func_80011554(pf);
-                    func_80011474(pf, 0);
-                    func_800114A4(pf, 1);
+                    SetPolyF4(pf);
+                    SetSemiTrans(pf, 0);
+                    SetShadeTex(pf, 1);
                     gte_ldv3_t(v0, v1, v2);
                     gte_rtpt();
                     gte_stflg_t(&flg);
@@ -620,7 +620,7 @@ void func_801C6330(Actor *o, s32 near, s32 range) {
                     r &= 0x1F;
                     pk = (void *)D_1F800014;
                     D_1F800014 += 0x34;
-                    func_800115B4(pk);
+                    SetPolyGT4(pk);
                     gte_ldv3_t(v0, v1, v2);
                     gte_rtpt();
                     gte_stflg_t(&flg);

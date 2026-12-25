@@ -6,7 +6,6 @@ s32 rand(void) {
     return (D_8006CE60 >> 16) & 0x7FFF;
 }
 
-/* srand */
-void func_800107A4(u32 seed) {
+void srand(u32 seed) {
     D_8006CE60 = seed;
 }

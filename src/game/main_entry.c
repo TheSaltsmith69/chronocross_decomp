@@ -14,8 +14,8 @@ extern u8 D_8007EAA8[];           /* ... and what the library writes, 0x24 bytes
 #define TEST_MEMORY     ((u32 *)0x80200000)   /* past the 2 MB of a console */
 #define TEST_MEMORY_END 0x8077FFFF
 
-void func_80022974(void);
-void func_80028648(void);
+void ExitCriticalSection(void);
+void PCinit(void);
 void stackSet(void *stack);
 void func_8031BCF8(void);
 
@@ -26,11 +26,11 @@ int main(void) {
     u32 *p;
 
     ResetCallback();
-    func_80022974();
+    ExitCriticalSection();
     stackSet((void *)0x801FFF90);
     if (D_8006B3F7 == 0) {
         if (D_80042AE4 == 0) {
-            func_80028648();
+            PCinit();
         }
         if (D_8006B3F7 == 0) {
             s32 fd;

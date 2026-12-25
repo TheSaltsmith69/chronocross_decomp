@@ -83,7 +83,7 @@ void func_801C5EFC(Particle *a0) {
         v.vz = (q->v.vz >> 12) - (a0->z >> 16);
         Square0(&v, &w);
         d = SquareRoot0(w.vx + w.vz);
-        a0->h5E = -func_80027684(v.vz, v.vx);
+        a0->h5E = -ratan2(v.vz, v.vx);
         a0->h54 = d;
     }
     func_80043B30(a0);
@@ -134,7 +134,7 @@ void func_801C6084(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (FT4 *)D_1F800014;
         D_1F800014 += sizeof(FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -159,7 +159,7 @@ void func_801C6084(s16 *a0) {
         AddPrim(ot, p);
         f = (F4 *)D_1F800014;
         D_1F800014 += sizeof(F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;

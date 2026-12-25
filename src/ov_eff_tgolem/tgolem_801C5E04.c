@@ -61,7 +61,7 @@ void func_801C5EE4(s32 arg0, EffectMsg *arg1)
   temp_v0->obj = resourceData(temp_s1);
   temp_v0->amp = (u16) (arg1->u[4]);
   temp_v0->k = (u16) (arg1->u[5]);
-  func_8002A228(0x70617274);
+  timelineStartByName(0x70617274);
 }
 
 void func_801C5F7C(Wk *wk) {
@@ -155,9 +155,9 @@ void func_801C5F7C(Wk *wk) {
             c = wk->dur - a;
             w = (w << 10) / c;
             ang = w + 0x400;
-            v->vx += d.vx * func_80025114(ang) / 4096;
-            v->vy += d.vy * func_80025114(ang) / 4096 + func_80025114(w * 2 + 0x400) * k / 4096;
-            v->vz += d.vz * func_80025114(ang) / 4096;
+            v->vx += d.vx * rcos(ang) / 4096;
+            v->vy += d.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
+            v->vz += d.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(D_800A1274);

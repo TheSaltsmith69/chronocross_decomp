@@ -14,9 +14,9 @@ s32 func_801C5E04(s32 mode, EffectMsg *a) {
     switch (mode) {
     case 0x100:
         if (a->w[2] != 0) {
-            e = func_8002AAAC(resourceFind(0x10, a->w[2]), 1);
-            func_8002AD1C(resourceData(e), a->h[6], 0);
-            func_8002A1DC(resourceData(e), e->name);
+            e = timelineCopy(resourceFind(0x10, a->w[2]), 1);
+            timelineSetTargets(resourceData(e), a->h[6], 0);
+            timelineStart2(resourceData(e), e->name);
         }
         break;
     case 0:

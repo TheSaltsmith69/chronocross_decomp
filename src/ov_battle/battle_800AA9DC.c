@@ -695,7 +695,7 @@ void ovalTask(OvalTask *n) {
     v.vz = (w.vz - a->pos.vz) >> 8;
     VectorNormal(&v, &v);
     a->speed = v;
-    a->rot.vy = -func_80027684(v.vx, -v.vz);
+    a->rot.vy = -ratan2(v.vx, -v.vz);
     a->pos = w;
     *n->out = n->angle;
     n->time -= D_1F800010;
@@ -751,7 +751,7 @@ s32 kz_OvalMoveS(Actor *a) {
     }
     v.vy = 0;
     dirAndDistGround(&a->pos, &v, &d, (s32 *)&len);
-    ang = -func_80027684(d.vx, -d.vz);
+    ang = -ratan2(d.vx, -d.vz);
     r = len * arg[4] >> 12;
     c.vx = a->pos.vx + d.vx * (len >> 1);
     c.vy = a->pos.vy;
@@ -952,8 +952,8 @@ s32 kz_GetLenPos(Actor *a) {
     r = scriptVar(a, arg[5]);
     len = arg[4];
     v = other->pos;
-    r[0] = (v.vx + -func_80025044(angle[0]) * len) >> 12;
-    r[1] = (v.vz + -func_80025114(angle[0]) * len) >> 12;
+    r[0] = (v.vx + -rsin(angle[0]) * len) >> 12;
+    r[1] = (v.vz + -rcos(angle[0]) * len) >> 12;
     r[2] = v.vy >> 12;
     return 6;
 }
@@ -989,7 +989,7 @@ s32 kz_GetKabuShockPos(Actor *a) {
     v.vy <<= 12;
     v.vz <<= 12;
     dirAndDistGround(&v, &a->pos, &d, &dist);
-    rot.vy = func_80027684(-d.vx, -d.vz);
+    rot.vy = ratan2(-d.vx, -d.vz);
     rot.vx = 0x2AA;
     rot.vz = 0;
     RotMatrixZYX(&rot, &m);
@@ -1491,13 +1491,13 @@ s32 PitchDown(Actor *a) {
     to.vy <<= 12;
     to.vz <<= 12;
     dirAndDist(&from, &to, &d, dist);
-    r.vy = -func_80027684(-d.vx, -d.vz);
+    r.vy = -ratan2(-d.vx, -d.vz);
     r.vz = 0;
     r.vx = 0;
     RotMatrix(&r, &m);
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
-    t = func_80027684(d.vz, -d.vy);
+    t = ratan2(d.vz, -d.vy);
     a->bones->info->flags.b.own = 1;
     a->pitch = a->bones->rot.vz;
     pitchStart(a, arg[4], t, 0);
@@ -1534,13 +1534,13 @@ s32 scriptPitchToPos(Actor *a) {
     to.vz = p[1] << 12;
     to.vy = p[2] << 12;
     dirAndDist(&from, &to, &d, dist);
-    r.vy = -func_80027684(-d.vx, -d.vz);
+    r.vy = -ratan2(-d.vx, -d.vz);
     r.vz = 0;
     r.vx = 0;
     RotMatrix(&r, &m);
     ApplyMatrixLV(&m, &d, &d);
     VectorNormal(&d, &d);
-    t = func_80027684(d.vz, -d.vy);
+    t = ratan2(d.vz, -d.vy);
     a->bones->info->flags.b.own = 1;
     a->pitch = a->bones->rot.vz;
     pitchStart(a, arg[2], t, 0);
@@ -1556,7 +1556,7 @@ RotTask *lookStart(Actor *a, VECTOR *to, s32 time) {
     RotTask *q;
 
     dirAndDistGround(&a->pos, to, &dir, &d);
-    d = ((s16)(func_80027684(dir.vx, dir.vz) - 0x800)) - (a->rot.vy & 0xFFF);
+    d = ((s16)(ratan2(dir.vx, dir.vz) - 0x800)) - (a->rot.vy & 0xFFF);
     if (__builtin_abs(d) >= 0x800) {
         if (d < 0) {
             d += 0x1000;
@@ -2307,9 +2307,9 @@ s32 scriptGenerator(Actor *a) {
             r = fileFindResource(0x10, name, own->flags & 0x3F);
         }
         if (r) {
-            func_8002A200(resourceData(r), r->name);
+            timelineStartNow(resourceData(r), r->name);
         } else {
-            func_8002A228(name);
+            timelineStartByName(name);
         }
         D_800A32DC = name;
     }
@@ -2327,9 +2327,9 @@ s32 scriptGeneratorAlways(Actor *a) {
         r = fileFindResource(0x10, name, own->flags & 0x3F);
     }
     if (r) {
-        func_8002A200(resourceData(r), r->name);
+        timelineStartNow(resourceData(r), r->name);
     } else {
-        func_8002A228(name);
+        timelineStartByName(name);
     }
     return 3;
 }

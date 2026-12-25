@@ -32,9 +32,9 @@ extern char D_80063B70_hinit[] asm("D_80063B70");
 extern char D_80063B80_hinit[] asm("D_80063B80");
 extern char D_80063B90_hinit[] asm("D_80063B90");
 extern void _spu_Fw1ts_hinit(void) asm("_spu_Fw1ts");
-extern void func_800293E4_hinit(void) asm("func_800293E4");
-extern void func_800293BC_hinit(void) asm("func_800293BC");
-extern void func_80028BB4_hinit(void *, s32) asm("func_80028BB4");
+extern void _spu_FsetDelayR_hinit(void) asm("_spu_FsetDelayR");
+extern void _spu_FsetDelayW_hinit(void) asm("_spu_FsetDelayW");
+extern void _spu_writeByIO_hinit(void *, s32) asm("_spu_writeByIO");
 extern s32 _spu_t_hinit(s32, ...) asm("_spu_t");
 extern s32 func_80043B28_hinit() asm("printfStub");
 extern s32 WaitEvent_hinit(s32) asm("WaitEvent");
@@ -84,7 +84,7 @@ s32 _spu_init(s32 mode) {
         D_8006AE10_hinit->h1B2 = 0;
         D_8006AE10_hinit->h1B4 = 0;
         D_8006AE10_hinit->h1B6 = 0;
-        func_80028BB4_hinit(D_8006AE50_hinit, 16);
+        _spu_writeByIO_hinit(D_8006AE50_hinit, 16);
         for (j = 0; j < 24; j++) {
             D_8006AE10_hinit->v[j][0] = 0;
             D_8006AE10_hinit->v[j][1] = 0;
@@ -145,13 +145,13 @@ extern char D_80063B70_h8BB4[] asm("D_80063B70");
 extern char D_80063B80_h8BB4[] asm("D_80063B80");
 extern char D_80063B90_h8BB4[] asm("D_80063B90");
 extern void _spu_Fw1ts_h8BB4(void) asm("_spu_Fw1ts");
-extern void func_800293E4_h8BB4(void) asm("func_800293E4");
-extern void func_800293BC_h8BB4(void) asm("func_800293BC");
+extern void _spu_FsetDelayR_h8BB4(void) asm("_spu_FsetDelayR");
+extern void _spu_FsetDelayW_h8BB4(void) asm("_spu_FsetDelayW");
 extern s32 _spu_t_h8BB4(s32, ...) asm("_spu_t");
 extern s32 printfStub_h8BB4() asm("printfStub");
 extern s32 WaitEvent_h8BB4(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__h8BB4(s32) asm("_SpuIsInAllocateArea_");
-void func_80028BB4(u16 *p0, u32 n) {
+void _spu_writeByIO(u16 *p0, u32 n) {
     u32 i;
     s32 j, k;
     u16 c;
@@ -221,7 +221,7 @@ void _spu_FiDMA(void) {
 typedef struct { u8 p[0x1A6]; u16 h1A6, h1A8, h1AA; } Sp_h_Fr_;
 extern volatile Sp_h_Fr_ *D_8006AE10_h_Fr_ asm("D_8006AE10");
 extern void _spu_Fw1ts_h_Fr_(void) asm("_spu_Fw1ts");
-extern void func_800293E4_h_Fr_(void) asm("func_800293E4");
+extern void _spu_FsetDelayR_h_Fr_(void) asm("_spu_FsetDelayR");
 extern volatile u32 *D_8006AE14_h_Fr_ asm("D_8006AE14");
 extern volatile u32 *D_8006AE18_h_Fr_ asm("D_8006AE18");
 extern volatile u32 *D_8006AE1C_h_Fr_ asm("D_8006AE1C");
@@ -231,7 +231,7 @@ void _spu_Fr_(u32 a, u16 b, u32 n) {
     _spu_Fw1ts_h_Fr_();
     D_8006AE10_h_Fr_->h1AA |= 0x30;
     _spu_Fw1ts_h_Fr_();
-    func_800293E4_h_Fr_();
+    _spu_FsetDelayR_h_Fr_();
     *D_8006AE14_h_Fr_ = a;
     *D_8006AE18_h_Fr_ = (n << 16) | 0x10;
     D_8006AE60_h_Fr_ = 1;
@@ -270,9 +270,9 @@ extern char D_80063B70_hpu_t[] asm("D_80063B70");
 extern char D_80063B80_hpu_t[] asm("D_80063B80");
 extern char D_80063B90_hpu_t[] asm("D_80063B90");
 extern void _spu_Fw1ts_hpu_t(void) asm("_spu_Fw1ts");
-extern void func_800293E4_hpu_t(void) asm("func_800293E4");
-extern void func_800293BC_hpu_t(void) asm("func_800293BC");
-extern void func_80028BB4_hpu_t(void *, s32) asm("func_80028BB4");
+extern void _spu_FsetDelayR_hpu_t(void) asm("_spu_FsetDelayR");
+extern void _spu_FsetDelayW_hpu_t(void) asm("_spu_FsetDelayW");
+extern void _spu_writeByIO_hpu_t(void *, s32) asm("_spu_writeByIO");
 extern s32 func_80043B28_hpu_t() asm("printfStub");
 extern s32 WaitEvent_hpu_t(s32) asm("WaitEvent");
 extern s32 _SpuIsInAllocateArea__hpu_t(s32) asm("_SpuIsInAllocateArea_");
@@ -319,9 +319,9 @@ s32 _spu_t(s32 mode, ...) {
             }
         }
         if (D_8006AE60_hpu_t == 1) {
-            func_800293E4_hpu_t();
+            _spu_FsetDelayR_hpu_t();
         } else {
-            func_800293BC_hpu_t();
+            _spu_FsetDelayW_hpu_t();
         }
         a = (ap += 4, *(u32 *)(ap - 4));
         D_8006AE64_hpu_t = a;
@@ -343,14 +343,14 @@ extern s32 D_8006AE2C_w asm("D_8006AE2C");
 extern u16 D_8006AE28_w asm("D_8006AE28");
 extern s32 D_8006AE38;
 void _spu_t_w(s32, ...) asm("_spu_t");
-void func_80028BB4_w(void *, s32) asm("func_80028BB4");
+void _spu_writeByIO_w(void *, s32) asm("_spu_writeByIO");
 s32 _spu_Fw(void *addr, s32 size) {
     if (D_8006AE2C_w == 0) {
         _spu_t_w(2, D_8006AE28_w << D_8006AE38);
         _spu_t_w(1);
         _spu_t_w(3, addr, size);
     } else {
-        func_80028BB4_w(addr, size);
+        _spu_writeByIO_w(addr, size);
     }
     return size;
 }
@@ -407,9 +407,9 @@ extern char D_80063B70_hRXXa[] asm("D_80063B70");
 extern char D_80063B80_hRXXa[] asm("D_80063B80");
 extern char D_80063B90_hRXXa[] asm("D_80063B90");
 extern void _spu_Fw1ts_hRXXa(void) asm("_spu_Fw1ts");
-extern void func_800293E4_hRXXa(void) asm("func_800293E4");
-extern void func_800293BC_hRXXa(void) asm("func_800293BC");
-extern void func_80028BB4_hRXXa(void *, s32) asm("func_80028BB4");
+extern void _spu_FsetDelayR_hRXXa(void) asm("_spu_FsetDelayR");
+extern void _spu_FsetDelayW_hRXXa(void) asm("_spu_FsetDelayW");
+extern void _spu_writeByIO_hRXXa(void *, s32) asm("_spu_writeByIO");
 extern s32 _spu_t_hRXXa(s32, ...) asm("_spu_t");
 extern s32 func_80043B28_hRXXa() asm("printfStub");
 extern s32 WaitEvent_hRXXa(s32) asm("WaitEvent");
@@ -456,11 +456,11 @@ void _spu_FsetPCR(s32 on) {
 }
 
 extern volatile u32 *D_8006AE24;
-void func_800293BC(void) {
+void _spu_FsetDelayW(void) {
     *D_8006AE24 = (*D_8006AE24 & 0xF0FFFFFF) | 0x20000000;
 }
 
-void func_800293E4(void) {
+void _spu_FsetDelayR(void) {
     *D_8006AE24 = (*D_8006AE24 & 0xF0FFFFFF) | 0x22000000;
 }
 

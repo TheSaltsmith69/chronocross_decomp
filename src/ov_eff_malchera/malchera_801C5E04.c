@@ -455,7 +455,7 @@ void func_801C6B58(Node *a, s32 *ot) {
         l->r1 = v >> 4;
         l->g1 = v >> 4;
         l->b1 = v >> 4;
-        func_80011474(l, 1);
+        SetSemiTrans(l, 1);
         AddPrim(&ot[z], l);
         d = (Dm *)D_1F800014;
         D_1F800014 = (u8 *)(d + 1);
@@ -543,7 +543,7 @@ s32 func_801C702C(s32 a) {
         v.vy = D_801C7B8C[a].pos.vy + (D_801C7B8C[a].vy * t >> 12);
         v.vz = D_801C7B8C[a].pos.vz + (D_801C7B8C[a].vz * t >> 12);
         if (t < 30) {
-            s32 r2 = func_80025044(t * 68);
+            s32 r2 = rsin(t * 68);
             D_801C7B10 = 5;
             v.vy -= r2 * 500 >> 12;
         }
@@ -652,7 +652,7 @@ void func_801C75F4(Tk *a0) {
             mt = *D_8007ED6C;
             if (s->e17) {
                 r.vx = 0;
-                r.vy = func_80027684(mt.m[2][0], mt.m[2][2]) & 0xFFF;
+                r.vy = ratan2(mt.m[2][0], mt.m[2][2]) & 0xFFF;
                 r.vz = 0;
                 RotMatrix(&r, &rm);
                 MulMatrix(&mt, &rm);

@@ -596,7 +596,7 @@ void func_801C7204(void) {
     actorSetFlags(D_801C8BE8, ACTOR_HIDDEN);
     D_801C8BA8 = 0;
     D_801C8BAC = 0;
-    func_8002A228(0x74696E69);
+    timelineStartByName(0x74696E69);
     func_80029C68(D_801C8ADC);
     semaphoreUp();
 }
@@ -677,7 +677,7 @@ void func_801C785C(Particle *o) {
     s = *p;
     s.vy -= 0x1F4;
     ApplyMatrix(m, &s, &v);
-    o->h5E = -func_80027684(m->m[2][2], m->m[2][0]) + 0x800;
+    o->h5E = -ratan2(m->m[2][2], m->m[2][0]) + 0x800;
     o->flags |= 0x200000;
     o->flags |= 0x400000;
     o->x = (m->t[0] + v.vx) << 16;

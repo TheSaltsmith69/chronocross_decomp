@@ -1,6 +1,6 @@
 #include "ov_result/libmath.h"
 
-double func_800188B4(double x, double y) {
+double __adddf3(double x, double y) {
     DBL a, b, r;
     D64 ma, mb, c;
     s32 ea, eb, sign;

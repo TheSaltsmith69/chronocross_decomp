@@ -239,8 +239,8 @@ void pauseDrawPicture(u32 *ot) {
     tileH = 7;
     tileW = 0x40;
     D_80086FC8 += 6;
-    red = (func_80025114(D_80086FC8) + 0x1000) >> 7;
-    blue = (func_80025044(D_80086FC8) + 0x1000) >> 7;
+    red = (rcos(D_80086FC8) + 0x1000) >> 7;
+    blue = (rsin(D_80086FC8) + 0x1000) >> 7;
     for (i = 0; i < w / tileW; i++) {
         for (j = 0; j < h / tileH; j++) {
             s32 x, y;
@@ -249,8 +249,8 @@ void pauseDrawPicture(u32 *ot) {
             D_1F800014 = (u8 *)(p + 1);
             x = i * tileW;
             y = j * tileH;
-            func_80011574(p);
-            func_800114A4(p, 0);
+            SetPolyFT4(p);
+            SetShadeTex(p, 0);
             p->r0 = red - 0x80;
             p->g0 = 0x80;
             p->b0 = blue - 0x80;

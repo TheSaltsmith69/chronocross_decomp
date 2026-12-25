@@ -63,8 +63,8 @@ void blurMaskPicture(void) {
                 POLY_FT4 *p = (POLY_FT4 *)D_1F800014;
 
                 D_1F800014 = (u8 *)(p + 1);
-                func_80011574(p);
-                func_800114A4(p, 1);
+                SetPolyFT4(p);
+                SetShadeTex(p, 1);
                 p->code |= 2;
                 p->u0 = (r.x + x) & 0x3F;
                 p->v0 = r.y + y;
@@ -127,8 +127,8 @@ void blurDraw(void) {
             for (j = 0; j < h / tileH; j++) {
                 p = (POLY_FT4 *)D_1F800014;
                 D_1F800014 += sizeof(POLY_FT4);
-                func_80011574(p);
-                func_800114A4(p, 0);
+                SetPolyFT4(p);
+                SetShadeTex(p, 0);
                 p->code |= 2;
                 p->r0 = D_8006B46C.r;
                 p->g0 = D_8006B46C.g;
@@ -605,19 +605,19 @@ void redScreenShow(void) {
 }
 
 void controllerClear(Controller *c);  /* stop its motors */
-void func_80022964(void);             /* EnterCriticalSection */
-void func_80022974(void);             /* ExitCriticalSection */
+void EnterCriticalSection(void);
+void ExitCriticalSection(void);
 void soundExit(void);
 void filesCancel(void);
 void discStopSlow(void);
-void func_8003FC70(void);
+void SpuQuit(void);
 void vblankCallsClear(void);
 void particlesClear(void);
 void resourcesInit(void);
 void cameraScriptEndAll(void);
-void func_80029F04(void);
+void timelinesEndAll(void);
 void clearFinders(void);
-void func_8001912C(void);
+void StopCARD(void);
 void func_80042AE8(void);             /* start the main program again */
 
 static inline void setUp(void) {
@@ -636,7 +636,7 @@ static inline void setUp(void) {
         func_803356C8();
     }
     cameraScriptEndAll();
-    func_80029F04();
+    timelinesEndAll();
     semaphoreReset();
     effectClear();
     clearFinders();
@@ -647,7 +647,7 @@ void L8003F63C(void) {
     controllerClear(&D_8007E9E8[0]);
     VSyncCallback(0);
     DrawSyncCallback(0);
-    func_80022974();
+    ExitCriticalSection();
     soundStop(0, 0xFFFFFF);
     soundExit();
     filesCancel();
@@ -656,7 +656,7 @@ void L8003F63C(void) {
     PadStopCom();
     DrawSync(0);
     VSync(0);
-    func_8003FC70();
+    SpuQuit();
     ResetCallback();
     VSync(4);
     DrawSync(0);
@@ -667,7 +667,7 @@ void L8003F63C(void) {
     if (D_8006B3F8 == 0) {
         setUp();
         initActors();
-        func_8001912C();
+        StopCARD();
         ResetCallback();
         SetDispMask(0);
         func_80042AE8();
@@ -768,12 +768,12 @@ void instructionCacheClear(void) {
     s32 *p = (s32 *)instructionCacheFill;
     s32 i;
 
-    func_80022964();
+    EnterCriticalSection();
     for (i = 0; i != 0x400; i++) {
         *p++ = 0;
     }
     instructionCacheFill();
-    func_80022974();
+    ExitCriticalSection();
 }
 
 /* As redScreenShow, on the same stack. Nobody calls it. */

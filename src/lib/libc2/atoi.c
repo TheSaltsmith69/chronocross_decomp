@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_80063CA1_hatoi[] asm("D_80063CA1");
-extern s32 func_80010D04_hatoi(char) asm("func_80010D04");
+extern s32 todigit_hatoi(char) asm("todigit");
 s32 atoi(char *s) {
     s32 sign = 1;
     u32 base = 10;
@@ -36,7 +36,7 @@ s32 atoi(char *s) {
         }
     }
     while (1) {
-        d = func_80010D04_hatoi(*s++);
+        d = todigit_hatoi(*s++);
         if ((u32)d >= base) {
             break;
         }
@@ -46,8 +46,7 @@ s32 atoi(char *s) {
     return n * sign;
 }
 
-/* atol */
 s32 atoi(char *);
-s32 func_80010220(char *s) {
+s32 atol(char *s) {
     return atoi(s);
 }

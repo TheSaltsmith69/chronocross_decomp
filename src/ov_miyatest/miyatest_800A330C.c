@@ -20,8 +20,8 @@ void miyatestEmpty1(void) {
 
 /* A gray line from a to b on the floor. */
 #define DRAW_LINE() \
-    func_800116B4(p); \
-    func_80011474(p, 0); \
+    SetLineF2(p); \
+    SetSemiTrans(p, 0); \
     p->r0 = 0x60; \
     p->g0 = 0x60; \
     p->b0 = 0x60; \
@@ -137,8 +137,8 @@ void miyatestBlurScreen(void) {
             s32 y = j * size;
 
             D_1F800014 = (u8 *)(p + 1);
-            func_80011574(p);
-            func_800114A4(p, 0);
+            SetPolyFT4(p);
+            SetShadeTex(p, 0);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;

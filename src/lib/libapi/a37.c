@@ -1,3 +1,3 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/lib/libapi/a37", func_80022974);
+INCLUDE_ASM("asm/nonmatchings/lib/libapi/a37", ExitCriticalSection);

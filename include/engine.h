@@ -529,33 +529,33 @@ extern SVECTOR *D_800A126C;
 extern SVECTOR *D_800A1270;
 extern MATRIX *D_800A1274;
 
-void func_80011474(void *p, s32 abe);  /* SetSemiTrans */
-void func_800114A4(void *p, s32 tge);  /* SetShadeTex */
-void func_800114D4(void *p);   /* start a POLY_F3 */
-void func_80011534(void *p);   /* start a POLY_GT3 */
-void func_80011554(void *p);   /* start a POLY_F4 */
-void func_80011574(void *p);   /* start a POLY_FT4 */
-void func_800115B4(void *p);   /* start a POLY_GT4 */
-void func_80011614(void *p);   /* start a SPRT */
+void SetSemiTrans(void *p, s32 abe);
+void SetShadeTex(void *p, s32 tge);
+void SetPolyF3(void *p);       /* start a POLY_F3 */
+void SetPolyGT3(void *p);      /* start a POLY_GT3 */
+void SetPolyF4(void *p);       /* start a POLY_F4 */
+void SetPolyFT4(void *p);      /* start a POLY_FT4 */
+void SetPolyGT4(void *p);      /* start a POLY_GT4 */
+void SetSprt(void *p);         /* start a SPRT */
 void gridOpenStarPlaces(u8);
 s32 charHasJoined(s32 character);
 void modelDrawFlags(s32 flags, Model *a, Model *b, s16 t, u32 *ot, s32, s32, s32, s32, s32 color);
 void actorSkin();
 void lightsApply(SVECTOR *, s32);
-s32 func_80025044(s32 angle);
-s32 func_80025114(s32 angle);
+s32 rsin(s32 angle);
+s32 rcos(s32 angle);
 MATRIX *func_80026404(MATRIX *m, VECTOR *v);
 s32 func_80026734(void);
 void func_80026784(s32 x, s32 y);  /* screen centre */
 void func_800267A4(s32 h);         /* projection distance */
-s32 func_80027684(s32 y, s32 x);               /* angle */
+s32 ratan2(s32 y, s32 x);                      /* angle */
 void func_80029C68(void *script);
 void func_80029C94(void *script);
-void func_80029F58(Resource *);
-struct SchedulerTask *func_8002A1DC(void *, s32 name);   /* start a scheduler (a script) */
-void func_8002A228(s32);
-Resource *func_8002AAAC(Resource *, s32);
-void func_8002AD1C(void *, s32, s32);
+void timelineEnd(Resource *);
+struct SchedulerTask *timelineStart2(void *, s32 name);  /* start a scheduler (a script) */
+void timelineStartByName(s32);
+Resource *timelineCopy(Resource *, s32);
+void timelineSetTargets(void *, s32, s32);
 void pointsBox(SVECTOR *v, s32 n, SVECTOR *center, SVECTOR *max, SVECTOR *min);
 void semaphoreUp(void);
 void semaphoreDown(void);

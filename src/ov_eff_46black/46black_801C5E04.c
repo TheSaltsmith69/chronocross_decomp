@@ -409,9 +409,9 @@ void func_801C663C(SVECTOR *o, SVECTOR *v, s32 t) {
         e.vx = v->vx + d.vx / D_801C8E54 * k;
         e.vy = v->vy + d.vy / D_801C8E54 * k;
         e.vz = v->vz + d.vz / D_801C8E54 * k;
-        o->vx = (e.vz * func_80025044(k << D_801C8E4C) >> 12) + (e.vx * func_80025114(k << D_801C8E4C) >> 12);
+        o->vx = (e.vz * rsin(k << D_801C8E4C) >> 12) + (e.vx * rcos(k << D_801C8E4C) >> 12);
         o->vy = e.vy;
-        o->vz = (e.vz * func_80025114(k << D_801C8E4C) >> 12) - (e.vx * func_80025044(k << D_801C8E4C) >> 12);
+        o->vz = (e.vz * rcos(k << D_801C8E4C) >> 12) - (e.vx * rsin(k << D_801C8E4C) >> 12);
     } else {
         o->vx = 0;
         o->vy = -0xC8;
@@ -436,9 +436,9 @@ void func_801C6848(SVECTOR *o, SVECTOR *v, s32 t) {
         e.vx = v->vx + d.vx / D_801C8E60 * k;
         e.vy = v->vy + d.vy / D_801C8E60 * k;
         e.vz = v->vz + d.vz / D_801C8E60 * k;
-        o->vx = (e.vz * func_80025044(k << D_801C8E58) >> 12) + (e.vx * func_80025114(k << D_801C8E58) >> 12);
+        o->vx = (e.vz * rsin(k << D_801C8E58) >> 12) + (e.vx * rcos(k << D_801C8E58) >> 12);
         o->vy = e.vy;
-        o->vz = (e.vz * func_80025114(k << D_801C8E58) >> 12) - (e.vx * func_80025044(k << D_801C8E58) >> 12);
+        o->vz = (e.vz * rcos(k << D_801C8E58) >> 12) - (e.vx * rsin(k << D_801C8E58) >> 12);
     } else {
         o->vx = 0;
         o->vy = -0xC8;
@@ -689,7 +689,7 @@ void func_801C7338(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         ((u8 *)p)[3] = 7;
         p->c0.cd = 0x24;
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p->tag = ((ot + otz)[ofs] & 0xFFFFFF) | 0x7000000;
@@ -754,7 +754,7 @@ void func_801C76A0(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         p->c0.cd = 0x34;
         AddPrim(ot + otz + ofs, p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
@@ -811,7 +811,7 @@ void func_801C7AB8(SVECTOR *vt, u16 cnt, Fc *f, s32 *ot) {
         p->c0.cd = 0x34;
         AddPrim(ot + otz + ofs, p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
@@ -871,7 +871,7 @@ void func_801C7E14(SVECTOR *vt, u16 cnt, Fc2 *f, s32 *ot) {
         p->c0.cd = 0x34;
         AddPrim(ot + otz + ofs, p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
@@ -955,7 +955,7 @@ void func_801C8230(Fc3 *fc, s32 *ot, SVECTOR *r) {
         p->c0.cd = 0x3C;
         AddPrim(ot + otz + ofs, p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;
@@ -1067,7 +1067,7 @@ void func_801C8770(Fc3 *fc, s32 *ot, SVECTOR *r) {
         p->c0.cd = 0x3C;
         AddPrim(ot + otz + ofs, p);
         if (semi) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         p->tpage &= 0xFF9F; p->tpage |= abr;
         p++;

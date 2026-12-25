@@ -86,14 +86,14 @@ void func_801C5F48(s32 mode, EffectMsg *a) {
     e = 0;
     while ((e = fileFindNextResource(e, 0x10, 0, n)) != 0) {
         if (e->name != 0x6E69616D) {
-            func_80029F58(e);
+            timelineEnd(e);
         }
     }
     e = 0;
     while ((e = fileFindNextResource(e, 0xC, 0, n)) != 0) {
         cameraScriptEnd(e);
     }
-    func_8002A228(0x70617274);
+    timelineStartByName(0x70617274);
 }
 
 void func_801C60B0(Wk *wk) {
@@ -187,9 +187,9 @@ void func_801C60B0(Wk *wk) {
             c = wk->dur - a;
             w = (w << 10) / c;
             ang = w + 0x400;
-            v->vx += d.vx * func_80025114(ang) / 4096;
-            v->vy += d.vy * func_80025114(ang) / 4096 + func_80025114(w * 2 + 0x400) * k / 4096;
-            v->vz += d.vz * func_80025114(ang) / 4096;
+            v->vx += d.vx * rcos(ang) / 4096;
+            v->vy += d.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
+            v->vz += d.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(D_800A1274);

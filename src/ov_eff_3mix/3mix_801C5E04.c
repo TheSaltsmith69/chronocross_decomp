@@ -46,7 +46,7 @@ s32 func_801C5E04(s32 msg, EffectMsg *a) {
             t->h1C = p.vx;
             t->h1E = p.vy;
             t->h20 = p.vz;
-            t->h8 = func_80027684((q->pos.vz >> 12) - p.vz, (q->pos.vx >> 12) - p.vx);
+            t->h8 = ratan2((q->pos.vz >> 12) - p.vz, (q->pos.vx >> 12) - p.vx);
             t->w18 = SquareRoot0((q->pos.vz >> 12) * (q->pos.vz >> 12) + (q->pos.vx >> 12) * (q->pos.vx >> 12));
             t->hA = -m->h[4];
             t->hA = -m->h[12] * i;
@@ -136,7 +136,7 @@ void func_801C6190(Wk *wk) {
         b.vx = m1.t[0];
         b.vy = m1.t[1];
         b.vz = m1.t[2];
-        rot.vy = -func_80027684(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
+        rot.vy = -ratan2(a.vz - (obj->pos.vz >> 12), a.vx - (obj->pos.vx >> 12)) - 0x400;
         rot.vx = 0;
         rot.vz = 0;
         if (wk->h2 != 0) {
@@ -197,9 +197,9 @@ void func_801C64C4(Wk *o) {
             m->rot.vy += o->rot.vy;
             m->rot.vz += o->rot.vz;
         }
-        m->pos.vx = r * func_80025114(o->h8);
+        m->pos.vx = r * rcos(o->h8);
         m->pos.vx += o->h1C << 12;
-        m->pos.vz = r * func_80025044(o->h8);
+        m->pos.vz = r * rsin(o->h8);
         m->pos.vz += o->h20 << 12;
     }
 }

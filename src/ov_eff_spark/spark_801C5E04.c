@@ -53,7 +53,7 @@ extern El D_801C7A08[];
 extern s32 D_801CC9B8[];
 extern SVECTOR D_801CCA08;
 s32 RotTransPers(VECTOR *, s32 *, s32 *, s32 *);
-void func_8002A200(Bn *, s32);
+void timelineStartNow(Bn *, s32);
 
 void func_801C5ECC(EffectMsg *eff);
 void func_801C6004(EffectMsg *a);
@@ -410,7 +410,7 @@ void func_801C6BEC(VECTOR *a, s32 *ot) {
         l->r1 = v >> 4;
         l->g1 = v >> 4;
         l->b1 = v >> 4;
-        func_80011474(l, 1);
+        SetSemiTrans(l, 1);
         AddPrim(&ot[z], l);
         d = (Dm *)D_1F800014;
         D_1F800014 = (u8 *)(d + 1);
@@ -543,11 +543,11 @@ void func_801C7314(s32 a) {
     if (D_801C7958[a] > 40 && D_801C7940[a] < 2) {
         h = resourceFind(0x10, 0x31746968);
         if (a != 0) {
-            s = func_8002AAAC(h, 1);
-            func_8002AD1C(resourceData(s), 0, a);
-            func_8002A200(resourceData(s), h->name);
+            s = timelineCopy(h, 1);
+            timelineSetTargets(resourceData(s), 0, a);
+            timelineStartNow(resourceData(s), h->name);
         } else {
-            func_8002A200(resourceData(h), h->name);
+            timelineStartNow(resourceData(h), h->name);
         }
         if (a == D_801C79C0 - 1) {
             D_800A1288 = 0;

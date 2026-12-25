@@ -2035,8 +2035,8 @@ void streamBegin(void) {
         SpuSetTransferMode(0);
         SpuSetTransferStartAddr(0xF100);
         D_8008BE20 = 1;
-        func_8004BD24(streamFirstLoaded);
-        func_8004BCC4(D_8008E3A8.read + 0xD0, 0x2000);
+        SpuSetTransferCallback(streamFirstLoaded);
+        SpuWrite(D_8008E3A8.read + 0xD0, 0x2000);
         streamNextPart((u32 *)&D_8008E3A8.readPart);
         streamNextPart((u32 *)&D_8008E3A8.readPart);
         D_8008BEB0.reverb &= ~D_8008E3A8.hwVoices;
@@ -2049,7 +2049,7 @@ void streamBegin(void) {
 /* Start the voices and wait for the second buffer. */
 void streamVoicesStart(s32 arg0, s32 addr, void (*cb)()) {
     if (D_8008E3A8.hwVoices != 0) {
-        func_8004BD24(0);
+        SpuSetTransferCallback(0);
         D_8008BE20 = 0;
         if (D_8008E3A8.total > 0xE60) {
             D_8008E3A8.read += arg0;
@@ -2079,9 +2079,9 @@ s32 streamFill(s32 addr, s32 addr2, s32 size, void (*cb)()) {
         if (h->magic == 0x4F414B41 /* "AKAO" */) {
             SpuSetIRQ(0);
             SpuSetTransferStartAddr(addr);
-            func_8004B2B8();
+            soundTransferBegin();
             streamNextPart((u32 *)&D_8008E3A8.readPart);
-            func_8004BCC4(D_8008E3A8.read + 0xD0, size - 0xD0);
+            SpuWrite(D_8008E3A8.read + 0xD0, size - 0xD0);
             D_8008E3A8.frame = h->frame;
             D_8008E3A8.done = h->done;
             if ((u32)h->total > (u32)h->done) {

@@ -63,8 +63,8 @@ void func_801C5ECC(Gs *g, u32 *b) {
 
     while (n != 0) {
         d->vx = s->vx;
-        d->vy = s->vy + (func_80025114(s->vz + (D_801C6300 << 4)) * 100 >> 12);
-        d->vz = s->vz + (func_80025114(s->vy + (D_801C6300 << 6)) * 200 >> 12);
+        d->vy = s->vy + (rcos(s->vz + (D_801C6300 << 4)) * 100 >> 12);
+        d->vz = s->vz + (rcos(s->vy + (D_801C6300 << 6)) * 200 >> 12);
         s++;
         d++;
         n--;

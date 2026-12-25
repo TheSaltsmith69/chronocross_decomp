@@ -464,8 +464,8 @@ void func_801C7368(SVECTOR *arg0, SVECTOR *arg1) {
     arg1->vx = (u16) (u16)arg0->vx;
     temp_s4 = D_801C7A7C;
     temp_s3 = D_801C7A6C;
-    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (func_80025044(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
-    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (func_80025114(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
+    arg1->vy = (s16) ((u16) arg0->vy + ((s32) (rsin(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
+    arg1->vz = (s16) ((u16)arg0->vz + ((s32) (rcos(temp_s3 + (arg0->vy << temp_s4)) * D_801C7A74) >> 0xC));
 }
 
 #define gte_rtv0() __asm__ volatile ("nop; nop; mvmva 1, 0, 0, 3, 0")

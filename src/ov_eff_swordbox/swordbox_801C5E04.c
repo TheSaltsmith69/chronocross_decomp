@@ -217,9 +217,9 @@ void func_801C6040(Wk *wk) {
             c = wk->dur - a;
             w = (w << 10) / c;
             ang = w + 0x400;
-            v->vx += d.vx * func_80025114(ang) / 4096;
-            v->vy += d.vy * func_80025114(ang) / 4096 + func_80025114(w * 2 + 0x400) * k / 4096;
-            v->vz += d.vz * func_80025114(ang) / 4096;
+            v->vx += d.vx * rcos(ang) / 4096;
+            v->vy += d.vy * rcos(ang) / 4096 + rcos(w * 2 + 0x400) * k / 4096;
+            v->vz += d.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(D_800A1274);
@@ -252,7 +252,7 @@ void func_801C6610(s16 *a0) {
     for (i = 4; i >= 0; i--) {
         p = (FT4 *)D_1F800014;
         D_1F800014 += sizeof(FT4);
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -277,7 +277,7 @@ void func_801C6610(s16 *a0) {
         AddPrim(ot, p);
         f = (F4 *)D_1F800014;
         D_1F800014 += sizeof(F4);
-        func_80011554(f);
+        SetPolyF4(f);
         f->r0 = 0xFF;
         f->g0 = 0xFF;
         f->b0 = 0xFF;

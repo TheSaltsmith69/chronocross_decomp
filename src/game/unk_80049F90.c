@@ -9,19 +9,19 @@ s32 soundPlaySystem(s32 sound);
 
 /* Start the driver. */
 s32 soundInit(void) {
-    func_8004B750();
+    soundDriverStart();
     return 0;
 }
 
 /* End it. */
 s32 soundExit(void) {
-    func_8004B840();
+    soundDriverStop();
     return 0;
 }
 
 /* Use this file with sounds; 0 if it is one. */
 s32 soundSetFile(u8 *file) {
-    s32 r = func_8004B280(file);
+    s32 r = soundFileCheck(file);
     if (r == 0) {
         u8 *p;
         p = file + 0x10;
@@ -102,7 +102,7 @@ s32 soundPlay(s32 sound, s32 voices, s32 pan, s32 volume) {
 
 /* One that is not in the file; if that is no sound: sound 0x18 instead. */
 s32 soundPlayData(s32 data, s32 voices, s32 pan, s32 volume) {
-    if (func_8004B280((void *)data)) {
+    if (soundFileCheck((void *)data)) {
         return soundPlaySystem(0x18);
     }
     arguments[0] = data;
@@ -459,11 +459,11 @@ s32 soundStopAll(void) {
     return soundCommand(SND_ALL_STOP_SOUNDS);
 }
 
-/* Load a file with instruments (func_8004B3A0); it plays sound 0x18 if it is none. */
+/* Load a file with instruments (soundInstrumentsLoad); it plays sound 0x18 if it is none. */
 s32 instrumentsLoad(void *file, s32 wait) {
     s32 r;
     do {
-        r = func_8004B3A0(file, wait);
+        r = soundInstrumentsLoad(file, wait);
     } while (r == 1);
     if (r == -1) {
         soundPlaySystem(0x18);
@@ -498,7 +498,7 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
     u32 m;
     if (D_8008E398.flags & 1) {
         if (D_8008E468.spuAddr == 0) {
-            if (func_8004B280(src) == 0) {
+            if (soundFileCheck(src) == 0) {
                 soundCopy(src, &D_8008BE70, sizeof(InstrumentFile));
                 src += sizeof(InstrumentFile) / 4;
                 size -= sizeof(InstrumentFile);
@@ -528,7 +528,7 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
             D_8008E468.dst = (Instrument *)((s32 *)D_8008E468.dst + n / 4);
             D_8008E468.tableSize -= n;
             if (D_8008E468.tableSize == 0) {
-                func_8004B230(&D_8008ADD0[D_8008BE70.first], &D_8008ADD0[D_8008BE70.first],
+                soundInstrumentsSet(&D_8008ADD0[D_8008BE70.first], &D_8008ADD0[D_8008BE70.first],
                               D_8008BE70.spuAddr, D_8008BE70.count);
             }
         }
@@ -544,11 +544,11 @@ s32 instrumentsPartsNext(s32 *src, u32 size, s32 wait) {
         }
         size = m;
         SpuSetTransferStartAddr(D_8008E468.spuAddr);
-        func_8004B2E8(src, size);
+        soundSpuWrite(src, size);
         D_8008E468.spuAddr += size;
         D_8008E468.size -= size;
         if (wait != 0) {
-            func_8004B374();
+            soundSpuWait();
         }
     end:
         if (D_8008E468.size != 0) {
@@ -608,8 +608,8 @@ s32 streamFade(s32 frames, s32 volume) {
 s32 spuLoadSilence(s32 arg0) {
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(SPU_SILENCE);
-    func_8004B2E8(D_8006B4FC, 0x40);
-    func_8004B374();
+    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWait();
     return arg0;
 }
 
@@ -623,8 +623,8 @@ s32 streamStart(void *buffer, s32 size) {
     soundCommand(SND_STREAM_START);
     SpuSetTransferMode(0);
     SpuSetTransferStartAddr(0xF0C0);
-    func_8004B2E8(D_8006B4FC, 0x40);
-    func_8004B374();
+    soundSpuWrite(D_8006B4FC, 0x40);
+    soundSpuWait();
     return 0;
 }
 

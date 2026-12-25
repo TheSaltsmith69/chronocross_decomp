@@ -102,7 +102,7 @@ void partyMenuDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     if (type < 2) {
         for (i = 0; i < 3; i++) {
             p = &D_801F255C[type][D_800E3A44][i];
-            func_80011574(p);
+            SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
@@ -129,7 +129,7 @@ void partyMenuDrawNumber(s32 num, s32 type, s32 x, s32 y, u32 *ot) {
     } else {
         for (i = 0; i < 2; i++) {
             p = &D_801F255C[type][D_800E3A44][i];
-            func_80011574(p);
+            SetPolyFT4(p);
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
@@ -214,7 +214,7 @@ void partyMenuSpritesMake(void) {
         SPRT *p = &D_801F2CDC[0][i];
         SPRT *q = &D_801F2CDC[1][i];
 
-        func_80011614(p);
+        SetSprt(p);
         p->x0 = D_801F2234[i * 11];
         p->y0 = D_801F2234[i * 11 + 1];
         p->w = D_801F2234[i * 11 + 2];
@@ -231,7 +231,7 @@ void partyMenuSpritesMake(void) {
         POLY_FT4 *p = &D_801F2DFC[0][0][i];
         POLY_FT4 *q = &D_801F2DFC[1][0][i];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->x0 = D_801F22D0[0];
         p->y0 = D_801F22D0[1];
         p->x1 = D_801F22D0[0] + D_801F22D0[2];
@@ -256,7 +256,7 @@ void partyMenuSpritesMake(void) {
         *q = *p;
     }
     s = &D_801F507C[0].sprite;
-    func_80011614(s);
+    SetSprt(s);
     /* FAKE: w is the first entry, the start of the struct that holds s, written as -(12 - s) so that gcc does not fold later addresses into s */
     n = 12 - (s32)s;
     w = (Background *)-n;
@@ -366,7 +366,7 @@ void partyMenuPicturesLoad(void) {
         POLY_FT4 *p = &D_801F254C[0][i];
         POLY_FT4 *q = &D_801F254C[1][i];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->r0 = 0x80;
         p->g0 = 0x80;
         p->b0 = 0x80;
@@ -705,7 +705,7 @@ void partyMenuWindowMake(s32 who, s32 x, s32 y, s32 w, s32 h) {
         (D_801F353C[who].tw[0] + i)->y = D_800E1DC4[i * 7 + 1];
         (D_801F353C[who].tw[0] + i)->w = D_800E1DC4[i * 7 + 2];
         (D_801F353C[who].tw[0] + i)->h = D_800E1DC4[i * 7 + 3];
-        func_80011574(D_801F353C[who].quad[0] + i);
+        SetPolyFT4(D_801F353C[who].quad[0] + i);
         du = 0;
         dh = 0;
         dw = 0;
@@ -857,12 +857,12 @@ void partyMenuRun(void) {
     partyMenuWindowMake(0, 0x1D0, 0x70, 0x88, 0xAA);
     partyMenuWindowMake(1, 0xA0, 0x40, 0x66, 0x4A);
     partyMenuWindowMake(2, 0xA0, 0xB5, 0x66, 0x20);
-    func_80011694(&D_801F34FC[0]);
+    SetTile(&D_801F34FC[0]);
     setRGB0(&D_801F34FC[0], 0xFF, 0xFF, 0xFF);
     D_801F34FC[0].x0 = D_801F34FC[0].y0 = 0;
     D_801F34FC[0].w = 0x280;
     D_801F34FC[0].h = 0xE0;
-    func_80011474(&D_801F34FC[0], 1);
+    SetSemiTrans(&D_801F34FC[0], 1);
     D_801F34FC[1] = D_801F34FC[0];
     SetDrawMode(&D_801F351C[0], 0, 0, GetTPage(0, 2, 0, 0), 0);
     SetDrawMode(&D_801F351C[1], 0, 0, GetTPage(0, 2, 0, 0), 0);

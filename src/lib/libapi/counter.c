@@ -48,10 +48,10 @@ u16 GetRCnt(s32 arg0) {
 }
 
 extern u8 *D_8006C14C_c asm("D_8006C14C"); extern s32 D_8006C154_c[] asm("D_8006C154");
-s32 func_8004B9B8(s32 arg0) { s32 i = arg0 & 0xFFFF; *(s32 *)(D_8006C14C_c + 4) |= D_8006C154_c[i]; return i < 3; }
+s32 StartRCnt(s32 arg0) { s32 i = arg0 & 0xFFFF; *(s32 *)(D_8006C14C_c + 4) |= D_8006C154_c[i]; return i < 3; }
 
 extern u8 *D_8006C14C_c asm("D_8006C14C"); extern s32 D_8006C154_c[] asm("D_8006C154");
-s32 func_8004B9E8(s32 arg0) { *(s32 *)(D_8006C14C_c + 4) &= ~D_8006C154_c[arg0 & 0xFFFF]; return 1; }
+s32 StopRCnt(s32 arg0) { *(s32 *)(D_8006C14C_c + 4) &= ~D_8006C154_c[arg0 & 0xFFFF]; return 1; }
 
 typedef struct { volatile u16 c, p2; s32 w[3]; } RcT;
 extern RcT *rcp asm("D_8006C150");

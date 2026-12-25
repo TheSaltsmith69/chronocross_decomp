@@ -1,5 +1,5 @@
 #include "common.h"
 
-void func_80028648(void) {
+void PCinit(void) {
     asm volatile("break 257");
 }

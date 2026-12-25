@@ -8,9 +8,9 @@ typedef struct {
     u16 tpage;
     u8 dtd, dfe, isbg, r0, g0, b0;
 } DRAWENV_d;
-s32 func_800285D8(void);
+s32 GetVideoMode(void);
 DRAWENV_d *SetDefDrawEnv(DRAWENV_d *env, s32 x, s32 y, s32 w, s32 h) {
-    s32 mode = func_800285D8();
+    s32 mode = GetVideoMode();
     env->clip.x = x;
     env->clip.y = y;
     env->clip.w = w;

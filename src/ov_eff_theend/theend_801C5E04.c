@@ -218,18 +218,18 @@ s32 func_801C5F2C(SVec3 *p, SVec3 *c, s16 angle, s16 axis) {
     d.vz = p->vz - c->vz;
     switch (axis) {
     case 0:
-        p->vy = (d.vy * func_80025114(angle) - d.vz * func_80025044(angle)) >> 12;
-        p->vz = (d.vy * func_80025044(angle) + d.vz * func_80025114(angle)) >> 12;
+        p->vy = (d.vy * rcos(angle) - d.vz * rsin(angle)) >> 12;
+        p->vz = (d.vy * rsin(angle) + d.vz * rcos(angle)) >> 12;
         p->vx = d.vx;
         break;
     case 1:
-        p->vx = (d.vz * func_80025044(angle) + d.vx * func_80025114(angle)) >> 12;
-        p->vz = (d.vz * func_80025114(angle) - d.vx * func_80025044(angle)) >> 12;
+        p->vx = (d.vz * rsin(angle) + d.vx * rcos(angle)) >> 12;
+        p->vz = (d.vz * rcos(angle) - d.vx * rsin(angle)) >> 12;
         p->vy = d.vy;
         break;
     case 2:
-        p->vx = (d.vx * func_80025114(angle) - d.vy * func_80025044(angle)) >> 12;
-        p->vy = (d.vx * func_80025044(angle) + d.vy * func_80025114(angle)) >> 12;
+        p->vx = (d.vx * rcos(angle) - d.vy * rsin(angle)) >> 12;
+        p->vy = (d.vx * rsin(angle) + d.vy * rcos(angle)) >> 12;
         p->vz = d.vz;
         break;
     }

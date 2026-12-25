@@ -338,7 +338,7 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
         }
     }
     cardDrawPortraits(x + 4, y + 0xC, D_8007EE0C + 4);
-    func_80029684(buf, "%2d", a & 0xFF);
+    formatText(buf, "%2d", a & 0xFF);
     if (D_801F44BC & 1) {
         menuDrawPart(x + 0x130, y + 0x14, D_801F4000[0], 6, ot, 0, 0x108080);
         menuDrawDigits(x + 0x13E, y + 0x15, buf, ot, 0x108080);
@@ -352,24 +352,24 @@ void cardDrawSummary(s32 x, s32 y, s32 block, void *ot) {
     hr = min / 60;
     min = min % 60;
     menuDrawPart(x + 0x161, y + 0xE, D_801F4000[0], 0x24, ot, 0, 0x808080);
-    func_80029684(buf, "%03d:%02d:%02d", hr, min, sec);
+    formatText(buf, "%03d:%02d:%02d", hr, min, sec);
     menuDrawSmallDigitsWhite(x + 0x181, y + 0xE, buf, ot);
-    func_80029684(buf, "%9d", mon);
+    formatText(buf, "%9d", mon);
     lo = mon % 1000;
     mid = mon / 1000 % 1000;
     hi = mon / 1000 / 1000 % 1000;
     memcpy(buf, "           ", 12);
     if (mid == 0 && hi == 0) {
-        func_80029684(b1, "%3d", lo);
+        formatText(b1, "%3d", lo);
     } else {
-        func_80029684(b1, "%03d", lo);
+        formatText(b1, "%03d", lo);
     }
     if (hi == 0) {
-        func_80029684(b2, "%3d", mid);
+        formatText(b2, "%3d", mid);
     } else {
-        func_80029684(b2, "%03d", mid);
+        formatText(b2, "%03d", mid);
     }
-    func_80029684(b3, "%3d", hi);
+    formatText(b3, "%3d", hi);
     buf[8] = b1[0];
     buf[9] = b1[1];
     buf[10] = b1[2];
@@ -700,7 +700,7 @@ s32 cardPage(s32 buffer) {
         if (D_801F3C68 < D_801F46C8[D_801F3CB0]) {
             if (cardBlockIsOurs(D_801F3C68) != 0) {
                 cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-                func_80029684(buf, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
+                formatText(buf, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
                 menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf, D_8007EE0C + 4);
             } else {
                 menuDrawText(menuMessage(D_800E6968, 0x2D), x3 + 8, y3 + 12, 0x808080);
@@ -758,7 +758,7 @@ s32 cardPage(s32 buffer) {
         }
         D_801F3C78++;
         if (D_8006B3F4 | D_8006B456) {
-            func_80029684(buf, "%4d", D_801F3C74);
+            formatText(buf, "%4d", D_801F3C74);
             menuDrawDigitsWhite(x3, y3 - 0x20, buf, D_8007EE0C + 5);
         }
         if (D_801F3C6C == 0) {
@@ -819,7 +819,7 @@ s32 cardPage(s32 buffer) {
         cardDrawBlocks(x2, y2, D_801F3C68, D_8007EE0C + 4);
         menuDrawPart(x3, y3, D_801F4000[0], 0x54, D_8007EE0C + 4, 0, 0x808080);
         cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-        func_80029684(buf2, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
+        formatText(buf2, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
         menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf2, D_8007EE0C + 4);
         {
             s32 dy; /* FAKE: keeps the constant with the row offset */
@@ -858,7 +858,7 @@ s32 cardPage(s32 buffer) {
         if (D_801F3C68 < D_801F46C8[D_801F3CB0]) {
             if (cardBlockIsOurs(D_801F3C68) != 0) {
                 cardDrawSummary(x3, y3, D_801F3C68, D_8007EE0C + 4);
-                func_80029684(buf3, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
+                formatText(buf3, "%2d", strtoul(&D_801F46D0[D_801F4B98[D_801F3C68][D_801F3CB0]][D_801F3CB0].name[18], &D_801F4100.end, 0) + 1);
                 menuDrawSmallDigitsWhite(x3 + 0x30, y3 - 2, buf3, D_8007EE0C + 4);
                 if ((D_801F44BC & 1) && D_801F31A4 == 2) {
                     menuDrawText(menuMessage(D_800E6968, 0x85), x3 + 8, y3 + 12, 0x808080);

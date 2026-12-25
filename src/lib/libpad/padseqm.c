@@ -3,13 +3,13 @@
 extern void *D_80063F80;
 extern void *D_80063F84;
 extern void *D_80063F88;
-s32 func_80017B78();
-s32 func_8001851C();
-void func_80017DE8();
+s32 _padSendSeqMtap();
+s32 _padIsBusyMtap();
+void _padRecvSeqMtap();
 void _padInitMtapSeq(void) {
-    D_80063F80 = func_80017B78;
-    D_80063F84 = func_8001851C;
-    D_80063F88 = func_80017DE8;
+    D_80063F80 = _padSendSeqMtap;
+    D_80063F84 = _padIsBusyMtap;
+    D_80063F88 = _padRecvSeqMtap;
 }
 
 typedef struct { u8 b0, m, n, len, b4; } Act_h7B78;
@@ -20,7 +20,7 @@ extern void _padCmdParaMode_h7B78(Pd_h7B78 *, s32) asm("_padCmdParaMode");
 extern void _padSendAtLoadInfo_h7B78(Pd_h7B78 *) asm("_padSendAtLoadInfo");
 extern s32 D_80063FA8_h7B78 asm("D_80063FA8");
 extern s32 D_80344520_h7B78[] asm("D_80344520");
-s32 func_80017B78(Pd_h7B78 *p) {
+s32 _padSendSeqMtap(Pd_h7B78 *p) {
     s32 i;
     Pd_h7B78 *q;
 
@@ -56,7 +56,7 @@ s32 func_80017B78(Pd_h7B78 *p) {
                 if (q != 0) {
                     for (i = 0; i < 4; i++, q++) {
                         if (q->b46 == 1) {
-                            func_80017B78(q);
+                            _padSendSeqMtap(q);
                             return 0;
                         }
                     }
@@ -87,9 +87,9 @@ typedef struct { u8 b0, m, n, len, b4; } Act_h7DE8;
 typedef struct Pd_h7DE8 { u16 *w0; Act_h7DE8 *w4; u8 *w8; struct Pd_h7DE8 *wC, *w10; void (*w14)(); s32 (*w18)(); u8 p1C[0xC]; u8 *w28, *w2C, *w30; u8 b34, b35, b36, b37, b38, b39; u8 *w3C; u8 *w40; u8 b44, b45, b46, b47, b48, b49, b4A; s32 w4C; u8 b50; u8 p51[6]; u8 b57[6]; u8 b5D[6]; u8 b63[0x80]; u8 bE3, bE4, bE5; u16 hE6; u8 bE8, bE9, bEA, bEB; u16 hEC, hEE; } Pd_h7DE8;
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h7DE8;
 extern void (*D_80063F6C_h7DE8)(Pd_h7DE8 *) asm("D_80063F6C");
-extern void func_800181D0_h7DE8(Pd_h7DE8 *, s32) asm("func_800181D0");
+extern void _padFailMtap_h7DE8(Pd_h7DE8 *, s32) asm("_padFailMtap");
 extern s32 _padRecvAtLoadInfo_h7DE8(Pd_h7DE8 *) asm("_padRecvAtLoadInfo");
-void func_80017DE8(Pd_h7DE8 *p) {
+void _padRecvSeqMtap(Pd_h7DE8 *p) {
     s32 old, i, r, id;
     u8 *s, *d;
 
@@ -104,11 +104,11 @@ void func_80017DE8(Pd_h7DE8 *p) {
     }
     if (p != p->w10) {
         if (s[1] != 0 && s[1] != 0x5A) {
-            func_800181D0_h7DE8(p, 0xFF);
+            _padFailMtap_h7DE8(p, 0xFF);
             return;
         }
         if (s[0] >> 4 == 8) {
-            func_800181D0_h7DE8(p, 0xFF);
+            _padFailMtap_h7DE8(p, 0xFF);
             return;
         }
     }
@@ -206,7 +206,7 @@ static __inline__ s32 any_h81D0(Pd_h81D0 *q) {
     }
     return 0;
 }
-void func_800181D0(Pd_h81D0 *p, s32 m) {
+void _padFailMtap(Pd_h81D0 *p, s32 m) {
     s32 id, i;
     Pd_h81D0 *q;
 
@@ -221,7 +221,7 @@ void func_800181D0(Pd_h81D0 *p, s32 m) {
         q = p->wC;
         if (q != 0) {
             for (i = 0; i < 4; i++) {
-                func_800181D0(q++, -1);
+                _padFailMtap(q++, -1);
             }
         }
     }
@@ -297,7 +297,7 @@ void func_800181D0(Pd_h81D0 *p, s32 m) {
 
 typedef struct Pd_h851C { u8 p[0xC]; struct Pd_h851C *wC, *w10; u8 p1[0x32]; u8 b46; u8 p47[0x9F]; u16 hE6; u8 pE8[8]; } Pd_h851C;
 
-s32 func_8001851C(Pd_h851C *p) {
+s32 _padIsBusyMtap(Pd_h851C *p) {
     s32 i;
     Pd_h851C *q;
     if (p->hE6 == 0) {

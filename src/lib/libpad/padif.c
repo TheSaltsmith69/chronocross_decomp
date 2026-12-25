@@ -2,13 +2,13 @@
 
 extern s32 (*D_80063F80_r)(u8 *) asm("D_80063F80");
 extern s32 D_80063F38;
-void func_80016AD8_r(u8 *, s32) asm("func_80016AD8");
-void func_80015C24(u8 *p) {
+void _padExchangeData_r(u8 *, s32) asm("_padExchangeData");
+void _padStepSelect(u8 *p) {
     s32 r = D_80063F80_r(p);
     u8 *q = *(u8 **)(p + 0x3C);
     D_80063F38 = r;
     *q = 0;
-    func_80016AD8_r(p, -2);
+    _padExchangeData_r(p, -2);
 }
 
 typedef struct { u8 p[0xC]; s32 wC; u8 p1[0x27]; u8 b37; } Pd_h5C6C;
@@ -22,8 +22,8 @@ extern F_63F98_h5C6C D_80063F98_h5C6C asm("D_80063F98");
 extern F_63F94_h5C6C D_80063F94_h5C6C asm("D_80063F94");
 extern s32 D_80063F38_h5C6C asm("D_80063F38");
 extern F_63F80_h5C6C D_80063F80_h5C6C asm("D_80063F80");
-extern s32 func_80016CE8_h5C6C(Pd_h5C6C *, s32) asm("func_80016CE8");
-s32 func_80015C6C(Pd_h5C6C *p) {
+extern s32 _padExchangeHead_h5C6C(Pd_h5C6C *, s32) asm("_padExchangeHead");
+s32 _padStepCommand(Pd_h5C6C *p) {
     if (D_80063FA8_h5C6C == D_80063FB8_h5C6C && D_80063FA4_h5C6C != 0) {
         D_80063F98_h5C6C();
         D_80063F94_h5C6C();
@@ -33,24 +33,24 @@ s32 func_80015C6C(Pd_h5C6C *p) {
         D_80063F80_h5C6C(p->wC + 0xF0);
     }
     if (*(volatile u8 *)&p->b37 != 0) {
-        return func_80016CE8_h5C6C(p, p->b37);
+        return _padExchangeHead_h5C6C(p, p->b37);
     }
-    return func_80016CE8_h5C6C(p, 0x42);
+    return _padExchangeHead_h5C6C(p, 0x42);
 }
 
 extern s32 D_80063F38;
 extern void (*D_80063F80_d)(u8 *) asm("D_80063F80");
 extern s32 D_80063FB4_d asm("D_80063FB4");
 extern s32 D_80063F30_d asm("D_80063F30");
-s32 func_80016CE8_d(u8 *, s32) asm("func_80016CE8");
-s32 func_80015D44(u8 *p) {
+s32 _padExchangeHead_d(u8 *, s32) asm("_padExchangeHead");
+s32 _padStepId(u8 *p) {
     s32 r;
     s32 t;
     if (D_80063F38 != 0) {
         D_80063F80_d(*(u8 **)(p + 0xC) + 0x1E0);
         D_80063F80_d(*(u8 **)(p + 0xC) + 0x2D0);
     }
-    r = func_80016CE8_d(p, p[0x37] == 0 ? D_80063FB4_d : 0);
+    r = _padExchangeHead_d(p, p[0x37] == 0 ? D_80063FB4_d : 0);
     if (r < 0) {
         return r;
     }
@@ -67,14 +67,14 @@ extern s32 D_80063FB4_h5DF0 asm("D_80063FB4");
 extern s32 D_80063F3C_h5DF0 asm("D_80063F3C");
 extern void (*D_80063F74_h5DF0)(Pd_h5DF0 *) asm("D_80063F74");
 extern s32 (*D_80063F70_h5DF0)(Pd_h5DF0 *, s32) asm("D_80063F70");
-extern s32 func_80016CE8_h5DF0(Pd_h5DF0 *, s32) asm("func_80016CE8");
-s32 func_80015DF0(Pd_h5DF0 *p) {
+extern s32 _padExchangeHead_h5DF0(Pd_h5DF0 *, s32) asm("_padExchangeHead");
+s32 _padStepReady(Pd_h5DF0 *p) {
     s32 r;
     D_80063F3C_h5DF0 = D_80063FB4_h5DF0 != 0 && *p->w3C >> 4 == 8 && p->b37 == 0;
     if (D_80063F3C_h5DF0 == 0) {
         D_80063F74_h5DF0(p);
     }
-    r = func_80016CE8_h5DF0(p, D_80063F70_h5DF0(p, D_80063F3C_h5DF0) & 0xFF);
+    r = _padExchangeHead_h5DF0(p, D_80063F70_h5DF0(p, D_80063F3C_h5DF0) & 0xFF);
     return r == 0x5A || r == 0 || r < 0 ? r : -4;
 }
 
@@ -102,14 +102,14 @@ extern void (*D_80063F74_h5EB4)(Pd_h5EB4 *) asm("D_80063F74");
 extern void (*D_80063F88_h5EB4)(Pd_h5EB4 *) asm("D_80063F88");
 extern void (*D_80063F8C_h5EB4)(Pd_h5EB4 *) asm("D_80063F8C");
 extern s32 _padGetActSize_h5EB4(Pd_h5EB4 *) asm("_padGetActSize");
-extern void func_80014EAC_h5EB4(Pd_h5EB4 *, void *) asm("func_80014EAC");
+extern void _padLoadActInfo_h5EB4(Pd_h5EB4 *, void *) asm("_padLoadActInfo");
 extern void setRC2wait_h5EB4(s32) asm("setRC2wait");
-extern s32 func_800185F4_h5EB4(void) asm("func_800185F4");
-extern s32 func_80016F60_h5EB4(void) asm("func_80016F60");
+extern s32 chkRC2wait_h5EB4(void) asm("chkRC2wait");
+extern s32 _padWaitAck_h5EB4(void) asm("_padWaitAck");
 extern void _padWaitRXready_h5EB4(void) asm("_padWaitRXready");
-extern s32 func_80016CE8_h5EB4(Pd_h5EB4 *, s32) asm("func_80016CE8");
-extern s32 func_80016AD8_h5EB4(Pd_h5EB4 *, s32) asm("func_80016AD8");
-s32 func_80015EB4(Pd_h5EB4 *p) {
+extern s32 _padExchangeHead_h5EB4(Pd_h5EB4 *, s32) asm("_padExchangeHead");
+extern s32 _padExchangeData_h5EB4(Pd_h5EB4 *, s32) asm("_padExchangeData");
+s32 _padStepData(Pd_h5EB4 *p) {
     s32 i, m, r, n;
     Pd_h5EB4 *q;
 
@@ -125,12 +125,12 @@ s32 func_80015EB4(Pd_h5EB4 *p) {
             if (i >= 0) {
                 D_80063F74_h5EB4(p->wC + i);
             }
-            r = func_80016CE8_h5EB4(p, D_80063F70_h5EB4(p, 1) & 0xFF);
+            r = _padExchangeHead_h5EB4(p, D_80063F70_h5EB4(p, 1) & 0xFF);
             if (r < 0) {
                 return r;
             }
             setRC2wait_h5EB4(0x3C);
-            if (func_80016F60_h5EB4() == 0) {
+            if (_padWaitAck_h5EB4() == 0) {
                 return -3;
             }
         }
@@ -158,24 +158,24 @@ s32 func_80015EB4(Pd_h5EB4 *p) {
             D_80063FC0_h5EB4[n] = -1;
             break;
         }
-        r = func_80016AD8_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
+        r = _padExchangeData_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
         if (r < 0) {
             return r;
         }
         setRC2wait_h5EB4(0x3C);
-        if (func_80016F60_h5EB4() == 0) {
+        if (_padWaitAck_h5EB4() == 0) {
             return -3;
         }
         D_80063F30_h5EB4--;
     }
     while (--D_80063F30_h5EB4 > 0) {
-        r = func_80016AD8_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
+        r = _padExchangeData_h5EB4(p, D_80063F70_h5EB4(p, m) & 0xFF);
         if (r < 0) {
             return r;
         }
         if (D_80063F34_h5EB4->hE != 0x22) {
             setRC2wait_h5EB4(0x3C);
-            if (func_80016F60_h5EB4() == 0) {
+            if (_padWaitAck_h5EB4() == 0) {
                 return -3;
             }
         }

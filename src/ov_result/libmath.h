@@ -21,7 +21,7 @@ D64 _dbl_shift(s32 right, D64 x, s32 n);
 D64 _dbl_shift_us(s32 right, D64 x, s32 n);
 D64 _mainasu(D64 x);
 double __negdf2(double x);
-double func_800188B4(double x, double y);
+double __adddf3(double x, double y);
 s32 DeliverEvent(u32 ev, u32 spec);
 
 #endif

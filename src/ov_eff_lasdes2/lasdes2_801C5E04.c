@@ -217,8 +217,8 @@ extern u8 D_801CA8EC[];
 extern u16 D_801CAAEC[];
 void DrawOTag(u32 *);
 void ScaleMatrix(MATRIX *, VECTOR *);
-void func_800114F4(void *);
-void func_80011694(Tl *);
+void SetPolyFT3(void *);
+void SetTile(Tl *);
 void songChangeInPieces(s32);
 void effectLasdes2End(void);
 s32 songChangeInPiecesStep(void);
@@ -778,7 +778,7 @@ void func_801C72DC(void) {
     d.vx = D_8006B21C.vx - D_8006B214.vx;
     d.vy = D_8006B21C.vy - D_8006B214.vy;
     d.vz = D_8006B21C.vz - D_8006B214.vz;
-    r.vy = func_80027684(-d.vx, -d.vz);
+    r.vy = ratan2(-d.vx, -d.vz);
     r.vx = 0;
     r.vz = D_8006B22C << 2;
     RotMatrix(&r, &m);
@@ -828,9 +828,9 @@ void func_801C7408(Sc *s) {
         d.vz = D_8006B214.vz;
         Square0(&d, &e);
         if (SquareRoot0(e.vx + e.vz) > 0x1800) {
-            a = func_80027684(D_8006B214.vz, D_8006B214.vx);
-            D_8006B214.vx = func_80025114(a) * 0x1800 / 0x1000;
-            D_8006B214.vz = func_80025044(a) * 0x1800 / 0x1000;
+            a = ratan2(D_8006B214.vz, D_8006B214.vx);
+            D_8006B214.vx = rcos(a) * 0x1800 / 0x1000;
+            D_8006B214.vz = rsin(a) * 0x1800 / 0x1000;
         }
     }
     pathAt(s->wC, t, &v);
@@ -911,7 +911,7 @@ void func_801C78BC(void) {
     AddPrim(D_8007EE0C, p);
     t = (Tl *)D_1F800014;
     D_1F800014 += 0x10;
-    func_80011694(t);
+    SetTile(t);
     t->r = t->g = t->b = 0;
     t->x = 0;
     t->y = 0;
@@ -944,8 +944,8 @@ void func_801C79EC(void) {
             D_1F800014 = (u8 *)(p + 1);
             x = i * n;
             y = j * m;
-            func_80011574(p);
-            func_800114A4(p, 0);
+            SetPolyFT4(p);
+            SetShadeTex(p, 0);
 p->r0 = *(u8 *)&D_801CA670;
 p->g0 = *(u8 *)&D_801CA670;
 p->b0 = *(u8 *)&D_801CA670;
@@ -996,8 +996,8 @@ p->code |= 2;
     func_801C6DF8(); \
     t = (Tl *)D_1F800014; \
     D_1F800014 = (u8 *)(t + 1); \
-    func_80011694(t); \
-    func_80011474(t, 1); \
+    SetTile(t); \
+    SetSemiTrans(t, 1); \
     t->r = t->g = t->b = D_801CA66C; \
     t->x = 0; \
     t->y = 0; \
@@ -1118,9 +1118,9 @@ void func_801C81BC(Obj *obj) {
             return;
         }
         p->col = obj->col;
-        func_80011574(p);
-        func_80011474(p, 1);
-        func_800114A4(p, 0);
+        SetPolyFT4(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
         p->clut = def->clut;
         p->tpage = def->tpage;
         p->u0 = def->uv[0];
@@ -1167,9 +1167,9 @@ void func_801C81BC(Obj *obj) {
             return;
         }
         p->col = obj->col;
-        func_800114F4(p);
-        func_80011474(p, 1);
-        func_800114A4(p, 0);
+        SetPolyFT3(p);
+        SetSemiTrans(p, 1);
+        SetShadeTex(p, 0);
         p->clut = def->clut;
         p->tpage = def->tpage;
         p->u0 = def->uv[0];
@@ -1275,7 +1275,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                         while (--n != -1) {
                             pk = (void *)D_1F800014;
                             D_1F800014 += 0x28;
-                            func_80011534(pk);
+                            SetPolyGT3(pk);
                             if (q3->i0 >= 0) {
                                 v0 = &D_800A123C[(q3->i0 >> 1) / 8];
                             } else {
@@ -1393,11 +1393,11 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                 if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0) {
                                     if (part == 0) {
                                         if (semi != 0) {
-                                            func_80011474(pk, 1);
+                                            SetSemiTrans(pk, 1);
                                         }
                                         AddPrim(&D_8007EE0C[otz], pk);
                                     } else {
-                                        func_80011474(pk, 1);
+                                        SetSemiTrans(pk, 1);
                                         AddPrim(&D_8007EE0C[otz], pk);
                                         if (pk->r0 < 0x30) {
                                             t = &pts[cnt];
@@ -1432,9 +1432,9 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                         while (--n != -1) {
                             pf = (void *)D_1F800014;
                             D_1F800014 += 0x14;
-                            func_800114D4(pf);
-                            func_80011474(pf, 0);
-                            func_800114A4(pf, 1);
+                            SetPolyF3(pf);
+                            SetSemiTrans(pf, 0);
+                            SetShadeTex(pf, 1);
                             if (q4->i0 >= 0) {
                                 v0 = &D_800A123C[q4->i0 / 8];
                             } else {
@@ -1515,9 +1515,9 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                             r &= 0x1F;
                             pf = (void *)D_1F800014;
                             D_1F800014 += 0x18;
-                            func_80011554(pf);
-                            func_80011474(pf, 0);
-                            func_800114A4(pf, 1);
+                            SetPolyF4(pf);
+                            SetSemiTrans(pf, 0);
+                            SetShadeTex(pf, 1);
                             gte_ldv3_t(v0, v1, v2);
                             gte_rtpt();
                             gte_stflg_t(&flg);
@@ -1588,7 +1588,7 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                 r &= 0x1F;
                                 pk = (void *)D_1F800014;
                                 D_1F800014 += 0x34;
-                                func_800115B4(pk);
+                                SetPolyGT4(pk);
                                 gte_ldv3_t(v0, v1, v2);
                                 gte_rtpt();
                                 gte_stflg_t(&flg);
@@ -1716,11 +1716,11 @@ void func_801C8708(Actor *o, s32 near, s32 range, s32 yofs, s32 rate, s32 odds, 
                                     if (pk->r0 != 0 || pk->r1 != 0 || pk->r2 != 0 || pk->r3 != 0) {
                                         if (part == 0) {
                                             if (semi != 0) {
-                                                func_80011474(pk, 1);
+                                                SetSemiTrans(pk, 1);
                                             }
                                             AddPrim(&D_8007EE0C[otz], pk);
                                         } else {
-                                            func_80011474(pk, 1);
+                                            SetSemiTrans(pk, 1);
                                             AddPrim(&D_8007EE0C[otz], pk);
                                             if (pk->r0 < 0x30) {
                                                 t = &pts[cnt];

@@ -141,20 +141,20 @@ s32 curveTime(s32 t, s32 curve) {
     }
     switch (curve) {
     case 1:
-        v = func_80025044(t / 4);
+        v = rsin(t / 4);
         break;
     case 2:
-        v = 0x1000 - func_80025114(t / 4);
+        v = 0x1000 - rcos(t / 4);
         break;
     case 3:
         if (t > 0x800) {
-            v = 0x1000 - (func_80025044(t / 2) >> 1);
+            v = 0x1000 - (rsin(t / 2) >> 1);
         } else {
-            v = func_80025044(t / 2) >> 1;
+            v = rsin(t / 2) >> 1;
         }
         break;
     case 4:
-        v = 0x800 - func_80025114(t / 2) / 2;
+        v = 0x800 - rcos(t / 2) / 2;
         break;
     case 0:
     default:
@@ -615,7 +615,7 @@ void effectStart(void) {
     fogSetColor(0x80, 0x80, 0x80);
     fogSetNearFar(0x4000, 0x5000, D_8006B230);
     cameraScriptEndByName(0);
-    func_80029F58(NULL);
+    timelineEnd(NULL);
     if (D_8006AF54 != NULL) {
         cameraScriptEndByName(0);
         fileClose(D_8006AF54);
@@ -945,20 +945,20 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
         break;
     case EFC_SCHEDULER:
         if (t->target != 0) {
-            Resource *p = func_8002AAAC(resourceFind(RES_SCRIPT, c->w[3]), 1);
+            Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            func_8002AD1C(resourceData(p), 0, t->target);
-            func_8002A1DC(resourceData(p), p->name)->parentTarget = t->target;
-            func_8002A0A8();
+            timelineSetTargets(resourceData(p), 0, t->target);
+            timelineStart2(resourceData(p), p->name)->parentTarget = t->target;
+            timelineRunLast();
         } else if (t->parentTarget != 0) {
-            Resource *p = func_8002AAAC(resourceFind(RES_SCRIPT, c->w[3]), 1);
+            Resource *p = timelineCopy(resourceFind(RES_SCRIPT, c->w[3]), 1);
 
-            func_8002AD1C(resourceData(p), 0, t->parentTarget);
-            func_8002A1DC(resourceData(p), c->w[3])->parentTarget = t->parentTarget;
-            func_8002A0A8();
+            timelineSetTargets(resourceData(p), 0, t->parentTarget);
+            timelineStart2(resourceData(p), c->w[3])->parentTarget = t->parentTarget;
+            timelineRunLast();
         } else {
-            func_8002A1DC(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = t->target;
-            func_8002A0A8();
+            timelineStart2(resourceData(resourceFind(RES_SCRIPT, c->w[3])), c->w[3])->parentTarget = t->target;
+            timelineRunLast();
         }
         break;
     case EFC_SCH_END:
@@ -969,7 +969,7 @@ s32 effectCommand(s32 cmd, EffectMsg *msg) {
                     break;
                 }
             }
-            genStart(func_8002AC64((Resource *)c->w[2], 0, t->target));
+            genStart(effectGenCopyFor((Resource *)c->w[2], 0, t->target));
         } else {
             if (c->w[2] == 0) {
                 c->w[2] = (s32)resourceFind(RES_GENERATOR, c->w[3]);
@@ -1676,7 +1676,7 @@ again:
 
 /* Task: when no script runs any more there is one thing less to wait for. */
 void effectScriptTask(void *task) {
-    if (func_8002A040(0) == 0) {
+    if (timelineIsRunning(0) == 0) {
         semaphoreDown();
         taskFree(task);
     }
@@ -1695,7 +1695,7 @@ void effectScriptStart(void) {
     } else {
         return;
     }
-    func_8002A228(name);
+    timelineStartByName(name);
     semaphoreUp();
     effectScriptTask(taskAllocMust(8, effectScriptTask));
 }

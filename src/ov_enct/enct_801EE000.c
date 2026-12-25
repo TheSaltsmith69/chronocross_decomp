@@ -310,7 +310,7 @@ void enctLoadGround(void) {
     }
     if (boss != 0) {
         if (resourceFind(0x10, NAME_BOSS) != 0) {
-            func_8002A228(NAME_BOSS);
+            timelineStartByName(NAME_BOSS);
         } else {
             boss = 0;
         }
@@ -325,14 +325,14 @@ void enctLoadGround(void) {
             name += 0x1000000;   /* the next digit */
         }
         if (D_800DAEDC == 0) {
-            func_8002A228(names[rand() % n]);
+            timelineStartByName(names[rand() % n]);
         }
     }
     if (D_8006EBC0 != 0 && D_800DAEDC == 0) {
-        func_8002A228(NAME_FADE);
+        timelineStartByName(NAME_FADE);
     }
     if (resourceFind(0x10, NAME_LOOP) != 0 && D_800DAEDC == 0) {
-        func_8002A228(NAME_LOOP);
+        timelineStartByName(NAME_LOOP);
     }
 }
 
@@ -1209,7 +1209,7 @@ void enctLoadParty(void) {
     for (i = 0; i < 3; i++) {
         if (i == 1 && D_800DAE58.b84 == 0) {
             if (D_8006EBC0 == 0 || D_8006B455 != 0) {
-                while (cameraScriptRunning(0) || func_8002A040(0)) {
+                while (cameraScriptRunning(0) || timelineIsRunning(0)) {
                     enctFrame();
                 }
             }
@@ -1222,7 +1222,7 @@ void enctLoadParty(void) {
                 }
                 name += 0x1000000;
             }
-            func_8002A228(names[rand() % n]);
+            timelineStartByName(names[rand() % n]);
         }
         if (usual[i] != 0xFF) {
             enctLoadMember(place[i], usual[i]);
@@ -1868,7 +1868,7 @@ s32 enctOpening(void) {
     }
     D_8006B3E0 = 0;
     cameraSetLens(0x200);
-    func_8002A228(NAME_MAIN);
+    timelineStartByName(NAME_MAIN);
 }
 
 /* Copy the picture on the screen to (448, 256) for that effect, with the mask bit set, and clear

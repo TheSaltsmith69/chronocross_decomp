@@ -211,7 +211,7 @@ void ailmentsPrepare(void) {
         POLY_FT4 *p = &D_800E2388[i][0];
         POLY_FT4 *q = &D_800E2388[i][1];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->u0 = D_800E14E8[i * 4];
         p->v0 = D_800E14E8[i * 4 + 1] + 0x70;
         p->u1 = D_800E14E8[i * 4] + D_800E14E8[i * 4 + 2];
@@ -238,7 +238,7 @@ void ailmentsSpeedPrepare(void) {
         POLY_FT4 *p = &D_800E2298[i][0];
         POLY_FT4 *q = &D_800E2298[i][1];
 
-        func_80011574(p);
+        SetPolyFT4(p);
         p->u0 = 0xA0;
         p->v0 = i * 15 + 0x80;
         p->u1 = 0xDC;
@@ -279,7 +279,7 @@ void fadeCopyBegin(void) {
 
     D_800E2238 = p = memAlloc(0x28000, 1, 2);
     vramStore(D_800E3A44 * 320, 0, 320, 0xE0, D_800E2238);
-    func_80011694(&D_800E2248[0]);
+    SetTile(&D_800E2248[0]);
     D_800E2248[0].r0 = 0;
     D_800E2248[0].g0 = 0;
     D_800E2248[0].b0 = 0;
@@ -970,14 +970,14 @@ void fieldStateClear(void) {
         D_800E3A50.light[i].r = D_800E3A50.light[i].g = D_800E3A50.light[i].b = 0x80;
     }
     placeSoundsClear();
-    func_80011574(&D_800E4128[0]);
+    SetPolyFT4(&D_800E4128[0]);
     D_800E4128[0].r0 = 0x80;
     D_800E4128[0].g0 = 0x80;
     D_800E4128[0].b0 = 0x80;
     D_800E4128[0].tpage = GetTPage(0, 0, 0x380, 0xC8);
     D_800E4128[0].clut = GetClut(0x20, 0xFB);
     D_800E4128[1] = D_800E4128[0];
-    func_80011694(&D_800E3A20[0]);
+    SetTile(&D_800E3A20[0]);
     D_800E3A20[0].r0 = 0x80;
     D_800E3A20[0].g0 = 0x80;
     D_800E3A20[0].b0 = 0x80;
@@ -985,7 +985,7 @@ void fieldStateClear(void) {
     D_800E3A20[0].x0 = 0;
     D_800E3A20[0].w = 0x140;
     D_800E3A20[0].h = 0xE0;
-    func_80011474(&D_800E3A20[0], 1);
+    SetSemiTrans(&D_800E3A20[0], 1);
     D_800E3A20[1] = D_800E3A20[0];
     for (i = 0; i < 2; i++) {
         SetDrawMode(&D_800E4928[i], 0, 0, GetTPage(0, 2, 0, 0), 0);
@@ -1546,12 +1546,12 @@ s32 fieldFrame(void) {
         if (D_800E2284 > 0) {
             D_800E2284 -= D_1F800010;
             if (D_800E3C0E == 0) {
-                D_800E41E0[1].rot.vz = ((func_80025044(D_800E2284 << 5) << 5) >> 12) + 0x1000;
+                D_800E41E0[1].rot.vz = ((rsin(D_800E2284 << 5) << 5) >> 12) + 0x1000;
                 D_800E41E0[1].rot.vy = D_800E41E0[1].rot.vz = D_800E41E0[1].rot.vx = 0x1000;
                 D_800E41E0[1].scale.vz = 0x1000;
-                D_800E41E0[1].scale.vy = D_800E41E0[1].scale.vx = ((func_80025044(D_800E2284 << 7) << 4) >> 12) + 0x1010;
-                D_800E41E0[1].x = (u32)func_80025044(D_800E2284 << 6) >> 10;
-                D_800E41E0[1].y = (u32)func_80025114(D_800E2284 * 57) >> 10;
+                D_800E41E0[1].scale.vy = D_800E41E0[1].scale.vx = ((rsin(D_800E2284 << 7) << 4) >> 12) + 0x1010;
+                D_800E41E0[1].x = (u32)rsin(D_800E2284 << 6) >> 10;
+                D_800E41E0[1].y = (u32)rcos(D_800E2284 * 57) >> 10;
                 D_800E41E0[1].stp = 1;
                 screenCopy2Draw(D_80086FB4->ot, 1);
             }
@@ -1624,7 +1624,7 @@ s32 enctEffectDone(void) {
     if (filesLoading() != 0) {
         return -1;
     }
-    if (func_8002A040(0x74636E65) == 0) {
+    if (timelineIsRunning(0x74636E65) == 0) {
         return 0;
     }
     return -1;
@@ -1657,7 +1657,7 @@ void fieldEffectsStop(void) {
         genKill(p);
     }
     cameraScriptEndByName(0);
-    func_80029F58(0);
+    timelineEnd(0);
     D_8007EDEC[0] = 0;
     D_8007EDEC[1] = 0;
     D_8007EDEC[2] = 0;
@@ -2482,7 +2482,7 @@ void areaMemoryMake(void) {
     }
     packetBuffersMake(a, 0);
     if (resourceFind(0x10, 0x706F6F6C) != 0) {
-        func_8002A228(0x706F6F6C);
+        timelineStartByName(0x706F6F6C);
     }
     memSetKind(2);
 }
@@ -2962,8 +2962,8 @@ void bgTileMake(Tile *tile, u32 *d, s32 idx) {
     D_800E6204[idx] = h;
     SetDrawMode(&tile->p[0].mode, 0, 0, GetTPage(tp, abr, w1 & 0x7C0, 0x100), 0);
     SetDrawMode(&tile->p[1].mode, 0, 0, GetTPage(tp, abr, w1 & 0x7C0, 0x100), 0);
-    func_800115F4(&tile->p[0].sprite);
-    func_800115F4(&tile->p[1].sprite);
+    SetSprt16(&tile->p[0].sprite);
+    SetSprt16(&tile->p[1].sprite);
     tile->p[0].sprite.x0 = x;
     tile->p[1].sprite.x0 = x;
     tile->p[0].sprite.y0 = y;
@@ -2985,8 +2985,8 @@ void bgTileMake(Tile *tile, u32 *d, s32 idx) {
     tile->p[1].sprite.b0 = 0x80;
     tile->p[0].sprite.clut = GetClut(cx, cy);
     tile->p[1].sprite.clut = GetClut(cx, cy);
-    func_80011474(&tile->p[0].sprite, st);
-    func_80011474(&tile->p[1].sprite, st);
+    SetSemiTrans(&tile->p[0].sprite, st);
+    SetSemiTrans(&tile->p[1].sprite, st);
     MargePrim(&tile->p[0].mode, &tile->p[0].sprite);
     MargePrim(&tile->p[1].mode, &tile->p[1].sprite);
 }
@@ -3076,11 +3076,11 @@ void bgDraw(u32 *ot) {
 void screenFadeInit(s32 i) {
     TILE *t = &D_800E3A50.fades[i].tile[0];
 
-    func_80011694(t);
+    SetTile(t);
     t->r0 = 0;
     t->g0 = 0;
     t->b0 = 0;
-    func_80011474(t, 1);
+    SetSemiTrans(t, 1);
     D_800E3A50.fades[i].tile[0].y0 = 0;
     D_800E3A50.fades[i].tile[0].x0 = 0;
     D_800E3A50.fades[i].tile[0].w = D_800E14C0;
@@ -3180,7 +3180,7 @@ void shadowMake(Shadow *s) {
     POLY_FT4 *p = &s->poly[0];
     POLY_FT4 *q = &s->poly[1];
 
-    func_80011574(p);
+    SetPolyFT4(p);
     s->v[3].vx = -0x200;
     s->v[3].vy = 0;
     s->v[3].vz = -0x200;
@@ -3198,7 +3198,7 @@ void shadowMake(Shadow *s) {
     p->b0 = 0x40;
     p->tpage = GetTPage(0, 2, 0x200, 0xE0);
     p->clut = GetClut(0, 0xFB);
-    func_80011474(p, 1);
+    SetSemiTrans(p, 1);
     p->u0 = 0;
     p->v0 = 0xE0;
     p->u1 = 0x1E;
@@ -3229,8 +3229,8 @@ void wavesStart(s32 a) {
             for (i = 0; i < 20; i++) {
                 p = &D_800E3A50.wavePolys[0][i + j * 20];
                 q = &D_800E3A50.wavePolys[1][i + j * 20];
-                func_80011574(p);
-                func_80011474(p, 0);
+                SetPolyFT4(p);
+                SetSemiTrans(p, 0);
                 p->r0 = 0x80;
                 p->g0 = 0x80;
                 p->b0 = 0x80;
@@ -3326,8 +3326,8 @@ void bgStpOn(void) {
     DrawSync(0);
     D_800E3A50.bits.w |= 0x20;
     for (i = 0; i < D_800E2508.ntiles; i++) {
-        func_80011474(&D_800E2508.tiles[i].p[0].sprite, 1);
-        func_80011474(&D_800E2508.tiles[i].p[1].sprite, 1);
+        SetSemiTrans(&D_800E2508.tiles[i].p[0].sprite, 1);
+        SetSemiTrans(&D_800E2508.tiles[i].p[1].sprite, 1);
     }
     memFree(buf);
 }
@@ -3349,8 +3349,8 @@ void bgStpOff(void) {
     DrawSync(0);
     D_800E3A50.bits.w &= ~0x20;
     for (i = 0; i < D_800E2508.ntiles; i++) {
-        func_80011474(&D_800E2508.tiles[i].p[0].sprite, 0);
-        func_80011474(&D_800E2508.tiles[i].p[1].sprite, 0);
+        SetSemiTrans(&D_800E2508.tiles[i].p[0].sprite, 0);
+        SetSemiTrans(&D_800E2508.tiles[i].p[1].sprite, 0);
     }
     memFree(buf);
 }
@@ -3426,11 +3426,11 @@ void wavesDraw(u32 *ot) {
     dx = D_800E3A50.wave[2] >> 16;
     b = (s16)D_800E3A50.phaseY + dy * 11;
     for (i = 14; i < 17; i++) {
-        y = (func_80025114(b) * ay) >> 12;
+        y = (rcos(b) * ay) >> 12;
         b += dy;
         a = (s16)D_800E3A50.phaseX;
         for (j = 0; j < 20; j++) {
-            x = (func_80025114(a) * ax) >> 12;
+            x = (rcos(a) * ax) >> 12;
             a += dx;
             p = &D_800E3A50.wavePolys[D_800E3A44][i * 20 + j];
             if (j != 0) {
@@ -3451,17 +3451,17 @@ void wavesDraw(u32 *ot) {
     addPrim(&ot[pri], D_800E3A50.waveCopy[D_800E3A44]);
     b = (s16)D_800E3A50.phaseY;
     for (i = 0; i < 14; i++) {
-        y = (func_80025114(b) * ay) >> 12;
+        y = (rcos(b) * ay) >> 12;
         b += dy;
         a = (s16)D_800E3A50.phaseX;
         for (j = 0; j < 20; j++) {
-            x = (func_80025114(a) * ax) >> 12;
+            x = (rcos(a) * ax) >> 12;
             a += dx;
             p = &D_800E3A50.wavePolys[D_800E3A44][i * 20 + j];
             if (i != 0) {
                 if (i == 13) {
                     D_800E3A50.wavePolys[D_800E3A44][i * 20 + j - 20].y2 = D_800E3A50.wavePolys[D_800E3A44][i * 20 + j - 20].y3 = D_800E3A50.wavePolys[D_800E3A44][i * 20 + j].y0 = D_800E3A50.wavePolys[D_800E3A44][i * 20 + j].y1 = y + 0xF0;
-                    y = (func_80025114(b) * ay) >> 12;
+                    y = (rcos(b) * ay) >> 12;
                     D_800E3A50.wavePolys[D_800E3A44][i * 20 + j].y2 = D_800E3A50.wavePolys[D_800E3A44][i * 20 + j].y3 = y + 0xF0;
                 } else {
                     p->y0 = p->y1 = (p - 20)->y2 = (p - 20)->y3 = i * 16 + 0x20 + y;
@@ -3791,7 +3791,7 @@ s32 wallSlide(s16 angle, SVECTOR *wall, VECTOR *move) {
     s16 along, ret;
 
     r = (0xC00 - angle) & 0xFFF;
-    t = -func_80027684(wall[1].vz - wall[0].vz, wall[1].vx - wall[0].vx) & 0xFFF;
+    t = -ratan2(wall[1].vz - wall[0].vz, wall[1].vx - wall[0].vx) & 0xFFF;
     along = t;
     ret = t;
     r = (r + along) & 0xFFF;
@@ -3832,23 +3832,23 @@ s32 objectTryMove(FieldObject *p, s32 angle, s32 object) {
 
     k = ang - 0x200;
     k &= 0xFFF;
-    d.vx = p->move.vx + (func_80025114(k) << 7);
-    d.vz = p->move.vz - (func_80025044(k) << 7);
+    d.vx = p->move.vx + (rcos(k) << 7);
+    d.vz = p->move.vz - (rsin(k) << 7);
     if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     k = ang + 0x200;
     k &= 0xFFF;
-    d.vx = p->move.vx + (func_80025114(k) << 7);
-    d.vz = p->move.vz - (func_80025044(k) << 7);
+    d.vx = p->move.vx + (rcos(k) << 7);
+    d.vz = p->move.vz - (rsin(k) << 7);
     if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
         goto hit;
     }
     do {
         k = angle & 0xFFF;
     } while (0);
-    d.vx = p->move.vx + (func_80025114(k) << 7);
-    d.vz = p->move.vz - (func_80025044(k) << 7);
+    d.vx = p->move.vx + (rcos(k) << 7);
+    d.vz = p->move.vz - (rsin(k) << 7);
     if (floorWalk(p, (Vec3 *)&p->x, (Vec3 *)&d, (SVECTOR *)&w) == -1) {
     hit:
         d.vx = p->move.vx;
@@ -5092,8 +5092,8 @@ void objectsMove(void) {
             a1 <<= 1;
             b = a1 & 0xFFF;
             s0 = D_800E3A50.carrySpeed * 12;
-            D_800E2508.objects[i].move.vx += func_80025114(b) * s0;
-            D_800E2508.objects[i].move.vz -= func_80025044(b) * s0;
+            D_800E2508.objects[i].move.vx += rcos(b) * s0;
+            D_800E2508.objects[i].move.vz -= rsin(b) * s0;
             ang = a1;
             if (!(D_800E2508.objects[i].hF8 & 0x8000)) {
                 if (!D_800E2508.objects[i].w270.bit.running) {
@@ -5101,8 +5101,8 @@ void objectsMove(void) {
                 } else {
                     s0 = D_800E2508.objects[i].speed * 2 + (D_800E2508.objects[i].speed >> 1);
                 }
-                D_800E2508.objects[i].move.vx += func_80025114(D_800E2508.objects[i].hF8 & 0xFFF) * s0;
-                D_800E2508.objects[i].move.vz -= func_80025044(D_800E2508.objects[i].hF8 & 0xFFF) * s0;
+                D_800E2508.objects[i].move.vx += rcos(D_800E2508.objects[i].hF8 & 0xFFF) * s0;
+                D_800E2508.objects[i].move.vz -= rsin(D_800E2508.objects[i].hF8 & 0xFFF) * s0;
                 D_800E2508.objects[i].angle = D_800E2508.objects[i].hF8;
             }
         } else if (!(ang & 0x8000)) {
@@ -5112,8 +5112,8 @@ void objectsMove(void) {
             } else {
                 s0 = D_800E2508.objects[i].speed * 2 + (D_800E2508.objects[i].speed >> 1);
             }
-            D_800E2508.objects[i].move.vx += func_80025114(a0) * s0;
-            D_800E2508.objects[i].move.vz -= func_80025044(a0) * s0;
+            D_800E2508.objects[i].move.vx += rcos(a0) * s0;
+            D_800E2508.objects[i].move.vz -= rsin(a0) * s0;
             D_800E2508.objects[i].angle = ang;
         } else {
             ang = D_800E2508.objects[i].angle;
@@ -5255,7 +5255,7 @@ void objectsTurn(void) {
         turned = 0;
         if (!(D_800E2508.objects[i].w38 & 0x10)) {
             if (D_800E2508.objects[i].ground & 0xC000) {
-                D_800E2508.objects[i].angle = func_80027684(-D_800E2508.objects[i].normal.vz, D_800E2508.objects[i].normal.vx);
+                D_800E2508.objects[i].angle = ratan2(-D_800E2508.objects[i].normal.vz, D_800E2508.objects[i].normal.vx);
             }
             if ((D_800E2508.objects[i].w38 & 0x200) && (((D_800E2508.objects[i].hFC + 0x400) & 0xFFF) != (D_800E2508.objects[i].angle & 0xFFF) || D_800E2508.objects[i].w270.bit.moved)) {
                 turned = 1;
@@ -5383,7 +5383,7 @@ void leaderTouch(s32 n) {
                     }
                     if (dist < r2.vz && (D_800E5620 & 0x20) && !((D_800E411C >> 1) & 1) && !(D_800E2508.objects[i].w38 & 8)) {
                         if (t == 0) {
-                            ang = -func_80027684(d.vz, d.vx);
+                            ang = -ratan2(d.vz, d.vx);
                             ang = ((D_800E2508.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                             if (ang >= 0x545 && ang < 0xABC) {
                                 D_800E5620 = 0;
@@ -5428,7 +5428,7 @@ void leaderTouch(s32 n) {
                                         } else {
                                             d.vx = D_800E2508.objects[i].x.h.hi - x;
                                             d.vz = D_800E2508.objects[i].z.h.hi - z;
-                                            ang = -func_80027684(d.vz, d.vx);
+                                            ang = -ratan2(d.vz, d.vx);
                                             ang = ((D_800E2508.objects[n].angle & 0xFFF) - ((ang + 0x800) & 0xFFF)) & 0xFFF;
                                             if (ang >= 0x545 && ang < 0xABC) {
                                                 k = 2;
@@ -5963,7 +5963,7 @@ void evPartyWalk(void) {
                 dx = D_800E25B0[n][idx].x - a->x.h.hi;
                 dz = D_800E25B0[n][idx].z - (a->z.w >> 16);
                 if (a->scripts[D_1F800004->slot].keepAngle == 0 && a->turnSpeed) {
-                    a->angle = a->hF8 = -func_80027684(dz, dx) & 0xFFF;
+                    a->angle = a->hF8 = -ratan2(dz, dx) & 0xFFF;
                 }
                 a->triangle = D_800E25B0[n][idx].triangle;
                 a->normal.vx = D_800E25B0[n][idx].normalX;
@@ -6002,7 +6002,7 @@ void evPartyWalk(void) {
                     dx = D_800E3A50.gather[i].x - a->x.h.hi;
                     dz = D_800E3A50.gather[i].z - a->z.h.hi;
                     if (a->scripts[D_1F800004->slot].keepAngle == 0 && a->turnSpeed) {
-                        a->angle = (-func_80027684(dz, dx) & 0xFFF) | 0x8000;
+                        a->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
                     }
                 }
                 break;
@@ -6030,12 +6030,12 @@ void partyPlaceBeside(void) {
     D_800E3A50.trailEnd[1] = 0;
     D_800E3A50.trailEnd[0] = 0;
     r = D_800E2508.objects[D_800E3A50.leader].angle & 0xFFF;
-    a.vx = D_800E2508.objects[D_800E3A50.leader].x.w - (func_80025114(r + 0x200) << 11);
+    a.vx = D_800E2508.objects[D_800E3A50.leader].x.w - (rcos(r + 0x200) << 11);
     a.vy = D_800E2508.objects[D_800E3A50.leader].y.w;
-    a.vz = D_800E2508.objects[D_800E3A50.leader].z.w + (func_80025044(r + 0x200) << 11);
-    b.vx = D_800E2508.objects[D_800E3A50.leader].x.w - (func_80025114(r - 0x200) << 11);
+    a.vz = D_800E2508.objects[D_800E3A50.leader].z.w + (rsin(r + 0x200) << 11);
+    b.vx = D_800E2508.objects[D_800E3A50.leader].x.w - (rcos(r - 0x200) << 11);
     b.vy = D_800E2508.objects[D_800E3A50.leader].y.w;
-    b.vz = D_800E2508.objects[D_800E3A50.leader].z.w + (func_80025044(r - 0x200) << 11);
+    b.vz = D_800E2508.objects[D_800E3A50.leader].z.w + (rsin(r - 0x200) << 11);
     if (D_800724F0[1] != 0xFF) {
         D_800E2508.objects[D_800724F0[1]].x.w = a.vx;
         D_800E2508.objects[D_800724F0[1]].y.w = a.vy;
@@ -6084,13 +6084,13 @@ void evPartyGather(void) {
         a->vy = b->vy;
         a->vz = b->vz;
         c = &D_800E3A50.regroup[1].pos;
-        c->vx = D_800E2508.objects[D_800E3A50.leader].x.w - func_80025114(ang + 0x200) * 0x800;
+        c->vx = D_800E2508.objects[D_800E3A50.leader].x.w - rcos(ang + 0x200) * 0x800;
         c->vy = D_800E2508.objects[D_800E3A50.leader].y.w;
-        c->vz = D_800E2508.objects[D_800E3A50.leader].z.w + func_80025044(ang + 0x200) * 0x800;
+        c->vz = D_800E2508.objects[D_800E3A50.leader].z.w + rsin(ang + 0x200) * 0x800;
         e = &D_800E3A50.regroup[2].pos;
-        e->vx = D_800E2508.objects[D_800E3A50.leader].x.w - func_80025114(ang - 0x200) * 0x800;
+        e->vx = D_800E2508.objects[D_800E3A50.leader].x.w - rcos(ang - 0x200) * 0x800;
         e->vy = D_800E2508.objects[D_800E3A50.leader].y.w;
-        e->vz = D_800E2508.objects[D_800E3A50.leader].z.w + func_80025044(ang - 0x200) * 0x800;
+        e->vz = D_800E2508.objects[D_800E3A50.leader].z.w + rsin(ang - 0x200) * 0x800;
         D_1F800004->pc += 2;
     } else {
         for (i = 0; i < 3; i++) {
@@ -6119,7 +6119,7 @@ void evPartyGather(void) {
                         p->y.w += o.vy * spd;
                         p->z.w += o.vz * spd;
                         p->motion = p->walkMotion;
-                        p->angle = (-func_80027684((D_800E3A50.regroup[i].pos.vz - p->z.w) >> 16, (D_800E3A50.regroup[i].pos.vx - p->x.w) >> 16) & 0xFFF) | 0x8000;
+                        p->angle = (-ratan2((D_800E3A50.regroup[i].pos.vz - p->z.w) >> 16, (D_800E3A50.regroup[i].pos.vx - p->x.w) >> 16) & 0xFFF) | 0x8000;
                     }
                     break;
                 case 1:
@@ -6384,10 +6384,10 @@ void evPartyPlaces(void) {
         D_800E3A50.gather[2].n = D_800E3A50.gather[1].n = D_800E3A50.gather[0].n = D_800E14B8[D_1F800004->pc + 8];
         D_800E3A50.gather[0].x = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 5], 0x80);
         D_800E3A50.gather[0].z = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 5], 0x40);
-        D_800E3A50.gather[1].x = ((D_800E3A50.gather[0].x << 16) - (func_80025114(ang + 0x200) << 11)) >> 16;
-        D_800E3A50.gather[1].z = ((D_800E3A50.gather[0].z << 16) + (func_80025044(ang + 0x200) << 11)) >> 16;
-        D_800E3A50.gather[2].x = ((D_800E3A50.gather[0].x << 16) - (func_80025114(ang - 0x200) << 11)) >> 16;
-        D_800E3A50.gather[2].z = ((D_800E3A50.gather[0].z << 16) + (func_80025044(ang - 0x200) << 11)) >> 16;
+        D_800E3A50.gather[1].x = ((D_800E3A50.gather[0].x << 16) - (rcos(ang + 0x200) << 11)) >> 16;
+        D_800E3A50.gather[1].z = ((D_800E3A50.gather[0].z << 16) + (rsin(ang + 0x200) << 11)) >> 16;
+        D_800E3A50.gather[2].x = ((D_800E3A50.gather[0].x << 16) - (rcos(ang - 0x200) << 11)) >> 16;
+        D_800E3A50.gather[2].z = ((D_800E3A50.gather[0].z << 16) + (rsin(ang - 0x200) << 11)) >> 16;
         for (; i < 3; i++) {
             if (D_800724F0[i] != 0xFF) {
                 D_800E3A50.gather[i].state = 0;
@@ -6518,7 +6518,7 @@ void evVarSin(void) {
     s32 a = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 7], 0x40);
     s32 b = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
 
-    variableSet(v, (func_80025044(a) * b) >> 12);
+    variableSet(v, (rsin(a) * b) >> 12);
     D_1F800004->pc += 8;
 }
 
@@ -6610,7 +6610,7 @@ void evVarCos(void) {
     s32 a = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 7], 0x40);
     s32 b = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
 
-    variableSet(v, (func_80025114(a) * b) >> 12);
+    variableSet(v, (rcos(a) * b) >> 12);
     D_1F800004->pc += 8;
 }
 
@@ -6659,8 +6659,8 @@ void evLayerStp(void) {
     for (i = 0; i < D_800E2508.nruns; i++) {
         if (D_800E2508.runLayer[i] == id) {
             for (j = D_800E2508.runStart[i]; j < D_800E2508.runStart[i + 1]; j++) {
-                func_80011474(&D_800E2508.tiles[j].p[0].sprite, b);
-                func_80011474(&D_800E2508.tiles[j].p[1].sprite, b);
+                SetSemiTrans(&D_800E2508.tiles[j].p[0].sprite, b);
+                SetSemiTrans(&D_800E2508.tiles[j].p[1].sprite, b);
             }
         }
     }
@@ -6907,11 +6907,11 @@ void evTaskEnd(void) {
     key |= D_800E14B8[pc + 4] << 24;
     if (key == 0x30303030) {
         cameraScriptEndByName(0);
-        func_80029F58(0);
+        timelineEnd(0);
     } else {
         res = resourceFind(0x10, key);
         if (res != 0) {
-            func_80029F58(res);
+            timelineEnd(res);
         }
     }
     D_1F800004->pc += 5;
@@ -6927,7 +6927,7 @@ void evTaskStart(void) {
     key |= D_800E14B8[pc + 3] << 16;
     key |= D_800E14B8[pc + 4] << 24;
     if (resourceFind(0x10, key) != 0) {
-        func_8002A228(key);
+        timelineStartByName(key);
     }
     D_1F800004->pc += 5;
 }
@@ -7117,7 +7117,7 @@ void evVarAngle(void) {
     s32 a = scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 7], 0x40);
     s32 b = scriptArgFlag(5, D_800E14B8[D_1F800004->pc + 7], 0x20);
 
-    variableSet(v, (s16)func_80027684(a, b));
+    variableSet(v, (s16)ratan2(a, b));
     D_1F800004->pc += 8;
 }
 
@@ -8037,7 +8037,7 @@ void evBattle200(void) {
         D_800E491C[0] = *(u8 *)&D_800E3A50.fighter;
     }
     if (resourceFind(0x10, 0x74636E65 /* "enct" */) != 0) {
-        func_8002A228(0x74636E65);
+        timelineStartByName(0x74636E65);
     }
     D_800E575A = 1;
     D_8006EBBE = scriptArg(1) + 0x200;
@@ -8111,7 +8111,7 @@ void evBattle(void) {
         D_800E491C[0] = *(u8 *)&D_800E3A50.fighter;
     }
     if (resourceFind(0x10, 0x74636E65 /* "enct" */) != 0) {
-        func_8002A228(0x74636E65);
+        timelineStartByName(0x74636E65);
     }
     D_800E575A = 1;
     D_8006EBBE = scriptArg(1);
@@ -8255,7 +8255,7 @@ void objectFlyToObject(s32 length) {
         dx -= ((s16 *)&D_1F800004->x.w)[1];
         dz -= ((s16 *)&D_1F800004->z.w)[1];
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(dz, dx) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
         D_1F800004->motion = D_1F800004->walkMotion;
         D_1F800004->w274.w |= 0x100;
@@ -8321,7 +8321,7 @@ void objectFlyTo(s32 length) {
         (D_1F800004->goals + D_1F800004->slot)->vz = z;
         D_1F800004->pc += length;
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
         }
         D_1F800004->goalAngles[D_1F800004->slot] = D_1F800004->angle;
         return;
@@ -9645,7 +9645,7 @@ void evIfNearInFront(void) {
             s32 ang, lim;
             s32 dx = a->x.h.hi - D_1F800004->x.h.hi;
 
-            ang = (-func_80027684(a->z.h.hi - D_1F800004->z.h.hi, dx) - 0x400) & 0xFFF;
+            ang = (-ratan2(a->z.h.hi - D_1F800004->z.h.hi, dx) - 0x400) & 0xFFF;
             ang = (ang - D_1F800004->hFC) & 0xFFF;
             lim = scriptArg(4);
             if (ang < lim || (-lim & 0xFFF) < ang) {
@@ -10007,7 +10007,7 @@ void evJumpToFloor(void) {
         D_1F800004->jumpX = ((x << 16) - D_1F800004->x.w) / (n + 1);
         D_1F800004->jumpZ = ((z << 16) - D_1F800004->z.w) / (n + 1);
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(((z << 16) - D_1F800004->z.w) >> 16, ((x << 16) - D_1F800004->x.w) >> 16) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(((z << 16) - D_1F800004->z.w) >> 16, ((x << 16) - D_1F800004->x.w) >> 16) & 0xFFF) | 0x8000;
         }
         D_1F800004->pc += 0xB;
         break;
@@ -10078,7 +10078,7 @@ void evJumpTo(void) {
         D_1F800004->jumpX = ((x << 16) - D_1F800004->x.w) / (n + 1);
         D_1F800004->jumpZ = ((z << 16) - D_1F800004->z.w) / (n + 1);
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
         }
         D_1F800004->pc += 0xB;
         break;
@@ -10143,14 +10143,14 @@ void evWalkAngle(void) {
     speed = objectGetSpeed(D_1F800004);
     if (D_800E14B8[D_1F800004->pc + 1] != 1) {
         angle = scriptArg(2);
-        x = (((func_80025114(angle) * speed) / 16) * D_1F800004->scripts[D_1F800004->slot].left * 2) / 0x1000 + ((s16 *)&D_1F800004->x.w)[1];
-        z = -(((func_80025044(angle) * speed) / 16) * D_1F800004->scripts[D_1F800004->slot].left * 2) / 0x1000 + ((s16 *)&D_1F800004->z.w)[1];
+        x = (((rcos(angle) * speed) / 16) * D_1F800004->scripts[D_1F800004->slot].left * 2) / 0x1000 + ((s16 *)&D_1F800004->x.w)[1];
+        z = -(((rsin(angle) * speed) / 16) * D_1F800004->scripts[D_1F800004->slot].left * 2) / 0x1000 + ((s16 *)&D_1F800004->z.w)[1];
         (D_1F800004->goals + D_1F800004->slot)->vx = x;
         (D_1F800004->goals + D_1F800004->slot)->vy = 0;
         (D_1F800004->goals + D_1F800004->slot)->vz = z;
         D_1F800004->pc += 6;
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
         }
         D_1F800004->goalAngles[D_1F800004->slot] = D_1F800004->angle;
         return;
@@ -10167,13 +10167,13 @@ void evWalkAngle(void) {
         if (D_1F800004->w270.bit.steers) {
             x = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
             z = D_1F800004->goals[D_1F800004->slot].vz - ((s16 *)&D_1F800004->z.w)[1];
-            r = turnStep(D_1F800004->ways[D_1F800004->slot], -func_80027684(z, x) & 0xFFF, D_1F800004->steer);
+            r = turnStep(D_1F800004->ways[D_1F800004->slot], -ratan2(z, x) & 0xFFF, D_1F800004->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
             D_1F800004->ways[D_1F800004->slot] = r;
             D_1F800004->hFC = angle + 0x400;
-            D_1F800004->move.vx += func_80025114(k) * speed;
-            D_1F800004->move.vz -= func_80025044(k) * speed;
+            D_1F800004->move.vx += rcos(k) * speed;
+            D_1F800004->move.vz -= rsin(k) * speed;
         } else {
             v.vx = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
             v.vy = 0;
@@ -10205,9 +10205,9 @@ void evFlyAngle(void) {
     D_1F800004->w38 |= 0x40;
     if (D_800E14B8[D_1F800004->pc + 1] != 1) {
         angle = scriptArg(2);
-        x = (((func_80025114(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + ((s16 *)&D_1F800004->x.w)[1];
-        z = -(((func_80025044(angle) * speed) / 16) * m) / 0x1000 + ((s16 *)&D_1F800004->z.w)[1];
-        y = (((func_80025044(scriptArg(4)) * speed) / 16) * (n << 13)) / 0x1000 + ((s16 *)&D_1F800004->y.w)[1];
+        x = (((rcos(angle) * speed) / 16) * (m = n * 2)) / 0x1000 + ((s16 *)&D_1F800004->x.w)[1];
+        z = -(((rsin(angle) * speed) / 16) * m) / 0x1000 + ((s16 *)&D_1F800004->z.w)[1];
+        y = (((rsin(scriptArg(4)) * speed) / 16) * (n << 13)) / 0x1000 + ((s16 *)&D_1F800004->y.w)[1];
         (D_1F800004->goals + D_1F800004->slot)->vx = x;
         (D_1F800004->goals + D_1F800004->slot)->vy = y;
         (D_1F800004->goals + D_1F800004->slot)->vz = z;
@@ -10215,7 +10215,7 @@ void evFlyAngle(void) {
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
             do { /* FAKE: only steer register allocation */
                 do {
-                    D_1F800004->angle = (-func_80027684(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
+                    D_1F800004->angle = (-ratan2(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
                 } while (0);
             } while (0);
         }
@@ -10273,7 +10273,7 @@ void objectWalkTo(s32 length) {
         (D_1F800004->goals + D_1F800004->slot)->vz = z;
         D_1F800004->pc += length;
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(z - ((s16 *)&D_1F800004->z.w)[1], x - ((s16 *)&D_1F800004->x.w)[1]) & 0xFFF) | 0x8000;
         }
         D_1F800004->goalAngles[D_1F800004->slot] = D_1F800004->angle;
         D_1F800004->ways[D_1F800004->slot] = D_1F800004->hFC + 0x400;
@@ -10294,13 +10294,13 @@ void objectWalkTo(s32 length) {
         if (D_1F800004->w270.bit.steers) {
             x = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
             z = D_1F800004->goals[D_1F800004->slot].vz - ((s16 *)&D_1F800004->z.w)[1];
-            r = turnStep(D_1F800004->ways[D_1F800004->slot], -func_80027684(z, x) & 0xFFF, D_1F800004->steer);
+            r = turnStep(D_1F800004->ways[D_1F800004->slot], -ratan2(z, x) & 0xFFF, D_1F800004->steer);
             angle = (s16)r;
             k = angle & 0xFFF;
             D_1F800004->ways[D_1F800004->slot] = r;
             D_1F800004->hFC = angle - 0x400;
-            D_1F800004->move.vx += func_80025114(k) * speed;
-            D_1F800004->move.vz -= func_80025044(k) * speed;
+            D_1F800004->move.vx += rcos(k) * speed;
+            D_1F800004->move.vz -= rsin(k) * speed;
         } else {
             v.vx = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
             v.vy = 0;
@@ -10341,7 +10341,7 @@ void objectWalkToObject(s32 length) {
         dx -= ((s16 *)&D_1F800004->x.w)[1];
         dz -= ((s16 *)&D_1F800004->z.w)[1];
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(dz, dx) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(dz, dx) & 0xFFF) | 0x8000;
         }
         d = length2(D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1], D_1F800004->goals[D_1F800004->slot].vz - ((s16 *)&D_1F800004->z.w)[1]) << 4;
         if (!(speed * 2 + (D_800E257C[n].radius + D_1F800004->radius * 16) < d)) {
@@ -10353,11 +10353,11 @@ void objectWalkToObject(s32 length) {
                 dx = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
                 t = D_1F800004->goals[D_1F800004->slot].vz - ((s16 *)&D_1F800004->z.w)[1];
                 dz = t;
-                t = D_1F800004->ways[D_1F800004->slot] = turnStep(D_1F800004->ways[D_1F800004->slot], -func_80027684(dz, dx) & 0xFFF, D_1F800004->steer);
+                t = D_1F800004->ways[D_1F800004->slot] = turnStep(D_1F800004->ways[D_1F800004->slot], -ratan2(dz, dx) & 0xFFF, D_1F800004->steer);
                 D_1F800004->hFC = t;
                 angle = t & 0xFFF;
-                D_1F800004->move.vx += func_80025114(angle) * speed;
-                D_1F800004->move.vz -= func_80025044(angle) * speed;
+                D_1F800004->move.vx += rcos(angle) * speed;
+                D_1F800004->move.vz -= rsin(angle) * speed;
             } else {
                 v.vx = D_1F800004->goals[D_1F800004->slot].vx - ((s16 *)&D_1F800004->x.w)[1];
                 v.vy = 0;
@@ -10483,7 +10483,7 @@ void evObjectTurnToObject(void) {
     s32 other = scriptArgObject(2);
 
     if (object != 0xFF) {
-        D_800E2508.objects[object].angle = (-func_80027684((D_800E2508.objects[other].z.w - D_800E2508.objects[object].z.w) >> 16, (D_800E2508.objects[other].x.w - D_800E2508.objects[object].x.w) >> 16) & 0xFFF) | 0x8000;
+        D_800E2508.objects[object].angle = (-ratan2((D_800E2508.objects[other].z.w - D_800E2508.objects[object].z.w) >> 16, (D_800E2508.objects[other].x.w - D_800E2508.objects[object].x.w) >> 16) & 0xFFF) | 0x8000;
         if (D_800E546C == 0) {
             D_800E2508.objects[object].w270.w |= 0x4000;
         }
@@ -10581,7 +10581,7 @@ void evTurnToObject(void) {
     s32 object = scriptArgObject(1);
 
     if (object != 0xFF) {
-        D_1F800004->angle = (-func_80027684((D_800E257C[object].z.w - D_1F800004->z.w) >> 16, (D_800E257C[object].x.w - D_1F800004->x.w) >> 16) & 0xFFF) | 0x8000;
+        D_1F800004->angle = (-ratan2((D_800E257C[object].z.w - D_1F800004->z.w) >> 16, (D_800E257C[object].x.w - D_1F800004->x.w) >> 16) & 0xFFF) | 0x8000;
         if (D_800E546C == 0) {
             D_1F800004->w270.w |= 0x4000;
         }
@@ -10816,7 +10816,7 @@ void evPartyControl(void) {
                         D_800E3A1C = 0;
                         D_800E561C = 0;
                     } else {
-                        D_1F800004->hF8 = -func_80027684(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F) & 0xFFF;
+                        D_1F800004->hF8 = -ratan2(0x7F - CONTROLLERS.first.stickY, CONTROLLERS.first.stickX - 0x7F) & 0xFFF;
                         if (D_800E3A1C >= 0x7D && (D_8007E6AC & 2)) {
                             if ((D_800E417E & 0x40) && (D_8007E6AC & 1)) {
                             walk:
@@ -10834,7 +10834,7 @@ void evPartyControl(void) {
                         }
                     }
                     if (!(CONTROLLERS.first.rightY >= 0x4C && CONTROLLERS.first.rightY <= 0xB4 && CONTROLLERS.first.rightX >= 0x4C && CONTROLLERS.first.rightX <= 0xB4)) {
-                        D_1F800004->angle = (-func_80027684(0x7F - CONTROLLERS.first.rightY, CONTROLLERS.first.rightX - 0x7F) & 0xFFF) | 0x8000;
+                        D_1F800004->angle = (-ratan2(0x7F - CONTROLLERS.first.rightY, CONTROLLERS.first.rightX - 0x7F) & 0xFFF) | 0x8000;
                     }
                 } else {
                     D_1F800004->hF8 = D_800E167C[(D_800E417E >> 12) ^ 0xF];
@@ -10853,7 +10853,7 @@ void evPartyControl(void) {
                     D_1F800004->hF8 |= 0x8000;
                 }
                 if (!(D_1F800004->hF8 & 0x8000) && flu != 0) {
-                    D_1F800004->hF8 = (D_1F800004->hF8 + ((func_80025044(D_800E6408) << 9) >> 12)) & 0xFFF;
+                    D_1F800004->hF8 = (D_1F800004->hF8 + ((rsin(D_800E6408) << 9) >> 12)) & 0xFFF;
                 }
                 if (!(D_1F800004->hF8 & 0x8000) || (D_1F800004->ground & 0x800)) {
                     if (D_1F800004->ground & 0x10000) {
@@ -10915,14 +10915,14 @@ void evPartyControl(void) {
                 z = D_800E2508.objects[D_800E3A50.leader].z.w;
                 x = (x >> 16) - (D_1F800004->x.w >> 16);
                 z = (z >> 16) - (D_1F800004->z.w >> 16);
-                angle = func_80027684(z, x) & 0xFFF;
+                angle = ratan2(z, x) & 0xFFF;
                 if ((((D_800E2508.objects[D_800E3A50.leader].angle & 0xFFF) + angle) & 0xFFF) > trail + 0x7FF) {
                     angle += 0x80;
                 } else {
                     angle -= 0x80;
                 }
-                x = -func_80025114(angle) << 11;
-                z = func_80025044(angle) << 11;
+                x = -rcos(angle) << 11;
+                z = rsin(angle) << 11;
                 x += D_800E2508.objects[D_800E3A50.leader].x.w;
                 y = D_800E2508.objects[D_800E3A50.leader].y.w;
                 z = D_800E2508.objects[D_800E3A50.leader].z.w - z;
@@ -10933,7 +10933,7 @@ void evPartyControl(void) {
                 D_1F800004->x.w += b.vx * speed;
                 D_1F800004->y.w += b.vy * speed;
                 D_1F800004->z.w += b.vz * speed;
-                D_1F800004->angle = D_1F800004->hF8 = -func_80027684(z, x) & 0xFFF;
+                D_1F800004->angle = D_1F800004->hF8 = -ratan2(z, x) & 0xFFF;
                 D_1F800004->angle = D_1F800004->hF8 = -angle & 0xFFF;
                 D_1F800004->w270.w |= 0x400;
                 D_1F800004->motion = D_1F800004->walkMotion;
@@ -10996,7 +10996,7 @@ void evPartyControl(void) {
                 D_1F800004->x.w += b.vx * speed;
                 D_1F800004->y.w += b.vy * speed;
                 D_1F800004->z.w += b.vz * speed;
-                D_1F800004->angle = D_1F800004->hF8 = -func_80027684(D_800E25B0[trail][point].z - (D_1F800004->z.w >> 16), D_800E25B0[trail][point].x - (D_1F800004->x.w >> 16)) & 0xFFF;
+                D_1F800004->angle = D_1F800004->hF8 = -ratan2(D_800E25B0[trail][point].z - (D_1F800004->z.w >> 16), D_800E25B0[trail][point].x - (D_1F800004->x.w >> 16)) & 0xFFF;
             done:
                 D_1F800004->triangle = triangle = D_800E25B0[trail][point].triangle;
                 D_1F800004->ground = D_800E2508.grounds[D_800E2508.triangles[triangle].ground];
@@ -12258,7 +12258,7 @@ void evTurnBeforeWalk(void) {
             z += D_1F800004->z.h.hi;
         }
         if (D_1F800004->scripts[D_1F800004->slot].keepAngle == 0 && D_1F800004->turnSpeed != 0) {
-            D_1F800004->angle = (-func_80027684(z - D_1F800004->z.h.hi, x - D_1F800004->x.h.hi) & 0xFFF) | 0x8000;
+            D_1F800004->angle = (-ratan2(z - D_1F800004->z.h.hi, x - D_1F800004->x.h.hi) & 0xFFF) | 0x8000;
         }
         D_1F800004->w270.w |= 0x6000;
     } else {
@@ -12555,9 +12555,9 @@ void evHeadSide(void) {
 
     if (!(D_1F800004->w38 & 0x4000)) {
         angle = (scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 5], 0x40) + D_1F800004->hFC + 0x400) & 0xFFF;
-        v.vx = (func_80025114(angle) << 12) >> 12;
+        v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 5], 0x80);
-        v.vz = -(func_80025044(angle) << 12) >> 12;
+        v.vz = -(rsin(angle) << 12) >> 12;
         D_1F800004->actor->look.vx = v.vx;
         D_1F800004->actor->look.vy = v.vy;
         D_1F800004->actor->look.vz = v.vz;
@@ -12591,9 +12591,9 @@ void evObjectHeadSide(void) {
     i = scriptArgObject(6);
     if (i != 0xFF && !(D_800E2508.objects[i].w38 & 0x4000)) {
         angle = (scriptArgFlag(3, D_800E14B8[D_1F800004->pc + 5], 0x40) + D_800E2508.objects[i].hFC + 0x400) & 0xFFF;
-        v.vx = (func_80025114(angle) << 12) >> 12;
+        v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 5], 0x80);
-        v.vz = -(func_80025044(angle) << 12) >> 12;
+        v.vz = -(rsin(angle) << 12) >> 12;
         D_800E2508.objects[i].actor->look.vx = v.vx;
         D_800E2508.objects[i].actor->look.vy = v.vy;
         D_800E2508.objects[i].actor->look.vz = v.vz;
@@ -12626,9 +12626,9 @@ void evHeadUpDown(void) {
 
     if (!(D_1F800004->w38 & 0x4000)) {
         angle = (D_1F800004->hFC + 0x400) & 0xFFF;
-        v.vx = (func_80025114(angle) << 12) >> 12;
+        v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
-        v.vz = -(func_80025044(angle) << 12) >> 12;
+        v.vz = -(rsin(angle) << 12) >> 12;
         D_1F800004->actor->look.vx = v.vx;
         D_1F800004->actor->look.vy = v.vy;
         D_1F800004->actor->look.vz = v.vz;
@@ -12662,9 +12662,9 @@ void evObjectHeadUpDown(void) {
     i = scriptArgObject(4);
     if (i != 0xFF && !(D_800E2508.objects[i].w38 & 0x4000)) {
         angle = (D_800E2508.objects[i].hFC + 0x400) & 0xFFF;
-        v.vx = (func_80025114(angle) << 12) >> 12;
+        v.vx = (rcos(angle) << 12) >> 12;
         v.vy = scriptArgFlag(1, D_800E14B8[D_1F800004->pc + 3], 0x80);
-        v.vz = -(func_80025044(angle) << 12) >> 12;
+        v.vz = -(rsin(angle) << 12) >> 12;
         D_800E2508.objects[i].actor->look.vx = v.vx;
         D_800E2508.objects[i].actor->look.vy = v.vy;
         D_800E2508.objects[i].actor->look.vz = v.vz;
@@ -14013,7 +14013,7 @@ void windowsInit(void) {
     }
     windowWhiteClutMake();
     for (i = 0; i < 4; i++) {
-        func_80011574(&D_800E6510[i]);
+        SetPolyFT4(&D_800E6510[i]);
         D_800E6510[i].r0 = 0x80;
         D_800E6510[i].g0 = 0x80;
         D_800E6510[i].b0 = 0x80;
@@ -15638,13 +15638,13 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     D_800E4190[window]->light = 0x7F;
     D_800E4190[window]->facePlace = place;
     q = &D_800E4190[window]->facePoly;
-    func_80011574(q);
+    SetPolyFT4(q);
     q->r0 = 0;
     q->g0 = 0;
     q->b0 = 0;
     q->tpage = GetTPage(1, 1, 0x300, 0);
     q->clut = GetClut(0, place + 0xF3);
-    func_80011474(q, 1);
+    SetSemiTrans(q, 1);
     D_800E4190[window]->faceU = (place & 1) << 6;
     D_800E4190[window]->faceV = (place >> 1) << 6;
     rc.x = 0;
@@ -15670,14 +15670,14 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
     }
     D_800E257C[D_800E6474].answer = 0xFF;
     for (j = 0; j < n; j++) {
-        func_80011614(&D_800E4190[window]->letters[j]);
+        SetSprt(&D_800E4190[window]->letters[j]);
         (D_800E4190[window]->letters + j)->r0 = 0;
         (D_800E4190[window]->letters + j)->g0 = 0;
         (D_800E4190[window]->letters + j)->b0 = 0;
         D_800E4190[window]->w2C[j] = 0;
         (D_800E4190[window]->letters + j)->w = (D_800E4190[window]->letters + j)->h = 0xB;
         if (flags & 0x300) {
-            func_80011474(&D_800E4190[window]->letters[j], 1);
+            SetSemiTrans(&D_800E4190[window]->letters[j], 1);
         }
     }
     width += 8;
@@ -15693,13 +15693,13 @@ void fieldWindowOpen(s16 window, s16 text, s16 x, s16 y, s16 columns, s16 rows, 
         (D_800E4190[window]->frame + i)->texWindow.y = D_800E1DC4[j + 1];
         (D_800E4190[window]->frame + i)->texWindow.w = D_800E1DC4[j + 2];
         (D_800E4190[window]->frame + i)->texWindow.h = D_800E1DC4[j + 3];
-        func_80011574(&(D_800E4190[window]->frame + i)->poly);
+        SetPolyFT4(&(D_800E4190[window]->frame + i)->poly);
         (D_800E4190[window]->frame + i)->poly.r0 = 0;
         (D_800E4190[window]->frame + i)->poly.g0 = 0;
         (D_800E4190[window]->frame + i)->poly.b0 = 0;
         D_800E4190[window]->frame[i].poly.clut = GetClut(0x100, 0xFD);
         D_800E4190[window]->frame[i].poly.tpage = GetTPage(1, 1, 0x380, 0);
-        func_80011474(&(D_800E4190[window]->frame + i)->poly, 1);
+        SetSemiTrans(&(D_800E4190[window]->frame + i)->poly, 1);
         px = 0;
         dh = 0;
         dw = 0;
@@ -16157,7 +16157,7 @@ void keyItemListCheck(void) {
 /* End the effect that belongs to the movie. */
 void movieEffectEnd(void) {
     if (D_800E1E50 != 0) {
-        func_80029F58(D_800E1E50);
+        timelineEnd(D_800E1E50);
     }
 }
 
@@ -16174,7 +16174,7 @@ void movieEffectStart(void) {
     D_800E1E50 = res;
     if (res != 0) {
         D_1F800010 = 4;
-        func_8002A200(resourceData(res), res->name);
+        timelineStartNow(resourceData(res), res->name);
     }
 }
 
@@ -16184,9 +16184,9 @@ void movieEffectAgain(void) {
 
     if (D_800E1E50 != 0) {
         D_1F800010 = 4;
-        while ((task = taskFindNext(task, func_8002A300)) != 0) {
+        while ((task = taskFindNext(task, timelineFrame)) != 0) {
             if (((void **)task)[1] == resourceData(D_800E1E50)) {
-                func_8002A300(task);
+                timelineFrame(task);
             }
         }
     }
@@ -16923,9 +16923,9 @@ void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) 
     for (i = 0; i < 5; i++) {
         strip = D_800E4940[n].strips[i];
         corners = D_800E4940[n].corners[i];
-        func_80011574(strip);
+        SetPolyFT4(strip);
         strip2 = strip + 1;
-        func_80011574(strip2);
+        SetPolyFT4(strip2);
         corners[0].vx = i * 0x40 - 0xA0;
         corners[0].vy = -0x78;
         corners[0].vz = 0;
@@ -16953,7 +16953,7 @@ void screenCopySetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n) 
         strip->r0 = 0x80;
         strip->g0 = 0x80;
         strip->b0 = 0x80;
-        func_80011474(strip, abe);
+        SetSemiTrans(strip, abe);
         if (i == 4) {
             strip->u0 = 0;
             strip->v0 = 0;
@@ -17012,9 +17012,9 @@ void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n)
     for (i = 0; i < 5; i++) {
         strip = D_800E41E0[n].strips[i];
         corners = D_800E41E0[n].corners[i];
-        func_80011574(strip);
+        SetPolyFT4(strip);
         strip2 = strip + 1;
-        func_80011574(strip2);
+        SetPolyFT4(strip2);
         corners[0].vx = i * 0x40 - 0xA0;
         corners[0].vy = -0x78;
         corners[0].vz = 0;
@@ -17042,7 +17042,7 @@ void screenCopy2SetUp(s32 abe, s32 blend, s32 x0, s32 y0, s32 x1, s32 y1, s32 n)
         strip->r0 = 0x80;
         strip->g0 = 0x80;
         strip->b0 = 0x80;
-        func_80011474(strip, abe);
+        SetSemiTrans(strip, abe);
         if (i == 4) {
             strip->u0 = 0;
             strip->v0 = 0;

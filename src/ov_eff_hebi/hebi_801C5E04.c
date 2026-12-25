@@ -55,7 +55,7 @@ void func_801C5F0C(void) {
     D_801C61C4 = buf;
     fileLoad(8, buf, 0);
     func_80029C68(D_801C61C8);
-    func_8002A228(0x74696E69);
+    timelineStartByName(0x74696E69);
 }
 
 void func_801C5F7C(void) {

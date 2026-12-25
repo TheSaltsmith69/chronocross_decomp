@@ -463,11 +463,11 @@ void func_801C7188(void) {
             D_801C86E0.vz = 0;
             D_801C86C0.vy = 0xB00;
             D_801C86D0.vz >>= 3;
-            D_801C8630.vy += (func_80025044(D_801C86C0.vy) * 1500) >> 12;
+            D_801C8630.vy += (rsin(D_801C86C0.vy) * 1500) >> 12;
         }
         break;
     case 4:
-        r = func_80025044(D_801C86C0.vy);
+        r = rsin(D_801C86C0.vy);
         D_801C86C0.vy = 0x190000;
         D_801C86D0.vy = 0x258;
         D_801C8630.vy += -(r * 1500) >> 12;
@@ -514,12 +514,12 @@ void func_801C75B0(void)
     s32 u;
     m = q->actor;
     a = m->rot.vy;
-    k = func_80025044(a);
+    k = rsin(a);
     t = k;
-    u = func_80025114(a);
+    u = rcos(a);
     k = -0x320;
     x = ((u + t) * k) >> 12;
-    z = ((func_80025114(a) - func_80025044(a)) * k) >> 12;
+    z = ((rcos(a) - rsin(a)) * k) >> 12;
     D_801C8630.vx = x + (m->pos.vx >> 12);
     D_801C8630.vy = m->pos.vy >> 12;
     D_801C8630.vz = z + (m->pos.vz >> 12);
@@ -681,7 +681,7 @@ void func_801C797C(void) {
         a.vy = D_801C86E0.vy * D_801C85EC;
         a.vz = D_801C86E0.vz * D_801C85EC;
         p.vx = D_801C8630.vx;
-        p.vy = D_801C8630.vy + (-(func_80025044(D_801C86C0.vy) * 1500) >> 12);
+        p.vy = D_801C8630.vy + (-(rsin(D_801C86C0.vy) * 1500) >> 12);
         p.vz = D_801C8630.vz;
         func_801C6FA4(&D_801C86A0, &a, &p);
         for (i = 0; i < 4; i++) {

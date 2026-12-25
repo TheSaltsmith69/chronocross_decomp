@@ -16,7 +16,7 @@ double __subdf3(double x, double y) {
         return __negdf2_hEA590(b);
     }
     b.w.hi ^= 0x80000000;
-    return func_800188B4(x, b.d);
+    return __adddf3(x, b.d);
 }
 __asm__(".word 0"); /* padding between the library's objects */
 

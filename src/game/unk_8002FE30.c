@@ -28,8 +28,8 @@ extern s16 D_80062E40[];              /* the font, a TIM */
 char *strcpy(char *dst, const char *src);
 u32 strlen(const char *s);
 s32 atoi(char *s);
-void func_800115D4(void *p);          /* start a SPRT_8 */
-void func_80011694(void *p);          /* start a TILE */
+void SetSprt8(void *p);               /* start a SPRT_8 */
+void SetTile(void *p);                /* start a TILE */
 s32 func_8031BA1C(s32 fd, void *src, s32 size);  /* write to a file on the PC */
 void dbgPuts(char *str);
 
@@ -193,7 +193,7 @@ void dbgPrintf(char *fmt, ...) {
             case 'D':
             case 'd':
                 v = nextArg(s32);
-                func_80029AA4(v, buf, 8, 0, '0');
+                numberToText(v, buf, 8, 0, '0');
                 s = buf + 1;
                 v = buf[0];
                 q = out;
@@ -283,8 +283,8 @@ void dbgPuts(char *str) {
                     p = (TextPrim *)D_8007EE18;
                     D_8007EE18 = (u8 *)(p + 1);
                 }
-                func_800115D4(p);
-                func_80011474(p, 0);
+                SetSprt8(p);
+                SetSemiTrans(p, 0);
                 p->s.r0 = D_8007EC1C.r;
                 p->s.g0 = D_8007EC1C.g;
                 p->s.b0 = D_8007EC1C.b;
@@ -332,7 +332,7 @@ void dbgPuts(char *str) {
                 if (D_8006B1F0 == 0) {
                     nextTextPacket(q, sizeof(TextPrim))
                     *q = *p;
-                    func_800114A4(q, 0);
+                    SetShadeTex(q, 0);
                     q->s.r0 = 0;
                     q->s.g0 = 0;
                     q->s.b0 = 0;
@@ -342,8 +342,8 @@ void dbgPuts(char *str) {
                 }
                 if (D_8006B1F0 != 0) {
                     nextTextPacket(q, sizeof(TextPrim))
-                    func_80011694(q);
-                    func_80011474(q, 1);
+                    SetTile(q);
+                    SetSemiTrans(q, 1);
                     q->t.r0 = 0x60;
                     q->t.g0 = 0x60;
                     q->t.b0 = 0x60;
@@ -659,9 +659,9 @@ void cameraScriptStep(CameraTask *o) {
         v2.vz = D_8006B214.vz;
         Square0(&v2, &sq);
         if (SquareRoot0(sq.vx + sq.vz) > 0x1800) {
-            at = func_80027684(D_8006B214.vz, D_8006B214.vx);
-            D_8006B214.vx = (func_80025114(at) * 0x1800) / 4096;
-            D_8006B214.vz = (func_80025044(at) * 0x1800) / 4096;
+            at = ratan2(D_8006B214.vz, D_8006B214.vx);
+            D_8006B214.vx = (rcos(at) * 0x1800) / 4096;
+            D_8006B214.vz = (rsin(at) * 0x1800) / 4096;
         }
     }
     pathAt(o->at, t, &v);
@@ -954,7 +954,7 @@ void cameraLook(void) {
     d.vy = D_8006B21C.vy - D_8006B214.vy;
     d.vz = D_8006B21C.vz - D_8006B214.vz;
     x = -d.vx;
-    rot.vy = func_80027684(x, -d.vz);
+    rot.vy = ratan2(x, -d.vz);
     rot.vx = 0;
     rot.vz = D_8006B22C * 4;
     RotMatrix(&rot, &m);
@@ -1092,7 +1092,7 @@ Actor *charPlace(MATRIX *m, s32 who, s32 part) {
                 rotate(&r, m, 0, o->rot.vy, 0)     /* bug: nothing has set o */
                 ret = o;
             } else {
-                rotate(&r, m, 0, -func_80027684(e->vz >> 4, e->vx >> 4), 0)
+                rotate(&r, m, 0, -ratan2(e->vz >> 4, e->vx >> 4), 0)
                 m->t[0] = high(e->x);
                 m->t[1] = high(e->y);
                 m->t[2] = high(e->z);
@@ -1273,13 +1273,13 @@ Actor *charPlaceBetween(MATRIX *m, s32 who, s32 part, s32 who2, s32 part2, s32 a
     Square0(&d, &sq);
     len = SquareRoot0(sq.vx + sq.vz);
     rot.vx = 0;
-    rot.vy = -func_80027684(d.vz, d.vx);
-    rot.vz = func_80027684(d.vy, (len << 1) >> 1);
+    rot.vy = -ratan2(d.vz, d.vx);
+    rot.vz = ratan2(d.vy, (len << 1) >> 1);
     RotMatrix(&rot, m);
     if (rot.vz & 0x3FF) {
         rot.vz++;
     }
-    s = (len << 13) / func_80025114(rot.vz);
+    s = (len << 13) / rcos(rot.vz);
     scale.vy = 0x1000;
     a.vx += b.vx;
     a.vy += b.vy;
@@ -1984,7 +1984,7 @@ Particle *particleMakeAll(ParticleGen *gen) {
             charPlaceBetween(&D_8007EDC0, k->who, k->part, k->who2, k->part2, 0);
         } else {
             rot.vx = 0;
-            rot.vy = -func_80027684(o->vz >> 4, o->vx >> 4);
+            rot.vy = -ratan2(o->vz >> 4, o->vx >> 4);
             rot.vz = 0;
             RotMatrix(&rot, &D_8007EDC0);
         }
@@ -2668,7 +2668,7 @@ Particle *particleMake(ParticleGen *a) {
                 break;
             }
             MatrixNormal(mt, &m);
-            o->h5E += func_80027684(m.m[2][2], m.m[2][0]);
+            o->h5E += ratan2(m.m[2][2], m.m[2][0]);
             break;
         case PTC_SOUTAI_ROT2:
             if (mt != 0) {
@@ -2679,7 +2679,7 @@ Particle *particleMake(ParticleGen *a) {
                 }
                 charPlace(&m, q[2], q[3]);
                 if (q[4] == 0) {
-                    o->h5E += func_80027684(m.m[2][2], m.m[2][0]);
+                    o->h5E += ratan2(m.m[2][2], m.m[2][0]);
                 } else {
                     s.vx = m.t[0];
                     s.vy = m.t[1];
@@ -2688,9 +2688,9 @@ Particle *particleMake(ParticleGen *a) {
                     v.vx = m.t[0] - s.vx;
                     v.vy = m.t[1] - s.vy;
                     v.vz = m.t[2] - s.vz;
-                    o->h5E -= func_80027684(v.vz, v.vx);
+                    o->h5E -= ratan2(v.vz, v.vx);
                     Square0(&v, &v);
-                    o->h60 += func_80027684(m.t[1] - s.vy, SquareRoot0(v.vx + v.vz));
+                    o->h60 += ratan2(m.t[1] - s.vy, SquareRoot0(v.vx + v.vz));
                 }
                 break;
             }
@@ -2699,8 +2699,8 @@ Particle *particleMake(ParticleGen *a) {
             if (mt == 0) break;
         turn:
             MatrixNormal(mt, &m);
-            o->h5E += func_80027684(m.m[2][2], m.m[2][0]);
-            o->h60 -= func_80027684(m.m[1][0], m.m[1][1]);
+            o->h5E += ratan2(m.m[2][2], m.m[2][0]);
+            o->h60 -= ratan2(m.m[1][0], m.m[1][1]);
             break;
         case PTC_RGB:
             o->v68.v[0] = k->v[0];
@@ -2946,9 +2946,9 @@ static inline void coverScreen(u32 *ot, CVECTOR *c, s32 blend) {
     POLY_F4 *p = (POLY_F4 *)D_1F800014;
 
     D_1F800014 = (u8 *)(p + 1);
-    func_80011554(p);
+    SetPolyF4(p);
     if (blend != 0) {
-        func_80011474(p, 1);
+        SetSemiTrans(p, 1);
         blend--;
     }
     p->r0 = c->r;
@@ -3322,7 +3322,7 @@ void particleMoveSync(Particle *o) {
     Particle *n;
 
     rot.vx = 0;
-    rot.vy = -func_80027684(o->vz >> 4, o->vx >> 4);
+    rot.vy = -ratan2(o->vz >> 4, o->vx >> 4);
     rot.vz = 0;
     RotMatrix(&rot, &m);
     m.t[0] = o->x >> 16;
@@ -3577,7 +3577,7 @@ typedef struct {
     s16 x1, y1;
 } LINE_G2;
 extern SVECTOR *D_8006B2F4[];         /* corners of a square */
-void func_800116D4(void *p);          /* start a LINE_G2 */
+void SetLineG2(void *p);              /* start a LINE_G2 */
 s32 RotTransPers3(SVECTOR *v0, SVECTOR *v1, SVECTOR *v2, s32 *sxy0, s32 *sxy1, s32 *sxy2, s32 *p, s32 *flag);
 
 /* Queue a copy inside the video memory. */
@@ -3662,9 +3662,9 @@ void particleDrawByName(Particle *o) {
         if ((u8)out == 0) {
             p = (void *)D_1F800014;
             D_1F800014 += sizeof(POLY_F4);
-            func_80011554(p);
+            SetPolyF4(p);
             if (o->flags & 7) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             p->f.r0 = o->color.r;
             p->f.g0 = o->color.g;
@@ -3682,9 +3682,9 @@ void particleDrawByName(Particle *o) {
         if ((u8)out == 0) {
             p = (void *)D_1F800014;
             D_1F800014 += sizeof(LINE_G2);
-            func_800116D4(p);
+            SetLineG2(p);
             if (o->flags & 7) {
-                func_80011474(p, 1);
+                SetSemiTrans(p, 1);
             }
             p->l.r0 = o->color.r;
             p->l.g0 = o->color.g;
@@ -3752,11 +3752,11 @@ void particleDrawActor(ParticleEx *arg) {
                     Square0(&v, &sq);
                     flat = SquareRoot0(sq.vx + sq.vz);
                     rot.vx = 0;
-                    rot.vy = -func_80027684(v.vz, v.vx);
+                    rot.vy = -ratan2(v.vz, v.vx);
                     if (forward(o) & 2) {
                         rot.vz = 0;
                     } else {
-                        rot.vz = func_80027684(v.vy, flat);
+                        rot.vz = ratan2(v.vy, flat);
                     }
                     RotMatrix(&rot, &m);
                     D_800A1258 = &m;
@@ -3890,7 +3890,7 @@ void particleDrawModel(Particle *arg) {
             camera = *D_8007ED6C;
             if (e->draw.b.facing) {
                 rot.vx = 0;
-                rot.vy = func_80027684(camera.m[2][0], camera.m[2][2]) & 0xFFF;
+                rot.vy = ratan2(camera.m[2][0], camera.m[2][2]) & 0xFFF;
                 rot.vz = 0;
                 RotMatrix(&rot, &turn);
                 MulMatrix(&camera, &turn);
@@ -4192,7 +4192,7 @@ s32 pictureDraw(u32 *ot, void *file, s32 n, s32 blend, u32 color, s32 depth, u8 
     return 1;
 }
 
-void func_80029F04(void);
+void timelinesEndAll(void);
 void genResetAll(void);
 
 /* Everything about effects as at the start of a battle. */
@@ -4214,7 +4214,7 @@ void effectsReset(void) {
     }
     genResetAll();
     cameraScriptEndAll();
-    func_80029F04();
+    timelinesEndAll();
     D_8007EDEC.r = 0;
     D_8007EDEC.g = 0;
     D_8007EDEC.b = 0;
@@ -4329,7 +4329,7 @@ static inline s32 waveNow(ParticleGen *g, Wave *w) {
     s32 v;
 
     if (w->speed != 0) {
-        v = func_80025044(((u16)g->time & 0xFFF) * w->speed + w->phase) * w->size * 16;
+        v = rsin(((u16)g->time & 0xFFF) * w->speed + w->phase) * w->size * 16;
     } else {
         v = 0;
     }
@@ -5119,11 +5119,11 @@ void particleTurnForward(Particle *o) {
     Square0(&v, &sq);
     flat = SquareRoot0(sq.vx + sq.vz);
     rot.vx = 0;
-    rot.vy = -func_80027684(v.vz, v.vx);
+    rot.vy = -ratan2(v.vz, v.vx);
     if ((o->flags >> PF_FORWARD) & 2) {
         rot.vz = 0;
     } else {
-        rot.vz = func_80027684(v.vy, flat);
+        rot.vz = ratan2(v.vy, flat);
     }
     RotMatrix(&rot, &m);
     MulMatrix0(&m, &o->m, &o->m);
@@ -5134,7 +5134,7 @@ s32 waveValue(Wave *w, ParticleGen *g) {
     s32 r = 0;
 
     if (w->speed != 0) {
-        r = func_80025044(((u16)g->time & 0xFFF) * w->speed + w->phase) * w->size * 16;
+        r = rsin(((u16)g->time & 0xFFF) * w->speed + w->phase) * w->size * 16;
     }
     return r;
 }

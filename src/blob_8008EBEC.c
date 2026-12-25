@@ -2529,13 +2529,13 @@ void rotToDirection(VECTOR *v, SVECTOR *rot) {
     MATRIX m;
     VECTOR r;
 
-    rot->vx = -func_80027684(v->vz, v->vy);
+    rot->vx = -ratan2(v->vz, v->vy);
     rot->vy = 0;
     rot->vz = 0;
     RotMatrix(rot, &m);
     ApplyMatrixLV(&m, v, &r);
     rot->vx = -rot->vx;
-    rot->vz = -func_80027684(r.vx, r.vy);
+    rot->vz = -ratan2(r.vx, r.vy);
 }
 
 #define ABS(n) ((n) < 0 ? -(n) : (n))
@@ -3493,8 +3493,8 @@ void actorGetSidePos(Actor *a, u32 side, VECTOR *pos) {
 
 /* A point of an oval on the ground that is turned. */
 void ovalPoint(s32 rx, s32 rz, s32 turn, s32 angle, VECTOR *pos) {
-    pos->vx = rx * (func_80025114(turn) * func_80025114(angle) >> 12) - rz * (func_80025044(turn) * func_80025044(angle) >> 12);
-    pos->vz = rx * (func_80025044(turn) * func_80025114(angle) >> 12) + rz * (func_80025114(turn) * func_80025044(angle) >> 12);
+    pos->vx = rx * (rcos(turn) * rcos(angle) >> 12) - rz * (rsin(turn) * rsin(angle) >> 12);
+    pos->vz = rx * (rsin(turn) * rcos(angle) >> 12) + rz * (rcos(turn) * rsin(angle) >> 12);
     pos->vy = 0;
 }
 
@@ -4134,7 +4134,7 @@ s32 scriptSine(Actor *a) {
     s16 *arg = a->args;
     s16 *v = scriptVar(a, arg[2]);
 
-    *v = func_80025044(arg[1] & 0xFFF);
+    *v = rsin(arg[1] & 0xFFF);
     return 3;
 }
 
@@ -4143,7 +4143,7 @@ s32 scriptCosine(Actor *a) {
     s16 *arg = a->args;
     s16 *v = scriptVar(a, arg[2]);
 
-    *v = func_80025114(arg[1] & 0xFFF);
+    *v = rcos(arg[1] & 0xFFF);
     return 3;
 }
 
@@ -4152,7 +4152,7 @@ s32 scriptAngle(Actor *a) {
     s16 *arg = a->args;
     s16 *v = scriptVar(a, arg[3]);
 
-    *v = func_80027684(arg[2], arg[1]);
+    *v = ratan2(arg[2], arg[1]);
     return 4;
 }
 

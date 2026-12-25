@@ -2,7 +2,7 @@
 
 extern s16 D_80064598[];
 /* Cosine of any angle (0x1000 is a full turn), from the sine table. */
-s32 func_80025114(s32 a) {
+s32 rcos(s32 a) {
     if (a < 0) {
         a = -a;
     }

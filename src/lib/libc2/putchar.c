@@ -5,15 +5,15 @@ extern s8 D_80063CA1_h04B4[] asm("D_80063CA1");
 extern s32 D_80063D34_h04B4 asm("D_80063D34");
 extern char D_8006CE40_h04B4[] asm("D_8006CE40");
 extern void write_h04B4(s32, char *, s32) asm("write");
-void func_800104B4(char c) {
+void putcharBuffered(char c) {
     switch (c) {
     case '\n':
-        func_800104B4('\r');
+        putcharBuffered('\r');
         D_80063D30_h04B4 = 0;
         break;
     case '\t':
         do {
-            func_800104B4(' ');
+            putcharBuffered(' ');
         } while (D_80063D30_h04B4 & 7);
         return;
     default:
@@ -37,7 +37,7 @@ void func_800104B4(char c) {
 extern s32 D_80063D34;
 extern u8 D_8006CE40[];
 s32 write(s32, void *, s32);
-void func_800105B0(void) {
+void putcharFlush(void) {
     if (D_80063D34 > 0) {
         write(1, D_8006CE40, D_80063D34);
         D_80063D34 = 0;
@@ -45,7 +45,7 @@ void func_800105B0(void) {
 }
 
 typedef struct { s32 a; } Up_h05EC;
-extern void func_800104B4_h05EC(char) asm("func_800104B4");
+extern void putcharBuffered_h05EC(char) asm("putcharBuffered");
 extern s32 write_h05EC(s32, u8 *, s32) asm("write");
 extern s32 D_80063D30_h05EC asm("D_80063D30");
 extern s8 D_80063CA1_h05EC[] asm("D_80063CA1");
@@ -54,12 +54,12 @@ extern u8 D_8006CE40_h05EC[] asm("D_8006CE40");
 static __inline__ void put(char c) {
     switch (c) {
     case '\n':
-        func_800104B4_h05EC('\r');
+        putcharBuffered_h05EC('\r');
         D_80063D30_h05EC = 0;
         break;
     case '\t':
         do {
-            func_800104B4_h05EC(' ');
+            putcharBuffered_h05EC(' ');
         } while (D_80063D30_h05EC & 7);
         return;
     default:
@@ -80,7 +80,7 @@ static __inline__ void flush(void) {
         D_80063D34_h05EC = 0;
     }
 }
-void func_800105EC(char c) {
+void putchar(char c) {
     put(c);
     flush();
 }

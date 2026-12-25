@@ -125,7 +125,7 @@ void groundDrawFlat(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         *(CVECTOR *)&p->r0 = o[0];
         setPolyFT3(p);
         if (h1 & 0xFFFF) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         setABR(p, h2);
         {
@@ -181,7 +181,7 @@ void groundDrawShaded(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         setPolyGT3(p);
         AddPrim(&ot[otz] + d, p);
         if (h1) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         setABR(p, h2);
         p++;
@@ -235,7 +235,7 @@ void groundDrawShadedFog(SVECTOR *v, u16 n, ModelGT3 *f, u32 *ot) {
         setPolyGT3(p);
         AddPrim(&ot[otz] + d, p);
         if (h1) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         setABR(p, h2);
         p++;
@@ -287,7 +287,7 @@ void groundDrawFlatFog(SVECTOR *v, u16 n, ModelFT3 *f, u32 *ot) {
         setPolyGT3(p);
         AddPrim(&ot[otz] + d, p);
         if (h1) {
-            func_80011474(p, 1);
+            SetSemiTrans(p, 1);
         }
         setABR(p, h2);
         p++;
@@ -409,7 +409,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         AddPrim(ot + z + pri, p);
                         setABR(p, abr);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         p++;
                     }
@@ -423,7 +423,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         AddPrim(ot + z + pri, p);
                         setABR(p, abr);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         p++;
                     }
@@ -437,7 +437,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         AddPrim(ot + z + pri, p);
                         setABR(p, abr);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         p++;
                     }
@@ -450,7 +450,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT4(p);
                         AddPrim(ot + z + pri, p);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         setABR(p, abr);
                         p++;
@@ -467,7 +467,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -483,7 +483,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -499,7 +499,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -515,7 +515,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -529,7 +529,7 @@ void groundDrawCells(GroundCell *cells, u32 *ot, s16 *box) {
                     setPolyGT4(p);
                     AddPrim(ot + z + pri, p);
                     if (semi) {
-                        func_80011474(p, 1);
+                        SetSemiTrans(p, 1);
                     }
                     setABR(p, abr);
                     p++;
@@ -670,7 +670,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT4(p);
                         AddPrim(ot + z + pri, p);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         setABR(p, abr);
                         p++;
@@ -684,7 +684,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT4(p);
                         AddPrim(ot + z + pri, p);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         setABR(p, abr);
                         p++;
@@ -698,7 +698,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT4(p);
                         AddPrim(ot + z + pri, p);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         setABR(p, abr);
                         p++;
@@ -712,7 +712,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT4(p);
                         AddPrim(ot + z + pri, p);
                         if (semi) {
-                            func_80011474(p, 1);
+                            SetSemiTrans(p, 1);
                         }
                         setABR(p, abr);
                         p++;
@@ -729,7 +729,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -745,7 +745,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -761,7 +761,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -777,7 +777,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                         setPolyGT3(t);
                         AddPrim(ot + z + pri, t);
                         if (semi) {
-                            func_80011474(t, 1);
+                            SetSemiTrans(t, 1);
                         }
                         setABR(t, abr);
                     }
@@ -796,7 +796,7 @@ void groundDrawCellsFog(GroundCell *cells, u32 *ot, s16 *box) {
                     setPolyGT4(p);
                     AddPrim(ot + z + pri, p);
                     if (semi) {
-                        func_80011474(p, 1);
+                        SetSemiTrans(p, 1);
                     }
                     setABR(p, abr);
                     p++;
@@ -923,7 +923,7 @@ void groundDrawCellsFine(GroundCell *cells, u32 *ot, s16 *box) {
                     setPolyGT4(p);
                     AddPrim(ot + z + pri, p);
                     if (semi) {
-                        func_80011474(p, 1);
+                        SetSemiTrans(p, 1);
                     }
                     setABR(p, abr);
                     p++;
@@ -1065,7 +1065,7 @@ void groundDrawCellsFineFog(GroundCell *cells, u32 *ot, s16 *box) {
                     setPolyGT4(p);
                     AddPrim(ot + z + pri, p);
                     if (semi) {
-                        func_80011474(p, 1);
+                        SetSemiTrans(p, 1);
                     }
                     setABR(p, abr);
                     p++;
@@ -1330,7 +1330,7 @@ void numberShow(BattleChar *c) {
             q->ground = wait;
         }
     } else if (n != 0xFFFF) {
-        func_80029AA4(n, digits, 4, 0, 0);
+        numberToText(n, digits, 4, 0, 0);
         if (D_800D868C != 0) {
             wait = numberFindPlace(c, &v, digits[0]);
         }
@@ -1522,8 +1522,8 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     if (t == o) {
         actorAttachPoint(o, 2, &p, &m);
         do { /* FAKE */
-            p.vz += (func_80025114(o->rot.vy + 0x800) * 0x900) / 4096;
-            p.vx += (func_80025044(o->rot.vy + 0x800) * 0x900) / 4096;
+            p.vz += (rcos(o->rot.vy + 0x800) * 0x900) / 4096;
+            p.vx += (rsin(o->rot.vy + 0x800) * 0x900) / 4096;
         } while (0);
     } else {
         actorAttachPoint(o, 2, &p, &m);
@@ -1533,9 +1533,9 @@ void cameraLookFromTo(BattleChar *a, BattleChar *b, s32 speed) {
     d.vz = q.vz - p.vz;
     Square0(&d, &e);
     if (SquareRoot0(e.vx + e.vy + e.vz) < 0xA00) {
-        r = func_80027684(p.vz - q.vz, p.vx - q.vx);
-        p.vx = q.vx + func_80025114(r) * 0x900 / 4096;
-        p.vz = q.vz + func_80025044(r) * 0x900 / 4096;
+        r = ratan2(p.vz - q.vz, p.vx - q.vx);
+        p.vx = q.vx + rcos(r) * 0x900 / 4096;
+        p.vz = q.vz + rsin(r) * 0x900 / 4096;
     }
     if (speed != 0) {
         cameraMoveTo(&p, &q, 0x200, speed);
@@ -1591,9 +1591,9 @@ void fightersFaceEachOther(void) {
         }
         k = c->actor;
         if (a.vz == k->pos.vz >> 12 && a.vx == k->pos.vx >> 12) {
-            k->rot.vy = -func_80027684(-a.vz, -a.vx) - 0x400;
+            k->rot.vy = -ratan2(-a.vz, -a.vx) - 0x400;
         } else {
-            k->rot.vy = -func_80027684(a.vz - (k->pos.vz >> 12), a.vx - (k->pos.vx >> 12)) - 0x400;
+            k->rot.vy = -ratan2(a.vz - (k->pos.vz >> 12), a.vx - (k->pos.vx >> 12)) - 0x400;
         }
     }
     for (i = 0;; i++) {
@@ -1603,9 +1603,9 @@ void fightersFaceEachOther(void) {
         }
         k = c->actor;
         if (b.vz == k->pos.vz >> 12 && b.vx == k->pos.vx >> 12) {
-            k->rot.vy = -func_80027684(-b.vz, -b.vx) - 0x400;
+            k->rot.vy = -ratan2(-b.vz, -b.vx) - 0x400;
         } else {
-            k->rot.vy = -func_80027684(b.vz - (k->pos.vz >> 12), b.vx - (k->pos.vx >> 12)) - 0x400;
+            k->rot.vy = -ratan2(b.vz - (k->pos.vz >> 12), b.vx - (k->pos.vx >> 12)) - 0x400;
         }
     }
 }
@@ -1632,7 +1632,7 @@ void actionPrepare(void) {
                 o->w14 &= ~0x1000000;
             }
         }
-        func_80029F58(0);
+        timelineEnd(0);
         cameraScriptEndByName(0);
         if (D_800D8698 == 0) {
             songFade(0, 0x6D, 0xE6);
@@ -1667,13 +1667,13 @@ void actionLoadEffect(void) {
         fileOpen(D_8006AF54);
         i = 1;
         fileUseAll(D_8006AF54);
-        func_8002A228(name);
+        timelineStartByName(name);
         fightersFaceEachOther();
         h = resourceFind(0x10, name);
         while (lookupCaster(i) != 0) {
-            e = func_8002AAAC(h, 1);
-            func_8002AD1C(resourceData(e), i, 0);
-            func_8002A1DC(resourceData(e), e->name);
+            e = timelineCopy(h, 1);
+            timelineSetTargets(resourceData(e), i, 0);
+            timelineStart2(resourceData(e), e->name);
             i++;
         }
         c = lookupCaster(0)->b2F;

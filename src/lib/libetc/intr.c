@@ -28,10 +28,9 @@ s32 VSyncCallbacks(s32 i, void *f) {
     return D_8006ACF8_c[5](i, f);
 }
 
-/* StopCallback */
 typedef s32 (*IFN_d)();
 extern IFN_d *D_8006ACF8_d asm("D_8006ACF8");
-s32 func_80027BE8(void) {
+s32 StopCallback(void) {
     return D_8006ACF8_d[4]();
 }
 
@@ -62,32 +61,32 @@ extern Ie_h7C88 D_80069C70_h7C88 asm("D_80069C70");
 extern volatile u16 *D_8006ACFC_h7C88 asm("D_8006ACFC");
 extern volatile u16 *D_8006AD00_h7C88 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h7C88 asm("D_8006AD04");
-extern void func_80028190_h7C88(s32 *, s32) asm("func_80028190");
+extern void intrMemClear_h7C88(s32 *, s32) asm("intrMemClear");
 extern s32 setjmp(s32 *);
 extern s32 HookEntryInt_h7C88(s32 *) asm("HookEntryInt");
-extern void func_80027D60_h7C88(void) asm("func_80027D60");
+extern void trapIntr_h7C88(void) asm("trapIntr");
 extern s32 startIntrVSync_h7C88(void) asm("startIntrVSync");
-extern s32 func_80028324_h7C88(void) asm("func_80028324");
+extern s32 startIntrDMA_h7C88(void) asm("startIntrDMA");
 extern void func_800281BC_h7C88() asm("func_800281BC");
-extern void func_80022974_h7C88(void) asm("func_80022974");
+extern void ExitCriticalSection_h7C88(void) asm("ExitCriticalSection");
 extern s32 *D_8006ACF8_h7C88 asm("D_8006ACF8");
-void *func_80027C88(void) {
+void *startIntr(void) {
     if (D_80069C70_h7C88.on != 0) {
         return 0;
     }
     *D_8006ACFC_h7C88 = *D_8006AD00_h7C88 = 0;
     *D_8006AD04_h7C88 = 0x33333333;
-    func_80028190_h7C88((s32 *)&D_80069C70_h7C88, sizeof(D_80069C70_h7C88) / 4);
+    intrMemClear_h7C88((s32 *)&D_80069C70_h7C88, sizeof(D_80069C70_h7C88) / 4);
     if (setjmp(D_80069C70_h7C88.jb) != 0) {
-        func_80027D60_h7C88();
+        trapIntr_h7C88();
     }
     D_80069C70_h7C88.jb[1] = (s32)&D_80069C70_h7C88.stack[1004];
     HookEntryInt_h7C88(D_80069C70_h7C88.jb);
     D_80069C70_h7C88.on = 1;
     D_8006ACF8_h7C88[5] = startIntrVSync_h7C88();
-    D_8006ACF8_h7C88[1] = func_80028324_h7C88();
+    D_8006ACF8_h7C88[1] = startIntrDMA_h7C88();
     func_800281BC_h7C88(D_8006ACF8_h7C88);
-    func_80022974_h7C88();
+    ExitCriticalSection_h7C88();
     return (void *)&D_80069C70_h7C88;
 }
 
@@ -102,7 +101,7 @@ extern s32 printfStub_h7D60() asm("printfStub");
 extern void ReturnFromException_h7D60() asm("ReturnFromException");
 extern void ChangeClearPAD_h7D60(s32) asm("ChangeClearPAD");
 extern void ChangeClearRCnt_h7D60(s32, s32) asm("ChangeClearRCnt");
-void func_80027D60(void) {
+void trapIntr(void) {
     s32 i;
     u16 m;
     if (!D_80069C70_h7D60.on) {
@@ -144,7 +143,7 @@ extern s32 printfStub_h7F30() asm("printfStub");
 extern void ReturnFromException_h7F30() asm("ReturnFromException");
 extern void ChangeClearPAD_h7F30(s32) asm("ChangeClearPAD");
 extern void ChangeClearRCnt_h7F30(s32, s32) asm("ChangeClearRCnt");
-void *func_80027F30(s32 irq, void (*cb)()) {
+void *setIntr(s32 irq, void (*cb)()) {
     void (*old)() = D_80069C70_h7F30.cb[irq];
     s32 m;
     if (cb != old && D_80069C70_h7F30.on) {
@@ -183,12 +182,12 @@ extern void ResetEntryInt_h8078(void) asm("ResetEntryInt");
 extern volatile u16 *D_8006AD00_h8078 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h8078 asm("D_8006AD04");
 extern volatile u16 *D_8006ACFC_h8078 asm("D_8006ACFC");
-extern void func_80022964_h8078(void) asm("func_80022964");
-void *func_80028078(void) {
+extern void EnterCriticalSection_h8078(void) asm("EnterCriticalSection");
+void *stopIntr(void) {
     if (D_80069C70_h8078.on == 0) {
         return 0;
     }
-    func_80022964_h8078();
+    EnterCriticalSection_h8078();
     D_80069C70_h8078.mask = *D_8006AD00_h8078;
     D_80069C70_h8078.dpcr = *D_8006AD04_h8078;
     *D_8006ACFC_h8078 = *D_8006AD00_h8078 = 0;
@@ -206,8 +205,8 @@ extern Ie_h8118 D_80069C70_h8118 asm("D_80069C70");
 extern s32 HookEntryInt_h8118(s32 *) asm("HookEntryInt");
 extern volatile u16 *D_8006AD00_h8118 asm("D_8006AD00");
 extern volatile u32 *D_8006AD04_h8118 asm("D_8006AD04");
-extern void func_80022974_h8118(void) asm("func_80022974");
-void *func_80028118(void) {
+extern void ExitCriticalSection_h8118(void) asm("ExitCriticalSection");
+void *restartIntr(void) {
     if (D_80069C70_h8118.on != 0) {
         return 0;
     }
@@ -215,11 +214,11 @@ void *func_80028118(void) {
     D_80069C70_h8118.on = 1;
     *D_8006AD00_h8118 = D_80069C70_h8118.mask;
     *D_8006AD04_h8118 = D_80069C70_h8118.dpcr;
-    func_80022974_h8118();
+    ExitCriticalSection_h8118();
     return (void *)&D_80069C70_h8118;
 }
 
-void func_80028190(s32 *p, s32 n) {
+void intrMemClear(s32 *p, s32 n) {
     while (--n != -1) {
         *p++ = 0;
     }

@@ -5,13 +5,13 @@ extern s32 D_80063FA0_hrect asm("D_80063FA0");
 extern s32 D_80063FB4_hrect asm("D_80063FB4");
 extern void _padInitDirSeq_hrect(void) asm("_padInitDirSeq");
 extern Pd_hrect D_8006E880_hrect[] asm("D_8006E880");
-extern void func_800171EC_hrect(void) asm("func_800171EC");
-extern void func_80017184_hrect(void) asm("func_80017184");
-extern void func_800172F0_hrect(void) asm("func_800172F0");
-extern void func_800173AC_hrect(void) asm("func_800173AC");
-extern void func_80017628_hrect(void) asm("func_80017628");
-extern void func_80017660_hrect(void) asm("func_80017660");
-extern void func_800172E0_hrect(void) asm("func_800172E0");
+extern void _padNextPortDir_hrect(void) asm("_padNextPortDir");
+extern void _padClearInfoDir_hrect(void) asm("_padClearInfoDir");
+extern void _padGetTxdDir_hrect(void) asm("_padGetTxdDir");
+extern void _padCurrLimitDir_hrect(void) asm("_padCurrLimitDir");
+extern void _padInfoToPortDir_hrect(void) asm("_padInfoToPortDir");
+extern void _padPortToInfoDir_hrect(void) asm("_padPortToInfoDir");
+extern void _padClearCmdDir_hrect(void) asm("_padClearCmdDir");
 extern void *D_80063F68_hrect asm("D_80063F68");
 extern void *D_80063F6C_hrect asm("D_80063F6C");
 extern void *D_80063F70_hrect asm("D_80063F70");
@@ -31,14 +31,14 @@ void PadInitDirect(u8 *a, u8 *b) {
     D_80063FB4_hrect = 0;
     _padInitDirSeq_hrect();
     p = D_8006E880_hrect;
-    D_80063F68_hrect = func_800171EC_hrect;
-    D_80063F6C_hrect = func_80017184_hrect;
-    D_80063F70_hrect = func_800172F0_hrect;
-    D_80063F74_hrect = func_800173AC_hrect;
-    D_80063F78_hrect = func_80017628_hrect;
-    D_80063F7C_hrect = func_80017660_hrect;
+    D_80063F68_hrect = _padNextPortDir_hrect;
+    D_80063F6C_hrect = _padClearInfoDir_hrect;
+    D_80063F70_hrect = _padGetTxdDir_hrect;
+    D_80063F74_hrect = _padCurrLimitDir_hrect;
+    D_80063F78_hrect = _padInfoToPortDir_hrect;
+    D_80063F7C_hrect = _padPortToInfoDir_hrect;
     D_80063F9C_hrect = p;
-    D_80063F8C_hrect = func_800172E0_hrect;
+    D_80063F8C_hrect = _padClearCmdDir_hrect;
     bzero_hrect(p, 0x1E0);
     p[0].w30 = a;
     p[1].w30 = b;
@@ -64,7 +64,7 @@ void PadInitDirect(u8 *a, u8 *b) {
     }
 }
 
-void func_80017184(u8 *arg0) {
+void _padClearInfoDir(u8 *arg0) {
     s32 fill;
     s32 i;
     u8 *p;
@@ -102,10 +102,10 @@ extern s32 D_80063FA8_h71EC asm("D_80063FA8");
 extern s32 D_80063FAC_h71EC asm("D_80063FAC");
 extern s32 D_80063FBC_h71EC asm("D_80063FBC");
 extern Sio_h71EC *D_80063FE0_h71EC asm("D_80063FE0");
-extern void func_80017A2C_h71EC(Pd_h71EC *, s32) asm("func_80017A2C");
-extern void func_800172E0_h71EC(Pd_h71EC *) asm("func_800172E0");
+extern void _padFailDir_h71EC(Pd_h71EC *, s32) asm("_padFailDir");
+extern void _padClearCmdDir_h71EC(Pd_h71EC *) asm("_padClearCmdDir");
 extern s32 _padInitSioMode_h71EC(Pd_h71EC *) asm("_padInitSioMode");
-void func_800171EC(s32 r) {
+void _padNextPortDir(s32 r) {
     s32 t;
     Pd_h71EC *q;
 
@@ -115,8 +115,8 @@ void func_800171EC(s32 r) {
             if (r == 0) {
                 D_80063FC0_h71EC[D_80063FA8_h71EC] = 0;
             } else {
-                func_80017A2C_h71EC(q, r);
-                func_800172E0_h71EC(q);
+                _padFailDir_h71EC(q, r);
+                _padClearCmdDir_h71EC(q);
             }
         }
         D_80063FAC_h71EC = 0;
@@ -127,7 +127,7 @@ void func_800171EC(s32 r) {
     } while (t == 0);
 }
 
-void func_800172E0(u8 *p) {
+void _padClearCmdDir(u8 *p) {
     u8 v = p[0x37];
     p[0x37] = 0;
     p[0x38] = v;
@@ -135,7 +135,7 @@ void func_800172E0(u8 *p) {
 
 typedef struct { u8 p0[0x28]; u8 *w28, *w2C; s32 w30; u8 b34, b35, b36, b37; u8 p38[0xD]; u8 b45; u8 p46[0x11]; u8 b57[6]; } Pd_h72F0;
 
-s32 func_800172F0(Pd_h72F0 *p) {
+s32 _padGetTxdDir(Pd_h72F0 *p) {
     s32 i = p->b45 - 3;
     switch (p->b37) {
     case 0:
@@ -155,7 +155,7 @@ typedef struct Pd_h73AC { u16 *w0; Act_h73AC *w4; u8 *w8; struct Pd_h73AC *wC, *
 typedef struct { volatile u8 b0, b1, b2, b3; volatile u16 h4, h6, h8, hA, hC, hE; } Sio_h73AC;
 extern void bzero_h73AC(void *, s32) asm("bzero");
 extern s32 D_80063FB0_h73AC asm("D_80063FB0");
-void func_800173AC(Pd_h73AC *p) {
+void _padCurrLimitDir(Pd_h73AC *p) {
     s32 i, j, n, hit, mask, t;
     u8 *a, *b;
 
@@ -206,7 +206,7 @@ void func_800173AC(Pd_h73AC *p) {
 }
 
 extern u8 D_8006E880[];
-s32 func_80017628(u8 *p) {
+s32 _padInfoToPortDir(u8 *p) {
     s32 i;
     for (i = 0; i < 2; i++) {
         if (p == D_8006E880 + i * 0xF0) {
@@ -217,7 +217,7 @@ s32 func_80017628(u8 *p) {
 }
 
 extern u8 D_8006E880[];
-u8 *func_80017660(s32 port) {
+u8 *_padPortToInfoDir(s32 port) {
     u8 *p = D_8006E880;
     if (port & 0xF0) {
         p += 0xF0;

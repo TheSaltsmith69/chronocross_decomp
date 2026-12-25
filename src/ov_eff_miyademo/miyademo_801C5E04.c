@@ -54,7 +54,7 @@ extern s32 D_801C6A6C;
 extern s32 D_801C6A70;
 s32 VSync(s32);
 void *func_80029B50(s32);
-s32 func_8002A040(s32);
+s32 timelineIsRunning(s32);
 void flashMask0(s32, s32, s32, s32, s32);
 void cameraScriptStartRes(Ob *);
 void timLoad(void *);
@@ -143,7 +143,7 @@ s32 func_801C5E04(s32 a, EffectMsg *b) {
             }
         }
         if (D_801C69B0++ < 5) {
-            func_8002A228(0x6179696D);
+            timelineStartByName(0x6179696D);
         }
         h = (Hd *)((((D_801C6A10->w4 & 0x1FFFFF) << 2) | 0x80000000) + 8);
         n2 = memSize(h);
@@ -308,7 +308,7 @@ void func_801C65BC(void) {
 }
 
 void func_801C6728(void) {
-    if (!(func_8002A040(0) & 0xFF) && (D_8006AF34 == 1) && (D_8007EE28 != D_801C6A6C)) {
+    if (!(timelineIsRunning(0) & 0xFF) && (D_8006AF34 == 1) && (D_8007EE28 != D_801C6A6C)) {
         semaphoreDown();
     }
 }

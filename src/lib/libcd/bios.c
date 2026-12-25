@@ -41,7 +41,7 @@ s32 InterruptCallback(s32, void *);
 s32 puts(char *);
 s32 printfStub(); /* printf */
 void CD_flush();
-void func_80024DD4(void);
+void CD_callback(void);
 
 static __inline__ void copy_result(u8 *d, u8 *s, s32 n) {
     if (d) {
@@ -68,7 +68,7 @@ static __inline__ s32 get_alarm(void) {
     return 0;
 }
 
-s32 func_80023744(void) {
+s32 getintr(void) {
     volatile u8 r;
     volatile u8 res[8];
     s32 i, j;
@@ -161,7 +161,7 @@ static __inline__ void callback(void) {
 
     if (CheckCallback()) {
         r = *D_80064544 & 3;
-        while ((i = func_80023744()) != 0) {
+        while ((i = getintr()) != 0) {
             if ((i & 4) && CD_cbready) {
                 CD_cbready(Intr.ready, ready_result);
             }
@@ -336,7 +336,7 @@ __inline__ void CD_initintr(void) {
     CD_status1 = 0;
     CD_status = 0;
     ResetCallback();
-    InterruptCallback(2, func_80024DD4);
+    InterruptCallback(2, CD_callback);
 }
 
 s32 CD_init(void) {
@@ -442,18 +442,18 @@ void CD_set_test_parmnum(s32 arg0) {
 typedef void (*F_64284_h4DD4)(u8, u8 *);
 typedef void (*F_64280_h4DD4)(u8, u8 *);
 extern volatile u8 *D_80064544_h4DD4 asm("D_80064544");
-extern s32 func_80023744_h4DD4(void) asm("func_80023744");
+extern s32 getintr_h4DD4(void) asm("getintr");
 extern F_64284_h4DD4 D_80064284_h4DD4 asm("D_80064284");
 extern F_64280_h4DD4 D_80064280_h4DD4 asm("D_80064280");
 typedef struct { volatile u8 sync, ready, c; } Intr_h4DD4;
 extern Intr_h4DD4 D_8006455C_h4DD4 asm("D_8006455C");
 extern u8 D_8007E988_h4DD4[] asm("D_8007E988");
 extern u8 D_8007E980_h4DD4[] asm("D_8007E980");
-void func_80024DD4(void) {
+void CD_callback(void) {
     u8 a = *D_80064544_h4DD4 & 3;
     s32 r;
 
-    while ((r = func_80023744_h4DD4()) != 0) {
+    while ((r = getintr_h4DD4()) != 0) {
         if ((r & 4) && D_80064284_h4DD4 != 0) {
             D_80064284_h4DD4(D_8006455C_h4DD4.ready, D_8007E988_h4DD4);
         }

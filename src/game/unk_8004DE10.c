@@ -1573,7 +1573,7 @@ void cmdNothing(void) {
 /* Change the kind of reverb. */
 void reverbSetMode(s32 arg0) {
     s32 mode;
-    func_80051F14(&mode);
+    SpuGetReverbModeType(&mode);
     if (mode != arg0) {
         SpuSetReverb(0);
         SpuSetReverbModeType(arg0 | 0x100);
@@ -1599,7 +1599,7 @@ s32 soundCommand(u32 command) {
     case SND_SONG_VOLUME:
     case SND_SONG_CROSSFADE:
         q = D_8008BEE0;
-        if (func_8004B280((void *)q[0]) == 0) {
+        if (soundFileCheck((void *)q[0]) == 0) {
             ret = q[0];
             if (D_8008BE50->number != ((SongFile *)ret)->number || (D_8008ABF8 != NULL && D_8008ABF8->number != D_8008BE50->number)) {
                 if (command != SND_SONG_VOLUME) {

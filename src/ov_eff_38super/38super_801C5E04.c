@@ -79,7 +79,7 @@ void func_801C5F04(Actor *arg0)
       var_s2 += 1;
       var_s0 = (void *) (2 + ((s32) var_s1));
       temp_v0 = var_s1->vx;
-      *var_s0 = ((u16) (*var_s0)) + (func_80025044((temp_v0 * 0x10) + (D_8007EE10 * 8)) >> 6);
+      *var_s0 = ((u16) (*var_s0)) + (rsin((temp_v0 * 0x10) + (D_8007EE10 * 8)) >> 6);
       var_s1 = (void *) (8 + ((s32) var_s1));
       var_s0 += 8;
     }
@@ -208,9 +208,9 @@ void func_801C6134(Tk2 *t) {
             h -= u;
             x0 <<= 10;
             ang = x0 / h + 0x400;
-            p2->vx += a2.vx * func_80025114(ang) / 4096;
-            p2->vy += a2.vy * func_80025114(ang) / 4096;
-            p2->vz += a2.vz * func_80025114(ang) / 4096;
+            p2->vx += a2.vx * rcos(ang) / 4096;
+            p2->vy += a2.vy * rcos(ang) / 4096;
+            p2->vz += a2.vz * rcos(ang) / 4096;
         }
     }
     SetRotMatrix(D_800A1274);
